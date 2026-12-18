@@ -30,14 +30,14 @@ if not AIRFLOW_V_3_0_PLUS:
     from airflow.utils.types import ArgNotSet  # type: ignore[attr-defined]  # Airflow 2 only
 
 
-def test_compat_sdk_hands_out_the_stand_in():
+def test_compat_sdk_hands_out_the_stand_in() -> None:
     assert sdk.SET_DURING_EXECUTION is SET_DURING_EXECUTION
 
 
-def test_is_an_arg_not_set_sentinel():
+def test_is_an_arg_not_set_sentinel() -> None:
     assert isinstance(SET_DURING_EXECUTION, ArgNotSet)
 
 
-def test_serializes_as_the_airflow_3_sentinel_does():
+def test_serializes_as_the_airflow_3_sentinel_does() -> None:
     """A bare ``NOTSET`` serializes as an object address, which differs in every process."""
     assert serialize_template_field(SET_DURING_EXECUTION, "prompt") == "DYNAMIC (set during execution)"

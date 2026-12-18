@@ -183,7 +183,7 @@ def task_trigger():
 
 
 @pytest.mark.usefixtures("no_remote")
-def test_merges_every_triggerers_local_files_in_time_order_and_tails(base_log_folder):
+def test_merges_every_triggerers_local_files_in_time_order_and_tails(base_log_folder) -> None:
     _write(base_log_folder / f"{_dir(3)}/rotated/trigger.log", _line(1, "a1"), _line(3, "a3"))
     _write(base_log_folder / f"{_dir(3)}/trigger.log", _line(5, "a5"))
     _write(base_log_folder / f"{_dir(4)}/trigger.log", _line(2, "b2"), _line(4, "b4"), _line(6, "b6"))
@@ -207,7 +207,7 @@ def test_merges_every_triggerers_local_files_in_time_order_and_tails(base_log_fo
     ],
 )
 @pytest.mark.usefixtures("no_remote", "base_log_folder")
-def test_live_tail_asks_the_owner_for_a_range(fetch, head, content_range):
+def test_live_tail_asks_the_owner_for_a_range(fetch, head, content_range) -> None:
     fetch.return_value = _response(206, f"{head}{_line(1, 'x')}\n{_line(2, 'y')}\n", content_range)
 
     messages = _read((3, "trig-a"), 2)
@@ -221,7 +221,7 @@ def test_live_tail_asks_the_owner_for_a_range(fetch, head, content_range):
 
 
 @pytest.mark.usefixtures("base_log_folder")
-def test_a_live_log_server_that_stops_mid_body_is_a_source_note_not_an_error(fetch, no_remote):
+def test_a_live_log_server_that_stops_mid_body_is_a_source_note_not_an_error(fetch, no_remote) -> None:
     response = mock.Mock(spec=requests.Response, status_code=206, headers={"content-range": "bytes 0-99/100"})
     type(response).text = mock.PropertyMock(
         side_effect=requests.exceptions.ConnectionError("Read timed out.")
@@ -239,7 +239,7 @@ def test_a_live_log_server_that_stops_mid_body_is_a_source_note_not_an_error(fet
 
 @pytest.mark.usefixtures("no_remote", "base_log_folder")
 @conf_vars({("logging", "trigger_log_server_port"): None, ("logging", "triggerer_log_server_port"): "9002"})
-def test_live_tail_uses_the_deprecated_port_option_as_task_logs_do(fetch):
+def test_live_tail_uses_the_deprecated_port_option_as_task_logs_do(fetch) -> None:
     fetch.return_value = _live(_line(1, "x"))
 
     _read((3, "trig-a"), 1)
@@ -248,7 +248,7 @@ def test_live_tail_uses_the_deprecated_port_option_as_task_logs_do(fetch):
 
 
 @pytest.mark.usefixtures("no_remote", "base_log_folder")
-def test_a_short_live_file_is_completed_from_the_owners_held_and_rotated_files(fetch):
+def test_a_short_live_file_is_completed_from_the_owners_held_and_rotated_files(fetch) -> None:
     fetch.side_effect = [
         _live(_line(6, "new")),
         _live(_line(5, "held")),
@@ -270,7 +270,7 @@ def test_a_short_live_file_is_completed_from_the_owners_held_and_rotated_files(f
 
 
 @pytest.mark.usefixtures("no_remote", "base_log_folder")
-def test_no_rotated_file_on_the_owner_is_not_reported(fetch):
+def test_no_rotated_file_on_the_owner_is_not_reported(fetch) -> None:
     fetch.side_effect = [_live(_line(5, "new")), _response(404, ""), _response(404, "")]
 
     messages = _read((3, "trig-a"), 3)
@@ -280,7 +280,7 @@ def test_no_rotated_file_on_the_owner_is_not_reported(fetch):
 
 
 @pytest.mark.usefixtures("no_remote", "base_log_folder")
-def test_an_empty_live_file_is_not_an_error(fetch):
+def test_an_empty_live_file_is_not_an_error(fetch) -> None:
     fetch.side_effect = [_response(416, ""), _response(404, ""), _live(_line(1, "older"))]
 
     messages = _read((3, "trig-a"), 2)
@@ -290,7 +290,7 @@ def test_an_empty_live_file_is_not_an_error(fetch):
 
 
 @pytest.mark.usefixtures("no_remote")
-def test_an_unreachable_owner_is_reported_and_the_rest_still_read(fetch, base_log_folder):
+def test_an_unreachable_owner_is_reported_and_the_rest_still_read(fetch, base_log_folder) -> None:
     fetch.side_effect = ConnectionError("refused")
     _write(base_log_folder / f"{_dir(2)}/trigger.log", _line(1, "older"))
 
@@ -303,7 +303,7 @@ def test_an_unreachable_owner_is_reported_and_the_rest_still_read(fetch, base_lo
 
 
 @pytest.mark.usefixtures("no_remote")
-def test_a_log_server_that_refuses_the_read_is_reported(fetch, base_log_folder):
+def test_a_log_server_that_refuses_the_read_is_reported(fetch, base_log_folder) -> None:
     # As when the triggerer's [api] secret_key is not the API server's.
     fetch.return_value = _response(403, "Forbidden")
     _write(base_log_folder / f"{_dir(2)}/trigger.log", _line(1, "older"))
@@ -320,7 +320,7 @@ def test_a_log_server_that_refuses_the_read_is_reported(fetch, base_log_folder):
 @pytest.mark.parametrize("kind", [TriggerKind.ASSET_WATCHER, TriggerKind.TASK, TriggerKind.CALLBACK])
 @pytest.mark.usefixtures("no_remote", "base_log_folder")
 @conf_vars({("triggerer", "triggerer_health_check_threshold"): "30"})
-def test_a_late_triggerer_is_read_live_briefly_until_too_late_or_stopped(fetch, task_trigger, kind):
+def test_a_late_triggerer_is_read_live_briefly_until_too_late_or_stopped(fetch, task_trigger, kind) -> None:
     context = {"dag_run": {"dag_run_id": "r"}}
     callback = mock.Mock(spec=Callback, id="0199", data={"dag_id": "d", "kwargs": {"context": context}})
     owner = (3, "trig-a")
@@ -399,7 +399,7 @@ def test_lines_also_streamed_with_their_time_to_the_millisecond_appear_once(fetc
 
 
 @pytest.mark.usefixtures("base_log_folder")
-def test_remote_logs_are_found_by_the_triggers_prefix(no_remote):
+def test_remote_logs_are_found_by_the_triggers_prefix(no_remote) -> None:
     no_remote.return_value = ([f"s3://bucket/{_dir(3)}/trigger.log"], [iter([_line(1, "uploaded")])])
 
     messages = _read()
@@ -409,12 +409,12 @@ def test_remote_logs_are_found_by_the_triggers_prefix(no_remote):
 
 
 @pytest.mark.usefixtures("no_remote", "base_log_folder")
-def test_no_logs():
+def test_no_logs() -> None:
     assert [m.event for m in _read()] == ["No logs found."]
 
 
 @pytest.mark.usefixtures("base_log_folder")
-def test_no_file_yet_on_a_new_owner_is_said_plainly_and_older_lines_still_read(fetch, no_remote):
+def test_no_file_yet_on_a_new_owner_is_said_plainly_and_older_lines_still_read(fetch, no_remote) -> None:
     fetch.return_value = _response(404, "")
     no_remote.return_value = ([f"s3://bucket/{_dir(3)}/trigger.log"], [iter([_line(1, "older")])])
 
@@ -461,7 +461,7 @@ def test_a_task_trigger_log_is_named_as_the_task_log_handler_names_it(
     no_remote.assert_called_once_with(f"{TRY_LOG}.trg.", tail_lines=10)
 
 
-def test_a_callback_trigger_reads_the_callback_log(fetch, base_log_folder, no_remote):
+def test_a_callback_trigger_reads_the_callback_log(fetch, base_log_folder, no_remote) -> None:
     data = {"dag_id": "d", "kwargs": {"context": {"dag_run": {"dag_run_id": "r"}}}}
     callback = mock.Mock(spec=Callback, id="0199", data=data)
     _write(base_log_folder / "triggerer_callbacks/d/r/0199/callback.log", _line(1, "callback ran"))
@@ -474,7 +474,7 @@ def test_a_callback_trigger_reads_the_callback_log(fetch, base_log_folder, no_re
 
 
 @pytest.mark.usefixtures("base_log_folder")
-def test_a_callback_log_path_outside_the_log_folder_is_not_read(no_remote):
+def test_a_callback_log_path_outside_the_log_folder_is_not_read(no_remote) -> None:
     callback = mock.Mock(spec=Callback, id="0199", data={"dag_id": "..", "kwargs": {}})
 
     messages = _read(trigger=_trigger(6, None, TriggerKind.CALLBACK, callback=callback))
@@ -491,7 +491,7 @@ def test_a_callback_log_path_outside_the_log_folder_is_not_read(no_remote):
 @mock.patch("airflow.utils.log.file_task_handler.HALF_HEAP_DUMP_SIZE", 1)
 @mock.patch("airflow.utils.log.file_task_handler.HEAP_DUMP_SIZE", 2)
 @mock.patch.object(trigger_log_reader, "get_remote_task_log", autospec=True)
-def test_remote_logs_of_several_triggerers_merge_by_time(get_remote_task_log, streams):
+def test_remote_logs_of_several_triggerers_merge_by_time(get_remote_task_log, streams) -> None:
     # Key order puts job 10's file before job 9's, though job 9 ran first.
     job_10 = f"{_line(5, 'job 10, first')}\n{_line(6, 'job 10, last')}\n"
     job_9 = f"{_line(1, 'job 9, first')}\n{_line(2, 'job 9, last')}\n"
@@ -508,7 +508,7 @@ def test_remote_logs_of_several_triggerers_merge_by_time(get_remote_task_log, st
 
 
 @pytest.mark.usefixtures("base_log_folder")
-def test_a_watcher_is_read_newest_triggerer_first_until_enough_lines(no_remote, triggerer_jobs):
+def test_a_watcher_is_read_newest_triggerer_first_until_enough_lines(no_remote, triggerer_jobs) -> None:
     # Job 11 is alive but never ran the trigger; job 3 ran it long ago.
     triggerer_jobs.return_value = [11, 10, 9, 3]
     no_remote.side_effect = _remote(
@@ -531,7 +531,7 @@ def test_a_watcher_is_read_newest_triggerer_first_until_enough_lines(no_remote, 
 
 
 @pytest.mark.usefixtures("base_log_folder")
-def test_a_watcher_moved_to_an_older_triggerer_is_read_there_first(fetch, no_remote, triggerer_jobs):
+def test_a_watcher_moved_to_an_older_triggerer_is_read_there_first(fetch, no_remote, triggerer_jobs) -> None:
     # Job 5 ran the watcher until it stopped; job 3, started before it, runs it now.
     triggerer_jobs.return_value = [3, 5]
     no_remote.side_effect = _remote({f"{_dir(5)}/trigger.log": [_line(1, "job 5, a"), _line(2, "job 5, b")]})
@@ -624,7 +624,7 @@ def test_a_killed_triggerers_files_are_read_through_the_triggerer_restarted_on_i
 
 @pytest.mark.usefixtures("base_log_folder")
 @mock.patch.object(trigger_log_reader, "READ_MAX_BYTES", 2 * (len(_line(3, "job 10, 3")) + 1))
-def test_a_request_reads_at_most_the_byte_cap_newest_lines_first(no_remote, triggerer_jobs):
+def test_a_request_reads_at_most_the_byte_cap_newest_lines_first(no_remote, triggerer_jobs) -> None:
     triggerer_jobs.return_value = [10, 9]
     no_remote.side_effect = _remote(
         {
@@ -724,7 +724,7 @@ def test_remote_files_of_a_triggerer_without_a_job_are_not_read_while_a_job_hold
 
 
 @pytest.mark.usefixtures("no_remote")
-def test_a_job_with_no_row_is_read_after_the_lines_of_a_triggerer_without_a_job(base_log_folder):
+def test_a_job_with_no_row_is_read_after_the_lines_of_a_triggerer_without_a_job(base_log_folder) -> None:
     # As after ``airflow db clean``: job 4 has no row, so its end is unknown.
     jobless = f"{get_trigger_log_dir(7, uuid.UUID(int=1))}/trigger.log"
     _write(base_log_folder / jobless, _line(1, "no job, 1"), _line(2, "no job, 2"))
@@ -758,7 +758,7 @@ def test_the_triggerers_of_a_watcher_ran_since_it_was_created_the_last_to_heartb
 
 @pytest.mark.db_test
 @conf_vars({("triggerer", "triggerer_health_check_threshold"): "30"})
-def test_a_triggerer_job_ended_at_its_end_else_its_last_heartbeat_and_the_health_threshold(session):
+def test_a_triggerer_job_ended_at_its_end_else_its_last_heartbeat_and_the_health_threshold(session) -> None:
     now = timezone.utcnow()
     stopped = Job(job_type="TriggererJob", latest_heartbeat=now, end_date=now + datetime.timedelta(seconds=1))
     killed = Job(job_type="TriggererJob", latest_heartbeat=now)
@@ -811,7 +811,7 @@ def test_lines_that_share_only_their_text_or_repeat_in_one_stream_are_all_kept(n
 
 
 @pytest.mark.usefixtures("no_remote", "base_log_folder")
-def test_long_live_lines_are_read_by_asking_for_a_larger_range(fetch):
+def test_long_live_lines_are_read_by_asking_for_a_larger_range(fetch) -> None:
     text = "".join(f"{_line(s, 'x' * 3000)}\n" for s in range(1, 4))
     fetch.side_effect = [
         # 4 KiB: the tail of one line only.
@@ -877,7 +877,7 @@ def test_a_remote_stream_that_fails_while_read_is_reported_and_the_live_lines_ke
 
 
 @pytest.mark.usefixtures("no_remote", "base_log_folder")
-def test_a_live_line_with_unicode_line_separators_stays_whole(fetch):
+def test_a_live_line_with_unicode_line_separators_stays_whole(fetch) -> None:
     event = "ls\u2028ps\u2029nel\x85end"
     fetch.return_value = _live(
         json.dumps({"timestamp": "2026-10-21T12:00:01Z", "event": event, "level": "info"}, ensure_ascii=False)
@@ -887,7 +887,7 @@ def test_a_live_line_with_unicode_line_separators_stays_whole(fetch):
 
 
 @pytest.mark.usefixtures("base_log_folder")
-def test_remote_lines_without_the_watchers_trigger_id_are_dropped(no_remote, triggerer_jobs):
+def test_remote_lines_without_the_watchers_trigger_id_are_dropped(no_remote, triggerer_jobs) -> None:
     # A notice stamped now, one per triggerer job, would push the watcher's own lines out.
     triggerer_jobs.return_value = [4, 3]
     noise = [
@@ -972,7 +972,7 @@ def test_what_azure_blob_storage_could_not_read_is_shown(get_remote_task_log, tr
         ),
     ],
 )
-def test_a_listing_a_handler_could_not_make_is_shown(task_trigger, no_remote, list_failed):
+def test_a_listing_a_handler_could_not_make_is_shown(task_trigger, no_remote, list_failed) -> None:
     # OSSRemoteLogIO.read and HdfsRemoteLogIO.read say so in their sources, then look for the exact name.
     no_remote.return_value = ([list_failed, f"{TRY_LOG}.trigger."], [])
 
@@ -1105,7 +1105,7 @@ def test_a_task_triggers_remote_files_are_not_read_once_the_store_could_not_read
 
 
 @pytest.mark.usefixtures("base_log_folder")
-def test_a_watchers_remote_files_are_read_newest_first_until_enough_lines(no_remote, triggerer_jobs):
+def test_a_watchers_remote_files_are_read_newest_first_until_enough_lines(no_remote, triggerer_jobs) -> None:
     triggerer_jobs.return_value = [3]
     files = {
         f"{_dir(3)}/rotated/trigger.000001.log": [_line(1, "part 1")],
@@ -1124,7 +1124,7 @@ def test_a_watchers_remote_files_are_read_newest_first_until_enough_lines(no_rem
 
 @pytest.mark.usefixtures("base_log_folder")
 @mock.patch.object(trigger_log_reader, "READ_MAX_BYTES", 2 * (len(_line(1, "part 1")) + 1))
-def test_the_byte_cap_holds_across_a_watchers_remote_files(no_remote, triggerer_jobs):
+def test_the_byte_cap_holds_across_a_watchers_remote_files(no_remote, triggerer_jobs) -> None:
     triggerer_jobs.return_value = [3]
     no_remote.side_effect = _remote(
         {f"{_dir(3)}/rotated/trigger.00000{n}.log": [_line(n, f"part {n}")] for n in range(1, 5)}
@@ -1234,7 +1234,7 @@ class _LazyProcessorsIO:
     ],
 )
 @mock.patch.object(trigger_log_reader, "get_remote_task_log", autospec=True)
-def test_a_handler_streams_when_it_has_processors(get_remote_task_log, remote_io, streaming):
+def test_a_handler_streams_when_it_has_processors(get_remote_task_log, remote_io, streaming) -> None:
     get_remote_task_log.return_value = remote_io
 
     assert trigger_log_reader._is_remote_handler_streaming() is streaming
@@ -1258,7 +1258,7 @@ class _OlderIO:
     ],
 )
 @mock.patch.object(trigger_log_reader, "get_remote_task_log", autospec=True)
-def test_a_stream_is_asked_for_tail_lines_if_it_takes_them(get_remote_task_log, remote_io, source):
+def test_a_stream_is_asked_for_tail_lines_if_it_takes_them(get_remote_task_log, remote_io, source) -> None:
     get_remote_task_log.return_value = remote_io
 
     sources, streams = trigger_log_reader._read_remote_streams(f"{_dir(3)}/trigger.log", tail_lines=25)
@@ -1364,7 +1364,7 @@ def test_a_task_trigger_back_on_a_triggerer_that_ran_it_before(
 @pytest.mark.usefixtures("base_log_folder")
 @mock.patch.object(trigger_log_reader, "READ_MAX_BYTES", 100)
 @mock.patch.object(trigger_log_reader, "_is_remote_handler_streaming", autospec=True, return_value=True)
-def test_a_task_triggers_streams_share_one_byte_budget(_, task_trigger, no_remote, triggerer_jobs):
+def test_a_task_triggers_streams_share_one_byte_budget(_, task_trigger, no_remote, triggerer_jobs) -> None:
     triggerer_jobs.return_value = [4, 3]
     no_remote.return_value = (["stream"], [iter([_task_line(1, "older"), _task_line(2, "newer")])])
 
@@ -1376,7 +1376,7 @@ def test_a_task_triggers_streams_share_one_byte_budget(_, task_trigger, no_remot
     assert messages[0].sources[-1] == trigger_log_reader._NOT_READ_PAST_CAP
 
 
-def test_keep_newest_keeps_at_most_max_lines():
+def test_keep_newest_keeps_at_most_max_lines() -> None:
     assert trigger_log_reader._keep_newest(["a", "bb", "ccc"], 100, max_lines=2) == (["bb", "ccc"], 9)
 
 
@@ -1400,7 +1400,7 @@ def _cursor(offset, job_id=3, trigger_id=7, before=""):
     ],
 )
 @pytest.mark.usefixtures("no_remote", "base_log_folder")
-def test_a_full_read_returns_a_cursor_past_the_last_whole_live_line(fetch, live, offset, before):
+def test_a_full_read_returns_a_cursor_past_the_last_whole_live_line(fetch, live, offset, before) -> None:
     fetch.side_effect = lambda url, path, **_: (
         live if path == f"{_dir(3)}/trigger.log" else _response(404, "")
     )
@@ -1450,12 +1450,12 @@ def test_a_full_read_returns_no_line_past_its_cursor_from_the_stream_the_live_fi
 
 
 @pytest.mark.usefixtures("no_remote", "base_log_folder")
-def test_no_cursor_without_a_live_triggerer(fetch):
+def test_no_cursor_without_a_live_triggerer(fetch) -> None:
     assert _read(read=read_trigger_logs_with_cursor)[1] is None
     fetch.assert_not_called()
 
 
-def test_a_cursor_read_asks_only_the_live_file_from_its_offset(fetch, no_remote):
+def test_a_cursor_read_asks_only_the_live_file_from_its_offset(fetch, no_remote) -> None:
     before = f"{_line(3, 'old')}\n"
     start = 100 - len(before)
     fetch.return_value = _response(
@@ -1496,7 +1496,7 @@ def test_a_cursor_read_of_more_than_a_request_keeps_says_to_read_everything_agai
 
 
 @pytest.mark.usefixtures("no_remote", "base_log_folder")
-def test_a_line_still_being_written_is_shown_once_whole_on_the_next_read(fetch):
+def test_a_line_still_being_written_is_shown_once_whole_on_the_next_read(fetch) -> None:
     one, two = _line(1, "one"), _line(2, "two")
     # The triggerer is still writing the second line when the tab loads.
     fetch.side_effect = lambda url, path, **_: (
@@ -1511,7 +1511,7 @@ def test_a_line_still_being_written_is_shown_once_whole_on_the_next_read(fetch):
     assert (_events(lines), _events(since)) == (["one"], ["two"])
 
 
-def test_a_cursor_read_of_a_file_replaced_by_a_longer_one_says_to_read_everything_again(fetch):
+def test_a_cursor_read_of_a_file_replaced_by_a_longer_one_says_to_read_everything_again(fetch) -> None:
     # A rotation started a new file that has grown past the offset: the line before it is another one.
     before = f"{_line(3, 'old')}\n"
     fetch.return_value = _response(206, f"{_line(8, 'other')}\n{_line(9, 'newer')}\n", "bytes 50-199/400")
@@ -1535,7 +1535,7 @@ def test_a_cursor_read_of_a_file_replaced_by_a_longer_one_says_to_read_everythin
         pytest.param(requests.exceptions.ConnectionError("refused"), 100, None, id="read-fails"),
     ],
 )
-def test_a_cursor_read_says_when_to_read_everything_again(fetch, response, offset, expected):
+def test_a_cursor_read_says_when_to_read_everything_again(fetch, response, offset, expected) -> None:
     fetch.side_effect = [response]
     before = "x\n" if offset else ""
 
@@ -1550,13 +1550,13 @@ def test_a_cursor_read_says_when_to_read_everything_again(fetch, response, offse
         pytest.param(_trigger(8, (3, "trig-a")), id="cursor-of-another-trigger"),
     ],
 )
-def test_a_cursor_read_of_a_trigger_not_on_the_cursors_triggerer_reads_nothing(fetch, trigger):
+def test_a_cursor_read_of_a_trigger_not_on_the_cursors_triggerer_reads_nothing(fetch, trigger) -> None:
     assert read_trigger_logs_since(trigger, _cursor(100)) is None
     fetch.assert_not_called()
 
 
 @pytest.mark.usefixtures("no_remote", "base_log_folder")
-def test_a_log_server_answering_more_than_asked_is_not_read_past_it(fetch):
+def test_a_log_server_answering_more_than_asked_is_not_read_past_it(fetch) -> None:
     # As one that ignores the range would, with the whole file.
     fetch.return_value = _live(*(_line(1, f"line {i}") for i in range(100)))
 
@@ -1572,7 +1572,7 @@ def test_a_log_server_answering_more_than_asked_is_not_read_past_it(fetch):
 @pytest.mark.parametrize("token", [False, True], ids=["full-read", "token-read"])
 @pytest.mark.usefixtures("no_remote", "base_log_folder")
 @mock.patch.object(trigger_log_reader, "LIVE_READ_MAX_SECONDS", -1)
-def test_a_log_server_that_keeps_sending_is_read_for_at_most_the_live_read_deadline(fetch, token):
+def test_a_log_server_that_keeps_sending_is_read_for_at_most_the_live_read_deadline(fetch, token) -> None:
     fetch.return_value = _response(206, f"{_line(1, 'x')}\n", "bytes 0-99/100")
 
     if token:
@@ -1584,7 +1584,7 @@ def test_a_log_server_that_keeps_sending_is_read_for_at_most_the_live_read_deadl
 
 @pytest.mark.parametrize("token", [False, True], ids=["full-read", "token-read"])
 @pytest.mark.usefixtures("no_remote", "base_log_folder")
-def test_no_database_connection_is_held_while_a_log_server_is_read(fetch, token):
+def test_no_database_connection_is_held_while_a_log_server_is_read(fetch, token) -> None:
     session = mock.Mock(spec=Session, new=[], dirty=[], deleted=[])
     session.in_transaction.return_value = True
     committed_before_read = []
@@ -1646,7 +1646,7 @@ def test_remote_logs_are_read_for_at_most_the_remote_read_deadline(get_remote_ta
 
 @pytest.mark.parametrize("token", [False, True], ids=["full-read", "token-read"])
 @pytest.mark.usefixtures("no_remote", "base_log_folder")
-def test_a_cursor_counts_the_bytes_of_lines_that_are_not_utf_8(fetch, token):
+def test_a_cursor_counts_the_bytes_of_lines_that_are_not_utf_8(fetch, token) -> None:
     line = _line(1, "x").encode().replace(b'"x"', b'"\xff"') + b"\n"
     text = line.decode(errors="replace")
     if token:
@@ -1675,7 +1675,7 @@ def test_a_watcher_is_looked_for_in_at_most_as_many_more_jobs_found_only_in_the_
 
 @pytest.mark.parametrize("other_big_read", [False, True], ids=["alone", "beside-another-big-read"])
 @mock.patch.object(trigger_log_reader, "CURSOR_BIG_READ_BYTES", 10)
-def test_a_big_cursor_read_waits_for_another_to_end(fetch, other_big_read):
+def test_a_big_cursor_read_waits_for_another_to_end(fetch, other_big_read) -> None:
     before = f"{_line(3, 'old')}\n"
     start = 100 - len(before)
     fetch.return_value = _response(206, f"{before}{_line(4, 'new')}\n", f"bytes {start}-199/200")

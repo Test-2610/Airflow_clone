@@ -49,7 +49,7 @@ class TestFormatHandlers:
             ("avro", AvroFormatHandler, {"key": "value"}),
         ],
     )
-    def test_file_handler_success(self, session_context_mock, format, handler_class, options):
+    def test_file_handler_success(self, session_context_mock, format, handler_class, options) -> None:
         datasource_config = DataSourceConfig(
             table_name="table_name",
             uri=f"file://path/to/file.{format}",
@@ -71,7 +71,7 @@ class TestFormatHandlers:
             (FormatType.AVRO, AvroFormatHandler),
         ],
     )
-    def test_file_handler_failure(self, session_context_mock, format, handler_class):
+    def test_file_handler_failure(self, session_context_mock, format, handler_class) -> None:
         datasource_config = DataSourceConfig(
             table_name="table_name",
             uri=f"file://path/to/file.{format}",
@@ -87,7 +87,7 @@ class TestFormatHandlers:
             handler.register_data_source_format(session_context_mock)
 
     @patch("airflow.providers.apache.iceberg.hooks.iceberg.IcebergHook")
-    def test_iceberg_handler_success(self, mock_iceberg_hook_cls, session_context_mock):
+    def test_iceberg_handler_success(self, mock_iceberg_hook_cls, session_context_mock) -> None:
         mock_hook = MagicMock()
         mock_iceberg_hook_cls.return_value = mock_hook
         mock_iceberg_table = MagicMock(spec=Table)
@@ -117,7 +117,7 @@ class TestFormatHandlers:
         assert mock_iceberg_table.io.properties["s3.secret-access-key"] == "test_secret"
 
     @patch("airflow.providers.apache.iceberg.hooks.iceberg.IcebergHook")
-    def test_iceberg_handler_failure(self, mock_iceberg_hook_cls, session_context_mock):
+    def test_iceberg_handler_failure(self, mock_iceberg_hook_cls, session_context_mock) -> None:
         mock_hook = MagicMock()
         mock_iceberg_hook_cls.return_value = mock_hook
         mock_hook.load_table.side_effect = Exception("catalog error")
@@ -145,11 +145,11 @@ class TestFormatHandlers:
             ),
         ],
     )
-    def test_missing_mandatory_fields(self, config_params, error_match):
+    def test_missing_mandatory_fields(self, config_params, error_match) -> None:
         with pytest.raises(ValueError, match=error_match):
             DataSourceConfig(**config_params)
 
-    def test_get_format_handler(self):
+    def test_get_format_handler(self) -> None:
         assert isinstance(
             get_format_handler(
                 DataSourceConfig(table_name="t", format="parquet", conn_id="c", uri="file://u")

@@ -25,7 +25,7 @@ from airflow.serialization.definitions.notset import NOTSET
 from airflow.serialization.helpers import serialize_template_field
 
 
-def test_serialize_template_field_with_very_small_max_length(monkeypatch):
+def test_serialize_template_field_with_very_small_max_length(monkeypatch) -> None:
     """Test that truncation message is prioritized even for very small max_length."""
     monkeypatch.setenv("AIRFLOW__CORE__MAX_TEMPLATED_FIELD_LENGTH", "1")
 
@@ -37,7 +37,7 @@ def test_serialize_template_field_with_very_small_max_length(monkeypatch):
     assert "Truncated. You can change this behaviour" in result
 
 
-def test_serialize_template_field_truncation_kicks_in(monkeypatch):
+def test_serialize_template_field_truncation_kicks_in(monkeypatch) -> None:
     """Long serialized output must be truncated with the standard message."""
     monkeypatch.setenv("AIRFLOW__CORE__MAX_TEMPLATED_FIELD_LENGTH", "20")
 
@@ -48,7 +48,7 @@ def test_serialize_template_field_truncation_kicks_in(monkeypatch):
 
 
 @pytest.mark.enable_redact
-def test_serialize_template_field_masks_dotted_sensitive_keys_on_truncation(monkeypatch):
+def test_serialize_template_field_masks_dotted_sensitive_keys_on_truncation(monkeypatch) -> None:
     """Dotted config keys like spark.hadoop.*.access.key must be masked even when field is truncated."""
     monkeypatch.setenv("AIRFLOW__CORE__MAX_TEMPLATED_FIELD_LENGTH", "1500")
 
@@ -70,19 +70,19 @@ def test_serialize_template_field_masks_dotted_sensitive_keys_on_truncation(monk
     assert "***" in result
 
 
-def test_serialize_template_field_with_notset():
+def test_serialize_template_field_with_notset() -> None:
     """NOTSET must serialize deterministically via serialize(), not str() fallback."""
     result = serialize_template_field(NOTSET, "logical_date")
     assert result == "NOTSET"
 
 
-def test_serialize_template_field_with_set_during_execution():
+def test_serialize_template_field_with_set_during_execution() -> None:
     """SetDuringExecution must use its own serialize() override."""
     result = serialize_template_field(SET_DURING_EXECUTION, "logical_date")
     assert result == "DYNAMIC (set during execution)"
 
 
-def test_argnotset_repr_and_str():
+def test_argnotset_repr_and_str() -> None:
     """repr/str should return the stable serialized sentinel string."""
     assert repr(NOTSET) == "NOTSET"
     assert str(NOTSET) == "NOTSET"
@@ -152,20 +152,20 @@ def test_serialize_template_field_with_mixed_key_jsonable_dict():
     [None, "hello", 0, 42, -1, 3.14, True, False],
     ids=["none", "str", "zero", "int", "neg_int", "float", "true", "false"],
 )
-def test_serialize_template_field_primitives_pass_through(value):
+def test_serialize_template_field_primitives_pass_through(value) -> None:
     """Primitives (None, str, int, float, bool) must be returned unchanged and keep their type."""
     result = serialize_template_field(value, "field")
     assert result == value
     assert type(result) is type(value)
 
 
-def test_serialize_template_field_tuple_becomes_list():
+def test_serialize_template_field_tuple_becomes_list() -> None:
     """Top-level and nested tuples must flatten to lists for JSON compatibility."""
     result = serialize_template_field((1, 2, (3, 4)), "field")
     assert result == [1, 2, [3, 4]]
 
 
-def test_serialize_template_field_tuple_key_normalized():
+def test_serialize_template_field_tuple_key_normalized() -> None:
     """Tuple keys must be normalized to a string so the dict stays JSON-encodable."""
     result1 = serialize_template_field({(1, 2): "v", (3, 4): "w"}, "op_kwargs")
     result2 = serialize_template_field({(3, 4): "w", (1, 2): "v"}, "op_kwargs")
@@ -175,14 +175,14 @@ def test_serialize_template_field_tuple_key_normalized():
     json.dumps(result1)  # must not raise
 
 
-def test_serialize_template_field_frozenset_key_normalized():
+def test_serialize_template_field_frozenset_key_normalized() -> None:
     """Frozenset keys must be normalized to a string."""
     result = serialize_template_field({frozenset([1, 2]): "v"}, "op_kwargs")
     assert isinstance(next(iter(result)), str)
     json.dumps(result)
 
 
-def test_serialize_template_field_callable_key_uses_qualname():
+def test_serialize_template_field_callable_key_uses_qualname() -> None:
     """Callable keys must serialize via qualname so memory addresses don't leak into the hash."""
 
     def my_fn():
@@ -263,13 +263,13 @@ def test_serialize_template_field_kubernetes_object_uses_to_dict():
     assert result == {"kind": "Pod", "metadata": {"name": "test"}}
 
 
-def test_serialize_template_field_bytes_become_str():
+def test_serialize_template_field_bytes_become_str() -> None:
     """Bytes are not JSON-encodable; they must be coerced via str()."""
     result = serialize_template_field(b"binary", "field")
     assert isinstance(result, str)
 
 
-def test_serialize_template_field_no_memory_address_in_output():
+def test_serialize_template_field_no_memory_address_in_output() -> None:
     """Output must never contain `<function ... at 0x...>` repr leaks (which would break DAG hashing)."""
 
     def my_fn():
@@ -285,7 +285,7 @@ def test_serialize_template_field_no_memory_address_in_output():
     assert "at 0x" not in str(result)
 
 
-def test_serialize_template_field_plain_object_has_no_memory_address():
+def test_serialize_template_field_plain_object_has_no_memory_address() -> None:
     """Objects relying on the default object.__str__ would leak `<ClassName object at 0x...>`."""
 
     class Opaque:
@@ -308,7 +308,7 @@ def test_serialize_template_field_plain_object_repr_preserved_when_custom():
     assert result == "stable-repr"
 
 
-def test_serialize_template_field_set_of_plain_objects_is_deterministic():
+def test_serialize_template_field_set_of_plain_objects_is_deterministic() -> None:
     """Repeated serialization of a set of plain objects must produce identical output across calls."""
 
     class Opaque:
@@ -320,7 +320,7 @@ def test_serialize_template_field_set_of_plain_objects_is_deterministic():
     assert "at 0x" not in str(first)
 
 
-def test_serialize_template_field_output_is_jsonable():
+def test_serialize_template_field_output_is_jsonable() -> None:
     """Whatever shape we pass in, the result must be directly JSON-encodable."""
 
     def my_fn():
@@ -360,7 +360,7 @@ def test_serialize_template_field_deeply_nested_determinism():
     assert serialize_template_field(make_a(), "f") == serialize_template_field(make_b(), "f")
 
 
-def test_serialize_template_field_bool_not_collapsed_to_int():
+def test_serialize_template_field_bool_not_collapsed_to_int() -> None:
     """bool must be preserved as bool (Python treats True == 1, but JSON distinguishes them)."""
     result = serialize_template_field({"flag": True, "count": 1}, "op_kwargs")
     assert result["flag"] is True
@@ -368,7 +368,7 @@ def test_serialize_template_field_bool_not_collapsed_to_int():
     assert type(result["flag"]) is bool
 
 
-def test_serialize_template_field_none_preserved():
+def test_serialize_template_field_none_preserved() -> None:
     """None must round-trip as None, not the string 'None'."""
     result = serialize_template_field({"x": None, "y": [None, 1]}, "op_kwargs")
     assert result == {"x": None, "y": [None, 1]}
@@ -450,7 +450,7 @@ def test_serialize_template_field_key_falls_back_to_str_when_no_serialize():
     assert result == {"no-serialize-stringified": "v"}
 
 
-def test_serialize_template_field_set_value_with_callable_no_memory_address_leak():
+def test_serialize_template_field_set_value_with_callable_no_memory_address_leak() -> None:
     """A set containing a callable must replace the callable via qualname, not leak `at 0x...`."""
 
     def my_fn():
@@ -462,7 +462,7 @@ def test_serialize_template_field_set_value_with_callable_no_memory_address_leak
     assert "<callable " in str(result)
 
 
-def test_serialize_template_field_frozenset_value_with_callable_no_memory_address_leak():
+def test_serialize_template_field_frozenset_value_with_callable_no_memory_address_leak() -> None:
     """Same regression as set, but with frozenset as a value."""
 
     def my_fn():
@@ -474,7 +474,7 @@ def test_serialize_template_field_frozenset_value_with_callable_no_memory_addres
     assert "<callable " in str(result)
 
 
-def test_serialize_template_field_frozenset_key_with_callable_member_no_memory_address_leak():
+def test_serialize_template_field_frozenset_key_with_callable_member_no_memory_address_leak() -> None:
     """A frozenset key containing a callable must serialize without leaking memory addresses."""
 
     def my_fn():
@@ -488,7 +488,7 @@ def test_serialize_template_field_frozenset_key_with_callable_member_no_memory_a
     assert "<callable " in key
 
 
-def test_serialize_template_field_set_value_flattens_to_list():
+def test_serialize_template_field_set_value_flattens_to_list() -> None:
     """Set must serialize to a JSON-compatible list, not a Python set repr string."""
 
     result = serialize_template_field({"items": {1, 2, 3}}, "op_kwargs")
@@ -498,7 +498,7 @@ def test_serialize_template_field_set_value_flattens_to_list():
     json.dumps(result)
 
 
-def test_serialize_template_field_set_of_strings_deterministic_ordering():
+def test_serialize_template_field_set_of_strings_deterministic_ordering() -> None:
     """Set of strings must serialize with deterministic ordering — not affected by PYTHONHASHSEED.
 
     Sets are walked then sorted by (type_name, str(element)), so the output ordering
@@ -513,7 +513,7 @@ def test_serialize_template_field_set_of_strings_deterministic_ordering():
     assert a["items"] == sorted(a["items"])
 
 
-def test_serialize_template_field_nested_set_with_callable():
+def test_serialize_template_field_nested_set_with_callable() -> None:
     """Set nested deep inside a dict/list must still recursively clean callables."""
 
     def my_fn():
@@ -526,7 +526,7 @@ def test_serialize_template_field_nested_set_with_callable():
     json.dumps(result)
 
 
-def test_serialize_template_field_callable_keys_sort_by_qualname_not_address():
+def test_serialize_template_field_callable_keys_sort_by_qualname_not_address() -> None:
     """Two distinct named callables as dict keys must sort by qualname, not memory address.
 
     Without this guarantee, two semantically-identical inputs that happen to allocate
@@ -603,14 +603,14 @@ def test_serialize_template_field_dict_with_serializable_keys_sort_by_serialized
     ],
     ids=["int_keys", "bool_keys", "none_key", "float_keys", "mixed_int_str"],
 )
-def test_serialize_template_field_primitive_keys_coerced_to_string(value, expected_keys):
+def test_serialize_template_field_primitive_keys_coerced_to_string(value, expected_keys) -> None:
     """All dict keys must be coerced to str so json.dumps(sort_keys=True) downstream cannot raise."""
     result = serialize_template_field(value, "op_kwargs")
     assert set(result.keys()) == expected_keys
     assert all(isinstance(k, str) for k in result)
 
 
-def test_serialize_template_field_mixed_primitive_keys_jsonable_sort_keys():
+def test_serialize_template_field_mixed_primitive_keys_jsonable_sort_keys() -> None:
     """Output of mixed-type primitive keys must survive ``json.dumps(..., sort_keys=True)``."""
     value = {1: "a", "b": "c", 2: "d", 3: True, None: "z", False: "y"}
     result = serialize_template_field(value, "op_kwargs")
@@ -635,7 +635,7 @@ def test_serialize_template_field_mixed_primitive_keys_deterministic_across_call
     )
 
 
-def test_serialize_template_field_nested_mixed_primitive_keys_jsonable():
+def test_serialize_template_field_nested_mixed_primitive_keys_jsonable() -> None:
     """Nested mixed-type primitive keys (dict inside dict) must also be coerced and jsonable."""
     value = {"outer": {1: "a", "b": "c", None: "z"}}
     result = serialize_template_field(value, "op_kwargs")
@@ -683,7 +683,7 @@ def test_serialize_template_field_deeply_nested_dict_keys_recursively_normalized
 
 
 @pytest.mark.enable_redact
-def test_serialize_template_field_masks_nested_sensitive_keys_on_truncation(monkeypatch):
+def test_serialize_template_field_masks_nested_sensitive_keys_on_truncation(monkeypatch) -> None:
     """Nested sensitive-key masking applies consistently across the truncation path.
 
     A value under a documented sensitive key (``password``, ``token``, ``secret``,

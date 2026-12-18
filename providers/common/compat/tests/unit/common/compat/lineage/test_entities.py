@@ -30,13 +30,13 @@ from airflow.providers.common.compat.lineage.entities import (
 
 
 class TestFile:
-    def test_accepts_positional_url_and_defaults(self):
+    def test_accepts_positional_url_and_defaults(self) -> None:
         file = File("s3://bucket/key")
 
         assert file.url == "s3://bucket/key"
         assert file.type_hint is None
 
-    def test_equality_is_value_based(self):
+    def test_equality_is_value_based(self) -> None:
         assert File(url="s3://bucket/key") == File(url="s3://bucket/key")
         assert File(url="s3://bucket/key") != File(url="s3://bucket/other")
 
@@ -51,7 +51,7 @@ class TestKeywordOnlyEntities:
             (Table, ("db", "cluster", "name")),
         ],
     )
-    def test_rejects_positional_arguments(self, entity_class, positional_args):
+    def test_rejects_positional_arguments(self, entity_class, positional_args) -> None:
         with pytest.raises(TypeError):
             entity_class(*positional_args)
 
@@ -63,13 +63,13 @@ class TestKeywordOnlyEntities:
             (Table, {"database": "db", "cluster": "c"}),
         ],
     )
-    def test_rejects_missing_required_fields(self, entity_class, kwargs):
+    def test_rejects_missing_required_fields(self, entity_class, kwargs) -> None:
         with pytest.raises(TypeError):
             entity_class(**kwargs)
 
 
 class TestUser:
-    def test_optional_name_fields_default_to_none(self):
+    def test_optional_name_fields_default_to_none(self) -> None:
         user = User(email="user@example.com")
 
         assert user.email == "user@example.com"
@@ -78,7 +78,7 @@ class TestUser:
 
 
 class TestColumn:
-    def test_defaults(self):
+    def test_defaults(self) -> None:
         column = Column(name="id", data_type="INTEGER")
 
         assert column.description is None
@@ -86,7 +86,7 @@ class TestColumn:
 
 
 class TestTable:
-    def test_defaults(self):
+    def test_defaults(self) -> None:
         table = Table(database="db", cluster="cluster", name="orders")
 
         assert table.tags == []
@@ -96,7 +96,7 @@ class TestTable:
         assert table.extra == {}
         assert table.type_hint is None
 
-    def test_asdict_serializes_nested_entities(self):
+    def test_asdict_serializes_nested_entities(self) -> None:
         table = Table(
             database="db",
             cluster="cluster",
@@ -126,7 +126,7 @@ class TestTable:
         (Table, ("database", "cluster", "name", "tags", "description", "columns", "owners", "extra")),
     ],
 )
-def test_template_fields(entity_class, expected):
+def test_template_fields(entity_class, expected) -> None:
     assert entity_class.template_fields == expected
 
 
@@ -138,14 +138,14 @@ def test_template_fields(entity_class, expected):
         (True, True),
     ],
 )
-def test_default_if_none(arg, expected):
+def test_default_if_none(arg, expected) -> None:
     assert default_if_none(arg) is expected
 
 
 class TestMutableDefaultsAreNotShared:
     """Each instance must get its own container; a bare ``= []`` default is shared class-wide."""
 
-    def test_column_tags_are_isolated_between_instances(self):
+    def test_column_tags_are_isolated_between_instances(self) -> None:
         first = Column(name="a", data_type="INT")
         second = Column(name="b", data_type="INT")
 
@@ -155,7 +155,7 @@ class TestMutableDefaultsAreNotShared:
         assert second.tags == []
         assert first.tags is not second.tags
 
-    def test_table_containers_are_isolated_between_instances(self):
+    def test_table_containers_are_isolated_between_instances(self) -> None:
         first = Table(database="db", cluster="cluster", name="first")
         second = Table(database="db", cluster="cluster", name="second")
 

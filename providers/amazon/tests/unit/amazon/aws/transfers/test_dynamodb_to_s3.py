@@ -38,7 +38,7 @@ from tests_common.test_utils.version_compat import AIRFLOW_V_3_0_PLUS
 
 class TestJSONEncoder:
     @pytest.mark.parametrize("value", ["102938.3043847474", 1.010001, 10, "100", "1E-128", 1e-128])
-    def test_jsonencoder_with_decimal(self, value):
+    def test_jsonencoder_with_decimal(self, value) -> None:
         """Test JSONEncoder correctly encodes and decodes decimal values."""
 
         org = Decimal(value)
@@ -59,7 +59,7 @@ class TestDynamodbToS3:
 
     @patch("airflow.providers.amazon.aws.transfers.dynamodb_to_s3.S3Hook")
     @patch("airflow.providers.amazon.aws.transfers.dynamodb_to_s3.DynamoDBHook")
-    def test_dynamodb_to_s3_success(self, mock_aws_dynamodb_hook, mock_s3_hook):
+    def test_dynamodb_to_s3_success(self, mock_aws_dynamodb_hook, mock_s3_hook) -> None:
         responses = [
             {
                 "Items": [{"a": 1}, {"b": 2}],
@@ -90,7 +90,7 @@ class TestDynamodbToS3:
 
     @patch("airflow.providers.amazon.aws.transfers.dynamodb_to_s3.S3Hook")
     @patch("airflow.providers.amazon.aws.transfers.dynamodb_to_s3.DynamoDBHook")
-    def test_dynamodb_to_s3_success_with_decimal(self, mock_aws_dynamodb_hook, mock_s3_hook):
+    def test_dynamodb_to_s3_success_with_decimal(self, mock_aws_dynamodb_hook, mock_s3_hook) -> None:
         a = Decimal(10.028)
         b = Decimal("10.048")
         responses = [
@@ -119,7 +119,7 @@ class TestDynamodbToS3:
 
     @patch("airflow.providers.amazon.aws.transfers.dynamodb_to_s3.S3Hook")
     @patch("airflow.providers.amazon.aws.transfers.dynamodb_to_s3.DynamoDBHook")
-    def test_dynamodb_to_s3_default_connection(self, mock_aws_dynamodb_hook, mock_s3_hook):
+    def test_dynamodb_to_s3_default_connection(self, mock_aws_dynamodb_hook, mock_s3_hook) -> None:
         responses = [
             {
                 "Items": [{"a": 1}, {"b": 2}],
@@ -152,7 +152,7 @@ class TestDynamodbToS3:
 
     @patch("airflow.providers.amazon.aws.transfers.dynamodb_to_s3.S3Hook")
     @patch("airflow.providers.amazon.aws.transfers.dynamodb_to_s3.DynamoDBHook")
-    def test_dynamodb_to_s3_with_different_aws_conn_id(self, mock_aws_dynamodb_hook, mock_s3_hook):
+    def test_dynamodb_to_s3_with_different_aws_conn_id(self, mock_aws_dynamodb_hook, mock_s3_hook) -> None:
         responses = [
             {
                 "Items": [{"a": 1}, {"b": 2}],
@@ -226,7 +226,7 @@ class TestDynamodbToS3:
 
     @patch("airflow.providers.amazon.aws.transfers.dynamodb_to_s3.S3Hook")
     @patch("airflow.providers.amazon.aws.transfers.dynamodb_to_s3.DynamoDBHook")
-    def test_dynamodb_to_s3_with_just_dest_aws_conn_id(self, mock_aws_dynamodb_hook, mock_s3_hook):
+    def test_dynamodb_to_s3_with_just_dest_aws_conn_id(self, mock_aws_dynamodb_hook, mock_s3_hook) -> None:
         responses = [
             {
                 "Items": [{"a": 1}, {"b": 2}],
@@ -261,7 +261,7 @@ class TestDynamodbToS3:
         mock_s3_hook.assert_called_with(aws_conn_id=s3_aws_conn_id)
 
     @pytest.mark.db_test
-    def test_render_template(self, session, clean_dags_dagruns_and_dagbundles, testing_dag_bundle):
+    def test_render_template(self, session, clean_dags_dagruns_and_dagbundles, testing_dag_bundle) -> None:
         dag = DAG("test_render_template_dag_id", schedule=None, start_date=datetime(2020, 1, 1))
         operator = DynamoDBToS3Operator(
             task_id="dynamodb_to_s3_test_render",
@@ -306,7 +306,7 @@ class TestDynamodbToS3:
         assert getattr(operator, "s3_key_prefix") == "2020-01-01"
 
     @patch("airflow.providers.amazon.aws.transfers.dynamodb_to_s3.DynamoDBToS3Operator._export_entire_data")
-    def test_dynamodb_execute_calling_export_entire_data(self, _export_entire_data):
+    def test_dynamodb_execute_calling_export_entire_data(self, _export_entire_data) -> None:
         """Test that DynamoDBToS3Operator when called without export_time will call _export_entire_data"""
         dynamodb_to_s3_operator = DynamoDBToS3Operator(
             task_id="dynamodb_to_s3",
@@ -335,7 +335,7 @@ class TestDynamodbToS3:
         dynamodb_to_s3_operator.execute(context={})
         _export_table_to_point_in_time.assert_called()
 
-    def test_dynamodb_with_future_date(self):
+    def test_dynamodb_with_future_date(self) -> None:
         """Test that DynamoDBToS3Operator should raise a exception when future date is passed in
         export_time parameter"""
         with pytest.raises(ValueError, match="The export_time parameter cannot be a future time."):

@@ -47,12 +47,12 @@ class TestEdgeCliDefinition:
                 cli_parser.get_parser.cache_clear()
                 self.arg_parser = cli_parser.get_parser()
 
-    def test_edge_cli_commands_count(self):
+    def test_edge_cli_commands_count(self) -> None:
         """Test that get_edge_cli_commands returns exactly 1 GroupCommand."""
         commands = get_edge_cli_commands()
         assert len(commands) == 1
 
-    def test_edge_commands_count(self):
+    def test_edge_commands_count(self) -> None:
         """Test that EDGE_COMMANDS contains all 14 subcommands."""
         assert len(EDGE_COMMANDS) == 14
 
@@ -74,7 +74,7 @@ class TestEdgeCliDefinition:
             "shutdown-all-workers",
         ],
     )
-    def test_edge_subcommands_defined(self, command):
+    def test_edge_subcommands_defined(self, command) -> None:
         """Test that all edge subcommands are properly defined."""
         params = ["edge", command, "--help"]
         with pytest.raises(SystemExit) as exc_info:
@@ -82,7 +82,7 @@ class TestEdgeCliDefinition:
         # --help exits with code 0
         assert exc_info.value.code == 0
 
-    def test_worker_command_args(self):
+    def test_worker_command_args(self) -> None:
         """Test worker command with various arguments."""
         params = [
             "edge",
@@ -102,19 +102,19 @@ class TestEdgeCliDefinition:
         assert args.edge_hostname == "edge-worker-1"
         assert args.team_name == "team_x"
 
-    def test_worker_command_args_without_team_name(self):
+    def test_worker_command_args_without_team_name(self) -> None:
         """Test worker command without --team-name defaults to None."""
         params = ["edge", "worker"]
         args = self.arg_parser.parse_args(params)
         assert args.team_name is None
 
-    def test_status_command_args(self):
+    def test_status_command_args(self) -> None:
         """Test status command with pid argument."""
         params = ["edge", "status", "--pid", "/path/to/pid"]
         args = self.arg_parser.parse_args(params)
         assert args.pid == "/path/to/pid"
 
-    def test_maintenance_command_args_on(self):
+    def test_maintenance_command_args_on(self) -> None:
         """Test maintenance command to enable maintenance mode."""
         params = [
             "edge",
@@ -129,20 +129,20 @@ class TestEdgeCliDefinition:
         assert args.comments == "Scheduled maintenance"
         assert args.wait is True
 
-    def test_maintenance_command_args_off(self):
+    def test_maintenance_command_args_off(self) -> None:
         """Test maintenance command to disable maintenance mode."""
         params = ["edge", "maintenance", "off"]
         args = self.arg_parser.parse_args(params)
         assert args.maintenance == "off"
 
-    def test_stop_command_args(self):
+    def test_stop_command_args(self) -> None:
         """Test stop command with wait argument."""
         params = ["edge", "stop", "--wait", "--pid", "/path/to/pid"]
         args = self.arg_parser.parse_args(params)
         assert args.wait is True
         assert args.pid == "/path/to/pid"
 
-    def test_list_workers_command_args(self):
+    def test_list_workers_command_args(self) -> None:
         """Test list-workers command with output format, state, and name-pattern filters."""
         params = [
             "edge",
@@ -160,13 +160,13 @@ class TestEdgeCliDefinition:
         assert args.state == ["running", "maintenance"]
         assert args.worker_name_pattern == "prod-*"
 
-    def test_list_workers_command_queues_arg(self):
+    def test_list_workers_command_queues_arg(self) -> None:
         """Test list-workers command with the queues filter."""
         params = ["edge", "list-workers", "--queues", "gpu,default"]
         args = self.arg_parser.parse_args(params)
         assert args.queues == "gpu,default"
 
-    def test_remote_edge_worker_request_maintenance_args(self):
+    def test_remote_edge_worker_request_maintenance_args(self) -> None:
         """Test remote-edge-worker-request-maintenance command with required arguments."""
         params = [
             "edge",
@@ -180,7 +180,7 @@ class TestEdgeCliDefinition:
         assert args.edge_hostname == "remote-worker-1"
         assert args.comments == "Emergency maintenance"
 
-    def test_remote_edge_worker_exit_maintenance_args(self):
+    def test_remote_edge_worker_exit_maintenance_args(self) -> None:
         """Test remote-edge-worker-exit-maintenance command with required hostname."""
         params = [
             "edge",
@@ -191,7 +191,7 @@ class TestEdgeCliDefinition:
         args = self.arg_parser.parse_args(params)
         assert args.edge_hostname == "remote-worker-1"
 
-    def test_remote_edge_worker_update_maintenance_comment_args(self):
+    def test_remote_edge_worker_update_maintenance_comment_args(self) -> None:
         """Test remote-edge-worker-update-maintenance-comment command with required arguments."""
         params = [
             "edge",
@@ -205,7 +205,7 @@ class TestEdgeCliDefinition:
         assert args.edge_hostname == "remote-worker-1"
         assert args.comments == "Updated maintenance reason"
 
-    def test_remove_remote_edge_worker_args(self):
+    def test_remove_remote_edge_worker_args(self) -> None:
         """Test remove-remote-edge-worker command with required hostname."""
         params = [
             "edge",
@@ -216,7 +216,7 @@ class TestEdgeCliDefinition:
         args = self.arg_parser.parse_args(params)
         assert args.edge_hostname == "remote-worker-1"
 
-    def test_shutdown_remote_edge_worker_args(self):
+    def test_shutdown_remote_edge_worker_args(self) -> None:
         """Test shutdown-remote-edge-worker command with required hostname."""
         params = [
             "edge",
@@ -227,7 +227,7 @@ class TestEdgeCliDefinition:
         args = self.arg_parser.parse_args(params)
         assert args.edge_hostname == "remote-worker-1"
 
-    def test_add_worker_queues_args(self):
+    def test_add_worker_queues_args(self) -> None:
         """Test add-worker-queues command with required arguments."""
         params = [
             "edge",
@@ -241,7 +241,7 @@ class TestEdgeCliDefinition:
         assert args.edge_hostname == "remote-worker-1"
         assert args.queues == "queue3,queue4"
 
-    def test_remove_worker_queues_args(self):
+    def test_remove_worker_queues_args(self) -> None:
         """Test remove-worker-queues command with required arguments."""
         params = [
             "edge",
@@ -255,13 +255,13 @@ class TestEdgeCliDefinition:
         assert args.edge_hostname == "remote-worker-1"
         assert args.queues == "queue1"
 
-    def test_shutdown_all_workers_args(self):
+    def test_shutdown_all_workers_args(self) -> None:
         """Test shutdown-all-workers command with yes flag."""
         params = ["edge", "shutdown-all-workers", "--yes"]
         args = self.arg_parser.parse_args(params)
         assert args.yes is True
 
-    def test_set_worker_concurrency_args(self):
+    def test_set_worker_concurrency_args(self) -> None:
         """Test set-worker-concurrency command with required arguments."""
         params = [
             "edge",

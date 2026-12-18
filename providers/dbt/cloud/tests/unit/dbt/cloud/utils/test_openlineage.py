@@ -135,7 +135,7 @@ def test_previous_version_openlineage_provider(value, is_error):
                 generate_openlineage_events_from_dbt_cloud_run(mock_operator, mock_task_instance)
 
 
-def test_get_parent_run_metadata():
+def test_get_parent_run_metadata() -> None:
     logical_date = timezone.datetime(2025, 1, 1)
     dr = MagicMock(logical_date=logical_date, clear_number=0)
     mock_ti = MagicMock(
@@ -218,7 +218,7 @@ class TestGenerateOpenLineageEventsFromDbtCloudRun:
         generate_openlineage_events_from_dbt_cloud_run(mock_operator, task_instance=mock_task_instance)
         assert mock_emit.call_count == 4
 
-    def test_do_not_raise_error_if_runid_not_set_on_operator(self):
+    def test_do_not_raise_error_if_runid_not_set_on_operator(self) -> None:
         operator = DbtCloudRunJobOperator(task_id="dbt-job-runid-taskid", job_id=1500)
         assert operator.run_id is None
         assert operator.get_openlineage_facets_on_complete(MagicMock()) == OperatorLineage()
@@ -241,7 +241,7 @@ def _fake_metadata(namespace="default", job_name="dag.task", root_job_name="dag"
 
 class TestInjectParentJobInformationIntoDbtCloudCause:
     @patch("airflow.providers.dbt.cloud.utils.openlineage._get_parent_run_metadata")
-    def test_parent_and_root_when_it_fits(self, mock_metadata):
+    def test_parent_and_root_when_it_fits(self, mock_metadata) -> None:
         mock_metadata.return_value = _fake_metadata()
 
         result = inject_parent_job_information_into_dbt_cloud_cause("my reason", MagicMock())
@@ -262,7 +262,7 @@ class TestInjectParentJobInformationIntoDbtCloudCause:
         assert "my reason" not in result
 
     @patch("airflow.providers.dbt.cloud.utils.openlineage._get_parent_run_metadata")
-    def test_root_dropped_when_parent_and_root_too_long(self, mock_metadata):
+    def test_root_dropped_when_parent_and_root_too_long(self, mock_metadata) -> None:
         mock_metadata.return_value = _fake_metadata(namespace="N" * 90)
 
         result = inject_parent_job_information_into_dbt_cloud_cause("original cause", MagicMock())
@@ -273,7 +273,7 @@ class TestInjectParentJobInformationIntoDbtCloudCause:
         assert payload["parent"]["run"]["runId"] == PARENT_RUN_ID
 
     @patch("airflow.providers.dbt.cloud.utils.openlineage._get_parent_run_metadata")
-    def test_injection_skipped_when_parent_alone_too_long(self, mock_metadata):
+    def test_injection_skipped_when_parent_alone_too_long(self, mock_metadata) -> None:
         mock_metadata.return_value = _fake_metadata(namespace="N" * 250)
 
         result = inject_parent_job_information_into_dbt_cloud_cause("original cause", MagicMock())
@@ -281,7 +281,7 @@ class TestInjectParentJobInformationIntoDbtCloudCause:
         assert result == "original cause"
 
     @patch("airflow.providers.dbt.cloud.utils.openlineage._get_parent_run_metadata")
-    def test_injection_skipped_when_openlineage_unavailable(self, mock_metadata):
+    def test_injection_skipped_when_openlineage_unavailable(self, mock_metadata) -> None:
         mock_metadata.side_effect = ImportError("no openlineage")
 
         result = inject_parent_job_information_into_dbt_cloud_cause("original cause", MagicMock())

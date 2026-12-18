@@ -108,7 +108,7 @@ class TestFailedDeps:
         api_client.task_instances.get.return_value = self._make_task_instance(state=state)
         return api_client
 
-    def test_failed_deps_not_met(self, capsys):
+    def test_failed_deps_not_met(self, capsys) -> None:
         api_client = self._make_api_client(
             dependencies=[
                 TaskDependencyResponse(
@@ -140,7 +140,7 @@ class TestFailedDeps:
         )
 
     @pytest.mark.parametrize("state", [None, TaskInstanceState.SCHEDULED])
-    def test_failed_deps_all_met(self, state, capsys):
+    def test_failed_deps_all_met(self, state, capsys) -> None:
         api_client = self._make_api_client(state=state)
 
         task_command.failed_deps(
@@ -157,7 +157,7 @@ class TestFailedDeps:
         )
         assert capsys.readouterr().out == "Task instance dependencies are all met.\n"
 
-    def test_failed_deps_not_evaluated_for_already_queued_task(self, capsys):
+    def test_failed_deps_not_evaluated_for_already_queued_task(self, capsys) -> None:
         api_client = self._make_api_client(state=TaskInstanceState.SUCCESS)
 
         task_command.failed_deps(
@@ -170,7 +170,7 @@ class TestFailedDeps:
             "for task instances that have not yet been queued.\n"
         )
 
-    def test_failed_deps_with_map_index(self, capsys):
+    def test_failed_deps_with_map_index(self, capsys) -> None:
         api_client = self._make_api_client(
             dependencies=[TaskDependencyResponse(name="Pool Slots Available", reason="pool is full")]
         )
@@ -193,7 +193,7 @@ class TestFailedDeps:
             "Task instance dependencies not met:\nPool Slots Available: pool is full\n"
         )
 
-    def test_failed_deps_does_not_look_up_the_dag_run_for_a_given_run_id(self):
+    def test_failed_deps_does_not_look_up_the_dag_run_for_a_given_run_id(self) -> None:
         api_client = self._make_api_client()
 
         task_command.failed_deps(
@@ -204,7 +204,7 @@ class TestFailedDeps:
         api_client.dag_runs.get.assert_not_called()
         api_client.dag_runs.list.assert_not_called()
 
-    def test_failed_deps_by_logical_date(self, capsys):
+    def test_failed_deps_by_logical_date(self, capsys) -> None:
         api_client = self._make_api_client(
             dependencies=[TaskDependencyResponse(name="Trigger Rule", reason="upstream tasks not done")]
         )
@@ -250,7 +250,7 @@ class TestFailedDeps:
         ],
         ids=["neither", "both"],
     )
-    def test_failed_deps_requires_exactly_one_of_run_id_and_logical_date(self, extra_args, capsys):
+    def test_failed_deps_requires_exactly_one_of_run_id_and_logical_date(self, extra_args, capsys) -> None:
         api_client = self._make_api_client()
 
         with pytest.raises(SystemExit, match="1"):
@@ -272,7 +272,7 @@ class TestFailedDeps:
         ],
         ids=["unparsable", "naive"],
     )
-    def test_failed_deps_rejects_bad_logical_date(self, logical_date, expected_message, capsys):
+    def test_failed_deps_rejects_bad_logical_date(self, logical_date, expected_message, capsys) -> None:
         api_client = self._make_api_client()
 
         with pytest.raises(SystemExit, match="1"):
@@ -287,7 +287,7 @@ class TestFailedDeps:
         assert _normalize_rich_output(capsys.readouterr().out) == expected_message
 
     @pytest.mark.parametrize("list_failure", ["no_matching_run", "dag_not_found_404"])
-    def test_failed_deps_dag_run_not_found_by_logical_date(self, list_failure, capsys):
+    def test_failed_deps_dag_run_not_found_by_logical_date(self, list_failure, capsys) -> None:
         api_client = self._make_api_client()
         if list_failure == "no_matching_run":
             api_client.dag_runs.list.return_value.dag_runs = []
@@ -336,7 +336,7 @@ class TestFailedDeps:
             ),
         ],
     )
-    def test_failed_deps_task_instance_not_found(self, extra_args, detail, expected_message, capsys):
+    def test_failed_deps_task_instance_not_found(self, extra_args, detail, expected_message, capsys) -> None:
         api_client = self._make_api_client()
         api_client.task_instances.get_dependencies.side_effect = _make_server_error(404, detail)
 
@@ -350,7 +350,7 @@ class TestFailedDeps:
 
         assert _normalize_rich_output(capsys.readouterr().out) == expected_message
 
-    def test_failed_deps_task_instance_deleted_between_requests(self, capsys):
+    def test_failed_deps_task_instance_deleted_between_requests(self, capsys) -> None:
         api_client = self._make_api_client()
         api_client.task_instances.get.side_effect = _make_server_error(404)
 
@@ -364,7 +364,7 @@ class TestFailedDeps:
             "Task instance for task 'test_task' in Dag run 'test_run' of Dag 'test_dag' not found"
         )
 
-    def test_failed_deps_reraises_non_404_task_instance_get_error(self):
+    def test_failed_deps_reraises_non_404_task_instance_get_error(self) -> None:
         api_client = self._make_api_client()
         api_client.task_instances.get.side_effect = _make_server_error(500)
 
@@ -374,7 +374,7 @@ class TestFailedDeps:
                 api_client=api_client,
             )
 
-    def test_failed_deps_reraises_non_404_error(self):
+    def test_failed_deps_reraises_non_404_error(self) -> None:
         api_client = self._make_api_client()
         api_client.task_instances.get_dependencies.side_effect = _make_server_error(500)
 
@@ -384,7 +384,7 @@ class TestFailedDeps:
                 api_client=api_client,
             )
 
-    def test_failed_deps_reraises_non_404_dag_run_list_error(self):
+    def test_failed_deps_reraises_non_404_dag_run_list_error(self) -> None:
         api_client = self._make_api_client()
         api_client.dag_runs.list.side_effect = _make_server_error(500)
 
@@ -466,7 +466,7 @@ class TestStatesForDagRun:
         return api_client
 
     @mock.patch("airflowctl.ctl.commands.task_command.AirflowConsole")
-    def test_states_for_dag_run_by_run_id(self, mock_console_cls):
+    def test_states_for_dag_run_by_run_id(self, mock_console_cls) -> None:
         start_date = datetime.datetime(2025, 1, 1, 1, tzinfo=datetime.UTC)
         end_date = datetime.datetime(2025, 1, 1, 2, tzinfo=datetime.UTC)
         api_client = self._make_api_client(
@@ -506,7 +506,7 @@ class TestStatesForDagRun:
             output="json",
         )
 
-    def test_states_for_dag_run_not_found_prints_ids_containing_markup(self, capsys):
+    def test_states_for_dag_run_not_found_prints_ids_containing_markup(self, capsys) -> None:
         api_client = mock.MagicMock(spec=Client)
         api_client.task_instances.list.side_effect = _make_server_error(404)
 
@@ -521,7 +521,7 @@ class TestStatesForDagRun:
         assert "my_dag[/y]" in output
 
     @mock.patch("airflowctl.ctl.commands.task_command.AirflowConsole")
-    def test_states_for_dag_run_by_logical_date(self, mock_console_cls):
+    def test_states_for_dag_run_by_logical_date(self, mock_console_cls) -> None:
         api_client = self._make_api_client([self._make_task_instance("task_a")])
 
         task_command.states_for_dag_run(
@@ -555,7 +555,7 @@ class TestStatesForDagRun:
         )
 
     @mock.patch("airflowctl.ctl.commands.task_command.AirflowConsole")
-    def test_states_for_dag_run_includes_map_index_for_mapped_instances(self, mock_console_cls):
+    def test_states_for_dag_run_includes_map_index_for_mapped_instances(self, mock_console_cls) -> None:
         api_client = self._make_api_client(
             [
                 self._make_task_instance("plain_task"),
@@ -617,7 +617,7 @@ class TestStatesForDagRun:
         assert _normalize_rich_output(capsys.readouterr().out) == expected_message
 
     @pytest.mark.parametrize("list_failure", ["no_matching_run", "dag_not_found_404"])
-    def test_states_for_dag_run_dag_run_not_found_by_logical_date(self, list_failure, capsys):
+    def test_states_for_dag_run_dag_run_not_found_by_logical_date(self, list_failure, capsys) -> None:
         api_client = mock.MagicMock()
         if list_failure == "no_matching_run":
             api_client.dag_runs.list.return_value.dag_runs = []
@@ -643,7 +643,7 @@ class TestStatesForDagRun:
             "Dag run for test_dag with logical date '2025-01-01T00:00:00+00:00' not found"
         )
 
-    def test_states_for_dag_run_dag_run_not_found(self, capsys):
+    def test_states_for_dag_run_dag_run_not_found(self, capsys) -> None:
         api_client = mock.MagicMock()
         api_client.task_instances.list.side_effect = _make_server_error(404)
 
@@ -661,7 +661,7 @@ class TestStatesForDagRun:
         "failing_call",
         ["dag_runs_list", "task_instances_list"],
     )
-    def test_states_for_dag_run_propagates_non_404_api_error(self, failing_call):
+    def test_states_for_dag_run_propagates_non_404_api_error(self, failing_call) -> None:
         api_client = mock.MagicMock()
         error = _make_server_error(500)
         if failing_call == "dag_runs_list":
@@ -728,7 +728,7 @@ class TestState:
         api_client.task_instances.get.return_value = self._make_task_instance(state=state)
         return api_client
 
-    def test_state_by_run_id(self, capsys):
+    def test_state_by_run_id(self, capsys) -> None:
         api_client = self._make_api_client(state=TaskInstanceState.SUCCESS)
 
         task_command.state(
@@ -746,7 +746,7 @@ class TestState:
         )
         assert capsys.readouterr().out == "success\n"
 
-    def test_state_by_logical_date(self, capsys):
+    def test_state_by_logical_date(self, capsys) -> None:
         api_client = self._make_api_client(state=TaskInstanceState.RUNNING)
 
         task_command.state(
@@ -780,7 +780,7 @@ class TestState:
         )
         assert capsys.readouterr().out == "running\n"
 
-    def test_state_with_map_index(self, capsys):
+    def test_state_with_map_index(self, capsys) -> None:
         api_client = self._make_api_client(state=TaskInstanceState.SUCCESS)
 
         task_command.state(
@@ -799,7 +799,7 @@ class TestState:
         )
         assert capsys.readouterr().out == "success\n"
 
-    def test_state_prints_none_when_task_instance_has_no_state(self, capsys):
+    def test_state_prints_none_when_task_instance_has_no_state(self, capsys) -> None:
         api_client = self._make_api_client(state=None)
 
         task_command.state(
@@ -817,7 +817,7 @@ class TestState:
         ],
         ids=["neither", "both"],
     )
-    def test_state_requires_exactly_one_of_run_id_and_logical_date(self, extra_args, capsys):
+    def test_state_requires_exactly_one_of_run_id_and_logical_date(self, extra_args, capsys) -> None:
         api_client = self._make_api_client()
 
         with pytest.raises(SystemExit, match="1"):
@@ -839,7 +839,7 @@ class TestState:
         ],
         ids=["unparsable", "naive"],
     )
-    def test_state_rejects_bad_logical_date(self, logical_date, expected_message, capsys):
+    def test_state_rejects_bad_logical_date(self, logical_date, expected_message, capsys) -> None:
         api_client = self._make_api_client()
 
         with pytest.raises(SystemExit, match="1"):
@@ -854,7 +854,7 @@ class TestState:
         assert _normalize_rich_output(capsys.readouterr().out) == expected_message
 
     @pytest.mark.parametrize("list_failure", ["no_matching_run", "dag_not_found_404"])
-    def test_state_dag_run_not_found_by_logical_date(self, list_failure, capsys):
+    def test_state_dag_run_not_found_by_logical_date(self, list_failure, capsys) -> None:
         api_client = self._make_api_client()
         if list_failure == "no_matching_run":
             api_client.dag_runs.list.return_value.dag_runs = []
@@ -903,7 +903,7 @@ class TestState:
             ),
         ],
     )
-    def test_state_task_instance_not_found(self, extra_args, detail, expected_message, capsys):
+    def test_state_task_instance_not_found(self, extra_args, detail, expected_message, capsys) -> None:
         api_client = self._make_api_client()
         api_client.task_instances.get.side_effect = _make_server_error(404, detail)
 
@@ -917,7 +917,7 @@ class TestState:
 
         assert _normalize_rich_output(capsys.readouterr().out) == expected_message
 
-    def test_state_reraises_non_404_error(self):
+    def test_state_reraises_non_404_error(self) -> None:
         api_client = self._make_api_client()
         api_client.task_instances.get.side_effect = _make_server_error(500)
 
@@ -949,7 +949,7 @@ class TestLogs:
             ),
         ]
 
-    def test_logs_with_try_number(self, capsys):
+    def test_logs_with_try_number(self, capsys) -> None:
         api_client = mock.MagicMock()
         api_client.task_instances.logs.return_value = self._make_log_response(self._make_structured_content())
 
@@ -970,12 +970,12 @@ class TestLogs:
         )
         assert capsys.readouterr().out == "INFO - hello\nplain line\n"
 
-    def test_logs_requires_try_number(self, capsys):
+    def test_logs_requires_try_number(self, capsys) -> None:
         with pytest.raises(SystemExit, match="2"):
             self.parser.parse_args(["tasks", "logs", self.dag_id, self.run_id, self.task_id])
         assert "--try-number" in capsys.readouterr().err
 
-    def test_logs_prints_plain_string_entries(self, capsys):
+    def test_logs_prints_plain_string_entries(self, capsys) -> None:
         api_client = mock.MagicMock()
         api_client.task_instances.logs.return_value = self._make_log_response(["plain line"])
 
@@ -988,7 +988,7 @@ class TestLogs:
 
         assert capsys.readouterr().out == "plain line\n"
 
-    def test_logs_with_explicit_try_number_and_map_index(self, capsys):
+    def test_logs_with_explicit_try_number_and_map_index(self, capsys) -> None:
         api_client = mock.MagicMock()
         api_client.task_instances.logs.return_value = self._make_log_response(self._make_structured_content())
 
@@ -1018,7 +1018,7 @@ class TestLogs:
             suppress_error_log=True,
         )
 
-    def test_logs_task_instance_not_found(self, capsys):
+    def test_logs_task_instance_not_found(self, capsys) -> None:
         api_client = mock.MagicMock()
         api_client.task_instances.logs.side_effect = _make_server_error(404)
 
@@ -1034,7 +1034,7 @@ class TestLogs:
             "Task instance for task 'test_task' in Dag run 'test_run' of Dag 'test_dag' not found"
         )
 
-    def test_logs_reraises_non_404_error(self):
+    def test_logs_reraises_non_404_error(self) -> None:
         api_client = mock.MagicMock()
         api_client.task_instances.logs.side_effect = _make_server_error(500)
 
@@ -1070,7 +1070,7 @@ class TestLogs:
         ),
     ],
 )
-def test_task_instance_not_found_prints_task_id_containing_markup(command, argv, api_method, capsys):
+def test_task_instance_not_found_prints_task_id_containing_markup(command, argv, api_method, capsys) -> None:
     api_client = mock.MagicMock(spec=Client)
     getattr(api_client.task_instances, api_method).side_effect = _make_server_error(404)
 

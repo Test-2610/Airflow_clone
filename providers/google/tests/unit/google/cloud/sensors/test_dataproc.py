@@ -46,7 +46,7 @@ class TestDataprocJobSensor:
         return job
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_done(self, mock_hook):
+    def test_done(self, mock_hook) -> None:
         job = self.create_job(JobStatus.State.DONE)
         job_id = "job_id"
         mock_hook.return_value.get_job.return_value = job
@@ -67,7 +67,7 @@ class TestDataprocJobSensor:
         assert ret
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_error(self, mock_hook):
+    def test_error(self, mock_hook) -> None:
         job = self.create_job(JobStatus.State.ERROR)
         job_id = "job_id"
         mock_hook.return_value.get_job.return_value = job
@@ -89,7 +89,7 @@ class TestDataprocJobSensor:
         )
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_wait(self, mock_hook):
+    def test_wait(self, mock_hook) -> None:
         job = self.create_job(JobStatus.State.RUNNING)
         job_id = "job_id"
         mock_hook.return_value.get_job.return_value = job
@@ -110,7 +110,7 @@ class TestDataprocJobSensor:
         assert not ret
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_cancelled(self, mock_hook):
+    def test_cancelled(self, mock_hook) -> None:
         job = self.create_job(JobStatus.State.CANCELLED)
         job_id = "job_id"
         mock_hook.return_value.get_job.return_value = job
@@ -131,7 +131,7 @@ class TestDataprocJobSensor:
         )
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_missing_region(self, mock_hook):
+    def test_missing_region(self, mock_hook) -> None:
         with pytest.raises((TypeError, AirflowException), match="missing keyword argument 'region'"):
             DataprocJobSensor(
                 task_id=TASK_ID,
@@ -142,7 +142,7 @@ class TestDataprocJobSensor:
             )
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_wait_timeout(self, mock_hook):
+    def test_wait_timeout(self, mock_hook) -> None:
         job_id = "job_id"
         mock_hook.return_value.get_job.side_effect = ServerError("Job are not ready")
 
@@ -163,7 +163,7 @@ class TestDataprocJobSensor:
         assert not result
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_wait_timeout_raise_exception(self, mock_hook):
+    def test_wait_timeout_raise_exception(self, mock_hook) -> None:
         job_id = "job_id"
         mock_hook.return_value.get_job.side_effect = ServerError("Job are not ready")
 
@@ -192,7 +192,7 @@ class TestDataprocBatchSensor:
         return batch
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_succeeded(self, mock_hook):
+    def test_succeeded(self, mock_hook) -> None:
         batch = self.create_batch(Batch.State.SUCCEEDED)
         mock_hook.return_value.get_batch.return_value = batch
 

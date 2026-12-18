@@ -211,7 +211,7 @@ class TestHasAccessDagEntities:
         return True
 
     @patch("airflow.providers.fab.www.auth.get_auth_manager")
-    def test_has_access_dag_entities_when_authorized(self, mock_get_auth_manager, dag_access_entity):
+    def test_has_access_dag_entities_when_authorized(self, mock_get_auth_manager, dag_access_entity) -> None:
         auth_manager = Mock()
         auth_manager.batch_is_authorized_dag.return_value = True
         mock_get_auth_manager.return_value = auth_manager

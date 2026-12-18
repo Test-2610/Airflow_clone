@@ -201,7 +201,7 @@ class TestDagCommands:
         api_client.tasks = create_autospec(TasksOperations, instance=True, spec_set=True)
         return api_client
 
-    def test_pause_dag(self, api_client_maker, monkeypatch):
+    def test_pause_dag(self, api_client_maker, monkeypatch) -> None:
         api_client = api_client_maker(
             path=f"/api/v2/dags/{self.dag_id}",
             response_json=self.dag_response_paused.model_dump(mode="json"),
@@ -215,7 +215,7 @@ class TestDagCommands:
         )
         assert dag_response_dict["is_paused"] is False
 
-    def test_pause_fail(self, api_client_maker, monkeypatch):
+    def test_pause_fail(self, api_client_maker, monkeypatch) -> None:
         api_client = api_client_maker(
             path=f"/api/v2/dags/{self.dag_id}",
             response_json={"detail": "DAG not found"},
@@ -228,7 +228,7 @@ class TestDagCommands:
                 api_client=api_client,
             )
 
-    def test_pause_fail_prints_server_error_containing_markup(self, api_client_maker, capsys):
+    def test_pause_fail_prints_server_error_containing_markup(self, api_client_maker, capsys) -> None:
         api_client = api_client_maker(
             path=f"/api/v2/dags/{self.dag_id}",
             response_json={"detail": "bad [/x] value"},
@@ -243,7 +243,7 @@ class TestDagCommands:
 
         assert "[/x]" in capsys.readouterr().err
 
-    def test_pause_fail_prints_dag_id_containing_markup(self, capsys):
+    def test_pause_fail_prints_dag_id_containing_markup(self, capsys) -> None:
         api_client = Mock(spec=Client)
         api_client.dags.update.side_effect = _make_server_error(404)
 
@@ -255,7 +255,7 @@ class TestDagCommands:
 
         assert "my_dag[/y]" in capsys.readouterr().err
 
-    def test_unpause_dag(self, api_client_maker, monkeypatch):
+    def test_unpause_dag(self, api_client_maker, monkeypatch) -> None:
         api_client = api_client_maker(
             path=f"/api/v2/dags/{self.dag_id}",
             response_json=self.dag_response_unpaused.model_dump(mode="json"),
@@ -269,7 +269,7 @@ class TestDagCommands:
         )
         assert dag_response_dict["is_paused"] is True
 
-    def test_unpause_fail(self, api_client_maker, monkeypatch):
+    def test_unpause_fail(self, api_client_maker, monkeypatch) -> None:
         api_client = api_client_maker(
             path=f"/api/v2/dags/{self.dag_id}",
             response_json={"detail": "DAG not found"},
@@ -282,7 +282,7 @@ class TestDagCommands:
                 api_client=api_client,
             )
 
-    def test_drain_dag(self, api_client_maker, monkeypatch):
+    def test_drain_dag(self, api_client_maker, monkeypatch) -> None:
         api_client = api_client_maker(
             path=f"/api/v2/dags/{self.dag_id}",
             response_json=self.dag_response_draining.model_dump(mode="json"),
@@ -295,7 +295,7 @@ class TestDagCommands:
         )
         assert dag_response_dict["scheduling_state"] == DagSchedulingState.DRAINING
 
-    def test_drain_fail(self, api_client_maker, monkeypatch):
+    def test_drain_fail(self, api_client_maker, monkeypatch) -> None:
         api_client = api_client_maker(
             path=f"/api/v2/dags/{self.dag_id}",
             response_json={"detail": "DAG not found"},
@@ -340,7 +340,7 @@ class TestDagCommands:
         )
 
     @pytest.mark.parametrize("operation", ["pause", "unpause", "drain"])
-    def test_update_dag_state_error_goes_to_stderr(self, operation, api_client_maker, capsys):
+    def test_update_dag_state_error_goes_to_stderr(self, operation, api_client_maker, capsys) -> None:
         api_client = api_client_maker(
             path=f"/api/v2/dags/{self.dag_id}",
             response_json={"detail": "DAG not found"},
@@ -358,7 +358,7 @@ class TestDagCommands:
         assert error_message in _normalize_rich_output(captured.err)
         assert error_message not in _normalize_rich_output(captured.out)
 
-    def test_next_execution(self, api_client_maker, capsys):
+    def test_next_execution(self, api_client_maker, capsys) -> None:
         api_client = api_client_maker(
             path=f"/api/v2/dags/{self.dag_id}",
             response_json=self.dag_response_paused.model_dump(mode="json"),
@@ -378,7 +378,7 @@ class TestDagCommands:
             }
         ]
 
-    def test_next_execution_no_schedule(self, api_client_maker):
+    def test_next_execution_no_schedule(self, api_client_maker) -> None:
         api_client = api_client_maker(
             path=f"/api/v2/dags/{self.dag_id}",
             response_json=self.dag_response_no_schedule.model_dump(mode="json"),
@@ -391,7 +391,7 @@ class TestDagCommands:
         )
         assert result is None
 
-    def test_next_execution_fail_prints_dag_id_containing_markup(self, capsys):
+    def test_next_execution_fail_prints_dag_id_containing_markup(self, capsys) -> None:
         api_client = Mock(spec=Client)
         api_client.dags.get.side_effect = _make_server_error(404)
 
@@ -418,7 +418,7 @@ class TestDagCommands:
 
         assert "[/x]" in capsys.readouterr().out
 
-    def test_next_execution_fail(self, api_client_maker):
+    def test_next_execution_fail(self, api_client_maker) -> None:
         api_client = api_client_maker(
             path=f"/api/v2/dags/{self.dag_id}",
             response_json={"detail": "DAG not found"},
@@ -431,7 +431,7 @@ class TestDagCommands:
                 api_client=api_client,
             )
 
-    def test_state_by_run_id(self, capsys):
+    def test_state_by_run_id(self, capsys) -> None:
         api_client = mock.MagicMock()
         api_client.dag_runs.get.return_value = mock.MagicMock(state="success", conf={})
 
@@ -448,7 +448,7 @@ class TestDagCommands:
         )
         api_client.dag_runs.list.assert_not_called()
 
-    def test_state_by_logical_date(self, capsys):
+    def test_state_by_logical_date(self, capsys) -> None:
         api_client = mock.MagicMock()
         logical_date = datetime.datetime(2025, 1, 1, tzinfo=datetime.UTC)
         api_client.dag_runs.list.return_value.dag_runs = [
@@ -481,7 +481,7 @@ class TestDagCommands:
         ],
         ids=["neither", "both"],
     )
-    def test_state_requires_exactly_one_of_run_id_and_logical_date(self, extra_args, capsys):
+    def test_state_requires_exactly_one_of_run_id_and_logical_date(self, extra_args, capsys) -> None:
         api_client = mock.MagicMock()
 
         with pytest.raises(SystemExit) as ctx:
@@ -504,7 +504,7 @@ class TestDagCommands:
         ],
         ids=["unparsable", "naive"],
     )
-    def test_state_rejects_bad_logical_date(self, logical_date, expected_message, capsys):
+    def test_state_rejects_bad_logical_date(self, logical_date, expected_message, capsys) -> None:
         api_client = mock.MagicMock()
 
         with pytest.raises(SystemExit) as ctx:
@@ -518,7 +518,7 @@ class TestDagCommands:
         assert _normalize_rich_output(capsys.readouterr().out) == expected_message
 
     @pytest.mark.parametrize("list_failure", ["no_matching_run", "dag_not_found_404"])
-    def test_state_dag_run_not_found_by_logical_date(self, list_failure, capsys):
+    def test_state_dag_run_not_found_by_logical_date(self, list_failure, capsys) -> None:
         api_client = mock.MagicMock()
         if list_failure == "no_matching_run":
             api_client.dag_runs.list.return_value.dag_runs = []
@@ -539,7 +539,7 @@ class TestDagCommands:
             "Dag run for test_dag with logical date '2025-01-01T00:00:00+00:00' not found"
         )
 
-    def test_state_dag_run_not_found_by_run_id(self, capsys):
+    def test_state_dag_run_not_found_by_run_id(self, capsys) -> None:
         api_client = mock.MagicMock()
         api_client.dag_runs.get.side_effect = _make_server_error(404)
 
@@ -555,7 +555,7 @@ class TestDagCommands:
             "Dag run 'missing_run' of Dag 'test_dag' not found"
         )
 
-    def test_state_reraises_non_404_dag_run_get_error(self):
+    def test_state_reraises_non_404_dag_run_get_error(self) -> None:
         api_client = mock.MagicMock()
         api_client.dag_runs.get.side_effect = error = _make_server_error(500)
 
@@ -568,7 +568,7 @@ class TestDagCommands:
         assert ctx.value is error
         api_client.dag_runs.list.assert_not_called()
 
-    def test_state_reraises_non_404_dag_run_list_error(self):
+    def test_state_reraises_non_404_dag_run_list_error(self) -> None:
         api_client = mock.MagicMock()
         api_client.dag_runs.list.side_effect = error = _make_server_error(500)
 
@@ -584,7 +584,7 @@ class TestDagCommands:
         api_client.dag_runs.get.assert_not_called()
 
     @pytest.mark.parametrize(("extra_args", "keep_task_state"), [([], False), (["--keep-task-state"], True)])
-    def test_clear_by_run_id(self, extra_args, keep_task_state):
+    def test_clear_by_run_id(self, extra_args, keep_task_state) -> None:
         api_client = self._api_client_mock()
         api_client.dag_runs.get.return_value = self._dag_run("scheduled__2025-01-01")
         api_client.tasks.clear.return_value = SimpleNamespace(total_entries=2)
@@ -612,7 +612,7 @@ class TestDagCommands:
             ),
         )
 
-    def test_clear_by_partition_key_filters_exact_match_and_paginates(self):
+    def test_clear_by_partition_key_filters_exact_match_and_paginates(self) -> None:
         api_client = self._api_client_mock()
         api_client.dag_runs.list.side_effect = [
             SimpleNamespace(
@@ -689,7 +689,7 @@ class TestDagCommands:
             ),
         ]
 
-    def test_clear_by_partition_date_uses_partition_date_filters(self):
+    def test_clear_by_partition_date_uses_partition_date_filters(self) -> None:
         api_client = self._api_client_mock()
         api_client.dag_runs.list.return_value = SimpleNamespace(
             dag_runs=[self._dag_run("scheduled__2025-01-01")],
@@ -740,7 +740,7 @@ class TestDagCommands:
             pytest.param("2025-01-01T00:00:00", "2025-01-02T00:00:00", id="naive"),
         ],
     )
-    def test_clear_by_partition_date_uses_calendar_dates_from_datetimes(self, start, end):
+    def test_clear_by_partition_date_uses_calendar_dates_from_datetimes(self, start, end) -> None:
         api_client = self._api_client_mock()
         api_client.dag_runs.list.return_value = SimpleNamespace(
             dag_runs=[self._dag_run("scheduled__2025-01-01")],
@@ -773,7 +773,7 @@ class TestDagCommands:
             partition_date_lte=datetime.date(2025, 1, 2),
         )
 
-    def test_clear_prompts_before_clearing(self, monkeypatch):
+    def test_clear_prompts_before_clearing(self, monkeypatch) -> None:
         api_client = self._api_client_mock()
         api_client.dag_runs.get.return_value = self._dag_run("scheduled__2025-01-01")
         monkeypatch.setattr("builtins.input", lambda _: "n")
@@ -787,7 +787,7 @@ class TestDagCommands:
         api_client.tasks.clear.assert_not_called()
 
     @pytest.mark.parametrize("run_id", ["run_[/x]", "run[abc]"])
-    def test_clear_prompt_lists_run_id_containing_markup(self, run_id, monkeypatch, capsys):
+    def test_clear_prompt_lists_run_id_containing_markup(self, run_id, monkeypatch, capsys) -> None:
         api_client = self._api_client_mock()
         api_client.dag_runs.get.return_value = self._dag_run(run_id)
         monkeypatch.setattr("builtins.input", lambda _: "n")
@@ -840,7 +840,7 @@ class TestDagCommands:
             ],
         ],
     )
-    def test_clear_validates_selectors(self, command):
+    def test_clear_validates_selectors(self, command) -> None:
         api_client = self._api_client_mock()
 
         with pytest.raises(SystemExit):

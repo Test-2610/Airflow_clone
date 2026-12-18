@@ -57,7 +57,7 @@ def _write_file(root, relative_path, content):
     return path
 
 
-def test_manifest_hash_is_stable_across_filesystem_creation_order(tmp_path):
+def test_manifest_hash_is_stable_across_filesystem_creation_order(tmp_path) -> None:
     first = tmp_path / "first"
     second = tmp_path / "second"
 
@@ -73,7 +73,7 @@ def test_manifest_hash_is_stable_across_filesystem_creation_order(tmp_path):
     assert first_manifest["files"] == second_manifest["files"]
 
 
-def test_manifest_hash_changes_when_file_content_changes(tmp_path):
+def test_manifest_hash_changes_when_file_content_changes(tmp_path) -> None:
     source = tmp_path / "source"
     _write_file(source, "dags/example.py", "print('first')")
     first_manifest = _build_manifest(bundle_name="manifest-local", root=source, backend_type="local")
@@ -84,7 +84,7 @@ def test_manifest_hash_changes_when_file_content_changes(tmp_path):
     assert first_manifest["version"] != second_manifest["version"]
 
 
-def test_bundle_version_only_uses_file_identity_fields():
+def test_bundle_version_only_uses_file_identity_fields() -> None:
     file_info = {
         "path": "example.py",
         "sha256": "0" * 64,
@@ -98,7 +98,7 @@ def test_bundle_version_only_uses_file_identity_fields():
     )
 
 
-def test_manifest_uses_complete_precomputed_file_hashes(tmp_path, monkeypatch):
+def test_manifest_uses_complete_precomputed_file_hashes(tmp_path, monkeypatch) -> None:
     source = tmp_path / "source"
     content = "print('dag')"
     _write_file(source, "dags/example.py", content)
@@ -143,7 +143,7 @@ def test_manifest_rejects_invalid_precomputed_file_hashes(tmp_path, precomputed_
         )
 
 
-def test_manifest_hash_changes_when_executable_bit_changes(tmp_path):
+def test_manifest_hash_changes_when_executable_bit_changes(tmp_path) -> None:
     source = tmp_path / "source"
     script = _write_file(source, "scripts/run.sh", "#!/bin/sh\n")
     first_manifest = _build_manifest(bundle_name="manifest-local", root=source, backend_type="local")
@@ -156,7 +156,7 @@ def test_manifest_hash_changes_when_executable_bit_changes(tmp_path):
     assert second_manifest["files"][0]["executable"] is True
 
 
-def test_manifest_rejects_source_symlink(tmp_path):
+def test_manifest_rejects_source_symlink(tmp_path) -> None:
     source = tmp_path / "source"
     source.mkdir()
     target = tmp_path / "outside.py"
@@ -170,7 +170,7 @@ def test_manifest_rejects_source_symlink(tmp_path):
         _build_manifest(bundle_name="manifest-local", root=source, backend_type="local")
 
 
-def test_manifest_rejects_source_symlinked_directory(tmp_path):
+def test_manifest_rejects_source_symlinked_directory(tmp_path) -> None:
     source = tmp_path / "source"
     source.mkdir()
     target = tmp_path / "outside"
@@ -194,7 +194,7 @@ def test_manifest_rejects_source_symlinked_directory(tmp_path):
         (".pyc", False),
     ],
 )
-def test_ignored_bundle_file_names(file_name, expected):
+def test_ignored_bundle_file_names(file_name, expected) -> None:
     assert is_ignored_bundle_file_name(file_name) is expected
 
 
@@ -265,7 +265,7 @@ def test_manifest_maps_source_entry_stat_errors_by_kind(
     assert "collecting manifest metadata" in str(excinfo.value)
 
 
-def test_manifest_reports_an_unreadable_source_file_during_hashing(tmp_path, monkeypatch):
+def test_manifest_reports_an_unreadable_source_file_during_hashing(tmp_path, monkeypatch) -> None:
     source = tmp_path / "source"
     _write_file(source, "dags/example.py", "print('dag')")
 
@@ -280,7 +280,7 @@ def test_manifest_reports_an_unreadable_source_file_during_hashing(tmp_path, mon
     assert type(excinfo.value) is BundleManifestError
 
 
-def test_manifest_reports_an_unreadable_source_file_during_verification(tmp_path, monkeypatch):
+def test_manifest_reports_an_unreadable_source_file_during_verification(tmp_path, monkeypatch) -> None:
     source = tmp_path / "source"
     _write_file(source, "example.py", "content")
     source_snapshot = collect_bundle_source_snapshot(source)
@@ -306,7 +306,7 @@ def test_manifest_reports_an_unreadable_source_file_during_verification(tmp_path
     assert type(excinfo.value) is BundleManifestError
 
 
-def test_manifest_ignores_cache_and_vcs_files(tmp_path):
+def test_manifest_ignores_cache_and_vcs_files(tmp_path) -> None:
     source = tmp_path / "source"
     _write_file(source, "dags/example.py", "print('dag')")
     manifest_before = _build_manifest(bundle_name="manifest-local", root=source, backend_type="local")
@@ -320,7 +320,7 @@ def test_manifest_ignores_cache_and_vcs_files(tmp_path):
     assert [file_info["path"] for file_info in manifest_after["files"]] == ["dags/example.py"]
 
 
-def test_manifest_ignores_symlinked_ignored_directory(tmp_path):
+def test_manifest_ignores_symlinked_ignored_directory(tmp_path) -> None:
     source = tmp_path / "source"
     _write_file(source, "dags/example.py", "print('dag')")
     manifest_before = _build_manifest(bundle_name="manifest-local", root=source, backend_type="local")
@@ -336,7 +336,7 @@ def test_manifest_ignores_symlinked_ignored_directory(tmp_path):
     assert manifest_after["version"] == manifest_before["version"]
 
 
-def test_manifest_ignores_git_worktree_pointer_file(tmp_path):
+def test_manifest_ignores_git_worktree_pointer_file(tmp_path) -> None:
     source = tmp_path / "source"
     _write_file(source, "dags/example.py", "print('dag')")
     manifest_before = _build_manifest(bundle_name="manifest-local", root=source, backend_type="local")
@@ -348,7 +348,7 @@ def test_manifest_ignores_git_worktree_pointer_file(tmp_path):
     assert [file_info["path"] for file_info in manifest_after["files"]] == ["dags/example.py"]
 
 
-def test_manifest_paths_are_relative_and_sorted(tmp_path):
+def test_manifest_paths_are_relative_and_sorted(tmp_path) -> None:
     source = tmp_path / "source"
     _write_file(source, "z.py", "print('z')")
     _write_file(source, "a/nested.py", "print('nested')")
@@ -361,7 +361,7 @@ def test_manifest_paths_are_relative_and_sorted(tmp_path):
     assert str(source) not in json.dumps(manifest)
 
 
-def test_ref_payload_is_compact_and_points_to_manifest(tmp_path):
+def test_ref_payload_is_compact_and_points_to_manifest(tmp_path) -> None:
     source = tmp_path / "source"
     _write_file(source, "dags/example.py", "print('dag')")
 
@@ -402,7 +402,7 @@ def test_manifest_rejects_invalid_source_roots(tmp_path, source_name, source_fac
     assert type(excinfo.value) is BundleManifestError
 
 
-def test_manifest_rejects_an_unreadable_source_root(tmp_path, monkeypatch):
+def test_manifest_rejects_an_unreadable_source_root(tmp_path, monkeypatch) -> None:
     source = tmp_path / "source"
     _write_file(source, "dags/example.py", "print('dag')")
 
@@ -417,7 +417,7 @@ def test_manifest_rejects_an_unreadable_source_root(tmp_path, monkeypatch):
     assert type(excinfo.value) is BundleManifestError
 
 
-def test_manifest_rejects_snapshot_from_another_root(tmp_path):
+def test_manifest_rejects_snapshot_from_another_root(tmp_path) -> None:
     first = tmp_path / "first"
     second = tmp_path / "second"
     _write_file(first, "example.py", "first")
@@ -432,7 +432,7 @@ def test_manifest_rejects_snapshot_from_another_root(tmp_path):
         )
 
 
-def test_manifest_rejects_file_removed_after_source_snapshot(tmp_path):
+def test_manifest_rejects_file_removed_after_source_snapshot(tmp_path) -> None:
     source = tmp_path / "source"
     source_file = _write_file(source, "example.py", "content")
     source_snapshot = collect_bundle_source_snapshot(source)
@@ -447,7 +447,7 @@ def test_manifest_rejects_file_removed_after_source_snapshot(tmp_path):
         )
 
 
-def test_manifest_rejects_file_metadata_changed_after_source_snapshot(tmp_path):
+def test_manifest_rejects_file_metadata_changed_after_source_snapshot(tmp_path) -> None:
     source = tmp_path / "source"
     _write_file(source, "example.py", "content")
     source_snapshot = collect_bundle_source_snapshot(source)
@@ -462,7 +462,7 @@ def test_manifest_rejects_file_metadata_changed_after_source_snapshot(tmp_path):
         )
 
 
-def test_manifest_verification_accepts_prefixed_and_bare_digests(tmp_path):
+def test_manifest_verification_accepts_prefixed_and_bare_digests(tmp_path) -> None:
     source = tmp_path / "source"
     _write_file(source, "example.py", "content")
     manifest = _build_manifest(bundle_name="manifest-local", root=source, backend_type="local")
@@ -472,7 +472,7 @@ def test_manifest_verification_accepts_prefixed_and_bare_digests(tmp_path):
     verify_bundle_version_manifest(manifest, f"sha256:{digest}")
 
 
-def test_manifest_verification_rejects_digest_mismatch(tmp_path):
+def test_manifest_verification_rejects_digest_mismatch(tmp_path) -> None:
     source = tmp_path / "source"
     _write_file(source, "example.py", "content")
     manifest = _build_manifest(bundle_name="manifest-local", root=source, backend_type="local")
@@ -481,7 +481,7 @@ def test_manifest_verification_rejects_digest_mismatch(tmp_path):
         verify_bundle_version_manifest(manifest, "0" * 64)
 
 
-def test_computed_bundle_version_passes_its_own_validator(tmp_path):
+def test_computed_bundle_version_passes_its_own_validator(tmp_path) -> None:
     source = tmp_path / "source"
     _write_file(source, "dags/example.py", "print('dag')")
 
@@ -507,14 +507,14 @@ def test_computed_bundle_version_passes_its_own_validator(tmp_path):
         f"sha256-sha256-{'a' * 50}",
     ],
 )
-def test_bundle_version_validation_rejects_malformed_versions(version):
+def test_bundle_version_validation_rejects_malformed_versions(version) -> None:
     assert is_valid_bundle_version(version) is False
     with pytest.raises(BundleManifestError, match="valid sha256 version"):
         validate_bundle_version(version, source="pinned bundle version")
 
 
 @pytest.mark.parametrize("relative_path", ["a.py", "dags/example.py", "dags/nested/example.py"])
-def test_bundle_relative_path_validation_keeps_accepted_paths_under_the_root(tmp_path, relative_path):
+def test_bundle_relative_path_validation_keeps_accepted_paths_under_the_root(tmp_path, relative_path) -> None:
     resolved = (tmp_path / validate_bundle_relative_path(relative_path)).resolve()
 
     assert resolved.is_relative_to(tmp_path.resolve())
@@ -540,7 +540,7 @@ def test_bundle_relative_path_validation_keeps_accepted_paths_under_the_root(tmp
         "dags/ex\tample.py",
     ],
 )
-def test_bundle_relative_path_validation_rejects_unsafe_paths(relative_path):
+def test_bundle_relative_path_validation_rejects_unsafe_paths(relative_path) -> None:
     with pytest.raises(BundleManifestError, match="unsafe relative path"):
         validate_bundle_relative_path(relative_path)
 
@@ -571,7 +571,7 @@ def test_source_verification_does_not_follow_symlinks(tmp_path, monkeypatch):
     assert source_file not in followed
 
 
-def test_bundle_version_validation_names_the_source_in_the_message():
+def test_bundle_version_validation_names_the_source_in_the_message() -> None:
     with pytest.raises(BundleManifestError, match="pinned bundle version"):
         validate_bundle_version("sha256-bad", source="pinned bundle version")
 
@@ -580,11 +580,11 @@ def test_bundle_version_validation_names_the_source_in_the_message():
     ("value", "expected"),
     [("a" * 64, True), ("0123456789abcdef" * 4, True), ("A" * 64, False), ("z" * 64, False)],
 )
-def test_sha256_hex_recognition(value, expected):
+def test_sha256_hex_recognition(value, expected) -> None:
     assert is_sha256_hex(value) is expected
 
 
-def test_manifest_ignores_non_bytecode_files_under_pycache(tmp_path):
+def test_manifest_ignores_non_bytecode_files_under_pycache(tmp_path) -> None:
     source = tmp_path / "source"
     _write_file(source, "dags/example.py", "print('dag')")
     manifest_before = _build_manifest(bundle_name="manifest-local", root=source, backend_type="local")
@@ -596,7 +596,7 @@ def test_manifest_ignores_non_bytecode_files_under_pycache(tmp_path):
     assert [file_info["path"] for file_info in manifest_after["files"]] == ["dags/example.py"]
 
 
-def test_manifest_serialization_is_independent_of_key_insertion_order(tmp_path):
+def test_manifest_serialization_is_independent_of_key_insertion_order(tmp_path) -> None:
     source = tmp_path / "source"
     _write_file(source, "dags/example.py", "print('dag')")
     manifest = _build_manifest(bundle_name="manifest-local", root=source, backend_type="local")
@@ -606,7 +606,7 @@ def test_manifest_serialization_is_independent_of_key_insertion_order(tmp_path):
     assert serialize_bundle_version_manifest(reordered) == serialize_bundle_version_manifest(manifest)
 
 
-def test_source_snapshot_signature_covers_every_metadata_field(tmp_path):
+def test_source_snapshot_signature_covers_every_metadata_field(tmp_path) -> None:
     source = tmp_path / "source"
     _write_file(source, "example.py", "content")
     source_snapshot = collect_bundle_source_snapshot(source)
@@ -621,7 +621,7 @@ def test_source_snapshot_signature_covers_every_metadata_field(tmp_path):
     ("field", "value"),
     [("size", 999), ("mtime_ns", 1), ("ctime_ns", 1), ("mode", 0o600)],
 )
-def test_manifest_rejects_any_source_metadata_field_changing(tmp_path, field, value):
+def test_manifest_rejects_any_source_metadata_field_changing(tmp_path, field, value) -> None:
     source = tmp_path / "source"
     _write_file(source, "example.py", "content")
     source_snapshot = collect_bundle_source_snapshot(source)
@@ -636,7 +636,7 @@ def test_manifest_rejects_any_source_metadata_field_changing(tmp_path, field, va
         )
 
 
-def test_manifest_rejects_file_removed_between_hashing_and_verification(tmp_path):
+def test_manifest_rejects_file_removed_between_hashing_and_verification(tmp_path) -> None:
     source = tmp_path / "source"
     source_file = _write_file(source, "example.py", "content")
     source_snapshot = collect_bundle_source_snapshot(source)
@@ -654,7 +654,7 @@ def test_manifest_rejects_file_removed_between_hashing_and_verification(tmp_path
         )
 
 
-def test_backslash_in_a_posix_file_name_survives_publish_and_validation(tmp_path):
+def test_backslash_in_a_posix_file_name_survives_publish_and_validation(tmp_path) -> None:
     source = tmp_path / "source"
     _write_file(source, "dags/weird\\name.py", "print('dag')")
 
@@ -665,7 +665,7 @@ def test_backslash_in_a_posix_file_name_survives_publish_and_validation(tmp_path
     assert validate_bundle_relative_path(recorded_path) == Path(recorded_path)
 
 
-def test_manifest_records_backend_file_version_ids(tmp_path):
+def test_manifest_records_backend_file_version_ids(tmp_path) -> None:
     source = tmp_path / "source"
     _write_file(source, "dags/a.py", "print('a')")
     _write_file(source, "dags/b.py", "print('b')")
@@ -683,7 +683,7 @@ def test_manifest_records_backend_file_version_ids(tmp_path):
     ]
 
 
-def test_manifest_omits_version_id_when_the_backend_supplies_none(tmp_path):
+def test_manifest_omits_version_id_when_the_backend_supplies_none(tmp_path) -> None:
     source = tmp_path / "source"
     _write_file(source, "dags/example.py", "print('dag')")
 
@@ -692,7 +692,7 @@ def test_manifest_omits_version_id_when_the_backend_supplies_none(tmp_path):
     assert "version_id" not in manifest["files"][0]
 
 
-def test_bundle_version_ignores_backend_file_version_ids(tmp_path):
+def test_bundle_version_ignores_backend_file_version_ids(tmp_path) -> None:
     source = tmp_path / "source"
     _write_file(source, "dags/example.py", "print('dag')")
     kwargs = {"bundle_name": "manifest-s3", "root": source, "backend_type": "s3"}
@@ -714,7 +714,7 @@ def test_bundle_version_ignores_backend_file_version_ids(tmp_path):
         ({"dags/example.py": 1}, "File version id is invalid"),
     ],
 )
-def test_manifest_rejects_invalid_file_version_ids(tmp_path, file_version_ids, expected_message):
+def test_manifest_rejects_invalid_file_version_ids(tmp_path, file_version_ids, expected_message) -> None:
     source = tmp_path / "source"
     _write_file(source, "dags/example.py", "print('dag')")
 
@@ -727,7 +727,7 @@ def test_manifest_rejects_invalid_file_version_ids(tmp_path, file_version_ids, e
         )
 
 
-def test_manifest_rejects_bad_file_version_ids_before_reading_the_tree(tmp_path, monkeypatch):
+def test_manifest_rejects_bad_file_version_ids_before_reading_the_tree(tmp_path, monkeypatch) -> None:
     source = tmp_path / "source"
     for index in range(3):
         _write_file(source, f"dags/f{index}.py", "print('dag')")
@@ -757,7 +757,7 @@ def _published_manifest(tmp_path, **kwargs):
     return _build_manifest(bundle_name="manifest-local", root=source, backend_type="local", **kwargs)
 
 
-def test_structure_validation_accepts_a_freshly_built_manifest(tmp_path):
+def test_structure_validation_accepts_a_freshly_built_manifest(tmp_path) -> None:
     manifest = _published_manifest(tmp_path)
 
     validate_bundle_version_manifest_structure(
@@ -768,7 +768,7 @@ def test_structure_validation_accepts_a_freshly_built_manifest(tmp_path):
     )
 
 
-def test_structure_validation_accepts_entries_carrying_a_version_id(tmp_path):
+def test_structure_validation_accepts_entries_carrying_a_version_id(tmp_path) -> None:
     source = tmp_path / "source"
     _write_file(source, "dags/example.py", "print('dag')")
     manifest = _build_manifest(
@@ -781,7 +781,7 @@ def test_structure_validation_accepts_entries_carrying_a_version_id(tmp_path):
     validate_bundle_version_manifest_structure(manifest, expected_version=None, expected_backend_type="s3")
 
 
-def test_structure_validation_is_an_integrity_check_only_against_a_trusted_version(tmp_path):
+def test_structure_validation_is_an_integrity_check_only_against_a_trusted_version(tmp_path) -> None:
     manifest = _published_manifest(tmp_path)
     trusted_version = manifest["version"]
 
@@ -800,7 +800,7 @@ def test_structure_validation_is_an_integrity_check_only_against_a_trusted_versi
         validate_bundle_version_manifest_structure(forged, expected_version=trusted_version)
 
 
-def test_structure_validation_rejects_entries_out_of_path_order(tmp_path):
+def test_structure_validation_rejects_entries_out_of_path_order(tmp_path) -> None:
     manifest = _published_manifest(tmp_path)
     manifest["files"].reverse()
     manifest["version"] = compute_bundle_version(manifest["files"])
@@ -809,7 +809,7 @@ def test_structure_validation_rejects_entries_out_of_path_order(tmp_path):
         validate_bundle_version_manifest_structure(manifest, expected_version=None)
 
 
-def test_structure_validation_requires_an_explicit_expected_version(tmp_path):
+def test_structure_validation_requires_an_explicit_expected_version(tmp_path) -> None:
     manifest = _published_manifest(tmp_path)
 
     with pytest.raises(TypeError, match="expected_version"):
@@ -839,7 +839,7 @@ def test_structure_validation_requires_an_explicit_expected_version(tmp_path):
         (lambda m: m["files"][0].update({"version_id": ""}), "valid version id"),
     ],
 )
-def test_structure_validation_rejects_malformed_manifests(tmp_path, mutate, expected_message):
+def test_structure_validation_rejects_malformed_manifests(tmp_path, mutate, expected_message) -> None:
     manifest = _published_manifest(tmp_path)
     mutate(manifest)
 
@@ -862,7 +862,7 @@ def test_structure_validation_rejects_a_manifest_for_something_else(tmp_path, kw
         validate_bundle_version_manifest_structure(manifest, **{"expected_version": None, **kwargs})
 
 
-def test_structure_validation_rejects_a_manifest_that_is_not_an_object():
+def test_structure_validation_rejects_a_manifest_that_is_not_an_object() -> None:
     with pytest.raises(BundleManifestError, match="must be an object"):
         validate_bundle_version_manifest_structure(["not", "a", "manifest"], expected_version=None)
 
@@ -876,6 +876,6 @@ def test_structure_validation_rejects_a_manifest_that_is_not_an_object():
         [None],
     ],
 )
-def test_bundle_version_rejects_incomplete_file_entries(files):
+def test_bundle_version_rejects_incomplete_file_entries(files) -> None:
     with pytest.raises(BundleManifestError, match="must each contain path, sha256, size and executable"):
         compute_bundle_version(files)

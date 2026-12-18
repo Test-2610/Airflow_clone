@@ -70,30 +70,30 @@ def _make_mock_engine(
 
 
 class TestDataFusionToolsetInit:
-    def test_id_includes_table_names(self):
+    def test_id_includes_table_names(self) -> None:
         cfg_a = _make_mock_datasource_config("alpha")
         cfg_b = _make_mock_datasource_config("beta")
         ts = DataFusionToolset([cfg_b, cfg_a])
         assert ts.id == "sql_datafusion_beta_alpha"
 
-    def test_single_table_id(self):
+    def test_single_table_id(self) -> None:
         cfg = _make_mock_datasource_config("orders")
         ts = DataFusionToolset([cfg])
         assert ts.id == "sql_datafusion_orders"
 
-    def test_requires_datasource_configs(self):
+    def test_requires_datasource_configs(self) -> None:
         with pytest.raises(ValueError, match="datasource_configs must contain at least one DataSourceConfig"):
             DataFusionToolset([])
 
 
 class TestDataFusionToolsetGetTools:
-    def test_returns_three_tools(self):
+    def test_returns_three_tools(self) -> None:
         cfg = _make_mock_datasource_config()
         ts = DataFusionToolset([cfg])
         tools = asyncio.run(ts.get_tools(ctx=MagicMock(spec=RunContext)))
         assert set(tools.keys()) == {"list_tables", "get_schema", "query"}
 
-    def test_tool_definitions_have_descriptions(self):
+    def test_tool_definitions_have_descriptions(self) -> None:
         cfg = _make_mock_datasource_config()
         ts = DataFusionToolset([cfg])
         tools = asyncio.run(ts.get_tools(ctx=MagicMock(spec=RunContext)))
@@ -102,22 +102,22 @@ class TestDataFusionToolsetGetTools:
 
 
 class TestDataFusionToolsetToolPrefix:
-    def test_prefix_is_joined_to_every_tool_name_with_an_underscore(self):
+    def test_prefix_is_joined_to_every_tool_name_with_an_underscore(self) -> None:
         ts = DataFusionToolset([_make_mock_datasource_config()], tool_prefix="lake")
         tools = asyncio.run(ts.get_tools(ctx=MagicMock(spec=RunContext)))
         assert set(tools.keys()) == {"lake_list_tables", "lake_get_schema", "lake_query"}
         assert all(name == tool.tool_def.name for name, tool in tools.items())
 
-    def test_prefix_is_part_of_the_toolset_id(self):
+    def test_prefix_is_part_of_the_toolset_id(self) -> None:
         ts = DataFusionToolset([_make_mock_datasource_config("orders")], tool_prefix="lake")
         assert ts.id == "sql_datafusion_orders_lake"
 
     @pytest.mark.parametrize("tool_prefix", ["my-lake", "1abc", "has space"])
-    def test_prefix_must_be_identifier(self, tool_prefix):
+    def test_prefix_must_be_identifier(self, tool_prefix) -> None:
         with pytest.raises(ValueError, match="tool_prefix must be a valid Python identifier"):
             DataFusionToolset([_make_mock_datasource_config()], tool_prefix=tool_prefix)
 
-    def test_prefixed_tool_dispatches_to_the_unprefixed_implementation(self):
+    def test_prefixed_tool_dispatches_to_the_unprefixed_implementation(self) -> None:
         ts = DataFusionToolset([_make_mock_datasource_config()], tool_prefix="lake")
         ts._engine = _make_mock_engine(registered_tables={"sales": "s3://bucket/sales/"})
 
@@ -129,7 +129,7 @@ class TestDataFusionToolsetToolPrefix:
 
         assert json.loads(result) == ["sales"]
 
-    def test_unprefixed_name_is_unknown_when_a_prefix_is_set(self):
+    def test_unprefixed_name_is_unknown_when_a_prefix_is_set(self) -> None:
         ts = DataFusionToolset([_make_mock_datasource_config()], tool_prefix="lake")
 
         with pytest.raises(ValueError, match="Unknown tool: 'list_tables'"):
@@ -141,23 +141,23 @@ class TestDataFusionToolsetToolPrefix:
 
 
 class TestDataFusionToolsetNameConflictHint:
-    def test_hint_points_to_tool_prefix(self):
+    def test_hint_points_to_tool_prefix(self) -> None:
         ts = DataFusionToolset([_make_mock_datasource_config()])
         assert "tool_prefix" in ts.tool_name_conflict_hint
 
 
 class TestDataFusionToolsetToolPrefixModelFacingText:
-    def test_get_schema_description_names_the_prefixed_tool(self):
+    def test_get_schema_description_names_the_prefixed_tool(self) -> None:
         ts = DataFusionToolset([_make_mock_datasource_config()], tool_prefix="lake")
         tools = asyncio.run(ts.get_tools(ctx=MagicMock(spec=RunContext)))
         assert "Call lake_get_schema again" in tools["lake_get_schema"].tool_def.description
 
-    def test_get_schema_description_does_not_mention_comments(self):
+    def test_get_schema_description_does_not_mention_comments(self) -> None:
         ts = DataFusionToolset([_make_mock_datasource_config()])
         tools = asyncio.run(ts.get_tools(ctx=MagicMock(spec=RunContext)))
         assert "comment" not in tools["get_schema"].tool_def.description.casefold()
 
-    def test_get_schema_hint_names_the_prefixed_tool(self):
+    def test_get_schema_hint_names_the_prefixed_tool(self) -> None:
         ts = DataFusionToolset([_make_mock_datasource_config()], tool_prefix="lake", max_columns=2)
         ts._engine = _make_mock_engine(
             registered_tables={"sales": "s3://bucket/sales/"},
@@ -175,7 +175,7 @@ class TestDataFusionToolsetToolPrefixModelFacingText:
 
         assert "Call lake_get_schema with a name_contains substring" in json.loads(result)["hint"]
 
-    def test_query_retry_names_the_prefixed_tools(self, tmp_path: Path):
+    def test_query_retry_names_the_prefixed_tools(self, tmp_path: Path) -> None:
         csv_path = tmp_path / "trips.csv"
         csv_path.write_text("pickup_date,id\n2024-01-01,1\n")
         ts = DataFusionToolset(
@@ -205,7 +205,7 @@ class TestDataFusionToolsetArgsValidation:
             ("query", {"sql": "SELECT 1"}),
         ],
     )
-    def test_enforces_required_args(self, tool_name, valid_args):
+    def test_enforces_required_args(self, tool_name, valid_args) -> None:
         cfg = _make_mock_datasource_config()
         ts = DataFusionToolset([cfg])
         tools = asyncio.run(ts.get_tools(ctx=MagicMock(spec=RunContext)))
@@ -216,7 +216,7 @@ class TestDataFusionToolsetArgsValidation:
 
 
 class TestDataFusionToolsetListTables:
-    def test_returns_registered_tables(self):
+    def test_returns_registered_tables(self) -> None:
         cfg = _make_mock_datasource_config()
         ts = DataFusionToolset([cfg])
         ts._engine = _make_mock_engine(
@@ -230,7 +230,7 @@ class TestDataFusionToolsetListTables:
         assert set(tables) == {"sales", "orders"}
 
     @pytest.mark.enable_redact
-    def test_an_error_carrying_a_secret_that_json_escapes_is_masked(self, register_secret):
+    def test_an_error_carrying_a_secret_that_json_escapes_is_masked(self, register_secret) -> None:
         secret = register_secret('s3-se"cret-91c3')
         ts = DataFusionToolset([_make_mock_datasource_config()])
         ts._engine = _make_mock_engine()
@@ -244,7 +244,7 @@ class TestDataFusionToolsetListTables:
 
 
 class TestDataFusionToolsetGetSchema:
-    def test_returns_column_info(self):
+    def test_returns_column_info(self) -> None:
         cfg = _make_mock_datasource_config()
         ts = DataFusionToolset([cfg])
         ts._engine = _make_mock_engine(
@@ -269,7 +269,7 @@ class TestDataFusionToolsetGetSchema:
             "column_count": 3,
         }
 
-    def test_name_contains_filters_the_columns(self):
+    def test_name_contains_filters_the_columns(self) -> None:
         """``name_contains`` threads from the tool call through to the bounded result."""
         cfg = _make_mock_datasource_config()
         ts = DataFusionToolset([cfg])
@@ -294,7 +294,7 @@ class TestDataFusionToolsetGetSchema:
         assert data["total_columns"] == 3
 
     @patch("airflow.providers.common.ai.toolsets.datafusion.build_schema_result", return_value="{}")
-    def test_get_schema_forwards_the_toolsets_bounds(self, mock_build):
+    def test_get_schema_forwards_the_toolsets_bounds(self, mock_build) -> None:
         """The toolset's own max_columns/max_result_bytes reach build_schema_result, not defaults."""
         ts = DataFusionToolset([_make_mock_datasource_config()], max_columns=7, max_result_bytes=123)
         ts._engine = _make_mock_engine()
@@ -314,7 +314,7 @@ class TestDataFusionToolsetGetSchema:
 
 
 class TestDataFusionToolsetQuery:
-    def test_returns_rows_as_json(self):
+    def test_returns_rows_as_json(self) -> None:
         cfg = _make_mock_datasource_config()
         ts = DataFusionToolset([cfg])
         ts._engine = _make_mock_engine(query_result={"id": [1, 2], "amount": [10.5, 20.0]})
@@ -332,7 +332,7 @@ class TestDataFusionToolsetQuery:
         assert data["rows"] == [[1, 10.5], [2, 20.0]]
         assert data["row_count"] == 2
 
-    def test_truncates_at_max_rows(self):
+    def test_truncates_at_max_rows(self) -> None:
         cfg = _make_mock_datasource_config()
         ts = DataFusionToolset([cfg], max_rows=1)
         engine = _make_mock_engine(query_result={"id": [1, 2], "name": ["a", "b"]})
@@ -353,7 +353,7 @@ class TestDataFusionToolsetQuery:
         assert data["truncated"] is True
         assert data["truncated_by"] == "max_rows"
 
-    def test_handles_empty_result(self):
+    def test_handles_empty_result(self) -> None:
         cfg = _make_mock_datasource_config()
         ts = DataFusionToolset([cfg])
         ts._engine = _make_mock_engine(query_result={})
@@ -370,7 +370,7 @@ class TestDataFusionToolsetQuery:
         assert data["rows"] == []
         assert data["row_count"] == 0
 
-    def test_blocks_create_table_by_default(self):
+    def test_blocks_create_table_by_default(self) -> None:
         cfg = _make_mock_datasource_config()
         ts = DataFusionToolset([cfg])
         ts._engine = _make_mock_engine()
@@ -385,7 +385,7 @@ class TestDataFusionToolsetQuery:
                 )
             )
 
-    def test_sql_syntax_error_raises_model_retry(self):
+    def test_sql_syntax_error_raises_model_retry(self) -> None:
         cfg = _make_mock_datasource_config()
         ts = DataFusionToolset([cfg])
         ts._engine = _make_mock_engine()
@@ -401,7 +401,7 @@ class TestDataFusionToolsetQuery:
             )
         assert "Only read-only SELECT-family queries are allowed" in exc_info.value.message
 
-    def test_allows_create_table_when_writes_enabled(self):
+    def test_allows_create_table_when_writes_enabled(self) -> None:
         cfg = _make_mock_datasource_config()
         ts = DataFusionToolset([cfg], allow_writes=True)
         ts._engine = _make_mock_engine(query_result={})
@@ -417,7 +417,7 @@ class TestDataFusionToolsetQuery:
         data = json.loads(result)
         assert "error" not in data
 
-    def test_unknown_tool_raises(self):
+    def test_unknown_tool_raises(self) -> None:
         cfg = _make_mock_datasource_config()
         ts = DataFusionToolset([cfg])
 
@@ -428,7 +428,7 @@ class TestDataFusionToolsetQuery:
 
 
 class TestDataFusionToolsetGetSchemaErrors:
-    def test_unknown_table_returns_error_json(self):
+    def test_unknown_table_returns_error_json(self) -> None:
         cfg = _make_mock_datasource_config()
         ts = DataFusionToolset([cfg])
         ts._engine = _make_mock_engine(registered_tables={"sales_data": "s3://bucket/sales/"})
@@ -445,7 +445,7 @@ class TestDataFusionToolsetGetSchemaErrors:
         assert "error" in data
         assert "nonexistent" in data["error"]
 
-    def test_missing_table_name_arg_raises_key_error(self):
+    def test_missing_table_name_arg_raises_key_error(self) -> None:
         cfg = _make_mock_datasource_config()
         ts = DataFusionToolset([cfg])
         ts._engine = _make_mock_engine()
@@ -473,7 +473,7 @@ class TestDataFusionToolsetQueryErrors:
         matches = any(pattern.search(message) for pattern in _RETRYABLE_QUERY_ERROR_PATTERNS)
         assert matches is expected
 
-    def test_query_execution_exception_returns_error_json(self):
+    def test_query_execution_exception_returns_error_json(self) -> None:
         cfg = _make_mock_datasource_config()
         ts = DataFusionToolset([cfg])
         engine = _make_mock_engine()
@@ -534,7 +534,7 @@ class TestDataFusionToolsetQueryErrors:
         "airflow.providers.common.ai.toolsets.datafusion.build_query_result",
         side_effect=TypeError("unexpected error"),
     )
-    def test_unexpected_exception_propagates(self, _):
+    def test_unexpected_exception_propagates(self, _) -> None:
         cfg = _make_mock_datasource_config()
         ts = DataFusionToolset([cfg])
         ts._engine = _make_mock_engine()
@@ -552,7 +552,7 @@ class TestDataFusionToolsetQueryErrors:
 
 class TestDataFusionToolsetEngineResolution:
     @patch("airflow.providers.common.ai.toolsets.datafusion.DataFusionEngine", autospec=True)
-    def test_lazy_creates_engine(self, MockEngine):
+    def test_lazy_creates_engine(self, MockEngine) -> None:
         mock_engine_instance = MagicMock()
         MockEngine.return_value = mock_engine_instance
 
@@ -565,7 +565,7 @@ class TestDataFusionToolsetEngineResolution:
         mock_engine_instance.register_datasource.assert_called_once_with(cfg)
 
     @patch("airflow.providers.common.ai.toolsets.datafusion.DataFusionEngine", autospec=True)
-    def test_registers_multiple_datasources(self, MockEngine):
+    def test_registers_multiple_datasources(self, MockEngine) -> None:
         mock_engine_instance = MagicMock()
         MockEngine.return_value = mock_engine_instance
 
@@ -577,7 +577,7 @@ class TestDataFusionToolsetEngineResolution:
         assert mock_engine_instance.register_datasource.call_count == 2
 
     @patch("airflow.providers.common.ai.toolsets.datafusion.DataFusionEngine", autospec=True)
-    def test_caches_engine_after_first_creation(self, MockEngine):
+    def test_caches_engine_after_first_creation(self, MockEngine) -> None:
         MockEngine.return_value = MagicMock()
 
         cfg = _make_mock_datasource_config()

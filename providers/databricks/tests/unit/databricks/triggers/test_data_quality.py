@@ -57,7 +57,7 @@ def trigger():
     ],
 )
 @mock.patch.object(DatabricksDataQualityHook, "a_wait_for_refresh", autospec=True)
-async def test_poll_refresh(wait, trigger, error, status):
+async def test_poll_refresh(wait, trigger, error, status) -> None:
     wait.side_effect = error
     events = [event.payload async for event in trigger.run()]
     assert events == [{"ref": {"table_id": "table-id", "refresh_id": 42}, "status": status}]
@@ -68,7 +68,7 @@ async def test_poll_refresh(wait, trigger, error, status):
 
 @pytest.mark.asyncio
 @mock.patch.object(DatabricksDataQualityHook, "a_wait_for_refresh", autospec=True)
-async def test_trigger_cancellation_propagates(wait, trigger):
+async def test_trigger_cancellation_propagates(wait, trigger) -> None:
     wait.side_effect = asyncio.CancelledError()
     with pytest.raises(asyncio.CancelledError):
         await anext(trigger.run())

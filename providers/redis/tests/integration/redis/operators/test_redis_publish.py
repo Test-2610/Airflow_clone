@@ -39,7 +39,7 @@ class TestRedisPublishOperator:
         self.mock_context = MagicMock()
         self.channel = "test"
 
-    def test_execute_hello(self):
+    def test_execute_hello(self) -> None:
         operator = RedisPublishOperator(
             task_id="test_task",
             dag=self.dag,

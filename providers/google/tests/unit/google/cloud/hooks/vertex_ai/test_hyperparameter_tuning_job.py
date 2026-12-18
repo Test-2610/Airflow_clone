@@ -260,7 +260,7 @@ class TestHyperparameterTuningJobHook:
 
     @mock.patch(HYPERPARAMETER_TUNING_JOB_HOOK_STRING.format("get_hyperparameter_tuning_job_object"))
     @mock.patch(HYPERPARAMETER_TUNING_JOB_HOOK_STRING.format("get_custom_job_object"))
-    def test_create_hyperparameter_tuning_job_no_wait(self, _, __):
+    def test_create_hyperparameter_tuning_job_no_wait(self, _, __) -> None:
         params = dict(TEST_CREATE_HYPERPARAMETER_TUNING_JOB_PARAMS)
         params["wait_job_completed"] = False
 
@@ -280,7 +280,7 @@ class TestHyperparameterTuningJobAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch(HYPERPARAMETER_TUNING_JOB_ASYNC_HOOK_STRING.format("get_job_service_client"))
-    async def test_get_hyperparameter_tuning_job(self, mock_get_job_service_client):
+    async def test_get_hyperparameter_tuning_job(self, mock_get_job_service_client) -> None:
         mock_client = mock.MagicMock()
         mock_get_job_service_client.side_effect = mock.AsyncMock(return_value=mock_client)
         mock_job_name = mock_client.hyperparameter_tuning_job_path.return_value
@@ -320,7 +320,7 @@ class TestHyperparameterTuningJobAsyncHook:
     )
     @pytest.mark.asyncio
     @mock.patch(HYPERPARAMETER_TUNING_JOB_HOOK_PATH.format("asyncio.sleep"))
-    async def test_wait_hyperparameter_tuning_job(self, mock_sleep, state):
+    async def test_wait_hyperparameter_tuning_job(self, mock_sleep, state) -> None:
         mock_job = mock.MagicMock(state=state)
         mock_async_get_hpt_job = mock.AsyncMock(return_value=mock_job)
         mock_get_hpt_job = mock.MagicMock(side_effect=mock_async_get_hpt_job)
@@ -355,7 +355,7 @@ class TestHyperparameterTuningJobAsyncHook:
     )
     @pytest.mark.asyncio
     @mock.patch(HYPERPARAMETER_TUNING_JOB_HOOK_PATH.format("asyncio.sleep"))
-    async def test_wait_hyperparameter_tuning_job_waited(self, mock_sleep, state):
+    async def test_wait_hyperparameter_tuning_job_waited(self, mock_sleep, state) -> None:
         mock_job_incomplete = mock.MagicMock(state=state)
         mock_job_complete = mock.MagicMock(state=JobState.JOB_STATE_SUCCEEDED)
         mock_async_get_ht_job = mock.AsyncMock(side_effect=[mock_job_incomplete, mock_job_complete])
@@ -383,7 +383,7 @@ class TestHyperparameterTuningJobAsyncHook:
         assert result == mock_job_complete
 
     @pytest.mark.asyncio
-    async def test_wait_hyperparameter_tuning_job_exception(self):
+    async def test_wait_hyperparameter_tuning_job_exception(self) -> None:
         mock_get_ht_job = mock.MagicMock(side_effect=Exception)
         with mock.patch.object(self.hook, "get_hyperparameter_tuning_job", mock_get_ht_job):
             with pytest.raises(AirflowException):

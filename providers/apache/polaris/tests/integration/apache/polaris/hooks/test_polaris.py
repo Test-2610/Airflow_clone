@@ -37,29 +37,29 @@ from integration.apache.polaris import CLIENT_SECRET, REALM
 pytestmark = pytest.mark.integration("polaris")
 
 
-def test_test_connection(conn):
+def test_test_connection(conn) -> None:
     assert PolarisHook(conn()).test_connection()[0]
 
 
-def test_unknown_realm_is_reported(conn):
+def test_unknown_realm_is_reported(conn) -> None:
     with pytest.raises(PolarisAuthenticationError, match="rejected the realm"):
         PolarisHook(conn(realm="NO_SUCH_REALM")).get_token()
 
 
-def test_ungranted_role_fails_on_use_not_on_token(conn):
+def test_ungranted_role_fails_on_use_not_on_token(conn) -> None:
     hook = PolarisManagementHook(conn(scope="PRINCIPAL_ROLE:no_such_role"))
     hook.get_token()  # Polaris issues the token...
     with pytest.raises(PolarisAuthenticationError, match="HTTP 401"):
         hook.list_catalogs()  # ...and rejects it when used.
 
 
-def test_static_token(conn):
+def test_static_token(conn) -> None:
     token = PolarisHook(conn()).get_token()
     hook = PolarisManagementHook(conn("polaris_it_token", login=None, password=token, auth_type="token"))
     assert isinstance(hook.list_catalogs(), list)
 
 
-def test_catalog_lifecycle_is_idempotent(conn, catalog_name, catalog_spec):
+def test_catalog_lifecycle_is_idempotent(conn, catalog_name, catalog_spec) -> None:
     hook = PolarisManagementHook(conn())
     again = hook.create_catalog(catalog_spec(catalog_name), if_exists="skip")
     assert again.name == catalog_name
@@ -69,7 +69,7 @@ def test_catalog_lifecycle_is_idempotent(conn, catalog_name, catalog_spec):
     assert updated.properties.to_dict()["owner"] == "data-eng"
 
 
-def test_rbac(conn, catalog_name):
+def test_rbac(conn, catalog_name) -> None:
     hook = PolarisManagementHook(conn())
     suffix = uuid.uuid4().hex[:6]
     principal, principal_role, catalog_role = f"p_{suffix}", f"pr_{suffix}", f"cr_{suffix}"
@@ -111,13 +111,13 @@ def test_rbac(conn, catalog_name):
         hook.delete_principal(principal, if_missing="skip")
 
 
-def test_engine_properties_use_a_token(conn, catalog_name):
+def test_engine_properties_use_a_token(conn, catalog_name) -> None:
     props = PolarisHook(conn()).get_iceberg_rest_properties(catalog=catalog_name)
     assert props["header.Polaris-Realm"] == REALM
     assert CLIENT_SECRET not in json.dumps(props)
 
 
-def test_namespace_lifecycle(conn, catalog_name):
+def test_namespace_lifecycle(conn, catalog_name) -> None:
     hook = PolarisCatalogHook(conn(default_catalog=catalog_name))
     assert hook.create_namespace("ops", properties={"owner": "a", "tier": "1"})["owner"] == "a"
     assert hook.create_namespace("ops", properties={"owner": "ignored"}, if_exists="skip")["owner"] == "a"
@@ -138,7 +138,7 @@ def test_namespace_lifecycle(conn, catalog_name):
     assert not hook.namespace_exists("ops")
 
 
-def test_table_lifecycle(conn, catalog_name):
+def test_table_lifecycle(conn, catalog_name) -> None:
     hook = PolarisCatalogHook(conn(default_catalog=catalog_name))
     hook.create_namespace("sales")
     schema = {
@@ -184,7 +184,7 @@ def test_table_lifecycle(conn, catalog_name):
     assert hook.drop_table("sales", "orders", if_missing="skip") is False
 
 
-def test_iceberg_v3_table_with_field_defaults(conn, catalog_name):
+def test_iceberg_v3_table_with_field_defaults(conn, catalog_name) -> None:
     # The SDK's models can neither send nor read field defaults; the hook uses the JSON directly.
     hook = PolarisCatalogHook(conn(default_catalog=catalog_name))
     hook.create_namespace("v3")
@@ -202,7 +202,7 @@ def test_iceberg_v3_table_with_field_defaults(conn, catalog_name):
     assert hook.update_table_properties("v3", "events", updates={"owner": "x"})["updated"] == ["owner"]
 
 
-def test_invalid_table_definition_fails_with_an_explanation(conn, catalog_name):
+def test_invalid_table_definition_fails_with_an_explanation(conn, catalog_name) -> None:
     hook = PolarisCatalogHook(conn(default_catalog=catalog_name))
     hook.create_namespace("bad")
     schema = {"type": "struct", "fields": [{"id": 1, "name": "id", "type": "long"}]}  # no "required"
@@ -264,7 +264,7 @@ def test_create_policy_if_exists_after_a_concurrent_drop(conn, catalog_name, if_
     assert json.loads(other.load_policy("race", "p").content) == {"enable": True}
 
 
-def test_stale_versions_are_reported_as_stale(conn, catalog_name):
+def test_stale_versions_are_reported_as_stale(conn, catalog_name) -> None:
     from apache_polaris.sdk.catalog.models.update_policy_request import UpdatePolicyRequest
     from apache_polaris.sdk.management import UpdateCatalogRequest
 

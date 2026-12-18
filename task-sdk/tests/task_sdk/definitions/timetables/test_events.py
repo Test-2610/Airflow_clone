@@ -28,12 +28,12 @@ EVENT_DATES = [
 ]
 
 
-def test_event_dates_sorted_by_default():
+def test_event_dates_sorted_by_default() -> None:
     timetable = EventsTimetable(event_dates=EVENT_DATES)
     assert timetable.event_dates == sorted(EVENT_DATES)
 
 
 @pytest.mark.parametrize("event_dates", [EVENT_DATES, iter(EVENT_DATES)], ids=["list", "iterator"])
-def test_event_dates_kept_as_given_when_presorted(event_dates):
+def test_event_dates_kept_as_given_when_presorted(event_dates) -> None:
     timetable = EventsTimetable(event_dates=event_dates, presorted=True)
     assert timetable.event_dates == EVENT_DATES

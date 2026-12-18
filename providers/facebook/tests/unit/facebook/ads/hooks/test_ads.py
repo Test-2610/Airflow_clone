@@ -70,7 +70,7 @@ def mock_hook_multiple():
 
 class TestFacebookAdsReportingHook:
     @mock.patch("airflow.providers.facebook.ads.hooks.ads.FacebookAdsApi")
-    def test_get_service(self, mock_api, mock_hook):
+    def test_get_service(self, mock_api, mock_hook) -> None:
         mock_hook._get_service()
         api = mock_api.init
         api.assert_called_once_with(
@@ -82,7 +82,7 @@ class TestFacebookAdsReportingHook:
 
     @mock.patch("airflow.providers.facebook.ads.hooks.ads.AdAccount")
     @mock.patch("airflow.providers.facebook.ads.hooks.ads.FacebookAdsApi")
-    def test_bulk_facebook_report(self, mock_client, mock_ad_account, mock_hook):
+    def test_bulk_facebook_report(self, mock_client, mock_ad_account, mock_hook) -> None:
         mock_client = mock_client.init()
         ad_account = mock_ad_account().get_insights
         ad_account.return_value.api_get.return_value = {

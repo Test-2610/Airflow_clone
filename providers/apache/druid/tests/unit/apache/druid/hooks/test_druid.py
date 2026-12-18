@@ -50,7 +50,7 @@ class TestDruidSubmitHook:
 
         self.db_hook = TestDRuidhook()
 
-    def test_submit_gone_wrong(self, requests_mock):
+    def test_submit_gone_wrong(self, requests_mock) -> None:
         task_post = requests_mock.post(
             "http://druid-overlord:8081/druid/indexer/v1/task",
             text='{"task":"9f8a7359-77d4-4612-b0cd-cc2f6a3c28de"}',
@@ -68,7 +68,7 @@ class TestDruidSubmitHook:
         assert task_post.call_count == 1
         assert status_check.call_count == 1
 
-    def test_submit_ok(self, requests_mock):
+    def test_submit_ok(self, requests_mock) -> None:
         task_post = requests_mock.post(
             "http://druid-overlord:8081/druid/indexer/v1/task",
             status_code=200,
@@ -86,7 +86,7 @@ class TestDruidSubmitHook:
         assert task_post.call_count == 1
         assert status_check.call_count == 1
 
-    def test_submit_sql_based_ingestion_ok(self, requests_mock):
+    def test_submit_sql_based_ingestion_ok(self, requests_mock) -> None:
         task_post = requests_mock.post(
             "http://druid-overlord:8081/druid/v2/sql/task",
             status_code=202,
@@ -104,7 +104,7 @@ class TestDruidSubmitHook:
         assert task_post.call_count == 1
         assert status_check.call_count == 1
 
-    def test_submit_with_false_ssl_arg(self, requests_mock):
+    def test_submit_with_false_ssl_arg(self, requests_mock) -> None:
         # Timeout so that all three requests are sent
         self.db_hook.timeout = 1
         self.db_hook.max_ingestion_time = 5
@@ -135,7 +135,7 @@ class TestDruidSubmitHook:
         assert shutdown_post.call_count == 1
         assert shutdown_post.request_history[0].verify is False
 
-    def test_submit_with_true_ssl_arg(self, requests_mock):
+    def test_submit_with_true_ssl_arg(self, requests_mock) -> None:
         # Timeout so that all three requests are sent
         self.db_hook.timeout = 1
         self.db_hook.max_ingestion_time = 5
@@ -166,7 +166,7 @@ class TestDruidSubmitHook:
         assert shutdown_post.call_count == 1
         assert shutdown_post.request_history[0].verify is True
 
-    def test_submit_correct_json_body(self, requests_mock):
+    def test_submit_correct_json_body(self, requests_mock) -> None:
         task_post = requests_mock.post(
             "http://druid-overlord:8081/druid/indexer/v1/task",
             text='{"task":"9f8a7359-77d4-4612-b0cd-cc2f6a3c28de"}',
@@ -190,7 +190,7 @@ class TestDruidSubmitHook:
             req_body = task_post.request_history[0].json()
             assert req_body["task"] == "9f8a7359-77d4-4612-b0cd-cc2f6a3c28de"
 
-    def test_submit_unknown_response(self, requests_mock):
+    def test_submit_unknown_response(self, requests_mock) -> None:
         task_post = requests_mock.post(
             "http://druid-overlord:8081/druid/indexer/v1/task",
             text='{"task":"9f8a7359-77d4-4612-b0cd-cc2f6a3c28de"}',
@@ -208,7 +208,7 @@ class TestDruidSubmitHook:
         assert task_post.call_count == 1
         assert status_check.call_count == 1
 
-    def test_submit_timeout(self, requests_mock):
+    def test_submit_timeout(self, requests_mock) -> None:
         self.db_hook.timeout = 1
         self.db_hook.max_ingestion_time = 5
         task_post = requests_mock.post(
@@ -253,7 +253,7 @@ class TestDruidHook:
         self.db_hook = TestDRuidhook()
 
     @patch("airflow.providers.apache.druid.hooks.druid.DruidHook.get_connection")
-    def test_conn_property(self, mock_get_connection):
+    def test_conn_property(self, mock_get_connection) -> None:
         get_conn_value = MagicMock()
         get_conn_value.host = "test_host"
         get_conn_value.conn_type = "http"
@@ -265,7 +265,7 @@ class TestDruidHook:
         assert hook.conn == get_conn_value
 
     @patch("airflow.providers.apache.druid.hooks.druid.DruidHook.get_connection")
-    def test_get_conn_url(self, mock_get_connection):
+    def test_get_conn_url(self, mock_get_connection) -> None:
         get_conn_value = MagicMock()
         get_conn_value.host = "test_host"
         get_conn_value.conn_type = "http"
@@ -277,7 +277,7 @@ class TestDruidHook:
         assert hook.get_conn_url() == "http://test_host:1/ingest"
 
     @patch("airflow.providers.apache.druid.hooks.druid.DruidHook.get_connection")
-    def test_get_conn_url_with_schema(self, mock_get_connection):
+    def test_get_conn_url_with_schema(self, mock_get_connection) -> None:
         get_conn_value = MagicMock()
         get_conn_value.host = "test_host"
         get_conn_value.conn_type = "http"
@@ -290,7 +290,7 @@ class TestDruidHook:
         assert hook.get_conn_url() == "https://test_host:1/ingest"
 
     @patch("airflow.providers.apache.druid.hooks.druid.DruidHook.get_connection")
-    def test_get_conn_url_with_ingestion_type(self, mock_get_connection):
+    def test_get_conn_url_with_ingestion_type(self, mock_get_connection) -> None:
         get_conn_value = MagicMock()
         get_conn_value.host = "test_host"
         get_conn_value.conn_type = "http"
@@ -302,7 +302,7 @@ class TestDruidHook:
         assert hook.get_conn_url(IngestionType.MSQ) == "http://test_host:1/sql_ingest"
 
     @patch("airflow.providers.apache.druid.hooks.druid.DruidHook.get_connection")
-    def test_get_conn_url_with_ingestion_type_and_schema(self, mock_get_connection):
+    def test_get_conn_url_with_ingestion_type_and_schema(self, mock_get_connection) -> None:
         get_conn_value = MagicMock()
         get_conn_value.host = "test_host"
         get_conn_value.conn_type = "http"
@@ -314,7 +314,7 @@ class TestDruidHook:
         assert hook.get_conn_url(IngestionType.MSQ) == "https://test_host:1/sql_ingest"
 
     @patch("airflow.providers.apache.druid.hooks.druid.DruidHook.get_connection")
-    def test_get_status_url(self, mock_get_connection):
+    def test_get_status_url(self, mock_get_connection) -> None:
         get_conn_value = MagicMock()
         get_conn_value.host = "test_host"
         get_conn_value.conn_type = "http"
@@ -326,7 +326,7 @@ class TestDruidHook:
         assert hook.get_status_url(IngestionType.MSQ) == "https://test_host:1/druid/indexer/v1/task"
 
     @patch("airflow.providers.apache.druid.hooks.druid.DruidHook.get_connection")
-    def test_get_auth(self, mock_get_connection):
+    def test_get_auth(self, mock_get_connection) -> None:
         get_conn_value = MagicMock()
         get_conn_value.login = "airflow"
         get_conn_value.password = "password"
@@ -335,7 +335,7 @@ class TestDruidHook:
         assert self.db_hook.get_auth() == expected
 
     @patch("airflow.providers.apache.druid.hooks.druid.DruidHook.get_connection")
-    def test_get_auth_with_no_user(self, mock_get_connection):
+    def test_get_auth_with_no_user(self, mock_get_connection) -> None:
         get_conn_value = MagicMock()
         get_conn_value.login = None
         get_conn_value.password = "password"
@@ -343,7 +343,7 @@ class TestDruidHook:
         assert self.db_hook.get_auth() is None
 
     @patch("airflow.providers.apache.druid.hooks.druid.DruidHook.get_connection")
-    def test_get_auth_with_no_password(self, mock_get_connection):
+    def test_get_auth_with_no_password(self, mock_get_connection) -> None:
         get_conn_value = MagicMock()
         get_conn_value.login = "airflow"
         get_conn_value.password = None
@@ -351,7 +351,7 @@ class TestDruidHook:
         assert self.db_hook.get_auth() is None
 
     @patch("airflow.providers.apache.druid.hooks.druid.DruidHook.get_connection")
-    def test_get_auth_with_no_user_and_password(self, mock_get_connection):
+    def test_get_auth_with_no_user_and_password(self, mock_get_connection) -> None:
         get_conn_value = MagicMock()
         get_conn_value.login = None
         get_conn_value.password = None
@@ -431,7 +431,7 @@ class TestDruidDbApiHook:
 
     @patch("airflow.providers.apache.druid.hooks.druid.DruidDbApiHook.get_connection")
     @patch("airflow.providers.apache.druid.hooks.druid.connect")
-    def test_get_conn_respects_ssl_verify_cert(self, mock_connect, mock_get_connection):
+    def test_get_conn_respects_ssl_verify_cert(self, mock_connect, mock_get_connection) -> None:
         get_conn_value = MagicMock()
         get_conn_value.host = "test_host"
         get_conn_value.conn_type = "https"
@@ -457,11 +457,11 @@ class TestDruidDbApiHook:
             ssl_verify_cert=False,
         )
 
-    def test_get_uri(self):
+    def test_get_uri(self) -> None:
         db_hook = self.db_hook()
         assert db_hook.get_uri() == "druid://host:1000/druid/v2/sql"
 
-    def test_get_first_record(self):
+    def test_get_first_record(self) -> None:
         statement = "SQL"
         result_sets = [("row1",), ("row2",)]
         self.cur.fetchone.return_value = result_sets[0]
@@ -471,7 +471,7 @@ class TestDruidDbApiHook:
         assert self.cur.close.call_count == 1
         self.cur.execute.assert_called_once_with(statement)
 
-    def test_get_records(self):
+    def test_get_records(self) -> None:
         statement = "SQL"
         result_sets = [("row1",), ("row2",)]
         self.cur.fetchall.return_value = result_sets
@@ -481,7 +481,7 @@ class TestDruidDbApiHook:
         assert self.cur.close.call_count == 1
         self.cur.execute.assert_called_once_with(statement)
 
-    def test_get_df_pandas(self):
+    def test_get_df_pandas(self) -> None:
         statement = "SQL"
         column = "col"
         result_sets = [("row1",), ("row2",)]
@@ -496,7 +496,7 @@ class TestDruidDbApiHook:
         assert self.cur.close.call_count == 1
         self.cur.execute.assert_called_once_with(statement)
 
-    def test_get_df_polars(self):
+    def test_get_df_polars(self) -> None:
         statement = "SQL"
         column = "col"
         result_sets = [("row1",), ("row2",)]
@@ -511,7 +511,7 @@ class TestDruidDbApiHook:
         assert result_sets[1][0] == df.row(1)[0]
 
     @patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-    def test_run_hook_lineage(self, mock_send_lineage):
+    def test_run_hook_lineage(self, mock_send_lineage) -> None:
         sql = "SELECT 1"
         self.db_hook().run(sql)
 
@@ -524,7 +524,7 @@ class TestDruidDbApiHook:
 
     @patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df")
-    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage):
+    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage) -> None:
         sql = "SELECT 1"
         self.db_hook().get_df(sql, df_type="pandas")
 
@@ -536,7 +536,7 @@ class TestDruidDbApiHook:
 
     @patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df_by_chunks")
-    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage):
+    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage) -> None:
         sql = "SELECT 1"
         parameters = ("x",)
         self.db_hook().get_df_by_chunks(sql, parameters=parameters, chunksize=1)

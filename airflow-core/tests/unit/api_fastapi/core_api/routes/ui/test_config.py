@@ -153,7 +153,7 @@ def mock_config_data_css_only():
 
 
 class TestGetConfig:
-    def test_should_response_200(self, mock_config_data, test_client):
+    def test_should_response_200(self, mock_config_data, test_client) -> None:
         """
         Test the /config endpoint to verify response matches the expected data.
         """
@@ -163,7 +163,7 @@ class TestGetConfig:
         assert response.status_code == 200
         assert response.json() == expected_config_response
 
-    def test_get_config_returns_default_match_anywhere_enabled(self, test_client):
+    def test_get_config_returns_default_match_anywhere_enabled(self, test_client) -> None:
         """The server-side default search mode is reflected in the UI config."""
         with conf_vars({("api", "default_match_anywhere"): "true"}):
             response = test_client.get("/config")
@@ -171,11 +171,11 @@ class TestGetConfig:
         assert response.status_code == 200
         assert response.json()["default_match_anywhere"] is True
 
-    def test_get_config_should_response_401(self, unauthenticated_test_client):
+    def test_get_config_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/config")
         assert response.status_code == 401
 
-    def test_get_config_just_authenticated(self, mock_config_data, unauthorized_test_client):
+    def test_get_config_just_authenticated(self, mock_config_data, unauthorized_test_client) -> None:
         """Just being authenticated is enough to access the endpoint."""
         response = unauthorized_test_client.get("/config")
         assert response.status_code == 200
@@ -195,7 +195,7 @@ class TestGetConfig:
         assert colors["black"] == {"value": "oklch(0.22 0.025 288.6)"}
         assert colors["white"] == {"value": "oklch(0.985 0.002 264.0)"}
 
-    def test_should_response_200_with_css_only_theme(self, mock_config_data_css_only, test_client):
+    def test_should_response_200_with_css_only_theme(self, mock_config_data_css_only, test_client) -> None:
         """Theme with only globalCss (no tokens) is valid and round-trips correctly."""
         response = test_client.get("/config")
 
@@ -206,7 +206,7 @@ class TestGetConfig:
         assert "icon" not in theme
         assert "icon_dark_mode" not in theme
 
-    def test_fallback_page_limit_capped_at_maximum(self, test_client):
+    def test_fallback_page_limit_capped_at_maximum(self, test_client) -> None:
         """A fallback_page_limit above maximum_page_limit is capped in the response."""
         conf = {
             **_theme_conf_vars(THEME),

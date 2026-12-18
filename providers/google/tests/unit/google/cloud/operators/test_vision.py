@@ -61,7 +61,7 @@ DETECT_TEST_IMAGE = {"source": {"image_uri": "test_uri"}}
 
 class TestCloudVisionProductSetCreate:
     @mock.patch("airflow.providers.google.cloud.operators.vision.CloudVisionHook")
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         mock_hook.return_value.create_product_set.return_value = {}
         op = CloudVisionCreateProductSetOperator(
             location=LOCATION_TEST, product_set=PRODUCTSET_TEST, task_id="id"
@@ -82,7 +82,7 @@ class TestCloudVisionProductSetCreate:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.vision.CloudVisionHook")
-    def test_already_exists(self, mock_hook):
+    def test_already_exists(self, mock_hook) -> None:
         mock_hook.return_value.create_product_set.side_effect = AlreadyExists(message="")
         # Exception AlreadyExists not raised, caught in the operator's execute() - idempotence
         op = CloudVisionCreateProductSetOperator(
@@ -98,7 +98,7 @@ class TestCloudVisionProductSetCreate:
 
 class TestCloudVisionProductSetUpdate:
     @mock.patch("airflow.providers.google.cloud.operators.vision.CloudVisionHook")
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         mock_hook.return_value.update_product_set.return_value = {}
         op = CloudVisionUpdateProductSetOperator(
             location=LOCATION_TEST, product_set=PRODUCTSET_TEST, task_id="id"
@@ -122,7 +122,7 @@ class TestCloudVisionProductSetUpdate:
 
 class TestCloudVisionProductSetGet:
     @mock.patch("airflow.providers.google.cloud.operators.vision.CloudVisionHook")
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         mock_hook.return_value.get_product_set.return_value = {}
         op = CloudVisionGetProductSetOperator(
             location=LOCATION_TEST, product_set_id=PRODUCTSET_ID_TEST, task_id="id"
@@ -144,7 +144,7 @@ class TestCloudVisionProductSetGet:
 
 class TestCloudVisionProductSetDelete:
     @mock.patch("airflow.providers.google.cloud.operators.vision.CloudVisionHook")
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         mock_hook.return_value.delete_product_set.return_value = {}
         op = CloudVisionDeleteProductSetOperator(
             location=LOCATION_TEST, product_set_id=PRODUCTSET_ID_TEST, task_id="id"
@@ -166,7 +166,7 @@ class TestCloudVisionProductSetDelete:
 
 class TestCloudVisionProductCreate:
     @mock.patch("airflow.providers.google.cloud.operators.vision.CloudVisionHook")
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         mock_hook.return_value.create_product.return_value = {}
         op = CloudVisionCreateProductOperator(location=LOCATION_TEST, product=PRODUCT_TEST, task_id="id")
         op.execute(context=None)
@@ -185,7 +185,7 @@ class TestCloudVisionProductCreate:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.vision.CloudVisionHook")
-    def test_already_exists(self, mock_hook):
+    def test_already_exists(self, mock_hook) -> None:
         mock_hook.return_value.create_product.side_effect = AlreadyExists(message="")
         # Exception AlreadyExists not raised, caught in the operator's execute() - idempotence
         op = CloudVisionCreateProductOperator(
@@ -201,7 +201,7 @@ class TestCloudVisionProductCreate:
 
 class TestCloudVisionProductGet:
     @mock.patch("airflow.providers.google.cloud.operators.vision.CloudVisionHook")
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         mock_hook.return_value.get_product.return_value = {}
         op = CloudVisionGetProductOperator(location=LOCATION_TEST, product_id=PRODUCT_ID_TEST, task_id="id")
         op.execute(context=None)
@@ -221,7 +221,7 @@ class TestCloudVisionProductGet:
 
 class TestCloudVisionProductUpdate:
     @mock.patch("airflow.providers.google.cloud.operators.vision.CloudVisionHook")
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         mock_hook.return_value.update_product.return_value = {}
         op = CloudVisionUpdateProductOperator(location=LOCATION_TEST, product=PRODUCT_TEST, task_id="id")
         op.execute(context=None)
@@ -243,7 +243,7 @@ class TestCloudVisionProductUpdate:
 
 class TestCloudVisionProductDelete:
     @mock.patch("airflow.providers.google.cloud.operators.vision.CloudVisionHook")
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         mock_hook.return_value.delete_product.return_value = {}
         op = CloudVisionDeleteProductOperator(
             location=LOCATION_TEST, product_id=PRODUCT_ID_TEST, task_id="id"
@@ -267,7 +267,7 @@ class TestCloudVisionReferenceImageCreate:
     @mock.patch(
         "airflow.providers.google.cloud.operators.vision.CloudVisionHook",
     )
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         mock_hook.return_value.create_reference_image.return_value = {}
         op = CloudVisionCreateReferenceImageOperator(
             location=LOCATION_TEST,
@@ -292,7 +292,7 @@ class TestCloudVisionReferenceImageCreate:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.vision.CloudVisionHook")
-    def test_already_exists(self, mock_hook):
+    def test_already_exists(self, mock_hook) -> None:
         # Exception AlreadyExists not raised, caught in the operator's execute() - idempotence
         mock_hook.return_value.create_reference_image.side_effect = AlreadyExists("MESSAGEe")
         op = CloudVisionCreateReferenceImageOperator(
@@ -322,7 +322,7 @@ class TestCloudVisionReferenceImageDelete:
     @mock.patch(
         "airflow.providers.google.cloud.operators.vision.CloudVisionHook",
     )
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         mock_hook.return_value.delete_reference_image.return_value = {}
         op = CloudVisionDeleteReferenceImageOperator(
             location=LOCATION_TEST,
@@ -348,7 +348,7 @@ class TestCloudVisionReferenceImageDelete:
 
 class TestCloudVisionAddProductToProductSetOperator:
     @mock.patch("airflow.providers.google.cloud.operators.vision.CloudVisionHook")
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         op = CloudVisionAddProductToProductSetOperator(
             location=LOCATION_TEST,
             product_set_id=PRODUCTSET_ID_TEST,
@@ -373,7 +373,7 @@ class TestCloudVisionAddProductToProductSetOperator:
 
 class TestCloudVisionRemoveProductFromProductSetOperator:
     @mock.patch("airflow.providers.google.cloud.operators.vision.CloudVisionHook")
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         op = CloudVisionRemoveProductFromProductSetOperator(
             location=LOCATION_TEST,
             product_set_id=PRODUCTSET_ID_TEST,
@@ -398,7 +398,7 @@ class TestCloudVisionRemoveProductFromProductSetOperator:
 
 class TestCloudVisionAnnotateImageOperator:
     @mock.patch("airflow.providers.google.cloud.operators.vision.CloudVisionHook")
-    def test_minimal_green_path_for_one_image(self, mock_hook):
+    def test_minimal_green_path_for_one_image(self, mock_hook) -> None:
         op = CloudVisionImageAnnotateOperator(request=ANNOTATE_REQUEST_TEST, task_id="id")
         op.execute(context=None)
         mock_hook.assert_called_once_with(
@@ -410,7 +410,7 @@ class TestCloudVisionAnnotateImageOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.vision.CloudVisionHook")
-    def test_minimal_green_path_for_batch(self, mock_hook):
+    def test_minimal_green_path_for_batch(self, mock_hook) -> None:
         op = CloudVisionImageAnnotateOperator(request=ANNOTATE_REQUEST_BATCH_TEST, task_id="id")
         op.execute(context=None)
         mock_hook.assert_called_once_with(
@@ -424,7 +424,7 @@ class TestCloudVisionAnnotateImageOperator:
 
 class TestCloudVisionDetectTextOperator:
     @mock.patch("airflow.providers.google.cloud.operators.vision.CloudVisionHook")
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         op = CloudVisionDetectTextOperator(image=DETECT_TEST_IMAGE, task_id="id")
         op.execute(context=None)
         mock_hook.assert_called_once_with(
@@ -436,7 +436,7 @@ class TestCloudVisionDetectTextOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.vision.CloudVisionHook")
-    def test_additional_params(self, mock_hook):
+    def test_additional_params(self, mock_hook) -> None:
         op = CloudVisionDetectTextOperator(
             image=DETECT_TEST_IMAGE,
             task_id="id",
@@ -470,7 +470,7 @@ class TestCloudVisionDetectTextOperator:
 
 class TestCloudVisionDetectDocumentTextOperator:
     @mock.patch("airflow.providers.google.cloud.operators.vision.CloudVisionHook")
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         op = CloudVisionTextDetectOperator(image=DETECT_TEST_IMAGE, task_id="id")
         op.execute(context=None)
         mock_hook.assert_called_once_with(
@@ -484,7 +484,7 @@ class TestCloudVisionDetectDocumentTextOperator:
 
 class TestCloudVisionDetectImageLabelsOperator:
     @mock.patch("airflow.providers.google.cloud.operators.vision.CloudVisionHook")
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         op = CloudVisionDetectImageLabelsOperator(image=DETECT_TEST_IMAGE, task_id="id")
         op.execute(context=None)
         mock_hook.assert_called_once_with(
@@ -498,7 +498,7 @@ class TestCloudVisionDetectImageLabelsOperator:
 
 class TestCloudVisionDetectImageSafeSearchOperator:
     @mock.patch("airflow.providers.google.cloud.operators.vision.CloudVisionHook")
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         op = CloudVisionDetectImageSafeSearchOperator(image=DETECT_TEST_IMAGE, task_id="id")
         op.execute(context=None)
         mock_hook.assert_called_once_with(

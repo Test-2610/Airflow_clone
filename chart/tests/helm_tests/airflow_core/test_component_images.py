@@ -51,7 +51,7 @@ class TestComponentImages:
             ),
         ],
     )
-    def test_component_image(self, values_key, template, container_name, image, expected):
+    def test_component_image(self, values_key, template, container_name, image, expected) -> None:
         docs = render_chart(
             values={
                 "images": {

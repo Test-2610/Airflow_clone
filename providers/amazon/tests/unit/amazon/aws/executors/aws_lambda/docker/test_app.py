@@ -25,7 +25,7 @@ from airflow.providers.amazon.aws.executors.aws_lambda.docker import app
 
 
 class TestGetQueueUrl:
-    def test_prefers_airflow_queue_url_env_var(self, monkeypatch):
+    def test_prefers_airflow_queue_url_env_var(self, monkeypatch) -> None:
         monkeypatch.setenv(
             "AIRFLOW__AWS_LAMBDA_EXECUTOR__QUEUE_URL",
             "https://sqs.us-east-1.amazonaws.com/123456789012/airflow-queue",
@@ -36,7 +36,7 @@ class TestGetQueueUrl:
         )
         assert app.get_queue_url() == "https://sqs.us-east-1.amazonaws.com/123456789012/airflow-queue"
 
-    def test_falls_back_to_queue_url_env_var(self, monkeypatch):
+    def test_falls_back_to_queue_url_env_var(self, monkeypatch) -> None:
         monkeypatch.delenv("AIRFLOW__AWS_LAMBDA_EXECUTOR__QUEUE_URL", raising=False)
         monkeypatch.setenv(
             "QUEUE_URL",
@@ -44,7 +44,7 @@ class TestGetQueueUrl:
         )
         assert app.get_queue_url() == "https://sqs.us-east-1.amazonaws.com/123456789012/fallback-queue"
 
-    def test_raises_runtime_error_when_no_queue_url_set(self, monkeypatch):
+    def test_raises_runtime_error_when_no_queue_url_set(self, monkeypatch) -> None:
         monkeypatch.delenv("AIRFLOW__AWS_LAMBDA_EXECUTOR__QUEUE_URL", raising=False)
         monkeypatch.delenv("QUEUE_URL", raising=False)
         with pytest.raises(RuntimeError, match="No Queue URL detected"):
@@ -53,7 +53,7 @@ class TestGetQueueUrl:
 
 class TestGetSqsClient:
     @mock.patch("airflow.providers.amazon.aws.executors.aws_lambda.docker.app.boto3.client")
-    def test_creates_boto3_sqs_client(self, mock_boto3_client):
+    def test_creates_boto3_sqs_client(self, mock_boto3_client) -> None:
         mock_client = mock.MagicMock()
         mock_boto3_client.return_value = mock_client
 

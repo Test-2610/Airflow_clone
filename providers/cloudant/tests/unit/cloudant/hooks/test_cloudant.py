@@ -66,7 +66,7 @@ class TestCloudantHook:
         ],
     )
     @patch("airflow.providers.cloudant.hooks.cloudant.CloudantHook.get_connection")
-    def test_get_conn_invalid_connection(self, mock_get_connection, conn_kwargs):
+    def test_get_conn_invalid_connection(self, mock_get_connection, conn_kwargs) -> None:
         mock_get_connection.return_value = Connection(**conn_kwargs)
         with pytest.raises(AirflowException):
             self.cloudant_hook.get_conn()

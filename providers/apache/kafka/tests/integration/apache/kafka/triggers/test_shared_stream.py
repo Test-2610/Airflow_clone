@@ -100,7 +100,7 @@ class TestKafkaSharedStreamProducerIntegration:
             )
 
     @pytest.mark.asyncio
-    async def test_open_stream_consumes_and_advance_commits_offsets(self):
+    async def test_open_stream_consumes_and_advance_commits_offsets(self) -> None:
         topic = f"shared-stream-it-commit-{uuid.uuid4().hex[:8]}"
         _produce(topic, [b"m0", b"m1", b"m2"])
 
@@ -131,7 +131,7 @@ class TestKafkaSharedStreamProducerIntegration:
             verifier.close()
 
     @pytest.mark.asyncio
-    async def test_advance_dead_letters_rejected_message(self):
+    async def test_advance_dead_letters_rejected_message(self) -> None:
         topic = f"shared-stream-it-dlq-{uuid.uuid4().hex[:8]}"
         dlq_topic = f"{topic}.dlq"
         _produce(topic, [b"to-dlq"])
@@ -166,14 +166,14 @@ class TestKafkaSharedStreamProducerIntegration:
             dlq_consumer.close()
 
     @pytest.mark.asyncio
-    async def test_open_stream_rejects_connection_with_auto_commit_enabled(self):
+    async def test_open_stream_rejects_connection_with_auto_commit_enabled(self) -> None:
         topic = f"shared-stream-it-autocommit-{uuid.uuid4().hex[:8]}"
         producer = KafkaSharedStreamProducer(topics=[topic], kafka_config_id=self.bad_conn_id, poll_timeout=1)
         with pytest.raises(ValueError, match="enable.auto.commit=false"):
             await anext(producer.open_stream())
 
     @pytest.mark.asyncio
-    async def test_advance_seeks_back_so_failed_message_is_redelivered(self):
+    async def test_advance_seeks_back_so_failed_message_is_redelivered(self) -> None:
         topic = f"shared-stream-it-seek-{uuid.uuid4().hex[:8]}"
         _produce(topic, [b"m0", b"m1", b"m2"])
 
@@ -213,7 +213,7 @@ class TestKafkaSharedStreamProducerIntegration:
             verifier.close()
 
     @pytest.mark.asyncio
-    async def test_advance_seeks_to_earliest_held_offset_across_batches(self):
+    async def test_advance_seeks_to_earliest_held_offset_across_batches(self) -> None:
         topic = f"shared-stream-it-floor-{uuid.uuid4().hex[:8]}"
         _produce(topic, [b"m0", b"m1", b"m2", b"m3"])
 

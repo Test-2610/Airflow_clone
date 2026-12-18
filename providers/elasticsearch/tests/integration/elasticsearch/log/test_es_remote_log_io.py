@@ -100,7 +100,7 @@ class TestElasticsearchRemoteLogIOIntegration:
         "airflow.providers.elasticsearch.log.es_task_handler.TASK_LOG_FIELDS",
         ["message"],
     )
-    def test_upload_and_read(self, tmp_json_log_file, ti):
+    def test_upload_and_read(self, tmp_json_log_file, ti) -> None:
         """Verify that logs uploaded to ES can be retrieved correctly."""
         self.elasticsearch_io.upload(tmp_json_log_file, ti)
         # Force index refresh so the documents are immediately searchable
@@ -117,7 +117,7 @@ class TestElasticsearchRemoteLogIOIntegration:
             assert "event" in log_entry
             assert log_entry["event"] == expected
 
-    def test_read_missing_log(self, ti):
+    def test_read_missing_log(self, ti) -> None:
         """Verify that a missing log returns the expected error message.
 
         The index must exist first — _es_read raises NotFoundError (not returns None)
@@ -132,7 +132,7 @@ class TestElasticsearchRemoteLogIOIntegration:
         assert len(log_messages) == 1
         assert "not found in Elasticsearch" in log_messages[0]
 
-    def test_read_error_detail_integration(self, ti):
+    def test_read_error_detail_integration(self, ti) -> None:
         """Verify that error_detail is correctly retrieved and formatted in integration tests."""
         # Manually index a log entry with error_detail
         error_detail = [
@@ -172,7 +172,7 @@ class TestElasticsearchRemoteLogIOIntegration:
         "airflow.providers.elasticsearch.log.es_task_handler.TASK_LOG_FIELDS",
         ["message"],
     )
-    def test_read_scopes_to_try_and_keeps_pre_upgrade_logs(self, tmp_path, written, reader, expected):
+    def test_read_scopes_to_try_and_keeps_pre_upgrade_logs(self, tmp_path, written, reader, expected) -> None:
         """Tries sharing one log_id stay separate, and entries without ti_id stay readable."""
         try_ids = {"x": uuid.uuid4(), "y": uuid.uuid4()}
         log_id = _render_log_id(self.elasticsearch_io.log_id_template, _MockTI(), 1)

@@ -30,7 +30,7 @@ def _sql(expr) -> str:
     return str(expr.compile(dialect=postgresql.dialect()))
 
 
-def test_build_ordering_returns_asc_by_default():
+def test_build_ordering_returns_asc_by_default() -> None:
     allowed = {"name": column("name"), "id": column("id")}
     expr = build_ordering("name", allowed=allowed)
 
@@ -41,7 +41,7 @@ def test_build_ordering_returns_asc_by_default():
     assert "DESC" not in sql
 
 
-def test_build_ordering_desc_when_prefixed_with_dash():
+def test_build_ordering_desc_when_prefixed_with_dash() -> None:
     allowed = {"name": column("name"), "id": column("id")}
     expr = build_ordering("-id", allowed=allowed)
 
@@ -50,7 +50,7 @@ def test_build_ordering_desc_when_prefixed_with_dash():
     assert "DESC" in sql
 
 
-def test_build_ordering_supports_sql_expressions():
+def test_build_ordering_supports_sql_expressions() -> None:
     # Ensure mapping can include arbitrary SQL expressions (e.g., lower(name))
     allowed = {"name_i": func.lower(column("name"))}
     expr = build_ordering("-name_i", allowed=allowed)
@@ -60,7 +60,7 @@ def test_build_ordering_supports_sql_expressions():
     assert "DESC" in sql
 
 
-def test_build_ordering_raises_http_400_for_disallowed_key():
+def test_build_ordering_raises_http_400_for_disallowed_key() -> None:
     allowed = {"name": column("name")}
     with pytest.raises(HTTPException) as ex:
         build_ordering("unknown", allowed=allowed)

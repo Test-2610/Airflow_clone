@@ -94,13 +94,13 @@ class TestEmrCreateJobFlowOperator:
         )
         self.mock_context = MagicMock()
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.operator.aws_conn_id == "aws_default"
         assert self.operator.emr_conn_id == "emr_default"
         assert self.operator.region_name == "ap-southeast-2"
 
     @pytest.mark.db_test
-    def test_render_template(self, session, clean_dags_dagruns_and_dagbundles, testing_dag_bundle):
+    def test_render_template(self, session, clean_dags_dagruns_and_dagbundles, testing_dag_bundle) -> None:
         self.operator.job_flow_overrides = self._config
         if AIRFLOW_V_3_0_PLUS:
             from airflow.models.dag_version import DagVersion
@@ -208,13 +208,13 @@ class TestEmrCreateJobFlowOperator:
 
         assert self.operator.job_flow_overrides == expected_args
 
-    def test_execute_returns_job_id(self, mocked_hook_client):
+    def test_execute_returns_job_id(self, mocked_hook_client) -> None:
         mocked_hook_client.run_job_flow.return_value = RUN_JOB_FLOW_SUCCESS_RETURN
         assert self.operator.execute(self.mock_context) == JOB_FLOW_ID
 
     @mock.patch("botocore.waiter.get_service_module_name", return_value="emr")
     @mock.patch.object(Waiter, "wait")
-    def test_execute_with_wait_for_completion(self, mock_waiter, _, mocked_hook_client):
+    def test_execute_with_wait_for_completion(self, mock_waiter, _, mocked_hook_client) -> None:
         mocked_hook_client.run_job_flow.return_value = RUN_JOB_FLOW_SUCCESS_RETURN
 
         self.operator.wait_for_completion = True
@@ -223,7 +223,7 @@ class TestEmrCreateJobFlowOperator:
         mock_waiter.assert_called_once_with(mock.ANY, ClusterId=JOB_FLOW_ID, WaiterConfig=mock.ANY)
         assert_expected_waiter_type(mock_waiter, WAITER_POLICY_NAME_MAPPING[WaitPolicy.WAIT_FOR_COMPLETION])
 
-    def test_create_job_flow_deferrable(self, mocked_hook_client):
+    def test_create_job_flow_deferrable(self, mocked_hook_client) -> None:
         """
         Test to make sure that the operator raises a TaskDeferred exception
         if run in deferrable mode and wait_for_completion is set.
@@ -240,7 +240,7 @@ class TestEmrCreateJobFlowOperator:
             "Trigger is not a EmrCreateJobFlowTrigger"
         )
 
-    def test_create_job_flow_deferrable_no_wait(self, mocked_hook_client):
+    def test_create_job_flow_deferrable_no_wait(self, mocked_hook_client) -> None:
         """
         Test to make sure that the operator does NOT raise a TaskDeferred exception
         if run in deferrable mode but wait_for_completion is not set.
@@ -252,10 +252,10 @@ class TestEmrCreateJobFlowOperator:
         result = self.operator.execute(self.mock_context)
         assert result == JOB_FLOW_ID
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.operator)
 
-    def test_wait_policy_behavior(self):
+    def test_wait_policy_behavior(self) -> None:
         """Test that using wait_for_completion but not pass wait_policy."""
         op = EmrCreateJobFlowOperator(
             task_id=TASK_ID,
@@ -265,7 +265,7 @@ class TestEmrCreateJobFlowOperator:
         assert getattr(op, "wait_policy") == WaitPolicy.WAIT_FOR_COMPLETION
         assert op.wait_for_completion is True
 
-    def test_specify_both_wait_for_completion_and_wait_policy(self):
+    def test_specify_both_wait_for_completion_and_wait_policy(self) -> None:
         """Passing both wait_for_completion and wait_policy."""
         op = EmrCreateJobFlowOperator(
             task_id=TASK_ID,
@@ -275,7 +275,7 @@ class TestEmrCreateJobFlowOperator:
         assert getattr(op, "wait_policy") == WaitPolicy.WAIT_FOR_STEPS_COMPLETION
         assert op.wait_for_completion is True
 
-    def test_specify_only_wait_policy(self):
+    def test_specify_only_wait_policy(self) -> None:
         """Passing only wait_policy."""
         op = EmrCreateJobFlowOperator(
             task_id=TASK_ID,
@@ -284,7 +284,7 @@ class TestEmrCreateJobFlowOperator:
         assert getattr(op, "wait_policy") == WaitPolicy.WAIT_FOR_STEPS_COMPLETION
         assert op.wait_for_completion is True
 
-    def test_cleanup_on_post_create_failure(self, mocked_hook_client):
+    def test_cleanup_on_post_create_failure(self, mocked_hook_client) -> None:
         """
         Ensure that if the job flow is created successfully but a subsequent
         post-create step fails (e.g. waiter / DescribeCluster),
@@ -316,7 +316,7 @@ class TestEmrCreateJobFlowOperator:
             # Cleanup must be attempted
             mock_terminate.assert_called_once_with(JobFlowIds=[JOB_FLOW_ID])
 
-    def test_cleanup_failure_does_not_mask_original_exception(self, mocked_hook_client):
+    def test_cleanup_failure_does_not_mask_original_exception(self, mocked_hook_client) -> None:
         """
         Ensure that failure during cleanup does not override
         the original post-create exception.

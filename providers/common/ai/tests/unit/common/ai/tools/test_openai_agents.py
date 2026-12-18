@@ -164,14 +164,14 @@ def _always_retrying_tools() -> AirflowTools:
 
 
 class TestAirflowTools:
-    def test_holds_a_function_tool_for_every_tool_of_a_toolset(self):
+    def test_holds_a_function_tool_for_every_tool_of_a_toolset(self) -> None:
         tools = _function_tools(SQLToolset("pg_default"))
 
         assert [t.name for t in tools] == ["list_tables", "get_schema", "query", "check_query"]
         query = next(t for t in tools if t.name == "query")
         assert query.params_json_schema["required"] == ["sql"]
 
-    def test_keeps_the_source_schema_out_of_strict_mode(self):
+    def test_keeps_the_source_schema_out_of_strict_mode(self) -> None:
         """Strict mode would make every argument required, so the schema goes over unchanged."""
         source = _tool(ToolResult("ok"))
 
@@ -180,17 +180,17 @@ class TestAirflowTools:
         assert tool.strict_json_schema is False
         assert tool.params_json_schema == source.parameters
 
-    def test_a_filtered_toolset_offers_every_tool_the_filter_keeps(self):
+    def test_a_filtered_toolset_offers_every_tool_the_filter_keeps(self) -> None:
         tools = _function_tools(SQLToolset("pg_default").filtered(lambda ctx, tool: tool.name != "query"))
 
         assert [t.name for t in tools] == ["list_tables", "get_schema", "check_query"]
 
-    def test_accepts_individual_tools_alongside_toolsets(self):
+    def test_accepts_individual_tools_alongside_toolsets(self) -> None:
         tools = AirflowTools(_tool(ToolResult("a")), SQLToolset("pg_default"))
 
         assert [t.name for t in tools][:2] == ["lookup", "list_tables"]
 
-    def test_the_tool_does_not_share_the_source_schema(self):
+    def test_the_tool_does_not_share_the_source_schema(self) -> None:
         source = _tool(ToolResult("ok"))
         before = copy.deepcopy(source.parameters)
 
@@ -199,13 +199,13 @@ class TestAirflowTools:
 
         assert source.parameters == before
 
-    def test_an_mcp_toolset_points_to_the_sdks_mcp_servers(self):
+    def test_an_mcp_toolset_points_to_the_sdks_mcp_servers(self) -> None:
         with pytest.raises(MCPToolsetNotSupportedError, match="mcp_servers .* MCPServerStreamableHttp"):
             AirflowTools(MCPToolset("mcp_default"))
 
 
 class TestAgentRun:
-    def test_the_agent_reads_a_toolset_result(self):
+    def test_the_agent_reads_a_toolset_result(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook(records=[(1, "Ada")], last_description=[("id",), ("name",)])
 
@@ -213,7 +213,7 @@ class TestAgentRun:
 
         assert json.loads(answer)["rows"] == [[1, "Ada"]]
 
-    def test_a_correctable_failure_reaches_the_model_as_an_error(self):
+    def test_a_correctable_failure_reaches_the_model_as_an_error(self) -> None:
         tools = AirflowTools(_tool(ToolResult("Unknown column 'nme'", is_error=True)))
 
         assert json.loads(_run_agent(tools, "lookup", {"key": "a"})) == {"error": "Unknown column 'nme'"}
@@ -225,7 +225,7 @@ class TestAgentRun:
             pytest.param('["a"]', "The arguments must be a JSON object.", id="not-an-object"),
         ],
     )
-    def test_arguments_that_are_not_a_json_object_reach_the_model_as_an_error(self, arguments, error):
+    def test_arguments_that_are_not_a_json_object_reach_the_model_as_an_error(self, arguments, error) -> None:
         tools = AirflowTools(_tool(ToolResult("ok")))
 
         answer = json.loads(_run_agent(tools, "lookup", arguments))
@@ -245,14 +245,14 @@ class TestAgentRun:
         assert _run_agent(AirflowTools(tool), "ping", "") == "ok"
         assert received == [{}]
 
-    def test_any_other_failure_fails_the_run_with_the_tool_call_error(self):
+    def test_any_other_failure_fails_the_run_with_the_tool_call_error(self) -> None:
         """The runner wraps a tool's exception in a UserError unless it is one of its own types."""
         tools = AirflowTools(_tool(PermissionError("role cannot read orders")))
 
         with pytest.raises(ToolCallError, match="PermissionError: role cannot read orders"):
             _run_agent(tools, "lookup", {"key": "a"})
 
-    def test_a_failure_inside_an_agent_used_as_a_tool_fails_the_outer_run(self):
+    def test_a_failure_inside_an_agent_used_as_a_tool_fails_the_outer_run(self) -> None:
         inner = Agent(
             name="inner",
             model=_ToolCallingModel("lookup", '{"key": "a"}'),
@@ -267,7 +267,7 @@ class TestAgentRun:
         with pytest.raises(ToolCallError, match="role cannot read orders"):
             _run(outer)
 
-    def test_a_tool_still_failing_once_its_retries_are_spent_fails_the_run(self):
+    def test_a_tool_still_failing_once_its_retries_are_spent_fails_the_run(self) -> None:
         agent = Agent(
             name="analyst",
             model=_ToolCallingModel("lookup", '{"key": "a"}', attempts=3),
@@ -277,7 +277,7 @@ class TestAgentRun:
         with pytest.raises(ToolCallError, match="lookup kept failing after 1 correction"):
             _run(agent)
 
-    def test_failed_calls_in_one_turn_count_once_against_the_retry_limit(self):
+    def test_failed_calls_in_one_turn_count_once_against_the_retry_limit(self) -> None:
         """With one correction allowed, two failures in the same turn must not use up the budget."""
         agent = Agent(
             name="analyst",
@@ -287,7 +287,7 @@ class TestAgentRun:
 
         assert json.loads(_run(agent)) == {"error": "no such key"}
 
-    def test_each_run_of_a_reused_agent_starts_with_a_fresh_retry_budget(self):
+    def test_each_run_of_a_reused_agent_starts_with_a_fresh_retry_budget(self) -> None:
         agent = Agent(
             name="analyst", model=_ToolCallingModel("lookup", '{"key": "a"}'), tools=_always_retrying_tools()
         )
@@ -296,7 +296,7 @@ class TestAgentRun:
         assert json.loads(_run(agent)) == {"error": "no such key"}
 
     @pytest.mark.enable_redact
-    def test_a_secret_in_a_result_reaches_the_model_mask_content(self, registered_secret):
+    def test_a_secret_in_a_result_reaches_the_model_mask_content(self, registered_secret) -> None:
         answer = _run_agent(
             AirflowTools(_tool(ToolResult(f"key={registered_secret}"))), "lookup", {"key": "a"}
         )
@@ -304,7 +304,7 @@ class TestAgentRun:
         assert registered_secret not in answer
         assert answer == "key=***"
 
-    def test_the_toolsets_calls_are_counted_as_openai_agents(self):
+    def test_the_toolsets_calls_are_counted_as_openai_agents(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook()
 
@@ -341,7 +341,7 @@ def _span(exporter: InMemorySpanExporter, name: str = "execute_tool lookup") -> 
 
 
 class TestAirflowTraceProcessor:
-    def test_a_run_becomes_a_span_tree_under_the_current_span(self, recorded):
+    def test_a_run_becomes_a_span_tree_under_the_current_span(self, recorded) -> None:
         exporter, provider = recorded
 
         with provider.get_tracer("test").start_as_current_span("task"):
@@ -403,7 +403,7 @@ class TestAirflowTraceProcessor:
 
     @pytest.mark.enable_redact
     @conf_vars(CAPTURE_CONTENT)
-    def test_captured_content_passes_through_the_secret_masker(self, recorded, registered_secret):
+    def test_captured_content_passes_through_the_secret_masker(self, recorded, registered_secret) -> None:
         exporter, _ = recorded
 
         _traced_lookup(json.dumps({"key": registered_secret}), ToolResult(f"seen {registered_secret}"))
@@ -412,7 +412,7 @@ class TestAirflowTraceProcessor:
         assert attributes["gen_ai.tool.call.arguments"] == json.dumps({"key": "***"})
         assert attributes["gen_ai.tool.call.result"] == "seen ***"
 
-    def test_spans_carry_the_task_whichever_provider_records_them(self, recorded):
+    def test_spans_carry_the_task_whichever_provider_records_them(self, recorded) -> None:
         """The processor's own provider gets no identity processor from agent_framework_tracing."""
         exporter, _ = recorded
 
@@ -435,7 +435,7 @@ class TestAirflowTraceProcessor:
             pytest.param(CAPTURE_CONTENT, "Error running tool", id="content-on"),
         ],
     )
-    def test_a_failed_tool_call_marks_its_span_as_an_error(self, recorded, settings, description):
+    def test_a_failed_tool_call_marks_its_span_as_an_error(self, recorded, settings, description) -> None:
         """The SDK's error message can be app-supplied text, so it follows the content rule."""
         exporter, _ = recorded
 
@@ -446,7 +446,7 @@ class TestAirflowTraceProcessor:
         assert status.status_code == StatusCode.ERROR
         assert status.description == description
 
-    def test_a_response_span_is_named_for_its_model_once_the_response_arrives(self, recorded):
+    def test_a_response_span_is_named_for_its_model_once_the_response_arrives(self, recorded) -> None:
         exporter, _ = recorded
 
         with sdk_trace("workflow"), response_span() as span:
@@ -459,7 +459,7 @@ class TestAirflowTraceProcessor:
         assert chat.attributes["gen_ai.usage.input_tokens"] == 12
         assert chat.attributes["gen_ai.usage.output_tokens"] == 3
 
-    def test_a_span_the_sdk_never_finished_ends_with_its_trace(self, recorded):
+    def test_a_span_the_sdk_never_finished_ends_with_its_trace(self, recorded) -> None:
         """A run that is cancelled or raises can leave a span unfinished."""
         exporter, _ = recorded
 
@@ -468,7 +468,7 @@ class TestAirflowTraceProcessor:
 
         assert _span(exporter, "openai_agents.custom").end_time is not None
 
-    def test_a_span_ends_even_when_describing_it_fails(self, recorded):
+    def test_a_span_ends_even_when_describing_it_fails(self, recorded) -> None:
         exporter, _ = recorded
 
         with patch(
@@ -480,7 +480,7 @@ class TestAirflowTraceProcessor:
 
 
 class TestDescribe:
-    def test_a_generation_span_names_the_server_it_called(self):
+    def test_a_generation_span_names_the_server_it_called(self) -> None:
         """The Chat Completions client can point at any compatible server, so no provider is assumed."""
         data = GenerationSpanData(model="m", model_config={"base_url": "https://llm.example.com/v1/"})
 
@@ -489,7 +489,7 @@ class TestDescribe:
         assert attributes["server.address"] == "llm.example.com"
         assert "gen_ai.provider.name" not in attributes
 
-    def test_a_response_output_is_not_serialized_unless_captured(self):
+    def test_a_response_output_is_not_serialized_unless_captured(self) -> None:
         class _Unserializable:
             def model_dump(self, **kwargs: Any) -> Any:
                 raise AssertionError("serialized although content capture is off")
@@ -520,10 +520,10 @@ class TestDescribe:
             ),
         ],
     )
-    def test_names_the_sdks_other_spans_for_their_kind(self, data, name, attributes):
+    def test_names_the_sdks_other_spans_for_their_kind(self, data, name, attributes) -> None:
         assert _describe(data, capture=False) == (name, attributes)
 
-    def test_a_generation_span_carries_its_model_and_token_counts(self):
+    def test_a_generation_span_carries_its_model_and_token_counts(self) -> None:
         data = GenerationSpanData(model="gpt-5.6-luna", usage={"input_tokens": 12, "output_tokens": 3})
 
         assert _describe(data, capture=False) == (
@@ -536,7 +536,7 @@ class TestDescribe:
             },
         )
 
-    def test_a_response_span_carries_the_response_model_and_id(self):
+    def test_a_response_span_carries_the_response_model_and_id(self) -> None:
         response = Response.model_construct(id="resp_1", model="gpt-5.6-luna", output=[])
         data = ResponseSpanData(response=response, usage={"input_tokens": 12, "output_tokens": 3})
 
@@ -552,7 +552,7 @@ class TestDescribe:
             "gen_ai.usage.output_tokens": 3,
         }
 
-    def test_captures_messages_only_when_asked(self):
+    def test_captures_messages_only_when_asked(self) -> None:
         data = GenerationSpanData(model="m", input=[{"role": "user", "content": "hi"}], output=[])
 
         assert "gen_ai.input.messages" not in _describe(data, capture=False)[1]
@@ -560,7 +560,7 @@ class TestDescribe:
             [{"role": "user", "content": "hi"}]
         )
 
-    def test_captures_the_completion_of_a_response(self):
+    def test_captures_the_completion_of_a_response(self) -> None:
         text = ResponseOutputText(text="42 orders", type="output_text", annotations=[])
         message = ResponseOutputMessage(
             id="msg", role="assistant", status="completed", type="message", content=[text]
@@ -593,7 +593,7 @@ class TestDescribe:
             ),
         ],
     )
-    def test_masks_a_secret_in_captured_messages(self, registered_secret, data):
+    def test_masks_a_secret_in_captured_messages(self, registered_secret, data) -> None:
         attributes = _describe(data(registered_secret), capture=True)[1]
 
         assert registered_secret not in attributes["gen_ai.input.messages"]
@@ -602,7 +602,7 @@ class TestDescribe:
 
 class TestMasked:
     @pytest.mark.enable_redact
-    def test_masks_a_secret_that_json_escapes_inside_json_text(self, register_secret):
+    def test_masks_a_secret_that_json_escapes_inside_json_text(self, register_secret) -> None:
         """A quote in the secret is escaped inside the model's JSON arguments, so the raw text does not match."""
         secret = register_secret('pa"ss-91c3')
 
@@ -612,7 +612,7 @@ class TestMasked:
 
     @pytest.mark.enable_redact
     @pytest.mark.parametrize("text", ["{secret}", '"{secret}"'], ids=["number", "json-string"])
-    def test_masks_a_secret_that_is_the_whole_result(self, register_secret, text):
+    def test_masks_a_secret_that_is_the_whole_result(self, register_secret, text) -> None:
         """A bare number or string is valid JSON too; it must not escape the masker by parsing."""
         secret = register_secret("918273645")
 
@@ -621,5 +621,5 @@ class TestMasked:
         assert secret not in masked
 
     @pytest.mark.enable_redact
-    def test_masks_plain_text(self, registered_secret):
+    def test_masks_plain_text(self, registered_secret) -> None:
         assert _mask_content(f"connected with {registered_secret}") == "connected with ***"

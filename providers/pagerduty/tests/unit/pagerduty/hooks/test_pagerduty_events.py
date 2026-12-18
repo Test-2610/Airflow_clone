@@ -45,7 +45,7 @@ def events_connections(create_connection_without_db):
 
 
 class TestPrepareEventData:
-    def test_prepare_event_data(self):
+    def test_prepare_event_data(self) -> None:
         exp_event_data = {
             "action": "trigger",
             "dedup_key": "random",
@@ -60,11 +60,11 @@ class TestPrepareEventData:
         )
         assert even_data == exp_event_data
 
-    def test_prepare_event_data_invalid_action(self):
+    def test_prepare_event_data_invalid_action(self) -> None:
         with pytest.raises(ValueError, match="Event action must be one of: trigger, acknowledge, resolve"):
             prepare_event_data(summary="test", severity="error", action="should_raise")
 
-    def test_prepare_event_missing_dedup_key(self):
+    def test_prepare_event_missing_dedup_key(self) -> None:
         with pytest.raises(
             ValueError,
             match="The dedup_key property is required for action=acknowledge events, and it must be a string",
@@ -73,16 +73,16 @@ class TestPrepareEventData:
 
 
 class TestPagerdutyEventsHook:
-    def test_get_integration_key_from_password(self, events_connections):
+    def test_get_integration_key_from_password(self, events_connections) -> None:
         hook = PagerdutyEventsHook(pagerduty_events_conn_id=DEFAULT_CONN_ID)
         assert hook.integration_key == "events_token", "token initialised."
 
-    def test_token_parameter_override(self, events_connections):
+    def test_token_parameter_override(self, events_connections) -> None:
         hook = PagerdutyEventsHook(integration_key="override_key", pagerduty_events_conn_id=DEFAULT_CONN_ID)
         assert hook.integration_key == "override_key", "token initialised."
 
     @patch.object(pagerduty.EventsApiV2Client, "request")
-    def test_create_change_event(self, mock_request, events_connections):
+    def test_create_change_event(self, mock_request, events_connections) -> None:
         """Test that create_change_event sends a valid change event and returns None"""
 
         hook = PagerdutyEventsHook(pagerduty_events_conn_id=DEFAULT_CONN_ID)
@@ -104,7 +104,7 @@ class TestPagerdutyEventsHook:
         assert resp is None, "No response expected for change event"
 
     @patch.object(EventsApiV2Client, "request")
-    def test_send_event_success(self, mock_request, events_connections):
+    def test_send_event_success(self, mock_request, events_connections) -> None:
         """Test that send_event returns dedup_key on success"""
         hook = PagerdutyEventsHook(pagerduty_events_conn_id=DEFAULT_CONN_ID)
         dedup_key = "samplekeyhere"
@@ -135,13 +135,13 @@ class TestPagerdutyEventsHook:
 
 class TestPagerdutyEventsAsyncHook:
     @pytest.mark.asyncio
-    async def test_get_integration_key_from_password(self, events_connections):
+    async def test_get_integration_key_from_password(self, events_connections) -> None:
         hook = PagerdutyEventsAsyncHook(pagerduty_events_conn_id=DEFAULT_CONN_ID)
         integration_key = await hook.get_integration_key()
         assert integration_key == "events_token", "token initialised."
 
     @pytest.mark.asyncio
-    async def test_get_integration_key_parameter_override(self, events_connections):
+    async def test_get_integration_key_parameter_override(self, events_connections) -> None:
         hook = PagerdutyEventsAsyncHook(
             integration_key="override_key", pagerduty_events_conn_id=DEFAULT_CONN_ID
         )
@@ -149,7 +149,7 @@ class TestPagerdutyEventsAsyncHook:
         assert integration_key == "override_key", "token initialised."
 
     @pytest.mark.asyncio
-    async def test_send_event_with_payload(self, events_connections):
+    async def test_send_event_with_payload(self, events_connections) -> None:
         hook = PagerdutyEventsAsyncHook(pagerduty_events_conn_id=DEFAULT_CONN_ID)
 
         with mock.patch("aiohttp.ClientSession.post", new_callable=mock.AsyncMock) as mocked_function:
@@ -165,7 +165,7 @@ class TestPagerdutyEventsAsyncHook:
             assert mocked_function.call_args.kwargs.get("auth") is None
 
     @pytest.mark.asyncio
-    async def test_send_event_with_success(self, events_connections):
+    async def test_send_event_with_success(self, events_connections) -> None:
         hook = PagerdutyEventsAsyncHook(pagerduty_events_conn_id=DEFAULT_CONN_ID)
         exp_response = {"dedup_key": "random"}
         with mock.patch("aiohttp.ClientSession.post", new_callable=mock.AsyncMock) as mocked_post:

@@ -29,7 +29,7 @@ from airflow.providers.openlineage.plugins.facets import (
 )
 
 
-def test_airflow_run_facet():
+def test_airflow_run_facet() -> None:
     dag = {"dag_id": "123"}
     dag_run = {"dag_run_id": "456"}
     task = {"task_id": "789"}
@@ -51,7 +51,7 @@ def test_airflow_run_facet():
     assert airflow_run_facet.taskUuid == task_uuid
 
 
-def test_airflow_dag_run_facet():
+def test_airflow_dag_run_facet() -> None:
     dag = {"dag_id": "123"}
     dag_run = {"dag_run_id": "456"}
 
@@ -115,7 +115,7 @@ def test_airflow_dag_run_facet():
         ),
     ],
 )
-def test_facets_are_pickled_correctly(instance):
+def test_facets_are_pickled_correctly(instance) -> None:
     cls = instance.__class__
     instance = pickle.loads(pickle.dumps(instance))
     for field in attrs.fields(cls):

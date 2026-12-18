@@ -51,7 +51,7 @@ class TestPredictionServiceWithDefaultProjectIdHook:
             self.hook = PredictionServiceHook(gcp_conn_id=TEST_GCP_CONN_ID)
 
     @mock.patch(PREDICTION_SERVICE_STRING.format("PredictionServiceHook.get_prediction_service_client"))
-    def test_predict(self, mock_client):
+    def test_predict(self, mock_client) -> None:
         self.hook.predict(
             endpoint_id=TEST_ENDPOINT_ID,
             instances=["instance1", "instance2"],

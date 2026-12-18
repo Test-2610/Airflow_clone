@@ -141,7 +141,7 @@ class TestSqlToSlackApiFileOperator:
             "egg.xlsx",
         ],
     )
-    def test_unsupported_format(self, filename):
+    def test_unsupported_format(self, filename) -> None:
         op = SqlToSlackApiFileOperator(
             task_id="test_send_file", slack_filename=filename, **self.default_op_kwargs
         )
@@ -171,7 +171,7 @@ class TestSqlToSlackApiFileOperator:
 
     @mock.patch("airflow.providers.slack.transfers.sql_to_slack.SlackHook")
     @mock.patch("airflow.providers.slack.transfers.sql_to_slack.BaseSqlToSlackOperator._get_query_results")
-    def test_null_output_skip_sending_file(self, mock_get_query_results, mock_slack_hook_cls):
+    def test_null_output_skip_sending_file(self, mock_get_query_results, mock_slack_hook_cls) -> None:
         op_kwargs = {
             **self.default_op_kwargs,
             "slack_conn_id": "expected-test-slack-conn-id",
@@ -194,7 +194,7 @@ class TestSqlToSlackApiFileOperator:
 
     @mock.patch("airflow.providers.slack.transfers.sql_to_slack.SlackHook")
     @mock.patch("airflow.providers.slack.transfers.sql_to_slack.BaseSqlToSlackOperator._get_query_results")
-    def test_null_output_raise_error(self, mock_get_query_results, mock_slack_hook_cls):
+    def test_null_output_raise_error(self, mock_get_query_results, mock_slack_hook_cls) -> None:
         op_kwargs = {
             **self.default_op_kwargs,
             "slack_conn_id": "expected-test-slack-conn-id",

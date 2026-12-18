@@ -24,11 +24,11 @@ from airflow.providers.amazon.aws.hooks.eventbridge import EventBridgeHook
 
 @mock_aws
 class TestEventBridgeHook:
-    def test_conn_returns_a_boto3_connection(self):
+    def test_conn_returns_a_boto3_connection(self) -> None:
         hook = EventBridgeHook(aws_conn_id="aws_default")
         assert hook.conn is not None
 
-    def test_put_rule(self):
+    def test_put_rule(self) -> None:
         hook = EventBridgeHook(aws_conn_id="aws_default")
         response = hook.put_rule(
             name="test",
@@ -37,7 +37,7 @@ class TestEventBridgeHook:
         )
         assert "RuleArn" in response
 
-    def test_put_rule_with_bad_json_fails(self):
+    def test_put_rule_with_bad_json_fails(self) -> None:
         hook = EventBridgeHook(aws_conn_id="aws_default")
         with pytest.raises(ValueError, match="`event_pattern` must be a valid JSON string."):
             hook.put_rule(

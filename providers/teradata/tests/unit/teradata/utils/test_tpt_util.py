@@ -51,7 +51,7 @@ from airflow.providers.teradata.utils.tpt_util import (
 class TestTptUtil:
     """Test cases for TPT utility functions."""
 
-    def test_write_file(self):
+    def test_write_file(self) -> None:
         """Test write_file function."""
         with tempfile.NamedTemporaryFile(mode="w", delete=False) as tmp_file:
             test_path = tmp_file.name
@@ -68,7 +68,7 @@ class TestTptUtil:
                 os.unlink(test_path)
 
     @patch("os.path.exists")
-    def test_secure_delete_file_not_exists(self, mock_exists):
+    def test_secure_delete_file_not_exists(self, mock_exists) -> None:
         """Test secure_delete when file doesn't exist."""
         mock_exists.return_value = False
         mock_logger = Mock()
@@ -80,7 +80,7 @@ class TestTptUtil:
     @patch("shutil.which")
     @patch("subprocess.run")
     @patch("os.path.exists")
-    def test_secure_delete_with_shred(self, mock_exists, mock_subprocess, mock_which):
+    def test_secure_delete_with_shred(self, mock_exists, mock_subprocess, mock_which) -> None:
         """Test secure_delete with shred available."""
         mock_exists.return_value = True
         mock_which.return_value = "/usr/bin/shred"
@@ -97,7 +97,7 @@ class TestTptUtil:
     @patch("shutil.which")
     @patch("os.remove")
     @patch("os.path.exists")
-    def test_secure_delete_without_shred(self, mock_exists, mock_remove, mock_which):
+    def test_secure_delete_without_shred(self, mock_exists, mock_remove, mock_which) -> None:
         """Test secure_delete without shred available."""
         mock_exists.return_value = True
         mock_which.return_value = None
@@ -112,7 +112,7 @@ class TestTptUtil:
     @patch("shutil.which")
     @patch("os.remove")
     @patch("os.path.exists")
-    def test_secure_delete_os_error(self, mock_exists, mock_remove, mock_which):
+    def test_secure_delete_os_error(self, mock_exists, mock_remove, mock_which) -> None:
         """Test secure_delete handles OSError gracefully."""
         mock_exists.return_value = True
         mock_which.return_value = None
@@ -125,13 +125,13 @@ class TestTptUtil:
             "Failed to remove file %s: %s", "/test/file", "Permission denied"
         )
 
-    def test_remote_secure_delete_no_ssh_client(self):
+    def test_remote_secure_delete_no_ssh_client(self) -> None:
         """Test remote_secure_delete with no SSH client."""
         mock_logger = Mock()
         remote_secure_delete(None, ["/remote/file"], mock_logger)
         # Should return early without errors
 
-    def test_remote_secure_delete_no_files(self):
+    def test_remote_secure_delete_no_files(self) -> None:
         """Test remote_secure_delete with no files."""
         mock_ssh = Mock()
         mock_logger = Mock()
@@ -140,7 +140,7 @@ class TestTptUtil:
 
     @patch("airflow.providers.teradata.utils.tpt_util.get_remote_os")
     @patch("airflow.providers.teradata.utils.tpt_util.execute_remote_command")
-    def test_remote_secure_delete_with_shred(self, mock_execute_cmd, mock_get_remote_os):
+    def test_remote_secure_delete_with_shred(self, mock_execute_cmd, mock_get_remote_os) -> None:
         """Test remote_secure_delete when shred is available."""
         mock_ssh = Mock()
         mock_logger = Mock()
@@ -180,7 +180,7 @@ class TestTptUtil:
 
     @patch("airflow.providers.teradata.utils.tpt_util.get_remote_os")
     @patch("airflow.providers.teradata.utils.tpt_util.execute_remote_command")
-    def test_remote_secure_delete_without_shred(self, mock_execute_cmd, mock_get_remote_os):
+    def test_remote_secure_delete_without_shred(self, mock_execute_cmd, mock_get_remote_os) -> None:
         """Test remote_secure_delete when shred is not available."""
         mock_ssh = Mock()
         mock_logger = Mock()
@@ -206,7 +206,7 @@ class TestTptUtil:
 
     @patch("airflow.providers.teradata.utils.tpt_util.get_remote_os")
     @patch("airflow.providers.teradata.utils.tpt_util.execute_remote_command")
-    def test_remote_secure_delete_windows(self, mock_execute_cmd, mock_get_remote_os):
+    def test_remote_secure_delete_windows(self, mock_execute_cmd, mock_get_remote_os) -> None:
         """Test remote_secure_delete on Windows."""
         mock_ssh = Mock()
         mock_logger = Mock()
@@ -225,7 +225,7 @@ class TestTptUtil:
         assert windows_cmd == 'if exist "\\remote\\file" del /f /q "\\remote\\file"'
 
     @patch("airflow.providers.teradata.utils.tpt_util.get_remote_os")
-    def test_remote_secure_delete_exception(self, mock_get_remote_os):
+    def test_remote_secure_delete_exception(self, mock_get_remote_os) -> None:
         """Test remote_secure_delete handles exceptions gracefully."""
         mock_ssh = Mock()
         mock_get_remote_os.side_effect = Exception("SSH error")
@@ -235,13 +235,13 @@ class TestTptUtil:
 
         mock_logger.warning.assert_called_with("Failed to remove remote files: %s", "SSH error")
 
-    def test_terminate_subprocess_none(self):
+    def test_terminate_subprocess_none(self) -> None:
         """Test terminate_subprocess with None subprocess."""
         mock_logger = Mock()
         terminate_subprocess(None, mock_logger)
         # Should return early without errors
 
-    def test_terminate_subprocess_running(self):
+    def test_terminate_subprocess_running(self) -> None:
         """Test terminate_subprocess with running subprocess."""
         mock_sp = Mock()
         mock_sp.poll.return_value = None  # Process is running
@@ -256,7 +256,7 @@ class TestTptUtil:
         mock_logger.info.assert_any_call("Terminating subprocess (PID: %s)", 12345)
         mock_logger.info.assert_any_call("Subprocess terminated gracefully")
 
-    def test_terminate_subprocess_timeout(self):
+    def test_terminate_subprocess_timeout(self) -> None:
         """Test terminate_subprocess with timeout."""
         mock_sp = Mock()
         mock_sp.poll.return_value = None
@@ -277,7 +277,7 @@ class TestTptUtil:
         )
         mock_logger.info.assert_any_call("Subprocess killed successfully")
 
-    def test_terminate_subprocess_kill_error(self):
+    def test_terminate_subprocess_kill_error(self) -> None:
         """Test terminate_subprocess handles kill errors."""
         mock_sp = Mock()
         mock_sp.poll.return_value = None
@@ -291,7 +291,7 @@ class TestTptUtil:
         mock_sp.kill.assert_called_once()
         mock_logger.error.assert_called_with("Error killing subprocess: %s", "Kill failed")
 
-    def test_terminate_subprocess_not_running(self):
+    def test_terminate_subprocess_not_running(self) -> None:
         """Test terminate_subprocess with already terminated subprocess."""
         mock_sp = Mock()
         mock_sp.poll.return_value = 0  # Process has terminated
@@ -303,7 +303,7 @@ class TestTptUtil:
         mock_sp.terminate.assert_not_called()
         mock_sp.wait.assert_not_called()
 
-    def test_terminate_subprocess_terminate_error(self):
+    def test_terminate_subprocess_terminate_error(self) -> None:
         """Test terminate_subprocess handles terminate errors."""
         mock_sp = Mock()
         mock_sp.poll.return_value = None
@@ -317,7 +317,7 @@ class TestTptUtil:
         mock_logger.error.assert_called_with("Error terminating subprocess: %s", "Terminate failed")
 
     @patch("shutil.which")
-    def test_verify_tpt_utility_installed_success(self, mock_which):
+    def test_verify_tpt_utility_installed_success(self, mock_which) -> None:
         """Test verify_tpt_utility_installed when utility is found."""
         mock_which.return_value = "/usr/bin/tbuild"
 
@@ -327,7 +327,7 @@ class TestTptUtil:
 
     @patch("airflow.providers.teradata.utils.tpt_util.get_remote_os")
     @patch("airflow.providers.teradata.utils.tpt_util.execute_remote_command")
-    def test_verify_tpt_utility_on_remote_host_success(self, mock_execute_cmd, mock_get_remote_os):
+    def test_verify_tpt_utility_on_remote_host_success(self, mock_execute_cmd, mock_get_remote_os) -> None:
         """Test verify_tpt_utility_on_remote_host when utility is found."""
         mock_ssh = Mock()
         mock_get_remote_os.return_value = "unix"
@@ -340,7 +340,7 @@ class TestTptUtil:
 
     @patch("airflow.providers.teradata.utils.tpt_util.get_remote_os")
     @patch("airflow.providers.teradata.utils.tpt_util.execute_remote_command")
-    def test_verify_tpt_utility_on_remote_host_windows(self, mock_execute_cmd, mock_get_remote_os):
+    def test_verify_tpt_utility_on_remote_host_windows(self, mock_execute_cmd, mock_get_remote_os) -> None:
         """Test verify_tpt_utility_on_remote_host on Windows."""
         mock_ssh = Mock()
         mock_get_remote_os.return_value = "windows"
@@ -353,7 +353,7 @@ class TestTptUtil:
 
     @patch("airflow.providers.teradata.utils.tpt_util.get_remote_os")
     @patch("airflow.providers.teradata.utils.tpt_util.execute_remote_command")
-    def test_verify_tpt_utility_on_remote_host_exception(self, mock_execute_cmd, mock_get_remote_os):
+    def test_verify_tpt_utility_on_remote_host_exception(self, mock_execute_cmd, mock_get_remote_os) -> None:
         """Test verify_tpt_utility_on_remote_host handles exceptions."""
         mock_ssh = Mock()
         mock_get_remote_os.side_effect = Exception("SSH connection failed")
@@ -361,7 +361,7 @@ class TestTptUtil:
         with pytest.raises(RuntimeError, match="Failed to verify TPT utility 'tbuild'"):
             verify_tpt_utility_on_remote_host(mock_ssh, "tbuild")
 
-    def test_prepare_tpt_ddl_script_basic(self):
+    def test_prepare_tpt_ddl_script_basic(self) -> None:
         """Test prepare_tpt_ddl_script with basic input."""
         sql = ["CREATE TABLE test (id INT)", "INSERT INTO test VALUES (1)"]
         error_list = [1001, 1002]
@@ -378,7 +378,7 @@ class TestTptUtil:
         assert "('CREATE TABLE test (id INT);')" in result
         assert "('INSERT INTO test VALUES (1);')" in result
 
-    def test_prepare_tpt_ddl_script_auto_job_name(self):
+    def test_prepare_tpt_ddl_script_auto_job_name(self) -> None:
         """Test prepare_tpt_ddl_script with auto-generated job name."""
         sql = ["CREATE TABLE test (id INT)"]
         source_conn = {"host": "testhost", "login": "testuser", "password": "testpass"}
@@ -388,21 +388,21 @@ class TestTptUtil:
         assert "DEFINE JOB airflow_tptddl_" in result
         assert "ErrorList = ['']" in result
 
-    def test_prepare_tpt_ddl_script_empty_sql(self):
+    def test_prepare_tpt_ddl_script_empty_sql(self) -> None:
         """Test prepare_tpt_ddl_script with empty SQL list."""
         source_conn = {"host": "testhost", "login": "testuser", "password": "testpass"}
 
         with pytest.raises(ValueError, match="SQL statement list must be a non-empty list"):
             prepare_tpt_ddl_script([], None, source_conn)
 
-    def test_prepare_tpt_ddl_script_invalid_sql(self):
+    def test_prepare_tpt_ddl_script_invalid_sql(self) -> None:
         """Test prepare_tpt_ddl_script with invalid SQL input."""
         source_conn = {"host": "testhost", "login": "testuser", "password": "testpass"}
 
         with pytest.raises(ValueError, match="SQL statement list must be a non-empty list"):
             prepare_tpt_ddl_script("not a list", None, source_conn)
 
-    def test_prepare_tpt_ddl_script_empty_statements(self):
+    def test_prepare_tpt_ddl_script_empty_statements(self) -> None:
         """Test prepare_tpt_ddl_script with empty SQL statements."""
         sql = ["", "   ", None]
         source_conn = {"host": "testhost", "login": "testuser", "password": "testpass"}
@@ -410,7 +410,7 @@ class TestTptUtil:
         with pytest.raises(ValueError, match="No valid SQL statements found"):
             prepare_tpt_ddl_script(sql, None, source_conn)
 
-    def test_prepare_tpt_ddl_script_sql_escaping(self):
+    def test_prepare_tpt_ddl_script_sql_escaping(self) -> None:
         """Test prepare_tpt_ddl_script properly escapes single quotes."""
         sql = ["INSERT INTO test VALUES ('O''Reilly')"]
         source_conn = {"host": "testhost", "login": "testuser", "password": "testpass"}
@@ -421,7 +421,7 @@ class TestTptUtil:
 
     @patch("airflow.providers.teradata.utils.tpt_util.get_remote_os")
     @patch("airflow.providers.teradata.utils.tpt_util.execute_remote_command")
-    def test_decrypt_remote_file_success(self, mock_execute_cmd, mock_get_remote_os):
+    def test_decrypt_remote_file_success(self, mock_execute_cmd, mock_get_remote_os) -> None:
         """Test decrypt_remote_file with successful decryption."""
         mock_ssh = Mock()
         mock_get_remote_os.return_value = "unix"
@@ -437,7 +437,7 @@ class TestTptUtil:
 
     @patch("airflow.providers.teradata.utils.tpt_util.get_remote_os")
     @patch("airflow.providers.teradata.utils.tpt_util.execute_remote_command")
-    def test_decrypt_remote_file_with_quotes_in_password(self, mock_execute_cmd, mock_get_remote_os):
+    def test_decrypt_remote_file_with_quotes_in_password(self, mock_execute_cmd, mock_get_remote_os) -> None:
         """Test decrypt_remote_file with quotes in password."""
         mock_ssh = Mock()
         mock_get_remote_os.return_value = "unix"
@@ -451,7 +451,7 @@ class TestTptUtil:
 
     @patch("airflow.providers.teradata.utils.tpt_util.get_remote_os")
     @patch("airflow.providers.teradata.utils.tpt_util.execute_remote_command")
-    def test_decrypt_remote_file_windows(self, mock_execute_cmd, mock_get_remote_os):
+    def test_decrypt_remote_file_windows(self, mock_execute_cmd, mock_get_remote_os) -> None:
         """Test decrypt_remote_file on Windows."""
         mock_ssh = Mock()
         mock_get_remote_os.return_value = "windows"
@@ -465,7 +465,7 @@ class TestTptUtil:
 
     @patch("airflow.providers.teradata.utils.tpt_util.get_remote_os")
     @patch("airflow.providers.teradata.utils.tpt_util.execute_remote_command")
-    def test_decrypt_remote_file_failure(self, mock_execute_cmd, mock_get_remote_os):
+    def test_decrypt_remote_file_failure(self, mock_execute_cmd, mock_get_remote_os) -> None:
         """Test decrypt_remote_file with decryption failure."""
         mock_ssh = Mock()
         mock_get_remote_os.return_value = "unix"
@@ -474,14 +474,14 @@ class TestTptUtil:
         with pytest.raises(RuntimeError, match="Decryption failed with exit status 1"):
             decrypt_remote_file(mock_ssh, "/remote/encrypted.file", "/remote/decrypted.file", "password123")
 
-    def test_tpt_config_constants(self):
+    def test_tpt_config_constants(self) -> None:
         """Test TPTConfig constants."""
         assert TPTConfig.DEFAULT_TIMEOUT == 5
         assert TPTConfig.FILE_PERMISSIONS_READ_ONLY == 0o400
         assert TPTConfig.TEMP_DIR_WINDOWS == "C:\\Windows\\Temp"
         assert TPTConfig.TEMP_DIR_UNIX == "/tmp"
 
-    def test_execute_remote_command_success(self):
+    def test_execute_remote_command_success(self) -> None:
         """Test execute_remote_command with successful execution."""
         mock_ssh = Mock()
         mock_stdin = Mock()
@@ -506,7 +506,7 @@ class TestTptUtil:
         mock_stdout.close.assert_called_once()
         mock_stderr.close.assert_called_once()
 
-    def test_get_remote_os_windows(self):
+    def test_get_remote_os_windows(self) -> None:
         """Test get_remote_os detects Windows."""
         mock_ssh = Mock()
         mock_logger = Mock()
@@ -519,7 +519,7 @@ class TestTptUtil:
             assert result == "windows"
             mock_execute.assert_called_once_with(mock_ssh, "echo %OS%")
 
-    def test_get_remote_os_unix(self):
+    def test_get_remote_os_unix(self) -> None:
         """Test get_remote_os detects Unix."""
         mock_ssh = Mock()
         mock_logger = Mock()
@@ -531,7 +531,7 @@ class TestTptUtil:
 
             assert result == "unix"
 
-    def test_get_remote_os_exception(self):
+    def test_get_remote_os_exception(self) -> None:
         """Test get_remote_os handles exceptions."""
         mock_ssh = Mock()
         mock_logger = Mock()
@@ -544,7 +544,7 @@ class TestTptUtil:
             assert result == "unix"
             mock_logger.error.assert_called_with("Error detecting remote OS: %s", "SSH error")
 
-    def test_set_local_file_permissions_success(self):
+    def test_set_local_file_permissions_success(self) -> None:
         """Test set_local_file_permissions with successful permission setting."""
         mock_logger = Mock()
 
@@ -555,14 +555,14 @@ class TestTptUtil:
             file_stat = os.stat(tmp_file.name)
             assert file_stat.st_mode & 0o777 == 0o400
 
-    def test_set_local_file_permissions_file_not_exists(self):
+    def test_set_local_file_permissions_file_not_exists(self) -> None:
         """Test set_local_file_permissions with non-existent file."""
         mock_logger = Mock()
 
         with pytest.raises(FileNotFoundError, match="File does not exist"):
             set_local_file_permissions("/nonexistent/file", mock_logger)
 
-    def test_set_local_file_permissions_empty_path(self):
+    def test_set_local_file_permissions_empty_path(self) -> None:
         """Test set_local_file_permissions with empty path."""
         mock_logger = Mock()
 
@@ -572,7 +572,7 @@ class TestTptUtil:
 
     @patch("airflow.providers.teradata.utils.tpt_util.get_remote_os")
     @patch("airflow.providers.teradata.utils.tpt_util.execute_remote_command")
-    def test_set_remote_file_permissions_unix(self, mock_execute_cmd, mock_get_remote_os):
+    def test_set_remote_file_permissions_unix(self, mock_execute_cmd, mock_get_remote_os) -> None:
         """Test set_remote_file_permissions on Unix."""
         mock_ssh = Mock()
         mock_logger = Mock()
@@ -600,7 +600,7 @@ class TestTptUtil:
 
     @patch("airflow.providers.teradata.utils.tpt_util.get_remote_os")
     @patch("airflow.providers.teradata.utils.tpt_util.execute_remote_command")
-    def test_set_remote_file_permissions_windows(self, mock_execute_cmd, mock_get_remote_os):
+    def test_set_remote_file_permissions_windows(self, mock_execute_cmd, mock_get_remote_os) -> None:
         """Test set_remote_file_permissions on Windows."""
         mock_ssh = Mock()
         mock_logger = Mock()
@@ -615,7 +615,7 @@ class TestTptUtil:
 
     @patch("airflow.providers.teradata.utils.tpt_util.get_remote_os")
     @patch("airflow.providers.teradata.utils.tpt_util.execute_remote_command")
-    def test_set_remote_file_permissions_failure(self, mock_execute_cmd, mock_get_remote_os):
+    def test_set_remote_file_permissions_failure(self, mock_execute_cmd, mock_get_remote_os) -> None:
         """Test set_remote_file_permissions with command failure."""
         mock_ssh = Mock()
         mock_logger = Mock()
@@ -627,7 +627,7 @@ class TestTptUtil:
 
     @patch("airflow.providers.teradata.utils.tpt_util.get_remote_os")
     @patch("airflow.providers.teradata.utils.tpt_util.execute_remote_command")
-    def test_get_remote_temp_directory_windows(self, mock_execute_cmd, mock_get_remote_os):
+    def test_get_remote_temp_directory_windows(self, mock_execute_cmd, mock_get_remote_os) -> None:
         """Test get_remote_temp_directory on Windows."""
         mock_ssh = Mock()
         mock_logger = Mock()
@@ -640,7 +640,7 @@ class TestTptUtil:
         mock_execute_cmd.assert_called_once_with(mock_ssh, "echo %TEMP%")
 
     @patch("airflow.providers.teradata.utils.tpt_util.get_remote_os")
-    def test_get_remote_temp_directory_unix(self, mock_get_remote_os):
+    def test_get_remote_temp_directory_unix(self, mock_get_remote_os) -> None:
         """Test get_remote_temp_directory on Unix."""
         mock_ssh = Mock()
         mock_logger = Mock()
@@ -652,7 +652,7 @@ class TestTptUtil:
 
     @patch("airflow.providers.teradata.utils.tpt_util.get_remote_os")
     @patch("airflow.providers.teradata.utils.tpt_util.execute_remote_command")
-    def test_get_remote_temp_directory_windows_fallback(self, mock_execute_cmd, mock_get_remote_os):
+    def test_get_remote_temp_directory_windows_fallback(self, mock_execute_cmd, mock_get_remote_os) -> None:
         """Test get_remote_temp_directory Windows fallback."""
         mock_ssh = Mock()
         mock_logger = Mock()
@@ -666,7 +666,7 @@ class TestTptUtil:
             "Could not get TEMP directory, using default: %s", TPTConfig.TEMP_DIR_WINDOWS
         )
 
-    def test_transfer_file_sftp_success(self):
+    def test_transfer_file_sftp_success(self) -> None:
         """Test transfer_file_sftp with successful transfer."""
         mock_ssh = Mock()
         mock_sftp = Mock()
@@ -680,7 +680,7 @@ class TestTptUtil:
             mock_sftp.put.assert_called_once_with(tmp_file.name, "/remote/path/file.txt")
             mock_sftp.close.assert_called_once()
 
-    def test_transfer_file_sftp_local_file_not_exists(self):
+    def test_transfer_file_sftp_local_file_not_exists(self) -> None:
         """Test transfer_file_sftp with non-existent local file."""
         mock_ssh = Mock()
         mock_logger = Mock()
@@ -688,7 +688,7 @@ class TestTptUtil:
         with pytest.raises(FileNotFoundError, match="Local file does not exist"):
             transfer_file_sftp(mock_ssh, "/nonexistent/local/file", "/remote/path/file.txt", mock_logger)
 
-    def test_transfer_file_sftp_transfer_error(self):
+    def test_transfer_file_sftp_transfer_error(self) -> None:
         """Test transfer_file_sftp with transfer error."""
         mock_ssh = Mock()
         mock_sftp = Mock()
@@ -704,7 +704,7 @@ class TestTptUtil:
 
     @patch("airflow.providers.teradata.utils.tpt_util.get_remote_os")
     @patch("airflow.providers.teradata.utils.tpt_util.execute_remote_command")
-    def test_verify_tpt_utility_on_remote_host_not_found(self, mock_execute_cmd, mock_get_remote_os):
+    def test_verify_tpt_utility_on_remote_host_not_found(self, mock_execute_cmd, mock_get_remote_os) -> None:
         """Test verify_tpt_utility_on_remote_host when utility is not found."""
         mock_ssh = Mock()
         mock_get_remote_os.return_value = "unix"
@@ -713,29 +713,29 @@ class TestTptUtil:
         with pytest.raises(FileNotFoundError, match="TPT utility 'tdload' is not installed"):
             verify_tpt_utility_on_remote_host(mock_ssh, "tdload")
 
-    def test_is_valid_file_true(self):
+    def test_is_valid_file_true(self) -> None:
         """Test is_valid_file returns True for existing file."""
         with tempfile.NamedTemporaryFile() as tmp_file:
             assert is_valid_file(tmp_file.name) is True
 
-    def test_is_valid_file_false(self):
+    def test_is_valid_file_false(self) -> None:
         """Test is_valid_file returns False for non-existing file."""
         assert is_valid_file("/nonexistent/file") is False
 
-    def test_is_valid_file_directory(self):
+    def test_is_valid_file_directory(self) -> None:
         """Test is_valid_file returns False for directory."""
         with tempfile.TemporaryDirectory() as tmp_dir:
             assert is_valid_file(tmp_dir) is False
 
     @patch("shutil.which")
-    def test_verify_tpt_utility_installed_not_found(self, mock_which):
+    def test_verify_tpt_utility_installed_not_found(self, mock_which) -> None:
         """Test verify_tpt_utility_installed when utility is not found."""
         mock_which.return_value = None
 
         with pytest.raises(FileNotFoundError, match="TPT utility 'tdload' is not installed"):
             verify_tpt_utility_installed("tdload")
 
-    def test_prepare_tdload_job_var_file_file_to_table(self):
+    def test_prepare_tdload_job_var_file_file_to_table(self) -> None:
         """Test prepare_tdload_job_var_file for file_to_table mode."""
         source_conn = {"host": "source_host", "login": "source_user", "password": "source_pass"}
 
@@ -763,7 +763,7 @@ class TestTptUtil:
         assert "SourceFormat='TEXT'" in result
         assert "SourceTextDelimiter='|'" in result
 
-    def test_prepare_tdload_job_var_file_table_to_file(self):
+    def test_prepare_tdload_job_var_file_table_to_file(self) -> None:
         """Test prepare_tdload_job_var_file for table_to_file mode."""
         source_conn = {"host": "source_host", "login": "source_user", "password": "source_pass"}
 
@@ -790,7 +790,7 @@ class TestTptUtil:
         assert "TargetFormat='TEXT'" in result
         assert "TargetTextDelimiter=','" in result
 
-    def test_prepare_tdload_job_var_file_table_to_file_with_select(self):
+    def test_prepare_tdload_job_var_file_table_to_file_with_select(self) -> None:
         """Test prepare_tdload_job_var_file for table_to_file mode with SELECT statement."""
         source_conn = {"host": "source_host", "login": "source_user", "password": "source_pass"}
 
@@ -812,7 +812,7 @@ class TestTptUtil:
         assert "SourceSelectStmt='SELECT * FROM source_table WHERE id > 100'" in result
         assert "SourceTable=" not in result
 
-    def test_prepare_tdload_job_var_file_table_to_table(self):
+    def test_prepare_tdload_job_var_file_table_to_table(self) -> None:
         """Test prepare_tdload_job_var_file for table_to_table mode."""
         source_conn = {"host": "source_host", "login": "source_user", "password": "source_pass"}
         target_conn = {"host": "target_host", "login": "target_user", "password": "target_pass"}
@@ -841,7 +841,7 @@ class TestTptUtil:
         assert "TargetTable='target_table'" in result
         assert "InsertStmt='INSERT INTO target_table SELECT * FROM source'" in result
 
-    def test_prepare_tdload_job_var_file_table_to_table_no_target_conn(self):
+    def test_prepare_tdload_job_var_file_table_to_table_no_target_conn(self) -> None:
         """Test prepare_tdload_job_var_file for table_to_table mode without target_conn."""
         source_conn = {"host": "source_host", "login": "source_user", "password": "source_pass"}
 
@@ -862,7 +862,7 @@ class TestTptUtil:
                 target_conn=None,
             )
 
-    def test_is_valid_remote_job_var_file_success(self):
+    def test_is_valid_remote_job_var_file_success(self) -> None:
         """Test is_valid_remote_job_var_file with valid file."""
         mock_ssh = Mock()
         mock_sftp = Mock()
@@ -879,7 +879,7 @@ class TestTptUtil:
         mock_sftp.stat.assert_called_once_with("/remote/path/job.var")
         mock_sftp.close.assert_called_once()
 
-    def test_is_valid_remote_job_var_file_not_regular_file(self):
+    def test_is_valid_remote_job_var_file_not_regular_file(self) -> None:
         """Test is_valid_remote_job_var_file with directory."""
         mock_ssh = Mock()
         mock_sftp = Mock()
@@ -893,7 +893,7 @@ class TestTptUtil:
 
         assert result is False
 
-    def test_is_valid_remote_job_var_file_not_found(self):
+    def test_is_valid_remote_job_var_file_not_found(self) -> None:
         """Test is_valid_remote_job_var_file with non-existent file."""
         mock_ssh = Mock()
         mock_sftp = Mock()
@@ -909,7 +909,7 @@ class TestTptUtil:
         )
         mock_sftp.close.assert_called_once()
 
-    def test_is_valid_remote_job_var_file_empty_path(self):
+    def test_is_valid_remote_job_var_file_empty_path(self) -> None:
         """Test is_valid_remote_job_var_file with empty path."""
         mock_ssh = Mock()
 
@@ -918,7 +918,7 @@ class TestTptUtil:
         assert result is False
         mock_ssh.open_sftp.assert_not_called()
 
-    def test_is_valid_remote_job_var_file_none_path(self):
+    def test_is_valid_remote_job_var_file_none_path(self) -> None:
         """Test is_valid_remote_job_var_file with None path."""
         mock_ssh = Mock()
 
@@ -926,7 +926,7 @@ class TestTptUtil:
 
         assert result is False
 
-    def test_read_file_success(self):
+    def test_read_file_success(self) -> None:
         """Test read_file with existing file."""
         test_content = "Test file content\nLine 2\nLine 3"
 
@@ -940,7 +940,7 @@ class TestTptUtil:
         finally:
             os.unlink(tmp_file_path)
 
-    def test_read_file_with_encoding(self):
+    def test_read_file_with_encoding(self) -> None:
         """Test read_file with specific encoding."""
         test_content = "Test content with special chars: ñáéíóú"
 
@@ -954,7 +954,7 @@ class TestTptUtil:
         finally:
             os.unlink(tmp_file_path)
 
-    def test_read_file_not_found(self):
+    def test_read_file_not_found(self) -> None:
         """Test read_file with non-existent file."""
         with pytest.raises(FileNotFoundError, match="The file /nonexistent/file does not exist"):
             read_file("/nonexistent/file")

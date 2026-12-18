@@ -25,7 +25,7 @@ from airflow_google_provider_resource_cleanup.handlers import datafusion
 
 @pytest.mark.anyio
 @patch.object(datafusion, "curl", autospec=True)
-async def test_delete_dns_peering(mock_curl):
+async def test_delete_dns_peering(mock_curl) -> None:
     resource_name = (
         "//datafusion.googleapis.com/projects/test-project/locations/us-central1/instances/"
         "test-instance/dnsPeerings/test-peering"
@@ -44,7 +44,7 @@ async def test_delete_dns_peering(mock_curl):
 
 @pytest.mark.anyio
 @patch.object(datafusion, "run_command_async", autospec=True)
-async def test_delete_instance(mock_run_command_async):
+async def test_delete_instance(mock_run_command_async) -> None:
     resource_name = (
         "//datafusion.googleapis.com/projects/test-project/locations/us-central1/instances/test-instance"
     )
@@ -60,7 +60,7 @@ async def test_delete_instance(mock_run_command_async):
     )
 
 
-def test_deletion_order_removes_dns_peerings_before_instances():
+def test_deletion_order_removes_dns_peerings_before_instances() -> None:
     assert datafusion.DataFusionDeleteHandler.DELETION_ORDER == [
         "datafusion.googleapis.com/DnsPeering",
         "datafusion.googleapis.com/Instance",

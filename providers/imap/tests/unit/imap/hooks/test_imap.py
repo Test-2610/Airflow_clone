@@ -89,7 +89,7 @@ class TestImapHook:
 
     @patch(imaplib_string)
     @patch("ssl.create_default_context")
-    def test_connect_and_disconnect(self, create_default_context, mock_imaplib):
+    def test_connect_and_disconnect(self, create_default_context, mock_imaplib) -> None:
         mock_conn = _create_fake_imap(mock_imaplib)
 
         with ImapHook():
@@ -104,7 +104,7 @@ class TestImapHook:
 
     @patch(imaplib_string)
     @patch("ssl.create_default_context")
-    def test_connect_and_disconnect_imap_ssl_context_none(self, create_default_context, mock_imaplib):
+    def test_connect_and_disconnect_imap_ssl_context_none(self, create_default_context, mock_imaplib) -> None:
         mock_conn = _create_fake_imap(mock_imaplib)
 
         with conf_vars({("imap", "ssl_context"): "none"}):
@@ -192,7 +192,7 @@ class TestImapHook:
         assert mock_conn.logout.call_count == 1
 
     @patch(imaplib_string)
-    def test_connect_and_disconnect_via_nonssl(self, mock_imaplib):
+    def test_connect_and_disconnect_via_nonssl(self, mock_imaplib) -> None:
         mock_conn = _create_fake_imap(mock_imaplib, use_ssl=False)
 
         with ImapHook(imap_conn_id="imap_nonssl"):
@@ -203,7 +203,7 @@ class TestImapHook:
         assert mock_conn.logout.call_count == 1
 
     @patch(imaplib_string)
-    def test_has_mail_attachment_found(self, mock_imaplib):
+    def test_has_mail_attachment_found(self, mock_imaplib) -> None:
         _create_fake_imap(mock_imaplib, with_mail=True)
 
         with ImapHook() as imap_hook:
@@ -212,7 +212,7 @@ class TestImapHook:
         assert has_attachment_in_inbox
 
     @patch(imaplib_string)
-    def test_has_mail_attachment_not_found(self, mock_imaplib):
+    def test_has_mail_attachment_not_found(self, mock_imaplib) -> None:
         _create_fake_imap(mock_imaplib, with_mail=True)
 
         with ImapHook() as imap_hook:
@@ -221,7 +221,7 @@ class TestImapHook:
         assert not has_attachment_in_inbox
 
     @patch(imaplib_string)
-    def test_has_mail_attachment_with_regex_found(self, mock_imaplib):
+    def test_has_mail_attachment_with_regex_found(self, mock_imaplib) -> None:
         _create_fake_imap(mock_imaplib, with_mail=True)
 
         with ImapHook() as imap_hook:
@@ -230,7 +230,7 @@ class TestImapHook:
         assert has_attachment_in_inbox
 
     @patch(imaplib_string)
-    def test_has_mail_attachment_with_regex_not_found(self, mock_imaplib):
+    def test_has_mail_attachment_with_regex_not_found(self, mock_imaplib) -> None:
         _create_fake_imap(mock_imaplib, with_mail=True)
 
         with ImapHook() as imap_hook:
@@ -239,7 +239,7 @@ class TestImapHook:
         assert not has_attachment_in_inbox
 
     @patch(imaplib_string)
-    def test_has_mail_attachment_with_mail_filter(self, mock_imaplib):
+    def test_has_mail_attachment_with_mail_filter(self, mock_imaplib) -> None:
         _create_fake_imap(mock_imaplib, with_mail=True)
         mail_filter = '(SINCE "01-Jan-2019")'
 
@@ -249,7 +249,7 @@ class TestImapHook:
         mock_imaplib.IMAP4_SSL.return_value.search.assert_called_once_with(None, mail_filter)
 
     @patch(imaplib_string)
-    def test_retrieve_mail_attachments_found(self, mock_imaplib):
+    def test_retrieve_mail_attachments_found(self, mock_imaplib) -> None:
         _create_fake_imap(mock_imaplib, with_mail=True)
 
         with ImapHook() as imap_hook:
@@ -258,7 +258,7 @@ class TestImapHook:
         assert attachments_in_inbox == [("test1.csv", b"SWQsTmFtZQoxLEZlbGl4")]
 
     @patch(imaplib_string)
-    def test_retrieve_mail_attachments_not_found(self, mock_imaplib):
+    def test_retrieve_mail_attachments_not_found(self, mock_imaplib) -> None:
         _create_fake_imap(mock_imaplib, with_mail=True)
 
         with ImapHook() as imap_hook:
@@ -266,7 +266,7 @@ class TestImapHook:
                 imap_hook.retrieve_mail_attachments("test1.txt")
 
     @patch(imaplib_string)
-    def test_retrieve_mail_attachments_with_regex_found(self, mock_imaplib):
+    def test_retrieve_mail_attachments_with_regex_found(self, mock_imaplib) -> None:
         _create_fake_imap(mock_imaplib, with_mail=True)
 
         with ImapHook() as imap_hook:
@@ -277,7 +277,7 @@ class TestImapHook:
         assert attachments_in_inbox == [("test1.csv", b"SWQsTmFtZQoxLEZlbGl4")]
 
     @patch(imaplib_string)
-    def test_retrieve_mail_attachments_with_regex_not_found(self, mock_imaplib):
+    def test_retrieve_mail_attachments_with_regex_not_found(self, mock_imaplib) -> None:
         _create_fake_imap(mock_imaplib, with_mail=True)
 
         with ImapHook() as imap_hook:
@@ -288,7 +288,7 @@ class TestImapHook:
                 )
 
     @patch(imaplib_string)
-    def test_retrieve_mail_attachments_latest_only(self, mock_imaplib):
+    def test_retrieve_mail_attachments_latest_only(self, mock_imaplib) -> None:
         _create_fake_imap(mock_imaplib, with_mail=True)
 
         with ImapHook() as imap_hook:
@@ -297,7 +297,7 @@ class TestImapHook:
         assert attachments_in_inbox == [("test1.csv", b"SWQsTmFtZQoxLEZlbGl4")]
 
     @patch(imaplib_string)
-    def test_retrieve_mail_attachments_with_mail_filter(self, mock_imaplib):
+    def test_retrieve_mail_attachments_with_mail_filter(self, mock_imaplib) -> None:
         _create_fake_imap(mock_imaplib, with_mail=True)
         mail_filter = '(SINCE "01-Jan-2019")'
 
@@ -308,7 +308,7 @@ class TestImapHook:
 
     @patch(open_string, new_callable=mock_open)
     @patch(imaplib_string)
-    def test_download_mail_attachments_found(self, mock_imaplib, mock_open_method):
+    def test_download_mail_attachments_found(self, mock_imaplib, mock_open_method) -> None:
         _create_fake_imap(mock_imaplib, with_mail=True)
 
         with ImapHook() as imap_hook:
@@ -346,7 +346,7 @@ class TestImapHook:
 
     @patch(open_string, new_callable=mock_open)
     @patch(imaplib_string)
-    def test_download_mail_attachments_not_found(self, mock_imaplib, mock_open_method):
+    def test_download_mail_attachments_not_found(self, mock_imaplib, mock_open_method) -> None:
         _create_fake_imap(mock_imaplib, with_mail=True)
 
         with ImapHook() as imap_hook:
@@ -358,7 +358,7 @@ class TestImapHook:
 
     @patch(open_string, new_callable=mock_open)
     @patch(imaplib_string)
-    def test_download_mail_attachments_with_regex_found(self, mock_imaplib, mock_open_method):
+    def test_download_mail_attachments_with_regex_found(self, mock_imaplib, mock_open_method) -> None:
         _create_fake_imap(mock_imaplib, with_mail=True)
 
         with ImapHook() as imap_hook:
@@ -371,7 +371,7 @@ class TestImapHook:
 
     @patch(open_string, new_callable=mock_open)
     @patch(imaplib_string)
-    def test_download_mail_attachments_with_regex_not_found(self, mock_imaplib, mock_open_method):
+    def test_download_mail_attachments_with_regex_not_found(self, mock_imaplib, mock_open_method) -> None:
         _create_fake_imap(mock_imaplib, with_mail=True)
 
         with ImapHook() as imap_hook:
@@ -387,7 +387,7 @@ class TestImapHook:
 
     @patch(open_string, new_callable=mock_open)
     @patch(imaplib_string)
-    def test_download_mail_attachments_with_latest_only(self, mock_imaplib, mock_open_method):
+    def test_download_mail_attachments_with_latest_only(self, mock_imaplib, mock_open_method) -> None:
         _create_fake_imap(mock_imaplib, with_mail=True)
 
         with ImapHook() as imap_hook:
@@ -400,7 +400,7 @@ class TestImapHook:
 
     @patch(open_string, new_callable=mock_open)
     @patch(imaplib_string)
-    def test_download_mail_attachments_with_escaping_chars(self, mock_imaplib, mock_open_method):
+    def test_download_mail_attachments_with_escaping_chars(self, mock_imaplib, mock_open_method) -> None:
         _create_fake_imap(mock_imaplib, with_mail=True, attachment_name="../test1.csv")
 
         with ImapHook() as imap_hook:
@@ -423,7 +423,7 @@ class TestImapHook:
             ("..\\..\\test1.csv", False),
         ],
     )
-    def test_is_escaping_current_directory_on_posix(self, name, expected):
+    def test_is_escaping_current_directory_on_posix(self, name, expected) -> None:
         assert ImapHook()._is_escaping_current_directory(name) is expected
 
     @patch("airflow.providers.imap.hooks.imap.os.altsep", "/")
@@ -439,7 +439,7 @@ class TestImapHook:
             ("report..final.csv", False),
         ],
     )
-    def test_is_escaping_current_directory_on_windows(self, name, expected):
+    def test_is_escaping_current_directory_on_windows(self, name, expected) -> None:
         assert ImapHook()._is_escaping_current_directory(name) is expected
 
     @patch("airflow.providers.imap.hooks.imap.os.path.islink", return_value=True)
@@ -473,7 +473,7 @@ class TestImapHook:
 
     @patch(open_string, new_callable=mock_open)
     @patch(imaplib_string)
-    def test_download_mail_attachments_with_mail_filter(self, mock_imaplib, mock_open_method):
+    def test_download_mail_attachments_with_mail_filter(self, mock_imaplib, mock_open_method) -> None:
         _create_fake_imap(mock_imaplib, with_mail=True)
         mail_filter = '(SINCE "01-Jan-2019")'
 
@@ -486,7 +486,7 @@ class TestImapHook:
         assert mock_open_method.call_count == 1
 
     @patch(imaplib_string)
-    def test_retrieve_mail_attachments_with_max_mails(self, mock_imaplib):
+    def test_retrieve_mail_attachments_with_max_mails(self, mock_imaplib) -> None:
         mock_conn = _create_fake_imap(mock_imaplib, with_mail=True)
         mock_conn.search.return_value = ("OK", [b"1 2 3"])
 
@@ -500,7 +500,7 @@ class TestImapHook:
         mock_conn.fetch.assert_called_once()
 
     @patch(imaplib_string)
-    def test_retrieve_mail_attachments_with_max_mails_zero(self, mock_imaplib):
+    def test_retrieve_mail_attachments_with_max_mails_zero(self, mock_imaplib) -> None:
         _create_fake_imap(mock_imaplib, with_mail=True)
 
         with ImapHook() as imap_hook:
@@ -511,7 +511,7 @@ class TestImapHook:
                 )
 
     @patch(imaplib_string)
-    def test_retrieve_mail_attachments_with_max_mails_negative(self, mock_imaplib):
+    def test_retrieve_mail_attachments_with_max_mails_negative(self, mock_imaplib) -> None:
         _create_fake_imap(mock_imaplib, with_mail=True)
 
         with ImapHook() as imap_hook:
@@ -522,7 +522,7 @@ class TestImapHook:
                 )
 
     @patch(imaplib_string)
-    def test_retrieve_mail_attachments_with_rfc2047_encoded_filename(self, mock_imaplib):
+    def test_retrieve_mail_attachments_with_rfc2047_encoded_filename(self, mock_imaplib) -> None:
         encoded_name = (
             "=?UTF-8?B?0J/QtdGA0LXRh9C10L3RjCDRgtC+0YfQtdC6INC/0YDQvtC00LDQtl8yMDI2LTA0LTIxLnhsc3g=?="
         )
@@ -536,7 +536,7 @@ class TestImapHook:
         assert attachments[0][0] == decoded_name
 
     @patch(imaplib_string)
-    def test_has_mail_attachment_with_rfc2047_encoded_filename(self, mock_imaplib):
+    def test_has_mail_attachment_with_rfc2047_encoded_filename(self, mock_imaplib) -> None:
         encoded_name = "=?UTF-8?B?0YLQtdGB0YIuY3N2?="
         _create_fake_imap(mock_imaplib, with_mail=True, attachment_name=encoded_name)
 
@@ -546,7 +546,7 @@ class TestImapHook:
         assert has_attachment
 
     @patch(imaplib_string)
-    def test_retrieve_mail_attachments_with_rfc2047_encoded_filename_regex(self, mock_imaplib):
+    def test_retrieve_mail_attachments_with_rfc2047_encoded_filename_regex(self, mock_imaplib) -> None:
         encoded_name = "=?UTF-8?B?0YLQtdGB0YIuY3N2?="
         _create_fake_imap(mock_imaplib, with_mail=True, attachment_name=encoded_name)
 
@@ -557,7 +557,7 @@ class TestImapHook:
         assert attachments[0][0] == "тест.csv"
 
     @patch(imaplib_string)
-    def test_retrieve_mail_attachments_with_plaintext_rfc2047_encoded_filename(self, mock_imaplib):
+    def test_retrieve_mail_attachments_with_plaintext_rfc2047_encoded_filename(self, mock_imaplib) -> None:
 
         # Filename contains a mix of plain text and RFC 2047 encoded text.
         # Example: 'bar =?utf-8?B?ZsOzbw==?=' decodes to 'bar fóo'
@@ -573,7 +573,7 @@ class TestImapHook:
         assert attachments[0][0] == decoded_name
 
     @patch(imaplib_string)
-    def test_has_mail_attachment_with_max_mails(self, mock_imaplib):
+    def test_has_mail_attachment_with_max_mails(self, mock_imaplib) -> None:
         mock_conn = _create_fake_imap(mock_imaplib, with_mail=True)
 
         mock_conn.search.return_value = ("OK", [b"1 2 3 4"])

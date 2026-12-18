@@ -160,7 +160,7 @@ def _use_real_jwt_bearer(exec_app):
 
 
 @pytest.mark.usefixtures("_use_real_jwt_bearer")
-def test_id_matches_sub_claim(client, session, create_task_instance):
+def test_id_matches_sub_claim(client, session, create_task_instance) -> None:
     """Test that scope validation (ti:self) is enforced at the router level."""
     ti = create_task_instance(
         task_id="test_ti_run_state_conflict_if_not_queued",
@@ -296,7 +296,7 @@ def loop_reader_tis(dag_maker, session):
     return current, previous
 
 
-def test_execution_count_reports_the_latest_loop_pass(client, loop_reader_tis):
+def test_execution_count_reports_the_latest_loop_pass(client, loop_reader_tis) -> None:
     current, _ = loop_reader_tis
     params = {"dag_id": current.dag_id, "task_ids": [current.task_id], "map_index": -1}
     url = "/execution/task-instances/count"
@@ -362,7 +362,7 @@ def test_execution_reads_reject_two_live_task_instances_in_one_loop_pass(
     assert response.status_code == 409
 
 
-def test_execution_previous_reports_the_latest_loop_pass(client, loop_reader_tis):
+def test_execution_previous_reports_the_latest_loop_pass(client, loop_reader_tis) -> None:
     current, _ = loop_reader_tis
 
     response = client.get(
@@ -532,7 +532,7 @@ def two_run_loop_tis(dag_maker, session):
 
 
 @pytest.mark.parametrize("requester_pass", [0, 1])
-def test_previous_ti_for_loop_task_uses_requester_pass(client, two_run_loop_tis, requester_pass):
+def test_previous_ti_for_loop_task_uses_requester_pass(client, two_run_loop_tis, requester_pass) -> None:
     requester = two_run_loop_tis["current"][requester_pass]
     exec_app = client.app.routes[-1].app
     exec_app.dependency_overrides[require_auth] = lambda: TIToken(id=requester.id, claims=TIClaims())
@@ -599,7 +599,7 @@ def test_previous_ti_for_loop_task_finds_a_pass_beyond_the_scan_limit(client, se
     assert response.json()["region_index"] == 0
 
 
-def test_previous_ti_for_other_loop_task_returns_latest_pass(client, two_run_loop_tis):
+def test_previous_ti_for_other_loop_task_returns_latest_pass(client, two_run_loop_tis) -> None:
     requester = two_run_loop_tis["current_other"][0]
     exec_app = client.app.routes[-1].app
     exec_app.dependency_overrides[require_auth] = lambda: TIToken(id=requester.id, claims=TIClaims())
@@ -870,7 +870,7 @@ class TestTIRunState:
         assert len(asset_selects) == 1
         assert len(alias_selects) == 1
 
-    def test_ti_run_missing_dagrun_returns_404(self, client, session, create_task_instance):
+    def test_ti_run_missing_dagrun_returns_404(self, client, session, create_task_instance) -> None:
         """A missing DagRun must surface as a clean 404, not an internal 500."""
         ti = create_task_instance(
             task_id="test_ti_run_missing_dagrun",
@@ -1116,7 +1116,7 @@ class TestTIRunState:
         assert extras["scope"] == "execution"
         assert extras["sub"] == str(ti.id)
 
-    def test_ti_run_returns_arg_bindings_for_stub_task(self, client, dag_maker):
+    def test_ti_run_returns_arg_bindings_for_stub_task(self, client, dag_maker) -> None:
         """A stub task's TaskFlow arg spec is extracted from the serialized Dag and returned."""
         with dag_maker("test_arg_bindings_dag", serialized=True):
 
@@ -1158,7 +1158,7 @@ class TestTIRunState:
         assert response.status_code == 200
         assert "arg_bindings" not in response.json()
 
-    def test_ti_run_does_not_load_the_dag_for_a_regular_task(self, client, dag_maker, mocker):
+    def test_ti_run_does_not_load_the_dag_for_a_regular_task(self, client, dag_maker, mocker) -> None:
         """The row rules the task out, so starting it reads no serialized Dag -- the point of the column."""
         with dag_maker("test_regular_task_arg_bindings", serialized=True):
 
@@ -1180,7 +1180,7 @@ class TestTIRunState:
         assert "arg_bindings" not in response.json()
         get_dag.assert_not_called()
 
-    def test_ti_run_treats_an_unset_is_stub_as_a_regular_task(self, client, dag_maker):
+    def test_ti_run_treats_an_unset_is_stub_as_a_regular_task(self, client, dag_maker) -> None:
         """A row written before the column existed carries null and keeps its pre-upgrade behavior."""
         with dag_maker("test_unset_is_stub", serialized=True):
 
@@ -1206,7 +1206,7 @@ class TestTIRunState:
         autospec=True,
         return_value=[{"name": "country", "kind": "hologram", "value": "uk"}],
     )
-    def test_ti_run_reports_invalid_arg_bindings_spec(self, _, client, dag_maker):
+    def test_ti_run_reports_invalid_arg_bindings_spec(self, _, client, dag_maker) -> None:
         """A serialized spec this core version cannot validate fails with a structured error, not a bare 500."""
         with dag_maker("test_invalid_arg_bindings_dag", serialized=True):
 
@@ -1225,7 +1225,7 @@ class TestTIRunState:
         assert response.status_code == 500
         assert response.json()["detail"]["reason"] == "invalid_arg_bindings"
 
-    def test_ti_run_returns_no_arg_bindings_for_mapped_stub(self, client, dag_maker):
+    def test_ti_run_returns_no_arg_bindings_for_mapped_stub(self, client, dag_maker) -> None:
         """Mapped stubs keep the legacy ignored-args behavior until per-map-index delivery lands."""
         with dag_maker("test_mapped_stub_ignored_args", serialized=True):
 
@@ -1257,7 +1257,7 @@ class TestTIRunState:
             pytest.param(task(execution_timeout=timedelta(seconds=10)), None, id="python-task"),
         ],
     )
-    def test_ti_run_returns_execution_timeout(self, client, dag_maker, decorator, expected):
+    def test_ti_run_returns_execution_timeout(self, client, dag_maker, decorator, expected) -> None:
         with dag_maker("test_execution_timeout_dag", serialized=True):
 
             @decorator
@@ -1275,7 +1275,7 @@ class TestTIRunState:
         assert body.get("execution_timeout") == expected
         assert ("execution_timeout" in body) == (expected is not None)
 
-    def test_ti_run_returns_execution_timeout_for_mapped_stub(self, client, dag_maker):
+    def test_ti_run_returns_execution_timeout_for_mapped_stub(self, client, dag_maker) -> None:
         with dag_maker("test_mapped_stub_execution_timeout", serialized=True):
 
             @task.stub(execution_timeout=timedelta(seconds=90))
@@ -1292,7 +1292,7 @@ class TestTIRunState:
         assert response.status_code == 200
         assert response.json()["execution_timeout"] == 90.0
 
-    def test_arg_bindings_adapter_rejects_unknown_kind(self):
+    def test_arg_bindings_adapter_rejects_unknown_kind(self) -> None:
         """The discriminated union refuses serialized specs with an unrecognised kind."""
         from airflow.api_fastapi.execution_api.datamodels.task_arg_binding import get_arg_bindings_adapter
 
@@ -1301,7 +1301,7 @@ class TestTIRunState:
                 [{"name": "country", "kind": "template", "value": "x"}]
             )
 
-    def test_arg_bindings_adapter_carries_value_schema_fragments_verbatim(self):
+    def test_arg_bindings_adapter_carries_value_schema_fragments_verbatim(self) -> None:
         """The fragment is free-form JSON schema: every keyword the provider generated must
         survive validation untouched -- a typed model would silently strip what it doesn't know."""
         from airflow.api_fastapi.execution_api.datamodels.task_arg_binding import get_arg_bindings_adapter
@@ -1577,7 +1577,7 @@ class TestTIRunState:
         )
         assert response.status_code == 200
 
-    def test_next_kwargs_still_encoded(self, client, session, create_task_instance, time_machine):
+    def test_next_kwargs_still_encoded(self, client, session, create_task_instance, time_machine) -> None:
         instant_str = "2024-09-30T12:00:00Z"
         instant = timezone.parse(instant_str)
         time_machine.move_to(instant, tick=False)
@@ -1809,7 +1809,7 @@ class TestTIRunState:
 
         assert session.scalar(select(TaskInstance.state).where(TaskInstance.id == ti.id)) == initial_ti_state
 
-    def test_xcom_not_cleared_for_deferral(self, client, session, create_task_instance, time_machine):
+    def test_xcom_not_cleared_for_deferral(self, client, session, create_task_instance, time_machine) -> None:
         """
         Test that the xcoms are not cleared when the Task Instance state is re-running after deferral.
         """
@@ -2073,7 +2073,7 @@ class TestTIRunState:
         assert response.status_code == 200
         assert response.json()["dag_run"]["team_name"] == f"team-new-{dag_id[:8]}"
 
-    def test_ti_run_creates_audit_log(self, client, session, create_task_instance, time_machine):
+    def test_ti_run_creates_audit_log(self, client, session, create_task_instance, time_machine) -> None:
         """Test that transitioning to RUNNING creates an audit log record."""
         instant_str = "2024-09-30T12:00:00Z"
         instant = timezone.parse(instant_str)
@@ -2476,7 +2476,7 @@ class TestTIRunState:
 
 
 class TestTIUpdateState:
-    def test_loop_continues_while_earlier_body_branch_is_running(self, client, session, dag_maker):
+    def test_loop_continues_while_earlier_body_branch_is_running(self, client, session, dag_maker) -> None:
         @task_group
         def body():
             left = PythonOperator(task_id="left", python_callable=list)
@@ -3076,7 +3076,7 @@ class TestTIUpdateState:
         session.expire_all()
         assert _stored_loop_decision_reasons(session, gate.id) == expected
 
-    def test_loop_gate_rejects_a_reason_over_the_byte_limit(self, client, session, running_loop_gate):
+    def test_loop_gate_rejects_a_reason_over_the_byte_limit(self, client, session, running_loop_gate) -> None:
         gate = running_loop_gate
 
         response = client.patch(
@@ -3756,7 +3756,7 @@ class TestTIUpdateState:
             detail = response.json()["detail"]
             assert detail["reason"] == "invalid_partition_key"
 
-    def test_ti_update_state_not_found(self, client, session):
+    def test_ti_update_state_not_found(self, client, session) -> None:
         """
         Test that a 404 error is returned when the Task Instance does not exist.
         """
@@ -3874,7 +3874,7 @@ class TestTIUpdateState:
         session.expire_all()
         assert session.get(TaskInstance, ti.id).state == expected_state
 
-    def test_ti_run_database_error(self, client, session, create_task_instance):
+    def test_ti_run_database_error(self, client, session, create_task_instance) -> None:
         """
         Test that a database error is handled correctly when starting the Task Instance.
         """
@@ -4182,7 +4182,7 @@ class TestTIUpdateState:
         trigger = session.scalars(select(Trigger)).one()
         assert trigger.team_name is None
 
-    def test_ti_update_state_to_reschedule(self, client, session, create_task_instance, time_machine):
+    def test_ti_update_state_to_reschedule(self, client, session, create_task_instance, time_machine) -> None:
         """
         Test that tests if the transition to reschedule state is handled correctly.
         """
@@ -4268,7 +4268,7 @@ class TestTIUpdateState:
     # DataError handling: an oversized field the DB rejects must surface as 422 (not an opaque 500
     # or a silent mark-FAILED). Only MySQL/Postgres enforce varchar limits; SQLite ignores them.
     @pytest.mark.backend("mysql", "postgres")
-    def test_ti_run_oversized_field_returns_422(self, client, session, create_task_instance):
+    def test_ti_run_oversized_field_returns_422(self, client, session, create_task_instance) -> None:
         """ti_run: a DataError on the running-state UPDATE surfaces as 422, not 500."""
         ti = create_task_instance(
             task_id="test_ti_run_dataerror",
@@ -4293,7 +4293,7 @@ class TestTIUpdateState:
         assert response.json()["detail"]["reason"] == "Value rejected by database"
 
     @pytest.mark.backend("mysql", "postgres")
-    def test_ti_update_state_oversized_field_returns_422(self, client, session, create_task_instance):
+    def test_ti_update_state_oversized_field_returns_422(self, client, session, create_task_instance) -> None:
         """ti_update_state: a DataError on the state UPDATE surfaces as 422, not 500."""
         ti = create_task_instance(
             task_id="test_ti_update_dataerror",
@@ -4344,7 +4344,7 @@ class TestTIUpdateState:
         session.expire_all()
         assert session.get(TaskInstance, ti.id).state == State.RUNNING
 
-    def test_ti_update_state_handle_retry(self, client, session, create_task_instance):
+    def test_ti_update_state_handle_retry(self, client, session, create_task_instance) -> None:
         ti = create_task_instance(
             task_id="test_ti_update_state_to_retry",
             state=State.RUNNING,
@@ -4452,7 +4452,7 @@ class TestTIUpdateState:
         ).all()
         assert [(attempt.id, attempt.try_number) for attempt in history] == [(old_id, 3)]
 
-    def test_ti_update_state_retry_with_policy_overrides(self, client, session, create_task_instance):
+    def test_ti_update_state_retry_with_policy_overrides(self, client, session, create_task_instance) -> None:
         """Test that retry_delay_seconds and retry_reason from a RetryPolicy are stored on the TI."""
         ti = create_task_instance(
             task_id="test_retry_policy_override",
@@ -4606,7 +4606,7 @@ class TestTIUpdateState:
         assert tih.retry_delay_override is None
         assert tih.retry_reason is None
 
-    def test_ti_run_clears_retry_policy_overrides(self, client, session, create_task_instance):
+    def test_ti_run_clears_retry_policy_overrides(self, client, session, create_task_instance) -> None:
         """When a task enters RUNNING, retry policy overrides from the previous attempt are cleared."""
         ti = create_task_instance(
             task_id="test_retry_cleared_on_run",
@@ -4682,7 +4682,7 @@ class TestTIUpdateState:
         assert ti.next_method is None
         assert ti.next_kwargs is None
 
-    def test_ti_update_state_to_failed_table_check(self, client, session, create_task_instance):
+    def test_ti_update_state_to_failed_table_check(self, client, session, create_task_instance) -> None:
         # we just want to fail in this test, no need to retry
         ti = create_task_instance(
             task_id="test_ti_update_state_to_failed_table_check",
@@ -4776,7 +4776,7 @@ class TestTIUpdateState:
         ti = session.get(TaskInstance, ti.id)
         assert ti.retry_reason is None
 
-    def test_ti_update_state_not_running(self, client, session, create_task_instance):
+    def test_ti_update_state_not_running(self, client, session, create_task_instance) -> None:
         """Test that a 409 error is returned when attempting to update a TI that is not in RUNNING state."""
         ti = create_task_instance(
             task_id="test_ti_update_state_not_running",
@@ -4803,7 +4803,7 @@ class TestTIUpdateState:
         session.refresh(ti)
         assert ti.state == State.SUCCESS
 
-    def test_ti_update_state_same_state_is_idempotent(self, client, session, create_task_instance):
+    def test_ti_update_state_same_state_is_idempotent(self, client, session, create_task_instance) -> None:
         """Test that setting a TI to its current state is treated as an idempotent no-op."""
         ti = create_task_instance(
             task_id="test_ti_update_state_same_state_is_idempotent",
@@ -4859,7 +4859,7 @@ class TestTIUpdateState:
         assert ti.state == State.SUCCESS
         assert ti.end_date == DEFAULT_END_DATE
 
-    def test_ti_update_state_to_failed_without_fail_fast(self, client, session, dag_maker):
+    def test_ti_update_state_to_failed_without_fail_fast(self, client, session, dag_maker) -> None:
         """Test that SerializedDAG is NOT loaded when fail_fast=False (default)."""
         with dag_maker(dag_id="test_dag_no_fail_fast", serialized=True):
             EmptyOperator(task_id="task1")
@@ -4889,7 +4889,7 @@ class TestTIUpdateState:
         ti = session.get(TaskInstance, ti.id)
         assert ti.state == State.FAILED
 
-    def test_ti_update_state_to_failed_with_fail_fast(self, client, session, dag_maker):
+    def test_ti_update_state_to_failed_with_fail_fast(self, client, session, dag_maker) -> None:
         """Test that SerializedDAG IS loaded and other tasks stopped when fail_fast=True."""
         with dag_maker(dag_id="test_dag_with_fail_fast", fail_fast=True, serialized=True):
             EmptyOperator(task_id="task1")
@@ -5171,7 +5171,7 @@ class TestTIUpdateState:
 
 
 class TestTISkipDownstream:
-    def test_skip_downstream_selects_consumer_loop_pass(self, client, session, dag_maker):
+    def test_skip_downstream_selects_consumer_loop_pass(self, client, session, dag_maker) -> None:
         @task_group
         def body():
             EmptyOperator(task_id="branch") >> EmptyOperator(task_id="target")
@@ -5242,7 +5242,7 @@ class TestTISkipDownstream:
     def teardown_method(self):
         clear_db_runs()
 
-    def test_ti_skip_downstream_asks_once_which_tasks_have_regions(self, client, session, dag_maker):
+    def test_ti_skip_downstream_asks_once_which_tasks_have_regions(self, client, session, dag_maker) -> None:
         with dag_maker("skip_downstream_many", session=session):
             head = EmptyOperator(task_id="head")
             for index in range(6):
@@ -5286,7 +5286,7 @@ class TestTISkipDownstream:
         assert {ti.state for ti in dr.get_task_instances() if ti.task_id != "head"} == {State.SKIPPED}
 
     @pytest.mark.parametrize("_json", (({"tasks": ["t1"]}), ({"tasks": [("t1", -1)]})))
-    def test_ti_skip_downstream(self, client, session, create_task_instance, dag_maker, _json):
+    def test_ti_skip_downstream(self, client, session, create_task_instance, dag_maker, _json) -> None:
         with dag_maker("skip_downstream_dag", session=session):
             t0 = EmptyOperator(task_id="t0")
             t1 = EmptyOperator(task_id="t1")
@@ -5386,7 +5386,7 @@ class TestTISkipDownstreamRaceCondition:
         ti_downstream = dr.get_task_instance("downstream")
         assert ti_downstream.state == initial_state
 
-    def test_skip_downstream_does_skip_queued_ti(self, client, session, dag_maker):
+    def test_skip_downstream_does_skip_queued_ti(self, client, session, dag_maker) -> None:
         with dag_maker("skip_race_dag_queued", session=session):
             branch = EmptyOperator(task_id="branch")
             downstream = EmptyOperator(task_id="downstream")
@@ -5410,7 +5410,7 @@ class TestTISkipDownstreamRaceCondition:
         ti_downstream = dr.get_task_instance("downstream")
         assert ti_downstream.state == State.SKIPPED
 
-    def test_skip_downstream_still_skips_none_state_ti(self, client, session, dag_maker):
+    def test_skip_downstream_still_skips_none_state_ti(self, client, session, dag_maker) -> None:
         with dag_maker("skip_race_dag_normal", session=session):
             branch = EmptyOperator(task_id="branch")
             downstream = EmptyOperator(task_id="downstream")
@@ -5516,7 +5516,7 @@ class TestTIHealthEndpoint:
             # If there's an error, check the error detail
             assert response.json()["detail"] == expected_detail
 
-    def test_ti_heartbeat_non_existent_task(self, client, session, create_task_instance):
+    def test_ti_heartbeat_non_existent_task(self, client, session, create_task_instance) -> None:
         """Test that a 404 error is returned when the Task Instance does not exist."""
         task_instance_id = UUID("0182e924-0f1e-77e6-ab50-e977118bc139")
 
@@ -5534,7 +5534,7 @@ class TestTIHealthEndpoint:
             "message": "Task Instance not found",
         }
 
-    def test_ti_heartbeat_cleared_task_returns_410(self, client, session, create_task_instance):
+    def test_ti_heartbeat_cleared_task_returns_410(self, client, session, create_task_instance) -> None:
         """Test that a 410 error is returned when a TI was cleared and moved to TIH."""
         ti = create_task_instance(
             task_id="test_ti_heartbeat_cleared",
@@ -5599,7 +5599,7 @@ class TestTIHealthEndpoint:
             "current_state": ti_state,
         }
 
-    def test_ti_heartbeat_update(self, client, session, create_task_instance, time_machine):
+    def test_ti_heartbeat_update(self, client, session, create_task_instance, time_machine) -> None:
         """Test that the Task Instance heartbeat is updated when the Task Instance is running."""
         # Set initial time for the test
         time_now = timezone.parse("2024-10-31T12:00:00Z")
@@ -5841,7 +5841,7 @@ class TestTIPutRTIF:
             },
         ],
     )
-    def test_ti_put_rtif_success(self, client, session, create_task_instance, payload):
+    def test_ti_put_rtif_success(self, client, session, create_task_instance, payload) -> None:
         ti = create_task_instance(
             task_id="test_ti_put_rtif_success",
             state=State.RUNNING,
@@ -5860,7 +5860,7 @@ class TestTIPutRTIF:
         assert rtifs[0].task_instance_id == ti.id
         assert rtifs[0].rendered_fields == payload
 
-    def test_ti_put_rtif_missing_ti(self, client, session, create_task_instance):
+    def test_ti_put_rtif_missing_ti(self, client, session, create_task_instance) -> None:
         create_task_instance(
             task_id="test_ti_put_rtif_missing_ti",
             state=State.RUNNING,
@@ -5878,7 +5878,7 @@ class TestTIPutRTIF:
             "message": "Task Instance not found",
         }
 
-    def test_ti_put_rtif_archived_ti_returns_410(self, client, session, create_task_instance):
+    def test_ti_put_rtif_archived_ti_returns_410(self, client, session, create_task_instance) -> None:
         ti = create_task_instance(
             task_id="test_ti_put_rtif_archived",
             state=State.RUNNING,
@@ -5920,7 +5920,7 @@ class TestPreviousDagRun:
     def teardown_method(self):
         clear_db_runs()
 
-    def test_ti_previous_dag_run(self, client, session, create_task_instance, dag_maker):
+    def test_ti_previous_dag_run(self, client, session, create_task_instance, dag_maker) -> None:
         """Test that the previous dag run is returned correctly for a task instance."""
         ti = create_task_instance(
             task_id="test_ti_previous_dag_run",
@@ -5963,7 +5963,7 @@ class TestPreviousDagRun:
             "end_date": "2025-01-18T01:00:00Z",
         }
 
-    def test_ti_previous_dag_run_not_found(self, client, session):
+    def test_ti_previous_dag_run_not_found(self, client, session) -> None:
         ti_id = UUID("0182e924-0f1e-77e6-ab50-e977118bc139")
 
         assert session.get(TaskInstance, ti_id) is None
@@ -5977,7 +5977,7 @@ class TestPreviousDagRun:
             "end_date": None,
         }
 
-    def test_ti_with_none_as_logical_date(self, client, session, create_task_instance, dag_maker):
+    def test_ti_with_none_as_logical_date(self, client, session, create_task_instance, dag_maker) -> None:
         ti = create_task_instance(
             task_id="test_ti_with_none_as_logical_date",
             dag_id="test_dag",
@@ -6012,7 +6012,7 @@ class TestPreviousDagRun:
 
 
 class TestGetRescheduleStartDate:
-    def test_get_start_date(self, client, session, create_task_instance):
+    def test_get_start_date(self, client, session, create_task_instance) -> None:
         ti = create_task_instance(
             task_id="test_ti_update_state_reschedule_mysql_limit",
             state=State.RUNNING,
@@ -6056,7 +6056,7 @@ class TestGetRescheduleStartDate:
         assert response.status_code == 200
         assert response.json() == "2024-01-01T00:00:00Z"
 
-    def test_get_start_date_not_found(self, client):
+    def test_get_start_date_not_found(self, client) -> None:
         ti_id = "0182e924-0f1e-77e6-ab50-e977118bc139"
         response = client.get(f"/execution/task-reschedules/{ti_id}/start_date")
         assert response.json() is None
@@ -6069,7 +6069,7 @@ class TestGetCount:
     def teardown_method(self):
         clear_db_runs()
 
-    def test_get_count_basic(self, client, session, create_task_instance):
+    def test_get_count_basic(self, client, session, create_task_instance) -> None:
         create_task_instance(task_id="test_task", state=State.SUCCESS)
         session.commit()
 
@@ -6077,7 +6077,7 @@ class TestGetCount:
         assert response.status_code == 200
         assert response.json() == 1
 
-    def test_get_count_with_task_ids(self, client, session, create_task_instance):
+    def test_get_count_with_task_ids(self, client, session, create_task_instance) -> None:
         for i in range(3):
             create_task_instance(
                 task_id=f"task{i}",
@@ -6094,7 +6094,7 @@ class TestGetCount:
         assert response.status_code == 200
         assert response.json() == 2
 
-    def test_get_count_with_states(self, client, session, dag_maker):
+    def test_get_count_with_states(self, client, session, dag_maker) -> None:
         """Test counting tasks in specific states."""
         with dag_maker("test_get_count_with_states"):
             EmptyOperator(task_id="task1")
@@ -6118,7 +6118,7 @@ class TestGetCount:
         assert response.status_code == 200
         assert response.json() == 2
 
-    def test_get_count_with_logical_dates(self, client, session, dag_maker):
+    def test_get_count_with_logical_dates(self, client, session, dag_maker) -> None:
         with dag_maker("test_get_count_with_logical_dates"):
             EmptyOperator(task_id="task1")
 
@@ -6140,7 +6140,7 @@ class TestGetCount:
         assert response.status_code == 200
         assert response.json() == 2
 
-    def test_get_count_with_run_ids(self, client, session, dag_maker):
+    def test_get_count_with_run_ids(self, client, session, dag_maker) -> None:
         with dag_maker("test_get_count_with_run_ids"):
             EmptyOperator(task_id="task1")
 
@@ -6156,7 +6156,7 @@ class TestGetCount:
         assert response.status_code == 200
         assert response.json() == 2
 
-    def test_get_count_with_task_group(self, client, session, dag_maker):
+    def test_get_count_with_task_group(self, client, session, dag_maker) -> None:
         with dag_maker(dag_id="test_dag", serialized=True):
             with TaskGroup("group1"):
                 EmptyOperator(task_id="task1")
@@ -6175,7 +6175,7 @@ class TestGetCount:
         assert response.status_code == 200
         assert response.json() == 2
 
-    def test_get_count_task_group_not_found(self, client, session, dag_maker):
+    def test_get_count_task_group_not_found(self, client, session, dag_maker) -> None:
         with dag_maker(dag_id="test_get_count_task_group_not_found", serialized=True):
             with TaskGroup("group1"):
                 EmptyOperator(task_id="task1")
@@ -6191,7 +6191,7 @@ class TestGetCount:
             "message": "Task group non_existent_group not found in DAG test_get_count_task_group_not_found",
         }
 
-    def test_get_count_dag_not_found(self, client, session):
+    def test_get_count_dag_not_found(self, client, session) -> None:
         response = client.get(
             "/execution/task-instances/count",
             params={"dag_id": "non_existent_dag", "task_group_id": "group1"},
@@ -6202,7 +6202,7 @@ class TestGetCount:
             "message": "The Dag with ID: `non_existent_dag` was not found",
         }
 
-    def test_get_count_with_none_state(self, client, session, create_task_instance):
+    def test_get_count_with_none_state(self, client, session, create_task_instance) -> None:
         create_task_instance(task_id="task1", dag_id="get_count_with_none", state=None)
         session.commit()
 
@@ -6213,7 +6213,7 @@ class TestGetCount:
         assert response.status_code == 200
         assert response.json() == 1
 
-    def test_get_count_with_mixed_states(self, client, session, create_task_instance):
+    def test_get_count_with_mixed_states(self, client, session, create_task_instance) -> None:
         create_task_instance(task_id="task1", state=State.SUCCESS, run_id="runid1", dag_id="mixed_states")
         create_task_instance(task_id="task2", state=None, run_id="runid2", dag_id="mixed_states")
         session.commit()
@@ -6225,7 +6225,7 @@ class TestGetCount:
         assert response.status_code == 200
         assert response.json() == 2
 
-    def test_get_count_with_map_index_less_than_zero(self, client, session, create_task_instance):
+    def test_get_count_with_map_index_less_than_zero(self, client, session, create_task_instance) -> None:
         create_task_instance(task_id="task1", state=State.SUCCESS, run_id="runid1", dag_id="map_index_test")
         session.commit()
 
@@ -6378,7 +6378,7 @@ class TestGetPreviousTI:
     def teardown_method(self):
         clear_db_runs()
 
-    def test_get_previous_ti_basic(self, client, session, create_task_instance):
+    def test_get_previous_ti_basic(self, client, session, create_task_instance) -> None:
         """Test basic get_previous_ti without filters."""
         # Create TIs with different logical dates
         create_task_instance(
@@ -6433,7 +6433,7 @@ class TestGetPreviousTI:
         assert "region_id" not in response.json()
         assert "region_index" not in response.json()
 
-    def test_get_previous_ti_with_state_filter(self, client, session, create_task_instance):
+    def test_get_previous_ti_with_state_filter(self, client, session, create_task_instance) -> None:
         """Test get_previous_ti with state filter."""
         # Create TIs with different states
         create_task_instance(
@@ -6470,7 +6470,7 @@ class TestGetPreviousTI:
         assert data["run_id"] == "run2"
         assert data["state"] == State.SUCCESS
 
-    def test_get_previous_ti_with_map_index_filter(self, client, session, create_task_instance):
+    def test_get_previous_ti_with_map_index_filter(self, client, session, create_task_instance) -> None:
         """Test get_previous_ti with map_index filter for mapped tasks."""
         # Create TIs with different map_index values
         # map_index=0 in run1
@@ -6512,7 +6512,7 @@ class TestGetPreviousTI:
         assert data["run_id"] == "run1"
         assert data["map_index"] == 0
 
-    def test_get_previous_ti_not_found(self, client, session):
+    def test_get_previous_ti_not_found(self, client, session) -> None:
         """Test get_previous_ti when no previous TI exists."""
         response = client.get(
             "/execution/task-instances/previous/dag/test_task",
@@ -6520,7 +6520,7 @@ class TestGetPreviousTI:
         assert response.status_code == 200
         assert response.json() is None
 
-    def test_get_previous_ti_returns_most_recent(self, client, session, create_task_instance):
+    def test_get_previous_ti_returns_most_recent(self, client, session, create_task_instance) -> None:
         """Test that get_previous_ti returns the most recent matching TI."""
         # Create multiple TIs
         for i in range(5):
@@ -6544,7 +6544,7 @@ class TestGetPreviousTI:
         # Should return the most recent one (2025-01-04)
         assert data["run_id"] == "run4"
 
-    def test_get_previous_ti_with_all_filters(self, client, session, create_task_instance):
+    def test_get_previous_ti_with_all_filters(self, client, session, create_task_instance) -> None:
         """Test get_previous_ti with all filters combined."""
         # Create TIs with different states and map_index values
         create_task_instance(
@@ -6584,7 +6584,7 @@ class TestGetPreviousTI:
         assert data["run_id"] == "target_run_1"
         assert data["state"] == State.SUCCESS
 
-    def test_get_previous_ti_query_is_bounded(self, client, session, create_task_instance):
+    def test_get_previous_ti_query_is_bounded(self, client, session, create_task_instance) -> None:
         """The single-row previous-TI lookup must ask the DB for one row, join ``dag_run`` once,
         and surface the eager-loaded ``logical_date`` in the response."""
         for i in range(5):
@@ -6625,7 +6625,7 @@ class TestGetTaskStates:
     def teardown_method(self):
         clear_db_runs()
 
-    def test_get_task_states_basic(self, client, session, create_task_instance):
+    def test_get_task_states_basic(self, client, session, create_task_instance) -> None:
         create_task_instance(task_id="test_task", state=State.SUCCESS)
         session.commit()
 
@@ -6633,7 +6633,7 @@ class TestGetTaskStates:
         assert response.status_code == 200
         assert response.json() == {"task_states": {"test": {"test_task": "success"}}}
 
-    def test_get_task_states_group_id_basic(self, client, dag_maker, session):
+    def test_get_task_states_group_id_basic(self, client, dag_maker, session) -> None:
         with dag_maker(dag_id="test_dag", serialized=True):
             with TaskGroup("group1"):
                 EmptyOperator(task_id="task1")
@@ -6654,7 +6654,7 @@ class TestGetTaskStates:
             },
         }
 
-    def test_get_task_states_with_task_group_id_and_task_id(self, client, session, dag_maker):
+    def test_get_task_states_with_task_group_id_and_task_id(self, client, session, dag_maker) -> None:
         with dag_maker("test_get_task_group_states_with_multiple_task_tasks", serialized=True):
             with TaskGroup("group1"):
                 EmptyOperator(task_id="task1")
@@ -6688,7 +6688,7 @@ class TestGetTaskStates:
             },
         }
 
-    def test_get_task_group_states_with_multiple_task(self, client, session, dag_maker):
+    def test_get_task_group_states_with_multiple_task(self, client, session, dag_maker) -> None:
         with dag_maker("test_get_task_group_states_with_multiple_task_tasks", serialized=True):
             with TaskGroup("group1"):
                 EmptyOperator(task_id="task1")
@@ -6723,7 +6723,7 @@ class TestGetTaskStates:
             },
         }
 
-    def test_get_task_group_states_with_logical_dates(self, client, session, dag_maker):
+    def test_get_task_group_states_with_logical_dates(self, client, session, dag_maker) -> None:
         with dag_maker("test_get_task_group_states_with_logical_dates", serialized=True):
             with TaskGroup("group1"):
                 EmptyOperator(task_id="task1")
@@ -6756,7 +6756,7 @@ class TestGetTaskStates:
             },
         }
 
-    def test_get_task_group_states_with_run_ids(self, client, session, dag_maker):
+    def test_get_task_group_states_with_run_ids(self, client, session, dag_maker) -> None:
         with dag_maker("test_get_task_group_states_with_run_ids", serialized=True):
             with TaskGroup("group1"):
                 EmptyOperator(task_id="task1")
@@ -6786,7 +6786,7 @@ class TestGetTaskStates:
             },
         }
 
-    def test_get_task_states_task_group_not_found(self, client, session, dag_maker):
+    def test_get_task_states_task_group_not_found(self, client, session, dag_maker) -> None:
         with dag_maker(dag_id="test_get_task_states_task_group_not_found", serialized=True):
             with TaskGroup("group1"):
                 EmptyOperator(task_id="task1")
@@ -6805,7 +6805,7 @@ class TestGetTaskStates:
             "message": "Task group non_existent_group not found in DAG test_get_task_states_task_group_not_found",
         }
 
-    def test_get_task_states_dag_not_found(self, client, session):
+    def test_get_task_states_dag_not_found(self, client, session) -> None:
         response = client.get(
             "/execution/task-instances/states",
             params={"dag_id": "non_existent_dag", "task_group_id": "group1"},
@@ -7018,7 +7018,7 @@ class TestGetTaskInstanceBreadcrumbs:
         session.commit()
         return tis
 
-    def test_get_breadcrumbs(self, client, dag_run):
+    def test_get_breadcrumbs(self, client, dag_run) -> None:
         response = client.get(
             "/execution/task-instances/breadcrumbs",
             params={"dag_id": dag_run.dag_id, "run_id": dag_run.run_id},
@@ -7073,7 +7073,7 @@ class TestInvactiveInletsAndOutlets:
             None,
         ],
     )
-    def test_ti_inactive_inlets_and_outlets(self, logical_date, client, dag_maker):
+    def test_ti_inactive_inlets_and_outlets(self, logical_date, client, dag_maker) -> None:
         """Test the inactive assets in inlets and outlets can be found."""
         with dag_maker("test_inlets_and_outlets"):
             EmptyOperator(
@@ -7129,7 +7129,7 @@ class TestInvactiveInletsAndOutlets:
         assert response.status_code == 200
         assert response.json() == {"inactive_assets": []}
 
-    def test_ti_run_with_null_conf(self, client, session, create_task_instance):
+    def test_ti_run_with_null_conf(self, client, session, create_task_instance) -> None:
         """Test that task instances can start when dag_run.conf is NULL."""
         ti = create_task_instance(
             task_id="test_ti_run_with_null_conf",
@@ -7164,7 +7164,7 @@ class TestTIPatchRenderedMapIndex:
     def teardown_method(self):
         clear_db_runs()
 
-    def test_ti_patch_rendered_map_index(self, client, session, create_task_instance):
+    def test_ti_patch_rendered_map_index(self, client, session, create_task_instance) -> None:
         """Test updating rendered_map_index for a task instance."""
         ti = create_task_instance(
             task_id="test_ti_patch_rendered_map_index",
@@ -7186,7 +7186,7 @@ class TestTIPatchRenderedMapIndex:
         ti = session.get(TaskInstance, ti.id)
         assert ti.rendered_map_index == rendered_map_index
 
-    def test_ti_patch_rendered_map_index_not_found(self, client, session):
+    def test_ti_patch_rendered_map_index_not_found(self, client, session) -> None:
         """Test 404 error when task instance does not exist."""
         fake_id = str(uuid4())
         response = client.patch(
@@ -7196,7 +7196,7 @@ class TestTIPatchRenderedMapIndex:
 
         assert response.status_code == 404
 
-    def test_ti_patch_rendered_map_index_empty_string(self, client, session, create_task_instance):
+    def test_ti_patch_rendered_map_index_empty_string(self, client, session, create_task_instance) -> None:
         """Test that empty string is accepted (clears the rendered_map_index)."""
         ti = create_task_instance(
             task_id="test_ti_patch_rendered_map_index_empty",
@@ -7220,7 +7220,7 @@ class TestTIDagRunNoteUpdate:
     def teardown_method(self):
         clear_db_runs()
 
-    def test_create_dag_run_note(self, client, session, create_task_instance):
+    def test_create_dag_run_note(self, client, session, create_task_instance) -> None:
         ti = create_task_instance(
             task_id="test_create_dag_run_note",
             state=State.RUNNING,
@@ -7266,7 +7266,7 @@ class TestTIDagRunNoteUpdate:
         assert dag_run.note == "Updated from task runtime"
         assert dag_run.dag_run_note.user_id is None
 
-    def test_clear_dag_run_note(self, client, session, create_task_instance):
+    def test_clear_dag_run_note(self, client, session, create_task_instance) -> None:
         ti = create_task_instance(
             task_id="test_clear_dag_run_note",
             state=State.RUNNING,
@@ -7313,7 +7313,7 @@ class TestTIDagRunNoteUpdate:
         assert dag_run.note == "Keep existing note"
         assert dag_run.dag_run_note.user_id == "user_id"
 
-    def test_update_dag_run_note_task_instance_not_found(self, client, session):
+    def test_update_dag_run_note_task_instance_not_found(self, client, session) -> None:
         response = client.patch(
             f"/execution/task-instances/{uuid4()}/dag-run-note",
             json={"note": "Does not matter"},
@@ -7321,7 +7321,7 @@ class TestTIDagRunNoteUpdate:
 
         assert response.status_code == 404
 
-    def test_update_dag_run_note_rejects_too_long_note(self, client, session, create_task_instance):
+    def test_update_dag_run_note_rejects_too_long_note(self, client, session, create_task_instance) -> None:
         ti = create_task_instance(
             task_id="test_update_dag_run_note_rejects_too_long_note",
             state=State.RUNNING,
@@ -7363,7 +7363,7 @@ class TestTokenTypeValidation:
         assert resp.status_code == 403
         assert "Token type 'workload' not allowed" in resp.json()["detail"]
 
-    def test_workload_scope_rejected_on_state_endpoint(self, client, session, create_task_instance):
+    def test_workload_scope_rejected_on_state_endpoint(self, client, session, create_task_instance) -> None:
         """Workload scoped tokens should be rejected on PATCH /state."""
         ti = create_task_instance(task_id="test_workload_state", state=State.RUNNING)
         session.commit()
@@ -7386,7 +7386,7 @@ class TestTokenTypeValidation:
         assert resp.status_code == 403
         assert "Token type 'workload' not allowed" in resp.json()["detail"]
 
-    def test_execution_scope_accepted_on_all_endpoints(self, client, session, create_task_instance):
+    def test_execution_scope_accepted_on_all_endpoints(self, client, session, create_task_instance) -> None:
         """Execution scoped tokens should be accepted on all endpoints."""
         ti = create_task_instance(task_id="test_ti_star", state=State.RUNNING)
         session.commit()
@@ -7397,7 +7397,7 @@ class TestTokenTypeValidation:
         resp = client.patch(f"/execution/task-instances/{ti.id}/state", json=payload)
         assert resp.status_code in [200, 204]
 
-    def test_invalid_scope_value_rejected(self, client, session, create_task_instance):
+    def test_invalid_scope_value_rejected(self, client, session, create_task_instance) -> None:
         """Tokens with unrecognized scope values should be rejected."""
         ti = create_task_instance(task_id="test_invalid_scope", state=State.QUEUED)
         session.commit()
@@ -7447,7 +7447,7 @@ class TestTokenTypeValidation:
         )
         assert resp.status_code == 200
 
-    def test_no_scope_defaults_to_execution(self, client, session, create_task_instance):
+    def test_no_scope_defaults_to_execution(self, client, session, create_task_instance) -> None:
         """Tokens without scope claim should default to 'execution'."""
         ti = create_task_instance(task_id="test_no_scope", state=State.RUNNING)
         session.commit()
@@ -7486,7 +7486,7 @@ class TestEmitTaskSpan:
         TraceContextTextMapPropagator().inject(ti_carrier, context=ti_ctx)
         return dr_carrier, ti_carrier
 
-    def test_retry_span_identifies_finished_attempt(self, client, session, create_task_instance):
+    def test_retry_span_identifies_finished_attempt(self, client, session, create_task_instance) -> None:
         ti = create_task_instance(task_id="retry_span", state=State.RUNNING)
         ti.dag_run.context_carrier, ti.context_carrier = self._make_carriers()
         ti.try_number = 3
@@ -7505,7 +7505,7 @@ class TestEmitTaskSpan:
         assert "airflow.task_instance.region_id" not in span.attributes
         assert "airflow.task_instance.region_index" not in span.attributes
 
-    def test_loop_span_keeps_public_index_and_exact_region(self, client, session, loop_reader_tis):
+    def test_loop_span_keeps_public_index_and_exact_region(self, client, session, loop_reader_tis) -> None:
         ti, _ = loop_reader_tis
         ti.state = State.RUNNING
         ti.dag_run.context_carrier, ti.context_carrier = self._make_carriers()
@@ -7540,21 +7540,21 @@ class TestEmitTaskSpan:
         ti.context_carrier = ti_carrier
         return ti
 
-    def test_emit_task_span_success_sets_ok_status(self):
+    def test_emit_task_span_success_sets_ok_status(self) -> None:
         _emit_task_span(self._make_ti(), TaskInstanceState.SUCCESS, resolver=self.resolver)
 
         spans = self.exporter.get_finished_spans()
         assert len(spans) == 1
         assert spans[0].status.status_code == StatusCode.OK
 
-    def test_emit_task_span_failed_sets_error_status(self):
+    def test_emit_task_span_failed_sets_error_status(self) -> None:
         _emit_task_span(self._make_ti(), TaskInstanceState.FAILED, resolver=self.resolver)
 
         spans = self.exporter.get_finished_spans()
         assert len(spans) == 1
         assert spans[0].status.status_code == StatusCode.ERROR
 
-    def test_emit_task_span_sets_attributes(self):
+    def test_emit_task_span_sets_attributes(self) -> None:
         ti = self._make_ti(task_id="my_task", map_index=2)
         _emit_task_span(ti, TaskInstanceState.SUCCESS, resolver=self.resolver)
 
@@ -7570,19 +7570,19 @@ class TestEmitTaskSpan:
         assert attrs["airflow.task_instance.id"] == str(ti.id)
         assert isinstance(attrs["airflow.task_instance.id"], str)
 
-    def test_emit_task_span_name_unmapped(self):
+    def test_emit_task_span_name_unmapped(self) -> None:
         _emit_task_span(
             self._make_ti(task_id="my_task", map_index=-1), TaskInstanceState.SUCCESS, resolver=self.resolver
         )
         assert self.exporter.get_finished_spans()[0].name == "task_run.my_task"
 
-    def test_emit_task_span_name_mapped(self):
+    def test_emit_task_span_name_mapped(self) -> None:
         _emit_task_span(
             self._make_ti(task_id="my_task", map_index=3), TaskInstanceState.SUCCESS, resolver=self.resolver
         )
         assert self.exporter.get_finished_spans()[0].name == "task_run.my_task[3]"
 
-    def test_emit_task_span_start_time_uses_queued_dttm(self):
+    def test_emit_task_span_start_time_uses_queued_dttm(self) -> None:
         queued_dttm = timezone.parse("2024-01-01T10:00:00Z")
         start_date = timezone.parse("2024-01-01T10:05:00Z")
         ti = self._make_ti(queued_dttm=queued_dttm, start_date=start_date)
@@ -7590,14 +7590,14 @@ class TestEmitTaskSpan:
 
         assert self.exporter.get_finished_spans()[0].start_time == int(queued_dttm.timestamp() * 1e9)
 
-    def test_emit_task_span_start_time_falls_back_to_start_date(self):
+    def test_emit_task_span_start_time_falls_back_to_start_date(self) -> None:
         start_date = timezone.parse("2024-01-01T10:05:00Z")
         ti = self._make_ti(queued_dttm=None, start_date=start_date)
         _emit_task_span(ti, TaskInstanceState.SUCCESS, resolver=self.resolver)
 
         assert self.exporter.get_finished_spans()[0].start_time == int(start_date.timestamp() * 1e9)
 
-    def test_emit_task_span_skips_if_no_ti_carrier(self):
+    def test_emit_task_span_skips_if_no_ti_carrier(self) -> None:
         ti = mock.MagicMock()
         ti.dag_run.context_carrier = {
             "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
@@ -7607,7 +7607,7 @@ class TestEmitTaskSpan:
         _emit_task_span(ti, TaskInstanceState.SUCCESS, resolver=self.resolver)
         assert len(self.exporter.get_finished_spans()) == 0
 
-    def test_emit_task_span_skips_if_no_dagrun_carrier(self):
+    def test_emit_task_span_skips_if_no_dagrun_carrier(self) -> None:
         ti = mock.MagicMock()
         ti.dag_run.context_carrier = None
         ti.context_carrier = {"traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"}
@@ -7622,7 +7622,7 @@ class TestEmitTaskSpan:
             pytest.param("00", 0, id="unsampled-carrier-skips"),
         ],
     )
-    def test_emit_task_span_honors_dagrun_carrier_sampling(self, trace_flag, expected_spans):
+    def test_emit_task_span_honors_dagrun_carrier_sampling(self, trace_flag, expected_spans) -> None:
         """A SAMPLED dag_run carrier (flag 01) emits the task span; an unsampled one (flag 00) is head-sampled out."""
         ti = self._make_ti()
         ti.dag_run.context_carrier = {

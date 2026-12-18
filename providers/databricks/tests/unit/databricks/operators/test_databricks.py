@@ -382,16 +382,16 @@ class TestIsRunMissingError:
             (500, "INTERNAL_ERROR", "Run 999 does not exist.", False),
         ],
     )
-    def test_detects_only_a_lost_run(self, status_code, error_code, message, expected):
+    def test_detects_only_a_lost_run(self, status_code, error_code, message, expected) -> None:
         assert _is_run_missing_error(make_api_error(status_code, error_code, message)) is expected
 
-    def test_unparsed_error_code_is_not_a_lost_run(self):
+    def test_unparsed_error_code_is_not_a_lost_run(self) -> None:
         exc = DatabricksApiError("Response: Bad Gateway, Status Code: 502", http_status_code=502)
         assert _is_run_missing_error(exc) is False
 
 
 class TestDatabricksCreateJobsOperator:
-    def test_init_with_named_parameters(self):
+    def test_init_with_named_parameters(self) -> None:
         """
         Test the initializer with the named parameters.
         """
@@ -427,7 +427,7 @@ class TestDatabricksCreateJobsOperator:
 
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_init_with_performance_target_named_parameter(self):
+    def test_init_with_performance_target_named_parameter(self) -> None:
         """
         Test the initializer merges ``performance_target`` into the create payload.
         """
@@ -447,7 +447,7 @@ class TestDatabricksCreateJobsOperator:
 
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_init_with_json(self):
+    def test_init_with_json(self) -> None:
         """
         Test the initializer with json data.
         """
@@ -484,7 +484,7 @@ class TestDatabricksCreateJobsOperator:
 
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_init_with_merging(self):
+    def test_init_with_merging(self) -> None:
         """
         Test the initializer when json and other named parameters are both
         provided. The named parameters should override top level keys in the
@@ -556,7 +556,7 @@ class TestDatabricksCreateJobsOperator:
             pytest.param({"environments": [], "trigger": {}}, id="named-parameters-override-json"),
         ],
     )
-    def test_init_with_environments_and_trigger_named_parameters(self, json):
+    def test_init_with_environments_and_trigger_named_parameters(self, json) -> None:
         """
         Test the initializer merges ``environments`` and ``trigger`` into the create payload.
         """
@@ -579,7 +579,7 @@ class TestDatabricksCreateJobsOperator:
 
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_environments_and_trigger_are_templated(self):
+    def test_environments_and_trigger_are_templated(self) -> None:
         dag = DAG("test", schedule=None, start_date=datetime.now())
         op = DatabricksCreateJobsOperator(
             dag=dag,
@@ -599,7 +599,7 @@ class TestDatabricksCreateJobsOperator:
 
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_init_with_templating(self):
+    def test_init_with_templating(self) -> None:
         json = {"name": "test-{{ ds }}"}
 
         dag = DAG("test", schedule=None, start_date=datetime.now())
@@ -631,7 +631,7 @@ class TestDatabricksCreateJobsOperator:
         db_mock.create_job.assert_called_once_with(expected)
         assert return_result == JOB_ID
 
-    def test_init_with_bad_type(self):
+    def test_init_with_bad_type(self) -> None:
         json = {"test": datetime.now()}
         # Looks a bit weird since we have to escape regex reserved symbols.
         exception_message = (
@@ -643,7 +643,7 @@ class TestDatabricksCreateJobsOperator:
             op.execute(None)
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_execute_does_not_mutate_json_template_field(self, db_mock_class):
+    def test_execute_does_not_mutate_json_template_field(self, db_mock_class) -> None:
         """``execute`` must not write the merged/normalised payload back into the ``json`` template field.
 
         The serialized template must stay re-renderable on a retry; this asserts the field the
@@ -667,7 +667,7 @@ class TestDatabricksCreateJobsOperator:
         assert db_mock.create_job.call_args.args[0]["parameters"] == [{"name": "env", "default": "prod"}]
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_exec_create(self, db_mock_class):
+    def test_exec_create(self, db_mock_class) -> None:
         """
         Test the execute function in case where the job does not exist.
         """
@@ -723,7 +723,7 @@ class TestDatabricksCreateJobsOperator:
         assert return_result == JOB_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_exec_reset(self, db_mock_class):
+    def test_exec_reset(self, db_mock_class) -> None:
         """
         Test the execute function in case where the job already exists.
         """
@@ -777,7 +777,7 @@ class TestDatabricksCreateJobsOperator:
         assert return_result == JOB_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_exec_update_job_permission_with_empty_acl(self, db_mock_class):
+    def test_exec_update_job_permission_with_empty_acl(self, db_mock_class) -> None:
         """
         Test job permission update.
         """
@@ -851,7 +851,7 @@ class TestDatabricksCreateJobsOperator:
         ],
     )
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_does_not_override_existing_parameters(self, db_mock_class, found_job_id, hook_method):
+    def test_does_not_override_existing_parameters(self, db_mock_class, found_job_id, hook_method) -> None:
         """
         When ``parameters`` is already set in ``json``, the operator's ``params`` must
         not override it on either the create or reset paths.
@@ -903,7 +903,7 @@ class TestDatabricksSubmitRunOperator:
         db_mock.submit_run.return_value = RUN_ID
         db_mock.get_run = make_run_with_state_mock("RUNNING", "RUNNING")
 
-    def test_init_with_notebook_task_named_parameters(self):
+    def test_init_with_notebook_task_named_parameters(self) -> None:
         """
         Test the initializer with the named parameters.
         """
@@ -916,7 +916,7 @@ class TestDatabricksSubmitRunOperator:
 
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_init_with_performance_target_named_parameter(self):
+    def test_init_with_performance_target_named_parameter(self) -> None:
         """
         Test the initializer merges ``performance_target`` into the submit payload.
         """
@@ -947,7 +947,7 @@ class TestDatabricksSubmitRunOperator:
             ),
         ],
     )
-    def test_init_with_environments_named_parameter(self, json):
+    def test_init_with_environments_named_parameter(self, json) -> None:
         """
         Test the initializer merges ``environments`` into the submit payload.
         """
@@ -958,7 +958,7 @@ class TestDatabricksSubmitRunOperator:
 
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_environments_is_templated(self):
+    def test_environments_is_templated(self) -> None:
         dag = DAG("test", schedule=None, start_date=datetime.now())
         op = DatabricksSubmitRunOperator(
             dag=dag, task_id=TASK_ID, notebook_task=NOTEBOOK_TASK, environments=TEMPLATED_ENVIRONMENTS
@@ -974,7 +974,7 @@ class TestDatabricksSubmitRunOperator:
 
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_init_with_spark_python_task_named_parameters(self):
+    def test_init_with_spark_python_task_named_parameters(self) -> None:
         """
         Test the initializer with the named parameters.
         """
@@ -987,7 +987,7 @@ class TestDatabricksSubmitRunOperator:
 
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_init_with_pipeline_name_task_named_parameters(self):
+    def test_init_with_pipeline_name_task_named_parameters(self) -> None:
         """
         Test the initializer with the named parameters.
         """
@@ -996,7 +996,7 @@ class TestDatabricksSubmitRunOperator:
 
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_init_with_pipeline_id_task_named_parameters(self):
+    def test_init_with_pipeline_id_task_named_parameters(self) -> None:
         """
         Test the initializer with the named parameters.
         """
@@ -1005,7 +1005,7 @@ class TestDatabricksSubmitRunOperator:
 
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_init_with_spark_submit_task_named_parameters(self):
+    def test_init_with_spark_submit_task_named_parameters(self) -> None:
         """
         Test the initializer with the named parameters.
         """
@@ -1018,7 +1018,7 @@ class TestDatabricksSubmitRunOperator:
 
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_init_with_dbt_task_named_parameters(self):
+    def test_init_with_dbt_task_named_parameters(self) -> None:
         """
         Test the initializer with the named parameters.
         """
@@ -1036,7 +1036,7 @@ class TestDatabricksSubmitRunOperator:
 
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_init_with_dbt_task_mixed_parameters(self):
+    def test_init_with_dbt_task_mixed_parameters(self) -> None:
         """
         Test the initializer with mixed parameters.
         """
@@ -1055,7 +1055,7 @@ class TestDatabricksSubmitRunOperator:
 
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_init_with_dbt_task_without_git_source_raises_error(self):
+    def test_init_with_dbt_task_without_git_source_raises_error(self) -> None:
         """
         Test the initializer without the necessary git_source for dbt_task raises error.
         """
@@ -1066,7 +1066,7 @@ class TestDatabricksSubmitRunOperator:
         with pytest.raises(AirflowException, match=exception_message):
             op.execute(None)
 
-    def test_init_with_dbt_task_json_without_git_source_raises_error(self):
+    def test_init_with_dbt_task_json_without_git_source_raises_error(self) -> None:
         """
         Test the initializer without the necessary git_source for dbt_task raises error.
         """
@@ -1077,7 +1077,7 @@ class TestDatabricksSubmitRunOperator:
         with pytest.raises(AirflowException, match=exception_message):
             op.execute(None)
 
-    def test_init_with_json(self):
+    def test_init_with_json(self) -> None:
         """
         Test the initializer with json data.
         """
@@ -1088,13 +1088,13 @@ class TestDatabricksSubmitRunOperator:
         )
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_init_with_tasks(self):
+    def test_init_with_tasks(self) -> None:
         tasks = [{"task_key": 1, "new_cluster": NEW_CLUSTER, "notebook_task": NOTEBOOK_TASK}]
         op = DatabricksSubmitRunOperator(task_id=TASK_ID, tasks=tasks)
         expected = utils.normalise_json_content({"run_name": TASK_ID, "tasks": tasks})
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_init_with_specified_run_name(self):
+    def test_init_with_specified_run_name(self) -> None:
         """
         Test the initializer with a specified run_name.
         """
@@ -1105,7 +1105,7 @@ class TestDatabricksSubmitRunOperator:
         )
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_pipeline_task(self):
+    def test_pipeline_task(self) -> None:
         """
         Test the initializer with a pipeline task.
         """
@@ -1117,7 +1117,7 @@ class TestDatabricksSubmitRunOperator:
         )
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_init_with_merging(self):
+    def test_init_with_merging(self) -> None:
         """
         Test the initializer when json and other named parameters are both
         provided. The named parameters should override top level keys in the
@@ -1138,7 +1138,7 @@ class TestDatabricksSubmitRunOperator:
         )
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_init_with_templating(self):
+    def test_init_with_templating(self) -> None:
         json = {
             "new_cluster": NEW_CLUSTER,
             "notebook_task": TEMPLATED_NOTEBOOK_TASK,
@@ -1156,7 +1156,7 @@ class TestDatabricksSubmitRunOperator:
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_exec_with_xcom_arg_json_and_templated_named_parameters(self, db_mock_class):
+    def test_exec_with_xcom_arg_json_and_templated_named_parameters(self, db_mock_class) -> None:
         with DAG("test", schedule=None, start_date=DEFAULT_DATE):
             producer = BaseOperator(task_id="producer")
             op = DatabricksSubmitRunOperator(
@@ -1186,7 +1186,7 @@ class TestDatabricksSubmitRunOperator:
         )
         db_mock.submit_run.assert_called_once_with(expected)
 
-    def test_init_with_git_source(self):
+    def test_init_with_git_source(self) -> None:
         json = {"new_cluster": NEW_CLUSTER, "notebook_task": NOTEBOOK_TASK, "run_name": RUN_NAME}
         git_source = {
             "git_url": "https://github.com/apache/airflow",
@@ -1204,7 +1204,7 @@ class TestDatabricksSubmitRunOperator:
         )
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_init_with_bad_type(self):
+    def test_init_with_bad_type(self) -> None:
         json = {"test": datetime.now()}
         op = DatabricksSubmitRunOperator(task_id=TASK_ID, json=json, durable=False)
         # Looks a bit weird since we have to escape regex reserved symbols.
@@ -1216,7 +1216,7 @@ class TestDatabricksSubmitRunOperator:
             op.execute(None)
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_execute_does_not_mutate_template_fields(self, db_mock_class):
+    def test_execute_does_not_mutate_template_fields(self, db_mock_class) -> None:
         """``self.params`` injection must not mutate the named task template field in place.
 
         ``_get_merged_json`` only shallow-copies, so ``self.notebook_task`` is aliased into the merged
@@ -1247,7 +1247,7 @@ class TestDatabricksSubmitRunOperator:
         assert submitted["notebook_task"]["base_parameters"] == {"env": "prod"}
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_exec_invalid_payload_fails_before_pipeline_lookup(self, db_mock_class):
+    def test_exec_invalid_payload_fails_before_pipeline_lookup(self, db_mock_class) -> None:
         """An invalid payload type must fail before any Databricks API call (parity with RunNow).
 
         The only API a SubmitRun makes before submitting is ``find_pipeline_id_by_name`` (when a
@@ -1268,7 +1268,7 @@ class TestDatabricksSubmitRunOperator:
         db_mock.submit_run.assert_not_called()
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_exec_success(self, db_mock_class):
+    def test_exec_success(self, db_mock_class) -> None:
         """
         Test the execute function in case where the run is successful.
         """
@@ -1300,7 +1300,7 @@ class TestDatabricksSubmitRunOperator:
         assert op.run_id == RUN_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_exec_pipeline_name(self, db_mock_class):
+    def test_exec_pipeline_name(self, db_mock_class) -> None:
         """
         Test the execute function when provided a pipeline name.
         """
@@ -1329,7 +1329,7 @@ class TestDatabricksSubmitRunOperator:
         assert op.run_id == RUN_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_exec_failure(self, db_mock_class):
+    def test_exec_failure(self, db_mock_class) -> None:
         """
         Test the execute function in case where the run failed.
         """
@@ -1365,7 +1365,7 @@ class TestDatabricksSubmitRunOperator:
         assert op.run_id == RUN_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_on_kill(self, db_mock_class):
+    def test_on_kill(self, db_mock_class) -> None:
         run = {
             "new_cluster": NEW_CLUSTER,
             "notebook_task": NOTEBOOK_TASK,
@@ -1379,7 +1379,7 @@ class TestDatabricksSubmitRunOperator:
         db_mock.cancel_run.assert_called_once_with(RUN_ID)
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_wait_for_termination(self, db_mock_class):
+    def test_wait_for_termination(self, db_mock_class) -> None:
         run = {
             "new_cluster": NEW_CLUSTER,
             "notebook_task": NOTEBOOK_TASK,
@@ -1409,7 +1409,7 @@ class TestDatabricksSubmitRunOperator:
         db_mock.get_run.assert_called_once_with(RUN_ID)
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_no_wait_for_termination(self, db_mock_class):
+    def test_no_wait_for_termination(self, db_mock_class) -> None:
         run = {
             "new_cluster": NEW_CLUSTER,
             "notebook_task": NOTEBOOK_TASK,
@@ -1437,7 +1437,7 @@ class TestDatabricksSubmitRunOperator:
         db_mock.get_run_page_url.assert_called_once_with(RUN_ID)
         db_mock.get_run.assert_not_called()
 
-    def test_outlets_warn_when_not_waiting(self, caplog):
+    def test_outlets_warn_when_not_waiting(self, caplog) -> None:
         DatabricksSubmitRunOperator(
             task_id=TASK_ID,
             json={"run_name": "test"},
@@ -1450,7 +1450,7 @@ class TestDatabricksSubmitRunOperator:
             "will be emitted when the Databricks run is submitted, not when the table is refreshed."
         ) in caplog.text
 
-    def test_empty_outlets_do_not_warn(self, caplog):
+    def test_empty_outlets_do_not_warn(self, caplog) -> None:
         op = DatabricksSubmitRunOperator(
             task_id=TASK_ID,
             json={"run_name": "test"},
@@ -1461,7 +1461,7 @@ class TestDatabricksSubmitRunOperator:
         assert op.outlets == []
         assert "`outlets` are set with `wait_for_termination=False`" not in caplog.text
 
-    def test_outlets_do_not_warn_when_waiting(self, caplog):
+    def test_outlets_do_not_warn_when_waiting(self, caplog) -> None:
         DatabricksSubmitRunOperator(
             task_id=TASK_ID,
             json={"run_name": "test"},
@@ -1472,7 +1472,7 @@ class TestDatabricksSubmitRunOperator:
         assert "`outlets` are set with `wait_for_termination=False`" not in caplog.text
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_execute_task_deferred(self, db_mock_class):
+    def test_execute_task_deferred(self, db_mock_class) -> None:
         """
         Test the execute function in case where the run is successful.
         """
@@ -1520,7 +1520,7 @@ class TestDatabricksSubmitRunOperator:
         with pytest.raises(ValueError, match=INVALID_RETRY_ARGS_PATTERN):
             op.execute(None)
 
-    def test_execute_complete_success(self):
+    def test_execute_complete_success(self) -> None:
         """
         Test `execute_complete` function in case the Trigger has returned a successful completion event.
         """
@@ -1542,7 +1542,7 @@ class TestDatabricksSubmitRunOperator:
     @mock.patch(
         "airflow.providers.databricks.operators.databricks._handle_deferrable_databricks_operator_execution"
     )
-    def test_execute_complete_repair_includes_job_parameters(self, mock_handle_exec, mock_hook_class):
+    def test_execute_complete_repair_includes_job_parameters(self, mock_handle_exec, mock_hook_class) -> None:
         mock_hook_instance = mock_hook_class.return_value
         mock_hook_instance.get_job_id.return_value = 42
         mock_hook_instance.get_latest_repair_id.return_value = None
@@ -1581,7 +1581,7 @@ class TestDatabricksSubmitRunOperator:
         assert mock_handle_exec.called
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_execute_complete_failure(self, db_mock_class):
+    def test_execute_complete_failure(self, db_mock_class) -> None:
         """
         Test `execute_complete` function in case the Trigger has returned a failure completion event.
         """
@@ -1609,7 +1609,7 @@ class TestDatabricksSubmitRunOperator:
         with pytest.raises(AirflowException, match=f"Job run failed with terminal state: {run_state_failed}"):
             op.execute_complete(context=None, event=event)
 
-    def test_execute_complete_incorrect_event_validation_failure(self):
+    def test_execute_complete_incorrect_event_validation_failure(self) -> None:
         event = {"event_id": "no such column"}
         op = DatabricksSubmitRunOperator(deferrable=True, task_id=TASK_ID)
         with pytest.raises(AirflowException):
@@ -1677,7 +1677,7 @@ class TestDatabricksSubmitRunOperator:
         assert not mock_defer.called
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_submit_run_injects_airflow_params_into_notebook_task(self, db_mock_class):
+    def test_submit_run_injects_airflow_params_into_notebook_task(self, db_mock_class) -> None:
         """
         For a single notebook_task, ``self.params`` should be injected into
         ``notebook_task.base_parameters`` (regression test for GH-39002).
@@ -1699,7 +1699,7 @@ class TestDatabricksSubmitRunOperator:
         assert actual["notebook_task"]["base_parameters"] == {"env": "prod", "batch_size": "100"}
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_submit_run_injects_airflow_params_into_each_task_in_tasks_list(self, db_mock_class):
+    def test_submit_run_injects_airflow_params_into_each_task_in_tasks_list(self, db_mock_class) -> None:
         """
         For multiple ``tasks``, dict-shaped per-task params should be filled in for
         each task that supports them.
@@ -1725,7 +1725,7 @@ class TestDatabricksSubmitRunOperator:
         assert "parameters" not in actual["tasks"][1]["spark_jar_task"]
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_submit_run_does_not_override_existing_task_parameters(self, db_mock_class):
+    def test_submit_run_does_not_override_existing_task_parameters(self, db_mock_class) -> None:
         """
         If a dict-shaped per-task parameter field is already populated, ``self.params``
         should not override it.
@@ -1784,7 +1784,7 @@ class TestDatabricksSubmitRunOperator:
         ],
     )
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_exec_with_invalid_rendered_json_raises(self, db_mock_class, json, exception_message):
+    def test_exec_with_invalid_rendered_json_raises(self, db_mock_class, json, exception_message) -> None:
         op = DatabricksSubmitRunOperator(task_id=TASK_ID, json=json, durable=False)
 
         with pytest.raises(AirflowException, match=exception_message):
@@ -1793,7 +1793,7 @@ class TestDatabricksSubmitRunOperator:
         db_mock_class.assert_not_called()
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_exec_with_rendered_dbt_task_without_git_source_raises(self, db_mock_class):
+    def test_exec_with_rendered_dbt_task_without_git_source_raises(self, db_mock_class) -> None:
         op = DatabricksSubmitRunOperator(
             durable=False,
             task_id=TASK_ID,
@@ -1806,7 +1806,7 @@ class TestDatabricksSubmitRunOperator:
         db_mock_class.assert_not_called()
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_exec_with_rendered_pipeline_id_and_name_raises(self, db_mock_class):
+    def test_exec_with_rendered_pipeline_id_and_name_raises(self, db_mock_class) -> None:
         op = DatabricksSubmitRunOperator(
             durable=False,
             task_id=TASK_ID,
@@ -1828,7 +1828,7 @@ class TestDatabricksSubmitRunOperatorOpenLineageInjection:
         "airflow.providers.databricks.utils.openlineage.inject_openlineage_properties_into_databricks_job"
     )
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_inject_parent_job_info_called_when_enabled(self, db_mock_class, mock_inject):
+    def test_inject_parent_job_info_called_when_enabled(self, db_mock_class, mock_inject) -> None:
         mock_inject.side_effect = lambda job, context, inject_parent_job_info, inject_transport_info: {
             **job,
             "new_cluster": {
@@ -1857,7 +1857,7 @@ class TestDatabricksSubmitRunOperatorOpenLineageInjection:
         "airflow.providers.databricks.utils.openlineage.inject_openlineage_properties_into_databricks_job"
     )
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_inject_parent_job_info_not_called_when_disabled(self, db_mock_class, mock_inject):
+    def test_inject_parent_job_info_not_called_when_disabled(self, db_mock_class, mock_inject) -> None:
         op = DatabricksSubmitRunOperator(
             durable=False,
             task_id=TASK_ID,
@@ -1877,7 +1877,7 @@ class TestDatabricksSubmitRunOperatorOpenLineageInjection:
         "airflow.providers.databricks.utils.openlineage.inject_openlineage_properties_into_databricks_job"
     )
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_inject_transport_info_called_when_enabled(self, db_mock_class, mock_inject):
+    def test_inject_transport_info_called_when_enabled(self, db_mock_class, mock_inject) -> None:
         mock_inject.side_effect = lambda job, context, inject_parent_job_info, inject_transport_info: {
             **job,
             "new_cluster": {**job["new_cluster"], "spark_conf": {"spark.openlineage.transport.type": "http"}},
@@ -1903,7 +1903,7 @@ class TestDatabricksSubmitRunOperatorOpenLineageInjection:
         "airflow.providers.databricks.utils.openlineage.inject_openlineage_properties_into_databricks_job"
     )
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_inject_both_parent_and_transport_info(self, db_mock_class, mock_inject):
+    def test_inject_both_parent_and_transport_info(self, db_mock_class, mock_inject) -> None:
         mock_inject.side_effect = lambda job, context, inject_parent_job_info, inject_transport_info: job
         op = DatabricksSubmitRunOperator(
             durable=False,
@@ -1928,7 +1928,7 @@ class TestDatabricksSubmitRunOperatorOpenLineageInjection:
         "airflow.providers.databricks.utils.openlineage.inject_openlineage_properties_into_databricks_job"
     )
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_inject_parent_job_info_preserves_existing_config(self, db_mock_class, mock_inject):
+    def test_inject_parent_job_info_preserves_existing_config(self, db_mock_class, mock_inject) -> None:
         """Existing ``spark_conf`` entries are preserved alongside the injected OpenLineage properties."""
         new_cluster = {**NEW_CLUSTER, "spark_conf": {"spark.executor.memory": "8g"}}
         mock_inject.side_effect = lambda job, context, inject_parent_job_info, inject_transport_info: {
@@ -2075,7 +2075,7 @@ class TestDatabricksRunNowOperatorOpenLineageInjection:
         autospec=True,
     )
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook", autospec=True)
-    def test_inject_openlineage_context_into_job_parameters(self, db_mock_class, mock_inject):
+    def test_inject_openlineage_context_into_job_parameters(self, db_mock_class, mock_inject) -> None:
         mock_inject.side_effect = lambda job_parameters, context: {
             **job_parameters,
             "OPENLINEAGE_CONTEXT": '{"parent":{"job":{"facets":{"jobType":{"jobType":"TASK"}}}}}',
@@ -2106,7 +2106,7 @@ class TestDatabricksRunNowOperatorOpenLineageInjection:
         side_effect=RuntimeError("context generation failed"),
     )
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook", autospec=True)
-    def test_injection_failure_leaves_job_parameters_unchanged(self, db_mock_class, mock_inject):
+    def test_injection_failure_leaves_job_parameters_unchanged(self, db_mock_class, mock_inject) -> None:
         op = DatabricksRunNowOperator(
             durable=False,
             task_id=TASK_ID,
@@ -2129,7 +2129,7 @@ class TestDatabricksRunNowOperatorOpenLineageInjection:
         autospec=True,
     )
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook", autospec=True)
-    def test_does_not_inject_parent_job_info_when_disabled(self, db_mock_class, mock_inject):
+    def test_does_not_inject_parent_job_info_when_disabled(self, db_mock_class, mock_inject) -> None:
         op = DatabricksRunNowOperator(
             durable=False,
             task_id=TASK_ID,
@@ -2150,7 +2150,7 @@ class TestDatabricksRunNowOperatorOpenLineageInjection:
         autospec=True,
     )
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook", autospec=True)
-    def test_skips_injection_with_legacy_parameter_slots(self, db_mock_class, mock_inject):
+    def test_skips_injection_with_legacy_parameter_slots(self, db_mock_class, mock_inject) -> None:
         op = DatabricksRunNowOperator(
             durable=False,
             task_id=TASK_ID,
@@ -2182,7 +2182,7 @@ class TestDatabricksSubmitRunOperatorDurable:
         return ctx
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_persists_run_id_to_task_state_store_on_fresh_submit(self, db_mock_class):
+    def test_persists_run_id_to_task_state_store_on_fresh_submit(self, db_mock_class) -> None:
         op = DatabricksSubmitRunOperator(
             task_id=TASK_ID, json={"new_cluster": NEW_CLUSTER, "notebook_task": NOTEBOOK_TASK}
         )
@@ -2199,7 +2199,7 @@ class TestDatabricksSubmitRunOperatorDurable:
         assert op.run_id == RUN_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_reconnects_to_active_run_without_resubmitting(self, db_mock_class):
+    def test_reconnects_to_active_run_without_resubmitting(self, db_mock_class) -> None:
         op = DatabricksSubmitRunOperator(
             task_id=TASK_ID, json={"new_cluster": NEW_CLUSTER, "notebook_task": NOTEBOOK_TASK}
         )
@@ -2216,7 +2216,7 @@ class TestDatabricksSubmitRunOperatorDurable:
         assert op.run_id == RUN_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_reconnects_to_blocked_run_without_resubmitting(self, db_mock_class):
+    def test_reconnects_to_blocked_run_without_resubmitting(self, db_mock_class) -> None:
         op = DatabricksSubmitRunOperator(
             task_id=TASK_ID, json={"new_cluster": NEW_CLUSTER, "notebook_task": NOTEBOOK_TASK}
         )
@@ -2234,7 +2234,7 @@ class TestDatabricksSubmitRunOperatorDurable:
 
     @mock.patch("airflow.providers.databricks.operators.databricks._handle_databricks_operator_execution")
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_already_succeeded_pushes_xcoms_without_polling(self, db_mock_class, mock_poll):
+    def test_already_succeeded_pushes_xcoms_without_polling(self, db_mock_class, mock_poll) -> None:
         op = DatabricksSubmitRunOperator(
             task_id=TASK_ID, json={"new_cluster": NEW_CLUSTER, "notebook_task": NOTEBOOK_TASK}
         )
@@ -2257,7 +2257,7 @@ class TestDatabricksSubmitRunOperatorDurable:
         assert op.run_id == RUN_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_fresh_submit_pushes_run_xcoms_exactly_once(self, db_mock_class):
+    def test_fresh_submit_pushes_run_xcoms_exactly_once(self, db_mock_class) -> None:
         op = DatabricksSubmitRunOperator(
             task_id=TASK_ID, json={"new_cluster": NEW_CLUSTER, "notebook_task": NOTEBOOK_TASK}
         )
@@ -2276,7 +2276,7 @@ class TestDatabricksSubmitRunOperatorDurable:
         db_mock.get_run_page_url.assert_called_once_with(RUN_ID)
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_resubmits_when_stored_run_in_terminal_failure(self, db_mock_class):
+    def test_resubmits_when_stored_run_in_terminal_failure(self, db_mock_class) -> None:
         op = DatabricksSubmitRunOperator(
             task_id=TASK_ID, json={"new_cluster": NEW_CLUSTER, "notebook_task": NOTEBOOK_TASK}
         )
@@ -2297,7 +2297,7 @@ class TestDatabricksSubmitRunOperatorDurable:
         assert op.run_id == RUN_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_resubmits_when_stored_run_no_longer_exists(self, db_mock_class):
+    def test_resubmits_when_stored_run_no_longer_exists(self, db_mock_class) -> None:
         op = DatabricksSubmitRunOperator(
             task_id=TASK_ID, json={"new_cluster": NEW_CLUSTER, "notebook_task": NOTEBOOK_TASK}
         )
@@ -2316,7 +2316,7 @@ class TestDatabricksSubmitRunOperatorDurable:
         assert op.run_id == RUN_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_does_not_resubmit_when_the_stored_run_id_is_rejected_as_malformed(self, db_mock_class):
+    def test_does_not_resubmit_when_the_stored_run_id_is_rejected_as_malformed(self, db_mock_class) -> None:
         op = DatabricksSubmitRunOperator(
             task_id=TASK_ID, json={"new_cluster": NEW_CLUSTER, "notebook_task": NOTEBOOK_TASK}
         )
@@ -2333,7 +2333,7 @@ class TestDatabricksSubmitRunOperatorDurable:
         db_mock.submit_run.assert_not_called()
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_durable_false_never_touches_task_state_store(self, db_mock_class):
+    def test_durable_false_never_touches_task_state_store(self, db_mock_class) -> None:
         op = DatabricksSubmitRunOperator(
             task_id=TASK_ID, json={"new_cluster": NEW_CLUSTER, "notebook_task": NOTEBOOK_TASK}, durable=False
         )
@@ -2349,7 +2349,7 @@ class TestDatabricksSubmitRunOperatorDurable:
         assert get_non_reserved_task_state_writes(task_store) == []
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_durable_true_submits_fresh_missing_task_state_store(self, db_mock_class):
+    def test_durable_true_submits_fresh_missing_task_state_store(self, db_mock_class) -> None:
         op = DatabricksSubmitRunOperator(
             task_id=TASK_ID, json={"new_cluster": NEW_CLUSTER, "notebook_task": NOTEBOOK_TASK}
         )
@@ -2363,7 +2363,7 @@ class TestDatabricksSubmitRunOperatorDurable:
         assert op.run_id == RUN_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_get_job_status_encodes_life_cycle_and_result(self, db_mock_class):
+    def test_get_job_status_encodes_life_cycle_and_result(self, db_mock_class) -> None:
         op = DatabricksSubmitRunOperator(task_id=TASK_ID, json={"notebook_task": NOTEBOOK_TASK})
         db_mock = db_mock_class.return_value
         db_mock.get_run.return_value = make_run_state("TERMINATED", "SUCCESS")
@@ -2386,7 +2386,7 @@ class TestDatabricksSubmitRunOperatorDurable:
             ("NOT_FOUND:", False),
         ],
     )
-    def test_is_job_active(self, status, expected):
+    def test_is_job_active(self, status, expected) -> None:
         op = DatabricksSubmitRunOperator(task_id=TASK_ID, json={"notebook_task": NOTEBOOK_TASK})
         assert op.is_job_active(status) is expected
 
@@ -2399,11 +2399,11 @@ class TestDatabricksSubmitRunOperatorDurable:
             ("SKIPPED:", False),
         ],
     )
-    def test_is_job_succeeded(self, status, expected):
+    def test_is_job_succeeded(self, status, expected) -> None:
         op = DatabricksSubmitRunOperator(task_id=TASK_ID, json={"notebook_task": NOTEBOOK_TASK})
         assert op.is_job_succeeded(status) is expected
 
-    def test_default_args_durable_reaches_operator(self):
+    def test_default_args_durable_reaches_operator(self) -> None:
         op = DatabricksSubmitRunOperator(
             task_id=TASK_ID, json={"notebook_task": NOTEBOOK_TASK}, default_args={"durable": False}
         )
@@ -2411,7 +2411,7 @@ class TestDatabricksSubmitRunOperatorDurable:
 
 
 class TestDatabricksRunNowOperator:
-    def test_init_with_named_parameters(self):
+    def test_init_with_named_parameters(self) -> None:
         """
         Test the initializer with the named parameters.
         """
@@ -2420,7 +2420,7 @@ class TestDatabricksRunNowOperator:
 
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_init_with_performance_target_named_parameter(self):
+    def test_init_with_performance_target_named_parameter(self) -> None:
         """
         Test the initializer merges ``performance_target`` into the run-now payload.
         """
@@ -2429,7 +2429,7 @@ class TestDatabricksRunNowOperator:
 
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_init_with_json(self):
+    def test_init_with_json(self) -> None:
         """
         Test the initializer with json data.
         """
@@ -2458,7 +2458,7 @@ class TestDatabricksRunNowOperator:
 
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_init_with_merging(self):
+    def test_init_with_merging(self) -> None:
         """
         Test the initializer when json and other named parameters are both
         provided. The named parameters should override top level keys in the
@@ -2492,7 +2492,7 @@ class TestDatabricksRunNowOperator:
 
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
-    def test_init_with_templating(self):
+    def test_init_with_templating(self) -> None:
         json = {"notebook_params": NOTEBOOK_PARAMS, "jar_params": TEMPLATED_JAR_PARAMS}
 
         dag = DAG("test", schedule=None, start_date=datetime.now())
@@ -2508,7 +2508,7 @@ class TestDatabricksRunNowOperator:
         assert expected == utils.normalise_json_content(op._get_merged_json())
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_exec_with_json_string_and_templated_named_parameters(self, db_mock_class):
+    def test_exec_with_json_string_and_templated_named_parameters(self, db_mock_class) -> None:
         op = DatabricksRunNowOperator(
             durable=False,
             task_id=TASK_ID,
@@ -2533,7 +2533,7 @@ class TestDatabricksRunNowOperator:
         db_mock.run_now.assert_called_once_with(expected)
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_init_with_bad_type(self, db_mock_class):
+    def test_init_with_bad_type(self, db_mock_class) -> None:
         json = {"test": datetime.now()}
         # Looks a bit weird since we have to escape regex reserved symbols.
         exception_message = (
@@ -2549,7 +2549,7 @@ class TestDatabricksRunNowOperator:
         db_mock_class.assert_not_called()
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_execute_does_not_mutate_json_template_field(self, db_mock_class):
+    def test_execute_does_not_mutate_json_template_field(self, db_mock_class) -> None:
         """``execute`` must not write the merged payload (resolved job_id, params, normalisation) back
         into the ``json`` template field, so a retry / deferral-resume re-renders from the original
         template instead of a clobbered dict."""
@@ -2583,7 +2583,7 @@ class TestDatabricksRunNowOperator:
         ],
     )
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_exec_invalid_payload_fails_before_api_call(self, db_mock_class, kwargs):
+    def test_exec_invalid_payload_fails_before_api_call(self, db_mock_class, kwargs) -> None:
         """An invalid payload type must fail before ``find_job_id_by_name`` / ``cancel_all_runs`` /
         ``run_now`` touch the Databricks API."""
         op = DatabricksRunNowOperator(task_id=TASK_ID, json={"bad": datetime.now()}, **kwargs, durable=False)
@@ -2634,7 +2634,7 @@ class TestDatabricksRunNowOperator:
         assert mock_handle_exec.called
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_sync_repair_that_succeeds_does_not_fail_the_task(self, db_mock_class):
+    def test_sync_repair_that_succeeds_does_not_fail_the_task(self, db_mock_class) -> None:
         op = DatabricksRunNowOperator(durable=False, task_id=TASK_ID, job_id=JOB_ID, repair_run=True)
         db_mock = db_mock_class.return_value
         db_mock.run_now.return_value = RUN_ID
@@ -2650,7 +2650,7 @@ class TestDatabricksRunNowOperator:
         assert db_mock.get_run.call_count == 2
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_sync_repair_reads_job_parameters_from_merged_json(self, db_mock_class):
+    def test_sync_repair_reads_job_parameters_from_merged_json(self, db_mock_class) -> None:
         """Exercise the synchronous (non-deferrable) repair branch in
         ``_handle_databricks_operator_execution`` -- the only path that reads ``operator._merged_json`` --
         so a regression there (e.g. the attribute being unset) fails loudly instead of passing CI."""
@@ -2676,7 +2676,7 @@ class TestDatabricksRunNowOperator:
         assert repair_json_passed["rerun_all_failed_tasks"] is True
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_exec_success(self, db_mock_class):
+    def test_exec_success(self, db_mock_class) -> None:
         """
         Test the execute function in case where the run is successful.
         """
@@ -2710,7 +2710,7 @@ class TestDatabricksRunNowOperator:
         assert op.run_id == RUN_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_exec_failure(self, db_mock_class):
+    def test_exec_failure(self, db_mock_class) -> None:
         """
         Test the execute function in case where the run failed.
         """
@@ -2744,7 +2744,7 @@ class TestDatabricksRunNowOperator:
         assert op.run_id == RUN_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_exec_failure_with_message(self, db_mock_class):
+    def test_exec_failure_with_message(self, db_mock_class) -> None:
         """
         Test the execute function in case where the run failed.
         """
@@ -2800,7 +2800,7 @@ class TestDatabricksRunNowOperator:
         assert op.run_id == RUN_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_exec_multiple_failures_with_message(self, db_mock_class):
+    def test_exec_multiple_failures_with_message(self, db_mock_class) -> None:
         """
         Test the execute function in case where the run failed.
         """
@@ -2870,7 +2870,7 @@ class TestDatabricksRunNowOperator:
         assert op.run_id == RUN_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_on_kill(self, db_mock_class):
+    def test_on_kill(self, db_mock_class) -> None:
         run = {"notebook_params": NOTEBOOK_PARAMS, "notebook_task": NOTEBOOK_TASK, "jar_params": JAR_PARAMS}
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_id=JOB_ID, json=run)
         db_mock = db_mock_class.return_value
@@ -2880,7 +2880,7 @@ class TestDatabricksRunNowOperator:
         db_mock.cancel_run.assert_called_once_with(RUN_ID)
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_wait_for_termination(self, db_mock_class):
+    def test_wait_for_termination(self, db_mock_class) -> None:
         run = {"notebook_params": NOTEBOOK_PARAMS, "notebook_task": NOTEBOOK_TASK, "jar_params": JAR_PARAMS}
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_id=JOB_ID, json=run, durable=False)
         db_mock = db_mock_class.return_value
@@ -2912,7 +2912,7 @@ class TestDatabricksRunNowOperator:
         db_mock.get_run.assert_called_once_with(RUN_ID)
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_no_wait_for_termination(self, db_mock_class):
+    def test_no_wait_for_termination(self, db_mock_class) -> None:
         run = {"notebook_params": NOTEBOOK_PARAMS, "notebook_task": NOTEBOOK_TASK, "jar_params": JAR_PARAMS}
         op = DatabricksRunNowOperator(
             task_id=TASK_ID, job_id=JOB_ID, wait_for_termination=False, json=run, durable=False
@@ -2944,7 +2944,7 @@ class TestDatabricksRunNowOperator:
         db_mock.get_run_page_url.assert_called_once_with(RUN_ID)
         db_mock.get_run.assert_not_called()
 
-    def test_outlets_warn_when_not_waiting(self, caplog):
+    def test_outlets_warn_when_not_waiting(self, caplog) -> None:
         DatabricksRunNowOperator(
             task_id=TASK_ID,
             job_id=JOB_ID,
@@ -2957,7 +2957,7 @@ class TestDatabricksRunNowOperator:
             "will be emitted when the Databricks run is submitted, not when the table is refreshed."
         ) in caplog.text
 
-    def test_empty_outlets_do_not_warn(self, caplog):
+    def test_empty_outlets_do_not_warn(self, caplog) -> None:
         op = DatabricksRunNowOperator(
             task_id=TASK_ID,
             job_id=JOB_ID,
@@ -2968,7 +2968,7 @@ class TestDatabricksRunNowOperator:
         assert op.outlets == []
         assert "`outlets` are set with `wait_for_termination=False`" not in caplog.text
 
-    def test_outlets_do_not_warn_when_waiting(self, caplog):
+    def test_outlets_do_not_warn_when_waiting(self, caplog) -> None:
         DatabricksRunNowOperator(
             task_id=TASK_ID,
             job_id=JOB_ID,
@@ -2979,7 +2979,7 @@ class TestDatabricksRunNowOperator:
         assert "`outlets` are set with `wait_for_termination=False`" not in caplog.text
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_init_exception_with_job_name_and_job_id(self, db_mock_class):
+    def test_init_exception_with_job_name_and_job_id(self, db_mock_class) -> None:
         exception_message = "Argument 'job_name' is not allowed with argument 'job_id'"
 
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_id=JOB_ID, job_name=JOB_NAME, durable=False)
@@ -2999,7 +2999,7 @@ class TestDatabricksRunNowOperator:
         db_mock_class.assert_not_called()
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_exec_exception_with_rendered_job_name_and_job_id(self, db_mock_class):
+    def test_exec_exception_with_rendered_job_name_and_job_id(self, db_mock_class) -> None:
         op = DatabricksRunNowOperator(
             durable=False,
             task_id=TASK_ID,
@@ -3014,7 +3014,7 @@ class TestDatabricksRunNowOperator:
         db_mock_class.assert_not_called()
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_exec_with_job_name(self, db_mock_class):
+    def test_exec_with_job_name(self, db_mock_class) -> None:
         run = {"notebook_params": NOTEBOOK_PARAMS, "notebook_task": NOTEBOOK_TASK, "jar_params": JAR_PARAMS}
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_name=JOB_NAME, json=run, durable=False)
         db_mock = db_mock_class.return_value
@@ -3047,7 +3047,7 @@ class TestDatabricksRunNowOperator:
         assert op.run_id == RUN_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_exec_failure_if_job_id_not_found(self, db_mock_class):
+    def test_exec_failure_if_job_id_not_found(self, db_mock_class) -> None:
         run = {"notebook_params": NOTEBOOK_PARAMS, "notebook_task": NOTEBOOK_TASK, "jar_params": JAR_PARAMS}
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_name=JOB_NAME, json=run, durable=False)
         db_mock = db_mock_class.return_value
@@ -3060,7 +3060,7 @@ class TestDatabricksRunNowOperator:
         db_mock.find_job_id_by_name.assert_called_once_with(JOB_NAME)
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_cancel_previous_runs(self, db_mock_class):
+    def test_cancel_previous_runs(self, db_mock_class) -> None:
         run = {"notebook_params": NOTEBOOK_PARAMS, "notebook_task": NOTEBOOK_TASK, "jar_params": JAR_PARAMS}
         op = DatabricksRunNowOperator(
             durable=False,
@@ -3099,7 +3099,7 @@ class TestDatabricksRunNowOperator:
         db_mock.get_run.assert_not_called()
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_no_cancel_previous_runs(self, db_mock_class):
+    def test_no_cancel_previous_runs(self, db_mock_class) -> None:
         run = {"notebook_params": NOTEBOOK_PARAMS, "notebook_task": NOTEBOOK_TASK, "jar_params": JAR_PARAMS}
         op = DatabricksRunNowOperator(
             durable=False,
@@ -3138,7 +3138,7 @@ class TestDatabricksRunNowOperator:
         db_mock.get_run.assert_not_called()
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_cancel_previous_runs_without_job_id_raises(self, db_mock_class):
+    def test_cancel_previous_runs_without_job_id_raises(self, db_mock_class) -> None:
         run = {
             "notebook_params": NOTEBOOK_PARAMS,
             "notebook_task": NOTEBOOK_TASK,
@@ -3173,7 +3173,7 @@ class TestDatabricksRunNowOperator:
         assert db_mock.run_now.mock_calls == []
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_execute_task_deferred(self, db_mock_class):
+    def test_execute_task_deferred(self, db_mock_class) -> None:
         """
         Test the execute function in case where the run is successful.
         """
@@ -3209,7 +3209,7 @@ class TestDatabricksRunNowOperator:
         db_mock.get_run_page_url.assert_called_once_with(RUN_ID)
         assert op.run_id == RUN_ID
 
-    def test_execute_complete_success(self):
+    def test_execute_complete_success(self) -> None:
         """
         Test `execute_complete` function in case the Trigger has returned a successful completion event.
         """
@@ -3226,7 +3226,7 @@ class TestDatabricksRunNowOperator:
         assert op.execute_complete(context=None, event=event) is None
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_execute_complete_failure(self, db_mock_class):
+    def test_execute_complete_failure(self, db_mock_class) -> None:
         """
         Test `execute_complete` function in case the Trigger has returned a failure completion event.
         """
@@ -3386,7 +3386,7 @@ class TestDatabricksRunNowOperator:
         mock_handle_deferrable_databricks_operator_execution.assert_called_once()
         mock_handle_is_repair_reason_match_exist.assert_not_called()
 
-    def test_execute_complete_incorrect_event_validation_failure(self):
+    def test_execute_complete_incorrect_event_validation_failure(self) -> None:
         event = {"event_id": "no such column"}
         op = DatabricksRunNowOperator(deferrable=True, task_id=TASK_ID, job_id=JOB_ID)
         with pytest.raises(AirflowException):
@@ -3461,7 +3461,7 @@ class TestDatabricksRunNowOperator:
         assert not mock_defer.called
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_run_now_injects_airflow_params_when_job_parameters_missing(self, db_mock_class):
+    def test_run_now_injects_airflow_params_when_job_parameters_missing(self, db_mock_class) -> None:
         """
         When ``job_parameters`` is not set in ``json`` and the operator's ``params`` dict is
         non-empty, the operator's ``params`` should be forwarded as ``job_parameters``
@@ -3483,7 +3483,7 @@ class TestDatabricksRunNowOperator:
         assert actual["job_parameters"] == {"env": "prod", "batch_size": 100}
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_run_now_does_not_override_existing_job_parameters(self, db_mock_class):
+    def test_run_now_does_not_override_existing_job_parameters(self, db_mock_class) -> None:
         """
         When ``job_parameters`` is already set in ``json``, the operator's ``params`` should
         not override it.
@@ -3599,7 +3599,7 @@ class TestDatabricksRunNowOperatorDurable:
         return ctx
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_persists_run_id_to_task_state_store_on_fresh_submit(self, db_mock_class):
+    def test_persists_run_id_to_task_state_store_on_fresh_submit(self, db_mock_class) -> None:
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_id=JOB_ID)
         db_mock = db_mock_class.return_value
         db_mock.run_now.return_value = RUN_ID
@@ -3614,7 +3614,7 @@ class TestDatabricksRunNowOperatorDurable:
         assert op.run_id == RUN_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_reconnects_to_active_run_without_resubmitting(self, db_mock_class):
+    def test_reconnects_to_active_run_without_resubmitting(self, db_mock_class) -> None:
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_id=JOB_ID)
         db_mock = db_mock_class.return_value
         # status check sees the stored run still RUNNING, the poll then sees it finish.
@@ -3629,7 +3629,7 @@ class TestDatabricksRunNowOperatorDurable:
         assert op.run_id == RUN_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_reconnects_to_blocked_run_without_resubmitting(self, db_mock_class):
+    def test_reconnects_to_blocked_run_without_resubmitting(self, db_mock_class) -> None:
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_id=JOB_ID)
         db_mock = db_mock_class.return_value
         # A gated run sits in BLOCKED; the durable retry must reconnect and wait, not resubmit.
@@ -3644,7 +3644,7 @@ class TestDatabricksRunNowOperatorDurable:
         assert op.run_id == RUN_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_reconnect_with_job_name_resolves_job_id_for_repair(self, db_mock_class):
+    def test_reconnect_with_job_name_resolves_job_id_for_repair(self, db_mock_class) -> None:
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_name=JOB_NAME)
         db_mock = db_mock_class.return_value
         db_mock.find_job_id_by_name.return_value = JOB_ID
@@ -3663,7 +3663,7 @@ class TestDatabricksRunNowOperatorDurable:
 
     @mock.patch("airflow.providers.databricks.operators.databricks._handle_databricks_operator_execution")
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_already_succeeded_pushes_xcoms_without_polling(self, db_mock_class, mock_poll):
+    def test_already_succeeded_pushes_xcoms_without_polling(self, db_mock_class, mock_poll) -> None:
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_id=JOB_ID)
         db_mock = db_mock_class.return_value
         db_mock.get_run = make_run_with_state_mock("TERMINATED", "SUCCESS")
@@ -3683,7 +3683,7 @@ class TestDatabricksRunNowOperatorDurable:
         assert op.run_id == RUN_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_fresh_submit_pushes_run_xcoms_exactly_once(self, db_mock_class):
+    def test_fresh_submit_pushes_run_xcoms_exactly_once(self, db_mock_class) -> None:
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_id=JOB_ID)
         db_mock = db_mock_class.return_value
         db_mock.run_now.return_value = RUN_ID
@@ -3700,7 +3700,7 @@ class TestDatabricksRunNowOperatorDurable:
         db_mock.get_run_page_url.assert_called_once_with(RUN_ID)
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_resubmits_failed_stored_run_when_resume_on_retry_is_off(self, db_mock_class):
+    def test_resubmits_failed_stored_run_when_resume_on_retry_is_off(self, db_mock_class) -> None:
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_id=JOB_ID, resume_on_retry=False)
         db_mock = db_mock_class.return_value
         db_mock.run_now.return_value = RUN_ID
@@ -3739,7 +3739,7 @@ class TestDatabricksRunNowOperatorDurable:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_5_PLUS, reason="resume_failed_job requires Airflow 3.5+")
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_repairs_stored_failed_run_instead_of_resubmitting(self, db_mock_class):
+    def test_repairs_stored_failed_run_instead_of_resubmitting(self, db_mock_class) -> None:
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_id=JOB_ID)
         db_mock = db_mock_class.return_value
         db_mock.get_run.side_effect = [
@@ -3773,7 +3773,7 @@ class TestDatabricksRunNowOperatorDurable:
         ],
     )
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_repairs_only_failed_timed_out_or_canceled_runs(self, db_mock_class, status, repaired):
+    def test_repairs_only_failed_timed_out_or_canceled_runs(self, db_mock_class, status, repaired) -> None:
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_id=JOB_ID)
         db_mock = db_mock_class.return_value
         db_mock.get_latest_repair_id.return_value = None
@@ -3785,7 +3785,7 @@ class TestDatabricksRunNowOperatorDurable:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_5_PLUS, reason="resume_failed_job requires Airflow 3.5+")
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_on_kill_cancels_run_whose_repair_reply_was_lost(self, db_mock_class):
+    def test_on_kill_cancels_run_whose_repair_reply_was_lost(self, db_mock_class) -> None:
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_id=JOB_ID)
         db_mock = db_mock_class.return_value
         db_mock.get_latest_repair_id.return_value = None
@@ -3799,7 +3799,7 @@ class TestDatabricksRunNowOperatorDurable:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_5_PLUS, reason="resume_failed_job requires Airflow 3.5+")
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_repair_request_carries_latest_repair_id_and_job_parameters(self, db_mock_class):
+    def test_repair_request_carries_latest_repair_id_and_job_parameters(self, db_mock_class) -> None:
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_id=JOB_ID, job_parameters={"region": "eu"})
         db_mock = db_mock_class.return_value
         db_mock.get_run.side_effect = [
@@ -3850,7 +3850,7 @@ class TestDatabricksRunNowOperatorDurable:
         db_mock.run_now.assert_not_called()
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_resubmits_when_failure_does_not_match_repair_reason(self, db_mock_class):
+    def test_resubmits_when_failure_does_not_match_repair_reason(self, db_mock_class) -> None:
         op = DatabricksRunNowOperator(
             task_id=TASK_ID,
             job_id=JOB_ID,
@@ -3892,7 +3892,7 @@ class TestDatabricksRunNowOperatorDurable:
         db_mock.run_now.assert_called_once()
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_resubmits_when_stored_run_no_longer_exists(self, db_mock_class):
+    def test_resubmits_when_stored_run_no_longer_exists(self, db_mock_class) -> None:
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_id=JOB_ID)
         db_mock = db_mock_class.return_value
         db_mock.run_now.return_value = RUN_ID
@@ -3911,7 +3911,7 @@ class TestDatabricksRunNowOperatorDurable:
         assert op.run_id == RUN_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_does_not_resubmit_when_the_stored_run_id_is_rejected_as_malformed(self, db_mock_class):
+    def test_does_not_resubmit_when_the_stored_run_id_is_rejected_as_malformed(self, db_mock_class) -> None:
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_id=JOB_ID)
         db_mock = db_mock_class.return_value
         db_mock.get_run.side_effect = make_api_error(
@@ -3926,7 +3926,7 @@ class TestDatabricksRunNowOperatorDurable:
         db_mock.run_now.assert_not_called()
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_durable_false_never_touches_task_state_store(self, db_mock_class):
+    def test_durable_false_never_touches_task_state_store(self, db_mock_class) -> None:
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_id=JOB_ID, durable=False)
         db_mock = db_mock_class.return_value
         db_mock.run_now.return_value = RUN_ID
@@ -3940,7 +3940,7 @@ class TestDatabricksRunNowOperatorDurable:
         assert get_non_reserved_task_state_writes(task_store) == []
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_durable_true_submits_fresh_missing_task_state_store(self, db_mock_class):
+    def test_durable_true_submits_fresh_missing_task_state_store(self, db_mock_class) -> None:
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_id=JOB_ID)
         db_mock = db_mock_class.return_value
         db_mock.run_now.return_value = RUN_ID
@@ -3952,7 +3952,7 @@ class TestDatabricksRunNowOperatorDurable:
         assert op.run_id == RUN_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_get_job_status_encodes_life_cycle_and_result(self, db_mock_class):
+    def test_get_job_status_encodes_life_cycle_and_result(self, db_mock_class) -> None:
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_id=JOB_ID)
         db_mock = db_mock_class.return_value
         db_mock.get_run.return_value = make_run_state("TERMINATED", "SUCCESS")
@@ -3975,7 +3975,7 @@ class TestDatabricksRunNowOperatorDurable:
             ("NOT_FOUND:", False),
         ],
     )
-    def test_is_job_active(self, status, expected):
+    def test_is_job_active(self, status, expected) -> None:
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_id=JOB_ID)
         assert op.is_job_active(status) is expected
 
@@ -3988,18 +3988,18 @@ class TestDatabricksRunNowOperatorDurable:
             ("SKIPPED:", False),
         ],
     )
-    def test_is_job_succeeded(self, status, expected):
+    def test_is_job_succeeded(self, status, expected) -> None:
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_id=JOB_ID)
         assert op.is_job_succeeded(status) is expected
 
-    def test_default_args_durable_reaches_operator(self):
+    def test_default_args_durable_reaches_operator(self) -> None:
         op = DatabricksRunNowOperator(task_id=TASK_ID, job_id=JOB_ID, default_args={"durable": False})
         assert op.durable is False
 
 
 class TestDatabricksSQLStatementsOperator:
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook", autospec=True)
-    def test_execute_renders_statement_and_parameters(self, mock_hook):
+    def test_execute_renders_statement_and_parameters(self, mock_hook) -> None:
         op = DatabricksSQLStatementsOperator(
             task_id=TASK_ID,
             statement="SELECT {{ params.expression }} WHERE event_date = :event_date",
@@ -4023,7 +4023,7 @@ class TestDatabricksSQLStatementsOperator:
             }
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         """
         Test the initializer.
         """
@@ -4035,7 +4035,7 @@ class TestDatabricksSQLStatementsOperator:
         assert op.warehouse_id == WAREHOUSE_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_exec_success(self, db_mock_class):
+    def test_exec_success(self, db_mock_class) -> None:
         """
         Test the execute function in case where the statement is successful.
         """
@@ -4068,7 +4068,7 @@ class TestDatabricksSQLStatementsOperator:
         assert op.statement_id == STATEMENT_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_exec_failure(self, db_mock_class):
+    def test_exec_failure(self, db_mock_class) -> None:
         """
         Test the execute function in case where the statement failed.
         """
@@ -4095,7 +4095,7 @@ class TestDatabricksSQLStatementsOperator:
         assert op.statement_id == STATEMENT_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_on_kill(self, db_mock_class):
+    def test_on_kill(self, db_mock_class) -> None:
         op = DatabricksSQLStatementsOperator(
             task_id=TASK_ID, statement="select * from test.test;", warehouse_id=WAREHOUSE_ID
         )
@@ -4107,14 +4107,14 @@ class TestDatabricksSQLStatementsOperator:
         db_mock.cancel_sql_statement.assert_called_once_with(STATEMENT_ID)
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_wait_for_termination_is_default(self, db_mock_class):
+    def test_wait_for_termination_is_default(self, db_mock_class) -> None:
         op = DatabricksSQLStatementsOperator(
             task_id=TASK_ID, statement="select * from test.test;", warehouse_id=WAREHOUSE_ID
         )
 
         assert op.wait_for_termination
 
-    def test_outlets_warn_when_not_waiting(self, caplog):
+    def test_outlets_warn_when_not_waiting(self, caplog) -> None:
         DatabricksSQLStatementsOperator(
             task_id=TASK_ID,
             statement="select * from test.test;",
@@ -4128,7 +4128,7 @@ class TestDatabricksSQLStatementsOperator:
             "will be emitted when the SQL statement is submitted, not when the table is refreshed."
         ) in caplog.text
 
-    def test_empty_outlets_do_not_warn(self, caplog):
+    def test_empty_outlets_do_not_warn(self, caplog) -> None:
         op = DatabricksSQLStatementsOperator(
             task_id=TASK_ID,
             statement="select * from test.test;",
@@ -4140,7 +4140,7 @@ class TestDatabricksSQLStatementsOperator:
         assert op.outlets == []
         assert "`outlets` are set with `wait_for_termination=False`" not in caplog.text
 
-    def test_outlets_do_not_warn_when_waiting(self, caplog):
+    def test_outlets_do_not_warn_when_waiting(self, caplog) -> None:
         DatabricksSQLStatementsOperator(
             task_id=TASK_ID,
             statement="select * from test.test;",
@@ -4152,7 +4152,7 @@ class TestDatabricksSQLStatementsOperator:
         assert "`outlets` are set with `wait_for_termination=False`" not in caplog.text
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_no_wait_for_termination(self, db_mock_class):
+    def test_no_wait_for_termination(self, db_mock_class) -> None:
         op = DatabricksSQLStatementsOperator(
             task_id=TASK_ID,
             statement="select * from test.test;",
@@ -4168,7 +4168,7 @@ class TestDatabricksSQLStatementsOperator:
         db_mock.get_sql_statement_state.assert_not_called()
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_execute_task_deferred(self, db_mock_class):
+    def test_execute_task_deferred(self, db_mock_class) -> None:
         op = DatabricksSQLStatementsOperator(
             task_id=TASK_ID,
             statement="select * from test.test;",
@@ -4183,7 +4183,7 @@ class TestDatabricksSQLStatementsOperator:
         assert isinstance(exc.value.trigger, DatabricksSQLStatementExecutionTrigger)
         assert exc.value.method_name == "execute_complete"
 
-    def test_execute_complete_success(self):
+    def test_execute_complete_success(self) -> None:
         """
         Test `execute_complete` function in case the Trigger has returned a successful completion event.
         """
@@ -4202,7 +4202,7 @@ class TestDatabricksSQLStatementsOperator:
         assert op.execute_complete(context=None, event=event) is None
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_execute_complete_failure(self, db_mock_class):
+    def test_execute_complete_failure(self, db_mock_class) -> None:
         """
         Test `execute_complete` function in case the Trigger has returned a failure completion event.
         """
@@ -4223,7 +4223,7 @@ class TestDatabricksSQLStatementsOperator:
         with pytest.raises(AirflowException, match="^SQL Statement execution failed with terminal state: .*"):
             op.execute_complete(context=None, event=event)
 
-    def test_execute_complete_sets_statement_id(self):
+    def test_execute_complete_sets_statement_id(self) -> None:
         """
         Test `execute_complete` function is setting statement_id as operator attribute.
         """
@@ -4244,7 +4244,7 @@ class TestDatabricksSQLStatementsOperator:
         assert op.statement_id == STATEMENT_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_get_openlineage_facets(self, db_mock_class):
+    def test_get_openlineage_facets(self, db_mock_class) -> None:
         query = "insert into dest_schema.dest_table select * from source_schema.source_table"
         op = DatabricksSQLStatementsOperator(task_id=TASK_ID, statement=query, warehouse_id=WAREHOUSE_ID)
         db_mock = db_mock_class.return_value
@@ -4262,7 +4262,7 @@ class TestDatabricksSQLStatementsOperator:
         assert result.job_facets == {"sql": SQLJobFacet(query=query)}
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_get_openlineage_facets_with_parametrized_query(self, db_mock_class):
+    def test_get_openlineage_facets_with_parametrized_query(self, db_mock_class) -> None:
         query = "insert into dest_schema.:dest select * from source_schema.:src"
         filled_query = "insert into dest_schema.dest_table select * from source_schema.source_table"
         op = DatabricksSQLStatementsOperator(
@@ -4286,7 +4286,7 @@ class TestDatabricksSQLStatementsOperator:
         assert result.job_facets == {"sql": SQLJobFacet(query=filled_query)}
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_get_openlineage_facets_with_default_catalog_and_schema(self, db_mock_class):
+    def test_get_openlineage_facets_with_default_catalog_and_schema(self, db_mock_class) -> None:
         query = "insert into dest_cat.dest_schema.dest_table select * from source_table"
         op = DatabricksSQLStatementsOperator(
             task_id=TASK_ID,
@@ -4314,7 +4314,7 @@ class TestDatabricksSQLStatementsOperator:
         assert result.job_facets == {"sql": SQLJobFacet(query=query)}
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_get_openlineage_facets_without_statement_id(self, db_mock_class):
+    def test_get_openlineage_facets_without_statement_id(self, db_mock_class) -> None:
         """Test missing statement_id, even though that should not happen."""
         query = "insert into dest_cat.dest_schema.dest_table select * from source_table"
         op = DatabricksSQLStatementsOperator(
@@ -4343,7 +4343,7 @@ class TestDatabricksSQLStatementsOperator:
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
     @mock.patch("airflow.providers.openlineage.sqlparser.SQLParser")
-    def test_get_openlineage_facets_with_sql_parser_error(self, mock_sql_parser, db_mock_class):
+    def test_get_openlineage_facets_with_sql_parser_error(self, mock_sql_parser, db_mock_class) -> None:
         def raise_func():
             raise ValueError("sql parsing error")
 
@@ -4372,17 +4372,17 @@ class TestDatabricksSQLStatementsOperator:
         }
         assert result.job_facets == {"sql": SQLJobFacet(query="normalized" + query)}
 
-    def test_query_tags_defaults(self):
+    def test_query_tags_defaults(self) -> None:
         op = DatabricksSQLStatementsOperator(
             task_id=TASK_ID, statement="select * from test.test;", warehouse_id=WAREHOUSE_ID
         )
         assert op.query_tags == {}
         assert op.include_airflow_query_tags is True
 
-    def test_query_tags_in_template_fields(self):
+    def test_query_tags_in_template_fields(self) -> None:
         assert "query_tags" in DatabricksSQLStatementsOperator.template_fields
 
-    def test_query_tags_stored(self):
+    def test_query_tags_stored(self) -> None:
         op = DatabricksSQLStatementsOperator(
             task_id=TASK_ID,
             statement="select * from test.test;",
@@ -4392,7 +4392,7 @@ class TestDatabricksSQLStatementsOperator:
         assert op.query_tags == {"env": "prod"}
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_execute_passes_query_tags_to_post_sql_statement(self, db_mock_class):
+    def test_execute_passes_query_tags_to_post_sql_statement(self, db_mock_class) -> None:
         db_mock = db_mock_class.return_value
         db_mock.post_sql_statement.return_value = STATEMENT_ID
 
@@ -4409,7 +4409,7 @@ class TestDatabricksSQLStatementsOperator:
         assert posted_json["query_tags"] == [{"key": "team", "value": "data"}]
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_execute_omits_query_tags_when_none(self, db_mock_class):
+    def test_execute_omits_query_tags_when_none(self, db_mock_class) -> None:
         db_mock = db_mock_class.return_value
         db_mock.post_sql_statement.return_value = STATEMENT_ID
 
@@ -4425,7 +4425,7 @@ class TestDatabricksSQLStatementsOperator:
         assert "query_tags" not in posted_json
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_execute_includes_airflow_query_tags(self, db_mock_class):
+    def test_execute_includes_airflow_query_tags(self, db_mock_class) -> None:
         db_mock = db_mock_class.return_value
         db_mock.post_sql_statement.return_value = STATEMENT_ID
 
@@ -4450,7 +4450,7 @@ class TestDatabricksSQLStatementsOperator:
         assert "custom" in tag_keys
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_custom_query_tags_override_airflow_tags(self, db_mock_class):
+    def test_custom_query_tags_override_airflow_tags(self, db_mock_class) -> None:
         db_mock = db_mock_class.return_value
         db_mock.post_sql_statement.return_value = STATEMENT_ID
 
@@ -4475,7 +4475,7 @@ class TestDatabricksSQLStatementsOperator:
 
 
 class TestDatabricksNotebookOperator:
-    def test_is_instance_of_databricks_task_base_operator(self):
+    def test_is_instance_of_databricks_task_base_operator(self) -> None:
         operator = DatabricksNotebookOperator(
             task_id="test_task",
             notebook_path="test_path",
@@ -4486,7 +4486,7 @@ class TestDatabricksNotebookOperator:
         assert isinstance(operator, DatabricksTaskBaseOperator)
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_execute_with_wait_for_termination(self, _):
+    def test_execute_with_wait_for_termination(self, _) -> None:
         operator = DatabricksNotebookOperator(
             task_id="test_task",
             notebook_path="test_path",
@@ -4503,7 +4503,7 @@ class TestDatabricksNotebookOperator:
         operator.monitor_databricks_job.assert_called_once()
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_execute_without_wait_for_termination(self, _):
+    def test_execute_without_wait_for_termination(self, _) -> None:
         operator = DatabricksNotebookOperator(
             task_id="test_task",
             notebook_path="test_path",
@@ -4524,7 +4524,7 @@ class TestDatabricksNotebookOperator:
     @mock.patch(
         "airflow.providers.databricks.operators.databricks.DatabricksNotebookOperator._get_current_databricks_task"
     )
-    def test_execute_with_deferrable(self, mock_get_current_task, mock_databricks_hook):
+    def test_execute_with_deferrable(self, mock_get_current_task, mock_databricks_hook) -> None:
         mock_databricks_hook.return_value.get_run.return_value = {
             "state": {"life_cycle_state": "PENDING"},
             "run_page_url": "test_url",
@@ -4550,7 +4550,7 @@ class TestDatabricksNotebookOperator:
         assert exec_info.value.trigger.databricks_task_key is None
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_execute_standalone_with_retries_defers_on_submit_run(self, mock_databricks_hook):
+    def test_execute_standalone_with_retries_defers_on_submit_run(self, mock_databricks_hook) -> None:
         # A standalone operator with native retries follows its own submit run to a terminal state,
         # so the defer targets that run directly (no per-task workflow context).
         mock_databricks_hook.return_value.get_run.return_value = {
@@ -4697,7 +4697,7 @@ class TestDatabricksNotebookOperator:
     @mock.patch(
         "airflow.providers.databricks.operators.databricks.DatabricksNotebookOperator._get_current_databricks_task"
     )
-    def test_monitor_databricks_job_failed(self, mock_get_current_task, mock_databricks_hook):
+    def test_monitor_databricks_job_failed(self, mock_get_current_task, mock_databricks_hook) -> None:
         mock_databricks_hook.return_value.get_run.return_value = {
             "state": {"life_cycle_state": "TERMINATED", "result_state": "FAILED", "state_message": "FAILURE"},
             "run_page_url": "test_url",
@@ -4969,7 +4969,7 @@ class TestDatabricksNotebookOperator:
             ),
         ],
     )
-    def test_retry_params_render_from_templates(self, operator):
+    def test_retry_params_render_from_templates(self, operator) -> None:
         """Retry fields are templatable: Jinja values render and coerce to typed retry settings.
 
         Guards the ``template_fields`` membership on both subclasses (which keep separate tuples):
@@ -4991,7 +4991,7 @@ class TestDatabricksNotebookOperator:
         }
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_launch_notebook_job(self, mock_databricks_hook):
+    def test_launch_notebook_job(self, mock_databricks_hook) -> None:
         operator = DatabricksNotebookOperator(
             task_id="test_task",
             notebook_path="test_path",
@@ -5005,7 +5005,7 @@ class TestDatabricksNotebookOperator:
 
         assert run_id == 12345
 
-    def test_both_new_and_existing_cluster_set(self):
+    def test_both_new_and_existing_cluster_set(self) -> None:
         operator = DatabricksNotebookOperator(
             task_id="test_task",
             notebook_path="test_path",
@@ -5019,7 +5019,7 @@ class TestDatabricksNotebookOperator:
         ):
             operator._get_run_json()
 
-    def test_both_new_and_existing_cluster_unset(self):
+    def test_both_new_and_existing_cluster_unset(self) -> None:
         operator = DatabricksNotebookOperator(
             task_id="test_task",
             notebook_path="test_path",
@@ -5029,7 +5029,7 @@ class TestDatabricksNotebookOperator:
         with pytest.raises(ValueError, match="Must specify either existing_cluster_id or new_cluster."):
             operator._get_run_json()
 
-    def test_job_runs_forever_by_default(self):
+    def test_job_runs_forever_by_default(self) -> None:
         operator = DatabricksNotebookOperator(
             task_id="test_task",
             notebook_path="test_path",
@@ -5041,7 +5041,7 @@ class TestDatabricksNotebookOperator:
         assert operator.execution_timeout is None
         assert run_json["timeout_seconds"] == 0
 
-    def test_zero_execution_timeout_raises_error(self):
+    def test_zero_execution_timeout_raises_error(self) -> None:
         operator = DatabricksNotebookOperator(
             task_id="test_task",
             notebook_path="test_path",
@@ -5057,7 +5057,7 @@ class TestDatabricksNotebookOperator:
         ):
             operator._get_run_json()
 
-    def test_extend_workflow_notebook_packages(self):
+    def test_extend_workflow_notebook_packages(self) -> None:
         """Test that the operator can extend the notebook packages of a Databricks workflow task group."""
         databricks_workflow_task_group = MagicMock()
         databricks_workflow_task_group.notebook_packages = [
@@ -5083,7 +5083,7 @@ class TestDatabricksNotebookOperator:
             {"pypi": {"package": "pandas"}},
         ]
 
-    def test_convert_to_databricks_workflow_task(self):
+    def test_convert_to_databricks_workflow_task(self) -> None:
         """Test that the operator can convert itself to a Databricks workflow task."""
         dag = DAG(dag_id="example_dag", schedule=None, start_date=datetime.now())
         operator = DatabricksNotebookOperator(
@@ -5153,7 +5153,7 @@ class TestDatabricksNotebookOperator:
             ({"retry_on_timeout": False}, {"retry_on_timeout": False}),
         ],
     )
-    def test_get_run_json_retry_settings(self, retry_kwargs, expected):
+    def test_get_run_json_retry_settings(self, retry_kwargs, expected) -> None:
         """Retry settings are added to the submitted task only when explicitly provided.
 
         They must live inside ``tasks[0]`` (a Databricks ``SubmitTask``); at the top level of a
@@ -5181,7 +5181,7 @@ class TestDatabricksNotebookOperator:
             else:
                 assert key not in task
 
-    def test_get_run_json_without_retries_uses_legacy_top_level_shape(self):
+    def test_get_run_json_without_retries_uses_legacy_top_level_shape(self) -> None:
         """Without native retries the payload is the legacy single-task runs/submit shape (unchanged)."""
         operator = DatabricksNotebookOperator(
             task_id="test_task",
@@ -5197,7 +5197,7 @@ class TestDatabricksNotebookOperator:
         # No reshape into the multi-task form when retries are not configured.
         assert "tasks" not in run_json
 
-    def test_convert_to_databricks_workflow_task_includes_retry_settings(self):
+    def test_convert_to_databricks_workflow_task_includes_retry_settings(self) -> None:
         """Retry settings provided to the operator are included in the workflow task JSON."""
         dag = DAG(dag_id="example_dag", schedule=None, start_date=DEFAULT_DATE)
         operator = DatabricksNotebookOperator(
@@ -5259,7 +5259,7 @@ class TestDatabricksNotebookOperator:
 
         assert task_json["run_if"] == expected_run_if
 
-    def test_convert_to_databricks_workflow_task_default_trigger_rule_no_run_if(self):
+    def test_convert_to_databricks_workflow_task_default_trigger_rule_no_run_if(self) -> None:
         """Test that the default trigger_rule (all_success) does not add run_if to the task JSON."""
         dag = DAG(dag_id="example_dag", schedule=None, start_date=datetime.now())
         operator = DatabricksNotebookOperator(
@@ -5281,7 +5281,7 @@ class TestDatabricksNotebookOperator:
 
         assert "run_if" not in task_json
 
-    def test_convert_to_databricks_workflow_task_no_task_group(self):
+    def test_convert_to_databricks_workflow_task_no_task_group(self) -> None:
         """Test that an error is raised if the operator is not in a TaskGroup."""
         operator = DatabricksNotebookOperator(
             notebook_path="/path/to/notebook",
@@ -5302,7 +5302,7 @@ class TestDatabricksNotebookOperator:
         ):
             operator._convert_to_databricks_workflow_task(relevant_upstreams, task_dict)
 
-    def test_convert_to_databricks_workflow_task_cluster_conflict(self):
+    def test_convert_to_databricks_workflow_task_cluster_conflict(self) -> None:
         """Test that an error is raised if both `existing_cluster_id` and `job_cluster_key` are set."""
         operator = DatabricksNotebookOperator(
             notebook_path="/path/to/notebook",
@@ -5328,7 +5328,7 @@ class TestDatabricksNotebookOperator:
 
 
 class TestDatabricksTaskOperator:
-    def test_is_instance_of_databricks_task_base_operator(self):
+    def test_is_instance_of_databricks_task_base_operator(self) -> None:
         task_config = {
             "sql_task": {
                 "query": {
@@ -5345,7 +5345,7 @@ class TestDatabricksTaskOperator:
 
         assert isinstance(operator, DatabricksTaskBaseOperator)
 
-    def test_get_task_base_json(self):
+    def test_get_task_base_json(self) -> None:
         task_config = {
             "sql_task": {
                 "query": {
@@ -5364,7 +5364,7 @@ class TestDatabricksTaskOperator:
         assert operator.task_config == task_config
         assert task_base_json == task_config
 
-    def test_get_run_json_operator_task_key_wins_over_task_config(self):
+    def test_get_run_json_operator_task_key_wins_over_task_config(self) -> None:
         """A task_key in task_config must not shadow the operator-managed key used for monitoring.
 
         The operator only injects its own task_key in the reshaped (native-retry) payload, where
@@ -5380,7 +5380,7 @@ class TestDatabricksTaskOperator:
         task = operator._get_run_json()["tasks"][0]
         assert task["task_key"] == operator.databricks_task_key
 
-    def test_convert_to_databricks_workflow_task_includes_task_config_retry_settings(self):
+    def test_convert_to_databricks_workflow_task_includes_task_config_retry_settings(self) -> None:
         """Retry settings supplied via task_config surface in the workflow task JSON."""
         dag = DAG(dag_id="example_dag", schedule=None, start_date=DEFAULT_DATE)
         operator = DatabricksTaskOperator(
@@ -5402,7 +5402,7 @@ class TestDatabricksTaskOperator:
         assert task_json["min_retry_interval_millis"] == 1000
         assert task_json["retry_on_timeout"] is True
 
-    def test_convert_to_databricks_workflow_task_operator_retry_overrides_task_config(self):
+    def test_convert_to_databricks_workflow_task_operator_retry_overrides_task_config(self) -> None:
         """An operator-level retry value overrides the task_config value in the workflow task JSON."""
         dag = DAG(dag_id="example_dag", schedule=None, start_date=DEFAULT_DATE)
         operator = DatabricksTaskOperator(
@@ -5427,7 +5427,7 @@ class TestDatabricksTaskOperator:
         assert task_json["min_retry_interval_millis"] == 2000
         assert task_json["retry_on_timeout"] is True
 
-    def test_generate_databricks_task_key(self):
+    def test_generate_databricks_task_key(self) -> None:
         task_config = {}
         operator = DatabricksTaskOperator(
             task_id="test_task",
@@ -5439,7 +5439,7 @@ class TestDatabricksTaskOperator:
         expected_task_key = hashlib.md5(task_key).hexdigest()
         assert expected_task_key == operator.databricks_task_key
 
-    def test_generate_databricks_task_key_requires_task_dict_when_task_id_passed(self):
+    def test_generate_databricks_task_key_requires_task_dict_when_task_id_passed(self) -> None:
         """Looking up a parent task's key without a ``task_dict`` is a programmer error."""
         operator = DatabricksTaskOperator(
             task_id="test_task",
@@ -5452,7 +5452,7 @@ class TestDatabricksTaskOperator:
         ):
             operator._generate_databricks_task_key(task_id="upstream_task")
 
-    def test_user_databricks_task_key(self):
+    def test_user_databricks_task_key(self) -> None:
         task_config = {}
         operator = DatabricksTaskOperator(
             task_id="test_task",
@@ -5465,7 +5465,7 @@ class TestDatabricksTaskOperator:
         assert expected_task_key == operator.databricks_task_key
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_on_kill_cancels_run(self, db_mock_class):
+    def test_on_kill_cancels_run(self, db_mock_class) -> None:
         operator = DatabricksTaskOperator(
             task_id="task",
             task_config={"sql_task": {"query": {"query_id": "abc"}}},
@@ -5475,7 +5475,7 @@ class TestDatabricksTaskOperator:
         operator.on_kill()
         db_mock.cancel_run.assert_called_once_with(1)
 
-    def test_on_kill_does_nothing_when_run_id_is_none(self):
+    def test_on_kill_does_nothing_when_run_id_is_none(self) -> None:
         operator = DatabricksTaskOperator(
             task_id="task",
             task_config={"sql_task": {"query": {"query_id": "abc"}}},
@@ -5485,7 +5485,7 @@ class TestDatabricksTaskOperator:
             db_mock_class.return_value.cancel_run.assert_not_called()
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_on_kill_workflow_member_cancels_child_run(self, db_mock_class):
+    def test_on_kill_workflow_member_cancels_child_run(self, db_mock_class) -> None:
         operator = DatabricksTaskOperator(
             task_id="task",
             task_config={"sql_task": {"query": {"query_id": "abc"}}},
@@ -5507,7 +5507,7 @@ class TestDatabricksTaskOperator:
         db_mock.cancel_run.assert_called_once_with(999)
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_on_kill_workflow_member_get_task_raises_does_not_cancel_parent(self, db_mock_class):
+    def test_on_kill_workflow_member_get_task_raises_does_not_cancel_parent(self, db_mock_class) -> None:
         operator = DatabricksTaskOperator(
             task_id="task",
             task_config={"sql_task": {"query": {"query_id": "abc"}}},
@@ -5542,7 +5542,7 @@ class TestDatabricksTaskOperator:
             ("retry_on_timeout", {"retry_on_timeout": True}, {"retry_on_timeout": False}, False),
         ],
     )
-    def test_get_run_json_retry_settings(self, field, task_config_retries, retry_kwargs, expected):
+    def test_get_run_json_retry_settings(self, field, task_config_retries, retry_kwargs, expected) -> None:
         """Operator-level retry settings are applied and take precedence over task_config values."""
         task_config = {
             "notebook_task": {"notebook_path": "/path", "source": "WORKSPACE", "base_parameters": {}},
@@ -5630,7 +5630,7 @@ class TestDatabricksTaskOperator:
 
     @mock.patch("airflow.providers.databricks.operators.databricks.time.sleep")
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_monitor_waits_out_waiting_for_retry_state(self, mock_databricks_hook, mock_sleep):
+    def test_monitor_waits_out_waiting_for_retry_state(self, mock_databricks_hook, mock_sleep) -> None:
         # A native retry surfaces WAITING_FOR_RETRY between attempts; the poll must keep waiting
         # rather than crash on an unexpected life cycle state.
         run_states = iter(
@@ -5691,7 +5691,7 @@ class TestDatabricksTaskBaseOperatorDurable:
         return task_store
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_persists_run_id_on_fresh_submit(self, db_mock_class, make_operator):
+    def test_persists_run_id_on_fresh_submit(self, db_mock_class, make_operator) -> None:
         op = make_operator()
         op.monitor_databricks_job = MagicMock()
         db_mock = db_mock_class.return_value
@@ -5709,7 +5709,7 @@ class TestDatabricksTaskBaseOperatorDurable:
         ti.xcom_push.assert_any_call(key="run_page_url", value=RUN_PAGE_URL)
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_persists_run_id_even_if_the_page_url_lookup_fails(self, db_mock_class, make_operator):
+    def test_persists_run_id_even_if_the_page_url_lookup_fails(self, db_mock_class, make_operator) -> None:
         op = make_operator()
         op.monitor_databricks_job = MagicMock()
         db_mock = db_mock_class.return_value
@@ -5723,7 +5723,7 @@ class TestDatabricksTaskBaseOperatorDurable:
         assert get_non_reserved_task_state_writes(task_store) == [call("databricks_task_run_id", RUN_ID)]
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_reconnects_to_active_run_without_resubmitting(self, db_mock_class, make_operator):
+    def test_reconnects_to_active_run_without_resubmitting(self, db_mock_class, make_operator) -> None:
         op = make_operator()
         op.monitor_databricks_job = MagicMock()
         db_mock = db_mock_class.return_value
@@ -5743,7 +5743,7 @@ class TestDatabricksTaskBaseOperatorDurable:
         ti.xcom_push.assert_any_call(key="run_page_url", value=RUN_PAGE_URL)
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_already_succeeded_pushes_xcoms_without_monitoring(self, db_mock_class, make_operator):
+    def test_already_succeeded_pushes_xcoms_without_monitoring(self, db_mock_class, make_operator) -> None:
         op = make_operator()
         op.monitor_databricks_job = MagicMock()
         db_mock = db_mock_class.return_value
@@ -5759,7 +5759,7 @@ class TestDatabricksTaskBaseOperatorDurable:
         ti.xcom_push.assert_any_call(key="run_page_url", value=RUN_PAGE_URL)
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_resubmits_when_stored_run_in_terminal_failure(self, db_mock_class, make_operator):
+    def test_resubmits_when_stored_run_in_terminal_failure(self, db_mock_class, make_operator) -> None:
         op = make_operator()
         op.monitor_databricks_job = MagicMock()
         db_mock = db_mock_class.return_value
@@ -5774,7 +5774,7 @@ class TestDatabricksTaskBaseOperatorDurable:
         assert op.databricks_run_id == RUN_ID
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_resubmits_when_stored_run_no_longer_exists(self, db_mock_class, make_operator):
+    def test_resubmits_when_stored_run_no_longer_exists(self, db_mock_class, make_operator) -> None:
         op = make_operator()
         op.monitor_databricks_job = MagicMock()
         db_mock = db_mock_class.return_value
@@ -5791,7 +5791,7 @@ class TestDatabricksTaskBaseOperatorDurable:
 
     @mock.patch("airflow.providers.databricks.operators.databricks.time.sleep")
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_resubmits_when_stored_run_was_cancelled(self, db_mock_class, _, make_operator):
+    def test_resubmits_when_stored_run_was_cancelled(self, db_mock_class, _, make_operator) -> None:
         """Clearing a deferred task cancels the run via the trigger but leaves its id stored."""
         op = make_operator()
         op.monitor_databricks_job = MagicMock()
@@ -5812,7 +5812,7 @@ class TestDatabricksTaskBaseOperatorDurable:
         "airflow.providers.databricks.operators.databricks.DatabricksTaskBaseOperator._get_current_databricks_task"
     )
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_stores_run_id_before_deferring(self, db_mock_class, mock_current_task, make_operator):
+    def test_stores_run_id_before_deferring(self, db_mock_class, mock_current_task, make_operator) -> None:
         op = make_operator(deferrable=True)
         db_mock = db_mock_class.return_value
         db_mock.submit_run.return_value = RUN_ID
@@ -5836,7 +5836,7 @@ class TestDatabricksTaskBaseOperatorDurable:
         assert stored_when_deferred == [mock.call("databricks_task_run_id", RUN_ID)]
 
     @mock.patch("airflow.providers.databricks.operators.databricks.DatabricksHook")
-    def test_durable_false_never_touches_task_state_store(self, db_mock_class, make_operator):
+    def test_durable_false_never_touches_task_state_store(self, db_mock_class, make_operator) -> None:
         op = make_operator(durable=False)
         op.monitor_databricks_job = MagicMock()
         db_mock_class.return_value.submit_run.return_value = RUN_ID
@@ -5848,7 +5848,7 @@ class TestDatabricksTaskBaseOperatorDurable:
         task_store.get.assert_not_called()
         assert get_non_reserved_task_state_writes(task_store) == []
 
-    def test_default_args_durable_reaches_operator(self, make_operator):
+    def test_default_args_durable_reaches_operator(self, make_operator) -> None:
         assert make_operator(default_args={"durable": False}).durable is False
 
     @mock.patch("airflow.providers.databricks.operators.databricks.store_databricks_job_run_link")
@@ -5898,7 +5898,7 @@ class TestRunStatusHelpers:
             ("NOT_FOUND:", False),
         ],
     )
-    def test_is_run_active(self, status, expected):
+    def test_is_run_active(self, status, expected) -> None:
         assert is_run_active(status) is expected
 
     @pytest.mark.parametrize(
@@ -5910,22 +5910,22 @@ class TestRunStatusHelpers:
             ("NOT_FOUND:", False),
         ],
     )
-    def test_is_run_succeeded(self, status, expected):
+    def test_is_run_succeeded(self, status, expected) -> None:
         assert is_run_succeeded(status) is expected
 
-    def test_fetch_run_status_encodes_life_cycle_and_result(self):
+    def test_fetch_run_status_encodes_life_cycle_and_result(self) -> None:
         hook = MagicMock()
         hook.get_run.return_value = make_run_state("TERMINATED", "SUCCESS")
 
         assert fetch_run_status(hook, RUN_ID) == "TERMINATED:SUCCESS"
 
-    def test_fetch_run_status_reports_sentinel_for_missing_run(self):
+    def test_fetch_run_status_reports_sentinel_for_missing_run(self) -> None:
         hook = MagicMock()
         hook.get_run.side_effect = make_api_error(400, "INVALID_PARAMETER_VALUE", "Run 999 does not exist.")
 
         assert fetch_run_status(hook, RUN_ID) == "NOT_FOUND:"
 
-    def test_fetch_run_status_reraises_other_errors(self):
+    def test_fetch_run_status_reraises_other_errors(self) -> None:
         hook = MagicMock()
         hook.get_run.side_effect = DatabricksApiError("boom", http_status_code=500)
 
@@ -5937,7 +5937,7 @@ class TestRunStatusHelpers:
         [("CANCELED", "TERMINATED:CANCELED"), ("SUCCESS", "TERMINATED:SUCCESS")],
     )
     @mock.patch("airflow.providers.databricks.operators.databricks.time.sleep")
-    def test_fetch_run_status_waits_out_terminating(self, mock_sleep, final_result, expected):
+    def test_fetch_run_status_waits_out_terminating(self, mock_sleep, final_result, expected) -> None:
         hook = MagicMock()
         hook.get_run.side_effect = [
             make_run_state("TERMINATING", ""),
@@ -5950,7 +5950,7 @@ class TestRunStatusHelpers:
         assert mock_sleep.call_args_list == [mock.call(7), mock.call(7)]
 
     @mock.patch("airflow.providers.databricks.operators.databricks.time.sleep")
-    def test_fetch_run_status_gives_up_on_a_stuck_terminating_run(self, mock_sleep):
+    def test_fetch_run_status_gives_up_on_a_stuck_terminating_run(self, mock_sleep) -> None:
         hook = MagicMock()
         hook.get_run.return_value = make_run_state("TERMINATING", "")
 
@@ -5963,7 +5963,7 @@ class TestRunStatusHelpers:
 
     @mock.patch("airflow.providers.databricks.operators.databricks.time.monotonic")
     @mock.patch("airflow.providers.databricks.operators.databricks.time.sleep")
-    def test_fetch_run_status_never_sleeps_past_the_settle_deadline(self, mock_sleep, mock_monotonic):
+    def test_fetch_run_status_never_sleeps_past_the_settle_deadline(self, mock_sleep, mock_monotonic) -> None:
         mock_monotonic.side_effect = [0.0, 0.5, 1.5]
         hook = MagicMock()
         hook.get_run.return_value = make_run_state("TERMINATING", "")

@@ -99,7 +99,7 @@ class TestBaseSQLOperator:
             dag=dag,
         )
 
-    def test_templated_fields(self):
+    def test_templated_fields(self) -> None:
         operator = self._construct_operator()
         operator.render_template_fields(
             {"conn_id": "my_conn_id", "database": "my_database", "hook_params": {"key": "value"}}
@@ -108,7 +108,7 @@ class TestBaseSQLOperator:
         assert operator.database == "my_database"
         assert operator.hook_params == {"key": "value"}
 
-    def test_when_provider_min_airflow_version_is_3_0_or_higher_remove_obsolete_get_hook_method(self):
+    def test_when_provider_min_airflow_version_is_3_0_or_higher_remove_obsolete_get_hook_method(self) -> None:
         """
         Once this test starts failing due to the fact that the minimum Airflow version is now 3.0.0 or higher
         for this provider, you should remove the obsolete get_hook method in the BaseSQLOperator operator
@@ -145,7 +145,7 @@ class TestSQLExecuteQueryOperator:
     @mock.patch.object(SQLExecuteQueryOperator, "_process_output")
     @mock.patch.object(SQLExecuteQueryOperator, "get_db_hook")
     @pytest.mark.parametrize("requires_result_fetch", [True, False])
-    def test_do_xcom_push(self, mock_get_db_hook, mock_process_output, requires_result_fetch):
+    def test_do_xcom_push(self, mock_get_db_hook, mock_process_output, requires_result_fetch) -> None:
         operator = self._construct_operator(
             "SELECT 1;", do_xcom_push=True, requires_result_fetch=requires_result_fetch
         )
@@ -162,7 +162,7 @@ class TestSQLExecuteQueryOperator:
 
     @mock.patch.object(SQLExecuteQueryOperator, "_process_output")
     @mock.patch.object(SQLExecuteQueryOperator, "get_db_hook")
-    def test_dont_xcom_push(self, mock_get_db_hook, mock_process_output):
+    def test_dont_xcom_push(self, mock_get_db_hook, mock_process_output) -> None:
         operator = self._construct_operator("SELECT 1;", do_xcom_push=False)
         operator.execute(context=MagicMock())
 
@@ -177,7 +177,7 @@ class TestSQLExecuteQueryOperator:
 
     @mock.patch.object(SQLExecuteQueryOperator, "_process_output")
     @mock.patch.object(SQLExecuteQueryOperator, "get_db_hook")
-    def test_requires_result_fetch_dont_xcom_push(self, mock_get_db_hook, mock_process_output):
+    def test_requires_result_fetch_dont_xcom_push(self, mock_get_db_hook, mock_process_output) -> None:
         operator = self._construct_operator("SELECT 1;", requires_result_fetch=True, do_xcom_push=False)
         operator.execute(context=MagicMock())
 
@@ -191,7 +191,7 @@ class TestSQLExecuteQueryOperator:
         mock_process_output.assert_not_called()
 
     @mock.patch.object(SQLExecuteQueryOperator, "get_db_hook")
-    def test_output_processor(self, mock_get_db_hook):
+    def test_output_processor(self, mock_get_db_hook) -> None:
         data = [(1, "Alice"), (2, "Bob")]
 
         mock_hook = MagicMock()
@@ -210,7 +210,7 @@ class TestSQLExecuteQueryOperator:
         assert result == [(1, "Alice"), (2, "Bob")]
 
     @skip_if_force_lowest_dependencies_marker
-    def test_sql_operator_extra_dejson_fields_to_hook_params(self):
+    def test_sql_operator_extra_dejson_fields_to_hook_params(self) -> None:
         with mock.patch(
             "airflow.providers.common.sql.operators.sql.BaseHook.get_connection",
             return_value=Connection(conn_id="sql_default", conn_type="postgres"),
@@ -296,11 +296,11 @@ class TestColumnCheckOperator:
         """
         return f"SELECT col_name, check_type, check_result FROM ({sql}) AS check_columns"
 
-    def test_check_not_in_column_checks(self, monkeypatch):
+    def test_check_not_in_column_checks(self, monkeypatch) -> None:
         with pytest.raises(AirflowException, match="Invalid column check: invalid_check_name."):
             self._construct_operator(monkeypatch, self.invalid_column_mapping, ())
 
-    def test_pass_all_checks_exact_check(self, monkeypatch):
+    def test_pass_all_checks_exact_check(self, monkeypatch) -> None:
         records = [
             ("X", "null_check", 0),
             ("X", "distinct_check", 10),
@@ -315,7 +315,7 @@ class TestColumnCheckOperator:
             for check in [*operator.column_mapping["X"]]
         ]
 
-    def test_max_less_than_fails_check(self, monkeypatch):
+    def test_max_less_than_fails_check(self, monkeypatch) -> None:
         records = [
             ("X", "null_check", 1),
             ("X", "distinct_check", 10),
@@ -330,7 +330,7 @@ class TestColumnCheckOperator:
         assert "{'less_than': 20, 'greater_than': 10, 'result': 21, 'success': False}" in str(err_ctx.value)
         assert operator.column_mapping["X"]["max"]["success"] is False
 
-    def test_max_greater_than_fails_check(self, monkeypatch):
+    def test_max_greater_than_fails_check(self, monkeypatch) -> None:
         records = [
             ("X", "null_check", 1),
             ("X", "distinct_check", 10),
@@ -345,7 +345,7 @@ class TestColumnCheckOperator:
         assert "{'less_than': 20, 'greater_than': 10, 'result': 9, 'success': False}" in str(err_ctx.value)
         assert operator.column_mapping["X"]["max"]["success"] is False
 
-    def test_pass_all_checks_inexact_check(self, monkeypatch):
+    def test_pass_all_checks_inexact_check(self, monkeypatch) -> None:
         records = [
             ("X", "null_check", 0),
             ("X", "distinct_check", 9),
@@ -360,7 +360,7 @@ class TestColumnCheckOperator:
             for check in [*operator.column_mapping["X"]]
         ]
 
-    def test_fail_all_checks_check(self, monkeypatch):
+    def test_fail_all_checks_check(self, monkeypatch) -> None:
         records = [
             ("X", "null_check", 1),
             ("X", "distinct_check", 12),
@@ -372,7 +372,7 @@ class TestColumnCheckOperator:
         with pytest.raises(AirflowException):
             operator.execute(context=MagicMock())
 
-    def test_generate_sql_query_no_partitions(self, monkeypatch):
+    def test_generate_sql_query_no_partitions(self, monkeypatch) -> None:
         checks = self.short_valid_column_mapping["X"]
         operator = self._construct_operator(monkeypatch, self.short_valid_column_mapping, ())
         assert (
@@ -380,7 +380,7 @@ class TestColumnCheckOperator:
             == self.correct_generate_sql_query_no_partitions.lstrip()
         )
 
-    def test_generate_sql_query_with_partitions(self, monkeypatch):
+    def test_generate_sql_query_with_partitions(self, monkeypatch) -> None:
         checks = self.short_valid_column_mapping["X"]
         operator = self._construct_operator(monkeypatch, self.short_valid_column_mapping, ())
         operator.partition_clause = "Y > 1"
@@ -389,7 +389,7 @@ class TestColumnCheckOperator:
             == self.correct_generate_sql_query_with_partition.lstrip()
         )
 
-    def test_generate_sql_query_with_templated_partitions(self, monkeypatch):
+    def test_generate_sql_query_with_templated_partitions(self, monkeypatch) -> None:
         checks = self.short_valid_column_mapping["X"]
         operator = self._construct_operator(monkeypatch, self.short_valid_column_mapping, ())
         operator.partition_clause = "{{ params.col }} > 1"
@@ -399,7 +399,7 @@ class TestColumnCheckOperator:
             == self.correct_generate_sql_query_with_partition.lstrip()
         )
 
-    def test_generate_sql_query_with_partitions_and_check_partition(self, monkeypatch):
+    def test_generate_sql_query_with_partitions_and_check_partition(self, monkeypatch) -> None:
         self.short_valid_column_mapping["X"]["null_check"]["partition_clause"] = "Z < 100"
         checks = self.short_valid_column_mapping["X"]
         operator = self._construct_operator(monkeypatch, self.short_valid_column_mapping, ())
@@ -410,7 +410,7 @@ class TestColumnCheckOperator:
         )
         del self.short_valid_column_mapping["X"]["null_check"]["partition_clause"]
 
-    def test_generate_sql_query_with_check_partition(self, monkeypatch):
+    def test_generate_sql_query_with_check_partition(self, monkeypatch) -> None:
         self.short_valid_column_mapping["X"]["distinct_check"]["partition_clause"] = "Z < 100"
         checks = self.short_valid_column_mapping["X"]
         operator = self._construct_operator(monkeypatch, self.short_valid_column_mapping, ())
@@ -421,7 +421,7 @@ class TestColumnCheckOperator:
         del self.short_valid_column_mapping["X"]["distinct_check"]["partition_clause"]
 
     @mock.patch.object(SQLColumnCheckOperator, "get_db_hook")
-    def test_generated_sql_respects_templated_partitions(self, mock_get_db_hook):
+    def test_generated_sql_respects_templated_partitions(self, mock_get_db_hook) -> None:
         records = [
             ("X", "null_check", 0),
             ("X", "distinct_check", 10),
@@ -446,7 +446,7 @@ class TestColumnCheckOperator:
         )
 
     @mock.patch.object(SQLColumnCheckOperator, "get_db_hook")
-    def test_generated_sql_respects_templated_table(self, mock_get_db_hook):
+    def test_generated_sql_respects_templated_table(self, mock_get_db_hook) -> None:
         records = [
             ("X", "null_check", 0),
             ("X", "distinct_check", 10),
@@ -534,7 +534,7 @@ class TestTableCheckOperator:
             pytest.param("mysql_default", marks=[pytest.mark.backend("mysql")]),
         ],
     )
-    def test_sql_check(self, conn_id):
+    def test_sql_check(self, conn_id) -> None:
         operator = SQLTableCheckOperator(
             task_id="test_task",
             table="employees",
@@ -571,7 +571,7 @@ class TestTableCheckOperator:
             pytest.param("mysql_default", marks=[pytest.mark.backend("mysql")]),
         ],
     )
-    def test_sql_check_partition_clause_templating(self, conn_id):
+    def test_sql_check_partition_clause_templating(self, conn_id) -> None:
         """
         Checks that the generated sql respects a templated partition clause
         """
@@ -606,14 +606,14 @@ class TestTableCheckOperator:
         finally:
             hook.run(["DROP TABLE employees"])
 
-    def test_sql_check_accept_none_true(self, monkeypatch):
+    def test_sql_check_accept_none_true(self, monkeypatch) -> None:
         """Validate that empty table does not fail when accept_none=True."""
         records = []
         operator = self._construct_operator(monkeypatch, self.checks, records)
         operator.accept_none = True
         operator.execute(context=MagicMock())
 
-    def test_sql_check_accept_none_false(self, monkeypatch):
+    def test_sql_check_accept_none_false(self, monkeypatch) -> None:
         """Validate that empty table throws an exception when accept_none=False."""
         records = []
         operator = self._construct_operator(monkeypatch, self.checks, records)
@@ -621,32 +621,32 @@ class TestTableCheckOperator:
         with pytest.raises(AirflowException):
             operator.execute(context=MagicMock())
 
-    def test_pass_all_checks_check(self, monkeypatch):
+    def test_pass_all_checks_check(self, monkeypatch) -> None:
         records = [("row_count_check", 1), ("column_sum_check", "y")]
         operator = self._construct_operator(monkeypatch, self.checks, records)
         operator.execute(context=MagicMock())
         assert [operator.checks[check]["success"] is True for check in operator.checks.keys()]
 
-    def test_fail_all_checks_check(self, monkeypatch):
+    def test_fail_all_checks_check(self, monkeypatch) -> None:
         records = [("row_count_check", 0), ("column_sum_check", "n")]
         operator = self._construct_operator(monkeypatch, self.checks, records)
         with pytest.raises(AirflowException):
             operator.execute(context=MagicMock())
 
-    def test_generate_sql_query_no_partitions(self, monkeypatch):
+    def test_generate_sql_query_no_partitions(self, monkeypatch) -> None:
         operator = self._construct_operator(monkeypatch, self.checks, ())
         assert (
             operator._generate_sql_query().lstrip() == self.correct_generate_sql_query_no_partitions.lstrip()
         )
 
-    def test_generate_sql_query_with_partitions(self, monkeypatch):
+    def test_generate_sql_query_with_partitions(self, monkeypatch) -> None:
         operator = self._construct_operator(monkeypatch, self.checks, ())
         operator.partition_clause = "col_a > 10"
         assert (
             operator._generate_sql_query().lstrip() == self.correct_generate_sql_query_with_partition.lstrip()
         )
 
-    def test_generate_sql_query_with_templated_partitions(self, monkeypatch):
+    def test_generate_sql_query_with_templated_partitions(self, monkeypatch) -> None:
         operator = self._construct_operator(monkeypatch, self.checks, ())
         operator.partition_clause = "{{ params.col }} > 10"
         operator.render_template_fields({"params": {"col": "col_a"}})
@@ -654,7 +654,7 @@ class TestTableCheckOperator:
             operator._generate_sql_query().lstrip() == self.correct_generate_sql_query_with_partition.lstrip()
         )
 
-    def test_generate_sql_query_with_templated_table(self, monkeypatch):
+    def test_generate_sql_query_with_templated_table(self, monkeypatch) -> None:
         operator = self._construct_operator(monkeypatch, self.checks, ())
         operator.table = "{{ params.table }}"
         operator.render_template_fields({"params": {"table": "test_table"}})
@@ -662,7 +662,7 @@ class TestTableCheckOperator:
             operator._generate_sql_query().lstrip() == self.correct_generate_sql_query_no_partitions.lstrip()
         )
 
-    def test_generate_sql_query_with_partitions_and_check_partition(self, monkeypatch):
+    def test_generate_sql_query_with_partitions_and_check_partition(self, monkeypatch) -> None:
         self.checks["row_count_check"]["partition_clause"] = "id = 100"
         operator = self._construct_operator(monkeypatch, self.checks, ())
         operator.partition_clause = "col_a > 10"
@@ -672,7 +672,7 @@ class TestTableCheckOperator:
         )
         del self.checks["row_count_check"]["partition_clause"]
 
-    def test_generate_sql_query_with_check_partition(self, monkeypatch):
+    def test_generate_sql_query_with_check_partition(self, monkeypatch) -> None:
         self.checks["column_sum_check"]["partition_clause"] = "id = 100"
         operator = self._construct_operator(monkeypatch, self.checks, ())
         assert operator._generate_sql_query().lstrip() == self.correct_generate_sql_query_with_where.lstrip()
@@ -714,7 +714,7 @@ class TestSQLCheckOperatorDbHook:
         self._operator = SQLCheckOperator(task_id=self.task_id, conn_id=self.conn_id, sql="sql")
 
     @pytest.mark.parametrize("database", [None, "test-db"])
-    def test_get_hook(self, database):
+    def test_get_hook(self, database) -> None:
         with mock.patch(
             "airflow.providers.common.sql.operators.sql.BaseHook.get_connection",
             return_value=Connection(conn_id="sql_default", conn_type="postgres"),
@@ -725,7 +725,7 @@ class TestSQLCheckOperatorDbHook:
             mock_get_conn.assert_called_once_with(self.conn_id)
 
     @skip_if_force_lowest_dependencies_marker
-    def test_not_allowed_conn_type(self):
+    def test_not_allowed_conn_type(self) -> None:
         with mock.patch(
             "airflow.providers.common.sql.operators.sql.BaseHook.get_connection",
             return_value=Connection(conn_id="sql_default", conn_type="postgres"),
@@ -735,7 +735,7 @@ class TestSQLCheckOperatorDbHook:
                 self._operator._hook
 
     @skip_if_force_lowest_dependencies_marker
-    def test_sql_operator_hook_params_snowflake(self):
+    def test_sql_operator_hook_params_snowflake(self) -> None:
         with mock.patch(
             "airflow.providers.common.sql.operators.sql.BaseHook.get_connection",
             return_value=Connection(conn_id="sql_default", conn_type="postgres"),
@@ -756,7 +756,7 @@ class TestSQLCheckOperatorDbHook:
             assert not self._operator._hook.log_sql
 
     @skip_if_force_lowest_dependencies_marker
-    def test_sql_operator_hook_params_biguery(self):
+    def test_sql_operator_hook_params_biguery(self) -> None:
         with mock.patch(
             "airflow.providers.common.sql.operators.sql.BaseHook.get_connection",
             return_value=Connection(conn_id="sql_default", conn_type="postgres"),
@@ -770,7 +770,7 @@ class TestSQLCheckOperatorDbHook:
             assert self._operator._hook.location == "us-east1"
 
     @skip_if_force_lowest_dependencies_marker
-    def test_sql_operator_hook_params_templated(self):
+    def test_sql_operator_hook_params_templated(self) -> None:
         with mock.patch(
             "airflow.providers.common.sql.operators.sql.BaseHook.get_connection",
             return_value=Connection(conn_id="sql_default", conn_type="postgres"),
@@ -789,21 +789,21 @@ class TestCheckOperator:
         self._operator = SQLCheckOperator(task_id="test_task", sql="sql", parameters="parameters")
 
     @mock.patch.object(SQLCheckOperator, "get_db_hook")
-    def test_execute_no_records(self, mock_get_db_hook):
+    def test_execute_no_records(self, mock_get_db_hook) -> None:
         mock_get_db_hook.return_value.get_first.return_value = []
 
         with pytest.raises(AirflowException, match=r"The following query returned zero rows: sql"):
             self._operator.execute({})
 
     @mock.patch.object(SQLCheckOperator, "get_db_hook")
-    def test_execute_not_all_records_are_true(self, mock_get_db_hook):
+    def test_execute_not_all_records_are_true(self, mock_get_db_hook) -> None:
         mock_get_db_hook.return_value.get_first.return_value = ["data", ""]
 
         with pytest.raises(AirflowException, match=r"Test failed."):
             self._operator.execute({})
 
     @mock.patch.object(SQLCheckOperator, "get_db_hook")
-    def test_execute_records_dict_not_all_values_are_true(self, mock_get_db_hook):
+    def test_execute_records_dict_not_all_values_are_true(self, mock_get_db_hook) -> None:
         mock_get_db_hook.return_value.get_first.return_value = {
             "DUPLICATE_ID_CHECK": False,
             "NULL_VALUES_CHECK": True,
@@ -813,7 +813,7 @@ class TestCheckOperator:
             self._operator.execute({})
 
     @mock.patch.object(SQLCheckOperator, "get_db_hook")
-    def test_sqlcheckoperator_parameters(self, mock_get_db_hook):
+    def test_sqlcheckoperator_parameters(self, mock_get_db_hook) -> None:
         self._operator.execute({})
         mock_get_db_hook.return_value.get_first.assert_called_once_with("sql", "parameters")
 
@@ -835,7 +835,7 @@ class TestValueCheckOperator:
             tolerance=tolerance,
         )
 
-    def test_pass_value_template_string(self):
+    def test_pass_value_template_string(self) -> None:
         pass_value_str = "2018-03-22"
         operator = self._construct_operator("select date from tab1;", "{{ ds }}")
 
@@ -844,7 +844,7 @@ class TestValueCheckOperator:
         assert operator.task_id == self.task_id
         assert operator.pass_value == pass_value_str
 
-    def test_pass_value_template_string_float(self):
+    def test_pass_value_template_string_float(self) -> None:
         pass_value_float = 4.0
         operator = self._construct_operator("select date from tab1;", pass_value_float)
 
@@ -854,7 +854,7 @@ class TestValueCheckOperator:
         assert operator.pass_value == str(pass_value_float)
 
     @mock.patch.object(SQLValueCheckOperator, "get_db_hook")
-    def test_execute_pass(self, mock_get_db_hook):
+    def test_execute_pass(self, mock_get_db_hook) -> None:
         mock_hook = mock.Mock()
         mock_hook.get_first.return_value = [10]
         mock_get_db_hook.return_value = mock_hook
@@ -866,7 +866,7 @@ class TestValueCheckOperator:
         mock_hook.get_first.assert_called_once_with(sql, None)
 
     @mock.patch.object(SQLValueCheckOperator, "get_db_hook")
-    def test_execute_fail(self, mock_get_db_hook):
+    def test_execute_fail(self, mock_get_db_hook) -> None:
         mock_hook = mock.Mock()
         mock_hook.get_first.return_value = [11]
         mock_get_db_hook.return_value = mock_hook
@@ -877,7 +877,7 @@ class TestValueCheckOperator:
             operator.execute(context=MagicMock())
 
     @pytest.mark.parametrize("record", [-110, -100, -90])
-    def test_negative_pass_value_with_tolerance(self, record):
+    def test_negative_pass_value_with_tolerance(self, record) -> None:
         operator = self._construct_operator("select value from tab1 limit 1;", -100, 0.1)
 
         operator.check_value([record])
@@ -893,7 +893,7 @@ class TestIntervalCheckOperator:
             ignore_zero=ignore_zero,
         )
 
-    def test_invalid_ratio_formula(self):
+    def test_invalid_ratio_formula(self) -> None:
         with pytest.raises(AirflowException, match="Invalid diff_method"):
             self._construct_operator(
                 table="test_table",
@@ -905,7 +905,7 @@ class TestIntervalCheckOperator:
             )
 
     @mock.patch.object(SQLIntervalCheckOperator, "get_db_hook")
-    def test_execute_not_ignore_zero(self, mock_get_db_hook):
+    def test_execute_not_ignore_zero(self, mock_get_db_hook) -> None:
         mock_hook = mock.Mock()
         mock_hook.get_first.return_value = [0]
         mock_get_db_hook.return_value = mock_hook
@@ -923,7 +923,7 @@ class TestIntervalCheckOperator:
             operator.execute(context=MagicMock())
 
     @mock.patch.object(SQLIntervalCheckOperator, "get_db_hook")
-    def test_execute_ignore_zero(self, mock_get_db_hook):
+    def test_execute_ignore_zero(self, mock_get_db_hook) -> None:
         mock_hook = mock.Mock()
         mock_hook.get_first.return_value = [0]
         mock_get_db_hook.return_value = mock_hook
@@ -1056,7 +1056,7 @@ class TestThresholdCheckOperator:
         )
 
     @mock.patch.object(SQLThresholdCheckOperator, "get_db_hook")
-    def test_pass_min_value_max_value(self, mock_get_db_hook):
+    def test_pass_min_value_max_value(self, mock_get_db_hook) -> None:
         mock_hook = mock.Mock()
         mock_hook.get_first.return_value = (10,)
         mock_get_db_hook.return_value = mock_hook
@@ -1066,7 +1066,7 @@ class TestThresholdCheckOperator:
         operator.execute(context=MagicMock())
 
     @mock.patch.object(SQLThresholdCheckOperator, "get_db_hook")
-    def test_pass_min_value_max_value_templated(self, mock_get_db_hook):
+    def test_pass_min_value_max_value_templated(self, mock_get_db_hook) -> None:
         mock_hook = mock.Mock()
         mock_hook.get_first.return_value = (10,)
         mock_get_db_hook.return_value = mock_hook
@@ -1077,7 +1077,7 @@ class TestThresholdCheckOperator:
         mock_hook.get_first.assert_called_once_with("Select avg(val) from table1 limit 1")
 
     @mock.patch.object(SQLThresholdCheckOperator, "get_db_hook")
-    def test_fail_min_value_max_value(self, mock_get_db_hook):
+    def test_fail_min_value_max_value(self, mock_get_db_hook) -> None:
         mock_hook = mock.Mock()
         mock_hook.get_first.return_value = (10,)
         mock_get_db_hook.return_value = mock_hook
@@ -1088,7 +1088,7 @@ class TestThresholdCheckOperator:
             operator.execute(context=MagicMock())
 
     @mock.patch.object(SQLThresholdCheckOperator, "get_db_hook")
-    def test_pass_min_sql_max_sql(self, mock_get_db_hook):
+    def test_pass_min_sql_max_sql(self, mock_get_db_hook) -> None:
         mock_hook = mock.Mock()
         mock_hook.get_first.side_effect = lambda x: (int(x.split()[1]),)
         mock_get_db_hook.return_value = mock_hook
@@ -1098,7 +1098,7 @@ class TestThresholdCheckOperator:
         operator.execute(context=MagicMock())
 
     @mock.patch.object(SQLThresholdCheckOperator, "get_db_hook")
-    def test_fail_min_sql_max_sql(self, mock_get_db_hook):
+    def test_fail_min_sql_max_sql(self, mock_get_db_hook) -> None:
         mock_hook = mock.Mock()
         mock_hook.get_first.side_effect = lambda x: (int(x.split()[1]),)
         mock_get_db_hook.return_value = mock_hook
@@ -1118,7 +1118,7 @@ class TestThresholdCheckOperator:
             ("Select 1", 0, 1),
         ),
     )
-    def test_pass_min_value_max_sql(self, mock_get_db_hook, sql, min_threshold, max_threshold):
+    def test_pass_min_value_max_sql(self, mock_get_db_hook, sql, min_threshold, max_threshold) -> None:
         mock_hook = mock.Mock()
         mock_hook.get_first.side_effect = lambda x: (int(x.split()[1]),)
         mock_get_db_hook.return_value = mock_hook
@@ -1128,7 +1128,7 @@ class TestThresholdCheckOperator:
         operator.execute(context=MagicMock())
 
     @mock.patch.object(SQLThresholdCheckOperator, "get_db_hook")
-    def test_fail_min_sql_max_value(self, mock_get_db_hook):
+    def test_fail_min_sql_max_value(self, mock_get_db_hook) -> None:
         mock_hook = mock.Mock()
         mock_hook.get_first.side_effect = lambda x: (int(x.split()[1]),)
         mock_get_db_hook.return_value = mock_hook
@@ -1139,7 +1139,7 @@ class TestThresholdCheckOperator:
             operator.execute(context=MagicMock())
 
     @mock.patch.object(SQLThresholdCheckOperator, "get_db_hook")
-    def test_fail_if_query_returns_no_rows(self, mock_get_db_hook):
+    def test_fail_if_query_returns_no_rows(self, mock_get_db_hook) -> None:
         mock_hook = mock.Mock()
         mock_hook.get_first.return_value = None
         mock_get_db_hook.return_value = mock_hook
@@ -1231,7 +1231,7 @@ class TestSqlBranch:
             self.scheduler_dag = sync_dag_to_db(self.dag)
         return branch_op
 
-    def test_unsupported_conn_type(self):
+    def test_unsupported_conn_type(self) -> None:
         """Check if BranchSQLOperator throws an exception for unsupported connection type"""
         op = BranchSQLOperator(
             task_id="make_choice",
@@ -1244,7 +1244,7 @@ class TestSqlBranch:
         with pytest.raises(AirflowException):
             op.execute({})
 
-    def test_invalid_conn(self, sdk_connection_not_found):
+    def test_invalid_conn(self, sdk_connection_not_found) -> None:
         """Check if BranchSQLOperator throws an exception for invalid connection"""
         op = BranchSQLOperator(
             task_id="make_choice",
@@ -1257,7 +1257,7 @@ class TestSqlBranch:
         with pytest.raises(AirflowException):
             op.execute({})
 
-    def test_invalid_follow_task_true(self, sdk_connection_not_found):
+    def test_invalid_follow_task_true(self, sdk_connection_not_found) -> None:
         """Check if BranchSQLOperator throws an exception for invalid connection"""
         op = BranchSQLOperator(
             task_id="make_choice",
@@ -1270,7 +1270,7 @@ class TestSqlBranch:
         with pytest.raises(AirflowException):
             op.execute({})
 
-    def test_invalid_follow_task_false(self, sdk_connection_not_found):
+    def test_invalid_follow_task_false(self, sdk_connection_not_found) -> None:
         """Check if BranchSQLOperator throws an exception for invalid connection"""
         op = BranchSQLOperator(
             task_id="make_choice",
@@ -1284,13 +1284,13 @@ class TestSqlBranch:
             op.execute({})
 
     @pytest.mark.backend("mysql")
-    def test_sql_branch_operator_mysql(self, branch_op):
+    def test_sql_branch_operator_mysql(self, branch_op) -> None:
         """Check if BranchSQLOperator works with backend"""
 
         branch_op.execute({"ti": mock.MagicMock(task=branch_op)})
 
     @pytest.mark.backend("postgres")
-    def test_sql_branch_operator_postgres(self):
+    def test_sql_branch_operator_postgres(self) -> None:
         """Check if BranchSQLOperator works with backend"""
         branch_op = BranchSQLOperator(
             task_id="make_choice",
@@ -1305,7 +1305,7 @@ class TestSqlBranch:
         self.get_ti(branch_op.task_id).run()
 
     @mock.patch("airflow.providers.common.sql.operators.sql.BaseSQLOperator.get_db_hook")
-    def test_branch_single_value_with_dag_run(self, mock_get_db_hook, branch_op):
+    def test_branch_single_value_with_dag_run(self, mock_get_db_hook, branch_op) -> None:
         """Check BranchSQLOperator branch operation"""
         self.branch_1.set_upstream(branch_op)
         self.branch_2.set_upstream(branch_op)
@@ -1354,7 +1354,7 @@ class TestSqlBranch:
 
     @pytest.mark.parametrize("true_value", SUPPORTED_TRUE_VALUES)
     @mock.patch("airflow.providers.common.sql.operators.sql.BaseSQLOperator.get_db_hook")
-    def test_branch_true_with_dag_run(self, mock_get_db_hook, true_value, branch_op):
+    def test_branch_true_with_dag_run(self, mock_get_db_hook, true_value, branch_op) -> None:
         """Check BranchSQLOperator branch operation"""
         self.branch_1.set_upstream(branch_op)
         self.branch_2.set_upstream(branch_op)
@@ -1402,7 +1402,7 @@ class TestSqlBranch:
 
     @pytest.mark.parametrize("false_value", SUPPORTED_FALSE_VALUES)
     @mock.patch("airflow.providers.common.sql.operators.sql.BaseSQLOperator.get_db_hook")
-    def test_branch_false_with_dag_run(self, mock_get_db_hook, false_value, branch_op):
+    def test_branch_false_with_dag_run(self, mock_get_db_hook, false_value, branch_op) -> None:
         """Check BranchSQLOperator branch operation"""
         self.branch_1.set_upstream(branch_op)
         self.branch_2.set_upstream(branch_op)
@@ -1449,7 +1449,7 @@ class TestSqlBranch:
                     raise ValueError(f"Invalid task id {ti.task_id} found!")
 
     @mock.patch("airflow.providers.common.sql.operators.sql.BaseSQLOperator.get_db_hook")
-    def test_branch_list_with_dag_run(self, mock_get_db_hook):
+    def test_branch_list_with_dag_run(self, mock_get_db_hook) -> None:
         """Checks if the BranchSQLOperator supports branching off to a list of tasks."""
         branch_op = BranchSQLOperator(
             task_id="make_choice",
@@ -1507,7 +1507,7 @@ class TestSqlBranch:
                     raise ValueError(f"Invalid task id {ti.task_id} found!")
 
     @mock.patch("airflow.providers.common.sql.operators.sql.BaseSQLOperator.get_db_hook")
-    def test_invalid_query_result_with_dag_run(self, mock_get_db_hook, branch_op):
+    def test_invalid_query_result_with_dag_run(self, mock_get_db_hook, branch_op) -> None:
         """Check BranchSQLOperator branch operation"""
         self.branch_1.set_upstream(branch_op)
         self.branch_2.set_upstream(branch_op)
@@ -1538,7 +1538,7 @@ class TestSqlBranch:
             branch_op.execute({})
 
     @mock.patch("airflow.providers.common.sql.operators.sql.BaseSQLOperator.get_db_hook")
-    def test_with_skip_in_branch_downstream_dependencies(self, mock_get_db_hook, branch_op):
+    def test_with_skip_in_branch_downstream_dependencies(self, mock_get_db_hook, branch_op) -> None:
         """Test SQL Branch with skipping all downstream dependencies"""
         branch_op >> self.branch_1 >> self.branch_2
         branch_op >> self.branch_2
@@ -1647,7 +1647,7 @@ class TestBaseSQLOperatorSubClass:
         "operator_class", [NewStyleBaseSQLOperatorSubClass, OldStyleBaseSQLOperatorSubClass]
     )
     @mock.patch(f"{BASEHOOK_PATCH_PATH}.get_connection")
-    def test_new_style_subclass(self, mock_get_connection, operator_class):
+    def test_new_style_subclass(self, mock_get_connection, operator_class) -> None:
         from airflow.providers.common.sql.hooks.sql import DbApiHook
 
         op = operator_class(task_id="test_task")
@@ -1663,7 +1663,7 @@ class TestSQLColumnCheckOperatorBuildCheckResults:
             task_id="test_task", table="test_table", column_mapping=column_mapping, **kwargs
         )
 
-    def test_not_null_check(self):
+    def test_not_null_check(self) -> None:
         op = self._make_operator({"col": {"null_check": {"equal_to": 0}}})
         op.column_mapping["col"]["null_check"]["result"] = 0
         op.column_mapping["col"]["null_check"]["success"] = True
@@ -1682,7 +1682,7 @@ class TestSQLColumnCheckOperatorBuildCheckResults:
         assert r.severity == "error"
         assert r.params == {"equal_to": 0, "accept_none": True}
 
-    def test_unique_check(self):
+    def test_unique_check(self) -> None:
         op = self._make_operator({"col": {"unique_check": {"equal_to": 0}}})
         op.column_mapping["col"]["unique_check"]["result"] = 0
         op.column_mapping["col"]["unique_check"]["success"] = True
@@ -1693,7 +1693,7 @@ class TestSQLColumnCheckOperatorBuildCheckResults:
         assert r.content == "COUNT(col) - COUNT(DISTINCT(col))"
         assert r.params == {"equal_to": 0, "accept_none": True}
 
-    def test_accepted_range_with_tolerance(self):
+    def test_accepted_range_with_tolerance(self) -> None:
         op = self._make_operator({"col": {"distinct_check": {"equal_to": 10, "tolerance": 0.1}}})
         op.column_mapping["col"]["distinct_check"]["result"] = 10
         op.column_mapping["col"]["distinct_check"]["success"] = True
@@ -1706,7 +1706,7 @@ class TestSQLColumnCheckOperatorBuildCheckResults:
         assert r.content == "COUNT(DISTINCT(col))"
         assert r.params == {"equal_to": 10, "tolerance": 0.1, "accept_none": True}
 
-    def test_accepted_range_geq_leq(self):
+    def test_accepted_range_geq_leq(self) -> None:
         op = self._make_operator({"col": {"min": {"geq_to": 1, "leq_to": 100}}})
         op.column_mapping["col"]["min"]["result"] = 50
         op.column_mapping["col"]["min"]["success"] = True
@@ -1773,11 +1773,11 @@ class TestSQLColumnCheckOperatorBuildCheckResults:
         op = self._make_operator({"col": {"min": {"geq_to": 1}}})
         assert op._get_match(check_values, record) == expected
 
-    def test_get_match_equal_to_fails_cleanly_on_none_record(self):
+    def test_get_match_equal_to_fails_cleanly_on_none_record(self) -> None:
         op = self._make_operator({"col": {"null_check": {"equal_to": 0}}}, accept_none=False)
         assert op._get_match({"equal_to": 0}, None) is False
 
-    def test_multiple_checks_correct_names_and_order(self):
+    def test_multiple_checks_correct_names_and_order(self) -> None:
         op = self._make_operator(
             {
                 "col_a": {
@@ -1795,7 +1795,7 @@ class TestSQLColumnCheckOperatorBuildCheckResults:
         assert results[1].name == "col_a.min"
         assert results[2].name == "col_b.max"
 
-    def test_failing_check_recorded_correctly(self):
+    def test_failing_check_recorded_correctly(self) -> None:
         op = self._make_operator({"col": {"null_check": {"equal_to": 0}}})
         op.column_mapping["col"]["null_check"]["result"] = 5
         op.column_mapping["col"]["null_check"]["success"] = False
@@ -1804,7 +1804,7 @@ class TestSQLColumnCheckOperatorBuildCheckResults:
         assert results[0].success is False
         assert results[0].actual == "5"
 
-    def test_partition_clause_in_params(self):
+    def test_partition_clause_in_params(self) -> None:
         op = self._make_operator({"col": {"null_check": {"equal_to": 0, "partition_clause": "year=2024"}}})
         op.partition_clause = "region=us"
         op.column_mapping["col"]["null_check"]["result"] = 0
@@ -1818,7 +1818,7 @@ class TestSQLColumnCheckOperatorBuildCheckResults:
             "check_partition_clause": "year=2024",
         }
 
-    def test_build_check_results_failure_returns_empty_list(self):
+    def test_build_check_results_failure_returns_empty_list(self) -> None:
         op = self._make_operator({"col": {"null_check": {"equal_to": 0, "result": 0, "success": True}}})
         with mock.patch(
             "airflow.providers.common.sql.operators.sql.SQLCheckResult", side_effect=RuntimeError("boom")
@@ -1828,14 +1828,14 @@ class TestSQLColumnCheckOperatorBuildCheckResults:
 
     @mock.patch("airflow.providers.common.sql.operators.sql.SQLCheckResult", side_effect=RuntimeError("boom"))
     @mock.patch.object(SQLColumnCheckOperator, "get_db_hook")
-    def test_execute_unaffected_when_build_check_results_raises(self, mock_hook, _):
+    def test_execute_unaffected_when_build_check_results_raises(self, mock_hook, _) -> None:
         mock_hook.return_value.get_records.return_value = [("col", "null_check", 0)]
         op = self._make_operator({"col": {"null_check": {"equal_to": 0}}})
         op.execute(MagicMock())
         assert op.check_results == []
 
     @mock.patch.object(SQLColumnCheckOperator, "get_db_hook")
-    def test_execute_populates_check_results(self, mock_hook):
+    def test_execute_populates_check_results(self, mock_hook) -> None:
         # Records returned by the DB: (column, check_name, result)
         mock_hook.return_value.get_records.return_value = [("col", "null_check", 0)]
         op = self._make_operator({"col": {"null_check": {"equal_to": 0}}})
@@ -1855,7 +1855,7 @@ class TestSQLColumnCheckOperatorBuildCheckResults:
         assert r.params == {"equal_to": 0, "accept_none": True}
 
     @pytest.mark.parametrize("operator", ["greater_than", "geq_to", "less_than", "leq_to", "equal_to"])
-    def test_known_comparison_operators_produce_expected_string(self, operator):
+    def test_known_comparison_operators_produce_expected_string(self, operator) -> None:
         """Regression guard for existing operators. Does NOT detect new operators being added —
         when adding a new comparison operator, add a case to this parametrize list manually."""
         result = SQLColumnCheckOperator._format_column_expected({operator: 5})
@@ -1886,7 +1886,7 @@ class TestSQLColumnCheckOperatorBuildCheckResults:
             ("distinct_check", {"equal_to": 10}, "accepted_values"),
         ],
     )
-    def test_get_column_check_type(self, check, check_values, expected_type):
+    def test_get_column_check_type(self, check, check_values, expected_type) -> None:
         assert SQLColumnCheckOperator._get_column_check_type(check, check_values) == expected_type
 
     @pytest.mark.parametrize(
@@ -1902,7 +1902,7 @@ class TestSQLColumnCheckOperatorBuildCheckResults:
             ({"geq_to": 5, "leq_to": 10}, ">=5, <=10"),
         ],
     )
-    def test_format_column_expected_no_tolerance(self, check_values, expected):
+    def test_format_column_expected_no_tolerance(self, check_values, expected) -> None:
         assert SQLColumnCheckOperator._format_column_expected(check_values) == expected
 
     @pytest.mark.parametrize(
@@ -1917,7 +1917,7 @@ class TestSQLColumnCheckOperatorBuildCheckResults:
             ({"geq_to": 10, "leq_to": 20, "tolerance": 0.1}, ">= 9.0, <= 22.0"),
         ],
     )
-    def test_format_column_expected_with_tolerance(self, check_values, expected):
+    def test_format_column_expected_with_tolerance(self, check_values, expected) -> None:
         assert SQLColumnCheckOperator._format_column_expected(check_values) == expected
 
 
@@ -1926,7 +1926,7 @@ class TestSQLTableCheckOperatorBuildCheckResults:
     def _make_operator(checks, **kwargs):
         return SQLTableCheckOperator(task_id="test_task", table="test_table", checks=checks, **kwargs)
 
-    def test_passing_check(self):
+    def test_passing_check(self) -> None:
         checks = {"row_count_check": {"check_statement": "COUNT(*) >= 3"}}
         op = self._make_operator(checks)
         op.checks["row_count_check"]["result"] = "1"
@@ -1945,7 +1945,7 @@ class TestSQLTableCheckOperatorBuildCheckResults:
         assert r.severity == "error"
         assert r.params == {"accept_none": False}
 
-    def test_failing_check(self):
+    def test_failing_check(self) -> None:
         checks = {"row_count_check": {"check_statement": "COUNT(*) >= 3"}}
         op = self._make_operator(checks)
         op.checks["row_count_check"]["result"] = "0"
@@ -1955,7 +1955,7 @@ class TestSQLTableCheckOperatorBuildCheckResults:
         assert results[0].success is False
         assert results[0].actual == "0"
 
-    def test_accept_none_severity_warn_when_empty_records(self):
+    def test_accept_none_severity_warn_when_empty_records(self) -> None:
         checks = {"row_count_check": {"check_statement": "COUNT(*) >= 3"}}
         op = self._make_operator(checks, accept_none=True)
         op.checks["row_count_check"]["success"] = False
@@ -1963,7 +1963,7 @@ class TestSQLTableCheckOperatorBuildCheckResults:
         assert len(results) == 1
         assert results[0].severity == "warn"
 
-    def test_severity_error_when_records_present(self):
+    def test_severity_error_when_records_present(self) -> None:
         checks = {"row_count_check": {"check_statement": "COUNT(*) >= 3"}}
         op = self._make_operator(checks, accept_none=True)
         op.checks["row_count_check"]["result"] = "1"
@@ -1971,7 +1971,7 @@ class TestSQLTableCheckOperatorBuildCheckResults:
         results = op._build_check_results([("row_count_check", 1)])
         assert results[0].severity == "error"
 
-    def test_multiple_checks(self):
+    def test_multiple_checks(self) -> None:
         checks = {
             "count_check": {"check_statement": "COUNT(*) > 0"},
             "sum_check": {"check_statement": "SUM(val) > 0"},
@@ -1984,7 +1984,7 @@ class TestSQLTableCheckOperatorBuildCheckResults:
         assert results[0].name == "count_check"
         assert results[1].name == "sum_check"
 
-    def test_build_check_results_failure_returns_empty_list(self):
+    def test_build_check_results_failure_returns_empty_list(self) -> None:
         checks = {"row_count_check": {"check_statement": "COUNT(*) >= 3"}}
         op = self._make_operator(checks)
         op.checks["row_count_check"].update({"result": "1", "success": True})
@@ -1996,14 +1996,14 @@ class TestSQLTableCheckOperatorBuildCheckResults:
 
     @mock.patch("airflow.providers.common.sql.operators.sql.SQLCheckResult", side_effect=RuntimeError("boom"))
     @mock.patch.object(SQLTableCheckOperator, "get_db_hook")
-    def test_execute_unaffected_when_build_check_results_raises(self, mock_hook, _):
+    def test_execute_unaffected_when_build_check_results_raises(self, mock_hook, _) -> None:
         mock_hook.return_value.get_records.return_value = [("row_count_check", 1)]
         op = self._make_operator({"row_count_check": {"check_statement": "COUNT(*) >= 1"}})
         op.execute(MagicMock())
         assert op.check_results == []
 
     @mock.patch.object(SQLTableCheckOperator, "get_db_hook")
-    def test_execute_populates_check_results(self, mock_hook):
+    def test_execute_populates_check_results(self, mock_hook) -> None:
         mock_hook.return_value.get_records.return_value = [("row_count_check", "1")]
         op = self._make_operator({"row_count_check": {"check_statement": "COUNT(*) >= 1"}})
         op.execute(MagicMock())
@@ -2027,7 +2027,7 @@ class TestSQLCheckOperatorBuildCheckResults:
     def _make_operator(**kwargs):
         return SQLCheckOperator(task_id="test_task", sql="SELECT 1", **kwargs)
 
-    def test_all_truthy_records(self):
+    def test_all_truthy_records(self) -> None:
         op = self._make_operator()
         results = op._build_check_results([1, 1, 1])
         assert len(results) == 1
@@ -2040,13 +2040,13 @@ class TestSQLCheckOperatorBuildCheckResults:
         assert r.content == "SELECT 1"
         assert r.params is None
 
-    def test_falsy_value_in_records(self):
+    def test_falsy_value_in_records(self) -> None:
         op = self._make_operator()
         results = op._build_check_results([1, 0, 1])
         assert len(results) == 1
         assert results[0].success is False
 
-    def test_empty_records(self):
+    def test_empty_records(self) -> None:
         op = self._make_operator()
         results = op._build_check_results([])
         assert len(results) == 1
@@ -2054,25 +2054,25 @@ class TestSQLCheckOperatorBuildCheckResults:
         assert r.success is False
         assert r.actual is None
 
-    def test_dict_records_all_true(self):
+    def test_dict_records_all_true(self) -> None:
         op = self._make_operator()
         results = op._build_check_results({"A": True, "B": True})
         assert len(results) == 1
         assert results[0].success is True
 
-    def test_dict_records_not_all_true(self):
+    def test_dict_records_not_all_true(self) -> None:
         op = self._make_operator()
         results = op._build_check_results({"A": True, "B": False})
         assert len(results) == 1
         assert results[0].success is False
 
-    def test_parameters_in_params(self):
+    def test_parameters_in_params(self) -> None:
         op = self._make_operator(parameters="my_params")
         results = op._build_check_results([1])
         assert len(results) == 1
         assert results[0].params == {"parameters": "my_params"}
 
-    def test_build_check_results_failure_returns_empty_list(self):
+    def test_build_check_results_failure_returns_empty_list(self) -> None:
         op = self._make_operator()
         with mock.patch(
             "airflow.providers.common.sql.operators.sql.SQLCheckResult", side_effect=RuntimeError("boom")
@@ -2082,14 +2082,14 @@ class TestSQLCheckOperatorBuildCheckResults:
 
     @mock.patch("airflow.providers.common.sql.operators.sql.SQLCheckResult", side_effect=RuntimeError("boom"))
     @mock.patch.object(SQLCheckOperator, "get_db_hook")
-    def test_execute_unaffected_when_build_check_results_raises(self, mock_hook, _):
+    def test_execute_unaffected_when_build_check_results_raises(self, mock_hook, _) -> None:
         mock_hook.return_value.get_first.return_value = [1]
         op = self._make_operator()
         op.execute(MagicMock())
         assert op.check_results == []
 
     @mock.patch.object(SQLCheckOperator, "get_db_hook")
-    def test_execute_populates_check_results(self, mock_hook):
+    def test_execute_populates_check_results(self, mock_hook) -> None:
         mock_hook.return_value.get_first.return_value = [1, 2, 3]
         op = self._make_operator()
         op.execute(MagicMock())
@@ -2115,7 +2115,7 @@ class TestSQLValueCheckOperatorBuildCheckResults:
             task_id="test_task", sql="SELECT val FROM t", pass_value=pass_value, tolerance=tolerance
         )
 
-    def test_exact_match_no_tolerance(self):
+    def test_exact_match_no_tolerance(self) -> None:
         op = self._make_operator(pass_value="5")
         results = op._build_check_results([5])
         assert len(results) == 1
@@ -2128,7 +2128,7 @@ class TestSQLValueCheckOperatorBuildCheckResults:
         assert r.content == "SELECT val FROM t"
         assert r.params == {"pass_value": "5"}
 
-    def test_numeric_tolerance_produces_accepted_range(self):
+    def test_numeric_tolerance_produces_accepted_range(self) -> None:
         op = self._make_operator(pass_value=5, tolerance=0.1)
         results = op._build_check_results([5])
         assert len(results) == 1
@@ -2137,7 +2137,7 @@ class TestSQLValueCheckOperatorBuildCheckResults:
         assert r.expected == ">= 4.5, <= 5.5"
         assert r.params == {"pass_value": "5", "tolerance": 0.1}
 
-    def test_negative_numeric_tolerance_produces_accepted_range(self):
+    def test_negative_numeric_tolerance_produces_accepted_range(self) -> None:
         op = self._make_operator(pass_value=-100, tolerance=0.1)
         results = op._build_check_results([-100])
         assert len(results) == 1
@@ -2147,27 +2147,27 @@ class TestSQLValueCheckOperatorBuildCheckResults:
         assert r.expected == ">= -110.0, <= -90.0"
         assert r.params == {"pass_value": "-100", "tolerance": 0.1}
 
-    def test_non_numeric_pass_value_is_accepted_values(self):
+    def test_non_numeric_pass_value_is_accepted_values(self) -> None:
         op = self._make_operator(pass_value="hello")
         results = op._build_check_results(["hello"])
         assert len(results) == 1
         assert results[0].check_type == "accepted_values"
         assert results[0].expected == "hello"
 
-    def test_failing_check(self):
+    def test_failing_check(self) -> None:
         op = self._make_operator(pass_value="10")
         results = op._build_check_results([99])
         assert len(results) == 1
         assert results[0].success is False
 
-    def test_parameters_in_params(self):
+    def test_parameters_in_params(self) -> None:
         op = self._make_operator(pass_value="5")
         op.parameters = {"key": "val"}
         results = op._build_check_results([5])
         assert len(results) == 1
         assert results[0].params == {"pass_value": "5", "parameters": {"key": "val"}}
 
-    def test_build_check_results_failure_returns_empty_list(self):
+    def test_build_check_results_failure_returns_empty_list(self) -> None:
         op = self._make_operator(pass_value="5")
         with mock.patch(
             "airflow.providers.common.sql.operators.sql.SQLCheckResult", side_effect=RuntimeError("boom")
@@ -2177,14 +2177,14 @@ class TestSQLValueCheckOperatorBuildCheckResults:
 
     @mock.patch("airflow.providers.common.sql.operators.sql.SQLCheckResult", side_effect=RuntimeError("boom"))
     @mock.patch.object(SQLValueCheckOperator, "get_db_hook")
-    def test_execute_unaffected_when_build_check_results_raises(self, mock_hook, _):
+    def test_execute_unaffected_when_build_check_results_raises(self, mock_hook, _) -> None:
         mock_hook.return_value.get_first.return_value = [5]
         op = self._make_operator(pass_value="5")
         op.execute(MagicMock())
         assert op.check_results == []
 
     @mock.patch.object(SQLValueCheckOperator, "get_db_hook")
-    def test_execute_populates_check_results(self, mock_hook):
+    def test_execute_populates_check_results(self, mock_hook) -> None:
         mock_hook.return_value.get_first.return_value = [5]
         op = self._make_operator(pass_value="5")
         op.execute(MagicMock())
@@ -2203,7 +2203,7 @@ class TestSQLValueCheckOperatorBuildCheckResults:
         assert r.params == {"pass_value": "5"}
 
     @mock.patch.object(SQLValueCheckOperator, "get_db_hook")
-    def test_execute_populates_check_results_with_tolerance(self, mock_hook):
+    def test_execute_populates_check_results_with_tolerance(self, mock_hook) -> None:
         mock_hook.return_value.get_first.return_value = [5]
         op = self._make_operator(pass_value=5, tolerance=0.1)
         op.execute(MagicMock())
@@ -2247,7 +2247,7 @@ class TestSQLIntervalCheckOperatorBuildCheckResults:
             }
         }
 
-    def test_passing_metric(self):
+    def test_passing_metric(self) -> None:
         op = self._make_operator({"f1": 1.5})
         all_tests_results = self._make_all_tests_results("f1", 10, 9, 1.5, 1.1, True)
         results = op._build_check_results(all_tests_results)
@@ -2272,7 +2272,7 @@ class TestSQLIntervalCheckOperatorBuildCheckResults:
             "past_metric": 9,
         }
 
-    def test_failing_metric(self):
+    def test_failing_metric(self) -> None:
         op = self._make_operator({"f1": 1.5})
         all_tests_results = self._make_all_tests_results("f1", 10, 2, 1.5, 5.0, False)
         results = op._build_check_results(all_tests_results)
@@ -2280,7 +2280,7 @@ class TestSQLIntervalCheckOperatorBuildCheckResults:
         assert results[0].success is False
         assert results[0].actual == "5.0"
 
-    def test_zero_ratio_none(self):
+    def test_zero_ratio_none(self) -> None:
         op = self._make_operator({"f1": 1.5})
         all_tests_results = self._make_all_tests_results("f1", 0, 10, 1.5, None, True)
         results = op._build_check_results(all_tests_results)
@@ -2288,7 +2288,7 @@ class TestSQLIntervalCheckOperatorBuildCheckResults:
         assert results[0].actual == "0"
         assert results[0].success is True
 
-    def test_multiple_metrics(self):
+    def test_multiple_metrics(self) -> None:
         op = self._make_operator({"f1": 1.5, "f2": 2.0})
         all_tests_results = {
             "f1": {
@@ -2317,7 +2317,7 @@ class TestSQLIntervalCheckOperatorBuildCheckResults:
         assert results[1].name == "interval_f2"
         assert results[1].success is False
 
-    def test_build_check_results_failure_returns_empty_list(self):
+    def test_build_check_results_failure_returns_empty_list(self) -> None:
         op = self._make_operator({"f1": 1.5})
         all_tests_results = self._make_all_tests_results("f1", 10, 9, 1.5, 1.1, True)
         with mock.patch(
@@ -2328,14 +2328,14 @@ class TestSQLIntervalCheckOperatorBuildCheckResults:
 
     @mock.patch("airflow.providers.common.sql.operators.sql.SQLCheckResult", side_effect=RuntimeError("boom"))
     @mock.patch.object(SQLIntervalCheckOperator, "get_db_hook")
-    def test_execute_unaffected_when_build_check_results_raises(self, mock_hook, _):
+    def test_execute_unaffected_when_build_check_results_raises(self, mock_hook, _) -> None:
         mock_hook.return_value.get_first.side_effect = [[10], [10]]
         op = self._make_operator({"f1": 1.5})
         op.execute(MagicMock())
         assert op.check_results == []
 
     @mock.patch.object(SQLIntervalCheckOperator, "get_db_hook")
-    def test_execute_populates_check_results(self, mock_hook):
+    def test_execute_populates_check_results(self, mock_hook) -> None:
         # execute() fetches sql2 (past/reference) first, then sql1 (current)
         mock_hook.return_value.get_first.side_effect = [[9], [10]]
         op = self._make_operator({"f1": 1.5})
@@ -2364,7 +2364,7 @@ class TestSQLIntervalCheckOperatorBuildCheckResults:
             "past_metric": 9,
         }
 
-    def test_all_ratio_formulas_have_content_expressions(self):
+    def test_all_ratio_formulas_have_content_expressions(self) -> None:
         """Fails if a new ratio formula is added to ratio_formulas without a matching expression entry."""
         op = self._make_operator({"f1": 1.5})
         assert set(op.ratio_formulas.keys()) == set(op.ratio_formula_expressions.keys())
@@ -2380,7 +2380,7 @@ class TestSQLThresholdCheckOperatorBuildCheckResults:
             max_threshold=max_threshold,
         )
 
-    def test_within_threshold(self):
+    def test_within_threshold(self) -> None:
         op = self._make_operator(min_threshold=1, max_threshold=100)
         meta_data = {"within_threshold": True, "min_threshold": 1.0, "max_threshold": 100.0}
         results = op._build_check_results(50, meta_data)
@@ -2395,7 +2395,7 @@ class TestSQLThresholdCheckOperatorBuildCheckResults:
         assert r.description == "SQL result must fall within the configured bounds"
         assert r.params == {"min_threshold": "1", "max_threshold": "100"}
 
-    def test_outside_threshold(self):
+    def test_outside_threshold(self) -> None:
         op = self._make_operator(min_threshold=20, max_threshold=100)
         meta_data = {"within_threshold": False, "min_threshold": 20.0, "max_threshold": 100.0}
         results = op._build_check_results(10, meta_data)
@@ -2404,7 +2404,7 @@ class TestSQLThresholdCheckOperatorBuildCheckResults:
         assert results[0].actual == "10"
         assert results[0].expected == ">= 20.0, <= 100.0"
 
-    def test_sql_threshold_raw_strings_preserved_in_params(self):
+    def test_sql_threshold_raw_strings_preserved_in_params(self) -> None:
         op = self._make_operator(min_threshold="SELECT MIN(val) FROM ref", max_threshold=100)
         meta_data = {"within_threshold": True, "min_threshold": 5.0, "max_threshold": 100.0}
         results = op._build_check_results(50, meta_data)
@@ -2414,7 +2414,7 @@ class TestSQLThresholdCheckOperatorBuildCheckResults:
             "max_threshold": "100",
         }
 
-    def test_build_check_results_failure_returns_empty_list(self):
+    def test_build_check_results_failure_returns_empty_list(self) -> None:
         op = self._make_operator()
         meta_data = {"within_threshold": True, "min_threshold": 1.0, "max_threshold": 100.0}
         with mock.patch(
@@ -2425,14 +2425,14 @@ class TestSQLThresholdCheckOperatorBuildCheckResults:
 
     @mock.patch("airflow.providers.common.sql.operators.sql.SQLCheckResult", side_effect=RuntimeError("boom"))
     @mock.patch.object(SQLThresholdCheckOperator, "get_db_hook")
-    def test_execute_unaffected_when_build_check_results_raises(self, mock_hook, _):
+    def test_execute_unaffected_when_build_check_results_raises(self, mock_hook, _) -> None:
         mock_hook.return_value.get_first.return_value = (50,)
         op = self._make_operator(min_threshold=1, max_threshold=100)
         op.execute(MagicMock())
         assert op.check_results == []
 
     @mock.patch.object(SQLThresholdCheckOperator, "get_db_hook")
-    def test_execute_populates_check_results(self, mock_hook):
+    def test_execute_populates_check_results(self, mock_hook) -> None:
         mock_hook.return_value.get_first.return_value = (50,)
         op = self._make_operator(min_threshold=1, max_threshold=100)
         op.execute(MagicMock())
@@ -2462,7 +2462,7 @@ class TestBranchSQLOperatorBuildCheckResults:
             **kwargs,
         )
 
-    def test_true_branch(self):
+    def test_true_branch(self) -> None:
         op = self._make_operator()
         op.follow_branch = ["branch_true"]
         results = op._build_check_results(1)
@@ -2482,7 +2482,7 @@ class TestBranchSQLOperatorBuildCheckResults:
             "follow_branch": ["branch_true"],
         }
 
-    def test_false_branch(self):
+    def test_false_branch(self) -> None:
         op = self._make_operator()
         op.follow_branch = ["branch_false"]
         results = op._build_check_results(0)
@@ -2496,7 +2496,7 @@ class TestBranchSQLOperatorBuildCheckResults:
             "follow_branch": ["branch_false"],
         }
 
-    def test_parameters_included_when_set(self):
+    def test_parameters_included_when_set(self) -> None:
         op = self._make_operator(parameters={"key": "val"})
         op.follow_branch = ["branch_true"]
         results = op._build_check_results(1)
@@ -2508,7 +2508,7 @@ class TestBranchSQLOperatorBuildCheckResults:
             "parameters": {"key": "val"},
         }
 
-    def test_build_check_results_failure_returns_empty_list(self):
+    def test_build_check_results_failure_returns_empty_list(self) -> None:
         op = self._make_operator()
         op.follow_branch = ["branch_true"]
         with mock.patch(
@@ -2520,7 +2520,7 @@ class TestBranchSQLOperatorBuildCheckResults:
     @mock.patch.object(BranchSQLOperator, "skip_all_except")
     @mock.patch("airflow.providers.common.sql.operators.sql.SQLCheckResult", side_effect=RuntimeError("boom"))
     @mock.patch("airflow.providers.common.sql.operators.sql.BaseSQLOperator.get_db_hook")
-    def test_execute_unaffected_when_build_check_results_raises(self, mock_hook, _, mock_skip):
+    def test_execute_unaffected_when_build_check_results_raises(self, mock_hook, _, mock_skip) -> None:
         mock_hook.return_value.get_first.return_value = 1
         op = self._make_operator()
         op.execute({"ti": MagicMock()})
@@ -2529,7 +2529,7 @@ class TestBranchSQLOperatorBuildCheckResults:
 
     @mock.patch.object(BranchSQLOperator, "skip_all_except")
     @mock.patch("airflow.providers.common.sql.operators.sql.BaseSQLOperator.get_db_hook")
-    def test_execute_populates_check_results(self, mock_hook, mock_skip):
+    def test_execute_populates_check_results(self, mock_hook, mock_skip) -> None:
         mock_hook.return_value.get_first.return_value = 1
         op = self._make_operator()
         op.execute({"ti": MagicMock()})
@@ -2566,7 +2566,7 @@ class TestSqlBaseOperatorAttachCheckFacets:
 
         return Dataset(namespace="default", name=name)
 
-    def test_empty_check_results_returns_lineage_unchanged(self):
+    def test_empty_check_results_returns_lineage_unchanged(self) -> None:
         pytest.importorskip(
             "openlineage.client", minversion="1.47.0", reason="openlineage-python >= 1.47.0 required"
         )
@@ -2577,7 +2577,7 @@ class TestSqlBaseOperatorAttachCheckFacets:
         assert result == OperatorLineage()
         assert result.run_facets == {}
 
-    def test_old_openlineage_client_raises_optional_feature_exception(self):
+    def test_old_openlineage_client_raises_optional_feature_exception(self) -> None:
         try:
             from airflow.providers.openlineage.extractors import OperatorLineage
         except ImportError:
@@ -2592,7 +2592,7 @@ class TestSqlBaseOperatorAttachCheckFacets:
             with pytest.raises(AirflowOptionalProviderFeatureException):
                 op._attach_check_facets(OperatorLineage())
 
-    def test_run_facet_all_fields_populated(self):
+    def test_run_facet_all_fields_populated(self) -> None:
         pytest.importorskip(
             "openlineage.client", minversion="1.47.0", reason="openlineage-python >= 1.47.0 required"
         )
@@ -2636,7 +2636,7 @@ class TestSqlBaseOperatorAttachCheckFacets:
             "custom_key": "custom_val",
         }
 
-    def test_run_facet_failing_check_has_fail_status(self):
+    def test_run_facet_failing_check_has_fail_status(self) -> None:
         pytest.importorskip(
             "openlineage.client", minversion="1.47.0", reason="openlineage-python >= 1.47.0 required"
         )
@@ -2650,7 +2650,7 @@ class TestSqlBaseOperatorAttachCheckFacets:
         assert facet is not None
         assert facet.tests[0].status == "fail"
 
-    def test_dataset_facet_all_fields_populated(self):
+    def test_dataset_facet_all_fields_populated(self) -> None:
         pytest.importorskip(
             "openlineage.client", minversion="1.47.0", reason="openlineage-python >= 1.47.0 required"
         )
@@ -2692,7 +2692,7 @@ class TestSqlBaseOperatorAttachCheckFacets:
         assert a.contentType == "sql"
         assert a.params == {"accept_none": False}
 
-    def test_dataset_facet_multiple_assertions_same_table(self):
+    def test_dataset_facet_multiple_assertions_same_table(self) -> None:
         pytest.importorskip(
             "openlineage.client", minversion="1.47.0", reason="openlineage-python >= 1.47.0 required"
         )
@@ -2760,7 +2760,7 @@ class TestSqlBaseOperatorAttachCheckFacets:
         assert a2.column is None
         assert a2.content == "COUNT(*) > 0"
 
-    def test_dataset_facet_attached_to_output_all_fields_populated(self):
+    def test_dataset_facet_attached_to_output_all_fields_populated(self) -> None:
         pytest.importorskip(
             "openlineage.client", minversion="1.47.0", reason="openlineage-python >= 1.47.0 required"
         )
@@ -2803,7 +2803,7 @@ class TestSqlBaseOperatorAttachCheckFacets:
         assert a.contentType == "sql"
         assert a.params == {"accept_none": False}
 
-    def test_unmatched_table_falls_back_to_run_facet_with_table_context_in_params(self):
+    def test_unmatched_table_falls_back_to_run_facet_with_table_context_in_params(self) -> None:
         pytest.importorskip(
             "openlineage.client", minversion="1.47.0", reason="openlineage-python >= 1.47.0 required"
         )
@@ -2849,7 +2849,7 @@ class TestSqlBaseOperatorAttachCheckFacets:
             "accept_none": False,
         }
 
-    def test_exact_match_preferred_over_suffix_match(self):
+    def test_exact_match_preferred_over_suffix_match(self) -> None:
         pytest.importorskip(
             "openlineage.client", minversion="1.47.0", reason="openlineage-python >= 1.47.0 required"
         )
@@ -2881,7 +2881,7 @@ class TestSqlBaseOperatorAttachCheckFacets:
         assert dq_facet is not None
         assert dq_facet.assertions[0].name == "col.null_check"
 
-    def test_same_table_in_inputs_and_outputs_both_receive_assertions(self):
+    def test_same_table_in_inputs_and_outputs_both_receive_assertions(self) -> None:
         pytest.importorskip(
             "openlineage.client", minversion="1.47.0", reason="openlineage-python >= 1.47.0 required"
         )
@@ -2918,7 +2918,7 @@ class TestSqlBaseOperatorAttachCheckFacets:
             assert a.success is True
             assert a.column == "col"
 
-    def test_mixed_results_dataset_facet_and_run_facet_populated_correctly(self):
+    def test_mixed_results_dataset_facet_and_run_facet_populated_correctly(self) -> None:
         pytest.importorskip(
             "openlineage.client", minversion="1.47.0", reason="openlineage-python >= 1.47.0 required"
         )
@@ -2990,7 +2990,7 @@ class TestSqlBaseOperatorAttachCheckFacets:
 
 class TestSQLInsertRowsOperator:
     @mock.patch.object(SQLInsertRowsOperator, "get_db_hook")
-    def test_insert_rows_operator_with_preoperator(self, mock_get_db_hook):
+    def test_insert_rows_operator_with_preoperator(self, mock_get_db_hook) -> None:
         mock_hook = MagicMock(spec=DbApiHook)
         mock_get_db_hook.return_value = mock_hook
 
@@ -3027,7 +3027,7 @@ class TestSQLInsertRowsOperator:
         ]
 
     @mock.patch.object(SQLInsertRowsOperator, "get_db_hook")
-    def test_insert_rows_operator_with_rows_processor(self, mock_get_db_hook):
+    def test_insert_rows_operator_with_rows_processor(self, mock_get_db_hook) -> None:
         mock_hook = MagicMock(spec=DbApiHook)
         mock_get_db_hook.return_value = mock_hook
 
@@ -3062,7 +3062,7 @@ class TestSQLInsertRowsOperator:
         ]
 
     @mock.patch.object(SQLInsertRowsOperator, "get_db_hook")
-    def test_insert_rows_operator_reads_columns_after_preoperator(self, mock_get_db_hook):
+    def test_insert_rows_operator_reads_columns_after_preoperator(self, mock_get_db_hook) -> None:
         mock_hook = MagicMock(spec=DbApiHook)
         mock_hook.dialect.get_column_names.return_value = ["index", "name"]
         mock_get_db_hook.return_value = mock_hook
@@ -3101,7 +3101,7 @@ class TestSQLBulkLoadOperator:
         )
 
     @mock.patch.object(SQLBulkLoadOperator, "get_db_hook")
-    def test_execute(self, mock_get_db_hook):
+    def test_execute(self, mock_get_db_hook) -> None:
         operator = self._construct_operator(
             table="users",
             tmp_file="/tmp/users.tsv",
@@ -3123,7 +3123,7 @@ class TestSQLBulkLoadOperator:
         ]
 
     @mock.patch.object(SQLBulkLoadOperator, "get_db_hook")
-    def test_execute_templated_fields(self, mock_get_db_hook):
+    def test_execute_templated_fields(self, mock_get_db_hook) -> None:
         operator = self._construct_operator(
             table="{{ params.table }}",
             tmp_file="{{ params.file }}",
@@ -3154,7 +3154,7 @@ class TestSQLBulkLoadOperator:
         ]
 
     @mock.patch.object(SQLBulkLoadOperator, "get_db_hook")
-    def test_execute_without_pre_or_post_operator(self, mock_get_db_hook):
+    def test_execute_without_pre_or_post_operator(self, mock_get_db_hook) -> None:
         operator = self._construct_operator(
             table="users",
             tmp_file="/tmp/users.tsv",

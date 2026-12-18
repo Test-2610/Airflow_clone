@@ -347,25 +347,25 @@ class TestDatabricksHook:
 
         self.hook = DatabricksHook(retry_delay=0)
 
-    def test_user_agent_string(self):
+    def test_user_agent_string(self) -> None:
         op = "DatabricksSql"
         hook = DatabricksHook(retry_delay=0, caller=op)
         ua_string = hook.user_agent_value
         assert ua_string.endswith(f" operator/{op}")
 
-    def test_parse_host_with_proper_host(self):
+    def test_parse_host_with_proper_host(self) -> None:
         host = self.hook._parse_host(HOST)
         assert host == HOST
 
-    def test_parse_host_with_scheme(self):
+    def test_parse_host_with_scheme(self) -> None:
         host = self.hook._parse_host(HOST_WITH_SCHEME)
         assert host == HOST
 
-    def test_init_bad_retry_limit(self):
+    def test_init_bad_retry_limit(self) -> None:
         with pytest.raises(ValueError, match="Retry limit must be greater than or equal to 1"):
             DatabricksHook(retry_limit=0)
 
-    def test_do_api_call_retries_with_too_many_requests(self):
+    def test_do_api_call_retries_with_too_many_requests(self) -> None:
         hook = DatabricksHook(retry_args=DEFAULT_RETRY_ARGS)
 
         with mock.patch("airflow.providers.databricks.hooks.databricks_base.requests") as mock_requests:
@@ -378,7 +378,7 @@ class TestDatabricksHook:
                 assert mock_errors.call_count == DEFAULT_RETRY_NUMBER
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_do_api_call_does_not_retry_with_non_retryable_error(self, mock_requests):
+    def test_do_api_call_does_not_retry_with_non_retryable_error(self, mock_requests) -> None:
         hook = DatabricksHook(retry_args=DEFAULT_RETRY_ARGS)
 
         setup_mock_requests(mock_requests, requests_exceptions.HTTPError, status_code=400)
@@ -390,7 +390,7 @@ class TestDatabricksHook:
             mock_errors.assert_not_called()
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_failing_do_api_call_raises_exception(self, mock_requests):
+    def test_failing_do_api_call_raises_exception(self, mock_requests) -> None:
         hook = DatabricksHook(retry_args=DEFAULT_RETRY_ARGS)
 
         setup_mock_requests(mock_requests, requests_exceptions.HTTPError, status_code=404)
@@ -413,7 +413,7 @@ class TestDatabricksHook:
         ],
     )
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_failing_do_api_call_carries_error_code(self, mock_requests, body, expected_error_code):
+    def test_failing_do_api_call_carries_error_code(self, mock_requests, body, expected_error_code) -> None:
         hook = DatabricksHook(retry_args=DEFAULT_RETRY_ARGS)
         response = mock.MagicMock()
         response.status_code = 400
@@ -427,7 +427,7 @@ class TestDatabricksHook:
 
         assert exc_info.value.error_code == expected_error_code
 
-    def test_do_api_call_succeeds_after_retrying(self):
+    def test_do_api_call_succeeds_after_retrying(self) -> None:
         hook = DatabricksHook(retry_args=DEFAULT_RETRY_ARGS)
 
         for exception in [
@@ -448,7 +448,7 @@ class TestDatabricksHook:
                     assert mock_errors.call_count == 2
                     assert response == {"run_id": "1"}
 
-    def test_do_api_call_custom_retry(self):
+    def test_do_api_call_custom_retry(self) -> None:
         hook = DatabricksHook(retry_args=DEFAULT_RETRY_ARGS)
 
         for exception in [
@@ -468,7 +468,7 @@ class TestDatabricksHook:
                     assert mock_errors.call_count == DEFAULT_RETRY_NUMBER
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_do_api_call_patch(self, mock_requests):
+    def test_do_api_call_patch(self, mock_requests) -> None:
         mock_requests.patch.return_value.json.return_value = {"cluster_name": "new_name"}
         data = {"cluster_name": "new_name"}
         patched_cluster_name = self.hook._do_api_call(("PATCH", "2.2/jobs/runs/submit"), data)
@@ -484,7 +484,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_do_api_call_uses_proxies_from_connection_extra(self, mock_requests):
+    def test_do_api_call_uses_proxies_from_connection_extra(self, mock_requests) -> None:
         hook = DatabricksHook(retry_delay=0)
         hook.databricks_conn = Connection(
             conn_id=DEFAULT_CONN_ID,
@@ -501,7 +501,7 @@ class TestDatabricksHook:
         assert mock_requests.post.call_args.kwargs["proxies"] == PROXIES
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_create(self, mock_requests):
+    def test_create(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.post.return_value.json.return_value = {"job_id": JOB_ID}
         status_code_mock = mock.PropertyMock(return_value=200)
@@ -521,7 +521,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_reset_with_no_acl(self, mock_requests):
+    def test_reset_with_no_acl(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         status_code_mock = mock.PropertyMock(return_value=200)
         type(mock_requests.post.return_value).status_code = status_code_mock
@@ -538,7 +538,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_reset_with_acl(self, mock_requests):
+    def test_reset_with_acl(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         status_code_mock = mock.PropertyMock(return_value=200)
         type(mock_requests.post.return_value).status_code = status_code_mock
@@ -572,7 +572,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_update(self, mock_requests):
+    def test_update(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         status_code_mock = mock.PropertyMock(return_value=200)
         type(mock_requests.post.return_value).status_code = status_code_mock
@@ -589,7 +589,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_submit_run(self, mock_requests):
+    def test_submit_run(self, mock_requests) -> None:
         mock_requests.post.return_value.json.return_value = {"run_id": "1"}
         data = {"notebook_task": NOTEBOOK_TASK, "new_cluster": NEW_CLUSTER}
         run_id = self.hook.submit_run(data)
@@ -608,7 +608,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_spark_python_submit_run(self, mock_requests):
+    def test_spark_python_submit_run(self, mock_requests) -> None:
         mock_requests.post.return_value.json.return_value = {"run_id": "1"}
         data = {"spark_python_task": SPARK_PYTHON_TASK, "new_cluster": NEW_CLUSTER}
         run_id = self.hook.submit_run(data)
@@ -627,7 +627,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_run_now(self, mock_requests):
+    def test_run_now(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.post.return_value.json.return_value = {"run_id": "1"}
         status_code_mock = mock.PropertyMock(return_value=200)
@@ -647,7 +647,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_get_run_page_url(self, mock_requests):
+    def test_get_run_page_url(self, mock_requests) -> None:
         mock_requests.get.return_value.json.return_value = GET_RUN_RESPONSE
 
         run_page_url = self.hook.get_run_page_url(RUN_ID)
@@ -663,7 +663,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_get_job_id(self, mock_requests):
+    def test_get_job_id(self, mock_requests) -> None:
         mock_requests.get.return_value.json.return_value = GET_RUN_RESPONSE
 
         job_id = self.hook.get_job_id(RUN_ID)
@@ -679,7 +679,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_get_run_output(self, mock_requests):
+    def test_get_run_output(self, mock_requests) -> None:
         mock_requests.get.return_value.json.return_value = GET_RUN_OUTPUT_RESPONSE
 
         run_output_error = self.hook.get_run_output(RUN_ID).get("error")
@@ -695,7 +695,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_get_run_state(self, mock_requests):
+    def test_get_run_state(self, mock_requests) -> None:
         mock_requests.get.return_value.json.return_value = GET_RUN_RESPONSE
 
         run_state = self.hook.get_run_state(RUN_ID)
@@ -711,31 +711,31 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_get_run_state_str(self, mock_requests):
+    def test_get_run_state_str(self, mock_requests) -> None:
         mock_requests.get.return_value.json.return_value = GET_RUN_RESPONSE
         run_state_str = self.hook.get_run_state_str(RUN_ID)
         assert run_state_str == f"State: {LIFE_CYCLE_STATE}. Result: {RESULT_STATE}. {STATE_MESSAGE}"
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_get_run_state_lifecycle(self, mock_requests):
+    def test_get_run_state_lifecycle(self, mock_requests) -> None:
         mock_requests.get.return_value.json.return_value = GET_RUN_RESPONSE
         lifecycle_state = self.hook.get_run_state_lifecycle(RUN_ID)
         assert lifecycle_state == LIFE_CYCLE_STATE
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_get_run_state_result(self, mock_requests):
+    def test_get_run_state_result(self, mock_requests) -> None:
         mock_requests.get.return_value.json.return_value = GET_RUN_RESPONSE
         result_state = self.hook.get_run_state_result(RUN_ID)
         assert result_state == RESULT_STATE
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_get_run_state_cycle(self, mock_requests):
+    def test_get_run_state_cycle(self, mock_requests) -> None:
         mock_requests.get.return_value.json.return_value = GET_RUN_RESPONSE
         state_message = self.hook.get_run_state_message(RUN_ID)
         assert state_message == STATE_MESSAGE
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_get_run_tasks_success_multiple_pages(self, mock_requests):
+    def test_get_run_tasks_success_multiple_pages(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.get.side_effect = [
             create_successful_response_mock({**GET_RUN_RESPONSE, "next_page_token": "PAGETOKEN"}),
@@ -757,7 +757,7 @@ class TestDatabricksHook:
         assert len(tasks) == 2
         assert tasks == GET_RUN_RESPONSE["tasks"] * 2
 
-    def test_get_run_failed_task_keys(self):
+    def test_get_run_failed_task_keys(self) -> None:
         run_tasks = [
             {
                 "task_key": "ok",
@@ -787,7 +787,7 @@ class TestDatabricksHook:
 
         assert failed == ["boom", "slow", "killed", "crashed"]
 
-    def test_get_run_failed_task_keys_dedupes_to_latest_attempt(self):
+    def test_get_run_failed_task_keys_dedupes_to_latest_attempt(self) -> None:
         # get_run_tasks returns one entry per attempt (unordered). A retried task appears under the
         # same task_key several times; the key must be reported once and judged by its latest
         # attempt, so a task whose newest attempt succeeded is not reported as failed.
@@ -824,7 +824,7 @@ class TestDatabricksHook:
         # "flaky" latest attempt (start_time 300) succeeded → excluded; "still_bad" latest failed.
         assert failed == ["still_bad"]
 
-    def test_get_run_failed_task_keys_treats_missing_start_time_as_oldest(self):
+    def test_get_run_failed_task_keys_treats_missing_start_time_as_oldest(self) -> None:
         run_tasks = [
             {
                 "task_key": "never_started",
@@ -852,7 +852,7 @@ class TestDatabricksHook:
         assert failed == ["still_bad"]
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_get_run_collects_every_page(self, mock_requests):
+    def test_get_run_collects_every_page(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.get.side_effect = [
             create_successful_response_mock(
@@ -882,7 +882,7 @@ class TestDatabricksHook:
         assert run["state"] == GET_RUN_RESPONSE["state"]
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_cancel_run(self, mock_requests):
+    def test_cancel_run(self, mock_requests) -> None:
         mock_requests.post.return_value.json.return_value = GET_RUN_RESPONSE
 
         self.hook.cancel_run(RUN_ID)
@@ -897,7 +897,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_cancel_all_runs(self, mock_requests):
+    def test_cancel_all_runs(self, mock_requests) -> None:
         mock_requests.post.return_value.json.return_value = {}
 
         self.hook.cancel_all_runs(JOB_ID)
@@ -912,7 +912,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_delete_run(self, mock_requests):
+    def test_delete_run(self, mock_requests) -> None:
         mock_requests.post.return_value.json.return_value = {}
 
         self.hook.delete_run(RUN_ID)
@@ -927,7 +927,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_repair_run(self, mock_requests):
+    def test_repair_run(self, mock_requests) -> None:
         mock_requests.post.return_value.json.return_value = {"repair_id": 734650698524280}
         json = (
             {
@@ -958,7 +958,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_negative_get_latest_repair_id(self, mock_requests):
+    def test_negative_get_latest_repair_id(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.get.return_value.json.return_value = {
             "job_id": JOB_ID,
@@ -984,7 +984,7 @@ class TestDatabricksHook:
         assert latest_repair_id is None
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_positive_get_latest_repair_id(self, mock_requests):
+    def test_positive_get_latest_repair_id(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.get.return_value.json.return_value = {
             "job_id": JOB_ID,
@@ -1031,7 +1031,7 @@ class TestDatabricksHook:
         assert latest_repair_id == 52532060060836
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_get_cluster_state(self, mock_requests):
+    def test_get_cluster_state(self, mock_requests) -> None:
         """
         Response example from https://docs.databricks.com/api/workspace/clusters/get
         """
@@ -1051,7 +1051,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_start_cluster(self, mock_requests):
+    def test_start_cluster(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.post.return_value.json.return_value = {}
         status_code_mock = mock.PropertyMock(return_value=200)
@@ -1069,7 +1069,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_restart_cluster(self, mock_requests):
+    def test_restart_cluster(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.post.return_value.json.return_value = {}
         status_code_mock = mock.PropertyMock(return_value=200)
@@ -1087,7 +1087,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_terminate_cluster(self, mock_requests):
+    def test_terminate_cluster(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.post.return_value.json.return_value = {}
         status_code_mock = mock.PropertyMock(return_value=200)
@@ -1105,7 +1105,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_install_libs_on_cluster(self, mock_requests):
+    def test_install_libs_on_cluster(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.post.return_value.json.return_value = {}
         status_code_mock = mock.PropertyMock(return_value=200)
@@ -1124,7 +1124,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_uninstall_libs_on_cluster(self, mock_requests):
+    def test_uninstall_libs_on_cluster(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.post.return_value.json.return_value = {}
         status_code_mock = mock.PropertyMock(return_value=200)
@@ -1142,7 +1142,7 @@ class TestDatabricksHook:
             timeout=self.hook.timeout_seconds,
         )
 
-    def test_is_oauth_token_valid_returns_true(self):
+    def test_is_oauth_token_valid_returns_true(self) -> None:
         token = {
             "access_token": "my_token",
             "expires_on": int(time.time()) + TOKEN_REFRESH_LEAD_TIME + 10,
@@ -1150,7 +1150,7 @@ class TestDatabricksHook:
         }
         assert self.hook._is_oauth_token_valid(token)
 
-    def test_is_oauth_token_valid_returns_false(self):
+    def test_is_oauth_token_valid_returns_false(self) -> None:
         token = {
             "access_token": "my_token",
             "expires_on": int(time.time()),
@@ -1158,16 +1158,16 @@ class TestDatabricksHook:
         }
         assert not self.hook._is_oauth_token_valid(token)
 
-    def test_is_oauth_token_valid_raises_missing_token(self):
+    def test_is_oauth_token_valid_raises_missing_token(self) -> None:
         with pytest.raises(AirflowException):
             self.hook._is_oauth_token_valid({})
 
     @pytest.mark.parametrize(("access_token", "token_type"), [("my_token", None), ("my_token", "not bearer")])
-    def test_is_oauth_token_valid_raises_invalid_type(self, access_token, token_type):
+    def test_is_oauth_token_valid_raises_invalid_type(self, access_token, token_type) -> None:
         with pytest.raises(AirflowException):
             self.hook._is_oauth_token_valid({"access_token": access_token, "token_type": token_type})
 
-    def test_is_oauth_token_valid_raises_wrong_time_key(self):
+    def test_is_oauth_token_valid_raises_wrong_time_key(self) -> None:
         token = {
             "access_token": "my_token",
             "expires_on": 0,
@@ -1177,7 +1177,7 @@ class TestDatabricksHook:
             self.hook._is_oauth_token_valid(token, time_key="expiration")
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_list_jobs_success_single_page(self, mock_requests):
+    def test_list_jobs_success_single_page(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.get.return_value.json.return_value = LIST_JOBS_RESPONSE
 
@@ -1195,7 +1195,7 @@ class TestDatabricksHook:
         assert jobs == LIST_JOBS_RESPONSE["jobs"]
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_list_jobs_success_multiple_pages(self, mock_requests):
+    def test_list_jobs_success_multiple_pages(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.get.side_effect = [
             create_successful_response_mock(
@@ -1230,7 +1230,7 @@ class TestDatabricksHook:
         assert jobs == LIST_JOBS_RESPONSE["jobs"] * 2
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_get_job_id_by_name_success(self, mock_requests):
+    def test_get_job_id_by_name_success(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.get.return_value.json.return_value = LIST_JOBS_RESPONSE
 
@@ -1254,7 +1254,7 @@ class TestDatabricksHook:
         assert job_id == JOB_ID
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_get_job_id_by_name_not_found(self, mock_requests):
+    def test_get_job_id_by_name_not_found(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.get.return_value.json.return_value = LIST_JOBS_RESPONSE
 
@@ -1279,7 +1279,7 @@ class TestDatabricksHook:
         assert job_id is None
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_get_job_id_by_name_raise_exception_with_duplicates(self, mock_requests):
+    def test_get_job_id_by_name_raise_exception_with_duplicates(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.get.return_value.json.return_value = {
             **LIST_JOBS_RESPONSE,
@@ -1306,7 +1306,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_get_pipeline_id_by_name_success(self, mock_requests):
+    def test_get_pipeline_id_by_name_success(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.get.return_value.json.return_value = LIST_PIPELINES_RESPONSE
 
@@ -1324,7 +1324,7 @@ class TestDatabricksHook:
         assert pipeline_id == PIPELINE_ID
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_list_pipelines_success_multiple_pages(self, mock_requests):
+    def test_list_pipelines_success_multiple_pages(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.get.side_effect = [
             create_successful_response_mock({**LIST_PIPELINES_RESPONSE, "next_page_token": "PAGETOKEN"}),
@@ -1351,7 +1351,7 @@ class TestDatabricksHook:
         assert pipelines == LIST_PIPELINES_RESPONSE["statuses"] * 2
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_get_pipeline_id_by_name_not_found(self, mock_requests):
+    def test_get_pipeline_id_by_name_not_found(self, mock_requests) -> None:
         empty_response = {"statuses": []}
         mock_requests.codes.ok = 200
         mock_requests.get.return_value.json.return_value = empty_response
@@ -1371,7 +1371,7 @@ class TestDatabricksHook:
         assert pipeline_id is None
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_list_pipelines_raise_exception_with_duplicates(self, mock_requests):
+    def test_list_pipelines_raise_exception_with_duplicates(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.get.return_value.json.return_value = {
             **LIST_PIPELINES_RESPONSE,
@@ -1392,7 +1392,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_post_sql_statement(self, mock_requests):
+    def test_post_sql_statement(self, mock_requests) -> None:
         mock_requests.post.return_value.json.return_value = {
             "statement_id": "01f00ed2-04e2-15bd-a944-a8ae011dac69"
         }
@@ -1417,7 +1417,7 @@ class TestDatabricksHook:
 
     @mock.patch("airflow.providers.databricks.hooks.databricks.send_sql_hook_lineage")
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_post_sql_statement_hook_lineage(self, mock_requests, mock_send_lineage):
+    def test_post_sql_statement_hook_lineage(self, mock_requests, mock_send_lineage) -> None:
         mock_requests.post.return_value.json.return_value = {
             "statement_id": "01f00ed2-04e2-15bd-a944-a8ae011dac69"
         }
@@ -1441,7 +1441,7 @@ class TestDatabricksHook:
         assert call_kw["default_schema"] == "some_schema"
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_get_sql_statement_state(self, mock_requests):
+    def test_get_sql_statement_state(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.get.return_value.json.return_value = GET_SQL_STATEMENT_RESPONSE
 
@@ -1458,7 +1458,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_cancel_sql_statement(self, mock_requests):
+    def test_cancel_sql_statement(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.get.return_value.json.return_value = GET_SQL_STATEMENT_RESPONSE
 
@@ -1473,7 +1473,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_connection_success(self, mock_requests):
+    def test_connection_success(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.get.return_value.json.return_value = LIST_SPARK_VERSIONS_RESPONSE
         status_code_mock = mock.PropertyMock(return_value=200)
@@ -1490,7 +1490,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_connection_failure(self, mock_requests):
+    def test_connection_failure(self, mock_requests) -> None:
         mock_requests.codes.ok = 404
         mock_requests.get.side_effect = Exception("Connection Failure")
         status_code_mock = mock.PropertyMock(return_value=404)
@@ -1507,7 +1507,7 @@ class TestDatabricksHook:
         )
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_update_job_permission(self, mock_requests):
+    def test_update_job_permission(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.patch.return_value.json.return_value = {}
         status_code_mock = mock.PropertyMock(return_value=200)
@@ -1524,7 +1524,7 @@ class TestDatabricksHook:
             timeout=self.hook.timeout_seconds,
         )
 
-    def test_openlineage_methods(self):
+    def test_openlineage_methods(self) -> None:
         from airflow.providers.openlineage.sqlparser import DatabaseInfo
 
         db_info = self.hook.get_openlineage_database_info(None)
@@ -1559,7 +1559,7 @@ class TestDatabricksHookToken:
         self.hook = DatabricksHook()
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_submit_run(self, mock_requests):
+    def test_submit_run(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.post.return_value.json.return_value = {"run_id": "1"}
         status_code_mock = mock.PropertyMock(return_value=200)
@@ -1595,7 +1595,7 @@ class TestDatabricksHookTokenInPassword:
         self.hook = DatabricksHook(retry_delay=0)
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_submit_run(self, mock_requests):
+    def test_submit_run(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.post.return_value.json.return_value = {"run_id": "1"}
         status_code_mock = mock.PropertyMock(return_value=200)
@@ -1663,7 +1663,7 @@ class TestDatabricksHookConnSettings(TestDatabricksHookToken):
         self.hook = DatabricksHook()
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_do_api_call_respects_schema(self, mock_requests):
+    def test_do_api_call_respects_schema(self, mock_requests) -> None:
         mock_requests.get.return_value.json.return_value = {"foo": "bar"}
         ret_val = self.hook._do_api_call(("GET", "2.1/foo/bar"))
 
@@ -1673,7 +1673,7 @@ class TestDatabricksHookConnSettings(TestDatabricksHookToken):
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession.get")
-    async def test_async_do_api_call_respects_schema(self, mock_get):
+    async def test_async_do_api_call_respects_schema(self, mock_get) -> None:
         mock_get.return_value.__aenter__.return_value.json = AsyncMock(return_value={"bar": "baz"})
         async with self.hook:
             run_page_url = await self.hook._a_do_api_call(("GET", "2.1/foo/bar"))
@@ -1698,7 +1698,7 @@ class TestDatabricksHookConnSettings(TestDatabricksHookToken):
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession.get")
-    async def test_async_do_api_call_only_existing_response_properties_are_read(self, mock_get):
+    async def test_async_do_api_call_only_existing_response_properties_are_read(self, mock_get) -> None:
         response = mock_get.return_value.__aenter__.return_value
         response.mock_add_spec(aiohttp.ClientResponse, spec_set=True)
         response.json = AsyncMock(return_value={"bar": "baz"})
@@ -1726,7 +1726,7 @@ class TestWarehouseLifecycle:
         ],
     )
     @mock.patch.object(DatabricksHook, "_do_api_call", autospec=True)
-    def test_edit_warehouse_endpoint(self, mock_do_api_call, payload):
+    def test_edit_warehouse_endpoint(self, mock_do_api_call, payload) -> None:
         mock_do_api_call.return_value = {}
         hook = DatabricksHook()
 
@@ -1735,7 +1735,7 @@ class TestWarehouseLifecycle:
         mock_do_api_call.assert_called_once_with(hook, ("POST", "2.0/sql/warehouses/wh-1/edit"), payload)
 
     @mock.patch.object(DatabricksHook, "_do_api_call", autospec=True)
-    def test_get_warehouse_calls_correct_endpoint(self, mock_do_api_call):
+    def test_get_warehouse_calls_correct_endpoint(self, mock_do_api_call) -> None:
         mock_do_api_call.return_value = {"id": "wh-1", "state": "RUNNING"}
         hook = DatabricksHook()
 
@@ -1746,7 +1746,7 @@ class TestWarehouseLifecycle:
 
     @pytest.mark.asyncio
     @mock.patch.object(DatabricksHook, "_a_do_api_call", autospec=True)
-    async def test_a_get_warehouse_calls_correct_endpoint(self, mock_a_do_api_call):
+    async def test_a_get_warehouse_calls_correct_endpoint(self, mock_a_do_api_call) -> None:
         mock_a_do_api_call.return_value = {"id": "wh-1", "state": "RUNNING"}
         hook = DatabricksHook()
 
@@ -1756,7 +1756,7 @@ class TestWarehouseLifecycle:
         mock_a_do_api_call.assert_called_once_with(hook, ("GET", "2.0/sql/warehouses/wh-1"))
 
     @mock.patch.object(DatabricksHook, "_do_api_call", autospec=True)
-    def test_get_warehouse_state_wraps_state(self, mock_do_api_call):
+    def test_get_warehouse_state_wraps_state(self, mock_do_api_call) -> None:
         mock_do_api_call.return_value = {"state": "RUNNING"}
         hook = DatabricksHook()
 
@@ -1767,7 +1767,7 @@ class TestWarehouseLifecycle:
         mock_do_api_call.assert_called_once_with(hook, ("GET", "2.0/sql/warehouses/wh-1"))
 
     @mock.patch.object(DatabricksHook, "_do_api_call", autospec=True)
-    def test_start_warehouse_endpoint(self, mock_do_api_call):
+    def test_start_warehouse_endpoint(self, mock_do_api_call) -> None:
         hook = DatabricksHook()
 
         hook.start_warehouse("wh-1")
@@ -1775,7 +1775,7 @@ class TestWarehouseLifecycle:
         mock_do_api_call.assert_called_once_with(hook, ("POST", "2.0/sql/warehouses/wh-1/start"))
 
     @mock.patch.object(DatabricksHook, "_do_api_call", autospec=True)
-    def test_stop_warehouse_endpoint(self, mock_do_api_call):
+    def test_stop_warehouse_endpoint(self, mock_do_api_call) -> None:
         hook = DatabricksHook()
 
         hook.stop_warehouse("wh-1")
@@ -1793,7 +1793,7 @@ class TestWarehouseLifecycle:
             ("DELETED", False, False, True),
         ],
     )
-    def test_warehouse_state_valid_and_properties(self, state, is_running, is_stopped, is_deleted):
+    def test_warehouse_state_valid_and_properties(self, state, is_running, is_stopped, is_deleted) -> None:
         warehouse_state = WarehouseState(state)
 
         assert warehouse_state.state == state
@@ -1801,11 +1801,11 @@ class TestWarehouseLifecycle:
         assert warehouse_state.is_stopped is is_stopped
         assert warehouse_state.is_deleted is is_deleted
 
-    def test_warehouse_state_unexpected_raises_value_error(self):
+    def test_warehouse_state_unexpected_raises_value_error(self) -> None:
         with pytest.raises(ValueError, match="Unexpected warehouse state: FOO"):
             WarehouseState("FOO")
 
-    def test_warehouse_state_json_round_trip(self):
+    def test_warehouse_state_json_round_trip(self) -> None:
         state = WarehouseState("STOPPING")
 
         restored = WarehouseState.from_json(state.to_json())
@@ -1815,7 +1815,7 @@ class TestWarehouseLifecycle:
 
     @pytest.mark.asyncio
     @mock.patch.object(DatabricksHook, "a_get_warehouse", autospec=True)
-    async def test_a_get_warehouse_state_wraps_state(self, mock_a_get_warehouse):
+    async def test_a_get_warehouse_state_wraps_state(self, mock_a_get_warehouse) -> None:
         mock_a_get_warehouse.return_value = {"state": "STARTING"}
         hook = DatabricksHook()
 
@@ -1826,68 +1826,68 @@ class TestWarehouseLifecycle:
 
 
 class TestRunState:
-    def test_is_terminal_true(self):
+    def test_is_terminal_true(self) -> None:
         terminal_states = ["TERMINATED", "SKIPPED", "INTERNAL_ERROR"]
         for state in terminal_states:
             run_state = RunState(state, "", "")
             assert run_state.is_terminal
 
-    def test_is_terminal_false(self):
+    def test_is_terminal_false(self) -> None:
         non_terminal_states = ["PENDING", "RUNNING", "TERMINATING", "QUEUED", "BLOCKED", "WAITING_FOR_RETRY"]
         for state in non_terminal_states:
             run_state = RunState(state, "", "")
             assert not run_state.is_terminal
 
-    def test_is_terminal_with_nonexistent_life_cycle_state(self):
+    def test_is_terminal_with_nonexistent_life_cycle_state(self) -> None:
         with pytest.raises(AirflowException):
             RunState("blah", "", "")
 
-    def test_is_successful(self):
+    def test_is_successful(self) -> None:
         run_state = RunState("TERMINATED", "SUCCESS", "")
         assert run_state.is_successful
 
-    def test_to_json(self):
+    def test_to_json(self) -> None:
         run_state = RunState("TERMINATED", "SUCCESS", "")
         expected = json.dumps(
             {"life_cycle_state": "TERMINATED", "result_state": "SUCCESS", "state_message": ""}
         )
         assert expected == run_state.to_json()
 
-    def test_from_json(self):
+    def test_from_json(self) -> None:
         state = {"life_cycle_state": "TERMINATED", "result_state": "SUCCESS", "state_message": ""}
         expected = RunState("TERMINATED", "SUCCESS", "")
         assert expected == RunState.from_json(json.dumps(state))
 
 
 class TestClusterState:
-    def test_is_terminal_true(self):
+    def test_is_terminal_true(self) -> None:
         terminal_states = ["TERMINATING", "TERMINATED", "ERROR", "UNKNOWN"]
         for state in terminal_states:
             cluster_state = ClusterState(state, "")
             assert cluster_state.is_terminal
 
-    def test_is_terminal_false(self):
+    def test_is_terminal_false(self) -> None:
         non_terminal_states = ["PENDING", "RUNNING", "RESTARTING", "RESIZING"]
         for state in non_terminal_states:
             cluster_state = ClusterState(state, "")
             assert not cluster_state.is_terminal
 
-    def test_is_terminal_with_nonexistent_life_cycle_state(self):
+    def test_is_terminal_with_nonexistent_life_cycle_state(self) -> None:
         with pytest.raises(AirflowException):
             ClusterState("blah", "")
 
-    def test_is_running(self):
+    def test_is_running(self) -> None:
         running_states = ["RUNNING", "RESIZING"]
         for state in running_states:
             cluster_state = ClusterState(state, "")
             assert cluster_state.is_running
 
-    def test_to_json(self):
+    def test_to_json(self) -> None:
         cluster_state = ClusterState(CLUSTER_STATE, CLUSTER_STATE_MESSAGE)
         expected = json.dumps(GET_CLUSTER_RESPONSE)
         assert expected == cluster_state.to_json()
 
-    def test_from_json(self):
+    def test_from_json(self) -> None:
         state = GET_CLUSTER_RESPONSE
         expected = ClusterState(CLUSTER_STATE, CLUSTER_STATE_MESSAGE)
         assert expected == ClusterState.from_json(json.dumps(state))
@@ -1925,7 +1925,7 @@ class TestDatabricksHookAadToken:
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
     @mock.patch.object(azure.identity, "ClientSecretCredential")
-    def test_submit_run(self, mock_azure_identity, mock_requests):
+    def test_submit_run(self, mock_azure_identity, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.post.side_effect = [create_successful_response_mock({"run_id": "1"})]
         mock_azure_identity().get_token.return_value = create_aad_token_for_resource()
@@ -1974,7 +1974,7 @@ class TestDatabricksHookAadTokenOtherClouds:
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
     @mock.patch.object(azure.identity, "ClientSecretCredential")
-    def test_submit_run(self, mock_azure_identity, mock_requests):
+    def test_submit_run(self, mock_azure_identity, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.post.side_effect = [
             create_successful_response_mock({"run_id": "1"}),
@@ -2028,7 +2028,7 @@ class TestDatabricksHookAadTokenSpOutside:
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
     @mock.patch.object(azure.identity, "ClientSecretCredential")
-    def test_submit_run(self, mock_azure_identity, mock_requests):
+    def test_submit_run(self, mock_azure_identity, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.post.side_effect = [
             create_successful_response_mock({"run_id": "1"}),
@@ -2083,7 +2083,7 @@ class TestDatabricksHookAadTokenManagedIdentity:
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
     @mock.patch.object(azure.identity, "ManagedIdentityCredential")
-    def test_submit_run(self, mock_azure_identity, mock_requests):
+    def test_submit_run(self, mock_azure_identity, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.get.side_effect = [
             create_successful_response_mock({"compute": {"azEnvironment": "AZUREPUBLICCLOUD"}}),
@@ -2109,7 +2109,7 @@ class TestDatabricksHookAadTokenManagedIdentity:
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
     @mock.patch.object(azure.identity, "ManagedIdentityCredential")
-    def test_managed_identity_credential_is_not_proxied(self, mock_azure_identity, mock_requests):
+    def test_managed_identity_credential_is_not_proxied(self, mock_azure_identity, mock_requests) -> None:
         """Managed identity targets the link-local IMDS endpoint, which must be reached directly, so the
         ``proxies`` extra is not forwarded to ``ManagedIdentityCredential`` nor to the metadata service call,
         while the Databricks REST call is still proxied."""
@@ -2166,14 +2166,14 @@ class TestDatabricksHookAsyncMethods:
         self.hook = DatabricksHook(retry_args=DEFAULT_RETRY_ARGS)
 
     @pytest.mark.asyncio
-    async def test_init_async_session(self):
+    async def test_init_async_session(self) -> None:
         async with self.hook:
             assert isinstance(self.hook._session, aiohttp.ClientSession)
         assert self.hook._session is None
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession.get")
-    async def test_do_api_call_retries_with_client_connector_error(self, mock_get):
+    async def test_do_api_call_retries_with_client_connector_error(self, mock_get) -> None:
         mock_get.side_effect = aiohttp.ClientConnectorError(
             connection_key=None,
             os_error=ssl.SSLError(
@@ -2188,7 +2188,7 @@ class TestDatabricksHookAsyncMethods:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession.get")
-    async def test_do_api_call_retries_with_client_timeout_error(self, mock_get):
+    async def test_do_api_call_retries_with_client_timeout_error(self, mock_get) -> None:
         mock_get.side_effect = TimeoutError()
         with mock.patch.object(self.hook.log, "error") as mock_errors:
             async with self.hook:
@@ -2198,7 +2198,7 @@ class TestDatabricksHookAsyncMethods:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession.get")
-    async def test_do_api_call_retries_with_retryable_error(self, mock_get):
+    async def test_do_api_call_retries_with_retryable_error(self, mock_get) -> None:
         mock_get.side_effect = aiohttp.ClientResponseError(None, None, status=500)
         with mock.patch.object(self.hook.log, "error") as mock_errors:
             async with self.hook:
@@ -2208,7 +2208,7 @@ class TestDatabricksHookAsyncMethods:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession.get")
-    async def test_do_api_call_does_not_retry_with_non_retryable_error(self, mock_get):
+    async def test_do_api_call_does_not_retry_with_non_retryable_error(self, mock_get) -> None:
         mock_get.side_effect = aiohttp.ClientResponseError(None, None, status=400)
         with mock.patch.object(self.hook.log, "error") as mock_errors:
             async with self.hook:
@@ -2218,7 +2218,7 @@ class TestDatabricksHookAsyncMethods:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession.get")
-    async def test_do_api_call_succeeds_after_retrying(self, mock_get):
+    async def test_do_api_call_succeeds_after_retrying(self, mock_get) -> None:
         mock_get.side_effect = [
             aiohttp.ClientResponseError(None, None, status=500),
             create_valid_response_mock({"run_id": "1"}),
@@ -2231,7 +2231,7 @@ class TestDatabricksHookAsyncMethods:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession.get")
-    async def test_do_api_call_waits_between_retries(self, mock_get):
+    async def test_do_api_call_waits_between_retries(self, mock_get) -> None:
         self.hook = DatabricksHook(retry_args=DEFAULT_RETRY_ARGS)
 
         mock_get.side_effect = aiohttp.ClientResponseError(None, None, status=500)
@@ -2243,7 +2243,7 @@ class TestDatabricksHookAsyncMethods:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession.patch")
-    async def test_do_api_call_patch(self, mock_patch):
+    async def test_do_api_call_patch(self, mock_patch) -> None:
         mock_patch.return_value.__aenter__.return_value.json = AsyncMock(
             return_value={"cluster_name": "new_name"}
         )
@@ -2262,7 +2262,7 @@ class TestDatabricksHookAsyncMethods:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession.get")
-    async def test_do_api_call_uses_proxies_from_connection_extra(self, mock_get):
+    async def test_do_api_call_uses_proxies_from_connection_extra(self, mock_get) -> None:
         self.hook.databricks_conn = Connection(
             conn_id=DEFAULT_CONN_ID,
             conn_type="databricks",
@@ -2281,7 +2281,7 @@ class TestDatabricksHookAsyncMethods:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession.get")
-    async def test_get_run_page_url(self, mock_get):
+    async def test_get_run_page_url(self, mock_get) -> None:
         mock_get.return_value.__aenter__.return_value.json = AsyncMock(return_value=GET_RUN_RESPONSE)
         async with self.hook:
             run_page_url = await self.hook.a_get_run_page_url(RUN_ID)
@@ -2297,7 +2297,7 @@ class TestDatabricksHookAsyncMethods:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession.get")
-    async def test_get_run_state(self, mock_get):
+    async def test_get_run_state(self, mock_get) -> None:
         mock_get.return_value.__aenter__.return_value.json = AsyncMock(return_value=GET_RUN_RESPONSE)
 
         async with self.hook:
@@ -2314,7 +2314,7 @@ class TestDatabricksHookAsyncMethods:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession.get")
-    async def test_a_get_run_collects_every_page(self, mock_get):
+    async def test_a_get_run_collects_every_page(self, mock_get) -> None:
         mock_get.return_value.__aenter__.return_value.json = AsyncMock(
             side_effect=[
                 {**GET_RUN_RESPONSE, "tasks": [{"task_key": "first"}], "next_page_token": "PAGETOKEN"},
@@ -2332,7 +2332,7 @@ class TestDatabricksHookAsyncMethods:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession.get")
-    async def test_get_cluster_state(self, mock_get):
+    async def test_get_cluster_state(self, mock_get) -> None:
         mock_get.return_value.__aenter__.return_value.json = AsyncMock(return_value=GET_CLUSTER_RESPONSE)
 
         async with self.hook:
@@ -2349,7 +2349,7 @@ class TestDatabricksHookAsyncMethods:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession.get")
-    async def test_get_run_output(self, mock_get):
+    async def test_get_run_output(self, mock_get) -> None:
         mock_get.return_value.__aenter__.return_value.json = AsyncMock(return_value=GET_RUN_OUTPUT_RESPONSE)
         async with self.hook:
             run_output = await self.hook.a_get_run_output(RUN_ID)
@@ -2394,7 +2394,7 @@ class TestDatabricksHookAsyncAadToken:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession.get")
     @mock.patch("azure.identity.aio.ClientSecretCredential.get_token")
-    async def test_get_run_state(self, mock_azure_identity, mock_get):
+    async def test_get_run_state(self, mock_azure_identity, mock_get) -> None:
         mock_get.return_value.__aenter__.return_value.json = AsyncMock(return_value=GET_RUN_RESPONSE)
         mock_azure_identity.return_value = create_aad_token_for_resource()
 
@@ -2444,7 +2444,7 @@ class TestDatabricksHookAsyncAadTokenOtherClouds:
     @pytest.mark.asyncio
     @mock.patch("azure.identity.aio.ClientSecretCredential")
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession.get")
-    async def test_get_run_state(self, mock_get, mock_client_secret_credential_class):
+    async def test_get_run_state(self, mock_get, mock_client_secret_credential_class) -> None:
         mock_credential = mock.Mock()
         mock_credential.get_token = AsyncMock(return_value=create_aad_token_for_resource())
 
@@ -2508,7 +2508,7 @@ class TestDatabricksHookAsyncAadTokenSpOutside:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession.get")
     @mock.patch("azure.identity.aio.ClientSecretCredential")
-    async def test_get_run_state(self, mock_client_secret_credential_class, mock_get):
+    async def test_get_run_state(self, mock_client_secret_credential_class, mock_get) -> None:
         mock_credential = mock.Mock()
         mock_credential.get_token = AsyncMock(
             side_effect=[
@@ -2579,7 +2579,7 @@ class TestDatabricksHookAsyncAadTokenManagedIdentity:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession.get")
     @mock.patch("azure.identity.aio.ManagedIdentityCredential.get_token")
-    async def test_get_run_state(self, mock_azure_identity, mock_get):
+    async def test_get_run_state(self, mock_azure_identity, mock_get) -> None:
         mock_get.return_value.__aenter__.return_value.json.side_effect = AsyncMock(
             side_effect=[
                 {"compute": {"azEnvironment": "AZUREPUBLICCLOUD"}},
@@ -2628,7 +2628,7 @@ class TestDatabricksHookSpToken:
         self.hook = DatabricksHook(retry_args=DEFAULT_RETRY_ARGS)
 
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests")
-    def test_submit_run(self, mock_requests):
+    def test_submit_run(self, mock_requests) -> None:
         mock_requests.codes.ok = 200
         mock_requests.post.side_effect = [
             create_successful_response_mock(create_sp_token_for_resource()),
@@ -2675,7 +2675,7 @@ class TestDatabricksHookAsyncSpToken:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession.get")
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession.post")
-    async def test_get_run_state(self, mock_post, mock_get):
+    async def test_get_run_state(self, mock_post, mock_get) -> None:
         mock_post.return_value.__aenter__.return_value.json = AsyncMock(
             return_value=create_sp_token_for_resource()
         )
@@ -2697,46 +2697,46 @@ class TestDatabricksHookAsyncSpToken:
 
 
 class TestSQLStatementState:
-    def test_sqlstatementstate_initialization_valid_states(self):
+    def test_sqlstatementstate_initialization_valid_states(self) -> None:
         valid_states = ["PENDING", "RUNNING", "SUCCEEDED", "FAILED", "CANCELED", "CLOSED"]
         for state in valid_states:
             obj = SQLStatementState(state=state)
             assert obj.state == state
 
-    def test_sqlstatementstate_initialization_invalid_state(self):
+    def test_sqlstatementstate_initialization_invalid_state(self) -> None:
         with pytest.raises(AirflowException, match="Unexpected SQL statement life cycle state: UNKNOWN"):
             SQLStatementState(state="UNKNOWN")
 
-    def test_sqlstatementstate_terminal_states(self):
+    def test_sqlstatementstate_terminal_states(self) -> None:
         terminal_states = ["SUCCEEDED", "FAILED", "CANCELED", "CLOSED"]
         for state in terminal_states:
             obj = SQLStatementState(state=state)
             assert obj.is_terminal is True
 
-    def test_sqlstatementstate_running_states(self):
+    def test_sqlstatementstate_running_states(self) -> None:
         running_states = ["PENDING", "RUNNING"]
         for state in running_states:
             obj = SQLStatementState(state=state)
             assert obj.is_running is True
 
-    def test_sqlstatementstate_successful_state(self):
+    def test_sqlstatementstate_successful_state(self) -> None:
         obj = SQLStatementState(state="SUCCEEDED")
         assert obj.is_successful is True
 
-    def test_sqlstatementstate_equality(self):
+    def test_sqlstatementstate_equality(self) -> None:
         obj1 = SQLStatementState(state="FAILED", error_code="123", error_message="Error occurred")
         obj2 = SQLStatementState(state="FAILED", error_code="123", error_message="Error occurred")
         obj3 = SQLStatementState(state="SUCCEEDED")
         assert obj1 == obj2
         assert obj1 != obj3
 
-    def test_sqlstatementstate_repr(self):
+    def test_sqlstatementstate_repr(self) -> None:
         obj = SQLStatementState(state="FAILED", error_code="123", error_message="Error occurred")
         assert "'state': 'FAILED'" in repr(obj)
         assert "'error_code': '123'" in repr(obj)
         assert "'error_message': 'Error occurred'" in repr(obj)
 
-    def test_sqlstatementstate_to_json(self):
+    def test_sqlstatementstate_to_json(self) -> None:
         obj = SQLStatementState(state="FAILED", error_code="123", error_message="Error occurred")
         json_data = obj.to_json()
         expected_data = json.dumps(
@@ -2744,7 +2744,7 @@ class TestSQLStatementState:
         )
         assert json.loads(json_data) == json.loads(expected_data)
 
-    def test_sqlstatementstate_from_json(self):
+    def test_sqlstatementstate_from_json(self) -> None:
         json_data = json.dumps({"state": "FAILED", "error_code": "123", "error_message": "Error occurred"})
         obj = SQLStatementState.from_json(json_data)
         assert obj.state == "FAILED"

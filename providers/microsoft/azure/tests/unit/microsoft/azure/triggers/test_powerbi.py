@@ -100,7 +100,7 @@ class TestPowerBITrigger:
     @pytest.mark.asyncio
     @pytest.mark.parametrize("status", ["Completed", "Failed", "TimedOut", "Cancelled", "Disabled"])
     @mock.patch.object(PowerBIHook, "run", autospec=True)
-    async def test_enhanced_refresh_terminal_event(self, mock_run, powerbi_trigger, status):
+    async def test_enhanced_refresh_terminal_event(self, mock_run, powerbi_trigger, status) -> None:
         history = {
             "value": [{"requestId": DATASET_REFRESH_ID, "refreshType": "ViaEnhancedApi", "status": "Unknown"}]
         }
@@ -192,7 +192,7 @@ class TestPowerBITrigger:
         mock_sleep.assert_awaited_once_with(CHECK_INTERVAL)
 
     @mock.patch.object(PowerBIHook, "get_connection", side_effect=get_airflow_connection)
-    def test_powerbi_trigger_serialization(self, connection):
+    def test_powerbi_trigger_serialization(self, connection) -> None:
         """Asserts that the PowerBI Trigger correctly serializes its arguments and classpath."""
         powerbi_trigger = PowerBITrigger(
             conn_id=POWERBI_CONN_ID,

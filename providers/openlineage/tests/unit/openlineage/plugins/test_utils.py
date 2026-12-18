@@ -94,19 +94,19 @@ class SafeStrDict(dict):
 
 
 @patch("airflow.providers.openlineage.utils.utils.metadata.distributions")
-def test_get_all_packages_installed(mock_distributions):
+def test_get_all_packages_installed(mock_distributions) -> None:
     mock_distributions.return_value = [MagicMock(metadata={"Name": "package1"}, version="1.0.0")]
     assert _get_all_packages_installed() == {"package1": "1.0.0"}
 
 
 @patch("airflow.providers.openlineage.utils.utils.conf.debug_mode", return_value=False)
-def test_get_airflow_debug_facet_not_in_debug_mode(mock_debug_mode):
+def test_get_airflow_debug_facet_not_in_debug_mode(mock_debug_mode) -> None:
     assert get_airflow_debug_facet() == {}
 
 
 @patch("airflow.providers.openlineage.utils.utils._get_all_packages_installed")
 @patch("airflow.providers.openlineage.utils.utils.conf.debug_mode")
-def test_get_airflow_debug_facet_logging_set_to_debug(mock_debug_mode, mock_get_packages):
+def test_get_airflow_debug_facet_logging_set_to_debug(mock_debug_mode, mock_get_packages) -> None:
     mock_debug_mode.return_value = True
     mock_get_packages.return_value = {"package1": "1.0.0"}
     result = get_airflow_debug_facet()
@@ -116,7 +116,7 @@ def test_get_airflow_debug_facet_logging_set_to_debug(mock_debug_mode, mock_get_
 
 @pytest.mark.db_test
 @pytest.mark.need_serialized_dag
-def test_get_dagrun_start_end(dag_maker):
+def test_get_dagrun_start_end(dag_maker) -> None:
     start_date = datetime.datetime(2022, 1, 1)
     end_date = datetime.datetime(2022, 1, 1, hour=2)
     with dag_maker("test", start_date=start_date, end_date=end_date, schedule="@once") as dag:
@@ -149,7 +149,7 @@ def test_get_dagrun_start_end(dag_maker):
     assert dagrun.data_interval_start, dagrun.data_interval_end == (start_date_tz, end_date_tz)
 
 
-def test_parse_version():
+def test_parse_version() -> None:
     assert parse_version("2.3.0") >= parse_version("2.3.0.dev0")
     assert parse_version("2.3.0.dev0") >= parse_version("2.3.0.dev0")
     assert parse_version("2.3.0.beta1") >= parse_version("2.3.0.dev0")
@@ -163,7 +163,7 @@ def test_parse_version():
     assert parse_version("2.2.4.dev0") < parse_version("2.3.0.dev0")
 
 
-def test_safe_dict():
+def test_safe_dict() -> None:
     assert str(SafeStrDict({"a": 1})) == str({"a": 1})
 
     class NotImplemented:
@@ -173,7 +173,7 @@ def test_safe_dict():
     assert str(SafeStrDict({"a": NotImplemented()})) == str({})
 
 
-def test_info_json_encodable():
+def test_info_json_encodable() -> None:
     class TestInfo(InfoJsonEncodable):
         excludes = ["exclude_1", "exclude_2", "imastring"]
         casts = {"iwanttobeint": lambda x: int(x.imastring)}
@@ -195,7 +195,7 @@ def test_info_json_encodable():
     }
 
 
-def test_info_json_encodable_without_slots():
+def test_info_json_encodable_without_slots() -> None:
     class TestInfo(InfoJsonEncodable):
         excludes = ["exclude_1", "exclude_2", "imastring"]
         casts = {"iwanttobeint": lambda x: int(x.imastring)}
@@ -217,7 +217,7 @@ def test_info_json_encodable_without_slots():
     }
 
 
-def test_info_json_encodable_list_does_flatten():
+def test_info_json_encodable_list_does_flatten() -> None:
     class TestInfo(InfoJsonEncodable):
         includes = ["alist"]
 
@@ -230,7 +230,7 @@ def test_info_json_encodable_list_does_flatten():
     assert json.loads(json.dumps(TestInfo(obj))) == {"alist": "['a', 'b', 'c']"}
 
 
-def test_info_json_encodable_list_does_include_nonexisting():
+def test_info_json_encodable_list_does_include_nonexisting() -> None:
     class TestInfo(InfoJsonEncodable):
         includes = ["exists", "doesnotexist"]
 
@@ -243,7 +243,7 @@ def test_info_json_encodable_list_does_include_nonexisting():
     assert json.loads(json.dumps(TestInfo(obj))) == {"exists": "something"}
 
 
-def test_is_name_redactable():
+def test_is_name_redactable() -> None:
     class NotMixin:
         def __init__(self):
             self.password = "passwd"
@@ -307,7 +307,7 @@ def test_redact_with_exclusions(monkeypatch):
 
 
 @pytest.mark.enable_redact
-def test_redact_masks_items_of_info_json_encodables():
+def test_redact_masks_items_of_info_json_encodables() -> None:
     sm = SecretsMasker()
     if AIRFLOW_V_3_1_PLUS:
         sm.sensitive_variables_fields = list(DEFAULT_SENSITIVE_FIELDS)
@@ -331,7 +331,7 @@ def test_redact_masks_items_of_info_json_encodables():
     assert redactor.redact(DagRunInfo(dag_run))["conf"] == {"password": "***", "cmd": "x ***"}
 
 
-def test_get_fully_qualified_class_name():
+def test_get_fully_qualified_class_name() -> None:
     from airflow.providers.openlineage.plugins.adapter import OpenLineageAdapter
 
     result = get_fully_qualified_class_name(BashOperator(task_id="test", bash_command="exit 0;"))
@@ -342,7 +342,7 @@ def test_get_fully_qualified_class_name():
 
 
 @patch("airflow.providers.openlineage.conf.disabled_operators")
-def test_is_operator_disabled(mock_disabled_operators):
+def test_is_operator_disabled(mock_disabled_operators) -> None:
     mock_disabled_operators.return_value = {}
     op = BashOperator(task_id="test", bash_command="exit 0;")
     assert is_operator_disabled(op) is False
@@ -357,7 +357,7 @@ def test_is_operator_disabled(mock_disabled_operators):
     assert is_operator_disabled(op) is True
 
 
-def test_includes_full_task_info():
+def test_includes_full_task_info() -> None:
     # There should be no 'bash_command' in excludes and it's not in includes - so
     # it's a good choice for checking TaskInfo vs TaskInfoComplete
     assert (
@@ -373,7 +373,7 @@ def test_includes_full_task_info():
     )
 
 
-def test_does_not_include_full_task_info():
+def test_does_not_include_full_task_info() -> None:
     # There should be no 'bash_command' in excludes and it's not in includes - so
     # it's a good choice for checking TaskInfo vs TaskInfoComplete
     assert (
@@ -392,7 +392,7 @@ def test_does_not_include_full_task_info():
 @pytest.mark.skipif(
     not AIRFLOW_V_3_0_PLUS, reason="__init_kwargs is an Airflow 3 dataclass implementation detail"
 )
-def test_full_task_info_excludes_init_kwargs():
+def test_full_task_info_excludes_init_kwargs() -> None:
     """TaskInfoComplete must not expose _BaseOperator__init_kwargs.
 
     That field holds the raw DAG and TaskGroup objects passed to __init__, which are attrs
@@ -455,7 +455,7 @@ def test_full_task_info_no_raw_attrs_objects_in_dag_context():
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="This test checks serialization only in 3.0 conditions")
-def test_serialize_timetable_complex_with_alias():
+def test_serialize_timetable_complex_with_alias() -> None:
     from airflow.providers.common.compat.assets import AssetAlias, AssetAll, AssetAny
     from airflow.timetables.simple import AssetTriggeredTimetable
 
@@ -518,7 +518,7 @@ def test_serialize_timetable_complex_with_alias():
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="This test checks serialization only in 3.0 conditions")
-def test_serialize_timetable_single_asset():
+def test_serialize_timetable_single_asset() -> None:
     dag = DAG(dag_id="test", start_date=datetime.datetime(2025, 1, 1), schedule=Asset("a"))
     dag_info = DagInfo(dag)
     expected: dict = {
@@ -536,7 +536,7 @@ def test_serialize_timetable_single_asset():
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="This test checks serialization only in 3.0 conditions")
-def test_serialize_timetable_list_of_assets():
+def test_serialize_timetable_list_of_assets() -> None:
     dag = DAG(dag_id="test", start_date=datetime.datetime(2025, 1, 1), schedule=[Asset("a"), Asset("b")])
     dag_info = DagInfo(dag)
     expected: dict = {
@@ -554,7 +554,7 @@ def test_serialize_timetable_list_of_assets():
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="This test checks serialization only in 3.0 conditions")
-def test_serialize_timetable_with_complex_logical_condition():
+def test_serialize_timetable_with_complex_logical_condition() -> None:
     dag = DAG(
         dag_id="test",
         start_date=datetime.datetime(2025, 1, 1),
@@ -613,7 +613,7 @@ def test_serialize_timetable_with_complex_logical_condition():
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="This test checks serialization only in 3.0 conditions")
-def test_serialize_timetable_with_dataset_or_time_schedule():
+def test_serialize_timetable_with_dataset_or_time_schedule() -> None:
     from airflow.timetables.assets import AssetOrTimeSchedule
     from airflow.timetables.trigger import CronTriggerTimetable
 
@@ -690,7 +690,7 @@ def test_serialize_timetable_with_dataset_or_time_schedule():
     AIRFLOW_V_3_0_PLUS,
     reason="This test checks serialization only in 2.10 conditions",
 )
-def test_serialize_timetable_2_10_complex_with_alias():
+def test_serialize_timetable_2_10_complex_with_alias() -> None:
     from airflow.providers.common.compat.assets import AssetAlias, AssetAll, AssetAny
     from airflow.timetables.simple import DatasetTriggeredTimetable
 
@@ -728,7 +728,7 @@ def test_serialize_timetable_2_10_complex_with_alias():
     AIRFLOW_V_3_0_PLUS,
     reason="This test checks serialization only in 2.10 conditions",
 )
-def test_serialize_timetable_2_10_single_asset():
+def test_serialize_timetable_2_10_single_asset() -> None:
     dag = DAG(dag_id="test", start_date=datetime.datetime(2025, 1, 1), schedule=Asset("a"))
     dag_info = DagInfo(dag)
     assert dag_info["timetable"] == {
@@ -740,7 +740,7 @@ def test_serialize_timetable_2_10_single_asset():
     AIRFLOW_V_3_0_PLUS,
     reason="This test checks serialization only in 2.10 conditions",
 )
-def test_serialize_timetable_2_10_list_of_assets():
+def test_serialize_timetable_2_10_list_of_assets() -> None:
     dag = DAG(dag_id="test", start_date=datetime.datetime(2025, 1, 1), schedule=[Asset("a"), Asset("b")])
     dag_info = DagInfo(dag)
     assert dag_info["timetable"] == {
@@ -758,7 +758,7 @@ def test_serialize_timetable_2_10_list_of_assets():
     AIRFLOW_V_3_0_PLUS,
     reason="This test checks serialization only in 2.10 conditions",
 )
-def test_serialize_timetable_2_10_with_complex_logical_condition():
+def test_serialize_timetable_2_10_with_complex_logical_condition() -> None:
     dag = DAG(
         dag_id="test",
         start_date=datetime.datetime(2025, 1, 1),
@@ -793,7 +793,7 @@ def test_serialize_timetable_2_10_with_complex_logical_condition():
     AIRFLOW_V_3_0_PLUS,
     reason="This test checks serialization only in 2.10 conditions",
 )
-def test_serialize_timetable_2_10_with_dataset_or_time_schedule():
+def test_serialize_timetable_2_10_with_dataset_or_time_schedule() -> None:
     from airflow.timetables.datasets import DatasetOrTimeSchedule
     from airflow.timetables.trigger import CronTriggerTimetable
 
@@ -842,7 +842,7 @@ def test_serialize_timetable_2_10_with_dataset_or_time_schedule():
         ("3.0.0", "1.14.0"),
     ],
 )
-def test_get_processing_engine_facet(airflow_version, ol_version):
+def test_get_processing_engine_facet(airflow_version, ol_version) -> None:
     with patch("airflow.providers.openlineage.utils.utils.AIRFLOW_VERSION", airflow_version):
         with patch("airflow.providers.openlineage.utils.utils.OPENLINEAGE_PROVIDER_VERSION", ol_version):
             result = get_processing_engine_facet()

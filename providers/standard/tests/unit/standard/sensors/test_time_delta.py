@@ -75,7 +75,7 @@ class TestTimedeltaSensor:
             self.dagbag = DagBag(dag_folder=DEV_NULL, include_examples=False)
         self.dag = DAG(TEST_DAG_ID, schedule=timedelta(days=1), start_date=DEFAULT_DATE)
 
-    def test_timedelta_sensor(self, mocker):
+    def test_timedelta_sensor(self, mocker) -> None:
         op = TimeDeltaSensor(task_id="timedelta_sensor_check", delta=timedelta(seconds=2), dag=self.dag)
         op.execute({"dag_run": mocker.MagicMock(run_after=DEFAULT_DATE), "data_interval_end": DEFAULT_DATE})
 
@@ -87,7 +87,7 @@ class TestTimedeltaSensor:
         (timezone.utcnow() + timedelta(days=1), None),
     ],
 )
-def test_timedelta_sensor_run_after_vs_interval(run_after, interval_end, dag_maker, session):
+def test_timedelta_sensor_run_after_vs_interval(run_after, interval_end, dag_maker, session) -> None:
     """Interval end should be used as base time when present else run_after"""
     if not AIRFLOW_V_3_0_PLUS and not interval_end:
         pytest.skip("not applicable")
@@ -125,7 +125,7 @@ def test_timedelta_sensor_run_after_vs_interval(run_after, interval_end, dag_mak
         (timezone.utcnow() + timedelta(days=1), None),
     ],
 )
-def test_timedelta_sensor_deferrable_run_after_vs_interval(run_after, interval_end, dag_maker):
+def test_timedelta_sensor_deferrable_run_after_vs_interval(run_after, interval_end, dag_maker) -> None:
     """Test that TimeDeltaSensor defers correctly when flag is enabled."""
     if not AIRFLOW_V_3_0_PLUS and not interval_end:
         pytest.skip("not applicable")
@@ -181,7 +181,7 @@ class TestTimeDeltaSensorAsync:
         "should_defer",
         [False, True],
     )
-    def test_timedelta_sensor(self, mocker, should_defer):
+    def test_timedelta_sensor(self, mocker, should_defer) -> None:
         defer_mock = mocker.patch(DEFER_PATH)
         delta = timedelta(hours=1)
         with pytest.warns(AirflowProviderDeprecationWarning):
@@ -200,7 +200,7 @@ class TestTimeDeltaSensorAsync:
         "should_defer",
         [False, True],
     )
-    def test_wait_sensor(self, mocker, should_defer):
+    def test_wait_sensor(self, mocker, should_defer) -> None:
         defer_mock = mocker.patch(DEFER_PATH)
         sleep_mock = mocker.patch("airflow.providers.standard.sensors.time_delta.sleep")
         wait_time = timedelta(seconds=30)
@@ -222,7 +222,7 @@ class TestTimeDeltaSensorAsync:
             (timezone.utcnow() + timedelta(days=1), None),
         ],
     )
-    def test_timedelta_sensor_async_run_after_vs_interval(self, run_after, interval_end, dag_maker):
+    def test_timedelta_sensor_async_run_after_vs_interval(self, run_after, interval_end, dag_maker) -> None:
         """Interval end should be used as base time when present else run_after"""
         if not AIRFLOW_V_3_0_PLUS and not interval_end:
             pytest.skip("not applicable")
@@ -256,7 +256,7 @@ class TestTimeDeltaSensorAsync:
         assert caught.value.trigger.moment == expected_time
 
     @pytest.mark.parametrize("delta", [timedelta(minutes=1), 1, "{{ 1*2 }}"])
-    def test_time_delta_sensor_templating(self, mocker, delta):
+    def test_time_delta_sensor_templating(self, mocker, delta) -> None:
         defer_mock = mocker.patch(DEFER_PATH)
         op = TimeDeltaSensor(task_id="time_sensor_check", delta=delta, dag=self.dag, deferrable=True)
 
@@ -270,7 +270,7 @@ class TestTimeDeltaSensorAsync:
             op.execute(context)
             defer_mock.assert_called_once()
 
-    def test_time_delta_sensor_templating_error(self, mocker):
+    def test_time_delta_sensor_templating_error(self, mocker) -> None:
         op = TimeDeltaSensor(
             task_id="time_sensor_check", delta="{{ 'nothing' }}", dag=self.dag, deferrable=True
         )
@@ -289,7 +289,7 @@ class TestTimeDeltaSensorAsync:
         "time_to_wait",
         [timedelta(minutes=1), 1, "{{ 1*2 }}"],
     )
-    def test_wait_sensor_templating(self, mocker, time_to_wait):
+    def test_wait_sensor_templating(self, mocker, time_to_wait) -> None:
         defer_mock = mocker.patch(DEFER_PATH)
         op = WaitSensor(task_id="wait_sensor_check", time_to_wait=time_to_wait, dag=self.dag, deferrable=True)
 
@@ -298,7 +298,7 @@ class TestTimeDeltaSensorAsync:
             op.execute(context)
             defer_mock.assert_called_once()
 
-    def test_wait_sensor_templating_error(self, mocker):
+    def test_wait_sensor_templating_error(self, mocker) -> None:
         op = WaitSensor(
             task_id="wait_sensor_check", time_to_wait="{{ 'nothing' }}", dag=self.dag, deferrable=True
         )

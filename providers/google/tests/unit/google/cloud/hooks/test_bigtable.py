@@ -60,7 +60,7 @@ class TestBigtableHookNoDefaultProjectId:
             self.bigtable_hook_no_default_project_id = BigtableHook(gcp_conn_id="test")
 
     @pytest.mark.parametrize("api_endpoint_override", [None, "custom-override-api_endpoint"])
-    def test_get_client_options_non_default_universe(self, monkeypatch, api_endpoint_override):
+    def test_get_client_options_non_default_universe(self, monkeypatch, api_endpoint_override) -> None:
         monkeypatch.setenv("GOOGLE_CLOUD_UNIVERSE_DOMAIN", "custom-universe.com")
         with mock.patch.object(BigtableHook, "log", new_callable=PropertyMock) as mock_log_property:
             result = self.bigtable_hook_no_default_project_id.get_client_options(
@@ -88,7 +88,7 @@ class TestBigtableHookNoDefaultProjectId:
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook.get_client_options")
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook.get_credentials")
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.Client")
-    def test_bigtable_client_creation(self, mock_client, mock_get_creds, mock_get_client_options):
+    def test_bigtable_client_creation(self, mock_client, mock_get_creds, mock_get_client_options) -> None:
         result = self.bigtable_hook_no_default_project_id._get_client(GCP_PROJECT_ID_HOOK_UNIT_TEST)
         mock_client.assert_called_once_with(
             project=GCP_PROJECT_ID_HOOK_UNIT_TEST,
@@ -101,7 +101,7 @@ class TestBigtableHookNoDefaultProjectId:
         assert self.bigtable_hook_no_default_project_id._client == result
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook._get_client")
-    def test_get_instance_overridden_project_id(self, get_client):
+    def test_get_instance_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -114,7 +114,7 @@ class TestBigtableHookNoDefaultProjectId:
         assert res is not None
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook._get_client")
-    def test_delete_instance_overridden_project_id(self, get_client):
+    def test_delete_instance_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -130,7 +130,7 @@ class TestBigtableHookNoDefaultProjectId:
 
     @mock.patch("google.cloud.bigtable.instance.Instance.create")
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook._get_client")
-    def test_create_instance_overridden_project_id(self, get_client, instance_create):
+    def test_create_instance_overridden_project_id(self, get_client, instance_create) -> None:
         operation = mock.Mock()
         operation.result_return_value = Instance(instance_id=CBT_INSTANCE, client=get_client)
         instance_create.return_value = operation
@@ -146,7 +146,7 @@ class TestBigtableHookNoDefaultProjectId:
 
     @mock.patch("google.cloud.bigtable.instance.Instance.update")
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook._get_client")
-    def test_update_instance_overridden_project_id(self, get_client, instance_update):
+    def test_update_instance_overridden_project_id(self, get_client, instance_update) -> None:
         operation = mock.Mock()
         operation.result_return_value = Instance(instance_id=CBT_INSTANCE, client=get_client)
         instance_update.return_value = operation
@@ -162,7 +162,7 @@ class TestBigtableHookNoDefaultProjectId:
         assert res.instance_id == "instance"
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook._get_client")
-    def test_delete_table_overridden_project_id(self, get_client):
+    def test_delete_table_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         table_delete_method = instance_method.return_value.table.return_value.delete
@@ -186,7 +186,7 @@ class TestBigtableHookDefaultProjectId:
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook.get_client_options")
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook.get_credentials")
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.Client")
-    def test_bigtable_client_creation(self, mock_client, mock_get_creds, mock_get_client_options):
+    def test_bigtable_client_creation(self, mock_client, mock_get_creds, mock_get_client_options) -> None:
         result = self.bigtable_hook_default_project_id._get_client(GCP_PROJECT_ID_HOOK_UNIT_TEST)
         mock_client.assert_called_once_with(
             project=GCP_PROJECT_ID_HOOK_UNIT_TEST,
@@ -204,7 +204,7 @@ class TestBigtableHookDefaultProjectId:
         return_value=GCP_PROJECT_ID_HOOK_UNIT_TEST,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook._get_client")
-    def test_get_instance(self, get_client, mock_project_id):
+    def test_get_instance(self, get_client, mock_project_id) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -218,7 +218,7 @@ class TestBigtableHookDefaultProjectId:
         assert res is not None
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook._get_client")
-    def test_get_instance_overridden_project_id(self, get_client):
+    def test_get_instance_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -236,7 +236,7 @@ class TestBigtableHookDefaultProjectId:
         return_value=GCP_PROJECT_ID_HOOK_UNIT_TEST,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook._get_client")
-    def test_get_instance_no_instance(self, get_client, mock_project_id):
+    def test_get_instance_no_instance(self, get_client, mock_project_id) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = False
@@ -255,7 +255,7 @@ class TestBigtableHookDefaultProjectId:
         return_value=GCP_PROJECT_ID_HOOK_UNIT_TEST,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook._get_client")
-    def test_delete_instance(self, get_client, mock_project_id):
+    def test_delete_instance(self, get_client, mock_project_id) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -271,7 +271,7 @@ class TestBigtableHookDefaultProjectId:
         assert res is None
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook._get_client")
-    def test_delete_instance_overridden_project_id(self, get_client):
+    def test_delete_instance_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -291,7 +291,7 @@ class TestBigtableHookDefaultProjectId:
         return_value=GCP_PROJECT_ID_HOOK_UNIT_TEST,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook._get_client")
-    def test_delete_instance_no_instance(self, get_client, mock_project_id):
+    def test_delete_instance_no_instance(self, get_client, mock_project_id) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = False
@@ -312,7 +312,7 @@ class TestBigtableHookDefaultProjectId:
     )
     @mock.patch("google.cloud.bigtable.instance.Instance.create")
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook._get_client")
-    def test_create_instance(self, get_client, instance_create, mock_project_id):
+    def test_create_instance(self, get_client, instance_create, mock_project_id) -> None:
         operation = mock.Mock()
         operation.result_return_value = Instance(instance_id=CBT_INSTANCE, client=get_client)
         instance_create.return_value = operation
@@ -454,7 +454,7 @@ class TestBigtableHookDefaultProjectId:
     )
     @mock.patch("google.cloud.bigtable.instance.Instance.update")
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook._get_client")
-    def test_update_instance(self, get_client, instance_update, mock_project_id):
+    def test_update_instance(self, get_client, instance_update, mock_project_id) -> None:
         operation = mock.Mock()
         operation.result_return_value = Instance(instance_id=CBT_INSTANCE, client=get_client)
         instance_update.return_value = operation
@@ -471,7 +471,7 @@ class TestBigtableHookDefaultProjectId:
 
     @mock.patch("google.cloud.bigtable.instance.Instance.create")
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook._get_client")
-    def test_create_instance_overridden_project_id(self, get_client, instance_create):
+    def test_create_instance_overridden_project_id(self, get_client, instance_create) -> None:
         operation = mock.Mock()
         operation.result_return_value = Instance(instance_id=CBT_INSTANCE, client=get_client)
         instance_create.return_value = operation
@@ -491,7 +491,7 @@ class TestBigtableHookDefaultProjectId:
         return_value=GCP_PROJECT_ID_HOOK_UNIT_TEST,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook._get_client")
-    def test_delete_table(self, get_client, mock_project_id):
+    def test_delete_table(self, get_client, mock_project_id) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         table_delete_method = instance_method.return_value.table.return_value.delete
@@ -506,7 +506,7 @@ class TestBigtableHookDefaultProjectId:
         table_delete_method.assert_called_once_with()
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook._get_client")
-    def test_delete_table_overridden_project_id(self, get_client):
+    def test_delete_table_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         table_delete_method = instance_method.return_value.table.return_value.delete
@@ -522,7 +522,7 @@ class TestBigtableHookDefaultProjectId:
         "airflow.providers.google.common.hooks.base_google.GoogleBaseHook.get_credentials_and_project_id"
     )
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook._get_client")
-    def test_delete_table_when_no_table_exists(self, mock_get_client, mock_get_creds_and_project):
+    def test_delete_table_when_no_table_exists(self, mock_get_client, mock_get_creds_and_project) -> None:
         mock_get_creds_and_project.return_value = (mock.Mock(), "test-project")
         mock_client = mock.Mock()
         mock_get_client.return_value = mock_client
@@ -541,7 +541,7 @@ class TestBigtableHookDefaultProjectId:
 
     @mock.patch("google.cloud.bigtable.table.Table.create")
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook._get_client")
-    def test_create_table(self, get_client, create):
+    def test_create_table(self, get_client, create) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -554,7 +554,7 @@ class TestBigtableHookDefaultProjectId:
     @mock.patch("google.cloud.bigtable.cluster.Cluster.update")
     @mock.patch("google.cloud.bigtable.cluster.Cluster.reload")
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook._get_client")
-    def test_update_cluster(self, get_client, reload, update):
+    def test_update_cluster(self, get_client, reload, update) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -570,7 +570,7 @@ class TestBigtableHookDefaultProjectId:
     @mock.patch("google.cloud.bigtable.cluster.Cluster.update")
     @mock.patch("google.cloud.bigtable.cluster.Cluster.reload")
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook._get_client")
-    def test_update_cluster_does_not_exist(self, get_client, reload, update):
+    def test_update_cluster_does_not_exist(self, get_client, reload, update) -> None:
         instance_method = get_client.return_value.instance
         instance_method = instance_method.return_value
         instance_exists_method = instance_method.exists
@@ -593,7 +593,7 @@ class TestBigtableHookDefaultProjectId:
 
     @mock.patch("google.cloud.bigtable.table.Table.list_column_families")
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook._get_client")
-    def test_list_column_families(self, get_client, list_column_families):
+    def test_list_column_families(self, get_client, list_column_families) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -608,7 +608,7 @@ class TestBigtableHookDefaultProjectId:
 
     @mock.patch("google.cloud.bigtable.table.Table.get_cluster_states")
     @mock.patch("airflow.providers.google.cloud.hooks.bigtable.BigtableHook._get_client")
-    def test_get_cluster_states(self, get_client, get_cluster_states):
+    def test_get_cluster_states(self, get_client, get_cluster_states) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True

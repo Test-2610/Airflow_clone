@@ -50,7 +50,7 @@ BLUEPRINT_REFERENCE = {"type": "ManagedAgentIdentityBlueprint", "blueprint_id": 
 class TestCreateAzureAIAgentOperator:
     @mock.patch.object(AzureAIAgentsHook, "get_agent_version", autospec=True)
     @mock.patch.object(AzureAIAgentsHook, "create_agent_version", autospec=True)
-    def test_execute_waits_until_version_is_active(self, mock_create_version, mock_get_version):
+    def test_execute_waits_until_version_is_active(self, mock_create_version, mock_get_version) -> None:
         mock_create_version.return_value = {"name": AGENT_NAME, "version": "1", "status": "creating"}
         mock_get_version.return_value = {"name": AGENT_NAME, "version": "1", "status": "active"}
         operator = CreateAzureAIAgentOperator(
@@ -81,7 +81,7 @@ class TestCreateAzureAIAgentOperator:
         assert operator.hook.endpoint == ENDPOINT
 
     @mock.patch.object(AzureAIAgentsHook, "create_agent_version", autospec=True)
-    def test_execute_without_waiting(self, mock_create_version):
+    def test_execute_without_waiting(self, mock_create_version) -> None:
         mock_create_version.return_value = {"name": AGENT_NAME, "version": "1", "status": "creating"}
         operator = CreateAzureAIAgentOperator(
             task_id="create_agent",
@@ -95,7 +95,7 @@ class TestCreateAzureAIAgentOperator:
         assert result == {"name": AGENT_NAME, "version": "1", "status": "creating"}
 
     @mock.patch.object(AzureAIAgentsHook, "create_agent_version", autospec=True)
-    def test_execute_without_waiting_does_not_require_version(self, mock_create_version):
+    def test_execute_without_waiting_does_not_require_version(self, mock_create_version) -> None:
         mock_create_version.return_value = {"name": AGENT_NAME, "status": "creating"}
         operator = CreateAzureAIAgentOperator(
             task_id="create_agent",
@@ -109,7 +109,7 @@ class TestCreateAzureAIAgentOperator:
         assert result == {"name": AGENT_NAME, "status": "creating"}
 
     @mock.patch.object(AzureAIAgentsHook, "create_agent_version", autospec=True)
-    def test_execute_raises_when_wait_response_has_no_version(self, mock_create_version):
+    def test_execute_raises_when_wait_response_has_no_version(self, mock_create_version) -> None:
         mock_create_version.return_value = {"name": AGENT_NAME, "status": "creating"}
         operator = CreateAzureAIAgentOperator(
             task_id="create_agent",
@@ -122,7 +122,7 @@ class TestCreateAzureAIAgentOperator:
 
     @mock.patch.object(AzureAIAgentsHook, "get_agent_version", autospec=True)
     @mock.patch.object(AzureAIAgentsHook, "create_agent_version", autospec=True)
-    def test_execute_raises_when_version_fails(self, mock_create_version, mock_get_version):
+    def test_execute_raises_when_version_fails(self, mock_create_version, mock_get_version) -> None:
         mock_create_version.return_value = {"name": AGENT_NAME, "version": "1", "status": "creating"}
         mock_get_version.return_value = {"name": AGENT_NAME, "version": "1", "status": "failed"}
         operator = CreateAzureAIAgentOperator(
@@ -170,7 +170,7 @@ class TestCreateAzureAIAgentOperator:
         mock_sleep.assert_not_called()
 
     @mock.patch.object(AzureAIAgentsHook, "create_agent_version", autospec=True)
-    def test_execute_defers(self, mock_create_version):
+    def test_execute_defers(self, mock_create_version) -> None:
         mock_create_version.return_value = {"name": AGENT_NAME, "version": "1", "status": "creating"}
         operator = CreateAzureAIAgentOperator(
             task_id="create_agent",
@@ -197,7 +197,7 @@ class TestCreateAzureAIAgentOperator:
         assert trigger.timeout == 10
         assert trigger.poll_interval == 2
 
-    def test_execute_complete_success(self):
+    def test_execute_complete_success(self) -> None:
         operator = CreateAzureAIAgentOperator(
             task_id="create_agent",
             agent_name=AGENT_NAME,
@@ -215,7 +215,7 @@ class TestCreateAzureAIAgentOperator:
 
         assert result == {"name": AGENT_NAME, "version": "1", "status": "active"}
 
-    def test_execute_complete_requires_version_payload(self):
+    def test_execute_complete_requires_version_payload(self) -> None:
         operator = CreateAzureAIAgentOperator(
             task_id="create_agent",
             agent_name=AGENT_NAME,
@@ -229,7 +229,7 @@ class TestCreateAzureAIAgentOperator:
 class TestUpdateAzureAIAgentOperator:
     @mock.patch.object(AzureAIAgentsHook, "get_agent_version", autospec=True)
     @mock.patch.object(AzureAIAgentsHook, "create_agent_version", autospec=True)
-    def test_execute_creates_new_version(self, mock_create_version, mock_get_version):
+    def test_execute_creates_new_version(self, mock_create_version, mock_get_version) -> None:
         mock_create_version.return_value = {"name": AGENT_NAME, "version": "2", "status": "creating"}
         mock_get_version.return_value = {"name": AGENT_NAME, "version": "2", "status": "active"}
         operator = UpdateAzureAIAgentOperator(
@@ -253,7 +253,7 @@ class TestUpdateAzureAIAgentOperator:
         mock_get_version.assert_called_once_with(mock.ANY, agent_name=AGENT_NAME, agent_version="2")
 
     @mock.patch.object(AzureAIAgentsHook, "create_agent_version", autospec=True)
-    def test_execute_defers(self, mock_create_version):
+    def test_execute_defers(self, mock_create_version) -> None:
         mock_create_version.return_value = {"name": AGENT_NAME, "version": "2", "status": "creating"}
         operator = UpdateAzureAIAgentOperator(
             task_id="update_agent",
@@ -274,7 +274,7 @@ class TestUpdateAzureAIAgentOperator:
 
 class TestRunAzureAIAgentOperator:
     @mock.patch.object(AzureAIAgentsHook, "invoke_agent_responses", autospec=True)
-    def test_execute_responses_protocol(self, mock_invoke):
+    def test_execute_responses_protocol(self, mock_invoke) -> None:
         mock_invoke.return_value = {"output_text": "hello"}
         operator = RunAzureAIAgentOperator(
             task_id="run_agent",
@@ -295,7 +295,7 @@ class TestRunAzureAIAgentOperator:
         )
 
     @mock.patch.object(AzureAIAgentsHook, "invoke_agent_invocations", autospec=True)
-    def test_execute_invocations_protocol(self, mock_invoke):
+    def test_execute_invocations_protocol(self, mock_invoke) -> None:
         mock_invoke.return_value = {"result": "done"}
         operator = RunAzureAIAgentOperator(
             task_id="run_agent",
@@ -317,7 +317,7 @@ class TestRunAzureAIAgentOperator:
             user_isolation_key="user-key",
         )
 
-    def test_execute_raises_for_unknown_protocol(self):
+    def test_execute_raises_for_unknown_protocol(self) -> None:
         operator = RunAzureAIAgentOperator(
             task_id="run_agent",
             agent_name=AGENT_NAME,
@@ -332,7 +332,7 @@ class TestRunAzureAIAgentOperator:
 class TestDeleteAzureAIAgentOperator:
     @mock.patch.object(AzureAIAgentsHook, "is_agent_deleted", autospec=True)
     @mock.patch.object(AzureAIAgentsHook, "delete_agent", autospec=True)
-    def test_execute_deletes_agent(self, mock_delete_agent, mock_is_deleted):
+    def test_execute_deletes_agent(self, mock_delete_agent, mock_is_deleted) -> None:
         mock_delete_agent.return_value = {"object": "agent.deleted", "name": AGENT_NAME, "deleted": True}
         mock_is_deleted.return_value = True
         operator = DeleteAzureAIAgentOperator(
@@ -350,7 +350,7 @@ class TestDeleteAzureAIAgentOperator:
         mock_log_info.assert_any_call("Azure AI Hosted %s was deleted.", f"agent {AGENT_NAME}")
 
     @mock.patch.object(AzureAIAgentsHook, "delete_agent", autospec=True)
-    def test_execute_deletes_agent_with_force(self, mock_delete_agent):
+    def test_execute_deletes_agent_with_force(self, mock_delete_agent) -> None:
         mock_delete_agent.return_value = {"object": "agent.deleted", "name": AGENT_NAME, "deleted": True}
         operator = DeleteAzureAIAgentOperator(
             task_id="delete_agent",
@@ -366,7 +366,7 @@ class TestDeleteAzureAIAgentOperator:
 
     @mock.patch.object(AzureAIAgentsHook, "is_agent_version_deleted", autospec=True)
     @mock.patch.object(AzureAIAgentsHook, "delete_agent_version", autospec=True)
-    def test_execute_deletes_agent_version(self, mock_delete_version, mock_is_deleted):
+    def test_execute_deletes_agent_version(self, mock_delete_version, mock_is_deleted) -> None:
         mock_delete_version.return_value = {"object": "agent.version.deleted", "deleted": True}
         mock_is_deleted.return_value = True
         operator = DeleteAzureAIAgentOperator(
@@ -387,7 +387,7 @@ class TestDeleteAzureAIAgentOperator:
         mock_log_info.assert_any_call("Azure AI Hosted %s was deleted.", f"agent {AGENT_NAME} version 2")
 
     @mock.patch.object(AzureAIAgentsHook, "delete_agent_version", autospec=True)
-    def test_execute_deletes_agent_version_with_force(self, mock_delete_version):
+    def test_execute_deletes_agent_version_with_force(self, mock_delete_version) -> None:
         mock_delete_version.return_value = {"object": "agent.version.deleted", "deleted": True}
         operator = DeleteAzureAIAgentOperator(
             task_id="delete_agent_version",
@@ -452,7 +452,7 @@ class TestDeleteAzureAIAgentOperator:
         ({"status": "unknown"}, ValueError, "Unexpected trigger event status"),
     ],
 )
-def test_execute_complete_event_errors(event, exception, message):
+def test_execute_complete_event_errors(event, exception, message) -> None:
     operator = CreateAzureAIAgentOperator(
         task_id="create_agent",
         agent_name=AGENT_NAME,

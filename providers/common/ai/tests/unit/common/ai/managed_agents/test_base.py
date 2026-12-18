@@ -59,16 +59,16 @@ class TestManagedAgentRequest:
         [{}, {"prompt": "a", "messages": []}],
         ids=["neither", "both"],
     )
-    def test_needs_exactly_one_of_prompt_or_messages(self, kwargs):
+    def test_needs_exactly_one_of_prompt_or_messages(self, kwargs) -> None:
         with pytest.raises(ValueError, match="exactly one of prompt or messages"):
             ManagedAgentRequest(**kwargs)
 
-    def test_a_prompt_renders_as_a_single_user_message(self):
+    def test_a_prompt_renders_as_a_single_user_message(self) -> None:
         assert ManagedAgentRequest(prompt="Why?").as_messages() == [
             {"role": "user", "content": [{"type": "text", "text": "Why?"}]}
         ]
 
-    def test_messages_are_copied_not_aliased(self):
+    def test_messages_are_copied_not_aliased(self) -> None:
         messages = [{"role": "user", "content": "x"}]
         rendered = ManagedAgentRequest(messages=messages).as_messages()
         rendered.append({"role": "user", "content": "y"})
@@ -76,11 +76,11 @@ class TestManagedAgentRequest:
 
 
 class TestBaseManagedAgentHook:
-    def test_has_no_init_so_it_can_be_mixed_in_beside_a_vendor_base(self):
+    def test_has_no_init_so_it_can_be_mixed_in_beside_a_vendor_base(self) -> None:
         # A vendor hook's own __init__ must win. The contract adds behaviour, not state.
         assert "__init__" not in vars(BaseManagedAgentHook)
 
-    def test_bound_agent_forwards_and_resolves_lazily(self):
+    def test_bound_agent_forwards_and_resolves_lazily(self) -> None:
         hook = RecordingHook()
         bound = hook.agent("analyst")
         assert isinstance(bound, ManagedAgentClient)
@@ -90,7 +90,7 @@ class TestBaseManagedAgentHook:
         assert response.text == "analyst: q"
         assert hook.calls == [("analyst", ManagedAgentRequest(prompt="q"))]
 
-    def test_a_bad_agent_fails_at_resolution_not_construction(self):
+    def test_a_bad_agent_fails_at_resolution_not_construction(self) -> None:
         bound = RecordingHook().agent("")
         with pytest.raises(ValueError, match="empty agent"):
             bound.ref
@@ -105,21 +105,21 @@ class TestBaseManagedAgentHook:
             hook.agent("analyst").invoke(ManagedAgentRequest(prompt="q", session_id="t:1"))
         assert hook.calls == []
 
-    def test_a_session_reaches_a_hook_that_supports_them(self):
+    def test_a_session_reaches_a_hook_that_supports_them(self) -> None:
         hook = RecordingHook()  # declares sessions=True
         hook.agent("analyst").invoke(ManagedAgentRequest(prompt="q", session_id="t:1"))
         assert hook.calls[0][1].session_id == "t:1"
 
 
 class TestDescribe:
-    def test_renders_name_and_platform(self):
+    def test_renders_name_and_platform(self) -> None:
         assert describe(RecordingHook().agent("analyst")) == "ANALYST on test.platform"
 
-    def test_never_raises(self):
+    def test_never_raises(self) -> None:
         assert describe(RecordingHook().agent("")) == "<unresolved: empty agent>"
 
 
-def test_contract_module_imports_without_pydantic_ai():
+def test_contract_module_imports_without_pydantic_ai() -> None:
     """
     Vendor providers import the contract behind a guarded import. That import must stay cheap:
     a provider that floors Airflow 2 pays for it on every hook import once the extra is installed.

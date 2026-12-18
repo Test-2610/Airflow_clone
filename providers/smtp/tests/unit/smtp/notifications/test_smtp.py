@@ -97,7 +97,7 @@ TEMPLATED_TI_SENDER = TemplatedString(f"{TI_TEMPLATE_STRING}_{SENDER_EMAIL_SUFFI
 
 class TestSmtpNotifier:
     @mock.patch("smtplib.SMTP_SSL", autospec=True)
-    def test_repeated_notifications_reconnect(self, mock_smtp_ssl, monkeypatch):
+    def test_repeated_notifications_reconnect(self, mock_smtp_ssl, monkeypatch) -> None:
         monkeypatch.setenv(
             f"AIRFLOW_CONN_{SMTP_CONN_ID.upper()}",
             json.dumps(
@@ -122,7 +122,7 @@ class TestSmtpNotifier:
             client.close.assert_called_once()
 
     @mock.patch("airflow.providers.smtp.notifications.smtp.SmtpHook")
-    def test_notifier(_self, mock_smtphook_hook, create_dag_without_db):
+    def test_notifier(_self, mock_smtphook_hook, create_dag_without_db) -> None:
         notifier = send_smtp_notification(**NOTIFIER_DEFAULT_PARAMS)
         notifier({"dag": create_dag_without_db(TEST_DAG_ID)})
         mock_smtphook_hook.return_value.__enter__().send_email_smtp.assert_called_once_with(
@@ -132,7 +132,7 @@ class TestSmtpNotifier:
         )
 
     @mock.patch("airflow.providers.smtp.notifications.smtp.SmtpHook")
-    def test_notifier_with_notifier_class(self, mock_smtphook_hook, create_dag_without_db):
+    def test_notifier_with_notifier_class(self, mock_smtphook_hook, create_dag_without_db) -> None:
         notifier = SmtpNotifier(**NOTIFIER_DEFAULT_PARAMS)
         notifier({"dag": create_dag_without_db(TEST_DAG_ID)})
         mock_smtphook_hook.return_value.__enter__().send_email_smtp.assert_called_once_with(
@@ -145,7 +145,7 @@ class TestSmtpNotifier:
         )
 
     @mock.patch("airflow.providers.smtp.notifications.smtp.SmtpHook")
-    def test_notifier_templated(self, mock_smtphook_hook, create_dag_without_db):
+    def test_notifier_templated(self, mock_smtphook_hook, create_dag_without_db) -> None:
         notifier = SmtpNotifier(
             from_email=TEMPLATED_SENDER.template,
             to=TEMPLATED_RECEIVER.template,
@@ -239,7 +239,7 @@ class TestSmtpNotifier:
             )
 
     @mock.patch("airflow.providers.smtp.notifications.smtp.SmtpHook")
-    def test_notifier_with_custom_smtp_conn_id(self, mock_smtphook_hook, create_dag_without_db):
+    def test_notifier_with_custom_smtp_conn_id(self, mock_smtphook_hook, create_dag_without_db) -> None:
         """Test that a custom smtp_conn_id is correctly passed to SmtpHook."""
         custom_conn_id = "my_custom_smtp"
         notifier = SmtpNotifier(**NOTIFIER_DEFAULT_PARAMS, smtp_conn_id=custom_conn_id)
@@ -251,7 +251,7 @@ class TestSmtpNotifier:
             **DEFAULT_EMAIL_PARAMS,
         )
 
-    def test_notifier_default_smtp_conn_id_from_config(self):
+    def test_notifier_default_smtp_conn_id_from_config(self) -> None:
         """Test that smtp_conn_id defaults to email.email_conn_id from config."""
         with conf_vars({("email", "email_conn_id"): "config_smtp_conn"}):
             notifier = SmtpNotifier(
@@ -263,7 +263,7 @@ class TestSmtpNotifier:
             assert notifier.smtp_conn_id == "config_smtp_conn"
 
     @mock.patch("airflow.providers.smtp.notifications.smtp.SmtpHook")
-    def test_notifier_oauth2_passes_auth_type(self, mock_smtphook_hook, create_dag_without_db):
+    def test_notifier_oauth2_passes_auth_type(self, mock_smtphook_hook, create_dag_without_db) -> None:
         notifier = SmtpNotifier(**NOTIFIER_DEFAULT_PARAMS, auth_type=SMTP_AUTH_TYPE)
 
         notifier({"dag": create_dag_without_db(TEST_DAG_ID)})
@@ -289,7 +289,7 @@ class TestSmtpNotifierAsync:
             yield mock_hook
 
     @pytest.mark.asyncio
-    async def test_async_notifier(self, mock_smtp_hook, mock_smtp_client, create_dag_without_db):
+    async def test_async_notifier(self, mock_smtp_hook, mock_smtp_client, create_dag_without_db) -> None:
         notifier = SmtpNotifier(
             **NOTIFIER_DEFAULT_PARAMS, context={"dag": create_dag_without_db(TEST_DAG_ID)}
         )

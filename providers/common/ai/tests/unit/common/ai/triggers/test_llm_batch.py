@@ -86,7 +86,7 @@ def build_adapter():
 
 
 class TestSerialize:
-    def test_round_trips_every_constructor_argument(self):
+    def test_round_trips_every_constructor_argument(self) -> None:
         trigger = _trigger(
             end_time=1234.5,
             poll_interval=45,
@@ -114,12 +114,12 @@ class TestSerialize:
         }
         assert LLMBatchTrigger(**kwargs).serialize() == (classpath, kwargs)
 
-    def test_timeout_defaults_for_triggers_serialized_before_it_existed(self):
+    def test_timeout_defaults_for_triggers_serialized_before_it_existed(self) -> None:
         _, kwargs = _trigger().serialize()
         kwargs.pop("timeout")
         assert LLMBatchTrigger(**kwargs).timeout == 0
 
-    def test_model_id_and_handle_default_for_triggers_serialized_before_they_existed(self):
+    def test_model_id_and_handle_default_for_triggers_serialized_before_they_existed(self) -> None:
         _, kwargs = _trigger().serialize()
         kwargs.pop("model_id")
         kwargs.pop("batch_handle")
@@ -177,7 +177,7 @@ class TestTerminalStatusMapping:
         adapter.close.assert_called_once_with()
 
     @pytest.mark.asyncio
-    async def test_failed_carries_the_providers_message_or_a_fallback(self, build_adapter):
+    async def test_failed_carries_the_providers_message_or_a_fallback(self, build_adapter) -> None:
         build_adapter.return_value = _adapter(
             BatchState(status="failed", counts=None, error_message="bad request")
         )
@@ -203,7 +203,7 @@ class TestTerminalStatusMapping:
 
 class TestDeadlineTimeout:
     @pytest.mark.asyncio
-    async def test_a_terminal_status_on_the_final_poll_wins_over_the_deadline(self, build_adapter):
+    async def test_a_terminal_status_on_the_final_poll_wins_over_the_deadline(self, build_adapter) -> None:
         adapter = _adapter(COMPLETED)
         build_adapter.return_value = adapter
 
@@ -213,7 +213,7 @@ class TestDeadlineTimeout:
         assert adapter.acancel_batch.call_count == 0
 
     @pytest.mark.asyncio
-    async def test_cancel_on_timeout_true_cancels_and_says_so(self, build_adapter):
+    async def test_cancel_on_timeout_true_cancels_and_says_so(self, build_adapter) -> None:
         adapter = _adapter(IN_PROGRESS)
         build_adapter.return_value = adapter
 
@@ -228,7 +228,7 @@ class TestDeadlineTimeout:
         assert "was cancelled (cancel_on_timeout=True)" in payload["message"]
 
     @pytest.mark.asyncio
-    async def test_cancel_on_timeout_false_leaves_the_batch_running_and_says_so(self, build_adapter):
+    async def test_cancel_on_timeout_false_leaves_the_batch_running_and_says_so(self, build_adapter) -> None:
         adapter = _adapter(IN_PROGRESS)
         build_adapter.return_value = adapter
 
@@ -239,7 +239,7 @@ class TestDeadlineTimeout:
         assert "left running (cancel_on_timeout=False)" in payload["message"]
 
     @pytest.mark.asyncio
-    async def test_a_failing_cancel_still_yields_timeout_and_reports_the_failure(self, build_adapter):
+    async def test_a_failing_cancel_still_yields_timeout_and_reports_the_failure(self, build_adapter) -> None:
         adapter = _adapter(IN_PROGRESS)
         adapter.acancel_batch.side_effect = RuntimeError("cancel endpoint down")
         build_adapter.return_value = adapter
@@ -252,7 +252,7 @@ class TestDeadlineTimeout:
 
 class TestOnKill:
     @pytest.mark.asyncio
-    async def test_cancel_on_kill_true_cancels_and_closes(self, build_adapter):
+    async def test_cancel_on_kill_true_cancels_and_closes(self, build_adapter) -> None:
         adapter = _adapter()
         build_adapter.return_value = adapter
 
@@ -262,17 +262,17 @@ class TestOnKill:
         adapter.close.assert_called_once_with()
 
     @pytest.mark.asyncio
-    async def test_cancel_on_kill_false_does_not_even_build_an_adapter(self, build_adapter):
+    async def test_cancel_on_kill_false_does_not_even_build_an_adapter(self, build_adapter) -> None:
         await _trigger(cancel_on_kill=False).on_kill()
         build_adapter.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_build_adapter_failure_is_caught_not_raised(self, build_adapter):
+    async def test_build_adapter_failure_is_caught_not_raised(self, build_adapter) -> None:
         build_adapter.side_effect = RuntimeError("no such connection")
         await _trigger(cancel_on_kill=True).on_kill()
 
     @pytest.mark.asyncio
-    async def test_cancel_failure_is_caught_and_the_adapter_is_still_closed(self, build_adapter):
+    async def test_cancel_failure_is_caught_and_the_adapter_is_still_closed(self, build_adapter) -> None:
         adapter = _adapter()
         adapter.acancel_batch.side_effect = RuntimeError("cancel endpoint down")
         build_adapter.return_value = adapter
@@ -323,7 +323,7 @@ class TestConsecutivePollFailures:
         assert no_sleep.await_count == MAX_CONSECUTIVE_POLL_FAILURES - 1
 
     @pytest.mark.asyncio
-    async def test_a_healthy_poll_resets_the_failure_counter(self, build_adapter, no_sleep):
+    async def test_a_healthy_poll_resets_the_failure_counter(self, build_adapter, no_sleep) -> None:
         failures = [RuntimeError("blip")] * (MAX_CONSECUTIVE_POLL_FAILURES - 1)
         adapter = _adapter(*failures, IN_PROGRESS, *failures, COMPLETED)
         build_adapter.return_value = adapter

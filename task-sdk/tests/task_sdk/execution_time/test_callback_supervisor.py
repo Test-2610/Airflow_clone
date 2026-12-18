@@ -230,7 +230,7 @@ class TestExecuteCallback:
             ),
         ],
     )
-    def test_execute_callback_decodes_serde_encoded_kwargs(self, encoded_kwargs):
+    def test_execute_callback_decodes_serde_encoded_kwargs(self, encoded_kwargs) -> None:
         context = {"dag_run": {"dag_id": "test_dag"}, "deadline": {"id": "1"}}
 
         success, error = execute_callback(
@@ -250,7 +250,7 @@ class TestExecuteCallback:
             "context": context,
         }
 
-    def test_execute_callback_passes_kwargs_as_is_without_encoding(self):
+    def test_execute_callback_passes_kwargs_as_is_without_encoding(self) -> None:
         kwargs = {
             "interval": {"__classname__": "datetime.timedelta", "__version__": 2, "__data__": 3600.0},
             "plain": {"nested": [1, "two"]},
@@ -267,7 +267,7 @@ class TestExecuteCallback:
         assert (success, error) == (True, None)
         assert received_kwargs == kwargs
 
-    def test_execute_callback_fails_on_unsupported_kwargs_encoding(self):
+    def test_execute_callback_fails_on_unsupported_kwargs_encoding(self) -> None:
         success, error = execute_callback(
             callback_path=f"{__name__}.callback_recording_kwargs",
             callback_kwargs={"arg1": "value1"},
@@ -280,7 +280,7 @@ class TestExecuteCallback:
         assert success is False
         assert "Unsupported callback kwargs encoding" in error
 
-    def test_execute_callback_reuses_the_dag_module_parsed_for_the_context(self, monkeypatch):
+    def test_execute_callback_reuses_the_dag_module_parsed_for_the_context(self, monkeypatch) -> None:
         """The Dag file isn't run again, even when the Dag processor parsed it under another path."""
         module = types.ModuleType("my_dag")
         module.my_callback = callback_recording_kwargs
@@ -466,7 +466,7 @@ class TestCallbackHandleRequest:
 class TestConfigureLogging:
     """Tests for _configure_logging remote logging connection setup."""
 
-    def test_configure_logging_uses_remote_logging_conn(self, tmp_path, mocker):
+    def test_configure_logging_uses_remote_logging_conn(self, tmp_path, mocker) -> None:
         """Verify that _remote_logging_conn is invoked with the client during logging setup."""
         from airflow.sdk.execution_time.callback_supervisor import _configure_logging
 
@@ -501,7 +501,7 @@ class TestUploadLogs:
         read_end.close()
         write_end.close()
 
-    def test_wait_calls_upload_logs_after_subprocess_completes(self, callback_subprocess, mocker):
+    def test_wait_calls_upload_logs_after_subprocess_completes(self, callback_subprocess, mocker) -> None:
         """wait() should call _upload_logs() after the subprocess finishes."""
         mock_upload = mocker.patch(
             "airflow.sdk.execution_time.callback_supervisor.CallbackSubprocess._upload_logs"
@@ -513,7 +513,7 @@ class TestUploadLogs:
 
         mock_upload.assert_called_once()
 
-    def test_upload_logs_delegates_to_upload_to_remote(self, callback_subprocess, mocker):
+    def test_upload_logs_delegates_to_upload_to_remote(self, callback_subprocess, mocker) -> None:
         """_upload_logs calls upload_to_remote with the process logger and no ti."""
         mock_upload = mocker.patch("airflow.sdk.log.upload_to_remote")
         mocker.patch("airflow.sdk.execution_time.supervisor._remote_logging_conn")
@@ -522,7 +522,7 @@ class TestUploadLogs:
 
         mock_upload.assert_called_once_with(callback_subprocess.process_log)
 
-    def test_upload_logs_failure_is_swallowed(self, callback_subprocess, mocker):
+    def test_upload_logs_failure_is_swallowed(self, callback_subprocess, mocker) -> None:
         """Upload failures must not propagate — callback exit code should still be returned."""
         mocker.patch(
             "airflow.sdk.log.upload_to_remote",
@@ -532,7 +532,7 @@ class TestUploadLogs:
 
         callback_subprocess._upload_logs()
 
-    def test_upload_logs_no_remote_logging_configured(self, callback_subprocess, mocker):
+    def test_upload_logs_no_remote_logging_configured(self, callback_subprocess, mocker) -> None:
         """When remote logging is not configured, _upload_logs completes without error."""
         mock_load_handler = mocker.patch("airflow.sdk.log.load_remote_log_handler", return_value=None)
         mocker.patch("airflow.sdk.execution_time.supervisor._remote_logging_conn")
@@ -586,7 +586,7 @@ class TestCallbackExecutionTimeout:
         mock_kill.assert_not_called()
         assert proc._exit_code == 0
 
-    def test_timeout_kills_long_running_subprocess(self, callback_subprocess, mocker):
+    def test_timeout_kills_long_running_subprocess(self, callback_subprocess, mocker) -> None:
         """When timeout>0 and the subprocess exceeds the timeout, it is killed."""
         proc = callback_subprocess
 
@@ -680,7 +680,7 @@ class TestCallbackSubprocessStart:
         )
 
     @patch("airflow.sdk.execution_time.callback_supervisor._parse_callback_dag", autospec=True)
-    def test_builds_context_from_the_dag_run_and_the_parsed_dag(self, mock_parse, base_start_kwargs):
+    def test_builds_context_from_the_dag_run_and_the_parsed_dag(self, mock_parse, base_start_kwargs) -> None:
         dag = mock_parse.return_value = DAG("ctx_dag", params={"x": 1})
         comms = self.mock_comms_decoder.__getitem__.return_value.return_value
         comms.send.return_value = DAG_RUN
@@ -823,7 +823,7 @@ class TestCallbackSubprocessStart:
 
             assert str(mock_bundle_setup["bundle_path"]) in mock_sys_path
 
-    def test_callback_supervisor_should_exit_on_error(self, base_start_kwargs):
+    def test_callback_supervisor_should_exit_on_error(self, base_start_kwargs) -> None:
         """Test that callback supervisor exits if execute_callback returns an error."""
         self.mock_execute_callback.return_value = (False, "Some error occurred")
 
@@ -846,7 +846,7 @@ class TestCallbackSubprocessStart:
             pytest.param(None, "fallback", id="missing"),
         ],
     )
-    def test_context_xcom_pull_uses_dag_run_ids(self, base_start_kwargs, xcom_value, expected):
+    def test_context_xcom_pull_uses_dag_run_ids(self, base_start_kwargs, xcom_value, expected) -> None:
         comms = self.mock_comms_decoder.__getitem__.return_value.return_value
         comms.send.return_value = XComResult(key="out", value=xcom_value)
 
@@ -859,13 +859,13 @@ class TestCallbackSubprocessStart:
             GetXCom(key="out", dag_id="dag_a", run_id="run_1", task_id="upstream", map_index=2)
         )
 
-    def test_context_without_dag_run_has_no_xcom_pull(self, base_start_kwargs, caplog):
+    def test_context_without_dag_run_has_no_xcom_pull(self, base_start_kwargs, caplog) -> None:
         context = self._run_target_with_context(base_start_kwargs, {"deadline": {"id": "x"}})
 
         assert "xcom_pull" not in context
         assert "Callback context has no Dag run, so xcom_pull is not available" in caplog
 
-    def test_context_stored_before_the_upgrade_keeps_its_deadline(self, base_start_kwargs):
+    def test_context_stored_before_the_upgrade_keeps_its_deadline(self, base_start_kwargs) -> None:
         deadline = {"id": "abc", "deadline_time": timezone.datetime(2024, 6, 15, 13)}
 
         context = self._run_target_with_context(base_start_kwargs, {"deadline": deadline})
@@ -875,7 +875,7 @@ class TestCallbackSubprocessStart:
         assert context["deadline"].deadline_time == context["deadline"]["deadline_time"]
 
     @pytest.mark.parametrize("option_value", ["True", "False"])
-    def test_start_keeps_bare_fork_regardless_of_exec_option(self, base_start_kwargs, option_value):
+    def test_start_keeps_bare_fork_regardless_of_exec_option(self, base_start_kwargs, option_value) -> None:
         """
         ``[core] execute_tasks_new_python_interpreter`` is a task-process opt-in and must not reach the
         callback child: its target is a closure, which only a bare fork can run.
@@ -885,7 +885,7 @@ class TestCallbackSubprocessStart:
 
         assert self.mock_super_start.call_args.kwargs.get("use_exec", False) is False
 
-    def test_start_imports_task_runner_before_forking(self, base_start_kwargs):
+    def test_start_imports_task_runner_before_forking(self, base_start_kwargs) -> None:
         """The callback child is forked from this process, so it inherits a task runner imported here."""
         calls = []
         self.mock_super_start.side_effect = lambda **kwargs: calls.append("fork")
@@ -1034,7 +1034,7 @@ class TestSuperviseCallbackReportsTerminalState:
 
     @patch("airflow.sdk.execution_time.callback_supervisor._make_process_nondumpable")
     @patch.object(CallbackSubprocess, "start")
-    def test_clean_exit_reports_success(self, mock_start, _nondumpable, callback_client):
+    def test_clean_exit_reports_success(self, mock_start, _nondumpable, callback_client) -> None:
         client = callback_client
         mock_start.return_value = Mock(wait=Mock(return_value=0))
 
@@ -1088,7 +1088,7 @@ class TestSuperviseCallbackReportsTerminalState:
 
 
 class TestParseCallbackDag:
-    def test_parses_the_dag_file_in_the_bundle(self, tmp_path):
+    def test_parses_the_dag_file_in_the_bundle(self, tmp_path) -> None:
         (tmp_path / "dags").mkdir()
         (tmp_path / "dags" / "my_dag.py").write_text(
             "from airflow.sdk import DAG\n"
@@ -1104,7 +1104,7 @@ class TestParseCallbackDag:
         assert dag.dag_id == "my_dag"
         assert dag.user_defined_macros == {"team": "data"}
 
-    def test_missing_dag_returns_none(self, tmp_path, captured_logs):
+    def test_missing_dag_returns_none(self, tmp_path, captured_logs) -> None:
         (tmp_path / "other.py").write_text("x = 1\n")
 
         assert _parse_callback_dag("my_dag", Path("other.py"), str(tmp_path), None, LOG) is None
@@ -1159,7 +1159,7 @@ class TestExecuteCallbackRendering:
             render_kwargs=True,
         )
 
-    def test_function_kwargs_are_rendered_after_decoding(self):
+    def test_function_kwargs_are_rendered_after_decoding(self) -> None:
         from airflow.sdk.serde import serialize
 
         context = {**self._context(), "xcom_pull": lambda task_id: f"value-of-{task_id}"}
@@ -1193,7 +1193,7 @@ class TestExecuteCallbackRendering:
             ),
         ],
     )
-    def test_a_conf_value_holding_braces_is_rendered_once(self, callback, expected_seen):
+    def test_a_conf_value_holding_braces_is_rendered_once(self, callback, expected_seen) -> None:
         """``seen`` holds the text given to the notifier, then the text it sends."""
         RecordingNotifier.seen = []
         context = self._context(conf={"msg": "{{ 7*7 }}"}, dag=DAG("ctx_dag"))
@@ -1205,7 +1205,7 @@ class TestExecuteCallbackRendering:
         assert result == (True, None)
         assert RecordingNotifier.seen == expected_seen
 
-    def test_a_notifier_returned_with_unrendered_kwargs_renders_them(self):
+    def test_a_notifier_returned_with_unrendered_kwargs_renders_them(self) -> None:
         """Callbacks queued before the upgrade are not rendered, so their notifier renders, as before."""
         RecordingNotifier.seen = []
 
@@ -1220,7 +1220,7 @@ class TestExecuteCallbackRendering:
         assert result == (True, None)
         assert RecordingNotifier.seen == ["{{ ds }}", "2024-06-15"]
 
-    def test_failure_is_logged_without_the_context(self, mock_supervisor_comms):
+    def test_failure_is_logged_without_the_context(self, mock_supervisor_comms) -> None:
         """Rendering ``var`` into a JSON log line would look up a variable and fail the log call itself."""
         mock_supervisor_comms.send.return_value = ErrorResponse(error=ErrorType.VARIABLE_NOT_FOUND)
         out = io.StringIO()

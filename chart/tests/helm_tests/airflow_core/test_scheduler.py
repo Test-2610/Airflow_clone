@@ -47,7 +47,7 @@ class TestScheduler:
             ("LocalExecutor", {"celery": {"persistence": {"enabled": False}}}, "Deployment"),
         ],
     )
-    def test_scheduler_kind(self, executor, workers_values, kind):
+    def test_scheduler_kind(self, executor, workers_values, kind) -> None:
         """Test scheduler kind is StatefulSet only with a local executor & worker persistence is enabled."""
         docs = render_chart(
             values={
@@ -59,7 +59,7 @@ class TestScheduler:
 
         assert kind == jmespath.search("kind", docs[0])
 
-    def test_should_add_extra_containers(self):
+    def test_should_add_extra_containers(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -77,7 +77,7 @@ class TestScheduler:
             "image": "test-registry/test-repo:test-tag",
         }
 
-    def test_should_template_extra_containers(self):
+    def test_should_template_extra_containers(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -92,7 +92,7 @@ class TestScheduler:
             "name": "release-name-test-container"
         }
 
-    def test_disable_wait_for_migration(self):
+    def test_disable_wait_for_migration(self) -> None:
         docs = render_chart(
             values={
                 "scheduler": {
@@ -152,7 +152,7 @@ class TestScheduler:
                 for m in mounts
             )
 
-    def test_should_add_extra_init_containers(self):
+    def test_should_add_extra_init_containers(self) -> None:
         docs = render_chart(
             values={
                 "scheduler": {
@@ -169,7 +169,7 @@ class TestScheduler:
             "image": "test-registry/test-repo:test-tag",
         }
 
-    def test_should_template_extra_init_containers(self):
+    def test_should_template_extra_init_containers(self) -> None:
         docs = render_chart(
             values={
                 "scheduler": {
@@ -183,7 +183,7 @@ class TestScheduler:
             "name": "release-name-test-init-container"
         }
 
-    def test_should_add_extra_volume_and_extra_volume_mount(self):
+    def test_should_add_extra_volume_and_extra_volume_mount(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -206,7 +206,7 @@ class TestScheduler:
             == "test-volume-airflow"
         )
 
-    def test_should_add_global_volume_and_global_volume_mount(self):
+    def test_should_add_global_volume_and_global_volume_mount(self) -> None:
         docs = render_chart(
             values={
                 "volumes": [{"name": "test-volume", "emptyDir": {}}],
@@ -220,7 +220,7 @@ class TestScheduler:
             "spec.template.spec.containers[0].volumeMounts[*].name", docs[0]
         )
 
-    def test_should_add_extraEnvs(self):
+    def test_should_add_extraEnvs(self) -> None:
         docs = render_chart(
             values={
                 "scheduler": {
@@ -252,7 +252,7 @@ class TestScheduler:
             "valueFrom": {"configMapKeyRef": {"name": "my-config-map", "key": "my-key"}},
         } in jmespath.search("spec.template.spec.containers[0].env", docs[0])
 
-    def test_should_add_extraEnvs_to_wait_for_migration_container(self):
+    def test_should_add_extraEnvs_to_wait_for_migration_container(self) -> None:
         docs = render_chart(
             values={
                 "scheduler": {
@@ -268,7 +268,7 @@ class TestScheduler:
             "spec.template.spec.initContainers[0].env", docs[0]
         )
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -286,7 +286,7 @@ class TestScheduler:
         ("revision_history_limit", "global_revision_history_limit"),
         [(8, 10), (10, 8), (8, None), (None, 10), (None, None)],
     )
-    def test_revision_history_limit(self, revision_history_limit, global_revision_history_limit):
+    def test_revision_history_limit(self, revision_history_limit, global_revision_history_limit) -> None:
         values = {"scheduler": {}}
         if revision_history_limit:
             values["scheduler"]["revisionHistoryLimit"] = revision_history_limit
@@ -318,7 +318,7 @@ class TestScheduler:
         )
         assert jmespath.search("spec.revisionHistoryLimit", docs[0]) == expected
 
-    def test_should_create_valid_affinity_tolerations_and_node_selector(self):
+    def test_should_create_valid_affinity_tolerations_and_node_selector(self) -> None:
         docs = render_chart(
             values={
                 "scheduler": {
@@ -371,7 +371,7 @@ class TestScheduler:
             == "dynamic-pods"
         )
 
-    def test_affinity_tolerations_topology_spread_constraints_and_node_selector_precedence(self):
+    def test_affinity_tolerations_topology_spread_constraints_and_node_selector_precedence(self) -> None:
         """When given both global and scheduler affinity etc, scheduler affinity etc is used."""
         expected_affinity = {
             "nodeAffinity": {
@@ -447,7 +447,7 @@ class TestScheduler:
             "spec.template.spec.topologySpreadConstraints[0]", docs[0]
         )
 
-    def test_scheduler_name(self):
+    def test_scheduler_name(self) -> None:
         docs = render_chart(
             values={"schedulerName": "airflow-scheduler"},
             show_only=["templates/scheduler/scheduler-deployment.yaml"],
@@ -461,7 +461,7 @@ class TestScheduler:
             == "airflow-scheduler"
         )
 
-    def test_should_create_default_affinity(self):
+    def test_should_create_default_affinity(self) -> None:
         docs = render_chart(show_only=["templates/scheduler/scheduler-deployment.yaml"])
 
         assert jmespath.search(
@@ -471,7 +471,7 @@ class TestScheduler:
             docs[0],
         ) == {"component": "scheduler"}
 
-    def test_livenessprobe_values_are_configurable(self):
+    def test_livenessprobe_values_are_configurable(self) -> None:
         docs = render_chart(
             values={
                 "scheduler": {
@@ -505,7 +505,7 @@ class TestScheduler:
             "wow such test",
         ]
 
-    def test_startupprobe_values_are_configurable(self):
+    def test_startupprobe_values_are_configurable(self) -> None:
         docs = render_chart(
             values={
                 "scheduler": {
@@ -532,7 +532,7 @@ class TestScheduler:
             "wow such test",
         ]
 
-    def test_livenessprobe_command(self):
+    def test_livenessprobe_command(self) -> None:
         docs = render_chart(
             show_only=["templates/scheduler/scheduler-deployment.yaml"],
         )
@@ -541,7 +541,7 @@ class TestScheduler:
             in jmespath.search("spec.template.spec.containers[0].livenessProbe.exec.command", docs[0])[-1]
         )
 
-    def test_startupprobe_command_depends_on_airflow_version(self):
+    def test_startupprobe_command_depends_on_airflow_version(self) -> None:
         docs = render_chart(
             show_only=["templates/scheduler/scheduler-deployment.yaml"],
         )
@@ -568,7 +568,7 @@ class TestScheduler:
             ),
         ],
     )
-    def test_logs_persistence_changes_volume(self, log_values, expected_volume):
+    def test_logs_persistence_changes_volume(self, log_values, expected_volume) -> None:
         docs = render_chart(
             values={"logs": log_values},
             show_only=["templates/scheduler/scheduler-deployment.yaml"],
@@ -576,7 +576,7 @@ class TestScheduler:
 
         assert {"name": "logs", **expected_volume} in jmespath.search("spec.template.spec.volumes", docs[0])
 
-    def test_scheduler_security_contexts_are_configurable(self):
+    def test_scheduler_security_contexts_are_configurable(self) -> None:
         docs = render_chart(
             values={
                 "scheduler": {
@@ -608,7 +608,7 @@ class TestScheduler:
             "runAsNonRoot": True,
         }
 
-    def test_scheduler_resources_are_configurable(self):
+    def test_scheduler_resources_are_configurable(self) -> None:
         docs = render_chart(
             values={
                 "scheduler": {
@@ -640,13 +640,13 @@ class TestScheduler:
             jmespath.search("spec.template.spec.initContainers[0].resources.requests.cpu", docs[0]) == "300m"
         )
 
-    def test_scheduler_resources_are_not_added_by_default(self):
+    def test_scheduler_resources_are_not_added_by_default(self) -> None:
         docs = render_chart(
             show_only=["templates/scheduler/scheduler-deployment.yaml"],
         )
         assert jmespath.search("spec.template.spec.containers[0].resources", docs[0]) == {}
 
-    def test_no_airflow_local_settings(self):
+    def test_no_airflow_local_settings(self) -> None:
         docs = render_chart(
             values={"airflowLocalSettings": None}, show_only=["templates/scheduler/scheduler-deployment.yaml"]
         )
@@ -655,7 +655,7 @@ class TestScheduler:
         volume_mounts_init = jmespath.search("spec.template.spec.containers[0].volumeMounts", docs[0])
         assert "airflow_local_settings.py" not in str(volume_mounts_init)
 
-    def test_airflow_local_settings(self):
+    def test_airflow_local_settings(self) -> None:
         docs = render_chart(
             values={"airflowLocalSettings": "# Well hello!"},
             show_only=["templates/scheduler/scheduler-deployment.yaml"],
@@ -719,7 +719,7 @@ class TestScheduler:
             ),
         ],
     )
-    def test_scheduler_strategy(self, executor, persistence, strategy, expected_strategy):
+    def test_scheduler_strategy(self, executor, persistence, strategy, expected_strategy) -> None:
         """Strategy should be used when we aren't using both a local executor and workers.persistence."""
         docs = render_chart(
             values={
@@ -732,7 +732,7 @@ class TestScheduler:
 
         assert expected_strategy == jmespath.search("spec.strategy", docs[0])
 
-    def test_default_command_and_args(self):
+    def test_default_command_and_args(self) -> None:
         docs = render_chart(show_only=["templates/scheduler/scheduler-deployment.yaml"])
 
         assert jmespath.search("spec.template.spec.containers[0].command", docs[0]) is None
@@ -744,7 +744,7 @@ class TestScheduler:
 
     @pytest.mark.parametrize("command", [None, ["custom", "command"]])
     @pytest.mark.parametrize("args", [None, ["custom", "args"]])
-    def test_command_and_args_overrides(self, command, args):
+    def test_command_and_args_overrides(self, command, args) -> None:
         docs = render_chart(
             values={"scheduler": {"command": command, "args": args}},
             show_only=["templates/scheduler/scheduler-deployment.yaml"],
@@ -753,7 +753,7 @@ class TestScheduler:
         assert command == jmespath.search("spec.template.spec.containers[0].command", docs[0])
         assert args == jmespath.search("spec.template.spec.containers[0].args", docs[0])
 
-    def test_command_and_args_overrides_are_templated(self):
+    def test_command_and_args_overrides_are_templated(self) -> None:
         docs = render_chart(
             values={"scheduler": {"command": ["{{ .Release.Name }}"], "args": ["{{ .Release.Service }}"]}},
             show_only=["templates/scheduler/scheduler-deployment.yaml"],
@@ -771,7 +771,7 @@ class TestScheduler:
             ("KubernetesExecutor", True),
         ],
     )
-    def test_dags_mount_and_gitsync_expected_with_dag_processor(self, executor, skip_dags_mount):
+    def test_dags_mount_and_gitsync_expected_with_dag_processor(self, executor, skip_dags_mount) -> None:
         """
         DAG Processor can move gitsync and DAGs mount from the scheduler to the DAG Processor only.
 
@@ -806,7 +806,7 @@ class TestScheduler:
                 c["name"] for c in jmespath.search("spec.template.spec.initContainers", docs[0])
             ]
 
-    def test_persistence_volume_annotations(self):
+    def test_persistence_volume_annotations(self) -> None:
         docs = render_chart(
             values={
                 "executor": "LocalExecutor",
@@ -825,7 +825,7 @@ class TestScheduler:
             "CeleryExecutor,KubernetesExecutor",
         ],
     )
-    def test_scheduler_deployment_has_executor_label(self, executor):
+    def test_scheduler_deployment_has_executor_label(self, executor) -> None:
         docs = render_chart(
             values={"executor": executor},
             show_only=["templates/scheduler/scheduler-deployment.yaml"],
@@ -834,7 +834,7 @@ class TestScheduler:
         assert len(docs) == 1
         assert executor.replace(",", "-") == docs[0]["metadata"]["labels"].get("executor")
 
-    def test_should_add_component_specific_annotations(self):
+    def test_should_add_component_specific_annotations(self) -> None:
         docs = render_chart(
             values={
                 "scheduler": {
@@ -846,7 +846,7 @@ class TestScheduler:
         assert "annotations" in jmespath.search("metadata", docs[0])
         assert jmespath.search("metadata.annotations", docs[0])["test_annotation"] == "test_annotation_value"
 
-    def test_scheduler_pod_hostaliases(self):
+    def test_scheduler_pod_hostaliases(self) -> None:
         docs = render_chart(
             values={
                 "scheduler": {
@@ -859,7 +859,7 @@ class TestScheduler:
         assert jmespath.search("spec.template.spec.hostAliases[0].ip", docs[0]) == "127.0.0.1"
         assert jmespath.search("spec.template.spec.hostAliases[0].hostnames[0]", docs[0]) == "foo.local"
 
-    def test_scheduler_template_storage_class_name(self):
+    def test_scheduler_template_storage_class_name(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -878,7 +878,7 @@ class TestScheduler:
             == "release-name-storage-class"
         )
 
-    def test_persistent_volume_claim_retention_policy(self):
+    def test_persistent_volume_claim_retention_policy(self) -> None:
         docs = render_chart(
             values={
                 "executor": "LocalExecutor",
@@ -903,14 +903,14 @@ class TestScheduler:
             ({"scheduler": {"terminationGracePeriodSeconds": 1200}}, 1200),
         ],
     )
-    def test_scheduler_termination_grace_period_seconds(self, scheduler_values, expected):
+    def test_scheduler_termination_grace_period_seconds(self, scheduler_values, expected) -> None:
         docs = render_chart(
             values=scheduler_values,
             show_only=["templates/scheduler/scheduler-deployment.yaml"],
         )
         assert expected == jmespath.search("spec.template.spec.terminationGracePeriodSeconds", docs[0])
 
-    def test_scheduler_template_storage_size(self):
+    def test_scheduler_template_storage_size(self) -> None:
         docs = render_chart(
             values={
                 "workers": {"celery": {"persistence": {"size": "50Gi"}}},
@@ -927,7 +927,7 @@ class TestScheduler:
 class TestSchedulerNetworkPolicy:
     """Tests scheduler network policy."""
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "networkPolicies": {"enabled": True},
@@ -941,7 +941,7 @@ class TestSchedulerNetworkPolicy:
         assert "test_label" in jmespath.search("metadata.labels", docs[0])
         assert jmespath.search("metadata.labels", docs[0])["test_label"] == "test_label_value"
 
-    def test_should_allow_api_server_to_read_scheduler_logs(self):
+    def test_should_allow_api_server_to_read_scheduler_logs(self) -> None:
         docs = render_chart(
             values={
                 "executor": "LocalExecutor",
@@ -974,7 +974,7 @@ class TestSchedulerService:
             ("KubernetesExecutor", False),
         ],
     )
-    def test_should_create_scheduler_service_for_specific_executors(self, executor, creates_service):
+    def test_should_create_scheduler_service_for_specific_executors(self, executor, creates_service) -> None:
         docs = render_chart(
             values={
                 "executor": executor,
@@ -991,7 +991,7 @@ class TestSchedulerService:
         else:
             assert docs == []
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "executor": "LocalExecutor",
@@ -1028,7 +1028,7 @@ class TestSchedulerService:
             ),
         ],
     )
-    def test_should_add_executor_labels(self, executor, expected_label):
+    def test_should_add_executor_labels(self, executor, expected_label) -> None:
         docs = render_chart(
             values={
                 "executor": executor,
@@ -1042,7 +1042,7 @@ class TestSchedulerService:
             f"{label!r} is not a valid Kubernetes label value"
         )
 
-    def test_ip_family_policy(self):
+    def test_ip_family_policy(self) -> None:
         docs = render_chart(
             values={
                 "executor": "LocalExecutor",
@@ -1055,7 +1055,7 @@ class TestSchedulerService:
         assert jmespath.search("spec.ipFamilyPolicy", docs[0]) == "PreferDualStack"
         assert jmespath.search("spec.ipFamilies", docs[0]) == ["IPv4", "IPv6"]
 
-    def test_ip_family_policy_not_set_by_default(self):
+    def test_ip_family_policy_not_set_by_default(self) -> None:
         docs = render_chart(
             values={"executor": "LocalExecutor"},
             show_only=["templates/scheduler/scheduler-service.yaml"],
@@ -1068,7 +1068,7 @@ class TestSchedulerService:
 class TestSchedulerServiceAccount:
     """Tests scheduler service account."""
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "scheduler": {
@@ -1142,7 +1142,7 @@ class TestSchedulerServiceAccountTokenVolume:
             ("CeleryExecutor,KubernetesExecutor", True),
         ],
     )
-    def test_pod_level_automount_service_account_token_default(self, executor, is_pod_launching):
+    def test_pod_level_automount_service_account_token_default(self, executor, is_pod_launching) -> None:
         """Test that pod-level automountServiceAccountToken is not set by default for any executor."""
         docs = render_chart(
             values={
@@ -1195,7 +1195,7 @@ class TestSchedulerServiceAccountTokenVolume:
             ("CeleryExecutor,KubernetesExecutor", True),
         ],
     )
-    def test_service_account_token_volume_not_created_when_disabled(self, executor, is_pod_launching):
+    def test_service_account_token_volume_not_created_when_disabled(self, executor, is_pod_launching) -> None:
         """Test that service account token volume is not created when serviceAccountTokenVolume is disabled."""
         docs = render_chart(
             values={
@@ -1223,7 +1223,7 @@ class TestSchedulerServiceAccountTokenVolume:
             ("CeleryExecutor,KubernetesExecutor", True),
         ],
     )
-    def test_service_account_token_volume_created_when_enabled(self, executor, is_pod_launching):
+    def test_service_account_token_volume_created_when_enabled(self, executor, is_pod_launching) -> None:
         """Test that service account token volume is created when enabled for pod-launching executors."""
         docs = render_chart(
             values={
@@ -1268,7 +1268,7 @@ class TestSchedulerServiceAccountTokenVolume:
         assert downward_source["downwardAPI"]["items"][0]["path"] == "namespace"
         assert downward_source["downwardAPI"]["items"][0]["fieldRef"]["fieldPath"] == "metadata.namespace"
 
-    def test_service_account_token_volume_not_created_for_non_pod_launching_executor(self):
+    def test_service_account_token_volume_not_created_for_non_pod_launching_executor(self) -> None:
         """Test that service account token volume is not created for non-pod-launching executors."""
         docs = render_chart(
             values={
@@ -1394,7 +1394,7 @@ class TestSchedulerServiceAccountTokenVolume:
                 "Init container should not have service account token volume mount for security"
             )
 
-    def test_service_account_token_volume_NOT_mounted_in_log_groomer_sidecar(self):
+    def test_service_account_token_volume_NOT_mounted_in_log_groomer_sidecar(self) -> None:
         """Test that service account token volume is NOT mounted in log groomer sidecar for security."""
         docs = render_chart(
             values={
@@ -1425,7 +1425,7 @@ class TestSchedulerServiceAccountTokenVolume:
                 "Log groomer sidecar should not have service account token volume mount for security"
             )
 
-    def test_service_account_token_volume_conditional_logic(self):
+    def test_service_account_token_volume_conditional_logic(self) -> None:
         """Test that service account token volume is only created when all conditions are met."""
         # Test case 1: Pod-launching executor + automountServiceAccountToken=false + serviceAccountTokenVolume.enabled=true
         docs = render_chart(
@@ -1616,7 +1616,7 @@ class TestSchedulerServiceAccountTokenVolume:
                 f"Container '{container_name}' should NOT have service account token volume mount for security"
             )
 
-    def test_service_account_token_volume_mount_security_validation_all_executors(self):
+    def test_service_account_token_volume_mount_security_validation_all_executors(self) -> None:
         """Comprehensive test validating security policy across all executor types."""
         executors = [
             "LocalExecutor",
@@ -1699,7 +1699,7 @@ class TestSchedulerHelperFunctions:
             ("CeleryExecutor,KubernetesExecutor", True),
         ],
     )
-    def test_pod_launching_executor_helper_function(self, executor, is_pod_launching):
+    def test_pod_launching_executor_helper_function(self, executor, is_pod_launching) -> None:
         """Test that the airflow.podLaunchingExecutor helper function works correctly."""
         # Test ServiceAccount template which uses the helper function
         # automountServiceAccountToken should only be set when explicitly disabled for pod-launching executors
@@ -1734,7 +1734,7 @@ class TestSchedulerHelperFunctions:
 class TestSchedulerCreation:
     """Tests scheduler deployment creation."""
 
-    def test_can_be_disabled(self):
+    def test_can_be_disabled(self) -> None:
         """
         Scheduler should be able to be disabled if the users desires.
 

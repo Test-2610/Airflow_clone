@@ -65,7 +65,7 @@ class TestSqsTriggers:
         )
 
     @pytest.mark.asyncio
-    async def test_poke(self):
+    async def test_poke(self) -> None:
         mock_client = AsyncMock()
         message = {
             "MessageId": "test_message_id",
@@ -79,7 +79,7 @@ class TestSqsTriggers:
         assert messages[0] == message
 
     @pytest.mark.asyncio
-    async def test_poke_filtered_message(self):
+    async def test_poke_filtered_message(self) -> None:
         mock_client = AsyncMock()
         message = {
             "MessageId": "test_message_id",
@@ -93,7 +93,7 @@ class TestSqsTriggers:
         assert len(messages) == 0
 
     @pytest.mark.asyncio
-    async def test_poke_no_messages(self):
+    async def test_poke_no_messages(self) -> None:
         mock_client = AsyncMock()
         mock_response = {"Messages": []}
         mock_client.receive_message.return_value = mock_response
@@ -104,7 +104,7 @@ class TestSqsTriggers:
 @mark_common_msg_queue_test
 class TestMessageQueueTrigger:
     @pytest.mark.usefixtures("collect_queue_param_deprecation_warning")
-    def test_provider_integrations_with_queue_param(self, cleanup_providers_manager):
+    def test_provider_integrations_with_queue_param(self, cleanup_providers_manager) -> None:
         queue = "https://sqs.us-east-1.amazonaws.com/0123456789/Test"
         from airflow.providers.amazon.aws.triggers.sqs import SqsSensorTrigger
         from airflow.providers.common.messaging.triggers.msg_queue import MessageQueueTrigger
@@ -112,7 +112,7 @@ class TestMessageQueueTrigger:
         trigger = MessageQueueTrigger(queue=queue)
         assert isinstance(trigger.trigger, SqsSensorTrigger)
 
-    def test_provider_integrations_with_scheme_param(self, cleanup_providers_manager):
+    def test_provider_integrations_with_scheme_param(self, cleanup_providers_manager) -> None:
         from airflow.providers.amazon.aws.triggers.sqs import SqsSensorTrigger
         from airflow.providers.common.messaging.triggers.msg_queue import MessageQueueTrigger
 

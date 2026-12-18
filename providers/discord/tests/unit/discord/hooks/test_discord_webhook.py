@@ -50,20 +50,20 @@ class TestDiscordCommonHandler:
 
     expected_payload = json.dumps(expected_payload_dict)
 
-    def test_get_webhook_endpoint_manual_token(self):
+    def test_get_webhook_endpoint_manual_token(self) -> None:
         provided_endpoint = "webhooks/11111/some-discord-token_111"
         handler = DiscordCommonHandler()
         webhook_endpoint = handler.get_webhook_endpoint(None, provided_endpoint)
         assert webhook_endpoint == provided_endpoint
 
-    def test_get_webhook_endpoint_invalid_url(self):
+    def test_get_webhook_endpoint_invalid_url(self) -> None:
         provided_endpoint = "https://discordapp.com/some-invalid-webhook-url"
         handler = DiscordCommonHandler()
         expected_message = "Expected Discord webhook endpoint in the form of"
         with pytest.raises(ValueError, match=expected_message):
             handler.get_webhook_endpoint(None, provided_endpoint)
 
-    def test_get_webhook_endpoint_conn_id(self):
+    def test_get_webhook_endpoint_conn_id(self) -> None:
         conn = Connection(
             conn_id="default-discord-webhook",
             conn_type="discord",
@@ -75,12 +75,12 @@ class TestDiscordCommonHandler:
         webhook_endpoint = handler.get_webhook_endpoint(conn, None)
         assert webhook_endpoint == expected_webhook_endpoint
 
-    def test_build_discord_payload(self):
+    def test_build_discord_payload(self) -> None:
         handler = DiscordCommonHandler()
         payload = handler.build_discord_payload(**self._config)
         assert self.expected_payload == payload
 
-    def test_build_discord_payload_with_embed(self):
+    def test_build_discord_payload_with_embed(self) -> None:
         config = self._config.copy()
         embed = {
             "title": "This is a title",
@@ -145,12 +145,12 @@ class TestDiscordCommonHandler:
             ),
         ],
     )
-    def test_build_embed(self, embed, expectation):
+    def test_build_embed(self, embed, expectation) -> None:
         handler = DiscordCommonHandler()
         with expectation:
             handler.validate_embed(embed=embed)
 
-    def test_build_discord_payload_message_length(self):
+    def test_build_discord_payload_message_length(self) -> None:
         # Given
         config = self._config.copy()
         # create message over the character limit
@@ -173,7 +173,7 @@ class TestDiscordWebhookHook:
             )
         )
 
-    def test_get_webhook_endpoint_manual_token(self):
+    def test_get_webhook_endpoint_manual_token(self) -> None:
         # Given
         provided_endpoint = "webhooks/11111/some-discord-token_111"
         hook = DiscordWebhookHook(webhook_endpoint=provided_endpoint)
@@ -184,7 +184,7 @@ class TestDiscordWebhookHook:
         # Then
         assert webhook_endpoint == provided_endpoint
 
-    def test_get_webhook_endpoint_conn_id(self):
+    def test_get_webhook_endpoint_conn_id(self) -> None:
         # Given
         conn_id = "default-discord-webhook"
         hook = DiscordWebhookHook(http_conn_id=conn_id)
@@ -196,7 +196,7 @@ class TestDiscordWebhookHook:
         # Then
         assert webhook_endpoint == expected_webhook_endpoint
 
-    def test_get_conn_does_not_leak_webhook_endpoint_as_header(self):
+    def test_get_conn_does_not_leak_webhook_endpoint_as_header(self) -> None:
         """webhook_endpoint in connection extra must not be sent as an HTTP header to Discord."""
         hook = DiscordWebhookHook(http_conn_id="default-discord-webhook")
         session = hook.get_conn()
@@ -231,14 +231,14 @@ class TestDiscordWebhookAsyncHook:
             yield mock_conn
 
     @pytest.mark.asyncio
-    async def test_manual_token_overrides_conn(self):
+    async def test_manual_token_overrides_conn(self) -> None:
         provided_endpoint = "webhooks/11111/some-discord-token_111"
         hook = DiscordWebhookAsyncHook(webhook_endpoint=provided_endpoint)
         webhook_endpoint = await hook._get_webhook_endpoint()
         assert webhook_endpoint == provided_endpoint
 
     @pytest.mark.asyncio
-    async def test_get_webhook_endpoint_conn_id(self):
+    async def test_get_webhook_endpoint_conn_id(self) -> None:
         conn_id = "default-discord-webhook"
         hook = DiscordWebhookAsyncHook(http_conn_id=conn_id)
         expected_webhook_endpoint = "webhooks/00000/some-discord-token_000"
@@ -246,7 +246,7 @@ class TestDiscordWebhookAsyncHook:
         assert webhook_endpoint == expected_webhook_endpoint
 
     @pytest.mark.asyncio
-    async def test_execute_with_payload(self):
+    async def test_execute_with_payload(self) -> None:
         conn_id = "default-discord-webhook"
         hook = DiscordWebhookAsyncHook(
             http_conn_id=conn_id,
@@ -267,7 +267,7 @@ class TestDiscordWebhookAsyncHook:
             assert mocked_function.call_args.kwargs.get("data") == json.dumps(expected_payload_dict)
 
     @pytest.mark.asyncio
-    async def test_execute_with_success(self):
+    async def test_execute_with_success(self) -> None:
         conn_id = "default-discord-webhook"
         hook = DiscordWebhookAsyncHook(
             http_conn_id=conn_id,

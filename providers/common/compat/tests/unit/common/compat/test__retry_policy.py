@@ -55,22 +55,22 @@ RETRY_POLICY_NAMES = (
 
 
 @pytest.mark.parametrize("name", RETRY_POLICY_NAMES)
-def test_retry_policy_names_are_exported(name):
+def test_retry_policy_names_are_exported(name) -> None:
     assert name in sdk.__all__
 
 
 @pytest.mark.parametrize("name", [n for n in RETRY_POLICY_NAMES if n != "ChainRetryPolicy"])
-def test_sdk_retry_policy_types_are_the_sdk_ones(name):
+def test_sdk_retry_policy_types_are_the_sdk_ones(name) -> None:
     assert getattr(sdk, name) is getattr(sdk_retry_policy, name)
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="ChainRetryPolicy is in the SDK from Airflow 3.4")
-def test_chain_is_the_sdk_class_when_the_sdk_has_it():
+def test_chain_is_the_sdk_class_when_the_sdk_has_it() -> None:
     assert sdk.ChainRetryPolicy is sdk_retry_policy.ChainRetryPolicy
     assert sdk.ChainRetryPolicy is not ChainRetryPolicy
 
 
-def test_chain_falls_back_to_the_copy_when_the_sdk_lacks_it(monkeypatch):
+def test_chain_falls_back_to_the_copy_when_the_sdk_lacks_it(monkeypatch) -> None:
     """
     On 3.3 the SDK module has no ``ChainRetryPolicy`` and removing it is a no-op, so this is the
     real path there. On 3.4 and later the attribute is removed to reach the same path.
@@ -82,7 +82,7 @@ def test_chain_falls_back_to_the_copy_when_the_sdk_lacks_it(monkeypatch):
 
 @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="The SDK class to compare against exists from Airflow 3.4")
 @pytest.mark.parametrize("method", ["__init__", "evaluate"])
-def test_backport_matches_the_sdk_source(method):
+def test_backport_matches_the_sdk_source(method) -> None:
     """The copy must not drift from the SDK class; only the docstrings may differ."""
     assert inspect.getsource(getattr(ChainRetryPolicy, method)) == inspect.getsource(
         getattr(sdk_retry_policy.ChainRetryPolicy, method)
@@ -122,19 +122,19 @@ class TestChainRetryPolicyBackport:
 
         return Fixed()
 
-    def test_needs_at_least_one_policy(self):
+    def test_needs_at_least_one_policy(self) -> None:
         with pytest.raises(ValueError, match="at least one policy"):
             ChainRetryPolicy([])
 
-    def test_a_single_policy_must_be_wrapped_in_a_sequence(self):
+    def test_a_single_policy_must_be_wrapped_in_a_sequence(self) -> None:
         with pytest.raises(TypeError, match="wrap the single policy in a list"):
             ChainRetryPolicy(self.floor)
 
-    def test_members_must_be_retry_policies(self):
+    def test_members_must_be_retry_policies(self) -> None:
         with pytest.raises(TypeError, match=r"policies\[1\] must be a RetryPolicy, got str"):
             ChainRetryPolicy([self.floor, "rules"])
 
-    def test_accepts_any_sequence(self):
+    def test_accepts_any_sequence(self) -> None:
         policy = ChainRetryPolicy((self.fail_403, self.floor))
 
         assert policy.policies == [self.fail_403, self.floor]
@@ -167,7 +167,7 @@ class TestChainRetryPolicyBackport:
         assert decision.reason == reason
         assert consulted == []
 
-    def test_default_from_a_policy_moves_to_the_next(self):
+    def test_default_from_a_policy_moves_to_the_next(self) -> None:
         policy = ChainRetryPolicy([self.fail_403, self.floor])
 
         decision = policy.evaluate(ConnectionError("refused"), try_number=1, max_tries=3)
@@ -176,7 +176,7 @@ class TestChainRetryPolicyBackport:
         assert decision.retry_delay == timedelta(seconds=30)
         assert decision.reason == "ExceptionRetryPolicy: floor (after ExceptionRetryPolicy: no decision)"
 
-    def test_matched_default_rule_passes_control_on(self):
+    def test_matched_default_rule_passes_control_on(self) -> None:
         """A rule with action=DEFAULT is not a decision inside a chain, whatever its reason or delay."""
         soft = ExceptionRetryPolicy(
             rules=[
@@ -199,7 +199,7 @@ class TestChainRetryPolicyBackport:
             == "ExceptionRetryPolicy: floor (after ExceptionRetryPolicy: task settings, please)"
         )
 
-    def test_fail_default_ends_the_chain(self):
+    def test_fail_default_ends_the_chain(self) -> None:
         strict = ExceptionRetryPolicy(rules=[], default=RetryAction.FAIL)
         policy = ChainRetryPolicy([strict, self.floor])
 
@@ -208,7 +208,7 @@ class TestChainRetryPolicyBackport:
         assert decision.action == RetryAction.FAIL
         assert decision.reason == "ExceptionRetryPolicy: fail"
 
-    def test_every_policy_abstaining_returns_default_with_the_trail_and_no_delay(self):
+    def test_every_policy_abstaining_returns_default_with_the_trail_and_no_delay(self) -> None:
         soft = ExceptionRetryPolicy(
             rules=[
                 RetryRule(exception=ValueError, action=RetryAction.DEFAULT, retry_delay=timedelta(seconds=99))
@@ -224,7 +224,7 @@ class TestChainRetryPolicyBackport:
             "no policy decided (ExceptionRetryPolicy: no decision; ExceptionRetryPolicy: Matched rule for ValueError)"
         )
 
-    def test_a_policy_that_raises_is_logged_and_skipped(self, caplog):
+    def test_a_policy_that_raises_is_logged_and_skipped(self, caplog) -> None:
         class Broken(RetryPolicy):
             def evaluate(self, exception, try_number, max_tries, context=None):
                 raise RuntimeError("policy bug")
@@ -240,7 +240,7 @@ class TestChainRetryPolicyBackport:
         assert "policy bug" in caplog.text
 
     @pytest.mark.parametrize("returned", [None, "retry", {"action": "retry"}])
-    def test_a_policy_returning_something_else_is_logged_and_skipped(self, returned, caplog):
+    def test_a_policy_returning_something_else_is_logged_and_skipped(self, returned, caplog) -> None:
         policy = ChainRetryPolicy([self._policy(returned), self.floor])
 
         with caplog.at_level("ERROR", logger="airflow.providers.common.compat._retry_policy"):
@@ -261,7 +261,7 @@ class TestChainRetryPolicyBackport:
         assert decision.reason == "KeywordOnly: kw-only"
 
     @pytest.mark.parametrize("exc", [KeyboardInterrupt, SystemExit])
-    def test_base_exceptions_propagate(self, exc):
+    def test_base_exceptions_propagate(self, exc) -> None:
         class Cancelled(RetryPolicy):
             def evaluate(self, exception, try_number, max_tries, context=None):
                 raise exc()
@@ -285,7 +285,7 @@ class TestChainRetryPolicyBackport:
 
         assert seen == [(exc, 2, 5, ctx), (exc, 2, 5, ctx)]
 
-    def test_decision_without_a_reason_names_the_action(self):
+    def test_decision_without_a_reason_names_the_action(self) -> None:
         policy = ChainRetryPolicy([self._policy(RetryDecision.retry(delay=timedelta(seconds=7)))])
 
         decision = policy.evaluate(ValueError("x"), try_number=1, max_tries=3)
@@ -297,7 +297,7 @@ class TestChainRetryPolicyBackport:
         not AIRFLOW_V_3_3_PLUS or not hasattr(RetryAction, "RESCHEDULE"),
         reason="RESCHEDULE needs Airflow 3.5+",
     )
-    def test_reschedule_keeps_its_bounds(self):
+    def test_reschedule_keeps_its_bounds(self) -> None:
         decided = RetryDecision.reschedule(timedelta(minutes=10), max_reschedules=6, reason="quota full")
         policy = ChainRetryPolicy([self.fail_403, self._policy(decided)])
 
@@ -309,7 +309,7 @@ class TestChainRetryPolicyBackport:
             reason="Fixed: quota full (after ExceptionRetryPolicy: no decision)",
         )
 
-    def test_nested_chains_compose(self):
+    def test_nested_chains_compose(self) -> None:
         inner = ChainRetryPolicy([self.fail_403])
         policy = ChainRetryPolicy([inner, self.floor])
 
@@ -320,7 +320,7 @@ class TestChainRetryPolicyBackport:
             "ExceptionRetryPolicy: floor (after ChainRetryPolicy: no policy decided (ExceptionRetryPolicy: no decision))"
         )
 
-    def test_runs_through_the_task_runner(self):
+    def test_runs_through_the_task_runner(self) -> None:
         """The worker's own helper drives the copy the way it drives any policy."""
         ti = MagicMock(spec=RuntimeTaskInstance)
         ti.task = MagicMock(spec=BaseOperator)

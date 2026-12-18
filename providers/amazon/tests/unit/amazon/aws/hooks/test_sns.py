@@ -59,29 +59,29 @@ class TestSnsHook:
     def target(self, hook):
         return hook.get_conn().create_topic(Name=TOPIC_NAME).get(TOPIC_ARN_KEY)
 
-    def test_get_conn_returns_a_boto3_connection(self, hook):
+    def test_get_conn_returns_a_boto3_connection(self, hook) -> None:
         assert hook.get_conn() is not None
 
-    def test_publish_to_target_with_subject(self, hook, target):
+    def test_publish_to_target_with_subject(self, hook, target) -> None:
         response = hook.publish_to_target(target, MESSAGE, SUBJECT)
 
         assert MESSAGE_ID_KEY in response
 
-    def test_publish_to_target_with_attributes(self, hook, target):
+    def test_publish_to_target_with_attributes(self, hook, target) -> None:
         response = hook.publish_to_target(target, MESSAGE, message_attributes=VALID_ATTRIBUTES)
 
         assert MESSAGE_ID_KEY in response
 
-    def test_publish_to_target_plain(self, hook, target):
+    def test_publish_to_target_plain(self, hook, target) -> None:
         response = hook.publish_to_target(target, MESSAGE)
 
         assert MESSAGE_ID_KEY in response
 
-    def test_publish_to_target_error(self, hook, target):
+    def test_publish_to_target_error(self, hook, target) -> None:
         with pytest.raises(TypeError, match=INVALID_ATTRIBUTES_MSG):
             hook.publish_to_target(target, MESSAGE, message_attributes=INVALID_ATTRIBUTES)
 
-    def test_publish_to_target_with_deduplication(self, hook):
+    def test_publish_to_target_with_deduplication(self, hook) -> None:
         fifo_target = (
             hook.get_conn()
             .create_topic(
@@ -121,7 +121,7 @@ class TestAsyncSnsHook:
             mocked_conn.return_value.__aenter__.return_value = mock_async_client
             yield mocked_conn
 
-    async def test_get_async_conn(self, hook, mock_get_async_conn, mock_async_client):
+    async def test_get_async_conn(self, hook, mock_get_async_conn, mock_async_client) -> None:
         # Test context manager access
         async with await hook.get_async_conn() as async_conn:
             assert async_conn is mock_async_client
@@ -140,12 +140,12 @@ class TestAsyncSnsHook:
 
         assert MESSAGE_ID_KEY in response
 
-    async def test_publish_to_target_plain(self, hook, mock_get_async_conn, mock_async_client):
+    async def test_publish_to_target_plain(self, hook, mock_get_async_conn, mock_async_client) -> None:
         response = await hook.apublish_to_target(TOPIC_ARN, MESSAGE)
 
         assert MESSAGE_ID_KEY in response
 
-    async def test_publish_to_target_error(self, hook, mock_get_async_conn, mock_async_client):
+    async def test_publish_to_target_error(self, hook, mock_get_async_conn, mock_async_client) -> None:
         with pytest.raises(TypeError, match=INVALID_ATTRIBUTES_MSG):
             await hook.apublish_to_target(TOPIC_ARN, MESSAGE, message_attributes=INVALID_ATTRIBUTES)
 

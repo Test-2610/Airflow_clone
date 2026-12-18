@@ -57,7 +57,7 @@ class TestProduceToTopic:
     test ProduceToTopicOperator
     """
 
-    def test_producer_operator_test_1(self):
+    def test_producer_operator_test_1(self) -> None:
         GROUP = "operator.producer.test.integration.test_1"
         TOPIC = "operator.producer.test.integration.test_1"
 
@@ -84,7 +84,7 @@ class TestProduceToTopic:
         assert msg[0].key() == b"0"
         assert msg[0].value() == b"1"
 
-    def test_producer_operator_test_2(self):
+    def test_producer_operator_test_2(self) -> None:
         GROUP = "operator.producer.test.integration.test_2"
         TOPIC = "operator.producer.test.integration.test_2"
 

@@ -216,7 +216,7 @@ def _assert_common_message_fields(kafka_producer_mock, topic: str, expected_even
         ),
     ],
 )
-def test_get_enabled_listeners(configs, expected_listener_classes):
+def test_get_enabled_listeners(configs, expected_listener_classes) -> None:
     with conf_vars(configs):
         registered_listeners = event_producer._get_enabled_listeners()
         # Both lists should have the same size.
@@ -264,7 +264,7 @@ def test_produce_dr_message(
         ("kafka_event_producer", "source"): _SOURCE,
     }
 )
-def test_produce_dr_message_formats_dates_as_iso8601(dr_mock, kafka_producer_mock):
+def test_produce_dr_message_formats_dates_as_iso8601(dr_mock, kafka_producer_mock) -> None:
     dr_mock.logical_date = None
     dr_mock.start_date = datetime(2026, 10, 30, 14, 40, 5, 123456, tzinfo=UTC)
 
@@ -337,7 +337,7 @@ class TestGetProducer:
         ):
             yield
 
-    def test_producer_cached_on_success(self):
+    def test_producer_cached_on_success(self) -> None:
         kafka_producer_mock = MagicMock()
 
         with patch(_PRODUCER_CLS, return_value=kafka_producer_mock) as producer_cls_mock:
@@ -348,7 +348,7 @@ class TestGetProducer:
         assert producer2 is producer1
         producer_cls_mock.assert_called_once()
 
-    def test_init_failure_warns_and_returns_none(self, monkeypatch):
+    def test_init_failure_warns_and_returns_none(self, monkeypatch) -> None:
         log_warning_mock = MagicMock()
         monkeypatch.setattr(event_producer.log, "warning", log_warning_mock)
 
@@ -360,7 +360,7 @@ class TestGetProducer:
         assert "failed to initialize producer" in warning_format
         assert str(exc_arg) == "boom"
 
-    def test_atexit_register(self, monkeypatch):
+    def test_atexit_register(self, monkeypatch) -> None:
         """On success, _get_producer registers a flush handler with atexit so any
         pending messages are delivered to the broker when the process exits."""
         kafka_producer_mock = MagicMock()
@@ -373,7 +373,7 @@ class TestGetProducer:
 
         register_mock.assert_called_once_with(event_producer._flush_producer_at_exit, kafka_producer_mock)
 
-    def test_hook_built_from_event_producer_config(self):
+    def test_hook_built_from_event_producer_config(self) -> None:
         """The plugin section's ``kafka_config_id`` is forwarded to the hook."""
         hook_mock = MagicMock()
 
@@ -384,7 +384,7 @@ class TestGetProducer:
         hook_cls_mock.assert_called_once_with(kafka_config_id="kafka_events")
         assert producer is hook_mock.get_producer.return_value
 
-    def test_hook_defaults_when_options_unset(self):
+    def test_hook_defaults_when_options_unset(self) -> None:
         """Without plugin options the hook falls back to its own defaults."""
         hook_mock = MagicMock()
 
@@ -413,7 +413,7 @@ class TestCheckTopicExists:
         ):
             yield
 
-    def test_topic_exists_kept_for_process_lifetime(self, topic_type):
+    def test_topic_exists_kept_for_process_lifetime(self, topic_type) -> None:
         kafka_producer_mock = MagicMock()
         kafka_producer_mock.list_topics.return_value.topics.__contains__.return_value = True
 
@@ -424,7 +424,7 @@ class TestCheckTopicExists:
 
         kafka_producer_mock.list_topics.assert_called_once()
 
-    def test_topic_doesnt_exist(self, monkeypatch, topic_type, dagrun_topic, task_instance_topic):
+    def test_topic_doesnt_exist(self, monkeypatch, topic_type, dagrun_topic, task_instance_topic) -> None:
         kafka_producer_mock = MagicMock()
         kafka_producer_mock.list_topics.return_value.topics.__contains__.return_value = False
 
@@ -485,7 +485,7 @@ class TestCheckTopicExists:
         assert topic_arg == _DAGRUN_TOPIC
         assert retry_interval_arg == event_producer._get_topic_check_retry_interval()
 
-    def test_list_topics_failure_warns_and_sets_cooldown(self, monkeypatch, topic_type):
+    def test_list_topics_failure_warns_and_sets_cooldown(self, monkeypatch, topic_type) -> None:
         kafka_producer_mock = MagicMock()
         kafka_producer_mock.list_topics.side_effect = ValueError("broker down")
 
@@ -501,7 +501,7 @@ class TestCheckTopicExists:
         log_warning_mock.assert_called_once()
         assert "topic check failed" in log_warning_mock.call_args.args[0]
 
-    def test_retried_after_failure_cooldown(self, monkeypatch, topic_type):
+    def test_retried_after_failure_cooldown(self, monkeypatch, topic_type) -> None:
         time_now = [1000.0]
         monkeypatch.setattr(event_producer.time, "monotonic", lambda: time_now[0])
 
@@ -525,7 +525,7 @@ class TestCheckTopicExists:
             assert event_producer._check_topic_exists(topic_type) is True
             assert kafka_producer_mock.list_topics.call_count == 2
 
-    def test_producer_init_failure_sets_cooldown(self, monkeypatch, topic_type):
+    def test_producer_init_failure_sets_cooldown(self, monkeypatch, topic_type) -> None:
         time_now = [1000.0]
         monkeypatch.setattr(event_producer.time, "monotonic", lambda: time_now[0])
 
@@ -663,7 +663,7 @@ class TestFilters:
             pytest.param("dag1_task1", ("dag1_*",), ("dag1_task1",), False, id="deny_beats_allow"),
         ],
     )
-    def test_id_is_allowed(self, id_to_check, allowlist, denylist, expected_result):
+    def test_id_is_allowed(self, id_to_check, allowlist, denylist, expected_result) -> None:
         assert event_producer._id_is_allowed(id_to_check, allowlist, denylist) is expected_result
 
     @conf_vars(
@@ -671,7 +671,7 @@ class TestFilters:
             ("kafka_event_producer", "task_instance_dag_id_denylist"): "dag1_*",
         }
     )
-    def test_dag_run_filter_ignores_ti_lists(self):
+    def test_dag_run_filter_ignores_ti_lists(self) -> None:
         # The dag_id lists for DR events, are separate from the dag_id lists for TI events.
         # The dag_id denylist for task instances would match "dag1_task1" but DR filter must ignore it.
         assert event_producer._dag_run_event_allowed("dag1_task1") is True
@@ -681,7 +681,7 @@ class TestFilters:
             ("kafka_event_producer", "dag_run_dag_id_denylist"): "dag1_*",
         }
     )
-    def test_task_instance_filter_ignores_dr_lists(self):
+    def test_task_instance_filter_ignores_dr_lists(self) -> None:
         # The dag_id lists for DR events, are separate from the dag_id lists for TI events.
         # DR denylist would match "dag1_task1" but TI filter must ignore it.
         assert event_producer._task_instance_event_allowed("dag1_task1", "load") is True
@@ -692,7 +692,7 @@ class TestFilters:
             ("kafka_event_producer", "task_instance_task_id_denylist"): "*_cleanup",
         }
     )
-    def test_task_instance_requires_both_dag_id_and_task_id(self):
+    def test_task_instance_requires_both_dag_id_and_task_id(self) -> None:
         # dag_id passes (matches allowlist), task_id passes (no deny match).
         assert event_producer._task_instance_event_allowed("dag1_task1", "task2") is True
         # dag_id passes, task_id denied.
@@ -701,19 +701,19 @@ class TestFilters:
         assert event_producer._task_instance_event_allowed("other_dag", "load") is False
 
     @conf_vars({("kafka_event_producer", "dag_run_dag_id_denylist"): _DAG_ID})
-    def test_dr_filter_blocks_emission(self, dr_mock, kafka_producer_mock):
+    def test_dr_filter_blocks_emission(self, dr_mock, kafka_producer_mock) -> None:
         DagRunListener().on_dag_run_running(dag_run=dr_mock, msg=None)
         kafka_producer_mock.produce.assert_not_called()
 
     @conf_vars({("kafka_event_producer", "task_instance_dag_id_denylist"): _DAG_ID})
-    def test_ti_filter_blocks_emission_via_dag_id(self, ti_mock, kafka_producer_mock):
+    def test_ti_filter_blocks_emission_via_dag_id(self, ti_mock, kafka_producer_mock) -> None:
         TaskListener().on_task_instance_running(
             previous_state="queued", task_instance=ti_mock, **_TI_SESSION_KWARG
         )
         kafka_producer_mock.produce.assert_not_called()
 
     @conf_vars({("kafka_event_producer", "task_instance_task_id_denylist"): _TASK_ID})
-    def test_ti_filter_blocks_emission_via_task_id(self, ti_mock, kafka_producer_mock):
+    def test_ti_filter_blocks_emission_via_task_id(self, ti_mock, kafka_producer_mock) -> None:
         TaskListener().on_task_instance_running(
             previous_state="queued", task_instance=ti_mock, **_TI_SESSION_KWARG
         )

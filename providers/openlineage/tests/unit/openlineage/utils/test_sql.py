@@ -50,7 +50,7 @@ SCHEMA_FACET = schema_dataset.SchemaDatasetFacet(
 )
 
 
-def test_get_table_schemas():
+def test_get_table_schemas() -> None:
     hook = MagicMock()
     # (2) Mock calls to database
     rows = [
@@ -86,7 +86,7 @@ def test_get_table_schemas():
     )
 
 
-def test_get_table_schemas_with_mixed_databases():
+def test_get_table_schemas_with_mixed_databases() -> None:
     hook = MagicMock()
     ANOTHER_DB_NAME = "ANOTHER_DB"
 
@@ -148,7 +148,7 @@ def test_get_table_schemas_with_mixed_databases():
     )
 
 
-def test_get_table_schemas_with_mixed_schemas():
+def test_get_table_schemas_with_mixed_schemas() -> None:
     hook = MagicMock()
     ANOTHER_DB_SCHEMA_NAME = "ANOTHER_DB_SCHEMA"
 
@@ -186,7 +186,7 @@ def test_get_table_schemas_with_mixed_schemas():
     )
 
 
-def test_get_table_schemas_with_other_database():
+def test_get_table_schemas_with_other_database() -> None:
     hook = MagicMock()
     ANOTHER_DB_NAME = "ANOTHER_DB"
 
@@ -244,7 +244,7 @@ def test_get_table_schemas_with_other_database():
     )
 
 
-def test_get_table_schemas_filters_by_default_schema():
+def test_get_table_schemas_filters_by_default_schema() -> None:
     """When the same table exists in multiple schemas, only the default schema should be returned."""
     hook = MagicMock()
     ANOTHER_DB_SCHEMA_NAME = "ANOTHER_DB_SCHEMA"
@@ -284,7 +284,7 @@ def test_get_table_schemas_filters_by_default_schema():
     )
 
 
-def test_get_table_schemas_no_default_schema_keeps_all():
+def test_get_table_schemas_no_default_schema_keeps_all() -> None:
     """When no default schema is provided, all schemas should be returned."""
     hook = MagicMock()
     ANOTHER_DB_SCHEMA_NAME = "ANOTHER_DB_SCHEMA"
@@ -380,7 +380,7 @@ def test_get_table_schemas_no_default_schema_keeps_all():
         ),
     ],
 )
-def test_create_filter_clauses(schema_mapping, expected):
+def test_create_filter_clauses(schema_mapping, expected) -> None:
     information_table = Table(
         "columns",
         MetaData(),
@@ -401,7 +401,7 @@ def test_create_filter_clauses(schema_mapping, expected):
     assert str(clauses.compile(compile_kwargs={"literal_binds": True})) == expected
 
 
-def test_create_create_information_schema_query():
+def test_create_create_information_schema_query() -> None:
     columns = [
         "table_schema",
         "table_name",
@@ -424,7 +424,7 @@ def test_create_create_information_schema_query():
     )
 
 
-def test_create_create_information_schema_query_cross_db():
+def test_create_create_information_schema_query_cross_db() -> None:
     columns = [
         "table_schema",
         "table_name",

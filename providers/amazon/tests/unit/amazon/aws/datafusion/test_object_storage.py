@@ -48,7 +48,7 @@ class TestS3ObjectStorageProvider:
         "airflow.providers.amazon.aws.datafusion.object_storage.AwsGenericHook",
         autospec=True,
     )
-    def test_s3_provider_with_login_password(self, mock_hook_cls, mock_s3):
+    def test_s3_provider_with_login_password(self, mock_hook_cls, mock_s3) -> None:
         """Login/password on the connection override hook credentials."""
         from airflow.providers.amazon.aws.datafusion.object_storage import S3ObjectStorageProvider
 
@@ -81,7 +81,7 @@ class TestS3ObjectStorageProvider:
         "airflow.providers.amazon.aws.datafusion.object_storage.AwsGenericHook",
         autospec=True,
     )
-    def test_s3_provider_falls_back_to_hook_credentials(self, mock_hook_cls, mock_s3):
+    def test_s3_provider_falls_back_to_hook_credentials(self, mock_hook_cls, mock_s3) -> None:
         """When login/password are empty, hook credentials are used."""
         from airflow.providers.amazon.aws.datafusion.object_storage import S3ObjectStorageProvider
 
@@ -121,7 +121,7 @@ class TestS3ObjectStorageProvider:
         "airflow.providers.amazon.aws.datafusion.object_storage.AwsGenericHook",
         autospec=True,
     )
-    def test_s3_provider_session_token(self, mock_hook_cls, mock_s3):
+    def test_s3_provider_session_token(self, mock_hook_cls, mock_s3) -> None:
         """Session token from hook is forwarded when present."""
         from airflow.providers.amazon.aws.datafusion.object_storage import S3ObjectStorageProvider
 
@@ -148,7 +148,7 @@ class TestS3ObjectStorageProvider:
         "airflow.providers.amazon.aws.datafusion.object_storage.AwsGenericHook",
         autospec=True,
     )
-    def test_s3_provider_honours_explicit_credentials(self, mock_hook_cls, mock_s3):
+    def test_s3_provider_honours_explicit_credentials(self, mock_hook_cls, mock_s3) -> None:
         """Caller-supplied credentials are used as-is and the AWS hook is never consulted."""
         from airflow.providers.amazon.aws.datafusion.object_storage import S3ObjectStorageProvider
 
@@ -176,7 +176,7 @@ class TestS3ObjectStorageProvider:
         "airflow.providers.amazon.aws.datafusion.object_storage.AwsGenericHook",
         autospec=True,
     )
-    def test_s3_provider_extra_config_overrides_connection(self, mock_hook_cls, mock_s3):
+    def test_s3_provider_extra_config_overrides_connection(self, mock_hook_cls, mock_s3) -> None:
         """Caller-supplied extra_config wins over region/endpoint derived from the connection."""
         from airflow.providers.amazon.aws.datafusion.object_storage import S3ObjectStorageProvider
 
@@ -225,7 +225,7 @@ class TestS3ObjectStorageProvider:
         mock_hook_cls.assert_not_called()
         mock_s3.assert_not_called()
 
-    def test_s3_provider_missing_connection_config(self):
+    def test_s3_provider_missing_connection_config(self) -> None:
         from airflow.providers.amazon.aws.datafusion.object_storage import S3ObjectStorageProvider
 
         provider = S3ObjectStorageProvider()
@@ -240,7 +240,7 @@ class TestS3ObjectStorageProvider:
         "airflow.providers.amazon.aws.datafusion.object_storage.AwsGenericHook",
         autospec=True,
     )
-    def test_s3_provider_creation_failure(self, mock_hook_cls, mock_s3):
+    def test_s3_provider_creation_failure(self, mock_hook_cls, mock_s3) -> None:
         """Internal exceptions are wrapped in ObjectStoreCreationException."""
         from airflow.providers.amazon.aws.datafusion.object_storage import S3ObjectStorageProvider
 
@@ -257,7 +257,7 @@ class TestS3ObjectStorageProvider:
         with pytest.raises(ObjectStoreCreationException, match="Failed to create S3 object store"):
             provider.create_object_store("s3://bucket/path", connection_config=config)
 
-    def test_s3_provider_bucket_extraction(self):
+    def test_s3_provider_bucket_extraction(self) -> None:
         from airflow.providers.amazon.aws.datafusion.object_storage import S3ObjectStorageProvider
 
         provider = S3ObjectStorageProvider()

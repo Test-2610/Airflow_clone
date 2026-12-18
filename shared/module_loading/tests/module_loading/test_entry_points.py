@@ -64,7 +64,7 @@ def clear_entry_points_cache():
         ]
     ),
 )
-def test_entry_points_with_dist():
+def test_entry_points_with_dist() -> None:
     entries = list(entry_points_with_dist("group_x"))
 
     # Only "group_x" entries are loaded, and only from the first "dist2" found.
@@ -91,7 +91,7 @@ def test_entry_points_with_dist():
         ]
     ),
 )
-def test_entry_points_with_dist_same_dist_in_two_versions_returns_first_only():
+def test_entry_points_with_dist_same_dist_in_two_versions_returns_first_only() -> None:
     entries = list(entry_points_with_dist("airflow.plugins"))
 
     assert [(ep.value, dist.version) for ep, dist in entries] == [
@@ -99,7 +99,7 @@ def test_entry_points_with_dist_same_dist_in_two_versions_returns_first_only():
     ]
 
 
-def test_entry_points_with_dist_deduplicates_without_reading_metadata():
+def test_entry_points_with_dist_deduplicates_without_reading_metadata() -> None:
     distributions = [
         MockDistribution("apache-airflow-providers-foo", [metadata.EntryPoint("a", "b", "group_x")]),
         MockDistribution("apache_airflow_providers_foo", [metadata.EntryPoint("c", "d", "group_x")]),
@@ -123,7 +123,7 @@ def test_entry_points_with_dist_deduplicates_without_reading_metadata():
     [TypeError, KeyError, FileNotFoundError, AttributeError],
     ids=["stdlib", "importlib-metadata-8", "importlib-metadata-9-no-file", "no-attribute"],
 )
-def test_entry_points_with_dist_without_name_are_not_deduplicated(error):
+def test_entry_points_with_dist_without_name_are_not_deduplicated(error) -> None:
     distributions = [
         MockDistribution("unnamed", [metadata.EntryPoint("a", "b", "group_x")]),
         MockDistribution("unnamed", [metadata.EntryPoint("c", "d", "group_x")]),

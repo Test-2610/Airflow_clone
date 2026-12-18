@@ -27,20 +27,20 @@ def user():
 
 
 class TestAwsAuthManagerUser:
-    def test_get_id(self, user):
+    def test_get_id(self, user) -> None:
         assert user.get_id() == "user_id"
 
-    def test_get_name_with_username(self, user):
+    def test_get_name_with_username(self, user) -> None:
         user.username = "username"
         assert user.get_name() == "username"
 
-    def test_get_name_with_email(self, user):
+    def test_get_name_with_email(self, user) -> None:
         user.email = "email"
         assert user.get_name() == "email"
 
-    def test_get_name_with_user_id(self, user):
+    def test_get_name_with_user_id(self, user) -> None:
         user.user_id = "user_id"
         assert user.get_name() == "user_id"
 
-    def test_get_groups(self, user):
+    def test_get_groups(self, user) -> None:
         assert user.get_groups() == []

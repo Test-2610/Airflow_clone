@@ -26,7 +26,7 @@ from cryptography.fernet import Fernet
 class TestFernetKeySecret:
     """Tests fernet key secret."""
 
-    def test_should_add_annotations_to_fernetkey_secret(self):
+    def test_should_add_annotations_to_fernetkey_secret(self) -> None:
         # Create a Fernet key
         fernet_key_provided = Fernet.generate_key().decode()
         docs = render_chart(
@@ -46,7 +46,7 @@ class TestFernetKeySecret:
         # Verify the key is valid by creating a Fernet instance
         Fernet(fernet_key.encode())  # Raise: Fernet key must be 32 url-safe base64-encoded bytes.
 
-    def test_should_generate_valid_fernetkey_secret(self):
+    def test_should_generate_valid_fernetkey_secret(self) -> None:
         """Test that a valid Fernet key is generated."""
         # No fernetKey provided
         docs = render_chart(show_only=["templates/secrets/fernetkey-secret.yaml"])[0]

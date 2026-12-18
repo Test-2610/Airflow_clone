@@ -51,7 +51,7 @@ class TestDetailSpan:
         ):
             yield
 
-    def test_level_1_no_child_span_as_context_manager(self):
+    def test_level_1_no_child_span_as_context_manager(self) -> None:
         """At detail level 1, entering detail_span should not create a real recorded span."""
         exporter = InMemorySpanExporter()
         provider = TracerProvider()
@@ -69,7 +69,7 @@ class TestDetailSpan:
         names = [s.name for s in exporter.get_finished_spans()]
         assert "child" not in names
 
-    def test_level_2_creates_child_span_as_context_manager(self):
+    def test_level_2_creates_child_span_as_context_manager(self) -> None:
         """At detail level 2, detail_span should create a real recorded child span."""
         exporter = InMemorySpanExporter()
         provider = TracerProvider()
@@ -128,7 +128,7 @@ class TestDetailSpan:
         names = [s.name for s in exporter.get_finished_spans()]
         assert "decorated" in names
 
-    def test_exception_in_context_manager_propagates(self):
+    def test_exception_in_context_manager_propagates(self) -> None:
         """Exceptions inside `with detail_span(...)` propagate normally."""
         exporter = InMemorySpanExporter()
         provider = TracerProvider()

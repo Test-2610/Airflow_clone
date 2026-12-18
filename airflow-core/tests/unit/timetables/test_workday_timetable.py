@@ -56,7 +56,7 @@ def timetable():
     ("start", "end"),
     list(zip(WEEK_1_WEEKDAYS[:-1], WEEK_1_WEEKDAYS[1:])),
 )
-def test_dag_run_info_interval(start: pendulum.DateTime, end: pendulum.DateTime):
+def test_dag_run_info_interval(start: pendulum.DateTime, end: pendulum.DateTime) -> None:
     expected_info = DagRunInfo(
         run_after=end,
         data_interval=DataInterval(start, end),
@@ -66,7 +66,7 @@ def test_dag_run_info_interval(start: pendulum.DateTime, end: pendulum.DateTime)
     assert DagRunInfo.interval(start, end) == expected_info
 
 
-def test_first_schedule(timetable: Timetable, restriction: TimeRestriction):
+def test_first_schedule(timetable: Timetable, restriction: TimeRestriction) -> None:
     """
     Since DAG starts on Saturday, and the first Monday is a holiday,
     the first ever run covers the next Tuesday and schedules on Wednesday.
@@ -102,7 +102,7 @@ def test_subsequent_weekday_schedule(
     assert next_info == expected_next_info
 
 
-def test_next_schedule_after_friday(timetable: Timetable, restriction: TimeRestriction):
+def test_next_schedule_after_friday(timetable: Timetable, restriction: TimeRestriction) -> None:
     """The run after Friday's run covers Monday."""
     last_automated_data_interval = DataInterval(WEEK_1_WEEKDAYS[-1], WEEK_1_SATURDAY)
     expected_next_info = DagRunInfo.interval(WEEK_2_MONDAY, WEEK_2_TUESDAY)
@@ -114,7 +114,7 @@ def test_next_schedule_after_friday(timetable: Timetable, restriction: TimeRestr
     assert next_info == expected_next_info
 
 
-def test_holiday_calendar_is_cached(monkeypatch):
+def test_holiday_calendar_is_cached(monkeypatch) -> None:
     """The holiday calendar should be initialized once and reused across calls."""
     pytest.importorskip("pandas.tseries.holiday")
 
@@ -127,7 +127,7 @@ def test_holiday_calendar_is_cached(monkeypatch):
     assert first is second
 
 
-def test_holiday_calendar_falls_back_to_none_on_import_error(monkeypatch):
+def test_holiday_calendar_falls_back_to_none_on_import_error(monkeypatch) -> None:
     """If the pandas import fails, the calendar should fall back to None."""
     import sys
 

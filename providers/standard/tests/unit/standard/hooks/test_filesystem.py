@@ -25,7 +25,7 @@ pytestmark = pytest.mark.db_test
 
 
 class TestFSHook:
-    def test_get_ui_field_behaviour(self):
+    def test_get_ui_field_behaviour(self) -> None:
         fs_hook = FSHook()
         assert fs_hook.get_ui_field_behaviour() == {
             "hidden_fields": ["host", "schema", "port", "login", "password", "extra"],
@@ -33,7 +33,7 @@ class TestFSHook:
             "placeholders": {},
         }
 
-    def test_get_path(self):
+    def test_get_path(self) -> None:
         fs_hook = FSHook(fs_conn_id="fs_default")
 
         assert fs_hook.get_path() == "/"

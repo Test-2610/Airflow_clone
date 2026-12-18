@@ -24,7 +24,7 @@ from airflow.providers.vespa.triggers.vespa_feed_trigger import VespaFeedTrigger
 
 
 class TestVespaFeedTrigger:
-    def test_init(self):
+    def test_init(self) -> None:
         docs = [{"id": "1", "title": "Test"}]
         conn_info = {"host": "https://vespa.test:8080", "namespace": "test", "schema": "doc"}
 
@@ -35,7 +35,7 @@ class TestVespaFeedTrigger:
         assert trigger.operation_type == "feed"
         assert trigger.feed_kwargs == {}
 
-    def test_init_with_feed_kwargs(self):
+    def test_init_with_feed_kwargs(self) -> None:
         trigger = VespaFeedTrigger(
             docs=[{"id": "1"}],
             conn_info={"host": "h"},
@@ -45,7 +45,7 @@ class TestVespaFeedTrigger:
 
         assert trigger.feed_kwargs == {"auto_assign": False, "create": True}
 
-    def test_serialize(self):
+    def test_serialize(self) -> None:
         docs = [{"id": "1"}]
         conn_info = {"host": "test"}
         kw = {"auto_assign": False}
@@ -97,7 +97,7 @@ class TestVespaFeedTrigger:
             assert events[0].payload["sent"] == 1
 
     @pytest.mark.asyncio
-    async def test_run_forwards_feed_kwargs(self):
+    async def test_run_forwards_feed_kwargs(self) -> None:
         docs = [{"id": "1", "fields": {"x": {"assign": 1}}}]
         conn_info = {
             "host": "https://vespa.test:8080",
@@ -126,7 +126,7 @@ class TestVespaFeedTrigger:
             )
 
     @pytest.mark.asyncio
-    async def test_run_hook_creation_failure(self):
+    async def test_run_hook_creation_failure(self) -> None:
         trigger = VespaFeedTrigger(
             docs=[{"id": "1"}],
             conn_info={"host": "invalid", "namespace": "test", "schema": "doc", "extra": {}},
@@ -144,7 +144,7 @@ class TestVespaFeedTrigger:
             assert "ValueError: Invalid host URL" in events[0].payload["errors"][0]["error"]
 
     @pytest.mark.asyncio
-    async def test_run_feed_operation_failure(self):
+    async def test_run_feed_operation_failure(self) -> None:
         trigger = VespaFeedTrigger(
             docs=[{"id": "1"}],
             conn_info={"host": "https://vespa.test:8080", "namespace": "test", "schema": "doc", "extra": {}},
@@ -163,7 +163,7 @@ class TestVespaFeedTrigger:
             assert "ConnectionError" in events[0].payload["errors"][0]["error"]
 
     @pytest.mark.asyncio
-    async def test_run_with_feed_errors(self):
+    async def test_run_with_feed_errors(self) -> None:
         docs = [{"id": "1"}, {"id": "2"}, {"id": "3"}]
         conn_info = {"host": "https://vespa.test:8080", "namespace": "test", "schema": "doc", "extra": {}}
         trigger = VespaFeedTrigger(docs=docs, conn_info=conn_info)
@@ -189,7 +189,7 @@ class TestVespaFeedTrigger:
             assert len(events[0].payload["errors"]) == 2
 
     @pytest.mark.asyncio
-    async def test_run_update_operation(self):
+    async def test_run_update_operation(self) -> None:
         docs = [{"id": "1", "fields": {"title": {"assign": "Updated"}}}]
         conn_info = {"host": "https://vespa.test:8080", "namespace": "test", "schema": "doc", "extra": {}}
         trigger = VespaFeedTrigger(docs=docs, conn_info=conn_info, operation_type="update")
@@ -207,7 +207,7 @@ class TestVespaFeedTrigger:
             assert events[0].payload["success"] is True
 
     @pytest.mark.asyncio
-    async def test_run_delete_operation(self):
+    async def test_run_delete_operation(self) -> None:
         docs = [{"id": "1"}, {"id": "2"}]
         conn_info = {"host": "https://vespa.test:8080", "namespace": "test", "schema": "doc", "extra": {}}
         trigger = VespaFeedTrigger(docs=docs, conn_info=conn_info, operation_type="delete")
@@ -225,7 +225,7 @@ class TestVespaFeedTrigger:
             assert events[0].payload["success"] is True
 
     @pytest.mark.asyncio
-    async def test_run_default_feed_operation(self):
+    async def test_run_default_feed_operation(self) -> None:
         docs = [{"id": "1", "content": "test"}]
         conn_info = {"host": "https://vespa.test:8080", "namespace": "test", "schema": "doc", "extra": {}}
         trigger = VespaFeedTrigger(docs=docs, conn_info=conn_info)

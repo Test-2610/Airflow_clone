@@ -51,13 +51,13 @@ def deferrable_batch_sensor() -> BatchSensor:
 
 class TestBatchSensor:
     @mock.patch.object(BatchClientHook, "get_job_description")
-    def test_poke_on_success_state(self, mock_get_job_description, batch_sensor: BatchSensor):
+    def test_poke_on_success_state(self, mock_get_job_description, batch_sensor: BatchSensor) -> None:
         mock_get_job_description.return_value = {"status": "SUCCEEDED"}
         assert batch_sensor.poke({}) is True
         mock_get_job_description.assert_called_once_with(JOB_ID)
 
     @mock.patch.object(BatchClientHook, "get_job_description")
-    def test_poke_on_failure_state(self, mock_get_job_description, batch_sensor: BatchSensor):
+    def test_poke_on_failure_state(self, mock_get_job_description, batch_sensor: BatchSensor) -> None:
         mock_get_job_description.return_value = {"status": "FAILED"}
         with pytest.raises(AirflowException, match="Batch sensor failed. AWS Batch job status: FAILED"):
             batch_sensor.poke({})
@@ -65,7 +65,7 @@ class TestBatchSensor:
         mock_get_job_description.assert_called_once_with(JOB_ID)
 
     @mock.patch.object(BatchClientHook, "get_job_description")
-    def test_poke_on_invalid_state(self, mock_get_job_description, batch_sensor: BatchSensor):
+    def test_poke_on_invalid_state(self, mock_get_job_description, batch_sensor: BatchSensor) -> None:
         mock_get_job_description.return_value = {"status": "INVALID"}
         with pytest.raises(AirflowException, match="Batch sensor failed. AWS Batch job status: INVALID"):
             batch_sensor.poke({})
@@ -82,7 +82,7 @@ class TestBatchSensor:
         assert batch_sensor.poke({}) is False
         mock_get_job_description.assert_called_once_with(JOB_ID)
 
-    def test_execute_in_deferrable_mode(self, deferrable_batch_sensor: BatchSensor):
+    def test_execute_in_deferrable_mode(self, deferrable_batch_sensor: BatchSensor) -> None:
         """
         Asserts that a task is deferred and a BatchSensorTrigger will be fired
         when the BatchSensor is executed in deferrable mode.
@@ -92,7 +92,7 @@ class TestBatchSensor:
             deferrable_batch_sensor.execute({})
         assert isinstance(exc.value.trigger, BatchJobTrigger), "Trigger is not a BatchJobTrigger"
 
-    def test_execute_failure_in_deferrable_mode(self, deferrable_batch_sensor: BatchSensor):
+    def test_execute_failure_in_deferrable_mode(self, deferrable_batch_sensor: BatchSensor) -> None:
         """Tests that an AirflowException is raised in case of error event"""
 
         with pytest.raises(AirflowException):
@@ -106,7 +106,7 @@ class TestBatchSensor:
         ),
     )
     @mock.patch.object(BatchClientHook, "get_job_description")
-    def test_fail_poke(self, mock_get_job_description, state):
+    def test_fail_poke(self, mock_get_job_description, state) -> None:
         mock_get_job_description.return_value = {"status": state}
         batch_sensor = BatchSensor(task_id="batch_job_sensor", job_id=JOB_ID)
         with pytest.raises(AirflowException):
@@ -213,7 +213,7 @@ def batch_job_queue_sensor() -> BatchJobQueueSensor:
 
 class TestBatchJobQueueSensor:
     @mock.patch.object(BatchClientHook, "client")
-    def test_poke_no_queue(self, mock_batch_client, batch_job_queue_sensor: BatchJobQueueSensor):
+    def test_poke_no_queue(self, mock_batch_client, batch_job_queue_sensor: BatchJobQueueSensor) -> None:
         mock_batch_client.describe_job_queues.return_value = {"jobQueues": []}
         with pytest.raises(AirflowException) as ctx:
             batch_job_queue_sensor.poke({})
@@ -234,7 +234,7 @@ class TestBatchJobQueueSensor:
         )
 
     @mock.patch.object(BatchClientHook, "client")
-    def test_poke_valid(self, mock_batch_client, batch_job_queue_sensor: BatchJobQueueSensor):
+    def test_poke_valid(self, mock_batch_client, batch_job_queue_sensor: BatchJobQueueSensor) -> None:
         mock_batch_client.describe_job_queues.return_value = {"jobQueues": [{"status": "VALID"}]}
         assert batch_job_queue_sensor.poke({}) is True
         mock_batch_client.describe_job_queues.assert_called_once_with(
@@ -242,7 +242,7 @@ class TestBatchJobQueueSensor:
         )
 
     @mock.patch.object(BatchClientHook, "client")
-    def test_poke_running(self, mock_batch_client, batch_job_queue_sensor: BatchJobQueueSensor):
+    def test_poke_running(self, mock_batch_client, batch_job_queue_sensor: BatchJobQueueSensor) -> None:
         mock_batch_client.describe_job_queues.return_value = {
             "jobQueues": [
                 {
@@ -256,7 +256,7 @@ class TestBatchJobQueueSensor:
         )
 
     @mock.patch.object(BatchClientHook, "client")
-    def test_poke_invalid(self, mock_batch_client, batch_job_queue_sensor: BatchJobQueueSensor):
+    def test_poke_invalid(self, mock_batch_client, batch_job_queue_sensor: BatchJobQueueSensor) -> None:
         mock_batch_client.describe_job_queues.return_value = {
             "jobQueues": [
                 {

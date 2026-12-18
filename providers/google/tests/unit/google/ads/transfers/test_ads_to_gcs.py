@@ -36,7 +36,7 @@ from unit.google.ads.operators.test_ads import (
 class TestGoogleAdsToGcsOperator:
     @mock.patch("airflow.providers.google.ads.transfers.ads_to_gcs.GoogleAdsHook")
     @mock.patch("airflow.providers.google.ads.transfers.ads_to_gcs.GCSHook")
-    def test_execute(self, mock_gcs_hook, mock_ads_hook):
+    def test_execute(self, mock_gcs_hook, mock_ads_hook) -> None:
         op = GoogleAdsToGcsOperator(
             gcp_conn_id=gcp_conn_id,
             google_ads_conn_id=google_ads_conn_id,
@@ -69,7 +69,7 @@ class TestGoogleAdsToGcsOperator:
 
     @mock.patch("airflow.providers.google.ads.transfers.ads_to_gcs.GoogleAdsHook")
     @mock.patch("airflow.providers.google.ads.transfers.ads_to_gcs.GCSHook")
-    def test_execute_with_unwrap_single(self, mock_gcs_hook, mock_ads_hook):
+    def test_execute_with_unwrap_single(self, mock_gcs_hook, mock_ads_hook) -> None:
         op = GoogleAdsToGcsOperator(
             gcp_conn_id=gcp_conn_id,
             google_ads_conn_id=google_ads_conn_id,

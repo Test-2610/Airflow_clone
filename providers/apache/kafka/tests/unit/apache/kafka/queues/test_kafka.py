@@ -34,7 +34,7 @@ class TestKafkaMessageQueueProvider:
 
         self.provider = KafkaMessageQueueProvider()
 
-    def test_queue_create(self):
+    def test_queue_create(self) -> None:
         """Test the creation of the KafkaMessageQueueProvider."""
         from airflow.providers.common.messaging.providers.base_provider import BaseMessageQueueProvider
 
@@ -51,7 +51,7 @@ class TestKafkaMessageQueueProvider:
             pytest.param("not-a-url", False, id="invalid_url"),
         ],
     )
-    def test_queue_matches(self, queue_uri, expected_result):
+    def test_queue_matches(self, queue_uri, expected_result) -> None:
         """Test the queue_matches method with various URLs."""
         assert self.provider.queue_matches(queue_uri) == expected_result
 
@@ -64,11 +64,11 @@ class TestKafkaMessageQueueProvider:
             pytest.param("unknown", False, id="unknown_scheme"),
         ],
     )
-    def test_scheme_matches(self, scheme, expected_result):
+    def test_scheme_matches(self, scheme, expected_result) -> None:
         """Test the scheme_matches method with various schemes."""
         assert self.provider.scheme_matches(scheme) == expected_result
 
-    def test_trigger_class(self):
+    def test_trigger_class(self) -> None:
         """Test the trigger_class method."""
         assert self.provider.trigger_class() == AwaitMessageTrigger
 
@@ -89,7 +89,7 @@ class TestKafkaMessageQueueProvider:
             ),
         ],
     )
-    def test_trigger_kwargs_valid_cases(self, queue_uri, extra_kwargs, expected_result):
+    def test_trigger_kwargs_valid_cases(self, queue_uri, extra_kwargs, expected_result) -> None:
         """Test the trigger_kwargs method with valid parameters."""
         kwargs = self.provider.trigger_kwargs(queue_uri, **extra_kwargs)
         assert kwargs == expected_result
@@ -113,7 +113,7 @@ class TestKafkaMessageQueueProvider:
             ),
         ],
     )
-    def test_trigger_kwargs_error_cases(self, queue_uri, extra_kwargs, expected_error, error_match):
+    def test_trigger_kwargs_error_cases(self, queue_uri, extra_kwargs, expected_error, error_match) -> None:
         """Test that trigger_kwargs raises appropriate errors with invalid parameters."""
         with pytest.raises(expected_error, match=error_match):
             self.provider.trigger_kwargs(queue_uri, **extra_kwargs)

@@ -122,7 +122,7 @@ class DataSyncTestCaseBase:
         self.client = None
 
 
-def test_generic_params():
+def test_generic_params() -> None:
     op = DataSyncOperator(
         task_id="generic-task",
         task_arn="arn:fake",
@@ -192,7 +192,7 @@ class TestDataSyncOperatorCreate(DataSyncTestCaseBase):
             wait_interval_seconds=0,
         )
 
-    def test_init(self, mock_get_conn):
+    def test_init(self, mock_get_conn) -> None:
         self.set_up_operator()
         # Airflow built-ins
         assert self.datasync.task_id == MOCK_DATA["create_task_id"]
@@ -213,7 +213,7 @@ class TestDataSyncOperatorCreate(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_not_called()
 
-    def test_execute_fails(self, mock_get_conn):
+    def test_execute_fails(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -230,7 +230,7 @@ class TestDataSyncOperatorCreate(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_not_called()
 
-    def test_create_task(self, mock_get_conn):
+    def test_create_task(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -264,7 +264,7 @@ class TestDataSyncOperatorCreate(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_called()
 
-    def test_create_task_and_location(self, mock_get_conn):
+    def test_create_task_and_location(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -297,7 +297,7 @@ class TestDataSyncOperatorCreate(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_called()
 
-    def test_dont_create_task(self, mock_get_conn):
+    def test_dont_create_task(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -314,7 +314,7 @@ class TestDataSyncOperatorCreate(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_called()
 
-    def test_create_task_many_locations(self, mock_get_conn):
+    def test_create_task_many_locations(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -340,7 +340,7 @@ class TestDataSyncOperatorCreate(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_called()
 
-    def test_no_task_identified_or_created(self, mock_get_conn):
+    def test_no_task_identified_or_created(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -363,7 +363,7 @@ class TestDataSyncOperatorCreate(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_called()
 
-    def test_create_task_no_source_location(self, mock_get_conn):
+    def test_create_task_no_source_location(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -382,7 +382,7 @@ class TestDataSyncOperatorCreate(DataSyncTestCaseBase):
         mock_get_conn.assert_called()
 
     @mock.patch.object(DataSyncHook, "create_task", return_value=None)
-    def test_create_task_without_task_arn(self, mock_create_task, mock_get_conn):
+    def test_create_task_without_task_arn(self, mock_create_task, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -398,7 +398,7 @@ class TestDataSyncOperatorCreate(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_called()
 
-    def test_execute_specific_task(self, mock_get_conn):
+    def test_execute_specific_task(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -454,7 +454,7 @@ class TestDataSyncOperatorCreate(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_called()
 
-    def test_template_fields(self, mock_get_conn):
+    def test_template_fields(self, mock_get_conn) -> None:
         self.set_up_operator()
         validate_template_fields(self.datasync)
 
@@ -484,7 +484,7 @@ class TestDataSyncOperatorGetTasks(DataSyncTestCaseBase):
             wait_interval_seconds=0,
         )
 
-    def test_init(self, mock_get_conn):
+    def test_init(self, mock_get_conn) -> None:
         self.set_up_operator()
         # Airflow built-ins
         assert self.datasync.task_id == MOCK_DATA["get_task_id"]
@@ -498,7 +498,7 @@ class TestDataSyncOperatorGetTasks(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_not_called()
 
-    def test_execute_fails(self, mock_get_conn):
+    def test_execute_fails(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -515,7 +515,7 @@ class TestDataSyncOperatorGetTasks(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_not_called()
 
-    def test_get_no_location(self, mock_get_conn):
+    def test_get_no_location(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -538,7 +538,7 @@ class TestDataSyncOperatorGetTasks(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_called()
 
-    def test_get_no_tasks2(self, mock_get_conn):
+    def test_get_no_tasks2(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -557,7 +557,7 @@ class TestDataSyncOperatorGetTasks(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_called()
 
-    def test_get_one_task(self, mock_get_conn):
+    def test_get_one_task(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -589,7 +589,7 @@ class TestDataSyncOperatorGetTasks(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_called()
 
-    def test_get_many_tasks(self, mock_get_conn):
+    def test_get_many_tasks(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -622,7 +622,7 @@ class TestDataSyncOperatorGetTasks(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_called()
 
-    def test_execute_specific_task(self, mock_get_conn):
+    def test_execute_specific_task(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -699,7 +699,7 @@ class TestDataSyncOperatorUpdate(DataSyncTestCaseBase):
             wait_interval_seconds=0,
         )
 
-    def test_init(self, mock_get_conn):
+    def test_init(self, mock_get_conn) -> None:
         self.set_up_operator()
         # Airflow built-ins
         assert self.datasync.task_id == MOCK_DATA["update_task_id"]
@@ -711,7 +711,7 @@ class TestDataSyncOperatorUpdate(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_not_called()
 
-    def test_execute_fails(self, mock_get_conn):
+    def test_execute_fails(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -722,7 +722,7 @@ class TestDataSyncOperatorUpdate(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_not_called()
 
-    def test_update_task(self, mock_get_conn):
+    def test_update_task(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -746,7 +746,7 @@ class TestDataSyncOperatorUpdate(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_called()
 
-    def test_execute_specific_task(self, mock_get_conn):
+    def test_execute_specific_task(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -821,7 +821,7 @@ class TestDataSyncOperator(DataSyncTestCaseBase):
             task_arn=task_arn,
         )
 
-    def test_init(self, mock_get_conn):
+    def test_init(self, mock_get_conn) -> None:
         self.set_up_operator()
         # Airflow built-ins
         assert self.datasync.task_id == MOCK_DATA["task_id"]
@@ -833,7 +833,7 @@ class TestDataSyncOperator(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_not_called()
 
-    def test_execute_fails(self, mock_get_conn):
+    def test_execute_fails(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -844,7 +844,7 @@ class TestDataSyncOperator(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_not_called()
 
-    def test_task_extra_links(self, mock_get_conn):
+    def test_task_extra_links(self, mock_get_conn) -> None:
         mock_get_conn.return_value = self.client
         self.set_up_operator()
 
@@ -865,7 +865,7 @@ class TestDataSyncOperator(DataSyncTestCaseBase):
         mock_logging.assert_any_call("You can view this DataSync task at %s", task_url)
         mock_logging.assert_any_call("You can view this DataSync task execution at %s", execution_url)
 
-    def test_execute_task(self, mock_get_conn):
+    def test_execute_task(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -907,7 +907,7 @@ class TestDataSyncOperator(DataSyncTestCaseBase):
         mock_get_conn.assert_called()
 
     @mock.patch.object(DataSyncHook, "wait_for_task_execution")
-    def test_execute_task_without_wait_for_completion(self, mock_wait, mock_get_conn):
+    def test_execute_task_without_wait_for_completion(self, mock_wait, mock_get_conn) -> None:
         self.set_up_operator(wait_for_completion=False)
 
         # Execute the task
@@ -919,7 +919,7 @@ class TestDataSyncOperator(DataSyncTestCaseBase):
         mock_wait.assert_not_called()
 
     @mock.patch.object(DataSyncHook, "wait_for_task_execution")
-    def test_failed_task(self, mock_wait, mock_get_conn):
+    def test_failed_task(self, mock_wait, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         mock_wait.return_value = False
@@ -963,7 +963,7 @@ class TestDataSyncOperator(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_called()
 
-    def test_execute_specific_task(self, mock_get_conn):
+    def test_execute_specific_task(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -1035,7 +1035,7 @@ class TestDataSyncOperatorDelete(DataSyncTestCaseBase):
             wait_interval_seconds=0,
         )
 
-    def test_init(self, mock_get_conn):
+    def test_init(self, mock_get_conn) -> None:
         self.set_up_operator()
         # Airflow built-ins
         assert self.datasync.task_id == MOCK_DATA["delete_task_id"]
@@ -1046,7 +1046,7 @@ class TestDataSyncOperatorDelete(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_not_called()
 
-    def test_execute_fails(self, mock_get_conn):
+    def test_execute_fails(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -1057,7 +1057,7 @@ class TestDataSyncOperatorDelete(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_not_called()
 
-    def test_delete_task(self, mock_get_conn):
+    def test_delete_task(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -1083,7 +1083,7 @@ class TestDataSyncOperatorDelete(DataSyncTestCaseBase):
         # ### Check mocks:
         mock_get_conn.assert_called()
 
-    def test_execute_specific_task(self, mock_get_conn):
+    def test_execute_specific_task(self, mock_get_conn) -> None:
         # ### Set up mocks:
         mock_get_conn.return_value = self.client
         # ### Begin tests:

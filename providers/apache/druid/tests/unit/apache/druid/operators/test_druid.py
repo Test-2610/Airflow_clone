@@ -53,7 +53,7 @@ RENDERED_INDEX = {
 
 @pytest.mark.need_serialized_dag
 @pytest.mark.db_test
-def test_render_template(dag_maker):
+def test_render_template(dag_maker) -> None:
     with dag_maker(
         "test_druid_render_template",
         schedule="@daily",
@@ -73,7 +73,7 @@ def test_render_template(dag_maker):
 
 @pytest.mark.need_serialized_dag
 @pytest.mark.db_test
-def test_render_template_from_file(tmp_path, dag_maker):
+def test_render_template_from_file(tmp_path, dag_maker) -> None:
     json_index_file = tmp_path.joinpath("json_index.json")
     json_index_file.write_text(JSON_INDEX_STR)
 
@@ -95,7 +95,7 @@ def test_render_template_from_file(tmp_path, dag_maker):
     assert json.loads(operator.json_index_file) == RENDERED_INDEX
 
 
-def test_init_with_timeout_and_max_ingestion_time():
+def test_init_with_timeout_and_max_ingestion_time() -> None:
     operator = DruidOperator(
         task_id="spark_submit_job",
         json_index_file=JSON_INDEX_STR,
@@ -114,7 +114,7 @@ def test_init_with_timeout_and_max_ingestion_time():
     assert expected_values["max_ingestion_time"] == operator.max_ingestion_time
 
 
-def test_init_defaults():
+def test_init_defaults() -> None:
     operator = DruidOperator(
         task_id="spark_submit_job",
         json_index_file=JSON_INDEX_STR,
@@ -133,7 +133,7 @@ def test_init_defaults():
 
 
 @patch("airflow.providers.apache.druid.operators.druid.DruidHook")
-def test_execute_calls_druid_hook_with_the_right_parameters(mock_druid_hook):
+def test_execute_calls_druid_hook_with_the_right_parameters(mock_druid_hook) -> None:
     mock_druid_hook_instance = MagicMock()
     mock_druid_hook.return_value = mock_druid_hook_instance
     json_index_file = "sql.json"

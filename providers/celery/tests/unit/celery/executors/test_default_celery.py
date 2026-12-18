@@ -103,7 +103,7 @@ def get_backend_connect_kwargs(backend):
         pytest.param({"pool_recycle": 1800, "connect_args": {"connect_timeout": 7}}, id="custom-options"),
     ],
 )
-def test_result_backend_disables_psycopg_preparation(result_backend, expected_driver, engine_options):
+def test_result_backend_disables_psycopg_preparation(result_backend, expected_driver, engine_options) -> None:
     expected_connect_args = {
         **({"prepare_threshold": None} if expected_driver == "psycopg" else {}),
         **engine_options.get("connect_args", {}),
@@ -135,7 +135,7 @@ def test_result_backend_disables_psycopg_preparation(result_backend, expected_dr
 @requires_psycopg3
 @pytest.mark.usefixtures("restore_current_celery_app")
 @pytest.mark.parametrize("prepare_threshold", [None, 0, 5])
-def test_result_backend_preserves_explicit_prepare_threshold(prepare_threshold):
+def test_result_backend_preserves_explicit_prepare_threshold(prepare_threshold) -> None:
     options = {
         "pool_recycle": 1800,
         "connect_args": {"prepare_threshold": prepare_threshold, "connect_timeout": 7},
@@ -164,7 +164,7 @@ def test_result_backend_preserves_explicit_prepare_threshold(prepare_threshold):
         ("celery", "extra_celery_config"): '{"database_create_tables_at_setup": false}',
     }
 )
-def test_result_backend_does_not_add_psycopg_options_to_sqlite():
+def test_result_backend_does_not_add_psycopg_options_to_sqlite() -> None:
     with create_celery_app(conf) as app:
         backend = app.backend
         driver, connect_kwargs = get_backend_connect_kwargs(backend)
@@ -179,7 +179,7 @@ def test_result_backend_does_not_add_psycopg_options_to_sqlite():
         ("celery", "result_backend_sqlalchemy_engine_options"): '{"pool_recycle": 1800}',
     }
 )
-def test_non_database_result_backend_keeps_engine_options():
+def test_non_database_result_backend_keeps_engine_options() -> None:
     config = default_celery.get_default_celery_config(conf)
     assert config["result_backend"] == "redis://redis:6379/0"
     assert config["database_engine_options"] == {"pool_recycle": 1800}
@@ -191,7 +191,7 @@ def test_non_database_result_backend_keeps_engine_options():
         ("celery", "result_backend_sqlalchemy_engine_options"): '{"pool_recycle": 1800}',
     }
 )
-def test_unknown_database_dialect_keeps_engine_options():
+def test_unknown_database_dialect_keeps_engine_options() -> None:
     config = default_celery.get_default_celery_config(conf)
     assert config["result_backend"] == "db+bad_schema:///"
     assert config["database_engine_options"] == {"pool_recycle": 1800}
@@ -209,7 +209,7 @@ def test_unknown_database_dialect_keeps_engine_options():
         ("db+postgresql://airflow@postgres/airflow", False),
     ],
 )
-def test_broker_supports_visibility_timeout(url, expected):
+def test_broker_supports_visibility_timeout(url, expected) -> None:
     assert _broker_supports_visibility_timeout(url) is expected
 
 
@@ -340,20 +340,20 @@ _dict_options_test_cases: list[tuple[str, str, dict]] = [
 
 class TestBrokerTransportOptions:
     @mock.patch("airflow.providers.celery.executors.default_celery.log.warning", autospec=True)
-    def test_default_visibility_timeout_added_with_warning_for_supporting_broker(self, mock_warning):
+    def test_default_visibility_timeout_added_with_warning_for_supporting_broker(self, mock_warning) -> None:
         options = _broker_transport_options("redis://localhost:6379/0", conf)
 
         assert options["visibility_timeout"] == 86400
         assert "No visibility_timeout configured" in mock_warning.call_args.args[0]
 
-    def test_no_visibility_timeout_for_non_supporting_broker(self):
+    def test_no_visibility_timeout_for_non_supporting_broker(self) -> None:
         options = _broker_transport_options("amqp://guest@rabbitmq:5672//", conf)
 
         assert "visibility_timeout" not in options
 
     @conf_vars({("celery_broker_transport_options", "visibility_timeout"): "21600"})
     @mock.patch("airflow.providers.celery.executors.default_celery.log.warning", autospec=True)
-    def test_configured_visibility_timeout_is_kept_without_warning(self, mock_warning):
+    def test_configured_visibility_timeout_is_kept_without_warning(self, mock_warning) -> None:
         options = _broker_transport_options("redis://localhost:6379/0", conf)
 
         assert options["visibility_timeout"] == 21600
@@ -364,7 +364,7 @@ class TestBrokerTransportOptions:
         _dict_options_test_cases,
         ids=[case[0] for case in _dict_options_test_cases],
     )
-    def test_dict_option_parsed_from_json_string(self, option, value, expected):
+    def test_dict_option_parsed_from_json_string(self, option, value, expected) -> None:
         with conf_vars({("celery_broker_transport_options", option): value}):
             options = _broker_transport_options("sentinel://localhost:26379", conf)
 
@@ -378,14 +378,14 @@ class TestBrokerTransportOptions:
         ],
         ids=["invalid-json", "non-dict-json"],
     )
-    def test_dict_option_with_bad_value_raises(self, value):
+    def test_dict_option_with_bad_value_raises(self, value) -> None:
         with conf_vars({("celery_broker_transport_options", "sentinel_kwargs"): value}):
             with pytest.raises(ValueError, match="sentinel_kwargs.*correct JSON format"):
                 _broker_transport_options("sentinel://localhost:26379", conf)
 
 
 class TestGetDefaultCeleryConfig:
-    def test_defaults(self):
+    def test_defaults(self) -> None:
         config = get_default_celery_config(conf)
 
         assert config["accept_content"] == ["json"]
@@ -441,13 +441,13 @@ class TestGetDefaultCeleryConfig:
             ("celery", "result_backend"): None,
         }
     )
-    def test_result_backend_fallback_keeps_non_postgres_scheme(self):
+    def test_result_backend_fallback_keeps_non_postgres_scheme(self) -> None:
         config = get_default_celery_config(conf)
 
         assert config["result_backend"] == "db+mysql://airflow@mysql/airflow"
 
     @conf_vars({("celery", "extra_celery_config"): '{"worker_concurrency": 42, "custom_key": "custom"}'})
-    def test_extra_celery_config_overrides_and_extends(self):
+    def test_extra_celery_config_overrides_and_extends(self) -> None:
         config = get_default_celery_config(conf)
 
         assert config["worker_concurrency"] == 42
@@ -460,7 +460,7 @@ class TestGetDefaultCeleryConfig:
             ("celery_result_backend_transport_options", "master_name"): "mymaster",
         }
     )
-    def test_result_backend_sentinel_configuration(self):
+    def test_result_backend_sentinel_configuration(self) -> None:
         config = get_default_celery_config(conf)
 
         assert config["result_backend"] == "sentinel://sentinel1:26379;sentinel://sentinel2:26379"
@@ -470,7 +470,7 @@ class TestGetDefaultCeleryConfig:
         }
 
     @pytest.mark.parametrize("value", ["invalid_json", '"not_a_dict"'])
-    def test_result_backend_sentinel_kwargs_invalid_raises(self, value):
+    def test_result_backend_sentinel_kwargs_invalid_raises(self, value) -> None:
         config = {("celery_result_backend_transport_options", "sentinel_kwargs"): value}
 
         with conf_vars(config):
@@ -479,13 +479,13 @@ class TestGetDefaultCeleryConfig:
             ):
                 get_default_celery_config(conf)
 
-    def test_falls_back_to_global_conf_without_getsection(self):
+    def test_falls_back_to_global_conf_without_getsection(self) -> None:
         config = get_default_celery_config(object())
 
         assert config["broker_url"] == conf.get("celery", "BROKER_URL", fallback="redis://redis:6379/0")
 
     @conf_vars({("celery", "task_acks_late"): "False"})
-    def test_task_acks_late_loaded_from_string(self):
+    def test_task_acks_late_loaded_from_string(self) -> None:
         config = get_default_celery_config(conf)
 
         assert config["task_acks_late"] is False
@@ -496,14 +496,14 @@ class TestGetDefaultCeleryConfig:
             ("celery", "result_backend_sqlalchemy_engine_options"): '{"pool_recycle": 1800}',
         }
     )
-    def test_result_backend_sqlalchemy_engine_options(self):
+    def test_result_backend_sqlalchemy_engine_options(self) -> None:
         config = get_default_celery_config(conf)
 
         assert config["database_engine_options"] == {"pool_recycle": 1800}
 
     @conf_vars({("celery", "result_backend"): "rediss://test_user:test_password@localhost:6379/0"})
     @mock.patch("airflow.providers.celery.executors.default_celery.log.warning", autospec=True)
-    def test_not_recommended_result_backend_warns_without_leaking_credentials(self, mock_warning):
+    def test_not_recommended_result_backend_warns_without_leaking_credentials(self, mock_warning) -> None:
         get_default_celery_config(conf)
 
         messages = [
@@ -515,7 +515,7 @@ class TestGetDefaultCeleryConfig:
 
 
 class TestSslConfiguration:
-    def test_ssl_inactive_by_default(self):
+    def test_ssl_inactive_by_default(self) -> None:
         config = get_default_celery_config(conf)
 
         assert "broker_use_ssl" not in config
@@ -526,13 +526,13 @@ class TestSslConfiguration:
             ("celery", "broker_url"): "amqps://guest@rabbitmq:5671//",
         }
     )
-    def test_amqps_broker_gets_no_ssl_when_inactive(self):
+    def test_amqps_broker_gets_no_ssl_when_inactive(self) -> None:
         config = get_default_celery_config(conf)
 
         assert "broker_use_ssl" not in config
 
     @conf_vars({("celery", "ssl_active"): "yes"})
-    def test_non_boolean_ssl_active_degrades_to_no_ssl(self):
+    def test_non_boolean_ssl_active_degrades_to_no_ssl(self) -> None:
         """A malformed [celery] ssl_active must degrade to a no-SSL config instead of raising."""
         config = get_default_celery_config(conf)
 
@@ -540,7 +540,7 @@ class TestSslConfiguration:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="ExecutorConf requires Airflow 3.2+")
     @conf_vars({("celery", "ssl_active"): "yes"})
-    def test_non_boolean_ssl_active_degrades_to_no_ssl_for_executor_conf(self):
+    def test_non_boolean_ssl_active_degrades_to_no_ssl_for_executor_conf(self) -> None:
         config = get_default_celery_config(ExecutorConf(team_name=None))
 
         assert "broker_use_ssl" not in config
@@ -554,7 +554,7 @@ class TestSslConfiguration:
             ("celery", "ssl_cacert"): "/keys/ca.crt",
         }
     )
-    def test_redis_broker_uses_redis_ssl_keys(self):
+    def test_redis_broker_uses_redis_ssl_keys(self) -> None:
         config = get_default_celery_config(conf)
 
         assert config["broker_use_ssl"] == {
@@ -565,7 +565,7 @@ class TestSslConfiguration:
         }
 
     @pytest.mark.parametrize("broker_url", ["amqps://guest@rabbitmq:5671//", "amqp://guest@rabbitmq:5672//"])
-    def test_amqp_broker_uses_amqp_ssl_keys(self, broker_url):
+    def test_amqp_broker_uses_amqp_ssl_keys(self, broker_url) -> None:
         with conf_vars(
             {
                 ("celery", "ssl_active"): "True",
@@ -594,7 +594,7 @@ class TestSslConfiguration:
             ("celery", "ssl_cacert"): "/keys/ca.crt",
         }
     )
-    def test_amqp_one_way_tls_ignores_client_certificates(self):
+    def test_amqp_one_way_tls_ignores_client_certificates(self) -> None:
         config = get_default_celery_config(conf)
 
         assert config["broker_use_ssl"] == {
@@ -611,7 +611,7 @@ class TestSslConfiguration:
             ("celery", "ssl_cacert"): "",
         }
     )
-    def test_empty_cacert_falls_back_to_system_cas(self):
+    def test_empty_cacert_falls_back_to_system_cas(self) -> None:
         config = get_default_celery_config(conf)
 
         assert "ca_certs" not in config["broker_use_ssl"]
@@ -627,7 +627,7 @@ class TestSslConfiguration:
             ("celery", "ssl_cacert"): "/keys/ca.crt",
         }
     )
-    def test_one_way_tls_omits_client_certificates(self):
+    def test_one_way_tls_omits_client_certificates(self) -> None:
         config = get_default_celery_config(conf)
 
         assert config["broker_use_ssl"] == {
@@ -643,7 +643,7 @@ class TestSslConfiguration:
             ("celery", "ssl_cert"): "",
         }
     )
-    def test_mutual_tls_without_client_certificates_raises(self):
+    def test_mutual_tls_without_client_certificates_raises(self) -> None:
         with pytest.raises(ValueError, match="SSL_MUTUAL_TLS is True"):
             get_default_celery_config(conf)
 
@@ -655,6 +655,6 @@ class TestSslConfiguration:
             ("celery", "ssl_cert"): "/keys/client.crt",
         }
     )
-    def test_unsupported_broker_with_ssl_raises(self):
+    def test_unsupported_broker_with_ssl_raises(self) -> None:
         with pytest.raises(ValueError, match="does not support SSL_ACTIVE"):
             get_default_celery_config(conf)

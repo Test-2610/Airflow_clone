@@ -57,14 +57,14 @@ class TestSsmSecrets:
         "airflow.providers.amazon.aws.secrets.systems_manager."
         "SystemsManagerParameterStoreBackend.get_conn_value"
     )
-    def test_aws_ssm_get_connection(self, mock_get_value):
+    def test_aws_ssm_get_connection(self, mock_get_value) -> None:
         mock_get_value.return_value = "scheme://user:pass@host:100"
         conn = SystemsManagerParameterStoreBackend().get_connection("fake_conn")
         assert conn.host == "host"
 
     @mock_aws
     @pytest.mark.parametrize("ssm_value", [JSON_CONNECTION, URI_CONNECTION])
-    def test_get_conn_value(self, ssm_value):
+    def test_get_conn_value(self, ssm_value) -> None:
         param = {
             "Name": "/airflow/connections/test_postgres",
             "Type": "String",
@@ -88,7 +88,7 @@ class TestSsmSecrets:
         assert test_conn.extra_dejson == {"param1": "val1", "param2": "val2"}
 
     @mock_aws
-    def test_get_conn_value_non_existent_key(self):
+    def test_get_conn_value_non_existent_key(self) -> None:
         """
         Test that if the key with connection ID is not present in SSM,
         SystemsManagerParameterStoreBackend.get_connection should return None
@@ -107,7 +107,7 @@ class TestSsmSecrets:
         assert ssm_backend.get_connection(conn_id=conn_id) is None
 
     @mock_aws
-    def test_get_conn_value_with_team_name(self):
+    def test_get_conn_value_with_team_name(self) -> None:
         param = {
             "Name": "/airflow/connections/my_team--test_postgres",
             "Type": "String",
@@ -120,7 +120,7 @@ class TestSsmSecrets:
 
     @multi_team_enabled
     @mock_aws
-    def test_global_caller_cannot_access_team_scoped_connection(self):
+    def test_global_caller_cannot_access_team_scoped_connection(self) -> None:
         param = {
             "Name": "/airflow/connections/my_team--test_postgres",
             "Type": "String",
@@ -132,7 +132,7 @@ class TestSsmSecrets:
 
     @multi_team_enabled
     @mock_aws
-    def test_another_teams_secret_is_not_reachable(self):
+    def test_another_teams_secret_is_not_reachable(self) -> None:
         """A caller scoped to one team must not reach another team's parameter by naming it."""
         param = {
             "Name": "/airflow/connections/my_team--test_postgres",
@@ -146,7 +146,7 @@ class TestSsmSecrets:
 
     @multi_team_enabled
     @mock_aws
-    def test_team_whose_name_extends_the_callers_is_not_reachable(self):
+    def test_team_whose_name_extends_the_callers_is_not_reachable(self) -> None:
         """A prefix match on the caller's own namespace is not proof of ownership."""
         param = {
             "Name": "/airflow/connections/my_team--prod--test_postgres",
@@ -160,7 +160,7 @@ class TestSsmSecrets:
 
     @multi_team_enabled
     @mock_aws
-    def test_team_scoped_lookup_cannot_reach_a_longer_teams_namespace(self):
+    def test_team_scoped_lookup_cannot_reach_a_longer_teams_namespace(self) -> None:
         """The team scoped name is not safe by construction -- the id can extend it.
 
         Team ``my_team`` asking for ``prod--test_postgres`` builds exactly the path team
@@ -180,7 +180,7 @@ class TestSsmSecrets:
 
     @multi_team_enabled
     @mock_aws
-    def test_refusing_an_ambiguous_id_is_logged(self, caplog):
+    def test_refusing_an_ambiguous_id_is_logged(self, caplog) -> None:
         """A silent ``None`` is indistinguishable from a missing secret, so the refusal is logged.
 
         Asserted on the record's structured ``args`` rather than the rendered message, so
@@ -209,7 +209,7 @@ class TestSsmSecrets:
         assert all(TEAM_SEP in r.getMessage() for r in refusals)
 
     @mock_aws
-    def test_ambiguous_id_resolves_when_multi_team_is_disabled(self):
+    def test_ambiguous_id_resolves_when_multi_team_is_disabled(self) -> None:
         """No team scoped parameter can exist without multi-team mode, so there is no ambiguity
         to refuse -- an ordinary id containing the separator must resolve normally."""
         param = {
@@ -225,7 +225,7 @@ class TestSsmSecrets:
         )
 
     @mock_aws
-    def test_team_caller_falls_back_to_global_connection(self):
+    def test_team_caller_falls_back_to_global_connection(self) -> None:
         param = {
             "Name": "/airflow/connections/test_postgres",
             "Type": "String",
@@ -237,7 +237,7 @@ class TestSsmSecrets:
         assert returned_uri == "postgresql://airflow:airflow@host:5432/airflow"
 
     @mock_aws
-    def test_get_variable(self):
+    def test_get_variable(self) -> None:
         param = {"Name": "/airflow/variables/hello", "Type": "String", "Value": "world"}
 
         ssm_backend = SystemsManagerParameterStoreBackend()
@@ -247,7 +247,7 @@ class TestSsmSecrets:
         assert returned_uri == "world"
 
     @mock_aws
-    def test_get_config(self):
+    def test_get_config(self) -> None:
         param = {
             "Name": "/airflow/config/sql_alchemy_conn",
             "Type": "String",
@@ -261,7 +261,7 @@ class TestSsmSecrets:
         assert returned_uri == "sqlite:///Users/test_user/airflow.db"
 
     @mock_aws
-    def test_get_variable_secret_string(self):
+    def test_get_variable_secret_string(self) -> None:
         param = {"Name": "/airflow/variables/hello", "Type": "SecureString", "Value": "world"}
         ssm_backend = SystemsManagerParameterStoreBackend()
         ssm_backend.client.put_parameter(**param)
@@ -269,7 +269,7 @@ class TestSsmSecrets:
         assert returned_uri == "world"
 
     @mock_aws
-    def test_get_variable_non_existent_key(self):
+    def test_get_variable_non_existent_key(self) -> None:
         """
         Test that if Variable key is not present in SSM,
         SystemsManagerParameterStoreBackend.get_variables should return None
@@ -282,7 +282,7 @@ class TestSsmSecrets:
         assert ssm_backend.get_variable("test_mysql") is None
 
     @mock_aws
-    def test_get_variable_with_team_name(self):
+    def test_get_variable_with_team_name(self) -> None:
         param = {"Name": "/airflow/variables/my_team--hello", "Type": "String", "Value": "world"}
 
         ssm_backend = SystemsManagerParameterStoreBackend()
@@ -292,7 +292,7 @@ class TestSsmSecrets:
 
     @multi_team_enabled
     @mock_aws
-    def test_global_caller_cannot_access_team_scoped_variable(self):
+    def test_global_caller_cannot_access_team_scoped_variable(self) -> None:
         param = {"Name": "/airflow/variables/my_team--hello", "Type": "String", "Value": "world"}
 
         ssm_backend = SystemsManagerParameterStoreBackend()
@@ -311,7 +311,7 @@ class TestSsmSecrets:
         }
     )
     @mock.patch("airflow.providers.amazon.aws.hooks.base_aws.SessionFactory")
-    def test_passing_client_kwargs(self, mock_session_factory):
+    def test_passing_client_kwargs(self, mock_session_factory) -> None:
         backends = initialize_secrets_backends()
         systems_manager = next(
             backend
@@ -341,7 +341,7 @@ class TestSsmSecrets:
     @mock.patch(
         "airflow.providers.amazon.aws.secrets.systems_manager.SystemsManagerParameterStoreBackend._get_secret"
     )
-    def test_connection_prefix_none_value(self, mock_get_secret):
+    def test_connection_prefix_none_value(self, mock_get_secret) -> None:
         """
         Test that if Variable key is not present in SSM,
         SystemsManagerParameterStoreBackend.get_conn_value should return None,
@@ -357,7 +357,7 @@ class TestSsmSecrets:
     @mock.patch(
         "airflow.providers.amazon.aws.secrets.systems_manager.SystemsManagerParameterStoreBackend._get_secret"
     )
-    def test_variable_prefix_none_value(self, mock_get_secret):
+    def test_variable_prefix_none_value(self, mock_get_secret) -> None:
         """
         Test that if Variable key is not present in SSM,
         SystemsManagerParameterStoreBackend.get_variables should return None,
@@ -373,7 +373,7 @@ class TestSsmSecrets:
     @mock.patch(
         "airflow.providers.amazon.aws.secrets.systems_manager.SystemsManagerParameterStoreBackend._get_secret"
     )
-    def test_config_prefix_none_value(self, mock_get_secret):
+    def test_config_prefix_none_value(self, mock_get_secret) -> None:
         """
         Test that if Variable key is not present in SSM,
         SystemsManagerParameterStoreBackend.get_config should return None,
@@ -481,7 +481,7 @@ class TestSsmSecrets:
         "airflow.providers.amazon.aws.secrets.systems_manager.SystemsManagerParameterStoreBackend.client",
         new_callable=mock.PropertyMock,
     )
-    def test_connection_prefix_with_no_leading_slash(self, mock_client):
+    def test_connection_prefix_with_no_leading_slash(self, mock_client) -> None:
         """
         Test that if Connection ID is looked up in AWS Parameter Store with the added leading "/"
         """
@@ -502,7 +502,7 @@ class TestSsmSecrets:
         "airflow.providers.amazon.aws.secrets.systems_manager.SystemsManagerParameterStoreBackend.client",
         new_callable=mock.PropertyMock,
     )
-    def test_variable_prefix_with_no_leading_slash(self, mock_client):
+    def test_variable_prefix_with_no_leading_slash(self, mock_client) -> None:
         """
         Test that if Variable key is looked up in AWS Parameter Store with the added leading "/"
         """
@@ -521,7 +521,7 @@ class TestSsmSecrets:
         "airflow.providers.amazon.aws.secrets.systems_manager.SystemsManagerParameterStoreBackend.client",
         new_callable=mock.PropertyMock,
     )
-    def test_config_prefix_with_no_leading_slash(self, mock_client):
+    def test_config_prefix_with_no_leading_slash(self, mock_client) -> None:
         """
         Test that if Config key is looked up in AWS Parameter Store with the added leading "/"
         """

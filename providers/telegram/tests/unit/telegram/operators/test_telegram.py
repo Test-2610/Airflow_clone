@@ -49,7 +49,7 @@ class TestTelegramOperator:
         )
 
     @mock.patch("airflow.providers.telegram.operators.telegram.TelegramHook")
-    def test_should_send_message_when_all_parameters_are_provided(self, mock_telegram_hook):
+    def test_should_send_message_when_all_parameters_are_provided(self, mock_telegram_hook) -> None:
         mock_telegram_hook.return_value = mock.Mock()
         mock_telegram_hook.return_value.send_message.return_value = True
 
@@ -70,14 +70,14 @@ class TestTelegramOperator:
             {"text": "some non empty text"},
         )
 
-    def test_should_throw_exception_if_connection_id_is_none(self):
+    def test_should_throw_exception_if_connection_id_is_none(self) -> None:
         with pytest.raises(airflow.exceptions.AirflowException) as ctx:
             TelegramOperator(task_id="telegram", telegram_conn_id=None)
 
         assert str(ctx.value) == "No valid Telegram connection id supplied."
 
     @mock.patch("airflow.providers.telegram.operators.telegram.TelegramHook")
-    def test_should_throw_exception_if_telegram_hook_throws_any_exception(self, mock_telegram_hook):
+    def test_should_throw_exception_if_telegram_hook_throws_any_exception(self, mock_telegram_hook) -> None:
         def side_effect(*args, **kwargs):
             raise telegram.error.TelegramError("cosmic rays caused bit flips")
 
@@ -93,7 +93,7 @@ class TestTelegramOperator:
             op.execute({})
 
     @mock.patch("airflow.providers.telegram.operators.telegram.TelegramHook")
-    def test_should_forward_all_args_to_telegram(self, mock_telegram_hook):
+    def test_should_forward_all_args_to_telegram(self, mock_telegram_hook) -> None:
         mock_telegram_hook.return_value = mock.Mock()
         mock_telegram_hook.return_value.send_message.return_value = True
 
@@ -116,7 +116,7 @@ class TestTelegramOperator:
         )
 
     @mock.patch("airflow.providers.telegram.operators.telegram.TelegramHook")
-    def test_should_give_precedence_to_text_passed_in_constructor(self, mock_telegram_hook):
+    def test_should_give_precedence_to_text_passed_in_constructor(self, mock_telegram_hook) -> None:
         mock_telegram_hook.return_value = mock.Mock()
         mock_telegram_hook.return_value.send_message.return_value = True
 
@@ -139,7 +139,7 @@ class TestTelegramOperator:
         )
 
     @mock.patch("airflow.providers.telegram.operators.telegram.TelegramHook")
-    def test_should_return_templatized_text_field(self, mock_hook):
+    def test_should_return_templatized_text_field(self, mock_hook) -> None:
         operator = TelegramOperator(
             telegram_conn_id="telegram_default",
             chat_id="-420913222",
@@ -154,7 +154,7 @@ class TestTelegramOperator:
         assert "text" in operator.telegram_kwargs
         assert operator.telegram_kwargs["text"] == "logical date is 2021-02-04"
 
-    def test_should_return_templatized_chat_id_field(self):
+    def test_should_return_templatized_chat_id_field(self) -> None:
         operator = TelegramOperator(
             telegram_conn_id="telegram_default",
             chat_id="{{ chat_id }}",
@@ -165,7 +165,7 @@ class TestTelegramOperator:
         operator.render_template_fields({"chat_id": "1234567"})
         assert operator.chat_id == "1234567"
 
-    def test_telegram_conn_id_is_templated(self):
+    def test_telegram_conn_id_is_templated(self) -> None:
         operator = TelegramOperator(
             telegram_conn_id="{{ conn_id }}",
             chat_id="-420913222",
@@ -178,7 +178,7 @@ class TestTelegramOperator:
 
 
 class TestTelegramFileOperator:
-    def test_should_return_templatized_chat_id_field(self):
+    def test_should_return_templatized_chat_id_field(self) -> None:
         operator = TelegramFileOperator(
             telegram_conn_id="telegram_default",
             chat_id="{{ chat_id }}",
@@ -188,7 +188,7 @@ class TestTelegramFileOperator:
         operator.render_template_fields({"chat_id": "1234567"})
         assert operator.chat_id == "1234567"
 
-    def test_telegram_conn_id_is_templated(self):
+    def test_telegram_conn_id_is_templated(self) -> None:
         operator = TelegramFileOperator(
             telegram_conn_id="{{ conn_id }}",
             chat_id="-420913222",

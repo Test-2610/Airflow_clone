@@ -21,13 +21,13 @@ from airflow.providers.edge3.models.edge_base import Base, edge_metadata
 
 
 class TestEdgeBase:
-    def test_edge_metadata_is_isolated_from_core(self):
+    def test_edge_metadata_is_isolated_from_core(self) -> None:
         """edge_metadata must not be the same object as Airflow core's Base.metadata."""
         from airflow.models.base import Base as CoreBase
 
         assert edge_metadata is not CoreBase.metadata
 
-    def test_edge_tables_not_in_core_metadata(self):
+    def test_edge_tables_not_in_core_metadata(self) -> None:
         """Edge3 tables must never appear in Airflow core's Base.metadata."""
         from airflow.models.base import Base as CoreBase
 
@@ -35,7 +35,7 @@ class TestEdgeBase:
         core_table_names = set(CoreBase.metadata.tables.keys())
         assert not edge_table_names & core_table_names
 
-    def test_edge_metadata_contains_edge_tables(self):
+    def test_edge_metadata_contains_edge_tables(self) -> None:
         """edge_metadata must contain all three Edge3 tables."""
         # Import models to ensure they are registered
         import airflow.providers.edge3.models.edge_job
@@ -46,10 +46,10 @@ class TestEdgeBase:
         assert "edge_job" in edge_metadata.tables
         assert "edge_logs" in edge_metadata.tables
 
-    def test_edge_metadata_uses_same_naming_convention_as_core(self):
+    def test_edge_metadata_uses_same_naming_convention_as_core(self) -> None:
         """edge_metadata should use the same naming convention as Airflow core."""
         assert edge_metadata.naming_convention == naming_convention
 
-    def test_base_allow_unmapped(self):
+    def test_base_allow_unmapped(self) -> None:
         """Base must have __allow_unmapped__ set to match core Base workaround."""
         assert Base.__allow_unmapped__ is True

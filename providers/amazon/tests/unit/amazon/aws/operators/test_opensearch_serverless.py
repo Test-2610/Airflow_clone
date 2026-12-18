@@ -42,7 +42,7 @@ class TestOpenSearchServerlessCreateCollectionOperator:
         )
 
     @mock.patch.object(OpenSearchServerlessHook, "conn", new_callable=mock.PropertyMock)
-    def test_execute(self, mock_conn):
+    def test_execute(self, mock_conn) -> None:
         mock_client = MagicMock()
         mock_client.create_collection.return_value = {
             "createCollectionDetail": {"id": COLLECTION_ID, "name": COLLECTION_NAME}
@@ -55,7 +55,7 @@ class TestOpenSearchServerlessCreateCollectionOperator:
         assert result == COLLECTION_ID
 
     @mock.patch.object(OpenSearchServerlessHook, "conn", new_callable=mock.PropertyMock)
-    def test_execute_skip_existing(self, mock_conn):
+    def test_execute_skip_existing(self, mock_conn) -> None:
         mock_client = MagicMock()
         mock_client.create_collection.side_effect = ClientError(
             {"Error": {"Code": "ConflictException", "Message": "exists"}}, "CreateCollection"
@@ -72,7 +72,7 @@ class TestOpenSearchServerlessCreateCollectionOperator:
         assert result == COLLECTION_ID
 
     @mock.patch.object(OpenSearchServerlessHook, "conn", new_callable=mock.PropertyMock)
-    def test_execute_fail_on_conflict(self, mock_conn):
+    def test_execute_fail_on_conflict(self, mock_conn) -> None:
         op = OpenSearchServerlessCreateCollectionOperator(
             task_id="create_collection",
             collection_name=COLLECTION_NAME,
@@ -87,5 +87,5 @@ class TestOpenSearchServerlessCreateCollectionOperator:
         with pytest.raises(ClientError, match="ConflictException"):
             op.execute({})
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.operator)

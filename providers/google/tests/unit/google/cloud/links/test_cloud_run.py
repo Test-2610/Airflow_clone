@@ -42,12 +42,12 @@ TEST_EXECUTION_DETAILS_URI = (
 
 
 class TestCloudRunJobLoggingLink:
-    def test_class_attributes(self):
+    def test_class_attributes(self) -> None:
         assert CloudRunJobLoggingLink.key == "log_uri"
         assert CloudRunJobLoggingLink.name == "Cloud Run Job Logging"
         assert CloudRunJobLoggingLink.format_str == "{log_uri}"
 
-    def test_persist(self):
+    def test_persist(self) -> None:
         mock_context = mock.MagicMock()
         mock_context["ti"] = mock.MagicMock()
         mock_context["task"] = mock.MagicMock()
@@ -63,7 +63,7 @@ class TestCloudRunJobLoggingLink:
         )
 
     @pytest.mark.db_test
-    def test_get_link(self, create_task_instance_of_operator, session, mock_supervisor_comms):
+    def test_get_link(self, create_task_instance_of_operator, session, mock_supervisor_comms) -> None:
         link = CloudRunJobLoggingLink()
         ti = create_task_instance_of_operator(
             CloudRunExecuteJobOperator,
@@ -88,12 +88,12 @@ class TestCloudRunJobLoggingLink:
 
 
 class TestCloudRunJobExecutionDetailsLink:
-    def test_class_attributes(self):
+    def test_class_attributes(self) -> None:
         assert CloudRunJobExecutionDetailsLink.key == "cloud_run_job_execution_details"
         assert CloudRunJobExecutionDetailsLink.name == "Cloud Run Job Execution Details"
         assert CloudRunJobExecutionDetailsLink.format_str == CLOUD_RUN_JOB_EXECUTION_DETAILS_LINK
 
-    def test_persist(self):
+    def test_persist(self) -> None:
         mock_context = mock.MagicMock()
         mock_context["ti"] = mock.MagicMock()
 

@@ -80,13 +80,13 @@ KWARGS = {
         (callable10, (1,), KWARGS, (1, "20200101")),
     ],
 )
-def test_make_kwargs_callable(func, args, kwargs, expected):
+def test_make_kwargs_callable(func, args, kwargs, expected) -> None:
     kwargs_callable = operator_helpers.make_kwargs_callable(func)
     ret = kwargs_callable(*args, **kwargs)
     assert ret == expected
 
 
-def test_make_kwargs_callable_conflict():
+def test_make_kwargs_callable_conflict() -> None:
     def func(ds_nodash):
         pytest.fail(f"Should not reach here: {ds_nodash}")
 
@@ -106,6 +106,6 @@ def test_make_kwargs_callable_conflict():
         (callable11, (1, 2), {"ds_nodash": 1}, {"ds_nodash": 1}),
     ],
 )
-def test_args_and_kwargs_conflicts(func, args, kwargs, expected):
+def test_args_and_kwargs_conflicts(func, args, kwargs, expected) -> None:
     kwargs_result = determine_kwargs(func, args=args, kwargs=kwargs)
     assert expected == kwargs_result

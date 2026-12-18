@@ -125,14 +125,14 @@ def get_import_errors():
 
 
 @pytest.mark.parametrize(("rel_path", "rv"), get_import_errors(), ids=[x[0] for x in get_import_errors()])
-def test_file_imports(rel_path, rv):
+def test_file_imports(rel_path, rv) -> None:
     """Test for import errors on a file."""
     if rel_path and rv:
         pytest.fail(f"{rel_path} failed to import with message \n {rv}")
 
 
 @pytest.mark.parametrize(("dag_count", "task_count"), [(1, 1), (1, 10), (10, 10), (10, 100)])
-def test_performance_dag(dag_count, task_count):
+def test_performance_dag(dag_count, task_count) -> None:
     dags = get_dags(dag_count=dag_count, task_count=task_count)
     assert len(dags) == dag_count
     ids = [x[0] for x in dags]
@@ -148,7 +148,7 @@ def test_performance_dag(dag_count, task_count):
             assert task.operator_name == "BashOperator", f"{task} should be based on bash operator"
 
 
-def test_performance_dag_shape_binary_tree():
+def test_performance_dag_shape_binary_tree() -> None:
     def assert_two_downstream(task):
         assert len(task.downstream_list) <= 2
         for downstream_task in task.downstream_list:

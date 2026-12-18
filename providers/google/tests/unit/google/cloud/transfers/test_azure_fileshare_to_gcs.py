@@ -39,7 +39,7 @@ IMPERSONATION_CHAIN = ["ACCOUNT_1", "ACCOUNT_2", "ACCOUNT_3"]
 
 
 class TestAzureFileShareToGCSOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         """Test AzureFileShareToGCSOperator instance is properly initialized."""
 
         operator = AzureFileShareToGCSOperator(
@@ -62,7 +62,7 @@ class TestAzureFileShareToGCSOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.azure_fileshare_to_gcs.AzureFileShareHook")
     @mock.patch("airflow.providers.google.cloud.transfers.azure_fileshare_to_gcs.GCSHook")
-    def test_directory_name_alias_uses_rendered_value(self, gcs_mock_hook, azure_fileshare_mock_hook):
+    def test_directory_name_alias_uses_rendered_value(self, gcs_mock_hook, azure_fileshare_mock_hook) -> None:
         """A templated directory_name is aliased to directory_path using its rendered value, not the Jinja expression."""
         dag = DAG("test_azure_fileshare_alias", schedule=None, start_date=DEFAULT_DATE)
         with pytest.warns(AirflowProviderDeprecationWarning, match="Use 'directory_path' instead"):
@@ -132,7 +132,7 @@ class TestAzureFileShareToGCSOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.azure_fileshare_to_gcs.AzureFileShareHook")
     @mock.patch("airflow.providers.google.cloud.transfers.azure_fileshare_to_gcs.GCSHook")
-    def test_mapped_task_aliases_directory_name(self, gcs_mock_hook, azure_fileshare_mock_hook):
+    def test_mapped_task_aliases_directory_name(self, gcs_mock_hook, azure_fileshare_mock_hook) -> None:
         """
         Mapped tasks reach execute() through MappedOperator.unmap(), never through
         render_template_fields overrides, so the alias must not depend on one.
@@ -161,7 +161,7 @@ class TestAzureFileShareToGCSOperator:
     @pytest.mark.parametrize("return_gcs_uris", [True, False])
     @mock.patch("airflow.providers.google.cloud.transfers.azure_fileshare_to_gcs.AzureFileShareHook")
     @mock.patch("airflow.providers.google.cloud.transfers.azure_fileshare_to_gcs.GCSHook")
-    def test_execute(self, gcs_mock_hook, azure_fileshare_mock_hook, return_gcs_uris):
+    def test_execute(self, gcs_mock_hook, azure_fileshare_mock_hook, return_gcs_uris) -> None:
         """Test the execute function when the run is successful."""
 
         operator = AzureFileShareToGCSOperator(
@@ -204,7 +204,7 @@ class TestAzureFileShareToGCSOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.azure_fileshare_to_gcs.AzureFileShareHook")
     @mock.patch("airflow.providers.google.cloud.transfers.azure_fileshare_to_gcs.GCSHook")
-    def test_execute_with_gzip(self, gcs_mock_hook, azure_fileshare_mock_hook):
+    def test_execute_with_gzip(self, gcs_mock_hook, azure_fileshare_mock_hook) -> None:
         """Test the execute function when the run is successful."""
 
         operator = AzureFileShareToGCSOperator(

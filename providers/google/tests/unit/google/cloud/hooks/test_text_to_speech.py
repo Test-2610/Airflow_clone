@@ -58,7 +58,7 @@ class TestTextToSpeechHook:
         assert self.gcp_text_to_speech_hook._client == result
 
     @patch("airflow.providers.google.cloud.hooks.text_to_speech.CloudTextToSpeechHook.get_conn")
-    def test_synthesize_speech(self, get_conn):
+    def test_synthesize_speech(self, get_conn) -> None:
         synthesize_method = get_conn.return_value.synthesize_speech
         synthesize_method.return_value = None
         self.gcp_text_to_speech_hook.synthesize_speech(

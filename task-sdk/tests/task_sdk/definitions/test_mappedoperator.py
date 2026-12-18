@@ -61,7 +61,7 @@ from tests_common.test_utils.mock_operators import (
 DEFAULT_DATE = datetime(2016, 1, 1)
 
 
-def test_task_mapping_with_dag():
+def test_task_mapping_with_dag() -> None:
     with DAG("test-dag") as dag:
         task1 = BaseOperator(task_id="op1")
         literal = ["a", "b", "c"]
@@ -84,7 +84,7 @@ def test_task_mapping_with_dag():
 # test_task_mapping_with_dag_and_list_of_pandas_dataframe
 
 
-def test_task_mapping_without_dag_context():
+def test_task_mapping_without_dag_context() -> None:
     with DAG("test-dag") as dag:
         task1 = BaseOperator(task_id="op1")
     literal = ["a", "b", "c"]
@@ -100,7 +100,7 @@ def test_task_mapping_without_dag_context():
     assert len(dag.tasks) == 2
 
 
-def test_task_mapping_default_args():
+def test_task_mapping_default_args() -> None:
     default_args = {"start_date": DEFAULT_DATE.now(), "owner": "test"}
     with DAG("test-dag", schedule=None, start_date=DEFAULT_DATE, default_args=default_args):
         task1 = BaseOperator(task_id="op1")
@@ -113,7 +113,7 @@ def test_task_mapping_default_args():
     assert mapped.start_date == pendulum.instance(default_args["start_date"])
 
 
-def test_task_mapping_override_default_args():
+def test_task_mapping_override_default_args() -> None:
     default_args = {"retries": 2, "start_date": DEFAULT_DATE.now()}
     with DAG("test-dag", schedule=None, start_date=DEFAULT_DATE, default_args=default_args):
         literal = ["a", "b", "c"]
@@ -127,7 +127,7 @@ def test_task_mapping_override_default_args():
     assert mapped.owner == "airflow"
 
 
-def test_mapped_task_preserves_custom_base_operator_default():
+def test_mapped_task_preserves_custom_base_operator_default() -> None:
     retry_policy = ExceptionRetryPolicy(rules=[])
 
     class CustomRetryOperator(BaseOperator):
@@ -178,13 +178,13 @@ class _ItemMockOperator(MockOperator):
         pytest.param(_ItemMockOperator, False, id="not-empty"),
     ],
 )
-def test_mapped_operator_reads_inherits_from_empty_operator(operator_class, expected):
+def test_mapped_operator_reads_inherits_from_empty_operator(operator_class, expected) -> None:
     mapped = operator_class.partial(task_id="t").expand(item=[1, 2])
 
     assert mapped.inherits_from_empty_operator is expected
 
 
-def test_map_unknown_arg_raises():
+def test_map_unknown_arg_raises() -> None:
     with pytest.raises(TypeError, match=r"argument 'file'"):
         BaseOperator.partial(task_id="a").expand(file=[1, 2, {"a": "b"}])
 
@@ -198,7 +198,7 @@ def test_map_unknown_arg_raises():
         pytest.param(lambda partial: partial.iterate_kwargs(1), id="iterate_kwargs"),
     ],
 )
-def test_partial_whose_mapping_is_rejected_does_not_warn_never_mapped(consume, recwarn):
+def test_partial_whose_mapping_is_rejected_does_not_warn_never_mapped(consume, recwarn) -> None:
     partial = BaseOperator.partial(task_id="a")
     with pytest.raises(TypeError):
         consume(partial)
@@ -209,7 +209,7 @@ def test_partial_whose_mapping_is_rejected_does_not_warn_never_mapped(consume, r
     assert not [w for w in recwarn.list if "was never mapped" in str(w.message)]
 
 
-def test_map_xcom_arg():
+def test_map_xcom_arg() -> None:
     """Test that dependencies are correct when mapping with an XComArg"""
     with DAG("test-dag"):
         task1 = BaseOperator(task_id="op1")
@@ -307,7 +307,7 @@ def test_task_decorator_pool_none_uses_default_pool() -> None:
     assert dag.get_task("show").pool == "default_pool"
 
 
-def test_mapped_task_applies_default_args_classic():
+def test_mapped_task_applies_default_args_classic() -> None:
     with DAG(
         dag_id="test",
         default_args={"execution_timeout": timedelta(minutes=30), "on_failure_callback": str},
@@ -321,7 +321,7 @@ def test_mapped_task_applies_default_args_classic():
     assert dag.get_task("mapped").on_failure_callback == [str]
 
 
-def test_mapped_task_applies_default_args_taskflow():
+def test_mapped_task_applies_default_args_taskflow() -> None:
     with DAG("test", default_args={"execution_timeout": timedelta(minutes=30)}) as dag:
 
         @dag.task
@@ -422,7 +422,7 @@ def test_mapped_render_template_fields_validating_operator(
     assert mapped_ti.task.file_template == "loaded data", "Should be templated!"
 
 
-def test_mapped_render_nested_template_fields(create_runtime_ti, mock_supervisor_comms):
+def test_mapped_render_nested_template_fields(create_runtime_ti, mock_supervisor_comms) -> None:
     with DAG("test_dag"):
         mapped = MockOperatorWithNestedFields.partial(
             task_id="t", arg2=NestedFields(field_1="{{ ti.task_id }}", field_2="value_2")
@@ -476,14 +476,14 @@ def test_expand_kwargs_render_template_fields_validating_operator(
     assert ti.task.arg2 == "a"
 
 
-def test_xcomarg_property_of_mapped_operator():
+def test_xcomarg_property_of_mapped_operator() -> None:
     with DAG("test_xcomarg_property_of_mapped_operator"):
         op_a = MockOperator.partial(task_id="a").expand(arg1=["x", "y", "z"])
 
     assert op_a.output == XComArg(op_a)
 
 
-def test_set_xcomarg_dependencies_with_mapped_operator():
+def test_set_xcomarg_dependencies_with_mapped_operator() -> None:
     with DAG("test_set_xcomargs_dependencies_with_mapped_operator"):
         op1 = MockOperator.partial(task_id="op1").expand(arg1=[1, 2, 3])
         op2 = MockOperator.partial(task_id="op2").expand(arg2=["a", "b", "c"])
@@ -498,7 +498,7 @@ def test_set_xcomarg_dependencies_with_mapped_operator():
     assert op2 in op5.upstream_list
 
 
-def test_task_mapping_with_task_group_context():
+def test_task_mapping_with_task_group_context() -> None:
     from airflow.sdk.definitions.taskgroup import TaskGroup
 
     with DAG("test-dag") as dag:
@@ -521,7 +521,7 @@ def test_task_mapping_with_task_group_context():
     assert mapped.downstream_list == [finish]
 
 
-def test_task_mapping_with_explicit_task_group():
+def test_task_mapping_with_explicit_task_group() -> None:
     from airflow.sdk.definitions.taskgroup import TaskGroup
 
     with DAG("test-dag") as dag:
@@ -732,7 +732,7 @@ def test_find_mapped_dependants_in_another_group():
         pytest.param({"b": 2}, [{"a": 1, "b": 3}, {"b": 1}], [{"a": 1, "b": 3}, {"b": 1}], id="multiple"),
     ],
 )
-def test_mapped_expand_against_params(create_runtime_ti, partial_params, mapped_params, expected):
+def test_mapped_expand_against_params(create_runtime_ti, partial_params, mapped_params, expected) -> None:
     with DAG("test"):
         task = BaseOperator.partial(task_id="t", params=partial_params).expand(params=mapped_params)
 
@@ -993,7 +993,7 @@ def test_mapped_asset_aliases_resolved_once_after_unmapping(create_runtime_ti, m
     assert get_assets_by_alias_calls() == [mock.call(GetAssetsByAlias(alias_name="alias"))]
 
 
-def test_mapped_render_template_fields_with_minimal_context():
+def test_mapped_render_template_fields_with_minimal_context() -> None:
     """A task without assets can be rendered with a hand-built context lacking runtime-only values."""
     with DAG("test_dag") as dag:
         mapped = MockOperator.partial(task_id="t").expand(arg1=["{{ ti.map_index }}", "y"])
@@ -1010,7 +1010,7 @@ def test_mapped_render_template_fields_with_minimal_context():
     assert "asset_state_store" not in context
 
 
-def test_mapped_xcom_push_skipped_tasks(create_runtime_ti, mock_supervisor_comms):
+def test_mapped_xcom_push_skipped_tasks(create_runtime_ti, mock_supervisor_comms) -> None:
     from airflow.sdk import task_group
 
     if TYPE_CHECKING:
@@ -1100,7 +1100,7 @@ def test_setters(setter_name: str, old_value: object, new_value: object) -> None
     assert getattr(op, setter_name) == new_value
 
 
-def test_mapped_operator_in_task_group_no_duplicate_prefix():
+def test_mapped_operator_in_task_group_no_duplicate_prefix() -> None:
     """Test that task_id doesn't get duplicated prefix when unmapping a mapped operator in a task group."""
     from airflow.sdk.definitions.taskgroup import TaskGroup
 
@@ -1122,7 +1122,7 @@ def test_mapped_operator_in_task_group_no_duplicate_prefix():
     assert unmapped.task_id == "tg1.mapped_task", f"Expected 'tg1.mapped_task' but got '{unmapped.task_id}'"
 
 
-def test_deserialization_allowed_values_are_read_from_the_partial_kwargs():
+def test_deserialization_allowed_values_are_read_from_the_partial_kwargs() -> None:
     """Not expanded yet, the operator class's __init__ has not set the declared fields."""
 
     class DeclaringOperator(BaseOperator):

@@ -570,7 +570,7 @@ class TestSparkKubernetesSensor:
         args = {"owner": "airflow", "start_date": timezone.datetime(2020, 2, 1)}
         self.dag = DAG("test_dag_id", schedule=None, default_args=args)
 
-    def test_init(self, mock_kubernetes_hook):
+    def test_init(self, mock_kubernetes_hook) -> None:
         sensor = SparkKubernetesSensor(task_id="task", application_name="application")
 
         assert sensor.task_id == "task"
@@ -588,7 +588,7 @@ class TestSparkKubernetesSensor:
         "kubernetes.client.api.custom_objects_api.CustomObjectsApi.get_namespaced_custom_object",
         return_value=TEST_COMPLETED_APPLICATION,
     )
-    def test_completed_application(self, mock_get_namespaced_crd, mock_kubernetes_hook):
+    def test_completed_application(self, mock_get_namespaced_crd, mock_kubernetes_hook) -> None:
         sensor = SparkKubernetesSensor(application_name="spark_pi", dag=self.dag, task_id="test_task_id")
         assert sensor.poke({})
         mock_kubernetes_hook.assert_called_once_with()
@@ -635,7 +635,7 @@ class TestSparkKubernetesSensor:
         "kubernetes.client.api.custom_objects_api.CustomObjectsApi.get_namespaced_custom_object",
         autospec=True,
     )
-    def test_waiting_application(self, mock_get_namespaced_crd, mock_kubernetes_hook, application):
+    def test_waiting_application(self, mock_get_namespaced_crd, mock_kubernetes_hook, application) -> None:
         mock_get_namespaced_crd.return_value = application
         sensor = SparkKubernetesSensor(application_name="spark_pi", dag=self.dag, task_id="test_task_id")
         assert not sensor.poke({})
@@ -674,7 +674,7 @@ class TestSparkKubernetesSensor:
         "kubernetes.client.api.custom_objects_api.CustomObjectsApi.get_namespaced_custom_object",
         return_value=TEST_COMPLETED_APPLICATION,
     )
-    def test_namespace_from_sensor(self, mock_get_namespaced_crd, mock_kubernetes_hook):
+    def test_namespace_from_sensor(self, mock_get_namespaced_crd, mock_kubernetes_hook) -> None:
         sensor = SparkKubernetesSensor(
             application_name="spark_pi",
             dag=self.dag,
@@ -696,7 +696,7 @@ class TestSparkKubernetesSensor:
         "kubernetes.client.api.custom_objects_api.CustomObjectsApi.get_namespaced_custom_object",
         return_value=TEST_COMPLETED_APPLICATION,
     )
-    def test_api_group_and_version_from_sensor(self, mock_get_namespaced_crd, mock_kubernetes_hook):
+    def test_api_group_and_version_from_sensor(self, mock_get_namespaced_crd, mock_kubernetes_hook) -> None:
         api_group = "sparkoperator.example.com"
         api_version = "v1alpha1"
         sensor = SparkKubernetesSensor(
@@ -721,7 +721,7 @@ class TestSparkKubernetesSensor:
         "kubernetes.client.api.custom_objects_api.CustomObjectsApi.get_namespaced_custom_object",
         return_value=TEST_COMPLETED_APPLICATION,
     )
-    def test_namespace_from_connection(self, mock_get_namespaced_crd, mock_kubernetes_hook):
+    def test_namespace_from_connection(self, mock_get_namespaced_crd, mock_kubernetes_hook) -> None:
         sensor = SparkKubernetesSensor(
             application_name="spark_pi",
             dag=self.dag,

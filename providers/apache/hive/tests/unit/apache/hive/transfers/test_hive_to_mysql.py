@@ -44,7 +44,7 @@ class TestHiveToMySqlTransfer(TestHiveEnvironment):
 
     @patch("airflow.providers.apache.hive.transfers.hive_to_mysql.MySqlHook")
     @patch("airflow.providers.apache.hive.transfers.hive_to_mysql.HiveServer2Hook")
-    def test_execute(self, mock_hive_hook, mock_mysql_hook):
+    def test_execute(self, mock_hive_hook, mock_mysql_hook) -> None:
         HiveToMySqlOperator(**self.kwargs).execute(context={})
 
         mock_hive_hook.assert_called_once_with(hiveserver2_conn_id=self.kwargs["hiveserver2_conn_id"])
@@ -58,7 +58,7 @@ class TestHiveToMySqlTransfer(TestHiveEnvironment):
 
     @patch("airflow.providers.apache.hive.transfers.hive_to_mysql.MySqlHook")
     @patch("airflow.providers.apache.hive.transfers.hive_to_mysql.HiveServer2Hook")
-    def test_execute_mysql_preoperator(self, mock_hive_hook, mock_mysql_hook):
+    def test_execute_mysql_preoperator(self, mock_hive_hook, mock_mysql_hook) -> None:
         self.kwargs.update(dict(mysql_preoperator="preoperator"))
 
         HiveToMySqlOperator(**self.kwargs).execute(context={})
@@ -67,7 +67,7 @@ class TestHiveToMySqlTransfer(TestHiveEnvironment):
 
     @patch("airflow.providers.apache.hive.transfers.hive_to_mysql.MySqlHook")
     @patch("airflow.providers.apache.hive.transfers.hive_to_mysql.HiveServer2Hook")
-    def test_execute_with_mysql_postoperator(self, mock_hive_hook, mock_mysql_hook):
+    def test_execute_with_mysql_postoperator(self, mock_hive_hook, mock_mysql_hook) -> None:
         self.kwargs.update(dict(mysql_postoperator="postoperator"))
 
         HiveToMySqlOperator(**self.kwargs).execute(context={})
@@ -77,7 +77,7 @@ class TestHiveToMySqlTransfer(TestHiveEnvironment):
     @patch("airflow.providers.apache.hive.transfers.hive_to_mysql.MySqlHook")
     @patch("airflow.providers.apache.hive.transfers.hive_to_mysql.NamedTemporaryFile")
     @patch("airflow.providers.apache.hive.transfers.hive_to_mysql.HiveServer2Hook")
-    def test_execute_bulk_load(self, mock_hive_hook, mock_tmp_file_context, mock_mysql_hook):
+    def test_execute_bulk_load(self, mock_hive_hook, mock_tmp_file_context, mock_mysql_hook) -> None:
         mock_tmp_file = MagicMock()
         mock_tmp_file.name = "tmp_file"
         mock_tmp_file_context.return_value.__enter__.return_value = mock_tmp_file
@@ -102,7 +102,7 @@ class TestHiveToMySqlTransfer(TestHiveEnvironment):
         mock_tmp_file_context.return_value.__exit__.assert_called_once_with(None, None, None)
 
     @patch("airflow.providers.apache.hive.transfers.hive_to_mysql.MySqlHook")
-    def test_execute_with_hive_conf(self, mock_mysql_hook):
+    def test_execute_with_hive_conf(self, mock_mysql_hook) -> None:
         context = {}
         mock_hive_hook = MockHiveServer2Hook()
         mock_hive_hook.get_records = MagicMock(return_value="test_hive_results")
@@ -123,7 +123,7 @@ class TestHiveToMySqlTransfer(TestHiveEnvironment):
     @pytest.mark.skipif(
         "AIRFLOW_RUNALL_TESTS" not in os.environ, reason="Skipped because AIRFLOW_RUNALL_TESTS is not set"
     )
-    def test_hive_to_mysql(self):
+    def test_hive_to_mysql(self) -> None:
         test_hive_results = "test_hive_results"
 
         mock_hive_hook = MockHiveServer2Hook()

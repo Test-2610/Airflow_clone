@@ -36,7 +36,7 @@ import base64
 from overlay_tests._helpers import get_secret_data
 
 
-def test_keytab_secret_is_non_empty(overlay_namespace, overlay_release_name):
+def test_keytab_secret_is_non_empty(overlay_namespace, overlay_release_name) -> None:
     """The bootstrap Job must have populated the keytab Secret with real bytes."""
     secret_name = f"{overlay_release_name}-kerberos-keytab"
     data = get_secret_data(secret_name, overlay_namespace)
@@ -50,7 +50,7 @@ def test_keytab_secret_is_non_empty(overlay_namespace, overlay_release_name):
     )
 
 
-def test_kinit_against_in_cluster_kdc(overlay_namespace, overlay_release_name, run_throwaway_pod):
+def test_kinit_against_in_cluster_kdc(overlay_namespace, overlay_release_name, run_throwaway_pod) -> None:
     """A throwaway client pod must be able to kinit using the keytab.
 
     Reuses the same krb5-server image as the KDC pod so the smoke test

@@ -54,14 +54,14 @@ def mock_ssm_list_invocations():
 
 
 class TestSsmRunCommandTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         trigger = SsmRunCommandTrigger(command_id=COMMAND_ID)
         classpath, kwargs = trigger.serialize()
 
         assert classpath == BASE_TRIGGER_CLASSPATH + "SsmRunCommandTrigger"
         assert kwargs.get("command_id") == COMMAND_ID
 
-    def test_serialization_with_region(self):
+    def test_serialization_with_region(self) -> None:
         """Test that region_name and other AWS parameters are properly serialized."""
         trigger = SsmRunCommandTrigger(
             command_id=COMMAND_ID,
@@ -82,7 +82,7 @@ class TestSsmRunCommandTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(SsmHook, "get_async_conn")
     @mock.patch.object(SsmHook, "get_waiter")
-    async def test_run_success(self, mock_get_waiter, mock_get_async_conn, mock_ssm_list_invocations):
+    async def test_run_success(self, mock_get_waiter, mock_get_async_conn, mock_ssm_list_invocations) -> None:
         mock_client = mock_ssm_list_invocations(mock_get_async_conn)
         mock_get_waiter().wait = mock.AsyncMock(name="wait")
 
@@ -104,7 +104,7 @@ class TestSsmRunCommandTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(SsmHook, "get_async_conn")
     @mock.patch.object(SsmHook, "get_waiter")
-    async def test_run_fails(self, mock_get_waiter, mock_get_async_conn, mock_ssm_list_invocations):
+    async def test_run_fails(self, mock_get_waiter, mock_get_async_conn, mock_ssm_list_invocations) -> None:
         mock_client = mock_ssm_list_invocations(mock_get_async_conn)
         mock_get_waiter().wait.side_effect = WaiterError(
             "name", "terminal failure", {"CommandInvocations": [{"CommandId": COMMAND_ID}]}
@@ -198,7 +198,7 @@ class TestSsmRunCommandTrigger:
         with pytest.raises(AirflowException):
             await generator.asend(None)
 
-    def test_trigger_serialization_includes_parameter(self):
+    def test_trigger_serialization_includes_parameter(self) -> None:
         """Test that fail_on_nonzero_exit parameter is properly serialized."""
         trigger = SsmRunCommandTrigger(command_id=COMMAND_ID, fail_on_nonzero_exit=False)
         classpath, kwargs = trigger.serialize()

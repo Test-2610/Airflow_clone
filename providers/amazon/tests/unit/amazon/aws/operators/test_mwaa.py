@@ -57,7 +57,7 @@ HOOK_RETURN_VALUE = {
 
 
 class TestMwaaTriggerDagRunOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         op = MwaaTriggerDagRunOperator(**OP_KWARGS)
         assert op.env_name == OP_KWARGS["env_name"]
         assert op.trigger_dag_id == OP_KWARGS["trigger_dag_id"]
@@ -73,7 +73,7 @@ class TestMwaaTriggerDagRunOperator:
         assert op.deferrable == OP_KWARGS["deferrable"]
 
     @mock.patch.object(MwaaTriggerDagRunOperator, "hook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         mock_hook.invoke_rest_api.return_value = HOOK_RETURN_VALUE
         op = MwaaTriggerDagRunOperator(**OP_KWARGS)
         op_ret_val = op.execute({})
@@ -94,7 +94,7 @@ class TestMwaaTriggerDagRunOperator:
         )
         assert op_ret_val == HOOK_RETURN_VALUE
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = MwaaTriggerDagRunOperator(**OP_KWARGS)
         validate_template_fields(operator)
 
@@ -108,7 +108,7 @@ class TestMwaaTriggerDagRunOperator:
     )
     @mock.patch.object(MwaaHook, "get_waiter")
     @mock.patch.object(MwaaTriggerDagRunOperator, "hook")
-    def test_execute_wait_combinations(self, mock_hook, _, wait_for_completion, deferrable):
+    def test_execute_wait_combinations(self, mock_hook, _, wait_for_completion, deferrable) -> None:
         kwargs = OP_KWARGS
         kwargs["wait_for_completion"] = wait_for_completion
         kwargs["deferrable"] = deferrable
@@ -123,7 +123,7 @@ class TestMwaaTriggerDagRunOperator:
         assert op.defer.call_count == deferrable
 
     @mock.patch.object(MwaaTriggerDagRunOperator, "hook")
-    def test_deferred_trigger_receives_hook_configuration(self, mock_hook):
+    def test_deferred_trigger_receives_hook_configuration(self, mock_hook) -> None:
         mock_hook.invoke_rest_api.return_value = HOOK_RETURN_VALUE
         op = MwaaTriggerDagRunOperator(
             **{**OP_KWARGS, "wait_for_completion": False, "deferrable": True},

@@ -50,14 +50,14 @@ from tests_common.test_utils.asserts import assert_queries_count
     ("map_index", "token", "suffix"),
     [(-1, "", "attempt=3.log"), (0, "", "map_index=0/attempt=3.log"), (-1, "pass=2", "pass=2/attempt=3.log")],
 )
-def test_default_template_preserves_exact_filename(map_index, token, suffix):
+def test_default_template_preserves_exact_filename(map_index, token, suffix) -> None:
     ti = SimpleNamespace(dag_id="dag", run_id="run", task_id="task", region_index=map_index, try_number=3)
     context = TaskLogContext(conf.get("logging", "log_filename_template"), "", "", "", token, map_index)
 
     assert render_task_log_filename(ti, 3, context=context) == f"dag_id=dag/run_id=run/task_id=task/{suffix}"
 
 
-def test_region_log_position_preserves_old_fork_addresses():
+def test_region_log_position_preserves_old_fork_addresses() -> None:
     first = DynamicRegion(id=uuid4(), dag_id="d", run_id="r", node_id="loop")
     second = DynamicRegion(id=uuid4(), dag_id="d", run_id="r", node_id="loop", forked_from_region_id=first.id)
     mapped = DynamicRegion(
@@ -89,13 +89,13 @@ def test_region_log_position_preserves_old_fork_addresses():
         ("custom/{{ ti.map_index }}/{{ try_number }}.log", "custom/0/pass=1.2/map=0/3.log"),
     ],
 )
-def test_regional_template_uses_token_exactly_once(template, expected):
+def test_regional_template_uses_token_exactly_once(template, expected) -> None:
     ti = SimpleNamespace(dag_id="d", run_id="r", task_id="t", map_index=0, try_number=3)
     context = TaskLogContext(template, "2026-01-01T00:00:00+00:00", "", "", "pass=1.2/map=0", 0)
     assert render_task_log_filename(ti, 3, context=context) == expected
 
 
-def test_unmapped_loop_public_map_index_does_not_expose_pass():
+def test_unmapped_loop_public_map_index_does_not_expose_pass() -> None:
     ti = SimpleNamespace(dag_id="d", run_id="r", task_id="t", map_index=4, try_number=1)
     context = TaskLogContext("{{ ti.map_index }}/{{ try_number }}.log", "", "", "", "pass=4", -1)
     assert render_task_log_filename(ti, 1, context=context) == "-1/pass=4/1.log"
@@ -111,7 +111,7 @@ def test_unmapped_loop_public_map_index_does_not_expose_pass():
         "map_index={{ ti.map_index }}/attempt={{ try_number }}.log",
     ],
 )
-def test_mapped_expansion_outside_loop_keeps_pinned_template_path(template):
+def test_mapped_expansion_outside_loop_keeps_pinned_template_path(template) -> None:
     ti = SimpleNamespace(dag_id="dag", run_id="run", task_id="task", try_number=3)
     context = TaskLogContext(template, "", "", "", "", 3)
 
@@ -120,7 +120,7 @@ def test_mapped_expansion_outside_loop_keeps_pinned_template_path(template):
     assert path.endswith("task_id=task/map_index=3/attempt=3.log")
 
 
-def test_mapped_expansion_outside_loop_has_no_regional_position():
+def test_mapped_expansion_outside_loop_has_no_regional_position() -> None:
     first = DynamicRegion(id=uuid4(), dag_id="d", run_id="r", node_id="mapped")
     second = DynamicRegion(
         id=uuid4(), dag_id="d", run_id="r", node_id="mapped", forked_from_region_id=first.id
@@ -130,12 +130,12 @@ def test_mapped_expansion_outside_loop_has_no_regional_position():
     assert region_log_position(second.id, 3, regions=regions, node_kinds={"mapped": "map"}) == ""
 
 
-def test_sentinel_has_no_regional_position():
+def test_sentinel_has_no_regional_position() -> None:
     assert region_log_position(UUID(int=0), 0, regions={}, node_kinds={}) == ""
 
 
 @pytest.mark.db_test
-def test_batched_loop_contexts_and_archived_tries_keep_original_addresses(dag_maker, session):
+def test_batched_loop_contexts_and_archived_tries_keep_original_addresses(dag_maker, session) -> None:
     @task_group(group_id="body")
     def body():
         EmptyOperator(task_id="work")
@@ -181,7 +181,7 @@ def test_batched_loop_contexts_and_archived_tries_keep_original_addresses(dag_ma
 
 
 @pytest.mark.db_test
-def test_log_contexts_read_the_dag_from_the_supplied_dag_bag(dag_maker, session):
+def test_log_contexts_read_the_dag_from_the_supplied_dag_bag(dag_maker, session) -> None:
     @task_group(group_id="body")
     def body():
         PythonOperator.partial(task_id="mapped", python_callable=str).expand(op_args=[[1], [2]])
@@ -204,7 +204,7 @@ def test_log_contexts_read_the_dag_from_the_supplied_dag_bag(dag_maker, session)
 
 @pytest.mark.db_test
 @pytest.mark.parametrize("inside_loop", [False, True])
-def test_mapped_log_context_projects_expansion_position(dag_maker, session, inside_loop):
+def test_mapped_log_context_projects_expansion_position(dag_maker, session, inside_loop) -> None:
     @task_group(group_id="body")
     def body():
         PythonOperator.partial(task_id="mapped", python_callable=str).expand(op_args=[[1], [2]])
@@ -289,7 +289,7 @@ def _add_nested_expansion(run, session, task_id: str):
 
 @pytest.mark.db_test
 @pytest.mark.parametrize("attach_dag", [True, False])
-def test_mapped_log_contexts_outside_loops_never_deserialize_the_dag(dag_maker, session, attach_dag):
+def test_mapped_log_contexts_outside_loops_never_deserialize_the_dag(dag_maker, session, attach_dag) -> None:
     with dag_maker(serialized=True):
         PythonOperator.partial(task_id="mapped", python_callable=str).expand(op_args=[[1], [2]])
     run = dag_maker.create_dagrun()
@@ -367,7 +367,7 @@ def test_log_context_falls_back_to_stored_regions_when_the_pinned_dag_lost_the_n
 
 @pytest.mark.db_test
 @pytest.mark.parametrize("skip_missing_regions", [True, False])
-def test_log_contexts_of_a_dag_run_deleted_meanwhile(dag_maker, session, skip_missing_regions):
+def test_log_contexts_of_a_dag_run_deleted_meanwhile(dag_maker, session, skip_missing_regions) -> None:
     with dag_maker(serialized=True):
         PythonOperator.partial(task_id="mapped", python_callable=str).expand(op_args=[[1], [2]])
     deleted_run = dag_maker.create_dagrun(run_type=DagRunType.SCHEDULED)

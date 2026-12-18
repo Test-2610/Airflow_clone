@@ -45,17 +45,17 @@ ALL_EXCEPTIONS = [
 
 
 @pytest.mark.parametrize("exception_class", ALL_EXCEPTIONS)
-def test_inherits_from_airflow_exception(exception_class):
+def test_inherits_from_airflow_exception(exception_class) -> None:
     assert issubclass(exception_class, AirflowException)
 
 
 @pytest.mark.parametrize("exception_class", ALL_EXCEPTIONS)
-def test_can_be_raised_with_message(exception_class):
+def test_can_be_raised_with_message(exception_class) -> None:
     with pytest.raises(exception_class, match="boom"):
         raise exception_class("boom")
 
 
 @pytest.mark.parametrize("exception_class", ALL_EXCEPTIONS)
-def test_caught_as_airflow_exception(exception_class):
+def test_caught_as_airflow_exception(exception_class) -> None:
     with pytest.raises(AirflowException):
         raise exception_class("boom")

@@ -61,7 +61,7 @@ def test_decorator_without_arguments_with_parentheses():
             return "result"
 
 
-def test_no_arguments_provided():
+def test_no_arguments_provided() -> None:
     with pytest.raises(ValueError, match=REQUIRE_OPENLINEAGE_VERSION):
         require_openlineage_version()
 

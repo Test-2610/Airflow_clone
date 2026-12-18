@@ -29,7 +29,7 @@ SPREADSHEET_DATA = {"properties": {"title": "My Test Spreadsheet"}}
 
 class TestGoogleSheetsCreateSpreadsheet:
     @mock.patch("airflow.providers.google.suite.operators.sheets.GSheetsHook")
-    def test_execute_via_sheets_api(self, mock_sheets_hook):
+    def test_execute_via_sheets_api(self, mock_sheets_hook) -> None:
         """Test spreadsheet creation using the standard Sheets API, no drive_id provided."""
         mock_task_instance = mock.MagicMock()
         context = {"task_instance": mock_task_instance}
@@ -55,7 +55,7 @@ class TestGoogleSheetsCreateSpreadsheet:
         assert op_execute_result["spreadsheetUrl"] == SPREADSHEET_URL
 
     @mock.patch("airflow.providers.google.suite.operators.sheets.GoogleDriveHook")
-    def test_execute_via_drive_api(self, mock_drive_hook):
+    def test_execute_via_drive_api(self, mock_drive_hook) -> None:
         """Test spreadsheet creation using the Drive API with drive_id provided."""
         mock_task_instance = mock.MagicMock()
         context = {"task_instance": mock_task_instance}

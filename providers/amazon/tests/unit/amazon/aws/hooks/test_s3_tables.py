@@ -23,12 +23,12 @@ from airflow.providers.amazon.aws.hooks.s3_tables import S3TablesHook
 
 
 class TestS3TablesHook:
-    def test_client_type(self):
+    def test_client_type(self) -> None:
         hook = S3TablesHook()
         assert hook.client_type == "s3tables"
 
     @mock.patch.object(S3TablesHook, "conn", new_callable=mock.PropertyMock)
-    def test_get_table_bucket_arn_by_name_found(self, mock_conn):
+    def test_get_table_bucket_arn_by_name_found(self, mock_conn) -> None:
         mock_client = mock.MagicMock()
         mock_paginator = mock.MagicMock()
         mock_paginator.paginate.return_value = [
@@ -48,7 +48,7 @@ class TestS3TablesHook:
         )
 
     @mock.patch.object(S3TablesHook, "conn", new_callable=mock.PropertyMock)
-    def test_get_table_bucket_arn_by_name_not_found(self, mock_conn):
+    def test_get_table_bucket_arn_by_name_not_found(self, mock_conn) -> None:
         mock_client = mock.MagicMock()
         mock_paginator = mock.MagicMock()
         mock_paginator.paginate.return_value = [{"tableBuckets": []}]

@@ -57,7 +57,7 @@ class TestKinesisAnalyticsV2CreateApplicationOperator:
             hook = KinesisAnalyticsV2Hook(aws_conn_id="aws_default")
             yield hook
 
-    def test_init(self):
+    def test_init(self) -> None:
         op = KinesisAnalyticsV2CreateApplicationOperator(
             task_id="create_application_operator",
             application_name="demo",
@@ -93,7 +93,7 @@ class TestKinesisAnalyticsV2CreateApplicationOperator:
         assert op.hook._config is None
 
     @mock.patch.object(KinesisAnalyticsV2Hook, "conn")
-    def test_create_application(self, kinesis_analytics_mock_conn):
+    def test_create_application(self, kinesis_analytics_mock_conn) -> None:
         self.op = KinesisAnalyticsV2CreateApplicationOperator(
             task_id="create_application_operator",
             application_name="demo",
@@ -163,7 +163,7 @@ class TestKinesisAnalyticsV2CreateApplicationOperator:
         with pytest.raises(AirflowException, match=error_message):
             operator.execute({})
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = KinesisAnalyticsV2CreateApplicationOperator(
             task_id="create_application_operator",
             application_name="demo",
@@ -206,7 +206,7 @@ class TestKinesisAnalyticsV2StartApplicationOperator:
 
         self.operator.defer = mock.MagicMock()
 
-    def test_init(self):
+    def test_init(self) -> None:
         op = KinesisAnalyticsV2StartApplicationOperator(
             task_id="start_application_operator",
             application_name="demo",
@@ -239,7 +239,7 @@ class TestKinesisAnalyticsV2StartApplicationOperator:
         assert op.hook._config is None
 
     @mock.patch.object(KinesisAnalyticsV2Hook, "conn")
-    def test_start_application(self, kinesis_analytics_mock_conn):
+    def test_start_application(self, kinesis_analytics_mock_conn) -> None:
         kinesis_analytics_mock_conn.describe_application.return_value = {
             "ApplicationDetail": {"ApplicationARN": self.APPLICATION_ARN}
         }
@@ -316,7 +316,7 @@ class TestKinesisAnalyticsV2StartApplicationOperator:
             operator.execute({})
 
     @mock.patch.object(KinesisAnalyticsV2Hook, "conn")
-    def test_execute_complete(self, kinesis_analytics_mock_conn):
+    def test_execute_complete(self, kinesis_analytics_mock_conn) -> None:
         kinesis_analytics_mock_conn.describe_application.return_value = {
             "ApplicationDetail": {"ApplicationARN": self.APPLICATION_ARN}
         }
@@ -328,7 +328,7 @@ class TestKinesisAnalyticsV2StartApplicationOperator:
         assert response == {"ApplicationARN": self.APPLICATION_ARN}
 
     @mock.patch.object(KinesisAnalyticsV2Hook, "conn")
-    def test_execute_complete_failure(self, kinesis_analytics_mock_conn):
+    def test_execute_complete_failure(self, kinesis_analytics_mock_conn) -> None:
         kinesis_analytics_mock_conn.describe_application.return_value = {
             "ApplicationDetail": {"ApplicationARN": self.APPLICATION_ARN}
         }
@@ -341,7 +341,7 @@ class TestKinesisAnalyticsV2StartApplicationOperator:
         ):
             self.operator.execute_complete(context=None, event=event)
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.operator)
 
 
@@ -377,7 +377,7 @@ class TestKinesisAnalyticsV2StopApplicationOperator:
 
         self.operator.defer = mock.MagicMock()
 
-    def test_init(self):
+    def test_init(self) -> None:
         op = KinesisAnalyticsV2StopApplicationOperator(
             task_id="stop_application_operator",
             application_name="demo",
@@ -410,7 +410,7 @@ class TestKinesisAnalyticsV2StopApplicationOperator:
         assert op.hook._config is None
 
     @mock.patch.object(KinesisAnalyticsV2Hook, "conn")
-    def test_stop_application(self, kinesis_analytics_mock_conn):
+    def test_stop_application(self, kinesis_analytics_mock_conn) -> None:
         kinesis_analytics_mock_conn.describe_application.return_value = {
             "ApplicationDetail": {"ApplicationARN": self.APPLICATION_ARN}
         }
@@ -479,7 +479,7 @@ class TestKinesisAnalyticsV2StopApplicationOperator:
             operator.execute({})
 
     @mock.patch.object(KinesisAnalyticsV2Hook, "conn")
-    def test_execute_complete(self, kinesis_analytics_mock_conn):
+    def test_execute_complete(self, kinesis_analytics_mock_conn) -> None:
         kinesis_analytics_mock_conn.describe_application.return_value = {
             "ApplicationDetail": {"ApplicationARN": self.APPLICATION_ARN}
         }
@@ -491,7 +491,7 @@ class TestKinesisAnalyticsV2StopApplicationOperator:
         assert response == {"ApplicationARN": self.APPLICATION_ARN}
 
     @mock.patch.object(KinesisAnalyticsV2Hook, "conn")
-    def test_execute_complete_failure(self, kinesis_analytics_mock_conn):
+    def test_execute_complete_failure(self, kinesis_analytics_mock_conn) -> None:
         kinesis_analytics_mock_conn.describe_application.return_value = {
             "ApplicationDetail": {"ApplicationARN": self.APPLICATION_ARN}
         }
@@ -502,5 +502,5 @@ class TestKinesisAnalyticsV2StopApplicationOperator:
         ):
             self.operator.execute_complete(context=None, event=event)
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.operator)

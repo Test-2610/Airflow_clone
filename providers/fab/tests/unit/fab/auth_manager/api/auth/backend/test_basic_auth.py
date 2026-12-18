@@ -64,7 +64,7 @@ class TestBasicAuth:
     def setup_method(self) -> None:
         mock_call.reset_mock()
 
-    def test_requires_authentication_with_no_header(self, app):
+    def test_requires_authentication_with_no_header(self, app) -> None:
         with app.test_request_context() as mock_context:
             mock_context.request.authorization = None
             result = function_decorated()

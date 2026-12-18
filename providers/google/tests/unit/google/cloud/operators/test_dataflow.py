@@ -176,7 +176,7 @@ class TestDataflowTemplatedJobStartOperator:
         )
 
     @mock.patch(f"{DATAFLOW_PATH}.DataflowHook")
-    def test_execute(self, hook_mock, sync_operator):
+    def test_execute(self, hook_mock, sync_operator) -> None:
         start_template_hook = hook_mock.return_value.start_template_dataflow
         mock_context = {"task_instance": mock.MagicMock()}
         sync_operator.execute(mock_context)
@@ -202,7 +202,7 @@ class TestDataflowTemplatedJobStartOperator:
 
     @mock.patch(f"{DATAFLOW_PATH}.DataflowTemplatedJobStartOperator.defer")
     @mock.patch(f"{DATAFLOW_PATH}.DataflowHook")
-    def test_execute_with_deferrable_mode(self, mock_hook, mock_defer_method, deferrable_operator):
+    def test_execute_with_deferrable_mode(self, mock_hook, mock_defer_method, deferrable_operator) -> None:
         deferrable_operator.execute(mock.MagicMock())
         expected_variables = {
             "project": "test",
@@ -225,7 +225,7 @@ class TestDataflowTemplatedJobStartOperator:
 
     @mock.patch(f"{DATAFLOW_PATH}.DataflowTemplatedJobStartOperator.defer", autospec=True)
     @mock.patch(f"{DATAFLOW_PATH}.DataflowHook", autospec=True)
-    def test_deferrable_threads_cancel_on_kill_false_into_trigger(self, mock_hook, mock_defer_method):
+    def test_deferrable_threads_cancel_on_kill_false_into_trigger(self, mock_hook, mock_defer_method) -> None:
         """cancel_on_kill=False reaches the trigger, so a deferred kill leaves the job running."""
         operator = DataflowTemplatedJobStartOperator(
             project_id=TEST_PROJECT,
@@ -241,7 +241,7 @@ class TestDataflowTemplatedJobStartOperator:
         assert mock_defer_method.call_args.kwargs["trigger"].cancel_on_kill is False
 
     @mock.patch(f"{DATAFLOW_PATH}.DataflowHook", autospec=True)
-    def test_on_kill_respects_cancel_on_kill_false(self, mock_hook, sync_operator):
+    def test_on_kill_respects_cancel_on_kill_false(self, mock_hook, sync_operator) -> None:
         sync_operator.cancel_on_kill = False
         sync_operator.job = {"id": "test-job", "projectId": TEST_PROJECT, "location": TEST_LOCATION}
 
@@ -249,7 +249,7 @@ class TestDataflowTemplatedJobStartOperator:
 
         mock_hook.return_value.cancel_job.assert_not_called()
 
-    def test_validation_deferrable_params_raises_error(self):
+    def test_validation_deferrable_params_raises_error(self) -> None:
         init_kwargs = {
             "project_id": TEST_PROJECT,
             "task_id": TASK_ID,
@@ -272,7 +272,7 @@ class TestDataflowTemplatedJobStartOperator:
 
     @pytest.mark.db_test
     @mock.patch(f"{DATAFLOW_PATH}.DataflowHook.start_template_dataflow")
-    def test_start_with_custom_region(self, dataflow_mock):
+    def test_start_with_custom_region(self, dataflow_mock) -> None:
         init_kwargs = {
             "task_id": TASK_ID,
             "template": TEMPLATE,
@@ -293,7 +293,7 @@ class TestDataflowTemplatedJobStartOperator:
 
     @pytest.mark.db_test
     @mock.patch(f"{DATAFLOW_PATH}.DataflowHook.start_template_dataflow")
-    def test_start_with_location(self, dataflow_mock):
+    def test_start_with_location(self, dataflow_mock) -> None:
         init_kwargs = {
             "task_id": TASK_ID,
             "template": TEMPLATE,
@@ -335,7 +335,7 @@ class TestDataflowStartFlexTemplateOperator:
         )
 
     @mock.patch(f"{DATAFLOW_PATH}.DataflowHook")
-    def test_execute(self, mock_dataflow, sync_operator):
+    def test_execute(self, mock_dataflow, sync_operator) -> None:
         job = {"id": JOB_ID, "name": "job", "currentState": DataflowJobStatus.JOB_STATE_DONE}
         mock_dataflow.return_value.launch_job_with_flex_template.return_value = job
         mock_dataflow.return_value.get_job.return_value = job
@@ -377,7 +377,7 @@ class TestDataflowStartFlexTemplateOperator:
         ],
     )
     @mock.patch(f"{DATAFLOW_PATH}.DataflowHook", autospec=True)
-    def test_durable_retry(self, mock_hook, sync_operator, stored_state, launches, waits):
+    def test_durable_retry(self, mock_hook, sync_operator, stored_state, launches, waits) -> None:
         hook = mock_hook.return_value
         stored_job = {"id": JOB_ID, "name": "job", "currentState": stored_state}
         new_job = {"id": "new-job-id", "name": "job", "currentState": DataflowJobStatus.JOB_STATE_DONE}
@@ -410,7 +410,7 @@ class TestDataflowStartFlexTemplateOperator:
         not AIRFLOW_V_3_3_PLUS, reason="task_state_store (durable execution) requires Airflow 3.3+"
     )
     @mock.patch(f"{DATAFLOW_PATH}.DataflowHook", autospec=True)
-    def test_not_durable_launches_new_job_despite_stored_id(self, mock_hook):
+    def test_not_durable_launches_new_job_despite_stored_id(self, mock_hook) -> None:
         hook = mock_hook.return_value
         new_job = {"id": "new-job-id", "name": "job", "currentState": DataflowJobStatus.JOB_STATE_DONE}
         hook.launch_job_with_flex_template.return_value = new_job
@@ -456,7 +456,7 @@ class TestDataflowStartFlexTemplateOperator:
 
         assert task_store.delete.call_args_list == ([mock.call("dataflow_job_id")] if forgets_id else [])
 
-    def test_on_kill(self, sync_operator):
+    def test_on_kill(self, sync_operator) -> None:
         sync_operator.hook = mock.MagicMock()
         sync_operator.job = {"id": JOB_ID, "projectId": TEST_PROJECT, "location": TEST_LOCATION}
         sync_operator.on_kill()
@@ -464,7 +464,7 @@ class TestDataflowStartFlexTemplateOperator:
             job_id="test-dataflow-pipeline-id", project_id=TEST_PROJECT, location=TEST_LOCATION
         )
 
-    def test_validation_deferrable_params_raises_error(self):
+    def test_validation_deferrable_params_raises_error(self) -> None:
         init_kwargs = {
             "task_id": "start_flex_template_streaming_beam_sql",
             "body": {"launchParameter": TEST_FLEX_PARAMETERS},
@@ -479,7 +479,7 @@ class TestDataflowStartFlexTemplateOperator:
 
     @mock.patch(f"{DATAFLOW_PATH}.DataflowStartFlexTemplateOperator.defer")
     @mock.patch(f"{DATAFLOW_PATH}.DataflowHook")
-    def test_execute_with_deferrable_mode(self, mock_hook, mock_defer_method, deferrable_operator):
+    def test_execute_with_deferrable_mode(self, mock_hook, mock_defer_method, deferrable_operator) -> None:
         deferrable_operator.execute(mock.MagicMock())
 
         mock_hook.return_value.launch_job_with_flex_template.assert_called_once_with(
@@ -491,7 +491,7 @@ class TestDataflowStartFlexTemplateOperator:
 
     @mock.patch(f"{DATAFLOW_PATH}.DataflowStartFlexTemplateOperator.defer", autospec=True)
     @mock.patch(f"{DATAFLOW_PATH}.DataflowHook", autospec=True)
-    def test_deferrable_threads_cancel_on_kill_false_into_trigger(self, mock_hook, mock_defer_method):
+    def test_deferrable_threads_cancel_on_kill_false_into_trigger(self, mock_hook, mock_defer_method) -> None:
         """cancel_on_kill=False reaches the trigger, so a deferred kill leaves the job running."""
         operator = DataflowStartFlexTemplateOperator(
             task_id="start_flex_template_streaming_beam_sql",
@@ -506,7 +506,7 @@ class TestDataflowStartFlexTemplateOperator:
         assert mock_defer_method.call_args.kwargs["trigger"].cancel_on_kill is False
 
     @mock.patch(f"{DATAFLOW_PATH}.DataflowHook", autospec=True)
-    def test_on_kill_respects_cancel_on_kill_false(self, mock_hook, sync_operator):
+    def test_on_kill_respects_cancel_on_kill_false(self, mock_hook, sync_operator) -> None:
         sync_operator.cancel_on_kill = False
         sync_operator.job = {"id": "test-job", "projectId": TEST_PROJECT, "location": TEST_LOCATION}
 
@@ -516,7 +516,7 @@ class TestDataflowStartFlexTemplateOperator:
 
     @mock.patch(f"{DATAFLOW_PATH}.DataflowStartFlexTemplateOperator.defer", autospec=True)
     @mock.patch(f"{DATAFLOW_PATH}.DataflowHook", autospec=True)
-    def test_deferrable_threads_drain_pipeline_into_trigger(self, mock_hook, mock_defer_method):
+    def test_deferrable_threads_drain_pipeline_into_trigger(self, mock_hook, mock_defer_method) -> None:
         operator = DataflowStartFlexTemplateOperator(
             task_id="start_flex_template_streaming_beam_sql",
             body={"launchParameter": TEST_FLEX_PARAMETERS},
@@ -559,7 +559,7 @@ class TestDataflowStartYamlJobOperator:
         )
 
     @mock.patch(f"{DATAFLOW_PATH}.DataflowHook")
-    def test_execute(self, mock_hook, sync_operator):
+    def test_execute(self, mock_hook, sync_operator) -> None:
         sync_operator.execute(mock.MagicMock())
         mock_hook.assert_called_once_with(
             poll_sleep=sync_operator.poll_sleep,
@@ -581,7 +581,7 @@ class TestDataflowStartYamlJobOperator:
 
     @mock.patch(f"{DATAFLOW_PATH}.DataflowStartYamlJobOperator.defer")
     @mock.patch(f"{DATAFLOW_PATH}.DataflowHook")
-    def test_execute_with_deferrable_mode(self, mock_hook, mock_defer_method, deferrable_operator):
+    def test_execute_with_deferrable_mode(self, mock_hook, mock_defer_method, deferrable_operator) -> None:
         deferrable_operator.execute(mock.MagicMock())
         mock_hook.assert_called_once_with(
             poll_sleep=deferrable_operator.poll_sleep,
@@ -595,7 +595,7 @@ class TestDataflowStartYamlJobOperator:
 
     @mock.patch(f"{DATAFLOW_PATH}.DataflowStartYamlJobOperator.defer", autospec=True)
     @mock.patch(f"{DATAFLOW_PATH}.DataflowHook", autospec=True)
-    def test_deferrable_threads_cancel_on_kill_false_into_trigger(self, mock_hook, mock_defer_method):
+    def test_deferrable_threads_cancel_on_kill_false_into_trigger(self, mock_hook, mock_defer_method) -> None:
         """cancel_on_kill=False reaches the trigger, so a deferred kill leaves the job running."""
         operator = DataflowStartYamlJobOperator(
             task_id="start_dataflow_yaml_job_cancel_false",
@@ -613,7 +613,7 @@ class TestDataflowStartYamlJobOperator:
         assert mock_defer_method.call_args.kwargs["trigger"].cancel_on_kill is False
 
     @mock.patch(f"{DATAFLOW_PATH}.DataflowHook", autospec=True)
-    def test_on_kill_respects_cancel_on_kill_false(self, mock_hook, sync_operator):
+    def test_on_kill_respects_cancel_on_kill_false(self, mock_hook, sync_operator) -> None:
         sync_operator.cancel_on_kill = False
         sync_operator.job_id = "test-job-id"
 
@@ -623,7 +623,7 @@ class TestDataflowStartYamlJobOperator:
 
     @mock.patch(f"{DATAFLOW_PATH}.DataflowStartYamlJobOperator.defer", autospec=True)
     @mock.patch(f"{DATAFLOW_PATH}.DataflowHook", autospec=True)
-    def test_deferrable_threads_drain_pipeline_into_trigger(self, mock_hook, mock_defer_method):
+    def test_deferrable_threads_drain_pipeline_into_trigger(self, mock_hook, mock_defer_method) -> None:
         """drain_pipeline reaches the trigger so a killed deferred task drains instead of cancels."""
         operator = DataflowStartYamlJobOperator(
             task_id="start_dataflow_yaml_job_drain",
@@ -644,7 +644,7 @@ class TestDataflowStartYamlJobOperator:
         assert trigger.cancel_on_kill is True
 
     @mock.patch(f"{DATAFLOW_PATH}.DataflowHook")
-    def test_execute_complete_success(self, mock_hook, deferrable_operator):
+    def test_execute_complete_success(self, mock_hook, deferrable_operator) -> None:
         expected_result = {"id": JOB_ID}
         mock_context = {"task_instance": mock.MagicMock()}
         actual_result = deferrable_operator.execute_complete(
@@ -657,7 +657,7 @@ class TestDataflowStartYamlJobOperator:
         )
         assert actual_result == expected_result
 
-    def test_execute_complete_error_status_raises_exception(self, deferrable_operator):
+    def test_execute_complete_error_status_raises_exception(self, deferrable_operator) -> None:
         with pytest.raises(AirflowException, match="Job failed."):
             deferrable_operator.execute_complete(
                 context=None, event={"status": "error", "message": "Job failed."}
@@ -670,7 +670,7 @@ class TestDataflowStartYamlJobOperator:
 
 class TestDataflowStopJobOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dataflow.DataflowHook")
-    def test_exec_job_id(self, dataflow_mock):
+    def test_exec_job_id(self, dataflow_mock) -> None:
         self.dataflow = DataflowStopJobOperator(
             task_id=TASK_ID,
             project_id=TEST_PROJECT,
@@ -693,7 +693,7 @@ class TestDataflowStopJobOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.dataflow.DataflowHook")
-    def test_exec_job_name_prefix(self, dataflow_mock):
+    def test_exec_job_name_prefix(self, dataflow_mock) -> None:
         self.dataflow = DataflowStopJobOperator(
             task_id=TASK_ID,
             project_id=TEST_PROJECT,
@@ -738,7 +738,7 @@ class TestDataflowCreatePipelineOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.dataflow.DataflowHook")
-    def test_execute(self, mock_hook, create_operator):
+    def test_execute(self, mock_hook, create_operator) -> None:
         """
         Test that operator creates and calls the Dataflow Data Pipeline hook with the correct parameters
         """
@@ -752,7 +752,7 @@ class TestDataflowCreatePipelineOperator:
             project_id=TEST_PROJECT, body=TEST_PIPELINE_BODY, location=TEST_LOCATION
         )
 
-    def test_body_invalid(self, sdk_connection_not_found):
+    def test_body_invalid(self, sdk_connection_not_found) -> None:
         """
         Test that if the operator is not passed a Request Body, an AirflowException is raised
         """
@@ -766,7 +766,7 @@ class TestDataflowCreatePipelineOperator:
         with pytest.raises(AirflowException):
             DataflowCreatePipelineOperator(**init_kwargs).execute(mock.MagicMock())
 
-    def test_projectid_invalid(self):
+    def test_projectid_invalid(self) -> None:
         """
         Test that if the operator is not passed a Project ID, an AirflowException is raised
         """
@@ -780,7 +780,7 @@ class TestDataflowCreatePipelineOperator:
         with pytest.raises(AirflowException):
             DataflowCreatePipelineOperator(**init_kwargs).execute(mock.MagicMock())
 
-    def test_location_invalid(self):
+    def test_location_invalid(self) -> None:
         """
         Test that if the operator is not passed a location, an AirflowException is raised
         """
@@ -794,7 +794,7 @@ class TestDataflowCreatePipelineOperator:
         with pytest.raises(AirflowException):
             DataflowCreatePipelineOperator(**init_kwargs).execute(mock.MagicMock())
 
-    def test_response_invalid(self, sdk_connection_not_found):
+    def test_response_invalid(self, sdk_connection_not_found) -> None:
         """
         Test that if the Response Body contains an error message, an AirflowException is raised
         """
@@ -809,7 +809,7 @@ class TestDataflowCreatePipelineOperator:
             DataflowCreatePipelineOperator(**init_kwargs).execute(mock.MagicMock())
 
     @mock.patch("airflow.providers.google.cloud.operators.dataflow.DataflowHook")
-    def test_response_409(self, mock_hook, create_operator):
+    def test_response_409(self, mock_hook, create_operator) -> None:
         """
         Test that if the Pipeline already exists, the operator does not fail and retrieves existed Pipeline
         """
@@ -842,7 +842,7 @@ class TestDataflowRunPipelineOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.dataflow.DataflowHook")
-    def test_execute(self, data_pipeline_hook_mock, run_operator):
+    def test_execute(self, data_pipeline_hook_mock, run_operator) -> None:
         """
         Test Run Operator execute with correct parameters
         """
@@ -858,7 +858,7 @@ class TestDataflowRunPipelineOperator:
             location=TEST_LOCATION,
         )
 
-    def test_invalid_data_pipeline_name(self, sdk_connection_not_found):
+    def test_invalid_data_pipeline_name(self, sdk_connection_not_found) -> None:
         """
         Test that AirflowException is raised if Run Operator is not given a data pipeline name.
         """
@@ -872,7 +872,7 @@ class TestDataflowRunPipelineOperator:
         with pytest.raises(AirflowException):
             DataflowRunPipelineOperator(**init_kwargs).execute(mock.MagicMock())
 
-    def test_invalid_project_id(self, sdk_connection_not_found):
+    def test_invalid_project_id(self, sdk_connection_not_found) -> None:
         """
         Test that AirflowException is raised if Run Operator is not given a project ID.
         """
@@ -886,7 +886,7 @@ class TestDataflowRunPipelineOperator:
         with pytest.raises(AirflowException):
             DataflowRunPipelineOperator(**init_kwargs).execute(mock.MagicMock())
 
-    def test_invalid_location(self, sdk_connection_not_found):
+    def test_invalid_location(self, sdk_connection_not_found) -> None:
         """
         Test that AirflowException is raised if Run Operator is not given a location.
         """
@@ -900,7 +900,7 @@ class TestDataflowRunPipelineOperator:
         with pytest.raises(AirflowException):
             DataflowRunPipelineOperator(**init_kwargs).execute(mock.MagicMock())
 
-    def test_invalid_response(self):
+    def test_invalid_response(self) -> None:
         """
         Test that AirflowException is raised if Run Operator fails execution and returns error.
         """
@@ -917,7 +917,7 @@ class TestDataflowRunPipelineOperator:
             }
 
     @mock.patch("airflow.providers.google.cloud.operators.dataflow.DataflowHook")
-    def test_response_404(self, mock_hook, run_operator):
+    def test_response_404(self, mock_hook, run_operator) -> None:
         """
         Test that if the Pipeline does not exist, the operator raise AirflowException
         """
@@ -948,7 +948,7 @@ class TestDataflowDeletePipelineOperator:
 
     @mock.patch("airflow.providers.google.cloud.operators.dataflow.DataflowHook")
     # @mock.patch("airflow.providers.google.cloud.operators.dataflow.DataflowHook.delete_data_pipeline")
-    def test_execute(self, data_pipeline_hook_mock, run_operator):
+    def test_execute(self, data_pipeline_hook_mock, run_operator) -> None:
         """
         Test Delete Operator execute with correct parameters
         """
@@ -965,7 +965,7 @@ class TestDataflowDeletePipelineOperator:
             location=TEST_LOCATION,
         )
 
-    def test_invalid_data_pipeline_name(self, sdk_connection_not_found):
+    def test_invalid_data_pipeline_name(self, sdk_connection_not_found) -> None:
         """
         Test that AirflowException is raised if Delete Operator is not given a data pipeline name.
         """
@@ -979,7 +979,7 @@ class TestDataflowDeletePipelineOperator:
         with pytest.raises(AirflowException):
             DataflowDeletePipelineOperator(**init_kwargs).execute(mock.MagicMock())
 
-    def test_invalid_project_id(self, sdk_connection_not_found):
+    def test_invalid_project_id(self, sdk_connection_not_found) -> None:
         """
         Test that AirflowException is raised if Delete Operator is not given a project ID.
         """
@@ -993,7 +993,7 @@ class TestDataflowDeletePipelineOperator:
         with pytest.raises(AirflowException):
             DataflowDeletePipelineOperator(**init_kwargs).execute(mock.MagicMock())
 
-    def test_invalid_location(self, sdk_connection_not_found):
+    def test_invalid_location(self, sdk_connection_not_found) -> None:
         """
         Test that AirflowException is raised if Delete Operator is not given a location.
         """
@@ -1007,7 +1007,7 @@ class TestDataflowDeletePipelineOperator:
         with pytest.raises(AirflowException):
             DataflowDeletePipelineOperator(**init_kwargs).execute(mock.MagicMock())
 
-    def test_invalid_response(self, sdk_connection_not_found):
+    def test_invalid_response(self, sdk_connection_not_found) -> None:
         """
         Test that AirflowException is raised if Delete Operator fails execution and returns error.
         """

@@ -28,25 +28,25 @@ from airflow.providers.amazon.aws.executors.batch.utils import BatchJob
 
 
 class TestBatchSubmitJobResponseSchema:
-    def test_load_maps_camel_case_job_id_to_snake_case(self):
+    def test_load_maps_camel_case_job_id_to_snake_case(self) -> None:
         loaded = BatchSubmitJobResponseSchema().load({"jobId": "job-1"})
 
         assert loaded == {"job_id": "job-1"}
 
-    def test_load_ignores_fields_the_submit_job_api_adds(self):
+    def test_load_ignores_fields_the_submit_job_api_adds(self) -> None:
         loaded = BatchSubmitJobResponseSchema().load(
             {"jobId": "job-1", "jobName": "airflow-task", "jobArn": "arn:aws:batch:job-1"}
         )
 
         assert loaded == {"job_id": "job-1"}
 
-    def test_load_rejects_response_without_job_id(self):
+    def test_load_rejects_response_without_job_id(self) -> None:
         with pytest.raises(ValidationError) as excinfo:
             BatchSubmitJobResponseSchema().load({"jobName": "airflow-task"})
 
         assert "jobId" in excinfo.value.messages
 
-    def test_load_rejects_snake_case_job_id(self):
+    def test_load_rejects_snake_case_job_id(self) -> None:
         with pytest.raises(ValidationError) as excinfo:
             BatchSubmitJobResponseSchema().load({"job_id": "job-1"})
 
@@ -54,7 +54,7 @@ class TestBatchSubmitJobResponseSchema:
 
 
 class TestBatchJobDetailSchema:
-    def test_load_returns_batch_job_instead_of_dict(self):
+    def test_load_returns_batch_job_instead_of_dict(self) -> None:
         job = BatchJobDetailSchema().load({"jobId": "job-1", "status": "RUNNING", "statusReason": "started"})
 
         assert isinstance(job, BatchJob)
@@ -62,12 +62,12 @@ class TestBatchJobDetailSchema:
         assert job.status == "RUNNING"
         assert job.status_reason == "started"
 
-    def test_load_without_status_reason_leaves_it_unset(self):
+    def test_load_without_status_reason_leaves_it_unset(self) -> None:
         job = BatchJobDetailSchema().load({"jobId": "job-1", "status": "SUCCEEDED"})
 
         assert job.status_reason is None
 
-    def test_load_ignores_fields_the_describe_jobs_api_adds(self):
+    def test_load_ignores_fields_the_describe_jobs_api_adds(self) -> None:
         job = BatchJobDetailSchema().load(
             {"jobId": "job-1", "status": "FAILED", "jobQueue": "queue-1", "startedAt": 1700000000}
         )
@@ -82,7 +82,7 @@ class TestBatchJobDetailSchema:
             pytest.param({"jobId": "job-1"}, "status", id="without-status"),
         ],
     )
-    def test_load_rejects_detail_missing_a_required_field(self, payload, missing_key):
+    def test_load_rejects_detail_missing_a_required_field(self, payload, missing_key) -> None:
         with pytest.raises(ValidationError) as excinfo:
             BatchJobDetailSchema().load(payload)
 
@@ -90,7 +90,7 @@ class TestBatchJobDetailSchema:
 
 
 class TestBatchDescribeJobsResponseSchema:
-    def test_load_returns_a_batch_job_per_entry(self):
+    def test_load_returns_a_batch_job_per_entry(self) -> None:
         loaded = BatchDescribeJobsResponseSchema().load(
             {
                 "jobs": [
@@ -106,18 +106,18 @@ class TestBatchDescribeJobsResponseSchema:
         ]
         assert all(isinstance(job, BatchJob) for job in loaded["jobs"])
 
-    def test_load_accepts_an_empty_job_list(self):
+    def test_load_accepts_an_empty_job_list(self) -> None:
         loaded = BatchDescribeJobsResponseSchema().load({"jobs": []})
 
         assert loaded == {"jobs": []}
 
-    def test_load_rejects_response_without_jobs(self):
+    def test_load_rejects_response_without_jobs(self) -> None:
         with pytest.raises(ValidationError) as excinfo:
             BatchDescribeJobsResponseSchema().load({})
 
         assert "jobs" in excinfo.value.messages
 
-    def test_load_propagates_validation_error_from_a_nested_job(self):
+    def test_load_propagates_validation_error_from_a_nested_job(self) -> None:
         with pytest.raises(ValidationError) as excinfo:
             BatchDescribeJobsResponseSchema().load({"jobs": [{"jobId": "job-1"}]})
 

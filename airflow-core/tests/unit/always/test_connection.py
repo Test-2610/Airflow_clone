@@ -108,7 +108,7 @@ class TestConnection:
         self.patcher.stop()
 
     @conf_vars({("core", "fernet_key"): Fernet.generate_key().decode()})
-    def test_password_setter_sets_is_encrypted(self):
+    def test_password_setter_sets_is_encrypted(self) -> None:
         """Connection's ``set_password`` override must win over FernetFieldsMixin's."""
         crypto.get_fernet.cache_clear()
         test_connection = Connection(conn_type="postgres")
@@ -121,7 +121,7 @@ class TestConnection:
         assert test_connection._password != "foo"
 
     @conf_vars({("core", "fernet_key"): Fernet.generate_key().decode()})
-    def test_password_setter_noop_on_falsy_value(self):
+    def test_password_setter_noop_on_falsy_value(self) -> None:
         """Setting password to None/empty must not wipe an already-stored password."""
         crypto.get_fernet.cache_clear()
         test_connection = Connection(conn_type="postgres")
@@ -135,7 +135,7 @@ class TestConnection:
         assert test_connection.password == "secret"
 
     @conf_vars({("core", "fernet_key"): Fernet.generate_key().decode()})
-    def test_extra_setter_sets_is_extra_encrypted(self):
+    def test_extra_setter_sets_is_extra_encrypted(self) -> None:
         """Connection's ``set_extra`` override must win over FernetFieldsMixin's."""
         crypto.get_fernet.cache_clear()
         test_connection = Connection(conn_type="postgres")
@@ -148,7 +148,7 @@ class TestConnection:
         assert test_connection._extra != '{"k": "v"}'
 
     @conf_vars({("core", "fernet_key"): ""})
-    def test_connection_extra_no_encryption(self):
+    def test_connection_extra_no_encryption(self) -> None:
         """
         Tests extras on a new connection without encryption. The fernet key
         is set to a non-base64-encoded string and the extra is stored without
@@ -160,7 +160,7 @@ class TestConnection:
         assert test_connection.extra == '{"apache": "airflow"}'
 
     @conf_vars({("core", "fernet_key"): Fernet.generate_key().decode()})
-    def test_connection_extra_with_encryption(self):
+    def test_connection_extra_with_encryption(self) -> None:
         """
         Tests extras on a new connection with encryption.
         """
@@ -169,7 +169,7 @@ class TestConnection:
         assert test_connection.is_extra_encrypted
         assert test_connection.extra == '{"apache": "airflow"}'
 
-    def test_connection_extra_with_encryption_rotate_fernet_key(self):
+    def test_connection_extra_with_encryption_rotate_fernet_key(self) -> None:
         """
         Tests rotating encrypted extras.
         """
@@ -401,7 +401,7 @@ class TestConnection:
     ]
 
     @pytest.mark.parametrize("test_config", test_from_uri_params)
-    def test_connection_from_uri(self, test_config: UriTestCaseConfig):
+    def test_connection_from_uri(self, test_config: UriTestCaseConfig) -> None:
         connection = Connection(uri=test_config.test_uri)
         for conn_attr, expected_val in test_config.test_conn_attributes.items():
             assert getattr(connection, conn_attr) == expected_val
@@ -417,7 +417,7 @@ class TestConnection:
         self.mask_secret.assert_has_calls(expected_calls)
 
     @pytest.mark.parametrize("test_config", test_from_uri_params)
-    def test_connection_get_uri_from_uri(self, test_config: UriTestCaseConfig):
+    def test_connection_get_uri_from_uri(self, test_config: UriTestCaseConfig) -> None:
         """
         This test verifies that when we create a conn_1 from URI, and we generate a URI from that conn, that
         when we create a conn_2 from the generated URI, we get an equivalent conn.
@@ -438,7 +438,7 @@ class TestConnection:
         assert connection.extra_dejson == new_conn.extra_dejson
 
     @pytest.mark.parametrize("test_config", test_from_uri_params)
-    def test_connection_get_uri_from_conn(self, test_config: UriTestCaseConfig):
+    def test_connection_get_uri_from_conn(self, test_config: UriTestCaseConfig) -> None:
         """
         This test verifies that if we create conn_1 from attributes (rather than from URI), and we generate a
         URI, that when we create conn_2 from this URI, we get an equivalent conn.
@@ -573,7 +573,7 @@ class TestConnection:
             ),
         ],
     )
-    def test_connection_from_with_auth_info(self, uri, uri_parts):
+    def test_connection_from_with_auth_info(self, uri, uri_parts) -> None:
         connection = Connection(uri=uri)
 
         assert connection.conn_type == uri_parts.conn_type
@@ -591,7 +591,7 @@ class TestConnection:
             ('{"extra": "{\\"yo\\": \\"hi\\"}"}', '{"yo": "hi"}'),
         ],
     )
-    def test_from_json_extra(self, extra, expected):
+    def test_from_json_extra(self, extra, expected) -> None:
         """Json serialization should support extra stored as object _or_ as object string representation"""
         assert Connection.from_json(extra).extra == expected
 
@@ -603,7 +603,7 @@ class TestConnection:
             ('{"conn_type": "postgresql"}', "postgres"),
         ],
     )
-    def test_from_json_conn_type(self, val, expected):
+    def test_from_json_conn_type(self, val, expected) -> None:
         """Two conn_type normalizations are applied: replace - with _ and postgresql with postgres"""
         assert Connection.from_json(val).conn_type == expected
 
@@ -618,12 +618,12 @@ class TestConnection:
             ('{"port": null}', None),
         ],
     )
-    def test_from_json_port(self, val, expected):
+    def test_from_json_port(self, val, expected) -> None:
         """Two conn_type normalizations are applied: replace - with _ and postgresql with postgres"""
         assert Connection.from_json(val).port == expected
 
     @pytest.mark.parametrize("val", ['{"port": -1}', '{"port": 65536}', '{"port": 1.5}', '{"port": "1.5"}'])
-    def test_from_json_rejects_invalid_port(self, val):
+    def test_from_json_rejects_invalid_port(self, val) -> None:
         with pytest.raises(ValueError, match="port"):
             Connection.from_json(val)
 
@@ -635,7 +635,7 @@ class TestConnection:
             ("", None),  # this is a consequence of the password getter
         ],
     )
-    def test_from_json_special_characters(self, val, expected):
+    def test_from_json_special_characters(self, val, expected) -> None:
         """Two conn_type normalizations are applied: replace - with _ and postgresql with postgres"""
         json_val = json.dumps(dict(password=val))
         assert Connection.from_json(json_val).password == expected
@@ -647,7 +647,7 @@ class TestConnection:
         },
     )
     @mock.patch("airflow.sdk.execution_time.context._mask_connection_secrets")
-    def test_using_env_var(self, mock_mask_conn):
+    def test_using_env_var(self, mock_mask_conn) -> None:
         from airflow.providers.sqlite.hooks.sqlite import SqliteHook
 
         conn = SqliteHook.get_connection(conn_id="test_uri")
@@ -665,7 +665,7 @@ class TestConnection:
             "AIRFLOW_CONN_TEST_URI_NO_CREDS": "postgresql://ec2.compute.com/the_database",
         },
     )
-    def test_using_unix_socket_env_var(self):
+    def test_using_unix_socket_env_var(self) -> None:
         from airflow.providers.sqlite.hooks.sqlite import SqliteHook
 
         conn = SqliteHook.get_connection(conn_id="test_uri_no_creds")
@@ -675,7 +675,7 @@ class TestConnection:
         assert conn.password is None
         assert conn.port is None
 
-    def test_param_setup(self):
+    def test_param_setup(self) -> None:
         conn = Connection(
             conn_id="local_mysql",
             conn_type="mysql",
@@ -691,7 +691,7 @@ class TestConnection:
         assert conn.port is None
 
     @pytest.mark.db_test
-    def test_env_var_priority(self):
+    def test_env_var_priority(self) -> None:
         from airflow.providers.sqlite.hooks.sqlite import SqliteHook
 
         conn = SqliteHook.get_connection(conn_id="airflow_db")
@@ -717,7 +717,7 @@ class TestConnection:
             "AIRFLOW_CONN_TEST_URI_NO_CREDS": "postgresql://ec2.compute.com/the_database",
         },
     )
-    def test_dbapi_get_uri(self):
+    def test_dbapi_get_uri(self) -> None:
         conn = BaseHook.get_connection(conn_id="test_uri")
         hook = conn.get_hook()
 
@@ -742,7 +742,7 @@ class TestConnection:
             "AIRFLOW_CONN_TEST_URI_NO_CREDS": "postgresql://ec2.compute.com/the_database",
         },
     )
-    def test_dbapi_get_sqlalchemy_engine(self):
+    def test_dbapi_get_sqlalchemy_engine(self) -> None:
         conn = BaseHook.get_connection(conn_id="test_uri")
         hook = conn.get_hook()
         engine = hook.get_sqlalchemy_engine()
@@ -762,7 +762,7 @@ class TestConnection:
             "AIRFLOW_CONN_TEST_URI_NO_CREDS": "postgresql://ec2.compute.com/the_database",
         },
     )
-    def test_get_connections_env_var(self):
+    def test_get_connections_env_var(self) -> None:
         from airflow.providers.sqlite.hooks.sqlite import SqliteHook
 
         conns = SqliteHook.get_connection(conn_id="test_uri")
@@ -772,7 +772,7 @@ class TestConnection:
         assert conns.password == "password"
         assert conns.port == 5432
 
-    def test_connection_mixed(self):
+    def test_connection_mixed(self) -> None:
         with pytest.raises(
             AirflowException,
             match=re.escape(
@@ -783,7 +783,7 @@ class TestConnection:
             Connection(conn_id="TEST_ID", uri="mysql://", schema="AAA")
 
     @pytest.mark.db_test
-    def test_masking_from_db(self):
+    def test_masking_from_db(self) -> None:
         """Test secrets are masked when loaded directly from the DB"""
         from airflow.settings import Session
 
@@ -822,7 +822,7 @@ class TestConnection:
             "AIRFLOW_CONN_TEST_URI": "sqlite://",
         },
     )
-    def test_connection_test_success(self):
+    def test_connection_test_success(self) -> None:
         conn = Connection(conn_id="test_uri", conn_type="sqlite")
         res = conn.test_connection()
         assert res[0] is True
@@ -834,7 +834,7 @@ class TestConnection:
             "AIRFLOW_CONN_TEST_URI_NO_HOOK": "unknown://",
         },
     )
-    def test_connection_test_no_hook(self):
+    def test_connection_test_no_hook(self) -> None:
         conn = Connection(conn_id="test_uri_no_hook", conn_type="unknown")
         res = conn.test_connection()
         assert res[0] is False
@@ -846,21 +846,21 @@ class TestConnection:
             "AIRFLOW_CONN_TEST_URI_HOOK_METHOD_MISSING": "grpc://",
         },
     )
-    def test_connection_test_hook_method_missing(self):
+    def test_connection_test_hook_method_missing(self) -> None:
         conn = Connection(conn_id="test_uri_hook_method_missing", conn_type="grpc")
         res = conn.test_connection()
         assert res[0] is False
         assert res[1] == "Hook GrpcHook doesn't implement or inherit test_connection method"
 
-    def test_extra_warnings_non_json(self):
+    def test_extra_warnings_non_json(self) -> None:
         with pytest.raises(ValueError, match="non-JSON"):
             Connection(conn_id="test_extra", conn_type="none", extra="hi")
 
-    def test_extra_warnings_non_dict_json(self):
+    def test_extra_warnings_non_dict_json(self) -> None:
         with pytest.raises(ValueError, match="not parse as a dictionary"):
             Connection(conn_id="test_extra", conn_type="none", extra='"hi"')
 
-    def test_get_uri_no_conn_type(self):
+    def test_get_uri_no_conn_type(self) -> None:
         # no conn type --> scheme-relative URI
         assert Connection().get_uri() == "//"
         # with host, still works
@@ -902,7 +902,7 @@ class TestConnection:
             ),
         ],
     )
-    def test_as_json_from_connection(self, conn: Connection, expected_json, request):
+    def test_as_json_from_connection(self, conn: Connection, expected_json, request) -> None:
         conn = request.getfixturevalue(conn)
         result = conn.as_json()
         assert result == expected_json

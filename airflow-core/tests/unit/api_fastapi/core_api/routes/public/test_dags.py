@@ -325,7 +325,7 @@ class TestGetDags(TestDagEndpoint):
             for field, value in fields.items():
                 assert getattr(persisted[dag_id], field) == value
 
-    def test_get_dags_filter_is_scheduled_combines_with_paused(self, session, test_client):
+    def test_get_dags_filter_is_scheduled_combines_with_paused(self, session, test_client) -> None:
         self._update_and_assert_dag_fields(
             session,
             {
@@ -352,7 +352,7 @@ class TestGetDags(TestDagEndpoint):
             pytest.param({"limit": 100}, id="with-unrelated-parameter"),
         ],
     )
-    def test_get_dags_without_is_scheduled_returns_all_dags(self, test_client, query_params):
+    def test_get_dags_without_is_scheduled_returns_all_dags(self, test_client, query_params) -> None:
         query_params = {**query_params, "exclude_stale": False}
 
         response = test_client.get("/dags", params=query_params)
@@ -436,7 +436,7 @@ class TestGetDags(TestDagEndpoint):
         assert body["total_entries"] == 1
         assert [dag["dag_id"] for dag in body["dags"]] == [DAG1_ID]
 
-    def test_get_dags_filter_is_scheduled_true(self, session, test_client):
+    def test_get_dags_filter_is_scheduled_true(self, session, test_client) -> None:
         self._update_and_assert_dag_fields(
             session,
             {
@@ -456,7 +456,7 @@ class TestGetDags(TestDagEndpoint):
         assert body["total_entries"] == 1
         assert [dag["dag_id"] for dag in body["dags"]] == [DAG3_ID]
 
-    def test_get_dags_filter_is_scheduled_combines_with_asset_filter(self, session, test_client):
+    def test_get_dags_filter_is_scheduled_combines_with_asset_filter(self, session, test_client) -> None:
         self._create_asset_test_data(session)
         self._update_and_assert_dag_fields(
             session,
@@ -484,7 +484,7 @@ class TestGetDags(TestDagEndpoint):
         assert body["total_entries"] == 1
         assert [dag["dag_id"] for dag in body["dags"]] == [DAG3_ID]
 
-    def test_get_dags_filter_is_scheduled_preserves_total_when_paginated(self, session, test_client):
+    def test_get_dags_filter_is_scheduled_preserves_total_when_paginated(self, session, test_client) -> None:
         self._update_and_assert_dag_fields(
             session,
             {
@@ -504,17 +504,17 @@ class TestGetDags(TestDagEndpoint):
         assert body["total_entries"] == 2
         assert [dag["dag_id"] for dag in body["dags"]] == [DAG1_ID]
 
-    def test_get_dags_filter_is_scheduled_rejects_invalid_boolean(self, test_client):
+    def test_get_dags_filter_is_scheduled_rejects_invalid_boolean(self, test_client) -> None:
         response = test_client.get("/dags", params={"is_scheduled": "not-a-boolean"})
 
         assert response.status_code == 422
 
-    def test_get_dags_filter_is_scheduled_response_401(self, unauthenticated_test_client):
+    def test_get_dags_filter_is_scheduled_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/dags", params={"is_scheduled": False})
 
         assert response.status_code == 401
 
-    def test_get_dags_filter_is_scheduled_response_403(self, unauthorized_test_client):
+    def test_get_dags_filter_is_scheduled_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/dags", params={"is_scheduled": False})
 
         assert response.status_code == 403
@@ -699,7 +699,7 @@ class TestGetDags(TestDagEndpoint):
             ({"has_asset_schedule": False, "asset_dependency": "test_asset"}, 0, []),
         ],
     )
-    def test_get_dags(self, test_client, query_params, expected_total_entries, expected_ids, session):
+    def test_get_dags(self, test_client, query_params, expected_total_entries, expected_ids, session) -> None:
         # Only create asset test data for asset-related tests to avoid affecting other tests
         if any(param in query_params for param in ["has_asset_schedule", "asset_dependency"]):
             self._create_asset_test_data(session)
@@ -776,7 +776,7 @@ class TestGetDags(TestDagEndpoint):
         assert [dag["dag_id"] for dag in body["dags"]] == [DAG1_ID, DAG2_ID]
 
     @pytest.mark.parametrize("order_by", ["state", "start_date", "-state"])
-    def test_rejects_sort_by_dag_run_column_names(self, test_client, order_by):
+    def test_rejects_sort_by_dag_run_column_names(self, test_client, order_by) -> None:
         # #44345 moved these two behind `last_run_state` and `last_run_start_date` in `to_replace`
         # but left the DagRun column names in the allowed list, so the spec advertised them and
         # sorting by either raised AttributeError on DagModel.
@@ -810,7 +810,7 @@ class TestGetDags(TestDagEndpoint):
         assert body["total_entries"] == expected_total_entries
         assert sorted([dag["dag_id"] for dag in body["dags"]]) == sorted(expected_ids)
 
-    def test_get_dags_filter_non_favorites(self, session, test_client):
+    def test_get_dags_filter_non_favorites(self, session, test_client) -> None:
         """Test filtering DAGs by is_favorite=false."""
         # Mark DAG1 as favorite
         session.add(DagFavorite(user_id="test", dag_id=DAG1_ID))
@@ -825,11 +825,11 @@ class TestGetDags(TestDagEndpoint):
         assert body["total_entries"] == 1
         assert [dag["dag_id"] for dag in body["dags"]] == [DAG2_ID]
 
-    def test_get_dags_should_response_401(self, unauthenticated_test_client):
+    def test_get_dags_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/dags")
         assert response.status_code == 401
 
-    def test_get_dags_should_response_403(self, unauthorized_test_client):
+    def test_get_dags_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/dags")
         assert response.status_code == 403
 
@@ -851,7 +851,7 @@ class TestGetDags(TestDagEndpoint):
         assert body["total_entries"] == 1
         assert [dag["dag_id"] for dag in body["dags"]] == expected_ids
 
-    def test_get_dags_no_n_plus_one_queries(self, session, test_client):
+    def test_get_dags_no_n_plus_one_queries(self, session, test_client) -> None:
         """Test that fetching DAGs with tags doesn't trigger n+1 queries."""
         num_dags = 5
         for i in range(num_dags):
@@ -916,7 +916,7 @@ class TestGetDags(TestDagEndpoint):
             f"({first_query_count} → {second_query_count}), suggesting n+1 queries for tags"
         )
 
-    def test_get_dags_should_not_query_on_event_loop(self, test_client, event_loop_queries):
+    def test_get_dags_should_not_query_on_event_loop(self, test_client, event_loop_queries) -> None:
         """Nothing is queried while the response is serialized on the event loop."""
         response = test_client.get("/dags")
         assert response.status_code == 200
@@ -1048,7 +1048,7 @@ class TestPatchDag(TestDagEndpoint):
         assert dag_model.is_paused is is_paused
         assert dag_model.is_draining is is_draining
 
-    def test_patch_dag_rejects_multiple_state_fields(self, test_client):
+    def test_patch_dag_rejects_multiple_state_fields(self, test_client) -> None:
         response = test_client.patch(
             f"/dags/{DAG1_ID}",
             json={"is_paused": False, "scheduling_state": DagSchedulingState.DRAINING},
@@ -1075,16 +1075,16 @@ class TestPatchDag(TestDagEndpoint):
         assert response.json()["scheduling_state"] == expected_state
 
     @pytest.mark.parametrize("field", ["is_paused", "scheduling_state"])
-    def test_patch_dag_rejects_null_state(self, test_client, field):
+    def test_patch_dag_rejects_null_state(self, test_client, field) -> None:
         response = test_client.patch(f"/dags/{DAG1_ID}", json={field: None})
 
         assert response.status_code == 422
 
-    def test_patch_dag_should_response_401(self, unauthenticated_test_client):
+    def test_patch_dag_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.patch(f"/dags/{DAG1_ID}", json={"is_paused": True})
         assert response.status_code == 401
 
-    def test_patch_dag_should_response_403(self, unauthorized_test_client):
+    def test_patch_dag_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.patch(f"/dags/{DAG1_ID}", json={"is_paused": True})
         assert response.status_code == 403
 
@@ -1092,7 +1092,7 @@ class TestPatchDag(TestDagEndpoint):
         "is_paused_value",
         [True, False],
     )
-    def test_patch_dag_audit_log_payload(self, test_client, is_paused_value, session):
+    def test_patch_dag_audit_log_payload(self, test_client, is_paused_value, session) -> None:
         """Test that audit log payload correctly reflects the is_paused value."""
         response = test_client.patch(f"/dags/{DAG1_ID}", json={"is_paused": is_paused_value})
         assert response.status_code == 200
@@ -1104,7 +1104,7 @@ class TestPatchDag(TestDagEndpoint):
         )
 
     @_ALWAYS_RESERIALIZE
-    def test_patch_dag_with_deadline(self, dag_maker, test_client, session):
+    def test_patch_dag_with_deadline(self, dag_maker, test_client, session) -> None:
         deadline_dag_id = "test_patch_deadline_dag"
         with dag_maker(
             deadline_dag_id,
@@ -1189,7 +1189,7 @@ class TestPatchDags(TestDagEndpoint):
             assert paused_dag_ids == set(expected_paused_ids)
             check_last_log(session, dag_id=None, event="patch_dags", logical_date=None)
 
-    def test_patch_dags_should_not_query_tags_on_event_loop(self, test_client, event_loop_queries):
+    def test_patch_dags_should_not_query_tags_on_event_loop(self, test_client, event_loop_queries) -> None:
         """Nothing is queried while the response is serialized on the event loop."""
         response = test_client.patch("/dags", json={"is_paused": True}, params={"dag_id_pattern": "~"})
         assert response.status_code == 200
@@ -1244,7 +1244,7 @@ class TestPatchDags(TestDagEndpoint):
         paused_dag_ids = {dag["dag_id"] for dag in resp_body["dags"] if dag["is_paused"]}
         assert paused_dag_ids == set(expected_paused_ids)
 
-    def test_patch_dags_updates_all_beyond_limit(self, test_client, session):
+    def test_patch_dags_updates_all_beyond_limit(self, test_client, session) -> None:
         response = test_client.patch(
             "/dags",
             json={"is_paused": True},
@@ -1264,7 +1264,7 @@ class TestPatchDags(TestDagEndpoint):
             (DagSchedulingState.PAUSED, {DAG1_ID: DagSchedulingState.PAUSED}),
         ],
     )
-    def test_patch_dags_scheduling_state(self, test_client, requested_state, expected_states):
+    def test_patch_dags_scheduling_state(self, test_client, requested_state, expected_states) -> None:
         response = test_client.patch(
             "/dags",
             json={"scheduling_state": requested_state},
@@ -1274,7 +1274,7 @@ class TestPatchDags(TestDagEndpoint):
         assert response.status_code == 200
         assert {dag["dag_id"]: dag["scheduling_state"] for dag in response.json()["dags"]} == expected_states
 
-    def test_patch_dags_rejects_update_mask_for_other_state_field(self, test_client):
+    def test_patch_dags_rejects_update_mask_for_other_state_field(self, test_client) -> None:
         response = test_client.patch(
             "/dags",
             json={"scheduling_state": DagSchedulingState.DRAINING},
@@ -1295,16 +1295,16 @@ class TestPatchDags(TestDagEndpoint):
 
         assert {dag["dag_id"] for dag in body["dags"]} == {DAG1_ID, DAG2_ID}
 
-    def test_patch_dags_should_response_401(self, unauthenticated_test_client):
+    def test_patch_dags_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.patch("/dags", json={"is_paused": True})
         assert response.status_code == 401
 
-    def test_patch_dags_should_response_403(self, unauthorized_test_client):
+    def test_patch_dags_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.patch("/dags", json={"is_paused": True})
         assert response.status_code == 403
 
     @_ALWAYS_RESERIALIZE
-    def test_patch_dags_includes_dag_with_deadline(self, dag_maker, test_client, session):
+    def test_patch_dags_includes_dag_with_deadline(self, dag_maker, test_client, session) -> None:
         deadline_dag_id = "test_bulk_patch_deadline"
         with dag_maker(
             deadline_dag_id,
@@ -1331,7 +1331,7 @@ class TestPatchDags(TestDagEndpoint):
 class TestBulkDags(TestDagEndpoint):
     """Unit tests for bulk pause/resume/drain of Dags."""
 
-    def test_bulk_update_pauses_dags(self, test_client, session):
+    def test_bulk_update_pauses_dags(self, test_client, session) -> None:
         response = test_client.patch(
             "/dags/bulk",
             json={
@@ -1355,7 +1355,7 @@ class TestBulkDags(TestDagEndpoint):
         assert session.scalar(select(DagModel.is_paused).where(DagModel.dag_id == DAG2_ID)) is True
         check_last_log(session, dag_id=None, event="bulk_dags", logical_date=None)
 
-    def test_bulk_update_drains_dags(self, test_client, session):
+    def test_bulk_update_drains_dags(self, test_client, session) -> None:
         response = test_client.patch(
             "/dags/bulk",
             json={
@@ -1377,7 +1377,7 @@ class TestBulkDags(TestDagEndpoint):
         assert dag.is_paused is False
         assert dag.is_draining is True
 
-    def test_bulk_update_unpauses_paused_and_draining_dags(self, test_client, session):
+    def test_bulk_update_unpauses_paused_and_draining_dags(self, test_client, session) -> None:
         session.execute(update(DagModel).where(DagModel.dag_id == DAG1_ID).values(is_paused=True))
         session.execute(update(DagModel).where(DagModel.dag_id == DAG2_ID).values(is_draining=True))
         session.commit()
@@ -1404,7 +1404,7 @@ class TestBulkDags(TestDagEndpoint):
             assert dag.is_paused is False
             assert dag.is_draining is False
 
-    def test_bulk_update_accepts_legacy_is_paused(self, test_client, session):
+    def test_bulk_update_accepts_legacy_is_paused(self, test_client, session) -> None:
         response = test_client.patch(
             "/dags/bulk",
             json={"actions": [{"action": "update", "entities": [{"dag_id": DAG1_ID, "is_paused": True}]}]},
@@ -1413,7 +1413,7 @@ class TestBulkDags(TestDagEndpoint):
         session.expire_all()
         assert session.scalar(select(DagModel.is_paused).where(DagModel.dag_id == DAG1_ID)) is True
 
-    def test_bulk_update_not_found_fails(self, test_client, session):
+    def test_bulk_update_not_found_fails(self, test_client, session) -> None:
         """FAIL semantics: an unknown dag_id fails the whole action and nothing is updated."""
         response = test_client.patch(
             "/dags/bulk",
@@ -1439,7 +1439,7 @@ class TestBulkDags(TestDagEndpoint):
         session.expire_all()
         assert session.scalar(select(DagModel.is_paused).where(DagModel.dag_id == DAG1_ID)) is False
 
-    def test_bulk_update_not_found_skip(self, test_client, session):
+    def test_bulk_update_not_found_skip(self, test_client, session) -> None:
         response = test_client.patch(
             "/dags/bulk",
             json={
@@ -1461,7 +1461,7 @@ class TestBulkDags(TestDagEndpoint):
         assert body["update"]["errors"] == []
 
     @pytest.mark.parametrize("action", ["create", "delete"])
-    def test_bulk_create_and_delete_not_supported(self, test_client, action):
+    def test_bulk_create_and_delete_not_supported(self, test_client, action) -> None:
         entity = (
             {"dag_id": DAG1_ID, "scheduling_state": DagSchedulingState.PAUSED}
             if action == "create"
@@ -1476,21 +1476,21 @@ class TestBulkDags(TestDagEndpoint):
         assert body[action]["success"] == []
         assert body[action]["errors"][0]["status_code"] == 405
 
-    def test_bulk_update_should_response_401(self, unauthenticated_test_client):
+    def test_bulk_update_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.patch(
             "/dags/bulk",
             json={"actions": [{"action": "update", "entities": [{"dag_id": DAG1_ID, "is_paused": True}]}]},
         )
         assert response.status_code == 401
 
-    def test_bulk_update_should_response_403(self, unauthorized_test_client):
+    def test_bulk_update_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.patch(
             "/dags/bulk",
             json={"actions": [{"action": "update", "entities": [{"dag_id": DAG1_ID, "is_paused": True}]}]},
         )
         assert response.status_code == 403
 
-    def test_bulk_update_rejects_unauthorized_dag_ids(self, test_client, session):
+    def test_bulk_update_rejects_unauthorized_dag_ids(self, test_client, session) -> None:
         """A 403 if any entity references a Dag the user can't access; nothing is updated."""
         restricted_bundle = DagBundleModel(name="restricted-bundle-bulk")
         restricted_team = Team(name="restricted-team-bulk")
@@ -1559,15 +1559,15 @@ class TestFavoriteDag(TestDagEndpoint):
             assert result is not None if expected_exist_in_favorites else result is None
             check_last_log(session, dag_id=dag_id, event="favorite_dag", logical_date=None)
 
-    def test_favorite_dag_should_response_401(self, unauthenticated_test_client):
+    def test_favorite_dag_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.post(f"/dags/{DAG1_ID}/favorite")
         assert response.status_code == 401
 
-    def test_favorite_dag_should_response_403(self, unauthorized_test_client):
+    def test_favorite_dag_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.post(f"/dags/{DAG1_ID}/favorite")
         assert response.status_code == 403
 
-    def test_favoriting_already_favorited_dag_returns_409(self, test_client):
+    def test_favoriting_already_favorited_dag_returns_409(self, test_client) -> None:
         response = test_client.post(f"/dags/{DAG1_ID}/favorite")
         assert response.status_code == 204
 
@@ -1575,7 +1575,7 @@ class TestFavoriteDag(TestDagEndpoint):
         assert response.status_code == 409
         assert response.json()["detail"] == "Dag is already marked as favorite"
 
-    def test_favorite_dag_existence_check_is_bounded(self, test_client):
+    def test_favorite_dag_existence_check_is_bounded(self, test_client) -> None:
         """The existing-favorite existence probe must ask the DB for one row."""
         with capture_orm_selects("dag_favorite") as statements:
             response = test_client.post(f"/dags/{DAG1_ID}/favorite")
@@ -1615,19 +1615,19 @@ class TestUnfavoriteDag(TestDagEndpoint):
             assert result is not None if expected_exist_in_favorites else result is None
             check_last_log(session, dag_id=dag_id, event="unfavorite_dag", logical_date=None)
 
-    def test_unfavorite_dag_should_response_401(self, unauthenticated_test_client):
+    def test_unfavorite_dag_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.post(f"/dags/{DAG1_ID}/unfavorite")
         assert response.status_code == 401
 
-    def test_unfavorite_dag_should_response_403(self, unauthorized_test_client):
+    def test_unfavorite_dag_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.post(f"/dags/{DAG1_ID}/unfavorite")
         assert response.status_code == 403
 
-    def test_unfavoriting_dag_that_is_not_favorite_returns_409(self, test_client):
+    def test_unfavoriting_dag_that_is_not_favorite_returns_409(self, test_client) -> None:
         response = test_client.post(f"/dags/{DAG1_ID}/unfavorite")
         assert response.status_code == 409
 
-    def test_unfavorite_dag_existence_check_is_bounded(self, test_client, session):
+    def test_unfavorite_dag_existence_check_is_bounded(self, test_client, session) -> None:
         """The existing-favorite existence probe must ask the DB for one row."""
         session.execute(insert(DagFavorite).values(dag_id=DAG1_ID, user_id="test"))
         session.commit()
@@ -1760,15 +1760,15 @@ class TestDagDetails(TestDagEndpoint):
         }
         assert res_json == expected
 
-    def test_dag_details_should_response_401(self, unauthenticated_test_client):
+    def test_dag_details_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(f"/dags/{DAG1_ID}/details")
         assert response.status_code == 401
 
-    def test_dag_details_should_response_403(self, unauthorized_test_client):
+    def test_dag_details_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(f"/dags/{DAG1_ID}/details")
         assert response.status_code == 403
 
-    def test_dag_details_includes_is_favorite_field(self, session, test_client):
+    def test_dag_details_includes_is_favorite_field(self, session, test_client) -> None:
         """Test that DAG details include the is_favorite field."""
         # Mark DAG2 as favorite
         session.add(DagFavorite(user_id="test", dag_id=DAG2_ID))
@@ -1833,7 +1833,7 @@ class TestDagDetails(TestDagEndpoint):
         session.expire_all()
         assert session.get(DagModel, DAG2_ID).asset_expression["all"][1]["asset"]["name"] == "secret"
 
-    def test_dag_details_serves_legacy_asset_expression_as_null(self, session, test_client):
+    def test_dag_details_serves_legacy_asset_expression_as_null(self, session, test_client) -> None:
         """A pre-3.0 dataset-format ``asset_expression`` that the typed model cannot describe is
         served as ``null`` instead of 500ing the endpoint (handled by ``MaybeAssetExpression``)."""
         dag_model = session.get(DagModel, DAG2_ID)
@@ -1846,7 +1846,7 @@ class TestDagDetails(TestDagEndpoint):
         assert response.status_code == 200
         assert response.json()["asset_expression"] is None
 
-    def test_dag_details_includes_active_runs_count(self, session, test_client):
+    def test_dag_details_includes_active_runs_count(self, session, test_client) -> None:
         """Test that DAG details include the active_runs_count field."""
         # Create running and queued DAG runs for DAG2
         session.add(
@@ -1903,13 +1903,13 @@ class TestDagDetails(TestDagEndpoint):
         assert isinstance(body["active_runs_count"], int)
         assert body["active_runs_count"] == 0
 
-    def test_dag_details_team_name_none_without_multi_team(self, test_client):
+    def test_dag_details_team_name_none_without_multi_team(self, test_client) -> None:
         """Without multi-team enabled, ``team_name`` stays ``None`` and no lookup happens."""
         response = test_client.get(f"/dags/{DAG1_ID}/details")
         assert response.status_code == 200
         assert response.json()["team_name"] is None
 
-    def test_dag_details_should_not_query_on_event_loop(self, test_client, event_loop_queries):
+    def test_dag_details_should_not_query_on_event_loop(self, test_client, event_loop_queries) -> None:
         """Regression for #74239: the latest Dag version must not be queried during serialization."""
         response = test_client.get(f"/dags/{DAG2_ID}/details")
         assert response.status_code == 200
@@ -1917,7 +1917,7 @@ class TestDagDetails(TestDagEndpoint):
         assert event_loop_queries == []
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_dag_details_includes_team_name(self, session, test_client):
+    def test_dag_details_includes_team_name(self, session, test_client) -> None:
         original_bundle_name = session.scalar(select(DagModel.bundle_name).where(DagModel.dag_id == DAG1_ID))
         bundle = DagBundleModel(name="team-bundle-details")
         bundle.teams.append(Team(name="team-details"))
@@ -1941,7 +1941,7 @@ class TestDagDetails(TestDagEndpoint):
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
     @_ALWAYS_RESERIALIZE
-    def test_dag_details_with_deadline(self, dag_maker, test_client, session):
+    def test_dag_details_with_deadline(self, dag_maker, test_client, session) -> None:
         deadline_dag_id = "test_details_deadline"
         with dag_maker(
             deadline_dag_id,
@@ -1966,7 +1966,7 @@ class TestDagDetails(TestDagEndpoint):
     )
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
     @_ALWAYS_RESERIALIZE
-    def test_dag_details_returns_dag_timezone(self, dag_maker, test_client, tz, expected):
+    def test_dag_details_returns_dag_timezone(self, dag_maker, test_client, tz, expected) -> None:
         with dag_maker("test_details_timezone", schedule=None, start_date=datetime(2021, 6, 15, tzinfo=tz)):
             EmptyOperator(task_id="task1")
         dag_maker.sync_dagbag_to_db()
@@ -2043,7 +2043,7 @@ class TestGetDag(TestDagEndpoint):
         }
         assert res_json == expected
 
-    def test_get_dag_tags_sorted_alphabetically(self, session, test_client, dag_maker):
+    def test_get_dag_tags_sorted_alphabetically(self, session, test_client, dag_maker) -> None:
         """Test that tags are returned in alphabetical order for a single DAG."""
         dag_id = "test_dag_single_sorted_tags"
 
@@ -2070,16 +2070,16 @@ class TestGetDag(TestDagEndpoint):
         expected_sorted_tags = sorted(tag_names)
         assert tag_names_in_response == expected_sorted_tags
 
-    def test_get_dag_should_response_401(self, unauthenticated_test_client):
+    def test_get_dag_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(f"/dags/{DAG1_ID}")
         assert response.status_code == 401
 
-    def test_get_dag_should_response_403(self, unauthorized_test_client):
+    def test_get_dag_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(f"/dags/{DAG1_ID}")
         assert response.status_code == 403
 
     @_ALWAYS_RESERIALIZE
-    def test_get_dag_with_deadline(self, dag_maker, test_client, session):
+    def test_get_dag_with_deadline(self, dag_maker, test_client, session) -> None:
         deadline_dag_id = "test_get_deadline_dag"
         with dag_maker(
             deadline_dag_id,
@@ -2188,7 +2188,7 @@ class TestDeleteDAG(TestDagEndpoint):
             check_last_log(session, dag_id=dag_id, event="delete_dag", logical_date=None)
 
     @_ALWAYS_RESERIALIZE
-    def test_delete_dag_with_deadline(self, dag_maker, test_client, session):
+    def test_delete_dag_with_deadline(self, dag_maker, test_client, session) -> None:
         """Deleting a DAG with deadline alerts succeeds without FK constraint errors."""
         deadline_dag_id = "test_delete_deadline_dag"
         with dag_maker(
@@ -2211,10 +2211,10 @@ class TestDeleteDAG(TestDagEndpoint):
         assert details_response.status_code == 404
         assert _count_deadline_alerts(session, deadline_dag_id) == 0
 
-    def test_delete_dag_should_response_401(self, unauthenticated_test_client):
+    def test_delete_dag_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.delete(f"{API_PREFIX}/{DAG1_ID}")
         assert response.status_code == 401
 
-    def test_delete_dag_should_response_403(self, unauthorized_test_client):
+    def test_delete_dag_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.delete(f"{API_PREFIX}/{DAG1_ID}")
         assert response.status_code == 403

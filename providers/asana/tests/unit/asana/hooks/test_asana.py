@@ -31,7 +31,7 @@ class TestAsanaHook:
     Tests for AsanaHook Asana client retrieval
     """
 
-    def test_asana_client_retrieved(self):
+    def test_asana_client_retrieved(self) -> None:
         """
         Test that we successfully retrieve an Asana client given a Connection with complete information.
         :return: None
@@ -43,7 +43,7 @@ class TestAsanaHook:
         client = hook.get_conn()
         assert isinstance(client, ApiClient)
 
-    def test_missing_password_raises(self):
+    def test_missing_password_raises(self) -> None:
         """
         Test that the Asana hook raises an exception if password not provided in connection.
         :return: None
@@ -53,7 +53,7 @@ class TestAsanaHook:
         with pytest.raises(ValueError, match="password"):
             hook.get_conn()
 
-    def test_merge_create_task_parameters_default_project(self):
+    def test_merge_create_task_parameters_default_project(self) -> None:
         """
         Test that merge_create_task_parameters correctly merges the default and method parameters when we
         do not override the default project.
@@ -65,7 +65,7 @@ class TestAsanaHook:
         expected_merged_params = {"name": "test", "projects": ["1"]}
         assert hook._merge_create_task_parameters("test", {}) == expected_merged_params
 
-    def test_merge_create_task_parameters_specified_project(self):
+    def test_merge_create_task_parameters_specified_project(self) -> None:
         """
         Test that merge_create_task_parameters correctly merges the default and method parameters when we
         override the default project.
@@ -77,7 +77,7 @@ class TestAsanaHook:
         expected_merged_params = {"name": "test", "projects": ["1", "2"]}
         assert hook._merge_create_task_parameters("test", {"projects": ["1", "2"]}) == expected_merged_params
 
-    def test_merge_create_task_parameters_specified_workspace(self):
+    def test_merge_create_task_parameters_specified_workspace(self) -> None:
         """
         Test that merge_create_task_parameters correctly merges the default and method parameters when we
         do not override the default workspace.
@@ -89,7 +89,7 @@ class TestAsanaHook:
         expected_merged_params = {"name": "test", "workspace": "1"}
         assert hook._merge_create_task_parameters("test", {}) == expected_merged_params
 
-    def test_merge_create_task_parameters_default_project_overrides_default_workspace(self):
+    def test_merge_create_task_parameters_default_project_overrides_default_workspace(self) -> None:
         """
         Test that merge_create_task_parameters uses the default project over the default workspace
         if it is available
@@ -105,7 +105,7 @@ class TestAsanaHook:
         expected_merged_params = {"name": "test", "projects": ["1"]}
         assert hook._merge_create_task_parameters("test", {}) == expected_merged_params
 
-    def test_merge_create_task_parameters_specified_project_overrides_default_workspace(self):
+    def test_merge_create_task_parameters_specified_project_overrides_default_workspace(self) -> None:
         """
         Test that merge_create_task_parameters uses the method parameter project over the default workspace
         if it is available
@@ -121,7 +121,7 @@ class TestAsanaHook:
         expected_merged_params = {"name": "test", "projects": ["2"]}
         assert hook._merge_create_task_parameters("test", {"projects": ["2"]}) == expected_merged_params
 
-    def test_merge_find_task_parameters_default_project(self):
+    def test_merge_find_task_parameters_default_project(self) -> None:
         """
         Test that merge_find_task_parameters correctly merges the default and method parameters when we
         do not override the default project.
@@ -133,7 +133,7 @@ class TestAsanaHook:
         expected_merged_params = {"project": "1"}
         assert hook._merge_find_task_parameters({}) == expected_merged_params
 
-    def test_merge_find_task_parameters_specified_project(self):
+    def test_merge_find_task_parameters_specified_project(self) -> None:
         """
         Test that merge_find_task_parameters correctly merges the default and method parameters when we
         do override the default project.
@@ -145,7 +145,7 @@ class TestAsanaHook:
         expected_merged_params = {"project": "2"}
         assert hook._merge_find_task_parameters({"project": "2"}) == expected_merged_params
 
-    def test_merge_find_task_parameters_default_workspace(self):
+    def test_merge_find_task_parameters_default_workspace(self) -> None:
         """
         Test that merge_find_task_parameters correctly merges the default and method parameters when we
         do not override the default workspace.
@@ -157,7 +157,7 @@ class TestAsanaHook:
         expected_merged_params = {"workspace": "1", "assignee": "1"}
         assert hook._merge_find_task_parameters({"assignee": "1"}) == expected_merged_params
 
-    def test_merge_find_task_parameters_specified_workspace(self):
+    def test_merge_find_task_parameters_specified_workspace(self) -> None:
         """
         Test that merge_find_task_parameters correctly merges the default and method parameters when we
         do override the default workspace.
@@ -169,7 +169,7 @@ class TestAsanaHook:
         expected_merged_params = {"workspace": "2", "assignee": "1"}
         assert hook._merge_find_task_parameters({"workspace": "2", "assignee": "1"}) == expected_merged_params
 
-    def test_merge_find_task_parameters_default_project_overrides_workspace(self):
+    def test_merge_find_task_parameters_default_project_overrides_workspace(self) -> None:
         """
         Test that merge_find_task_parameters uses the default project over the workspace if it is available
         :return: None
@@ -184,7 +184,7 @@ class TestAsanaHook:
         expected_merged_params = {"project": "1"}
         assert hook._merge_find_task_parameters({}) == expected_merged_params
 
-    def test_merge_find_task_parameters_specified_project_overrides_workspace(self):
+    def test_merge_find_task_parameters_specified_project_overrides_workspace(self) -> None:
         """
         Test that merge_find_task_parameters uses the method parameter project over the default workspace
         if it is available
@@ -200,7 +200,7 @@ class TestAsanaHook:
         expected_merged_params = {"project": "2"}
         assert hook._merge_find_task_parameters({"project": "2"}) == expected_merged_params
 
-    def test_merge_project_parameters(self):
+    def test_merge_project_parameters(self) -> None:
         """
         Tests that default workspace is used if not overridden
         :return:
@@ -211,7 +211,7 @@ class TestAsanaHook:
         expected_merged_params = {"workspace": "1", "name": "name"}
         assert hook._merge_project_parameters({"name": "name"}) == expected_merged_params
 
-    def test_merge_project_parameters_override(self):
+    def test_merge_project_parameters_override(self) -> None:
         """
         Tests that default workspace is successfully overridden
         :return:
@@ -232,13 +232,13 @@ class TestAsanaHook:
             pytest.param("a://?workspace=abc&project=abc", id="no-prefix"),
         ],
     )
-    def test_backcompat_prefix_works(self, uri):
+    def test_backcompat_prefix_works(self, uri) -> None:
         with patch.dict(os.environ, {"AIRFLOW_CONN_MY_CONN": uri}):
             hook = AsanaHook("my_conn")
             assert hook.workspace == "abc"
             assert hook.project == "abc"
 
-    def test_backcompat_prefix_both_prefers_short(self):
+    def test_backcompat_prefix_both_prefers_short(self) -> None:
         with patch.dict(
             os.environ,
             {"AIRFLOW_CONN_MY_CONN": "a://?workspace=non-prefixed&extra__asana__workspace=prefixed"},

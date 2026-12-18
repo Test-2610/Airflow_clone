@@ -69,7 +69,7 @@ class TestSqlToSlackWebhookOperator:
             ),
         ],
     )
-    def test_rendering_and_message_execution(self, slack_op_kwargs, hook_extra_kwargs, mocked_hook):
+    def test_rendering_and_message_execution(self, slack_op_kwargs, hook_extra_kwargs, mocked_hook) -> None:
         mock_dbapi_hook = mock.Mock()
 
         test_df = pd.DataFrame({"a": "1", "b": "2"}, index=[0, 1])
@@ -100,7 +100,7 @@ class TestSqlToSlackWebhookOperator:
             channel="#test",
         )
 
-    def test_rendering_and_message_execution_with_slack_hook(self, mocked_hook):
+    def test_rendering_and_message_execution_with_slack_hook(self, mocked_hook) -> None:
         mock_dbapi_hook = mock.Mock()
 
         test_df = pd.DataFrame({"a": "1", "b": "2"}, index=[0, 1])
@@ -133,7 +133,7 @@ class TestSqlToSlackWebhookOperator:
             channel="#test",
         )
 
-    def test_second_render_leaves_already_rendered_fields_alone(self, mocked_hook):
+    def test_second_render_leaves_already_rendered_fields_alone(self, mocked_hook) -> None:
         """The second render pass must touch only ``slack_message``.
 
         The first pass renders every other templated field; re-rendering them afterwards would feed
@@ -162,7 +162,7 @@ class TestSqlToSlackWebhookOperator:
         sql_to_slack_operator.execute(context)
         assert sql_to_slack_operator.sql == "SELECT '{{ leaked }}'"
 
-    def test_send_renders_each_field_once_after_mapped_first_render(self, mocked_hook):
+    def test_send_renders_each_field_once_after_mapped_first_render(self, mocked_hook) -> None:
         """A mapped task's first render bypasses ``render_template_fields``: it renders every template
         field, ``slack_message`` included, and leaves ``times_rendered`` at 0. Sending must not render
         any field a second time, or Jinja that arrived in a context value would be evaluated."""
@@ -201,7 +201,7 @@ class TestSqlToSlackWebhookOperator:
             pytest.param("spam", True, "spam", id="mixin-conn-ids"),
         ],
     )
-    def test_resolve_conn_ids(self, slack_webhook_conn_id, warning_expected, expected_conn_id):
+    def test_resolve_conn_ids(self, slack_webhook_conn_id, warning_expected, expected_conn_id) -> None:
         operator_args = {
             "sql_conn_id": "snowflake_connection",
             "slack_message": "message: {{ ds }}, {{ xxxx }}",
@@ -214,7 +214,7 @@ class TestSqlToSlackWebhookOperator:
 
         assert op.slack_webhook_conn_id == expected_conn_id
 
-    def test_non_existing_slack_webhook_conn_id(self):
+    def test_non_existing_slack_webhook_conn_id(self) -> None:
         operator_args = {
             "sql_conn_id": "snowflake_connection",
             "slack_message": "message: {{ ds }}, {{ xxxx }}",
@@ -223,7 +223,7 @@ class TestSqlToSlackWebhookOperator:
         with pytest.raises(ValueError, match="Got an empty `slack_webhook_conn_id` value"):
             self._construct_operator(**operator_args)
 
-    def test_rendering_custom_df_name_message_execution(self, mocked_hook):
+    def test_rendering_custom_df_name_message_execution(self, mocked_hook) -> None:
         mock_dbapi_hook = mock.Mock()
 
         test_df = pd.DataFrame({"a": "1", "b": "2"}, index=[0, 1])
@@ -257,7 +257,7 @@ class TestSqlToSlackWebhookOperator:
             channel="#test",
         )
 
-    def test_hook_params_building(self, mocked_get_connection):
+    def test_hook_params_building(self, mocked_get_connection) -> None:
         mocked_get_connection.return_value = Connection(conn_id="snowflake_connection", conn_type="snowflake")
         hook_params = {
             "schema": "test_schema",
@@ -278,7 +278,7 @@ class TestSqlToSlackWebhookOperator:
 
         assert sql_to_slack_operator.sql_hook_params == hook_params
 
-    def test_hook_params(self, mocked_get_connection):
+    def test_hook_params(self, mocked_get_connection) -> None:
         mocked_get_connection.return_value = Connection(conn_id="postgres_test", conn_type="postgres")
         op = SqlToSlackWebhookOperator(
             task_id="sql_hook_params",
@@ -293,7 +293,7 @@ class TestSqlToSlackWebhookOperator:
         hook = op._get_hook()
         assert hook.log_sql == op.sql_hook_params["log_sql"]
 
-    def test_hook_params_snowflake(self, mocked_get_connection):
+    def test_hook_params_snowflake(self, mocked_get_connection) -> None:
         mocked_get_connection.return_value = Connection(conn_id="snowflake_default", conn_type="snowflake")
         op = SqlToSlackWebhookOperator(
             task_id="snowflake_hook_params",

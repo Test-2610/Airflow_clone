@@ -20,7 +20,7 @@ from airflow.providers.amazon.aws.triggers.lambda_function import LambdaCreateFu
 
 
 class TestLambdaCreateFunctionCompleteTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         function_name = "test_function_name"
         function_arn = "test_function_arn"
         waiter_delay = 60

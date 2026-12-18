@@ -26,7 +26,7 @@ class TestKernelHook:
     Tests for Kernel connection
     """
 
-    def test_kernel_connection(self):
+    def test_kernel_connection(self) -> None:
         """
         Test that fetches kernelConnection with configured host and ports
         """

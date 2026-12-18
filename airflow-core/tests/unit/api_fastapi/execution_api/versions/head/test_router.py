@@ -140,7 +140,7 @@ def test_token_expiring_mid_request_is_reissued_without_revalidation(
 
 
 @pytest.mark.db_test
-def test_expiring_dag_processor_token_is_not_reissued(client, time_machine):
+def test_expiring_dag_processor_token_is_not_reissued(client, time_machine) -> None:
     moment = 1743451846
     auth = AsyncMock(spec=JWTValidator)
     auth.avalidated_claims.return_value = {

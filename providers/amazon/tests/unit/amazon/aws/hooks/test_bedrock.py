@@ -64,14 +64,14 @@ class TestBedrockHooks:
             pytest.param(BedrockAgentCoreHook(), "bedrock-agentcore", id="agentcore"),
         ],
     )
-    def test_bedrock_hooks(self, test_hook, service_name):
+    def test_bedrock_hooks(self, test_hook, service_name) -> None:
         assert test_hook.conn is not None
         assert test_hook.conn.meta.service_model.service_name == service_name
 
 
 class TestBedrockHookGetGuardrailIdByName:
     @mock.patch.object(BedrockHook, "conn", new_callable=mock.PropertyMock)
-    def test_found(self, mock_conn):
+    def test_found(self, mock_conn) -> None:
         mock_client = mock.MagicMock()
         mock_paginator = mock.MagicMock()
         mock_paginator.paginate.return_value = [{"guardrails": [{"name": "my-guardrail", "id": "abc123"}]}]
@@ -82,7 +82,7 @@ class TestBedrockHookGetGuardrailIdByName:
         assert hook.get_guardrail_id_by_name("my-guardrail") == "abc123"
 
     @mock.patch.object(BedrockHook, "conn", new_callable=mock.PropertyMock)
-    def test_not_found(self, mock_conn):
+    def test_not_found(self, mock_conn) -> None:
         mock_client = mock.MagicMock()
         mock_paginator = mock.MagicMock()
         mock_paginator.paginate.return_value = [{"guardrails": []}]
@@ -131,39 +131,39 @@ def create_bedrock_agent_core_hook(**kwargs) -> BedrockAgentCoreHook:
 
 @needs_common_ai
 class TestBedrockAgentCoreHookAgent:
-    def test_resolves_a_runtime_arn(self):
+    def test_resolves_a_runtime_arn(self) -> None:
         assert create_bedrock_agent_core_hook().resolve_agent(ARN) == ManagedAgentRef(
             platform="aws.bedrock_agentcore", name=ARN
         )
 
     @pytest.mark.parametrize("agent", ["investigator", "arn:aws:bedrock:us-east-1:1:agent/x"])
-    def test_rejects_anything_but_a_runtime_arn(self, agent):
+    def test_rejects_anything_but_a_runtime_arn(self, agent) -> None:
         with pytest.raises(ValueError, match="runtime ARN"):
             create_bedrock_agent_core_hook().resolve_agent(agent)
 
-    def test_capabilities(self):
+    def test_capabilities(self) -> None:
         assert create_bedrock_agent_core_hook().get_agent_capabilities(ARN) == ManagedAgentCapabilities(
             sessions=True, structured_output=True, trace=True
         )
 
-    def test_botocore_does_not_retry_an_invocation_with_unknown_effects(self):
+    def test_botocore_does_not_retry_an_invocation_with_unknown_effects(self) -> None:
         assert create_bedrock_agent_core_hook()._call_config(None).retries == {"total_max_attempts": 1}
 
     @pytest.mark.parametrize(
         "config", [{"read_timeout": 900}, Config(read_timeout=900)], ids=["dict", "Config"]
     )
-    def test_caller_config_is_kept_and_only_retries_defaulted(self, config):
+    def test_caller_config_is_kept_and_only_retries_defaulted(self, config) -> None:
         call_config = create_bedrock_agent_core_hook(config=config)._call_config(None)
         assert call_config.read_timeout == 900
         assert call_config.retries == {"total_max_attempts": 1}
 
-    def test_caller_retries_win_over_the_default(self):
+    def test_caller_retries_win_over_the_default(self) -> None:
         call_config = create_bedrock_agent_core_hook(
             config=Config(retries={"total_max_attempts": 3})
         )._call_config(None)
         assert call_config.retries == {"total_max_attempts": 3}
 
-    def test_connection_config_kwargs_are_honored_like_every_other_aws_hook(self, monkeypatch):
+    def test_connection_config_kwargs_are_honored_like_every_other_aws_hook(self, monkeypatch) -> None:
         # Handing the base an explicit config would make the connection's config_kwargs vanish.
         extra = {"config_kwargs": {"read_timeout": 1234, "proxies": {"https": "http://proxy:3128"}}}
         monkeypatch.setenv("AIRFLOW_CONN_AWS_PROBE", json.dumps({"conn_type": "aws", "extra": extra}))
@@ -177,7 +177,7 @@ class TestBedrockAgentCoreHookAgent:
 
 @needs_common_ai
 class TestBedrockAgentCoreHookInvokeAgent:
-    def test_prompt_session_and_passthrough_reach_the_api(self, invoke_agent_runtime):
+    def test_prompt_session_and_passthrough_reach_the_api(self, invoke_agent_runtime) -> None:
         stream = respond(invoke_agent_runtime, {"result": "Looks fine", "confidence": 0.9})
         response = (
             create_bedrock_agent_core_hook()
@@ -199,7 +199,7 @@ class TestBedrockAgentCoreHookInvokeAgent:
         assert response.trace_ref == "req-1"
         assert stream.closed
 
-    def test_messages_are_sent_as_messages(self, invoke_agent_runtime):
+    def test_messages_are_sent_as_messages(self, invoke_agent_runtime) -> None:
         respond(invoke_agent_runtime, {"output": "ok"})
         messages = [{"role": "user", "content": [{"type": "text", "text": "hi"}]}]
         create_bedrock_agent_core_hook().agent(ARN).invoke(ManagedAgentRequest(messages=messages))
@@ -215,46 +215,46 @@ class TestBedrockAgentCoreHookInvokeAgent:
             )
         invoke_agent_runtime.assert_not_called()
 
-    def test_text_key_overrides_the_default_lookup(self, invoke_agent_runtime):
+    def test_text_key_overrides_the_default_lookup(self, invoke_agent_runtime) -> None:
         respond(invoke_agent_runtime, {"output": "wrong", "answer": "right"})
         request = ManagedAgentRequest(prompt="x", vendor_options={"text_key": "answer"})
         assert create_bedrock_agent_core_hook().agent(ARN).invoke(request).text == "right"
 
     @pytest.mark.parametrize("body", [{"output": "something"}, "just a string"], ids=["dict", "str"])
-    def test_missing_text_key_is_terminal_not_silent(self, invoke_agent_runtime, body):
+    def test_missing_text_key_is_terminal_not_silent(self, invoke_agent_runtime, body) -> None:
         respond(invoke_agent_runtime, body)
         with pytest.raises(ManagedAgentInvocationError, match="text_key='answer'"):
             create_bedrock_agent_core_hook().agent(ARN).invoke(
                 ManagedAgentRequest(prompt="x", vendor_options={"text_key": "answer"})
             )
 
-    def test_a_body_that_is_not_json_is_terminal(self, invoke_agent_runtime):
+    def test_a_body_that_is_not_json_is_terminal(self, invoke_agent_runtime) -> None:
         respond(invoke_agent_runtime, "ignored")
         invoke_agent_runtime.return_value["response"] = io.BytesIO(b"{not json")
         with pytest.raises(ManagedAgentInvocationError, match="not JSON"):
             create_bedrock_agent_core_hook().agent(ARN).invoke(ManagedAgentRequest(prompt="x"))
 
-    def test_terminal_errors_name_the_agent_and_the_connection(self, invoke_agent_runtime):
+    def test_terminal_errors_name_the_agent_and_the_connection(self, invoke_agent_runtime) -> None:
         invoke_agent_runtime.side_effect = ClientError(
             {"Error": {"Code": "AccessDeniedException", "Message": "m"}}, "InvokeAgentRuntime"
         )
         with pytest.raises(ManagedAgentInvocationError, match=f"{ARN} via connection 'aws_default'"):
             create_bedrock_agent_core_hook().agent(ARN).invoke(ManagedAgentRequest(prompt="x"))
 
-    def test_unknown_shape_is_dumped_not_guessed(self, invoke_agent_runtime):
+    def test_unknown_shape_is_dumped_not_guessed(self, invoke_agent_runtime) -> None:
         respond(invoke_agent_runtime, {"findings": ["a"], "score": 1})
         response = create_bedrock_agent_core_hook().agent(ARN).invoke(ManagedAgentRequest(prompt="x"))
         assert json.loads(response.text) == {"findings": ["a"], "score": 1}
 
     @pytest.mark.parametrize("option", ["agentRuntimeArn", "accountId", "mcpSessionId"])
-    def test_vendor_options_cannot_retarget_the_call(self, invoke_agent_runtime, option):
+    def test_vendor_options_cannot_retarget_the_call(self, invoke_agent_runtime, option) -> None:
         with pytest.raises(ValueError, match=option):
             create_bedrock_agent_core_hook().agent(ARN).invoke(
                 ManagedAgentRequest(prompt="x", vendor_options={option: "other"})
             )
         invoke_agent_runtime.assert_not_called()
 
-    def test_request_timeout_becomes_the_call_clients_timeouts(self, invoke_agent_runtime):
+    def test_request_timeout_becomes_the_call_clients_timeouts(self, invoke_agent_runtime) -> None:
         respond(invoke_agent_runtime, {"output": "ok"})
         create_bedrock_agent_core_hook(config={"read_timeout": 900}).agent(ARN).invoke(
             ManagedAgentRequest(prompt="x", timeout=15)
@@ -263,14 +263,14 @@ class TestBedrockAgentCoreHookInvokeAgent:
         assert (config.read_timeout, config.connect_timeout) == (15, 15)
         assert config.retries == {"total_max_attempts": 1}
 
-    def test_no_request_timeout_keeps_the_hooks_config(self, invoke_agent_runtime):
+    def test_no_request_timeout_keeps_the_hooks_config(self, invoke_agent_runtime) -> None:
         respond(invoke_agent_runtime, {"output": "ok"})
         create_bedrock_agent_core_hook(config={"read_timeout": 900}).agent(ARN).invoke(
             ManagedAgentRequest(prompt="x")
         )
         assert BedrockAgentCoreHook.get_client_type.call_args.kwargs["config"].read_timeout == 900
 
-    def test_one_client_per_timeout_reused_across_calls(self, invoke_agent_runtime):
+    def test_one_client_per_timeout_reused_across_calls(self, invoke_agent_runtime) -> None:
         bound = create_bedrock_agent_core_hook().agent(ARN)
         for prompt, timeout in (("x", 15), ("y", 15), ("z", 30)):
             respond(invoke_agent_runtime, {"output": "ok"})
@@ -291,7 +291,7 @@ class TestBedrockAgentCoreHookInvokeAgent:
             ("RuntimeClientError", False),
         ],
     )
-    def test_client_errors_are_terminal_or_propagate(self, invoke_agent_runtime, code, terminal):
+    def test_client_errors_are_terminal_or_propagate(self, invoke_agent_runtime, code, terminal) -> None:
         invoke_agent_runtime.side_effect = ClientError(
             {"Error": {"Code": code, "Message": "m"}}, "InvokeAgentRuntime"
         )
@@ -300,13 +300,13 @@ class TestBedrockAgentCoreHookInvokeAgent:
         with pytest.raises(ManagedAgentInvocationError if terminal else ClientError):
             create_bedrock_agent_core_hook().agent(ARN).invoke(ManagedAgentRequest(prompt="x"))
 
-    def test_non_json_content_type_is_terminal(self, invoke_agent_runtime):
+    def test_non_json_content_type_is_terminal(self, invoke_agent_runtime) -> None:
         stream = respond(invoke_agent_runtime, "ignored", contentType="text/event-stream")
         with pytest.raises(ManagedAgentInvocationError, match="application/json only"):
             create_bedrock_agent_core_hook().agent(ARN).invoke(ManagedAgentRequest(prompt="x"))
         assert stream.closed
 
-    def test_oversized_body_is_terminal_and_closed(self, invoke_agent_runtime):
+    def test_oversized_body_is_terminal_and_closed(self, invoke_agent_runtime) -> None:
         stream = respond(invoke_agent_runtime, "x" * 64)
         with pytest.raises(ManagedAgentInvocationError, match="max_response_bytes=32"):
             create_bedrock_agent_core_hook().agent(ARN).invoke(
@@ -324,7 +324,7 @@ class TestBedrockAgentCoreHookInvokeAgent:
         ],
         ids=["text_key-not-str", "zero-bytes", "bytes-not-int", "bytes-float"],
     )
-    def test_malformed_hook_options_are_rejected_before_the_call(self, invoke_agent_runtime, options):
+    def test_malformed_hook_options_are_rejected_before_the_call(self, invoke_agent_runtime, options) -> None:
         with pytest.raises(ValueError, match="vendor_options"):
             create_bedrock_agent_core_hook().agent(ARN).invoke(
                 ManagedAgentRequest(prompt="x", vendor_options=options)
@@ -332,7 +332,7 @@ class TestBedrockAgentCoreHookInvokeAgent:
         invoke_agent_runtime.assert_not_called()
 
 
-def test_the_hook_imports_without_common_ai_and_agent_names_the_missing_extra():
+def test_the_hook_imports_without_common_ai_and_agent_names_the_missing_extra() -> None:
     """The contract base is optional: without it the module loads and ``agent()`` says what to install."""
     script = (
         "import sys\n"

@@ -45,7 +45,7 @@ class TestProducerHook:
             )
         )
 
-    def test_produce(self):
+    def test_produce(self) -> None:
         """test producer hook functionality"""
 
         topic = "producer_hook_integration_test"

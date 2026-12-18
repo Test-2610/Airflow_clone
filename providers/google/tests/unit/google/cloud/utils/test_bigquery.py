@@ -35,12 +35,12 @@ class TestBqCast:
             ("raw_string", "UNKNOWN_TYPE", "raw_string"),
         ],
     )
-    def test_bq_cast(self, value, bq_type, expected):
+    def test_bq_cast(self, value, bq_type, expected) -> None:
         result = bq_cast(value, bq_type)
         assert result == expected
         assert type(result) is type(expected)
 
-    def test_bq_cast_boolean_invalid_raises_value_error(self):
+    def test_bq_cast_boolean_invalid_raises_value_error(self) -> None:
         with pytest.raises(ValueError, match="invalid must have value 'true' or 'false'"):
             bq_cast("invalid", "BOOLEAN")
 
@@ -54,5 +54,5 @@ class TestConvertJobId:
             (["job1", "job2"], "EU", ["proj:EU:job1", "proj:EU:job2"]),
         ],
     )
-    def test_convert_job_id(self, job_id, location, expected):
+    def test_convert_job_id(self, job_id, location, expected) -> None:
         assert convert_job_id(job_id=job_id, project_id="proj", location=location) == expected

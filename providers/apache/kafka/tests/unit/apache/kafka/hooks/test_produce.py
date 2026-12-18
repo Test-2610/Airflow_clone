@@ -57,7 +57,7 @@ class TestProducerHook:
         self.hook = KafkaProducerHook(kafka_config_id="kafka_d")
 
     @patch("airflow.providers.apache.kafka.hooks.produce.Producer")
-    def test_get_producer(self, mock_producer):
+    def test_get_producer(self, mock_producer) -> None:
         assert self.hook.get_producer() == self.hook.get_conn
 
     @conf_vars({("apache_kafka", "callback_allowlist"): "json.dumps"})

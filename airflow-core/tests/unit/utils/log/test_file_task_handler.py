@@ -40,7 +40,7 @@ class TestFileTaskHandlerLogServer:
     @patch("airflow.utils.log.file_task_handler.fetch_logs_from_service")
     @patch.object(FileTaskHandler, "_get_log_retrieval_url")
     @patch.object(FileTaskHandler, "_read_from_local")
-    def test_404_falls_back_to_local_when_available(self, mock_read_local, mock_get_url, mock_fetch):
+    def test_404_falls_back_to_local_when_available(self, mock_read_local, mock_get_url, mock_fetch) -> None:
         """When log server returns 404 and local logs exist, use local logs."""
         mock_get_url.return_value = ("http://worker-1/log", "dag/run/task/1.log")
 
@@ -80,7 +80,7 @@ class TestFileTaskHandlerLogServer:
 
     @patch("airflow.utils.log.file_task_handler.fetch_logs_from_service")
     @patch.object(FileTaskHandler, "_get_log_retrieval_url")
-    def test_403_shows_secret_key_message(self, mock_get_url, mock_fetch):
+    def test_403_shows_secret_key_message(self, mock_get_url, mock_fetch) -> None:
         """When log server returns 403, show secret key configuration message."""
         mock_get_url.return_value = ("http://worker-1/log", "dag/run/task/1.log")
 
@@ -96,7 +96,7 @@ class TestFileTaskHandlerLogServer:
 
     @patch("airflow.utils.log.file_task_handler.fetch_logs_from_service")
     @patch.object(FileTaskHandler, "_get_log_retrieval_url")
-    def test_read_from_logs_server_no_hostname(self, mock_get_url, mock_fetch):
+    def test_read_from_logs_server_no_hostname(self, mock_get_url, mock_fetch) -> None:
         """When hostname is missing, show a clear message instead of attempting log server fetch."""
         mock_get_url.return_value = (None, None)
 
@@ -110,7 +110,7 @@ class TestFileTaskHandlerLogServer:
 
     @patch("airflow.utils.log.file_task_handler.fetch_logs_from_service")
     @patch.object(FileTaskHandler, "_get_log_retrieval_url")
-    def test_read_from_logs_server_no_hostname_triggerer(self, mock_get_url, mock_fetch):
+    def test_read_from_logs_server_no_hostname_triggerer(self, mock_get_url, mock_fetch) -> None:
         """When hostname is missing for triggerer, show a clear message instead of attempting log server fetch."""
         mock_get_url.return_value = (None, None)
         self.ti.triggerer_job = MagicMock()
@@ -133,7 +133,7 @@ class TestFileTaskHandlerReadFromLocal:
     def _drain(stream) -> str:
         return "".join(list(stream))
 
-    def test_reads_regular_log_file_inside_base(self, tmp_path):
+    def test_reads_regular_log_file_inside_base(self, tmp_path) -> None:
         """A regular file under ``base_log_folder`` is streamed as before."""
         log_dir = tmp_path / "dag" / "run" / "task"
         log_dir.mkdir(parents=True)
@@ -147,7 +147,7 @@ class TestFileTaskHandlerReadFromLocal:
         assert len(streams) == 1
         assert "legitimate log line" in self._drain(streams[0])
 
-    def test_skips_symlink_resolving_outside_base_log_folder(self, tmp_path):
+    def test_skips_symlink_resolving_outside_base_log_folder(self, tmp_path) -> None:
         """A glob hit that resolves outside ``base_log_folder`` is not streamed.
 
         This documents the intended containment behaviour: a file under the
@@ -182,7 +182,7 @@ class TestFileTaskHandlerReadFromLocal:
         assert "legitimate log line" in content
         assert "external content" not in content
 
-    def test_follows_symlink_within_base_log_folder(self, tmp_path):
+    def test_follows_symlink_within_base_log_folder(self, tmp_path) -> None:
         """A symlink that resolves back into the base log folder is allowed.
 
         The containment check compares the realpath of the glob hit to the
@@ -205,7 +205,7 @@ class TestFileTaskHandlerReadFromLocal:
         assert str(link) in sources
         assert "inner content" in "".join(self._drain(s) for s in streams)
 
-    def test_handles_base_log_folder_that_is_itself_a_symlink(self, tmp_path):
+    def test_handles_base_log_folder_that_is_itself_a_symlink(self, tmp_path) -> None:
         """``base_log_folder`` itself is realpath'd so a base that is a
         symlink to the actual log directory is treated as contained."""
         real_base = tmp_path / "real_logs"
@@ -236,7 +236,7 @@ class TestFileTaskHandlerExecutorLogs:
         ti.try_number = 1
         return ti
 
-    def test_running_task_prefers_streaming_executor_logs(self):
+    def test_running_task_prefers_streaming_executor_logs(self) -> None:
         """Use executor streaming logs when the executor implements streaming."""
         handler = FileTaskHandler(base_log_folder="")
         executor = MagicMock()
@@ -267,7 +267,7 @@ class TestFileTaskHandlerExecutorLogs:
         ]
         assert metadata == {"end_of_log": False, "log_pos": 1}
 
-    def test_running_task_falls_back_to_legacy_executor_logs(self):
+    def test_running_task_falls_back_to_legacy_executor_logs(self) -> None:
         """Use legacy executor logs when the executor doesn't implement streaming."""
         handler = FileTaskHandler(base_log_folder="")
         executor = MagicMock()
@@ -297,7 +297,7 @@ class TestFileTaskHandlerExecutorLogs:
 
 
 @patch("requests.get", autospec=True)
-def test_fetch_logs_from_service_sends_extra_headers_with_its_timeout(requests_get):
+def test_fetch_logs_from_service_sends_extra_headers_with_its_timeout(requests_get) -> None:
     fetch_logs_from_service("http://h:8794/log/f.log", "f.log", headers={"Range": "bytes=-100"}, timeout=2)
 
     assert requests_get.call_args.kwargs["timeout"] == 2

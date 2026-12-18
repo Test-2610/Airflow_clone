@@ -37,7 +37,7 @@ POLL_INTERVAL = 4.0
 
 
 class TestRedshiftDataTrigger:
-    def test_redshift_data_trigger_serialization(self):
+    def test_redshift_data_trigger_serialization(self) -> None:
         """
         Asserts that the RedshiftDataTrigger correctly serializes its arguments
         and classpath.
@@ -61,7 +61,7 @@ class TestRedshiftDataTrigger:
             "cancel_on_kill": True,
         }
 
-    def test_redshift_data_trigger_serialization_cancel_on_kill_false(self):
+    def test_redshift_data_trigger_serialization_cancel_on_kill_false(self) -> None:
         """cancel_on_kill=False round-trips through serialization."""
         trigger = RedshiftDataTrigger(
             statement_id="uuid",
@@ -169,7 +169,7 @@ class TestRedshiftDataTrigger:
     @pytest.mark.asyncio
     @pytest.mark.parametrize("cancel_status", [True, False])
     @mock.patch.object(RedshiftDataHook, "get_async_conn")
-    async def test_on_kill_cancels_the_statement(self, mock_get_async_conn, cancel_status):
+    async def test_on_kill_cancels_the_statement(self, mock_get_async_conn, cancel_status) -> None:
         """on_kill() issues CancelStatement and consumes its Status flag for both outcomes.
 
         CancelStatement returns ``{"Status": bool}`` (False when Redshift declined, e.g. the
@@ -200,7 +200,7 @@ class TestRedshiftDataTrigger:
         ],
     )
     @mock.patch.object(RedshiftDataHook, "get_async_conn")
-    async def test_on_kill_does_not_cancel(self, mock_get_async_conn, cancel_on_kill, statement_id):
+    async def test_on_kill_does_not_cancel(self, mock_get_async_conn, cancel_on_kill, statement_id) -> None:
         """on_kill() is a no-op (no connection opened) when disabled or without a statement_id."""
         trigger = RedshiftDataTrigger(
             statement_id=statement_id,
@@ -215,7 +215,7 @@ class TestRedshiftDataTrigger:
 
     @pytest.mark.asyncio
     @mock.patch.object(RedshiftDataHook, "get_async_conn")
-    async def test_on_kill_swallows_cancel_errors(self, mock_get_async_conn):
+    async def test_on_kill_swallows_cancel_errors(self, mock_get_async_conn) -> None:
         """on_kill() logs and swallows exceptions raised while cancelling."""
         mock_client = mock.AsyncMock()
         mock_client.cancel_statement.side_effect = Exception("AWS API error")

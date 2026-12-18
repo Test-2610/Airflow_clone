@@ -54,7 +54,7 @@ TEST_MESSAGES_ORDERING_KEY = [
 
 class TestPubSubTopicCreateOperator:
     @mock.patch("airflow.providers.google.cloud.operators.pubsub.PubSubHook")
-    def test_failifexists(self, mock_hook):
+    def test_failifexists(self, mock_hook) -> None:
         operator = PubSubCreateTopicOperator(
             task_id=TASK_ID, project_id=TEST_PROJECT, topic=TEST_TOPIC, fail_if_exists=True
         )
@@ -76,7 +76,7 @@ class TestPubSubTopicCreateOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.pubsub.PubSubHook")
-    def test_succeedifexists(self, mock_hook):
+    def test_succeedifexists(self, mock_hook) -> None:
         operator = PubSubCreateTopicOperator(
             task_id=TASK_ID, project_id=TEST_PROJECT, topic=TEST_TOPIC, fail_if_exists=False
         )
@@ -100,7 +100,7 @@ class TestPubSubTopicCreateOperator:
 
 class TestPubSubTopicDeleteOperator:
     @mock.patch("airflow.providers.google.cloud.operators.pubsub.PubSubHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = PubSubDeleteTopicOperator(task_id=TASK_ID, project_id=TEST_PROJECT, topic=TEST_TOPIC)
 
         operator.execute(None)
@@ -116,7 +116,7 @@ class TestPubSubTopicDeleteOperator:
 
 class TestPubSubSubscriptionCreateOperator:
     @mock.patch("airflow.providers.google.cloud.operators.pubsub.PubSubHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = PubSubCreateSubscriptionOperator(
             task_id=TASK_ID, project_id=TEST_PROJECT, topic=TEST_TOPIC, subscription=TEST_SUBSCRIPTION
         )
@@ -146,7 +146,7 @@ class TestPubSubSubscriptionCreateOperator:
         assert response == TEST_SUBSCRIPTION
 
     @mock.patch("airflow.providers.google.cloud.operators.pubsub.PubSubHook")
-    def test_execute_different_project_ids(self, mock_hook):
+    def test_execute_different_project_ids(self, mock_hook) -> None:
         another_project = "another-project"
         operator = PubSubCreateSubscriptionOperator(
             project_id=TEST_PROJECT,
@@ -181,7 +181,7 @@ class TestPubSubSubscriptionCreateOperator:
         assert response == TEST_SUBSCRIPTION
 
     @mock.patch("airflow.providers.google.cloud.operators.pubsub.PubSubHook")
-    def test_execute_no_subscription(self, mock_hook):
+    def test_execute_no_subscription(self, mock_hook) -> None:
         operator = PubSubCreateSubscriptionOperator(
             task_id=TASK_ID, project_id=TEST_PROJECT, topic=TEST_TOPIC
         )
@@ -310,7 +310,7 @@ class TestPubSubSubscriptionCreateOperator:
 
 class TestPubSubSubscriptionDeleteOperator:
     @mock.patch("airflow.providers.google.cloud.operators.pubsub.PubSubHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = PubSubDeleteSubscriptionOperator(
             task_id=TASK_ID, project_id=TEST_PROJECT, subscription=TEST_SUBSCRIPTION
         )
@@ -328,7 +328,7 @@ class TestPubSubSubscriptionDeleteOperator:
 
 class TestPubSubPublishOperator:
     @mock.patch("airflow.providers.google.cloud.operators.pubsub.PubSubHook")
-    def test_publish(self, mock_hook):
+    def test_publish(self, mock_hook) -> None:
         operator = PubSubPublishMessageOperator(
             task_id=TASK_ID,
             project_id=TEST_PROJECT,
@@ -342,7 +342,7 @@ class TestPubSubPublishOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.pubsub.PubSubHook")
-    def test_publish_with_ordering_key(self, mock_hook):
+    def test_publish_with_ordering_key(self, mock_hook) -> None:
         operator = PubSubPublishMessageOperator(
             task_id=TASK_ID,
             project_id=TEST_PROJECT,
@@ -357,7 +357,7 @@ class TestPubSubPublishOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.pubsub.PubSubHook")
-    def test_publish_with_open_telemetry_tracing(self, mock_hook):
+    def test_publish_with_open_telemetry_tracing(self, mock_hook) -> None:
         operator = PubSubPublishMessageOperator(
             task_id=TASK_ID,
             project_id=TEST_PROJECT,
@@ -378,7 +378,7 @@ class TestPubSubPublishOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.pubsub.PubSubHook")
-    def test_publish_with_ordering_and_tracing(self, mock_hook):
+    def test_publish_with_ordering_and_tracing(self, mock_hook) -> None:
         operator = PubSubPublishMessageOperator(
             task_id=TASK_ID,
             project_id=TEST_PROJECT,
@@ -409,7 +409,7 @@ class TestPubSubPublishOperator:
         ],
     )
     @mock.patch("airflow.providers.google.cloud.operators.pubsub.PubSubHook")
-    def test_get_openlineage_facets(self, mock_hook, project_id, expected_dataset):
+    def test_get_openlineage_facets(self, mock_hook, project_id, expected_dataset) -> None:
         operator = PubSubPublishMessageOperator(
             task_id=TASK_ID,
             project_id=project_id,
@@ -450,7 +450,7 @@ class TestPubSubPullOperator:
 
     @pytest.mark.parametrize("return_immediately", [True, False])
     @mock.patch("airflow.providers.google.cloud.operators.pubsub.PubSubHook")
-    def test_execute_no_messages(self, mock_hook, return_immediately):
+    def test_execute_no_messages(self, mock_hook, return_immediately) -> None:
         operator = PubSubPullOperator(
             task_id=TASK_ID,
             project_id=TEST_PROJECT,
@@ -468,7 +468,7 @@ class TestPubSubPullOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.pubsub.PubSubHook")
-    def test_execute_with_ack_messages(self, mock_hook):
+    def test_execute_with_ack_messages(self, mock_hook) -> None:
         operator = PubSubPullOperator(
             task_id=TASK_ID,
             project_id=TEST_PROJECT,
@@ -529,7 +529,7 @@ class TestPubSubPullOperator:
     @pytest.mark.db_test
     @pytest.mark.parametrize("return_immediately", [True, False])
     @mock.patch("airflow.providers.google.cloud.operators.pubsub.PubSubHook")
-    def test_execute_deferred(self, mock_hook, return_immediately):
+    def test_execute_deferred(self, mock_hook, return_immediately) -> None:
         """
         Asserts that a task is deferred and a PubSubPullOperator will be fired
         when the PubSubPullOperator is executed with deferrable=True.
@@ -548,7 +548,7 @@ class TestPubSubPullOperator:
         assert exc.value.trigger.return_immediately is return_immediately
 
     @mock.patch("airflow.providers.google.cloud.operators.pubsub.PubSubHook")
-    def test_get_openlineage_facets(self, mock_hook):
+    def test_get_openlineage_facets(self, mock_hook) -> None:
         operator = PubSubPullOperator(
             task_id=TASK_ID,
             project_id=TEST_PROJECT,
@@ -622,7 +622,7 @@ class TestPubSubPullOperator:
         assert resp == messages_callback_return_value
 
     @mock.patch("airflow.providers.google.cloud.operators.pubsub.PubSubHook")
-    def test_execute_complete_use_default_message_callback(self, mock_hook):
+    def test_execute_complete_use_default_message_callback(self, mock_hook) -> None:
         test_message = [
             {
                 "ack_id": "UAYWLF1GSFE3GQhoUQ5PXiM_NSAoRRIJB08CKF15MU0sQVhwaFENGXJ9YHxrUxsDV0ECel1RGQdoTm11H4GglfRLQ1RrWBIHB01Vel5TEwxoX11wBnm4vPO6v8vgfwk9OpX-8tltO6ywsP9GZiM9XhJLLD5-LzlFQV5AEkwkDERJUytDCypYEU4EISE-MD5FU0Q",
@@ -653,7 +653,7 @@ class TestPubSubPullOperator:
         mock_log_info.assert_called_with("Sensor pulls messages: %s", test_message)
         assert resp == [ReceivedMessage.to_dict(m) for m in received_messages]
 
-    def test_pubsub_pull_operator_deprecation_warning(self):
+    def test_pubsub_pull_operator_deprecation_warning(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning, match="return_immediately"):
             operator = PubSubPullOperator(
                 task_id=TASK_ID,
@@ -663,7 +663,7 @@ class TestPubSubPullOperator:
         assert operator.return_immediately is True
 
     @pytest.mark.parametrize("return_immediately", [True, False])
-    def test_pubsub_pull_operator_no_deprecation_warning_when_explicit(self, return_immediately):
+    def test_pubsub_pull_operator_no_deprecation_warning_when_explicit(self, return_immediately) -> None:
         with warnings.catch_warnings():
             warnings.simplefilter("error", AirflowProviderDeprecationWarning)
             PubSubPullOperator(

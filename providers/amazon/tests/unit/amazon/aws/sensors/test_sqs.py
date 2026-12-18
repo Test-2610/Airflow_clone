@@ -57,7 +57,7 @@ class TestSqsSensor:
         self.sensor = SqsSensor(**self.default_op_kwargs)
         self.sqs_client = SqsHook(aws_conn_id=None, region_name=REGION_NAME).conn
 
-    def test_init(self):
+    def test_init(self) -> None:
         self.default_op_kwargs.pop("aws_conn_id", None)
         self.default_op_kwargs.pop("region_name", None)
 
@@ -81,7 +81,7 @@ class TestSqsSensor:
         assert sensor.hook._config.read_timeout == 42
 
     @mock_aws
-    def test_poke_success(self, mocked_context):
+    def test_poke_success(self, mocked_context) -> None:
         self.sqs_client.create_queue(QueueName=QUEUE_NAME)
         self.sqs_client.send_message(QueueUrl=QUEUE_URL, MessageBody="hello")
 
@@ -98,7 +98,7 @@ class TestSqsSensor:
         assert xcom_value[0]["Body"] == "hello"
 
     @mock_aws
-    def test_poke_no_message(self, mocked_context):
+    def test_poke_no_message(self, mocked_context) -> None:
         self.sqs_client.create_queue(QueueName=QUEUE_NAME)
 
         assert self.sensor.poke(mocked_context) is False
@@ -106,7 +106,7 @@ class TestSqsSensor:
         mocked_xcom_push = mocked_context["ti"].xcom_push
         assert mocked_xcom_push.call_count == 0
 
-    def test_poke_delete_raise_airflow_exception(self, mocked_client):
+    def test_poke_delete_raise_airflow_exception(self, mocked_client) -> None:
         message = {
             "Messages": [
                 {
@@ -136,12 +136,12 @@ class TestSqsSensor:
         with pytest.raises(AirflowException, match="Delete SQS Messages failed"):
             self.sensor.poke({})
 
-    def test_poke_receive_raise_exception(self, mocked_client):
+    def test_poke_receive_raise_exception(self, mocked_client) -> None:
         mocked_client.return_value.receive_message.side_effect = Exception("test exception")
         with pytest.raises(Exception, match="test exception"):
             self.sensor.poke({})
 
-    def test_poke_visibility_timeout(self, mocked_client, mocked_context):
+    def test_poke_visibility_timeout(self, mocked_client, mocked_context) -> None:
         # Check without visibility_timeout parameter
         self.sensor.poke(mocked_context)
         calls_receive_message = [
@@ -159,7 +159,7 @@ class TestSqsSensor:
         mocked_client.assert_has_calls(calls_receive_message)
 
     @mock_aws
-    def test_poke_message_invalid_filtering(self):
+    def test_poke_message_invalid_filtering(self) -> None:
         self.sqs_client.create_queue(QueueName=QUEUE_NAME)
         self.sqs_client.send_message(QueueUrl=QUEUE_URL, MessageBody="hello")
 
@@ -382,13 +382,13 @@ class TestSqsSensor:
         ]
         mocked_client.assert_has_calls(calls_delete_message_batch)
 
-    def test_poke_do_not_delete_message_on_received(self, mocked_client, mocked_context):
+    def test_poke_do_not_delete_message_on_received(self, mocked_client, mocked_context) -> None:
         sensor = SqsSensor(**self.default_op_kwargs, delete_message_on_reception=False)
         sensor.poke(mocked_context)
         assert mocked_client.delete_message_batch.called is False
 
     @mock_aws
-    def test_poke_batch_messages(self, mocked_context):
+    def test_poke_batch_messages(self, mocked_context) -> None:
         messages = ["hello", "brave", "world"]
         self.sqs_client.create_queue(QueueName=QUEUE_NAME)
         # Do publish 3 messages
@@ -413,12 +413,12 @@ class TestSqsSensor:
         for message in messages:
             assert message in received_messages
 
-    def test_sqs_deferrable(self):
+    def test_sqs_deferrable(self) -> None:
         sensor = SqsSensor(**self.default_op_kwargs, deferrable=True)
         with pytest.raises(TaskDeferred):
             sensor.execute({})
 
-    def test_fail_execute_complete(self):
+    def test_fail_execute_complete(self) -> None:
         sensor = SqsSensor(**self.default_op_kwargs, deferrable=True)
         event = {"status": "failed"}
         message = f"Trigger error: event is {event}"
@@ -428,7 +428,7 @@ class TestSqsSensor:
     @mock.patch("airflow.providers.amazon.aws.sensors.sqs.SqsSensor.poll_sqs")
     @mock.patch("airflow.providers.amazon.aws.sensors.sqs.process_response")
     @mock.patch("airflow.providers.amazon.aws.hooks.sqs.SqsHook.conn")
-    def test_fail_poke(self, mocked_client, process_response, poll_sqs):
+    def test_fail_poke(self, mocked_client, process_response, poll_sqs) -> None:
         response = "error message"
         messages = [{"MessageId": "1", "ReceiptHandle": "test"}]
         poll_sqs.return_value = response

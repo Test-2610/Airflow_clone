@@ -62,7 +62,7 @@ ORPHANS = _policy(
 
 
 class TestPolicyOperators:
-    def test_create_defaults_to_update_and_parses_content(self, catalog_hook):
+    def test_create_defaults_to_update_and_parses_content(self, catalog_hook) -> None:
         catalog_hook.create_policy.return_value = Policy.from_dict(
             {
                 "policy-type": "system.snapshot-expiry",
@@ -97,7 +97,7 @@ class TestPolicyOperators:
             "content": {"enable": True},
         }
 
-    def test_drop_attach_detach(self, catalog_hook):
+    def test_drop_attach_detach(self, catalog_hook) -> None:
         target = {"type": "table-like", "path": ["sales", "orders"]}
         PolarisDropPolicyOperator(task_id="a", namespace="sales", policy_name="p", detach_all=True).execute(
             {}
@@ -120,7 +120,7 @@ class TestPolicyOperators:
 
 
 class TestGetApplicablePolicies:
-    def test_single_target_filters_disabled(self, catalog_hook):
+    def test_single_target_filters_disabled(self, catalog_hook) -> None:
         catalog_hook.get_applicable_policies.return_value = [EXPIRY, COMPACT_OFF]
         result = PolarisGetApplicablePoliciesOperator(task_id="t", namespace="sales", table="orders").execute(
             {}
@@ -132,12 +132,12 @@ class TestGetApplicablePolicies:
         assert result[0]["inherited"] is True
         assert result[0]["defined_in"] == ["sales"]
 
-    def test_enabled_only_false_keeps_disabled(self, catalog_hook):
+    def test_enabled_only_false_keeps_disabled(self, catalog_hook) -> None:
         catalog_hook.get_applicable_policies.return_value = [EXPIRY, COMPACT_OFF]
         result = PolarisGetApplicablePoliciesOperator(task_id="t", enabled_only=False).execute({})
         assert [p["name"] for p in result] == ["expiry", "compact"]
 
-    def test_enabled_only_keeps_policies_without_an_enable_key(self, catalog_hook):
+    def test_enabled_only_keeps_policies_without_an_enable_key(self, catalog_hook) -> None:
         catalog_hook.get_applicable_policies.return_value = [
             _policy("custom", "acme.retention", {"days": 30}),
             COMPACT_OFF,
@@ -145,14 +145,14 @@ class TestGetApplicablePolicies:
         result = PolarisGetApplicablePoliciesOperator(task_id="t").execute({})
         assert [p["name"] for p in result] == ["custom"]
 
-    def test_one_type_is_filtered_server_side(self, catalog_hook):
+    def test_one_type_is_filtered_server_side(self, catalog_hook) -> None:
         catalog_hook.get_applicable_policies.return_value = [EXPIRY]
         PolarisGetApplicablePoliciesOperator(task_id="t", policy_types=["system.snapshot-expiry"]).execute({})
         assert (
             catalog_hook.get_applicable_policies.call_args.kwargs["policy_type"] == "system.snapshot-expiry"
         )
 
-    def test_several_types_are_filtered_locally(self, catalog_hook):
+    def test_several_types_are_filtered_locally(self, catalog_hook) -> None:
         catalog_hook.get_applicable_policies.return_value = [EXPIRY, ORPHANS]
         result = PolarisGetApplicablePoliciesOperator(
             task_id="t", policy_types=["system.snapshot-expiry", "system.data-compaction"]
@@ -160,7 +160,7 @@ class TestGetApplicablePolicies:
         assert catalog_hook.get_applicable_policies.call_args.kwargs["policy_type"] is None
         assert [p["name"] for p in result] == ["expiry"]
 
-    def test_per_table(self, catalog_hook):
+    def test_per_table(self, catalog_hook) -> None:
         catalog_hook.list_tables.return_value = [
             TableIdentifier(namespace=["sales"], name="t1"),
             TableIdentifier(namespace=["sales"], name="t2"),
@@ -191,16 +191,16 @@ class TestGetApplicablePolicies:
             ({"namespace": "s", "table": "t", "per_table": True}, "either table or per_table"),
         ],
     )
-    def test_invalid_arguments_fail_when_the_dag_is_parsed(self, kwargs, match):
+    def test_invalid_arguments_fail_when_the_dag_is_parsed(self, kwargs, match) -> None:
         with pytest.raises(ValueError, match=match):
             PolarisGetApplicablePoliciesOperator(task_id="t", **kwargs)
 
-    def test_invalid_namespace_fails_without_retry(self, catalog_hook):
+    def test_invalid_namespace_fails_without_retry(self, catalog_hook) -> None:
         op = PolarisGetApplicablePoliciesOperator(task_id="t", namespace="sales..eu", per_table=True)
         with pytest.raises(AirflowFailException, match="Invalid namespace"):
             op.execute({})
 
-    def test_one_policy_type_as_a_string(self, catalog_hook):
+    def test_one_policy_type_as_a_string(self, catalog_hook) -> None:
         catalog_hook.get_applicable_policies.return_value = [EXPIRY, ORPHANS]
         result = PolarisGetApplicablePoliciesOperator(
             task_id="t", policy_types="system.snapshot-expiry"
@@ -210,7 +210,7 @@ class TestGetApplicablePolicies:
         )
         assert [p["name"] for p in result] == ["expiry"]
 
-    def test_policy_types_rendered_as_text_fail(self, catalog_hook):
+    def test_policy_types_rendered_as_text_fail(self, catalog_hook) -> None:
         op = PolarisGetApplicablePoliciesOperator(task_id="t", policy_types="['system.snapshot-expiry']")
         with pytest.raises(AirflowFailException, match="render_template_as_native_obj"):
             op.execute({})
@@ -219,7 +219,7 @@ class TestGetApplicablePolicies:
 class TestEndToEnd:
     """One operator through the real hook and SDK against the fake server."""
 
-    def test_get_applicable_policies_per_table(self, fake_polaris, polaris_conn):
+    def test_get_applicable_policies_per_table(self, fake_polaris, polaris_conn) -> None:
         cat_api = "/api/catalog"
         fake_polaris.route(
             "GET",
@@ -282,7 +282,7 @@ class TestEndToEnd:
             op.execute({})
 
 
-def test_operators_serialize():
+def test_operators_serialize() -> None:
     with DAG("polaris_policy_operators", schedule=None, start_date=datetime(2026, 1, 1)) as dag:
         PolarisCreatePolicyOperator(
             task_id="create",

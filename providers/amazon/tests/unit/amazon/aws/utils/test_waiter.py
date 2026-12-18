@@ -80,7 +80,7 @@ class TestWaiter:
         ],
     )
     @mock.patch("time.sleep", return_value=None)
-    def test_waiter(self, _, get_state_responses, fails, expected_exception, expected_num_calls):
+    def test_waiter(self, _, get_state_responses, fails, expected_exception, expected_num_calls) -> None:
         mock_get_state = MagicMock()
         mock_get_state.side_effect = get_state_responses
         get_state_args = {}

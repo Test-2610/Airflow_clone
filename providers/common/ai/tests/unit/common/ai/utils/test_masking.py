@@ -28,7 +28,7 @@ from airflow.providers.common.ai.utils.masking import dumps_masked, mask_secrets
 
 @pytest.mark.enable_redact
 class TestMaskSecrets:
-    def test_masks_inside_every_container_and_keeps_the_shape(self, registered_secret):
+    def test_masks_inside_every_container_and_keeps_the_shape(self, registered_secret) -> None:
         value = {
             "rows": [(1, registered_secret)],
             "tags": {registered_secret},
@@ -38,24 +38,24 @@ class TestMaskSecrets:
         assert mask_secrets(value) == {"rows": [(1, "***")], "tags": {"***"}, "note": "key=***"}
 
     @pytest.mark.parametrize("value", [42, 3.5, True, None, b"raw bytes"])
-    def test_leaves_non_text_values_alone(self, registered_secret, value):
+    def test_leaves_non_text_values_alone(self, registered_secret, value) -> None:
         assert mask_secrets(value) == value
 
-    def test_keeps_values_under_keys_that_look_sensitive(self, registered_secret):
+    def test_keeps_values_under_keys_that_look_sensitive(self, registered_secret) -> None:
         value = {"password_policy": "rotate every 90 days", "api_key_count": 3}
 
         assert mask_secrets(value) == value
 
-    def test_masks_a_secret_used_as_a_key(self, registered_secret):
+    def test_masks_a_secret_used_as_a_key(self, registered_secret) -> None:
         assert mask_secrets({registered_secret: 1}) == {"***": 1}
 
-    def test_turns_a_pydantic_model_into_masked_data(self, registered_secret):
+    def test_turns_a_pydantic_model_into_masked_data(self, registered_secret) -> None:
         class Setting(BaseModel):
             value: str
 
         assert mask_secrets([Setting(value=registered_secret)]) == [{"value": "***"}]
 
-    def test_keeps_a_pydantic_model_that_holds_no_secret(self, registered_secret):
+    def test_keeps_a_pydantic_model_that_holds_no_secret(self, registered_secret) -> None:
         """Code that reads the model's attributes later, such as from the message history, still can."""
 
         class Setting(BaseModel):
@@ -65,12 +65,12 @@ class TestMaskSecrets:
 
         assert mask_secrets(setting) is setting
 
-    def test_leaves_other_objects_such_as_images_alone(self, registered_secret):
+    def test_leaves_other_objects_such_as_images_alone(self, registered_secret) -> None:
         image = BinaryContent(data=b"\x89PNG", media_type="image/png")
 
         assert mask_secrets({"screenshot": image})["screenshot"] is image
 
-    def test_masks_a_dataclass_and_keeps_its_type(self, registered_secret):
+    def test_masks_a_dataclass_and_keeps_its_type(self, registered_secret) -> None:
         @dataclass(frozen=True)
         class Credentials:
             user: str
@@ -79,7 +79,7 @@ class TestMaskSecrets:
         assert mask_secrets(Credentials("svc", registered_secret)) == Credentials("svc", "***")
         assert mask_secrets(TextContent(content=f"key={registered_secret}")) == TextContent(content="key=***")
 
-    def test_masks_a_dataclass_it_could_not_construct_again(self, registered_secret):
+    def test_masks_a_dataclass_it_could_not_construct_again(self, registered_secret) -> None:
         """An InitVar has no value to pass back in, and an init=False field is not an argument."""
 
         @dataclass
@@ -103,17 +103,17 @@ class TestMaskSecrets:
         assert not hasattr(masked, "cache")
         assert report.rows == [registered_secret]
 
-    def test_masks_a_slotted_dataclass(self, registered_secret):
+    def test_masks_a_slotted_dataclass(self, registered_secret) -> None:
         @dataclass(slots=True)
         class Row:
             value: str
 
         assert mask_secrets(Row(registered_secret)) == Row("***")
 
-    def test_masks_bytes_as_text(self, registered_secret):
+    def test_masks_bytes_as_text(self, registered_secret) -> None:
         assert mask_secrets(f"key={registered_secret}".encode()) == b"key=***"
 
-    def test_a_container_that_contains_itself_is_masked_without_recursing(self, registered_secret):
+    def test_a_container_that_contains_itself_is_masked_without_recursing(self, registered_secret) -> None:
         looped: list = [registered_secret]
         looped.append(looped)
 
@@ -131,7 +131,7 @@ SECRETS_JSON_ESCAPES = pytest.mark.parametrize(
 @pytest.mark.enable_redact
 class TestDumpsMasked:
     @SECRETS_JSON_ESCAPES
-    def test_masks_a_secret_that_json_escapes(self, register_secret, secret):
+    def test_masks_a_secret_that_json_escapes(self, register_secret, secret) -> None:
         register_secret(secret)
 
         dumped = dumps_masked({"password": secret, "rows": [[1, f"dsn={secret}"]]})
@@ -146,7 +146,7 @@ class TestDumpsMasked:
         assert json.loads(dumps_masked({"auth": Credentials()})) == {"auth": "login with ***"}
 
     @SECRETS_JSON_ESCAPES
-    def test_masks_a_dataclass_or_bytes_holding_a_secret_that_escapes(self, register_secret, secret):
+    def test_masks_a_dataclass_or_bytes_holding_a_secret_that_escapes(self, register_secret, secret) -> None:
         register_secret(secret)
 
         @dataclass
@@ -157,7 +157,7 @@ class TestDumpsMasked:
 
         assert json.loads(dumped) == {"row": {"dsn": "pg://svc:***@db"}, "blob": "key=***"}
 
-    def test_dumps_a_pydantic_model_that_holds_no_secret_as_its_data(self, registered_secret):
+    def test_dumps_a_pydantic_model_that_holds_no_secret_as_its_data(self, registered_secret) -> None:
         class Setting(BaseModel):
             value: str
 

@@ -126,7 +126,7 @@ class TestExternalPythonDecorator:
             pytest.param("cloudpickle", marks=CLOUDPICKLE_MARKER, id="cloudpickle"),
         ],
     )
-    def test_no_advanced_serializer_installed(self, serializer, dag_maker, venv_python):
+    def test_no_advanced_serializer_installed(self, serializer, dag_maker, venv_python) -> None:
         @task.external_python(python=venv_python, serializer=serializer)
         def f():
             pass
@@ -139,7 +139,7 @@ class TestExternalPythonDecorator:
         with pytest.raises(CalledProcessError):
             run_task_instance(ti, v.operator)
 
-    def test_exception_raises_error(self, dag_maker, venv_python):
+    def test_exception_raises_error(self, dag_maker, venv_python) -> None:
         @task.external_python(python=venv_python)
         def f():
             raise Exception

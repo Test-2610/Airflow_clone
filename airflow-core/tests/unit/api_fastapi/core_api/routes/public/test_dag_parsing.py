@@ -84,7 +84,7 @@ class TestDagParsingEndpoint:
         self.clear_db()
         clear_db_logs()
 
-    def test_201_and_400_requests(self, url_safe_serializer, session, test_client):
+    def test_201_and_400_requests(self, url_safe_serializer, session, test_client) -> None:
         parse_and_sync_to_db(EXAMPLE_DAG_FILE)
         test_dag = DBDagBag(load_op_links=False).get_latest_version_of_dag(TEST_DAG_ID, session=session)
 
@@ -205,13 +205,13 @@ class TestDagParsingEndpoint:
         }
         assert requests == {"a.py": (processor_job.id, claim_id), requested_path: (None, None)}
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.put(
             "/parseDagFile/token", headers={"Accept": "application/json"}
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client, url_safe_serializer, session):
+    def test_should_respond_403(self, unauthorized_test_client, url_safe_serializer, session) -> None:
         parse_and_sync_to_db(EXAMPLE_DAG_FILE)
         test_dag = DBDagBag(load_op_links=False).get_latest_version_of_dag(TEST_DAG_ID, session=session)
         token = url_safe_serializer.dumps(
@@ -222,7 +222,7 @@ class TestDagParsingEndpoint:
         )
         assert response.status_code == 403
 
-    def test_bad_file_request(self, url_safe_serializer, session, test_client):
+    def test_bad_file_request(self, url_safe_serializer, session, test_client) -> None:
         payload = {"bundle_name": "some_bundle", "relative_fileloc": "/some/random/file.py"}
         url = f"/parseDagFile/{url_safe_serializer.dumps(payload)}"
         response = test_client.put(url, headers={"Accept": "application/json"})
@@ -231,7 +231,7 @@ class TestDagParsingEndpoint:
         parsing_requests = session.scalars(select(DagPriorityParsingRequest)).all()
         assert parsing_requests == []
 
-    def test_reparse_import_error_file(self, url_safe_serializer, session, test_client):
+    def test_reparse_import_error_file(self, url_safe_serializer, session, test_client) -> None:
         # A file with an import error has no registered Dags, but reparse must still be allowed
         # so the user can retry after fixing the file.
         session.add(ParseImportError(bundle_name="some_bundle", filename="dags/broken.py", stacktrace="boom"))

@@ -54,7 +54,7 @@ QUERY_ID = FILENAME = "test.csv"
 
 class TestGoogleBidManagerDeleteQueryOperator:
     @mock.patch("airflow.providers.google.marketing_platform.operators.bid_manager.GoogleBidManagerHook")
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = GoogleBidManagerDeleteQueryOperator(
             query_id=QUERY_ID, api_version=API_VERSION, task_id="test_task"
         )
@@ -438,7 +438,7 @@ class TestGoogleBidManagerDownloadReportOperator:
         ],
     )
     @mock.patch("airflow.providers.google.marketing_platform.operators.bid_manager.GoogleBidManagerHook")
-    def test_execute_non_done_status_raises(self, mock_hook, state, expected_exception, match):
+    def test_execute_non_done_status_raises(self, mock_hook, state, expected_exception, match) -> None:
         mock_hook.return_value.get_report.return_value = {
             "metadata": {
                 "status": {"state": state},
@@ -458,7 +458,7 @@ class TestGoogleBidManagerDownloadReportOperator:
 
 class TestGoogleBidManagerRunQueryOperator:
     @mock.patch("airflow.providers.google.marketing_platform.operators.bid_manager.GoogleBidManagerHook")
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         parameters = {"param": "test"}
 
         # Create mock context with task_instance
@@ -490,7 +490,7 @@ class TestGoogleBidManagerRunQueryOperator:
 
 class TestGoogleBidManagerCreateQueryOperator:
     @mock.patch("airflow.providers.google.marketing_platform.operators.bid_manager.GoogleBidManagerHook")
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         body = {"body": "test"}
 
         # Create mock context with task_instance
@@ -507,7 +507,7 @@ class TestGoogleBidManagerCreateQueryOperator:
         hook_mock.return_value.create_query.assert_called_once_with(query=body)
         mock_context["task_instance"].xcom_push.assert_called_once_with(key="query_id", value=QUERY_ID)
 
-    def test_prepare_template(self):
+    def test_prepare_template(self) -> None:
         body = {"key": "value"}
         with NamedTemporaryFile("w+", suffix=".json") as f:
             f.write(json.dumps(body))
@@ -527,7 +527,7 @@ class TestGoogleBidManagerCreateQueryOperator:
 
 class TestGoogleBidManagerGetQueryOperator:
     @mock.patch("airflow.providers.google.marketing_platform.operators.bid_manager.GoogleBidManagerHook")
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         return_value = {"queryId": QUERY_ID}
         hook_mock.return_value.get_query.return_value = return_value
 
@@ -551,7 +551,7 @@ class TestGoogleBidManagerGetQueryOperator:
 
 class TestGoogleBidManagerListQueriesOperator:
     @mock.patch("airflow.providers.google.marketing_platform.operators.bid_manager.GoogleBidManagerHook")
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         return_value = [{"queryId": QUERY_ID}]
         hook_mock.return_value.list_queries.return_value = return_value
 
@@ -574,7 +574,7 @@ class TestGoogleBidManagerListQueriesOperator:
 
 class TestGoogleBidManagerGetReportOperator:
     @mock.patch("airflow.providers.google.marketing_platform.operators.bid_manager.GoogleBidManagerHook")
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         return_value = {"key": {"queryId": QUERY_ID, "reportId": REPORT_ID}}
         hook_mock.return_value.get_report.return_value = return_value
 
@@ -599,7 +599,7 @@ class TestGoogleBidManagerGetReportOperator:
 
 class TestGoogleBidManagerListReportsOperator:
     @mock.patch("airflow.providers.google.marketing_platform.operators.bid_manager.GoogleBidManagerHook")
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         return_value = {"reports": [{"key": {"queryId": QUERY_ID, "reportId": REPORT_ID}}]}
         hook_mock.return_value.list_reports.return_value = return_value
 

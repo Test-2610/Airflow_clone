@@ -33,7 +33,7 @@ class TestWebHDFSHook:
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.requests.Session", return_value="session")
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.InsecureClient")
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.socket")
-    def test_get_conn_without_schema(self, socket_mock, mock_insecure_client, mock_session):
+    def test_get_conn_without_schema(self, socket_mock, mock_insecure_client, mock_session) -> None:
         with patch(
             "airflow.providers.apache.hdfs.hooks.webhdfs.WebHDFSHook.get_connection",
             return_value=Connection(host="host_1.com,host_2.com", port=321, login="user"),
@@ -59,7 +59,7 @@ class TestWebHDFSHook:
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.requests.Session", return_value="session")
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.InsecureClient")
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.socket")
-    def test_get_conn_with_schema(self, socket_mock, mock_insecure_client, mock_session):
+    def test_get_conn_with_schema(self, socket_mock, mock_insecure_client, mock_session) -> None:
         with patch(
             "airflow.providers.apache.hdfs.hooks.webhdfs.WebHDFSHook.get_connection",
             return_value=Connection(host="host_1.com,host_2.com", port=321, schema="schema", login="user"),
@@ -122,7 +122,7 @@ class TestWebHDFSHook:
 
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.InsecureClient", side_effect=HdfsError("Error"))
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.socket")
-    def test_get_conn_hdfs_error(self, socket_mock, mock_insecure_client):
+    def test_get_conn_hdfs_error(self, socket_mock, mock_insecure_client) -> None:
         with patch(
             "airflow.providers.apache.hdfs.hooks.webhdfs.WebHDFSHook.get_connection",
             return_value=Connection(host="host_2", port=321, login="user"),
@@ -160,12 +160,12 @@ class TestWebHDFSHook:
             assert conn == mock_kerberos_client.return_value
 
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.WebHDFSHook._find_valid_server", return_value=None)
-    def test_get_conn_no_connection_found(self, mock_get_connection):
+    def test_get_conn_no_connection_found(self, mock_get_connection) -> None:
         with pytest.raises(AirflowWebHDFSHookException):
             self.webhdfs_hook.get_conn()
 
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.WebHDFSHook.get_conn")
-    def test_check_for_path(self, mock_get_conn):
+    def test_check_for_path(self, mock_get_conn) -> None:
         hdfs_path = "path"
 
         exists_path = self.webhdfs_hook.check_for_path(hdfs_path)
@@ -176,7 +176,7 @@ class TestWebHDFSHook:
         assert exists_path == bool(mock_status.return_value)
 
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.WebHDFSHook.get_conn")
-    def test_load_file(self, mock_get_conn):
+    def test_load_file(self, mock_get_conn) -> None:
         source = "source"
         destination = "destination"
 
@@ -188,18 +188,18 @@ class TestWebHDFSHook:
             hdfs_path=destination, local_path=source, overwrite=True, n_threads=1
         )
 
-    def test_simple_init(self):
+    def test_simple_init(self) -> None:
         hook = WebHDFSHook()
         assert hook.proxy_user is None
 
-    def test_init_proxy_user(self):
+    def test_init_proxy_user(self) -> None:
         hook = WebHDFSHook(proxy_user="someone")
         assert hook.proxy_user == "someone"
 
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.KerberosClient", create=True)
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs._kerberos_security_mode", return_value=True)
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.socket")
-    def test_conn_kerberos_ssl(self, socket_mock, mock_kerberos_security_mode, mock_kerberos_client):
+    def test_conn_kerberos_ssl(self, socket_mock, mock_kerberos_security_mode, mock_kerberos_client) -> None:
         with patch(
             "airflow.providers.apache.hdfs.hooks.webhdfs.WebHDFSHook.get_connection",
             return_value=Connection(
@@ -215,7 +215,7 @@ class TestWebHDFSHook:
 
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.InsecureClient")
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.socket")
-    def test_conn_insecure_ssl_with_port_schema(self, socket_mock, mock_insecure_client):
+    def test_conn_insecure_ssl_with_port_schema(self, socket_mock, mock_insecure_client) -> None:
         with patch(
             "airflow.providers.apache.hdfs.hooks.webhdfs.WebHDFSHook.get_connection",
             return_value=Connection(
@@ -234,7 +234,7 @@ class TestWebHDFSHook:
 
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.InsecureClient")
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.socket")
-    def test_conn_insecure_ssl_without_port(self, socket_mock, mock_insecure_client):
+    def test_conn_insecure_ssl_without_port(self, socket_mock, mock_insecure_client) -> None:
         with patch(
             "airflow.providers.apache.hdfs.hooks.webhdfs.WebHDFSHook.get_connection",
             return_value=Connection(
@@ -250,7 +250,7 @@ class TestWebHDFSHook:
 
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.InsecureClient")
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.socket")
-    def test_conn_insecure_ssl_without_schema(self, socket_mock, mock_insecure_client):
+    def test_conn_insecure_ssl_without_schema(self, socket_mock, mock_insecure_client) -> None:
         with patch(
             "airflow.providers.apache.hdfs.hooks.webhdfs.WebHDFSHook.get_connection",
             return_value=Connection(host="host_1", port=123, extra={"use_ssl": "True", "verify": False}),
@@ -264,7 +264,7 @@ class TestWebHDFSHook:
 
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.InsecureClient")
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.socket")
-    def test_conn_mtls_cert_and_key(self, socket_mock, mock_insecure_client):
+    def test_conn_mtls_cert_and_key(self, socket_mock, mock_insecure_client) -> None:
         """Test mTLS configuration with client cert and key"""
         with patch(
             "airflow.providers.apache.hdfs.hooks.webhdfs.WebHDFSHook.get_connection",
@@ -290,7 +290,7 @@ class TestWebHDFSHook:
 
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.InsecureClient")
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.socket")
-    def test_conn_mtls_combined_cert(self, socket_mock, mock_insecure_client):
+    def test_conn_mtls_combined_cert(self, socket_mock, mock_insecure_client) -> None:
         """Test mTLS configuration with combined client cert and key"""
         with patch(
             "airflow.providers.apache.hdfs.hooks.webhdfs.WebHDFSHook.get_connection",
@@ -312,7 +312,7 @@ class TestWebHDFSHook:
 
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.InsecureClient")
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.socket")
-    def test_conn_cookies(self, socket_mock, mock_insecure_client):
+    def test_conn_cookies(self, socket_mock, mock_insecure_client) -> None:
         with patch(
             "airflow.providers.apache.hdfs.hooks.webhdfs.WebHDFSHook.get_connection",
             return_value=Connection(host="host_1", port=123, extra={"cookies": {"my": "cookies"}}),
@@ -323,7 +323,7 @@ class TestWebHDFSHook:
 
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.InsecureClient")
     @patch("airflow.providers.apache.hdfs.hooks.webhdfs.socket")
-    def test_conn_headers(self, socket_mock, mock_insecure_client):
+    def test_conn_headers(self, socket_mock, mock_insecure_client) -> None:
         with patch(
             "airflow.providers.apache.hdfs.hooks.webhdfs.WebHDFSHook.get_connection",
             return_value=Connection(host="host_1", port=123, extra={"headers": {"my": "headers"}}),

@@ -32,7 +32,7 @@ INGESTION_WAITER_ARGS = {
 
 
 class TestQuickSightCustomWaiters:
-    def test_service_waiters(self):
+    def test_service_waiters(self) -> None:
         assert "ingestion_complete" in QuickSightHook().list_waiters()
 
 
@@ -51,19 +51,19 @@ class TestQuickSightIngestionCompleteWaiter(TestQuickSightCustomWaitersBase):
         with mock.patch.object(self.client, "describe_ingestion") as mock_getter:
             yield mock_getter
 
-    def test_ingestion_complete(self, mock_describe_ingestion):
+    def test_ingestion_complete(self, mock_describe_ingestion) -> None:
         mock_describe_ingestion.return_value = {"Ingestion": {"IngestionStatus": "COMPLETED"}}
 
         QuickSightHook().get_waiter(self.WAITER_NAME).wait(**INGESTION_WAITER_ARGS)
 
     @pytest.mark.parametrize("state", ["FAILED", "CANCELLED"])
-    def test_ingestion_failed(self, state, mock_describe_ingestion):
+    def test_ingestion_failed(self, state, mock_describe_ingestion) -> None:
         mock_describe_ingestion.return_value = {"Ingestion": {"IngestionStatus": state}}
 
         with pytest.raises(botocore.exceptions.WaiterError):
             QuickSightHook().get_waiter(self.WAITER_NAME).wait(**INGESTION_WAITER_ARGS)
 
-    def test_ingestion_wait(self, mock_describe_ingestion):
+    def test_ingestion_wait(self, mock_describe_ingestion) -> None:
         mock_describe_ingestion.side_effect = [
             {"Ingestion": {"IngestionStatus": "INITIALIZED"}},
             {"Ingestion": {"IngestionStatus": "QUEUED"}},

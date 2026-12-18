@@ -53,7 +53,7 @@ def _make_context(dag_id=DAG_ID):
 
 
 class TestSageMakerUnifiedStudioNotebookOperator:
-    def test_init_defaults(self):
+    def test_init_defaults(self) -> None:
         op = SageMakerUnifiedStudioNotebookOperator(
             task_id=TASK_ID,
             notebook_identifier=NOTEBOOK_ID,
@@ -71,7 +71,7 @@ class TestSageMakerUnifiedStudioNotebookOperator:
         assert op.waiter_delay == 10
         assert op.deferrable is False
 
-    def test_init_all_params(self):
+    def test_init_all_params(self) -> None:
         op = SageMakerUnifiedStudioNotebookOperator(
             task_id=TASK_ID,
             notebook_identifier=NOTEBOOK_ID,
@@ -95,7 +95,7 @@ class TestSageMakerUnifiedStudioNotebookOperator:
 
     # --- hook property ---
 
-    def test_hook_property(self):
+    def test_hook_property(self) -> None:
         op = SageMakerUnifiedStudioNotebookOperator(
             task_id=TASK_ID,
             notebook_identifier=NOTEBOOK_ID,
@@ -115,7 +115,7 @@ class TestSageMakerUnifiedStudioNotebookOperator:
     # --- execute success ---
 
     @patch(HOOK_PATH, new_callable=PropertyMock)
-    def test_execute_success(self, mock_hook_prop):
+    def test_execute_success(self, mock_hook_prop) -> None:
         mock_hook = MagicMock()
         mock_hook_prop.return_value = mock_hook
         mock_hook.start_notebook_run.return_value = {"id": NOTEBOOK_RUN_ID}
@@ -157,7 +157,7 @@ class TestSageMakerUnifiedStudioNotebookOperator:
         )
 
     @patch(HOOK_PATH, new_callable=PropertyMock)
-    def test_execute_passes_dag_id_as_workflow_name(self, mock_hook_prop):
+    def test_execute_passes_dag_id_as_workflow_name(self, mock_hook_prop) -> None:
         mock_hook = MagicMock()
         mock_hook_prop.return_value = mock_hook
         mock_hook.start_notebook_run.return_value = {"id": NOTEBOOK_RUN_ID}
@@ -178,7 +178,7 @@ class TestSageMakerUnifiedStudioNotebookOperator:
     # --- execute propagates hook failures ---
 
     @patch(HOOK_PATH, new_callable=PropertyMock)
-    def test_execute_propagates_start_failure(self, mock_hook_prop):
+    def test_execute_propagates_start_failure(self, mock_hook_prop) -> None:
         mock_hook = MagicMock()
         mock_hook_prop.return_value = mock_hook
         mock_hook.start_notebook_run.side_effect = RuntimeError("API unavailable")
@@ -193,7 +193,7 @@ class TestSageMakerUnifiedStudioNotebookOperator:
             op.execute(_make_context())
 
     @patch(HOOK_PATH, new_callable=PropertyMock)
-    def test_execute_propagates_wait_failure(self, mock_hook_prop):
+    def test_execute_propagates_wait_failure(self, mock_hook_prop) -> None:
         mock_hook = MagicMock()
         mock_hook_prop.return_value = mock_hook
         mock_hook.start_notebook_run.return_value = {"id": NOTEBOOK_RUN_ID}
@@ -211,7 +211,7 @@ class TestSageMakerUnifiedStudioNotebookOperator:
     # --- execute with minimal params (no optionals) ---
 
     @patch(HOOK_PATH, new_callable=PropertyMock)
-    def test_execute_minimal_params(self, mock_hook_prop):
+    def test_execute_minimal_params(self, mock_hook_prop) -> None:
         """Execute with only required params passes None for all optionals."""
         mock_hook = MagicMock()
         mock_hook_prop.return_value = mock_hook
@@ -237,7 +237,7 @@ class TestSageMakerUnifiedStudioNotebookOperator:
     # --- wait_for_completion=False ---
 
     @patch(HOOK_PATH, new_callable=PropertyMock)
-    def test_execute_no_wait(self, mock_hook_prop):
+    def test_execute_no_wait(self, mock_hook_prop) -> None:
         """When wait_for_completion=False, execute returns immediately without polling."""
         mock_hook = MagicMock()
         mock_hook_prop.return_value = mock_hook
@@ -260,7 +260,7 @@ class TestSageMakerUnifiedStudioNotebookOperator:
     # --- deferrable mode ---
 
     @patch(HOOK_PATH, new_callable=PropertyMock)
-    def test_execute_deferrable(self, mock_hook_prop):
+    def test_execute_deferrable(self, mock_hook_prop) -> None:
         """When deferrable=True, execute defers to the trigger instead of polling."""
         mock_hook = MagicMock()
         mock_hook_prop.return_value = mock_hook
@@ -309,7 +309,7 @@ class TestSageMakerUnifiedStudioNotebookOperator:
         mock_hook.wait_for_notebook_run.assert_not_called()
 
     @patch(HOOK_PATH, new_callable=PropertyMock)
-    def test_execute_deferrable_overrides_wait_for_completion(self, mock_hook_prop):
+    def test_execute_deferrable_overrides_wait_for_completion(self, mock_hook_prop) -> None:
         """Deferrable still takes precedence over wait_for_completion=False, with a deprecation warning."""
         mock_hook = MagicMock()
         mock_hook_prop.return_value = mock_hook
@@ -335,7 +335,7 @@ class TestSageMakerUnifiedStudioNotebookOperator:
     # --- execute_complete ---
 
     @patch(HOOK_PATH, new_callable=PropertyMock)
-    def test_execute_complete_success(self, mock_hook_prop):
+    def test_execute_complete_success(self, mock_hook_prop) -> None:
         mock_hook = MagicMock()
         mock_hook_prop.return_value = mock_hook
         mock_hook.get_notebook_outputs.return_value = {}
@@ -350,7 +350,7 @@ class TestSageMakerUnifiedStudioNotebookOperator:
         result = op.execute_complete(context=_make_context(), event=event)
         assert result == {"notebook_run_id": NOTEBOOK_RUN_ID}
 
-    def test_execute_complete_failure(self):
+    def test_execute_complete_failure(self) -> None:
         op = SageMakerUnifiedStudioNotebookOperator(
             task_id=TASK_ID,
             notebook_identifier=NOTEBOOK_ID,
@@ -361,7 +361,7 @@ class TestSageMakerUnifiedStudioNotebookOperator:
         with pytest.raises(RuntimeError, match="Notebook run did not succeed"):
             op.execute_complete(context=_make_context(), event=event)
 
-    def test_execute_complete_none_event(self):
+    def test_execute_complete_none_event(self) -> None:
         op = SageMakerUnifiedStudioNotebookOperator(
             task_id=TASK_ID,
             notebook_identifier=NOTEBOOK_ID,
@@ -374,7 +374,7 @@ class TestSageMakerUnifiedStudioNotebookOperator:
     # --- notebook outputs / xcom push ---
 
     @patch(HOOK_PATH, new_callable=PropertyMock)
-    def test_execute_pushes_notebook_outputs_to_xcom(self, mock_hook_prop):
+    def test_execute_pushes_notebook_outputs_to_xcom(self, mock_hook_prop) -> None:
         """When notebook outputs exist, each key-value pair is pushed to xcom with NOTEBOOK_OUTPUT prefix."""
         mock_hook = MagicMock()
         mock_hook_prop.return_value = mock_hook
@@ -413,7 +413,7 @@ class TestSageMakerUnifiedStudioNotebookOperator:
         )  # sagemaker_unified_studio + notebook_run_id + 2 outputs
 
     @patch(HOOK_PATH, new_callable=PropertyMock)
-    def test_execute_no_outputs_does_not_push_xcom(self, mock_hook_prop):
+    def test_execute_no_outputs_does_not_push_xcom(self, mock_hook_prop) -> None:
         """When no notebook outputs exist, only notebook_run_id is pushed to xcom."""
         mock_hook = MagicMock()
         mock_hook_prop.return_value = mock_hook
@@ -436,7 +436,7 @@ class TestSageMakerUnifiedStudioNotebookOperator:
         assert context["ti"].xcom_push.call_count == 2
 
     @patch(HOOK_PATH, new_callable=PropertyMock)
-    def test_execute_no_wait_skips_outputs(self, mock_hook_prop):
+    def test_execute_no_wait_skips_outputs(self, mock_hook_prop) -> None:
         """When wait_for_completion=False, notebook outputs are not read."""
         mock_hook = MagicMock()
         mock_hook_prop.return_value = mock_hook
@@ -456,7 +456,7 @@ class TestSageMakerUnifiedStudioNotebookOperator:
         mock_hook.get_notebook_outputs.assert_not_called()
 
     @patch(HOOK_PATH, new_callable=PropertyMock)
-    def test_execute_complete_pushes_notebook_outputs_to_xcom(self, mock_hook_prop):
+    def test_execute_complete_pushes_notebook_outputs_to_xcom(self, mock_hook_prop) -> None:
         """execute_complete reads outputs from S3 and pushes to xcom with NOTEBOOK_OUTPUT prefix."""
         mock_hook = MagicMock()
         mock_hook_prop.return_value = mock_hook
@@ -480,7 +480,7 @@ class TestSageMakerUnifiedStudioNotebookOperator:
         context["ti"].xcom_push.assert_any_call(key=f"{NOTEBOOK_OUTPUT_PREFIX}.result", value="success_value")
 
     @patch(HOOK_PATH, new_callable=PropertyMock)
-    def test_execute_complete_no_outputs(self, mock_hook_prop):
+    def test_execute_complete_no_outputs(self, mock_hook_prop) -> None:
         """execute_complete with no outputs returns only notebook_run_id and pushes it to xcom."""
         mock_hook = MagicMock()
         mock_hook_prop.return_value = mock_hook

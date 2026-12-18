@@ -43,51 +43,51 @@ class TestEmailer:
         conf.remove_option("email", "EMAIL_BACKEND")
         conf.remove_option("email", "EMAIL_CONN_ID")
 
-    def test_get_email_address_single_email(self):
+    def test_get_email_address_single_email(self) -> None:
         emails_string = "test1@example.com"
 
         assert emailer.get_email_address_list(emails_string) == [emails_string]
 
-    def test_get_email_address_comma_sep_string(self):
+    def test_get_email_address_comma_sep_string(self) -> None:
         emails_string = "test1@example.com, test2@example.com"
 
         assert emailer.get_email_address_list(emails_string) == EMAILS
 
-    def test_get_email_address_colon_sep_string(self):
+    def test_get_email_address_colon_sep_string(self) -> None:
         emails_string = "test1@example.com; test2@example.com"
 
         assert emailer.get_email_address_list(emails_string) == EMAILS
 
-    def test_get_email_address_list(self):
+    def test_get_email_address_list(self) -> None:
         emails_list = ["test1@example.com", "test2@example.com"]
 
         assert emailer.get_email_address_list(emails_list) == EMAILS
 
-    def test_get_email_address_tuple(self):
+    def test_get_email_address_tuple(self) -> None:
         emails_tuple = ("test1@example.com", "test2@example.com")
 
         assert emailer.get_email_address_list(emails_tuple) == EMAILS
 
-    def test_get_email_address_invalid_type(self):
+    def test_get_email_address_invalid_type(self) -> None:
         emails_string = 1
 
         with pytest.raises(TypeError):
             emailer.get_email_address_list(emails_string)
 
-    def test_get_email_address_invalid_type_in_iterable(self):
+    def test_get_email_address_invalid_type_in_iterable(self) -> None:
         emails_list = ["test1@example.com", 2]
 
         with pytest.raises(TypeError):
             emailer.get_email_address_list(emails_list)
 
     @mock.patch("airflow.providers.smtp.utils.emailer.send_email")
-    def test_default_backend(self, mock_send_email):
+    def test_default_backend(self, mock_send_email) -> None:
         res = emailer.send_email("to", "subject", "content")
         mock_send_email.assert_called_once_with("to", "subject", "content")
         assert mock_send_email.return_value == res
 
     @mock.patch("airflow.providers.smtp.utils.emailer.send_email_smtp")
-    def test_custom_backend(self, mock_send_email):
+    def test_custom_backend(self, mock_send_email) -> None:
         with conf_vars(
             {
                 ("email", "email_backend"): "unit.smtp.utils.test_emailer.send_email_test",
@@ -119,13 +119,13 @@ class TestEmailer:
             ("email", "from_email"): "from@test.com",
         }
     )
-    def test_custom_backend_sender(self, mock_send_email_smtp):
+    def test_custom_backend_sender(self, mock_send_email_smtp) -> None:
         emailer.send_email("to", "subject", "content")
         _, call_kwargs = send_email_test.call_args
         assert call_kwargs["from_email"] == "from@test.com"
         assert not mock_send_email_smtp.called
 
-    def test_build_mime_message(self):
+    def test_build_mime_message(self) -> None:
         mail_from = "from@example.com"
         mail_to = "to@example.com"
         subject = "test subject"
@@ -147,7 +147,7 @@ class TestEmailer:
         assert [mail_to] == recipients
         assert msg["To"] == ",".join(recipients)
 
-    def test_build_mime_message_escapes_attachment_filename(self, tmp_path):
+    def test_build_mime_message_escapes_attachment_filename(self, tmp_path) -> None:
         # A quote in the filename must not break out of the quoted
         # Content-Disposition value and inject extra parameters.
         malicious = 'report.txt"; x-evil="1'
@@ -166,7 +166,7 @@ class TestEmailer:
         assert part.get_filename() == malicious
         assert "x-evil" not in dict(part.get_params(header="Content-Disposition"))
 
-    def test_build_mime_message_cc_in_headers_bcc_only_in_recipients(self):
+    def test_build_mime_message_cc_in_headers_bcc_only_in_recipients(self) -> None:
         msg, recipients = emailer.build_mime_message(
             mail_from="from@example.com",
             to="to1@example.com; to2@example.com",
@@ -181,14 +181,14 @@ class TestEmailer:
         assert msg["CC"] == "cc@example.com"
         assert "Bcc" not in msg
 
-    def test_build_mime_message_without_sender_omits_from_header(self):
+    def test_build_mime_message_without_sender_omits_from_header(self) -> None:
         msg, _ = emailer.build_mime_message(
             mail_from=None, to="to@example.com", subject="s", html_content="c"
         )
 
         assert "From" not in msg
 
-    def test_build_mime_message_missing_attachment_raises(self, tmp_path):
+    def test_build_mime_message_missing_attachment_raises(self, tmp_path) -> None:
         with pytest.raises(FileNotFoundError):
             emailer.build_mime_message(
                 mail_from="from@example.com",
@@ -199,7 +199,7 @@ class TestEmailer:
             )
 
     @mock.patch("airflow.providers.smtp.utils.emailer.send_email_smtp")
-    def test_send_email_joins_recipients_and_prefers_conn_id_argument(self, mock_send_email_smtp):
+    def test_send_email_joins_recipients_and_prefers_conn_id_argument(self, mock_send_email_smtp) -> None:
         with conf_vars(
             {
                 ("email", "email_backend"): "airflow.providers.smtp.utils.emailer.send_email_smtp",
@@ -222,7 +222,7 @@ class TestEmailerSmtp:
         )
 
     @mock.patch("airflow.providers.smtp.utils.emailer.send_mime_email")
-    def test_send_smtp(self, mock_send_mime, tmp_path):
+    def test_send_smtp(self, mock_send_mime, tmp_path) -> None:
         path = tmp_path / "testfile"
         path.write_text("attachment")
         emailer.send_email_smtp("to", "subject", "content", files=[os.fspath(path)])
@@ -240,7 +240,7 @@ class TestEmailerSmtp:
         assert mimeapp.get_payload() == msg.get_payload()[-1].get_payload()
 
     @mock.patch("airflow.providers.smtp.utils.emailer.send_mime_email")
-    def test_send_smtp_with_multibyte_content(self, mock_send_mime):
+    def test_send_smtp_with_multibyte_content(self, mock_send_mime) -> None:
         emailer.send_email_smtp("to", "subject", "🔥", mime_charset="utf-8")
         assert mock_send_mime.called
         _, call_args = mock_send_mime.call_args
@@ -249,7 +249,7 @@ class TestEmailerSmtp:
         assert mimetext.get_payload() == msg.get_payload()[0].get_payload()
 
     @mock.patch("airflow.providers.smtp.utils.emailer.send_mime_email")
-    def test_send_bcc_smtp(self, mock_send_mime, tmp_path):
+    def test_send_bcc_smtp(self, mock_send_mime, tmp_path) -> None:
         path = tmp_path / "testfile"
         path.write_text("attachment")
         emailer.send_email_smtp(
@@ -276,7 +276,7 @@ class TestEmailerSmtp:
 
     @mock.patch("smtplib.SMTP_SSL")
     @mock.patch("smtplib.SMTP")
-    def test_send_mime_airflow_config(self, mock_smtp, mock_smtp_ssl, monkeypatch):
+    def test_send_mime_airflow_config(self, mock_smtp, mock_smtp_ssl, monkeypatch) -> None:
         monkeypatch.delenv("AIRFLOW_CONN_SMTP_DEFAULT", raising=False)
         mock_smtp.return_value = mock.Mock()
         msg = MIMEMultipart()
@@ -292,7 +292,7 @@ class TestEmailerSmtp:
         assert mock_smtp.return_value.quit.called
 
     @mock.patch("smtplib.SMTP")
-    def test_send_mime_conn_id(self, mock_smtp, monkeypatch):
+    def test_send_mime_conn_id(self, mock_smtp, monkeypatch) -> None:
         monkeypatch.setenv(
             "AIRFLOW_CONN_SMTP_TEST_CONN",
             json.dumps({"conn_type": "smtp", "login": "test-user", "password": "test-p@$$word"}),
@@ -304,7 +304,7 @@ class TestEmailerSmtp:
         assert mock_smtp.return_value.quit.called
 
     @mock.patch("smtplib.SMTP")
-    def test_send_mime_missing_conn_id_sends_without_auth(self, mock_smtp):
+    def test_send_mime_missing_conn_id_sends_without_auth(self, mock_smtp) -> None:
         msg = MIMEMultipart()
         emailer.send_mime_email("from", "to", msg, dryrun=False, conn_id="smtp_missing_conn")
         assert not mock_smtp.return_value.login.called
@@ -312,7 +312,7 @@ class TestEmailerSmtp:
 
     @mock.patch("smtplib.SMTP_SSL")
     @mock.patch("smtplib.SMTP")
-    def test_send_mime_ssl_none_context(self, mock_smtp, mock_smtp_ssl):
+    def test_send_mime_ssl_none_context(self, mock_smtp, mock_smtp_ssl) -> None:
         mock_smtp_ssl.return_value = mock.Mock()
         with conf_vars({("smtp", "smtp_ssl"): "True", ("email", "ssl_context"): "none"}):
             emailer.send_mime_email("from", "to", MIMEMultipart(), dryrun=False)
@@ -360,7 +360,7 @@ class TestEmailerSmtp:
 
     @mock.patch("smtplib.SMTP_SSL")
     @mock.patch("smtplib.SMTP")
-    def test_send_mime_noauth(self, mock_smtp, mock_smtp_ssl):
+    def test_send_mime_noauth(self, mock_smtp, mock_smtp_ssl) -> None:
         mock_smtp.return_value = mock.Mock()
         with conf_vars(
             {
@@ -379,14 +379,14 @@ class TestEmailerSmtp:
 
     @mock.patch("smtplib.SMTP_SSL")
     @mock.patch("smtplib.SMTP")
-    def test_send_mime_dryrun(self, mock_smtp, mock_smtp_ssl):
+    def test_send_mime_dryrun(self, mock_smtp, mock_smtp_ssl) -> None:
         emailer.send_mime_email("from", "to", MIMEMultipart(), dryrun=True)
         assert not mock_smtp.called
         assert not mock_smtp_ssl.called
 
     @mock.patch("smtplib.SMTP_SSL")
     @mock.patch("smtplib.SMTP")
-    def test_send_mime_complete_failure(self, mock_smtp: mock.Mock, mock_smtp_ssl: mock.Mock):
+    def test_send_mime_complete_failure(self, mock_smtp: mock.Mock, mock_smtp_ssl: mock.Mock) -> None:
         mock_smtp.side_effect = SMTPServerDisconnected()
         msg = MIMEMultipart()
         with pytest.raises(SMTPServerDisconnected):
@@ -406,7 +406,7 @@ class TestEmailerSmtp:
     @mock.patch("smtplib.SMTP_SSL")
     @mock.patch("smtplib.SMTP")
     @mock.patch("ssl.create_default_context")
-    def test_send_mime_ssl_complete_failure(self, create_default_context, mock_smtp, mock_smtp_ssl):
+    def test_send_mime_ssl_complete_failure(self, create_default_context, mock_smtp, mock_smtp_ssl) -> None:
         mock_smtp_ssl.side_effect = SMTPServerDisconnected()
         msg = MIMEMultipart()
         with conf_vars({("smtp", "smtp_ssl"): "True"}):
@@ -429,7 +429,7 @@ class TestEmailerSmtp:
 
     @mock.patch("smtplib.SMTP_SSL")
     @mock.patch("smtplib.SMTP")
-    def test_send_mime_custom_timeout_retrylimit(self, mock_smtp, mock_smtp_ssl):
+    def test_send_mime_custom_timeout_retrylimit(self, mock_smtp, mock_smtp_ssl) -> None:
         mock_smtp.side_effect = SMTPServerDisconnected()
         msg = MIMEMultipart()
 
@@ -451,7 +451,7 @@ class TestEmailerSmtp:
 
     @mock.patch("smtplib.SMTP_SSL")
     @mock.patch("smtplib.SMTP")
-    def test_send_mime_partial_failure(self, mock_smtp, mock_smtp_ssl):
+    def test_send_mime_partial_failure(self, mock_smtp, mock_smtp_ssl) -> None:
         final_mock = mock.Mock()
         side_effects = [SMTPServerDisconnected(), SMTPServerDisconnected(), final_mock]
         mock_smtp.side_effect = side_effects
@@ -471,7 +471,7 @@ class TestEmailerSmtp:
         assert final_mock.quit.called
 
     @mock.patch("airflow.providers.smtp.utils.emailer.send_mime_email")
-    def test_send_smtp_mail_from_config_takes_precedence_over_from_email(self, mock_send_mime):
+    def test_send_smtp_mail_from_config_takes_precedence_over_from_email(self, mock_send_mime) -> None:
         with conf_vars({("smtp", "smtp_mail_from"): "config@example.com"}):
             emailer.send_email_smtp("to", "subject", "content", from_email="argument@example.com")
 
@@ -480,7 +480,7 @@ class TestEmailerSmtp:
         assert call_args["mime_msg"]["From"] == "config@example.com"
 
     @mock.patch("smtplib.SMTP")
-    def test_send_mime_conn_id_none_skips_connection_lookup(self, mock_smtp):
+    def test_send_mime_conn_id_none_skips_connection_lookup(self, mock_smtp) -> None:
         with mock.patch.object(emailer.BaseHook, "get_connection") as mock_get_connection:
             emailer.send_mime_email("from", "to", MIMEMultipart(), conn_id=None)
         assert not mock_get_connection.called
@@ -488,7 +488,7 @@ class TestEmailerSmtp:
         assert mock_smtp.return_value.sendmail.called
 
     @mock.patch("smtplib.SMTP")
-    def test_send_mime_login_without_password_skips_auth(self, mock_smtp, monkeypatch):
+    def test_send_mime_login_without_password_skips_auth(self, mock_smtp, monkeypatch) -> None:
         monkeypatch.setenv("AIRFLOW_CONN_SMTP_DEFAULT", json.dumps({"conn_type": "smtp", "login": "user"}))
         emailer.send_mime_email("from", "to", MIMEMultipart())
         assert not mock_smtp.return_value.login.called
@@ -496,20 +496,20 @@ class TestEmailerSmtp:
 
     @mock.patch("smtplib.SMTP")
     @mock.patch("ssl.create_default_context")
-    def test_send_mime_starttls_uses_configured_ssl_context(self, create_default_context, mock_smtp):
+    def test_send_mime_starttls_uses_configured_ssl_context(self, create_default_context, mock_smtp) -> None:
         with conf_vars({("smtp", "smtp_starttls"): "True", ("email", "ssl_context"): "default"}):
             emailer.send_mime_email("from", "to", MIMEMultipart())
         mock_smtp.return_value.starttls.assert_called_once_with(context=create_default_context.return_value)
 
     @mock.patch("smtplib.SMTP_SSL")
-    def test_send_mime_invalid_ssl_context_raises(self, mock_smtp_ssl):
+    def test_send_mime_invalid_ssl_context_raises(self, mock_smtp_ssl) -> None:
         with conf_vars({("smtp", "smtp_ssl"): "True", ("email", "ssl_context"): "bogus"}):
             with pytest.raises(RuntimeError, match="must be set to 'default' or 'none'"):
                 emailer.send_mime_email("from", "to", MIMEMultipart())
         assert not mock_smtp_ssl.called
 
     @mock.patch("smtplib.SMTP")
-    def test_send_mime_failure_after_connect_is_not_retried(self, mock_smtp):
+    def test_send_mime_failure_after_connect_is_not_retried(self, mock_smtp) -> None:
         mock_smtp.return_value.login.side_effect = SMTPAuthenticationError(535, b"bad credentials")
         with pytest.raises(SMTPAuthenticationError):
             emailer.send_mime_email("from", "to", MIMEMultipart())
@@ -517,7 +517,7 @@ class TestEmailerSmtp:
         assert not mock_smtp.return_value.sendmail.called
 
     @mock.patch("smtplib.SMTP")
-    def test_send_mime_without_starttls(self, mock_smtp):
+    def test_send_mime_without_starttls(self, mock_smtp) -> None:
         with conf_vars({("smtp", "smtp_starttls"): "False"}):
             emailer.send_mime_email("from", "to", MIMEMultipart())
         assert not mock_smtp.return_value.starttls.called

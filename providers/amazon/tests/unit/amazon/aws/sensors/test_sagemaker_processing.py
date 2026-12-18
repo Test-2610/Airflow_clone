@@ -65,7 +65,7 @@ DESCRIBE_PROCESSING_STOPPED_RESPONSE = {
 class TestSageMakerProcessingSensor:
     @mock.patch.object(SageMakerHook, "get_conn")
     @mock.patch.object(SageMakerHook, "describe_processing_job")
-    def test_sensor_with_failure(self, mock_describe_job, mock_client):
+    def test_sensor_with_failure(self, mock_describe_job, mock_client) -> None:
         mock_describe_job.side_effect = [DESCRIBE_PROCESSING_FAILED_RESPONSE]
         sensor = SageMakerProcessingSensor(
             task_id="test_task", poke_interval=2, aws_conn_id="aws_test", job_name="test_job_name"
@@ -76,7 +76,7 @@ class TestSageMakerProcessingSensor:
 
     @mock.patch.object(SageMakerHook, "get_conn")
     @mock.patch.object(SageMakerHook, "describe_processing_job")
-    def test_sensor_with_stopped(self, mock_describe_job, mock_client):
+    def test_sensor_with_stopped(self, mock_describe_job, mock_client) -> None:
         mock_describe_job.side_effect = [DESCRIBE_PROCESSING_STOPPED_RESPONSE]
         sensor = SageMakerProcessingSensor(
             task_id="test_task", poke_interval=2, aws_conn_id="aws_test", job_name="test_job_name"
@@ -88,7 +88,7 @@ class TestSageMakerProcessingSensor:
     @mock.patch.object(SageMakerHook, "get_conn")
     @mock.patch.object(SageMakerHook, "__init__")
     @mock.patch.object(SageMakerHook, "describe_processing_job")
-    def test_sensor(self, mock_describe_job, hook_init, mock_client):
+    def test_sensor(self, mock_describe_job, hook_init, mock_client) -> None:
         hook_init.return_value = None
 
         mock_describe_job.side_effect = [

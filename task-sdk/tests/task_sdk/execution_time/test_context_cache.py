@@ -48,7 +48,7 @@ class TestConnectionCacheIntegration:
         SecretCache.reset()
 
     @patch("airflow.sdk.execution_time.supervisor.ensure_secrets_backend_loaded")
-    def test_get_connection_uses_cache_when_available(self, mock_ensure_backends):
+    def test_get_connection_uses_cache_when_available(self, mock_ensure_backends) -> None:
         """Test that _get_connection uses cache when connection is cached."""
         conn_id = "test_conn"
         uri = "postgres://user:pass@host:5432/db"
@@ -67,7 +67,7 @@ class TestConnectionCacheIntegration:
         mock_ensure_backends.assert_not_called()
 
     @patch("airflow.sdk.execution_time.supervisor.ensure_secrets_backend_loaded")
-    def test_get_connection_from_backend_saves_to_cache(self, mock_ensure_backends):
+    def test_get_connection_from_backend_saves_to_cache(self, mock_ensure_backends) -> None:
         """Test that connection from secrets backend is retrieved correctly and cached."""
         conn_id = "test_conn"
         conn = Connection(conn_id=conn_id, conn_type="mysql", host="host", port=3306)
@@ -87,7 +87,7 @@ class TestConnectionCacheIntegration:
         assert cached_conn.host == "host"
 
     @patch("airflow.sdk.execution_time.supervisor.ensure_secrets_backend_loaded")
-    def test_get_connection_from_api(self, mock_ensure_backends, mock_supervisor_comms):
+    def test_get_connection_from_api(self, mock_ensure_backends, mock_supervisor_comms) -> None:
         """Test that connection from API server works correctly."""
         conn_id = "test_conn"
         conn_result = ConnectionResult(
@@ -118,7 +118,7 @@ class TestConnectionCacheIntegration:
         assert cached_conn.host == "host"
 
     @patch("airflow.sdk.execution_time.context.mask_secret")
-    def test_get_connection_masks_secrets(self, mock_mask_secret):
+    def test_get_connection_masks_secrets(self, mock_mask_secret) -> None:
         """Test that connection secrets are masked from logs."""
         conn_id = "test_conn"
         conn = Connection(
@@ -158,7 +158,7 @@ class TestVariableCacheIntegration:
         SecretCache.reset()
 
     @patch("airflow.sdk.execution_time.supervisor.ensure_secrets_backend_loaded")
-    def test_get_variable_uses_cache_when_available(self, mock_ensure_backends):
+    def test_get_variable_uses_cache_when_available(self, mock_ensure_backends) -> None:
         """Test that _get_variable uses cache when variable is cached."""
         key = "test_key"
         value = "test_value"
@@ -169,7 +169,7 @@ class TestVariableCacheIntegration:
         mock_ensure_backends.assert_not_called()
 
     @patch("airflow.sdk.execution_time.supervisor.ensure_secrets_backend_loaded")
-    def test_get_variable_from_backend_saves_to_cache(self, mock_ensure_backends):
+    def test_get_variable_from_backend_saves_to_cache(self, mock_ensure_backends) -> None:
         """Test that variable from secrets backend is saved to cache."""
         key = "test_key"
         value = "test_value"
@@ -185,7 +185,7 @@ class TestVariableCacheIntegration:
         assert cached_value == value
 
     @patch("airflow.sdk.execution_time.supervisor.ensure_secrets_backend_loaded")
-    def test_get_variable_cache_is_keyed_by_team(self, mock_ensure_backends, monkeypatch):
+    def test_get_variable_cache_is_keyed_by_team(self, mock_ensure_backends, monkeypatch) -> None:
         monkeypatch.setattr("airflow.sdk.execution_time.context._current_team_name", "team_a")
         SecretCache.save_variable("my_var", "global_value")
 
@@ -197,7 +197,7 @@ class TestVariableCacheIntegration:
         assert SecretCache.get_variable("my_var", team_name="team_a") == "team_a_value"
 
     @patch("airflow.sdk.execution_time.supervisor.ensure_secrets_backend_loaded")
-    def test_get_variable_from_api_saves_to_cache(self, mock_ensure_backends, mock_supervisor_comms):
+    def test_get_variable_from_api_saves_to_cache(self, mock_ensure_backends, mock_supervisor_comms) -> None:
         """Test that variable from API server is saved to cache."""
         key = "test_key"
         value = "test_value"
@@ -213,7 +213,7 @@ class TestVariableCacheIntegration:
         assert cached_value == value
 
     @patch("airflow.sdk.execution_time.supervisor.ensure_secrets_backend_loaded")
-    def test_get_variable_with_json_deserialization(self, mock_ensure_backends):
+    def test_get_variable_with_json_deserialization(self, mock_ensure_backends) -> None:
         """Test that _get_variable handles JSON deserialization correctly with cache."""
         key = "test_key"
         json_value = '{"key": "value", "number": 42}'
@@ -224,7 +224,7 @@ class TestVariableCacheIntegration:
         cached_value = SecretCache.get_variable(key)
         assert cached_value == json_value
 
-    def test_set_variable_invalidates_cache(self, mock_supervisor_comms):
+    def test_set_variable_invalidates_cache(self, mock_supervisor_comms) -> None:
         """Test that _set_variable invalidates the cache."""
         key = "test_key"
         old_value = "old_value"
@@ -236,7 +236,7 @@ class TestVariableCacheIntegration:
         with pytest.raises(SecretCache.NotPresentException):
             SecretCache.get_variable(key)
 
-    def test_delete_variable_invalidates_cache(self, mock_supervisor_comms):
+    def test_delete_variable_invalidates_cache(self, mock_supervisor_comms) -> None:
         """Test that _delete_variable invalidates the cache."""
         key = "test_key"
         value = "test_value"
@@ -266,7 +266,7 @@ class TestAsyncConnectionCache:
         SecretCache.reset()
 
     @pytest.mark.asyncio
-    async def test_async_get_connection_uses_cache(self):
+    async def test_async_get_connection_uses_cache(self) -> None:
         """Test that _async_get_connection uses cache when connection is cached."""
         from airflow.sdk.execution_time.context import _async_get_connection
 
@@ -285,7 +285,7 @@ class TestAsyncConnectionCache:
         assert result.schema == "db"
 
     @pytest.mark.asyncio
-    async def test_async_get_connection_from_api(self, mock_supervisor_comms):
+    async def test_async_get_connection_from_api(self, mock_supervisor_comms) -> None:
         """Test that async connection from API server works correctly."""
         from airflow.sdk.execution_time.context import _async_get_connection
 
@@ -317,7 +317,7 @@ class TestAsyncConnectionCache:
 
     @pytest.mark.asyncio
     @patch("airflow.sdk.execution_time.context.amask_secret")
-    async def test_async_get_connection_masks_secrets(self, mock_amask_secret):
+    async def test_async_get_connection_masks_secrets(self, mock_amask_secret) -> None:
         """Test that async connection secrets are masked from logs using amask_secret."""
         from airflow.sdk.execution_time.context import _async_get_connection
 
@@ -359,7 +359,7 @@ class TestCacheDisabled:
         SecretCache.reset()
 
     @patch("airflow.sdk.execution_time.supervisor.ensure_secrets_backend_loaded")
-    def test_get_connection_no_cache_when_disabled(self, mock_ensure_backends, mock_supervisor_comms):
+    def test_get_connection_no_cache_when_disabled(self, mock_ensure_backends, mock_supervisor_comms) -> None:
         """Test that cache is not used when disabled."""
         conn_id = "test_conn"
         conn_result = ConnectionResult(

@@ -67,7 +67,7 @@ def test_loop_iterations_keep_pinned_definition_and_reuse_ancestry(loop_coordina
     assert resolver.loop_iterations(consumer) == [("body", 2)]
 
 
-def test_mapped_task_loop_iteration_is_separate_from_map_index(dag_maker, session):
+def test_mapped_task_loop_iteration_is_separate_from_map_index(dag_maker, session) -> None:
     @task_group
     def nested():
         PythonOperator.partial(task_id="mapped", python_callable=str).expand(op_args=[[1], [2]])
@@ -111,7 +111,7 @@ def test_mapped_task_loop_iteration_is_separate_from_map_index(dag_maker, sessio
 
 
 @pytest.mark.parametrize("run_count", [1, 3])
-def test_prefetch_regions_walks_ancestry_once_across_runs(dag_maker, session, run_count):
+def test_prefetch_regions_walks_ancestry_once_across_runs(dag_maker, session, run_count) -> None:
     @task_group
     def body():
         EmptyOperator(task_id="work")
@@ -145,7 +145,7 @@ def test_prefetch_regions_walks_ancestry_once_across_runs(dag_maker, session, ru
         assert [resolver.loop_iterations(ti) for ti in tis] == [[("body", 1)]] * run_count
 
 
-def test_prefetch_regions_skips_mapped_tasks_outside_loops(dag_maker, session):
+def test_prefetch_regions_skips_mapped_tasks_outside_loops(dag_maker, session) -> None:
     with dag_maker("mapped-only", serialized=True):
         PythonOperator.partial(task_id="mapped", python_callable=str).expand(op_args=[[1], [2]])
     dr = dag_maker.create_dagrun()
@@ -157,7 +157,7 @@ def test_prefetch_regions_skips_mapped_tasks_outside_loops(dag_maker, session):
     assert statements == []
 
 
-def test_loop_context_reuses_ancestry_loaded_by_loop_iterations(loop_coordinates, session):
+def test_loop_context_reuses_ancestry_loaded_by_loop_iterations(loop_coordinates, session) -> None:
     _, producer, _, previous, _ = loop_coordinates
     resolver = TaskCoordinateResolver(DBDagBag(), session)
     resolver.loop_iterations(producer)
@@ -168,7 +168,7 @@ def test_loop_context_reuses_ancestry_loaded_by_loop_iterations(loop_coordinates
     assert (group.group_id, index) == ("body", 1)
 
 
-def test_loop_context_describes_the_region_holding_the_iteration(forked_loop_coordinates, session):
+def test_loop_context_describes_the_region_holding_the_iteration(forked_loop_coordinates, session) -> None:
     _, producer, consumer, _, outside = forked_loop_coordinates
     resolver = TaskCoordinateResolver(DBDagBag(), session)
     common = {
@@ -215,7 +215,7 @@ def test_expanded_ti_count_counts_live_instances_of_the_expansion(loop_coordinat
     assert resolver.get_expanded_ti_count(outside) is None
 
 
-def test_expanded_ti_count_counts_each_instance_of_one_loop_iteration_once(dag_maker, session):
+def test_expanded_ti_count_counts_each_instance_of_one_loop_iteration_once(dag_maker, session) -> None:
     @task_group
     def body():
         PythonOperator.partial(task_id="mapped", python_callable=str).expand(op_args=[[1], [2]])
@@ -247,7 +247,7 @@ def test_expanded_ti_count_counts_each_instance_of_one_loop_iteration_once(dag_m
     assert resolver.get_expanded_ti_count(next_iteration) == 1
 
 
-def test_removed_task_coordinates_degrade_to_stored_region_data(dag_maker, session):
+def test_removed_task_coordinates_degrade_to_stored_region_data(dag_maker, session) -> None:
     with dag_maker("removed-coordinates", serialized=True):
         EmptyOperator(task_id="kept")
         PythonOperator.partial(task_id="mapped", python_callable=str).expand(op_args=[[1], [2]])
@@ -359,7 +359,7 @@ def forked_loop_coordinates(loop_coordinates, session):
     return loop_coordinates
 
 
-def test_outside_caller_reads_the_live_iterations_each_region_owns(forked_loop_coordinates, session):
+def test_outside_caller_reads_the_live_iterations_each_region_owns(forked_loop_coordinates, session) -> None:
     dr, producer, consumer, previous, outside = forked_loop_coordinates
     resolver = TaskCoordinateResolver(DBDagBag(), session)
     arguments = dict(
@@ -382,7 +382,7 @@ def test_outside_caller_is_refused_a_loop_task_unless_it_reads_every_iteration(l
         getattr(resolver, by)(dag_id=dr.dag_id, run_id=dr.run_id, task_id=producer.task_id, caller=outside)
 
 
-def test_reading_every_iteration_cannot_be_combined_with_the_previous_one(loop_coordinates, session):
+def test_reading_every_iteration_cannot_be_combined_with_the_previous_one(loop_coordinates, session) -> None:
     dr, producer, consumer, previous, outside = loop_coordinates
     resolver = TaskCoordinateResolver(DBDagBag(), session)
 
@@ -456,7 +456,7 @@ def test_loop_task_read_from_outside_needs_a_caller_of_the_same_run_outside_the_
     )
 
 
-def test_loop_passes_load_the_region_ancestry_once_for_all_task_instances(loop_coordinates, session):
+def test_loop_passes_load_the_region_ancestry_once_for_all_task_instances(loop_coordinates, session) -> None:
     _, producer, consumer, previous, outside = loop_coordinates
     resolver = TaskCoordinateResolver(DBDagBag(), session)
 
@@ -467,7 +467,7 @@ def test_loop_passes_load_the_region_ancestry_once_for_all_task_instances(loop_c
     assert len(statements) == 1
 
 
-def test_dependency_rejects_duplicate_latest_gate_coordinates(loop_coordinates, session):
+def test_dependency_rejects_duplicate_latest_gate_coordinates(loop_coordinates, session) -> None:
     dr, _, consumer, _, outside = loop_coordinates
     resolver = TaskCoordinateResolver(DBDagBag(), session)
     gate = next(ti for ti in dr.task_instances if ti.task_id == "body.__loop_gate")
@@ -492,7 +492,7 @@ def test_dependency_on_task_missing_from_pinned_dag_falls_back_to_plain_resoluti
     assert resolver.resolve_dependency(consumer, "removed_upstream") == ()
 
 
-def test_loop_without_context_requires_explicit_scope(loop_coordinates, session):
+def test_loop_without_context_requires_explicit_scope(loop_coordinates, session) -> None:
     dr, producer, _, _, outside = loop_coordinates
     resolver = TaskCoordinateResolver(DBDagBag(), session)
 
@@ -507,7 +507,7 @@ def test_loop_without_context_requires_explicit_scope(loop_coordinates, session)
     ) == (producer,)
 
 
-def test_coordinate_filters_match_the_exact_region_or_the_public_index(loop_coordinates, session):
+def test_coordinate_filters_match_the_exact_region_or_the_public_index(loop_coordinates, session) -> None:
     _, producer, _, previous, _ = loop_coordinates
     task = TaskInstance.task_id == producer.task_id
 
@@ -527,12 +527,12 @@ def test_coordinate_filters_match_the_exact_region_or_the_public_index(loop_coor
     assert exact == [producer.id]
 
 
-def test_coordinate_filters_require_a_region_id_with_a_region_index():
+def test_coordinate_filters_require_a_region_id_with_a_region_index() -> None:
     with pytest.raises(ValueError, match="region_index requires region_id"):
         build_coordinate_filters(TaskInstance, map_index=-1, region_index=2)
 
 
-def test_sentinel_consumer_resolves_modern_mapped_producers(dag_maker, session):
+def test_sentinel_consumer_resolves_modern_mapped_producers(dag_maker, session) -> None:
     with dag_maker(serialized=True):
         PythonOperator.partial(task_id="mapped", python_callable=str).expand(op_args=[[1], [2]])
         EmptyOperator(task_id="consumer")
@@ -555,7 +555,7 @@ def test_sentinel_consumer_resolves_modern_mapped_producers(dag_maker, session):
     assert [resolver.public_map_index(ti) for ti in mapped] == [0, 1]
 
 
-def test_workload_batch_reuses_prepared_log_context(loop_coordinates, session):
+def test_workload_batch_reuses_prepared_log_context(loop_coordinates, session) -> None:
     _, producer, consumer, previous, _ = loop_coordinates
     contexts = prepare_task_log_contexts([producer, consumer, previous], session=session)
     with assert_queries_count(0):
@@ -635,7 +635,7 @@ def mapped_run(dag_maker, session):
 
 
 @pytest.mark.parametrize("mapped_count", [3, 60])
-def test_xcom_read_of_one_mapped_slot_loads_no_producer_rows(mapped_run, session, mapped_count):
+def test_xcom_read_of_one_mapped_slot_loads_no_producer_rows(mapped_run, session, mapped_count) -> None:
     dr, caller = mapped_run(mapped_count)
     token = TIToken(id=caller.id, claims=TIClaims())
 
@@ -655,7 +655,7 @@ def test_xcom_read_of_one_mapped_slot_loads_no_producer_rows(mapped_run, session
     assert loaded == []
 
 
-def test_loaded_task_instance_collector_keeps_only_the_requested_task(mapped_run, session):
+def test_loaded_task_instance_collector_keeps_only_the_requested_task(mapped_run, session) -> None:
     dr, _ = mapped_run(3)
 
     with (
@@ -672,7 +672,7 @@ def test_loaded_task_instance_collector_keeps_only_the_requested_task(mapped_run
 
 
 @pytest.mark.parametrize("mapped_count", [3, 60])
-def test_loop_read_of_one_mapped_slot_loads_no_producer_rows(dag_maker, session, mapped_count):
+def test_loop_read_of_one_mapped_slot_loads_no_producer_rows(dag_maker, session, mapped_count) -> None:
     @task_group
     def body():
         PythonOperator.partial(task_id="mapped", python_callable=str).expand(
@@ -704,7 +704,7 @@ def test_loop_read_of_one_mapped_slot_loads_no_producer_rows(dag_maker, session,
     assert loaded == []
 
 
-def test_selected_mapped_producers_match_resolved_producers(mapped_run, session):
+def test_selected_mapped_producers_match_resolved_producers(mapped_run, session) -> None:
     dr, caller = mapped_run(6)
     resolver = TaskCoordinateResolver(DBDagBag(), session)
 

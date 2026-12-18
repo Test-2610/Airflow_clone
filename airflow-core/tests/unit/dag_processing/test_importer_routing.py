@@ -27,7 +27,7 @@ from tests_common.test_utils.config import conf_vars
 from unit.dag_processing.fake_lang_sdk import FakeCoordinator, FakeCoordinatorDagImporter, fake_coordinator
 
 
-def test_get_claiming_importer_returns_the_importer_that_claims_the_file(tmp_path):
+def test_get_claiming_importer_returns_the_importer_that_claims_the_file(tmp_path) -> None:
     with fake_coordinator():
         importer = get_claiming_importer(tmp_path / "dags.native", "testing")
         others = [get_claiming_importer(tmp_path / name, "testing") for name in ("dags.other", "dag.py")]
@@ -37,7 +37,7 @@ def test_get_claiming_importer_returns_the_importer_that_claims_the_file(tmp_pat
     assert others == [None, None]
 
 
-def test_get_claiming_importer_claims_a_file_that_several_coordinators_could_parse(tmp_path):
+def test_get_claiming_importer_claims_a_file_that_several_coordinators_could_parse(tmp_path) -> None:
     with fake_coordinator("first", "second"):
         importer = get_claiming_importer(tmp_path / "dags.native", "testing")
 
@@ -47,7 +47,7 @@ def test_get_claiming_importer_claims_a_file_that_several_coordinators_could_par
 @mock.patch(
     "airflow.sdk.coordinators._dag_importer.COORDINATOR_DAG_IMPORTERS", ("nonexistent.module.Importer",)
 )
-def test_get_claiming_importer_logs_a_broken_configuration(tmp_path, caplog):
+def test_get_claiming_importer_logs_a_broken_configuration(tmp_path, caplog) -> None:
     spec = {"classpath": f"{FakeCoordinator.__module__}.FakeCoordinator", "kwargs": {}}
     with (
         conf_vars({("sdk", "coordinators"): json.dumps({"fake": spec})}),

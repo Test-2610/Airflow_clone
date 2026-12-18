@@ -117,7 +117,7 @@ class TestVendorContract:
     def real_modal(self):
         return pytest.importorskip("modal", reason="needs the 'modal' extra")
 
-    def test_create_accepts_every_argument_the_backend_passes(self, real_modal):
+    def test_create_accepts_every_argument_the_backend_passes(self, real_modal) -> None:
         import inspect
 
         parameters = inspect.signature(real_modal.Sandbox.create).parameters
@@ -141,7 +141,7 @@ class TestVendorContract:
         ):
             assert name in parameters, f"Sandbox.create no longer takes {name!r}"
 
-    def test_the_calls_behind_the_tools_still_exist(self, real_modal):
+    def test_the_calls_behind_the_tools_still_exist(self, real_modal) -> None:
         import inspect
 
         # Not imported: the private module path changed in modal 1.6.2.
@@ -161,7 +161,7 @@ class TestVendorContract:
         assert hasattr(real_modal.Sandbox, "get_tags")
         assert list(inspect.signature(real_modal.Sandbox.set_tags).parameters)[:2] == ["self", "tags"]
 
-    def test_the_exception_hierarchy_the_classifier_relies_on_holds(self, real_modal):
+    def test_the_exception_hierarchy_the_classifier_relies_on_holds(self, real_modal) -> None:
         exception = real_modal.exception
         assert issubclass(exception.ConflictError, exception.InvalidError)
         assert issubclass(exception.SandboxTimeoutError, exception.TimeoutError)
@@ -192,7 +192,7 @@ class TestOptionalExtra:
 
         monkeypatch.setattr(builtins, "__import__", guarded)
 
-    def test_importing_the_module_directly_raises_the_optional_feature_error(self, monkeypatch):
+    def test_importing_the_module_directly_raises_the_optional_feature_error(self, monkeypatch) -> None:
         # The provider verifier walks every submodule of the distribution and imports it
         # directly, so this path is not reached through the package's __getattr__.
         self._block_import(monkeypatch)
@@ -200,25 +200,25 @@ class TestOptionalExtra:
             importlib.import_module("airflow.providers.common.ai.sandbox.modal")
         sys.modules.pop("airflow.providers.common.ai.sandbox.modal", None)
 
-    def test_package_attribute_raises_the_optional_feature_error(self, monkeypatch):
+    def test_package_attribute_raises_the_optional_feature_error(self, monkeypatch) -> None:
         self._block_import(monkeypatch)
         with pytest.raises(AirflowOptionalProviderFeatureException):
             getattr(sandbox_package, "ModalSandboxBackend")
         sys.modules.pop("airflow.providers.common.ai.sandbox.modal", None)
 
-    def test_missing_modal_provider_raises_the_optional_feature_error(self, monkeypatch):
+    def test_missing_modal_provider_raises_the_optional_feature_error(self, monkeypatch) -> None:
         """The extra brings both the SDK and the Modal provider; an install with only one is incomplete."""
         monkeypatch.setitem(sys.modules, "modal", build_fake_modal())
         self._block_import(monkeypatch, blocked="airflow.providers.modal")
         with pytest.raises(AirflowOptionalProviderFeatureException, match="airflow.providers.modal"):
             importlib.import_module("airflow.providers.common.ai.sandbox.modal")
 
-    def test_package_still_exports_everything_that_needs_no_extra(self, monkeypatch):
+    def test_package_still_exports_everything_that_needs_no_extra(self, monkeypatch) -> None:
         self._block_import(monkeypatch)
         assert sandbox_package.SandboxSpec is SandboxSpec
         assert sandbox_package.SbxSandboxBackend.__name__ == "SbxSandboxBackend"
 
-    def test_unknown_attribute_still_raises_attribute_error(self):
+    def test_unknown_attribute_still_raises_attribute_error(self) -> None:
         with pytest.raises(AttributeError):
             getattr(sandbox_package, "NoSuchBackend")
 
@@ -240,11 +240,11 @@ class TestInit:
             ({"egress_enforcement": "nope"}, "egress_enforcement"),
         ],
     )
-    def test_rejects_invalid_configuration(self, backend_class, kwargs, match):
+    def test_rejects_invalid_configuration(self, backend_class, kwargs, match) -> None:
         with pytest.raises(ValueError, match=match):
             backend_class(**kwargs)
 
-    def test_defaults_leave_idle_reclamation_off(self, backend_class, fake):
+    def test_defaults_leave_idle_reclamation_off(self, backend_class, fake) -> None:
         """
         One sandbox serves a whole run and nothing keeps it warm between tool calls.
 
@@ -256,7 +256,7 @@ class TestInit:
 
         assert sandbox.create_kwargs["idle_timeout"] is None
 
-    def test_construction_touches_nothing_remote(self, backend_class, fake):
+    def test_construction_touches_nothing_remote(self, backend_class, fake) -> None:
         """Constructors run at Dag-parse time, so nothing may be looked up or authenticated."""
         backend_class(image="python:3.13-slim", workdir="/srv")
 
@@ -268,31 +268,31 @@ class TestInit:
 class TestSpecEnforcement:
     """A backend must refuse a restriction it cannot actually apply."""
 
-    def test_block_network_maps_exactly(self, backend, fake):
+    def test_block_network_maps_exactly(self, backend, fake) -> None:
         _, sandbox = _created(backend, fake, SandboxSpec())
 
         assert sandbox.create_kwargs["block_network"] is True
         assert "outbound_domain_allowlist" not in sandbox.create_kwargs
 
-    def test_open_network_sets_neither_flag(self, backend, fake):
+    def test_open_network_sets_neither_flag(self, backend, fake) -> None:
         _, sandbox = _created(backend, fake, SandboxSpec(block_network=False))
 
         assert "block_network" not in sandbox.create_kwargs
         assert "outbound_domain_allowlist" not in sandbox.create_kwargs
 
-    def test_allowlist_is_refused_by_default(self, backend, fake):
+    def test_allowlist_is_refused_by_default(self, backend, fake) -> None:
         spec = SandboxSpec(block_network=True, allow_egress_to=["pypi.org"])
 
         with pytest.raises(SandboxTerminalError, match="egress_enforcement='sni'"):
             backend.create(spec=spec)
         assert fake.Sandbox.created == [], "refused before anything was provisioned"
 
-    def test_allowlist_message_names_what_is_not_enforced(self, backend):
+    def test_allowlist_message_names_what_is_not_enforced(self, backend) -> None:
         """The Dag author has to learn that DNS stays open, not just that this is approximate."""
         with pytest.raises(SandboxTerminalError, match="DNS"):
             backend.create(spec=SandboxSpec(block_network=True, allow_egress_to=["pypi.org"]))
 
-    def test_allowlist_under_sni_becomes_a_domain_allowlist(self, backend_class, fake):
+    def test_allowlist_under_sni_becomes_a_domain_allowlist(self, backend_class, fake) -> None:
         backend = backend_class(egress_enforcement="sni")
 
         _, sandbox = _created(
@@ -303,14 +303,14 @@ class TestSpecEnforcement:
         # Modal rejects the two together, and an allowlist alone already denies the rest.
         assert "block_network" not in sandbox.create_kwargs
 
-    def test_allowlist_without_block_network_is_contradictory(self, backend_class, fake):
+    def test_allowlist_without_block_network_is_contradictory(self, backend_class, fake) -> None:
         backend = backend_class(egress_enforcement="sni")
 
         with pytest.raises(SandboxTerminalError, match="block_network"):
             backend.create(spec=SandboxSpec(block_network=False, allow_egress_to=["pypi.org"]))
         assert fake.Sandbox.created == []
 
-    def test_empty_allowlist_with_block_network_means_no_egress(self, backend, fake):
+    def test_empty_allowlist_with_block_network_means_no_egress(self, backend, fake) -> None:
         """An empty allowlist is 'no egress at all' per the contract, not an allowlist."""
         _, sandbox = _created(backend, fake, SandboxSpec(block_network=True, allow_egress_to=[]))
 
@@ -328,7 +328,7 @@ class TestSpecEnforcement:
             "*.*.pypi.org",
         ],
     )
-    def test_refuses_an_allowlist_entry_that_is_not_a_hostname(self, backend_class, fake, host):
+    def test_refuses_an_allowlist_entry_that_is_not_a_hostname(self, backend_class, fake, host) -> None:
         """
         Modal sends these strings on unvalidated and matches them against the TLS hostname.
 
@@ -343,7 +343,7 @@ class TestSpecEnforcement:
         assert fake.Sandbox.created == []
 
     @pytest.mark.parametrize("host", ["10.0.0.5", "169.254.169.254", "443", "::1"])
-    def test_refuses_an_address_where_a_name_belongs(self, backend_class, fake, host):
+    def test_refuses_an_address_where_a_name_belongs(self, backend_class, fake, host) -> None:
         """A client sends no TLS hostname for an address, so allowlisting one allows nothing."""
         backend = backend_class(egress_enforcement="sni")
 
@@ -351,7 +351,7 @@ class TestSpecEnforcement:
             backend.create(spec=SandboxSpec(block_network=True, allow_egress_to=[host]))
 
     @pytest.mark.parametrize("host", ["localhost", "internal", "*.com"])
-    def test_refuses_a_single_label_name(self, backend_class, fake, host):
+    def test_refuses_a_single_label_name(self, backend_class, fake, host) -> None:
         """
         A single label cannot be the name a TLS handshake presents to a public endpoint.
 
@@ -365,7 +365,7 @@ class TestSpecEnforcement:
             backend.create(spec=SandboxSpec(block_network=True, allow_egress_to=[host]))
         assert fake.Sandbox.created == []
 
-    def test_refuses_a_bare_string_instead_of_a_list(self, backend_class, fake):
+    def test_refuses_a_bare_string_instead_of_a_list(self, backend_class, fake) -> None:
         """
         ``str`` satisfies ``Sequence[str]``, so this would be read one character at a time.
 
@@ -379,14 +379,14 @@ class TestSpecEnforcement:
         assert fake.Sandbox.created == []
 
     @pytest.mark.parametrize("host", ["pypi.org", "*.pythonhosted.org", "a-b.example.co.uk"])
-    def test_accepts_hostnames_and_wildcard_labels(self, backend_class, fake, host):
+    def test_accepts_hostnames_and_wildcard_labels(self, backend_class, fake, host) -> None:
         backend = backend_class(egress_enforcement="sni")
 
         _, sandbox = _created(backend, fake, SandboxSpec(block_network=True, allow_egress_to=[host]))
 
         assert sandbox.create_kwargs["outbound_domain_allowlist"] == [host]
 
-    def test_no_spec_states_no_requirements(self, backend, fake):
+    def test_no_spec_states_no_requirements(self, backend, fake) -> None:
         _, sandbox = _created(backend, fake, None)
 
         assert "block_network" not in sandbox.create_kwargs
@@ -403,7 +403,7 @@ class TestAddressAllowlist:
     to accept, so unlike the hostname list it needs no opt-in.
     """
 
-    def test_maps_to_the_cidr_allowlist_without_an_opt_in(self, backend, fake):
+    def test_maps_to_the_cidr_allowlist_without_an_opt_in(self, backend, fake) -> None:
         _, sandbox = _created(backend, fake, SandboxSpec(allow_egress_to_cidrs=["10.20.0.0/16"]))
 
         assert sandbox.create_kwargs["outbound_cidr_allowlist"] == ["10.20.0.0/16"]
@@ -411,7 +411,7 @@ class TestAddressAllowlist:
         assert "block_network" not in sandbox.create_kwargs
         assert "outbound_domain_allowlist" not in sandbox.create_kwargs
 
-    def test_combines_with_a_hostname_allowlist_under_sni(self, backend_class, fake):
+    def test_combines_with_a_hostname_allowlist_under_sni(self, backend_class, fake) -> None:
         """Modal applies the two lists additively, so both are passed when both are given."""
         backend = backend_class(egress_enforcement="sni")
 
@@ -424,7 +424,7 @@ class TestAddressAllowlist:
         assert sandbox.create_kwargs["outbound_cidr_allowlist"] == ["203.0.113.7/32"]
         assert sandbox.create_kwargs["outbound_domain_allowlist"] == ["pypi.org"]
 
-    def test_the_hostname_half_still_needs_the_opt_in(self, backend, fake):
+    def test_the_hostname_half_still_needs_the_opt_in(self, backend, fake) -> None:
         """Adding an address list does not launder the hostname list past its opt-in."""
         with pytest.raises(SandboxTerminalError, match="egress_enforcement='sni'"):
             backend.create(
@@ -432,11 +432,11 @@ class TestAddressAllowlist:
             )
         assert fake.Sandbox.created == []
 
-    def test_the_refusal_names_the_address_list_as_the_way_out(self, backend):
+    def test_the_refusal_names_the_address_list_as_the_way_out(self, backend) -> None:
         with pytest.raises(SandboxTerminalError, match="allow_egress_to_cidrs"):
             backend.create(spec=SandboxSpec(allow_egress_to=["pypi.org"]))
 
-    def test_without_block_network_is_contradictory(self, backend, fake):
+    def test_without_block_network_is_contradictory(self, backend, fake) -> None:
         with pytest.raises(SandboxTerminalError, match="block_network"):
             backend.create(spec=SandboxSpec(block_network=False, allow_egress_to_cidrs=["10.0.0.0/8"]))
         assert fake.Sandbox.created == []
@@ -449,7 +449,7 @@ class TestAddressAllowlist:
             ("203.0.113.0/24", "203.0.113.0/24"),
         ],
     )
-    def test_normalises_entries_to_canonical_cidr(self, backend, fake, entry, canonical):
+    def test_normalises_entries_to_canonical_cidr(self, backend, fake, entry, canonical) -> None:
         """A bare address means that one address, and is written as such for Modal."""
         _, sandbox = _created(backend, fake, SandboxSpec(allow_egress_to_cidrs=[entry]))
 
@@ -475,7 +475,7 @@ class TestAddressAllowlist:
             "fe80::1%eth0",
         ],
     )
-    def test_refuses_an_entry_that_is_not_an_ipv4_cidr(self, backend, fake, entry):
+    def test_refuses_an_entry_that_is_not_an_ipv4_cidr(self, backend, fake, entry) -> None:
         """
         Modal sends these strings on unvalidated and matches them against the address.
 
@@ -486,12 +486,12 @@ class TestAddressAllowlist:
             backend.create(spec=SandboxSpec(allow_egress_to_cidrs=[entry]))
         assert fake.Sandbox.created == []
 
-    def test_refuses_a_bare_string_instead_of_a_list(self, backend, fake):
+    def test_refuses_a_bare_string_instead_of_a_list(self, backend, fake) -> None:
         with pytest.raises(SandboxTerminalError, match="not one string"):
             backend.create(spec=SandboxSpec(allow_egress_to_cidrs="10.0.0.0/8"))
         assert fake.Sandbox.created == []
 
-    def test_refuses_a_range_that_matches_every_address(self, backend, fake):
+    def test_refuses_a_range_that_matches_every_address(self, backend, fake) -> None:
         """An allowlist of everything is an open network that reads as a restriction."""
         with pytest.raises(SandboxTerminalError, match="restricts nothing"):
             backend.create(spec=SandboxSpec(allow_egress_to_cidrs=["203.0.113.0/24", "0.0.0.0/0"]))
@@ -518,7 +518,7 @@ class TestAddressAllowlist:
             for r in caplog.records
         )
 
-    def test_an_address_list_alone_does_not_warn(self, backend, fake, caplog):
+    def test_an_address_list_alone_does_not_warn(self, backend, fake, caplog) -> None:
         caplog.set_level(logging.WARNING, logger="airflow.providers.common.ai.sandbox.modal")
 
         _created(backend, fake, SandboxSpec(allow_egress_to_cidrs=["1.1.1.1/32"]))
@@ -527,30 +527,30 @@ class TestAddressAllowlist:
         # would mean the network policy was weakened.
         assert not [record for record in caplog.records if record.levelno >= logging.WARNING]
 
-    def test_surrounding_whitespace_is_tolerated(self, backend, fake):
+    def test_surrounding_whitespace_is_tolerated(self, backend, fake) -> None:
         _, sandbox = _created(backend, fake, SandboxSpec(allow_egress_to_cidrs=[" 10.20.0.0/16 "]))
 
         assert sandbox.create_kwargs["outbound_cidr_allowlist"] == ["10.20.0.0/16"]
 
-    def test_an_empty_list_means_no_egress(self, backend, fake):
+    def test_an_empty_list_means_no_egress(self, backend, fake) -> None:
         _, sandbox = _created(backend, fake, SandboxSpec(allow_egress_to_cidrs=[]))
 
         assert sandbox.create_kwargs["block_network"] is True
 
 
 class TestEnvironment:
-    def test_env_reaches_the_sandbox(self, backend, fake):
+    def test_env_reaches_the_sandbox(self, backend, fake) -> None:
         _, sandbox = _created(backend, fake, SandboxSpec(env={"HF_TOKEN": "secret"}))
 
         assert sandbox.create_kwargs["env"] == {"HF_TOKEN": "secret"}
 
-    def test_no_env_injects_nothing(self, backend, fake):
+    def test_no_env_injects_nothing(self, backend, fake) -> None:
         _, sandbox = _created(backend, fake, SandboxSpec())
 
         assert sandbox.create_kwargs["env"] is None
 
     @pytest.mark.parametrize("env", [{"PORT": 8080}, {"FLAG": True}, {"NOTHING": None}, {5: "x"}])
-    def test_refuses_a_non_string_env_entry(self, backend, fake, env):
+    def test_refuses_a_non_string_env_entry(self, backend, fake, env) -> None:
         """
         ``SandboxSpec.env`` is typed as strings and nothing enforces it.
 
@@ -563,7 +563,7 @@ class TestEnvironment:
 
 
 class TestCreate:
-    def test_passes_configuration_through(self, backend_class, fake):
+    def test_passes_configuration_through(self, backend_class, fake) -> None:
         backend = backend_class(
             image="python:3.13-slim",
             app_name="my-app",
@@ -593,7 +593,7 @@ class TestCreate:
         assert sandbox.create_kwargs["env"] == {"TOKEN": "x"}
         assert handle == sandbox.object_id
 
-    def test_accepts_a_prepared_image_as_well_as_a_registry_tag(self, backend_class, fake):
+    def test_accepts_a_prepared_image_as_well_as_a_registry_tag(self, backend_class, fake) -> None:
         """
         An image carrying the packages an agent needs is the alternative to opening egress.
 
@@ -608,14 +608,14 @@ class TestCreate:
         assert sandbox.create_kwargs["image"] is prepared
         assert fake.Image.registries == [], "a prepared image is not looked up as a tag"
 
-    def test_names_and_tags_the_sandbox_for_correlation(self, backend, fake):
+    def test_names_and_tags_the_sandbox_for_correlation(self, backend, fake) -> None:
         _, sandbox = _created(backend, fake, SandboxSpec())
 
         name = sandbox.create_kwargs["name"]
         assert name.startswith("airflow-sandbox-")
         assert sandbox.create_kwargs["tags"]["airflow_sandbox"] == name
 
-    def test_caller_tags_are_kept(self, backend_class, fake):
+    def test_caller_tags_are_kept(self, backend_class, fake) -> None:
         backend = backend_class(tags={"dag_id": "d", "task_id": "t"})
 
         _, sandbox = _created(backend, fake, SandboxSpec())
@@ -623,7 +623,7 @@ class TestCreate:
         assert sandbox.create_kwargs["tags"]["dag_id"] == "d"
         assert sandbox.create_kwargs["tags"]["task_id"] == "t"
 
-    def test_app_is_looked_up_per_create_so_concurrent_runs_cannot_race(self, backend, fake):
+    def test_app_is_looked_up_per_create_so_concurrent_runs_cannot_race(self, backend, fake) -> None:
         """One backend instance is shared by concurrent runs, so no lookup result is memoized."""
         handles: list[str] = []
         threads = [threading.Thread(target=lambda: handles.append(backend.create())) for _ in range(4)]
@@ -637,14 +637,14 @@ class TestCreate:
         for handle in handles:
             assert backend._tracked[handle].handle.object_id == handle
 
-    def test_credential_failure_is_terminal(self, backend, fake):
+    def test_credential_failure_is_terminal(self, backend, fake) -> None:
         fake.Sandbox.create_error = fake.exception.AuthError("bad token")
 
         with pytest.raises(SandboxTerminalError, match="credentials"):
             backend.create(spec=SandboxSpec())
 
     @pytest.mark.parametrize("error_name", ["ConnectionError", "Error", "AuthError", "NotFoundError"])
-    def test_every_create_failure_is_terminal(self, backend, fake, error_name):
+    def test_every_create_failure_is_terminal(self, backend, fake, error_name) -> None:
         """
         Nothing raised from create can reach the model, so nothing may be labelled as if it could.
 
@@ -657,7 +657,7 @@ class TestCreate:
         with pytest.raises(SandboxTerminalError):
             backend.create(spec=SandboxSpec())
 
-    def test_a_missing_app_is_not_reported_as_a_dead_sandbox(self, backend, fake):
+    def test_a_missing_app_is_not_reported_as_a_dead_sandbox(self, backend, fake) -> None:
         fake.Sandbox.create_error = fake.exception.NotFoundError("no such image")
 
         with pytest.raises(SandboxTerminalError, match="could not find"):
@@ -688,20 +688,20 @@ class TestConnection:
         assert fake.App.apps[0].client is client
         assert fake.App.apps[0].environment_name == "staging"
 
-    def test_construction_reads_no_connection(self, backend_class, fake):
+    def test_construction_reads_no_connection(self, backend_class, fake) -> None:
         """Constructors run at Dag-parse time, where a missing connection must not fail the parse."""
         backend_class(modal_conn_id="does_not_exist")
 
         assert fake.Client.built == []
 
-    def test_a_named_connection_that_does_not_exist_fails_the_task(self, backend_class, fake):
+    def test_a_named_connection_that_does_not_exist_fails_the_task(self, backend_class, fake) -> None:
         backend = backend_class(modal_conn_id="does_not_exist")
 
         with pytest.raises(SandboxTerminalError, match="connection 'does_not_exist'"):
             backend.create(spec=SandboxSpec())
         assert fake.Sandbox.created == []
 
-    def test_a_half_filled_connection_fails_the_task(self, backend_class, fake, modal_connection):
+    def test_a_half_filled_connection_fails_the_task(self, backend_class, fake, modal_connection) -> None:
         modal_connection(password=None)
         backend = backend_class(modal_conn_id="my_modal")
 
@@ -755,7 +755,7 @@ class TestConnection:
             backend_class(modal_conn_id="my_modal").create(spec=SandboxSpec())
         assert "MODAL_TOKEN_ID" not in str(raised.value)
 
-    def test_rejected_ambient_credentials_point_at_both_ways_in(self, backend, fake):
+    def test_rejected_ambient_credentials_point_at_both_ways_in(self, backend, fake) -> None:
         fake.Sandbox.create_error = fake.exception.AuthError("token missing")
 
         with pytest.raises(SandboxTerminalError, match="Create a 'modal' connection") as raised:
@@ -764,7 +764,7 @@ class TestConnection:
 
 
 class TestRunCommand:
-    def test_runs_through_a_shell_and_returns_both_streams(self, backend, fake):
+    def test_runs_through_a_shell_and_returns_both_streams(self, backend, fake) -> None:
         handle, sandbox = _created(backend, fake)
         sandbox.process = FakeProcess(returncode=0, stdout=[b"out\n"], stderr=[b"err\n"])
 
@@ -781,7 +781,7 @@ class TestRunCommand:
         ("timeout", "expected"),
         [(0.4, 1), (1.0, 1), (1.2, 2), (29.9, 30)],
     )
-    def test_rounds_the_deadline_up_to_whole_seconds(self, backend, fake, timeout, expected):
+    def test_rounds_the_deadline_up_to_whole_seconds(self, backend, fake, timeout, expected) -> None:
         """Modal takes integer seconds and reads 0 as 'no timeout', so rounding down would unbound it."""
         handle, sandbox = _created(backend, fake)
 
@@ -789,7 +789,7 @@ class TestRunCommand:
 
         assert next(c for c in sandbox.calls if c[0] == "exec")[2]["timeout"] == expected
 
-    def test_deadline_is_reported_as_a_timeout_and_keeps_the_sandbox(self, backend, fake):
+    def test_deadline_is_reported_as_a_timeout_and_keeps_the_sandbox(self, backend, fake) -> None:
         """Modal signals a deadline with returncode -1, not an exception, and does not tear down."""
         handle, sandbox = _created(backend, fake)
         sandbox.process = FakeProcess(returncode=-1)
@@ -799,7 +799,7 @@ class TestRunCommand:
         assert result.timed_out is True
         assert result.sandbox_terminated is False, "files from earlier calls are still there"
 
-    def test_sigkill_well_inside_the_budget_is_not_a_timeout(self, backend, fake):
+    def test_sigkill_well_inside_the_budget_is_not_a_timeout(self, backend, fake) -> None:
         """A guest killing itself lands nowhere near its deadline: measured at 0.04s of 30s."""
         handle, sandbox = _created(backend, fake)
         sandbox.process = FakeProcess(returncode=137, stderr=[b"Killed\n"])
@@ -832,7 +832,7 @@ class TestRunCommand:
         assert result.timed_out is True
         assert result.exit_code == 137
 
-    def test_exec_timeout_exception_is_still_handled(self, backend, fake):
+    def test_exec_timeout_exception_is_still_handled(self, backend, fake) -> None:
         """Not raised by modal 1.5.5, whose own comment says it eventually should be."""
         handle, sandbox = _created(backend, fake)
         sandbox.process = FakeProcess(wait_error=fake.exception.ExecTimeoutError("deadline"))
@@ -841,7 +841,7 @@ class TestRunCommand:
 
         assert result.timed_out is True
 
-    def test_nonzero_exit_is_output_not_an_error(self, backend, fake):
+    def test_nonzero_exit_is_output_not_an_error(self, backend, fake) -> None:
         handle, sandbox = _created(backend, fake)
         sandbox.process = FakeProcess(returncode=3, stderr=[b"boom\n"])
 
@@ -849,7 +849,7 @@ class TestRunCommand:
 
         assert (result.exit_code, result.stderr) == (3, "boom\n")
 
-    def test_keeps_the_tail_when_output_exceeds_the_cap(self, backend, fake):
+    def test_keeps_the_tail_when_output_exceeds_the_cap(self, backend, fake) -> None:
         handle, sandbox = _created(backend, fake)
         chunks = [f"line-{i}\n".encode() for i in range(1, 1001)]
         sandbox.process = FakeProcess(stdout=chunks)
@@ -861,7 +861,7 @@ class TestRunCommand:
         assert result.stdout.strip().endswith("line-1000"), "the tail carries the error and the status"
         assert "line-1\n" not in result.stdout
 
-    def test_caps_a_single_chunk_larger_than_the_whole_budget(self, backend, fake):
+    def test_caps_a_single_chunk_larger_than_the_whole_budget(self, backend, fake) -> None:
         """One transport chunk can exceed the cap on its own, and must still be cut."""
         handle, sandbox = _created(backend, fake)
         sandbox.process = FakeProcess(stdout=[b"x" * 5000 + b"\ntail\n"])
@@ -881,7 +881,7 @@ class TestRunCommand:
         ],
         ids=["long_line_with_newline", "long_line_without_newline", "json_one_liner"],
     )
-    def test_one_line_longer_than_the_budget_still_reaches_the_model(self, backend, fake, chunk):
+    def test_one_line_longer_than_the_budget_still_reaches_the_model(self, backend, fake, chunk) -> None:
         """
         Dropping the leading partial line must not empty the window.
 
@@ -900,7 +900,7 @@ class TestRunCommand:
         assert len(result.stdout.encode()) <= 51200
         assert result.stdout.strip().endswith(chunk.strip()[-20:].decode())
 
-    def test_a_long_line_followed_by_a_short_one_keeps_the_window(self, backend, fake):
+    def test_a_long_line_followed_by_a_short_one_keeps_the_window(self, backend, fake) -> None:
         """
         Dropping the partial head must not cost most of the budget either.
 
@@ -917,7 +917,7 @@ class TestRunCommand:
         assert result.stdout.strip().endswith("short tail")
         assert "L" in result.stdout, "the long line's tail survives rather than being dropped"
 
-    def test_drops_a_leading_partial_line(self, backend, fake):
+    def test_drops_a_leading_partial_line(self, backend, fake) -> None:
         handle, sandbox = _created(backend, fake)
         sandbox.process = FakeProcess(stdout=[b"aaaaaaaaaa\nbbbb\ncccc\n"])
 
@@ -925,7 +925,7 @@ class TestRunCommand:
 
         assert not result.stdout.startswith("a"), "no fragment presented as a whole record"
 
-    def test_streams_are_capped_independently(self, backend, fake):
+    def test_streams_are_capped_independently(self, backend, fake) -> None:
         """A large stderr must not crowd stdout out of the result."""
         handle, sandbox = _created(backend, fake)
         sandbox.process = FakeProcess(stdout=[b"keep-me\n"], stderr=[b"e" * 4000 + b"\n"])
@@ -936,7 +936,7 @@ class TestRunCommand:
         assert result.stdout_truncated is False
         assert result.stderr_truncated is True
 
-    def test_invalid_utf8_is_replaced_not_raised(self, backend, fake):
+    def test_invalid_utf8_is_replaced_not_raised(self, backend, fake) -> None:
         handle, sandbox = _created(backend, fake)
         sandbox.process = FakeProcess(stdout=[b"\xff\xfe binary"])
 
@@ -944,7 +944,7 @@ class TestRunCommand:
 
         assert "binary" in result.stdout
 
-    def test_stream_dying_mid_read_marks_truncation_and_still_reports(self, backend, fake):
+    def test_stream_dying_mid_read_marks_truncation_and_still_reports(self, backend, fake) -> None:
         """The exit status decides what happened; a severed stream only costs output."""
         handle, sandbox = _created(backend, fake)
         sandbox.process = FakeProcess(
@@ -956,7 +956,7 @@ class TestRunCommand:
         assert result.stdout == "partial\n"
         assert result.stdout_truncated is True
 
-    def test_refuses_a_command_that_cannot_fit_the_sandbox_lifetime(self, backend, fake):
+    def test_refuses_a_command_that_cannot_fit_the_sandbox_lifetime(self, backend, fake) -> None:
         handle, _ = _created(backend, fake)
 
         with pytest.raises(SandboxError, match="lifetime") as caught:
@@ -984,7 +984,7 @@ class TestRunCommand:
         deadline = next(c for c in sandbox.calls if c[0] == "exec")[2]["timeout"]
         assert deadline == 100, "shortened to what is left rather than refused"
 
-    def test_reports_the_deadline_it_actually_applied(self, backend_class, fake, monkeypatch):
+    def test_reports_the_deadline_it_actually_applied(self, backend_class, fake, monkeypatch) -> None:
         """
         A shortened command that times out must not be reported with the number it asked for.
 
@@ -1020,7 +1020,7 @@ class TestRunCommand:
 
         assert backend.read_file(handle, "/workspace/out.txt", max_bytes=1024) == b"payload"
 
-    def test_says_nothing_about_the_lifetime_of_a_sandbox_it_did_not_create(self, backend, fake):
+    def test_says_nothing_about_the_lifetime_of_a_sandbox_it_did_not_create(self, backend, fake) -> None:
         """A handle from elsewhere has a lifetime this backend cannot know, so it invents none."""
         handle, sandbox = _created(backend, fake)
         other = type(backend)(sandbox_timeout=600)
@@ -1071,7 +1071,7 @@ class TestRunCommand:
             assert handle not in backend._tracked, "a dead handle is not kept"
 
     @pytest.mark.parametrize("timeout", [0, -1, float("inf"), float("nan")])
-    def test_rejects_an_impossible_timeout(self, backend, fake, timeout):
+    def test_rejects_an_impossible_timeout(self, backend, fake, timeout) -> None:
         handle, _ = _created(backend, fake)
 
         with pytest.raises(ValueError, match="timeout"):
@@ -1092,7 +1092,7 @@ class TestRunCommand:
             ("Error", False),
         ],
     )
-    def test_classifies_failures(self, backend, fake, error_name, terminal):
+    def test_classifies_failures(self, backend, fake, error_name, terminal) -> None:
         """
         Terminal fails the task; recoverable reaches the model as a retry.
 
@@ -1107,7 +1107,7 @@ class TestRunCommand:
             backend.run_command(handle, "true", timeout=30, max_output_bytes=1024)
         assert isinstance(caught.value, SandboxTerminalError) is terminal
 
-    def test_a_shutting_down_sandbox_says_so(self, backend, fake):
+    def test_a_shutting_down_sandbox_says_so(self, backend, fake) -> None:
         """
         ``ConflictError`` is a subclass of ``InvalidError`` and means something else.
 
@@ -1120,7 +1120,7 @@ class TestRunCommand:
         with pytest.raises(SandboxTerminalError, match="shutting down"):
             backend.run_command(handle, "true", timeout=30, max_output_bytes=1024)
 
-    def test_ambiguous_failure_on_a_dead_sandbox_is_terminal(self, backend, fake):
+    def test_ambiguous_failure_on_a_dead_sandbox_is_terminal(self, backend, fake) -> None:
         handle, sandbox = _created(backend, fake)
         sandbox.exec_error = fake.exception.ConnectionError("unreachable")
         sandbox.poll_result = 137
@@ -1128,7 +1128,7 @@ class TestRunCommand:
         with pytest.raises(SandboxTerminalError, match="no longer running"):
             backend.run_command(handle, "true", timeout=30, max_output_bytes=1024)
 
-    def test_looks_up_a_handle_it_did_not_create(self, backend, backend_class, fake):
+    def test_looks_up_a_handle_it_did_not_create(self, backend, backend_class, fake) -> None:
         """A handle can outlive the instance that made it, so the cache cannot be the only path."""
         handle, sandbox = _created(backend, fake)
         sandbox.process = FakeProcess(stdout=[b"ok\n"])
@@ -1136,13 +1136,13 @@ class TestRunCommand:
 
         assert other.run_command(handle, "true", timeout=30, max_output_bytes=1024).stdout == "ok\n"
 
-    def test_unknown_handle_is_terminal(self, backend, fake):
+    def test_unknown_handle_is_terminal(self, backend, fake) -> None:
         with pytest.raises(SandboxTerminalError, match="gone"):
             backend.run_command("sb-does-not-exist", "true", timeout=30, max_output_bytes=1024)
 
 
 class TestFileOperations:
-    def test_write_file_uses_the_native_api(self, backend, fake):
+    def test_write_file_uses_the_native_api(self, backend, fake) -> None:
         handle, sandbox = _created(backend, fake)
 
         backend.write_file(handle, "/workspace/out.txt", b"payload")
@@ -1161,7 +1161,7 @@ class TestFileOperations:
             ("//workspace//nested///out.txt", "/workspace/nested/out.txt"),
         ],
     )
-    def test_resolves_paths_against_the_working_directory(self, backend_class, fake, given, expected):
+    def test_resolves_paths_against_the_working_directory(self, backend_class, fake, given, expected) -> None:
         """Modal's filesystem API takes absolute paths only, and must agree with the shell's cwd."""
         backend = backend_class(workdir="/workspace")
         handle, sandbox = _created(backend, fake)
@@ -1170,7 +1170,7 @@ class TestFileOperations:
 
         assert ("write_bytes", expected, b"x") in sandbox.calls
 
-    def test_asks_the_sandbox_for_its_workdir_once_when_unset(self, backend_class, fake):
+    def test_asks_the_sandbox_for_its_workdir_once_when_unset(self, backend_class, fake) -> None:
         backend = backend_class(workdir=None)
         handle, sandbox = _created(backend, fake)
         sandbox.processes = [FakeProcess(stdout=[b"/srv\n"])]
@@ -1182,7 +1182,7 @@ class TestFileOperations:
         assert ("write_bytes", "/srv/b.txt", b"y") in sandbox.calls
         assert len([call for call in sandbox.calls if call[0] == "exec"]) == 1, "cached after the first ask"
 
-    def test_unusable_workdir_answer_is_recoverable(self, backend_class, fake):
+    def test_unusable_workdir_answer_is_recoverable(self, backend_class, fake) -> None:
         backend = backend_class(workdir=None)
         handle, sandbox = _created(backend, fake)
         sandbox.processes = [FakeProcess(returncode=1, stderr=[b"pwd: not found\n"])]
@@ -1190,13 +1190,13 @@ class TestFileOperations:
         with pytest.raises(SandboxError, match="working directory"):
             backend.write_file(handle, "a.txt", b"x")
 
-    def test_list_directory_marks_directories(self, backend, fake):
+    def test_list_directory_marks_directories(self, backend, fake) -> None:
         handle, sandbox = _created(backend, fake)
         sandbox.listing = [FileInfo("sub", kind="directory"), FileInfo("file.txt")]
 
         assert backend.list_directory(handle, "/workspace") == [("sub", True), ("file.txt", False)]
 
-    def test_a_symlink_is_not_reported_as_a_directory(self, backend, fake):
+    def test_a_symlink_is_not_reported_as_a_directory(self, backend, fake) -> None:
         """
         Modal types a symlink as a symlink whatever it points at, and so does ``find -printf``.
 
@@ -1208,7 +1208,7 @@ class TestFileOperations:
 
         assert backend.list_directory(handle, "/workspace") == [("link-to-dir", False)]
 
-    def test_list_directory_uses_the_native_api(self, backend, fake):
+    def test_list_directory_uses_the_native_api(self, backend, fake) -> None:
         handle, sandbox = _created(backend, fake)
 
         backend.list_directory(handle, "/workspace")
@@ -1216,7 +1216,7 @@ class TestFileOperations:
         assert ("list_files", "/workspace") in sandbox.calls
         assert not any(call[0] == "exec" for call in sandbox.calls)
 
-    def test_read_file_stays_on_the_shell_path(self, backend, fake):
+    def test_read_file_stays_on_the_shell_path(self, backend, fake) -> None:
         """
         Not overridden on purpose: Modal's ``read_bytes`` takes no length, so it cannot honour
         ``max_bytes``. The inherited implementation caps inside the guest with ``head -c``.
@@ -1228,7 +1228,7 @@ class TestFileOperations:
         assert any(call[0] == "exec" for call in sandbox.calls)
         assert not any(call[0] == "read_bytes" for call in sandbox.calls)
 
-    def test_missing_file_is_recoverable(self, backend, fake):
+    def test_missing_file_is_recoverable(self, backend, fake) -> None:
         handle, sandbox = _created(backend, fake)
         sandbox.filesystem_error = fake.exception.SandboxFilesystemNotFoundError("no such path")
 
@@ -1236,7 +1236,7 @@ class TestFileOperations:
             backend.list_directory(handle, "/workspace/nope")
         assert not isinstance(caught.value, SandboxTerminalError)
 
-    def test_dead_sandbox_during_a_file_operation_is_terminal(self, backend, fake):
+    def test_dead_sandbox_during_a_file_operation_is_terminal(self, backend, fake) -> None:
         handle, sandbox = _created(backend, fake)
         sandbox.filesystem_error = fake.exception.SandboxTerminatedError("gone")
 
@@ -1274,7 +1274,7 @@ class TestClampedExpiry:
         assert result.applied_timeout == 100
         assert result.sandbox_terminated is True, "an expiry the clamp stood on must not need a probe"
 
-    def test_an_unclamped_deadline_still_consults_the_sandbox(self, backend_class, fake, monkeypatch):
+    def test_an_unclamped_deadline_still_consults_the_sandbox(self, backend_class, fake, monkeypatch) -> None:
         """A command that merely overran its own budget leaves a live sandbox alone."""
         backend = backend_class(sandbox_timeout=3600)
         clock = [1000.0]
@@ -1302,7 +1302,7 @@ class TestMalformedHelperReply:
     def _malformed() -> json.JSONDecodeError:
         return json.JSONDecodeError("Expecting value", "not json", 0)
 
-    def test_write_file_translates_a_malformed_reply(self, backend, fake):
+    def test_write_file_translates_a_malformed_reply(self, backend, fake) -> None:
         handle, sandbox = _created(backend, fake)
         sandbox.filesystem_error = self._malformed()
 
@@ -1313,7 +1313,7 @@ class TestMalformedHelperReply:
         assert not isinstance(caught.value, SandboxTerminalError)
         assert "run_command" in str(caught.value)
 
-    def test_list_directory_translates_a_malformed_reply(self, backend, fake):
+    def test_list_directory_translates_a_malformed_reply(self, backend, fake) -> None:
         handle, sandbox = _created(backend, fake)
         sandbox.filesystem_error = self._malformed()
 
@@ -1323,7 +1323,7 @@ class TestMalformedHelperReply:
         assert not isinstance(caught.value, SandboxTerminalError)
         assert "run_command" in str(caught.value)
 
-    def test_a_vendor_error_is_still_mapped_normally(self, backend, fake):
+    def test_a_vendor_error_is_still_mapped_normally(self, backend, fake) -> None:
         # The new branch must not shadow the existing one.
         handle, sandbox = _created(backend, fake)
         sandbox.filesystem_error = fake.exception.SandboxFilesystemNotFoundError(
@@ -1345,7 +1345,7 @@ class TestLivenessProbe:
     its output, so the handle is kept and the result is reported as a plain timeout.
     """
 
-    def test_a_non_modal_error_in_the_probe_keeps_the_handle(self, backend, fake, caplog):
+    def test_a_non_modal_error_in_the_probe_keeps_the_handle(self, backend, fake, caplog) -> None:
         caplog.set_level(logging.DEBUG, logger="airflow.providers.common.ai.sandbox.modal")
         handle, sandbox = _created(backend, fake)
         sandbox.process = FakeProcess(returncode=-1)
@@ -1363,7 +1363,7 @@ class TestLivenessProbe:
         assert backend.run_command(handle, "true", timeout=2, max_output_bytes=1024).exit_code == 0
         assert len(fake.Sandbox.by_id) == 1
 
-    def test_a_modal_error_in_the_probe_drops_the_handle(self, backend, fake):
+    def test_a_modal_error_in_the_probe_drops_the_handle(self, backend, fake) -> None:
         handle, sandbox = _created(backend, fake)
         sandbox.process = FakeProcess(returncode=-1)
         sandbox.exec_errors = [None, fake.exception.NotFoundError("gone")]
@@ -1378,7 +1378,7 @@ class TestLivenessProbe:
 
 
 class TestDestroy:
-    def test_terminates_without_waiting(self, backend, fake):
+    def test_terminates_without_waiting(self, backend, fake) -> None:
         """``terminate(wait=True)`` took 31s when measured, and this runs in every teardown."""
         handle, sandbox = _created(backend, fake)
 
@@ -1387,7 +1387,7 @@ class TestDestroy:
         assert ("terminate", False) in sandbox.calls
         assert sandbox.terminated is True
 
-    def test_is_idempotent(self, backend, fake):
+    def test_is_idempotent(self, backend, fake) -> None:
         handle, sandbox = _created(backend, fake)
 
         backend.destroy(handle)
@@ -1395,10 +1395,10 @@ class TestDestroy:
 
         assert handle not in backend._tracked
 
-    def test_forgets_a_missing_sandbox_quietly(self, backend):
+    def test_forgets_a_missing_sandbox_quietly(self, backend) -> None:
         backend.destroy("sb-never-existed")
 
-    def test_survives_a_failed_termination(self, backend, fake, caplog):
+    def test_survives_a_failed_termination(self, backend, fake, caplog) -> None:
         """The model's work is already paid for, so a teardown blip must not fail the task."""
         handle, sandbox = _created(backend, fake)
         sandbox.terminate_error = fake.exception.ConnectionError("blip")
@@ -1464,7 +1464,7 @@ class TestAttach:
         with time_machine.travel(1_000_000, tick=False):
             yield
 
-    def test_create_stamps_the_owner_and_the_expiry(self, backend, fake, wall_clock):
+    def test_create_stamps_the_owner_and_the_expiry(self, backend, fake, wall_clock) -> None:
         _, sandbox = _created(backend, fake, SandboxSpec(owner="my_dag/manual__1"))
 
         tags = sandbox.create_kwargs["tags"]
@@ -1473,13 +1473,13 @@ class TestAttach:
         # this one's monotonic clock.
         assert tags[EXPIRES_AT_TAG] == str(1_000_000 + 600)
 
-    def test_a_spec_without_an_owner_stamps_no_owner(self, backend, fake):
+    def test_a_spec_without_an_owner_stamps_no_owner(self, backend, fake) -> None:
         _, sandbox = _created(backend, fake, SandboxSpec())
 
         assert OWNER_TAG not in sandbox.create_kwargs["tags"]
         assert EXPIRES_AT_TAG in sandbox.create_kwargs["tags"]
 
-    def test_create_stamps_the_network_policy_so_an_attacher_can_describe_it(self, backend, fake):
+    def test_create_stamps_the_network_policy_so_an_attacher_can_describe_it(self, backend, fake) -> None:
         spec = SandboxSpec(block_network=True, allow_egress_to_cidrs=["1.1.1.1/32"], owner="o")
 
         _, sandbox = _created(backend, fake, spec)
@@ -1488,7 +1488,7 @@ class TestAttach:
             block_network=True, allow_egress_to_cidrs=["1.1.1.1/32"]
         )
 
-    def test_an_owner_is_refused_when_idle_reclamation_would_beat_the_attacher(self, backend_class):
+    def test_an_owner_is_refused_when_idle_reclamation_would_beat_the_attacher(self, backend_class) -> None:
         # The sandbox sits idle between the provisioning task and the agent task, and
         # again through a review wait; an idle timeout would reclaim it in the first gap.
         backend = backend_class(app_name="test-app", sandbox_timeout=600, idle_timeout=60)
@@ -1496,7 +1496,7 @@ class TestAttach:
         with pytest.raises(SandboxTerminalError, match="idle_timeout=60"):
             backend.create(spec=SandboxSpec(owner="o"))
 
-    def test_reserved_keys_overwrite_the_authors_tags(self, backend_class, fake):
+    def test_reserved_keys_overwrite_the_authors_tags(self, backend_class, fake) -> None:
         # An author's tag of a reserved name would let a sandbox claim an owner it was
         # never provisioned for, so the backend's own value wins.
         backend = backend_class(tags={OWNER_TAG: "forged", "team": "data"})
@@ -1506,7 +1506,7 @@ class TestAttach:
         assert sandbox.create_kwargs["tags"][OWNER_TAG] == "my_dag/run"
         assert sandbox.create_kwargs["tags"]["team"] == "data"
 
-    def test_attach_and_release_round_trip_through_the_tags(self, backend, fake, wall_clock):
+    def test_attach_and_release_round_trip_through_the_tags(self, backend, fake, wall_clock) -> None:
         handle, sandbox = _created(backend, fake, SandboxSpec(owner="my_dag/run"))
 
         attached = backend.attach(handle, owner="my_dag/run", holder="my_dag/agent")
@@ -1522,7 +1522,7 @@ class TestAttach:
         assert HOLDER_TAG not in sandbox.tags
         assert sandbox.tags[OWNER_TAG] == "my_dag/run"
 
-    def test_release_forgets_what_attach_cached(self, backend_class, backend, fake):
+    def test_release_forgets_what_attach_cached(self, backend_class, backend, fake) -> None:
         # A long-lived backend instance driving many attached runs must not keep a
         # client-bearing Sandbox object per run.
         handle, _ = _created(backend, fake, SandboxSpec(owner="o"))
@@ -1554,7 +1554,7 @@ class TestAttach:
         exec_call = next(call for call in sandbox.calls if call[0] == "exec")
         assert exec_call[2]["timeout"] == 600
 
-    def test_attaching_to_a_sandbox_that_does_not_exist_is_terminal(self, backend):
+    def test_attaching_to_a_sandbox_that_does_not_exist_is_terminal(self, backend) -> None:
         with pytest.raises(SandboxTerminalError, match="gone"):
             backend.attach("sb-nope", owner="o", holder="h")
 
@@ -1576,7 +1576,7 @@ class TestAttach:
         exec_call = next(call for call in sandbox.calls if call[0] == "exec")
         assert exec_call[2]["timeout"] == 900
 
-    def test_an_attached_sandbox_keeps_its_creators_working_directory(self, backend_class, fake):
+    def test_an_attached_sandbox_keeps_its_creators_working_directory(self, backend_class, fake) -> None:
         # The attacher was built with the default workdir; the creator chose another.
         # Relative paths in file operations have to follow the shell, which runs in the
         # creator's directory, or the model writes a script it then cannot find. The
@@ -1602,7 +1602,7 @@ class TestAttach:
 
         assert ("write_bytes", "/srv/app/report.md", b"x") in sandbox.calls
 
-    def test_a_refused_attach_keeps_nothing(self, backend, fake):
+    def test_a_refused_attach_keeps_nothing(self, backend, fake) -> None:
         handle, _ = _created(backend, fake, SandboxSpec(owner="o"))
         attacher = type(backend)(app_name="test-app")
 
@@ -1612,7 +1612,7 @@ class TestAttach:
         assert handle not in attacher._tracked
 
     @pytest.mark.parametrize("handle", [None, "", 42])
-    def test_something_that_is_not_a_handle_is_refused_legibly(self, backend, handle):
+    def test_something_that_is_not_a_handle_is_refused_legibly(self, backend, handle) -> None:
         # A collecting task on ALL_DONE gets None from a missing XCom; the SDK would fail
         # inside from_id with an AttributeError that names neither the value nor the cause.
         with pytest.raises(SandboxTerminalError, match="is not a sandbox handle"):
@@ -1620,14 +1620,14 @@ class TestAttach:
         with pytest.raises(SandboxTerminalError, match="is not a sandbox handle"):
             backend.destroy(handle)
 
-    def test_a_tags_error_is_translated_like_any_other(self, backend, fake):
+    def test_a_tags_error_is_translated_like_any_other(self, backend, fake) -> None:
         handle, sandbox = _created(backend, fake, SandboxSpec(owner="o"))
         sandbox.get_tags_error = fake.exception.AuthError("bad token")
 
         with pytest.raises(SandboxTerminalError, match="credentials"):
             backend.attach(handle, owner="o", holder="h")
 
-    def test_a_write_error_is_translated_too(self, backend, fake):
+    def test_a_write_error_is_translated_too(self, backend, fake) -> None:
         handle, sandbox = _created(backend, fake, SandboxSpec(owner="o"))
         sandbox.set_tags_error = fake.exception.ConnectionError("blip")
 

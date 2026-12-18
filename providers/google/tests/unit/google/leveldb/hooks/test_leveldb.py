@@ -31,7 +31,7 @@ except AirflowOptionalProviderFeatureException:
 
 class TestLevelDBHook:
     @mock.patch.dict("os.environ", AIRFLOW_CONN_LEVELDB_DEFAULT="test")
-    def test_get_conn_db_is_not_none(self, tmp_path):
+    def test_get_conn_db_is_not_none(self, tmp_path) -> None:
         """Test get_conn method of hook"""
         hook = LevelDBHook(leveldb_conn_id="leveldb_default")
         hook.get_conn(name=tmp_path.as_posix(), create_if_missing=True)
@@ -39,7 +39,7 @@ class TestLevelDBHook:
         hook.close_conn()
 
     @mock.patch.dict("os.environ", AIRFLOW_CONN_LEVELDB_DEFAULT="test")
-    def test_run(self, tmp_path):
+    def test_run(self, tmp_path) -> None:
         """Test run method of hook"""
         hook = LevelDBHook(leveldb_conn_id="leveldb_default")
         hook.get_conn(name=tmp_path.as_posix(), create_if_missing=True)
@@ -53,7 +53,7 @@ class TestLevelDBHook:
         hook.close_conn()
 
     @mock.patch.dict("os.environ", AIRFLOW_CONN_LEVELDB_DEFAULT="test")
-    def test_get(self, tmp_path):
+    def test_get(self, tmp_path) -> None:
         """Test get method of hook"""
         hook = LevelDBHook(leveldb_conn_id="leveldb_default")
         db = hook.get_conn(name=tmp_path.as_posix(), create_if_missing=True)
@@ -62,7 +62,7 @@ class TestLevelDBHook:
         hook.close_conn()
 
     @mock.patch.dict("os.environ", AIRFLOW_CONN_LEVELDB_DEFAULT="test")
-    def test_put(self, tmp_path):
+    def test_put(self, tmp_path) -> None:
         """Test put method of hook"""
         hook = LevelDBHook(leveldb_conn_id="leveldb_default")
         db = hook.get_conn(name=tmp_path.as_posix(), create_if_missing=True)
@@ -71,7 +71,7 @@ class TestLevelDBHook:
         hook.close_conn()
 
     @mock.patch.dict("os.environ", AIRFLOW_CONN_LEVELDB_DEFAULT="test")
-    def test_delete(self, tmp_path):
+    def test_delete(self, tmp_path) -> None:
         """Test delete method of hook"""
         hook = LevelDBHook(leveldb_conn_id="leveldb_default")
         db = hook.get_conn(name=tmp_path.as_posix(), create_if_missing=True)
@@ -81,7 +81,7 @@ class TestLevelDBHook:
         hook.close_conn()
 
     @mock.patch.dict("os.environ", AIRFLOW_CONN_LEVELDB_DEFAULT="test")
-    def test_write_batch(self, tmp_path):
+    def test_write_batch(self, tmp_path) -> None:
         """Test write batch method of hook"""
         hook = LevelDBHook(leveldb_conn_id="leveldb_default")
         db = hook.get_conn(name=tmp_path.as_posix(), create_if_missing=True)
@@ -93,7 +93,7 @@ class TestLevelDBHook:
         hook.close_conn()
 
     @mock.patch.dict("os.environ", AIRFLOW_CONN_LEVELDB_DEFAULT="test")
-    def test_exception(self, tmp_path):
+    def test_exception(self, tmp_path) -> None:
         """Test raising exception of hook in run method if we have unknown command in input"""
         hook = LevelDBHook(leveldb_conn_id="leveldb_default")
         hook.get_conn(name=tmp_path.as_posix(), create_if_missing=True)

@@ -125,7 +125,7 @@ class TestSerializedDagModel:
             SDM.write_dag(LazyDeserializedDAG.from_dag(dag), bundle_name="testing")
         return example_dags
 
-    def test_write_dag(self, testing_dag_bundle):
+    def test_write_dag(self, testing_dag_bundle) -> None:
         """DAGs can be written into database"""
         example_dags = self._write_example_dags()
 
@@ -138,7 +138,7 @@ class TestSerializedDagModel:
                 # Verifies JSON schema.
                 DagSerialization.validate_schema(result.data)
 
-    def test_write_dag_when_python_callable_name_changes(self, dag_maker, session):
+    def test_write_dag_when_python_callable_name_changes(self, dag_maker, session) -> None:
         def my_callable():
             pass
 
@@ -169,7 +169,7 @@ class TestSerializedDagModel:
             my_callable2()
         assert len(session.scalars(select(DagVersion)).all()) == 4
 
-    def test_serialized_dag_is_updated_if_dag_is_changed(self, testing_dag_bundle):
+    def test_serialized_dag_is_updated_if_dag_is_changed(self, testing_dag_bundle) -> None:
         """Test Serialized DAG is updated if DAG is changed"""
         example_dags = make_example_dags(example_dags_module)
         example_params_trigger_ui = example_dags.get("example_params_trigger_ui")
@@ -215,7 +215,7 @@ class TestSerializedDagModel:
         assert s_dag_2.data["dag"]["tags"] == ["example", "new_tag", "params"]
         assert dag_updated is True
 
-    def test_serialization_metric_incremented_on_new_write(self, testing_dag_bundle):
+    def test_serialization_metric_incremented_on_new_write(self, testing_dag_bundle) -> None:
         """A brand new serialized DAG write emits the ``dag.serialization.version_created`` metric."""
         dag = make_example_dags(example_dags_module).get("example_params_trigger_ui")
         with mock.patch(self.SERIALIZED_DAG_STATS) as mock_stats:
@@ -226,7 +226,7 @@ class TestSerializedDagModel:
             tags={"dag_id": dag.dag_id, "bundle_name": self.TEST_BUNDLE_NAME},
         )
 
-    def test_serialization_metric_not_incremented_when_unchanged(self, testing_dag_bundle):
+    def test_serialization_metric_not_incremented_when_unchanged(self, testing_dag_bundle) -> None:
         """Re-writing an unchanged DAG must not emit any serialization metric."""
         dag = make_example_dags(example_dags_module).get("example_params_trigger_ui")
         assert SDM.write_dag(LazyDeserializedDAG.from_dag(dag), bundle_name=self.TEST_BUNDLE_NAME) is True
@@ -238,7 +238,7 @@ class TestSerializedDagModel:
 
         mock_stats.incr.assert_not_called()
 
-    def test_serialization_metric_incremented_on_inplace_update(self, dag_maker, session):
+    def test_serialization_metric_incremented_on_inplace_update(self, dag_maker, session) -> None:
         """Updating a DAG version in place (no dag runs) emits the metric once."""
         with dag_maker("metric_dag", bundle_name=self.TEST_BUNDLE_NAME) as dag:
             PythonOperator(task_id="task1", python_callable=lambda: None)
@@ -254,7 +254,7 @@ class TestSerializedDagModel:
             tags={"dag_id": "metric_dag", "bundle_name": self.TEST_BUNDLE_NAME},
         )
 
-    def test_serialization_metric_incremented_on_new_version(self, dag_maker, session):
+    def test_serialization_metric_incremented_on_new_version(self, dag_maker, session) -> None:
         """Writing a new DAG version (existing run) emits the metric once."""
         with dag_maker("metric_dag", bundle_name=self.TEST_BUNDLE_NAME) as dag:
             PythonOperator(task_id="task1", python_callable=lambda: None)
@@ -290,7 +290,7 @@ class TestSerializedDagModel:
             ]
         )
 
-    def test_read_dags(self):
+    def test_read_dags(self) -> None:
         """DAGs can be read from database."""
         example_dags = self._write_example_dags()
         serialized_dags = SDM.read_all_dags()
@@ -301,7 +301,7 @@ class TestSerializedDagModel:
             assert serialized_dag.dag_id == dag.dag_id
             assert set(serialized_dag.task_dict) == set(dag.task_dict)
 
-    def test_read_all_dags_only_picks_the_latest_serdags(self, session):
+    def test_read_all_dags_only_picks_the_latest_serdags(self, session) -> None:
         example_dags = self._write_example_dags()
         serialized_dags = SDM.read_all_dags()
         assert len(example_dags) == len(serialized_dags)
@@ -322,7 +322,7 @@ class TestSerializedDagModel:
         # assert only the latest SDM is returned
         assert len(sdags) != len(serialized_dags2)
 
-    def test_order_of_dag_params_is_stable(self):
+    def test_order_of_dag_params_is_stable(self) -> None:
         """
         This asserts that we have logic in place which guarantees the order
         of the params is maintained - even if the backend (e.g. MySQL) mutates
@@ -339,7 +339,7 @@ class TestSerializedDagModel:
         assert before == after
 
     @pytest.mark.db_test
-    def test_order_of_deps_is_consistent(self, session):
+    def test_order_of_deps_is_consistent(self, session) -> None:
         """
         Previously the 'dag_dependencies' node in serialized dag was converted to list from set.
         This caused the order, and thus the hash value, to be unreliable, which could produce
@@ -410,7 +410,7 @@ class TestSerializedDagModel:
         # assert that the hashes are the same
         assert first_hashes == get_hash_set()
 
-    def test_get_latest_serdag_versions(self, dag_maker, session):
+    def test_get_latest_serdag_versions(self, dag_maker, session) -> None:
         # first dag
         with dag_maker("dag1") as dag:
             EmptyOperator(task_id="task1")
@@ -464,7 +464,7 @@ class TestSerializedDagModel:
         assert len(latest) == 1
         assert latest[0].dag_version.version_number == 2
 
-    def test_get_returns_latest_version_when_created_at_ordering_disagrees(self, dag_maker, session):
+    def test_get_returns_latest_version_when_created_at_ordering_disagrees(self, dag_maker, session) -> None:
         """SDM.get (latest_item_select_object) must pick the max version_number, not max created_at."""
         self._seed_two_versions(dag_maker, session, "tie_dag2")
         v1 = DagVersion.get_version("tie_dag2", 1, session=session)
@@ -480,7 +480,7 @@ class TestSerializedDagModel:
 
         assert SDM.get("tie_dag2", session=session).dag_version.version_number == 2
 
-    def test_new_dag_versions_are_not_created_if_no_dagruns(self, dag_maker, session):
+    def test_new_dag_versions_are_not_created_if_no_dagruns(self, dag_maker, session) -> None:
         with dag_maker("dag1") as dag:
             PythonOperator(task_id="task1", python_callable=lambda: None)
         assert session.scalar(select(func.count()).select_from(SDM)) == 1
@@ -499,7 +499,7 @@ class TestSerializedDagModel:
         assert session.scalar(select(func.count()).select_from(DagVersion)) == 1
         assert session.scalar(select(func.count()).select_from(SDM)) == 1
 
-    def test_new_dag_versions_are_created_if_there_is_a_dagrun(self, dag_maker, session):
+    def test_new_dag_versions_are_created_if_there_is_a_dagrun(self, dag_maker, session) -> None:
         with dag_maker("dag1") as dag:
             PythonOperator(task_id="task1", python_callable=lambda: None)
         dag_maker.create_dagrun(run_id="test3", logical_date=pendulum.datetime(2025, 1, 2))
@@ -512,7 +512,7 @@ class TestSerializedDagModel:
         assert session.scalar(select(func.count()).select_from(DagVersion)) == 2
         assert session.scalar(select(func.count()).select_from(SDM)) == 2
 
-    def test_example_dag_sorting_serialised_dag(self, session):
+    def test_example_dag_sorting_serialised_dag(self, session) -> None:
         """
         This test asserts if different dag ids -- simple or complex, can be sorted
         """
@@ -525,7 +525,7 @@ class TestSerializedDagModel:
             sorted_dag = SDM._sort_serialized_dag_dict(dag)
             assert sorted_dag == dag
 
-    def test_get_dependencies(self, session):
+    def test_get_dependencies(self, session) -> None:
         self._write_example_dags()
         dag_id = "consumes_asset_decorator"
 
@@ -537,7 +537,7 @@ class TestSerializedDagModel:
         dependencies = SDM.get_dag_dependencies(session=session)
         assert dag_id not in dependencies
 
-    def test_get_dependencies_with_asset_ref(self, dag_maker, session):
+    def test_get_dependencies_with_asset_ref(self, dag_maker, session) -> None:
         asset_name = "name"
         asset_uri = "test://asset1"
         asset_id = 1
@@ -580,7 +580,7 @@ class TestSerializedDagModel:
 
         db.clear_db_assets()
 
-    def test_get_dependencies_with_asset_alias(self, dag_maker, session):
+    def test_get_dependencies_with_asset_alias(self, dag_maker, session) -> None:
         db.clear_db_assets()
 
         asset_name = "name"
@@ -682,7 +682,7 @@ class TestSerializedDagModel:
         assert ("task2" in SDM.get_dag("dag1", session=session).task_ids) is should_write
         assert DagVersion.get_latest_version("dag1", session=session).bundle_version == new_bundle_version
 
-    def test_prefetch_dag_write_metadata_multiple_dags(self, dag_maker, session):
+    def test_prefetch_dag_write_metadata_multiple_dags(self, dag_maker, session) -> None:
         """Test that _prefetch_dag_write_metadata returns correct metadata for multiple DAGs."""
         with dag_maker("prefetch_multi_dag1"):
             EmptyOperator(task_id="task1")
@@ -701,7 +701,7 @@ class TestSerializedDagModel:
             assert metadata.dag_version is not None
             assert metadata.dag_version.dag_id == dag_id
 
-    def test_prefetch_dag_write_metadata_returns_latest_version(self, dag_maker, session):
+    def test_prefetch_dag_write_metadata_returns_latest_version(self, dag_maker, session) -> None:
         """Test that _prefetch_dag_write_metadata returns the latest DagVersion."""
         with dag_maker("prefetch_version_dag") as dag:
             PythonOperator(task_id="task1", python_callable=lambda: None)
@@ -743,7 +743,7 @@ class TestSerializedDagModel:
         # There should now be two versions of the DAG
         assert session.scalar(select(func.count()).select_from(DagVersion)) == 2
 
-    def test_bundle_version_refreshed_in_place_when_hash_unchanged(self, dag_maker, session):
+    def test_bundle_version_refreshed_in_place_when_hash_unchanged(self, dag_maker, session) -> None:
         """When the bundle advances to a new version/commit but the DAG's serialized
         content is unchanged, ``write_dag`` must refresh the latest DagVersion's
         ``bundle_version`` in place (so tasks resolve the current commit) without
@@ -783,7 +783,7 @@ class TestSerializedDagModel:
         assert latest.bundle_version == "commit_B"
         assert latest.version_data == {"manifest": "B"}
 
-    def test_write_dag_unchanged_with_same_bundle_version_skips_write(self, dag_maker, session):
+    def test_write_dag_unchanged_with_same_bundle_version_skips_write(self, dag_maker, session) -> None:
         """A re-parse with identical content and identical bundle metadata is a no-op."""
         with dag_maker("test_dag_unchanged_noop", bundle_name="bundleA") as dag:
             EmptyOperator(task_id="task1")
@@ -806,7 +806,7 @@ class TestSerializedDagModel:
         assert did_write is False
         assert session.scalar(select(func.count()).select_from(DagVersion)) == 1
 
-    def test_hash_method_removes_fileloc_and_remains_consistent(self):
+    def test_hash_method_removes_fileloc_and_remains_consistent(self) -> None:
         """Test that the hash method removes fileloc before hashing."""
         test_data = {
             "__version": 1,
@@ -834,7 +834,7 @@ class TestSerializedDagModel:
         assert "fileloc" in test_data["dag"]
         assert test_data["dag"]["fileloc"] == "/different/path/to/dag.py"
 
-    def test_hash_method_removes_bundle_name_and_remains_consistent(self):
+    def test_hash_method_removes_bundle_name_and_remains_consistent(self) -> None:
         """Test that the hash method removes bundle_name before hashing."""
         test_data = {
             "__version": 1,
@@ -858,7 +858,7 @@ class TestSerializedDagModel:
         # Verify original data is not mutated by hash()
         assert test_data["dag"]["bundle_name"] == "bundle_b"
 
-    def test_hash_method_consistent_with_dict_ordering_in_template_fields(self, dag_maker):
+    def test_hash_method_consistent_with_dict_ordering_in_template_fields(self, dag_maker) -> None:
         from airflow.sdk.bases.operator import BaseOperator
 
         class MyCustomOp(BaseOperator):
@@ -911,7 +911,7 @@ class TestSerializedDagModel:
         # Hashes should be identical
         assert hash_1 == hash_2, "Hashes should be identical when dicts are sorted consistently"
 
-    def test_dynamic_dag_update_preserves_null_check(self, dag_maker, session):
+    def test_dynamic_dag_update_preserves_null_check(self, dag_maker, session) -> None:
         """
         Test that dynamic DAG update gracefully handles case where SerializedDagModel doesn't exist.
         This preserves the null-check fix from PR #56422 and tests the direct UPDATE path.
@@ -953,7 +953,7 @@ class TestSerializedDagModel:
 
         assert result is False  # Should return False when SerializedDagModel is missing
 
-    def test_dynamic_dag_update_success(self, dag_maker, session):
+    def test_dynamic_dag_update_success(self, dag_maker, session) -> None:
         """
         Test that dynamic DAG update successfully updates the serialized DAG hash
         when no task instances exist.
@@ -995,7 +995,7 @@ class TestSerializedDagModel:
         assert updated_sdag.dag_hash != initial_hash  # Hash should change
         assert len(updated_sdag.dag.task_dict) == 2  # Should have 2 tasks now
 
-    def test_write_dag_atomicity_on_dagcode_failure(self, dag_maker, session):
+    def test_write_dag_atomicity_on_dagcode_failure(self, dag_maker, session) -> None:
         """
         Test that SerializedDagModel.write_dag maintains atomicity.
 
@@ -1051,7 +1051,7 @@ class TestSerializedDagModel:
                     "SerializedDagModel should not be updated when write fails"
                 )
 
-    def test_deadline_interval_change_triggers_new_serdag(self, testing_dag_bundle, session):
+    def test_deadline_interval_change_triggers_new_serdag(self, testing_dag_bundle, session) -> None:
         dag_id = "test_interval_change"
 
         # Create a new Dag with a deadline and create a dagrun as a baseline.
@@ -1096,7 +1096,7 @@ class TestSerializedDagModel:
         assert new_serdag.dag_hash != orig_serdag.dag_hash
         assert new_alert.interval["__data__"] == 600.0
 
-    def test_deadline_name_change_updates_db_and_returns_true(self, testing_dag_bundle, session):
+    def test_deadline_name_change_updates_db_and_returns_true(self, testing_dag_bundle, session) -> None:
         """Name-only deadline change: UUID reused, DB row updated, write_dag returns True."""
         dag_id = "test_deadline_name_change"
 
@@ -1207,7 +1207,7 @@ class TestSerializedDagModel:
         old_alert = session.scalar(select(DAM).where(DAM.serialized_dag_id == orig_serdag.id))
         assert old_alert is not None
 
-    def test_write_dag_hashes_the_dag_once_when_inserting(self, testing_dag_bundle, session):
+    def test_write_dag_hashes_the_dag_once_when_inserting(self, testing_dag_bundle, session) -> None:
         """The hash computed for change detection is reused for the new row rather than recomputed."""
         dag_id = "test_hash_once_insert"
         dag = DAG(dag_id=dag_id)
@@ -1238,7 +1238,7 @@ class TestSerializedDagModel:
         serdag = session.scalar(select(SDM).where(SDM.dag_id == dag_id).order_by(SDM.created_at.desc()))
         assert serdag.dag_hash == SDM.hash(serdag.data)
 
-    def test_write_dag_hashes_the_dag_once_when_updating_in_place(self, testing_dag_bundle, session):
+    def test_write_dag_hashes_the_dag_once_when_updating_in_place(self, testing_dag_bundle, session) -> None:
         """The in-place UPDATE branch reuses the hash too."""
         dag_id = "test_hash_once_update"
         dag = DAG(dag_id=dag_id)
@@ -1263,7 +1263,7 @@ class TestSerializedDagModel:
         assert serdag.dag_hash != original_hash
         assert serdag.dag_hash == SDM.hash(serdag.data)
 
-    def test_deadline_uuid_regeneration_keeps_hash_consistent(self, testing_dag_bundle, session):
+    def test_deadline_uuid_regeneration_keeps_hash_consistent(self, testing_dag_bundle, session) -> None:
         """Regenerated deadline UUIDs rewrite dag.data, so the stored hash must describe the rewrite."""
         dag_id = "test_hash_deadline_regenerated"
 
@@ -1309,7 +1309,7 @@ class TestSerializedDagModel:
         assert serdag.data["dag"]["deadline"] != original_deadlines
         assert serdag.dag_hash == SDM.hash(serdag.data)
 
-    def test_non_deadline_edit_preserves_alert_in_update_branch(self, testing_dag_bundle, session):
+    def test_non_deadline_edit_preserves_alert_in_update_branch(self, testing_dag_bundle, session) -> None:
         """UPDATE branch (no task instances): existing deadline_alert stays linked after non-deadline edit."""
         dag_id = "test_deadline_update_branch"
 
@@ -1343,7 +1343,7 @@ class TestSerializedDagModel:
         alert = session.scalar(select(DAM).where(DAM.serialized_dag_id == updated_serdag.id))
         assert alert is not None, "deadline_alert must still be linked after UPDATE-branch re-serialization"
 
-    def test_deadline_reuse_skips_write_when_hash_matches(self, testing_dag_bundle, session):
+    def test_deadline_reuse_skips_write_when_hash_matches(self, testing_dag_bundle, session) -> None:
         """When nothing changed, write_dag short-circuits and existing alerts remain valid."""
         dag_id = "test_deadline_noop"
 
@@ -1373,7 +1373,7 @@ class TestSerializedDagModel:
         assert alert is not None
         assert alert.id == orig_alert.id
 
-    def test_write_dag_with_deadline_passes_schema_validation(self, testing_dag_bundle, session):
+    def test_write_dag_with_deadline_passes_schema_validation(self, testing_dag_bundle, session) -> None:
         """The persisted serialized Dag for a deadline-bearing Dag must satisfy the JSON schema.
 
         write_dag stores ``data["dag"]["deadline"]`` as a list of UUID strings referencing
@@ -1402,7 +1402,7 @@ class TestSerializedDagModel:
         # Must not raise: the stored UUID-reference form has to satisfy the serialized Dag schema.
         DagSerialization.validate_schema(result.data)
 
-    def test_write_dag_persists_evaluation_timing(self, testing_dag_bundle, session):
+    def test_write_dag_persists_evaluation_timing(self, testing_dag_bundle, session) -> None:
         """The stored alert must record when the reference is anchored, not just its class name."""
         dag_id = "test_deadline_evaluation_timing"
         dag = DAG(
@@ -1459,7 +1459,7 @@ class TestSerializedDagModel:
         assert alerts[0].reference[EVALUATION_TIMING_FIELD] == DAGRUN_QUEUED_TIMING
         assert _count_versions() == versions_before
 
-    def test_write_dag_does_not_mutate_caller_deadline_data(self, testing_dag_bundle, session):
+    def test_write_dag_does_not_mutate_caller_deadline_data(self, testing_dag_bundle, session) -> None:
         """write_dag must not rewrite the caller's LazyDeserializedDAG deadline in place.
 
         The dict->UUID replacement in ``_generate_deadline_uuids`` has to happen on a copy so a
@@ -1495,7 +1495,7 @@ class TestSerializedDagModel:
 
         assert lazy_dag.data["dag"]["deadline"] == original_deadline
 
-    def test_sync_dag_to_db_returns_db_normalized_deadline_ids(self, testing_dag_bundle, session):
+    def test_sync_dag_to_db_returns_db_normalized_deadline_ids(self, testing_dag_bundle, session) -> None:
         """sync_dag_to_db must return a SerializedDAG with the DB-normalized deadline UUIDs. Verify that the UUIDs returned by sync_dag_to_db match the persisted deadline_alert rows in the DB."""
         dag_id = "test_sync_dag_to_db_deadline_ids"
         dag = DAG(

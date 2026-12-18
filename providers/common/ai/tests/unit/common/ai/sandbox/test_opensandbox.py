@@ -149,7 +149,7 @@ def test_missing_sdk_error_is_actionable():
         ({"ready_timeout": 0}, "ready_timeout"),
     ],
 )
-def test_constructor_rejects_invalid_values(kwargs, message):
+def test_constructor_rejects_invalid_values(kwargs, message) -> None:
     with pytest.raises(ValueError, match=message):
         OpenSandboxBackend(**kwargs)
 
@@ -157,7 +157,7 @@ def test_constructor_rejects_invalid_values(kwargs, message):
 class TestConnection:
     @mock.patch("opensandbox.config.ConnectionConfigSync", autospec=True)
     @mock.patch(_BASE_HOOK_PATH, autospec=True)
-    def test_airflow_connection_fields_and_allowlisted_extras_are_forwarded(self, hook, config):
+    def test_airflow_connection_fields_and_allowlisted_extras_are_forwarded(self, hook, config) -> None:
         hook.get_connection.return_value = _connection(
             extra={"request_timeout": "12.5", "use_server_proxy": "false", "ignored": "value"}
         )
@@ -176,7 +176,7 @@ class TestConnection:
 
     @mock.patch("opensandbox.config.ConnectionConfigSync", autospec=True)
     @mock.patch(_BASE_HOOK_PATH, autospec=True)
-    def test_connection_is_resolved_once_and_cached(self, hook, _config):
+    def test_connection_is_resolved_once_and_cached(self, hook, _config) -> None:
         hook.get_connection.return_value = _connection()
         backend = OpenSandboxBackend()
 
@@ -186,7 +186,7 @@ class TestConnection:
         hook.get_connection.assert_called_once_with("opensandbox_default")
 
     @mock.patch("opensandbox.config.ConnectionConfigSync", autospec=True)
-    def test_none_connection_id_defers_to_sdk_environment(self, config):
+    def test_none_connection_id_defers_to_sdk_environment(self, config) -> None:
         OpenSandboxBackend(opensandbox_conn_id=None)._get_connection_config()
 
         config.assert_called_once_with(use_server_proxy=True)
@@ -199,7 +199,7 @@ class TestConnection:
         ],
     )
     @mock.patch(_BASE_HOOK_PATH, autospec=True)
-    def test_invalid_connection_extra_is_terminal(self, hook, extra, message):
+    def test_invalid_connection_extra_is_terminal(self, hook, extra, message) -> None:
         hook.get_connection.return_value = _connection(extra=extra)
 
         with pytest.raises(SandboxTerminalError, match=message):
@@ -208,7 +208,7 @@ class TestConnection:
     @pytest.mark.parametrize("host", [None, ""])
     @mock.patch("opensandbox.config.ConnectionConfigSync", autospec=True)
     @mock.patch(_BASE_HOOK_PATH, autospec=True)
-    def test_connection_without_host_is_terminal_rather_than_localhost(self, hook, config, host):
+    def test_connection_without_host_is_terminal_rather_than_localhost(self, hook, config, host) -> None:
         hook.get_connection.return_value = _connection(host=host)
 
         with pytest.raises(SandboxTerminalError, match="has no host"):
@@ -242,7 +242,7 @@ class TestCreate:
             yield sidecar
 
     @mock.patch("opensandbox.SandboxSync.create", autospec=True)
-    def test_refuses_an_owner_because_nothing_could_attach(self, create):
+    def test_refuses_an_owner_because_nothing_could_attach(self, create) -> None:
         # The ownership rules ride on per-sandbox metadata the attaching side reads back,
         # which this backend has no primitive for; refuse before anything is provisioned.
         with pytest.raises(SandboxTerminalError, match="owner"):
@@ -251,7 +251,7 @@ class TestCreate:
         create.assert_not_called()
 
     @mock.patch("opensandbox.SandboxSync.create", autospec=True)
-    def test_spec_resources_and_timeouts_are_forwarded(self, create):
+    def test_spec_resources_and_timeouts_are_forwarded(self, create) -> None:
         create.return_value = _created(_deny_policy("pypi.org"))
         backend = OpenSandboxBackend(
             image="python:3.13-slim",
@@ -278,7 +278,7 @@ class TestCreate:
         ]
 
     @mock.patch("opensandbox.SandboxSync.create", autospec=True)
-    def test_sandboxes_are_tagged_as_airflows(self, create):
+    def test_sandboxes_are_tagged_as_airflows(self, create) -> None:
         create.return_value = _created(_deny_policy())
         backend = OpenSandboxBackend()
         backend._connection_config = mock.sentinel.connection_config
@@ -297,7 +297,7 @@ class TestCreate:
         ],
     )
     @mock.patch("opensandbox.SandboxSync.create", autospec=True)
-    def test_network_default_is_mapped(self, create, spec, expected):
+    def test_network_default_is_mapped(self, create, spec, expected) -> None:
         create.return_value = _created(_deny_policy())
         backend = OpenSandboxBackend()
         backend._connection_config = mock.sentinel.connection_config
@@ -308,7 +308,7 @@ class TestCreate:
         assert (policy.default_action if policy is not None else None) == expected
 
     @mock.patch("opensandbox.SandboxSync.create", autospec=True)
-    def test_none_spec_states_no_network_requirement(self, create):
+    def test_none_spec_states_no_network_requirement(self, create) -> None:
         create.return_value = _created()
         backend = OpenSandboxBackend()
         backend._connection_config = mock.sentinel.connection_config
@@ -318,13 +318,13 @@ class TestCreate:
         assert create.call_args.kwargs["network_policy"] is None
         create.return_value.get_egress_policy.assert_not_called()
 
-    def test_open_network_with_allowlist_is_refused(self):
+    def test_open_network_with_allowlist_is_refused(self) -> None:
         backend = OpenSandboxBackend()
 
         with pytest.raises(SandboxTerminalError, match="block_network=True"):
             backend.create(spec=SandboxSpec(block_network=False, allow_egress_to=["example.com"]))
 
-    def test_cidr_allowlist_is_refused_fail_closed(self):
+    def test_cidr_allowlist_is_refused_fail_closed(self) -> None:
         backend = OpenSandboxBackend()
 
         with pytest.raises(
@@ -418,7 +418,7 @@ class TestCreate:
         ids=["open-egress", "wider-allowlist", "missing-rule", "no-sidecar-endpoint"],
     )
     @mock.patch("opensandbox.SandboxSync.create", autospec=True)
-    def test_unenforced_policy_destroys_the_sandbox_and_is_terminal(self, create, enforced):
+    def test_unenforced_policy_destroys_the_sandbox_and_is_terminal(self, create, enforced) -> None:
         create.return_value = _created(enforced)
         backend = OpenSandboxBackend()
         backend._connection_config = mock.sentinel.connection_config
@@ -430,7 +430,7 @@ class TestCreate:
         assert backend._sandboxes == {}
 
     @mock.patch("opensandbox.SandboxSync.create", autospec=True)
-    def test_unenforced_policy_with_a_ports_only_rule_reports_what_is_allowed(self, create):
+    def test_unenforced_policy_with_a_ports_only_rule_reports_what_is_allowed(self, create) -> None:
         # opensandbox 1.2 accepts a rule with ports and no target, which matches any address.
         ports_only = NetworkRule.model_construct(action="allow", target=None, ports=[443])
         create.return_value = _created(
@@ -445,7 +445,7 @@ class TestCreate:
             backend.create(spec=SandboxSpec(allow_egress_to=["pypi.org"]))
 
     @mock.patch("opensandbox.SandboxSync.create", autospec=True)
-    def test_open_network_needs_no_read_back(self, create):
+    def test_open_network_needs_no_read_back(self, create) -> None:
         create.return_value = _created()
         backend = OpenSandboxBackend()
         backend._connection_config = mock.sentinel.connection_config
@@ -456,7 +456,7 @@ class TestCreate:
         create.return_value.get_egress_policy.assert_not_called()
 
     @mock.patch("opensandbox.SandboxSync.create", autospec=True)
-    def test_api_failure_is_terminal(self, create):
+    def test_api_failure_is_terminal(self, create) -> None:
         create.side_effect = _api_error(503)
         backend = OpenSandboxBackend()
         backend._connection_config = mock.sentinel.connection_config
@@ -507,7 +507,7 @@ class TestRunCommand:
         assert result.stdout == "first\nsecond\n\nthird\n"
         assert result.stderr == "err one\nerr two\n"
 
-    def test_execution_error_is_returned_on_stderr(self):
+    def test_execution_error_is_returned_on_stderr(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.commands.run.return_value = _execution(
             error=_error("failed", traceback=["line one", "line two"])
@@ -519,7 +519,7 @@ class TestRunCommand:
         assert result.stderr == "line one\nline two"
 
     @pytest.mark.parametrize("value", ["exit status 1", "signal: killed"])
-    def test_prose_error_value_is_a_failed_command_not_a_terminal_error(self, value):
+    def test_prose_error_value_is_a_failed_command_not_a_terminal_error(self, value) -> None:
         """The SDK cannot parse an exit code out of prose; that is an unknown status, not a dead sandbox."""
         backend, sandbox = _backend_with_sandbox()
         sandbox.commands.run.return_value = _execution(error=_error(value))
@@ -530,7 +530,7 @@ class TestRunCommand:
         assert result.stderr == value
         assert not result.timed_out
 
-    def test_no_terminal_event_is_reported_not_terminal(self):
+    def test_no_terminal_event_is_reported_not_terminal(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.commands.run.return_value = _execution()
 
@@ -541,7 +541,7 @@ class TestRunCommand:
 
     @pytest.mark.parametrize("value", ["-9", "124", "signal: killed"])
     @mock.patch(_MONOTONIC_PATH, side_effect=[0.0, 5.0])
-    def test_nonzero_exit_at_the_deadline_is_a_timeout(self, _monotonic, value):
+    def test_nonzero_exit_at_the_deadline_is_a_timeout(self, _monotonic, value) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.commands.run.return_value = _execution(error=_error(value))
 
@@ -551,7 +551,7 @@ class TestRunCommand:
         assert not result.sandbox_terminated
 
     @mock.patch(_MONOTONIC_PATH, side_effect=[0.0, 5.0])
-    def test_clean_exit_at_the_deadline_is_not_a_timeout(self, _monotonic):
+    def test_clean_exit_at_the_deadline_is_not_a_timeout(self, _monotonic) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.commands.run.return_value = _completed()
 
@@ -560,7 +560,7 @@ class TestRunCommand:
         assert not result.timed_out
 
     @mock.patch(_MONOTONIC_PATH, side_effect=[0.0, 0.2])
-    def test_negative_exit_well_inside_the_deadline_is_not_a_timeout(self, _monotonic):
+    def test_negative_exit_well_inside_the_deadline_is_not_a_timeout(self, _monotonic) -> None:
         """A signal kill is only a timeout when the call also outlived the deadline."""
         backend, sandbox = _backend_with_sandbox()
         sandbox.commands.run.return_value = _execution(error=_error("-9"))
@@ -624,7 +624,7 @@ class TestRunCommand:
         assert "box-1" not in backend._sandboxes
 
     @mock.patch("airflow.providers.common.ai.sandbox.opensandbox._EXEC_GRACE", 0.0)
-    def test_stalled_stream_whose_sandbox_cannot_be_destroyed_still_reports_a_timeout(self):
+    def test_stalled_stream_whose_sandbox_cannot_be_destroyed_still_reports_a_timeout(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         release = threading.Event()
         sandbox.commands.run.side_effect = lambda *_a, **_k: release.wait(5)
@@ -637,7 +637,7 @@ class TestRunCommand:
         assert result.timed_out
         assert result.sandbox_terminated
 
-    def test_api_failure_is_terminal(self):
+    def test_api_failure_is_terminal(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.commands.run.side_effect = _api_error(401)
 
@@ -648,7 +648,7 @@ class TestRunCommand:
         ("timeout", "max_bytes", "message"),
         [(0, 1, "timeout"), (1, 0, "max_output_bytes")],
     )
-    def test_rejects_invalid_budgets(self, timeout, max_bytes, message):
+    def test_rejects_invalid_budgets(self, timeout, max_bytes, message) -> None:
         backend, _ = _backend_with_sandbox()
 
         with pytest.raises(ValueError, match=message):
@@ -656,7 +656,7 @@ class TestRunCommand:
 
 
 class TestFileOperations:
-    def test_read_uses_range_and_native_streaming(self):
+    def test_read_uses_range_and_native_streaming(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         stream = mock.MagicMock(spec=["__iter__", "close"])
         stream.__iter__.return_value = iter([b"he", b"llo"])
@@ -668,7 +668,7 @@ class TestFileOperations:
         )
         stream.close.assert_called_once()
 
-    def test_oversized_read_stops_at_the_sentinel_byte_and_reports_the_real_size(self):
+    def test_oversized_read_stops_at_the_sentinel_byte_and_reports_the_real_size(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         stream = mock.MagicMock(spec=["__iter__", "close"])
         stream.__iter__.return_value = iter([b"x" * 11, b"must-not-be-read"])
@@ -687,7 +687,7 @@ class TestFileOperations:
         [{"/w/a": SimpleNamespace(size=0)}, _api_error(500)],
         ids=["streaming-source", "lookup-failed"],
     )
-    def test_oversized_read_never_reports_less_than_was_read(self, lookup):
+    def test_oversized_read_never_reports_less_than_was_read(self, lookup) -> None:
         backend, sandbox = _backend_with_sandbox()
         stream = mock.MagicMock(spec=["__iter__", "close"])
         stream.__iter__.return_value = iter([b"x" * 11])
@@ -702,7 +702,7 @@ class TestFileOperations:
 
         assert error.value.size_bytes == 11
 
-    def test_missing_file_is_recoverable_when_sandbox_exists(self):
+    def test_missing_file_is_recoverable_when_sandbox_exists(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.files.read_bytes_stream.side_effect = _api_error(404)
 
@@ -712,7 +712,7 @@ class TestFileOperations:
         assert not isinstance(error.value, SandboxTerminalError)
         sandbox.get_info.assert_called_once()
 
-    def test_missing_sandbox_is_terminal(self):
+    def test_missing_sandbox_is_terminal(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.files.read_bytes_stream.side_effect = _api_error(404)
         sandbox.get_info.side_effect = _api_error(404)
@@ -720,7 +720,7 @@ class TestFileOperations:
         with pytest.raises(SandboxTerminalError, match="confirm that a sandbox still exists"):
             backend.read_file("box-1", "/w/a", max_bytes=10)
 
-    def test_bad_read_request_is_recoverable(self):
+    def test_bad_read_request_is_recoverable(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.files.read_bytes_stream.side_effect = _api_error(400)
 
@@ -729,7 +729,7 @@ class TestFileOperations:
 
         assert not isinstance(error.value, SandboxTerminalError)
 
-    def test_write_creates_parent_and_uses_native_file_api(self):
+    def test_write_creates_parent_and_uses_native_file_api(self) -> None:
         backend, sandbox = _backend_with_sandbox()
 
         backend.write_file("box-1", "/w/sub/a", b"data")
@@ -738,7 +738,7 @@ class TestFileOperations:
         assert (entry.path, entry.mode) == ("/w/sub", 755)
         sandbox.files.write_file.assert_called_once_with("/w/sub/a", b"data", mode=644)
 
-    def test_missing_write_path_is_recoverable_when_sandbox_exists(self):
+    def test_missing_write_path_is_recoverable_when_sandbox_exists(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.files.write_file.side_effect = _api_error(404)
 
@@ -748,7 +748,7 @@ class TestFileOperations:
         assert not isinstance(error.value, SandboxTerminalError)
         sandbox.get_info.assert_called_once()
 
-    def test_list_returns_direct_children_and_marks_directories(self):
+    def test_list_returns_direct_children_and_marks_directories(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.files.list_directory.return_value = [
             SimpleNamespace(path="/w/a.txt", entry_type="file"),
@@ -760,7 +760,7 @@ class TestFileOperations:
         assert (entry.path, entry.depth) == ("/w", 1)
 
     @mock.patch("airflow.providers.common.ai.sandbox.opensandbox._LIST_DIRECTORY_MAX_ENTRIES", 2)
-    def test_oversized_listing_is_refused_with_guidance(self):
+    def test_oversized_listing_is_refused_with_guidance(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.files.list_directory.return_value = [
             SimpleNamespace(path=f"/w/{index}", entry_type="file") for index in range(3)
@@ -771,7 +771,7 @@ class TestFileOperations:
 
         assert not isinstance(error.value, SandboxTerminalError)
 
-    def test_missing_directory_is_recoverable_when_sandbox_exists(self):
+    def test_missing_directory_is_recoverable_when_sandbox_exists(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.files.list_directory.side_effect = _api_error(404)
 
@@ -780,7 +780,7 @@ class TestFileOperations:
 
         assert not isinstance(error.value, SandboxTerminalError)
 
-    def test_read_rejects_invalid_budget(self):
+    def test_read_rejects_invalid_budget(self) -> None:
         backend, _ = _backend_with_sandbox()
 
         with pytest.raises(ValueError, match="max_bytes"):
@@ -798,7 +798,7 @@ def _entry(entry_type: str | None, size: int) -> SimpleNamespace:
 
 
 class TestExportFile:
-    def test_streams_the_ranged_download_into_the_destination(self):
+    def test_streams_the_ranged_download_into_the_destination(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.files.get_file_info.return_value = {"/w/out.bin": _entry("file", 5)}
         stream = _stream(b"he", b"llo")
@@ -818,7 +818,7 @@ class TestExportFile:
         ("entry_type", "match"),
         [("directory", "is a directory"), ("other", "not a regular file")],
     )
-    def test_refuses_what_is_not_a_regular_file_without_downloading(self, entry_type, match):
+    def test_refuses_what_is_not_a_regular_file_without_downloading(self, entry_type, match) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.files.get_file_info.return_value = {"/w/x": _entry(entry_type, 0)}
 
@@ -827,7 +827,7 @@ class TestExportFile:
 
         sandbox.files.read_bytes_stream.assert_not_called()
 
-    def test_a_file_over_the_budget_is_refused_without_downloading(self):
+    def test_a_file_over_the_budget_is_refused_without_downloading(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.files.get_file_info.return_value = {"/w/big": _entry("file", 1_000)}
 
@@ -837,7 +837,7 @@ class TestExportFile:
         assert error.value.size_bytes == 1_000
         sandbox.files.read_bytes_stream.assert_not_called()
 
-    def test_a_missing_file_is_an_error_when_the_sandbox_exists(self):
+    def test_a_missing_file_is_an_error_when_the_sandbox_exists(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.files.get_file_info.side_effect = _api_error(404)
 
@@ -846,21 +846,21 @@ class TestExportFile:
 
         sandbox.get_info.assert_called_once()
 
-    def test_an_empty_lookup_means_the_file_does_not_exist(self):
+    def test_an_empty_lookup_means_the_file_does_not_exist(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.files.get_file_info.return_value = {}
 
         with pytest.raises(SandboxError, match="does not exist"):
             backend.export_file("box-1", "/w/missing", io.BytesIO(), max_bytes=100)
 
-    def test_a_lookup_that_fails_on_the_server_is_terminal(self):
+    def test_a_lookup_that_fails_on_the_server_is_terminal(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.files.get_file_info.side_effect = _api_error(500)
 
         with pytest.raises(SandboxTerminalError, match="inspect a sandbox file"):
             backend.export_file("box-1", "/w/out.bin", io.BytesIO(), max_bytes=100)
 
-    def test_a_relative_path_uses_the_entry_the_server_keyed_by_absolute_path(self):
+    def test_a_relative_path_uses_the_entry_the_server_keyed_by_absolute_path(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.files.get_file_info.return_value = {"/workspace/out.bin": _entry("file", 5)}
         sandbox.files.read_bytes_stream.return_value = _stream(b"hello")
@@ -870,7 +870,7 @@ class TestExportFile:
 
         assert dest.getvalue() == b"hello"
 
-    def test_a_file_that_grows_past_the_budget_mid_copy_is_refused(self):
+    def test_a_file_that_grows_past_the_budget_mid_copy_is_refused(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.files.get_file_info.return_value = {"/w/out.bin": _entry("file", 5)}
         sandbox.files.read_bytes_stream.return_value = _stream(b"x" * 8, b"x" * 8)
@@ -878,7 +878,7 @@ class TestExportFile:
         with pytest.raises(SandboxFileTooLargeError):
             backend.export_file("box-1", "/w/out.bin", io.BytesIO(), max_bytes=10)
 
-    def test_a_download_slower_than_its_deadline_is_ended(self, monkeypatch):
+    def test_a_download_slower_than_its_deadline_is_ended(self, monkeypatch) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.files.get_file_info.return_value = {"/w/out.bin": _entry("file", 5)}
         stream = _stream(b"he", b"llo")
@@ -890,7 +890,7 @@ class TestExportFile:
 
         stream.close.assert_called_once()
 
-    def test_a_file_that_changed_size_is_an_error(self):
+    def test_a_file_that_changed_size_is_an_error(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.files.get_file_info.return_value = {"/w/out.bin": _entry("file", 5)}
         sandbox.files.read_bytes_stream.return_value = _stream(b"hello", b"!")
@@ -898,7 +898,7 @@ class TestExportFile:
         with pytest.raises(SandboxError, match="changed while it was exported"):
             backend.export_file("box-1", "/w/out.bin", io.BytesIO(), max_bytes=100)
 
-    def test_a_symlink_is_exported_without_comparing_the_links_own_size(self):
+    def test_a_symlink_is_exported_without_comparing_the_links_own_size(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.files.get_file_info.return_value = {"/w/link": _entry("symlink", 9)}
         sandbox.files.read_bytes_stream.return_value = _stream(b"target contents")
@@ -908,7 +908,7 @@ class TestExportFile:
 
         assert dest.getvalue() == b"target contents"
 
-    def test_a_destination_failure_is_not_reported_as_a_sandbox_error(self):
+    def test_a_destination_failure_is_not_reported_as_a_sandbox_error(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.files.get_file_info.return_value = {"/w/out.bin": _entry("file", 5)}
         stream = _stream(b"hello")
@@ -924,7 +924,7 @@ class TestExportFile:
 
 class TestGetSandbox:
     @mock.patch("opensandbox.SandboxSync.connect", autospec=True)
-    def test_uncached_sandbox_is_reconnected_and_then_cached(self, connect):
+    def test_uncached_sandbox_is_reconnected_and_then_cached(self, connect) -> None:
         remote = mock.MagicMock(spec=["commands"])
         remote.commands = mock.MagicMock(spec=["run"])
         remote.commands.run.return_value = _completed()
@@ -940,7 +940,7 @@ class TestGetSandbox:
         assert backend._sandboxes["remote"] is remote
 
     @mock.patch("opensandbox.SandboxSync.connect", autospec=True)
-    def test_reconnect_failure_is_terminal(self, connect):
+    def test_reconnect_failure_is_terminal(self, connect) -> None:
         connect.side_effect = _api_error(503)
         backend = OpenSandboxBackend()
         backend._connection_config = mock.sentinel.connection_config
@@ -950,7 +950,7 @@ class TestGetSandbox:
 
 
 class TestDestroy:
-    def test_cached_sandbox_is_destroyed_and_evicted(self):
+    def test_cached_sandbox_is_destroyed_and_evicted(self) -> None:
         backend, sandbox = _backend_with_sandbox()
 
         backend.destroy("box-1")
@@ -959,7 +959,7 @@ class TestDestroy:
         assert "box-1" not in backend._sandboxes
 
     @mock.patch("opensandbox.SandboxSync.connect", autospec=True)
-    def test_uncached_sandbox_is_reconnected_without_a_readiness_poll(self, connect):
+    def test_uncached_sandbox_is_reconnected_without_a_readiness_poll(self, connect) -> None:
         remote = mock.MagicMock(spec=["destroy"])
         connect.return_value = remote
         backend = OpenSandboxBackend()
@@ -971,14 +971,14 @@ class TestDestroy:
         assert connect.call_args.kwargs["skip_health_check"] is True
 
     @mock.patch("opensandbox.SandboxSync.connect", autospec=True)
-    def test_already_gone_sandbox_is_idempotent(self, connect):
+    def test_already_gone_sandbox_is_idempotent(self, connect) -> None:
         connect.side_effect = _api_error(404)
         backend = OpenSandboxBackend()
         backend._connection_config = mock.sentinel.connection_config
 
         backend.destroy("gone")
 
-    def test_destroy_failure_is_terminal(self):
+    def test_destroy_failure_is_terminal(self) -> None:
         backend, sandbox = _backend_with_sandbox()
         sandbox.destroy.side_effect = _api_error(503)
 

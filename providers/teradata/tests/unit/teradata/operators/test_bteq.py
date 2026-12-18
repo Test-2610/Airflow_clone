@@ -31,7 +31,7 @@ log = logging.getLogger(__name__)
 class TestBteqOperator:
     @mock.patch.object(BteqHook, "execute_bteq_script")
     @mock.patch.object(BteqHook, "__init__", return_value=None)
-    def test_execute(self, mock_hook_init, mock_execute_bteq):
+    def test_execute(self, mock_hook_init, mock_execute_bteq) -> None:
         task_id = "test_bteq_operator"
         sql = "SELECT * FROM my_table;"
         teradata_conn_id = "teradata_default"
@@ -55,7 +55,7 @@ class TestBteqOperator:
 
     @mock.patch.object(BteqHook, "execute_bteq_script")
     @mock.patch.object(BteqHook, "__init__", return_value=None)
-    def test_execute_sql_only(self, mock_hook_init, mock_execute_bteq):
+    def test_execute_sql_only(self, mock_hook_init, mock_execute_bteq) -> None:
         # Arrange
         task_id = "test_bteq_operator"
         sql = "SELECT * FROM my_table;"
@@ -92,7 +92,7 @@ class TestBteqOperator:
 
     @mock.patch("airflow.providers.teradata.operators.bteq.BteqHook.execute_bteq_script")
     @mock.patch("airflow.providers.teradata.operators.bteq.BteqHook.__init__", return_value=None)
-    def test_execute_sql_local(self, mock_hook_init, mock_execute_script):
+    def test_execute_sql_local(self, mock_hook_init, mock_execute_script) -> None:
         sql = "SELECT * FROM test_table;"
         expected_result = 0
         mock_execute_script.return_value = expected_result
@@ -113,7 +113,7 @@ class TestBteqOperator:
         assert result == expected_result
 
     @mock.patch.object(BteqHook, "on_kill")
-    def test_on_kill(self, mock_on_kill):
+    def test_on_kill(self, mock_on_kill) -> None:
         task_id = "test_bteq_operator"
         sql = "SELECT * FROM my_table;"
         # Given
@@ -129,7 +129,7 @@ class TestBteqOperator:
         # Then
         mock_on_kill.assert_called_once()
 
-    def test_on_kill_not_initialized(self):
+    def test_on_kill_not_initialized(self) -> None:
         task_id = "test_bteq_operator"
         sql = "SELECT * FROM my_table;"
         # Given
@@ -142,7 +142,7 @@ class TestBteqOperator:
         # When/Then (no exception should be raised)
         operator.on_kill()
 
-    def test_execute_raises_if_no_sql_or_file(self):
+    def test_execute_raises_if_no_sql_or_file(self) -> None:
         op = BteqOperator(task_id="fail_case", teradata_conn_id="td_conn")
         with pytest.raises(
             ValueError,
@@ -151,7 +151,7 @@ class TestBteqOperator:
             op.execute({})
 
     @mock.patch("airflow.providers.teradata.operators.bteq.is_valid_file", return_value=False)
-    def test_invalid_file_path(self, mock_is_valid_file):
+    def test_invalid_file_path(self, mock_is_valid_file) -> None:
         op = BteqOperator(
             task_id="fail_invalid_file",
             file_path="/invalid/path.sql",
@@ -165,7 +165,7 @@ class TestBteqOperator:
         "airflow.providers.teradata.operators.bteq.is_valid_encoding",
         side_effect=UnicodeDecodeError("utf8", b"", 0, 1, "error"),
     )
-    def test_file_encoding_error(self, mock_encoding, mock_valid_file):
+    def test_file_encoding_error(self, mock_encoding, mock_valid_file) -> None:
         op = BteqOperator(
             task_id="encoding_fail",
             file_path="/tmp/test.sql",
@@ -208,13 +208,13 @@ class TestBteqOperator:
         assert result == 0
         mock_execute_bteq_script.assert_called_once()
 
-    def test_on_kill_calls_hook(self):
+    def test_on_kill_calls_hook(self) -> None:
         op = BteqOperator(task_id="kill_test", teradata_conn_id="td_conn")
         op._hook = mock.Mock()
         op.on_kill()
         op._hook.on_kill.assert_called_once()
 
-    def test_on_kill_logs_if_no_hook(self):
+    def test_on_kill_logs_if_no_hook(self) -> None:
         op = BteqOperator(task_id="kill_no_hook", teradata_conn_id="td_conn")
         op._hook = None
 
@@ -253,7 +253,7 @@ class TestBteqOperator:
         assert result == 0
 
     @mock.patch("airflow.providers.common.compat.sdk.BaseOperator.render_template")
-    def test_render_template_in_sql(self, mock_render):
+    def test_render_template_in_sql(self, mock_render) -> None:
         op = BteqOperator(task_id="render_test", sql="SELECT * FROM {{ params.table }};")
         mock_render.return_value = "SELECT * FROM my_table;"
         rendered_sql = op.render_template("sql", op.sql, context={"params": {"table": "my_table"}})
@@ -261,7 +261,7 @@ class TestBteqOperator:
 
     @mock.patch("airflow.providers.teradata.operators.bteq.BteqHook.execute_bteq_script", return_value=99)
     @mock.patch("airflow.providers.teradata.operators.bteq.BteqHook.__init__", return_value=None)
-    def test_bteq_timeout_with_custom_rc(self, mock_hook_init, mock_exec):
+    def test_bteq_timeout_with_custom_rc(self, mock_hook_init, mock_exec) -> None:
         op = BteqOperator(
             task_id="timeout_case",
             sql="SELECT 1",
@@ -276,7 +276,7 @@ class TestBteqOperator:
 
     @mock.patch("airflow.providers.teradata.operators.bteq.BteqHook.execute_bteq_script", return_value=42)
     @mock.patch("airflow.providers.teradata.operators.bteq.BteqHook.__init__", return_value=None)
-    def test_bteq_return_code_not_in_quit_rc(self, mock_hook_init, mock_exec):
+    def test_bteq_return_code_not_in_quit_rc(self, mock_hook_init, mock_exec) -> None:
         op = BteqOperator(
             task_id="rc_not_allowed", sql="SELECT 1", teradata_conn_id="td_conn", bteq_quit_rc=[0, 1]
         )

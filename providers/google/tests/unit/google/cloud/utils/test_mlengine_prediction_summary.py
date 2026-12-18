@@ -33,18 +33,18 @@ else:
 
 
 class TestJsonCode:
-    def test_encode(self):
+    def test_encode(self) -> None:
         assert mlengine_prediction_summary.JsonCoder.encode({"a": 1}) == b'{"a": 1}'
 
-    def test_decode(self):
+    def test_decode(self) -> None:
         assert mlengine_prediction_summary.JsonCoder.decode('{"a": 1}') == {"a": 1}
 
 
 class TestMakeSummary:
-    def test_make_summary(self):
+    def test_make_summary(self) -> None:
         print(mlengine_prediction_summary.MakeSummary(1, lambda x: x, []))
 
-    def test_run_without_all_arguments_should_raise_exception(self):
+    def test_run_without_all_arguments_should_raise_exception(self) -> None:
         with pytest.raises(SystemExit):
             mlengine_prediction_summary.run()
 
@@ -63,7 +63,7 @@ class TestMakeSummary:
                 ]
             )
 
-    def test_run_should_fail_for_invalid_encoded_fn(self):
+    def test_run_should_fail_for_invalid_encoded_fn(self) -> None:
         with pytest.raises(binascii.Error):
             mlengine_prediction_summary.run(
                 [
@@ -73,7 +73,7 @@ class TestMakeSummary:
                 ]
             )
 
-    def test_run_should_fail_if_enc_fn_is_not_callable(self):
+    def test_run_should_fail_if_enc_fn_is_not_callable(self) -> None:
         non_callable_value = 1
         fn_enc = base64.b64encode(dill.dumps(non_callable_value)).decode("utf-8")
 

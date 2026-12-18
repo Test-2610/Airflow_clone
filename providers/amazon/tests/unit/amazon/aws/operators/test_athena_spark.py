@@ -86,7 +86,7 @@ class TestAthenaSparkOperator:
         )
         self.athena = AthenaSparkOperator(**self.default_op_kwargs, aws_conn_id=None, dag=self.dag)
 
-    def test_base_aws_op_attributes(self):
+    def test_base_aws_op_attributes(self) -> None:
         op = AthenaSparkOperator(**self.default_op_kwargs)
         assert op.hook.aws_conn_id == "aws_default"
         assert op.hook._region_name is None
@@ -109,7 +109,7 @@ class TestAthenaSparkOperator:
         assert op.hook._config.read_timeout == 42
         assert op.hook.log_query is False
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.athena.task_id == MOCK_DATA["task_id"]
         assert self.athena.session_id == MOCK_DATA["session_id"]
         assert self.athena.code_block == MOCK_DATA["code_block"]
@@ -465,7 +465,7 @@ class TestAthenaSparkOperator:
 
     @mock.patch.object(AthenaHook, "stop_spark_calculation")
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_execute_complete_missing_event(self, mock_conn, mock_stop_spark_calculation):
+    def test_execute_complete_missing_event(self, mock_conn, mock_stop_spark_calculation) -> None:
         with pytest.raises(AirflowException, match="event is None"):
             self.athena.execute_complete(context={}, event=None)
 
@@ -516,7 +516,7 @@ class TestAthenaSparkOperator:
 
     @mock.patch.object(AthenaHook, "stop_spark_calculation")
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_on_kill_calls_stop_spark_calculation(self, mock_conn, mock_stop_spark_calculation):
+    def test_on_kill_calls_stop_spark_calculation(self, mock_conn, mock_stop_spark_calculation) -> None:
         self.athena._calculation_execution_id = ATHENA_CALCULATION_ID
 
         self.athena.on_kill()
@@ -530,5 +530,5 @@ class TestAthenaSparkOperator:
 
         mock_stop_spark_calculation.assert_not_called()
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.athena)

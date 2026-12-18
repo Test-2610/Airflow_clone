@@ -62,7 +62,7 @@ class TestStepFunctionGetExecutionOutputOperator:
             self.mocked_executions_details_link = executions_details_link
             yield
 
-    def test_init(self):
+    def test_init(self) -> None:
         op = StepFunctionGetExecutionOutputOperator(
             task_id=self.TASK_ID,
             execution_arn=EXECUTION_ARN,
@@ -93,7 +93,7 @@ class TestStepFunctionGetExecutionOutputOperator:
             pytest.param({"other": '{"baz": "qux"}'}, None, id="other"),
         ],
     )
-    def test_execute(self, mocked_hook, mocked_context, response, expected_output):
+    def test_execute(self, mocked_hook, mocked_context, response, expected_output) -> None:
         mocked_hook.describe_execution.return_value = response
         op = StepFunctionGetExecutionOutputOperator(
             task_id=self.TASK_ID,
@@ -110,7 +110,7 @@ class TestStepFunctionGetExecutionOutputOperator:
             execution_arn=EXECUTION_ARN,
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = StepFunctionGetExecutionOutputOperator(
             task_id=self.TASK_ID,
             execution_arn=EXECUTION_ARN,
@@ -131,7 +131,7 @@ class TestStepFunctionGetExecutionOutputOperator:
             pytest.param("null", None, id="json_null_error"),
         ],
     )
-    def test_execute_describe_execution_error(self, error, expected_output):
+    def test_execute_describe_execution_error(self, error, expected_output) -> None:
         client = boto3.client(
             "stepfunctions",
             region_name="us-east-1",
@@ -157,7 +157,7 @@ class TestStepFunctionGetExecutionOutputOperator:
             stubber.assert_no_pending_responses()
 
     @mock.patch.object(StepFunctionGetExecutionOutputOperator, "hook", spec=StepFunctionHook)
-    def test_execute_rejects_invalid_json_output(self, mocked_hook):
+    def test_execute_rejects_invalid_json_output(self, mocked_hook) -> None:
         mocked_hook.describe_execution.return_value = {"output": "not-json"}
         op = StepFunctionGetExecutionOutputOperator(task_id=self.TASK_ID, execution_arn=EXECUTION_ARN)
         with pytest.raises(json.JSONDecodeError):
@@ -181,7 +181,7 @@ class TestStepFunctionStartExecutionOperator:
             self.mocked_details_link = details_link
             yield
 
-    def test_init(self):
+    def test_init(self) -> None:
         op = StepFunctionStartExecutionOperator(
             task_id=self.TASK_ID,
             state_machine_arn=STATE_MACHINE_ARN,
@@ -209,7 +209,7 @@ class TestStepFunctionStartExecutionOperator:
         assert op.hook._config is None
 
     @mock.patch.object(StepFunctionStartExecutionOperator, "hook")
-    def test_execute(self, mocked_hook, mocked_context):
+    def test_execute(self, mocked_hook, mocked_context) -> None:
         hook_response = (
             "arn:aws:states:us-east-1:123456789012:execution:"
             "pseudo-state-machine:020f5b16-b1a1-4149-946f-92dd32d97934"
@@ -240,7 +240,7 @@ class TestStepFunctionStartExecutionOperator:
         )
 
     @mock.patch.object(StepFunctionStartExecutionOperator, "hook")
-    def test_step_function_start_execution_deferrable(self, mocked_hook):
+    def test_step_function_start_execution_deferrable(self, mocked_hook) -> None:
         mocked_hook.start_execution.return_value = "test-execution-arn"
         operator = StepFunctionStartExecutionOperator(
             task_id=self.TASK_ID,
@@ -257,7 +257,7 @@ class TestStepFunctionStartExecutionOperator:
 
     @mock.patch.object(StepFunctionStartExecutionOperator, "hook")
     @pytest.mark.parametrize("execution_arn", [pytest.param(None, id="none"), pytest.param("", id="empty")])
-    def test_step_function_no_execution_arn_returns(self, mocked_hook, execution_arn):
+    def test_step_function_no_execution_arn_returns(self, mocked_hook, execution_arn) -> None:
         mocked_hook.start_execution.return_value = execution_arn
         op = StepFunctionStartExecutionOperator(
             task_id=self.TASK_ID, state_machine_arn=STATE_MACHINE_ARN, aws_conn_id=None
@@ -266,7 +266,7 @@ class TestStepFunctionStartExecutionOperator:
             op.execute({})
 
     @mock.patch.object(StepFunctionStartExecutionOperator, "hook")
-    def test_start_redrive_execution(self, mocked_hook, mocked_context):
+    def test_start_redrive_execution(self, mocked_hook, mocked_context) -> None:
         hook_response = (
             "arn:aws:states:us-east-1:123456789012:execution:"
             "pseudo-state-machine:020f5b16-b1a1-4149-946f-92dd32d97934"
@@ -297,7 +297,7 @@ class TestStepFunctionStartExecutionOperator:
             execution_arn=EXECUTION_ARN,
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = StepFunctionStartExecutionOperator(
             task_id=self.TASK_ID,
             state_machine_arn=STATE_MACHINE_ARN,

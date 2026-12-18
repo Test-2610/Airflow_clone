@@ -79,7 +79,7 @@ class TestSubprocessHook:
             ("", ""),
         ],
     )
-    def test_return_value(self, val, expected):
+    def test_return_value(self, val, expected) -> None:
         hook = SubprocessHook()
         result = hook.run_command(command=["bash", "-c", f'echo "{val}"'])
         assert result.output == expected
@@ -93,7 +93,7 @@ class TestSubprocessHook:
         "airflow.providers.standard.hooks.subprocess.Popen",
         return_value=MagicMock(stdout=MagicMock(readline=MagicMock(side_effect=StopIteration), returncode=0)),
     )
-    def test_should_exec_subprocess(self, mock_popen, mock_temporary_directory):
+    def test_should_exec_subprocess(self, mock_popen, mock_temporary_directory) -> None:
         hook = SubprocessHook()
         hook.run_command(command=["bash", "-c", 'echo "stdout"'])
 
@@ -108,7 +108,7 @@ class TestSubprocessHook:
             stdout=PIPE,
         )
 
-    def test_run_command_closes_stdout_pipe(self):
+    def test_run_command_closes_stdout_pipe(self) -> None:
         hook = SubprocessHook()
         hook.run_command(command=["bash", "-c", 'echo "stdout"'])
         assert hook.sub_process.stdout.closed
@@ -120,14 +120,14 @@ class TestSubprocessHook:
             stdout=MagicMock(spec=BufferedReader, readline=MagicMock(side_effect=OSError("pipe broken"))),
         ),
     )
-    def test_run_command_closes_stdout_pipe_on_read_error(self, mock_popen):
+    def test_run_command_closes_stdout_pipe_on_read_error(self, mock_popen) -> None:
         hook = SubprocessHook()
         with pytest.raises(OSError, match="pipe broken"):
             hook.run_command(command=["bash", "-c", 'echo "stdout"'])
         mock_popen.return_value.stdout.close.assert_called_once()
         mock_popen.return_value.wait.assert_not_called()
 
-    def test_run_command_keeps_stdout_open_for_sigterm_cleanup(self, tmp_path):
+    def test_run_command_keeps_stdout_open_for_sigterm_cleanup(self, tmp_path) -> None:
         """
         On an ``execution_timeout`` the timeout unwinds out of ``run_command`` and ``on_kill()``
         sends SIGTERM only afterwards, so stdout has to still be open by then: the child is started
@@ -164,7 +164,7 @@ class TestSubprocessHook:
         assert marker.exists()
         assert return_code == 1
 
-    def test_task_decode(self):
+    def test_task_decode(self) -> None:
         hook = SubprocessHook()
         command = ["bash", "-c", 'printf "This will cause a coding error \\xb1\\xa6\\x01\n"']
         result = hook.run_command(command=command)
@@ -172,7 +172,7 @@ class TestSubprocessHook:
 
     @mock.patch("os.getpgid", return_value=123)
     @mock.patch("os.killpg")
-    def test_send_sigterm(self, mock_killpg, mock_getpgid):
+    def test_send_sigterm(self, mock_killpg, mock_getpgid) -> None:
         hook = SubprocessHook()
         hook.sub_process = MagicMock()
         hook.send_sigterm()

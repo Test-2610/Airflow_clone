@@ -50,7 +50,7 @@ class TestCloudDataTransferServiceAsyncHook:
     @pytest.mark.asyncio
     @mock.patch(f"{TRANSFER_HOOK_PATH}.CloudDataTransferServiceAsyncHook.get_conn")
     @mock.patch(f"{TRANSFER_HOOK_PATH}.StorageTransferServiceAsyncClient")
-    async def test_get_conn(self, mock_async_client, mock_get_conn):
+    async def test_get_conn(self, mock_async_client, mock_get_conn) -> None:
         expected_value = "Async Hook"
         mock_async_client.return_value = expected_value
         mock_get_conn.return_value = expected_value
@@ -67,7 +67,7 @@ class TestCloudDataTransferServiceAsyncHook:
     @pytest.mark.asyncio
     @mock.patch(f"{TRANSFER_HOOK_PATH}.CloudDataTransferServiceAsyncHook.get_conn")
     @mock.patch(f"{TRANSFER_HOOK_PATH}.ListTransferJobsRequest")
-    async def test_get_jobs(self, mock_list_jobs_request, mock_get_conn):
+    async def test_get_jobs(self, mock_list_jobs_request, mock_get_conn) -> None:
         expected_jobs = AsyncMock()
         mock_get_conn.return_value.list_transfer_jobs.side_effect = AsyncMock(return_value=expected_jobs)
 
@@ -87,7 +87,7 @@ class TestCloudDataTransferServiceAsyncHook:
     @pytest.mark.asyncio
     @mock.patch(f"{TRANSFER_HOOK_PATH}.CloudDataTransferServiceAsyncHook.get_conn")
     @mock.patch(f"{TRANSFER_HOOK_PATH}.TransferOperation.deserialize")
-    async def test_get_last_operation(self, mock_deserialize, mock_conn, hook_async):
+    async def test_get_last_operation(self, mock_deserialize, mock_conn, hook_async) -> None:
         latest_operation_name = "Mock operation name"
         operation_metadata_value = "Mock metadata value"
 
@@ -109,7 +109,7 @@ class TestCloudDataTransferServiceAsyncHook:
     @pytest.mark.asyncio
     @mock.patch(f"{TRANSFER_HOOK_PATH}.CloudDataTransferServiceAsyncHook.get_conn")
     @mock.patch(f"{TRANSFER_HOOK_PATH}.TransferOperation.deserialize")
-    async def test_get_last_operation_none(self, mock_deserialize, mock_conn, hook_async):
+    async def test_get_last_operation_none(self, mock_deserialize, mock_conn, hook_async) -> None:
         latest_operation_name = None
         expected_operation = None
 
@@ -127,7 +127,7 @@ class TestCloudDataTransferServiceAsyncHook:
     @pytest.mark.asyncio
     @mock.patch(f"{TRANSFER_HOOK_PATH}.CloudDataTransferServiceAsyncHook.get_conn")
     @mock.patch(f"{TRANSFER_HOOK_PATH}.MessageToDict")
-    async def test_list_transfer_operations(self, message_to_dict, mock_conn, hook_async):
+    async def test_list_transfer_operations(self, message_to_dict, mock_conn, hook_async) -> None:
         expected = [{"name": "op1"}, {"name": "op2"}]
         message_to_dict.side_effect = expected
 
@@ -208,7 +208,7 @@ class TestCloudDataTransferServiceAsyncHook:
             ),
         ],
     )
-    async def test_operations_contain_expected_statuses_green_path(self, statuses, expected_statuses):
+    async def test_operations_contain_expected_statuses_green_path(self, statuses, expected_statuses) -> None:
         to_name = lambda x: x.name if hasattr(x, "name") else x
         name_to_proto_int = lambda name: int(getattr(TransferOperation.Status, name))
 
@@ -227,7 +227,7 @@ class TestCloudDataTransferServiceAsyncHook:
     @pytest.mark.asyncio
     @mock.patch(f"{TRANSFER_HOOK_PATH}.CloudDataTransferServiceAsyncHook.get_conn")
     @mock.patch(f"{TRANSFER_HOOK_PATH}.RunTransferJobRequest")
-    async def test_run_transfer_job(self, mock_run_transfer_job_request, mock_get_conn):
+    async def test_run_transfer_job(self, mock_run_transfer_job_request, mock_get_conn) -> None:
         expected_job_result = AsyncMock()
         mock_get_conn.return_value.run_transfer_job.side_effect = AsyncMock(return_value=expected_job_result)
 

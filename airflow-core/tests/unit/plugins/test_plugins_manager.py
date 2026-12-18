@@ -72,7 +72,7 @@ class TestPluginsManager:
 
         plugins_manager._get_plugins.cache_clear()
 
-    def test_no_log_when_no_plugins(self, caplog):
+    def test_no_log_when_no_plugins(self, caplog) -> None:
         with mock_plugin_manager(plugins=[]):
             from airflow import plugins_manager
 
@@ -80,7 +80,7 @@ class TestPluginsManager:
 
         assert [r for r in caplog.record_tuples if not r[0].startswith("opentelemetry.")] == []
 
-    def test_loads_filesystem_plugins(self, caplog):
+    def test_loads_filesystem_plugins(self, caplog) -> None:
         from airflow import plugins_manager
 
         plugins, import_errors = plugins_manager._load_plugins_from_plugin_directory(
@@ -100,7 +100,7 @@ class TestPluginsManager:
 
         assert [r for r in caplog.record_tuples if not r[0].startswith("opentelemetry.")] == []
 
-    def test_empty_plugins_folder_logs_no_failure(self, caplog, tmp_path):
+    def test_empty_plugins_folder_logs_no_failure(self, caplog, tmp_path) -> None:
         from airflow import plugins_manager
 
         with (
@@ -122,7 +122,7 @@ class TestPluginsManager:
         assert "Failed to load" not in received_logs
         assert "No plugins loaded" in received_logs
 
-    def test_loads_filesystem_plugins_exception(self, caplog, tmp_path):
+    def test_loads_filesystem_plugins_exception(self, caplog, tmp_path) -> None:
         from airflow import plugins_manager
 
         (tmp_path / "testplugin.py").write_text(ON_LOAD_EXCEPTION_PLUGIN)
@@ -142,7 +142,7 @@ class TestPluginsManager:
         assert "Failed to load 1 plugin file(s)" in received_logs
         assert "testplugin.py" in received_logs
 
-    def test_duplicate_plugin_name_does_not_prevent_loading_subsequent_plugins(self):
+    def test_duplicate_plugin_name_does_not_prevent_loading_subsequent_plugins(self) -> None:
         from airflow import plugins_manager
 
         class PluginA(AirflowPlugin):
@@ -178,7 +178,7 @@ class TestPluginsManager:
         assert "plugin_c" in plugin_names
         assert len(plugins) == 3
 
-    def test_duplicate_plugin_name_is_reported_as_import_error(self):
+    def test_duplicate_plugin_name_is_reported_as_import_error(self) -> None:
         from airflow import plugins_manager
 
         class PluginA(AirflowPlugin):
@@ -206,7 +206,7 @@ class TestPluginsManager:
         assert [p.name for p in plugins] == ["plugin_a"]
         assert len(import_errors) == 1
 
-    def test_should_warning_about_incompatible_plugins(self, caplog):
+    def test_should_warning_about_incompatible_plugins(self, caplog) -> None:
         class AirflowAdminViewsPlugin(AirflowPlugin):
             name = "test_admin_views_plugin"
 
@@ -240,7 +240,7 @@ class TestPluginsManager:
             ),
         ]
 
-    def test_should_warning_about_conflicting_url_route(self, caplog):
+    def test_should_warning_about_conflicting_url_route(self, caplog) -> None:
         class TestPluginA(AirflowPlugin):
             name = "test_plugin_a"
 
@@ -271,7 +271,7 @@ class TestPluginsManager:
             assert len(external_views) == 1
             assert len(react_apps) == 0
 
-    def test_should_warning_about_external_views_or_react_app_wrong_object(self, caplog):
+    def test_should_warning_about_external_views_or_react_app_wrong_object(self, caplog) -> None:
         class TestPluginA(AirflowPlugin):
             name = "test_plugin_a"
 
@@ -311,7 +311,7 @@ class TestPluginsManager:
             ),
         ]
 
-    def test_loads_typed_external_views_and_react_apps(self):
+    def test_loads_typed_external_views_and_react_apps(self) -> None:
         class TypedPlugin(AirflowPlugin):
             name = "typed_plugin"
 
@@ -359,7 +359,7 @@ class TestPluginsManager:
             ),
         ],
     )
-    def test_strips_and_warns_about_malformed_applies_to(self, applies_to, error, caplog):
+    def test_strips_and_warns_about_malformed_applies_to(self, applies_to, error, caplog) -> None:
         class TestPlugin(AirflowPlugin):
             name = "test_plugin"
 
@@ -394,7 +394,7 @@ class TestPluginsManager:
             ),
         ]
 
-    def test_warns_about_criteria_a_destination_cannot_evaluate(self, caplog):
+    def test_warns_about_criteria_a_destination_cannot_evaluate(self, caplog) -> None:
         class TestPlugin(AirflowPlugin):
             name = "test_plugin"
 
@@ -477,7 +477,7 @@ class TestPluginsManager:
             ),
         ],
     )
-    def test_withholds_a_view_whose_path_matches_no_field(self, destination, path, error, caplog):
+    def test_withholds_a_view_whose_path_matches_no_field(self, destination, path, error, caplog) -> None:
         class TestPlugin(AirflowPlugin):
             name = "test_plugin"
 
@@ -530,7 +530,7 @@ class TestPluginsManager:
             pytest.param("dag", "is_backfillable", id="computed-field"),
         ],
     )
-    def test_accepts_fields_as_the_api_serializes_them(self, destination, path, caplog):
+    def test_accepts_fields_as_the_api_serializes_them(self, destination, path, caplog) -> None:
         class TestPlugin(AirflowPlugin):
             name = "test_plugin"
 
@@ -554,7 +554,7 @@ class TestPluginsManager:
 
         assert caplog.record_tuples == []
 
-    def test_rejects_a_python_attribute_name_that_is_not_in_the_response(self, caplog):
+    def test_rejects_a_python_attribute_name_that_is_not_in_the_response(self, caplog) -> None:
         """`run_id` is the Python attribute; the response carries `dag_run_id`."""
 
         class TestPlugin(AirflowPlugin):
@@ -581,7 +581,7 @@ class TestPluginsManager:
         assert len(caplog.record_tuples) == 1
         assert "names no field 'run_id' on TaskInstanceResponse" in caplog.record_tuples[0][2]
 
-    def test_drops_a_null_valued_path_keeping_the_rest_of_the_block(self):
+    def test_drops_a_null_valued_path_keeping_the_rest_of_the_block(self) -> None:
         """A null value is not a ``list[str]``; leaving it in drops the whole plugin."""
 
         class TestPlugin(AirflowPlugin):
@@ -609,7 +609,7 @@ class TestPluginsManager:
 
             assert ExternalViewResponse(**external_views[0]).applies_to.root == {"dag.tags.name": ["ml"]}
 
-    def test_scopes_an_asset_view_on_the_asset_record(self, caplog):
+    def test_scopes_an_asset_view_on_the_asset_record(self, caplog) -> None:
         class TestPlugin(AirflowPlugin):
             name = "test_plugin"
 
@@ -635,7 +635,7 @@ class TestPluginsManager:
 
         assert caplog.record_tuples == []
 
-    def test_withholds_an_asset_view_whose_path_matches_no_field(self, caplog):
+    def test_withholds_an_asset_view_whose_path_matches_no_field(self, caplog) -> None:
         class TestPlugin(AirflowPlugin):
             name = "test_plugin"
 
@@ -662,7 +662,7 @@ class TestPluginsManager:
         assert caplog.record_tuples[0][1] == logging.ERROR
         assert "names no field 'nme' on AssetResponse" in caplog.record_tuples[0][2]
 
-    def test_accepts_a_path_through_a_field_the_models_do_not_describe(self, caplog):
+    def test_accepts_a_path_through_a_field_the_models_do_not_describe(self, caplog) -> None:
         """A path cannot be checked past a bare ``dict``, so everything below it is accepted."""
 
         class TestPlugin(AirflowPlugin):
@@ -692,7 +692,7 @@ class TestPluginsManager:
 
         assert caplog.record_tuples == []
 
-    def test_documented_operator_recipes_load_without_warnings(self, caplog):
+    def test_documented_operator_recipes_load_without_warnings(self, caplog) -> None:
         """The per-destination recipe in plugins.rst must not trip the path validator."""
 
         class TestPlugin(AirflowPlugin):
@@ -740,7 +740,7 @@ class TestPluginsManager:
 
         assert caplog.record_tuples == []
 
-    def test_reports_a_shared_block_path_as_skipped_not_as_widening(self, caplog):
+    def test_reports_a_shared_block_path_as_skipped_not_as_widening(self, caplog) -> None:
         """`class_ref.class_name` is meaningless on a task instance but real on a task.
 
         An author targeting both pages from one block writes exactly that, so saying the view
@@ -777,7 +777,7 @@ class TestPluginsManager:
         assert "'class_ref.class_name' that no task_instance has" in caplog.record_tuples[0][2]
         assert "more places than intended" not in caplog.record_tuples[0][2]
 
-    def test_does_not_mutate_the_plugin_author_s_applies_to(self):
+    def test_does_not_mutate_the_plugin_author_s_applies_to(self) -> None:
         """A plugin may hand the same dict to several views; validation must not rewrite it."""
         shared = {"operator_name": ["@task.bash"], "task_id": None}
 
@@ -813,7 +813,7 @@ class TestPluginsManager:
         # ...but the author's own object still has it.
         assert shared == {"operator_name": ["@task.bash"], "task_id": None}
 
-    def test_does_not_warn_about_valid_applies_to(self, caplog):
+    def test_does_not_warn_about_valid_applies_to(self, caplog) -> None:
         class TestPlugin(AirflowPlugin):
             name = "test_plugin"
 
@@ -847,7 +847,7 @@ class TestPluginsManager:
 
         assert caplog.record_tuples == []
 
-    def test_should_not_warning_about_fab_plugins(self, caplog):
+    def test_should_not_warning_about_fab_plugins(self, caplog) -> None:
         class AirflowAdminViewsPlugin(AirflowPlugin):
             name = "test_admin_views_plugin"
 
@@ -868,7 +868,7 @@ class TestPluginsManager:
 
         assert caplog.record_tuples == []
 
-    def test_should_not_warning_about_fab_and_flask_admin_plugins(self, caplog):
+    def test_should_not_warning_about_fab_and_flask_admin_plugins(self, caplog) -> None:
         class AirflowAdminViewsPlugin(AirflowPlugin):
             name = "test_admin_views_plugin"
 
@@ -932,7 +932,7 @@ class TestPluginsManager:
             assert hasattr(macros, MacroPlugin.name or "")
 
     @skip_if_force_lowest_dependencies_marker
-    def test_registering_plugin_listeners(self):
+    def test_registering_plugin_listeners(self) -> None:
         from airflow import plugins_manager
 
         assert not get_listener_manager().has_listeners
@@ -956,7 +956,7 @@ class TestPluginsManager:
             ]
 
     @skip_if_force_lowest_dependencies_marker
-    def test_should_import_plugin_from_providers(self):
+    def test_should_import_plugin_from_providers(self) -> None:
         from airflow import plugins_manager
 
         plugins, import_errors = plugins_manager._load_providers_plugins()
@@ -964,7 +964,7 @@ class TestPluginsManager:
         assert not import_errors
 
     @skip_if_force_lowest_dependencies_marker
-    def test_does_not_double_import_entrypoint_provider_plugins(self):
+    def test_does_not_double_import_entrypoint_provider_plugins(self) -> None:
         from airflow import plugins_manager
 
         mock_entrypoint = mock.Mock()
@@ -1010,7 +1010,7 @@ class TestPluginTeamName:
     """``team_name`` exposure through ``get_plugin_info`` (attribute default is covered
     by the shared plugins_manager tests)."""
 
-    def test_get_plugin_info_includes_team_name(self):
+    def test_get_plugin_info_includes_team_name(self) -> None:
         from airflow import plugins_manager
 
         class GlobalPlugin(AirflowPlugin):
@@ -1037,7 +1037,7 @@ class TestGetSchedulingClassTeams:
             setattr(plugin, registry, classes)
         return plugin
 
-    def test_maps_each_registry_by_qualname(self):
+    def test_maps_each_registry_by_qualname(self) -> None:
         from airflow.example_dags.plugins.business_day_window import BusinessDayWindow
         from airflow.example_dags.plugins.custom_partition_mapper import PrefixStripMapper
         from airflow.example_dags.plugins.decreasing_priority_weight_strategy import (
@@ -1063,7 +1063,7 @@ class TestGetSchedulingClassTeams:
                 )
             }
 
-    def test_class_registered_by_several_plugins_maps_to_all_their_teams(self):
+    def test_class_registered_by_several_plugins_maps_to_all_their_teams(self) -> None:
         from airflow.example_dags.plugins.workday import AfterWorkdayTimetable
 
         plugins = [self._plugin(team, timetables=[AfterWorkdayTimetable]) for team in ("team_a", None)]
@@ -1072,7 +1072,7 @@ class TestGetSchedulingClassTeams:
                 qualname(AfterWorkdayTimetable): frozenset({"team_a", None})
             }
 
-    def test_airflow_classes_are_left_out(self):
+    def test_airflow_classes_are_left_out(self) -> None:
         """The decoder imports these directly, so no plugin can own them."""
         from airflow.partition_mappers.temporal import StartOfDayMapper
         from airflow.partition_mappers.window import DayWindow
@@ -1091,7 +1091,7 @@ class TestGetSchedulingClassTeams:
 class TestValidatePluginTeams:
     """``validate_plugin_teams`` startup validation."""
 
-    def test_no_op_when_multi_team_disabled(self):
+    def test_no_op_when_multi_team_disabled(self) -> None:
         from airflow import plugins_manager
 
         class TeamPlugin(AirflowPlugin):
@@ -1107,7 +1107,7 @@ class TestValidatePluginTeams:
 
     @conf_vars({("core", "multi_team"): "True"})
     @mock.patch("airflow.models.team.Team.get_all_team_names", return_value={"team_a"})
-    def test_passes_for_global_and_known_team_plugins(self, mock_get_all_team_names):
+    def test_passes_for_global_and_known_team_plugins(self, mock_get_all_team_names) -> None:
         from airflow import plugins_manager
 
         class GlobalPlugin(AirflowPlugin):
@@ -1164,7 +1164,7 @@ class TestGetFastapiPluginsTeamName:
         team_plugin.fastapi_root_middlewares = [{"name": "team_mw", "middleware": object()}]
         return global_plugin, team_plugin
 
-    def test_team_name_is_added_to_apps_and_middlewares(self):
+    def test_team_name_is_added_to_apps_and_middlewares(self) -> None:
         from airflow import plugins_manager
 
         global_plugin, team_plugin = self._plugins()
@@ -1180,7 +1180,7 @@ class TestGetFastapiPluginsTeamName:
             "team_mw": "team_a",
         }
 
-    def test_plugin_dicts_are_not_mutated(self):
+    def test_plugin_dicts_are_not_mutated(self) -> None:
         """The plugin's own dicts must stay clean so ``get_plugin_info`` (and therefore
         the public API response) does not gain an unexpected ``team_name`` key."""
         from airflow import plugins_manager
@@ -1195,7 +1195,7 @@ class TestGetFastapiPluginsTeamName:
 
 
 class TestMergeTranslations:
-    def test_override_wins_and_preserves_siblings(self):
+    def test_override_wins_and_preserves_siblings(self) -> None:
         base = {"a": "base", "group": {"x": "bx", "y": "by"}}
         override = {"a": "override", "group": {"y": "oy", "z": "oz"}, "added": "new"}
 
@@ -1203,7 +1203,7 @@ class TestMergeTranslations:
 
         assert result == {"a": "override", "group": {"x": "bx", "y": "oy", "z": "oz"}, "added": "new"}
 
-    def test_overrides_a_deeply_nested_key_without_dropping_siblings(self):
+    def test_overrides_a_deeply_nested_key_without_dropping_siblings(self) -> None:
         base = {"dagRun": {"durationStats": {"mean": "Mean", "mode": "Mode"}}}
         override = {"dagRun": {"durationStats": {"mean": "Moyenne"}}}
 
@@ -1211,7 +1211,7 @@ class TestMergeTranslations:
 
         assert result == {"dagRun": {"durationStats": {"mean": "Moyenne", "mode": "Mode"}}}
 
-    def test_inputs_are_not_mutated(self):
+    def test_inputs_are_not_mutated(self) -> None:
         base = {"group": {"x": "bx"}}
         override = {"group": {"y": "oy"}}
 
@@ -1222,11 +1222,11 @@ class TestMergeTranslations:
 
 
 class TestGetUiTranslations:
-    def test_returns_empty_without_translation_plugins(self):
+    def test_returns_empty_without_translation_plugins(self) -> None:
         with mock_plugin_manager(plugins=[]):
             assert plugins_manager.get_ui_translations() == {}
 
-    def test_collects_inline_mapping_source(self):
+    def test_collects_inline_mapping_source(self) -> None:
         class InlinePlugin(AirflowPlugin):
             name = "inline"
             ui_translations = [{"en": {"common": {"greeting": "Hi"}}}]
@@ -1234,7 +1234,7 @@ class TestGetUiTranslations:
         with mock_plugin_manager(plugins=[InlinePlugin()]):
             assert plugins_manager.get_ui_translations() == {"en": {"common": {"greeting": "Hi"}}}
 
-    def test_collects_directory_source_including_new_language(self, tmp_path):
+    def test_collects_directory_source_including_new_language(self, tmp_path) -> None:
         locales = tmp_path / "locales"
         (locales / "eo").mkdir(parents=True)
         (locales / "eo" / "common.json").write_text(json.dumps({"greeting": "Saluton"}), encoding="utf-8")
@@ -1246,7 +1246,7 @@ class TestGetUiTranslations:
         with mock_plugin_manager(plugins=[DirectoryPlugin()]):
             assert plugins_manager.get_ui_translations() == {"eo": {"common": {"greeting": "Saluton"}}}
 
-    def test_deep_merges_across_plugins(self):
+    def test_deep_merges_across_plugins(self) -> None:
         class PluginA(AirflowPlugin):
             name = "a"
             ui_translations = [{"en": {"common": {"a": "1", "shared": {"x": "ax"}}}}]
@@ -1260,7 +1260,7 @@ class TestGetUiTranslations:
                 "en": {"common": {"a": "1", "b": "2", "shared": {"x": "ax", "y": "by"}}}
             }
 
-    def test_skips_malformed_inline_source_but_keeps_valid_one(self, caplog):
+    def test_skips_malformed_inline_source_but_keeps_valid_one(self, caplog) -> None:
         class BadPlugin(AirflowPlugin):
             name = "bad"
             ui_translations = [{"en": {"common": "not-a-mapping"}}]
@@ -1275,7 +1275,7 @@ class TestGetUiTranslations:
         assert plugin_translations == {"fr": {"common": {"greeting": "Bonjour"}}}
         assert any("bad" in record.getMessage() for record in caplog.records)
 
-    def test_skips_source_that_is_neither_directory_nor_mapping(self, caplog):
+    def test_skips_source_that_is_neither_directory_nor_mapping(self, caplog) -> None:
         class WeirdPlugin(AirflowPlugin):
             name = "weird"
             ui_translations = ["/nonexistent/locales/path", 123]
@@ -1285,7 +1285,7 @@ class TestGetUiTranslations:
 
         assert any("weird" in record.getMessage() for record in caplog.records)
 
-    def test_skips_unreadable_file_but_keeps_the_rest_of_the_tree(self, tmp_path, caplog):
+    def test_skips_unreadable_file_but_keeps_the_rest_of_the_tree(self, tmp_path, caplog) -> None:
         locales = tmp_path / "locales"
         (locales / "eo").mkdir(parents=True)
         (locales / "eo" / "common.json").write_text("{ not valid json", encoding="utf-8")
@@ -1301,7 +1301,7 @@ class TestGetUiTranslations:
         assert plugin_translations == {"eo": {"dags": {"title": "Fluoj"}}}
         assert any("common.json" in record.getMessage() for record in caplog.records)
 
-    def test_broken_ui_translations_attribute_does_not_break_other_plugins(self, caplog):
+    def test_broken_ui_translations_attribute_does_not_break_other_plugins(self, caplog) -> None:
         class BrokenPlugin(AirflowPlugin):
             name = "broken"
             ui_translations = 123  # not even iterable
@@ -1327,7 +1327,7 @@ class TestWarnAboutUnknownTranslationKeys:
         )
         return reference_dir
 
-    def test_warns_only_for_keys_absent_from_english(self, tmp_path, caplog):
+    def test_warns_only_for_keys_absent_from_english(self, tmp_path, caplog) -> None:
         reference_dir = self._english_reference(tmp_path)
         plugin_translations = {
             "eo": {
@@ -1348,7 +1348,7 @@ class TestWarnAboutUnknownTranslationKeys:
         assert any("'group.unknown'" in message for message in messages)
         assert any("'stale'" in message for message in messages)
 
-    def test_missing_reference_file_warns_without_raising(self, tmp_path, caplog):
+    def test_missing_reference_file_warns_without_raising(self, tmp_path, caplog) -> None:
         plugin_translations = {"eo": {"absent_namespace": {"a": "b"}}}
 
         with caplog.at_level(logging.WARNING):
@@ -1373,7 +1373,7 @@ class TestExtraLinkTeamVisibility:
 
         return SomeLink
 
-    def test_operator_defined_link_is_visible_to_every_team(self):
+    def test_operator_defined_link_is_visible_to_every_team(self) -> None:
         """A link no plugin registered belongs to the operator, so no team owns it."""
         from airflow import plugins_manager
 
@@ -1390,7 +1390,7 @@ class TestExtraLinkTeamVisibility:
             pytest.param(None, False, id="teamless-dag"),
         ],
     )
-    def test_team_scoped_link_is_visible_only_to_its_team(self, dag_team, expected):
+    def test_team_scoped_link_is_visible_only_to_its_team(self, dag_team, expected) -> None:
         from airflow import plugins_manager
 
         link_class = self._link_class()
@@ -1403,7 +1403,7 @@ class TestExtraLinkTeamVisibility:
         with mock_plugin_manager(plugins=[TeamPlugin]):
             assert plugins_manager.is_extra_link_visible_to_team(link_class(), dag_team) is expected
 
-    def test_link_registered_by_a_global_plugin_too_stays_global(self):
+    def test_link_registered_by_a_global_plugin_too_stays_global(self) -> None:
         """Ownership resolves least restrictively: one global registration keeps the link
         visible everywhere, rather than the team registration narrowing it."""
         from airflow import plugins_manager
@@ -1423,7 +1423,7 @@ class TestExtraLinkTeamVisibility:
             assert plugins_manager.is_extra_link_visible_to_team(link_class(), "team_b") is True
             assert plugins_manager.is_extra_link_visible_to_team(link_class(), None) is True
 
-    def test_operator_scoped_links_are_tracked_alongside_global_ones(self):
+    def test_operator_scoped_links_are_tracked_alongside_global_ones(self) -> None:
         """``operator_extra_links`` are team-owned on the same terms as ``global_operator_extra_links``."""
         from airflow import plugins_manager
 
@@ -1492,7 +1492,7 @@ def test_common_ai_plugin_entrypoint_checks_installed_version_before_import(
         assert import_errors == {}
 
 
-def test_core_plugin_manager_passes_compatibility_policy(monkeypatch, tmp_path):
+def test_core_plugin_manager_passes_compatibility_policy(monkeypatch, tmp_path) -> None:
     monkeypatch.setattr(plugins_manager.settings, "PLUGINS_FOLDER", str(tmp_path))
     with (
         mock.patch.object(
@@ -1530,7 +1530,7 @@ class TestUiActions:
     def _messages(caplog):
         return [record.getMessage() for record in caplog.records]
 
-    def test_loads_a_well_formed_action(self):
+    def test_loads_a_well_formed_action(self) -> None:
         class Plugin(AirflowPlugin):
             name = "actions_ok"
             ui_actions = [
@@ -1634,7 +1634,7 @@ class TestUiActions:
             ),
         ],
     )
-    def test_drops_an_unusable_action(self, action, expected_in_message, caplog):
+    def test_drops_an_unusable_action(self, action, expected_in_message, caplog) -> None:
         class Plugin(AirflowPlugin):
             name = "actions_bad"
             ui_actions = [action]
@@ -1644,7 +1644,7 @@ class TestUiActions:
 
         assert any(expected_in_message in message for message in self._messages(caplog))
 
-    def test_keeps_the_good_actions_of_a_plugin_with_a_bad_one(self, caplog):
+    def test_keeps_the_good_actions_of_a_plugin_with_a_bad_one(self, caplog) -> None:
         good = {
             "action_type": "link",
             "name": "Good",
@@ -1659,7 +1659,7 @@ class TestUiActions:
         with caplog.at_level(logging.WARNING, logger="airflow.plugins_manager"):
             assert [action["name"] for action in self._load(Plugin())] == ["Good"]
 
-    def test_withholds_an_action_whose_applies_to_path_matches_no_field(self, caplog):
+    def test_withholds_an_action_whose_applies_to_path_matches_no_field(self, caplog) -> None:
         class Plugin(AirflowPlugin):
             name = "actions_scoped"
             ui_actions = [
@@ -1677,7 +1677,7 @@ class TestUiActions:
 
         assert any("tagz" in message for message in self._messages(caplog))
 
-    def test_keeps_a_valid_applies_to_block(self):
+    def test_keeps_a_valid_applies_to_block(self) -> None:
         class Plugin(AirflowPlugin):
             name = "actions_scoped_ok"
             ui_actions = [
@@ -1753,7 +1753,7 @@ class TestUiActions:
         assert any("second_plugin" in message for message in self._messages(caplog))
 
     @pytest.mark.parametrize("app_first", [True, False], ids=["app-first", "action-first"])
-    def test_a_react_action_cannot_take_a_react_app_name(self, app_first, caplog):
+    def test_a_react_action_cannot_take_a_react_app_name(self, app_first, caplog) -> None:
         """The component registers under its name, so whichever order they load, one must lose."""
 
         class AppPlugin(AirflowPlugin):
@@ -1818,7 +1818,7 @@ class TestActionSchemaParity:
 
         assert set(model.model_fields) == set(get_type_hints(typed_dict))
 
-    def test_the_validator_accepts_exactly_the_declared_destinations(self):
+    def test_the_validator_accepts_exactly_the_declared_destinations(self) -> None:
         from airflow._shared.plugins_manager import PluginActionDestinationLiteral
 
         assert set(get_args(PluginActionDestinationLiteral)) == plugins_manager._ACTION_DESTINATIONS

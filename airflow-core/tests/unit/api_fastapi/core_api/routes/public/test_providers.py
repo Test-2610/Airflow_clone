@@ -136,11 +136,11 @@ class TestGetProviders:
         assert body["total_entries"] == expected_total_entries
         assert [provider["package_name"] for provider in body["providers"]] == expected_package_name
 
-    def test_should_response_401(self, unauthenticated_test_client):
+    def test_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/providers")
         assert response.status_code == 401
 
-    def test_should_response_403(self, unauthorized_test_client):
+    def test_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/providers")
         assert response.status_code == 403
 
@@ -151,7 +151,7 @@ class TestGetProvider:
         new_callable=mock.PropertyMock,
         return_value=MOCK_PROVIDERS,
     )
-    def test_should_respond_200(self, mock_provider, test_client):
+    def test_should_respond_200(self, mock_provider, test_client) -> None:
         with assert_queries_count(0):
             response = test_client.get("/providers/apache-airflow-providers-amazon")
 
@@ -201,7 +201,7 @@ class TestGetProvider:
         new_callable=mock.PropertyMock,
         return_value=MOCK_SENDGRID_PROVIDER,
     )
-    def test_should_respond_200_with_all_provider_metadata(self, mock_provider, test_client):
+    def test_should_respond_200_with_all_provider_metadata(self, mock_provider, test_client) -> None:
         response = test_client.get("/providers/apache-airflow-providers-sendgrid")
 
         assert response.status_code == 200
@@ -220,16 +220,16 @@ class TestGetProvider:
         new_callable=mock.PropertyMock,
         return_value=MOCK_PROVIDERS,
     )
-    def test_should_respond_404(self, mock_provider, test_client):
+    def test_should_respond_404(self, mock_provider, test_client) -> None:
         response = test_client.get("/providers/missing-provider")
 
         assert response.status_code == 404
         assert response.json() == {"detail": "Provider 'missing-provider' was not found"}
 
-    def test_should_response_401(self, unauthenticated_test_client):
+    def test_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/providers/apache-airflow-providers-amazon")
         assert response.status_code == 401
 
-    def test_should_response_403(self, unauthorized_test_client):
+    def test_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/providers/apache-airflow-providers-amazon")
         assert response.status_code == 403

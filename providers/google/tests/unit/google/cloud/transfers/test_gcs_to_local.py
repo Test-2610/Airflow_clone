@@ -42,7 +42,7 @@ FILE_CONTENT_BYTES_UTF16 = (
 
 class TestGoogleCloudStorageDownloadOperator:
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_local.GCSHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = GCSToLocalFilesystemOperator(
             task_id=TASK_ID,
             bucket=TEST_BUCKET,
@@ -56,7 +56,7 @@ class TestGoogleCloudStorageDownloadOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_local.GCSHook")
-    def test_size_lt_max_xcom_size(self, mock_hook):
+    def test_size_lt_max_xcom_size(self, mock_hook) -> None:
         operator = GCSToLocalFilesystemOperator(
             task_id=TASK_ID,
             bucket=TEST_BUCKET,
@@ -77,7 +77,7 @@ class TestGoogleCloudStorageDownloadOperator:
         context["ti"].xcom_push.assert_called_once_with(key=XCOM_KEY, value=FILE_CONTENT_STR)
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_local.GCSHook")
-    def test_size_gt_max_xcom_size(self, mock_hook):
+    def test_size_gt_max_xcom_size(self, mock_hook) -> None:
         operator = GCSToLocalFilesystemOperator(
             task_id=TASK_ID,
             bucket=TEST_BUCKET,
@@ -92,7 +92,7 @@ class TestGoogleCloudStorageDownloadOperator:
             operator.execute(context=context)
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_local.GCSHook")
-    def test_xcom_encoding(self, mock_hook):
+    def test_xcom_encoding(self, mock_hook) -> None:
         operator = GCSToLocalFilesystemOperator(
             task_id=TASK_ID,
             bucket=TEST_BUCKET,
@@ -113,7 +113,7 @@ class TestGoogleCloudStorageDownloadOperator:
         )
         context["ti"].xcom_push.assert_called_once_with(key=XCOM_KEY, value=FILE_CONTENT_STR)
 
-    def test_get_openlineage_facets_on_start_(self):
+    def test_get_openlineage_facets_on_start_(self) -> None:
         operator = GCSToLocalFilesystemOperator(
             task_id=TASK_ID,
             bucket=TEST_BUCKET,

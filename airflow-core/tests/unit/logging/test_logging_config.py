@@ -45,13 +45,13 @@ def _reset_active_logging_config(monkeypatch):
 
 
 class TestGetLoggingConfig:
-    def test_returns_default_logging_dict(self):
+    def test_returns_default_logging_dict(self) -> None:
         from airflow.config_templates.airflow_local_settings import DEFAULT_LOGGING_CONFIG
 
         config = _get_logging_config()
         assert config == DEFAULT_LOGGING_CONFIG
 
-    def test_user_defined_dict_is_imported(self, monkeypatch):
+    def test_user_defined_dict_is_imported(self, monkeypatch) -> None:
         fake_module = "fake_user_logging_module_for_test"
         custom = {"version": 1, "marker": "user-defined"}
         monkeypatch.setitem(sys.modules, fake_module, SimpleNamespace(LOGGING_CONFIG=custom))
@@ -64,7 +64,7 @@ class TestGetLoggingConfig:
         "logging_class_path",
         [pytest.param("", id="empty-string"), pytest.param(None, id="none")],
     )
-    def test_falsy_logging_class_path_falls_back_to_default(self, logging_class_path):
+    def test_falsy_logging_class_path_falls_back_to_default(self, logging_class_path) -> None:
         from airflow.config_templates.airflow_local_settings import DEFAULT_LOGGING_CONFIG
 
         with mock.patch("airflow.logging_config.conf") as mocked_conf:
@@ -72,13 +72,13 @@ class TestGetLoggingConfig:
             config = _get_logging_config()
         assert config == DEFAULT_LOGGING_CONFIG
 
-    def test_raises_import_error_when_path_invalid(self):
+    def test_raises_import_error_when_path_invalid(self) -> None:
         with mock.patch("airflow.logging_config.conf") as mocked_conf:
             mocked_conf.get.return_value = "nonexistent.module.LOGGING"
             with pytest.raises(ImportError, match="Unable to load custom logging config"):
                 _get_logging_config()
 
-    def test_raises_import_error_when_value_not_dict(self, monkeypatch):
+    def test_raises_import_error_when_value_not_dict(self, monkeypatch) -> None:
         fake_module = "fake_user_logging_module_not_dict"
         monkeypatch.setitem(sys.modules, fake_module, SimpleNamespace(LOGGING_CONFIG="not-a-dict"))
         with mock.patch("airflow.logging_config.conf") as mocked_conf:
@@ -88,7 +88,7 @@ class TestGetLoggingConfig:
 
 
 class TestLoadLoggingConfigPrivate:
-    def test_caches_resolved_remote_handler_and_conn_id(self):
+    def test_caches_resolved_remote_handler_and_conn_id(self) -> None:
         sentinel_handler = object()
         with (
             mock.patch("airflow.logging_config.resolve_remote_task_log") as mock_resolve,
@@ -104,7 +104,7 @@ class TestLoadLoggingConfigPrivate:
         mock_resolve.assert_called_once()
         assert mock_resolve.call_args.kwargs["providers_manager"] is mock_pm.return_value
 
-    def test_caches_none_when_resolver_returns_nothing(self):
+    def test_caches_none_when_resolver_returns_nothing(self) -> None:
         with (
             mock.patch("airflow.logging_config.resolve_remote_task_log") as mock_resolve,
             mock.patch("airflow.providers_manager.ProvidersManager"),
@@ -118,7 +118,7 @@ class TestLoadLoggingConfigPrivate:
 
 
 class TestLoadLoggingConfigDeprecated:
-    def test_emits_deprecation_warning_and_returns_tuple(self):
+    def test_emits_deprecation_warning_and_returns_tuple(self) -> None:
         sentinel_handler = object()
         with (
             mock.patch("airflow.logging_config.resolve_remote_task_log") as mock_resolve,
@@ -133,7 +133,7 @@ class TestLoadLoggingConfigDeprecated:
         # The deprecated wrapper still primes the remote handler cache.
         assert _ActiveLoggingConfig.remote_task_log is sentinel_handler
 
-    def test_returns_user_logging_class_path(self, monkeypatch):
+    def test_returns_user_logging_class_path(self, monkeypatch) -> None:
         fake_module = "fake_user_logging_module_deprecated"
         custom = {"version": 1}
         custom_path = f"{fake_module}.LOGGING_CONFIG"
@@ -153,7 +153,7 @@ class TestLoadLoggingConfigDeprecated:
 
 
 class TestGetRemoteTaskLog:
-    def test_returns_cached_value_without_reload(self):
+    def test_returns_cached_value_without_reload(self) -> None:
         sentinel = object()
         _ActiveLoggingConfig.set(sentinel, None)
         with mock.patch("airflow.logging_config._load_logging_config") as mock_load:
@@ -161,7 +161,7 @@ class TestGetRemoteTaskLog:
         assert result is sentinel
         mock_load.assert_not_called()
 
-    def test_triggers_load_when_not_loaded(self):
+    def test_triggers_load_when_not_loaded(self) -> None:
         sentinel = object()
 
         def _fake_load():
@@ -174,7 +174,7 @@ class TestGetRemoteTaskLog:
 
 
 class TestGetDefaultRemoteConnId:
-    def test_prefers_explicit_conf_value(self):
+    def test_prefers_explicit_conf_value(self) -> None:
         with (
             mock.patch("airflow.logging_config.conf") as mocked_conf,
             mock.patch("airflow.logging_config._load_logging_config") as mock_load,
@@ -183,7 +183,7 @@ class TestGetDefaultRemoteConnId:
             assert get_default_remote_conn_id() == "explicit_conn"
         mock_load.assert_not_called()
 
-    def test_falls_back_to_cached_default(self):
+    def test_falls_back_to_cached_default(self) -> None:
         def _fake_load():
             _ActiveLoggingConfig.set(None, "cached_conn")
 
@@ -194,7 +194,7 @@ class TestGetDefaultRemoteConnId:
             mocked_conf.get.return_value = None
             assert get_default_remote_conn_id() == "cached_conn"
 
-    def test_skips_reload_when_already_loaded(self):
+    def test_skips_reload_when_already_loaded(self) -> None:
         _ActiveLoggingConfig.set(None, "cached_conn")
         with (
             mock.patch("airflow.logging_config.conf") as mocked_conf,
@@ -245,7 +245,7 @@ class TestWarnIfMissingRemoteTaskLog:
             mock_log.warning.assert_called_once()
             assert expected_module in mock_log.warning.call_args.args
 
-    def test_skips_warning_when_resolved_lazily_via_provider_dispatch(self, monkeypatch):
+    def test_skips_warning_when_resolved_lazily_via_provider_dispatch(self, monkeypatch) -> None:
         """The cache may still be cold (no ES/OS handler self-registered during dictConfig),
         but a working setup resolved through ProvidersManager dispatch must still suppress
         the warning -- so the check has to trigger the real resolution via

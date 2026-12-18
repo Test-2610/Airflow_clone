@@ -59,7 +59,7 @@ class TestSimpleAuthManager:
             ("core", "simple_auth_manager_users"): "test1:viewer,test2:viewer,test3:viewer:test|marketing",
         }
     )
-    def test_get_users(self, auth_manager):
+    def test_get_users(self, auth_manager) -> None:
         users = auth_manager.get_users()
         assert users == [
             SimpleAuthManagerUser(username="test1", role="viewer", teams=None),
@@ -76,7 +76,7 @@ class TestSimpleAuthManager:
             ('{"test1": "test1", "test2": "test2"}', {"test1": "test1", "test2": "test2"}),
         ],
     )
-    def test_get_passwords(self, auth_manager, file_content, expected):
+    def test_get_passwords(self, auth_manager, file_content, expected) -> None:
         with conf_vars(
             {
                 ("core", "simple_auth_manager_users"): "test1:viewer,test2:viewer",
@@ -87,7 +87,7 @@ class TestSimpleAuthManager:
             passwords = auth_manager.get_passwords()
             assert passwords == expected
 
-    def test_init_with_default_user(self, auth_manager):
+    def test_init_with_default_user(self, auth_manager) -> None:
         auth_manager.init()
         with open(auth_manager.get_generated_password_file()) as file:
             passwords_str = file.read().strip()
@@ -95,7 +95,7 @@ class TestSimpleAuthManager:
 
             assert len(user_passwords_from_file) == 1
 
-    def test_init_with_users(self, auth_manager):
+    def test_init_with_users(self, auth_manager) -> None:
         with conf_vars(
             {
                 ("core", "simple_auth_manager_users"): "test1:viewer,test2:viewer",
@@ -115,7 +115,7 @@ class TestSimpleAuthManager:
             ({"test2": "test2", "test3": "test3"}, {"test1": mock.ANY, "test2": "test2", "test3": "test3"}),
         ],
     )
-    def test_init_with_users_with_password(self, auth_manager, file_content, expected):
+    def test_init_with_users_with_password(self, auth_manager, file_content, expected) -> None:
         with conf_vars(
             {
                 ("core", "simple_auth_manager_users"): "test1:viewer",
@@ -130,7 +130,7 @@ class TestSimpleAuthManager:
 
                 assert user_passwords_from_file == expected
 
-    def test_init_with_all_admins(self, auth_manager):
+    def test_init_with_all_admins(self, auth_manager) -> None:
         with conf_vars({("core", "simple_auth_manager_all_admins"): "true"}):
             auth_manager.init()
             assert not os.path.exists(auth_manager.get_generated_password_file())
@@ -212,7 +212,7 @@ class TestSimpleAuthManager:
             ),
         ],
     )
-    def test_looks_like_production(self, kwargs, expected):
+    def test_looks_like_production(self, kwargs, expected) -> None:
         # The function takes each axis as a keyword argument so the test fully
         # controls the inputs and does not rely on conf state. Any axis left
         # as None would fall through to conf.get(); we pass all three explicitly.
@@ -220,7 +220,7 @@ class TestSimpleAuthManager:
 
     @mock.patch.object(SimpleAuthManager, "_looks_like_production", return_value=True)
     @mock.patch("airflow.api_fastapi.auth.managers.simple.simple_auth_manager.log")
-    def test_init_warns_when_production_shaped(self, mock_log, mock_check, auth_manager):
+    def test_init_warns_when_production_shaped(self, mock_log, mock_check, auth_manager) -> None:
         """SimpleAuthManager.init() emits a loud warning in a production-shaped deployment."""
         with conf_vars({("core", "simple_auth_manager_users"): "alice:admin"}):
             auth_manager.init()
@@ -229,40 +229,40 @@ class TestSimpleAuthManager:
 
     @mock.patch.object(SimpleAuthManager, "_looks_like_production", return_value=False)
     @mock.patch("airflow.api_fastapi.auth.managers.simple.simple_auth_manager.log")
-    def test_init_does_not_warn_for_dev_shape(self, mock_log, mock_check, auth_manager):
+    def test_init_does_not_warn_for_dev_shape(self, mock_log, mock_check, auth_manager) -> None:
         """No production warning when the deployment shape looks like local dev."""
         with conf_vars({("core", "simple_auth_manager_users"): "alice:admin"}):
             auth_manager.init()
         mock_check.assert_called_once_with()
         mock_log.warning.assert_not_called()
 
-    def test_get_url_login(self, auth_manager):
+    def test_get_url_login(self, auth_manager) -> None:
         result = auth_manager.get_url_login()
         assert result == AUTH_MANAGER_FASTAPI_APP_PREFIX + "/login"
 
-    def test_get_url_login_with_all_admins(self, auth_manager):
+    def test_get_url_login_with_all_admins(self, auth_manager) -> None:
         with conf_vars({("core", "simple_auth_manager_all_admins"): "true"}):
             result = auth_manager.get_url_login()
             assert result == AUTH_MANAGER_FASTAPI_APP_PREFIX + "/token/login"
 
-    def test_get_url_login_with_next_url(self, auth_manager):
+    def test_get_url_login_with_next_url(self, auth_manager) -> None:
         next_url = "http://localhost:8080/dags/example_dag/runs/manual__2026-05-20/tasks/example_task"
         result = auth_manager.get_url_login(next_url=next_url)
         assert result == f"{AUTH_MANAGER_FASTAPI_APP_PREFIX}/login?{urlencode({'next': next_url})}"
 
-    def test_get_url_login_with_next_url_all_admins(self, auth_manager):
+    def test_get_url_login_with_next_url_all_admins(self, auth_manager) -> None:
         with conf_vars({("core", "simple_auth_manager_all_admins"): "true"}):
             next_url = "http://localhost:8080/dags/example_dag/runs/manual__2026-05-20/tasks/example_task"
             result = auth_manager.get_url_login(next_url=next_url)
             assert result == f"{AUTH_MANAGER_FASTAPI_APP_PREFIX}/token/login?{urlencode({'next': next_url})}"
 
-    def test_deserialize_user(self, auth_manager):
+    def test_deserialize_user(self, auth_manager) -> None:
         result = auth_manager.deserialize_user({"sub": "test", "role": "admin"})
         assert result.username == "test"
         assert result.role == "admin"
         assert result.teams == []
 
-    def test_serialize_user(self, auth_manager):
+    def test_serialize_user(self, auth_manager) -> None:
         user = SimpleAuthManagerUser(username="test", role="admin")
         result = auth_manager.serialize_user(user)
         assert result == {"sub": "test", "role": "admin", "teams": []}
@@ -289,7 +289,7 @@ class TestSimpleAuthManager:
             ("VIEWER", "DELETE", False),
         ],
     )
-    def test_is_authorized_methods(self, auth_manager, api, role, method, result):
+    def test_is_authorized_methods(self, auth_manager, api, role, method, result) -> None:
         assert (
             getattr(auth_manager, api)(method=method, user=SimpleAuthManagerUser(username="test", role=role))
             is result
@@ -354,7 +354,7 @@ class TestSimpleAuthManager:
             ("OP", True),
         ],
     )
-    def test_is_authorized_view_methods(self, auth_manager, api, kwargs, role, result):
+    def test_is_authorized_view_methods(self, auth_manager, api, kwargs, role, result) -> None:
         assert (
             getattr(auth_manager, api)(**kwargs, user=SimpleAuthManagerUser(username="test", role=role))
             is result
@@ -373,7 +373,7 @@ class TestSimpleAuthManager:
             ("VIEWER", False),
         ],
     )
-    def test_is_authorized_view_admin_only_views(self, auth_manager, access_view, role, result):
+    def test_is_authorized_view_admin_only_views(self, auth_manager, access_view, role, result) -> None:
         """The views covering records with no per-Dag key to authorize on are admin-only.
 
         Every other view is readable by a viewer (asserted above); these gate records that
@@ -397,7 +397,7 @@ class TestSimpleAuthManager:
             ("VIEWER", False),
         ],
     )
-    def test_is_authorized_view_dag_bundles_needs_op(self, auth_manager, role, result):
+    def test_is_authorized_view_dag_bundles_needs_op(self, auth_manager, role, result) -> None:
         assert (
             auth_manager.is_authorized_view(
                 access_view=AccessView.DAG_BUNDLES, user=SimpleAuthManagerUser(username="test", role=role)
@@ -425,7 +425,7 @@ class TestSimpleAuthManager:
             ("VIEWER", "PUT", False),
         ],
     )
-    def test_is_authorized_methods_op_role_required(self, auth_manager, api, role, method, result):
+    def test_is_authorized_methods_op_role_required(self, auth_manager, api, role, method, result) -> None:
         assert (
             getattr(auth_manager, api)(method=method, user=SimpleAuthManagerUser(username="test", role=role))
             is result
@@ -445,7 +445,7 @@ class TestSimpleAuthManager:
             ("VIEWER", "PUT", False),
         ],
     )
-    def test_is_authorized_methods_user_role_required(self, auth_manager, api, role, method, result):
+    def test_is_authorized_methods_user_role_required(self, auth_manager, api, role, method, result) -> None:
         assert (
             getattr(auth_manager, api)(method=method, user=SimpleAuthManagerUser(username="test", role=role))
             is result
@@ -490,7 +490,7 @@ class TestSimpleAuthManager:
             (None, "team_b", "ADMIN", True),
         ],
     )
-    def test_is_authorized_team(self, auth_manager, user_teams, team, role, expected):
+    def test_is_authorized_team(self, auth_manager, user_teams, team, role, expected) -> None:
         result = auth_manager.is_authorized_team(
             method="GET",
             user=SimpleAuthManagerUser(username="test", role=role, teams=user_teams),
@@ -498,7 +498,7 @@ class TestSimpleAuthManager:
         )
         assert expected is result
 
-    def test_filter_authorized_menu_items(self, auth_manager):
+    def test_filter_authorized_menu_items(self, auth_manager) -> None:
         items = [MenuItem.ASSETS]
         results = auth_manager.filter_authorized_menu_items(
             items, user=SimpleAuthManagerUser(username="test", role=None)
@@ -534,21 +534,21 @@ class TestSimpleAuthManager:
             ): "test1:viewer,test2:viewer:test,test3:viewer:test|marketing",
         }
     )
-    def test_get_teams(self, auth_manager):
+    def test_get_teams(self, auth_manager) -> None:
         teams = auth_manager._get_teams()
         assert teams == {"test", "marketing"}
 
     @conf_vars({("core", "simple_auth_manager_all_admins"): "false"})
-    def test_get_fastapi_middlewares_disabled(self, auth_manager):
+    def test_get_fastapi_middlewares_disabled(self, auth_manager) -> None:
         assert auth_manager.get_fastapi_middlewares() == []
 
     @conf_vars({("core", "simple_auth_manager_all_admins"): "true"})
-    def test_get_fastapi_middlewares_enabled(self, auth_manager):
+    def test_get_fastapi_middlewares_enabled(self, auth_manager) -> None:
         from airflow.api_fastapi.auth.managers.simple.middleware import SimpleAllAdminMiddleware
 
         assert auth_manager.get_fastapi_middlewares() == [(SimpleAllAdminMiddleware, {})]
 
-    def test_generate_password_uses_expected_alphabet_and_length(self):
+    def test_generate_password_uses_expected_alphabet_and_length(self) -> None:
         alphabet = set("abcdefghkmnpqrstuvwxyzABCDEFGHKMNPQRSTUVWXYZ23456789")
         for _ in range(50):
             password = SimpleAuthManager._generate_password()
@@ -586,7 +586,7 @@ class TestSimpleAuthManager:
         mock_is_authorized_asset.assert_called_once_with(method=method, user=user)
 
     @pytest.mark.db_test
-    def test_get_authorized_assets_empty_table(self, auth_manager, session, clean_assets):
+    def test_get_authorized_assets_empty_table(self, auth_manager, session, clean_assets) -> None:
         user = SimpleAuthManagerUser(username="test", role="ADMIN")
         with mock.patch.object(
             auth_manager,

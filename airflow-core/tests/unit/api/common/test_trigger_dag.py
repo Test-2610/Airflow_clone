@@ -51,7 +51,7 @@ def clean_db():
     clear_db_serialized_dags()
 
 
-def test_trigger_dag_raises_error_if_manual_runs_denied(dag_maker, session):
+def test_trigger_dag_raises_error_if_manual_runs_denied(dag_maker, session) -> None:
     with dag_maker(session=session, dag_id="TEST_DAG_1", schedule="0 * * * *"):
         EmptyOperator(task_id="mytask")
     session.commit()
@@ -67,7 +67,7 @@ def test_trigger_dag_raises_error_if_manual_runs_denied(dag_maker, session):
         )
 
 
-def test_trigger_dag_with_custom_run_type(dag_maker, session):
+def test_trigger_dag_with_custom_run_type(dag_maker, session) -> None:
     """Test that trigger_dag accepts and uses custom run_type parameter."""
     with dag_maker(session=session, dag_id="TEST_DAG_2", schedule=None):
         EmptyOperator(task_id="mytask")
@@ -87,7 +87,7 @@ def test_trigger_dag_with_custom_run_type(dag_maker, session):
     assert dag_run.run_type == DagRunType.ASSET_MATERIALIZATION
 
 
-def test_trigger_dag_populates_partition_date_for_cron_partition_timetable(dag_maker, session):
+def test_trigger_dag_populates_partition_date_for_cron_partition_timetable(dag_maker, session) -> None:
     """Manually triggering a CronPartitionTimetable Dag with a partition_key populates partition_date."""
     with dag_maker(
         session=session,
@@ -109,7 +109,7 @@ def test_trigger_dag_populates_partition_date_for_cron_partition_timetable(dag_m
     assert dag_run.partition_date == datetime(2025, 6, 1, 0, 0, 0, tzinfo=UTC)
 
 
-def test_trigger_dag_raises_invalid_partition_key_for_cron_partition_timetable(dag_maker, session):
+def test_trigger_dag_raises_invalid_partition_key_for_cron_partition_timetable(dag_maker, session) -> None:
     """A malformed partition_key for CronPartitionTimetable raises InvalidPartitionKeyError."""
     with dag_maker(
         session=session,
@@ -128,7 +128,7 @@ def test_trigger_dag_raises_invalid_partition_key_for_cron_partition_timetable(d
         )
 
 
-def test_trigger_dag_partitioned_at_runtime_leaves_partition_date_none(dag_maker, session):
+def test_trigger_dag_partitioned_at_runtime_leaves_partition_date_none(dag_maker, session) -> None:
     """PartitionedAtRuntime Dags accept arbitrary keys; partition_date stays None."""
     with dag_maker(
         session=session,
@@ -150,7 +150,7 @@ def test_trigger_dag_partitioned_at_runtime_leaves_partition_date_none(dag_maker
     assert dag_run.partition_date is None
 
 
-def test_trigger_dag_operator_denied_when_only_manual_allowed(dag_maker, session):
+def test_trigger_dag_operator_denied_when_only_manual_allowed(dag_maker, session) -> None:
     with dag_maker(session=session, dag_id="TEST_DAG_1", schedule="0 * * * *"):
         EmptyOperator(task_id="mytask")
     session.commit()

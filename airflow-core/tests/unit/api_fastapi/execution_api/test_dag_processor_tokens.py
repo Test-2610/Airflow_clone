@@ -36,7 +36,7 @@ from tests_common.test_utils.config import conf_vars
 
 
 @conf_vars({("api_auth", "jwt_secret"): "provisioning-test-secret"})
-def test_generated_token_is_a_valid_dag_processor_session_token():
+def test_generated_token_is_a_valid_dag_processor_session_token() -> None:
     session_id = uuid6.uuid7()
 
     token = generate_dag_processor_session_token(
@@ -52,7 +52,7 @@ def test_generated_token_is_a_valid_dag_processor_session_token():
 
 
 @pytest.mark.parametrize("remaining", [0.5, 0, -1], ids=["under-a-second", "expires-now", "already-expired"])
-def test_expired_session_is_not_signed(time_machine, remaining):
+def test_expired_session_is_not_signed(time_machine, remaining) -> None:
     now = datetime(2026, 10, 5, tzinfo=UTC)
     time_machine.move_to(now, tick=False)
     generator = MagicMock(spec=JWTGenerator, valid_for=600)
@@ -75,7 +75,7 @@ def test_expired_session_is_not_signed(time_machine, remaining):
     [(45.9, 45), (3600, 600)],
     ids=["capped-by-the-parent", "capped-by-the-signer"],
 )
-def test_child_token_lifetime_never_exceeds_its_parent(time_machine, remaining, expires_in):
+def test_child_token_lifetime_never_exceeds_its_parent(time_machine, remaining, expires_in) -> None:
     now = datetime(2026, 10, 5, tzinfo=UTC)
     time_machine.move_to(now, tick=False)
 

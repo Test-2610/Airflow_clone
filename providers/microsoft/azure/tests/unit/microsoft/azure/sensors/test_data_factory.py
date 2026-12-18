@@ -46,7 +46,7 @@ class TestAzureDataFactoryPipelineRunStatusSensor:
             task_id="pipeline_run_sensor_defered", deferrable=True, **self.config
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.sensor.azure_data_factory_conn_id == self.config["azure_data_factory_conn_id"]
         assert self.sensor.run_id == self.config["run_id"]
         assert self.sensor.resource_group_name == self.config["resource_group_name"]
@@ -66,7 +66,7 @@ class TestAzureDataFactoryPipelineRunStatusSensor:
         ],
     )
     @patch.object(AzureDataFactoryHook, "get_pipeline_run")
-    def test_poke(self, mock_pipeline_run, pipeline_run_status, expected_status):
+    def test_poke(self, mock_pipeline_run, pipeline_run_status, expected_status) -> None:
         mock_pipeline_run.return_value.status = pipeline_run_status
 
         if expected_status != "exception":
@@ -82,7 +82,7 @@ class TestAzureDataFactoryPipelineRunStatusSensor:
                 self.sensor.poke({})
 
     @mock.patch("airflow.providers.microsoft.azure.sensors.data_factory.AzureDataFactoryHook")
-    def test_adf_pipeline_status_sensor_async(self, mock_hook):
+    def test_adf_pipeline_status_sensor_async(self, mock_hook) -> None:
         """Assert execute method defer for Azure Data factory pipeline run status sensor"""
         mock_hook.return_value.get_pipeline_run_status.return_value = AzureDataFactoryPipelineRunStatus.QUEUED
         with pytest.raises(TaskDeferred) as exc:
@@ -95,14 +95,14 @@ class TestAzureDataFactoryPipelineRunStatusSensor:
     @mock.patch(
         "airflow.providers.microsoft.azure.sensors.data_factory.AzureDataFactoryPipelineRunStatusSensor.defer"
     )
-    def test_adf_pipeline_status_sensor_finish_before_deferred(self, mock_defer, mock_hook):
+    def test_adf_pipeline_status_sensor_finish_before_deferred(self, mock_defer, mock_hook) -> None:
         mock_hook.return_value.get_pipeline_run_status.return_value = (
             AzureDataFactoryPipelineRunStatus.SUCCEEDED
         )
         self.defered_sensor.execute(mock.MagicMock())
         assert not mock_defer.called
 
-    def test_adf_pipeline_status_sensor_execute_complete_success(self):
+    def test_adf_pipeline_status_sensor_execute_complete_success(self) -> None:
         """Assert execute_complete log success message when trigger fire with target status"""
 
         msg = f"Pipeline run {self.config['run_id']} has been succeeded."
@@ -110,7 +110,7 @@ class TestAzureDataFactoryPipelineRunStatusSensor:
             self.defered_sensor.execute_complete(context={}, event={"status": "success", "message": msg})
         mock_log_info.assert_called_with(msg)
 
-    def test_adf_pipeline_status_sensor_execute_complete_failure(self):
+    def test_adf_pipeline_status_sensor_execute_complete_failure(self) -> None:
         """Assert execute_complete method fail"""
 
         with pytest.raises(AirflowException):
@@ -128,7 +128,7 @@ class TestAzureDataFactoryPipelineRunStatusSensorWithAsync:
     )
 
     @mock.patch("airflow.providers.microsoft.azure.sensors.data_factory.AzureDataFactoryHook")
-    def test_adf_pipeline_status_sensor_async(self, mock_hook):
+    def test_adf_pipeline_status_sensor_async(self, mock_hook) -> None:
         """Assert execute method defer for Azure Data factory pipeline run status sensor"""
         mock_hook.return_value.get_pipeline_run_status.return_value = AzureDataFactoryPipelineRunStatus.QUEUED
         with pytest.raises(TaskDeferred) as exc:
@@ -137,7 +137,7 @@ class TestAzureDataFactoryPipelineRunStatusSensorWithAsync:
             "Trigger is not a ADFPipelineRunStatusSensorTrigger"
         )
 
-    def test_adf_pipeline_status_sensor_execute_complete_success(self):
+    def test_adf_pipeline_status_sensor_execute_complete_success(self) -> None:
         """Assert execute_complete log success message when trigger fire with target status"""
 
         msg = f"Pipeline run {self.RUN_ID} has been succeeded."

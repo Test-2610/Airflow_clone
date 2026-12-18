@@ -46,7 +46,7 @@ class BaseGlacierOperatorsTests:
     op_class: type[AwsBaseOperator]
     default_op_kwargs: dict[str, Any]
 
-    def test_base_aws_op_attributes(self):
+    def test_base_aws_op_attributes(self) -> None:
         op = self.op_class(**self.default_op_kwargs)
         assert op.hook.aws_conn_id == "aws_default"
         assert op.hook._region_name is None
@@ -75,12 +75,12 @@ class TestGlacierCreateJobOperator(BaseGlacierOperatorsTests):
         self.default_op_kwargs = {"vault_name": VAULT_NAME, "task_id": TASK_ID}
 
     @mock.patch.object(GlacierCreateJobOperator, "hook", new_callable=mock.PropertyMock)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = self.op_class(aws_conn_id=None, **self.default_op_kwargs)
         op.execute(mock.MagicMock())
         hook_mock.return_value.retrieve_inventory.assert_called_once_with(vault_name=VAULT_NAME)
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = self.op_class(**self.default_op_kwargs)
         validate_template_fields(operator)
 
@@ -117,13 +117,13 @@ class TestGlacierUploadArchiveOperator(BaseGlacierOperatorsTests):
         ],
     )
     @mock.patch.object(GlacierUploadArchiveOperator, "hook", new_callable=mock.PropertyMock)
-    def test_execute(self, hook_mock, op_kwargs, expected_kwargs):
+    def test_execute(self, hook_mock, op_kwargs, expected_kwargs) -> None:
         op = self.op_class(aws_conn_id=None, **self.default_op_kwargs, **op_kwargs)
         op.execute(mock.MagicMock())
         hook_mock.return_value.conn.upload_archive.assert_called_once_with(
             vaultName=VAULT_NAME, body=b"Test Data", **expected_kwargs
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = self.op_class(**self.default_op_kwargs)
         validate_template_fields(operator)

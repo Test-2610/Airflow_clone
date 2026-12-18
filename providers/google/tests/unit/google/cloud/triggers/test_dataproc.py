@@ -196,7 +196,7 @@ def async_get_batch():
 
 
 class TestDataprocClusterTrigger:
-    def test_async_cluster_trigger_serialization_should_execute_successfully(self, cluster_trigger):
+    def test_async_cluster_trigger_serialization_should_execute_successfully(self, cluster_trigger) -> None:
         classpath, kwargs = cluster_trigger.serialize()
         assert classpath == "airflow.providers.google.cloud.triggers.dataproc.DataprocClusterTrigger"
         assert kwargs == {
@@ -326,7 +326,7 @@ class TestDataprocClusterTrigger:
     @pytest.mark.db_test
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.dataproc.DataprocClusterTrigger.get_async_hook")
-    async def test_fetch_cluster_status(self, mock_get_async_hook, cluster_trigger):
+    async def test_fetch_cluster_status(self, mock_get_async_hook, cluster_trigger) -> None:
         mock_cluster = mock.MagicMock()
         mock_cluster.status = ClusterStatus(state=ClusterStatus.State.RUNNING)
 
@@ -342,7 +342,7 @@ class TestDataprocClusterTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.dataproc.DataprocClusterTrigger.get_async_hook")
     @mock.patch.object(DataprocClusterTrigger, "log")
-    async def test_delete_when_error_occurred(self, mock_log, mock_get_async_hook, cluster_trigger):
+    async def test_delete_when_error_occurred(self, mock_log, mock_get_async_hook, cluster_trigger) -> None:
         mock_cluster = mock.MagicMock(spec=Cluster)
         type(mock_cluster).status = mock.PropertyMock(
             return_value=mock.MagicMock(state=ClusterStatus.State.ERROR)
@@ -570,7 +570,7 @@ class TestDataprocBatchTrigger:
     @pytest.mark.db_test
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.dataproc.DataprocBatchTrigger.get_async_hook")
-    async def test_create_batch_run_returns_cancelled_event(self, mock_get_async_hook, batch_trigger):
+    async def test_create_batch_run_returns_cancelled_event(self, mock_get_async_hook, batch_trigger) -> None:
         mock_batch = mock.MagicMock()
         mock_batch.state = Batch.State.CANCELLED
         mock_batch.state_message = TEST_BATCH_STATE_MESSAGE
@@ -644,7 +644,7 @@ class TestDataprocBatchTrigger:
 
 
 class TestDataprocOperationTrigger:
-    def test_async_cluster_trigger_serialization_should_execute_successfully(self, operation_trigger):
+    def test_async_cluster_trigger_serialization_should_execute_successfully(self, operation_trigger) -> None:
         classpath, kwargs = operation_trigger.serialize()
         assert classpath == "airflow.providers.google.cloud.triggers.dataproc.DataprocOperationTrigger"
         assert kwargs == {
@@ -711,7 +711,7 @@ class TestDataprocOperationTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.dataproc.DataprocOperationTrigger.get_async_hook")
-    async def test_async_operation_triggers_on_error(self, mock_get_async_hook, operation_trigger):
+    async def test_async_operation_triggers_on_error(self, mock_get_async_hook, operation_trigger) -> None:
         mock_operation = mock.MagicMock()
         mock_operation.name = TEST_OPERATION_NAME
         mock_operation.done = True
@@ -735,7 +735,7 @@ class TestDataprocOperationTrigger:
 
 
 class TestDataprocSubmitTrigger:
-    def test_submit_trigger_serialization(self, submit_trigger):
+    def test_submit_trigger_serialization(self, submit_trigger) -> None:
         """Test that the trigger serializes its configuration correctly."""
         classpath, kwargs = submit_trigger.serialize()
         assert classpath == "airflow.providers.google.cloud.triggers.dataproc.DataprocSubmitTrigger"
@@ -752,7 +752,7 @@ class TestDataprocSubmitTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.dataproc.DataprocSubmitTrigger.get_async_hook")
-    async def test_submit_trigger_run_success(self, mock_get_async_hook, submit_trigger):
+    async def test_submit_trigger_run_success(self, mock_get_async_hook, submit_trigger) -> None:
         """Test the trigger correctly handles a job completion."""
         mock_job = Job(status=JobStatus(state=JobStatus.State.DONE))
         mock_get_async_hook.return_value.get_job_client = mock.AsyncMock()
@@ -766,7 +766,7 @@ class TestDataprocSubmitTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.dataproc.DataprocSubmitTrigger.get_async_hook")
-    async def test_submit_trigger_run_error(self, mock_get_async_hook, submit_trigger):
+    async def test_submit_trigger_run_error(self, mock_get_async_hook, submit_trigger) -> None:
         """Test the trigger correctly handles a job error."""
         mock_job = Job(status=JobStatus(state=JobStatus.State.ERROR))
         mock_get_async_hook.return_value.get_job_client = mock.AsyncMock()
@@ -878,7 +878,7 @@ class TestDataprocSubmitTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.dataproc.DataprocSubmitTrigger.get_sync_hook")
-    async def test_on_kill_cancels_job(self, mock_get_sync_hook, submit_trigger):
+    async def test_on_kill_cancels_job(self, mock_get_sync_hook, submit_trigger) -> None:
         mock_sync_hook = mock_get_sync_hook.return_value
         mock_sync_hook.cancel_job = mock.MagicMock()
         await submit_trigger.on_kill()
@@ -890,7 +890,7 @@ class TestDataprocSubmitTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.dataproc.DataprocSubmitTrigger.get_sync_hook")
-    async def test_on_kill_respects_cancel_on_kill_false(self, mock_get_sync_hook):
+    async def test_on_kill_respects_cancel_on_kill_false(self, mock_get_sync_hook) -> None:
         trigger = DataprocSubmitTrigger(
             job_id=TEST_JOB_ID,
             project_id=TEST_PROJECT_ID,
@@ -959,7 +959,7 @@ class TestDataprocSubmitTrigger:
 
 
 class TestDataprocSubmitJobDirectTrigger:
-    def test_serialization(self, submit_job_direct_trigger):
+    def test_serialization(self, submit_job_direct_trigger) -> None:
         classpath, kwargs = submit_job_direct_trigger.serialize()
         assert classpath == "airflow.providers.google.cloud.triggers.dataproc.DataprocSubmitJobDirectTrigger"
         assert kwargs == {
@@ -1010,7 +1010,7 @@ class TestDataprocSubmitJobDirectTrigger:
     @mock.patch(
         "airflow.providers.google.cloud.triggers.dataproc.DataprocSubmitJobDirectTrigger.get_async_hook"
     )
-    async def test_run_submits_and_polls_error(self, mock_get_async_hook, submit_job_direct_trigger):
+    async def test_run_submits_and_polls_error(self, mock_get_async_hook, submit_job_direct_trigger) -> None:
         mock_hook = mock_get_async_hook.return_value
 
         mock_submitted_job = mock.MagicMock()
@@ -1040,7 +1040,7 @@ class TestDataprocSubmitJobDirectTrigger:
     @mock.patch(
         "airflow.providers.google.cloud.triggers.dataproc.DataprocSubmitJobDirectTrigger.get_sync_hook"
     )
-    async def test_on_kill_cancels_job(self, mock_get_sync_hook, submit_job_direct_trigger):
+    async def test_on_kill_cancels_job(self, mock_get_sync_hook, submit_job_direct_trigger) -> None:
         submit_job_direct_trigger.job_id = TEST_JOB_ID
         mock_sync_hook = mock_get_sync_hook.return_value
         mock_sync_hook.cancel_job = mock.MagicMock()
@@ -1065,7 +1065,7 @@ class TestDataprocSubmitJobDirectTrigger:
     @mock.patch(
         "airflow.providers.google.cloud.triggers.dataproc.DataprocSubmitJobDirectTrigger.get_sync_hook"
     )
-    async def test_on_kill_respects_cancel_on_kill_false(self, mock_get_sync_hook):
+    async def test_on_kill_respects_cancel_on_kill_false(self, mock_get_sync_hook) -> None:
         trigger = DataprocSubmitJobDirectTrigger(
             job=TEST_JOB,
             request_id=TEST_REQUEST_ID,
@@ -1137,7 +1137,7 @@ class TestDataprocSubmitJobDirectTrigger:
             {"job": {**TEST_JOB, "reference": {"job_id": "caller-job-id"}}},
         ],
     )
-    def test_build_assigned_job_id_leaves_the_job_unnamed(self, submit_job_direct_trigger, identity):
+    def test_build_assigned_job_id_leaves_the_job_unnamed(self, submit_job_direct_trigger, identity) -> None:
         attach_trigger_identity(submit_job_direct_trigger)
         for attribute, value in identity.items():
             setattr(submit_job_direct_trigger, attribute, value)
@@ -1217,7 +1217,7 @@ class TestDataprocSubmitJobDirectTrigger:
     @mock.patch(
         "airflow.providers.google.cloud.triggers.dataproc.DataprocSubmitJobDirectTrigger.get_async_hook"
     )
-    async def test_run_defaults_the_request_id_to_the_assigned_job_id(self, mock_get_async_hook):
+    async def test_run_defaults_the_request_id_to_the_assigned_job_id(self, mock_get_async_hook) -> None:
         trigger = DataprocSubmitJobDirectTrigger(
             job=TEST_JOB,
             project_id=TEST_PROJECT_ID,

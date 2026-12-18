@@ -54,7 +54,7 @@ def read_inventory(inv_path: Path):
 @pytest.mark.skipif(
     shutil.which("sphinx-build") is None, reason="sphinx-build not available, skipping docs inventory test"
 )
-def test_docs_inventory_matches_public_api(tmp_path):
+def test_docs_inventory_matches_public_api(tmp_path) -> None:
     """
     Build the HTML docs and compare the generated Sphinx inventory with the public API re-exports.
     """

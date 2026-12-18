@@ -56,15 +56,15 @@ class TestElastiCacheReplicationGroupHook:
     def _create_replication_group(self):
         return self.hook.create_replication_group(config=self.REPLICATION_GROUP_CONFIG)
 
-    def test_conn_not_none(self):
+    def test_conn_not_none(self) -> None:
         assert self.hook.conn is not None
 
-    def test_create_replication_group(self):
+    def test_create_replication_group(self) -> None:
         response = self._create_replication_group()
         assert response["ReplicationGroup"]["ReplicationGroupId"] == self.REPLICATION_GROUP_ID
         assert response["ReplicationGroup"]["Status"] == "creating"
 
-    def test_describe_replication_group(self):
+    def test_describe_replication_group(self) -> None:
         self._create_replication_group()
 
         self.hook.conn.describe_replication_groups.return_value = {
@@ -74,7 +74,7 @@ class TestElastiCacheReplicationGroupHook:
         response = self.hook.describe_replication_group(replication_group_id=self.REPLICATION_GROUP_ID)
         assert response["ReplicationGroups"][0]["ReplicationGroupId"] == self.REPLICATION_GROUP_ID
 
-    def test_get_replication_group_status(self):
+    def test_get_replication_group_status(self) -> None:
         self._create_replication_group()
 
         self.hook.conn.describe_replication_groups.return_value = {
@@ -84,7 +84,7 @@ class TestElastiCacheReplicationGroupHook:
         response = self.hook.get_replication_group_status(replication_group_id=self.REPLICATION_GROUP_ID)
         assert response in self.VALID_STATES
 
-    def test_is_replication_group_available(self):
+    def test_is_replication_group_available(self) -> None:
         self._create_replication_group()
 
         self.hook.conn.describe_replication_groups.return_value = {
@@ -95,7 +95,7 @@ class TestElastiCacheReplicationGroupHook:
         assert response in (True, False)
 
     @mock.patch("time.sleep", return_value=None)
-    def test_wait_for_availability(self, time_mock):
+    def test_wait_for_availability(self, time_mock) -> None:
         self._create_replication_group()
 
         # Test non availability
@@ -122,7 +122,7 @@ class TestElastiCacheReplicationGroupHook:
         )
         assert response is True
 
-    def test_delete_replication_group(self):
+    def test_delete_replication_group(self) -> None:
         self._create_replication_group()
 
         self.hook.conn.delete_replication_group.return_value = {
@@ -162,7 +162,7 @@ class TestElastiCacheReplicationGroupHook:
         ]
 
     @mock.patch("time.sleep", return_value=None)
-    def test_wait_for_deletion(self, time_mock):
+    def test_wait_for_deletion(self, time_mock) -> None:
         self._create_replication_group()
 
         self.hook.conn.describe_replication_groups.side_effect = self._mock_describe_side_effect()
@@ -182,7 +182,7 @@ class TestElastiCacheReplicationGroupHook:
         assert response["ReplicationGroup"]["ReplicationGroupId"] == self.REPLICATION_GROUP_ID
         assert deleted is True
 
-    def test_ensure_delete_replication_group_success(self):
+    def test_ensure_delete_replication_group_success(self) -> None:
         self._create_replication_group()
 
         self.hook.conn.describe_replication_groups.side_effect = self._mock_describe_side_effect()
@@ -197,7 +197,7 @@ class TestElastiCacheReplicationGroupHook:
 
         assert response["ReplicationGroup"]["ReplicationGroupId"] == self.REPLICATION_GROUP_ID
 
-    def test_ensure_delete_replication_group_failure(self):
+    def test_ensure_delete_replication_group_failure(self) -> None:
         self._create_replication_group()
 
         self.hook.conn.describe_replication_groups.side_effect = self._mock_describe_side_effect()

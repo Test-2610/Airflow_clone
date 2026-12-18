@@ -39,7 +39,7 @@ from airflow.providers.anthropic.exceptions import (
         AnthropicSessionBudgetExceeded,
     ],
 )
-def test_provider_errors_share_base_and_are_not_airflow_exceptions(exc):
+def test_provider_errors_share_base_and_are_not_airflow_exceptions(exc) -> None:
     # Every provider error is catchable via the AnthropicError base and is deliberately
     # NOT an AirflowException subclass (the no-new-AirflowException direction).
     assert issubclass(exc, AnthropicError)

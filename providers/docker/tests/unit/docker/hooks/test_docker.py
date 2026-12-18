@@ -56,14 +56,14 @@ def hook_kwargs():
     }
 
 
-def test_no_connection_during_initialisation(hook_conn, docker_api_client_patcher, hook_kwargs):
+def test_no_connection_during_initialisation(hook_conn, docker_api_client_patcher, hook_kwargs) -> None:
     """Hook shouldn't create client during initialisation and retrieve Airflow connection."""
     DockerHook(**hook_kwargs)
     hook_conn.assert_not_called()
     docker_api_client_patcher.assert_not_called()
 
 
-def test_init_fails_when_no_base_url_given(hook_kwargs):
+def test_init_fails_when_no_base_url_given(hook_kwargs) -> None:
     """Test mandatory `base_url` Hook argument."""
     hook_kwargs.pop("base_url")
     with pytest.raises(AirflowException, match=r"URL to the Docker server not provided\."):
@@ -74,7 +74,7 @@ def test_init_fails_when_no_base_url_given(hook_kwargs):
 @pytest.mark.parametrize(
     "tls_config", [pytest.param(True, id="bool"), pytest.param(TLSConfig(), id="TLSConfig-object")]
 )
-def test_init_warn_on_non_https_host_with_enabled_tls(base_url, tls_config, hook_kwargs, caplog):
+def test_init_warn_on_non_https_host_with_enabled_tls(base_url, tls_config, hook_kwargs, caplog) -> None:
     """Test warning if user specified tls but use non-https scheme."""
     caplog.set_level(logging.WARNING, logger=HOOK_LOGGER_NAME)
     hook_kwargs["base_url"] = base_url
@@ -84,7 +84,7 @@ def test_init_warn_on_non_https_host_with_enabled_tls(base_url, tls_config, hook
 
 
 @pytest.mark.parametrize("hook_attr", ["docker_conn_id", "version", "tls", "timeout"])
-def test_optional_hook_attributes(hook_attr, hook_kwargs):
+def test_optional_hook_attributes(hook_attr, hook_kwargs) -> None:
     """Test if not provided optional arguments than Hook init nop failed."""
     hook_kwargs.pop(hook_attr)
     DockerHook(**hook_kwargs)
@@ -98,7 +98,7 @@ def test_optional_hook_attributes(hook_attr, hook_kwargs):
     ],
     indirect=["hook_conn"],
 )
-def test_create_api_client(conn_id, hook_conn, docker_api_client_patcher, caplog):
+def test_create_api_client(conn_id, hook_conn, docker_api_client_patcher, caplog) -> None:
     """
     Test creation ``docker.APIClient`` from hook arguments.
     Additionally check:
@@ -121,7 +121,7 @@ def test_create_api_client(conn_id, hook_conn, docker_api_client_patcher, caplog
     assert hook.client_created is True
 
 
-def test_failed_create_api_client(docker_api_client_patcher):
+def test_failed_create_api_client(docker_api_client_patcher) -> None:
     """Test failures during creation ``docker.APIClient`` from hook arguments."""
     hook = DockerHook(base_url=TEST_BASE_URL)
     docker_api_client_patcher.side_effect = Exception("Fake Exception")
@@ -180,7 +180,7 @@ def test_failed_create_api_client(docker_api_client_patcher):
     ],
     indirect=["hook_conn"],
 )
-def test_success_login_to_registry(hook_conn, docker_api_client_patcher, expected: dict):
+def test_success_login_to_registry(hook_conn, docker_api_client_patcher, expected: dict) -> None:
     """Test success login to Docker Registry with provided connection."""
     mock_login = mock.MagicMock()
     docker_api_client_patcher.return_value.login = mock_login
@@ -190,7 +190,7 @@ def test_success_login_to_registry(hook_conn, docker_api_client_patcher, expecte
     mock_login.assert_called_once_with(**expected)
 
 
-def test_failed_login_to_registry(hook_conn, docker_api_client_patcher, caplog):
+def test_failed_login_to_registry(hook_conn, docker_api_client_patcher, caplog) -> None:
     """Test error during Docker Registry login."""
     caplog.set_level(logging.ERROR, logger=HOOK_LOGGER_NAME)
     docker_api_client_patcher.return_value.login.side_effect = APIError("Fake Error")
@@ -231,7 +231,7 @@ def test_failed_login_to_registry(hook_conn, docker_api_client_patcher, caplog):
     ],
     indirect=["hook_conn"],
 )
-def test_invalid_conn_parameters(hook_conn, docker_api_client_patcher, ex, error_message):
+def test_invalid_conn_parameters(hook_conn, docker_api_client_patcher, ex, error_message) -> None:
     """Test invalid/missing connection parameters."""
     hook = DockerHook(docker_conn_id=TEST_CONN_ID, base_url=TEST_BASE_URL)
     with pytest.raises(ex, match=error_message):
@@ -247,7 +247,7 @@ def test_invalid_conn_parameters(hook_conn, docker_api_client_patcher, ex, error
         pytest.param({"ca_cert": "foo-bar", "client_cert": "spam-egg"}, id="missing-client-key"),
     ],
 )
-def test_construct_tls_config_missing_certs_args(tls_params: dict):
+def test_construct_tls_config_missing_certs_args(tls_params: dict) -> None:
     """Test that return False on missing cert/keys arguments."""
     assert DockerHook.construct_tls_config(**tls_params) is False
 
@@ -261,7 +261,7 @@ def test_construct_tls_config_missing_certs_args(tls_params: dict):
         None,
     ],
 )
-def test_construct_tls_config(assert_hostname, ssl_version):
+def test_construct_tls_config(assert_hostname, ssl_version) -> None:
     """Test construct ``docker.tls.TLSConfig`` object."""
     tls_params = {"ca_cert": "test-ca", "client_cert": "foo-bar", "client_key": "spam-egg"}
     expected_call_args = {"ca_cert": "test-ca", "client_cert": ("foo-bar", "spam-egg"), "verify": True}
@@ -295,7 +295,7 @@ def test_construct_tls_config(assert_hostname, ssl_version):
 @pytest.mark.parametrize(
     "base_url", [["tcp://foo.bar.spam.egg", "unix:///foo/bar/spam.egg", "unix:///var/run/docker.sock"]]
 )
-def test_connect_to_valid_host(base_url):
+def test_connect_to_valid_host(base_url) -> None:
     """Test connect to valid host from a given list of hosts."""
     hook = DockerHook(base_url=base_url, docker_conn_id=None)
     assert hook.api_client.base_url == "http+docker://localhost"

@@ -139,7 +139,7 @@ def assert_warning(msg: str, warnings):
 
 class TestBigQueryCreateTableOperator:
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = BigQueryCreateTableOperator(
             task_id=TASK_ID,
             dataset_id=TEST_DATASET,
@@ -162,7 +162,7 @@ class TestBigQueryCreateTableOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_create_view(self, mock_hook):
+    def test_create_view(self, mock_hook) -> None:
         body = {
             "tableReference": {
                 "tableId": TEST_TABLE_ID,
@@ -181,7 +181,7 @@ class TestBigQueryCreateTableOperator:
         operator.execute(context=MagicMock())
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_create_materialized_view(self, mock_hook):
+    def test_create_materialized_view(self, mock_hook) -> None:
         body = {
             "tableReference": {
                 "tableId": TEST_TABLE_ID,
@@ -212,7 +212,7 @@ class TestBigQueryCreateTableOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_create_clustered_table(self, mock_hook):
+    def test_create_clustered_table(self, mock_hook) -> None:
         schema_fields = [
             {"name": "emp_name", "type": "STRING", "mode": "REQUIRED"},
             {"name": "date_hired", "type": "DATE", "mode": "REQUIRED"},
@@ -294,7 +294,7 @@ class TestBigQueryCreateTableOperator:
                 assert log_msg in caplog.text
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_get_openlineage_facets_on_complete(self, mock_hook):
+    def test_get_openlineage_facets_on_complete(self, mock_hook) -> None:
         schema_fields = [
             {"name": "field1", "type": "STRING", "description": "field1 description"},
             {"name": "field2", "type": "INTEGER"},
@@ -350,7 +350,7 @@ class TestBigQueryCreateTableOperator:
 
 class TestBigQueryDeleteDatasetOperator:
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = BigQueryDeleteDatasetOperator(
             task_id=TASK_ID,
             dataset_id=TEST_DATASET,
@@ -366,7 +366,7 @@ class TestBigQueryDeleteDatasetOperator:
 
 class TestBigQueryCreateEmptyDatasetOperator:
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = BigQueryCreateEmptyDatasetOperator(
             task_id=TASK_ID,
             dataset_id=TEST_DATASET,
@@ -419,7 +419,7 @@ class TestBigQueryCreateEmptyDatasetOperator:
 
 class TestBigQueryGetDatasetOperator:
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = BigQueryGetDatasetOperator(
             task_id=TASK_ID, dataset_id=TEST_DATASET, project_id=TEST_GCP_PROJECT_ID
         )
@@ -432,7 +432,7 @@ class TestBigQueryGetDatasetOperator:
 
 class TestBigQueryUpdateTableOperator:
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         table_resource = {"friendlyName": "Test TB"}
         operator = BigQueryUpdateTableOperator(
             table_resource=table_resource,
@@ -452,7 +452,7 @@ class TestBigQueryUpdateTableOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_get_openlineage_facets_on_complete(self, mock_hook):
+    def test_get_openlineage_facets_on_complete(self, mock_hook) -> None:
         table_resource = {
             "tableReference": {
                 "projectId": TEST_GCP_PROJECT_ID,
@@ -497,7 +497,7 @@ class TestBigQueryUpdateTableOperator:
 
 class TestBigQueryUpdateTableSchemaOperator:
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         schema_field_updates = [
             {
                 "name": "emp_name",
@@ -531,7 +531,7 @@ class TestBigQueryUpdateTableSchemaOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_get_openlineage_facets_on_complete(self, mock_hook):
+    def test_get_openlineage_facets_on_complete(self, mock_hook) -> None:
         table_resource = {
             "tableReference": {
                 "projectId": TEST_GCP_PROJECT_ID,
@@ -583,7 +583,7 @@ class TestBigQueryUpdateTableSchemaOperator:
             "documentation": DocumentationDatasetFacet(description="Table description."),
         }
 
-    def test_get_openlineage_facets_on_complete_when_table_is_none(self):
+    def test_get_openlineage_facets_on_complete_when_table_is_none(self) -> None:
         operator = BigQueryUpdateTableSchemaOperator(
             schema_fields_updates=[],
             include_policy_tags=False,
@@ -604,7 +604,7 @@ class TestBigQueryUpdateTableSchemaOperator:
 
 class TestBigQueryUpdateDatasetOperator:
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         dataset_resource = {"friendlyName": "Test DS"}
         operator = BigQueryUpdateDatasetOperator(
             dataset_resource=dataset_resource,
@@ -625,7 +625,7 @@ class TestBigQueryUpdateDatasetOperator:
 class TestBigQueryGetDataOperator:
     @pytest.mark.parametrize("as_dict", [True, False])
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute__table(self, mock_hook, as_dict):
+    def test_execute__table(self, mock_hook, as_dict) -> None:
         max_results = 100
         selected_fields = "DATE"
         operator = BigQueryGetDataOperator(
@@ -653,7 +653,7 @@ class TestBigQueryGetDataOperator:
 
     @pytest.mark.parametrize("as_dict", [True, False])
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute__job_id(self, mock_hook, as_dict):
+    def test_execute__job_id(self, mock_hook, as_dict) -> None:
         max_results = 100
         selected_fields = "DATE"
         operator = BigQueryGetDataOperator(
@@ -676,7 +676,7 @@ class TestBigQueryGetDataOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute__job_id_table_id_mutual_exclusive_exception(self, _):
+    def test_execute__job_id_table_id_mutual_exclusive_exception(self, _) -> None:
         max_results = 100
         selected_fields = "DATE"
         operator = BigQueryGetDataOperator(
@@ -694,7 +694,7 @@ class TestBigQueryGetDataOperator:
             operator.execute(None)
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_generate_query__with_table_project_id(self, mock_hook):
+    def test_generate_query__with_table_project_id(self, mock_hook) -> None:
         operator = BigQueryGetDataOperator(
             gcp_conn_id=GCP_CONN_ID,
             task_id=TASK_ID,
@@ -710,7 +710,7 @@ class TestBigQueryGetDataOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_generate_query__without_table_project_id(self, mock_hook):
+    def test_generate_query__without_table_project_id(self, mock_hook) -> None:
         hook_project_id = mock_hook.project_id
         operator = BigQueryGetDataOperator(
             gcp_conn_id=GCP_CONN_ID,
@@ -727,7 +727,7 @@ class TestBigQueryGetDataOperator:
 
     @pytest.mark.db_test
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_bigquery_get_data_operator_async_with_selected_fields(self, mock_hook):
+    def test_bigquery_get_data_operator_async_with_selected_fields(self, mock_hook) -> None:
         """
         Asserts that a task is deferred and a BigQuerygetDataTrigger will be fired
         when the BigQueryGetDataOperator is executed with deferrable=True.
@@ -753,7 +753,7 @@ class TestBigQueryGetDataOperator:
     @pytest.mark.db_test
     @pytest.mark.parametrize("as_dict", [True, False])
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_bigquery_get_data_operator_async_without_selected_fields(self, mock_hook, as_dict):
+    def test_bigquery_get_data_operator_async_without_selected_fields(self, mock_hook, as_dict) -> None:
         """
         Asserts that a task is deferred and a BigQueryGetDataTrigger will be fired
         when the BigQueryGetDataOperator is executed with deferrable=True.
@@ -777,7 +777,7 @@ class TestBigQueryGetDataOperator:
         )
 
     @pytest.mark.parametrize("as_dict", [True, False])
-    def test_bigquery_get_data_operator_execute_failure(self, as_dict):
+    def test_bigquery_get_data_operator_execute_failure(self, as_dict) -> None:
         """Tests that an AirflowException is raised in case of error event"""
 
         operator = BigQueryGetDataOperator(
@@ -797,7 +797,7 @@ class TestBigQueryGetDataOperator:
             )
 
     @pytest.mark.parametrize("as_dict", [True, False])
-    def test_bigquery_get_data_op_execute_complete_with_records(self, as_dict):
+    def test_bigquery_get_data_op_execute_complete_with_records(self, as_dict) -> None:
         """Asserts that exception is raised with correct expected exception message"""
 
         operator = BigQueryGetDataOperator(
@@ -818,7 +818,7 @@ class TestBigQueryGetDataOperator:
     @pytest.mark.parametrize("as_dict", [True, False])
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryJob")
-    def test_encryption_configuration(self, mock_job, mock_hook, as_dict):
+    def test_encryption_configuration(self, mock_job, mock_hook, as_dict) -> None:
         encryption_configuration = {
             "kmsKeyName": "projects/PROJECT/locations/LOCATION/keyRings/KEY_RING/cryptoKeys/KEY",
         }
@@ -861,7 +861,7 @@ class TestBigQueryGetDataOperator:
 
 class TestBigQueryTableDeleteOperator:
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         ignore_if_missing = True
         deletion_dataset_table = f"{TEST_DATASET}.{TEST_TABLE_ID}"
 
@@ -877,7 +877,7 @@ class TestBigQueryTableDeleteOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_get_openlineage_facets_on_complete(self, mock_hook):
+    def test_get_openlineage_facets_on_complete(self, mock_hook) -> None:
         mock_hook.return_value.project_id = "default_project_id"
         operator = BigQueryDeleteTableOperator(
             task_id=TASK_ID,
@@ -906,7 +906,7 @@ class TestBigQueryTableDeleteOperator:
 
 class TestBigQueryGetDatasetTablesOperator:
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = BigQueryGetDatasetTablesOperator(
             task_id=TASK_ID, dataset_id=TEST_DATASET, project_id=TEST_GCP_PROJECT_ID, max_results=2
         )
@@ -973,7 +973,7 @@ class TestBigQueryCheckOperators:
         ),
     ],
 )
-def test_other_implicit_legacy_sql_default_warns(operator_class, kwargs):
+def test_other_implicit_legacy_sql_default_warns(operator_class, kwargs) -> None:
     with pytest.warns(
         AirflowProviderDeprecationWarning,
         match="The default value of `use_legacy_sql` is deprecated",
@@ -983,7 +983,7 @@ def test_other_implicit_legacy_sql_default_warns(operator_class, kwargs):
 
 class TestBigQueryUpsertTableOperator:
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = BigQueryUpsertTableOperator(
             task_id=TASK_ID,
             dataset_id=TEST_DATASET,
@@ -997,7 +997,7 @@ class TestBigQueryUpsertTableOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_get_openlineage_facets_on_complete(self, mock_hook):
+    def test_get_openlineage_facets_on_complete(self, mock_hook) -> None:
         table_resource = {
             "tableReference": {
                 "projectId": TEST_GCP_PROJECT_ID,
@@ -1155,7 +1155,7 @@ class TestBigQueryInsertJobOperator:
             )
             assert op.location == configured_location
 
-    def test_init_does_not_snapshot_templated_job_id(self):
+    def test_init_does_not_snapshot_templated_job_id(self) -> None:
         op = BigQueryInsertJobOperator(
             task_id="insert_query_job",
             configuration={"query": {"query": "SELECT 1", "useLegacySql": False}},
@@ -1166,7 +1166,7 @@ class TestBigQueryInsertJobOperator:
         assert op._configured_job_id is None
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute_query_success(self, mock_hook):
+    def test_execute_query_success(self, mock_hook) -> None:
         job_id = "123456"
         hash_ = "hash"
         real_job_id = f"{job_id}_{hash_}"
@@ -1206,7 +1206,7 @@ class TestBigQueryInsertJobOperator:
         assert result == real_job_id
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute_pushes_deprecated_job_id_path_xcom(self, mock_hook):
+    def test_execute_pushes_deprecated_job_id_path_xcom(self, mock_hook) -> None:
         job_id = "123456"
         real_job_id = f"{job_id}_hash"
 
@@ -1234,7 +1234,7 @@ class TestBigQueryInsertJobOperator:
             op.execute(context=MagicMock())
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute_copy_success(self, mock_hook):
+    def test_execute_copy_success(self, mock_hook) -> None:
         job_id = "123456"
         hash_ = "hash"
         real_job_id = f"{job_id}_{hash_}"
@@ -1279,7 +1279,7 @@ class TestBigQueryInsertJobOperator:
         assert result == real_job_id
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_on_kill(self, mock_hook):
+    def test_on_kill(self, mock_hook) -> None:
         job_id = "123456"
         hash_ = "hash"
         real_job_id = f"{job_id}_{hash_}"
@@ -1317,7 +1317,7 @@ class TestBigQueryInsertJobOperator:
             project_id=TEST_GCP_PROJECT_ID,
         )
 
-    def test_on_kill_before_execute(self):
+    def test_on_kill_before_execute(self) -> None:
         op = BigQueryInsertJobOperator(
             task_id="insert_query_job",
             configuration={"query": {"query": "SELECT * FROM any", "useLegacySql": False}},
@@ -1331,7 +1331,7 @@ class TestBigQueryInsertJobOperator:
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryJob")
-    def test_on_kill_after_execution_timeout(self, mock_job, mock_hook):
+    def test_on_kill_after_execution_timeout(self, mock_job, mock_hook) -> None:
         job_id = "123456"
         hash_ = "hash"
         real_job_id = f"{job_id}_{hash_}"
@@ -1372,7 +1372,7 @@ class TestBigQueryInsertJobOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute_failure(self, mock_hook):
+    def test_execute_failure(self, mock_hook) -> None:
         job_id = "123456"
         hash_ = "hash"
         real_job_id = f"{job_id}_{hash_}"
@@ -1400,7 +1400,7 @@ class TestBigQueryInsertJobOperator:
             op.execute(context=MagicMock())
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute_reattach(self, mock_hook):
+    def test_execute_reattach(self, mock_hook) -> None:
         job_id = "123456"
         hash_ = "hash"
         real_job_id = f"{job_id}_{hash_}"
@@ -1449,7 +1449,7 @@ class TestBigQueryInsertJobOperator:
         assert result == real_job_id
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute_reattach_to_done_state(self, mock_hook):
+    def test_execute_reattach_to_done_state(self, mock_hook) -> None:
         job_id = "123456"
         hash_ = "hash"
         real_job_id = f"{job_id}_{hash_}"
@@ -1485,7 +1485,7 @@ class TestBigQueryInsertJobOperator:
             op.execute(context=MagicMock())
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute_force_rerun(self, mock_hook):
+    def test_execute_force_rerun(self, mock_hook) -> None:
         job_id = "123456"
         hash_ = "hash"
         real_job_id = f"{job_id}_{hash_}"
@@ -1529,7 +1529,7 @@ class TestBigQueryInsertJobOperator:
         assert result == real_job_id
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute_no_force_rerun(self, mock_hook):
+    def test_execute_no_force_rerun(self, mock_hook) -> None:
         job_id = "123456"
         hash_ = "hash"
         real_job_id = f"{job_id}_{hash_}"
@@ -1631,7 +1631,7 @@ class TestBigQueryInsertJobOperator:
 
     @pytest.mark.db_test
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_bigquery_insert_job_operator_async(self, mock_hook):
+    def test_bigquery_insert_job_operator_async(self, mock_hook) -> None:
         """
         Asserts that a task is deferred and a BigQueryInsertJobTrigger will be fired
         when the BigQueryInsertJobOperator is executed with deferrable=True.
@@ -1700,7 +1700,7 @@ class TestBigQueryInsertJobOperator:
 
         assert exc.value.trigger.project_id == TEST_GCP_PROJECT_ID
 
-    def test_bigquery_insert_job_operator_execute_failure(self):
+    def test_bigquery_insert_job_operator_execute_failure(self) -> None:
         """Tests that an AirflowException is raised in case of error event"""
         configuration = {
             "query": {
@@ -1725,7 +1725,7 @@ class TestBigQueryInsertJobOperator:
             )
 
     @pytest.mark.db_test
-    def test_bigquery_insert_job_operator_execute_complete(self):
+    def test_bigquery_insert_job_operator_execute_complete(self) -> None:
         """Asserts that logging occurs as expected"""
         configuration = {
             "query": {
@@ -1752,7 +1752,7 @@ class TestBigQueryInsertJobOperator:
             "%s completed with response %s ", "insert_query_job", "Job completed"
         )
 
-    def test_bigquery_insert_job_operator_execute_complete_reassigns_job_id(self):
+    def test_bigquery_insert_job_operator_execute_complete_reassigns_job_id(self) -> None:
         """Assert that we use job_id from event after deferral."""
         configuration = {
             "query": {
@@ -1780,7 +1780,7 @@ class TestBigQueryInsertJobOperator:
 
     @pytest.mark.db_test
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_bigquery_insert_job_operator_with_job_id_generate(self, mock_hook):
+    def test_bigquery_insert_job_operator_with_job_id_generate(self, mock_hook) -> None:
         job_id = "123456"
         hash_ = "hash"
         real_job_id = f"{job_id}_{hash_}"
@@ -1826,7 +1826,7 @@ class TestBigQueryInsertJobOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute_generate_job_id_with_ti_try_number(self, mock_hook):
+    def test_execute_generate_job_id_with_ti_try_number(self, mock_hook) -> None:
         configuration = {
             "query": {
                 "query": "SELECT * FROM any",
@@ -1868,7 +1868,7 @@ class TestBigQueryInsertJobOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute_conflict_429_retry_resubmits_job(self, mock_hook):
+    def test_execute_conflict_429_retry_resubmits_job(self, mock_hook) -> None:
         """
         Tests that if a Conflict occurs and the retrieved job failed with a 429 error,
         a new job_id is generated and the job is resubmitted.
@@ -1946,7 +1946,7 @@ class TestBigQueryInsertJobOperator:
         assert result == second_job_id
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute_openlineage_events(self, mock_hook):
+    def test_execute_openlineage_events(self, mock_hook) -> None:
         job_id = "123456"
         hash_ = "hash"
         real_job_id = f"{job_id}_{hash_}"
@@ -2001,7 +2001,7 @@ class TestBigQueryInsertJobOperator:
         assert lineage.job_facets == {"sql": SQLJobFacet(query="SELECT * FROM test_table")}
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute_fails_openlineage_events(self, mock_hook):
+    def test_execute_fails_openlineage_events(self, mock_hook) -> None:
         job_id = "1234"
 
         configuration = {
@@ -2030,7 +2030,7 @@ class TestBigQueryInsertJobOperator:
 
     @pytest.mark.db_test
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute_force_rerun_async(self, mock_hook):
+    def test_execute_force_rerun_async(self, mock_hook) -> None:
         job_id = "123456"
         hash_ = "hash"
         real_job_id = f"{job_id}_{hash_}"
@@ -2080,7 +2080,7 @@ class TestBigQueryInsertJobOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute_adds_to_existing_labels(self, mock_hook):
+    def test_execute_adds_to_existing_labels(self, mock_hook) -> None:
         job_id = "123456"
         hash_ = "hash"
         real_job_id = f"{job_id}_{hash_}"
@@ -2113,7 +2113,7 @@ class TestBigQueryInsertJobOperator:
         }
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute_respects_explicit_no_labels(self, mock_hook):
+    def test_execute_respects_explicit_no_labels(self, mock_hook) -> None:
         job_id = "123456"
         hash_ = "hash"
         real_job_id = f"{job_id}_{hash_}"
@@ -2143,7 +2143,7 @@ class TestBigQueryInsertJobOperator:
         assert configuration["labels"] is None
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute_inherits_labels_from_connection(self, mock_hook):
+    def test_execute_inherits_labels_from_connection(self, mock_hook) -> None:
         job_id = "123456"
         hash_ = "hash"
         real_job_id = f"{job_id}_{hash_}"
@@ -2173,7 +2173,7 @@ class TestBigQueryInsertJobOperator:
         assert configuration["labels"]["airflow-env"] == "test-env-2"
         assert configuration["labels"]["airflow-task"] == "insert_query_job"
 
-    def test_add_job_labels_merges_connection_labels(self):
+    def test_add_job_labels_merges_connection_labels(self) -> None:
         configuration = {
             "query": {
                 "query": "SELECT * FROM any",
@@ -2194,7 +2194,7 @@ class TestBigQueryInsertJobOperator:
         assert configuration["labels"]["manual-label"] == "manual-value"
         assert configuration["labels"]["airflow-task"] == "insert_query_job"
 
-    def test_task_label_too_big(self):
+    def test_task_label_too_big(self) -> None:
         configuration = {
             "query": {
                 "query": "SELECT * FROM any",
@@ -2211,7 +2211,7 @@ class TestBigQueryInsertJobOperator:
         assert "labels" not in configuration
 
     @pytest.mark.db_test
-    def test_dag_label_too_big(self, dag_maker):
+    def test_dag_label_too_big(self, dag_maker) -> None:
         configuration = {
             "query": {
                 "query": "SELECT * FROM any",
@@ -2229,7 +2229,7 @@ class TestBigQueryInsertJobOperator:
         assert "labels" not in configuration
 
     @pytest.mark.db_test
-    def test_labels_lowercase(self, dag_maker):
+    def test_labels_lowercase(self, dag_maker) -> None:
         configuration = {
             "query": {
                 "query": "SELECT * FROM any",
@@ -2248,7 +2248,7 @@ class TestBigQueryInsertJobOperator:
         assert configuration["labels"]["airflow-task"] == "yelling_task_id"
 
     @pytest.mark.db_test
-    def test_labels_starting_with_numbers(self, dag_maker):
+    def test_labels_starting_with_numbers(self, dag_maker) -> None:
         configuration = {
             "query": {
                 "query": "SELECT * FROM any",
@@ -2267,7 +2267,7 @@ class TestBigQueryInsertJobOperator:
         assert configuration["labels"]["airflow-task"] == "123_task"
 
     @pytest.mark.db_test
-    def test_labels_starting_with_underscore(self, dag_maker):
+    def test_labels_starting_with_underscore(self, dag_maker) -> None:
         configuration = {
             "query": {
                 "query": "SELECT * FROM any",
@@ -2287,7 +2287,7 @@ class TestBigQueryInsertJobOperator:
         assert configuration["labels"]["airflow-task"] == "_task_starting_with_underscore"
 
     @pytest.mark.db_test
-    def test_labels_starting_with_hyphen(self, dag_maker):
+    def test_labels_starting_with_hyphen(self, dag_maker) -> None:
         configuration = {
             "query": {
                 "query": "SELECT * FROM any",
@@ -2306,7 +2306,7 @@ class TestBigQueryInsertJobOperator:
         assert configuration["labels"]["airflow-dag"] == "-dag-starting-with-hyphen"
         assert configuration["labels"]["airflow-task"] == "-task-starting-with-hyphen"
 
-    def test_labels_invalid_names(self, dag_maker):
+    def test_labels_invalid_names(self, dag_maker) -> None:
         configuration = {
             "query": {
                 "query": "SELECT * FROM any",
@@ -2323,7 +2323,7 @@ class TestBigQueryInsertJobOperator:
         assert "labels" not in configuration
 
     @pytest.mark.db_test
-    def test_labels_replace_dots_with_hyphens(self, dag_maker):
+    def test_labels_replace_dots_with_hyphens(self, dag_maker) -> None:
         configuration = {
             "query": {
                 "query": "SELECT * FROM any",
@@ -2356,7 +2356,7 @@ class TestBigQueryInsertJobOperator:
         assert configuration["labels"]["airflow-task"] == "task_group-task_name"
 
     @pytest.mark.db_test
-    def test_labels_with_task_group_prefix_group_id(self, dag_maker):
+    def test_labels_with_task_group_prefix_group_id(self, dag_maker) -> None:
         configuration = {
             "query": {
                 "query": "SELECT * FROM any",
@@ -2389,7 +2389,7 @@ class TestBigQueryInsertJobOperator:
         assert configuration["labels"]["airflow-dag"] == "dag_with_taskgroup_prefix_group_id_false_with_dots"
         assert configuration["labels"]["airflow-task"] == "task-name-with-dots"
 
-    def test_handle_job_error_raises_on_error_result_or_error(self, caplog):
+    def test_handle_job_error_raises_on_error_result_or_error(self, caplog) -> None:
         caplog.set_level(logging.ERROR)
         configuration = {
             "query": {
@@ -2632,7 +2632,7 @@ class TestBigQueryInsertJobOperatorDurable:
         mock_hook.return_value.insert_job.assert_called_once()
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_reconnects_to_running_job_without_resubmitting(self, mock_hook):
+    def test_reconnects_to_running_job_without_resubmitting(self, mock_hook) -> None:
         op = self._make_operator()
         job = MagicMock(state="RUNNING", job_id="stored-job-id", error_result=False)
         job.result.side_effect = lambda **_: setattr(job, "state", "DONE")
@@ -2649,7 +2649,7 @@ class TestBigQueryInsertJobOperatorDurable:
         assert result == "stored-job-id"
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_reconnect_wins_over_force_rerun_default(self, mock_hook):
+    def test_reconnect_wins_over_force_rerun_default(self, mock_hook) -> None:
         """Headline behavior: force_rerun=True (the operator default) no longer defeats
         reattach, since a retry reconnects via the persisted id instead of recomputing a
         fresh uuid-based id that would never match the original."""
@@ -2667,7 +2667,7 @@ class TestBigQueryInsertJobOperatorDurable:
         assert result == "stored-job-id"
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_already_succeeded_returns_result_without_polling(self, mock_hook):
+    def test_already_succeeded_returns_result_without_polling(self, mock_hook) -> None:
         op = self._make_operator()
         job = MagicMock(state="DONE", job_id="stored-job-id", error_result=False)
         mock_hook.return_value.get_job.return_value = job
@@ -2681,7 +2681,7 @@ class TestBigQueryInsertJobOperatorDurable:
         assert result == "stored-job-id"
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_resubmits_when_stored_job_in_terminal_failure(self, mock_hook):
+    def test_resubmits_when_stored_job_in_terminal_failure(self, mock_hook) -> None:
         op = self._make_operator()
         failed_job = MagicMock(state="DONE", job_id="stored-job-id", error_result="boom")
         mock_hook.return_value.get_job.return_value = failed_job
@@ -2702,7 +2702,7 @@ class TestBigQueryInsertJobOperatorDurable:
         assert result == "new-job-id"
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_resubmit_computes_id_from_configured_job_id_not_stale_stored_id(self, mock_hook):
+    def test_resubmit_computes_id_from_configured_job_id_not_stale_stored_id(self, mock_hook) -> None:
         """Regression test: get_job_status persists the stored (failed) job's id onto
         self.job_id before terminal_resubmit falls through to submit_job. submit_job must
         still compute the new id from the user's originally configured job_id, not from
@@ -2731,7 +2731,7 @@ class TestBigQueryInsertJobOperatorDurable:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_configured_job_id_uses_rendered_template_not_raw_jinja(self, mock_hook):
+    def test_configured_job_id_uses_rendered_template_not_raw_jinja(self, mock_hook) -> None:
         """
         Test to validate that _configured_job_id must be snapshotted after template
         rendering. job_id is a template field, rendering happens between __init__ and
@@ -2761,7 +2761,7 @@ class TestBigQueryInsertJobOperatorDurable:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_resubmits_when_stored_job_not_found(self, mock_hook):
+    def test_resubmits_when_stored_job_not_found(self, mock_hook) -> None:
         op = self._make_operator()
         mock_hook.return_value.get_job.side_effect = NotFound("gone")
         mock_hook.return_value.generate_job_id.return_value = "new-job-id"
@@ -2781,7 +2781,7 @@ class TestBigQueryInsertJobOperatorDurable:
         assert result == "new-job-id"
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_durable_false_never_touches_task_state_store(self, mock_hook):
+    def test_durable_false_never_touches_task_state_store(self, mock_hook) -> None:
         op = self._make_operator(durable=False)
         mock_hook.return_value.generate_job_id.return_value = "generated-job-id"
         mock_hook.return_value.insert_job.return_value = MagicMock(
@@ -2796,7 +2796,7 @@ class TestBigQueryInsertJobOperatorDurable:
         assert get_non_reserved_task_state_writes(task_store) == []
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_deferrable_unaffected_by_durable(self, mock_hook):
+    def test_deferrable_unaffected_by_durable(self, mock_hook) -> None:
         op = self._make_operator(deferrable=True)
         mock_hook.return_value.generate_job_id.return_value = "generated-job-id"
         running_job = MagicMock(state="RUNNING", job_id="generated-job-id", error_result=False)
@@ -2812,7 +2812,7 @@ class TestBigQueryInsertJobOperatorDurable:
         assert get_non_reserved_task_state_writes(task_store) == []
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_get_job_status_success_when_done_without_error(self, mock_hook):
+    def test_get_job_status_success_when_done_without_error(self, mock_hook) -> None:
         op = self._make_operator()
         op.hook = mock_hook.return_value
         mock_hook.return_value.get_job.return_value = MagicMock(state="DONE", error_result=False)
@@ -2820,7 +2820,7 @@ class TestBigQueryInsertJobOperatorDurable:
         assert op.get_job_status("some-id", context=self._context()) == "success"
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_get_job_status_error_when_done_with_error(self, mock_hook):
+    def test_get_job_status_error_when_done_with_error(self, mock_hook) -> None:
         op = self._make_operator()
         op.hook = mock_hook.return_value
         mock_hook.return_value.get_job.return_value = MagicMock(state="DONE", error_result="boom")
@@ -2828,7 +2828,7 @@ class TestBigQueryInsertJobOperatorDurable:
         assert op.get_job_status("some-id", context=self._context()) == "error"
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_get_job_status_returns_raw_state_when_not_done(self, mock_hook):
+    def test_get_job_status_returns_raw_state_when_not_done(self, mock_hook) -> None:
         op = self._make_operator()
         op.hook = mock_hook.return_value
         mock_hook.return_value.get_job.return_value = MagicMock(state="RUNNING", error_result=False)
@@ -2836,7 +2836,7 @@ class TestBigQueryInsertJobOperatorDurable:
         assert op.get_job_status("some-id", context=self._context()) == "RUNNING"
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_get_job_status_not_found(self, mock_hook):
+    def test_get_job_status_not_found(self, mock_hook) -> None:
         op = self._make_operator()
         op.hook = mock_hook.return_value
         mock_hook.return_value.get_job.side_effect = NotFound("gone")
@@ -2844,7 +2844,7 @@ class TestBigQueryInsertJobOperatorDurable:
         assert op.get_job_status("some-id", context=self._context()) == "not_found"
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_get_job_status_resolves_hook_and_project_id_when_unset(self, mock_hook):
+    def test_get_job_status_resolves_hook_and_project_id_when_unset(self, mock_hook) -> None:
         """Regression test: on reconnect, submit_job never runs, so get_job_status must
         resolve self.hook / self.project_id itself rather than assuming they're set."""
         op = self._make_operator(project_id=None)
@@ -2858,7 +2858,7 @@ class TestBigQueryInsertJobOperatorDurable:
         assert op.hook is not None
         assert op.project_id == "resolved-project"
 
-    def test_is_job_active_and_is_job_succeeded_predicates(self):
+    def test_is_job_active_and_is_job_succeeded_predicates(self) -> None:
         op = self._make_operator()
 
         for status in ("RUNNING", "PENDING"):
@@ -2869,13 +2869,13 @@ class TestBigQueryInsertJobOperatorDurable:
         assert op.is_job_succeeded("success") is True
         assert op.is_job_succeeded("RUNNING") is False
 
-    def test_default_args_durable_reaches_operator(self):
+    def test_default_args_durable_reaches_operator(self) -> None:
         op = self._make_operator(default_args={"durable": False})
         assert op.durable is False
 
 
 class TestBigQueryIntervalCheckOperator:
-    def test_bigquery_interval_check_operator_execute_complete(self):
+    def test_bigquery_interval_check_operator_execute_complete(self) -> None:
         """Asserts that logging occurs as expected"""
 
         operator = BigQueryIntervalCheckOperator(
@@ -2892,7 +2892,7 @@ class TestBigQueryIntervalCheckOperator:
             "%s completed with response %s ", "bq_interval_check_operator_execute_complete", "Job completed"
         )
 
-    def test_bigquery_interval_check_operator_execute_failure(self):
+    def test_bigquery_interval_check_operator_execute_failure(self) -> None:
         """Tests that an AirflowException is raised in case of error event"""
 
         operator = BigQueryIntervalCheckOperator(
@@ -2908,7 +2908,7 @@ class TestBigQueryIntervalCheckOperator:
                 context=None, event={"status": "error", "message": "test failure message"}
             )
 
-    def test_bigquery_interval_check_operator_project_id(self):
+    def test_bigquery_interval_check_operator_project_id(self) -> None:
         operator = BigQueryIntervalCheckOperator(
             task_id="bq_interval_check_operator_project_id",
             table="test_table",
@@ -2921,7 +2921,7 @@ class TestBigQueryIntervalCheckOperator:
 
     @pytest.mark.db_test
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_bigquery_interval_check_operator_async(self, mock_hook):
+    def test_bigquery_interval_check_operator_async(self, mock_hook) -> None:
         """
         Asserts that a task is deferred and a BigQueryIntervalCheckTrigger will be fired
         when the BigQueryIntervalCheckOperator is executed with deferrable=True.
@@ -2949,7 +2949,7 @@ class TestBigQueryIntervalCheckOperator:
 
     @pytest.mark.db_test
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_bigquery_interval_check_operator_with_project_id(self, mock_hook):
+    def test_bigquery_interval_check_operator_with_project_id(self, mock_hook) -> None:
         """
         Test BigQueryIntervalCheckOperator with a specified project_id.
         Ensure that the bq_project_id is passed correctly when submitting the job.
@@ -2983,7 +2983,7 @@ class TestBigQueryIntervalCheckOperator:
 
     @pytest.mark.db_test
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_bigquery_interval_check_operator_without_project_id(self, mock_hook):
+    def test_bigquery_interval_check_operator_without_project_id(self, mock_hook) -> None:
         """
         Test BigQueryIntervalCheckOperator without a specified project_id.
         Ensure that the project_id falls back to the hook.project_id as previously implemented.
@@ -3017,7 +3017,7 @@ class TestBigQueryIntervalCheckOperator:
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryJob")
-    def test_encryption_configuration_deferrable_mode(self, mock_job, mock_hook):
+    def test_encryption_configuration_deferrable_mode(self, mock_job, mock_hook) -> None:
         encryption_configuration = {
             "kmsKeyName": "projects/PROJECT/locations/LOCATION/keyRings/KEY_RING/cryptoKeys/KEY",
         }
@@ -3051,7 +3051,7 @@ class TestBigQueryIntervalCheckOperator:
 
 
 class TestBigQueryCheckOperator:
-    def test_implicit_legacy_sql_default_warns(self):
+    def test_implicit_legacy_sql_default_warns(self) -> None:
         with pytest.warns(
             AirflowProviderDeprecationWarning,
             match="The default value of `use_legacy_sql` is deprecated",
@@ -3091,7 +3091,7 @@ class TestBigQueryCheckOperator:
     @pytest.mark.db_test
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryCheckOperator._validate_records")
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_bigquery_check_operator_query_parameters_passing(self, mock_hook, mock_validate_records):
+    def test_bigquery_check_operator_query_parameters_passing(self, mock_hook, mock_validate_records) -> None:
         job_id = "123456"
         hash_ = "hash"
         real_job_id = f"{job_id}_{hash_}"
@@ -3115,7 +3115,7 @@ class TestBigQueryCheckOperator:
 
     @pytest.mark.db_test
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_bigquery_check_operator_async_finish_with_error_before_deferred(self, mock_hook):
+    def test_bigquery_check_operator_async_finish_with_error_before_deferred(self, mock_hook) -> None:
         job_id = "123456"
         hash_ = "hash"
         real_job_id = f"{job_id}_{hash_}"
@@ -3137,7 +3137,7 @@ class TestBigQueryCheckOperator:
 
     @pytest.mark.db_test
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_bigquery_check_operator_async(self, mock_hook):
+    def test_bigquery_check_operator_async(self, mock_hook) -> None:
         """
         Asserts that a task is deferred and a BigQueryCheckTrigger will be fired
         when the BigQueryCheckOperator is executed with deferrable=True.
@@ -3160,7 +3160,7 @@ class TestBigQueryCheckOperator:
 
         assert isinstance(exc.value.trigger, BigQueryCheckTrigger), "Trigger is not a BigQueryCheckTrigger"
 
-    def test_bigquery_check_operator_execute_failure(self):
+    def test_bigquery_check_operator_execute_failure(self) -> None:
         """Tests that an AirflowException is raised in case of error event"""
 
         operator = BigQueryCheckOperator(
@@ -3175,7 +3175,7 @@ class TestBigQueryCheckOperator:
                 context=None, event={"status": "error", "message": "test failure message"}
             )
 
-    def test_bigquery_check_operator_project_id(self):
+    def test_bigquery_check_operator_project_id(self) -> None:
         operator = BigQueryCheckOperator(
             task_id="bq_check_operator_project_id",
             sql="SELECT * FROM any",
@@ -3185,7 +3185,7 @@ class TestBigQueryCheckOperator:
 
         assert operator.project_id == TEST_JOB_PROJECT_ID
 
-    def test_bigquery_check_op_execute_complete_with_no_records(self):
+    def test_bigquery_check_op_execute_complete_with_no_records(self) -> None:
         """Asserts that exception is raised with correct expected exception message"""
 
         operator = BigQueryCheckOperator(
@@ -3198,7 +3198,7 @@ class TestBigQueryCheckOperator:
         with pytest.raises(AirflowException, match="The following query returned zero rows:"):
             operator.execute_complete(context=None, event={"status": "success", "records": None})
 
-    def test_bigquery_check_op_execute_complete_with_non_boolean_records(self):
+    def test_bigquery_check_op_execute_complete_with_non_boolean_records(self) -> None:
         """Executing a sql which returns a non-boolean value should raise exception"""
 
         test_sql = "SELECT * FROM any"
@@ -3217,7 +3217,7 @@ class TestBigQueryCheckOperator:
 
         assert str(exc.value) == expected_exception_msg
 
-    def test_bigquery_check_operator_execute_complete(self):
+    def test_bigquery_check_operator_execute_complete(self) -> None:
         """Asserts that logging occurs as expected"""
 
         operator = BigQueryCheckOperator(
@@ -3235,7 +3235,7 @@ class TestBigQueryCheckOperator:
 class TestBigQueryValueCheckOperator:
     @pytest.mark.db_test
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_bigquery_value_check_async(self, mock_hook):
+    def test_bigquery_value_check_async(self, mock_hook) -> None:
         """
         Asserts that a task is deferred and a BigQueryValueCheckTrigger will be fired
         when the BigQueryValueCheckOperator with deferrable=True is executed.
@@ -3288,7 +3288,7 @@ class TestBigQueryValueCheckOperator:
 
     @pytest.mark.db_test
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_bigquery_value_check_operator_async_finish_with_error_before_deferred(self, mock_hook):
+    def test_bigquery_value_check_operator_async_finish_with_error_before_deferred(self, mock_hook) -> None:
         job_id = "123456"
         hash_ = "hash"
         real_job_id = f"{job_id}_{hash_}"
@@ -3316,7 +3316,7 @@ class TestBigQueryValueCheckOperator:
             ({"pass_value": "Any"}, "missing keyword argument 'sql'"),
         ],
     )
-    def test_bigquery_value_check_missing_param(self, kwargs, expected):
+    def test_bigquery_value_check_missing_param(self, kwargs, expected) -> None:
         """
         Assert the exception if require param not pass to BigQueryValueCheckOperator with deferrable=True
         """
@@ -3324,7 +3324,7 @@ class TestBigQueryValueCheckOperator:
             BigQueryValueCheckOperator(deferrable=True, **kwargs)
         assert missing_param.value.args[0] == expected
 
-    def test_bigquery_value_check_empty(self):
+    def test_bigquery_value_check_empty(self) -> None:
         """
         Assert the exception if require param not pass to BigQueryValueCheckOperator with deferrable=True
         """
@@ -3336,7 +3336,7 @@ class TestBigQueryValueCheckOperator:
             BigQueryValueCheckOperator(deferrable=True, kwargs={})
         assert missing_param.value.args[0] in (expected, expected1)
 
-    def test_bigquery_value_check_project_id(self):
+    def test_bigquery_value_check_project_id(self) -> None:
         operator = BigQueryValueCheckOperator(
             task_id="check_value",
             sql="SELECT COUNT(*) FROM Any",
@@ -3347,7 +3347,7 @@ class TestBigQueryValueCheckOperator:
 
         assert operator.project_id == TEST_JOB_PROJECT_ID
 
-    def test_bigquery_value_check_operator_execute_complete_success(self):
+    def test_bigquery_value_check_operator_execute_complete_success(self) -> None:
         """Tests response message in case of success event"""
         operator = BigQueryValueCheckOperator(
             task_id="check_value",
@@ -3362,7 +3362,7 @@ class TestBigQueryValueCheckOperator:
             is None
         )
 
-    def test_bigquery_value_check_operator_execute_complete_failure(self):
+    def test_bigquery_value_check_operator_execute_complete_failure(self) -> None:
         """Tests that an AirflowException is raised in case of error event"""
         operator = BigQueryValueCheckOperator(
             task_id="check_value",
@@ -3379,7 +3379,7 @@ class TestBigQueryValueCheckOperator:
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryJob")
-    def test_encryption_configuration_deferrable_mode(self, mock_job, mock_hook):
+    def test_encryption_configuration_deferrable_mode(self, mock_job, mock_hook) -> None:
         encryption_configuration = {
             "kmsKeyName": "projects/PROJECT/locations/LOCATION/keyRings/KEY_RING/cryptoKeys/KEY",
         }
@@ -3534,7 +3534,7 @@ class TestBigQueryColumnCheckOperator:
 class TestBigQueryTableCheckOperator:
     @mock.patch("airflow.providers.google.cloud.operators.bigquery._BigQueryHookWithFlexibleProjectId")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryJob")
-    def test_encryption_configuration(self, mock_job, mock_hook):
+    def test_encryption_configuration(self, mock_job, mock_hook) -> None:
         encryption_configuration = {
             "kmsKeyName": "projects/PROJECT/locations/LOCATION/keyRings/KEY_RING/cryptoKeys/KEY",
         }
@@ -3595,7 +3595,7 @@ TEST_ROUTINE_RESOURCE = {
 
 class TestBigQueryCreateRoutineOperator:
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute_with_resource(self, mock_hook):
+    def test_execute_with_resource(self, mock_hook) -> None:
         mock_hook.return_value.create_routine.return_value.to_api_repr.return_value = TEST_ROUTINE_RESOURCE
         operator = BigQueryCreateRoutineOperator(
             task_id=TASK_ID,
@@ -3615,7 +3615,7 @@ class TestBigQueryCreateRoutineOperator:
         assert call_kwargs["if_exists"] == "fail"
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute_builds_resource_from_fields(self, mock_hook):
+    def test_execute_builds_resource_from_fields(self, mock_hook) -> None:
         mock_hook.return_value.create_routine.return_value.to_api_repr.return_value = {}
         operator = BigQueryCreateRoutineOperator(
             task_id=TASK_ID,
@@ -3639,7 +3639,7 @@ class TestBigQueryCreateRoutineOperator:
         assert routine_resource["returnType"] == {"typeKind": "INT64"}
         assert call_kwargs["if_exists"] == "replace"
 
-    def test_invalid_if_exists(self):
+    def test_invalid_if_exists(self) -> None:
         with pytest.raises(ValueError, match="must be one of"):
             BigQueryCreateRoutineOperator(
                 task_id=TASK_ID,
@@ -3651,7 +3651,7 @@ class TestBigQueryCreateRoutineOperator:
 
 class TestBigQueryUpdateRoutineOperator:
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         mock_hook.return_value.update_routine.return_value.to_api_repr.return_value = TEST_ROUTINE_RESOURCE
         operator = BigQueryUpdateRoutineOperator(
             task_id=TASK_ID,
@@ -3669,7 +3669,7 @@ class TestBigQueryUpdateRoutineOperator:
         assert call_kwargs["dataset_id"] == TEST_DATASET
         assert call_kwargs["routine_id"] == TEST_ROUTINE_ID
 
-    def test_empty_fields_raises(self):
+    def test_empty_fields_raises(self) -> None:
         with pytest.raises(ValueError, match="non-empty sequence"):
             BigQueryUpdateRoutineOperator(
                 task_id=TASK_ID,
@@ -3682,7 +3682,7 @@ class TestBigQueryUpdateRoutineOperator:
 
 class TestBigQueryDeleteRoutineOperator:
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = BigQueryDeleteRoutineOperator(
             task_id=TASK_ID,
             dataset_id=TEST_DATASET,
@@ -3698,7 +3698,7 @@ class TestBigQueryDeleteRoutineOperator:
         assert call_kwargs["not_found_ok"] is False
 
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute_ignore_if_missing(self, mock_hook):
+    def test_execute_ignore_if_missing(self, mock_hook) -> None:
         operator = BigQueryDeleteRoutineOperator(
             task_id=TASK_ID,
             dataset_id=TEST_DATASET,
@@ -3713,7 +3713,7 @@ class TestBigQueryDeleteRoutineOperator:
 
 class TestBigQueryGetRoutineOperator:
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         mock_hook.return_value.get_routine.return_value.to_api_repr.return_value = TEST_ROUTINE_RESOURCE
         operator = BigQueryGetRoutineOperator(
             task_id=TASK_ID,
@@ -3731,7 +3731,7 @@ class TestBigQueryGetRoutineOperator:
 
 class TestBigQueryListRoutinesOperator:
     @mock.patch("airflow.providers.google.cloud.operators.bigquery.BigQueryHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         first, second = MagicMock(spec=Routine), MagicMock(spec=Routine)
         first.to_api_repr.return_value = {"routineReference": {"routineId": "r1"}}
         second.to_api_repr.return_value = {"routineReference": {"routineId": "r2"}}

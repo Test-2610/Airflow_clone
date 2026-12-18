@@ -28,7 +28,7 @@ from airflow.sdk.definitions._internal.templater import LiteralValue, SandboxedE
 
 
 class TestTemplater:
-    def test_get_template_env(self):
+    def test_get_template_env(self) -> None:
         # Test get_template_env when a Dag is provided
         templater = Templater()
         dag = DAG(dag_id="test_dag", schedule=None, render_template_as_native_obj=True)
@@ -42,12 +42,12 @@ class TestTemplater:
         assert isinstance(env, jinja2.Environment)
         assert env.sandboxed
 
-    def test_prepare_template(self):
+    def test_prepare_template(self) -> None:
         # Test that prepare_template is a no-op
         templater = Templater()
         templater.prepare_template()
 
-    def test_resolve_template_files_logs_exception(self, caplog):
+    def test_resolve_template_files_logs_exception(self, caplog) -> None:
         templater = Templater()
         templater.message = "template_file.txt"
         templater.template_fields = ["message"]
@@ -55,7 +55,7 @@ class TestTemplater:
         templater.resolve_template_files()
         assert "Failed to resolve template field 'message'" in caplog.text
 
-    def test_render_object_storage_path(self):
+    def test_render_object_storage_path(self) -> None:
         templater = Templater()
         path = ObjectStoragePath("s3://bucket/key/{{ ds }}/part")
         context = {"ds": "2006-02-01"}
@@ -63,7 +63,7 @@ class TestTemplater:
         rendered_content = templater._render_object_storage_path(path, context, jinja_env)
         assert rendered_content == ObjectStoragePath("s3://bucket/key/2006-02-01/part")
 
-    def test_render_template(self):
+    def test_render_template(self) -> None:
         context = {"name": "world"}
         templater = Templater()
         templater.message = "Hello {{ name }}"
@@ -72,7 +72,7 @@ class TestTemplater:
         rendered_content = templater.render_template(templater.message, context)
         assert rendered_content == "Hello world"
 
-    def test_not_render_literal_value(self):
+    def test_not_render_literal_value(self) -> None:
         templater = Templater()
         templater.template_ext = []
         context = {}
@@ -82,7 +82,7 @@ class TestTemplater:
 
         assert rendered_content == "Hello {{ name }}"
 
-    def test_render_template_pathlib_path_not_resolved(self):
+    def test_render_template_pathlib_path_not_resolved(self) -> None:
         """Test that pathlib.Path objects are not incorrectly resolved via their resolve() method.
 
         pathlib.Path has a resolve() method for filesystem resolution, which should not be
@@ -102,7 +102,7 @@ class TestTemplater:
         assert rendered == path
         assert isinstance(rendered, pathlib.PurePosixPath)
 
-    def test_not_render_file_literal_value(self):
+    def test_not_render_file_literal_value(self) -> None:
         templater = Templater()
         templater.template_ext = [".txt"]
         context = {}
@@ -112,7 +112,7 @@ class TestTemplater:
 
         assert rendered_content == "template_file.txt"
 
-    def test_do_render_template_fields_basic(self):
+    def test_do_render_template_fields_basic(self) -> None:
         """Test that _do_render_template_fields renders a simple string template field in-place."""
         templater = Templater()
         templater.template_ext = []
@@ -127,7 +127,7 @@ class TestTemplater:
 
         assert parent.greeting == "Hello world"
 
-    def test_do_render_template_fields_multiple_fields(self):
+    def test_do_render_template_fields_multiple_fields(self) -> None:
         """Test rendering multiple template fields at once."""
         templater = Templater()
         templater.template_ext = []
@@ -144,7 +144,7 @@ class TestTemplater:
         assert parent.first == "Hello world"
         assert parent.second == "Date: 2024-01-01"
 
-    def test_do_render_template_fields_callable_value(self):
+    def test_do_render_template_fields_callable_value(self) -> None:
         """Test that callable field values are called with context and jinja_env."""
         templater = Templater()
         templater.template_ext = []
@@ -161,7 +161,7 @@ class TestTemplater:
         callback.assert_called_once_with(context=context, jinja_env=jinja_env)
         assert parent.my_field == "resolved"
 
-    def test_do_render_template_fields_skips_falsy_values(self):
+    def test_do_render_template_fields_skips_falsy_values(self) -> None:
         """Test that falsy field values (empty string, None, 0) are skipped."""
         templater = Templater()
         templater.template_ext = []
@@ -179,7 +179,7 @@ class TestTemplater:
         assert parent.empty_str == ""
         assert parent.none_val is None
 
-    def test_do_render_template_fields_missing_attribute(self):
+    def test_do_render_template_fields_missing_attribute(self) -> None:
         """Test that a missing attribute on parent raises AttributeError."""
         templater = Templater()
         templater.template_ext = []
@@ -196,7 +196,7 @@ class TestTemplater:
         ):
             templater._do_render_template_fields(parent, ["nonexistent"], context, jinja_env, set())
 
-    def test_do_render_template_fields_exception_logged_with_task_id(self, caplog):
+    def test_do_render_template_fields_exception_logged_with_task_id(self, caplog) -> None:
         """Test that rendering errors are logged with task_id when available and re-raised."""
         templater = Templater()
         templater.template_ext = []
@@ -213,7 +213,7 @@ class TestTemplater:
 
         assert "Exception rendering Jinja template for task 'my_task', field 'bad_field'" in caplog.text
 
-    def test_do_render_template_fields_exception_logged_without_task_id(self, caplog):
+    def test_do_render_template_fields_exception_logged_without_task_id(self, caplog) -> None:
         """Test that rendering errors are logged with parent type name when no task_id."""
         templater = Templater()
         templater.template_ext = []
@@ -229,7 +229,7 @@ class TestTemplater:
 
         assert "Exception rendering Jinja template for MagicMock, field 'bad_field'" in caplog.text
 
-    def test_do_render_template_fields_nested_template_fields(self):
+    def test_do_render_template_fields_nested_template_fields(self) -> None:
         """Test rendering nested objects that have their own template_fields."""
         templater = Templater()
         templater.template_ext = []
@@ -248,7 +248,7 @@ class TestTemplater:
 
         assert inner.message == "Hello world"
 
-    def test_do_render_template_fields_seen_oids_prevents_reprocessing(self):
+    def test_do_render_template_fields_seen_oids_prevents_reprocessing(self) -> None:
         """Test that already-seen objects (by id) are not re-rendered."""
         templater = Templater()
         templater.template_ext = []
@@ -269,7 +269,7 @@ class TestTemplater:
         # unrendered string.
         assert parent.greeting == "Hello {{ name }}"
 
-    def test_do_render_template_fields_renders_dict_values(self):
+    def test_do_render_template_fields_renders_dict_values(self) -> None:
         """Test that dict field values have their inner templates rendered."""
         templater = Templater()
         templater.template_ext = []
@@ -284,7 +284,7 @@ class TestTemplater:
 
         assert parent.params == {"key": "rendered"}
 
-    def test_do_render_template_fields_renders_list_values(self):
+    def test_do_render_template_fields_renders_list_values(self) -> None:
         """Test that list field values have their inner templates rendered."""
         templater = Templater()
         templater.template_ext = []
@@ -305,14 +305,14 @@ def env():
     return SandboxedEnvironment(undefined=jinja2.StrictUndefined, cache_size=0)
 
 
-def test_protected_access(env):
+def test_protected_access(env) -> None:
     class Test:
         _protected = 123
 
     assert env.from_string(r"{{ obj._protected }}").render(obj=Test) == "123"
 
 
-def test_private_access(env):
+def test_private_access(env) -> None:
     with pytest.raises(jinja2.exceptions.SecurityError):
         env.from_string(r"{{ func.__code__ }}").render(func=test_private_access)
 
@@ -327,7 +327,7 @@ def test_private_access(env):
         ("ts_nodash_with_tz", "20120724T030452+0000"),
     ),
 )
-def test_filters(env, name, expected):
+def test_filters(env, name, expected) -> None:
     when = datetime(2012, 7, 24, 3, 4, 52, tzinfo=UTC)
     result = env.from_string("{{ date |" + name + " }}").render(date=when)
     assert result == expected

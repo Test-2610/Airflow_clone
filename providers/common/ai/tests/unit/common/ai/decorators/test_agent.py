@@ -56,7 +56,7 @@ def _make_context():
 
 
 class TestAgentDecoratedOperator:
-    def test_custom_operator_name(self):
+    def test_custom_operator_name(self) -> None:
         assert _AgentDecoratedOperator.custom_operator_name == "@task.agent"
 
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
@@ -83,7 +83,7 @@ class TestAgentDecoratedOperator:
         [42, "", "   ", None, b"bytes", bytearray(b"x"), [], ()],
         ids=["non-string", "empty", "whitespace", "none", "bytes", "bytearray", "empty-list", "empty-tuple"],
     )
-    def test_execute_raises_on_invalid_prompt(self, return_value):
+    def test_execute_raises_on_invalid_prompt(self, return_value) -> None:
         """TypeError when the callable returns an unsupported prompt shape."""
         op = _AgentDecoratedOperator(
             task_id="test",
@@ -164,7 +164,7 @@ class TestAgentDecoratedOperator:
         )
 
     @patch("airflow.providers.common.ai.operators.agent.AgentOperator.execute", autospec=True)
-    def test_execute_renders_only_the_returned_prompt(self, mock_execute):
+    def test_execute_renders_only_the_returned_prompt(self, mock_execute) -> None:
         """Fields rendered before execute() are not rendered again; only the returned value is."""
         op = _AgentDecoratedOperator(
             task_id="test",
@@ -183,7 +183,7 @@ class TestAgentDecoratedOperator:
         assert op.toolsets[0].id == "sql-{{ other }}"
 
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
-    def test_execute_passes_toolsets_through(self, mock_hook_cls, make_mock_run_result):
+    def test_execute_passes_toolsets_through(self, mock_hook_cls, make_mock_run_result) -> None:
         """Toolsets passed to the decorator are forwarded to the agent."""
         mock_agent = MagicMock(spec=["run_sync", "instrument"])
         mock_agent.run_sync.return_value = make_mock_run_result("result")
@@ -205,7 +205,7 @@ class TestAgentDecoratedOperator:
         assert isinstance(create_call[1]["capabilities"][1], ToolLoggingCapability)
 
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
-    def test_execute_passes_capabilities_through(self, mock_hook_cls, make_mock_run_result):
+    def test_execute_passes_capabilities_through(self, mock_hook_cls, make_mock_run_result) -> None:
         mock_agent = MagicMock(spec=["run_sync", "instrument"])
         mock_agent.run_sync.return_value = make_mock_run_result("result")
         mock_hook_cls.get_hook.return_value.create_agent.return_value = mock_agent
@@ -225,7 +225,7 @@ class TestAgentDecoratedOperator:
 
     @requires_typed_xcom
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
-    def test_execute_structured_output(self, mock_hook_cls, make_mock_run_result):
+    def test_execute_structured_output(self, mock_hook_cls, make_mock_run_result) -> None:
         """BaseModel output flows through XCom as the Pydantic instance."""
         mock_agent = MagicMock(spec=["run_sync", "instrument"])
         mock_agent.run_sync.return_value = make_mock_run_result(Summary(text="Great results"))
@@ -242,7 +242,7 @@ class TestAgentDecoratedOperator:
         assert isinstance(result, Summary)
         assert result.text == "Great results"
 
-    def test_durable_kwarg_passes_through_to_operator(self):
+    def test_durable_kwarg_passes_through_to_operator(self) -> None:
         """durable=True is forwarded to AgentOperator via **kwargs."""
         op = _AgentDecoratedOperator(
             task_id="test",
@@ -252,7 +252,7 @@ class TestAgentDecoratedOperator:
         )
         assert op.durable is True
 
-    def test_durable_default_is_decided_when_the_task_runs_through_decorator(self):
+    def test_durable_default_is_decided_when_the_task_runs_through_decorator(self) -> None:
         op = _AgentDecoratedOperator(
             task_id="test",
             python_callable=lambda: "prompt",

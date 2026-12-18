@@ -51,7 +51,7 @@ def patch_hook(monkeypatch, aws_region):
     monkeypatch.setattr(BatchWaitersHook, "conn", batch_client)
 
 
-def test_batch_waiters(aws_region):
+def test_batch_waiters(aws_region) -> None:
     assert inspect.isclass(BatchWaitersHook)
     batch_waiters = BatchWaitersHook(region_name=aws_region)
     assert isinstance(batch_waiters, BatchWaitersHook)
@@ -74,7 +74,7 @@ class TestBatchWaiters:
         self.mock_exponential_delay = mock.Mock(return_value=0)
         self.batch_waiters.exponential_delay = self.mock_exponential_delay
 
-    def test_default_config(self):
+    def test_default_config(self) -> None:
         # the default config is used when no custom config is provided
         config = self.batch_waiters.default_config
         assert config == self.batch_waiters.waiter_config
@@ -86,7 +86,7 @@ class TestBatchWaiters:
         waiters = list(sorted(config["waiters"].keys()))
         assert waiters == ["JobComplete", "JobExists", "JobRunning"]
 
-    def test_list_waiters(self):
+    def test_list_waiters(self) -> None:
         # the default config is used when no custom config is provided
         config = self.batch_waiters.waiter_config
 
@@ -95,7 +95,7 @@ class TestBatchWaiters:
         assert waiters == ["JobComplete", "JobExists", "JobRunning"]
         assert waiters == self.batch_waiters.list_waiters()
 
-    def test_waiter_model(self):
+    def test_waiter_model(self) -> None:
         model = self.batch_waiters.waiter_model
         assert isinstance(model, WaiterModel)
 
@@ -119,7 +119,7 @@ class TestBatchWaiters:
         assert waiter.delay == 10
         assert waiter.operation == "DescribeJobs"
 
-    def test_wait_for_job(self):
+    def test_wait_for_job(self) -> None:
         import sys
 
         # mock delay for speedy test
@@ -143,7 +143,7 @@ class TestBatchWaiters:
             assert mock_config.delay == 0
             assert mock_config.max_attempts == sys.maxsize
 
-    def test_wait_for_job_with_cloudwatch_logs(self):
+    def test_wait_for_job_with_cloudwatch_logs(self) -> None:
         # mock delay for speedy test
         mock_jitter = mock.Mock(return_value=0)
         self.batch_waiters.add_jitter = mock_jitter
@@ -177,7 +177,7 @@ class TestBatchWaiters:
             mock_fetcher_stop.assert_called_once()
             mock_fetcher_join.assert_called_once()
 
-    def test_wait_for_job_raises_for_client_error(self):
+    def test_wait_for_job_raises_for_client_error(self) -> None:
         # mock delay for speedy test
         mock_jitter = mock.Mock(return_value=0)
         self.batch_waiters.add_jitter = mock_jitter
@@ -195,7 +195,7 @@ class TestBatchWaiters:
             mock_waiter.wait.assert_called_with(jobs=[self.job_id])
             assert mock_waiter.wait.call_count == 1
 
-    def test_wait_for_job_raises_for_waiter_error(self):
+    def test_wait_for_job_raises_for_waiter_error(self) -> None:
         # mock delay for speedy test
         mock_jitter = mock.Mock(return_value=0)
         self.batch_waiters.add_jitter = mock_jitter
@@ -239,7 +239,7 @@ class TestBatchJobWaiters:
         return {"jobs": [{"jobId": job_id, "status": status}]}
 
     @pytest.mark.parametrize("status", sorted(ALL_STATES))
-    def test_job_exists_waiter_exists(self, status: str):
+    def test_job_exists_waiter_exists(self, status: str) -> None:
         """Test `JobExists` when response return dictionary regardless state."""
         self.mock_describe_jobs.return_value = self.describe_jobs_response(
             job_id="job-exist-success", status=status
@@ -250,7 +250,7 @@ class TestBatchJobWaiters:
         job_exists_waiter.wait(jobs=["job-exist-success"])
         assert self.mock_describe_jobs.called
 
-    def test_job_exists_waiter_missing(self):
+    def test_job_exists_waiter_missing(self) -> None:
         """Test `JobExists` waiter when response return empty dictionary."""
         self.mock_describe_jobs.return_value = {"jobs": []}
 
@@ -262,7 +262,7 @@ class TestBatchJobWaiters:
         assert self.mock_describe_jobs.called
 
     @pytest.mark.parametrize("status", [RUNNING_STATE, SUCCESS_STATE, FAILED_STATE])
-    def test_job_running_waiter_change_to_waited_state(self, status):
+    def test_job_running_waiter_change_to_waited_state(self, status) -> None:
         """Test `JobRunning` waiter reach expected state."""
         job_id = "job-running"
         self.mock_describe_jobs.side_effect = [
@@ -284,7 +284,7 @@ class TestBatchJobWaiters:
         assert self.mock_describe_jobs.called
 
     @pytest.mark.parametrize("status", INTERMEDIATE_STATES)
-    def test_job_running_waiter_max_attempt_exceeded(self, status):
+    def test_job_running_waiter_max_attempt_exceeded(self, status) -> None:
         """Test `JobRunning` waiter run out of attempts."""
         job_id = "job-running-inf"
         self.mock_describe_jobs.side_effect = itertools.repeat(
@@ -297,7 +297,7 @@ class TestBatchJobWaiters:
             job_running_waiter.wait(jobs=[job_id])
         assert self.mock_describe_jobs.called
 
-    def test_job_complete_waiter_succeeded(self):
+    def test_job_complete_waiter_succeeded(self) -> None:
         """Test `JobComplete` waiter reach `SUCCEEDED` status."""
         job_id = "job-succeeded"
         self.mock_describe_jobs.side_effect = [
@@ -312,7 +312,7 @@ class TestBatchJobWaiters:
         job_complete_waiter.wait(jobs=[job_id])
         assert self.mock_describe_jobs.called
 
-    def test_job_complete_waiter_failed(self):
+    def test_job_complete_waiter_failed(self) -> None:
         """Test `JobComplete` waiter reach `FAILED` status."""
         job_id = "job-failed"
         self.mock_describe_jobs.side_effect = [
@@ -330,7 +330,7 @@ class TestBatchJobWaiters:
             job_complete_waiter.wait(jobs=[job_id])
         assert self.mock_describe_jobs.called
 
-    def test_job_complete_waiter_max_attempt_exceeded(self):
+    def test_job_complete_waiter_max_attempt_exceeded(self) -> None:
         """Test `JobComplete` waiter run out of attempts."""
         job_id = "job-running-inf"
         self.mock_describe_jobs.side_effect = itertools.repeat(

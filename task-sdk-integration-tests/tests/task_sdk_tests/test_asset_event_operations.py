@@ -27,7 +27,7 @@ from airflow.sdk.api.datamodels._generated import AssetEventsResponse
 from task_sdk_tests import console
 
 
-def test_asset_event_get(sdk_client_for_assets, asset_test_setup):
+def test_asset_event_get(sdk_client_for_assets, asset_test_setup) -> None:
     """Test getting asset events by name."""
     console.print("[yellow]Getting asset events by name...")
 
@@ -50,7 +50,7 @@ def test_asset_event_get(sdk_client_for_assets, asset_test_setup):
     console.print("[green]✅ Asset event get test passed!")
 
 
-def test_asset_event_get_not_found(sdk_client_for_assets):
+def test_asset_event_get_not_found(sdk_client_for_assets) -> None:
     """Test getting asset events for non-existent asset."""
     console.print("[yellow]Getting asset events for non-existent asset...")
 
@@ -66,7 +66,7 @@ def test_asset_event_get_not_found(sdk_client_for_assets):
     console.print("[green]✅ Asset event get (not found) test passed!")
 
 
-def test_asset_event_get_by_uri(sdk_client_for_assets, asset_test_setup):
+def test_asset_event_get_by_uri(sdk_client_for_assets, asset_test_setup) -> None:
     """
     Test getting asset events by URI.
 
@@ -98,7 +98,7 @@ def test_asset_event_get_by_uri(sdk_client_for_assets, asset_test_setup):
     console.print("[green]✅ Asset event get (URI) test passed!")
 
 
-def test_asset_event_get_by_alias(sdk_client_for_assets, asset_test_setup):
+def test_asset_event_get_by_alias(sdk_client_for_assets, asset_test_setup) -> None:
     """
     Test getting asset events by alias name.
 

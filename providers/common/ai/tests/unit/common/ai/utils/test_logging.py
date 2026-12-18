@@ -72,7 +72,7 @@ def _make_mock_result(model_name="gpt-5", tool_names=None, usage_kwargs=None, co
 
 
 class TestLogRunSummary:
-    def test_logs_usage(self, caplog):
+    def test_logs_usage(self, caplog) -> None:
         logger = logging.getLogger("test.log_run_summary")
         result = _make_mock_result()
 
@@ -90,7 +90,7 @@ class TestLogRunSummary:
         assert "total_tokens=3359" in summary_line
         assert records[-1].message == "::endgroup::"
 
-    def test_logs_tool_sequence(self, caplog):
+    def test_logs_tool_sequence(self, caplog) -> None:
         logger = logging.getLogger("test.log_run_summary")
         result = _make_mock_result(tool_names=["list_tables", "get_schema", "query"])
 
@@ -102,7 +102,7 @@ class TestLogRunSummary:
         assert tool_line == "Tool call sequence: list_tables -> get_schema -> query"
         assert records[-1].message == "::endgroup::"
 
-    def test_names_the_model_that_served_a_failed_over_run(self):
+    def test_names_the_model_that_served_a_failed_over_run(self) -> None:
         """
         After a failover the summary names the model that actually answered.
 
@@ -126,7 +126,7 @@ class TestLogRunSummary:
         assert "model=%s" in summary_format
         assert summary_args[0] == "test"
 
-    def test_no_tools_skips_sequence_line(self, caplog):
+    def test_no_tools_skips_sequence_line(self, caplog) -> None:
         logger = logging.getLogger("test.log_run_summary")
         result = _make_mock_result(tool_names=None)
 
@@ -137,7 +137,7 @@ class TestLogRunSummary:
         assert len(records) == 2  # summary line + endgroup (no tool sequence)
         assert records[-1].message == "::endgroup::"
 
-    def test_cost_none_does_not_log_cost_line(self, caplog):
+    def test_cost_none_does_not_log_cost_line(self, caplog) -> None:
         """cost is None means "unpriceable", not "free" -- no fragment, not a $0 line."""
         logger = logging.getLogger("test.log_run_summary")
         result = _make_mock_result(cost=None)
@@ -148,7 +148,7 @@ class TestLogRunSummary:
         records = [r for r in caplog.records if r.name == "test.log_run_summary"]
         assert not any("LLM run cost" in r.message for r in records)
 
-    def test_no_cache_tokens_skips_cache_line(self, caplog):
+    def test_no_cache_tokens_skips_cache_line(self, caplog) -> None:
         logger = logging.getLogger("test.log_run_summary")
         result = _make_mock_result()
 
@@ -188,7 +188,7 @@ class TestLogRunSummary:
             f"LLM prompt cache: cache_read_tokens={cache_read_tokens}, cache_write_tokens={cache_write_tokens}"
         )
 
-    def test_cost_set_logs_cost_line_with_value(self, caplog):
+    def test_cost_set_logs_cost_line_with_value(self, caplog) -> None:
         logger = logging.getLogger("test.log_run_summary")
         result = _make_mock_result(cost=Decimal("0.0123"))
 
@@ -198,7 +198,7 @@ class TestLogRunSummary:
         records = [r for r in caplog.records if r.name == "test.log_run_summary"]
         assert records[1].message == "LLM run cost: $0.0123 (USD, best-effort)"
 
-    def test_small_cost_logs_plain_decimal_not_scientific_notation(self, caplog):
+    def test_small_cost_logs_plain_decimal_not_scientific_notation(self, caplog) -> None:
         """A cheap single-call run's cost must not render as e.g. "$7.5E-7"."""
         logger = logging.getLogger("test.log_run_summary")
         result = _make_mock_result(cost=Decimal("0.00000075"))
@@ -211,7 +211,7 @@ class TestLogRunSummary:
 
 
 class TestLogRunSummaryUsageOverride:
-    def test_usage_override_is_logged_instead_of_result_usage(self):
+    def test_usage_override_is_logged_instead_of_result_usage(self) -> None:
         """A ``usage=`` override -- e.g. this attempt's delta -- is logged instead of
         ``result.usage``, which reports the cross-attempt cumulative total once a usage
         budget is active."""
@@ -228,7 +228,7 @@ class TestLogRunSummaryUsageOverride:
         cost_call = logger.info.call_args_list[1]
         assert cost_call.args[1] == "0.1"
 
-    def test_no_override_falls_back_to_result_usage(self):
+    def test_no_override_falls_back_to_result_usage(self) -> None:
         """Omitting ``usage=`` keeps today's behavior: ``result.usage`` is logged."""
         logger = MagicMock(spec=logging.Logger)
         result = _make_mock_result(usage_kwargs={"requests": 7, "tool_calls": 0, "input_tokens": 0})
@@ -240,7 +240,7 @@ class TestLogRunSummaryUsageOverride:
 
 
 class TestLogRunUsage:
-    def test_logs_cache_tokens_on_the_failure_path(self, caplog):
+    def test_logs_cache_tokens_on_the_failure_path(self, caplog) -> None:
         logger = logging.getLogger("test.log_run_usage")
         usage = RunUsage(requests=1, input_tokens=5000, cache_write_tokens=4000)
 
@@ -250,7 +250,7 @@ class TestLogRunUsage:
         records = [r for r in caplog.records if r.name == "test.log_run_usage"]
         assert records[1].message == "LLM prompt cache: cache_read_tokens=0, cache_write_tokens=4000"
 
-    def test_logs_usage_fields_and_outcome(self):
+    def test_logs_usage_fields_and_outcome(self) -> None:
         logger = MagicMock(spec=logging.Logger)
         usage = RunUsage(requests=2, tool_calls=1, input_tokens=10, output_tokens=5)
 
@@ -264,12 +264,12 @@ class TestLogRunUsage:
         assert "input_tokens=10" in rendered
         assert "output_tokens=5" in rendered
 
-    def test_cost_none_does_not_log_cost_line(self):
+    def test_cost_none_does_not_log_cost_line(self) -> None:
         logger = MagicMock(spec=logging.Logger)
         log_run_usage(logger, RunUsage(cost=None), outcome="failed")
         assert logger.info.call_count == 1
 
-    def test_cost_set_logs_cost_line_with_plain_decimal(self):
+    def test_cost_set_logs_cost_line_with_plain_decimal(self) -> None:
         """Same "$%s (USD, best-effort)" formatting as log_run_summary -- no scientific notation."""
         logger = MagicMock(spec=logging.Logger)
         log_run_usage(logger, RunUsage(cost=Decimal("0.00000075")), outcome="failed")
@@ -278,7 +278,7 @@ class TestLogRunUsage:
 
 
 class TestFormatUsageForXcom:
-    def test_builds_expected_dict_shape(self):
+    def test_builds_expected_dict_shape(self) -> None:
         usage = RunUsage(
             requests=3,
             tool_calls=1,
@@ -300,12 +300,12 @@ class TestFormatUsageForXcom:
             "cost": "0.25",
         }
 
-    def test_none_cost_stays_none_not_stringified(self):
+    def test_none_cost_stays_none_not_stringified(self) -> None:
         assert format_usage_for_xcom(RunUsage(cost=None))["cost"] is None
 
 
 class TestLogOutputDebug:
-    def test_logs_string_output(self, caplog):
+    def test_logs_string_output(self, caplog) -> None:
         logger = logging.getLogger("test.output_debug")
         with caplog.at_level(logging.DEBUG, logger="test.output_debug"):
             _log_output_debug(logger, "Hello world")
@@ -313,7 +313,7 @@ class TestLogOutputDebug:
         debug_records = [r for r in caplog.records if r.levelno == logging.DEBUG]
         assert any("Output: 'Hello world'" in r.message for r in debug_records)
 
-    def test_logs_pydantic_model_dump(self, caplog):
+    def test_logs_pydantic_model_dump(self, caplog) -> None:
         class Info(BaseModel):
             name: str
 
@@ -324,7 +324,7 @@ class TestLogOutputDebug:
         debug_records = [r for r in caplog.records if r.levelno == logging.DEBUG]
         assert any("'name': 'Alice'" in r.message for r in debug_records)
 
-    def test_truncates_long_output(self, caplog):
+    def test_truncates_long_output(self, caplog) -> None:
         logger = logging.getLogger("test.output_debug")
         long_text = "x" * 1000
         with caplog.at_level(logging.DEBUG, logger="test.output_debug"):
@@ -333,7 +333,7 @@ class TestLogOutputDebug:
         debug_records = [r for r in caplog.records if r.levelno == logging.DEBUG]
         assert any(r.message.endswith("...") for r in debug_records)
 
-    def test_skipped_when_debug_disabled(self, caplog):
+    def test_skipped_when_debug_disabled(self, caplog) -> None:
         logger = logging.getLogger("test.output_debug")
         with caplog.at_level(logging.INFO, logger="test.output_debug"):
             _log_output_debug(logger, "should not appear")

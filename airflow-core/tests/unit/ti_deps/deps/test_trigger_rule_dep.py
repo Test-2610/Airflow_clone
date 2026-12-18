@@ -132,7 +132,7 @@ def test_task_using_a_loop_task_follows_the_loop_gate_not_the_loop_task(dag_make
 
 
 @pytest.mark.parametrize("current_state", [SUCCESS, FAILED])
-def test_trigger_rule_ignores_other_loop_passes(dag_maker, session, current_state):
+def test_trigger_rule_ignores_other_loop_passes(dag_maker, session, current_state) -> None:
     @task_group
     def body():
         EmptyOperator(task_id="source") >> EmptyOperator(task_id="consumer")
@@ -372,7 +372,7 @@ def get_mapped_task_dagrun(session, dag_maker):
 
 
 class TestTriggerRuleDep:
-    def test_no_upstream_tasks(self, session, get_task_instance):
+    def test_no_upstream_tasks(self, session, get_task_instance) -> None:
         """
         If the TI has no upstream TIs then there is nothing to check and the dep is passed
         """
@@ -384,7 +384,7 @@ class TestTriggerRuleDep:
         assert dep_statuses[0].passed
         assert dep_statuses[0].reason == "The task instance did not have any upstream tasks."
 
-    def test_always_tr(self, session, get_task_instance):
+    def test_always_tr(self, session, get_task_instance) -> None:
         """
         The always trigger rule should always pass this dep
         """
@@ -495,7 +495,7 @@ class TestTriggerRuleDep:
         )
 
     @pytest.mark.parametrize("flag_upstream_failed", [True, False])
-    def test_one_failure_tr_success(self, session, get_task_instance, flag_upstream_failed):
+    def test_one_failure_tr_success(self, session, get_task_instance, flag_upstream_failed) -> None:
         """
         One-failure trigger rule success
         """
@@ -511,7 +511,7 @@ class TestTriggerRuleDep:
         _test_trigger_rule(ti=ti, session=session, flag_upstream_failed=flag_upstream_failed)
 
     @pytest.mark.parametrize("flag_upstream_failed", [True, False])
-    def test_one_failure_tr_success_no_failed(self, session, get_task_instance, flag_upstream_failed):
+    def test_one_failure_tr_success_no_failed(self, session, get_task_instance, flag_upstream_failed) -> None:
         """
         One-failure trigger rule success
         """
@@ -527,7 +527,7 @@ class TestTriggerRuleDep:
         _test_trigger_rule(ti=ti, session=session, flag_upstream_failed=flag_upstream_failed)
 
     @pytest.mark.parametrize("flag_upstream_failed", [True, False])
-    def test_one_done_tr_success(self, session, get_task_instance, flag_upstream_failed):
+    def test_one_done_tr_success(self, session, get_task_instance, flag_upstream_failed) -> None:
         """
         One-done trigger rule success
         """
@@ -543,7 +543,7 @@ class TestTriggerRuleDep:
         _test_trigger_rule(ti=ti, session=session, flag_upstream_failed=flag_upstream_failed)
 
     @pytest.mark.parametrize("flag_upstream_failed", [True, False])
-    def test_one_done_tr_success_with_failed(self, session, get_task_instance, flag_upstream_failed):
+    def test_one_done_tr_success_with_failed(self, session, get_task_instance, flag_upstream_failed) -> None:
         """
         One-done trigger rule success
         """
@@ -605,7 +605,7 @@ class TestTriggerRuleDep:
         )
 
     @pytest.mark.parametrize("flag_upstream_failed", [True, False])
-    def test_all_success_tr_success(self, session, get_task_instance, flag_upstream_failed):
+    def test_all_success_tr_success(self, session, get_task_instance, flag_upstream_failed) -> None:
         """
         All-success trigger rule success
         """
@@ -735,7 +735,7 @@ class TestTriggerRuleDep:
             )
 
     @pytest.mark.parametrize("flag_upstream_failed", [True, False])
-    def test_none_failed_tr_success(self, session, get_task_instance, flag_upstream_failed):
+    def test_none_failed_tr_success(self, session, get_task_instance, flag_upstream_failed) -> None:
         """
         None failed trigger rule success
         """
@@ -908,7 +908,7 @@ class TestTriggerRuleDep:
         )
 
     @pytest.mark.parametrize("flag_upstream_failed", [True, False])
-    def test_all_failed_tr_success(self, session, get_task_instance, flag_upstream_failed):
+    def test_all_failed_tr_success(self, session, get_task_instance, flag_upstream_failed) -> None:
         """
         All-failed trigger rule success
         """
@@ -948,7 +948,7 @@ class TestTriggerRuleDep:
         )
 
     @pytest.mark.parametrize("flag_upstream_failed", [True, False])
-    def test_all_done_tr_success(self, session, get_task_instance, flag_upstream_failed):
+    def test_all_done_tr_success(self, session, get_task_instance, flag_upstream_failed) -> None:
         """
         All-done trigger rule success
         """
@@ -1068,7 +1068,7 @@ class TestTriggerRuleDep:
         )
 
     @pytest.mark.parametrize("flag_upstream_failed", [True, False])
-    def test_teardown_waits_for_in_scope_tasks(self, session, dag_maker, flag_upstream_failed):
+    def test_teardown_waits_for_in_scope_tasks(self, session, dag_maker, flag_upstream_failed) -> None:
         """
         Teardown should not run until all tasks between setup and teardown are done.
 
@@ -1178,7 +1178,7 @@ class TestTriggerRuleDep:
         assert not dep_statuses[0].passed
 
     @pytest.mark.parametrize("flag_upstream_failed", [True, False])
-    def test_teardown_waits_for_parallel_branches(self, session, dag_maker, flag_upstream_failed):
+    def test_teardown_waits_for_parallel_branches(self, session, dag_maker, flag_upstream_failed) -> None:
         """
         Teardown should wait when parallel branches have incomplete tasks.
 
@@ -1218,7 +1218,7 @@ class TestTriggerRuleDep:
         assert not dep_statuses[0].passed
 
     @pytest.mark.parametrize("flag_upstream_failed", [True, False])
-    def test_teardown_runs_when_in_scope_tasks_failed(self, session, dag_maker, flag_upstream_failed):
+    def test_teardown_runs_when_in_scope_tasks_failed(self, session, dag_maker, flag_upstream_failed) -> None:
         """
         Teardown should run when all in-scope tasks are done, even if some FAILED.
 
@@ -1305,7 +1305,7 @@ class TestTriggerRuleDep:
         )
 
     @pytest.mark.parametrize("flag_upstream_failed", [True, False])
-    def test_all_skipped_tr_success(self, session, get_task_instance, flag_upstream_failed):
+    def test_all_skipped_tr_success(self, session, get_task_instance, flag_upstream_failed) -> None:
         """
         All-skipped trigger rule success
         """
@@ -1322,7 +1322,7 @@ class TestTriggerRuleDep:
         _test_trigger_rule(ti=ti, session=session, flag_upstream_failed=flag_upstream_failed)
 
     @pytest.mark.parametrize("flag_upstream_failed", [True, False])
-    def test_all_done_tr_failure(self, session, get_task_instance, flag_upstream_failed):
+    def test_all_done_tr_failure(self, session, get_task_instance, flag_upstream_failed) -> None:
         """
         All-done trigger rule failure
         """
@@ -1346,7 +1346,7 @@ class TestTriggerRuleDep:
         )
 
     @pytest.mark.parametrize("flag_upstream_failed", [True, False])
-    def test_none_skipped_tr_success(self, session, get_task_instance, flag_upstream_failed):
+    def test_none_skipped_tr_success(self, session, get_task_instance, flag_upstream_failed) -> None:
         """
         None-skipped trigger rule success
         """
@@ -1388,7 +1388,7 @@ class TestTriggerRuleDep:
         )
 
     @pytest.mark.parametrize("flag_upstream_failed", [True, False])
-    def test_none_skipped_tr_failure_empty(self, session, get_task_instance, flag_upstream_failed):
+    def test_none_skipped_tr_failure_empty(self, session, get_task_instance, flag_upstream_failed) -> None:
         """
         None-skipped trigger rule fails until all upstream tasks have completed execution
         """
@@ -1411,7 +1411,7 @@ class TestTriggerRuleDep:
         )
 
     @pytest.mark.parametrize("flag_upstream_failed", [True, False])
-    def test_unknown_tr(self, session, get_task_instance, flag_upstream_failed):
+    def test_unknown_tr(self, session, get_task_instance, flag_upstream_failed) -> None:
         """
         Unknown trigger rules should cause this dep to fail
         """
@@ -2482,7 +2482,7 @@ def _expand_mapped_task(dr, dag, task_id, states, session):
 class TestTriggerRuleUpstreamCountMemo:
     """The upstream-count query is memoized per scheduling pass (one DepContext) in the simple case."""
 
-    def test_mapped_siblings_share_resolved_producers(self, dag_maker, session):
+    def test_mapped_siblings_share_resolved_producers(self, dag_maker, session) -> None:
         with dag_maker(serialized=True):
             source = PythonOperator.partial(task_id="source", python_callable=list).expand(op_kwargs=[{}] * 4)
             consumer = PythonOperator.partial(task_id="consumer", python_callable=list).expand(
@@ -2530,7 +2530,7 @@ class TestTriggerRuleUpstreamCountMemo:
         session.commit()
         return dr
 
-    def test_memoized_across_downstreams_sharing_upstream(self, dag_maker, session):
+    def test_memoized_across_downstreams_sharing_upstream(self, dag_maker, session) -> None:
         """N plain downstreams of the same mapped upstream issue the count query once per pass."""
         dr = self._make_dag(dag_maker, session, n_downstreams=4, src_states=[SUCCESS, SUCCESS, SUCCESS])
         dep_context = DepContext()
@@ -2544,7 +2544,7 @@ class TestTriggerRuleUpstreamCountMemo:
                 assert statuses == []
         assert counter["n"] == 1
 
-    def test_dag_without_a_loop_does_not_resolve_regions(self, dag_maker, session):
+    def test_dag_without_a_loop_does_not_resolve_regions(self, dag_maker, session) -> None:
         """Outside a loop each task has one live expansion, so no region lookup is needed per pass."""
         with dag_maker(dag_id="trmemo_no_regions", session=session) as dag:
             source = PythonOperator.partial(task_id="source", python_callable=list).expand(op_kwargs=[{}, {}])
@@ -2569,7 +2569,7 @@ class TestTriggerRuleUpstreamCountMemo:
         assert dep_statuses == []
         assert not [statement for statement in statements if "dynamic_region" in statement]
 
-    def test_memoized_count_value_is_correct(self, dag_maker, session):
+    def test_memoized_count_value_is_correct(self, dag_maker, session) -> None:
         """
         Guards that the cached value is the real count, not just "present".
 
@@ -2674,7 +2674,7 @@ class TestTriggerRuleUpstreamCountMemo:
             dr._get_ready_tis([d1, src0, d2], [], session)
         assert counter["n"] == 2
 
-    def test_memo_survives_the_up_for_reschedule_dep_context_evolve(self, dag_maker, session):
+    def test_memo_survives_the_up_for_reschedule_dep_context_evolve(self, dag_maker, session) -> None:
         """
         ``are_dependencies_met`` rebuilds the DepContext with ``attrs.evolve`` for every
         ``UP_FOR_RESCHEDULE`` task instance, and ``UP_FOR_RESCHEDULE`` is in ``SCHEDULEABLE_STATES``, so
@@ -2700,7 +2700,7 @@ class TestTriggerRuleUpstreamCountMemo:
                 ti.are_dependencies_met(dep_context=dep_context, session=session)
         assert counter["n"] == 1
 
-    def test_evolved_dep_context_shares_the_memo_object(self, dag_maker, session):
+    def test_evolved_dep_context_shares_the_memo_object(self, dag_maker, session) -> None:
         """Pin the attrs mechanism the test above depends on, so a field-level regression is obvious."""
         dep_context = DepContext()
         dep_context.upstream_task_id_counts[("d", "r", frozenset({"u"}))] = [("u", 3)]

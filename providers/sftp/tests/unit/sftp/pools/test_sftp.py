@@ -43,7 +43,7 @@ class TestSFTPClientPool:
         SFTPClientPool._instances.clear()
 
     @pytest.mark.asyncio
-    async def test_acquire_and_release(self, sftp_hook_mocked):
+    async def test_acquire_and_release(self, sftp_hook_mocked) -> None:
         async with SFTPClientPool("test_conn", pool_size=2) as pool:
             ssh, sftp = await pool.acquire()
             assert ssh is not None
@@ -56,7 +56,7 @@ class TestSFTPClientPool:
             await pool.release((ssh2, sftp2))
 
     @pytest.mark.asyncio
-    async def test_acquire_blocks_when_pool_full(self, sftp_hook_mocked):
+    async def test_acquire_blocks_when_pool_full(self, sftp_hook_mocked) -> None:
         async with SFTPClientPool("blocking_conn", pool_size=2) as pool:
             first = await pool.acquire()
             second = await pool.acquire()
@@ -72,7 +72,7 @@ class TestSFTPClientPool:
             await pool.release(third)
 
     @pytest.mark.asyncio
-    async def test_get_sftp_client_context_manager(self, sftp_hook_mocked, mocker):
+    async def test_get_sftp_client_context_manager(self, sftp_hook_mocked, mocker) -> None:
         async with SFTPClientPool("test_conn", pool_size=1) as pool:
             release_spy = mocker.spy(pool, "_release_pair")
             async with pool.get_sftp_client() as sftp:
@@ -110,7 +110,7 @@ class TestSFTPClientPool:
             pytest.param(ValueError("boom"), True, id="not-an-sftp-error"),
         ],
     )
-    def test_is_connection_faulty(self, exc, expected):
+    def test_is_connection_faulty(self, exc, expected) -> None:
         assert _is_connection_faulty(exc) is expected
 
     @pytest.mark.asyncio
@@ -174,7 +174,7 @@ class TestSFTPClientPool:
         assert any(call.kwargs.get("faulty") is True for call in release_spy.call_args_list)
 
     @pytest.mark.asyncio
-    async def test_acquire_failure_releases_semaphore(self, sftp_hook_mocked, monkeypatch):
+    async def test_acquire_failure_releases_semaphore(self, sftp_hook_mocked, monkeypatch) -> None:
         from airflow.providers.sftp.hooks.sftp import SFTPHookAsync
 
         orig_get_conn = SFTPHookAsync._get_conn
@@ -197,7 +197,7 @@ class TestSFTPClientPool:
             await pool.release((ssh, sftp))
 
     @pytest.mark.asyncio
-    async def test_close(self, sftp_hook_mocked, mocker):
+    async def test_close(self, sftp_hook_mocked, mocker) -> None:
         pool = SFTPClientPool("test_conn", pool_size=2)
         close_spy = mocker.spy(pool, "close")
 
@@ -213,7 +213,7 @@ class TestSFTPClientPool:
         assert close_spy.call_count == 1
 
     @pytest.mark.asyncio
-    async def test_aexit_does_not_close_pool(self, sftp_hook_mocked):
+    async def test_aexit_does_not_close_pool(self, sftp_hook_mocked) -> None:
         """Exiting async-with must not close the singleton for other concurrent users."""
         pool = SFTPClientPool("no_close_conn", pool_size=2)
         async with pool:
@@ -223,7 +223,7 @@ class TestSFTPClientPool:
         assert not state.closed
 
     @pytest.mark.asyncio
-    async def test_close_warns_when_active_connections_exist(self, sftp_hook_mocked):
+    async def test_close_warns_when_active_connections_exist(self, sftp_hook_mocked) -> None:
         class DummySSH:
             def __init__(self):
                 self.closed = False
@@ -252,7 +252,7 @@ class TestSFTPClientPool:
         assert ssh.closed is True
         assert sftp.exited is True
 
-    def test_pool_size_consistency_validation(self, sftp_hook_mocked):
+    def test_pool_size_consistency_validation(self, sftp_hook_mocked) -> None:
         """Second construction with a different pool_size keeps the original singleton configuration."""
         pool1 = SFTPClientPool("consistent_conn", pool_size=2)
         pool2 = SFTPClientPool("consistent_conn", pool_size=5)
@@ -260,7 +260,7 @@ class TestSFTPClientPool:
         assert pool2 is pool1
         assert pool2.pool_size == 2
 
-    def test_pool_size_consistency_with_default(self, sftp_hook_mocked, monkeypatch):
+    def test_pool_size_consistency_with_default(self, sftp_hook_mocked, monkeypatch) -> None:
         """Default-first construction keeps its pool_size even if later calls pass another value."""
         monkeypatch.setattr("airflow.providers.sftp.pools.sftp.os.cpu_count", lambda: 3)
 
@@ -270,14 +270,14 @@ class TestSFTPClientPool:
         assert pool2 is pool1
         assert pool2.pool_size == 3
 
-    def test_pool_size_defaults_to_one_when_cpu_count_is_none(self, sftp_hook_mocked, monkeypatch):
+    def test_pool_size_defaults_to_one_when_cpu_count_is_none(self, sftp_hook_mocked, monkeypatch) -> None:
         """Default pool size falls back to 1 when os.cpu_count() is unavailable."""
         monkeypatch.setattr("airflow.providers.sftp.pools.sftp.os.cpu_count", lambda: None)
 
         pool = SFTPClientPool("none_cpu_conn")
         assert pool.pool_size == 1
 
-    def test_pool_size_consistency_same_pool_size(self, sftp_hook_mocked):
+    def test_pool_size_consistency_same_pool_size(self, sftp_hook_mocked) -> None:
         """Test that creating a pool with same pool_size for same conn_id succeeds."""
         # Create first instance with pool_size=4
         pool1 = SFTPClientPool("same_pool_conn", pool_size=4)
@@ -288,7 +288,7 @@ class TestSFTPClientPool:
         assert pool2 is pool1  # Should be the same instance (singleton)
         assert pool2.pool_size == 4
 
-    def test_pool_size_is_ignored_on_reuse_even_if_invalid(self, sftp_hook_mocked):
+    def test_pool_size_is_ignored_on_reuse_even_if_invalid(self, sftp_hook_mocked) -> None:
         """Subsequent constructions ignore pool_size and keep first singleton configuration."""
         pool1 = SFTPClientPool("reuse_invalid_conn", pool_size=2)
 
@@ -298,7 +298,7 @@ class TestSFTPClientPool:
         assert pool2 is pool1
         assert pool2.pool_size == 2
 
-    def test_pool_works_across_separate_asyncio_run_calls(self, sftp_hook_mocked):
+    def test_pool_works_across_separate_asyncio_run_calls(self, sftp_hook_mocked) -> None:
         """Regression: pool must not raise when used from two separate asyncio.run() calls.
 
         Each ``asyncio.run()`` creates and then destroys its own event loop.  The singleton
@@ -321,7 +321,7 @@ class TestSFTPClientPool:
 
         assert results == [True, True]
 
-    def test_pool_singleton_is_preserved_across_asyncio_run_calls(self, sftp_hook_mocked):
+    def test_pool_singleton_is_preserved_across_asyncio_run_calls(self, sftp_hook_mocked) -> None:
         """The same pool instance (singleton) must be returned for the same conn_id
         even when called from successive asyncio.run() invocations."""
         pools: list[SFTPClientPool] = []
@@ -334,7 +334,7 @@ class TestSFTPClientPool:
 
         assert pools[0] is pools[1]
 
-    def test_pool_per_loop_state_isolation(self, sftp_hook_mocked):
+    def test_pool_per_loop_state_isolation(self, sftp_hook_mocked) -> None:
         """Regression: two event loops must maintain isolated per-loop state in same singleton pool."""
         loop_states: list[tuple[asyncio.AbstractEventLoop, int]] = []
 
@@ -358,7 +358,7 @@ class TestSFTPClientPool:
         assert count1 == 1  # One connection in use during acquire
         assert count2 == 1  # Same state captured in the second loop's context
 
-    def test_connection_reuse_within_same_loop(self, sftp_hook_mocked):
+    def test_connection_reuse_within_same_loop(self, sftp_hook_mocked) -> None:
         """Verify that connections acquired and released in the same loop are reused."""
 
         async def acquire_release_reuse():
@@ -373,7 +373,7 @@ class TestSFTPClientPool:
 
         asyncio.run(acquire_release_reuse())
 
-    def test_no_semaphore_leak_on_cross_loop_release(self, sftp_hook_mocked):
+    def test_no_semaphore_leak_on_cross_loop_release(self, sftp_hook_mocked) -> None:
         """Regression: releasing a connection acquired in one loop but released in another
         should not leak semaphore permits or raise errors.
 

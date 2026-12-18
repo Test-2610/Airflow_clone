@@ -188,12 +188,12 @@ def _publish(
 
 
 class TestStoreWithoutPublishedRoot:
-    def test_create_artifact_store_runs_after_base_initialization(self):
+    def test_create_artifact_store_runs_after_base_initialization(self) -> None:
         bundle = _MemoryManifestDagBundle(name=BUNDLE_NAME, bucket=_VersionedBucket())
 
         assert bundle._store.bundle_name == BUNDLE_NAME
 
-    def test_publishes_and_serves_a_release_with_object_version_ids(self, tmp_path):
+    def test_publishes_and_serves_a_release_with_object_version_ids(self, tmp_path) -> None:
         bucket = _VersionedBucket()
         bundle = _MemoryManifestDagBundle(name=BUNDLE_NAME, bucket=bucket)
 
@@ -206,14 +206,14 @@ class TestStoreWithoutPublishedRoot:
         assert json.loads(bucket.ref) == result.ref_payload
         assert (bundle.path / DAG_FILE).read_text() == "print('dag')"
 
-    def test_publish_still_rejects_a_source_overlapping_the_cache(self, tmp_path):
+    def test_publish_still_rejects_a_source_overlapping_the_cache(self, tmp_path) -> None:
         bundle = _MemoryManifestDagBundle(name=BUNDLE_NAME, bucket=_VersionedBucket())
         source = _write_source(bundle.versions_dir / "publisher-source")
 
         with pytest.raises(ValueError, match="source_path and versions_dir must not overlap"):
             _publish(bundle, source, "object-version-1")
 
-    def test_republish_with_new_object_version_ids_keeps_the_committed_manifest(self, tmp_path):
+    def test_republish_with_new_object_version_ids_keeps_the_committed_manifest(self, tmp_path) -> None:
         bucket = _VersionedBucket()
         bundle = _MemoryManifestDagBundle(name=BUNDLE_NAME, bucket=bucket)
         source = _write_source(tmp_path / "source")
@@ -228,7 +228,7 @@ class TestStoreWithoutPublishedRoot:
         assert json.loads(bucket.ref) == first.ref_payload
         assert (bundle.path / DAG_FILE).read_text() == "print('dag')"
 
-    def test_publish_rejects_a_committed_manifest_for_another_version(self, tmp_path):
+    def test_publish_rejects_a_committed_manifest_for_another_version(self, tmp_path) -> None:
         bucket = _VersionedBucket()
         bundle = _MemoryManifestDagBundle(name=BUNDLE_NAME, bucket=bucket)
         source = _write_source(tmp_path / "source")
@@ -249,7 +249,7 @@ class TestStoreWithoutPublishedRoot:
 
         assert bucket.ref is None
 
-    def test_concurrent_reference_update_is_reported_as_a_reference_change(self, tmp_path):
+    def test_concurrent_reference_update_is_reported_as_a_reference_change(self, tmp_path) -> None:
         bucket = _VersionedBucket()
         bundle = _MemoryManifestDagBundle(name=BUNDLE_NAME, bucket=bucket)
         rival = _MemoryManifestDagBundle(name=BUNDLE_NAME, bucket=bucket)
@@ -281,7 +281,7 @@ class TestStoreWithoutPublishedRoot:
 
 
 class TestFilesystemStoreRepublish:
-    def test_existing_snapshot_is_checked_against_its_version_not_the_new_manifest(self, tmp_path):
+    def test_existing_snapshot_is_checked_against_its_version_not_the_new_manifest(self, tmp_path) -> None:
         published_root = tmp_path / "published"
         published_root.mkdir()
         bundle = ManifestLocalDagBundle(name=BUNDLE_NAME, published_root=str(published_root))

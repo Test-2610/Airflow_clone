@@ -635,7 +635,7 @@ class TestRoles:
             assert resp.status_code == 200
             mock_permissions.get_permissions.assert_called_once_with(order_by="id", limit=33, offset=0)
 
-    def test_requests_reuse_the_auth_manager_flask_app(self, real_app_client):
+    def test_requests_reuse_the_auth_manager_flask_app(self, real_app_client) -> None:
         auth_manager, client = real_app_client
         flask_app, appbuilder = auth_manager.flask_app, auth_manager.appbuilder
 

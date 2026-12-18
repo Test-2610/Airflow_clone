@@ -26,7 +26,7 @@ from airflow.providers.redis.triggers.redis_await_message import AwaitMessageTri
 
 
 class TestAwaitMessageTrigger:
-    def test_trigger_serialization(self):
+    def test_trigger_serialization(self) -> None:
         trigger = AwaitMessageTrigger(
             channels=["test_channel"],
             redis_conn_id="redis_default",
@@ -46,7 +46,7 @@ class TestAwaitMessageTrigger:
 
     @patch("airflow.providers.redis.hooks.redis.RedisHook.get_conn")
     @pytest.mark.asyncio
-    async def test_trigger_run_succeed(self, mock_redis_conn):
+    async def test_trigger_run_succeed(self, mock_redis_conn) -> None:
         trigger = AwaitMessageTrigger(
             channels="test",
             redis_conn_id="redis_default",
@@ -69,7 +69,7 @@ class TestAwaitMessageTrigger:
 
     @patch("airflow.providers.redis.hooks.redis.RedisHook.get_conn")
     @pytest.mark.asyncio
-    async def test_trigger_run_succeed_with_bytes(self, mock_redis_conn):
+    async def test_trigger_run_succeed_with_bytes(self, mock_redis_conn) -> None:
         trigger = AwaitMessageTrigger(
             channels="test",
             redis_conn_id="redis_default",
@@ -92,7 +92,7 @@ class TestAwaitMessageTrigger:
 
     @patch("airflow.providers.redis.hooks.redis.RedisHook.get_conn")
     @pytest.mark.asyncio
-    async def test_trigger_run_fail(self, mock_redis_conn):
+    async def test_trigger_run_fail(self, mock_redis_conn) -> None:
         trigger = AwaitMessageTrigger(
             channels="test",
             redis_conn_id="redis_default",

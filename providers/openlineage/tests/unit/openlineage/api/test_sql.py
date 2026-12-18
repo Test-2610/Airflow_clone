@@ -83,7 +83,7 @@ def patched_emit():
         yield listener.adapter.emit
 
 
-def test_emits_start_and_complete_pair(patched_emit):
+def test_emits_start_and_complete_pair(patched_emit) -> None:
     ti = _make_task_instance()
     emit_query_lineage(
         query_id="qid-1",
@@ -121,7 +121,7 @@ def test_emits_start_and_complete_pair(patched_emit):
     assert start_event.job.facets["jobType"].jobType == "QUERY"
 
 
-def test_propagates_root_from_dagrun_conf(patched_emit):
+def test_propagates_root_from_dagrun_conf(patched_emit) -> None:
     root_uuid = "22222222-2222-2222-2222-222222222222"
     ti = _make_task_instance(
         dr_conf={
@@ -144,7 +144,7 @@ def test_propagates_root_from_dagrun_conf(patched_emit):
     assert parent_facet.root.job.name == "root_dag"
 
 
-def test_parses_sql_text_when_provided(patched_emit):
+def test_parses_sql_text_when_provided(patched_emit) -> None:
     ti = _make_task_instance()
     emit_query_lineage(
         query_id="qid",
@@ -157,7 +157,7 @@ def test_parses_sql_text_when_provided(patched_emit):
     assert any(d.name.endswith("users") for d in start_event.inputs)
 
 
-def test_increments_job_name_across_calls(patched_emit):
+def test_increments_job_name_across_calls(patched_emit) -> None:
     ti = _make_task_instance()
     emit_query_lineage(query_id="a", query_source_namespace="snowflake://ACCT", task_instance=ti)
     emit_query_lineage(query_id="b", query_source_namespace="snowflake://ACCT", task_instance=ti)
@@ -166,7 +166,7 @@ def test_increments_job_name_across_calls(patched_emit):
     assert "dag_id.task_id.manual_query.2" in names
 
 
-def test_counters_are_per_task(patched_emit, fake_query_counter):
+def test_counters_are_per_task(patched_emit, fake_query_counter) -> None:
     """Each task has its own context, so the counter resets to 1 in a new task."""
     ti1 = _make_task_instance("task_a")
     ti2 = _make_task_instance("task_b")
@@ -179,7 +179,7 @@ def test_counters_are_per_task(patched_emit, fake_query_counter):
     assert "dag_id.task_b.manual_query.1" in names
 
 
-def test_emits_fail_event_with_error_message(patched_emit):
+def test_emits_fail_event_with_error_message(patched_emit) -> None:
     ti = _make_task_instance()
     emit_query_lineage(
         query_id="qid",
@@ -193,7 +193,7 @@ def test_emits_fail_event_with_error_message(patched_emit):
     assert end_event.run.facets["errorMessage"].message == "SOMETHING: broke"
 
 
-def test_uses_explicit_start_and_end_times(patched_emit):
+def test_uses_explicit_start_and_end_times(patched_emit) -> None:
     ti = _make_task_instance()
     start = datetime(2024, 5, 1, 10, 0, tzinfo=UTC)
     end = datetime(2024, 5, 1, 10, 5, tzinfo=UTC)
@@ -210,7 +210,7 @@ def test_uses_explicit_start_and_end_times(patched_emit):
     assert end_event.eventTime == end.isoformat()
 
 
-def test_merges_additional_facets(patched_emit):
+def test_merges_additional_facets(patched_emit) -> None:
     ti = _make_task_instance()
     extra_run_facet = mock.MagicMock()
     extra_job_facet = mock.MagicMock()
@@ -226,7 +226,7 @@ def test_merges_additional_facets(patched_emit):
     assert start_event.job.facets["custom"] is extra_job_facet
 
 
-def test_noop_when_openlineage_disabled():
+def test_noop_when_openlineage_disabled() -> None:
     with (
         mock.patch(f"{_CORE}.conf.is_disabled", return_value=True),
         mock.patch(f"{_CORE}.get_openlineage_listener") as listener_factory,
@@ -235,7 +235,7 @@ def test_noop_when_openlineage_disabled():
         listener_factory.assert_not_called()
 
 
-def test_resolves_task_instance_from_context(patched_emit):
+def test_resolves_task_instance_from_context(patched_emit) -> None:
     ti = _make_task_instance()
     with mock.patch(f"{_MODULE}.get_task_instance_from_context", return_value=ti) as get_ti:
         emit_query_lineage(query_id="qid", query_source_namespace="snowflake://ACCT")
@@ -243,7 +243,7 @@ def test_resolves_task_instance_from_context(patched_emit):
     assert patched_emit.call_count == 2
 
 
-def test_swallows_errors_by_default(patched_emit, caplog):
+def test_swallows_errors_by_default(patched_emit, caplog) -> None:
     """By default, exceptions raised while building the events are logged at WARNING and swallowed."""
     import logging
 
@@ -262,7 +262,7 @@ def test_swallows_errors_by_default(patched_emit, caplog):
     assert "emit_query_lineage raised an error" in caplog.text
 
 
-def test_swallows_errors_from_context_resolution_by_default(patched_emit, caplog):
+def test_swallows_errors_from_context_resolution_by_default(patched_emit, caplog) -> None:
     """When task_instance can't be resolved, the failure is swallowed by default."""
     import logging
 
@@ -279,7 +279,7 @@ def test_swallows_errors_from_context_resolution_by_default(patched_emit, caplog
     assert "emit_query_lineage raised an error" in caplog.text
 
 
-def test_raises_on_error_when_flag_set(patched_emit):
+def test_raises_on_error_when_flag_set(patched_emit) -> None:
     """With raise_on_error=True, exceptions raised during event construction propagate."""
     ti = _make_task_instance()
     with (
@@ -296,7 +296,7 @@ def test_raises_on_error_when_flag_set(patched_emit):
     patched_emit.assert_not_called()
 
 
-def test_raises_on_context_resolution_failure_when_flag_set(patched_emit):
+def test_raises_on_context_resolution_failure_when_flag_set(patched_emit) -> None:
     """With raise_on_error=True, context-resolution failures propagate."""
     with (
         mock.patch(
@@ -314,7 +314,7 @@ def test_raises_on_context_resolution_failure_when_flag_set(patched_emit):
     patched_emit.assert_not_called()
 
 
-def test_noop_when_emission_policy_blocks_emit(patched_emit):
+def test_noop_when_emission_policy_blocks_emit(patched_emit) -> None:
     from airflow.providers.openlineage.utils.emission_policy import EmissionPolicy
 
     ti = _make_task_instance()
@@ -343,7 +343,7 @@ def _policy_excluding(patterns: tuple[str, ...]) -> EmissionPolicy:
     )
 
 
-def test_excludes_datasets_from_events(patched_emit):
+def test_excludes_datasets_from_events(patched_emit) -> None:
     ti = _make_task_instance()
     with mock.patch(f"{_MODULE}.resolve_task_emission_policy", return_value=_policy_excluding(("ns/drop",))):
         emit_query_lineage(

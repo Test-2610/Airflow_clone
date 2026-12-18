@@ -50,7 +50,7 @@ try:
                     self.parser = cli_parser.get_parser()
 
         @mock.patch.object(FABDBManager, "resetdb")
-        def test_cli_resetdb(self, mock_resetdb):
+        def test_cli_resetdb(self, mock_resetdb) -> None:
             db_command.resetdb(self.parser.parse_args(["fab-db", "reset", "--yes"]))
             if AIRFLOW_V_3_2_PLUS:
                 mock_resetdb.assert_called_once_with(skip_init=False, use_migration_files=False)
@@ -58,7 +58,7 @@ try:
                 mock_resetdb.assert_called_once_with(skip_init=False)
 
         @mock.patch.object(FABDBManager, "resetdb")
-        def test_cli_resetdb_skip_init(self, mock_resetdb):
+        def test_cli_resetdb_skip_init(self, mock_resetdb) -> None:
             db_command.resetdb(self.parser.parse_args(["fab-db", "reset", "--yes", "--skip-init"]))
             if AIRFLOW_V_3_2_PLUS:
                 mock_resetdb.assert_called_once_with(skip_init=True, use_migration_files=False)
@@ -117,7 +117,7 @@ try:
             ],
         )
         @mock.patch.object(FABDBManager, "upgradedb")
-        def test_cli_upgrade_success(self, mock_upgradedb, args, called_with):
+        def test_cli_upgrade_success(self, mock_upgradedb, args, called_with) -> None:
             db_command.migratedb(self.parser.parse_args(["fab-db", "migrate", *args]))
             mock_upgradedb.assert_called_once_with(**called_with)
 
@@ -159,7 +159,7 @@ try:
             ],
         )
         @mock.patch.object(FABDBManager, "upgradedb")
-        def test_cli_migratedb_failure(self, mock_upgradedb, args, pattern):
+        def test_cli_migratedb_failure(self, mock_upgradedb, args, pattern) -> None:
             with pytest.raises(SystemExit, match=pattern):
                 db_command.migratedb(self.parser.parse_args(["fab-db", "migrate", *args]))
 except (ModuleNotFoundError, ImportError):

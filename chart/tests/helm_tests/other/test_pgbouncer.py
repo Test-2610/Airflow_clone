@@ -27,13 +27,13 @@ class TestPgbouncer:
     """Tests PgBouncer."""
 
     @pytest.mark.parametrize("yaml_filename", ["pgbouncer-deployment", "pgbouncer-service"])
-    def test_pgbouncer_resources_not_created_by_default(self, yaml_filename):
+    def test_pgbouncer_resources_not_created_by_default(self, yaml_filename) -> None:
         docs = render_chart(
             show_only=[f"templates/pgbouncer/{yaml_filename}.yaml"],
         )
         assert docs == []
 
-    def test_should_create_pgbouncer(self):
+    def test_should_create_pgbouncer(self) -> None:
         docs = render_chart(
             values={"pgbouncer": {"enabled": True}},
             show_only=["templates/pgbouncer/pgbouncer-deployment.yaml"],
@@ -44,7 +44,7 @@ class TestPgbouncer:
         assert jmespath.search("spec.template.spec.containers[0].name", docs[0]) == "pgbouncer"
         assert "initContainers" not in jmespath.search("spec.template.spec", docs[0])
 
-    def test_should_not_add_empty_extra_init_containers(self):
+    def test_should_not_add_empty_extra_init_containers(self) -> None:
         docs = render_chart(
             values={"pgbouncer": {"enabled": True, "extraInitContainers": []}},
             show_only=["templates/pgbouncer/pgbouncer-deployment.yaml"],
@@ -72,7 +72,7 @@ class TestPgbouncer:
         ],
         ids=["standard-init-container", "restartable-init-container"],
     )
-    def test_should_add_extra_init_containers(self, extra_init_container):
+    def test_should_add_extra_init_containers(self, extra_init_container) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {
@@ -89,7 +89,7 @@ class TestPgbouncer:
 
         assert jmespath.search("spec.template.spec.initContainers", docs[0]) == [extra_init_container]
 
-    def test_should_template_extra_init_containers(self):
+    def test_should_template_extra_init_containers(self) -> None:
         docs = render_chart(
             values={
                 "images": {"pgbouncer": {"tag": "test-tag"}},
@@ -113,7 +113,7 @@ class TestPgbouncer:
             },
         ]
 
-    def test_should_create_pgbouncer_service(self):
+    def test_should_create_pgbouncer_service(self) -> None:
         docs = render_chart(
             values={"pgbouncer": {"enabled": True}},
             show_only=["templates/pgbouncer/pgbouncer-service.yaml"],
@@ -136,7 +136,7 @@ class TestPgbouncer:
             "spec.ports", docs[0]
         )
 
-    def test_pgbouncer_service_with_custom_ports(self):
+    def test_pgbouncer_service_with_custom_ports(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {"enabled": True},
@@ -154,7 +154,7 @@ class TestPgbouncer:
             "spec.ports", docs[0]
         )
 
-    def test_pgbouncer_service_extra_annotations(self):
+    def test_pgbouncer_service_extra_annotations(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {"enabled": True, "service": {"extraAnnotations": {"foo": "bar"}}},
@@ -168,7 +168,7 @@ class TestPgbouncer:
             "foo": "bar",
         }
 
-    def test_pgbouncer_service_static_cluster_ip(self):
+    def test_pgbouncer_service_static_cluster_ip(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {"enabled": True, "service": {"clusterIp": "10.10.10.10"}},
@@ -178,7 +178,7 @@ class TestPgbouncer:
 
         assert jmespath.search("spec.clusterIP", docs[0]) == "10.10.10.10"
 
-    def test_pgbouncer_service_ip_family_policy(self):
+    def test_pgbouncer_service_ip_family_policy(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {"enabled": True},
@@ -191,7 +191,7 @@ class TestPgbouncer:
         assert jmespath.search("spec.ipFamilyPolicy", docs[0]) == "PreferDualStack"
         assert jmespath.search("spec.ipFamilies", docs[0]) == ["IPv4", "IPv6"]
 
-    def test_pgbouncer_service_ip_family_policy_not_set_by_default(self):
+    def test_pgbouncer_service_ip_family_policy_not_set_by_default(self) -> None:
         docs = render_chart(
             values={"pgbouncer": {"enabled": True}},
             show_only=["templates/pgbouncer/pgbouncer-service.yaml"],
@@ -204,7 +204,7 @@ class TestPgbouncer:
         ("revision_history_limit", "global_revision_history_limit"),
         [(8, 10), (10, 8), (8, None), (None, 10), (None, None)],
     )
-    def test_revision_history_limit(self, revision_history_limit, global_revision_history_limit):
+    def test_revision_history_limit(self, revision_history_limit, global_revision_history_limit) -> None:
         values = {
             "pgbouncer": {
                 "enabled": True,
@@ -240,7 +240,7 @@ class TestPgbouncer:
         )
         assert jmespath.search("spec.revisionHistoryLimit", docs[0]) == expected
 
-    def test_scheduler_name(self):
+    def test_scheduler_name(self) -> None:
         docs = render_chart(
             values={"pgbouncer": {"enabled": True}, "schedulerName": "airflow-scheduler"},
             show_only=["templates/pgbouncer/pgbouncer-deployment.yaml"],
@@ -254,7 +254,7 @@ class TestPgbouncer:
             == "airflow-scheduler"
         )
 
-    def test_should_create_valid_affinity_tolerations_and_node_selector(self):
+    def test_should_create_valid_affinity_tolerations_and_node_selector(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {
@@ -307,7 +307,7 @@ class TestPgbouncer:
             == "dynamic-pods"
         )
 
-    def test_no_existing_secret(self):
+    def test_no_existing_secret(self) -> None:
         docs = render_chart(
             "test-pgbouncer-config",
             values={
@@ -321,7 +321,7 @@ class TestPgbouncer:
             "secret": {"secretName": "test-pgbouncer-config-pgbouncer-config"},
         }
 
-    def test_existing_secret(self):
+    def test_existing_secret(self) -> None:
         docs = render_chart(
             "test-pgbouncer-config",
             values={
@@ -335,7 +335,7 @@ class TestPgbouncer:
             "secret": {"secretName": "pgbouncer-config-secret"},
         }
 
-    def test_pgbouncer_resources_are_configurable(self):
+    def test_pgbouncer_resources_are_configurable(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {
@@ -354,7 +354,7 @@ class TestPgbouncer:
         )
         assert jmespath.search("spec.template.spec.containers[0].resources.requests.cpu", docs[0]) == "300m"
 
-    def test_pgbouncer_resources_are_not_added_by_default(self):
+    def test_pgbouncer_resources_are_not_added_by_default(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {"enabled": True},
@@ -363,7 +363,7 @@ class TestPgbouncer:
         )
         assert jmespath.search("spec.template.spec.containers[0].resources", docs[0]) == {}
 
-    def test_metrics_exporter_resources(self):
+    def test_metrics_exporter_resources(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {
@@ -390,7 +390,7 @@ class TestPgbouncer:
             },
         }
 
-    def test_default_command_and_args(self):
+    def test_default_command_and_args(self) -> None:
         docs = render_chart(
             values={"pgbouncer": {"enabled": True}},
             show_only=["templates/pgbouncer/pgbouncer-deployment.yaml"],
@@ -406,7 +406,7 @@ class TestPgbouncer:
 
     @pytest.mark.parametrize("command", [None, ["custom", "command"]])
     @pytest.mark.parametrize("args", [None, ["custom", "args"]])
-    def test_command_and_args_overrides(self, command, args):
+    def test_command_and_args_overrides(self, command, args) -> None:
         docs = render_chart(
             values={"pgbouncer": {"enabled": True, "command": command, "args": args}},
             show_only=["templates/pgbouncer/pgbouncer-deployment.yaml"],
@@ -415,7 +415,7 @@ class TestPgbouncer:
         assert command == jmespath.search("spec.template.spec.containers[0].command", docs[0])
         assert args == jmespath.search("spec.template.spec.containers[0].args", docs[0])
 
-    def test_command_and_args_overrides_are_templated(self):
+    def test_command_and_args_overrides_are_templated(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {
@@ -430,7 +430,7 @@ class TestPgbouncer:
         assert jmespath.search("spec.template.spec.containers[0].command", docs[0]) == ["release-name"]
         assert jmespath.search("spec.template.spec.containers[0].args", docs[0]) == ["Helm"]
 
-    def test_should_add_extra_volume_and_extra_volume_mount(self):
+    def test_should_add_extra_volume_and_extra_volume_mount(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {
@@ -459,7 +459,7 @@ class TestPgbouncer:
             "spec.template.spec.containers[0].volumeMounts[*].name", docs[0]
         )
 
-    def test_should_add_global_volume_and_global_volume_mount(self):
+    def test_should_add_global_volume_and_global_volume_mount(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {
@@ -485,7 +485,7 @@ class TestPgbouncer:
             "spec.template.spec.containers[0].volumeMounts[*].name", docs[0]
         )
 
-    def test_pgbouncer_replicas_are_configurable(self):
+    def test_pgbouncer_replicas_are_configurable(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {
@@ -497,7 +497,7 @@ class TestPgbouncer:
         )
         assert jmespath.search("spec.replicas", docs[0]) == 2
 
-    def test_should_add_component_specific_annotations(self):
+    def test_should_add_component_specific_annotations(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {
@@ -510,7 +510,7 @@ class TestPgbouncer:
         assert "annotations" in jmespath.search("metadata", docs[0])
         assert jmespath.search("metadata.annotations", docs[0])["test_annotation"] == "test_annotation_value"
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {
@@ -530,7 +530,7 @@ class TestPgbouncer:
             ({"enabled": True, "terminationGracePeriodSeconds": 30}, 30),
         ],
     )
-    def test_pgbouncer_termination_grace_period_seconds(self, pgbouncer_values, expected):
+    def test_pgbouncer_termination_grace_period_seconds(self, pgbouncer_values, expected) -> None:
         docs = render_chart(
             values={"pgbouncer": pgbouncer_values},
             show_only=["templates/pgbouncer/pgbouncer-deployment.yaml"],
@@ -541,14 +541,14 @@ class TestPgbouncer:
 class TestPgbouncerConfig:
     """Tests PgBouncer config."""
 
-    def test_config_not_created_by_default(self):
+    def test_config_not_created_by_default(self) -> None:
         docs = render_chart(
             show_only=["templates/secrets/pgbouncer-config-secret.yaml"],
         )
 
         assert docs == []
 
-    def test_should_add_annotations_to_pgbouncer_config_secret(self):
+    def test_should_add_annotations_to_pgbouncer_config_secret(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {
@@ -570,7 +570,7 @@ class TestPgbouncerConfig:
         encoded_ini = jmespath.search('data."pgbouncer.ini"', docs[0])
         return base64.b64decode(encoded_ini).decode()
 
-    def test_databases_default(self):
+    def test_databases_default(self) -> None:
         ini = self._get_pgbouncer_ini({"pgbouncer": {"enabled": True}})
 
         assert (
@@ -582,7 +582,7 @@ class TestPgbouncerConfig:
             " pool_size=5" in ini
         )
 
-    def test_databases_override(self):
+    def test_databases_override(self) -> None:
         values = {
             "pgbouncer": {
                 "enabled": True,
@@ -615,7 +615,7 @@ class TestPgbouncerConfig:
             in ini
         )
 
-    def test_config_defaults(self):
+    def test_config_defaults(self) -> None:
         ini = self._get_pgbouncer_ini({"pgbouncer": {"enabled": True}})
 
         assert "listen_port = 6543" in ini
@@ -631,7 +631,7 @@ class TestPgbouncerConfig:
         assert "server_tls_cert_file = " not in ini
         assert "server_tls_key_file = " not in ini
 
-    def test_config_overrides(self):
+    def test_config_overrides(self) -> None:
         values = {
             "pgbouncer": {
                 "enabled": True,
@@ -656,7 +656,7 @@ class TestPgbouncerConfig:
         assert "server_tls_sslmode = verify-full" in ini
         assert "server_tls_ciphers = secure" in ini
 
-    def test_auth_type_file_defaults(self):
+    def test_auth_type_file_defaults(self) -> None:
         values = {
             "pgbouncer": {"enabled": True},
             "ports": {"pgbouncer": 7777},
@@ -667,7 +667,7 @@ class TestPgbouncerConfig:
         assert "auth_type = scram-sha-256" in ini
         assert "auth_file = /etc/pgbouncer/users.txt" in ini
 
-    def test_auth_type_file_overrides(self):
+    def test_auth_type_file_overrides(self) -> None:
         values = {
             "pgbouncer": {"enabled": True, "auth_type": "any", "auth_file": "/home/auth.txt"},
             "ports": {"pgbouncer": 7777},
@@ -678,7 +678,7 @@ class TestPgbouncerConfig:
         assert "auth_type = any" in ini
         assert "auth_file = /home/auth.txt" in ini
 
-    def test_ssl_defaults_dont_create_cert_secret(self):
+    def test_ssl_defaults_dont_create_cert_secret(self) -> None:
         docs = render_chart(
             values={"pgbouncer": {"enabled": True}},
             show_only=["templates/secrets/pgbouncer-certificates-secret.yaml"],
@@ -686,7 +686,7 @@ class TestPgbouncerConfig:
 
         assert docs == []
 
-    def test_ssl_config(self):
+    def test_ssl_config(self) -> None:
         values = {
             "pgbouncer": {"enabled": True, "ssl": {"ca": "someca", "cert": "somecert", "key": "somekey"}}
         }
@@ -706,7 +706,7 @@ class TestPgbouncerConfig:
             value = base64.b64decode(encoded).decode()
             assert expected == value
 
-    def test_should_add_annotations_to_pgbouncer_certificates_secret(self):
+    def test_should_add_annotations_to_pgbouncer_certificates_secret(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {
@@ -721,7 +721,7 @@ class TestPgbouncerConfig:
         assert "annotations" in jmespath.search("metadata", docs)
         assert jmespath.search("metadata.annotations", docs)["test_annotation"] == "test_annotation_value"
 
-    def test_should_not_render_cert_secret_when_pgbouncer_disabled(self):
+    def test_should_not_render_cert_secret_when_pgbouncer_disabled(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {
@@ -734,14 +734,14 @@ class TestPgbouncerConfig:
 
         assert len(docs) == 0
 
-    def test_extra_ini_configs(self):
+    def test_extra_ini_configs(self) -> None:
         values = {"pgbouncer": {"enabled": True, "extraIni": "server_round_robin = 1\nstats_period = 30"}}
         ini = self._get_pgbouncer_ini(values)
 
         assert "server_round_robin = 1" in ini
         assert "stats_period = 30" in ini
 
-    def test_should_add_custom_env_variables(self):
+    def test_should_add_custom_env_variables(self) -> None:
         env1 = {"name": "TEST_ENV_1", "value": "test_env_1"}
 
         docs = render_chart(
@@ -756,7 +756,7 @@ class TestPgbouncerConfig:
 
         assert jmespath.search("spec.template.spec.containers[0].env", docs) == [env1]
 
-    def test_should_add_extra_containers(self):
+    def test_should_add_extra_containers(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {
@@ -774,7 +774,7 @@ class TestPgbouncerConfig:
             "image": "test-registry/test-repo:test-tag",
         }
 
-    def test_no_config_secret_mount(self):
+    def test_no_config_secret_mount(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {
@@ -793,13 +793,13 @@ class TestPgbouncerConfig:
 class TestPgbouncerExporter:
     """Tests PgBouncer exporter."""
 
-    def test_secret_not_created_by_default(self):
+    def test_secret_not_created_by_default(self) -> None:
         docs = render_chart(
             show_only=["templates/secrets/pgbouncer-stats-secret.yaml"],
         )
         assert len(docs) == 0
 
-    def test_should_add_annotations_to_pgbouncer_stats_secret(self):
+    def test_should_add_annotations_to_pgbouncer_stats_secret(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {
@@ -823,11 +823,11 @@ class TestPgbouncerExporter:
         encoded_connection = jmespath.search("data.connection", docs[0])
         return base64.b64decode(encoded_connection).decode()
 
-    def test_default_exporter_secret(self):
+    def test_default_exporter_secret(self) -> None:
         connection = self._get_connection({"pgbouncer": {"enabled": True}})
         assert connection == "postgresql://postgres:postgres@127.0.0.1:6543/pgbouncer?sslmode=disable"
 
-    def test_exporter_secret_with_overrides(self):
+    def test_exporter_secret_with_overrides(self) -> None:
         connection = self._get_connection(
             {
                 "pgbouncer": {"enabled": True, "metricsExporterSidecar": {"sslmode": "require"}},
@@ -848,7 +848,7 @@ class TestPgbouncerExporter:
             "/pgbouncer?sslmode=require"
         )
 
-    def test_no_existing_secret(self):
+    def test_no_existing_secret(self) -> None:
         docs = render_chart(
             "test-pgbouncer-stats",
             values={
@@ -862,7 +862,7 @@ class TestPgbouncerExporter:
             "key": "connection",
         }
 
-    def test_existing_secret(self):
+    def test_existing_secret(self) -> None:
         docs = render_chart(
             "test-pgbouncer-stats",
             values={
@@ -881,7 +881,7 @@ class TestPgbouncerExporter:
             "key": "connection",
         }
 
-    def test_existing_secret_existing_key(self):
+    def test_existing_secret_existing_key(self) -> None:
         docs = render_chart(
             "test-pgbouncer-stats",
             values={
@@ -901,7 +901,7 @@ class TestPgbouncerExporter:
             "key": "existing-stats-secret-key",
         }
 
-    def test_unused_secret_key(self):
+    def test_unused_secret_key(self) -> None:
         docs = render_chart(
             "test-pgbouncer-stats",
             values={
@@ -920,7 +920,7 @@ class TestPgbouncerExporter:
             "key": "connection",
         }
 
-    def test_extra_volume_mounts(self):
+    def test_extra_volume_mounts(self) -> None:
         extra_volume_mounts = [
             {
                 "name": "test-volume",
@@ -950,7 +950,7 @@ class TestPgbouncerExporter:
 class TestPgBouncerServiceAccount:
     """Tests PgBouncer Service Account."""
 
-    def test_default_automount_service_account_token(self):
+    def test_default_automount_service_account_token(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {
@@ -962,7 +962,7 @@ class TestPgBouncerServiceAccount:
         )
         assert jmespath.search("automountServiceAccountToken", docs[0]) is True
 
-    def test_overridden_automount_service_account_token(self):
+    def test_overridden_automount_service_account_token(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {
@@ -985,7 +985,7 @@ class TestPgbouncerNetworkPolicy:
             "LocalExecutor,CeleryExecutor,KubernetesExecutor",
         ],
     )
-    def test_should_create_pgbouncer_network_policy(self, executor):
+    def test_should_create_pgbouncer_network_policy(self, executor) -> None:
         docs = render_chart(
             values={
                 "executor": executor,
@@ -1021,7 +1021,7 @@ class TestPgbouncerNetworkPolicy:
             },
         ],
     )
-    def test_pod_selectors_with_keda_without_namespace_labels(self, executor, values):
+    def test_pod_selectors_with_keda_without_namespace_labels(self, executor, values) -> None:
         docs = render_chart(
             values={
                 "executor": executor,
@@ -1071,7 +1071,7 @@ class TestPgbouncerNetworkPolicy:
             },
         ],
     )
-    def test_pod_selectors_with_namespace_labels(self, executor, values):
+    def test_pod_selectors_with_namespace_labels(self, executor, values) -> None:
         docs = render_chart(
             values={
                 "executor": executor,
@@ -1093,7 +1093,7 @@ class TestPgbouncerNetworkPolicy:
 class TestPgbouncerIngress:
     """Tests PgBouncer Ingress."""
 
-    def test_pgbouncer_ingress(self):
+    def test_pgbouncer_ingress(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {"enabled": True},

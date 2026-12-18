@@ -24,13 +24,13 @@ from chart_utils.helm_template_generator import render_chart
 class TestCreateUserJob:
     """Tests create user job."""
 
-    def test_should_run_by_default(self):
+    def test_should_run_by_default(self) -> None:
         docs = render_chart(show_only=["templates/jobs/create-user-job.yaml"])
         assert docs[0]["kind"] == "Job"
         assert jmespath.search("spec.template.spec.containers[0].name", docs[0]) == "create-user"
         assert jmespath.search("spec.template.spec.securityContext.runAsUser", docs[0]) == 50000
 
-    def test_should_support_annotations(self):
+    def test_should_support_annotations(self) -> None:
         docs = render_chart(
             values={"createUserJob": {"annotations": {"foo": "bar"}, "jobAnnotations": {"fiz": "fuz"}}},
             show_only=["templates/jobs/create-user-job.yaml"],
@@ -42,7 +42,7 @@ class TestCreateUserJob:
         assert "fiz" in job_annotations
         assert job_annotations["fiz"] == "fuz"
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "createUserJob": {
@@ -54,7 +54,7 @@ class TestCreateUserJob:
         assert "test_label" in jmespath.search("spec.template.metadata.labels", docs[0])
         assert jmespath.search("spec.template.metadata.labels", docs[0])["test_label"] == "test_label_value"
 
-    def test_should_create_valid_affinity_tolerations_and_node_selector(self):
+    def test_should_create_valid_affinity_tolerations_and_node_selector(self) -> None:
         docs = render_chart(
             values={
                 "createUserJob": {
@@ -107,7 +107,7 @@ class TestCreateUserJob:
             == "dynamic-pods"
         )
 
-    def test_scheduler_name(self):
+    def test_scheduler_name(self) -> None:
         docs = render_chart(
             values={"schedulerName": "airflow-scheduler"},
             show_only=["templates/jobs/create-user-job.yaml"],
@@ -121,7 +121,7 @@ class TestCreateUserJob:
             == "airflow-scheduler"
         )
 
-    def test_create_user_job_resources_are_configurable(self):
+    def test_create_user_job_resources_are_configurable(self) -> None:
         resources = {
             "requests": {
                 "cpu": "128m",
@@ -143,7 +143,7 @@ class TestCreateUserJob:
 
         assert resources == jmespath.search("spec.template.spec.containers[0].resources", docs[0])
 
-    def test_should_disable_default_helm_hooks(self):
+    def test_should_disable_default_helm_hooks(self) -> None:
         docs = render_chart(
             values={"createUserJob": {"useHelmHooks": False}},
             show_only=["templates/jobs/create-user-job.yaml"],
@@ -151,7 +151,7 @@ class TestCreateUserJob:
         annotations = jmespath.search("metadata.annotations", docs[0])
         assert annotations is None
 
-    def test_should_set_correct_helm_hooks_weight(self):
+    def test_should_set_correct_helm_hooks_weight(self) -> None:
         docs = render_chart(
             show_only=[
                 "templates/jobs/create-user-job.yaml",
@@ -160,7 +160,7 @@ class TestCreateUserJob:
         annotations = jmespath.search("metadata.annotations", docs[0])
         assert annotations["helm.sh/hook-weight"] == "2"
 
-    def test_should_add_extra_containers(self):
+    def test_should_add_extra_containers(self) -> None:
         docs = render_chart(
             values={
                 "createUserJob": {
@@ -177,7 +177,7 @@ class TestCreateUserJob:
             "image": "test-registry/test-repo:test-tag",
         }
 
-    def test_should_add_extra_init_containers(self):
+    def test_should_add_extra_init_containers(self) -> None:
         docs = render_chart(
             values={
                 "createUserJob": {
@@ -194,7 +194,7 @@ class TestCreateUserJob:
             "image": "test-registry/test-repo:test-tag",
         }
 
-    def test_should_template_extra_containers(self):
+    def test_should_template_extra_containers(self) -> None:
         docs = render_chart(
             values={
                 "createUserJob": {
@@ -208,7 +208,7 @@ class TestCreateUserJob:
             "name": "release-name-test-container"
         }
 
-    def test_should_add_extra_volumes(self):
+    def test_should_add_extra_volumes(self) -> None:
         docs = render_chart(
             values={
                 "createUserJob": {
@@ -223,7 +223,7 @@ class TestCreateUserJob:
             "emptyDir": {},
         }
 
-    def test_should_add_extra_volume_mounts(self):
+    def test_should_add_extra_volume_mounts(self) -> None:
         docs = render_chart(
             values={
                 "createUserJob": {
@@ -238,7 +238,7 @@ class TestCreateUserJob:
             "mountPath": "foo/bar",
         }
 
-    def test_should_add_global_volume_and_global_volume_mount(self):
+    def test_should_add_global_volume_and_global_volume_mount(self) -> None:
         docs = render_chart(
             values={
                 "volumes": [{"name": "myvolume", "emptyDir": {}}],
@@ -256,7 +256,7 @@ class TestCreateUserJob:
             "mountPath": "foo/bar",
         }
 
-    def test_should_add_extraEnvs(self):
+    def test_should_add_extraEnvs(self) -> None:
         docs = render_chart(
             values={
                 "createUserJob": {
@@ -288,7 +288,7 @@ class TestCreateUserJob:
             "valueFrom": {"configMapKeyRef": {"name": "my-config-map", "key": "my-key"}},
         } in jmespath.search("spec.template.spec.containers[0].env", docs[0])
 
-    def test_should_enable_custom_env(self):
+    def test_should_enable_custom_env(self) -> None:
         docs = render_chart(
             values={
                 "env": [
@@ -303,7 +303,7 @@ class TestCreateUserJob:
         assert {"name": "foo", "value": "bar"} in envs
         assert {"name": "extraFoo", "value": "extraBar"} in envs
 
-    def test_should_disable_custom_env(self):
+    def test_should_disable_custom_env(self) -> None:
         docs = render_chart(
             values={
                 "env": [
@@ -318,7 +318,7 @@ class TestCreateUserJob:
         assert {"name": "foo", "value": "bar"} not in envs
         assert {"name": "extraFoo", "value": "extraBar"} not in envs
 
-    def test_job_ttl_after_finished(self):
+    def test_job_ttl_after_finished(self) -> None:
         docs = render_chart(
             values={"createUserJob": {"ttlSecondsAfterFinished": 1}},
             show_only=["templates/jobs/create-user-job.yaml"],
@@ -326,7 +326,7 @@ class TestCreateUserJob:
         ttl = jmespath.search("spec.ttlSecondsAfterFinished", docs[0])
         assert ttl == 1
 
-    def test_job_ttl_after_finished_zero(self):
+    def test_job_ttl_after_finished_zero(self) -> None:
         docs = render_chart(
             values={"createUserJob": {"ttlSecondsAfterFinished": 0}},
             show_only=["templates/jobs/create-user-job.yaml"],
@@ -334,7 +334,7 @@ class TestCreateUserJob:
         ttl = jmespath.search("spec.ttlSecondsAfterFinished", docs[0])
         assert ttl == 0
 
-    def test_job_ttl_after_finished_nil(self):
+    def test_job_ttl_after_finished_nil(self) -> None:
         docs = render_chart(
             values={"createUserJob": {"ttlSecondsAfterFinished": None}},
             show_only=["templates/jobs/create-user-job.yaml"],
@@ -342,7 +342,7 @@ class TestCreateUserJob:
         spec = jmespath.search("spec", docs[0])
         assert "ttlSecondsAfterFinished" not in spec
 
-    def test_default_command_and_args_airflow_version(self):
+    def test_default_command_and_args_airflow_version(self) -> None:
         docs = render_chart(show_only=["templates/jobs/create-user-job.yaml"])
 
         assert jmespath.search("spec.template.spec.containers[0].command", docs[0]) is None
@@ -367,7 +367,7 @@ class TestCreateUserJob:
 
     @pytest.mark.parametrize("command", [None, ["custom", "command"]])
     @pytest.mark.parametrize("args", [None, ["custom", "args"]])
-    def test_command_and_args_overrides(self, command, args):
+    def test_command_and_args_overrides(self, command, args) -> None:
         docs = render_chart(
             values={"createUserJob": {"command": command, "args": args}},
             show_only=["templates/jobs/create-user-job.yaml"],
@@ -376,7 +376,7 @@ class TestCreateUserJob:
         assert command == jmespath.search("spec.template.spec.containers[0].command", docs[0])
         assert args == jmespath.search("spec.template.spec.containers[0].args", docs[0])
 
-    def test_command_and_args_overrides_are_templated(self):
+    def test_command_and_args_overrides_are_templated(self) -> None:
         docs = render_chart(
             values={
                 "createUserJob": {"command": ["{{ .Release.Name }}"], "args": ["{{ .Release.Service }}"]}
@@ -387,7 +387,7 @@ class TestCreateUserJob:
         assert jmespath.search("spec.template.spec.containers[0].command", docs[0]) == ["release-name"]
         assert jmespath.search("spec.template.spec.containers[0].args", docs[0]) == ["Helm"]
 
-    def test_default_user_overrides(self):
+    def test_default_user_overrides(self) -> None:
         docs = render_chart(
             values={
                 "createUserJob": {
@@ -424,14 +424,14 @@ class TestCreateUserJob:
             "whereisjane?",
         ]
 
-    def test_no_airflow_local_settings(self):
+    def test_no_airflow_local_settings(self) -> None:
         docs = render_chart(
             values={"airflowLocalSettings": None}, show_only=["templates/jobs/create-user-job.yaml"]
         )
         volume_mounts = jmespath.search("spec.template.spec.containers[0].volumeMounts", docs[0])
         assert "airflow_local_settings.py" not in str(volume_mounts)
 
-    def test_airflow_local_settings(self):
+    def test_airflow_local_settings(self) -> None:
         docs = render_chart(
             values={"airflowLocalSettings": "# Well hello!"},
             show_only=["templates/jobs/create-user-job.yaml"],
@@ -450,14 +450,14 @@ class TestCreateUserJob:
             "Never",
         ],
     )
-    def test_restart_policy(self, restart_policy):
+    def test_restart_policy(self, restart_policy) -> None:
         docs = render_chart(
             values={"createUserJob": {"restartPolicy": restart_policy}},
             show_only=["templates/jobs/create-user-job.yaml"],
         )
         assert restart_policy == jmespath.search("spec.template.spec.restartPolicy", docs[0])
 
-    def test_should_not_create_job_when_createuserjob_disabled(self):
+    def test_should_not_create_job_when_createuserjob_disabled(self) -> None:
         """Test that job is not created when createUserJob.enabled is false."""
         docs = render_chart(
             values={"createUserJob": {"enabled": False}},
@@ -465,7 +465,7 @@ class TestCreateUserJob:
         )
         assert len(docs) == 0
 
-    def test_should_create_job_when_createuserjob_enabled(self):
+    def test_should_create_job_when_createuserjob_enabled(self) -> None:
         """Test that job is created when both createUserJob.enabled and defaultUser.enabled are true."""
         docs = render_chart(
             values={"createUserJob": {"enabled": True}},
@@ -478,7 +478,7 @@ class TestCreateUserJob:
 class TestCreateUserJobServiceAccount:
     """Tests create user job service account."""
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "createUserJob": {
@@ -491,7 +491,7 @@ class TestCreateUserJobServiceAccount:
         assert "test_label" in jmespath.search("metadata.labels", docs[0])
         assert jmespath.search("metadata.labels", docs[0])["test_label"] == "test_label_value"
 
-    def test_default_automount_service_account_token(self):
+    def test_default_automount_service_account_token(self) -> None:
         docs = render_chart(
             values={
                 "createUserJob": {
@@ -502,7 +502,7 @@ class TestCreateUserJobServiceAccount:
         )
         assert jmespath.search("automountServiceAccountToken", docs[0]) is True
 
-    def test_overridden_automount_service_account_token(self):
+    def test_overridden_automount_service_account_token(self) -> None:
         docs = render_chart(
             values={
                 "createUserJob": {

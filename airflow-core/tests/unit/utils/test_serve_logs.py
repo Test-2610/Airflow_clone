@@ -102,10 +102,10 @@ def different_audience(secret_key):
 
 @pytest.mark.usefixtures("sample_log")
 class TestServeLogs:
-    def test_forbidden_no_auth(self, client: TestClient):
+    def test_forbidden_no_auth(self, client: TestClient) -> None:
         assert client.get("/log/sample.log").status_code == 403
 
-    def test_should_serve_file(self, client: TestClient, jwt_generator):
+    def test_should_serve_file(self, client: TestClient, jwt_generator) -> None:
         response = client.get(
             "/log/sample.log",
             headers={
@@ -115,7 +115,7 @@ class TestServeLogs:
         assert response.text == LOG_DATA
         assert response.status_code == 200
 
-    def test_forbidden_different_logname(self, client: TestClient, jwt_generator):
+    def test_forbidden_different_logname(self, client: TestClient, jwt_generator) -> None:
         response = client.get(
             "/log/sample.log",
             headers={
@@ -124,7 +124,7 @@ class TestServeLogs:
         )
         assert response.status_code == 403
 
-    def test_forbidden_lstrip_character_overlap(self, client: TestClient, jwt_generator):
+    def test_forbidden_lstrip_character_overlap(self, client: TestClient, jwt_generator) -> None:
         # The request path and the JWT filename intersect on the set {/, l, o, g}:
         # str.lstrip("/log/") on "/log/log_sample.log" returns "_sample.log",
         # which would have matched the JWT, but StaticFiles serves "log_sample.log".
@@ -137,7 +137,7 @@ class TestServeLogs:
         )
         assert response.status_code == 403
 
-    def test_forbidden_expired(self, client: TestClient, jwt_generator):
+    def test_forbidden_expired(self, client: TestClient, jwt_generator) -> None:
         with time_machine.travel("2010-01-14"):
             token = jwt_generator.generate({"filename": "sample.log"})
         assert (
@@ -150,7 +150,7 @@ class TestServeLogs:
             == 403
         )
 
-    def test_forbidden_future(self, client: TestClient, jwt_generator):
+    def test_forbidden_future(self, client: TestClient, jwt_generator) -> None:
         with time_machine.travel(timezone.utcnow() + timedelta(seconds=3600)):
             token = jwt_generator.generate({"filename": "sample.log"})
         assert (
@@ -163,7 +163,7 @@ class TestServeLogs:
             == 403
         )
 
-    def test_ok_with_short_future_skew(self, client: TestClient, jwt_generator):
+    def test_ok_with_short_future_skew(self, client: TestClient, jwt_generator) -> None:
         print(f"Ts= {timezone.utcnow().timestamp()}")
         with time_machine.travel(timezone.utcnow() + timedelta(seconds=1)):
             print(f"Ts with travvel = {timezone.utcnow().timestamp()}")
@@ -178,7 +178,7 @@ class TestServeLogs:
             == 200
         )
 
-    def test_ok_with_short_past_skew(self, client: TestClient, jwt_generator):
+    def test_ok_with_short_past_skew(self, client: TestClient, jwt_generator) -> None:
         with time_machine.travel(timezone.utcnow() - timedelta(seconds=31)):
             token = jwt_generator.generate({"filename": "sample.log"})
         assert (
@@ -191,7 +191,7 @@ class TestServeLogs:
             == 200
         )
 
-    def test_forbidden_with_long_future_skew(self, client: TestClient, jwt_generator):
+    def test_forbidden_with_long_future_skew(self, client: TestClient, jwt_generator) -> None:
         with time_machine.travel(timezone.utcnow() + timedelta(seconds=40)):
             token = jwt_generator.generate({"filename": "sample.log"})
         assert (
@@ -204,7 +204,7 @@ class TestServeLogs:
             == 403
         )
 
-    def test_forbidden_with_long_past_skew(self, client: TestClient, jwt_generator):
+    def test_forbidden_with_long_past_skew(self, client: TestClient, jwt_generator) -> None:
         with time_machine.travel(timezone.utcnow() - timedelta(seconds=40)):
             token = jwt_generator.generate({"filename": "sample.log"})
         assert (
@@ -217,7 +217,7 @@ class TestServeLogs:
             == 403
         )
 
-    def test_wrong_audience(self, client: TestClient, different_audience):
+    def test_wrong_audience(self, client: TestClient, different_audience) -> None:
         assert (
             client.get(
                 "/log/sample.log",
@@ -229,7 +229,7 @@ class TestServeLogs:
         )
 
     @pytest.mark.parametrize("claim_to_remove", ["iat", "exp", "nbf", "aud"])
-    def test_missing_claims(self, claim_to_remove: str, client: TestClient, secret_key):
+    def test_missing_claims(self, claim_to_remove: str, client: TestClient, secret_key) -> None:
         jwt_dict = {
             "aud": "task-instance-logs",
             "iat": timezone.utcnow(),

@@ -99,7 +99,7 @@ class TestRedis:
         assert broker_url_secret_in_worker == expected_broker_url_secret_name
 
     @pytest.mark.parametrize("executor", CELERY_EXECUTORS_PARAMS)
-    def test_redis_by_chart_default(self, executor):
+    def test_redis_by_chart_default(self, executor) -> None:
         k8s_objects = render_chart(
             RELEASE_NAME_REDIS,
             {
@@ -122,7 +122,7 @@ class TestRedis:
         self.assert_broker_url_env(k8s_obj_by_key)
 
     @pytest.mark.parametrize("executor", CELERY_EXECUTORS_PARAMS)
-    def test_redis_by_chart_password(self, executor):
+    def test_redis_by_chart_password(self, executor) -> None:
         k8s_objects = render_chart(
             RELEASE_NAME_REDIS,
             {
@@ -163,7 +163,7 @@ class TestRedis:
             )
 
     @pytest.mark.parametrize("executor", CELERY_EXECUTORS_PARAMS)
-    def test_redis_by_chart_password_secret_name(self, executor):
+    def test_redis_by_chart_password_secret_name(self, executor) -> None:
         expected_broker_url_secret_name = "test-redis-broker-url-secret-name"
         k8s_objects = render_chart(
             RELEASE_NAME_REDIS,
@@ -192,7 +192,7 @@ class TestRedis:
         self.assert_broker_url_env(k8s_obj_by_key, expected_broker_url_secret_name)
 
     @pytest.mark.parametrize("executor", CELERY_EXECUTORS_PARAMS)
-    def test_redis_by_chart_password_secret_name_without_broker_url_secret(self, executor):
+    def test_redis_by_chart_password_secret_name_without_broker_url_secret(self, executor) -> None:
         k8s_objects = render_chart(
             RELEASE_NAME_REDIS,
             {
@@ -216,7 +216,7 @@ class TestRedis:
         }
 
     @pytest.mark.parametrize("executor", CELERY_EXECUTORS_PARAMS)
-    def test_external_redis_broker_url(self, executor):
+    def test_external_redis_broker_url(self, executor) -> None:
         k8s_objects = render_chart(
             RELEASE_NAME_REDIS,
             {
@@ -241,7 +241,7 @@ class TestRedis:
 
         self.assert_broker_url_env(k8s_obj_by_key)
 
-    def test_should_add_annotations_to_redis_broker_url_secret(self):
+    def test_should_add_annotations_to_redis_broker_url_secret(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -259,7 +259,7 @@ class TestRedis:
         assert jmespath.search("metadata.annotations", docs)["test_annotation"] == "test_annotation_value"
 
     @pytest.mark.parametrize("executor", CELERY_EXECUTORS_PARAMS)
-    def test_external_redis_broker_url_secret_name(self, executor):
+    def test_external_redis_broker_url_secret_name(self, executor) -> None:
         expected_broker_url_secret_name = "redis-broker-url-secret-name"
         k8s_objects = render_chart(
             RELEASE_NAME_REDIS,
@@ -282,7 +282,7 @@ class TestRedis:
         self.assert_broker_url_env(k8s_obj_by_key, expected_broker_url_secret_name)
 
     @pytest.mark.parametrize("executor", CELERY_EXECUTORS_PARAMS)
-    def test_redis_secrets_support_fullname_override(self, executor):
+    def test_redis_secrets_support_fullname_override(self, executor) -> None:
         fullname_override = "redis-fullname-override"
         fullname_override_objects = {
             "NETWORK_POLICY": ("NetworkPolicy", f"{fullname_override}-redis-policy"),
@@ -311,7 +311,7 @@ class TestRedis:
             airflow_fullname=fullname_override,
         )
 
-    def test_default_redis_secrets_created_with_non_celery_executor(self):
+    def test_default_redis_secrets_created_with_non_celery_executor(self) -> None:
         # We want to make sure default redis secrets (if needed) are still
         # created during install, as they are marked "pre-install".
         # See note in templates/secrets/redis-secrets.yaml for more.
@@ -320,7 +320,7 @@ class TestRedis:
         )
         assert len(docs) == 2
 
-    def test_scheduler_name(self):
+    def test_scheduler_name(self) -> None:
         docs = render_chart(
             values={"schedulerName": "airflow-scheduler"},
             show_only=["templates/redis/redis-statefulset.yaml"],
@@ -334,7 +334,7 @@ class TestRedis:
             == "airflow-scheduler"
         )
 
-    def test_should_create_valid_affinity_tolerations_and_node_selector(self):
+    def test_should_create_valid_affinity_tolerations_and_node_selector(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -388,7 +388,7 @@ class TestRedis:
             == "dynamic-pods"
         )
 
-    def test_redis_resources_are_configurable(self):
+    def test_redis_resources_are_configurable(self) -> None:
         docs = render_chart(
             values={
                 "redis": {
@@ -406,13 +406,13 @@ class TestRedis:
         )
         assert jmespath.search("spec.template.spec.containers[0].resources.requests.cpu", docs[0]) == "300m"
 
-    def test_redis_resources_are_not_added_by_default(self):
+    def test_redis_resources_are_not_added_by_default(self) -> None:
         docs = render_chart(
             show_only=["templates/redis/redis-statefulset.yaml"],
         )
         assert jmespath.search("spec.template.spec.containers[0].resources", docs[0]) == {}
 
-    def test_should_set_correct_helm_hooks_weight(self):
+    def test_should_set_correct_helm_hooks_weight(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -422,7 +422,7 @@ class TestRedis:
         annotations = jmespath.search("metadata.annotations", docs[0])
         assert annotations["helm.sh/hook-weight"] == "0"
 
-    def test_should_add_annotations_to_redis_password_secret(self):
+    def test_should_add_annotations_to_redis_password_secret(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -438,7 +438,7 @@ class TestRedis:
         assert "annotations" in jmespath.search("metadata", docs)
         assert jmespath.search("metadata.annotations", docs)["test_annotation"] == "test_annotation_value"
 
-    def test_persistence_volume_annotations(self):
+    def test_persistence_volume_annotations(self) -> None:
         docs = render_chart(
             values={"redis": {"persistence": {"annotations": {"foo": "bar"}}}},
             show_only=["templates/redis/redis-statefulset.yaml"],
@@ -455,14 +455,14 @@ class TestRedis:
             ),
         ],
     )
-    def test_should_use_empty_dir_on_persistence_disabled(self, redis_values, expected):
+    def test_should_use_empty_dir_on_persistence_disabled(self, redis_values, expected) -> None:
         docs = render_chart(
             values={"redis": redis_values},
             show_only=["templates/redis/redis-statefulset.yaml"],
         )
         assert {"name": "redis-db", **expected} in jmespath.search("spec.template.spec.volumes", docs[0])
 
-    def test_priority_class_name(self):
+    def test_priority_class_name(self) -> None:
         docs = render_chart(
             values={"redis": {"priorityClassName": "airflow-priority-class-name"}},
             show_only=["templates/redis/redis-statefulset.yaml"],
@@ -476,7 +476,7 @@ class TestRedis:
             == "airflow-priority-class-name"
         )
 
-    def test_redis_template_storage_class_name(self):
+    def test_redis_template_storage_class_name(self) -> None:
         docs = render_chart(
             values={"redis": {"persistence": {"storageClassName": "{{ .Release.Name }}-storage-class"}}},
             show_only=["templates/redis/redis-statefulset.yaml"],
@@ -486,7 +486,7 @@ class TestRedis:
             == "release-name-storage-class"
         )
 
-    def test_redis_template_persistence_storage_existing_claim(self):
+    def test_redis_template_persistence_storage_existing_claim(self) -> None:
         docs = render_chart(
             values={"redis": {"persistence": {"existingClaim": "test-existing-claim"}}},
             show_only=["templates/redis/redis-statefulset.yaml"],
@@ -503,7 +503,7 @@ class TestRedis:
             ({"redis": {"terminationGracePeriodSeconds": 1200}}, 1200),
         ],
     )
-    def test_redis_termination_grace_period_seconds(self, redis_values, expected):
+    def test_redis_termination_grace_period_seconds(self, redis_values, expected) -> None:
         docs = render_chart(
             values=redis_values,
             show_only=["templates/redis/redis-statefulset.yaml"],
@@ -514,7 +514,7 @@ class TestRedis:
 class TestRedisServiceAccount:
     """Tests redis service account."""
 
-    def test_default_automount_service_account_token(self):
+    def test_default_automount_service_account_token(self) -> None:
         docs = render_chart(
             values={
                 "redis": {
@@ -525,7 +525,7 @@ class TestRedisServiceAccount:
         )
         assert jmespath.search("automountServiceAccountToken", docs[0]) is True
 
-    def test_overridden_automount_service_account_token(self):
+    def test_overridden_automount_service_account_token(self) -> None:
         docs = render_chart(
             values={
                 "redis": {
@@ -548,14 +548,14 @@ class TestRedisService:
             ({"redis": {"service": {"type": "LoadBalancer"}}}, "LoadBalancer"),
         ],
     )
-    def test_redis_service_type(self, redis_values, expected):
+    def test_redis_service_type(self, redis_values, expected) -> None:
         docs = render_chart(
             values=redis_values,
             show_only=["templates/redis/redis-service.yaml"],
         )
         assert expected == jmespath.search("spec.type", docs[0])
 
-    def test_redis_service_nodeport(self):
+    def test_redis_service_nodeport(self) -> None:
         docs = render_chart(
             values={
                 "redis": {
@@ -566,7 +566,7 @@ class TestRedisService:
         )
         assert jmespath.search("spec.ports[0].nodePort", docs[0]) == 11111
 
-    def test_redis_service_clusterIP(self):
+    def test_redis_service_clusterIP(self) -> None:
         docs = render_chart(
             values={
                 "redis": {
@@ -577,7 +577,7 @@ class TestRedisService:
         )
         assert jmespath.search("spec.clusterIP", docs[0]) == "127.0.0.1"
 
-    def test_ip_family_policy(self):
+    def test_ip_family_policy(self) -> None:
         docs = render_chart(
             values={
                 "ipFamilyPolicy": "PreferDualStack",
@@ -589,7 +589,7 @@ class TestRedisService:
         assert jmespath.search("spec.ipFamilyPolicy", docs[0]) == "PreferDualStack"
         assert jmespath.search("spec.ipFamilies", docs[0]) == ["IPv4", "IPv6"]
 
-    def test_ip_family_policy_not_set_by_default(self):
+    def test_ip_family_policy_not_set_by_default(self) -> None:
         docs = render_chart(
             show_only=["templates/redis/redis-service.yaml"],
         )

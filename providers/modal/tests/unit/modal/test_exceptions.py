@@ -22,7 +22,7 @@ from airflow.providers.modal.exceptions import ModalConnectionError, ModalError,
 
 
 @pytest.mark.parametrize("exc", [ModalError, ModalConnectionError, ModalSandboxError])
-def test_provider_errors_share_base_and_are_not_airflow_exceptions(exc):
+def test_provider_errors_share_base_and_are_not_airflow_exceptions(exc) -> None:
     # Every provider error is catchable via the ModalError base and is deliberately
     # NOT an AirflowException subclass, matching the other AI providers.
     assert issubclass(exc, ModalError)

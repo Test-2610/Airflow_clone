@@ -60,14 +60,14 @@ def completed_run() -> _CompletedRun:
     return _CompletedRun(client=client, run_id=run_id, state=state, ti_states=ti_states)
 
 
-def test_task_succeeded(completed_run: _CompletedRun):
+def test_task_succeeded(completed_run: _CompletedRun) -> None:
     assert completed_run.state == "success", (
         f"expected the run to succeed; got {completed_run.state!r}. task states: {completed_run.ti_states}"
     )
     assert completed_run.ti_states.get(_TASK_ID) == "success", completed_run.ti_states
 
 
-def test_variable_written_by_go_task_is_readable(completed_run: _CompletedRun):
+def test_variable_written_by_go_task_is_readable(completed_run: _CompletedRun) -> None:
     variable = completed_run.client.get_variable("go_e2e_variable")
     assert variable.get("value") == completed_run.run_id, (
         f"go_e2e_variable should hold this run's id {completed_run.run_id!r}, got {variable!r}"
@@ -75,7 +75,7 @@ def test_variable_written_by_go_task_is_readable(completed_run: _CompletedRun):
     assert variable.get("description") == "written by the Go SDK e2e test", variable
 
 
-def test_scratch_variable_deleted_by_go_task_is_gone(completed_run: _CompletedRun):
+def test_scratch_variable_deleted_by_go_task_is_gone(completed_run: _CompletedRun) -> None:
     with pytest.raises(requests.HTTPError) as excinfo:
         completed_run.client.get_variable("go_e2e_scratch")
     assert excinfo.value.response.status_code == HTTPStatus.NOT_FOUND

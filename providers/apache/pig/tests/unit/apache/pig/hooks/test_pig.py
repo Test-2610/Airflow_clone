@@ -38,11 +38,11 @@ class TestPigCliHook:
 
         self.pig_hook = SubPigCliHook
 
-    def test_init(self):
+    def test_init(self) -> None:
         self.pig_hook()
 
     @mock.patch("subprocess.Popen")
-    def test_run_cli_success(self, popen_mock):
+    def test_run_cli_success(self, popen_mock) -> None:
         proc_mock = mock.MagicMock()
         proc_mock.returncode = 0
         proc_mock.stdout.readline.return_value = b""
@@ -54,7 +54,7 @@ class TestPigCliHook:
         assert stdout == ""
 
     @mock.patch("subprocess.Popen")
-    def test_run_cli_fail(self, popen_mock):
+    def test_run_cli_fail(self, popen_mock) -> None:
         proc_mock = mock.MagicMock()
         proc_mock.returncode = 1
         proc_mock.stdout.readline.return_value = b""
@@ -68,7 +68,7 @@ class TestPigCliHook:
             hook.run_cli("")
 
     @mock.patch("subprocess.Popen")
-    def test_run_cli_with_properties(self, popen_mock):
+    def test_run_cli_with_properties(self, popen_mock) -> None:
         test_properties = "one two"
 
         proc_mock = mock.MagicMock()
@@ -86,17 +86,17 @@ class TestPigCliHook:
             assert pig_prop in popen_first_arg
 
     @pytest.mark.db_test
-    def test_runtime_exception_not_raised_by_default(self):
+    def test_runtime_exception_not_raised_by_default(self) -> None:
         PigCliHook()
 
     @mock.patch("airflow.providers.apache.pig.hooks.pig.PigCliHook.get_connection")
-    def test_runtime_exception_when_properties_passed_by_connection(self, mock_get_connection):
+    def test_runtime_exception_when_properties_passed_by_connection(self, mock_get_connection) -> None:
         mock_get_connection.return_value.extra_dejson = {"pig_properties": "one two three"}
         with pytest.raises(RuntimeError):
             PigCliHook()
 
     @mock.patch("subprocess.Popen")
-    def test_run_cli_verbose(self, popen_mock):
+    def test_run_cli_verbose(self, popen_mock) -> None:
         test_stdout_lines = [b"one", b"two", b""]
         test_stdout_strings = [s.decode("utf-8") for s in test_stdout_lines]
 
@@ -110,7 +110,7 @@ class TestPigCliHook:
 
         assert stdout == "".join(test_stdout_strings)
 
-    def test_kill_no_sp(self):
+    def test_kill_no_sp(self) -> None:
         sp_mock = mock.Mock()
         hook = self.pig_hook()
         hook.sub_process = sp_mock
@@ -118,7 +118,7 @@ class TestPigCliHook:
         hook.kill()
         assert not sp_mock.kill.called
 
-    def test_kill_sp_done(self):
+    def test_kill_sp_done(self) -> None:
         sp_mock = mock.Mock()
         sp_mock.poll.return_value = 0
 
@@ -128,7 +128,7 @@ class TestPigCliHook:
         hook.kill()
         assert not sp_mock.kill.called
 
-    def test_kill(self):
+    def test_kill(self) -> None:
         sp_mock = mock.Mock()
         sp_mock.poll.return_value = None
 

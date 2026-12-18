@@ -33,7 +33,7 @@ from airflow.providers.fab.auth_manager.api_fastapi.datamodels.roles import (
 
 
 class TestRoleModels:
-    def test_rolebody_accepts_actions_alias_and_maps_to_permissions(self):
+    def test_rolebody_accepts_actions_alias_and_maps_to_permissions(self) -> None:
         data = {
             "name": "viewer",
             "actions": [
@@ -48,16 +48,16 @@ class TestRoleModels:
         assert body.permissions[0].action.name == "can_read"
         assert body.permissions[0].resource.name == "DAG"
 
-    def test_rolebody_defaults_permissions_to_empty_when_actions_missing(self):
+    def test_rolebody_defaults_permissions_to_empty_when_actions_missing(self) -> None:
         body = RoleBody.model_validate({"name": "empty"})
         assert body.name == "empty"
         assert body.permissions == []
 
-    def test_rolebody_name_min_length_enforced(self):
+    def test_rolebody_name_min_length_enforced(self) -> None:
         with pytest.raises(ValidationError):
             RoleBody.model_validate({"name": "", "actions": []})
 
-    def test_roleresponse_serializes_permissions_under_actions_alias(self):
+    def test_roleresponse_serializes_permissions_under_actions_alias(self) -> None:
         ar = ActionResource(
             action=Action(name="can_read"),
             resource=Resource(name="DAG"),
@@ -72,7 +72,7 @@ class TestRoleModels:
         assert dumped["actions"][0]["action"]["name"] == "can_read"
         assert dumped["actions"][0]["resource"]["name"] == "DAG"
 
-    def test_roleresponse_model_validate_from_simple_namespace(self):
+    def test_roleresponse_model_validate_from_simple_namespace(self) -> None:
         # Service returns plain objects; ensure model_validate handles them
         obj = types.SimpleNamespace(
             name="viewer",
@@ -89,7 +89,7 @@ class TestRoleModels:
         first = rr.permissions[0]
         assert first.action.name == "can_read"
 
-    def test_rolecollection_response_dump_and_counts(self):
+    def test_rolecollection_response_dump_and_counts(self) -> None:
         ar = ActionResource(
             action=Action(name="can_read"),
             resource=Resource(name="DAG"),
@@ -105,7 +105,7 @@ class TestRoleModels:
         assert "actions" in dumped["roles"][0]
         assert "permissions" not in dumped["roles"][0]
 
-    def test_rolecollection_model_validate_from_objects(self):
+    def test_rolecollection_model_validate_from_objects(self) -> None:
         obj = types.SimpleNamespace(
             roles=[
                 types.SimpleNamespace(
@@ -126,11 +126,11 @@ class TestRoleModels:
         assert rc.roles[0].name == "admin"
         assert rc.roles[0].permissions[0].action.name == "can_read"
 
-    def test_rolecollection_missing_total_entries_raises(self):
+    def test_rolecollection_missing_total_entries_raises(self) -> None:
         with pytest.raises(ValidationError):
             RoleCollectionResponse.model_validate({"roles": []})
 
-    def test_permission_collection_response_valid(self):
+    def test_permission_collection_response_valid(self) -> None:
         ar = ActionResource(
             action=Action(name="can_read"),
             resource=Resource(name="DAG"),
@@ -145,7 +145,7 @@ class TestRoleModels:
         assert dumped["permissions"][0]["action"]["name"] == "can_read"
         assert dumped["permissions"][0]["resource"]["name"] == "DAG"
 
-    def test_permission_collection_response_model_validate_from_objects(self):
+    def test_permission_collection_response_model_validate_from_objects(self) -> None:
         obj = types.SimpleNamespace(
             permissions=[
                 types.SimpleNamespace(
@@ -160,6 +160,6 @@ class TestRoleModels:
         assert len(resp.permissions) == 1
         assert resp.permissions[0].action.name == "can_read"
 
-    def test_permission_collection_missing_total_entries_raises(self):
+    def test_permission_collection_missing_total_entries_raises(self) -> None:
         with pytest.raises(ValidationError):
             PermissionCollectionResponse.model_validate({"permissions": []})

@@ -34,7 +34,7 @@ class TestNeo4jSensor:
         self.dag = DAG(TEST_DAG_ID, schedule=None, default_args=args)
 
     @mock.patch("airflow.providers.neo4j.sensors.neo4j.Neo4jHook")
-    def test_neo4j_sensor_smoke_test(self, mock_neo4j_hook):
+    def test_neo4j_sensor_smoke_test(self, mock_neo4j_hook) -> None:
         mock_neo4j_hook_conn = mock_neo4j_hook.return_value
         mock_neo4j_hook_conn.run.return_value = [{"person_count": 50}]
 
@@ -47,7 +47,7 @@ class TestNeo4jSensor:
         mock_neo4j_hook_conn.run.assert_called_once_with(cypher, None)
 
     @mock.patch("airflow.providers.neo4j.sensors.neo4j.Neo4jHook")
-    def test_neo4j_sensor_poke_empty_default(self, mock_neo4j_hook):
+    def test_neo4j_sensor_poke_empty_default(self, mock_neo4j_hook) -> None:
         mock_neo4j_hook_conn = mock_neo4j_hook.return_value
         mock_neo4j_hook_conn.run.return_value = []
 
@@ -62,7 +62,7 @@ class TestNeo4jSensor:
         assert sensor.poke(mock.MagicMock()) is False
 
     @mock.patch("airflow.providers.neo4j.sensors.neo4j.Neo4jHook")
-    def test_neo4j_sensor_poke_empty_false(self, mock_neo4j_hook):
+    def test_neo4j_sensor_poke_empty_false(self, mock_neo4j_hook) -> None:
         mock_neo4j_hook_conn = mock_neo4j_hook.return_value
         mock_neo4j_hook_conn.run.return_value = []
 
@@ -78,7 +78,7 @@ class TestNeo4jSensor:
         assert sensor.poke(mock.MagicMock()) is False
 
     @mock.patch("airflow.providers.neo4j.sensors.neo4j.Neo4jHook")
-    def test_neo4j_sensor_poke_empty_true(self, mock_neo4j_hook):
+    def test_neo4j_sensor_poke_empty_true(self, mock_neo4j_hook) -> None:
         mock_neo4j_hook_conn = mock_neo4j_hook.return_value
         mock_neo4j_hook_conn.run.return_value = []
 
@@ -95,7 +95,7 @@ class TestNeo4jSensor:
             sensor.poke(mock.MagicMock())
 
     @mock.patch("airflow.providers.neo4j.sensors.neo4j.Neo4jHook")
-    def test_neo4j_sensor_poke_default_true_value(self, mock_neo4j_hook):
+    def test_neo4j_sensor_poke_default_true_value(self, mock_neo4j_hook) -> None:
         mock_neo4j_hook_conn = mock_neo4j_hook.return_value
         mock_neo4j_hook_conn.run.return_value = [{"value": 1}]
 
@@ -111,7 +111,7 @@ class TestNeo4jSensor:
         assert sensor.poke(mock.MagicMock()) is True
 
     @mock.patch("airflow.providers.neo4j.sensors.neo4j.Neo4jHook")
-    def test_neo4j_sensor_poke_default_false_value(self, mock_neo4j_hook):
+    def test_neo4j_sensor_poke_default_false_value(self, mock_neo4j_hook) -> None:
         mock_neo4j_hook_conn = mock_neo4j_hook.return_value
         mock_neo4j_hook_conn.run.return_value = [{"value": 0}]
 
@@ -127,7 +127,7 @@ class TestNeo4jSensor:
         assert sensor.poke(mock.MagicMock()) is False
 
     @mock.patch("airflow.providers.neo4j.sensors.neo4j.Neo4jHook")
-    def test_neo4j_sensor_poke_failure_precedence(self, mock_neo4j_hook):
+    def test_neo4j_sensor_poke_failure_precedence(self, mock_neo4j_hook) -> None:
         mock_neo4j_hook_conn = mock_neo4j_hook.return_value
         mock_neo4j_hook_conn.run.return_value = [{"value": 10}]
 
@@ -151,7 +151,7 @@ class TestNeo4jSensor:
         success.assert_not_called()
 
     @mock.patch("airflow.providers.neo4j.sensors.neo4j.Neo4jHook")
-    def test_neo4j_sensor_poke_failure_non_callable(self, mock_neo4j_hook):
+    def test_neo4j_sensor_poke_failure_non_callable(self, mock_neo4j_hook) -> None:
         mock_neo4j_hook_conn = mock_neo4j_hook.return_value
         mock_neo4j_hook_conn.run.return_value = [{"value": 10}]
 
@@ -166,7 +166,7 @@ class TestNeo4jSensor:
         assert str(ctx.value) == "Parameter 'failure' is not callable: 'value = 10'"
 
     @mock.patch("airflow.providers.neo4j.sensors.neo4j.Neo4jHook")
-    def test_neo4j_sensor_poke_failure_default(self, mock_neo4j_hook):
+    def test_neo4j_sensor_poke_failure_default(self, mock_neo4j_hook) -> None:
         mock_neo4j_hook_conn = mock_neo4j_hook.return_value
         mock_neo4j_hook_conn.run.return_value = [{"value": 1}]
 
@@ -182,7 +182,7 @@ class TestNeo4jSensor:
         assert sensor.poke(mock.MagicMock()) is True
 
     @mock.patch("airflow.providers.neo4j.sensors.neo4j.Neo4jHook")
-    def test_neo4j_sensor_poke_success_true(self, mock_neo4j_hook):
+    def test_neo4j_sensor_poke_success_true(self, mock_neo4j_hook) -> None:
         mock_neo4j_hook_conn = mock_neo4j_hook.return_value
         mock_neo4j_hook_conn.run.return_value = [{"value": 15}]
 
@@ -197,7 +197,7 @@ class TestNeo4jSensor:
         assert sensor.poke(mock.MagicMock()) is True
 
     @mock.patch("airflow.providers.neo4j.sensors.neo4j.Neo4jHook")
-    def test_neo4j_sensor_poke_success_false(self, mock_neo4j_hook):
+    def test_neo4j_sensor_poke_success_false(self, mock_neo4j_hook) -> None:
         mock_neo4j_hook_conn = mock_neo4j_hook.return_value
         mock_neo4j_hook_conn.run.return_value = [{"value": 10}]
 
@@ -212,7 +212,7 @@ class TestNeo4jSensor:
         assert sensor.poke(mock.MagicMock()) is False
 
     @mock.patch("airflow.providers.neo4j.sensors.neo4j.Neo4jHook")
-    def test_neo4j_sensor_poke_success_non_callable(self, mock_neo4j_hook):
+    def test_neo4j_sensor_poke_success_non_callable(self, mock_neo4j_hook) -> None:
         mock_neo4j_hook_conn = mock_neo4j_hook.return_value
         mock_neo4j_hook_conn.run.return_value = [{"value": 10}]
 
@@ -230,7 +230,7 @@ class TestNeo4jSensor:
         assert str(ctx.value) == "Parameter 'success' is not callable: 'value = 10'"
 
     @mock.patch("airflow.providers.neo4j.sensors.neo4j.Neo4jHook")
-    def test_neo4j_sensor_poke_selector_default(self, mock_neo4j_hook):
+    def test_neo4j_sensor_poke_selector_default(self, mock_neo4j_hook) -> None:
         mock_neo4j_hook_conn = mock_neo4j_hook.return_value
         mock_neo4j_hook_conn.run.return_value = [{"first_name": "John", "last_name": "Doe"}]
 
@@ -245,7 +245,7 @@ class TestNeo4jSensor:
         assert sensor.poke(mock.MagicMock()) is True
 
     @mock.patch("airflow.providers.neo4j.sensors.neo4j.Neo4jHook")
-    def test_neo4j_sensor_poke_selector_custom(self, mock_neo4j_hook):
+    def test_neo4j_sensor_poke_selector_custom(self, mock_neo4j_hook) -> None:
         mock_neo4j_hook_conn = mock_neo4j_hook.return_value
         mock_neo4j_hook_conn.run.return_value = [{"first_name": "John", "last_name": "Doe"}]
 
@@ -261,7 +261,7 @@ class TestNeo4jSensor:
         assert sensor.poke(mock.MagicMock()) is True
 
     @mock.patch("airflow.providers.neo4j.sensors.neo4j.Neo4jHook")
-    def test_neo4j_sensor_poke_selector_non_callable(self, mock_neo4j_hook):
+    def test_neo4j_sensor_poke_selector_non_callable(self, mock_neo4j_hook) -> None:
         mock_neo4j_hook_conn = mock_neo4j_hook.return_value
         mock_neo4j_hook_conn.run.return_value = [{"first_name": "John", "last_name": "Doe"}]
 
@@ -280,7 +280,7 @@ class TestNeo4jSensor:
         assert str(ctx.value) == "Parameter 'selector' is not callable: 'first_name'"
 
     @mock.patch("airflow.providers.neo4j.sensors.neo4j.Neo4jHook")
-    def test_neo4j_sensor_poke_templated_parameters(self, mock_neo4j_hook):
+    def test_neo4j_sensor_poke_templated_parameters(self, mock_neo4j_hook) -> None:
         mock_neo4j_hook_conn = mock_neo4j_hook.return_value
         mock_neo4j_hook_conn.run.return_value = [{"c": 100}]
 

@@ -90,7 +90,7 @@ class _InMemoryDagDefinition(FileDagDefinition):
 class TestPythonDagImporter:
     """Test the PythonDagImporter implementation."""
 
-    def test_import_successful_dag(self, mock_bundle):
+    def test_import_successful_dag(self, mock_bundle) -> None:
         dag_file = mock_bundle.path / "sample_dag.py"
         dag_file.write_text("from airflow.sdk import DAG\ndag = DAG('test_dag_1')\n")
 
@@ -104,7 +104,7 @@ class TestPythonDagImporter:
         assert result.dags[0].relative_fileloc == "sample_dag.py"
         assert len(result.errors) == 0
 
-    def test_import_syntax_error_cleans_sys_modules(self, mock_bundle):
+    def test_import_syntax_error_cleans_sys_modules(self, mock_bundle) -> None:
         dag_file = mock_bundle.path / "bad_dag.py"
         dag_file.write_text("from airflow.sdk import DAG\ndef broken(\n")
 
@@ -115,7 +115,7 @@ class TestPythonDagImporter:
         assert result.errors[0].error_type == "import"
         assert not any("bad_dag" in m for m in sys.modules)
 
-    def test_import_non_dag_file_yields_no_dags(self, mock_bundle):
+    def test_import_non_dag_file_yields_no_dags(self, mock_bundle) -> None:
         # Import does not re-sniff -- discovery already filters non-DAG files. Importing one
         # directly just yields no DAGs (and no error); it is not reported as skipped.
         helper_file = mock_bundle.path / "helper.py"
@@ -129,7 +129,7 @@ class TestPythonDagImporter:
         assert result.errors == []
         assert result.skipped_definitions == []
 
-    def test_import_non_dag_zip_member_yields_no_dags(self, mock_bundle):
+    def test_import_non_dag_zip_member_yields_no_dags(self, mock_bundle) -> None:
         # Same for a zip member imported directly: no sniff at import, so no DAGs and no skip.
         zip_path = mock_bundle.path / "helpers.zip"
         with zipfile.ZipFile(zip_path, "w") as z:
@@ -143,7 +143,7 @@ class TestPythonDagImporter:
         assert result.errors == []
         assert result.skipped_definitions == []
 
-    def test_import_corrupt_pyc_captured_as_error(self, mock_bundle):
+    def test_import_corrupt_pyc_captured_as_error(self, mock_bundle) -> None:
         # A .pyc whose header is not valid CPython bytecode must surface as an import
         # error (from _DefinitionBytecodeLoader's magic check), not crash the importer.
         bad_pyc = mock_bundle.path / "broken.pyc"
@@ -172,7 +172,7 @@ class TestPythonDagImporter:
         with pytest.raises(FileNotFoundError):
             loader.get_data("some/other/config.json")
 
-    def test_import_pyc_with_non_code_payload_captured_as_error(self, mock_bundle):
+    def test_import_pyc_with_non_code_payload_captured_as_error(self, mock_bundle) -> None:
         # A .pyc with a valid magic header but a payload that unmarshals to a non-code
         # object must be rejected, not exec()'d as source.
         header = importlib.util.MAGIC_NUMBER + b"\x00" * 12
@@ -187,7 +187,7 @@ class TestPythonDagImporter:
         assert len(result.errors) == 1
         assert result.errors[0].error_type == "import"
 
-    def test_imports_arbitrary_file_like_definition(self, mock_bundle):
+    def test_imports_arbitrary_file_like_definition(self, mock_bundle) -> None:
         # The importer must handle any FileDagDefinition through the interface, with no
         # knowledge of File/Zip concrete types -- so a third, in-memory backing works too.
         source = b"from airflow.sdk import DAG\ndag = DAG('in_memory_dag')\n"
@@ -198,7 +198,7 @@ class TestPythonDagImporter:
         assert [d.dag_id for d in result.dags] == ["in_memory_dag"]
         assert result.errors == []
 
-    def test_list_dag_definitions(self, mock_bundle):
+    def test_list_dag_definitions(self, mock_bundle) -> None:
         # Discovery applies the lightweight sniff, so a .py with no DAG markers (helper.py) is
         # filtered out and never becomes a definition; only the real DAG file is returned.
         dag_file = mock_bundle.path / "sample_dag.py"
@@ -229,7 +229,7 @@ class TestPythonDagImporter:
         assert error.error_type == "read_error"
         assert [item.path.name for item in items if not isinstance(item, DagImportError)] == ["good.py"]
 
-    def test_list_prefers_source_over_pyc_and_skips_pycache(self, mock_bundle):
+    def test_list_prefers_source_over_pyc_and_skips_pycache(self, mock_bundle) -> None:
         (mock_bundle.path / "foo.py").write_text("from airflow.sdk import DAG\n")
         (mock_bundle.path / "foo.pyc").write_bytes(b"compiled")  # side-by-side -> skipped
         (mock_bundle.path / "bar.pyc").write_bytes(b"airflow dag")  # sourceless (has markers) -> kept
@@ -247,7 +247,7 @@ class TestPythonDagImporter:
             ("source_dag.pyc", True, "# Sourceless bytecode (.pyc) — source code not available\n"),
         ],
     )
-    def test_get_source_code(self, tmp_path, filename, is_bytecode, expected_content):
+    def test_get_source_code(self, tmp_path, filename, is_bytecode, expected_content) -> None:
         dag_file = tmp_path / filename
         if is_bytecode:
             dag_file.write_bytes(b"\x00\x00\x00\x00bytecode")
@@ -258,7 +258,7 @@ class TestPythonDagImporter:
         assert src.language == "python"
         assert src.source_code == expected_content
 
-    def test_import_pyc_file(self, mock_bundle, tmp_path):
+    def test_import_pyc_file(self, mock_bundle, tmp_path) -> None:
         source_file = tmp_path / "compiled_dag.py"
         source_file.write_text("from airflow.sdk import DAG\ndag = DAG('compiled_dag')\n")
         pyc_file = mock_bundle.path / "compiled_dag.pyc"
@@ -271,7 +271,7 @@ class TestPythonDagImporter:
         assert result.dags[0].dag_id == "compiled_dag"
         assert len(result.errors) == 0
 
-    def test_import_sourceless_package_resolves_relative_import(self, mock_bundle, tmp_path):
+    def test_import_sourceless_package_resolves_relative_import(self, mock_bundle, tmp_path) -> None:
         # An __init__.pyc must load as a package, otherwise its relative imports fail with
         # "attempted relative import with no known parent package".
         pkg = mock_bundle.path / "sourceless_pkg"
@@ -290,13 +290,13 @@ class TestPythonDagImporter:
         assert result.errors == []
         assert [d.dag_id for d in result.dags] == ["sourceless_pkg_5"]
 
-    def test_file_dag_definition_freshness_token(self, tmp_path):
+    def test_file_dag_definition_freshness_token(self, tmp_path) -> None:
         dag_file = tmp_path / "fresh_dag.py"
         dag_file.write_text("from airflow.sdk import DAG\n")
         stat = dag_file.stat()
         assert FilesystemDagDefinition(path=dag_file).freshness_token == f"{stat.st_mtime_ns}-{stat.st_size}"
 
-    def test_python_importer_custom_extensions(self, mock_bundle):
+    def test_python_importer_custom_extensions(self, mock_bundle) -> None:
         importer = PythonDagImporter(extensions=[".custom_py"])
         assert importer.can_handle("dag.custom_py")
         assert not importer.can_handle("dag.py")
@@ -331,7 +331,7 @@ class TestPythonDagImporter:
         assert len(result.errors) == 1
         assert (result.errors[0].stacktrace is not None) == expect_traceback
 
-    def test_invalid_dagbag_import_timeout_raises_custom_exception(self, mock_bundle):
+    def test_invalid_dagbag_import_timeout_raises_custom_exception(self, mock_bundle) -> None:
         mock_settings = mock.MagicMock()
         mock_settings.get_dagbag_import_timeout.return_value = "invalid_timeout_str"
 
@@ -368,7 +368,7 @@ class TestPythonDagImporter:
             ),
         ],
     )
-    def test_failed_load_does_not_break_later_dags(self, mock_bundle, timeout_policy, expectation):
+    def test_failed_load_does_not_break_later_dags(self, mock_bundle, timeout_policy, expectation) -> None:
         (mock_bundle.path / "dag.py").write_text("raise KeyboardInterrupt\n")
         mock_settings = mock.MagicMock(spec=["get_dagbag_import_timeout"])
         mock_settings.get_dagbag_import_timeout.configure_mock(**timeout_policy)
@@ -385,7 +385,7 @@ class TestPythonDagImporter:
         assert dag.dag_id == "built_after_failed_load"
 
     @mock.patch.object(PythonDagImporter, "_load_modules", side_effect=TypeError("unexpected None"))
-    def test_unexpected_type_error_captured_in_result_errors(self, mock_load, mock_bundle):
+    def test_unexpected_type_error_captured_in_result_errors(self, mock_load, mock_bundle) -> None:
         importer = PythonDagImporter()
         result = importer.import_definition(
             FilesystemDagDefinition(path=mock_bundle.path / "dag.py"),
@@ -396,7 +396,7 @@ class TestPythonDagImporter:
         assert result.errors[0].error_type == "import"
         assert "unexpected None" in result.errors[0].message
 
-    def test_sigsegv_handler_registration_and_execution(self, mock_bundle):
+    def test_sigsegv_handler_registration_and_execution(self, mock_bundle) -> None:
         dag_file = mock_bundle.path / "sample_dag.py"
         dag_file.write_text("from airflow.sdk import DAG\ndag = DAG('test_dag')\n")
 
@@ -417,7 +417,7 @@ class TestPythonDagImporter:
             assert result.errors[0].error_type == "segfault"
             assert "Received SIGSEGV signal while processing" in result.errors[0].message
 
-    def test_sigsegv_handler_registration_failure_logged(self, mock_bundle, caplog):
+    def test_sigsegv_handler_registration_failure_logged(self, mock_bundle, caplog) -> None:
         dag_file = mock_bundle.path / "sample_dag.py"
         dag_file.write_text("from airflow.sdk import DAG\ndag = DAG('test_dag')\n")
 

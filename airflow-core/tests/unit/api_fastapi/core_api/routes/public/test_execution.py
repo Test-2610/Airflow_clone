@@ -35,7 +35,7 @@ pytestmark = pytest.mark.db_test
 UI_URL = "http://testserver/ui"
 
 
-def test_execution_lists_live_work_and_selects_archived_tries(test_client, dag_maker, session):
+def test_execution_lists_live_work_and_selects_archived_tries(test_client, dag_maker, session) -> None:
     with dag_maker(serialized=True):
         EmptyOperator(task_id="task")
     run = dag_maker.create_dagrun()

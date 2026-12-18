@@ -62,7 +62,7 @@ skip_non_fork_mp_start = pytest.mark.skipif(
 
 class TestLocalExecutorMpStartMethod:
     @mock.patch("airflow.executors.local_executor.multiprocessing.get_start_method", autospec=True)
-    def test_is_mp_using_fork_resolved_per_instance(self, mock_get_start_method):
+    def test_is_mp_using_fork_resolved_per_instance(self, mock_get_start_method) -> None:
         """``is_mp_using_fork`` is resolved at ``__init__`` (reflecting any configured start
         method) rather than once at import time."""
         mock_get_start_method.return_value = "fork"
@@ -179,22 +179,22 @@ class TestLocalExecutor:
 
     TEST_SUCCESS_COMMANDS = 5
 
-    def test_sentry_integration(self):
+    def test_sentry_integration(self) -> None:
         assert not LocalExecutor.sentry_integration
 
-    def test_is_local_default_value(self):
+    def test_is_local_default_value(self) -> None:
         assert LocalExecutor.is_local
 
-    def test_supports_multi_team(self):
+    def test_supports_multi_team(self) -> None:
         assert LocalExecutor.supports_multi_team
 
-    def test_serve_logs_default_value(self):
+    def test_serve_logs_default_value(self) -> None:
         assert LocalExecutor.serve_logs
 
     @skip_non_fork_mp_start
     @mock.patch.object(gc, "unfreeze")
     @mock.patch.object(gc, "freeze")
-    def test_executor_worker_spawned(self, mock_freeze, mock_unfreeze):
+    def test_executor_worker_spawned(self, mock_freeze, mock_unfreeze) -> None:
         executor = LocalExecutor(parallelism=5)
         executor.start()
 
@@ -208,7 +208,7 @@ class TestLocalExecutor:
     @skip_fork_mp_start
     @mock.patch.object(gc, "unfreeze")
     @mock.patch.object(gc, "freeze")
-    def test_executor_lazy_worker_spawning(self, mock_freeze, mock_unfreeze):
+    def test_executor_lazy_worker_spawning(self, mock_freeze, mock_unfreeze) -> None:
         """On non-fork start methods, workers are spawned lazily and gc.freeze is not called."""
         executor = LocalExecutor(parallelism=3)
         executor.start()
@@ -315,7 +315,7 @@ class TestLocalExecutor:
     @mock.patch("airflow.executors.local_executor.LocalExecutor.sync")
     @mock.patch("airflow.executors.base_executor.BaseExecutor.trigger_workloads")
     @mock.patch("airflow.executors.base_executor.stats.gauge")
-    def test_gauge_executor_metrics(self, mock_stats_gauge, mock_trigger_workloads, mock_sync):
+    def test_gauge_executor_metrics(self, mock_stats_gauge, mock_trigger_workloads, mock_sync) -> None:
         executor = LocalExecutor()
         executor.heartbeat()
         calls = [
@@ -339,7 +339,7 @@ class TestLocalExecutor:
 
     @skip_if_force_lowest_dependencies_marker
     @pytest.mark.execution_timeout(30)
-    def test_clean_stop_on_signal(self):
+    def test_clean_stop_on_signal(self) -> None:
         import signal
 
         executor = LocalExecutor(parallelism=2)
@@ -355,7 +355,7 @@ class TestLocalExecutor:
         finally:
             executor.end()
 
-    def test_end_drains_results_while_joining_workers(self):
+    def test_end_drains_results_while_joining_workers(self) -> None:
         executor = LocalExecutor(parallelism=1)
         executor.activity_queue = mock.MagicMock()
         executor.result_queue = mock.MagicMock()
@@ -373,7 +373,7 @@ class TestLocalExecutor:
         executor.activity_queue.close.assert_called_once()
         executor.result_queue.close.assert_called_once()
 
-    def test_end_terminates_workers_and_closes_resources_on_interrupt(self):
+    def test_end_terminates_workers_and_closes_resources_on_interrupt(self) -> None:
         executor = LocalExecutor(parallelism=1)
         executor.activity_queue = mock.MagicMock()
         executor.result_queue = mock.MagicMock()
@@ -393,7 +393,7 @@ class TestLocalExecutor:
         executor.activity_queue.close.assert_called_once()
         executor.result_queue.close.assert_called_once()
 
-    def test_terminate_joins_worker_after_sigterm(self):
+    def test_terminate_joins_worker_after_sigterm(self) -> None:
         executor = LocalExecutor(parallelism=1)
         proc = mock.MagicMock(spec=multiprocessing.Process)
         proc.is_alive.side_effect = [True, False]
@@ -405,7 +405,7 @@ class TestLocalExecutor:
         proc.join.assert_called_once_with(timeout=0.2)
         proc.kill.assert_not_called()
 
-    def test_terminate_kills_worker_that_ignores_sigterm(self):
+    def test_terminate_kills_worker_that_ignores_sigterm(self) -> None:
         executor = LocalExecutor(parallelism=1)
         proc = mock.MagicMock(spec=multiprocessing.Process)
         proc.pid = 123
@@ -419,7 +419,7 @@ class TestLocalExecutor:
         assert proc.join.call_args_list == [mock.call(timeout=0.2), mock.call(timeout=0.2)]
 
     @pytest.mark.execution_timeout(10)
-    def test_end_drains_result_queue_to_avoid_join_deadlock(self, mocker):
+    def test_end_drains_result_queue_to_avoid_join_deadlock(self, mocker) -> None:
         # Pin the worker to "fork": the drain logic under test is start-method-agnostic, but under the
         # "forkserver" default (Python 3.14+ on Linux) each spawned worker re-imports the whole airflow
         # stack before it can write a result, which intermittently exceeds the execution_timeout and
@@ -459,7 +459,7 @@ class TestLocalExecutor:
         assert executor._unread_messages.value == 0
 
     @pytest.mark.parametrize("num_workloads", [1, 3])
-    def test_process_workloads_drains_results_before_put(self, num_workloads):
+    def test_process_workloads_drains_results_before_put(self, num_workloads) -> None:
         """#70545: _process_workloads must drain the result queue before each activity_queue.put."""
         executor = LocalExecutor(parallelism=1)
         executor.activity_queue = mock.MagicMock()
@@ -484,7 +484,7 @@ class TestLocalExecutor:
         assert len(put_indices) == num_workloads
         assert all(i > 0 and call_order[i - 1] == "_read_results" for i in put_indices)
 
-    def test_put_workload_drains_results_while_put_is_blocked(self):
+    def test_put_workload_drains_results_while_put_is_blocked(self) -> None:
         """A put blocked on a full activity pipe must not stop the result queue from being drained."""
         executor = LocalExecutor(parallelism=1)
         executor.activity_queue = mock.MagicMock(spec=SimpleQueueType)
@@ -506,7 +506,7 @@ class TestLocalExecutor:
 
         assert drained_during_put.is_set()
 
-    def test_put_workload_keeps_draining_until_put_completes_when_interrupted(self):
+    def test_put_workload_keeps_draining_until_put_completes_when_interrupted(self) -> None:
         """An interruption during a blocked put must not abandon the writer that end() would queue behind."""
         executor = LocalExecutor(parallelism=1)
         executor.activity_queue = mock.MagicMock(spec=SimpleQueueType)
@@ -535,7 +535,7 @@ class TestLocalExecutor:
         assert len(drains) >= 2
 
     @mock.patch.object(threading.Thread, "start", autospec=True)
-    def test_put_workload_keeps_draining_when_interrupted_while_starting_the_writer(self, mock_start):
+    def test_put_workload_keeps_draining_when_interrupted_while_starting_the_writer(self, mock_start) -> None:
         """An interruption raised while the writer is starting must not skip the drain either."""
         executor = LocalExecutor(parallelism=1)
         executor.activity_queue = mock.MagicMock(spec=SimpleQueueType)
@@ -566,7 +566,7 @@ class TestLocalExecutor:
         assert put_finished.is_set()
         assert drains
 
-    def test_put_workload_reraises_interruption_when_no_worker_can_take_the_put(self):
+    def test_put_workload_reraises_interruption_when_no_worker_can_take_the_put(self) -> None:
         """Without a live worker the blocked write can never complete, so the interruption is re-raised."""
         executor = LocalExecutor(parallelism=1)
         executor.activity_queue = mock.MagicMock(spec=SimpleQueueType)
@@ -590,7 +590,7 @@ class TestLocalExecutor:
         finally:
             release_put.set()
 
-    def test_put_workload_returns_put_error(self):
+    def test_put_workload_returns_put_error(self) -> None:
         executor = LocalExecutor(parallelism=1)
         executor.activity_queue = mock.MagicMock(spec=SimpleQueueType)
         error = ValueError("unpicklable")
@@ -630,7 +630,7 @@ class TestLocalExecutor:
         assert executor.executor_queues[workload.type][key] is workload
         assert executor._unread_messages.value == 0
 
-    def test_process_workloads_counts_workload_before_put(self):
+    def test_process_workloads_counts_workload_before_put(self) -> None:
         """A worker decrements the count when it takes the message, so it must be counted first."""
         executor = LocalExecutor(parallelism=1)
         executor.activity_queue = mock.MagicMock(spec=SimpleQueueType)
@@ -648,7 +648,7 @@ class TestLocalExecutor:
 
         assert counted_at_put == [1]
 
-    def test_put_workload_spawns_workers_up_to_parallelism_while_one_is_busy(self):
+    def test_put_workload_spawns_workers_up_to_parallelism_while_one_is_busy(self) -> None:
         """A busy worker must not stop more workers from being spawned while a put is blocked."""
         executor = LocalExecutor(parallelism=2)
         executor.activity_queue = mock.MagicMock(spec=SimpleQueueType)
@@ -671,7 +671,7 @@ class TestLocalExecutor:
 
         assert second_worker_started.is_set()
 
-    def test_put_workload_spawns_a_worker_when_none_is_alive(self):
+    def test_put_workload_spawns_a_worker_when_none_is_alive(self) -> None:
         """With no live worker the blocked put can never complete, so workers are spawned while it waits."""
         executor = LocalExecutor(parallelism=1)
         executor.activity_queue = mock.MagicMock(spec=SimpleQueueType)
@@ -690,7 +690,7 @@ class TestLocalExecutor:
 
         assert worker_started.is_set()
 
-    def test_process_workloads_registers_running_before_put(self):
+    def test_process_workloads_registers_running_before_put(self) -> None:
         """A result read while the put is in flight is dropped unless the key is already running."""
         executor = LocalExecutor(parallelism=1)
         executor.activity_queue = mock.MagicMock(spec=SimpleQueueType)
@@ -709,7 +709,7 @@ class TestLocalExecutor:
 
         assert running_at_put == [True]
 
-    def test_process_workloads_progresses_under_concurrent_result_refill(self, mocker):
+    def test_process_workloads_progresses_under_concurrent_result_refill(self, mocker) -> None:
         """#70545: with real queues, _process_workloads must keep draining so a concurrently
         refilling worker cannot deadlock the dispatch loop via a full result_queue pipe."""
         ctx = multiprocessing.get_context("fork")
@@ -805,7 +805,7 @@ class TestLocalExecutor:
         ],
     )
     @mock.patch("airflow.executors.base_executor.BaseExecutor.run_workload")
-    def test_execution_api_server_url_config(self, mock_run_workload, conf_values, expected_server):
+    def test_execution_api_server_url_config(self, mock_run_workload, conf_values, expected_server) -> None:
         """Test that execution_api_server_url is correctly configured with fallback"""
 
         with conf_vars(conf_values):
@@ -816,7 +816,7 @@ class TestLocalExecutor:
             assert mock_run_workload.call_args.kwargs["server"] == expected_server
 
     @mock.patch("airflow.executors.base_executor.BaseExecutor.run_workload")
-    def test_team_and_global_config_isolation(self, mock_run_workload):
+    def test_team_and_global_config_isolation(self, mock_run_workload) -> None:
         """Test that team-specific and global executors use correct configurations side-by-side"""
 
         team_name = "ml_team"
@@ -858,7 +858,7 @@ class TestLocalExecutor:
                 assert mock_run_workload.call_count == 1
                 assert mock_run_workload.call_args.kwargs["server"] == default_server
 
-    def test_execution_api_server_url_fallback_uses_team_api_port(self):
+    def test_execution_api_server_url_fallback_uses_team_api_port(self) -> None:
         """A team executor builds the fallback URL from its own ``[api] port``, not the global one."""
         with (
             mock.patch.dict(os.environ, {"AIRFLOW__TEAM_A___API__PORT": "9092"}),
@@ -870,7 +870,7 @@ class TestLocalExecutor:
         assert team_url == "http://localhost:9092/execution/"
         assert global_url == "http://localhost:9091/execution/"
 
-    def test_multiple_team_executors_isolation(self):
+    def test_multiple_team_executors_isolation(self) -> None:
         """Test that multiple team executors can coexist with isolated resources"""
         team_a_executor = LocalExecutor(parallelism=2, team_name="team_a")
         team_b_executor = LocalExecutor(parallelism=3, team_name="team_b")
@@ -906,7 +906,7 @@ class TestLocalExecutor:
             team_a_executor.end()
             team_b_executor.end()
 
-    def test_global_executor_without_team_name(self):
+    def test_global_executor_without_team_name(self) -> None:
         """Test that global executor (no team) works correctly"""
         executor = LocalExecutor(parallelism=2)
 
@@ -926,7 +926,7 @@ class TestLocalExecutor:
 
 
 class TestLocalExecutorBookkeeping:
-    def test_dispatch_keeps_task_visible_without_a_worker_result(self, mocker):
+    def test_dispatch_keeps_task_visible_without_a_worker_result(self, mocker) -> None:
         mocker.patch.object(LocalExecutor, "_spawn_workers_with_gc_freeze", autospec=True)
         mocker.patch.object(LocalExecutor, "_check_workers", autospec=True)
         executor = LocalExecutor(parallelism=1)
@@ -1108,7 +1108,7 @@ class TestLocalExecutorBookkeeping:
         assert executor.event_buffer == expected
         assert executor.workers[proc.pid] is proc
 
-    def test_one_worker_runs_workloads_back_to_back(self, local_executor_with_mock_worker):
+    def test_one_worker_runs_workloads_back_to_back(self, local_executor_with_mock_worker) -> None:
         executor, proc = local_executor_with_mock_worker
         first, second = _make_task_workload(), _make_task_workload()
         first_key, second_key = executor.get_task_key(first.ti), executor.get_task_key(second.ti)
@@ -1214,7 +1214,7 @@ class TestLocalExecutorBookkeeping:
         assert executor._worker_tasks == {owner.pid: key}
         assert key in executor.running
 
-    def test_result_from_unknown_pid_is_ignored(self, local_executor_with_mock_worker):
+    def test_result_from_unknown_pid_is_ignored(self, local_executor_with_mock_worker) -> None:
         executor, proc = local_executor_with_mock_worker
         workload = _make_task_workload()
         key = executor.get_task_key(workload.ti)
@@ -1227,7 +1227,7 @@ class TestLocalExecutorBookkeeping:
         assert not executor._worker_tasks
         assert key in executor.running
 
-    def test_start_resets_bookkeeping_of_a_reused_executor(self, mocker):
+    def test_start_resets_bookkeeping_of_a_reused_executor(self, mocker) -> None:
         mocker.patch.object(LocalExecutor, "_spawn_workers_with_gc_freeze", autospec=True)
         executor = LocalExecutor(parallelism=1)
         key = TaskInstanceUuid(uuid7())
@@ -1299,7 +1299,7 @@ class TestLocalExecutorBookkeeping:
 
 
 class TestLocalExecutorConnectionTestSupport:
-    def test_test_connection_is_supported(self):
+    def test_test_connection_is_supported(self) -> None:
         executor = LocalExecutor()
         assert WorkloadType.TEST_CONNECTION in executor.supported_workload_types
 
@@ -1309,13 +1309,13 @@ class TestLocalExecutorCallbackSupport:
     TEST_TOKEN = "test_token"
     TEST_SERVER = "http://localhost:8080/execution/"
 
-    def test_supports_callbacks_flag_is_true(self):
+    def test_supports_callbacks_flag_is_true(self) -> None:
         executor = LocalExecutor()
         assert WorkloadType.EXECUTE_CALLBACK in executor.supported_workload_types
 
     @skip_non_fork_mp_start
     @mock.patch("airflow.sdk.execution_time.callback_supervisor.supervise_callback", return_value=0)
-    def test_process_callback_workload_queue_management(self, mock_supervise_callback):
+    def test_process_callback_workload_queue_management(self, mock_supervise_callback) -> None:
         """Test that _process_workloads correctly removes callbacks from queued_callbacks."""
         executor = LocalExecutor(parallelism=1)
         callback_data = CallbackDTO(
@@ -1344,7 +1344,7 @@ class TestLocalExecutorCallbackSupport:
             executor.end()
 
     @mock.patch("airflow.sdk.execution_time.callback_supervisor.supervise_callback", return_value=0)
-    def test_execute_workload_calls_supervise_callback(self, mock_supervise_callback):
+    def test_execute_workload_calls_supervise_callback(self, mock_supervise_callback) -> None:
         callback_data = CallbackDTO(
             id=self.CALLBACK_UUID,
             fetch_method=CallbackFetchMethod.IMPORT_PATH,
@@ -1397,7 +1397,7 @@ class TestLocalExecutorCallbackSupport:
     @mock.patch(
         "airflow.sdk.execution_time.callback_supervisor.supervise_callback", autospec=True, return_value=0
     )
-    def test_execute_workload_passes_dag_run_ids_to_supervise_callback(self, mock_supervise_callback):
+    def test_execute_workload_passes_dag_run_ids_to_supervise_callback(self, mock_supervise_callback) -> None:
         ids = {
             "run_id": "r",
             "deadline_id": "x",
@@ -1425,7 +1425,7 @@ class TestLocalExecutorCallbackSupport:
         "airflow.sdk.execution_time.callback_supervisor.supervise_callback",
         side_effect=RuntimeError("Callback subprocess exited with code 1"),
     )
-    def test_execute_workload_raises_on_callback_failure(self, mock_supervise_callback):
+    def test_execute_workload_raises_on_callback_failure(self, mock_supervise_callback) -> None:
         callback_data = CallbackDTO(
             id=self.CALLBACK_UUID,
             fetch_method=CallbackFetchMethod.IMPORT_PATH,

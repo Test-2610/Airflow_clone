@@ -23,7 +23,7 @@ from airflow.providers.common.ai.plugins.model_panel import ModelPanelPlugin
 from tests_common.test_utils.version_compat import AIRFLOW_V_3_1_PLUS, AIRFLOW_V_3_4_PLUS
 
 
-def test_model_panel_plugin_registration_matches_airflow_version():
+def test_model_panel_plugin_registration_matches_airflow_version() -> None:
     # react_apps needs the applies_to scoping that only core >= 3.4 understands (see
     # model_panel.py); fastapi_apps (the static bundle server) has no such dependency.
     if AIRFLOW_V_3_1_PLUS:
@@ -37,10 +37,10 @@ def test_model_panel_plugin_registration_matches_airflow_version():
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_1_PLUS, reason="Requires Airflow 3.1+")
-def test_model_panel_plugin_registers_expected_fastapi_app_name():
+def test_model_panel_plugin_registers_expected_fastapi_app_name() -> None:
     assert ModelPanelPlugin.fastapi_apps[0]["name"] == "ai-model-panel"
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="react_apps' applies_to scoping needs Airflow >= 3.4.0")
-def test_model_panel_plugin_registers_expected_react_app_name():
+def test_model_panel_plugin_registers_expected_react_app_name() -> None:
     assert ModelPanelPlugin.react_apps[0]["name"] == "AI Model"

@@ -53,7 +53,7 @@ class TestPsrpOperator:
             ),
         ],
     )
-    def test_invalid_option_combination(self, kwargs, match):
+    def test_invalid_option_combination(self, kwargs, match) -> None:
         with pytest.raises(ValueError, match=match):
             PsrpOperator(task_id="test_task_id", psrp_conn_id=CONNECTION_ID, **kwargs)
 
@@ -65,15 +65,15 @@ class TestPsrpOperator:
             pytest.param({"powershell": "", "parameters": {"k": "v"}}, id="parameters"),
         ],
     )
-    def test_empty_option_counts_as_provided(self, kwargs):
+    def test_empty_option_counts_as_provided(self, kwargs) -> None:
         PsrpOperator(task_id="test_task_id", psrp_conn_id=CONNECTION_ID, **kwargs)
 
-    def test_cmdlet_requires_explicit_task_id(self):
+    def test_cmdlet_requires_explicit_task_id(self) -> None:
         with pytest.raises(TypeError, match="task_id"):
             PsrpOperator(cmdlet="Invoke-Foo", psrp_conn_id=CONNECTION_ID)
 
     @patch(f"{PsrpOperator.__module__}.PsrpHook")
-    def test_command_rendering_to_empty_dispatches_as_command(self, hook_impl):
+    def test_command_rendering_to_empty_dispatches_as_command(self, hook_impl) -> None:
         op = PsrpOperator(task_id="test", psrp_conn_id=CONNECTION_ID, command="{{ '' }}")
         op.render_template_fields({})
         assert op.command == ""
@@ -103,7 +103,7 @@ class TestPsrpOperator:
         ],
     )
     @patch(f"{PsrpOperator.__module__}.PsrpHook")
-    def test_execute(self, hook_impl, parameter, had_errors, rc, do_xcom_push):
+    def test_execute(self, hook_impl, parameter, had_errors, rc, do_xcom_push) -> None:
         kwargs = {parameter.name: "foo"}
         if parameter.expected_arguments:
             kwargs["arguments"] = parameter.expected_arguments
@@ -151,14 +151,14 @@ class TestPsrpOperator:
             )
         assert ps.mock_calls == expected_ps_calls
 
-    def test_securestring_sandboxed(self):
+    def test_securestring_sandboxed(self) -> None:
         op = PsrpOperator(task_id="test", psrp_conn_id=CONNECTION_ID, cmdlet="test")
         template = op.get_template_env().from_string("{{ 'foo' | securestring }}")
         with pytest.raises(AirflowException):
             template.render()
 
     @patch.object(BaseOperator, "get_template_env")
-    def test_securestring_native(self, get_template_env):
+    def test_securestring_native(self, get_template_env) -> None:
         op = PsrpOperator(task_id="test", psrp_conn_id=CONNECTION_ID, cmdlet="test")
         get_template_env.return_value = NativeEnvironment()
         template = op.get_template_env().from_string("{{ 'foo' | securestring }}")

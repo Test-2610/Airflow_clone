@@ -54,7 +54,7 @@ class TestGoogleDriveHook:
         return_value="AUTHORIZE",
     )
     @mock.patch("airflow.providers.google.suite.hooks.drive.build")
-    def test_get_conn(self, mock_discovery_build, mock_authorize, mock_get_client_options):
+    def test_get_conn(self, mock_discovery_build, mock_authorize, mock_get_client_options) -> None:
         self.gdrive_hook.get_conn()
         mock_discovery_build.assert_called_once_with(
             "drive",
@@ -65,7 +65,7 @@ class TestGoogleDriveHook:
         )
 
     @mock.patch("airflow.providers.google.suite.hooks.drive.GoogleDriveHook.get_conn")
-    def test_ensure_folders_exists_when_no_folder_exists(self, mock_get_conn):
+    def test_ensure_folders_exists_when_no_folder_exists(self, mock_get_conn) -> None:
         mock_get_conn.return_value.files.return_value.list.return_value.execute.return_value = {"files": []}
         mock_get_conn.return_value.files.return_value.create.return_value.execute.side_effect = [
             {"id": "ID_1"},
@@ -141,7 +141,7 @@ class TestGoogleDriveHook:
         assert result_value == "ID_4"
 
     @mock.patch("airflow.providers.google.suite.hooks.drive.GoogleDriveHook.get_conn")
-    def test_ensure_folders_exists_when_some_folders_exists(self, mock_get_conn):
+    def test_ensure_folders_exists_when_some_folders_exists(self, mock_get_conn) -> None:
         mock_get_conn.return_value.files.return_value.list.return_value.execute.side_effect = [
             {"files": [{"id": "ID_1"}]},
             {"files": [{"id": "ID_2"}]},
@@ -200,7 +200,7 @@ class TestGoogleDriveHook:
         assert result_value == "ID_4"
 
     @mock.patch("airflow.providers.google.suite.hooks.drive.GoogleDriveHook.get_conn")
-    def test_ensure_folders_exists_when_all_folders_exists(self, mock_get_conn):
+    def test_ensure_folders_exists_when_all_folders_exists(self, mock_get_conn) -> None:
         mock_get_conn.return_value.files.return_value.list.return_value.execute.side_effect = [
             {"files": [{"id": "ID_1"}]},
             {"files": [{"id": "ID_2"}]},
@@ -236,7 +236,7 @@ class TestGoogleDriveHook:
 
     @mock.patch("airflow.providers.google.suite.hooks.drive.GoogleDriveHook.get_file_id")
     @mock.patch("airflow.providers.google.suite.hooks.drive.GoogleDriveHook.get_conn")
-    def test_exists_when_file_exists(self, mock_get_conn, mock_method):
+    def test_exists_when_file_exists(self, mock_get_conn, mock_method) -> None:
         folder_id = "abxy1z"
         drive_id = "abc123"
         file_name = "abc123.csv"
@@ -249,7 +249,7 @@ class TestGoogleDriveHook:
 
     @mock.patch("airflow.providers.google.suite.hooks.drive.GoogleDriveHook.get_file_id")
     @mock.patch("airflow.providers.google.suite.hooks.drive.GoogleDriveHook.get_conn")
-    def test_exists_when_file_not_exists(self, mock_get_conn, mock_method):
+    def test_exists_when_file_not_exists(self, mock_get_conn, mock_method) -> None:
         folder_id = "abxy1z"
         drive_id = "abc123"
         file_name = "abc123.csv"
@@ -261,7 +261,7 @@ class TestGoogleDriveHook:
 
     @mock.patch("airflow.providers.google.suite.hooks.drive.GoogleDriveHook.get_file_id")
     @mock.patch("airflow.providers.google.suite.hooks.drive.GoogleDriveHook.get_conn")
-    def test_exists_when_trashed_is_false(self, mock_get_conn, mock_method):
+    def test_exists_when_trashed_is_false(self, mock_get_conn, mock_method) -> None:
         folder_id = "abxy1z"
         drive_id = "abc123"
         file_name = "abc123.csv"
@@ -275,7 +275,7 @@ class TestGoogleDriveHook:
         )
 
     @mock.patch("airflow.providers.google.suite.hooks.drive.GoogleDriveHook.get_conn")
-    def test_get_media_request(self, mock_get_conn):
+    def test_get_media_request(self, mock_get_conn) -> None:
         file_id = "1eC-Ahi4t57pHcLbW3C_xHB3-YrTQLQBa"
 
         self.gdrive_hook.get_media_request(file_id)
@@ -284,7 +284,7 @@ class TestGoogleDriveHook:
         )
 
     @mock.patch("airflow.providers.google.suite.hooks.drive.GoogleDriveHook.get_conn")
-    def test_get_file_id_when_one_file_exists(self, mock_get_conn):
+    def test_get_file_id_when_one_file_exists(self, mock_get_conn) -> None:
         folder_id = "abxy1z"
         drive_id = "abc123"
         file_name = "abc123.csv"
@@ -307,7 +307,7 @@ class TestGoogleDriveHook:
         assert result_value == {"id": "ID_1", "mime_type": "text/plain"}
 
     @mock.patch("airflow.providers.google.suite.hooks.drive.GoogleDriveHook.get_conn")
-    def test_resolve_file_path_when_file_in_root_directory(self, mock_get_conn):
+    def test_resolve_file_path_when_file_in_root_directory(self, mock_get_conn) -> None:
         mock_get_conn.return_value.files.return_value.get.return_value.execute.side_effect = [
             {"id": "ID_1", "name": "file.csv", "parents": ["ID_2"]},
             {"id": "ID_2", "name": "root"},
@@ -317,7 +317,7 @@ class TestGoogleDriveHook:
         assert result_value == "root/file.csv"
 
     @mock.patch("airflow.providers.google.suite.hooks.drive.GoogleDriveHook.get_conn")
-    def test_resolve_file_path_when_file_nested_in_2_directories(self, mock_get_conn):
+    def test_resolve_file_path_when_file_nested_in_2_directories(self, mock_get_conn) -> None:
         mock_get_conn.return_value.files.return_value.get.return_value.execute.side_effect = [
             {"id": "ID_1", "name": "file.csv", "parents": ["ID_2"]},
             {"id": "ID_2", "name": "folder_A", "parents": ["ID_3"]},
@@ -328,7 +328,7 @@ class TestGoogleDriveHook:
         assert result_value == "root/folder_A/file.csv"
 
     @mock.patch("airflow.providers.google.suite.hooks.drive.GoogleDriveHook.get_conn")
-    def test_get_file_id_when_multiple_files_exists(self, mock_get_conn):
+    def test_get_file_id_when_multiple_files_exists(self, mock_get_conn) -> None:
         folder_id = "abxy1z"
         drive_id = "abc123"
         file_name = "abc123.csv"
@@ -351,7 +351,7 @@ class TestGoogleDriveHook:
         assert result_value == {"id": "ID_1", "mime_type": "text/plain"}
 
     @mock.patch("airflow.providers.google.suite.hooks.drive.GoogleDriveHook.get_conn")
-    def test_get_file_id_when_no_file_exists(self, mock_get_conn):
+    def test_get_file_id_when_no_file_exists(self, mock_get_conn) -> None:
         folder_id = "abxy1z"
         drive_id = "abc123"
         file_name = "abc123.csv"
@@ -401,7 +401,7 @@ class TestGoogleDriveHook:
         )
 
     @mock.patch("airflow.providers.google.suite.hooks.drive.GoogleDriveHook.get_conn")
-    def test_get_file_id_query_without_drive_id(self, mock_get_conn):
+    def test_get_file_id_query_without_drive_id(self, mock_get_conn) -> None:
         folder_id = "abxy1z"
         file_name = "abc123.csv"
         mock_get_conn.return_value.files.return_value.list.return_value.execute.return_value = {"files": []}
@@ -506,7 +506,7 @@ class TestGoogleDriveHook:
         assert return_value == file_id
 
     @mock.patch("airflow.providers.google.suite.hooks.drive.GoogleDriveHook.get_conn")
-    def test_create_file(self, mock_get_conn):
+    def test_create_file(self, mock_get_conn) -> None:
         file_metadata = {
             "name": "Test File",
             "mimeType": "application/vnd.google-apps.spreadsheet",
@@ -534,7 +534,7 @@ class TestGoogleDriveHook:
         ("x' or name!='", "x\\' or name!=\\'"),
     ],
 )
-def test_escape_drive_query_value(raw, expected):
+def test_escape_drive_query_value(raw, expected) -> None:
     """Quotes and backslashes are escaped; backslashes first so the quote-escape is not doubled."""
     assert _escape_drive_query_value(raw) == expected
 
@@ -558,7 +558,7 @@ class TestDriveQueryQuoting:
         self.patcher_get_connection.stop()
 
     @mock.patch("airflow.providers.google.suite.hooks.drive.GoogleDriveHook.get_conn")
-    def test_get_file_id_escapes_quote_in_file_name(self, mock_get_conn):
+    def test_get_file_id_escapes_quote_in_file_name(self, mock_get_conn) -> None:
         mock_list = mock_get_conn.return_value.files.return_value.list
         mock_list.return_value.execute.side_effect = [{"files": []}]
 
@@ -568,7 +568,7 @@ class TestDriveQueryQuoting:
         assert query == r"name = 'evil\' or name!=\'' and 'folder1' in parents"
 
     @mock.patch("airflow.providers.google.suite.hooks.drive.GoogleDriveHook.get_conn")
-    def test_get_file_id_escapes_quote_in_folder_id(self, mock_get_conn):
+    def test_get_file_id_escapes_quote_in_folder_id(self, mock_get_conn) -> None:
         mock_list = mock_get_conn.return_value.files.return_value.list
         mock_list.return_value.execute.side_effect = [{"files": []}]
 
@@ -578,7 +578,7 @@ class TestDriveQueryQuoting:
         assert query == r"name = 'file1' and 'evil\' or name!=\'' in parents"
 
     @mock.patch("airflow.providers.google.suite.hooks.drive.GoogleDriveHook.get_conn")
-    def test_ensure_folders_exists_escapes_quote_in_folder_name(self, mock_get_conn):
+    def test_ensure_folders_exists_escapes_quote_in_folder_name(self, mock_get_conn) -> None:
         mock_list = mock_get_conn.return_value.files.return_value.list
         mock_list.return_value.execute.side_effect = [
             {"files": [{"id": "ID_1", "name": "x"}]},

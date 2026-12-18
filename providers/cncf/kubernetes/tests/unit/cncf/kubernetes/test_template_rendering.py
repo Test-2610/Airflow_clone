@@ -40,7 +40,7 @@ DEFAULT_DATE = timezone.datetime(2021, 9, 9)
 
 @mock.patch.dict(os.environ, {"AIRFLOW_IS_K8S_EXECUTOR_POD": "True"})
 @mock.patch("airflow.settings.pod_mutation_hook")
-def test_render_k8s_pod_yaml(pod_mutation_hook, create_task_instance):
+def test_render_k8s_pod_yaml(pod_mutation_hook, create_task_instance) -> None:
     ti = create_task_instance(
         dag_id="test_render_k8s_pod_yaml",
         run_id="test_run_id",
@@ -172,7 +172,7 @@ def test_render_k8s_pod_yaml_with_custom_pod_template_and_pod_override(
 @mock.patch.dict(os.environ, {"AIRFLOW_IS_K8S_EXECUTOR_POD": "True"})
 @mock.patch.object(RenderedTaskInstanceFields, "get_k8s_pod_yaml")
 @mock.patch("airflow.providers.cncf.kubernetes.template_rendering.render_k8s_pod_yaml")
-def test_get_rendered_k8s_spec(render_k8s_pod_yaml, rtif_get_k8s_pod_yaml, create_task_instance):
+def test_get_rendered_k8s_spec(render_k8s_pod_yaml, rtif_get_k8s_pod_yaml, create_task_instance) -> None:
     # Create new TI for the same Task
     ti = create_task_instance()
 
@@ -200,7 +200,7 @@ def test_get_rendered_k8s_spec(render_k8s_pod_yaml, rtif_get_k8s_pod_yaml, creat
 @pytest.mark.enable_redact
 @mock.patch.dict(os.environ, {"AIRFLOW_IS_K8S_EXECUTOR_POD": "True"})
 @mock.patch("airflow.providers.cncf.kubernetes.template_rendering.render_k8s_pod_yaml")
-def test_get_k8s_pod_yaml(render_k8s_pod_yaml, dag_maker, session):
+def test_get_k8s_pod_yaml(render_k8s_pod_yaml, dag_maker, session) -> None:
     """
     Test that k8s_pod_yaml is rendered correctly, stored in the Database,
     and are correctly fetched using RTIF.get_k8s_pod_yaml

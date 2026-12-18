@@ -42,7 +42,7 @@ class TestPineconeHook:
         self.index_name = "test_index"
 
     @patch("airflow.providers.pinecone.hooks.pinecone.Pinecone.Index")
-    def test_upsert(self, mock_index):
+    def test_upsert(self, mock_index) -> None:
         """Test the upsert_data_async method of PineconeHook for correct data insertion asynchronously."""
         data = [("id1", [1.0, 2.0, 3.0], {"meta": "data"})]
         mock_upsert = Mock()
@@ -51,25 +51,25 @@ class TestPineconeHook:
         mock_upsert.assert_called_once_with(vectors=data, namespace="", batch_size=None, show_progress=True)
 
     @patch("airflow.providers.pinecone.hooks.pinecone.PineconeHook.list_indexes")
-    def test_list_indexes(self, mock_list_indexes):
+    def test_list_indexes(self, mock_list_indexes) -> None:
         """Test that the list_indexes method of PineconeHook is called correctly."""
         self.pinecone_hook.list_indexes()
         mock_list_indexes.assert_called_once()
 
-    def test_debug_curl_setting(self):
+    def test_debug_curl_setting(self) -> None:
         """Test that the PINECONE_DEBUG_CURL environment variable is set when initializing Pinecone Object."""
         self.pinecone_hook.pinecone_client
         assert os.environ.get("PINECONE_DEBUG_CURL") == "true"
 
     @patch("airflow.providers.pinecone.hooks.pinecone.PineconeHook.create_index")
-    def test_create_index_for_pod_based(self, mock_create_index):
+    def test_create_index_for_pod_based(self, mock_create_index) -> None:
         """Test that the create_index method of PineconeHook is called with correct arguments for pod based index."""
         pod_spec = self.pinecone_hook.get_pod_spec_obj()
         self.pinecone_hook.create_index(index_name=self.index_name, dimension=128, spec=pod_spec)
         mock_create_index.assert_called_once_with(index_name="test_index", dimension=128, spec=pod_spec)
 
     @patch("airflow.providers.pinecone.hooks.pinecone.PineconeHook.create_index")
-    def test_create_index_for_serverless_based(self, mock_create_index):
+    def test_create_index_for_serverless_based(self, mock_create_index) -> None:
         """Test that the create_index method of PineconeHook is called with correct arguments for serverless index."""
         serverless_spec = self.pinecone_hook.get_serverless_spec_obj(cloud="aws")
         self.pinecone_hook.create_index(index_name=self.index_name, dimension=128, spec=serverless_spec)
@@ -77,30 +77,30 @@ class TestPineconeHook:
             index_name="test_index", dimension=128, spec=serverless_spec
         )
 
-    def test_get_pod_spec_obj(self):
+    def test_get_pod_spec_obj(self) -> None:
         """Test that the get_pod_spec_obj method of PineconeHook returns the correct pod spec object."""
         pod_spec = self.pinecone_hook.get_pod_spec_obj()
         assert pod_spec.environment == "us-west1-gcp"
 
-    def test_get_serverless_spec_obj(self):
+    def test_get_serverless_spec_obj(self) -> None:
         """Test that the get_serverless_spec_obj method of PineconeHook returns the correct serverless spec object."""
         serverless_spec = self.pinecone_hook.get_serverless_spec_obj(cloud="gcp")
         assert serverless_spec.region == "us-east-1"
 
     @patch("airflow.providers.pinecone.hooks.pinecone.PineconeHook.describe_index")
-    def test_describe_index(self, mock_describe_index):
+    def test_describe_index(self, mock_describe_index) -> None:
         """Test that the describe_index method of PineconeHook is called with correct arguments."""
         self.pinecone_hook.describe_index(index_name=self.index_name)
         mock_describe_index.assert_called_once_with(index_name=self.index_name)
 
     @patch("airflow.providers.pinecone.hooks.pinecone.PineconeHook.delete_index")
-    def test_delete_index(self, mock_delete_index):
+    def test_delete_index(self, mock_delete_index) -> None:
         """Test that the delete_index method of PineconeHook is called with the correct index name."""
         self.pinecone_hook.delete_index(index_name="test_index")
         mock_delete_index.assert_called_once_with(index_name="test_index")
 
     @patch("airflow.providers.pinecone.hooks.pinecone.PineconeHook.create_collection")
-    def test_create_collection(self, mock_create_collection):
+    def test_create_collection(self, mock_create_collection) -> None:
         """
         Test that the create_collection method of PineconeHook is called correctly.
         """
@@ -108,7 +108,7 @@ class TestPineconeHook:
         mock_create_collection.assert_called_once_with(collection_name="test_collection")
 
     @patch("airflow.providers.pinecone.hooks.pinecone.PineconeHook.configure_index")
-    def test_configure_index(self, mock_configure_index):
+    def test_configure_index(self, mock_configure_index) -> None:
         """
         Test that the configure_index method of PineconeHook is called correctly.
         """
@@ -116,7 +116,7 @@ class TestPineconeHook:
         mock_configure_index.assert_called_once_with(index_configuration={})
 
     @patch("airflow.providers.pinecone.hooks.pinecone.PineconeHook.describe_collection")
-    def test_describe_collection(self, mock_describe_collection):
+    def test_describe_collection(self, mock_describe_collection) -> None:
         """
         Test that the describe_collection method of PineconeHook is called correctly.
         """
@@ -124,7 +124,7 @@ class TestPineconeHook:
         mock_describe_collection.assert_called_once_with(collection_name="test_collection")
 
     @patch("airflow.providers.pinecone.hooks.pinecone.PineconeHook.list_collections")
-    def test_list_collections(self, mock_list_collections):
+    def test_list_collections(self, mock_list_collections) -> None:
         """
         Test that the list_collections method of PineconeHook is called correctly.
         """
@@ -132,14 +132,14 @@ class TestPineconeHook:
         mock_list_collections.assert_called_once()
 
     @patch("airflow.providers.pinecone.hooks.pinecone.PineconeHook.query_vector")
-    def test_query_vector(self, mock_query_vector):
+    def test_query_vector(self, mock_query_vector) -> None:
         """
         Test that the query_vector method of PineconeHook is called correctly.
         """
         self.pinecone_hook.query_vector(vector=[1.0, 2.0, 3.0])
         mock_query_vector.assert_called_once_with(vector=[1.0, 2.0, 3.0])
 
-    def test__chunks(self):
+    def test__chunks(self) -> None:
         """
         Test that the _chunks method of PineconeHook behaves as expected.
         """
@@ -148,7 +148,7 @@ class TestPineconeHook:
         assert chunked_data == [(0, 1, 2), (3, 4, 5), (6, 7, 8), (9,)]
 
     @patch("airflow.providers.pinecone.hooks.pinecone.PineconeHook.upsert_data_async")
-    def test_upsert_data_async_correctly(self, mock_upsert_data_async):
+    def test_upsert_data_async_correctly(self, mock_upsert_data_async) -> None:
         """
         Test that the upsert_data_async method of PineconeHook is called correctly.
         """
@@ -157,7 +157,7 @@ class TestPineconeHook:
         mock_upsert_data_async.assert_called_once_with(index_name="test_index", data=data)
 
     @patch("airflow.providers.pinecone.hooks.pinecone.PineconeHook.describe_index_stats")
-    def test_describe_index_stats(self, mock_describe_index_stats):
+    def test_describe_index_stats(self, mock_describe_index_stats) -> None:
         """
         Test that the describe_index_stats method of PineconeHook is called correctly.
         """

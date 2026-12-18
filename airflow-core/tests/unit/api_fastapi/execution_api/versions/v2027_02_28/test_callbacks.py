@@ -26,7 +26,7 @@ MISSING_CALLBACK_URL = "/execution/callbacks/00000000-0000-0000-0000-00000000000
 class TestUpdateCallbackStateEndpointVersioning:
     """The callbacks/{callback_id}/state endpoint didn't exist before the 2027-02-28 API version."""
 
-    def test_old_version_returns_404(self, client):
+    def test_old_version_returns_404(self, client) -> None:
         """Before 2027-02-28 the route is absent, so routing itself 404s (no endpoint-shaped detail)."""
         client.headers["Airflow-API-Version"] = "2026-10-30"
 
@@ -35,7 +35,7 @@ class TestUpdateCallbackStateEndpointVersioning:
         assert response.status_code == 404
         assert response.json() == {"detail": "Not Found"}
 
-    def test_head_version_routes_to_endpoint(self, client):
+    def test_head_version_routes_to_endpoint(self, client) -> None:
         """At head the route exists: the same request reaches the endpoint's own 404 handling."""
         response = client.patch(MISSING_CALLBACK_URL, json={"state": "success"})
 

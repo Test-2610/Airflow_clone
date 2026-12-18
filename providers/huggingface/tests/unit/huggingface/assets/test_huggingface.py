@@ -33,7 +33,7 @@ from airflow.providers.huggingface.assets.huggingface import (
 from tests_common.test_utils.markers import skip_if_not_installed
 
 
-def test_sanitize_dataset_asset_uri_string_and_airflow_split_result():
+def test_sanitize_dataset_asset_uri_string_and_airflow_split_result() -> None:
     uri = "hf://datasets/org/example/"
     assert _sanitize_uri_string(uri) == "hf://datasets/org/example"
     normalized = sanitize_uri(urlsplit(uri))
@@ -43,13 +43,13 @@ def test_sanitize_dataset_asset_uri_string_and_airflow_split_result():
 
 
 @pytest.mark.parametrize("uri", ["hf://org/model", "hf://spaces/org/app"])
-def test_non_dataset_hub_asset_uris_pass_through(uri):
+def test_non_dataset_hub_asset_uris_pass_through(uri) -> None:
     assert _sanitize_uri_string(uri) == uri
     normalized = sanitize_uri(urlsplit(uri))
     assert urlunsplit(normalized) == uri
 
 
-def test_airflow_asset_factory_and_openlineage_converter_signatures():
+def test_airflow_asset_factory_and_openlineage_converter_signatures() -> None:
     extra = {"owner": "unit-test"}
     asset_kwargs = {"repo_id": "org/example"}
     asset = create_asset(**asset_kwargs, extra=extra)
@@ -68,7 +68,7 @@ def test_airflow_asset_factory_and_openlineage_converter_signatures():
 
 
 @skip_if_not_installed("openlineage.client")
-def test_huggingface_facet_schema_url_matches_repository_path():
+def test_huggingface_facet_schema_url_matches_repository_path() -> None:
     assert _provenance_facet_cls()._get_schema() == (
         "https://raw.githubusercontent.com/apache/airflow/"
         f"providers-huggingface/{provider_version}/"
@@ -78,7 +78,7 @@ def test_huggingface_facet_schema_url_matches_repository_path():
 
 
 @skip_if_not_installed("openlineage.client")
-def test_openlineage_converter_includes_published_commit_version():
+def test_openlineage_converter_includes_published_commit_version() -> None:
     asset = create_asset(
         repo_id="org/example",
         extra={
@@ -103,7 +103,7 @@ def test_openlineage_converter_includes_published_commit_version():
 
 
 @skip_if_not_installed("openlineage.client")
-def test_openlineage_converter_facet_can_be_serialized():
+def test_openlineage_converter_facet_can_be_serialized() -> None:
     from openlineage.client.serde import Serde
 
     asset = create_asset(repo_id="org/example", extra={"source_revision": "rev456"})
@@ -115,6 +115,6 @@ def test_openlineage_converter_facet_can_be_serialized():
     assert '"_schemaURL"' in serialized
 
 
-def test_rejects_malformed_dataset_asset_uri():
+def test_rejects_malformed_dataset_asset_uri() -> None:
     with pytest.raises(ValueError, match="Invalid Hugging Face dataset asset URI"):
         sanitize_uri(urlsplit("hf://datasets/"))

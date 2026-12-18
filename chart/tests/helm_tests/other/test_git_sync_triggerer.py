@@ -23,7 +23,7 @@ from chart_utils.helm_template_generator import render_chart
 class TestGitSyncTriggerer:
     """Test git sync triggerer."""
 
-    def test_validate_sshkeysecret_not_added_when_persistence_is_enabled(self):
+    def test_validate_sshkeysecret_not_added_when_persistence_is_enabled(self) -> None:
         docs = render_chart(
             values={
                 "dags": {
@@ -41,7 +41,7 @@ class TestGitSyncTriggerer:
         )
         assert "git-sync-ssh-key" not in jmespath.search("spec.template.spec.volumes[].name", docs[0])
 
-    def test_validate_if_ssh_params_are_added_with_git_ssh_key(self):
+    def test_validate_if_ssh_params_are_added_with_git_ssh_key(self) -> None:
         docs = render_chart(
             values={
                 "dags": {
@@ -77,7 +77,7 @@ class TestGitSyncTriggerer:
             "secret": {"secretName": "release-name-ssh-secret", "defaultMode": 288},
         } in jmespath.search("spec.template.spec.volumes", docs[0])
 
-    def test_liveness_probe_configuration(self):
+    def test_liveness_probe_configuration(self) -> None:
         livenessProbe = {
             "failureThreshold": 10,
             "exec": {"command": ["/bin/true"]},
@@ -103,7 +103,7 @@ class TestGitSyncTriggerer:
             "spec.template.spec.containers[?name=='git-sync'] | [0].livenessProbe", docs[0]
         )
 
-    def test_readiness_probe_configuration(self):
+    def test_readiness_probe_configuration(self) -> None:
         readinessProbe = {
             "failureThreshold": 10,
             "exec": {"command": ["/bin/true"]},
@@ -136,7 +136,7 @@ class TestGitSyncTriggerer:
             "spec.template.spec.containers[?name=='git-sync'] | [0].readinessProbe", docs[0]
         )
 
-    def test_readiness_probe_configuration_recommended(self):
+    def test_readiness_probe_configuration_recommended(self) -> None:
         readinessProbe = {
             "failureThreshold": 10,
             "exec": {"command": ["/bin/true"]},
@@ -171,7 +171,7 @@ class TestGitSyncTriggerer:
             is None
         )
 
-    def test_liveness_probe_configuration_recommended(self):
+    def test_liveness_probe_configuration_recommended(self) -> None:
         docs = render_chart(
             values={
                 "dags": {
@@ -209,7 +209,7 @@ class TestGitSyncTriggerer:
             "failureThreshold": 14,
         }
 
-    def test_startup_probe_configuration(self):
+    def test_startup_probe_configuration(self) -> None:
         docs = render_chart(
             values={
                 "dags": {

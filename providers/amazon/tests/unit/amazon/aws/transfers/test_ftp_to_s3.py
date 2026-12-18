@@ -57,7 +57,7 @@ class TestFTPToS3Operator:
     @mock.patch("airflow.providers.ftp.hooks.ftp.FTPHook.retrieve_file")
     @mock.patch("airflow.providers.amazon.aws.hooks.s3.S3Hook.load_file")
     @mock.patch("airflow.providers.amazon.aws.transfers.ftp_to_s3.NamedTemporaryFile")
-    def test_execute(self, mock_local_tmp_file, mock_s3_hook_load_file, mock_ftp_hook_retrieve_file):
+    def test_execute(self, mock_local_tmp_file, mock_s3_hook_load_file, mock_ftp_hook_retrieve_file) -> None:
         operator = FTPToS3Operator(task_id=TASK_ID, s3_bucket=BUCKET, s3_key=S3_KEY, ftp_path=FTP_PATH)
         operator.execute(None)
 
@@ -236,13 +236,13 @@ class TestFTPToS3Operator:
 class TestFTPToS3OperatorInit:
     """Unit tests for FTPToS3Operator.__init__ that do not require an FTP server."""
 
-    def test_fail_on_file_not_exist_default(self):
+    def test_fail_on_file_not_exist_default(self) -> None:
         """fail_on_file_not_exist defaults to True."""
         op = FTPToS3Operator(task_id="test_fail_default", s3_bucket=BUCKET, s3_key=S3_KEY, ftp_path=FTP_PATH)
         assert op.fail_on_file_not_exist is True
 
     @pytest.mark.parametrize("fail_on_file_not_exist", [True, False])
-    def test_fail_on_file_not_exist_skip(self, fail_on_file_not_exist):
+    def test_fail_on_file_not_exist_skip(self, fail_on_file_not_exist) -> None:
         """When FTP file is missing (error_perm 550): raise if True, skip if False."""
         op = FTPToS3Operator(
             task_id="test_skip",

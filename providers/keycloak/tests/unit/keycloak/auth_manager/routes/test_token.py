@@ -43,7 +43,7 @@ class TestTokenRouter:
         }
     )
     @patch("airflow.providers.keycloak.auth_manager.datamodels.token.create_token_for")
-    def test_create_token_password_grant(self, mock_create_token_for, client, body):
+    def test_create_token_password_grant(self, mock_create_token_for, client, body) -> None:
         mock_create_token_for.return_value = self.token
         response = client.post(
             AUTH_MANAGER_FASTAPI_APP_PREFIX + "/token",
@@ -60,7 +60,7 @@ class TestTokenRouter:
         }
     )
     @patch("airflow.providers.keycloak.auth_manager.datamodels.token.create_token_for")
-    def test_create_token_cli(self, mock_create_token_for, client):
+    def test_create_token_cli(self, mock_create_token_for, client) -> None:
         mock_create_token_for.return_value = self.token
         response = client.post(
             AUTH_MANAGER_FASTAPI_APP_PREFIX + "/token/cli",
@@ -76,7 +76,7 @@ class TestTokenRouter:
         }
     )
     @patch("airflow.providers.keycloak.auth_manager.datamodels.token.create_client_credentials_token")
-    def test_create_token_client_credentials(self, mock_create_client_credentials_token, client):
+    def test_create_token_client_credentials(self, mock_create_client_credentials_token, client) -> None:
         mock_create_client_credentials_token.return_value = self.token
         response = client.post(
             AUTH_MANAGER_FASTAPI_APP_PREFIX + "/token",
@@ -99,7 +99,7 @@ class TestTokenRouter:
         }
     )
     @patch("airflow.providers.keycloak.auth_manager.datamodels.token.create_jwt_federated_token")
-    def test_create_token_jwt_bearer_grant(self, mock_create_jwt_federated_token, client):
+    def test_create_token_jwt_bearer_grant(self, mock_create_jwt_federated_token, client) -> None:
         mock_create_jwt_federated_token.return_value = self.token
         response = client.post(
             AUTH_MANAGER_FASTAPI_APP_PREFIX + "/token",
@@ -139,7 +139,7 @@ class TestTokenRouter:
         }
     )
     @patch("airflow.providers.keycloak.auth_manager.datamodels.token.create_client_credentials_token")
-    def test_create_token_invalid_body(self, mock_create_client_credentials_token, client, body):
+    def test_create_token_invalid_body(self, mock_create_client_credentials_token, client, body) -> None:
         mock_create_client_credentials_token.return_value = self.token
         response = client.post(
             AUTH_MANAGER_FASTAPI_APP_PREFIX + "/token",
@@ -151,7 +151,7 @@ class TestTokenRouter:
 
     @conf_vars({("api_auth", "jwt_cli_expiration_time"): "10"})
     @patch("airflow.providers.keycloak.auth_manager.datamodels.token.refresh_cli_token")
-    def test_create_token_cli_refresh_grant(self, mock_refresh_cli_token, client):
+    def test_create_token_cli_refresh_grant(self, mock_refresh_cli_token, client) -> None:
         mock_refresh_cli_token.return_value = self.token
         response = client.post(
             AUTH_MANAGER_FASTAPI_APP_PREFIX + "/token/cli",
@@ -164,7 +164,7 @@ class TestTokenRouter:
 
     @conf_vars({("api_auth", "jwt_cli_expiration_time"): "10"})
     @patch("airflow.providers.keycloak.auth_manager.datamodels.token.create_token_from_authorization_code")
-    def test_create_token_cli_authorization_code_grant(self, mock_create_token, client):
+    def test_create_token_cli_authorization_code_grant(self, mock_create_token, client) -> None:
         mock_create_token.return_value = self.token
         response = client.post(
             AUTH_MANAGER_FASTAPI_APP_PREFIX + "/token/cli",
@@ -216,14 +216,14 @@ class TestTokenRouter:
             pytest.param(1, id="json-number"),
         ],
     )
-    def test_create_token_cli_rejects_body(self, client, body):
+    def test_create_token_cli_rejects_body(self, client, body) -> None:
         response = client.post(AUTH_MANAGER_FASTAPI_APP_PREFIX + "/token/cli", json=body)
 
         assert response.status_code == 422
 
     @conf_vars({("api_auth", "jwt_cli_expiration_time"): "10"})
     @patch("airflow.providers.keycloak.auth_manager.datamodels.token.create_token_from_device_code")
-    def test_create_token_cli_device_code_grant(self, mock_create_token, client):
+    def test_create_token_cli_device_code_grant(self, mock_create_token, client) -> None:
         mock_create_token.return_value = self.token
         response = client.post(
             AUTH_MANAGER_FASTAPI_APP_PREFIX + "/token/cli",
@@ -235,7 +235,7 @@ class TestTokenRouter:
         mock_create_token.assert_called_once_with("device", expiration_time_in_seconds=10)
 
     @patch("airflow.providers.keycloak.auth_manager.datamodels.token.create_token_from_device_code")
-    def test_create_token_rejects_device_code_grant(self, mock_create_token, client):
+    def test_create_token_rejects_device_code_grant(self, mock_create_token, client) -> None:
         response = client.post(
             AUTH_MANAGER_FASTAPI_APP_PREFIX + "/token",
             json={"grant_type": "urn:ietf:params:oauth:grant-type:device_code", "device_code": "device"},
@@ -245,7 +245,7 @@ class TestTokenRouter:
         mock_create_token.assert_not_called()
 
     @patch("airflow.providers.keycloak.auth_manager.routes.token.start_device_authorization")
-    def test_create_device_authorization_cli(self, mock_start_device_authorization, client):
+    def test_create_device_authorization_cli(self, mock_start_device_authorization, client) -> None:
         mock_start_device_authorization.return_value = {
             "device_code": "device",
             "user_code": "WDJB-MJHT",
@@ -261,7 +261,7 @@ class TestTokenRouter:
         assert response.json() == mock_start_device_authorization.return_value
 
     @patch("airflow.providers.keycloak.auth_manager.routes.token.start_device_authorization")
-    def test_create_device_authorization_cli_error(self, mock_start_device_authorization, client):
+    def test_create_device_authorization_cli_error(self, mock_start_device_authorization, client) -> None:
         mock_start_device_authorization.side_effect = fastapi.HTTPException(
             status_code=400, detail="disabled"
         )

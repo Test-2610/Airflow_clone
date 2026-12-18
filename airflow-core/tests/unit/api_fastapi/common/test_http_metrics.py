@@ -96,7 +96,7 @@ def test_client(test_app) -> TestClient:
     return TestClient(test_app, raise_server_exceptions=False)
 
 
-def test_metric_emission_failure_is_logged(test_client):
+def test_metric_emission_failure_is_logged(test_client) -> None:
     with (
         mock.patch(
             "airflow.api_fastapi.common.http_metrics._emit_api_metrics",
@@ -113,7 +113,7 @@ def test_metric_emission_failure_is_logged(test_client):
     assert logs[0]["status_code"] == 200
 
 
-def test_non_http_scope_does_not_emit_metrics():
+def test_non_http_scope_does_not_emit_metrics() -> None:
     """Non-HTTP scopes (e.g. lifespan) are passed through without metrics emission."""
 
     async def lifespan_app(scope, receive, send):
@@ -140,11 +140,11 @@ def test_non_http_scope_does_not_emit_metrics():
         pytest.param(500, "5xx", id="server-error"),
     ],
 )
-def test_get_status_family(status_code, expected):
+def test_get_status_family(status_code, expected) -> None:
     assert _get_status_family(status_code) == expected
 
 
-def test_request_duration_is_emitted_in_milliseconds():
+def test_request_duration_is_emitted_in_milliseconds() -> None:
     with (
         mock.patch("airflow.api_fastapi.common.http_metrics.Stats.incr"),
         mock.patch("airflow.api_fastapi.common.http_metrics.Stats.timing") as mock_timing,
@@ -178,7 +178,7 @@ def test_request_duration_is_emitted_in_milliseconds():
         ),
     ],
 )
-def test_api_requests_emit_metrics(request_path, route_tag, test_client):
+def test_api_requests_emit_metrics(request_path, route_tag, test_client) -> None:
     with (
         mock.patch("airflow.api_fastapi.common.http_metrics.Stats.incr") as mock_incr,
         mock.patch("airflow.api_fastapi.common.http_metrics.Stats.timing") as mock_timing,
@@ -216,7 +216,7 @@ def test_paths_outside_api_metrics_surfaces_do_not_emit_metrics(
     mock_timing.assert_not_called()
 
 
-def test_health_path_emits_metrics(test_client):
+def test_health_path_emits_metrics(test_client) -> None:
     with (
         mock.patch("airflow.api_fastapi.common.http_metrics.Stats.incr") as mock_incr,
         mock.patch("airflow.api_fastapi.common.http_metrics.Stats.timing") as mock_timing,
@@ -233,7 +233,7 @@ def test_health_path_emits_metrics(test_client):
     mock_timing.assert_called_once_with("http_request_duration_milliseconds", mock.ANY, tags=expected_tags)
 
 
-def test_failed_api_requests_emit_metrics_with_server_error_status(test_client):
+def test_failed_api_requests_emit_metrics_with_server_error_status(test_client) -> None:
     with (
         mock.patch("airflow.api_fastapi.common.http_metrics.Stats.incr") as mock_incr,
         mock.patch("airflow.api_fastapi.common.http_metrics.Stats.timing") as mock_timing,
@@ -291,7 +291,7 @@ def test_method_tag_is_bounded_to_served_methods(method, expected_status_code, e
     mock_timing.assert_called_once_with("http_request_duration_milliseconds", mock.ANY, tags=expected_tags)
 
 
-def test_unmatched_api_requests_use_unmatched_route_tag(test_client):
+def test_unmatched_api_requests_use_unmatched_route_tag(test_client) -> None:
     with (
         mock.patch("airflow.api_fastapi.common.http_metrics.Stats.incr") as mock_incr,
         mock.patch("airflow.api_fastapi.common.http_metrics.Stats.timing") as mock_timing,

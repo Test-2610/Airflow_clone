@@ -35,18 +35,18 @@ class TestPythonSensor(BasePythonTest):
     # TODO(kaxil) - this typing hint is fishy
     opcls = PythonSensor
 
-    def test_python_sensor_true(self):
+    def test_python_sensor_true(self) -> None:
         self.run_as_task(fn=lambda: True)
 
-    def test_python_sensor_false(self):
+    def test_python_sensor_false(self) -> None:
         with pytest.raises(AirflowSensorTimeout):
             self.run_as_task(lambda: False, timeout=0.01, poke_interval=0.01)
 
-    def test_python_sensor_raise(self):
+    def test_python_sensor_raise(self) -> None:
         with pytest.raises(ZeroDivisionError):
             self.run_as_task(lambda: 1 / 0)
 
-    def test_python_sensor_xcom(self):
+    def test_python_sensor_xcom(self) -> None:
         with self.dag_non_serialized:
             task = self.opcls(
                 task_id=self.task_id,
@@ -56,7 +56,7 @@ class TestPythonSensor(BasePythonTest):
         poke_result = task.poke({})
         assert poke_result.xcom_value == "xcom"
 
-    def test_python_callable_arguments_are_templatized(self):
+    def test_python_callable_arguments_are_templatized(self) -> None:
         """Test PythonSensor op_args are templatized"""
         # Create a named tuple and ensure it is still preserved
         # after the rendering is done
@@ -74,7 +74,7 @@ class TestPythonSensor(BasePythonTest):
         assert rendered_op_args[2] == f"dag {self.dag_id} ran on {self.ds_templated}."
         assert rendered_op_args[3] == Named(self.ds_templated, "unchanged")
 
-    def test_python_callable_keyword_arguments_are_templatized(self):
+    def test_python_callable_keyword_arguments_are_templatized(self) -> None:
         """Test PythonSensor op_kwargs are templatized"""
         task = self.render_templates(
             lambda: 0,

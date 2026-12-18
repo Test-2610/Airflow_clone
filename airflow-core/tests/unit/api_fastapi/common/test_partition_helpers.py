@@ -51,7 +51,7 @@ def _make_serdag(exc: Exception):
     ],
     ids=["DeserializationError", "TypeError"],
 )
-def test_extract_partitioned_timetable_deserialization_failure_logs_and_returns_none(exc):
+def test_extract_partitioned_timetable_deserialization_failure_logs_and_returns_none(exc) -> None:
     """
     Failures from the timetable deserialization path (``DeserializationError``)
     and from ``RollupMapper.__init__``'s eager pairing validation (``TypeError``)
@@ -81,7 +81,7 @@ def test_extract_partitioned_timetable_deserialization_failure_logs_and_returns_
     ],
     ids=["KeyError", "AttributeError", "ImportError", "ValueError", "RuntimeError"],
 )
-def test_extract_partitioned_timetable_refactor_signal_exceptions_propagate(exc):
+def test_extract_partitioned_timetable_refactor_signal_exceptions_propagate(exc) -> None:
     """
     Exceptions outside the narrow ``(DeserializationError, TypeError)`` set must
     propagate so refactor bugs (renamed attribute, missing dict key, broken

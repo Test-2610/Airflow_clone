@@ -26,29 +26,29 @@ import pytest
 from airflow.sdk.exceptions import NodeNotFound, TaskNotFound
 
 
-def test_node_not_found_is_subclass_of_task_not_found():
+def test_node_not_found_is_subclass_of_task_not_found() -> None:
     assert issubclass(NodeNotFound, TaskNotFound)
 
 
-def test_node_not_found_is_subclass_of_key_error():
+def test_node_not_found_is_subclass_of_key_error() -> None:
     assert issubclass(NodeNotFound, KeyError)
 
 
-def test_node_not_found_caught_as_key_error():
+def test_node_not_found_caught_as_key_error() -> None:
     with pytest.raises(KeyError):
         raise NodeNotFound("missing_task")
 
 
-def test_node_not_found_caught_as_task_not_found():
+def test_node_not_found_caught_as_task_not_found() -> None:
     with pytest.raises(TaskNotFound):
         raise NodeNotFound("missing_task")
 
 
-def test_node_not_found_str_suppresses_key_error_repr():
+def test_node_not_found_str_suppresses_key_error_repr() -> None:
     assert str(NodeNotFound("missing")) == "missing"
 
 
-def test_removed_in_airflow4_warning_attributed_to_dag_file_is_shown():
+def test_removed_in_airflow4_warning_attributed_to_dag_file_is_shown() -> None:
     """Runs in a subprocess because pytest replaces the warning filters a process starts with."""
     script = textwrap.dedent(
         """

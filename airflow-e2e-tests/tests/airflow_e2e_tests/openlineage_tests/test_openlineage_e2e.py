@@ -70,7 +70,7 @@ def _print_failure_logs(runner: OpenLineageE2ERunner, logs_folder: Path, failed:
 
 
 @pytest.mark.execution_timeout(900)  # 15 min
-def test_all_openlineage_dags_succeed(compose_instance, airflow_dags_path, airflow_logs_path):
+def test_all_openlineage_dags_succeed(compose_instance, airflow_dags_path, airflow_logs_path) -> None:
     """
     Trigger every OpenLineage system-test DAG in the deployment and require each run to succeed.
 

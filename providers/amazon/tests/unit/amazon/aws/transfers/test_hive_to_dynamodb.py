@@ -48,7 +48,7 @@ class TestHiveToDynamoDBOperator:
         return json.loads(data.to_json(orient="records"))
 
     @mock_aws
-    def test_get_conn_returns_a_boto3_connection(self):
+    def test_get_conn_returns_a_boto3_connection(self) -> None:
         hook = DynamoDBHook(aws_conn_id="aws_default")
         assert hook.get_conn() is not None
 
@@ -57,7 +57,7 @@ class TestHiveToDynamoDBOperator:
         return_value=pd.DataFrame(data=[("1", "sid")], columns=["id", "name"]),
     )
     @mock_aws
-    def test_get_records_with_schema(self, mock_get_df):
+    def test_get_records_with_schema(self, mock_get_df) -> None:
         # this table needs to be created in production
         self.hook.get_conn().create_table(
             TableName="test_airflow",
@@ -87,7 +87,7 @@ class TestHiveToDynamoDBOperator:
         return_value=pd.DataFrame(data=[("1", "sid"), ("1", "gupta")], columns=["id", "name"]),
     )
     @mock_aws
-    def test_pre_process_records_with_schema(self, mock_get_df):
+    def test_pre_process_records_with_schema(self, mock_get_df) -> None:
         # this table needs to be created in production
         self.hook.get_conn().create_table(
             TableName="test_airflow",
@@ -115,7 +115,7 @@ class TestHiveToDynamoDBOperator:
 
     @pytest.mark.parametrize("df_type", ["pandas", "polars"])
     @mock_aws
-    def test_df_type_parameter(self, df_type):
+    def test_df_type_parameter(self, df_type) -> None:
         if df_type == "polars" and pl is None:
             pytest.skip("Polars not installed")
 

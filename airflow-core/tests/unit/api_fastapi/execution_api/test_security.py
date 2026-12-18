@@ -98,20 +98,20 @@ LONG_AGO = datetime(2020, 1, 1, tzinfo=UTC)
 
 
 class TestTIClaims:
-    def test_defaults_scope_and_retains_extra(self):
+    def test_defaults_scope_and_retains_extra(self) -> None:
         claims = TIClaims(team="data")
 
         assert claims.scope == "execution"
         assert claims.team == "data"
         assert claims.exp is None
 
-    def test_accepts_sub_as_extra_claim(self):
+    def test_accepts_sub_as_extra_claim(self) -> None:
         claims = TIClaims(sub="not-a-uuid")
 
         assert claims.sub == "not-a-uuid"
 
     @pytest.mark.parametrize("scope", ["dag_processor_session", "dag_processor", "dag_parse"])
-    def test_rejects_processor_scopes(self, scope):
+    def test_rejects_processor_scopes(self, scope) -> None:
         with pytest.raises(ValidationError):
             TIClaims.model_validate(
                 {
@@ -123,7 +123,7 @@ class TestTIClaims:
                 }
             )
 
-    def test_task_token_rejects_processor_claims(self):
+    def test_task_token_rejects_processor_claims(self) -> None:
         with pytest.raises(ValidationError):
             TIToken.model_validate({"id": SESSION_SUB, "claims": DAG_PROCESSOR_CLAIMS})
 
@@ -140,7 +140,7 @@ class TestExecutionClaims:
             ("dag_parse", DagParseClaims),
         ],
     )
-    def test_selects_claims_by_scope(self, scope, claims_type):
+    def test_selects_claims_by_scope(self, scope, claims_type) -> None:
         token = ExecutionToken.model_validate(
             {
                 "id": SESSION_SUB,
@@ -159,7 +159,7 @@ class TestExecutionClaims:
 
     @pytest.mark.parametrize("scope", ["dag_processor_session", "dag_processor", "dag_parse"])
     @pytest.mark.parametrize("dag_bundles", [None, [], [""]])
-    def test_dag_processor_scopes_require_a_bundle_grant(self, scope, dag_bundles):
+    def test_dag_processor_scopes_require_a_bundle_grant(self, scope, dag_bundles) -> None:
         with pytest.raises(ValidationError):
             ExecutionToken.model_validate(
                 {
@@ -175,11 +175,11 @@ class TestExecutionClaims:
                 }
             )
 
-    def test_dag_processor_scope_requires_a_job(self):
+    def test_dag_processor_scope_requires_a_job(self) -> None:
         with pytest.raises(ValidationError, match="job_id"):
             DagProcessorClaims.model_validate({"dag_bundles": ["a"], "exp": TOKEN_EXPIRY})
 
-    def test_dag_processor_scopes_keep_their_claims(self):
+    def test_dag_processor_scopes_keep_their_claims(self) -> None:
         claims = DagProcessorClaims.model_validate(
             {"scope": "dag_processor", "dag_bundles": ["a", "b", "a"], "job_id": 7, "exp": TOKEN_EXPIRY}
         )
@@ -188,7 +188,7 @@ class TestExecutionClaims:
 
     @pytest.mark.parametrize("scope", ["dag_processor_session", "dag_processor", "dag_parse"])
     @pytest.mark.parametrize("expiry", [{}, {"exp": None}], ids=["missing", "null"])
-    def test_processor_credentials_require_expiry(self, scope, expiry):
+    def test_processor_credentials_require_expiry(self, scope, expiry) -> None:
         with pytest.raises(ValidationError, match="exp"):
             ExecutionToken.model_validate(
                 {
@@ -208,7 +208,7 @@ class TestExecutionClaims:
 class TestExecutionAPIRoute:
     """Unit tests for ExecutionAPIRoute precomputing allowed_token_types from Security scopes."""
 
-    def test_defaults_to_execution_only(self):
+    def test_defaults_to_execution_only(self) -> None:
         route = ExecutionAPIRoute(
             path="/test",
             endpoint=lambda: None,
@@ -216,7 +216,7 @@ class TestExecutionAPIRoute:
         )
         assert route.allowed_token_types == frozenset({"execution"})
 
-    def test_extracts_token_scopes(self):
+    def test_extracts_token_scopes(self) -> None:
         route = ExecutionAPIRoute(
             path="/test",
             endpoint=lambda: None,
@@ -227,7 +227,7 @@ class TestExecutionAPIRoute:
         )
         assert route.allowed_token_types == frozenset({"execution", "workload"})
 
-    def test_ignores_non_token_scopes(self):
+    def test_ignores_non_token_scopes(self) -> None:
         route = ExecutionAPIRoute(
             path="/test",
             endpoint=lambda: None,
@@ -237,7 +237,7 @@ class TestExecutionAPIRoute:
         )
         assert route.allowed_token_types == frozenset({"execution"})
 
-    def test_extracts_callback_token_scope(self):
+    def test_extracts_callback_token_scope(self) -> None:
         route = ExecutionAPIRoute(
             path="/test",
             endpoint=lambda: None,
@@ -247,7 +247,7 @@ class TestExecutionAPIRoute:
         )
         assert route.allowed_token_types == frozenset({"callback"})
 
-    def test_rejects_invalid_token_types(self):
+    def test_rejects_invalid_token_types(self) -> None:
         with pytest.raises(ValueError, match="Invalid token types"):
             ExecutionAPIRoute(
                 path="/test",
@@ -302,7 +302,7 @@ class TestTokenTypeScopeEnforcement:
 
         app.dependency_overrides[_jwt_bearer] = mock_jwt
 
-    def test_workload_token_rejected_on_default_route(self, token_type_app):
+    def test_workload_token_rejected_on_default_route(self, token_type_app) -> None:
         self._override_jwt(token_type_app, "workload")
         client = TestClient(token_type_app)
 
@@ -310,14 +310,14 @@ class TestTokenTypeScopeEnforcement:
         assert resp.status_code == 403
         assert "Token type 'workload' not allowed" in resp.json()["detail"]
 
-    def test_workload_token_accepted_on_opted_in_route(self, token_type_app):
+    def test_workload_token_accepted_on_opted_in_route(self, token_type_app) -> None:
         self._override_jwt(token_type_app, "workload")
         client = TestClient(token_type_app)
 
         resp = client.get(f"/task-instances/{self.TI_ID}/run", headers={"Authorization": "Bearer fake"})
         assert resp.status_code == 200
 
-    def test_execution_token_accepted_on_both_routes(self, token_type_app):
+    def test_execution_token_accepted_on_both_routes(self, token_type_app) -> None:
         self._override_jwt(token_type_app, "execution")
         client = TestClient(token_type_app)
 
@@ -366,7 +366,7 @@ class TestJWTBearer:
         return app
 
     @pytest.mark.parametrize("scope", [pytest.param(None, id="legacy"), "execution", "workload", "callback"])
-    def test_task_token_dependency_returns_task_token(self, app, scope):
+    def test_task_token_dependency_returns_task_token(self, app, scope) -> None:
         validator = MagicMock(spec=JWTValidator)
         claims = {"sub": SESSION_SUB}
         if scope is not None:
@@ -387,7 +387,7 @@ class TestJWTBearer:
             ("dag_parse", "DagParseToken", "DagParseClaims"),
         ],
     )
-    def test_processor_token_construction(self, app, scope, token_type, claims_type):
+    def test_processor_token_construction(self, app, scope, token_type, claims_type) -> None:
         validator = MagicMock(spec=JWTValidator)
         validator.avalidated_claims.return_value = {
             "sub": SESSION_SUB,
@@ -414,7 +414,7 @@ class TestJWTBearer:
             pytest.param({"scope": "execution"}, id="dict"),
         ],
     )
-    def test_invalid_scope_returns_forbidden(self, app, scope):
+    def test_invalid_scope_returns_forbidden(self, app, scope) -> None:
         validator = MagicMock(spec=JWTValidator)
         validator.avalidated_claims.return_value = {"sub": SESSION_SUB, "scope": scope}
         app.state.svcs_registry.register_value(JWTValidator, validator)
@@ -431,7 +431,7 @@ class TestJWTBearer:
             pytest.param("opaque-token-value", id="opaque-token"),
         ],
     )
-    def test_validation_failure_does_not_log_supplied_credential(self, app, bearer_credential):
+    def test_validation_failure_does_not_log_supplied_credential(self, app, bearer_credential) -> None:
         validator = MagicMock(spec=JWTValidator)
         validator.avalidated_claims.side_effect = ValueError("invalid token")
         app.state.svcs_registry.register_value(JWTValidator, validator)
@@ -531,7 +531,7 @@ class TestTiSelfScopeEnforcement:
 
         app.dependency_overrides[_jwt_bearer] = mock_jwt
 
-    def test_matching_subject_is_accepted(self, app):
+    def test_matching_subject_is_accepted(self, app) -> None:
         self._override_jwt(app, self.PATH_TI_ID)
         client = TestClient(app)
 
@@ -542,7 +542,7 @@ class TestTiSelfScopeEnforcement:
 
         assert resp.status_code == 200
 
-    def test_mismatched_subject_is_rejected(self, app):
+    def test_mismatched_subject_is_rejected(self, app) -> None:
         """A task cannot read or write another task's resources."""
         self._override_jwt(app, self.OTHER_TI_ID)
         client = TestClient(app)
@@ -560,7 +560,7 @@ class TestGetTeamNameDep:
     """Tests for get_team_name_dep avoiding unnecessary async sessions."""
 
     @pytest.mark.asyncio
-    async def test_returns_none_without_session_when_multi_team_disabled(self):
+    async def test_returns_none_without_session_when_multi_team_disabled(self) -> None:
         """When multi_team=False, no async session should be created."""
         token = MagicMock(spec=TIToken)
 
@@ -577,7 +577,7 @@ class TestGetTeamNameDep:
     @pytest.mark.asyncio
     @pytest.mark.usefixtures("async_db_engine")
     @pytest.mark.parametrize("scope", ["dag_processor", "dag_parse"])
-    async def test_dag_processor_token_resolves_the_team_of_its_bundle(self, session, scope):
+    async def test_dag_processor_token_resolves_the_team_of_its_bundle(self, session, scope) -> None:
         clear_db_dag_bundles()
         clear_db_teams()
         bundle = DagBundleModel(name="granted")
@@ -610,7 +610,7 @@ class TestGetTeamNameDep:
     @pytest.mark.db_test
     @pytest.mark.asyncio
     @pytest.mark.usefixtures("async_db_engine")
-    async def test_callback_token_resolves_the_team_of_its_bundle(self, session):
+    async def test_callback_token_resolves_the_team_of_its_bundle(self, session) -> None:
         clear_db_callbacks()
         clear_db_dag_bundles()
         clear_db_teams()
@@ -689,14 +689,14 @@ class TestGetSelectedDagBundle:
             ),
         ],
     )
-    def test_selected_bundle(self, _, app, claims, headers, expected_status, expected_body):
+    def test_selected_bundle(self, _, app, claims, headers, expected_status, expected_body) -> None:
         response = _build_client(app, claims).get("/selected", headers=headers)
 
         assert response.status_code == expected_status
         if expected_body is not None:
             assert response.json() == expected_body
 
-    def test_header_is_in_the_openapi_spec(self, _, app):
+    def test_header_is_in_the_openapi_spec(self, _, app) -> None:
         parameters = app.openapi()["paths"]["/selected"]["get"]["parameters"]
 
         assert [(p["name"], p["in"], p["required"]) for p in parameters] == [
@@ -752,12 +752,12 @@ class TestRequireDagInGrantedBundle:
             pytest.param("/dags", 403, id="no-dag"),
         ],
     )
-    def test_dag_processor_token(self, _, app, url, expected_status):
+    def test_dag_processor_token(self, _, app, url, expected_status) -> None:
         response = _build_client(app, DAG_PROCESSOR_CLAIMS).get(url)
 
         assert response.status_code == expected_status
 
-    def test_execution_token_is_not_limited_to_bundles(self, _, app):
+    def test_execution_token_is_not_limited_to_bundles(self, _, app) -> None:
         response = _build_client(app, TIClaims(scope="execution")).get("/dags/other_dag")
 
         assert response.status_code == 200
@@ -822,7 +822,7 @@ class TestDagProcessorTokenOverHTTP:
         )
 
     @pytest.mark.usefixtures("open_job")
-    def test_exchange_binds_identity_and_expiry_to_the_file_and_job(self, client):
+    def test_exchange_binds_identity_and_expiry_to_the_file_and_job(self, client) -> None:
         response = self._exchange_parse_token(client)
 
         assert response.status_code == 200, response.text
@@ -853,7 +853,7 @@ class TestDagProcessorTokenOverHTTP:
         ],
     )
     @pytest.mark.usefixtures("open_job")
-    def test_exchange_rejects_invalid_grants_and_file_identity(self, client, body, status):
+    def test_exchange_rejects_invalid_grants_and_file_identity(self, client, body, status) -> None:
         assert self._exchange_parse_token(client, **body).status_code == status
 
     @pytest.mark.parametrize(
@@ -880,7 +880,7 @@ class TestDagProcessorTokenOverHTTP:
         ],
     )
     @pytest.mark.usefixtures("open_job")
-    def test_parsing_token_route_boundaries(self, client, method, path, headers, expected):
+    def test_parsing_token_route_boundaries(self, client, method, path, headers, expected) -> None:
         exchanged = self._exchange_parse_token(client)
         assert exchanged.status_code == 200, exchanged.text
 
@@ -895,7 +895,7 @@ class TestDagProcessorTokenOverHTTP:
         assert "Refreshed-API-Token" not in response.headers
 
     @pytest.mark.usefixtures("open_job")
-    def test_parsing_token_can_query_a_dag_before_its_first_parse(self, client):
+    def test_parsing_token_can_query_a_dag_before_its_first_parse(self, client) -> None:
         exchanged = self._exchange_parse_token(client)
         assert exchanged.status_code == 200, exchanged.text
 
@@ -910,7 +910,7 @@ class TestDagProcessorTokenOverHTTP:
 
     @pytest.mark.parametrize("retirement", ["completed", "replaced"])
     @pytest.mark.usefixtures("open_job")
-    def test_retiring_the_job_ends_parsing_credentials(self, client, session, retirement):
+    def test_retiring_the_job_ends_parsing_credentials(self, client, session, retirement) -> None:
         token = self._exchange_parse_token(client).json()["token"]
         values = {"end_date": LONG_AGO} if retirement == "completed" else {"session_id": None}
         session.execute(update(Job).where(Job.id == JOB_ID).values(**values))
@@ -936,7 +936,7 @@ class TestDagProcessorTokenOverHTTP:
         ],
     )
     @pytest.mark.usefixtures("open_job")
-    def test_malformed_or_expired_parsing_credentials_are_rejected(self, client, claims):
+    def test_malformed_or_expired_parsing_credentials_are_rejected(self, client, claims) -> None:
         token = self._generate_token(
             **{
                 "sub": str(REGISTRATION_ID),
@@ -990,7 +990,7 @@ class TestDagProcessorTokenOverHTTP:
         ],
     )
     @pytest.mark.usefixtures("open_job")
-    def test_route_matrix(self, client, method, url, headers, expected_status):
+    def test_route_matrix(self, client, method, url, headers, expected_status) -> None:
         token = self._generate_job_token()
 
         response = client.request(
@@ -1017,7 +1017,7 @@ class TestDagProcessorTokenOverHTTP:
         ],
     )
     @pytest.mark.usefixtures("open_job")
-    def test_invalid_token_is_rejected(self, client, token_kwargs):
+    def test_invalid_token_is_rejected(self, client, token_kwargs) -> None:
         token = self._generate_token(**token_kwargs)
 
         response = client.get(
@@ -1028,7 +1028,7 @@ class TestDagProcessorTokenOverHTTP:
         assert response.status_code == 403, response.text
 
     @pytest.mark.usefixtures("open_job")
-    def test_expiring_token_is_not_reissued(self, client):
+    def test_expiring_token_is_not_reissued(self, client) -> None:
         token = self._generate_job_token(valid_for=30)
 
         response = client.get(
@@ -1039,7 +1039,7 @@ class TestDagProcessorTokenOverHTTP:
         assert response.status_code == 200, response.text
         assert "Refreshed-API-Token" not in response.headers
 
-    def test_job_token_lasts_until_its_job_completes(self, client):
+    def test_job_token_lasts_until_its_job_completes(self, client) -> None:
         registered = self._register(client, REGISTRATION_ID)
         assert registered.status_code == 201, registered.text
         job_token = registered.json()["token"]
@@ -1061,7 +1061,7 @@ class TestDagProcessorTokenOverHTTP:
         assert self._get_variable_status(client, job_token) == 403
         assert self._get_variable_status(client, restarted.json()["token"]) == 200
 
-    def test_replacing_a_stopped_job_ends_its_tokens(self, client, session):
+    def test_replacing_a_stopped_job_ends_its_tokens(self, client, session) -> None:
         first = self._register(client, REGISTRATION_ID)
         assert first.status_code == 201, first.text
         self._mark_heartbeat_expired(session, first.json()["job_id"])
@@ -1103,7 +1103,7 @@ class TestAttemptLiveness:
         return ti, token
 
     @pytest.mark.parametrize("archival", ["retry", "delete"])
-    def test_archived_attempt_cannot_replace_or_delete_xcom(self, client, caller, session, archival):
+    def test_archived_attempt_cannot_replace_or_delete_xcom(self, client, caller, session, archival) -> None:
         ti, token = caller
         path = f"/execution/xcoms/{ti.dag_id}/{ti.run_id}/{ti.task_id}/result"
         assert client.post(path, json="original").status_code == 201
@@ -1136,7 +1136,7 @@ class TestAttemptLiveness:
             assert client.get(path).status_code == 410
 
     @pytest.mark.parametrize("identity", ["unknown", "asset-watcher"])
-    def test_non_ti_identity_cannot_write_xcom(self, client, caller, session, identity):
+    def test_non_ti_identity_cannot_write_xcom(self, client, caller, session, identity) -> None:
         ti, token = caller
         token.id = ASSET_WATCHER_ID if identity == "asset-watcher" else uuid4()
         path = f"/execution/xcoms/{ti.dag_id}/{ti.run_id}/{ti.task_id}/result"
@@ -1145,7 +1145,7 @@ class TestAttemptLiveness:
         assert session.scalar(select(XComModel).where(XComModel.dag_id == ti.dag_id)) is None
 
     @pytest.mark.parametrize("identity", ["unknown", "archived"])
-    def test_non_ti_identity_can_write_variables(self, client, caller, session, identity):
+    def test_non_ti_identity_can_write_variables(self, client, caller, session, identity) -> None:
         ti, token = caller
         if identity == "archived":
             ti.prepare_db_for_next_try(session)
@@ -1162,7 +1162,7 @@ class TestAttemptLiveness:
         finally:
             Variable.delete(key)
 
-    def test_archived_attempt_writes_variable_to_its_team(self, client, caller, session):
+    def test_archived_attempt_writes_variable_to_its_team(self, client, caller, session) -> None:
         ti, _ = caller
         bundle_name = session.scalar(select(DagModel.bundle_name).where(DagModel.dag_id == ti.dag_id))
         bundle = session.get(DagBundleModel, bundle_name)
@@ -1207,7 +1207,7 @@ class TestAttemptLiveness:
 
         assert response.status_code == 410, response.text
 
-    def test_callback_execution_token_can_write_xcom(self, client, caller, session):
+    def test_callback_execution_token_can_write_xcom(self, client, caller, session) -> None:
         ti, token = caller
         callback = Callback()
         callback.fetch_method = CallbackFetchMethod.IMPORT_PATH
@@ -1231,7 +1231,7 @@ class TestAttemptLiveness:
             session.delete(callback)
             session.commit()
 
-    def test_connection_test_workload_keeps_its_own_lifecycle(self, client, caller, session):
+    def test_connection_test_workload_keeps_its_own_lifecycle(self, client, caller, session) -> None:
         _, token = caller
         connection_test = ConnectionTestRequest(connection_id="liveness", conn_type="http")
         connection_test.state = ConnectionTestState.QUEUED
@@ -1251,7 +1251,7 @@ class TestAttemptLiveness:
             session.delete(connection_test)
             session.commit()
 
-    def test_trusted_in_process_caller_without_ti_can_write(self, caller, session):
+    def test_trusted_in_process_caller_without_ti_can_write(self, caller, session) -> None:
         ti, _ = caller
         with TestClient(InProcessExecutionAPI().app) as client:
             response = client.post(f"/xcoms/{ti.dag_id}/{ti.run_id}/{ti.task_id}/key", json="watcher")
@@ -1412,7 +1412,7 @@ class TestAttemptLiveness:
         else:
             assert RenderedTaskInstanceFields.get_for_attempt(old_id, session=session) is None
 
-    def test_public_execution_api_ignores_in_process_attempt_header(self, client, caller, session):
+    def test_public_execution_api_ignores_in_process_attempt_header(self, client, caller, session) -> None:
         archived, _ = caller
         successor = archived.prepare_db_for_next_try(session)
         session.commit()

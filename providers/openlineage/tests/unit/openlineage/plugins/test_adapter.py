@@ -80,7 +80,7 @@ stats_reference = f"{Stats.__module__}.Stats"
         ({}, None),  # When no value is provided, default should be INFO and propagation is skipped.
     ],
 )
-def test_create_client_logging_propagation(env_vars, expected_logging):
+def test_create_client_logging_propagation(env_vars, expected_logging) -> None:
     with patch.dict(os.environ, env_vars, clear=True):
         assert os.getenv("OPENLINEAGE_CLIENT_LOGGING") is None
         OpenLineageAdapter().get_or_create_openlineage_client()
@@ -91,7 +91,7 @@ def test_create_client_logging_propagation(env_vars, expected_logging):
     os.environ,
     {"OPENLINEAGE_URL": "http://ol-api:5000", "OPENLINEAGE_API_KEY": "api-key"},
 )
-def test_create_client_from_ol_env():
+def test_create_client_from_ol_env() -> None:
     client = OpenLineageAdapter().get_or_create_openlineage_client()
 
     assert client.transport.url == "http://ol-api:5000"
@@ -103,7 +103,7 @@ def test_create_client_from_ol_env():
         ' "auth": {"type": "api_key", "apiKey": "api-key"}}'
     }
 )
-def test_create_client_from_config_with_options():
+def test_create_client_from_config_with_options() -> None:
     client = OpenLineageAdapter().get_or_create_openlineage_client()
 
     assert client.transport.kind == "http"
@@ -135,7 +135,7 @@ def _connection_auth_transport_config(**auth_config):
 
 
 @patch.object(BaseHook, "get_connection")
-def test_create_client_from_config_with_connection_auth_password(mock_get_connection):
+def test_create_client_from_config_with_connection_auth_password(mock_get_connection) -> None:
     mock_get_connection.return_value = Connection(
         conn_id="openlineage_default", conn_type="http", password="api-key"
     )
@@ -149,7 +149,7 @@ def test_create_client_from_config_with_connection_auth_password(mock_get_connec
 
 
 @patch.object(BaseHook, "get_connection")
-def test_create_client_from_config_with_connection_auth_extra(mock_get_connection):
+def test_create_client_from_config_with_connection_auth_extra(mock_get_connection) -> None:
     mock_get_connection.return_value = Connection(
         conn_id="openlineage_default",
         conn_type="http",
@@ -165,7 +165,7 @@ def test_create_client_from_config_with_connection_auth_extra(mock_get_connectio
 
 
 @patch.object(BaseHook, "get_connection")
-def test_create_client_from_config_with_connection_auth_token_extra(mock_get_connection):
+def test_create_client_from_config_with_connection_auth_token_extra(mock_get_connection) -> None:
     mock_get_connection.return_value = Connection(
         conn_id="openlineage_default",
         conn_type="http",
@@ -180,7 +180,7 @@ def test_create_client_from_config_with_connection_auth_token_extra(mock_get_con
 
 
 @patch.object(BaseHook, "get_connection")
-def test_create_client_from_config_with_connection_auth_missing_secret(mock_get_connection):
+def test_create_client_from_config_with_connection_auth_missing_secret(mock_get_connection) -> None:
     mock_get_connection.return_value = Connection(conn_id="openlineage_default", conn_type="http", extra="{}")
 
     with conf_vars({("openlineage", "transport"): _connection_auth_transport_config()}):
@@ -189,7 +189,7 @@ def test_create_client_from_config_with_connection_auth_missing_secret(mock_get_
 
 
 @patch.object(BaseHook, "get_connection")
-def test_create_client_from_connection_config_with_connection_auth_password(mock_get_connection):
+def test_create_client_from_connection_config_with_connection_auth_password(mock_get_connection) -> None:
     mock_get_connection.return_value = Connection(
         conn_id="openlineage_default",
         conn_type="http",
@@ -216,7 +216,7 @@ def test_create_client_from_connection_config_with_connection_auth_password(mock
 
 
 @patch.object(BaseHook, "get_connection")
-def test_create_client_from_connection_transport_config(mock_get_connection):
+def test_create_client_from_connection_transport_config(mock_get_connection) -> None:
     mock_get_connection.return_value = Connection(
         conn_id="openlineage_default",
         conn_type="generic",
@@ -230,7 +230,7 @@ def test_create_client_from_connection_transport_config(mock_get_connection):
 
 
 @patch.object(BaseHook, "get_connection")
-def test_connection_config_takes_precedence_over_transport_config(mock_get_connection):
+def test_connection_config_takes_precedence_over_transport_config(mock_get_connection) -> None:
     mock_get_connection.return_value = Connection(
         conn_id="openlineage_default",
         conn_type="generic",
@@ -249,7 +249,7 @@ def test_connection_config_takes_precedence_over_transport_config(mock_get_conne
 
 
 @patch.object(BaseHook, "get_connection")
-def test_connection_config_missing_transport_raises_custom_exception(mock_get_connection):
+def test_connection_config_missing_transport_raises_custom_exception(mock_get_connection) -> None:
     mock_get_connection.return_value = Connection(
         conn_id="openlineage_default",
         conn_type="generic",
@@ -264,7 +264,7 @@ def test_connection_config_missing_transport_raises_custom_exception(mock_get_co
             OpenLineageAdapter().get_or_create_openlineage_client()
 
 
-def test_create_client_from_yaml_config():
+def test_create_client_from_yaml_config() -> None:
     current_folder = pathlib.Path(__file__).parent.resolve()
     yaml_config = str((current_folder / "openlineage_configs" / "http.yaml").resolve())
     with conf_vars({("openlineage", "config_path"): yaml_config}):
@@ -273,7 +273,7 @@ def test_create_client_from_yaml_config():
     assert client.transport.kind == "http"
 
 
-def test_create_client_from_env_var_config():
+def test_create_client_from_env_var_config() -> None:
     current_folder = pathlib.Path(__file__).parent.resolve()
     yaml_config = str((current_folder / "openlineage_configs" / "http.yaml").resolve())
     with patch.dict(os.environ, {"OPENLINEAGE_CONFIG": yaml_config}):
@@ -291,7 +291,7 @@ def test_create_client_from_env_var_config():
     },
 )
 @patch.dict(os.environ, {"OPENLINEAGE_CONFIG": "some/config.yml"})
-def test_create_client_overrides_env_vars():
+def test_create_client_overrides_env_vars() -> None:
     current_folder = pathlib.Path(__file__).parent.resolve()
     yaml_config = str((current_folder / "openlineage_configs" / "http.yaml").resolve())
     with conf_vars({("openlineage", "config_path"): yaml_config}):
@@ -417,7 +417,7 @@ def test_emit_start_event(
 
 @mock.patch(f"{stats_reference}.timer")
 @mock.patch(f"{stats_reference}.incr")
-def test_emit_start_event_with_additional_information(mock_stats_incr, mock_stats_timer):
+def test_emit_start_event_with_additional_information(mock_stats_incr, mock_stats_timer) -> None:
     client = MagicMock()
     adapter = OpenLineageAdapter(client)
 
@@ -685,7 +685,7 @@ def test_emit_complete_event_dagrun_fallback(
 
 @mock.patch(f"{stats_reference}.timer")
 @mock.patch(f"{stats_reference}.incr")
-def test_emit_complete_event_with_additional_information(mock_stats_incr, mock_stats_timer):
+def test_emit_complete_event_with_additional_information(mock_stats_incr, mock_stats_timer) -> None:
     client = MagicMock()
     adapter = OpenLineageAdapter(client)
 
@@ -906,7 +906,7 @@ def test_emit_failed_event(
 
 @mock.patch(f"{stats_reference}.timer")
 @mock.patch(f"{stats_reference}.incr")
-def test_emit_failed_event_with_additional_information(mock_stats_incr, mock_stats_timer):
+def test_emit_failed_event_with_additional_information(mock_stats_incr, mock_stats_timer) -> None:
     client = MagicMock()
     adapter = OpenLineageAdapter(client)
 
@@ -1024,7 +1024,7 @@ def test_emit_failed_event_with_additional_information(mock_stats_incr, mock_sta
 @mock.patch("airflow.providers.openlineage.plugins.adapter.build_dag_run_ol_run_id")
 @mock.patch(f"{stats_reference}.timer")
 @mock.patch(f"{stats_reference}.incr")
-def test_emit_dag_started_event(mock_stats_incr, mock_stats_timer, build_ol_id, mock_debug_mode):
+def test_emit_dag_started_event(mock_stats_incr, mock_stats_timer, build_ol_id, mock_debug_mode) -> None:
     random_uuid = "9d3b14f7-de91-40b6-aeef-e887e2c7673e"
     client = MagicMock()
     adapter = OpenLineageAdapter(client)
@@ -1603,7 +1603,7 @@ def test_openlineage_adapter_stats_emit_failed(
     )
 
 
-def test_build_dag_run_id_is_valid_uuid():
+def test_build_dag_run_id_is_valid_uuid() -> None:
     dag_id = "test_dag"
     logical_date = datetime.datetime.now()
     result = OpenLineageAdapter.build_dag_run_id(
@@ -1616,7 +1616,7 @@ def test_build_dag_run_id_is_valid_uuid():
     assert uuid_result.version == 7
 
 
-def test_build_dag_run_id_same_input_give_same_result():
+def test_build_dag_run_id_same_input_give_same_result() -> None:
     result1 = OpenLineageAdapter.build_dag_run_id(
         dag_id="dag1", logical_date=datetime.datetime(2024, 1, 1, 1, 1, 1), clear_number=0
     )
@@ -1626,7 +1626,7 @@ def test_build_dag_run_id_same_input_give_same_result():
     assert result1 == result2
 
 
-def test_build_dag_run_id_different_inputs_give_different_results():
+def test_build_dag_run_id_different_inputs_give_different_results() -> None:
     result1 = OpenLineageAdapter.build_dag_run_id(
         dag_id="dag1", logical_date=datetime.datetime.now(), clear_number=0
     )
@@ -1636,7 +1636,7 @@ def test_build_dag_run_id_different_inputs_give_different_results():
     assert result1 != result2
 
 
-def test_build_dag_run_id_different_clear_number_give_different_results():
+def test_build_dag_run_id_different_clear_number_give_different_results() -> None:
     result1 = OpenLineageAdapter.build_dag_run_id(
         dag_id="dag1", logical_date=datetime.datetime(2024, 1, 1, 1, 1, 1), clear_number=0
     )
@@ -1646,7 +1646,7 @@ def test_build_dag_run_id_different_clear_number_give_different_results():
     assert result1 != result2
 
 
-def test_build_task_instance_run_id_is_valid_uuid():
+def test_build_task_instance_run_id_is_valid_uuid() -> None:
     result = OpenLineageAdapter.build_task_instance_run_id(
         dag_id="dag_id",
         task_id="task_id",
@@ -1659,7 +1659,7 @@ def test_build_task_instance_run_id_is_valid_uuid():
     assert uuid_result.version == 7
 
 
-def test_build_task_instance_run_id_same_input_gives_same_result():
+def test_build_task_instance_run_id_same_input_gives_same_result() -> None:
     result1 = OpenLineageAdapter.build_task_instance_run_id(
         dag_id="dag1",
         task_id="task1",
@@ -1677,7 +1677,7 @@ def test_build_task_instance_run_id_same_input_gives_same_result():
     assert result1 == result2
 
 
-def test_build_task_instance_run_id_different_map_index_gives_different_result():
+def test_build_task_instance_run_id_different_map_index_gives_different_result() -> None:
     result1 = OpenLineageAdapter.build_task_instance_run_id(
         dag_id="dag1",
         task_id="task1",
@@ -1695,7 +1695,7 @@ def test_build_task_instance_run_id_different_map_index_gives_different_result()
     assert result1 != result2
 
 
-def test_build_task_instance_run_id_different_inputs_gives_different_results():
+def test_build_task_instance_run_id_different_inputs_gives_different_results() -> None:
     result1 = OpenLineageAdapter.build_task_instance_run_id(
         dag_id="dag1",
         task_id="task1",
@@ -1714,7 +1714,7 @@ def test_build_task_instance_run_id_different_inputs_gives_different_results():
 
 
 @skip_if_force_lowest_dependencies_marker
-def test_configuration_precedence_when_creating_ol_client():
+def test_configuration_precedence_when_creating_ol_client() -> None:
     _section_name = "openlineage"
     current_folder = pathlib.Path(__file__).parent.resolve()
     yaml_config = str((current_folder / "openlineage_configs" / "http.yaml").resolve())
@@ -1818,7 +1818,7 @@ def test_configuration_precedence_when_creating_ol_client():
             assert client.transport.kind == "console"
 
 
-def test_adapter_build_run():
+def test_adapter_build_run() -> None:
     run_id = str(uuid.uuid4())
     result = OpenLineageAdapter._build_run(
         run_id=run_id,
@@ -1844,7 +1844,7 @@ def test_adapter_build_run():
     }
 
 
-def test_adapter_build_job():
+def test_adapter_build_job() -> None:
     result = OpenLineageAdapter._build_job(
         job_name="job_name",
         job_type="TASK",

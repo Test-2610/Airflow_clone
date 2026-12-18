@@ -72,14 +72,14 @@ def _prepare_test_bodies():
 class TestGcfFunctionDeploy:
     @pytest.mark.parametrize(("body", "message"), _prepare_test_bodies())
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_missing_fields(self, mock_hook, body, message):
+    def test_missing_fields(self, mock_hook, body, message) -> None:
         op = CloudFunctionDeployFunctionOperator(
             project_id="test_project_id", location="test_region", body=body, task_id="id"
         )
         with pytest.raises(AirflowException):
             op.execute(None)
 
-    def test_body_empty(self):
+    def test_body_empty(self) -> None:
         op = CloudFunctionDeployFunctionOperator(
             project_id="test_project_id", location="test_region", body={}, task_id="id"
         )
@@ -87,7 +87,7 @@ class TestGcfFunctionDeploy:
             op.execute(None)
 
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_templated_body_with_zip_path_uploads_after_rendering(self, mock_hook):
+    def test_templated_body_with_zip_path_uploads_after_rendering(self, mock_hook) -> None:
         """A templated ``body`` combined with ``zip_path`` must be preprocessed after rendering.
 
         Before this rendered-body preprocessing, the pre-render ``body`` was still a Jinja
@@ -123,7 +123,7 @@ class TestGcfFunctionDeploy:
         assert op.body["sourceUploadUrl"] == "https://uploadUrl"
 
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_templated_location_rendered_empty_raises(self, mock_hook):
+    def test_templated_location_rendered_empty_raises(self, mock_hook) -> None:
         """A templated ``location`` must be validated after rendering, not before.
 
         Before validating after rendering, the truthiness check in ``_validate_inputs`` ran
@@ -145,7 +145,7 @@ class TestGcfFunctionDeploy:
         mock_hook.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_templated_api_version_validates_after_rendering(self, mock_hook):
+    def test_templated_api_version_validates_after_rendering(self, mock_hook) -> None:
         """A templated ``api_version`` must reach ``GcpBodyFieldValidator`` rendered.
 
         ``sourceRepositoryUrl`` is gated on ``api_version == "v1beta2"`` in
@@ -170,7 +170,7 @@ class TestGcfFunctionDeploy:
         mock_hook.return_value.create_new_function.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_deploy_execute(self, mock_hook):
+    def test_deploy_execute(self, mock_hook) -> None:
         mock_hook.return_value.get_function.side_effect = mock.Mock(
             side_effect=HttpError(resp=MOCK_RESP_404, content=b"not found")
         )
@@ -194,7 +194,7 @@ class TestGcfFunctionDeploy:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_update_function_if_exists(self, mock_hook):
+    def test_update_function_if_exists(self, mock_hook) -> None:
         mock_hook.return_value.get_function.return_value = True
         mock_hook.return_value.update_function.return_value = True
         op = CloudFunctionDeployFunctionOperator(
@@ -219,7 +219,7 @@ class TestGcfFunctionDeploy:
         mock_hook.return_value.create_new_function.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_empty_project_id_is_ok(self, mock_hook):
+    def test_empty_project_id_is_ok(self, mock_hook) -> None:
         mock_hook.return_value.get_function.side_effect = HttpError(resp=MOCK_RESP_404, content=b"not found")
         operator = CloudFunctionDeployFunctionOperator(
             location="test_region", body=deepcopy(VALID_BODY), task_id="id"
@@ -237,7 +237,7 @@ class TestGcfFunctionDeploy:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_empty_location(self, mock_hook):
+    def test_empty_location(self, mock_hook) -> None:
         op = CloudFunctionDeployFunctionOperator(
             project_id="test_project_id", location="", body=None, task_id="id"
         )
@@ -247,7 +247,7 @@ class TestGcfFunctionDeploy:
         assert "The required parameter 'location' is missing" in str(err)
 
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_empty_body(self, mock_hook):
+    def test_empty_body(self, mock_hook) -> None:
         op = CloudFunctionDeployFunctionOperator(
             project_id="test_project_id", location="test_region", body=None, task_id="id"
         )
@@ -258,7 +258,7 @@ class TestGcfFunctionDeploy:
 
     @pytest.mark.parametrize("runtime", VALID_RUNTIMES)
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_correct_runtime_field(self, mock_hook, runtime):
+    def test_correct_runtime_field(self, mock_hook, runtime) -> None:
         mock_hook.return_value.create_new_function.return_value = True
         body = deepcopy(VALID_BODY)
         body["runtime"] = runtime
@@ -283,7 +283,7 @@ class TestGcfFunctionDeploy:
         ],
     )
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_valid_network_field(self, mock_hook, network):
+    def test_valid_network_field(self, mock_hook, network) -> None:
         mock_hook.return_value.create_new_function.return_value = True
         body = deepcopy(VALID_BODY)
         body["network"] = network
@@ -300,7 +300,7 @@ class TestGcfFunctionDeploy:
 
     @pytest.mark.parametrize("labels", [{}, {"label": "value-01"}, {"label_324234_a_b_c": "value-01_93"}])
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_valid_labels_field(self, mock_hook, labels):
+    def test_valid_labels_field(self, mock_hook, labels) -> None:
         mock_hook.return_value.create_new_function.return_value = True
         body = deepcopy(VALID_BODY)
         body["labels"] = labels
@@ -316,7 +316,7 @@ class TestGcfFunctionDeploy:
         mock_hook.reset_mock()
 
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_validation_disabled(self, mock_hook):
+    def test_validation_disabled(self, mock_hook) -> None:
         mock_hook.return_value.create_new_function.return_value = True
         body = {"name": "function_name", "some_invalid_body_field": "some_invalid_body_field_value"}
         op = CloudFunctionDeployFunctionOperator(
@@ -331,7 +331,7 @@ class TestGcfFunctionDeploy:
         mock_hook.reset_mock()
 
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_body_validation_simple(self, mock_hook):
+    def test_body_validation_simple(self, mock_hook) -> None:
         mock_hook.return_value.create_new_function.return_value = True
         body = deepcopy(VALID_BODY)
         body["name"] = ""
@@ -365,7 +365,7 @@ class TestGcfFunctionDeploy:
         ],
     )
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_invalid_field_values(self, mock_hook, key, value, message):
+    def test_invalid_field_values(self, mock_hook, key, value, message) -> None:
         mock_hook.return_value.create_new_function.return_value = True
         body = deepcopy(VALID_BODY)
         body[key] = value
@@ -414,7 +414,7 @@ class TestGcfFunctionDeploy:
             ),
         ],
     )
-    def test_invalid_source_code_union_field__execute(self, source_code, message):
+    def test_invalid_source_code_union_field__execute(self, source_code, message) -> None:
         body = deepcopy(VALID_BODY)
         body.pop("sourceUploadUrl", None)
         body.pop("sourceArchiveUrl", None)
@@ -467,7 +467,7 @@ class TestGcfFunctionDeploy:
             ),
         ],
     )
-    def test_invalid_source_code_union_field__preprocess(self, source_code, message):
+    def test_invalid_source_code_union_field__preprocess(self, source_code, message) -> None:
         body = deepcopy(VALID_BODY)
         body.pop("sourceUploadUrl", None)
         body.pop("sourceArchiveUrl", None)
@@ -508,7 +508,7 @@ class TestGcfFunctionDeploy:
         ],
     )
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_valid_source_code_union_field(self, mock_hook, source_code, project_id):
+    def test_valid_source_code_union_field(self, mock_hook, source_code, project_id) -> None:
         mock_hook.return_value.upload_function_zip.return_value = "https://uploadUrl"
         mock_hook.return_value.get_function.side_effect = mock.Mock(
             side_effect=HttpError(resp=MOCK_RESP_404, content=b"not found")
@@ -587,7 +587,7 @@ class TestGcfFunctionDeploy:
         ],
     )
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_invalid_trigger_union_field(self, mock_hook, trigger, message):
+    def test_invalid_trigger_union_field(self, mock_hook, trigger, message) -> None:
         mock_hook.return_value.upload_function_zip.return_value = "https://uploadUrl"
         body = deepcopy(VALID_BODY)
         body.pop("httpsTrigger", None)
@@ -640,7 +640,7 @@ class TestGcfFunctionDeploy:
         ],
     )
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_valid_trigger_union_field(self, mock_hook, trigger):
+    def test_valid_trigger_union_field(self, mock_hook, trigger) -> None:
         mock_hook.return_value.upload_function_zip.return_value = "https://uploadUrl"
         mock_hook.return_value.get_function.side_effect = mock.Mock(
             side_effect=HttpError(resp=MOCK_RESP_404, content=b"not found")
@@ -671,7 +671,7 @@ class TestGcfFunctionDeploy:
         mock_hook.reset_mock()
 
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_extra_parameter(self, mock_hook):
+    def test_extra_parameter(self, mock_hook) -> None:
         mock_hook.return_value.create_new_function.return_value = True
         body = deepcopy(VALID_BODY)
         body["extra_parameter"] = "extra"
@@ -705,7 +705,7 @@ class TestGcfFunctionDelete:
     }
 
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_delete_execute(self, mock_hook):
+    def test_delete_execute(self, mock_hook) -> None:
         mock_hook.return_value.delete_function.return_value = self._DELETE_FUNCTION_EXPECTED
         op = CloudFunctionDeleteFunctionOperator(name=self._FUNCTION_NAME, task_id="id")
         result = op.execute(context=mock.MagicMock())
@@ -720,7 +720,7 @@ class TestGcfFunctionDelete:
         assert result["name"] == self._FUNCTION_NAME
 
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_correct_name(self, mock_hook):
+    def test_correct_name(self, mock_hook) -> None:
         op = CloudFunctionDeleteFunctionOperator(
             name="projects/project_name/locations/project_location/functions/function_name", task_id="id"
         )
@@ -731,12 +731,12 @@ class TestGcfFunctionDelete:
             impersonation_chain=None,
         )
 
-    def test_invalid_name(self):
+    def test_invalid_name(self) -> None:
         with pytest.raises(AttributeError):
             CloudFunctionDeleteFunctionOperator(name="invalid_name", task_id="id")
 
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_empty_name(self, mock_hook):
+    def test_empty_name(self, mock_hook) -> None:
         mock_hook.return_value.delete_function.return_value = self._DELETE_FUNCTION_EXPECTED
         with pytest.raises(AttributeError) as ctx:
             CloudFunctionDeleteFunctionOperator(name="", task_id="id")
@@ -745,7 +745,7 @@ class TestGcfFunctionDelete:
         mock_hook.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_gcf_error_silenced_when_function_doesnt_exist(self, mock_hook):
+    def test_gcf_error_silenced_when_function_doesnt_exist(self, mock_hook) -> None:
         op = CloudFunctionDeleteFunctionOperator(name=self._FUNCTION_NAME, task_id="id")
         mock_hook.return_value.delete_function.side_effect = mock.Mock(
             side_effect=HttpError(resp=MOCK_RESP_404, content=b"not found")
@@ -761,7 +761,7 @@ class TestGcfFunctionDelete:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_non_404_gcf_error_bubbled_up(self, mock_hook):
+    def test_non_404_gcf_error_bubbled_up(self, mock_hook) -> None:
         op = CloudFunctionDeleteFunctionOperator(name=self._FUNCTION_NAME, task_id="id")
         resp = httplib2.Response({"status": 500})
         mock_hook.return_value.delete_function.side_effect = mock.Mock(
@@ -783,7 +783,7 @@ class TestGcfFunctionDelete:
 
 class TestGcfFunctionInvokeOperator:
     @mock.patch("airflow.providers.google.cloud.operators.functions.CloudFunctionsHook")
-    def test_execute(self, mock_gcf_hook):
+    def test_execute(self, mock_gcf_hook) -> None:
         exec_id = "exec_id"
         mock_gcf_hook.return_value.call_function.return_value = {"executionId": exec_id}
 

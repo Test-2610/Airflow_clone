@@ -59,14 +59,14 @@ class TestToolsetRetryBudget:
         ("kwargs", "expected"),
         [pytest.param({}, 3, id="agents-budget"), pytest.param({"max_retries": 0}, 0, id="own-budget")],
     )
-    def test_tools_get_the_toolsets_budget_else_the_agents(self, make_toolset, kwargs, expected):
+    def test_tools_get_the_toolsets_budget_else_the_agents(self, make_toolset, kwargs, expected) -> None:
         ctx = RunContext(deps=None, model=TestModel(), usage=RunUsage(), max_retries=3)
 
         tools = asyncio.run(make_toolset(**kwargs).get_tools(ctx))
 
         assert {tool.max_retries for tool in tools.values()} == {expected}
 
-    def test_negative_budget_is_rejected(self, make_toolset):
+    def test_negative_budget_is_rejected(self, make_toolset) -> None:
         with pytest.raises(ValueError, match="max_retries must not be negative"):
             make_toolset(max_retries=-1)
 
@@ -91,9 +91,9 @@ class TestSQLToolsetInAnAgent:
             .output
         )
 
-    def test_the_agents_retries_let_the_model_correct_its_sql_more_than_once(self):
+    def test_the_agents_retries_let_the_model_correct_its_sql_more_than_once(self) -> None:
         assert self._run(agent_retries=3, failures=2) == "done"
 
-    def test_the_default_budget_still_ends_the_run(self):
+    def test_the_default_budget_still_ends_the_run(self) -> None:
         with pytest.raises(UnexpectedModelBehavior, match="exceeded max retries count of 1"):
             self._run(agent_retries=None, failures=2)

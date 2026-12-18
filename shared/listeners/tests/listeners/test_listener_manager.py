@@ -33,13 +33,13 @@ from airflow_shared.observability.traces import new_dagrun_trace_carrier
 
 
 class TestListenerManager:
-    def test_initial_state_has_no_listeners(self):
+    def test_initial_state_has_no_listeners(self) -> None:
         """Test that a new ListenerManager has no listeners."""
         lm = ListenerManager()
         assert not lm.has_listeners
         assert len(lm.pm.get_plugins()) == 0
 
-    def test_add_hookspecs_registers_hooks(self):
+    def test_add_hookspecs_registers_hooks(self) -> None:
         """Test that add_hookspecs makes hooks available."""
         lm = ListenerManager()
         lm.add_hookspecs(lifecycle)
@@ -48,7 +48,7 @@ class TestListenerManager:
         assert hasattr(lm.hook, "on_starting")
         assert hasattr(lm.hook, "before_stopping")
 
-    def test_add_multiple_hookspecs(self):
+    def test_add_multiple_hookspecs(self) -> None:
         """Test that multiple hookspecs can be registered."""
         lm = ListenerManager()
         lm.add_hookspecs(lifecycle)
@@ -58,7 +58,7 @@ class TestListenerManager:
         assert hasattr(lm.hook, "on_starting")
         assert hasattr(lm.hook, "on_task_instance_running")
 
-    def test_add_listener(self):
+    def test_add_listener(self) -> None:
         """Test listener registration."""
 
         class TestListener:
@@ -77,7 +77,7 @@ class TestListenerManager:
         assert lm.has_listeners
         assert lm.pm.is_registered(listener)
 
-    def test_duplicate_listener_registration(self):
+    def test_duplicate_listener_registration(self) -> None:
         """Test adding same listener twice doesn't duplicate."""
 
         class TestListener:
@@ -94,7 +94,7 @@ class TestListenerManager:
         # Should only be registered once
         assert len(lm.pm.get_plugins()) == 1
 
-    def test_clear_listeners(self):
+    def test_clear_listeners(self) -> None:
         """Test clearing listeners removes all registered listeners."""
 
         class TestListener:
@@ -117,7 +117,7 @@ class TestListenerManager:
         assert not lm.has_listeners
         assert len(lm.pm.get_plugins()) == 0
 
-    def test_hook_calling(self):
+    def test_hook_calling(self) -> None:
         """Test hooks can be called and listeners receive them."""
 
         class TestListener:
@@ -138,7 +138,7 @@ class TestListenerManager:
 
         assert listener.component_received == test_component
 
-    def test_taskinstance_hooks(self):
+    def test_taskinstance_hooks(self) -> None:
         """Test taskinstance hook specs work correctly."""
 
         class TaskInstanceListener:
@@ -215,7 +215,7 @@ class _RaisingListener:
 class TestListenerSpan:
     """Span emitted around every listener hook call when detail level > 1."""
 
-    def test_emits_span_when_detail_level_above_1(self, test_tracer):
+    def test_emits_span_when_detail_level_above_1(self, test_tracer) -> None:
         tracer, exporter = test_tracer
         lm = ListenerManager()
         lm.add_hookspecs(lifecycle)
@@ -227,7 +227,7 @@ class TestListenerSpan:
         names = [s.name for s in exporter.get_finished_spans()]
         assert "listener.on_starting" in names
 
-    def test_no_span_at_default_detail_level(self, test_tracer):
+    def test_no_span_at_default_detail_level(self, test_tracer) -> None:
         tracer, exporter = test_tracer
         lm = ListenerManager()
         lm.add_hookspecs(lifecycle)
@@ -239,7 +239,7 @@ class TestListenerSpan:
         names = [s.name for s in exporter.get_finished_spans()]
         assert "listener.on_starting" not in names
 
-    def test_no_span_when_no_impls_registered(self, test_tracer):
+    def test_no_span_when_no_impls_registered(self, test_tracer) -> None:
         tracer, exporter = test_tracer
         lm = ListenerManager()
         lm.add_hookspecs(lifecycle)
@@ -251,7 +251,7 @@ class TestListenerSpan:
         names = [s.name for s in exporter.get_finished_spans()]
         assert "listener.on_starting" not in names
 
-    def test_records_exception_on_listener_error(self, test_tracer):
+    def test_records_exception_on_listener_error(self, test_tracer) -> None:
         tracer, exporter = test_tracer
         lm = ListenerManager()
         lm.add_hookspecs(lifecycle)

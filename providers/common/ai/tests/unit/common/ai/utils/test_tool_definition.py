@@ -30,12 +30,12 @@ from airflow.providers.common.ai.utils.tool_definition import (
 )
 
 
-def test_returns_kwarg_when_supported():
+def test_returns_kwarg_when_supported() -> None:
     with patch.object(tool_definition, "_SUPPORTS_RETURN_SCHEMA", True):
         assert return_schema_kwargs({"type": "string"}) == {"return_schema": {"type": "string"}}
 
 
-def test_returns_empty_when_unsupported():
+def test_returns_empty_when_unsupported() -> None:
     with patch.object(tool_definition, "_SUPPORTS_RETURN_SCHEMA", False):
         assert return_schema_kwargs({"type": "string"}) == {}
 
@@ -109,7 +109,7 @@ class TestBuildArgsValidator:
             ({"name": "a", "count": "5"}, {"name": "a", "count": 5}),
         ],
     )
-    def test_valid_args_accepted(self, args, expected, use_json):
+    def test_valid_args_accepted(self, args, expected, use_json) -> None:
         validator = build_args_validator(TOOL_SCHEMA)
         assert _validate(validator, args, use_json) == expected
 
@@ -123,17 +123,17 @@ class TestBuildArgsValidator:
             {"name": "a", "payload": []},
         ],
     )
-    def test_invalid_args_rejected(self, args, use_json):
+    def test_invalid_args_rejected(self, args, use_json) -> None:
         validator = build_args_validator(TOOL_SCHEMA)
         with pytest.raises(ValidationError):
             _validate(validator, args, use_json)
 
-    def test_extra_keys_rejected(self, use_json):
+    def test_extra_keys_rejected(self, use_json) -> None:
         validator = build_args_validator(TOOL_SCHEMA)
         with pytest.raises(ValidationError):
             _validate(validator, {"name": "a", "junk": 1}, use_json)
 
-    def test_additional_properties_preserved(self, use_json):
+    def test_additional_properties_preserved(self, use_json) -> None:
         schema = {**TOOL_SCHEMA, "additionalProperties": True}
         validator = build_args_validator(schema)
         assert _validate(validator, {"name": "a", "extra": 1}, use_json) == {
@@ -141,11 +141,11 @@ class TestBuildArgsValidator:
             "extra": 1,
         }
 
-    def test_empty_properties_accepts_empty_args(self, use_json):
+    def test_empty_properties_accepts_empty_args(self, use_json) -> None:
         validator = build_args_validator({"type": "object", "properties": {}, "required": []})
         assert _validate(validator, {}, use_json) == {}
 
-    def test_nested_object_validated_recursively(self, use_json):
+    def test_nested_object_validated_recursively(self, use_json) -> None:
         validator = build_args_validator(NESTED_SCHEMA)
         assert _validate(validator, {"config": {"port": "5432"}}, use_json) == {"config": {"port": 5432}}
 
@@ -156,12 +156,12 @@ class TestBuildArgsValidator:
             {"config": {}},
         ],
     )
-    def test_nested_object_invalid_rejected(self, args, use_json):
+    def test_nested_object_invalid_rejected(self, args, use_json) -> None:
         validator = build_args_validator(NESTED_SCHEMA)
         with pytest.raises(ValidationError):
             _validate(validator, args, use_json)
 
-    def test_untyped_nested_object_passthrough(self, use_json):
+    def test_untyped_nested_object_passthrough(self, use_json) -> None:
         schema = {"type": "object", "properties": {"payload": {"type": "object"}}}
         validator = build_args_validator(schema)
         args = {"payload": {"any": 1, "deep": {"k": "v"}}}
@@ -169,14 +169,14 @@ class TestBuildArgsValidator:
 
 
 @pytest.mark.enable_redact
-def test_serialize_for_llm_masks_a_secret_that_json_escapes(register_secret):
+def test_serialize_for_llm_masks_a_secret_that_json_escapes(register_secret) -> None:
     secret = register_secret('db-pa"ss-91c3')
 
     assert json.loads(serialize_for_llm({"password": secret})) == {"password": "***"}
 
 
 @pytest.mark.enable_redact
-def test_serialize_for_llm_masks_before_rendering_a_value_json_cannot_encode(register_secret):
+def test_serialize_for_llm_masks_before_rendering_a_value_json_cannot_encode(register_secret) -> None:
     """A tuple key makes json.dumps fail, and str() would escape the backslash in the secret."""
     secret = register_secret("db-pa\\ss-91c3")
 

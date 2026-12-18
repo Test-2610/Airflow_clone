@@ -79,7 +79,7 @@ def make_fake_sqlalchemy(
         (False, True),  # fallback to Column
     ],
 )
-def test_mapped_column_resolution(monkeypatch, has_mapped, expect_fallback):
+def test_mapped_column_resolution(monkeypatch, has_mapped, expect_fallback) -> None:
     sqlalchemy_pkg, orm_pkg = make_fake_sqlalchemy(has_mapped_column=has_mapped)
     monkeypatch.setitem(sys.modules, "sqlalchemy", sqlalchemy_pkg)
     monkeypatch.setitem(sys.modules, "sqlalchemy.orm", orm_pkg)
@@ -98,7 +98,7 @@ def test_mapped_column_resolution(monkeypatch, has_mapped, expect_fallback):
         assert result == ("mapped_column_called", (1,), {"a": 2})
 
 
-def test_fallback_call_shapes(monkeypatch):
+def test_fallback_call_shapes(monkeypatch) -> None:
     """Exercise a handful of call signatures on the fallback."""
     sqlalchemy_pkg, orm_pkg = make_fake_sqlalchemy(has_mapped_column=False)
     monkeypatch.setitem(sys.modules, "sqlalchemy", sqlalchemy_pkg)

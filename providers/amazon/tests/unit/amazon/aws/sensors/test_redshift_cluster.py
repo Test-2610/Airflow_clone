@@ -55,7 +55,7 @@ class TestRedshiftClusterSensor:
             raise ValueError("AWS not properly mocked")
 
     @mock_aws
-    def test_poke(self):
+    def test_poke(self) -> None:
         self._create_cluster()
         op = RedshiftClusterSensor(
             task_id="test_cluster_sensor",
@@ -68,7 +68,7 @@ class TestRedshiftClusterSensor:
         assert op.poke({})
 
     @mock_aws
-    def test_poke_false(self):
+    def test_poke_false(self) -> None:
         self._create_cluster()
         op = RedshiftClusterSensor(
             task_id="test_cluster_sensor",
@@ -82,7 +82,7 @@ class TestRedshiftClusterSensor:
         assert not op.poke({})
 
     @mock_aws
-    def test_poke_cluster_not_found(self):
+    def test_poke_cluster_not_found(self) -> None:
         self._create_cluster()
         op = RedshiftClusterSensor(
             task_id="test_cluster_sensor",
@@ -109,7 +109,7 @@ class TestRedshiftClusterSensor:
         assert not mock_defer.called
 
     @mock.patch(f"{MODULE}.RedshiftClusterSensor.poke", return_value=False)
-    def test_execute(self, mock_poke, deferrable_op):
+    def test_execute(self, mock_poke, deferrable_op) -> None:
         """Test RedshiftClusterSensor that a task with wildcard=True
         is deferred and an RedshiftClusterTrigger will be fired when executed method is called"""
 
@@ -119,7 +119,7 @@ class TestRedshiftClusterSensor:
             "Trigger is not a RedshiftClusterTrigger"
         )
 
-    def test_redshift_sensor_async_execute_failure(self, deferrable_op):
+    def test_redshift_sensor_async_execute_failure(self, deferrable_op) -> None:
         """Test RedshiftClusterSensor with an AirflowException is raised in case of error event"""
 
         with pytest.raises(AirflowException):
@@ -127,7 +127,7 @@ class TestRedshiftClusterSensor:
                 context=None, event={"status": "error", "message": "test failure message"}
             )
 
-    def test_redshift_sensor_async_execute_complete(self, deferrable_op):
+    def test_redshift_sensor_async_execute_complete(self, deferrable_op) -> None:
         """Asserts that logging occurs as expected"""
 
         with mock.patch.object(deferrable_op.log, "info") as mock_log_info:
@@ -136,7 +136,7 @@ class TestRedshiftClusterSensor:
             )
         mock_log_info.assert_called_with("Cluster Identifier %s is in %s state", "test_cluster", "available")
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         op = RedshiftClusterSensor(
             task_id="test_cluster_sensor",
             cluster_identifier="test_cluster",

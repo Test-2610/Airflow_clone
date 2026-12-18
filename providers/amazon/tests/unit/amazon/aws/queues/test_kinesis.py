@@ -26,7 +26,7 @@ from tests_common.test_utils.common_msg_queue import mark_common_msg_queue_test
 pytest.importorskip("airflow.providers.common.messaging.providers.base_provider")
 
 
-def test_message_kinesis_queue_create():
+def test_message_kinesis_queue_create() -> None:
     from airflow.providers.amazon.aws.queues.kinesis import KinesisMessageQueueProvider
     from airflow.providers.common.messaging.providers.base_provider import BaseMessageQueueProvider
 
@@ -45,7 +45,7 @@ def test_message_kinesis_queue_create():
         pytest.param("unknown", False, id="unknown_scheme"),
     ],
 )
-def test_message_kinesis_scheme_matches(scheme, expected_result):
+def test_message_kinesis_scheme_matches(scheme, expected_result) -> None:
     from airflow.providers.amazon.aws.queues.kinesis import KinesisMessageQueueProvider
 
     provider = KinesisMessageQueueProvider()
@@ -60,14 +60,14 @@ def test_message_kinesis_scheme_matches(scheme, expected_result):
         pytest.param("my-stream", id="stream_name_only"),
     ],
 )
-def test_message_kinesis_queue_matches(queue):
+def test_message_kinesis_queue_matches(queue) -> None:
     from airflow.providers.amazon.aws.queues.kinesis import KinesisMessageQueueProvider
 
     provider = KinesisMessageQueueProvider()
     assert provider.queue_matches(queue) is False
 
 
-def test_message_kinesis_queue_trigger_class():
+def test_message_kinesis_queue_trigger_class() -> None:
     from airflow.providers.amazon.aws.queues.kinesis import KinesisMessageQueueProvider
     from airflow.providers.amazon.aws.triggers.kinesis import KinesisTrigger
 
@@ -75,14 +75,14 @@ def test_message_kinesis_queue_trigger_class():
     assert provider.trigger_class() == KinesisTrigger
 
 
-def test_message_kinesis_queue_trigger_kwargs():
+def test_message_kinesis_queue_trigger_kwargs() -> None:
     from airflow.providers.amazon.aws.queues.kinesis import KinesisMessageQueueProvider
 
     provider = KinesisMessageQueueProvider()
     assert provider.trigger_kwargs("kinesis://my-stream", stream_name="my-stream") == {}
 
 
-def test_message_kinesis_missing_common_messaging_dependency():
+def test_message_kinesis_missing_common_messaging_dependency() -> None:
     import airflow.providers.amazon.aws.queues.kinesis as kinesis_mod
     from airflow.providers.common.compat.sdk import AirflowOptionalProviderFeatureException
 
@@ -105,7 +105,7 @@ class TestKinesisMessageQueueTriggerIntegration:
     """Integration tests for KinesisMessageQueueProvider with MessageQueueTrigger and ProvidersManager."""
 
     @pytest.mark.usefixtures("cleanup_providers_manager")
-    def test_provider_discovery(self):
+    def test_provider_discovery(self) -> None:
         from airflow.providers_manager import ProvidersManager
 
         manager = ProvidersManager()
@@ -116,7 +116,7 @@ class TestKinesisMessageQueueTriggerIntegration:
         )
 
     @pytest.mark.usefixtures("cleanup_providers_manager")
-    def test_message_queue_trigger_dispatch_to_kinesis(self):
+    def test_message_queue_trigger_dispatch_to_kinesis(self) -> None:
         from airflow.providers.amazon.aws.triggers.kinesis import KinesisTrigger
         from airflow.providers.common.messaging.triggers.msg_queue import MessageQueueTrigger
 
@@ -132,7 +132,7 @@ class TestKinesisMessageQueueTriggerIntegration:
         assert trigger.trigger.shard_iterator_type == "TRIM_HORIZON"
 
     @pytest.mark.usefixtures("cleanup_providers_manager")
-    def test_message_queue_trigger_serialize(self):
+    def test_message_queue_trigger_serialize(self) -> None:
         from airflow.providers.common.messaging.triggers.msg_queue import MessageQueueTrigger
 
         trigger = MessageQueueTrigger(

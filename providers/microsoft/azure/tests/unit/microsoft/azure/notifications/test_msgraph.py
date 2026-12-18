@@ -55,7 +55,7 @@ class TestMSGraphNotifier:
             pytest.param({"conn_id": "msgraph_api"}, "msgraph_api", id="explicit-connection"),
         ),
     )
-    def test_notifier(self, mock_hook, create_dag_without_db, given, expected_conn_id):
+    def test_notifier(self, mock_hook, create_dag_without_db, given, expected_conn_id) -> None:
         notifier = send_msgraph_notification(
             from_email=FROM_EMAIL,
             to=TO_EMAIL,
@@ -69,7 +69,7 @@ class TestMSGraphNotifier:
         mock_hook.assert_called_once_with(conn_id=expected_conn_id)
         mock_hook.return_value.send_email.assert_called_once_with(**EXPECTED_EMAIL)
 
-    def test_notifier_templated(self, mock_hook, create_dag_without_db):
+    def test_notifier_templated(self, mock_hook, create_dag_without_db) -> None:
         notifier = MSGraphNotifier(
             from_email=FROM_EMAIL,
             to=TO_EMAIL,
@@ -87,7 +87,7 @@ class TestMSGraphNotifier:
             }
         )
 
-    def test_notifier_falls_back_to_the_configured_from_email(self, mock_hook, create_dag_without_db):
+    def test_notifier_falls_back_to_the_configured_from_email(self, mock_hook, create_dag_without_db) -> None:
         with conf_vars({("email", "from_email"): FROM_EMAIL}):
             notifier = MSGraphNotifier(
                 to=TO_EMAIL, subject="Airflow alert", html_content="Something happened"
@@ -99,7 +99,7 @@ class TestMSGraphNotifier:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_1_PLUS, reason="Async support was added to BaseNotifier in 3.1.0")
     @pytest.mark.asyncio
-    async def test_async_notifier(self, mock_hook, create_dag_without_db):
+    async def test_async_notifier(self, mock_hook, create_dag_without_db) -> None:
         notifier = MSGraphNotifier(
             from_email=FROM_EMAIL,
             to=TO_EMAIL,

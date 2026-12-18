@@ -43,7 +43,7 @@ class TestRedshiftHook:
             raise ValueError("AWS not properly mocked")
 
     @mock_aws
-    def test_get_client_type_returns_a_boto3_client_of_the_requested_type(self):
+    def test_get_client_type_returns_a_boto3_client_of_the_requested_type(self) -> None:
         self._create_clusters()
         hook = AwsBaseHook(aws_conn_id="aws_default", client_type="redshift")
         client_from_hook = hook.conn
@@ -52,7 +52,7 @@ class TestRedshiftHook:
         assert len(clusters) == 2
 
     @mock_aws
-    def test_restore_from_cluster_snapshot_returns_dict_with_cluster_data(self):
+    def test_restore_from_cluster_snapshot_returns_dict_with_cluster_data(self) -> None:
         self._create_clusters()
         hook = RedshiftHook(aws_conn_id="aws_default")
         hook.create_cluster_snapshot("test_snapshot", "test_cluster")
@@ -62,7 +62,7 @@ class TestRedshiftHook:
         )
 
     @mock_aws
-    def test_delete_cluster_returns_a_dict_with_cluster_data(self):
+    def test_delete_cluster_returns_a_dict_with_cluster_data(self) -> None:
         self._create_clusters()
         hook = RedshiftHook(aws_conn_id="aws_default")
 
@@ -70,7 +70,7 @@ class TestRedshiftHook:
         assert cluster is not None
 
     @mock_aws
-    def test_create_cluster_snapshot_returns_snapshot_data(self):
+    def test_create_cluster_snapshot_returns_snapshot_data(self) -> None:
         self._create_clusters()
         hook = RedshiftHook(aws_conn_id="aws_default")
 
@@ -78,14 +78,14 @@ class TestRedshiftHook:
         assert snapshot is not None
 
     @mock_aws
-    def test_cluster_status_returns_cluster_not_found(self):
+    def test_cluster_status_returns_cluster_not_found(self) -> None:
         self._create_clusters()
         hook = RedshiftHook(aws_conn_id="aws_default")
         status = hook.cluster_status("test_cluster_not_here")
         assert status == "cluster_not_found"
 
     @mock_aws
-    def test_cluster_status_returns_available_cluster(self):
+    def test_cluster_status_returns_available_cluster(self) -> None:
         self._create_clusters()
         hook = RedshiftHook(aws_conn_id="aws_default")
         status = hook.cluster_status("test_cluster")

@@ -562,7 +562,7 @@ class TestUsers:
             assert resp.status_code == 404
             mock_users.delete_user.assert_not_called()
 
-    def test_requests_reuse_the_auth_manager_flask_app(self, real_app_client):
+    def test_requests_reuse_the_auth_manager_flask_app(self, real_app_client) -> None:
         auth_manager, client = real_app_client
         flask_app, appbuilder = auth_manager.flask_app, auth_manager.appbuilder
 
@@ -624,7 +624,7 @@ class TestPatchUserWithDatabase:
             ),
         ],
     )
-    def test_patch_keeping_own_username_is_not_a_conflict(self, db_client, path_username, body):
+    def test_patch_keeping_own_username_is_not_a_conflict(self, db_client, path_username, body) -> None:
         client, sm = db_client
 
         response = client.patch(f"/fab/v1/users/{path_username}", json=body)
@@ -640,7 +640,7 @@ class TestPatchUserWithDatabase:
             pytest.param({"email": CAROL_EMAIL}, id="email-of-another-user"),
         ],
     )
-    def test_patch_to_another_users_value_is_a_conflict(self, db_client, body):
+    def test_patch_to_another_users_value_is_a_conflict(self, db_client, body) -> None:
         client, sm = db_client
 
         response = client.patch(f"/fab/v1/users/{self.ALICE}", json=body)
@@ -649,7 +649,7 @@ class TestPatchUserWithDatabase:
         users = [sm.find_user(username=username) for username in self.USERS]
         assert {user.username: user.email for user in users} == self.USERS
 
-    def test_patch_ignores_conflicts_outside_the_update_mask(self, db_client):
+    def test_patch_ignores_conflicts_outside_the_update_mask(self, db_client) -> None:
         client, sm = db_client
 
         response = client.patch(

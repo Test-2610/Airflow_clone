@@ -93,7 +93,7 @@ class TestDockerDecorator:
         assert len(result) == 50
 
     @pytest.mark.db_test
-    def test_basic_docker_operator_with_template_fields(self, dag_maker):
+    def test_basic_docker_operator_with_template_fields(self, dag_maker) -> None:
         from docker.types import Mount
 
         @task.docker(
@@ -134,7 +134,7 @@ class TestDockerDecorator:
 
     @pytest.mark.usefixtures("warm_up_docker")
     @pytest.mark.db_test
-    def test_no_return(self, dag_maker, session):
+    def test_no_return(self, dag_maker, session) -> None:
         @task.docker(image=PYTHON_IMAGE, auto_remove="force")
         def f():
             pass
@@ -187,7 +187,7 @@ class TestDockerDecorator:
         ],
     )
     @pytest.mark.usefixtures("warm_up_docker")
-    def test_skip_docker_operator(self, kwargs, actual_exit_code, expected_state, dag_maker, session):
+    def test_skip_docker_operator(self, kwargs, actual_exit_code, expected_state, dag_maker, session) -> None:
         @task.docker(image=PYTHON_IMAGE, auto_remove="force", **kwargs)
         def f(exit_code):
             raise SystemExit(exit_code)
@@ -207,7 +207,7 @@ class TestDockerDecorator:
             assert ti.state == expected_state
 
     @pytest.mark.db_test
-    def test_setup_decorator_with_decorated_docker_task(self, dag_maker):
+    def test_setup_decorator_with_decorated_docker_task(self, dag_maker) -> None:
         @setup
         @task.docker(image=PYTHON_IMAGE, auto_remove="force")
         def f():
@@ -221,7 +221,7 @@ class TestDockerDecorator:
         assert setup_task.is_setup
 
     @pytest.mark.db_test
-    def test_teardown_decorator_with_decorated_docker_task(self, dag_maker):
+    def test_teardown_decorator_with_decorated_docker_task(self, dag_maker) -> None:
         @teardown
         @task.docker(image=PYTHON_IMAGE, auto_remove="force")
         def f():
@@ -262,7 +262,7 @@ class TestDockerDecorator:
             pytest.param(None, id="default"),
         ],
     )
-    def test_deepcopy_with_python_operator(self, dag_maker, serializer):
+    def test_deepcopy_with_python_operator(self, dag_maker, serializer) -> None:
         import copy
 
         from airflow.providers.docker.decorators.docker import _DockerDecoratedOperator
@@ -305,7 +305,7 @@ class TestDockerDecorator:
         assert some_task.pickling_library is clone_of_docker_operator.pickling_library
 
     @pytest.mark.db_test
-    def test_respect_docker_host_env(self, monkeypatch, dag_maker):
+    def test_respect_docker_host_env(self, monkeypatch, dag_maker) -> None:
         monkeypatch.setenv("DOCKER_HOST", "tcp://docker-host-from-env:2375")
 
         @task.docker(image=PYTHON_IMAGE, auto_remove="force")
@@ -318,7 +318,7 @@ class TestDockerDecorator:
         assert ret.operator.docker_url == "tcp://docker-host-from-env:2375"
 
     @pytest.mark.db_test
-    def test_docker_host_env_empty(self, monkeypatch, dag_maker):
+    def test_docker_host_env_empty(self, monkeypatch, dag_maker) -> None:
         monkeypatch.setenv("DOCKER_HOST", "")
 
         @task.docker(image=PYTHON_IMAGE, auto_remove="force")
@@ -333,7 +333,7 @@ class TestDockerDecorator:
         assert ret.operator.docker_url == "unix://var/run/docker.sock"
 
     @pytest.mark.db_test
-    def test_docker_host_env_unset(self, monkeypatch, dag_maker):
+    def test_docker_host_env_unset(self, monkeypatch, dag_maker) -> None:
         monkeypatch.delenv("DOCKER_HOST", raising=False)
 
         @task.docker(image=PYTHON_IMAGE, auto_remove="force")
@@ -347,7 +347,7 @@ class TestDockerDecorator:
 
     @pytest.mark.usefixtures("warm_up_docker")
     @pytest.mark.db_test
-    def test_failing_task(self, dag_maker, session, caplog):
+    def test_failing_task(self, dag_maker, session, caplog) -> None:
         """Test regression #39319
 
         Check the log content of the DockerOperator when the task fails.
@@ -372,7 +372,7 @@ class TestDockerDecorator:
         assert "ValueError: This task is expected to fail" in caplog.messages
 
     @pytest.mark.db_test
-    def test_invalid_serializer(self, dag_maker):
+    def test_invalid_serializer(self, dag_maker) -> None:
         @task.docker(image=PYTHON_IMAGE, auto_remove="force", serializer="airflow")
         def f():
             """Ensure dill is correctly installed."""
@@ -402,7 +402,7 @@ class TestDockerDecorator:
             ),
         ],
     )
-    def test_advanced_serializer_not_installed(self, dag_maker, serializer, caplog):
+    def test_advanced_serializer_not_installed(self, dag_maker, serializer, caplog) -> None:
         """Test case for check raising an error if dill/cloudpickle is not installed."""
 
         @task.docker(image=PYTHON_IMAGE, auto_remove="force", serializer=serializer)
@@ -415,7 +415,7 @@ class TestDockerDecorator:
 
     @pytest.mark.db_test
     @CLOUDPICKLE_MARKER
-    def test_add_cloudpickle(self, dag_maker):
+    def test_add_cloudpickle(self, dag_maker) -> None:
         @task.docker(image=PYTHON_IMAGE, auto_remove="force", serializer="cloudpickle")
         def f():
             """Ensure cloudpickle is correctly installed."""
@@ -426,7 +426,7 @@ class TestDockerDecorator:
 
     @pytest.mark.db_test
     @DILL_MARKER
-    def test_add_dill(self, dag_maker):
+    def test_add_dill(self, dag_maker) -> None:
         @task.docker(image=PYTHON_IMAGE, auto_remove="force", serializer="dill")
         def f():
             """Ensure dill is correctly installed."""

@@ -23,7 +23,7 @@ from tests_common.test_utils.config import conf_vars
 
 
 class TestResources:
-    def test_resource_eq(self):
+    def test_resource_eq(self) -> None:
         r = Resources(cpus=0.1, ram=2048)
         assert r not in [{}, [], None]
         assert r == r
@@ -35,7 +35,7 @@ class TestResources:
         r3 = Resources(cpus=0.2, ram=2048)
         assert r != r3
 
-    def test_to_dict(self):
+    def test_to_dict(self) -> None:
         r = Resources(cpus=0.1, ram=2048, disk=1024, gpus=1)
         assert r.to_dict() == {
             "cpus": {"name": "CPU", "qty": 0.1, "units_str": "core(s)"},
@@ -44,7 +44,7 @@ class TestResources:
             "gpus": {"name": "GPU", "qty": 1, "units_str": "gpu(s)"},
         }
 
-    def test_defaults_read_from_conf_at_instantiation(self):
+    def test_defaults_read_from_conf_at_instantiation(self) -> None:
         """When fields are omitted, ``Resources`` should read defaults from the ``operators``
         section at instantiation time (not at module import time).
         """
@@ -62,7 +62,7 @@ class TestResources:
             assert r.disk.qty == 8192
             assert r.gpus.qty == 3
 
-    def test_falsy_zero_values_are_preserved(self):
+    def test_falsy_zero_values_are_preserved(self) -> None:
         """Explicit ``0`` for a resource must not be replaced by the config default —
         only ``None`` (the sentinel for "not supplied") should fall back to config.
         """

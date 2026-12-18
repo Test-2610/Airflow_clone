@@ -84,7 +84,7 @@ class TestS3ToSFTPOperator:
 
     @mock_aws
     @conf_vars({("core", "enable_xcom_pickling"): "True"})
-    def test_s3_to_sftp_operation(self):
+    def test_s3_to_sftp_operation(self) -> None:
         s3_hook = S3Hook(aws_conn_id=None)
         # Setting
         test_remote_file_content = (
@@ -156,7 +156,7 @@ class TestS3ToSFTPOperator:
 
     @mock_aws
     @conf_vars({("core", "enable_xcom_pickling"): "True"})
-    def test_s3_to_sftp_operation_confirm_true_default(self):
+    def test_s3_to_sftp_operation_confirm_true_default(self) -> None:
         """Test that S3ToSFTPOperator works with confirm=True by default (real SSH connection)"""
         s3_hook = S3Hook(aws_conn_id=None)
         # Setting
@@ -214,7 +214,7 @@ class TestS3ToSFTPOperator:
 
     @mock_aws
     @conf_vars({("core", "enable_xcom_pickling"): "True"})
-    def test_s3_to_sftp_operation_confirm_false(self):
+    def test_s3_to_sftp_operation_confirm_false(self) -> None:
         """Test that S3ToSFTPOperator works with confirm=False when specified (real SSH connection)"""
         s3_hook = S3Hook(aws_conn_id=None)
         # Setting
@@ -273,7 +273,7 @@ class TestS3ToSFTPOperator:
 
     @mock_aws
     @conf_vars({("core", "enable_xcom_pickling"): "True"})
-    def test_s3_to_sftp_operator_sftp_remote_host(self):
+    def test_s3_to_sftp_operator_sftp_remote_host(self) -> None:
         """Test that sftp_remote_host overrides the connection host when provided."""
         s3_hook = S3Hook(aws_conn_id=None)
         test_remote_file_content = (
@@ -395,7 +395,7 @@ class TestS3ToSFTPOperatorInit:
             (["a.csv", "b.csv"], ["x.csv", "y.csv"]),
         ],
     )
-    def test_multi_file_params(self, s3_filenames, sftp_filenames):
+    def test_multi_file_params(self, s3_filenames, sftp_filenames) -> None:
         """s3_filenames and sftp_filenames are stored correctly."""
         op = S3ToSFTPOperator(
             task_id="test_multi",
@@ -409,7 +409,7 @@ class TestS3ToSFTPOperatorInit:
         assert op.s3_filenames == s3_filenames
         assert op.sftp_filenames == sftp_filenames
 
-    def test_fail_on_file_not_exist_default(self):
+    def test_fail_on_file_not_exist_default(self) -> None:
         """fail_on_file_not_exist defaults to True."""
         op = S3ToSFTPOperator(
             task_id="test_fail_default",
@@ -421,7 +421,7 @@ class TestS3ToSFTPOperatorInit:
         assert op.fail_on_file_not_exist is True
 
     @pytest.mark.parametrize("fail_on_file_not_exist", [True, False])
-    def test_fail_on_file_not_exist_skip(self, fail_on_file_not_exist):
+    def test_fail_on_file_not_exist_skip(self, fail_on_file_not_exist) -> None:
         """When key is missing: raise FileNotFoundError if True, skip if False."""
         from unittest.mock import MagicMock, patch
 
@@ -451,7 +451,7 @@ class TestS3ToSFTPOperatorInit:
             pytest.param("subdir/../../../escape", id="dotdot-cancels-base"),
         ],
     )
-    def test_validate_destination_path_rejects_escape(self, object_suffix):
+    def test_validate_destination_path_rejects_escape(self, object_suffix) -> None:
         # In multi-file mode the destination is ``sftp_path`` plus a key suffix
         # returned by ``list_keys``; a crafted object name must not place the
         # upload outside the configured ``sftp_path`` on the SFTP server.
@@ -459,6 +459,6 @@ class TestS3ToSFTPOperatorInit:
         with pytest.raises(ValueError, match="escapes configured sftp_path"):
             validate_destination_path(sftp_path + object_suffix, sftp_path, base_name="sftp_path")
 
-    def test_validate_destination_path_allows_contained(self):
+    def test_validate_destination_path_allows_contained(self) -> None:
         sftp_path = "/srv/sftp/incoming/"
         validate_destination_path(sftp_path + "sub/dir/report.csv", sftp_path, base_name="sftp_path")

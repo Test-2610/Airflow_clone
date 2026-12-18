@@ -360,7 +360,7 @@ class TestTriggersSerialization:
         ],
         ids=gen_test_name,
     )
-    def test_serialize_recreate(self, trigger):
+    def test_serialize_recreate(self, trigger) -> None:
         # generate the DB object from the trigger
         trigger_db: Trigger = Trigger.from_object(trigger)
 

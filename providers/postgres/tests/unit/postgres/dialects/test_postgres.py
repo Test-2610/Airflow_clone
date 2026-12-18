@@ -46,10 +46,10 @@ class TestPostgresDialect:
         self.test_db_hook.escape_word_format = '"{}"'
         self.test_db_hook.escape_column_names = False
 
-    def test_placeholder(self):
+    def test_placeholder(self) -> None:
         assert PostgresDialect(self.test_db_hook).placeholder == "?"
 
-    def test_get_column_names(self):
+    def test_get_column_names(self) -> None:
         assert PostgresDialect(self.test_db_hook).get_column_names("hollywood.actors") == [
             "id",
             "name",
@@ -57,17 +57,17 @@ class TestPostgresDialect:
             "age",
         ]
 
-    def test_get_target_fields(self):
+    def test_get_target_fields(self) -> None:
         assert PostgresDialect(self.test_db_hook).get_target_fields("hollywood.actors") == [
             "name",
             "firstname",
             "age",
         ]
 
-    def test_get_primary_keys(self):
+    def test_get_primary_keys(self) -> None:
         assert PostgresDialect(self.test_db_hook).get_primary_keys("hollywood.actors") == ["id"]
 
-    def test_generate_replace_sql(self):
+    def test_generate_replace_sql(self) -> None:
         values = [
             {"id": 1, "name": "Stallone", "firstname": "Sylvester", "age": "78"},
             {"id": 2, "name": "Statham", "firstname": "Jason", "age": "57"},
@@ -86,7 +86,7 @@ class TestPostgresDialect:
         """.strip()
         )
 
-    def test_generate_replace_sql_when_escape_column_names_is_enabled(self):
+    def test_generate_replace_sql_when_escape_column_names_is_enabled(self) -> None:
         values = [
             {"id": 1, "name": "Stallone", "firstname": "Sylvester", "age": "78"},
             {"id": 2, "name": "Statham", "firstname": "Jason", "age": "57"},

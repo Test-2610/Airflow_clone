@@ -52,7 +52,7 @@ def _make_bq_table(schema_names: list[str]):
 class TestBigQueryToMsSqlOperator:
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_mssql.BigQueryTableLink")
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_sql.BigQueryHook")
-    def test_execute_good_request_to_bq(self, mock_hook, mock_link):
+    def test_execute_good_request_to_bq(self, mock_hook, mock_link) -> None:
         destination_table = "table"
         operator = BigQueryToMsSqlOperator(
             task_id=TASK_ID,
@@ -72,7 +72,7 @@ class TestBigQueryToMsSqlOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_mssql.BigQueryTableLink")
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_sql.BigQueryHook")
-    def test_execute_uses_rendered_source_project_dataset_table(self, mock_hook, mock_link):
+    def test_execute_uses_rendered_source_project_dataset_table(self, mock_hook, mock_link) -> None:
         destination_table = "table"
         source_project_dataset_table = f"{TEST_PROJECT}.{TEST_DATASET}.{TEST_TABLE_ID}"
         operator = BigQueryToMsSqlOperator(
@@ -104,7 +104,7 @@ class TestBigQueryToMsSqlOperator:
             table_id=TEST_TABLE_ID,
         )
 
-    def test_execute_raises_for_invalid_rendered_source_project_dataset_table(self):
+    def test_execute_raises_for_invalid_rendered_source_project_dataset_table(self) -> None:
         operator = BigQueryToMsSqlOperator(
             task_id=TASK_ID,
             source_project_dataset_table="{{ var.value.source_project_dataset_table }}",
@@ -122,7 +122,7 @@ class TestBigQueryToMsSqlOperator:
             operator.execute(None)
 
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_mssql.MsSqlHook")
-    def test_get_sql_hook(self, mock_hook):
+    def test_get_sql_hook(self, mock_hook) -> None:
         hook_expected = mock_hook.return_value
 
         destination_table = "table"
@@ -139,7 +139,7 @@ class TestBigQueryToMsSqlOperator:
         mock_hook.assert_called_once_with(schema=operator.database, mssql_conn_id=operator.mssql_conn_id)
 
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_mssql.BigQueryTableLink")
-    def test_persist_links(self, mock_link):
+    def test_persist_links(self, mock_link) -> None:
         mock_context = mock.MagicMock()
 
         destination_table = "table"
@@ -209,7 +209,7 @@ class TestBigQueryToMsSqlOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_mssql.MsSqlHook")
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_sql.BigQueryHook")
-    def test_get_openlineage_facets_on_complete_selected_fields(self, mock_bq_hook, mock_mssql_hook):
+    def test_get_openlineage_facets_on_complete_selected_fields(self, mock_bq_hook, mock_mssql_hook) -> None:
         mock_bq_client = MagicMock()
         table_obj = _make_bq_table(["id", "name", "value"])
         mock_bq_client.get_table.return_value = table_obj

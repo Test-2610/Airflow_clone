@@ -22,7 +22,7 @@ from airflow.providers.common.sql.config import ConnectionConfig, DataSourceConf
 
 
 class TestDataSourceConfig:
-    def test_successful_creation(self):
+    def test_successful_creation(self) -> None:
         config = DataSourceConfig(conn_id="test_conn", uri="s3://bucket/key", table_name="my_table")
         assert config.conn_id == "test_conn"
         assert config.uri == "s3://bucket/key"
@@ -40,47 +40,47 @@ class TestDataSourceConfig:
             ("file:///path/to/file", StorageType.LOCAL),
         ],
     )
-    def test_extract_storage_type(self, uri, expected_type):
+    def test_extract_storage_type(self, uri, expected_type) -> None:
         config = DataSourceConfig(conn_id="test", uri=uri, table_name="a_table" if expected_type else None)
         assert config.storage_type == expected_type
 
-    def test_invalid_storage_type_raises_error(self):
+    def test_invalid_storage_type_raises_error(self) -> None:
         with pytest.raises(ValueError, match="Unsupported storage type for URI"):
             DataSourceConfig(conn_id="test", uri="unknown://bucket/path", table_name="a_table")
 
-    def test_plain_db_table_without_uri_does_not_infer_storage_type(self):
+    def test_plain_db_table_without_uri_does_not_infer_storage_type(self) -> None:
         config = DataSourceConfig(conn_id="postgres_default", table_name="my_table")
         assert config.storage_type is None
         assert config.uri == ""
 
-    def test_plain_db_table_with_blank_table_name_raises_error(self):
+    def test_plain_db_table_with_blank_table_name_raises_error(self) -> None:
         with pytest.raises(ValueError, match="Table name must be provided for storage type"):
             DataSourceConfig(conn_id="postgres_default", table_name="   ")
 
-    def test_missing_table_name_raises_error(self):
+    def test_missing_table_name_raises_error(self) -> None:
         with pytest.raises(ValueError, match="Table name must be provided for storage type"):
             DataSourceConfig(conn_id="test", uri="s3://bucket/path", table_name="")
 
-    def test_missing_table_name_raises_error_with_explicit_storage_type(self):
+    def test_missing_table_name_raises_error_with_explicit_storage_type(self) -> None:
         with pytest.raises(ValueError, match="Table name must be provided for storage type"):
             DataSourceConfig(conn_id="pg", table_name="", storage_type=StorageType.S3)
 
-    def test_iceberg_with_blank_table_name_raises_error(self):
+    def test_iceberg_with_blank_table_name_raises_error(self) -> None:
         with pytest.raises(ValueError, match="Table name must be provided for storage type"):
             DataSourceConfig(conn_id="iceberg_conn", table_name="", format="iceberg", db_name="default")
 
-    def test_explicit_storage_type_without_uri_or_format_is_accepted(self):
+    def test_explicit_storage_type_without_uri_or_format_is_accepted(self) -> None:
         config = DataSourceConfig(conn_id="pg", table_name="my_table", storage_type=StorageType.S3)
         assert config.storage_type == StorageType.S3
         assert config.uri == ""
 
-    def test_format_without_uri_raises_error(self):
+    def test_format_without_uri_raises_error(self) -> None:
         with pytest.raises(ValueError, match="URI must be provided when format is set"):
             DataSourceConfig(
                 conn_id="test", table_name="my_table", format="parquet", storage_type=StorageType.LOCAL
             )
 
-    def test_parquet_with_partition_cols(self):
+    def test_parquet_with_partition_cols(self) -> None:
         config = DataSourceConfig(
             conn_id="test_conn",
             uri="s3://bucket/path",
@@ -95,7 +95,7 @@ class TestDataSourceConfig:
         assert config.options == {"table_partition_cols": [("year", "integer"), ("month", "integer")]}
         assert config.storage_type == StorageType.S3
 
-    def test_iceberg_creation(self):
+    def test_iceberg_creation(self) -> None:
         config = DataSourceConfig(
             conn_id="iceberg_conn", table_name="default.my_iceberg_table", format="iceberg", db_name="default"
         )
@@ -104,13 +104,13 @@ class TestDataSourceConfig:
         assert config.format == "iceberg"
         assert config.storage_type is None
 
-    def test_iceberg_is_table_provider(self):
+    def test_iceberg_is_table_provider(self) -> None:
         config = DataSourceConfig(
             conn_id="iceberg_conn", table_name="my_table", format="iceberg", db_name="default"
         )
         assert config.is_table_provider is True
 
-    def test_non_iceberg_is_not_table_provider(self):
+    def test_non_iceberg_is_not_table_provider(self) -> None:
         config = DataSourceConfig(
             conn_id="test", uri="s3://bucket/path", table_name="my_table", format="parquet"
         )
@@ -118,7 +118,7 @@ class TestDataSourceConfig:
 
 
 class TestConnectionConfig:
-    def test_connection_config_creation(self):
+    def test_connection_config_creation(self) -> None:
         config = ConnectionConfig(
             conn_id="my_conn", credentials={"key": "value"}, extra_config={"timeout": 30}
         )
@@ -126,7 +126,7 @@ class TestConnectionConfig:
         assert config.credentials == {"key": "value"}
         assert config.extra_config == {"timeout": 30}
 
-    def test_connection_config_defaults(self):
+    def test_connection_config_defaults(self) -> None:
         config = ConnectionConfig(conn_id="my_conn")
         assert config.credentials == {}
         assert config.extra_config == {}

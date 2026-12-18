@@ -40,7 +40,7 @@ class TestAirflowCommon:
             ),
         ],
     )
-    def test_logs_mount(self, logs_values, expected_mount):
+    def test_logs_mount(self, logs_values, expected_mount) -> None:
         docs = render_chart(
             values={
                 "logs": logs_values,
@@ -115,7 +115,7 @@ class TestAirflowCommon:
             ),
         ],
     )
-    def test_dags_mount(self, dag_values, expected_mount):
+    def test_dags_mount(self, dag_values, expected_mount) -> None:
         docs = render_chart(
             values={
                 "dags": dag_values,
@@ -130,7 +130,7 @@ class TestAirflowCommon:
         for doc in docs:
             assert expected_mount in jmespath.search("spec.template.spec.containers[0].volumeMounts", doc)
 
-    def test_git_sync_http_port(self):
+    def test_git_sync_http_port(self) -> None:
         docs = render_chart(
             values={
                 "dags": {"gitSync": {"enabled": True, "httpPort": 10}},
@@ -148,7 +148,7 @@ class TestAirflowCommon:
             assert {"name": "GIT_SYNC_HTTP_BIND", "value": ":10"} in envs
             assert {"name": "GITSYNC_HTTP_BIND", "value": ":10"} in envs
 
-    def test_annotations(self):
+    def test_annotations(self) -> None:
         """
         Test Annotations are correctly applied.
 
@@ -188,7 +188,7 @@ class TestAirflowCommon:
             assert "test-annotation/safe-to-evict" in annotations
             assert "true" in annotations["test-annotation/safe-to-evict"]
 
-    def test_global_affinity_tolerations_topology_spread_constraints_and_node_selector(self):
+    def test_global_affinity_tolerations_topology_spread_constraints_and_node_selector(self) -> None:
         """Test affinity, tolerations, etc are correctly applied on all pods created."""
         k8s_objects = render_chart(
             values={
@@ -272,7 +272,7 @@ class TestAirflowCommon:
             ("apache/airflow@user-digest", "user-tag", "user-digest"),
         ],
     )
-    def test_should_use_correct_image(self, expected_image, tag, digest):
+    def test_should_use_correct_image(self, expected_image, tag, digest) -> None:
         docs = render_chart(
             values={
                 "images": {
@@ -302,7 +302,7 @@ class TestAirflowCommon:
             ("apache/airflow@user-digest", "user-tag", "user-digest"),
         ],
     )
-    def test_should_use_correct_default_image(self, expected_image, tag, digest):
+    def test_should_use_correct_default_image(self, expected_image, tag, digest) -> None:
         docs = render_chart(
             values={
                 "defaultAirflowRepository": "apache/airflow",
@@ -321,14 +321,14 @@ class TestAirflowCommon:
         for doc in docs:
             assert expected_image == jmespath.search("spec.template.spec.initContainers[0].image", doc)
 
-    def test_should_set_correct_helm_hooks_weight(self):
+    def test_should_set_correct_helm_hooks_weight(self) -> None:
         docs = render_chart(
             show_only=["templates/secrets/fernetkey-secret.yaml"],
         )
         annotations = jmespath.search("metadata.annotations", docs[0])
         assert annotations["helm.sh/hook-weight"] == "0"
 
-    def test_should_disable_some_variables(self):
+    def test_should_disable_some_variables(self) -> None:
         docs = render_chart(
             values={
                 "enableBuiltInSecretEnvVars": {
@@ -364,7 +364,7 @@ class TestAirflowCommon:
                 f"Wrong vars in {component}"
             )
 
-    def test_have_all_variables(self):
+    def test_have_all_variables(self) -> None:
         docs = render_chart(
             show_only=[
                 "templates/scheduler/scheduler-deployment.yaml",
@@ -403,7 +403,7 @@ class TestAirflowCommon:
                 f"Wrong vars in {component}"
             )
 
-    def test_jwt_secret_injected_into_api_server_and_scheduler(self):
+    def test_jwt_secret_injected_into_api_server_and_scheduler(self) -> None:
         docs = render_chart(
             show_only=[
                 "templates/api-server/api-server-deployment.yaml",
@@ -430,7 +430,7 @@ class TestAirflowCommon:
                 f"JWT secret leaked into a non-main container of {component}"
             )
 
-    def test_jwt_secret_not_injected_into_other_components(self):
+    def test_jwt_secret_not_injected_into_other_components(self) -> None:
         docs = render_chart(
             show_only=[
                 "templates/workers/worker-deployment.yaml",
@@ -446,7 +446,7 @@ class TestAirflowCommon:
             )
             assert "AIRFLOW__API_AUTH__JWT_SECRET" not in env_names, f"JWT secret leaked into {component}"
 
-    def test_jwt_secret_can_be_disabled(self):
+    def test_jwt_secret_can_be_disabled(self) -> None:
         docs = render_chart(
             values={"enableBuiltInSecretEnvVars": {"AIRFLOW__API_AUTH__JWT_SECRET": False}},
             show_only=[
@@ -462,7 +462,7 @@ class TestAirflowCommon:
             )
             assert "AIRFLOW__API_AUTH__JWT_SECRET" not in env_names, f"Wrong vars in {component}"
 
-    def test_worker_keeps_sql_alchemy_conn_for_the_default_result_backend(self):
+    def test_worker_keeps_sql_alchemy_conn_for_the_default_result_backend(self) -> None:
         """Celery derives its result backend from sql_alchemy_conn when none is configured."""
         docs = render_chart(show_only=["templates/workers/worker-deployment.yaml"])
         names = set(jmespath.search("spec.template.spec.containers[].env[].name", docs[0]) or [])
@@ -493,12 +493,12 @@ class TestAirflowCommon:
             pytest.param({"config": {"celery": {"result_backend_secret": "backend"}}}, id="config-secret"),
         ],
     )
-    def test_metadata_db_env_absent_in_workers_with_a_result_backend(self, values):
+    def test_metadata_db_env_absent_in_workers_with_a_result_backend(self, values) -> None:
         docs = render_chart(values=values, show_only=["templates/workers/worker-deployment.yaml"])
         names = set(jmespath.search("spec.template.spec.containers[].env[].name", docs[0]) or [])
         assert not (names & METADATA_DB_VARS)
 
-    def test_worker_keeps_sql_alchemy_conn_when_the_result_backend_secret_is_not_exposed(self):
+    def test_worker_keeps_sql_alchemy_conn_when_the_result_backend_secret_is_not_exposed(self) -> None:
         docs = render_chart(
             values={
                 "data": {"resultBackendSecretName": "result-backend"},
@@ -509,7 +509,7 @@ class TestAirflowCommon:
         names = jmespath.search("spec.template.spec.containers[?name=='worker'].env[].name", docs[0])
         assert "AIRFLOW__DATABASE__SQL_ALCHEMY_CONN" in names
 
-    def test_worker_kerberos_sidecar_has_no_metadata_db_env_with_keda(self):
+    def test_worker_kerberos_sidecar_has_no_metadata_db_env_with_keda(self) -> None:
         """KEDA reads the worker container's environment only."""
         docs = render_chart(
             values={
@@ -590,7 +590,7 @@ class TestAirflowCommon:
         }
         assert disabled == containers
 
-    def test_worker_kerberos_sidecar_keeps_sql_alchemy_conn_before_airflow_3_4(self):
+    def test_worker_kerberos_sidecar_keeps_sql_alchemy_conn_before_airflow_3_4(self) -> None:
         """`airflow kerberos` opens the metadata DB at startup there."""
         docs = render_chart(
             values={"airflowVersion": "3.3.2", "workers": {"celery": {"kerberosSidecar": {"enabled": True}}}},
@@ -602,14 +602,14 @@ class TestAirflowCommon:
         assert set(names) & METADATA_DB_VARS == {"AIRFLOW__DATABASE__SQL_ALCHEMY_CONN"}
         assert "AIRFLOW__DATABASE__CHECK_MIGRATIONS" not in names
 
-    def test_api_server_does_not_expose_the_airflow_db_connection(self):
+    def test_api_server_does_not_expose_the_airflow_db_connection(self) -> None:
         """The Execution API answers task connection lookups from the API server's environment."""
         docs = render_chart(show_only=["templates/api-server/api-server-deployment.yaml"])
         names = jmespath.search("spec.template.spec.[containers, initContainers][][].env[].name", docs[0])
         assert "AIRFLOW__DATABASE__SQL_ALCHEMY_CONN" in names
         assert "AIRFLOW_CONN_AIRFLOW_DB" not in names
 
-    def test_worker_migration_init_container_has_metadata_db_env(self):
+    def test_worker_migration_init_container_has_metadata_db_env(self) -> None:
         """The wait-for-migration init container queries the DB."""
         docs = render_chart(show_only=["templates/workers/worker-deployment.yaml"])
         assert "AIRFLOW__DATABASE__SQL_ALCHEMY_CONN" in jmespath.search(
@@ -617,7 +617,7 @@ class TestAirflowCommon:
             docs[0],
         )
 
-    def test_metadata_db_env_in_all_required_components(self):
+    def test_metadata_db_env_in_all_required_components(self) -> None:
         docs = render_chart(
             show_only=[
                 "templates/scheduler/scheduler-deployment.yaml",
@@ -632,7 +632,7 @@ class TestAirflowCommon:
             names = jmespath.search("spec.template.spec.containers[0].env[*].name", doc)
             assert "AIRFLOW__DATABASE__SQL_ALCHEMY_CONN" in names, f"{component} lost its DB connection"
 
-    def test_have_all_config_mounts_on_init_containers(self):
+    def test_have_all_config_mounts_on_init_containers(self) -> None:
         docs = render_chart(
             show_only=[
                 "templates/scheduler/scheduler-deployment.yaml",
@@ -652,7 +652,7 @@ class TestAirflowCommon:
         for doc in docs:
             assert expected_mount in jmespath.search("spec.template.spec.initContainers[0].volumeMounts", doc)
 
-    def test_mount_config_as_dir(self):
+    def test_mount_config_as_dir(self) -> None:
         components = [
             "templates/scheduler/scheduler-deployment.yaml",
             "templates/workers/worker-deployment.yaml",
@@ -693,7 +693,7 @@ class TestAirflowCommon:
                 "/opt/airflow/config/airflow.cfg"
             ]
 
-    def test_config_mounted_via_subpath_by_default(self):
+    def test_config_mounted_via_subpath_by_default(self) -> None:
         docs = render_chart(show_only=["templates/scheduler/scheduler-deployment.yaml"])
         mounts = "spec.template.spec.containers[0].volumeMounts"
         assert jmespath.search(f"{mounts}[?subPath=='airflow.cfg']", docs[0]) == [
@@ -708,7 +708,7 @@ class TestAirflowCommon:
         assert jmespath.search(f"{mounts}[?name=='config' && !subPath]", docs[0]) == []
         assert jmespath.search("spec.template.spec.containers[0].env[?name=='AIRFLOW_CONFIG']", docs[0]) == []
 
-    def test_local_settings_mounted_via_subpath_when_set(self):
+    def test_local_settings_mounted_via_subpath_when_set(self) -> None:
         docs = render_chart(
             values={"airflowLocalSettings": "# local settings"},
             show_only=["templates/scheduler/scheduler-deployment.yaml"],
@@ -731,7 +731,7 @@ class TestAirflowCommon:
             }
         ]
 
-    def test_priority_class_name(self):
+    def test_priority_class_name(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor,KubernetesExecutor",
@@ -896,7 +896,7 @@ class TestDatabaseSecretKeys:
             if e.get("valueFrom", {}).get("secretKeyRef")
         }
 
-    def test_metadata_secret_key_defaults_to_connection(self):
+    def test_metadata_secret_key_defaults_to_connection(self) -> None:
         docs = render_chart(
             values={"data": {"metadataSecretName": "my-metadata-secret"}},
             show_only=["templates/scheduler/scheduler-deployment.yaml"],
@@ -905,7 +905,7 @@ class TestDatabaseSecretKeys:
         assert refs["AIRFLOW__DATABASE__SQL_ALCHEMY_CONN"]["key"] == "connection"
         assert refs["AIRFLOW_CONN_AIRFLOW_DB"]["key"] == "connection"
 
-    def test_metadata_secret_key_custom(self):
+    def test_metadata_secret_key_custom(self) -> None:
         docs = render_chart(
             values={"data": {"metadataSecretName": "cnpg-cluster-app", "metadataSecretKey": "uri"}},
             show_only=["templates/scheduler/scheduler-deployment.yaml"],
@@ -915,7 +915,7 @@ class TestDatabaseSecretKeys:
             assert refs[var]["name"] == "cnpg-cluster-app"
             assert refs[var]["key"] == "uri"
 
-    def test_metadata_secret_key_ignored_for_chart_created_secret(self):
+    def test_metadata_secret_key_ignored_for_chart_created_secret(self) -> None:
         docs = render_chart(
             values={"data": {"metadataSecretKey": "uri"}},
             show_only=["templates/scheduler/scheduler-deployment.yaml"],
@@ -924,7 +924,7 @@ class TestDatabaseSecretKeys:
         assert refs["AIRFLOW__DATABASE__SQL_ALCHEMY_CONN"]["key"] == "connection"
         assert refs["AIRFLOW_CONN_AIRFLOW_DB"]["key"] == "connection"
 
-    def test_result_backend_secret_key_custom(self):
+    def test_result_backend_secret_key_custom(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -936,7 +936,7 @@ class TestDatabaseSecretKeys:
         assert refs["AIRFLOW__CELERY__RESULT_BACKEND"]["name"] == "my-rb-secret"
         assert refs["AIRFLOW__CELERY__RESULT_BACKEND"]["key"] == "uri"
 
-    def test_result_backend_secret_key_ignored_for_chart_created_secret(self):
+    def test_result_backend_secret_key_ignored_for_chart_created_secret(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -958,7 +958,7 @@ class TestDatabaseSecretKeys:
         refs = self._secret_refs(docs[0])
         assert refs["AIRFLOW__CELERY__RESULT_BACKEND"]["key"] == "connection"
 
-    def test_broker_url_secret_key_custom(self):
+    def test_broker_url_secret_key_custom(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -970,7 +970,7 @@ class TestDatabaseSecretKeys:
         assert refs["AIRFLOW__CELERY__BROKER_URL"]["name"] == "my-broker-secret"
         assert refs["AIRFLOW__CELERY__BROKER_URL"]["key"] == "url"
 
-    def test_broker_url_secret_key_ignored_for_chart_created_secret(self):
+    def test_broker_url_secret_key_ignored_for_chart_created_secret(self) -> None:
         docs = render_chart(
             values={"executor": "CeleryExecutor", "data": {"brokerUrlSecretKey": "url"}},
             show_only=["templates/workers/worker-deployment.yaml"],

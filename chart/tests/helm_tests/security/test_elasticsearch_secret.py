@@ -34,7 +34,7 @@ class TestElasticsearchSecret:
         encoded_connection = jmespath.search("data.connection", docs[0])
         return base64.b64decode(encoded_connection).decode()
 
-    def test_should_correctly_handle_password_with_special_characters(self):
+    def test_should_correctly_handle_password_with_special_characters(self) -> None:
         connection = self._get_connection(
             {
                 "elasticsearch": {
@@ -54,7 +54,7 @@ class TestElasticsearchSecret:
             "elastichostname:9200"
         )
 
-    def test_should_generate_secret_with_specified_port(self):
+    def test_should_generate_secret_with_specified_port(self) -> None:
         connection = self._get_connection(
             {
                 "elasticsearch": {
@@ -72,7 +72,7 @@ class TestElasticsearchSecret:
         assert connection == "http://username:password@elastichostname:2222"
 
     @pytest.mark.parametrize("scheme", ["http", "https"])
-    def test_should_generate_secret_with_specified_schemes(self, scheme):
+    def test_should_generate_secret_with_specified_schemes(self, scheme) -> None:
         connection = self._get_connection(
             {
                 "elasticsearch": {
@@ -117,7 +117,7 @@ class TestElasticsearchSecret:
         else:
             assert f"http://{expected_user_info}@elastichostname:8080" == connection
 
-    def test_should_add_annotations_to_elasticsearch_secret(self):
+    def test_should_add_annotations_to_elasticsearch_secret(self) -> None:
         docs = render_chart(
             values={
                 "elasticsearch": {

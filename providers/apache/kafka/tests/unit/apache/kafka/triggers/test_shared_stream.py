@@ -131,7 +131,7 @@ def _patch_connection(mocker, auto_commit="false"):
 
 class TestKafkaSharedStreamProducer:
     @pytest.mark.asyncio
-    async def test_open_stream_yields_value_and_broker_payload(self, mocker):
+    async def test_open_stream_yields_value_and_broker_payload(self, mocker) -> None:
         consumer = _FakeConsumer([_FakeMessage(b"hello", topic="orders", partition=2, offset=42)])
         mocker.patch.object(KafkaConsumerHook, "get_consumer", return_value=consumer)
         _patch_connection(mocker)
@@ -147,7 +147,7 @@ class TestKafkaSharedStreamProducer:
         assert producer._consumer is consumer
 
     @pytest.mark.asyncio
-    async def test_open_stream_retains_value_and_key_when_dlq_configured(self, mocker):
+    async def test_open_stream_retains_value_and_key_when_dlq_configured(self, mocker) -> None:
         consumer = _FakeConsumer([_FakeMessage(b"hello", partition=2, offset=42, key=b"k")])
         mocker.patch.object(KafkaConsumerHook, "get_consumer", return_value=consumer)
         _patch_connection(mocker)
@@ -160,7 +160,7 @@ class TestKafkaSharedStreamProducer:
         assert broker_payload == KafkaBrokerPayload("orders", 2, 42, b"hello", b"k")
 
     @pytest.mark.asyncio
-    async def test_open_stream_skips_empty_polls(self, mocker):
+    async def test_open_stream_skips_empty_polls(self, mocker) -> None:
         consumer = _FakeConsumer([None, None, _FakeMessage(b"x", offset=1)])
         mocker.patch.object(KafkaConsumerHook, "get_consumer", return_value=consumer)
         _patch_connection(mocker)
@@ -173,7 +173,7 @@ class TestKafkaSharedStreamProducer:
         assert broker_payload == KafkaBrokerPayload("orders", 0, 1, None, None)
 
     @pytest.mark.asyncio
-    async def test_open_stream_raises_on_message_error(self, mocker):
+    async def test_open_stream_raises_on_message_error(self, mocker) -> None:
         consumer = _FakeConsumer([_FakeMessage(b"x", error="boom")])
         mocker.patch.object(KafkaConsumerHook, "get_consumer", return_value=consumer)
         _patch_connection(mocker)
@@ -185,7 +185,7 @@ class TestKafkaSharedStreamProducer:
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("auto_commit", ["true", "True", True, 1, "1", "yes", 0, "0"])
-    async def test_open_stream_rejects_enabled_auto_commit(self, mocker, auto_commit):
+    async def test_open_stream_rejects_enabled_auto_commit(self, mocker, auto_commit) -> None:
         # The consumer must never be built when auto-commit is on.
         get_consumer = mocker.patch.object(KafkaConsumerHook, "get_consumer")
         _patch_connection(mocker, auto_commit=auto_commit)
@@ -196,7 +196,7 @@ class TestKafkaSharedStreamProducer:
         get_consumer.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_open_stream_rejects_unset_auto_commit(self, mocker):
+    async def test_open_stream_rejects_unset_auto_commit(self, mocker) -> None:
         # Absent key defaults to Kafka's enable.auto.commit=true, which must be rejected.
         get_consumer = mocker.patch.object(KafkaConsumerHook, "get_consumer")
         conn = mocker.MagicMock(extra_dejson={})
@@ -209,7 +209,7 @@ class TestKafkaSharedStreamProducer:
             await anext(producer.open_stream())
         get_consumer.assert_not_called()
 
-    def test_get_advance_lane_returns_topic_partition(self):
+    def test_get_advance_lane_returns_topic_partition(self) -> None:
         producer = KafkaSharedStreamProducer(topics=["orders"])
         assert producer.get_advance_lane(KafkaBrokerPayload("orders", 3, 99)) == ("orders", 3)
 
@@ -239,7 +239,7 @@ class TestKafkaSharedStreamProducer:
             ),
         ],
     )
-    async def test_advance_commits_terminally_resolved_prefix(self, batch, expected_offset):
+    async def test_advance_commits_terminally_resolved_prefix(self, batch, expected_offset) -> None:
         producer = KafkaSharedStreamProducer(topics=["orders"])
         producer._consumer = _FakeConsumer()
 
@@ -251,7 +251,7 @@ class TestKafkaSharedStreamProducer:
         assert (tp.topic, tp.partition, tp.offset) == ("orders", 0, expected_offset)
 
     @pytest.mark.asyncio
-    async def test_advance_does_not_commit_when_head_is_failed(self):
+    async def test_advance_does_not_commit_when_head_is_failed(self) -> None:
         producer = KafkaSharedStreamProducer(topics=["orders"])
         producer._consumer = _FakeConsumer()
 
@@ -261,7 +261,7 @@ class TestKafkaSharedStreamProducer:
         assert producer._consumer.seeks[0].offset == 10
 
     @pytest.mark.asyncio
-    async def test_advance_dead_letters_rejected_in_a_single_flush(self, mocker):
+    async def test_advance_dead_letters_rejected_in_a_single_flush(self, mocker) -> None:
         dlq = _FakeProducer()
         mocker.patch.object(KafkaProducerHook, "get_producer", return_value=dlq)
         producer = KafkaSharedStreamProducer(topics=["orders"], dlq_topic="orders.dlq")
@@ -283,7 +283,7 @@ class TestKafkaSharedStreamProducer:
         assert (tp.topic, tp.partition, tp.offset) == ("orders", 0, 13)
 
     @pytest.mark.asyncio
-    async def test_advance_drops_rejected_without_dlq(self, mocker):
+    async def test_advance_drops_rejected_without_dlq(self, mocker) -> None:
         get_producer = mocker.patch.object(KafkaProducerHook, "get_producer")
         producer = KafkaSharedStreamProducer(topics=["orders"])  # no dlq_topic
         producer._consumer = _FakeConsumer()
@@ -296,7 +296,7 @@ class TestKafkaSharedStreamProducer:
         assert (tp.topic, tp.partition, tp.offset) == ("orders", 0, 11)
 
     @pytest.mark.asyncio
-    async def test_advance_with_dlq_does_not_commit_when_head_is_failed(self, mocker):
+    async def test_advance_with_dlq_does_not_commit_when_head_is_failed(self, mocker) -> None:
         get_producer = mocker.patch.object(KafkaProducerHook, "get_producer")
         producer = KafkaSharedStreamProducer(topics=["orders"], dlq_topic="orders.dlq")
         producer._consumer = _FakeConsumer()
@@ -308,7 +308,7 @@ class TestKafkaSharedStreamProducer:
         assert producer._consumer.seeks[0].offset == 10
 
     @pytest.mark.asyncio
-    async def test_advance_seeks_back_to_failed_offset(self):
+    async def test_advance_seeks_back_to_failed_offset(self) -> None:
         producer = KafkaSharedStreamProducer(topics=["orders"])
         producer._consumer = _FakeConsumer()
 
@@ -322,7 +322,7 @@ class TestKafkaSharedStreamProducer:
         assert (sought.topic, sought.partition, sought.offset) == ("orders", 0, 11)
 
     @pytest.mark.asyncio
-    async def test_advance_seeks_back_on_zero_subscriber(self):
+    async def test_advance_seeks_back_on_zero_subscriber(self) -> None:
         producer = KafkaSharedStreamProducer(topics=["orders"])
         producer._consumer = _FakeConsumer()
 
@@ -337,7 +337,7 @@ class TestKafkaSharedStreamProducer:
         assert (sought.topic, sought.partition, sought.offset) == ("orders", 0, 11)
 
     @pytest.mark.asyncio
-    async def test_advance_floor_blocks_later_batch_from_committing_past_failure(self):
+    async def test_advance_floor_blocks_later_batch_from_committing_past_failure(self) -> None:
         # The at-least-once guarantee: an offset held failed in one batch must not
         # be committed past by a later batch's cumulative commit.
         producer = KafkaSharedStreamProducer(topics=["orders"])
@@ -352,7 +352,7 @@ class TestKafkaSharedStreamProducer:
         assert [c[0].offset for c in producer._consumer.committed] == [11]
 
     @pytest.mark.asyncio
-    async def test_advance_releases_floor_after_held_offset_is_reacked(self):
+    async def test_advance_releases_floor_after_held_offset_is_reacked(self) -> None:
         producer = KafkaSharedStreamProducer(topics=["orders"])
         producer._consumer = _FakeConsumer()
 
@@ -367,7 +367,7 @@ class TestKafkaSharedStreamProducer:
         assert producer._consumer.committed[-1][0].offset == 15
 
     @pytest.mark.asyncio
-    async def test_advance_seeks_to_earliest_held_offset_across_batches(self):
+    async def test_advance_seeks_to_earliest_held_offset_across_batches(self) -> None:
         # A later batch failing at a higher offset must not move the floor (nor the
         # seek) forward past an earlier batch's still-unresolved held offset.
         producer = KafkaSharedStreamProducer(topics=["orders"])
@@ -390,14 +390,14 @@ class TestKafkaSharedStreamProducer:
             pytest.param([_failed("orders", 0, 11)], "Cannot seek", id="seek"),
         ],
     )
-    async def test_advance_raises_when_the_consumer_is_gone(self, batch, expected_message):
+    async def test_advance_raises_when_the_consumer_is_gone(self, batch, expected_message) -> None:
         producer = KafkaSharedStreamProducer(topics=["orders"])
 
         with pytest.raises(RuntimeError, match=expected_message):
             await producer.advance(batch)
 
     @pytest.mark.asyncio
-    async def test_aclose_closes_consumer_once(self):
+    async def test_aclose_closes_consumer_once(self) -> None:
         producer = KafkaSharedStreamProducer(topics=["orders"])
         consumer = _FakeConsumer()
         producer._consumer = consumer
@@ -410,7 +410,7 @@ class TestKafkaSharedStreamProducer:
 
 
 class TestKafkaSharedStreamTrigger:
-    def test_serialize_roundtrips_classpath_and_kwargs(self):
+    def test_serialize_roundtrips_classpath_and_kwargs(self) -> None:
         trigger = KafkaSharedStreamTrigger(
             topics=["b", "a"], kafka_config_id="c", poll_timeout=2.0, dlq_topic="a.dlq"
         )
@@ -424,7 +424,7 @@ class TestKafkaSharedStreamTrigger:
             "dlq_topic": "a.dlq",
         }
 
-    def test_shared_stream_key_is_order_independent_and_hashable(self):
+    def test_shared_stream_key_is_order_independent_and_hashable(self) -> None:
         a = KafkaSharedStreamTrigger(topics=["t2", "t1"], kafka_config_id="c")
         b = KafkaSharedStreamTrigger(topics=["t1", "t2"], kafka_config_id="c")
         assert a.shared_stream_key() == b.shared_stream_key()
@@ -438,20 +438,20 @@ class TestKafkaSharedStreamTrigger:
             pytest.param({"topics": ["t1"], "kafka_config_id": "d"}, id="kafka_config_id"),
         ],
     )
-    def test_shared_stream_key_separates_topics_and_connections(self, other):
+    def test_shared_stream_key_separates_topics_and_connections(self, other) -> None:
         # A shared consumer reads one topic list with the settings of one connection,
         # so a trigger with other topics or another connection needs its own consumer.
         base = KafkaSharedStreamTrigger(topics=["t1"], kafka_config_id="c")
 
         assert base.shared_stream_key() != KafkaSharedStreamTrigger(**other).shared_stream_key()
 
-    def test_poll_timeout_does_not_affect_key(self):
+    def test_poll_timeout_does_not_affect_key(self) -> None:
         # poll_timeout only tunes the poll wait, not which messages -- still share.
         a = KafkaSharedStreamTrigger(topics=["t1"], poll_timeout=1.0)
         b = KafkaSharedStreamTrigger(topics=["t1"], poll_timeout=5.0)
         assert a.shared_stream_key() == b.shared_stream_key()
 
-    def test_create_shared_stream_producer_builds_producer_from_kwargs(self):
+    def test_create_shared_stream_producer_builds_producer_from_kwargs(self) -> None:
         trigger = KafkaSharedStreamTrigger(
             topics=["orders"], kafka_config_id="c", poll_timeout=3.0, dlq_topic="orders.dlq"
         )
@@ -475,7 +475,7 @@ class TestKafkaSharedStreamTrigger:
         assert [e.payload for e in events] == ["first", "second"]
 
     @pytest.mark.asyncio
-    async def test_run_is_not_supported_standalone(self):
+    async def test_run_is_not_supported_standalone(self) -> None:
         trigger = KafkaSharedStreamTrigger(topics=["orders"])
         with pytest.raises(NotImplementedError, match="shared-stream manager"):
             await anext(trigger.run())

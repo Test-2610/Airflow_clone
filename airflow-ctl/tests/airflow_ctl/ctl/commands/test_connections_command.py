@@ -74,7 +74,7 @@ class TestCliConnectionCommands:
         delete=None,
     )
 
-    def test_import_success(self, api_client_maker, tmp_path, monkeypatch):
+    def test_import_success(self, api_client_maker, tmp_path, monkeypatch) -> None:
         api_client = api_client_maker(
             path="/api/v2/connections",
             response_json=self.bulk_response_success.model_dump(),
@@ -103,7 +103,7 @@ class TestCliConnectionCommands:
             api_client=api_client,
         )
 
-    def test_import_error(self, api_client_maker, tmp_path, monkeypatch):
+    def test_import_error(self, api_client_maker, tmp_path, monkeypatch) -> None:
         api_client = api_client_maker(
             path="/api/v2/connections",
             response_json=self.bulk_response_error.model_dump(),
@@ -134,7 +134,7 @@ class TestCliConnectionCommands:
             )
         assert exc_info.value.code == 1
 
-    def test_import_without_extra_field(self, api_client_maker, tmp_path, monkeypatch):
+    def test_import_without_extra_field(self, api_client_maker, tmp_path, monkeypatch) -> None:
         """Import succeeds when JSON omits the ``extra`` field (#62653).
 
         Before the fix, ``v.get("extra", {})`` returned ``{}`` (a dict) when
@@ -263,7 +263,7 @@ class TestCliConnectionCommands:
         ],
         ids=["missing-conn-type", "invalid-port", "missing-and-invalid"],
     )
-    def test_import_reports_invalid_connection(self, tmp_path, monkeypatch, details, expected_reason):
+    def test_import_reports_invalid_connection(self, tmp_path, monkeypatch, details, expected_reason) -> None:
         monkeypatch.chdir(tmp_path)
         json_path = tmp_path / self.export_file_name
         json_path.write_text(json.dumps({"my_conn": details}))
@@ -288,7 +288,7 @@ class TestCliConnectionCommands:
             ("fail", BulkActionOnExistence.FAIL),
         ],
     )
-    def test_import_action_on_existing_key(self, tmp_path, action_on_existing_key, expected_enum):
+    def test_import_action_on_existing_key(self, tmp_path, action_on_existing_key, expected_enum) -> None:
         expected_json_path = tmp_path / self.export_file_name
         connection_file = {
             self.connection_id: {
@@ -334,7 +334,7 @@ class TestCliConnectionCommands:
         pytest.param(lambda bulk: setattr(bulk, "side_effect", RuntimeError("bad [/x]")), id="exception"),
     ],
 )
-def test_import_prints_failure_containing_markup(bulk_setup, tmp_path, capsys):
+def test_import_prints_failure_containing_markup(bulk_setup, tmp_path, capsys) -> None:
     connections_file = tmp_path / "connections.json"
     connections_file.write_text(json.dumps({"my_conn": {"conn_type": "http"}}))
     api_client = mock.MagicMock(spec=Client)

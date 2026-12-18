@@ -102,7 +102,7 @@ from tests_common.test_utils.db import (
         pytest.param("abc", "Unable to parse .* as valid json", id="not_json"),
     ],
 )
-def test_parse_bundle_config(value, expected):
+def test_parse_bundle_config(value, expected) -> None:
     """Test that bundle_configs are read from configuration."""
     envs = {"AIRFLOW__CORE__LOAD_EXAMPLES": "False"}
     if value:
@@ -172,7 +172,7 @@ TEAM_BUNDLE_CONFIG = [
 
 
 @pytest.mark.parametrize("load_examples", ["False", "True"])
-def test_get_configured_bundle_team_names(load_examples):
+def test_get_configured_bundle_team_names(load_examples) -> None:
     with conf_vars(
         {
             ("core", "load_examples"): load_examples,
@@ -192,7 +192,7 @@ def test_get_configured_bundle_team_names(load_examples):
         ("dag_processor", "dag_bundle_config_list"): json.dumps(TEAM_BUNDLE_CONFIG),
     }
 )
-def test_get_configured_bundle_names():
+def test_get_configured_bundle_names() -> None:
     _load_bundle_config_snapshot.cache_clear()
     try:
         assert get_configured_bundle_names() == {"team-bundle", "unscoped-bundle"}
@@ -201,11 +201,11 @@ def test_get_configured_bundle_names():
 
 
 @conf_vars({("dag_processor", "dag_bundle_config_list"): "[]"})
-def test_get_configured_bundle_team_names_without_config():
+def test_get_configured_bundle_team_names_without_config() -> None:
     assert get_configured_bundle_team_names() == {}
 
 
-def test_get_bundle():
+def test_get_bundle() -> None:
     """Test that get_bundle builds and returns a bundle."""
     with patch.dict(
         os.environ, {"AIRFLOW__DAG_PROCESSOR__DAG_BUNDLE_CONFIG_LIST": json.dumps(BASIC_BUNDLE_CONFIG)}
@@ -244,14 +244,14 @@ def _bundle_config_env(config) -> dict[str, str]:
     }
 
 
-def test_is_bundle_configured():
+def test_is_bundle_configured() -> None:
     """is_bundle_configured reports membership without constructing the bundle."""
     with patch.dict(os.environ, _bundle_config_env(BASIC_BUNDLE_CONFIG)):
         assert DagBundlesManager.is_bundle_configured("my-test-bundle") is True
         assert DagBundlesManager.is_bundle_configured("bundle-that-doesn't-exist") is False
 
 
-def test_is_bundle_configured_does_not_import_bundle_class():
+def test_is_bundle_configured_does_not_import_bundle_class() -> None:
     """A validly-named bundle whose class is unimportable is still reported as configured.
 
     The check reads names only; the class is imported lazily at materialization,
@@ -262,12 +262,12 @@ def test_is_bundle_configured_does_not_import_bundle_class():
         assert DagBundlesManager.is_bundle_configured("artifacts") is True
 
 
-def test_is_bundle_configured_empty_config():
+def test_is_bundle_configured_empty_config() -> None:
     with patch.dict(os.environ, _bundle_config_env([])):
         assert DagBundlesManager.is_bundle_configured("anything") is False
 
 
-def test_is_bundle_configured_sees_implicitly_added_bundles():
+def test_is_bundle_configured_sees_implicitly_added_bundles() -> None:
     """Bundles parse_config adds implicitly are configured for the name check too."""
     with patch.dict(
         os.environ,
@@ -367,7 +367,7 @@ def test_sync_bundles_to_db(clear_db, session):
 
 @pytest.mark.db_test
 @conf_vars({("core", "LOAD_EXAMPLES"): "False"})
-def test_sync_bundles_to_db_does_not_log_removing_none_team(clear_db, caplog):
+def test_sync_bundles_to_db_does_not_log_removing_none_team(clear_db, caplog) -> None:
     with patch.dict(
         os.environ, {"AIRFLOW__DAG_PROCESSOR__DAG_BUNDLE_CONFIG_LIST": json.dumps(BASIC_BUNDLE_CONFIG)}
     ):
@@ -518,7 +518,7 @@ def test_sync_bundles_to_db_rejects_name_matching_stored_bundle_with_trailing_sp
         ),
     }
 )
-def test_sync_bundles_to_db_loads_teams_of_all_bundles_in_one_query(clear_db):
+def test_sync_bundles_to_db_loads_teams_of_all_bundles_in_one_query(clear_db) -> None:
     with capture_orm_selects("team") as statements:
         DagBundlesManager().sync_bundles_to_db()
 
@@ -527,7 +527,7 @@ def test_sync_bundles_to_db_loads_teams_of_all_bundles_in_one_query(clear_db):
 
 @conf_vars({("dag_processor", "dag_bundle_config_list"): json.dumps(BASIC_BUNDLE_CONFIG)})
 @pytest.mark.parametrize("version", [None, "hello"])
-def test_view_url(version):
+def test_view_url(version) -> None:
     """Test that view_url calls the bundle's view_url method."""
     bundle_manager = DagBundlesManager()
     with patch.object(BaseDagBundle, "view_url") as view_url_mock:
@@ -570,7 +570,7 @@ TEMPLATE_BUNDLE_CONFIG = [
 
 @pytest.mark.db_test
 @conf_vars({("core", "LOAD_EXAMPLES"): "False"})
-def test_sync_bundles_to_db_with_template(clear_db, session):
+def test_sync_bundles_to_db_with_template(clear_db, session) -> None:
     """Test that URL templates and parameters are stored in the database during sync."""
     with patch.dict(
         os.environ, {"AIRFLOW__DAG_PROCESSOR__DAG_BUNDLE_CONFIG_LIST": json.dumps(TEMPLATE_BUNDLE_CONFIG)}
@@ -591,7 +591,7 @@ def test_sync_bundles_to_db_with_template(clear_db, session):
 
 @pytest.mark.db_test
 @conf_vars({("core", "LOAD_EXAMPLES"): "False"})
-def test_bundle_model_render_url(clear_db, session):
+def test_bundle_model_render_url(clear_db, session) -> None:
     """Test the DagBundleModel render_url method."""
     with patch.dict(
         os.environ, {"AIRFLOW__DAG_PROCESSOR__DAG_BUNDLE_CONFIG_LIST": json.dumps(TEMPLATE_BUNDLE_CONFIG)}
@@ -614,7 +614,7 @@ def test_bundle_model_render_url(clear_db, session):
 
 @pytest.mark.db_test
 @conf_vars({("core", "LOAD_EXAMPLES"): "False"})
-def test_template_params_update_on_sync(clear_db, session):
+def test_template_params_update_on_sync(clear_db, session) -> None:
     """Test that template parameters are updated when bundle configuration changes."""
     with conf_vars({("dag_processor", "dag_bundle_config_list"): json.dumps(TEMPLATE_BUNDLE_CONFIG)}):
         manager = DagBundlesManager()
@@ -653,7 +653,7 @@ def test_template_params_update_on_sync(clear_db, session):
 
 @pytest.mark.db_test
 @conf_vars({("core", "LOAD_EXAMPLES"): "False"})
-def test_template_update_on_sync(clear_db, session):
+def test_template_update_on_sync(clear_db, session) -> None:
     """Test that templates are updated when bundle configuration changes."""
     # First, sync with initial template
     with conf_vars({("dag_processor", "dag_bundle_config_list"): json.dumps(TEMPLATE_BUNDLE_CONFIG)}):
@@ -690,7 +690,7 @@ def test_template_update_on_sync(clear_db, session):
     assert bundle_model.render_url("v1") == "https://gitlab.com/example/repo/-/tree/v1/dags"
 
 
-def test_dag_bundle_model_render_url_with_invalid_template():
+def test_dag_bundle_model_render_url_with_invalid_template() -> None:
     """Test that DagBundleModel.render_url handles invalid templates gracefully."""
     bundle_model = DagBundleModel(name="test-bundle")
     bundle_model.signed_url_template = "https://github.com/example/repo/tree/{invalid_placeholder}"
@@ -701,7 +701,7 @@ def test_dag_bundle_model_render_url_with_invalid_template():
     assert url is None
 
 
-def test_example_dags_bundle_added():
+def test_example_dags_bundle_added() -> None:
     manager = DagBundlesManager()
     manager.parse_config()
     assert "example_dags" in manager._bundle_config
@@ -712,7 +712,7 @@ def test_example_dags_bundle_added():
         assert "example_dags" not in manager._bundle_config
 
 
-def test_example_dags_name_is_reserved():
+def test_example_dags_name_is_reserved() -> None:
     reserved_name_config = [{"name": "example_dags", "classpath": "yo face", "kwargs": {}}]
     with conf_vars({("dag_processor", "dag_bundle_config_list"): json.dumps(reserved_name_config)}):
         with pytest.raises(AirflowConfigException, match="Bundle name 'example_dags' is a reserved name."):
@@ -749,7 +749,7 @@ FAILING_BUNDLE_CONFIG = [
 
 @conf_vars({("core", "LOAD_EXAMPLES"): "False"})
 @pytest.mark.db_test
-def test_multiple_bundles_one_fails(clear_db, session):
+def test_multiple_bundles_one_fails(clear_db, session) -> None:
     """Test that when one bundle fails to create, other bundles still load successfully."""
     mix_config = BASIC_BUNDLE_CONFIG + FAILING_BUNDLE_CONFIG
 
@@ -1003,7 +1003,7 @@ def test_sync_bundles_to_db_keeps_configured_bundle_active_when_template_fails(
     assert bundle._unsign_url() == "https://github.com/example/repo/tree/{version}/{subdir}"
 
 
-def test_get_all_bundle_names():
+def test_get_all_bundle_names() -> None:
     bundle_names = DagBundlesManager().get_all_bundle_names()
     # Built-in bundles are always present.
     assert "dags-folder" in bundle_names
@@ -1080,7 +1080,7 @@ class TestReassignDagsWithUnconfiguredBundles:
         manager._resolve_active_bundle_paths = lambda *, session: paths  # type: ignore[method-assign]
         return manager
 
-    def test_no_configured_bundles_is_noop(self, clear_dags_and_bundles, session):
+    def test_no_configured_bundles_is_noop(self, clear_dags_and_bundles, session) -> None:
         """Return 0 without raising when no bundles are configured."""
         manager = self._manager_with_bundle_names([])
         assert manager.reassign_dags_with_unconfigured_bundles() == 0

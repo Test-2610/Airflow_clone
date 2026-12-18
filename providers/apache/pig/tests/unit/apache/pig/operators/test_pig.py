@@ -29,7 +29,7 @@ PIG = "ls /;"
 
 
 class TestPigOperator:
-    def test_prepare_template(self):
+    def test_prepare_template(self) -> None:
         pig = "sh echo $DATE;"
         task_id = TEST_TASK_ID
 
@@ -44,7 +44,7 @@ class TestPigOperator:
 
     @pytest.mark.db_test
     @mock.patch.object(PigCliHook, "run_cli")
-    def test_execute(self, mock_run_cli):
+    def test_execute(self, mock_run_cli) -> None:
         pig_opts = "-x mapreduce"
         operator = PigOperator(pig=PIG, pig_opts=pig_opts, task_id=TEST_TASK_ID)
         operator.execute(context=TEST_CONTEXT_ID)
@@ -53,7 +53,7 @@ class TestPigOperator:
 
     @pytest.mark.db_test
     @mock.patch.object(PigCliHook, "run_cli")
-    def test_execute_default_pig_opts_to_none(self, mock_run_cli):
+    def test_execute_default_pig_opts_to_none(self, mock_run_cli) -> None:
         operator = PigOperator(pig=PIG, task_id=TEST_TASK_ID)
         operator.execute(context=TEST_CONTEXT_ID)
 
@@ -62,7 +62,7 @@ class TestPigOperator:
     @pytest.mark.db_test
     @mock.patch.object(PigCliHook, "run_cli")
     @mock.patch.object(PigCliHook, "kill")
-    def test_on_kill(self, mock_kill, mock_rul_cli):
+    def test_on_kill(self, mock_kill, mock_rul_cli) -> None:
         operator = PigOperator(pig=PIG, task_id=TEST_TASK_ID)
         operator.execute(context=TEST_CONTEXT_ID)
         operator.on_kill()

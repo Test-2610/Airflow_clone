@@ -63,7 +63,7 @@ class TestVerticaToMySqlTransfer:
         "airflow.providers.mysql.transfers.vertica_to_mysql.MySqlHook.get_conn", side_effect=mock_get_conn
     )
     @mock.patch("airflow.providers.mysql.transfers.vertica_to_mysql.MySqlHook.insert_rows", return_value=True)
-    def test_select_insert_transfer(self, *args):
+    def test_select_insert_transfer(self, *args) -> None:
         """
         Test check selection from vertica into memory and
         after that inserting into mysql
@@ -86,7 +86,7 @@ class TestVerticaToMySqlTransfer:
     @mock.patch(
         "airflow.providers.mysql.transfers.vertica_to_mysql.MySqlHook.get_conn", side_effect=mock_get_conn
     )
-    def test_select_bulk_insert_transfer(self, *args):
+    def test_select_bulk_insert_transfer(self, *args) -> None:
         """
         Test check selection from vertica into temporary file and
         after that bulk inserting into mysql

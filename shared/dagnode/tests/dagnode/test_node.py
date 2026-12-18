@@ -93,7 +93,7 @@ class TestTaskGroupMixin:
             pytest.param([(1,), (0,), (3,), (2,)], [0, 0, 1, 1], id="two-cycles"),
         ],
     )
-    def test_find_projection_components(self, projected, expected):
+    def test_find_projection_components(self, projected, expected) -> None:
         assert TaskGroupMixin._find_projection_components(projected) == expected
 
     @pytest.mark.parametrize(
@@ -113,5 +113,5 @@ class TestTaskGroupMixin:
             ),
         ],
     )
-    def test_sort_cyclic_projection(self, nodes, projected, expected):
+    def test_sort_cyclic_projection(self, nodes, projected, expected) -> None:
         assert TaskGroupMixin()._sort_cyclic_projection(nodes, projected) == expected

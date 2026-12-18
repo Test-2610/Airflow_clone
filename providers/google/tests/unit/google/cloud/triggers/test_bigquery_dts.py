@@ -54,7 +54,7 @@ class TestBigQueryDataTransferRunTrigger:
     TRIGGER_MODULE_PATH = "airflow.providers.google.cloud.triggers.bigquery_dts"
     TRIGGER_PATH = f"{TRIGGER_MODULE_PATH}.BigQueryDataTransferRunTrigger"
 
-    def test_serialize(self, trigger):
+    def test_serialize(self, trigger) -> None:
         classpath, kwargs = trigger.serialize()
         assert classpath == self.TRIGGER_PATH
         assert kwargs == {
@@ -75,7 +75,7 @@ class TestBigQueryDataTransferRunTrigger:
             ("impersonation_chain", IMPERSONATION_CHAIN),
         ],
     )
-    def test_get_async_hook(self, attr, expected_value, trigger):
+    def test_get_async_hook(self, attr, expected_value, trigger) -> None:
         hook = trigger._get_async_hook()
         actual_value = hook._hook_kwargs.get(attr)
         assert actual_value is not None
@@ -83,7 +83,7 @@ class TestBigQueryDataTransferRunTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_MODULE_PATH}.AsyncBigQueryDataTransferServiceHook.get_transfer_run")
-    async def test_run_returns_success_event(self, mock_hook, trigger):
+    async def test_run_returns_success_event(self, mock_hook, trigger) -> None:
         mock_hook.return_value = mock.MagicMock(state=TransferState.SUCCEEDED)
         expected_event = TriggerEvent(
             {
@@ -99,7 +99,7 @@ class TestBigQueryDataTransferRunTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_MODULE_PATH}.AsyncBigQueryDataTransferServiceHook.get_transfer_run")
-    async def test_run_returns_failed_event(self, mock_hook, trigger):
+    async def test_run_returns_failed_event(self, mock_hook, trigger) -> None:
         mock_hook.return_value = mock.MagicMock(state=TransferState.FAILED)
         expected_event = TriggerEvent(
             {
@@ -114,7 +114,7 @@ class TestBigQueryDataTransferRunTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_MODULE_PATH}.AsyncBigQueryDataTransferServiceHook.get_transfer_run")
-    async def test_run_returns_exception_event(self, mock_hook, trigger):
+    async def test_run_returns_exception_event(self, mock_hook, trigger) -> None:
         error_msg = "test error msg"
         mock_hook.side_effect = Exception(error_msg)
         expected_event = TriggerEvent(
@@ -129,7 +129,7 @@ class TestBigQueryDataTransferRunTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_MODULE_PATH}.AsyncBigQueryDataTransferServiceHook.get_transfer_run")
-    async def test_run_returns_cancelled_event(self, mock_hook, trigger):
+    async def test_run_returns_cancelled_event(self, mock_hook, trigger) -> None:
         mock_hook.return_value = mock.MagicMock(state=TransferState.CANCELLED)
         expected_event = TriggerEvent(
             {
@@ -144,7 +144,7 @@ class TestBigQueryDataTransferRunTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_MODULE_PATH}.AsyncBigQueryDataTransferServiceHook.get_transfer_run")
-    async def test_run_loop_is_still_running(self, mock_hook, trigger, caplog):
+    async def test_run_loop_is_still_running(self, mock_hook, trigger, caplog) -> None:
         mock_hook.return_value = mock.MagicMock(state=TransferState.RUNNING)
 
         caplog.set_level(logging.INFO)

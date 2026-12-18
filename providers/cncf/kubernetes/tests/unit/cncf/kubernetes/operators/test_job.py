@@ -140,7 +140,7 @@ class TestKubernetesJobOperator:
 
         patch.stopall()
 
-    def test_templates(self, create_task_instance_of_operator, session):
+    def test_templates(self, create_task_instance_of_operator, session) -> None:
         dag_id = "TestKubernetesJobOperator"
         ti = create_task_instance_of_operator(
             KubernetesJobOperator,
@@ -193,7 +193,7 @@ class TestKubernetesJobOperator:
     def sanitize_for_serialization(self, obj):
         return ApiClient().sanitize_for_serialization(obj)
 
-    def test_backoff_limit_correctly_set(self, clean_dags_dagruns_and_dagbundles):
+    def test_backoff_limit_correctly_set(self, clean_dags_dagruns_and_dagbundles) -> None:
         k = KubernetesJobOperator(
             task_id="task",
             backoff_limit=6,
@@ -238,7 +238,7 @@ class TestKubernetesJobOperator:
         assert restored.spec.template.spec.containers[0].image == "airflow:3"
 
     @pytest.mark.parametrize("template_contents", [None, ""], ids=["missing", "empty"])
-    def test_build_job_with_missing_or_empty_template(self, tmp_path, template_contents):
+    def test_build_job_with_missing_or_empty_template(self, tmp_path, template_contents) -> None:
         template = tmp_path / "job.yaml"
         if template_contents is not None:
             template.write_text(template_contents)
@@ -256,7 +256,7 @@ class TestKubernetesJobOperator:
         assert job.metadata.name == "job-test-job"
         assert job.spec.template.spec.containers[0].image == "busybox"
 
-    def test_completion_mode_correctly_set(self, clean_dags_dagruns_and_dagbundles):
+    def test_completion_mode_correctly_set(self, clean_dags_dagruns_and_dagbundles) -> None:
         k = KubernetesJobOperator(
             task_id="task",
             completion_mode="NonIndexed",
@@ -264,7 +264,7 @@ class TestKubernetesJobOperator:
         job = k.build_job_request_obj(create_context(k))
         assert job.spec.completion_mode == "NonIndexed"
 
-    def test_completions_correctly_set(self, clean_dags_dagruns_and_dagbundles):
+    def test_completions_correctly_set(self, clean_dags_dagruns_and_dagbundles) -> None:
         k = KubernetesJobOperator(
             task_id="task",
             completions=1,
@@ -272,7 +272,7 @@ class TestKubernetesJobOperator:
         job = k.build_job_request_obj(create_context(k))
         assert job.spec.completions == 1
 
-    def test_manual_selector_correctly_set(self, clean_dags_dagruns_and_dagbundles):
+    def test_manual_selector_correctly_set(self, clean_dags_dagruns_and_dagbundles) -> None:
         k = KubernetesJobOperator(
             task_id="task",
             manual_selector=False,
@@ -280,7 +280,7 @@ class TestKubernetesJobOperator:
         job = k.build_job_request_obj(create_context(k))
         assert job.spec.manual_selector is False
 
-    def test_parallelism_correctly_set(self, clean_dags_dagruns_and_dagbundles):
+    def test_parallelism_correctly_set(self, clean_dags_dagruns_and_dagbundles) -> None:
         k = KubernetesJobOperator(
             task_id="task",
             parallelism=2,
@@ -288,7 +288,7 @@ class TestKubernetesJobOperator:
         job = k.build_job_request_obj(create_context(k))
         assert job.spec.parallelism == 2
 
-    def test_selector(self, clean_dags_dagruns_and_dagbundles):
+    def test_selector(self, clean_dags_dagruns_and_dagbundles) -> None:
         selector = k8s.V1LabelSelector(
             match_expressions=[],
             match_labels={"foo": "bar", "hello": "airflow"},
@@ -303,7 +303,7 @@ class TestKubernetesJobOperator:
         assert isinstance(job.spec.selector, k8s.V1LabelSelector)
         assert job.spec.selector == selector
 
-    def test_suspend_correctly_set(self, clean_dags_dagruns_and_dagbundles):
+    def test_suspend_correctly_set(self, clean_dags_dagruns_and_dagbundles) -> None:
         k = KubernetesJobOperator(
             task_id="task",
             suspend=True,
@@ -311,13 +311,13 @@ class TestKubernetesJobOperator:
         job = k.build_job_request_obj(create_context(k))
         assert job.spec.suspend is True
 
-    def test_ttl_seconds_after_finished_correctly_set(self, clean_dags_dagruns_and_dagbundles):
+    def test_ttl_seconds_after_finished_correctly_set(self, clean_dags_dagruns_and_dagbundles) -> None:
         k = KubernetesJobOperator(task_id="task", ttl_seconds_after_finished=5)
         job = k.build_job_request_obj(create_context(k))
         assert job.spec.ttl_seconds_after_finished == 5
 
     @pytest.mark.parametrize("randomize", [True, False])
-    def test_provided_job_name(self, randomize, clean_dags_dagruns_and_dagbundles):
+    def test_provided_job_name(self, randomize, clean_dags_dagruns_and_dagbundles) -> None:
         name_base = "test"
         k = KubernetesJobOperator(
             name=name_base,
@@ -356,7 +356,7 @@ class TestKubernetesJobOperator:
         )
 
     @pytest.mark.parametrize("randomize_name", (True, False))
-    def test_full_job_spec(self, randomize_name, job_spec, clean_dags_dagruns_and_dagbundles):
+    def test_full_job_spec(self, randomize_name, job_spec, clean_dags_dagruns_and_dagbundles) -> None:
         job_spec_name_base = job_spec.metadata.name
 
         k = KubernetesJobOperator(
@@ -380,7 +380,7 @@ class TestKubernetesJobOperator:
         assert job.metadata.labels == {"foo": "bar"}
 
     @pytest.mark.parametrize("randomize_name", (True, False))
-    def test_full_job_spec_kwargs(self, randomize_name, job_spec, clean_dags_dagruns_and_dagbundles):
+    def test_full_job_spec_kwargs(self, randomize_name, job_spec, clean_dags_dagruns_and_dagbundles) -> None:
         # kwargs take precedence, however
         image = "some.custom.image:andtag"
         name_base = "world"
@@ -536,7 +536,7 @@ class TestKubernetesJobOperator:
         }
 
     @patch(HOOK_CLASS)
-    def test_build_job_request_obj_dry_run_skips_live_kube_client(self, hook_mock):
+    def test_build_job_request_obj_dry_run_skips_live_kube_client(self, hook_mock) -> None:
         """dry_run must not require a live Kubernetes API client (e.g. no kube config available)."""
         type(hook_mock.return_value).is_in_cluster = mock.PropertyMock(
             side_effect=RuntimeError("kube config not available")
@@ -553,7 +553,7 @@ class TestKubernetesJobOperator:
             k.build_job_request_obj()
 
     @patch(HOOK_CLASS)
-    def test_dry_run_method_prints_job_without_live_kube_client(self, hook_mock, capsys):
+    def test_dry_run_method_prints_job_without_live_kube_client(self, hook_mock, capsys) -> None:
         type(hook_mock.return_value).is_in_cluster = mock.PropertyMock(
             side_effect=RuntimeError("kube config not available")
         )
@@ -566,7 +566,7 @@ class TestKubernetesJobOperator:
 
         assert "kind: Job" in capsys.readouterr().out
 
-    def test_task_id_as_name(self):
+    def test_task_id_as_name(self) -> None:
         k = KubernetesJobOperator(
             task_id=".hi.-_09HI",
             random_name_suffix=False,
@@ -574,7 +574,7 @@ class TestKubernetesJobOperator:
         job = k.build_job_request_obj({})
         assert job.metadata.name == "job-hi-09hi"
 
-    def test_task_id_as_name_with_suffix(self):
+    def test_task_id_as_name_with_suffix(self) -> None:
         k = KubernetesJobOperator(
             task_id=".hi.-_09HI",
             random_name_suffix=True,
@@ -584,7 +584,7 @@ class TestKubernetesJobOperator:
         assert job.metadata.name[: len(expected)] == expected
         assert re.match(rf"{expected}-[a-z0-9]{{8}}", job.metadata.name) is not None
 
-    def test_task_id_as_name_with_suffix_very_long(self):
+    def test_task_id_as_name_with_suffix_very_long(self) -> None:
         k = KubernetesJobOperator(
             task_id="a" * 250,
             random_name_suffix=True,
@@ -598,7 +598,7 @@ class TestKubernetesJobOperator:
             is not None
         )
 
-    def test_task_id_as_name_dag_id_is_ignored(self):
+    def test_task_id_as_name_dag_id_is_ignored(self) -> None:
         dag = DAG(dag_id="this_is_a_dag_name", schedule=None, start_date=pendulum.now())
         k = KubernetesJobOperator(
             task_id="a_very_reasonable_task_name",
@@ -646,7 +646,7 @@ class TestKubernetesJobOperator:
     @patch(JOB_OPERATORS_PATH.format("KubernetesJobOperator.build_job_request_obj"))
     @patch(JOB_OPERATORS_PATH.format("KubernetesJobOperator.create_job"))
     @patch(HOOK_CLASS)
-    def test_execute(self, mock_hook, mock_create_job, mock_build_job_request_obj, mock_get_pods):
+    def test_execute(self, mock_hook, mock_create_job, mock_build_job_request_obj, mock_get_pods) -> None:
         mock_hook.return_value.is_job_failed.return_value = False
         mock_job_request_obj = mock_build_job_request_obj.return_value
         mock_job_expected = mock_create_job.return_value
@@ -771,7 +771,7 @@ class TestKubernetesJobOperator:
     @pytest.mark.non_db_test_override
     @patch(JOB_OPERATORS_PATH.format("KubernetesJobOperator.defer"))
     @patch(JOB_OPERATORS_PATH.format("KubernetesJobTrigger"))
-    def test_execute_deferrable(self, mock_trigger, mock_execute_deferrable):
+    def test_execute_deferrable(self, mock_trigger, mock_execute_deferrable) -> None:
         mock_cluster_context = mock.MagicMock()
         mock_config_file = mock.MagicMock()
         mock_in_cluster = mock.MagicMock()
@@ -829,7 +829,7 @@ class TestKubernetesJobOperator:
     @pytest.mark.non_db_test_override
     @patch(JOB_OPERATORS_PATH.format("KubernetesJobOperator.defer"))
     @patch(JOB_OPERATORS_PATH.format("KubernetesJobTrigger"))
-    def test_execute_deferrable_with_parallelism(self, mock_trigger, mock_execute_deferrable):
+    def test_execute_deferrable_with_parallelism(self, mock_trigger, mock_execute_deferrable) -> None:
         mock_cluster_context = mock.MagicMock()
         mock_config_file = mock.MagicMock()
         mock_in_cluster = mock.MagicMock()
@@ -966,7 +966,7 @@ class TestKubernetesJobOperator:
     @pytest.mark.parametrize("do_xcom_push", [True, False])
     @pytest.mark.parametrize("get_logs", [True, False])
     @patch(JOB_OPERATORS_PATH.format("KubernetesJobOperator._write_logs"))
-    def test_execute_complete(self, mocked_write_logs, get_logs, do_xcom_push):
+    def test_execute_complete(self, mocked_write_logs, get_logs, do_xcom_push) -> None:
         mock_ti = mock.MagicMock()
         context = {"ti": mock_ti}
         mock_job = mock.MagicMock()
@@ -998,7 +998,7 @@ class TestKubernetesJobOperator:
             mocked_write_logs.assert_not_called()
 
     @pytest.mark.non_db_test_override
-    def test_execute_complete_fail(self):
+    def test_execute_complete_fail(self) -> None:
         mock_ti = mock.MagicMock()
         context = {"ti": mock_ti}
         mock_job = mock.MagicMock()
@@ -1012,7 +1012,7 @@ class TestKubernetesJobOperator:
     @pytest.mark.non_db_test_override
     @patch(JOB_OPERATORS_PATH.format("KubernetesJobOperator._write_logs"))
     @patch(JOB_OPERATORS_PATH.format("KubernetesJobOperator.hook"))
-    def test_execute_complete_pod_not_found_skips_logs(self, mock_hook, mocked_write_logs):
+    def test_execute_complete_pod_not_found_skips_logs(self, mock_hook, mocked_write_logs) -> None:
         """When a pod is deleted before log retrieval, the task should succeed instead of failing."""
         from kubernetes.client.rest import ApiException
 
@@ -1141,7 +1141,7 @@ class TestKubernetesJobOperator:
 
     @pytest.mark.non_db_test_override
     @patch(JOB_OPERATORS_PATH.format("KubernetesJobOperator.job_client"))
-    def test_on_kill(self, mock_client):
+    def test_on_kill(self, mock_client) -> None:
         mock_job = k8s.V1Job(metadata=k8s.V1ObjectMeta(name=JOB_NAME, namespace=JOB_NAMESPACE))
 
         op = KubernetesJobOperator(task_id="test_task_id")
@@ -1157,7 +1157,7 @@ class TestKubernetesJobOperator:
 
     @pytest.mark.non_db_test_override
     @patch(JOB_OPERATORS_PATH.format("KubernetesJobOperator.job_client"))
-    def test_on_kill_termination_grace_period(self, mock_client):
+    def test_on_kill_termination_grace_period(self, mock_client) -> None:
         mock_job = k8s.V1Job(metadata=k8s.V1ObjectMeta(name=JOB_NAME, namespace=JOB_NAMESPACE))
         mock_termination_grace_period = mock.MagicMock()
 
@@ -1177,7 +1177,7 @@ class TestKubernetesJobOperator:
     @pytest.mark.non_db_test_override
     @patch(JOB_OPERATORS_PATH.format("KubernetesJobOperator.client"))
     @patch(HOOK_CLASS)
-    def test_on_kill_none_job(self, mock_hook, mock_client):
+    def test_on_kill_none_job(self, mock_hook, mock_client) -> None:
         mock_serialize = mock_hook.return_value.batch_v1_client.api_client.sanitize_for_serialization
 
         op = KubernetesJobOperator(task_id="test_task_id")
@@ -1189,7 +1189,7 @@ class TestKubernetesJobOperator:
     @pytest.mark.non_db_test_override
     @patch(JOB_OPERATORS_PATH.format("KubernetesJobOperator.pod_manager"), new_callable=mock.PropertyMock)
     @patch(JOB_OPERATORS_PATH.format("KubernetesJobOperator.job_client"))
-    def test_on_kill_respects_keep_pod_action(self, mock_client, mock_pod_manager_prop):
+    def test_on_kill_respects_keep_pod_action(self, mock_client, mock_pod_manager_prop) -> None:
         """With ``on_kill_action="keep_pod"`` the job is deleted but monitoring pods survive."""
         pm = _recording_pod_manager()
         mock_pod_manager_prop.return_value = pm
@@ -1364,7 +1364,7 @@ class TestKubernetesJobOperator:
 
     @pytest.mark.non_db_test_override
     @pytest.mark.parametrize("delay", [-1, float("inf"), float("nan")], ids=["negative", "inf", "nan"])
-    def test_reject_invalid_discover_pods_retry_delay(self, delay):
+    def test_reject_invalid_discover_pods_retry_delay(self, delay) -> None:
         with pytest.raises(ValueError, match="discover_pods_retry_delay must be finite and non-negative"):
             KubernetesJobOperator(task_id="test", discover_pods_retry_delay=delay)
 
@@ -1413,7 +1413,7 @@ class TestKubernetesJobOperator:
     @patch(JOB_OPERATORS_PATH.format("KubernetesJobOperator.get_pods"))
     @patch(JOB_OPERATORS_PATH.format("KubernetesJobOperator.build_job_request_obj"))
     @patch(JOB_OPERATORS_PATH.format("KubernetesJobOperator.hook"), new_callable=mock.PropertyMock)
-    def test_create_zero_parallelism_job(self, mock_hook, mock_build_job_request_obj, mock_get_pods):
+    def test_create_zero_parallelism_job(self, mock_hook, mock_build_job_request_obj, mock_get_pods) -> None:
         mock_context = mock.MagicMock()
         mock_job = mock.MagicMock()
         mock_job.to_dict.return_value = {}
@@ -1667,7 +1667,7 @@ class TestKubernetesJobOperator:
     @pytest.mark.non_db_test_override
     @patch(JOB_OPERATORS_PATH.format("KubernetesJobOperator.pod_manager"), new_callable=mock.PropertyMock)
     @patch(HOOK_CLASS)
-    def test_execute_complete_cleans_up_pods(self, mock_hook, mock_pod_manager_prop):
+    def test_execute_complete_cleans_up_pods(self, mock_hook, mock_pod_manager_prop) -> None:
         """Deferrable resume path cleans up every monitoring pod listed in the event.
 
         Covers ``parallelism>1`` and the original leak vector ``get_logs=False``.
@@ -1698,7 +1698,7 @@ class TestKubernetesJobOperator:
     @pytest.mark.non_db_test_override
     @patch(JOB_OPERATORS_PATH.format("KubernetesJobOperator.pod_manager"), new_callable=mock.PropertyMock)
     @patch(JOB_OPERATORS_PATH.format("KubernetesJobOperator.job_client"))
-    def test_on_kill_deletes_monitoring_pods(self, mock_client, mock_pod_manager_prop):
+    def test_on_kill_deletes_monitoring_pods(self, mock_client, mock_pod_manager_prop) -> None:
         """``on_kill`` deletes the job and every monitoring pod owned by the operator."""
         pm = _recording_pod_manager()
         mock_pod_manager_prop.return_value = pm
@@ -1826,7 +1826,7 @@ class TestKubernetesDeleteJobOperator:
 
         assert mock_delete_namespaced_job.called == deleted
 
-    def test_execute_delete_on_status_exception(self):
+    def test_execute_delete_on_status_exception(self) -> None:
         invalid_delete_on_status = "".join(
             random.choices(string.ascii_letters + string.digits, k=random.randint(1, 16))
         )
@@ -1858,7 +1858,7 @@ class TestKubernetesPatchJobOperator:
     @pytest.mark.db_test
     @patch("kubernetes.config.load_kube_config")
     @patch("kubernetes.client.api.BatchV1Api.patch_namespaced_job")
-    def test_update_execute(self, mock_patch_namespaced_job, mock_load_kube_config):
+    def test_update_execute(self, mock_patch_namespaced_job, mock_load_kube_config) -> None:
         op = KubernetesPatchJobOperator(
             kubernetes_conn_id="kubernetes_default",
             task_id="test_update_job",

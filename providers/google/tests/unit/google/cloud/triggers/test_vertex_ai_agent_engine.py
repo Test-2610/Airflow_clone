@@ -59,7 +59,7 @@ def query_job_trigger():
 
 
 class TestAgentEngineQueryJobTrigger:
-    def test_serialize(self, query_job_trigger):
+    def test_serialize(self, query_job_trigger) -> None:
         assert query_job_trigger.serialize() == (
             "airflow.providers.google.cloud.triggers.vertex_ai.AgentEngineQueryJobTrigger",
             {
@@ -74,7 +74,7 @@ class TestAgentEngineQueryJobTrigger:
             },
         )
 
-    def test_serialize_with_pydantic_config(self):
+    def test_serialize_with_pydantic_config(self) -> None:
         pydantic_config = FakeModel(CHECK_QUERY_CONFIG)
         trigger = AgentEngineQueryJobTrigger(
             project_id=GCP_PROJECT,
@@ -89,7 +89,7 @@ class TestAgentEngineQueryJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.vertex_ai.AgentEngineAsyncHook", autospec=True)
-    async def test_run_loop_return_success_event(self, mock_hook, query_job_trigger):
+    async def test_run_loop_return_success_event(self, mock_hook, query_job_trigger) -> None:
         query_job = {
             "operation_name": QUERY_OPERATION_NAME,
             "output_gcs_uri": "gs://test-bucket/query-output/output.json",
@@ -117,7 +117,7 @@ class TestAgentEngineQueryJobTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.vertex_ai.asyncio.sleep", autospec=True)
     @mock.patch("airflow.providers.google.cloud.triggers.vertex_ai.AgentEngineAsyncHook", autospec=True)
-    async def test_run_loop_polls_until_success(self, mock_hook, mock_sleep, query_job_trigger):
+    async def test_run_loop_polls_until_success(self, mock_hook, mock_sleep, query_job_trigger) -> None:
         running_job = FakeModel({"operation_name": QUERY_OPERATION_NAME, "status": "RUNNING"})
         success_job = FakeModel({"operation_name": QUERY_OPERATION_NAME, "status": "SUCCESS"})
         mock_hook.return_value.check_query_agent_engine_job.side_effect = [
@@ -141,7 +141,7 @@ class TestAgentEngineQueryJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.vertex_ai.AgentEngineAsyncHook", autospec=True)
-    async def test_run_loop_return_failed_event(self, mock_hook, query_job_trigger):
+    async def test_run_loop_return_failed_event(self, mock_hook, query_job_trigger) -> None:
         query_job = {"operation_name": QUERY_OPERATION_NAME, "status": "FAILED"}
         mock_hook.return_value.check_query_agent_engine_job.return_value = FakeModel(query_job)
 
@@ -158,7 +158,7 @@ class TestAgentEngineQueryJobTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.vertex_ai.asyncio.sleep", autospec=True)
     @mock.patch("airflow.providers.google.cloud.triggers.vertex_ai.AgentEngineAsyncHook", autospec=True)
-    async def test_run_loop_return_timeout_event(self, mock_hook, mock_sleep, query_job_trigger):
+    async def test_run_loop_return_timeout_event(self, mock_hook, mock_sleep, query_job_trigger) -> None:
         query_job_trigger.timeout = -1
         mock_hook.return_value.check_query_agent_engine_job.return_value = FakeModel({"status": "RUNNING"})
 
@@ -193,7 +193,7 @@ class TestAgentEngineQueryJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.vertex_ai.AgentEngineAsyncHook", autospec=True)
-    async def test_run_loop_return_error_event(self, mock_hook, query_job_trigger):
+    async def test_run_loop_return_error_event(self, mock_hook, query_job_trigger) -> None:
         mock_hook.return_value.check_query_agent_engine_job.side_effect = RuntimeError("boom")
 
         event = await query_job_trigger.run().asend(None)

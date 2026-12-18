@@ -23,7 +23,7 @@ from chart_utils.helm_template_generator import render_chart
 class TestDagsPersistentVolumeClaim:
     """Tests DAGs PVC."""
 
-    def test_should_not_generate_a_document_if_persistence_is_disabled(self):
+    def test_should_not_generate_a_document_if_persistence_is_disabled(self) -> None:
         docs = render_chart(
             values={"dags": {"persistence": {"enabled": False}}},
             show_only=["templates/dags-persistent-volume-claim.yaml"],
@@ -31,7 +31,7 @@ class TestDagsPersistentVolumeClaim:
 
         assert len(docs) == 0
 
-    def test_should_not_generate_a_document_when_using_an_existing_claim(self):
+    def test_should_not_generate_a_document_when_using_an_existing_claim(self) -> None:
         docs = render_chart(
             values={"dags": {"persistence": {"enabled": True, "existingClaim": "test-claim"}}},
             show_only=["templates/dags-persistent-volume-claim.yaml"],
@@ -47,7 +47,7 @@ class TestDagsPersistentVolumeClaim:
 
         assert len(docs) == 1
 
-    def test_should_set_pvc_details_correctly(self):
+    def test_should_set_pvc_details_correctly(self) -> None:
         docs = render_chart(
             values={
                 "dags": {
@@ -69,7 +69,7 @@ class TestDagsPersistentVolumeClaim:
             "storageClassName": "MyStorageClass",
         }
 
-    def test_single_annotation(self):
+    def test_single_annotation(self) -> None:
         docs = render_chart(
             values={
                 "dags": {
@@ -89,7 +89,7 @@ class TestDagsPersistentVolumeClaim:
         annotations = jmespath.search("metadata.annotations", docs[0])
         assert annotations.get("key") == "value"
 
-    def test_multiple_annotations(self):
+    def test_multiple_annotations(self) -> None:
         docs = render_chart(
             values={
                 "dags": {
@@ -110,7 +110,7 @@ class TestDagsPersistentVolumeClaim:
         assert annotations.get("key") == "value"
         assert annotations.get("key-two") == "value-two"
 
-    def test_dags_persistent_volume_claim_template_storage_class_name(self):
+    def test_dags_persistent_volume_claim_template_storage_class_name(self) -> None:
         docs = render_chart(
             values={
                 "dags": {

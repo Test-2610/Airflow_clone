@@ -37,7 +37,7 @@ class TestBaseComprehendTrigger:
     EXPECTED_WAITER_NAME: str | None = None
     JOB_ID: str | None = None
 
-    def test_setup(self):
+    def test_setup(self) -> None:
         # Ensure that all subclasses have an expected waiter name set.
         if self.__class__.__name__ != "TestBaseComprehendTrigger":
             assert isinstance(self.EXPECTED_WAITER_NAME, str)
@@ -48,7 +48,7 @@ class TestComprehendPiiEntitiesDetectionJobCompletedTrigger(TestBaseComprehendTr
     EXPECTED_WAITER_NAME = "pii_entities_detection_job_complete"
     JOB_ID = "job_id"
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """Assert that arguments and classpath are correctly serialized."""
         trigger = ComprehendPiiEntitiesDetectionJobCompletedTrigger(job_id=self.JOB_ID)
         classpath, kwargs = trigger.serialize()
@@ -58,7 +58,7 @@ class TestComprehendPiiEntitiesDetectionJobCompletedTrigger(TestBaseComprehendTr
     @pytest.mark.asyncio
     @mock.patch.object(ComprehendHook, "get_waiter")
     @mock.patch.object(ComprehendHook, "get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = ComprehendPiiEntitiesDetectionJobCompletedTrigger(job_id=self.JOB_ID)
@@ -77,7 +77,7 @@ class TestComprehendCreateDocumentClassifierCompletedTrigger:
         "arn:aws:comprehend:us-east-1:123456789012:document-classifier/insurance-classifier/version/v1"
     )
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """Assert that arguments and classpath are correctly serialized."""
         trigger = ComprehendCreateDocumentClassifierCompletedTrigger(
             document_classifier_arn=self.DOCUMENT_CLASSIFIER_ARN
@@ -89,7 +89,7 @@ class TestComprehendCreateDocumentClassifierCompletedTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(ComprehendHook, "get_waiter")
     @mock.patch.object(ComprehendHook, "get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = ComprehendCreateDocumentClassifierCompletedTrigger(

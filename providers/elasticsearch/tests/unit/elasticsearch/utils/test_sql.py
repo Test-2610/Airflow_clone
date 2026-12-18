@@ -53,7 +53,7 @@ def _mock_es(responses):
         ),
     ],
 )
-def test_read_sql_to_polars_basic_variants(rows, expected_shape, expected_dict):
+def test_read_sql_to_polars_basic_variants(rows, expected_shape, expected_dict) -> None:
     es = _mock_es(
         [
             {
@@ -70,7 +70,7 @@ def test_read_sql_to_polars_basic_variants(rows, expected_shape, expected_dict):
     assert df.to_dict(as_series=False) == expected_dict
 
 
-def test_read_sql_to_polars_pagination():
+def test_read_sql_to_polars_pagination() -> None:
     es = _mock_es(
         [
             {
@@ -94,7 +94,7 @@ def test_read_sql_to_polars_pagination():
     }
 
 
-def test_read_sql_to_polars_max_rows_single_page():
+def test_read_sql_to_polars_max_rows_single_page() -> None:
     es = _mock_es(
         [
             {
@@ -120,7 +120,7 @@ def test_read_sql_to_polars_max_rows_single_page():
     es.sql.clear_cursor.assert_not_called()
 
 
-def test_read_sql_to_polars_max_rows():
+def test_read_sql_to_polars_max_rows() -> None:
     es = _mock_es(
         [
             {
@@ -144,7 +144,7 @@ def test_read_sql_to_polars_max_rows():
     }
 
 
-def test_read_sql_to_polars_clears_cursor():
+def test_read_sql_to_polars_clears_cursor() -> None:
     es = _mock_es(
         [
             {
@@ -164,7 +164,7 @@ def test_read_sql_to_polars_clears_cursor():
     es.sql.clear_cursor.assert_called_once()
 
 
-def test_read_sql_to_polars_no_cursor_cleanup():
+def test_read_sql_to_polars_no_cursor_cleanup() -> None:
     es = _mock_es(
         [
             {
@@ -179,7 +179,7 @@ def test_read_sql_to_polars_no_cursor_cleanup():
     es.sql.clear_cursor.assert_not_called()
 
 
-def test_read_sql_to_polars_by_chunks_single_chunk():
+def test_read_sql_to_polars_by_chunks_single_chunk() -> None:
     es = _mock_es(
         [
             {
@@ -207,7 +207,7 @@ def test_read_sql_to_polars_by_chunks_single_chunk():
     }
 
 
-def test_read_sql_to_polars_by_chunks_single_page_multiple_chunks():
+def test_read_sql_to_polars_by_chunks_single_page_multiple_chunks() -> None:
     es = _mock_es(
         [
             {
@@ -245,7 +245,7 @@ def test_read_sql_to_polars_by_chunks_single_page_multiple_chunks():
     }
 
 
-def test_read_sql_to_polars_by_chunks_across_cursor_pages():
+def test_read_sql_to_polars_by_chunks_across_cursor_pages() -> None:
     es = _mock_es(
         [
             {
@@ -281,7 +281,7 @@ def test_read_sql_to_polars_by_chunks_across_cursor_pages():
     }
 
 
-def test_read_sql_to_polars_by_chunks_clears_cursor():
+def test_read_sql_to_polars_by_chunks_clears_cursor() -> None:
     es = _mock_es(
         [
             {
@@ -307,7 +307,7 @@ def test_read_sql_to_polars_by_chunks_clears_cursor():
     es.sql.clear_cursor.assert_called_once()
 
 
-def test_read_sql_to_polars_by_chunks_no_cursor_cleanup():
+def test_read_sql_to_polars_by_chunks_no_cursor_cleanup() -> None:
     es = _mock_es(
         [
             {
@@ -328,7 +328,7 @@ def test_read_sql_to_polars_by_chunks_no_cursor_cleanup():
     es.sql.clear_cursor.assert_not_called()
 
 
-def test_read_sql_to_polars_clears_cursor_on_pagination_error():
+def test_read_sql_to_polars_clears_cursor_on_pagination_error() -> None:
     es = MagicMock()
 
     es.sql.query.side_effect = [

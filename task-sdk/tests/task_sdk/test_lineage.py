@@ -39,13 +39,13 @@ class TestHookLineageCollector:
     def collector(self):
         return HookLineageCollector()
 
-    def test_default_max_collected_assets(self):
+    def test_default_max_collected_assets(self) -> None:
         """Default MAX_COLLECTED_ASSETS is 100 (configurable via [lineage] conf)."""
         from airflow.sdk.lineage import MAX_COLLECTED_ASSETS
 
         assert MAX_COLLECTED_ASSETS == 100
 
-    def test_default_max_collected_extra(self):
+    def test_default_max_collected_extra(self) -> None:
         """Default MAX_COLLECTED_EXTRA is 200 (configurable via [lineage] conf)."""
         from airflow.sdk.lineage import MAX_COLLECTED_EXTRA
 
@@ -61,24 +61,24 @@ class TestHookLineageCollector:
         assert isinstance(h1, str)
         assert h1 == h2
 
-    def test_generate_hash_is_deterministic(self, collector):
+    def test_generate_hash_is_deterministic(self, collector) -> None:
         h1 = collector._generate_hash({"foo": "bar"})
         h2 = collector._generate_hash({"foo": "bar"})
         assert h1 == h2
 
-    def test_generate_hash_changes_with_value(self, collector):
+    def test_generate_hash_changes_with_value(self, collector) -> None:
         h1 = collector._generate_hash({"foo": "bar"})
         h2 = collector._generate_hash({"foo": "different"})
         assert h1 != h2
 
-    def test_generate_asset_entry_id_deterministic(self, collector):
+    def test_generate_asset_entry_id_deterministic(self, collector) -> None:
         asset = Asset(uri="s3://bucket/file", extra={"x": 1})
         ctx = BaseHook()
         key1 = collector._generate_asset_entry_id(asset, ctx)
         key2 = collector._generate_asset_entry_id(asset, ctx)
         assert key1 == key2
 
-    def test_generate_asset_entry_id_differs_by_context(self, collector):
+    def test_generate_asset_entry_id_differs_by_context(self, collector) -> None:
         asset = Asset(uri="s3://bucket/file")
         ctx1 = BaseHook()
         ctx2 = BaseHook()
@@ -86,7 +86,7 @@ class TestHookLineageCollector:
         key2 = collector._generate_asset_entry_id(asset, ctx2)
         assert key1 != key2
 
-    def test_generate_asset_entry_id_differs_by_extra(self, collector):
+    def test_generate_asset_entry_id_differs_by_extra(self, collector) -> None:
         ctx = BaseHook()
         asset1 = Asset(uri="s3://bucket/file", extra={"foo": "bar"})
         asset2 = Asset(uri="s3://bucket/file", extra={"foo": "other"})
@@ -94,20 +94,20 @@ class TestHookLineageCollector:
         key2 = collector._generate_asset_entry_id(asset2, ctx)
         assert key1 != key2
 
-    def test_generate_extra_entry_id_deterministic(self, collector):
+    def test_generate_extra_entry_id_deterministic(self, collector) -> None:
         ctx = BaseHook()
         key1 = collector._generate_extra_entry_id("k", "v", ctx)
         key2 = collector._generate_extra_entry_id("k", "v", ctx)
         assert key1 == key2
 
-    def test_generate_extra_entry_id_differs_by_context(self, collector):
+    def test_generate_extra_entry_id_differs_by_context(self, collector) -> None:
         ctx1 = BaseHook()
         ctx2 = BaseHook()
         key1 = collector._generate_extra_entry_id("k", "v", ctx1)
         key2 = collector._generate_extra_entry_id("k", "v", ctx2)
         assert key1 != key2
 
-    def test_generate_extra_entry_id_differs_by_key_value(self, collector):
+    def test_generate_extra_entry_id_differs_by_key_value(self, collector) -> None:
         ctx = BaseHook()
         key1 = collector._generate_extra_entry_id("k", "v1", ctx)
         key2 = collector._generate_extra_entry_id("k", "v2", ctx)
@@ -115,7 +115,7 @@ class TestHookLineageCollector:
         assert key1 != key2
         assert key1 != key3
 
-    def test_are_assets_collected(self, collector):
+    def test_are_assets_collected(self, collector) -> None:
         assert collector is not None
         assert collector.collected_assets == HookLineage()
         input_hook = BaseHook()
@@ -147,7 +147,7 @@ class TestHookLineageCollector:
         )
 
     @patch("airflow.sdk.lineage.Asset")
-    def test_add_input_asset(self, mock_asset, collector):
+    def test_add_input_asset(self, mock_asset, collector) -> None:
         asset = MagicMock(spec=Asset, extra={})
         mock_asset.return_value = asset
 
@@ -157,7 +157,7 @@ class TestHookLineageCollector:
         assert next(iter(collector._inputs.values())) == (asset, mock_hook)
         mock_asset.assert_called_once_with(uri="test_uri")
 
-    def test_grouping_assets(self, collector):
+    def test_grouping_assets(self, collector) -> None:
         hook_1 = MagicMock(spec=BaseHook)
         hook_2 = MagicMock(spec=BaseHook)
 
@@ -206,7 +206,7 @@ class TestHookLineageCollector:
         )
 
     @patch("airflow.sdk.lineage.ProvidersManagerTaskRuntime")
-    def test_create_asset_no_factory(self, mock_providers_manager, collector):
+    def test_create_asset_no_factory(self, mock_providers_manager, collector) -> None:
         test_scheme = "myscheme"
         mock_providers_manager.return_value.asset_factories = {}
 
@@ -225,7 +225,7 @@ class TestHookLineageCollector:
         )
 
     @patch("airflow.sdk.lineage.ProvidersManagerTaskRuntime")
-    def test_create_asset_factory_exception(self, mock_providers_manager, collector):
+    def test_create_asset_factory_exception(self, mock_providers_manager, collector) -> None:
         def create_asset(extra=None, **kwargs):
             raise RuntimeError("Factory error")
 
@@ -239,10 +239,10 @@ class TestHookLineageCollector:
             is None
         )
 
-    def test_create_asset_missing_parameters_returns_none(self, collector):
+    def test_create_asset_missing_parameters_returns_none(self, collector) -> None:
         assert collector.create_asset() is None
 
-    def test_collected_assets(self, collector):
+    def test_collected_assets(self, collector) -> None:
         context_input = MagicMock(spec=BaseHook)
         context_output = MagicMock(spec=BaseHook)
 
@@ -257,13 +257,13 @@ class TestHookLineageCollector:
         assert len(hook_lineage.outputs) == 1
         assert hook_lineage.outputs[0].asset.uri == "test://output/"
 
-    def test_has_collected(self, collector):
+    def test_has_collected(self, collector) -> None:
         assert not collector.has_collected
 
         collector._inputs = {"unique_key": (MagicMock(spec=Asset), MagicMock(spec=BaseHook))}
         assert collector.has_collected
 
-    def test_add_asset_count_tracking(self, collector):
+    def test_add_asset_count_tracking(self, collector) -> None:
         """Test that duplicate assets are counted correctly."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -287,7 +287,7 @@ class TestHookLineageCollector:
         assert lineage.outputs[0].asset.uri == "s3://bucket/output"
         assert lineage.outputs[0].count == 2
 
-    def test_add_asset_different_uris(self, collector):
+    def test_add_asset_different_uris(self, collector) -> None:
         """Test that different URIs are tracked separately."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -310,7 +310,7 @@ class TestHookLineageCollector:
         assert lineage.outputs[0].asset.uri == "s3://output/file1"
         assert lineage.outputs[1].asset.uri == "s3://output/file2"
 
-    def test_add_asset_different_contexts(self, collector):
+    def test_add_asset_different_contexts(self, collector) -> None:
         """Test that different contexts are tracked separately."""
         ctx1 = MagicMock(spec=BaseHook)
         ctx2 = MagicMock(spec=BaseHook)
@@ -332,7 +332,7 @@ class TestHookLineageCollector:
         assert lineage.outputs[0].context == ctx1
         assert lineage.outputs[1].context == ctx2
 
-    def test_add_asset_with_extra_metadata(self, collector):
+    def test_add_asset_with_extra_metadata(self, collector) -> None:
         """Test adding assets with extra metadata."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -356,7 +356,7 @@ class TestHookLineageCollector:
         assert len(lineage.outputs) == 1
         assert lineage.outputs[0].asset.extra == {"schema": "public", "table": "results"}
 
-    def test_add_asset_different_extra_values(self, collector):
+    def test_add_asset_different_extra_values(self, collector) -> None:
         """Test that assets with different extra values are tracked separately."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -378,7 +378,7 @@ class TestHookLineageCollector:
         assert lineage.outputs[0].asset.extra == {"format": "parquet"}
         assert lineage.outputs[1].asset.extra == {"format": "csv"}
 
-    def test_hooks_limit_input_output_assets(self, collector):
+    def test_hooks_limit_input_output_assets(self, collector) -> None:
         assert not collector.has_collected
 
         for i in range(1000):
@@ -389,7 +389,7 @@ class TestHookLineageCollector:
         assert len(collector._inputs) == 100
         assert len(collector._outputs) == 100
 
-    def test_configurable_max_collected_assets(self):
+    def test_configurable_max_collected_assets(self) -> None:
         """MAX_COLLECTED_ASSETS is read from [lineage] conf and limits both inputs and outputs."""
         import importlib
 
@@ -411,7 +411,7 @@ class TestHookLineageCollector:
         importlib.reload(lineage_mod)
 
     @pytest.mark.parametrize("uri", ["", None])
-    def test_invalid_uri_none(self, collector, uri):
+    def test_invalid_uri_none(self, collector, uri) -> None:
         """Test handling of None or empty URI - should not raise."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -426,7 +426,7 @@ class TestHookLineageCollector:
         assert len(lineage.inputs) == 0
         assert len(lineage.outputs) == 0
 
-    def test_malformed_uri(self, collector):
+    def test_malformed_uri(self, collector) -> None:
         """Test handling of malformed URIs - should not raise."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -447,7 +447,7 @@ class TestHookLineageCollector:
         assert len(lineage.outputs) == 1
         assert lineage.outputs[0].asset.uri == "//no-scheme"
 
-    def test_very_long_uri(self, collector):
+    def test_very_long_uri(self, collector) -> None:
         """Test handling of very long URIs - 1000 chars OK, 2000 chars raises ValueError."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -472,7 +472,7 @@ class TestHookLineageCollector:
 
         assert len(lineage.outputs) == 0
 
-    def test_uri_with_special_characters(self, collector):
+    def test_uri_with_special_characters(self, collector) -> None:
         """Test URIs with special characters - should not raise."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -497,7 +497,7 @@ class TestHookLineageCollector:
         for i, expected_uri in enumerate(special_uris.values()):
             assert lineage.inputs[i].asset.uri == expected_uri
 
-    def test_empty_asset_extra(self, collector):
+    def test_empty_asset_extra(self, collector) -> None:
         """Test that empty asset_extra is handled correctly."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -512,7 +512,7 @@ class TestHookLineageCollector:
         assert len(lineage.outputs) == 1
         assert lineage.outputs[0].asset.extra == {}
 
-    def test_asset_with_all_optional_parameters(self, collector):
+    def test_asset_with_all_optional_parameters(self, collector) -> None:
         """Test asset creation with all optional parameters provided."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -533,7 +533,7 @@ class TestHookLineageCollector:
         assert lineage.inputs[0].asset.group == "custom-group"
         assert lineage.inputs[0].asset.extra == {"key": "value"}
 
-    def test_asset_extra_with_non_serializable(self, collector):
+    def test_asset_extra_with_non_serializable(self, collector) -> None:
         """Test that asset_extra with non-JSON-serializable values is handled."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -549,7 +549,7 @@ class TestHookLineageCollector:
         assert isinstance(lineage.inputs, list)
         assert isinstance(lineage.outputs, list)
 
-    def test_empty_name_and_group(self, collector):
+    def test_empty_name_and_group(self, collector) -> None:
         """Test that empty strings for name and group are handled."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -564,7 +564,7 @@ class TestHookLineageCollector:
         assert lineage.inputs[0].asset.name == "s3://bucket/file"
         assert lineage.inputs[0].asset.group == "asset"
 
-    def test_add_extra(self, collector):
+    def test_add_extra(self, collector) -> None:
         ctx = MagicMock(spec=BaseHook)
         collector.add_extra(ctx, "k", "v")
 
@@ -581,7 +581,7 @@ class TestHookLineageCollector:
         data = collector.collected_assets.extra
         assert len(data) == 1
 
-    def test_add_extra_missing_key_or_value(self, collector):
+    def test_add_extra_missing_key_or_value(self, collector) -> None:
         ctx = MagicMock(spec=BaseHook)
 
         collector.add_extra(ctx, "", "v")
@@ -590,7 +590,7 @@ class TestHookLineageCollector:
         # nothing added
         assert len(collector.collected_assets.extra) == 0
 
-    def test_extra_limit(self, collector):
+    def test_extra_limit(self, collector) -> None:
         ctx = MagicMock(spec=BaseHook)
 
         for i in range(501):
@@ -598,7 +598,7 @@ class TestHookLineageCollector:
 
         assert len(collector.collected_assets.extra) == 200
 
-    def test_configurable_max_collected_extra(self):
+    def test_configurable_max_collected_extra(self) -> None:
         """MAX_COLLECTED_EXTRA is read from [lineage] conf and limits extra collection."""
         import importlib
 
@@ -618,7 +618,7 @@ class TestHookLineageCollector:
 
         importlib.reload(lineage_mod)
 
-    def test_add_extra_different_values(self, collector):
+    def test_add_extra_different_values(self, collector) -> None:
         """Test that different values are tracked separately."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -640,7 +640,7 @@ class TestHookLineageCollector:
         assert lineage.extra[2].value == {"data": "value3"}
         assert lineage.extra[2].count == 1
 
-    def test_add_extra_different_contexts(self, collector):
+    def test_add_extra_different_contexts(self, collector) -> None:
         """Test that different contexts are tracked separately."""
         ctx1 = MagicMock(spec=BaseHook)
         ctx2 = MagicMock(spec=BaseHook)
@@ -655,7 +655,7 @@ class TestHookLineageCollector:
         assert lineage.extra[0].context == ctx1
         assert lineage.extra[1].context == ctx2
 
-    def test_add_extra_complex_values(self, collector):
+    def test_add_extra_complex_values(self, collector) -> None:
         """Test that add_extra handles complex JSON-serializable values."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -673,7 +673,7 @@ class TestHookLineageCollector:
         assert lineage.extra[2].value == 42
         assert lineage.extra[3].value == "simple string"
 
-    def test_special_characters_in_extra_key(self, collector):
+    def test_special_characters_in_extra_key(self, collector) -> None:
         """Test that extra keys with special characters work."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -693,7 +693,7 @@ class TestHookLineageCollector:
         assert lineage.extra[3].key == "key/with/slashes"
         assert lineage.extra[4].key == "key:with:colons"
 
-    def test_unicode_in_extra_key_and_value(self, collector):
+    def test_unicode_in_extra_key_and_value(self, collector) -> None:
         """Test that unicode characters in extra work correctly."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -715,7 +715,7 @@ class TestHookLineageCollector:
         assert lineage.extra[3].key == "emoji_🚀"
         assert lineage.extra[3].value == {"status": "✅"}
 
-    def test_very_large_extra_value(self, collector):
+    def test_very_large_extra_value(self, collector) -> None:
         """Test that large extra values are handled."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -731,7 +731,7 @@ class TestHookLineageCollector:
         assert lineage.extra[0].key == "large_key"
         assert lineage.extra[0].value == large_value
 
-    def test_deeply_nested_extra_value(self, collector):
+    def test_deeply_nested_extra_value(self, collector) -> None:
         """Test that deeply nested data structures in extra are handled."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -746,7 +746,7 @@ class TestHookLineageCollector:
         assert len(lineage.extra) == 1
         assert lineage.extra[0].value == nested_value
 
-    def test_extra_value_with_various_types(self, collector):
+    def test_extra_value_with_various_types(self, collector) -> None:
         """Test that extra can handle various data types."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -788,7 +788,7 @@ class TestHookLineageCollector:
         # Just verify it doesn't crash
         assert isinstance(lineage.extra, list)
 
-    def test_extremely_long_extra_key(self, collector):
+    def test_extremely_long_extra_key(self, collector) -> None:
         """Test that extremely long extra keys are handled."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -802,7 +802,7 @@ class TestHookLineageCollector:
         assert lineage.extra[0].key == long_key
         assert lineage.extra[0].value == "value"
 
-    def test_collected_assets_called_multiple_times(self, collector):
+    def test_collected_assets_called_multiple_times(self, collector) -> None:
         """Test that collected_assets property can be called multiple times."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -818,7 +818,7 @@ class TestHookLineageCollector:
         assert lineage1.inputs == lineage2.inputs == lineage3.inputs
         assert len(lineage1.inputs) == 1
 
-    def test_has_collected_only_extra(self, collector):
+    def test_has_collected_only_extra(self, collector) -> None:
         assert collector.has_collected is False
 
         collector.add_extra(MagicMock(spec=BaseHook), "event", "trigger")
@@ -828,7 +828,7 @@ class TestHookLineageCollector:
         assert len(collector.collected_assets.outputs) == 0
         assert len(collector.collected_assets.extra) == 1
 
-    def test_none_context(self, collector):
+    def test_none_context(self, collector) -> None:
         """Test handling of None context - should not raise."""
         # Should not raise exceptions
         collector.add_input_asset(None, uri="s3://bucket/input")
@@ -847,7 +847,7 @@ class TestHookLineageCollector:
         assert len(lineage.extra) == 1
         assert lineage.extra[0].context is None
 
-    def test_rapid_repeated_calls(self, collector):
+    def test_rapid_repeated_calls(self, collector) -> None:
         """Test that rapid repeated calls don't cause issues."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -868,7 +868,7 @@ class TestHookLineageCollector:
         assert len(lineage.extra) == 1
         assert lineage.extra[0].count == 50
 
-    def test_mixed_valid_invalid_operations(self, collector):
+    def test_mixed_valid_invalid_operations(self, collector) -> None:
         """Test mixing valid and invalid operations."""
         ctx = MagicMock(spec=BaseHook)
 
@@ -896,7 +896,7 @@ class TestHookLineageCollector:
         assert lineage.extra[1].key == "another_key"
         assert lineage.extra[1].value == "another_value"
 
-    def test_noop_collector(self):
+    def test_noop_collector(self) -> None:
         noop = NoOpCollector()
         ctx = MagicMock(spec=BaseHook)
         noop.add_input_asset(ctx, uri="x")
@@ -921,7 +921,7 @@ class FakePlugin(plugins_manager.AirflowPlugin):
         (False, "NoOpCollector"),
     ],
 )
-def test_get_hook_lineage_collector(has_readers, expected_class_name):
+def test_get_hook_lineage_collector(has_readers, expected_class_name) -> None:
     # After importlib.reload in other tests, the top-level imported references
     # (get_hook_lineage_collector, HookLineageCollector, NoOpCollector) may point
     # to stale class/function objects. Always fetch from the live module so that

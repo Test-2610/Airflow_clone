@@ -25,7 +25,7 @@ from airflow.providers.common.compat.sdk import AirflowException, Context
 
 
 class TestSageMakerNotebookSensor:
-    def test_init(self):
+    def test_init(self) -> None:
         # Test the initialization of the sensor
         sensor = SageMakerNotebookSensor(
             task_id="test_task",
@@ -38,7 +38,7 @@ class TestSageMakerNotebookSensor:
         assert sensor.in_progress_states == ["PENDING", "RUNNING"]
 
     @patch("airflow.providers.amazon.aws.sensors.sagemaker_unified_studio.SageMakerNotebookHook")
-    def test_poke_success_state(self, mock_notebook_hook):
+    def test_poke_success_state(self, mock_notebook_hook) -> None:
         mock_hook_instance = mock_notebook_hook.return_value
         mock_hook_instance.get_execution_status.return_value = "COMPLETED"
 
@@ -54,7 +54,7 @@ class TestSageMakerNotebookSensor:
         mock_hook_instance.get_execution_status.assert_called_once_with(execution_id="test_execution_id")
 
     @patch("airflow.providers.amazon.aws.sensors.sagemaker_unified_studio.SageMakerNotebookHook")
-    def test_poke_failure_state(self, mock_notebook_hook):
+    def test_poke_failure_state(self, mock_notebook_hook) -> None:
         mock_hook_instance = mock_notebook_hook.return_value
         mock_hook_instance.get_execution_status.return_value = "FAILED"
 
@@ -71,7 +71,7 @@ class TestSageMakerNotebookSensor:
         mock_hook_instance.get_execution_status.assert_called_once_with(execution_id="test_execution_id")
 
     @patch("airflow.providers.amazon.aws.sensors.sagemaker_unified_studio.SageMakerNotebookHook")
-    def test_poke_in_progress_state(self, mock_notebook_hook):
+    def test_poke_in_progress_state(self, mock_notebook_hook) -> None:
         mock_hook_instance = mock_notebook_hook.return_value
         mock_hook_instance.get_execution_status.return_value = "RUNNING"
 
@@ -87,7 +87,7 @@ class TestSageMakerNotebookSensor:
         mock_hook_instance.get_execution_status.assert_called_once_with(execution_id="test_execution_id")
 
     @patch.object(SageMakerNotebookSensor, "poke", return_value=True)
-    def test_execute_calls_poke(self, mock_poke):
+    def test_execute_calls_poke(self, mock_poke) -> None:
         # Create the sensor
         sensor = SageMakerNotebookSensor(
             task_id="test_task",

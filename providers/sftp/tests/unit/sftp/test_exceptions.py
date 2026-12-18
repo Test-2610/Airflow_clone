@@ -49,13 +49,13 @@ class StubHook:
 
 
 class TestConnectionNotOpenedException:
-    def test_derives_from_airflow_exception(self):
+    def test_derives_from_airflow_exception(self) -> None:
         # Callers catch the base class, so narrowing this later would be a breaking change.
         assert issubclass(ConnectionNotOpenedException, AirflowException)
 
 
 class TestHandleConnectionManagement:
-    def test_unmanaged_without_open_connection_raises(self):
+    def test_unmanaged_without_open_connection_raises(self) -> None:
         hook = StubHook(use_managed_conn=False, conn=None)
 
         with pytest.raises(ConnectionNotOpenedException, match=r"hook\.get_managed_conn\(\)"):
@@ -64,7 +64,7 @@ class TestHandleConnectionManagement:
         assert hook.conn_seen_by_call == []
         assert hook.managed_conn_entries == 0
 
-    def test_unmanaged_with_open_connection_delegates(self):
+    def test_unmanaged_with_open_connection_delegates(self) -> None:
         conn = MagicMock()
         hook = StubHook(use_managed_conn=False, conn=conn)
 
@@ -72,7 +72,7 @@ class TestHandleConnectionManagement:
         assert hook.conn_seen_by_call == [conn]
         assert hook.managed_conn_entries == 0
 
-    def test_managed_opens_connection_instead_of_raising(self):
+    def test_managed_opens_connection_instead_of_raising(self) -> None:
         managed_conn = MagicMock()
         hook = StubHook(use_managed_conn=True, conn=None, managed_conn=managed_conn)
 

@@ -58,7 +58,7 @@ def _set_user(authenticated: bool | None) -> None:
 
 
 class TestRedirectIfAuthenticated:
-    def test_redirects_authenticated_user_to_next(self, flask_app, mock_get_safe_url, mock_redirect):
+    def test_redirects_authenticated_user_to_next(self, flask_app, mock_get_safe_url, mock_redirect) -> None:
         with flask_app.test_request_context("/login/?next=/dags/my_dag"):
             _set_user(authenticated=True)
             response = redirect_if_authenticated()
@@ -67,7 +67,7 @@ class TestRedirectIfAuthenticated:
         mock_redirect.assert_called_once_with("safe:/dags/my_dag")
         assert response is mock_redirect.return_value
 
-    def test_falls_back_to_index_without_next(self, flask_app, mock_get_safe_url, mock_redirect):
+    def test_falls_back_to_index_without_next(self, flask_app, mock_get_safe_url, mock_redirect) -> None:
         with flask_app.test_request_context("/login/"):
             _set_user(authenticated=True)
             redirect_if_authenticated()
@@ -95,7 +95,7 @@ class TestCustomLoginViews:
             (CustomAuthOAuthView, {"/login/", "/login/<provider>"}),
         ],
     )
-    def test_login_routes_are_exposed(self, view_class, routes):
+    def test_login_routes_are_exposed(self, view_class, routes) -> None:
         assert {route for route, _methods in view_class.login._urls} == routes
 
     @pytest.mark.parametrize(
@@ -106,7 +106,7 @@ class TestCustomLoginViews:
             (CustomAuthOAuthView, AuthOAuthView, ("azure",)),
         ],
     )
-    def test_authenticated_login_redirects_to_next(self, flask_app, view_class, parent_class, args):
+    def test_authenticated_login_redirects_to_next(self, flask_app, view_class, parent_class, args) -> None:
         view = view_class()
         redirect_response = Response(status=302, headers={"Location": "/dags/my_dag"})
         with (
@@ -174,7 +174,7 @@ class TestEndSessionOnLogout:
         assert response.location == expected_location
 
 
-def test_module_uses_token_setting_redirect():
+def test_module_uses_token_setting_redirect() -> None:
     from airflow.providers.fab.www import views
 
     assert auth_login.redirect is views.redirect

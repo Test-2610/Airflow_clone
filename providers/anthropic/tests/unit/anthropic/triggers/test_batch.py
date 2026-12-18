@@ -63,12 +63,12 @@ class TestAnthropicBatchTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_PATH}.AnthropicHook", autospec=True)
-    async def test_on_kill_cancels_batch(self, mock_hook_cls):
+    async def test_on_kill_cancels_batch(self, mock_hook_cls) -> None:
         # A user killing the deferred task cancels the still-running batch (Airflow 3.3+).
         await self._trigger().on_kill()
         mock_hook_cls.return_value.cancel_batch.assert_called_once_with(self.BATCH_ID)
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         end_time = time.time() + 3600
         class_path, kwargs = self._trigger(end_time).serialize()
         assert class_path == "airflow.providers.anthropic.triggers.batch.AnthropicBatchTrigger"
@@ -81,7 +81,7 @@ class TestAnthropicBatchTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(HOOK_PATH)
-    async def test_ended_yields_success_with_counts(self, mock_get_batch):
+    async def test_ended_yields_success_with_counts(self, mock_get_batch) -> None:
         mock_get_batch.return_value = _batch("ended", succeeded=3, errored=1)
         event = await self._trigger().run().__anext__()
         assert event == TriggerEvent(
@@ -101,7 +101,7 @@ class TestAnthropicBatchTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(HOOK_PATH)
-    async def test_timeout_yields_timeout_event(self, mock_get_batch):
+    async def test_timeout_yields_timeout_event(self, mock_get_batch) -> None:
         mock_get_batch.return_value = _batch("in_progress")
         # end_time already in the past -> timeout on first poll.
         event = await self._trigger(end_time=time.time() - 1).run().__anext__()
@@ -111,7 +111,7 @@ class TestAnthropicBatchTrigger:
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_PATH}.asyncio.sleep")
     @mock.patch(HOOK_PATH)
-    async def test_persistent_error_yields_error_after_retries(self, mock_get_batch, mock_sleep):
+    async def test_persistent_error_yields_error_after_retries(self, mock_get_batch, mock_sleep) -> None:
         mock_get_batch.side_effect = RuntimeError("kaboom")
         event = await self._trigger().run().__anext__()
         assert event == TriggerEvent({"status": "error", "batch_id": self.BATCH_ID, "message": "kaboom"})
@@ -120,7 +120,7 @@ class TestAnthropicBatchTrigger:
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_PATH}.asyncio.sleep", autospec=True)
     @mock.patch(HOOK_PATH, autospec=True)
-    async def test_permanent_api_error_yields_error_without_retry(self, mock_get_batch, mock_sleep):
+    async def test_permanent_api_error_yields_error_without_retry(self, mock_get_batch, mock_sleep) -> None:
         mock_get_batch.side_effect = _api_status_error(404)
         event = await self._trigger().run().__anext__()
         assert event == TriggerEvent({"status": "error", "batch_id": self.BATCH_ID, "message": "HTTP 404"})
@@ -130,7 +130,7 @@ class TestAnthropicBatchTrigger:
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_PATH}.asyncio.sleep", autospec=True)
     @mock.patch(HOOK_PATH, autospec=True)
-    async def test_retryable_api_error_then_success(self, mock_get_batch, mock_sleep):
+    async def test_retryable_api_error_then_success(self, mock_get_batch, mock_sleep) -> None:
         mock_get_batch.side_effect = [_api_status_error(408), _batch("ended", succeeded=1)]
         event = await self._trigger().run().__anext__()
         assert event.payload["status"] == "success"
@@ -140,7 +140,7 @@ class TestAnthropicBatchTrigger:
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_PATH}.asyncio.sleep")
     @mock.patch(HOOK_PATH)
-    async def test_transient_error_then_success(self, mock_get_batch, mock_sleep):
+    async def test_transient_error_then_success(self, mock_get_batch, mock_sleep) -> None:
         mock_get_batch.side_effect = [RuntimeError("blip"), _batch("ended", succeeded=1)]
         event = await self._trigger().run().__anext__()
         assert event.payload["status"] == "success"
@@ -148,7 +148,7 @@ class TestAnthropicBatchTrigger:
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_PATH}.asyncio.sleep")
     @mock.patch(HOOK_PATH)
-    async def test_polls_until_ended(self, mock_get_batch, mock_sleep):
+    async def test_polls_until_ended(self, mock_get_batch, mock_sleep) -> None:
         mock_get_batch.side_effect = [
             _batch("in_progress"),
             _batch("canceling"),

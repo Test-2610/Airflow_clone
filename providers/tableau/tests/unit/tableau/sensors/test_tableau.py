@@ -37,7 +37,7 @@ class TestTableauJobStatusSensor:
         self.kwargs = {"job_id": "job_2", "site_id": "test_site", "task_id": "task", "dag": None}
 
     @patch("airflow.providers.tableau.sensors.tableau.TableauHook")
-    def test_poke(self, mock_tableau_hook):
+    def test_poke(self, mock_tableau_hook) -> None:
         """
         Test poke
         """
@@ -58,7 +58,7 @@ class TestTableauJobStatusSensor:
         ],
     )
     @patch("airflow.providers.tableau.sensors.tableau.TableauHook")
-    def test_poke_failed(self, mock_tableau_hook, finish_code):
+    def test_poke_failed(self, mock_tableau_hook, finish_code) -> None:
         """
         Test poke failed
         """
@@ -71,7 +71,7 @@ class TestTableauJobStatusSensor:
         mock_tableau_hook.get_job_status.assert_called_once_with(job_id=sensor.job_id)
 
     @patch("airflow.providers.tableau.sensors.tableau.TableauHook")
-    def test_poke_succeeds_on_last_try(self, mock_tableau_hook_class):
+    def test_poke_succeeds_on_last_try(self, mock_tableau_hook_class) -> None:
         mock_tableau_hook = Mock()
         mock_tableau_hook.get_job_status.side_effect = [
             TableauJobFinishCode.ERROR,
@@ -87,7 +87,7 @@ class TestTableauJobStatusSensor:
         assert mock_tableau_hook.get_job_status.call_count == 3
 
     @patch("airflow.providers.tableau.sensors.tableau.TableauHook")
-    def test_poke_failed_on_last_try(self, mock_tableau_hook_class):
+    def test_poke_failed_on_last_try(self, mock_tableau_hook_class) -> None:
         mock_tableau_hook = Mock()
         mock_tableau_hook.get_job_status.side_effect = [
             TableauJobFinishCode.ERROR,

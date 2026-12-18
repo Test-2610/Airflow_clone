@@ -37,7 +37,7 @@ TASK_ID = "transfer_file"
 
 
 class TestAzureBlobStorageToGCSTransferOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         operator = AzureBlobStorageToGCSOperator(
             wasb_conn_id=WASB_CONN_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -71,7 +71,7 @@ class TestAzureBlobStorageToGCSTransferOperator:
     @mock.patch("airflow.providers.google.cloud.transfers.azure_blob_to_gcs.WasbHook")
     @mock.patch("airflow.providers.google.cloud.transfers.azure_blob_to_gcs.GCSHook")
     @mock.patch("airflow.providers.google.cloud.transfers.azure_blob_to_gcs.tempfile")
-    def test_execute(self, mock_temp, mock_hook_gcs, mock_hook_wasb, unwrap_single, expected):
+    def test_execute(self, mock_temp, mock_hook_gcs, mock_hook_wasb, unwrap_single, expected) -> None:
         op = AzureBlobStorageToGCSOperator(
             wasb_conn_id=WASB_CONN_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -106,7 +106,7 @@ class TestAzureBlobStorageToGCSTransferOperator:
         assert result == expected
 
     @mock.patch("airflow.providers.google.cloud.transfers.azure_blob_to_gcs.WasbHook")
-    def test_execute_single_file_transfer_openlineage(self, mock_hook_wasb):
+    def test_execute_single_file_transfer_openlineage(self, mock_hook_wasb) -> None:
         from airflow.providers.common.compat.openlineage.facet import Dataset
 
         MOCK_AZURE_ACCOUNT_NAME = "mock_account_name"

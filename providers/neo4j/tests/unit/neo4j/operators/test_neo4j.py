@@ -32,7 +32,7 @@ TEST_DAG_ID = "unit_test_dag"
 
 class TestNeo4jOperator:
     @mock.patch("airflow.providers.neo4j.operators.neo4j.Neo4jHook")
-    def test_neo4j_operator_test(self, mock_hook):
+    def test_neo4j_operator_test(self, mock_hook) -> None:
         cypher = """
             MATCH (tom {name: "Tom Hanks"}) RETURN tom
             """
@@ -42,7 +42,7 @@ class TestNeo4jOperator:
         mock_hook.return_value.run.assert_called_once_with(cypher, None)
 
     @mock.patch("airflow.providers.neo4j.operators.neo4j.Neo4jHook")
-    def test_neo4j_operator_test_with_params(self, mock_hook):
+    def test_neo4j_operator_test_with_params(self, mock_hook) -> None:
         cypher = """
             MATCH (actor {name: $name}) RETURN actor
             """
@@ -53,7 +53,7 @@ class TestNeo4jOperator:
         mock_hook.return_value.run.assert_called_once_with(cypher, parameters)
 
     @mock.patch("airflow.providers.neo4j.operators.neo4j.Neo4jHook")
-    def test_neo4j_operator_sql_param_is_deprecated(self, mock_hook):
+    def test_neo4j_operator_sql_param_is_deprecated(self, mock_hook) -> None:
         cypher = """
             MATCH (tom {name: "Tom Hanks"}) RETURN tom
             """
@@ -66,15 +66,15 @@ class TestNeo4jOperator:
             op.execute(mock.MagicMock())
         mock_hook.return_value.run.assert_called_once_with(cypher, None)
 
-    def test_neo4j_operator_both_sql_and_cypher_raises(self):
+    def test_neo4j_operator_both_sql_and_cypher_raises(self) -> None:
         with pytest.raises(ValueError, match="Cannot provide both `sql` and `cypher`"):
             Neo4jOperator(task_id="basic_neo4j", sql="a", cypher="b")
 
-    def test_neo4j_operator_missing_cypher_raises(self):
+    def test_neo4j_operator_missing_cypher_raises(self) -> None:
         with pytest.raises(ValueError, match="Parameter `cypher` is required."):
             Neo4jOperator(task_id="basic_neo4j")
 
-    def test_neo4j_operator_cypher_rendering_to_none_raises_on_execute(self):
+    def test_neo4j_operator_cypher_rendering_to_none_raises_on_execute(self) -> None:
         op = Neo4jOperator(task_id="basic_neo4j", cypher="{{ missing }}")
         op.cypher = None
 

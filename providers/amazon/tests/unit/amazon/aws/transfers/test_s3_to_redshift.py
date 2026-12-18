@@ -42,7 +42,7 @@ class TestS3ToRedshiftTransfer:
     @mock.patch("airflow.models.connection.Connection")
     @mock.patch("boto3.session.Session")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_sql.RedshiftSQLHook.run")
-    def test_execute(self, mock_run, mock_session, mock_connection, mock_hook):
+    def test_execute(self, mock_run, mock_session, mock_connection, mock_hook) -> None:
         access_key = "aws_access_key_id"
         secret_key = "aws_secret_access_key"
         mock_session.return_value = Session(access_key, secret_key)
@@ -89,7 +89,7 @@ class TestS3ToRedshiftTransfer:
     @mock.patch("airflow.models.connection.Connection")
     @mock.patch("boto3.session.Session")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_sql.RedshiftSQLHook.run")
-    def test_execute_with_column_list(self, mock_run, mock_session, mock_connection, mock_hook):
+    def test_execute_with_column_list(self, mock_run, mock_session, mock_connection, mock_hook) -> None:
         access_key = "aws_access_key_id"
         secret_key = "aws_secret_access_key"
         mock_session.return_value = Session(access_key, secret_key)
@@ -138,7 +138,7 @@ class TestS3ToRedshiftTransfer:
     @mock.patch("airflow.models.connection.Connection")
     @mock.patch("boto3.session.Session")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_sql.RedshiftSQLHook.run")
-    def test_replace(self, mock_run, mock_session, mock_connection, mock_hook):
+    def test_replace(self, mock_run, mock_session, mock_connection, mock_hook) -> None:
         access_key = "aws_access_key_id"
         secret_key = "aws_secret_access_key"
         mock_session.return_value = Session(access_key, secret_key)
@@ -190,7 +190,7 @@ class TestS3ToRedshiftTransfer:
     @mock.patch("airflow.models.connection.Connection")
     @mock.patch("boto3.session.Session")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_sql.RedshiftSQLHook.run")
-    def test_upsert(self, mock_run, mock_session, mock_connection, mock_hook):
+    def test_upsert(self, mock_run, mock_session, mock_connection, mock_hook) -> None:
         access_key = "aws_access_key_id"
         secret_key = "aws_secret_access_key"
         mock_session.return_value = Session(access_key, secret_key)
@@ -245,7 +245,7 @@ class TestS3ToRedshiftTransfer:
     @mock.patch("airflow.models.connection.Connection")
     @mock.patch("boto3.session.Session")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_sql.RedshiftSQLHook.run")
-    def test_execute_sts_token(self, mock_run, mock_session, mock_connection, mock_hook):
+    def test_execute_sts_token(self, mock_run, mock_session, mock_connection, mock_hook) -> None:
         access_key = "ASIA_aws_access_key_id"
         secret_key = "aws_secret_access_key"
         token = "aws_secret_token"
@@ -294,7 +294,7 @@ class TestS3ToRedshiftTransfer:
     @mock.patch("airflow.models.connection.Connection")
     @mock.patch("boto3.session.Session")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_sql.RedshiftSQLHook.run")
-    def test_execute_role_arn(self, mock_run, mock_session, mock_connection, mock_hook):
+    def test_execute_role_arn(self, mock_run, mock_session, mock_connection, mock_hook) -> None:
         access_key = "ASIA_aws_access_key_id"
         secret_key = "aws_secret_access_key"
         token = "aws_secret_token"
@@ -343,7 +343,7 @@ class TestS3ToRedshiftTransfer:
     @mock.patch("airflow.models.connection.Connection")
     @mock.patch("boto3.session.Session")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_sql.RedshiftSQLHook.run")
-    def test_different_region(self, mock_run, mock_session, mock_connection, mock_hook):
+    def test_different_region(self, mock_run, mock_session, mock_connection, mock_hook) -> None:
         access_key = "aws_access_key_id"
         secret_key = "aws_secret_access_key"
         extra = {"region": "eu-central-1"}
@@ -389,7 +389,7 @@ class TestS3ToRedshiftTransfer:
         assert mock_run.call_count == 1
         assert_equal_ignore_multiple_spaces(actual_copy_query, expected_copy_query)
 
-    def test_execute_unavailable_method(self):
+    def test_execute_unavailable_method(self) -> None:
         """
         Test execute unavailable method
         """
@@ -405,7 +405,7 @@ class TestS3ToRedshiftTransfer:
             ).execute({})
 
     @pytest.mark.parametrize("param", ["sql", "parameters"])
-    def test_invalid_param_in_redshift_data_api_kwargs(self, param):
+    def test_invalid_param_in_redshift_data_api_kwargs(self, param) -> None:
         """
         Test passing invalid param in RS Data API kwargs raises an error at execute time
         """

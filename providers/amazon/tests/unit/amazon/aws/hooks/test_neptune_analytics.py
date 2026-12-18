@@ -34,12 +34,12 @@ def neptune_hook() -> Generator[NeptuneAnalyticsHook, None, None]:
 
 
 class TestNeptuneAnalyticsHook:
-    def test_get_conn_returns_a_boto3_connection(self):
+    def test_get_conn_returns_a_boto3_connection(self) -> None:
         hook = NeptuneAnalyticsHook(aws_conn_id="aws_default")
         assert hook.get_conn() is not None
 
     @mock.patch.object(NeptuneAnalyticsHook, "conn")
-    def test_get_graph_endpoint_id(self, mock_conn):
+    def test_get_graph_endpoint_id(self, mock_conn) -> None:
         mock_conn.get_private_graph_endpoint.return_value = {
             "vpcEndpointId": "vpce-12345",
         }
@@ -53,7 +53,7 @@ class TestNeptuneAnalyticsHook:
         assert result == "vpce-12345"
 
     @mock.patch.object(NeptuneAnalyticsHook, "conn")
-    def test_get_graph_endpoint_id_missing_key(self, mock_conn):
+    def test_get_graph_endpoint_id_missing_key(self, mock_conn) -> None:
         mock_conn.get_private_graph_endpoint.return_value = {}
 
         hook = NeptuneAnalyticsHook(aws_conn_id="aws_default")

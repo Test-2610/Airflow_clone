@@ -38,7 +38,7 @@ IMPERSONATION_CHAIN = None
 
 class TestWorkflowExecutionSensor:
     @mock.patch(BASE_PATH.format("WorkflowsHook"))
-    def test_poke_success(self, mock_hook):
+    def test_poke_success(self, mock_hook) -> None:
         mock_hook.return_value.get_execution.return_value = mock.MagicMock(state=Execution.State.SUCCEEDED)
         op = WorkflowExecutionSensor(
             task_id="test_task",
@@ -72,7 +72,7 @@ class TestWorkflowExecutionSensor:
         assert result is True
 
     @mock.patch(BASE_PATH.format("WorkflowsHook"))
-    def test_poke_wait(self, mock_hook):
+    def test_poke_wait(self, mock_hook) -> None:
         mock_hook.return_value.get_execution.return_value = mock.MagicMock(state=Execution.State.ACTIVE)
         op = WorkflowExecutionSensor(
             task_id="test_task",
@@ -91,7 +91,7 @@ class TestWorkflowExecutionSensor:
         assert result is False
 
     @mock.patch(BASE_PATH.format("WorkflowsHook"))
-    def test_poke_failure(self, mock_hook):
+    def test_poke_failure(self, mock_hook) -> None:
         mock_hook.return_value.get_execution.return_value = mock.MagicMock(state=Execution.State.FAILED)
         op = WorkflowExecutionSensor(
             task_id="test_task",

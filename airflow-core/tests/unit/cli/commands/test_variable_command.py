@@ -130,14 +130,14 @@ class TestCliVariables:
     def teardown_method(self):
         clear_db_variables()
 
-    def test_variables_set(self):
+    def test_variables_set(self) -> None:
         """Test variable_set command"""
         variable_command.variables_set(self.parser.parse_args(["variables", "set", "foo", "bar"]))
         assert Variable.get("foo") is not None
         with pytest.raises(KeyError):
             Variable.get("foo1")
 
-    def test_variables_set_with_description(self):
+    def test_variables_set_with_description(self) -> None:
         """Test variable_set command with optional description argument"""
         expected_var_desc = "foo_bar_description"
         var_key = "foo"
@@ -153,25 +153,25 @@ class TestCliVariables:
         with pytest.raises(KeyError):
             Variable.get("foo1")
 
-    def test_variables_get(self, stdout_capture):
+    def test_variables_get(self, stdout_capture) -> None:
         Variable.set("foo", {"foo": "bar"}, serialize_json=True)
 
         with stdout_capture as stdout:
             variable_command.variables_get(self.parser.parse_args(["variables", "get", "foo"]))
             assert stdout.getvalue() == '{\n  "foo": "bar"\n}\n'
 
-    def test_get_variable_default_value(self, stdout_capture):
+    def test_get_variable_default_value(self, stdout_capture) -> None:
         with stdout_capture as stdout:
             variable_command.variables_get(
                 self.parser.parse_args(["variables", "get", "baz", "--default", "bar"])
             )
             assert stdout.getvalue() == "bar\n"
 
-    def test_get_variable_missing_variable(self):
+    def test_get_variable_missing_variable(self) -> None:
         with pytest.raises(SystemExit):
             variable_command.variables_get(self.parser.parse_args(["variables", "get", "no-existing-VAR"]))
 
-    def test_variables_set_different_types(self):
+    def test_variables_set_different_types(self) -> None:
         """Test storage of various data types"""
         # Set a dict
         variable_command.variables_set(
@@ -230,12 +230,12 @@ class TestCliVariables:
 
         os.remove("variables_types.json")
 
-    def test_variables_list(self):
+    def test_variables_list(self) -> None:
         """Test variable_list command"""
         # Test command is received
         variable_command.variables_list(self.parser.parse_args(["variables", "list"]))
 
-    def test_variables_list_show_values(self):
+    def test_variables_list_show_values(self) -> None:
         """Test variables list with --show-values flag shows actual values."""
         # Create test variables
         Variable.set("test_key1", "test_value1")
@@ -253,7 +253,7 @@ class TestCliVariables:
         assert "test_value1" in key_value_map["test_key1"]
         assert "test_value2" in key_value_map["test_key2"]
 
-    def test_variables_list_hide_sensitive(self):
+    def test_variables_list_hide_sensitive(self) -> None:
         """Test variables list with --hide-sensitive masks all values."""
         # Create test variables
         Variable.set("test_key1", "test_value1")
@@ -273,13 +273,13 @@ class TestCliVariables:
             if "test_key" in item["key"]:
                 assert item["val"] == "***"
 
-    def test_variables_list_hide_sensitive_without_show_values_fails(self):
+    def test_variables_list_hide_sensitive_without_show_values_fails(self) -> None:
         """--hide-sensitive without --show-values should fail."""
         args = self.parser.parse_args(["variables", "list", "--hide-sensitive"])
         with pytest.raises(SystemExit, match="--hide-sensitive can only be used with --show-values"):
             variable_command.variables_list(args)
 
-    def test_variables_list_default_hides_values(self):
+    def test_variables_list_default_hides_values(self) -> None:
         """By default, variables list should only show keys, not values."""
         Variable.set("test_key1", "test_value1")
         Variable.set("test_key2", "test_value2")
@@ -295,7 +295,7 @@ class TestCliVariables:
             if "test_key" in item["key"]:
                 assert "val" not in item
 
-    def test_variables_list_edge_cases(self):
+    def test_variables_list_edge_cases(self) -> None:
         """Test variables list with None and empty values."""
         Variable.set("empty_var", "")
         Variable.set("none_var", None)
@@ -325,7 +325,7 @@ class TestCliVariables:
             if item["key"] in ["empty_var", "none_var", "normal_var"]:
                 assert item["val"] == "***"
 
-    def test_variables_list_warns_about_env_var_variables(self, monkeypatch):
+    def test_variables_list_warns_about_env_var_variables(self, monkeypatch) -> None:
         """An `AIRFLOW_VAR_*` environment variable should trigger a stderr warning."""
         monkeypatch.setenv("AIRFLOW_VAR_MY_HIDDEN_VAR", "hidden_value")
         args = self.parser.parse_args(["variables", "list", "--output", "json"])
@@ -335,7 +335,7 @@ class TestCliVariables:
         assert "AIRFLOW_VAR_" in stderr
         assert "metadata database" in stderr
 
-    def test_variables_list_does_not_warn_by_default(self, monkeypatch):
+    def test_variables_list_does_not_warn_by_default(self, monkeypatch) -> None:
         """With no env-var variables or secrets backend configured, no warning is printed."""
         for key in list(os.environ):
             if key.startswith("AIRFLOW_VAR_"):
@@ -349,7 +349,7 @@ class TestCliVariables:
             stderr = stderr_io.getvalue()
         assert stderr == ""
 
-    def test_variables_delete(self):
+    def test_variables_delete(self) -> None:
         """Test variable_delete command"""
         variable_command.variables_set(self.parser.parse_args(["variables", "set", "foo", "bar"]))
         variable_command.variables_delete(self.parser.parse_args(["variables", "delete", "foo"]))
@@ -365,7 +365,7 @@ class TestCliVariables:
             "variables.xml",  # Unsupported .xml extension
         ],
     )
-    def test_variables_import_unsupported_format(self, tmp_path, filename):
+    def test_variables_import_unsupported_format(self, tmp_path, filename) -> None:
         """Test variables_import command with unsupported file formats"""
         # Use devnull directly or create a file with unsupported extension
         if filename == os.devnull:
@@ -381,7 +381,7 @@ class TestCliVariables:
                     self.parser.parse_args(["variables", "import", file_path]), session=session
                 )
 
-    def test_variables_export(self):
+    def test_variables_export(self) -> None:
         """Test variables_export command"""
         variable_command.variables_export(self.parser.parse_args(["variables", "export", os.devnull]))
 
@@ -401,7 +401,7 @@ class TestCliVariables:
             pytest.param('"hello"', '"hello"', id="json_string"),
         ],
     )
-    def test_variables_export_survives_reimport(self, tmp_path, stored_value, expected_export):
+    def test_variables_export_survives_reimport(self, tmp_path, stored_value, expected_export) -> None:
         """Values that collide with the export format must round-trip through export/import."""
         path = tmp_path / "variables.json"
         variable_command.variables_set(self.parser.parse_args(["variables", "set", "k", stored_value]))
@@ -419,7 +419,7 @@ class TestCliVariables:
         with create_session() as session:
             assert session.scalar(select(Variable.description).where(Variable.key == "k")) is None
 
-    def test_variables_isolation(self, tmp_path):
+    def test_variables_isolation(self, tmp_path) -> None:
         """Test isolation of variables"""
         path1 = tmp_path / "testfile1.json"
         path2 = tmp_path / "testfile2.json"
@@ -445,7 +445,7 @@ class TestCliVariables:
 
         assert path1.read_text() == path2.read_text()
 
-    def test_variables_import_and_export_with_description(self, tmp_path):
+    def test_variables_import_and_export_with_description(self, tmp_path) -> None:
         """Test variables_import with file-description parameter"""
         variables_types_file = tmp_path / "variables_types.json"
         variable_command.variables_set(
@@ -491,7 +491,7 @@ class TestCliVariables:
             assert session.scalar(select(Variable.description).where(Variable.key == "foo1")) == "12"
 
     @pytest.mark.parametrize("format", ["json", "yaml", "yml"])
-    def test_variables_import_formats(self, create_variable_file, simple_variable_data, format):
+    def test_variables_import_formats(self, create_variable_file, simple_variable_data, format) -> None:
         """Test variables_import with different formats (JSON, YAML, YML)"""
         file = create_variable_file(simple_variable_data, format=format)
 
@@ -564,7 +564,7 @@ class TestCliVariables:
                 == "Falsy value description"
             )
 
-    def test_variables_import_env(self, create_variable_file, env_variable_data):
+    def test_variables_import_env(self, create_variable_file, env_variable_data) -> None:
         """Test variables_import with ENV format"""
         env_file = create_variable_file(env_variable_data, format="env")
 
@@ -625,7 +625,7 @@ class TestCliVariables:
                     session=session,
                 )
 
-    def test_variables_import_env_action_on_existing(self, tmp_path):
+    def test_variables_import_env_action_on_existing(self, tmp_path) -> None:
         """Test variables_import ENV with action_on_existing_key parameter"""
         env_file = tmp_path / "variables_update.env"
         env_content = """EXISTING_VAR=updated_value
@@ -669,7 +669,7 @@ NEW_VAR=fresh_value"""
             ("env", "INVALID_LINE_NO_EQUALS", "Invalid line format"),
         ],
     )
-    def test_variables_import_invalid_format(self, tmp_path, format, invalid_content, error_pattern):
+    def test_variables_import_invalid_format(self, tmp_path, format, invalid_content, error_pattern) -> None:
         """Test variables_import with invalid format files"""
         invalid_file = tmp_path / f"invalid.{format}"
         invalid_file.write_text(invalid_content)

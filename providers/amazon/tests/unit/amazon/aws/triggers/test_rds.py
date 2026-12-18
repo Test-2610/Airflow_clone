@@ -25,7 +25,7 @@ from airflow.providers.amazon.aws.triggers.rds import (
 
 
 class TestRdsDbAvailableTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         db_identifier = "test_db_identifier"
         waiter_delay = 30
         waiter_max_attempts = 60
@@ -57,7 +57,7 @@ class TestRdsDbAvailableTrigger:
 
 
 class TestRdsDbDeletedTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         db_identifier = "test_db_identifier"
         waiter_delay = 30
         waiter_max_attempts = 60
@@ -90,7 +90,7 @@ class TestRdsDbDeletedTrigger:
 
 
 class TestRdsDbStoppedTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         db_identifier = "test_db_identifier"
         waiter_delay = 30
         waiter_max_attempts = 60
@@ -123,7 +123,7 @@ class TestRdsDbStoppedTrigger:
 
 
 class TestRdsIntegrationResyncedTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         trigger = RdsIntegrationResyncedTrigger(
             integration_arn="integration-arn",
             waiter_delay=7,

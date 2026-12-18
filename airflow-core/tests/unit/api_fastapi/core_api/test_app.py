@@ -65,7 +65,7 @@ def _get_all_api_routes(app):
 
 
 class TestStreamingEndpointSessionScope:
-    def test_no_streaming_endpoint_uses_function_scoped_depends(self):
+    def test_no_streaming_endpoint_uses_function_scoped_depends(self) -> None:
         """Streaming endpoints must not use function-scoped generator dependencies.
 
         FastAPI's ``function_stack`` (used for ``scope="function"`` dependencies)
@@ -150,7 +150,7 @@ class TestRouterLevelDefaultDeny:
     router-level Depends(get_user) is the defense-in-depth backstop.
     """
 
-    def test_authenticated_router_carries_get_user_dependency(self):
+    def test_authenticated_router_carries_get_user_dependency(self) -> None:
         assert any(
             getattr(dep, "dependency", None) is get_user for dep in authenticated_router.dependencies
         ), (
@@ -159,7 +159,7 @@ class TestRouterLevelDefaultDeny:
             "default-denies unauthenticated requests."
         )
 
-    def test_ui_router_carries_get_user_dependency(self):
+    def test_ui_router_carries_get_user_dependency(self) -> None:
         assert any(getattr(dep, "dependency", None) is get_user for dep in ui_router.dependencies), (
             "ui_router must declare Depends(get_user) at the router level so every UI endpoint "
             "default-denies unauthenticated requests."
@@ -167,7 +167,7 @@ class TestRouterLevelDefaultDeny:
 
 
 class TestCorsMiddlewareConfig:
-    def test_init_config_enables_credentialed_cors_for_explicit_origins(self):
+    def test_init_config_enables_credentialed_cors_for_explicit_origins(self) -> None:
         with conf_vars({("api", "access_control_allow_origins"): "https://example.com"}):
             app = FastAPI()
             init_config(app)
@@ -181,7 +181,7 @@ class TestCorsMiddlewareConfig:
         "origins",
         ["*", "https://example.com,*", "*,https://example.com"],
     )
-    def test_init_config_rejects_wildcard_origin(self, origins):
+    def test_init_config_rejects_wildcard_origin(self, origins) -> None:
         """Wildcard origin is incompatible with credentialed CORS; reject it at startup.
 
         Browsers refuse any response that combines ``Access-Control-Allow-Origin: *`` with
@@ -225,7 +225,7 @@ class TestUiTranslationViews:
             init_ui_translation_views(app, dev_mode=False, dist_directory=tmp_path)
         return TestClient(app)
 
-    def test_languages_manifest_lists_plugin_languages_sorted(self, tmp_path):
+    def test_languages_manifest_lists_plugin_languages_sorted(self, tmp_path) -> None:
         class TranslationPlugin(AirflowPlugin):
             name = "translations"
             ui_translations = [{"eo": {"common": {"greeting": "Saluton"}}, "en": {"common": {"a": "A"}}}]
@@ -235,7 +235,7 @@ class TestUiTranslationViews:
         assert response.status_code == 200
         assert response.json() == {"languages": ["en", "eo"]}
 
-    def test_no_locale_route_without_plugin_translations(self, tmp_path):
+    def test_no_locale_route_without_plugin_translations(self, tmp_path) -> None:
         client = self._client([], tmp_path)
 
         assert client.get("/static/i18n/languages.json").json() == {"languages": []}
@@ -243,7 +243,7 @@ class TestUiTranslationViews:
         # keep being served straight from the static mount.
         assert client.get("/static/i18n/locales/en/common.json").status_code == 404
 
-    def test_override_is_deep_merged_over_the_bundled_file(self, tmp_path):
+    def test_override_is_deep_merged_over_the_bundled_file(self, tmp_path) -> None:
         (tmp_path / "i18n/locales/en").mkdir(parents=True)
         (tmp_path / "i18n/locales/en/common.json").write_text(
             json.dumps({"a": "base", "nested": {"x": "bx", "deep": {"p": "bp", "q": "bq"}}}),
@@ -260,7 +260,7 @@ class TestUiTranslationViews:
         assert response.status_code == 200
         assert response.json() == {"a": "override", "nested": {"x": "bx", "deep": {"p": "bp", "q": "oq"}}}
 
-    def test_only_the_overridden_namespace_is_intercepted(self, tmp_path):
+    def test_only_the_overridden_namespace_is_intercepted(self, tmp_path) -> None:
         # A bundled language override must not intercept its other namespaces; those keep being
         # served from the static mount (here, the bare app has none, so they simply 404).
         (tmp_path / "i18n/locales/en").mkdir(parents=True)
@@ -275,7 +275,7 @@ class TestUiTranslationViews:
         assert client.get("/static/i18n/locales/en/common.json").json() == {"a": "override"}
         assert client.get("/static/i18n/locales/en/dags.json").status_code == 404
 
-    def test_new_language_without_a_bundled_file_serves_its_translations(self, tmp_path):
+    def test_new_language_without_a_bundled_file_serves_its_translations(self, tmp_path) -> None:
         class TranslationPlugin(AirflowPlugin):
             name = "translations"
             ui_translations = [{"eo": {"common": {"greeting": "Saluton"}}}]
@@ -287,7 +287,7 @@ class TestUiTranslationViews:
         # back to English rather than receiving a 404.
         assert client.get("/static/i18n/locales/eo/dags.json").json() == {}
 
-    def test_invalid_namespace_segment_is_rejected(self, tmp_path):
+    def test_invalid_namespace_segment_is_rejected(self, tmp_path) -> None:
         class TranslationPlugin(AirflowPlugin):
             name = "translations"
             ui_translations = [{"eo": {"common": {"greeting": "Saluton"}}}]
@@ -297,7 +297,7 @@ class TestUiTranslationViews:
 
         assert response.status_code == 404
 
-    def test_unreadable_bundled_file_falls_back_to_the_plugin_translations(self, tmp_path):
+    def test_unreadable_bundled_file_falls_back_to_the_plugin_translations(self, tmp_path) -> None:
         (tmp_path / "i18n/locales/en").mkdir(parents=True)
         (tmp_path / "i18n/locales/en/common.json").write_text("{ not valid json", encoding="utf-8")
 
@@ -310,7 +310,7 @@ class TestUiTranslationViews:
         assert response.status_code == 200
         assert response.json() == {"a": "override"}
 
-    def test_locale_response_supports_conditional_get(self, tmp_path):
+    def test_locale_response_supports_conditional_get(self, tmp_path) -> None:
         class TranslationPlugin(AirflowPlugin):
             name = "translations"
             ui_translations = [{"eo": {"common": {"greeting": "Saluton"}}}]
@@ -324,7 +324,7 @@ class TestUiTranslationViews:
         revalidated = client.get("/static/i18n/locales/eo/common.json", headers={"If-None-Match": etag})
         assert revalidated.status_code == 304
 
-    def test_manifest_asks_the_browser_to_revalidate(self, tmp_path):
+    def test_manifest_asks_the_browser_to_revalidate(self, tmp_path) -> None:
         class TranslationPlugin(AirflowPlugin):
             name = "translations"
             ui_translations = [{"eo": {"common": {"greeting": "Saluton"}}}]
@@ -335,7 +335,7 @@ class TestUiTranslationViews:
 
 
 class TestBaseReactAppPreload:
-    def test_lists_only_global_base_react_apps(self):
+    def test_lists_only_global_base_react_apps(self) -> None:
         class BasePlugin(AirflowPlugin):
             name = "base_plugin"
             react_apps = [
@@ -366,7 +366,7 @@ class TestBaseReactAppPreload:
 
         return TestClient(app).get("/").text
 
-    def test_lists_nothing_without_base_react_apps(self):
+    def test_lists_nothing_without_base_react_apps(self) -> None:
         class NavPlugin(AirflowPlugin):
             name = "nav_plugin"
             react_apps = [{"name": "Page", "bundle_url": "/page/main.js", "destination": "nav"}]
@@ -375,7 +375,7 @@ class TestBaseReactAppPreload:
             assert base_react_app_bundle_urls() == []
 
     @pytest.mark.parametrize("template", ["index.html", "dev/index.html"])
-    def test_index_preloads_each_bundle_after_the_base_tag(self, template):
+    def test_index_preloads_each_bundle_after_the_base_tag(self, template) -> None:
         html = self._render(template, ["/bar/main.js?a=1&b=2", "https://cdn.example.com/x.js"])
 
         assert '<link rel="modulepreload" href="/bar/main.js?a=1&amp;b=2" />' in html
@@ -383,17 +383,17 @@ class TestBaseReactAppPreload:
         assert html.index("<base ") < html.index('rel="modulepreload"')
 
     @pytest.mark.parametrize("template", ["index.html", "dev/index.html"])
-    def test_index_has_no_preload_without_base_bundles(self, template):
+    def test_index_has_no_preload_without_base_bundles(self, template) -> None:
         assert "modulepreload" not in self._render(template, [])
 
-    def test_index_escapes_a_bundle_url(self):
+    def test_index_escapes_a_bundle_url(self) -> None:
         html = self._render("index.html", ['/x.js" onload="alert(1)'])
 
         assert 'onload="alert(1)"' not in html
 
 
 class TestWebappAuthentication:
-    def test_unauthenticated_page_redirects_before_serving_ui(self, unauthenticated_test_client):
+    def test_unauthenticated_page_redirects_before_serving_ui(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(
             "/dags/example?state=running",
             headers={"Accept": "text/html"},
@@ -406,7 +406,7 @@ class TestWebappAuthentication:
         assert location.path == "/api/v2/auth/login"
         assert parse_qs(location.query) == {"next": ["/dags/example?state=running"]}
 
-    def test_invalid_session_redirect_clears_cookie(self, unauthenticated_test_client):
+    def test_invalid_session_redirect_clears_cookie(self, unauthenticated_test_client) -> None:
         unauthenticated_test_client.cookies.set(COOKIE_NAME_JWT_TOKEN, "invalid-token")
 
         response = unauthenticated_test_client.get(
@@ -427,7 +427,7 @@ class TestWebappAuthentication:
         autospec=True,
         return_value=HTMLResponse("<html></html>"),
     )
-    def test_authenticated_page_serves_ui(self, mock_template_response, test_client):
+    def test_authenticated_page_serves_ui(self, mock_template_response, test_client) -> None:
         response = test_client.get("/dags/example", headers={"Accept": "text/html"})
 
         assert response.status_code == 200
@@ -450,7 +450,7 @@ class TestWebappAuthentication:
         assert response.status_code == 200
         mock_template_response.assert_called_once()
 
-    def test_redirect_preserves_root_path_once(self):
+    def test_redirect_preserves_root_path_once(self) -> None:
         app = FastAPI(root_path="/airflow")
         app.dependency_overrides[get_optional_user] = lambda: None
         init_views(app)
@@ -488,7 +488,7 @@ class TestWebappAuthentication:
 
 class TestMiddlewareInitialisation:
     @patch("airflow.api_fastapi.app.get_auth_manager")
-    def test_jwt_refresh_middleware_init(self, mock_get_auth_manager):
+    def test_jwt_refresh_middleware_init(self, mock_get_auth_manager) -> None:
         app = FastAPI()
         auth_manager = MagicMock(spec=BaseAuthManager)
         mock_jwt_middleware = Mock()
@@ -500,7 +500,7 @@ class TestMiddlewareInitialisation:
         assert [m.cls for m in app.user_middleware] == [GZipMiddleware, mock_jwt_middleware]
 
     @patch("airflow.api_fastapi.app.get_auth_manager")
-    def test_no_jwt_refresh_middleware_init(self, mock_get_auth_manager):
+    def test_no_jwt_refresh_middleware_init(self, mock_get_auth_manager) -> None:
         app = FastAPI()
         auth_manager = MagicMock(spec=BaseAuthManager)
         auth_manager.get_jwt_refresh_middleware.return_value = []

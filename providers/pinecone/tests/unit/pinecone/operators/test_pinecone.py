@@ -43,7 +43,7 @@ def dummy_dag():
 
 
 class TestPineconeVectorIngestOperator:
-    def test_vector_ingest_operator_execution(self, dummy_dag):
+    def test_vector_ingest_operator_execution(self, dummy_dag) -> None:
         """
         Test the execution of the PineconeVectorIngestOperator.
         Ensures that the upsert method on the hook is correctly called.
@@ -71,7 +71,7 @@ class TestPineconeVectorIngestOperator:
                 batch_size=None,
             )
 
-    def test_vector_ingest_operator_with_extra_args(self, dummy_dag):
+    def test_vector_ingest_operator_with_extra_args(self, dummy_dag) -> None:
         """
         Test the execution of the PineconeVectorIngestOperator with additional parameters.
         """

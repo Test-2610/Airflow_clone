@@ -23,7 +23,7 @@ from chart_utils.helm_template_generator import render_chart
 class TestLogsPersistentVolumeClaim:
     """Tests logs PVC."""
 
-    def test_should_not_generate_a_document_if_persistence_is_disabled(self):
+    def test_should_not_generate_a_document_if_persistence_is_disabled(self) -> None:
         docs = render_chart(
             values={"logs": {"persistence": {"enabled": False}}},
             show_only=["templates/logs-persistent-volume-claim.yaml"],
@@ -31,7 +31,7 @@ class TestLogsPersistentVolumeClaim:
 
         assert len(docs) == 0
 
-    def test_should_not_generate_a_document_when_using_an_existing_claim(self):
+    def test_should_not_generate_a_document_when_using_an_existing_claim(self) -> None:
         docs = render_chart(
             values={"logs": {"persistence": {"enabled": True, "existingClaim": "test-claim"}}},
             show_only=["templates/logs-persistent-volume-claim.yaml"],
@@ -47,7 +47,7 @@ class TestLogsPersistentVolumeClaim:
 
         assert len(docs) == 1
 
-    def test_should_set_pvc_details_correctly(self):
+    def test_should_set_pvc_details_correctly(self) -> None:
         docs = render_chart(
             values={
                 "logs": {
@@ -68,7 +68,7 @@ class TestLogsPersistentVolumeClaim:
             "storageClassName": "MyStorageClass",
         }
 
-    def test_logs_persistent_volume_claim_template_storage_class_name(self):
+    def test_logs_persistent_volume_claim_template_storage_class_name(self) -> None:
         docs = render_chart(
             values={
                 "logs": {

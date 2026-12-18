@@ -60,7 +60,7 @@ class TestVariables:
             ),
         ],
     )
-    def test_var_get(self, deserialize_json, value, expected_value, mock_supervisor_comms):
+    def test_var_get(self, deserialize_json, value, expected_value, mock_supervisor_comms) -> None:
         var_result = VariableResult(key="my_key", value=value)
         mock_supervisor_comms.send.return_value = var_result
 
@@ -87,7 +87,7 @@ class TestVariables:
             ),
         ],
     )
-    def test_var_set(self, key, value, description, serialize_json, mock_supervisor_comms):
+    def test_var_set(self, key, value, description, serialize_json, mock_supervisor_comms) -> None:
         Variable.set(key=key, value=value, description=description, serialize_json=serialize_json)
 
         expected_value = value
@@ -100,7 +100,7 @@ class TestVariables:
             ),
         )
 
-    def test_var_set_none_warns_and_stores_none_string(self, mock_supervisor_comms):
+    def test_var_set_none_warns_and_stores_none_string(self, mock_supervisor_comms) -> None:
         with pytest.warns(
             DeprecatedVariableNoneValueWarning, match="Setting a Variable to None is deprecated"
         ) as record:
@@ -112,7 +112,7 @@ class TestVariables:
             msg=PutVariable(key="key", value="None", description=None),
         )
 
-    def test_var_set_none_with_serialize_json_does_not_warn(self, mock_supervisor_comms):
+    def test_var_set_none_with_serialize_json_does_not_warn(self, mock_supervisor_comms) -> None:
         with warnings.catch_warnings():
             warnings.simplefilter("error", DeprecatedVariableNoneValueWarning)
             Variable.set(key="key", value=None, serialize_json=True)
@@ -121,7 +121,7 @@ class TestVariables:
             msg=PutVariable(key="key", value="null", description=None),
         )
 
-    def test_var_delete(self, mock_supervisor_comms):
+    def test_var_delete(self, mock_supervisor_comms) -> None:
         Variable.delete(key="my_key")
 
         mock_supervisor_comms.send.assert_called_once_with(msg=DeleteVariable(key="my_key"))
@@ -148,7 +148,7 @@ class TestVariableKeys:
             ),
         ],
     )
-    def test_keys(self, prefix, keys, mock_supervisor_comms):
+    def test_keys(self, prefix, keys, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = VariableKeysResult(keys=keys, total_entries=len(keys))
 
         results = Variable.keys(prefix=prefix)
@@ -163,7 +163,7 @@ class TestVariableKeys:
         )
         assert materialized == keys
 
-    def test_keys_cached_after_first_access(self, mock_supervisor_comms):
+    def test_keys_cached_after_first_access(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = VariableKeysResult(keys=["a", "b"], total_entries=2)
 
         results = Variable.keys(prefix="x_")
@@ -177,7 +177,7 @@ class TestVariableKeys:
             msg=GetVariableKeys(prefix="x_", limit=1000, offset=0)
         )
 
-    def test_keys_paginates_when_results_exceed_page_size(self, mock_supervisor_comms):
+    def test_keys_paginates_when_results_exceed_page_size(self, mock_supervisor_comms) -> None:
         # Simulate two full pages followed by a short page (signals end).
         page1 = [f"k{i}" for i in range(_VARIABLE_KEYS_PAGE_SIZE)]
         page2 = [f"k{i}" for i in range(_VARIABLE_KEYS_PAGE_SIZE, _VARIABLE_KEYS_PAGE_SIZE * 2)]
@@ -205,7 +205,7 @@ class TestVariableKeys:
             )
         )
 
-    def test_keys_raises_on_error_response(self, mock_supervisor_comms):
+    def test_keys_raises_on_error_response(self, mock_supervisor_comms) -> None:
 
         mock_supervisor_comms.send.return_value = ErrorResponse(
             error=ErrorType.GENERIC_ERROR, detail={"message": "boom"}
@@ -216,7 +216,7 @@ class TestVariableKeys:
         with pytest.raises(AirflowRuntimeError):
             list(results)
 
-    def test_keys_raises_on_unexpected_response_type(self, mock_supervisor_comms):
+    def test_keys_raises_on_unexpected_response_type(self, mock_supervisor_comms) -> None:
         # Mimic a transport / version-mismatch response that isn't VariableKeysResult.
         mock_supervisor_comms.send.return_value = VariableResult(key="x", value="y")
 
@@ -240,7 +240,7 @@ class TestAsyncVariables:
             ),
         ],
     )
-    async def test_avar_get(self, deserialize_json, value, expected_value, mock_supervisor_comms):
+    async def test_avar_get(self, deserialize_json, value, expected_value, mock_supervisor_comms) -> None:
         mock_supervisor_comms.asend.return_value = VariableResult(key="my_key", value=value)
 
         var = await Variable.aget(key="my_key", deserialize_json=deserialize_json)
@@ -261,7 +261,7 @@ class TestAsyncVariables:
         mock_amask_secret.assert_awaited_once_with("default_value", name="my_key")
 
     @pytest.mark.asyncio
-    async def test_avar_get_raises_when_not_found_without_default(self, mock_supervisor_comms):
+    async def test_avar_get_raises_when_not_found_without_default(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.asend.return_value = ErrorResponse(
             error=ErrorType.VARIABLE_NOT_FOUND, detail={"message": "Variable my_key not found"}
         )
@@ -285,7 +285,7 @@ class TestAsyncVariables:
             ),
         ],
     )
-    async def test_avar_set(self, key, value, description, serialize_json, mock_supervisor_comms):
+    async def test_avar_set(self, key, value, description, serialize_json, mock_supervisor_comms) -> None:
         mock_supervisor_comms.asend.return_value = None
 
         await Variable.aset(key=key, value=value, description=description, serialize_json=serialize_json)
@@ -299,7 +299,7 @@ class TestAsyncVariables:
         )
 
     @pytest.mark.asyncio
-    async def test_avar_set_none_warns_and_stores_none_string(self, mock_supervisor_comms):
+    async def test_avar_set_none_warns_and_stores_none_string(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.asend.return_value = None
 
         with pytest.warns(
@@ -314,7 +314,7 @@ class TestAsyncVariables:
         )
 
     @pytest.mark.asyncio
-    async def test_avar_delete(self, mock_supervisor_comms):
+    async def test_avar_delete(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.asend.return_value = None
 
         await Variable.adelete(key="my_key")
@@ -332,7 +332,7 @@ class TestAsyncVariableKeys:
             pytest.param("nonexistent_", [], id="empty-result"),
         ],
     )
-    async def test_akeys(self, prefix, keys, mock_supervisor_comms):
+    async def test_akeys(self, prefix, keys, mock_supervisor_comms) -> None:
         mock_supervisor_comms.asend.return_value = VariableKeysResult(keys=keys, total_entries=len(keys))
 
         results = await Variable.akeys(prefix=prefix)
@@ -343,7 +343,7 @@ class TestAsyncVariableKeys:
         assert list(results) == keys
 
     @pytest.mark.asyncio
-    async def test_akeys_paginates_when_results_exceed_page_size(self, mock_supervisor_comms):
+    async def test_akeys_paginates_when_results_exceed_page_size(self, mock_supervisor_comms) -> None:
         page1 = [f"k{i}" for i in range(_VARIABLE_KEYS_PAGE_SIZE)]
         page2 = [f"k{i}" for i in range(_VARIABLE_KEYS_PAGE_SIZE, _VARIABLE_KEYS_PAGE_SIZE * 2)]
         page3 = ["last_key"]
@@ -360,7 +360,7 @@ class TestAsyncVariableKeys:
         assert mock_supervisor_comms.asend.call_count == 3
 
     @pytest.mark.asyncio
-    async def test_akeys_raises_on_error_response(self, mock_supervisor_comms):
+    async def test_akeys_raises_on_error_response(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.asend.return_value = ErrorResponse(
             error=ErrorType.GENERIC_ERROR, detail={"message": "boom"}
         )
@@ -369,7 +369,7 @@ class TestAsyncVariableKeys:
             await Variable.akeys(prefix="x_")
 
     @pytest.mark.asyncio
-    async def test_akeys_raises_on_unexpected_response_type(self, mock_supervisor_comms):
+    async def test_akeys_raises_on_unexpected_response_type(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.asend.return_value = VariableResult(key="x", value="y")
 
         with pytest.raises(TypeError, match="Unexpected response type"):
@@ -377,7 +377,7 @@ class TestAsyncVariableKeys:
 
 
 class TestVariableFromSecrets:
-    def test_var_get_from_secrets_found(self, mock_supervisor_comms, tmp_path):
+    def test_var_get_from_secrets_found(self, mock_supervisor_comms, tmp_path) -> None:
         """Tests getting a variable from secrets backend."""
         path = tmp_path / "var.env"
         path.write_text("VAR_A=some_value")
@@ -395,7 +395,7 @@ class TestVariableFromSecrets:
             assert retrieved_var is not None
             assert retrieved_var == "some_value"
 
-    def test_var_get_from_secrets_found_with_deserialize(self, mock_supervisor_comms, tmp_path):
+    def test_var_get_from_secrets_found_with_deserialize(self, mock_supervisor_comms, tmp_path) -> None:
         """Tests getting a variable from secrets backend when deserialize_json is provided."""
         path = tmp_path / "var.json"
         dict_data = {"num1": 23, "num2": 42}
@@ -440,7 +440,7 @@ class TestVariableFromSecrets:
             mock_mask_secret.assert_called_with("super-secret", "secret")
 
     @mock.patch("airflow.secrets.environment_variables.EnvironmentVariablesBackend.get_variable")
-    def test_get_variable_env_var(self, mock_env_get, mock_supervisor_comms):
+    def test_get_variable_env_var(self, mock_env_get, mock_supervisor_comms) -> None:
         """Tests getting a variable from environment variable."""
         mock_env_get.return_value = "fake_value"
         Variable.get(key="fake_var_key")

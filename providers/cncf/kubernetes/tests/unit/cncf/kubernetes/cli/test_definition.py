@@ -52,12 +52,12 @@ class TestKubernetesCliDefinition:
                 cli_parser.get_parser.cache_clear()
                 self.arg_parser = cli_parser.get_parser()
 
-    def test_kubernetes_cli_commands_count(self):
+    def test_kubernetes_cli_commands_count(self) -> None:
         """Test that get_kubernetes_cli_commands returns exactly 1 GroupCommand."""
         commands = get_kubernetes_cli_commands()
         assert len(commands) == 1
 
-    def test_kubernetes_commands_count(self):
+    def test_kubernetes_commands_count(self) -> None:
         """Test that KUBERNETES_COMMANDS contains all 2 subcommands."""
         assert len(KUBERNETES_COMMANDS) == 2
 
@@ -68,7 +68,7 @@ class TestKubernetesCliDefinition:
             "generate-dag-yaml",
         ],
     )
-    def test_kubernetes_subcommands_defined(self, command):
+    def test_kubernetes_subcommands_defined(self, command) -> None:
         """Test that all kubernetes subcommands are properly defined."""
         params = ["kubernetes", command, "--help"]
         with pytest.raises(SystemExit) as exc_info:
@@ -76,7 +76,7 @@ class TestKubernetesCliDefinition:
         # --help exits with code 0
         assert exc_info.value.code == 0
 
-    def test_cleanup_pods_command_args(self):
+    def test_cleanup_pods_command_args(self) -> None:
         """Test cleanup-pods command with various arguments."""
         params = [
             "kubernetes",
@@ -92,7 +92,7 @@ class TestKubernetesCliDefinition:
         assert args.min_pending_minutes == 60
         assert args.verbose is True
 
-    def test_cleanup_pods_command_default_args(self):
+    def test_cleanup_pods_command_default_args(self) -> None:
         """Test cleanup-pods command with default arguments."""
         params = ["kubernetes", "cleanup-pods"]
         args = self.arg_parser.parse_args(params)
@@ -101,7 +101,7 @@ class TestKubernetesCliDefinition:
         assert args.min_pending_minutes == 30
         assert args.verbose is False
 
-    def test_generate_dag_yaml_command_args(self):
+    def test_generate_dag_yaml_command_args(self) -> None:
         """Test generate-dag-yaml command with various arguments."""
         if AIRFLOW_V_3_0_PLUS:
             params = [

@@ -28,7 +28,7 @@ pytestmark = pytest.mark.db_test
 
 
 class TestGetAssetByName:
-    def test_get_asset_by_name(self, client, session):
+    def test_get_asset_by_name(self, client, session) -> None:
         asset = AssetModel(
             id=1,
             name="test_get_asset_by_name",
@@ -60,7 +60,7 @@ class TestGetAssetByName:
         session.delete(asset_active)
         session.commit()
 
-    def test_asset_name_not_found(self, client):
+    def test_asset_name_not_found(self, client) -> None:
         response = client.get("/execution/assets/by-name", params={"name": "non_existent"})
 
         assert response.status_code == 404
@@ -73,7 +73,7 @@ class TestGetAssetByName:
 
 
 class TestGetAssetByUri:
-    def test_get_asset_by_uri(self, client, session):
+    def test_get_asset_by_uri(self, client, session) -> None:
         asset = AssetModel(
             name="test_get_asset_by_uri",
             uri="s3://bucket/key",
@@ -101,7 +101,7 @@ class TestGetAssetByUri:
         session.delete(asset_active)
         session.commit()
 
-    def test_asset_uri_not_found(self, client):
+    def test_asset_uri_not_found(self, client) -> None:
         response = client.get("/execution/assets/by-uri", params={"uri": "non_existent"})
 
         assert response.status_code == 404

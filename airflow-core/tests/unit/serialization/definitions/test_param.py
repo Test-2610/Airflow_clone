@@ -25,7 +25,7 @@ from airflow.serialization.definitions.param import SerializedParam
 
 
 class TestSerializedParam:
-    def test_resolve_no_schema(self):
+    def test_resolve_no_schema(self) -> None:
         """Test resolve when no schema is provided."""
         assert SerializedParam(default=42).resolve() == 42
 
@@ -43,7 +43,7 @@ class TestSerializedParam:
             pytest.param("PT1.5H", id="fractional-hours-dot"),
         ],
     )
-    def test_string_duration_format(self, duration):
+    def test_string_duration_format(self, duration) -> None:
         """Test valid ISO 8601 duration strings."""
         assert SerializedParam(duration, type="string", format="duration").resolve(raises=True) == duration
 
@@ -57,13 +57,13 @@ class TestSerializedParam:
             pytest.param("1Y2M", id="no-P-prefix"),
         ],
     )
-    def test_string_duration_format_error(self, duration):
+    def test_string_duration_format_error(self, duration) -> None:
         """Test invalid ISO 8601 duration strings."""
         with pytest.raises(Exception, match="is not a 'duration'"):
             SerializedParam(duration, type="string", format="duration").resolve(raises=True)
 
     @mock.patch.dict(FormatChecker.checkers)
-    def test_string_datetime_validated_without_rfc3339_validator(self):
+    def test_string_datetime_validated_without_rfc3339_validator(self) -> None:
         """A default install has no rfc3339-validator, so jsonschema registers no date-time checker."""
         FormatChecker.checkers.pop("date-time", None)
         with pytest.raises(Exception, match="is not a 'date-time'"):
@@ -71,6 +71,6 @@ class TestSerializedParam:
         assert SerializedParam("2024-01-01t00:00:00z", type="string", format="date-time").resolve()
 
     @pytest.mark.parametrize("value", ["2024-01-01T00:00:00", "2024-01-01 00:00:00+00:00"])
-    def test_string_iso8601_datetime_accepted_unchanged(self, value, recwarn):
+    def test_string_iso8601_datetime_accepted_unchanged(self, value, recwarn) -> None:
         assert SerializedParam(value, type="string", format="date-time").resolve(raises=True) == value
         assert not recwarn.list

@@ -25,10 +25,10 @@ from airflow.providers.standard.utils.weekday import WeekDay
 
 
 class TestWeekDay:
-    def test_weekday_enum_length(self):
+    def test_weekday_enum_length(self) -> None:
         assert len(WeekDay) == 7
 
-    def test_weekday_name_value(self):
+    def test_weekday_name_value(self) -> None:
         weekdays = "MONDAY TUESDAY WEDNESDAY THURSDAY FRIDAY SATURDAY SUNDAY"
         weekdays = weekdays.split()
         for i, weekday in enumerate(weekdays, start=1):
@@ -50,11 +50,11 @@ class TestWeekDay:
         ],
         ids=["with-string", "with-enum"],
     )
-    def test_convert(self, weekday, expected):
+    def test_convert(self, weekday, expected) -> None:
         result = WeekDay.convert(weekday)
         assert result == expected
 
-    def test_convert_with_incorrect_input(self):
+    def test_convert_with_incorrect_input(self) -> None:
         invalid = "Sun"
         error_message = rf'Invalid Week Day passed: "{invalid}"'
         with pytest.raises(AttributeError, match=error_message):
@@ -77,11 +77,11 @@ class TestWeekDay:
             "with-mix",
         ],
     )
-    def test_validate_week_day(self, weekday, expected):
+    def test_validate_week_day(self, weekday, expected) -> None:
         result = WeekDay.validate_week_day(weekday)
         assert expected == result
 
-    def test_validate_week_day_with_invalid_type(self):
+    def test_validate_week_day_with_invalid_type(self) -> None:
         invalid_week_day = 5
         with pytest.raises(
             TypeError,

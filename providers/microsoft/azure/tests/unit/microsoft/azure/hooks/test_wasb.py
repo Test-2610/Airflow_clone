@@ -178,7 +178,7 @@ class TestWasbHook:
         )
         self.connection_map = {conn.conn_id: conn for conn in conns}
 
-    def test_key(self, mocked_blob_service_client):
+    def test_key(self, mocked_blob_service_client) -> None:
         hook = WasbHook(wasb_conn_id=self.wasb_test_key)
         mocked_blob_service_client.assert_not_called()  # Not expected during initialisation
         hook.get_conn()
@@ -186,19 +186,19 @@ class TestWasbHook:
             account_url=f"https://{self.login}.blob.core.windows.net/", credential="key"
         )
 
-    def test_public_read(self, mocked_blob_service_client):
+    def test_public_read(self, mocked_blob_service_client) -> None:
         WasbHook(wasb_conn_id=self.public_read_conn_id, public_read=True).get_conn()
         mocked_blob_service_client.assert_called_once_with(
             account_url="https://accountname.blob.core.windows.net", proxies=self.proxies
         )
 
-    def test_connection_string(self, mocked_blob_service_client):
+    def test_connection_string(self, mocked_blob_service_client) -> None:
         WasbHook(wasb_conn_id=self.azure_test_connection_string).get_conn()
         mocked_blob_service_client.from_connection_string.assert_called_once_with(
             CONN_STRING, proxies=self.proxies, connection_string=CONN_STRING
         )
 
-    def test_shared_key_connection(self, mocked_blob_service_client):
+    def test_shared_key_connection(self, mocked_blob_service_client) -> None:
         WasbHook(wasb_conn_id=self.azure_shared_key_test).get_conn()
         mocked_blob_service_client.assert_called_once_with(
             account_url="https://accountname.blob.core.windows.net",
@@ -207,7 +207,7 @@ class TestWasbHook:
             shared_access_key="token",
         )
 
-    def test_blob_service_client_setter_overrides_cache(self, monkeypatch):
+    def test_blob_service_client_setter_overrides_cache(self, monkeypatch) -> None:
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
         default_client = mock.MagicMock(name="default_client")
         monkeypatch.setattr(hook, "get_conn", mock.MagicMock(return_value=default_client))
@@ -220,7 +220,7 @@ class TestWasbHook:
         assert hook.blob_service_client is new_client
         hook.get_conn.assert_not_called()
 
-    def test_managed_identity(self, mocked_default_azure_credential, mocked_blob_service_client):
+    def test_managed_identity(self, mocked_default_azure_credential, mocked_blob_service_client) -> None:
         mocked_default_azure_credential.assert_not_called()
         mocked_default_azure_credential.return_value = "foo-bar"
         WasbHook(wasb_conn_id=self.managed_identity_conn_id).get_conn()
@@ -251,7 +251,7 @@ class TestWasbHook:
             proxies=self.proxies,
         )
 
-    def test_variable_type_checking(self):
+    def test_variable_type_checking(self) -> None:
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
         ok_container = object.__new__(ContainerClient)
         hook.check_for_variable_type("container", ok_container, ContainerClient)
@@ -262,7 +262,7 @@ class TestWasbHook:
         for s in ["container", "WasbHook", "ContainerClient", "BlobServiceClient"]:
             assert s in msg
 
-    def test_account_key_connection(self, mocked_blob_service_client):
+    def test_account_key_connection(self, mocked_blob_service_client) -> None:
         """Test that account_key from extra is used when no password is provided."""
         WasbHook(wasb_conn_id=self.account_key_conn_id).get_conn()
         mocked_blob_service_client.assert_called_once_with(
@@ -366,7 +366,7 @@ class TestWasbHook:
             ("extra__wasb__http_sas_conn_id", "extra__wasb__sas_token"),
         ],
     )
-    def test_sas_token_connection(self, conn_id_str, extra_key):
+    def test_sas_token_connection(self, conn_id_str, extra_key) -> None:
         hook = WasbHook(wasb_conn_id=conn_id_str)
         conn = hook.get_conn()
         hook_conn = hook.get_connection(hook.conn_id)
@@ -395,16 +395,16 @@ class TestWasbHook:
             "extra__wasb__http_sas_conn_id",
         ],
     )
-    def test_connection_extra_arguments(self, conn_id_str):
+    def test_connection_extra_arguments(self, conn_id_str) -> None:
         conn = WasbHook(wasb_conn_id=conn_id_str).get_conn()
         assert conn._config.proxy_policy.proxies == self.proxies
 
-    def test_connection_extra_arguments_public_read(self):
+    def test_connection_extra_arguments_public_read(self) -> None:
         hook = WasbHook(wasb_conn_id=self.public_read_conn_id, public_read=True)
         conn = hook.get_conn()
         assert conn._config.proxy_policy.proxies == self.proxies
 
-    def test_extra_client_secret_auth_config_ad_connection(self):
+    def test_extra_client_secret_auth_config_ad_connection(self) -> None:
         hook = WasbHook(wasb_conn_id=self.ad_conn_id)
         conn = hook.get_conn()
         assert conn.credential._authority == self.authority
@@ -439,7 +439,7 @@ class TestWasbHook:
         WasbHook(wasb_conn_id=conn.conn_id).get_conn()
         mocked_blob_service_client.assert_called_once_with(account_url=expected_host, credential="testpass")
 
-    def test_check_for_blob(self, mocked_blob_service_client):
+    def test_check_for_blob(self, mocked_blob_service_client) -> None:
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
         assert hook.check_for_blob(container_name="mycontainer", blob_name="myblob")
         mock_blob_client = mocked_blob_service_client.return_value.get_blob_client
@@ -447,18 +447,18 @@ class TestWasbHook:
         mock_blob_client.return_value.get_blob_properties.assert_called()
 
     @mock.patch.object(WasbHook, "get_blobs_list", return_value=["blobs"])
-    def test_check_for_prefix(self, get_blobs_list):
+    def test_check_for_prefix(self, get_blobs_list) -> None:
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
         assert hook.check_for_prefix("container", "prefix", timeout=3)
         get_blobs_list.assert_called_once_with(container_name="container", prefix="prefix", timeout=3)
 
     @mock.patch.object(WasbHook, "get_blobs_list", return_value=[])
-    def test_check_for_prefix_empty(self, get_blobs_list):
+    def test_check_for_prefix_empty(self, get_blobs_list) -> None:
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
         assert not hook.check_for_prefix("container", "prefix", timeout=3)
         get_blobs_list.assert_called_once_with(container_name="container", prefix="prefix", timeout=3)
 
-    def test_check_for_container(self, mocked_blob_service_client):
+    def test_check_for_container(self, mocked_blob_service_client) -> None:
         mock_container = create_autospec(ContainerClient, instance=True)
         mock_container.exists.return_value = True
         mocked_blob_service_client.return_value.get_container_client.return_value = mock_container
@@ -467,7 +467,7 @@ class TestWasbHook:
         mocked_blob_service_client.return_value.get_container_client.assert_called_once_with("mycontainer")
         mock_container.exists.assert_called_once_with()
 
-    def test_check_for_container_not_found(self, mocked_blob_service_client):
+    def test_check_for_container_not_found(self, mocked_blob_service_client) -> None:
         mock_container = create_autospec(ContainerClient, instance=True)
         mock_container.exists.return_value = False
         mocked_blob_service_client.return_value.get_container_client.return_value = mock_container
@@ -481,7 +481,7 @@ class TestWasbHook:
         with pytest.raises(TypeError, match="container for WasbHook must be ContainerClient"):
             hook.check_for_container("mycontainer")
 
-    def test_check_for_container_propagates_unexpected_errors(self, mocked_blob_service_client):
+    def test_check_for_container_propagates_unexpected_errors(self, mocked_blob_service_client) -> None:
         mock_container = create_autospec(ContainerClient, instance=True)
         mock_container.exists.side_effect = OSError("network down")
         mocked_blob_service_client.return_value.get_container_client.return_value = mock_container
@@ -489,7 +489,7 @@ class TestWasbHook:
         with pytest.raises(OSError, match="network down"):
             hook.check_for_container("mycontainer")
 
-    def test_get_blobs_list(self, mocked_blob_service_client):
+    def test_get_blobs_list(self, mocked_blob_service_client) -> None:
         mock_container = create_autospec(ContainerClient, instance=True)
         mocked_blob_service_client.return_value.get_container_client.return_value = mock_container
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
@@ -500,7 +500,7 @@ class TestWasbHook:
             name_starts_with="my", include=None, delimiter="/"
         )
 
-    def test_get_blobs_list_recursive(self, mocked_blob_service_client):
+    def test_get_blobs_list_recursive(self, mocked_blob_service_client) -> None:
         mock_container = create_autospec(ContainerClient, instance=True)
         mocked_blob_service_client.return_value.get_container_client.return_value = mock_container
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
@@ -513,7 +513,7 @@ class TestWasbHook:
             name_starts_with="test", include=None
         )
 
-    def test_get_blobs_list_recursive_endswith(self, mocked_blob_service_client):
+    def test_get_blobs_list_recursive_endswith(self, mocked_blob_service_client) -> None:
         mock_container = create_autospec(ContainerClient, instance=True)
         mocked_blob_service_client.return_value.get_container_client.return_value = mock_container
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
@@ -529,7 +529,7 @@ class TestWasbHook:
 
     @pytest.mark.parametrize(argnames="create_container", argvalues=[True, False])
     @mock.patch.object(WasbHook, "upload")
-    def test_load_file(self, mock_upload, create_container):
+    def test_load_file(self, mock_upload, create_container) -> None:
         with mock.patch("builtins.open", mock.mock_open(read_data="data")):
             hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
             hook.load_file("path", "container", "blob", create_container, max_connections=1)
@@ -544,7 +544,7 @@ class TestWasbHook:
 
     @pytest.mark.parametrize(argnames="create_container", argvalues=[True, False])
     @mock.patch.object(WasbHook, "upload")
-    def test_load_string(self, mock_upload, create_container):
+    def test_load_string(self, mock_upload, create_container) -> None:
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
         hook.load_string("big string", "container", "blob", create_container, max_connections=1)
         mock_upload.assert_called_once_with(
@@ -556,7 +556,7 @@ class TestWasbHook:
         )
 
     @mock.patch.object(WasbHook, "download")
-    def test_get_file(self, mock_download):
+    def test_get_file(self, mock_download) -> None:
         with mock.patch("builtins.open", mock.mock_open(read_data="data")):
             hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
             hook.get_file("path", "container", "blob", max_connections=1)
@@ -564,13 +564,13 @@ class TestWasbHook:
         mock_download.return_value.readall.assert_called()
 
     @mock.patch.object(WasbHook, "download")
-    def test_read_file(self, mock_download, mocked_blob_service_client):
+    def test_read_file(self, mock_download, mocked_blob_service_client) -> None:
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
         hook.read_file("container", "blob", max_connections=1)
         mock_download.assert_called_once_with("container", "blob", max_connections=1)
 
     @pytest.mark.parametrize(argnames="create_container", argvalues=[True, False])
-    def test_upload(self, mocked_blob_service_client, create_container):
+    def test_upload(self, mocked_blob_service_client, create_container) -> None:
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
         hook.upload(
             container_name="mycontainer",
@@ -590,7 +590,7 @@ class TestWasbHook:
         else:
             mock_container_client.assert_not_called()
 
-    def test_download(self, mocked_blob_service_client):
+    def test_download(self, mocked_blob_service_client) -> None:
         blob_client = mocked_blob_service_client.return_value.get_blob_client
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
         hook.download(container_name="mycontainer", blob_name="myblob", offset=2, length=4)
@@ -693,7 +693,7 @@ class TestWasbHook:
         hook.get_file.assert_called_once()
 
     @pytest.mark.parametrize("prefix", ["project1/dags", "project1/dags/"])
-    def test_sync_to_local_dir_with_prefix(self, mocked_blob_service_client, tmp_path, prefix):
+    def test_sync_to_local_dir_with_prefix(self, mocked_blob_service_client, tmp_path, prefix) -> None:
         mock_container = create_autospec(ContainerClient, instance=True)
         mocked_blob_service_client.return_value.get_container_client.return_value = mock_container
         blob = mock.MagicMock(spec=BlobProperties)
@@ -725,25 +725,25 @@ class TestWasbHook:
         assert not (tmp_path / "outside.py").exists()
         hook.get_file.assert_not_called()
 
-    def test_get_container_client(self, mocked_blob_service_client):
+    def test_get_container_client(self, mocked_blob_service_client) -> None:
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
         hook._get_container_client("mycontainer")
         mocked_blob_service_client.return_value.get_container_client.assert_called_once_with("mycontainer")
 
-    def test_get_blob_client(self, mocked_blob_service_client):
+    def test_get_blob_client(self, mocked_blob_service_client) -> None:
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
         hook._get_blob_client(container_name="mycontainer", blob_name="myblob")
         mock_instance = mocked_blob_service_client.return_value.get_blob_client
         mock_instance.assert_called_once_with(container="mycontainer", blob="myblob")
 
-    def test_create_container(self, mocked_blob_service_client):
+    def test_create_container(self, mocked_blob_service_client) -> None:
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
         hook.create_container(container_name="mycontainer")
         mock_instance = mocked_blob_service_client.return_value.get_container_client
         mock_instance.assert_called_once_with("mycontainer")
         mock_instance.return_value.create_container.assert_called()
 
-    def test_delete_container(self, mocked_blob_service_client):
+    def test_delete_container(self, mocked_blob_service_client) -> None:
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
         hook.delete_container("mycontainer")
         mocked_container_client = mocked_blob_service_client.return_value.get_container_client
@@ -751,7 +751,7 @@ class TestWasbHook:
         mocked_container_client.return_value.delete_container.assert_called()
 
     @pytest.mark.parametrize("exc", [ValueError, RuntimeError])
-    def test_delete_container_generic_exception(self, exc: type[Exception]):
+    def test_delete_container_generic_exception(self, exc: type[Exception]) -> None:
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
         with (
             mock.patch.object(WasbHook, "_get_container_client") as m,
@@ -762,7 +762,7 @@ class TestWasbHook:
                 hook.delete_container("mycontainer")
             log_mock.assert_called_with("Error deleting container: %s", "mycontainer")
 
-    def test_delete_container_resource_not_found(self):
+    def test_delete_container_resource_not_found(self) -> None:
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
         with (
             mock.patch.object(WasbHook, "_get_container_client") as m,
@@ -773,7 +773,7 @@ class TestWasbHook:
             log_mock.assert_called_with("Unable to delete container %s (not found)", "mycontainer")
 
     @mock.patch.object(WasbHook, "delete_blobs")
-    def test_delete_single_blob(self, delete_blobs, mocked_blob_service_client):
+    def test_delete_single_blob(self, delete_blobs, mocked_blob_service_client) -> None:
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
         hook.delete_file("container", "blob", is_prefix=False)
         delete_blobs.assert_called_once_with("container", "blob")
@@ -781,7 +781,7 @@ class TestWasbHook:
     @mock.patch.object(WasbHook, "delete_blobs")
     @mock.patch.object(WasbHook, "get_blobs_list")
     @mock.patch.object(WasbHook, "check_for_blob")
-    def test_delete_multiple_blobs(self, mock_check, mock_get_blobslist, mock_delete_blobs):
+    def test_delete_multiple_blobs(self, mock_check, mock_get_blobslist, mock_delete_blobs) -> None:
         mock_check.return_value = False
         mock_get_blobslist.return_value = ["blob_prefix/blob1", "blob_prefix/blob2"]
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
@@ -797,7 +797,7 @@ class TestWasbHook:
     @mock.patch.object(WasbHook, "delete_blobs")
     @mock.patch.object(WasbHook, "get_blobs_list")
     @mock.patch.object(WasbHook, "check_for_blob")
-    def test_delete_more_than_256_blobs(self, mock_check, mock_get_blobslist, mock_delete_blobs):
+    def test_delete_more_than_256_blobs(self, mock_check, mock_get_blobslist, mock_delete_blobs) -> None:
         mock_check.return_value = False
         mock_get_blobslist.return_value = [f"blob_prefix/blob{i}" for i in range(300)]
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
@@ -810,7 +810,7 @@ class TestWasbHook:
         assert mock_delete_blobs.call_count == 2
 
     @mock.patch.object(WasbHook, "_get_blob_client")
-    def test_copy_blobs(self, mock_get_blob_client):
+    def test_copy_blobs(self, mock_get_blob_client) -> None:
         # Arrange
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
         source_container_name = "source-container"
@@ -846,13 +846,13 @@ class TestWasbHook:
             hook.delete_file("container", "nonexisting_blob", is_prefix=False, ignore_if_missing=False)
 
     @mock.patch.object(WasbHook, "get_blobs_list")
-    def test_delete_multiple_nonexisting_blobs_fails(self, mock_getblobs):
+    def test_delete_multiple_nonexisting_blobs_fails(self, mock_getblobs) -> None:
         mock_getblobs.return_value = []
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
         with pytest.raises(AirflowException, match=re.escape("Blob(s) not found: nonexisting_blob_prefix")):
             hook.delete_file("container", "nonexisting_blob_prefix", is_prefix=True, ignore_if_missing=False)
 
-    def test_connection_success(self, mocked_blob_service_client):
+    def test_connection_success(self, mocked_blob_service_client) -> None:
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
         hook.get_conn().get_account_information().return_value = {
             "sku_name": "Standard_RAGRS",
@@ -863,7 +863,7 @@ class TestWasbHook:
         assert status is True
         assert msg == "Successfully connected to Azure Blob Storage."
 
-    def test_connection_failure(self, mocked_blob_service_client):
+    def test_connection_failure(self, mocked_blob_service_client) -> None:
         hook = WasbHook(wasb_conn_id=self.azure_shared_key_test)
         hook.get_conn().get_account_information = mock.PropertyMock(
             side_effect=Exception("Authentication failed.")
@@ -889,7 +889,7 @@ class TestWasbHook:
             "extra__wasb__http_sas_conn_id",
         ],
     )
-    def test_extract_account_name_from_connection(self, conn_id_str, mocked_blob_service_client):
+    def test_extract_account_name_from_connection(self, conn_id_str, mocked_blob_service_client) -> None:
         expected_account_name = "testname"
         if conn_id_str == "azure_test_connection_string":
             mocked_blob_service_client.from_connection_string().account_name = expected_account_name

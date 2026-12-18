@@ -35,7 +35,7 @@ TASK_ID = "test-cas-to-gcs"
 
 class TestCassandraToGCS:
     @pytest.mark.db_test
-    def test_execute(self):
+    def test_execute(self) -> None:
         test_bucket = TEST_BUCKET
         schema = SCHEMA
         filename = FILENAME
@@ -90,7 +90,7 @@ class TestCassandraToGCS:
             )
             mock_upload.assert_has_calls([call_schema, call_data], any_order=True)
 
-    def test_convert_value(self):
+    def test_convert_value(self) -> None:
         try:
             from airflow.providers.google.cloud.transfers.cassandra_to_gcs import CassandraToGCSOperator
         except cassandra.DependencyException:

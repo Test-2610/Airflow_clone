@@ -269,7 +269,7 @@ class TestConnection:
             ),
         ],
     )
-    def test_get_uri(self, connection, expected_uri):
+    def test_get_uri(self, connection, expected_uri) -> None:
         assert connection.get_uri() == expected_uri
 
     @pytest.mark.parametrize(
@@ -315,7 +315,7 @@ class TestConnection:
         assert registered in message
         assert expected_remedy in message
 
-    def test_get_hook_does_not_guess_an_unregistered_spelling(self):
+    def test_get_hook_does_not_guess_an_unregistered_spelling(self) -> None:
         """
         A hyphenated connection-type registers verbatim and resolves for a connection built
         with that type directly, so an unresolved hyphenated type is not evidence that the
@@ -330,7 +330,7 @@ class TestConnection:
 
         assert str(exc_info.value) == 'Unknown hook type "google-cloud-platform"'
 
-    def test_get_hook_does_not_advise_a_spelling_whose_hook_cannot_be_imported(self):
+    def test_get_hook_does_not_advise_a_spelling_whose_hook_cannot_be_imported(self) -> None:
         """
         ProvidersManager.hooks holds None for a connection type whose hook could not be
         imported, so membership alone does not mean the other spelling would resolve. Advice
@@ -345,7 +345,7 @@ class TestConnection:
 
         assert str(exc_info.value) == 'Unknown hook type "google-cloud-platform"'
 
-    def test_get_hook_explains_a_uri_whose_scheme_was_dropped(self):
+    def test_get_hook_explains_a_uri_whose_scheme_was_dropped(self) -> None:
         """
         A URI scheme cannot contain '_' (RFC 3986), so ``foo_bar://h`` parses with no scheme
         at all and leaves conn_type empty. The resulting failure used to read
@@ -385,7 +385,7 @@ class TestConnection:
             ),
         ],
     )
-    def test_get_uri_does_not_warn_about_the_connection_type(self, connection: Connection):
+    def test_get_uri_does_not_warn_about_the_connection_type(self, connection: Connection) -> None:
         """
         get_uri() serializes a connection; it does not validate one.
 
@@ -402,28 +402,28 @@ class TestConnection:
             captured_log for captured_log in captured_logs if captured_log["log_level"] == "warning"
         ] == []
 
-    def test_rejects_uri_with_zero_port_argument(self):
+    def test_rejects_uri_with_zero_port_argument(self) -> None:
         with pytest.raises(
             AirflowException, match="You must create an object using the URI or individual values"
         ):
             Connection(uri="http://example.com", port=0)
 
     @pytest.mark.parametrize("port", [0, 65535, None])
-    def test_allows_valid_port_boundaries(self, port):
+    def test_allows_valid_port_boundaries(self, port) -> None:
         conn = Connection(conn_id="test-port", conn_type="http", port=port)
         assert conn.port == port
 
     @pytest.mark.parametrize(("port", "expected"), [("123", 123), ("0", 0), ("", None)])
-    def test_converts_string_port_values(self, port, expected):
+    def test_converts_string_port_values(self, port, expected) -> None:
         conn = Connection(conn_id="test-port", conn_type="http", port=port)
         assert conn.port == expected
 
     @pytest.mark.parametrize("port", [-1, 65536, 1.5, "abc", "65536"])
-    def test_rejects_invalid_direct_port_values(self, port):
+    def test_rejects_invalid_direct_port_values(self, port) -> None:
         with pytest.raises(ValueError, match="port"):
             Connection(conn_id="test-port", conn_type="http", port=port)
 
-    def test_rejects_invalid_port_assignment(self):
+    def test_rejects_invalid_port_assignment(self) -> None:
         conn = Connection(conn_id="test-port", conn_type="http", port=5432)
 
         with pytest.raises(ValueError, match="port"):
@@ -492,7 +492,7 @@ class TestConnection:
     )
     # Responsible for ensuring that the sanitized connection id
     # string works as expected.
-    def test_sanitize_conn_id(self, connection, expected_conn_id):
+    def test_sanitize_conn_id(self, connection, expected_conn_id) -> None:
         assert connection.conn_id == expected_conn_id
 
     @pytest.mark.parametrize(
@@ -504,7 +504,7 @@ class TestConnection:
             ("spark", "k8s://100.68.0.1:443"),
         ],
     )
-    def test_connection_uri_recovery(self, conn_type, host):
+    def test_connection_uri_recovery(self, conn_type, host) -> None:
         original = Connection(conn_id="test", conn_type=conn_type, host=host)
         uri = original.get_uri()
 
@@ -512,7 +512,7 @@ class TestConnection:
         assert recovered.conn_type == original.conn_type
         assert recovered.host == original.host
 
-    def test_extra_dejson(self):
+    def test_extra_dejson(self) -> None:
         extra = (
             '{"trust_env": false, "verify": false, "stream": true, "headers":'
             '{\r\n "Content-Type": "application/json",\r\n  "X-Requested-By": "Airflow"\r\n}}'
@@ -536,7 +536,7 @@ class TestConnection:
         }
 
     @mock.patch("airflow.sdk.Connection.get")
-    def test_get_connection_from_secrets_task_sdk_success(self, mock_get):
+    def test_get_connection_from_secrets_task_sdk_success(self, mock_get) -> None:
         """Test the get_connection_from_secrets method with Task SDK success path."""
         from airflow.sdk import Connection as SDKConnection
 
@@ -553,7 +553,7 @@ class TestConnection:
             assert result.conn_type == "test_type"
 
     @mock.patch("airflow.sdk.Connection")
-    def test_get_connection_from_secrets_task_sdk_not_found(self, mock_task_sdk_connection):
+    def test_get_connection_from_secrets_task_sdk_not_found(self, mock_task_sdk_connection) -> None:
         """Test the get_connection_from_secrets method with Task SDK not found path."""
         mock_task_runner = mock.MagicMock()
         mock_task_runner.SUPERVISOR_COMMS = True
@@ -576,7 +576,7 @@ class TestConnection:
             "Connection.from_json should not route through Task SDK in server context"
         ),
     )
-    def test_connection_from_json_uses_core_path_when_server_context(self, mock_sdk_from_json):
+    def test_connection_from_json_uses_core_path_when_server_context(self, mock_sdk_from_json) -> None:
         """Server context should prefer core Connection.from_json even if comms exist."""
         with force_server_context():
             result = Connection.from_json('{"conn_type": "http", "host": "localhost"}', conn_id="test_conn")
@@ -646,7 +646,7 @@ class TestConnection:
         mock_db_backend.assert_called_once_with(conn_id="test_conn", team_name=testing_team.name)
 
     @pytest.mark.db_test
-    def test_get_team_name(self, testing_team: Team, session: Session):
+    def test_get_team_name(self, testing_team: Team, session: Session) -> None:
         clear_db_connections()
 
         connection = Connection(conn_id="test_conn", conn_type="test_type", team_name=testing_team.name)
@@ -657,7 +657,7 @@ class TestConnection:
         clear_db_connections()
 
     @pytest.mark.db_test
-    def test_get_conn_id_to_team_name_mapping(self, testing_team: Team, session: Session):
+    def test_get_conn_id_to_team_name_mapping(self, testing_team: Team, session: Session) -> None:
         clear_db_connections()
 
         connection1 = Connection(conn_id="test_conn1", conn_type="test_type", team_name=testing_team.name)

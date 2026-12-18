@@ -28,7 +28,7 @@ from airflow_google_provider_resource_cleanup.commands.cmd_tree import (
 )
 
 
-def test_format_node_for_template():
+def test_format_node_for_template() -> None:
     node_details = {
         "data": {
             "name": "my-instance",
@@ -59,7 +59,7 @@ def test_format_node_for_template():
     assert formatted["children"][1]["display_name"] == "disk-b"
 
 
-def test_build_resource_tree():
+def test_build_resource_tree() -> None:
     with patch("airflow_google_provider_resource_cleanup.commands.cmd_tree.check_white_list") as mock_check:
         mock_check.return_value = True
 
@@ -86,7 +86,7 @@ def test_build_resource_tree():
         assert tree[0]["children"][0]["display_name"] == "instance-1"
 
 
-def test_print_tree(capsys):
+def test_print_tree(capsys) -> None:
     nodes_list = [
         {
             "display_name": "Parent",
@@ -112,7 +112,7 @@ def test_print_tree(capsys):
     assert "\t- Child (Instance @ us-central1)" in captured.out
 
 
-def test_handler_tree(mock_args):
+def test_handler_tree(mock_args) -> None:
     with (
         patch("airflow_google_provider_resource_cleanup.commands.cmd_tree.init_directories") as mock_init,
         patch(

@@ -144,7 +144,7 @@ async def empty_callback_for_deadline():
     pass
 
 
-def test_recursive_serialize_calls_must_forward_kwargs():
+def test_recursive_serialize_calls_must_forward_kwargs() -> None:
     """Any time we recurse cls.serialize, we must forward all kwargs."""
     import ast
     from pathlib import Path
@@ -188,7 +188,7 @@ def test_recursive_serialize_calls_must_forward_kwargs():
     assert skipped_recursive_calls == 1
 
 
-def test_strict_mode():
+def test_strict_mode() -> None:
     """If strict=True, serialization should fail when object is not JSON serializable."""
 
     class Test:
@@ -202,7 +202,7 @@ def test_strict_mode():
         BaseSerialization.serialize(obj, strict=True)  # now raises
 
 
-def test_prevent_re_serialization_of_serialized_operators():
+def test_prevent_re_serialization_of_serialized_operators() -> None:
     """SerializedBaseOperator should not be re-serializable."""
     from airflow.serialization.definitions.baseoperator import SerializedBaseOperator
 
@@ -212,7 +212,7 @@ def test_prevent_re_serialization_of_serialized_operators():
         BaseSerialization.serialize(serialized_op, strict=True)
 
 
-def test_validate_schema():
+def test_validate_schema() -> None:
     from airflow.serialization.serialized_objects import BaseSerialization
 
     with pytest.raises(AirflowException, match="BaseSerialization is not set"):
@@ -223,7 +223,7 @@ def test_validate_schema():
         BaseSerialization.validate_schema(123)
 
 
-def test_serde_validate_schema_valid_json():
+def test_serde_validate_schema_valid_json() -> None:
     from airflow.serialization.serialized_objects import BaseSerialization
 
     class Test:
@@ -474,7 +474,7 @@ class MockLazySelectSequence(LazySelectSequence):
         ),
     ],
 )
-def test_serialize_deserialize(input, encoded_type, cmp_func):
+def test_serialize_deserialize(input, encoded_type, cmp_func) -> None:
     from airflow.serialization.serialized_objects import BaseSerialization
 
     serialized = BaseSerialization.serialize(input)  # does not raise
@@ -494,7 +494,7 @@ def test_serialize_deserialize(input, encoded_type, cmp_func):
 
 
 @pytest.mark.db_test
-def test_serialize_deserialize_connection():
+def test_serialize_deserialize_connection() -> None:
     from airflow.serialization.serialized_objects import BaseSerialization
 
     connection = Connection(conn_id="TEST_ID", uri="mysql://")
@@ -530,7 +530,7 @@ def test_serialize_deserialize_connection():
         ),
     ],
 )
-def test_serialize_deserialize_deadline_alert(reference, alert_class, interval, expected_interval):
+def test_serialize_deserialize_deadline_alert(reference, alert_class, interval, expected_interval) -> None:
     public_deadline_alert_fields = {
         field.lower() for field in vars(DeadlineAlertFields) if not field.startswith("_")
     }
@@ -551,7 +551,7 @@ def test_serialize_deserialize_deadline_alert(reference, alert_class, interval, 
     assert deserialized.callback == original.callback
 
 
-def test_deserialize_deadline_alert_none_interval_raises():
+def test_deserialize_deadline_alert_none_interval_raises() -> None:
     valid = DeadlineAlert(
         reference=DeadlineReference.DAGRUN_QUEUED_AT,
         interval=timedelta(hours=1),
@@ -583,7 +583,7 @@ def test_deserialize_deadline_alert_none_interval_raises():
     ],
 )
 @pytest.mark.db_test
-def test_backcompat_deserialize_connection(conn_uri):
+def test_backcompat_deserialize_connection(conn_uri) -> None:
     """Test deserialize connection which serialised by previous serializer implementation."""
     from airflow.serialization.serialized_objects import BaseSerialization
 
@@ -595,7 +595,7 @@ def test_backcompat_deserialize_connection(conn_uri):
     assert deserialized.get_uri() == conn_uri
 
 
-def test_ser_of_asset_event_accessor():
+def test_ser_of_asset_event_accessor() -> None:
     # todo: (Airflow 3.0) we should force reserialization on upgrade
     d = OutletEventAccessors()
     d[
@@ -608,7 +608,7 @@ def test_ser_of_asset_event_accessor():
     assert d[Asset(name="yo", uri="test://yo")].extra == {"this": "that", "the": "other"}
 
 
-def test_roundtrip_exceptions():
+def test_roundtrip_exceptions() -> None:
     """Non-error AirflowExceptions (e.g. AirflowRescheduleException) round-trip through BaseSerialization."""
     some_date = pendulum.now()
     resched_exc = AirflowRescheduleException(reschedule_date=some_date)
@@ -626,7 +626,7 @@ def test_roundtrip_exceptions():
     ],
 )
 @pytest.mark.db_test
-def test_serialized_dag_has_task_concurrency_limits(dag_maker, concurrency_parameter):
+def test_serialized_dag_has_task_concurrency_limits(dag_maker, concurrency_parameter) -> None:
     with dag_maker() as dag:
         BashOperator(task_id="task1", bash_command="echo 1", **{concurrency_parameter: 1})
 
@@ -663,7 +663,7 @@ def test_serialized_dag_mapped_task_has_task_concurrency_limits(dag_maker, concu
     assert lazy_serialized_dag.has_task_concurrency_limits
 
 
-def test_hash_property():
+def test_hash_property() -> None:
     from airflow.models.serialized_dag import SerializedDagModel
 
     data = {"dag": {"dag_id": "dag1"}}
@@ -671,7 +671,7 @@ def test_hash_property():
     assert lazy_serialized_dag.hash == SerializedDagModel.hash(data)
 
 
-def test_timetable_property_serialize():
+def test_timetable_property_serialize() -> None:
     data = {
         "dag": {
             "timetable": {
@@ -754,13 +754,13 @@ def test_timetable_property_serialize():
         ),
     ],
 )
-def test_serde_decode_asset_condition_success(payload, expected_cls):
+def test_serde_decode_asset_condition_success(payload, expected_cls) -> None:
     from airflow.serialization.serialized_objects import decode_asset_like
 
     assert isinstance(decode_asset_like(payload), expected_cls)
 
 
-def test_serde_decode_asset_condition_unknown_type():
+def test_serde_decode_asset_condition_unknown_type() -> None:
     from airflow.serialization.serialized_objects import decode_asset_like
 
     with pytest.raises(
@@ -770,7 +770,7 @@ def test_serde_decode_asset_condition_unknown_type():
         decode_asset_like({"__type": "UNKNOWN_TYPE"})
 
 
-def test_encode_asset_with_access_control():
+def test_encode_asset_with_access_control() -> None:
     from airflow.sdk import Asset, AssetAccessControl
     from airflow.serialization.encoders import encode_asset_like
 
@@ -786,7 +786,7 @@ def test_encode_asset_with_access_control():
     }
 
 
-def test_encode_asset_with_consumer_teams():
+def test_encode_asset_with_consumer_teams() -> None:
     from airflow.sdk import Asset, AssetAccessControl
     from airflow.serialization.encoders import encode_asset_like
 
@@ -803,7 +803,7 @@ def test_encode_asset_with_consumer_teams():
     }
 
 
-def test_encode_asset_with_both_producer_and_consumer_teams():
+def test_encode_asset_with_both_producer_and_consumer_teams() -> None:
     from airflow.sdk import Asset, AssetAccessControl
     from airflow.serialization.encoders import encode_asset_like
 
@@ -822,7 +822,7 @@ def test_encode_asset_with_both_producer_and_consumer_teams():
     }
 
 
-def test_encode_asset_without_access_control_omits_key():
+def test_encode_asset_without_access_control_omits_key() -> None:
     from airflow.sdk import Asset
     from airflow.serialization.encoders import encode_asset_like
 
@@ -831,7 +831,7 @@ def test_encode_asset_without_access_control_omits_key():
     assert "access_control" not in encoded
 
 
-def test_asset_description_survives_encoding_and_decoding():
+def test_asset_description_survives_encoding_and_decoding() -> None:
     encoded = encode_asset_like(
         Asset(name="orders", uri="s3://bucket/orders", description="One row per order")
     )
@@ -840,14 +840,14 @@ def test_asset_description_survives_encoding_and_decoding():
     assert decode_asset_like(encoded).description == "One row per order"
 
 
-def test_asset_without_description_encodes_no_key_and_decodes_to_none():
+def test_asset_without_description_encodes_no_key_and_decodes_to_none() -> None:
     encoded = encode_asset_like(Asset(name="orders", uri="s3://bucket/orders"))
 
     assert "description" not in encoded
     assert decode_asset_like(encoded).description is None
 
 
-def test_decode_asset_with_access_control():
+def test_decode_asset_with_access_control() -> None:
     from airflow.serialization.decoders import decode_asset_like
 
     decoded = decode_asset_like(
@@ -864,7 +864,7 @@ def test_decode_asset_with_access_control():
     assert decoded.access_control == {"producer_teams": ["team_a"], "allow_global": False}
 
 
-def test_decode_asset_with_consumer_teams():
+def test_decode_asset_with_consumer_teams() -> None:
     from airflow.serialization.decoders import decode_asset_like
 
     decoded = decode_asset_like(
@@ -890,7 +890,7 @@ def test_decode_asset_with_consumer_teams():
 
 
 @pytest.mark.parametrize("q_val", [None, "my_q"])
-def test_decode_asset_preserves_watcher_trigger_queue(q_val: str | None):
+def test_decode_asset_preserves_watcher_trigger_queue(q_val: str | None) -> None:
     from airflow.serialization.decoders import decode_asset_like
 
     decoded = decode_asset_like(
@@ -919,7 +919,7 @@ def test_decode_asset_preserves_watcher_trigger_queue(q_val: str | None):
         assert "queue" not in decoded.watchers[0].trigger
 
 
-def test_decode_asset_defaults_access_control_to_empty_dict():
+def test_decode_asset_defaults_access_control_to_empty_dict() -> None:
     from airflow.serialization.decoders import decode_asset_like
 
     decoded = decode_asset_like(
@@ -935,7 +935,7 @@ def test_decode_asset_defaults_access_control_to_empty_dict():
     assert decoded.access_control == {}
 
 
-def test_access_control_round_trip_with_consumer_teams():
+def test_access_control_round_trip_with_consumer_teams() -> None:
     from airflow.sdk import Asset, AssetAccessControl
     from airflow.serialization.decoders import decode_asset_like
     from airflow.serialization.encoders import encode_asset_like
@@ -957,7 +957,7 @@ def test_access_control_round_trip_with_consumer_teams():
     }
 
 
-def test_access_control_round_trip_consumer_teams_only():
+def test_access_control_round_trip_consumer_teams_only() -> None:
     from airflow.sdk import Asset, AssetAccessControl
     from airflow.serialization.decoders import decode_asset_like
     from airflow.serialization.encoders import encode_asset_like
@@ -975,7 +975,7 @@ def test_access_control_round_trip_consumer_teams_only():
     assert decoded.access_control["allow_global"] is True
 
 
-def test_encode_timezone():
+def test_encode_timezone() -> None:
     from airflow.serialization.serialized_objects import encode_timezone
 
     assert encode_timezone(FixedTimezone(0)) == "UTC"
@@ -1069,7 +1069,7 @@ def test_encode_timezone():
         ),
     ],
 )
-def test_encode_partition_mapper(cls, kwargs, encode_type, encode_var):
+def test_encode_partition_mapper(cls, kwargs, encode_type, encode_var) -> None:
     from airflow.serialization.encoders import encode_partition_mapper
 
     partition_mapper = cls(**kwargs)
@@ -1091,7 +1091,7 @@ def test_encode_partition_mapper(cls, kwargs, encode_type, encode_var):
         (StartOfYearMapper, CoreStartOfYearMapper),
     ],
 )
-def test_decode_partition_mapper(sdk_cls, core_cls):
+def test_decode_partition_mapper(sdk_cls, core_cls) -> None:
     from airflow.serialization.decoders import decode_partition_mapper
     from airflow.serialization.encoders import encode_partition_mapper
 
@@ -1102,7 +1102,7 @@ def test_decode_partition_mapper(sdk_cls, core_cls):
     assert isinstance(core_pm, core_cls)
 
 
-def test_decode_partition_mapper_not_exists():
+def test_decode_partition_mapper_not_exists() -> None:
     from airflow.serialization.decoders import decode_partition_mapper
 
     with pytest.raises(
@@ -1116,7 +1116,7 @@ def test_decode_partition_mapper_not_exists():
         decode_partition_mapper({Encoding.TYPE: "not_exists", Encoding.VAR: {}})
 
 
-def test_encode_product_mapper():
+def test_encode_product_mapper() -> None:
     from airflow.sdk import IdentityMapper, ProductMapper, StartOfHourMapper
     from airflow.serialization.encoders import encode_partition_mapper
 
@@ -1143,7 +1143,7 @@ def test_encode_product_mapper():
     }
 
 
-def test_decode_product_mapper():
+def test_decode_product_mapper() -> None:
     from airflow.partition_mappers.product import ProductMapper as CoreProductMapper
     from airflow.sdk import ProductMapper, StartOfDayMapper, StartOfHourMapper
     from airflow.serialization.decoders import decode_partition_mapper
@@ -1160,7 +1160,7 @@ def test_decode_product_mapper():
     assert core_pm.to_downstream("2024-06-15T10:30:00|2024-06-15T10:30:00") == "2024-06-15T10|2024-06-15"
 
 
-def test_encode_fan_out_mapper():
+def test_encode_fan_out_mapper() -> None:
     from airflow.sdk import FanOutMapper, StartOfDayMapper, StartOfWeekMapper, WeekWindow
     from airflow.serialization.encoders import encode_partition_mapper
 
@@ -1196,7 +1196,7 @@ def test_encode_fan_out_mapper():
     }
 
 
-def test_decode_fan_out_mapper():
+def test_decode_fan_out_mapper() -> None:
     from airflow.partition_mappers.temporal import (
         FanOutMapper as CoreFanOutMapper,
         StartOfDayMapper as CoreStartOfDayMapper,
@@ -1228,7 +1228,7 @@ def test_decode_fan_out_mapper():
     ]
 
 
-def test_encode_chain_mapper():
+def test_encode_chain_mapper() -> None:
     from airflow.sdk import ChainMapper, StartOfDayMapper, StartOfHourMapper
     from airflow.serialization.encoders import encode_partition_mapper
 
@@ -1258,7 +1258,7 @@ def test_encode_chain_mapper():
     }
 
 
-def test_decode_chain_mapper():
+def test_decode_chain_mapper() -> None:
     from airflow.partition_mappers.chain import ChainMapper as CoreChainMapper
     from airflow.sdk import ChainMapper, StartOfDayMapper, StartOfHourMapper
     from airflow.serialization.decoders import decode_partition_mapper
@@ -1274,7 +1274,7 @@ def test_decode_chain_mapper():
     assert core_pm.to_downstream("2024-06-15T10:30:00") == "2024-06-15"
 
 
-def test_encode_allowed_key_mapper():
+def test_encode_allowed_key_mapper() -> None:
     from airflow.sdk import AllowedKeyMapper
     from airflow.serialization.encoders import encode_partition_mapper
 
@@ -1285,7 +1285,7 @@ def test_encode_allowed_key_mapper():
     }
 
 
-def test_decode_allowed_key_mapper():
+def test_decode_allowed_key_mapper() -> None:
     from airflow.partition_mappers.allowed_key import AllowedKeyMapper as CoreAllowedKeyMapper
     from airflow.sdk import AllowedKeyMapper
     from airflow.serialization.decoders import decode_partition_mapper
@@ -1302,7 +1302,7 @@ def test_decode_allowed_key_mapper():
 class TestSerializedBaseOperator:
     # ensure the default logging config is used for this test, no matter what ran before
     @pytest.mark.usefixtures("reset_logging_config")
-    def test_logging_propogated_by_default(self, caplog):
+    def test_logging_propogated_by_default(self, caplog) -> None:
         """Test that when set_context hasn't been called that log records are emitted"""
         BaseOperator(task_id="test").log.warning("test")
         # This looks like "how could it fail" but this actually checks that the handler called `emit`. Testing
@@ -1310,7 +1310,7 @@ class TestSerializedBaseOperator:
         # leaking a lot of state)
         assert caplog.messages == ["test"]
 
-    def test_resume_execution(self):
+    def test_resume_execution(self) -> None:
         from airflow.models.trigger import TriggerFailureReason
         from airflow.sdk.exceptions import TaskDeferralTimeout
 
@@ -1322,7 +1322,7 @@ class TestSerializedBaseOperator:
                 context={},
             )
 
-    def test_deserialize_datetime_with_template_string(self):
+    def test_deserialize_datetime_with_template_string(self) -> None:
         """Test that _deserialize_datetime handles template strings correctly."""
         from airflow.providers.standard.operators.trigger_dagrun import TriggerDagRunOperator
         from airflow.serialization.serialized_objects import DagSerialization
@@ -1345,7 +1345,7 @@ class TestSerializedBaseOperator:
         task = deserialized_dag.task_dict["test_trigger"]
         assert task.partial_kwargs["logical_date"] == "{{ ts_nodash_with_tz }}"
 
-    def test_deserialize_datetime_with_timestamp(self):
+    def test_deserialize_datetime_with_timestamp(self) -> None:
         """Test that _deserialize_datetime handles timestamp values correctly."""
         from airflow.serialization.serialized_objects import BaseSerialization
 
@@ -1361,7 +1361,7 @@ class TestSerializedBaseOperator:
 class TestRetryPolicySerialization:
     """Test that retry_policy is serialized as a boolean flag (has_retry_policy)."""
 
-    def test_has_retry_policy_flag_set_when_policy_present(self):
+    def test_has_retry_policy_flag_set_when_policy_present(self) -> None:
         """When retry_policy is set, has_retry_policy=True in serialized form."""
         from airflow.sdk import DAG, BaseOperator
         from airflow.serialization.serialized_objects import DagSerialization
@@ -1379,7 +1379,7 @@ class TestRetryPolicySerialization:
         task = deserialized.task_dict["op_with_policy"]
         assert task.has_retry_policy is True
 
-    def test_has_retry_policy_flag_false_when_no_policy(self):
+    def test_has_retry_policy_flag_false_when_no_policy(self) -> None:
         """Without retry_policy, has_retry_policy defaults to False."""
         from airflow.sdk import DAG, BaseOperator
         from airflow.serialization.serialized_objects import DagSerialization
@@ -1501,7 +1501,7 @@ class TestRetryPolicySerialization:
 class TestKubernetesImportAvoidance:
     """Test that serialization doesn't import kubernetes unnecessarily."""
 
-    def test_has_kubernetes_no_import_when_not_needed(self):
+    def test_has_kubernetes_no_import_when_not_needed(self) -> None:
         """Ensure _has_kubernetes() doesn't import k8s when not already loaded."""
         # Remove kubernetes from sys.modules if present
         k8s_modules = [m for m in list(sys.modules.keys()) if m.startswith("kubernetes")]
@@ -1515,7 +1515,7 @@ class TestKubernetesImportAvoidance:
         assert result is False
         assert "kubernetes.client" not in sys.modules
 
-    def test_has_kubernetes_uses_existing_import(self):
+    def test_has_kubernetes_uses_existing_import(self) -> None:
         """Ensure _has_kubernetes() uses k8s when it's already imported."""
         pytest.importorskip("kubernetes")
 
@@ -1547,7 +1547,7 @@ class TestKubernetesImportAvoidance:
         assert result.get(Encoding.TYPE) == DAT.POD, "V1Pod should have type DAT.POD"
         assert True in calls
 
-    def test_v1pod_serde_without_cncf_kubernetes_provider(self, monkeypatch):
+    def test_v1pod_serde_without_cncf_kubernetes_provider(self, monkeypatch) -> None:
         """V1Pod ser/deser must work when the cncf.kubernetes provider is not installed.
 
         Regression test for the K8s executor ``pod_override`` getting stringified during DAG
@@ -1610,7 +1610,7 @@ class TestKubernetesImportAvoidance:
 
 
 @pytest.mark.db_test
-def test_serialized_dag_getitem_returns_task(dag_maker):
+def test_serialized_dag_getitem_returns_task(dag_maker) -> None:
     from airflow.serialization.definitions.dag import SerializedDAG
 
     with dag_maker() as dag:
@@ -1623,7 +1623,7 @@ def test_serialized_dag_getitem_returns_task(dag_maker):
 
 
 @pytest.mark.db_test
-def test_serialized_dag_getitem_missing_raises_node_not_found(dag_maker):
+def test_serialized_dag_getitem_missing_raises_node_not_found(dag_maker) -> None:
     from airflow.exceptions import NodeNotFound
 
     with dag_maker() as dag:
@@ -1636,7 +1636,7 @@ def test_serialized_dag_getitem_missing_raises_node_not_found(dag_maker):
 
 
 @pytest.mark.db_test
-def test_serialized_dag_getitem_missing_is_key_error(dag_maker):
+def test_serialized_dag_getitem_missing_is_key_error(dag_maker) -> None:
     with dag_maker() as dag:
         BashOperator(task_id="my_task", bash_command="echo 1")
 
@@ -1647,7 +1647,7 @@ def test_serialized_dag_getitem_missing_is_key_error(dag_maker):
 
 
 @pytest.mark.db_test
-def test_serialized_dag_getitem_returns_task_group(dag_maker):
+def test_serialized_dag_getitem_returns_task_group(dag_maker) -> None:
     from airflow.serialization.definitions.dag import SerializedDAG
 
     with dag_maker() as dag:
@@ -1691,7 +1691,7 @@ def _encode_as(classname: str) -> dict:
 
 
 @pytest.mark.parametrize("field", [DeadlineAlertFields.CALLBACK, DeadlineAlertFields.INTERVAL])
-def test_deadline_fields_refuse_unexpected_classes_without_constructing_them(field):
+def test_deadline_fields_refuse_unexpected_classes_without_constructing_them(field) -> None:
     """A Dag author must not be able to name an arbitrary class in a deadline field.
 
     These decoders run in the scheduler and API server whenever a serialized Dag is
@@ -1726,7 +1726,7 @@ def test_deadline_fields_refuse_unexpected_classes_without_constructing_them(fie
 
 
 @pytest.mark.parametrize("encoding", ["current", "legacy"])
-def test_deadline_callback_kwargs_are_kept_encoded(encoding):
+def test_deadline_callback_kwargs_are_kept_encoded(encoding) -> None:
     """Callback kwargs are not decoded with the alert: classes named there are not constructed.
 
     The kwargs are decoded where the callback runs, so the decoded alert holds them exactly as
@@ -1761,7 +1761,7 @@ def test_deadline_callback_kwargs_are_kept_encoded(encoding):
     assert reencoded[Encoding.VAR][DeadlineAlertFields.CALLBACK] == callback_payload
 
 
-def test_deadline_callback_kwargs_legacy_container_is_unwrapped():
+def test_deadline_callback_kwargs_legacy_container_is_unwrapped() -> None:
     from airflow.sdk import serde
     from airflow.sdk._shared.serialization import OLD_DATA, OLD_DICT, OLD_TYPE
 
@@ -1780,7 +1780,7 @@ def test_deadline_callback_kwargs_legacy_container_is_unwrapped():
 
 
 @pytest.mark.parametrize("kwargs", [["not", "a", "mapping"], _encode_as("builtins.dict")])
-def test_deadline_callback_kwargs_must_be_a_mapping(kwargs):
+def test_deadline_callback_kwargs_must_be_a_mapping(kwargs) -> None:
     from airflow.sdk import serde
 
     valid = DeadlineAlert(
@@ -1795,7 +1795,7 @@ def test_deadline_callback_kwargs_must_be_a_mapping(kwargs):
         BaseSerialization.deserialize(serialized)
 
 
-def test_deadline_alert_with_live_callback_kwargs_round_trips():
+def test_deadline_alert_with_live_callback_kwargs_round_trips() -> None:
     """An alert written by the Dag processor keeps its kwargs encoded through decode and re-encode."""
     from airflow.sdk import serde
 
@@ -1818,7 +1818,7 @@ def test_deadline_alert_with_live_callback_kwargs_round_trips():
 
 
 @pytest.mark.parametrize("field", [DeadlineAlertFields.CALLBACK, DeadlineAlertFields.INTERVAL])
-def test_deadline_fields_refuse_legacy_encoded_classes(field):
+def test_deadline_fields_refuse_legacy_encoded_classes(field) -> None:
     """The legacy ``{"__type", "__var"}`` spelling must not slip past the check.
 
     serde rewrites that shape into ``__classname__`` *inside* deserialize, so a payload
@@ -1849,7 +1849,7 @@ def test_deadline_fields_refuse_legacy_encoded_classes(field):
 
 
 @pytest.mark.parametrize("callback_cls", [AsyncCallback, SyncCallback])
-def test_deadline_callback_accepts_pre_3_2_module_path(callback_cls):
+def test_deadline_callback_accepts_pre_3_2_module_path(callback_cls) -> None:
     """Callbacks serialized before 3.2 name the module they were defined in back then.
 
     3.2 moved them out of ``airflow.sdk.definitions.deadline`` into
@@ -1879,7 +1879,7 @@ def test_deadline_callback_accepts_pre_3_2_module_path(callback_cls):
     [(AsyncCallback, "executor"), (SyncCallback, "queue")],
     ids=["async-rejects-executor", "sync-rejects-queue"],
 )
-def test_deadline_callback_rejects_field_belonging_to_the_other_subclass(callback_cls, foreign_field):
+def test_deadline_callback_rejects_field_belonging_to_the_other_subclass(callback_cls, foreign_field) -> None:
     """``queue`` and ``executor`` belong to one subclass each, not to both.
 
     Accepting either for both classes would hand the constructor an argument it does not
@@ -1918,7 +1918,7 @@ def _iterate_taskflow_task():
         pytest.param(_iterate_taskflow_task, "@task", id="taskflow"),
     ],
 )
-def test_operator_iterate_serde_refers_to_the_class_that_runs(iterate, operator_name):
+def test_operator_iterate_serde_refers_to_the_class_that_runs(iterate, operator_name) -> None:
     """The class an iterated task is serialized under can be imported: the IterableOperator that runs it."""
 
     with SdkDAG("iterated"):

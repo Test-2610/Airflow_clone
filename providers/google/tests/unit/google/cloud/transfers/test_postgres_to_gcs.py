@@ -102,7 +102,7 @@ class _FakeSelfIteratingServerCursor(_FakeServerCursor):
 
 
 @pytest.mark.parametrize("cursor_class", [_FakeServerCursor, _FakeSelfIteratingServerCursor])
-def test_server_side_cursor_decorator_fetches_in_itersize_batches(cursor_class):
+def test_server_side_cursor_decorator_fetches_in_itersize_batches(cursor_class) -> None:
     rows = [(i,) for i in range(250)]
     cursor = cursor_class(rows)
     decorated = _PostgresServerSideCursorDecorator(cursor)
@@ -149,7 +149,7 @@ class TestPostgresToGoogleCloudStorageOperator:
                 for table in TABLES:
                     cur.execute(f"DROP TABLE IF EXISTS {table} CASCADE;")
 
-    def test_init(self):
+    def test_init(self) -> None:
         """Test PostgresToGoogleCloudStorageOperator instance is properly initialized."""
         op = PostgresToGCSOperator(task_id=TASK_ID, sql=SQL, bucket=BUCKET, filename=FILENAME)
         assert op.task_id == TASK_ID
@@ -182,14 +182,14 @@ class TestPostgresToGoogleCloudStorageOperator:
             (datetime.time(hour=23, minute=59, second=59), "23:59:59"),
         ],
     )
-    def test_convert_type(self, value, expected):
+    def test_convert_type(self, value, expected) -> None:
         op = PostgresToGCSOperator(
             task_id=TASK_ID, postgres_conn_id=POSTGRES_CONN_ID, sql=SQL, bucket=BUCKET, filename=FILENAME
         )
         assert op.convert_type(value, None) == expected
 
     @patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_exec_success(self, gcs_hook_mock_class):
+    def test_exec_success(self, gcs_hook_mock_class) -> None:
         """Test the execute function in case where the run is successful."""
         op = PostgresToGCSOperator(
             task_id=TASK_ID, postgres_conn_id=POSTGRES_CONN_ID, sql=SQL, bucket=BUCKET, filename=FILENAME
@@ -200,7 +200,7 @@ class TestPostgresToGoogleCloudStorageOperator:
         op.execute(None)
 
     @patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_exec_success_server_side_cursor(self, gcs_hook_mock_class):
+    def test_exec_success_server_side_cursor(self, gcs_hook_mock_class) -> None:
         """Test the execute in case where the run is successful while using server side cursor."""
         op = PostgresToGCSOperator(
             task_id=TASK_ID,
@@ -216,7 +216,7 @@ class TestPostgresToGoogleCloudStorageOperator:
         op.execute(None)
 
     @patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_exec_success_server_side_cursor_unique_name(self, gcs_hook_mock_class):
+    def test_exec_success_server_side_cursor_unique_name(self, gcs_hook_mock_class) -> None:
         """
         Test that the server side cursor unique name generator is successful
         with a task id that surpasses postgres identifier limit.
@@ -235,7 +235,7 @@ class TestPostgresToGoogleCloudStorageOperator:
         op.execute(None)
 
     @patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_file_splitting(self, gcs_hook_mock_class):
+    def test_file_splitting(self, gcs_hook_mock_class) -> None:
         """Test that ndjson is split by approx_max_file_size_bytes param."""
 
         gcs_hook_mock = gcs_hook_mock_class.return_value
@@ -263,7 +263,7 @@ class TestPostgresToGoogleCloudStorageOperator:
         op.execute(None)
 
     @patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_schema_file(self, gcs_hook_mock_class):
+    def test_schema_file(self, gcs_hook_mock_class) -> None:
         """Test writing schema files."""
 
         gcs_hook_mock = gcs_hook_mock_class.return_value

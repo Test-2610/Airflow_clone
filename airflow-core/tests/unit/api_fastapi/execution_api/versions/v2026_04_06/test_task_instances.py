@@ -579,7 +579,7 @@ class TestNextKwargsBackwardCompat:
         result = BaseSerialization.deserialize(next_kwargs)
         assert result == {"error": "Trigger timeout"}
 
-    def test_head_version_returns_raw_serde_format(self, client, session, create_task_instance):
+    def test_head_version_returns_raw_serde_format(self, client, session, create_task_instance) -> None:
         """Head API version returns next_kwargs as-is (SDK serde format)."""
         ti = create_task_instance(
             task_id="test_next_kwargs_head",

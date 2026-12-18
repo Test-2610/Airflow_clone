@@ -57,7 +57,7 @@ class TestHttpOperator:
             )
         )
 
-    def test_response_in_logs(self, requests_mock):
+    def test_response_in_logs(self, requests_mock) -> None:
         """
         Test that when using HttpOperator with 'GET',
         the log contains 'Example Domain' in it
@@ -100,7 +100,7 @@ class TestHttpOperator:
             calls = [mock.call("Calling HTTP method"), mock.call("invalid response")]
             mock_info.assert_has_calls(calls, any_order=True)
 
-    def test_filters_response(self, requests_mock):
+    def test_filters_response(self, requests_mock) -> None:
         requests_mock.get("http://www.example.com", json={"value": 5})
         operator = HttpOperator(
             task_id="test_HTTP_op",
@@ -112,7 +112,7 @@ class TestHttpOperator:
         result = operator.execute({})
         assert result == {"value": 5}
 
-    def test_async_defer_successfully(self, requests_mock):
+    def test_async_defer_successfully(self, requests_mock) -> None:
         operator = HttpOperator(
             task_id="test_HTTP_op",
             deferrable=True,
@@ -182,7 +182,7 @@ class TestHttpOperator:
         if deferrable:
             assert isinstance(captured["trigger"], HttpTrigger)
 
-    def test_silences_warning_when_warn_on_non_idempotent_false(self, monkeypatch, caplog):
+    def test_silences_warning_when_warn_on_non_idempotent_false(self, monkeypatch, caplog) -> None:
         captured = self._capture_defer(monkeypatch)
         operator = HttpOperator(
             task_id="test_HTTP_op",
@@ -197,7 +197,7 @@ class TestHttpOperator:
         assert self._defer_warning_records(caplog) == []
         assert isinstance(captured["trigger"], HttpTrigger)
 
-    def test_does_not_warn_on_construction_for_deferrable_post(self, caplog):
+    def test_does_not_warn_on_construction_for_deferrable_post(self, caplog) -> None:
         """E10: construction / parse-time must not warn (would flood the Dag processor)."""
         with caplog.at_level(logging.WARNING), warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
@@ -206,7 +206,7 @@ class TestHttpOperator:
         assert self._defer_warning_records(caplog) == []
         assert not [w for w in caught if _DEFER_WARN_FRAGMENT in str(w.message)]
 
-    def test_deferrable_method_none_does_not_raise_and_warns(self, monkeypatch, caplog):
+    def test_deferrable_method_none_does_not_raise_and_warns(self, monkeypatch, caplog) -> None:
         """E2: method is None — guard so .upper() is not called on None; treat as non-idempotent."""
         captured = self._capture_defer(monkeypatch)
         operator = HttpOperator(task_id="test_HTTP_op", method="POST", deferrable=True)
@@ -259,7 +259,7 @@ class TestHttpOperator:
         # Initial execute defers once; execute_complete with pagination defers again — still one warn.
         assert len(captured_defers) == 2
 
-    def test_http_trigger_deserialize_emits_no_warning(self, caplog):
+    def test_http_trigger_deserialize_emits_no_warning(self, caplog) -> None:
         """E4/E5: Trigger reconstruct from serialized kwargs (Triggerer restart) must not warn."""
         trigger = HttpTrigger(method="POST", endpoint="/", http_conn_id="http_default")
         classpath, kwargs = trigger.serialize()
@@ -275,14 +275,14 @@ class TestHttpOperator:
         assert not [w for w in caught if _DEFER_WARN_FRAGMENT in str(w.message)]
         assert not any(issubclass(w.category, UserWarning) for w in caught)
 
-    def test_idempotent_methods_match_rfc9110(self):
+    def test_idempotent_methods_match_rfc9110(self) -> None:
         # PUT and DELETE are idempotent per RFC 9110 §9.2.2 even though not safe.
         assert "PUT" in IDEMPOTENT_METHODS
         assert "DELETE" in IDEMPOTENT_METHODS
         assert "PATCH" not in IDEMPOTENT_METHODS
         assert "POST" not in IDEMPOTENT_METHODS
 
-    def test_deferrable_warning_links_to_stable_docs(self, monkeypatch, caplog):
+    def test_deferrable_warning_links_to_stable_docs(self, monkeypatch, caplog) -> None:
         self._capture_defer(monkeypatch)
         operator = HttpOperator(task_id="test_HTTP_op", method="POST", deferrable=True)
 
@@ -295,7 +295,7 @@ class TestHttpOperator:
         assert HTTP_DEFERRABLE_DOCS in message
         assert "issues/67945" not in message
 
-    def test_async_execute_successfully(self, requests_mock):
+    def test_async_execute_successfully(self, requests_mock) -> None:
         operator = HttpOperator(
             task_id="test_HTTP_op",
             deferrable=True,
@@ -311,7 +311,7 @@ class TestHttpOperator:
         )
         assert result == "content"
 
-    def test_async_execute_legacy_pickle_format_raise_error(self):
+    def test_async_execute_legacy_pickle_format_raise_error(self) -> None:
         """Test error raised with legacy pickle format."""
         operator = HttpOperator(
             task_id="test_HTTP_op",
@@ -504,7 +504,7 @@ class TestHttpOperator:
         )
         assert result == [1, 2, 3]
 
-    def test_execute_complete_raises_the_http_status_the_trigger_reported(self):
+    def test_execute_complete_raises_the_http_status_the_trigger_reported(self) -> None:
         operator = HttpOperator(task_id="test_HTTP_op", deferrable=True)
 
         with pytest.raises(
@@ -523,7 +523,7 @@ class TestHttpOperator:
         assert exc_info.value.http_status_code == 429
         assert exc_info.value.retry_after == 120.0
 
-    def test_execute_complete_without_a_status_in_the_event_raises_airflow_exception(self):
+    def test_execute_complete_without_a_status_in_the_event_raises_airflow_exception(self) -> None:
         """A failure with no response, or an event from an older provider's trigger, has no status."""
         operator = HttpOperator(task_id="test_HTTP_op", deferrable=True)
 
@@ -532,7 +532,7 @@ class TestHttpOperator:
 
         assert type(exc_info.value) is AirflowException
 
-    def test_async_execute_complete_without_pagination_returns_single_response(self, requests_mock):
+    def test_async_execute_complete_without_pagination_returns_single_response(self, requests_mock) -> None:
         """Without a pagination_function, the resume call must return the lone response as before."""
         operator = HttpOperator(
             task_id="test_HTTP_op",
@@ -550,7 +550,7 @@ class TestHttpOperator:
         assert result == '{"value": 1}'
 
     @patch.object(HttpHook, "run_with_advanced_retry")
-    def test_retry_args(self, mock_run_with_advanced_retry, requests_mock):
+    def test_retry_args(self, mock_run_with_advanced_retry, requests_mock) -> None:
         requests_mock.get("http://www.example.com", exc=Exception("Example Exception"))
         retry_args = dict(
             wait=tenacity.wait_none(),
@@ -650,7 +650,7 @@ class TestHttpOperator:
 
         assert trigger.auth_type == expect_cls or (trigger.auth_type is None and expect_cls is type(None))
 
-    def test_resolve_auth_type_variants(self, monkeypatch):
+    def test_resolve_auth_type_variants(self, monkeypatch) -> None:
         monkeypatch.setattr(
             base.BaseHook, "get_connection", lambda _cid: SimpleNamespace(login="user", password="password")
         )
@@ -666,7 +666,7 @@ class TestHttpOperator:
         )
         assert HttpOperator(task_id="test_HTTP_op_3")._resolve_auth_type() is None
 
-    def test_http_conn_id_is_templated(self):
+    def test_http_conn_id_is_templated(self) -> None:
         operator = HttpOperator(
             task_id="test_HTTP_op",
             endpoint="/",

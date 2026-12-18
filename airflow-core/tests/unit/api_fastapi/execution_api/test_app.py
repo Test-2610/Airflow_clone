@@ -62,7 +62,7 @@ pytestmark = pytest.mark.db_test
 @pytest.mark.parametrize("supply_dag_bag", [False, True])
 @pytest.mark.filterwarnings("error::DeprecationWarning:airflow.api_fastapi.execution_api.app")
 @mock.patch("airflow.api_fastapi.common.dagbag.create_dag_bag", autospec=True)
-def test_create_app_initializes_dag_bag(mock_create_dag_bag, supply_dag_bag):
+def test_create_app_initializes_dag_bag(mock_create_dag_bag, supply_dag_bag) -> None:
     dag_bag = mock.sentinel.dag_bag if supply_dag_bag else None
     app = create_task_execution_api_app(dag_bag=dag_bag)
 
@@ -86,13 +86,13 @@ ALL_VERSIONS = [version.value for version in bundle.versions]
         pytest.param(ALL_VERSIONS[-1], ALL_VERSIONS, id="older"),
     ],
 )
-def test_only_version_serves_just_the_newest_version(only_version, served):
+def test_only_version_serves_just_the_newest_version(only_version, served) -> None:
     app = create_task_execution_api_app(dag_bag=mock.sentinel.dag_bag, only_version=only_version)
 
     assert [version.value for version in app.versions.versions] == served
 
 
-def test_newest_version_only_app_handles_requests():
+def test_newest_version_only_app_handles_requests() -> None:
     # Routes that exist only in older versions are left out; a single version could not place them.
     app = create_task_execution_api_app(dag_bag=mock.sentinel.dag_bag, only_version=NEWEST_VERSION)
 
@@ -102,7 +102,7 @@ def test_newest_version_only_app_handles_requests():
 
 
 @pytest.mark.parametrize("missing", ["_DELETED_ROUTE_TAG", "copy_router"])
-def test_only_version_serves_every_version_without_cadwyn_helpers(monkeypatch, missing):
+def test_only_version_serves_every_version_without_cadwyn_helpers(monkeypatch, missing) -> None:
     monkeypatch.delattr(route_generation, missing)
 
     app = create_task_execution_api_app(dag_bag=mock.sentinel.dag_bag, only_version=NEWEST_VERSION)
@@ -110,7 +110,7 @@ def test_only_version_serves_every_version_without_cadwyn_helpers(monkeypatch, m
     assert [version.value for version in app.versions.versions] == ALL_VERSIONS
 
 
-def test_only_version_serves_every_version_when_head_has_changes(monkeypatch):
+def test_only_version_serves_every_version_when_head_has_changes(monkeypatch) -> None:
     monkeypatch.setattr(bundle.head_version, "changes", (mock.sentinel.change,))
 
     app = create_task_execution_api_app(dag_bag=mock.sentinel.dag_bag, only_version=NEWEST_VERSION)
@@ -118,7 +118,7 @@ def test_only_version_serves_every_version_when_head_has_changes(monkeypatch):
     assert [version.value for version in app.versions.versions] == ALL_VERSIONS
 
 
-def test_newest_version_only_apps_share_one_version_bundle():
+def test_newest_version_only_apps_share_one_version_bundle() -> None:
     first = _get_newest_version_only(execution_api_router, bundle, NEWEST_VERSION)
     second = _get_newest_version_only(execution_api_router, bundle, NEWEST_VERSION)
 
@@ -133,7 +133,7 @@ def test_newest_version_only_apps_share_one_version_bundle():
 
 @pytest.mark.parametrize("in_process_first", [False, True])
 @conf_vars({("api_auth", "jwt_secret"): "execution-api-hosting-test-secret"})
-def test_server_and_in_process_apps_isolate_auth(in_process_first, monkeypatch):
+def test_server_and_in_process_apps_isolate_auth(in_process_first, monkeypatch) -> None:
     monkeypatch.setenv("AIRFLOW_VAR_EXECUTION_API_HOSTING", "shared-value")
     if in_process_first:
         api = InProcessExecutionAPI()
@@ -160,7 +160,7 @@ def test_server_and_in_process_apps_isolate_auth(in_process_first, monkeypatch):
         assert authenticated_response.json() == response.json()
 
 
-def test_custom_openapi_includes_extra_schemas(client):
+def test_custom_openapi_includes_extra_schemas(client) -> None:
     """Test to ensure that extra schemas are correctly included in the OpenAPI schema."""
     response = client.get(f"/execution/openapi.json?version={bundle.version_values[0]}")
     assert response.status_code == 200
@@ -173,7 +173,7 @@ def test_custom_openapi_includes_extra_schemas(client):
     assert schema["properties"].keys() == TaskInstance.model_json_schema()["properties"].keys()
 
 
-def test_access_api_contract(client):
+def test_access_api_contract(client) -> None:
     response = client.get("/execution/docs")
     assert response.status_code == 200
     assert response.headers["airflow-api-version"] == bundle.versions[0].value
@@ -181,7 +181,7 @@ def test_access_api_contract(client):
 
 @conf_vars({("api", "expose_stacktrace"): "False"})
 @mock.patch("airflow.api_fastapi.common.exceptions.get_random_string", return_value="test-error-id")
-def test_direct_execution_api_app_handles_sqlalchemy_errors(mock_get_random_string):
+def test_direct_execution_api_app_handles_sqlalchemy_errors(mock_get_random_string) -> None:
     app = create_task_execution_api_app()
 
     @app.get("/test-sqlalchemy-error")
@@ -194,7 +194,7 @@ def test_direct_execution_api_app_handles_sqlalchemy_errors(mock_get_random_stri
     assert response.json()["detail"]["reason"] == "Database error"
 
 
-def test_ti_self_routes_have_task_instance_id_param(client):
+def test_ti_self_routes_have_task_instance_id_param(client) -> None:
     """Every route with ti:self scope must have a {task_instance_id} path parameter."""
     app = client.app
 
@@ -208,7 +208,7 @@ def test_ti_self_routes_have_task_instance_id_param(client):
                 )
 
 
-def test_ct_self_routes_have_connection_test_id_param(client):
+def test_ct_self_routes_have_connection_test_id_param(client) -> None:
     """Every route with ct:self scope must have a {connection_test_id} path parameter."""
     from fastapi.params import Security as SecurityParam
     from fastapi.routing import APIRoute
@@ -230,7 +230,7 @@ def test_ct_self_routes_have_connection_test_id_param(client):
 TI_ID_ROUTES_WITHOUT_TI_SELF: set[str] = set()
 
 
-def test_routes_with_task_instance_id_param_enforce_ti_self(client):
+def test_routes_with_task_instance_id_param_enforce_ti_self(client) -> None:
     """Dual of :func:`test_ti_self_routes_have_task_instance_id_param`.
 
     Every operation that exposes a ``{task_instance_id}`` path parameter must require the
@@ -269,7 +269,7 @@ def test_routes_with_task_instance_id_param_enforce_ti_self(client):
 
 
 @conf_vars({("api_auth", "jwt_secret"): None})
-def test_in_process_execution_api_runs_without_jwt_secret():
+def test_in_process_execution_api_runs_without_jwt_secret() -> None:
     """The in-process API must not require ``api_auth/jwt_secret`` to be configured."""
     api = InProcessExecutionAPI()
     with httpx2.Client(transport=api.transport) as client:
@@ -277,7 +277,7 @@ def test_in_process_execution_api_runs_without_jwt_secret():
     assert response.status_code == 200
 
 
-def test_in_process_task_xcom_write_uses_its_attempt_id(create_task_instance, session):
+def test_in_process_task_xcom_write_uses_its_attempt_id(create_task_instance, session) -> None:
     ti = create_task_instance()
     session.commit()
     path = f"/xcoms/{ti.dag_id}/{ti.run_id}/{ti.task_id}/return_value"
@@ -292,7 +292,7 @@ def test_in_process_task_xcom_write_uses_its_attempt_id(create_task_instance, se
     assert stored.value == "correct"
 
 
-def test_in_process_execution_api_does_not_reenter_task_sdk(session):
+def test_in_process_execution_api_does_not_reenter_task_sdk(session) -> None:
     """A request served in-process must not route back out through the Task SDK.
 
     Under ``dag.test()`` the API server and the task share one process, so ``SUPERVISOR_COMMS`` is
@@ -325,7 +325,7 @@ def test_in_process_execution_api_does_not_reenter_task_sdk(session):
     assert response.json() == {"key": "inproc_key", "value": "VALUE"}
 
 
-def test_in_process_execution_api_transport_lifecycle():
+def test_in_process_execution_api_transport_lifecycle() -> None:
     """The background loop + thread lifecycle is tied to the ``.transport``, not the factory instance.
 
     Callers build a sync ``Client`` from ``InProcessExecutionAPI().transport`` and drop the factory
@@ -445,7 +445,7 @@ def test_in_process_shutdown_closes_connections_after_lifespan(in_process_db_app
     assert shutdown_loops == [opened[0][1]]
 
 
-def test_session_factory_remains_usable_after_in_process_shutdown(in_process_db_app):
+def test_session_factory_remains_usable_after_in_process_shutdown(in_process_db_app) -> None:
     app, opened, closed = in_process_db_app
     engine, factory = settings.async_engine, settings.AsyncSession
     api = InProcessExecutionAPI(app)
@@ -471,7 +471,7 @@ def test_session_factory_remains_usable_after_in_process_shutdown(in_process_db_
 
 
 class TestCorrelationIdMiddleware:
-    def test_correlation_id_echoed_in_response_headers(self, client):
+    def test_correlation_id_echoed_in_response_headers(self, client) -> None:
         """Test that correlation-id from request is echoed back in response headers."""
         correlation_id = "test-correlation-id-12345"
         response = client.get("/execution/health", headers={"correlation-id": correlation_id})
@@ -479,7 +479,7 @@ class TestCorrelationIdMiddleware:
         assert response.status_code == 200
         assert response.headers["correlation-id"] == correlation_id
 
-    def test_correlation_id_in_error_response_content(self, client):
+    def test_correlation_id_in_error_response_content(self, client) -> None:
         """Test that correlation-id is included in error response content."""
         correlation_id = "error-test-correlation-id-67890"
 
@@ -490,7 +490,7 @@ class TestCorrelationIdMiddleware:
         # Correlation-id should still be in response headers from middleware
         assert response.headers.get("correlation-id") == correlation_id
 
-    def test_correlation_id_propagates_through_request_lifecycle(self, client):
+    def test_correlation_id_propagates_through_request_lifecycle(self, client) -> None:
         """Test that correlation-id propagates through the entire request lifecycle."""
         correlation_id = "lifecycle-test-correlation-id"
 
@@ -504,7 +504,7 @@ class TestCorrelationIdMiddleware:
         assert response.status_code == 404
         assert response.headers["correlation-id"] == correlation_id
 
-    def test_multiple_requests_with_different_correlation_ids(self, client):
+    def test_multiple_requests_with_different_correlation_ids(self, client) -> None:
         """Test that different requests maintain their own correlation-ids."""
         correlation_id_1 = "request-1-correlation-id"
         correlation_id_2 = "request-2-correlation-id"
@@ -580,7 +580,7 @@ class TestTraceContextPropagation:
         if expect_status is not None:
             assert response.status_code == expect_status
 
-    def test_only_authenticated_detects_auth_added_by_include_router(self):
+    def test_only_authenticated_detects_auth_added_by_include_router(self) -> None:
         router = APIRouter()
         router.add_api_route("/variables/{key}", lambda key: None)
         parent = APIRouter()
@@ -619,7 +619,7 @@ class TestTraceContextPropagation:
         return Request({"type": "http", "headers": []})
 
     @pytest.mark.asyncio
-    async def test_detach_runs_on_same_task_aclose(self):
+    async def test_detach_runs_on_same_task_aclose(self) -> None:
         """Same-task aclose (e.g. normal shutdown) must still call detach.
 
         The task-guard allows detach because the finalizer runs in the same asyncio
@@ -635,7 +635,7 @@ class TestTraceContextPropagation:
         detach_spy.assert_called_once()
 
     @pytest.mark.asyncio
-    async def test_detach_skipped_on_cross_task_aclose(self):
+    async def test_detach_skipped_on_cross_task_aclose(self) -> None:
         """Cross-task force-close (real client disconnect) must NOT call detach.
 
         When the finalizer runs in a different asyncio Task than attach did, the
@@ -653,7 +653,7 @@ class TestTraceContextPropagation:
         detach_spy.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_detach_runs_on_route_exception(self):
+    async def test_detach_runs_on_route_exception(self) -> None:
         """A route handler error (athrow at the yield) runs in the same task, so detach
         must run -- otherwise the upstream trace context leaks into the error handling.
         """
@@ -666,7 +666,7 @@ class TestTraceContextPropagation:
         detach_spy.assert_called_once()
 
     @pytest.mark.asyncio
-    async def test_detach_runs_on_normal_completion(self):
+    async def test_detach_runs_on_normal_completion(self) -> None:
         """Normal completion still detaches the token in the request's own Context."""
         with mock.patch.object(otel_context, "detach") as detach_spy:
             gen = _extract_w3c_trace_context(self._make_request(), dependency_solver="fastapi")
@@ -677,7 +677,7 @@ class TestTraceContextPropagation:
         detach_spy.assert_called_once()
 
 
-def test_in_process_execution_api_serves_requests_as_the_server_side():
+def test_in_process_execution_api_serves_requests_as_the_server_side() -> None:
     """
     Under dag.test() the task, its supervisor and the in-process API share one process.
 

@@ -80,7 +80,7 @@ class TestS3CreateBucketOperator:
     @mock_aws
     @mock.patch.object(S3Hook, "create_bucket")
     @mock.patch.object(S3Hook, "check_for_bucket")
-    def test_execute_if_bucket_exist(self, mock_check_for_bucket, mock_create_bucket):
+    def test_execute_if_bucket_exist(self, mock_check_for_bucket, mock_create_bucket) -> None:
         mock_check_for_bucket.return_value = True
         # execute s3 bucket create operator
         self.create_bucket_operator.execute({})
@@ -90,7 +90,7 @@ class TestS3CreateBucketOperator:
     @mock_aws
     @mock.patch.object(S3Hook, "create_bucket")
     @mock.patch.object(S3Hook, "check_for_bucket")
-    def test_execute_if_not_bucket_exist(self, mock_check_for_bucket, mock_create_bucket):
+    def test_execute_if_not_bucket_exist(self, mock_check_for_bucket, mock_create_bucket) -> None:
         mock_check_for_bucket.return_value = False
         # execute s3 bucket create operator
         self.create_bucket_operator.execute({})
@@ -102,7 +102,7 @@ class TestS3CreateBucketOperator:
     @mock_aws
     @mock.patch.object(S3Hook, "create_bucket")
     @mock.patch.object(S3Hook, "check_for_bucket")
-    def test_execute_with_bucket_namespace(self, mock_check_for_bucket, mock_create_bucket):
+    def test_execute_with_bucket_namespace(self, mock_check_for_bucket, mock_create_bucket) -> None:
         mock_check_for_bucket.return_value = False
         operator = S3CreateBucketOperator(
             task_id="test-s3-create-bucket-with-namespace",
@@ -115,7 +115,7 @@ class TestS3CreateBucketOperator:
             bucket_name=BUCKET_NAME, region_name=None, bucket_namespace="account-regional"
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.create_bucket_operator)
 
 
@@ -129,7 +129,7 @@ class TestS3DeleteBucketOperator:
     @mock_aws
     @mock.patch.object(S3Hook, "delete_bucket")
     @mock.patch.object(S3Hook, "check_for_bucket")
-    def test_execute_if_bucket_exist(self, mock_check_for_bucket, mock_delete_bucket):
+    def test_execute_if_bucket_exist(self, mock_check_for_bucket, mock_delete_bucket) -> None:
         mock_check_for_bucket.return_value = True
         # execute s3 bucket delete operator
         self.delete_bucket_operator.execute({})
@@ -139,14 +139,14 @@ class TestS3DeleteBucketOperator:
     @mock_aws
     @mock.patch.object(S3Hook, "delete_bucket")
     @mock.patch.object(S3Hook, "check_for_bucket")
-    def test_execute_if_not_bucket_exist(self, mock_check_for_bucket, mock_delete_bucket):
+    def test_execute_if_not_bucket_exist(self, mock_check_for_bucket, mock_delete_bucket) -> None:
         mock_check_for_bucket.return_value = False
         # execute s3 bucket delete operator
         self.delete_bucket_operator.execute({})
         mock_check_for_bucket.assert_called_once_with(BUCKET_NAME)
         mock_delete_bucket.assert_not_called()
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.delete_bucket_operator)
 
 
@@ -160,7 +160,7 @@ class TestS3GetBucketTaggingOperator:
     @mock_aws
     @mock.patch.object(S3Hook, "get_bucket_tagging")
     @mock.patch.object(S3Hook, "check_for_bucket")
-    def test_execute_if_bucket_exist(self, mock_check_for_bucket, get_bucket_tagging):
+    def test_execute_if_bucket_exist(self, mock_check_for_bucket, get_bucket_tagging) -> None:
         mock_check_for_bucket.return_value = True
         # execute s3 get bucket tagging operator
         self.get_bucket_tagging_operator.execute({})
@@ -170,14 +170,14 @@ class TestS3GetBucketTaggingOperator:
     @mock_aws
     @mock.patch.object(S3Hook, "get_bucket_tagging")
     @mock.patch.object(S3Hook, "check_for_bucket")
-    def test_execute_if_not_bucket_exist(self, mock_check_for_bucket, get_bucket_tagging):
+    def test_execute_if_not_bucket_exist(self, mock_check_for_bucket, get_bucket_tagging) -> None:
         mock_check_for_bucket.return_value = False
         # execute s3 get bucket tagging operator
         self.get_bucket_tagging_operator.execute({})
         mock_check_for_bucket.assert_called_once_with(BUCKET_NAME)
         get_bucket_tagging.assert_not_called()
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.get_bucket_tagging_operator)
 
 
@@ -192,7 +192,7 @@ class TestS3PutBucketTaggingOperator:
     @mock_aws
     @mock.patch.object(S3Hook, "put_bucket_tagging")
     @mock.patch.object(S3Hook, "check_for_bucket")
-    def test_execute_if_bucket_exist(self, mock_check_for_bucket, put_bucket_tagging):
+    def test_execute_if_bucket_exist(self, mock_check_for_bucket, put_bucket_tagging) -> None:
         mock_check_for_bucket.return_value = True
         # execute s3 put bucket tagging operator
         self.put_bucket_tagging_operator.execute({})
@@ -204,14 +204,14 @@ class TestS3PutBucketTaggingOperator:
     @mock_aws
     @mock.patch.object(S3Hook, "put_bucket_tagging")
     @mock.patch.object(S3Hook, "check_for_bucket")
-    def test_execute_if_not_bucket_exist(self, mock_check_for_bucket, put_bucket_tagging):
+    def test_execute_if_not_bucket_exist(self, mock_check_for_bucket, put_bucket_tagging) -> None:
         mock_check_for_bucket.return_value = False
         # execute s3 put bucket tagging operator
         self.put_bucket_tagging_operator.execute({})
         mock_check_for_bucket.assert_called_once_with(BUCKET_NAME)
         put_bucket_tagging.assert_not_called()
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.put_bucket_tagging_operator)
 
 
@@ -225,7 +225,7 @@ class TestS3DeleteBucketTaggingOperator:
     @mock_aws
     @mock.patch.object(S3Hook, "delete_bucket_tagging")
     @mock.patch.object(S3Hook, "check_for_bucket")
-    def test_execute_if_bucket_exist(self, mock_check_for_bucket, delete_bucket_tagging):
+    def test_execute_if_bucket_exist(self, mock_check_for_bucket, delete_bucket_tagging) -> None:
         mock_check_for_bucket.return_value = True
         # execute s3 delete bucket tagging operator
         self.delete_bucket_tagging_operator.execute({})
@@ -235,14 +235,14 @@ class TestS3DeleteBucketTaggingOperator:
     @mock_aws
     @mock.patch.object(S3Hook, "delete_bucket_tagging")
     @mock.patch.object(S3Hook, "check_for_bucket")
-    def test_execute_if_not_bucket_exist(self, mock_check_for_bucket, delete_bucket_tagging):
+    def test_execute_if_not_bucket_exist(self, mock_check_for_bucket, delete_bucket_tagging) -> None:
         mock_check_for_bucket.return_value = False
         # execute s3 delete bucket tagging operator
         self.delete_bucket_tagging_operator.execute({})
         mock_check_for_bucket.assert_called_once_with(BUCKET_NAME)
         delete_bucket_tagging.assert_not_called()
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.delete_bucket_tagging_operator)
 
 
@@ -268,7 +268,7 @@ class TestS3FileTransformOperator:
     @mock.patch("subprocess.Popen")
     @mock.patch.object(S3FileTransformOperator, "log")
     @mock_aws
-    def test_execute_with_transform_script(self, mock_log, mock_popen):
+    def test_execute_with_transform_script(self, mock_log, mock_popen) -> None:
         process_output = [b"Foo", b"Bar", b"Baz"]
         self.mock_process(mock_popen, process_output=process_output)
         input_path, output_path = self.s3_paths()
@@ -288,7 +288,7 @@ class TestS3FileTransformOperator:
 
     @mock.patch("subprocess.Popen")
     @mock_aws
-    def test_execute_with_failing_transform_script(self, mock_popen):
+    def test_execute_with_failing_transform_script(self, mock_popen) -> None:
         self.mock_process(mock_popen, return_code=42)
         input_path, output_path = self.s3_paths()
 
@@ -307,7 +307,7 @@ class TestS3FileTransformOperator:
 
     @mock.patch("subprocess.Popen")
     @mock_aws
-    def test_execute_with_transform_script_args(self, mock_popen):
+    def test_execute_with_transform_script_args(self, mock_popen) -> None:
         self.mock_process(mock_popen, process_output=[b"Foo", b"Bar", b"Baz"])
         input_path, output_path = self.s3_paths()
         script_args = ["arg1", "arg2"]
@@ -326,7 +326,7 @@ class TestS3FileTransformOperator:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.s3.S3Hook.select_key", return_value="input")
     @mock_aws
-    def test_execute_with_select_expression(self, mock_select_key):
+    def test_execute_with_select_expression(self, mock_select_key) -> None:
         input_path, output_path = self.s3_paths()
         select_expression = "SELECT * FROM s3object s"
         input_serialization = None
@@ -354,7 +354,7 @@ class TestS3FileTransformOperator:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.s3.S3Hook.select_key", return_value="input")
     @mock_aws
-    def test_execute_with_select_expression_and_serialization_config(self, mock_select_key):
+    def test_execute_with_select_expression_and_serialization_config(self, mock_select_key) -> None:
         input_path, output_path = self.s3_paths()
         select_expression = "SELECT * FROM s3object s"
         select_expr_serialization_config = {
@@ -385,7 +385,7 @@ class TestS3FileTransformOperator:
         result = conn.get_object(Bucket=self.bucket, Key=self.output_key)
         assert self.content == result["Body"].read()
 
-    def test_get_openlineage_facets_on_start(self):
+    def test_get_openlineage_facets_on_start(self) -> None:
         expected_input = Dataset(
             namespace=f"s3://{self.bucket}",
             name=self.input_key,
@@ -426,7 +426,7 @@ class TestS3FileTransformOperator:
 
         return input_path, output_path
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = S3FileTransformOperator(
             source_s3_key="test/key",
             dest_s3_key="test/key",
@@ -438,7 +438,7 @@ class TestS3FileTransformOperator:
 
 
 class TestS3ListOperator:
-    def test_execute(self):
+    def test_execute(self) -> None:
         operator = S3ListOperator(
             task_id="test-s3-list-operator",
             bucket=BUCKET_NAME,
@@ -458,7 +458,7 @@ class TestS3ListOperator:
         )
         assert sorted(files) == sorted(["TEST1.csv", "TEST2.csv", "TEST3.csv"])
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = S3ListOperator(
             task_id="test-s3-list-operator",
             bucket=BUCKET_NAME,
@@ -469,7 +469,7 @@ class TestS3ListOperator:
 
 
 class TestS3ListPrefixesOperator:
-    def test_execute(self):
+    def test_execute(self) -> None:
         operator = S3ListPrefixesOperator(
             task_id="test-s3-list-prefixes-operator", bucket=BUCKET_NAME, prefix="test/", delimiter="/"
         )
@@ -483,7 +483,7 @@ class TestS3ListPrefixesOperator:
         )
         assert subfolders == ["test/"]
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = S3ListPrefixesOperator(
             task_id="test-s3-list-prefixes-operator", bucket=BUCKET_NAME, prefix="test/", delimiter="/"
         )
@@ -498,7 +498,7 @@ class TestS3CopyObjectOperator:
         self.dest_key = "path2/data_copy.txt"
 
     @mock_aws
-    def test_s3_copy_object_arg_combination_1(self):
+    def test_s3_copy_object_arg_combination_1(self) -> None:
         conn = boto3.client("s3")
         conn.create_bucket(Bucket=self.source_bucket)
         conn.create_bucket(Bucket=self.dest_bucket)
@@ -523,7 +523,7 @@ class TestS3CopyObjectOperator:
         assert objects_in_dest_bucket["Contents"][0]["Key"] == self.dest_key
 
     @mock_aws
-    def test_s3_copy_object_arg_combination_2(self):
+    def test_s3_copy_object_arg_combination_2(self) -> None:
         conn = boto3.client("s3")
         conn.create_bucket(Bucket=self.source_bucket)
         conn.create_bucket(Bucket=self.dest_bucket)
@@ -547,7 +547,7 @@ class TestS3CopyObjectOperator:
         # the object found should be consistent with dest_key specified earlier
         assert objects_in_dest_bucket["Contents"][0]["Key"] == self.dest_key
 
-    def test_get_openlineage_facets_on_start_combination_1(self):
+    def test_get_openlineage_facets_on_start_combination_1(self) -> None:
         expected_input = Dataset(
             namespace=f"s3://{self.source_bucket}",
             name=self.source_key,
@@ -571,7 +571,7 @@ class TestS3CopyObjectOperator:
         assert lineage.inputs[0] == expected_input
         assert lineage.outputs[0] == expected_output
 
-    def test_get_openlineage_facets_on_start_combination_2(self):
+    def test_get_openlineage_facets_on_start_combination_2(self) -> None:
         expected_input = Dataset(
             namespace=f"s3://{self.source_bucket}",
             name=self.source_key,
@@ -596,7 +596,7 @@ class TestS3CopyObjectOperator:
         assert lineage.inputs[0] == expected_input
         assert lineage.outputs[0] == expected_output
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = S3CopyObjectOperator(
             task_id="test_task_s3_copy_object",
             source_bucket_key=self.source_key,
@@ -607,7 +607,7 @@ class TestS3CopyObjectOperator:
         validate_template_fields(operator)
 
     @mock_aws
-    def test_s3_copy_object_with_kms(self, monkeypatch):
+    def test_s3_copy_object_with_kms(self, monkeypatch) -> None:
         conn = boto3.client("s3")
         conn.create_bucket(Bucket=self.source_bucket)
         conn.create_bucket(Bucket=self.dest_bucket)
@@ -677,7 +677,7 @@ class TestS3CopyPrefixOperator:
             s3_client.upload_fileobj(Bucket=self.source_bucket, Key=key, Fileobj=BytesIO(b"test-content"))
 
     @mock_aws
-    def test_s3_copy_prefix_basic(self):
+    def test_s3_copy_prefix_basic(self) -> None:
         s3_client = self._create_s3_client()
         self._create_buckets(s3_client)
         self._upload_test_objects(
@@ -711,7 +711,7 @@ class TestS3CopyPrefixOperator:
         assert "backup/logs/subdir/file3.txt" in copied_keys
 
     @mock_aws
-    def test_s3_copy_prefix_selective_copying(self):
+    def test_s3_copy_prefix_selective_copying(self) -> None:
         s3_client = self._create_s3_client()
         self._create_buckets(s3_client)
         self._upload_test_objects(
@@ -743,7 +743,7 @@ class TestS3CopyPrefixOperator:
         assert "backup/logs/subdir/file2.txt" in copied_keys
 
     @mock_aws
-    def test_s3_copy_prefix_s3_urls(self):
+    def test_s3_copy_prefix_s3_urls(self) -> None:
         s3_client = self._create_s3_client()
         self._create_buckets(s3_client)
         self._upload_test_objects(
@@ -761,7 +761,7 @@ class TestS3CopyPrefixOperator:
         dest_objects = s3_client.list_objects_v2(Bucket=self.dest_bucket, Prefix=self.dest_prefix)
         assert len(dest_objects["Contents"]) == 2
 
-    def test_invalid_combination_bucket_with_s3_url(self):
+    def test_invalid_combination_bucket_with_s3_url(self) -> None:
         op = S3CopyPrefixOperator(
             task_id="test_invalid",
             source_bucket_name=self.source_bucket,
@@ -774,7 +774,7 @@ class TestS3CopyPrefixOperator:
             op.execute(None)
 
     @mock_aws
-    def test_s3_copy_prefix_same_bucket(self):
+    def test_s3_copy_prefix_same_bucket(self) -> None:
         s3_client = self._create_s3_client()
         s3_client.create_bucket(Bucket=self.source_bucket)
         self._upload_test_objects(s3_client, [f"{self.source_prefix}file1.txt"])
@@ -795,7 +795,7 @@ class TestS3CopyPrefixOperator:
         assert "archive/logs/file1.txt" in keys
 
     @mock_aws
-    def test_s3_copy_prefix_empty_result(self):
+    def test_s3_copy_prefix_empty_result(self) -> None:
         s3_client = self._create_s3_client()
         self._create_buckets(s3_client)
 
@@ -813,7 +813,7 @@ class TestS3CopyPrefixOperator:
         assert "Contents" not in dest_objects
 
     @mock_aws
-    def test_continue_on_failure_false(self):
+    def test_continue_on_failure_false(self) -> None:
         s3_client = self._create_s3_client()
         self._create_buckets(s3_client)
         self._upload_test_objects(s3_client, [f"{self.source_prefix}file1.txt"])
@@ -878,7 +878,7 @@ class TestS3CopyPrefixOperator:
         ],
         ids=["bucket_and_prefix", "s3_urls"],
     )
-    def test_get_openlineage_facets_on_start(self, op_kwargs):
+    def test_get_openlineage_facets_on_start(self, op_kwargs) -> None:
         from airflow.providers.common.compat.openlineage.facet import Dataset
 
         op = S3CopyPrefixOperator(task_id="test", **op_kwargs)
@@ -887,7 +887,7 @@ class TestS3CopyPrefixOperator:
         assert lineage.inputs == [Dataset(namespace="s3://source-bucket", name="data/logs/")]
         assert lineage.outputs == [Dataset(namespace="s3://dest-bucket", name="backup/logs/")]
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = S3CopyPrefixOperator(
             task_id="test_copy_prefix",
             source_bucket_name=self.source_bucket,
@@ -900,7 +900,7 @@ class TestS3CopyPrefixOperator:
 
 @mock_aws
 class TestS3DeleteObjectsOperator:
-    def test_s3_delete_single_object(self):
+    def test_s3_delete_single_object(self) -> None:
         bucket = "testbucket"
         key = "path/data.txt"
 
@@ -919,7 +919,7 @@ class TestS3DeleteObjectsOperator:
         # There should be no object found in the bucket created earlier
         assert "Contents" not in conn.list_objects(Bucket=bucket, Prefix=key)
 
-    def test_s3_delete_multiple_objects(self):
+    def test_s3_delete_multiple_objects(self) -> None:
         bucket = "testbucket"
         key_pattern = "path/data"
         n_keys = 3
@@ -942,7 +942,7 @@ class TestS3DeleteObjectsOperator:
         assert "Contents" not in conn.list_objects(Bucket=bucket, Prefix=key_pattern)
 
     @pytest.mark.db_test
-    def test_dates_from_template(self, session, testing_dag_bundle):
+    def test_dates_from_template(self, session, testing_dag_bundle) -> None:
         """Specifically test for dates passed from templating that could be strings"""
         bucket = "testbucket"
         key_pattern = "path/data"
@@ -994,7 +994,7 @@ class TestS3DeleteObjectsOperator:
         rendered.execute(None)
         assert "Contents" not in conn.list_objects(Bucket=bucket)
 
-    def test_s3_delete_from_to_datetime(self):
+    def test_s3_delete_from_to_datetime(self) -> None:
         bucket = "testbucket"
         key_pattern = "path/data"
         n_keys = 3
@@ -1025,7 +1025,7 @@ class TestS3DeleteObjectsOperator:
         # There should be no object found in the bucket created earlier
         assert "Contents" not in conn.list_objects(Bucket=bucket)
 
-    def test_s3_delete_prefix(self):
+    def test_s3_delete_prefix(self) -> None:
         bucket = "testbucket"
         key_pattern = "path/data"
         n_keys = 3
@@ -1047,7 +1047,7 @@ class TestS3DeleteObjectsOperator:
         # There should be no object found in the bucket created earlier
         assert "Contents" not in conn.list_objects(Bucket=bucket, Prefix=key_pattern)
 
-    def test_s3_delete_empty_list(self):
+    def test_s3_delete_empty_list(self) -> None:
         bucket = "testbucket"
         key_of_test = "path/data.txt"
         keys = []
@@ -1069,7 +1069,7 @@ class TestS3DeleteObjectsOperator:
         # the object found should be consistent with dest_key specified earlier
         assert objects_in_dest_bucket["Contents"][0]["Key"] == key_of_test
 
-    def test_s3_delete_empty_string(self):
+    def test_s3_delete_empty_string(self) -> None:
         bucket = "testbucket"
         key_of_test = "path/data.txt"
         keys = ""
@@ -1113,7 +1113,7 @@ class TestS3DeleteObjectsOperator:
             pytest.param(None, None, None, None, id="all-none"),
         ],
     )
-    def test_validate_keys_and_filters_in_constructor(self, keys, prefix, from_datetime, to_datetime):
+    def test_validate_keys_and_filters_in_constructor(self, keys, prefix, from_datetime, to_datetime) -> None:
         with pytest.raises(
             ValueError,
             match=r"Either keys or at least one of prefix, from_datetime, to_datetime should be set.",
@@ -1149,7 +1149,7 @@ class TestS3DeleteObjectsOperator:
             pytest.param(None, None, None, None, id="all-none"),
         ],
     )
-    def test_validate_keys_and_prefix_in_execute(self, keys, prefix, from_datetime, to_datetime):
+    def test_validate_keys_and_prefix_in_execute(self, keys, prefix, from_datetime, to_datetime) -> None:
         bucket = "testbucket"
         key_of_test = "path/data.txt"
 
@@ -1186,7 +1186,7 @@ class TestS3DeleteObjectsOperator:
         assert objects_in_dest_bucket["Contents"][0]["Key"] == key_of_test
 
     @pytest.mark.parametrize("keys", ("path/data.txt", ["path/data.txt"]))
-    def test_get_openlineage_facets_on_complete_single_object(self, keys):
+    def test_get_openlineage_facets_on_complete_single_object(self, keys) -> None:
         bucket = "testbucket"
         expected_input = Dataset(
             namespace=f"s3://{bucket}",
@@ -1210,7 +1210,7 @@ class TestS3DeleteObjectsOperator:
         assert len(lineage.inputs) == 1
         assert lineage.inputs[0] == expected_input
 
-    def test_get_openlineage_facets_on_complete_multiple_objects(self):
+    def test_get_openlineage_facets_on_complete_multiple_objects(self) -> None:
         bucket = "testbucket"
         keys = ["path/data1.txt", "path/data2.txt"]
         expected_inputs = [
@@ -1252,7 +1252,7 @@ class TestS3DeleteObjectsOperator:
 
     @pytest.mark.parametrize("keys", ("", []))
     @mock.patch("airflow.providers.amazon.aws.operators.s3.S3Hook")
-    def test_get_openlineage_facets_on_complete_no_objects(self, mock_hook, keys):
+    def test_get_openlineage_facets_on_complete_no_objects(self, mock_hook, keys) -> None:
         op = S3DeleteObjectsOperator(
             task_id="test_task_s3_delete_single_object", bucket="testbucket", keys=keys
         )
@@ -1261,7 +1261,7 @@ class TestS3DeleteObjectsOperator:
         lineage = op.get_openlineage_facets_on_complete(None)
         assert lineage == OperatorLineage()
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = S3DeleteObjectsOperator(
             task_id="test_task_s3_delete_single_object", bucket="test-bucket", keys="test/file.csv"
         )
@@ -1270,7 +1270,7 @@ class TestS3DeleteObjectsOperator:
 
 class TestS3CreateObjectOperator:
     @mock.patch.object(S3Hook, "load_string")
-    def test_execute_if_data_is_string(self, mock_load_string):
+    def test_execute_if_data_is_string(self, mock_load_string) -> None:
         data = "data"
         operator = S3CreateObjectOperator(
             task_id="test-s3-operator",
@@ -1283,7 +1283,7 @@ class TestS3CreateObjectOperator:
         mock_load_string.assert_called_once_with(data, S3_KEY, BUCKET_NAME, False, False, None, None, None)
 
     @mock.patch.object(S3Hook, "load_bytes")
-    def test_execute_if_data_is_bytes(self, mock_load_bytes):
+    def test_execute_if_data_is_bytes(self, mock_load_bytes) -> None:
         data = b"data"
         operator = S3CreateObjectOperator(
             task_id="test-s3-create-object-operator",
@@ -1296,7 +1296,7 @@ class TestS3CreateObjectOperator:
         mock_load_bytes.assert_called_once_with(data, S3_KEY, BUCKET_NAME, False, False, None)
 
     @mock.patch.object(S3Hook, "load_string")
-    def test_execute_if_s3_bucket_not_provided(self, mock_load_string):
+    def test_execute_if_s3_bucket_not_provided(self, mock_load_string) -> None:
         data = "data"
         operator = S3CreateObjectOperator(
             task_id="test-s3-create-object-operator",
@@ -1317,7 +1317,7 @@ class TestS3CreateObjectOperator:
             pytest.param("report", {"Metadata": {"team": "data"}}, id="metadata"),
         ],
     )
-    def test_execute_with_extra_args(self, data, extra_args):
+    def test_execute_with_extra_args(self, data, extra_args) -> None:
         conn = boto3.client("s3")
         conn.create_bucket(Bucket=BUCKET_NAME)
         operator = S3CreateObjectOperator(
@@ -1333,7 +1333,7 @@ class TestS3CreateObjectOperator:
         assert {key: head[key] for key in extra_args} == extra_args
 
     @mock_aws
-    def test_execute_with_templated_extra_args(self):
+    def test_execute_with_templated_extra_args(self) -> None:
         conn = boto3.client("s3")
         conn.create_bucket(Bucket=BUCKET_NAME)
         operator = S3CreateObjectOperator(
@@ -1351,7 +1351,7 @@ class TestS3CreateObjectOperator:
         }
 
     @pytest.mark.parametrize(("bucket", "key"), (("bucket", "file.txt"), (None, "s3://bucket/file.txt")))
-    def test_get_openlineage_facets_on_start(self, bucket, key):
+    def test_get_openlineage_facets_on_start(self, bucket, key) -> None:
         expected_output = Dataset(
             namespace="s3://bucket",
             name="file.txt",
@@ -1364,7 +1364,7 @@ class TestS3CreateObjectOperator:
         assert len(lineage.outputs) == 1
         assert lineage.outputs[0] == expected_output
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = S3CreateObjectOperator(task_id="test", s3_bucket="bucket", s3_key="key", data="test")
         validate_template_fields(operator)
 
@@ -1378,7 +1378,7 @@ class TestS3ReadObjectOperator:
         )
 
     @mock_aws
-    def test_execute_reads_object(self):
+    def test_execute_reads_object(self) -> None:
         conn = boto3.client("s3", region_name="us-east-1")
         conn.create_bucket(Bucket=BUCKET_NAME)
         conn.put_object(Bucket=BUCKET_NAME, Key=S3_KEY, Body=b"hello world from s3")
@@ -1387,7 +1387,7 @@ class TestS3ReadObjectOperator:
         assert result == "hello world from s3"
 
     @mock_aws
-    def test_execute_with_s3_url(self):
+    def test_execute_with_s3_url(self) -> None:
         conn = boto3.client("s3", region_name="us-east-1")
         conn.create_bucket(Bucket=BUCKET_NAME)
         conn.put_object(Bucket=BUCKET_NAME, Key=S3_KEY, Body=b"url-content")
@@ -1400,7 +1400,7 @@ class TestS3ReadObjectOperator:
         assert result == "url-content"
 
     @mock_aws
-    def test_execute_empty_object(self):
+    def test_execute_empty_object(self) -> None:
         conn = boto3.client("s3", region_name="us-east-1")
         conn.create_bucket(Bucket=BUCKET_NAME)
         conn.put_object(Bucket=BUCKET_NAME, Key=S3_KEY, Body=b"")
@@ -1409,7 +1409,7 @@ class TestS3ReadObjectOperator:
         assert result == ""
 
     @pytest.mark.parametrize(("bucket", "key"), (("bucket", "file.txt"), (None, "s3://bucket/file.txt")))
-    def test_get_openlineage_facets_on_start(self, bucket, key):
+    def test_get_openlineage_facets_on_start(self, bucket, key) -> None:
         expected_input = Dataset(
             namespace="s3://bucket",
             name="file.txt",
@@ -1420,5 +1420,5 @@ class TestS3ReadObjectOperator:
         assert len(lineage.inputs) == 1
         assert lineage.inputs[0] == expected_input
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.operator)

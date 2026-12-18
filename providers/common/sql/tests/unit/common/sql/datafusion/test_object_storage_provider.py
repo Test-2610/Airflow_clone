@@ -33,7 +33,7 @@ from airflow.providers.common.sql.datafusion.object_storage_provider import (
 
 class TestAzureObjectStorageProvider:
     @patch("airflow.providers.common.sql.datafusion.object_storage_provider.MicrosoftAzure")
-    def test_azure_provider_success(self, mock_azure):
+    def test_azure_provider_success(self, mock_azure) -> None:
         provider = AzureObjectStorageProvider()
         connection_config = ConnectionConfig(
             conn_id="wasb_default",
@@ -59,7 +59,7 @@ class TestAzureObjectStorageProvider:
         ],
     )
     @patch("airflow.providers.common.sql.datafusion.object_storage_provider.MicrosoftAzure")
-    def test_azure_provider_success_with_abfs_uri(self, mock_azure, uri, monkeypatch):
+    def test_azure_provider_success_with_abfs_uri(self, mock_azure, uri, monkeypatch) -> None:
         # Without these, a public-cloud host check that is too strict would still pass.
         monkeypatch.delenv("AZURE_STORAGE_ENDPOINT", raising=False)
         monkeypatch.delenv("AZURE_ENDPOINT", raising=False)
@@ -78,7 +78,7 @@ class TestAzureObjectStorageProvider:
         assert provider.get_bucket(uri) == "demo-container"
 
     @patch("airflow.providers.common.sql.datafusion.object_storage_provider.MicrosoftAzure")
-    def test_azure_provider_abfs_uri_account_mismatch_raises(self, mock_azure):
+    def test_azure_provider_abfs_uri_account_mismatch_raises(self, mock_azure) -> None:
         provider = AzureObjectStorageProvider()
         connection_config = ConnectionConfig(
             conn_id="wasb_default",
@@ -100,7 +100,7 @@ class TestAzureObjectStorageProvider:
         ],
     )
     @patch("airflow.providers.common.sql.datafusion.object_storage_provider.MicrosoftAzure")
-    def test_azure_provider_malformed_abfs_uri_raises_clear_error(self, mock_azure, uri):
+    def test_azure_provider_malformed_abfs_uri_raises_clear_error(self, mock_azure, uri) -> None:
         provider = AzureObjectStorageProvider()
         connection_config = ConnectionConfig(
             conn_id="wasb_default",
@@ -113,7 +113,7 @@ class TestAzureObjectStorageProvider:
         mock_azure.assert_not_called()
 
     @patch("airflow.providers.common.sql.datafusion.object_storage_provider.MicrosoftAzure")
-    def test_azure_provider_abfs_uri_account_used_when_connection_resolves_none(self, mock_azure):
+    def test_azure_provider_abfs_uri_account_used_when_connection_resolves_none(self, mock_azure) -> None:
         provider = AzureObjectStorageProvider()
         connection_config = ConnectionConfig(
             conn_id="wasb_default",
@@ -164,7 +164,7 @@ class TestAzureObjectStorageProvider:
         )
 
     @patch("airflow.providers.common.sql.datafusion.object_storage_provider.MicrosoftAzure")
-    def test_azure_provider_abfs_uri_account_matches_case_insensitively(self, mock_azure):
+    def test_azure_provider_abfs_uri_account_matches_case_insensitively(self, mock_azure) -> None:
         provider = AzureObjectStorageProvider()
         connection_config = ConnectionConfig(
             conn_id="wasb_default",
@@ -179,7 +179,7 @@ class TestAzureObjectStorageProvider:
             container_name="demo-container", account="MyAccount", access_key="fake_key"
         )
 
-    def test_azure_provider_failure(self):
+    def test_azure_provider_failure(self) -> None:
         provider = AzureObjectStorageProvider()
         connection_config = ConnectionConfig(conn_id="wasb_default")
 
@@ -190,7 +190,7 @@ class TestAzureObjectStorageProvider:
             with pytest.raises(ObjectStoreCreationException, match="Failed to create Azure object store"):
                 provider.create_object_store("az://demo-container/path", connection_config)
 
-    def test_azure_provider_requires_connection_config(self):
+    def test_azure_provider_requires_connection_config(self) -> None:
         provider = AzureObjectStorageProvider()
 
         with pytest.raises(ValueError, match="connection_config must be provided for azure"):
@@ -214,12 +214,12 @@ class TestAzureObjectStorageProvider:
             ("abfss://data@prodacct.dfs.core.windows.net/data.csv", "az://prodacct.data/data.csv"),
         ],
     )
-    def test_azure_provider_normalize_uri(self, uri, expected):
+    def test_azure_provider_normalize_uri(self, uri, expected) -> None:
         provider = AzureObjectStorageProvider()
 
         assert provider.normalize_uri(uri) == expected
 
-    def test_azure_provider_partial_service_principal_raises_clear_error(self):
+    def test_azure_provider_partial_service_principal_raises_clear_error(self) -> None:
         """Uses the real MicrosoftAzure binding, not a mock, since it's the one that panics
         on a partial client_id/client_secret/tenant_id combination."""
         provider = AzureObjectStorageProvider()
@@ -237,7 +237,7 @@ class TestLocalObjectStorageProvider:
         "airflow.providers.common.sql.datafusion.object_storage_provider.LocalFileSystem",
         autospec=True,
     )
-    def test_local_provider(self, mock_local):
+    def test_local_provider(self, mock_local) -> None:
         provider = LocalObjectStorageProvider()
         assert provider.get_storage_type == StorageType.LOCAL
         assert provider.get_scheme() == "file://"
@@ -246,16 +246,16 @@ class TestLocalObjectStorageProvider:
 
 
 class TestGetObjectStorageProvider:
-    def test_returns_local_provider_directly(self):
+    def test_returns_local_provider_directly(self) -> None:
         provider = get_object_storage_provider(StorageType.LOCAL)
         assert isinstance(provider, LocalObjectStorageProvider)
 
-    def test_returns_azure_provider_directly(self):
+    def test_returns_azure_provider_directly(self) -> None:
         """Azure is still implemented in common-sql, so it resolves without the registry."""
         provider = get_object_storage_provider(StorageType.AZURE)
         assert isinstance(provider, AzureObjectStorageProvider)
 
-    def test_rejects_unknown_storage_type_string(self):
+    def test_rejects_unknown_storage_type_string(self) -> None:
         with pytest.raises(ValueError, match="'bogus' is not a valid StorageType"):
             get_object_storage_provider("bogus")
 
@@ -306,7 +306,7 @@ class TestGetObjectStorageProvider:
             get_object_storage_provider(StorageType.S3)
 
     @patch("airflow.providers_manager.ProvidersManager", autospec=True)
-    def test_unregistered_storage_type_raises(self, mock_pm_cls):
+    def test_unregistered_storage_type_raises(self, mock_pm_cls) -> None:
         mock_pm_cls.return_value.object_storage_providers = {}
 
         with pytest.raises(ValueError, match="No ObjectStorageProvider registered.*Install or upgrade"):
@@ -319,14 +319,14 @@ class TestGetObjectStorageProvider:
             (StorageType.GCS, r"apache-airflow-providers-google\[datafusion\]"),
         ],
     )
-    def test_error_message_includes_install_hint(self, storage_type, hint):
+    def test_error_message_includes_install_hint(self, storage_type, hint) -> None:
         with patch("airflow.providers_manager.ProvidersManager", autospec=True) as mock_pm_cls:
             mock_pm_cls.return_value.object_storage_providers = {}
 
             with pytest.raises(ValueError, match=hint):
                 get_object_storage_provider(storage_type)
 
-    def test_legacy_core_resolves_s3_via_amazon_direct_import(self):
+    def test_legacy_core_resolves_s3_via_amazon_direct_import(self) -> None:
         """On an older core without the registry property, S3 resolves via a direct amazon import."""
         pytest.importorskip("airflow.providers.amazon")
         from airflow.providers.amazon.aws.datafusion.object_storage import S3ObjectStorageProvider
@@ -338,7 +338,7 @@ class TestGetObjectStorageProvider:
 
         assert isinstance(provider, S3ObjectStorageProvider)
 
-    def test_legacy_core_s3_without_amazon_raises_install_hint(self):
+    def test_legacy_core_s3_without_amazon_raises_install_hint(self) -> None:
         """On an older core without the registry and amazon missing, raise the hinted ValueError."""
         with patch("airflow.providers_manager.ProvidersManager") as mock_pm_cls:
             mock_pm_cls.return_value = MagicMock(spec=[])
@@ -350,7 +350,7 @@ class TestGetObjectStorageProvider:
                 with pytest.raises(ValueError, match="apache-airflow-providers-amazon"):
                     get_object_storage_provider(StorageType.S3)
 
-    def test_legacy_core_resolves_gcs_via_google_direct_import(self):
+    def test_legacy_core_resolves_gcs_via_google_direct_import(self) -> None:
         """On an older core without the registry property, GCS resolves via a direct google import."""
         pytest.importorskip("airflow.providers.google")
         from airflow.providers.google.cloud.datafusion.object_storage import GCSObjectStorageProvider
@@ -362,7 +362,7 @@ class TestGetObjectStorageProvider:
 
         assert isinstance(provider, GCSObjectStorageProvider)
 
-    def test_legacy_core_gcs_without_google_raises_install_hint(self):
+    def test_legacy_core_gcs_without_google_raises_install_hint(self) -> None:
         """On an older core without the registry and google missing, raise the hinted ValueError."""
         with patch("airflow.providers_manager.ProvidersManager") as mock_pm_cls:
             mock_pm_cls.return_value = MagicMock(spec=[])
@@ -374,7 +374,7 @@ class TestGetObjectStorageProvider:
                 with pytest.raises(ValueError, match="apache-airflow-providers-google"):
                     get_object_storage_provider(StorageType.GCS)
 
-    def test_no_provider_imports_at_module_level(self):
+    def test_no_provider_imports_at_module_level(self) -> None:
         """Verify common-sql no longer statically imports amazon provider code at the top level."""
         import airflow.providers.common.sql.datafusion.object_storage_provider as mod
 
@@ -389,7 +389,7 @@ class TestGetObjectStorageProvider:
 
 
 class TestS3DeprecationShim:
-    def test_old_import_path_emits_deprecation_warning(self):
+    def test_old_import_path_emits_deprecation_warning(self) -> None:
         """Importing S3ObjectStorageProvider from the old path still works but warns."""
         pytest.importorskip("airflow.providers.amazon")
         import airflow.providers.common.sql.datafusion.object_storage_provider as mod
@@ -402,7 +402,7 @@ class TestS3DeprecationShim:
 
         assert cls.__name__ == "S3ObjectStorageProvider"
 
-    def test_old_import_path_returns_same_class(self):
+    def test_old_import_path_returns_same_class(self) -> None:
         """The shim re-exports the exact same class from the new location."""
         pytest.importorskip("airflow.providers.amazon")
         import airflow.providers.common.sql.datafusion.object_storage_provider as mod
@@ -417,7 +417,7 @@ class TestS3DeprecationShim:
 
         assert old_cls is S3ObjectStorageProvider
 
-    def test_old_import_path_honours_explicit_credentials(self):
+    def test_old_import_path_honours_explicit_credentials(self) -> None:
         """The shim preserves the pre-relocation contract: explicit credentials reach AmazonS3."""
         pytest.importorskip("airflow.providers.amazon")
         import airflow.providers.common.sql.datafusion.object_storage_provider as mod
@@ -446,7 +446,7 @@ class TestS3DeprecationShim:
         )
         assert store == mock_s3.return_value
 
-    def test_unknown_attr_raises_attribute_error(self):
+    def test_unknown_attr_raises_attribute_error(self) -> None:
         import airflow.providers.common.sql.datafusion.object_storage_provider as mod
 
         with pytest.raises(AttributeError, match="has no attribute"):
@@ -454,7 +454,7 @@ class TestS3DeprecationShim:
 
 
 class TestGCSDeprecationShim:
-    def test_old_import_path_warns_and_returns_same_class(self):
+    def test_old_import_path_warns_and_returns_same_class(self) -> None:
         """Importing GCSObjectStorageProvider from the old path still works, warns, and re-exports the class."""
         pytest.importorskip("airflow.providers.google")
         import airflow.providers.common.sql.datafusion.object_storage_provider as mod
@@ -469,7 +469,7 @@ class TestGCSDeprecationShim:
 
         assert old_cls is GCSObjectStorageProvider
 
-    def test_old_import_path_honours_explicit_credentials(self, tmp_path):
+    def test_old_import_path_honours_explicit_credentials(self, tmp_path) -> None:
         """The shim preserves the pre-relocation contract: explicit credentials reach GoogleCloud."""
         pytest.importorskip("airflow.providers.google")
         import airflow.providers.common.sql.datafusion.object_storage_provider as mod

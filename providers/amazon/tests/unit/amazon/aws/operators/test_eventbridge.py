@@ -42,7 +42,7 @@ RULE_NAME = "match_s3_events"
 
 
 class TestEventBridgePutEventsOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         op = EventBridgePutEventsOperator(
             task_id="put_events_job",
             entries=ENTRIES,
@@ -67,7 +67,7 @@ class TestEventBridgePutEventsOperator:
         assert op.hook._config is None
 
     @mock.patch.object(EventBridgeHook, "conn")
-    def test_execute(self, mock_conn: MagicMock):
+    def test_execute(self, mock_conn: MagicMock) -> None:
         hook_response = {"FailedEntryCount": 0, "Entries": [{"EventId": "foobar"}]}
 
         mock_conn.put_events.return_value = hook_response
@@ -82,7 +82,7 @@ class TestEventBridgePutEventsOperator:
         assert result == ["foobar"]
 
     @mock.patch.object(EventBridgeHook, "conn")
-    def test_failed_to_send(self, mock_conn: MagicMock):
+    def test_failed_to_send(self, mock_conn: MagicMock) -> None:
         hook_response = {
             "FailedEntryCount": 1,
             "Entries": FAILED_ENTRIES_RESPONSE,
@@ -98,7 +98,7 @@ class TestEventBridgePutEventsOperator:
         with pytest.raises(AirflowException):
             operator.execute(context={})
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = EventBridgePutEventsOperator(
             task_id="failed_put_events_job",
             entries=ENTRIES,
@@ -107,7 +107,7 @@ class TestEventBridgePutEventsOperator:
 
 
 class TestEventBridgePutRuleOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         op = EventBridgePutRuleOperator(
             task_id="events_put_rule_job",
             name=RULE_NAME,
@@ -135,7 +135,7 @@ class TestEventBridgePutRuleOperator:
         assert op.hook._config is None
 
     @mock.patch.object(EventBridgeHook, "conn")
-    def test_execute(self, mock_conn: MagicMock):
+    def test_execute(self, mock_conn: MagicMock) -> None:
         hook_response = {"RuleArn": "arn:aws:events:us-east-1:123456789012:rule/test"}
         mock_conn.put_rule.return_value = hook_response
 
@@ -149,7 +149,7 @@ class TestEventBridgePutRuleOperator:
 
         assert result == hook_response
 
-    def test_put_rule_with_bad_json_fails(self):
+    def test_put_rule_with_bad_json_fails(self) -> None:
         operator = EventBridgePutRuleOperator(
             task_id="failed_put_rule_job",
             name=RULE_NAME,
@@ -159,7 +159,7 @@ class TestEventBridgePutRuleOperator:
         with pytest.raises(ValueError, match="`event_pattern` must be a valid JSON string."):
             operator.execute(None)
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = EventBridgePutRuleOperator(
             task_id="events_put_rule_job", name=RULE_NAME, event_pattern=EVENT_PATTERN
         )
@@ -167,7 +167,7 @@ class TestEventBridgePutRuleOperator:
 
 
 class TestEventBridgeEnableRuleOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         op = EventBridgeEnableRuleOperator(
             task_id="enable_rule_task",
             name=RULE_NAME,
@@ -192,7 +192,7 @@ class TestEventBridgeEnableRuleOperator:
         assert op.hook._config is None
 
     @mock.patch.object(EventBridgeHook, "conn")
-    def test_enable_rule(self, mock_conn: MagicMock):
+    def test_enable_rule(self, mock_conn: MagicMock) -> None:
         enable_rule = EventBridgeEnableRuleOperator(
             task_id="events_enable_rule_job",
             name=RULE_NAME,
@@ -201,7 +201,7 @@ class TestEventBridgeEnableRuleOperator:
         enable_rule.execute(context={})
         mock_conn.enable_rule.assert_called_with(Name=RULE_NAME)
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = EventBridgeEnableRuleOperator(
             task_id="events_enable_rule_job",
             name=RULE_NAME,
@@ -210,7 +210,7 @@ class TestEventBridgeEnableRuleOperator:
 
 
 class TestEventBridgeDisableRuleOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         op = EventBridgeDisableRuleOperator(
             task_id="disable_rule_task",
             name=RULE_NAME,
@@ -235,7 +235,7 @@ class TestEventBridgeDisableRuleOperator:
         assert op.hook._config is None
 
     @mock.patch.object(EventBridgeHook, "conn")
-    def test_disable_rule(self, mock_conn: MagicMock):
+    def test_disable_rule(self, mock_conn: MagicMock) -> None:
         disable_rule = EventBridgeDisableRuleOperator(
             task_id="events_disable_rule_job",
             name=RULE_NAME,
@@ -244,7 +244,7 @@ class TestEventBridgeDisableRuleOperator:
         disable_rule.execute(context={})
         mock_conn.disable_rule.assert_called_with(Name=RULE_NAME)
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = EventBridgeDisableRuleOperator(
             task_id="events_disable_rule_job",
             name=RULE_NAME,

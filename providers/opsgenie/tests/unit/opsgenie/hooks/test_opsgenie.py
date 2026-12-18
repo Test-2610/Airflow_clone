@@ -76,16 +76,16 @@ class TestOpsgenieAlertHook:
             )
         )
 
-    def test_get_api_key(self):
+    def test_get_api_key(self) -> None:
         hook = OpsgenieAlertHook(opsgenie_conn_id=self.conn_id)
         api_key = hook._get_api_key()
         assert api_key == "eb243592-faa2-4ba2-a551q-1afdf565c889"
 
-    def test_get_conn_defaults_host(self):
+    def test_get_conn_defaults_host(self) -> None:
         hook = OpsgenieAlertHook(opsgenie_conn_id=self.conn_id)
         assert hook.get_conn().api_client.configuration.host == "https://api.opsgenie.com/"
 
-    def test_get_conn_custom_host(self, create_connection_without_db):
+    def test_get_conn_custom_host(self, create_connection_without_db) -> None:
         conn_id = "custom_host_opsgenie_test"
         create_connection_without_db(
             Connection(
@@ -99,7 +99,7 @@ class TestOpsgenieAlertHook:
         hook = OpsgenieAlertHook(conn_id)
         assert hook.get_conn().api_client.configuration.host == "https://app.eu.opsgenie.com"
 
-    def test_verify_api_key_set(self):
+    def test_verify_api_key_set(self) -> None:
         hook = OpsgenieAlertHook(opsgenie_conn_id=self.conn_id)
         assert (
             hook.alert_api_instance.api_client.configuration.api_key.get("Authorization", None)
@@ -107,7 +107,7 @@ class TestOpsgenieAlertHook:
         )
 
     @mock.patch.object(AlertApi, "create_alert")
-    def test_create_alert_api_key_not_set(self, mock_create_alert, create_connection_without_db):
+    def test_create_alert_api_key_not_set(self, mock_create_alert, create_connection_without_db) -> None:
         create_connection_without_db(
             Connection(
                 conn_id="opsgenie_without_api_key",
@@ -121,13 +121,13 @@ class TestOpsgenieAlertHook:
             hook.create_alert(payload=self._create_alert_payload)
 
     @mock.patch.object(AlertApi, "create_alert")
-    def test_create_alert_create_alert_payload(self, create_alert_mock):
+    def test_create_alert_create_alert_payload(self, create_alert_mock) -> None:
         hook = OpsgenieAlertHook(opsgenie_conn_id=self.conn_id)
         hook.create_alert(payload=self._create_alert_payload)
         create_alert_mock.assert_called_once_with(CreateAlertPayload(**self._create_alert_payload))
 
     @mock.patch.object(AlertApi, "close_alert")
-    def test_close_alert(self, close_alert_mock):
+    def test_close_alert(self, close_alert_mock) -> None:
         # Given
         hook = OpsgenieAlertHook(opsgenie_conn_id=self.conn_id)
 
@@ -147,7 +147,7 @@ class TestOpsgenieAlertHook:
         )
 
     @mock.patch.object(AlertApi, "delete_alert")
-    def test_delete_alert(self, delete_alert_mock):
+    def test_delete_alert(self, delete_alert_mock) -> None:
         hook = OpsgenieAlertHook(opsgenie_conn_id=self.conn_id)
 
         # When

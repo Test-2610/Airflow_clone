@@ -39,7 +39,7 @@ from tests_common.test_utils.markers import skip_if_not_installed
     ],
 )
 @skip_if_not_installed("openlineage.client")
-def test_facet_schema_urls_match_repository_paths(facet, schema_name):
+def test_facet_schema_urls_match_repository_paths(facet, schema_name) -> None:
     assert facet._get_schema() == (
         "https://raw.githubusercontent.com/apache/airflow/"
         f"providers-google/{provider_version}/providers/google/src/airflow/providers/google/"
@@ -47,14 +47,14 @@ def test_facet_schema_urls_match_repository_paths(facet, schema_name):
     )
 
 
-def test_bigquery_job_run_facet():
+def test_bigquery_job_run_facet() -> None:
     facet = BigQueryJobRunFacet(cached=True, billedBytes=123, properties="some_properties")
     assert facet.cached is True
     assert facet.billedBytes == 123
     assert facet.properties == "some_properties"
 
 
-def test_cloud_storage_transfer_job_facet():
+def test_cloud_storage_transfer_job_facet() -> None:
     facet = CloudStorageTransferJobFacet(
         jobName="transferJobs/123",
         projectId="test-project",
@@ -82,7 +82,7 @@ def test_cloud_storage_transfer_job_facet():
     assert facet.schedule == {"scheduleStartDate": {"year": 2025, "month": 9, "day": 17}}
 
 
-def test_cloud_storage_transfer_run_facet():
+def test_cloud_storage_transfer_run_facet() -> None:
     facet = CloudStorageTransferRunFacet(
         jobName="transferJobs/123",
         operationName="transferOperations/abc",
@@ -106,7 +106,7 @@ def test_cloud_storage_transfer_run_facet():
     assert facet.deleteJobAfterCompletion is True
 
 
-def test_datafusion_run_facet():
+def test_datafusion_run_facet() -> None:
     facet = DataFusionRunFacet(runId="abc123", runtimeArgs={"arg1": "val1"})
 
     assert facet.runId == "abc123"

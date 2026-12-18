@@ -46,30 +46,30 @@ def _make_connection(
 class TestGetField:
     """Tests for the _get_field and _get_int_field helpers."""
 
-    def test_bare_key_preferred(self):
+    def test_bare_key_preferred(self) -> None:
         extra = {"namespace": "bare", "extra__vespa__namespace": "prefixed"}
         assert VespaHook._get_field(extra, "namespace") == "bare"
 
-    def test_prefixed_fallback(self):
+    def test_prefixed_fallback(self) -> None:
         extra = {"extra__vespa__namespace": "prefixed"}
         assert VespaHook._get_field(extra, "namespace") == "prefixed"
 
-    def test_missing_returns_none(self):
+    def test_missing_returns_none(self) -> None:
         assert VespaHook._get_field({}, "namespace") is None
 
-    def test_int_field_from_string(self):
+    def test_int_field_from_string(self) -> None:
         assert VespaHook._get_int_field({"max_queue_size": "500"}, "max_queue_size") == 500
 
-    def test_int_field_from_int(self):
+    def test_int_field_from_int(self) -> None:
         assert VespaHook._get_int_field({"max_queue_size": 500}, "max_queue_size") == 500
 
-    def test_int_field_empty_string(self):
+    def test_int_field_empty_string(self) -> None:
         assert VespaHook._get_int_field({"max_queue_size": ""}, "max_queue_size") is None
 
-    def test_int_field_missing(self):
+    def test_int_field_missing(self) -> None:
         assert VespaHook._get_int_field({}, "max_queue_size") is None
 
-    def test_int_field_invalid_raises(self):
+    def test_int_field_invalid_raises(self) -> None:
         with pytest.raises(ValueError, match="must be an integer"):
             VespaHook._get_int_field({"max_queue_size": "abc"}, "max_queue_size")
 
@@ -77,7 +77,7 @@ class TestGetField:
 class TestVespaHook:
     @patch("airflow.providers.vespa.hooks.vespa.BaseHook.get_connection")
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_init_default(self, mock_vespa, mock_get_connection):
+    def test_init_default(self, mock_vespa, mock_get_connection) -> None:
         mock_get_connection.return_value = _make_connection(
             host="https://vespa.example.com:8080",
             schema="test_schema",
@@ -91,7 +91,7 @@ class TestVespaHook:
 
     @patch("airflow.providers.vespa.hooks.vespa.BaseHook.get_connection")
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_init_with_params(self, mock_vespa, mock_get_connection):
+    def test_init_with_params(self, mock_vespa, mock_get_connection) -> None:
         mock_get_connection.return_value = _make_connection(
             host="https://vespa.example.com:8080",
             schema="conn_schema",
@@ -105,7 +105,7 @@ class TestVespaHook:
 
     @patch("airflow.providers.vespa.hooks.vespa.BaseHook.get_connection")
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_init_schema_resolution_chain(self, mock_vespa, mock_get_connection):
+    def test_init_schema_resolution_chain(self, mock_vespa, mock_get_connection) -> None:
         """Schema resolves: explicit arg > conn.schema > extra['schema']."""
         mock_get_connection.return_value = _make_connection(
             host="https://vespa.example.com:8080",
@@ -117,7 +117,7 @@ class TestVespaHook:
         assert hook.schema == "from_extra"
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_from_resolved_connection(self, mock_vespa):
+    def test_from_resolved_connection(self, mock_vespa) -> None:
         hook = VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
             schema="document",
@@ -129,7 +129,7 @@ class TestVespaHook:
         assert hook.schema == "document"
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_from_resolved_connection_schema_fallback_to_extra(self, mock_vespa):
+    def test_from_resolved_connection_schema_fallback_to_extra(self, mock_vespa) -> None:
         """When schema arg is empty, falls back to extra['schema']."""
         hook = VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
@@ -139,7 +139,7 @@ class TestVespaHook:
         assert hook.schema == "doc_from_extra"
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_normalise_already_vespa_format(self, mock_vespa):
+    def test_normalise_already_vespa_format(self, mock_vespa) -> None:
         hook = VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
             schema="doc",
@@ -158,7 +158,7 @@ class TestVespaHook:
         assert result[1] == {"id": "doc2", "fields": {"title": "Test 2", "content": "Content"}}
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_normalise_raw_fields(self, mock_vespa):
+    def test_normalise_raw_fields(self, mock_vespa) -> None:
         hook = VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
             schema="doc",
@@ -177,7 +177,7 @@ class TestVespaHook:
         assert result[1] == {"id": "doc2", "fields": {"title": "Test 2", "content": "Content"}}
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_normalise_does_not_mutate_input(self, mock_vespa):
+    def test_normalise_does_not_mutate_input(self, mock_vespa) -> None:
         hook = VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
             schema="doc",
@@ -193,7 +193,7 @@ class TestVespaHook:
         assert original == {"id": "doc1", "title": "Test 1"}
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_normalise_generate_missing_ids_for_feed(self, mock_vespa):
+    def test_normalise_generate_missing_ids_for_feed(self, mock_vespa) -> None:
         hook = VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
             schema="doc",
@@ -211,7 +211,7 @@ class TestVespaHook:
         uuid.UUID(result[1]["id"])
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_normalise_update_requires_id(self, mock_vespa):
+    def test_normalise_update_requires_id(self, mock_vespa) -> None:
         hook = VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
             schema="doc",
@@ -223,7 +223,7 @@ class TestVespaHook:
             hook._normalise([{"title": "no id"}], operation_type="update")
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_normalise_delete_requires_id(self, mock_vespa):
+    def test_normalise_delete_requires_id(self, mock_vespa) -> None:
         hook = VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
             schema="doc",
@@ -235,7 +235,7 @@ class TestVespaHook:
             hook._normalise([{"fields": {}}], operation_type="delete")
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_normalise_update_with_vespa_format_requires_id(self, mock_vespa):
+    def test_normalise_update_with_vespa_format_requires_id(self, mock_vespa) -> None:
         hook = VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
             schema="doc",
@@ -247,7 +247,7 @@ class TestVespaHook:
             hook._normalise([{"fields": {"title": {"assign": "New"}}}], operation_type="update")
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_default_callback_successful_response(self, mock_vespa):
+    def test_default_callback_successful_response(self, mock_vespa) -> None:
         hook = VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
             schema="doc",
@@ -262,7 +262,7 @@ class TestVespaHook:
         assert hook.feed_errors_queue.empty()
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_default_callback_failed_response_with_json(self, mock_vespa):
+    def test_default_callback_failed_response_with_json(self, mock_vespa) -> None:
         hook = VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
             schema="doc",
@@ -284,7 +284,7 @@ class TestVespaHook:
         assert error["reason"] == {"error": "Invalid document format"}
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_default_callback_failed_response_json_parse_error(self, mock_vespa):
+    def test_default_callback_failed_response_json_parse_error(self, mock_vespa) -> None:
         hook = VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
             schema="doc",
@@ -307,7 +307,7 @@ class TestVespaHook:
         assert error["reason"]["status_code"] == 500
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_feed_iterable_success_default_operation(self, mock_vespa):
+    def test_feed_iterable_success_default_operation(self, mock_vespa) -> None:
         hook = VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
             schema="doc",
@@ -337,7 +337,7 @@ class TestVespaHook:
         assert result["errors"] == 0
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_feed_iterable_invalid_operation_type(self, mock_vespa):
+    def test_feed_iterable_invalid_operation_type(self, mock_vespa) -> None:
         hook = VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
             schema="doc",
@@ -349,7 +349,7 @@ class TestVespaHook:
             hook.feed_iterable([{"id": "1"}], operation_type="upsert")
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_feed_iterable_custom_operation_type(self, mock_vespa):
+    def test_feed_iterable_custom_operation_type(self, mock_vespa) -> None:
         hook = VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
             schema="doc",
@@ -367,7 +367,7 @@ class TestVespaHook:
         assert call_kwargs["iter"][0] == {"id": "doc1", "fields": {"title": {"assign": "Updated Title"}}}
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_feed_iterable_forwards_kwargs(self, mock_vespa):
+    def test_feed_iterable_forwards_kwargs(self, mock_vespa) -> None:
         hook = VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
             schema="doc",
@@ -405,7 +405,7 @@ class TestVespaHook:
         assert call_kwargs["callback"] == custom_callback
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_feed_iterable_with_optional_params(self, mock_vespa):
+    def test_feed_iterable_with_optional_params(self, mock_vespa) -> None:
         hook = VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
             schema="doc",
@@ -428,7 +428,7 @@ class TestVespaHook:
         assert call_kwargs["max_connections"] == 20
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_feed_iterable_with_errors(self, mock_vespa):
+    def test_feed_iterable_with_errors(self, mock_vespa) -> None:
         hook = VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
             schema="doc",
@@ -457,7 +457,7 @@ class TestVespaHook:
         assert result["error_details"][1]["id"] == "doc3"
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_authentication_mtls_with_certificates(self, mock_vespa_class):
+    def test_authentication_mtls_with_certificates(self, mock_vespa_class) -> None:
         VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
             schema="doc",
@@ -475,7 +475,7 @@ class TestVespaHook:
         assert call_kwargs["vespa_cloud_secret_token"] == "unused_token"
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_authentication_mtls_with_prefixed_keys(self, mock_vespa_class):
+    def test_authentication_mtls_with_prefixed_keys(self, mock_vespa_class) -> None:
         """Backward compatibility: prefixed keys still work."""
         VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
@@ -492,7 +492,7 @@ class TestVespaHook:
         assert call_kwargs["key"] == "/path/to/client.key"
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_authentication_token_fallback(self, mock_vespa_class):
+    def test_authentication_token_fallback(self, mock_vespa_class) -> None:
         VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
             schema="doc",
@@ -506,7 +506,7 @@ class TestVespaHook:
         assert call_kwargs["key"] is None
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_authentication_partial_certificates_fallback_to_token(self, mock_vespa_class):
+    def test_authentication_partial_certificates_fallback_to_token(self, mock_vespa_class) -> None:
         VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
             schema="doc",
@@ -523,7 +523,7 @@ class TestVespaHook:
         assert call_kwargs["vespa_cloud_secret_token"] == "fallback_token"
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_authentication_no_credentials(self, mock_vespa_class):
+    def test_authentication_no_credentials(self, mock_vespa_class) -> None:
         VespaHook.from_resolved_connection(
             host="https://vespa.example.com:8080",
             schema="doc",
@@ -539,7 +539,7 @@ class TestVespaHook:
 
 class TestVespaHookTestConnection:
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_test_connection_success(self, mock_vespa_class):
+    def test_test_connection_success(self, mock_vespa_class) -> None:
         mock_vespa_instance = mock_vespa_class.return_value
         mock_resp = Mock(spec=["status_code"], status_code=200)
         mock_vespa_instance.get_application_status.return_value = mock_resp
@@ -558,7 +558,7 @@ class TestVespaHookTestConnection:
         mock_vespa_instance.get_application_status.assert_called_once()
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_test_connection_failure(self, mock_vespa_class):
+    def test_test_connection_failure(self, mock_vespa_class) -> None:
         mock_vespa_instance = mock_vespa_class.return_value
         mock_resp = Mock(spec=["status_code"], status_code=503)
         mock_vespa_instance.get_application_status.return_value = mock_resp
@@ -576,7 +576,7 @@ class TestVespaHookTestConnection:
         assert "503" in msg
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_test_connection_none_response(self, mock_vespa_class):
+    def test_test_connection_none_response(self, mock_vespa_class) -> None:
         mock_vespa_instance = mock_vespa_class.return_value
         mock_vespa_instance.get_application_status.return_value = None
 
@@ -593,7 +593,7 @@ class TestVespaHookTestConnection:
         assert "no response" in msg
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_test_connection_exception(self, mock_vespa_class):
+    def test_test_connection_exception(self, mock_vespa_class) -> None:
         mock_vespa_instance = mock_vespa_class.return_value
         mock_vespa_instance.get_application_status.side_effect = Exception("Connection refused")
 
@@ -615,7 +615,7 @@ class TestVespaHookConfiguration:
 
     @patch("airflow.providers.vespa.hooks.vespa.BaseHook.get_connection")
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_conn_id_stored_on_instance(self, mock_vespa, mock_get_connection):
+    def test_conn_id_stored_on_instance(self, mock_vespa, mock_get_connection) -> None:
         """Regression: conn_name_attr='conn_id' requires self.conn_id to be set."""
         mock_get_connection.return_value = _make_connection(host="https://vespa.example.com", schema="doc")
 
@@ -625,7 +625,7 @@ class TestVespaHookConfiguration:
 
     @patch("airflow.providers.vespa.hooks.vespa.BaseHook.get_connection")
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_init_bare_host_gets_protocol_prepended(self, mock_vespa, mock_get_connection):
+    def test_init_bare_host_gets_protocol_prepended(self, mock_vespa, mock_get_connection) -> None:
         mock_get_connection.return_value = _make_connection(
             host="vespa.example.com",
             schema="doc",
@@ -638,7 +638,7 @@ class TestVespaHookConfiguration:
 
     @patch("airflow.providers.vespa.hooks.vespa.BaseHook.get_connection")
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_init_host_with_scheme_ignores_protocol(self, mock_vespa, mock_get_connection):
+    def test_init_host_with_scheme_ignores_protocol(self, mock_vespa, mock_get_connection) -> None:
         mock_get_connection.return_value = _make_connection(
             host="https://vespa.example.com",
             schema="doc",
@@ -651,7 +651,7 @@ class TestVespaHookConfiguration:
 
     @patch("airflow.providers.vespa.hooks.vespa.BaseHook.get_connection")
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_init_port_appended_when_missing(self, mock_vespa, mock_get_connection):
+    def test_init_port_appended_when_missing(self, mock_vespa, mock_get_connection) -> None:
         mock_get_connection.return_value = _make_connection(
             host="https://vespa.example.com",
             schema="doc",
@@ -664,7 +664,7 @@ class TestVespaHookConfiguration:
 
     @patch("airflow.providers.vespa.hooks.vespa.BaseHook.get_connection")
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_init_port_not_duplicated(self, mock_vespa, mock_get_connection):
+    def test_init_port_not_duplicated(self, mock_vespa, mock_get_connection) -> None:
         mock_get_connection.return_value = _make_connection(
             host="https://vespa.example.com:4080",
             schema="doc",
@@ -676,7 +676,7 @@ class TestVespaHookConfiguration:
         assert mock_vespa.call_args[1]["url"] == "https://vespa.example.com:4080"
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_from_resolved_token_passed_through(self, mock_vespa):
+    def test_from_resolved_token_passed_through(self, mock_vespa) -> None:
         VespaHook.from_resolved_connection(
             host="https://vespa.example.com",
             schema="doc",
@@ -689,7 +689,7 @@ class TestVespaHookConfiguration:
         assert call_kwargs["key"] is None
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_from_resolved_cert_and_key_passed_through(self, mock_vespa):
+    def test_from_resolved_cert_and_key_passed_through(self, mock_vespa) -> None:
         VespaHook.from_resolved_connection(
             host="https://vespa.example.com",
             schema="doc",
@@ -704,7 +704,7 @@ class TestVespaHookConfiguration:
         assert call_kwargs["key"] == "/certs/client.key"
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_from_resolved_partial_cert_falls_back_to_no_cert(self, mock_vespa):
+    def test_from_resolved_partial_cert_falls_back_to_no_cert(self, mock_vespa) -> None:
         VespaHook.from_resolved_connection(
             host="https://vespa.example.com",
             schema="doc",
@@ -716,7 +716,7 @@ class TestVespaHookConfiguration:
         assert call_kwargs["key"] is None
 
     @patch("airflow.providers.vespa.hooks.vespa.Vespa")
-    def test_from_resolved_port_appended(self, mock_vespa):
+    def test_from_resolved_port_appended(self, mock_vespa) -> None:
         VespaHook.from_resolved_connection(
             host="https://vespa.example.com",
             port=19071,

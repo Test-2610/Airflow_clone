@@ -109,7 +109,7 @@ def get_body(response) -> str:
     ("minutes_since_login", "expected"),
     [(30, "authenticated"), (31, "anonymous")],
 )
-def test_session_expires_at_max_lifetime_despite_activity(minutes_since_login, expected):
+def test_session_expires_at_max_lifetime_despite_activity(minutes_since_login, expected) -> None:
     with build_client(30) as client, time_machine.travel(LOGIN_TIME, tick=False) as traveller:
         client.get("/login")
         # Requesting throughout the window must not push the deadline back.
@@ -119,14 +119,14 @@ def test_session_expires_at_max_lifetime_despite_activity(minutes_since_login, e
         assert get_body(client.get("/whoami")) == expected
 
 
-def test_session_never_expires_when_max_lifetime_is_disabled():
+def test_session_never_expires_when_max_lifetime_is_disabled() -> None:
     with build_client(0) as client, time_machine.travel(LOGIN_TIME, tick=False) as traveller:
         client.get("/login")
         traveller.shift(timedelta(days=30))
         assert get_body(client.get("/whoami")) == "authenticated"
 
 
-def test_session_predating_the_setting_is_capped_from_its_next_request():
+def test_session_predating_the_setting_is_capped_from_its_next_request() -> None:
     with build_client(30) as client, time_machine.travel(LOGIN_TIME, tick=False) as traveller:
         with client.session_transaction() as flask_session:
             flask_session["_user_id"] = "1"
@@ -136,7 +136,7 @@ def test_session_predating_the_setting_is_capped_from_its_next_request():
         assert get_body(client.get("/whoami")) == "anonymous"
 
 
-def test_expiring_a_session_clears_the_remember_me_cookie():
+def test_expiring_a_session_clears_the_remember_me_cookie() -> None:
     with (
         build_client(30, remember_cookie_name="remember_token") as client,
         time_machine.travel(LOGIN_TIME, tick=False) as traveller,
@@ -162,7 +162,7 @@ def test_expiring_a_session_clears_the_remember_me_cookie():
         pytest.param(30, 31, -60, id="negative-once-past-the-deadline"),
     ],
 )
-def test_get_remaining_session_lifetime(max_lifetime_minutes, minutes_since_login, expected):
+def test_get_remaining_session_lifetime(max_lifetime_minutes, minutes_since_login, expected) -> None:
     app = Flask(__name__)
     app.secret_key = "test-secret-key"
 
@@ -177,7 +177,7 @@ def test_get_remaining_session_lifetime(max_lifetime_minutes, minutes_since_logi
         assert get_remaining_session_lifetime() == expected
 
 
-def test_remaining_session_lifetime_is_unknown_without_a_login_stamp():
+def test_remaining_session_lifetime_is_unknown_without_a_login_stamp() -> None:
     app = Flask(__name__)
     app.secret_key = "test-secret-key"
 
@@ -185,7 +185,7 @@ def test_remaining_session_lifetime_is_unknown_without_a_login_stamp():
         assert get_remaining_session_lifetime() is None
 
 
-def test_login_records_token_generation_only_on_the_fab_app():
+def test_login_records_token_generation_only_on_the_fab_app() -> None:
     """
     A login on the FAB app records the user's ``token_generation`` in its session, while a login
     on another Flask app in the same process leaves that app's session alone.
@@ -205,7 +205,7 @@ def test_login_records_token_generation_only_on_the_fab_app():
 
 
 @pytest.mark.parametrize(("password_changes", "expected"), [(0, "authenticated"), (1, "anonymous")])
-def test_session_ends_once_its_user_changes_password(password_changes, expected):
+def test_session_ends_once_its_user_changes_password(password_changes, expected) -> None:
     user = FakeUser(token_generation=3)
     with build_token_generation_client(user) as client:
         client.get("/login")
@@ -215,7 +215,7 @@ def test_session_ends_once_its_user_changes_password(password_changes, expected)
 
 
 @pytest.mark.parametrize(("token_generation", "expected"), [(0, "authenticated"), (1, "anonymous")])
-def test_session_predating_the_key_counts_as_the_initial_generation(token_generation, expected):
+def test_session_predating_the_key_counts_as_the_initial_generation(token_generation, expected) -> None:
     with build_token_generation_client(FakeUser(token_generation=token_generation)) as client:
         with client.session_transaction() as flask_session:
             flask_session["_user_id"] = "1"

@@ -43,7 +43,7 @@ else:
 
 
 class TestSFTPSensor:
-    def test_no_timezone_deprecated_import_warning_on_module_reload(self):
+    def test_no_timezone_deprecated_import_warning_on_module_reload(self) -> None:
         with warnings.catch_warnings(record=True) as captured_warnings:
             warnings.simplefilter("always")
             import airflow.providers.sftp.sensors.sftp as sftp_sensor_module
@@ -57,7 +57,7 @@ class TestSFTPSensor:
         )
 
     @patch("airflow.providers.sftp.sensors.sftp.SFTPHook")
-    def test_file_present(self, sftp_hook_mock):
+    def test_file_present(self, sftp_hook_mock) -> None:
         sftp_hook_mock.return_value.isfile.return_value = True
         sftp_sensor = SFTPSensor(task_id="unit_test", path="/path/to/file/1970-01-01.txt")
         context = {"ds": "1970-01-01"}
@@ -67,7 +67,7 @@ class TestSFTPSensor:
         assert output
 
     @patch("airflow.providers.sftp.sensors.sftp.SFTPHook")
-    def test_file_absent(self, sftp_hook_mock):
+    def test_file_absent(self, sftp_hook_mock) -> None:
         sftp_hook_mock.return_value.isfile.return_value = False
         sftp_sensor = SFTPSensor(task_id="unit_test", path="/path/to/file/1970-01-01.txt")
         context = {"ds": "1970-01-01"}
@@ -77,7 +77,7 @@ class TestSFTPSensor:
         assert not output
 
     @patch("airflow.providers.sftp.sensors.sftp.SFTPHook")
-    def test_sftp_failure(self, sftp_hook_mock):
+    def test_sftp_failure(self, sftp_hook_mock) -> None:
         sftp_hook_mock.return_value.isfile.side_effect = OSError(SFTP_FAILURE, "SFTP failure")
 
         sftp_sensor = SFTPSensor(task_id="unit_test", path="/path/to/file/1970-01-01.txt")
@@ -85,12 +85,12 @@ class TestSFTPSensor:
         with pytest.raises(AirflowException):
             sftp_sensor.poke(context)
 
-    def test_hook_not_created_during_init(self):
+    def test_hook_not_created_during_init(self) -> None:
         sftp_sensor = SFTPSensor(task_id="unit_test", path="/path/to/file/1970-01-01.txt")
         assert sftp_sensor.hook is None
 
     @patch("airflow.providers.sftp.sensors.sftp.SFTPHook")
-    def test_file_new_enough(self, sftp_hook_mock):
+    def test_file_new_enough(self, sftp_hook_mock) -> None:
         sftp_hook_mock.return_value.isfile.return_value = True
         sftp_hook_mock.return_value.get_mod_time.return_value = "19700101000000"
         tz = timezone("America/Toronto")
@@ -107,7 +107,7 @@ class TestSFTPSensor:
         assert output
 
     @patch("airflow.providers.sftp.sensors.sftp.SFTPHook")
-    def test_only_creating_one_connection_with_unmanaged_conn(self, sftp_hook_mock):
+    def test_only_creating_one_connection_with_unmanaged_conn(self, sftp_hook_mock) -> None:
         sftp_hook_mock.return_value.isfile.return_value = True
         sftp_hook_mock.return_value.get_mod_time.return_value = "19700101000000"
         sftp_sensor = SFTPSensor(task_id="test", path="path/to/whatever/test", use_managed_conn=False)
@@ -115,7 +115,7 @@ class TestSFTPSensor:
         assert sftp_hook_mock.return_value.get_managed_conn.called is True
 
     @patch("airflow.providers.sftp.sensors.sftp.SFTPHook")
-    def test_file_not_new_enough(self, sftp_hook_mock):
+    def test_file_not_new_enough(self, sftp_hook_mock) -> None:
         sftp_hook_mock.return_value.isfile.return_value = True
         sftp_hook_mock.return_value.get_mod_time.return_value = "19700101000000"
         tz = timezone("Europe/Paris")
@@ -146,7 +146,7 @@ class TestSFTPSensor:
         ),
     )
     @patch("airflow.providers.sftp.sensors.sftp.SFTPHook")
-    def test_multiple_datetime_format_in_newer_than(self, sftp_hook_mock, newer_than):
+    def test_multiple_datetime_format_in_newer_than(self, sftp_hook_mock, newer_than) -> None:
         sftp_hook_mock.return_value.isfile.return_value = True
         sftp_hook_mock.return_value.get_mod_time.return_value = "19700101000000"
         sftp_sensor = SFTPSensor(
@@ -160,7 +160,7 @@ class TestSFTPSensor:
         assert not output
 
     @patch("airflow.providers.sftp.sensors.sftp.SFTPHook")
-    def test_file_present_with_pattern(self, sftp_hook_mock):
+    def test_file_present_with_pattern(self, sftp_hook_mock) -> None:
         sftp_hook_mock.return_value.get_files_by_pattern.return_value = ["text_file.txt"]
         sftp_sensor = SFTPSensor(task_id="unit_test", path="/path/to/file/", file_pattern="*.txt")
         context = {"ds": "1970-01-01"}
@@ -169,7 +169,7 @@ class TestSFTPSensor:
         assert output
 
     @patch("airflow.providers.sftp.sensors.sftp.SFTPHook")
-    def test_file_not_present_with_pattern(self, sftp_hook_mock):
+    def test_file_not_present_with_pattern(self, sftp_hook_mock) -> None:
         sftp_hook_mock.return_value.get_files_by_pattern.return_value = []
         sftp_sensor = SFTPSensor(task_id="unit_test", path="/path/to/file/", file_pattern="*.txt")
         context = {"ds": "1970-01-01"}
@@ -178,7 +178,7 @@ class TestSFTPSensor:
         assert not output
 
     @patch("airflow.providers.sftp.sensors.sftp.SFTPHook")
-    def test_multiple_files_present_with_pattern(self, sftp_hook_mock):
+    def test_multiple_files_present_with_pattern(self, sftp_hook_mock) -> None:
         sftp_hook_mock.return_value.get_files_by_pattern.return_value = [
             "text_file.txt",
             "another_text_file.txt",
@@ -190,7 +190,7 @@ class TestSFTPSensor:
         assert output
 
     @patch("airflow.providers.sftp.sensors.sftp.SFTPHook")
-    def test_multiple_files_present_with_pattern_and_newer_than(self, sftp_hook_mock):
+    def test_multiple_files_present_with_pattern_and_newer_than(self, sftp_hook_mock) -> None:
         sftp_hook_mock.return_value.get_files_by_pattern.return_value = [
             "text_file1.txt",
             "text_file2.txt",
@@ -220,7 +220,7 @@ class TestSFTPSensor:
         assert output
 
     @patch("airflow.providers.sftp.sensors.sftp.SFTPHook")
-    def test_multiple_old_files_present_with_pattern_and_newer_than(self, sftp_hook_mock):
+    def test_multiple_old_files_present_with_pattern_and_newer_than(self, sftp_hook_mock) -> None:
         sftp_hook_mock.return_value.get_files_by_pattern.return_value = [
             "text_file1.txt",
             "text_file2.txt",
@@ -258,7 +258,7 @@ class TestSFTPSensor:
         ],
     )
     @patch("airflow.providers.sftp.sensors.sftp.SFTPHook")
-    def test_file_path_present_with_callback(self, sftp_hook_mock, op_args, op_kwargs):
+    def test_file_path_present_with_callback(self, sftp_hook_mock, op_args, op_kwargs) -> None:
         sftp_hook_mock.return_value.isfile.return_value = True
         sample_callable = Mock()
         sample_callable.return_value = ["sample_return"]
@@ -290,7 +290,7 @@ class TestSFTPSensor:
         ],
     )
     @patch("airflow.providers.sftp.sensors.sftp.SFTPHook")
-    def test_file_pattern_present_with_callback(self, sftp_hook_mock, op_args, op_kwargs):
+    def test_file_pattern_present_with_callback(self, sftp_hook_mock, op_args, op_kwargs) -> None:
         sample_callable = Mock()
         sample_callable.return_value = ["sample_return"]
         sftp_hook_mock.return_value.get_files_by_pattern.return_value = [
@@ -318,7 +318,7 @@ class TestSFTPSensor:
         }
 
     @patch("airflow.providers.sftp.sensors.sftp.SFTPHook")
-    def test_mod_time_called_when_newer_than_set(self, sftp_hook_mock):
+    def test_mod_time_called_when_newer_than_set(self, sftp_hook_mock) -> None:
         sftp_hook_mock.return_value.isfile.return_value = True
         sftp_hook_mock.return_value.get_mod_time.return_value = "19700101000000"
         tz = timezone("America/Toronto")
@@ -333,7 +333,7 @@ class TestSFTPSensor:
         sftp_hook_mock.return_value.get_mod_time.assert_called_once_with("/path/to/file/1970-01-01.txt")
 
     @patch("airflow.providers.sftp.sensors.sftp.SFTPHook")
-    def test_mod_time_not_called_when_newer_than_not_set(self, sftp_hook_mock):
+    def test_mod_time_not_called_when_newer_than_not_set(self, sftp_hook_mock) -> None:
         sftp_hook_mock.return_value.isfile.return_value = True
         sftp_hook_mock.return_value.get_mod_time.return_value = "19700101000000"
         sftp_sensor = SFTPSensor(task_id="unit_test", path="/path/to/file/1970-01-01.txt")

@@ -66,7 +66,7 @@ class TestSageMakerNotebookHook:
             self.s3Path = "S3Path"
             yield
 
-    def test_format_input_config(self):
+    def test_format_input_config(self) -> None:
         expected_config = {
             "notebook_config": {
                 "input_path": "test-data/notebook/test_notebook.ipynb",
@@ -77,7 +77,7 @@ class TestSageMakerNotebookHook:
         config = self.hook._format_start_execution_input_config()
         assert config == expected_config
 
-    def test_format_output_config(self):
+    def test_format_output_config(self) -> None:
         expected_config = {
             "notebook_config": {
                 "output_formats": ["NOTEBOOK"],
@@ -87,7 +87,7 @@ class TestSageMakerNotebookHook:
         config = self.hook._format_start_execution_output_config()
         assert config == expected_config
 
-    def test_format_output_config_default(self):
+    def test_format_output_config_default(self) -> None:
         no_output_config_hook = SageMakerNotebookHook(
             input_config={
                 "input_path": "test-data/notebook/test_notebook.ipynb",
@@ -103,7 +103,7 @@ class TestSageMakerNotebookHook:
         config = no_output_config_hook._format_start_execution_output_config()
         assert config == expected_config
 
-    def test_start_notebook_execution(self):
+    def test_start_notebook_execution(self) -> None:
         self.hook._sagemaker_studio = MagicMock()
         self.hook._sagemaker_studio.execution_client = MagicMock(spec=ExecutionClient)
 
@@ -113,7 +113,7 @@ class TestSageMakerNotebookHook:
         self.hook._sagemaker_studio.execution_client.start_execution.assert_called_once()
 
     @patch("time.sleep", return_value=None)  # To avoid actual sleep during tests
-    def test_wait_for_execution_completion(self, mock_sleep):
+    def test_wait_for_execution_completion(self, mock_sleep) -> None:
         execution_id = "123456"
         self.hook._sagemaker_studio = MagicMock()
         self.hook._sagemaker_studio.execution_client = MagicMock(spec=ExecutionClient)
@@ -125,7 +125,7 @@ class TestSageMakerNotebookHook:
         mock_sleep.assert_called_once()
 
     @patch("time.sleep", return_value=None)
-    def test_wait_for_execution_completion_failed(self, mock_sleep):
+    def test_wait_for_execution_completion_failed(self, mock_sleep) -> None:
         execution_id = "123456"
         self.hook._sagemaker_studio = MagicMock()
         self.hook._sagemaker_studio.execution_client = MagicMock(spec=ExecutionClient)
@@ -137,7 +137,7 @@ class TestSageMakerNotebookHook:
         with pytest.raises(AirflowException, match="Execution failed"):
             self.hook.wait_for_execution_completion(execution_id, self.context)
 
-    def test_handle_in_progress_state(self):
+    def test_handle_in_progress_state(self) -> None:
         execution_id = "123456"
         states = ["IN_PROGRESS", "STOPPING"]
 
@@ -145,7 +145,7 @@ class TestSageMakerNotebookHook:
             result = self.hook._handle_state(execution_id, status, None)
             assert result is None
 
-    def test_handle_finished_state(self):
+    def test_handle_finished_state(self) -> None:
         execution_id = "123456"
         states = ["COMPLETED"]
 
@@ -153,7 +153,7 @@ class TestSageMakerNotebookHook:
             result = self.hook._handle_state(execution_id, status, None)
             assert result == {"Status": status, "ExecutionId": execution_id}
 
-    def test_handle_failed_state(self):
+    def test_handle_failed_state(self) -> None:
         execution_id = "123456"
         status = "FAILED"
         error_message = "Execution failed"
@@ -165,7 +165,7 @@ class TestSageMakerNotebookHook:
         with pytest.raises(AirflowException, match=f"Execution {execution_id} ended with status {status}"):
             self.hook._handle_state(execution_id, status, error_message)
 
-    def test_handle_unexpected_state(self):
+    def test_handle_unexpected_state(self) -> None:
         execution_id = "123456"
         status = "PENDING"
         error_message = f"Execution {execution_id} ended with status {status}"
@@ -176,13 +176,13 @@ class TestSageMakerNotebookHook:
     @patch(
         "airflow.providers.amazon.aws.hooks.sagemaker_unified_studio.SageMakerNotebookHook._set_xcom_files"
     )
-    def test_set_xcom_files(self, mock_set_xcom_files):
+    def test_set_xcom_files(self, mock_set_xcom_files) -> None:
         with create_session():
             self.hook._set_xcom_files(self.files, self.context)
         expected_call = call(self.files, self.context)
         mock_set_xcom_files.assert_called_once_with(*expected_call.args, **expected_call.kwargs)
 
-    def test_set_xcom_files_negative_missing_context(self):
+    def test_set_xcom_files_negative_missing_context(self) -> None:
         # When context is empty, _set_xcom_files returns early without raising
         self.hook._set_xcom_files(self.files, {})
 
@@ -190,17 +190,17 @@ class TestSageMakerNotebookHook:
     @patch(
         "airflow.providers.amazon.aws.hooks.sagemaker_unified_studio.SageMakerNotebookHook._set_xcom_s3_path"
     )
-    def test_set_xcom_s3_path(self, mock_set_xcom_s3_path):
+    def test_set_xcom_s3_path(self, mock_set_xcom_s3_path) -> None:
         with create_session():
             self.hook._set_xcom_s3_path(self.s3Path, self.context)
         expected_call = call(self.s3Path, self.context)
         mock_set_xcom_s3_path.assert_called_once_with(*expected_call.args, **expected_call.kwargs)
 
-    def test_set_xcom_s3_path_negative_missing_context(self):
+    def test_set_xcom_s3_path_negative_missing_context(self) -> None:
         # When context is empty, _set_xcom_s3_path returns early without raising
         self.hook._set_xcom_s3_path(self.s3Path, {})
 
-    def test_start_notebook_execution_custom_compute(self):
+    def test_start_notebook_execution_custom_compute(self) -> None:
         """Test that custom compute config is used when provided."""
         custom_compute = {"instance_type": "ml.c5.xlarge", "volume_size_in_gb": 50}
         hook_with_compute = SageMakerNotebookHook(
@@ -224,7 +224,7 @@ class TestSageMakerNotebookHook:
         call_kwargs = hook_with_compute._sagemaker_studio.execution_client.start_execution.call_args[1]
         assert call_kwargs["compute"] == custom_compute
 
-    def test_init_with_domain_id_project_id_domain_region(self):
+    def test_init_with_domain_id_project_id_domain_region(self) -> None:
         """Test that domain_id, project_id, and domain_region are stored on the hook."""
         hook = SageMakerNotebookHook(
             execution_name="test-execution",
@@ -239,7 +239,7 @@ class TestSageMakerNotebookHook:
         assert hook.project_id == "proj-example123456"
         assert hook.domain_region == "us-east-1"
 
-    def test_init_domain_params_default_to_none(self):
+    def test_init_domain_params_default_to_none(self) -> None:
         """When domain params are not provided they default to None so the SDK can resolve them."""
         hook = SageMakerNotebookHook(
             execution_name="test-execution",
@@ -251,7 +251,7 @@ class TestSageMakerNotebookHook:
         assert hook.project_id is None
         assert hook.domain_region is None
 
-    def test_start_notebook_execution_includes_domain_id_and_project_id(self):
+    def test_start_notebook_execution_includes_domain_id_and_project_id(self) -> None:
         """domain_id and project_id are always forwarded to start_execution."""
         hook = SageMakerNotebookHook(
             execution_name="test-execution",
@@ -269,7 +269,7 @@ class TestSageMakerNotebookHook:
         assert call_kwargs["domain_id"] == "dzd-example123456"
         assert call_kwargs["project_id"] == "proj-example123456"
 
-    def test_start_notebook_execution_includes_domain_region_when_provided(self):
+    def test_start_notebook_execution_includes_domain_region_when_provided(self) -> None:
         """domain_region is conditionally added to start_execution params only when set."""
         hook = SageMakerNotebookHook(
             execution_name="test-execution",
@@ -285,7 +285,7 @@ class TestSageMakerNotebookHook:
         call_kwargs = hook._sagemaker_studio.execution_client.start_execution.call_args[1]
         assert call_kwargs["domain_region"] == "eu-west-1"
 
-    def test_start_notebook_execution_omits_domain_region_when_not_provided(self):
+    def test_start_notebook_execution_omits_domain_region_when_not_provided(self) -> None:
         """domain_region must NOT appear in start_execution params when it is None."""
         hook = SageMakerNotebookHook(
             execution_name="test-execution",

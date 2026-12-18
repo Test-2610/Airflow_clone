@@ -78,7 +78,7 @@ class TestWorkerAdminExitCodes:
             "remove_remote_worker",
         ],
     )
-    def test_exits_non_zero_when_model_raises_type_error(self, cli_func, model_attr, args):
+    def test_exits_non_zero_when_model_raises_type_error(self, cli_func, model_attr, args) -> None:
         message = "Cannot mutate worker in OFFLINE state!"
         with mock.patch(
             f"airflow.providers.edge3.models.edge_worker.{model_attr}",

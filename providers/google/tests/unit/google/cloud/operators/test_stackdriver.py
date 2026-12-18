@@ -86,7 +86,7 @@ TEST_TASK_ID = "test-cloud-monitoring-operator"
         ),
     ],
 )
-def test_deprecated_operator_warns_and_subclasses_new_operator(old_class, new_class, extra_kwargs):
+def test_deprecated_operator_warns_and_subclasses_new_operator(old_class, new_class, extra_kwargs) -> None:
     with pytest.warns(AirflowProviderDeprecationWarning, match="CloudMonitoring"):
         obj = old_class(task_id=TEST_TASK_ID, **extra_kwargs)
     assert isinstance(obj, new_class)
@@ -106,5 +106,5 @@ def test_deprecated_operator_warns_and_subclasses_new_operator(old_class, new_cl
         ("_MethodDefault", _MethodDefault),
     ],
 )
-def test_names_re_exported_before_the_rename_are_still_importable(name, expected):
+def test_names_re_exported_before_the_rename_are_still_importable(name, expected) -> None:
     assert getattr(stackdriver, name) is expected

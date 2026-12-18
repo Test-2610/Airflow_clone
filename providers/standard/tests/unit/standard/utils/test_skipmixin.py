@@ -59,7 +59,7 @@ class TestSkipMixin:
     def teardown_method(self):
         self.clean_db()
 
-    def test_skip(self, dag_maker, session, time_machine):
+    def test_skip(self, dag_maker, session, time_machine) -> None:
         now = datetime.datetime.now(tz=datetime.UTC)
         time_machine.move_to(now, tick=False)
         with dag_maker("dag"):
@@ -97,7 +97,7 @@ class TestSkipMixin:
                 )
             )
 
-    def test_skip_none_tasks(self):
+    def test_skip_none_tasks(self) -> None:
         if AIRFLOW_V_3_0_PLUS:
             assert SkipMixin().skip(ti=Mock(), tasks=[]) is None
         else:
@@ -107,14 +107,14 @@ class TestSkipMixin:
             assert not session.commit.called
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Airflow 2 had a different implementation")
-    def test_skip__only_mapped_operators_passed(self):
+    def test_skip__only_mapped_operators_passed(self) -> None:
         from airflow.sdk.definitions.mappedoperator import MappedOperator
 
         ti = Mock(map_index=2)
         assert SkipMixin().skip(ti=ti, tasks=[MagicMock(spec=MappedOperator)]) is None
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Airflow 2 had a different implementation")
-    def test_skip__only_none_mapped_operators_passed(self):
+    def test_skip__only_none_mapped_operators_passed(self) -> None:
         from airflow.sdk.definitions.mappedoperator import MappedOperator
 
         ti = Mock(map_index=-1)
@@ -278,7 +278,7 @@ class TestSkipMixin:
         assert get_state(branch_a_ti_1) == State.SKIPPED
         assert get_state(branch_b_ti_1) == State.NONE
 
-    def test_raise_exception_on_not_accepted_branch_task_ids_type(self, dag_maker):
+    def test_raise_exception_on_not_accepted_branch_task_ids_type(self, dag_maker) -> None:
         with dag_maker("dag_test_skip_all_except_wrong_type"):
             task = EmptyOperator(task_id="task")
         dag_maker.create_dagrun(run_id=DEFAULT_DAG_RUN_ID)
@@ -293,7 +293,7 @@ class TestSkipMixin:
         with pytest.raises(AirflowException, match=error_message):
             SkipMixin().skip_all_except(ti=ti1, branch_task_ids=42)
 
-    def test_raise_exception_on_not_accepted_iterable_branch_task_ids_type(self, dag_maker):
+    def test_raise_exception_on_not_accepted_iterable_branch_task_ids_type(self, dag_maker) -> None:
         with dag_maker("dag_test_skip_all_except_wrong_type"):
             task = EmptyOperator(task_id="task")
         dag_maker.create_dagrun(run_id=DEFAULT_DAG_RUN_ID)
@@ -328,7 +328,7 @@ class TestSkipMixin:
             pytest.param(["task5", "task4"], id="invalid-all-task-in-list"),
         ],
     )
-    def test_raise_exception_on_not_valid_branch_task_ids(self, dag_maker, branch_task_ids):
+    def test_raise_exception_on_not_valid_branch_task_ids(self, dag_maker, branch_task_ids) -> None:
         with dag_maker("dag_test_skip_all_except_wrong_type", serialized=True):
             task1 = EmptyOperator(task_id="task1")
             task2 = EmptyOperator(task_id="task2")

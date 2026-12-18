@@ -42,7 +42,7 @@ DEFAULT_CONN = opensearchpy.connection.http_requests.RequestsHttpConnection
 
 
 class TestOpenSearchHook:
-    def test_hook_search(self, mock_hook):
+    def test_hook_search(self, mock_hook) -> None:
         hook = OpenSearchHook(open_search_conn_id="opensearch_default", log_query=True)
         result = hook.search(
             index_name="testIndex",
@@ -51,19 +51,19 @@ class TestOpenSearchHook:
 
         assert result == MOCK_SEARCH_RETURN
 
-    def test_hook_index(self, mock_hook):
+    def test_hook_index(self, mock_hook) -> None:
         hook = OpenSearchHook(open_search_conn_id="opensearch_default", log_query=True)
         result = hook.index(index_name="test_index", document={"title": "Monty Python"}, doc_id=3)
         assert result == 3
 
-    def test_delete_check_parameters(self):
+    def test_delete_check_parameters(self) -> None:
         hook = OpenSearchHook(open_search_conn_id="opensearch_default", log_query=True)
         with pytest.raises(AirflowException, match="must include one of either a query or a document id"):
             hook.delete(index_name="test_index")
 
     @mock.patch(f"{BASEHOOK_PATCH_PATH}.get_connection")
     @mock.patch("airflow.providers.opensearch.hooks.opensearch.OpenSearch")
-    def test_hook_extra_params(self, mock_opensearch, mock_get_connection):
+    def test_hook_extra_params(self, mock_opensearch, mock_get_connection) -> None:
         mock_conn = Connection(
             conn_id="opensearch_default",
             host="opensearch.local",
@@ -96,7 +96,7 @@ class TestOpenSearchHook:
             connection_class=DEFAULT_CONN,
         )
 
-    def test_load_conn_param(self, mock_hook):
+    def test_load_conn_param(self, mock_hook) -> None:
         hook_default = OpenSearchHook(open_search_conn_id="opensearch_default", log_query=True)
         assert hook_default.connection_class == DEFAULT_CONN
 
@@ -107,7 +107,7 @@ class TestOpenSearchHook:
         )
         assert hook_Urllib3.connection_class == Urllib3HttpConnection
 
-    def test_hook_with_auth(self, monkeypatch):
+    def test_hook_with_auth(self, monkeypatch) -> None:
         monkeypatch.setenv(
             "AIRFLOW_CONN_OPENSEARCH_DEFAULT",
             json.dumps(
@@ -122,7 +122,7 @@ class TestOpenSearchHook:
         hook = OpenSearchHook(open_search_conn_id="opensearch_default", log_query=True)
         assert hook.client.transport.kwargs["http_auth"] == ("testuser", "testpass")
 
-    def test_hook_no_auth(self, monkeypatch):
+    def test_hook_no_auth(self, monkeypatch) -> None:
         monkeypatch.setenv(
             "AIRFLOW_CONN_OPENSEARCH_DEFAULT",
             json.dumps(

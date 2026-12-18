@@ -38,7 +38,7 @@ EXACTLY_ONE_REQUIRED_ERROR_MSG = (
 
 
 class TestRedshiftDataHook:
-    def test_conn_attribute(self):
+    def test_conn_attribute(self) -> None:
         hook = RedshiftDataHook()
         assert hasattr(hook, "conn")
         assert hook.conn.__class__.__name__ == "RedshiftDataAPIService"
@@ -47,7 +47,7 @@ class TestRedshiftDataHook:
         assert conn is hook.get_conn()  # Same object as returned by `conn` property
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_execute_without_waiting(self, mock_conn):
+    def test_execute_without_waiting(self, mock_conn) -> None:
         mock_conn.execute_statement.return_value = {"Id": STATEMENT_ID}
         cluster_identifier = "cluster_identifier"
 
@@ -123,7 +123,7 @@ class TestRedshiftDataHook:
             )
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_execute_session_id_valid(self, mock_conn):
+    def test_execute_session_id_valid(self, mock_conn) -> None:
         mock_conn.execute_statement.return_value = {"Id": STATEMENT_ID}
         cluster_identifier = "cluster_identifier"
         workgroup_name = "workgroup_name"
@@ -139,7 +139,7 @@ class TestRedshiftDataHook:
             )
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_execute_with_all_parameters_cluster_identifier(self, mock_conn):
+    def test_execute_with_all_parameters_cluster_identifier(self, mock_conn) -> None:
         cluster_identifier = "cluster_identifier"
         db_user = "db_user"
         secret_arn = "secret_arn"
@@ -174,7 +174,7 @@ class TestRedshiftDataHook:
         )
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_execute_with_all_parameters_workgroup_name(self, mock_conn):
+    def test_execute_with_all_parameters_workgroup_name(self, mock_conn) -> None:
         workgroup_name = "workgroup_name"
         db_user = "db_user"
         secret_arn = "secret_arn"
@@ -209,7 +209,7 @@ class TestRedshiftDataHook:
         )
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_execute_with_new_session(self, mock_conn):
+    def test_execute_with_new_session(self, mock_conn) -> None:
         cluster_identifier = "cluster_identifier"
         db_user = "db_user"
         secret_arn = "secret_arn"
@@ -248,7 +248,7 @@ class TestRedshiftDataHook:
         )
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_execute_reuse_session(self, mock_conn):
+    def test_execute_reuse_session(self, mock_conn) -> None:
         statement_name = "statement_name"
         parameters = [{"name": "id", "value": "1"}]
         mock_conn.execute_statement.return_value = {"Id": STATEMENT_ID, "SessionId": "session_id"}
@@ -278,7 +278,7 @@ class TestRedshiftDataHook:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.send_sql_hook_lineage")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_execute_query_hook_lineage(self, mock_conn, mock_send_lineage):
+    def test_execute_query_hook_lineage(self, mock_conn, mock_send_lineage) -> None:
         mock_conn.execute_statement.return_value = {"Id": STATEMENT_ID}
         hook = RedshiftDataHook()
         hook.execute_query(
@@ -301,7 +301,7 @@ class TestRedshiftDataHook:
         }
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_batch_execute(self, mock_conn):
+    def test_batch_execute(self, mock_conn) -> None:
         mock_conn.execute_statement.return_value = {"Id": STATEMENT_ID}
         mock_conn.describe_statement.return_value = {"Status": "FINISHED"}
         cluster_identifier = "cluster_identifier"
@@ -330,7 +330,7 @@ class TestRedshiftDataHook:
         )
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_get_table_primary_key_no_token(self, mock_conn):
+    def test_get_table_primary_key_no_token(self, mock_conn) -> None:
         table = "table"
         schema = "schema"
         cluster_identifier = "cluster_identifier"
@@ -358,7 +358,7 @@ class TestRedshiftDataHook:
         mock_conn.get_statement_result.assert_called_once_with(Id=STATEMENT_ID)
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_get_table_primary_key_with_token(self, mock_conn):
+    def test_get_table_primary_key_with_token(self, mock_conn) -> None:
         table = "table"
         schema = "schema"
         cluster_identifier = "cluster_identifier"
@@ -400,7 +400,7 @@ class TestRedshiftDataHook:
         ]
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_result_num_rows(self, mock_conn, caplog):
+    def test_result_num_rows(self, mock_conn, caplog) -> None:
         cluster_identifier = "cluster_identifier"
         db_user = "db_user"
         secret_arn = "secret_arn"
@@ -453,7 +453,7 @@ class TestRedshiftDataHook:
         ],
     )
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.get_async_conn")
-    async def test_is_still_running(self, mock_conn, describe_statement_response, expected_result):
+    async def test_is_still_running(self, mock_conn, describe_statement_response, expected_result) -> None:
         hook = RedshiftDataHook()
         mock_conn.return_value.__aenter__.return_value.describe_statement.return_value = (
             describe_statement_response
@@ -464,7 +464,7 @@ class TestRedshiftDataHook:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.get_async_conn")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.is_still_running")
-    async def test_check_query_is_finished_async(self, mock_is_still_running, mock_conn):
+    async def test_check_query_is_finished_async(self, mock_is_still_running, mock_conn) -> None:
         hook = RedshiftDataHook()
         mock_is_still_running.return_value = False
         mock_conn.describe_statement = mock.AsyncMock()

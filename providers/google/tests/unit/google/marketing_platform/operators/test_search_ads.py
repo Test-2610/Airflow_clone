@@ -37,7 +37,7 @@ class TestGoogleSearchAdsSearchOperator:
         "airflow.providers.google.marketing_platform.operators.search_ads.GoogleSearchAdsReportingHook"
     )
     @mock.patch("airflow.providers.google.marketing_platform.operators.search_ads.BaseOperator")
-    def test_execute(self, mock_base_op, hook_mock):
+    def test_execute(self, mock_base_op, hook_mock) -> None:
         query = "SELECT * FROM campaigns WHERE segments.date DURING LAST_30_DAYS"
         hook_mock.return_value.search.return_value = {"results": []}
         op = GoogleSearchAdsSearchOperator(
@@ -67,7 +67,7 @@ class TestGoogleSearchAdsGetFieldOperator:
         "airflow.providers.google.marketing_platform.operators.search_ads.GoogleSearchAdsReportingHook"
     )
     @mock.patch("airflow.providers.google.marketing_platform.operators.search_ads.BaseOperator")
-    def test_execute(self, mock_base_op, hook_mock):
+    def test_execute(self, mock_base_op, hook_mock) -> None:
         field_name = "the_field"
         hook_mock.return_value.get_field.return_value = {
             "name": field_name,
@@ -93,7 +93,7 @@ class TestGoogleSearchAdsSearchFieldsOperator:
         "airflow.providers.google.marketing_platform.operators.search_ads.GoogleSearchAdsReportingHook"
     )
     @mock.patch("airflow.providers.google.marketing_platform.operators.search_ads.BaseOperator")
-    def test_execute(self, mock_base_op, hook_mock):
+    def test_execute(self, mock_base_op, hook_mock) -> None:
         field_name = "the_field"
         query = (
             "SELECT "
@@ -127,7 +127,7 @@ class TestGoogleSearchAdsGetCustomColumnOperator:
         "airflow.providers.google.marketing_platform.operators.search_ads.GoogleSearchAdsReportingHook"
     )
     @mock.patch("airflow.providers.google.marketing_platform.operators.search_ads.BaseOperator")
-    def test_execute(self, mock_base_op, hook_mock):
+    def test_execute(self, mock_base_op, hook_mock) -> None:
         custom_column_id = "custom_column_id"
         hook_mock.return_value.get_custom_column.return_value = {"id": custom_column_id}
         op = GoogleSearchAdsGetCustomColumnOperator(
@@ -152,7 +152,7 @@ class TestGoogleSearchAdsListCustomColumnsOperator:
         "airflow.providers.google.marketing_platform.operators.search_ads.GoogleSearchAdsReportingHook"
     )
     @mock.patch("airflow.providers.google.marketing_platform.operators.search_ads.BaseOperator")
-    def test_execute(self, mock_base_op, hook_mock):
+    def test_execute(self, mock_base_op, hook_mock) -> None:
         customs_columns = [
             {"id": "custom_column_id_1"},
             {"id": "custom_column_id_2"},

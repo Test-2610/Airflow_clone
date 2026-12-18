@@ -110,13 +110,13 @@ def completed_taskflow_run() -> _CompletedRun:
     return _trigger_and_wait(_TASKFLOW_DAG_ID)
 
 
-def test_dag_run_succeeded(completed_run: _CompletedRun):
+def test_dag_run_succeeded(completed_run: _CompletedRun) -> None:
     assert completed_run.state == "success", (
         f"expected the run to succeed; got {completed_run.state!r}. task states: {completed_run.ti_states}"
     )
 
 
-def test_task_states(completed_run: _CompletedRun):
+def test_task_states(completed_run: _CompletedRun) -> None:
     expected = {
         "python_start": "success",
         "build_message": "success",
@@ -131,7 +131,7 @@ def test_task_states(completed_run: _CompletedRun):
         )
 
 
-def test_build_message_xcom_round_trip(completed_run: _CompletedRun):
+def test_build_message_xcom_round_trip(completed_run: _CompletedRun) -> None:
     """``build_message`` combines ``python_start``'s XCom with the Variable, pushes it under
     ``typescript_message``, and returns it."""
     assert completed_run.xcom("python_start") == "hello from Python"
@@ -144,7 +144,7 @@ def test_build_message_xcom_round_trip(completed_run: _CompletedRun):
     assert completed_run.xcom("build_message", key="typescript_message") == message
 
 
-def test_read_connection_xcom(completed_run: _CompletedRun):
+def test_read_connection_xcom(completed_run: _CompletedRun) -> None:
     value = completed_run.xcom("read_connection")
     assert value == {
         "id": "typescript_example_http",
@@ -155,7 +155,7 @@ def test_read_connection_xcom(completed_run: _CompletedRun):
     }, f"unexpected 'read_connection' return_value: {value!r}"
 
 
-def test_variable_written_by_typescript_task_is_readable(completed_run: _CompletedRun):
+def test_variable_written_by_typescript_task_is_readable(completed_run: _CompletedRun) -> None:
     """``setVariable`` stores this run's id and the description alongside it."""
     variable = completed_run.client.get_variable(_LAST_RUN_VARIABLE)
     assert variable.get("value") == completed_run.run_id, (
@@ -166,7 +166,7 @@ def test_variable_written_by_typescript_task_is_readable(completed_run: _Complet
     )
 
 
-def test_scratch_variable_deleted_by_typescript_task_is_gone(completed_run: _CompletedRun):
+def test_scratch_variable_deleted_by_typescript_task_is_gone(completed_run: _CompletedRun) -> None:
     """A Variable written and then deleted from TypeScript no longer exists."""
     with pytest.raises(requests.HTTPError) as excinfo:
         completed_run.client.get_variable(_SCRATCH_VARIABLE)
@@ -176,7 +176,7 @@ def test_scratch_variable_deleted_by_typescript_task_is_gone(completed_run: _Com
     )
 
 
-def test_task_state_store_round_trip(completed_run: _CompletedRun):
+def test_task_state_store_round_trip(completed_run: _CompletedRun) -> None:
     """``write_and_read_task_state`` writes two keys, reads them back, and deletes one."""
     value = completed_run.xcom("write_and_read_task_state")
     assert value["jobId"] == completed_run.run_id, (
@@ -209,7 +209,7 @@ def test_task_state_store_round_trip(completed_run: _CompletedRun):
     assert entry["expires_at"] is None, f"NEVER_EXPIRE should reach the database as no expiry, got {entry!r}"
 
 
-def test_task_state_store_clear(completed_run: _CompletedRun):
+def test_task_state_store_clear(completed_run: _CompletedRun) -> None:
     """``clear_task_state`` removes every task state store key it wrote."""
     value = completed_run.xcom("clear_task_state")
     assert value["afterClear"] is None, f"afterClear should be None after taskStateStore.clear, got {value!r}"
@@ -221,7 +221,7 @@ def test_task_state_store_clear(completed_run: _CompletedRun):
     assert body["task_state_store"] == [], f"taskStateStore.clear should remove all entries, got {body!r}"
 
 
-def test_task_state_store_deleted_key_is_gone(completed_run: _CompletedRun):
+def test_task_state_store_deleted_key_is_gone(completed_run: _CompletedRun) -> None:
     """A key written and then deleted from TypeScript no longer exists via the REST API."""
     with pytest.raises(requests.HTTPError) as excinfo:
         completed_run.client.get_task_state_store(
@@ -236,11 +236,11 @@ def test_task_state_store_deleted_key_is_gone(completed_run: _CompletedRun):
     )
 
 
-def test_coordinator_logs_reach_task_log_store(completed_run: _CompletedRun):
+def test_coordinator_logs_reach_task_log_store(completed_run: _CompletedRun) -> None:
     assert "[ts-sdk.runtime] Coordinator runtime started" in completed_run.logs("build_message")
 
 
-def test_second_dag_from_the_same_bundle_succeeded(completed_taskflow_run: _CompletedRun):
+def test_second_dag_from_the_same_bundle_succeeded(completed_taskflow_run: _CompletedRun) -> None:
     """One packed bundle provides for both Dags, so the second one also runs."""
     assert completed_taskflow_run.state == "success", (
         f"expected the run to succeed; got {completed_taskflow_run.state!r}. "
@@ -258,7 +258,7 @@ def test_second_dag_from_the_same_bundle_succeeded(completed_taskflow_run: _Comp
         )
 
 
-def test_summarize_binds_its_call_arguments(completed_taskflow_run: _CompletedRun):
+def test_summarize_binds_its_call_arguments(completed_taskflow_run: _CompletedRun) -> None:
     """Every argument ``summarize(make_totals(), "uk", "GBP", 280.0)`` passes.
 
     ``region_code`` and ``dry_run`` are snake_case in the ``@task.stub``
@@ -288,7 +288,7 @@ def test_summarize_binds_its_call_arguments(completed_taskflow_run: _CompletedRu
     assert completed_taskflow_run.xcom("summarize", key="summary_line") == "uk: 12 orders"
 
 
-def test_report_binds_an_explicitly_renamed_argument(completed_taskflow_run: _CompletedRun):
+def test_report_binds_an_explicitly_renamed_argument(completed_taskflow_run: _CompletedRun) -> None:
     """``report(summary, "nightly")`` reaches a handler that renamed one argument.
 
     Python names it ``run_label``; the handler destructures ``label``, a word

@@ -44,7 +44,7 @@ class TestSessionAuth:
         mock_call.reset_mock()
 
     @patch("airflow.providers.fab.auth_manager.api.auth.backend.session.get_auth_manager")
-    def test_requires_authentication_when_not_authenticated(self, mock_get_auth_manager, app):
+    def test_requires_authentication_when_not_authenticated(self, mock_get_auth_manager, app) -> None:
         auth_manager = Mock()
         auth_manager.is_logged_in.return_value = False
         mock_get_auth_manager.return_value = auth_manager
@@ -56,7 +56,7 @@ class TestSessionAuth:
         assert result.status_code == 401
 
     @patch("airflow.providers.fab.auth_manager.api.auth.backend.session.get_auth_manager")
-    def test_requires_authentication_when_authenticated(self, mock_get_auth_manager, app):
+    def test_requires_authentication_when_authenticated(self, mock_get_auth_manager, app) -> None:
         auth_manager = Mock()
         auth_manager.is_logged_in.return_value = True
         mock_get_auth_manager.return_value = auth_manager

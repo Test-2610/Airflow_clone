@@ -63,12 +63,12 @@ class TestTaskGroup:
             ),
         ],
     )
-    def test_dag_id_validation(self, group_id, exc_type, exc_value):
+    def test_dag_id_validation(self, group_id, exc_type, exc_value) -> None:
         with pytest.raises(exc_type) as ctx:
             TaskGroup(group_id)
         assert str(ctx.value) == exc_value
 
-    def test_resolve_documentation_file_not_rendered(self, tmp_path):
+    def test_resolve_documentation_file_not_rendered(self, tmp_path) -> None:
         """Test that TaskGroup reads markdown files supplied as doc_md."""
         raw_content = """
         {% if True %}
@@ -84,7 +84,7 @@ class TestTaskGroup:
 
         assert tg.doc_md == raw_content
 
-    def test_missing_documentation_file_uses_path_as_doc_md(self):
+    def test_missing_documentation_file_uses_path_as_doc_md(self) -> None:
         """Test that TaskGroup keeps missing markdown file paths as doc_md."""
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.parse("20200101")):
             tg = TaskGroup("group1", doc_md="missing_file.md")
@@ -92,7 +92,7 @@ class TestTaskGroup:
         assert tg.doc_md == "missing_file.md"
 
 
-def test_task_group_dependencies_between_tasks_if_task_group_is_empty_1():
+def test_task_group_dependencies_between_tasks_if_task_group_is_empty_1() -> None:
     """
     Test that if a task group is empty, the dependencies between tasks are still maintained.
     """
@@ -110,7 +110,7 @@ def test_task_group_dependencies_between_tasks_if_task_group_is_empty_1():
     assert task1.downstream_task_ids == {"group2.task2"}
 
 
-def test_task_group_dependencies_between_tasks_if_task_group_is_empty_2():
+def test_task_group_dependencies_between_tasks_if_task_group_is_empty_2() -> None:
     """
     Test that if a task group is empty, the dependencies between tasks are still maintained.
     """
@@ -133,7 +133,7 @@ def test_task_group_dependencies_between_tasks_if_task_group_is_empty_2():
     assert task1.downstream_task_ids == {"group5.task2"}
 
 
-def test_task_group_dependencies_between_tasks_if_task_group_is_empty_3():
+def test_task_group_dependencies_between_tasks_if_task_group_is_empty_3() -> None:
     """
     Test that if a task group is empty, the dependencies between tasks are still maintained.
     """
@@ -158,7 +158,7 @@ def test_task_group_dependencies_between_tasks_if_task_group_is_empty_3():
     assert task2.downstream_task_ids == {"group5.task3"}
 
 
-def test_build_task_group_context_manager():
+def test_build_task_group_context_manager() -> None:
     """Test basic TaskGroup functionality using context manager."""
     logical_date = pendulum.parse("20200101")
     with DAG("test_build_task_group_context_manager", schedule=None, start_date=logical_date) as dag:
@@ -190,7 +190,7 @@ def test_build_task_group_context_manager():
     assert group34.group_id == "group234.group34"
 
 
-def test_build_task_group():
+def test_build_task_group() -> None:
     """
     Test alternative syntax to use TaskGroup. It should result in the same TaskGroup
     as using context manager.
@@ -215,7 +215,7 @@ def test_build_task_group():
     assert group34.group_id == "group234.group34"
 
 
-def test_build_task_group_with_prefix():
+def test_build_task_group_with_prefix() -> None:
     """
     Tests that prefix_group_id turns on/off prefixing of task_id with group_id.
     """
@@ -253,7 +253,7 @@ def test_build_task_group_with_prefix():
         pytest.param(False, id="prefix_off"),
     ],
 )
-def test_taskgroup_getitem_returns_child_by_label(prefix: bool):
+def test_taskgroup_getitem_returns_child_by_label(prefix: bool) -> None:
     """Tests that TaskGroup[label] returns the correct child task or subgroup."""
     logical_date = pendulum.datetime(2020, 1, 1)
     with DAG("test_getitem", start_date=logical_date):
@@ -324,7 +324,7 @@ def test_build_task_group_with_task_decorator():
     assert "group234.task_4" in group234.children
 
 
-def test_sub_dag_task_group():
+def test_sub_dag_task_group() -> None:
     """
     Tests dag.partial_subset() updates task_group correctly.
     """
@@ -378,7 +378,7 @@ def test_sub_dag_task_group():
     assert subset.task_dict["task5"].task_id == "task5"
 
 
-def test_dag_edges_task_group_structure():
+def test_dag_edges_task_group_structure() -> None:
     logical_date = pendulum.parse("20200101")
     with DAG("test_dag_edges", schedule=None, start_date=logical_date):
         task1 = EmptyOperator(task_id="task1")
@@ -440,7 +440,7 @@ def test_dag_edges_task_group_structure():
     assert task11.upstream_task_ids == {"group_c.task8"}
 
 
-def test_duplicate_group_id():
+def test_duplicate_group_id() -> None:
     from airflow.sdk.exceptions import DuplicateTaskIdFound
 
     logical_date = pendulum.parse("20200101")
@@ -474,7 +474,7 @@ def test_duplicate_group_id():
                 _ = EmptyOperator(task_id="upstream_join_id")
 
 
-def test_task_without_dag():
+def test_task_without_dag() -> None:
     """
     Test that if a task doesn't have a DAG when it's being set as the relative of another task which
     has a DAG, the task should be added to the root TaskGroup of the other task's DAG.
@@ -491,7 +491,7 @@ def test_task_without_dag():
     assert dag.task_group.children.keys() == dag.task_dict.keys()
 
 
-def test_default_args():
+def test_default_args() -> None:
     """Testing TaskGroup with default_args"""
     logical_date = pendulum.parse("20201109")
     with DAG(
@@ -510,7 +510,7 @@ def test_default_args():
             assert task_3.owner == "task"
 
 
-def test_iter_tasks():
+def test_iter_tasks() -> None:
     with DAG("test_dag", schedule=None, start_date=pendulum.parse("20200101")) as dag:
         with TaskGroup("section_1") as tg1:
             EmptyOperator(task_id="task1")
@@ -545,7 +545,7 @@ def test_iter_tasks():
     ]
 
 
-def test_override_dag_default_args_in_nested_tg():
+def test_override_dag_default_args_in_nested_tg() -> None:
     logical_date = pendulum.parse("20201109")
     with DAG(
         dag_id="example_task_group_default_args",
@@ -564,7 +564,7 @@ def test_override_dag_default_args_in_nested_tg():
             assert task_3.owner == "task"
 
 
-def test_override_dag_default_args_in_multi_level_nested_tg():
+def test_override_dag_default_args_in_multi_level_nested_tg() -> None:
     logical_date = pendulum.parse("20201109")
     with DAG(
         dag_id="example_task_group_default_args",
@@ -586,7 +586,7 @@ def test_override_dag_default_args_in_multi_level_nested_tg():
             assert task_4.owner == "task"
 
 
-def test_task_group_arrow_with_setups_teardowns():
+def test_task_group_arrow_with_setups_teardowns() -> None:
     with DAG(dag_id="hi", schedule=None, start_date=pendulum.datetime(2022, 1, 1)):
         with TaskGroup(group_id="tg1") as tg1:
             s1 = EmptyOperator(task_id="s1")
@@ -602,7 +602,7 @@ def test_task_group_arrow_with_setups_teardowns():
     assert t1.upstream_task_ids == {"tg1.s1", "tg1.w1"}
 
 
-def test_task_group_arrow_basic():
+def test_task_group_arrow_basic() -> None:
     with DAG(dag_id="basic_group_test"):
         with TaskGroup("group_1") as g1:
             task_1 = EmptyOperator(task_id="task_1")
@@ -617,7 +617,7 @@ def test_task_group_arrow_basic():
     assert task_2.upstream_task_ids == {"group_1.task_1"}
 
 
-def test_task_group_nested_structure():
+def test_task_group_nested_structure() -> None:
     with DAG(dag_id="nested_group_test"):
         with TaskGroup("group_1") as g1:
             with TaskGroup("group_1_1") as g1_1:
@@ -635,14 +635,14 @@ def test_task_group_nested_structure():
     assert task_2.upstream_task_ids == {"group_1.group_1_1.task_1_1"}
 
 
-def test_task_group_with_invalid_arg_type_raises_error():
+def test_task_group_with_invalid_arg_type_raises_error() -> None:
     error_msg = r"'ui_color' must be <class 'str'> \(got 123 that is a <class 'int'>\)\."
     with DAG(dag_id="dag_with_tg_invalid_arg_type", schedule=None):
         with pytest.raises(TypeError, match=error_msg):
             _ = TaskGroup("group_1", ui_color=123)
 
 
-def test_task_group_arrow_with_setup_group_deeper_setup():
+def test_task_group_arrow_with_setup_group_deeper_setup() -> None:
     """
     When recursing upstream for a non-teardown leaf, we should ignore setups that
     are direct upstream of a teardown.
@@ -689,7 +689,7 @@ def test_task_group_arrow_with_setup_group_deeper_setup():
     assert set(t2.operator.downstream_task_ids) == set()
 
 
-def test_add_to_sub_group():
+def test_add_to_sub_group() -> None:
     with DAG("test_dag", schedule=None, start_date=pendulum.parse("20200101")):
         tg = TaskGroup("section")
         task = EmptyOperator(task_id="task")
@@ -699,7 +699,7 @@ def test_add_to_sub_group():
     assert str(ctx.value) == "cannot add 'task' to 'section' (already in the DAG's root group)"
 
 
-def test_add_to_another_group():
+def test_add_to_another_group() -> None:
     with DAG("test_dag", schedule=None, start_date=pendulum.parse("20200101")):
         tg = TaskGroup("section_1")
         with TaskGroup("section_2"):
@@ -710,7 +710,7 @@ def test_add_to_another_group():
     assert str(ctx.value) == "cannot add 'section_2.task' to 'section_1' (already in group 'section_2')"
 
 
-def test_add_task_group_from_another_dag():
+def test_add_task_group_from_another_dag() -> None:
     first = DAG("first_dag", schedule=None, start_date=pendulum.parse("20200101"))
     second = DAG("second_dag", schedule=None, start_date=pendulum.parse("20200101"))
     outer = TaskGroup("outer", dag=first)
@@ -724,7 +724,7 @@ def test_add_task_group_from_another_dag():
     )
 
 
-def test_task_group_edge_modifier_chain():
+def test_task_group_edge_modifier_chain() -> None:
     from airflow.sdk import Label, chain
 
     with DAG(dag_id="test", schedule=None, start_date=pendulum.DateTime(2022, 5, 20)) as dag:
@@ -748,7 +748,7 @@ def test_task_group_edge_modifier_chain():
     dag.topological_sort()
 
 
-def test_mapped_task_group_id_prefix_task_id():
+def test_mapped_task_group_id_prefix_task_id() -> None:
     from tests_common.test_utils.mock_operators import MockOperator
 
     with DAG(dag_id="d", schedule=None, start_date=DEFAULT_DATE) as dag:
@@ -795,7 +795,7 @@ def test_pass_taskgroup_output_to_task():
     wrap()
 
 
-def test_decorator_unknown_args():
+def test_decorator_unknown_args() -> None:
     """Test that unknown args passed to the decorator cause an error at parse time"""
     with pytest.raises(TypeError):
 
@@ -803,7 +803,7 @@ def test_decorator_unknown_args():
         def tg(): ...
 
 
-def test_decorator_multiple_use_task():
+def test_decorator_multiple_use_task() -> None:
     from airflow.sdk import task
 
     @dag("test-dag", schedule=None, start_date=DEFAULT_DATE)
@@ -919,7 +919,7 @@ def test_build_task_group_with_operators():
 
 
 class TestTaskGroupGetItem:
-    def test_getitem_missing_raises_node_not_found(self):
+    def test_getitem_missing_raises_node_not_found(self) -> None:
         import pendulum
 
         from airflow.sdk.exceptions import NodeNotFound
@@ -932,7 +932,7 @@ class TestTaskGroupGetItem:
         with pytest.raises(NodeNotFound):
             tg["nonexistent"]
 
-    def test_getitem_missing_is_key_error(self):
+    def test_getitem_missing_is_key_error(self) -> None:
         import pendulum
 
         start = pendulum.datetime(2016, 1, 1)
@@ -1095,7 +1095,7 @@ def _assert_valid_topological_order(group: TaskGroup, order: list[str]) -> None:
     ],
 )
 @pytest.mark.parametrize("n", [20, 100])
-def test_topological_sort_shape_correctness(shape, builder, n):
+def test_topological_sort_shape_correctness(shape, builder, n) -> None:
     """topological_sort emits a valid order for every nested group across DAG shapes."""
     dag = builder(n)
     for group in _walk_groups(dag.task_group):
@@ -1103,7 +1103,7 @@ def test_topological_sort_shape_correctness(shape, builder, n):
         _assert_valid_topological_order(group, order)
 
 
-def test_topological_sort_reverse_declared_order_matches_sweep():
+def test_topological_sort_reverse_declared_order_matches_sweep() -> None:
     dag = _make_reverse_chain(100)
     group = dag.task_group
     nodes = list(group.children.values())

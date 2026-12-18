@@ -45,7 +45,7 @@ def _setup_connections():
 
 
 class TestFilesystem:
-    def test_get_s3fs(self):
+    def test_get_s3fs(self) -> None:
         from airflow.providers.amazon.aws.fs.s3 import get_fs
 
         fs = get_fs(conn_id=TEST_CONN, storage_options={"key": "value"})
@@ -55,7 +55,7 @@ class TestFilesystem:
         assert fs.config_kwargs["key"] == "value"
 
     @patch("s3fs.S3FileSystem", autospec=True)
-    def test_get_s3fs_anonymous(self, s3fs, monkeypatch):
+    def test_get_s3fs_anonymous(self, s3fs, monkeypatch) -> None:
         from airflow.providers.amazon.aws.fs.s3 import get_fs
 
         # Drop only the credentials: the autouse fixture's empty AWS_CONFIG_FILE /
@@ -75,7 +75,7 @@ class TestFilesystem:
         assert s3fs.call_args.kwargs["anon"] is True
 
     @responses.activate
-    def test_signer(self):
+    def test_signer(self) -> None:
         from airflow.providers.amazon.aws.fs.s3 import s3v4_rest_signer
 
         req = AWSRequest(

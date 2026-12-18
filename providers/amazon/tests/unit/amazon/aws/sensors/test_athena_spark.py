@@ -55,7 +55,7 @@ class TestAthenaSparkSensor:
         }
         self.sensor = AthenaSparkSensor(**self.default_op_kwargs, aws_conn_id=None)
 
-    def test_base_aws_op_attributes(self):
+    def test_base_aws_op_attributes(self) -> None:
         op = AthenaSparkSensor(**self.default_op_kwargs)
         assert op.hook.aws_conn_id == "aws_default"
         assert op.hook._region_name is None
@@ -76,7 +76,7 @@ class TestAthenaSparkSensor:
         assert op.hook._config is not None
         assert op.hook._config.read_timeout == 42
 
-    def test_poke_success_state(self, mock_check_spark_calculation_status):
+    def test_poke_success_state(self, mock_check_spark_calculation_status) -> None:
         mock_check_spark_calculation_status.return_value = "COMPLETED"
 
         assert self.sensor.poke({}) is True

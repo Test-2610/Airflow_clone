@@ -30,7 +30,7 @@ from airflow.providers.google.cloud.operators.managed_spark import (
 )
 
 
-def test_managed_spark_aliases():
+def test_managed_spark_aliases() -> None:
     assert ManagedSparkCreateClusterOperator is DataprocCreateClusterOperator
     assert ManagedSparkDeleteClusterOperator is DataprocDeleteClusterOperator
     assert ManagedSparkSubmitJobOperator is DataprocSubmitJobOperator

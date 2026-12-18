@@ -33,45 +33,45 @@ from airflow.providers.common.ai.utils.sql_validation import (
 class TestValidateSQLAllowed:
     """Statements that should pass validation with default settings."""
 
-    def test_simple_select(self):
+    def test_simple_select(self) -> None:
         result = validate_sql("SELECT 1")
         assert len(result) == 1
         assert isinstance(result[0], exp.Select)
 
-    def test_select_from_table(self):
+    def test_select_from_table(self) -> None:
         result = validate_sql("SELECT id, name FROM users WHERE active = true")
         assert len(result) == 1
         assert isinstance(result[0], exp.Select)
 
-    def test_select_with_join(self):
+    def test_select_with_join(self) -> None:
         result = validate_sql("SELECT u.name, o.total FROM users u JOIN orders o ON u.id = o.user_id")
         assert len(result) == 1
 
-    def test_select_with_cte(self):
+    def test_select_with_cte(self) -> None:
         result = validate_sql("WITH top_users AS (SELECT id FROM users LIMIT 10) SELECT * FROM top_users")
         assert len(result) == 1
         assert isinstance(result[0], exp.Select)
 
-    def test_select_with_subquery(self):
+    def test_select_with_subquery(self) -> None:
         result = validate_sql("SELECT * FROM users WHERE id IN (SELECT user_id FROM orders)")
         assert len(result) == 1
 
-    def test_union(self):
+    def test_union(self) -> None:
         result = validate_sql("SELECT 1 UNION SELECT 2")
         assert len(result) == 1
         assert isinstance(result[0], exp.Union)
 
-    def test_union_all(self):
+    def test_union_all(self) -> None:
         result = validate_sql("SELECT 1 UNION ALL SELECT 2")
         assert len(result) == 1
         assert isinstance(result[0], exp.Union)
 
-    def test_intersect(self):
+    def test_intersect(self) -> None:
         result = validate_sql("SELECT 1 INTERSECT SELECT 1")
         assert len(result) == 1
         assert isinstance(result[0], exp.Intersect)
 
-    def test_except(self):
+    def test_except(self) -> None:
         result = validate_sql("SELECT 1 EXCEPT SELECT 2")
         assert len(result) == 1
         assert isinstance(result[0], exp.Except)
@@ -80,31 +80,31 @@ class TestValidateSQLAllowed:
 class TestValidateSQLBlocked:
     """Statements that should be blocked with default settings."""
 
-    def test_insert_blocked(self):
+    def test_insert_blocked(self) -> None:
         with pytest.raises(SQLSafetyError, match="Insert.*not allowed"):
             validate_sql("INSERT INTO users (name) VALUES ('test')")
 
-    def test_update_blocked(self):
+    def test_update_blocked(self) -> None:
         with pytest.raises(SQLSafetyError, match="Update.*not allowed"):
             validate_sql("UPDATE users SET name = 'test' WHERE id = 1")
 
-    def test_delete_blocked(self):
+    def test_delete_blocked(self) -> None:
         with pytest.raises(SQLSafetyError, match="Delete.*not allowed"):
             validate_sql("DELETE FROM users WHERE id = 1")
 
-    def test_drop_blocked(self):
+    def test_drop_blocked(self) -> None:
         with pytest.raises(SQLSafetyError, match="Drop.*not allowed"):
             validate_sql("DROP TABLE users")
 
-    def test_create_blocked(self):
+    def test_create_blocked(self) -> None:
         with pytest.raises(SQLSafetyError, match="Create.*not allowed"):
             validate_sql("CREATE TABLE test (id INT)")
 
-    def test_alter_blocked(self):
+    def test_alter_blocked(self) -> None:
         with pytest.raises(SQLSafetyError, match="Alter.*not allowed"):
             validate_sql("ALTER TABLE users ADD COLUMN email TEXT")
 
-    def test_truncate_blocked(self):
+    def test_truncate_blocked(self) -> None:
         with pytest.raises(SQLSafetyError, match="not allowed"):
             validate_sql("TRUNCATE TABLE users")
 
@@ -112,20 +112,20 @@ class TestValidateSQLBlocked:
 class TestValidateSQLMultiStatement:
     """Multi-statement SQL should be blocked by default."""
 
-    def test_multiple_statements_blocked_by_default(self):
+    def test_multiple_statements_blocked_by_default(self) -> None:
         with pytest.raises(SQLSafetyError, match="Multiple statements detected"):
             validate_sql("SELECT 1; SELECT 2")
 
-    def test_multiple_statements_allowed_when_opted_in(self):
+    def test_multiple_statements_allowed_when_opted_in(self) -> None:
         result = validate_sql("SELECT 1; SELECT 2", allow_multiple_statements=True)
         assert len(result) == 2
 
-    def test_dangerous_hidden_after_select(self):
+    def test_dangerous_hidden_after_select(self) -> None:
         """Multi-statement blocks even if first statement is safe."""
         with pytest.raises(SQLSafetyError, match="Multiple statements"):
             validate_sql("SELECT 1; DROP TABLE users")
 
-    def test_multi_statement_still_validates_types(self):
+    def test_multi_statement_still_validates_types(self) -> None:
         """Even when multi-statement is allowed, types are still checked."""
         with pytest.raises(SQLSafetyError, match="Drop.*not allowed"):
             validate_sql("SELECT 1; DROP TABLE users", allow_multiple_statements=True)
@@ -134,23 +134,23 @@ class TestValidateSQLMultiStatement:
 class TestValidateSQLEdgeCases:
     """Edge cases and error handling."""
 
-    def test_empty_string_raises(self):
+    def test_empty_string_raises(self) -> None:
         with pytest.raises(SQLSafetyError, match="Empty SQL"):
             validate_sql("")
 
-    def test_whitespace_only_raises(self):
+    def test_whitespace_only_raises(self) -> None:
         with pytest.raises(SQLSafetyError, match="Empty SQL"):
             validate_sql("   \n\t  ")
 
-    def test_malformed_sql_raises(self):
+    def test_malformed_sql_raises(self) -> None:
         with pytest.raises(SQLSafetyError, match="SQL parse error"):
             validate_sql("NOT VALID SQL AT ALL }{][")
 
-    def test_dialect_parameter(self):
+    def test_dialect_parameter(self) -> None:
         result = validate_sql("SELECT 1", dialect="postgres")
         assert len(result) == 1
 
-    def test_custom_allowed_types(self):
+    def test_custom_allowed_types(self) -> None:
         """Allow INSERT when explicitly opted in."""
         result = validate_sql(
             "INSERT INTO users (name) VALUES ('test')",
@@ -158,12 +158,12 @@ class TestValidateSQLEdgeCases:
         )
         assert len(result) == 1
 
-    def test_custom_allowed_types_still_blocks_others(self):
+    def test_custom_allowed_types_still_blocks_others(self) -> None:
         """Custom types don't allow everything."""
         with pytest.raises(SQLSafetyError, match="Select.*not allowed"):
             validate_sql("SELECT 1", allowed_types=(exp.Insert,))
 
-    def test_select_with_trailing_semicolon(self):
+    def test_select_with_trailing_semicolon(self) -> None:
         """Trailing semicolon should not cause multi-statement error."""
         result = validate_sql("SELECT 1;")
         assert len(result) == 1
@@ -172,7 +172,7 @@ class TestValidateSQLEdgeCases:
 class TestDataModifyingNodeDetection:
     """Data-modifying operations hidden inside allowed statement types should be blocked."""
 
-    def test_cte_with_delete_blocked(self):
+    def test_cte_with_delete_blocked(self) -> None:
         """DELETE inside a CTE bypasses top-level type check."""
         with pytest.raises(SQLSafetyError, match="Data-modifying operation 'Delete'"):
             validate_sql(
@@ -180,7 +180,7 @@ class TestDataModifyingNodeDetection:
                 dialect="postgres",
             )
 
-    def test_cte_with_insert_blocked(self):
+    def test_cte_with_insert_blocked(self) -> None:
         """INSERT inside a CTE bypasses top-level type check."""
         with pytest.raises(SQLSafetyError, match="Data-modifying operation 'Insert'"):
             validate_sql(
@@ -188,7 +188,7 @@ class TestDataModifyingNodeDetection:
                 dialect="postgres",
             )
 
-    def test_cte_with_update_blocked(self):
+    def test_cte_with_update_blocked(self) -> None:
         """UPDATE inside a CTE bypasses top-level type check."""
         with pytest.raises(SQLSafetyError, match="Data-modifying operation 'Update'"):
             validate_sql(
@@ -196,17 +196,17 @@ class TestDataModifyingNodeDetection:
                 dialect="postgres",
             )
 
-    def test_select_into_blocked(self):
+    def test_select_into_blocked(self) -> None:
         """SELECT INTO creates a new table — should be blocked."""
         with pytest.raises(SQLSafetyError, match="Data-modifying operation 'Into'"):
             validate_sql("SELECT * INTO new_table FROM users")
 
-    def test_plain_cte_select_still_allowed(self):
+    def test_plain_cte_select_still_allowed(self) -> None:
         """Normal read-only CTEs should not be affected."""
         result = validate_sql("WITH t AS (SELECT id FROM users) SELECT * FROM t")
         assert len(result) == 1
 
-    def test_nested_subquery_select_still_allowed(self):
+    def test_nested_subquery_select_still_allowed(self) -> None:
         """Subqueries that are pure reads should not be affected."""
         result = validate_sql("SELECT * FROM users WHERE id IN (SELECT user_id FROM orders)")
         assert len(result) == 1
@@ -227,7 +227,7 @@ class TestDataModifyingNodeDetection:
             ("SELECT * INTO new_table FROM users", "Into"),
         ],
     )
-    def test_deep_scan_runs_with_custom_read_only_types(self, allowed_types, sql, node):
+    def test_deep_scan_runs_with_custom_read_only_types(self, allowed_types, sql, node) -> None:
         """A custom allow-list with no write type keeps the deep scan on."""
         with pytest.raises(SQLSafetyError, match=f"Data-modifying operation '{node}'"):
             validate_sql(sql, allowed_types=allowed_types, dialect="postgres")
@@ -266,7 +266,7 @@ class TestReadOnlyMetadata:
         ],
         ids=["describe", "show"],
     )
-    def test_metadata_blocked_without_flag(self, sql, kwargs):
+    def test_metadata_blocked_without_flag(self, sql, kwargs) -> None:
         with pytest.raises(SQLSafetyError, match="not allowed"):
             validate_sql(sql, **kwargs)
 
@@ -281,12 +281,12 @@ class TestReadOnlyMetadata:
             ("SHOW COLUMNS IN users", "snowflake", exp.Show),
         ],
     )
-    def test_metadata_allowed_with_flag(self, sql, dialect, expected_type):
+    def test_metadata_allowed_with_flag(self, sql, dialect, expected_type) -> None:
         result = validate_sql(sql, dialect=dialect, allow_read_only_metadata=True)
         assert len(result) == 1
         assert isinstance(result[0], expected_type)
 
-    def test_show_blocked_without_supporting_dialect(self):
+    def test_show_blocked_without_supporting_dialect(self) -> None:
         """Without a dialect that supports SHOW, sqlglot falls back to exp.Command, still blocked."""
         with pytest.raises(SQLSafetyError, match="Command.*not allowed"):
             validate_sql("SHOW TABLES", allow_read_only_metadata=True)
@@ -300,12 +300,12 @@ class TestReadOnlyMetadata:
             ("DESCRIBE DELETE FROM users", "Delete"),
         ],
     )
-    def test_describe_wrapped_ddl_or_dml_blocked(self, sql, node):
+    def test_describe_wrapped_ddl_or_dml_blocked(self, sql, node) -> None:
         """DESCRIBE <DDL/DML> parses to exp.Describe; the deep scan rejects the inner write."""
         with pytest.raises(SQLSafetyError, match=f"Data-modifying operation '{node}'"):
             validate_sql(sql, allow_read_only_metadata=True)
 
-    def test_metadata_flag_ignored_when_custom_types_supplied(self):
+    def test_metadata_flag_ignored_when_custom_types_supplied(self) -> None:
         """When the caller supplies allowed_types it controls the allow-list; the flag is ignored."""
         with pytest.raises(SQLSafetyError, match="Describe.*not allowed"):
             validate_sql(
@@ -314,11 +314,11 @@ class TestReadOnlyMetadata:
                 allow_read_only_metadata=True,
             )
 
-    def test_select_still_allowed_with_flag(self):
+    def test_select_still_allowed_with_flag(self) -> None:
         result = validate_sql("SELECT 1", allow_read_only_metadata=True)
         assert isinstance(result[0], exp.Select)
 
-    def test_writes_still_blocked_with_flag(self):
+    def test_writes_still_blocked_with_flag(self) -> None:
         with pytest.raises(SQLSafetyError, match="Delete.*not allowed"):
             validate_sql("DELETE FROM users WHERE id = 1", allow_read_only_metadata=True)
 
@@ -341,36 +341,36 @@ class TestResolveSqlglotDialect:
             (123, None),
         ],
     )
-    def test_resolution(self, dialect_name, expected):
+    def test_resolution(self, dialect_name, expected) -> None:
         assert resolve_sqlglot_dialect(dialect_name) == expected
 
 
 class TestParseSQL:
     """``parse_sql`` enforces only the empty- and multi-statement guards."""
 
-    def test_returns_statements(self):
+    def test_returns_statements(self) -> None:
         parsed = parse_sql("SELECT 1")
         assert len(parsed) == 1
         assert isinstance(parsed[0], exp.Select)
 
-    def test_does_not_apply_type_checks(self):
+    def test_does_not_apply_type_checks(self) -> None:
         """Unlike validate_sql, parse_sql accepts writes -- callers add their own policy."""
         parsed = parse_sql("DELETE FROM users WHERE id = 1")
         assert isinstance(parsed[0], exp.Delete)
 
     @pytest.mark.parametrize("sql", ["", "   ", "\n\t"])
-    def test_rejects_empty(self, sql):
+    def test_rejects_empty(self, sql) -> None:
         with pytest.raises(SQLSafetyError, match="Empty SQL"):
             parse_sql(sql)
 
-    def test_rejects_multiple_statements_by_default(self):
+    def test_rejects_multiple_statements_by_default(self) -> None:
         with pytest.raises(SQLSafetyError, match="Multiple statements"):
             parse_sql("SELECT 1; SELECT 2")
 
-    def test_allows_multiple_statements_when_opted_in(self):
+    def test_allows_multiple_statements_when_opted_in(self) -> None:
         assert len(parse_sql("SELECT 1; SELECT 2", allow_multiple_statements=True)) == 2
 
-    def test_rejects_unparsable(self):
+    def test_rejects_unparsable(self) -> None:
         with pytest.raises(SQLSafetyError, match="parse error"):
             parse_sql("SELECT FROM WHERE )(")
 
@@ -397,43 +397,43 @@ class TestCollectTableReferences:
         ],
         ids=["table", "qualified", "join", "subquery", "union", "catalog", "describe", "cross_db"],
     )
-    def test_collects_real_tables(self, sql, dialect, expected):
+    def test_collects_real_tables(self, sql, dialect, expected) -> None:
         scan = collect_table_references(parse_sql(sql, dialect=dialect))
         assert sorted(scan.tables) == sorted(expected)
         assert scan.unverifiable_sources == []
 
-    def test_excludes_cte_reference_but_keeps_its_body(self):
+    def test_excludes_cte_reference_but_keeps_its_body(self) -> None:
         scan = collect_table_references(parse_sql("WITH s AS (SELECT * FROM base) SELECT * FROM s"))
         assert scan.tables == [("", "", "base")]  # 's' is the CTE, not a table
 
-    def test_cte_that_shadows_a_table_name_yields_no_table(self):
+    def test_cte_that_shadows_a_table_name_yields_no_table(self) -> None:
         scan = collect_table_references(parse_sql("WITH secret AS (SELECT 1 AS x) SELECT * FROM secret"))
         assert scan.tables == []
 
-    def test_schema_qualified_name_is_never_treated_as_a_cte(self):
+    def test_schema_qualified_name_is_never_treated_as_a_cte(self) -> None:
         scan = collect_table_references(parse_sql("WITH s AS (SELECT 1 AS x) SELECT * FROM myschema.s"))
         assert scan.tables == [("", "myschema", "s")]
 
-    def test_inner_cte_does_not_shadow_outer_real_table(self):
+    def test_inner_cte_does_not_shadow_outer_real_table(self) -> None:
         """A same-named CTE in an inner subquery must not hide the real top-level table."""
         sql = "SELECT * FROM secret WHERE id IN (WITH secret AS (SELECT 1 id) SELECT id FROM secret)"
         scan = collect_table_references(parse_sql(sql))
         assert ("", "", "secret") in scan.tables  # the top-level real table is reported
 
-    def test_cte_self_body_references_real_table(self):
+    def test_cte_self_body_references_real_table(self) -> None:
         """A non-recursive CTE is not in scope within its own body, so the real table shows."""
         scan = collect_table_references(
             parse_sql("WITH secret AS (SELECT * FROM secret) SELECT * FROM secret")
         )
         assert ("", "", "secret") in scan.tables
 
-    def test_cte_forward_reference_is_real_table(self):
+    def test_cte_forward_reference_is_real_table(self) -> None:
         """A CTE may only reference earlier siblings; a later-defined name is the real table."""
         sql = "WITH a AS (SELECT * FROM secret), secret AS (SELECT 1 id) SELECT * FROM a"
         scan = collect_table_references(parse_sql(sql))
         assert ("", "", "secret") in scan.tables
 
-    def test_legit_cte_reference_is_excluded(self):
+    def test_legit_cte_reference_is_excluded(self) -> None:
         """A genuine CTE reference is not reported as a base table (no false reject)."""
         scan = collect_table_references(
             parse_sql("WITH ranked AS (SELECT * FROM orders) SELECT * FROM ranked")
@@ -449,7 +449,7 @@ class TestCollectTableReferences:
         ],
         ids=["exec_comment", "versioned_comment", "dashdash"],
     )
-    def test_flags_inline_comment_as_unverifiable(self, sql, dialect):
+    def test_flags_inline_comment_as_unverifiable(self, sql, dialect) -> None:
         """Comments hide parser-vs-engine differentials (MySQL executable comments), so reject them."""
         scan = collect_table_references(parse_sql(sql, dialect=dialect))
         # Newer sqlglot tokenizes MySQL's `--+1` as arithmetic, as MySQL does (a comment needs
@@ -461,12 +461,12 @@ class TestCollectTableReferences:
         ["SELECT * FROM TABLE('secret')", "SELECT * FROM TABLE($$secret$$)"],
         ids=["string", "dollar"],
     )
-    def test_flags_table_row_source_as_unverifiable(self, sql):
+    def test_flags_table_row_source_as_unverifiable(self, sql) -> None:
         """Snowflake TABLE('name') names a table through a string the parser can't resolve."""
         scan = collect_table_references(parse_sql(sql, dialect="snowflake"))
         assert scan.unverifiable_sources
 
-    def test_table_shorthand_is_flagged_or_reported_as_a_table(self):
+    def test_table_shorthand_is_flagged_or_reported_as_a_table(self) -> None:
         """The TABLE <name> shorthand never hides the table it reads.
 
         Older sqlglot (e.g. 30.29) mis-parses it, so it must be flagged as unverifiable; newer
@@ -483,12 +483,12 @@ class TestCollectTableReferences:
         ['SELECT * FROM public."Orders"', 'SELECT * FROM "Orders"', 'SELECT * FROM "PUBLIC".orders'],
         ids=["quoted_table", "quoted_bare", "quoted_schema"],
     )
-    def test_flags_quoted_identifier_as_unverifiable(self, sql):
+    def test_flags_quoted_identifier_as_unverifiable(self, sql) -> None:
         """A quoted identifier is case-sensitive; case-insensitive matching can't verify it."""
         scan = collect_table_references(parse_sql(sql, dialect="postgres"))
         assert scan.unverifiable_sources
 
-    def test_dml_target_is_real_but_cte_source_is_excluded(self):
+    def test_dml_target_is_real_but_cte_source_is_excluded(self) -> None:
         """A CTE used as a DML source is not a base table; the target and CTE body are."""
         sql = "WITH src AS (SELECT * FROM orders) INSERT INTO orders SELECT * FROM src"
         scan = collect_table_references(parse_sql(sql, dialect="postgres"))
@@ -496,7 +496,7 @@ class TestCollectTableReferences:
         assert {t for _, _, t in scan.tables} == {"orders"}
         assert scan.unverifiable_sources == []
 
-    def test_dml_target_shadowed_by_cte_is_still_reported(self):
+    def test_dml_target_shadowed_by_cte_is_still_reported(self) -> None:
         """A DML target is a real table even when a same-named CTE exists (can't write a CTE)."""
         sql = "WITH secret AS (SELECT 1) DELETE FROM secret"
         scan = collect_table_references(parse_sql(sql, dialect="postgres"))
@@ -510,7 +510,7 @@ class TestCollectTableReferences:
         ],
         ids=["dblink", "generate_series"],
     )
-    def test_flags_table_valued_functions_as_unverifiable(self, sql, dialect):
+    def test_flags_table_valued_functions_as_unverifiable(self, sql, dialect) -> None:
         scan = collect_table_references(parse_sql(sql, dialect=dialect))
         assert scan.tables == []
         assert scan.unverifiable_sources
@@ -520,7 +520,7 @@ class TestCollectTableReferences:
         [("SHOW TABLES", "snowflake"), ("SHOW COLUMNS FROM secret", "mysql")],
         ids=["show_tables", "show_columns"],
     )
-    def test_flags_show_as_unverifiable(self, sql, dialect):
+    def test_flags_show_as_unverifiable(self, sql, dialect) -> None:
         scan = collect_table_references(parse_sql(sql, dialect=dialect))
         assert scan.unverifiable_sources
 
@@ -564,13 +564,13 @@ class TestCollectTableReferences:
             "schema_qualified",
         ],
     )
-    def test_flags_data_reaching_function_as_unverifiable(self, sql, dialect):
+    def test_flags_data_reaching_function_as_unverifiable(self, sql, dialect) -> None:
         """A function reaching a file/other table/program carries no table node and is
         not a sqlglot-typed builtin, so the fail-closed scan reports it unverifiable."""
         scan = collect_table_references(parse_sql(sql, dialect=dialect))
         assert scan.unverifiable_sources
 
-    def test_typed_builtins_are_not_flagged(self):
+    def test_typed_builtins_are_not_flagged(self) -> None:
         """Built-in scalar functions parse to typed nodes, not Anonymous, so they pass."""
         scan = collect_table_references(
             parse_sql("SELECT count(*), lower(name), coalesce(x, 0) FROM orders", dialect="postgres")
@@ -586,12 +586,12 @@ class TestCollectTableReferences:
         ],
         ids=["udf", "json_build_object"],
     )
-    def test_unrecognized_function_flagged_by_default(self, sql):
+    def test_unrecognized_function_flagged_by_default(self, sql) -> None:
         """Fail-closed: any function sqlglot cannot type is rejected unless allow-listed."""
         scan = collect_table_references(parse_sql(sql, dialect="postgres"))
         assert scan.unverifiable_sources
 
-    def test_allowed_functions_permits_named_function(self):
+    def test_allowed_functions_permits_named_function(self) -> None:
         """A function named in allowed_functions passes, and its table is still checked."""
         scan = collect_table_references(
             parse_sql("SELECT json_build_object('id', id) FROM orders", dialect="postgres"),
@@ -600,7 +600,7 @@ class TestCollectTableReferences:
         assert scan.tables == [("", "", "orders")]
         assert scan.unverifiable_sources == []
 
-    def test_allowed_functions_matched_case_insensitively(self):
+    def test_allowed_functions_matched_case_insensitively(self) -> None:
         """allowed_functions entries are compared case-folded, like the query's names."""
         scan = collect_table_references(
             parse_sql("SELECT JSON_BUILD_OBJECT('id', id) FROM orders", dialect="postgres"),
@@ -608,7 +608,7 @@ class TestCollectTableReferences:
         )
         assert scan.unverifiable_sources == []
 
-    def test_allowed_functions_does_not_permit_a_different_function(self):
+    def test_allowed_functions_does_not_permit_a_different_function(self) -> None:
         """Allow-listing one function does not let a second, unlisted one through."""
         scan = collect_table_references(
             parse_sql(
@@ -628,13 +628,13 @@ class TestCollectTableReferences:
         ],
         ids=["from_program", "from_file", "to_file", "to_program"],
     )
-    def test_flags_copy_as_unverifiable(self, sql):
+    def test_flags_copy_as_unverifiable(self, sql) -> None:
         """COPY moves data through a file/program channel the allow-list cannot describe."""
         scan = collect_table_references(parse_sql(sql, dialect="postgres"))
         assert scan.unverifiable_sources
 
     @pytest.mark.parametrize("sql", ["LIST @mystage", "LS @mystage"], ids=["list", "ls"])
-    def test_flags_snowflake_stage_listing_as_unverifiable(self, sql):
+    def test_flags_snowflake_stage_listing_as_unverifiable(self, sql) -> None:
         """Snowflake LIST/LS @stage mis-parse to a bare aliased expression (Column AS
         Parameter); reject it so it cannot list stage files past the allow-list."""
         scan = collect_table_references(parse_sql(sql, dialect="snowflake"))
@@ -645,7 +645,7 @@ class TestCollectTableReferences:
         [("EXEC sp_who", "tsql"), ("EXECUTE my_proc", "tsql")],
         ids=["exec", "execute"],
     )
-    def test_flags_dynamic_sql_as_unverifiable(self, sql, dialect):
+    def test_flags_dynamic_sql_as_unverifiable(self, sql, dialect) -> None:
         """EXEC/EXECUTE hide their table access in text the parser can't read."""
         scan = collect_table_references(parse_sql(sql, dialect=dialect))
         assert scan.tables == []
@@ -731,7 +731,7 @@ _READ_STATEMENTS = {
 class TestSqlglotDriftTripwires:
     """Fail loudly if a sqlglot upgrade silently changes what the read-only check recognises."""
 
-    def test_allowed_types_never_overlap_data_modifying_nodes(self):
+    def test_allowed_types_never_overlap_data_modifying_nodes(self) -> None:
         """A write type slipping into the allow-list would bypass the statement-type check."""
         for allowed in DEFAULT_ALLOWED_TYPES:
             for denied in _DATA_MODIFYING_NODES:
@@ -742,7 +742,7 @@ class TestSqlglotDriftTripwires:
     @pytest.mark.parametrize(
         ("key", "node_type"), list(_WRITE_NODE_TYPES.items()), ids=list(_WRITE_NODE_TYPES)
     )
-    def test_write_statement_parses_to_a_denied_node(self, key, node_type, dialect):
+    def test_write_statement_parses_to_a_denied_node(self, key, node_type, dialect) -> None:
         """sqlglot must keep producing the node class the deny-list names for each write."""
         sql = _WRITE_STATEMENTS[key]
         parsed = parse_sql(sql, dialect=dialect)
@@ -788,11 +788,11 @@ class TestSqlglotDriftTripwires:
 
     @pytest.mark.parametrize("dialect", _DIALECTS)
     @pytest.mark.parametrize("sql", list(_READ_STATEMENTS.values()), ids=list(_READ_STATEMENTS))
-    def test_read_statements_accepted_in_every_dialect(self, sql, dialect):
+    def test_read_statements_accepted_in_every_dialect(self, sql, dialect) -> None:
         assert validate_sql(sql, dialect=dialect)
 
     @pytest.mark.parametrize("name", ["nextval", "pg_terminate_backend", "dblink_exec"])
-    def test_side_effect_function_is_flagged_only_when_allowed_tables_is_set(self, name):
+    def test_side_effect_function_is_flagged_only_when_allowed_tables_is_set(self, name) -> None:
         """validate_sql accepts these calls; only collect_table_references (used when
         allowed_tables is set) flags them, as exp.Anonymous functions with no exp.Table."""
         sql = f"SELECT {name}('x')"

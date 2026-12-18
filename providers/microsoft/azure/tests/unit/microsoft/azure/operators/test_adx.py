@@ -67,7 +67,7 @@ class TestAzureDataExplorerQueryOperator:
         self.dag = DAG(TEST_DAG_ID + "test_schedule_dag_once", default_args=args, schedule="@once")
         self.operator = AzureDataExplorerQueryOperator(dag=self.dag, **MOCK_DATA)
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.operator.task_id == MOCK_DATA["task_id"]
         assert self.operator.query == MOCK_DATA["query"]
         assert self.operator.database == MOCK_DATA["database"]
@@ -75,7 +75,7 @@ class TestAzureDataExplorerQueryOperator:
 
     @mock.patch.object(AzureDataExplorerHook, "run_query", return_value=MockResponse())
     @mock.patch.object(AzureDataExplorerHook, "get_conn")
-    def test_run_query(self, mock_conn, mock_run_query):
+    def test_run_query(self, mock_conn, mock_run_query) -> None:
         self.operator.execute(None)
         mock_run_query.assert_called_once_with(
             MOCK_DATA["query"], MOCK_DATA["database"], MOCK_DATA["options"]

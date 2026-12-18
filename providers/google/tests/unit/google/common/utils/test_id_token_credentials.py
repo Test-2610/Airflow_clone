@@ -31,7 +31,7 @@ from airflow.providers.google.common.utils.id_token_credentials import (
 
 
 class TestIDTokenCredentialsAdapter:
-    def test_should_use_id_token_from_parent_credentials(self):
+    def test_should_use_id_token_from_parent_credentials(self) -> None:
         parent_credentials = mock.MagicMock()
         type(parent_credentials).id_token = mock.PropertyMock(side_effect=["ID_TOKEN1", "ID_TOKEN2"])
 
@@ -54,7 +54,7 @@ class TestGetDefaultIdTokenCredentials:
         "google.auth.compute_engine._metadata.ping",
         return_value=False,
     )
-    def test_should_raise_exception(self, mock_metadata_ping, mock_gcloud_sdk_path):
+    def test_should_raise_exception(self, mock_metadata_ping, mock_gcloud_sdk_path) -> None:
         if CREDENTIALS in os.environ:
             del os.environ[CREDENTIALS]
         with pytest.raises(
@@ -96,7 +96,7 @@ class TestGetDefaultIdTokenCredentials:
         ),
     )
     @mock.patch("google.auth._cloud_sdk.get_application_default_credentials_path", return_value=__file__)
-    def test_should_support_user_credentials_from_gcloud(self, mock_gcloud_sdk_path):
+    def test_should_support_user_credentials_from_gcloud(self, mock_gcloud_sdk_path) -> None:
         if CREDENTIALS in os.environ:
             del os.environ[CREDENTIALS]
 
@@ -126,7 +126,7 @@ class TestGetDefaultIdTokenCredentials:
     )
     @mock.patch("google.auth._service_account_info.from_dict", return_value="SIGNER")
     @mock.patch("google.auth._cloud_sdk.get_application_default_credentials_path", return_value=__file__)
-    def test_should_support_service_account_from_gcloud(self, mock_gcloud_sdk_path, mock_from_dict):
+    def test_should_support_service_account_from_gcloud(self, mock_gcloud_sdk_path, mock_from_dict) -> None:
         if CREDENTIALS in os.environ:
             del os.environ[CREDENTIALS]
 
@@ -154,7 +154,7 @@ class TestGetDefaultIdTokenCredentials:
         ),
     )
     @mock.patch("google.auth._service_account_info.from_dict", return_value="SIGNER")
-    def test_should_support_service_account_from_env(self, mock_gcloud_sdk_path):
+    def test_should_support_service_account_from_env(self, mock_gcloud_sdk_path) -> None:
         os.environ[CREDENTIALS] = __file__
 
         credentials = get_default_id_token_credentials(target_audience="example.org")

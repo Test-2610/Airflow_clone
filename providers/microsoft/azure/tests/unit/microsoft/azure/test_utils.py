@@ -49,7 +49,7 @@ from airflow.providers.microsoft.azure.utils import (
 MODULE = "airflow.providers.microsoft.azure.utils"
 
 
-def test_get_field_warns_on_dupe():
+def test_get_field_warns_on_dupe() -> None:
     with pytest.warns(UserWarning, match="Using value for `this_param`"):
         value = get_field(
             conn_id="my_conn",
@@ -75,7 +75,7 @@ def test_get_field_warns_on_dupe():
         (dict(extra__this_type__this_param="prefixed", this_param=" "), " "),
     ],
 )
-def test_get_field_non_prefixed(input, expected):
+def test_get_field_non_prefixed(input, expected) -> None:
     value = get_field(
         conn_id="my_conn",
         conn_type="this_type",
@@ -104,14 +104,14 @@ def test_add_managed_identity_connection_widgets():
 
 
 @mock.patch(f"{MODULE}.DefaultAzureCredential")
-def test_get_sync_default_azure_credential(mock_default_azure_credential):
+def test_get_sync_default_azure_credential(mock_default_azure_credential) -> None:
     get_sync_default_azure_credential()
 
     assert mock_default_azure_credential.called
 
 
 @mock.patch(f"{MODULE}.AsyncDefaultAzureCredential")
-def test_get_async_default_azure_credential(mock_default_azure_credential):
+def test_get_async_default_azure_credential(mock_default_azure_credential) -> None:
     get_async_default_azure_credential()
     assert mock_default_azure_credential.called
 
@@ -120,7 +120,7 @@ class TestAzureIdentityCredentialAdapter:
     @mock.patch(f"{MODULE}.PipelineRequest")
     @mock.patch(f"{MODULE}.BearerTokenCredentialPolicy")
     @mock.patch(f"{MODULE}.DefaultAzureCredential")
-    def test_signed_session(self, mock_default_azure_credential, mock_policy, mock_request):
+    def test_signed_session(self, mock_default_azure_credential, mock_policy, mock_request) -> None:
         mock_request.return_value.http_request.headers = {"Authorization": "Bearer token"}
 
         adapter = AzureIdentityCredentialAdapter()
@@ -133,7 +133,7 @@ class TestAzureIdentityCredentialAdapter:
     @mock.patch(f"{MODULE}.PipelineRequest")
     @mock.patch(f"{MODULE}.BearerTokenCredentialPolicy")
     @mock.patch(f"{MODULE}.DefaultAzureCredential")
-    def test_init_with_identity(self, mock_default_azure_credential, mock_policy, mock_request):
+    def test_init_with_identity(self, mock_default_azure_credential, mock_policy, mock_request) -> None:
         mock_request.return_value.http_request.headers = {"Authorization": "Bearer token"}
 
         adapter = AzureIdentityCredentialAdapter(
@@ -175,7 +175,7 @@ class TestAzureIdentityCredentialAdapter:
         ),
     ],
 )
-def test_parse_blob_account_url(host, login, expected_url):
+def test_parse_blob_account_url(host, login, expected_url) -> None:
     assert parse_blob_account_url(host, login) == expected_url
 
 

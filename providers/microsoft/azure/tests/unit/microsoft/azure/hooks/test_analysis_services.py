@@ -75,15 +75,15 @@ class TestAzureAnalysisServicesHook:
         )
 
     @pytest.mark.parametrize("request_timeout", [0, -1])
-    def test_rejects_invalid_request_timeout(self, request_timeout):
+    def test_rejects_invalid_request_timeout(self, request_timeout) -> None:
         with pytest.raises(ValueError, match="request_timeout must be greater than zero"):
             AzureAnalysisServicesHook(CONN_ID, request_timeout=request_timeout)
 
-    def test_defines_connection_form_widget(self):
+    def test_defines_connection_form_widget(self) -> None:
         pytest.importorskip("flask_appbuilder")
         assert set(AzureAnalysisServicesHook.get_connection_form_widgets()) == {"tenantId"}
 
-    def test_defines_connection_ui_field_behaviour(self):
+    def test_defines_connection_ui_field_behaviour(self) -> None:
         assert AzureAnalysisServicesHook.get_ui_field_behaviour() == {
             "hidden_fields": ["schema", "port", "extra"],
             "relabeling": {
@@ -95,7 +95,7 @@ class TestAzureAnalysisServicesHook:
         }
 
     @mock.patch(f"{MODULE}.httpx.AsyncClient", autospec=True)
-    def test_get_conn_creates_and_caches_client(self, client_class):
+    def test_get_conn_creates_and_caches_client(self, client_class) -> None:
         hook = AzureAnalysisServicesHook(CONN_ID, request_timeout=REQUEST_TIMEOUT)
 
         first_client = hook.get_conn()
@@ -106,7 +106,7 @@ class TestAzureAnalysisServicesHook:
         assert second_client is first_client
 
     @mock.patch(f"{MODULE}.ClientSecretCredential", autospec=True)
-    def test_get_credential_creates_and_caches_credential(self, credential_class):
+    def test_get_credential_creates_and_caches_credential(self, credential_class) -> None:
         hook = AzureAnalysisServicesHook(CONN_ID)
 
         first_credential = hook._get_credential()
@@ -121,7 +121,7 @@ class TestAzureAnalysisServicesHook:
         assert second_credential is first_credential
 
     @mock.patch(f"{MODULE}.BaseHook.get_connection", autospec=True)
-    def test_caches_connection(self, get_connection):
+    def test_caches_connection(self, get_connection) -> None:
         get_connection.return_value = Connection(
             conn_id=CONN_ID,
             conn_type="azure_analysis_services",
@@ -166,7 +166,7 @@ class TestAzureAnalysisServicesHook:
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.ClientSecretCredential", autospec=True)
-    async def test_get_headers_uses_literal_token_scope(self, credential_class):
+    async def test_get_headers_uses_literal_token_scope(self, credential_class) -> None:
         credential_class.return_value.get_token.return_value = AccessToken("token", 0)
 
         headers = await AzureAnalysisServicesHook(CONN_ID)._get_headers()
@@ -177,7 +177,7 @@ class TestAzureAnalysisServicesHook:
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.ClientSecretCredential", autospec=True)
-    async def test_get_headers_wraps_authentication_errors(self, credential_class):
+    async def test_get_headers_wraps_authentication_errors(self, credential_class) -> None:
         credential_class.return_value.get_token.side_effect = ClientAuthenticationError("bad credential")
 
         with pytest.raises(AzureAnalysisServicesRefreshException, match="Failed to authenticate"):
@@ -197,7 +197,7 @@ class TestAzureAnalysisServicesHook:
             "evil.example:0",
         ],
     )
-    def test_rejects_invalid_region_endpoint(self, host, create_mock_connection):
+    def test_rejects_invalid_region_endpoint(self, host, create_mock_connection) -> None:
         create_mock_connection(
             Connection(
                 conn_id="invalid-host",
@@ -212,7 +212,7 @@ class TestAzureAnalysisServicesHook:
         with pytest.raises(ValueError, match="valid region endpoint"):
             AzureAnalysisServicesHook("invalid-host")._get_base_url()
 
-    def test_strips_trailing_slash_from_region_endpoint(self, create_mock_connection):
+    def test_strips_trailing_slash_from_region_endpoint(self, create_mock_connection) -> None:
         create_mock_connection(
             Connection(
                 conn_id="trailing-slash",
@@ -229,7 +229,7 @@ class TestAzureAnalysisServicesHook:
     @pytest.mark.parametrize(
         ("server_name", "database", "message"), [("", "db", "server_name"), ("s", "", "database")]
     )
-    def test_rejects_empty_resource_names(self, server_name, database, message):
+    def test_rejects_empty_resource_names(self, server_name, database, message) -> None:
         with pytest.raises(ValueError, match=message):
             AzureAnalysisServicesHook(CONN_ID)._get_refreshes_url(server_name, database)
 
@@ -257,7 +257,7 @@ class TestAzureAnalysisServicesHook:
         )
 
     @pytest.mark.asyncio
-    async def test_trigger_refresh_rejects_unknown_type(self):
+    async def test_trigger_refresh_rejects_unknown_type(self) -> None:
         with pytest.raises(ValueError, match="Invalid refresh_type"):
             await AzureAnalysisServicesHook(CONN_ID).trigger_refresh(SERVER_NAME, DATABASE, "invalid")
 
@@ -279,7 +279,7 @@ class TestAzureAnalysisServicesHook:
     @pytest.mark.asyncio
     @mock.patch.object(AzureAnalysisServicesHook, "_get_headers", autospec=True, return_value=HEADERS)
     @mock.patch(f"{MODULE}.httpx.AsyncClient", autospec=True)
-    async def test_trigger_refresh_decodes_refresh_id(self, client_class, get_headers):
+    async def test_trigger_refresh_decodes_refresh_id(self, client_class, get_headers) -> None:
         build_client(client_class).post.return_value = build_response(
             headers={"Location": f"https://{HOST}/models/model/refreshes/refresh%20id"}
         )
@@ -292,7 +292,7 @@ class TestAzureAnalysisServicesHook:
     @pytest.mark.parametrize("error", [httpx.ConnectError("offline"), httpx.ReadTimeout("slow")])
     @mock.patch.object(AzureAnalysisServicesHook, "_get_headers", autospec=True, return_value=HEADERS)
     @mock.patch(f"{MODULE}.httpx.AsyncClient", autospec=True)
-    async def test_trigger_refresh_wraps_request_errors(self, client_class, get_headers, error):
+    async def test_trigger_refresh_wraps_request_errors(self, client_class, get_headers, error) -> None:
         build_client(client_class).post.side_effect = error
 
         with pytest.raises(AzureAnalysisServicesRefreshException, match="Failed to trigger"):
@@ -320,7 +320,7 @@ class TestAzureAnalysisServicesHook:
     @pytest.mark.parametrize("status", sorted(AzureAnalysisServicesRefreshStatus.VALID_STATUSES))
     @mock.patch.object(AzureAnalysisServicesHook, "_get_headers", autospec=True, return_value=HEADERS)
     @mock.patch(f"{MODULE}.httpx.AsyncClient", autospec=True)
-    async def test_get_refresh_status_returns_valid_status(self, client_class, get_headers, status):
+    async def test_get_refresh_status_returns_valid_status(self, client_class, get_headers, status) -> None:
         client = build_client(client_class)
         client.get.return_value = build_response(body={"status": status})
         hook = AzureAnalysisServicesHook(CONN_ID, request_timeout=REQUEST_TIMEOUT)
@@ -357,7 +357,7 @@ class TestAzureAnalysisServicesHook:
     @pytest.mark.asyncio
     @mock.patch.object(AzureAnalysisServicesHook, "_get_headers", autospec=True, return_value=HEADERS)
     @mock.patch(f"{MODULE}.httpx.AsyncClient", autospec=True)
-    async def test_get_refresh_status_rejects_non_json_response(self, client_class, get_headers):
+    async def test_get_refresh_status_rejects_non_json_response(self, client_class, get_headers) -> None:
         response = build_response()
         response.json.side_effect = json.JSONDecodeError("bad json", "", 0)
         build_client(client_class).get.return_value = response
@@ -369,7 +369,7 @@ class TestAzureAnalysisServicesHook:
     @pytest.mark.parametrize("error", [httpx.ConnectError("offline"), httpx.ReadTimeout("slow")])
     @mock.patch.object(AzureAnalysisServicesHook, "_get_headers", autospec=True, return_value=HEADERS)
     @mock.patch(f"{MODULE}.httpx.AsyncClient", autospec=True)
-    async def test_get_refresh_status_wraps_request_errors(self, client_class, get_headers, error):
+    async def test_get_refresh_status_wraps_request_errors(self, client_class, get_headers, error) -> None:
         build_client(client_class).get.side_effect = error
 
         with pytest.raises(AzureAnalysisServicesRefreshException, match="Failed to get status"):
@@ -378,7 +378,7 @@ class TestAzureAnalysisServicesHook:
     @pytest.mark.asyncio
     @mock.patch.object(AzureAnalysisServicesHook, "_get_headers", autospec=True, return_value=HEADERS)
     @mock.patch(f"{MODULE}.httpx.AsyncClient", autospec=True)
-    async def test_get_refresh_status_includes_http_error_response(self, client_class, get_headers):
+    async def test_get_refresh_status_includes_http_error_response(self, client_class, get_headers) -> None:
         response = build_response(text='{"error":"model not found"}')
         response.raise_for_status.side_effect = httpx.HTTPStatusError(
             "500 Server Error", request=mock.Mock(spec=httpx.Request), response=response
@@ -401,7 +401,7 @@ class TestAzureAnalysisServicesHook:
     )
     @mock.patch(f"{MODULE}.asyncio.sleep", new_callable=mock.AsyncMock)
     @mock.patch.object(AzureAnalysisServicesHook, "get_refresh_status", autospec=True)
-    async def test_wait_for_refresh_returns_terminal_status(self, get_refresh_status, sleep, status):
+    async def test_wait_for_refresh_returns_terminal_status(self, get_refresh_status, sleep, status) -> None:
         get_refresh_status.return_value = status
 
         result = await AzureAnalysisServicesHook(CONN_ID).wait_for_refresh(
@@ -420,7 +420,7 @@ class TestAzureAnalysisServicesHook:
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.asyncio.sleep", new_callable=mock.AsyncMock)
     @mock.patch.object(AzureAnalysisServicesHook, "get_refresh_status", autospec=True)
-    async def test_wait_for_refresh_polls_until_terminal_status(self, get_refresh_status, sleep):
+    async def test_wait_for_refresh_polls_until_terminal_status(self, get_refresh_status, sleep) -> None:
         get_refresh_status.side_effect = [
             AzureAnalysisServicesRefreshStatus.NOT_STARTED,
             AzureAnalysisServicesRefreshStatus.IN_PROGRESS,
@@ -438,7 +438,7 @@ class TestAzureAnalysisServicesHook:
     @pytest.mark.asyncio
     @mock.patch.object(AzureAnalysisServicesHook, "_get_headers", autospec=True, return_value=HEADERS)
     @mock.patch(f"{MODULE}.httpx.AsyncClient", autospec=True)
-    async def test_reuses_single_async_client_across_calls(self, client_class, get_headers):
+    async def test_reuses_single_async_client_across_calls(self, client_class, get_headers) -> None:
         client = build_client(client_class)
         client.get.return_value = build_response(
             body={"status": AzureAnalysisServicesRefreshStatus.IN_PROGRESS}
@@ -454,7 +454,7 @@ class TestAzureAnalysisServicesHook:
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.ClientSecretCredential", autospec=True)
     @mock.patch(f"{MODULE}.httpx.AsyncClient", autospec=True)
-    async def test_aclose_closes_client_and_credential(self, client_class, credential_class):
+    async def test_aclose_closes_client_and_credential(self, client_class, credential_class) -> None:
         hook = AzureAnalysisServicesHook(CONN_ID)
         client = hook.get_conn()
         credential = hook._get_credential()
@@ -484,7 +484,7 @@ class TestAzureAnalysisServicesHook:
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.ClientSecretCredential", autospec=True)
     @mock.patch(f"{MODULE}.httpx.AsyncClient", autospec=True)
-    async def test_aclose_is_idempotent(self, client_class, credential_class):
+    async def test_aclose_is_idempotent(self, client_class, credential_class) -> None:
         hook = AzureAnalysisServicesHook(CONN_ID)
         client = hook.get_conn()
         credential = hook._get_credential()
@@ -496,5 +496,5 @@ class TestAzureAnalysisServicesHook:
         credential.close.assert_awaited_once_with()
 
     @pytest.mark.asyncio
-    async def test_aclose_is_noop_when_nothing_created(self):
+    async def test_aclose_is_noop_when_nothing_created(self) -> None:
         await AzureAnalysisServicesHook(CONN_ID).aclose()

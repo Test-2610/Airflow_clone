@@ -30,13 +30,13 @@ from airflow.providers.common.ai.durable.storage import DurableStorage
 from tests_common.test_utils.version_compat import AIRFLOW_V_3_3_PLUS
 
 
-def test_key_prefix_is_a_single_path_segment():
+def test_key_prefix_is_a_single_path_segment() -> None:
     # Task state store keys are a single, un-encoded URL path segment, so the reserved
     # prefix must not contain a separator that would split the key.
     assert "/" not in DURABLE_KEY_PREFIX
 
 
-def test_keys_are_reserved_and_distinct_per_run_and_position():
+def test_keys_are_reserved_and_distinct_per_run_and_position() -> None:
     keys = {build_step_key(0, 1), build_step_key(1, 0), build_step_key(0, 10), RUN_ID_KEY, RUNS_KEY}
 
     assert len(keys) == 5
@@ -47,11 +47,11 @@ class TestRealBackendsSatisfyProtocol:
     """The two shipped backends must stay in step with the protocol -- ``issubclass``
     on a methods-only ``runtime_checkable`` protocol catches a renamed or dropped method."""
 
-    def test_object_storage_backend_satisfies_protocol(self):
+    def test_object_storage_backend_satisfies_protocol(self) -> None:
         assert issubclass(DurableStorage, DurableStorageProtocol)
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="task state store backend requires Airflow >= 3.3")
-    def test_task_state_store_backend_satisfies_protocol(self):
+    def test_task_state_store_backend_satisfies_protocol(self) -> None:
         # Imported inside the test: this module runs on all supported Airflow versions, but
         # ``task_state_store`` pulls in ``NEVER_EXPIRE``, which only exists on 3.3+.
         from airflow.providers.common.ai.durable.task_state_store import TaskStateStoreDurableStorage

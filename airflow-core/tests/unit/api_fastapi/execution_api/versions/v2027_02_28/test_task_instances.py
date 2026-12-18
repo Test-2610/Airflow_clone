@@ -45,7 +45,7 @@ def old_ver_client(client):
 
 
 @pytest.mark.parametrize("version", ["2026-10-30", "2027-02-28"])
-def test_execution_timeout_schema_by_version(client, version):
+def test_execution_timeout_schema_by_version(client, version) -> None:
     response = client.get(f"/execution/openapi.json?version={version}")
     assert response.status_code == 200
     context = response.json()["components"]["schemas"]["TIRunContext"]["properties"]
@@ -73,12 +73,12 @@ class TestExecutionTimeoutBackwardCompat:
         dag_maker.session.flush()
         return ti
 
-    def test_old_version_strips_execution_timeout(self, old_ver_client, stub_ti):
+    def test_old_version_strips_execution_timeout(self, old_ver_client, stub_ti) -> None:
         response = old_ver_client.patch(f"/execution/task-instances/{stub_ti.id}/run", json=RUN_PATCH_BODY)
         assert response.status_code == 200
         assert "execution_timeout" not in response.json()
 
-    def test_head_version_includes_execution_timeout(self, client, stub_ti):
+    def test_head_version_includes_execution_timeout(self, client, stub_ti) -> None:
         response = client.patch(f"/execution/task-instances/{stub_ti.id}/run", json=RUN_PATCH_BODY)
         assert response.status_code == 200
         assert response.json()["execution_timeout"] == 90.0

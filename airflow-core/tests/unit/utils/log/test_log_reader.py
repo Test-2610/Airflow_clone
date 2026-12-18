@@ -123,7 +123,7 @@ class TestLogView:
         session.delete(log_template)
         session.commit()
 
-    def test_test_read_log_chunks_should_read_one_try(self):
+    def test_test_read_log_chunks_should_read_one_try(self) -> None:
         task_log_reader = TaskLogReader()
         ti = copy.copy(self.ti)
         ti.state = TaskInstanceState.SUCCESS
@@ -138,7 +138,7 @@ class TestLogView:
         assert logs[3].event == "try_number=1."
         assert metadata == {"end_of_log": True}
 
-    def test_test_read_log_chunks_should_read_latest_files(self):
+    def test_test_read_log_chunks_should_read_latest_files(self) -> None:
         task_log_reader = TaskLogReader()
         ti = copy.copy(self.ti)
         ti.state = TaskInstanceState.SUCCESS
@@ -153,7 +153,7 @@ class TestLogView:
         assert logs[3].event == f"try_number={ti.try_number}."
         assert metadata == {"end_of_log": True}
 
-    def test_test_test_read_log_stream_should_read_one_try(self):
+    def test_test_test_read_log_stream_should_read_one_try(self) -> None:
         task_log_reader = TaskLogReader()
         ti = copy.copy(self.ti)
         ti.state = TaskInstanceState.SUCCESS
@@ -166,7 +166,7 @@ class TestLogView:
             '{"timestamp":null,"event":"try_number=1."}\n',
         ]
 
-    def test_test_test_read_log_stream_should_read_latest_logs(self):
+    def test_test_test_read_log_stream_should_read_latest_logs(self) -> None:
         task_log_reader = TaskLogReader()
         self.ti.state = TaskInstanceState.SUCCESS  # Ensure mocked instance is completed to return stream
         stream = task_log_reader.read_log_stream(ti=self.ti, try_number=None, metadata={})
@@ -179,7 +179,7 @@ class TestLogView:
         ]
 
     @mock.patch("airflow.utils.log.file_task_handler.FileTaskHandler.read")
-    def test_read_log_stream_should_support_multiple_chunks(self, mock_read):
+    def test_read_log_stream_should_support_multiple_chunks(self, mock_read) -> None:
         from airflow.utils.log.file_task_handler import StructuredLogMessage
 
         first_return = (convert_list_to_stream([StructuredLogMessage(event="1st line")]), {})
@@ -219,7 +219,7 @@ class TestLogView:
         )
 
     @mock.patch("airflow.utils.log.file_task_handler.FileTaskHandler.read")
-    def test_read_log_stream_should_read_each_try_in_turn(self, mock_read):
+    def test_read_log_stream_should_read_each_try_in_turn(self, mock_read) -> None:
         from airflow.utils.log.file_task_handler import StructuredLogMessage
 
         mock_read.side_effect = [
@@ -241,7 +241,7 @@ class TestLogView:
         )
 
     @mock.patch("airflow.utils.log.file_task_handler.FileTaskHandler.read")
-    def test_read_log_stream_no_end_of_log_marker(self, mock_read):
+    def test_read_log_stream_no_end_of_log_marker(self, mock_read) -> None:
         from airflow.utils.log.file_task_handler import StructuredLogMessage
 
         mock_read.side_effect = [
@@ -259,7 +259,7 @@ class TestLogView:
         ]
         assert mock_read.call_count == 11
 
-    def test_supports_external_link(self):
+    def test_supports_external_link(self) -> None:
         task_log_reader = TaskLogReader()
 
         # Short circuit if log_handler doesn't include ExternalLoggingMixin

@@ -85,7 +85,7 @@ class TestDatabricksHookAadTokenWorkloadIdentity:
         "azure.identity.DefaultAzureCredential.get_token", return_value=create_aad_token_for_resource()
     )
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests.get")
-    def test_one(self, requests_mock, get_token_mock: mock.MagicMock):
+    def test_one(self, requests_mock, get_token_mock: mock.MagicMock) -> None:
         requests_mock.return_value = create_successful_response_mock({"jobs": []})
 
         result = self._hook.list_jobs()

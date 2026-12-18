@@ -34,7 +34,7 @@ class TestEmailOperator:
 
     @patch("airflow.providers.smtp.hooks.smtp.SmtpHook.get_connection")
     @patch(smtplib_string)
-    def test_loading_sender_email_from_connection(self, mock_smtplib, mock_hook_conn):
+    def test_loading_sender_email_from_connection(self, mock_smtplib, mock_hook_conn) -> None:
         """Check if the EmailOperator is able to load the sender email from the smtp connection."""
         custom_retry_limit = 10
         custom_timeout = 60
@@ -76,7 +76,7 @@ class TestEmailOperator:
                 base64.b64encode("Mock content goes here".encode("ascii")).decode("ascii") in call_args["msg"]
             )
 
-    def test_assert_templated_fields(self):
+    def test_assert_templated_fields(self) -> None:
         """Test expected templated fields."""
         operator = EmailOperator(task_id="test_assert_templated_fields", **self.default_op_kwargs)
         template_fields = (

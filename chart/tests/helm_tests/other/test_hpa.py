@@ -24,7 +24,7 @@ from chart_utils.helm_template_generator import render_chart
 class TestHPA:
     """Tests HPA."""
 
-    def test_hpa_disabled_by_default(self):
+    def test_hpa_disabled_by_default(self) -> None:
         docs = render_chart(show_only=["templates/workers/worker-hpa.yaml"])
         assert docs == []
 
@@ -35,7 +35,7 @@ class TestHPA:
             "CeleryExecutor,KubernetesExecutor",
         ],
     )
-    def test_hpa_enabled(self, executor):
+    def test_hpa_enabled(self, executor) -> None:
         docs = render_chart(
             values={
                 "workers": {"celery": {"hpa": {"enabled": True}, "persistence": {"enabled": False}}},
@@ -46,7 +46,7 @@ class TestHPA:
 
         assert jmespath.search("metadata.name", docs[0]) == "release-name-worker"
 
-    def test_min_max_replicas_default(self):
+    def test_min_max_replicas_default(self) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"hpa": {"enabled": True}}}},
             show_only=["templates/workers/worker-hpa.yaml"],
@@ -55,7 +55,7 @@ class TestHPA:
         assert jmespath.search("spec.minReplicas", docs[0]) == 0
         assert jmespath.search("spec.maxReplicas", docs[0]) == 5
 
-    def test_min_max_replicas(self):
+    def test_min_max_replicas(self) -> None:
         docs = render_chart(
             values={
                 "workers": {"celery": {"hpa": {"enabled": True, "minReplicaCount": 2, "maxReplicaCount": 8}}}
@@ -67,7 +67,7 @@ class TestHPA:
         assert jmespath.search("spec.maxReplicas", docs[0]) == 8
 
     @pytest.mark.parametrize("executor", ["CeleryExecutor", "CeleryExecutor,KubernetesExecutor"])
-    def test_hpa_behavior(self, executor):
+    def test_hpa_behavior(self, executor) -> None:
         """Verify HPA behavior."""
         docs = render_chart(
             values={
@@ -102,7 +102,7 @@ class TestHPA:
             ({"celery": {"hpa": {"enabled": True}, "persistence": {"enabled": False}}}, "Deployment"),
         ],
     )
-    def test_persistence(self, workers_values, kind):
+    def test_persistence(self, workers_values, kind) -> None:
         """If worker persistence is enabled, scaleTargetRef should be StatefulSet else Deployment."""
         docs = render_chart(
             values={

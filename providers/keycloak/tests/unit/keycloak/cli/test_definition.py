@@ -47,14 +47,14 @@ class TestKeycloakCliDefinition:
                 importlib.reload(cli_parser)
                 self.arg_parser = cli_parser.get_parser()
 
-    def test_keycloak_auth_manager_cli_commands(self):
+    def test_keycloak_auth_manager_cli_commands(self) -> None:
         assert len(KEYCLOAK_AUTH_MANAGER_COMMANDS) == 7
 
     @pytest.mark.parametrize(
         "command",
         ["create-scopes", "create-resources", "create-roles", "create-permissions", "create-all"],
     )
-    def test_password_with_explicit_value(self, command):
+    def test_password_with_explicit_value(self, command) -> None:
         """Test commands are defined correctly to allow passing password explicitly via --password value."""
         params = [
             "keycloak-auth-manager",
@@ -72,7 +72,7 @@ class TestKeycloakCliDefinition:
         ["create-scopes", "create-resources", "create-roles", "create-permissions", "create-all"],
     )
     @patch("getpass.getpass", return_value="stdin_password")
-    def test_password_from_stdin(self, mock_getpass, command):
+    def test_password_from_stdin(self, mock_getpass, command) -> None:
         """Test commands are defined correctly to allow password prompting from stdin when --password has no value."""
         params = [
             "keycloak-auth-manager",
@@ -89,7 +89,7 @@ class TestKeycloakCliDefinition:
 class TestPasswordAction:
     """Tests for the Password argparse action."""
 
-    def test_password_with_explicit_value(self):
+    def test_password_with_explicit_value(self) -> None:
         """Test passing password explicitly via --password value."""
 
         parser = argparse.ArgumentParser()
@@ -99,7 +99,7 @@ class TestPasswordAction:
         assert args.password == "my_password"
 
     @patch("getpass.getpass", return_value="stdin_password")
-    def test_password_from_stdin(self, mock_getpass):
+    def test_password_from_stdin(self, mock_getpass) -> None:
         """Test password prompted from stdin when --password has no value."""
 
         parser = argparse.ArgumentParser()

@@ -93,7 +93,7 @@ def mock_aws():
 class TestGetEksKubeClient:
     @pytest.mark.parametrize("status", ["ACTIVE", "UPDATING"])
     @conf_vars({("aws_eks_executor", "region_name"): "eu-west-1", ("aws_eks_executor", "conn_id"): "aws_eks"})
-    def test_builds_client_from_described_cluster(self, mock_aws, status):
+    def test_builds_client_from_described_cluster(self, mock_aws, status) -> None:
         mock_aws["eks_hook"].conn.describe_cluster.return_value["cluster"]["status"] = status
 
         core_v1 = _get_eks_kube_client()
@@ -110,7 +110,7 @@ class TestGetEksKubeClient:
         ("kubernetes_version", "token_key"),
         [("35.0.0", "authorization"), ("36.0.1", "BearerToken")],
     )
-    def test_token_key_follows_kubernetes_version(self, kubernetes_version, token_key):
+    def test_token_key_follows_kubernetes_version(self, kubernetes_version, token_key) -> None:
         assert _client_factory._get_sync_token_key(kubernetes_version) == token_key
 
     @pytest.mark.parametrize(
@@ -174,7 +174,7 @@ class TestGetEksKubeClient:
         assert "AWS_STS_REGIONAL_ENDPOINTS" not in env_writes
         assert seen == {"legacy"}
 
-    def test_builds_share_one_ca_file(self, mock_aws, ca_dir):
+    def test_builds_share_one_ca_file(self, mock_aws, ca_dir) -> None:
         paths = {_get_eks_kube_client().api_client.configuration.ssl_ca_cert for _ in range(5)}
 
         assert len(paths) == 1
@@ -182,7 +182,7 @@ class TestGetEksKubeClient:
         assert Path(paths.pop()).read_bytes() == CA_PEM
 
     @pytest.mark.parametrize("status", ["CREATING", "DELETING", "FAILED"])
-    def test_unusable_cluster_status_raises(self, mock_aws, status):
+    def test_unusable_cluster_status_raises(self, mock_aws, status) -> None:
         mock_aws["eks_hook"].conn.describe_cluster.return_value["cluster"]["status"] = status
 
         with pytest.raises(
@@ -192,7 +192,7 @@ class TestGetEksKubeClient:
             _get_eks_kube_client()
 
     @conf_vars({("aws_eks_executor", "cluster_name"): None})
-    def test_missing_cluster_name_raises(self):
+    def test_missing_cluster_name_raises(self) -> None:
         with pytest.raises(
             ValueError,
             match=r"\[aws_eks_executor\] cluster_name is required.*AIRFLOW__AWS_EKS_EXECUTOR__CLUSTER_NAME",
@@ -200,7 +200,7 @@ class TestGetEksKubeClient:
             _get_eks_kube_client()
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="Multi-team requires Airflow 3.2+")
-    def test_team_without_cluster_name_raises(self, mock_aws):
+    def test_team_without_cluster_name_raises(self, mock_aws) -> None:
         """The global cluster_name set by mock_aws is not a fallback for the team."""
         with pytest.raises(
             ValueError,
@@ -214,7 +214,7 @@ class TestGetEksKubeClient:
 @pytest.mark.asyncio
 # kubernetes_asyncio loads the CA eagerly and the fake PEM is not loadable.
 @mock.patch.object(_client_factory, "_write_cluster_ca_file", return_value=None)
-async def test_builds_client_for_the_teams_cluster(_, mock_aws, monkeypatch, factory):
+async def test_builds_client_for_the_teams_cluster(_, mock_aws, monkeypatch, factory) -> None:
     monkeypatch.setenv("AIRFLOW__TEAM_A___AWS_EKS_EXECUTOR__CLUSTER_NAME", "team-a-cluster")
     monkeypatch.setenv("AIRFLOW__TEAM_A___AWS_EKS_EXECUTOR__REGION_NAME", "eu-west-1")
     monkeypatch.setenv("AIRFLOW__TEAM_A___AWS_EKS_EXECUTOR__CONN_ID", "aws_team_a")
@@ -262,7 +262,7 @@ async def test_describe_cluster_user_agent_names_the_executor(
 # kubernetes_asyncio loads the CA eagerly and the fake PEM is not loadable.
 @mock.patch.object(_client_factory, "_write_cluster_ca_file", return_value=None)
 @mock.patch.object(_client_factory, "time", autospec=True)
-async def test_async_client_refreshes_bearer_token(mock_time, _, mock_aws):
+async def test_async_client_refreshes_bearer_token(mock_time, _, mock_aws) -> None:
     mock_time.monotonic.return_value = 1000.0
     core_v1 = _get_eks_async_kube_client()
 
@@ -573,7 +573,7 @@ async def test_retry_after_401_reads_the_connection_again(mock_time, _, mock_aws
 class TestWriteClusterCaFile:
     CA_DATA = b64encode(CA_PEM).decode()
 
-    def test_concurrent_writes_of_one_ca_leave_one_file(self, ca_dir):
+    def test_concurrent_writes_of_one_ca_leave_one_file(self, ca_dir) -> None:
         with ThreadPoolExecutor(max_workers=16) as pool:
             paths = set(pool.map(lambda _: _client_factory._write_cluster_ca_file(self.CA_DATA), range(64)))
 
@@ -581,7 +581,7 @@ class TestWriteClusterCaFile:
         assert len(list(ca_dir.glob("airflow-eks-ca-*"))) == 1
         assert Path(paths.pop()).read_bytes() == CA_PEM
 
-    def test_each_ca_gets_its_own_file_and_all_are_removed_at_exit(self, ca_dir):
+    def test_each_ca_gets_its_own_file_and_all_are_removed_at_exit(self, ca_dir) -> None:
         other_pem = CA_PEM.replace(b"fake-ca", b"other-ca")
         path = _client_factory._write_cluster_ca_file(self.CA_DATA)
         other_path = _client_factory._write_cluster_ca_file(b64encode(other_pem).decode())
@@ -594,7 +594,7 @@ class TestWriteClusterCaFile:
         assert list(ca_dir.glob("airflow-eks-ca-*")) == []
 
     @pytest.mark.skipif(not hasattr(os, "fork"), reason="needs os.fork")
-    def test_forked_child_reuses_parents_ca_file_and_leaves_it_at_exit(self, ca_dir):
+    def test_forked_child_reuses_parents_ca_file_and_leaves_it_at_exit(self, ca_dir) -> None:
         path = _client_factory._write_cluster_ca_file(self.CA_DATA)
 
         # Fork while the lock is held, as another thread of the parent might hold it.

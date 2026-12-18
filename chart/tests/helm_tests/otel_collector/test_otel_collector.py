@@ -40,7 +40,7 @@ AIRFLOW_POD_TEMPLATES = [
 
 
 class TestOtelCollectorCommon:
-    def test_standard_naming(self):
+    def test_standard_naming(self) -> None:
         docs = render_chart(
             name="test-basic",
             values={"useStandardNaming": True, "otelCollector": {"tracesEnabled": True}},
@@ -57,18 +57,18 @@ class TestOtelCollectorCommon:
 
 
 class TestOtelCollectorResourceGating:
-    def test_renders_default(self):
+    def test_renders_default(self) -> None:
         docs = render_chart(show_only=OTEL_TEMPLATES)
         assert len(docs) == 0
 
     @pytest.mark.parametrize("otel_field", ["tracesEnabled", "metricsEnabled"])
-    def test_should_render(self, otel_field):
+    def test_should_render(self, otel_field) -> None:
         docs = render_chart(values={"otelCollector": {otel_field: True}}, show_only=OTEL_TEMPLATES)
 
         assert len(docs) == 4
         assert jmespath.search("[*].kind", docs) == ["ConfigMap", "Deployment", "Service", "ServiceAccount"]
 
-    def test_should_not_render(self):
+    def test_should_not_render(self) -> None:
         docs = render_chart(
             values={"otelCollector": {"tracesEnabled": False, "metricsEnabled": False}},
             show_only=OTEL_TEMPLATES,
@@ -86,21 +86,21 @@ class TestOtelCollectorDefaultConfig:
         config_yml = jmespath.search('data."config.yml"', docs[0])
         return yaml.safe_load(config_yml)
 
-    def test_health_check_extension(self):
+    def test_health_check_extension(self) -> None:
         config = self._get_config_yml()
         assert config["extensions"]["health_check"]["endpoint"] == "0.0.0.0:13133"
 
-    def test_otlp_receivers_on_default_ports(self):
+    def test_otlp_receivers_on_default_ports(self) -> None:
         config = self._get_config_yml()
         protocols = config["receivers"]["otlp"]["protocols"]
         assert protocols["grpc"]["endpoint"] == "0.0.0.0:4317"
         assert protocols["http"]["endpoint"] == "0.0.0.0:4318"
 
-    def test_default_exporters_are_logging_only(self):
+    def test_default_exporters_are_logging_only(self) -> None:
         config = self._get_config_yml()
         assert set(config["exporters"].keys()) == {"logging"}
 
-    def test_default_pipelines_only_export_to_logging(self):
+    def test_default_pipelines_only_export_to_logging(self) -> None:
         config = self._get_config_yml()
         pipelines = config["service"]["pipelines"]
         assert pipelines["traces"]["exporters"] == ["logging"]
@@ -110,7 +110,7 @@ class TestOtelCollectorDefaultConfig:
 class TestOtelCollectorConfigOverride:
     """`otelCollector.config` replaces the default and supports `tpl`."""
 
-    def test_override_default(self):
+    def test_override_default(self) -> None:
         override = (
             "receivers:\n"
             "  otlp:\n"
@@ -134,7 +134,7 @@ class TestOtelCollectorConfigOverride:
         # default `health_check` extension is gone in the override
         assert "extensions" not in rendered
 
-    def test_override_default_tpl(self):
+    def test_override_default_tpl(self) -> None:
         override = (
             "receivers:\n"
             "  otlp:\n"
@@ -151,7 +151,7 @@ class TestOtelCollectorConfigOverride:
 
 
 class TestOtelCollectorDeployment:
-    def test_default_args(self):
+    def test_default_args(self) -> None:
         docs = render_chart(
             values={"otelCollector": {"tracesEnabled": True}}, show_only=[DEPLOYMENT_TEMPLATE]
         )
@@ -159,7 +159,7 @@ class TestOtelCollectorDeployment:
             "--config=/etc/otel-collector/config.yml"
         ]
 
-    def test_default_container_security_context(self):
+    def test_default_container_security_context(self) -> None:
         docs = render_chart(
             values={"otelCollector": {"tracesEnabled": True}}, show_only=[DEPLOYMENT_TEMPLATE]
         )
@@ -169,7 +169,7 @@ class TestOtelCollectorDeployment:
             "capabilities": {"drop": ["ALL"]},
         }
 
-    def test_container_security_context_disable_defaults(self):
+    def test_container_security_context_disable_defaults(self) -> None:
         docs = render_chart(
             values={
                 "securityContexts": {"disableDefaults": True},
@@ -180,7 +180,7 @@ class TestOtelCollectorDeployment:
 
         assert jmespath.search("spec.template.spec.containers[0].securityContext", docs[0]) is None
 
-    def test_args_override(self):
+    def test_args_override(self) -> None:
         custom = ["--config=/etc/otel-collector/config.yml", "--feature-gates=+foo"]
         docs = render_chart(
             values={"otelCollector": {"tracesEnabled": True, "args": custom}},
@@ -188,7 +188,7 @@ class TestOtelCollectorDeployment:
         )
         assert jmespath.search("spec.template.spec.containers[0].args", docs[0]) == custom
 
-    def test_default_probes(self):
+    def test_default_probes(self) -> None:
         docs = render_chart(
             values={"otelCollector": {"tracesEnabled": True}}, show_only=[DEPLOYMENT_TEMPLATE]
         )
@@ -205,7 +205,7 @@ class TestOtelCollectorDeployment:
             "httpGet": {"path": "/", "port": 13133},
         }
 
-    def test_probe_overrides(self):
+    def test_probe_overrides(self) -> None:
         docs = render_chart(
             values={
                 "otelCollector": {
@@ -229,13 +229,13 @@ class TestOtelCollectorDeployment:
             "httpGet": {"path": "/", "port": 13133},
         }
 
-    def test_resources_default_empty(self):
+    def test_resources_default_empty(self) -> None:
         docs = render_chart(
             values={"otelCollector": {"tracesEnabled": True}}, show_only=[DEPLOYMENT_TEMPLATE]
         )
         assert jmespath.search("spec.template.spec.containers[0].resources", docs[0]) == {}
 
-    def test_resources_configurable(self):
+    def test_resources_configurable(self) -> None:
         docs = render_chart(
             values={
                 "otelCollector": {
@@ -254,26 +254,26 @@ class TestOtelCollectorDeployment:
             "requests": {"cpu": "100m", "memory": "128Mi"},
         }
 
-    def test_termination_grace_period_seconds_default(self):
+    def test_termination_grace_period_seconds_default(self) -> None:
         docs = render_chart(
             values={"otelCollector": {"tracesEnabled": True}}, show_only=[DEPLOYMENT_TEMPLATE]
         )
         assert jmespath.search("spec.template.spec.terminationGracePeriodSeconds", docs[0]) == 30
 
-    def test_termination_grace_period_seconds_override(self):
+    def test_termination_grace_period_seconds_override(self) -> None:
         docs = render_chart(
             values={"otelCollector": {"tracesEnabled": True, "terminationGracePeriodSeconds": 1200}},
             show_only=[DEPLOYMENT_TEMPLATE],
         )
         assert jmespath.search("spec.template.spec.terminationGracePeriodSeconds", docs[0]) == 1200
 
-    def test_revision_history_limit_default(self):
+    def test_revision_history_limit_default(self) -> None:
         docs = render_chart(
             values={"otelCollector": {"tracesEnabled": True}}, show_only=[DEPLOYMENT_TEMPLATE]
         )
         assert jmespath.search("spec.revisionHistoryLimit", docs[0]) is None
 
-    def test_revision_history_limit_global_unset(self):
+    def test_revision_history_limit_global_unset(self) -> None:
         docs = render_chart(
             values={"revisionHistoryLimit": None, "otelCollector": {"tracesEnabled": True}},
             show_only=[DEPLOYMENT_TEMPLATE],
@@ -281,7 +281,7 @@ class TestOtelCollectorDeployment:
 
         assert jmespath.search("spec.revisionHistoryLimit", docs[0]) is None
 
-    def test_revision_history_limit_global(self):
+    def test_revision_history_limit_global(self) -> None:
         docs = render_chart(
             values={"revisionHistoryLimit": 8, "otelCollector": {"tracesEnabled": True}},
             show_only=[DEPLOYMENT_TEMPLATE],
@@ -297,7 +297,7 @@ class TestOtelCollectorDeployment:
             (8, None),
         ],
     )
-    def test_revision_history_limit_overwrite(self, local_limit, global_limit):
+    def test_revision_history_limit_overwrite(self, local_limit, global_limit) -> None:
         docs = render_chart(
             values={
                 "revisionHistoryLimit": global_limit,
@@ -308,7 +308,7 @@ class TestOtelCollectorDeployment:
 
         assert jmespath.search("spec.revisionHistoryLimit", docs[0]) == 8
 
-    def test_scheduling_constraints(self):
+    def test_scheduling_constraints(self) -> None:
         docs = render_chart(
             values={
                 "otelCollector": {
@@ -348,7 +348,7 @@ class TestOtelCollectorDeployment:
         assert spec["topologySpreadConstraints"][0]["topologyKey"] == "zone"
         assert spec["priorityClassName"] == "high-priority"
 
-    def test_security_contexts(self):
+    def test_security_contexts(self) -> None:
         docs = render_chart(
             values={
                 "otelCollector": {
@@ -370,7 +370,7 @@ class TestOtelCollectorDeployment:
             "readOnlyRootFilesystem": True,
         }
 
-    def test_annotations_and_pod_annotations(self):
+    def test_annotations_and_pod_annotations(self) -> None:
         docs = render_chart(
             values={
                 "otelCollector": {
@@ -384,7 +384,7 @@ class TestOtelCollectorDeployment:
         assert jmespath.search("metadata.annotations.deploy_anno", docs[0]) == "deploy_value"
         assert jmespath.search("spec.template.metadata.annotations.pod_anno", docs[0]) == "pod_value"
 
-    def test_image_override(self):
+    def test_image_override(self) -> None:
         docs = render_chart(
             values={
                 "images": {
@@ -405,7 +405,7 @@ class TestOtelCollectorDeployment:
 
 
 class TestOtelCollectorService:
-    def test_service_annotations(self):
+    def test_service_annotations(self) -> None:
         docs = render_chart(
             values={
                 "otelCollector": {
@@ -417,11 +417,11 @@ class TestOtelCollectorService:
         )
         assert jmespath.search("metadata.annotations.some_anno", docs[0]) == "some_value"
 
-    def test_service_no_annotations_block_when_unset(self):
+    def test_service_no_annotations_block_when_unset(self) -> None:
         docs = render_chart(values={"otelCollector": {"tracesEnabled": True}}, show_only=[SERVICE_TEMPLATE])
         assert "annotations" not in jmespath.search("metadata", docs[0])
 
-    def test_ip_family_policy(self):
+    def test_ip_family_policy(self) -> None:
         docs = render_chart(
             values={
                 "otelCollector": {"tracesEnabled": True},
@@ -442,28 +442,28 @@ class TestOtelCollectorService:
 
 
 class TestOtelCollectorServiceAccount:
-    def test_default_create(self):
+    def test_default_create(self) -> None:
         docs = render_chart(
             values={"otelCollector": {"tracesEnabled": True}}, show_only=[SERVICE_ACCOUNT_TEMPLATE]
         )
         assert docs[0]["kind"] == "ServiceAccount"
         assert docs[0]["automountServiceAccountToken"] is False
 
-    def test_create_false_suppresses_sa(self):
+    def test_create_false_suppresses_sa(self) -> None:
         docs = render_chart(
             values={"otelCollector": {"tracesEnabled": True, "serviceAccount": {"create": False}}},
             show_only=[SERVICE_ACCOUNT_TEMPLATE],
         )
         assert docs == []
 
-    def test_create_false_deployment_uses_default_sa(self):
+    def test_create_false_deployment_uses_default_sa(self) -> None:
         docs = render_chart(
             values={"otelCollector": {"tracesEnabled": True, "serviceAccount": {"create": False}}},
             show_only=[DEPLOYMENT_TEMPLATE],
         )
         assert jmespath.search("spec.template.spec.serviceAccountName", docs[0]) == "default"
 
-    def test_custom_sa_name_propagates_to_deployment(self):
+    def test_custom_sa_name_propagates_to_deployment(self) -> None:
         docs = render_chart(
             values={"otelCollector": {"tracesEnabled": True, "serviceAccount": {"name": "my-custom-sa"}}},
             show_only=[DEPLOYMENT_TEMPLATE, SERVICE_ACCOUNT_TEMPLATE],
@@ -473,7 +473,7 @@ class TestOtelCollectorServiceAccount:
         assert sa["metadata"]["name"] == "my-custom-sa"
         assert jmespath.search("spec.template.spec.serviceAccountName", deployment) == "my-custom-sa"
 
-    def test_automount_token_override(self):
+    def test_automount_token_override(self) -> None:
         docs = render_chart(
             values={
                 "otelCollector": {
@@ -485,7 +485,7 @@ class TestOtelCollectorServiceAccount:
         )
         assert docs[0]["automountServiceAccountToken"] is True
 
-    def test_sa_annotations(self):
+    def test_sa_annotations(self) -> None:
         docs = render_chart(
             values={
                 "otelCollector": {
@@ -502,7 +502,7 @@ class TestOtelCollectorAirflowEnvironment:
     """The correct OTEL_* env vars can be found on Airflow pods based on the trace/metrics flags."""
 
     @pytest.mark.parametrize("template", AIRFLOW_POD_TEMPLATES)
-    def test_default_emits_traces_env_only(self, template):
+    def test_default_emits_traces_env_only(self, template) -> None:
         docs = render_chart(values={"otelCollector": {"tracesEnabled": True}}, show_only=[template])
         names = jmespath.search("spec.template.spec.containers[0].env | [*].name", docs[0])
 
@@ -516,7 +516,7 @@ class TestOtelCollectorAirflowEnvironment:
         assert "OTEL_METRIC_EXPORT_INTERVAL" not in names
 
     @pytest.mark.parametrize("template", AIRFLOW_POD_TEMPLATES)
-    def test_metrics_enabled_emits_metrics_env(self, template):
+    def test_metrics_enabled_emits_metrics_env(self, template) -> None:
         docs = render_chart(
             values={"otelCollector": {"metricsEnabled": True}},
             show_only=[template],
@@ -533,7 +533,7 @@ class TestOtelCollectorAirflowEnvironment:
         assert "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT" not in names
 
     @pytest.mark.parametrize("template", AIRFLOW_POD_TEMPLATES)
-    def test_both_flags_off_emits_no_otel_env(self, template):
+    def test_both_flags_off_emits_no_otel_env(self, template) -> None:
         docs = render_chart(
             values={"otelCollector": {"tracesEnabled": False, "metricsEnabled": False}},
             show_only=[template],
@@ -544,7 +544,7 @@ class TestOtelCollectorAirflowEnvironment:
             == []
         )
 
-    def test_metric_export_interval_value(self):
+    def test_metric_export_interval_value(self) -> None:
         docs = render_chart(
             values={"otelCollector": {"metricsEnabled": True, "metricExportIntervalMs": 12345}},
             show_only=[AIRFLOW_POD_TEMPLATES[0]],
@@ -572,31 +572,31 @@ class TestOtelCollectorAirflowConfig:
         docs = render_chart(values=values or {}, show_only=[AIRFLOW_CONFIGMAP_TEMPLATE])
         return jmespath.search('data."airflow.cfg"', docs[0])
 
-    def test_default_traces_section_has_otel_on_true(self):
+    def test_default_traces_section_has_otel_on_true(self) -> None:
         traces = self._get_conf_section(
             self._get_airflow_conf({"otelCollector": {"tracesEnabled": True}}), "traces"
         )
         assert "otel_on = True" in traces
 
-    def test_default_metrics_section_has_otel_off_and_statsd_on(self):
+    def test_default_metrics_section_has_otel_off_and_statsd_on(self) -> None:
         metrics = self._get_conf_section(self._get_airflow_conf(), "metrics")
         assert "otel_on = False" in metrics
         assert "statsd_on = True" in metrics
 
-    def test_traces_disabled_otel_off(self):
+    def test_traces_disabled_otel_off(self) -> None:
         traces = self._get_conf_section(
             self._get_airflow_conf({"otelCollector": {"tracesEnabled": False}}), "traces"
         )
         assert "otel_on = False" in traces
 
-    def test_metrics_enabled_disables_statsd_and_enables_otel(self):
+    def test_metrics_enabled_disables_statsd_and_enables_otel(self) -> None:
         metrics = self._get_conf_section(
             self._get_airflow_conf({"otelCollector": {"metricsEnabled": True}}), "metrics"
         )
         assert "statsd_on = False" in metrics
         assert "otel_on = True" in metrics
 
-    def test_metrics_enabled_with_statsd_disabled_still_disables_statsd(self):
+    def test_metrics_enabled_with_statsd_disabled_still_disables_statsd(self) -> None:
         cfg = self._get_airflow_conf(
             {"statsd": {"enabled": False}, "otelCollector": {"metricsEnabled": True}}
         )

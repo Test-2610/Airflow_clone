@@ -35,7 +35,7 @@ IMPERSONATION_CHAIN = ["ACCOUNT_1", "ACCOUNT_2", "ACCOUNT_3"]
 class TestGoogleSheetsToGCSOperator:
     @mock.patch("airflow.providers.google.cloud.transfers.sheets_to_gcs.csv.writer")
     @mock.patch("airflow.providers.google.cloud.transfers.sheets_to_gcs.NamedTemporaryFile")
-    def test_upload_data(self, mock_tempfile, mock_writer):
+    def test_upload_data(self, mock_tempfile, mock_writer) -> None:
         filename = "file://97g23r"
         file_handle = mock.MagicMock()
         mock_tempfile.return_value.__enter__.return_value = file_handle

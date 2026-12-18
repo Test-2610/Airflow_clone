@@ -62,7 +62,7 @@ def _create_mapped_group_run(dag_maker, session):
 @mock.patch.object(
     mappedoperator, "get_mapped_ti_count", autospec=True, side_effect=mappedoperator.get_mapped_ti_count
 )
-def test_get_mapped_ti_count_is_memoized(mock_get_mapped_ti_count, dag_maker, session, node_id):
+def test_get_mapped_ti_count_is_memoized(mock_get_mapped_ti_count, dag_maker, session, node_id) -> None:
     dr, stage = _create_mapped_group_run(dag_maker, session)
     push_mapped_length(dr.get_task_instance("get_values", session=session), [1, 2, 3], session=session)
     node = stage if node_id == stage.task_id else stage.get_closest_mapped_task_group()
@@ -86,7 +86,7 @@ def test_get_mapped_ti_count_is_memoized(mock_get_mapped_ti_count, dag_maker, se
     assert dep_context.mapped_ti_counts == {(dr.dag_id, dr.run_id, node_id, frozenset()): 3}
 
 
-def test_get_mapped_ti_count_does_not_store_unknown_count(dag_maker, session):
+def test_get_mapped_ti_count_does_not_store_unknown_count(dag_maker, session) -> None:
     dr, stage = _create_mapped_group_run(dag_maker, session)
     dep_context = DepContext()
 
@@ -99,7 +99,7 @@ def test_get_mapped_ti_count_does_not_store_unknown_count(dag_maker, session):
     assert dep_context.mapped_ti_counts == {(dr.dag_id, dr.run_id, "group.stage", frozenset()): 3}
 
 
-def test_invalidate_drops_mapped_ti_counts():
+def test_invalidate_drops_mapped_ti_counts() -> None:
     dep_context = DepContext(mapped_ti_counts={("dag", "run", "group.stage", frozenset()): 3})
 
     dep_context.invalidate_upstream_task_id_counts()

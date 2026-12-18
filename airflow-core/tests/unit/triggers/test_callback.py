@@ -100,7 +100,7 @@ class TestValidateCallback:
             pytest.param(mock.AsyncMock(), id="async-mock"),
         ],
     )
-    def test_valid_callbacks_pass(self, callback):
+    def test_valid_callbacks_pass(self, callback) -> None:
         _validate_callback(callback, "some.callback.path")
 
     @pytest.mark.parametrize(
@@ -119,7 +119,7 @@ class TestValidateCallback:
             ),
         ],
     )
-    def test_invalid_callbacks_rejected(self, callback, match):
+    def test_invalid_callbacks_rejected(self, callback, match) -> None:
         with pytest.raises(InvalidCallbackPathError, match=match):
             _validate_callback(callback, "some.callback.path")
 
@@ -145,7 +145,7 @@ class TestCallbackTrigger:
             pytest.param(TEST_CALLBACK_KWARGS, TEST_CALLBACK_KWARGS, id="non-empty kwargs"),
         ],
     )
-    def test_serialization(self, callback_init_kwargs, expected_serialized_kwargs):
+    def test_serialization(self, callback_init_kwargs, expected_serialized_kwargs) -> None:
         trigger = CallbackTrigger(
             callback_path=TEST_CALLBACK_PATH,
             callback_kwargs=callback_init_kwargs,
@@ -158,11 +158,11 @@ class TestCallbackTrigger:
             "callback_kwargs": expected_serialized_kwargs,
         }
 
-    def test_queue_not_inherited_from_task(self):
+    def test_queue_not_inherited_from_task(self) -> None:
         """False so `_defer_task` doesn't overwrite the trigger's own `queue` with the task's."""
         assert CallbackTrigger.trigger_queue_inherited_from_task is False
 
-    def test_queue_attribute_is_not_part_of_serialized_kwargs(self):
+    def test_queue_attribute_is_not_part_of_serialized_kwargs(self) -> None:
         """``queue`` is read directly off the trigger by ``Trigger.from_object``, not via serialize()."""
         trigger = CallbackTrigger(
             callback_path=TEST_CALLBACK_PATH,
@@ -174,11 +174,11 @@ class TestCallbackTrigger:
         _, kwargs = trigger.serialize()
         assert "queue" not in kwargs
 
-    def test_queue_defaults_to_none(self, trigger):
+    def test_queue_defaults_to_none(self, trigger) -> None:
         assert trigger.queue is None
 
     @pytest.mark.asyncio
-    async def test_run_success_with_async_function(self, trigger, mock_import_string):
+    async def test_run_success_with_async_function(self, trigger, mock_import_string) -> None:
         """Test trigger handles async functions correctly."""
         callback_return_value = "some value"
         mock_callback = mock.AsyncMock(return_value=callback_return_value)
@@ -197,7 +197,7 @@ class TestCallbackTrigger:
         assert success_event.payload[PAYLOAD_BODY_KEY] == callback_return_value
 
     @pytest.mark.asyncio
-    async def test_run_success_with_notifier(self, trigger, mock_import_string):
+    async def test_run_success_with_notifier(self, trigger, mock_import_string) -> None:
         """Test trigger handles async notifier classes correctly."""
         mock_import_string.return_value = ExampleAsyncNotifier
 
@@ -215,7 +215,7 @@ class TestCallbackTrigger:
         )
 
     @pytest.mark.asyncio
-    async def test_run_failure(self, trigger, mock_import_string):
+    async def test_run_failure(self, trigger, mock_import_string) -> None:
         exc_msg = "Something went wrong"
         mock_callback = mock.AsyncMock(side_effect=RuntimeError(exc_msg))
         mock_import_string.return_value = mock_callback
@@ -233,7 +233,7 @@ class TestCallbackTrigger:
         assert all(s in failure_event.payload[PAYLOAD_BODY_KEY] for s in ["raise", "RuntimeError", exc_msg])
 
     @pytest.mark.asyncio
-    async def test_run_with_real_coroutine_function_path(self):
+    async def test_run_with_real_coroutine_function_path(self) -> None:
         trigger = CallbackTrigger(
             callback_path=f"{__name__}.example_async_callback",
             callback_kwargs={"message": TEST_MESSAGE},
@@ -254,7 +254,7 @@ class TestCallbackTrigger:
             pytest.param(f"{__name__}.ExamplePlainClass", id="plain-class"),
         ],
     )
-    async def test_run_fails_for_invalid_callback_path(self, callback_path):
+    async def test_run_fails_for_invalid_callback_path(self, callback_path) -> None:
         trigger = CallbackTrigger(callback_path=callback_path, callback_kwargs={})
         trigger_gen = trigger.run()
 
@@ -269,7 +269,7 @@ class TestCallbackTrigger:
         assert "InvalidCallbackPathError" in failure_event.payload[PAYLOAD_BODY_KEY]
 
     @pytest.mark.asyncio
-    async def test_run_refuses_a_sync_callable_without_calling_it(self):
+    async def test_run_refuses_a_sync_callable_without_calling_it(self) -> None:
         calls = []
 
         def sync_spy(*args, **kwargs):
@@ -328,7 +328,7 @@ class TestCallbackTrigger:
         assert trigger.callback_kwargs == callback_kwargs
 
     @pytest.mark.asyncio
-    async def test_run_passes_a_context_stored_before_the_upgrade(self, mock_import_string):
+    async def test_run_passes_a_context_stored_before_the_upgrade(self, mock_import_string) -> None:
         deadline = {"id": "abc", "deadline_time": timezone.datetime(2024, 6, 15, 13)}
         callback_kwargs = {"context": {"deadline": deadline}}
         trigger = CallbackTrigger(callback_path=TEST_CALLBACK_PATH, callback_kwargs=callback_kwargs)

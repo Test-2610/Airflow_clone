@@ -29,7 +29,7 @@ from airflow.sdk.definitions._internal.loop import create_loop
 pytestmark = pytest.mark.db_test
 
 
-def test_execution_requires_an_existing_dag_run(test_client):
+def test_execution_requires_an_existing_dag_run(test_client) -> None:
     assert test_client.get("/dags/missing/dagRuns/missing/execution").status_code == 404
 
 
@@ -68,7 +68,7 @@ def test_execution_projects_public_indexes_and_pages_distinct_loop_passes(test_c
     assert test_client.get(url, params={"offset": -1}).status_code == 422
 
 
-def test_execution_omits_region_fields_for_a_task_instance_outside_any_region(test_client, dag_maker):
+def test_execution_omits_region_fields_for_a_task_instance_outside_any_region(test_client, dag_maker) -> None:
     with dag_maker(serialized=True):
         EmptyOperator(task_id="plain")
     run = dag_maker.create_dagrun()

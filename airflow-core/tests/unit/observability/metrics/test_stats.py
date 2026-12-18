@@ -48,7 +48,7 @@ class TestStats:
             pytest.param({("metrics", "otel_on"): "True"}, True, id="otel"),
         ],
     )
-    def test_is_metrics_enabled(self, metrics_config, expected):
+    def test_is_metrics_enabled(self, metrics_config, expected) -> None:
         with conf_vars(metrics_config):
             assert stats_utils.is_metrics_enabled() is expected
 
@@ -68,7 +68,7 @@ class TestStats:
         ],
         ids=["udp", "socket"],
     )
-    def test_load_invalid_custom_stats_client(self, extra_conf, expected_message):
+    def test_load_invalid_custom_stats_client(self, extra_conf, expected_message) -> None:
         conf = {
             ("metrics", "statsd_on"): "True",
             ("metrics", "statsd_custom_client_path"): f"{__name__}.InvalidCustomStatsd",
@@ -89,7 +89,7 @@ class TestDogStats:
     def setup_method(self):
         pytest.importorskip("datadog")
 
-    def test_enabled_by_config(self):
+    def test_enabled_by_config(self) -> None:
         """Test that enabling this sets the right instance properties"""
         from datadog import DogStatsd
 
@@ -108,7 +108,7 @@ class TestDogStats:
         # Avoid side-effects
         importlib.reload(airflow.observability.stats)
 
-    def test_does_not_send_stats_using_statsd_when_statsd_and_dogstatsd_both_on(self):
+    def test_does_not_send_stats_using_statsd_when_statsd_and_dogstatsd_both_on(self) -> None:
         from datadog import DogStatsd
 
         with conf_vars(

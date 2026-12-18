@@ -140,7 +140,7 @@ def _pause(op: AgentOperator, store: _FakeTaskStateStore) -> TaskAwaitingInput:
     return paused.value
 
 
-def test_a_confident_allow_runs_the_refund_without_asking_a_person(judge, refunds):
+def test_a_confident_allow_runs_the_refund_without_asking_a_person(judge, refunds) -> None:
     questions: list[str] = []
     judge.model = _judge([("allow", 0.95)], questions)
 
@@ -153,7 +153,7 @@ def test_a_confident_allow_runs_the_refund_without_asking_a_person(judge, refund
     assert "Irreversible" in questions[0]
 
 
-def test_a_confident_deny_never_runs_the_refund(judge, refunds):
+def test_a_confident_deny_never_runs_the_refund(judge, refunds) -> None:
     judge.model = _judge([("deny", 0.95)], [])
 
     output = _execute(_operator(_refunds_of(42.0)))
@@ -172,7 +172,7 @@ def test_a_confident_deny_never_runs_the_refund(judge, refunds):
         pytest.param(None, id="judge-unreachable"),
     ],
 )
-def test_an_unsure_missing_or_failed_answer_asks_a_person(judge, refunds, answer):
+def test_an_unsure_missing_or_failed_answer_asks_a_person(judge, refunds, answer) -> None:
     judge.model = _unreachable if answer is None else _judge([answer], [])
 
     paused = _pause(_operator(_refunds_of(42.0)), _FakeTaskStateStore())
@@ -181,7 +181,7 @@ def test_an_unsure_missing_or_failed_answer_asks_a_person(judge, refunds, answer
     assert paused.kwargs["tool_call_ids"] == ["c-0"]
 
 
-def test_the_judge_is_not_asked_again_about_a_call_a_person_approved(judge, refunds):
+def test_the_judge_is_not_asked_again_about_a_call_a_person_approved(judge, refunds) -> None:
     questions: list[str] = []
     judge.model = _judge([("review", 0.99)], questions)
     store = _FakeTaskStateStore()
@@ -196,7 +196,7 @@ def test_the_judge_is_not_asked_again_about_a_call_a_person_approved(judge, refu
     assert output == "refunded $42.00 on order 7"
 
 
-def test_a_resumed_run_still_shows_the_judge_the_customer_request(judge, refunds):
+def test_a_resumed_run_still_shows_the_judge_the_customer_request(judge, refunds) -> None:
     questions: list[str] = []
     judge.model = _judge([("review", 0.99), ("allow", 0.95)], questions)
     store = _FakeTaskStateStore()
@@ -211,7 +211,7 @@ def test_a_resumed_run_still_shows_the_judge_the_customer_request(judge, refunds
     assert '"amount": 5.0' in questions[1]
 
 
-def test_a_refund_above_the_order_total_reaches_neither_the_judge_nor_a_person(judge, refunds):
+def test_a_refund_above_the_order_total_reaches_neither_the_judge_nor_a_person(judge, refunds) -> None:
     questions: list[str] = []
     judge.model = _judge([("allow", 0.95)], questions)
 
@@ -223,7 +223,7 @@ def test_a_refund_above_the_order_total_reaches_neither_the_judge_nor_a_person(j
     assert output == "refunded $42.00 on order 7"
 
 
-def test_a_tool_refused_earlier_in_the_run_goes_to_a_person(judge, refunds):
+def test_a_tool_refused_earlier_in_the_run_goes_to_a_person(judge, refunds) -> None:
     questions: list[str] = []
     judge.model = _judge([("deny", 0.95), ("allow", 0.99)], questions)
 

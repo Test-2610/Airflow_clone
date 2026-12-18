@@ -48,7 +48,7 @@ AIRFLOW_PNG_PATH = Path(__file__).resolve().parents[1] / "assets" / "airflow-3-t
 
 
 class TestBuildFileAnalysisRequest:
-    def test_text_file_analysis(self, tmp_path):
+    def test_text_file_analysis(self, tmp_path) -> None:
         path = tmp_path / "app.log"
         path.write_text("first line\nsecond line\n", encoding="utf-8")
 
@@ -70,7 +70,7 @@ class TestBuildFileAnalysisRequest:
         assert "first line" in request.user_content
         assert "format=log" in request.user_content
 
-    def test_txt_file_analysis(self, tmp_path):
+    def test_txt_file_analysis(self, tmp_path) -> None:
         path = tmp_path / "notes.txt"
         path.write_text("first line\nsecond line\n", encoding="utf-8")
 
@@ -92,7 +92,7 @@ class TestBuildFileAnalysisRequest:
         assert "first line" in request.user_content
         assert "format=txt" in request.user_content
 
-    def test_markdown_file_analysis(self, tmp_path):
+    def test_markdown_file_analysis(self, tmp_path) -> None:
         path = tmp_path / "notes.md"
         path.write_text("# Notes\n\nFirst finding.\n", encoding="utf-8")
 
@@ -114,7 +114,7 @@ class TestBuildFileAnalysisRequest:
         assert "First finding" in request.user_content
         assert "format=md" in request.user_content
 
-    def test_file_conn_id_overrides_embedded_connection(self, tmp_path):
+    def test_file_conn_id_overrides_embedded_connection(self, tmp_path) -> None:
         path = tmp_path / "data.json"
         path.write_text('{"status": "ok"}', encoding="utf-8")
 
@@ -145,7 +145,7 @@ class TestBuildFileAnalysisRequest:
 
         mock_path.assert_called_once_with("s3://embedded_conn@bucket/data.json", conn_id="override_conn")
 
-    def test_sample_rows_must_be_positive(self, tmp_path):
+    def test_sample_rows_must_be_positive(self, tmp_path) -> None:
         path = tmp_path / "metrics.csv"
         path.write_text("name,value\nalpha,1\n", encoding="utf-8")
 
@@ -162,7 +162,7 @@ class TestBuildFileAnalysisRequest:
                 sample_rows=0,
             )
 
-    def test_prefix_aggregation_is_sorted_and_omits_extra_files(self, tmp_path):
+    def test_prefix_aggregation_is_sorted_and_omits_extra_files(self, tmp_path) -> None:
         (tmp_path / "b.log").write_text("b", encoding="utf-8")
         (tmp_path / "a.log").write_text("a", encoding="utf-8")
         (tmp_path / "c.log").write_text("c", encoding="utf-8")
@@ -183,7 +183,7 @@ class TestBuildFileAnalysisRequest:
         assert request.omitted_files == 1
         assert "omitted_files=1" in request.user_content
 
-    def test_multi_modal_image_creates_binary_attachment(self):
+    def test_multi_modal_image_creates_binary_attachment(self) -> None:
         request = build_file_analysis_request(
             file_path=str(AIRFLOW_PNG_PATH),
             file_conn_id=None,
@@ -202,7 +202,7 @@ class TestBuildFileAnalysisRequest:
         assert request.resolved_paths == [str(AIRFLOW_PNG_PATH)]
         assert "attached_as_binary=True" in request.user_content[0]
 
-    def test_multimodal_required_for_image_and_pdf(self, tmp_path):
+    def test_multimodal_required_for_image_and_pdf(self, tmp_path) -> None:
         path = tmp_path / "report.pdf"
         path.write_bytes(b"%PDF-1.7")
 
@@ -219,7 +219,7 @@ class TestBuildFileAnalysisRequest:
                 sample_rows=10,
             )
 
-    def test_unsupported_suffix_raises(self, tmp_path):
+    def test_unsupported_suffix_raises(self, tmp_path) -> None:
         path = tmp_path / "payload.bin"
         path.write_bytes(b"abc")
 
@@ -236,7 +236,7 @@ class TestBuildFileAnalysisRequest:
                 sample_rows=10,
             )
 
-    def test_single_file_limit_failure(self, tmp_path):
+    def test_single_file_limit_failure(self, tmp_path) -> None:
         path = tmp_path / "big.log"
         path.write_text("abcdef", encoding="utf-8")
 
@@ -258,7 +258,7 @@ class TestBuildFileAnalysisRequest:
 
         mock_prepare.assert_not_called()
 
-    def test_total_size_limit_failure(self, tmp_path):
+    def test_total_size_limit_failure(self, tmp_path) -> None:
         (tmp_path / "a.log").write_text("abc", encoding="utf-8")
         (tmp_path / "b.log").write_text("def", encoding="utf-8")
 
@@ -302,7 +302,7 @@ class TestBuildFileAnalysisRequest:
                 sample_rows=10,
             )
 
-    def test_gzip_expansion_respects_total_processed_content_limit(self, tmp_path):
+    def test_gzip_expansion_respects_total_processed_content_limit(self, tmp_path) -> None:
         (tmp_path / "a.log.gz").write_bytes(gzip.compress(b"A" * 1_000))
         (tmp_path / "b.log.gz").write_bytes(gzip.compress(b"B" * 1_000))
 
@@ -319,7 +319,7 @@ class TestBuildFileAnalysisRequest:
                 sample_rows=10,
             )
 
-    def test_json_is_pretty_printed(self, tmp_path):
+    def test_json_is_pretty_printed(self, tmp_path) -> None:
         path = tmp_path / "data.json"
         path.write_text('{"b": 2, "a": 1}', encoding="utf-8")
 
@@ -339,7 +339,7 @@ class TestBuildFileAnalysisRequest:
         assert '"b": 2' in request.user_content
 
     @pytest.mark.enable_redact
-    def test_json_holding_a_secret_that_json_escapes_is_masked(self, tmp_path, register_secret):
+    def test_json_holding_a_secret_that_json_escapes_is_masked(self, tmp_path, register_secret) -> None:
         secret = register_secret("db-p\u00e4ss-91c3")
         path = tmp_path / "config.json"
         path.write_text(json.dumps({"password": secret}), encoding="utf-8")
@@ -358,7 +358,7 @@ class TestBuildFileAnalysisRequest:
 
         assert '"password": "***"' in request.user_content
 
-    def test_text_context_truncation_is_marked(self, tmp_path):
+    def test_text_context_truncation_is_marked(self, tmp_path) -> None:
         path = tmp_path / "huge.log"
         path.write_text("line\n" * 400, encoding="utf-8")
 
@@ -377,7 +377,7 @@ class TestBuildFileAnalysisRequest:
         assert request.text_truncated is True
         assert "text_context_truncated=True" in request.user_content
 
-    def test_csv_sample_rows_is_configurable(self, tmp_path):
+    def test_csv_sample_rows_is_configurable(self, tmp_path) -> None:
         path = tmp_path / "metrics.csv"
         path.write_text("name,value\nalpha,1\nbeta,2\ngamma,3\n", encoding="utf-8")
 
@@ -407,7 +407,7 @@ class TestBuildFileAnalysisRequest:
             pytest.param("plain value", "plain value", id="no-special-character"),
         ],
     )
-    def test_csv_values_keep_their_quotes(self, tmp_path, csv_value, expected_row):
+    def test_csv_values_keep_their_quotes(self, tmp_path, csv_value, expected_row) -> None:
         path = tmp_path / "people.csv"
         path.write_bytes(f"name,note\nSmith,{csv_value}\n".encode())
 
@@ -483,7 +483,7 @@ class TestFileAnalysisHelpers:
             ("notes.md.gz", "md", "gzip"),
         ],
     )
-    def test_detect_file_format(self, tmp_path, filename, expected_format, expected_compression):
+    def test_detect_file_format(self, tmp_path, filename, expected_format, expected_compression) -> None:
         path = tmp_path / filename
         path.write_bytes(b"content")
 
@@ -492,7 +492,7 @@ class TestFileAnalysisHelpers:
         assert file_format == expected_format
         assert compression == expected_compression
 
-    def test_detect_file_format_rejects_unsupported_compression(self, tmp_path):
+    def test_detect_file_format_rejects_unsupported_compression(self, tmp_path) -> None:
         path = tmp_path / "events.csv.zst"
         path.write_bytes(b"content")
 
@@ -503,7 +503,7 @@ class TestFileAnalysisHelpers:
         ("filename", "codec", "module_name"),
         [("events.csv.bz2", "bzip2", "bz2"), ("events.json.xz", "xz", "lzma")],
     )
-    def test_detect_file_format_without_codec_module(self, tmp_path, filename, codec, module_name):
+    def test_detect_file_format_without_codec_module(self, tmp_path, filename, codec, module_name) -> None:
         path = tmp_path / filename
         path.write_bytes(b"content")
         gz_path = tmp_path / "events.csv.gz"
@@ -540,7 +540,7 @@ class TestFileAnalysisHelpers:
             ("xz", "xz", "lzma"),
         ],
     )
-    def test_read_raw_bytes_decompresses(self, tmp_path, suffix, compression, module_name):
+    def test_read_raw_bytes_decompresses(self, tmp_path, suffix, compression, module_name) -> None:
         codec = pytest.importorskip(module_name)
         path = tmp_path / f"events.log.{suffix}"
         path.write_bytes(codec.compress(b"line one\nline two\n"))
@@ -570,7 +570,7 @@ class TestFileAnalysisHelpers:
 
         assert content == expected
 
-    def test_truncate_text_preserves_head_and_tail(self):
+    def test_truncate_text_preserves_head_and_tail(self) -> None:
         text = "A" * 9_000 + "B" * 3_000
 
         truncated = _truncate_text(text)
@@ -579,10 +579,10 @@ class TestFileAnalysisHelpers:
         assert truncated.endswith("B" * 1_995)
         assert "\n...\n" in truncated
 
-    def test_truncate_text_with_small_max_chars_returns_prefix_only(self):
+    def test_truncate_text_with_small_max_chars_returns_prefix_only(self) -> None:
         assert _truncate_text("abcdefghij", max_chars=8) == "abcdefgh"
 
-    def test_infer_partitions(self, tmp_path):
+    def test_infer_partitions(self, tmp_path) -> None:
         path = tmp_path / "dt=2024-01-15" / "region=us" / "events.csv"
         path.parent.mkdir(parents=True)
         path.write_text("id\n1\n", encoding="utf-8")
@@ -591,7 +591,7 @@ class TestFileAnalysisHelpers:
 
         assert partitions == ("dt=2024-01-15", "region=us")
 
-    def test_resolve_paths_raises_when_no_files_found(self, tmp_path):
+    def test_resolve_paths_raises_when_no_files_found(self, tmp_path) -> None:
         empty_dir = ObjectStoragePath(str(tmp_path / "missing"))
 
         with pytest.raises(FileNotFoundError, match="No files found"):
@@ -599,7 +599,7 @@ class TestFileAnalysisHelpers:
 
 
 class TestFormatReaders:
-    def test_render_parquet_uses_lazy_import(self, tmp_path):
+    def test_render_parquet_uses_lazy_import(self, tmp_path) -> None:
         pyarrow = pytest.importorskip("pyarrow")
         pq = pytest.importorskip("pyarrow.parquet")
 
@@ -614,7 +614,7 @@ class TestFormatReaders:
         assert '"id": 1' in result.text
         assert '"id": 2' not in result.text
 
-    def test_render_parquet_does_not_materialize_full_table(self, tmp_path):
+    def test_render_parquet_does_not_materialize_full_table(self, tmp_path) -> None:
         pyarrow = pytest.importorskip("pyarrow")
         pq = pytest.importorskip("pyarrow.parquet")
 
@@ -630,7 +630,7 @@ class TestFormatReaders:
         assert '"id": 2' in result.text
         assert '"id": 3' not in result.text
 
-    def test_render_parquet_enforces_processed_content_limit_before_read(self, tmp_path):
+    def test_render_parquet_enforces_processed_content_limit_before_read(self, tmp_path) -> None:
         pyarrow = pytest.importorskip("pyarrow")
         pq = pytest.importorskip("pyarrow.parquet")
 
@@ -657,7 +657,7 @@ class TestFormatReaders:
             with pytest.raises(AirflowOptionalProviderFeatureException, match="parquet"):
                 _render_parquet(ObjectStoragePath(str(path)), sample_rows=1, max_content_bytes=1_024)
 
-    def test_render_avro_uses_lazy_import(self, tmp_path):
+    def test_render_avro_uses_lazy_import(self, tmp_path) -> None:
         fastavro = pytest.importorskip("fastavro")
 
         path = tmp_path / "sample.avro"
@@ -676,7 +676,7 @@ class TestFormatReaders:
         assert '"id": 1' in result.text
         assert '"id": 2' not in result.text
 
-    def test_render_avro_estimates_rows_when_fully_read(self, tmp_path):
+    def test_render_avro_estimates_rows_when_fully_read(self, tmp_path) -> None:
         fastavro = pytest.importorskip("fastavro")
 
         path = tmp_path / "sample.avro"
@@ -693,7 +693,7 @@ class TestFormatReaders:
         assert result.estimated_rows == 2
         assert '"id": 2' in result.text
 
-    def test_render_avro_enforces_processed_content_limit_before_scan(self, tmp_path):
+    def test_render_avro_enforces_processed_content_limit_before_scan(self, tmp_path) -> None:
         fastavro = pytest.importorskip("fastavro")
 
         path = tmp_path / "sample.avro"

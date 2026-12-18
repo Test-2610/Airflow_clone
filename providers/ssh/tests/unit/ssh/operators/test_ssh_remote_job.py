@@ -46,7 +46,7 @@ class TestSSHRemoteJobOperator:
             self.mock_hook_prop = mock_hook_prop
             yield
 
-    def test_init_default_values(self):
+    def test_init_default_values(self) -> None:
         """Test operator initialization with default values."""
         op = SSHRemoteJobOperator(
             task_id="test_task",
@@ -60,7 +60,7 @@ class TestSSHRemoteJobOperator:
         assert op.cleanup == "never"
         assert op.remote_os == "auto"
 
-    def test_init_custom_values(self):
+    def test_init_custom_values(self) -> None:
         """Test operator initialization with custom values."""
         op = SSHRemoteJobOperator(
             task_id="test_task",
@@ -83,7 +83,7 @@ class TestSSHRemoteJobOperator:
         assert 42 in op.skip_on_exit_code
         assert 43 in op.skip_on_exit_code
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         """Test that template fields are defined correctly."""
         op = SSHRemoteJobOperator(
             task_id="test_task",
@@ -95,7 +95,7 @@ class TestSSHRemoteJobOperator:
         assert "remote_host" in op.template_fields
         assert "remote_base_dir" in op.template_fields
 
-    def test_execute_defers_to_trigger(self):
+    def test_execute_defers_to_trigger(self) -> None:
         """Test that execute submits job and defers to trigger."""
         self.mock_hook.exec_ssh_client_command.return_value = (
             0,
@@ -123,7 +123,7 @@ class TestSSHRemoteJobOperator:
         assert isinstance(exc_info.value.trigger, SSHRemoteJobTrigger)
         assert exc_info.value.method_name == "execute_complete"
 
-    def test_execute_forwards_trigger_tuning_params(self):
+    def test_execute_forwards_trigger_tuning_params(self) -> None:
         """command_timeout and max_reconnect_attempts must reach the deferred trigger."""
         self.mock_hook.exec_ssh_client_command.return_value = (0, b"job", b"")
 
@@ -145,7 +145,7 @@ class TestSSHRemoteJobOperator:
         assert trigger.command_timeout == 12.5
         assert trigger.max_reconnect_attempts == 9
 
-    def test_execute_complete_re_defer_forwards_tuning_params(self):
+    def test_execute_complete_re_defer_forwards_tuning_params(self) -> None:
         """The re-defer path must also forward the trigger-tuning params."""
         op = SSHRemoteJobOperator(
             task_id="test_task",
@@ -173,7 +173,7 @@ class TestSSHRemoteJobOperator:
         assert trigger.command_timeout == 7.0
         assert trigger.max_reconnect_attempts == 4
 
-    def test_execute_connect_failure_is_reraised(self):
+    def test_execute_connect_failure_is_reraised(self) -> None:
         """A connection failure during submit is re-raised unchanged (advisory is log-only)."""
         self.mock_hook.get_conn.side_effect = OSError("Error reading SSH protocol banner")
 
@@ -189,7 +189,7 @@ class TestSSHRemoteJobOperator:
         with pytest.raises(OSError, match="Error reading SSH protocol banner"):
             op.execute({"ti": mock_ti})
 
-    def test_execute_raises_if_no_command(self):
+    def test_execute_raises_if_no_command(self) -> None:
         """Test that execute raises if command is not specified."""
         op = SSHRemoteJobOperator(
             task_id="test_task",
@@ -202,7 +202,7 @@ class TestSSHRemoteJobOperator:
         with pytest.raises(AirflowException, match="command not specified"):
             op.execute({})
 
-    def test_init_does_not_validate_remote_base_dir(self):
+    def test_init_does_not_validate_remote_base_dir(self) -> None:
         """
         __init__ must not validate remote_base_dir: at construction time this is the raw,
         un-rendered Jinja expression (e.g. "{{ dag_run.conf['base_dir'] }}"), not the real path,
@@ -217,7 +217,7 @@ class TestSSHRemoteJobOperator:
         )
         assert op.remote_base_dir == "../etc"
 
-    def test_execute_validates_remote_base_dir(self):
+    def test_execute_validates_remote_base_dir(self) -> None:
         """
         execute() must validate remote_base_dir using its final (post-templating) value, and
         must do so before any SSH connection is opened.
@@ -237,7 +237,7 @@ class TestSSHRemoteJobOperator:
 
         self.mock_hook.get_conn.assert_not_called()
 
-    def test_execute_accepts_valid_custom_remote_base_dir(self):
+    def test_execute_accepts_valid_custom_remote_base_dir(self) -> None:
         """A valid, non-default remote_base_dir must pass validation and proceed normally."""
         self.mock_hook.exec_ssh_client_command.return_value = (
             0,
@@ -263,7 +263,7 @@ class TestSSHRemoteJobOperator:
         assert op._paths.job_dir.startswith("/opt/custom-airflow-jobs")
 
     @mock.patch.object(SSHRemoteJobOperator, "defer")
-    def test_execute_complete_re_defers_if_not_done(self, mock_defer):
+    def test_execute_complete_re_defers_if_not_done(self, mock_defer) -> None:
         """Test that execute_complete re-defers if job is not done."""
         op = SSHRemoteJobOperator(
             task_id="test_task",
@@ -291,7 +291,7 @@ class TestSSHRemoteJobOperator:
         assert isinstance(call_kwargs["trigger"], SSHRemoteJobTrigger)
         assert call_kwargs["trigger"].log_offset == 100
 
-    def test_execute_complete_success(self):
+    def test_execute_complete_success(self) -> None:
         """Test execute_complete with successful completion."""
         op = SSHRemoteJobOperator(
             task_id="test_task",
@@ -315,7 +315,7 @@ class TestSSHRemoteJobOperator:
         # Should complete without exception
         op.execute_complete({}, event)
 
-    def test_execute_complete_failure(self):
+    def test_execute_complete_failure(self) -> None:
         """Test execute_complete with non-zero exit code."""
         op = SSHRemoteJobOperator(
             task_id="test_task",
@@ -339,7 +339,7 @@ class TestSSHRemoteJobOperator:
         with pytest.raises(AirflowException, match="exit code: 1"):
             op.execute_complete({}, event)
 
-    def test_execute_complete_skip_on_exit_code(self):
+    def test_execute_complete_skip_on_exit_code(self) -> None:
         """Test execute_complete skips on configured exit code."""
         op = SSHRemoteJobOperator(
             task_id="test_task",
@@ -364,7 +364,7 @@ class TestSSHRemoteJobOperator:
         with pytest.raises(AirflowSkipException):
             op.execute_complete({}, event)
 
-    def test_execute_complete_with_cleanup(self):
+    def test_execute_complete_with_cleanup(self) -> None:
         """Test execute_complete performs cleanup when configured."""
         op = SSHRemoteJobOperator(
             task_id="test_task",
@@ -393,7 +393,7 @@ class TestSSHRemoteJobOperator:
         call_args = self.mock_hook.exec_ssh_client_command.call_args
         assert "rm -rf" in call_args[0][1]
 
-    def test_on_kill(self):
+    def test_on_kill(self) -> None:
         """Test on_kill attempts to kill remote process."""
         op = SSHRemoteJobOperator(
             task_id="test_task",
@@ -415,7 +415,7 @@ class TestSSHRemoteJobOperator:
         call_args = self.mock_hook.exec_ssh_client_command.call_args
         assert "kill" in call_args[0][1]
 
-    def test_on_kill_after_rehydration(self):
+    def test_on_kill_after_rehydration(self) -> None:
         """Test on_kill retrieves job info from XCom after operator rehydration."""
         op = SSHRemoteJobOperator(
             task_id="test_task",
@@ -445,7 +445,7 @@ class TestSSHRemoteJobOperator:
         call_args = self.mock_hook.exec_ssh_client_command.call_args
         assert "kill" in call_args[0][1]
 
-    def test_on_kill_no_active_job(self):
+    def test_on_kill_no_active_job(self) -> None:
         """Test on_kill does nothing if no active job."""
         op = SSHRemoteJobOperator(
             task_id="test_task",
@@ -456,7 +456,7 @@ class TestSSHRemoteJobOperator:
         # Should not raise even without active job
         op.on_kill()
 
-    def test_execute_uses_single_connection_for_detect_and_submit(self):
+    def test_execute_uses_single_connection_for_detect_and_submit(self) -> None:
         """OS auto-detection and submission must share one SSH connection (one handshake)."""
         self.mock_hook.exec_ssh_client_command.side_effect = [
             (0, b"Linux", b""),  # OS detection
@@ -484,7 +484,7 @@ class TestSSHRemoteJobOperator:
         assert self.mock_hook.exec_ssh_client_command.call_count == 2
         assert op._detected_os == "posix"
 
-    def test_cleanup_retries_then_succeeds(self):
+    def test_cleanup_retries_then_succeeds(self) -> None:
         """Cleanup retries on a transient SSH failure and stops once it succeeds."""
         self.mock_hook.exec_ssh_client_command.side_effect = [
             Exception("Error reading SSH protocol banner"),
@@ -504,7 +504,7 @@ class TestSSHRemoteJobOperator:
         assert self.mock_hook.exec_ssh_client_command.call_count == 2
         mock_sleep.assert_called_once()
 
-    def test_cleanup_gives_up_after_retries_without_raising(self):
+    def test_cleanup_gives_up_after_retries_without_raising(self) -> None:
         """When every cleanup attempt fails the task is not failed; the dir is left in place."""
         self.mock_hook.exec_ssh_client_command.side_effect = Exception("connection refused")
 
@@ -521,7 +521,7 @@ class TestSSHRemoteJobOperator:
 
         assert self.mock_hook.exec_ssh_client_command.call_count == 3
 
-    def test_cleanup_with_custom_remote_base_dir(self):
+    def test_cleanup_with_custom_remote_base_dir(self) -> None:
         """Cleanup validates the job dir against the operator's remote_base_dir, not the default.
 
         Regression test for https://github.com/apache/airflow/issues/69813: with a custom

@@ -67,11 +67,11 @@ class TestSqsHook:
             yield SqsHook(aws_conn_id="aws_default")
 
     @mock_aws
-    def test_get_conn(self):
+    def test_get_conn(self) -> None:
         hook = SqsHook(aws_conn_id="aws_default")
         assert hook.get_conn() is not None
 
-    def test_create_queue(self, hook):
+    def test_create_queue(self, hook) -> None:
         """Test that create_queue creates a queue and returns the queue URL."""
         queue_name = "test-create-queue"
         response = hook.create_queue(queue_name=queue_name)
@@ -80,7 +80,7 @@ class TestSqsHook:
         assert "QueueUrl" in response
         assert queue_name in response["QueueUrl"]
 
-    def test_create_queue_with_attributes(self, hook):
+    def test_create_queue_with_attributes(self, hook) -> None:
         """Test creating a queue with custom attributes."""
         queue_name = "test-queue-with-attributes"
         attributes = {
@@ -101,7 +101,7 @@ class TestSqsHook:
         assert queue_attrs["Attributes"]["DelaySeconds"] == str(DELAY)
         assert queue_attrs["Attributes"]["MaximumMessageSize"] == MAX_MESSAGE_SIZE
 
-    def test_send_message(self, hook):
+    def test_send_message(self, hook) -> None:
         """Test sending a message to a queue."""
         response = hook.send_message(queue_url=self.queue_url, message_body=MESSAGE_BODY)
 
@@ -109,7 +109,7 @@ class TestSqsHook:
         assert MESSAGE_ID_KEY in response
         assert "MD5OfMessageBody" in response
 
-    def test_send_message_with_attributes(self, hook):
+    def test_send_message_with_attributes(self, hook) -> None:
         """Test sending a message with message attributes."""
 
         response = hook.send_message(
@@ -127,7 +127,7 @@ class TestSqsHook:
         message = received["Messages"][0]
         assert message["MessageAttributes"] == MSG_ATTRIBUTES
 
-    def test_send_message_with_delay(self, hook):
+    def test_send_message_with_delay(self, hook) -> None:
         """Test sending a message with a delay."""
         delay_seconds = DELAY
 
@@ -145,7 +145,7 @@ class TestSqsHook:
         immediate_receive = hook.get_conn().receive_message(QueueUrl=self.queue_url, WaitTimeSeconds=0)
         assert "Messages" not in immediate_receive or len(immediate_receive.get("Messages", [])) == 0
 
-    def test_create_queue_with_int_attributes(self, hook):
+    def test_create_queue_with_int_attributes(self, hook) -> None:
         """Test that int attribute values are internally cast to strings and queue creation succeeds."""
         queue_name = "test-queue-int-casting"
         # These are the int values that the casting logic (fixed in SqsHook) should handle.
@@ -190,7 +190,7 @@ class TestAsyncSqsHook:
             mocked_conn.return_value.__aenter__.return_value = mock_async_client
             yield mocked_conn
 
-    async def test_get_async_conn(self, hook, mock_get_async_conn, mock_async_client):
+    async def test_get_async_conn(self, hook, mock_get_async_conn, mock_async_client) -> None:
         # Test context manager access
         async with await hook.get_async_conn() as async_conn:
             assert async_conn is mock_async_client
@@ -199,7 +199,7 @@ class TestAsyncSqsHook:
         async_conn = await hook.get_async_conn()
         assert async_conn is mock_async_client
 
-    async def test_asend_message_minimal(self, hook, mock_get_async_conn, mock_async_client):
+    async def test_asend_message_minimal(self, hook, mock_get_async_conn, mock_async_client) -> None:
         response = await hook.asend_message(queue_url=QUEUE_URL, message_body=MESSAGE_BODY)
 
         assert MESSAGE_ID_KEY in response
@@ -207,7 +207,7 @@ class TestAsyncSqsHook:
             MessageBody=MESSAGE_BODY, QueueUrl=QUEUE_URL, **SEND_MESSAGE_DEFAULTS
         )
 
-    async def test_asend_message_with_attributes(self, hook, mock_get_async_conn, mock_async_client):
+    async def test_asend_message_with_attributes(self, hook, mock_get_async_conn, mock_async_client) -> None:
         response = await hook.asend_message(
             queue_url=QUEUE_URL,
             message_body=MESSAGE_BODY,

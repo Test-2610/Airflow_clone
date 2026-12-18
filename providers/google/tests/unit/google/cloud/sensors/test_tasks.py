@@ -36,7 +36,7 @@ FULL_TASK_PATH = "projects/test-project/locations/asia-east2/queues/test-queue/t
 
 class TestCloudTasksEmptySensor:
     @mock.patch("airflow.providers.google.cloud.sensors.tasks.CloudTasksHook")
-    def test_queue_empty(self, mock_hook):
+    def test_queue_empty(self, mock_hook) -> None:
         operator = TaskQueueEmptySensor(
             task_id=TASK_NAME, location=LOCATION, project_id=PROJECT_ID, queue_name=QUEUE_ID, poke_interval=0
         )
@@ -46,7 +46,7 @@ class TestCloudTasksEmptySensor:
         assert result is True
 
     @mock.patch("airflow.providers.google.cloud.sensors.tasks.CloudTasksHook")
-    def test_queue_not_empty(self, mock_hook):
+    def test_queue_not_empty(self, mock_hook) -> None:
         mock_hook.return_value.list_tasks.return_value = [Task(name=FULL_TASK_PATH)]
 
         operator = TaskQueueEmptySensor(

@@ -62,7 +62,7 @@ async def collect_events(trigger) -> list[dict]:
     return [event.payload async for event in trigger.run()]
 
 
-def test_serialization_has_ids_and_no_credentials():
+def test_serialization_has_ids_and_no_credentials() -> None:
     trigger = make_trigger(retry_limit=5, retry_delay=3)
     path, kwargs = trigger.serialize()
     assert path == "airflow.providers.databricks.triggers.genie.DatabricksGenieMessageTrigger"
@@ -79,7 +79,7 @@ def test_serialization_has_ids_and_no_credentials():
 
 
 @pytest.mark.parametrize("period", [0, -1])
-def test_invalid_polling_period(period):
+def test_invalid_polling_period(period) -> None:
     with pytest.raises(ValueError, match="must be positive"):
         DatabricksGenieMessageTrigger(
             space_id=SPACE_ID,
@@ -91,7 +91,7 @@ def test_invalid_polling_period(period):
 
 @pytest.mark.parametrize("terminal", ["COMPLETED", "FAILED", "CANCELLED", "QUERY_RESULT_EXPIRED"])
 @pytest.mark.asyncio
-async def test_waits_for_terminal_status(hook, sleep, terminal):
+async def test_waits_for_terminal_status(hook, sleep, terminal) -> None:
     hook._a_do_api_call.side_effect = [{"status": "SUBMITTED"}, {"status": "ASKING_AI"}, {"status": terminal}]
 
     assert await collect_events(make_trigger()) == [{**IDS, "status": "success", "message_status": terminal}]
@@ -101,7 +101,7 @@ async def test_waits_for_terminal_status(hook, sleep, terminal):
 
 
 @pytest.mark.asyncio
-async def test_restarted_trigger_polls_same_message(hook, sleep):
+async def test_restarted_trigger_polls_same_message(hook, sleep) -> None:
     hook._a_do_api_call.side_effect = [{"status": "EXECUTING_QUERY"}, {"status": "COMPLETED"}]
     restarted = DatabricksGenieMessageTrigger(**make_trigger().serialize()[1])
 
@@ -110,7 +110,7 @@ async def test_restarted_trigger_polls_same_message(hook, sleep):
 
 @pytest.mark.parametrize("response", [{"status": "SOMETHING_NEW"}, {}, ["not", "an", "object"]])
 @pytest.mark.asyncio
-async def test_unknown_status(hook, sleep, response):
+async def test_unknown_status(hook, sleep, response) -> None:
     hook._a_do_api_call.return_value = response
     assert await collect_events(make_trigger()) == [
         {**IDS, "status": "error", "error_type": "invalid_response"}
@@ -120,7 +120,7 @@ async def test_unknown_status(hook, sleep, response):
 
 @pytest.mark.parametrize("status_code", [401, 403, 404, 429, 503, None])
 @pytest.mark.asyncio
-async def test_api_error(hook, status_code):
+async def test_api_error(hook, status_code) -> None:
     hook._a_do_api_call.side_effect = DatabricksApiError("boom", http_status_code=status_code)
     assert await collect_events(make_trigger()) == [
         {**IDS, "status": "error", "error_type": "api_error", "status_code": status_code}
@@ -128,7 +128,7 @@ async def test_api_error(hook, status_code):
 
 
 @pytest.mark.asyncio
-async def test_unexpected_error(hook):
+async def test_unexpected_error(hook) -> None:
     hook._a_do_api_call.side_effect = RuntimeError("private detail")
     payloads = await collect_events(make_trigger())
     assert payloads == [{**IDS, "status": "error", "error_type": "unexpected_error"}]
@@ -139,7 +139,7 @@ async def test_unexpected_error(hook):
     ["http://workspace.cloud.databricks.com", "ftp://workspace.cloud.databricks.com"],
 )
 @pytest.mark.asyncio
-async def test_refuses_cleartext_connection(hook, base):
+async def test_refuses_cleartext_connection(hook, base) -> None:
     hook._endpoint_url.side_effect = lambda endpoint: f"{base}/{endpoint}"
     assert await collect_events(make_trigger()) == [
         {**IDS, "status": "error", "error_type": "insecure_connection"}
@@ -148,7 +148,7 @@ async def test_refuses_cleartext_connection(hook, base):
 
 
 @pytest.mark.asyncio
-async def test_allows_loopback_http(hook):
+async def test_allows_loopback_http(hook) -> None:
     hook._endpoint_url.side_effect = lambda endpoint: f"http://127.0.0.1:8080/{endpoint}"
     hook._a_do_api_call.return_value = {"status": "COMPLETED"}
     assert await collect_events(make_trigger()) == [
@@ -157,7 +157,7 @@ async def test_allows_loopback_http(hook):
 
 
 @pytest.mark.asyncio
-async def test_hook_configuration():
+async def test_hook_configuration() -> None:
     with mock.patch(
         "airflow.providers.databricks.triggers.genie.DatabricksGenieHook", autospec=True
     ) as hook_class:

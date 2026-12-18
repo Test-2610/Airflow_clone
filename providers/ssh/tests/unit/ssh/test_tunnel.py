@@ -38,7 +38,7 @@ def mock_ssh_client():
 
 
 class TestSSHTunnel:
-    def test_local_bind_port_is_available_after_init(self, mock_ssh_client):
+    def test_local_bind_port_is_available_after_init(self, mock_ssh_client) -> None:
         tunnel = SSHTunnel(mock_ssh_client, "remotehost", 5432)
         try:
             port = tunnel.local_bind_port
@@ -49,7 +49,7 @@ class TestSSHTunnel:
             if tunnel._server_socket is not None:
                 tunnel._server_socket.close()
 
-    def test_local_bind_address(self, mock_ssh_client):
+    def test_local_bind_address(self, mock_ssh_client) -> None:
         tunnel = SSHTunnel(mock_ssh_client, "remotehost", 5432)
         try:
             host, port = tunnel.local_bind_address
@@ -60,7 +60,7 @@ class TestSSHTunnel:
             if tunnel._server_socket is not None:
                 tunnel._server_socket.close()
 
-    def test_explicit_local_port(self, mock_ssh_client):
+    def test_explicit_local_port(self, mock_ssh_client) -> None:
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         sock.bind(("localhost", 0))
         free_port = sock.getsockname()[1]
@@ -74,7 +74,7 @@ class TestSSHTunnel:
             if tunnel._server_socket is not None:
                 tunnel._server_socket.close()
 
-    def test_context_manager_starts_and_stops(self, mock_ssh_client):
+    def test_context_manager_starts_and_stops(self, mock_ssh_client) -> None:
         tunnel = SSHTunnel(mock_ssh_client, "remotehost", 5432)
         with tunnel as t:
             assert t is tunnel
@@ -84,7 +84,7 @@ class TestSSHTunnel:
         assert tunnel._running is False
         assert tunnel._thread is None
 
-    def test_start_emits_deprecation_warning(self, mock_ssh_client):
+    def test_start_emits_deprecation_warning(self, mock_ssh_client) -> None:
         tunnel = SSHTunnel(mock_ssh_client, "remotehost", 5432)
         try:
             with pytest.warns(AirflowProviderDeprecationWarning, match="SSHTunnel.start"):
@@ -94,13 +94,13 @@ class TestSSHTunnel:
             if tunnel._server_socket is not None:
                 tunnel._server_socket.close()
 
-    def test_stop_emits_deprecation_warning(self, mock_ssh_client):
+    def test_stop_emits_deprecation_warning(self, mock_ssh_client) -> None:
         tunnel = SSHTunnel(mock_ssh_client, "remotehost", 5432)
         tunnel._start_forwarding()
         with pytest.warns(AirflowProviderDeprecationWarning, match="SSHTunnel.stop"):
             tunnel.stop()
 
-    def test_getattr_migration_error(self, mock_ssh_client):
+    def test_getattr_migration_error(self, mock_ssh_client) -> None:
         tunnel = SSHTunnel(mock_ssh_client, "remotehost", 5432)
         try:
             with pytest.raises(AttributeError, match="SSHTunnelForwarder has been replaced"):
@@ -110,7 +110,7 @@ class TestSSHTunnel:
             if tunnel._server_socket is not None:
                 tunnel._server_socket.close()
 
-    def test_getattr_unknown_attribute(self, mock_ssh_client):
+    def test_getattr_unknown_attribute(self, mock_ssh_client) -> None:
         tunnel = SSHTunnel(mock_ssh_client, "remotehost", 5432)
         try:
             with pytest.raises(AttributeError, match="has no attribute 'nonexistent'"):
@@ -120,7 +120,7 @@ class TestSSHTunnel:
             if tunnel._server_socket is not None:
                 tunnel._server_socket.close()
 
-    def test_double_start_is_noop(self, mock_ssh_client):
+    def test_double_start_is_noop(self, mock_ssh_client) -> None:
         tunnel = SSHTunnel(mock_ssh_client, "remotehost", 5432)
         try:
             tunnel._start_forwarding()
@@ -132,7 +132,7 @@ class TestSSHTunnel:
             if tunnel._server_socket is not None:
                 tunnel._server_socket.close()
 
-    def test_stop_without_start_is_noop(self, mock_ssh_client):
+    def test_stop_without_start_is_noop(self, mock_ssh_client) -> None:
         tunnel = SSHTunnel(mock_ssh_client, "remotehost", 5432)
         try:
             tunnel._stop_forwarding()
@@ -140,7 +140,7 @@ class TestSSHTunnel:
             if tunnel._server_socket is not None:
                 tunnel._server_socket.close()
 
-    def test_forwarding_thread_accepts_and_forwards(self, mock_ssh_client):
+    def test_forwarding_thread_accepts_and_forwards(self, mock_ssh_client) -> None:
         """Test that data is forwarded between local socket and SSH channel."""
         channel = mock.MagicMock(spec=paramiko.Channel)
         channel.closed = False
@@ -160,7 +160,7 @@ class TestSSHTunnel:
             finally:
                 client.close()
 
-    def test_custom_logger(self, mock_ssh_client):
+    def test_custom_logger(self, mock_ssh_client) -> None:
         custom_logger = mock.MagicMock()
         tunnel = SSHTunnel(mock_ssh_client, "remotehost", 5432, logger=custom_logger)
         try:

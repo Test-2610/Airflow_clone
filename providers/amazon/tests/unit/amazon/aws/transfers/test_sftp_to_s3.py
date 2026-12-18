@@ -85,7 +85,7 @@ class TestSFTPToS3Operator:
     @pytest.mark.parametrize("use_temp_file", [True, False])
     @mock_aws
     @conf_vars({("core", "enable_xcom_pickling"): "True"})
-    def test_sftp_to_s3_operation(self, use_temp_file):
+    def test_sftp_to_s3_operation(self, use_temp_file) -> None:
         # Setting
         test_remote_file_content = (
             "This is remote file content \n which is also multiline "
@@ -140,7 +140,7 @@ class TestSFTPToS3Operator:
     @pytest.mark.parametrize("fail_on_file_not_exist", [True, False])
     @mock_aws
     @conf_vars({("core", "enable_xcom_pickling"): "True"})
-    def test_sftp_to_s3_fail_on_file_not_exist(self, fail_on_file_not_exist):
+    def test_sftp_to_s3_fail_on_file_not_exist(self, fail_on_file_not_exist) -> None:
         s3_hook = S3Hook(aws_conn_id=None)
         conn = boto3.client("s3")
         conn.create_bucket(Bucket=self.s3_bucket)
@@ -176,7 +176,7 @@ class TestSFTPToS3Operator:
 
     @mock_aws
     @conf_vars({("core", "enable_xcom_pickling"): "True"})
-    def test_sftp_to_s3_sftp_remote_host(self):
+    def test_sftp_to_s3_sftp_remote_host(self) -> None:
         """Test that sftp_remote_host overrides the connection host when provided."""
         test_remote_file_content = (
             "This is remote file content for sftp_remote_host test \n which is also multiline "
@@ -262,7 +262,7 @@ class TestSFTPToS3OperatorInit:
         ]
         mock_log_warning.assert_called_once_with(mock.ANY, 1, "pre_", ["xpre_two.txt"], "")
 
-    def test_s3_conn_id_deprecated(self):
+    def test_s3_conn_id_deprecated(self) -> None:
         """s3_conn_id is a deprecated alias for aws_conn_id and must raise DeprecationWarning."""
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
@@ -281,7 +281,7 @@ class TestSFTPToS3OperatorInit:
         assert "s3_conn_id" in str(deprecation_warnings[0].message)
         assert op.aws_conn_id == "my_legacy_conn"
 
-    def test_aws_conn_id_default(self):
+    def test_aws_conn_id_default(self) -> None:
         """aws_conn_id defaults to 'aws_default' and no AirflowProviderDeprecationWarning is raised."""
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
@@ -313,7 +313,7 @@ class TestSFTPToS3OperatorInit:
             ),
         ],
     )
-    def test_s3_upload_options(self, kwargs, expected):
+    def test_s3_upload_options(self, kwargs, expected) -> None:
         """replace/encrypt/gzip/acl_policy are stored and default to False/None."""
         op = SFTPToS3Operator(
             task_id="test_options",
@@ -337,7 +337,7 @@ class TestSFTPToS3OperatorInit:
             (["a.csv", "b.csv"], ["x.csv", "y.csv"]),
         ],
     )
-    def test_multi_file_params(self, sftp_filenames, s3_filenames):
+    def test_multi_file_params(self, sftp_filenames, s3_filenames) -> None:
         """sftp_filenames and s3_filenames are stored correctly."""
         op = SFTPToS3Operator(
             task_id="test_multi",

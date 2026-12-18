@@ -27,10 +27,10 @@ from airflow.providers.common.sql.hooks.lineage import (
 
 
 class TestSqlJobHookLineageExtra:
-    def test_key_value(self):
+    def test_key_value(self) -> None:
         assert SqlJobHookLineageExtra.KEY.value == "sql_job"
 
-    def test_value_keys_includes_all_value_members(self):
+    def test_value_keys_includes_all_value_members(self) -> None:
         keys = SqlJobHookLineageExtra.value_keys()
         assert len(keys) == 7
         assert keys == (
@@ -48,7 +48,7 @@ class TestSendSqlHookLineage:
     """Test send_sql_hook_lineage calls get_hook_lineage_collector().add_extra with correct params."""
 
     @mock.patch("airflow.providers.common.sql.hooks.lineage.get_hook_lineage_collector")
-    def test_add_extra_called_with_minimal_args(self, mock_get_collector):
+    def test_add_extra_called_with_minimal_args(self, mock_get_collector) -> None:
         mock_collector = mock.MagicMock()
         mock_get_collector.return_value = mock_collector
         mock_context = mock.MagicMock()
@@ -64,7 +64,7 @@ class TestSendSqlHookLineage:
         assert call_kw["value"] == {"sql": "SELECT 1"}
 
     @mock.patch("airflow.providers.common.sql.hooks.lineage.get_hook_lineage_collector")
-    def test_add_extra_called_with_sql_list_joined(self, mock_get_collector):
+    def test_add_extra_called_with_sql_list_joined(self, mock_get_collector) -> None:
         mock_collector = mock.MagicMock()
         mock_get_collector.return_value = mock_collector
         mock_context = mock.MagicMock()
@@ -80,7 +80,7 @@ class TestSendSqlHookLineage:
         assert call_kw["value"] == {"sql": "SELECT 1; SELECT 2"}
 
     @mock.patch("airflow.providers.common.sql.hooks.lineage.get_hook_lineage_collector")
-    def test_add_extra_called_with_all_args_no_cursor(self, mock_get_collector):
+    def test_add_extra_called_with_all_args_no_cursor(self, mock_get_collector) -> None:
         mock_collector = mock.MagicMock()
         mock_get_collector.return_value = mock_collector
         mock_context = mock.MagicMock()
@@ -114,7 +114,7 @@ class TestSendSqlHookLineage:
         }
 
     @mock.patch("airflow.providers.common.sql.hooks.lineage.get_hook_lineage_collector")
-    def test_add_extra_job_id_from_cursor(self, mock_get_collector):
+    def test_add_extra_job_id_from_cursor(self, mock_get_collector) -> None:
         mock_collector = mock.MagicMock()
         mock_get_collector.return_value = mock_collector
         mock_context = mock.MagicMock()
@@ -132,7 +132,7 @@ class TestSendSqlHookLineage:
         assert value == {"sql": "SELECT 1", "job_id": "cursor-query-id"}
 
     @mock.patch("airflow.providers.common.sql.hooks.lineage.get_hook_lineage_collector")
-    def test_add_extra_row_count_from_cursor(self, mock_get_collector):
+    def test_add_extra_row_count_from_cursor(self, mock_get_collector) -> None:
         mock_collector = mock.MagicMock()
         mock_get_collector.return_value = mock_collector
         mock_context = mock.MagicMock()
@@ -151,7 +151,7 @@ class TestSendSqlHookLineage:
         assert value == {"sql": "SELECT 1", "row_count": 10, "job_id": "123"}
 
     @mock.patch("airflow.providers.common.sql.hooks.lineage.get_hook_lineage_collector")
-    def test_explicit_job_id_overrides_cursor(self, mock_get_collector):
+    def test_explicit_job_id_overrides_cursor(self, mock_get_collector) -> None:
         mock_collector = mock.MagicMock()
         mock_get_collector.return_value = mock_collector
         mock_context = mock.MagicMock()
@@ -169,7 +169,7 @@ class TestSendSqlHookLineage:
         assert value == {"sql": "SELECT 1", "job_id": "explicit-id"}
 
     @mock.patch("airflow.providers.common.sql.hooks.lineage.get_hook_lineage_collector")
-    def test_explicit_row_count_overrides_cursor(self, mock_get_collector):
+    def test_explicit_row_count_overrides_cursor(self, mock_get_collector) -> None:
         mock_collector = mock.MagicMock()
         mock_get_collector.return_value = mock_collector
         mock_context = mock.MagicMock()
@@ -189,7 +189,7 @@ class TestSendSqlHookLineage:
         assert value == {"sql": "SELECT 1", "row_count": 1}
 
     @mock.patch("airflow.providers.common.sql.hooks.lineage.get_hook_lineage_collector")
-    def test_exception_is_swallowed_and_logged(self, mock_get_collector, caplog):
+    def test_exception_is_swallowed_and_logged(self, mock_get_collector, caplog) -> None:
         mock_collector = mock.MagicMock()
         mock_collector.add_extra.side_effect = RuntimeError("collector broke")
         mock_get_collector.return_value = mock_collector

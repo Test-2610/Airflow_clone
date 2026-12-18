@@ -34,7 +34,7 @@ class TestCustomDmsWaiters:
         self.client = boto3.client("dms", region_name="us-east-1")
         monkeypatch.setattr(DmsHook, "conn", self.client)
 
-    def test_service_waiters(self):
+    def test_service_waiters(self) -> None:
         hook_waiters = DmsHook(aws_conn_id=None).list_waiters()
         assert "replication_terminal_status" in hook_waiters
         assert "replication_config_deleted" in hook_waiters
@@ -64,7 +64,7 @@ class TestCustomDmsWaiters:
         with mock.patch.object(self.client, "describe_table_statistics") as m:
             yield m
 
-    def test_wait_for_replication_terminal_status(self, mock_describe_replication):
+    def test_wait_for_replication_terminal_status(self, mock_describe_replication) -> None:
         mock_describe_replication.return_value = {
             "Replications": [
                 {
@@ -94,7 +94,7 @@ class TestCustomDmsWaiters:
             ]
         )
 
-    def test_wait_for_replication_config_delete(self, mock_describe_replication_configs):
+    def test_wait_for_replication_config_delete(self, mock_describe_replication_configs) -> None:
         mock_describe_replication_configs.side_effect = [
             {"Replications": [{"ReplicationArn": "MyArn"}]},
             {"Error": {"Code": "ResourceNotFoundFault"}},
@@ -121,7 +121,7 @@ class TestCustomDmsWaiters:
             ]
         )
 
-    def test_wait_for_replication_stopped(self, mock_describe_replication):
+    def test_wait_for_replication_stopped(self, mock_describe_replication) -> None:
         mock_describe_replication.return_value = {
             "Replications": [
                 {
@@ -163,7 +163,7 @@ class TestCustomDmsWaiters:
             pytest.param(["modifying", "stopped"], id="modifying-then-stopped"),
         ],
     )
-    def test_wait_for_replication_task_modified(self, mock_describe_replication_tasks, statuses):
+    def test_wait_for_replication_task_modified(self, mock_describe_replication_tasks, statuses) -> None:
         mock_describe_replication_tasks.side_effect = [
             {
                 "ReplicationTasks": [
@@ -200,7 +200,7 @@ class TestCustomDmsWaiters:
             WithoutSettings=True,
         )
 
-    def test_wait_for_table_reload_complete(self, mock_describe_table_statistics):
+    def test_wait_for_table_reload_complete(self, mock_describe_table_statistics) -> None:
         mock_describe_table_statistics.side_effect = [
             {"TableStatistics": [{"TableState": "Before load"}]},
             {"TableStatistics": [{"TableState": "Table is being reloaded"}]},
@@ -229,7 +229,7 @@ class TestCustomDmsWaiters:
         )
 
     @pytest.mark.parametrize("table_state", ["Table cancelled", "Table does not exist", "Table error"])
-    def test_wait_for_table_reload_failure(self, mock_describe_table_statistics, table_state):
+    def test_wait_for_table_reload_failure(self, mock_describe_table_statistics, table_state) -> None:
         mock_describe_table_statistics.return_value = {"TableStatistics": [{"TableState": table_state}]}
 
         waiter = DmsHook(aws_conn_id=None).get_waiter("table_reload_complete")
@@ -244,7 +244,7 @@ class TestCustomDmsWaiters:
                 WaiterConfig={"Delay": 0.01, "MaxAttempts": 1},
             )
 
-    def test_wait_for_table_validation_complete(self, mock_describe_table_statistics):
+    def test_wait_for_table_validation_complete(self, mock_describe_table_statistics) -> None:
         mock_describe_table_statistics.side_effect = [
             {"TableStatistics": [{"ValidationState": "Pending validation"}]},
             {"TableStatistics": [{"ValidationState": "Preparing table"}]},

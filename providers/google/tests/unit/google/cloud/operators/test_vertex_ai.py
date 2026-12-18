@@ -259,7 +259,7 @@ TEST_CUSTOM_JOB = {
 class TestVertexAICreateCustomContainerTrainingJobOperator:
     @mock.patch(VERTEX_AI_PATH.format("custom_job.Dataset"))
     @mock.patch(VERTEX_AI_PATH.format("custom_job.CustomJobHook"))
-    def test_execute(self, mock_hook, mock_dataset):
+    def test_execute(self, mock_hook, mock_dataset) -> None:
         mock_hook.return_value.create_custom_container_training_job.return_value = (
             None,
             "training_id",
@@ -348,7 +348,7 @@ class TestVertexAICreateCustomContainerTrainingJobOperator:
 
     @mock.patch(VERTEX_AI_PATH.format("custom_job.Dataset"))
     @mock.patch(VERTEX_AI_PATH.format("custom_job.CustomJobHook"))
-    def test_execute__parent_model_version_index_is_removed(self, mock_hook, mock_dataset):
+    def test_execute__parent_model_version_index_is_removed(self, mock_hook, mock_dataset) -> None:
         mock_hook.return_value.create_custom_container_training_job.return_value = (
             None,
             "training_id",
@@ -434,7 +434,7 @@ class TestVertexAICreateCustomContainerTrainingJobOperator:
         )
 
     @mock.patch(VERTEX_AI_PATH.format("custom_job.CreateCustomContainerTrainingJobOperator.hook"))
-    def test_execute_enters_deferred_state(self, mock_hook):
+    def test_execute_enters_deferred_state(self, mock_hook) -> None:
         task = CreateCustomContainerTrainingJobOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -469,7 +469,7 @@ class TestVertexAICreateCustomContainerTrainingJobOperator:
         VERTEX_AI_PATH.format("custom_job.CreateCustomContainerTrainingJobOperator.hook.extract_model_id")
     )
     @mock.patch(VERTEX_AI_PATH.format("custom_job.CreateCustomContainerTrainingJobOperator.hook"))
-    def test_execute_complete_success(self, mock_hook, mock_hook_extract_model_id, mock_link_persist):
+    def test_execute_complete_success(self, mock_hook, mock_hook_extract_model_id, mock_link_persist) -> None:
         task = CreateCustomContainerTrainingJobOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -510,7 +510,7 @@ class TestVertexAICreateCustomContainerTrainingJobOperator:
         mock_link_persist.assert_called_once_with(context=mock_context, model_id="test-model")
         assert actual_result == expected_result
 
-    def test_execute_complete_error_status_raises_exception(self):
+    def test_execute_complete_error_status_raises_exception(self) -> None:
         task = CreateCustomContainerTrainingJobOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -586,7 +586,7 @@ class TestVertexAICreateCustomContainerTrainingJobOperator:
 class TestVertexAICreateCustomPythonPackageTrainingJobOperator:
     @mock.patch(VERTEX_AI_PATH.format("custom_job.Dataset"))
     @mock.patch(VERTEX_AI_PATH.format("custom_job.CustomJobHook"))
-    def test_execute(self, mock_hook, mock_dataset):
+    def test_execute(self, mock_hook, mock_dataset) -> None:
         mock_hook.return_value.create_custom_python_package_training_job.return_value = (
             None,
             "training_id",
@@ -677,7 +677,7 @@ class TestVertexAICreateCustomPythonPackageTrainingJobOperator:
 
     @mock.patch(VERTEX_AI_PATH.format("custom_job.Dataset"))
     @mock.patch(VERTEX_AI_PATH.format("custom_job.CustomJobHook"))
-    def test_execute__parent_model_version_index_is_removed(self, mock_hook, mock_dataset):
+    def test_execute__parent_model_version_index_is_removed(self, mock_hook, mock_dataset) -> None:
         mock_hook.return_value.create_custom_python_package_training_job.return_value = (
             None,
             "training_id",
@@ -765,7 +765,7 @@ class TestVertexAICreateCustomPythonPackageTrainingJobOperator:
         )
 
     @mock.patch(VERTEX_AI_PATH.format("custom_job.CreateCustomPythonPackageTrainingJobOperator.hook"))
-    def test_execute_enters_deferred_state(self, mock_hook):
+    def test_execute_enters_deferred_state(self, mock_hook) -> None:
         task = CreateCustomPythonPackageTrainingJobOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -848,7 +848,7 @@ class TestVertexAICreateCustomPythonPackageTrainingJobOperator:
         mock_link_persist.assert_called_once_with(context=mock_context, model_id="test-model")
         assert actual_result == expected_result
 
-    def test_execute_complete_error_status_raises_exception(self):
+    def test_execute_complete_error_status_raises_exception(self) -> None:
         task = CreateCustomPythonPackageTrainingJobOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -923,7 +923,7 @@ class TestVertexAICreateCustomPythonPackageTrainingJobOperator:
 class TestVertexAICreateCustomTrainingJobOperator:
     @mock.patch(VERTEX_AI_PATH.format("custom_job.Dataset"))
     @mock.patch(VERTEX_AI_PATH.format("custom_job.CustomJobHook"))
-    def test_execute(self, mock_hook, mock_dataset):
+    def test_execute(self, mock_hook, mock_dataset) -> None:
         mock_hook.return_value.create_custom_training_job.return_value = (
             None,
             "training_id",
@@ -1007,7 +1007,7 @@ class TestVertexAICreateCustomTrainingJobOperator:
 
     @mock.patch(VERTEX_AI_PATH.format("custom_job.Dataset"))
     @mock.patch(VERTEX_AI_PATH.format("custom_job.CustomJobHook"))
-    def test_execute__parent_model_version_index_is_removed(self, mock_hook, mock_dataset):
+    def test_execute__parent_model_version_index_is_removed(self, mock_hook, mock_dataset) -> None:
         mock_hook.return_value.create_custom_training_job.return_value = (
             None,
             "training_id",
@@ -1088,7 +1088,7 @@ class TestVertexAICreateCustomTrainingJobOperator:
         )
 
     @mock.patch(VERTEX_AI_PATH.format("custom_job.CreateCustomTrainingJobOperator.hook"))
-    def test_execute_enters_deferred_state(self, mock_hook):
+    def test_execute_enters_deferred_state(self, mock_hook) -> None:
         task = CreateCustomTrainingJobOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -1153,7 +1153,7 @@ class TestVertexAICreateCustomTrainingJobOperator:
         mock_link_persist.assert_called_once_with(context={"ti": mock_ti}, model_id="test-model")
         assert actual_result == expected_result
 
-    def test_execute_complete_error_status_raises_exception(self):
+    def test_execute_complete_error_status_raises_exception(self) -> None:
         task = CreateCustomTrainingJobOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -1212,7 +1212,7 @@ class TestVertexAICreateCustomTrainingJobOperator:
 
 class TestVertexAIDeleteCustomTrainingJobOperator:
     @mock.patch(VERTEX_AI_PATH.format("custom_job.CustomJobHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = DeleteCustomTrainingJobOperator(
             task_id=TASK_ID,
             training_pipeline_id=TRAINING_PIPELINE_ID,
@@ -1245,7 +1245,7 @@ class TestVertexAIDeleteCustomTrainingJobOperator:
         )
 
     @pytest.mark.db_test
-    def test_templating(self, create_task_instance_of_operator, session):
+    def test_templating(self, create_task_instance_of_operator, session) -> None:
         ti = create_task_instance_of_operator(
             DeleteCustomTrainingJobOperator,
             # Templated fields
@@ -1270,7 +1270,7 @@ class TestVertexAIDeleteCustomTrainingJobOperator:
 
 class TestVertexAIListCustomTrainingJobOperator:
     @mock.patch(VERTEX_AI_PATH.format("custom_job.CustomJobHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         page_token = "page_token"
         page_size = 42
         filter = "filter"
@@ -1308,7 +1308,7 @@ class TestVertexAIListCustomTrainingJobOperator:
 class TestVertexAICreateDatasetOperator:
     @mock.patch(VERTEX_AI_PATH.format("dataset.Dataset.to_dict"))
     @mock.patch(VERTEX_AI_PATH.format("dataset.DatasetHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = CreateDatasetOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -1335,7 +1335,7 @@ class TestVertexAICreateDatasetOperator:
 class TestVertexAIDeleteDatasetOperator:
     @mock.patch(VERTEX_AI_PATH.format("dataset.Dataset.to_dict"))
     @mock.patch(VERTEX_AI_PATH.format("dataset.DatasetHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = DeleteDatasetOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -1362,7 +1362,7 @@ class TestVertexAIDeleteDatasetOperator:
 class TestVertexAIExportDataOperator:
     @mock.patch(VERTEX_AI_PATH.format("dataset.Dataset.to_dict"))
     @mock.patch(VERTEX_AI_PATH.format("dataset.DatasetHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = ExportDataOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -1390,7 +1390,7 @@ class TestVertexAIExportDataOperator:
 
 class TestVertexAIImportDataOperator:
     @mock.patch(VERTEX_AI_PATH.format("dataset.DatasetHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = ImportDataOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -1450,7 +1450,7 @@ class TestVertexAIImportDataOperator:
 class TestVertexAIListDatasetsOperator:
     @mock.patch(VERTEX_AI_PATH.format("dataset.Dataset.to_dict"))
     @mock.patch(VERTEX_AI_PATH.format("dataset.DatasetHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         page_token = "page_token"
         page_size = 42
         filter = "filter"
@@ -1491,7 +1491,7 @@ class TestVertexAIListDatasetsOperator:
 class TestVertexAIUpdateDatasetOperator:
     @mock.patch(VERTEX_AI_PATH.format("dataset.Dataset.to_dict"))
     @mock.patch(VERTEX_AI_PATH.format("dataset.DatasetHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = UpdateDatasetOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -1522,7 +1522,7 @@ class TestVertexAIUpdateDatasetOperator:
 class TestVertexAICreateAutoMLForecastingTrainingJobOperator:
     @mock.patch("google.cloud.aiplatform.datasets.TimeSeriesDataset")
     @mock.patch(VERTEX_AI_PATH.format("auto_ml.AutoMLHook"))
-    def test_execute(self, mock_hook, mock_dataset):
+    def test_execute(self, mock_hook, mock_dataset) -> None:
         mock_hook.return_value.create_auto_ml_forecasting_training_job.return_value = (None, "training_id")
         op = CreateAutoMLForecastingTrainingJobOperator(
             task_id=TASK_ID,
@@ -1593,7 +1593,7 @@ class TestVertexAICreateAutoMLForecastingTrainingJobOperator:
 
     @mock.patch("google.cloud.aiplatform.datasets.TimeSeriesDataset")
     @mock.patch(VERTEX_AI_PATH.format("auto_ml.AutoMLHook"))
-    def test_execute__parent_model_version_index_is_removed(self, mock_hook, mock_dataset):
+    def test_execute__parent_model_version_index_is_removed(self, mock_hook, mock_dataset) -> None:
         mock_hook.return_value.create_auto_ml_forecasting_training_job.return_value = (None, "training_id")
         op = CreateAutoMLForecastingTrainingJobOperator(
             task_id=TASK_ID,
@@ -1664,7 +1664,7 @@ class TestVertexAICreateAutoMLForecastingTrainingJobOperator:
 class TestVertexAICreateAutoMLImageTrainingJobOperator:
     @mock.patch("google.cloud.aiplatform.datasets.ImageDataset")
     @mock.patch(VERTEX_AI_PATH.format("auto_ml.AutoMLHook"))
-    def test_execute(self, mock_hook, mock_dataset):
+    def test_execute(self, mock_hook, mock_dataset) -> None:
         mock_hook.return_value.create_auto_ml_image_training_job.return_value = (None, "training_id")
         op = CreateAutoMLImageTrainingJobOperator(
             task_id=TASK_ID,
@@ -1714,7 +1714,7 @@ class TestVertexAICreateAutoMLImageTrainingJobOperator:
 
     @mock.patch("google.cloud.aiplatform.datasets.ImageDataset")
     @mock.patch(VERTEX_AI_PATH.format("auto_ml.AutoMLHook"))
-    def test_execute__parent_model_version_index_is_removed(self, mock_hook, mock_dataset):
+    def test_execute__parent_model_version_index_is_removed(self, mock_hook, mock_dataset) -> None:
         mock_hook.return_value.create_auto_ml_image_training_job.return_value = (None, "training_id")
         op = CreateAutoMLImageTrainingJobOperator(
             task_id=TASK_ID,
@@ -1764,7 +1764,7 @@ class TestVertexAICreateAutoMLImageTrainingJobOperator:
 class TestVertexAICreateAutoMLTabularTrainingJobOperator:
     @mock.patch("google.cloud.aiplatform.datasets.TabularDataset")
     @mock.patch(VERTEX_AI_PATH.format("auto_ml.AutoMLHook"))
-    def test_execute(self, mock_hook, mock_dataset):
+    def test_execute(self, mock_hook, mock_dataset) -> None:
         mock_hook.return_value = MagicMock(
             **{
                 "create_auto_ml_tabular_training_job.return_value": (None, "training_id"),
@@ -1826,7 +1826,7 @@ class TestVertexAICreateAutoMLTabularTrainingJobOperator:
 
     @mock.patch("google.cloud.aiplatform.datasets.TabularDataset")
     @mock.patch(VERTEX_AI_PATH.format("auto_ml.AutoMLHook"))
-    def test_execute__parent_model_version_index_is_removed(self, mock_hook, mock_dataset):
+    def test_execute__parent_model_version_index_is_removed(self, mock_hook, mock_dataset) -> None:
         mock_hook.return_value = MagicMock(
             **{
                 "create_auto_ml_tabular_training_job.return_value": (None, "training_id"),
@@ -1885,7 +1885,7 @@ class TestVertexAICreateAutoMLTabularTrainingJobOperator:
 
 class TestVertexAIDeleteAutoMLTrainingJobOperator:
     @mock.patch(VERTEX_AI_PATH.format("auto_ml.AutoMLHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = DeleteAutoMLTrainingJobOperator(
             task_id=TASK_ID,
             training_pipeline_id=TRAINING_PIPELINE_ID,
@@ -1909,7 +1909,7 @@ class TestVertexAIDeleteAutoMLTrainingJobOperator:
         )
 
     @pytest.mark.db_test
-    def test_templating(self, create_task_instance_of_operator, session):
+    def test_templating(self, create_task_instance_of_operator, session) -> None:
         ti = create_task_instance_of_operator(
             DeleteAutoMLTrainingJobOperator,
             # Templated fields
@@ -1931,7 +1931,7 @@ class TestVertexAIDeleteAutoMLTrainingJobOperator:
 
 class TestVertexAIListAutoMLTrainingJobOperator:
     @mock.patch(VERTEX_AI_PATH.format("auto_ml.AutoMLHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         page_token = "page_token"
         page_size = 42
         filter = "filter"
@@ -1969,7 +1969,7 @@ class TestVertexAIListAutoMLTrainingJobOperator:
 class TestVertexAICreateBatchPredictionJobOperator:
     @mock.patch(VERTEX_AI_LINKS_PATH.format("VertexAIBatchPredictionJobLink.persist"))
     @mock.patch(VERTEX_AI_PATH.format("batch_prediction_job.BatchPredictionJobHook"))
-    def test_execute(self, mock_hook, mock_link_persist):
+    def test_execute(self, mock_hook, mock_link_persist) -> None:
         mock_job = mock_hook.return_value.submit_batch_prediction_job.return_value
         mock_job.name = TEST_BATCH_PREDICTION_JOB_ID
 
@@ -2024,7 +2024,7 @@ class TestVertexAICreateBatchPredictionJobOperator:
 
     @mock.patch(VERTEX_AI_LINKS_PATH.format("VertexAIBatchPredictionJobLink.persist"))
     @mock.patch(VERTEX_AI_PATH.format("batch_prediction_job.BatchPredictionJobHook"))
-    def test_execute_deferrable(self, mock_hook, mock_link_persist):
+    def test_execute_deferrable(self, mock_hook, mock_link_persist) -> None:
         mock_job = mock_hook.return_value.submit_batch_prediction_job.return_value
         mock_job.name = TEST_BATCH_PREDICTION_JOB_ID
         op = CreateBatchPredictionJobOperator(
@@ -2092,7 +2092,7 @@ class TestVertexAICreateBatchPredictionJobOperator:
         assert exception_info.value.trigger.impersonation_chain == IMPERSONATION_CHAIN
 
     @mock.patch(VERTEX_AI_PATH.format("batch_prediction_job.BatchPredictionJobHook"))
-    def test_execute_complete(self, mock_hook):
+    def test_execute_complete(self, mock_hook) -> None:
         mock_ti = mock.MagicMock()
         mock_context = {"ti": mock_ti}
         mock_job = {"name": TEST_JOB_DISPLAY_NAME}
@@ -2136,7 +2136,7 @@ class TestVertexAICreateBatchPredictionJobOperator:
 
 class TestVertexAIDeleteBatchPredictionJobOperator:
     @mock.patch(VERTEX_AI_PATH.format("batch_prediction_job.BatchPredictionJobHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = DeleteBatchPredictionJobOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -2162,7 +2162,7 @@ class TestVertexAIDeleteBatchPredictionJobOperator:
 
 class TestVertexAIListBatchPredictionJobsOperator:
     @mock.patch(VERTEX_AI_PATH.format("batch_prediction_job.BatchPredictionJobHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         page_token = "page_token"
         page_size = 42
         filter = "filter"
@@ -2200,7 +2200,7 @@ class TestVertexAIListBatchPredictionJobsOperator:
 class TestVertexAICreateEndpointOperator:
     @mock.patch(VERTEX_AI_PATH.format("endpoint_service.Endpoint.to_dict"))
     @mock.patch(VERTEX_AI_PATH.format("endpoint_service.EndpointServiceHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = CreateEndpointOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -2228,7 +2228,7 @@ class TestVertexAICreateEndpointOperator:
 
 class TestVertexAIDeleteEndpointOperator:
     @mock.patch(VERTEX_AI_PATH.format("endpoint_service.EndpointServiceHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = DeleteEndpointOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -2255,7 +2255,7 @@ class TestVertexAIDeleteEndpointOperator:
 class TestVertexAIDeployModelOperator:
     @mock.patch(VERTEX_AI_PATH.format("endpoint_service.endpoint_service.DeployModelResponse.to_dict"))
     @mock.patch(VERTEX_AI_PATH.format("endpoint_service.EndpointServiceHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = DeployModelOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -2285,7 +2285,7 @@ class TestVertexAIDeployModelOperator:
 
 class TestVertexAIListEndpointsOperator:
     @mock.patch(VERTEX_AI_PATH.format("endpoint_service.EndpointServiceHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         page_token = "page_token"
         page_size = 42
         filter = "filter"
@@ -2325,7 +2325,7 @@ class TestVertexAIListEndpointsOperator:
 
 class TestVertexAIUndeployModelOperator:
     @mock.patch(VERTEX_AI_PATH.format("endpoint_service.EndpointServiceHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = UndeployModelOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -2356,7 +2356,7 @@ class TestVertexAIUndeployModelOperator:
 class TestVertexAICreateHyperparameterTuningJobOperator:
     @mock.patch(VERTEX_AI_PATH.format("hyperparameter_tuning_job.types.HyperparameterTuningJob.to_dict"))
     @mock.patch(VERTEX_AI_PATH.format("hyperparameter_tuning_job.HyperparameterTuningJobHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = CreateHyperparameterTuningJobOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -2405,7 +2405,7 @@ class TestVertexAICreateHyperparameterTuningJobOperator:
         VERTEX_AI_PATH.format("hyperparameter_tuning_job.CreateHyperparameterTuningJobOperator.defer")
     )
     @mock.patch(VERTEX_AI_PATH.format("hyperparameter_tuning_job.HyperparameterTuningJobHook"))
-    def test_deferrable(self, mock_hook, mock_defer):
+    def test_deferrable(self, mock_hook, mock_defer) -> None:
         op = CreateHyperparameterTuningJobOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -2425,7 +2425,7 @@ class TestVertexAICreateHyperparameterTuningJobOperator:
         mock_defer.assert_called_once()
 
     @mock.patch(VERTEX_AI_PATH.format("hyperparameter_tuning_job.HyperparameterTuningJobHook"))
-    def test_execute_complete(self, mock_hook):
+    def test_execute_complete(self, mock_hook) -> None:
         test_job_id = "test_job_id"
         test_job = {"name": f"test/{test_job_id}"}
         event = {
@@ -2455,7 +2455,7 @@ class TestVertexAICreateHyperparameterTuningJobOperator:
 
         assert result == test_job
 
-    def test_execute_complete_error(self):
+    def test_execute_complete_error(self) -> None:
         event = {
             "status": "error",
             "message": "test error message",
@@ -2483,7 +2483,7 @@ class TestVertexAICreateHyperparameterTuningJobOperator:
 class TestVertexAIGetHyperparameterTuningJobOperator:
     @mock.patch(VERTEX_AI_PATH.format("hyperparameter_tuning_job.types.HyperparameterTuningJob.to_dict"))
     @mock.patch(VERTEX_AI_PATH.format("hyperparameter_tuning_job.HyperparameterTuningJobHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = GetHyperparameterTuningJobOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -2506,7 +2506,7 @@ class TestVertexAIGetHyperparameterTuningJobOperator:
 
 class TestVertexAIDeleteHyperparameterTuningJobOperator:
     @mock.patch(VERTEX_AI_PATH.format("hyperparameter_tuning_job.HyperparameterTuningJobHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = DeleteHyperparameterTuningJobOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -2529,7 +2529,7 @@ class TestVertexAIDeleteHyperparameterTuningJobOperator:
 
 class TestVertexAIListHyperparameterTuningJobOperator:
     @mock.patch(VERTEX_AI_PATH.format("hyperparameter_tuning_job.HyperparameterTuningJobHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         page_token = "page_token"
         page_size = 42
         filter = "filter"
@@ -2566,7 +2566,7 @@ class TestVertexAIListHyperparameterTuningJobOperator:
 
 class TestVertexAIExportModelOperator:
     @mock.patch(VERTEX_AI_PATH.format("model_service.ModelServiceHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = ExportModelOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -2594,7 +2594,7 @@ class TestVertexAIExportModelOperator:
 
 class TestVertexAIDeleteModelOperator:
     @mock.patch(VERTEX_AI_PATH.format("model_service.ModelServiceHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = DeleteModelOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -2621,7 +2621,7 @@ class TestVertexAIDeleteModelOperator:
 class TestVertexAIListModelsOperator:
     @mock.patch(VERTEX_AI_PATH.format("model_service.Model.to_dict"))
     @mock.patch(VERTEX_AI_PATH.format("model_service.ModelServiceHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         page_token = "page_token"
         page_size = 42
         filter = "filter"
@@ -2662,7 +2662,7 @@ class TestVertexAIListModelsOperator:
 class TestVertexAIUploadModelOperator:
     @mock.patch(VERTEX_AI_PATH.format("model_service.model_service.UploadModelResponse.to_dict"))
     @mock.patch(VERTEX_AI_PATH.format("model_service.ModelServiceHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = UploadModelOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -2688,7 +2688,7 @@ class TestVertexAIUploadModelOperator:
 
     @mock.patch(VERTEX_AI_PATH.format("model_service.model_service.UploadModelResponse.to_dict"))
     @mock.patch(VERTEX_AI_PATH.format("model_service.ModelServiceHook"))
-    def test_execute_with_parent_model(self, mock_hook, to_dict_mock):
+    def test_execute_with_parent_model(self, mock_hook, to_dict_mock) -> None:
         op = UploadModelOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -2717,7 +2717,7 @@ class TestVertexAIUploadModelOperator:
 class TestVertexAIGetModelsOperator:
     @mock.patch(VERTEX_AI_PATH.format("model_service.Model.to_dict"))
     @mock.patch(VERTEX_AI_PATH.format("model_service.ModelServiceHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = GetModelOperator(
             task_id=TASK_ID,
             model_id=TEST_MODEL_NAME,
@@ -2744,7 +2744,7 @@ class TestVertexAIGetModelsOperator:
 class TestVertexAIListModelVersionsOperator:
     @mock.patch(VERTEX_AI_PATH.format("model_service.Model.to_dict"))
     @mock.patch(VERTEX_AI_PATH.format("model_service.ModelServiceHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = ListModelVersionsOperator(
             task_id=TASK_ID,
             model_id=TEST_MODEL_NAME,
@@ -2771,7 +2771,7 @@ class TestVertexAIListModelVersionsOperator:
 class TestVertexAISetDefaultVersionOnModelOperator:
     @mock.patch(VERTEX_AI_PATH.format("model_service.Model.to_dict"))
     @mock.patch(VERTEX_AI_PATH.format("model_service.ModelServiceHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = SetDefaultVersionOnModelOperator(
             task_id=TASK_ID,
             model_id=TEST_MODEL_NAME,
@@ -2798,7 +2798,7 @@ class TestVertexAISetDefaultVersionOnModelOperator:
 class TestVertexAIAddVersionAliasesOnModelOperator:
     @mock.patch(VERTEX_AI_PATH.format("model_service.Model.to_dict"))
     @mock.patch(VERTEX_AI_PATH.format("model_service.ModelServiceHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = AddVersionAliasesOnModelOperator(
             task_id=TASK_ID,
             model_id=TEST_MODEL_NAME,
@@ -2827,7 +2827,7 @@ class TestVertexAIAddVersionAliasesOnModelOperator:
 class TestVertexAIDeleteVersionAliasesOnModelOperator:
     @mock.patch(VERTEX_AI_PATH.format("model_service.Model.to_dict"))
     @mock.patch(VERTEX_AI_PATH.format("model_service.ModelServiceHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = DeleteVersionAliasesOnModelOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -2856,7 +2856,7 @@ class TestVertexAIDeleteVersionAliasesOnModelOperator:
 class TestVertexAIDeleteModelVersionOperator:
     @mock.patch(VERTEX_AI_PATH.format("model_service.Model.to_dict"))
     @mock.patch(VERTEX_AI_PATH.format("model_service.ModelServiceHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = DeleteModelVersionOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -2884,7 +2884,7 @@ class TestVertexAIRunPipelineJobOperator:
     @pytest.mark.parametrize("reserved_ip_ranges", [None, [], ["range-1", "range-2"]])
     @mock.patch(VERTEX_AI_PATH.format("pipeline_job.PipelineJobHook"))
     @mock.patch("google.cloud.aiplatform_v1.types.PipelineJob.to_dict")
-    def test_execute(self, to_dict_mock, mock_hook, reserved_ip_ranges):
+    def test_execute(self, to_dict_mock, mock_hook, reserved_ip_ranges) -> None:
         op = RunPipelineJobOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -2930,7 +2930,7 @@ class TestVertexAIRunPipelineJobOperator:
         )
 
     @mock.patch(VERTEX_AI_PATH.format("pipeline_job.PipelineJobHook"))
-    def test_execute_enters_deferred_state(self, mock_hook):
+    def test_execute_enters_deferred_state(self, mock_hook) -> None:
         task = RunPipelineJobOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -2948,7 +2948,7 @@ class TestVertexAIRunPipelineJobOperator:
         assert isinstance(exc.value.trigger, RunPipelineJobTrigger), "Trigger is not a RunPipelineJobTrigger"
 
     @mock.patch(VERTEX_AI_PATH.format("pipeline_job.PipelineJobHook"))
-    def test_execute_complete_success(self, mock_hook):
+    def test_execute_complete_success(self, mock_hook) -> None:
         task = RunPipelineJobOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -2973,7 +2973,7 @@ class TestVertexAIRunPipelineJobOperator:
         )
         assert actual_result == expected_result
 
-    def test_execute_complete_error_status_raises_exception(self):
+    def test_execute_complete_error_status_raises_exception(self) -> None:
         task = RunPipelineJobOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -2994,7 +2994,7 @@ class TestVertexAIRunPipelineJobOperator:
 class TestVertexAIGetPipelineJobOperator:
     @mock.patch("google.cloud.aiplatform_v1.types.PipelineJob.to_dict")
     @mock.patch(VERTEX_AI_PATH.format("pipeline_job.PipelineJobHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = GetPipelineJobOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -3017,7 +3017,7 @@ class TestVertexAIGetPipelineJobOperator:
 
 class TestVertexAIDeletePipelineJobOperator:
     @mock.patch(VERTEX_AI_PATH.format("pipeline_job.PipelineJobHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = DeletePipelineJobOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -3040,7 +3040,7 @@ class TestVertexAIDeletePipelineJobOperator:
 
 class TestVertexAIListPipelineJobOperator:
     @mock.patch(VERTEX_AI_PATH.format("pipeline_job.PipelineJobHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         page_token = "page_token"
         page_size = 42
         filter = "filter"
@@ -3077,7 +3077,7 @@ class TestVertexAIListPipelineJobOperator:
 
 class TestVertexAICreateRayClusterOperator:
     @mock.patch(VERTEX_AI_PATH.format("ray.RayHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = CreateRayClusterOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -3121,7 +3121,7 @@ class TestVertexAICreateRayClusterOperator:
 
 class TestVertexAIListRayClustersOperator:
     @mock.patch(VERTEX_AI_PATH.format("ray.RayHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = ListRayClustersOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -3139,7 +3139,7 @@ class TestVertexAIListRayClustersOperator:
 
 class TestVertexAIGetRayClusterOperator:
     @mock.patch(VERTEX_AI_PATH.format("ray.RayHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = GetRayClusterOperator(
             task_id=TASK_ID,
             cluster_id=TEST_CLUSTER_ID,
@@ -3159,7 +3159,7 @@ class TestVertexAIGetRayClusterOperator:
 
 class TestVertexAIUpdateRayClusterOperator:
     @mock.patch(VERTEX_AI_PATH.format("ray.RayHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = UpdateRayClusterOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -3181,7 +3181,7 @@ class TestVertexAIUpdateRayClusterOperator:
 
 class TestVertexAIDeleteRayClusterOperator:
     @mock.patch(VERTEX_AI_PATH.format("ray.RayHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = DeleteRayClusterOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -3202,7 +3202,7 @@ class TestVertexAIDeleteRayClusterOperator:
 class TestVertexAICreateCustomJobOperator:
     @mock.patch(VERTEX_AI_PATH.format("custom_job.CustomJob.to_dict"))
     @mock.patch(VERTEX_AI_PATH.format("custom_job.CustomJobHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = CreateCustomJobOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,

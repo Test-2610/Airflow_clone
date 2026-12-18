@@ -146,11 +146,11 @@ class TestBatchPredictionJobWithDefaultProjectIdHook:
         ],
     )
     @mock.patch.object(BatchPredictionJobHook, "is_default_universe", return_value=True)
-    def test_get_api_endpoint(self, mock_is_default_universe, region, expected_endpoint):
+    def test_get_api_endpoint(self, mock_is_default_universe, region, expected_endpoint) -> None:
         assert self.hook._get_api_endpoint(region=region) == expected_endpoint
 
     @mock.patch.object(BatchPredictionJobHook, "is_default_universe", return_value=False)
-    def test_get_api_endpoint_non_default_universe(self, mock_is_default_universe):
+    def test_get_api_endpoint_non_default_universe(self, mock_is_default_universe) -> None:
         assert self.hook._get_api_endpoint(region="global") is None
 
     @mock.patch(BATCH_PREDICTION_JOB_STRING.format("BatchPredictionJobHook.get_job_service_client"))
@@ -257,7 +257,7 @@ class TestBatchPredictionJobAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch(BATCH_PREDICTION_JOB_STRING.format("BatchPredictionJobAsyncHook.get_job_service_client"))
-    async def test_get_batch_prediction_job(self, mock_get_job_service_client):
+    async def test_get_batch_prediction_job(self, mock_get_job_service_client) -> None:
         mock_client = mock.MagicMock()
         mock_get_job_service_client.side_effect = mock.AsyncMock(return_value=mock_client)
         mock_job_name = mock_client.batch_prediction_job_path.return_value
@@ -370,7 +370,7 @@ class TestBatchPredictionJobAsyncHook:
         assert result == mock_job_complete
 
     @pytest.mark.asyncio
-    async def test_wait_batch_prediction_job_exception(self):
+    async def test_wait_batch_prediction_job_exception(self) -> None:
         mock_get_batch_prediction_job = mock.MagicMock(side_effect=Exception)
         with mock.patch.object(self.hook, "get_batch_prediction_job", mock_get_batch_prediction_job):
             with pytest.raises(AirflowException):

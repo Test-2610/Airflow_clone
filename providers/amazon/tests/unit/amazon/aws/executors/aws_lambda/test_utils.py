@@ -24,16 +24,16 @@ from airflow.providers.amazon.aws.executors.utils.base_config_keys import BaseCo
 
 
 class TestConfigKeys:
-    def test_invoke_lambda_kwargs_config_keys(self):
+    def test_invoke_lambda_kwargs_config_keys(self) -> None:
         assert issubclass(InvokeLambdaKwargsConfigKeys, BaseConfigKeys)
         assert InvokeLambdaKwargsConfigKeys.FUNCTION_NAME == "function_name"
         assert InvokeLambdaKwargsConfigKeys.QUALIFIER == "function_qualifier"
 
-    def test_all_lambda_config_keys_inheritance(self):
+    def test_all_lambda_config_keys_inheritance(self) -> None:
         assert issubclass(AllLambdaConfigKeys, InvokeLambdaKwargsConfigKeys)
         assert issubclass(AllLambdaConfigKeys, BaseConfigKeys)
 
-    def test_all_lambda_config_keys_values(self):
+    def test_all_lambda_config_keys_values(self) -> None:
         assert AllLambdaConfigKeys.AWS_CONN_ID == "conn_id"
         assert AllLambdaConfigKeys.CHECK_HEALTH_ON_STARTUP == "check_health_on_startup"
         assert AllLambdaConfigKeys.MAX_INVOKE_ATTEMPTS == "max_invoke_attempts"

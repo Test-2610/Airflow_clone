@@ -51,7 +51,7 @@ def _choose_flat(condition_type, left, right, if_ids="if_task", else_ids="else_t
     return op.choose_branch(context=MagicMock(spec=dict))
 
 
-def test_template_fields():
+def test_template_fields() -> None:
     op = SageMakerConditionOperator(
         task_id="test",
         conditions=[{"type": "Equals", "left_value": 1, "right_value": 1}],
@@ -79,21 +79,21 @@ class TestConditionTypes:
             ("LessThanOrEqualTo", 5, 3, "else"),
         ],
     )
-    def test_comparison(self, cond_type, left, right, expected):
+    def test_comparison(self, cond_type, left, right, expected) -> None:
         result = _choose([{"type": cond_type, "left_value": left, "right_value": right}])
         assert result == (["if_task"] if expected == "if" else ["else_task"])
 
-    def test_in_true(self):
+    def test_in_true(self) -> None:
         assert _choose([{"type": "In", "value": 1, "in_values": [1, 2]}]) == ["if_task"]
 
-    def test_in_false(self):
+    def test_in_false(self) -> None:
         assert _choose([{"type": "In", "value": 4, "in_values": [1, 2]}]) == ["else_task"]
 
-    def test_not_negates(self):
+    def test_not_negates(self) -> None:
         cond = [{"type": "Not", "condition": {"type": "Equals", "left_value": 1, "right_value": 1}}]
         assert _choose(cond) == ["else_task"]
 
-    def test_or_any_true(self):
+    def test_or_any_true(self) -> None:
         cond = [
             {
                 "type": "Or",
@@ -107,7 +107,7 @@ class TestConditionTypes:
 
 
 class TestAndSemantics:
-    def test_multiple_conditions_and(self):
+    def test_multiple_conditions_and(self) -> None:
         """All true -> if, one false -> else."""
         assert _choose(
             [
@@ -124,7 +124,7 @@ class TestAndSemantics:
 
 
 class TestValueCasting:
-    def test_cast_numeric_and_passthrough(self):
+    def test_cast_numeric_and_passthrough(self) -> None:
         """int string, float string, bool string, non-numeric string, non-string type."""
         assert SageMakerConditionOperator._cast("42") == 42
         assert SageMakerConditionOperator._cast("0.9") == 0.9
@@ -134,19 +134,19 @@ class TestValueCasting:
 
 
 class TestValidation:
-    def test_empty_conditions_raises(self):
+    def test_empty_conditions_raises(self) -> None:
         with pytest.raises(ValueError, match="At least 1 condition is required"):
             SageMakerConditionOperator(task_id="t", conditions=[], if_task_ids="a", else_task_ids="b")
 
-    def test_unknown_type_raises(self):
+    def test_unknown_type_raises(self) -> None:
         with pytest.raises(ValueError, match="Unknown condition type"):
             _choose([{"type": "FooBar", "left_value": 1, "right_value": 2}])
 
-    def test_type_mismatch_raises(self):
+    def test_type_mismatch_raises(self) -> None:
         with pytest.raises(TypeError, match="Cannot compare"):
             _choose([{"type": "GreaterThanOrEqualTo", "left_value": "hello", "right_value": 0.9}])
 
-    def test_none_operand_raises(self):
+    def test_none_operand_raises(self) -> None:
         """Covers both Python None and Jinja-rendered string 'None'."""
         with pytest.raises(TypeError, match="received None"):
             _choose([{"type": "Equals", "left_value": None, "right_value": 1}])
@@ -162,20 +162,20 @@ class TestValidation:
             ({"type": "Or"}, "missing required key"),
         ],
     )
-    def test_missing_key_raises(self, condition, match_pattern):
+    def test_missing_key_raises(self, condition, match_pattern) -> None:
         with pytest.raises(ValueError, match=match_pattern):
             _choose([condition])
 
 
 class TestFlatInterface:
-    def test_flat_condition(self):
+    def test_flat_condition(self) -> None:
         """Flat params work for comparison and In types."""
         assert _choose_flat("Equals", 1, 1) == ["if_task"]
         assert _choose_flat("Equals", 1, 2) == ["else_task"]
         assert _choose_flat("In", 1, [1, 2, 3]) == ["if_task"]
         assert _choose_flat("In", 99, [1, 2, 3]) == ["else_task"]
 
-    def test_invalid_condition_type_raises(self):
+    def test_invalid_condition_type_raises(self) -> None:
         with pytest.raises(ValueError, match="Unknown condition_type"):
             SageMakerConditionOperator(
                 task_id="t",
@@ -186,7 +186,7 @@ class TestFlatInterface:
                 else_task_ids="b",
             )
 
-    def test_mutual_exclusion_raises(self):
+    def test_mutual_exclusion_raises(self) -> None:
         with pytest.raises(ValueError, match="Cannot use 'condition_type' and 'conditions' together"):
             SageMakerConditionOperator(
                 task_id="t",
@@ -198,11 +198,11 @@ class TestFlatInterface:
                 else_task_ids="b",
             )
 
-    def test_neither_provided_raises(self):
+    def test_neither_provided_raises(self) -> None:
         with pytest.raises(ValueError, match="Missing condition"):
             SageMakerConditionOperator(task_id="t", if_task_ids="a", else_task_ids="b")
 
-    def test_optional_else_task_ids(self):
+    def test_optional_else_task_ids(self) -> None:
         """else_task_ids defaults to empty list when omitted."""
         op = SageMakerConditionOperator(
             task_id="t",
@@ -211,7 +211,7 @@ class TestFlatInterface:
         )
         assert op.else_task_ids == []
 
-    def test_no_else_branch_raises_on_false(self):
+    def test_no_else_branch_raises_on_false(self) -> None:
         """When else_task_ids is empty and conditions are false, raises AirflowFailException."""
         op = SageMakerConditionOperator(
             task_id="check",

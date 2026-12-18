@@ -39,12 +39,12 @@ JSON_FILENAME = "test_{}.ndjson"
 
 
 class TestMongoCursorAdapter:
-    def test_empty_cursor(self):
+    def test_empty_cursor(self) -> None:
         adapter = _MongoCursorAdapter(iter([]))
         assert adapter.description == []
         assert list(adapter) == []
 
-    def test_description_derived_from_first_doc(self):
+    def test_description_derived_from_first_doc(self) -> None:
         docs = [{"name": "alice", "age": 30}, {"name": "bob", "age": 25}]
         adapter = _MongoCursorAdapter(iter(docs))
 
@@ -53,14 +53,14 @@ class TestMongoCursorAdapter:
         assert names == ["name", "age"]
         assert types == [str, int]
 
-    def test_iteration_returns_tuples_in_description_order(self):
+    def test_iteration_returns_tuples_in_description_order(self) -> None:
         docs = [{"name": "alice", "age": 30}, {"name": "bob", "age": 25}]
         adapter = _MongoCursorAdapter(iter(docs))
 
         rows = list(adapter)
         assert rows == [("alice", 30), ("bob", 25)]
 
-    def test_missing_field_filled_with_none(self):
+    def test_missing_field_filled_with_none(self) -> None:
         docs = [{"name": "alice", "age": 30}, {"name": "bob"}]
         adapter = _MongoCursorAdapter(iter(docs))
 
@@ -69,7 +69,7 @@ class TestMongoCursorAdapter:
 
 
 class TestMongoToGCSOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         op = MongoToGCSOperator(
             task_id=TASK_ID,
             mongo_conn_id=MONGO_CONN_ID,
@@ -88,7 +88,7 @@ class TestMongoToGCSOperator:
         assert op.bucket == BUCKET
         assert op.filename == JSON_FILENAME
 
-    def test_field_to_bigquery_known_type(self):
+    def test_field_to_bigquery_known_type(self) -> None:
         op = MongoToGCSOperator(
             task_id=TASK_ID,
             mongo_db=MONGO_DB,
@@ -102,7 +102,7 @@ class TestMongoToGCSOperator:
             "mode": "NULLABLE",
         }
 
-    def test_field_to_bigquery_unknown_type_defaults_to_string(self):
+    def test_field_to_bigquery_unknown_type_defaults_to_string(self) -> None:
         op = MongoToGCSOperator(
             task_id=TASK_ID,
             mongo_db=MONGO_DB,
@@ -133,7 +133,7 @@ class TestMongoToGCSOperator:
             ((1, 2), None, "[1, 2]"),
         ],
     )
-    def test_convert_type_basic(self, value, schema_type, expected):
+    def test_convert_type_basic(self, value, schema_type, expected) -> None:
         op = MongoToGCSOperator(
             task_id=TASK_ID,
             mongo_db=MONGO_DB,
@@ -143,7 +143,7 @@ class TestMongoToGCSOperator:
         )
         assert op.convert_type(value, schema_type) == expected
 
-    def test_convert_type_object_id(self):
+    def test_convert_type_object_id(self) -> None:
         op = MongoToGCSOperator(
             task_id=TASK_ID,
             mongo_db=MONGO_DB,
@@ -154,7 +154,7 @@ class TestMongoToGCSOperator:
         oid = ObjectId("507f1f77bcf86cd799439011")
         assert op.convert_type(oid, None) == "507f1f77bcf86cd799439011"
 
-    def test_convert_type_decimal128(self):
+    def test_convert_type_decimal128(self) -> None:
         op = MongoToGCSOperator(
             task_id=TASK_ID,
             mongo_db=MONGO_DB,
@@ -164,7 +164,7 @@ class TestMongoToGCSOperator:
         )
         assert op.convert_type(Decimal128("3.14"), None) == 3.14
 
-    def test_convert_type_bytes_default_base64(self):
+    def test_convert_type_bytes_default_base64(self) -> None:
         op = MongoToGCSOperator(
             task_id=TASK_ID,
             mongo_db=MONGO_DB,
@@ -174,7 +174,7 @@ class TestMongoToGCSOperator:
         )
         assert op.convert_type(b"hello", None) == "aGVsbG8="
 
-    def test_convert_type_bytes_as_integer(self):
+    def test_convert_type_bytes_as_integer(self) -> None:
         op = MongoToGCSOperator(
             task_id=TASK_ID,
             mongo_db=MONGO_DB,
@@ -185,7 +185,7 @@ class TestMongoToGCSOperator:
         assert op.convert_type(b"\x00\x01", "INTEGER") == 1
 
     @mock.patch("airflow.providers.google.cloud.transfers.mongo_to_gcs.MongoHook", autospec=True)
-    def test_query_with_find_filter(self, mock_hook_class):
+    def test_query_with_find_filter(self, mock_hook_class) -> None:
         mock_collection = mock.MagicMock()
         mock_hook_class.return_value.get_conn.return_value.__getitem__.return_value.__getitem__.return_value = mock_collection
         mock_collection.find.return_value = iter([{"_id": ObjectId(), "name": "alice"}])
@@ -207,7 +207,7 @@ class TestMongoToGCSOperator:
         assert isinstance(cursor, _MongoCursorAdapter)
 
     @mock.patch("airflow.providers.google.cloud.transfers.mongo_to_gcs.MongoHook", autospec=True)
-    def test_query_with_aggregation_pipeline(self, mock_hook_class):
+    def test_query_with_aggregation_pipeline(self, mock_hook_class) -> None:
         mock_collection = mock.MagicMock()
         mock_hook_class.return_value.get_conn.return_value.__getitem__.return_value.__getitem__.return_value = mock_collection
         mock_collection.aggregate.return_value = iter([{"_id": "alice", "count": 1}])
@@ -231,7 +231,7 @@ class TestMongoToGCSOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.mongo_to_gcs.MongoHook", autospec=True)
     @mock.patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook", autospec=True)
-    def test_execute_uploads_to_gcs(self, gcs_hook_mock_class, mongo_hook_mock_class):
+    def test_execute_uploads_to_gcs(self, gcs_hook_mock_class, mongo_hook_mock_class) -> None:
         mock_collection = mock.MagicMock()
         mongo_hook_mock_class.return_value.get_conn.return_value.__getitem__.return_value.__getitem__.return_value = mock_collection
         mock_collection.find.return_value = iter(

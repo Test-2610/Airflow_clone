@@ -37,7 +37,7 @@ GCP_KMS_KEY_NAME = os.environ.get("GCP_KMS_KEY_NAME", "test-airflow-system-tests
 @pytest.mark.credential_file(GCP_KMS_KEY)
 class TestKmsHookSystem(GoogleSystemTest):
     @provide_gcp_context(GCP_KMS_KEY)
-    def test_encrypt(self):
+    def test_encrypt(self) -> None:
         with TemporaryDirectory() as tmp_dir:
             kms_hook = CloudKMSHook()
             content = kms_hook.encrypt(
@@ -71,7 +71,7 @@ class TestKmsHookSystem(GoogleSystemTest):
             assert secret == b"TEST-SECRET"
 
     @provide_gcp_context(GCP_KMS_KEY)
-    def test_decrypt(self):
+    def test_decrypt(self) -> None:
         with TemporaryDirectory() as tmp_dir:
             with open(f"{tmp_dir}/mysecret.txt", "w") as secret_file:
                 secret_file.write("TEST-SECRET")

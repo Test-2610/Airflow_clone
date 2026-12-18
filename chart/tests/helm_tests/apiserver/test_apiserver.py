@@ -23,7 +23,7 @@ from chart_utils.helm_template_generator import render_chart
 class TestAPIServerDeployment:
     """Tests API Server deployment."""
 
-    def test_should_add_annotations_to_api_server_configmap(self):
+    def test_should_add_annotations_to_api_server_configmap(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -37,7 +37,7 @@ class TestAPIServerDeployment:
         assert "annotations" in jmespath.search("metadata", docs[0])
         assert jmespath.search("metadata.annotations", docs[0])["test_annotation"] == "test_annotation_value"
 
-    def test_should_add_volume_and_volume_mount_when_exist_api_server_config(self):
+    def test_should_add_volume_and_volume_mount_when_exist_api_server_config(self) -> None:
         docs = render_chart(
             values={"apiServer": {"apiServerConfig": "CSRF_ENABLED = True"}},
             show_only=["templates/api-server/api-server-deployment.yaml"],
@@ -55,14 +55,14 @@ class TestAPIServerDeployment:
             "readOnly": True,
         } in jmespath.search("spec.template.spec.containers[0].volumeMounts", docs[0])
 
-    def test_should_remove_replicas_field(self):
+    def test_should_remove_replicas_field(self) -> None:
         docs = render_chart(
             values={"apiServer": {"hpa": {"enabled": True}}},
             show_only=["templates/api-server/api-server-deployment.yaml"],
         )
         assert "replicas" not in jmespath.search("spec", docs[0])
 
-    def test_should_not_remove_replicas_field(self):
+    def test_should_not_remove_replicas_field(self) -> None:
         docs = render_chart(
             values={"apiServer": {"hpa": {"enabled": False}}},
             show_only=["templates/api-server/api-server-deployment.yaml"],
@@ -73,7 +73,7 @@ class TestAPIServerDeployment:
 class TestAPIServerJWTSecret:
     """Tests API Server JWT secret."""
 
-    def test_should_add_annotations_to_jwt_secret(self):
+    def test_should_add_annotations_to_jwt_secret(self) -> None:
         docs = render_chart(
             values={
                 "jwtSecretAnnotations": {"test_annotation": "test_annotation_value"},
@@ -88,7 +88,7 @@ class TestAPIServerJWTSecret:
 class TestApiSecretKeySecret:
     """Tests api secret key secret."""
 
-    def test_should_add_annotations_to_api_secret_key_secret(self):
+    def test_should_add_annotations_to_api_secret_key_secret(self) -> None:
         docs = render_chart(
             values={
                 "apiSecretAnnotations": {"test_annotation": "test_annotation_value"},
@@ -103,11 +103,11 @@ class TestApiSecretKeySecret:
 class TestApiserverConfigmap:
     """Tests apiserver configmap."""
 
-    def test_no_apiserver_config_configmap_by_default(self):
+    def test_no_apiserver_config_configmap_by_default(self) -> None:
         docs = render_chart(show_only=["templates/configmaps/api-server-configmap.yaml"])
         assert len(docs) == 0
 
-    def test_no_apiserver_config_configmap_with_configmap_name(self):
+    def test_no_apiserver_config_configmap_with_configmap_name(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -119,7 +119,7 @@ class TestApiserverConfigmap:
         )
         assert len(docs) == 0
 
-    def test_apiserver_with_custom_configmap_name(self):
+    def test_apiserver_with_custom_configmap_name(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -132,7 +132,7 @@ class TestApiserverConfigmap:
             jmespath.search("spec.template.spec.volumes[1].configMap.name", docs[0]) == "my-custom-configmap"
         )
 
-    def test_apiserver_config_configmap(self):
+    def test_apiserver_config_configmap(self) -> None:
         docs = render_chart(
             values={"apiServer": {"apiServerConfig": "CSRF_ENABLED = True  # {{ .Release.Name }}"}},
             show_only=["templates/configmaps/api-server-configmap.yaml"],

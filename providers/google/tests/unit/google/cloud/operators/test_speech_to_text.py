@@ -35,7 +35,7 @@ AUDIO = RecognitionAudio({"uri": "gs://bucket/object"})
 
 class TestCloudSpeechToTextRecognizeSpeechOperator:
     @patch("airflow.providers.google.cloud.operators.speech_to_text.CloudSpeechToTextHook")
-    def test_recognize_speech_green_path(self, mock_hook):
+    def test_recognize_speech_green_path(self, mock_hook) -> None:
         mock_hook.return_value.recognize_speech.return_value = RecognizeResponse()
 
         CloudSpeechToTextRecognizeSpeechOperator(
@@ -56,7 +56,7 @@ class TestCloudSpeechToTextRecognizeSpeechOperator:
         )
 
     @patch("airflow.providers.google.cloud.operators.speech_to_text.CloudSpeechToTextHook")
-    def test_empty_audio_fails_at_execute_time(self, mock_hook):
+    def test_empty_audio_fails_at_execute_time(self, mock_hook) -> None:
         op = CloudSpeechToTextRecognizeSpeechOperator(
             project_id=PROJECT_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -72,7 +72,7 @@ class TestCloudSpeechToTextRecognizeSpeechOperator:
         mock_hook.assert_not_called()
 
     @patch("airflow.providers.google.cloud.operators.speech_to_text.CloudSpeechToTextHook")
-    def test_missing_config(self, mock_hook):
+    def test_missing_config(self, mock_hook) -> None:
         mock_hook.return_value.recognize_speech.return_value = True
 
         with pytest.raises((TypeError, AirflowException), match="missing keyword argument 'config'"):
@@ -82,7 +82,7 @@ class TestCloudSpeechToTextRecognizeSpeechOperator:
         mock_hook.assert_not_called()
 
     @patch("airflow.providers.google.cloud.operators.speech_to_text.CloudSpeechToTextHook")
-    def test_missing_audio(self, mock_hook):
+    def test_missing_audio(self, mock_hook) -> None:
         mock_hook.return_value.recognize_speech.return_value = True
 
         with pytest.raises((TypeError, AirflowException), match="missing keyword argument 'audio'"):
@@ -93,7 +93,7 @@ class TestCloudSpeechToTextRecognizeSpeechOperator:
 
     @patch("airflow.providers.google.cloud.operators.speech_to_text.FileDetailsLink.persist")
     @patch("airflow.providers.google.cloud.operators.speech_to_text.CloudSpeechToTextHook")
-    def test_no_audio_uri(self, mock_hook, mock_file_link):
+    def test_no_audio_uri(self, mock_hook, mock_file_link) -> None:
         mock_hook.return_value.recognize_speech.return_value = RecognizeResponse()
         AUDIO_NO_URI = RecognitionAudio({"content": b"set content data instead of uri"})
 

@@ -54,7 +54,7 @@ def _threshold_until(*, loop, threshold):
         pytest.param(_CallableUntil(), id="callable-object"),
     ],
 )
-def test_loop_gate_has_no_doc_md_for_non_function_until(until):
+def test_loop_gate_has_no_doc_md_for_non_function_until(until) -> None:
     @task_group
     def body():
         EmptyOperator(task_id="terminal")
@@ -108,7 +108,7 @@ def test_loop_preserves_group_configuration_and_body_arguments(mapped, condition
 
 
 @pytest.mark.parametrize("max_iterations", [0, True])
-def test_loop_rejects_invalid_iteration_limit(max_iterations):
+def test_loop_rejects_invalid_iteration_limit(max_iterations) -> None:
     @task_group
     def body():
         EmptyOperator(task_id="terminal")
@@ -118,7 +118,7 @@ def test_loop_rejects_invalid_iteration_limit(max_iterations):
             body.loop(max_iterations=max_iterations)
 
 
-def test_loop_rejects_multiple_terminal_definitions():
+def test_loop_rejects_multiple_terminal_definitions() -> None:
     @task_group
     def body():
         EmptyOperator(task_id="first")
@@ -130,7 +130,7 @@ def test_loop_rejects_multiple_terminal_definitions():
 
 
 @pytest.mark.parametrize("partial_first", [False, True])
-def test_loop_after_partial_and_override_in_either_order_does_not_warn(partial_first):
+def test_loop_after_partial_and_override_in_either_order_does_not_warn(partial_first) -> None:
     @task_group
     def body(value):
         EmptyOperator(task_id="terminal")
@@ -150,7 +150,7 @@ def test_loop_after_partial_and_override_in_either_order_does_not_warn(partial_f
     assert [str(warning.message) for warning in recorded if "never mapped" in str(warning.message)] == []
 
 
-def test_task_group_with_overridden_kwargs():
+def test_task_group_with_overridden_kwargs() -> None:
     @task_group(
         default_args={
             "params": {
@@ -182,7 +182,7 @@ def test_task_group_with_overridden_kwargs():
     }
 
 
-def test_tooltip_derived_from_function_docstring():
+def test_tooltip_derived_from_function_docstring() -> None:
     """Test that the tooltip for TaskGroup is the decorated-function's docstring."""
 
     @dag(schedule=None, start_date=pendulum.datetime(2022, 1, 1))
@@ -199,7 +199,7 @@ def test_tooltip_derived_from_function_docstring():
     assert _.task_group_dict["tg"].doc_md == "Function docstring."
 
 
-def test_doc_md_derived_from_function_docstring_does_not_resolve_markdown_file(tmp_path, monkeypatch):
+def test_doc_md_derived_from_function_docstring_does_not_resolve_markdown_file(tmp_path, monkeypatch) -> None:
     """Test that docstrings ending with .md are not treated as markdown file paths."""
     (tmp_path / "README.md").write_text("External file content.")
     monkeypatch.chdir(tmp_path)
@@ -217,7 +217,7 @@ def test_doc_md_derived_from_function_docstring_does_not_resolve_markdown_file(t
     assert _.task_group_dict["tg"].doc_md == "README.md"
 
 
-def test_tooltip_not_overridden_by_function_docstring():
+def test_tooltip_not_overridden_by_function_docstring() -> None:
     """
     Test that the tooltip for TaskGroup is the explicitly set value even if the decorated function has a
     docstring.
@@ -236,7 +236,7 @@ def test_tooltip_not_overridden_by_function_docstring():
     assert _.task_group_dict["tg"].tooltip == "tooltip for the TaskGroup"
 
 
-def test_doc_md_not_overridden_by_function_docstring():
+def test_doc_md_not_overridden_by_function_docstring() -> None:
     """Test that explicitly set TaskGroup markdown docs are not overwritten by the function docstring."""
 
     @dag(schedule=None, start_date=pendulum.datetime(2022, 1, 1))
@@ -252,7 +252,7 @@ def test_doc_md_not_overridden_by_function_docstring():
     assert _.task_group_dict["tg"].doc_md == "TaskGroup docs."
 
 
-def test_doc_md_file_resolved(tmp_path):
+def test_doc_md_file_resolved(tmp_path) -> None:
     """Test that task_group reads markdown files supplied as doc_md."""
     raw_content = """
     ### External Markdown TaskGroup documentation
@@ -273,7 +273,7 @@ def test_doc_md_file_resolved(tmp_path):
     assert _.task_group_dict["tg"].doc_md == raw_content
 
 
-def test_partial_evolves_factory():
+def test_partial_evolves_factory() -> None:
     tgp = None
 
     @task_group()
@@ -304,7 +304,7 @@ def test_partial_evolves_factory():
         pytest.param(lambda tgp: tgp.expand_kwargs(1), id="expand_kwargs"),
     ],
 )
-def test_partial_whose_mapping_is_rejected_does_not_warn_never_mapped(consume, recwarn):
+def test_partial_whose_mapping_is_rejected_does_not_warn_never_mapped(consume, recwarn) -> None:
     @task_group()
     def tg(a, b):
         pass
@@ -319,7 +319,7 @@ def test_partial_whose_mapping_is_rejected_does_not_warn_never_mapped(consume, r
     assert not [w for w in recwarn.list if "was never mapped" in str(w.message)]
 
 
-def test_expand_fail_empty():
+def test_expand_fail_empty() -> None:
     @dag(schedule=None, start_date=pendulum.datetime(2022, 1, 1))
     def pipeline():
         @task_group()
@@ -333,7 +333,7 @@ def test_expand_fail_empty():
     assert str(ctx.value) == "no arguments to expand against"
 
 
-def test_expand_create_mapped():
+def test_expand_create_mapped() -> None:
     saved = {}
 
     @dag(schedule=None, start_date=pendulum.datetime(2022, 1, 1))
@@ -377,7 +377,7 @@ def test_expand_invalid_xcomarg_return_value():
         pipeline()
 
 
-def test_expand_kwargs_no_wildcard():
+def test_expand_kwargs_no_wildcard() -> None:
     @dag(schedule=None, start_date=pendulum.datetime(2022, 1, 1))
     def pipeline():
         @task_group()
@@ -392,7 +392,7 @@ def test_expand_kwargs_no_wildcard():
     assert str(ctx.value) == "calling expand_kwargs() on task group function with * or ** is not supported"
 
 
-def test_expand_kwargs_create_mapped():
+def test_expand_kwargs_create_mapped() -> None:
     saved = {}
 
     @dag(schedule=None, start_date=pendulum.datetime(2022, 1, 1))
@@ -436,7 +436,7 @@ def test_expand_kwargs_invalid_xcomarg_return_value():
         pipeline()
 
 
-def test_override_dag_default_args():
+def test_override_dag_default_args() -> None:
     @dag(
         dag_id="test_dag",
         schedule=None,
@@ -466,7 +466,7 @@ def test_override_dag_default_args():
     assert test_task.execution_timeout == timedelta(seconds=10)
 
 
-def test_override_dag_default_args_nested_tg():
+def test_override_dag_default_args_nested_tg() -> None:
     @dag(
         dag_id="test_dag",
         schedule=None,
@@ -509,7 +509,7 @@ def test_override_dag_default_args_nested_tg():
     assert test_task.execution_timeout == timedelta(seconds=10)
 
 
-def test_task_group_display_name_used_as_label():
+def test_task_group_display_name_used_as_label() -> None:
     """Test that the group_display_name for TaskGroup is used as the label for display on the UI."""
 
     @dag(schedule=None, start_date=pendulum.datetime(2022, 1, 1))

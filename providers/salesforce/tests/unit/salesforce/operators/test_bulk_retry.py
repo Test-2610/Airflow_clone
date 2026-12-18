@@ -57,7 +57,7 @@ def _success():
 
 
 class TestSalesforceBulkOperatorRetry:
-    def test_no_retry_when_max_retries_zero(self):
+    def test_no_retry_when_max_retries_zero(self) -> None:
         op = _make_op(max_retries=0)
         assert op.max_retries == 0
 
@@ -71,7 +71,7 @@ class TestSalesforceBulkOperatorRetry:
         assert result == [_success(), _success()]
         assert bulk_mock.__getattr__("Contact").insert.call_count == 1
 
-    def test_transient_failure_is_retried(self):
+    def test_transient_failure_is_retried(self) -> None:
         op = _make_op(max_retries=2, bulk_retry_delay=0)
 
         first_result = [_transient_failure(), _success()]
@@ -93,7 +93,7 @@ class TestSalesforceBulkOperatorRetry:
         retry_call = run_mock.call_args_list[1]
         assert retry_call == mock.call(mock.ANY, [{"FirstName": "Ada"}])
 
-    def test_permanent_failure_is_not_retried(self):
+    def test_permanent_failure_is_not_retried(self) -> None:
         op = _make_op(max_retries=3, bulk_retry_delay=0)
         result = [_permanent_failure(), _success()]
 
@@ -109,7 +109,7 @@ class TestSalesforceBulkOperatorRetry:
         run_mock.assert_not_called()
         assert final[0] == _permanent_failure()
 
-    def test_retries_stop_after_max_retries(self):
+    def test_retries_stop_after_max_retries(self) -> None:
         op = _make_op(max_retries=2, bulk_retry_delay=0)
 
         always_transient = [_transient_failure()]
@@ -126,7 +126,7 @@ class TestSalesforceBulkOperatorRetry:
         assert run_mock.call_count == 2
         assert final[0]["success"] is False
 
-    def test_retry_delay_is_respected(self):
+    def test_retry_delay_is_respected(self) -> None:
         op = _make_op(max_retries=1, bulk_retry_delay=30.0)
 
         run_mock = mock.MagicMock(return_value=[_success()])
@@ -141,7 +141,7 @@ class TestSalesforceBulkOperatorRetry:
 
         sleep_mock.assert_called_once_with(30.0)
 
-    def test_custom_transient_error_codes(self):
+    def test_custom_transient_error_codes(self) -> None:
         op = _make_op(max_retries=1, bulk_retry_delay=0, transient_error_codes=["MY_CUSTOM_ERROR"])
         assert op.transient_error_codes == frozenset({"MY_CUSTOM_ERROR"})
 
@@ -162,7 +162,7 @@ class TestSalesforceBulkOperatorRetry:
         run_mock.assert_called_once()
         assert final[0] == _success()
 
-    def test_api_temporarily_unavailable_is_retried(self):
+    def test_api_temporarily_unavailable_is_retried(self) -> None:
         op = _make_op(max_retries=1, bulk_retry_delay=0)
         failure = _transient_failure("API_TEMPORARILY_UNAVAILABLE")
         run_mock = mock.MagicMock(return_value=[_success()])
@@ -178,7 +178,7 @@ class TestSalesforceBulkOperatorRetry:
         run_mock.assert_called_once()
         assert final[0] == _success()
 
-    def test_mixed_failures_only_retries_transient(self):
+    def test_mixed_failures_only_retries_transient(self) -> None:
         op = _make_op(max_retries=1, bulk_retry_delay=0)
         payload = [{"FirstName": "A"}, {"FirstName": "B"}, {"FirstName": "C"}]
         initial = [_transient_failure(), _permanent_failure(), _success()]

@@ -23,13 +23,13 @@ MOCK_ENDPOINT = "https://invalid-api-test-endpoint"
 
 
 class TestMaintenanceMarker:
-    def test_maintenance_marker_json(self):
+    def test_maintenance_marker_json(self) -> None:
         marker = MaintenanceMarker(maintenance="maintenance", comments="comments")
         assert marker == MaintenanceMarker.from_json(marker.json)
 
 
 class TestWorkerStatus:
-    def test_worker_status_json(self):
+    def test_worker_status_json(self) -> None:
         status = WorkerStatus(
             job_count=1,
             jobs=[],

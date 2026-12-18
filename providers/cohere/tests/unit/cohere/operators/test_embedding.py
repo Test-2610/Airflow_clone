@@ -27,7 +27,7 @@ from airflow.providers.common.compat.sdk import BaseHook
 
 @patch.object(BaseHook, "get_connection", autospec=True)
 @patch("cohere.ClientV2", autospec=True)
-def test_cohere_embedding_operator(cohere_client, get_connection):
+def test_cohere_embedding_operator(cohere_client, get_connection) -> None:
     """
     Test Cohere client is getting called with the correct key and that
     the execute method returns expected response.
@@ -60,7 +60,7 @@ def test_cohere_embedding_operator(cohere_client, get_connection):
     assert val == embedded_obj
 
 
-def test_single_string_input_text_normalized_at_execute():
+def test_single_string_input_text_normalized_at_execute() -> None:
     """
     A single-string ``input_text`` is wrapped into a list in ``execute()`` (after templating),
     not in ``__init__``. ``input_text`` is a template field, so wrapping it in the constructor
@@ -77,7 +77,7 @@ def test_single_string_input_text_normalized_at_execute():
     mock_hook.create_embeddings.assert_called_once_with(["single text"])
 
 
-def test_list_input_text_passed_through_at_execute():
+def test_list_input_text_passed_through_at_execute() -> None:
     """A list ``input_text`` is passed to the hook unchanged."""
     texts = ["first", "second"]
     op = CohereEmbeddingOperator(task_id="embed", conn_id="some_conn", input_text=texts)

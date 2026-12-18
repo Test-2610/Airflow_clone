@@ -54,14 +54,14 @@ _REF_BY_URI = {"asset_ref": {"uri": "s3://bucket/key"}}
         pytest.param({"all": [{"any": [_ASSET]}, _ASSET]}, id="nested"),
     ],
 )
-def test_asset_expression_round_trips_unchanged(expression: dict):
+def test_asset_expression_round_trips_unchanged(expression: dict) -> None:
     """The typed model must accept and re-serialize each stored expression byte-identically."""
     validated = _adapter.validate_python(expression)
     # ``hidden`` is an API-only marker that stored rows never carry, so it is excluded when unset.
     assert _adapter.dump_python(validated, by_alias=True, exclude_unset=True) == expression
 
 
-def test_asset_expression_accepts_redacted_leaf():
+def test_asset_expression_accepts_redacted_leaf() -> None:
     """A leaf redacted for an unauthorized caller keeps its place in the tree with blanked identity."""
     redacted = {"asset": {"uri": None, "name": None, "group": "asset", "id": None, "hidden": True}}
     validated = _adapter.validate_python({"all": [_ASSET, redacted]})
@@ -70,7 +70,7 @@ def test_asset_expression_accepts_redacted_leaf():
     assert _adapter.dump_python(validated, by_alias=True)["all"][1] == redacted
 
 
-def test_asset_expression_tolerates_legacy_asset_leaf_without_id():
+def test_asset_expression_tolerates_legacy_asset_leaf_without_id() -> None:
     """
     ``asset`` leaves written by the current scheduler always carry ``id``, but a leaf persisted
     before id-enrichment may not. Such a leaf must still validate -- with ``id`` defaulting to
@@ -90,7 +90,7 @@ def test_asset_expression_tolerates_legacy_asset_leaf_without_id():
         pytest.param({"asset": {"name": "a", "id": 1}}, id="asset_missing_fields"),
     ],
 )
-def test_asset_expression_rejects_invalid_shapes(invalid: dict):
+def test_asset_expression_rejects_invalid_shapes(invalid: dict) -> None:
     with pytest.raises(ValidationError):
         _adapter.validate_python(invalid)
 
@@ -107,7 +107,7 @@ _LEGACY_SHAPES = [
 
 
 @pytest.mark.parametrize("legacy", _LEGACY_SHAPES)
-def test_field_coerces_legacy_pre_3_0_shapes_to_none(legacy):
+def test_field_coerces_legacy_pre_3_0_shapes_to_none(legacy) -> None:
     """
     A row written by the pre-3.0 dataset scheduler and not yet re-parsed still holds a legacy shape
     the typed model cannot describe. The field must serve it as ``None`` -- the blank render the UI
@@ -124,7 +124,7 @@ def test_field_coerces_legacy_pre_3_0_shapes_to_none(legacy):
         pytest.param({"any": [_ASSET, _ALIAS]}, id="any"),
     ],
 )
-def test_field_preserves_current_shapes(expression):
+def test_field_preserves_current_shapes(expression) -> None:
     """Tolerance must not swallow valid current expressions: they pass through unchanged."""
     validated = _field_adapter.validate_python(expression)
     if expression is None:
@@ -139,7 +139,7 @@ def test_field_preserves_current_shapes(expression):
 _bulk_adapter: TypeAdapter[BulkBody[VariableBody]] = TypeAdapter(BulkBody[VariableBody])
 
 
-def test_bulk_action_discriminator_reads_the_tag_off_a_model_instance():
+def test_bulk_action_discriminator_reads_the_tag_off_a_model_instance() -> None:
     """
     Validating an already-built action -- what ``model_validate`` on a model instance does -- hands
     the discriminator the instance rather than a mapping, so the tag has to be read as an attribute.
@@ -161,7 +161,7 @@ def test_bulk_action_discriminator_reads_the_tag_off_a_model_instance():
         pytest.param({"action": ["create"], "entities": []}, id="unhashable_action_value"),
     ],
 )
-def test_bulk_action_discriminator_reports_invalid_actions_as_validation_errors(action):
+def test_bulk_action_discriminator_reports_invalid_actions_as_validation_errors(action) -> None:
     """
     A callable discriminator is handed the *raw, unvalidated* input and pydantic does not wrap what
     it raises, so any exception escaping it surfaces as a 500 instead of a 422. Every malformed

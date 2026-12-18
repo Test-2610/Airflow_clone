@@ -26,13 +26,13 @@ from tests_common.test_utils.config import conf_vars
 
 
 class TestNullFernet:
-    def test_decryption_of_invalid_type(self):
+    def test_decryption_of_invalid_type(self) -> None:
         """Should raise ValueError for non-string/bytes input."""
         null_fernet = _NullFernet()
         with pytest.raises(ValueError, match="Expected bytes or str, got <class 'int'>"):
             null_fernet.decrypt(123)  # type: ignore[arg-type]
 
-    def test_encrypt_decrypt_roundtrip(self):
+    def test_encrypt_decrypt_roundtrip(self) -> None:
         """Should preserve data through encrypt/decrypt cycle."""
         null_fernet = _NullFernet()
         original = b"test message"
@@ -43,7 +43,7 @@ class TestNullFernet:
 
 
 class TestRealFernet:
-    def test_encryption(self):
+    def test_encryption(self) -> None:
         """Encryption should produce encrypted output different from input."""
         from cryptography.fernet import MultiFernet
 
@@ -56,7 +56,7 @@ class TestRealFernet:
         assert encrypted != msg
         assert real_fernet.decrypt(encrypted) == msg
 
-    def test_rotate_reencrypt_with_primary_key(self):
+    def test_rotate_reencrypt_with_primary_key(self) -> None:
         """rotate() should re-encrypt data with the primary key."""
         from cryptography.fernet import MultiFernet
 
@@ -80,7 +80,7 @@ class TestRealFernet:
 
 class TestGetFernet:
     @conf_vars({("core", "FERNET_KEY"): ""})
-    def test_empty_key(self):
+    def test_empty_key(self) -> None:
         get_fernet.cache_clear()
         fernet = get_fernet()
 
@@ -90,7 +90,7 @@ class TestGetFernet:
         assert fernet.decrypt(test_data) == test_data
 
     @conf_vars({("core", "FERNET_KEY"): Fernet.generate_key().decode()})
-    def test_valid_key_encrypts_data(self):
+    def test_valid_key_encrypts_data(self) -> None:
         """Valid FERNET_KEY should return working encryption."""
         get_fernet.cache_clear()
         fernet = get_fernet()
@@ -102,13 +102,13 @@ class TestGetFernet:
         assert fernet.decrypt(encrypted) == original
 
     @conf_vars({("core", "FERNET_KEY"): "invalid-key"})
-    def test_invalid_key(self):
+    def test_invalid_key(self) -> None:
         """Invalid FERNET_KEY should raise a AirflowException."""
         get_fernet.cache_clear()
         with pytest.raises(AirflowException, match="Could not create Fernet object"):
             get_fernet()
 
-    def test_multiple_keys(self):
+    def test_multiple_keys(self) -> None:
         """Multiple comma separated keys should support key rotation."""
         key1 = Fernet.generate_key()
         key2 = Fernet.generate_key()
@@ -127,7 +127,7 @@ class TestGetFernet:
             assert Fernet(key2).decrypt(new_encrypted) == b"new"
 
     @conf_vars({("core", "FERNET_KEY"): Fernet.generate_key().decode()})
-    def test_caching(self):
+    def test_caching(self) -> None:
         """get_fernet() should return cached instance."""
         get_fernet.cache_clear()
 

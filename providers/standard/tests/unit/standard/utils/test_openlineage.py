@@ -40,7 +40,7 @@ IMPORTLIB_VERSION = "importlib.metadata.version"
 
 @patch(f"{OL_LISTENER_PATH}.get_openlineage_listener")
 @patch(f"{OL_CONF_PATH}.is_disabled")
-def test_is_openlineage_provider_accessible(mock_is_disabled, mock_get_listener):
+def test_is_openlineage_provider_accessible(mock_is_disabled, mock_get_listener) -> None:
     mock_is_disabled.return_value = False
     mock_get_listener.return_value = True
     assert _is_openlineage_provider_accessible() is True
@@ -48,21 +48,21 @@ def test_is_openlineage_provider_accessible(mock_is_disabled, mock_get_listener)
 
 @patch(f"{OL_LISTENER_PATH}.get_openlineage_listener")
 @patch(f"{OL_CONF_PATH}.is_disabled")
-def test_is_openlineage_provider_disabled(mock_is_disabled, mock_get_listener):
+def test_is_openlineage_provider_disabled(mock_is_disabled, mock_get_listener) -> None:
     mock_is_disabled.return_value = True
     assert _is_openlineage_provider_accessible() is False
 
 
 @patch(f"{OL_LISTENER_PATH}.get_openlineage_listener")
 @patch(f"{OL_CONF_PATH}.is_disabled")
-def test_is_openlineage_listener_not_found(mock_is_disabled, mock_get_listener):
+def test_is_openlineage_listener_not_found(mock_is_disabled, mock_get_listener) -> None:
     mock_is_disabled.return_value = False
     mock_get_listener.return_value = None
     assert _is_openlineage_provider_accessible() is False
 
 
 @patch(f"{OL_CONF_PATH}.is_disabled")
-def test_is_openlineage_provider_accessible_import_error(mock_is_disabled):
+def test_is_openlineage_provider_accessible_import_error(mock_is_disabled) -> None:
     """Test that ImportError is handled when OpenLineage modules cannot be imported."""
     mock_is_disabled.side_effect = RuntimeError("Should not be called.")
     with patch.dict(
@@ -239,7 +239,7 @@ def test_get_openlineage_parent_info_version_check(provider_version, should_rais
 
 
 @pytest.mark.parametrize("dr_conf", [None, {}])
-def test_inject_parent_info_with_none_or_empty_conf(dr_conf):
+def test_inject_parent_info_with_none_or_empty_conf(dr_conf) -> None:
     """Test injection with None or empty dict creates new openlineage section."""
     result = _inject_openlineage_parent_info_to_dagrun_conf(dr_conf, _mock_ol_parent_info())
     expected = {"openlineage": _mock_ol_parent_info()}
@@ -247,13 +247,13 @@ def test_inject_parent_info_with_none_or_empty_conf(dr_conf):
 
 
 @pytest.mark.parametrize("dr_conf", ["conf as string", ["conf_list"], [{"a": 1}, {"b": 2}]])
-def test_inject_parent_info_with_wrong_type_conf_raises_error(dr_conf):
+def test_inject_parent_info_with_wrong_type_conf_raises_error(dr_conf) -> None:
     """Test injection with wrong type of conf raises error (we catch it later on)."""
     with pytest.raises(TypeError):
         _inject_openlineage_parent_info_to_dagrun_conf(dr_conf, _mock_ol_parent_info())
 
 
-def test_inject_parent_info_with_existing_conf_no_openlineage_key():
+def test_inject_parent_info_with_existing_conf_no_openlineage_key() -> None:
     """Test injection with existing conf but no openlineage key."""
     dr_conf = {"some": "other", "config": "value"}
     result = _inject_openlineage_parent_info_to_dagrun_conf(dr_conf, _mock_ol_parent_info())
@@ -268,7 +268,7 @@ def test_inject_parent_info_with_existing_conf_no_openlineage_key():
     assert dr_conf == {"some": "other", "config": "value"}
 
 
-def test_inject_parent_info_with_existing_openlineage_dict():
+def test_inject_parent_info_with_existing_openlineage_dict() -> None:
     """Test injection with existing openlineage dict merges correctly."""
     dr_conf = {
         "some": "other",
@@ -298,7 +298,7 @@ def test_inject_parent_info_with_existing_openlineage_dict():
     }
 
 
-def test_inject_parent_info_with_non_dict_openlineage_returns_unchanged():
+def test_inject_parent_info_with_non_dict_openlineage_returns_unchanged() -> None:
     """Test that non-dict openlineage value returns conf unchanged."""
     dr_conf = {"openlineage": "not-a-dict"}
     result = _inject_openlineage_parent_info_to_dagrun_conf(dr_conf, _mock_ol_parent_info())
@@ -320,7 +320,7 @@ def test_inject_parent_info_with_non_dict_openlineage_returns_unchanged():
         "rootParentJobType",
     ],
 )
-def test_inject_parent_info_with_existing_forbidden_key_returns_unchanged(forbidden_key):
+def test_inject_parent_info_with_existing_forbidden_key_returns_unchanged(forbidden_key) -> None:
     """Test that existing forbidden keys prevent injection."""
     dr_conf = {
         "openlineage": {
@@ -334,7 +334,7 @@ def test_inject_parent_info_with_existing_forbidden_key_returns_unchanged(forbid
     assert result is dr_conf  # Should return same object
 
 
-def test_inject_parent_info_with_multiple_existing_keys_returns_unchanged():
+def test_inject_parent_info_with_multiple_existing_keys_returns_unchanged() -> None:
     """Test that multiple existing forbidden keys are all detected."""
     dr_conf = {
         "openlineage": {
@@ -355,7 +355,7 @@ def test_inject_parent_info_with_multiple_existing_keys_returns_unchanged():
     }
 
 
-def test_safe_inject_returns_unchanged_when_provider_not_accessible():
+def test_safe_inject_returns_unchanged_when_provider_not_accessible() -> None:
     """Test returns original conf when OpenLineage provider is not accessible."""
     dr_conf = {"some": "config"}
 
@@ -412,7 +412,7 @@ def test_safe_inject_handles_none_empty_and_non_dict_conf(dr_conf):
             assert result is dr_conf
 
 
-def test_safe_inject_copies_dict_before_passing():
+def test_safe_inject_copies_dict_before_passing() -> None:
     """Test that dict is copied before being passed to inject function."""
     dr_conf = {"some": "config", "nested": {"key": "value"}}
 
@@ -437,7 +437,7 @@ def test_safe_inject_copies_dict_before_passing():
 @pytest.mark.parametrize(
     "exception", [ValueError("Test error"), KeyError("Missing key"), RuntimeError("Runtime issue")]
 )
-def test_safe_inject_preserves_original_conf_on_exception(exception):
+def test_safe_inject_preserves_original_conf_on_exception(exception) -> None:
     """Test that original conf is preserved when any exception occurs during injection."""
     dr_conf = {"key": "value", "nested": {"deep": "data"}}
     ti = MagicMock()
@@ -495,7 +495,7 @@ def test_safe_inject_with_provider_version_check(provider_version, should_raise)
                 assert result == expected
 
 
-def test_inject_when_provider_not_found():
+def test_inject_when_provider_not_found() -> None:
     """Test that injection handles case when OpenLineage provider package is not found."""
     dr_conf = {"some": "config"}
     ti = MagicMock()

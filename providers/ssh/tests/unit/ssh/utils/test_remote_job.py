@@ -83,13 +83,13 @@ def _eval_ps_path(expr: str, env: dict[str, str]) -> str:
 
 
 class TestGenerateJobId:
-    def test_generates_unique_ids(self):
+    def test_generates_unique_ids(self) -> None:
         """Test that job IDs are unique."""
         id1 = generate_job_id("dag1", "task1", "run1", 1)
         id2 = generate_job_id("dag1", "task1", "run1", 1)
         assert id1 != id2
 
-    def test_includes_context_info(self):
+    def test_includes_context_info(self) -> None:
         """Test that job ID includes context information."""
         job_id = generate_job_id("my_dag", "my_task", "manual__2024", 2)
         assert "af_" in job_id
@@ -97,14 +97,14 @@ class TestGenerateJobId:
         assert "my_task" in job_id
         assert "try2" in job_id
 
-    def test_sanitizes_special_characters(self):
+    def test_sanitizes_special_characters(self) -> None:
         """Test that special characters are sanitized."""
         job_id = generate_job_id("dag-with-dashes", "task.with.dots", "run:with:colons", 1)
         assert "-" not in job_id.split("_try")[0]
         assert "." not in job_id.split("_try")[0]
         assert ":" not in job_id.split("_try")[0]
 
-    def test_suffix_length(self):
+    def test_suffix_length(self) -> None:
         """Test that suffix length is configurable."""
         job_id = generate_job_id("dag", "task", "run", 1, suffix_length=12)
         parts = job_id.split("_")
@@ -112,7 +112,7 @@ class TestGenerateJobId:
 
 
 class TestRemoteJobPaths:
-    def test_posix_default_paths(self):
+    def test_posix_default_paths(self) -> None:
         """Test POSIX default paths."""
         paths = RemoteJobPaths(job_id="test_job", remote_os="posix")
         assert paths.base_dir == "/tmp/airflow-ssh-jobs"
@@ -122,7 +122,7 @@ class TestRemoteJobPaths:
         assert paths.pid_file == "/tmp/airflow-ssh-jobs/test_job/pid"
         assert paths.sep == "/"
 
-    def test_windows_default_paths(self):
+    def test_windows_default_paths(self) -> None:
         """Test Windows default paths use $env:TEMP for portability."""
         paths = RemoteJobPaths(job_id="test_job", remote_os="windows")
         assert paths.base_dir == "$env:TEMP\\airflow-ssh-jobs"
@@ -132,7 +132,7 @@ class TestRemoteJobPaths:
         assert paths.pid_file == "$env:TEMP\\airflow-ssh-jobs\\test_job\\pid"
         assert paths.sep == "\\"
 
-    def test_custom_base_dir(self):
+    def test_custom_base_dir(self) -> None:
         """Test custom base directory."""
         paths = RemoteJobPaths(job_id="test_job", remote_os="posix", base_dir="/custom/path")
         assert paths.base_dir == "/custom/path"
@@ -140,7 +140,7 @@ class TestRemoteJobPaths:
 
 
 class TestBuildPosixWrapperCommand:
-    def test_basic_command(self):
+    def test_basic_command(self) -> None:
         """Test basic wrapper command generation."""
         paths = RemoteJobPaths(job_id="test_job", remote_os="posix")
         wrapper = build_posix_wrapper_command("/path/to/script.sh", paths)
@@ -151,7 +151,7 @@ class TestBuildPosixWrapperCommand:
         assert "exit_code" in wrapper
         assert "pid" in wrapper
 
-    def test_with_environment(self):
+    def test_with_environment(self) -> None:
         """Test wrapper with environment variables."""
         paths = RemoteJobPaths(job_id="test_job", remote_os="posix")
         wrapper = build_posix_wrapper_command(
@@ -163,13 +163,13 @@ class TestBuildPosixWrapperCommand:
         assert "export MY_VAR=my_value" in wrapper
         assert "export OTHER=test" in wrapper
 
-    def test_escapes_quotes(self):
+    def test_escapes_quotes(self) -> None:
         """Test that single quotes in command are escaped."""
         paths = RemoteJobPaths(job_id="test_job", remote_os="posix")
         wrapper = build_posix_wrapper_command("echo 'hello world'", paths)
         assert wrapper is not None
 
-    def test_runs_in_own_process_group(self):
+    def test_runs_in_own_process_group(self) -> None:
         """The job launches under setsid (when available) and self-reports its PGID."""
         paths = RemoteJobPaths(job_id="test_job", remote_os="posix")
         wrapper = build_posix_wrapper_command("/path/to/script.sh", paths)
@@ -186,7 +186,7 @@ class TestBuildPosixWrapperCommand:
 
 
 class TestBuildWindowsWrapperCommand:
-    def test_basic_command(self):
+    def test_basic_command(self) -> None:
         """Test basic Windows wrapper command generation."""
         paths = RemoteJobPaths(job_id="test_job", remote_os="windows")
         wrapper = build_windows_wrapper_command("C:\\scripts\\test.ps1", paths)
@@ -197,7 +197,7 @@ class TestBuildWindowsWrapperCommand:
         assert "New-Item -ItemType Directory" in decoded_script
         assert "Win32_Process" in decoded_script
 
-    def test_with_environment(self):
+    def test_with_environment(self) -> None:
         """Test Windows wrapper with environment variables."""
         paths = RemoteJobPaths(job_id="test_job", remote_os="windows")
         wrapper = build_windows_wrapper_command(
@@ -208,7 +208,7 @@ class TestBuildWindowsWrapperCommand:
         assert wrapper is not None
         assert "-EncodedCommand" in wrapper
 
-    def test_command_reaches_its_script_verbatim(self):
+    def test_command_reaches_its_script_verbatim(self) -> None:
         """The command is written to cmd.ps1 as a quoted literal, so no character in it is special."""
         command = "python -c \"print(1+1)\"\n$s = @'\nline\n'@\nWrite-Output `$done \u2019q $(hostname)"
         paths = RemoteJobPaths(job_id="test_job", remote_os="windows")
@@ -219,7 +219,7 @@ class TestBuildWindowsWrapperCommand:
         assert parsed == command
         assert rest.startswith(", ")
 
-    def test_job_script_runs_without_file_so_policy_cannot_block_it(self):
+    def test_job_script_runs_without_file_so_policy_cannot_block_it(self) -> None:
         """-File is refused under a signed-only Group Policy; the job script is run as a script block."""
         paths = RemoteJobPaths(job_id="test_job", remote_os="windows")
 
@@ -228,7 +228,7 @@ class TestBuildWindowsWrapperCommand:
         assert "-File" not in script
         assert "[scriptblock]::Create([IO.File]::ReadAllText(" in script
 
-    def test_log_stays_readable_and_gets_every_stream(self):
+    def test_log_stays_readable_and_gets_every_stream(self) -> None:
         """Add-Content locks the log until the command ends, and 2>&1 alone drops Write-Host."""
         paths = RemoteJobPaths(job_id="test_job", remote_os="windows")
 
@@ -243,7 +243,7 @@ class TestBuildWindowsWrapperCommand:
             pipeline.index("ErrorRecord") < pipeline.index("Out-String -Stream") < pipeline.index("WriteLine")
         )
 
-    def test_environment_cannot_redirect_the_log(self):
+    def test_environment_cannot_redirect_the_log(self) -> None:
         """The writer opens a local path, so an environment entry named LOG_FILE changes nothing."""
         paths = RemoteJobPaths(job_id="test_job", remote_os="windows")
 
@@ -252,7 +252,7 @@ class TestBuildWindowsWrapperCommand:
         assert script.index('$logPath = "$b\\stdout.log"') < script.index("$env:LOG_FILE = 'C:\\x'")
         assert "FileStream]::new($logPath," in script
 
-    def test_exit_code_is_written_however_the_command_ends(self):
+    def test_exit_code_is_written_however_the_command_ends(self) -> None:
         """exit, throw and parse errors all reach finally; a negative code is recorded unsigned."""
         paths = RemoteJobPaths(job_id="test_job", remote_os="windows")
 
@@ -275,7 +275,7 @@ class TestBuildWindowsWrapperCommand:
             pytest.param("a\n'@\nb\n\u2019@", id="here-string-terminators"),
         ],
     )
-    def test_environment_value_is_literal(self, value):
+    def test_environment_value_is_literal(self, value) -> None:
         """Values are single-quoted, typographic quotes included, so nothing expands or ends the script."""
         paths = RemoteJobPaths(job_id="test_job", remote_os="windows")
 
@@ -287,7 +287,7 @@ class TestBuildWindowsWrapperCommand:
         job_script = script.split("@'\n", 1)[1]
         assert re.findall(f"^[{_PS_QUOTES}]@", job_script, re.M) == ["'@"]
 
-    def test_job_starts_in_the_ssh_session_directory(self):
+    def test_job_starts_in_the_ssh_session_directory(self) -> None:
         """Without a working directory, Win32_Process.Create starts the job in System32."""
         paths = RemoteJobPaths(job_id="test_job", remote_os="windows")
 
@@ -295,7 +295,7 @@ class TestBuildWindowsWrapperCommand:
 
         assert ", $PWD.ProviderPath, $null)" in script
 
-    def test_setup_failure_fails_submission(self):
+    def test_setup_failure_fails_submission(self) -> None:
         """A failed setup step or Create must stop the wrapper before it reports a job id."""
         paths = RemoteJobPaths(job_id="test_job", remote_os="windows")
 
@@ -309,14 +309,14 @@ class TestBuildWindowsWrapperCommand:
 
 
 class TestLogTailCommands:
-    def test_posix_log_tail(self):
+    def test_posix_log_tail(self) -> None:
         """Test POSIX log tail command uses efficient tail+head pipeline."""
         cmd = build_posix_log_tail_command("/tmp/log.txt", 100, 1024)
         assert "tail -c +101" in cmd  # offset 100 -> byte 101 (1-indexed)
         assert "head -c 1024" in cmd
         assert "/tmp/log.txt" in cmd
 
-    def test_windows_log_tail(self):
+    def test_windows_log_tail(self) -> None:
         """Test Windows log tail command."""
         cmd = build_windows_log_tail_command("C:\\temp\\log.txt", 100, 1024)
         assert "powershell.exe" in cmd
@@ -333,13 +333,13 @@ class TestLogTailCommands:
 
 
 class TestFileSizeCommands:
-    def test_posix_file_size(self):
+    def test_posix_file_size(self) -> None:
         """Test POSIX file size command."""
         cmd = build_posix_file_size_command("/tmp/file.txt")
         assert "stat" in cmd
         assert "/tmp/file.txt" in cmd
 
-    def test_windows_file_size(self):
+    def test_windows_file_size(self) -> None:
         """Test Windows file size command."""
         cmd = build_windows_file_size_command("C:\\temp\\file.txt")
         assert "powershell.exe" in cmd
@@ -351,13 +351,13 @@ class TestFileSizeCommands:
 
 
 class TestCompletionCheckCommands:
-    def test_posix_completion_check(self):
+    def test_posix_completion_check(self) -> None:
         """Test POSIX completion check command."""
         cmd = build_posix_completion_check_command("/tmp/exit_code")
         assert "test -s" in cmd
         assert "cat" in cmd
 
-    def test_windows_completion_check(self):
+    def test_windows_completion_check(self) -> None:
         """Test Windows completion check command."""
         cmd = build_windows_completion_check_command("C:\\temp\\exit_code")
         assert "powershell.exe" in cmd
@@ -369,7 +369,7 @@ class TestCompletionCheckCommands:
 
 
 class TestKillCommands:
-    def test_posix_kill_signals_process_group_then_falls_back(self):
+    def test_posix_kill_signals_process_group_then_falls_back(self) -> None:
         """POSIX kill targets the process group first, then a single PID as fallback."""
         cmd = build_posix_kill_command("/tmp/pid")
         assert "cat /tmp/pid" in cmd
@@ -381,7 +381,7 @@ class TestKillCommands:
         assert '[ "$p" -gt 1 ]' in cmd
         assert cmd.endswith("fi")
 
-    def test_windows_kill_terminates_process_tree(self):
+    def test_windows_kill_terminates_process_tree(self) -> None:
         """Windows kill terminates the process and its child tree via taskkill /T."""
         cmd = build_windows_kill_command("C:\\temp\\pid")
         assert "powershell.exe" in cmd
@@ -522,7 +522,7 @@ class TestPosixKillBehaviour:
             subprocess.run(["bash", "-c", f"kill -9 -{pgid} 2>/dev/null || true"], check=False)
             subprocess.run(["bash", "-c", f"pkill -9 -f '{marker}' 2>/dev/null || true"], check=False)
 
-    def test_kill_terminates_whole_job_tree(self, tmp_path):
+    def test_kill_terminates_whole_job_tree(self, tmp_path) -> None:
         """Default path (no job control): the job self-reports its PGID and the kill
         signals the whole group."""
         marker = self._marker("1")
@@ -532,7 +532,7 @@ class TestPosixKillBehaviour:
         pgid = self._await_recorded_pid(paths)
         self._assert_kill_tears_down(paths, pgid, marker)
 
-    def test_kill_terminates_whole_job_tree_under_job_control(self, tmp_path):
+    def test_kill_terminates_whole_job_tree_under_job_control(self, tmp_path) -> None:
         """With job control on, setsid(1) forks and the launcher's ``$!`` would name the
         short-lived setsid parent, not the job -- the condition the old wrapper orphaned
         the job under. Force it deterministically via a real controlling terminal and
@@ -563,13 +563,13 @@ class TestPosixKillBehaviour:
 
 
 class TestCleanupCommands:
-    def test_posix_cleanup(self):
+    def test_posix_cleanup(self) -> None:
         """Test POSIX cleanup command."""
         cmd = build_posix_cleanup_command("/tmp/airflow-ssh-jobs/job_123")
         assert "rm -rf" in cmd
         assert "/tmp/airflow-ssh-jobs/job_123" in cmd
 
-    def test_windows_cleanup(self):
+    def test_windows_cleanup(self) -> None:
         """Test Windows cleanup command."""
         cmd = build_windows_cleanup_command("$env:TEMP\\airflow-ssh-jobs\\job_123")
         assert "powershell.exe" in cmd
@@ -579,33 +579,33 @@ class TestCleanupCommands:
         assert "Remove-Item" in decoded_script
         assert "-Recurse" in decoded_script
 
-    def test_posix_cleanup_rejects_invalid_path(self):
+    def test_posix_cleanup_rejects_invalid_path(self) -> None:
         """Test POSIX cleanup rejects paths outside expected base directory."""
         with pytest.raises(ValueError, match="Invalid job directory"):
             build_posix_cleanup_command("/tmp/other_dir")
 
-    def test_windows_cleanup_rejects_invalid_path(self):
+    def test_windows_cleanup_rejects_invalid_path(self) -> None:
         """Test Windows cleanup rejects paths outside expected base directory."""
         with pytest.raises(ValueError, match="Invalid job directory"):
             build_windows_cleanup_command("C:\\temp\\other_dir")
 
-    def test_posix_cleanup_accepts_custom_base_dir(self):
+    def test_posix_cleanup_accepts_custom_base_dir(self) -> None:
         """Test POSIX cleanup accepts job dirs under a custom base directory."""
         cmd = build_posix_cleanup_command("/data/airflow-jobs/job_123", base_dir="/data/airflow-jobs")
         assert "rm -rf" in cmd
         assert "/data/airflow-jobs/job_123" in cmd
 
-    def test_windows_cleanup_accepts_custom_base_dir(self):
+    def test_windows_cleanup_accepts_custom_base_dir(self) -> None:
         """Test Windows cleanup accepts job dirs under a custom base directory."""
         cmd = build_windows_cleanup_command("D:\\airflow-jobs\\job_123", base_dir="D:\\airflow-jobs")
         assert "powershell.exe" in cmd
 
-    def test_posix_cleanup_custom_base_dir_rejects_outside_paths(self):
+    def test_posix_cleanup_custom_base_dir_rejects_outside_paths(self) -> None:
         """With a custom base dir, paths outside it (even the default) are rejected."""
         with pytest.raises(ValueError, match="Invalid job directory"):
             build_posix_cleanup_command("/tmp/airflow-ssh-jobs/job_123", base_dir="/data/airflow-jobs")
 
-    def test_windows_cleanup_custom_base_dir_rejects_outside_paths(self):
+    def test_windows_cleanup_custom_base_dir_rejects_outside_paths(self) -> None:
         """With a custom base dir, paths outside it (even the default) are rejected."""
         with pytest.raises(ValueError, match="Invalid job directory"):
             build_windows_cleanup_command("$env:TEMP\\airflow-ssh-jobs\\job_123", base_dir="D:\\airflow-jobs")
@@ -629,7 +629,7 @@ class TestPosixPathQuoting:
         "builder",
         ["wrapper", "cleanup", "kill", "log_tail", "file_size", "completion"],
     )
-    def test_single_quote_in_base_dir_does_not_execute(self, builder, tmp_path):
+    def test_single_quote_in_base_dir_does_not_execute(self, builder, tmp_path) -> None:
         marker = tmp_path / "injected"
         # The prefix keeps job_dir under POSIX_DEFAULT_BASE_DIR so _validate_job_dir passes.
         base_dir = f"/tmp/airflow-ssh-jobs/x'; touch {marker}; :'"
@@ -678,7 +678,7 @@ class TestWindowsPathQuoting:
 
     @pytest.mark.parametrize("builder", BUILDERS)
     @pytest.mark.parametrize("base_dir", BASE_DIRS)
-    def test_path_evaluates_to_itself(self, builder, base_dir):
+    def test_path_evaluates_to_itself(self, builder, base_dir) -> None:
         paths = RemoteJobPaths(job_id="job_123", remote_os="windows", base_dir=base_dir)
         cmd, prefix, path = self._builders(paths)[builder]
 
@@ -687,7 +687,7 @@ class TestWindowsPathQuoting:
         assert _eval_ps_path(expr, env={"TEMP": "C:\\Temp"}) == self._resolved(path)
 
     @pytest.mark.parametrize("base_dir", BASE_DIRS)
-    def test_wrapper_expands_env_prefix_once(self, base_dir):
+    def test_wrapper_expands_env_prefix_once(self, base_dir) -> None:
         """The job's process gets the resolved $d, so it never re-expands $env:NAME itself."""
         paths = RemoteJobPaths(job_id="job_123", remote_os="windows", base_dir=base_dir)
 
@@ -699,7 +699,7 @@ class TestWindowsPathQuoting:
         assert "+ $q +" in script
 
     @pytest.mark.parametrize("base_dir", BASE_DIRS)
-    def test_launch_command_evaluates_to_the_job_dir(self, base_dir):
+    def test_launch_command_evaluates_to_the_job_dir(self, base_dir) -> None:
         """$launch quotes the resolved $d at runtime; emulate that step and read the result back."""
         paths = RemoteJobPaths(job_id="job_123", remote_os="windows", base_dir=base_dir)
         resolved = self._resolved(paths.job_dir)
@@ -715,7 +715,7 @@ class TestWindowsPathQuoting:
         assert launch.endswith("ReadAllText($b + '\\job.ps1')))\"")
 
     @pytest.mark.parametrize("builder", BUILDERS)
-    def test_paths_are_never_globbed(self, builder):
+    def test_paths_are_never_globbed(self, builder) -> None:
         """``-Path``, named or positional, reads ``[`` and ``]`` as wildcards."""
         paths = RemoteJobPaths(job_id="job_123", remote_os="windows")
 
@@ -744,7 +744,7 @@ class TestPosixEnvironmentQuoting:
             pytest.param("", id="empty"),
         ],
     )
-    def test_value_reaches_job_verbatim(self, value, tmp_path):
+    def test_value_reaches_job_verbatim(self, value, tmp_path) -> None:
         marker = tmp_path / "injected"
         value = value.replace("{marker}", str(marker))
         paths = RemoteJobPaths(job_id="env_job", remote_os="posix", base_dir=str(tmp_path / "jobs"))

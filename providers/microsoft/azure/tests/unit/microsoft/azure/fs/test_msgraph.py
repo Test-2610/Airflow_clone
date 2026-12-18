@@ -51,7 +51,7 @@ def mock_connection_minimal():
 class TestMSGraphFS:
     @patch("airflow.providers.microsoft.azure.fs.msgraph.BaseHook.get_connection")
     @patch("msgraphfs.MSGDriveFS")
-    def test_get_fs_with_drive_id(self, mock_msgdrivefs, mock_get_connection, mock_connection):
+    def test_get_fs_with_drive_id(self, mock_msgdrivefs, mock_get_connection, mock_connection) -> None:
         mock_get_connection.return_value = mock_connection
         mock_fs_instance = MagicMock()
         mock_msgdrivefs.return_value = mock_fs_instance
@@ -87,7 +87,7 @@ class TestMSGraphFS:
         assert result == mock_fs_instance
 
     @patch("msgraphfs.MSGDriveFS")
-    def test_get_fs_no_connection(self, mock_msgdrivefs):
+    def test_get_fs_no_connection(self, mock_msgdrivefs) -> None:
         mock_fs_instance = MagicMock()
         mock_msgdrivefs.return_value = mock_fs_instance
 
@@ -98,7 +98,7 @@ class TestMSGraphFS:
 
     @patch("airflow.providers.microsoft.azure.fs.msgraph.BaseHook.get_connection")
     @patch("msgraphfs.MSGDriveFS")
-    def test_get_fs_with_extra_oauth_params(self, mock_msgdrivefs, mock_get_connection):
+    def test_get_fs_with_extra_oauth_params(self, mock_msgdrivefs, mock_get_connection) -> None:
         connection = Connection(
             conn_id="msgraph_extra",
             conn_type="msgraph",
@@ -302,7 +302,7 @@ class TestMSGraphFS:
     )
     @patch("airflow.providers.microsoft.azure.fs.msgraph.BaseHook.get_connection")
     @patch("msgraphfs.MSGDriveFS")
-    def test_get_fs_resolves_scope(self, mock_msgdrivefs, mock_get_connection, extra, expected_scope):
+    def test_get_fs_resolves_scope(self, mock_msgdrivefs, mock_get_connection, extra, expected_scope) -> None:
         mock_get_connection.return_value = Connection(
             conn_id="msgraph_scope",
             conn_type="msgraph",
@@ -319,7 +319,7 @@ class TestMSGraphFS:
 
     @patch("airflow.providers.microsoft.azure.fs.msgraph.BaseHook.get_connection")
     @patch("msgraphfs.MSGDriveFS")
-    def test_get_fs_incomplete_credentials(self, mock_msgdrivefs, mock_get_connection):
+    def test_get_fs_incomplete_credentials(self, mock_msgdrivefs, mock_get_connection) -> None:
         # Connection with missing client_secret
         connection = Connection(
             conn_id="msgraph_incomplete",

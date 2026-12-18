@@ -78,17 +78,17 @@ class TestDag:
             ),
         ],
     )
-    def test_dag_id_validation(self, dag_id, exc_type, exc_value):
+    def test_dag_id_validation(self, dag_id, exc_type, exc_value) -> None:
         with pytest.raises(exc_type) as ctx:
             DAG(dag_id)
         assert str(ctx.value) == exc_value
 
-    def test_dag_topological_sort_dag_without_tasks(self):
+    def test_dag_topological_sort_dag_without_tasks(self) -> None:
         dag = DAG("dag", schedule=None, start_date=DEFAULT_DATE, default_args={"owner": "owner1"})
 
         assert dag.topological_sort() == ()
 
-    def test_dag_topological_sort_task_group_cycle(self):
+    def test_dag_topological_sort_task_group_cycle(self) -> None:
         """A TaskGroup that depends on a sibling in a cycle, which check_cycle only warns about, still sorts."""
         with DAG("dag", schedule=None, start_date=DEFAULT_DATE) as dag:
             bridge = BaseOperator(task_id="bridge")
@@ -101,18 +101,18 @@ class TestDag:
 
         assert [task.task_id for task in dag.topological_sort()] == ["bridge", "group.a", "group.b"]
 
-    def test_dag_naive_start_date_string(self):
+    def test_dag_naive_start_date_string(self) -> None:
         DAG("DAG", schedule=None, default_args={"start_date": "2019-06-01"})
 
-    def test_dag_naive_start_date_constructor_default_args_string(self):
+    def test_dag_naive_start_date_constructor_default_args_string(self) -> None:
         dag = DAG("DAG", start_date=DEFAULT_DATE, schedule=None, default_args={"start_date": "2019-06-01"})
 
         assert dag.start_date == DEFAULT_DATE
 
-    def test_dag_naive_start_end_dates_strings(self):
+    def test_dag_naive_start_end_dates_strings(self) -> None:
         DAG("DAG", schedule=None, default_args={"start_date": "2019-06-01", "end_date": "2019-06-05"})
 
-    def test_dag_start_date_propagates_to_end_date(self):
+    def test_dag_start_date_propagates_to_end_date(self) -> None:
         """
         Tests that a start_date string with a timezone and an end_date string without a timezone
         are accepted and that the timezone from the start carries over the end
@@ -131,7 +131,7 @@ class TestDag:
         assert dag.default_args["start_date"] == dag.default_args["end_date"]
         assert dag.default_args["start_date"].tzinfo == dag.default_args["end_date"].tzinfo
 
-    def test_dag_as_context_manager(self):
+    def test_dag_as_context_manager(self) -> None:
         """
         Test DAG as a context manager.
         When used as a context manager, Operators are automatically added to
@@ -210,7 +210,7 @@ class TestDag:
         with pytest.warns(RemovedInAirflow4Warning, match=re.escape("DAG.access_control is deprecated")):
             _ = DAG("should-warn-dag", access_control=access_control, schedule=None, start_date=DEFAULT_DATE)
 
-    def test_params_not_passed_is_empty_dict(self):
+    def test_params_not_passed_is_empty_dict(self) -> None:
         """
         Test that when 'params' is _not_ passed to a new Dag, that the params
         attribute is set to an empty dictionary.
@@ -220,7 +220,7 @@ class TestDag:
         assert isinstance(dag.params, ParamsDict)
         assert len(dag.params) == 0
 
-    def test_params_passed_and_params_in_default_args_no_override(self):
+    def test_params_passed_and_params_in_default_args_no_override(self) -> None:
         """
         Test that when 'params' exists as a key passed to the default_args dict
         in addition to params being passed explicitly as an argument to the
@@ -235,7 +235,7 @@ class TestDag:
         assert params1["parameter1"] == dag.params["parameter1"]
         assert params2["parameter2"] == dag.params["parameter2"]
 
-    def test_not_none_schedule_with_non_default_params(self):
+    def test_not_none_schedule_with_non_default_params(self) -> None:
         """
         Test if there is a DAG with a schedule and have some params that don't have a default value raise a
         error while DAG parsing. (Because we can't schedule them if there we don't know what value to use)
@@ -249,7 +249,7 @@ class TestDag:
         ):
             DAG("my-dag", schedule=timedelta(days=1), start_date=DEFAULT_DATE, params=params)
 
-    def test_roots(self):
+    def test_roots(self) -> None:
         """Verify if dag.roots returns the root tasks of a Dag."""
         with DAG("test_dag", schedule=None, start_date=DEFAULT_DATE) as dag:
             op1 = BaseOperator(task_id="t1")
@@ -261,7 +261,7 @@ class TestDag:
 
             assert set(dag.roots) == {op1, op2}
 
-    def test_leaves(self):
+    def test_leaves(self) -> None:
         """Verify if dag.leaves returns the leaf tasks of a Dag."""
         with DAG("test_dag", schedule=None, start_date=DEFAULT_DATE) as dag:
             op1 = BaseOperator(task_id="t1")
@@ -273,7 +273,7 @@ class TestDag:
 
             assert set(dag.leaves) == {op4, op5}
 
-    def test_duplicate_task_ids_not_allowed_with_dag_context_manager(self):
+    def test_duplicate_task_ids_not_allowed_with_dag_context_manager(self) -> None:
         """Verify tasks with Duplicate task_id raises error"""
         with DAG("test_dag", schedule=None, start_date=DEFAULT_DATE) as dag:
             op1 = BaseOperator(task_id="t1")
@@ -282,7 +282,7 @@ class TestDag:
 
         assert dag.task_dict == {op1.task_id: op1}
 
-    def test_duplicate_task_ids_not_allowed_without_dag_context_manager(self):
+    def test_duplicate_task_ids_not_allowed_without_dag_context_manager(self) -> None:
         """Verify tasks with Duplicate task_id raises error"""
         dag = DAG("test_dag", schedule=None, start_date=DEFAULT_DATE)
         op1 = BaseOperator(task_id="t1", dag=dag)
@@ -291,7 +291,7 @@ class TestDag:
 
         assert dag.task_dict == {op1.task_id: op1}
 
-    def test_duplicate_task_ids_for_same_task_is_allowed(self):
+    def test_duplicate_task_ids_for_same_task_is_allowed(self) -> None:
         """Verify that same tasks with Duplicate task_id do not raise error"""
         with DAG("test_dag", schedule=None, start_date=DEFAULT_DATE) as dag:
             op1 = op2 = BaseOperator(task_id="t1")
@@ -303,12 +303,12 @@ class TestDag:
         assert dag.task_dict == {op1.task_id: op1, op3.task_id: op3}
         assert dag.task_dict == {op2.task_id: op2, op3.task_id: op3}
 
-    def test_fail_dag_when_schedule_is_non_none_and_empty_start_date(self):
+    def test_fail_dag_when_schedule_is_non_none_and_empty_start_date(self) -> None:
         # Check that we get a ValueError 'start_date' for self.start_date when schedule is non-none
         with pytest.raises(ValueError, match="start_date is required when catchup=True"):
             DAG(dag_id="dag_with_non_none_schedule_and_empty_start_date", schedule="@hourly", catchup=True)
 
-    def test_partial_subset_updates_all_references_while_deepcopy(self):
+    def test_partial_subset_updates_all_references_while_deepcopy(self) -> None:
         with DAG("test_dag", schedule=None, start_date=DEFAULT_DATE) as dag:
             op1 = BaseOperator(task_id="t1")
             op2 = BaseOperator(task_id="t2")
@@ -322,7 +322,7 @@ class TestDag:
         # Copied DAG should not include unused task IDs in used_group_ids
         assert "t3" not in partial.task_group.used_group_ids
 
-    def test_partial_subset_taskgroup_join_ids(self):
+    def test_partial_subset_taskgroup_join_ids(self) -> None:
         from airflow.sdk.definitions.taskgroup import TaskGroup
 
         with DAG("test_dag", schedule=None, start_date=DEFAULT_DATE) as dag:
@@ -350,7 +350,7 @@ class TestDag:
         # Make sure we don't affect the original!
         assert task.task_group.upstream_group_ids is not copied_task.task_group.upstream_group_ids
 
-    def test_partial_subset_with_depth(self):
+    def test_partial_subset_with_depth(self) -> None:
         """Test that partial_subset respects the depth parameter for filtering."""
         with DAG("test_dag", schedule=None, start_date=DEFAULT_DATE) as dag:
             # Create a linear chain: t1 -> t2 -> t3 -> t4 -> t5
@@ -385,7 +385,7 @@ class TestDag:
         partial = dag.partial_subset("t3", include_downstream=True, include_upstream=True, depth=None)
         assert set(partial.task_dict.keys()) == {"t1", "t2", "t3", "t4", "t5"}
 
-    def test_partial_subset_with_depth_branching(self):
+    def test_partial_subset_with_depth_branching(self) -> None:
         """Test partial_subset with depth on a branching DAG structure."""
         with DAG("test_dag", schedule=None, start_date=DEFAULT_DATE) as dag:
             # Create a diamond pattern:
@@ -421,7 +421,7 @@ class TestDag:
         partial = dag.partial_subset("t1", include_downstream=True, include_upstream=False, depth=2)
         assert set(partial.task_dict.keys()) == {"t1", "t2", "t3", "t4"}
 
-    def test_partial_subset_with_negative_depth(self):
+    def test_partial_subset_with_negative_depth(self) -> None:
         """Test that partial_subset rejects negative depth values."""
         with DAG("test_dag", schedule=None, start_date=DEFAULT_DATE) as dag:
             t1 = BaseOperator(task_id="t1")
@@ -434,7 +434,7 @@ class TestDag:
         with pytest.raises(ValueError, match="depth must be non-negative, got -5"):
             dag.partial_subset("t1", include_upstream=True, depth=-5)
 
-    def test_dag_owner_links(self):
+    def test_dag_owner_links(self) -> None:
         dag = DAG(
             "dag",
             schedule=None,
@@ -453,7 +453,7 @@ class TestDag:
         with pytest.raises(ValueError, match="Wrong link format"):
             dag.validate()
 
-    def test_continuous_schedule_linmits_max_active_runs(self):
+    def test_continuous_schedule_linmits_max_active_runs(self) -> None:
         from airflow.sdk.definitions.timetables.simple import ContinuousTimetable
 
         dag = DAG("continuous", start_date=DEFAULT_DATE, schedule="@continuous", max_active_runs=1)
@@ -478,7 +478,7 @@ class TestDag:
         flagged = {c for c in all_subclasses(BaseTimetable) if c.partitioned_at_runtime}
         assert flagged == {PartitionedAtRuntime}
 
-    def test_dag_add_task_checks_trigger_rule(self):
+    def test_dag_add_task_checks_trigger_rule(self) -> None:
         # A non fail stop dag should allow any trigger rule
         from airflow.sdk.exceptions import FailFastDagInvalidTriggerRule
 
@@ -528,7 +528,7 @@ class TestDag:
         pytest.param("max_active_runs", "not_an_int", id="max_active_runs"),
     ],
 )
-def test_invalid_type_for_args(attr: str, value: Any):
+def test_invalid_type_for_args(attr: str, value: Any) -> None:
     with pytest.raises(TypeError):
         DAG("invalid-default-args", **{attr: value})
 
@@ -543,7 +543,7 @@ def test_invalid_type_for_args(attr: str, value: Any):
         pytest.param(["a normal tag", "a" * 101], False, id="two tags and one of them is of length > 100"),
     ],
 )
-def test__tags_length(tags: list[str], should_pass: bool):
+def test__tags_length(tags: list[str], should_pass: bool) -> None:
     if should_pass:
         DAG("test-dag", schedule=None, tags=tags)
     else:
@@ -573,7 +573,7 @@ def test__tags_length(tags: list[str], should_pass: bool):
         pytest.param("a normal tag", {"a normal tag"}, id="single string tag"),
     ],
 )
-def test__tags_duplicates(input_tags: str | list[str], expected_result: set[str]):
+def test__tags_duplicates(input_tags: str | list[str], expected_result: set[str]) -> None:
     result = DAG("test-dag", tags=input_tags)
     assert result.tags == expected_result
 
@@ -628,7 +628,7 @@ def test__tags_duplicates(input_tags: str | list[str], expected_result: set[str]
         ),
     ],
 )
-def test_allowed_run_types_converter(schedule, input_val, expected):
+def test_allowed_run_types_converter(schedule, input_val, expected) -> None:
     dag = DAG("test-allowed-types", schedule=schedule, allowed_run_types=input_val)
     assert dag.allowed_run_types == expected
 
@@ -662,12 +662,12 @@ def test_allowed_run_types_converter(schedule, input_val, expected):
         ),
     ],
 )
-def test_allowed_run_types_conflicting_schedule(schedule, allowed_run_types, match):
+def test_allowed_run_types_conflicting_schedule(schedule, allowed_run_types, match) -> None:
     with pytest.raises(ValueError, match=match):
         DAG("test-allowed-conflict", schedule=schedule, allowed_run_types=allowed_run_types)
 
 
-def test_allowed_run_types_asset_triggered_missing_with_asset_schedule():
+def test_allowed_run_types_asset_triggered_missing_with_asset_schedule() -> None:
     with pytest.raises(ValueError, match="allowed_run_types must include ASSET_TRIGGERED"):
         DAG(
             "test-allowed-asset",
@@ -676,7 +676,7 @@ def test_allowed_run_types_asset_triggered_missing_with_asset_schedule():
         )
 
 
-def test_allowed_run_types_uses_asset_triggered_behavior():
+def test_allowed_run_types_uses_asset_triggered_behavior() -> None:
     class CustomAssetTriggeredTimetable(BaseTimetable):
         asset_triggered = True
         asset_condition = Asset("test")
@@ -689,7 +689,7 @@ def test_allowed_run_types_uses_asset_triggered_behavior():
         )
 
 
-def test__tags_mutable():
+def test__tags_mutable() -> None:
     expected_tags = {"6", "7"}
     test_dag = DAG("test-dag")
     test_dag.tags.add("6")
@@ -699,7 +699,7 @@ def test__tags_mutable():
     assert test_dag.tags == expected_tags
 
 
-def test_create_dag_while_active_context():
+def test_create_dag_while_active_context() -> None:
     """Test that we can safely create a Dag whilst a Dag is activated via ``with dag1:``."""
     with DAG(dag_id="simple_dag"):
         DAG(dag_id="dag2")
@@ -707,7 +707,7 @@ def test_create_dag_while_active_context():
 
 
 @pytest.mark.parametrize("max_active_runs", [0, 1])
-def test_continuous_schedule_interval_limits_max_active_runs(max_active_runs):
+def test_continuous_schedule_interval_limits_max_active_runs(max_active_runs) -> None:
     from airflow.sdk.definitions.timetables.simple import ContinuousTimetable
 
     dag = DAG(dag_id="continuous", schedule="@continuous", max_active_runs=max_active_runs)
@@ -715,7 +715,7 @@ def test_continuous_schedule_interval_limits_max_active_runs(max_active_runs):
     assert dag.max_active_runs == max_active_runs
 
 
-def test_continuous_schedule_interval_limits_max_active_runs_error():
+def test_continuous_schedule_interval_limits_max_active_runs_error() -> None:
     with pytest.raises(
         ValueError, match="Invalid max_active_runs: ContinuousTimetable requires max_active_runs <= 1"
     ):
@@ -741,7 +741,7 @@ def _build_dag_with_loop_and_outside_task():
     return dag
 
 
-def test_add_result_rejects_task_inside_a_loop():
+def test_add_result_rejects_task_inside_a_loop() -> None:
     dag = _build_dag_with_loop_and_outside_task()
     inner = dag.get_task("body.inner")
 
@@ -751,7 +751,7 @@ def test_add_result_rejects_task_inside_a_loop():
     assert inner.returns_dag_result is False
 
 
-def test_add_result_accepts_task_outside_a_loop():
+def test_add_result_accepts_task_outside_a_loop() -> None:
     dag = _build_dag_with_loop_and_outside_task()
     outside = dag.get_task("outside")
 
@@ -919,7 +919,7 @@ class TestDagDecorator:
     }
     VALUE = 42
 
-    def test_dag_decorator_without_args(self):
+    def test_dag_decorator_without_args(self) -> None:
         """Test that @dag can be used without any arguments."""
 
         @dag_decorator
@@ -928,7 +928,7 @@ class TestDagDecorator:
         dag = noop_pipeline()
         assert dag.dag_id == "noop_pipeline"
 
-    def test_fileloc(self):
+    def test_fileloc(self) -> None:
         @dag_decorator(schedule=None, default_args=self.DEFAULT_ARGS)
         def noop_pipeline(): ...
 
@@ -937,16 +937,16 @@ class TestDagDecorator:
         assert dag.dag_id == "noop_pipeline"
         assert dag.fileloc == __file__
 
-    def test_bundle_name_defaults_to_none(self):
+    def test_bundle_name_defaults_to_none(self) -> None:
         dag = DAG("test_dag", schedule=None)
         assert dag.bundle_name is None
 
-    def test_bundle_name_can_be_set(self):
+    def test_bundle_name_can_be_set(self) -> None:
         dag = DAG("test_dag", schedule=None)
         dag.bundle_name = "my_bundle"
         assert dag.bundle_name == "my_bundle"
 
-    def test_set_dag_id(self):
+    def test_set_dag_id(self) -> None:
         """Test that checks you can set dag_id from decorator."""
 
         @dag_decorator("test", schedule=None, default_args=self.DEFAULT_ARGS)
@@ -956,7 +956,7 @@ class TestDagDecorator:
         assert isinstance(dag, DAG)
         assert dag.dag_id == "test"
 
-    def test_default_dag_id(self):
+    def test_default_dag_id(self) -> None:
         """Test that @dag uses function name as default dag id."""
 
         @dag_decorator(schedule=None, default_args=self.DEFAULT_ARGS)
@@ -973,7 +973,7 @@ class TestDagDecorator:
             pytest.param(None, "Regular Dag documentation", id="use_dag_docstring"),
         ],
     )
-    def test_documentation_added(self, dag_doc_md, expected_doc_md):
+    def test_documentation_added(self, dag_doc_md, expected_doc_md) -> None:
         """Test that @dag uses function docs as doc_md for Dag object if doc_md is not explicitly set."""
 
         @dag_decorator(schedule=None, default_args=self.DEFAULT_ARGS, doc_md=dag_doc_md)
@@ -985,7 +985,7 @@ class TestDagDecorator:
         assert dag.dag_id == "noop_pipeline"
         assert dag.doc_md == expected_doc_md
 
-    def test_fails_if_arg_not_set(self):
+    def test_fails_if_arg_not_set(self) -> None:
         """Test that @dag decorated function fails if positional argument is not set"""
 
         @dag_decorator(schedule=None, default_args=self.DEFAULT_ARGS)
@@ -995,7 +995,7 @@ class TestDagDecorator:
         with pytest.raises(TypeError):
             noop_pipeline()
 
-    def test_documentation_template_rendered(self):
+    def test_documentation_template_rendered(self) -> None:
         """Test that @dag uses function docs as doc_md for Dag object"""
 
         @dag_decorator(schedule=None, default_args=self.DEFAULT_ARGS)
@@ -1010,7 +1010,7 @@ class TestDagDecorator:
         assert dag.dag_id == "noop_pipeline"
         assert "Regular Dag documentation" in dag.doc_md
 
-    def test_resolve_documentation_template_file_not_rendered(self, tmp_path):
+    def test_resolve_documentation_template_file_not_rendered(self, tmp_path) -> None:
         """Test that @dag uses function docs as doc_md for Dag object"""
 
         raw_content = """
@@ -1215,13 +1215,13 @@ def _make_mapped_group_with_always_task_dag():
 
 
 class TestCycleTester:
-    def test_cycle_empty(self):
+    def test_cycle_empty(self) -> None:
         # test empty
         dag = DAG("dag", schedule=None, start_date=DEFAULT_DATE, default_args={"owner": "owner1"})
 
         assert not dag.check_cycle()
 
-    def test_cycle_single_task(self):
+    def test_cycle_single_task(self) -> None:
         # test single task
         dag = DAG("dag", schedule=None, start_date=DEFAULT_DATE, default_args={"owner": "owner1"})
 
@@ -1230,7 +1230,7 @@ class TestCycleTester:
 
         assert not dag.check_cycle()
 
-    def test_semi_complex(self):
+    def test_semi_complex(self) -> None:
         dag = DAG("dag", schedule=None, start_date=DEFAULT_DATE, default_args={"owner": "owner1"})
 
         # A -> B -> C
@@ -1248,7 +1248,7 @@ class TestCycleTester:
 
         assert not dag.check_cycle()
 
-    def test_cycle_no_cycle(self):
+    def test_cycle_no_cycle(self) -> None:
         # test no cycle
         dag = DAG("dag", schedule=None, start_date=DEFAULT_DATE, default_args={"owner": "owner1"})
 
@@ -1269,7 +1269,7 @@ class TestCycleTester:
 
         assert not dag.check_cycle()
 
-    def test_cycle_loop(self):
+    def test_cycle_loop(self) -> None:
         # test self loop
         dag = DAG("dag", schedule=None, start_date=DEFAULT_DATE, default_args={"owner": "owner1"})
 
@@ -1281,7 +1281,7 @@ class TestCycleTester:
         with pytest.raises(AirflowDagCycleException):
             assert not dag.check_cycle()
 
-    def test_cycle_downstream_loop(self):
+    def test_cycle_downstream_loop(self) -> None:
         # test downstream self loop
         dag = DAG("dag", schedule=None, start_date=DEFAULT_DATE, default_args={"owner": "owner1"})
 
@@ -1301,7 +1301,7 @@ class TestCycleTester:
         with pytest.raises(AirflowDagCycleException):
             assert not dag.check_cycle()
 
-    def test_cycle_large_loop(self):
+    def test_cycle_large_loop(self) -> None:
         # large loop
         dag = DAG("dag", schedule=None, start_date=DEFAULT_DATE, default_args={"owner": "owner1"})
 
@@ -1319,7 +1319,7 @@ class TestCycleTester:
         with pytest.raises(AirflowDagCycleException):
             assert not dag.check_cycle()
 
-    def test_cycle_arbitrary_loop(self):
+    def test_cycle_arbitrary_loop(self) -> None:
         # test arbitrary loop
         dag = DAG("dag", schedule=None, start_date=DEFAULT_DATE, default_args={"owner": "owner1"})
 
@@ -1341,7 +1341,7 @@ class TestCycleTester:
         with pytest.raises(AirflowDagCycleException):
             assert not dag.check_cycle()
 
-    def test_cycle_task_group_with_edge_labels(self):
+    def test_cycle_task_group_with_edge_labels(self) -> None:
         # Test a cycle is not detected when Labels are used between tasks in Task Groups.
 
         dag = DAG("dag", schedule=None, start_date=DEFAULT_DATE, default_args={"owner": "owner1"})
@@ -1383,7 +1383,7 @@ class TestCycleTester:
             ),
         ],
     )
-    def test_task_group_cycle_warns(self, make_dag, expected_cycles):
+    def test_task_group_cycle_warns(self, make_dag, expected_cycles) -> None:
         dag = make_dag()
 
         with pytest.warns(TaskGroupCycleDeprecationWarning) as record:
@@ -1417,7 +1417,7 @@ class TestCycleTester:
             ),
         ],
     )
-    def test_task_group_cycle_warning_caps_listed_ids(self, make_dag, expected_start):
+    def test_task_group_cycle_warning_caps_listed_ids(self, make_dag, expected_start) -> None:
         dag = make_dag()
 
         with pytest.warns(TaskGroupCycleDeprecationWarning) as record:
@@ -1434,7 +1434,7 @@ class TestCycleTester:
             pytest.param(_make_mapped_group_with_always_task_dag, id="mapped-group-with-always-task"),
         ],
     )
-    def test_acyclic_task_groups_do_not_warn(self, make_dag):
+    def test_acyclic_task_groups_do_not_warn(self, make_dag) -> None:
         dag = make_dag()
 
         with warnings.catch_warnings():
@@ -1443,41 +1443,41 @@ class TestCycleTester:
 
 
 class TestDagGetItem:
-    def test_getitem_returns_task(self):
+    def test_getitem_returns_task(self) -> None:
         dag = DAG("test_dag", schedule=None, start_date=DEFAULT_DATE)
         with dag:
             op = DoNothingOperator(task_id="my_task")
         assert dag["my_task"] is op
 
-    def test_getitem_returns_task_group(self):
+    def test_getitem_returns_task_group(self) -> None:
         dag = DAG("test_dag", schedule=None, start_date=DEFAULT_DATE)
         with dag:
             with TaskGroup(group_id="section") as tg:
                 DoNothingOperator(task_id="t")
         assert dag["section"] is tg
 
-    def test_getitem_nested_task_by_qualified_id(self):
+    def test_getitem_nested_task_by_qualified_id(self) -> None:
         dag = DAG("test_dag", schedule=None, start_date=DEFAULT_DATE)
         with dag:
             with TaskGroup(group_id="section"):
                 op = DoNothingOperator(task_id="t")
         assert dag["section.t"] is op
 
-    def test_getitem_nested_task_via_chained_access(self):
+    def test_getitem_nested_task_via_chained_access(self) -> None:
         dag = DAG("test_dag", schedule=None, start_date=DEFAULT_DATE)
         with dag:
             with TaskGroup(group_id="section"):
                 op = DoNothingOperator(task_id="t")
         assert dag["section"]["t"] is op
 
-    def test_getitem_missing_raises_node_not_found(self):
+    def test_getitem_missing_raises_node_not_found(self) -> None:
         from airflow.sdk.exceptions import NodeNotFound
 
         dag = DAG("test_dag", schedule=None, start_date=DEFAULT_DATE)
         with pytest.raises(NodeNotFound):
             dag["nonexistent"]
 
-    def test_getitem_missing_is_key_error(self):
+    def test_getitem_missing_is_key_error(self) -> None:
         dag = DAG("test_dag", schedule=None, start_date=DEFAULT_DATE)
         with pytest.raises(KeyError):
             dag["nonexistent"]

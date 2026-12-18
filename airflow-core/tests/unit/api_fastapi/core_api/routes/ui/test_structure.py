@@ -307,7 +307,7 @@ class TestStructureDataEndpoint:
         ],
     )
     @pytest.mark.usefixtures("make_dags")
-    def test_should_return_200(self, test_client, params, expected, expected_queries_count):
+    def test_should_return_200(self, test_client, params, expected, expected_queries_count) -> None:
         with assert_queries_count(expected_queries_count):
             response = test_client.get("/structure/structure_data", params=params)
         assert response.status_code == 200
@@ -339,25 +339,25 @@ class TestStructureDataEndpoint:
         ],
     )
     @pytest.mark.usefixtures("make_dag_with_multiple_versions")
-    def test_should_return_200_with_multiple_versions(self, test_client, params, expected):
+    def test_should_return_200_with_multiple_versions(self, test_client, params, expected) -> None:
         response = test_client.get("/structure/structure_data", params=params)
         assert response.status_code == 200
         assert response.json() == expected
 
-    def test_delete_dag_should_response_401(self, unauthenticated_test_client):
+    def test_delete_dag_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/structure/structure_data", params={"dag_id": DAG_ID})
         assert response.status_code == 401
 
-    def test_delete_dag_should_response_403(self, unauthorized_test_client):
+    def test_delete_dag_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/structure/structure_data", params={"dag_id": DAG_ID})
         assert response.status_code == 403
 
-    def test_should_return_404(self, test_client):
+    def test_should_return_404(self, test_client) -> None:
         response = test_client.get("/structure/structure_data", params={"dag_id": "not_existing"})
         assert response.status_code == 404
         assert response.json()["detail"] == "Dag with id not_existing was not found"
 
-    def test_should_return_404_when_dag_version_not_found(self, test_client):
+    def test_should_return_404_when_dag_version_not_found(self, test_client) -> None:
         response = test_client.get(
             "/structure/structure_data", params={"dag_id": DAG_ID, "version_number": 999}
         )
@@ -367,7 +367,7 @@ class TestStructureDataEndpoint:
             == "Dag with id dag_with_multiple_versions and version number 999 was not found"
         )
 
-    def test_mapped_operator_graph_view(self, dag_maker, test_client, session):
+    def test_mapped_operator_graph_view(self, dag_maker, test_client, session) -> None:
         """
         Ensures structure_data endpoint handles MappedOperator without AttributeError.
         """
@@ -398,7 +398,7 @@ class TestStructureDataEndpoint:
         assert mapped_node["operator"] == "BashOperator"
         assert len(data["edges"]) == 2
 
-    def test_mapped_operator_in_task_group(self, dag_maker, test_client, session):
+    def test_mapped_operator_in_task_group(self, dag_maker, test_client, session) -> None:
         """
         Test that mapped operators within task groups are handled correctly.
         Specifically tests task_group_to_dict function with MappedOperator instances.
@@ -435,7 +435,7 @@ class TestStructureDataEndpoint:
         assert mapped_in_group["is_mapped"] is True
         assert mapped_in_group["operator"] == "PythonOperator"
 
-    def test_filter_creating_task_group_cycle(self, dag_maker, test_client, session):
+    def test_filter_creating_task_group_cycle(self, dag_maker, test_client, session) -> None:
         """Dropping ``g.guard`` makes ``g.second`` a root of ``g``, so ``g`` and ``bridge`` depend on each other."""
         with dag_maker(dag_id="filtered_task_group_cycle", serialized=True, session=session):
             with TaskGroup(group_id="g"):
@@ -457,7 +457,7 @@ class TestStructureDataEndpoint:
         assert [node["id"] for node in nodes] == ["bridge", "g"]
         assert [child["id"] for child in nodes[1]["children"]] == ["g.first", "g.second"]
 
-    def test_ui_colors_passed_through_to_graph(self, dag_maker, test_client, session):
+    def test_ui_colors_passed_through_to_graph(self, dag_maker, test_client, session) -> None:
         """Both raw hex colors and Chakra palette tokens reach the graph unchanged, for operators and groups."""
 
         class TokenOperator(EmptyOperator):
@@ -555,7 +555,7 @@ class TestStructureDataEndpoint:
         ],
     )
     @pytest.mark.usefixtures("make_dags")
-    def test_structure_with_depth(self, test_client, params, expected_task_ids, description):
+    def test_structure_with_depth(self, test_client, params, expected_task_ids, description) -> None:
         """Test that depth parameter limits the number of levels returned in various scenarios."""
         response = test_client.get("/structure/structure_data", params=params)
         assert response.status_code == 200

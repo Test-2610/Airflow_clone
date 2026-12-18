@@ -68,7 +68,7 @@ class TestDataformHook:
             )
 
     @mock.patch(DATAFORM_STRING.format("DataformHook.get_dataform_client"))
-    def test_create_compilation_result(self, mock_client):
+    def test_create_compilation_result(self, mock_client) -> None:
         self.hook.create_compilation_result(
             project_id=PROJECT_ID,
             region=REGION,
@@ -104,7 +104,7 @@ class TestDataformHook:
         )
 
     @mock.patch(DATAFORM_STRING.format("DataformHook.get_dataform_client"))
-    def test_create_workflow_invocation(self, mock_client):
+    def test_create_workflow_invocation(self, mock_client) -> None:
         self.hook.create_workflow_invocation(
             project_id=PROJECT_ID,
             region=REGION,
@@ -120,7 +120,7 @@ class TestDataformHook:
         )
 
     @mock.patch(DATAFORM_STRING.format("DataformHook.get_dataform_client"))
-    def test_get_workflow_invocation(self, mock_client):
+    def test_get_workflow_invocation(self, mock_client) -> None:
         self.hook.get_workflow_invocation(
             project_id=PROJECT_ID,
             region=REGION,
@@ -141,7 +141,7 @@ class TestDataformHook:
         )
 
     @mock.patch(DATAFORM_STRING.format("DataformHook.get_dataform_client"))
-    def test_query_workflow_invocation_actions(self, mock_client):
+    def test_query_workflow_invocation_actions(self, mock_client) -> None:
         self.hook.query_workflow_invocation_actions(
             project_id=PROJECT_ID,
             region=REGION,
@@ -163,7 +163,7 @@ class TestDataformHook:
 
     @mock.patch(DATAFORM_STRING.format("DataformHook.get_workflow_invocation"))
     @mock.patch(DATAFORM_STRING.format("DataformHook.get_dataform_client"))
-    def test_cancel_workflow_invocation(self, mock_client, mock_state):
+    def test_cancel_workflow_invocation(self, mock_client, mock_state) -> None:
         mock_state.return_value.state = WorkflowInvocation.State.RUNNING
         name = (
             f"projects/{PROJECT_ID}/locations/{REGION}/repositories/"
@@ -205,7 +205,7 @@ class TestDataformHook:
 
     @mock.patch(DATAFORM_STRING.format("DataformHook.get_workflow_invocation"))
     @mock.patch(DATAFORM_STRING.format("DataformHook.get_dataform_client"))
-    def test_cancel_workflow_invocation_is_not_called(self, mock_client, mock_state, caplog):
+    def test_cancel_workflow_invocation_is_not_called(self, mock_client, mock_state, caplog) -> None:
         mock_state.return_value.state = WorkflowInvocation.State.SUCCEEDED
         expected_log = (
             "Workflow is not active. Either the execution has already "
@@ -223,7 +223,7 @@ class TestDataformHook:
             assert expected_log in caplog.text
 
     @mock.patch(DATAFORM_STRING.format("DataformHook.get_dataform_client"))
-    def test_create_repository(self, mock_client):
+    def test_create_repository(self, mock_client) -> None:
         self.hook.create_repository(
             project_id=PROJECT_ID,
             region=REGION,
@@ -238,7 +238,7 @@ class TestDataformHook:
         )
 
     @mock.patch(DATAFORM_STRING.format("DataformHook.get_dataform_client"))
-    def test_create_workspace(self, mock_client):
+    def test_create_workspace(self, mock_client) -> None:
         self.hook.create_workspace(
             project_id=PROJECT_ID,
             region=REGION,
@@ -258,7 +258,7 @@ class TestDataformHook:
         )
 
     @mock.patch(DATAFORM_STRING.format("DataformHook.get_dataform_client"))
-    def test_delete_repository(self, mock_client):
+    def test_delete_repository(self, mock_client) -> None:
         force = True
         self.hook.delete_repository(
             project_id=PROJECT_ID,
@@ -279,7 +279,7 @@ class TestDataformHook:
         )
 
     @mock.patch(DATAFORM_STRING.format("DataformHook.get_dataform_client"))
-    def test_delete_workspace(self, mock_client):
+    def test_delete_workspace(self, mock_client) -> None:
         self.hook.delete_workspace(
             project_id=PROJECT_ID,
             region=REGION,
@@ -300,7 +300,7 @@ class TestDataformHook:
         )
 
     @mock.patch(DATAFORM_STRING.format("DataformHook.get_dataform_client"))
-    def test_write_file(self, mock_client):
+    def test_write_file(self, mock_client) -> None:
         self.hook.write_file(
             project_id=PROJECT_ID,
             region=REGION,
@@ -325,7 +325,7 @@ class TestDataformHook:
         )
 
     @mock.patch(DATAFORM_STRING.format("DataformHook.get_dataform_client"))
-    def test_make_directory(self, mock_client):
+    def test_make_directory(self, mock_client) -> None:
         self.hook.make_directory(
             project_id=PROJECT_ID,
             region=REGION,
@@ -348,7 +348,7 @@ class TestDataformHook:
         )
 
     @mock.patch(DATAFORM_STRING.format("DataformHook.get_dataform_client"))
-    def test_remove_directory(self, mock_client):
+    def test_remove_directory(self, mock_client) -> None:
         self.hook.remove_directory(
             project_id=PROJECT_ID,
             region=REGION,
@@ -371,7 +371,7 @@ class TestDataformHook:
         )
 
     @mock.patch(DATAFORM_STRING.format("DataformHook.get_dataform_client"))
-    def test_remove_file(self, mock_client):
+    def test_remove_file(self, mock_client) -> None:
         self.hook.remove_file(
             project_id=PROJECT_ID,
             region=REGION,
@@ -394,7 +394,7 @@ class TestDataformHook:
         )
 
     @mock.patch(DATAFORM_STRING.format("DataformHook.get_dataform_client"))
-    def test_install_npm_packages(self, mock_client):
+    def test_install_npm_packages(self, mock_client) -> None:
         self.hook.install_npm_packages(
             project_id=PROJECT_ID,
             region=REGION,

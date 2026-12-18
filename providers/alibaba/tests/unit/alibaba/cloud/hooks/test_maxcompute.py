@@ -54,7 +54,7 @@ class TestMaxComputeHook:
         ],
     )
     @mock.patch(MAXCOMPUTE_HOOK_MODULE.format("get_client"))
-    def test_run_sql(self, mock_get_client, priority, hints, expected_priority):
+    def test_run_sql(self, mock_get_client, priority, hints, expected_priority) -> None:
         mock_instance = mock.MagicMock()
         mock_client = mock.MagicMock()
         mock_client.run_sql.return_value = mock_instance
@@ -89,7 +89,7 @@ class TestMaxComputeHook:
         )
 
     @mock.patch(MAXCOMPUTE_HOOK_MODULE.format("get_client"))
-    def test_get_instance(self, mock_get_client):
+    def test_get_instance(self, mock_get_client) -> None:
         mock_client = mock.MagicMock()
         mock_client.exist_instance.return_value = True
         mock_instance = mock.MagicMock()
@@ -111,7 +111,7 @@ class TestMaxComputeHook:
         assert instance == mock_instance
 
     @mock.patch(MAXCOMPUTE_HOOK_MODULE.format("get_client"))
-    def test_stop_instance_success(self, mock_get_client):
+    def test_stop_instance_success(self, mock_get_client) -> None:
         mock_client = mock.MagicMock()
         mock_get_client.return_value = mock_client
         instance_id = "mock_instance_id"

@@ -42,7 +42,7 @@ class TestWorkerServeLogs:
             cls.parser = cli_parser.get_parser()
 
     @conf_vars({("core", "executor"): "CeleryExecutor"})
-    def test_serve_logs_on_worker_start(self):
+    def test_serve_logs_on_worker_start(self) -> None:
         with (
             mock.patch("airflow.providers.celery.cli.celery_command.Process") as mock_process,
             mock.patch("airflow.providers.celery.executors.celery_executor.app"),
@@ -62,7 +62,7 @@ class TestWorkerServeLogs:
             (False, ["serve_logs", "bundle_cleanup_main"]),
         ],
     )
-    def test_skip_serve_logs_on_worker_start(self, skip, expected):
+    def test_skip_serve_logs_on_worker_start(self, skip, expected) -> None:
         with (
             mock.patch("airflow.providers.celery.cli.celery_command.Process") as mock_popen,
             mock.patch("airflow.providers.celery.executors.celery_executor.app"),

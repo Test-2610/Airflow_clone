@@ -105,11 +105,11 @@ def _query(ts: SQLToolset, sql: str) -> dict:
 
 
 class TestSQLToolsetInit:
-    def test_id_includes_conn_id(self):
+    def test_id_includes_conn_id(self) -> None:
         ts = SQLToolset("my_pg")
         assert ts.id == "sql-my_pg"
 
-    def test_id_tells_hook_params_apart(self):
+    def test_id_tells_hook_params_apart(self) -> None:
         """Tool approval and durable replay compare ids, so another database is another toolset."""
         analytics = SQLToolset("my_pg", hook_params={"database": "ANALYTICS", "role": "analyst"})
         same = SQLToolset("my_pg", hook_params={"role": "analyst", "database": "ANALYTICS"})
@@ -130,23 +130,23 @@ class TestSQLToolsetInit:
             SQLToolset("my_pg", hook_params=hook_params)
 
     @pytest.mark.parametrize("value", [None, []], ids=["none", "empty-list"])
-    def test_falsy_allowed_tables_raises(self, value):
+    def test_falsy_allowed_tables_raises(self, value) -> None:
         """Only omitting the argument grants allow-all; no explicit value does."""
         with pytest.raises(ValueError, match="allowed_tables must name at least one table"):
             SQLToolset("my_pg", allowed_tables=value)
 
-    def test_omitted_allowed_tables_means_no_restriction(self):
+    def test_omitted_allowed_tables_means_no_restriction(self) -> None:
         ts = SQLToolset("my_pg")
         assert ts._allowed_tables is None
 
 
 class TestSQLToolsetGetTools:
-    def test_returns_four_tools(self):
+    def test_returns_four_tools(self) -> None:
         ts = SQLToolset("pg_default")
         tools = asyncio.run(ts.get_tools(ctx=MagicMock()))
         assert set(tools.keys()) == {"list_tables", "get_schema", "query", "check_query"}
 
-    def test_search_tables_is_registered_only_with_a_backend(self):
+    def test_search_tables_is_registered_only_with_a_backend(self) -> None:
         ts = SQLToolset("pg_default", search_backend=KeywordTableSearchBackend())
         tools = asyncio.run(ts.get_tools(ctx=MagicMock()))
         assert set(tools.keys()) == {"list_tables", "get_schema", "query", "check_query", "search_tables"}
@@ -155,7 +155,7 @@ class TestSQLToolsetGetTools:
         with pytest.raises(ValidationError):
             validator.validate_python({})
 
-    def test_tool_definitions_have_descriptions(self):
+    def test_tool_definitions_have_descriptions(self) -> None:
         ts = SQLToolset("pg_default")
         tools = asyncio.run(ts.get_tools(ctx=MagicMock()))
         for tool in tools.values():
@@ -170,7 +170,7 @@ class TestSQLToolsetGetTools:
             ("check_query", {"sql": "SELECT 1"}),
         ],
     )
-    def test_args_validator_enforces_required_keys(self, name, valid_args):
+    def test_args_validator_enforces_required_keys(self, name, valid_args) -> None:
         ts = SQLToolset("pg_default")
         tools = asyncio.run(ts.get_tools(ctx=MagicMock()))
         validator = tools[name].args_validator
@@ -182,7 +182,7 @@ class TestSQLToolsetGetTools:
     @pytest.mark.skipif(
         not _SUPPORTS_RETURN_SCHEMA, reason="pydantic-ai too old for ToolDefinition.return_schema"
     )
-    def test_tools_declare_string_return_schema(self):
+    def test_tools_declare_string_return_schema(self) -> None:
         # Every tool returns a JSON-encoded string, so code mode should see `-> str`.
         ts = SQLToolset("pg_default")
         tools = asyncio.run(ts.get_tools(ctx=MagicMock()))
@@ -191,21 +191,21 @@ class TestSQLToolsetGetTools:
 
 
 class TestSQLToolsetToolPrefix:
-    def test_prefix_is_joined_to_every_tool_name_with_an_underscore(self):
+    def test_prefix_is_joined_to_every_tool_name_with_an_underscore(self) -> None:
         ts = SQLToolset("pg_default", tool_prefix="pg")
         tools = asyncio.run(ts.get_tools(ctx=MagicMock()))
         assert set(tools.keys()) == {"pg_list_tables", "pg_get_schema", "pg_query", "pg_check_query"}
         assert all(name == tool.tool_def.name for name, tool in tools.items())
 
-    def test_prefix_is_part_of_the_toolset_id(self):
+    def test_prefix_is_part_of_the_toolset_id(self) -> None:
         assert SQLToolset("my_pg", tool_prefix="pg").id == "sql-my_pg-pg"
 
     @pytest.mark.parametrize("tool_prefix", ["my-db", "1abc", "has space"])
-    def test_prefix_must_be_identifier(self, tool_prefix):
+    def test_prefix_must_be_identifier(self, tool_prefix) -> None:
         with pytest.raises(ValueError, match="tool_prefix must be a valid Python identifier"):
             SQLToolset("my_pg", tool_prefix=tool_prefix)
 
-    def test_prefixed_tool_dispatches_to_the_unprefixed_implementation(self):
+    def test_prefixed_tool_dispatches_to_the_unprefixed_implementation(self) -> None:
         ts = SQLToolset("pg_default", tool_prefix="pg")
         ts._hook = _make_mock_db_hook(table_names=["users"])
 
@@ -217,7 +217,7 @@ class TestSQLToolsetToolPrefix:
 
         assert json.loads(result) == ["users"]
 
-    def test_unprefixed_name_is_unknown_when_a_prefix_is_set(self):
+    def test_unprefixed_name_is_unknown_when_a_prefix_is_set(self) -> None:
         ts = SQLToolset("pg_default", tool_prefix="pg")
 
         with pytest.raises(ValueError, match="Unknown tool: 'list_tables'"):
@@ -235,27 +235,27 @@ def _call_prefixed(ts: SQLToolset, name: str, args: dict):
 
 
 class TestSQLToolsetNameConflictHint:
-    def test_hint_points_to_tool_prefix(self):
+    def test_hint_points_to_tool_prefix(self) -> None:
         assert "tool_prefix" in SQLToolset("pg_default").tool_name_conflict_hint
 
 
 class TestSQLToolsetToolPrefixModelFacingText:
     """Text shown to the model names this toolset's own tools, not the bare base names."""
 
-    def test_get_schema_description_names_the_prefixed_tool(self):
+    def test_get_schema_description_names_the_prefixed_tool(self) -> None:
         tools = asyncio.run(SQLToolset("pg_default", tool_prefix="pg").get_tools(ctx=MagicMock()))
         description = tools["pg_get_schema"].tool_def.description
         assert "Call pg_get_schema again" in description
 
-    def test_get_schema_description_names_the_table_comment_key(self):
+    def test_get_schema_description_names_the_table_comment_key(self) -> None:
         tools = asyncio.run(SQLToolset("pg_default").get_tools(ctx=MagicMock()))
         assert "`table_comment`" in tools["get_schema"].tool_def.description
 
-    def test_get_schema_description_without_prefix_is_unchanged(self):
+    def test_get_schema_description_without_prefix_is_unchanged(self) -> None:
         tools = asyncio.run(SQLToolset("pg_default").get_tools(ctx=MagicMock()))
         assert "Call get_schema again" in tools["get_schema"].tool_def.description
 
-    def test_tool_failure_retry_names_the_prefixed_tools(self):
+    def test_tool_failure_retry_names_the_prefixed_tools(self) -> None:
         ts = SQLToolset("pg_default", tool_prefix="pg")
         ts._hook = _make_mock_db_hook()
         ts._hook.run.side_effect = RuntimeError("boom")
@@ -273,7 +273,7 @@ class TestSQLToolsetToolPrefixModelFacingText:
         ],
         ids=["unverifiable_source", "disallowed_table"],
     )
-    def test_allowed_tables_refusal_names_the_prefixed_tool(self, sql, expected):
+    def test_allowed_tables_refusal_names_the_prefixed_tool(self, sql, expected) -> None:
         ts = SQLToolset("pg_default", allowed_tables=["orders"], tool_prefix="pg")
         ts._hook = _make_mock_db_hook()
         ts._hook.dialect_name = "postgresql"
@@ -299,7 +299,7 @@ class TestSQLToolsetToolPrefixModelFacingText:
         ],
         ids=["no_columns_match", "summary"],
     )
-    def test_get_schema_hint_names_the_prefixed_tool(self, table_schema, args, expected):
+    def test_get_schema_hint_names_the_prefixed_tool(self, table_schema, args, expected) -> None:
         ts = SQLToolset("pg_default", tool_prefix="pg")
         ts._hook = _make_mock_db_hook(table_schema=table_schema)
 
@@ -309,7 +309,7 @@ class TestSQLToolsetToolPrefixModelFacingText:
 
 
 class TestSQLToolsetListTables:
-    def test_returns_all_tables(self):
+    def test_returns_all_tables(self) -> None:
         ts = SQLToolset("pg_default")
         mock_hook = _make_mock_db_hook(table_names=["users", "orders", "products"])
         ts._hook = mock_hook
@@ -318,7 +318,7 @@ class TestSQLToolsetListTables:
         tables = json.loads(result)
         assert tables == ["users", "orders", "products"]
 
-    def test_filters_by_allowed_tables(self):
+    def test_filters_by_allowed_tables(self) -> None:
         ts = SQLToolset("pg_default", allowed_tables=["orders"])
         mock_hook = _make_mock_db_hook(table_names=["users", "orders", "products"])
         ts._hook = mock_hook
@@ -329,7 +329,7 @@ class TestSQLToolsetListTables:
 
 
 class TestSQLToolsetGetSchema:
-    def test_returns_column_info(self):
+    def test_returns_column_info(self) -> None:
         ts = SQLToolset("pg_default")
         mock_hook = _make_mock_db_hook()
         ts._hook = mock_hook
@@ -344,7 +344,7 @@ class TestSQLToolsetGetSchema:
         }
         mock_hook.get_table_columns_with_comments.assert_called_once_with("users", schema=None)
 
-    def test_name_contains_filters_the_columns(self):
+    def test_name_contains_filters_the_columns(self) -> None:
         """``name_contains`` threads from the tool call through to the bounded result."""
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook(
@@ -368,7 +368,7 @@ class TestSQLToolsetGetSchema:
         assert data["total_columns"] == 2
 
     @patch("airflow.providers.common.ai.toolsets.sql.build_schema_result", return_value="{}")
-    def test_get_schema_forwards_the_toolsets_bounds(self, mock_build):
+    def test_get_schema_forwards_the_toolsets_bounds(self, mock_build) -> None:
         """The toolset's own max_columns/max_result_bytes reach build_schema_result, not defaults."""
         ts = SQLToolset("pg_default", max_columns=7, max_result_bytes=123)
         ts._hook = _make_mock_db_hook()
@@ -386,7 +386,7 @@ class TestSQLToolsetGetSchema:
         assert kwargs["max_result_bytes"] == 123
         assert kwargs["name_contains"] == "id"
 
-    def test_blocks_table_not_in_allowed_list(self):
+    def test_blocks_table_not_in_allowed_list(self) -> None:
         """The allow-list guard fires before any introspection or filtering."""
         ts = SQLToolset("pg_default", allowed_tables=["orders"])
         ts._hook = _make_mock_db_hook()
@@ -405,7 +405,7 @@ class TestSQLToolsetGetSchema:
         # The guard must short-circuit before touching the database.
         ts._hook.get_table_columns_with_comments.assert_not_called()
 
-    def test_introspection_error_raises_model_retry(self):
+    def test_introspection_error_raises_model_retry(self) -> None:
         """A failure while reading a table's schema is returned to the agent as a retry."""
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook()
@@ -419,7 +419,7 @@ class TestSQLToolsetGetSchema:
 
 
 class TestSQLToolsetQuery:
-    def test_returns_rows_columnar(self):
+    def test_returns_rows_columnar(self) -> None:
         """Column names are named once, not repeated per row -- on a wide table the
         repeated names, not the values, dominate the payload."""
         ts = SQLToolset("pg_default")
@@ -434,7 +434,7 @@ class TestSQLToolsetQuery:
         assert data["row_count"] == 2
         assert "truncated" not in data
 
-    def test_duplicate_column_names_are_preserved(self):
+    def test_duplicate_column_names_are_preserved(self) -> None:
         """A dict per row silently dropped one of two same-named columns; positional
         rows keep both."""
         ts = SQLToolset("pg_default")
@@ -444,7 +444,7 @@ class TestSQLToolsetQuery:
         assert data["columns"] == ["id", "id"]
         assert data["rows"] == [[1, 2]]
 
-    def test_truncates_at_max_rows(self):
+    def test_truncates_at_max_rows(self) -> None:
         ts = SQLToolset("pg_default", max_rows=1)
         ts._hook = _make_mock_db_hook(
             records=[(1, "Alice"), (2, "Bob"), (3, "Charlie")],
@@ -457,7 +457,7 @@ class TestSQLToolsetQuery:
         assert data["truncated"] is True
         assert data["truncated_by"] == "max_rows"
 
-    def test_fetches_only_one_row_beyond_max_rows(self):
+    def test_fetches_only_one_row_beyond_max_rows(self) -> None:
         """The rows past the cap are never pulled out of the cursor. Fetching them all
         and then slicing pays the full transfer cost for data the agent never sees."""
         cursor = _FakeCursor([(i, "x") for i in range(1000)], [("id",), ("name",)], -1)
@@ -470,7 +470,7 @@ class TestSQLToolsetQuery:
         # there are more), so 997 were never transferred.
         assert len(cursor._remaining) == 997
 
-    def test_reports_total_rows_when_the_driver_provides_one(self):
+    def test_reports_total_rows_when_the_driver_provides_one(self) -> None:
         ts = SQLToolset("pg_default", max_rows=1)
         ts._hook = _make_mock_db_hook(
             records=[(1, "Alice"), (2, "Bob")],
@@ -480,7 +480,7 @@ class TestSQLToolsetQuery:
 
         assert _query(ts, "SELECT id, name FROM users")["total_rows"] == 4_200_000
 
-    def test_omits_total_rows_when_the_driver_counts_rows_fetched_so_far(self):
+    def test_omits_total_rows_when_the_driver_counts_rows_fetched_so_far(self) -> None:
         """python-oracledb documents rowcount for SELECT as rows fetched *so far*, so
         after a capped fetch it equals the cap, not the query total. Reporting it would
         tell an agent it saw 50 of 51 rows when the table holds millions."""
@@ -497,7 +497,7 @@ class TestSQLToolsetQuery:
         assert data["truncated"] is True
         assert "total_rows" not in data
 
-    def test_omits_total_rows_when_the_driver_has_none(self):
+    def test_omits_total_rows_when_the_driver_has_none(self) -> None:
         """SQLite and several warehouse drivers report -1 for a SELECT. Absent beats
         inventing a count the agent would treat as authoritative."""
         ts = SQLToolset("pg_default")
@@ -505,7 +505,7 @@ class TestSQLToolsetQuery:
 
         assert "total_rows" not in _query(ts, "SELECT id, name FROM users")
 
-    def test_wide_rows_are_capped_by_byte_budget_before_max_rows(self):
+    def test_wide_rows_are_capped_by_byte_budget_before_max_rows(self) -> None:
         """max_rows says nothing about size. A handful of very wide rows must still be
         bounded, or the result dominates the context for the rest of the run."""
         ts = SQLToolset("pg_default", max_rows=50, max_result_bytes=16_384)
@@ -521,7 +521,7 @@ class TestSQLToolsetQuery:
         assert data["truncated"] is True
         assert data["truncated_by"] == "max_result_bytes"
 
-    def test_row_too_wide_to_fit_tells_the_agent_to_narrow_the_projection(self):
+    def test_row_too_wide_to_fit_tells_the_agent_to_narrow_the_projection(self) -> None:
         ts = SQLToolset("pg_default", max_result_bytes=200)
         ts._hook = _make_mock_db_hook(records=[("x" * 500,)], last_description=[("blob",)])
 
@@ -530,7 +530,7 @@ class TestSQLToolsetQuery:
         assert data["truncated_by"] == "max_result_bytes"
         assert "max_result_bytes" in data["hint"]
 
-    def test_column_names_alone_over_budget_report_the_shape_instead(self):
+    def test_column_names_alone_over_budget_report_the_shape_instead(self) -> None:
         """When even the header does not fit, returning it would spend the whole budget
         on column names and leave no room for data."""
         ts = SQLToolset("pg_default", max_result_bytes=256)
@@ -545,14 +545,14 @@ class TestSQLToolsetQuery:
         assert data["rows"] == []
         assert "3000 columns" in data["hint"]
 
-    def test_no_rows_matched(self):
+    def test_no_rows_matched(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook(records=[], last_description=[("id",), ("name",)])
 
         data = _query(ts, "SELECT id, name FROM users WHERE 1=0")
         assert data == {"columns": ["id", "name"], "rows": [], "row_count": 0}
 
-    def test_statement_returning_no_result_set(self):
+    def test_statement_returning_no_result_set(self) -> None:
         """A DBAPI cursor reports description=None for DDL and for DML without
         RETURNING; that is not an error, just no rows."""
         ts = SQLToolset("pg_default", allow_writes=True)
@@ -586,7 +586,7 @@ class TestSQLToolsetQuery:
         # A full fetch left nothing behind, so the count is exact and worth reporting.
         assert data["total_rows"] == 10
 
-    def test_cursor_that_can_neither_describe_nor_fetch_is_an_error(self):
+    def test_cursor_that_can_neither_describe_nor_fetch_is_an_error(self) -> None:
         """Returning an empty result would read to the agent as 'the table is empty'."""
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook()
@@ -595,7 +595,7 @@ class TestSQLToolsetQuery:
         with pytest.raises(ModelRetry, match="DBAPI 2.0"):
             _query(ts, "SELECT id FROM users")
 
-    def test_trailing_semicolon_is_stripped(self):
+    def test_trailing_semicolon_is_stripped(self) -> None:
         """get_records did this for the hooks that override it -- Trino rejects a
         trailing semicolon -- so fetching through run() has to keep doing it."""
         ts = SQLToolset("pg_default")
@@ -604,7 +604,7 @@ class TestSQLToolsetQuery:
         _query(ts, "SELECT id FROM users;")
         _assert_executed(ts._hook, "SELECT id FROM users")
 
-    def test_unsafe_sql_raises_model_retry(self):
+    def test_unsafe_sql_raises_model_retry(self) -> None:
         """An unsafe statement is surfaced to the agent as a retry so it can switch to a SELECT."""
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook()
@@ -613,7 +613,7 @@ class TestSQLToolsetQuery:
             asyncio.run(ts.call_tool("query", {"sql": "DROP TABLE users"}, ctx=MagicMock(), tool=MagicMock()))
         assert "not allowed" in exc_info.value.message
 
-    def test_allows_writes_when_enabled(self):
+    def test_allows_writes_when_enabled(self) -> None:
         ts = SQLToolset("pg_default", allow_writes=True)
         ts._hook = _make_mock_db_hook(
             records=[(1,)],
@@ -637,7 +637,7 @@ class TestSQLToolsetQuery:
             RuntimeError("type mismatch"),
         ],
     )
-    def test_query_error_is_returned_to_agent_as_model_retry(self, error):
+    def test_query_error_is_returned_to_agent_as_model_retry(self, error) -> None:
         """Any error once connected, whatever its type, is handed back to the agent as a retry with
         the database's own message; pydantic-ai's max_retries bounds the loop."""
         ts = SQLToolset("pg_default")
@@ -677,7 +677,7 @@ class TestSQLToolsetQuery:
         assert 'password "***" rejected' in exc_info.value.message
 
     @pytest.mark.enable_redact
-    def test_a_row_carrying_the_connection_password_reaches_the_model_masked(self, registered_secret):
+    def test_a_row_carrying_the_connection_password_reaches_the_model_masked(self, registered_secret) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook(records=[(1, f"dsn=postgres://app:{registered_secret}@db")])
 
@@ -699,7 +699,7 @@ class TestSQLToolsetCheckQuery:
         ("allow_writes", "expected_valid"),
         [(False, False), (True, True)],
     )
-    def test_write_statement_validity_follows_allow_writes(self, allow_writes, expected_valid):
+    def test_write_statement_validity_follows_allow_writes(self, allow_writes, expected_valid) -> None:
         ts = SQLToolset("pg_default", allow_writes=allow_writes)
         ts._hook = _make_mock_db_hook()
 
@@ -713,13 +713,13 @@ class TestSQLToolsetCheckQuery:
         )
         assert json.loads(result)["valid"] is expected_valid
 
-    def test_write_to_allowed_table_is_valid(self):
+    def test_write_to_allowed_table_is_valid(self) -> None:
         ts = SQLToolset("pg_default", allowed_tables=["orders"], allow_writes=True)
         ts._hook = _make_mock_db_hook()
 
         assert _run_check(ts, "INSERT INTO orders (id) VALUES (1)")["valid"] is True
 
-    def test_write_to_disallowed_table_is_invalid_and_names_the_table(self):
+    def test_write_to_disallowed_table_is_invalid_and_names_the_table(self) -> None:
         ts = SQLToolset("pg_default", allowed_tables=["orders"], allow_writes=True)
         ts._hook = _make_mock_db_hook()
 
@@ -728,7 +728,7 @@ class TestSQLToolsetCheckQuery:
         assert data["valid"] is False
         assert "secret_salaries" in data["error"]
 
-    def test_malformed_write_is_invalid_for_check_query_but_still_reaches_the_hook_for_query(self):
+    def test_malformed_write_is_invalid_for_check_query_but_still_reaches_the_hook_for_query(self) -> None:
         """check_query syntax-checks writes; query without an allow-list leaves them unparsed."""
         sql = "INSERT INTO users VALUES ("
         ts = SQLToolset("pg_default", allow_writes=True)
@@ -757,7 +757,7 @@ class TestSQLToolsetCheckQuery:
         )
         assert json.loads(result)["valid"] is expected_valid
 
-    def test_valid_select(self):
+    def test_valid_select(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook()
 
@@ -767,7 +767,7 @@ class TestSQLToolsetCheckQuery:
         data = json.loads(result)
         assert data["valid"] is True
 
-    def test_invalid_sql(self):
+    def test_invalid_sql(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook()
 
@@ -779,7 +779,7 @@ class TestSQLToolsetCheckQuery:
         assert "error" in data
 
     @pytest.mark.enable_redact
-    def test_an_error_carrying_a_secret_that_json_escapes_is_masked(self, register_secret):
+    def test_an_error_carrying_a_secret_that_json_escapes_is_masked(self, register_secret) -> None:
         secret = register_secret('db-pa"ss-91c3')
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook()
@@ -795,7 +795,7 @@ class TestSQLToolsetCheckQuery:
 
 class TestSQLToolsetHookResolution:
     @patch("airflow.providers.common.ai.toolsets.sql.BaseHook", autospec=True)
-    def test_lazy_resolves_db_hook(self, mock_base_hook):
+    def test_lazy_resolves_db_hook(self, mock_base_hook) -> None:
         mock_hook = MagicMock(spec=DbApiHook)
         mock_conn = MagicMock(spec=["get_hook"])
         mock_conn.get_hook.return_value = mock_hook
@@ -808,7 +808,7 @@ class TestSQLToolsetHookResolution:
         mock_base_hook.get_connection.assert_called_once_with("pg_default")
 
     @patch("airflow.providers.common.ai.toolsets.sql.BaseHook", autospec=True)
-    def test_raises_for_non_dbapi_hook(self, mock_base_hook):
+    def test_raises_for_non_dbapi_hook(self, mock_base_hook) -> None:
         mock_conn = MagicMock(spec=["get_hook"])
         mock_conn.get_hook.return_value = MagicMock()  # Not a DbApiHook
         mock_base_hook.get_connection.return_value = mock_conn
@@ -819,7 +819,7 @@ class TestSQLToolsetHookResolution:
             ts._get_db_hook()
 
     @patch("airflow.providers.common.ai.toolsets.sql.BaseHook", autospec=True)
-    def test_caches_hook_after_first_resolution(self, mock_base_hook):
+    def test_caches_hook_after_first_resolution(self, mock_base_hook) -> None:
         mock_hook = MagicMock(spec=DbApiHook)
         mock_conn = MagicMock(spec=["get_hook"])
         mock_conn.get_hook.return_value = mock_hook
@@ -834,7 +834,7 @@ class TestSQLToolsetHookResolution:
 
     @pytest.mark.parametrize("hook_params", [None, {"database": "ANALYTICS"}], ids=["default", "override"])
     @patch("airflow.providers.common.ai.toolsets.sql.BaseHook", autospec=True)
-    def test_builds_the_hook_with_hook_params(self, mock_base_hook, hook_params):
+    def test_builds_the_hook_with_hook_params(self, mock_base_hook, hook_params) -> None:
         mock_conn = MagicMock(spec=["get_hook"])
         mock_conn.get_hook.return_value = MagicMock(spec=DbApiHook)
         mock_base_hook.get_connection.return_value = mock_conn
@@ -888,7 +888,7 @@ class TestSQLToolsetConnectionFailures:
             ("get_schema", {"table_name": "orders"}),
         ],
     )
-    def test_raises_when_the_database_cannot_be_opened(self, tmp_path, name, tool_args):
+    def test_raises_when_the_database_cannot_be_opened(self, tmp_path, name, tool_args) -> None:
         ts = SQLToolset("warehouse")
 
         with (
@@ -899,7 +899,7 @@ class TestSQLToolsetConnectionFailures:
         ):
             _call(ts, name, tool_args)
 
-    def test_query_naming_a_missing_column_goes_back_to_the_model(self, tmp_path):
+    def test_query_naming_a_missing_column_goes_back_to_the_model(self, tmp_path) -> None:
         """SQLite raises OperationalError for this too, so the exception class cannot decide it."""
         path = tmp_path / "warehouse.db"
         create_orders_table(path)
@@ -928,7 +928,7 @@ class TestSQLToolsetConnectionFailures:
         with pytest.raises(expected, match="disk I/O error"):
             _call(ts, "list_tables", {})
 
-    def test_a_connection_that_is_not_defined_raises(self, tmp_path):
+    def test_a_connection_that_is_not_defined_raises(self, tmp_path) -> None:
         ts = SQLToolset("missing")
 
         with (
@@ -943,7 +943,7 @@ class TestSQLToolsetConnectionFailures:
     @pytest.mark.parametrize(
         ("name", "tool_args"), [("list_tables", {}), ("get_schema", {"table_name": "orders"})]
     )
-    def test_introspection_raises_when_sqlalchemy_cannot_be_set_up(self, tmp_path, name, tool_args):
+    def test_introspection_raises_when_sqlalchemy_cannot_be_set_up(self, tmp_path, name, tool_args) -> None:
         """A failure before any connect, such as a dialect SQLAlchemy cannot load, is no SQL error either."""
         create_orders_table(tmp_path / "warehouse.db")
         ts = SQLToolset("warehouse")
@@ -963,7 +963,7 @@ class TestSQLToolsetConnectionFailures:
             ("get_schema", {"table_name": "orders"}),
         ],
     )
-    def test_raises_when_building_the_uri_fails(self, tmp_path, name, tool_args):
+    def test_raises_when_building_the_uri_fails(self, tmp_path, name, tool_args) -> None:
         """Some hooks fetch credentials to build their URI, before any statement is sent."""
         create_orders_table(tmp_path / "warehouse.db")
         ts = SQLToolset("warehouse")
@@ -1015,7 +1015,7 @@ class TestSQLToolsetComments:
     def _list_tables(ts: SQLToolset):
         return json.loads(asyncio.run(ts.call_tool("list_tables", {}, ctx=MagicMock(), tool=MagicMock())))
 
-    def test_get_schema_returns_table_and_column_comments(self):
+    def test_get_schema_returns_table_and_column_comments(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook(
             table_schema=[
@@ -1035,7 +1035,7 @@ class TestSQLToolsetComments:
         }
         ts._hook.get_table_comment.assert_called_once_with("users", schema=None)
 
-    def test_get_schema_truncates_long_comments(self):
+    def test_get_schema_truncates_long_comments(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook(table_schema=[{"name": "id", "type": "INTEGER", "comment": "c" * 500}])
         ts._hook.get_table_comment.return_value = "t" * 500
@@ -1048,7 +1048,7 @@ class TestSQLToolsetComments:
     @pytest.mark.parametrize(
         "entry_point", ["get-schema-column", "get-schema-table", "list-tables", "search-tables"]
     )
-    def test_a_secret_crossing_the_comment_cut_is_masked(self, entry_point, registered_secret):
+    def test_a_secret_crossing_the_comment_cut_is_masked(self, entry_point, registered_secret) -> None:
         comment = "x" * 190 + registered_secret + "y" * 50
         ts = SQLToolset("pg_default", include_table_comments=True, search_backend=KeywordTableSearchBackend())
         ts._hook = _make_mock_db_hook(
@@ -1073,14 +1073,14 @@ class TestSQLToolsetComments:
 
         assert actual == "x" * 190 + "***" + "y" * 6 + "\u2026"
 
-    def test_get_schema_survives_table_comment_failure(self):
+    def test_get_schema_survives_table_comment_failure(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook()
         ts._hook.get_table_comment.side_effect = Exception("permission denied")
 
         assert self._get_schema(ts)["column_count"] == 2
 
-    def test_column_comments_are_dropped_before_the_columns(self):
+    def test_column_comments_are_dropped_before_the_columns(self) -> None:
         """Columns that fit on their own are returned in full, without comments, once comments overflow."""
         columns = [{"name": f"c{i}", "type": "INTEGER"} for i in range(10)]
         with_comments = [{**col, "comment": "x" * 200} for col in columns]
@@ -1099,14 +1099,14 @@ class TestSQLToolsetComments:
         assert data["comments_omitted"] is True
         assert "name_contains" in data["hint"]
 
-    def test_list_tables_default_shape_ignores_comments(self):
+    def test_list_tables_default_shape_ignores_comments(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook(table_names=["users", "orders"])
 
         assert self._list_tables(ts) == ["users", "orders"]
         ts._hook.inspector.get_multi_table_comment.assert_not_called()
 
-    def test_list_tables_with_comments_returns_name_and_comment(self):
+    def test_list_tables_with_comments_returns_name_and_comment(self) -> None:
         ts = SQLToolset("pg_default", include_table_comments=True, schema="public")
         ts._hook = _make_mock_db_hook(table_names=["users", "orders"])
         ts._hook.inspector.get_multi_table_comment.return_value = {
@@ -1120,7 +1120,7 @@ class TestSQLToolsetComments:
         ]
         ts._hook.inspector.get_multi_table_comment.assert_called_once_with(schema="public", filter_names=None)
 
-    def test_list_tables_with_comments_filters_and_qualifies(self):
+    def test_list_tables_with_comments_filters_and_qualifies(self) -> None:
         ts = SQLToolset("sf", allowed_tables=["S1.A"], include_table_comments=True)
         hook = _make_mock_db_hook(table_names=["A", "B"])
         hook.inspector.get_multi_table_comment.return_value = {
@@ -1131,7 +1131,7 @@ class TestSQLToolsetComments:
 
         assert self._list_tables(ts) == [{"name": "S1.A", "comment": "table a"}]
 
-    def test_list_tables_omits_comments_when_inspector_cannot_read_them_in_bulk(self):
+    def test_list_tables_omits_comments_when_inspector_cannot_read_them_in_bulk(self) -> None:
         """SQLAlchemy 1.4's Inspector has no get_multi_table_comment."""
         ts = SQLToolset("pg_default", include_table_comments=True)
         ts._hook = _make_mock_db_hook()
@@ -1140,7 +1140,7 @@ class TestSQLToolsetComments:
 
         assert self._list_tables(ts) == [{"name": "users"}]
 
-    def test_list_tables_with_comments_degrades_when_dialect_cannot_report(self):
+    def test_list_tables_with_comments_degrades_when_dialect_cannot_report(self) -> None:
         ts = SQLToolset("pg_default", include_table_comments=True)
         ts._hook = _make_mock_db_hook(table_names=["users"])
         ts._hook.inspector.get_multi_table_comment.side_effect = NotImplementedError
@@ -1184,7 +1184,7 @@ class TestSQLToolsetComments:
         "tool",
         [pytest.param("list_tables", id="list-tables"), pytest.param("search_tables", id="search-tables")],
     )
-    def test_comment_read_failure_leaves_tables_without_comments(self, tool):
+    def test_comment_read_failure_leaves_tables_without_comments(self, tool) -> None:
         ts = SQLToolset("pg_default", include_table_comments=True, search_backend=KeywordTableSearchBackend())
         ts._hook = _make_mock_db_hook(table_names=["users"])
         ts._hook.inspector.get_multi_table_comment.side_effect = OperationalError(
@@ -1200,7 +1200,7 @@ class TestSQLToolsetComments:
         "tool",
         [pytest.param("list_tables", id="list-tables"), pytest.param("search_tables", id="search-tables")],
     )
-    def test_comment_read_on_lost_connection_raises_and_is_not_cached(self, tool):
+    def test_comment_read_on_lost_connection_raises_and_is_not_cached(self, tool) -> None:
         ts = SQLToolset("pg_default", include_table_comments=True, search_backend=KeywordTableSearchBackend())
         ts._hook = _make_mock_db_hook(table_names=["users"])
         ts._hook.inspector.get_multi_table_comment.side_effect = OperationalError(
@@ -1246,7 +1246,7 @@ class TestSQLToolsetSearchTables:
         return json.loads(asyncio.run(ts.call_tool(name, args or {}, ctx=MagicMock(), tool=MagicMock())))
 
     @pytest.mark.enable_redact
-    def test_backend_receives_full_masked_comments(self, registered_secret):
+    def test_backend_receives_full_masked_comments(self, registered_secret) -> None:
         backend = _CatalogRecordingBackend()
         ts = SQLToolset("pg_default", search_backend=backend)
         ts._hook = _make_mock_db_hook(table_names=["users"])
@@ -1258,7 +1258,7 @@ class TestSQLToolsetSearchTables:
 
         assert backend.catalogs == [[("users", "x" * 190 + "***" + "y" * 50)]]
 
-    def test_default_backend_matches_words_past_the_output_cut(self):
+    def test_default_backend_matches_words_past_the_output_cut(self) -> None:
         ts = SQLToolset("pg_default", search_backend=KeywordTableSearchBackend())
         ts._hook = _make_mock_db_hook(table_names=["ledger"])
         ts._hook.inspector.get_multi_table_comment.return_value = {
@@ -1269,7 +1269,7 @@ class TestSQLToolsetSearchTables:
 
         assert result == {"tables": [{"name": "ledger", "comment": "a" * 199 + "\u2026"}]}
 
-    def test_results_outside_allowed_tables_are_filtered(self):
+    def test_results_outside_allowed_tables_are_filtered(self) -> None:
         """A backend that knows about more tables than the agent may use cannot widen access."""
         backend = _FakeSearchBackend([("secrets", "passwords"), ("orders", "Orders"), ("users", None)])
         ts = SQLToolset("pg_default", allowed_tables=["orders", "users"], search_backend=backend)
@@ -1278,7 +1278,7 @@ class TestSQLToolsetSearchTables:
 
         assert result == {"tables": [{"name": "orders", "comment": "Orders"}, {"name": "users"}]}
 
-    def test_qualified_results_are_matched_against_qualified_allowed_tables(self):
+    def test_qualified_results_are_matched_against_qualified_allowed_tables(self) -> None:
         backend = _FakeSearchBackend([("S1.A", None), ("S2.A", None), ("A", None)])
         ts = SQLToolset("sf", allowed_tables=["S1.A"], search_backend=backend)
 
@@ -1294,7 +1294,7 @@ class TestSQLToolsetSearchTables:
             pytest.param(0, 1, id="zero-is-floored-not-defaulted"),
         ],
     )
-    def test_limit_is_bounded(self, requested, expected_limit):
+    def test_limit_is_bounded(self, requested, expected_limit) -> None:
         backend = _FakeSearchBackend([])
         ts = SQLToolset("pg_default", search_backend=backend)
         args = {"query": "x"} if requested is None else {"query": "x", "limit": requested}
@@ -1303,7 +1303,7 @@ class TestSQLToolsetSearchTables:
 
         assert backend.limits == [expected_limit]
 
-    def test_results_are_cut_to_limit_after_filtering(self):
+    def test_results_are_cut_to_limit_after_filtering(self) -> None:
         backend = _FakeSearchBackend([("secret", None), ("a", None), ("b", None), ("c", None)])
         ts = SQLToolset("pg_default", allowed_tables=["a", "b", "c"], search_backend=backend)
 
@@ -1311,7 +1311,7 @@ class TestSQLToolsetSearchTables:
 
         assert [t["name"] for t in result["tables"]] == ["a", "b"]
 
-    def test_result_comments_are_truncated(self):
+    def test_result_comments_are_truncated(self) -> None:
         backend = _FakeSearchBackend([("orders", "c" * 500)])
         ts = SQLToolset("pg_default", search_backend=backend)
 
@@ -1320,7 +1320,7 @@ class TestSQLToolsetSearchTables:
         assert result["tables"][0]["comment"] == "c" * 199 + "\u2026"
 
     @pytest.mark.enable_redact
-    def test_custom_backend_comment_with_a_secret_crossing_the_cut_is_masked(self, registered_secret):
+    def test_custom_backend_comment_with_a_secret_crossing_the_cut_is_masked(self, registered_secret) -> None:
         backend = _FakeSearchBackend([("users", "x" * 190 + registered_secret + "y" * 50)])
         ts = SQLToolset("pg_default", search_backend=backend)
 
@@ -1328,7 +1328,7 @@ class TestSQLToolsetSearchTables:
 
         assert result["tables"][0]["comment"] == "x" * 190 + "***" + "y" * 6 + "\u2026"
 
-    def test_default_backend_introspects_once_with_the_toolsets_hook(self):
+    def test_default_backend_introspects_once_with_the_toolsets_hook(self) -> None:
         ts = SQLToolset(
             "pg_default", allowed_tables=["users", "orders"], search_backend=KeywordTableSearchBackend()
         )
@@ -1349,7 +1349,7 @@ class TestSQLToolsetSearchTables:
             schema=None, filter_names=["users", "orders"]
         )
 
-    def test_degraded_catalog_is_cached(self):
+    def test_degraded_catalog_is_cached(self) -> None:
         ts = SQLToolset("pg_default", include_table_comments=True, search_backend=KeywordTableSearchBackend())
         ts._hook = _make_mock_db_hook(table_names=["users"])
         ts._hook.inspector.get_multi_table_comment.side_effect = OperationalError(
@@ -1361,7 +1361,7 @@ class TestSQLToolsetSearchTables:
 
         assert ts._hook.inspector.get_multi_table_comment.call_count == 1
 
-    def test_search_omits_comments_when_inspector_cannot_read_them_in_bulk(self):
+    def test_search_omits_comments_when_inspector_cannot_read_them_in_bulk(self) -> None:
         """SQLAlchemy 1.4's Inspector has no get_multi_table_comment."""
         ts = SQLToolset("pg_default", search_backend=KeywordTableSearchBackend())
         ts._hook = _make_mock_db_hook()
@@ -1370,7 +1370,7 @@ class TestSQLToolsetSearchTables:
 
         assert self._call(ts, "search_tables", {"query": "users"}) == {"tables": [{"name": "users"}]}
 
-    def test_calling_search_tables_without_a_backend_is_unknown(self):
+    def test_calling_search_tables_without_a_backend_is_unknown(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook()
 
@@ -1384,7 +1384,7 @@ class TestSQLToolsetSearchTables:
             pytest.param(_FakeSearchBackend([]), True, id="with-backend"),
         ],
     )
-    def test_error_hint_points_at_search_tables_only_when_registered(self, backend, mentioned):
+    def test_error_hint_points_at_search_tables_only_when_registered(self, backend, mentioned) -> None:
         ts = SQLToolset("pg_default", search_backend=backend)
         ts._hook = _make_mock_db_hook()
         ts._hook.inspector.get_table_names.side_effect = Exception("boom")
@@ -1398,7 +1398,7 @@ class TestSQLToolsetSearchTables:
         ("table_count", "listed"),
         [pytest.param(3, True, id="at-threshold"), pytest.param(4, False, id="over-threshold")],
     )
-    def test_list_tables_stops_listing_over_max_listed_tables(self, table_count, listed):
+    def test_list_tables_stops_listing_over_max_listed_tables(self, table_count, listed) -> None:
         names = [f"t{i}" for i in range(table_count)]
         ts = SQLToolset("pg_default", search_backend=_FakeSearchBackend([]), max_listed_tables=3)
         ts._hook = _make_mock_db_hook(table_names=names)
@@ -1411,7 +1411,7 @@ class TestSQLToolsetSearchTables:
             assert result["table_count"] == table_count
             assert "search_tables" in result["hint"]
 
-    def test_list_tables_has_no_limit_without_a_backend(self):
+    def test_list_tables_has_no_limit_without_a_backend(self) -> None:
         names = [f"t{i}" for i in range(150)]
         ts = SQLToolset("pg_default", max_listed_tables=3)
         ts._hook = _make_mock_db_hook(table_names=names)
@@ -1431,7 +1431,7 @@ class TestSQLToolsetMultiSchema:
         hook.get_table_comment.return_value = None
         return hook
 
-    def test_list_tables_spans_multiple_schemas(self):
+    def test_list_tables_spans_multiple_schemas(self) -> None:
         ts = SQLToolset(
             "sf",
             allowed_tables=["MODEL_ASTRO.DEPLOYMENT_IMAGE_DETAILS", "MODEL_CRM.SF_ASTRO_ORGS"],
@@ -1446,7 +1446,7 @@ class TestSQLToolsetMultiSchema:
         result = json.loads(asyncio.run(ts.call_tool("list_tables", {}, ctx=MagicMock(), tool=MagicMock())))
         assert result == ["MODEL_ASTRO.DEPLOYMENT_IMAGE_DETAILS", "MODEL_CRM.SF_ASTRO_ORGS"]
 
-    def test_list_tables_never_introspects_none_schema_when_all_qualified(self):
+    def test_list_tables_never_introspects_none_schema_when_all_qualified(self) -> None:
         """Regression for the 'SHOW TABLES IN SCHEMA "DB"."None"' failure."""
         ts = SQLToolset("sf", allowed_tables=["MODEL_ASTRO.X", "MODEL_CRM.Y"])
         ts._hook = self._schema_aware_hook({"MODEL_ASTRO": ["X"], "MODEL_CRM": ["Y"]})
@@ -1457,7 +1457,7 @@ class TestSQLToolsetMultiSchema:
         assert called_schemas == {"MODEL_ASTRO", "MODEL_CRM"}
         assert None not in called_schemas
 
-    def test_list_tables_mixed_qualified_and_default(self):
+    def test_list_tables_mixed_qualified_and_default(self) -> None:
         ts = SQLToolset("pg", allowed_tables=["users", "MODEL_ASTRO.X"], schema="public")
         ts._hook = self._schema_aware_hook({"public": ["users", "orders"], "MODEL_ASTRO": ["X", "Z"]})
 
@@ -1465,7 +1465,7 @@ class TestSQLToolsetMultiSchema:
         # Qualified schemas listed first (sorted), then the default schema.
         assert result == ["MODEL_ASTRO.X", "users"]
 
-    def test_get_schema_routes_to_qualified_schema(self):
+    def test_get_schema_routes_to_qualified_schema(self) -> None:
         ts = SQLToolset("sf", allowed_tables=["MODEL_ASTRO.DEPLOYMENT_IMAGE_DETAILS"])
         ts._hook = self._schema_aware_hook({"MODEL_ASTRO": ["DEPLOYMENT_IMAGE_DETAILS"]})
 
@@ -1484,7 +1484,7 @@ class TestSQLToolsetMultiSchema:
             "DEPLOYMENT_IMAGE_DETAILS", schema="MODEL_ASTRO"
         )
 
-    def test_get_schema_blocks_table_outside_allowed_schema(self):
+    def test_get_schema_blocks_table_outside_allowed_schema(self) -> None:
         ts = SQLToolset("sf", allowed_tables=["MODEL_ASTRO.X"])
         ts._hook = self._schema_aware_hook({"MODEL_ASTRO": ["X"]})
 
@@ -1498,14 +1498,14 @@ class TestSQLToolsetMultiSchema:
         assert "error" in result
         ts._hook.get_table_columns_with_comments.assert_not_called()
 
-    def test_get_schema_unqualified_uses_default_schema(self):
+    def test_get_schema_unqualified_uses_default_schema(self) -> None:
         ts = SQLToolset("pg", schema="public")
         ts._hook = self._schema_aware_hook({"public": ["users"]})
 
         asyncio.run(ts.call_tool("get_schema", {"table_name": "users"}, ctx=MagicMock(), tool=MagicMock()))
         ts._hook.get_table_columns_with_comments.assert_called_once_with("users", schema="public")
 
-    def test_list_tables_matches_case_insensitively(self):
+    def test_list_tables_matches_case_insensitively(self) -> None:
         """Snowflake reflects unquoted names lowercased; uppercase allowed_tables still match."""
         ts = SQLToolset(
             "sf",
@@ -1521,7 +1521,7 @@ class TestSQLToolsetMultiSchema:
         result = json.loads(asyncio.run(ts.call_tool("list_tables", {}, ctx=MagicMock(), tool=MagicMock())))
         assert result == ["MODEL_ASTRO.deployment_image_details", "MODEL_CRM.sf_astro_orgs"]
 
-    def test_get_schema_matches_case_insensitively(self):
+    def test_get_schema_matches_case_insensitively(self) -> None:
         ts = SQLToolset("sf", allowed_tables=["MODEL_ASTRO.DEPLOYMENT_IMAGE_DETAILS"])
         ts._hook = self._schema_aware_hook({"MODEL_ASTRO": ["deployment_image_details"]})
 
@@ -1540,7 +1540,7 @@ class TestSQLToolsetMultiSchema:
             "deployment_image_details", schema="MODEL_ASTRO"
         )
 
-    def test_list_tables_deduplicates_same_table(self):
+    def test_list_tables_deduplicates_same_table(self) -> None:
         """A table listed both qualified and unqualified appears once."""
         ts = SQLToolset("pg", allowed_tables=["public.users", "users"], schema="public")
         ts._hook = self._schema_aware_hook({"public": ["users"]})
@@ -1552,7 +1552,7 @@ class TestSQLToolsetMultiSchema:
 class TestSQLToolsetMetadataStatements:
     """Read-only metadata statements (DESCRIBE/SHOW) flow through the query tool."""
 
-    def test_describe_allowed_through_query(self):
+    def test_describe_allowed_through_query(self) -> None:
         """DESCRIBE is read-only metadata and should not be rejected as unsafe."""
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook(
@@ -1567,7 +1567,7 @@ class TestSQLToolsetMetadataStatements:
         assert "rows" in data
         _assert_executed(ts._hook, "DESCRIBE TABLE users")
 
-    def test_show_allowed_with_snowflake_dialect(self):
+    def test_show_allowed_with_snowflake_dialect(self) -> None:
         """SHOW parses to a metadata statement once the hook's dialect is passed through."""
         ts = SQLToolset("sf_default")
         ts._hook = _make_mock_db_hook(records=[("USERS",)], last_description=[("name",)])
@@ -1584,7 +1584,7 @@ class TestSQLToolsetMetadataStatements:
         ["SHOW TABLES", "DELETE FROM users"],
         ids=["show_without_dialect_support", "write"],
     )
-    def test_query_blocks_disallowed_statements(self, sql):
+    def test_query_blocks_disallowed_statements(self, sql) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook()
         ts._hook.dialect_name = "postgresql"
@@ -1596,7 +1596,7 @@ class TestSQLToolsetMetadataStatements:
         assert "not allowed" in exc_info.value.message
         ts._hook.run.assert_not_called()
 
-    def test_check_query_accepts_describe(self):
+    def test_check_query_accepts_describe(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook()
 
@@ -1605,7 +1605,7 @@ class TestSQLToolsetMetadataStatements:
         )
         assert json.loads(result)["valid"] is True
 
-    def test_check_query_handles_unresolvable_connection(self):
+    def test_check_query_handles_unresolvable_connection(self) -> None:
         """check_query stays usable (dialect-agnostic) when the connection can't be resolved."""
         ts = SQLToolset("missing_conn")
         with patch.object(ts, "_get_db_hook", side_effect=RuntimeError("no such connection")):
@@ -1628,7 +1628,7 @@ def _run_check(ts: SQLToolset, sql: str):
 class TestSQLToolsetAllowedTablesQueryEnforcement:
     """``allowed_tables`` is enforced on the query/check_query tools, not just on discovery."""
 
-    def test_query_allows_table_on_the_list(self):
+    def test_query_allows_table_on_the_list(self) -> None:
         ts = SQLToolset("pg_default", allowed_tables=["orders"])
         ts._hook = _make_mock_db_hook(records=[(1,)], last_description=[("id",)])
 
@@ -1637,7 +1637,7 @@ class TestSQLToolsetAllowedTablesQueryEnforcement:
         assert "rows" in json.loads(result)
         _assert_executed(ts._hook, "SELECT id FROM orders")
 
-    def test_query_blocks_table_off_the_list(self):
+    def test_query_blocks_table_off_the_list(self) -> None:
         """The headline escape: querying a table that is not on the allow-list is refused."""
         ts = SQLToolset("pg_default", allowed_tables=["orders"])
         ts._hook = _make_mock_db_hook()
@@ -1660,7 +1660,7 @@ class TestSQLToolsetAllowedTablesQueryEnforcement:
         ],
         ids=["subquery", "cte_body", "join", "union", "where_subquery"],
     )
-    def test_query_blocks_disallowed_table_reached_indirectly(self, sql):
+    def test_query_blocks_disallowed_table_reached_indirectly(self, sql) -> None:
         ts = SQLToolset("pg_default", allowed_tables=["orders"])
         ts._hook = _make_mock_db_hook()
 
@@ -1670,7 +1670,7 @@ class TestSQLToolsetAllowedTablesQueryEnforcement:
         assert "secret_salaries" in exc_info.value.message
         ts._hook.run.assert_not_called()
 
-    def test_query_blocks_catalog_enumeration(self):
+    def test_query_blocks_catalog_enumeration(self) -> None:
         """information_schema/pg_catalog are ordinary tables, so the allow-list blocks them too."""
         ts = SQLToolset("pg_default", allowed_tables=["orders"])
         ts._hook = _make_mock_db_hook()
@@ -1681,7 +1681,7 @@ class TestSQLToolsetAllowedTablesQueryEnforcement:
         assert "information_schema.tables" in exc_info.value.message
         ts._hook.run.assert_not_called()
 
-    def test_query_allows_cte_reference_not_mistaken_for_table(self):
+    def test_query_allows_cte_reference_not_mistaken_for_table(self) -> None:
         """A CTE whose name is not on the list is fine as long as its body stays allowed."""
         ts = SQLToolset("pg_default", allowed_tables=["orders"])
         ts._hook = _make_mock_db_hook(records=[(1,)], last_description=[("id",)])
@@ -1690,7 +1690,7 @@ class TestSQLToolsetAllowedTablesQueryEnforcement:
 
         assert "rows" in json.loads(result)
 
-    def test_query_blocks_table_valued_function(self):
+    def test_query_blocks_table_valued_function(self) -> None:
         """dblink reaches data through a path the list can't describe, so it is refused."""
         ts = SQLToolset("pg_default", allowed_tables=["orders"])
         ts._hook = _make_mock_db_hook()
@@ -1713,7 +1713,7 @@ class TestSQLToolsetAllowedTablesQueryEnforcement:
         ],
         ids=["pg_read_file", "query_to_xml"],
     )
-    def test_query_blocks_data_reaching_functions(self, sql):
+    def test_query_blocks_data_reaching_functions(self, sql) -> None:
         """A function reaching a file/other table/program carries no table node, so it
         would otherwise slip past the allow-list. It must be refused before execution,
         surfaced as a ModelRetry, with the query never handed to the database."""
@@ -1727,7 +1727,7 @@ class TestSQLToolsetAllowedTablesQueryEnforcement:
         assert "cannot be checked against allowed_tables" in exc_info.value.message
         ts._hook.run.assert_not_called()
 
-    def test_query_blocks_copy_from_program_under_allow_writes(self):
+    def test_query_blocks_copy_from_program_under_allow_writes(self) -> None:
         """COPY ... FROM PROGRAM is OS command execution. Even with allow_writes=True (only
         the table scan runs there), the allow-list must refuse it -- its allow-listed target
         table does not make the program channel safe."""
@@ -1741,7 +1741,7 @@ class TestSQLToolsetAllowedTablesQueryEnforcement:
         assert "cannot be checked against allowed_tables" in exc_info.value.message
         ts._hook.run.assert_not_called()
 
-    def test_check_query_reports_data_reaching_function_invalid(self):
+    def test_check_query_reports_data_reaching_function_invalid(self) -> None:
         """check_query surfaces the same rejection so the agent learns before executing."""
         ts = SQLToolset("pg_default", allowed_tables=["orders"])
         ts._hook = _make_mock_db_hook()
@@ -1752,7 +1752,7 @@ class TestSQLToolsetAllowedTablesQueryEnforcement:
         assert result["valid"] is False
         assert "cannot be checked against allowed_tables" in result["error"]
 
-    def test_query_allows_typed_builtins_over_allowed_table(self):
+    def test_query_allows_typed_builtins_over_allowed_table(self) -> None:
         """sqlglot-recognized builtins over an allowed table pass without allowed_functions."""
         ts = SQLToolset("pg_default", allowed_tables=["orders"])
         ts._hook = _make_mock_db_hook(records=[(2,)], last_description=[("n",)])
@@ -1763,7 +1763,7 @@ class TestSQLToolsetAllowedTablesQueryEnforcement:
         assert "rows" in json.loads(result)
         _assert_executed(ts._hook, "SELECT count(*), lower(name) FROM orders")
 
-    def test_query_blocks_unrecognized_function_by_default(self):
+    def test_query_blocks_unrecognized_function_by_default(self) -> None:
         """Fail-closed: a legit-but-unrecognized builtin (json_build_object) is refused
         until the operator permits it, so an unknown function can never slip through."""
         ts = SQLToolset("pg_default", allowed_tables=["orders"])
@@ -1776,7 +1776,7 @@ class TestSQLToolsetAllowedTablesQueryEnforcement:
         assert "cannot be checked against allowed_tables" in exc_info.value.message
         ts._hook.run.assert_not_called()
 
-    def test_query_allows_function_named_in_allowed_functions(self):
+    def test_query_allows_function_named_in_allowed_functions(self) -> None:
         """allowed_functions is the opt-in escape hatch for a safe unrecognized function."""
         ts = SQLToolset("pg_default", allowed_tables=["orders"], allowed_functions=["json_build_object"])
         ts._hook = _make_mock_db_hook(records=[(1,)], last_description=[("obj",)])
@@ -1787,7 +1787,7 @@ class TestSQLToolsetAllowedTablesQueryEnforcement:
         assert "rows" in json.loads(result)
         _assert_executed(ts._hook, "SELECT json_build_object('id', id) FROM orders")
 
-    def test_allowed_functions_does_not_permit_a_dangerous_sibling(self):
+    def test_allowed_functions_does_not_permit_a_dangerous_sibling(self) -> None:
         """Permitting one function does not open the door to another unlisted one."""
         ts = SQLToolset("pg_default", allowed_tables=["orders"], allowed_functions=["json_build_object"])
         ts._hook = _make_mock_db_hook()
@@ -1799,7 +1799,7 @@ class TestSQLToolsetAllowedTablesQueryEnforcement:
         assert "cannot be checked against allowed_tables" in exc_info.value.message
         ts._hook.run.assert_not_called()
 
-    def test_query_blocks_show_when_allowlist_active(self):
+    def test_query_blocks_show_when_allowlist_active(self) -> None:
         ts = SQLToolset("sf_default", allowed_tables=["orders"])
         ts._hook = _make_mock_db_hook()
         ts._hook.dialect_name = "snowflake"
@@ -1810,7 +1810,7 @@ class TestSQLToolsetAllowedTablesQueryEnforcement:
         assert "cannot be checked against allowed_tables" in exc_info.value.message
         ts._hook.run.assert_not_called()
 
-    def test_query_blocks_describe_of_disallowed_table(self):
+    def test_query_blocks_describe_of_disallowed_table(self) -> None:
         ts = SQLToolset("sf_default", allowed_tables=["orders"])
         ts._hook = _make_mock_db_hook()
         ts._hook.dialect_name = "snowflake"
@@ -1821,7 +1821,7 @@ class TestSQLToolsetAllowedTablesQueryEnforcement:
         assert "secret_salaries" in exc_info.value.message
         ts._hook.run.assert_not_called()
 
-    def test_query_allows_describe_of_allowed_table(self):
+    def test_query_allows_describe_of_allowed_table(self) -> None:
         ts = SQLToolset("sf_default", allowed_tables=["orders"])
         ts._hook = _make_mock_db_hook(records=[("id", "INT")], last_description=[("name",), ("type",)])
         ts._hook.dialect_name = "snowflake"
@@ -1831,7 +1831,7 @@ class TestSQLToolsetAllowedTablesQueryEnforcement:
         assert "rows" in json.loads(result)
         _assert_executed(ts._hook, "DESCRIBE TABLE orders")
 
-    def test_query_allows_schema_qualified_table_on_list(self):
+    def test_query_allows_schema_qualified_table_on_list(self) -> None:
         ts = SQLToolset("sf", allowed_tables=["MODEL_CRM.SF_ASTRO_ORGS"])
         ts._hook = _make_mock_db_hook(records=[(1,)], last_description=[("id",)])
         ts._hook.dialect_name = "snowflake"
@@ -1840,7 +1840,7 @@ class TestSQLToolsetAllowedTablesQueryEnforcement:
 
         assert "rows" in json.loads(result)
 
-    def test_query_unqualified_resolves_to_default_schema(self):
+    def test_query_unqualified_resolves_to_default_schema(self) -> None:
         """``public.orders`` and ``orders`` denote the same table when schema='public'."""
         ts = SQLToolset("pg", allowed_tables=["orders"], schema="public")
         ts._hook = _make_mock_db_hook(records=[(1,)], last_description=[("id",)])
@@ -1849,7 +1849,7 @@ class TestSQLToolsetAllowedTablesQueryEnforcement:
         result = _run_query(ts, "SELECT * FROM public.orders")
         assert "rows" in json.loads(result)
 
-    def test_no_allowlist_leaves_queries_unrestricted(self):
+    def test_no_allowlist_leaves_queries_unrestricted(self) -> None:
         """Without allowed_tables the query tool behaves exactly as before (allow-all)."""
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook(records=[(1,)], last_description=[("id",)])
@@ -1859,7 +1859,7 @@ class TestSQLToolsetAllowedTablesQueryEnforcement:
         assert "rows" in json.loads(result)
         _assert_executed(ts._hook, "SELECT * FROM anything_at_all")
 
-    def test_check_query_reports_disallowed_table_as_invalid(self):
+    def test_check_query_reports_disallowed_table_as_invalid(self) -> None:
         ts = SQLToolset("pg_default", allowed_tables=["orders"])
         ts._hook = _make_mock_db_hook()
 
@@ -1868,13 +1868,13 @@ class TestSQLToolsetAllowedTablesQueryEnforcement:
         assert data["valid"] is False
         assert "secret_salaries" in data["error"]
 
-    def test_check_query_valid_for_allowed_table(self):
+    def test_check_query_valid_for_allowed_table(self) -> None:
         ts = SQLToolset("pg_default", allowed_tables=["orders"])
         ts._hook = _make_mock_db_hook()
 
         assert _run_check(ts, "SELECT * FROM orders")["valid"] is True
 
-    def test_writes_still_bounded_by_allowed_tables(self):
+    def test_writes_still_bounded_by_allowed_tables(self) -> None:
         """allow_writes widens the statement types, but the allow-list still scopes the target."""
         ts = SQLToolset("pg_default", allowed_tables=["orders"], allow_writes=True)
         ts._hook = _make_mock_db_hook(records=[], last_description=None)
@@ -1890,7 +1890,7 @@ class TestSQLToolsetAllowedTablesQueryEnforcement:
         assert "secret_salaries" in exc_info.value.message
         ts._hook.run.assert_not_called()
 
-    def test_writes_reject_dynamic_sql_the_parser_cannot_inspect(self):
+    def test_writes_reject_dynamic_sql_the_parser_cannot_inspect(self) -> None:
         """allow_writes skips the read-only validator, so the allow-list must still
         refuse dynamic SQL (EXEC/EXECUTE) whose table access is opaque."""
         ts = SQLToolset("mssql_default", allowed_tables=["orders"], allow_writes=True)
@@ -1964,7 +1964,7 @@ class TestSQLToolsetAllowedTablesBypassRegressions:
             "dml_cte_body_reads_offlist",
         ],
     )
-    def test_known_bypasses_are_rejected(self, sql, dialect, allow_writes):
+    def test_known_bypasses_are_rejected(self, sql, dialect, allow_writes) -> None:
         ts = SQLToolset("c", allowed_tables=["orders"], allow_writes=allow_writes)
         ts._hook = _make_mock_db_hook()
         ts._hook.dialect_name = dialect
@@ -1973,7 +1973,7 @@ class TestSQLToolsetAllowedTablesBypassRegressions:
             _run_query(ts, sql)
         ts._hook.run.assert_not_called()
 
-    def test_legit_cte_over_allowed_table_still_runs(self):
+    def test_legit_cte_over_allowed_table_still_runs(self) -> None:
         """The scope-aware fix must not false-reject a genuine CTE over an allowed table."""
         ts = SQLToolset("c", allowed_tables=["orders"])
         ts._hook = _make_mock_db_hook(records=[(1,)], last_description=[("id",)])
@@ -1983,7 +1983,7 @@ class TestSQLToolsetAllowedTablesBypassRegressions:
         assert "rows" in json.loads(result)
         assert ts._hook.run.call_count == 1
 
-    def test_dml_with_cte_source_over_allowed_table_runs(self):
+    def test_dml_with_cte_source_over_allowed_table_runs(self) -> None:
         """A CTE used as a DML source must not be mistaken for a disallowed base table."""
         ts = SQLToolset("c", allowed_tables=["orders"], allow_writes=True)
         ts._hook = _make_mock_db_hook(records=[], last_description=None)

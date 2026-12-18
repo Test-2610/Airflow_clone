@@ -113,7 +113,7 @@ class TestCustomRoleValidation:
             {"Analyst": [{"action": "can_read", "resource": "x" * 251}]},
         ],
     )
-    def test_invalid_config_does_not_start_creation(self, config):
+    def test_invalid_config_does_not_start_creation(self, config) -> None:
         manager = make_security_manager(mock.Mock(spec=Session))
         with conf_vars({("fab", "custom_roles"): json.dumps(config)}):
             with pytest.raises(AirflowConfigException, match="custom_roles"):
@@ -121,28 +121,28 @@ class TestCustomRoleValidation:
         assert manager.session.mock_calls == []
 
     @conf_vars({("fab", "custom_roles"): "{"})
-    def test_invalid_json_does_not_start_creation(self):
+    def test_invalid_json_does_not_start_creation(self) -> None:
         manager = make_security_manager(mock.Mock(spec=Session))
         with pytest.raises(AirflowConfigException, match="custom_roles"):
             manager.create_roles_from_config()
         assert manager.session.mock_calls == []
 
     @conf_vars({("fab", "custom_roles"): '{"Valid": [], "Invalid": "oops"}'})
-    def test_validates_all_roles_before_creation(self):
+    def test_validates_all_roles_before_creation(self) -> None:
         manager = make_security_manager(mock.Mock(spec=Session))
         with pytest.raises(AirflowConfigException, match="Invalid"):
             manager.create_roles_from_config()
         assert manager.session.mock_calls == []
 
     @conf_vars({("fab", "custom_roles"): "{}"})
-    def test_empty_config_does_not_access_database(self):
+    def test_empty_config_does_not_access_database(self) -> None:
         manager = make_security_manager(mock.Mock(spec=Session))
         manager.create_roles_from_config()
         assert manager.session.mock_calls == []
 
     @mock.patch("airflow.providers.fab.auth_manager.security_manager.override.log", autospec=True)
     @conf_vars({("fab", "custom_roles"): '{"Admin": [], "Viewer": [], "User": [], "Op": [], "Public": []}'})
-    def test_builtin_roles_are_skipped(self, mock_log):
+    def test_builtin_roles_are_skipped(self, mock_log) -> None:
         manager = make_security_manager(mock.Mock(spec=Session))
         manager.create_roles_from_config()
         assert manager.session.mock_calls == []
@@ -153,7 +153,7 @@ class TestCustomRoleValidation:
 class TestCustomRolePersistence:
     @pytest.mark.parametrize("role_name", ["Analyst", "Admin", "Existing"])
     @pytest.mark.parametrize("unknown", ["action", "resource"])
-    def test_rejects_unknown_names_before_creating_any_role(self, manager, role_name, unknown):
+    def test_rejects_unknown_names_before_creating_any_role(self, manager, role_name, unknown) -> None:
         manager.create_permission("can_read", "DAGs")
         manager.add_role("Existing")
         item = {"action": "can_read", "resource": "DAGs"}
@@ -198,7 +198,7 @@ class TestCustomRolePersistence:
             ): '{"Analyst": [{"action": "can_read", "resource": "DAGs"}, {"action": "can_read", "resource": "DAGs"}], "Empty": []}'
         }
     )
-    def test_creates_roles_and_reuses_permissions(self, manager, preexisting_permission):
+    def test_creates_roles_and_reuses_permissions(self, manager, preexisting_permission) -> None:
         manager.session.add_all([Action(name="can_read"), Resource(name="DAGs")])
         manager.session.commit()
         if preexisting_permission:
@@ -215,7 +215,7 @@ class TestCustomRolePersistence:
         assert len(manager.get_all_roles()) == 2
 
     @conf_vars({("fab", "custom_roles"): '{"Analyst": [{"action": "can_read", "resource": "DAGs"}]}'})
-    def test_preserves_manual_permission_changes(self, manager):
+    def test_preserves_manual_permission_changes(self, manager) -> None:
         manager.create_permission("can_read", "DAGs")
         manager.create_roles_from_config()
         role = manager.find_role("Analyst")
@@ -226,7 +226,7 @@ class TestCustomRolePersistence:
         assert get_role_permissions(manager.find_role("Analyst")) == {("can_edit", "Connections")}
 
     @conf_vars({("fab", "custom_roles"): '{"Analyst": "oops"}'})
-    def test_validates_existing_role(self, manager):
+    def test_validates_existing_role(self, manager) -> None:
         manager.add_role("Analyst")
         with pytest.raises(AirflowConfigException, match="Analyst"):
             manager.create_roles_from_config()
@@ -241,7 +241,7 @@ class TestCustomRolePersistence:
             ): '{"Completed": [], "Analyst": [{"action": "custom_action", "resource": "Custom resource"}]}'
         }
     )
-    def test_rolls_back_failed_role_and_new_permissions(self, manager, role_engine, failure_stage):
+    def test_rolls_back_failed_role_and_new_permissions(self, manager, role_engine, failure_stage) -> None:
         manager.session.add_all([Action(name="custom_action"), Resource(name="Custom resource")])
         manager.session.commit()
 
@@ -274,7 +274,7 @@ class TestCustomRolePersistence:
         assert get_role_permissions(manager.find_role("Analyst")) == {("custom_action", "Custom resource")}
 
     @conf_vars({("fab", "custom_roles"): '{"Analyst": [{"action": "can_read", "resource": "DAGs"}]}'})
-    def test_rollback_preserves_preexisting_permission(self, manager, role_engine):
+    def test_rollback_preserves_preexisting_permission(self, manager, role_engine) -> None:
         manager.create_permission("can_read", "DAGs")
 
         def fail_commit(session):
@@ -363,7 +363,7 @@ class TestCustomRolePersistence:
 
 
 class TestCustomRoleRetries:
-    def test_retries_shared_permission_conflict(self):
+    def test_retries_shared_permission_conflict(self) -> None:
         session = mock.Mock(spec=Session)
         manager = make_security_manager(session)
         error = IntegrityError("insert", {}, Exception("duplicate"))
@@ -401,7 +401,7 @@ class TestCustomRoleRetries:
         assert roles[1].permissions == [permission]
 
     @pytest.mark.parametrize("shared_object_appeared", [False, True])
-    def test_propagates_unexplained_or_exhausted_conflicts(self, shared_object_appeared):
+    def test_propagates_unexplained_or_exhausted_conflicts(self, shared_object_appeared) -> None:
         session = mock.Mock(spec=Session)
         manager = make_security_manager(session)
         error = IntegrityError("insert", {}, Exception("failure"))
@@ -428,7 +428,7 @@ class TestCustomRoleRetries:
         assert session.rollback.call_count == (3 if shared_object_appeared else 1)
         session.commit.assert_not_called()
 
-    def test_does_not_retry_unrelated_role_insert_error(self):
+    def test_does_not_retry_unrelated_role_insert_error(self) -> None:
         session = mock.Mock(spec=Session)
         session.flush.side_effect = IntegrityError("insert", {}, Exception("failure"))
         manager = make_security_manager(session)

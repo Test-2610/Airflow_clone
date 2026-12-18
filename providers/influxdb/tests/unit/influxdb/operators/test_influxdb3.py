@@ -35,7 +35,7 @@ class TestInfluxDB3Operator:
             influxdb3_conn_id="influxdb3_default",
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         """Test operator initialization."""
         assert self.operator.sql == 'SELECT "duration" FROM "pyexample"'
         assert self.operator.influxdb3_conn_id == "influxdb3_default"
@@ -43,7 +43,7 @@ class TestInfluxDB3Operator:
         assert self.operator.deferrable is False
 
     @mock.patch("airflow.providers.influxdb.operators.influxdb3.InfluxDB3Hook", autospec=True)
-    def test_execute(self, mock_hook_class):
+    def test_execute(self, mock_hook_class) -> None:
         """Test operator execution."""
 
         mock_hook = mock.Mock()
@@ -62,7 +62,7 @@ class TestInfluxDB3Operator:
         assert "col2" in result[0]
 
     @mock.patch("airflow.providers.influxdb.operators.influxdb3.InfluxDB3Hook", autospec=True)
-    def test_execute_deferrable_defers(self, mock_hook_class):
+    def test_execute_deferrable_defers(self, mock_hook_class) -> None:
         """In deferrable mode the operator defers instead of running the query on the worker."""
         operator = InfluxDB3Operator(
             task_id="test_task_deferrable",
@@ -82,7 +82,7 @@ class TestInfluxDB3Operator:
         assert exc.value.method_name == "execute_complete"
         mock_hook_class.assert_not_called()
 
-    def test_execute_complete_success(self):
+    def test_execute_complete_success(self) -> None:
         """execute_complete returns the records carried by the trigger event."""
         operator = InfluxDB3Operator(
             task_id="test_task_complete",
@@ -102,7 +102,7 @@ class TestInfluxDB3Operator:
             pytest.param({"status": "error"}, "InfluxDB 3 query failed", id="error-without-message"),
         ],
     )
-    def test_execute_complete_error(self, event, match):
+    def test_execute_complete_error(self, event, match) -> None:
         """execute_complete surfaces trigger-reported failures as runtime errors."""
         operator = InfluxDB3Operator(
             task_id="test_task_complete_error",
@@ -120,7 +120,7 @@ class TestInfluxDB3Operator:
             pytest.param({"status": "cancelled"}, "unexpected status", id="unexpected-status"),
         ],
     )
-    def test_execute_complete_invalid_event(self, event, match):
+    def test_execute_complete_invalid_event(self, event, match) -> None:
         """execute_complete rejects missing or unexpected trigger events."""
         operator = InfluxDB3Operator(
             task_id="test_task_complete_invalid_event",

@@ -33,6 +33,6 @@ from airflow.providers.snowflake.utils.snowpark import inject_session_into_op_kw
         (lambda x, session: 2 * x, True),
     ],
 )
-def test_inject_session_into_op_kwargs(func, expected_injected):
+def test_inject_session_into_op_kwargs(func, expected_injected) -> None:
     result = inject_session_into_op_kwargs(func, {}, None)
     assert ("session" in result) == expected_injected

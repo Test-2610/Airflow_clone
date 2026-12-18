@@ -27,7 +27,7 @@ from airflow.providers.fab.auth_manager.api_fastapi.security import requires_fab
 
 class TestSecurityDependency:
     @patch("airflow.providers.fab.auth_manager.api_fastapi.security.get_auth_manager")
-    def test_requires_fab_custom_view_allows_when_authorized(self, get_auth_manager):
+    def test_requires_fab_custom_view_allows_when_authorized(self, get_auth_manager) -> None:
         mgr = MagicMock()
         mgr.is_authorized_custom_view.return_value = True
         get_auth_manager.return_value = mgr
@@ -39,7 +39,7 @@ class TestSecurityDependency:
         mgr.is_authorized_custom_view.assert_called_once_with(method="POST", resource_name="Role", user=user)
 
     @patch("airflow.providers.fab.auth_manager.api_fastapi.security.get_auth_manager")
-    def test_requires_fab_custom_view_raises_403_when_unauthorized(self, get_auth_manager):
+    def test_requires_fab_custom_view_raises_403_when_unauthorized(self, get_auth_manager) -> None:
         mgr = MagicMock()
         mgr.is_authorized_custom_view.return_value = False
         get_auth_manager.return_value = mgr

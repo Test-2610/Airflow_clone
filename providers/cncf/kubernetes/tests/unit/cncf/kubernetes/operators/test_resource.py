@@ -93,7 +93,7 @@ class TestKubernetesXResourceOperator:
         args = {"owner": "airflow", "start_date": timezone.datetime(2020, 2, 1)}
         self.dag = DAG("test_dag_id", schedule=None, default_args=args)
 
-    def test_missing_yaml_conf_rejected_at_execute(self, context):
+    def test_missing_yaml_conf_rejected_at_execute(self, context) -> None:
         # yaml_conf/yaml_conf_file are template fields; the presence check runs at execute.
         for operator_class in (KubernetesCreateResourceOperator, KubernetesDeleteResourceOperator):
             op = operator_class(task_id="test_task_id")
@@ -167,7 +167,7 @@ class TestKubernetesXResourceOperator:
         mock_delete_namespaced_persistent_volume_claim.assert_called()
 
     @patch("kubernetes.client.api.CustomObjectsApi.create_namespaced_custom_object")
-    def test_create_custom_application_from_yaml(self, mock_create_namespaced_custom_object, context):
+    def test_create_custom_application_from_yaml(self, mock_create_namespaced_custom_object, context) -> None:
         op = KubernetesCreateResourceOperator(
             yaml_conf=TEST_VALID_CRD_YAML,
             dag=self.dag,
@@ -187,7 +187,7 @@ class TestKubernetesXResourceOperator:
         )
 
     @patch("kubernetes.client.api.CustomObjectsApi.delete_namespaced_custom_object")
-    def test_delete_custom_application_from_yaml(self, mock_delete_namespaced_custom_object, context):
+    def test_delete_custom_application_from_yaml(self, mock_delete_namespaced_custom_object, context) -> None:
         op = KubernetesDeleteResourceOperator(
             yaml_conf=TEST_VALID_CRD_YAML,
             dag=self.dag,

@@ -197,7 +197,7 @@ class TestPodGenerator:
             )
         ],
     )
-    def test_pod_spec_for_task_sdk_runs(self, content_json, expected, data_file):
+    def test_pod_spec_for_task_sdk_runs(self, content_json, expected, data_file) -> None:
         template_file = data_file("pods/generator_base_with_secrets.yaml").as_posix()
         worker_config = PodGenerator.deserialize_model_file(template_file)
         result = PodGenerator.construct_pod(
@@ -231,7 +231,7 @@ class TestPodGenerator:
             expected,
         ]
 
-    def test_from_obj_pod_override_object(self):
+    def test_from_obj_pod_override_object(self) -> None:
         obj = {
             "pod_override": k8s.V1Pod(
                 api_version="v1",
@@ -276,7 +276,7 @@ class TestPodGenerator:
             },
         }
 
-    def test_from_obj_both(self):
+    def test_from_obj_both(self) -> None:
         obj = {
             "pod_override": k8s.V1Pod(
                 api_version="v1",
@@ -301,7 +301,7 @@ class TestPodGenerator:
         with pytest.raises(AirflowConfigException, match="Can not have both a legacy and new"):
             PodGenerator.from_obj(obj)
 
-    def test_reconcile_pods_empty_mutator_pod(self, data_file):
+    def test_reconcile_pods_empty_mutator_pod(self, data_file) -> None:
         template_file = data_file("pods/generator_base_with_secrets.yaml").as_posix()
         pod_generator = PodGenerator(pod_template_file=template_file, extract_xcom=True)
         base_pod = pod_generator.ud_pod
@@ -314,7 +314,7 @@ class TestPodGenerator:
         assert base_pod == result
 
     @mock.patch("airflow.providers.cncf.kubernetes.kubernetes_helper_functions.rand_str")
-    def test_reconcile_pods(self, mock_rand_str, data_file):
+    def test_reconcile_pods(self, mock_rand_str, data_file) -> None:
         mock_rand_str.return_value = self.rand_str
         template_file = data_file("pods/generator_base_with_secrets.yaml").as_posix()
         base_pod = PodGenerator(pod_template_file=template_file, extract_xcom=False).ud_pod
@@ -433,7 +433,7 @@ class TestPodGenerator:
 
         assert expected_dict == result_dict
 
-    def test_construct_pod_mapped_task(self, data_file):
+    def test_construct_pod_mapped_task(self, data_file) -> None:
         template_file = data_file("pods/generator_base.yaml").as_posix()
         worker_config = PodGenerator.deserialize_model_file(template_file)
         result = PodGenerator.construct_pod(
@@ -467,7 +467,7 @@ class TestPodGenerator:
 
         assert result_dict == expected_dict
 
-    def test_construct_pod_empty_executor_config(self, data_file):
+    def test_construct_pod_empty_executor_config(self, data_file) -> None:
         template_file = data_file("pods/generator_base_with_secrets.yaml").as_posix()
         worker_config = PodGenerator.deserialize_model_file(template_file)
         executor_config = None
@@ -500,7 +500,7 @@ class TestPodGenerator:
         assert sanitized_result == worker_config_result
 
     @mock.patch("airflow.providers.cncf.kubernetes.kubernetes_helper_functions.rand_str")
-    def test_construct_pod_attribute_error(self, mock_rand_str, data_file):
+    def test_construct_pod_attribute_error(self, mock_rand_str, data_file) -> None:
         """
         After upgrading k8s library we might get attribute error.
         In this case it should raise PodReconciliationError
@@ -526,7 +526,7 @@ class TestPodGenerator:
             )
 
     @mock.patch("airflow.providers.cncf.kubernetes.kubernetes_helper_functions.rand_str")
-    def test_ensure_max_identifier_length(self, mock_rand_str, data_file):
+    def test_ensure_max_identifier_length(self, mock_rand_str, data_file) -> None:
         mock_rand_str.return_value = self.rand_str
         pod_template = data_file("pods/generator_base_with_secrets.yaml")
         worker_config = PodGenerator.deserialize_model_file(pod_template.as_posix())
@@ -552,7 +552,7 @@ class TestPodGenerator:
         assert result.metadata.annotations["dag_id"] == "a" * 512
         assert result.metadata.annotations["task_id"] == "a" * 512
 
-    def test_merge_objects_empty(self):
+    def test_merge_objects_empty(self) -> None:
         annotations = {"foo1": "bar1"}
         base_obj = k8s.V1ObjectMeta(annotations=annotations)
         client_obj = None
@@ -572,7 +572,7 @@ class TestPodGenerator:
         res = merge_objects(base_obj, client_obj)
         assert client_obj == res
 
-    def test_merge_objects(self):
+    def test_merge_objects(self) -> None:
         base_annotations = {"foo1": "bar1"}
         base_labels = {"foo1": "bar1"}
         client_annotations = {"foo2": "bar2"}
@@ -582,7 +582,7 @@ class TestPodGenerator:
         client_obj.labels = base_labels
         assert client_obj == res
 
-    def test_extend_object_field_empty(self):
+    def test_extend_object_field_empty(self) -> None:
         ports = [k8s.V1ContainerPort(container_port=1, name="port")]
         base_obj = k8s.V1Container(name="base_container", ports=ports)
         client_obj = k8s.V1Container(name="client_container")
@@ -595,7 +595,7 @@ class TestPodGenerator:
         res = extend_object_field(base_obj, client_obj, "ports")
         assert client_obj == res
 
-    def test_extend_object_field_not_list(self):
+    def test_extend_object_field_not_list(self) -> None:
         base_obj = k8s.V1Container(name="base_container", image="image")
         client_obj = k8s.V1Container(name="client_container")
         with pytest.raises(ValueError, match="The chosen field must be a list."):
@@ -605,7 +605,7 @@ class TestPodGenerator:
         with pytest.raises(ValueError, match="The chosen field must be a list."):
             extend_object_field(base_obj, client_obj, "image")
 
-    def test_extend_object_field(self):
+    def test_extend_object_field(self) -> None:
         base_ports = [k8s.V1ContainerPort(container_port=1, name="base_port")]
         base_obj = k8s.V1Container(name="base_container", ports=base_ports)
         client_ports = [k8s.V1ContainerPort(container_port=1, name="client_port")]
@@ -614,7 +614,7 @@ class TestPodGenerator:
         client_obj.ports = base_ports + client_ports
         assert client_obj == res
 
-    def test_reconcile_containers_empty(self):
+    def test_reconcile_containers_empty(self) -> None:
         base_objs = [k8s.V1Container(name="base_container")]
         client_objs = []
         res = PodGenerator.reconcile_containers(base_objs, client_objs)
@@ -628,7 +628,7 @@ class TestPodGenerator:
         res = PodGenerator.reconcile_containers([], [])
         assert res == []
 
-    def test_reconcile_containers(self):
+    def test_reconcile_containers(self) -> None:
         base_ports = [k8s.V1ContainerPort(container_port=1, name="base_port")]
         base_objs = [
             k8s.V1Container(name="base_container1", ports=base_ports),
@@ -658,7 +658,7 @@ class TestPodGenerator:
         client_objs[1].image = "base_image"
         assert client_objs == res
 
-    def test_reconcile_specs_empty(self):
+    def test_reconcile_specs_empty(self) -> None:
         base_spec = k8s.V1PodSpec(containers=[])
         client_spec = None
         res = PodGenerator.reconcile_specs(base_spec, client_spec)
@@ -669,7 +669,7 @@ class TestPodGenerator:
         res = PodGenerator.reconcile_specs(base_spec, client_spec)
         assert client_spec == res
 
-    def test_reconcile_specs(self):
+    def test_reconcile_specs(self) -> None:
         base_objs = [k8s.V1Container(name="base_container1", image="base_image")]
         client_objs = [k8s.V1Container(name="client_container1")]
         base_spec = k8s.V1PodSpec(priority=1, active_deadline_seconds=100, containers=base_objs)
@@ -679,7 +679,7 @@ class TestPodGenerator:
         client_spec.active_deadline_seconds = 100
         assert client_spec == res
 
-    def test_reconcile_specs_init_containers(self):
+    def test_reconcile_specs_init_containers(self) -> None:
         base_spec = k8s.V1PodSpec(containers=[], init_containers=[k8s.V1Container(name="base_container1")])
         client_spec = k8s.V1PodSpec(
             containers=[], init_containers=[k8s.V1Container(name="client_container1")]
@@ -687,7 +687,7 @@ class TestPodGenerator:
         res = PodGenerator.reconcile_specs(base_spec, client_spec)
         assert res.init_containers == base_spec.init_containers + client_spec.init_containers
 
-    def test_reconcile_specs_init_containers_same_name(self):
+    def test_reconcile_specs_init_containers_same_name(self) -> None:
         base_spec = k8s.V1PodSpec(
             containers=[],
             init_containers=[k8s.V1Container(name="init1", image="base_image", args=["base_arg"])],
@@ -702,14 +702,14 @@ class TestPodGenerator:
         assert res.init_containers[0].image == "client_image"
         assert res.init_containers[0].args == ["base_arg"]
 
-    def test_deserialize_model_file(self, caplog, data_file):
+    def test_deserialize_model_file(self, caplog, data_file) -> None:
         template_file = data_file("pods/template.yaml").as_posix()
         result = PodGenerator.deserialize_model_file(template_file)
         sanitized_res = self.k8s_client.sanitize_for_serialization(result)
         assert sanitized_res == self.deserialize_result
         assert len(caplog.records) == 0
 
-    def test_deserialize_non_existent_model_file(self, caplog, tmp_path):
+    def test_deserialize_non_existent_model_file(self, caplog, tmp_path) -> None:
         template_file = (tmp_path / "non_existent.yaml").absolute().as_posix()
         result = PodGenerator.deserialize_model_file(template_file)
         sanitized_res = self.k8s_client.sanitize_for_serialization(result)
@@ -751,7 +751,7 @@ class TestPodGenerator:
             pytest.param("aaa", id="tiny"),
         ),
     )
-    def test_pod_name_confirm_to_max_length(self, input):
+    def test_pod_name_confirm_to_max_length(self, input) -> None:
         actual = add_unique_suffix(name=input)
         assert len(actual) <= 63
         actual_base, actual_suffix = actual.rsplit("-", maxsplit=1)
@@ -778,7 +778,7 @@ class TestPodGenerator:
             ("pod-name-with-hyphen-dot-.", "pod-name-with-hyphen-dot"),
         ),
     )
-    def test_pod_name_is_valid(self, pod_id, expected_starts_with):
+    def test_pod_name_is_valid(self, pod_id, expected_starts_with) -> None:
         """
         `make_unique_pod_id` doesn't actually guarantee that the regex passes for any input.
         But I guess this test verifies that an otherwise valid pod_id doesn't get _screwed up_.
@@ -793,7 +793,7 @@ class TestPodGenerator:
         # verify ends with 8 char lowercase alphanum string
         assert re.match(rf"^{expected_starts_with}-[a-z0-9]{{8}}$", actual), "doesn't match expected pattern"
 
-    def test_validate_pod_generator(self, data_file):
+    def test_validate_pod_generator(self, data_file) -> None:
         with pytest.raises(AirflowConfigException):
             PodGenerator(pod=k8s.V1Pod(), pod_template_file="k")
         with pytest.raises(AirflowConfigException):
@@ -825,7 +825,7 @@ class TestPodGenerator:
             ),
         ],
     )
-    def test_build_labels_for_k8s_executor_pod(self, extra, extra_expected):
+    def test_build_labels_for_k8s_executor_pod(self, extra, extra_expected) -> None:
         from airflow.version import version as airflow_version
 
         kwargs = dict(
@@ -849,7 +849,7 @@ class TestPodGenerator:
         exp_selector = ",".join(items)
         assert PodGenerator.build_selector_for_k8s_executor_pod(**kwargs, **extra) == exp_selector
 
-    def test_construct_callback_pod(self):
+    def test_construct_callback_pod(self) -> None:
         pod = construct_callback_pod()
 
         assert pod.metadata.name.startswith("callback-12345678-")
@@ -867,7 +867,7 @@ class TestPodGenerator:
         assert container.args == ["python", "-m", "run"]
         assert {e.name: e.value for e in container.env} == {"AIRFLOW_IS_K8S_EXECUTOR_POD": "True"}
 
-    def test_construct_connection_test_pod(self):
+    def test_construct_connection_test_pod(self) -> None:
         connection_test_id = "87654321-4321-8765-4321-876543218765"
 
         pod = PodGenerator.construct_connection_test_pod(
@@ -896,7 +896,7 @@ class TestPodGenerator:
         assert pod.spec.containers[0].args == ["python", "-m", "run"]
 
     @mock.patch("airflow.settings.pod_mutation_hook", autospec=True)
-    def test_construct_callback_pod_applies_mutation_hook(self, mock_hook):
+    def test_construct_callback_pod_applies_mutation_hook(self, mock_hook) -> None:
         def mutate(pod):
             pod.metadata.labels["mutated"] = "yes"
 
@@ -908,16 +908,16 @@ class TestPodGenerator:
         assert pod.metadata.labels["mutated"] == "yes"
 
     @mock.patch("airflow.settings.pod_mutation_hook", autospec=True)
-    def test_construct_callback_pod_without_mutation_hook(self, mock_hook):
+    def test_construct_callback_pod_without_mutation_hook(self, mock_hook) -> None:
         construct_callback_pod()
 
         mock_hook.assert_not_called()
 
     @mock.patch("airflow.settings.pod_mutation_hook", autospec=True, side_effect=ValueError("boom"))
-    def test_construct_callback_pod_mutation_hook_error(self, mock_hook):
+    def test_construct_callback_pod_mutation_hook_error(self, mock_hook) -> None:
         with pytest.raises(PodMutationHookException):
             construct_callback_pod(with_mutation_hook=True)
 
-    def test_construct_callback_pod_reconciliation_error(self):
+    def test_construct_callback_pod_reconciliation_error(self) -> None:
         with pytest.raises(PodReconciliationError):
             construct_callback_pod(base_worker_pod=None)

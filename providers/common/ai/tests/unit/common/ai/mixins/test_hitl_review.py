@@ -176,10 +176,10 @@ class TestToString:
             "unresolved-schema-falls-back-to-str",
         ],
     )
-    def test_to_string_dumps_json_or_falls_back_to_str(self, output, expected):
+    def test_to_string_dumps_json_or_falls_back_to_str(self, output, expected) -> None:
         assert HITLReviewMixin._to_string(output) == expected
 
-    def test_warns_when_it_falls_back_to_str(self, caplog):
+    def test_warns_when_it_falls_back_to_str(self, caplog) -> None:
         HITLReviewMixin._to_string(_NoSchema())
 
         assert any("Cannot serialize a _NoSchema" in message for message in caplog.messages)
@@ -341,7 +341,7 @@ class TestHITLReviewMixin:
             fake_op.run_hitl_review(context, "Output")
 
     @patch("airflow.providers.common.ai.mixins.hitl_review.time.sleep", autospec=True)
-    def test_xcom_pull_failures_raise_after_limit(self, mock_sleep, fake_op, mock_ti, context):
+    def test_xcom_pull_failures_raise_after_limit(self, mock_sleep, fake_op, mock_ti, context) -> None:
         fake_op.hitl_timeout = None
 
         def failing_pull(*args, **kwargs):
@@ -362,7 +362,7 @@ class TestHITLReviewMixin:
         )
 
     @patch("airflow.providers.common.ai.mixins.hitl_review.time.sleep", autospec=True)
-    def test_xcom_pull_failure_counter_resets_on_success(self, mock_sleep, fake_op, mock_ti, context):
+    def test_xcom_pull_failure_counter_resets_on_success(self, mock_sleep, fake_op, mock_ti, context) -> None:
         fake_op.hitl_timeout = None
         approve = HumanActionData(action="approve", iteration=1).model_dump(mode="json")
         failures = [ConnectionError("blip")] * (_MAX_CONSECUTIVE_XCOM_PULL_FAILURES - 1)
@@ -440,7 +440,7 @@ class TestHITLReviewMixin:
 
         assert result == "Revised output"
 
-    def test_max_iterations_reached_raises(self, time_machine):
+    def test_max_iterations_reached_raises(self, time_machine) -> None:
         """When max iterations is exceeded after changes_requested, raise HITLMaxIterationsError."""
         time_machine.move_to("2025-01-01 12:00:00Z")
         op = FakeAgenticOperator()
@@ -476,7 +476,7 @@ class TestHITLReviewMixin:
                 deadline=None,
             )
 
-    def test_approve_before_max_returns_output(self, time_machine):
+    def test_approve_before_max_returns_output(self, time_machine) -> None:
         """When human approves before max iterations, return output."""
         time_machine.move_to("2025-01-01 12:00:00Z")
         op = FakeAgenticOperator()
@@ -511,7 +511,7 @@ class TestHITLReviewMixin:
 
         assert result == "approved output"
 
-    def test_reject_raises(self, time_machine):
+    def test_reject_raises(self, time_machine) -> None:
         """When human rejects, raise HITLRejectException."""
         time_machine.move_to("2025-01-01 12:00:00Z")
         op = FakeAgenticOperator()
@@ -656,7 +656,7 @@ class TestParkedReview:
         first_request, second_request = self._review_requests(mock_supervisor_comms)
         assert first_request == second_request
 
-    def test_approve_completes_with_the_saved_state(self, park, op, ti, ctx):
+    def test_approve_completes_with_the_saved_state(self, park, op, ti, ctx) -> None:
         paused = park(lambda: op.run_hitl_review(ctx, "Initial", message_history=["prompt"]))
 
         result = op.resume_hitl_review(ctx, **paused.kwargs, event=_answer("Approve"))
@@ -666,7 +666,7 @@ class TestParkedReview:
         assert ti.xcoms[XCOM_AGENT_SESSION]["status"] == SessionStatus.APPROVED
         assert ctx["task_state_store"].get("common_ai_hitl_review_state") is None
 
-    def test_reject_raises_and_drops_the_conversation(self, park, op, ti, ctx):
+    def test_reject_raises_and_drops_the_conversation(self, park, op, ti, ctx) -> None:
         paused = park(lambda: op.run_hitl_review(ctx, "Initial", message_history=[]))
 
         with pytest.raises(HITLRejectException, match="rejected at iteration 1"):
@@ -675,7 +675,7 @@ class TestParkedReview:
         assert ti.xcoms[XCOM_AGENT_SESSION]["status"] == SessionStatus.REJECTED
         assert ctx["task_state_store"].get("common_ai_hitl_review_state") is None
 
-    def test_timeout_event_raises_hitl_timeout_error(self, park, op, ti, ctx):
+    def test_timeout_event_raises_hitl_timeout_error(self, park, op, ti, ctx) -> None:
         paused = park(lambda: op.run_hitl_review(ctx, "Initial", message_history=[]))
         timeout_event = {"error": "No response before the deadline.", "error_type": "timeout"}
 
@@ -717,14 +717,14 @@ class TestParkedReview:
         first_request, second_request = self._review_requests(mock_supervisor_comms)
         assert first_request == second_request
 
-    def test_approve_ignores_a_feedback_param_that_is_not_text(self, park, op, ctx):
+    def test_approve_ignores_a_feedback_param_that_is_not_text(self, park, op, ctx) -> None:
         paused = park(lambda: op.run_hitl_review(ctx, "Initial", message_history=[]))
 
         result = op.resume_hitl_review(ctx, **paused.kwargs, event=_answer("Approve", {"value": ""}))
 
         assert result["approved"] == "Initial"
 
-    def test_request_changes_on_the_last_iteration_raises_without_regenerating(self, park, ti, ctx):
+    def test_request_changes_on_the_last_iteration_raises_without_regenerating(self, park, ti, ctx) -> None:
         op = ParkingOperator()
         op.max_hitl_iterations = 1
         paused = park(lambda: op.run_hitl_review(ctx, "Initial", message_history=[]))
@@ -735,7 +735,7 @@ class TestParkedReview:
         assert op.regenerate_calls == []
         assert ti.xcoms[XCOM_AGENT_SESSION]["status"] == SessionStatus.MAX_ITERATIONS_EXCEEDED
 
-    def test_refuses_a_conversation_that_changed_while_parked(self, park, op, ctx):
+    def test_refuses_a_conversation_that_changed_while_parked(self, park, op, ctx) -> None:
         paused = park(lambda: op.run_hitl_review(ctx, "Initial", message_history=["prompt"]))
         ctx["task_state_store"].set("common_ai_hitl_review_state", json.dumps(["edited"]))
 
@@ -746,7 +746,7 @@ class TestParkedReview:
         assert ctx["task_state_store"].get("common_ai_hitl_review_state") is None
 
     @patch(f"{MIXIN}.time.sleep", autospec=True)
-    def test_operator_that_cannot_save_its_conversation_keeps_polling(self, mock_sleep, ti, ctx):
+    def test_operator_that_cannot_save_its_conversation_keeps_polling(self, mock_sleep, ti, ctx) -> None:
         ti.xcom_pull.side_effect = lambda **kwargs: HumanActionData(action="approve", iteration=1).model_dump(
             mode="json"
         )

@@ -54,7 +54,7 @@ def _patch_declaration(monkeypatch, declaration):
     monkeypatch.setattr("airflow.sdk.execution_time.coordinator.get_coordinator_manager", lambda: manager)
 
 
-def test_mapped_run_placeholders_are_checked_as_arguments(mock_bundle, monkeypatch):
+def test_mapped_run_placeholders_are_checked_as_arguments(mock_bundle, monkeypatch) -> None:
     _patch_declaration(
         monkeypatch,
         TaskHandlerDeclaration(
@@ -66,13 +66,13 @@ def test_mapped_run_placeholders_are_checked_as_arguments(mock_bundle, monkeypat
     assert result.dags[0].get_task("t").is_mapped
 
 
-def test_no_declaration_available_skips_and_builds(mock_bundle):
+def test_no_declaration_available_skips_and_builds(mock_bundle) -> None:
     result = _build(mock_bundle, "- {id: t, run: {region: eu}}")
     assert result.success, result.errors
     assert getattr(result.dags[0].get_task("t"), "is_stub", False) is True
 
 
-def test_matching_arguments_pass(mock_bundle, monkeypatch):
+def test_matching_arguments_pass(mock_bundle, monkeypatch) -> None:
     _patch_declaration(
         monkeypatch,
         TaskHandlerDeclaration([TaskHandlerParam(name="region", required=True)]),
@@ -81,7 +81,7 @@ def test_matching_arguments_pass(mock_bundle, monkeypatch):
     assert result.success, result.errors
 
 
-def test_missing_required_argument_errors(mock_bundle, monkeypatch):
+def test_missing_required_argument_errors(mock_bundle, monkeypatch) -> None:
     _patch_declaration(
         monkeypatch,
         TaskHandlerDeclaration([TaskHandlerParam(name="region", required=True)]),
@@ -91,7 +91,7 @@ def test_missing_required_argument_errors(mock_bundle, monkeypatch):
     assert any("missing required handler argument(s) ['region']" in e.message for e in result.errors)
 
 
-def test_unknown_run_argument_errors(mock_bundle, monkeypatch):
+def test_unknown_run_argument_errors(mock_bundle, monkeypatch) -> None:
     _patch_declaration(
         monkeypatch,
         TaskHandlerDeclaration([TaskHandlerParam(name="region", required=True)]),
@@ -110,7 +110,7 @@ def _patch_raising_coordinator(monkeypatch, exc):
     monkeypatch.setattr("airflow.sdk.execution_time.coordinator.get_coordinator_manager", lambda: manager)
 
 
-def test_malformed_handler_surfaces_at_parse_time(mock_bundle, monkeypatch):
+def test_malformed_handler_surfaces_at_parse_time(mock_bundle, monkeypatch) -> None:
     _patch_raising_coordinator(
         monkeypatch, TaskHandlerSignatureError("task handler 't' may not use variadic *args or **kwargs")
     )
@@ -119,14 +119,14 @@ def test_malformed_handler_surfaces_at_parse_time(mock_bundle, monkeypatch):
     assert any("may not use variadic" in e.message for e in result.errors)
 
 
-def test_unexpected_coordinator_error_skips_and_builds(mock_bundle, monkeypatch):
+def test_unexpected_coordinator_error_skips_and_builds(mock_bundle, monkeypatch) -> None:
     _patch_raising_coordinator(monkeypatch, RuntimeError("coordinator blew up"))
     result = _build(mock_bundle, "- {id: t, run: {region: eu}}")
     assert result.success, result.errors
     assert getattr(result.dags[0].get_task("t"), "is_stub", False) is True
 
 
-def test_optional_argument_may_be_omitted(mock_bundle, monkeypatch):
+def test_optional_argument_may_be_omitted(mock_bundle, monkeypatch) -> None:
     _patch_declaration(
         monkeypatch,
         TaskHandlerDeclaration(
@@ -158,7 +158,7 @@ def test_coordinator_resolved_by_task_queue(mock_bundle, monkeypatch):
     assert queues_seen == [result.dags[0].get_task("t").queue]
 
 
-def test_colocated_handler_is_validated(mock_bundle):
+def test_colocated_handler_is_validated(mock_bundle) -> None:
     # With no configured handler bundle, a handler in the stub's own bundle is
     # auto-discovered and validated at parse time -- no coordinator patch here.
     (mock_bundle.path / "handlers.py").write_text(
@@ -177,7 +177,7 @@ def test_colocated_handler_is_validated(mock_bundle):
     assert any("run argument(s) ['bogus'] are not parameters" in e.message for e in result.errors)
 
 
-def test_colocated_variadic_handler_is_rejected(mock_bundle):
+def test_colocated_variadic_handler_is_rejected(mock_bundle) -> None:
     (mock_bundle.path / "handlers.py").write_text(
         textwrap.dedent(
             """

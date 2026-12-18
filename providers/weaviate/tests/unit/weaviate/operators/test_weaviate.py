@@ -40,14 +40,14 @@ class TestWeaviateIngestOperator:
             input_data=[{"data": "sample_data"}],
         )
 
-    def test_constructor(self, operator):
+    def test_constructor(self, operator) -> None:
         assert operator.conn_id == "weaviate_conn"
         assert operator.collection_name == "my_collection"
         assert operator.input_data == [{"data": "sample_data"}]
         assert operator.hook_params == {}
 
     @patch("airflow.providers.weaviate.operators.weaviate.WeaviateIngestOperator.log")
-    def test_execute_with_input_data(self, mock_log, operator):
+    def test_execute_with_input_data(self, mock_log, operator) -> None:
         operator.hook.batch_data = MagicMock()
 
         operator.execute(context=None)
@@ -61,7 +61,7 @@ class TestWeaviateIngestOperator:
         )
         mock_log.debug.assert_called_once_with("Input data: %s", [{"data": "sample_data"}])
 
-    def test_execute_passes_tenant_to_hook(self):
+    def test_execute_passes_tenant_to_hook(self) -> None:
         operator = WeaviateIngestOperator(
             task_id="weaviate_task",
             conn_id="weaviate_conn",
@@ -81,7 +81,7 @@ class TestWeaviateIngestOperator:
             tenant="tenant-a",
         )
 
-    def test_missing_input_data_raises_at_execute_not_init(self):
+    def test_missing_input_data_raises_at_execute_not_init(self) -> None:
         """
         input_data is a template field, so the required-value check runs in execute()
         (after rendering), not in __init__. Constructing with input_data=None must not raise.
@@ -97,7 +97,7 @@ class TestWeaviateIngestOperator:
             operator.execute(context=None)
 
     @pytest.mark.db_test
-    def test_templates(self, create_task_instance_of_operator):
+    def test_templates(self, create_task_instance_of_operator) -> None:
         dag_id = "TestWeaviateIngestOperator"
         ti = create_task_instance_of_operator(
             WeaviateIngestOperator,
@@ -111,7 +111,7 @@ class TestWeaviateIngestOperator:
         assert dag_id == task.input_data
 
     @pytest.mark.db_test
-    def test_partial_batch_hook_params(self, dag_maker, session):
+    def test_partial_batch_hook_params(self, dag_maker, session) -> None:
         with dag_maker(dag_id="test_partial_batch_hook_params", session=session):
             task = WeaviateIngestOperator.partial(
                 task_id="fake-task-id",
@@ -141,7 +141,7 @@ class TestWeaviateDocumentIngestOperator:
             vector_col="vector",
         )
 
-    def test_constructor(self, operator):
+    def test_constructor(self, operator) -> None:
         assert operator.conn_id == "weaviate_conn"
         assert operator.input_data == [{"data": "sample_data"}]
         assert operator.collection_name == "my_collection"
@@ -152,7 +152,7 @@ class TestWeaviateDocumentIngestOperator:
         assert operator.hook_params == {}
 
     @patch("airflow.providers.weaviate.operators.weaviate.WeaviateDocumentIngestOperator.log")
-    def test_execute_with_input_json(self, mock_log, operator):
+    def test_execute_with_input_json(self, mock_log, operator) -> None:
         operator.hook.create_or_replace_document_objects = MagicMock()
 
         operator.execute(context=None)
@@ -169,7 +169,7 @@ class TestWeaviateDocumentIngestOperator:
         )
         mock_log.debug.assert_called_once_with("Total input objects : %s", len([{"data": "sample_data"}]))
 
-    def test_execute_passes_tenant_to_hook(self):
+    def test_execute_passes_tenant_to_hook(self) -> None:
         operator = WeaviateDocumentIngestOperator(
             task_id="weaviate_task",
             conn_id="weaviate_conn",
@@ -194,7 +194,7 @@ class TestWeaviateDocumentIngestOperator:
         )
 
     @pytest.mark.db_test
-    def test_partial_hook_params(self, dag_maker, session):
+    def test_partial_hook_params(self, dag_maker, session) -> None:
         with dag_maker(dag_id="test_partial_hook_params", session=session):
             task = WeaviateDocumentIngestOperator.partial(
                 task_id="fake-task-id",

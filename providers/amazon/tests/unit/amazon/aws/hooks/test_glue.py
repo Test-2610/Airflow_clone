@@ -44,7 +44,7 @@ class TestGlueJobHook:
 
     @mock_aws
     @pytest.mark.parametrize("role_path", ["/", "/custom-path/"])
-    def test_get_iam_execution_role(self, role_path):
+    def test_get_iam_execution_role(self, role_path) -> None:
         expected_role = "my_test_role"
         boto3.client("iam").create_role(
             Path=role_path,
@@ -75,7 +75,7 @@ class TestGlueJobHook:
 
     @mock.patch.object(GlueJobHook, "get_iam_execution_role")
     @mock.patch.object(GlueJobHook, "conn")
-    def test_init_iam_role_value_error(self, mock_conn, mock_get_iam_execution_role):
+    def test_init_iam_role_value_error(self, mock_conn, mock_get_iam_execution_role) -> None:
         mock_get_iam_execution_role.return_value = mock.MagicMock(
             Role={"RoleName": "my_test_role_name", "RoleArn": "my_test_role"}
         )
@@ -90,7 +90,7 @@ class TestGlueJobHook:
             )
 
     @mock.patch.object(AwsBaseHook, "conn")
-    def test_has_job_exists(self, mock_conn):
+    def test_has_job_exists(self, mock_conn) -> None:
         job_name = "aws_test_glue_job"
         mock_conn.get_job.return_value = {"Job": {"Name": job_name}}
 
@@ -100,7 +100,7 @@ class TestGlueJobHook:
         mock_conn.get_job.assert_called_once_with(JobName=hook.job_name)
 
     @mock.patch.object(AwsBaseHook, "conn")
-    def test_has_job_job_doesnt_exists(self, mock_conn):
+    def test_has_job_job_doesnt_exists(self, mock_conn) -> None:
         class JobNotFoundException(Exception):
             pass
 
@@ -115,7 +115,7 @@ class TestGlueJobHook:
 
     @mock.patch.object(GlueJobHook, "get_iam_execution_role")
     @mock.patch.object(AwsBaseHook, "conn")
-    def test_role_arn_has_job_exists(self, mock_conn, mock_get_iam_execution_role):
+    def test_role_arn_has_job_exists(self, mock_conn, mock_get_iam_execution_role) -> None:
         """
         Calls 'create_or_update_glue_job' with no existing job.
         Should create a new job.
@@ -165,7 +165,7 @@ class TestGlueJobHook:
 
     @mock.patch.object(GlueJobHook, "get_iam_execution_role")
     @mock.patch.object(GlueJobHook, "conn")
-    def test_create_or_update_glue_job_create_new_job(self, mock_conn, mock_get_iam_execution_role):
+    def test_create_or_update_glue_job_create_new_job(self, mock_conn, mock_get_iam_execution_role) -> None:
         """
         Calls 'create_or_update_glue_job' with no existing job.
         Should create a new job.
@@ -331,7 +331,7 @@ class TestGlueJobHook:
             pytest.param({"env": "dev"}, {"env": "dev"}, {"env": "dev"}, False, id="no-change"),
         ],
     )
-    def test_update_tags(self, current_tags, desired_tags, expected_tags, expected_changed):
+    def test_update_tags(self, current_tags, desired_tags, expected_tags, expected_changed) -> None:
         """Tags are reconciled through the tag API because Glue ``update_job`` cannot modify them."""
         job_name = "aws_test_glue_job_with_tags"
         boto3.client("glue", region_name=self.some_aws_region).create_job(
@@ -349,7 +349,7 @@ class TestGlueJobHook:
 
     @mock.patch.object(GlueJobHook, "update_tags")
     @mock.patch.object(AwsBaseHook, "conn")
-    def test_update_job_keeps_tags_out_of_job_update(self, mock_conn, mock_update_tags):
+    def test_update_job_keeps_tags_out_of_job_update(self, mock_conn, mock_update_tags) -> None:
         """``Tags`` must be stripped from ``JobUpdate`` and reconciled separately."""
         job_name = "aws_test_glue_job"
         mock_conn.get_job.return_value = {"Job": {"Name": job_name, "Description": "old"}}
@@ -382,7 +382,7 @@ class TestGlueJobHook:
 
     @mock_aws
     @mock.patch.object(GlueJobHook, "get_iam_execution_role")
-    def test_create_or_update_glue_job_worker_type(self, mock_get_iam_execution_role):
+    def test_create_or_update_glue_job_worker_type(self, mock_get_iam_execution_role) -> None:
         mock_get_iam_execution_role.return_value = {"Role": {"RoleName": "my_test_role", "Arn": "test_role"}}
         some_script = "s3:/glue-examples/glue-scripts/sample_aws_glue_job.py"
         some_s3_bucket = "my-includes"
@@ -405,7 +405,7 @@ class TestGlueJobHook:
 
     @mock.patch.object(GlueJobHook, "get_iam_execution_role")
     @mock.patch.object(GlueJobHook, "conn")
-    def test_init_worker_type_value_error(self, mock_conn, mock_get_iam_execution_role):
+    def test_init_worker_type_value_error(self, mock_conn, mock_get_iam_execution_role) -> None:
         mock_get_iam_execution_role.return_value = mock.MagicMock(Role={"RoleName": "my_test_role"})
         some_script = "s3:/glue-examples/glue-scripts/sample_aws_glue_job.py"
         some_s3_bucket = "my-includes"
@@ -425,7 +425,7 @@ class TestGlueJobHook:
 
     @mock.patch.object(GlueJobHook, "get_job_state")
     @mock.patch.object(GlueJobHook, "conn")
-    def test_initialize_job(self, mock_conn, mock_get_job_state):
+    def test_initialize_job(self, mock_conn, mock_get_job_state) -> None:
         some_data_path = "s3://glue-datasets/examples/medicare/SampleData.csv"
         some_script_arguments = {"--s3_input_data_path": some_data_path}
         some_run_kwargs = {"NumberOfWorkers": 5}
@@ -477,7 +477,7 @@ class TestGlueJobHook:
 
     @mock.patch.object(AwsLogsHook, "get_conn")
     @mock.patch.object(GlueJobHook, "conn")
-    def test_print_job_logs_no_stream_yet(self, conn_mock: MagicMock, client_mock: MagicMock):
+    def test_print_job_logs_no_stream_yet(self, conn_mock: MagicMock, client_mock: MagicMock) -> None:
         hook = GlueJobHook()
         conn_mock().get_job_run.return_value = {"JobRun": {"LogGroupName": "my_log_group"}}
         client_mock().get_paginator().paginate.side_effect = ClientError(
@@ -492,7 +492,7 @@ class TestGlueJobHook:
         assert client_mock().get_paginator().paginate.call_count == 2
 
     @mock.patch.object(GlueJobHook, "get_job_state")
-    def test_job_completion_success(self, get_state_mock: MagicMock):
+    def test_job_completion_success(self, get_state_mock: MagicMock) -> None:
         hook = GlueJobHook(job_poll_interval=0)
         get_state_mock.side_effect = [
             "RUNNING",
@@ -506,7 +506,7 @@ class TestGlueJobHook:
         get_state_mock.assert_called_with("job_name", "run_id")
 
     @mock.patch.object(GlueJobHook, "get_job_state")
-    def test_job_completion_failure(self, get_state_mock: MagicMock):
+    def test_job_completion_failure(self, get_state_mock: MagicMock) -> None:
         hook = GlueJobHook(job_poll_interval=0)
         get_state_mock.side_effect = [
             "RUNNING",
@@ -521,7 +521,7 @@ class TestGlueJobHook:
 
     @pytest.mark.asyncio
     @mock.patch.object(GlueJobHook, "async_get_job_state")
-    async def test_async_job_completion_success(self, get_state_mock: MagicMock):
+    async def test_async_job_completion_success(self, get_state_mock: MagicMock) -> None:
         hook = GlueJobHook(job_poll_interval=0)
         get_state_mock.side_effect = [
             "RUNNING",
@@ -536,7 +536,7 @@ class TestGlueJobHook:
 
     @pytest.mark.asyncio
     @mock.patch.object(GlueJobHook, "async_get_job_state")
-    async def test_async_job_completion_failure(self, get_state_mock: MagicMock):
+    async def test_async_job_completion_failure(self, get_state_mock: MagicMock) -> None:
         hook = GlueJobHook(job_poll_interval=0)
         get_state_mock.side_effect = [
             "RUNNING",
@@ -550,7 +550,7 @@ class TestGlueJobHook:
         assert get_state_mock.call_count == 3
 
     @mock.patch.object(GlueJobHook, "conn")
-    def test_get_job_state_success(self, mock_conn):
+    def test_get_job_state_success(self, mock_conn) -> None:
         hook = GlueJobHook()
         job_name = "test_job"
         run_id = "test_run_id"
@@ -566,7 +566,7 @@ class TestGlueJobHook:
         )
 
     @mock.patch.object(GlueJobHook, "conn")
-    def test_get_job_state_retry_on_client_error(self, mock_conn):
+    def test_get_job_state_retry_on_client_error(self, mock_conn) -> None:
         hook = GlueJobHook()
         job_name = "test_job"
         run_id = "test_run_id"
@@ -585,7 +585,7 @@ class TestGlueJobHook:
         assert mock_conn.get_job_run.call_count == 2
 
     @mock.patch.object(GlueJobHook, "conn")
-    def test_get_job_state_fails_after_all_retries(self, mock_conn):
+    def test_get_job_state_fails_after_all_retries(self, mock_conn) -> None:
         """Test get_job_state raises exception when all retries are exhausted."""
         hook = GlueJobHook(api_retry_args={"wait": wait_none()})
         job_name = "test_job"
@@ -603,7 +603,7 @@ class TestGlueJobHook:
 
     @pytest.mark.asyncio
     @mock.patch.object(GlueJobHook, "get_async_conn")
-    async def test_async_get_job_state_success(self, mock_get_async_conn):
+    async def test_async_get_job_state_success(self, mock_get_async_conn) -> None:
         hook = GlueJobHook()
         job_name = "test_job"
         run_id = "test_run_id"
@@ -623,7 +623,7 @@ class TestGlueJobHook:
 
     @pytest.mark.asyncio
     @mock.patch.object(GlueJobHook, "get_async_conn")
-    async def test_async_get_job_state_retry_on_client_error(self, mock_get_async_conn):
+    async def test_async_get_job_state_retry_on_client_error(self, mock_get_async_conn) -> None:
         hook = GlueJobHook()
         job_name = "test_job"
         run_id = "test_run_id"
@@ -649,7 +649,7 @@ class TestGlueJobHook:
 
     @pytest.mark.asyncio
     @mock.patch.object(GlueJobHook, "get_async_conn")
-    async def test_async_get_job_state_fails_after_all_retries(self, mock_get_async_conn):
+    async def test_async_get_job_state_fails_after_all_retries(self, mock_get_async_conn) -> None:
         hook = GlueJobHook(api_retry_args={"wait": wait_none()})
         job_name = "test_job"
         run_id = "test_run_id"
@@ -684,13 +684,13 @@ class TestGlueDataQualityHook:
     def setup_method(self):
         self.glue = GlueDataQualityHook()
 
-    def test_glue_data_quality_hook(self):
+    def test_glue_data_quality_hook(self) -> None:
         glue_data_quality_hook = GlueDataQualityHook()
         assert glue_data_quality_hook.conn is not None
         assert glue_data_quality_hook.aws_conn_id == "aws_default"
 
     @mock.patch.object(GlueDataQualityHook, "conn")
-    def test_data_quality_ruleset_exists(self, mock_conn):
+    def test_data_quality_ruleset_exists(self, mock_conn) -> None:
         mock_conn.get_data_quality_ruleset.return_value = {"Name": self.RULE_SET_NAME}
 
         result = self.glue.has_data_quality_ruleset(name=self.RULE_SET_NAME)
@@ -699,7 +699,7 @@ class TestGlueDataQualityHook:
         mock_conn.get_data_quality_ruleset.assert_called_once_with(Name=self.RULE_SET_NAME)
 
     @mock.patch.object(GlueDataQualityHook, "conn")
-    def test_quality_ruleset_doesnt_exists(self, mock_conn):
+    def test_quality_ruleset_doesnt_exists(self, mock_conn) -> None:
         error_message = f"Cannot find Data Quality Ruleset in account 1234567 with name {self.RULE_SET_NAME}"
 
         err_response = {"Error": {"Code": "EntityNotFoundException", "Message": error_message}}
@@ -716,7 +716,7 @@ class TestGlueDataQualityHook:
         mock_conn.get_data_quality_ruleset.assert_called_once_with(Name=self.RULE_SET_NAME)
 
     @mock.patch.object(AwsBaseHook, "conn")
-    def test_validate_evaluation_results(self, mock_conn, caplog):
+    def test_validate_evaluation_results(self, mock_conn, caplog) -> None:
         response_evaluation_run = {"RunId": self.RUN_ID, "ResultIds": ["resultId1"]}
 
         response_batch_result = {
@@ -755,7 +755,7 @@ class TestGlueDataQualityHook:
         ]
 
     @mock.patch.object(AwsBaseHook, "conn")
-    def test_validate_evaluation_results_show_results_True(self, mock_conn, caplog):
+    def test_validate_evaluation_results_show_results_True(self, mock_conn, caplog) -> None:
         response_evaluation_run = {"RunId": self.RUN_ID, "ResultIds": ["resultId1"]}
 
         response_batch_result = {
@@ -798,7 +798,7 @@ class TestGlueDataQualityHook:
         ]
 
     @mock.patch.object(AwsBaseHook, "conn")
-    def test_validate_evaluation_results_show_results_True_no_pandas(self, mock_conn, caplog):
+    def test_validate_evaluation_results_show_results_True_no_pandas(self, mock_conn, caplog) -> None:
         response_evaluation_run = {"RunId": self.RUN_ID, "ResultIds": ["resultId1"]}
 
         response_batch_result = {
@@ -839,7 +839,7 @@ class TestGlueDataQualityHook:
         ]
 
     @mock.patch.object(AwsBaseHook, "conn")
-    def test_validate_evaluation_results_should_fail_when_any_rules_failed(self, mock_conn, caplog):
+    def test_validate_evaluation_results_should_fail_when_any_rules_failed(self, mock_conn, caplog) -> None:
         response_batch_result = {
             "RunId": self.RUN_ID,
             "ResultIds": ["resultId1"],
@@ -894,7 +894,7 @@ class TestGlueDataQualityHook:
         ]
 
     @mock.patch.object(GlueDataQualityHook, "conn")
-    def test_log_recommendation_results(self, glue_data_quality_hook_mock_conn, caplog):
+    def test_log_recommendation_results(self, glue_data_quality_hook_mock_conn, caplog) -> None:
         rules = """ Rules = [
                                 RowCount between 2 and 8,
                                 IsComplete "name"

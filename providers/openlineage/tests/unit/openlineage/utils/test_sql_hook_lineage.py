@@ -54,18 +54,18 @@ def _make_extra(sql="", job_id=None, hook=None, default_db=None):
 
 
 class TestGetHookConnId:
-    def test_get_conn_id_from_method(self):
+    def test_get_conn_id_from_method(self) -> None:
         hook = mock.MagicMock()
         hook.get_conn_id.return_value = "my_conn"
         assert _get_hook_conn_id(hook) == "my_conn"
 
-    def test_get_conn_id_from_attribute(self):
+    def test_get_conn_id_from_attribute(self) -> None:
         hook = mock.MagicMock(spec=[])
         hook.conn_name_attr = "my_conn_attr"
         hook.my_conn_attr = "fallback_conn"
         assert _get_hook_conn_id(hook) == "fallback_conn"
 
-    def test_returns_none_when_nothing_available(self):
+    def test_returns_none_when_nothing_available(self) -> None:
         hook = mock.MagicMock(spec=[])
         assert _get_hook_conn_id(hook) is None
 
@@ -101,7 +101,7 @@ class TestEmitLineageFromSqlExtras:
             ),
         ],
     )
-    def test_no_processable_extras(self, sql_extras):
+    def test_no_processable_extras(self, sql_extras) -> None:
         result = emit_lineage_from_sql_extras(
             task_instance=mock.MagicMock(),
             sql_extras=sql_extras,
@@ -111,7 +111,7 @@ class TestEmitLineageFromSqlExtras:
         self.mock_facets_fn.assert_not_called()
         self.mock_listener.assert_not_called()
 
-    def test_single_query_delegates_to_create_ol_event_pair(self):
+    def test_single_query_delegates_to_create_ol_event_pair(self) -> None:
         self.mock_ns.return_value = "postgres://host/db"
         mock_ti = mock.MagicMock(dag_id="dag_id", task_id="task_id")
 
@@ -175,7 +175,7 @@ class TestEmitLineageFromSqlExtras:
         assert (first.kwargs["inputs"], first.kwargs["outputs"]) == ([], [out_table])
         assert (second.kwargs["inputs"], second.kwargs["outputs"]) == ([in_table], [out_table])
 
-    def test_multiple_queries_increment_counter(self):
+    def test_multiple_queries_increment_counter(self) -> None:
         self.mock_ns.return_value = "postgres://host/db"
         mock_ti = mock.MagicMock(dag_id="dag_id", task_id="task_id")
         self.mock_facets_fn.side_effect = lambda **kw: OperatorLineage(
@@ -204,7 +204,7 @@ class TestEmitLineageFromSqlExtras:
             mock.call(pair2[1]),
         ]
 
-    def test_sql_parsing_failure_falls_back_to_normalized_sql_facet(self):
+    def test_sql_parsing_failure_falls_back_to_normalized_sql_facet(self) -> None:
         self.mock_ns.return_value = "ns"
         self.mock_facets_fn.side_effect = Exception("parse error")
         mock_ti = mock.MagicMock(dag_id="dag_id", task_id="task_id")
@@ -225,7 +225,7 @@ class TestEmitLineageFromSqlExtras:
         assert call.kwargs["run_facets"]["externalQuery"].externalQueryId == "qid-1"
 
     @mock.patch(f"{_MODULE}.log", autospec=True)
-    def test_sql_parsing_failure_is_logged_as_warning(self, mock_log):
+    def test_sql_parsing_failure_is_logged_as_warning(self, mock_log) -> None:
         self.mock_ns.return_value = "ns"
         self.mock_facets_fn.side_effect = Exception("parse error")
         mock_ti = mock.MagicMock(dag_id="dag_id", task_id="task_id")
@@ -239,7 +239,7 @@ class TestEmitLineageFromSqlExtras:
         assert mock_log.warning.call_args.args[1:] == (1, "my_conn", self.mock_facets_fn.side_effect)
 
     @mock.patch(f"{_MODULE}.log", autospec=True)
-    def test_database_info_failure_is_logged_as_warning_and_event_still_emitted(self, mock_log):
+    def test_database_info_failure_is_logged_as_warning_and_event_still_emitted(self, mock_log) -> None:
         hook = mock.MagicMock(spec=DbApiHook)
         hook.get_openlineage_database_info.side_effect = AttributeError("broken import")
         self.mock_ns.return_value = "ns"
@@ -263,7 +263,7 @@ class TestEmitLineageFromSqlExtras:
         assert call.kwargs["job_facets"]["sql"].query == SQLParser.normalize_sql("SELECT 1")
         assert "externalQuery" not in call.kwargs["run_facets"]
 
-    def test_sql_parser_is_built_once_per_hook(self):
+    def test_sql_parser_is_built_once_per_hook(self) -> None:
         hook = mock.MagicMock(spec=DbApiHook)
         self.mock_ns.return_value = "ns"
         mock_ti = mock.MagicMock(dag_id="dag_id", task_id="task_id")
@@ -278,7 +278,7 @@ class TestEmitLineageFromSqlExtras:
         for call in self.mock_facets_fn.call_args_list:
             assert call.kwargs["sql_parser"] is self.mock_get_parser.return_value
 
-    def test_sql_parsing_is_skipped_when_sql_parser_is_unavailable(self):
+    def test_sql_parsing_is_skipped_when_sql_parser_is_unavailable(self) -> None:
         self.mock_get_parser.return_value = None
         self.mock_ns.return_value = "ns"
         mock_ti = mock.MagicMock(dag_id="dag_id", task_id="task_id")
@@ -292,7 +292,7 @@ class TestEmitLineageFromSqlExtras:
         assert self.mock_build.call_count == 2
 
     @mock.patch(f"{_MODULE}.log", autospec=True)
-    def test_hook_without_database_info_method_is_not_a_failure(self, mock_log):
+    def test_hook_without_database_info_method_is_not_a_failure(self, mock_log) -> None:
         hook = mock.MagicMock(spec=["get_connection"])
         self.mock_ns.return_value = None
         mock_ti = mock.MagicMock(dag_id="dag_id", task_id="task_id")
@@ -305,7 +305,7 @@ class TestEmitLineageFromSqlExtras:
         mock_log.warning.assert_not_called()
         self.mock_build.assert_called_once()
 
-    def test_no_namespace_skips_external_query_facet(self):
+    def test_no_namespace_skips_external_query_facet(self) -> None:
         """When namespace cannot be resolved, no externalQuery facet is added."""
         self.mock_ns.return_value = None
         self.mock_facets_fn.return_value = None
@@ -319,7 +319,7 @@ class TestEmitLineageFromSqlExtras:
         self.mock_build.assert_called_once()
         assert "externalQuery" not in self.mock_build.call_args.kwargs["run_facets"]
 
-    def test_failed_state_forwarded(self):
+    def test_failed_state_forwarded(self) -> None:
         self.mock_ns.return_value = "postgres://host/db"
         mock_ti = mock.MagicMock(dag_id="dag_id", task_id="task_id")
         self.mock_facets_fn.return_value = OperatorLineage(
@@ -335,7 +335,7 @@ class TestEmitLineageFromSqlExtras:
         self.mock_build.assert_called_once()
         assert self.mock_build.call_args.kwargs["is_successful"] is False
 
-    def test_emission_failure_does_not_raise(self, caplog):
+    def test_emission_failure_does_not_raise(self, caplog) -> None:
         self.mock_ns.return_value = None
         self.mock_facets_fn.return_value = OperatorLineage()
         self.mock_listener.side_effect = Exception("listener unavailable")
@@ -350,7 +350,7 @@ class TestEmitLineageFromSqlExtras:
         assert result is None
         assert "Failed to emit OpenLineage events for SQL hook lineage" in caplog.text
 
-    def test_job_id_only_extra_is_processed(self):
+    def test_job_id_only_extra_is_processed(self) -> None:
         """An extra with only job_id (no SQL text) still builds and emits an event pair."""
         self.mock_conn_id.return_value = None
         self.mock_facets_fn.return_value = None
@@ -367,7 +367,7 @@ class TestEmitLineageFromSqlExtras:
         assert "externalQuery" not in call.kwargs["run_facets"]
         assert "sql" not in call.kwargs["job_facets"]
 
-    def test_parser_run_facets_preserved_over_external_query(self):
+    def test_parser_run_facets_preserved_over_external_query(self) -> None:
         """Parser-produced externalQuery run facet is preserved (setdefault is a no-op)."""
         self.mock_ns.return_value = "ns"
         self.mock_conn_id.return_value = "conn"
@@ -388,7 +388,7 @@ class TestEmitLineageFromSqlExtras:
         call = self.mock_build.call_args
         assert call.kwargs["run_facets"]["externalQuery"] is parser_ext_query
 
-    def test_different_hooks_same_conn_id_get_separate_db_info(self):
+    def test_different_hooks_same_conn_id_get_separate_db_info(self) -> None:
         """Two hooks sharing a conn_id but returning different database info are cached separately."""
         mock_ti = mock.MagicMock(dag_id="dag_id", task_id="task_id")
 

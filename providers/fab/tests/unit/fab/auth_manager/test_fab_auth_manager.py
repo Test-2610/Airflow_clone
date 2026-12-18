@@ -156,7 +156,7 @@ if TYPE_CHECKING:
 @mock.patch(
     "airflow.providers.fab.auth_manager.fab_auth_manager.ApplessAirflowSecurityManager", autospec=True
 )
-def test_sync_dag_perms_without_auth_manager_initialization(mock_security_manager):
+def test_sync_dag_perms_without_auth_manager_initialization(mock_security_manager) -> None:
     dag = Mock(spec=["dag_id", "access_control"])
     dag.dag_id = "test"
     dag.access_control = {"Viewer": {"can_read"}}
@@ -285,7 +285,7 @@ def deserialize(request, auth_manager_with_appbuilder):
 @pytest.mark.db_test
 class TestFabAuthManager:
     @mock.patch("flask_login.utils._get_user")
-    def test_get_user(self, mock_current_user, minimal_app_for_auth_api, auth_manager):
+    def test_get_user(self, mock_current_user, minimal_app_for_auth_api, auth_manager) -> None:
         user = Mock()
         user.is_anonymous.return_value = True
         mock_current_user.return_value = user
@@ -293,7 +293,7 @@ class TestFabAuthManager:
             assert auth_manager.get_user() == user
 
     @mock.patch("flask_login.utils._get_user")
-    def test_get_user_from_flask_g(self, mock_current_user, minimal_app_for_auth_api, auth_manager):
+    def test_get_user_from_flask_g(self, mock_current_user, minimal_app_for_auth_api, auth_manager) -> None:
         session_user = Mock()
         session_user.is_anonymous = True
         mock_current_user.return_value = session_user
@@ -305,7 +305,7 @@ class TestFabAuthManager:
                 assert auth_manager.get_user() == flask_g_user
 
     @conf_vars({("fab", "cache_ttl"): "1"})
-    def test_deserialize_user(self, flask_app, auth_manager_with_appbuilder):
+    def test_deserialize_user(self, flask_app, auth_manager_with_appbuilder) -> None:
         """Test user objects are cached and that the cache expires after configured TTL."""
         user = create_user(flask_app, "test")
         with assert_queries_count(2):
@@ -325,7 +325,7 @@ class TestFabAuthManager:
         assert user.get_id() == result.get_id()
 
     @pytest.mark.asyncio
-    async def test_deserialize_user_async(self, flask_app, auth_manager_with_appbuilder):
+    async def test_deserialize_user_async(self, flask_app, auth_manager_with_appbuilder) -> None:
         user = create_user(flask_app, "async-test")
         auth_manager_with_appbuilder.cache.clear()
 
@@ -385,7 +385,7 @@ class TestFabAuthManager:
         mock_create_session_async.assert_called_once_with()
 
     @pytest.mark.asyncio
-    async def test_deserialize_user_async_rejects_unknown_user(self, auth_manager_with_appbuilder):
+    async def test_deserialize_user_async_rejects_unknown_user(self, auth_manager_with_appbuilder) -> None:
         with pytest.raises(ValueError, match="User with id 99999 not found"):
             await auth_manager_with_appbuilder.deserialize_user_async({"sub": "99999"})
 
@@ -471,7 +471,7 @@ class TestFabAuthManager:
         failed_session.scalars.assert_awaited_once()
         mock_create_session_async.assert_called_once_with()
 
-    def test_deserialize_user_rejects_inactive_user(self, flask_app, auth_manager_with_appbuilder):
+    def test_deserialize_user_rejects_inactive_user(self, flask_app, auth_manager_with_appbuilder) -> None:
         """A token naming a deactivated account must not resolve to a user."""
         user = create_user(flask_app, "test_inactive")
         auth_manager_with_appbuilder.cache.clear()
@@ -483,7 +483,7 @@ class TestFabAuthManager:
         with pytest.raises(ValueError, match=f"User with id {user.id} is not active"):
             auth_manager_with_appbuilder.deserialize_user({"sub": str(user.id)})
 
-    def test_deserialize_user_rejects_null_active(self, flask_app, auth_manager_with_appbuilder):
+    def test_deserialize_user_rejects_null_active(self, flask_app, auth_manager_with_appbuilder) -> None:
         """``active`` is nullable; a null is treated as inactive, as on the password path."""
         user = create_user(flask_app, "test_null_active")
         user.active = None
@@ -493,7 +493,7 @@ class TestFabAuthManager:
         with pytest.raises(ValueError, match=f"User with id {user.id} is not active"):
             auth_manager_with_appbuilder.deserialize_user({"sub": str(user.id)})
 
-    def test_deserialize_user_accepts_active_user(self, flask_app, auth_manager_with_appbuilder):
+    def test_deserialize_user_accepts_active_user(self, flask_app, auth_manager_with_appbuilder) -> None:
         user = create_user(flask_app, "test_still_active")
         auth_manager_with_appbuilder.cache.clear()
 
@@ -501,13 +501,13 @@ class TestFabAuthManager:
 
         assert result.get_id() == user.get_id()
 
-    def test_deserialize_user_not_found(self, flask_app, auth_manager_with_appbuilder):
+    def test_deserialize_user_not_found(self, flask_app, auth_manager_with_appbuilder) -> None:
         """Test that deserialize_user raises ValueError when the user does not exist."""
         non_existent_id = "99999"
         with pytest.raises(ValueError, match=f"User with id {non_existent_id} not found"):
             auth_manager_with_appbuilder.deserialize_user({"sub": non_existent_id})
 
-    def test_deserialize_user_not_found_not_cached(self, flask_app, auth_manager_with_appbuilder):
+    def test_deserialize_user_not_found_not_cached(self, flask_app, auth_manager_with_appbuilder) -> None:
         """Test that a failed lookup is not cached, so a subsequent call retries the DB."""
         non_existent_id = "99999"
         with pytest.raises(ValueError, match=f"User with id {non_existent_id} not found"):
@@ -521,7 +521,7 @@ class TestFabAuthManager:
         result = auth_manager_with_appbuilder.deserialize_user({"sub": str(user.id)})
         assert user.get_id() == result.get_id()
 
-    def test_serialize_user(self, flask_app, auth_manager_with_appbuilder):
+    def test_serialize_user(self, flask_app, auth_manager_with_appbuilder) -> None:
         user_id = create_user(flask_app, "test").id
         _set_stored_token_generation(user_id, 3)
         user = auth_manager_with_appbuilder.security_manager.get_user_by_id(user_id)
@@ -529,7 +529,7 @@ class TestFabAuthManager:
         assert result == {"sub": str(user_id), "token_generation": 3}
 
     @mock.patch.object(FabAuthManager, "get_user")
-    def test_is_logged_in(self, mock_get_user, auth_manager_with_appbuilder):
+    def test_is_logged_in(self, mock_get_user, auth_manager_with_appbuilder) -> None:
         user = Mock()
         user.is_anonymous.return_value = True
         mock_get_user.return_value = user
@@ -537,7 +537,7 @@ class TestFabAuthManager:
         assert auth_manager_with_appbuilder.is_logged_in() is False
 
     @mock.patch.object(FabAuthManager, "get_user")
-    def test_is_logged_in_with_inactive_user(self, mock_get_user, auth_manager_with_appbuilder):
+    def test_is_logged_in_with_inactive_user(self, mock_get_user, auth_manager_with_appbuilder) -> None:
         # ``is_anonymous`` and ``is_active`` are properties on the real model, so the
         # mock has to set attributes rather than ``return_value``; setting the latter
         # leaves a truthy Mock in place and the assertion passes regardless of state.
@@ -549,7 +549,7 @@ class TestFabAuthManager:
         assert auth_manager_with_appbuilder.is_logged_in() is False
 
     @mock.patch.object(FabAuthManager, "get_user")
-    def test_is_logged_in_with_active_user(self, mock_get_user, auth_manager_with_appbuilder):
+    def test_is_logged_in_with_active_user(self, mock_get_user, auth_manager_with_appbuilder) -> None:
         user = Mock()
         user.is_anonymous = False
         user.is_active = True
@@ -622,7 +622,7 @@ class TestFabAuthManager:
         assert user._perms == set()
 
     @pytest.mark.asyncio
-    async def test_build_public_user_does_not_use_sync_engine(self, auth_manager_with_appbuilder):
+    async def test_build_public_user_does_not_use_sync_engine(self, auth_manager_with_appbuilder) -> None:
         """The public role lookup must not run on a sync engine (it would block the event loop)."""
         sync_statements = []
 
@@ -640,7 +640,7 @@ class TestFabAuthManager:
         assert sync_statements == []
         assert user._perms
 
-    def test_get_fastapi_middlewares_disabled(self, flask_app, auth_manager_with_appbuilder):
+    def test_get_fastapi_middlewares_disabled(self, flask_app, auth_manager_with_appbuilder) -> None:
         """No middleware is registered when public access is not configured."""
         previous = flask_app.config.get("AUTH_ROLE_PUBLIC")
         flask_app.config["AUTH_ROLE_PUBLIC"] = None
@@ -649,7 +649,7 @@ class TestFabAuthManager:
         finally:
             flask_app.config["AUTH_ROLE_PUBLIC"] = previous
 
-    def test_get_fastapi_middlewares_enabled(self, flask_app, auth_manager_with_appbuilder):
+    def test_get_fastapi_middlewares_enabled(self, flask_app, auth_manager_with_appbuilder) -> None:
         """``FabAuthRolePublicMiddleware`` is registered when public access is configured."""
         from airflow.providers.fab.auth_manager.middleware import FabAuthRolePublicMiddleware
 
@@ -669,7 +669,7 @@ class TestFabAuthManager:
             [AUTH_LDAP, "auth_user_ldap"],
         ],
     )
-    def test_create_token(self, auth_type, method, auth_manager_with_appbuilder):
+    def test_create_token(self, auth_type, method, auth_manager_with_appbuilder) -> None:
         user = Mock()
         security_manager = Mock()
         security_manager.auth_type = auth_type
@@ -700,14 +700,14 @@ class TestFabAuthManager:
             [123, "test"],
         ],
     )
-    def test_create_token_wrong_values(self, username, password, auth_manager_with_appbuilder):
+    def test_create_token_wrong_values(self, username, password, auth_manager_with_appbuilder) -> None:
         with pytest.raises(ValueError, match="Username and password must be provided"):
             auth_manager_with_appbuilder.create_token(
                 headers={}, body={"username": username, "password": password}
             )
 
     @pytest.mark.parametrize("auth_type", [AUTH_OAUTH, AUTH_REMOTE_USER])
-    def test_create_token_other_auth_types(self, auth_type, auth_manager_with_appbuilder):
+    def test_create_token_other_auth_types(self, auth_type, auth_manager_with_appbuilder) -> None:
         security_manager = Mock(spec=FabAirflowSecurityManagerOverride)
         security_manager.auth_type = auth_type
         auth_manager_with_appbuilder.security_manager = security_manager
@@ -720,7 +720,7 @@ class TestFabAuthManager:
         security_manager.auth_user_db.assert_not_called()
         security_manager.auth_user_ldap.assert_not_called()
 
-    def test_create_token_ldap_does_not_fall_back_to_db(self, auth_manager_with_appbuilder):
+    def test_create_token_ldap_does_not_fall_back_to_db(self, auth_manager_with_appbuilder) -> None:
         security_manager = Mock()
         security_manager.auth_type = AUTH_LDAP
         security_manager.auth_user_ldap.return_value = None
@@ -778,7 +778,7 @@ class TestFabAuthManager:
             ]
         ),
     )
-    def test_is_authorized(self, api_name, method, user_permissions, expected_result, auth_manager):
+    def test_is_authorized(self, api_name, method, user_permissions, expected_result, auth_manager) -> None:
         user = Mock()
         user.perms = user_permissions
 
@@ -1123,7 +1123,7 @@ class TestFabAuthManager:
             ),
         ],
     )
-    def test_is_authorized_view(self, access_view, user_permissions, expected_result, auth_manager):
+    def test_is_authorized_view(self, access_view, user_permissions, expected_result, auth_manager) -> None:
         user = Mock()
         user.perms = user_permissions
         result = auth_manager.is_authorized_view(access_view=access_view, user=user)
@@ -1257,7 +1257,7 @@ class TestFabAuthManager:
             ("PUT", [(ACTION_CAN_READ, RESOURCE_ASSET)], set()),
         ],
     )
-    def test_get_authorized_assets(self, method, user_permissions, expected_result, auth_manager):
+    def test_get_authorized_assets(self, method, user_permissions, expected_result, auth_manager) -> None:
         user = Mock(spec=User)
         user.perms = user_permissions
         session = Mock(spec=Session)
@@ -1438,7 +1438,7 @@ class TestFabAuthManager:
             ("PUT", [(ACTION_CAN_READ, RESOURCE_POOL)], set()),
         ],
     )
-    def test_get_authorized_pools(self, method, user_permissions, expected_result, auth_manager):
+    def test_get_authorized_pools(self, method, user_permissions, expected_result, auth_manager) -> None:
         user = Mock(spec=User)
         user.perms = user_permissions
         session = Mock(spec=Session)
@@ -1455,7 +1455,7 @@ class TestFabAuthManager:
             ("PUT", [(ACTION_CAN_READ, RESOURCE_VARIABLE)], set()),
         ],
     )
-    def test_get_authorized_variables(self, method, user_permissions, expected_result, auth_manager):
+    def test_get_authorized_variables(self, method, user_permissions, expected_result, auth_manager) -> None:
         user = Mock(spec=User)
         user.perms = user_permissions
         session = Mock(spec=Session)
@@ -1466,7 +1466,7 @@ class TestFabAuthManager:
     def test_security_manager_return_fab_security_manager_override(self, auth_manager_with_appbuilder):
         assert isinstance(auth_manager_with_appbuilder.security_manager, FabAirflowSecurityManagerOverride)
 
-    def test_security_manager_return_custom_provided(self, flask_app, auth_manager_with_appbuilder):
+    def test_security_manager_return_custom_provided(self, flask_app, auth_manager_with_appbuilder) -> None:
         class TestSecurityManager(FabAirflowSecurityManagerOverride):
             pass
 
@@ -1490,32 +1490,32 @@ class TestFabAuthManager:
         ):
             auth_manager_with_appbuilder.security_manager
 
-    def test_get_url_login(self, auth_manager):
+    def test_get_url_login(self, auth_manager) -> None:
         result = auth_manager.get_url_login()
         assert result == f"{AUTH_MANAGER_FASTAPI_APP_PREFIX}/login/"
 
-    def test_get_url_login_with_next_url(self, auth_manager):
+    def test_get_url_login_with_next_url(self, auth_manager) -> None:
         next_url = "http://localhost:8080/dags/example_dag/runs/manual__2026-05-20/tasks/example_task"
         result = auth_manager.get_url_login(next_url=next_url)
         assert result == f"{AUTH_MANAGER_FASTAPI_APP_PREFIX}/login/?{urlencode({'next': next_url})}"
 
-    def test_get_url_login_without_next_url_kwarg(self, auth_manager):
+    def test_get_url_login_without_next_url_kwarg(self, auth_manager) -> None:
         # Callers that don't pass next_url (or pass an empty one) must keep getting the
         # bare login url, matching the pre-existing behavior relied on elsewhere.
         result = auth_manager.get_url_login(next_url=None)
         assert result == f"{AUTH_MANAGER_FASTAPI_APP_PREFIX}/login/"
 
-    def test_get_url_logout(self, auth_manager):
+    def test_get_url_logout(self, auth_manager) -> None:
         result = auth_manager.get_url_logout()
         assert result == f"{AUTH_MANAGER_FASTAPI_APP_PREFIX}/logout"
 
     @mock.patch.object(FabAuthManager, "_is_authorized", return_value=True)
-    def test_get_extra_menu_items(self, _, auth_manager_with_appbuilder, flask_app):
+    def test_get_extra_menu_items(self, _, auth_manager_with_appbuilder, flask_app) -> None:
         result = auth_manager_with_appbuilder.get_extra_menu_items(user=Mock())
         assert len(result) == 5
         assert all(item.href.startswith(AUTH_MANAGER_FASTAPI_APP_PREFIX) for item in result)
 
-    def test_get_db_manager(self, auth_manager):
+    def test_get_db_manager(self, auth_manager) -> None:
         result = auth_manager.get_db_manager()
         assert result == "airflow.providers.fab.auth_manager.models.db.FABDBManager"
 
@@ -1767,7 +1767,7 @@ class TestTokenGeneration:
             await auth_manager_with_appbuilder.deserialize_user_async(old_token)
 
     @pytest.mark.asyncio
-    async def test_role_update_applies_at_once(self, flask_app, auth_manager_with_appbuilder):
+    async def test_role_update_applies_at_once(self, flask_app, auth_manager_with_appbuilder) -> None:
         """Roles changed through the users API apply to the next request, not after the cache expires."""
         user = create_user(flask_app, "test_role_update", role_name="test_role_update_before")
         create_role(flask_app, "test_role_update_after")
@@ -1851,7 +1851,7 @@ class TestTokenGeneration:
             ("fab", "session_backend"): "securecookie",
         }
     )
-    def test_session_from_before_password_reset_no_longer_issues_api_tokens(self):
+    def test_session_from_before_password_reset_no_longer_issues_api_tokens(self) -> None:
         """
         The login page issues API tokens from a Flask session only while the session matches the
         user's ``token_generation``, so a ``securecookie`` session cannot outlive a password reset.
@@ -1938,7 +1938,7 @@ class TestDeserializeUserSessionCleanup:
         ],
         ids=["operational_error", "pending_rollback_error"],
     )
-    def test_db_error_calls_session_remove(self, auth_manager_with_appbuilder, raised_exc):
+    def test_db_error_calls_session_remove(self, auth_manager_with_appbuilder, raised_exc) -> None:
         """session.remove() is called on SQLAlchemy errors before and after retry."""
         mock_session = MagicMock(spec=["scalars", "remove"])
         mock_session.scalars.side_effect = raised_exc
@@ -1950,7 +1950,7 @@ class TestDeserializeUserSessionCleanup:
 
         assert mock_session.remove.call_count == 2
 
-    def test_db_error_propagates_when_session_remove_raises(self, auth_manager_with_appbuilder):
+    def test_db_error_propagates_when_session_remove_raises(self, auth_manager_with_appbuilder) -> None:
         """The original SQLAlchemyError propagates even if session.remove() itself raises."""
         # Arrange — session.scalars raises the original DB error;
         # session.remove raises a secondary error that must be suppressed.
@@ -1966,7 +1966,7 @@ class TestDeserializeUserSessionCleanup:
 
         assert mock_session.remove.call_count == 2
 
-    def test_db_error_retries_once_and_recovers(self, auth_manager_with_appbuilder):
+    def test_db_error_retries_once_and_recovers(self, auth_manager_with_appbuilder) -> None:
         """A transient DB disconnect is recovered by removing session and retrying once."""
         user = Mock()
         user.id = 99996
@@ -2012,7 +2012,7 @@ class TestFabAuthManagerSessionCleanup:
     """
 
     @mock.patch("airflow.providers.fab.auth_manager.fab_auth_manager.create_app")
-    def test_session_cleanup_middleware_on_wsgi_route(self, mock_create_app):
+    def test_session_cleanup_middleware_on_wsgi_route(self, mock_create_app) -> None:
         """Test Session.remove() is called after requests to WSGI-mounted Flask routes.
 
         This is the critical scenario: requests to Flask AppBuilder views like
@@ -2042,7 +2042,7 @@ class TestFabAuthManagerSessionCleanup:
             mock_session.remove.assert_called()
 
     @mock.patch("airflow.providers.fab.auth_manager.fab_auth_manager.create_app")
-    def test_session_cleanup_middleware_on_fastapi_route(self, mock_create_app):
+    def test_session_cleanup_middleware_on_fastapi_route(self, mock_create_app) -> None:
         """Test Session.remove() is also called after FastAPI route requests.
 
         Even though FastAPI routes may not directly use settings.Session,
@@ -2081,7 +2081,7 @@ class TestFabAuthManagerSessionCleanupErrorHandling:
     """
 
     @mock.patch("airflow.providers.fab.auth_manager.fab_auth_manager.create_app")
-    def test_session_remove_db_error_does_not_propagate(self, mock_create_app):
+    def test_session_remove_db_error_does_not_propagate(self, mock_create_app) -> None:
         """When Session.remove() raises OperationalError, request should still succeed.
 
         Simulates MySQL 'Server has gone away' or similar DB errors during session
@@ -2119,7 +2119,7 @@ class TestFabAuthManagerSessionCleanupErrorHandling:
             assert response is not None
 
     @mock.patch("airflow.providers.fab.auth_manager.fab_auth_manager.create_app")
-    def test_session_remove_generic_error_does_not_propagate(self, mock_create_app):
+    def test_session_remove_generic_error_does_not_propagate(self, mock_create_app) -> None:
         """Any exception from Session.remove() should be caught during cleanup.
 
         This covers edge cases beyond OperationalError, such as AttributeError

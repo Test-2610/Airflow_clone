@@ -70,12 +70,12 @@ class TestOpenSearchQueryOperator:
             },
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.open_search.task_id == "test_opensearch_query_operator"
         assert self.open_search.opensearch_conn_id == "opensearch_default"
         assert self.open_search.query["size"] == 5
 
-    def test_search_query(self, mock_hook):
+    def test_search_query(self, mock_hook) -> None:
         result = self.open_search.execute({})
         assert result == EXPECTED_SEARCH_RETURN
 
@@ -90,7 +90,7 @@ class TestOpenSearchCreateIndexOperator:
             task_id="test_opensearch_query_operator", index_name="test_index", index_body={"test": 1}
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.open_search.task_id == "test_opensearch_query_operator"
         assert self.open_search.opensearch_conn_id == "opensearch_default"
         assert self.open_search.index_name == "test_index"
@@ -112,17 +112,17 @@ class TestOpenSearchAddDocumentOperator:
             doc_class=FakeDocument(meta={"id": 2}, title="Hamlet", author="Shakespeare", published="1299"),
         )
 
-    def test_init_with_args(self):
+    def test_init_with_args(self) -> None:
         assert self.open_search.task_id == "test_opensearch_doc_operator"
         assert self.open_search.opensearch_conn_id == "opensearch_default"
         assert self.open_search.index_name == "test_index"
 
-    def test_init_with_class(self):
+    def test_init_with_class(self) -> None:
         # This operator uses the OpenSearch client method directly, testing here just
         # confirming that the object is an instance of the class.
         assert isinstance(self.open_search_with_doc_class.doc_class, FakeDocument)
         assert self.open_search_with_doc_class.task_id == "test_opensearch_doc_class_operator"
 
-    def test_add_document_using_args(self, mock_hook):
+    def test_add_document_using_args(self, mock_hook) -> None:
         result = self.open_search.execute({})
         assert result == 1

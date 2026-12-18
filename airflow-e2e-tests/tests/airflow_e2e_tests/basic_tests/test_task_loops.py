@@ -181,7 +181,7 @@ def get_report(dag_id: str, run_id: str):
 
 
 @pytest.mark.parametrize("dag_id", EXAMPLE_LOOPS)
-def test_example_loop_runs_every_iteration(dag_id, dag_runs):
+def test_example_loop_runs_every_iteration(dag_id, dag_runs) -> None:
     example = EXAMPLE_LOOPS[dag_id]
 
     task_instances = wait_for_run(dag_id, dag_runs.run_ids[dag_id], "success", dag_runs.deadline)
@@ -196,7 +196,7 @@ def test_example_loop_runs_every_iteration(dag_id, dag_runs):
     assert {key: ti["state"] for key, ti in task_instances.items()} == expected
 
 
-def test_task_outside_loop_reads_every_iteration(dag_runs):
+def test_task_outside_loop_reads_every_iteration(dag_runs) -> None:
     run_id = dag_runs.run_ids["read_from_outside"]
 
     wait_for_run(LOOP_DAG_ID, run_id, "success", dag_runs.deadline)
@@ -204,7 +204,7 @@ def test_task_outside_loop_reads_every_iteration(dag_runs):
     assert get_report(LOOP_DAG_ID, run_id) == FIRST_REPORT
 
 
-def test_mapped_task_in_loop_expands_in_every_iteration(dag_runs):
+def test_mapped_task_in_loop_expands_in_every_iteration(dag_runs) -> None:
     run_id = dag_runs.run_ids["mapped"]
 
     task_instances = wait_for_run(MAPPED_LOOP_DAG_ID, run_id, "success", dag_runs.deadline)
@@ -277,7 +277,7 @@ def test_rerun_from_gate(
     assert get_report(LOOP_DAG_ID, run_id) == report
 
 
-def test_loop_that_never_meets_until_fails_the_run(dag_runs):
+def test_loop_that_never_meets_until_fails_the_run(dag_runs) -> None:
     run_id = dag_runs.run_ids["not_converging"]
 
     task_instances = wait_for_run(NOT_CONVERGING_DAG_ID, run_id, "failed", dag_runs.deadline)
@@ -300,7 +300,7 @@ def test_loop_that_never_meets_until_fails_the_run(dag_runs):
         pytest.param("until_met_at_last", UNTIL_MET_AT_LAST_DAG_ID, 3, id="at-last"),
     ],
 )
-def test_loop_stops_when_until_is_met(run_name, dag_id, iterations, dag_runs):
+def test_loop_stops_when_until_is_met(run_name, dag_id, iterations, dag_runs) -> None:
     task_instances = wait_for_run(dag_id, dag_runs.run_ids[run_name], "success", dag_runs.deadline)
 
     expected = {

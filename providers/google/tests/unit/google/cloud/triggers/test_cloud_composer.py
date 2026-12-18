@@ -187,7 +187,7 @@ class TestCloudComposerExecutionTrigger:
 
 
 class TestCloudComposerAirflowCLICommandTrigger:
-    def test_serialize(self, cli_command_trigger):
+    def test_serialize(self, cli_command_trigger) -> None:
         actual_data = cli_command_trigger.serialize()
         expected_data = (
             "airflow.providers.google.cloud.triggers.cloud_composer.CloudComposerAirflowCLICommandTrigger",
@@ -207,7 +207,7 @@ class TestCloudComposerAirflowCLICommandTrigger:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.cloud_composer.CloudComposerAsyncHook.wait_command_execution_result"
     )
-    async def test_run(self, mock_exec_result, cli_command_trigger):
+    async def test_run(self, mock_exec_result, cli_command_trigger) -> None:
         mock_exec_result.return_value = TEST_EXEC_RESULT
 
         expected_event = TriggerEvent(
@@ -222,7 +222,7 @@ class TestCloudComposerAirflowCLICommandTrigger:
 
 
 class TestCloudComposerDAGRunTrigger:
-    def test_serialize(self, dag_run_trigger):
+    def test_serialize(self, dag_run_trigger) -> None:
         actual_data = dag_run_trigger.serialize()
         expected_data = (
             "airflow.providers.google.cloud.triggers.cloud_composer.CloudComposerDAGRunTrigger",
@@ -245,7 +245,7 @@ class TestCloudComposerDAGRunTrigger:
 
 
 class TestCloudComposerExternalTaskTrigger:
-    def test_serialize(self, external_task_trigger):
+    def test_serialize(self, external_task_trigger) -> None:
         actual_data = external_task_trigger.serialize()
         expected_data = (
             "airflow.providers.google.cloud.triggers.cloud_composer.CloudComposerExternalTaskTrigger",

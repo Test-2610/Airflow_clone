@@ -44,10 +44,10 @@ def _translate(**overrides):
 
 
 class TestExtractErrorDetail:
-    def test_returns_the_error_field_when_it_is_a_non_empty_string(self):
+    def test_returns_the_error_field_when_it_is_a_non_empty_string(self) -> None:
         assert extract_error_detail(_build_response(json={"error": "model not found"})) == "model not found"
 
-    def test_returns_the_message_of_an_error_object(self):
+    def test_returns_the_message_of_an_error_object(self) -> None:
         body = {"error": {"type": "model_not_found", "message": "Model x not found in downloaded models"}}
 
         assert (
@@ -70,18 +70,18 @@ class TestExtractErrorDetail:
             pytest.param({"content": b"  plain text  "}, "plain text", id="not-json-stripped"),
         ],
     )
-    def test_falls_back_to_the_stripped_body(self, kwargs, expected):
+    def test_falls_back_to_the_stripped_body(self, kwargs, expected) -> None:
         assert extract_error_detail(_build_response(**kwargs)) == expected
 
-    def test_cuts_the_body_to_200_characters(self):
+    def test_cuts_the_body_to_200_characters(self) -> None:
         assert extract_error_detail(_build_response(content=b"x" * 500)) == "x" * 200
 
-    def test_falls_back_to_the_reason_phrase_when_the_body_is_empty(self):
+    def test_falls_back_to_the_reason_phrase_when_the_body_is_empty(self) -> None:
         assert extract_error_detail(_build_response(503)) == "Service Unavailable"
 
 
 class TestTranslateReadinessErrors:
-    def test_status_error_names_server_failure_status_and_detail(self):
+    def test_status_error_names_server_failure_status_and_detail(self) -> None:
         response = _build_response(404, json={"error": "model not found"})
 
         with pytest.raises(httpx2.HTTPStatusError) as exc_info:
@@ -93,7 +93,7 @@ class TestTranslateReadinessErrors:
         assert exc_info.value.request is REQUEST
         assert isinstance(exc_info.value.__cause__, httpx2.HTTPStatusError)
 
-    def test_connect_timeout_says_server_was_not_reached_and_names_root_and_timeout(self):
+    def test_connect_timeout_says_server_was_not_reached_and_names_root_and_timeout(self) -> None:
         with pytest.raises(
             TimeoutError, match=r"^Could not reach LM Studio at http://localhost:1234 within 7\.5 seconds\.$"
         ) as exc_info:
@@ -103,12 +103,12 @@ class TestTranslateReadinessErrors:
         assert isinstance(exc_info.value.__cause__, httpx2.ConnectTimeout)
 
     @pytest.mark.parametrize("exc_type", [httpx2.ReadTimeout, httpx2.WriteTimeout, httpx2.PoolTimeout])
-    def test_other_timeouts_use_the_timeout_failure_message(self, exc_type):
+    def test_other_timeouts_use_the_timeout_failure_message(self, exc_type) -> None:
         with pytest.raises(TimeoutError, match=r"^LM Studio timed out listing models within 7\.5 seconds\.$"):
             with _translate():
                 raise exc_type("boom")
 
-    def test_connect_error_names_server_and_root_and_keeps_the_original_text(self):
+    def test_connect_error_names_server_and_root_and_keeps_the_original_text(self) -> None:
         original = httpx2.ConnectError("refused", request=REQUEST)
 
         with pytest.raises(httpx2.ConnectError) as exc_info:
@@ -134,12 +134,12 @@ class TestTranslateReadinessErrors:
             ),
         ],
     )
-    def test_timeout_is_shown_with_one_decimal(self, exc_type, message):
+    def test_timeout_is_shown_with_one_decimal(self, exc_type, message) -> None:
         with pytest.raises(TimeoutError, match=message):
             with _translate(timeout=12.345678901234567):
                 raise exc_type("boom")
 
-    def test_unrelated_exceptions_are_not_translated(self):
+    def test_unrelated_exceptions_are_not_translated(self) -> None:
         with pytest.raises(ValueError, match="unrelated"):
             with _translate():
                 raise ValueError("unrelated")

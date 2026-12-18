@@ -51,21 +51,21 @@ class TestEmrModifyClusterOperator:
             dag=DAG("test_dag_id", schedule=None, default_args=args),
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.operator.cluster_id == "j-8989898989"
         assert self.operator.step_concurrency_level == 1
         assert self.operator.aws_conn_id == "aws_default"
 
-    def test_execute_returns_step_concurrency(self, mocked_hook_client):
+    def test_execute_returns_step_concurrency(self, mocked_hook_client) -> None:
         mocked_hook_client.modify_cluster.return_value = MODIFY_CLUSTER_SUCCESS_RETURN
 
         assert self.operator.execute(self.mock_context) == 1
 
-    def test_execute_returns_error(self, mocked_hook_client):
+    def test_execute_returns_error(self, mocked_hook_client) -> None:
         mocked_hook_client.modify_cluster.return_value = MODIFY_CLUSTER_ERROR_RETURN
 
         with pytest.raises(AirflowException, match="Modify cluster failed"):
             self.operator.execute(self.mock_context)
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.operator)

@@ -35,5 +35,5 @@ from airflow.providers.common.sql.hooks.sql import DbApiHook
         ),
     ],
 )
-def test_sqlparse(line, parsed_statements):
+def test_sqlparse(line, parsed_statements) -> None:
     assert DbApiHook.split_sql_string(line) == parsed_statements

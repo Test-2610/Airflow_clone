@@ -32,7 +32,7 @@ from airflow.providers.common.compat.sdk import AirflowException
 
 
 class TestEmrHook:
-    def test_service_waiters(self):
+    def test_service_waiters(self) -> None:
         hook = EmrHook(aws_conn_id=None)
         official_waiters = hook.conn.waiter_names
         custom_waiters = [
@@ -47,12 +47,12 @@ class TestEmrHook:
         assert sorted(hook.list_waiters()) == sorted([*official_waiters, *custom_waiters])
 
     @mock_aws
-    def test_get_conn_returns_a_boto3_connection(self):
+    def test_get_conn_returns_a_boto3_connection(self) -> None:
         hook = EmrHook(aws_conn_id="aws_default", region_name="ap-southeast-2")
         assert hook.get_conn().list_clusters() is not None
 
     @mock_aws
-    def test_create_job_flow_uses_the_emr_config_to_create_a_cluster(self):
+    def test_create_job_flow_uses_the_emr_config_to_create_a_cluster(self) -> None:
         client = boto3.client("emr", region_name="us-east-1")
 
         hook = EmrHook(aws_conn_id="aws_default", emr_conn_id="emr_default", region_name="us-east-1")
@@ -64,7 +64,7 @@ class TestEmrHook:
 
     @mock_aws
     @pytest.mark.parametrize("num_steps", [1, 2, 3, 4])
-    def test_add_job_flow_steps_one_step(self, num_steps):
+    def test_add_job_flow_steps_one_step(self, num_steps) -> None:
         hook = EmrHook(aws_conn_id="aws_default", emr_conn_id="emr_default", region_name="us-east-1")
         cluster = hook.create_job_flow(
             {"Name": "test_cluster", "Instances": {"KeepJobFlowAliveWhenNoSteps": False}}
@@ -87,7 +87,7 @@ class TestEmrHook:
             assert re.match("s-[A-Z0-9]{13}$", step_id)
 
     @mock.patch("airflow.providers.amazon.aws.hooks.emr.EmrHook.conn")
-    def test_add_job_flow_steps_wait_for_completion(self, mock_conn):
+    def test_add_job_flow_steps_wait_for_completion(self, mock_conn) -> None:
         hook = EmrHook(aws_conn_id="aws_default", emr_conn_id="emr_default", region_name="us-east-1")
         mock_conn.run_job_flow.return_value = {
             "JobFlowId": "job_flow_id",
@@ -119,7 +119,7 @@ class TestEmrHook:
 
     @mock.patch("time.sleep", return_value=True)
     @mock.patch.object(EmrHook, "conn")
-    def test_add_job_flow_steps_raises_exception_on_failure(self, mock_conn, mock_sleep, caplog):
+    def test_add_job_flow_steps_raises_exception_on_failure(self, mock_conn, mock_sleep, caplog) -> None:
         hook = EmrHook(aws_conn_id="aws_default", emr_conn_id="emr_default", region_name="us-east-1")
         mock_conn.describe_step.return_value = {
             "Step": {
@@ -155,7 +155,7 @@ class TestEmrHook:
         mock_conn.get_waiter.assert_called_with("step_complete")
 
     @mock_aws
-    def test_create_job_flow_extra_args(self):
+    def test_create_job_flow_extra_args(self) -> None:
         """
         Test that we can add extra arguments to the launch call.
 
@@ -183,7 +183,7 @@ class TestEmrHook:
         assert cluster["RequestedAmiVersion"] == "3.2"
 
     @mock.patch("airflow.providers.amazon.aws.hooks.base_aws.AwsBaseHook.get_conn")
-    def test_empty_emr_conn_id(self, mock_boto3_client):
+    def test_empty_emr_conn_id(self, mock_boto3_client) -> None:
         """Test empty ``emr_conn_id``."""
         mock_run_job_flow = mock.MagicMock()
         mock_boto3_client.return_value.run_job_flow = mock_run_job_flow
@@ -195,7 +195,7 @@ class TestEmrHook:
 
     @pytest.mark.db_test
     @mock.patch("airflow.providers.amazon.aws.hooks.base_aws.AwsBaseHook.get_conn")
-    def test_missing_emr_conn_id(self, mock_boto3_client, sdk_connection_not_found):
+    def test_missing_emr_conn_id(self, mock_boto3_client, sdk_connection_not_found) -> None:
         """Test not exists ``emr_conn_id``."""
         mock_run_job_flow = mock.MagicMock()
         mock_boto3_client.return_value.run_job_flow = mock_run_job_flow
@@ -208,7 +208,7 @@ class TestEmrHook:
         mock_run_job_flow.assert_called_once_with(**job_flow_overrides)
 
     @mock.patch("airflow.providers.amazon.aws.hooks.base_aws.AwsBaseHook.get_conn")
-    def test_emr_conn_id_wrong_conn_type(self, mock_boto3_client):
+    def test_emr_conn_id_wrong_conn_type(self, mock_boto3_client) -> None:
         """Test exists ``emr_conn_id`` have unexpected ``conn_type``."""
         mock_run_job_flow = mock.MagicMock()
         mock_boto3_client.return_value.run_job_flow = mock_run_job_flow
@@ -226,7 +226,7 @@ class TestEmrHook:
 
     @pytest.mark.parametrize("aws_conn_id", ["aws_default", None])
     @pytest.mark.parametrize("emr_conn_id", ["emr_default", None])
-    def test_emr_connection(self, aws_conn_id, emr_conn_id):
+    def test_emr_connection(self, aws_conn_id, emr_conn_id) -> None:
         """Test that ``EmrHook`` always return False state."""
         hook = EmrHook(aws_conn_id=aws_conn_id, emr_conn_id=emr_conn_id)
         result, message = hook.test_connection()
@@ -234,7 +234,7 @@ class TestEmrHook:
         assert message.startswith("'Amazon Elastic MapReduce' Airflow Connection cannot be tested")
 
     @mock_aws
-    def test_get_cluster_id_by_name(self):
+    def test_get_cluster_id_by_name(self) -> None:
         """
         Test that we can resolve cluster id by cluster name.
         """
@@ -255,7 +255,7 @@ class TestEmrHook:
         assert no_match is None
 
     @mock_aws
-    def test_get_cluster_id_by_name_duplicate(self):
+    def test_get_cluster_id_by_name_duplicate(self) -> None:
         """
         Test that we get an exception when there are duplicate clusters
         """
@@ -269,7 +269,7 @@ class TestEmrHook:
             hook.get_cluster_id_by_name("test_cluster", ["RUNNING", "WAITING", "BOOTSTRAPPING"])
 
     @mock_aws
-    def test_get_cluster_id_by_name_pagination(self):
+    def test_get_cluster_id_by_name_pagination(self) -> None:
         """
         Test that we can resolve cluster id by cluster name when there are
         enough clusters to trigger pagination
@@ -301,7 +301,7 @@ class TestEmrHook:
         assert second_page_cluster_id == second_page_cluster["Id"]
 
     @mock.patch("airflow.providers.amazon.aws.hooks.emr.EmrHook.conn")
-    def test_add_job_flow_steps_execution_role_arn(self, mock_conn):
+    def test_add_job_flow_steps_execution_role_arn(self, mock_conn) -> None:
         """
         Test that execution_role_arn only gets passed when it is not None.
         """

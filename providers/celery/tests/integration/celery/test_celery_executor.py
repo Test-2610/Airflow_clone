@@ -184,7 +184,7 @@ class TestCeleryExecutor:
             ),
         ],
     )
-    def test_celery_integration(self, broker_url, executor_config, dag_maker):
+    def test_celery_integration(self, broker_url, executor_config, dag_maker) -> None:
         from airflow.providers.celery.executors import celery_executor
 
         if AIRFLOW_V_3_0_PLUS:
@@ -299,7 +299,7 @@ class TestCeleryExecutor:
         assert len(executor.queued_tasks) == 0, "Workload should no longer be queued"
         assert executor.event_buffer[key][0] == State.FAILED
 
-    def test_retry_on_error_sending_workload(self, caplog):
+    def test_retry_on_error_sending_workload(self, caplog) -> None:
         """Test that Airflow retries publishing workloads to Celery Broker at least 3 times"""
         from airflow.providers.celery.executors import celery_executor, celery_executor_utils
 
@@ -388,7 +388,7 @@ class TestBulkStateFetcher:
         "celery.backends.base.BaseKeyValueStoreBackend.mget",
         return_value=[json.dumps({"status": "SUCCESS", "task_id": "123"})],
     )
-    def test_should_support_kv_backend(self, mock_mget, caplog):
+    def test_should_support_kv_backend(self, mock_mget, caplog) -> None:
         from airflow.providers.celery.executors import celery_executor, celery_executor_utils
 
         caplog.set_level(logging.DEBUG, logger=self.bulk_state_fetcher_logger)
@@ -415,7 +415,7 @@ class TestBulkStateFetcher:
         assert caplog.messages == ["Fetched 2 state(s) for 2 task(s)"]
 
     @mock.patch("celery.backends.database.DatabaseBackend.ResultSession")
-    def test_should_support_db_backend(self, mock_session, caplog):
+    def test_should_support_db_backend(self, mock_session, caplog) -> None:
         from airflow.providers.celery.executors import celery_executor, celery_executor_utils
 
         caplog.set_level(logging.DEBUG, logger=self.bulk_state_fetcher_logger)
@@ -440,7 +440,7 @@ class TestBulkStateFetcher:
         assert caplog.messages == ["Fetched 2 state(s) for 2 task(s)"]
 
     @mock.patch("celery.backends.database.DatabaseBackend.ResultSession")
-    def test_should_retry_db_backend(self, mock_session, caplog):
+    def test_should_retry_db_backend(self, mock_session, caplog) -> None:
         from airflow.providers.celery.executors import celery_executor, celery_executor_utils
 
         caplog.set_level(logging.DEBUG, logger=self.bulk_state_fetcher_logger)
@@ -473,7 +473,7 @@ class TestBulkStateFetcher:
         assert "_query_task_cls_from_db_backend in 0 seconds as it raised DatabaseError" in caplog.messages[0]
         assert caplog.messages[1] == "Fetched 2 state(s) for 2 task(s)"
 
-    def test_should_support_base_backend(self, caplog):
+    def test_should_support_base_backend(self, caplog) -> None:
         from airflow.providers.celery.executors import celery_executor_utils
 
         caplog.set_level(logging.DEBUG, logger=self.bulk_state_fetcher_logger)

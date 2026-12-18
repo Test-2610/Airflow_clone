@@ -31,7 +31,7 @@ pytestmark = pytest.mark.db_test
 
 class TestDagrunRunningDep:
     @patch("airflow.models.DagRun.find", return_value=())
-    def test_dagrun_doesnt_exist(self, mock_dagrun_find):
+    def test_dagrun_doesnt_exist(self, mock_dagrun_find) -> None:
         """
         Task instances without dagruns should fail this dep
         """
@@ -40,7 +40,7 @@ class TestDagrunRunningDep:
         ti = Mock(task=Mock(dag=dag), get_dagrun=Mock(return_value=dagrun))
         assert not DagrunRunningDep().is_met(ti=ti)
 
-    def test_dagrun_exists(self):
+    def test_dagrun_exists(self) -> None:
         """
         Task instances with a dagrun should pass this dep
         """

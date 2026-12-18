@@ -106,7 +106,7 @@ class TestCommsModels:
             },
         ],
     )
-    def test_mask_secret_with_objects(self, object_to_mask):
+    def test_mask_secret_with_objects(self, object_to_mask) -> None:
         mask_secret_object = MaskSecret(value=object_to_mask, name="test_secret")
         assert mask_secret_object.value == object_to_mask
 
@@ -118,7 +118,7 @@ class TestCommsModels:
             pytest.param(3, 3, id="other-map-index"),
         ],
     )
-    def test_set_xcom_resolved_map_index(self, map_index, expected):
+    def test_set_xcom_resolved_map_index(self, map_index, expected) -> None:
         msg = SetXCom(key="k", value=1, dag_id="d", run_id="r", task_id="t", map_index=map_index)
         assert msg.resolved_map_index == expected
 
@@ -132,7 +132,7 @@ class TestCommsDecoder:
         ids=["send", "asend"],
     )
     @pytest.mark.parametrize("error", [None, ErrorType.API_SERVER_ERROR, ErrorType.GENERIC_ERROR])
-    def test_request_status_after_response(self, socket_pair, send, error):
+    def test_request_status_after_response(self, socket_pair, send, error) -> None:
         reader, writer = socket_pair
         decoder = CommsDecoder(socket=reader)
         assert not decoder.has_pending_requests
@@ -186,7 +186,7 @@ class TestCommsDecoder:
         ids=["send", "asend"],
     )
     @mock.patch.object(_RequestFrame, "as_bytes", autospec=True, side_effect=ValueError("encoding failed"))
-    def test_encoding_failure_does_not_leave_pending_request(self, as_bytes, socket_pair, send):
+    def test_encoding_failure_does_not_leave_pending_request(self, as_bytes, socket_pair, send) -> None:
         reader, _ = socket_pair
         decoder = CommsDecoder(socket=reader)
         with pytest.raises(ValueError, match="encoding failed"):
@@ -194,7 +194,7 @@ class TestCommsDecoder:
         assert not decoder.has_pending_requests
 
     @pytest.mark.asyncio
-    async def test_cancelled_queued_send_does_not_leave_pending_request(self, socket_pair):
+    async def test_cancelled_queued_send_does_not_leave_pending_request(self, socket_pair) -> None:
         reader, writer = socket_pair
         decoder = CommsDecoder(socket=reader)
         started = asyncio.Event()
@@ -224,7 +224,7 @@ class TestCommsDecoder:
             {"region_id": uuid.uuid4(), "region_index": 7},
         ],
     )
-    def test_recv_StartupDetails(self, socket_pair, coordinates):
+    def test_recv_StartupDetails(self, socket_pair, coordinates) -> None:
         r, w = socket_pair
 
         msg = {
@@ -287,7 +287,7 @@ class TestCommsDecoder:
         assert msg.bundle_info == BundleInfo(name="any-name", version="any-version")
         assert msg.start_date == timezone.datetime(2024, 12, 1, 1)
 
-    def test_huge_payload(self, socket_pair):
+    def test_huge_payload(self, socket_pair) -> None:
         r, w = socket_pair
 
         msg = {
@@ -316,7 +316,7 @@ class TestCommsDecoder:
         assert len(msg.value) == 10 * 1024 * 1024 + 1
         assert msg.value[-1] == "b"
 
-    def test_send_thread_safety(self, socket_pair):
+    def test_send_thread_safety(self, socket_pair) -> None:
         r, w = socket_pair
         decoder = CommsDecoder(socket=r, log=structlog.get_logger())
         num_threads = 5
@@ -372,7 +372,7 @@ class TestCommsDecoder:
             sock.close()
 
     @pytest.mark.asyncio
-    async def test_send_from_the_running_loop_waits_for_an_asend_in_flight(self, socket_pair):
+    async def test_send_from_the_running_loop_waits_for_an_asend_in_flight(self, socket_pair) -> None:
         """
         A sync call on the loop thread while an asend() waits for its response no longer
         deadlocks: asend() holds the channel on a worker thread that needs no loop to finish, so
@@ -477,7 +477,7 @@ class TestCommsDecoder:
             raise
 
     @pytest.mark.asyncio
-    async def test_send_from_event_loop_succeeds_when_lock_free(self, socket_pair):
+    async def test_send_from_event_loop_succeeds_when_lock_free(self, socket_pair) -> None:
         """
         send() called from the event loop thread after an asend() has finished (the lock is
         free) proceeds and returns its result: the sync socket I/O needs no event loop.
@@ -500,7 +500,7 @@ class TestCommsDecoder:
         assert result is not None
         assert result.key == "should_succeed"
 
-    def test_send_after_event_loop_closes_does_not_raise(self, socket_pair):
+    def test_send_after_event_loop_closes_does_not_raise(self, socket_pair) -> None:
         """
         send() called from the thread that ran an event loop, after that loop has finished,
         returns its result.
@@ -607,7 +607,7 @@ class TestCommsDecoder:
         assert result.key == "interrupted"
         assert len(raised) == 1
 
-    def test_a_failed_request_leaves_no_request_in_flight_behind(self, socket_pair):
+    def test_a_failed_request_leaves_no_request_in_flight_behind(self, socket_pair) -> None:
         """
         A request whose response cannot be decoded releases the channel and clears its in-flight
         mark, so the thread's next call gets its own response instead of being taken for a call
@@ -741,7 +741,7 @@ class TestCommsDecoder:
         assert asyncio.run(two_calls("first loop")) == ["first loop 1", "first loop 2"]
         assert asyncio.run(two_calls("second loop")) == ["second loop 1", "second loop 2"]
 
-    def test_a_closed_loop_whose_calls_waited_for_each_other_is_not_kept(self, socket_pair):
+    def test_a_closed_loop_whose_calls_waited_for_each_other_is_not_kept(self, socket_pair) -> None:
         """
         The decoder keeps no event loop: sync code running ``asyncio.run()`` once per call does not
         keep every closed loop until the task ends, even when the loop's calls overlapped.
@@ -788,7 +788,7 @@ class TestCommsDecoder:
 
     @pytest.mark.execution_timeout(10)
     @pytest.mark.filterwarnings("ignore:This process .* is multi-threaded:DeprecationWarning")
-    def test_asend_in_a_forked_child_is_served(self, socket_pair):
+    def test_asend_in_a_forked_child_is_served(self, socket_pair) -> None:
         """
         Threads do not survive a fork. A child forked after the parent made an asend() starts a
         worker thread of its own instead of queueing its request for one that no longer exists.
@@ -811,7 +811,7 @@ class TestCommsDecoder:
 
         assert os.waitpid(pid, 0)[1] == 0
 
-    def test_send_from_the_paused_loop_waits_for_an_asend_in_flight(self, socket_pair):
+    def test_send_from_the_paused_loop_waits_for_an_asend_in_flight(self, socket_pair) -> None:
         """
         The same between two run_until_complete() calls, on the loop's own thread: the asend()
         parked on its response finishes on its worker thread without the loop, so send() waits

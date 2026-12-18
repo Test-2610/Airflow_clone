@@ -69,7 +69,7 @@ def test_logical_date_dep(
 
 
 @time_machine.travel("2016-01-01")
-def test_logical_date_after_end_date(session, dag_maker, create_dummy_dag):
+def test_logical_date_after_end_date(session, dag_maker, create_dummy_dag) -> None:
     """
     If the dag's logical date is in the future this dep should fail
     """
@@ -92,7 +92,7 @@ class TestRunnableExecDateDep:
         task = Mock(dag=dag, end_date=task_end_date)
         return Mock(task=task, get_dagrun=Mock(return_value=dagrun))
 
-    def test_logical_date_after_task_end_date(self):
+    def test_logical_date_after_task_end_date(self) -> None:
         """
         If the task instance logical date is after the tasks end date
         this dep should fail
@@ -104,7 +104,7 @@ class TestRunnableExecDateDep:
         )
         assert not RunnableExecDateDep().is_met(ti=ti)
 
-    def test_exec_date_after_dag_end_date(self):
+    def test_exec_date_after_dag_end_date(self) -> None:
         """
         If the task instance logical date is after the dag's end date
         this dep should fail
@@ -116,7 +116,7 @@ class TestRunnableExecDateDep:
         )
         assert not RunnableExecDateDep().is_met(ti=ti)
 
-    def test_all_deps_met(self):
+    def test_all_deps_met(self) -> None:
         """
         Test to make sure all the conditions for the dep are met
         """

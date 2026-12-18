@@ -115,29 +115,29 @@ class TestBaseManagedAgentToolsetConstruction:
     @pytest.mark.parametrize(
         "description", [None, "", "   ", "\n"], ids=["none", "empty", "whitespace", "newline"]
     )
-    def test_absent_description_falls_back_to_the_tool_name(self, description):
+    def test_absent_description_falls_back_to_the_tool_name(self, description) -> None:
         toolset = FakeManagedAgentToolset(tool_name="ask_bookings_analyst", description=description)
         assert toolset._description == "Ask bookings analyst"
 
-    def test_supplied_description_is_kept_verbatim(self):
+    def test_supplied_description_is_kept_verbatim(self) -> None:
         toolset = FakeManagedAgentToolset(description="Knows bookings. Cannot see support tickets.")
         assert toolset._description == "Knows bookings. Cannot see support tickets."
 
-    def test_empty_tool_name_rejected(self):
+    def test_empty_tool_name_rejected(self) -> None:
         with pytest.raises(ValueError, match="tool_name must be a non-empty string"):
             FakeManagedAgentToolset(tool_name="")
 
-    def test_id_is_derived_from_tool_name(self):
+    def test_id_is_derived_from_tool_name(self) -> None:
         assert FakeManagedAgentToolset(tool_name="ask_bookings").id == "managed-agent-ask_bookings"
 
     @pytest.mark.asyncio
-    async def test_max_retries_defaults_to_one_and_is_configurable(self):
+    async def test_max_retries_defaults_to_one_and_is_configurable(self) -> None:
         default = await FakeManagedAgentToolset().get_tools(ctx=None)
         assert default["ask_specialist"].max_retries == 1
         tuned = await FakeManagedAgentToolset(max_retries=3).get_tools(ctx=None)
         assert tuned["ask_specialist"].max_retries == 3
 
-    def test_negative_max_retries_rejected(self):
+    def test_negative_max_retries_rejected(self) -> None:
         with pytest.raises(ValueError, match="max_retries must not be negative"):
             FakeManagedAgentToolset(max_retries=-1)
 
@@ -164,7 +164,7 @@ class TestSyncInvocation:
             return f"slept for {prompt}"
 
     @pytest.mark.asyncio
-    async def test_invoke_sync_is_offloaded_so_the_loop_keeps_running(self):
+    async def test_invoke_sync_is_offloaded_so_the_loop_keeps_running(self) -> None:
         ticks = 0
 
         async def ticker():
@@ -180,22 +180,22 @@ class TestSyncInvocation:
         assert ticks >= 3, "the event loop was blocked while invoke_sync ran"
 
     @pytest.mark.asyncio
-    async def test_invoke_sync_result_reaches_the_model_through_call_tool(self):
+    async def test_invoke_sync_result_reaches_the_model_through_call_tool(self) -> None:
         assert await call(self._Blocking(tool_name="ask_slow"), "q") == "slept for q"
 
     @pytest.mark.asyncio
-    async def test_an_async_override_is_used_as_is(self):
+    async def test_an_async_override_is_used_as_is(self) -> None:
         assert await FakeManagedAgentToolset(result="async answer").invoke("q") == "async answer"
 
 
 class TestGetTools:
     @pytest.mark.asyncio
-    async def test_exposes_exactly_one_tool_under_its_name(self):
+    async def test_exposes_exactly_one_tool_under_its_name(self) -> None:
         tools = await FakeManagedAgentToolset(tool_name="ask_bookings").get_tools(ctx=None)
         assert list(tools) == ["ask_bookings"]
 
     @pytest.mark.asyncio
-    async def test_tool_definition_carries_name_description_and_prompt_schema(self):
+    async def test_tool_definition_carries_name_description_and_prompt_schema(self) -> None:
         toolset = FakeManagedAgentToolset(tool_name="ask_bookings", description="Knows bookings.")
         tool_def = (await toolset.get_tools(ctx=None))["ask_bookings"].tool_def
         assert tool_def.name == "ask_bookings"
@@ -204,12 +204,12 @@ class TestGetTools:
         assert tool_def.parameters_json_schema["properties"]["prompt"]["type"] == "string"
 
     @pytest.mark.asyncio
-    async def test_not_sequential_so_specialists_can_be_consulted_concurrently(self):
+    async def test_not_sequential_so_specialists_can_be_consulted_concurrently(self) -> None:
         tool_def = (await FakeManagedAgentToolset().get_tools(ctx=None))["ask_specialist"].tool_def
         assert tool_def.sequential is False
 
     @pytest.mark.asyncio
-    async def test_args_validator_rejects_a_missing_prompt(self):
+    async def test_args_validator_rejects_a_missing_prompt(self) -> None:
         validator = (await FakeManagedAgentToolset().get_tools(ctx=None))["ask_specialist"].args_validator
         with pytest.raises(ValidationError):
             validator.validate_json("{}")
@@ -217,7 +217,7 @@ class TestGetTools:
 
 class TestCallTool:
     @pytest.mark.asyncio
-    async def test_passes_the_prompt_through_to_invoke(self):
+    async def test_passes_the_prompt_through_to_invoke(self) -> None:
         toolset = FakeManagedAgentToolset()
         await call(toolset, prompt="how many widgets?")
         assert toolset.prompts == ["how many widgets?"]
@@ -228,18 +228,18 @@ class TestCallTool:
         [("plain text", "plain text"), (None, "null"), ({"total": 42}, '{"total": 42}'), ([1, 2], "[1, 2]")],
         ids=["str", "none", "dict", "list"],
     )
-    async def test_result_is_serialized_for_the_model(self, result, expected):
+    async def test_result_is_serialized_for_the_model(self, result, expected) -> None:
         assert await call(FakeManagedAgentToolset(result=result)) == expected
 
     @pytest.mark.asyncio
-    async def test_logs_the_agent_it_consulted(self, caplog):
+    async def test_logs_the_agent_it_consulted(self, caplog) -> None:
         with caplog.at_level("INFO"):
             await call(FakeManagedAgentToolset())
         assert "Consulted managed agent specialist-1 on fake.cloud" in caplog.messages
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.common.ai.toolsets.managed_agent.Stats.incr", autospec=True)
-    async def test_every_answer_is_counted_by_tool_and_platform(self, mock_incr):
+    async def test_every_answer_is_counted_by_tool_and_platform(self, mock_incr) -> None:
         await call(FakeManagedAgentToolset(tool_name="ask_bookings"))
         assert served(mock_incr) == [
             mock.call("managed_agent.served", tags={"tool": "ask_bookings", "platform": "fake.cloud"})
@@ -247,7 +247,7 @@ class TestCallTool:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.common.ai.toolsets.managed_agent.Stats.incr", autospec=True)
-    async def test_a_failed_call_is_not_counted_as_served(self, mock_incr):
+    async def test_a_failed_call_is_not_counted_as_served(self, mock_incr) -> None:
         with pytest.raises(RuntimeError):
             await call(FakeManagedAgentToolset(raises=RuntimeError("503")))
         assert served(mock_incr) == []
@@ -262,7 +262,7 @@ class TestCallTool:
         ],
         ids=["model_retry", "terminal", "transient"],
     )
-    async def test_invoke_errors_propagate_unchanged(self, error):
+    async def test_invoke_errors_propagate_unchanged(self, error) -> None:
         # The base class must not reclassify what invoke() raised: the three buckets are
         # handled by different layers (model, task failure, task retry).
         with pytest.raises(type(error), match=str(error)):
@@ -273,29 +273,29 @@ class TestManagedAgentToolset:
     """The client-backed toolset, which is the one Dags are expected to use."""
 
     @pytest.mark.asyncio
-    async def test_model_gets_text_never_the_envelope(self):
+    async def test_model_gets_text_never_the_envelope(self) -> None:
         client = FakeClient()
         assert await call(ManagedAgentToolset(client, tool_name="ask"), "q") == "the answer: q"
 
     @pytest.mark.asyncio
-    async def test_timeout_travels_on_the_request(self):
+    async def test_timeout_travels_on_the_request(self) -> None:
         client = FakeClient()
         await call(ManagedAgentToolset(client, tool_name="ask", timeout=42.0), "q")
         assert client.requests == [ManagedAgentRequest(prompt="q", timeout=42.0)]
 
-    def test_something_that_is_not_a_client_is_refused_at_construction(self):
+    def test_something_that_is_not_a_client_is_refused_at_construction(self) -> None:
         # Passing the hook instead of hook.agent(...) is the likely mistake; it must not wait for the first call.
         with pytest.raises(TypeError, match="Pass hook.agent"):
             ManagedAgentToolset(object(), tool_name="ask")
 
     @pytest.mark.asyncio
-    async def test_vendor_options_travel_on_every_request(self):
+    async def test_vendor_options_travel_on_every_request(self) -> None:
         client = FakeClient()
         await call(ManagedAgentToolset(client, tool_name="ask", vendor_options={"class_method": "plan"}), "q")
         assert client.requests[0].vendor_options == {"class_method": "plan"}
 
     @pytest.mark.asyncio
-    async def test_rejection_becomes_a_model_retry_at_the_boundary(self):
+    async def test_rejection_becomes_a_model_retry_at_the_boundary(self) -> None:
         client = FakeClient(raises=ManagedAgentRejected("too vague"))
         with pytest.raises(ModelRetry, match="too vague"):
             await call(ManagedAgentToolset(client, tool_name="ask"), "q")
@@ -304,12 +304,12 @@ class TestManagedAgentToolset:
     @pytest.mark.parametrize(
         "error", [ManagedAgentInvocationError("gone"), RuntimeError("503")], ids=["terminal", "transient"]
     )
-    async def test_other_errors_propagate_unchanged(self, error):
+    async def test_other_errors_propagate_unchanged(self, error) -> None:
         with pytest.raises(type(error), match=str(error)):
             await call(ManagedAgentToolset(FakeClient(raises=error), tool_name="ask"), "q")
 
     @pytest.mark.asyncio
-    async def test_a_broken_identity_does_not_fail_the_call(self, caplog):
+    async def test_a_broken_identity_does_not_fail_the_call(self, caplog) -> None:
         # Identity is for the log line and the metric tag; the answer must not depend on it.
         client = FakeClient(ref_raises=RuntimeError("Connection 'standby' not found"))
         with caplog.at_level("WARNING"):
@@ -321,7 +321,7 @@ class TestManagedAgentToolset:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.common.ai.toolsets.managed_agent.Stats.incr", autospec=True)
-    async def test_a_failover_group_is_counted_under_the_failover_platform(self, mock_incr):
+    async def test_a_failover_group_is_counted_under_the_failover_platform(self, mock_incr) -> None:
         group = FailoverManagedAgentClient([FakeClient("a"), FakeClient("b")])
         await call(ManagedAgentToolset(group, tool_name="ask"), "q")
         assert served(mock_incr) == [

@@ -105,7 +105,7 @@ class TestDagRunOperator:
             session.commit()
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Implementation is different for Airflow 2 & 3")
-    def test_trigger_dagrun_with_run_after(self):
+    def test_trigger_dagrun_with_run_after(self) -> None:
         """
         Test TriggerDagRunOperator.
 
@@ -143,7 +143,7 @@ class TestDagRunOperator:
             assert task.trigger_run_id.rsplit("_", 1)[0] == expected_run_id  # run_id is saved as attribute
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Implementation is different for Airflow 2 & 3")
-    def test_trigger_dagrun(self):
+    def test_trigger_dagrun(self) -> None:
         """
         Test TriggerDagRunOperator.
 
@@ -179,7 +179,7 @@ class TestDagRunOperator:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Implementation is different for Airflow 2 & 3")
     @mock.patch(f"{TRIGGER_OP_PATH}.XCom.get_one")
-    def test_extra_operator_link(self, mock_xcom_get_one, dag_maker):
+    def test_extra_operator_link(self, mock_xcom_get_one, dag_maker) -> None:
         with dag_maker(TEST_DAG_ID, default_args={"start_date": DEFAULT_DATE}, serialized=True):
             task = TriggerDagRunOperator(
                 task_id="test_task",
@@ -200,7 +200,7 @@ class TestDagRunOperator:
         assert link == expected_url, f"Expected {expected_url}, but got {link}"
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Implementation is different for Airflow 2 & 3")
-    def test_trigger_dagrun_pushes_extra_link_xcom_before_exception(self):
+    def test_trigger_dagrun_pushes_extra_link_xcom_before_exception(self) -> None:
         """
         Eagerly push the "Triggered DAG" extra-link URL so the UI button is available
         while the task is still running/deferred, not only after finalize() runs.
@@ -229,7 +229,7 @@ class TestDagRunOperator:
         )
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Implementation is different for Airflow 2 & 3")
-    def test_trigger_dagrun_custom_run_id(self):
+    def test_trigger_dagrun_custom_run_id(self) -> None:
         task = TriggerDagRunOperator(
             task_id="test_task",
             trigger_dag_id=TRIGGERED_DAG_ID,
@@ -242,7 +242,7 @@ class TestDagRunOperator:
         assert exc_info.value.dag_run_id == "custom_run_id"
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Implementation is different for Airflow 2 & 3")
-    def test_trigger_dagrun_with_logical_date(self):
+    def test_trigger_dagrun_with_logical_date(self) -> None:
         """Test TriggerDagRunOperator with custom logical_date."""
         task = TriggerDagRunOperator(
             task_id="test_trigger_dagrun_with_logical_date",
@@ -255,7 +255,7 @@ class TestDagRunOperator:
 
         assert exc_info.value.logical_date == timezone.datetime(2021, 1, 2, 3, 4, 5)
 
-    def test_trigger_dagrun_with_invalid_logical_date_type_fails_at_execute_time(self):
+    def test_trigger_dagrun_with_invalid_logical_date_type_fails_at_execute_time(self) -> None:
         task = TriggerDagRunOperator(
             task_id="test_trigger_dagrun_with_invalid_logical_date_type",
             trigger_dag_id=TRIGGERED_DAG_ID,
@@ -264,7 +264,7 @@ class TestDagRunOperator:
         with pytest.raises(TypeError, match="Expected str, datetime.datetime, or None"):
             task.execute(context={})
 
-    def test_trigger_dagrun_operator_templated_invalid_conf(self, dag_maker):
+    def test_trigger_dagrun_operator_templated_invalid_conf(self, dag_maker) -> None:
         """Test passing a conf that is not JSON Serializable raise error."""
         with dag_maker(
             TEST_DAG_ID, default_args={"owner": "airflow", "start_date": DEFAULT_DATE}, serialized=True
@@ -280,7 +280,7 @@ class TestDagRunOperator:
         with pytest.raises(ValueError, match="conf parameter should be JSON Serializable: "):
             dag_maker.run_ti(task.task_id, dr)
 
-    def test_trigger_dagrun_with_no_failed_state(self, dag_maker):
+    def test_trigger_dagrun_with_no_failed_state(self, dag_maker) -> None:
         task = TriggerDagRunOperator(
             task_id="test_task",
             trigger_dag_id=TRIGGERED_DAG_ID,
@@ -293,7 +293,7 @@ class TestDagRunOperator:
         assert task.failed_states == []
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Test only for Airflow 3")
-    def test_trigger_dag_run_execute_complete(self):
+    def test_trigger_dag_run_execute_complete(self) -> None:
         operator = TriggerDagRunOperator(
             task_id="test_task",
             trigger_dag_id=TRIGGERED_DAG_ID,
@@ -314,7 +314,7 @@ class TestDagRunOperator:
             pytest.fail(f"Error: {e}")
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Test only for Airflow 3")
-    def test_trigger_dag_run_execute_complete_should_fail(self):
+    def test_trigger_dag_run_execute_complete_should_fail(self) -> None:
         operator = TriggerDagRunOperator(
             task_id="test_task",
             trigger_dag_id=TRIGGERED_DAG_ID,
@@ -333,7 +333,7 @@ class TestDagRunOperator:
             )
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Test only for Airflow 3")
-    def test_trigger_dag_run_execute_complete_re_set_run_id_attribute(self):
+    def test_trigger_dag_run_execute_complete_re_set_run_id_attribute(self) -> None:
         operator = TriggerDagRunOperator(
             task_id="test_task",
             trigger_dag_id=TRIGGERED_DAG_ID,
@@ -356,7 +356,7 @@ class TestDagRunOperator:
 
         assert operator.trigger_run_id == "run_id_1"
 
-    def test_trigger_dag_run_execute_complete_fails_with_dict_as_input_type(self):
+    def test_trigger_dag_run_execute_complete_fails_with_dict_as_input_type(self) -> None:
         operator = TriggerDagRunOperator(
             task_id="test_task",
             trigger_dag_id=TRIGGERED_DAG_ID,
@@ -374,7 +374,7 @@ class TestDagRunOperator:
         not (AIRFLOW_V_3_0_PLUS and not AIRFLOW_V_3_2_PLUS),
         reason="On Airflow 3.0/3.1 the worker cannot resolve the DAG paused state",
     )
-    def test_trigger_dag_run_with_fail_when_dag_is_paused_should_fail_below_3_2(self):
+    def test_trigger_dag_run_with_fail_when_dag_is_paused_should_fail_below_3_2(self) -> None:
         with pytest.raises(
             NotImplementedError, match="Setting `fail_when_dag_is_paused` requires Airflow 3.2.0"
         ):
@@ -388,7 +388,7 @@ class TestDagRunOperator:
     @pytest.mark.skipif(
         not AIRFLOW_V_3_2_PLUS, reason="Needs the task-SDK GetDag endpoint added in Airflow 3.2.0"
     )
-    def test_trigger_dagrun_fails_when_target_dag_is_paused(self):
+    def test_trigger_dagrun_fails_when_target_dag_is_paused(self) -> None:
         from airflow.providers.standard.operators.trigger_dagrun import DagIsPaused
 
         task = TriggerDagRunOperator(
@@ -408,7 +408,7 @@ class TestDagRunOperator:
     @pytest.mark.skipif(
         not AIRFLOW_V_3_2_PLUS, reason="Needs the task-SDK GetDag endpoint added in Airflow 3.2.0"
     )
-    def test_trigger_dagrun_proceeds_when_target_dag_is_not_paused(self):
+    def test_trigger_dagrun_proceeds_when_target_dag_is_not_paused(self) -> None:
         task = TriggerDagRunOperator(
             task_id="test_task",
             trigger_dag_id=TRIGGERED_DAG_ID,
@@ -425,7 +425,7 @@ class TestDagRunOperator:
         mock_ti.get_dag.assert_called_once_with(TRIGGERED_DAG_ID)
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Implementation is different for Airflow 2 & 3")
-    def test_trigger_dagrun_with_str_conf(self):
+    def test_trigger_dagrun_with_str_conf(self) -> None:
         """
         Test TriggerDagRunOperator conf is proper json string formatted
         """
@@ -444,7 +444,7 @@ class TestDagRunOperator:
             assert exc_info.value.conf == {"foo": "bar"}
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Implementation is different for Airflow 2 & 3")
-    def test_trigger_dagrun_with_str_conf_error(self):
+    def test_trigger_dagrun_with_str_conf_error(self) -> None:
         """
         Test TriggerDagRunOperator conf is not proper json string formatted
         """
@@ -670,7 +670,7 @@ class TestDagRunOperatorAF2:
             for dbmodel in [DagModel, DagRun, TaskInstance]:
                 session.execute(delete(dbmodel).where(dbmodel.dag_id.in_([TRIGGERED_DAG_ID, TEST_DAG_ID])))
 
-    def test_trigger_dagrun(self, dag_maker, mock_supervisor_comms):
+    def test_trigger_dagrun(self, dag_maker, mock_supervisor_comms) -> None:
         """Test TriggerDagRunOperator."""
         with time_machine.travel("2025-02-18T08:04:46Z", tick=False):
             with dag_maker(TEST_DAG_ID, default_args={"start_date": DEFAULT_DATE}, serialized=True):
@@ -709,7 +709,7 @@ class TestDagRunOperatorAF2:
 
             mock_warning.assert_not_called()
 
-    def test_explicitly_provided_trigger_run_id_is_saved_as_attr(self, dag_maker, session):
+    def test_explicitly_provided_trigger_run_id_is_saved_as_attr(self, dag_maker, session) -> None:
         with dag_maker(TEST_DAG_ID, default_args={"start_date": DEFAULT_DATE}, serialized=True):
             task = TriggerDagRunOperator(
                 task_id="test_task", trigger_dag_id=TRIGGERED_DAG_ID, trigger_run_id="test_run_id"
@@ -720,7 +720,7 @@ class TestDagRunOperatorAF2:
 
         assert task.trigger_run_id == "test_run_id"
 
-    def test_extra_operator_link(self, dag_maker, session):
+    def test_extra_operator_link(self, dag_maker, session) -> None:
         """Asserts whether the correct extra links url will be created."""
         with dag_maker(TEST_DAG_ID, default_args={"start_date": DEFAULT_DATE}, serialized=True):
             task = TriggerDagRunOperator(
@@ -746,7 +746,7 @@ class TestDagRunOperatorAF2:
         }
         assert expected_args in args
 
-    def test_trigger_dagrun_with_logical_date(self, dag_maker):
+    def test_trigger_dagrun_with_logical_date(self, dag_maker) -> None:
         """Test TriggerDagRunOperator with custom logical_date."""
         custom_logical_date = timezone.datetime(2021, 1, 2, 3, 4, 5)
         with dag_maker(TEST_DAG_ID, default_args={"start_date": DEFAULT_DATE}, serialized=True):
@@ -764,7 +764,7 @@ class TestDagRunOperatorAF2:
             assert dagrun.logical_date == custom_logical_date
             assert dagrun.run_id == DagRun.generate_run_id(DagRunType.MANUAL, custom_logical_date)
 
-    def test_trigger_dagrun_twice(self, dag_maker):
+    def test_trigger_dagrun_twice(self, dag_maker) -> None:
         """Test TriggerDagRunOperator with custom logical_date."""
         utc_now = timezone.utcnow()
         run_id = f"manual__{utc_now.isoformat()}"
@@ -800,7 +800,7 @@ class TestDagRunOperatorAF2:
         assert triggered_dag_run.run_type == DagRunType.MANUAL
         assert triggered_dag_run.logical_date == utc_now
 
-    def test_trigger_dagrun_with_scheduled_dag_run(self, dag_maker, mock_supervisor_comms):
+    def test_trigger_dagrun_with_scheduled_dag_run(self, dag_maker, mock_supervisor_comms) -> None:
         """Test TriggerDagRunOperator with custom logical_date and scheduled dag_run."""
         utc_now = timezone.utcnow()
         run_id = f"scheduled__{utc_now.isoformat()}"
@@ -834,7 +834,7 @@ class TestDagRunOperatorAF2:
         triggered_dag_run = dagruns[0]
         assert triggered_dag_run.logical_date == utc_now
 
-    def test_trigger_dagrun_with_reset_dag_run_false(self, dag_maker):
+    def test_trigger_dagrun_with_reset_dag_run_false(self, dag_maker) -> None:
         """Test TriggerDagRunOperator without reset_dag_run."""
         logical_date = DEFAULT_DATE
         with dag_maker(
@@ -888,7 +888,7 @@ class TestDagRunOperatorAF2:
         with pytest.raises(DagRunAlreadyExists):
             task.run(start_date=logical_date, end_date=logical_date, ignore_ti_state=True)
 
-    def test_trigger_dagrun_with_skip_when_already_exists(self, dag_maker):
+    def test_trigger_dagrun_with_skip_when_already_exists(self, dag_maker) -> None:
         """Test TriggerDagRunOperator with skip_when_already_exists."""
         logical_date = DEFAULT_DATE
         with dag_maker(
@@ -940,7 +940,7 @@ class TestDagRunOperatorAF2:
             assert len(dag_runs) == expected_dagruns_count
             assert dag_runs[0].external_trigger
 
-    def test_trigger_dagrun_with_wait_for_completion_true(self, dag_maker):
+    def test_trigger_dagrun_with_wait_for_completion_true(self, dag_maker) -> None:
         """Test TriggerDagRunOperator with wait_for_completion."""
         logical_date = DEFAULT_DATE
         with dag_maker(TEST_DAG_ID, default_args={"start_date": DEFAULT_DATE}, serialized=True):
@@ -961,7 +961,7 @@ class TestDagRunOperatorAF2:
             dagruns = session.scalars(select(DagRun).where(DagRun.dag_id == TRIGGERED_DAG_ID)).all()
             assert len(dagruns) == 1
 
-    def test_trigger_dagrun_with_wait_for_completion_true_fail(self, dag_maker):
+    def test_trigger_dagrun_with_wait_for_completion_true_fail(self, dag_maker) -> None:
         """Test TriggerDagRunOperator with wait_for_completion but triggered dag fails."""
         logical_date = DEFAULT_DATE
         with dag_maker(TEST_DAG_ID, default_args={"start_date": DEFAULT_DATE}, serialized=True):
@@ -977,7 +977,7 @@ class TestDagRunOperatorAF2:
         with pytest.raises(AirflowException):
             task.run(start_date=logical_date, end_date=logical_date)
 
-    def test_trigger_dagrun_with_wait_for_completion_true_defer_false(self, dag_maker):
+    def test_trigger_dagrun_with_wait_for_completion_true_defer_false(self, dag_maker) -> None:
         """Test TriggerDagRunOperator with wait_for_completion."""
         logical_date = DEFAULT_DATE
         with dag_maker(TEST_DAG_ID, default_args={"start_date": DEFAULT_DATE}, serialized=True):
@@ -997,7 +997,7 @@ class TestDagRunOperatorAF2:
             dagruns = session.scalars(select(DagRun).where(DagRun.dag_id == TRIGGERED_DAG_ID)).all()
             assert len(dagruns) == 1
 
-    def test_trigger_dagrun_with_wait_for_completion_true_defer_true(self, dag_maker):
+    def test_trigger_dagrun_with_wait_for_completion_true_defer_true(self, dag_maker) -> None:
         """Test TriggerDagRunOperator with wait_for_completion."""
         logical_date = DEFAULT_DATE
         with dag_maker(TEST_DAG_ID, default_args={"start_date": DEFAULT_DATE}, serialized=True):
@@ -1028,7 +1028,7 @@ class TestDagRunOperatorAF2:
 
         task.execute_complete(context={}, event=trigger.serialize())
 
-    def test_trigger_dagrun_with_wait_for_completion_true_defer_true_failure(self, dag_maker):
+    def test_trigger_dagrun_with_wait_for_completion_true_defer_true_failure(self, dag_maker) -> None:
         """Test TriggerDagRunOperator wait_for_completion dag run in non defined state."""
         logical_date = DEFAULT_DATE
         with dag_maker(
@@ -1065,7 +1065,7 @@ class TestDagRunOperatorAF2:
                 event=trigger.serialize(),
             )
 
-    def test_trigger_dagrun_with_wait_for_completion_true_defer_true_failure_2(self, dag_maker):
+    def test_trigger_dagrun_with_wait_for_completion_true_defer_true_failure_2(self, dag_maker) -> None:
         """Test TriggerDagRunOperator  wait_for_completion dag run in failed state."""
         logical_date = DEFAULT_DATE
         with dag_maker(
@@ -1108,7 +1108,7 @@ class TestDagRunOperatorAF2:
             pytest.param(None, id="logical_date=None"),
         ],
     )
-    def test_dagstatetrigger_run_id(self, trigger_logical_date, dag_maker):
+    def test_dagstatetrigger_run_id(self, trigger_logical_date, dag_maker) -> None:
         """Ensure that the DagStateTrigger is called with the triggered DAG's run id."""
         with dag_maker(
             TEST_DAG_ID, default_args={"owner": "airflow", "start_date": DEFAULT_DATE}, serialized=True
@@ -1134,7 +1134,7 @@ class TestDagRunOperatorAF2:
 
         assert mock_task_defer.call_args_list[0].kwargs["trigger"].run_ids == [dagruns[0].run_id]
 
-    def test_dagstatetrigger_run_id_with_clear_and_reset(self, dag_maker):
+    def test_dagstatetrigger_run_id_with_clear_and_reset(self, dag_maker) -> None:
         """Check DagStateTrigger is called with the triggered DAG's run_id on subsequent defers."""
         with dag_maker(
             TEST_DAG_ID, default_args={"owner": "airflow", "start_date": DEFAULT_DATE}, serialized=True
@@ -1179,7 +1179,7 @@ class TestDagRunOperatorAF2:
         # The second DagStateTrigger call should still use the original `logical_date` value.
         assert mock_task_defer.call_args_list[1].kwargs["trigger"].run_ids == [run_id]
 
-    def test_trigger_dagrun_with_fail_when_dag_is_paused(self, dag_maker, session):
+    def test_trigger_dagrun_with_fail_when_dag_is_paused(self, dag_maker, session) -> None:
         """Test TriggerDagRunOperator with fail_when_dag_is_paused set to True."""
         session.execute(
             update(DagModel).where(DagModel.dag_id == self.dag_model.dag_id).values(is_paused=True)

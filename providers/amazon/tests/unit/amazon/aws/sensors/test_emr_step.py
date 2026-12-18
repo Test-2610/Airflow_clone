@@ -160,7 +160,7 @@ class TestEmrStepSensor:
             aws_conn_id="aws_default",
         )
 
-    def test_step_completed(self, mocked_hook_client):
+    def test_step_completed(self, mocked_hook_client) -> None:
         mocked_hook_client.describe_step.side_effect = [
             DESCRIBE_JOB_STEP_RUNNING_RETURN,
             DESCRIBE_JOB_STEP_COMPLETED_RETURN,
@@ -173,7 +173,7 @@ class TestEmrStepSensor:
         calls = [mock.call(ClusterId="j-8989898989", StepId="s-VK57YR1Z9Z5N")] * 2
         mocked_hook_client.describe_step.assert_has_calls(calls)
 
-    def test_step_cancelled(self, mocked_hook_client):
+    def test_step_cancelled(self, mocked_hook_client) -> None:
         mocked_hook_client.describe_step.side_effect = [
             DESCRIBE_JOB_STEP_RUNNING_RETURN,
             DESCRIBE_JOB_STEP_CANCELLED_RETURN,
@@ -182,7 +182,7 @@ class TestEmrStepSensor:
         with pytest.raises(AirflowException, match="EMR job failed"):
             self.sensor.execute(MagicMock())
 
-    def test_step_failed(self, mocked_hook_client):
+    def test_step_failed(self, mocked_hook_client) -> None:
         mocked_hook_client.describe_step.side_effect = [
             DESCRIBE_JOB_STEP_RUNNING_RETURN,
             DESCRIBE_JOB_STEP_FAILED_RETURN,
@@ -191,7 +191,7 @@ class TestEmrStepSensor:
         with pytest.raises(AirflowException, match="EMR job failed"):
             self.sensor.execute(MagicMock())
 
-    def test_step_interrupted(self, mocked_hook_client):
+    def test_step_interrupted(self, mocked_hook_client) -> None:
         mocked_hook_client.describe_step.side_effect = [
             DESCRIBE_JOB_STEP_RUNNING_RETURN,
             DESCRIBE_JOB_STEP_INTERRUPTED_RETURN,
@@ -200,7 +200,7 @@ class TestEmrStepSensor:
         with pytest.raises(AirflowException):
             self.sensor.execute(MagicMock())
 
-    def test_sensor_defer(self):
+    def test_sensor_defer(self) -> None:
         """Test the execute method raise TaskDeferred if running sensor in deferrable mode"""
         sensor = EmrStepSensor(
             task_id="test_task",

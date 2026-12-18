@@ -28,7 +28,7 @@ from airflow.providers.edge3.plugins import edge_executor_plugin
 from tests_common.test_utils.config import conf_vars
 
 
-def test_plugin_inactive():
+def test_plugin_inactive() -> None:
     with conf_vars({("edge", "api_enabled"): "false"}):
         importlib.reload(edge_executor_plugin)
 
@@ -43,7 +43,7 @@ def test_plugin_inactive():
         assert len(rep.appbuilder_views) == 0
 
 
-def test_plugin_inactive_on_non_boolean_api_enabled():
+def test_plugin_inactive_on_non_boolean_api_enabled() -> None:
     with conf_vars({("edge", "api_enabled"): "yes"}):
         importlib.reload(edge_executor_plugin)
 
@@ -51,7 +51,7 @@ def test_plugin_inactive_on_non_boolean_api_enabled():
 
 
 @pytest.mark.db_test
-def test_plugin_active_apiserver():
+def test_plugin_active_apiserver() -> None:
     mock_cli = ["airflow", "api-server"]
     # create dist folder if not built locally
     (Path(edge_executor_plugin.__file__).parent / "www" / "dist").mkdir(parents=True, exist_ok=True)
@@ -78,7 +78,7 @@ def test_plugin_active_apiserver():
 
 
 @patch("sys.argv", ["airflow", "some-other-command"])
-def test_plugin_active_non_apiserver():
+def test_plugin_active_non_apiserver() -> None:
     with (
         conf_vars({("edge", "api_enabled"): "true"}),
         patch("airflow.providers.edge3.models.db.check_db_manager_config"),
@@ -107,5 +107,5 @@ def plugin():
     return EdgeExecutorPlugin()
 
 
-def test_plugin_is_airflow_plugin(plugin):
+def test_plugin_is_airflow_plugin(plugin) -> None:
     assert isinstance(plugin, AirflowPlugin)

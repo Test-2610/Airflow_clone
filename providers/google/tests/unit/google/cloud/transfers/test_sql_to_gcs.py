@@ -93,7 +93,7 @@ class TestBaseSQLToGCSOperator:
     @mock.patch.object(GCSHook, "upload")
     @mock.patch.object(DummySQLToGCSOperator, "query")
     @mock.patch.object(DummySQLToGCSOperator, "convert_type")
-    def test_exec(self, mock_convert_type, mock_query, mock_upload, mock_writer, mock_tempfile):
+    def test_exec(self, mock_convert_type, mock_query, mock_upload, mock_writer, mock_tempfile) -> None:
         cursor_mock = Mock()
         cursor_mock.description = CURSOR_DESCRIPTION
         cursor_mock.__iter__ = Mock(return_value=iter(INPUT_DATA))
@@ -375,7 +375,7 @@ class TestBaseSQLToGCSOperator:
             ]
         )
 
-    def test__write_local_data_files_csv(self):
+    def test__write_local_data_files_csv(self) -> None:
         op = DummySQLToGCSOperator(
             sql=SQL,
             bucket=BUCKET,
@@ -397,7 +397,7 @@ class TestBaseSQLToGCSOperator:
         df = pd.read_csv(file.name)
         assert df.equals(OUTPUT_DF)
 
-    def test__write_local_data_files_json(self):
+    def test__write_local_data_files_json(self) -> None:
         op = DummySQLToGCSOperator(
             sql=SQL,
             bucket=BUCKET,
@@ -419,7 +419,7 @@ class TestBaseSQLToGCSOperator:
         df = pd.read_json(file.name, orient="records", lines=True)
         assert df.equals(OUTPUT_DF)
 
-    def test__write_local_data_files_parquet(self):
+    def test__write_local_data_files_parquet(self) -> None:
         op = DummySQLToGCSOperator(
             sql=SQL,
             bucket=BUCKET,
@@ -441,7 +441,7 @@ class TestBaseSQLToGCSOperator:
         df = pd.read_parquet(file.name)
         assert df.equals(OUTPUT_DF)
 
-    def test__write_local_data_files_parquet_with_row_size(self):
+    def test__write_local_data_files_parquet_with_row_size(self) -> None:
         import math
 
         import pyarrow.parquet as pq
@@ -477,7 +477,7 @@ class TestBaseSQLToGCSOperator:
             row_group_size = parquet_file.metadata.row_group(i).num_rows
             assert row_group_size == op.parquet_row_group_size or (tolerance := tolerance - 1) >= 0
 
-    def test__write_local_data_files_json_with_exclude_columns(self):
+    def test__write_local_data_files_json_with_exclude_columns(self) -> None:
         op = DummySQLToGCSOperator(
             sql=SQL,
             bucket=BUCKET,
@@ -500,7 +500,7 @@ class TestBaseSQLToGCSOperator:
         df = pd.read_json(file.name, orient="records", lines=True)
         assert df.equals(OUTPUT_DF_WITH_EXCLUDE_COLUMNS)
 
-    def test__write_local_data_files_parquet_with_partition_columns(self):
+    def test__write_local_data_files_parquet_with_partition_columns(self) -> None:
         op = DummySQLToGCSOperator(
             sql=SQL,
             bucket=BUCKET,
@@ -528,7 +528,7 @@ class TestBaseSQLToGCSOperator:
         concat_df = pd.concat(concat_dfs, ignore_index=True)
         assert concat_df.equals(OUTPUT_DF)
 
-    def test__write_local_data_files_csv_does_not_write_on_empty_rows(self):
+    def test__write_local_data_files_csv_does_not_write_on_empty_rows(self) -> None:
         op = DummySQLToGCSOperator(
             sql=SQL,
             bucket=BUCKET,
@@ -549,7 +549,7 @@ class TestBaseSQLToGCSOperator:
         with pytest.raises(StopIteration):
             next(files)
 
-    def test__write_local_data_files_csv_writes_empty_file_with_write_on_empty(self):
+    def test__write_local_data_files_csv_writes_empty_file_with_write_on_empty(self) -> None:
         op = DummySQLToGCSOperator(
             sql=SQL,
             bucket=BUCKET,
@@ -583,7 +583,7 @@ class TestBaseSQLToGCSOperator:
             ("dir/file.csv", "dir/file.csv"),
         ),
     )
-    def test__get_openlineage_output_datasets(self, filename, expected_name):
+    def test__get_openlineage_output_datasets(self, filename, expected_name) -> None:
         op = DummySQLToGCSOperator(
             task_id=TASK_ID, sql="SELECT * FROM a.b", bucket="my-bucket", filename=filename
         )

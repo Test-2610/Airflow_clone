@@ -34,7 +34,7 @@ from airflow.triggers.base import (
 
 
 @pytest.mark.parametrize("partition_key", ["", " \t\n", "x" * 251, 42])
-def test_asset_trigger_event_rejects_invalid_partition_key(partition_key):
+def test_asset_trigger_event_rejects_invalid_partition_key(partition_key) -> None:
     with pytest.raises(ValidationError, match="partition_key"):
         AssetTriggerEvent({"changed": True}, partition_key=partition_key)
 
@@ -68,7 +68,7 @@ class DummyTrigger(BaseTrigger):
 
 
 @pytest.mark.db_test
-def test_render_template_fields(create_task_instance):
+def test_render_template_fields(create_task_instance) -> None:
     op = DummyOperator(task_id="dummy_task")
     ti = create_task_instance(
         task=op,
@@ -98,7 +98,7 @@ def test_render_template_fields(create_task_instance):
 
 
 @pytest.mark.db_test
-def test_render_template_fields_filters_to_trigger_kwargs(create_task_instance):
+def test_render_template_fields_filters_to_trigger_kwargs(create_task_instance) -> None:
     """Only fields present in both trigger_kwargs and on the trigger should be rendered.
 
     Operator template_fields like 'bash_command' and 'env' that don't exist on the
@@ -133,7 +133,7 @@ def test_render_template_fields_filters_to_trigger_kwargs(create_task_instance):
 
 
 @pytest.mark.db_test
-def test_render_template_fields_empty_when_no_trigger_kwargs(create_task_instance):
+def test_render_template_fields_empty_when_no_trigger_kwargs(create_task_instance) -> None:
     """When start_trigger_args has no trigger_kwargs, template_fields should be empty."""
     op = DummyOperator(task_id="no_kwargs_task")
     ti = create_task_instance(
@@ -169,7 +169,7 @@ class _TriggerWithoutSuperInit(BaseTrigger):
         yield TriggerEvent({"queue_url": self.queue_url})
 
 
-def test_task_instance_property_works_without_super_init():
+def test_task_instance_property_works_without_super_init() -> None:
     """task_instance property must return None when subclass skips super().__init__()."""
     trigger = _TriggerWithoutSuperInit(queue_url="https://sqs.example.com/queue")
     assert trigger.task_instance is None
@@ -220,7 +220,7 @@ class _SharedQueueTrigger(BaseEventTrigger):
         yield TriggerEvent({})
 
 
-def test_base_event_trigger_defaults_no_sharing():
+def test_base_event_trigger_defaults_no_sharing() -> None:
     trigger = _PlainEventTrigger()
     assert trigger.shared_stream_key() is None
 
@@ -231,7 +231,7 @@ async def _drain_async_iter(it):
 
 
 @pytest.mark.asyncio
-async def test_base_event_trigger_default_open_shared_stream_raises():
+async def test_base_event_trigger_default_open_shared_stream_raises() -> None:
     with pytest.raises(NotImplementedError, match="open_shared_stream"):
         await _drain_async_iter(_PlainEventTrigger.open_shared_stream({}))
 
@@ -248,7 +248,7 @@ async def test_base_event_trigger_default_filter_shared_stream_raises():
         await _drain_async_iter(trigger.filter_shared_stream(empty_stream()))
 
 
-def test_subclass_can_declare_shared_stream_key():
+def test_subclass_can_declare_shared_stream_key() -> None:
     a = _SharedQueueTrigger(queue_url="https://q", region="us")
     b = _SharedQueueTrigger(queue_url="https://q", region="eu")
     c = _SharedQueueTrigger(queue_url="https://other", region="us")
@@ -269,13 +269,13 @@ async def test_subclass_filter_shared_stream_applies_per_instance_match():
     assert [p["region"] for p in payloads] == ["us", "us"]
 
 
-def test_base_event_trigger_asset_state_store_initialized_to_none():
+def test_base_event_trigger_asset_state_store_initialized_to_none() -> None:
     """asset_state_store is None before it is set."""
     trigger = _PlainEventTrigger()
     assert trigger.asset_state_store is None
 
 
-def test_base_event_trigger_asset_state_store_can_be_set():
+def test_base_event_trigger_asset_state_store_can_be_set() -> None:
     """asset_state_store can be set once the Trigger is initialized."""
     trigger = _PlainEventTrigger()
     mock_store = create_autospec(AssetStateStoreAccessors, instance=True)
@@ -283,7 +283,7 @@ def test_base_event_trigger_asset_state_store_can_be_set():
     assert trigger.asset_state_store is mock_store
 
 
-def test_base_event_trigger_asset_state_store_independent_across_instances():
+def test_base_event_trigger_asset_state_store_independent_across_instances() -> None:
     """a.asset_state_store does not impact b.asset_state_store."""
     a = _PlainEventTrigger(name="a")
     b = _PlainEventTrigger(name="b")
@@ -291,7 +291,7 @@ def test_base_event_trigger_asset_state_store_independent_across_instances():
     assert b.asset_state_store is None
 
 
-def test_create_shared_stream_producer_raises_by_default():
+def test_create_shared_stream_producer_raises_by_default() -> None:
     """A subclass that does not override create_shared_stream_producer gets NotImplementedError.
 
     The manager detects this via MRO inspection and takes the fast path (no
@@ -302,11 +302,11 @@ def test_create_shared_stream_producer_raises_by_default():
         _PlainEventTrigger.create_shared_stream_producer({})
 
 
-def test_base_event_trigger_queue_not_inherited_from_task():
+def test_base_event_trigger_queue_not_inherited_from_task() -> None:
     """False so `_defer_task` doesn't overwrite the trigger's own `queue` with the task's."""
     assert BaseEventTrigger.trigger_queue_inherited_from_task is False
 
 
-def test_base_event_trigger_queue_defaults_to_none():
+def test_base_event_trigger_queue_defaults_to_none() -> None:
     trigger = _PlainEventTrigger()
     assert trigger.queue is None

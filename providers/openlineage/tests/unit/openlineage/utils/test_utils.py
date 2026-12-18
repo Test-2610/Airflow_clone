@@ -161,7 +161,7 @@ class CustomOperatorFromEmpty(EmptyOperator):
 
 
 @pytest.mark.db_test
-def test_get_airflow_job_facet():
+def test_get_airflow_job_facet() -> None:
     with DAG(dag_id="dag", schedule=None, start_date=datetime.datetime(2024, 6, 1)) as dag:
         task_0 = BashOperator(task_id="task_0", bash_command="exit 0;")
 
@@ -235,7 +235,7 @@ def test_get_airflow_job_facet():
 
 
 @pytest.mark.db_test
-def test_get_airflow_dag_run_facet():
+def test_get_airflow_dag_run_facet() -> None:
     with DAG(
         dag_id="dag",
         schedule="@once",
@@ -355,13 +355,13 @@ def test_get_airflow_dag_run_facet():
         ),
     ),
 )
-def test_dag_run_duration(dag_run_attrs, expected_duration):
+def test_dag_run_duration(dag_run_attrs, expected_duration) -> None:
     dag_run = MagicMock(**dag_run_attrs)
     result = DagRunInfo.duration(dag_run)
     assert result == expected_duration
 
 
-def test_dag_run_version_no_versions():
+def test_dag_run_version_no_versions() -> None:
     dag_run = MagicMock()
     del dag_run.dag_versions
     result = DagRunInfo.dag_version_info(dag_run, "somekey")
@@ -369,7 +369,7 @@ def test_dag_run_version_no_versions():
 
 
 @pytest.mark.parametrize("key", ["bundle_name", "bundle_version", "version_id", "version_number"])
-def test_dag_run_version_detached_version_row(key):
+def test_dag_run_version_detached_version_row(key) -> None:
     """The DagVersion rows are lazy-loaded, so reading their columns can hit a detached session."""
     version = MagicMock()
     type(version).bundle_name = PropertyMock(side_effect=DetachedInstanceError)
@@ -383,7 +383,7 @@ def test_dag_run_version_detached_version_row(key):
 
 @pytest.mark.parametrize("key", ["bundle_name", "bundle_version", "version_id", "version_number"])
 @pytest.mark.db_test
-def test_dag_run_version(key):
+def test_dag_run_version(key) -> None:
     dagrun_mock = MagicMock(DagRun)
     dagrun_mock.dag_versions = [
         MagicMock(
@@ -399,7 +399,7 @@ def test_dag_run_version(key):
 
 @pytest.mark.db_test
 @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="version_data requires Airflow 3.3+")
-def test_dag_run_version_data():
+def test_dag_run_version_data() -> None:
     dagrun_mock = MagicMock(DagRun)
     dagrun_mock.dag_versions = [MagicMock(version_data={"schema": 1})]
     assert DagRunInfo.dag_version_info(dagrun_mock, "version_data") == {"schema": 1}
@@ -407,14 +407,14 @@ def test_dag_run_version_data():
 
 @pytest.mark.db_test
 @patch("airflow.providers.openlineage.utils.utils.AIRFLOW_V_3_3_PLUS", False)
-def test_dag_run_version_data_below_3_3():
+def test_dag_run_version_data_below_3_3() -> None:
     dagrun_mock = MagicMock(DagRun)
     dagrun_mock.dag_versions = [MagicMock(version_data={"schema": 1})]
     assert DagRunInfo.dag_version_info(dagrun_mock, "version_data") is None
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="version_data requires Airflow 3.3+")
-def test_dag_run_version_data_detached_version_row():
+def test_dag_run_version_data_detached_version_row() -> None:
     """version_data is lazy-loaded and can hit a detached session like the other columns."""
     version = MagicMock()
     type(version).version_data = PropertyMock(side_effect=DetachedInstanceError)
@@ -428,7 +428,7 @@ def test_dag_run_version_data_detached_version_row():
 @patch("airflow.models.dag.DagModel.get_team_name", return_value="team_a")
 @patch("sqlalchemy.orm.object_session")
 @patch("airflow.providers.openlineage.utils.utils.airflow_conf.getboolean", return_value=True)
-def test_dag_run_team_name(mock_getboolean, mock_object_session, mock_get_team_name):
+def test_dag_run_team_name(mock_getboolean, mock_object_session, mock_get_team_name) -> None:
     """DB fallback uses the dagrun's existing session — no new session opened, no HA lock risk."""
     mock_session = MagicMock()
     mock_object_session.return_value = mock_session
@@ -478,7 +478,7 @@ def test_dag_run_team_name_lookup_failure_does_not_raise(
 @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="multi-team requires Airflow 3.3+")
 @patch("sqlalchemy.orm.object_session", return_value=None)
 @patch("airflow.providers.openlineage.utils.utils.airflow_conf.getboolean", return_value=True)
-def test_dag_run_team_name_no_session(mock_getboolean, mock_object_session):
+def test_dag_run_team_name_no_session(mock_getboolean, mock_object_session) -> None:
     """When the dagrun has no attached session the lookup is skipped and None is returned."""
     dagrun_mock = MagicMock(spec=DagRun)
     dagrun_mock.dag_id = "test_dag"
@@ -490,7 +490,7 @@ def test_dag_run_team_name_no_session(mock_getboolean, mock_object_session):
 @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="multi-team requires Airflow 3.3+")
 @patch("airflow.models.dagbundle.DagBundleModel.get_team_name")
 @patch("airflow.providers.openlineage.utils.utils.airflow_conf.getboolean", return_value=False)
-def test_dag_run_team_name_multi_team_disabled(mock_getboolean, mock_get_team_name):
+def test_dag_run_team_name_multi_team_disabled(mock_getboolean, mock_get_team_name) -> None:
 
     dagrun_mock = MagicMock(DagRun)
 
@@ -501,7 +501,7 @@ def test_dag_run_team_name_multi_team_disabled(mock_getboolean, mock_get_team_na
 
 @pytest.mark.db_test
 @patch("airflow.providers.openlineage.utils.utils.AIRFLOW_V_3_3_PLUS", False)
-def test_dag_run_team_name_below_airflow_3_3():
+def test_dag_run_team_name_below_airflow_3_3() -> None:
     """Airflow < 3.3 has no multi-team support — team_name must return None unconditionally."""
     dagrun_mock = MagicMock(spec=DagRun)
 
@@ -512,7 +512,7 @@ def test_dag_run_team_name_below_airflow_3_3():
 @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="multi-team requires Airflow 3.3+")
 @patch("sqlalchemy.orm.object_session")
 @patch("airflow.providers.openlineage.utils.utils.airflow_conf.getboolean", return_value=True)
-def test_dag_run_team_name_from_scheduler_stamp(mock_getboolean, mock_object_session):
+def test_dag_run_team_name_from_scheduler_stamp(mock_getboolean, mock_object_session) -> None:
     """
     Scheduler stamps _team_name on ORM DagRun objects; the attribute is read back as-is.
 
@@ -530,7 +530,7 @@ def test_dag_run_team_name_from_scheduler_stamp(mock_getboolean, mock_object_ses
 @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="multi-team requires Airflow 3.3+")
 @patch("sqlalchemy.orm.object_session", return_value=None)
 @patch("airflow.providers.openlineage.utils.utils.airflow_conf.getboolean", return_value=True)
-def test_dag_run_team_name_from_scheduler_stamp_non_str(mock_getboolean, mock_object_session):
+def test_dag_run_team_name_from_scheduler_stamp_non_str(mock_getboolean, mock_object_session) -> None:
     """Non-str _team_name (corrupted stamp) must not propagate — fall through returns None."""
     dagrun_mock = MagicMock(spec=DagRun)
     dagrun_mock._team_name = 42
@@ -538,7 +538,7 @@ def test_dag_run_team_name_from_scheduler_stamp_non_str(mock_getboolean, mock_ob
     assert DagRunInfo.team_name(dagrun_mock) is None
 
 
-def test_get_fully_qualified_class_name_serialized_operator():
+def test_get_fully_qualified_class_name_serialized_operator() -> None:
     op_module_path = BASH_OPERATOR_PATH
     op_name = "BashOperator"
 
@@ -555,40 +555,40 @@ def test_get_fully_qualified_class_name_serialized_operator():
     assert deserialized.task_type == op_name
 
 
-def test_get_fully_qualified_class_name_mapped_operator():
+def test_get_fully_qualified_class_name_mapped_operator() -> None:
     mapped = MockOperator.partial(task_id="task_2").expand(arg2=["a", "b", "c"])
     mapped_op_path = get_fully_qualified_class_name(mapped)
     assert mapped_op_path == "tests_common.test_utils.mock_operators.MockOperator"
 
 
-def test_get_fully_qualified_class_name_bash_operator():
+def test_get_fully_qualified_class_name_bash_operator() -> None:
     result = get_fully_qualified_class_name(BashOperator(task_id="test", bash_command="echo 0;"))
     expected_result = f"{BASH_OPERATOR_PATH}.BashOperator"
     assert result == expected_result
 
 
-def test_truncate_string_to_byte_size_ascii_below_limit():
+def test_truncate_string_to_byte_size_ascii_below_limit() -> None:
     s = "A" * (_MAX_DOC_BYTES - 500)
     result = _truncate_string_to_byte_size(s)
     assert result == s
     assert len(result.encode("utf-8")) == _MAX_DOC_BYTES - 500
 
 
-def test_truncate_string_to_byte_size_ascii_exact_limit():
+def test_truncate_string_to_byte_size_ascii_exact_limit() -> None:
     s = "A" * _MAX_DOC_BYTES
     result = _truncate_string_to_byte_size(s)
     assert result == s
     assert len(result.encode("utf-8")) == _MAX_DOC_BYTES
 
 
-def test_truncate_string_to_byte_size_ascii_over_limit():
+def test_truncate_string_to_byte_size_ascii_over_limit() -> None:
     s = "A" * (_MAX_DOC_BYTES + 10)
     result = _truncate_string_to_byte_size(s)
     assert len(result.encode("utf-8")) == _MAX_DOC_BYTES
     assert result == s[:_MAX_DOC_BYTES]  # Each ASCII char = 1 byte
 
 
-def test_truncate_string_to_byte_size_utf8_multibyte_under_limit():
+def test_truncate_string_to_byte_size_utf8_multibyte_under_limit() -> None:
     emoji = "🧠"
     s = emoji * 1000  # Each emoji is 4 bytes, total 4000 bytes
     result = _truncate_string_to_byte_size(s)
@@ -596,7 +596,7 @@ def test_truncate_string_to_byte_size_utf8_multibyte_under_limit():
     assert len(result.encode("utf-8")) <= _MAX_DOC_BYTES
 
 
-def test_truncate_string_to_byte_size_utf8_multibyte_truncation():
+def test_truncate_string_to_byte_size_utf8_multibyte_truncation() -> None:
     emoji = "🧠"
     full = emoji * (_MAX_DOC_BYTES // 4 + 10)
     result = _truncate_string_to_byte_size(full)
@@ -607,7 +607,7 @@ def test_truncate_string_to_byte_size_utf8_multibyte_truncation():
     assert result.endswith(emoji)
 
 
-def test_truncate_string_to_byte_size_split_multibyte_character():
+def test_truncate_string_to_byte_size_split_multibyte_character() -> None:
     s = "A" * 10 + "🧠"
     encoded = s.encode("utf-8")
     # Chop in the middle of the emoji (🧠 = 4 bytes)
@@ -617,12 +617,12 @@ def test_truncate_string_to_byte_size_split_multibyte_character():
     assert result == "A" * 10  # emoji should be dropped
 
 
-def test_truncate_string_to_byte_size_empty_string():
+def test_truncate_string_to_byte_size_empty_string() -> None:
     result = _truncate_string_to_byte_size("")
     assert result == ""
 
 
-def test_truncate_string_to_byte_size_exact_multibyte_fit():
+def test_truncate_string_to_byte_size_exact_multibyte_fit() -> None:
     emoji = "🚀"
     num = _MAX_DOC_BYTES // len(emoji.encode("utf-8"))
     s = emoji * num
@@ -631,14 +631,14 @@ def test_truncate_string_to_byte_size_exact_multibyte_fit():
     assert len(result.encode("utf-8")) <= _MAX_DOC_BYTES
 
 
-def test_truncate_string_to_byte_size_null_characters():
+def test_truncate_string_to_byte_size_null_characters() -> None:
     s = "\x00" * (_MAX_DOC_BYTES + 10)
     result = _truncate_string_to_byte_size(s)
     assert len(result.encode("utf-8")) == _MAX_DOC_BYTES
     assert all(c == "\x00" for c in result)
 
 
-def test_truncate_string_to_byte_size_non_bmp_characters():
+def test_truncate_string_to_byte_size_non_bmp_characters() -> None:
     # Characters like '𝄞' (U+1D11E) are >2 bytes in UTF-8
     s = "𝄞" * 1000
     result = _truncate_string_to_byte_size(s)
@@ -670,13 +670,13 @@ def test_truncate_string_to_byte_size_non_bmp_characters():
         ),
     ],
 )
-def test_get_task_documentation(operator, expected_doc, expected_mime_type):
+def test_get_task_documentation(operator, expected_doc, expected_mime_type) -> None:
     result_doc, result_mime_type = get_task_documentation(operator)
     assert result_doc == expected_doc
     assert result_mime_type == expected_mime_type
 
 
-def test_get_task_documentation_serialized_operator():
+def test_get_task_documentation_serialized_operator() -> None:
     op = BashOperator(task_id="test", bash_command="echo 1", doc="some_doc")
     op_doc_before_serialization = get_task_documentation(op)
     assert op_doc_before_serialization == ("some_doc", "text/plain")
@@ -688,13 +688,13 @@ def test_get_task_documentation_serialized_operator():
     assert op_doc_after_deserialization == ("some_doc", "text/plain")
 
 
-def test_get_task_documentation_mapped_operator():
+def test_get_task_documentation_mapped_operator() -> None:
     mapped = MockOperator.partial(task_id="task_2", doc_md="some_doc").expand(arg2=["a", "b", "c"])
     mapped_op_doc = get_task_documentation(mapped)
     assert mapped_op_doc == ("some_doc", "text/markdown")
 
 
-def test_get_task_documentation_longer_than_allowed():
+def test_get_task_documentation_longer_than_allowed() -> None:
     doc = "A" * (_MAX_DOC_BYTES + 10)
     operator = MagicMock(doc=doc)
     result_doc, result_mime_type = get_task_documentation(operator)
@@ -712,13 +712,13 @@ def test_get_task_documentation_longer_than_allowed():
         (MagicMock(description="Description text", doc_md=None), "Description text", "text/plain"),
     ],
 )
-def test_get_dag_documentation(dag, expected_doc, expected_mime_type):
+def test_get_dag_documentation(dag, expected_doc, expected_mime_type) -> None:
     result_doc, result_mime_type = get_dag_documentation(dag)
     assert result_doc == expected_doc
     assert result_mime_type == expected_mime_type
 
 
-def test_get_dag_documentation_longer_than_allowed():
+def test_get_dag_documentation_longer_than_allowed() -> None:
     doc = "A" * (_MAX_DOC_BYTES + 10)
     dag = MagicMock(doc_md=doc, description=None)
     result_doc, result_mime_type = get_dag_documentation(dag)
@@ -726,80 +726,80 @@ def test_get_dag_documentation_longer_than_allowed():
     assert result_mime_type == "text/markdown"
 
 
-def test_get_job_name():
+def test_get_job_name() -> None:
     task_instance = MagicMock(dag_id="example_dag", task_id="example_task")
     expected_result = "example_dag.example_task"
     assert get_job_name(task_instance) == expected_result
 
 
-def test_get_job_name_empty_ids():
+def test_get_job_name_empty_ids() -> None:
     task_instance = MagicMock(dag_id="", task_id="")
     expected_result = "."
     assert get_job_name(task_instance) == expected_result
 
 
-def test_get_operator_class():
+def test_get_operator_class() -> None:
     op_class = get_operator_class(BashOperator(task_id="test", bash_command="echo 0;"))
     assert op_class == BashOperator
 
 
-def test_get_operator_class_mapped_operator():
+def test_get_operator_class_mapped_operator() -> None:
     mapped = MockOperator.partial(task_id="task").expand(arg2=["a", "b", "c"])
     op_class = get_operator_class(mapped)
     assert op_class == MockOperator
 
 
 @pytest.mark.parametrize("dr_conf", (None, {}))
-def test_get_openlineage_data_from_dagrun_conf_none_conf(dr_conf):
+def test_get_openlineage_data_from_dagrun_conf_none_conf(dr_conf) -> None:
     _dr_conf = None if dr_conf is None else {}
     assert _get_openlineage_data_from_dagrun_conf(dr_conf) == {}
     assert dr_conf == _dr_conf  # Assert conf is not changed
 
 
-def test_get_openlineage_data_from_dagrun_conf_no_openlineage_key():
+def test_get_openlineage_data_from_dagrun_conf_no_openlineage_key() -> None:
     dr_conf = {"something_else": {"a": 1}}
     assert _get_openlineage_data_from_dagrun_conf(dr_conf) == {}
     assert dr_conf == {"something_else": {"a": 1}}  # Assert conf is not changed
 
 
-def test_get_openlineage_data_from_dagrun_conf_invalid_type():
+def test_get_openlineage_data_from_dagrun_conf_invalid_type() -> None:
     dr_conf = {"openlineage": "not_a_dict"}
     assert _get_openlineage_data_from_dagrun_conf(dr_conf) == {}
     assert dr_conf == {"openlineage": "not_a_dict"}  # Assert conf is not changed
 
 
-def test_get_openlineage_data_from_dagrun_conf_valid_dict():
+def test_get_openlineage_data_from_dagrun_conf_valid_dict() -> None:
     dr_conf = {"openlineage": {"key": "value"}}
     assert _get_openlineage_data_from_dagrun_conf(dr_conf) == {"key": "value"}
     assert dr_conf == {"openlineage": {"key": "value"}}  # Assert conf is not changed
 
 
 @pytest.mark.parametrize("dr_conf", (None, {}))
-def test_get_parent_information_from_dagrun_conf_no_conf(dr_conf):
+def test_get_parent_information_from_dagrun_conf_no_conf(dr_conf) -> None:
     _dr_conf = None if dr_conf is None else {}
     assert get_parent_information_from_dagrun_conf(dr_conf) == {}
     assert dr_conf == _dr_conf  # Assert conf is not changed
 
 
-def test_get_parent_information_from_dagrun_conf_no_openlineage():
+def test_get_parent_information_from_dagrun_conf_no_openlineage() -> None:
     dr_conf = {"something": "else"}
     assert get_parent_information_from_dagrun_conf(dr_conf) == {}
     assert dr_conf == {"something": "else"}  # Assert conf is not changed
 
 
-def test_get_parent_information_from_dagrun_conf_openlineage_not_dict():
+def test_get_parent_information_from_dagrun_conf_openlineage_not_dict() -> None:
     dr_conf = {"openlineage": "my_value"}
     assert get_parent_information_from_dagrun_conf(dr_conf) == {}
     assert dr_conf == {"openlineage": "my_value"}  # Assert conf is not changed
 
 
-def test_get_parent_information_from_dagrun_conf_missing_keys():
+def test_get_parent_information_from_dagrun_conf_missing_keys() -> None:
     dr_conf = {"openlineage": {"parentRunId": "id_only"}}
     assert get_parent_information_from_dagrun_conf(dr_conf) == {}
     assert dr_conf == {"openlineage": {"parentRunId": "id_only"}}  # Assert conf is not changed
 
 
-def test_get_parent_information_from_dagrun_conf_invalid_run_id():
+def test_get_parent_information_from_dagrun_conf_invalid_run_id() -> None:
     dr_conf = {
         "openlineage": {
             "parentRunId": "not_uuid",
@@ -817,7 +817,7 @@ def test_get_parent_information_from_dagrun_conf_invalid_run_id():
     }
 
 
-def test_get_parent_information_from_dagrun_conf_valid_data():
+def test_get_parent_information_from_dagrun_conf_valid_data() -> None:
     dr_conf = {
         "openlineage": {
             "parentRunId": "11111111-1111-1111-1111-111111111111",
@@ -841,31 +841,31 @@ def test_get_parent_information_from_dagrun_conf_valid_data():
 
 
 @pytest.mark.parametrize("dr_conf", (None, {}))
-def test_get_root_information_from_dagrun_conf_no_conf(dr_conf):
+def test_get_root_information_from_dagrun_conf_no_conf(dr_conf) -> None:
     _dr_conf = None if dr_conf is None else {}
     assert get_root_information_from_dagrun_conf(dr_conf) == {}
     assert dr_conf == _dr_conf  # Assert conf is not changed
 
 
-def test_get_root_information_from_dagrun_conf_no_openlineage():
+def test_get_root_information_from_dagrun_conf_no_openlineage() -> None:
     dr_conf = {"something": "else"}
     assert get_root_information_from_dagrun_conf(dr_conf) == {}
     assert dr_conf == {"something": "else"}  # Assert conf is not changed
 
 
-def test_get_root_information_from_dagrun_conf_openlineage_not_dict():
+def test_get_root_information_from_dagrun_conf_openlineage_not_dict() -> None:
     dr_conf = {"openlineage": "my_value"}
     assert get_root_information_from_dagrun_conf(dr_conf) == {}
     assert dr_conf == {"openlineage": "my_value"}  # Assert conf is not changed
 
 
-def test_get_root_information_from_dagrun_conf_missing_keys():
+def test_get_root_information_from_dagrun_conf_missing_keys() -> None:
     dr_conf = {"openlineage": {"rootParentRunId": "id_only"}}
     assert get_root_information_from_dagrun_conf(dr_conf) == {}
     assert dr_conf == {"openlineage": {"rootParentRunId": "id_only"}}  # Assert conf is not changed
 
 
-def test_get_root_information_from_dagrun_conf_invalid_run_id():
+def test_get_root_information_from_dagrun_conf_invalid_run_id() -> None:
     dr_conf = {
         "openlineage": {
             "rootParentRunId": "not_uuid",
@@ -883,7 +883,7 @@ def test_get_root_information_from_dagrun_conf_invalid_run_id():
     }
 
 
-def test_get_root_information_from_dagrun_conf_valid_data():
+def test_get_root_information_from_dagrun_conf_valid_data() -> None:
     dr_conf = {
         "openlineage": {
             "rootParentRunId": "11111111-1111-1111-1111-111111111111",
@@ -907,20 +907,20 @@ def test_get_root_information_from_dagrun_conf_valid_data():
 
 
 @pytest.mark.parametrize("dr_conf", (None, {}))
-def test_get_dag_parent_run_facet_no_conf(dr_conf):
+def test_get_dag_parent_run_facet_no_conf(dr_conf) -> None:
     _dr_conf = None if dr_conf is None else {}
     assert get_dag_parent_run_facet(dr_conf) == {}
     assert dr_conf == _dr_conf  # Assert conf is not changed
 
 
-def test_get_dag_parent_run_facet_missing_keys():
+def test_get_dag_parent_run_facet_missing_keys() -> None:
     dr_conf = {"openlineage": {"parentRunId": "11111111-1111-1111-1111-111111111111"}}
     assert get_dag_parent_run_facet(dr_conf) == {}
     # Assert conf is not changed
     assert dr_conf == {"openlineage": {"parentRunId": "11111111-1111-1111-1111-111111111111"}}
 
 
-def test_get_dag_parent_run_facet_valid_no_root():
+def test_get_dag_parent_run_facet_valid_no_root() -> None:
     dr_conf = {
         "openlineage": {
             "parentRunId": "11111111-1111-1111-1111-111111111111",
@@ -950,7 +950,7 @@ def test_get_dag_parent_run_facet_valid_no_root():
     }
 
 
-def test_get_dag_parent_run_facet_invalid_uuid():
+def test_get_dag_parent_run_facet_invalid_uuid() -> None:
     dr_conf = {
         "openlineage": {
             "parentRunId": "not_uuid",
@@ -970,7 +970,7 @@ def test_get_dag_parent_run_facet_invalid_uuid():
     }
 
 
-def test_get_dag_parent_run_facet_valid_with_root():
+def test_get_dag_parent_run_facet_valid_with_root() -> None:
     dr_conf = {
         "openlineage": {
             "parentRunId": "11111111-1111-1111-1111-111111111111",
@@ -1006,7 +1006,7 @@ def test_get_dag_parent_run_facet_valid_with_root():
     }
 
 
-def test_get_task_parent_run_facet_defaults():
+def test_get_task_parent_run_facet_defaults() -> None:
     """Test default behavior with minimal parameters - parent is used as root with default namespace."""
     result = get_task_parent_run_facet(
         parent_run_id="11111111-1111-1111-1111-111111111111",
@@ -1024,7 +1024,7 @@ def test_get_task_parent_run_facet_defaults():
     assert parent_facet.root.job.name == "jobA"
 
 
-def test_get_task_parent_run_facet_custom_root_values():
+def test_get_task_parent_run_facet_custom_root_values() -> None:
     """Test with all explicit root parameters provided - root should use the provided values."""
     result = get_task_parent_run_facet(
         parent_run_id="11111111-1111-1111-1111-111111111111",
@@ -1045,7 +1045,7 @@ def test_get_task_parent_run_facet_custom_root_values():
     assert parent_facet.root.job.name == "rjob"
 
 
-def test_get_task_parent_run_facet_partial_root_info_ignored():
+def test_get_task_parent_run_facet_partial_root_info_ignored() -> None:
     """Test that incomplete explicit root identifiers are ignored - root defaults to parent."""
     result = get_task_parent_run_facet(
         parent_run_id="11111111-1111-1111-1111-111111111111",
@@ -1066,7 +1066,7 @@ def test_get_task_parent_run_facet_partial_root_info_ignored():
     assert parent_facet.root.job.name == "jobA"
 
 
-def test_get_task_parent_run_facet_with_empty_dr_conf():
+def test_get_task_parent_run_facet_with_empty_dr_conf() -> None:
     """Test with empty dr_conf - root should default to function parent parameters."""
     result = get_task_parent_run_facet(
         parent_run_id="11111111-1111-1111-1111-111111111111",
@@ -1086,7 +1086,7 @@ def test_get_task_parent_run_facet_with_empty_dr_conf():
     assert parent_facet.root.job.name == "jobA"
 
 
-def test_get_task_parent_run_facet_with_dr_conf_root_info():
+def test_get_task_parent_run_facet_with_dr_conf_root_info() -> None:
     """Test with dr_conf containing root information - root should use values from dr_conf."""
     dr_conf = {
         "openlineage": {
@@ -1114,7 +1114,7 @@ def test_get_task_parent_run_facet_with_dr_conf_root_info():
     assert parent_facet.root.job.name == "rootjob"
 
 
-def test_get_task_parent_run_facet_with_dr_conf_parent_info_only():
+def test_get_task_parent_run_facet_with_dr_conf_parent_info_only() -> None:
     """Test with dr_conf containing only parent information - parent info is used as root fallback."""
     dr_conf = {
         "openlineage": {
@@ -1142,7 +1142,7 @@ def test_get_task_parent_run_facet_with_dr_conf_parent_info_only():
     assert parent_facet.root.job.name == "conf_parent_job"
 
 
-def test_get_task_parent_run_facet_with_dr_conf_both_parent_and_root():
+def test_get_task_parent_run_facet_with_dr_conf_both_parent_and_root() -> None:
     """Test with dr_conf containing both root and parent information - root info takes precedence."""
     dr_conf = {
         "openlineage": {
@@ -1173,7 +1173,7 @@ def test_get_task_parent_run_facet_with_dr_conf_both_parent_and_root():
     assert parent_facet.root.job.name == "conf_root_job"
 
 
-def test_get_task_parent_run_facet_with_dr_conf_incomplete_root():
+def test_get_task_parent_run_facet_with_dr_conf_incomplete_root() -> None:
     """Test with dr_conf containing incomplete root information - root defaults to function parent."""
     dr_conf = {
         "openlineage": {
@@ -1200,7 +1200,7 @@ def test_get_task_parent_run_facet_with_dr_conf_incomplete_root():
     assert parent_facet.root.job.name == "jobA"
 
 
-def test_get_task_parent_run_facet_with_dr_conf_invalid_root_uuid():
+def test_get_task_parent_run_facet_with_dr_conf_invalid_root_uuid() -> None:
     """Test with dr_conf containing invalid root UUID - validation fails, root defaults to parent."""
     dr_conf = {
         "openlineage": {
@@ -1228,7 +1228,7 @@ def test_get_task_parent_run_facet_with_dr_conf_invalid_root_uuid():
     assert parent_facet.root.job.name == "jobA"
 
 
-def test_get_task_parent_run_facet_explicit_root_overrides_dr_conf():
+def test_get_task_parent_run_facet_explicit_root_overrides_dr_conf() -> None:
     """Test that explicitly provided root parameters take precedence over dr_conf values."""
     dr_conf = {
         "openlineage": {
@@ -1259,7 +1259,7 @@ def test_get_task_parent_run_facet_explicit_root_overrides_dr_conf():
     assert parent_facet.root.job.name == "explicit_rjob"
 
 
-def test_get_task_parent_run_facet_partial_root_in_dr_conf_with_full_parent():
+def test_get_task_parent_run_facet_partial_root_in_dr_conf_with_full_parent() -> None:
     """Test partial root + full parent in dr_conf - parent info is used as root fallback."""
     dr_conf = {
         "openlineage": {
@@ -1290,7 +1290,7 @@ def test_get_task_parent_run_facet_partial_root_in_dr_conf_with_full_parent():
     assert parent_facet.root.job.name == "conf_parent_job"
 
 
-def test_get_task_parent_run_facet_partial_root_and_partial_parent_in_dr_conf():
+def test_get_task_parent_run_facet_partial_root_and_partial_parent_in_dr_conf() -> None:
     """Test both root and parent incomplete in dr_conf - root defaults to function parent."""
     dr_conf = {
         "openlineage": {
@@ -1320,7 +1320,7 @@ def test_get_task_parent_run_facet_partial_root_and_partial_parent_in_dr_conf():
     assert parent_facet.root.job.name == "jobA"
 
 
-def test_get_task_parent_run_facet_invalid_root_uuid_with_valid_parent_in_dr_conf():
+def test_get_task_parent_run_facet_invalid_root_uuid_with_valid_parent_in_dr_conf() -> None:
     """Test invalid root UUID with valid parent in dr_conf - parent info used as root fallback."""
     dr_conf = {
         "openlineage": {
@@ -1704,12 +1704,12 @@ def test_get_tasks_details():
     assert result == expected
 
 
-def test_get_tasks_details_empty_dag():
+def test_get_tasks_details_empty_dag() -> None:
     dag = DAG("test_dag", schedule=None, start_date=datetime.datetime(2024, 6, 1))
     assert _get_tasks_details(dag, edge_map=_build_labeled_edge_map(dag)) == {}
 
 
-def test_build_labeled_edge_map_no_labels():
+def test_build_labeled_edge_map_no_labels() -> None:
     with DAG(dag_id="test", schedule=None, start_date=datetime.datetime(2024, 6, 1)) as dag:
         t1 = EmptyOperator(task_id="t1")
         t2 = EmptyOperator(task_id="t2")
@@ -1717,7 +1717,7 @@ def test_build_labeled_edge_map_no_labels():
     assert _build_labeled_edge_map(dag) == {}
 
 
-def test_build_labeled_edge_map_root_to_root():
+def test_build_labeled_edge_map_root_to_root() -> None:
     with DAG(dag_id="test", schedule=None, start_date=datetime.datetime(2024, 6, 1)) as dag:
         t1 = EmptyOperator(task_id="t1")
         t2 = EmptyOperator(task_id="t2")
@@ -1729,7 +1729,7 @@ def test_build_labeled_edge_map_root_to_root():
     }
 
 
-def test_build_labeled_edge_map_intra_group():
+def test_build_labeled_edge_map_intra_group() -> None:
     with DAG(dag_id="test", schedule=None, start_date=datetime.datetime(2024, 6, 1)) as dag:
         with TaskGroup("grp"):
             t1 = EmptyOperator(task_id="t1")
@@ -1740,7 +1740,7 @@ def test_build_labeled_edge_map_intra_group():
     }
 
 
-def test_build_labeled_edge_map_root_to_group_task():
+def test_build_labeled_edge_map_root_to_group_task() -> None:
     """Target is a real task (even though cross-group), so it's a task_edge."""
     with DAG(dag_id="test", schedule=None, start_date=datetime.datetime(2024, 6, 1)) as dag:
         start = EmptyOperator(task_id="start")
@@ -1752,7 +1752,7 @@ def test_build_labeled_edge_map_root_to_group_task():
     }
 
 
-def test_build_labeled_edge_map_cross_group_via_downstream_join():
+def test_build_labeled_edge_map_cross_group_via_downstream_join() -> None:
     """Cross-group label promoted to group boundary; source resolved to group_id."""
     with DAG(dag_id="test", schedule=None, start_date=datetime.datetime(2024, 6, 1)) as dag:
         with TaskGroup("grp"):
@@ -1764,7 +1764,7 @@ def test_build_labeled_edge_map_cross_group_via_downstream_join():
     }
 
 
-def test_build_labeled_edge_map_mixed_task_and_group_edges():
+def test_build_labeled_edge_map_mixed_task_and_group_edges() -> None:
     """Task >> TaskGroup produces both task_edges (per-root) and group_edges (group-level)."""
     with DAG(dag_id="test", schedule=None, start_date=datetime.datetime(2024, 6, 1)) as dag:
         start = EmptyOperator(task_id="start")
@@ -1781,7 +1781,7 @@ def test_build_labeled_edge_map_mixed_task_and_group_edges():
     }
 
 
-def test_build_labeled_edge_map_results_sorted():
+def test_build_labeled_edge_map_results_sorted() -> None:
     with DAG(dag_id="test", schedule=None, start_date=datetime.datetime(2024, 6, 1)) as dag:
         start = EmptyOperator(task_id="start")
         z = EmptyOperator(task_id="z")
@@ -1801,7 +1801,7 @@ def test_build_labeled_edge_map_results_sorted():
     assert list(group_e) == ["grp_b", "grp_m"]
 
 
-def test_build_labeled_edge_map_multiple_targets_same_group():
+def test_build_labeled_edge_map_multiple_targets_same_group() -> None:
     with DAG(dag_id="test", schedule=None, start_date=datetime.datetime(2024, 6, 1)) as dag:
         start = EmptyOperator(task_id="start")
         with TaskGroup("grp"):
@@ -1814,7 +1814,7 @@ def test_build_labeled_edge_map_multiple_targets_same_group():
     }
 
 
-def test_build_labeled_edge_map_task_to_taskgroup():
+def test_build_labeled_edge_map_task_to_taskgroup() -> None:
     """Task >> TaskGroup: per-root entries in task_edges, group-level in group_edges."""
     with DAG(dag_id="test", schedule=None, start_date=datetime.datetime(2024, 6, 1)) as dag:
         start = EmptyOperator(task_id="start")
@@ -1830,7 +1830,7 @@ def test_build_labeled_edge_map_task_to_taskgroup():
     }
 
 
-def test_build_labeled_edge_map_taskgroup_to_taskgroup():
+def test_build_labeled_edge_map_taskgroup_to_taskgroup() -> None:
     with DAG(dag_id="test", schedule=None, start_date=datetime.datetime(2024, 6, 1)) as dag:
         with TaskGroup("src") as tg_src:
             EmptyOperator(task_id="s1")
@@ -1842,7 +1842,7 @@ def test_build_labeled_edge_map_taskgroup_to_taskgroup():
     }
 
 
-def test_build_labeled_edge_map_taskgroup_to_task():
+def test_build_labeled_edge_map_taskgroup_to_task() -> None:
     with DAG(dag_id="test", schedule=None, start_date=datetime.datetime(2024, 6, 1)) as dag:
         with TaskGroup("grp") as tg:
             EmptyOperator(task_id="inner")
@@ -1853,7 +1853,7 @@ def test_build_labeled_edge_map_taskgroup_to_task():
     }
 
 
-def test_get_tasks_details_with_edge_labels():
+def test_get_tasks_details_with_edge_labels() -> None:
     """
     Comprehensive test for dag with labeled edges.
 
@@ -2041,7 +2041,7 @@ def test_get_tasks_details_with_edge_labels():
     assert tasks_result["end"]["downstream_task_ids"] == []
 
 
-def test_get_tasks_large_dag():
+def test_get_tasks_large_dag() -> None:
     """Test how get_tasks behaves for a large dag with many dependent tasks."""
     with DAG("test", schedule=None) as dag:
         start = EmptyOperator(task_id="start")
@@ -2083,7 +2083,7 @@ def test_get_tasks_large_dag():
         assert len(task_info["downstream_task_ids"]) == expected_dependencies.get(task_id, 1)
 
 
-def test_get_task_groups_details():
+def test_get_task_groups_details() -> None:
     with DAG("test_dag", schedule=None, start_date=datetime.datetime(2024, 6, 1)) as dag:
         with TaskGroup("tg1", prefix_group_id=True):
             task_1 = EmptyOperator(task_id="task_1")  # noqa: F841
@@ -2146,7 +2146,7 @@ def _add_loop(*, mapped: bool = False, in_loop: bool = True):
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="Loops require Airflow 3.4")
-def test_get_task_groups_details_has_loop_attributes_only_for_a_loop():
+def test_get_task_groups_details_has_loop_attributes_only_for_a_loop() -> None:
     with DAG("loop_dag", schedule=None, start_date=datetime.datetime(2024, 6, 1)) as dag:
         _add_loop()
         with TaskGroup("plain"):
@@ -2164,7 +2164,7 @@ def test_get_task_groups_details_has_loop_attributes_only_for_a_loop():
     assert not loop_attributes & set(result["plain"])
 
 
-def test_get_task_groups_details_tells_a_loop_by_its_type():
+def test_get_task_groups_details_tells_a_loop_by_its_type() -> None:
     # A group of another type that has a loop's attributes
     group = SimpleNamespace(
         parent_group=None,
@@ -2185,7 +2185,7 @@ def test_get_task_groups_details_tells_a_loop_by_its_type():
 
 
 @patch(f"{_UTILS}._emits_ol_events", return_value=True)
-def test_get_tasks_details_leaves_out_what_a_task_does_not_have(mock_emits):
+def test_get_tasks_details_leaves_out_what_a_task_does_not_have(mock_emits) -> None:
     # A task of an Airflow version, or an operator, without the attributes that describe how it runs
     task = SimpleNamespace(
         task_id="task",
@@ -2220,7 +2220,7 @@ def test_get_tasks_details_leaves_out_what_a_task_does_not_have(mock_emits):
 
 @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="Loops require Airflow 3.4")
 @patch(f"{_UTILS}._find_enclosing_loop", return_value=(True, SimpleNamespace(group_id="body")))
-def test_task_loop_info_leaves_out_what_the_loop_group_does_not_have(mock_find_enclosing_loop):
+def test_task_loop_info_leaves_out_what_the_loop_group_does_not_have(mock_find_enclosing_loop) -> None:
     # A loop group of another Airflow version, which may not define all of these
     assert get_task_loop_info(SimpleNamespace()) == {
         "group_id": "body",
@@ -2232,7 +2232,7 @@ def test_task_loop_info_leaves_out_what_the_loop_group_does_not_have(mock_find_e
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="Loops require Airflow 3.4")
-def test_get_tasks_details_has_the_loop_of_each_task():
+def test_get_tasks_details_has_the_loop_of_each_task() -> None:
     with DAG("loop_dag", schedule=None, start_date=datetime.datetime(2024, 6, 1)) as dag:
 
         @task_group
@@ -2312,7 +2312,7 @@ def test_job_facet_tells_which_tasks_expand_and_when_they_run():
 
 
 @pytest.mark.parametrize("dag_kind", ["task_sdk", "scheduler"])
-def test_job_facet_tells_mapped_task_groups_apart(dag_kind):
+def test_job_facet_tells_mapped_task_groups_apart(dag_kind) -> None:
     with DAG("groups_dag", schedule=None, start_date=datetime.datetime(2024, 6, 1)) as dag:
 
         @task_group
@@ -2335,7 +2335,7 @@ def test_job_facet_tells_mapped_task_groups_apart(dag_kind):
     }
 
 
-def test_get_task_groups_details_nested():
+def test_get_task_groups_details_nested() -> None:
     with DAG("test_dag", schedule=None, start_date=datetime.datetime(2024, 6, 1)) as dag:
         with TaskGroup("tg1", prefix_group_id=True) as tg:
             with TaskGroup("tg2", parent_group=tg) as tg2:
@@ -2382,13 +2382,13 @@ def test_get_task_groups_details_nested():
     assert result == expected
 
 
-def test_get_task_groups_details_no_task_groups():
+def test_get_task_groups_details_no_task_groups() -> None:
     dag = DAG("test_dag", schedule=None, start_date=datetime.datetime(2024, 6, 1))
     assert _get_task_groups_details(dag, edge_map=_build_labeled_edge_map(dag)) == {}
 
 
 @patch("airflow.providers.openlineage.conf.custom_run_facets", return_value=set())
-def test_get_user_provided_run_facets_with_no_function_definition(mock_custom_facet_funcs):
+def test_get_user_provided_run_facets_with_no_function_definition(mock_custom_facet_funcs) -> None:
     if AIRFLOW_V_3_0_PLUS:
         sample_ti = create_task_instance(
             task=EmptyOperator(
@@ -2414,7 +2414,7 @@ def test_get_user_provided_run_facets_with_no_function_definition(mock_custom_fa
     "airflow.providers.openlineage.conf.custom_run_facets",
     return_value={"unit.openlineage.utils.custom_facet_fixture.get_additional_test_facet"},
 )
-def test_get_user_provided_run_facets_with_function_definition(mock_custom_facet_funcs):
+def test_get_user_provided_run_facets_with_function_definition(mock_custom_facet_funcs) -> None:
     if AIRFLOW_V_3_0_PLUS:
         sample_ti = create_task_instance(
             task=EmptyOperator(
@@ -2444,7 +2444,7 @@ def test_get_user_provided_run_facets_with_function_definition(mock_custom_facet
         "unit.openlineage.utils.custom_facet_fixture.get_additional_test_facet",
     },
 )
-def test_get_user_provided_run_facets_with_return_value_as_none(mock_custom_facet_funcs):
+def test_get_user_provided_run_facets_with_return_value_as_none(mock_custom_facet_funcs) -> None:
     if AIRFLOW_V_3_0_PLUS:
         sample_ti = create_task_instance(
             task=BashOperator(
@@ -2477,7 +2477,7 @@ def test_get_user_provided_run_facets_with_return_value_as_none(mock_custom_face
         "unit.openlineage.utils.custom_facet_fixture.get_another_test_facet",
     },
 )
-def test_get_user_provided_run_facets_with_multiple_function_definition(mock_custom_facet_funcs):
+def test_get_user_provided_run_facets_with_multiple_function_definition(mock_custom_facet_funcs) -> None:
     if AIRFLOW_V_3_0_PLUS:
         sample_ti = create_task_instance(
             task=EmptyOperator(
@@ -2509,7 +2509,7 @@ def test_get_user_provided_run_facets_with_multiple_function_definition(mock_cus
         "unit.openlineage.utils.custom_facet_fixture.get_duplicate_test_facet_key",
     },
 )
-def test_get_user_provided_run_facets_with_duplicate_facet_keys(mock_custom_facet_funcs):
+def test_get_user_provided_run_facets_with_duplicate_facet_keys(mock_custom_facet_funcs) -> None:
     if AIRFLOW_V_3_0_PLUS:
         sample_ti = create_task_instance(
             task=EmptyOperator(
@@ -2537,7 +2537,7 @@ def test_get_user_provided_run_facets_with_duplicate_facet_keys(mock_custom_face
     "airflow.providers.openlineage.conf.custom_run_facets",
     return_value={"invalid_function"},
 )
-def test_get_user_provided_run_facets_with_invalid_function_definition(mock_custom_facet_funcs):
+def test_get_user_provided_run_facets_with_invalid_function_definition(mock_custom_facet_funcs) -> None:
     if AIRFLOW_V_3_0_PLUS:
         sample_ti = create_task_instance(
             task=EmptyOperator(
@@ -2563,7 +2563,7 @@ def test_get_user_provided_run_facets_with_invalid_function_definition(mock_cust
     "airflow.providers.openlineage.conf.custom_run_facets",
     return_value={"providers.unit.openlineage.utils.custom_facet_fixture.return_type_is_not_dict"},
 )
-def test_get_user_provided_run_facets_with_wrong_return_type_function(mock_custom_facet_funcs):
+def test_get_user_provided_run_facets_with_wrong_return_type_function(mock_custom_facet_funcs) -> None:
     if AIRFLOW_V_3_0_PLUS:
         sample_ti = create_task_instance(
             task=EmptyOperator(
@@ -2589,7 +2589,7 @@ def test_get_user_provided_run_facets_with_wrong_return_type_function(mock_custo
     "airflow.providers.openlineage.conf.custom_run_facets",
     return_value={"providers.unit.openlineage.utils.custom_facet_fixture.get_custom_facet_throws_exception"},
 )
-def test_get_user_provided_run_facets_with_exception(mock_custom_facet_funcs):
+def test_get_user_provided_run_facets_with_exception(mock_custom_facet_funcs) -> None:
     if AIRFLOW_V_3_0_PLUS:
         sample_ti = create_task_instance(
             task=EmptyOperator(
@@ -2611,7 +2611,7 @@ def test_get_user_provided_run_facets_with_exception(mock_custom_facet_funcs):
     assert result == {}
 
 
-def test_daginfo_timetable_summary():
+def test_daginfo_timetable_summary() -> None:
     from airflow.timetables.simple import NullTimetable
 
     dag = MagicMock()
@@ -2627,7 +2627,7 @@ def test_daginfo_timetable_summary():
 
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Airflow 2 tests")
 class TestDagInfoAirflow2:
-    def test_dag_info(self):
+    def test_dag_info(self) -> None:
         with DAG(
             dag_id="dag_id",
             schedule="@once",
@@ -2654,7 +2654,7 @@ class TestDagInfoAirflow2:
             "owner_links": {"some_owner": "https://airflow.apache.org"},
         }
 
-    def test_dag_info_schedule_cron(self):
+    def test_dag_info_schedule_cron(self) -> None:
         dag = DAG(
             dag_id="dag_id",
             schedule="*/4 3 * * *",
@@ -2675,7 +2675,7 @@ class TestDagInfoAirflow2:
             "owner_links": {},
         }
 
-    def test_dag_info_schedule_events_timetable(self):
+    def test_dag_info_schedule_events_timetable(self) -> None:
         dag = DAG(
             dag_id="dag_id",
             start_date=datetime.datetime(2024, 6, 1),
@@ -2710,7 +2710,7 @@ class TestDagInfoAirflow2:
             },
         }
 
-    def test_dag_info_schedule_list_single_dataset(self):
+    def test_dag_info_schedule_list_single_dataset(self) -> None:
         dag = DAG(
             dag_id="dag_id",
             start_date=datetime.datetime(2024, 6, 1),
@@ -2736,7 +2736,7 @@ class TestDagInfoAirflow2:
             },
         }
 
-    def test_dag_info_schedule_list_two_datasets(self):
+    def test_dag_info_schedule_list_two_datasets(self) -> None:
         dag = DAG(
             dag_id="dag_id",
             start_date=datetime.datetime(2024, 6, 1),
@@ -2765,7 +2765,7 @@ class TestDagInfoAirflow2:
             },
         }
 
-    def test_dag_info_schedule_datasets_logical_condition(self):
+    def test_dag_info_schedule_datasets_logical_condition(self) -> None:
         dag = DAG(
             dag_id="dag_id",
             start_date=datetime.datetime(2024, 6, 1),
@@ -2806,7 +2806,7 @@ class TestDagInfoAirflow2:
             },
         }
 
-    def test_dag_info_schedule_dataset_or_time_schedule(self):
+    def test_dag_info_schedule_dataset_or_time_schedule(self) -> None:
         # Airflow 2 import, this test is only run on Airflow 2
         from airflow.timetables.datasets import DatasetOrTimeSchedule
 
@@ -2860,7 +2860,7 @@ class TestDagInfoAirflow2:
 
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Airflow 2 tests")
 class TestDagInfoAirflow210:
-    def test_dag_info_schedule_single_dataset_directly(self):
+    def test_dag_info_schedule_single_dataset_directly(self) -> None:
         dag = DAG(
             dag_id="dag_id",
             start_date=datetime.datetime(2024, 6, 1),
@@ -2884,7 +2884,7 @@ class TestDagInfoAirflow210:
 
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Airflow 3 tests")
 class TestDagInfoAirflow3:
-    def test_dag_info(self):
+    def test_dag_info(self) -> None:
         with DAG(
             dag_id="dag_id",
             schedule="@once",
@@ -2910,7 +2910,7 @@ class TestDagInfoAirflow3:
             "owner_links": {"some_owner": "https://airflow.apache.org"},
         }
 
-    def test_dag_info_schedule_cron(self):
+    def test_dag_info_schedule_cron(self) -> None:
         dag = DAG(
             dag_id="dag_id",
             schedule="*/4 3 * * *",
@@ -2930,7 +2930,7 @@ class TestDagInfoAirflow3:
             "timetable_summary": "*/4 3 * * *",
         }
 
-    def test_dag_info_schedule_events_timetable(self):
+    def test_dag_info_schedule_events_timetable(self) -> None:
         dag = DAG(
             dag_id="dag_id",
             start_date=datetime.datetime(2024, 6, 1),
@@ -2973,7 +2973,7 @@ class TestDagInfoAirflow3:
             "timetable_summary": "My Team's Baseball Games",
         }
 
-    def test_dag_info_schedule_single_asset_directly(self):
+    def test_dag_info_schedule_single_asset_directly(self) -> None:
         dag = DAG(
             dag_id="dag_id",
             start_date=datetime.datetime(2024, 6, 1),
@@ -3004,7 +3004,7 @@ class TestDagInfoAirflow3:
             expected["timetable"]["batch_asset_events"] = False
         assert dict(result) == expected
 
-    def test_dag_info_schedule_list_single_assets(self):
+    def test_dag_info_schedule_list_single_assets(self) -> None:
         dag = DAG(
             dag_id="dag_id",
             start_date=datetime.datetime(2024, 6, 1),
@@ -3040,7 +3040,7 @@ class TestDagInfoAirflow3:
             expected["timetable"]["batch_asset_events"] = False
         assert dict(result) == expected
 
-    def test_dag_info_schedule_list_two_assets(self):
+    def test_dag_info_schedule_list_two_assets(self) -> None:
         dag = DAG(
             dag_id="dag_id",
             start_date=datetime.datetime(2024, 6, 1),
@@ -3077,7 +3077,7 @@ class TestDagInfoAirflow3:
             expected["timetable"]["batch_asset_events"] = True
         assert dict(result) == expected
 
-    def test_dag_info_schedule_assets_logical_condition(self):
+    def test_dag_info_schedule_assets_logical_condition(self) -> None:
         dag = DAG(
             dag_id="dag_id",
             start_date=datetime.datetime(2024, 6, 1),
@@ -3144,7 +3144,7 @@ class TestDagInfoAirflow3:
             expected["timetable"]["batch_asset_events"] = True
         assert dict(result) == expected
 
-    def test_dag_info_schedule_asset_or_time_schedule(self):
+    def test_dag_info_schedule_asset_or_time_schedule(self) -> None:
         from airflow.timetables.assets import AssetOrTimeSchedule
 
         dag = DAG(
@@ -3229,16 +3229,16 @@ class TestDagInfoAirflow3:
 class TestDagRunInfoDeadlines:
     """Tests for deadline state and alert definitions in DagRunInfo."""
 
-    def test_dagrun_no_deadlines_attribute(self):
+    def test_dagrun_no_deadlines_attribute(self) -> None:
         dagrun = MagicMock(spec=[])
         assert DagRunInfo.deadlines(dagrun) is None
 
-    def test_dagrun_empty_deadlines(self):
+    def test_dagrun_empty_deadlines(self) -> None:
         dagrun = MagicMock()
         dagrun.deadlines = []
         assert DagRunInfo.deadlines(dagrun) is None
 
-    def test_dagrun_with_deadline_and_alert(self):
+    def test_dagrun_with_deadline_and_alert(self) -> None:
         alert = MagicMock(spec=["name", "description", "reference", "interval", "callback_def"])
         alert.name = "SLA Alert"
         alert.description = "Must finish within 1 hour"
@@ -3268,7 +3268,7 @@ class TestDagRunInfoDeadlines:
             ],
         }
 
-    def test_dagrun_with_multiple_deadlines(self):
+    def test_dagrun_with_multiple_deadlines(self) -> None:
         alert1 = MagicMock(spec=["name", "description", "reference", "interval", "callback_def"])
         alert1.name = None
         alert1.description = None
@@ -3316,7 +3316,7 @@ class TestDagRunInfoDeadlines:
             ],
         }
 
-    def test_dagrun_deadline_alert_access_fails(self):
+    def test_dagrun_deadline_alert_access_fails(self) -> None:
         """When the alert relationship can't be loaded, execution details still appear."""
         deadline = MagicMock(spec=["deadline_time", "missed", "deadline_alert"])
         deadline.deadline_time = datetime.datetime(2025, 6, 1, 12, 0, 0, tzinfo=datetime.UTC)
@@ -3335,7 +3335,7 @@ class TestDagRunInfoDeadlines:
             ],
         }
 
-    def test_dagrun_deadline_none_alert_fields_excluded(self):
+    def test_dagrun_deadline_none_alert_fields_excluded(self) -> None:
         """None-valued alert fields are excluded from the output."""
         alert = MagicMock(spec=["name", "description", "reference", "interval", "callback_def"])
         alert.name = None
@@ -3367,14 +3367,14 @@ class TestDagRunInfoDeadlines:
         assert "description" not in result["alerts"][0]
         assert "callback_def" not in result["alerts"][0]
 
-    def test_dagrun_deadlines_property_raises(self):
+    def test_dagrun_deadlines_property_raises(self) -> None:
         """When accessing dagrun.deadlines itself raises, return None."""
         dagrun = MagicMock()
         type(dagrun).deadlines = PropertyMock(side_effect=Exception("Session closed"))
 
         assert DagRunInfo.deadlines(dagrun) is None
 
-    def test_dagrun_deadline_time_isoformat_raises(self):
+    def test_dagrun_deadline_time_isoformat_raises(self) -> None:
         """When deadline_time.isoformat() raises, that deadline is skipped."""
         bad_time = MagicMock()
         bad_time.isoformat.side_effect = AttributeError("not a datetime")
@@ -3389,7 +3389,7 @@ class TestDagRunInfoDeadlines:
 
         assert DagRunInfo.deadlines(dagrun) is None
 
-    def test_dagrun_bad_deadline_skipped_others_preserved(self):
+    def test_dagrun_bad_deadline_skipped_others_preserved(self) -> None:
         """A failing deadline is skipped; valid siblings still appear."""
         bad_deadline = MagicMock(spec=["deadline_time", "missed", "deadline_alert"])
         bad_time = MagicMock()
@@ -3415,7 +3415,7 @@ class TestDagRunInfoDeadlines:
             ],
         }
 
-    def test_dagrun_alert_attribute_access_raises(self):
+    def test_dagrun_alert_attribute_access_raises(self) -> None:
         """When reading an attribute on the alert object raises, execution details still appear."""
         alert = MagicMock(spec=["name", "description", "reference", "interval", "callback_def"])
         alert.name = "Good Name"
@@ -3442,7 +3442,7 @@ class TestDagRunInfoDeadlines:
 
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Airflow 3 test")
 @patch.object(DagRun, "dag_versions", new_callable=PropertyMock)
-def test_dagrun_info_af3(mocked_dag_versions):
+def test_dagrun_info_af3(mocked_dag_versions) -> None:
     from airflow.models.dag_version import DagVersion
     from airflow.utils.types import DagRunTriggeredByType
 
@@ -3520,7 +3520,7 @@ def test_dagrun_info_af3(mocked_dag_versions):
 
 
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Airflow 2 test")
-def test_dagrun_info_af2():
+def test_dagrun_info_af2() -> None:
     date = datetime.datetime(2024, 6, 1, tzinfo=datetime.UTC)
     dag = DAG(
         "dag_id",
@@ -3566,7 +3566,7 @@ def test_dagrun_info_af2():
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Airflow 3 test")
-def test_taskinstance_info_af3():
+def test_taskinstance_info_af3() -> None:
     from airflow.sdk.api.datamodels._generated import TaskInstance
     from airflow.sdk.execution_time.task_runner import RuntimeTaskInstance
 
@@ -3632,7 +3632,7 @@ def test_taskinstance_info_af3():
 
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Airflow 3 test")
 @pytest.mark.parametrize("rendered", ["country=PL", None])
-def test_stored_task_instance_info_has_only_a_rendered_map_index_label(rendered):
+def test_stored_task_instance_info_has_only_a_rendered_map_index_label(rendered) -> None:
     task_obj = PythonOperator(task_id="task_id", python_callable=lambda x: x)
     ti = TaskInstance(task=task_obj, run_id="task_instance_run_id", map_index=2, dag_version_id=uuid7())
     ti._rendered_map_index = rendered
@@ -3645,7 +3645,7 @@ def test_stored_task_instance_info_has_only_a_rendered_map_index_label(rendered)
 
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Airflow 2 test")
 @patch.object(TaskInstance, "log_url", "some_log_url")  # Depends on the host, hard to test exact value
-def test_taskinstance_info_af2():
+def test_taskinstance_info_af2() -> None:
     some_date = datetime.datetime(2024, 6, 1, tzinfo=datetime.UTC)
     task_obj = PythonOperator(task_id="task_id", python_callable=lambda x: x)
     ti = TaskInstance(
@@ -3684,7 +3684,7 @@ def test_taskinstance_info_af2():
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Airflow 3 test")
-def test_task_info_af3():
+def test_task_info_af3() -> None:
     class CustomOperator(PythonOperator):
         def __init__(self, *args, **kwargs):
             # Mock some specific attributes from different operators
@@ -3821,7 +3821,7 @@ def test_task_info_af3():
 
 
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Airflow 2 test")
-def test_task_info_af2():
+def test_task_info_af2() -> None:
     class CustomOperator(PythonOperator):
         def __init__(self, *args, **kwargs):
             # Mock some specific attributes from different operators
@@ -3960,7 +3960,7 @@ def test_task_info_af2():
     }
 
 
-def test_task_info_complete():
+def test_task_info_complete() -> None:
     task_0 = BashOperator(task_id="task_0", bash_command="exit 0;")
     result = TaskInfoComplete(task_0)
     assert "'bash_command': 'exit 0;'" in str(result)
@@ -3968,13 +3968,13 @@ def test_task_info_complete():
 
 
 @patch("airflow.providers.openlineage.utils.utils.get_fully_qualified_class_name")
-def test_get_operator_provider_version_exception_handling(mock_class_name):
+def test_get_operator_provider_version_exception_handling(mock_class_name) -> None:
     mock_class_name.side_effect = Exception("Test exception")
     operator = MagicMock()
     assert get_operator_provider_version(operator) is None
 
 
-def test_get_operator_provider_version_for_core_operator():
+def test_get_operator_provider_version_for_core_operator() -> None:
     """Test that get_operator_provider_version returns None for core operators."""
     operator = BaseOperator(task_id="test_task")
     result = get_operator_provider_version(operator)
@@ -3982,7 +3982,7 @@ def test_get_operator_provider_version_for_core_operator():
 
 
 @patch("airflow.providers_manager.ProvidersManager")
-def test_get_operator_provider_version_for_provider_operator(mock_providers_manager):
+def test_get_operator_provider_version_for_provider_operator(mock_providers_manager) -> None:
     """Test that get_operator_provider_version returns version for provider operators."""
     # Mock ProvidersManager
     mock_manager_instance = MagicMock()
@@ -4002,7 +4002,7 @@ def test_get_operator_provider_version_for_provider_operator(mock_providers_mana
 
 
 @patch("airflow.providers_manager.ProvidersManager")
-def test_get_operator_provider_version_provider_not_found(mock_providers_manager):
+def test_get_operator_provider_version_provider_not_found(mock_providers_manager) -> None:
     """Test that get_operator_provider_version returns None when provider is not found."""
     # Mock ProvidersManager with no matching provider
     mock_manager_instance = MagicMock()
@@ -4017,7 +4017,7 @@ def test_get_operator_provider_version_provider_not_found(mock_providers_manager
     assert result is None
 
 
-def test_get_operator_provider_version_for_custom_operator():
+def test_get_operator_provider_version_for_custom_operator() -> None:
     """Test that get_operator_provider_version returns None for custom operators."""
 
     # Create a custom operator that doesn't belong to any provider
@@ -4031,7 +4031,7 @@ def test_get_operator_provider_version_for_custom_operator():
 
 
 @patch("airflow.providers_manager.ProvidersManager")
-def test_get_operator_provider_version_for_mapped_operator(mock_providers_manager):
+def test_get_operator_provider_version_for_mapped_operator(mock_providers_manager) -> None:
     """Test that get_operator_provider_version works with mapped operators."""
     # Mock ProvidersManager
     mock_manager_instance = MagicMock()
@@ -4051,7 +4051,7 @@ def test_get_operator_provider_version_for_mapped_operator(mock_providers_manage
 
 class TestGetAirflowStateRunFacet:
     @pytest.mark.db_test
-    def test_task_with_timestamps_defined(self, dag_maker):
+    def test_task_with_timestamps_defined(self, dag_maker) -> None:
         """Test task instance with defined start_date and end_date."""
         with dag_maker(dag_id="test_dag"):
             BaseOperator(task_id="test_task")
@@ -4082,7 +4082,7 @@ class TestGetAirflowStateRunFacet:
         assert result["airflowState"].tasksDuration["test_task"] == 150.0
 
     @pytest.mark.db_test
-    def test_task_with_none_timestamps_fallback_to_zero(self, dag_maker):
+    def test_task_with_none_timestamps_fallback_to_zero(self, dag_maker) -> None:
         """Test task with None timestamps falls back to 0.0."""
         with dag_maker(dag_id="test_dag"):
             BaseOperator(task_id="terminated_task")
@@ -4114,7 +4114,7 @@ class TestGetAirflowStateRunFacet:
         "airflow.providers.openlineage.utils.utils.DagRun.fetch_task_instances",
         side_effect=Exception("db hiccup"),
     )
-    def test_db_failure_returns_empty_facet(self, _mock_fetch):
+    def test_db_failure_returns_empty_facet(self, _mock_fetch) -> None:
         """A DB error in the pool worker should drop only the facet, not the whole event."""
         result = get_airflow_state_run_facet(
             dag_id="test_dag",
@@ -4126,7 +4126,7 @@ class TestGetAirflowStateRunFacet:
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Airflow 3 specific test")
-def test_is_dag_run_asset_triggered_af3():
+def test_is_dag_run_asset_triggered_af3() -> None:
     """Test is_dag_run_asset_triggered for Airflow 3."""
     from airflow.models.dagrun import DagRunTriggeredByType
 
@@ -4139,7 +4139,7 @@ def test_is_dag_run_asset_triggered_af3():
 
 
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Airflow 2 specific test")
-def test_is_dag_run_asset_triggered_af2():
+def test_is_dag_run_asset_triggered_af2() -> None:
     """Test is_dag_run_asset_triggered for Airflow 2."""
     from airflow.models.dagrun import DagRunType
 
@@ -4151,7 +4151,7 @@ def test_is_dag_run_asset_triggered_af2():
     assert is_dag_run_asset_triggered(dag_run) is False
 
 
-def test_build_task_instance_ol_run_id():
+def test_build_task_instance_ol_run_id() -> None:
     """Test deterministic UUID generation for task instance."""
     logical_date = datetime.datetime(2024, 1, 1, 12, 0, 0, tzinfo=datetime.UTC)
     run_id = build_task_instance_ol_run_id(
@@ -4185,7 +4185,7 @@ def test_build_task_instance_ol_run_id():
     assert run_id != run_id3
 
 
-def test_build_dag_run_ol_run_id():
+def test_build_dag_run_ol_run_id() -> None:
     """Test deterministic UUID generation for DAG run."""
     logical_date = datetime.datetime(2024, 1, 1, 12, 0, 0, tzinfo=datetime.UTC)
     run_id = build_dag_run_ol_run_id(
@@ -4212,7 +4212,7 @@ def test_build_dag_run_ol_run_id():
     assert run_id != run_id3
 
 
-def test_validate_uuid_valid():
+def test_validate_uuid_valid() -> None:
     """Test validation of valid UUID strings."""
     valid_uuids = [
         "550e8400-e29b-41d4-a716-446655440000",
@@ -4223,7 +4223,7 @@ def test_validate_uuid_valid():
         assert is_valid_uuid(uuid_str) is True
 
 
-def test_validate_uuid_invalid():
+def test_validate_uuid_invalid() -> None:
     """Test validation of invalid UUID strings."""
     invalid_uuids = [
         "not-a-uuid",
@@ -4241,7 +4241,7 @@ def test_validate_uuid_invalid():
 @pytest.mark.db_test
 @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="Region projection requires Airflow 3.4")
 @pytest.mark.parametrize("mapped", [False, True])
-def test_orm_lineage_facets_project_public_index(dag_maker, session, mapped):
+def test_orm_lineage_facets_project_public_index(dag_maker, session, mapped) -> None:
     with dag_maker(serialized=True):
         if mapped:
             PythonOperator.partial(task_id="work", python_callable=list).expand(op_kwargs=[{}, {}, {}])
@@ -4282,7 +4282,7 @@ def test_orm_lineage_facets_project_public_index(dag_maker, session, mapped):
         pytest.param(False, True, id="in_the_loop_of_the_pinned_version"),
     ],
 )
-def test_task_instance_run_id_is_the_attempt_uuid_only_inside_a_loop(in_loop, has_loop_context):
+def test_task_instance_run_id_is_the_attempt_uuid_only_inside_a_loop(in_loop, has_loop_context) -> None:
     with DAG("run_id_dag") as dag:
         _add_loop(in_loop=in_loop)
     ti = SimpleNamespace(
@@ -4309,7 +4309,7 @@ def test_task_instance_run_id_is_the_attempt_uuid_only_inside_a_loop(in_loop, ha
     assert get_task_instance_map_index(ti) == -1
 
 
-def test_task_instance_run_id_uses_the_map_index_of_the_given_position():
+def test_task_instance_run_id_uses_the_map_index_of_the_given_position() -> None:
     ti = SimpleNamespace(id=uuid4(), dag_id="dag", task_id="task", try_number=2)
     logical_date = timezone.datetime(2024, 1, 1)
 
@@ -4323,7 +4323,7 @@ def test_task_instance_run_id_uses_the_map_index_of_the_given_position():
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="Loop iteration requires Airflow 3.4")
-def test_runtime_task_instance_position_without_its_loop_context_has_no_iteration():
+def test_runtime_task_instance_position_without_its_loop_context_has_no_iteration() -> None:
     with DAG("position_dag") as dag:
         _add_loop()
     ti = SimpleNamespace(
@@ -4334,7 +4334,7 @@ def test_runtime_task_instance_position_without_its_loop_context_has_no_iteratio
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="Loop iteration requires Airflow 3.4")
-def test_runtime_task_instance_position_reads_its_loop_and_expansion_from_the_task_instance():
+def test_runtime_task_instance_position_reads_its_loop_and_expansion_from_the_task_instance() -> None:
     with DAG("position_dag") as dag:
         _add_loop(mapped=True)
     loop_region_id, forked_from_region_id = uuid4(), uuid4()
@@ -4397,7 +4397,7 @@ def test_stored_task_instance_holding_another_dag_version_is_placed_from_its_reg
 @pytest.mark.db_test
 @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="Loop iteration requires Airflow 3.4")
 @pytest.mark.parametrize("task_id", ["body.plain", "body.inner.mapped"])
-def test_stored_and_runtime_task_instances_identify_an_execution_alike(dag_maker, session, task_id):
+def test_stored_and_runtime_task_instances_identify_an_execution_alike(dag_maker, session, task_id) -> None:
     """
     The scheduler's events about a stored task instance must agree with the worker's about it.
 
@@ -4472,7 +4472,7 @@ def test_stored_and_runtime_task_instances_identify_an_execution_alike(dag_maker
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="Loops require Airflow 3.4")
-def test_task_in_a_task_group_of_unknown_type_is_assumed_in_a_loop():
+def test_task_in_a_task_group_of_unknown_type_is_assumed_in_a_loop() -> None:
     task = SimpleNamespace(task_id="work", task_group=SimpleNamespace(group_id="unknown"))
     ti = SimpleNamespace(id=uuid4(), region_id=uuid4(), map_index=-1, task=task)
 
@@ -4482,7 +4482,7 @@ def test_task_in_a_task_group_of_unknown_type_is_assumed_in_a_loop():
 @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="Loop iteration requires Airflow 3.4")
 @pytest.mark.parametrize("mapped", [False, True])
 @pytest.mark.parametrize("in_loop", [False, True])
-def test_runtime_task_instance_info_has_loop_only_inside_a_loop(in_loop, mapped):
+def test_runtime_task_instance_info_has_loop_only_inside_a_loop(in_loop, mapped) -> None:
     with DAG("loop_index_dag") as dag:
         _add_loop(mapped=mapped, in_loop=in_loop)
     ti = SimpleNamespace(
@@ -4563,7 +4563,7 @@ def test_task_info_has_the_loop_around_the_task(nested):
         pytest.param(False, 3, {"stop": False}, True, id="until_false_at_last"),
     ],
 )
-def test_task_instance_info_has_the_decision_of_a_loop_gate(until, loop_index, expected, runs_out):
+def test_task_instance_info_has_the_decision_of_a_loop_gate(until, loop_index, expected, runs_out) -> None:
     class GateTaskInstance(SimpleNamespace):
         loop_decision = RuntimeTaskInstance.loop_decision
 
@@ -4587,7 +4587,7 @@ def test_task_instance_info_has_the_decision_of_a_loop_gate(until, loop_index, e
     assert info["loop"]["decision"] == expected
 
 
-def test_task_instance_info_has_no_loop_decision_for_other_tasks():
+def test_task_instance_info_has_no_loop_decision_for_other_tasks() -> None:
     ti = SimpleNamespace(id=uuid7(), map_index=-1)
 
     info = dict(TaskInstanceInfo(ti, position=TaskInstancePosition(in_loop=False, map_index=-1)))
@@ -4598,7 +4598,7 @@ def test_task_instance_info_has_no_loop_decision_for_other_tasks():
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Attempt UUIDs require Airflow 3")
 @pytest.mark.parametrize("stored", [False, True])
 @pytest.mark.parametrize("in_region", [False, True])
-def test_task_instance_info_has_attempt_id_and_region_only_in_a_region(stored, in_region):
+def test_task_instance_info_has_attempt_id_and_region_only_in_a_region(stored, in_region) -> None:
     region_id = uuid4() if in_region else UUID(int=0)
     if stored:
         ti = TaskInstance(task=MagicMock(), run_id="run_id", dag_version_id=uuid7())
@@ -4618,7 +4618,7 @@ def test_task_instance_info_has_attempt_id_and_region_only_in_a_region(stored, i
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="Loop iteration requires Airflow 3.4")
-def test_stored_task_instance_in_loop_has_its_iteration():
+def test_stored_task_instance_in_loop_has_its_iteration() -> None:
     with DAG("stored_loop_dag") as dag:
         _add_loop()
     ti = TaskInstance(task=dag.get_task("body.work"), dag_version_id=uuid7())
@@ -4631,7 +4631,7 @@ def test_stored_task_instance_in_loop_has_its_iteration():
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="Region identity requires Airflow 3.4")
-def test_task_instance_info_of_stored_instance_without_task_does_not_raise():
+def test_task_instance_info_of_stored_instance_without_task_does_not_raise() -> None:
     ti = TaskInstance(task=MagicMock(), run_id="run_id", dag_version_id=uuid7())
     ti.dag_id = "dag_id"
     ti.task_id = "task_id"
@@ -4654,7 +4654,7 @@ def _get_info_json_encodable_subclasses(cls: type[InfoJsonEncodable] = InfoJsonE
 
 
 @pytest.mark.db_test
-def test_info_json_encodables_of_stored_objects_pickle_to_their_items_only(dag_maker):
+def test_info_json_encodables_of_stored_objects_pickle_to_their_items_only(dag_maker) -> None:
     """
     The scheduler and API server send facets to a process pool, while what they are built from may not pickle.
 
@@ -4716,7 +4716,7 @@ def test_task_info_complete_of_stored_mapped_task_leaves_out_its_expand_input(da
         assert not {"expand_input", "op_kwargs_expand_input"} & TaskInfoComplete(dag.get_task(task_id)).keys()
 
 
-def test_task_info_complete_keeps_only_json_native_values_of_operator_attributes():
+def test_task_info_complete_keeps_only_json_native_values_of_operator_attributes() -> None:
     operator = BashOperator(task_id="t", bash_command="echo 1")
     operator.custom = {"when": datetime.datetime(2026, 1, 2), "lock": threading.Lock()}
 
@@ -4726,7 +4726,7 @@ def test_task_info_complete_keeps_only_json_native_values_of_operator_attributes
     pickle.dumps(info)
 
 
-def test_task_instance_info_uses_the_position_it_is_given():
+def test_task_instance_info_uses_the_position_it_is_given() -> None:
     # The task instance's own loop and expansion differ, so the info can only match the given position
     ti = SimpleNamespace(
         id=uuid4(),
@@ -4760,7 +4760,7 @@ def test_task_instance_info_uses_the_position_it_is_given():
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="Loops require Airflow 3.4")
-def test_task_group_info_has_no_loop_attributes():
+def test_task_group_info_has_no_loop_attributes() -> None:
     with DAG("loop_group_dag"):
         loop = _add_loop()
         with TaskGroup("plain") as plain_group:
@@ -4826,7 +4826,7 @@ def test_stored_regional_instance_without_its_task_is_placed_from_its_region(dag
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="Region identity requires Airflow 3.4")
-def test_placing_stored_instances_without_a_session_only_refuses_those_needing_their_region():
+def test_placing_stored_instances_without_a_session_only_refuses_those_needing_their_region() -> None:
     placed = TaskInstance(task=MagicMock(), dag_version_id=uuid7())
     placed.region_id = UUID(int=0)
     placed.region_index = -1
@@ -4847,7 +4847,7 @@ class TestExtractOlInfoFromAssetEvent:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="Region attribution requires Airflow3.4")
     @pytest.mark.parametrize("in_loop", [False, True])
-    def test_regional_source_run_identity_follows_its_placement(self, in_loop):
+    def test_regional_source_run_identity_follows_its_placement(self, in_loop) -> None:
         logical_date = datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC)
         ti = SimpleNamespace(
             id=uuid4(),
@@ -4879,7 +4879,7 @@ class TestExtractOlInfoFromAssetEvent:
         assert result == {"job_name": "source.task", "job_namespace": namespace(), "run_id": expected_run_id}
 
     @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="Region attribution requires Airflow3.4")
-    def test_regional_source_without_its_task_or_placement_is_refused(self):
+    def test_regional_source_without_its_task_or_placement_is_refused(self) -> None:
         ti = SimpleNamespace(id=uuid4(), dag_id="source", task_id="task", region_id=uuid4(), region_index=3)
         event = SimpleNamespace(source_task_instance=ti, source_dag_run=None)
 
@@ -4888,7 +4888,7 @@ class TestExtractOlInfoFromAssetEvent:
 
     @pytest.mark.db_test
     @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="Region attribution requires Airflow3.4")
-    def test_stored_regional_asset_sources_are_placed_with_one_region_query(self, dag_maker, session):
+    def test_stored_regional_asset_sources_are_placed_with_one_region_query(self, dag_maker, session) -> None:
         with dag_maker():
             EmptyOperator(task_id="work")
         run = dag_maker.create_dagrun()
@@ -4953,7 +4953,7 @@ class TestExtractOlInfoFromAssetEvent:
         }
         assert all(len(item["asset_events"]) == 10 for item in dependencies)
 
-    def test_extract_ol_info_from_task_instance(self):
+    def test_extract_ol_info_from_task_instance(self) -> None:
         """Test extraction from TaskInstance (priority 1)."""
         logical_date = datetime.datetime(2024, 1, 1, 12, 0, 0, tzinfo=datetime.UTC)
 
@@ -4994,7 +4994,7 @@ class TestExtractOlInfoFromAssetEvent:
             "run_id": expected_run_id,
         }
 
-    def test_extract_ol_info_from_task_instance_no_logical_date(self):
+    def test_extract_ol_info_from_task_instance_no_logical_date(self) -> None:
         """Test extraction from TaskInstance without logical_date."""
         # Mock TaskInstance
         ti = MagicMock()
@@ -5027,7 +5027,7 @@ class TestExtractOlInfoFromAssetEvent:
         }
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Airflow 3 specific test")
-    def test_extract_ol_info_from_task_instance_run_after_fallback(self):
+    def test_extract_ol_info_from_task_instance_run_after_fallback(self) -> None:
         """Test extraction from TaskInstance with run_after fallback (AF3)."""
         run_after = datetime.datetime(2024, 1, 1, 12, 0, 0, tzinfo=datetime.UTC)
 
@@ -5069,7 +5069,7 @@ class TestExtractOlInfoFromAssetEvent:
             "run_id": expected_run_id,
         }
 
-    def test_extract_ol_info_from_source_fields(self):
+    def test_extract_ol_info_from_source_fields(self) -> None:
         """Test extraction from AssetEvent source fields (priority 2)."""
         # Mock AssetEvent without TaskInstance
         asset_event = MagicMock()
@@ -5087,7 +5087,7 @@ class TestExtractOlInfoFromAssetEvent:
             "job_namespace": namespace(),
         }
 
-    def test_extract_ol_info_from_extra(self):
+    def test_extract_ol_info_from_extra(self) -> None:
         """Test extraction from asset_event.extra (priority 3)."""
         # Mock AssetEvent
         asset_event = MagicMock()
@@ -5111,7 +5111,7 @@ class TestExtractOlInfoFromAssetEvent:
             "run_id": "550e8400-e29b-41d4-a716-446655440000",
         }
 
-    def test_extract_ol_info_from_extra_no_run_id(self):
+    def test_extract_ol_info_from_extra_no_run_id(self) -> None:
         """Test extraction from asset_event.extra without run_id."""
         # Mock AssetEvent
         asset_event = MagicMock()
@@ -5133,7 +5133,7 @@ class TestExtractOlInfoFromAssetEvent:
             "job_namespace": "extra_namespace",
         }
 
-    def test_extract_ol_info_from_extra_no_job_name(self):
+    def test_extract_ol_info_from_extra_no_job_name(self) -> None:
         """Test extraction from asset_event.extra without job_name."""
         # Mock AssetEvent
         asset_event = MagicMock()
@@ -5152,7 +5152,7 @@ class TestExtractOlInfoFromAssetEvent:
 
         assert result is None
 
-    def test_extract_ol_info_insufficient_info(self):
+    def test_extract_ol_info_insufficient_info(self) -> None:
         """Test extraction when no information is available."""
         # Mock AssetEvent with no information
         asset_event = MagicMock()
@@ -5170,14 +5170,14 @@ class TestExtractOlInfoFromAssetEvent:
 class TestGetOlJobDependenciesFromAssetEvents:
     """Tests for _get_ol_job_dependencies_from_asset_events function."""
 
-    def test_get_ol_job_dependencies_no_events(self):
+    def test_get_ol_job_dependencies_no_events(self) -> None:
         """Test when no events are provided."""
         result = _get_ol_job_dependencies_from_asset_events([])
 
         assert result == []
 
     @patch("airflow.providers.openlineage.utils.utils._extract_ol_info_from_asset_event")
-    def test_get_ol_job_dependencies_with_events(self, mock_extract):
+    def test_get_ol_job_dependencies_with_events(self, mock_extract) -> None:
         """Test extraction and deduplication of asset events."""
         # Mock asset events
         asset_event1 = MagicMock()
@@ -5250,7 +5250,7 @@ class TestGetOlJobDependenciesFromAssetEvents:
         ]
 
     @patch("airflow.providers.openlineage.utils.utils._extract_ol_info_from_asset_event")
-    def test_get_ol_job_dependencies_deduplication(self, mock_extract):
+    def test_get_ol_job_dependencies_deduplication(self, mock_extract) -> None:
         """Test deduplication of duplicate asset events."""
         # Mock asset events
         asset_event1 = MagicMock()
@@ -5309,7 +5309,7 @@ class TestGetOlJobDependenciesFromAssetEvents:
         ]
 
     @patch("airflow.providers.openlineage.utils.utils._extract_ol_info_from_asset_event")
-    def test_get_ol_job_dependencies_insufficient_info(self, mock_extract):
+    def test_get_ol_job_dependencies_insufficient_info(self, mock_extract) -> None:
         """Test handling when extraction returns None."""
         # Mock asset event
         asset_event = MagicMock()
@@ -5333,7 +5333,7 @@ class TestGetDagJobDependencyFacet:
     """
 
     @patch("airflow.providers.openlineage.utils.utils._get_eagerly_loaded_dagrun_consumed_asset_events")
-    def test_get_dag_job_dependency_facet_no_events(self, mock_get_events):
+    def test_get_dag_job_dependency_facet_no_events(self, mock_get_events) -> None:
         """Test when no asset events are found."""
         mock_get_events.return_value = []
 
@@ -5343,7 +5343,7 @@ class TestGetDagJobDependencyFacet:
         mock_get_events.assert_called_once_with("test_dag", "test_run_id")
 
     @patch("airflow.providers.openlineage.utils.utils._get_eagerly_loaded_dagrun_consumed_asset_events")
-    def test_get_dag_job_dependency_facet_exception_handling(self, mock_get_events):
+    def test_get_dag_job_dependency_facet_exception_handling(self, mock_get_events) -> None:
         """Test exception handling in get_dag_job_dependency_facet."""
         mock_get_events.side_effect = Exception("Database error")
 
@@ -5352,7 +5352,7 @@ class TestGetDagJobDependencyFacet:
         assert result == {}
 
     @patch("airflow.providers.openlineage.utils.utils._get_eagerly_loaded_dagrun_consumed_asset_events")
-    def test_get_dag_job_dependency_facet_insufficient_info_skipped(self, mock_get_events):
+    def test_get_dag_job_dependency_facet_insufficient_info_skipped(self, mock_get_events) -> None:
         """Test that events with insufficient info are skipped."""
         # Create an event with no usable information
         asset_event = MagicMock()
@@ -5375,7 +5375,7 @@ class TestGetDagJobDependencyFacet:
         assert result == {}
 
     @patch("airflow.providers.openlineage.utils.utils._get_eagerly_loaded_dagrun_consumed_asset_events")
-    def test_get_dag_job_dependency_facet_with_events(self, mock_get_events):
+    def test_get_dag_job_dependency_facet_with_events(self, mock_get_events) -> None:
         """Test facet generation with asset events - tests full flow."""
         logical_date = datetime.datetime(2024, 1, 1, 12, 0, 0, tzinfo=datetime.UTC)
 
@@ -5471,7 +5471,7 @@ class TestGetDagJobDependencyFacet:
         ]
 
     @patch("airflow.providers.openlineage.utils.utils._get_eagerly_loaded_dagrun_consumed_asset_events")
-    def test_get_dag_job_dependency_facet_deduplication(self, mock_get_events):
+    def test_get_dag_job_dependency_facet_deduplication(self, mock_get_events) -> None:
         """Test that duplicate asset events from same job/run are deduplicated."""
         logical_date = datetime.datetime(2024, 1, 1, 12, 0, 0, tzinfo=datetime.UTC)
 
@@ -5559,7 +5559,7 @@ class TestGetDagJobDependencyFacet:
         ]
 
 
-def test_get_dag_run_dag_and_task_from_ti_af3():
+def test_get_dag_run_dag_and_task_from_ti_af3() -> None:
     ti = MagicMock()
     ti.get_template_context.return_value = {
         "dag_run": mock.sentinel.dr,
@@ -5574,7 +5574,7 @@ def test_get_dag_run_dag_and_task_from_ti_af3():
         )
 
 
-def test_get_dag_run_dag_and_task_from_ti_af2():
+def test_get_dag_run_dag_and_task_from_ti_af2() -> None:
     ti = MagicMock()
     ti.dag_run = mock.sentinel.dr
     ti.task = MagicMock(dag=mock.sentinel.dag)
@@ -5623,7 +5623,7 @@ def test_build_task_event_run_facets_composes_all_sections(
 @patch(f"{_UTILS}.get_airflow_run_facet", return_value={})
 @patch(f"{_UTILS}.get_task_parent_run_facet", return_value={})
 @patch(f"{_UTILS}.get_user_provided_run_facets", return_value={})
-def test_build_task_event_run_facets_omits_nominal_time_when_missing(*_):
+def test_build_task_event_run_facets_omits_nominal_time_when_missing(*_) -> None:
     dag_run = MagicMock(conf={}, data_interval_start=None, data_interval_end=None)
     facets = build_task_event_run_facets(
         task_instance=MagicMock(),
@@ -5642,7 +5642,7 @@ def test_build_task_event_run_facets_omits_nominal_time_when_missing(*_):
 @patch(f"{_UTILS}.get_airflow_run_facet", return_value={})
 @patch(f"{_UTILS}.get_task_parent_run_facet", return_value={"parent": "internal"})
 @patch(f"{_UTILS}.get_user_provided_run_facets", return_value={})
-def test_build_task_event_run_facets_internals_win_over_additional(*_):
+def test_build_task_event_run_facets_internals_win_over_additional(*_) -> None:
     facets = build_task_event_run_facets(
         task_instance=MagicMock(),
         dag_run=MagicMock(conf={}, data_interval_start=None),
@@ -5669,7 +5669,7 @@ def _job_dag(**kw):
     return MagicMock(**defaults)
 
 
-def test_build_task_event_job_facets_prefers_task_doc_over_dag_doc():
+def test_build_task_event_job_facets_prefers_task_doc_over_dag_doc() -> None:
     facets = build_task_event_job_facets(
         task=_job_task(doc_md="task-doc"),
         dag=_job_dag(doc_md="dag-doc"),
@@ -5678,7 +5678,7 @@ def test_build_task_event_job_facets_prefers_task_doc_over_dag_doc():
     assert facets["documentation"].contentType == "text/markdown"
 
 
-def test_build_task_event_job_facets_owner_falls_back_to_dag_for_default_task_owner():
+def test_build_task_event_job_facets_owner_falls_back_to_dag_for_default_task_owner() -> None:
     facets = build_task_event_job_facets(
         task=_job_task(owner="airflow"),
         dag=_job_dag(owner="dag_owner"),
@@ -5686,7 +5686,7 @@ def test_build_task_event_job_facets_owner_falls_back_to_dag_for_default_task_ow
     assert {o.name for o in facets["ownership"].owners} == {"dag_owner"}
 
 
-def test_build_task_event_job_facets_tags_sorted_from_dag():
+def test_build_task_event_job_facets_tags_sorted_from_dag() -> None:
     facets = build_task_event_job_facets(
         task=_job_task(owner="airflow"),
         dag=_job_dag(owner="", tags=["b", "a"]),
@@ -5694,7 +5694,7 @@ def test_build_task_event_job_facets_tags_sorted_from_dag():
     assert [t.key for t in facets["tags"].tags] == ["a", "b"]
 
 
-def test_build_task_event_job_facets_minimal_when_nothing_set():
+def test_build_task_event_job_facets_minimal_when_nothing_set() -> None:
     # task.owner=="airflow" triggers dag fallback; dag.owner empty -> no ownership facet
     facets = build_task_event_job_facets(
         task=_job_task(owner="airflow"),
@@ -5704,7 +5704,7 @@ def test_build_task_event_job_facets_minimal_when_nothing_set():
     assert facets["jobType"].jobType == "TASK"
 
 
-def test_build_task_event_job_facets_internals_win_over_additional():
+def test_build_task_event_job_facets_internals_win_over_additional() -> None:
     facets = build_task_event_job_facets(
         task=_job_task(),
         dag=_job_dag(),
@@ -5718,7 +5718,7 @@ def test_build_task_event_job_facets_internals_win_over_additional():
 class TestInfoJsonEncodableExtendFields:
     """Exercise the ``_extend_fields`` subclass hook on ``InfoJsonEncodable``."""
 
-    def test_base_hook_is_noop(self):
+    def test_base_hook_is_noop(self) -> None:
         """Base class hook does nothing, so a plain subclass round-trips only obj fields."""
 
         class _Obj:
@@ -5731,7 +5731,7 @@ class TestInfoJsonEncodableExtendFields:
 
         assert dict(_PlainInfo(_Obj())) == {"a": 1, "b": 2}
 
-    def test_hook_can_add_fields_from_init_args(self):
+    def test_hook_can_add_fields_from_init_args(self) -> None:
         """Values passed into __init__ can be registered and surface in the final dict."""
 
         class _Obj:
@@ -5751,7 +5751,7 @@ class TestInfoJsonEncodableExtendFields:
 
         assert dict(_WithExtra(_Obj(), tag="hello")) == {"a": 1, "tag": "hello"}
 
-    def test_hook_runs_after_include_cast_rename(self):
+    def test_hook_runs_after_include_cast_rename(self) -> None:
         """The hook sees fields already set by casts/renames/includes."""
 
         class _Obj:
@@ -5773,7 +5773,7 @@ class TestInfoJsonEncodableExtendFields:
         assert dict(_Tracked(_Obj())) == {"existing": "base", "derived": "wrapped:base"}
         assert seen == {"existing_visible": True, "existing_value": "base"}
 
-    def test_hook_fields_get_basic_type_cast(self):
+    def test_hook_fields_get_basic_type_cast(self) -> None:
         """Values registered in _extend_fields still run through _cast_basic_types."""
 
         class _Obj:
@@ -5787,7 +5787,7 @@ class TestInfoJsonEncodableExtendFields:
         # _cast_basic_types turns list into a repr string.
         assert dict(_WithList(_Obj())) == {"items": "[1, 2, 3]"}
 
-    def test_instance_attrs_not_in_fields_are_not_serialized(self):
+    def test_instance_attrs_not_in_fields_are_not_serialized(self) -> None:
         """Attributes set on self but not appended to _fields must NOT show up in the dict."""
 
         class _Obj:
@@ -5811,7 +5811,7 @@ class TestInfoJsonEncodableExtendFields:
 class TestAssetInfo:
     """Output-shape tests for the consolidated ``AssetInfo`` encoder."""
 
-    def test_default_static_asset(self):
+    def test_default_static_asset(self) -> None:
         asset = Asset(uri="s3://bucket/static.txt", extra={"row_count": 5})
         assert dict(AssetInfo(asset)) == {
             "uri": "s3://bucket/static.txt",
@@ -5819,7 +5819,7 @@ class TestAssetInfo:
             "type": "asset",
         }
 
-    def test_dynamic_asset_event(self):
+    def test_dynamic_asset_event(self) -> None:
         asset = Asset(uri="s3://bucket/dyn.txt", extra={"row_count": 1})
         assert dict(AssetInfo(asset, asset_type="asset_event")) == {
             "uri": "s3://bucket/dyn.txt",
@@ -5827,7 +5827,7 @@ class TestAssetInfo:
             "type": "asset_event",
         }
 
-    def test_alias_resolved_asset_carries_source_alias(self):
+    def test_alias_resolved_asset_carries_source_alias(self) -> None:
         asset = Asset(uri="s3://bucket/aliased.txt", extra={"k": "v"})
         result = AssetInfo(asset, asset_type="asset_event_from_alias", source_alias="my-alias")
         assert dict(result) == {
@@ -5837,7 +5837,7 @@ class TestAssetInfo:
             "source_alias": "my-alias",
         }
 
-    def test_source_alias_omitted_when_none(self):
+    def test_source_alias_omitted_when_none(self) -> None:
         """``source_alias`` is only registered when actually supplied."""
         asset = Asset(uri="s3://bucket/x.txt", extra={})
         result = dict(AssetInfo(asset, asset_type="asset_event"))
@@ -5888,7 +5888,7 @@ class TestGetRuntimeOutletAssets:
         ti.get_template_context = MagicMock(return_value=ctx)
         return ti, _FakeRuntimeTI
 
-    def test_returns_empty_on_non_runtime_task_instance(self):
+    def test_returns_empty_on_non_runtime_task_instance(self) -> None:
         """Scheduler / API-server TaskInstance must short-circuit to []."""
         from airflow.models.taskinstance import TaskInstance as DBTaskInstance
 
@@ -5896,12 +5896,12 @@ class TestGetRuntimeOutletAssets:
         # Don't spec on RuntimeTaskInstance — this simulates the scheduler path.
         assert get_runtime_outlet_assets(db_ti) == []
 
-    def test_returns_empty_on_af2(self):
+    def test_returns_empty_on_af2(self) -> None:
         """When the version gate is off the function must bail before any imports."""
         with mock.patch("airflow.providers.openlineage.utils.utils.AIRFLOW_V_3_0_PLUS", False):
             assert get_runtime_outlet_assets(MagicMock()) == []
 
-    def test_returns_empty_when_outlet_events_missing_from_context(self):
+    def test_returns_empty_when_outlet_events_missing_from_context(self) -> None:
         ti, fake_cls = self._make_runtime_ti(outlet_events=None)
         with mock.patch(
             "airflow.sdk.execution_time.task_runner.RuntimeTaskInstance",
@@ -5913,7 +5913,7 @@ class TestGetRuntimeOutletAssets:
         not _ALIAS_EVENT_HAS_DEST_ASSET_EXTRA,
         reason="AssetAliasEvent.dest_asset_extra is only available on Airflow 3.1.4+ / 3.2+.",
     )
-    def test_collects_asset_alias_resolutions(self):
+    def test_collects_asset_alias_resolutions(self) -> None:
         """``outlet_events[AssetAlias].add(asset, ...)`` → ``(Asset, alias)`` pairs."""
         from airflow.providers.common.compat.assets import AssetAlias
         from airflow.sdk.definitions.asset import AssetAliasEvent, AssetUniqueKey
@@ -5946,7 +5946,7 @@ class TestGetRuntimeOutletAssets:
         not _ALIAS_EVENT_HAS_DEST_ASSET_EXTRA,
         reason="AssetAliasEvent.dest_asset_extra is only available on Airflow 3.1.4+ / 3.2+.",
     )
-    def test_per_event_extra_overrides_dest_asset_extra(self):
+    def test_per_event_extra_overrides_dest_asset_extra(self) -> None:
         """When both extras define the same key, per-event wins (merge order)."""
         from airflow.providers.common.compat.assets import AssetAlias
         from airflow.sdk.definitions.asset import AssetAliasEvent, AssetUniqueKey
@@ -5969,7 +5969,7 @@ class TestGetRuntimeOutletAssets:
             result = get_runtime_outlet_assets(ti)
         assert result[0][0].extra == {"k": "from-event"}
 
-    def test_collects_dynamic_asset_event(self):
+    def test_collects_dynamic_asset_event(self) -> None:
         """``outlet_events[Asset].extra = {...}`` → ``(Asset, None)`` pair."""
         asset_key = Asset(uri="s3://bucket/dyn.txt")
         accessor = MagicMock()
@@ -5990,7 +5990,7 @@ class TestGetRuntimeOutletAssets:
         assert asset.uri == "s3://bucket/dyn.txt"
         assert asset.extra == {"row_count": 42}
 
-    def test_skips_asset_keys_without_extra(self):
+    def test_skips_asset_keys_without_extra(self) -> None:
         """Static outlets with no runtime-emitted extra must not appear as dynamic events."""
         asset_key = Asset(uri="s3://bucket/static.txt")
         accessor = MagicMock()
@@ -6004,7 +6004,7 @@ class TestGetRuntimeOutletAssets:
         ):
             assert get_runtime_outlet_assets(ti) == []
 
-    def test_static_asset_extra_does_not_leak_into_runtime_events(self):
+    def test_static_asset_extra_does_not_leak_into_runtime_events(self) -> None:
         """
         An ``Asset`` declared on ``task.outlets`` with its own ``extra`` must NOT be
         re-emitted as a runtime event when the user never writes to the accessor.
@@ -6030,7 +6030,7 @@ class TestGetRuntimeOutletAssets:
         ):
             assert get_runtime_outlet_assets(ti) == []
 
-    def test_mixed_alias_and_dynamic_events(self):
+    def test_mixed_alias_and_dynamic_events(self) -> None:
         """Multiple accessor kinds co-exist and both surface, in ``outlet_events`` iteration order."""
         from airflow.providers.common.compat.assets import AssetAlias
         from airflow.sdk.definitions.asset import AssetAliasEvent, AssetUniqueKey
@@ -6070,7 +6070,7 @@ class TestGetRuntimeOutletAssets:
 class TestTaskInfoRuntimeAssets:
     """Integration of ``get_runtime_outlet_assets`` output with ``TaskInfo`` outlets."""
 
-    def test_no_runtime_assets_leaves_outlets_untouched(self):
+    def test_no_runtime_assets_leaves_outlets_untouched(self) -> None:
         task = BashOperator(
             task_id="t",
             bash_command="echo 1",
@@ -6080,7 +6080,7 @@ class TestTaskInfoRuntimeAssets:
         # Exactly one outlet, the static one.
         assert info["outlets"] == "[{'uri': 's3://bucket/static.txt', 'extra': {'x': 1}, 'type': 'asset'}]"
 
-    def test_runtime_assets_appended_as_asset_event(self):
+    def test_runtime_assets_appended_as_asset_event(self) -> None:
         task = BashOperator(
             task_id="t",
             bash_command="echo 1",
@@ -6093,7 +6093,7 @@ class TestTaskInfoRuntimeAssets:
             "{'uri': 's3://bucket/dyn.txt', 'extra': {'row_count': 3}, 'type': 'asset_event'}]"
         )
 
-    def test_runtime_alias_resolution_carries_source_alias(self):
+    def test_runtime_alias_resolution_carries_source_alias(self) -> None:
         from airflow.providers.common.compat.assets import AssetAlias
 
         task = BashOperator(task_id="t", bash_command="echo 1", outlets=[])
@@ -6104,7 +6104,7 @@ class TestTaskInfoRuntimeAssets:
             "'type': 'asset_event_from_alias', 'source_alias': 'my-alias'}]"
         )
 
-    def test_runtime_assets_not_exposed_in_dict(self):
+    def test_runtime_assets_not_exposed_in_dict(self) -> None:
         """``_runtime_assets`` is a private constructor kwarg — it must not serialize."""
         task = BashOperator(task_id="t", bash_command="echo 1", outlets=[])
         info = TaskInfo(task, runtime_assets=[(Asset(uri="s3://x/y.txt", extra={"a": 1}), None)])
@@ -6117,7 +6117,7 @@ class TestTaskInfoRuntimeAssets:
 class TestTaskInfoAssetLists:
     """``inlets_list`` / ``outlets_list`` carry the same assets as ``inlets`` / ``outlets`` as real lists."""
 
-    def test_extra_values_that_break_repr_parsing_stay_valid(self):
+    def test_extra_values_that_break_repr_parsing_stay_valid(self) -> None:
         extra = {"etag": '"0x8D0000000000001"', "owner": "O'Brien", "has_header": True, "note": None}
         task = BashOperator(
             task_id="t",
@@ -6129,12 +6129,12 @@ class TestTaskInfoAssetLists:
         assert info["inlets_list"] == [{"uri": "s3://bucket/in.csv", "extra": {"k": "v"}, "type": "asset"}]
         assert info["outlets_list"] == [{"uri": "s3://bucket/out.csv", "extra": extra, "type": "asset"}]
 
-    def test_no_assets_gives_empty_lists(self):
+    def test_no_assets_gives_empty_lists(self) -> None:
         info = TaskInfo(BashOperator(task_id="t", bash_command="echo 1"))
         assert info["inlets_list"] == []
         assert info["outlets_list"] == []
 
-    def test_runtime_assets_included(self):
+    def test_runtime_assets_included(self) -> None:
         task = BashOperator(task_id="t", bash_command="echo 1", outlets=[])
         dyn = Asset(
             uri="s3://bucket/dyn.csv", extra={"size": Decimal("10.5"), "day": datetime.date(2026, 1, 2)}
@@ -6156,7 +6156,7 @@ class TestTaskInfoAssetLists:
         ]
         assert info["inlets_list"] == []
 
-    def test_task_info_complete_includes_lists(self):
+    def test_task_info_complete_includes_lists(self) -> None:
         task = BashOperator(
             task_id="t", bash_command="echo 1", outlets=[Asset(uri="s3://bucket/out.csv", extra={"k": "v"})]
         )
@@ -6204,12 +6204,12 @@ class _Creds:
         ),
     ],
 )
-def test_convert_to_json_safe(value, expected):
+def test_convert_to_json_safe(value, expected) -> None:
     assert _convert_to_json_safe(value, "outlets") == expected
 
 
 @patch("airflow.providers.openlineage.utils.utils.log", autospec=True)
-def test_convert_to_json_safe_returns_none_on_failure(mock_log):
+def test_convert_to_json_safe_returns_none_on_failure(mock_log) -> None:
     circular: list = []
     circular.append(circular)
     assert _convert_to_json_safe(circular, "outlets") is None
@@ -6306,7 +6306,7 @@ _DURATION_START = datetime.datetime(2024, 6, 1, 12, 0, 0, tzinfo=datetime.UTC)
         ),
     ],
 )
-def test_task_instance_info_duration(ti_attrs, end_date, expected_duration):
+def test_task_instance_info_duration(ti_attrs, end_date, expected_duration) -> None:
     ti = SimpleNamespace(id=uuid7(), map_index=-1, **ti_attrs)
 
     info = dict(TaskInstanceInfo(ti, end_date=end_date))
@@ -6346,7 +6346,7 @@ def test_task_instance_info_duration(ti_attrs, end_date, expected_duration):
         ),
     ],
 )
-def test_task_instance_info_dates(ti_attrs, end_date, expected_dates):
+def test_task_instance_info_dates(ti_attrs, end_date, expected_dates) -> None:
     ti = SimpleNamespace(id=uuid7(), map_index=-1, **ti_attrs)
 
     info = dict(TaskInstanceInfo(ti, end_date=end_date))
@@ -6391,7 +6391,7 @@ def test_task_instance_info_start_date_of_task_resumed_from_deferral(
 
 
 @patch("airflow.providers.openlineage.utils.utils.get_runtime_outlet_assets", return_value=[])
-def test_get_airflow_run_facet_passes_end_date_to_task_instance_facet(mock_get_runtime):
+def test_get_airflow_run_facet_passes_end_date_to_task_instance_facet(mock_get_runtime) -> None:
     task = BashOperator(task_id="t", bash_command="echo 1")
     ti = SimpleNamespace(id=uuid7(), map_index=-1, start_date=_DURATION_START)
 
@@ -6409,7 +6409,7 @@ def test_get_airflow_run_facet_passes_end_date_to_task_instance_facet(mock_get_r
 
 @patch("airflow.providers.openlineage.utils.utils.get_runtime_outlet_assets")
 @patch("airflow.providers.openlineage.conf.include_full_task_info")
-def test_get_airflow_run_facet_plumbs_runtime_assets(mock_include_full, mock_get_runtime):
+def test_get_airflow_run_facet_plumbs_runtime_assets(mock_include_full, mock_get_runtime) -> None:
     """``get_airflow_run_facet`` must pipe runtime outlets into TaskInfo's outlets."""
     mock_include_full.return_value = False
     dyn = Asset(uri="s3://bucket/dynamic.txt", extra={"row_count": 7})
@@ -6428,7 +6428,7 @@ def test_get_airflow_run_facet_plumbs_runtime_assets(mock_include_full, mock_get
 
 @patch("airflow.providers.openlineage.utils.utils.get_runtime_outlet_assets")
 @patch("airflow.providers.openlineage.conf.include_full_task_info")
-def test_get_airflow_run_facet_plumbs_runtime_assets_full(mock_include_full, mock_get_runtime):
+def test_get_airflow_run_facet_plumbs_runtime_assets_full(mock_include_full, mock_get_runtime) -> None:
     """Same plumbing must work for TaskInfoComplete when include_full_task_info=True."""
     mock_include_full.return_value = True
     dyn = Asset(uri="s3://bucket/dynamic.txt", extra={"x": 1})
@@ -6451,7 +6451,7 @@ class TestTranslateAirflowAsset:
             "(older 2.x), which is the correct behavior — the happy path isn't meaningful there."
         ),
     )
-    def test_known_scheme_returns_ol_dataset(self):
+    def test_known_scheme_returns_ol_dataset(self) -> None:
         """Happy path — a registered converter is found for the scheme and its output is returned."""
         from openlineage.client.event_v2 import Dataset
 
@@ -6471,16 +6471,16 @@ class TestTranslateAirflowAsset:
             result = translate_airflow_asset(asset, None)
         assert result == expected
 
-    def test_none_when_normalized_uri_empty(self):
+    def test_none_when_normalized_uri_empty(self) -> None:
         asset = MagicMock()
         asset.normalized_uri = None
         assert translate_airflow_asset(asset, None) is None
 
-    def test_none_when_normalized_uri_missing(self):
+    def test_none_when_normalized_uri_missing(self) -> None:
         asset = MagicMock(spec=[])  # No normalized_uri attribute at all.
         assert translate_airflow_asset(asset, None) is None
 
-    def test_none_when_scheme_has_no_converter(self):
+    def test_none_when_scheme_has_no_converter(self) -> None:
         """URI that normalizes cleanly but whose scheme isn't registered → None, no raise."""
         # "no-such-scheme" is not a registered OL converter scheme.
         asset = Asset(uri="no-such-scheme://host/path", extra={})
@@ -6490,7 +6490,7 @@ class TestTranslateAirflowAsset:
         not AIRFLOW_V_3_0_PLUS,
         reason="AF2 returns None via the import-guard branch before reaching the converter call.",
     )
-    def test_converter_exception_is_swallowed(self):
+    def test_converter_exception_is_swallowed(self) -> None:
         """New try/except around the converter call must return None instead of bubbling."""
 
         def _boom(*args, **kwargs):
@@ -6512,7 +6512,7 @@ class TestTranslateAirflowAsset:
 
 
 class TestNextQueryCounterFromContext:
-    def test_increments_counter_in_context_dict(self):
+    def test_increments_counter_in_context_dict(self) -> None:
         from airflow.providers.openlineage.utils.utils import next_query_counter_from_context
 
         fake_context: dict = {}
@@ -6528,7 +6528,7 @@ class TestNextQueryCounterFromContext:
         # The helper persists state in the caller-supplied dict.
         assert fake_context["_openlineage_manual_query_counter"] == 3
 
-    def test_isolated_per_context(self):
+    def test_isolated_per_context(self) -> None:
         """Two separate contexts do not share the counter."""
         from airflow.providers.openlineage.utils.utils import next_query_counter_from_context
 
@@ -6545,7 +6545,7 @@ class TestNextQueryCounterFromContext:
         with mock.patch(context_path, return_value=ctx_b):
             assert next_query_counter_from_context() == "1"
 
-    def test_returns_random_suffix_and_warns_when_no_context(self, caplog):
+    def test_returns_random_suffix_and_warns_when_no_context(self, caplog) -> None:
         """When `get_current_context` raises (no active task), return a random suffix + log warning."""
         import logging
 
@@ -6605,7 +6605,7 @@ _FULL_JOB_TYPE = {"processingType": "STREAMING", "integration": "CUSTOM", "jobTy
         ),
     ],
 )
-def test_get_information_from_dagrun_conf_job_type(prefix, get_information, job_type, expected):
+def test_get_information_from_dagrun_conf_job_type(prefix, get_information, job_type, expected) -> None:
     ol_conf = {
         f"{prefix}RunId": "11111111-1111-1111-1111-111111111111",
         f"{prefix}JobNamespace": "ns",
@@ -6687,7 +6687,7 @@ def _get_job_type_facets(job: parent_run.Job | parent_run.RootJob) -> dict | Non
         ),
     ],
 )
-def test_get_dag_parent_run_facet_job_types(ol_conf, expected_parent_type, expected_root_type):
+def test_get_dag_parent_run_facet_job_types(ol_conf, expected_parent_type, expected_root_type) -> None:
     parent_facet = get_dag_parent_run_facet({"openlineage": ol_conf})["parent"]
 
     assert _get_job_type_facets(parent_facet.job) == expected_parent_type
@@ -6721,7 +6721,7 @@ _DAG_JOB_TYPE = {"processingType": "BATCH", "integration": "AIRFLOW", "jobType":
         ),
     ],
 )
-def test_get_task_parent_run_facet_job_types(ol_conf, expected_root_type):
+def test_get_task_parent_run_facet_job_types(ol_conf, expected_root_type) -> None:
     parent_facet = get_task_parent_run_facet(
         parent_run_id="33333333-3333-3333-3333-333333333333",
         parent_job_name="dag_id",
@@ -6732,7 +6732,7 @@ def test_get_task_parent_run_facet_job_types(ol_conf, expected_root_type):
     assert _get_job_type_facets(parent_facet.root.job) == expected_root_type
 
 
-def test_get_task_parent_run_facet_without_dr_conf_parent_and_root_are_dag():
+def test_get_task_parent_run_facet_without_dr_conf_parent_and_root_are_dag() -> None:
     parent_facet = get_task_parent_run_facet(
         parent_run_id="33333333-3333-3333-3333-333333333333", parent_job_name="dag_id"
     )["parent"]
@@ -6741,7 +6741,7 @@ def test_get_task_parent_run_facet_without_dr_conf_parent_and_root_are_dag():
     assert _get_job_type_facets(parent_facet.root.job) == _DAG_JOB_TYPE
 
 
-def test_get_task_parent_run_facet_explicit_root_ignores_dr_conf_job_type():
+def test_get_task_parent_run_facet_explicit_root_ignores_dr_conf_job_type() -> None:
     parent_facet = get_task_parent_run_facet(
         parent_run_id="33333333-3333-3333-3333-333333333333",
         parent_job_name="dag_id",

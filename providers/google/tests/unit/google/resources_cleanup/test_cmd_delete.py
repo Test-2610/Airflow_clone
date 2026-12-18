@@ -33,7 +33,7 @@ from airflow_google_provider_resource_cleanup.handlers import get_delete_handler
 pytestmark = pytest.mark.anyio
 
 
-async def test_handle_asset_type():
+async def test_handle_asset_type() -> None:
     asset_type = "ai"
     mock_check_white_list = MagicMock()
     mock_check_white_list.side_effect = [False, True]
@@ -83,7 +83,7 @@ def handle_delete_dependencies():
     }
 
 
-async def test_handle_delete_loads_config(mock_args, handle_delete_dependencies):
+async def test_handle_delete_loads_config(mock_args, handle_delete_dependencies) -> None:
     mock_args.asset_type = "compute"
     await handle_delete(None, mock_args, **handle_delete_dependencies)
     handle_delete_dependencies["gcp_project_config_cls"].load_from_file.assert_called_once_with(
@@ -91,7 +91,7 @@ async def test_handle_delete_loads_config(mock_args, handle_delete_dependencies)
     )
 
 
-async def test_handle_delete_gets_resources_file(mock_args, handle_delete_dependencies):
+async def test_handle_delete_gets_resources_file(mock_args, handle_delete_dependencies) -> None:
     mock_args.asset_type = "compute"
     await handle_delete(None, mock_args, **handle_delete_dependencies)
     handle_delete_dependencies["get_resources_file_fn"].assert_called_once_with(
@@ -99,7 +99,7 @@ async def test_handle_delete_gets_resources_file(mock_args, handle_delete_depend
     )
 
 
-async def test_handle_delete_loads_json(mock_args, handle_delete_dependencies):
+async def test_handle_delete_loads_json(mock_args, handle_delete_dependencies) -> None:
     mock_args.asset_type = "compute"
     await handle_delete(None, mock_args, **handle_delete_dependencies)
     handle_delete_dependencies["load_json_fn"].assert_called_once_with(
@@ -107,13 +107,13 @@ async def test_handle_delete_loads_json(mock_args, handle_delete_dependencies):
     )
 
 
-async def test_handle_delete_calls_handle_asset_type(mock_args, handle_delete_dependencies):
+async def test_handle_delete_calls_handle_asset_type(mock_args, handle_delete_dependencies) -> None:
     mock_args.asset_type = "compute"
     await handle_delete(None, mock_args, **handle_delete_dependencies)
     handle_delete_dependencies["handle_asset_type_fn"].assert_called_once()
 
 
-async def test_handle_delete_prepares_auxiliary_resource_file(mock_args, handle_delete_dependencies):
+async def test_handle_delete_prepares_auxiliary_resource_file(mock_args, handle_delete_dependencies) -> None:
     mock_args.asset_type = "vertex_ai_raycluster"
     handle_delete_dependencies["load_json_fn"].return_value = [
         {"name": "ray-cluster", "assetType": "vertex_ai_raycluster"}
@@ -170,7 +170,7 @@ async def test_handle_delete_skips_resources_without_asset_type(mock_args, handl
     ]
 
 
-def test_get_delete_handlers_registers_implemented_handlers():
+def test_get_delete_handlers_registers_implemented_handlers() -> None:
     handlers = get_delete_handlers()
 
     for asset_type in [
@@ -186,13 +186,13 @@ def test_get_delete_handlers_registers_implemented_handlers():
         assert asset_type in handlers
 
 
-def test_asset_type_patterns_are_unique():
+def test_asset_type_patterns_are_unique() -> None:
     patterns = list(constants.ASSET_TYPES.values())
 
     assert len(patterns) == len(set(patterns))
 
 
-def test_check_min_age():
+def test_check_min_age() -> None:
     now = datetime.datetime(2026, 5, 20, tzinfo=datetime.UTC)
 
     assert check_min_age({"name": "res1"}, None, now=now)
@@ -201,7 +201,7 @@ def test_check_min_age():
     assert not check_min_age({"name": "new", "createTime": "2026-05-19T00:00:00+00:00"}, 3, now=now)
 
 
-async def test_handle_asset_type_filters_by_min_age():
+async def test_handle_asset_type_filters_by_min_age() -> None:
     asset_type = "ai"
     now = datetime.datetime.now(datetime.UTC)
     resources = [
@@ -226,7 +226,7 @@ async def test_handle_asset_type_filters_by_min_age():
     mock_handler_instance.handle.assert_called_once_with([resources[0]])
 
 
-async def test_handle_delete_skips_requested_asset_type(mock_args, handle_delete_dependencies):
+async def test_handle_delete_skips_requested_asset_type(mock_args, handle_delete_dependencies) -> None:
     mock_args.asset_type = "composer"
     mock_args.skip_asset_type = ["composer"]
 

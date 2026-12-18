@@ -45,7 +45,7 @@ class TestAzureComputeHook:
 
     @patch("airflow.providers.microsoft.azure.hooks.compute.ComputeManagementClient")
     @patch("airflow.providers.microsoft.azure.hooks.compute.ClientSecretCredential")
-    def test_get_conn_returns_compute_management_client(self, mock_credential, mock_client):
+    def test_get_conn_returns_compute_management_client(self, mock_credential, mock_client) -> None:
         hook = AzureComputeHook(azure_conn_id=CONN_ID)
         result = hook.get_conn()
 
@@ -85,7 +85,7 @@ class TestAzureComputeHook:
         )
 
     @patch("airflow.providers.microsoft.azure.hooks.compute.get_client_from_auth_file")
-    def test_get_conn_with_key_path(self, mock_get_client_from_auth_file, create_mock_connection):
+    def test_get_conn_with_key_path(self, mock_get_client_from_auth_file, create_mock_connection) -> None:
         create_mock_connection(
             Connection(
                 conn_id="azure_with_key_path",
@@ -102,7 +102,7 @@ class TestAzureComputeHook:
         assert conn == mock_get_client_from_auth_file.return_value
 
     @patch("airflow.providers.microsoft.azure.hooks.compute.get_client_from_json_dict")
-    def test_get_conn_with_key_json(self, mock_get_client_from_json_dict, create_mock_connection):
+    def test_get_conn_with_key_json(self, mock_get_client_from_json_dict, create_mock_connection) -> None:
         create_mock_connection(
             Connection(
                 conn_id="azure_with_key_json",
@@ -119,7 +119,7 @@ class TestAzureComputeHook:
 
     @patch("airflow.providers.microsoft.azure.hooks.compute.ComputeManagementClient")
     @patch("airflow.providers.microsoft.azure.hooks.compute.ClientSecretCredential")
-    def test_start_instance(self, mock_credential, mock_client):
+    def test_start_instance(self, mock_credential, mock_client) -> None:
         mock_poller = MagicMock()
         mock_client.return_value.virtual_machines.begin_start.return_value = mock_poller
 
@@ -135,7 +135,7 @@ class TestAzureComputeHook:
 
     @patch("airflow.providers.microsoft.azure.hooks.compute.ComputeManagementClient")
     @patch("airflow.providers.microsoft.azure.hooks.compute.ClientSecretCredential")
-    def test_stop_instance(self, mock_credential, mock_client):
+    def test_stop_instance(self, mock_credential, mock_client) -> None:
         mock_poller = MagicMock()
         mock_client.return_value.virtual_machines.begin_deallocate.return_value = mock_poller
 
@@ -147,7 +147,7 @@ class TestAzureComputeHook:
 
     @patch("airflow.providers.microsoft.azure.hooks.compute.ComputeManagementClient")
     @patch("airflow.providers.microsoft.azure.hooks.compute.ClientSecretCredential")
-    def test_restart_instance(self, mock_credential, mock_client):
+    def test_restart_instance(self, mock_credential, mock_client) -> None:
         mock_poller = MagicMock()
         mock_client.return_value.virtual_machines.begin_restart.return_value = mock_poller
 
@@ -168,7 +168,7 @@ class TestAzureComputeHook:
     )
     @patch("airflow.providers.microsoft.azure.hooks.compute.ComputeManagementClient")
     @patch("airflow.providers.microsoft.azure.hooks.compute.ClientSecretCredential")
-    def test_get_power_state(self, mock_credential, mock_client, status_code, expected):
+    def test_get_power_state(self, mock_credential, mock_client, status_code, expected) -> None:
         mock_instance_view = MagicMock()
         mock_instance_view.statuses = [
             MagicMock(code="ProvisioningState/succeeded"),
@@ -183,7 +183,7 @@ class TestAzureComputeHook:
 
     @patch("airflow.providers.microsoft.azure.hooks.compute.ComputeManagementClient")
     @patch("airflow.providers.microsoft.azure.hooks.compute.ClientSecretCredential")
-    def test_test_connection_success(self, mock_credential, mock_client):
+    def test_test_connection_success(self, mock_credential, mock_client) -> None:
         mock_client.return_value.virtual_machines.list_all.return_value = iter([])
 
         hook = AzureComputeHook(azure_conn_id=CONN_ID)
@@ -194,7 +194,7 @@ class TestAzureComputeHook:
 
     @patch("airflow.providers.microsoft.azure.hooks.compute.ComputeManagementClient")
     @patch("airflow.providers.microsoft.azure.hooks.compute.ClientSecretCredential")
-    def test_test_connection_failure(self, mock_credential, mock_client):
+    def test_test_connection_failure(self, mock_credential, mock_client) -> None:
         mock_client.return_value.virtual_machines.list_all.side_effect = Exception("Auth failed")
 
         hook = AzureComputeHook(azure_conn_id=CONN_ID)
@@ -242,7 +242,7 @@ class TestAzureComputeHook:
         "airflow.providers.microsoft.azure.hooks.compute.AzureComputeHook.get_async_conn",
         new_callable=AsyncMock,
     )
-    async def test_async_get_power_state(self, mock_get_async_conn):
+    async def test_async_get_power_state(self, mock_get_async_conn) -> None:
         mock_status_power = MagicMock(code="PowerState/running")
         mock_status_prov = MagicMock(code="ProvisioningState/succeeded")
         mock_instance_view = MagicMock(statuses=[mock_status_prov, mock_status_power])
@@ -261,7 +261,7 @@ class TestAzureComputeHook:
         "airflow.providers.microsoft.azure.hooks.compute.AzureComputeHook.get_async_conn",
         new_callable=AsyncMock,
     )
-    async def test_async_context_manager_closes_conn(self, mock_get_async_conn):
+    async def test_async_context_manager_closes_conn(self, mock_get_async_conn) -> None:
         mock_client = AsyncMock()
         mock_get_async_conn.return_value = mock_client
 

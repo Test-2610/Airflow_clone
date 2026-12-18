@@ -96,7 +96,7 @@ def _make_deferred_path_bundle(tmp_path: Path) -> _DeferredPathBundle:
 
 
 class TestCliUtil:
-    def test_metrics_build(self):
+    def test_metrics_build(self) -> None:
         func_name = "test"
         namespace = Namespace(dag_id="foo", task_id="bar", subcommand="test")
         metrics = cli._build_metrics(func_name, namespace)
@@ -122,10 +122,10 @@ class TestCliUtil:
             pytest.param("dag_list", Namespace(name="not-a-team"), None, id="name-of-something-else"),
         ],
     )
-    def test_metrics_build_team_name(self, func_name, namespace, expected_team_name):
+    def test_metrics_build_team_name(self, func_name, namespace, expected_team_name) -> None:
         assert cli._build_metrics(func_name, namespace).get("team_name") == expected_team_name
 
-    def test_fail_function(self):
+    def test_fail_function(self) -> None:
         """
         Actual function is failing and fail needs to be propagated.
         :return:
@@ -133,7 +133,7 @@ class TestCliUtil:
         with pytest.raises(NotImplementedError):
             fail_func(Namespace())
 
-    def test_success_function(self):
+    def test_success_function(self) -> None:
         """
         Test success function but with failing callback.
         In this case, failure should not propagate.
@@ -142,10 +142,10 @@ class TestCliUtil:
         with fail_action_logger_callback():
             success_func(Namespace())
 
-    def test_process_subdir_path_with_placeholder(self):
+    def test_process_subdir_path_with_placeholder(self) -> None:
         assert os.path.join(settings.DAGS_FOLDER, "abc") == cli.process_subdir("DAGS_FOLDER/abc")
 
-    def test_get_dags(self):
+    def test_get_dags(self) -> None:
         dags = cli.get_dags(None, "test_example_bash_operator")
         assert len(dags) == 1
 
@@ -168,7 +168,7 @@ class TestCliUtil:
         ],
     )
     @mock.patch("airflow.utils.cli.DagBundlesManager", autospec=True)
-    def test_explicit_bundle_name_is_initialized(self, mock_manager_cls, tmp_path, get_matching_dags):
+    def test_explicit_bundle_name_is_initialized(self, mock_manager_cls, tmp_path, get_matching_dags) -> None:
         bundle = _make_deferred_path_bundle(tmp_path)
         mock_manager_cls.return_value.get_bundle.return_value = bundle
         mock_manager_cls.return_value.get_all_dag_bundles.return_value = []
@@ -897,7 +897,7 @@ class TestCliUtil:
             ),
         ],
     )
-    def test_secrets_masked_in_any_argument_spelling(self, given_command, parsed, expected_command):
+    def test_secrets_masked_in_any_argument_spelling(self, given_command, parsed, expected_command) -> None:
         """Mask secrets supplied through any supported argument spelling in the recorded command line."""
         with mock.patch.object(sys, "argv", given_command):
             metrics = cli._build_metrics(given_command[1], Namespace(**parsed))
@@ -906,7 +906,7 @@ class TestCliUtil:
         assert command == expected_command
         assert not any("S3CRET" in argument or "FIRST" in argument for argument in command)
 
-    def test_short_secret_is_not_masked_inside_other_arguments(self):
+    def test_short_secret_is_not_masked_inside_other_arguments(self) -> None:
         """A short secret only masks the option value, not every token containing its text."""
         command = ["airflow", "users", "create", "-u", "alice", "-r", "Admin", "-p", "a"]
         with mock.patch.object(sys, "argv", command):
@@ -971,7 +971,7 @@ class TestCliUtil:
         }
         assert expected == actual
 
-    def test_action_log_records_team_name(self, session):
+    def test_action_log_records_team_name(self, session) -> None:
         namespace = Namespace(team_name="payments")
         with (
             mock.patch.object(sys, "argv", ["airflow", "triggerer", "--team-name", "payments"]),
@@ -989,7 +989,7 @@ class TestCliUtil:
         assert log.team_name == "payments"
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_action_log_records_the_team_owning_the_dag(self, session):
+    def test_action_log_records_the_team_owning_the_dag(self, session) -> None:
         bundle = DagBundleModel(name="team-bundle")
         bundle.teams.append(Team(name="payments"))
         session.add(bundle)
@@ -1012,7 +1012,7 @@ class TestCliUtil:
 
         assert log.team_name == "payments"
 
-    def test_dag_cli_records_the_dag_id_in_the_audit_log(self):
+    def test_dag_cli_records_the_dag_id_in_the_audit_log(self) -> None:
         """``DAG.cli()``'s parser drops ``dag_id``, so the Dag has to supply it before dispatch."""
         dag = DAG("dag_cli_audit_log")
 
@@ -1028,18 +1028,18 @@ class TestCliUtil:
         assert rows[0]["event"] == "cli_task_list"
         assert rows[0]["dag_id"] == "dag_cli_audit_log"
 
-    def test_setup_locations_relative_pid_path(self):
+    def test_setup_locations_relative_pid_path(self) -> None:
         relative_pid_path = "fake.pid"
         pid_full_path = os.path.join(os.getcwd(), relative_pid_path)
         pid, _, _, _ = cli.setup_locations(process="fake_process", pid=relative_pid_path)
         assert pid == pid_full_path
 
-    def test_setup_locations_absolute_pid_path(self):
+    def test_setup_locations_absolute_pid_path(self) -> None:
         abs_pid_path = os.path.join(os.getcwd(), "fake.pid")
         pid, _, _, _ = cli.setup_locations(process="fake_process", pid=abs_pid_path)
         assert pid == abs_pid_path
 
-    def test_setup_locations_none_pid_path(self):
+    def test_setup_locations_none_pid_path(self) -> None:
         process_name = "fake_process"
         default_pid_path = os.path.join(settings.AIRFLOW_HOME, f"airflow-{process_name}.pid")
         pid, _, _, _ = cli.setup_locations(process=process_name)
@@ -1150,7 +1150,7 @@ def returns_ran(_):
     return "ran"
 
 
-def test__search_for_dags_file():
+def test__search_for_dags_file() -> None:
     dags_folder = settings.DAGS_FOLDER
     assert _search_for_dag_file("") is None
     assert _search_for_dag_file(None) is None
@@ -1176,7 +1176,7 @@ def _mock_bundle(path: Path) -> mock.MagicMock:
 @mock.patch("airflow.dag_processing.dagbag.sync_bag_to_db", autospec=True)
 @mock.patch("airflow.dag_processing.dagbag.BundleDagBag", autospec=True)
 @mock.patch.object(cli, "DagBundlesManager", autospec=True)
-def test_get_bagged_dag_refuses_a_native_dag(mock_manager, mock_bag, mock_sync, bundle_names):
+def test_get_bagged_dag_refuses_a_native_dag(mock_manager, mock_bag, mock_sync, bundle_names) -> None:
     mock_manager.return_value.get_all_dag_bundles.return_value = [_mock_bundle(Path("/bundle"))]
     native = DagSerialization.from_dict(DagSerialization.to_dict(DAG("native", schedule=None)))
     mock_bag.return_value.dags = {"native": native}
@@ -1237,7 +1237,7 @@ def test_get_bagged_dag_returns_a_python_dag_bagged_with_a_native_one(
         assert set(session.scalars(select(DagModel.dag_id))) == {"python_dag"}
 
 
-def test_validate_dag_bundle_arg():
+def test_validate_dag_bundle_arg() -> None:
     with pytest.raises(SystemExit, match="Bundles not found: (x, y)|(y, x)"):
         cli.validate_dag_bundle_arg(["x", "y", "dags-folder"])
 
@@ -1264,7 +1264,7 @@ def test_validate_dag_bundle_arg():
         (False, "1", False),
     ],
 )
-def test_should_enable_hot_reload(dev_flag, env_var, expected):
+def test_should_enable_hot_reload(dev_flag, env_var, expected) -> None:
     """Test should_enable_hot_reload with various --dev flag and DEV_MODE env var combinations."""
     args = Namespace() if dev_flag is None else Namespace(dev=dev_flag)
     env = {} if env_var is None else {"DEV_MODE": env_var}

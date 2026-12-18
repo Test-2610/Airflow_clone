@@ -19,7 +19,7 @@ from __future__ import annotations
 from airflow.providers.amazon.aws.utils.rds import RdsDbType
 
 
-def test_rds_db_type_values():
+def test_rds_db_type_values() -> None:
     assert {db_type.name: db_type.value for db_type in RdsDbType} == {
         "INSTANCE": "instance",
         "CLUSTER": "cluster",

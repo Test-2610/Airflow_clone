@@ -23,6 +23,6 @@ from airflow.models import crypto as model_crypto
 
 
 @pytest.mark.parametrize("name", ["FernetProtocol", "_NullFernet", "_RealFernet", "get_fernet"])
-def test_model_crypto_compatibility_imports(name):
+def test_model_crypto_compatibility_imports(name) -> None:
     assert getattr(model_crypto, name) is getattr(crypto, name)
     assert getattr(crypto, name).__module__ == "airflow.crypto"

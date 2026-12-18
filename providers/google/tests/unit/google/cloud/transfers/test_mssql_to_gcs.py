@@ -84,7 +84,7 @@ class TestMsSqlToGoogleCloudStorageOperator:
             (datetime.time(hour=23, minute=59, second=59), "23:59:59"),
         ],
     )
-    def test_convert_type(self, value, expected):
+    def test_convert_type(self, value, expected) -> None:
         op = MSSQLToGCSOperator(
             task_id=TASK_ID,
             mssql_conn_id=MSSQL_CONN_ID,
@@ -94,7 +94,7 @@ class TestMsSqlToGoogleCloudStorageOperator:
         )
         assert op.convert_type(value, None) == expected
 
-    def test_init(self):
+    def test_init(self) -> None:
         """Test MySqlToGoogleCloudStorageOperator instance is properly initialized."""
         op = MSSQLToGCSOperator(task_id=TASK_ID, sql=SQL, bucket=BUCKET, filename=JSON_FILENAME)
         assert op.task_id == TASK_ID
@@ -104,7 +104,7 @@ class TestMsSqlToGoogleCloudStorageOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.mssql_to_gcs.MsSqlHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_exec_success_json(self, gcs_hook_mock_class, mssql_hook_mock_class):
+    def test_exec_success_json(self, gcs_hook_mock_class, mssql_hook_mock_class) -> None:
         """Test successful run of execute function for JSON"""
         op = MSSQLToGCSOperator(
             task_id=TASK_ID, mssql_conn_id=MSSQL_CONN_ID, sql=SQL, bucket=BUCKET, filename=JSON_FILENAME
@@ -133,7 +133,7 @@ class TestMsSqlToGoogleCloudStorageOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.mssql_to_gcs.MsSqlHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_file_splitting(self, gcs_hook_mock_class, mssql_hook_mock_class):
+    def test_file_splitting(self, gcs_hook_mock_class, mssql_hook_mock_class) -> None:
         """Test that ndjson is split by approx_max_file_size_bytes param."""
         mssql_hook_mock = mssql_hook_mock_class.return_value
         mssql_hook_mock.get_conn().cursor().__iter__.return_value = iter(ROWS)
@@ -169,7 +169,7 @@ class TestMsSqlToGoogleCloudStorageOperator:
         ("bit_fields", "schema_json"),
         [(None, SCHEMA_JSON), (["bit_fields", SCHEMA_JSON_BIT_FIELDS])],
     )
-    def test_schema_file(self, gcs_hook_mock_class, mssql_hook_mock_class, bit_fields, schema_json):
+    def test_schema_file(self, gcs_hook_mock_class, mssql_hook_mock_class, bit_fields, schema_json) -> None:
         """Test writing schema files."""
         mssql_hook_mock = mssql_hook_mock_class.return_value
         mssql_hook_mock.get_conn().cursor().__iter__.return_value = iter(ROWS)
@@ -258,7 +258,7 @@ class TestMsSqlToGoogleCloudStorageOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.mssql_to_gcs.MsSqlHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_bit_to_boolean_field_conversion(self, gcs_hook_mock_class, mssql_hook_mock_class):
+    def test_bit_to_boolean_field_conversion(self, gcs_hook_mock_class, mssql_hook_mock_class) -> None:
         """Test successful run of execute function for Parquet format with boolean fields.
 
         This test verifies that MSSQL tables with columns of type "BIT" can exported

@@ -69,7 +69,7 @@ def client_user_reader(fab_app, user_user_reader):
 
 @pytest.mark.db_test
 class TestUserEditView:
-    def test_reset_my_password_view(self, client_user_reader, recwarn):
+    def test_reset_my_password_view(self, client_user_reader, recwarn) -> None:
         resp = client_user_reader.get("/resetmypassword/form", follow_redirects=True)
         _assert_dataset_deprecation_warning(recwarn)
         assert resp.status_code == 200

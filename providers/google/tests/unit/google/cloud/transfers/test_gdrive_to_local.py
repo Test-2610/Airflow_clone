@@ -30,7 +30,7 @@ GCP_CONN_ID = "google_cloud_default"
 
 class TestGoogleDriveToLocalOperator:
     @mock.patch("airflow.providers.google.cloud.transfers.gdrive_to_local.GoogleDriveHook")
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         with NamedTemporaryFile("wb") as temp_file:
             op = GoogleDriveToLocalOperator(
                 task_id=TASK_ID,

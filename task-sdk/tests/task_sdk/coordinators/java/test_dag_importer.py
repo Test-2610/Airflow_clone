@@ -79,7 +79,7 @@ def _clean_registry():
 
 
 class TestJavaDagImporter:
-    def test_claims_jar_files(self):
+    def test_claims_jar_files(self) -> None:
         importer = _importer()
 
         assert importer.supported_extensions == [".jar"]
@@ -103,13 +103,13 @@ class TestJavaDagImporter:
             pytest.param({"Main-Class": MAIN_CLASS}, "com.example.Other", False, id="pin-mismatch"),
         ],
     )
-    def test_might_contain_dag(self, tmp_path, attributes, pin, expected):
+    def test_might_contain_dag(self, tmp_path, attributes, pin, expected) -> None:
         jar = make_jar(tmp_path / "app.jar", attributes=attributes, entries={"a.class": b""})
 
         with conf_vars(_coordinators({"main_class": pin})):
             assert _importer().might_contain_dag(_definition(jar), safe_mode=True) is expected
 
-    def test_keeps_a_jar_it_cannot_read(self, tmp_path):
+    def test_keeps_a_jar_it_cannot_read(self, tmp_path) -> None:
         jar = tmp_path / "partial.jar"
         jar.write_bytes(b"PK\x03\x04 truncated")
 
@@ -119,7 +119,7 @@ class TestJavaDagImporter:
         "error", [zlib.error("incomplete or truncated stream"), NotImplementedError("compression type")]
     )
     @patch("airflow.sdk.coordinators.java._dag_importer.read_main_attributes")
-    def test_keeps_a_jar_whose_manifest_cannot_be_read(self, mock_read, tmp_path, error):
+    def test_keeps_a_jar_whose_manifest_cannot_be_read(self, mock_read, tmp_path, error) -> None:
         mock_read.side_effect = error
         jar = make_jar(tmp_path / "app.jar", attributes={"Main-Class": MAIN_CLASS})
 
@@ -153,7 +153,7 @@ class TestJavaDagImporter:
             ),
         ],
     )
-    def test_keeps_a_jar_when_no_coordinator_can_parse_its_bundle(self, tmp_path, config):
+    def test_keeps_a_jar_when_no_coordinator_can_parse_its_bundle(self, tmp_path, config) -> None:
         jar = make_jar(tmp_path / "app.jar", attributes={"Main-Class": MAIN_CLASS})
         bare = make_jar(tmp_path / "dep.jar", entries={"dep/Dep.class": b""})
 
@@ -164,7 +164,7 @@ class TestJavaDagImporter:
             assert importer.might_contain_dag(_definition(bare), safe_mode=True) is False
 
     @pytest.mark.parametrize("safe_mode", [True, False])
-    def test_lists_only_executable_jars(self, tmp_path, safe_mode):
+    def test_lists_only_executable_jars(self, tmp_path, safe_mode) -> None:
         app = make_jar(tmp_path / "app.jar", attributes={"Main-Class": MAIN_CLASS})
         (tmp_path / "libs").mkdir()
         make_jar(tmp_path / "libs" / "dep.jar", entries={"dep/Dep.class": b""})
@@ -195,7 +195,7 @@ class TestGetSourceCode:
         entries = _sources(index, files or {}) if index is not None else {}
         return make_jar(tmp_path / "app.jar", attributes=attributes, entries=entries)
 
-    def test_returns_the_entrypoint_source(self, tmp_path):
+    def test_returns_the_entrypoint_source(self, tmp_path) -> None:
         source = "public class Dags {}\n"
         jar = self._jar(
             tmp_path,
@@ -217,7 +217,7 @@ class TestGetSourceCode:
             pytest.param(None, ENTRYPOINT, id="no-dag-id"),
         ],
     )
-    def test_maps_a_dag_to_its_file_with_the_entrypoint_as_fallback(self, tmp_path, dag_id, expected):
+    def test_maps_a_dag_to_its_file_with_the_entrypoint_as_fallback(self, tmp_path, dag_id, expected) -> None:
         jar = self._jar(
             tmp_path,
             index={"entrypoint_path": ENTRYPOINT, "dag_source_paths": {"reports": REPORTS}},
@@ -235,7 +235,7 @@ class TestGetSourceCode:
             pytest.param(None, "class Dags", id="no-dag-id"),
         ],
     )
-    def test_get_source_code_reads_the_source_of_the_dag(self, tmp_path, dag_id, expected):
+    def test_get_source_code_reads_the_source_of_the_dag(self, tmp_path, dag_id, expected) -> None:
         jar = self._jar(
             tmp_path,
             index={"entrypoint_path": ENTRYPOINT, "dag_source_paths": {"reports": REPORTS}},
@@ -263,7 +263,7 @@ class TestGetSourceCode:
             pytest.param({}, {"entrypoint_path": ENTRYPOINT}, {ENTRYPOINT: ""}, id="empty-entry"),
         ],
     )
-    def test_placeholder_when_no_source_is_embedded(self, tmp_path, attributes, index, files):
+    def test_placeholder_when_no_source_is_embedded(self, tmp_path, attributes, index, files) -> None:
         jar = self._jar(tmp_path, index=index, files=files, attributes=attributes)
 
         result = _importer().get_source_code(_definition(jar))
@@ -271,14 +271,14 @@ class TestGetSourceCode:
         assert "embeds no Dag source" in result.source_code
         assert result.language == "java"
 
-    def test_placeholder_for_a_jar_without_manifest(self, tmp_path):
+    def test_placeholder_for_a_jar_without_manifest(self, tmp_path) -> None:
         jar = make_jar(
             tmp_path / "lib.jar", entries=_sources({"entrypoint_path": ENTRYPOINT}, {ENTRYPOINT: "x"})
         )
 
         assert "embeds no Dag source" in _importer().get_source_code(_definition(jar)).source_code
 
-    def test_placeholder_when_the_source_file_is_too_large(self, tmp_path):
+    def test_placeholder_when_the_source_file_is_too_large(self, tmp_path) -> None:
         jar = self._jar(tmp_path, index={"entrypoint_path": ENTRYPOINT}, files={ENTRYPOINT: "x" * 200})
 
         with patch("airflow.sdk.coordinators.java._dag_importer._MAX_SOURCE_BYTES", 100):
@@ -286,12 +286,12 @@ class TestGetSourceCode:
 
         assert "is not shown" in result.source_code
 
-    def test_replaces_invalid_utf8(self, tmp_path):
+    def test_replaces_invalid_utf8(self, tmp_path) -> None:
         jar = self._jar(tmp_path, index={"entrypoint_path": ENTRYPOINT}, files={ENTRYPOINT: b"a\xffb"})
 
         assert _importer().get_source_code(_definition(jar)).source_code == "a\ufffdb"
 
-    def test_bad_zip_raises(self, tmp_path):
+    def test_bad_zip_raises(self, tmp_path) -> None:
         jar = tmp_path / "broken.jar"
         jar.write_bytes(b"not a zip")
 
@@ -300,7 +300,7 @@ class TestGetSourceCode:
 
 
 class TestRegistry:
-    def test_a_java_coordinator_registers_the_importer_in_every_bundle(self):
+    def test_a_java_coordinator_registers_the_importer_in_every_bundle(self) -> None:
         bundles = [
             {"name": name, "classpath": "airflow.dag_processing.bundles.local.LocalDagBundle", "kwargs": {}}
             for name in ("dags-folder", "java-jars")
@@ -314,12 +314,12 @@ class TestRegistry:
         assert isinstance(in_other, JavaDagImporter)
         assert in_other.bundle_name == "dags-folder"
 
-    def test_without_a_java_coordinator_no_jar_is_claimed(self):
+    def test_without_a_java_coordinator_no_jar_is_claimed(self) -> None:
         with conf_vars({("sdk", "coordinators"): "{}"}):
             assert get_importer_registry("dags-folder").get_importer("dags/app.jar") is None
             assert find_claiming_importer("dags/app.jar", "dags-folder") is None
 
-    def test_a_subclass_of_the_java_coordinator_registers_the_importer(self):
+    def test_a_subclass_of_the_java_coordinator_registers_the_importer(self) -> None:
         subclass = {"java": {"classpath": f"{__name__}._JavaCoordinatorSubclass"}}
         with conf_vars({("sdk", "coordinators"): json.dumps(subclass)}):
             claiming = find_claiming_importer("dags/app.jar", "dags-folder")

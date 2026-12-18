@@ -22,10 +22,10 @@ from airflow.providers.edge3.models.db import EdgeDBManager
 class TestMigrationEnv:
     """Test edge3 migration env configuration."""
 
-    def test_version_table_name(self):
+    def test_version_table_name(self) -> None:
         assert EdgeDBManager.version_table_name == "alembic_version_edge3"
 
-    def test_target_metadata_contains_edge_tables(self):
+    def test_target_metadata_contains_edge_tables(self) -> None:
         table_names = set(EdgeDBManager.metadata.tables.keys())
         assert len(table_names) == 3
         assert "edge_worker" in table_names

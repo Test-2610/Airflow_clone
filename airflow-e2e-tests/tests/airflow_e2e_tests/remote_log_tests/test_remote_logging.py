@@ -31,7 +31,7 @@ class TestRemoteLogging:
     retry_interval_in_seconds = 5
     max_retries = 12
 
-    def test_remote_logging_s3(self):
+    def test_remote_logging_s3(self) -> None:
         """Test that a DAG using remote logging to S3 completes successfully."""
 
         self.airflow_client.un_pause_dag(TestRemoteLogging.dag_id)

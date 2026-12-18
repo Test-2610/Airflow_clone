@@ -26,7 +26,7 @@ from airflow.providers.common.compat.sdk import TaskDeferred
 
 
 class TestEC2InstanceStateSensor:
-    def test_init(self):
+    def test_init(self) -> None:
         ec2_operator = EC2InstanceStateSensor(
             task_id="task_test",
             target_state="stopped",
@@ -40,7 +40,7 @@ class TestEC2InstanceStateSensor:
         assert ec2_operator.aws_conn_id == "aws_conn_test"
         assert ec2_operator.region_name == "region-test"
 
-    def test_init_invalid_target_state(self):
+    def test_init_invalid_target_state(self) -> None:
         invalid_target_state = "target_state_test"
         with pytest.raises(ValueError, match=f"Invalid target_state: {invalid_target_state}") as ctx:
             EC2InstanceStateSensor(
@@ -66,7 +66,7 @@ class TestEC2InstanceStateSensor:
         return response["Instances"][0]["InstanceId"]
 
     @mock_aws
-    def test_running(self):
+    def test_running(self) -> None:
         # create instance
         ec2_hook = EC2Hook()
         instance_id = self._create_instance(ec2_hook)
@@ -87,7 +87,7 @@ class TestEC2InstanceStateSensor:
         assert start_sensor.poke(None)
 
     @mock_aws
-    def test_stopped(self):
+    def test_stopped(self) -> None:
         # create instance
         ec2_hook = EC2Hook()
         instance_id = self._create_instance(ec2_hook)
@@ -108,7 +108,7 @@ class TestEC2InstanceStateSensor:
         assert stop_sensor.poke(None)
 
     @mock_aws
-    def test_terminated(self):
+    def test_terminated(self) -> None:
         # create instance
         ec2_hook = EC2Hook()
         instance_id = self._create_instance(ec2_hook)
@@ -129,7 +129,7 @@ class TestEC2InstanceStateSensor:
         assert stop_sensor.poke(None)
 
     @mock_aws
-    def test_deferrable(self):
+    def test_deferrable(self) -> None:
         # create instance
         ec2_hook = EC2Hook()
         instance_id = self._create_instance(ec2_hook)

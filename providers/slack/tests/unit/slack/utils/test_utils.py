@@ -23,7 +23,7 @@ from airflow.providers.slack.utils import ConnectionExtraConfig, parse_filename
 
 class TestConnectionExtra:
     @pytest.mark.parametrize("conn_type", ["slack", "slack_incoming_webhook"])
-    def test_get_extra_field(self, conn_type):
+    def test_get_extra_field(self, conn_type) -> None:
         """Test get arguments from connection extra: prefixed and not."""
         extra_config = ConnectionExtraConfig(
             conn_type=conn_type,
@@ -33,7 +33,7 @@ class TestConnectionExtra:
         assert extra_config.get("arg1") == "foo"
         assert extra_config.get("arg2") == "bar"
 
-    def test_missing_extra_field(self):
+    def test_missing_extra_field(self) -> None:
         """Test missing field in extra."""
         extra_config = ConnectionExtraConfig(conn_type="slack", conn_id="test-conn-id", extra={})
         error_message = (
@@ -44,13 +44,13 @@ class TestConnectionExtra:
             extra_config.get("arg_missing")
 
     @pytest.mark.parametrize("value", [0, False, "", None], ids=lambda x: f"bool_false_{type(x).__name__}")
-    def test_default_extra_field(self, value):
+    def test_default_extra_field(self, value) -> None:
         """Test default value for missing field in extra."""
         extra_config = ConnectionExtraConfig(conn_type="slack", extra={})
         assert extra_config.get("arg_missing", default=value) == value
 
     @pytest.mark.parametrize("conn_type", ["slack", "slack_incoming_webhook"])
-    def test_both_prefixed_and_not_in_extra_field(self, conn_type):
+    def test_both_prefixed_and_not_in_extra_field(self, conn_type) -> None:
         """Test resolve field from extra when both specified prefixed and not for single field."""
         extra_config = ConnectionExtraConfig(
             conn_type=conn_type,
@@ -61,7 +61,7 @@ class TestConnectionExtra:
 
     @pytest.mark.parametrize("conn_type", ["slack", "slack_incoming_webhook"])
     @pytest.mark.parametrize("empty_value", [None, ""])
-    def test_prefixed_extra_created_in_ui_connections(self, conn_type, empty_value):
+    def test_prefixed_extra_created_in_ui_connections(self, conn_type, empty_value) -> None:
         """Test that empty strings or None values in UI ignored."""
         extra_config = ConnectionExtraConfig(
             conn_type=conn_type,
@@ -82,7 +82,7 @@ class TestConnectionExtra:
         assert extra_config.get("arg_missing", default="foo") == "foo"
         assert extra_config.get("arg_extra") == "bar"
 
-    def test_get_parse_int(self):
+    def test_get_parse_int(self) -> None:
         extra_config = ConnectionExtraConfig(
             conn_type="slack",
             extra={
@@ -97,7 +97,7 @@ class TestConnectionExtra:
 class TestParseFilename:
     SUPPORTED_FORMAT = ("so", "dll", "exe", "sh")
 
-    def test_error_parse_without_extension(self):
+    def test_error_parse_without_extension(self) -> None:
         with pytest.raises(ValueError, match="No file extension specified in filename"):
             assert parse_filename("Untitled File", self.SUPPORTED_FORMAT)
 
@@ -110,11 +110,11 @@ class TestParseFilename:
             ("init.sh", "sh"),
         ],
     )
-    def test_parse_first_level(self, filename, expected_format):
+    def test_parse_first_level(self, filename, expected_format) -> None:
         assert parse_filename(filename, self.SUPPORTED_FORMAT) == (expected_format, None)
 
     @pytest.mark.parametrize("filename", ["New File.txt", "cats-memes.mp4"])
-    def test_error_parse_first_level(self, filename):
+    def test_error_parse_first_level(self, filename) -> None:
         with pytest.raises(ValueError, match="Unsupported file format"):
             assert parse_filename(filename, self.SUPPORTED_FORMAT)
 
@@ -127,20 +127,20 @@ class TestParseFilename:
             ("init.sh.gz", ("sh", "gz")),
         ],
     )
-    def test_parse_second_level(self, filename, expected):
+    def test_parse_second_level(self, filename, expected) -> None:
         assert parse_filename(filename, self.SUPPORTED_FORMAT) == expected
 
     @pytest.mark.parametrize("filename", ["example.so.tar.gz", "w.i.e.r.d"])
-    def test_error_parse_second_level(self, filename):
+    def test_error_parse_second_level(self, filename) -> None:
         with pytest.raises(ValueError, match="Unsupported file format.*with compression extension."):
             assert parse_filename(filename, self.SUPPORTED_FORMAT)
 
     @pytest.mark.parametrize("filename", ["Untitled File", "New File.txt", "example.so.tar.gz"])
     @pytest.mark.parametrize("fallback", SUPPORTED_FORMAT)
-    def test_fallback(self, filename, fallback):
+    def test_fallback(self, filename, fallback) -> None:
         assert parse_filename(filename, self.SUPPORTED_FORMAT, fallback) == (fallback, None)
 
     @pytest.mark.parametrize("filename", ["Untitled File", "New File.txt", "example.so.tar.gz"])
-    def test_wrong_fallback(self, filename):
+    def test_wrong_fallback(self, filename) -> None:
         with pytest.raises(ValueError, match="Invalid fallback value"):
             assert parse_filename(filename, self.SUPPORTED_FORMAT, "mp4")

@@ -51,7 +51,7 @@ class TestGCSDagBundle:
             )
         )
 
-    def test_view_url_generates_console_url(self):
+    def test_view_url_generates_console_url(self) -> None:
         bundle = GCSDagBundle(
             name="test", gcp_conn_id=GCP_CONN_ID, prefix=GCS_BUCKET_PREFIX, bucket_name=GCS_BUCKET_NAME
         )
@@ -61,7 +61,7 @@ class TestGCSDagBundle:
             url == f"https://console.cloud.google.com/storage/browser/{GCS_BUCKET_NAME}/{GCS_BUCKET_PREFIX}"
         )
 
-    def test_view_url_template_generates_console_url(self):
+    def test_view_url_template_generates_console_url(self) -> None:
         bundle = GCSDagBundle(
             name="test", gcp_conn_id=GCP_CONN_ID, prefix=GCS_BUCKET_PREFIX, bucket_name=GCS_BUCKET_NAME
         )
@@ -70,7 +70,7 @@ class TestGCSDagBundle:
             url == f"https://console.cloud.google.com/storage/browser/{GCS_BUCKET_NAME}/{GCS_BUCKET_PREFIX}"
         )
 
-    def test_view_url_template_uses_high_value_cookie_domain(self, monkeypatch):
+    def test_view_url_template_uses_high_value_cookie_domain(self, monkeypatch) -> None:
         monkeypatch.setenv("GOOGLE_CLOUD_HIGH_VALUE_COOKIE_DOMAIN", "googleapis.cn")
         bundle = GCSDagBundle(
             name="test", gcp_conn_id=GCP_CONN_ID, prefix=GCS_BUCKET_PREFIX, bucket_name=GCS_BUCKET_NAME
@@ -81,7 +81,7 @@ class TestGCSDagBundle:
             == f"https://console.cloud.googleapis.cn/storage/browser/{GCS_BUCKET_NAME}/{GCS_BUCKET_PREFIX}"
         )
 
-    def test_supports_versioning(self):
+    def test_supports_versioning(self) -> None:
         bundle = GCSDagBundle(
             name="test", gcp_conn_id=GCP_CONN_ID, prefix=GCS_BUCKET_PREFIX, bucket_name=GCS_BUCKET_NAME
         )
@@ -95,7 +95,7 @@ class TestGCSDagBundle:
         with pytest.raises(ValueError, match="GCS url with version is not supported"):
             bundle.view_url("test_version")
 
-    def test_local_dags_path_is_not_a_directory(self, bundle_temp_dir):
+    def test_local_dags_path_is_not_a_directory(self, bundle_temp_dir) -> None:
         bundle_name = "test"
         # Create a file where the directory should be
         file_path = bundle_temp_dir / bundle_name
@@ -110,14 +110,14 @@ class TestGCSDagBundle:
         with pytest.raises(NotADirectoryError, match=f"Local Dags path: {file_path} is not a directory."):
             bundle.initialize()
 
-    def test_correct_bundle_path_used(self):
+    def test_correct_bundle_path_used(self) -> None:
         bundle = GCSDagBundle(
             name="test", gcp_conn_id=GCP_CONN_ID, prefix="project1_dags", bucket_name="airflow_dags"
         )
         assert str(bundle.base_dir) == str(bundle.gcs_dags_dir)
 
     @patch("airflow.providers.google.cloud.bundles.gcs.GCSDagBundle.gcs_hook", new_callable=PropertyMock)
-    def test_gcs_bucket_and_prefix_validated(self, mock_gcs_hook_property):
+    def test_gcs_bucket_and_prefix_validated(self, mock_gcs_hook_property) -> None:
         mock_hook = MagicMock()
         mock_gcs_hook_property.return_value = mock_hook
 
@@ -170,7 +170,7 @@ class TestGCSDagBundle:
         mock_hook.list.assert_not_called()
 
     @patch("airflow.providers.google.cloud.bundles.gcs.GCSDagBundle.gcs_hook", new_callable=PropertyMock)
-    def test_refresh(self, mock_gcs_hook_property):
+    def test_refresh(self, mock_gcs_hook_property) -> None:
         mock_hook = MagicMock()
         mock_gcs_hook_property.return_value = mock_hook
 
@@ -204,7 +204,7 @@ class TestGCSDagBundle:
         assert mock_hook.sync_to_local_dir.call_args_list == [sync_call, sync_call]
 
     @patch("airflow.providers.google.cloud.bundles.gcs.GCSDagBundle.gcs_hook", new_callable=PropertyMock)
-    def test_refresh_without_prefix(self, mock_gcs_hook_property):
+    def test_refresh_without_prefix(self, mock_gcs_hook_property) -> None:
         mock_hook = MagicMock()
         mock_gcs_hook_property.return_value = mock_hook
 

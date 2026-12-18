@@ -59,7 +59,7 @@ class TestQuickSightSensor:
             "ingestion_id": INGESTION_ID,
         }
 
-    def test_init(self):
+    def test_init(self) -> None:
         self.default_op_kwargs.pop("aws_conn_id", None)
 
         sensor = QuickSightSensor(
@@ -87,19 +87,19 @@ class TestQuickSightSensor:
         assert sensor.deferrable is False
 
     @pytest.mark.parametrize("status", ["COMPLETED"])
-    def test_poke_completed(self, status, mocked_get_status):
+    def test_poke_completed(self, status, mocked_get_status) -> None:
         mocked_get_status.return_value = status
         assert QuickSightSensor(**self.default_op_kwargs).poke({}) is True
         mocked_get_status.assert_called_once_with(None, DATA_SET_ID, INGESTION_ID)
 
     @pytest.mark.parametrize("status", ["INITIALIZED"])
-    def test_poke_not_completed(self, status, mocked_get_status):
+    def test_poke_not_completed(self, status, mocked_get_status) -> None:
         mocked_get_status.return_value = status
         assert QuickSightSensor(**self.default_op_kwargs).poke({}) is False
         mocked_get_status.assert_called_once_with(None, DATA_SET_ID, INGESTION_ID)
 
     @pytest.mark.parametrize("status", ["FAILED", "CANCELLED"])
-    def test_poke_terminated_status(self, status, mocked_get_status, mocked_get_error_info):
+    def test_poke_terminated_status(self, status, mocked_get_status, mocked_get_error_info) -> None:
         mocked_get_status.return_value = status
         mocked_get_error_info.return_value = "something bad happen"
         with pytest.raises(RuntimeError, match="Error info: something bad happen"):
@@ -107,7 +107,7 @@ class TestQuickSightSensor:
         mocked_get_status.assert_called_once_with(None, DATA_SET_ID, INGESTION_ID)
         mocked_get_error_info.assert_called_once_with(None, DATA_SET_ID, INGESTION_ID)
 
-    def test_execute_deferrable(self, mocked_account_id):
+    def test_execute_deferrable(self, mocked_account_id) -> None:
         sensor = QuickSightSensor(
             **self.default_op_kwargs, deferrable=True, poke_interval=20.5, max_retries=3
         )
@@ -125,13 +125,13 @@ class TestQuickSightSensor:
         assert kwargs["waiter_delay"] == 20
         assert kwargs["waiter_max_attempts"] == 3
 
-    def test_execute_complete(self):
+    def test_execute_complete(self) -> None:
         sensor = QuickSightSensor(**self.default_op_kwargs)
         event = {"status": "success", "ingestion_id": INGESTION_ID}
 
         assert sensor.execute_complete({}, event) is None
 
-    def test_execute_complete_failure(self):
+    def test_execute_complete_failure(self) -> None:
         sensor = QuickSightSensor(**self.default_op_kwargs)
         event = {"status": "error", "message": "Waiter error: max attempts reached"}
 

@@ -100,14 +100,14 @@ def _run_agent(toolset: AirflowTools, tool_name: str, tool_args: dict[str, Any])
 
 
 class TestAirflowTools:
-    def test_adds_every_tool_of_a_toolset(self):
+    def test_adds_every_tool_of_a_toolset(self) -> None:
         tools = asyncio.run(AirflowTools(SQLToolset("pg_default")).get_tools())
 
         assert [t.name for t in tools] == ["list_tables", "get_schema", "query", "check_query"]
         declaration = next(t for t in tools if t.name == "query")._get_declaration()
         assert declaration.parameters_json_schema["required"] == ["sql"]
 
-    def test_the_declaration_does_not_share_the_source_schema(self):
+    def test_the_declaration_does_not_share_the_source_schema(self) -> None:
         source = _tool(ToolResult("ok"))
         before = copy.deepcopy(source.parameters)
 
@@ -116,19 +116,19 @@ class TestAirflowTools:
 
         assert source.parameters == before
 
-    def test_marks_an_error_response_for_adk_telemetry(self):
+    def test_marks_an_error_response_for_adk_telemetry(self) -> None:
         tool = asyncio.run(AirflowTools(_tool(ToolResult("ok"))).get_tools())[0]
 
         assert tool._detect_error_in_response({"error": "Unknown column"}) == "TOOL_ERROR"
         assert tool._detect_error_in_response({"result": "ok"}) is None
 
-    def test_an_mcp_toolset_points_to_adks_mcp_toolset(self):
+    def test_an_mcp_toolset_points_to_adks_mcp_toolset(self) -> None:
         with pytest.raises(MCPToolsetNotSupportedError, match="ADK's McpToolset"):
             AirflowTools(MCPToolset("mcp_default"))
 
 
 class TestAgentRun:
-    def test_the_agent_reads_a_toolset_result(self):
+    def test_the_agent_reads_a_toolset_result(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook(records=[(1, "Ada")], last_description=[("id",), ("name",)])
 
@@ -136,24 +136,24 @@ class TestAgentRun:
 
         assert json.loads(response["result"])["rows"] == [[1, "Ada"]]
 
-    def test_a_correctable_failure_reaches_the_model_as_an_error(self):
+    def test_a_correctable_failure_reaches_the_model_as_an_error(self) -> None:
         toolset = AirflowTools(_tool(ToolResult("Unknown column 'nme'", is_error=True)))
 
         assert _run_agent(toolset, "lookup", {"key": "a"}) == {"error": "Unknown column 'nme'"}
 
-    def test_any_other_failure_fails_the_run(self):
+    def test_any_other_failure_fails_the_run(self) -> None:
         toolset = AirflowTools(_tool(PermissionError("role cannot read orders")))
 
         with pytest.raises(ToolCallError, match="PermissionError: role cannot read orders"):
             _run_agent(toolset, "lookup", {"key": "a"})
 
     @pytest.mark.enable_redact
-    def test_a_secret_in_a_result_reaches_the_model_masked(self, registered_secret):
+    def test_a_secret_in_a_result_reaches_the_model_masked(self, registered_secret) -> None:
         toolset = AirflowTools(_tool(ToolResult(f"key={registered_secret}")))
 
         assert _run_agent(toolset, "lookup", {"key": "a"}) == {"result": "key=***"}
 
-    def test_the_toolsets_calls_are_counted_as_adk(self):
+    def test_the_toolsets_calls_are_counted_as_adk(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook()
 

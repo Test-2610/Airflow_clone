@@ -44,7 +44,7 @@ DownstreamTasks = Enum("DownstreamTasks", {"positive": "positive"})
 
 
 class TestLLMDecoratedOperator:
-    def test_custom_operator_name(self):
+    def test_custom_operator_name(self) -> None:
         assert _LLMDecoratedOperator.custom_operator_name == "@task.llm"
 
     @patch("airflow.providers.common.ai.operators.llm.PydanticAIHook", autospec=True)
@@ -67,7 +67,7 @@ class TestLLMDecoratedOperator:
         )
 
     @patch("airflow.providers.common.ai.operators.llm.PydanticAIHook", autospec=True)
-    def test_execute_forwards_fallback_conn_ids_to_hook(self, mock_hook_cls, make_mock_run_result):
+    def test_execute_forwards_fallback_conn_ids_to_hook(self, mock_hook_cls, make_mock_run_result) -> None:
         """``fallback_conn_ids`` is accepted as a decorator kwarg without a per-decorator code change."""
         mock_agent = MagicMock(spec=["run_sync"])
         mock_agent.run_sync.return_value = make_mock_run_result("ok")
@@ -90,7 +90,7 @@ class TestLLMDecoratedOperator:
         [42, "", "   ", None, b"bytes", bytearray(b"x"), [], ()],
         ids=["non-string", "empty", "whitespace", "none", "bytes", "bytearray", "empty-list", "empty-tuple"],
     )
-    def test_execute_raises_on_invalid_prompt(self, return_value):
+    def test_execute_raises_on_invalid_prompt(self, return_value) -> None:
         """TypeError when the callable returns an unsupported prompt shape."""
         op = _LLMDecoratedOperator(
             task_id="test",
@@ -145,7 +145,7 @@ class TestLLMDecoratedOperator:
         )
 
     @patch("airflow.providers.common.ai.operators.llm.LLMOperator.execute", autospec=True)
-    def test_execute_renders_only_the_returned_prompt(self, mock_execute):
+    def test_execute_renders_only_the_returned_prompt(self, mock_execute) -> None:
         """Fields rendered before execute() are not rendered again; only the returned prompt is."""
         op = _LLMDecoratedOperator(
             task_id="test",

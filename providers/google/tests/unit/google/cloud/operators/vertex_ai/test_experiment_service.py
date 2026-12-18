@@ -48,7 +48,7 @@ TEST_DELETE_BACKING_TENSORBOARD_RUNS = True
 
 class TestVertexAICreateExperimentOperator:
     @mock.patch(VERTEX_AI_PATH.format("ExperimentHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = CreateExperimentOperator(
             task_id=TASK_ID,
             project_id=GCP_PROJECT,
@@ -74,7 +74,7 @@ class TestVertexAICreateExperimentOperator:
 
 class TestVertexAIDeleteExperimentOperator:
     @mock.patch(VERTEX_AI_PATH.format("ExperimentHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = DeleteExperimentOperator(
             task_id=TASK_ID,
             project_id=GCP_PROJECT,
@@ -99,7 +99,7 @@ class TestVertexAIDeleteExperimentOperator:
 
 class TestVertexAICreateExperimentRunOperator:
     @mock.patch(VERTEX_AI_PATH.format("ExperimentRunHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = CreateExperimentRunOperator(
             task_id=TASK_ID,
             project_id=GCP_PROJECT,
@@ -127,7 +127,7 @@ class TestVertexAICreateExperimentRunOperator:
 
 class TestVertexAIListExperimentRunsOperator:
     @mock.patch(VERTEX_AI_PATH.format("ExperimentRunHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = ListExperimentRunsOperator(
             task_id=TASK_ID,
             project_id=GCP_PROJECT,
@@ -150,7 +150,7 @@ class TestVertexAIListExperimentRunsOperator:
 
 class TestVertexAIUpdateExperimentRunStateOperator:
     @mock.patch(VERTEX_AI_PATH.format("ExperimentRunHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = UpdateExperimentRunStateOperator(
             task_id=TASK_ID,
             project_id=GCP_PROJECT,
@@ -177,7 +177,7 @@ class TestVertexAIUpdateExperimentRunStateOperator:
 
 class TestVertexAIDeleteExperimentRunOperator:
     @mock.patch(VERTEX_AI_PATH.format("ExperimentRunHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = DeleteExperimentRunOperator(
             task_id=TASK_ID,
             project_id=GCP_PROJECT,

@@ -53,7 +53,7 @@ def mock_metadata_distribution(mocker):
 
 
 class TestPluginsDirectorySource:
-    def test_should_return_correct_path_name(self, tmp_path):
+    def test_should_return_correct_path_name(self, tmp_path) -> None:
         plugins_folder = str(tmp_path)
         test_file = tmp_path / "test_plugins_manager.py"
         test_file.write_text("# test file")
@@ -65,7 +65,7 @@ class TestPluginsDirectorySource:
 
 
 class TestEntryPointSource:
-    def test_should_return_correct_source_details(self, mock_metadata_distribution):
+    def test_should_return_correct_source_details(self, mock_metadata_distribution) -> None:
         mock_entrypoint = mock.Mock()
         mock_entrypoint.name = "test-entrypoint-plugin"
         mock_entrypoint.module = "module_name_plugin"
@@ -86,7 +86,7 @@ class TestEntryPointSource:
 
 
 class TestPluginsManager:
-    def test_entrypoint_plugin_errors_dont_raise_exceptions(self, mock_metadata_distribution, caplog):
+    def test_entrypoint_plugin_errors_dont_raise_exceptions(self, mock_metadata_distribution, caplog) -> None:
         """
         Test that Airflow does not raise an error if there is any Exception because of a plugin.
         """
@@ -119,13 +119,13 @@ class TestPluginsManager:
 
 
 class TestAirflowPluginTeamName:
-    def test_team_name_defaults_to_none(self):
+    def test_team_name_defaults_to_none(self) -> None:
         class GlobalPlugin(AirflowPlugin):
             name = "global_plugin"
 
         assert GlobalPlugin.team_name is None
 
-    def test_team_name_can_be_scoped_to_a_team(self):
+    def test_team_name_can_be_scoped_to_a_team(self) -> None:
         class TeamPlugin(AirflowPlugin):
             name = "team_plugin"
             team_name = "team_a"

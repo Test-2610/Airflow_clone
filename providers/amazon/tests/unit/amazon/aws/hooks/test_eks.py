@@ -1217,7 +1217,7 @@ class TestEksHook:
 
     @mock.patch.object(EksHook, "generate_config_file", autospec=True)
     @mock.patch.object(EksHook, "get_session", autospec=True)
-    def test_generate_config_file_with_credentials(self, get_session, generate_config):
+    def test_generate_config_file_with_credentials(self, get_session, generate_config) -> None:
         hook = EksHook(aws_conn_id=None)
         session = mock.create_autospec(Session, instance=True)
         session.get_credentials.return_value = Credentials("access-key", "secret-key", "session-token")
@@ -1244,7 +1244,7 @@ class TestEksHook:
 
     @mock.patch.object(EksHook, "generate_config_file", autospec=True)
     @mock.patch.object(EksHook, "get_session", autospec=True)
-    def test_auth_context_cleans_up_after_caller_failure(self, get_session, generate_config):
+    def test_auth_context_cleans_up_after_caller_failure(self, get_session, generate_config) -> None:
         hook = EksHook(aws_conn_id=None)
         session = mock.create_autospec(Session, instance=True)
         session.get_credentials.return_value = Credentials("access-key", "secret-key", "session-token")
@@ -1264,7 +1264,7 @@ class TestEksHook:
 
     @mock.patch.object(EksHook, "generate_config_file", autospec=True)
     @mock.patch.object(EksHook, "get_session", autospec=True)
-    def test_auth_context_cleans_up_after_kubeconfig_failure(self, get_session, generate_config):
+    def test_auth_context_cleans_up_after_kubeconfig_failure(self, get_session, generate_config) -> None:
         hook = EksHook(aws_conn_id=None)
         session = mock.create_autospec(Session, instance=True)
         session.get_credentials.return_value = Credentials("access-key", "secret-key", "session-token")
@@ -1305,7 +1305,7 @@ class TestEksHook:
             [None, None, ""],
         ],
     )
-    def test_generate_config_file(self, mock_conn, aws_conn_id, region_name, expected_region_args):
+    def test_generate_config_file(self, mock_conn, aws_conn_id, region_name, expected_region_args) -> None:
         mock_conn.describe_cluster.return_value = {
             "cluster": {"certificateAuthority": {"data": "test-cert"}, "endpoint": "test-endpoint"}
         }
@@ -1418,7 +1418,7 @@ class TestEksHook:
         assert f"--sts-url '{sts_url}'" in command_arg
         mock_get_connection.assert_called_with("eks_conn")
 
-    def test_command_template_captures_stderr_separately(self):
+    def test_command_template_captures_stderr_separately(self) -> None:
         """Verify COMMAND keeps stderr out of stdout while preserving errors."""
         # Verify stderr is not merged with stdout (the core correctness requirement)
         assert "2>&1" not in COMMAND, (
@@ -1429,7 +1429,7 @@ class TestEksHook:
         assert 'cat "$stderr_file" >&2' in COMMAND
         assert "2>/dev/null" not in COMMAND
 
-    def test_command_template_uses_last_stdout_line_with_posix_shell(self, tmp_path):
+    def test_command_template_uses_last_stdout_line_with_posix_shell(self, tmp_path) -> None:
         credentials_file = tmp_path / "credentials"
         credentials_file.write_text(
             "export AWS_ACCESS_KEY_ID='test-access-key'\nexport AWS_SECRET_ACCESS_KEY='test-secret-key'\n"
@@ -1459,12 +1459,12 @@ class TestEksHook:
             "status": {"expirationTimestamp": "2026-09-04T18:04:59Z", "token": "test-token"},
         }
 
-    def test_command_template_does_not_print_token_output_on_error(self):
+    def test_command_template_does_not_print_token_output_on_error(self) -> None:
         """Verify the error path does not echo stdout, which can contain a token."""
         failure_block = COMMAND.split('if [ "$status" -ne 0 ]; then', 1)[1].split("fi", 1)[0]
         assert '"$output"' not in failure_block
 
-    def test_command_template_validates_token(self):
+    def test_command_template_validates_token(self) -> None:
         """Verify COMMAND template validates that the token was successfully
         extracted before producing the ExecCredential JSON. Without this check,
         a malformed ExecCredential with an empty token is sent to the API server,

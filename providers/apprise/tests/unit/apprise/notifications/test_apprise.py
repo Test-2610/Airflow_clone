@@ -42,7 +42,7 @@ class TestAppriseNotifier:
         )
 
     @mock.patch("airflow.providers.apprise.notifications.apprise.AppriseHook")
-    def test_notifier(self, mock_apprise_hook, create_dag_without_db):
+    def test_notifier(self, mock_apprise_hook, create_dag_without_db) -> None:
         notifier = send_apprise_notification(body="DISK at 99%", notify_type=NotifyType.FAILURE)
         notifier({"dag": create_dag_without_db("test_notifier")})
         call_args = mock_apprise_hook.return_value.notify.call_args.kwargs
@@ -60,7 +60,7 @@ class TestAppriseNotifier:
         mock_apprise_hook.return_value.notify.assert_called_once()
 
     @mock.patch("airflow.providers.apprise.notifications.apprise.AppriseHook")
-    def test_notifier_with_notifier_class(self, mock_apprise_hook, create_dag_without_db):
+    def test_notifier_with_notifier_class(self, mock_apprise_hook, create_dag_without_db) -> None:
         notifier = AppriseNotifier(body="DISK at 99%", notify_type=NotifyType.FAILURE)
         notifier({"dag": create_dag_without_db("test_notifier")})
         call_args = mock_apprise_hook.return_value.notify.call_args.kwargs
@@ -78,7 +78,7 @@ class TestAppriseNotifier:
         mock_apprise_hook.return_value.notify.assert_called_once()
 
     @mock.patch("airflow.providers.apprise.notifications.apprise.AppriseHook")
-    def test_notifier_templated(self, mock_apprise_hook, create_dag_without_db):
+    def test_notifier_templated(self, mock_apprise_hook, create_dag_without_db) -> None:
         notifier = AppriseNotifier(
             notify_type=NotifyType.FAILURE,
             title="DISK at 99% {{dag.dag_id}}",
@@ -101,7 +101,7 @@ class TestAppriseNotifier:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.apprise.notifications.apprise.AppriseHook")
-    async def test_async_apprise_notifier(self, mock_apprise_hook, create_dag_without_db):
+    async def test_async_apprise_notifier(self, mock_apprise_hook, create_dag_without_db) -> None:
         mock_apprise_hook.return_value.async_notify = mock.AsyncMock()
 
         notifier = send_apprise_notification(body="DISK at 99%", notify_type=NotifyType.FAILURE)

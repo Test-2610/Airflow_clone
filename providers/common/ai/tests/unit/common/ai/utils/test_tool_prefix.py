@@ -28,19 +28,19 @@ class _Prefixed(ToolPrefixMixin):
 
 class TestValidateToolPrefix:
     @pytest.mark.parametrize("tool_prefix", ["a-b", "9lives", "has space"])
-    def test_rejects_a_prefix_that_is_not_an_identifier(self, tool_prefix):
+    def test_rejects_a_prefix_that_is_not_an_identifier(self, tool_prefix) -> None:
         with pytest.raises(
             ValueError, match=f"tool_prefix must be a valid Python identifier, got {tool_prefix!r}"
         ):
             validate_tool_prefix(tool_prefix)
 
     @pytest.mark.parametrize("tool_prefix", ["", "pg", "_pg", "pg2"])
-    def test_accepts_an_empty_or_identifier_prefix(self, tool_prefix):
+    def test_accepts_an_empty_or_identifier_prefix(self, tool_prefix) -> None:
         validate_tool_prefix(tool_prefix)
 
 
 class TestToolPrefixMixin:
-    def test_set_tool_prefix_rejects_and_keeps_the_previous_prefix(self):
+    def test_set_tool_prefix_rejects_and_keeps_the_previous_prefix(self) -> None:
         toolset = _Prefixed("pg")
 
         with pytest.raises(ValueError, match="valid Python identifier"):
@@ -48,11 +48,11 @@ class TestToolPrefixMixin:
 
         assert toolset._tool_prefix == "pg"
 
-    def test_the_prefix_defaults_to_empty(self):
+    def test_the_prefix_defaults_to_empty(self) -> None:
         assert ToolPrefixMixin._tool_prefix == ""
 
     @pytest.mark.parametrize(("tool_prefix", "expected"), [("", "query"), ("pg", "pg_query")])
-    def test_build_tool_name(self, tool_prefix, expected):
+    def test_build_tool_name(self, tool_prefix, expected) -> None:
         assert _Prefixed(tool_prefix)._build_tool_name("query") == expected
 
     @pytest.mark.parametrize(
@@ -71,8 +71,8 @@ class TestToolPrefixMixin:
         ("tool_prefix", "separator", "expected"),
         [("", "-", ""), ("", "_", ""), ("pg", "-", "-pg"), ("pg", "_", "_pg")],
     )
-    def test_get_tool_prefix_id_suffix(self, tool_prefix, separator, expected):
+    def test_get_tool_prefix_id_suffix(self, tool_prefix, separator, expected) -> None:
         assert _Prefixed(tool_prefix)._get_tool_prefix_id_suffix(separator) == expected
 
-    def test_get_tool_prefix_id_suffix_defaults_to_a_dash(self):
+    def test_get_tool_prefix_id_suffix_defaults_to_a_dash(self) -> None:
         assert _Prefixed("pg")._get_tool_prefix_id_suffix() == "-pg"

@@ -28,7 +28,7 @@ from airflow.serialization.definitions.operatorlink import XComOperatorLink
 
 
 @mock.patch("airflow.serialization.definitions.operatorlink.create_session", autospec=True)
-def test_operator_link_lookup_is_bounded(create_session):
+def test_operator_link_lookup_is_bounded(create_session) -> None:
     session = mock.create_autospec(Session, instance=True)
     create_session.return_value.__enter__.return_value = session
     result = mock.create_autospec(Result, instance=True)
@@ -46,7 +46,7 @@ def test_operator_link_lookup_is_bounded(create_session):
 
 @mock.patch("airflow.sdk.serde.deserialize", autospec=True)
 @mock.patch("airflow.serialization.definitions.operatorlink.create_session", autospec=True)
-def test_operator_link_renders_airflow_class_payload(create_session, serde_deserialize):
+def test_operator_link_renders_airflow_class_payload(create_session, serde_deserialize) -> None:
     session = mock.create_autospec(Session, instance=True)
     create_session.return_value.__enter__.return_value = session
     result = mock.create_autospec(Result, instance=True)

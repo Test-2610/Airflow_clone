@@ -23,7 +23,7 @@ from airflow.providers.amazon.aws.triggers.athena import AthenaSparkTrigger, Ath
 
 
 class TestAthenaTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         query_execution_id = "test_query_execution_id"
         waiter_delay = 30
         waiter_max_attempts = 60
@@ -60,7 +60,7 @@ class TestAthenaSparkTrigger:
             ),
         ],
     )
-    def test_serialization(self, aws_kwargs):
+    def test_serialization(self, aws_kwargs) -> None:
         expected_kwargs = {
             "calculation_execution_id": "test_calculation_execution_id",
             "waiter_delay": 30,
@@ -76,7 +76,7 @@ class TestAthenaSparkTrigger:
         assert kwargs == expected_kwargs
         assert AthenaSparkTrigger(**kwargs).serialize() == (classpath, kwargs)
 
-    def test_waiter_configuration(self):
+    def test_waiter_configuration(self) -> None:
         calculation_execution_id = "test_calculation_execution_id"
 
         trigger = AthenaSparkTrigger(

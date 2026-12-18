@@ -63,7 +63,7 @@ def _byo_embedding(vectors: list[list[float]] | None = None):
 
 
 class TestEmbeddingOperatorInit:
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         # ``documents`` must be templated so ``loader.output`` (XComArg) is
         # resolved before execute. The earlier rationale that "list[dict]
         # doesn't survive Jinja stringification" was wrong -- Templater
@@ -81,7 +81,7 @@ class TestEmbeddingOperatorInit:
 
 class TestEmbeddingOperatorExecute:
     @patch("airflow.providers.common.ai.hooks.llamaindex.LlamaIndexHook.get_embedding_model")
-    def test_string_embed_model_goes_through_hook(self, mock_get_embed, _li):
+    def test_string_embed_model_goes_through_hook(self, mock_get_embed, _li) -> None:
         # `embed_model` as a string -> hook builds OpenAIEmbedding.
         _li["SentenceSplitter"].return_value.get_nodes_from_documents.return_value = [
             _node(text="chunk a"),
@@ -103,7 +103,7 @@ class TestEmbeddingOperatorExecute:
         assert result["chunks"][0]["vector"] == [0.1, 0.2]
 
     @patch("airflow.providers.common.ai.hooks.llamaindex.LlamaIndexHook")
-    def test_string_embed_model_forwards_embed_conn_id(self, mock_hook_cls, _li):
+    def test_string_embed_model_forwards_embed_conn_id(self, mock_hook_cls, _li) -> None:
         # ``embed_conn_id`` overrides ``llm_conn_id`` for the embedding API.
         _li["SentenceSplitter"].return_value.get_nodes_from_documents.return_value = [_node()]
         mock_hook_cls.return_value.get_embedding_model.return_value = _byo_embedding()
@@ -132,7 +132,7 @@ class TestEmbeddingOperatorExecute:
             ({"dimensions": 128}, True),
         ],
     )
-    def test_byo_embed_model_bypasses_hook(self, _li, caplog, embedding_kwargs, expect_warning):
+    def test_byo_embed_model_bypasses_hook(self, _li, caplog, embedding_kwargs, expect_warning) -> None:
         # `embed_model` is a non-string instance -> hook is bypassed and the
         # user's instance does the embedding.
         byo = _byo_embedding(vectors=[[0.5]])
@@ -151,7 +151,7 @@ class TestEmbeddingOperatorExecute:
         warning = "embedding_kwargs is ignored when embed_model is a pre-built embedding model"
         assert any(warning in record.message for record in caplog.records) is expect_warning
 
-    def test_invalid_embed_model_raises_typeerror(self, _li):
+    def test_invalid_embed_model_raises_typeerror(self, _li) -> None:
         # An object that's neither None/str nor duck-types as BaseEmbedding
         # (e.g. an unresolved XComArg or random user input) raises TypeError
         # with a clear pointer rather than a cryptic downstream error.
@@ -165,7 +165,7 @@ class TestEmbeddingOperatorExecute:
         with pytest.raises(TypeError, match="embed_model must be"):
             op.execute(context=MagicMock())
 
-    def test_chunks_carry_text_metadata_vector(self, _li):
+    def test_chunks_carry_text_metadata_vector(self, _li) -> None:
         _li["SentenceSplitter"].return_value.get_nodes_from_documents.return_value = [
             _node(text="x", metadata={"k": "v"}),
             _node(text="y", metadata={"k": "v2"}),
@@ -183,7 +183,7 @@ class TestEmbeddingOperatorExecute:
             {"text": "y", "metadata": {"k": "v2"}, "vector": [3.0, 4.0]},
         ]
 
-    def test_nodes_embedded_with_embed_metadata_mode(self, _li):
+    def test_nodes_embedded_with_embed_metadata_mode(self, _li) -> None:
         # llama-index's own ``embed_nodes()`` embeds
         # ``node.get_content(metadata_mode=MetadataMode.EMBED)`` (includes
         # metadata, respects ``excluded_embed_metadata_keys``). The pre-embed
@@ -203,7 +203,7 @@ class TestEmbeddingOperatorExecute:
         byo.get_text_embedding_batch.assert_called_once()
         assert byo.get_text_embedding_batch.call_args.args[0] == ["chunk a"]
 
-    def test_index_only_built_when_persisting(self, _li):
+    def test_index_only_built_when_persisting(self, _li) -> None:
         # Without ``persist_dir`` the index would be built and immediately
         # discarded; the vectors come from the pre-embed step.
         _li["SentenceSplitter"].return_value.get_nodes_from_documents.return_value = [_node()]
@@ -217,7 +217,7 @@ class TestEmbeddingOperatorExecute:
 
         _li["VectorStoreIndex"].assert_not_called()
 
-    def test_vectors_populated_with_real_llama_index(self):
+    def test_vectors_populated_with_real_llama_index(self) -> None:
         # Regression test for #68416: ``VectorStoreIndex`` attaches embeddings
         # to node *copies* (``model_copy()`` in ``_get_node_with_embedding``),
         # so reading ``node.embedding`` after index construction returns
@@ -258,7 +258,7 @@ def _embed_and_record(**kwargs):
 
 
 class TestEmbeddingOperatorMetadata:
-    def test_bookkeeping_metadata_is_left_out_of_the_embedded_text_and_kept_in_the_output(self):
+    def test_bookkeeping_metadata_is_left_out_of_the_embedded_text_and_kept_in_the_output(self) -> None:
         result, embedded = _embed_and_record(
             documents=[{"text": "Revenue grew.", "metadata": _LOADER_METADATA}]
         )
@@ -266,7 +266,7 @@ class TestEmbeddingOperatorMetadata:
         assert embedded == ["file_name: report.pdf\npage_number: 3\n\nRevenue grew."]
         assert result["chunks"][0]["metadata"] == _LOADER_METADATA
 
-    def test_more_keys_can_be_left_out(self):
+    def test_more_keys_can_be_left_out(self) -> None:
         result, embedded = _embed_and_record(
             documents=[{"text": "Revenue grew.", "metadata": _LOADER_METADATA}],
             excluded_metadata_keys=["content_sha256", "file_size", "has_text", "file_name"],
@@ -275,7 +275,7 @@ class TestEmbeddingOperatorMetadata:
         assert embedded == ["page_number: 3\n\nRevenue grew."]
         assert result["chunks"][0]["metadata"] == _LOADER_METADATA
 
-    def test_a_list_replaces_the_default(self):
+    def test_a_list_replaces_the_default(self) -> None:
         _, embedded = _embed_and_record(
             documents=[{"text": "Revenue grew.", "metadata": _LOADER_METADATA}],
             excluded_metadata_keys=["file_name"],
@@ -286,7 +286,7 @@ class TestEmbeddingOperatorMetadata:
         assert "file_size: 48213" in text
         assert "has_text: True" in text
 
-    def test_an_empty_list_embeds_every_key(self):
+    def test_an_empty_list_embeds_every_key(self) -> None:
         _, embedded = _embed_and_record(
             documents=[{"text": "Revenue grew.", "metadata": _LOADER_METADATA}], excluded_metadata_keys=[]
         )
@@ -309,13 +309,13 @@ class TestEmbeddingOperatorMetadata:
             {"file_name": "report.pdf", "page_number": 3}
         )
 
-    def test_a_string_of_keys_is_refused(self):
+    def test_a_string_of_keys_is_refused(self) -> None:
         with pytest.raises(TypeError, match="list of keys"):
             LlamaIndexEmbeddingOperator(task_id="test", documents=[], excluded_metadata_keys="file_name")
 
 
 class TestEmbeddingOperatorVectorStore:
-    def test_chunks_are_added_to_the_store_with_their_text_and_vectors(self):
+    def test_chunks_are_added_to_the_store_with_their_text_and_vectors(self) -> None:
         store = MemoryVectorStore()
 
         result, _ = _embed_and_record(
@@ -351,7 +351,7 @@ class TestEmbeddingOperatorVectorStore:
         assert chunk["text"] == "Revenue grew."
         assert chunk["metadata"] == {"file_name": "a.txt"}
 
-    def test_each_chunk_is_stored_under_its_documents_id_which_is_not_embedded(self):
+    def test_each_chunk_is_stored_under_its_documents_id_which_is_not_embedded(self) -> None:
         store = MemoryVectorStore()
         documents = [
             {"text": "Page one.", "metadata": {"document_id": "aapl-10k-2026", "page_number": 1}},
@@ -369,7 +369,7 @@ class TestEmbeddingOperatorVectorStore:
         assert embedded == ["page_number: 1\n\nPage one.", "page_number: 2\n\nPage two.", "Other filing."]
         assert [chunk["metadata"] for chunk in result["chunks"]] == [doc["metadata"] for doc in documents]
 
-    def test_a_document_without_an_id_is_added_again_on_every_run(self):
+    def test_a_document_without_an_id_is_added_again_on_every_run(self) -> None:
         store = MemoryVectorStore()
         documents = [{"text": "No ID.", "metadata": {}}]
 
@@ -381,7 +381,7 @@ class TestEmbeddingOperatorVectorStore:
         assert store.listed == []
         assert store.deleted_chunks == []
 
-    def test_a_new_run_replaces_the_chunks_of_each_document_it_has_an_id_for(self):
+    def test_a_new_run_replaces_the_chunks_of_each_document_it_has_an_id_for(self) -> None:
         store = MemoryVectorStore()
 
         def run(*documents):
@@ -402,7 +402,7 @@ class TestEmbeddingOperatorVectorStore:
         assert store.listed == ["aapl"]
         assert sorted(row["text"] for row in store.rows) == ["Cloud grew.", "Revenue grew 5%."]
 
-    def test_a_document_s_chunks_are_listed_by_comparing_its_id_as_text(self):
+    def test_a_document_s_chunks_are_listed_by_comparing_its_id_as_text(self) -> None:
         # PGVectorStore compares an EQ filter's value as a number whenever it reads as one, so
         # "7" would also find "007"'s chunks, and a table holding any other ID would fail the
         # query. It compares an IN list as text.
@@ -421,7 +421,7 @@ class TestEmbeddingOperatorVectorStore:
         assert set(store.list_operators) == {FilterOperator.IN}
         assert sorted(row["text"] for row in store.rows) == ["Bond.", "Seven again."]
 
-    def test_a_failed_embedding_leaves_the_store_as_it_was(self):
+    def test_a_failed_embedding_leaves_the_store_as_it_was(self) -> None:
         store = MemoryVectorStore()
         documents = [{"text": "Revenue grew.", "metadata": {"document_id": "aapl"}}]
         _embed_and_record(documents=documents, vector_store=lambda: store)
@@ -518,7 +518,7 @@ class TestEmbeddingOperatorVectorStore:
 
         assert [row["text"] for row in store.rows] == ["Page 0.", "Page 1.", "Page 2."]
 
-    def test_a_store_that_cannot_list_and_delete_chunks_by_id_fails_before_anything_is_embedded(self):
+    def test_a_store_that_cannot_list_and_delete_chunks_by_id_fails_before_anything_is_embedded(self) -> None:
         class DeletesOnlyByDocumentStore(MemoryVectorStore):
             get_nodes = BasePydanticVectorStore.get_nodes
             delete_nodes = BasePydanticVectorStore.delete_nodes
@@ -556,7 +556,7 @@ class TestEmbeddingOperatorVectorStore:
 
         embedding.get_text_embedding_batch.assert_not_called()
 
-    def test_chunks_are_added_in_batches(self, monkeypatch):
+    def test_chunks_are_added_in_batches(self, monkeypatch) -> None:
         monkeypatch.setattr("airflow.providers.common.ai.operators.llamaindex_embedding._ADD_BATCH_SIZE", 2)
         store = MemoryVectorStore()
 
@@ -566,7 +566,7 @@ class TestEmbeddingOperatorVectorStore:
 
         assert store.add_calls == [2, 2, 1]
 
-    def test_a_store_it_cannot_use_fails_before_anything_is_embedded(self):
+    def test_a_store_it_cannot_use_fails_before_anything_is_embedded(self) -> None:
         # The cases open_vector_store refuses are tested with it; this checks the operator calls it
         # before embedding.
         embedding = _byo_embedding()
@@ -579,11 +579,11 @@ class TestEmbeddingOperatorVectorStore:
 
         embedding.get_text_embedding_batch.assert_not_called()
 
-    def test_a_store_instead_of_a_function_is_refused(self):
+    def test_a_store_instead_of_a_function_is_refused(self) -> None:
         with pytest.raises(TypeError, match="must be a function"):
             LlamaIndexEmbeddingOperator(task_id="test", documents=[], vector_store=MemoryVectorStore())
 
-    def test_persist_dir_and_vector_store_together_are_refused(self):
+    def test_persist_dir_and_vector_store_together_are_refused(self) -> None:
         with pytest.raises(ValueError, match="not both"):
             LlamaIndexEmbeddingOperator(
                 task_id="test", documents=[], persist_dir="/tmp/index", vector_store=MemoryVectorStore
@@ -644,7 +644,7 @@ class TestEmbeddingOperatorPersist:
 
     @patch("airflow.providers.common.compat.sdk.ObjectStoragePath")
     @patch("airflow.providers.common.ai.hooks.llamaindex.LlamaIndexHook.get_embedding_model")
-    def test_cloud_uri_persist_dir_uses_object_storage_path(self, mock_get_embed, mock_osp_cls, _li):
+    def test_cloud_uri_persist_dir_uses_object_storage_path(self, mock_get_embed, mock_osp_cls, _li) -> None:
         # ``ObjectStoragePath.__str__`` returns ``<scheme>://<conn_id>@<bucket>/...``
         # when ``conn_id`` is set, which fsspec misinterprets. The operator must
         # pass the **raw** user URI to ``persist_dir=`` and supply
@@ -732,7 +732,7 @@ class TestEmbeddingOperatorDurable:
             task_id="test", documents=[{"text": "doc"}], embed_model=embedding, durable_batch_size=2, **kwargs
         )
 
-    def test_retry_embeds_only_the_batches_an_earlier_attempt_did_not_finish(self, storage):
+    def test_retry_embeds_only_the_batches_an_earlier_attempt_did_not_finish(self, storage) -> None:
         with pytest.raises(ConnectionError):
             self._operator(_embedding_by_text(fail_on_call=3), durable=True).execute(context=_CONTEXT)
         assert sorted(storage.entries) == [
@@ -749,7 +749,7 @@ class TestEmbeddingOperatorDurable:
         assert [chunk["vector"] for chunk in result["chunks"]] == [[0.0], [1.0], [2.0], [3.0], [4.0]]
         assert storage.entries == {}
 
-    def test_retry_embeds_again_a_batch_whose_save_was_refused(self, storage, caplog):
+    def test_retry_embeds_again_a_batch_whose_save_was_refused(self, storage, caplog) -> None:
         # The store refuses the second batch, as the task state store does with a value it cannot write.
         storage.refuse.add("__commonai_durable__embed_batch_1")
         with pytest.raises(ConnectionError):
@@ -800,7 +800,7 @@ class TestEmbeddingOperatorDurable:
 
         assert storage.entries == {}
 
-    def test_success_deletes_batches_past_a_gap(self, storage):
+    def test_success_deletes_batches_past_a_gap(self, storage) -> None:
         # What an earlier attempt can leave: a refused save at position 1, a batch kept at 2.
         storage.entries = {
             "__commonai_durable__embed_batch_count": {"count": 3},
@@ -818,7 +818,7 @@ class TestEmbeddingOperatorDurable:
 
         assert storage.entries == {}
 
-    def test_retry_embeds_again_a_batch_whose_text_changed(self, storage, _li):
+    def test_retry_embeds_again_a_batch_whose_text_changed(self, storage, _li) -> None:
         with pytest.raises(ConnectionError):
             self._operator(_embedding_by_text(fail_on_call=3), durable=True).execute(context=_CONTEXT)
         _li["SentenceSplitter"].return_value.get_nodes_from_documents.return_value = [
@@ -855,7 +855,7 @@ class TestEmbeddingOperatorDurable:
 
         assert retry_embedding.get_text_embedding_batch.call_count == calls
 
-    def test_kept_batches_of_another_vector_size_are_embedded_again(self, storage, caplog):
+    def test_kept_batches_of_another_vector_size_are_embedded_again(self, storage, caplog) -> None:
         with pytest.raises(ConnectionError):
             self._operator(_embedding_by_text(fail_on_call=3), durable=True).execute(context=_CONTEXT)
 
@@ -975,7 +975,7 @@ class TestEmbeddingOperatorDurable:
         # of any higher positions an earlier attempt kept.
         assert storage.entries == {"__commonai_durable__embed_batch_count": {"count": 3}}
 
-    def test_an_attempt_whose_count_is_refused_keeps_no_batch(self, storage, caplog):
+    def test_an_attempt_whose_count_is_refused_keeps_no_batch(self, storage, caplog) -> None:
         # Cleanup reaches only the positions a recorded count covers, so a batch kept without
         # one would outlive the task.
         storage.refuse.add("__commonai_durable__embed_batch_count")
@@ -1014,7 +1014,7 @@ class TestEmbeddingOperatorDurable:
         assert store.add_calls == [5]
         assert storage.entries == {}
 
-    def test_a_malformed_kept_batch_is_embedded_again(self, storage):
+    def test_a_malformed_kept_batch_is_embedded_again(self, storage) -> None:
         with pytest.raises(ConnectionError):
             self._operator(_embedding_by_text(fail_on_call=3), durable=True).execute(context=_CONTEXT)
         storage.entries["__commonai_durable__embed_batch_0"]["data"] = "not base64!"
@@ -1036,7 +1036,7 @@ class TestEmbeddingOperatorDurable:
             pytest.param({"durable": True}, 3, id="on-without-retries"),
         ],
     )
-    def test_durable_is_off_unless_turned_on(self, storage, kwargs, batches):
+    def test_durable_is_off_unless_turned_on(self, storage, kwargs, batches) -> None:
         embedding = _embedding_by_text()
 
         self._operator(embedding, **kwargs).execute(context=_CONTEXT)
@@ -1098,7 +1098,7 @@ class TestEmbeddingOperatorDurable:
         assert caplog.messages == ["Split 1 documents into 5 chunks", message]
 
 
-def test_kept_batch_is_reused_only_for_the_same_input():
+def test_kept_batch_is_reused_only_for_the_same_input() -> None:
     from airflow.providers.common.ai.operators.llamaindex_embedding import _decode_batch, _encode_batch
 
     vectors = [[0.1, -2.5, 1e-300], [3.141592653589793, 0.0, -0.0]]
@@ -1111,7 +1111,7 @@ def test_kept_batch_is_reused_only_for_the_same_input():
     assert _decode_batch({**entry, "dim": 2}, "f", 2) is None
 
 
-def test_fingerprint_keeps_the_boundaries_between_texts():
+def test_fingerprint_keeps_the_boundaries_between_texts() -> None:
     from airflow.providers.common.ai.operators.llamaindex_embedding import _fingerprint
 
     assert _fingerprint("m", ["a\x00b", "c"]) != _fingerprint("m", ["a", "b\x00c"])
@@ -1129,7 +1129,7 @@ def test_fingerprint_keeps_the_boundaries_between_texts():
         pytest.param({"dim": None}, id="no-dim"),
     ],
 )
-def test_a_malformed_kept_batch_is_not_reused(damage):
+def test_a_malformed_kept_batch_is_not_reused(damage) -> None:
     from airflow.providers.common.ai.operators.llamaindex_embedding import _decode_batch, _encode_batch
 
     entry = {"fingerprint": "f", **_encode_batch([[0.1, -2.5, 1e-300], [3.0, 0.0, -0.0]]), **damage}

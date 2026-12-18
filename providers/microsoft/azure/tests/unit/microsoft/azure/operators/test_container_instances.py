@@ -104,7 +104,7 @@ def make_mock_container(state: str, exit_code: int, detail_status: str, events: 
 
 class TestACIOperator:
     @mock.patch("airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook")
-    def test_execute(self, aci_mock):
+    def test_execute(self, aci_mock) -> None:
         expected_cg = make_mock_container(state="Terminated", exit_code=0, detail_status="test")
 
         aci_mock.return_value.get_state.return_value = expected_cg
@@ -141,7 +141,7 @@ class TestACIOperator:
         assert aci_mock.return_value.delete.call_count == 1
 
     @mock.patch("airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook")
-    def test_execute_with_failures(self, aci_mock):
+    def test_execute_with_failures(self, aci_mock) -> None:
         expected_cg = make_mock_container(state="Terminated", exit_code=1, detail_status="test")
         aci_mock.return_value.get_state.return_value = expected_cg
 
@@ -163,7 +163,7 @@ class TestACIOperator:
 
     @mock.patch("airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook")
     @pytest.mark.parametrize("state", ["Terminated", "Unhealthy"])
-    def test_execute_with_failures_without_removal(self, aci_mock, state):
+    def test_execute_with_failures_without_removal(self, aci_mock, state) -> None:
         expected_cg = make_mock_container(state=state, exit_code=1, detail_status="test")
         aci_mock.return_value.get_state.return_value = expected_cg
 
@@ -185,7 +185,7 @@ class TestACIOperator:
         assert aci_mock.return_value.delete.call_count == 0
 
     @mock.patch("airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook")
-    def test_execute_with_tags(self, aci_mock):
+    def test_execute_with_tags(self, aci_mock) -> None:
         expected_cg = make_mock_container(state="Terminated", exit_code=0, detail_status="test")
         aci_mock.return_value.get_state.return_value = expected_cg
         tags = {"testKey": "testValue"}
@@ -223,7 +223,7 @@ class TestACIOperator:
         assert aci_mock.return_value.delete.call_count == 1
 
     @mock.patch("airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook")
-    def test_execute_with_messages_logs(self, aci_mock):
+    def test_execute_with_messages_logs(self, aci_mock) -> None:
         event1 = Event()
         event1.message = "test"
         event2 = Event()
@@ -259,7 +259,7 @@ class TestACIOperator:
         assert aci_mock.return_value.delete.call_count == 1
 
     @mock.patch("airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook")
-    def test_execute_with_messages_all_logs_in_xcom_logs(self, aci_mock):
+    def test_execute_with_messages_all_logs_in_xcom_logs(self, aci_mock) -> None:
         event1 = Event()
         event1.message = "test"
         event2 = Event()
@@ -298,7 +298,7 @@ class TestACIOperator:
         assert context["ti"].xcom_pull(key="logs") == aci_mock.return_value.get_logs.return_value
 
     @mock.patch("airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook")
-    def test_execute_with_messages_last_log_in_xcom_logs(self, aci_mock):
+    def test_execute_with_messages_last_log_in_xcom_logs(self, aci_mock) -> None:
         event1 = Event()
         event1.message = "test"
         event2 = Event()
@@ -337,7 +337,7 @@ class TestACIOperator:
         assert context["ti"].xcom_pull(key="logs") == aci_mock.return_value.get_logs.return_value[-1:]
         assert context["ti"].xcom_pull(key="logs") == ["logs"]
 
-    def test_name_checker(self):
+    def test_name_checker(self) -> None:
         valid_names = ["test-dash", "name-with-length---63" * 3]
 
         invalid_names = [
@@ -355,7 +355,7 @@ class TestACIOperator:
             assert checked_name == name
 
     @mock.patch("airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook")
-    def test_execute_with_ipaddress(self, aci_mock):
+    def test_execute_with_ipaddress(self, aci_mock) -> None:
         ipaddress = MagicMock()
 
         aci_mock.return_value.get_state.return_value = make_mock_container(
@@ -380,7 +380,7 @@ class TestACIOperator:
         assert called_cg.ip_address == ipaddress
 
     @mock.patch("airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook")
-    def test_execute_with_windows_os_and_diff_restart_policy(self, aci_mock):
+    def test_execute_with_windows_os_and_diff_restart_policy(self, aci_mock) -> None:
         aci_mock.return_value.get_state.return_value = make_mock_container(
             state="Terminated", exit_code=0, detail_status="test"
         )
@@ -405,7 +405,7 @@ class TestACIOperator:
         assert called_cg.os_type == "Windows"
 
     @mock.patch("airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook")
-    def test_execute_fails_with_incorrect_os_type(self, aci_mock):
+    def test_execute_fails_with_incorrect_os_type(self, aci_mock) -> None:
         aci_mock.return_value.get_state.return_value = make_mock_container(
             state="Terminated", exit_code=0, detail_status="test"
         )
@@ -430,7 +430,7 @@ class TestACIOperator:
         )
 
     @mock.patch("airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook")
-    def test_execute_fails_with_incorrect_restart_policy(self, aci_mock):
+    def test_execute_fails_with_incorrect_restart_policy(self, aci_mock) -> None:
         aci_mock.return_value.get_state.return_value = make_mock_container(
             state="Terminated", exit_code=0, detail_status="test"
         )
@@ -456,7 +456,7 @@ class TestACIOperator:
 
     @mock.patch("airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook")
     @mock.patch("airflow.providers.microsoft.azure.operators.container_instances.time.sleep")
-    def test_execute_correct_sleep_cycle(self, sleep_mock, aci_mock):
+    def test_execute_correct_sleep_cycle(self, sleep_mock, aci_mock) -> None:
         expected_cg1 = make_mock_container(state="Running", exit_code=0, detail_status="test")
         expected_cg2 = make_mock_container(state="Terminated", exit_code=0, detail_status="test")
 
@@ -479,7 +479,7 @@ class TestACIOperator:
 
     @mock.patch("airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook")
     @mock.patch("logging.Logger.exception")
-    def test_execute_with_missing_events(self, log_mock, aci_mock):
+    def test_execute_with_missing_events(self, log_mock, aci_mock) -> None:
         expected_cg1 = make_mock_container(state="Running", exit_code=0, detail_status="test")
         expected_cg2 = make_mock_container(state="Terminated", exit_code=0, detail_status="test")
 
@@ -504,7 +504,7 @@ class TestACIOperator:
         "airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook",
         autospec=True,
     )
-    def test_execute_wraps_sdk_error_on_create(self, aci_mock):
+    def test_execute_wraps_sdk_error_on_create(self, aci_mock) -> None:
         aci_mock.return_value.exists.return_value = False
         aci_mock.return_value.create_or_update.side_effect = HttpResponseError("quota exceeded")
 
@@ -525,7 +525,7 @@ class TestACIOperator:
         autospec=True,
     )
     @mock.patch("airflow.providers.microsoft.azure.operators.container_instances.time.sleep", autospec=True)
-    def test_execute_fails_when_container_group_is_gone(self, sleep_mock, aci_mock):
+    def test_execute_fails_when_container_group_is_gone(self, sleep_mock, aci_mock) -> None:
         aci_mock.return_value.exists.return_value = False
         aci_mock.return_value.get_state.side_effect = [
             ResourceNotFoundError("gone"),
@@ -551,7 +551,7 @@ class TestACIOperator:
         autospec=True,
     )
     @mock.patch("airflow.providers.microsoft.azure.operators.container_instances.time.sleep", autospec=True)
-    def test_execute_continues_after_sdk_error_fetching_logs(self, sleep_mock, aci_mock):
+    def test_execute_continues_after_sdk_error_fetching_logs(self, sleep_mock, aci_mock) -> None:
         aci_mock.return_value.exists.return_value = False
         aci_mock.return_value.get_state.return_value = make_mock_container(
             state="Terminated", exit_code=0, detail_status="test"
@@ -573,7 +573,7 @@ class TestACIOperator:
         sleep_mock.assert_not_called()
 
     @mock.patch("airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook")
-    def test_execute_with_dnsconfig(self, aci_mock):
+    def test_execute_with_dnsconfig(self, aci_mock) -> None:
         dns_config = MagicMock()
 
         aci_mock.return_value.get_state.return_value = make_mock_container(
@@ -598,7 +598,7 @@ class TestACIOperator:
         assert called_cg.dns_config == dns_config
 
     @mock.patch("airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook")
-    def test_execute_with_diagnostics(self, aci_mock):
+    def test_execute_with_diagnostics(self, aci_mock) -> None:
         diagnostics = MagicMock()
 
         aci_mock.return_value.get_state.return_value = make_mock_container(
@@ -623,7 +623,7 @@ class TestACIOperator:
         assert called_cg.diagnostics == diagnostics
 
     @mock.patch("airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook")
-    def test_execute_with_spot_discount(self, aci_mock):
+    def test_execute_with_spot_discount(self, aci_mock) -> None:
         expected_cg = make_mock_container(state="Terminated", exit_code=0, detail_status="test")
         aci_mock.return_value.get_state.return_value = expected_cg
 
@@ -660,7 +660,7 @@ class TestACIOperator:
         assert aci_mock.return_value.delete.call_count == 1
 
     @mock.patch("airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook")
-    def test_execute_with_identity(self, aci_mock):
+    def test_execute_with_identity(self, aci_mock) -> None:
         identity = MagicMock()
 
         aci_mock.return_value.get_state.return_value = make_mock_container(
@@ -685,7 +685,7 @@ class TestACIOperator:
         assert called_cg.identity == identity
 
     @mock.patch("airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook")
-    def test_execute_with_identity_dict(self, aci_mock):
+    def test_execute_with_identity_dict(self, aci_mock) -> None:
         # New test: pass a dict and verify operator converts it to ContainerGroupIdentity
         resource_id = "/subscriptions/00000000-0000-0000-0000-00000000000/resourceGroups/my_rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/my_identity"
         identity_dict = {
@@ -723,7 +723,7 @@ class TestACIOperator:
         "airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook",
         autospec=True,
     )
-    def test_execute_deferrable_defers_unconditionally(self, aci_mock):
+    def test_execute_deferrable_defers_unconditionally(self, aci_mock) -> None:
         """When deferrable=True, defer() is called immediately after create_or_update."""
         aci_mock.return_value.exists.return_value = False
 
@@ -754,7 +754,7 @@ class TestACIOperator:
         "airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook",
         autospec=True,
     )
-    def test_execute_complete_success(self, aci_mock):
+    def test_execute_complete_success(self, aci_mock) -> None:
         """execute_complete succeeds, does not raise, and deletes the container group."""
         aci_mock.return_value.get_logs.return_value = None
 
@@ -786,7 +786,7 @@ class TestACIOperator:
         "airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook",
         autospec=True,
     )
-    def test_execute_complete_success_with_remove_on_success_false(self, aci_mock):
+    def test_execute_complete_success_with_remove_on_success_false(self, aci_mock) -> None:
         """execute_complete with remove_on_success=False should NOT delete the container."""
         aci_mock.return_value.get_logs.return_value = None
 
@@ -817,7 +817,7 @@ class TestACIOperator:
         "airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook",
         autospec=True,
     )
-    def test_execute_complete_error_event_raises(self, aci_mock):
+    def test_execute_complete_error_event_raises(self, aci_mock) -> None:
         """execute_complete raises RuntimeError when event has status=error."""
         aci = AzureContainerInstancesOperator(
             ci_conn_id="azure_default",
@@ -847,7 +847,7 @@ class TestACIOperator:
         "airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook",
         autospec=True,
     )
-    def test_execute_complete_error_event_removes_on_error(self, aci_mock):
+    def test_execute_complete_error_event_removes_on_error(self, aci_mock) -> None:
         """execute_complete with remove_on_error=True deletes the container on error."""
         aci = AzureContainerInstancesOperator(
             ci_conn_id="azure_default",
@@ -917,7 +917,7 @@ class TestACIOperator:
         "airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook",
         autospec=True,
     )
-    def test_execute_complete_success_logs_container_output(self, aci_mock, caplog):
+    def test_execute_complete_success_logs_container_output(self, aci_mock, caplog) -> None:
         """On success, the container output is written to the task log."""
         aci_mock.return_value.get_logs.return_value = ["hello from the container\n"]
 
@@ -950,7 +950,7 @@ class TestACIOperator:
         "airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook",
         autospec=True,
     )
-    def test_execute_complete_log_fetch_failure_keeps_container_error(self, aci_mock, caplog):
+    def test_execute_complete_log_fetch_failure_keeps_container_error(self, aci_mock, caplog) -> None:
         """A failure while fetching logs does not replace the container's own error."""
         aci_mock.return_value.get_logs.side_effect = Exception("cannot read logs")
 
@@ -1021,7 +1021,7 @@ class TestACIOperator:
         "airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook",
         autospec=True,
     )
-    def test_execute_complete_none_event_raises(self, aci_mock):
+    def test_execute_complete_none_event_raises(self, aci_mock) -> None:
         """execute_complete raises ValueError when event is None."""
         aci = AzureContainerInstancesOperator(
             ci_conn_id="azure_default",
@@ -1040,7 +1040,7 @@ class TestACIOperator:
         "airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook",
         autospec=True,
     )
-    def test_execute_complete_pushes_all_logs_to_xcom(self, aci_mock):
+    def test_execute_complete_pushes_all_logs_to_xcom(self, aci_mock) -> None:
         """execute_complete pushes all logs to XCom when xcom_all=True."""
         aci_mock.return_value.get_logs.return_value = ["line1\n", "line2\n"]
 
@@ -1073,7 +1073,7 @@ class TestACIOperator:
         "airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook",
         autospec=True,
     )
-    def test_execute_complete_pushes_last_log_to_xcom(self, aci_mock):
+    def test_execute_complete_pushes_last_log_to_xcom(self, aci_mock) -> None:
         """execute_complete pushes only last log line to XCom when xcom_all=False."""
         aci_mock.return_value.get_logs.return_value = ["line1\n", "line2\n"]
 
@@ -1106,7 +1106,7 @@ class TestACIOperator:
         "airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook",
         autospec=True,
     )
-    def test_execute_remove_on_success_false_sync_path(self, aci_mock):
+    def test_execute_remove_on_success_false_sync_path(self, aci_mock) -> None:
         """Non-deferrable: remove_on_success=False should NOT delete the container on success."""
         terminated_cg = make_mock_container(state="Terminated", exit_code=0, detail_status="test")
         aci_mock.return_value.get_state.return_value = terminated_cg
@@ -1129,7 +1129,7 @@ class TestACIOperator:
         "airflow.providers.microsoft.azure.operators.container_instances.AzureContainerInstanceHook",
         autospec=True,
     )
-    def test_execute_remove_on_success_true_sync_path(self, aci_mock):
+    def test_execute_remove_on_success_true_sync_path(self, aci_mock) -> None:
         """Non-deferrable: remove_on_success=True (default) deletes the container on success."""
         terminated_cg = make_mock_container(state="Terminated", exit_code=0, detail_status="test")
         aci_mock.return_value.get_state.return_value = terminated_cg

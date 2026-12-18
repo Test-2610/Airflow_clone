@@ -31,7 +31,7 @@ from airflow.providers.google.cloud.hooks.stackdriver import StackdriverHook
     "airflow.providers.google.common.hooks.base_google.GoogleBaseHook.get_connection",
     return_value=mock.MagicMock(spec=Connection),
 )
-def test_deprecated_hook_warns_and_subclasses_new_hook(mock_get_connection):
+def test_deprecated_hook_warns_and_subclasses_new_hook(mock_get_connection) -> None:
     with pytest.warns(AirflowProviderDeprecationWarning, match="CloudMonitoring"):
         hook = StackdriverHook()
     assert isinstance(hook, CloudMonitoringHook)

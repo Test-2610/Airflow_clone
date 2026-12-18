@@ -36,32 +36,32 @@ class TestGlueCrawlerSensor:
         )
 
     @mock.patch.object(GlueCrawlerHook, "get_crawler")
-    def test_poke_success(self, mock_get_crawler):
+    def test_poke_success(self, mock_get_crawler) -> None:
         mock_get_crawler.return_value["LastCrawl"]["Status"] = "SUCCEEDED"
         assert self.sensor.poke({}) is False
         mock_get_crawler.assert_called_once_with("aws_test_glue_crawler")
 
     @mock.patch.object(GlueCrawlerHook, "get_crawler")
-    def test_poke_failed(self, mock_get_crawler):
+    def test_poke_failed(self, mock_get_crawler) -> None:
         mock_get_crawler.return_value["LastCrawl"]["Status"] = "FAILED"
         assert self.sensor.poke({}) is False
         mock_get_crawler.assert_called_once_with("aws_test_glue_crawler")
 
     @mock.patch.object(GlueCrawlerHook, "get_crawler")
-    def test_poke_cancelled(self, mock_get_crawler):
+    def test_poke_cancelled(self, mock_get_crawler) -> None:
         mock_get_crawler.return_value["LastCrawl"]["Status"] = "CANCELLED"
         assert self.sensor.poke({}) is False
         mock_get_crawler.assert_called_once_with("aws_test_glue_crawler")
 
     @mock.patch("airflow.providers.amazon.aws.hooks.glue_crawler.GlueCrawlerHook.get_crawler")
-    def test_fail_poke(self, get_crawler):
+    def test_fail_poke(self, get_crawler) -> None:
         crawler_status = "FAILED"
         get_crawler.return_value = {"State": "READY", "LastCrawl": {"Status": crawler_status}}
         message = f"Status: {crawler_status}"
         with pytest.raises(AirflowException, match=message):
             self.sensor.poke(context={})
 
-    def test_base_aws_op_attributes(self):
+    def test_base_aws_op_attributes(self) -> None:
         op = GlueCrawlerSensor(
             task_id="test_glue_crawler_sensor",
             crawler_name="aws_test_glue_crawler",

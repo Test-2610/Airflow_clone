@@ -29,7 +29,7 @@ class TestContainerLifecycleHooks:
     """Tests container lifecycle hooks."""
 
     # Test container lifecycle hooks default setting
-    def test_check_default_setting(self):
+    def test_check_default_setting(self) -> None:
         docs = render_chart(
             name=RELEASE_NAME,
             values={
@@ -55,7 +55,7 @@ class TestContainerLifecycleHooks:
 
     # Test Global container lifecycle hooks for the main services
     @pytest.mark.parametrize("hook_type", ["preStop", "postStart"])
-    def test_global_setting(self, hook_type):
+    def test_global_setting(self, hook_type) -> None:
         docs = render_chart(
             name=RELEASE_NAME,
             values={
@@ -79,7 +79,7 @@ class TestContainerLifecycleHooks:
 
     # Test Global container lifecycle hooks for the main services
     @pytest.mark.parametrize("hook_type", ["preStop", "postStart"])
-    def test_global_setting_external(self, hook_type):
+    def test_global_setting_external(self, hook_type) -> None:
         docs = render_chart(
             name=RELEASE_NAME,
             values={
@@ -97,7 +97,7 @@ class TestContainerLifecycleHooks:
 
     # <local>.containerLifecycleWebhooks > containerLifecycleWebhooks
     @pytest.mark.parametrize("hook_type", ["preStop", "postStart"])
-    def test_check_main_container_setting(self, hook_type):
+    def test_check_main_container_setting(self, hook_type) -> None:
         docs = render_chart(
             name=RELEASE_NAME,
             values={
@@ -139,7 +139,7 @@ class TestContainerLifecycleHooks:
 
     # Test container lifecycle hooks for metrics-explorer main container
     @pytest.mark.parametrize("hook_type", ["preStop", "postStart"])
-    def test_metrics_explorer_container_setting(self, hook_type):
+    def test_metrics_explorer_container_setting(self, hook_type) -> None:
         docs = render_chart(
             name=RELEASE_NAME,
             values={
@@ -158,7 +158,7 @@ class TestContainerLifecycleHooks:
 
     # Test container lifecycle hooks for worker-kerberos native sidecar
     @pytest.mark.parametrize("hook_type", ["preStop", "postStart"])
-    def test_worker_kerberos_container_setting(self, hook_type):
+    def test_worker_kerberos_container_setting(self, hook_type) -> None:
         docs = render_chart(
             name=RELEASE_NAME,
             values={
@@ -180,7 +180,7 @@ class TestContainerLifecycleHooks:
 
     # Test container lifecycle hooks for log-groomer-sidecar main container
     @pytest.mark.parametrize("hook_type", ["preStop", "postStart"])
-    def test_log_groomer_sidecar_container_setting_scheduler(self, hook_type):
+    def test_log_groomer_sidecar_container_setting_scheduler(self, hook_type) -> None:
         docs = render_chart(
             name=RELEASE_NAME,
             values={
@@ -199,7 +199,7 @@ class TestContainerLifecycleHooks:
         )
 
     @pytest.mark.parametrize("hook_type", ["preStop", "postStart"])
-    def test_log_groomer_sidecar_container_setting(self, hook_type):
+    def test_log_groomer_sidecar_container_setting(self, hook_type) -> None:
         docs = render_chart(
             name=RELEASE_NAME,
             values={
@@ -219,7 +219,7 @@ class TestContainerLifecycleHooks:
         }
 
     @pytest.mark.parametrize("hook_type", ["preStop", "postStart"])
-    def test_log_groomer_sidecar_container_setting_dag_processor(self, hook_type):
+    def test_log_groomer_sidecar_container_setting_dag_processor(self, hook_type) -> None:
         docs = render_chart(
             name=RELEASE_NAME,
             values={

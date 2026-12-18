@@ -23,20 +23,20 @@ from airflow.providers.fab.auth_manager.models.anonymous_user import AnonymousUs
 
 
 class TestAnonymousUser:
-    def test_roles(self):
+    def test_roles(self) -> None:
         roles = ["role1"]
         user = AnonymousUser()
         user.roles = roles
         assert user.roles == roles
 
-    def test_perms(self):
+    def test_perms(self) -> None:
         perms = {"perms1"}
         user = AnonymousUser()
         user._perms = perms
         assert user.perms == perms
 
     @pytest.mark.db_test
-    def test_unknown_public_role_grants_nothing_in_an_app_context(self, minimal_app_for_auth_api):
+    def test_unknown_public_role_grants_nothing_in_an_app_context(self, minimal_app_for_auth_api) -> None:
         """A Flask view resolving a public role that does not exist grants nothing instead of failing."""
         app = minimal_app_for_auth_api
         previous = app.config.get("AUTH_ROLE_PUBLIC")

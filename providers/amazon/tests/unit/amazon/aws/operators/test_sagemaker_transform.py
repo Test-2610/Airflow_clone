@@ -92,7 +92,7 @@ class TestSageMakerTransformOperator:
     @mock.patch.object(SageMakerHook, "describe_model")
     @mock.patch.object(SageMakerHook, "create_transform_job")
     @mock.patch.object(sagemaker, "serialize", return_value="")
-    def test_integer_fields(self, _, mock_create_transform, __, ___, mock_desc):
+    def test_integer_fields(self, _, mock_create_transform, __, ___, mock_desc) -> None:
         mock_desc.side_effect = [
             ClientError({"Error": {"Code": "ValidationException"}}, "op"),
             {"ModelName": "model_name"},
@@ -115,7 +115,7 @@ class TestSageMakerTransformOperator:
     @mock.patch.object(SageMakerHook, "describe_model")
     @mock.patch.object(SageMakerHook, "create_transform_job")
     @mock.patch.object(sagemaker, "serialize", return_value="")
-    def test_execute(self, _, mock_transform, __, mock_model, mock_desc):
+    def test_execute(self, _, mock_transform, __, mock_model, mock_desc) -> None:
         mock_desc.side_effect = [
             ClientError({"Error": {"Code": "ValidationException"}}, "op"),
             {"ModelName": "model_name"},
@@ -138,7 +138,7 @@ class TestSageMakerTransformOperator:
     @mock.patch.object(SageMakerHook, "describe_model")
     @mock.patch.object(SageMakerHook, "create_transform_job")
     # @mock.patch.object(sagemaker, "serialize", return_value="")
-    def test_log_correct_url(self, mock_transform, __, ___, mock_desc):
+    def test_log_correct_url(self, mock_transform, __, ___, mock_desc) -> None:
         region = "us-east-1"
         job_name = CONFIG["Transform"]["TransformJobName"]
         mock_desc.side_effect = [
@@ -163,7 +163,7 @@ class TestSageMakerTransformOperator:
     @mock.patch.object(SageMakerHook, "describe_transform_job")
     @mock.patch.object(SageMakerHook, "create_model")
     @mock.patch.object(SageMakerHook, "create_transform_job")
-    def test_execute_with_failure(self, mock_transform, _, mock_desc):
+    def test_execute_with_failure(self, mock_transform, _, mock_desc) -> None:
         mock_desc.side_effect = [
             ClientError({"Error": {"Code": "ValidationException"}}, "op"),
             None,
@@ -180,7 +180,7 @@ class TestSageMakerTransformOperator:
     @mock.patch.object(SageMakerHook, "create_model")
     @mock.patch.object(SageMakerHook, "describe_model")
     @mock.patch.object(sagemaker, "serialize", return_value="")
-    def test_execute_with_check_if_job_exists(self, _, __, ___, mock_transform, mock_desc):
+    def test_execute_with_check_if_job_exists(self, _, __, ___, mock_transform, mock_desc) -> None:
         mock_desc.side_effect = [
             ClientError({"Error": {"Code": "ValidationException"}}, "op"),
             {"ModelName": "model_name"},
@@ -202,7 +202,7 @@ class TestSageMakerTransformOperator:
     @mock.patch.object(SageMakerHook, "create_model")
     @mock.patch.object(SageMakerHook, "describe_model")
     @mock.patch.object(sagemaker, "serialize", return_value="")
-    def test_execute_without_check_if_job_exists(self, _, __, ___, mock_transform, ____):
+    def test_execute_without_check_if_job_exists(self, _, __, ___, mock_transform, ____) -> None:
         mock_transform.return_value = {
             "TransformJobArn": "test_arn",
             "ResponseMetadata": {"HTTPStatusCode": 200},
@@ -302,7 +302,7 @@ class TestSageMakerTransformOperator:
         self.sagemaker._get_unique_model_name.assert_not_called()
 
     @mock.patch.object(SageMakerTransformOperator, "_get_unique_name")
-    def test_get_unique_model_name_calls_get_unique_name_correctly(self, get_unique_name_mock):
+    def test_get_unique_model_name_calls_get_unique_name_correctly(self, get_unique_name_mock) -> None:
         def describe_func():
             pass
 
@@ -400,7 +400,7 @@ class TestSageMakerTransformOperator:
     )
     @mock.patch.object(SageMakerHook, "create_transform_job")
     @mock.patch.object(SageMakerHook, "create_model")
-    def test_operator_defer(self, _, mock_transform, mock_describe_transform_job):
+    def test_operator_defer(self, _, mock_transform, mock_describe_transform_job) -> None:
         mock_transform.return_value = {
             "TransformJobArn": "test_arn",
             "ResponseMetadata": {"HTTPStatusCode": 200},
@@ -445,7 +445,7 @@ class TestSageMakerTransformOperator:
     @mock.patch.object(SageMakerHook, "describe_model")
     @mock.patch.object(SageMakerHook, "get_conn")
     @mock.patch.object(SageMakerHook, "create_transform_job")
-    def test_operator_lineage_data(self, mock_transform, mock_conn, mock_model, _, mock_desc):
+    def test_operator_lineage_data(self, mock_transform, mock_conn, mock_model, _, mock_desc) -> None:
         self.sagemaker.check_if_job_exists = False
         mock_conn.return_value.describe_model_package.return_value = {
             "InferenceSpecification": {"Containers": [{"ModelDataUrl": "s3://model-bucket/model-path"}]},
@@ -469,5 +469,5 @@ class TestSageMakerTransformOperator:
             outputs=[Dataset(namespace="s3://output-bucket", name="output-path")],
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.sagemaker)

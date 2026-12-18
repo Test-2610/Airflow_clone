@@ -23,7 +23,7 @@ from airflow.providers.google.cloud.triggers.pubsub import PubsubPullTrigger
 pytest.importorskip("airflow.providers.common.messaging.providers.base_provider")
 
 
-def test_message_pubsub_queue_create():
+def test_message_pubsub_queue_create() -> None:
     from airflow.providers.common.messaging.providers.base_provider import BaseMessageQueueProvider
     from airflow.providers.google.event_scheduling.events.pubsub import (
         PubSubMessageQueueEventTriggerContainer,
@@ -33,7 +33,7 @@ def test_message_pubsub_queue_create():
     assert isinstance(provider, BaseMessageQueueProvider)
 
 
-def test_message_pubsub_queue_trigger_class():
+def test_message_pubsub_queue_trigger_class() -> None:
     from airflow.providers.google.event_scheduling.events.pubsub import (
         PubSubMessageQueueEventTriggerContainer,
     )
@@ -42,7 +42,7 @@ def test_message_pubsub_queue_trigger_class():
     assert provider.trigger_class() == PubsubPullTrigger
 
 
-def test_scheme_matches():
+def test_scheme_matches() -> None:
     from airflow.providers.google.event_scheduling.events.pubsub import (
         PubSubMessageQueueEventTriggerContainer,
     )

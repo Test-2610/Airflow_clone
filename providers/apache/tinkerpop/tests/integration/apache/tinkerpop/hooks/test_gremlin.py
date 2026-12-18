@@ -37,11 +37,11 @@ class TestGremlinHook:
     def teardown_method(self):
         self.hook.run("g.V().drop().iterate()")
 
-    def test_another_query(self):
+    def test_another_query(self) -> None:
         result = self.hook.run("g.V().hasLabel('person').count()")
         assert isinstance(result, list)
 
-    def test_run(self):
+    def test_run(self) -> None:
         result = self.hook.run(
             "g.V().hasLabel('person').valueMap(true)", serializer=GraphSONSerializersV2d0()
         )

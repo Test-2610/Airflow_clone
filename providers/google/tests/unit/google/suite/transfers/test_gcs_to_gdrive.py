@@ -32,7 +32,7 @@ class TestGcsToGDriveOperator:
     @mock.patch(MODULE + ".GCSHook")
     @mock.patch(MODULE + ".GoogleDriveHook")
     @mock.patch(MODULE + ".tempfile.NamedTemporaryFile")
-    def test_should_copy_single_file(self, mock_named_temporary_file, mock_gdrive, mock_gcs_hook):
+    def test_should_copy_single_file(self, mock_named_temporary_file, mock_gdrive, mock_gcs_hook) -> None:
         type(mock_named_temporary_file.return_value.__enter__.return_value).name = mock.PropertyMock(
             side_effect=["TMP1"]
         )
@@ -119,7 +119,7 @@ class TestGcsToGDriveOperator:
     @mock.patch(MODULE + ".GCSHook")
     @mock.patch(MODULE + ".GoogleDriveHook")
     @mock.patch(MODULE + ".tempfile.NamedTemporaryFile")
-    def test_should_copy_files(self, mock_named_temporary_file, mock_gdrive, mock_gcs_hook):
+    def test_should_copy_files(self, mock_named_temporary_file, mock_gdrive, mock_gcs_hook) -> None:
         mock_gcs_hook.return_value.list.return_value = ["sales/A.avro", "sales/B.avro", "sales/C.avro"]
         type(mock_named_temporary_file.return_value.__enter__.return_value).name = mock.PropertyMock(
             side_effect=["TMP1", "TMP2", "TMP3"]
@@ -171,7 +171,7 @@ class TestGcsToGDriveOperator:
     @mock.patch(MODULE + ".GCSHook")
     @mock.patch(MODULE + ".GoogleDriveHook")
     @mock.patch(MODULE + ".tempfile.NamedTemporaryFile")
-    def test_should_move_files(self, mock_named_temporary_file, mock_gdrive, mock_gcs_hook):
+    def test_should_move_files(self, mock_named_temporary_file, mock_gdrive, mock_gcs_hook) -> None:
         type(mock_named_temporary_file.return_value.__enter__.return_value).name = mock.PropertyMock(
             side_effect=["TMP1", "TMP2", "TMP3"]
         )

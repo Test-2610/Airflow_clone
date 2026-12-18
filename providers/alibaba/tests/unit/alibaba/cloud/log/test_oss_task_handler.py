@@ -56,7 +56,7 @@ class TestOSSRemoteLogIOFromConfig:
             ("logging", "delete_local_logs"): "True",
         }
     )
-    def test_from_config(self):
+    def test_from_config(self) -> None:
         subject = OSSRemoteLogIO.from_config()
 
         assert subject.remote_base == "oss://bucket/remote/log/location"
@@ -71,18 +71,18 @@ class TestOSSRemoteLogIOFromConfig:
             ("logging", "remote_task_handler_kwargs"): '{"delete_local_copy": true, "max_bytes": 1024}',
         }
     )
-    def test_from_config_applies_io_kwargs_and_filters_file_handler_kwargs(self):
+    def test_from_config_applies_io_kwargs_and_filters_file_handler_kwargs(self) -> None:
         subject = OSSRemoteLogIO.from_config()
 
         assert subject.delete_local_copy is True
         assert not hasattr(subject, "max_bytes")
 
     @conf_vars({("logging", "remote_task_handler_kwargs"): '["not", "a", "dict"]'})
-    def test_from_config_rejects_non_dict_remote_task_handler_kwargs(self):
+    def test_from_config_rejects_non_dict_remote_task_handler_kwargs(self) -> None:
         with pytest.raises(ValueError, match="remote_task_handler_kwargs"):
             OSSRemoteLogIO.from_config()
 
-    def test_provider_registers_oss_scheme(self):
+    def test_provider_registers_oss_scheme(self) -> None:
         from airflow.providers_manager import ProvidersManager
 
         manager = ProvidersManager()
@@ -152,7 +152,7 @@ class TestOSSTaskHandler:
 
     @mock.patch(OSS_TASK_HANDLER_STRING.format("conf.get"))
     @mock.patch(OSS_TASK_HANDLER_STRING.format("OSSHook"))
-    def test_hook(self, mock_service, mock_conf_get):
+    def test_hook(self, mock_service, mock_conf_get) -> None:
         # Given
         mock_conf_get.return_value = "oss_default"
 
@@ -164,20 +164,20 @@ class TestOSSTaskHandler:
         mock_service.assert_called_once_with(oss_conn_id="oss_default")
 
     @mock.patch(OSS_TASK_HANDLER_STRING.format("OSSRemoteLogIO.hook"), new_callable=PropertyMock)
-    def test_oss_log_exists(self, mock_service):
+    def test_oss_log_exists(self, mock_service) -> None:
         self.oss_task_handler.io.oss_log_exists("1.log")
         mock_service.assert_called_once_with()
         mock_service.return_value.key_exist.assert_called_once_with(MOCK_BUCKET_NAME, "airflow/logs/1.log")
 
     @mock.patch(OSS_TASK_HANDLER_STRING.format("OSSRemoteLogIO.hook"), new_callable=PropertyMock)
-    def test_oss_read(self, mock_service):
+    def test_oss_read(self, mock_service) -> None:
         self.oss_task_handler.io.oss_read("1.log")
         mock_service.assert_called_once_with()
         mock_service.return_value.read_key(MOCK_BUCKET_NAME, "airflow/logs/1.log")
 
     @mock.patch(OSS_TASK_HANDLER_STRING.format("OSSRemoteLogIO.oss_log_exists"))
     @mock.patch(OSS_TASK_HANDLER_STRING.format("OSSRemoteLogIO.hook"), new_callable=PropertyMock)
-    def test_oss_write_into_remote_existing_file_via_append(self, mock_service, mock_oss_log_exists):
+    def test_oss_write_into_remote_existing_file_via_append(self, mock_service, mock_oss_log_exists) -> None:
         # Given
         mock_oss_log_exists.return_value = True
         mock_service.return_value.head_key.return_value.content_length = 1
@@ -268,7 +268,7 @@ class TestOSSTaskHandler:
         assert os.path.exists(handler.handler.baseFilename) == expected_existence_of_local_copy
 
     @mock.patch(OSS_TASK_HANDLER_STRING.format("OSSRemoteLogIO.oss_write"))
-    def test_upload_passes_relative_path_to_oss_write(self, mock_oss_write, tmp_path):
+    def test_upload_passes_relative_path_to_oss_write(self, mock_oss_write, tmp_path) -> None:
         """Test that upload() passes only the relative path to oss_write(), not the full OSS URI."""
         mock_oss_write.return_value = True
         log_dir = tmp_path / "dag_id=test" / "run_id=test" / "task_id=test"
@@ -288,13 +288,13 @@ class TestOSSTaskHandler:
         handler.io.upload(str(log_file), self.ti)
         mock_oss_write.assert_called_once_with("test log content", relative_path)
 
-    def test_filename_template_for_backward_compatibility(self):
+    def test_filename_template_for_backward_compatibility(self) -> None:
         # filename_template arg support for running the latest provider on airflow 2
         OSSTaskHandler(self.base_log_folder, self.oss_log_folder, filename_template=None)
 
     @mock.patch(OSS_TASK_HANDLER_STRING.format("OSSRemoteLogIO.oss_read"))
     @mock.patch(OSS_TASK_HANDLER_STRING.format("OSSRemoteLogIO.oss_log_exists"))
-    def test_read_calls_oss_methods_via_io(self, mock_log_exists, mock_oss_read):
+    def test_read_calls_oss_methods_via_io(self, mock_log_exists, mock_oss_read) -> None:
         mock_log_exists.return_value = True
         mock_oss_read.return_value = "mock log content"
 
@@ -306,7 +306,7 @@ class TestOSSTaskHandler:
         assert metadata == {"end_of_log": True}
 
     @mock.patch(OSS_TASK_HANDLER_STRING.format("OSSRemoteLogIO.oss_log_exists"))
-    def test_read_falls_back_to_local_when_no_remote_log(self, mock_log_exists):
+    def test_read_falls_back_to_local_when_no_remote_log(self, mock_log_exists) -> None:
         mock_log_exists.return_value = False
 
         self.oss_task_handler._read(self.ti, self.ti.try_number)
@@ -354,19 +354,19 @@ class TestOSSRemoteLogIORead:
         with mock.patch.object(OSSRemoteLogIO, "hook", new=hook):
             return io.read("dag/1.log", None)
 
-    def test_read_includes_the_trigger_logs_stored_beside_the_task_log(self, tmp_path):
+    def test_read_includes_the_trigger_logs_stored_beside_the_task_log(self, tmp_path) -> None:
         messages, logs = self._read_stored(tmp_path, self.STORED)
 
         assert messages == ["dag/1.log", "dag/1.log.trigger.4.log", "dag/1.log.trigger.7.log"]
         assert logs == ["task\n", "trigger on job 4\n", "trigger on job 7\n"]
 
-    def test_read_reads_the_task_log_when_listing_fails(self, tmp_path):
+    def test_read_reads_the_task_log_when_listing_fails(self, tmp_path) -> None:
         messages, logs = self._read_stored(tmp_path, self.STORED, list_error=_AccessDenied())
 
         assert messages == ["Could not list OSS objects under dag/1.log: AccessDenied", "dag/1.log"]
         assert logs == ["task\n"]
 
-    def test_a_refused_listing_reads_the_same_on_every_read(self, tmp_path):
+    def test_a_refused_listing_reads_the_same_on_every_read(self, tmp_path) -> None:
         # The request id and time change with every request: the UI sees an unchanged answer as nothing new.
         first, _ = self._read_stored(tmp_path, self.STORED, list_error=_refused("1", "2026-12-02 00:00:01"))
         second, _ = self._read_stored(tmp_path, self.STORED, list_error=_refused("2", "2026-12-02 00:00:06"))
@@ -382,12 +382,12 @@ class TestOSSRemoteLogIORead:
         )
 
     @pytest.mark.parametrize("list_error", [None, _AccessDenied()])
-    def test_read_of_nothing_stored(self, tmp_path, list_error):
+    def test_read_of_nothing_stored(self, tmp_path, list_error) -> None:
         _, logs = self._read_stored(tmp_path, {}, list_error=list_error)
 
         assert logs is None
 
-    def test_read_raises_an_error_that_is_not_from_oss(self, tmp_path):
+    def test_read_raises_an_error_that_is_not_from_oss(self, tmp_path) -> None:
         with pytest.raises(ValueError, match="No auth_type"):
             self._read_stored(tmp_path, self.STORED, list_error=ValueError("No auth_type"))
 
@@ -414,7 +414,7 @@ class TestOSSRemoteLogIOReadFolder:
         with mock.patch.object(OSSRemoteLogIO, "hook", new_callable=PropertyMock, return_value=hook):
             return io.read(path, None)
 
-    def test_read_of_a_folder_reads_every_object_under_it(self, tmp_path):
+    def test_read_of_a_folder_reads_every_object_under_it(self, tmp_path) -> None:
         messages, logs = self._read_stored(tmp_path, "triggers/trigger_id=7/")
 
         assert messages == [
@@ -423,13 +423,13 @@ class TestOSSRemoteLogIOReadFolder:
         ]
         assert logs == ["job 3\n", "job 4\n"]
 
-    def test_read_of_an_empty_folder(self, tmp_path):
+    def test_read_of_an_empty_folder(self, tmp_path) -> None:
         messages, logs = self._read_stored(tmp_path, "triggers/trigger_id=8/")
 
         assert messages == ["triggers/trigger_id=8/"]
         assert logs is None
 
-    def test_a_refused_folder_listing_raises_the_same_error_on_every_read(self, tmp_path):
+    def test_a_refused_folder_listing_raises_the_same_error_on_every_read(self, tmp_path) -> None:
         errors = []
         for request_id, timestamp in (("1", "2026-12-02 00:00:01"), ("2", "2026-12-02 00:00:06")):
             with pytest.raises(RuntimeError) as error:

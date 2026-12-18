@@ -64,7 +64,7 @@ class TestPluginsCommand:
 
     @pytest.mark.parametrize("output", ["table", "plain"])
     @mock_plugin_manager(plugins=[])
-    def test_should_display_no_plugins(self, output):
+    def test_should_display_no_plugins(self, output) -> None:
         with redirect_stdout(io.StringIO()) as temp_stdout:
             plugins_command.dump_plugins(self.parser.parse_args(["plugins", f"--output={output}"]))
             stdout = temp_stdout.getvalue()
@@ -72,13 +72,13 @@ class TestPluginsCommand:
 
     @pytest.mark.parametrize(("output", "loader"), [("json", json.loads), ("yaml", yaml.safe_load)])
     @mock_plugin_manager(plugins=[])
-    def test_should_display_no_plugins_as_empty_list(self, output, loader):
+    def test_should_display_no_plugins_as_empty_list(self, output, loader) -> None:
         with redirect_stdout(io.StringIO()) as temp_stdout:
             plugins_command.dump_plugins(self.parser.parse_args(["plugins", f"--output={output}"]))
             stdout = temp_stdout.getvalue()
         assert loader(stdout) == []
 
-    def test_dumps_the_validated_ui_actions(self):
+    def test_dumps_the_validated_ui_actions(self) -> None:
         """`airflow plugins` reports the actions that survived validation, not what was declared."""
 
         class ActionsPlugin(AirflowPlugin):
@@ -112,7 +112,7 @@ class TestPluginsCommand:
 
     @pytest.mark.skipif(not flask_appbuilder_installed, reason="Flask AppBuilder is not installed")
     @mock_plugin_manager(plugins=[ComplexAirflowPlugin])
-    def test_should_display_one_plugin(self):
+    def test_should_display_one_plugin(self) -> None:
         with redirect_stdout(io.StringIO()) as temp_stdout:
             plugins_command.dump_plugins(self.parser.parse_args(["plugins", "--output=json"]))
             stdout = temp_stdout.getvalue()
@@ -204,7 +204,7 @@ class TestPluginsCommand:
         get_listener_manager().clear()
 
     @mock_plugin_manager(plugins=[TestPlugin])
-    def test_should_display_one_plugins_as_table(self):
+    def test_should_display_one_plugins_as_table(self) -> None:
         with redirect_stdout(io.StringIO()) as temp_stdout:
             plugins_command.dump_plugins(self.parser.parse_args(["plugins", "--output=table"]))
             stdout = temp_stdout.getvalue()

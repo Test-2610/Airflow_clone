@@ -39,7 +39,7 @@ def _make_trigger(**overrides):
 
 
 class TestSSHRemoteJobTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """Test that the trigger can be serialized correctly."""
         trigger = SSHRemoteJobTrigger(
             ssh_conn_id="test_conn",
@@ -70,14 +70,14 @@ class TestSSHRemoteJobTrigger:
         assert kwargs["log_offset"] == 1000
         assert kwargs["max_reconnect_attempts"] == 7
 
-    def test_serialization_round_trips(self):
+    def test_serialization_round_trips(self) -> None:
         """The serialized kwargs must be sufficient to rebuild the trigger."""
         trigger = _make_trigger(poll_interval=3, max_reconnect_attempts=2)
         _, kwargs = trigger.serialize()
         rebuilt = SSHRemoteJobTrigger(**kwargs)
         assert rebuilt.serialize() == trigger.serialize()
 
-    def test_default_values(self):
+    def test_default_values(self) -> None:
         """Test default parameter values."""
         trigger = _make_trigger()
 
@@ -87,7 +87,7 @@ class TestSSHRemoteJobTrigger:
         assert trigger.max_reconnect_attempts == 5
 
     @pytest.mark.asyncio
-    async def test_run_job_completed_success(self):
+    async def test_run_job_completed_success(self) -> None:
         """Test trigger when job completes successfully."""
         trigger = _make_trigger()
 
@@ -106,7 +106,7 @@ class TestSSHRemoteJobTrigger:
         assert events[0].payload["log_chunk"] == "Final output\n"
 
     @pytest.mark.asyncio
-    async def test_run_job_completed_failure(self):
+    async def test_run_job_completed_failure(self) -> None:
         """Test trigger when job completes with failure."""
         trigger = _make_trigger()
 
@@ -180,7 +180,7 @@ class TestSSHRemoteJobTrigger:
         assert mock_close.call_count == 2
 
     @pytest.mark.asyncio
-    async def test_run_gives_up_after_max_reconnects(self):
+    async def test_run_gives_up_after_max_reconnects(self) -> None:
         """When connections keep failing, the trigger emits a single error event."""
         trigger = _make_trigger(max_reconnect_attempts=2)
 
@@ -198,7 +198,7 @@ class TestSSHRemoteJobTrigger:
         assert "connection refused" in events[0].payload["message"]
 
     @pytest.mark.asyncio
-    async def test_run_gives_up_when_polls_keep_failing_despite_reconnects(self):
+    async def test_run_gives_up_when_polls_keep_failing_despite_reconnects(self) -> None:
         """A connection that handshakes but whose polls keep failing must still hit the cap.
 
         Regression: the reconnect budget must not reset on a bare successful handshake, or a
@@ -226,7 +226,7 @@ class TestSSHRemoteJobTrigger:
         assert mock_connect.call_count == 3
 
     @pytest.mark.asyncio
-    async def test_run_handles_unexpected_exception(self):
+    async def test_run_handles_unexpected_exception(self) -> None:
         """A non-connection error surfaces immediately as an error event."""
         trigger = _make_trigger()
 
@@ -242,7 +242,7 @@ class TestSSHRemoteJobTrigger:
         assert events[0].payload["done"] is True
         assert "boom" in events[0].payload["message"]
 
-    def test_get_hook(self):
+    def test_get_hook(self) -> None:
         """Test hook creation."""
         trigger = _make_trigger(remote_host="custom.host.com")
 
@@ -251,7 +251,7 @@ class TestSSHRemoteJobTrigger:
         assert hook.host == "custom.host.com"
 
     @pytest.mark.asyncio
-    async def test_run_command_uses_existing_connection(self):
+    async def test_run_command_uses_existing_connection(self) -> None:
         """_run_command runs on the passed connection without opening a new one."""
         trigger = _make_trigger(command_timeout=12.0)
 

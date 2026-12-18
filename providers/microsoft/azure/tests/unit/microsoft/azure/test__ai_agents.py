@@ -28,19 +28,19 @@ from airflow.providers.microsoft.azure._ai_agents import (
 AGENT_NAME = "agent-123"
 
 
-def test_get_version_status_raises_when_status_missing():
+def test_get_version_status_raises_when_status_missing() -> None:
     with pytest.raises(ValueError, match="did not include a status"):
         _get_version_status({})
 
 
-def test_get_version_status_normalizes_enum_values():
+def test_get_version_status_normalizes_enum_values() -> None:
     class FakeEnum:
         value = "Active"
 
     assert _get_version_status({"status": FakeEnum()}) == "active"
 
 
-def test_get_agent_version_raises_when_version_missing():
+def test_get_agent_version_raises_when_version_missing() -> None:
     with pytest.raises(ValueError, match="did not include a version"):
         _get_agent_version({})
 
@@ -61,7 +61,7 @@ def test_serialize_resource_uses_model_dump_serializer():
     assert _serialize_resource(PydanticModel()) == {"output_text": "hello"}
 
 
-def test_serialize_resource_rejects_arbitrary_objects():
+def test_serialize_resource_rejects_arbitrary_objects() -> None:
     class ArbitraryObject:
         value = "class-value"
 
@@ -72,6 +72,6 @@ def test_serialize_resource_rejects_arbitrary_objects():
         _serialize_resource(ArbitraryObject())
 
 
-def test_serialize_resource_rejects_non_string_mapping_keys():
+def test_serialize_resource_rejects_non_string_mapping_keys() -> None:
     with pytest.raises(TypeError, match="must use string keys"):
         _serialize_resource({1: "value"})

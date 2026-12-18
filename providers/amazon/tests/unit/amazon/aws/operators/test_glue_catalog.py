@@ -38,7 +38,7 @@ DB_NAME = "test_database"
 
 
 class TestGlueCatalogCreateDatabaseOperator:
-    def test_execute(self):
+    def test_execute(self) -> None:
         op = GlueCatalogCreateDatabaseOperator(
             task_id="create_db",
             database_name=DB_NAME,
@@ -51,7 +51,7 @@ class TestGlueCatalogCreateDatabaseOperator:
         mock_conn.create_database.assert_called_once_with(DatabaseInput={"Name": DB_NAME})
         assert result == DB_NAME
 
-    def test_execute_with_all_params(self):
+    def test_execute_with_all_params(self) -> None:
         op = GlueCatalogCreateDatabaseOperator(
             task_id="create_db",
             database_name=DB_NAME,
@@ -78,7 +78,7 @@ class TestGlueCatalogCreateDatabaseOperator:
         )
         assert result == DB_NAME
 
-    def test_execute_skip_existing(self):
+    def test_execute_skip_existing(self) -> None:
         op = GlueCatalogCreateDatabaseOperator(
             task_id="create_db",
             database_name=DB_NAME,
@@ -95,7 +95,7 @@ class TestGlueCatalogCreateDatabaseOperator:
 
         assert result == DB_NAME
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         op = GlueCatalogCreateDatabaseOperator(
             task_id="test",
             database_name=DB_NAME,
@@ -104,7 +104,7 @@ class TestGlueCatalogCreateDatabaseOperator:
 
 
 class TestGlueCatalogDeleteDatabaseOperator:
-    def test_execute(self):
+    def test_execute(self) -> None:
         op = GlueCatalogDeleteDatabaseOperator(
             task_id="delete_db",
             database_name=DB_NAME,
@@ -116,7 +116,7 @@ class TestGlueCatalogDeleteDatabaseOperator:
 
         mock_conn.delete_database.assert_called_once_with(Name=DB_NAME)
 
-    def test_execute_with_catalog_id(self):
+    def test_execute_with_catalog_id(self) -> None:
         op = GlueCatalogDeleteDatabaseOperator(
             task_id="delete_db",
             database_name=DB_NAME,
@@ -132,7 +132,7 @@ class TestGlueCatalogDeleteDatabaseOperator:
             CatalogId="123456789012",
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         op = GlueCatalogDeleteDatabaseOperator(
             task_id="test",
             database_name=DB_NAME,
@@ -163,7 +163,7 @@ class TestGlueCatalogCreateTableOperator:
         )
 
     @mock.patch.object(AwsBaseHook, "conn", new_callable=mock.PropertyMock)
-    def test_execute(self, mock_conn):
+    def test_execute(self, mock_conn) -> None:
         mock_client = mock.MagicMock()
         mock_conn.return_value = mock_client
 
@@ -175,7 +175,7 @@ class TestGlueCatalogCreateTableOperator:
         assert result == TABLE_NAME
 
     @mock.patch.object(AwsBaseHook, "conn", new_callable=mock.PropertyMock)
-    def test_execute_skip_existing(self, mock_conn):
+    def test_execute_skip_existing(self, mock_conn) -> None:
         mock_client = mock.MagicMock()
         mock_client.create_table.side_effect = ClientError(
             {"Error": {"Code": "AlreadyExistsException", "Message": "Already exists"}},
@@ -187,7 +187,7 @@ class TestGlueCatalogCreateTableOperator:
         assert result == TABLE_NAME
 
     @mock.patch.object(AwsBaseHook, "conn", new_callable=mock.PropertyMock)
-    def test_execute_fail_on_conflict(self, mock_conn):
+    def test_execute_fail_on_conflict(self, mock_conn) -> None:
         op = GlueCatalogCreateTableOperator(
             task_id="create_table",
             database_name=DB_NAME,
@@ -205,7 +205,7 @@ class TestGlueCatalogCreateTableOperator:
         with pytest.raises(ClientError):
             op.execute({})
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.operator)
 
 
@@ -218,7 +218,7 @@ class TestGlueCatalogDeleteTableOperator:
         )
 
     @mock.patch.object(AwsBaseHook, "conn", new_callable=mock.PropertyMock)
-    def test_execute(self, mock_conn):
+    def test_execute(self, mock_conn) -> None:
         mock_client = mock.MagicMock()
         mock_conn.return_value = mock_client
 
@@ -226,7 +226,7 @@ class TestGlueCatalogDeleteTableOperator:
 
         mock_client.delete_table.assert_called_once_with(DatabaseName=DB_NAME, Name=TABLE_NAME)
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.operator)
 
 
@@ -243,7 +243,7 @@ class TestGlueCatalogCreatePartitionOperator:
         )
 
     @mock.patch.object(AwsBaseHook, "conn", new_callable=mock.PropertyMock)
-    def test_execute(self, mock_conn):
+    def test_execute(self, mock_conn) -> None:
         mock_client = mock.MagicMock()
         mock_conn.return_value = mock_client
 
@@ -254,7 +254,7 @@ class TestGlueCatalogCreatePartitionOperator:
         )
 
     @mock.patch.object(AwsBaseHook, "conn", new_callable=mock.PropertyMock)
-    def test_execute_skip_existing(self, mock_conn):
+    def test_execute_skip_existing(self, mock_conn) -> None:
         mock_client = mock.MagicMock()
         mock_client.create_partition.side_effect = ClientError(
             {"Error": {"Code": "AlreadyExistsException", "Message": "exists"}}, "CreatePartition"
@@ -263,7 +263,7 @@ class TestGlueCatalogCreatePartitionOperator:
 
         self.operator.execute({})  # Should not raise
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.operator)
 
 
@@ -280,7 +280,7 @@ class TestGlueCatalogBatchDeletePartitionOperator:
         )
 
     @mock.patch.object(AwsBaseHook, "conn", new_callable=mock.PropertyMock)
-    def test_execute(self, mock_conn):
+    def test_execute(self, mock_conn) -> None:
         mock_client = mock.MagicMock()
         mock_client.batch_delete_partition.return_value = {"Errors": []}
         mock_conn.return_value = mock_client
@@ -293,7 +293,7 @@ class TestGlueCatalogBatchDeletePartitionOperator:
         assert result == []
 
     @mock.patch.object(AwsBaseHook, "conn", new_callable=mock.PropertyMock)
-    def test_execute_with_not_found_errors(self, mock_conn):
+    def test_execute_with_not_found_errors(self, mock_conn) -> None:
         """EntityNotFoundException is expected (idempotent delete) and should not raise."""
         mock_client = mock.MagicMock()
         errors = [
@@ -306,7 +306,7 @@ class TestGlueCatalogBatchDeletePartitionOperator:
         assert result == errors
 
     @mock.patch.object(AwsBaseHook, "conn", new_callable=mock.PropertyMock)
-    def test_execute_with_real_errors(self, mock_conn):
+    def test_execute_with_real_errors(self, mock_conn) -> None:
         """Non-EntityNotFoundException errors should raise RuntimeError."""
         mock_client = mock.MagicMock()
         errors = [
@@ -318,5 +318,5 @@ class TestGlueCatalogBatchDeletePartitionOperator:
         with pytest.raises(RuntimeError, match="Failed to delete 1 partition"):
             self.operator.execute({})
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.operator)

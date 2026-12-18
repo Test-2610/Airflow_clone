@@ -67,7 +67,7 @@ class TestCloudBuildCreateBuildTrigger:
         f.set_result(result_to_mock)
         return f
 
-    def test_serialization(self, trigger):
+    def test_serialization(self, trigger) -> None:
         """
         Asserts that the CloudBuildCreateBuildTrigger correctly serializes its arguments
         and classpath.
@@ -85,7 +85,7 @@ class TestCloudBuildCreateBuildTrigger:
         }
 
     @mock.patch(CLOUD_BUILD_PATH.format("CloudBuildAsyncHook"), autospec=True)
-    def test_get_async_hook_builds_hook_with_impersonation_chain(self, mock_hook):
+    def test_get_async_hook_builds_hook_with_impersonation_chain(self, mock_hook) -> None:
         trigger = CloudBuildCreateBuildTrigger(
             id_=TEST_BUILD_ID,
             project_id=TEST_PROJECT_ID,
@@ -104,7 +104,7 @@ class TestCloudBuildCreateBuildTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(CLOUD_BUILD_PATH.format("CloudBuildAsyncHook"))
-    async def test_trigger_on_success_yield_successfully(self, mock_hook, trigger):
+    async def test_trigger_on_success_yield_successfully(self, mock_hook, trigger) -> None:
         """
         Tests the CloudBuildCreateBuildTrigger only fires once the job execution reaches a successful state.
         """
@@ -127,7 +127,7 @@ class TestCloudBuildCreateBuildTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(CLOUD_BUILD_PATH.format("CloudBuildAsyncHook"))
-    async def test_trigger_on_running_wait_successfully(self, mock_hook, caplog, trigger):
+    async def test_trigger_on_running_wait_successfully(self, mock_hook, caplog, trigger) -> None:
         """
         Test that CloudBuildCreateBuildTrigger does not fire while a build is still running.
         """
@@ -150,7 +150,7 @@ class TestCloudBuildCreateBuildTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(CLOUD_BUILD_PATH.format("CloudBuildAsyncHook"))
-    async def test_trigger_on_error_yield_successfully(self, mock_hook, caplog, trigger):
+    async def test_trigger_on_error_yield_successfully(self, mock_hook, caplog, trigger) -> None:
         """
         Test that CloudBuildCreateBuildTrigger fires the correct event in case of an error.
         """
@@ -170,7 +170,7 @@ class TestCloudBuildCreateBuildTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(CLOUD_BUILD_PATH.format("CloudBuildAsyncHook"))
-    async def test_trigger_on_exec_yield_successfully(self, mock_hook, trigger):
+    async def test_trigger_on_exec_yield_successfully(self, mock_hook, trigger) -> None:
         """
         Test that CloudBuildCreateBuildTrigger fires the correct event in case of an error.
         """

@@ -65,7 +65,7 @@ class TestMongoToS3Operator:
             compression=COMPRESSION,
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.mock_operator.task_id == TASK_ID
         assert self.mock_operator.mongo_conn_id == MONGO_CONN_ID
         assert self.mock_operator.aws_conn_id == AWS_CONN_ID
@@ -76,7 +76,7 @@ class TestMongoToS3Operator:
         assert self.mock_operator.compression == COMPRESSION
 
     @pytest.mark.db_test
-    def test_render_template(self, session, clean_dags_dagruns_and_dagbundles, testing_dag_bundle):
+    def test_render_template(self, session, clean_dags_dagruns_and_dagbundles, testing_dag_bundle) -> None:
         if AIRFLOW_V_3_0_PLUS:
             from airflow.models.dag_version import DagVersion
 
@@ -107,7 +107,7 @@ class TestMongoToS3Operator:
 
     @mock.patch("airflow.providers.amazon.aws.transfers.mongo_to_s3.MongoHook")
     @mock.patch("airflow.providers.amazon.aws.transfers.mongo_to_s3.S3Hook")
-    def test_execute(self, mock_s3_hook, mock_mongo_hook):
+    def test_execute(self, mock_s3_hook, mock_mongo_hook) -> None:
         operator = self.mock_operator
 
         mock_mongo_hook.return_value.find.return_value = iter(MOCK_MONGO_RETURN)
@@ -134,7 +134,7 @@ class TestMongoToS3Operator:
 
     @mock.patch("airflow.providers.amazon.aws.transfers.mongo_to_s3.MongoHook")
     @mock.patch("airflow.providers.amazon.aws.transfers.mongo_to_s3.S3Hook")
-    def test_execute_runs_aggregate_when_query_renders_to_list(self, mock_s3_hook, mock_mongo_hook):
+    def test_execute_runs_aggregate_when_query_renders_to_list(self, mock_s3_hook, mock_mongo_hook) -> None:
         """
         mongo_query is a template field, so whether to run an aggregate pipeline is decided from
         the rendered value in execute(), not from the un-rendered value in __init__. A query that
@@ -158,7 +158,7 @@ class TestMongoToS3Operator:
 
     @mock.patch("airflow.providers.amazon.aws.transfers.mongo_to_s3.MongoHook")
     @mock.patch("airflow.providers.amazon.aws.transfers.mongo_to_s3.S3Hook")
-    def test_execute_compress(self, mock_s3_hook, mock_mongo_hook):
+    def test_execute_compress(self, mock_s3_hook, mock_mongo_hook) -> None:
         operator = self.mock_operator
         self.mock_operator.compression = "gzip"
         mock_mongo_hook.return_value.find.return_value = iter(MOCK_MONGO_RETURN)

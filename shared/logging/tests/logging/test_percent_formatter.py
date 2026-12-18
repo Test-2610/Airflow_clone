@@ -25,14 +25,14 @@ from airflow_shared.logging.percent_formatter import PercentFormatRender
 
 
 class TestPercentFormatRender:
-    def test_no_callsite(self):
+    def test_no_callsite(self) -> None:
         fmter = PercentFormatRender("%(filename)s:%(lineno)d %(message)s")
 
         formatted = fmter(mock.Mock(name="Logger"), "info", {"event": "our msg"})
 
         assert formatted == "(unknown file):0 our msg"
 
-    def test_lineno_is_none(self):
+    def test_lineno_is_none(self) -> None:
         fmter = PercentFormatRender("%(filename)s:%(lineno)d %(message)s")
 
         formatted = fmter(
@@ -50,7 +50,7 @@ class TestPercentFormatRender:
             pytest.param({"event": "our msg", "process": None, "thread": None}, id="none"),
         ],
     )
-    def test_numeric_callsite_without_process_or_thread(self, event):
+    def test_numeric_callsite_without_process_or_thread(self, event) -> None:
         # Regression for a scheduler crash: a %d specifier for process/thread with no callsite
         # info (e.g. a warning routed through the logging bridge) must not raise TypeError.
         fmter = PercentFormatRender("%(process)d:%(thread)d %(message)s")

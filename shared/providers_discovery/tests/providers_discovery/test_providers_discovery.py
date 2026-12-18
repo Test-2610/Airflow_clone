@@ -41,7 +41,7 @@ from airflow_shared.providers_discovery import (
         (lambda: "z", "z"),
     ],
 )
-def test_lazy_cache_dict_resolving(value, expected_outputs):
+def test_lazy_cache_dict_resolving(value, expected_outputs) -> None:
     lazy_cache_dict = LazyDictWithCache()
     lazy_cache_dict["key"] = value
     assert lazy_cache_dict["key"] == expected_outputs
@@ -49,7 +49,7 @@ def test_lazy_cache_dict_resolving(value, expected_outputs):
     assert lazy_cache_dict["key"] == expected_outputs
 
 
-def test_lazy_cache_dict_raises_error():
+def test_lazy_cache_dict_raises_error() -> None:
     def raise_method():
         raise RuntimeError("test")
 
@@ -120,7 +120,7 @@ def test_lazy_cache_dict_clear():
     assert not lazy_cache_dict._resolved
 
 
-def test_discover_all_providers_preserves_commas_in_project_url(monkeypatch):
+def test_discover_all_providers_preserves_commas_in_project_url(monkeypatch) -> None:
     provider_info = {
         "package-name": "apache-airflow-providers-test",
         "name": "Test",
@@ -211,7 +211,7 @@ class TestDiscoveryIsolatesABadProvider:
             monkeypatched.undo()
         return providers
 
-    def test_the_fixture_schema_matches_the_assumptions_these_tests_rely_on(self):
+    def test_the_fixture_schema_matches_the_assumptions_these_tests_rely_on(self) -> None:
         validator = self._real_validator()
         # 'package-name' absent still validates, which is what makes the guard below reachable.
         validator.validate({"name": "n", "description": "d"})
@@ -224,7 +224,7 @@ class TestDiscoveryIsolatesABadProvider:
                 }
             )
 
-    def test_schema_invalid_provider_is_skipped_and_the_others_still_load(self):
+    def test_schema_invalid_provider_is_skipped_and_the_others_still_load(self) -> None:
         # An unrecognised key inside a `triggers` item is one of the few substructures the
         # runtime schema closes with additionalProperties: false, so this really is invalid.
         bad_info = _valid_provider_info("apache-airflow-providers-bad")
@@ -249,7 +249,7 @@ class TestDiscoveryIsolatesABadProvider:
             "apache-airflow-providers-last",
         ]
 
-    def test_provider_without_a_package_name_is_skipped(self):
+    def test_provider_without_a_package_name_is_skipped(self) -> None:
         # 'package-name' is not in the runtime schema's required list, so this validates and
         # would otherwise reach an unguarded subscript.
         no_name = {"name": "nameless", "description": "nameless"}
@@ -266,7 +266,7 @@ class TestDiscoveryIsolatesABadProvider:
 
         assert sorted(providers) == ["apache-airflow-providers-last"]
 
-    def test_a_broken_schema_is_not_reported_as_every_provider_being_malformed(self):
+    def test_a_broken_schema_is_not_reported_as_every_provider_being_malformed(self) -> None:
         # A validator-side defect must stay loud instead of being swallowed once per provider.
         validator = Mock()
         validator.validate.side_effect = jsonschema.exceptions.SchemaError("bad schema")

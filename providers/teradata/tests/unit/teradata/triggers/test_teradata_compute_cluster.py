@@ -30,7 +30,7 @@ from airflow.triggers.base import TriggerEvent
 
 
 @pytest.mark.asyncio
-async def test_run_suspend_success():
+async def test_run_suspend_success() -> None:
     trigger = TeradataComputeClusterSyncTrigger(
         teradata_conn_id="test_conn_id",
         compute_profile_name="test_profile",
@@ -51,7 +51,7 @@ async def test_run_suspend_success():
 
 
 @pytest.mark.asyncio
-async def test_run_suspend_failure():
+async def test_run_suspend_failure() -> None:
     trigger = TeradataComputeClusterSyncTrigger(
         teradata_conn_id="test_conn_id",
         compute_profile_name="test_profile",
@@ -68,7 +68,7 @@ async def test_run_suspend_failure():
 
 
 @pytest.mark.asyncio
-async def test_run_resume_success():
+async def test_run_resume_success() -> None:
     trigger = TeradataComputeClusterSyncTrigger(
         teradata_conn_id="test_conn_id",
         compute_profile_name="test_profile",
@@ -89,7 +89,7 @@ async def test_run_resume_success():
 
 
 @pytest.mark.asyncio
-async def test_run_resume_failure():
+async def test_run_resume_failure() -> None:
     trigger = TeradataComputeClusterSyncTrigger(
         teradata_conn_id="test_conn_id",
         compute_profile_name="test_profile",
@@ -106,7 +106,7 @@ async def test_run_resume_failure():
 
 
 @pytest.mark.asyncio
-async def test_run_invalid_operation():
+async def test_run_invalid_operation() -> None:
     trigger = TeradataComputeClusterSyncTrigger(
         teradata_conn_id="test_conn_id",
         compute_profile_name="test_profile",
@@ -127,7 +127,7 @@ async def test_run_invalid_operation():
         (Constants.CC_CREATE_SUSPEND_OPR, Constants.CC_SUSPEND_DB_STATUS),
     ],
 )
-async def test_run_create_success(operation_type, db_status):
+async def test_run_create_success(operation_type, db_status) -> None:
     trigger = TeradataComputeClusterSyncTrigger(
         teradata_conn_id="test_conn_id",
         compute_profile_name="test_profile",
@@ -155,7 +155,7 @@ def mock_teradata_hook_run():
 
 
 @pytest.mark.asyncio
-async def test_get_status(mock_teradata_hook_run):
+async def test_get_status(mock_teradata_hook_run) -> None:
     trigger = TeradataComputeClusterSyncTrigger(
         teradata_conn_id="test_conn_id",
         compute_profile_name="test_profile",
@@ -178,7 +178,7 @@ async def test_get_status(mock_teradata_hook_run):
 
 
 @pytest.mark.asyncio
-async def test_get_status_cg(mock_teradata_hook_run):
+async def test_get_status_cg(mock_teradata_hook_run) -> None:
     trigger = TeradataComputeClusterSyncTrigger(
         teradata_conn_id="test_conn_id",
         compute_profile_name="test_profile",
@@ -202,7 +202,7 @@ async def test_get_status_cg(mock_teradata_hook_run):
 
 
 @pytest.mark.asyncio
-async def test_run_propagates_cancelled_error():
+async def test_run_propagates_cancelled_error() -> None:
     trigger = TeradataComputeClusterSyncTrigger(
         teradata_conn_id="test_conn_id",
         compute_profile_name="test_profile",

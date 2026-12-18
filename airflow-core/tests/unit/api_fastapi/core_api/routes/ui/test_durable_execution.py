@@ -89,7 +89,7 @@ class TestGetDurableExecution:
         )
         self.session.commit()
 
-    def test_returns_typed_record(self, test_client):
+    def test_returns_typed_record(self, test_client) -> None:
         self._store("__airflow_durable__", RECORD)
 
         response = test_client.get(URL)
@@ -102,7 +102,7 @@ class TestGetDurableExecution:
             ],
         }
 
-    def test_skips_only_the_tries_it_cannot_read(self, test_client):
+    def test_skips_only_the_tries_it_cannot_read(self, test_client) -> None:
         resumed = {**RECORD["tries"][1], "try_number": 3, "decision": "resumed", "saved_seconds": None}
         unknown = {**RECORD["tries"][1], "try_number": 4, "decision": "from_a_newer_task_sdk"}
         self._store("__airflow_durable__", {"tries": [resumed, unknown]})
@@ -112,7 +112,7 @@ class TestGetDurableExecution:
         assert response.status_code == 200
         assert [(t["try_number"], t["decision"]) for t in response.json()["tries"]] == [(3, "resumed")]
 
-    def test_returns_empty_when_task_not_durable(self, test_client):
+    def test_returns_empty_when_task_not_durable(self, test_client) -> None:
         self._store("job_id", "job-1")
 
         response = test_client.get(URL)
@@ -127,7 +127,7 @@ class TestGetDurableExecution:
             pytest.param({"tries": "not-a-list"}, id="invalid-record"),
         ],
     )
-    def test_returns_empty_when_record_unreadable(self, test_client, value):
+    def test_returns_empty_when_record_unreadable(self, test_client, value) -> None:
         self._store("__airflow_durable__", value)
 
         response = test_client.get(URL)
@@ -135,5 +135,5 @@ class TestGetDurableExecution:
         assert response.status_code == 200
         assert response.json() == {"tries": []}
 
-    def test_unauthorized_returns_401(self, unauthenticated_test_client):
+    def test_unauthorized_returns_401(self, unauthenticated_test_client) -> None:
         assert unauthenticated_test_client.get(URL).status_code == 401

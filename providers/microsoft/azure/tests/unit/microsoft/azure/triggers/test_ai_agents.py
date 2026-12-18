@@ -52,7 +52,7 @@ async def get_trigger_event(trigger):
 
 
 class TestAzureAIAgentVersionTrigger:
-    def test_serialize(self):
+    def test_serialize(self) -> None:
         trigger = build_trigger(api_version="v2")
 
         classpath, kwargs = trigger.serialize()
@@ -68,7 +68,7 @@ class TestAzureAIAgentVersionTrigger:
             "poll_interval": 2,
         }
 
-    def test_serialize_default_endpoint(self):
+    def test_serialize_default_endpoint(self) -> None:
         trigger = AzureAIAgentVersionTrigger(
             azure_ai_agents_conn_id=CONN_ID,
             api_version="v1",
@@ -83,7 +83,7 @@ class TestAzureAIAgentVersionTrigger:
         assert kwargs["endpoint"] is None
 
     @mock.patch(f"{MODULE}._serialize_resource", autospec=True)
-    def test_build_trigger_event_does_not_serialize_intermediate_version(self, mock_serialize):
+    def test_build_trigger_event_does_not_serialize_intermediate_version(self, mock_serialize) -> None:
         trigger = build_trigger()
 
         assert trigger._build_trigger_event({"status": "creating"}) is None
@@ -92,7 +92,7 @@ class TestAzureAIAgentVersionTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(AzureAIAgentsAsyncHook, "close", autospec=True)
     @mock.patch.object(AzureAIAgentsAsyncHook, "async_get_agent_version", autospec=True)
-    async def test_run_success(self, mock_get_version, mock_close):
+    async def test_run_success(self, mock_get_version, mock_close) -> None:
         mock_get_version.return_value = {"name": AGENT_NAME, "version": "1", "status": "active"}
         trigger = build_trigger()
 
@@ -108,7 +108,7 @@ class TestAzureAIAgentVersionTrigger:
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.asyncio.sleep", autospec=True)
     @mock.patch.object(AzureAIAgentsAsyncHook, "async_get_agent_version", autospec=True)
-    async def test_run_polls_until_success(self, mock_get_version, mock_sleep):
+    async def test_run_polls_until_success(self, mock_get_version, mock_sleep) -> None:
         creating = {"name": AGENT_NAME, "version": "1", "status": "creating"}
         active = {"name": AGENT_NAME, "version": "1", "status": "active"}
         mock_get_version.side_effect = [creating, creating, active]
@@ -123,7 +123,7 @@ class TestAzureAIAgentVersionTrigger:
 
     @pytest.mark.asyncio
     @mock.patch.object(AzureAIAgentsAsyncHook, "async_get_agent_version", autospec=True)
-    async def test_run_failure(self, mock_get_version):
+    async def test_run_failure(self, mock_get_version) -> None:
         mock_get_version.return_value = {
             "name": AGENT_NAME,
             "version": "1",
@@ -140,7 +140,7 @@ class TestAzureAIAgentVersionTrigger:
 
     @pytest.mark.asyncio
     @mock.patch.object(AzureAIAgentsAsyncHook, "async_get_agent_version", autospec=True)
-    async def test_run_failure_without_error_details(self, mock_get_version):
+    async def test_run_failure_without_error_details(self, mock_get_version) -> None:
         mock_get_version.return_value = {"name": AGENT_NAME, "version": "1", "status": "failed"}
         trigger = build_trigger()
 
@@ -154,7 +154,7 @@ class TestAzureAIAgentVersionTrigger:
 
     @pytest.mark.asyncio
     @mock.patch.object(AzureAIAgentsAsyncHook, "async_get_agent_version", autospec=True)
-    async def test_run_unknown_status(self, mock_get_version):
+    async def test_run_unknown_status(self, mock_get_version) -> None:
         mock_get_version.return_value = {"name": AGENT_NAME, "version": "1", "status": "paused"}
         trigger = build_trigger()
 
@@ -167,7 +167,7 @@ class TestAzureAIAgentVersionTrigger:
     @mock.patch(f"{MODULE}.asyncio.sleep", autospec=True)
     @mock.patch(f"{MODULE}.time.monotonic", autospec=True, side_effect=[0, 0])
     @mock.patch.object(AzureAIAgentsAsyncHook, "async_get_agent_version", autospec=True)
-    async def test_run_timeout(self, mock_get_version, mock_monotonic, mock_sleep):
+    async def test_run_timeout(self, mock_get_version, mock_monotonic, mock_sleep) -> None:
         mock_get_version.return_value = {"name": AGENT_NAME, "version": "1", "status": "creating"}
         trigger = build_trigger(timeout=0)
 
@@ -183,7 +183,7 @@ class TestAzureAIAgentVersionTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(AzureAIAgentsAsyncHook, "close", autospec=True)
     @mock.patch.object(AzureAIAgentsAsyncHook, "async_get_agent_version", autospec=True)
-    async def test_run_exception(self, mock_get_version, mock_close):
+    async def test_run_exception(self, mock_get_version, mock_close) -> None:
         mock_get_version.side_effect = RuntimeError("boom")
         trigger = build_trigger()
 

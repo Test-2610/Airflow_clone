@@ -36,7 +36,7 @@ class TestGCSToPrestoOperator:
     @mock.patch("airflow.providers.presto.transfers.gcs_to_presto.PrestoHook")
     @mock.patch("airflow.providers.presto.transfers.gcs_to_presto.GCSHook")
     @mock.patch("airflow.providers.presto.transfers.gcs_to_presto.NamedTemporaryFile")
-    def test_execute_without_schema(self, mock_tempfile, mock_gcs_hook, mock_presto_hook):
+    def test_execute_without_schema(self, mock_tempfile, mock_gcs_hook, mock_presto_hook) -> None:
         filename = "file://97g23r"
         file_handle = mock.MagicMock()
         mock_tempfile.return_value.__enter__.return_value = file_handle
@@ -71,7 +71,7 @@ class TestGCSToPrestoOperator:
     @mock.patch("airflow.providers.presto.transfers.gcs_to_presto.PrestoHook")
     @mock.patch("airflow.providers.presto.transfers.gcs_to_presto.GCSHook")
     @mock.patch("airflow.providers.presto.transfers.gcs_to_presto.NamedTemporaryFile")
-    def test_execute_schema_fields(self, mock_tempfile, mock_gcs_hook, mock_presto_hook):
+    def test_execute_schema_fields(self, mock_tempfile, mock_gcs_hook, mock_presto_hook) -> None:
         filename = "file://97g23r"
         file_handle = mock.MagicMock()
         mock_tempfile.return_value.__enter__.return_value = file_handle

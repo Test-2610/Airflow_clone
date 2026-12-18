@@ -85,7 +85,7 @@ class TestBashDecorator:
         else:
             assert RenderedTaskInstanceFields.get_templated_fields(ti)["bash_command"] == expected_command
 
-    def test_bash_decorator_init(self):
+    def test_bash_decorator_init(self) -> None:
         """Test the initialization of the @task.bash decorator."""
         with self.dag_maker:
 

@@ -149,7 +149,7 @@ def _doc(tasks: str, *, dag_id: str = "d", extra: str = "") -> str:
     return f"$schema: {HEAD_SCHEMA}\ndag_id: {dag_id}\n{extra}tasks:\n{textwrap.indent(textwrap.dedent(tasks), '  ')}"
 
 
-def test_can_handle():
+def test_can_handle() -> None:
     importer = YamlDagImporter()
     assert importer.can_handle("dag.yaml")
     assert importer.can_handle("dag.yml")
@@ -157,7 +157,7 @@ def test_can_handle():
     assert not importer.can_handle("dag.json")
 
 
-def test_get_source_code(mock_bundle):
+def test_get_source_code(mock_bundle) -> None:
     definition = _def(mock_bundle, "d.yaml", f"$schema: {HEAD_SCHEMA}\ndag_id: d\ntasks: []\n")
     src = YamlDagImporter().get_source_code(definition)
     assert src.language == "yaml"
@@ -189,20 +189,20 @@ _DRAFT_SCHEMA = "https://json-schema.org/draft/2020-12/schema"
         ("different_schema_key", f"$schema_version: {HEAD_SCHEMA}\n", False),
     ],
 )
-def test_might_contain_dag_sniff(mock_bundle, case, body, expected):
+def test_might_contain_dag_sniff(mock_bundle, case, body, expected) -> None:
     importer = YamlDagImporter()
     definition = _def(mock_bundle, f"{case}.yaml", body)
     assert importer.might_contain_dag(definition, safe_mode=True) is expected
 
 
-def test_might_contain_dag_skips_sniff_without_safe_mode(mock_bundle):
+def test_might_contain_dag_skips_sniff_without_safe_mode(mock_bundle) -> None:
     # Without safe mode the sniff is bypassed and every file is kept; the parser reports non-Dags.
     importer = YamlDagImporter()
     definition = _def(mock_bundle, "config.yaml", "just: config\n")
     assert importer.might_contain_dag(definition, safe_mode=False)
 
 
-def test_might_contain_dag_keeps_unreadable_file(mock_bundle):
+def test_might_contain_dag_keeps_unreadable_file(mock_bundle) -> None:
     # A file that cannot be read is kept rather than silently dropped.
     importer = YamlDagImporter()
     definition = _def(mock_bundle, "gone.yaml", f"$schema: {HEAD_SCHEMA}\n")
@@ -210,7 +210,7 @@ def test_might_contain_dag_keeps_unreadable_file(mock_bundle):
     assert importer.might_contain_dag(definition, safe_mode=True)
 
 
-def test_list_dag_definitions_skips_non_dag_yaml(mock_bundle):
+def test_list_dag_definitions_skips_non_dag_yaml(mock_bundle) -> None:
     _def(mock_bundle, "dag.yaml", f"$schema: {HEAD_SCHEMA}\ndag_id: d\ntasks: []\n")
     _def(mock_bundle, "config.yaml", "just: config\n")  # no $schema -> skipped
     _def(mock_bundle, "notes.txt", "hello")  # wrong extension
@@ -218,7 +218,7 @@ def test_list_dag_definitions_skips_non_dag_yaml(mock_bundle):
     assert names == {"dag.yaml"}
 
 
-def test_import_builds_operator_dag(mock_bundle):
+def test_import_builds_operator_dag(mock_bundle) -> None:
     definition = _def(
         mock_bundle,
         "dag.yaml",
@@ -246,7 +246,7 @@ def test_import_builds_operator_dag(mock_bundle):
     assert "payload" not in a.template_fields  # a's unmarked literal was dropped from rendering
 
 
-def test_import_wires_needs(mock_bundle):
+def test_import_wires_needs(mock_bundle) -> None:
     definition = _def(
         mock_bundle,
         "dag.yaml",
@@ -260,14 +260,14 @@ def test_import_wires_needs(mock_bundle):
     assert result.dags[0].get_task("b").upstream_task_ids == {"a"}
 
 
-def test_import_bodyless_task_becomes_empty_operator(mock_bundle):
+def test_import_bodyless_task_becomes_empty_operator(mock_bundle) -> None:
     definition = _def(mock_bundle, "dag.yaml", _doc("- {id: a}"))
     result = YamlDagImporter().import_definition(definition, bundle=mock_bundle)
     assert result.success, result.errors
     assert type(result.dags[0].get_task("a")).__name__ == "EmptyOperator"
 
 
-def test_import_bodyless_task_with_args_errors(mock_bundle):
+def test_import_bodyless_task_with_args_errors(mock_bundle) -> None:
     definition = _def(mock_bundle, "dag.yaml", _doc("- {id: a, with: {x: 1}}"))
     result = YamlDagImporter().import_definition(definition, bundle=mock_bundle)
     assert not result.dags
@@ -277,7 +277,7 @@ def test_import_bodyless_task_with_args_errors(mock_bundle):
     )
 
 
-def test_import_schedule_cron(mock_bundle):
+def test_import_schedule_cron(mock_bundle) -> None:
     definition = _def(
         mock_bundle,
         "dag.yaml",
@@ -288,7 +288,7 @@ def test_import_schedule_cron(mock_bundle):
     assert result.dags[0].schedule == "0 3 * * *"
 
 
-def test_import_schedule_timetable(mock_bundle):
+def test_import_schedule_timetable(mock_bundle) -> None:
     definition = _def(
         mock_bundle,
         "dag.yaml",
@@ -302,7 +302,7 @@ def test_import_schedule_timetable(mock_bundle):
     assert isinstance(result.dags[0].timetable, OnceTimetable)
 
 
-def test_import_keyed_xcom_on_uses_task(mock_bundle):
+def test_import_keyed_xcom_on_uses_task(mock_bundle) -> None:
     definition = _def(
         mock_bundle,
         "dag.yaml",
@@ -323,7 +323,7 @@ def test_import_keyed_xcom_on_uses_task(mock_bundle):
     ("value", "hour"),
     [("2024-01-01", 0), ("'2024-01-01'", 0), ("2024-01-01T03:30:00", 3)],  # YAML date, ISO string, datetime
 )
-def test_import_coerces_temporal_start_date(mock_bundle, value, hour):
+def test_import_coerces_temporal_start_date(mock_bundle, value, hour) -> None:
     definition = _def(
         mock_bundle,
         "dag.yaml",
@@ -337,7 +337,7 @@ def test_import_coerces_temporal_start_date(mock_bundle, value, hour):
     assert (start.year, start.month, start.day, start.hour) == (2024, 1, 1, hour)
 
 
-def test_import_does_not_coerce_nontemporal_arg(mock_bundle):
+def test_import_does_not_coerce_nontemporal_arg(mock_bundle) -> None:
     definition = _def(
         mock_bundle,
         "dag.yaml",
@@ -348,7 +348,7 @@ def test_import_does_not_coerce_nontemporal_arg(mock_bundle):
     assert result.dags[0].get_task("a").owner == "2024-01-01"
 
 
-def test_import_coerces_temporal_with_arg(mock_bundle):
+def test_import_coerces_temporal_with_arg(mock_bundle) -> None:
     definition = _def(
         mock_bundle,
         "dag.yaml",
@@ -369,7 +369,7 @@ def test_import_coerces_temporal_with_arg(mock_bundle):
         ("2024-01-01T03:30:00", datetime.datetime),  # a datetime is a date subtype, left as-is
     ],
 )
-def test_import_coerces_date_with_arg(mock_bundle, value, exp_type):
+def test_import_coerces_date_with_arg(mock_bundle, value, exp_type) -> None:
     definition = _def(
         mock_bundle,
         "dag.yaml",
@@ -382,7 +382,7 @@ def test_import_coerces_date_with_arg(mock_bundle, value, exp_type):
     assert (day.year, day.month, day.day) == (2024, 1, 1)
 
 
-def test_import_coerces_pendulum_temporal_args(mock_bundle):
+def test_import_coerces_pendulum_temporal_args(mock_bundle) -> None:
     # a pendulum.DateTime / pendulum.Date annotation yields pendulum values, not stdlib
     definition = _def(
         mock_bundle,
@@ -398,7 +398,7 @@ def test_import_coerces_pendulum_temporal_args(mock_bundle):
     assert (task.day.year, task.day.month, task.day.day) == (2024, 1, 1)
 
 
-def test_import_coerces_timedelta_with_arg(mock_bundle):
+def test_import_coerces_timedelta_with_arg(mock_bundle) -> None:
     # a timedelta-typed argument accepts the short form and ISO-8601
     definition = _def(
         mock_bundle,
@@ -414,7 +414,7 @@ def test_import_coerces_timedelta_with_arg(mock_bundle):
     assert result.dags[0].get_task("b").gap == datetime.timedelta(minutes=90)
 
 
-def test_import_coerces_relativedelta_with_arg(mock_bundle):
+def test_import_coerces_relativedelta_with_arg(mock_bundle) -> None:
     definition = _def(
         mock_bundle, "dag.yaml", _doc(f"- {{id: a, uses: {OP_PERIOD}, with: {{window: P1Y2M}}}}")
     )
@@ -423,7 +423,7 @@ def test_import_coerces_relativedelta_with_arg(mock_bundle):
     assert result.dags[0].get_task("a").window == relativedelta(years=1, months=2)
 
 
-def test_import_coerces_pendulum_duration_with_arg(mock_bundle):
+def test_import_coerces_pendulum_duration_with_arg(mock_bundle) -> None:
     # a pendulum.Duration arg accepts the short form and an ISO duration carrying
     # years/months (which a timedelta cannot represent)
     definition = _def(
@@ -444,7 +444,7 @@ def test_import_coerces_pendulum_duration_with_arg(mock_bundle):
     assert (span_b.years, span_b.months) == (1, 2)
 
 
-def test_import_period_union_picks_type_by_components(mock_bundle):
+def test_import_period_union_picks_type_by_components(mock_bundle) -> None:
     # for an arg that accepts both, an ISO duration with months/years becomes a relativedelta,
     # otherwise a timedelta
     definition = _def(
@@ -461,7 +461,7 @@ def test_import_period_union_picks_type_by_components(mock_bundle):
     assert result.dags[0].get_task("b").either == relativedelta(months=1)
 
 
-def test_import_does_not_coerce_unparseable_duration(mock_bundle):
+def test_import_does_not_coerce_unparseable_duration(mock_bundle) -> None:
     # months need a relativedelta, so P1M on a timedelta-only arg is left as-is; the short form is
     # timedelta-only, so it is left as-is on a relativedelta arg
     definition = _def(
@@ -478,7 +478,7 @@ def test_import_does_not_coerce_unparseable_duration(mock_bundle):
     assert result.dags[0].get_task("b").window == "5m"
 
 
-def test_import_coerces_task_level_timedelta(mock_bundle):
+def test_import_coerces_task_level_timedelta(mock_bundle) -> None:
     definition = _def(
         mock_bundle, "dag.yaml", _doc(f"- {{id: a, uses: {OP}, with: {{payload: x}}, retry_delay: PT5M}}")
     )
@@ -487,7 +487,7 @@ def test_import_coerces_task_level_timedelta(mock_bundle):
     assert result.dags[0].get_task("a").retry_delay == datetime.timedelta(minutes=5)
 
 
-def test_import_coerces_dag_level_timedelta(mock_bundle):
+def test_import_coerces_dag_level_timedelta(mock_bundle) -> None:
     definition = _def(
         mock_bundle,
         "dag.yaml",
@@ -498,7 +498,7 @@ def test_import_coerces_dag_level_timedelta(mock_bundle):
     assert result.dags[0].dagrun_timeout == datetime.timedelta(minutes=5)
 
 
-def test_import_schedule_timetable_coerces_delta(mock_bundle):
+def test_import_schedule_timetable_coerces_delta(mock_bundle) -> None:
     definition = _def(
         mock_bundle,
         "dag.yaml",
@@ -515,7 +515,7 @@ def test_import_schedule_timetable_coerces_delta(mock_bundle):
     assert result.dags[0].timetable.delta == datetime.timedelta(days=1)
 
 
-def test_import_code_task_builds_stub_operator(mock_bundle):
+def test_import_code_task_builds_stub_operator(mock_bundle) -> None:
     definition = _def(
         mock_bundle,
         "dag.yaml",
@@ -542,7 +542,7 @@ def test_import_code_task_builds_stub_operator(mock_bundle):
     )
 
 
-def test_import_mixed_container_keeps_literal_siblings_literal(mock_bundle):
+def test_import_mixed_container_keeps_literal_siblings_literal(mock_bundle) -> None:
     (mock_bundle.path / "note.txt").write_text("hello")
     definition = _def(
         mock_bundle,
@@ -565,35 +565,35 @@ def test_import_mixed_container_keeps_literal_siblings_literal(mock_bundle):
     assert payload["d"].value == "hello"
 
 
-def test_import_code_task_rejects_non_identifier_arg(mock_bundle):
+def test_import_code_task_rejects_non_identifier_arg(mock_bundle) -> None:
     definition = _def(mock_bundle, "dag.yaml", _doc("- {id: a, run: {'bad-name': 1}}"))
     result = YamlDagImporter().import_definition(definition, bundle=mock_bundle)
     assert not result.dags
     assert any("not a valid identifier" in e.message for e in result.errors)
 
 
-def test_import_run_task_rejects_with(mock_bundle):
+def test_import_run_task_rejects_with(mock_bundle) -> None:
     definition = _def(mock_bundle, "dag.yaml", _doc("- {id: t, run: {n: 1}, with: {region: eu}}"))
     result = YamlDagImporter().import_definition(definition, bundle=mock_bundle)
     assert not result.dags
     assert any("takes its inputs under 'run:'" in e.message for e in result.errors)
 
 
-def test_import_run_rejects_non_json_literal(mock_bundle):
+def test_import_run_rejects_non_json_literal(mock_bundle) -> None:
     definition = _def(mock_bundle, "dag.yaml", _doc("- {id: t, run: {day: 2024-01-01}}"))
     result = YamlDagImporter().import_definition(definition, bundle=mock_bundle)
     assert not result.dags
     assert any("must be JSON-serializable" in e.message for e in result.errors)
 
 
-def test_import_run_rejects_context_key_arg(mock_bundle):
+def test_import_run_rejects_context_key_arg(mock_bundle) -> None:
     definition = _def(mock_bundle, "dag.yaml", _doc("- {id: t, run: {ds: 1}}"))
     result = YamlDagImporter().import_definition(definition, bundle=mock_bundle)
     assert not result.dags
     assert any("cannot be named" in e.message for e in result.errors)
 
 
-def test_import_rejects_marker_key_in_extras(mock_bundle):
+def test_import_rejects_marker_key_in_extras(mock_bundle) -> None:
     # Dag-level extras bypass the value grammar; a marker nested there is a typo, not a literal dict.
     definition = _def(
         mock_bundle,
@@ -606,7 +606,7 @@ def test_import_rejects_marker_key_in_extras(mock_bundle):
 
 
 @pytest.mark.parametrize("marker", ["{$x: a}", "{$t: 'v'}", "{$f: q.sql}"])
-def test_import_marker_on_non_template_field_errors(mock_bundle, marker):
+def test_import_marker_on_non_template_field_errors(mock_bundle, marker) -> None:
     (mock_bundle.path / "q.sql").write_text("SELECT 1")  # exists, so this is not a missing-file error
     definition = _def(
         mock_bundle,
@@ -621,7 +621,7 @@ def test_import_marker_on_non_template_field_errors(mock_bundle, marker):
     assert any("only allowed on templated fields" in e.message for e in result.errors)
 
 
-def test_import_base_operator_arg_in_with_errors(mock_bundle):
+def test_import_base_operator_arg_in_with_errors(mock_bundle) -> None:
     definition = _def(
         mock_bundle, "dag.yaml", _doc(f"- {{id: a, uses: {OP}, with: {{payload: x, retries: 2}}}}")
     )
@@ -633,14 +633,14 @@ def test_import_base_operator_arg_in_with_errors(mock_bundle):
 @pytest.mark.parametrize(
     "body", ["- {{id: a, uses: {op}, with: {{payload: x}}, note: 1}}", "- {{id: a, run: {{}}, note: 1}}"]
 )
-def test_import_operator_arg_at_task_level_errors(mock_bundle, body):
+def test_import_operator_arg_at_task_level_errors(mock_bundle, body) -> None:
     definition = _def(mock_bundle, "dag.yaml", _doc(body.format(op=OP)))
     result = YamlDagImporter().import_definition(definition, bundle=mock_bundle)
     assert not result.dags
     assert any("not task-level" in e.message and "'note'" in e.message for e in result.errors)
 
 
-def test_import_literal_by_default(mock_bundle):
+def test_import_literal_by_default(mock_bundle) -> None:
     definition = _def(
         mock_bundle, "dag.yaml", _doc(f"- {{id: a, uses: {OP}, with: {{payload: '{{{{ ds }}}}'}}}}")
     )
@@ -652,7 +652,7 @@ def test_import_literal_by_default(mock_bundle):
     assert tuple(a.template_ext) == ()
 
 
-def test_import_template_marker_sets_template_fields(mock_bundle):
+def test_import_template_marker_sets_template_fields(mock_bundle) -> None:
     definition = _def(
         mock_bundle, "dag.yaml", _doc(f"- {{id: a, uses: {OP}, with: {{payload: {{$t: '{{{{ ds }}}}'}}}}}}")
     )
@@ -663,7 +663,7 @@ def test_import_template_marker_sets_template_fields(mock_bundle):
     assert set(a.template_fields) == {"payload"}  # $t opts the field into rendering
 
 
-def test_import_keeps_operator_default_template_fields(mock_bundle):
+def test_import_keeps_operator_default_template_fields(mock_bundle) -> None:
     definition = _def(
         mock_bundle, "dag.yaml", _doc(f"- {{id: a, uses: {OP_DEFAULT_TEMPLATE}, with: {{payload: hi}}}}")
     )
@@ -674,7 +674,7 @@ def test_import_keeps_operator_default_template_fields(mock_bundle):
     assert a.payload == "hi"  # author-set unmarked field no longer renders
 
 
-def test_import_file_ref_reads_verbatim(mock_bundle):
+def test_import_file_ref_reads_verbatim(mock_bundle) -> None:
     (mock_bundle.path / "query.sql").write_text("SELECT 1")
     definition = _def(
         mock_bundle, "dag.yaml", _doc(f"- {{id: a, uses: {OP}, with: {{payload: {{$f: query.sql}}}}}}")
@@ -687,7 +687,7 @@ def test_import_file_ref_reads_verbatim(mock_bundle):
 
 
 @pytest.mark.parametrize("bad_path", ["../../etc/passwd", "/etc/passwd"])
-def test_import_file_ref_outside_dag_dir_is_rejected(mock_bundle, bad_path):
+def test_import_file_ref_outside_dag_dir_is_rejected(mock_bundle, bad_path) -> None:
     definition = _def(
         mock_bundle, "dag.yaml", _doc(f"- {{id: a, uses: {OP}, with: {{payload: {{$f: '{bad_path}'}}}}}}")
     )
@@ -712,7 +712,7 @@ class ZipOp(BaseOperator):
 """
 
 
-def test_import_yaml_inside_zip_bundle(tmp_path):
+def test_import_yaml_inside_zip_bundle(tmp_path) -> None:
     zip_path = tmp_path / "bundle.zip"
     with zipfile.ZipFile(zip_path, "w") as z:
         z.writestr("_ziptest_ops.py", _ZIP_OP_SOURCE)
@@ -730,7 +730,7 @@ def test_import_yaml_inside_zip_bundle(tmp_path):
     assert a.payload == "SELECT 42"  # $f read a sibling member in the same archive
 
 
-def test_import_template_file_reads_then_templates(mock_bundle):
+def test_import_template_file_reads_then_templates(mock_bundle) -> None:
     (mock_bundle.path / "query.sql").write_text("SELECT {{ ds }}")
     definition = _def(
         mock_bundle,
@@ -744,7 +744,7 @@ def test_import_template_file_reads_then_templates(mock_bundle):
     assert set(a.template_fields) == {"payload"}  # $t over $f is a template file
 
 
-def test_import_templated_filename_is_reserved(mock_bundle):
+def test_import_templated_filename_is_reserved(mock_bundle) -> None:
     definition = _def(
         mock_bundle,
         "dag.yaml",
@@ -756,7 +756,7 @@ def test_import_templated_filename_is_reserved(mock_bundle):
     assert result.errors[0].error_type == "parse"
 
 
-def test_import_parse_error(mock_bundle):
+def test_import_parse_error(mock_bundle) -> None:
     definition = _def(mock_bundle, "dag.yaml", "dag_id: d\ntasks: []\n")  # missing $schema
     result = YamlDagImporter().import_definition(definition, bundle=mock_bundle)
     assert not result.dags
@@ -764,14 +764,14 @@ def test_import_parse_error(mock_bundle):
     assert result.errors[0].error_type == "parse"
 
 
-def test_import_unknown_operator_errors(mock_bundle):
+def test_import_unknown_operator_errors(mock_bundle) -> None:
     definition = _def(mock_bundle, "dag.yaml", _doc("- {id: a, uses: does.not.Exist, with: {}}"))
     result = YamlDagImporter().import_definition(definition, bundle=mock_bundle)
     assert not result.dags
     assert any("No module named" in e.message for e in result.errors)
 
 
-def test_import_one_bad_document_fails_whole_file(mock_bundle):
+def test_import_one_bad_document_fails_whole_file(mock_bundle) -> None:
     good = _doc(f"- {{id: a, uses: {OP}, with: {{payload: x}}}}", dag_id="good")
     bad = _doc("- {id: a, uses: does.not.Exist, with: {}}", dag_id="bad")
     definition = _def(mock_bundle, "dag.yaml", f"{good}\n---\n{bad}")
@@ -783,7 +783,7 @@ def test_import_one_bad_document_fails_whole_file(mock_bundle):
     assert "dag_id='bad'" in err.message  # the failing document is named, not mashed
 
 
-def test_import_duplicate_dag_id_across_documents_errors(mock_bundle):
+def test_import_duplicate_dag_id_across_documents_errors(mock_bundle) -> None:
     one = _doc(f"- {{id: a, uses: {OP}, with: {{payload: x}}}}", dag_id="dup")
     two = _doc(f"- {{id: b, uses: {OP}, with: {{payload: y}}}}", dag_id="dup")
     definition = _def(mock_bundle, "dag.yaml", f"{one}\n---\n{two}")
@@ -792,7 +792,7 @@ def test_import_duplicate_dag_id_across_documents_errors(mock_bundle):
     assert any("duplicate dag_id 'dup'" in e.message for e in result.errors)
 
 
-def test_import_dependency_cycle_errors(mock_bundle):
+def test_import_dependency_cycle_errors(mock_bundle) -> None:
     definition = _def(
         mock_bundle,
         "dag.yaml",
@@ -820,7 +820,7 @@ def _import_mapped(mock_bundle, tasks: str) -> MappedOperator:
     return task
 
 
-def test_import_expand_literal_list(mock_bundle):
+def test_import_expand_literal_list(mock_bundle) -> None:
     t = _import_mapped(
         mock_bundle, f"- {{id: t, uses: {OP}, with: {{note: n, payload: {{$expand: [a, b]}}}}}}"
     )
@@ -830,7 +830,7 @@ def test_import_expand_literal_list(mock_bundle):
     assert "payload" not in t.template_fields  # An expanded value is never rendered.
 
 
-def test_import_expand_xcom_and_cross_product(mock_bundle):
+def test_import_expand_xcom_and_cross_product(mock_bundle) -> None:
     t = _import_mapped(
         mock_bundle,
         f"""
@@ -853,7 +853,7 @@ def test_import_expand_xcom_and_cross_product(mock_bundle):
         pytest.param(", default: 0", 0, id="default"),
     ],
 )
-def test_import_expand_zip(mock_bundle, option, fillvalue):
+def test_import_expand_zip(mock_bundle, option, fillvalue) -> None:
     t = _import_mapped(
         mock_bundle,
         f"""
@@ -868,7 +868,7 @@ def test_import_expand_zip(mock_bundle, option, fillvalue):
     assert zipped.fillvalue == fillvalue
 
 
-def test_import_expand_concat_of_zip(mock_bundle):
+def test_import_expand_concat_of_zip(mock_bundle) -> None:
     t = _import_mapped(
         mock_bundle,
         f"""
@@ -884,7 +884,7 @@ def test_import_expand_concat_of_zip(mock_bundle):
     assert t.upstream_task_ids == {"a", "b"}
 
 
-def test_import_expand_coerces_literal_items(mock_bundle):
+def test_import_expand_coerces_literal_items(mock_bundle) -> None:
     t = _import_mapped(
         mock_bundle, f"- {{id: t, uses: {OP_TEMPORAL}, with: {{cutoff: {{$expand: [2024-01-01]}}}}}}"
     )
@@ -892,7 +892,7 @@ def test_import_expand_coerces_literal_items(mock_bundle):
     assert isinstance(cutoff, datetime.datetime)
 
 
-def test_import_expand_keeps_partial_template_and_operator_default(mock_bundle):
+def test_import_expand_keeps_partial_template_and_operator_default(mock_bundle) -> None:
     t = _import_mapped(
         mock_bundle,
         f"- {{id: t, uses: {OP_DEFAULT_TEMPLATE}, with: {{payload: {{$expand: [a, b]}}}}}}",
@@ -901,7 +901,7 @@ def test_import_expand_keeps_partial_template_and_operator_default(mock_bundle):
     assert t.template_ext == ()
 
 
-def test_import_expand_kwargs_xcom_keeps_rows_literal(mock_bundle):
+def test_import_expand_kwargs_xcom_keeps_rows_literal(mock_bundle) -> None:
     t = _import_mapped(
         mock_bundle,
         f"""
@@ -918,7 +918,7 @@ def test_import_expand_kwargs_xcom_keeps_rows_literal(mock_bundle):
     assert t.upstream_task_ids == {"up"}
 
 
-def test_import_expand_kwargs_concat_keeps_each_part_literal(mock_bundle):
+def test_import_expand_kwargs_concat_keeps_each_part_literal(mock_bundle) -> None:
     t = _import_mapped(
         mock_bundle,
         f"""
@@ -932,7 +932,7 @@ def test_import_expand_kwargs_concat_keeps_each_part_literal(mock_bundle):
     assert all(isinstance(part, LiteralKeysXComArg) and part._litkeys == {"payload"} for part in concat.args)
 
 
-def test_import_expand_kwargs_xcom_without_template_fields(mock_bundle):
+def test_import_expand_kwargs_xcom_without_template_fields(mock_bundle) -> None:
     t = _import_mapped(
         mock_bundle,
         f"""
@@ -943,7 +943,7 @@ def test_import_expand_kwargs_xcom_without_template_fields(mock_bundle):
     assert type(t.expand_input.value) is PlainXComArg  # Nothing to keep literal.
 
 
-def test_import_expand_kwargs_literal_rows(mock_bundle):
+def test_import_expand_kwargs_literal_rows(mock_bundle) -> None:
     t = _import_mapped(
         mock_bundle,
         f"""
@@ -968,7 +968,7 @@ def test_import_expand_kwargs_literal_rows(mock_bundle):
     assert t.upstream_task_ids == {"up"}
 
 
-def test_import_expand_kwargs_literal_rows_coerce(mock_bundle):
+def test_import_expand_kwargs_literal_rows_coerce(mock_bundle) -> None:
     t = _import_mapped(
         mock_bundle,
         f"""
@@ -981,7 +981,7 @@ def test_import_expand_kwargs_literal_rows_coerce(mock_bundle):
     assert type(xcom_row) is PlainXComArg  # No template fields, so nothing to keep literal.
 
 
-def test_import_expand_kwargs_marker_on_untemplated_key_errors(mock_bundle):
+def test_import_expand_kwargs_marker_on_untemplated_key_errors(mock_bundle) -> None:
     definition = _def(
         mock_bundle,
         "dag.yaml",
@@ -995,7 +995,7 @@ def test_import_expand_kwargs_marker_on_untemplated_key_errors(mock_bundle):
     assert any("not ['note'] in an $expand row" in e.message for e in result.errors)
 
 
-def test_import_expand_unknown_argument_errors(mock_bundle):
+def test_import_expand_unknown_argument_errors(mock_bundle) -> None:
     definition = _def(
         mock_bundle, "dag.yaml", _doc(f"- {{id: t, uses: {OP}, with: {{nope: {{$expand: [1]}}}}}}")
     )
@@ -1008,7 +1008,7 @@ def _stub_params(task) -> list[tuple[str, inspect._ParameterKind, object]]:
     return [(p.name, p.kind, p.default) for p in inspect.signature(task.python_callable).parameters.values()]
 
 
-def test_import_run_expand(mock_bundle):
+def test_import_run_expand(mock_bundle) -> None:
     t = _import_mapped(
         mock_bundle,
         f"""
@@ -1029,7 +1029,7 @@ def test_import_run_expand(mock_bundle):
     assert _stub_params(t) == [("region", kw, empty), ("row", kw, empty), ("n", kw, empty)]
 
 
-def test_import_run_expand_kwargs_placeholder_defaults(mock_bundle):
+def test_import_run_expand_kwargs_placeholder_defaults(mock_bundle) -> None:
     t = _import_mapped(
         mock_bundle,
         """
@@ -1056,7 +1056,7 @@ def test_import_run_expand_kwargs_placeholder_defaults(mock_bundle):
     ]
 
 
-def test_import_run_stub_defaults_are_per_task(mock_bundle):
+def test_import_run_stub_defaults_are_per_task(mock_bundle) -> None:
     definition = _def(
         mock_bundle,
         "dag.yaml",
@@ -1073,7 +1073,7 @@ def test_import_run_stub_defaults_are_per_task(mock_bundle):
     assert defaults == {"a": 1, "b": inspect.Parameter.empty, "c": inspect.Parameter.empty}
 
 
-def test_import_run_expand_kwargs_rows(mock_bundle):
+def test_import_run_expand_kwargs_rows(mock_bundle) -> None:
     t = _import_mapped(
         mock_bundle,
         f"""
@@ -1101,7 +1101,7 @@ def test_import_run_expand_kwargs_rows(mock_bundle):
         ),
     ],
 )
-def test_import_run_mapping_rejects_unbindable_value(mock_bundle, run, message):
+def test_import_run_mapping_rejects_unbindable_value(mock_bundle, run, message) -> None:
     definition = _def(
         mock_bundle,
         "dag.yaml",

@@ -40,12 +40,12 @@ class TestQdrant:
             ),
         )
 
-    def test_connection(self):
+    def test_connection(self) -> None:
         response, message = self.hook.verify_connection()
         assert response
         assert message == "Connection established!", "Successfully connected to Qdrant."
 
-    def test_upsert_points(self):
+    def test_upsert_points(self) -> None:
         vectors = np.random.rand(100, self.test_collection_dimension)
         self.hook.conn.upsert(
             self.test_collection_name,
@@ -59,7 +59,7 @@ class TestQdrant:
 
         assert self.hook.conn.count(self.test_collection_name).count == 100
 
-    def test_delete_points(self):
+    def test_delete_points(self) -> None:
         self.hook.conn.delete(
             self.test_collection_name,
             points_selector=models.Filter(

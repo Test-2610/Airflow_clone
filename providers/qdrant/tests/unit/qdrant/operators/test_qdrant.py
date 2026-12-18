@@ -27,7 +27,7 @@ qdrant_client = pytest.importorskip("qdrant_client")
 
 class TestQdrantIngestOperator:
     @pytest.mark.db_test
-    def test_operator_execution(self, dag_maker):
+    def test_operator_execution(self, dag_maker) -> None:
         """
         Test the execution of the QdrantIngestOperator.
         Ensures that the upsert method on the hook is correctly called.

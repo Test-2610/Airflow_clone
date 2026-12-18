@@ -237,7 +237,7 @@ class TestGKEOperatorMixin:
         self.operator.use_internal_ip = False
         self.operator.use_dns_endpoint = False
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = {
             "location",
             "cluster_name",
@@ -250,7 +250,7 @@ class TestGKEOperatorMixin:
         assert set(self.operator.template_fields) == expected_template_fields
 
     @mock.patch(GKE_OPERATORS_PATH.format("GKEHook"))
-    def test_cluster_hook(self, mock_cluster_hook):
+    def test_cluster_hook(self, mock_cluster_hook) -> None:
         actual_hook = self.operator.cluster_hook
 
         assert actual_hook == mock_cluster_hook.return_value
@@ -263,7 +263,7 @@ class TestGKEOperatorMixin:
     @mock.patch(GKE_OPERATORS_PATH.format("GKEHook"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEClusterAuthDetails"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEKubernetesHook"))
-    def test_hook(self, mock_hook, mock_cluster_auth_details, mock_cluster_hook):
+    def test_hook(self, mock_hook, mock_cluster_auth_details, mock_cluster_hook) -> None:
         mock_cluster_auth_details.return_value.fetch_cluster_info.return_value = (
             GKE_CLUSTER_URL,
             GKE_SSL_CA_CERT,
@@ -282,7 +282,7 @@ class TestGKEOperatorMixin:
 
     @mock.patch(GKE_OPERATORS_PATH.format("GKEHook"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEClusterAuthDetails"))
-    def test_cluster_info(self, mock_cluster_auth_details, mock_cluster_hook):
+    def test_cluster_info(self, mock_cluster_auth_details, mock_cluster_hook) -> None:
         mock_fetch_cluster_info = mock_cluster_auth_details.return_value.fetch_cluster_info
         mock_fetch_cluster_info.return_value = (GKE_CLUSTER_URL, GKE_SSL_CA_CERT)
 
@@ -300,7 +300,7 @@ class TestGKEOperatorMixin:
 
     @mock.patch(GKE_OPERATORS_PATH.format("GKEHook"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEOperatorMixin.cluster_info"), new_callable=PropertyMock)
-    def test_cluster_url(self, mock_cluster_info, mock_cluster_hook):
+    def test_cluster_url(self, mock_cluster_info, mock_cluster_hook) -> None:
         mock_cluster_info.return_value = (GKE_CLUSTER_URL, GKE_SSL_CA_CERT)
 
         cluster_url = self.operator.cluster_url
@@ -309,7 +309,7 @@ class TestGKEOperatorMixin:
 
     @mock.patch(GKE_OPERATORS_PATH.format("GKEHook"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEOperatorMixin.cluster_info"), new_callable=PropertyMock)
-    def test_ssl_ca_cert(self, mock_cluster_info, mock_cluster_hook):
+    def test_ssl_ca_cert(self, mock_cluster_info, mock_cluster_hook) -> None:
         mock_cluster_info.return_value = (GKE_CLUSTER_URL, GKE_SSL_CA_CERT)
 
         ssl_ca_cert = self.operator.ssl_ca_cert
@@ -328,21 +328,21 @@ class TestGKEDeleteClusterOperator:
             impersonation_chain=TEST_IMPERSONATION_CHAIN,
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = {"api_version", "deferrable", "poll_interval"} | set(
             GKEOperatorMixin.template_fields
         )
         assert set(self.operator.template_fields) == expected_template_fields
 
     @pytest.mark.parametrize("missing_parameter", ["project_id", "location", "cluster_name"])
-    def test_check_input(self, missing_parameter):
+    def test_check_input(self, missing_parameter) -> None:
         setattr(self.operator, missing_parameter, None)
 
         with pytest.raises(AirflowException):
             self.operator._check_input()
 
     @mock.patch(GKE_OPERATORS_PATH.format("GKEHook"))
-    def test_execute(self, mock_cluster_hook):
+    def test_execute(self, mock_cluster_hook) -> None:
         mock_delete_cluster = mock_cluster_hook.return_value.delete_cluster
         mock_operation = mock_delete_cluster.return_value
         mock_operation.self_link = TEST_SELF_LINK
@@ -359,7 +359,7 @@ class TestGKEDeleteClusterOperator:
     @mock.patch(GKE_OPERATORS_PATH.format("GKEOperationTrigger"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEDeleteClusterOperator.defer"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEHook"))
-    def test_deferrable(self, mock_cluster_hook, mock_defer, mock_trigger):
+    def test_deferrable(self, mock_cluster_hook, mock_defer, mock_trigger) -> None:
         mock_delete_cluster = mock_cluster_hook.return_value.delete_cluster
         mock_operation = mock_delete_cluster.return_value
         mock_operation.name = TEST_OPERATION_NAME
@@ -389,7 +389,7 @@ class TestGKEDeleteClusterOperator:
 
     @mock.patch(GKE_OPERATORS_PATH.format("GKEDeleteClusterOperator.log"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEHook"))
-    def test_execute_complete(self, cluster_hook, mock_log):
+    def test_execute_complete(self, cluster_hook, mock_log) -> None:
         mock_get_operation = cluster_hook.return_value.get_operation
         mock_get_operation.return_value.self_link = TEST_SELF_LINK
         expected_status, expected_message = "success", "test-message"
@@ -403,7 +403,7 @@ class TestGKEDeleteClusterOperator:
 
     @pytest.mark.parametrize("status", ["failed", "error"])
     @mock.patch(GKE_OPERATORS_PATH.format("GKEDeleteClusterOperator.log"))
-    def test_execute_complete_error(self, mock_log, status):
+    def test_execute_complete_error(self, mock_log, status) -> None:
         expected_message = "test-message"
         event = dict(status=status, message=expected_message)
 
@@ -424,7 +424,7 @@ class TestGKECreateClusterOperator:
             impersonation_chain=TEST_IMPERSONATION_CHAIN,
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = {"body", "api_version", "deferrable", "poll_interval"} | set(
             GKEOperatorMixin.template_fields
         )
@@ -439,7 +439,7 @@ class TestGKECreateClusterOperator:
             GKE_AUTOPILOT_CLUSTER_CREATE_BODY_OBJECT,
         ],
     )
-    def test_body(self, body):
+    def test_body(self, body) -> None:
         op = GKECreateClusterOperator(
             task_id=TEST_TASK_ID,
             project_id=TEST_PROJECT_ID,
@@ -463,7 +463,7 @@ class TestGKECreateClusterOperator:
             ),
         ],
     )
-    def test_body_with_autopilot_disabled_without_node_pool_raises(self, body):
+    def test_body_with_autopilot_disabled_without_node_pool_raises(self, body) -> None:
         with pytest.raises(AirflowException):
             GKECreateClusterOperator(
                 project_id=TEST_PROJECT_ID,
@@ -517,7 +517,7 @@ class TestGKECreateClusterOperator:
             )(),
         ],
     )
-    def test_body_error(self, body):
+    def test_body_error(self, body) -> None:
         deprecated_fields = {"initial_node_count", "node_config", "zone", "instance_group_urls"}
         used_deprecated_fields = {}
         if body:
@@ -547,7 +547,7 @@ class TestGKECreateClusterOperator:
             ("instance_group_urls", mock.MagicMock()),
         ],
     )
-    def test_alert_deprecated_body_fields(self, deprecated_field_name, deprecated_field_value):
+    def test_alert_deprecated_body_fields(self, deprecated_field_name, deprecated_field_value) -> None:
         body = deepcopy(GKE_CLUSTER_CREATE_BODY_DICT)
         body[deprecated_field_name] = deprecated_field_value
         with pytest.raises(AirflowProviderDeprecationWarning):
@@ -557,7 +557,7 @@ class TestGKECreateClusterOperator:
 
     @mock.patch(GKE_OPERATORS_PATH.format("KubernetesEngineClusterLink"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEHook"))
-    def test_execute(self, mock_cluster_hook, mock_link):
+    def test_execute(self, mock_cluster_hook, mock_link) -> None:
         mock_create_cluster = mock_cluster_hook.return_value.create_cluster
         mock_operation = mock_create_cluster.return_value
         mock_operation.target_link = TEST_TARGET_LINK
@@ -576,7 +576,7 @@ class TestGKECreateClusterOperator:
     @mock.patch(GKE_OPERATORS_PATH.format("GKECreateClusterOperator.log"))
     @mock.patch(GKE_OPERATORS_PATH.format("KubernetesEngineClusterLink"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEHook"))
-    def test_execute_error(self, mock_cluster_hook, mock_link, mock_log):
+    def test_execute_error(self, mock_cluster_hook, mock_link, mock_log) -> None:
         mock_create_cluster = mock_cluster_hook.return_value.create_cluster
         expected_error_message = "test-message"
         mock_create_cluster.side_effect = AlreadyExists(message=expected_error_message)
@@ -737,7 +737,7 @@ class TestGKECreateClusterOperator:
     @mock.patch(GKE_OPERATORS_PATH.format("KubernetesEngineClusterLink"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKECreateClusterOperator.defer"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEHook"))
-    def test_deferrable(self, mock_cluster_hook, mock_defer, mock_link, mock_trigger):
+    def test_deferrable(self, mock_cluster_hook, mock_defer, mock_link, mock_trigger) -> None:
         mock_create_cluster = mock_cluster_hook.return_value.create_cluster
         mock_operation = mock_create_cluster.return_value
         mock_operation.name = TEST_OPERATION_NAME
@@ -769,7 +769,7 @@ class TestGKECreateClusterOperator:
 
     @mock.patch(GKE_OPERATORS_PATH.format("GKECreateClusterOperator.log"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEHook"))
-    def test_execute_complete(self, cluster_hook, mock_log):
+    def test_execute_complete(self, cluster_hook, mock_log) -> None:
         mock_get_operation = cluster_hook.return_value.get_operation
         mock_get_operation.return_value.target_link = TEST_TARGET_LINK
         expected_status, expected_message = "success", "test-message"
@@ -783,7 +783,7 @@ class TestGKECreateClusterOperator:
 
     @pytest.mark.parametrize("status", ["failed", "error"])
     @mock.patch(GKE_OPERATORS_PATH.format("GKECreateClusterOperator.log"))
-    def test_execute_complete_error(self, mock_log, status):
+    def test_execute_complete_error(self, mock_log, status) -> None:
         expected_message = "test-message"
         event = dict(status=status, message=expected_message)
 
@@ -805,19 +805,19 @@ class TestGKEStartKueueInsideClusterOperator:
             use_internal_ip=False,
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = set(GKEOperatorMixin.template_fields) | set(
             KubernetesInstallKueueOperator.template_fields
         )
         assert set(GKEStartKueueInsideClusterOperator.template_fields) == expected_template_fields
 
-    def test_enable_tcp_keepalive(self):
+    def test_enable_tcp_keepalive(self) -> None:
         assert self.operator.enable_tcp_keepalive
 
     @mock.patch(GKE_OPERATORS_PATH.format("super"))
     @mock.patch(GKE_OPERATORS_PATH.format("KubernetesEngineClusterLink"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEHook"))
-    def test_execute(self, mock_hook, mock_link, mock_super):
+    def test_execute(self, mock_hook, mock_link, mock_super) -> None:
         mock_get_cluster = mock_hook.return_value.get_cluster
         mock_cluster = mock_get_cluster.return_value
         mock_check_cluster_autoscaling_ability = mock_hook.return_value.check_cluster_autoscaling_ability
@@ -842,7 +842,7 @@ class TestGKEStartKueueInsideClusterOperator:
     @mock.patch(GKE_OPERATORS_PATH.format("super"))
     @mock.patch(GKE_OPERATORS_PATH.format("KubernetesEngineClusterLink"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEHook"))
-    def test_execute_not_scalable(self, mock_hook, mock_link, mock_super, mock_log):
+    def test_execute_not_scalable(self, mock_hook, mock_link, mock_super, mock_log) -> None:
         mock_get_cluster = mock_hook.return_value.get_cluster
         mock_cluster = mock_get_cluster.return_value
         mock_check_cluster_autoscaling_ability = mock_hook.return_value.check_cluster_autoscaling_ability
@@ -867,7 +867,7 @@ class TestGKEStartKueueInsideClusterOperator:
 
 
 @mock.patch.dict("sys.modules", {"airflow.providers.cncf.kubernetes.operators.pod_exec": None})
-def test_missing_kubernetes_pod_exec_operator_keeps_other_gke_operators_usable():
+def test_missing_kubernetes_pod_exec_operator_keeps_other_gke_operators_usable() -> None:
     operators = runpy.run_path(kubernetes_engine.__file__)
     create_cluster = operators["GKECreateClusterOperator"](
         task_id=TEST_TASK_ID,
@@ -889,7 +889,7 @@ def test_missing_kubernetes_pod_exec_operator_keeps_other_gke_operators_usable()
 
 
 @mock.patch.dict("sys.modules", {"airflow.providers.cncf.kubernetes.operators.pod_exec": None})
-def test_missing_kubernetes_pod_exec_operator_reports_required_provider_version():
+def test_missing_kubernetes_pod_exec_operator_reports_required_provider_version() -> None:
     operators = runpy.run_path(kubernetes_engine.__file__)
 
     with pytest.raises(
@@ -924,7 +924,7 @@ class TestGKEPodExecOperator:
             max_xcom_output_size=1024,
         )
 
-    def test_constructor_forces_gke_auth_and_forwards_exec_options(self):
+    def test_constructor_forces_gke_auth_and_forwards_exec_options(self) -> None:
         assert self.operator.kubernetes_conn_id is None
         assert self.operator.in_cluster is False
         assert self.operator.cluster_context is None
@@ -932,7 +932,7 @@ class TestGKEPodExecOperator:
         assert self.operator.do_xcom_push is True
         assert self.operator.max_xcom_output_size == 1024
 
-    def test_default_namespace_when_omitted(self):
+    def test_default_namespace_when_omitted(self) -> None:
         operator = GKEPodExecOperator(
             task_id=TEST_TASK_ID,
             location=TEST_LOCATION,
@@ -980,7 +980,7 @@ class TestGKEPodExecOperator:
             "missing-gcp-connection",
         ],
     )
-    def test_invalid_auth_parameters(self, kwargs, expected_message):
+    def test_invalid_auth_parameters(self, kwargs, expected_message) -> None:
         with pytest.raises(ValueError, match=expected_message):
             GKEPodExecOperator(
                 task_id=TEST_TASK_ID,
@@ -991,7 +991,7 @@ class TestGKEPodExecOperator:
                 **kwargs,
             )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = set(GKEOperatorMixin.template_fields) | (
             set(KubernetesPodExecOperator.template_fields)
             - {"cluster_context", "config_file", "kubernetes_conn_id"}
@@ -1001,7 +1001,7 @@ class TestGKEPodExecOperator:
 
     @mock.patch(GKE_OPERATORS_PATH.format("GKEKubernetesHook"), autospec=True)
     @mock.patch(GKE_OPERATORS_PATH.format("GKEOperatorMixin.cluster_info"), new_callable=PropertyMock)
-    def test_hook_uses_gke_authentication(self, mock_cluster_info, mock_hook):
+    def test_hook_uses_gke_authentication(self, mock_cluster_info, mock_hook) -> None:
         mock_cluster_info.return_value = (GKE_CLUSTER_URL, GKE_SSL_CA_CERT)
 
         result = self.operator.hook
@@ -1022,7 +1022,7 @@ class TestGKEPodExecOperator:
         autospec=True,
         return_value="command output",
     )
-    def test_execute_persists_link_and_returns_output(self, mock_execute, mock_persist_link):
+    def test_execute_persists_link_and_returns_output(self, mock_execute, mock_persist_link) -> None:
         context = {}
 
         result = self.operator.execute(context)
@@ -1055,7 +1055,7 @@ class TestGKEStartPodOperator:
             schedule_timeout_seconds=60,
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = (
             {"deferrable"}
             | (set(KubernetesPodOperator.template_fields) - {"is_delete_operator_pod", "regional"})
@@ -1063,7 +1063,7 @@ class TestGKEStartPodOperator:
         )
         assert set(GKEStartPodOperator.template_fields) == expected_template_fields
 
-    def test_config_file_error(self):
+    def test_config_file_error(self) -> None:
         with pytest.raises(AirflowException):
             GKEStartPodOperator(
                 project_id=TEST_PROJECT_ID,
@@ -1116,7 +1116,7 @@ class TestGKEStartPodOperator:
 
     @mock.patch(GKE_OPERATORS_PATH.format("KubernetesEnginePodLink"))
     @mock.patch(GKE_OPERATORS_PATH.format("KubernetesPodOperator.get_or_create_pod"))
-    def test_get_or_create_pod_persists_link(self, mock_get_or_create_pod, mock_link):
+    def test_get_or_create_pod_persists_link(self, mock_get_or_create_pod, mock_link) -> None:
         pod = make_pod()
         mock_get_or_create_pod.return_value = pod
         context = {"ti": mock.Mock()}
@@ -1354,7 +1354,7 @@ class TestGKEStartJobOperator:
             impersonation_chain=TEST_IMPERSONATION_CHAIN,
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = (
             {"deferrable", "poll_interval"}
             | set(GKEOperatorMixin.template_fields)
@@ -1362,7 +1362,7 @@ class TestGKEStartJobOperator:
         )
         assert set(GKEStartJobOperator.template_fields) == expected_template_fields
 
-    def test_config_file_throws_error(self):
+    def test_config_file_throws_error(self) -> None:
         with pytest.raises(AirflowException):
             GKEStartJobOperator(
                 project_id=TEST_PROJECT_ID,
@@ -1376,7 +1376,7 @@ class TestGKEStartJobOperator:
             )
 
     @mock.patch(GKE_OPERATORS_PATH.format("super"))
-    def test_execute(self, mock_super):
+    def test_execute(self, mock_super) -> None:
         mock_context = mock.MagicMock()
 
         self.operator.execute(context=mock_context)
@@ -1386,7 +1386,7 @@ class TestGKEStartJobOperator:
 
     @mock.patch(GKE_OPERATORS_PATH.format("super"))
     @mock.patch(GKE_OPERATORS_PATH.format("ProvidersManager"))
-    def test_deferrable(self, mock_providers_manager, mock_super):
+    def test_deferrable(self, mock_providers_manager, mock_super) -> None:
         kubernetes_package_name = "apache-airflow-providers-cncf-kubernetes"
         mock_providers_manager.return_value.providers = {
             kubernetes_package_name: mock.MagicMock(
@@ -1407,7 +1407,7 @@ class TestGKEStartJobOperator:
 
     @mock.patch(GKE_OPERATORS_PATH.format("super"))
     @mock.patch(GKE_OPERATORS_PATH.format("ProvidersManager"))
-    def test_deferrable_error(self, mock_providers_manager, mock_super):
+    def test_deferrable_error(self, mock_providers_manager, mock_super) -> None:
         kubernetes_package_name = "apache-airflow-providers-cncf-kubernetes"
         mock_providers_manager.return_value.providers = {
             kubernetes_package_name: mock.MagicMock(
@@ -1429,7 +1429,7 @@ class TestGKEStartJobOperator:
     @mock.patch(GKE_OPERATORS_PATH.format("KubernetesEngineJobLink"))
     @mock.patch(GKE_OPERATORS_PATH.format("KubernetesJobOperator.create_job"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEStartJobOperator.build_job_request_obj"))
-    def test_execute_persists_link(self, mock_build_job_request_obj, mock_create_job, mock_link):
+    def test_execute_persists_link(self, mock_build_job_request_obj, mock_create_job, mock_link) -> None:
         context = {"ti": mock.Mock()}
         mock_build_job_request_obj.return_value = mock.Mock()
         mock_create_job.return_value = make_job()
@@ -1502,7 +1502,7 @@ class TestGKEStartJobOperator:
     )
     @mock.patch(GKE_OPERATORS_PATH.format("KubernetesEngineJobLink"))
     @mock.patch(GKE_OPERATORS_PATH.format("KubernetesJobOperator.create_job"))
-    def test_create_job_skips_link_when_metadata_is_incomplete(self, mock_create_job, mock_link, job):
+    def test_create_job_skips_link_when_metadata_is_incomplete(self, mock_create_job, mock_link, job) -> None:
         context = {"ti": mock.Mock()}
         mock_create_job.return_value = job
         self.operator._job_link_context = context
@@ -1762,7 +1762,7 @@ class TestGKEListJobsOperator:
             task_id=TEST_TASK_ID,
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = {"namespace"} | set(GKEOperatorMixin.template_fields)
         assert set(GKEListJobsOperator.template_fields) == expected_template_fields
 
@@ -1770,7 +1770,7 @@ class TestGKEListJobsOperator:
     @mock.patch(GKE_OPERATORS_PATH.format("GKEListJobsOperator.log"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEHook"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEKubernetesHook"))
-    def test_execute(self, mock_hook, cluster_hook, mock_log, mock_to_dict):
+    def test_execute(self, mock_hook, cluster_hook, mock_log, mock_to_dict) -> None:
         mock_list_jobs_from_namespace = mock_hook.return_value.list_jobs_from_namespace
         mock_list_jobs_all_namespaces = mock_hook.return_value.list_jobs_all_namespaces
         mock_job_1, mock_job_2 = mock.MagicMock(), mock.MagicMock()
@@ -1802,7 +1802,7 @@ class TestGKEListJobsOperator:
     @mock.patch(GKE_OPERATORS_PATH.format("GKEListJobsOperator.log"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEHook"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEKubernetesHook"))
-    def test_execute_namespaced(self, mock_hook, cluster_hook, mock_log, mock_to_dict, mock_link):
+    def test_execute_namespaced(self, mock_hook, cluster_hook, mock_log, mock_to_dict, mock_link) -> None:
         mock_list_jobs_from_namespace = mock_hook.return_value.list_jobs_from_namespace
         mock_list_jobs_all_namespaces = mock_hook.return_value.list_jobs_all_namespaces
         mock_job_1, mock_job_2 = mock.MagicMock(), mock.MagicMock()
@@ -1862,12 +1862,12 @@ class TestGKEListJobsOperator:
 
 
 class TestGKECreateCustomResourceOperator:
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         assert set(GKECreateCustomResourceOperator.template_fields) == set(
             GKEOperatorMixin.template_fields
         ) | set(KubernetesCreateResourceOperator.template_fields)
 
-    def test_gcp_conn_id_required(self):
+    def test_gcp_conn_id_required(self) -> None:
         with pytest.raises(AirflowException):
             GKECreateCustomResourceOperator(
                 project_id=TEST_PROJECT_ID,
@@ -1878,7 +1878,7 @@ class TestGKECreateCustomResourceOperator:
                 gcp_conn_id=None,
             )
 
-    def test_config_file_throws_error(self):
+    def test_config_file_throws_error(self) -> None:
         expected_error_message = (
             "config_file is not an allowed parameter for the GKECreateCustomResourceOperator."
         )
@@ -1895,12 +1895,12 @@ class TestGKECreateCustomResourceOperator:
 
 
 class TestGKEDeleteCustomResourceOperator:
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         assert set(GKEDeleteCustomResourceOperator.template_fields) == set(
             GKEOperatorMixin.template_fields
         ) | set(KubernetesDeleteResourceOperator.template_fields)
 
-    def test_gcp_conn_id_required(self):
+    def test_gcp_conn_id_required(self) -> None:
         with pytest.raises(AirflowException):
             GKEDeleteCustomResourceOperator(
                 project_id=TEST_PROJECT_ID,
@@ -1911,7 +1911,7 @@ class TestGKEDeleteCustomResourceOperator:
                 gcp_conn_id=None,
             )
 
-    def test_config_file_throws_error(self):
+    def test_config_file_throws_error(self) -> None:
         expected_error_message = (
             "config_file is not an allowed parameter for the GKEDeleteCustomResourceOperator."
         )
@@ -1928,19 +1928,19 @@ class TestGKEDeleteCustomResourceOperator:
 
 
 class TestGKEStartKueueJobOperator:
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         assert set(GKEStartKueueJobOperator.template_fields) == set(GKEOperatorMixin.template_fields) | set(
             KubernetesStartKueueJobOperator.template_fields
         )
 
 
 class TestGKEDeleteJobOperator:
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         assert set(GKEDeleteJobOperator.template_fields) == set(GKEOperatorMixin.template_fields) | set(
             KubernetesDeleteJobOperator.template_fields
         )
 
-    def test_gcp_conn_id_required(self):
+    def test_gcp_conn_id_required(self) -> None:
         with pytest.raises(AirflowException):
             GKEDeleteJobOperator(
                 project_id=TEST_PROJECT_ID,
@@ -1952,7 +1952,7 @@ class TestGKEDeleteJobOperator:
                 gcp_conn_id=None,
             )
 
-    def test_config_file_throws_error(self):
+    def test_config_file_throws_error(self) -> None:
         expected_error_message = "config_file is not an allowed parameter for the GKEDeleteJobOperator."
         with pytest.raises(AirflowException, match=expected_error_message):
             GKEDeleteJobOperator(
@@ -1977,7 +1977,7 @@ class TestGKESuspendJobOperator:
             namespace=K8S_NAMESPACE,
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = {"name", "namespace"} | set(GKEOperatorMixin.template_fields)
         assert set(GKESuspendJobOperator.template_fields) == expected_template_fields
 
@@ -1986,7 +1986,7 @@ class TestGKESuspendJobOperator:
     @mock.patch(GKE_OPERATORS_PATH.format("GKESuspendJobOperator.log"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEKubernetesHook"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEHook"))
-    def test_execute(self, mock_cluster_hook, mock_hook, mock_log, mock_link, mock_to_dict):
+    def test_execute(self, mock_cluster_hook, mock_hook, mock_log, mock_link, mock_to_dict) -> None:
         mock_patch_namespaced_job = mock_hook.return_value.patch_namespaced_job
         mock_job = mock_patch_namespaced_job.return_value
         expected_result = mock_to_dict.return_value
@@ -2027,7 +2027,7 @@ class TestGKEResumeJobOperator:
             namespace=K8S_NAMESPACE,
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = {"name", "namespace"} | set(GKEOperatorMixin.template_fields)
         assert set(GKEResumeJobOperator.template_fields) == expected_template_fields
 
@@ -2036,7 +2036,7 @@ class TestGKEResumeJobOperator:
     @mock.patch(GKE_OPERATORS_PATH.format("GKEResumeJobOperator.log"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEKubernetesHook"))
     @mock.patch(GKE_OPERATORS_PATH.format("GKEHook"))
-    def test_execute(self, mock_cluster_hook, mock_hook, mock_log, mock_link, mock_to_dict):
+    def test_execute(self, mock_cluster_hook, mock_hook, mock_log, mock_link, mock_to_dict) -> None:
         mock_patch_namespaced_job = mock_hook.return_value.patch_namespaced_job
         mock_job = mock_patch_namespaced_job.return_value
         expected_result = mock_to_dict.return_value

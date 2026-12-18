@@ -32,7 +32,7 @@ from airflow.serialization.enums import Encoding
 
 
 class TestCarryPartitionDate:
-    def test_base_returns_none_by_default(self):
+    def test_base_returns_none_by_default(self) -> None:
         """Non-identity mappers don't carry the producer's date; it's derived from the key instead."""
         dt = datetime(2026, 5, 20, 1, 0, 0, tzinfo=UTC)
         assert StartOfDayMapper().carry_partition_date(dt) is None
@@ -62,7 +62,7 @@ class TestPartitionMapperInitSubclass:
         instance = BothSides()
         assert instance.decode_downstream("k") == "k"
 
-    def test_subclass_overriding_only_decode_raises_typeerror(self):
+    def test_subclass_overriding_only_decode_raises_typeerror(self) -> None:
         """A subclass that overrides only decode_downstream must raise TypeError."""
         with pytest.raises(TypeError, match="decode_downstream"):
             type(
@@ -74,7 +74,7 @@ class TestPartitionMapperInitSubclass:
                 },
             )
 
-    def test_subclass_overriding_only_encode_raises_typeerror(self):
+    def test_subclass_overriding_only_encode_raises_typeerror(self) -> None:
         """A subclass that overrides only encode_upstream must raise TypeError."""
         with pytest.raises(TypeError, match="encode_upstream"):
             type(
@@ -96,7 +96,7 @@ class TestPartitionMapperInitSubclass:
         # No TypeError raised; default identity implementations apply.
         assert NeitherSide().encode_upstream("x") == "x"
 
-    def test_existing_builtin_mappers_load_without_raising(self):
+    def test_existing_builtin_mappers_load_without_raising(self) -> None:
         """All built-in mapper classes must load without triggering TypeError."""
         import airflow.partition_mappers
 
@@ -120,7 +120,7 @@ class TestRollupMapperInit:
         with pytest.raises(TypeError, match="DayWindow expects decoded values of type 'datetime'"):
             RollupMapper(upstream_mapper=_StringOnlyMapper(), window=DayWindow())
 
-    def test_accepts_temporal_mapper_with_temporal_window(self):
+    def test_accepts_temporal_mapper_with_temporal_window(self) -> None:
         """RollupMapper accepts the canonical (temporal mapper, temporal window) pairing."""
         from airflow.partition_mappers.base import RollupMapper
         from airflow.partition_mappers.temporal import StartOfDayMapper
@@ -218,12 +218,12 @@ class TestPartitionMapperMaxDownstreamKeysValidator:
     validator lives on the base class so any subclass exercises it.
     """
 
-    def test_max_downstream_keys_none_is_accepted(self):
+    def test_max_downstream_keys_none_is_accepted(self) -> None:
         """Default (None) leaves max_downstream_keys as None."""
         mapper = IdentityMapper()
         assert mapper.max_downstream_keys is None
 
-    def test_max_downstream_keys_one_is_accepted(self):
+    def test_max_downstream_keys_one_is_accepted(self) -> None:
         """Minimum positive integer value is accepted."""
         mapper = IdentityMapper(max_downstream_keys=1)
         assert mapper.max_downstream_keys == 1
@@ -237,7 +237,7 @@ class TestPartitionMapperMaxDownstreamKeysValidator:
             pytest.param("5", id="string"),
         ],
     )
-    def test_max_downstream_keys_invalid_raises(self, bad_value):
+    def test_max_downstream_keys_invalid_raises(self, bad_value) -> None:
         """Reject non-positive-integer values with the full validator message."""
         with pytest.raises(
             ValueError,
@@ -261,12 +261,12 @@ class TestPartitionMapperMaxDownstreamKeysValidator:
 
 
 class TestRollupMapperMaxDownstreamKeys:
-    def test_max_downstream_keys_encode_decode_roundtrip(self):
+    def test_max_downstream_keys_encode_decode_roundtrip(self) -> None:
         mapper = RollupMapper(upstream_mapper=StartOfDayMapper(), window=DayWindow(), max_downstream_keys=5)
         restored = decode_partition_mapper(encode_partition_mapper(mapper))
         assert restored.max_downstream_keys == 5
 
-    def test_max_downstream_keys_absent_from_default_encoded_payload(self):
+    def test_max_downstream_keys_absent_from_default_encoded_payload(self) -> None:
         mapper = RollupMapper(upstream_mapper=StartOfDayMapper(), window=DayWindow())
         encoded_var = encode_partition_mapper(mapper)[Encoding.VAR]
         assert "max_downstream_keys" not in encoded_var

@@ -41,7 +41,7 @@ DEFAULT_CONN_ID = "databricks_default"
 COPY_FILE_LOCATION = "s3://my-bucket/jsonData"
 
 
-def test_copy_with_files():
+def test_copy_with_files() -> None:
     import re
 
     op = DatabricksCopyIntoOperator(
@@ -63,7 +63,7 @@ def test_copy_with_files():
     assert re.fullmatch(expected_pattern, sql.strip(), flags=re.MULTILINE)
 
 
-def test_copy_with_expression():
+def test_copy_with_expression() -> None:
     expression = "col1, col2"
     op = DatabricksCopyIntoOperator(
         file_location=COPY_FILE_LOCATION,
@@ -87,7 +87,7 @@ COPY_OPTIONS ('force' = 'true')
     )
 
 
-def test_copy_with_credential():
+def test_copy_with_credential() -> None:
     expression = "col1, col2"
     op = DatabricksCopyIntoOperator(
         file_location=COPY_FILE_LOCATION,
@@ -106,7 +106,7 @@ FILEFORMAT = CSV
     )
 
 
-def test_copy_with_target_credential():
+def test_copy_with_target_credential() -> None:
     expression = "col1, col2"
     op = DatabricksCopyIntoOperator(
         file_location=COPY_FILE_LOCATION,
@@ -126,7 +126,7 @@ FILEFORMAT = CSV
     )
 
 
-def test_copy_with_encryption():
+def test_copy_with_encryption() -> None:
     op = DatabricksCopyIntoOperator(
         file_location=COPY_FILE_LOCATION,
         file_format="CSV",
@@ -143,7 +143,7 @@ FILEFORMAT = CSV
     )
 
 
-def test_copy_with_encryption_and_credential():
+def test_copy_with_encryption_and_credential() -> None:
     op = DatabricksCopyIntoOperator(
         file_location=COPY_FILE_LOCATION,
         file_format="CSV",
@@ -162,7 +162,7 @@ FILEFORMAT = CSV
     )
 
 
-def test_copy_with_validate_all():
+def test_copy_with_validate_all() -> None:
     op = DatabricksCopyIntoOperator(
         file_location=COPY_FILE_LOCATION,
         file_format="JSON",
@@ -180,7 +180,7 @@ VALIDATE ALL
     )
 
 
-def test_copy_with_validate_N_rows():
+def test_copy_with_validate_N_rows() -> None:
     op = DatabricksCopyIntoOperator(
         file_location=COPY_FILE_LOCATION,
         file_format="JSON",
@@ -198,7 +198,7 @@ VALIDATE 10 ROWS
     )
 
 
-def test_incorrect_params_files_patterns():
+def test_incorrect_params_files_patterns() -> None:
     exception_message = "Only one of 'pattern' or 'files' should be specified"
     op = DatabricksCopyIntoOperator(
         task_id=TASK_ID,
@@ -212,7 +212,7 @@ def test_incorrect_params_files_patterns():
         op.execute(context={})
 
 
-def test_incorrect_params_emtpy_table():
+def test_incorrect_params_emtpy_table() -> None:
     exception_message = "table_name shouldn't be empty"
     op = DatabricksCopyIntoOperator(
         task_id=TASK_ID,
@@ -224,7 +224,7 @@ def test_incorrect_params_emtpy_table():
         op.execute(context={})
 
 
-def test_incorrect_params_emtpy_location():
+def test_incorrect_params_emtpy_location() -> None:
     exception_message = "file_location shouldn't be empty"
     op = DatabricksCopyIntoOperator(
         task_id=TASK_ID,
@@ -236,7 +236,7 @@ def test_incorrect_params_emtpy_location():
         op.execute(context={})
 
 
-def test_incorrect_params_wrong_format():
+def test_incorrect_params_wrong_format() -> None:
     file_format = "JSONL"
     exception_message = f"file_format '{file_format}' isn't supported"
     with pytest.raises(AirflowException, match=exception_message):
@@ -261,7 +261,7 @@ def test_incorrect_params_wrong_format():
         "schema.",
     ],
 )
-def test_invalid_table_identifier_rejected(table_name):
+def test_invalid_table_identifier_rejected(table_name) -> None:
     op = DatabricksCopyIntoOperator(
         file_location=COPY_FILE_LOCATION,
         file_format="JSON",
@@ -283,7 +283,7 @@ def test_invalid_table_identifier_rejected(table_name):
         "table_123",
     ],
 )
-def test_valid_table_identifier_allowed(table_name):
+def test_valid_table_identifier_allowed(table_name) -> None:
     op = DatabricksCopyIntoOperator(
         file_location=COPY_FILE_LOCATION,
         file_format="JSON",
@@ -303,7 +303,7 @@ def test_valid_table_identifier_allowed(table_name):
         "col1 /* comment */",
     ],
 )
-def test_expression_list_rejects_multi_statement(expression_list):
+def test_expression_list_rejects_multi_statement(expression_list) -> None:
     op = DatabricksCopyIntoOperator(
         file_location=COPY_FILE_LOCATION,
         file_format="JSON",
@@ -326,7 +326,7 @@ def test_expression_list_rejects_multi_statement(expression_list):
         "cast(_c0 as int) as id",
     ],
 )
-def test_valid_expression_list_allowed(expression_list):
+def test_valid_expression_list_allowed(expression_list) -> None:
     op = DatabricksCopyIntoOperator(
         file_location=COPY_FILE_LOCATION,
         file_format="JSON",
@@ -340,7 +340,7 @@ def test_valid_expression_list_allowed(expression_list):
 
 
 @pytest.mark.db_test
-def test_templating(create_task_instance_of_operator, session):
+def test_templating(create_task_instance_of_operator, session) -> None:
     ti = create_task_instance_of_operator(
         DatabricksCopyIntoOperator,
         # Templated fields
@@ -363,7 +363,7 @@ def test_templating(create_task_instance_of_operator, session):
     assert task.databricks_conn_id == "databricks-conn-id"
 
 
-def test_hook_is_cached():
+def test_hook_is_cached() -> None:
     op = DatabricksCopyIntoOperator(
         file_location=COPY_FILE_LOCATION,
         file_format="JSON",
@@ -399,7 +399,7 @@ def test_hook_is_cached():
         ),
     ),
 )
-def test_build_input_openlineage_dataset_correct(file_location, expected_namespace, expected_name):
+def test_build_input_openlineage_dataset_correct(file_location, expected_namespace, expected_name) -> None:
     op = DatabricksCopyIntoOperator(
         file_location=file_location,
         file_format="JSON",
@@ -419,7 +419,7 @@ def test_build_input_openlineage_dataset_correct(file_location, expected_namespa
         ("my_random_location", "Unsupported scheme: ``"),
     ),
 )
-def test_build_input_openlineage_dataset_silences_error(file_location, expected_error):
+def test_build_input_openlineage_dataset_silences_error(file_location, expected_error) -> None:
     op = DatabricksCopyIntoOperator(
         file_location=file_location,
         file_format="JSON",
@@ -469,7 +469,7 @@ def test_build_output_openlineage_dataset_correct(table_name, default_catalog, d
     assert not errors
 
 
-def test_build_output_openlineage_dataset_silences_error():
+def test_build_output_openlineage_dataset_silences_error() -> None:
     table_name = "test"
     op = DatabricksCopyIntoOperator(
         file_location=COPY_FILE_LOCATION,
@@ -490,7 +490,7 @@ def test_build_output_openlineage_dataset_silences_error():
     assert errors[0].errorMessage == "test"
 
 
-def test_get_openlineage_facets_early_return_when_no_sql_found():
+def test_get_openlineage_facets_early_return_when_no_sql_found() -> None:
     op = DatabricksCopyIntoOperator(
         file_location=COPY_FILE_LOCATION,
         file_format="JSON",
@@ -502,7 +502,7 @@ def test_get_openlineage_facets_early_return_when_no_sql_found():
     assert result == OperatorLineage()
 
 
-def test_get_openlineage_facets():
+def test_get_openlineage_facets() -> None:
     op = DatabricksCopyIntoOperator(
         file_location=COPY_FILE_LOCATION,
         file_format="JSON",
@@ -547,7 +547,7 @@ def run_copy_into(op, context=None):
     return hook_cls.return_value.run
 
 
-def test_asset_operator_declares_unity_table_outlet():
+def test_asset_operator_declares_unity_table_outlet() -> None:
     op = DatabricksCopyIntoAssetOperator(
         task_id=TASK_ID,
         file_location=COPY_FILE_LOCATION,
@@ -568,7 +568,7 @@ def test_asset_operator_declares_unity_table_outlet():
         ),
     ),
 )
-def test_asset_operator_keeps_explicit_outlets(outlets):
+def test_asset_operator_keeps_explicit_outlets(outlets) -> None:
     op = DatabricksCopyIntoAssetOperator(
         task_id=TASK_ID,
         file_location=COPY_FILE_LOCATION,
@@ -580,7 +580,7 @@ def test_asset_operator_keeps_explicit_outlets(outlets):
     assert op.outlets == outlets
 
 
-def test_asset_operator_runs_templated_table_name_that_renders_to_unity_table():
+def test_asset_operator_runs_templated_table_name_that_renders_to_unity_table() -> None:
     op = DatabricksCopyIntoAssetOperator(
         task_id=TASK_ID,
         file_location=COPY_FILE_LOCATION,
@@ -626,7 +626,7 @@ def test_asset_operator_resolves_table_name_with_session_catalog_and_schema(tabl
         pytest.param("x.main.default.users", None, None, id="four-part"),
     ),
 )
-def test_asset_operator_mismatch_raises_before_sql(table_name, catalog, schema):
+def test_asset_operator_mismatch_raises_before_sql(table_name, catalog, schema) -> None:
     op = DatabricksCopyIntoAssetOperator(
         task_id=TASK_ID,
         file_location=COPY_FILE_LOCATION,
@@ -644,7 +644,7 @@ def test_asset_operator_mismatch_raises_before_sql(table_name, catalog, schema):
 
 
 @pytest.mark.parametrize("host", ["other-workspace.cloud.databricks.com", None, ""])
-def test_asset_operator_rejects_connection_for_other_workspace_before_sql(host):
+def test_asset_operator_rejects_connection_for_other_workspace_before_sql(host) -> None:
     op = DatabricksCopyIntoAssetOperator(
         task_id=TASK_ID,
         file_location=COPY_FILE_LOCATION,
@@ -660,7 +660,7 @@ def test_asset_operator_rejects_connection_for_other_workspace_before_sql(host):
     assert op._sql is None
 
 
-def test_asset_operator_volume_is_copy_source_and_table_is_outlet():
+def test_asset_operator_volume_is_copy_source_and_table_is_outlet() -> None:
     op = DatabricksCopyIntoAssetOperator(
         task_id=TASK_ID,
         file_location="/Volumes/main/default/landing/users.csv",
@@ -675,7 +675,7 @@ def test_asset_operator_volume_is_copy_source_and_table_is_outlet():
     )
 
 
-def test_base_copy_into_operator_has_no_outlets_and_runs_any_table():
+def test_base_copy_into_operator_has_no_outlets_and_runs_any_table() -> None:
     op = DatabricksCopyIntoOperator(
         task_id=TASK_ID,
         file_location=COPY_FILE_LOCATION,
@@ -699,7 +699,7 @@ def test_base_copy_into_operator_has_no_outlets_and_runs_any_table():
     ],
 )
 @mock.patch("airflow.providers.databricks.operators.databricks_sql.DatabricksSqlHook", autospec=True)
-def test_asset_operator_matches_table_case_insensitively(hook_cls, table_name, catalog, schema):
+def test_asset_operator_matches_table_case_insensitively(hook_cls, table_name, catalog, schema) -> None:
     hook_cls.return_value.host = USERS_TABLE.host
     op = DatabricksCopyIntoAssetOperator(
         task_id=TASK_ID,
@@ -722,7 +722,7 @@ def test_asset_operator_matches_table_case_insensitively(hook_cls, table_name, c
 
 @pytest.mark.parametrize("host", ["my-workspace.cloud.databricks.com", "My-Workspace.cloud.Databricks.com"])
 @mock.patch("airflow.providers.databricks.operators.databricks_sql.DatabricksSqlHook", autospec=True)
-def test_asset_operator_matches_workspace_case_insensitively(hook_cls, host):
+def test_asset_operator_matches_workspace_case_insensitively(hook_cls, host) -> None:
     hook_cls.return_value.host = host
     op = DatabricksCopyIntoAssetOperator(
         task_id=TASK_ID,

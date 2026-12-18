@@ -33,7 +33,7 @@ SENSITIVE_CONFIG_COMMANDS = [
     SENSITIVE_CONFIG_COMMANDS,
     ids=[" ".join(command.split(" ", 2)[:2]) for command in SENSITIVE_CONFIG_COMMANDS],
 )
-def test_config_sensitive_masking(command: str, run_command):
+def test_config_sensitive_masking(command: str, run_command) -> None:
     """
     Test that sensitive config values are properly masked by airflowctl.
 

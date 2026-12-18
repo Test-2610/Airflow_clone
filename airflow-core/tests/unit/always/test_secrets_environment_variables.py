@@ -189,7 +189,7 @@ class TestEnvironmentVariablesBackendTeamScope:
 
     @pytest.mark.parametrize(("env_prefix", "method"), LOOKUPS)
     @pytest.mark.parametrize("team_name", [None, *TEAM_NAMES])
-    def test_unset_secret_is_not_resolved(self, monkeypatch, env_prefix, method, team_name):
+    def test_unset_secret_is_not_resolved(self, monkeypatch, env_prefix, method, team_name) -> None:
         monkeypatch.delenv(env_prefix + SECRET_ID.upper(), raising=False)
 
         assert lookup(env_prefix, method, SECRET_ID, team_name) is None
@@ -200,7 +200,7 @@ class TestEnvironmentVariablesBackendMultiTeamDisabled:
     to refuse -- an ordinary id containing the separator must resolve normally."""
 
     @pytest.mark.parametrize(("env_prefix", "method"), LOOKUPS)
-    def test_ambiguous_id_resolves_when_multi_team_is_disabled(self, monkeypatch, env_prefix, method):
+    def test_ambiguous_id_resolves_when_multi_team_is_disabled(self, monkeypatch, env_prefix, method) -> None:
         secret_id = f"prod{TEAM_SEP}{SECRET_ID}"
         monkeypatch.setenv(env_prefix + secret_id.upper(), GLOBAL_VALUE)
 

@@ -84,7 +84,7 @@ class TestDataformWorkflowInvocationActionStateSensor:
         )
 
     @mock.patch("airflow.providers.google.cloud.sensors.dataform.DataformHook")
-    def test_target_state_failure_raises_exception(self, mock_hook: mock.MagicMock):
+    def test_target_state_failure_raises_exception(self, mock_hook: mock.MagicMock) -> None:
         target = Target(database="", schema="", name=TEST_TARGET_NAME)
         workflow_invocation_action = WorkflowInvocationAction(
             target=target, state=WorkflowInvocationAction.State.FAILED
@@ -119,7 +119,7 @@ class TestDataformWorkflowInvocationActionStateSensor:
         )
 
     @mock.patch("airflow.providers.google.cloud.sensors.dataform.DataformHook")
-    def test_target_not_found_raises_exception(self, mock_hook: mock.MagicMock):
+    def test_target_not_found_raises_exception(self, mock_hook: mock.MagicMock) -> None:
         mock_query_workflow_invocation_actions = mock_hook.return_value.query_workflow_invocation_actions
         mock_query_workflow_invocation_actions.return_value = []
 

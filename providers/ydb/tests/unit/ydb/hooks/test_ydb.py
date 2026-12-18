@@ -75,7 +75,7 @@ class FakeYDBCursor:
 @patch("ydb.Driver")
 @patch("ydb.QuerySessionPool")
 @patch("ydb_dbapi.Connection._cursor_cls", new_callable=PropertyMock)
-def test_execute(cursor_class, mock_session_pool, mock_driver, mock_get_connection):
+def test_execute(cursor_class, mock_session_pool, mock_driver, mock_get_connection) -> None:
     mock_get_connection.return_value = Connection(
         conn_type="ydb",
         host="grpc://localhost",

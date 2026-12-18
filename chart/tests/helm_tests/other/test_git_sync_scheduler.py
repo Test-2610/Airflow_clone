@@ -24,7 +24,7 @@ from chart_utils.helm_template_generator import render_chart
 class TestGitSyncSchedulerTest:
     """Test git sync scheduler. This is ignored when Airflow >=3 or a separate dag processor is used."""
 
-    def test_should_add_dags_volume(self):
+    def test_should_add_dags_volume(self) -> None:
         docs = render_chart(
             values={
                 "executor": "LocalExecutor",  # needed to have git sync added to the scheduler
@@ -54,7 +54,7 @@ class TestGitSyncSchedulerTest:
             > 0
         )
 
-    def test_validate_the_git_sync_container_spec(self):
+    def test_validate_the_git_sync_container_spec(self) -> None:
         docs = render_chart(
             values={
                 "executor": "LocalExecutor",  # needed to have git sync added to the scheduler
@@ -126,7 +126,7 @@ class TestGitSyncSchedulerTest:
             },
         }
 
-    def test_validate_the_git_sync_container_spec_if_wait_specified(self):
+    def test_validate_the_git_sync_container_spec_if_wait_specified(self) -> None:
         docs = render_chart(
             values={
                 "executor": "LocalExecutor",  # needed to have git sync added to the scheduler
@@ -199,7 +199,7 @@ class TestGitSyncSchedulerTest:
             },
         }
 
-    def test_validate_if_ssh_params_are_added(self):
+    def test_validate_if_ssh_params_are_added(self) -> None:
         docs = render_chart(
             values={
                 "executor": "LocalExecutor",  # needed to have git sync added to the scheduler
@@ -239,7 +239,7 @@ class TestGitSyncSchedulerTest:
             "secret": {"secretName": "ssh-secret", "defaultMode": 288},
         } in jmespath.search("spec.template.spec.volumes", docs[0])
 
-    def test_validate_if_ssh_params_are_added_with_git_ssh_key(self):
+    def test_validate_if_ssh_params_are_added_with_git_ssh_key(self) -> None:
         docs = render_chart(
             values={
                 "executor": "LocalExecutor",  # needed to have git sync added to the scheduler
@@ -270,7 +270,7 @@ class TestGitSyncSchedulerTest:
             "secret": {"secretName": "release-name-ssh-secret", "defaultMode": 288},
         } in jmespath.search("spec.template.spec.volumes", docs[0])
 
-    def test_validate_sshkeysecret_not_added_when_persistence_is_enabled(self):
+    def test_validate_sshkeysecret_not_added_when_persistence_is_enabled(self) -> None:
         docs = render_chart(
             values={
                 "dags": {
@@ -288,7 +288,7 @@ class TestGitSyncSchedulerTest:
         )
         assert "git-sync-ssh-key" not in jmespath.search("spec.template.spec.volumes[].name", docs[0])
 
-    def test_should_set_username_and_pass_env_variables(self):
+    def test_should_set_username_and_pass_env_variables(self) -> None:
         docs = render_chart(
             values={
                 "executor": "LocalExecutor",  # needed to have git sync added to the scheduler
@@ -322,7 +322,7 @@ class TestGitSyncSchedulerTest:
             "valueFrom": {"secretKeyRef": {"name": "user-pass-secret", "key": "GITSYNC_PASSWORD"}},
         } in jmespath.search("spec.template.spec.containers[1].env", docs[0])
 
-    def test_should_set_the_volume_claim_correctly_when_using_an_existing_claim(self):
+    def test_should_set_the_volume_claim_correctly_when_using_an_existing_claim(self) -> None:
         docs = render_chart(
             values={
                 "executor": "LocalExecutor",  # needed to have git sync added to the scheduler
@@ -335,7 +335,7 @@ class TestGitSyncSchedulerTest:
             "spec.template.spec.volumes", docs[0]
         )
 
-    def test_should_add_extra_volume_and_extra_volume_mount(self):
+    def test_should_add_extra_volume_and_extra_volume_mount(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -364,7 +364,7 @@ class TestGitSyncSchedulerTest:
     @pytest.mark.parametrize(
         ("executor", "git_sync_mount"), [("CeleryExecutor", False), ("LocalExecutor", True)]
     )
-    def test_extra_volume_and_git_sync_extra_volume_mount(self, executor, git_sync_mount):
+    def test_extra_volume_and_git_sync_extra_volume_mount(self, executor, git_sync_mount) -> None:
         docs = render_chart(
             values={
                 "executor": executor,
@@ -400,7 +400,7 @@ class TestGitSyncSchedulerTest:
                 "spec.template.spec.containers[1].volumeMounts", docs[0]
             )
 
-    def test_should_add_env(self):
+    def test_should_add_env(self) -> None:
         docs = render_chart(
             values={
                 "executor": "LocalExecutor",  # needed to have git sync added to the scheduler
@@ -418,7 +418,7 @@ class TestGitSyncSchedulerTest:
             "spec.template.spec.containers[1].env", docs[0]
         )
 
-    def test_resources_are_configurable(self):
+    def test_resources_are_configurable(self) -> None:
         docs = render_chart(
             values={
                 "executor": "LocalExecutor",  # needed to have git sync added to the scheduler
@@ -440,7 +440,7 @@ class TestGitSyncSchedulerTest:
         )
         assert jmespath.search("spec.template.spec.containers[1].resources.requests.cpu", docs[0]) == "300m"
 
-    def test_liveness_probe_configuration(self):
+    def test_liveness_probe_configuration(self) -> None:
         livenessProbe = {
             "failureThreshold": 10,
             "exec": {"command": ["/bin/true"]},
@@ -467,7 +467,7 @@ class TestGitSyncSchedulerTest:
             "spec.template.spec.containers[?name=='git-sync'] | [0].livenessProbe", docs[0]
         )
 
-    def test_readiness_probe_configuration(self):
+    def test_readiness_probe_configuration(self) -> None:
         readinessProbe = {
             "failureThreshold": 10,
             "exec": {"command": ["/bin/true"]},
@@ -502,7 +502,7 @@ class TestGitSyncSchedulerTest:
             == readinessProbe
         )
 
-    def test_readiness_probe_configuration_recommended(self):
+    def test_readiness_probe_configuration_recommended(self) -> None:
         readinessProbe = {
             "failureThreshold": 10,
             "exec": {"command": ["/bin/true"]},
@@ -538,7 +538,7 @@ class TestGitSyncSchedulerTest:
             is None
         )
 
-    def test_liveness_probe_configuration_recommended(self):
+    def test_liveness_probe_configuration_recommended(self) -> None:
         docs = render_chart(
             values={
                 "executor": "LocalExecutor",  # needed to have git sync added to the scheduler
@@ -577,7 +577,7 @@ class TestGitSyncSchedulerTest:
             "failureThreshold": 14,
         }
 
-    def test_startup_probe_configuration(self):
+    def test_startup_probe_configuration(self) -> None:
         docs = render_chart(
             values={
                 "executor": "LocalExecutor",  # needed to have git sync added to the scheduler

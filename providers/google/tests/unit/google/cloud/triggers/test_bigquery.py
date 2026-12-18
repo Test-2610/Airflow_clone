@@ -185,7 +185,7 @@ class TestBigQueryInsertJobTrigger:
 
         assert await insert_job_trigger.get_task_state() == TaskInstanceState.DEFERRED
 
-    def test_serialization(self, insert_job_trigger):
+    def test_serialization(self, insert_job_trigger) -> None:
         """
         Asserts that the BigQueryInsertJobTrigger correctly serializes its arguments and classpath.
         """
@@ -205,7 +205,7 @@ class TestBigQueryInsertJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryAsyncHook.get_job_status")
-    async def test_bigquery_insert_job_op_trigger_success(self, mock_job_status, insert_job_trigger):
+    async def test_bigquery_insert_job_op_trigger_success(self, mock_job_status, insert_job_trigger) -> None:
         """
         Tests the BigQueryInsertJobTrigger only fires once the query execution reaches a successful state.
         """
@@ -238,7 +238,7 @@ class TestBigQueryInsertJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryAsyncHook.get_job_status")
-    async def test_bigquery_op_trigger_terminated(self, mock_job_status, caplog, insert_job_trigger):
+    async def test_bigquery_op_trigger_terminated(self, mock_job_status, caplog, insert_job_trigger) -> None:
         """Test that BigQuery Triggers fire the correct event in case of an error."""
         mock_job_status.return_value = {
             "status": "error",
@@ -253,7 +253,7 @@ class TestBigQueryInsertJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryAsyncHook.get_job_status")
-    async def test_bigquery_op_trigger_exception(self, mock_job_status, caplog, insert_job_trigger):
+    async def test_bigquery_op_trigger_exception(self, mock_job_status, caplog, insert_job_trigger) -> None:
         """Test that BigQuery Triggers fire the correct event in case of an error."""
         mock_job_status.side_effect = Exception("Test exception")
 
@@ -297,7 +297,7 @@ class TestBigQueryInsertJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.bigquery.BigQueryInsertJobTrigger._get_async_hook")
-    async def test_on_kill_cancels_job(self, mock_get_async_hook, insert_job_trigger):
+    async def test_on_kill_cancels_job(self, mock_get_async_hook, insert_job_trigger) -> None:
         """Test that on_kill cancels the BigQuery job."""
         mock_hook = mock_get_async_hook.return_value
         mock_hook.cancel_job = AsyncMock()
@@ -327,7 +327,7 @@ class TestBigQueryInsertJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.bigquery.BigQueryInsertJobTrigger._get_async_hook")
-    async def test_on_kill_no_job_id_does_not_cancel(self, mock_get_async_hook, insert_job_trigger):
+    async def test_on_kill_no_job_id_does_not_cancel(self, mock_get_async_hook, insert_job_trigger) -> None:
         """Test that on_kill does not attempt to cancel when job_id is not set."""
         mock_hook = mock_get_async_hook.return_value
         mock_hook.cancel_job = AsyncMock()
@@ -340,7 +340,7 @@ class TestBigQueryInsertJobTrigger:
 
 
 class TestBigQueryGetDataTrigger:
-    def test_bigquery_get_data_trigger_serialization(self, get_data_trigger):
+    def test_bigquery_get_data_trigger_serialization(self, get_data_trigger) -> None:
         """Asserts that the BigQueryGetDataTrigger correctly serializes its arguments and classpath."""
 
         classpath, kwargs = get_data_trigger.serialize()
@@ -360,7 +360,7 @@ class TestBigQueryGetDataTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryAsyncHook._get_job")
-    async def test_bigquery_get_data_trigger_running(self, mock_get_job, caplog, get_data_trigger):
+    async def test_bigquery_get_data_trigger_running(self, mock_get_job, caplog, get_data_trigger) -> None:
         """Test that BigQuery Triggers do not fire while a query is still running."""
 
         mock_get_job.return_value = mock.MagicMock(state="running")
@@ -498,7 +498,7 @@ class TestBigQueryGetDataTrigger:
 class TestBigQueryCheckTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryAsyncHook._get_job")
-    async def test_bigquery_check_trigger_running(self, mock_get_job, caplog, check_trigger):
+    async def test_bigquery_check_trigger_running(self, mock_get_job, caplog, check_trigger) -> None:
         """Test that BigQuery Triggers do not fire while a query is still running."""
 
         mock_get_job.return_value = mock.MagicMock(state="running")
@@ -516,7 +516,7 @@ class TestBigQueryCheckTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryAsyncHook.get_job_status")
-    async def test_bigquery_check_trigger_terminated(self, mock_job_status, caplog, check_trigger):
+    async def test_bigquery_check_trigger_terminated(self, mock_job_status, caplog, check_trigger) -> None:
         """Test that BigQuery Triggers fire the correct event in case of an error."""
         # Set the status to a value other than success or pending
 
@@ -537,7 +537,7 @@ class TestBigQueryCheckTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryAsyncHook.get_job_status")
-    async def test_check_trigger_exception(self, mock_job_status, caplog, check_trigger):
+    async def test_check_trigger_exception(self, mock_job_status, caplog, check_trigger) -> None:
         """Test that BigQuery Triggers fire the correct event in case of an error."""
         mock_job_status.side_effect = Exception("Test exception")
 
@@ -545,7 +545,7 @@ class TestBigQueryCheckTrigger:
         actual = await generator.asend(None)
         assert TriggerEvent({"status": "error", "message": "Test exception"}) == actual
 
-    def test_check_trigger_serialization(self, check_trigger):
+    def test_check_trigger_serialization(self, check_trigger) -> None:
         """Asserts that the BigQueryCheckTrigger correctly serializes its arguments and classpath."""
 
         classpath, kwargs = check_trigger.serialize()
@@ -626,7 +626,7 @@ class TestBigQueryCheckTrigger:
 
 
 class TestBigQueryIntervalCheckTrigger:
-    def test_interval_check_trigger_serialization(self, interval_check_trigger):
+    def test_interval_check_trigger_serialization(self, interval_check_trigger) -> None:
         """
         Asserts that the BigQueryIntervalCheckTrigger correctly serializes its arguments and classpath.
         """
@@ -651,7 +651,7 @@ class TestBigQueryIntervalCheckTrigger:
             "ignore_zero": TEST_IGNORE_ZERO,
         }
 
-    def test_interval_check_trigger_round_trip(self, interval_check_trigger):
+    def test_interval_check_trigger_round_trip(self, interval_check_trigger) -> None:
         """Assert explicit interval check parameters survive triggerer re-instantiation."""
         classpath, kwargs = interval_check_trigger.serialize()
 
@@ -764,7 +764,7 @@ class TestBigQueryIntervalCheckTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryAsyncHook.get_job_status")
-    async def test_interval_check_trigger_terminated(self, mock_job_status, interval_check_trigger):
+    async def test_interval_check_trigger_terminated(self, mock_job_status, interval_check_trigger) -> None:
         """Tests the BigQueryIntervalCheckTrigger fires the correct event in case of an error."""
         # Set the status to a value other than success or pending
         mock_job_status.return_value = {
@@ -889,7 +889,7 @@ class TestBigQueryIntervalCheckTrigger:
 
 
 class TestBigQueryValueCheckTrigger:
-    def test_bigquery_value_check_op_trigger_serialization(self, value_check_trigger):
+    def test_bigquery_value_check_op_trigger_serialization(self, value_check_trigger) -> None:
         """Asserts that the BigQueryValueCheckTrigger correctly serializes its arguments and classpath."""
 
         classpath, kwargs = value_check_trigger.serialize()
@@ -932,7 +932,7 @@ class TestBigQueryValueCheckTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryAsyncHook.get_job_status")
-    async def test_value_check_op_trigger_pending(self, mock_job_status, caplog, value_check_trigger):
+    async def test_value_check_op_trigger_pending(self, mock_job_status, caplog, value_check_trigger) -> None:
         """
         Tests BigQueryValueCheckTrigger only fires once the query execution reaches a successful state.
         """
@@ -982,7 +982,7 @@ class TestBigQueryValueCheckTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryAsyncHook.get_job_status")
-    async def test_value_check_op_trigger_fail(self, mock_job_status, value_check_trigger):
+    async def test_value_check_op_trigger_fail(self, mock_job_status, value_check_trigger) -> None:
         """
         Tests BigQueryValueCheckTrigger only fires once the query execution reaches a successful state.
         """
@@ -998,7 +998,7 @@ class TestBigQueryValueCheckTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryAsyncHook.get_job_status")
-    async def test_value_check_trigger_exception(self, mock_job_status):
+    async def test_value_check_trigger_exception(self, mock_job_status) -> None:
         """Tests the BigQueryValueCheckTrigger does not fire if there is an exception."""
         mock_job_status.side_effect = Exception("Test exception")
 
@@ -1016,7 +1016,7 @@ class TestBigQueryValueCheckTrigger:
 
 
 class TestBigQueryTableExistenceTrigger:
-    def test_table_existence_trigger_serialization(self, table_existence_trigger):
+    def test_table_existence_trigger_serialization(self, table_existence_trigger) -> None:
         """
         Asserts that the BigQueryTableExistenceTrigger correctly serializes its arguments and classpath.
         """
@@ -1051,7 +1051,7 @@ class TestBigQueryTableExistenceTrigger:
     @mock.patch(
         "airflow.providers.google.cloud.triggers.bigquery.BigQueryTableExistenceTrigger._table_exists"
     )
-    async def test_table_existence_trigger_pending(self, mock_table_exists, table_existence_trigger):
+    async def test_table_existence_trigger_pending(self, mock_table_exists, table_existence_trigger) -> None:
         """Test that BigQueryTableExistenceTrigger is in loop till the table exist."""
         mock_table_exists.return_value = False
 
@@ -1076,7 +1076,7 @@ class TestBigQueryTableExistenceTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryTableAsyncHook.get_table_client")
-    async def test_table_exists(self, mock_get_table_client, table_existence_trigger):
+    async def test_table_exists(self, mock_get_table_client, table_existence_trigger) -> None:
         """Test BigQueryTableExistenceTrigger._table_exists async function with mocked value
         and mocked return value"""
         hook = BigQueryTableAsyncHook()
@@ -1089,7 +1089,7 @@ class TestBigQueryTableExistenceTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryTableAsyncHook.get_table_client")
-    async def test_table_exists_exception(self, mock_get_table_client, table_existence_trigger):
+    async def test_table_exists_exception(self, mock_get_table_client, table_existence_trigger) -> None:
         """Test BigQueryTableExistenceTrigger._table_exists async function with exception and return False"""
         hook = BigQueryTableAsyncHook()
         mock_get_table_client.side_effect = ClientResponseError(
@@ -1112,7 +1112,7 @@ class TestBigQueryTableExistenceTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryTableAsyncHook.get_table_client")
-    async def test_table_exists_raise_exception(self, mock_get_table_client, table_existence_trigger):
+    async def test_table_exists_raise_exception(self, mock_get_table_client, table_existence_trigger) -> None:
         """Test BigQueryTableExistenceTrigger._table_exists async function with raise exception"""
         hook = BigQueryTableAsyncHook()
         mock_get_table_client.side_effect = ClientResponseError(
@@ -1134,7 +1134,7 @@ class TestBigQueryTableExistenceTrigger:
 
 
 class TestBigQueryTablePartitionExistenceTrigger:
-    def test_serialization_successfully(self):
+    def test_serialization_successfully(self) -> None:
         """
         Asserts that the BigQueryTablePartitionExistenceTrigger correctly serializes its arguments
         and classpath.
@@ -1198,7 +1198,7 @@ _TRIGGER_PATH = "airflow.providers.google.cloud.triggers.bigquery.BigQueryStream
 
 
 class TestBigQueryStreamingBufferEmptyTrigger:
-    def test_serialization(self, streaming_buffer_trigger):
+    def test_serialization(self, streaming_buffer_trigger) -> None:
         classpath, kwargs = streaming_buffer_trigger.serialize()
         assert classpath == _TRIGGER_PATH
         assert kwargs == {
@@ -1211,7 +1211,7 @@ class TestBigQueryStreamingBufferEmptyTrigger:
             "empty_confirmations": 2,
         }
 
-    def test_init_rejects_non_positive_empty_confirmations(self):
+    def test_init_rejects_non_positive_empty_confirmations(self) -> None:
         with pytest.raises(ValueError, match="empty_confirmations must be at least 1"):
             BigQueryStreamingBufferEmptyTrigger(
                 project_id=TEST_GCP_PROJECT_ID,
@@ -1222,7 +1222,7 @@ class TestBigQueryStreamingBufferEmptyTrigger:
             )
 
     @mock.patch("airflow.providers.google.cloud.triggers.bigquery.BigQueryTableAsyncHook")
-    def test_async_hook_receives_impersonation_chain(self, mock_hook_cls, streaming_buffer_trigger):
+    def test_async_hook_receives_impersonation_chain(self, mock_hook_cls, streaming_buffer_trigger) -> None:
         streaming_buffer_trigger._get_async_hook()
         mock_hook_cls.assert_called_once_with(
             gcp_conn_id=TEST_GCP_CONN_ID,
@@ -1232,7 +1232,7 @@ class TestBigQueryStreamingBufferEmptyTrigger:
     @pytest.mark.asyncio
     @mock.patch(f"{_TRIGGER_PATH}._is_streaming_buffer_empty")
     @mock.patch(f"{_TRIGGER_PATH}._get_async_hook")
-    async def test_run_yields_success_when_buffer_empty(self, _mock_hook, mock_is_empty):
+    async def test_run_yields_success_when_buffer_empty(self, _mock_hook, mock_is_empty) -> None:
         trigger = BigQueryStreamingBufferEmptyTrigger(
             project_id=TEST_GCP_PROJECT_ID,
             dataset_id=TEST_DATASET_ID,
@@ -1351,7 +1351,7 @@ class TestBigQueryStreamingBufferEmptyTrigger:
         assert actual == TriggerEvent({"status": "error", "message": "API failure"})
 
     @pytest.mark.asyncio
-    async def test_is_streaming_buffer_empty_true_when_key_absent(self, streaming_buffer_trigger):
+    async def test_is_streaming_buffer_empty_true_when_key_absent(self, streaming_buffer_trigger) -> None:
         mock_hook = mock.MagicMock(spec=BigQueryTableAsyncHook)
         mock_client = mock.MagicMock()
         mock_client.get = AsyncMock(return_value={"id": "some-table"})
@@ -1370,7 +1370,7 @@ class TestBigQueryStreamingBufferEmptyTrigger:
         mock_hook.get_table_client.assert_awaited_once()
 
     @pytest.mark.asyncio
-    async def test_is_streaming_buffer_empty_false_when_key_present(self, streaming_buffer_trigger):
+    async def test_is_streaming_buffer_empty_false_when_key_present(self, streaming_buffer_trigger) -> None:
         mock_hook = mock.MagicMock(spec=BigQueryTableAsyncHook)
         mock_client = mock.MagicMock()
         mock_client.get = AsyncMock(

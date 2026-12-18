@@ -42,12 +42,12 @@ def expect_deferral_warning(*, deferrable: bool, wait_for_completion: bool) -> A
         pytest.param(True, True, True, id="defer"),
     ],
 )
-def test_should_defer_without_warning(deferrable, wait_for_completion, expected):
+def test_should_defer_without_warning(deferrable, wait_for_completion, expected) -> None:
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         assert should_defer(deferrable=deferrable, wait_for_completion=wait_for_completion) is expected
 
 
-def test_should_defer_warns_when_deferrable_overrides_wait():
+def test_should_defer_warns_when_deferrable_overrides_wait() -> None:
     with expect_deferral_warning(deferrable=True, wait_for_completion=False):
         assert should_defer(deferrable=True, wait_for_completion=False) is True

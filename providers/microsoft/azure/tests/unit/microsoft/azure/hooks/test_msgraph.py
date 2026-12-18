@@ -76,13 +76,13 @@ class TestCachedAsyncTokenCredential:
             pytest.param(True, True),
         ),
     )
-    def test_closed(self, closed: bool | None, expected: bool):
+    def test_closed(self, closed: bool | None, expected: bool) -> None:
         actual = CachedAsyncTokenCredential(credential=mock_token_credentials(closed=closed))
 
         assert actual.closed == expected
 
     @pytest.mark.asyncio
-    async def test_close(self):
+    async def test_close(self) -> None:
         credential = mock_token_credentials()
         actual = CachedAsyncTokenCredential(credential=credential)
 
@@ -90,7 +90,7 @@ class TestCachedAsyncTokenCredential:
         credential.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_get_token(self):
+    async def test_get_token(self) -> None:
         credential = mock_token_credentials()
         actual = CachedAsyncTokenCredential(credential=credential)
 
@@ -98,7 +98,7 @@ class TestCachedAsyncTokenCredential:
         credential.get_token.assert_called_once()
 
     @pytest.mark.asyncio
-    async def test_get_token_info(self):
+    async def test_get_token_info(self) -> None:
         credential = mock_token_credentials()
         actual = CachedAsyncTokenCredential(credential=credential)
 
@@ -107,7 +107,7 @@ class TestCachedAsyncTokenCredential:
 
 
 class TestKiotaRequestAdapterHook:
-    def test_get_conn(self):
+    def test_get_conn(self) -> None:
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api")
 
@@ -121,7 +121,7 @@ class TestKiotaRequestAdapterHook:
             assert actual.base_url == "https://graph.microsoft.com/v1.0/"
 
     @pytest.mark.asyncio
-    async def test_get_async_conn(self):
+    async def test_get_async_conn(self) -> None:
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api")
             actual = await hook.get_async_conn()
@@ -130,7 +130,7 @@ class TestKiotaRequestAdapterHook:
             assert actual.base_url == "https://graph.microsoft.com/v1.0/"
 
     @pytest.mark.asyncio
-    async def test_get_async_conn_builds_one_adapter_for_concurrent_callers(self):
+    async def test_get_async_conn_builds_one_adapter_for_concurrent_callers(self) -> None:
         """Hooks awaiting the same connection for the first time at once share a single request adapter."""
         with (
             patch_hook(),
@@ -150,7 +150,7 @@ class TestKiotaRequestAdapterHook:
         assert KiotaRequestAdapterHook.cached_request_adapters["msgraph_api"][1] is adapters[0]
 
     @pytest.mark.asyncio
-    async def test_get_async_conn_with_custom_base_url(self):
+    async def test_get_async_conn_with_custom_base_url(self) -> None:
         with patch_hook(
             side_effect=lambda conn_id: get_airflow_connection(
                 conn_id=conn_id,
@@ -165,7 +165,7 @@ class TestKiotaRequestAdapterHook:
             assert actual.base_url == "https://api.fabric.microsoft.com/v1/"
 
     @pytest.mark.asyncio
-    async def test_get_async_conn_with_proxies_as_string(self):
+    async def test_get_async_conn_with_proxies_as_string(self) -> None:
         with patch_hook(
             side_effect=lambda conn_id: get_airflow_connection(
                 conn_id=conn_id,
@@ -182,7 +182,7 @@ class TestKiotaRequestAdapterHook:
             assert actual._http_client._mounts.get(URLPattern("https://"))
 
     @pytest.mark.asyncio
-    async def test_get_async_conn_with_proxies_as_invalid_string(self):
+    async def test_get_async_conn_with_proxies_as_invalid_string(self) -> None:
         with patch_hook(
             side_effect=lambda conn_id: get_airflow_connection(
                 conn_id=conn_id,
@@ -197,7 +197,7 @@ class TestKiotaRequestAdapterHook:
                 await hook.get_async_conn()
 
     @pytest.mark.asyncio
-    async def test_get_async_conn_with_proxies_as_json(self):
+    async def test_get_async_conn_with_proxies_as_json(self) -> None:
         with patch_hook(
             side_effect=lambda conn_id: get_airflow_connection(
                 conn_id=conn_id,
@@ -213,13 +213,13 @@ class TestKiotaRequestAdapterHook:
             assert actual._http_client._mounts.get(URLPattern("http://"))
             assert actual._http_client._mounts.get(URLPattern("https://"))
 
-    def test_scopes_when_default(self):
+    def test_scopes_when_default(self) -> None:
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api")
 
             assert hook.scopes == [KiotaRequestAdapterHook.DEFAULT_SCOPE]
 
-    def test_scopes_when_passed_as_string(self):
+    def test_scopes_when_passed_as_string(self) -> None:
         with patch_hook():
             hook = KiotaRequestAdapterHook(
                 conn_id="msgraph_api", scopes="https://microsoft.sharepoint.com/.default"
@@ -227,7 +227,7 @@ class TestKiotaRequestAdapterHook:
 
             assert hook.scopes == ["https://microsoft.sharepoint.com/.default"]
 
-    def test_scopes_when_passed_as_list(self):
+    def test_scopes_when_passed_as_list(self) -> None:
         with patch_hook():
             hook = KiotaRequestAdapterHook(
                 conn_id="msgraph_api", scopes=["https://microsoft.sharepoint.com/.default"]
@@ -235,40 +235,40 @@ class TestKiotaRequestAdapterHook:
 
             assert hook.scopes == ["https://microsoft.sharepoint.com/.default"]
 
-    def test_api_version(self):
+    def test_api_version(self) -> None:
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api", api_version=APIVersion.v1.value)
 
             assert hook.api_version == APIVersion.v1.value
 
-    def test_api_version_when_none_is_explicitly_passed_as_api_version(self):
+    def test_api_version_when_none_is_explicitly_passed_as_api_version(self) -> None:
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api", api_version=None)
 
             assert not hook.api_version
 
-    def test_get_api_version_when_empty_config_dict(self):
+    def test_get_api_version_when_empty_config_dict(self) -> None:
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api")
             actual = hook.get_api_version({})
 
             assert actual == APIVersion.v1.value
 
-    def test_get_api_version_when_api_version_in_config_dict(self):
+    def test_get_api_version_when_api_version_in_config_dict(self) -> None:
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api")
             actual = hook.get_api_version({"api_version": "beta"})
 
             assert actual == APIVersion.beta.value
 
-    def test_get_api_version_when_custom_api_version_in_config_dict(self):
+    def test_get_api_version_when_custom_api_version_in_config_dict(self) -> None:
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api", api_version="v1")
             actual = hook.get_api_version({})
 
             assert actual == "v1"
 
-    def test_get_host_when_connection_has_scheme_and_host(self):
+    def test_get_host_when_connection_has_scheme_and_host(self) -> None:
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api")
             connection = mock_connection(schema="https", host="graph.microsoft.de")
@@ -276,7 +276,7 @@ class TestKiotaRequestAdapterHook:
 
             assert actual == NationalClouds.Germany.value
 
-    def test_get_host_when_connection_has_no_scheme_or_host(self):
+    def test_get_host_when_connection_has_no_scheme_or_host(self) -> None:
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api")
             connection = mock_connection()
@@ -284,7 +284,7 @@ class TestKiotaRequestAdapterHook:
 
             assert actual == NationalClouds.Global.value
 
-    def test_get_host_when_connection_has_no_scheme_or_host_but_hook_overrides_host(self):
+    def test_get_host_when_connection_has_no_scheme_or_host_but_hook_overrides_host(self) -> None:
         with patch_hook():
             hook = KiotaRequestAdapterHook(
                 conn_id="msgraph_api", host="wabi-north-europe-o-primary-redirect.analysis.windows.net"
@@ -294,7 +294,7 @@ class TestKiotaRequestAdapterHook:
 
             assert actual == "https://wabi-north-europe-o-primary-redirect.analysis.windows.net"
 
-    def test_execute_callable(self):
+    def test_execute_callable(self) -> None:
         response = load_json_from_resources(dirname(__file__), "..", "resources", "users.json")
 
         url, query_parameters = execute_callable(
@@ -305,7 +305,7 @@ class TestKiotaRequestAdapterHook:
         assert url == response["@odata.nextLink"]
         assert not query_parameters
 
-    def test_execute_callable_with_additional_parameters(self):
+    def test_execute_callable_with_additional_parameters(self) -> None:
         response = load_json_from_resources(dirname(__file__), "..", "resources", "users.json")
 
         url, query_parameters = execute_callable(
@@ -319,12 +319,12 @@ class TestKiotaRequestAdapterHook:
         assert url == response["@odata.nextLink"]
         assert query_parameters == {}
 
-    def test_execute_callable_when_required_parameter_is_missing(self):
+    def test_execute_callable_when_required_parameter_is_missing(self) -> None:
         with pytest.raises(TypeError):
             execute_callable(KiotaRequestAdapterHook.default_pagination)
 
     @pytest.mark.asyncio
-    async def test_tenant_id(self):
+    async def test_tenant_id(self) -> None:
         with patch_hook():
             with patch(
                 "airflow.providers.microsoft.azure.hooks.msgraph.ClientSecretCredential",
@@ -337,7 +337,7 @@ class TestKiotaRequestAdapterHook:
                 assert mock_credential_cls.call_args.kwargs.get("tenant_id") == "tenant-id"
 
     @pytest.mark.asyncio
-    async def test_azure_tenant_id(self):
+    async def test_azure_tenant_id(self) -> None:
         with patch_hook(
             side_effect=lambda conn_id: get_airflow_connection(
                 conn_id=conn_id,
@@ -355,7 +355,7 @@ class TestKiotaRequestAdapterHook:
                 assert mock_credential_cls.call_args.kwargs.get("tenant_id") == "azure-tenant-id"
 
     @pytest.mark.asyncio
-    async def test_proxies(self):
+    async def test_proxies(self) -> None:
         with patch_hook(
             side_effect=lambda conn_id: get_airflow_connection(
                 conn_id=conn_id,
@@ -370,7 +370,7 @@ class TestKiotaRequestAdapterHook:
             assert actual._http_client._mounts
 
     @pytest.mark.asyncio
-    async def test_proxies_override_with_empty_dict(self):
+    async def test_proxies_override_with_empty_dict(self) -> None:
         with patch_hook(
             side_effect=lambda conn_id: get_airflow_connection(
                 conn_id=conn_id,
@@ -384,7 +384,7 @@ class TestKiotaRequestAdapterHook:
 
             assert not actual._http_client._mounts
 
-    def test_encoded_query_parameters(self):
+    def test_encoded_query_parameters(self) -> None:
         actual = KiotaRequestAdapterHook.encoded_query_parameters(
             query_parameters={"$expand": "reports,users,datasets,dataflows,dashboards", "$top": 5000},
         )
@@ -392,7 +392,7 @@ class TestKiotaRequestAdapterHook:
         assert actual == {"%24expand": "reports,users,datasets,dataflows,dashboards", "%24top": 5000}
 
     @pytest.mark.asyncio
-    async def test_request_information_with_custom_host(self):
+    async def test_request_information_with_custom_host(self) -> None:
         with patch_hook(
             side_effect=lambda conn_id: get_airflow_connection(
                 conn_id=conn_id,
@@ -410,7 +410,7 @@ class TestKiotaRequestAdapterHook:
             assert request_info.url == "https://api.fabric.microsoft.com/v1/myorg/admin/apps?%24top=5000"
 
     @pytest.mark.asyncio
-    async def test_throw_failed_responses_with_text_plain_content_type(self):
+    async def test_throw_failed_responses_with_text_plain_content_type(self) -> None:
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api")
             response = Mock(spec=Response)
@@ -427,7 +427,7 @@ class TestKiotaRequestAdapterHook:
             assert actual.get_str_value() == "TenantThrottleThresholdExceeded"
 
     @pytest.mark.asyncio
-    async def test_throw_failed_responses_with_application_json_content_type(self):
+    async def test_throw_failed_responses_with_application_json_content_type(self) -> None:
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api")
             response = Mock(spec=Response)
@@ -445,7 +445,7 @@ class TestKiotaRequestAdapterHook:
             assert error_code == "TenantThrottleThresholdExceeded"
 
     @pytest.mark.asyncio
-    async def test_run(self):
+    async def test_run(self) -> None:
         users = load_json_from_resources(dirname(__file__), "..", "resources", "users.json")
         next_users = load_json_from_resources(dirname(__file__), "..", "resources", "next_users.json")
         response = mock_json_response(200, users, next_users)
@@ -459,7 +459,7 @@ class TestKiotaRequestAdapterHook:
             assert actual == users
 
     @pytest.mark.asyncio
-    async def test_paginated_run(self):
+    async def test_paginated_run(self) -> None:
         users = load_json_from_resources(dirname(__file__), "..", "resources", "users.json")
         next_users = load_json_from_resources(dirname(__file__), "..", "resources", "next_users.json")
         response = mock_json_response(200, users, next_users)
@@ -511,7 +511,7 @@ class TestKiotaRequestAdapterHook:
         assert urls == [f"users/messages?%24top=12&%24count=true{skip}" for skip in expected_skips]
 
     @pytest.mark.asyncio
-    async def test_paginated_run_refuses_cross_host_next_link(self):
+    async def test_paginated_run_refuses_cross_host_next_link(self) -> None:
         first_page = {
             "@odata.nextLink": "https://attacker.example/v1.0/users?$skiptoken=steal",
             "value": [{"id": "1"}],
@@ -549,7 +549,7 @@ class TestKiotaRequestAdapterHook:
         assert collected == [[users], [users, next_users]]
 
     @pytest.mark.asyncio
-    async def test_iter_paginated_run(self):
+    async def test_iter_paginated_run(self) -> None:
         users = load_json_from_resources(dirname(__file__), "..", "resources", "users.json")
         next_users = load_json_from_resources(dirname(__file__), "..", "resources", "next_users.json")
         response = mock_json_response(200, users, next_users)
@@ -562,7 +562,7 @@ class TestKiotaRequestAdapterHook:
             assert actual == [users, next_users]
 
     @pytest.mark.asyncio
-    async def test_iter_paginated_run_requests_the_next_page_only_when_asked(self):
+    async def test_iter_paginated_run_requests_the_next_page_only_when_asked(self) -> None:
         users = load_json_from_resources(dirname(__file__), "..", "resources", "users.json")
         next_users = load_json_from_resources(dirname(__file__), "..", "resources", "next_users.json")
         response = mock_json_response(200, users, next_users)
@@ -581,7 +581,7 @@ class TestKiotaRequestAdapterHook:
             await pages.aclose()
 
     @pytest.mark.asyncio
-    async def test_iter_paginated_run_stops_on_an_empty_response(self):
+    async def test_iter_paginated_run_stops_on_an_empty_response(self) -> None:
         users = load_json_from_resources(dirname(__file__), "..", "resources", "users.json")
         response = mock_json_response(200, users, None)
 
@@ -595,7 +595,7 @@ class TestKiotaRequestAdapterHook:
             assert mock_get_http_response.call_count == 2
 
     @pytest.mark.asyncio
-    async def test_iter_paginated_run_refuses_cross_host_next_link(self):
+    async def test_iter_paginated_run_refuses_cross_host_next_link(self) -> None:
         first_page = {
             "@odata.nextLink": "https://attacker.example/v1.0/users?$skiptoken=steal",
             "value": [{"id": "1"}],
@@ -614,7 +614,7 @@ class TestKiotaRequestAdapterHook:
             assert mock_get_http_response.call_count == 1
 
     @pytest.mark.asyncio
-    async def test_iter_paginated_run_does_not_read_a_yielded_page_again(self):
+    async def test_iter_paginated_run_does_not_read_a_yielded_page_again(self) -> None:
         first_page = {"@odata.count": 4, "value": [{"id": "1"}, {"id": "2"}]}
         second_page = {"@odata.count": 4, "value": [{"id": "3"}, {"id": "4"}]}
         response = mock_json_response(200, first_page, second_page, None)
@@ -678,7 +678,7 @@ class TestKiotaRequestAdapterHook:
                 ]
 
     @pytest.mark.asyncio
-    async def test_assert_allowed_host_refuses_another_host(self):
+    async def test_assert_allowed_host_refuses_another_host(self) -> None:
         with patch_hook_and_request_adapter(mock_json_response(200, {})):
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api")
 
@@ -686,14 +686,14 @@ class TestKiotaRequestAdapterHook:
                 await hook.assert_allowed_host("https://attacker.example/v1.0/users")
 
     @pytest.mark.asyncio
-    async def test_assert_allowed_host_accepts_a_relative_url(self):
+    async def test_assert_allowed_host_accepts_a_relative_url(self) -> None:
         with patch_hook_and_request_adapter(mock_json_response(200, {})):
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api")
 
             await hook.assert_allowed_host("users?$skip=100")
 
     @pytest.mark.asyncio
-    async def test_assert_allowed_host_accepts_a_host_listed_in_the_connection(self):
+    async def test_assert_allowed_host_accepts_a_host_listed_in_the_connection(self) -> None:
         with patch_hook_and_request_adapter(
             mock_json_response(200, {}),
             side_effect=lambda conn_id: get_airflow_connection(
@@ -705,7 +705,7 @@ class TestKiotaRequestAdapterHook:
             await hook.assert_allowed_host("https://other.example/v1.0/users")
 
     @pytest.mark.asyncio
-    async def test_get_async_conn_reads_the_extra_with_get_async_extra_dejson(self):
+    async def test_get_async_conn_reads_the_extra_with_get_async_extra_dejson(self) -> None:
         """The extra comes from the async compat helper, which masks its secrets off the sync Task SDK path."""
         with (
             patch_hook(),
@@ -722,7 +722,7 @@ class TestKiotaRequestAdapterHook:
         assert mock_get_async_extra_dejson.await_args.args[0].conn_id == "msgraph_async_extra"
 
     @pytest.mark.asyncio
-    async def test_build_request_adapter_masks_secrets(self):
+    async def test_build_request_adapter_masks_secrets(self) -> None:
         """Test that sensitive data is masked when building request adapter."""
         with patch_hook(
             side_effect=lambda conn_id: get_airflow_connection(
@@ -741,7 +741,7 @@ class TestKiotaRequestAdapterHook:
                 mock_redact.assert_any_call({"http": "http://user:pass@proxy:3128"}, name="proxies")
                 mock_redact.assert_any_call("my_secret_password", name="client_secret")
 
-    def test_msal_returns_none_when_authority_matches_no_proxy(self):
+    def test_msal_returns_none_when_authority_matches_no_proxy(self) -> None:
         hook = KiotaRequestAdapterHook(conn_id="msgraph")
 
         proxies = {"http": "http://proxy", "no": "*.example.com"}
@@ -751,7 +751,7 @@ class TestKiotaRequestAdapterHook:
 
         assert result is None
 
-    def test_msal_returns_proxies_when_authority_does_not_match_no_proxy(self):
+    def test_msal_returns_proxies_when_authority_does_not_match_no_proxy(self) -> None:
         hook = KiotaRequestAdapterHook(conn_id="msgraph")
 
         proxies = {"http": "http://proxy", "no": "*.example.com"}
@@ -761,7 +761,7 @@ class TestKiotaRequestAdapterHook:
 
         assert result == proxies
 
-    def test_msal_returns_proxies_when_no_authority_no_proxy_key(self):
+    def test_msal_returns_proxies_when_no_authority_no_proxy_key(self) -> None:
         hook = KiotaRequestAdapterHook(conn_id="msgraph")
 
         proxies = {"no": "*example.com"}
@@ -771,7 +771,7 @@ class TestKiotaRequestAdapterHook:
 
         assert result == proxies
 
-    def test_msal_returns_proxies_when_no_authority_with_proxy_key(self):
+    def test_msal_returns_proxies_when_no_authority_with_proxy_key(self) -> None:
         hook = KiotaRequestAdapterHook(conn_id="msgraph")
 
         proxies = {"http": "http://proxy"}
@@ -781,7 +781,7 @@ class TestKiotaRequestAdapterHook:
 
         assert result == proxies
 
-    def test_get_credentials_returns_async_client_secret_credential(self):
+    def test_get_credentials_returns_async_client_secret_credential(self) -> None:
         """get_credentials must return an async context manager (azure.identity.aio credential)."""
         hook = KiotaRequestAdapterHook(conn_id="msgraph_api")
         config = {"tenant_id": "tenant-id"}
@@ -797,7 +797,7 @@ class TestKiotaRequestAdapterHook:
 
         assert isinstance(credentials, AbstractAsyncContextManager)
 
-    def test_get_credentials_returns_async_certificate_credential(self):
+    def test_get_credentials_returns_async_certificate_credential(self) -> None:
         """get_credentials must return an async context manager when certificate_data is set."""
         import datetime
 
@@ -842,7 +842,7 @@ class TestKiotaRequestAdapterHook:
         assert isinstance(credentials, AbstractAsyncContextManager)
 
     @pytest.mark.asyncio
-    async def test_get_async_conn_uses_async_credentials(self):
+    async def test_get_async_conn_uses_async_credentials(self) -> None:
         """get_async_conn must build a request adapter backed by async credentials."""
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api")
@@ -856,7 +856,7 @@ class TestKiotaRequestAdapterHook:
             assert isinstance(credentials, AbstractAsyncContextManager)
 
     @pytest.mark.asyncio
-    async def test_get_async_conn_rebuilds_adapter_when_http_client_is_closed(self):
+    async def test_get_async_conn_rebuilds_adapter_when_http_client_is_closed(self) -> None:
         """get_async_conn evicts and rebuilds the adapter when the cached HTTP client is already closed."""
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api")
@@ -876,7 +876,7 @@ class TestKiotaRequestAdapterHook:
             assert hook.cached_request_adapters[hook.conn_id] == ("v1.0", fresh_adapter)
 
     @pytest.mark.asyncio
-    async def test_get_async_conn_rebuilds_adapter_when_credentials_session_is_closed(self):
+    async def test_get_async_conn_rebuilds_adapter_when_credentials_session_is_closed(self) -> None:
         """get_async_conn evicts and rebuilds the adapter when the cached HTTP client is already closed."""
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api")
@@ -896,7 +896,7 @@ class TestKiotaRequestAdapterHook:
             assert hook.cached_request_adapters[hook.conn_id] == ("v1.0", fresh_adapter)
 
     @pytest.mark.asyncio
-    async def test_get_async_conn_does_not_rebuild_adapter_when_transport_never_opened(self):
+    async def test_get_async_conn_does_not_rebuild_adapter_when_transport_never_opened(self) -> None:
         """get_async_conn must keep the cached adapter when transport has never been opened (session is None)."""
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api")
@@ -911,7 +911,7 @@ class TestKiotaRequestAdapterHook:
             assert result is adapter
 
     @pytest.mark.asyncio
-    async def test_send_request_invalidates_cache_and_raises_on_any_error(self):
+    async def test_send_request_invalidates_cache_and_raises_on_any_error(self) -> None:
         """send_request evicts the cached adapter, closes it, and re-raises on any request error."""
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api")
@@ -942,7 +942,7 @@ class TestKiotaRequestAdapterHook:
             pytest.param("403 Forbidden: TokenExpired", id="forbidden-token-expired"),
         ],
     )
-    async def test_send_request_invalidates_cache_and_raises_on_permission_error(self, error: str):
+    async def test_send_request_invalidates_cache_and_raises_on_permission_error(self, error: str) -> None:
         """
         send_request evicts the cached adapter, closes it, and re-raises when the API rejects the token.
 
@@ -971,7 +971,7 @@ class TestKiotaRequestAdapterHook:
             credential.close.assert_awaited_once()
 
     @pytest.mark.asyncio
-    async def test_close_closes_http_client_and_credential(self):
+    async def test_close_closes_http_client_and_credential(self) -> None:
         """close() closes the cached HTTP client and the underlying credential, then evicts the cache."""
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api")
@@ -991,7 +991,7 @@ class TestKiotaRequestAdapterHook:
             assert hook.conn_id not in hook.cached_request_adapters
 
     @pytest.mark.asyncio
-    async def test_close_is_a_no_op_when_nothing_is_cached(self):
+    async def test_close_is_a_no_op_when_nothing_is_cached(self) -> None:
         """close() does nothing when there is no cached request adapter for the conn_id."""
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api")
@@ -1018,7 +1018,7 @@ class TestKiotaRequestAdapterHook:
             assert hook.conn_id not in hook.cached_request_adapters
 
     @pytest.mark.asyncio
-    async def test_run_sync_refuses_a_running_event_loop(self):
+    async def test_run_sync_refuses_a_running_event_loop(self) -> None:
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api")
             request = AsyncMock(return_value="response")
@@ -1029,13 +1029,13 @@ class TestKiotaRequestAdapterHook:
 
             assert coroutine.cr_frame is None
 
-    def test_allowed_hosts_is_empty_list_when_not_configured(self):
+    def test_allowed_hosts_is_empty_list_when_not_configured(self) -> None:
         """An unset allowed_hosts/authority must yield []."""
         actual = KiotaRequestAdapterHook.get_allowed_hosts(None, {})
 
         assert actual == []
 
-    def test_allowed_hosts_from_config(self):
+    def test_allowed_hosts_from_config(self) -> None:
         """A configured allowed_hosts string must be split into a list."""
         actual = KiotaRequestAdapterHook.get_allowed_hosts(
             None, {"allowed_hosts": "api.powerbi.com,login.microsoftonline.com"}
@@ -1047,37 +1047,37 @@ class TestKiotaRequestAdapterHook:
 class TestKiotaRequestAdapterHookProtocol:
     """Test protocol handling in KiotaRequestAdapterHook."""
 
-    def test_init_with_https_protocol(self):
+    def test_init_with_https_protocol(self) -> None:
         """Test that URL with https protocol is preserved."""
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api", host="https://api.powerbi.com")
             assert hook.host == "https://api.powerbi.com"
 
-    def test_init_with_http_protocol(self):
+    def test_init_with_http_protocol(self) -> None:
         """Test that URL with http protocol is preserved."""
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api", host="http://api.powerbi.com")
             assert hook.host == "http://api.powerbi.com"
 
-    def test_init_without_protocol(self):
+    def test_init_without_protocol(self) -> None:
         """Test that URL without protocol gets https added."""
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api", host="api.powerbi.com")
             assert hook.host == "https://api.powerbi.com"
 
-    def test_init_with_none_host(self):
+    def test_init_with_none_host(self) -> None:
         """Test that None host remains None."""
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api", host=None)
             assert hook.host is None
 
-    def test_init_with_empty_host(self):
+    def test_init_with_empty_host(self) -> None:
         """Test that empty string host becomes None."""
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api", host="")
             assert hook.host is None
 
-    def test_get_host_with_protocol_in_host_parameter(self):
+    def test_get_host_with_protocol_in_host_parameter(self) -> None:
         """Test get_host returns self.host when it already has protocol."""
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api", host="https://api.powerbi.com")
@@ -1085,7 +1085,7 @@ class TestKiotaRequestAdapterHookProtocol:
             actual = hook.get_host(connection)
             assert actual == "https://api.powerbi.com"
 
-    def test_get_host_without_host_parameter_uses_connection(self):
+    def test_get_host_without_host_parameter_uses_connection(self) -> None:
         """Test get_host builds URL from connection when self.host is None."""
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api", host=None)
@@ -1093,7 +1093,7 @@ class TestKiotaRequestAdapterHookProtocol:
             actual = hook.get_host(connection)
             assert actual == "https://graph.microsoft.com"
 
-    def test_get_host_fallback_to_default_when_no_connection_info(self):
+    def test_get_host_fallback_to_default_when_no_connection_info(self) -> None:
         """Test get_host returns default when no host info available."""
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api", host=None)
@@ -1101,7 +1101,7 @@ class TestKiotaRequestAdapterHookProtocol:
             actual = hook.get_host(connection)
             assert actual == NationalClouds.Global.value
 
-    def test_get_host_with_none_schema_uses_https_fallback(self):
+    def test_get_host_with_none_schema_uses_https_fallback(self) -> None:
         """Test get_host uses https fallback when connection.schema is None but host exists."""
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api", host=None)
@@ -1110,7 +1110,7 @@ class TestKiotaRequestAdapterHookProtocol:
             actual = hook.get_host(connection)
             assert actual == "https://api.powerbi.com"
 
-    def test_ensure_protocol_warns_when_adding_protocol(self):
+    def test_ensure_protocol_warns_when_adding_protocol(self) -> None:
         """Test that _ensure_protocol logs warning when adding protocol."""
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api")
@@ -1124,7 +1124,7 @@ class TestKiotaRequestAdapterHookProtocol:
 
 
 class TestResponseHandler:
-    def test_default_response_handler_when_json(self):
+    def test_default_response_handler_when_json(self) -> None:
         users = load_json_from_resources(dirname(__file__), "..", "resources", "users.json")
         response = mock_json_response(200, users)
 
@@ -1133,14 +1133,14 @@ class TestResponseHandler:
         assert isinstance(actual, dict)
         assert actual == users
 
-    def test_default_response_handler_when_not_json(self):
+    def test_default_response_handler_when_not_json(self) -> None:
         response = mock_json_response(200, JSONDecodeError("", "", 0))
 
         actual = asyncio.run(DefaultResponseHandler().handle_response_async(response, None))
 
         assert actual == {}
 
-    def test_default_response_handler_when_content(self):
+    def test_default_response_handler_when_content(self) -> None:
         users = load_file_from_resources(dirname(__file__), "..", "resources", "users.json").encode()
         response = mock_response(200, users)
 
@@ -1149,7 +1149,7 @@ class TestResponseHandler:
         assert isinstance(actual, bytes)
         assert actual == users
 
-    def test_default_response_handler_when_unicode_content(self):
+    def test_default_response_handler_when_unicode_content(self) -> None:
         dummy = load_file_from_resources(
             dirname(__file__), "..", "resources", "dummy.pdf", mode="rb", encoding=None
         )
@@ -1161,7 +1161,7 @@ class TestResponseHandler:
         assert isinstance(actual, bytes)
         assert actual == dummy
 
-    def test_default_response_handler_when_no_content_but_headers(self):
+    def test_default_response_handler_when_no_content_but_headers(self) -> None:
         response = mock_response(200, headers={"RequestId": "ffb6096e-d409-4826-aaeb-b5d4b165dc4d"})
 
         actual = asyncio.run(DefaultResponseHandler().handle_response_async(response, None))
@@ -1169,19 +1169,19 @@ class TestResponseHandler:
         assert isinstance(actual, dict)
         assert actual["requestid"] == "ffb6096e-d409-4826-aaeb-b5d4b165dc4d"
 
-    def test_handle_response_async_when_bad_request(self):
+    def test_handle_response_async_when_bad_request(self) -> None:
         response = mock_json_response(400, {})
 
         with pytest.raises(AirflowBadRequest):
             asyncio.run(DefaultResponseHandler().handle_response_async(response, None))
 
-    def test_handle_response_async_when_unauthorized(self):
+    def test_handle_response_async_when_unauthorized(self) -> None:
         response = mock_json_response(401, {})
 
         with pytest.raises(PermissionError):
             asyncio.run(DefaultResponseHandler().handle_response_async(response, None))
 
-    def test_handle_response_async_when_forbidden(self):
+    def test_handle_response_async_when_forbidden(self) -> None:
         """Power BI reports an expired access token as 403 Forbidden with error code TokenExpired."""
         body = {
             "error": {
@@ -1196,13 +1196,13 @@ class TestResponseHandler:
 
         assert exc_info.value.args == (body,)
 
-    def test_handle_response_async_when_not_found(self):
+    def test_handle_response_async_when_not_found(self) -> None:
         response = mock_json_response(404, {})
 
         with pytest.raises(AirflowNotFoundException):
             asyncio.run(DefaultResponseHandler().handle_response_async(response, None))
 
-    def test_handle_response_async_when_internal_server_error(self):
+    def test_handle_response_async_when_internal_server_error(self) -> None:
         response = mock_json_response(500, {})
 
         with pytest.raises(AirflowException) as exc_info:
@@ -1211,7 +1211,7 @@ class TestResponseHandler:
         assert not isinstance(exc_info.value, ThrottledRequestError)
 
     @pytest.mark.parametrize("status_code", [429, 503])
-    def test_handle_response_async_when_throttled(self, status_code):
+    def test_handle_response_async_when_throttled(self, status_code) -> None:
         body = {"error": {"code": "TooManyRequests"}}
         response = mock_json_response(status_code, body)
         response.headers = Headers({"Retry-After": "120"})
@@ -1224,7 +1224,7 @@ class TestResponseHandler:
         assert exc_info.value.status_code == status_code
         assert exc_info.value.retry_after == 120
 
-    def test_handle_response_async_when_throttled_without_retry_after(self):
+    def test_handle_response_async_when_throttled_without_retry_after(self) -> None:
         response = mock_json_response(429, {})
 
         with pytest.raises(ThrottledRequestError) as exc_info:
@@ -1235,7 +1235,7 @@ class TestResponseHandler:
     # TODO: Elad: review this after merging the bump 2.10 PR
     # We should not have specific provider test block the release
     @pytest.mark.xfail(reason="TODO: Remove")
-    def test_when_provider_min_airflow_version_is_2_10_or_higher_remove_obsolete_code(self):
+    def test_when_provider_min_airflow_version_is_2_10_or_higher_remove_obsolete_code(self) -> None:
         """
         Once this test starts failing due to the fact that the minimum Airflow version is now 2.10.0 or higher
         for this provider, you should remove the obsolete code in the get_proxies method of the
@@ -1265,19 +1265,19 @@ class TestParseRetryAfter:
             pytest.param("soon", None, id="unreadable"),
         ],
     )
-    def test_parse_retry_after(self, retry_after, expected):
+    def test_parse_retry_after(self, retry_after, expected) -> None:
         assert _parse_retry_after(retry_after) == expected
 
     NOW = datetime(2026, 1, 1, 12, tzinfo=UTC)
 
     @time_machine.travel(NOW, tick=False)
-    def test_parse_retry_after_when_http_date(self):
+    def test_parse_retry_after_when_http_date(self) -> None:
         moment = self.NOW + timedelta(minutes=5)
 
         assert _parse_retry_after(format_datetime(moment, usegmt=True)) == 300
 
     @time_machine.travel(NOW, tick=False)
-    def test_parse_retry_after_when_http_date_has_passed(self):
+    def test_parse_retry_after_when_http_date_has_passed(self) -> None:
         moment = self.NOW - timedelta(minutes=5)
 
         assert _parse_retry_after(format_datetime(moment, usegmt=True)) == 0
@@ -1313,7 +1313,7 @@ class TestMSGraphMailHook:
             ),
         ),
     )
-    def test_extract_email_addresses(self, addresses, expected):
+    def test_extract_email_addresses(self, addresses, expected) -> None:
         assert MSGraphMailHook.extract_email_addresses(addresses) == expected
 
     @pytest.mark.parametrize(
@@ -1323,7 +1323,7 @@ class TestMSGraphMailHook:
             pytest.param(f"Airflow alerts <{FROM_EMAIL}>", FROM_EMAIL, id="with-display-name"),
         ),
     )
-    def test_extract_sender(self, from_email, expected):
+    def test_extract_sender(self, from_email, expected) -> None:
         assert MSGraphMailHook.extract_sender(from_email) == expected
 
     @pytest.mark.parametrize(
@@ -1334,11 +1334,11 @@ class TestMSGraphMailHook:
             pytest.param("Airflow alerts <>", id="display-name-without-an-address"),
         ),
     )
-    def test_extract_sender_without_a_mailbox(self, from_email):
+    def test_extract_sender_without_a_mailbox(self, from_email) -> None:
         with pytest.raises(ValueError, match="mailbox to send from is required"):
             MSGraphMailHook.extract_sender(from_email)
 
-    def test_build_message(self, tmp_path):
+    def test_build_message(self, tmp_path) -> None:
         attachment = tmp_path / "report.csv"
         attachment.write_bytes(b"a,b\n1,2\n")
 
@@ -1372,11 +1372,11 @@ class TestMSGraphMailHook:
             "internetMessageHeaders": [{"name": "x-custom", "value": "1"}],
         }
 
-    def test_build_message_without_recipients(self):
+    def test_build_message_without_recipients(self) -> None:
         with pytest.raises(ValueError, match="No recipients"):
             MSGraphMailHook.build_message(to=[], subject="Airflow alert", html_content="Something happened")
 
-    def test_build_attachments(self, tmp_path):
+    def test_build_attachments(self, tmp_path) -> None:
         attachment = tmp_path / "report.csv"
         attachment.write_bytes(b"a,b\n1,2\n")
 
@@ -1389,7 +1389,7 @@ class TestMSGraphMailHook:
             }
         ]
 
-    def test_build_attachments_when_the_attachments_are_too_large(self, tmp_path):
+    def test_build_attachments_when_the_attachments_are_too_large(self, tmp_path) -> None:
         first = tmp_path / "first.csv"
         first.write_bytes(b"x" * MSGraphMailHook.MAX_ATTACHMENTS_SIZE)
         second = tmp_path / "second.csv"
@@ -1406,7 +1406,7 @@ class TestMSGraphMailHook:
             pytest.param(f"Airflow alerts <{FROM_EMAIL}>", id="with-display-name"),
         ),
     )
-    async def test_asend_email(self, from_email):
+    async def test_asend_email(self, from_email) -> None:
         with patch_hook_and_request_adapter(mock_json_response(202)) as mocks:
             mock_get_http_response = mocks[-1]
             hook = MSGraphMailHook(conn_id="msgraph_api")
@@ -1437,7 +1437,7 @@ class TestMSGraphMailHook:
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("from_email", (pytest.param(None, id="none"), pytest.param("", id="empty")))
-    async def test_asend_email_without_a_sender_mailbox(self, from_email):
+    async def test_asend_email_without_a_sender_mailbox(self, from_email) -> None:
         hook = MSGraphMailHook(conn_id="msgraph_api")
 
         with pytest.raises(ValueError, match="mailbox to send from is required"):
@@ -1449,7 +1449,7 @@ class TestMSGraphMailHook:
             )
 
     @pytest.mark.asyncio
-    async def test_asend_email_when_dryrun(self):
+    async def test_asend_email_when_dryrun(self) -> None:
         with patch_hook_and_request_adapter(mock_json_response(202)) as mocks:
             mock_get_http_response = mocks[-1]
             hook = MSGraphMailHook(conn_id="msgraph_api")
@@ -1465,7 +1465,7 @@ class TestMSGraphMailHook:
             mock_get_http_response.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_asend_email_when_dryrun_still_builds_the_message(self):
+    async def test_asend_email_when_dryrun_still_builds_the_message(self) -> None:
         hook = MSGraphMailHook(conn_id="msgraph_api")
 
         with pytest.raises(ValueError, match="No recipients"):
@@ -1477,7 +1477,7 @@ class TestMSGraphMailHook:
                 dryrun=True,
             )
 
-    def test_send_email(self):
+    def test_send_email(self) -> None:
         with patch_hook_and_request_adapter(mock_json_response(202)) as mocks:
             mock_get_http_response = mocks[-1]
             hook = MSGraphMailHook(conn_id="msgraph_api")
@@ -1494,7 +1494,7 @@ class TestMSGraphMailHook:
             # The adapter is bound to the event loop asyncio.run just closed, so it must not be reused.
             assert "msgraph_api" not in MSGraphMailHook.cached_request_adapters
 
-    def test_send_email_without_a_sender_mailbox(self):
+    def test_send_email_without_a_sender_mailbox(self) -> None:
         hook = MSGraphMailHook(conn_id="msgraph_api")
 
         # The connection is never opened, so the cleanup in the sync wrapper has nothing to close.
@@ -1507,7 +1507,7 @@ class TestMSGraphMailHook:
             )
 
     @pytest.mark.asyncio
-    async def test_send_email_inside_a_running_event_loop(self):
+    async def test_send_email_inside_a_running_event_loop(self) -> None:
         hook = MSGraphMailHook(conn_id="msgraph_api")
 
         with pytest.raises(RuntimeError, match="await asend_email instead"):
@@ -1521,7 +1521,7 @@ class TestMSGraphMailHook:
 
 class TestSendEmail:
     @patch("airflow.providers.microsoft.azure.hooks.msgraph.MSGraphMailHook", autospec=True)
-    def test_send_email(self, mock_hook):
+    def test_send_email(self, mock_hook) -> None:
         send_email(
             to="user@example.com",
             subject="Airflow alert",
@@ -1544,7 +1544,7 @@ class TestSendEmail:
         )
 
     @patch("airflow.providers.microsoft.azure.hooks.msgraph.MSGraphMailHook", autospec=True)
-    def test_send_email_without_conn_id(self, mock_hook):
+    def test_send_email_without_conn_id(self, mock_hook) -> None:
         mock_hook.default_conn_name = MSGraphMailHook.default_conn_name
 
         send_email(
@@ -1558,14 +1558,14 @@ class TestSendEmail:
         mock_hook.assert_called_once_with(conn_id="msgraph_default")
 
     @patch("airflow.providers.microsoft.azure.hooks.msgraph.MSGraphMailHook", autospec=True)
-    def test_send_email_without_from_email(self, mock_hook):
+    def test_send_email_without_from_email(self, mock_hook) -> None:
         with pytest.raises(ValueError, match="`from_email` configuration has to be set"):
             send_email(to="user@example.com", subject="Airflow alert", html_content="Something happened")
 
         mock_hook.assert_not_called()
 
     @patch("airflow.providers.microsoft.azure.hooks.msgraph.MSGraphMailHook", autospec=True)
-    def test_send_email_when_dryrun(self, mock_hook):
+    def test_send_email_when_dryrun(self, mock_hook) -> None:
         send_email(
             to="user@example.com",
             subject="Airflow alert",
@@ -1576,7 +1576,7 @@ class TestSendEmail:
 
         assert mock_hook.return_value.send_email.call_args.kwargs["dryrun"] is True
 
-    def test_send_email_when_dryrun_reports_an_invalid_message(self):
+    def test_send_email_when_dryrun_reports_an_invalid_message(self) -> None:
         with pytest.raises(ValueError, match="No recipients"):
             send_email(
                 to=[],

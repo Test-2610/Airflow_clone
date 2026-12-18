@@ -55,7 +55,7 @@ class TestGoogleCalendarHook:
             self.hook = GoogleCalendarHook(api_version=API_VERSION, gcp_conn_id=GCP_CONN_ID)
 
     @mock.patch("airflow.providers.google.suite.hooks.calendar.GoogleCalendarHook.get_conn")
-    def test_get_events(self, get_conn):
+    def test_get_events(self, get_conn) -> None:
         get_method = get_conn.return_value.events.return_value.list
         execute_method = get_method.return_value.execute
         execute_method.return_value = {"kind": "calendar#events", "nextPageToken": None, "items": [EVENT]}
@@ -83,7 +83,7 @@ class TestGoogleCalendarHook:
         )
 
     @mock.patch("airflow.providers.google.suite.hooks.calendar.GoogleCalendarHook.get_conn")
-    def test_create_event(self, mock_get_conn):
+    def test_create_event(self, mock_get_conn) -> None:
         create_mock = mock_get_conn.return_value.events.return_value.insert
         create_mock.return_value.execute.return_value = API_RESPONSE
 

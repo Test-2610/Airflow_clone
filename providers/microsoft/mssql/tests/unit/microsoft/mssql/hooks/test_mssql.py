@@ -185,7 +185,7 @@ class TestMsSqlHook:
 
     @pytest.mark.parametrize(("conn_id", "exp_uri"), URI_TEST_CASES)
     @mock.patch("airflow.providers.microsoft.mssql.hooks.mssql.MsSqlHook.get_connection")
-    def test_get_uri_driver_rewrite(self, get_connection, mssql_connections, conn_id, exp_uri):
+    def test_get_uri_driver_rewrite(self, get_connection, mssql_connections, conn_id, exp_uri) -> None:
         get_connection.return_value = mssql_connections[conn_id]
 
         hook = MsSqlHook()
@@ -195,7 +195,7 @@ class TestMsSqlHook:
         assert res_uri == exp_uri
 
     @mock.patch("airflow.providers.microsoft.mssql.hooks.mssql.MsSqlHook.get_connection")
-    def test_sqlalchemy_scheme_is_default(self, get_connection, mssql_connections):
+    def test_sqlalchemy_scheme_is_default(self, get_connection, mssql_connections) -> None:
         get_connection.return_value = mssql_connections["default"]
 
         hook = MsSqlHook()
@@ -284,12 +284,12 @@ class TestMsSqlHook:
         assert call_kw["sql"] == sql
         assert call_kw["sql_parameters"] == parameters
 
-    def test_sqlalchemy_scheme_is_from_hook(self):
+    def test_sqlalchemy_scheme_is_from_hook(self) -> None:
         hook = MsSqlHook(sqlalchemy_scheme="mssql+mytestdriver")
         assert hook.sqlalchemy_scheme == "mssql+mytestdriver"
 
     @mock.patch("airflow.providers.microsoft.mssql.hooks.mssql.MsSqlHook.get_connection")
-    def test_sqlalchemy_scheme_is_from_conn_extra(self, get_connection, mssql_connections):
+    def test_sqlalchemy_scheme_is_from_conn_extra(self, get_connection, mssql_connections) -> None:
         get_connection.return_value = mssql_connections["alt_1"]
 
         hook = MsSqlHook()
@@ -298,7 +298,7 @@ class TestMsSqlHook:
         assert scheme == mssql_connections["alt_1"].extra_dejson["SQlalchemy_Scheme"]
 
     @mock.patch("airflow.providers.microsoft.mssql.hooks.mssql.MsSqlHook.get_connection")
-    def test_get_sqlalchemy_engine(self, get_connection, mssql_connections):
+    def test_get_sqlalchemy_engine(self, get_connection, mssql_connections) -> None:
         get_connection.return_value = mssql_connections["default"]
 
         hook = MsSqlHook()
@@ -313,7 +313,7 @@ class TestMsSqlHook:
         "airflow.providers.microsoft.mssql.dialects.mssql.MsSqlDialect.get_primary_keys",
         get_primary_keys,
     )
-    def test_generate_insert_sql(self, get_connection):
+    def test_generate_insert_sql(self, get_connection) -> None:
         PYMSSQL_CONN = Connection(
             conn_type="mssql", host="ip", schema="share", login="username", password="password", port=8081
         )
@@ -362,15 +362,15 @@ class TestMsSqlHook:
         )
         assert sql == load_file_from_resources(dirname(__file__), "..", "resources", "replace.sql")
 
-    def test_dialect_name(self):
+    def test_dialect_name(self) -> None:
         hook = MsSqlHook()
         assert hook.dialect_name == "mssql"
 
-    def test_dialect(self):
+    def test_dialect(self) -> None:
         hook = MsSqlHook()
         assert isinstance(hook.dialect, MsSqlDialect)
 
-    def test_dialect_is_cached_per_hook(self):
+    def test_dialect_is_cached_per_hook(self) -> None:
         hook = MsSqlHook()
         assert hook.dialect is hook.dialect
 
@@ -378,7 +378,7 @@ class TestMsSqlHook:
     @mock.patch(
         "airflow.providers.microsoft.mssql.hooks.mssql.MsSqlHook.inspector", new_callable=mock.PropertyMock
     )
-    def test_generate_insert_sql_looks_the_columns_up_once_per_hook(self, inspector, get_connection):
+    def test_generate_insert_sql_looks_the_columns_up_once_per_hook(self, inspector, get_connection) -> None:
         get_connection.return_value = Connection(
             conn_type="mssql", host="ip", schema="share", login="u", password="p"
         )
@@ -392,13 +392,13 @@ class TestMsSqlHook:
         assert first == second
         inspector.return_value.get_columns.assert_called_once()
 
-    def test_reserved_words(self):
+    def test_reserved_words(self) -> None:
         hook = MsSqlHook()
         assert hook.reserved_words == sqlalchemy.dialects.mssql.base.RESERVED_WORDS
 
     @pytest.mark.db_test
     @mock.patch("airflow.providers.microsoft.mssql.hooks.mssql.MsSqlHook.get_connection")
-    def test_get_extra(self, get_connection, mssql_connections):
+    def test_get_extra(self, get_connection, mssql_connections) -> None:
         get_connection.return_value = mssql_connections["alt_2"]
 
         hook = MsSqlHook()
@@ -420,7 +420,7 @@ def _mssql_hook(extra: str = "{}", port: int | None = 1433) -> MsSqlHook:
 
 
 class TestMsSqlHookDbapiDriver:
-    def test_default_driver_is_pymssql(self):
+    def test_default_driver_is_pymssql(self) -> None:
         hook = _mssql_hook()
         assert hook.dbapi_driver == "pymssql"
         assert hook.sqlalchemy_scheme == "mssql+pymssql"
@@ -433,7 +433,7 @@ class TestMsSqlHookDbapiDriver:
             '{"DBAPI_Driver": "MSSQL_Python"}',
         ],
     )
-    def test_mssql_python_driver_selection(self, extra):
+    def test_mssql_python_driver_selection(self, extra) -> None:
         hook = _mssql_hook(extra)
         assert hook.dbapi_driver == "mssql_python"
         assert hook.sqlalchemy_scheme == "mssql+mssqlpython"
@@ -449,23 +449,23 @@ class TestMsSqlHookDbapiDriver:
             pytest.param('{"dbapi_driver": {"name": "mssql_python"}}', id="dict"),
         ],
     )
-    def test_unsupported_driver_raises(self, extra):
+    def test_unsupported_driver_raises(self, extra) -> None:
         hook = _mssql_hook(extra)
         with pytest.raises(ValueError, match="Unsupported dbapi_driver"):
             _ = hook.dbapi_driver
 
-    def test_sqlalchemy_scheme_extra_wins_over_driver_default(self):
+    def test_sqlalchemy_scheme_extra_wins_over_driver_default(self) -> None:
         hook = _mssql_hook('{"dbapi_driver": "mssql_python", "sqlalchemy_scheme": "mssql+pyodbc"}')
         assert hook.sqlalchemy_scheme == "mssql+pyodbc"
 
-    def test_get_uri_strips_dbapi_driver(self):
+    def test_get_uri_strips_dbapi_driver(self) -> None:
         hook = _mssql_hook('{"dbapi_driver": "mssql_python", "TrustServerCertificate": "yes"}')
         uri = hook.get_uri()
         assert uri.startswith("mssql+mssqlpython://user:secret@localhost:1433/db")
         assert "dbapi_driver" not in uri
         assert "TrustServerCertificate=yes" in uri
 
-    def test_get_uri_strips_hook_only_extras_for_mssql_python(self):
+    def test_get_uri_strips_hook_only_extras_for_mssql_python(self) -> None:
         hook = _mssql_hook(
             '{"dbapi_driver": "mssql_python", "placeholder": "?", "escape_word_format": "[{}]", '
             '"TrustServerCertificate": "yes"}'
@@ -475,14 +475,14 @@ class TestMsSqlHookDbapiDriver:
         assert "escape_word_format" not in uri
         assert "TrustServerCertificate=yes" in uri
 
-    def test_get_uri_mssql_python_has_no_extra_param_for_non_string_extras(self):
+    def test_get_uri_mssql_python_has_no_extra_param_for_non_string_extras(self) -> None:
         hook = _mssql_hook('{"dbapi_driver": "mssql_python", "TrustServerCertificate": true}')
         uri = hook.get_uri()
         assert "__extra__" not in uri
         assert "dbapi_driver" not in uri
         assert "TrustServerCertificate=True" in uri
 
-    def test_sqlalchemy_url_for_mssql_python(self):
+    def test_sqlalchemy_url_for_mssql_python(self) -> None:
         hook = _mssql_hook(
             '{"dbapi_driver": "mssql_python", "placeholder": "?", '
             '"TrustServerCertificate": true, "Encrypt": ""}'
@@ -498,19 +498,19 @@ class TestMsSqlHookDbapiDriver:
         )
         assert dict(url.query) == {"TrustServerCertificate": "True"}
 
-    def test_sqlalchemy_url_is_not_built_for_pymssql(self):
+    def test_sqlalchemy_url_is_not_built_for_pymssql(self) -> None:
         with pytest.raises(NotImplementedError):
             _ = _mssql_hook().sqlalchemy_url
 
-    def test_mssql_python_placeholder_defaults_to_qmark(self):
+    def test_mssql_python_placeholder_defaults_to_qmark(self) -> None:
         assert _mssql_hook('{"dbapi_driver": "mssql_python"}').placeholder == "?"
 
-    def test_mssql_python_placeholder_extra_override(self):
+    def test_mssql_python_placeholder_extra_override(self) -> None:
         hook = _mssql_hook('{"dbapi_driver": "mssql_python", "placeholder": "%s"}')
         assert hook.placeholder == "%s"
 
     @mock.patch("airflow.providers.microsoft.mssql.hooks.mssql.import_module")
-    def test_get_conn_mssql_python(self, mock_import_module):
+    def test_get_conn_mssql_python(self, mock_import_module) -> None:
         extra = (
             '{"dbapi_driver": "mssql_python", "sqlalchemy_scheme": "mssql+mssqlpython", '
             '"placeholder": "?", "TrustServerCertificate": "yes", "Encrypt": ""}'
@@ -528,7 +528,7 @@ class TestMsSqlHookDbapiDriver:
         assert conn is mock_import_module.return_value.connect.return_value
 
     @mock.patch("airflow.providers.microsoft.mssql.hooks.mssql.import_module")
-    def test_get_conn_mssql_python_without_port(self, mock_import_module):
+    def test_get_conn_mssql_python_without_port(self, mock_import_module) -> None:
         hook = _mssql_hook('{"dbapi_driver": "mssql_python"}', port=None)
         hook.get_conn()
         mock_import_module.return_value.connect.assert_called_once_with(
@@ -542,13 +542,13 @@ class TestMsSqlHookDbapiDriver:
         "airflow.providers.microsoft.mssql.hooks.mssql.import_module",
         side_effect=ImportError("no module"),
     )
-    def test_get_conn_mssql_python_not_installed(self, mock_import_module):
+    def test_get_conn_mssql_python_not_installed(self, mock_import_module) -> None:
         hook = _mssql_hook('{"dbapi_driver": "mssql_python"}')
         with pytest.raises(AirflowOptionalProviderFeatureException, match="mssql-python"):
             hook.get_conn()
 
     @mock.patch("pymssql.connect")
-    def test_get_conn_pymssql_ignores_hook_only_extras(self, mock_connect):
+    def test_get_conn_pymssql_ignores_hook_only_extras(self, mock_connect) -> None:
         hook = _mssql_hook('{"dbapi_driver": "pymssql", "sqlalchemy_scheme": "mssql+pymssql", "timeout": 5}')
         hook.get_conn()
         mock_connect.assert_called_once_with(
@@ -561,7 +561,7 @@ class TestMsSqlHookDbapiDriver:
         )
 
     @pytest.mark.parametrize("autocommit", [True, False])
-    def test_mssql_python_autocommit_uses_property(self, autocommit):
+    def test_mssql_python_autocommit_uses_property(self, autocommit) -> None:
         hook = _mssql_hook('{"dbapi_driver": "mssql_python"}')
         conn = mock.Mock()
         hook.set_autocommit(conn, autocommit)
@@ -585,11 +585,11 @@ class TestMsSqlHookDbapiDriver:
 
     @pytest.mark.parametrize("result", ["dbo", 5, 0, {"a": 1}, [{"a": 1}], [1, 2], (1, "a")])
     @mock.patch("airflow.providers.microsoft.mssql.hooks.mssql.import_module")
-    def test_mssql_python_non_row_results_are_left_alone(self, mock_import_module, result):
+    def test_mssql_python_non_row_results_are_left_alone(self, mock_import_module, result) -> None:
         mock_import_module.return_value.Row = type("Row", (), {})
         hook = _mssql_hook('{"dbapi_driver": "mssql_python"}')
         assert hook._make_common_data_structure(result) == result
 
-    def test_pymssql_rows_are_left_alone(self):
+    def test_pymssql_rows_are_left_alone(self) -> None:
         hook = _mssql_hook()
         assert hook._make_common_data_structure([(1,), (2,)]) == [(1,), (2,)]

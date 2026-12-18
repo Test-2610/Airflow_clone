@@ -77,33 +77,33 @@ ENTRY = {"name": "agent__model.request", "kind": "model", "fingerprint": "fp", "
 
 
 class TestSaveLoad:
-    def test_entry_roundtrips(self, storage):
+    def test_entry_roundtrips(self, storage) -> None:
         assert storage.save_step("k", ENTRY)
 
         assert storage.load_step("k") == ENTRY
 
-    def test_stored_with_never_expire(self, storage, accessor):
+    def test_stored_with_never_expire(self, storage, accessor) -> None:
         """A retry can replay the step however long the retry delay or the retention config."""
         storage.save_step("k", ENTRY)
 
         assert accessor.set_retentions["k"] is NEVER_EXPIRE
 
-    def test_missing_key_is_none(self, storage):
+    def test_missing_key_is_none(self, storage) -> None:
         assert storage.load_step("missing") is None
 
-    def test_a_value_that_is_not_a_journal_entry_is_a_miss(self, storage, accessor):
+    def test_a_value_that_is_not_a_journal_entry_is_a_miss(self, storage, accessor) -> None:
         accessor.store["k"] = "written by user code"
 
         assert storage.load_step("k") is None
 
-    def test_a_write_the_store_rejects_is_skipped_not_raised(self, storage):
+    def test_a_write_the_store_rejects_is_skipped_not_raised(self, storage) -> None:
         """The step already succeeded; a rejected write only loses its replay."""
         assert not storage.save_step("k", {"payload": (1, 2)})
         assert storage.load_step("k") is None
 
 
 class TestDeleteSteps:
-    def test_deletes_only_the_given_keys(self, storage, accessor):
+    def test_deletes_only_the_given_keys(self, storage, accessor) -> None:
         storage.save_step("a", ENTRY)
         accessor.store["user_key"] = "kept"
 
@@ -111,7 +111,7 @@ class TestDeleteSteps:
 
         assert accessor.store == {"user_key": "kept"}
 
-    def test_a_failed_delete_does_not_raise(self, accessor):
+    def test_a_failed_delete_does_not_raise(self, accessor) -> None:
         class FailingDelete(FakeTaskStateStore):
             def delete(self, key):
                 raise RuntimeError("api down")

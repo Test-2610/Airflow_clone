@@ -49,7 +49,7 @@ TEST_FEATURE_VIEW_SYNC_NAME = f"{TEST_FEATURE_VIEW}/featureViewSyncs/sync123"
         "airflow.providers.google.cloud.operators.vertex_ai.feature_store",
     ),
 )
-def test_import_does_not_load_aiplatform_v1beta1(module):
+def test_import_does_not_load_aiplatform_v1beta1(module) -> None:
     code = (
         f"import sys; import {module}; "
         "assert 'google.cloud.aiplatform_v1beta1' not in sys.modules, "
@@ -108,7 +108,7 @@ class TestFeatureStoreHook:
         )
 
     @mock.patch(FEATURE_STORE_STRING.format("FeatureStoreHook.get_feature_online_store_admin_service_client"))
-    def test_get_feature_view_sync(self, mock_client_getter):
+    def test_get_feature_view_sync(self, mock_client_getter) -> None:
         mock_client = mock.MagicMock()
         mock_client_getter.return_value = mock_client
 
@@ -137,7 +137,7 @@ class TestFeatureStoreHook:
         assert result == expected_result
 
     @mock.patch(FEATURE_STORE_STRING.format("FeatureStoreHook.get_feature_online_store_admin_service_client"))
-    def test_sync_feature_view(self, mock_client_getter):
+    def test_sync_feature_view(self, mock_client_getter) -> None:
         mock_client = mock.MagicMock()
         mock_client_getter.return_value = mock_client
 

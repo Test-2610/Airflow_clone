@@ -75,7 +75,7 @@ def _at(seconds: float):
 
 
 class TestMSGraphSensor:
-    def test_execute_with_result_processor_with_old_signature(self):
+    def test_execute_with_result_processor_with_old_signature(self) -> None:
         status = load_json_from_resources(dirname(__file__), "..", "resources", "status.json")
         response = mock_json_response(200, *status)
 
@@ -111,7 +111,7 @@ class TestMSGraphSensor:
             assert events[2].payload["type"] == "builtins.dict"
             assert events[2].payload["response"] == json.dumps(status[1])
 
-    def test_execute_with_result_processor_with_new_signature(self):
+    def test_execute_with_result_processor_with_new_signature(self) -> None:
         status = load_json_from_resources(dirname(__file__), "..", "resources", "status.json")
         response = mock_json_response(200, *status)
 
@@ -143,7 +143,7 @@ class TestMSGraphSensor:
             assert events[2].payload["type"] == "builtins.dict"
             assert events[2].payload["response"] == json.dumps(status[1])
 
-    def test_execute_with_lambda_parameter_and_result_processor_with_new_signature(self):
+    def test_execute_with_lambda_parameter_and_result_processor_with_new_signature(self) -> None:
         status = load_json_from_resources(dirname(__file__), "..", "resources", "status.json")
         response = mock_json_response(200, *status)
 
@@ -175,7 +175,7 @@ class TestMSGraphSensor:
             assert events[2].payload["type"] == "builtins.dict"
             assert events[2].payload["response"] == json.dumps(status[1])
 
-    def test_execute_when_throttled(self):
+    def test_execute_when_throttled(self) -> None:
         response = mock_json_response(429, {"error": {"code": "TooManyRequests"}})
         response.headers = Headers({"Retry-After": "120"})
 
@@ -195,7 +195,7 @@ class TestMSGraphSensor:
         assert exc_info.value.status_code == HTTPStatus.TOO_MANY_REQUESTS
         assert exc_info.value.retry_after == 120
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         sensor = MSGraphSensor(
             task_id="check_workspaces_status",
             conn_id="powerbi",
@@ -205,7 +205,7 @@ class TestMSGraphSensor:
         for template_field in MSGraphSensor.template_fields:
             getattr(sensor, template_field)
 
-    def test_execute_defers_with_timeout_and_started_at(self):
+    def test_execute_defers_with_timeout_and_started_at(self) -> None:
         sensor = _sensor()
 
         with _at(0), pytest.raises(TaskDeferred) as exc:
@@ -217,7 +217,7 @@ class TestMSGraphSensor:
         assert exc.value.timeout == timedelta(seconds=100)
         assert exc.value.kwargs == {"sensor_started_at": T0.timestamp()}
 
-    def test_execute_complete_redefers_with_capped_sleep_and_started_at(self):
+    def test_execute_complete_redefers_with_capped_sleep_and_started_at(self) -> None:
         sensor = _sensor()
 
         with _at(10), pytest.raises(TaskDeferred) as exc:
@@ -230,7 +230,7 @@ class TestMSGraphSensor:
         assert exc.value.kwargs == {"sensor_started_at": T0.timestamp()}
 
     @pytest.mark.parametrize("elapsed", [10, 40, 70])
-    def test_retry_execute_deadline_does_not_slide(self, elapsed):
+    def test_retry_execute_deadline_does_not_slide(self, elapsed) -> None:
         sensor = _sensor()
 
         with _at(elapsed), pytest.raises(TaskDeferred) as exc:
@@ -241,7 +241,7 @@ class TestMSGraphSensor:
         assert exc.value.timeout == timedelta(seconds=100 - elapsed)
         assert exc.value.kwargs == {"sensor_started_at": T0.timestamp()}
 
-    def test_sleep_capped_to_remaining(self):
+    def test_sleep_capped_to_remaining(self) -> None:
         sensor = _sensor()
 
         with _at(90), pytest.raises(TaskDeferred) as exc:
@@ -251,7 +251,7 @@ class TestMSGraphSensor:
         assert exc.value.timeout == timedelta(seconds=40)
 
     @pytest.mark.parametrize("elapsed", [100, 150])
-    def test_past_deadline_raises_sensor_timeout(self, elapsed):
+    def test_past_deadline_raises_sensor_timeout(self, elapsed) -> None:
         sensor = _sensor()
 
         with (
@@ -264,7 +264,7 @@ class TestMSGraphSensor:
         mock_defer.assert_not_called()
 
     @pytest.mark.parametrize("elapsed", [80, 99.7, 100, 150])
-    def test_retry_execute_near_or_past_deadline_polls_once_more(self, elapsed):
+    def test_retry_execute_near_or_past_deadline_polls_once_more(self, elapsed) -> None:
         sensor = _sensor()
 
         with _at(elapsed), pytest.raises(TaskDeferred) as exc:
@@ -275,7 +275,7 @@ class TestMSGraphSensor:
         assert exc.value.timeout == timedelta(seconds=30)
         assert exc.value.kwargs == {"sensor_started_at": T0.timestamp()}
 
-    def test_done_after_deadline_returns_result(self):
+    def test_done_after_deadline_returns_result(self) -> None:
         sensor = _sensor(result_processor=lambda result, **context: result["id"])
 
         with _at(150):
@@ -294,7 +294,7 @@ class TestMSGraphSensor:
             ),
         ],
     )
-    def test_timeout_via_resume_execution(self, flags, expected):
+    def test_timeout_via_resume_execution(self, flags, expected) -> None:
         sensor = _sensor(**flags)
 
         with _at(150), pytest.raises(expected):
@@ -302,7 +302,7 @@ class TestMSGraphSensor:
                 "execute_complete", {"event": NOT_DONE, "sensor_started_at": T0.timestamp()}, {}
             )
 
-    def test_first_poll_from_the_triggerer_counts_from_the_start_of_the_try(self):
+    def test_first_poll_from_the_triggerer_counts_from_the_start_of_the_try(self) -> None:
         sensor = _sensor()
         task_instance = SimpleNamespace(start_date=T0)
 
@@ -316,7 +316,7 @@ class TestMSGraphSensor:
         with _at(150), pytest.raises(AirflowSensorTimeout):
             sensor.execute_complete(context={"ti": task_instance}, event=NOT_DONE)
 
-    def test_missing_started_at_falls_back_to_now(self):
+    def test_missing_started_at_falls_back_to_now(self) -> None:
         sensor = _sensor()
 
         with _at(500), pytest.raises(TaskDeferred) as exc:
@@ -331,7 +331,7 @@ class TestMSGraphSensor:
         assert exc.value.trigger.moment == T0 + timedelta(seconds=530)
         assert exc.value.kwargs == {"sensor_started_at": (T0 + timedelta(seconds=500)).timestamp()}
 
-    def test_future_started_at_clamped(self):
+    def test_future_started_at_clamped(self) -> None:
         sensor = _sensor()
 
         with _at(0), pytest.raises(TaskDeferred) as exc:
@@ -344,7 +344,7 @@ class TestMSGraphSensor:
 
 @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="A task starts from the triggerer from Airflow 3.4")
 class TestMSGraphSensorStartFromTrigger:
-    def test_start_from_trigger_builds_the_trigger_arguments(self):
+    def test_start_from_trigger_builds_the_trigger_arguments(self) -> None:
         sensor = MSGraphSensor(
             task_id="check_workspaces_status",
             conn_id="powerbi",
@@ -379,7 +379,7 @@ class TestMSGraphSensorStartFromTrigger:
             "rendered": False,
         }
 
-    def test_start_from_trigger_defers_the_same_trigger_as_execute(self):
+    def test_start_from_trigger_defers_the_same_trigger_as_execute(self) -> None:
         sensor = MSGraphSensor(
             task_id="check_workspaces_status",
             conn_id="powerbi",
@@ -400,7 +400,7 @@ class TestMSGraphSensorStartFromTrigger:
         assert trigger.serialize() == (trigger_cls, {**trigger_kwargs, "rendered": False})
         assert sensor.start_trigger_args.next_method == deferred.value.method_name
 
-    def test_start_from_trigger_falls_back_to_the_worker(self):
+    def test_start_from_trigger_falls_back_to_the_worker(self) -> None:
         with DAG(dag_id="msgraph_start_from_trigger", schedule=None):
             scan = MSGraphAsyncOperator(task_id="scan", conn_id="powerbi", url="myorg/admin/workspaces")
             sensor = MSGraphSensor(
@@ -414,7 +414,7 @@ class TestMSGraphSensorStartFromTrigger:
         assert sensor.start_from_trigger is False
         assert sensor.start_trigger_args is None
 
-    def test_start_trigger_args_are_not_shared_between_tasks(self):
+    def test_start_trigger_args_are_not_shared_between_tasks(self) -> None:
         first = MSGraphSensor(
             task_id="first", conn_id="powerbi", url="first", timeout=10, start_from_trigger=True
         )
@@ -433,7 +433,7 @@ class TestMSGraphSensorStartFromTrigger:
         assert MSGraphSensor.start_from_trigger is False
         assert MSGraphSensor.start_trigger_args is None
 
-    def test_mapped_task_has_no_start_trigger_args(self):
+    def test_mapped_task_has_no_start_trigger_args(self) -> None:
         with DAG(dag_id="msgraph_start_from_trigger", schedule=None):
             mapped = MSGraphSensor.partial(
                 task_id="check_workspaces_status",
@@ -475,7 +475,7 @@ class TestMSGraphSensorStartFromTrigger:
         assert trigger.classpath == "airflow.providers.microsoft.azure.triggers.msgraph.MSGraphTrigger"
         assert trigger.kwargs == sensor.start_trigger_args.trigger_kwargs
 
-    def test_execute_when_started_from_the_trigger(self):
+    def test_execute_when_started_from_the_trigger(self) -> None:
         status = load_json_from_resources(dirname(__file__), "..", "resources", "status.json")
         response = mock_json_response(200, *status)
 

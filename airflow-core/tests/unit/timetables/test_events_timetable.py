@@ -71,21 +71,21 @@ def restricted_timetable():
     ("start", "end"),
     list(zip(EVENT_DATES, EVENT_DATES)),
 )
-def test_dag_run_info_interval(start: pendulum.DateTime, end: pendulum.DateTime):
+def test_dag_run_info_interval(start: pendulum.DateTime, end: pendulum.DateTime) -> None:
     expected_info = DagRunInfo(
         run_after=end, data_interval=DataInterval(start, end), partition_date=None, partition_key=None
     )
     assert DagRunInfo.interval(start, end) == expected_info
 
 
-def test_manual_with_unrestricted(unrestricted_timetable: Timetable, restriction: TimeRestriction):
+def test_manual_with_unrestricted(unrestricted_timetable: Timetable, restriction: TimeRestriction) -> None:
     """When not using strict event dates, manual runs have run_after as the data interval"""
     manual_run_data_interval = unrestricted_timetable.infer_manual_data_interval(run_after=NON_EVENT_DATE)
     expected_data_interval = DataInterval.exact(NON_EVENT_DATE)
     assert expected_data_interval == manual_run_data_interval
 
 
-def test_manual_with_restricted_middle(restricted_timetable: Timetable, restriction: TimeRestriction):
+def test_manual_with_restricted_middle(restricted_timetable: Timetable, restriction: TimeRestriction) -> None:
     """
     Test that when using strict event dates, manual runs after the first event have the
     most recent event's date as the start interval
@@ -95,7 +95,7 @@ def test_manual_with_restricted_middle(restricted_timetable: Timetable, restrict
     assert expected_data_interval == manual_run_data_interval
 
 
-def test_manual_with_restricted_before(restricted_timetable: Timetable, restriction: TimeRestriction):
+def test_manual_with_restricted_before(restricted_timetable: Timetable, restriction: TimeRestriction) -> None:
     """
     Test that when using strict event dates, manual runs before the first event have the first event's date
     as the start interval
@@ -183,7 +183,7 @@ def test_empty_timetable_manual_run() -> None:
     assert manual_run_data_interval == DataInterval(start=START_DATE, end=START_DATE)
 
 
-def test_serialize(unrestricted_timetable: Timetable):
+def test_serialize(unrestricted_timetable: Timetable) -> None:
     serialized = unrestricted_timetable.serialize()
     assert serialized == {
         "event_dates": [
@@ -200,7 +200,7 @@ def test_serialize(unrestricted_timetable: Timetable):
     }
 
 
-def test_timetable_after_serialization_is_the_same():
+def test_timetable_after_serialization_is_the_same() -> None:
     description = "Example description"
     timetable = EventsTimetable(
         event_dates=EVENT_DATES, restrict_to_events=True, description=description, presorted=True
@@ -215,7 +215,7 @@ def test_timetable_after_serialization_is_the_same():
     assert deserialized.event_dates == EVENT_DATES
 
 
-def test_timetable_without_description_after_serialization_is_the_same():
+def test_timetable_without_description_after_serialization_is_the_same() -> None:
     timetable = EventsTimetable(event_dates=EVENT_DATES, presorted=True)
     summary = timetable.summary
     description = timetable.description
@@ -246,7 +246,7 @@ def test_timetable_without_description_after_serialization_is_the_same():
         pytest.param({"event_dates": []}, "0 events", "No events", id="empty"),
     ],
 )
-def test_sdk_timetable_decodes_to_core_timetable(kwargs, expected_summary, expected_description):
+def test_sdk_timetable_decodes_to_core_timetable(kwargs, expected_summary, expected_description) -> None:
     sdk_timetable = SdkEventsTimetable(**{"event_dates": EVENT_DATES_SORTED, **kwargs})
     timetable = decode_timetable(encode_timetable(sdk_timetable))
     assert isinstance(timetable, EventsTimetable)

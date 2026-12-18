@@ -45,12 +45,12 @@ def sync_function():
     """Sample plain function."""
 
 
-def test_public_exports():
+def test_public_exports() -> None:
     assert set(operators.__all__) == set(EXPECTED_EXPORTS)
 
 
 @pytest.mark.parametrize("name", EXPECTED_EXPORTS)
-def test_all_compat_imports_work(name):
+def test_all_compat_imports_work(name) -> None:
     assert getattr(operators, name) is not None
 
 
@@ -68,7 +68,7 @@ def test_all_compat_imports_work(name):
         ),
     ],
 )
-def test_is_async_callable(func, expected):
+def test_is_async_callable(func, expected) -> None:
     """
     Coroutine functions are detected through any number of ``functools.partial`` wrappers.
 
@@ -80,11 +80,11 @@ def test_is_async_callable(func, expected):
 
 @pytest.mark.skipif(AIRFLOW_V_3_2_PLUS, reason="The BaseAsyncOperator stub only exists on Airflow < 3.2")
 class TestBaseAsyncOperatorStub:
-    def test_is_async(self):
+    def test_is_async(self) -> None:
         operator = operators.BaseAsyncOperator(task_id="test_async")
         assert operator.is_async is True
 
-    def test_execute_raises_runtime_error(self):
+    def test_execute_raises_runtime_error(self) -> None:
         operator = operators.BaseAsyncOperator(task_id="test_async")
         with pytest.raises(RuntimeError, match="Async operators require Airflow 3.2"):
             operator.execute(None)

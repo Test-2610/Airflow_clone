@@ -121,7 +121,7 @@ class TestRBAC:
 
         return tuples
 
-    def test_deployments_no_rbac_no_sa(self):
+    def test_deployments_no_rbac_no_sa(self) -> None:
         k8s_objects = render_chart(
             "test-rbac",
             values={
@@ -167,7 +167,7 @@ class TestRBAC:
         ]
         assert sorted(list_of_kind_names_tuples) == sorted(self._get_object_tuples(sa=False))
 
-    def test_deployments_no_rbac_with_sa(self):
+    def test_deployments_no_rbac_with_sa(self) -> None:
         k8s_objects = render_chart(
             "test-rbac",
             values={
@@ -187,7 +187,7 @@ class TestRBAC:
         real_list_of_kind_names = self._get_object_tuples() + SERVICE_ACCOUNT_NAME_TUPLES
         assert sorted(list_of_kind_names_tuples) == sorted(real_list_of_kind_names)
 
-    def test_deployments_with_rbac_no_sa(self):
+    def test_deployments_with_rbac_no_sa(self) -> None:
         k8s_objects = render_chart(
             "test-rbac",
             values={
@@ -233,7 +233,7 @@ class TestRBAC:
         real_list_of_kind_names = self._get_object_tuples(sa=False) + RBAC_ENABLED_KIND_NAME_TUPLES
         assert sorted(list_of_kind_names_tuples) == sorted(real_list_of_kind_names)
 
-    def test_deployments_with_rbac_with_sa(self):
+    def test_deployments_with_rbac_with_sa(self) -> None:
         k8s_objects = render_chart(
             "test-rbac",
             values={
@@ -255,7 +255,7 @@ class TestRBAC:
         assert sorted(list_of_kind_names_tuples) == sorted(real_list_of_kind_names)
 
     @pytest.mark.parametrize("executor", ["CeleryExecutor", "LocalExecutor"])
-    def test_cleanup_resources_require_kubernetes_executor(self, executor):
+    def test_cleanup_resources_require_kubernetes_executor(self, executor) -> None:
         k8s_objects = render_chart(
             "test-rbac",
             values={
@@ -274,7 +274,7 @@ class TestRBAC:
 
         assert not k8s_objects
 
-    def test_service_account_custom_names(self):
+    def test_service_account_custom_names(self) -> None:
         k8s_objects = render_chart(
             "test-rbac",
             values={
@@ -327,7 +327,7 @@ class TestRBAC:
             [*CUSTOM_SERVICE_ACCOUNT_NAMES, CUSTOM_WORKER_KUBERNETES_NAME]
         )
 
-    def test_service_account_custom_names_in_objects(self):
+    def test_service_account_custom_names_in_objects(self) -> None:
         k8s_objects = render_chart(
             "test-rbac",
             values={
@@ -384,7 +384,7 @@ class TestRBAC:
 
         assert sorted(list_of_sa_names_in_objects) == sorted(CUSTOM_SERVICE_ACCOUNT_NAMES)
 
-    def test_service_account_without_resource(self):
+    def test_service_account_without_resource(self) -> None:
         k8s_objects = render_chart(
             "test-rbac",
             values={

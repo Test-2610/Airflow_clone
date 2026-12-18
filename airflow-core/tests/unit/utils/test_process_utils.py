@@ -60,7 +60,7 @@ print(f"{os.getpid()} {child.pid}", flush=True)
 time.sleep(300)
 """
 
-    def test_reap_process_group(self):
+    def test_reap_process_group(self) -> None:
         """
         Spin up a process that can't be killed by SIGTERM and make sure
         it gets killed anyway.
@@ -91,7 +91,7 @@ time.sleep(300)
 
 @pytest.mark.db_test
 class TestExecuteInSubProcess:
-    def test_should_print_all_messages1(self, caplog):
+    def test_should_print_all_messages1(self, caplog) -> None:
         execute_in_subprocess(["bash", "-c", "echo CAT; echo KITTY;"])
         assert caplog.messages == [
             "Executing cmd: bash -c 'echo CAT; echo KITTY;'",
@@ -100,7 +100,7 @@ class TestExecuteInSubProcess:
             "KITTY",
         ]
 
-    def test_should_print_all_messages_from_cwd(self, caplog, tmp_path):
+    def test_should_print_all_messages_from_cwd(self, caplog, tmp_path) -> None:
         execute_in_subprocess(["bash", "-c", "echo CAT; pwd; echo KITTY;"], cwd=str(tmp_path))
         assert [
             "Executing cmd: bash -c 'echo CAT; pwd; echo KITTY;'",
@@ -110,22 +110,22 @@ class TestExecuteInSubProcess:
             "KITTY",
         ] == caplog.messages
 
-    def test_using_env_works(self, caplog):
+    def test_using_env_works(self, caplog) -> None:
         execute_in_subprocess(["bash", "-c", 'echo "My value is ${VALUE}"'], env=dict(VALUE="1"))
         assert "My value is 1" in caplog.text
 
-    def test_should_raise_exception(self):
+    def test_should_raise_exception(self) -> None:
         with pytest.raises(CalledProcessError):
             process_utils.execute_in_subprocess(["bash", "-c", "exit 1"])
 
-    def test_using_env_as_kwarg_works(self, caplog):
+    def test_using_env_as_kwarg_works(self, caplog) -> None:
         execute_in_subprocess_with_kwargs(["bash", "-c", 'echo "My value is ${VALUE}"'], env=dict(VALUE="1"))
         assert "My value is 1" in caplog.text
 
 
 @pytest.mark.db_test
 class TestKillChildProcessesByPids:
-    def test_should_kill_process(self):
+    def test_should_kill_process(self) -> None:
         process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(300)"])
 
         assert psutil.pid_exists(process.pid)
@@ -134,7 +134,7 @@ class TestKillChildProcessesByPids:
 
         assert not psutil.pid_exists(process.pid)
 
-    def test_should_force_kill_process(self, caplog):
+    def test_should_force_kill_process(self, caplog) -> None:
         process = subprocess.Popen(
             [
                 sys.executable,
@@ -162,7 +162,7 @@ class TestKillChildProcessesByPids:
 
 
 class TestPatchEnviron:
-    def test_should_update_variable_and_restore_state_when_exit(self):
+    def test_should_update_variable_and_restore_state_when_exit(self) -> None:
         with mock.patch.dict("os.environ", {"TEST_NOT_EXISTS": "BEFORE", "TEST_EXISTS": "BEFORE"}):
             del os.environ["TEST_NOT_EXISTS"]
 
@@ -176,7 +176,7 @@ class TestPatchEnviron:
             assert os.environ["TEST_EXISTS"] == "BEFORE"
             assert "TEST_NOT_EXISTS" not in os.environ
 
-    def test_should_restore_state_when_exception(self):
+    def test_should_restore_state_when_exception(self) -> None:
         with mock.patch.dict("os.environ", {"TEST_NOT_EXISTS": "BEFORE", "TEST_EXISTS": "BEFORE"}):
             del os.environ["TEST_NOT_EXISTS"]
 
@@ -194,10 +194,10 @@ class TestPatchEnviron:
 
 
 class TestCheckIfPidfileProcessIsRunning:
-    def test_ok_if_no_file(self):
+    def test_ok_if_no_file(self) -> None:
         check_if_pidfile_process_is_running("some/pid/file", process_name="test")
 
-    def test_remove_if_no_process(self, tmp_path):
+    def test_remove_if_no_process(self, tmp_path) -> None:
         path = tmp_path / "testfile"
         # limit pid as max of int32, otherwise this test could fail on some platform
         path.write_text(f"{2**31 - 1}")
@@ -205,7 +205,7 @@ class TestCheckIfPidfileProcessIsRunning:
         # Assert file is deleted
         assert not path.exists()
 
-    def test_raise_error_if_process_is_running(self, tmp_path):
+    def test_raise_error_if_process_is_running(self, tmp_path) -> None:
         path = tmp_path / "testfile"
         pid = os.getpid()
         path.write_text(f"{pid}")
@@ -215,7 +215,7 @@ class TestCheckIfPidfileProcessIsRunning:
 
 class TestSetNewProcessGroup:
     @mock.patch("os.setpgid")
-    def test_not_session_leader(self, mock_set_pid):
+    def test_not_session_leader(self, mock_set_pid) -> None:
         pid = os.getpid()
         with mock.patch("os.getsid", autospec=True) as mock_get_sid:
             mock_get_sid.return_value = pid + 1
@@ -223,7 +223,7 @@ class TestSetNewProcessGroup:
             assert mock_set_pid.call_count == 1
 
     @mock.patch("os.setpgid")
-    def test_session_leader(self, mock_set_pid):
+    def test_session_leader(self, mock_set_pid) -> None:
         pid = os.getpid()
         with mock.patch("os.getsid", autospec=True) as mock_get_sid:
             mock_get_sid.return_value = pid
@@ -235,33 +235,33 @@ ALL_MP_METHODS = ["fork", "spawn", "forkserver"]
 
 
 class TestResolveMpStartMethod:
-    def test_unset_returns_none(self):
+    def test_unset_returns_none(self) -> None:
         assert process_utils.resolve_mp_start_method("scheduler") is None
 
     @conf_vars({("core", "mp_start_method"): "forkserver"})
-    def test_core_value_used(self):
+    def test_core_value_used(self) -> None:
         assert process_utils.resolve_mp_start_method("scheduler") == "forkserver"
         assert process_utils.resolve_mp_start_method("triggerer") == "forkserver"
 
     @conf_vars({("core", "mp_start_method"): "forkserver", ("scheduler", "mp_start_method"): "fork"})
-    def test_component_overrides_core(self):
+    def test_component_overrides_core(self) -> None:
         assert process_utils.resolve_mp_start_method("scheduler") == "fork"
         assert process_utils.resolve_mp_start_method("triggerer") == "forkserver"
 
     @conf_vars({("core", "mp_start_method"): "   "})
-    def test_blank_returns_none(self):
+    def test_blank_returns_none(self) -> None:
         assert process_utils.resolve_mp_start_method("scheduler") is None
 
 
 class TestSetComponentMpStartMethod:
     @mock.patch("airflow.utils.process_utils.multiprocessing", spec=multiprocessing)
-    def test_noop_when_unset(self, mock_mp):
+    def test_noop_when_unset(self, mock_mp) -> None:
         process_utils.set_component_mp_start_method("scheduler")
         mock_mp.set_start_method.assert_not_called()
 
     @conf_vars({("core", "mp_start_method"): "fork"})
     @mock.patch("airflow.utils.process_utils.multiprocessing", spec=multiprocessing)
-    def test_sets_method_from_core(self, mock_mp):
+    def test_sets_method_from_core(self, mock_mp) -> None:
         mock_mp.get_all_start_methods.return_value = ALL_MP_METHODS
         process_utils.set_component_mp_start_method("scheduler")
         mock_mp.set_start_method.assert_called_once_with("fork", force=True)
@@ -269,14 +269,14 @@ class TestSetComponentMpStartMethod:
 
     @conf_vars({("core", "mp_start_method"): "spawn", ("triggerer", "mp_start_method"): "fork"})
     @mock.patch("airflow.utils.process_utils.multiprocessing", spec=multiprocessing)
-    def test_component_override_applied(self, mock_mp):
+    def test_component_override_applied(self, mock_mp) -> None:
         mock_mp.get_all_start_methods.return_value = ALL_MP_METHODS
         process_utils.set_component_mp_start_method("triggerer")
         mock_mp.set_start_method.assert_called_once_with("fork", force=True)
 
     @conf_vars({("core", "mp_start_method"): "fork"})
     @mock.patch("airflow.utils.process_utils.multiprocessing", spec=multiprocessing)
-    def test_noop_when_method_unavailable(self, mock_mp):
+    def test_noop_when_method_unavailable(self, mock_mp) -> None:
         mock_mp.get_all_start_methods.return_value = ["spawn"]
         process_utils.set_component_mp_start_method("scheduler")
         mock_mp.set_start_method.assert_not_called()
@@ -288,7 +288,7 @@ class TestSetComponentMpStartMethod:
         }
     )
     @mock.patch("airflow.utils.process_utils.multiprocessing", spec=multiprocessing)
-    def test_forkserver_sets_preload(self, mock_mp):
+    def test_forkserver_sets_preload(self, mock_mp) -> None:
         mock_mp.get_all_start_methods.return_value = ALL_MP_METHODS
         process_utils.set_component_mp_start_method("triggerer")
         mock_mp.set_start_method.assert_called_once_with("forkserver", force=True)
@@ -298,7 +298,7 @@ class TestSetComponentMpStartMethod:
 
     @conf_vars({("core", "mp_start_method"): "fork", ("core", "mp_forkserver_preload"): "airflow"})
     @mock.patch("airflow.utils.process_utils.multiprocessing", spec=multiprocessing)
-    def test_preload_ignored_for_non_forkserver(self, mock_mp):
+    def test_preload_ignored_for_non_forkserver(self, mock_mp) -> None:
         mock_mp.get_all_start_methods.return_value = ALL_MP_METHODS
         process_utils.set_component_mp_start_method("scheduler")
         mock_mp.set_forkserver_preload.assert_not_called()
@@ -311,7 +311,7 @@ class TestSetComponentMpStartMethod:
     )
     @pytest.mark.parametrize("exc", [RuntimeError("already set"), ValueError("bad method")])
     @mock.patch("airflow.utils.process_utils.multiprocessing", spec=multiprocessing)
-    def test_set_start_method_failure_is_swallowed(self, mock_mp, exc):
+    def test_set_start_method_failure_is_swallowed(self, mock_mp, exc) -> None:
         mock_mp.get_all_start_methods.return_value = ALL_MP_METHODS
         mock_mp.set_start_method.side_effect = exc
         process_utils.set_component_mp_start_method("scheduler")

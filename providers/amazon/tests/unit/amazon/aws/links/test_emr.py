@@ -46,7 +46,7 @@ if AIRFLOW_V_3_0_PLUS:
 class TestEmrClusterLink(BaseAwsLinksTestCase):
     link_class = EmrClusterLink
 
-    def test_extra_link(self, mock_supervisor_comms):
+    def test_extra_link(self, mock_supervisor_comms) -> None:
         if AIRFLOW_V_3_0_PLUS and mock_supervisor_comms:
             mock_supervisor_comms.send.return_value = XComResult(
                 key=self.link_class.key,
@@ -74,7 +74,7 @@ class TestEmrClusterLink(BaseAwsLinksTestCase):
         pytest.param({"Cluster": {"LogUri": "s3://myLogUri/"}}, "myLogUri/", id="has-log-uri"),
     ],
 )
-def test_get_log_uri(cluster_info, expected_uri):
+def test_get_log_uri(cluster_info, expected_uri) -> None:
     emr_client = MagicMock()
     emr_client.describe_cluster.return_value = cluster_info
     assert get_log_uri(cluster=None, emr_client=emr_client, job_flow_id="test_job_flow_id") == expected_uri
@@ -83,7 +83,7 @@ def test_get_log_uri(cluster_info, expected_uri):
 class TestEmrLogsLink(BaseAwsLinksTestCase):
     link_class = EmrLogsLink
 
-    def test_extra_link(self, mock_supervisor_comms):
+    def test_extra_link(self, mock_supervisor_comms) -> None:
         if AIRFLOW_V_3_0_PLUS and mock_supervisor_comms:
             mock_supervisor_comms.send.return_value = XComResult(
                 key=self.link_class.key,
@@ -112,7 +112,7 @@ class TestEmrLogsLink(BaseAwsLinksTestCase):
             pytest.param({"log_uri": ""}, id="log-uri-empty"),
         ],
     )
-    def test_missing_log_url(self, log_url_extra: dict):
+    def test_missing_log_url(self, log_url_extra: dict) -> None:
         self.assert_extra_link_url(expected_url="", **log_url_extra)
 
 
@@ -125,7 +125,7 @@ def mocked_emr_serverless_hook():
 class TestEmrServerlessLogsLink(BaseAwsLinksTestCase):
     link_class = EmrServerlessLogsLink
 
-    def test_extra_link(self, mocked_emr_serverless_hook, mock_supervisor_comms):
+    def test_extra_link(self, mocked_emr_serverless_hook, mock_supervisor_comms) -> None:
         mocked_client = mocked_emr_serverless_hook.return_value.conn
         mocked_client.get_dashboard_for_job_run.return_value = {"url": "https://example.com/?authToken=1234"}
 
@@ -158,7 +158,7 @@ class TestEmrServerlessLogsLink(BaseAwsLinksTestCase):
 class TestEmrServerlessDashboardLink(BaseAwsLinksTestCase):
     link_class = EmrServerlessDashboardLink
 
-    def test_extra_link(self, mocked_emr_serverless_hook, mock_supervisor_comms):
+    def test_extra_link(self, mocked_emr_serverless_hook, mock_supervisor_comms) -> None:
         mocked_client = mocked_emr_serverless_hook.return_value.conn
         mocked_client.get_dashboard_for_job_run.return_value = {"url": "https://example.com/?authToken=1234"}
 
@@ -218,7 +218,7 @@ def test_get_serverless_dashboard_url_with_client(mocked_emr_serverless_hook, da
     )
 
 
-def test_get_serverless_dashboard_url_with_conn_id(mocked_emr_serverless_hook):
+def test_get_serverless_dashboard_url_with_conn_id(mocked_emr_serverless_hook) -> None:
     mocked_client = mocked_emr_serverless_hook.return_value.conn
     mocked_client.get_dashboard_for_job_run.return_value = {
         "url": "https://example.com/?authToken=some-unique-value"
@@ -238,7 +238,7 @@ def test_get_serverless_dashboard_url_with_conn_id(mocked_emr_serverless_hook):
     )
 
 
-def test_get_serverless_dashboard_url_parameters():
+def test_get_serverless_dashboard_url_parameters() -> None:
     with pytest.raises(
         AirflowException, match="Requires either an AWS connection ID or an EMR Serverless Client"
     ):
@@ -255,7 +255,7 @@ def test_get_serverless_dashboard_url_parameters():
 class TestEmrServerlessS3LogsLink(BaseAwsLinksTestCase):
     link_class = EmrServerlessS3LogsLink
 
-    def test_extra_link(self, mock_supervisor_comms):
+    def test_extra_link(self, mock_supervisor_comms) -> None:
         if AIRFLOW_V_3_0_PLUS and mock_supervisor_comms:
             mock_supervisor_comms.send.return_value = XComResult(
                 key=self.link_class.key,
@@ -283,7 +283,7 @@ class TestEmrServerlessS3LogsLink(BaseAwsLinksTestCase):
 class TestEmrServerlessCloudWatchLogsLink(BaseAwsLinksTestCase):
     link_class = EmrServerlessCloudWatchLogsLink
 
-    def test_extra_link(self, mock_supervisor_comms):
+    def test_extra_link(self, mock_supervisor_comms) -> None:
         if AIRFLOW_V_3_0_PLUS and mock_supervisor_comms:
             mock_supervisor_comms.send.return_value = XComResult(
                 key=self.link_class.key,

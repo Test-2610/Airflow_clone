@@ -220,7 +220,7 @@ def no_op_trigger():
 
 
 class TestCloudSQLNoOperationInProgressTrigger:
-    def test_serialization(self, no_op_trigger, sync_hook_mock):
+    def test_serialization(self, no_op_trigger, sync_hook_mock) -> None:
         classpath, kwargs = no_op_trigger.serialize()
         assert classpath == NO_OP_CLASSPATH
         assert kwargs == {
@@ -233,7 +233,7 @@ class TestCloudSQLNoOperationInProgressTrigger:
         }
 
     @pytest.mark.asyncio
-    async def test_run_success_when_no_operation_in_progress(self, no_op_trigger, sync_hook_mock):
+    async def test_run_success_when_no_operation_in_progress(self, no_op_trigger, sync_hook_mock) -> None:
         sync_hook_mock.list_operations.return_value = [
             {"name": "op1", "status": "DONE", "targetId": INSTANCE},
         ]
@@ -241,7 +241,7 @@ class TestCloudSQLNoOperationInProgressTrigger:
         assert actual == TriggerEvent({"instance": INSTANCE, "status": "success"})
 
     @pytest.mark.asyncio
-    async def test_run_success_when_only_terminal_operations(self, no_op_trigger, sync_hook_mock):
+    async def test_run_success_when_only_terminal_operations(self, no_op_trigger, sync_hook_mock) -> None:
         # Operations in terminal states (DONE) do not block; the trigger keys off the non-terminal set.
         sync_hook_mock.list_operations.return_value = [
             {"name": "op-done", "status": "DONE", "targetId": INSTANCE},
@@ -265,7 +265,7 @@ class TestCloudSQLNoOperationInProgressTrigger:
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("status", [403, 404])
-    async def test_run_fails_fast_on_403_404(self, status, no_op_trigger, sync_hook_mock):
+    async def test_run_fails_fast_on_403_404(self, status, no_op_trigger, sync_hook_mock) -> None:
         sync_hook_mock.list_operations.side_effect = HttpError(
             resp=httplib2.Response({"status": status}), content=b"denied or missing"
         )
@@ -273,7 +273,7 @@ class TestCloudSQLNoOperationInProgressTrigger:
         assert actual.payload["status"] == "failed"
 
     @pytest.mark.asyncio
-    async def test_run_fails_on_generic_exception(self, no_op_trigger, sync_hook_mock):
+    async def test_run_fails_on_generic_exception(self, no_op_trigger, sync_hook_mock) -> None:
         sync_hook_mock.list_operations.side_effect = Exception("boom")
         actual = await no_op_trigger.run().asend(None)
         assert actual == TriggerEvent({"status": "failed", "message": "boom"})

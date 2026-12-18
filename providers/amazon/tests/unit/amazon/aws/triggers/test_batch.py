@@ -25,7 +25,7 @@ from airflow.providers.amazon.aws.triggers.batch import (
 
 
 class TestBatchJobTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         trigger = BatchJobTrigger(
             job_id="test_job_id",
             aws_conn_id="aws_default",
@@ -42,7 +42,7 @@ class TestBatchJobTrigger:
             "region_name": "us-west-2",
         }
 
-    def test_serialization_with_verify_and_botocore_config(self):
+    def test_serialization_with_verify_and_botocore_config(self) -> None:
         trigger = BatchJobTrigger(
             job_id="test_job_id",
             aws_conn_id="aws_default",
@@ -57,7 +57,7 @@ class TestBatchJobTrigger:
         assert kwargs["botocore_config"] == {"connect_timeout": 30}
 
     @patch("airflow.providers.amazon.aws.triggers.batch.BatchClientHook")
-    def test_hook_propagates_verify_and_botocore_config(self, mock_hook_cls):
+    def test_hook_propagates_verify_and_botocore_config(self, mock_hook_cls) -> None:
         trigger = BatchJobTrigger(
             job_id="test_job_id",
             aws_conn_id="test_conn",
@@ -77,7 +77,7 @@ class TestBatchJobTrigger:
 
 
 class TestBatchCreateComputeEnvironmentTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         trigger = BatchCreateComputeEnvironmentTrigger(
             compute_env_arn="arn:aws:batch:us-east-1:123456789012:compute-environment/test",
             aws_conn_id="aws_default",
@@ -94,7 +94,7 @@ class TestBatchCreateComputeEnvironmentTrigger:
             "region_name": "us-east-1",
         }
 
-    def test_serialization_with_verify_and_botocore_config(self):
+    def test_serialization_with_verify_and_botocore_config(self) -> None:
         trigger = BatchCreateComputeEnvironmentTrigger(
             compute_env_arn="arn:aws:batch:us-east-1:123456789012:compute-environment/test",
             aws_conn_id="aws_default",
@@ -107,7 +107,7 @@ class TestBatchCreateComputeEnvironmentTrigger:
         assert kwargs["botocore_config"] == {"connect_timeout": 30}
 
     @patch("airflow.providers.amazon.aws.triggers.batch.BatchClientHook")
-    def test_hook_propagates_verify_and_botocore_config(self, mock_hook_cls):
+    def test_hook_propagates_verify_and_botocore_config(self, mock_hook_cls) -> None:
         trigger = BatchCreateComputeEnvironmentTrigger(
             compute_env_arn="arn:aws:batch:us-east-1:123456789012:compute-environment/test",
             aws_conn_id="test_conn",

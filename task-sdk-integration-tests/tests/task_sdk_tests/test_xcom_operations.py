@@ -37,7 +37,7 @@ from airflow.sdk.execution_time.comms import ErrorResponse, OKResponse, XComCoun
 from task_sdk_tests import console
 
 
-def test_get_xcom(sdk_client, dag_info):
+def test_get_xcom(sdk_client, dag_info) -> None:
     """
     Test getting existing XCom value from `return_tuple_task`.
 
@@ -69,7 +69,7 @@ def test_get_xcom(sdk_client, dag_info):
     console.print("[green]✅ XCom get test passed!")
 
 
-def test_get_xcom_not_found(sdk_client, dag_info):
+def test_get_xcom_not_found(sdk_client, dag_info) -> None:
     """
     Test getting non-existent XCom value.
 
@@ -98,7 +98,7 @@ def test_get_xcom_not_found(sdk_client, dag_info):
     console.print("[green]✅ XCom not-found test passed!")
 
 
-def test_set_xcom(sdk_client, dag_info):
+def test_set_xcom(sdk_client, dag_info) -> None:
     """
     Test setting XCom value and then getting it to ensure set worked.
     """
@@ -143,7 +143,7 @@ def test_set_xcom(sdk_client, dag_info):
     console.print("[green]✅ XCom set and get test passed!")
 
 
-def test_xcom_delete(sdk_client, dag_info):
+def test_xcom_delete(sdk_client, dag_info) -> None:
     """
     Test deleting XCom value.
     """
@@ -194,7 +194,7 @@ def test_xcom_delete(sdk_client, dag_info):
     console.print("[green]✅ XCom delete test passed!")
 
 
-def test_xcom_head_unmapped(sdk_client, dag_info):
+def test_xcom_head_unmapped(sdk_client, dag_info) -> None:
     """
     Test getting count of unmapped XCom values.
 
@@ -221,7 +221,7 @@ def test_xcom_head_unmapped(sdk_client, dag_info):
     console.print("[green]✅ XCom head non-mapped test passed!")
 
 
-def test_xcom_head_mapped(sdk_client, dag_info):
+def test_xcom_head_mapped(sdk_client, dag_info) -> None:
     """
     Test getting count of mapped XCom values.
 
@@ -255,7 +255,7 @@ def test_xcom_head_mapped(sdk_client, dag_info):
         (2, "processed_gamma"),
     ],
 )
-def test_xcom_get_sequence_item(sdk_client, dag_info, offset, expected_value):
+def test_xcom_get_sequence_item(sdk_client, dag_info, offset, expected_value) -> None:
     """
     Test getting XCom sequence item by offset.
 
@@ -282,7 +282,7 @@ def test_xcom_get_sequence_item(sdk_client, dag_info, offset, expected_value):
     console.print(f"[green]✅ XCom get_sequence_item test {offset} passed!")
 
 
-def test_xcom_get_sequence_item_not_found_offset(sdk_client, dag_info):
+def test_xcom_get_sequence_item_not_found_offset(sdk_client, dag_info) -> None:
     """
     Test getting non-existent XCom sequence item due to out-of-range offset.
 
@@ -313,7 +313,7 @@ def test_xcom_get_sequence_item_not_found_offset(sdk_client, dag_info):
     console.print("[green]✅ XCom get_sequence_item_not_found (offset) test passed!")
 
 
-def test_xcom_get_sequence_item_not_found_wrong_key(sdk_client, dag_info):
+def test_xcom_get_sequence_item_not_found_wrong_key(sdk_client, dag_info) -> None:
     """
     Test getting non-existent XCom sequence item due to wrong key.
 
@@ -353,7 +353,7 @@ def test_xcom_get_sequence_item_not_found_wrong_key(sdk_client, dag_info):
     ],
     ids=["full_slice", "slice_1_to_3", "slice_step_2"],
 )
-def test_xcom_get_sequence_slice(sdk_client, dag_info, case_params, expected_values):
+def test_xcom_get_sequence_slice(sdk_client, dag_info, case_params, expected_values) -> None:
     """
     Test getting XCom sequence slice.
 
@@ -386,7 +386,7 @@ def test_xcom_get_sequence_slice(sdk_client, dag_info, case_params, expected_val
     console.print("[green]✅ XCom get_sequence_slice test passed!")
 
 
-def test_xcom_get_sequence_slice_not_found(sdk_client, dag_info):
+def test_xcom_get_sequence_slice_not_found(sdk_client, dag_info) -> None:
     """
     Test getting slice for non-existent XCom key.
 

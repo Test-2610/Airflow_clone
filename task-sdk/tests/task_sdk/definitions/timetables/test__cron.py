@@ -36,28 +36,28 @@ PRESET_CASES = [
 
 
 @pytest.mark.parametrize(("preset", "expected"), PRESET_CASES)
-def test_cron_preset_resolved(preset, expected):
+def test_cron_preset_resolved(preset, expected) -> None:
     cm = CronMixin(expression=preset, timezone=SAMPLE_TZ)
     assert cm.expression == expected
 
 
-def test_cron_preset_validate_does_not_raise():
+def test_cron_preset_validate_does_not_raise() -> None:
     cm = CronMixin(expression="@quarterly", timezone=SAMPLE_TZ)
     cm.validate()
 
 
-def test_invalid_cron_expression_raises():
+def test_invalid_cron_expression_raises() -> None:
     cm = CronMixin(expression="invalid", timezone=SAMPLE_TZ)
     with pytest.raises(AirflowTimetableInvalid):
         cm.validate()
 
 
-def test_valid_cron_expression_does_not_raise():
+def test_valid_cron_expression_does_not_raise() -> None:
     cm = CronMixin(expression="0 0 * * *", timezone=SAMPLE_TZ)
     cm.validate()
 
 
-def test_cron_data_interval_timetable_quarterly_preset():
+def test_cron_data_interval_timetable_quarterly_preset() -> None:
     """Regression test for #66101: CronDataIntervalTimetable must accept @quarterly."""
     timetable = CronDataIntervalTimetable(expression="@quarterly", timezone=SAMPLE_TZ)
     assert timetable.expression == "0 0 1 */3 *"

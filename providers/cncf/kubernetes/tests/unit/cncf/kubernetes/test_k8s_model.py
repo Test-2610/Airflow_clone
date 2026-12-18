@@ -31,10 +31,10 @@ def pod() -> k8s.V1Pod:
 
 class TestAppendToPod:
     @pytest.mark.parametrize("k8s_objects", [None, []], ids=["none", "empty"])
-    def test_no_objects_returns_pod_unchanged(self, pod, k8s_objects):
+    def test_no_objects_returns_pod_unchanged(self, pod, k8s_objects) -> None:
         assert append_to_pod(pod, k8s_objects) is pod
 
-    def test_each_object_receives_previous_result(self, pod):
+    def test_each_object_receives_previous_result(self, pod) -> None:
         intermediate = k8s.V1Pod(metadata=k8s.V1ObjectMeta(name="intermediate"))
         final = k8s.V1Pod(metadata=k8s.V1ObjectMeta(name="final"))
         first = mock.create_autospec(K8SModel, instance=True)

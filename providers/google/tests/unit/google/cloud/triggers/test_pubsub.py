@@ -62,7 +62,7 @@ async def generate_messages(count: int) -> list[ReceivedMessage]:
 
 
 class TestPubsubPullTrigger:
-    def test_async_pubsub_pull_trigger_serialization_should_execute_successfully(self, trigger):
+    def test_async_pubsub_pull_trigger_serialization_should_execute_successfully(self, trigger) -> None:
         """
         Asserts that the PubsubPullTrigger correctly serializes its arguments
         and classpath.
@@ -82,7 +82,7 @@ class TestPubsubPullTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.pubsub.PubSubAsyncHook.pull")
-    async def test_async_pubsub_pull_trigger_passes_return_immediately_false(self, mock_pull):
+    async def test_async_pubsub_pull_trigger_passes_return_immediately_false(self, mock_pull) -> None:
         """Test that return_immediately is passed to the hook."""
         mock_pull.return_value = generate_messages(1)
         trigger = PubsubPullTrigger(
@@ -107,7 +107,7 @@ class TestPubsubPullTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.pubsub.PubSubAsyncHook.pull")
-    async def test_async_pubsub_pull_trigger_return_event(self, mock_pull):
+    async def test_async_pubsub_pull_trigger_return_event(self, mock_pull) -> None:
         mock_pull.return_value = generate_messages(1)
         trigger = PubsubPullTrigger(
             project_id=PROJECT_ID,
@@ -143,7 +143,7 @@ class TestPubsubPullTrigger:
         assert response == expected_event
 
     @mock.patch("airflow.providers.google.cloud.triggers.pubsub.PubSubAsyncHook")
-    def test_hook(self, mock_async_hook):
+    def test_hook(self, mock_async_hook) -> None:
         trigger = PubsubPullTrigger(
             project_id=PROJECT_ID,
             subscription="subscription",
@@ -165,7 +165,7 @@ class TestPubsubPullTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.pubsub.PubSubAsyncHook.pull")
-    async def test_async_pubsub_pull_trigger_exception_during_pull(self, mock_pull):
+    async def test_async_pubsub_pull_trigger_exception_during_pull(self, mock_pull) -> None:
         """Test that exceptions during pull are propagated and not caught."""
         mock_pull.side_effect = GoogleAPICallError("Connection error")
 
@@ -186,7 +186,7 @@ class TestPubsubPullTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.pubsub.PubSubAsyncHook.acknowledge")
     @mock.patch("airflow.providers.google.cloud.hooks.pubsub.PubSubAsyncHook.pull")
-    async def test_async_pubsub_pull_trigger_exception_during_ack(self, mock_pull, mock_acknowledge):
+    async def test_async_pubsub_pull_trigger_exception_during_ack(self, mock_pull, mock_acknowledge) -> None:
         """Test that exceptions during message acknowledgement are propagated."""
         # Return a coroutine that can be awaited
         mock_pull.return_value = generate_messages(1)
@@ -206,7 +206,7 @@ class TestPubsubPullTrigger:
         with pytest.raises(GoogleAPICallError, match="Acknowledgement failed"):
             await trigger.run().asend(None)
 
-    def test_pubsub_pull_trigger_deprecation_warning(self):
+    def test_pubsub_pull_trigger_deprecation_warning(self) -> None:
         test_subscription = "projects/test_project_id/subscriptions/watcher-subscription"
         with pytest.warns(AirflowProviderDeprecationWarning, match="return_immediately") as record:
             trigger = PubsubPullTrigger(
@@ -225,7 +225,7 @@ class TestPubsubPullTrigger:
         assert test_subscription in str(record[0].message)
 
     @pytest.mark.parametrize("return_immediately", [True, False])
-    def test_pubsub_pull_trigger_no_deprecation_warning_when_explicit(self, return_immediately):
+    def test_pubsub_pull_trigger_no_deprecation_warning_when_explicit(self, return_immediately) -> None:
         with warnings.catch_warnings():
             warnings.simplefilter("error", AirflowProviderDeprecationWarning)
             PubsubPullTrigger(

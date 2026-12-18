@@ -54,8 +54,8 @@ class TestEksHooks:
 
 
 class TestShouldRetry:
-    def test_return_true_on_valid_reason(self):
+    def test_return_true_on_valid_reason(self) -> None:
         assert should_retry(EcsOperatorError([{"reason": "RESOURCE:MEMORY"}], "Foo"))
 
-    def test_return_false_on_invalid_reason(self):
+    def test_return_false_on_invalid_reason(self) -> None:
         assert not should_retry(EcsOperatorError([{"reason": "CLUSTER_NOT_FOUND"}], "Foo"))

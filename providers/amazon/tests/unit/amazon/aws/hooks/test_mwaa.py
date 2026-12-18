@@ -42,11 +42,11 @@ class TestMwaaHook:
     def setup_method(self):
         self.hook = MwaaHook()
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.hook.client_type == "mwaa"
 
     @mock_aws
-    def test_get_conn(self):
+    def test_get_conn(self) -> None:
         assert self.hook.conn is not None
 
     @pytest.mark.parametrize(
@@ -56,7 +56,7 @@ class TestMwaaHook:
             pytest.param(BODY, id="non_empty_body"),
         ],
     )
-    def test_invoke_rest_api_success(self, body, mock_conn, example_responses):
+    def test_invoke_rest_api_success(self, body, mock_conn, example_responses) -> None:
         boto_invoke_mock = mock.MagicMock(return_value=example_responses["success"])
         mock_conn.invoke_rest_api = boto_invoke_mock
 
@@ -74,7 +74,7 @@ class TestMwaaHook:
         mock_conn.create_web_login_token.assert_not_called()
         assert retval == {k: v for k, v in example_responses["success"].items() if k != "ResponseMetadata"}
 
-    def test_invoke_rest_api_failure(self, mock_conn, example_responses):
+    def test_invoke_rest_api_failure(self, mock_conn, example_responses) -> None:
         error = ClientError(error_response=example_responses["failure"], operation_name="invoke_rest_api")
         mock_conn.invoke_rest_api = mock.MagicMock(side_effect=error)
         mock_error_log = mock.MagicMock()
@@ -206,7 +206,7 @@ class TestMwaaHook:
         mock_error_log.assert_called_once_with(example_responses["failure"]["RestApiResponse"])
 
     @mock.patch("airflow.providers.amazon.aws.hooks.mwaa.requests.Session")
-    def test_get_session_conn_airflow2(self, mock_create_session, mock_conn):
+    def test_get_session_conn_airflow2(self, mock_create_session, mock_conn) -> None:
         token = "token"
         mock_conn.create_web_login_token.return_value = {"WebServerHostname": HOSTNAME, "WebToken": token}
         login_url = f"https://{HOSTNAME}/aws_mwaa/login"
@@ -227,7 +227,7 @@ class TestMwaaHook:
         assert retval == (mock_session, HOSTNAME, mock_login_response)
 
     @mock.patch("airflow.providers.amazon.aws.hooks.mwaa.requests.Session")
-    def test_get_session_conn_airflow3(self, mock_create_session, mock_conn):
+    def test_get_session_conn_airflow3(self, mock_create_session, mock_conn) -> None:
         token = "token"
         mock_conn.create_web_login_token.return_value = {"WebServerHostname": HOSTNAME, "WebToken": token}
         login_url = f"https://{HOSTNAME}/pluginsv2/aws_mwaa/login"

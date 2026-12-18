@@ -67,7 +67,7 @@ def _build_router(**handlers) -> SidecarRouter:
 
 
 class TestSidecarRouter:
-    def test_registers_each_handler_and_returns_it_unchanged(self):
+    def test_registers_each_handler_and_returns_it_unchanged(self) -> None:
         router = SidecarRouter()
 
         registered = router.handles(_FirstCall)(_first)
@@ -75,7 +75,7 @@ class TestSidecarRouter:
         assert registered is _first
         assert dict(router.handlers) == {_FirstCall: _first}
 
-    def test_refuses_a_second_handler_for_a_call(self):
+    def test_refuses_a_second_handler_for_a_call(self) -> None:
         router = _build_router(first=(_FirstCall, _first))
 
         with pytest.raises(ValueError, match="_FirstCall already has a Python sidecar handler"):
@@ -85,7 +85,7 @@ class TestSidecarRouter:
 
 
 class TestSidecarApp:
-    def test_takes_the_calls_of_every_router(self):
+    def test_takes_the_calls_of_every_router(self) -> None:
         app = SidecarApp.build(
             _build_router(first=(_FirstCall, _first)), _build_router(second=(_SecondCall, _second))
         )
@@ -93,7 +93,7 @@ class TestSidecarApp:
         assert dict(app.handlers) == {_FirstCall: _first, _SecondCall: _second}
         assert app.call_types == (_FirstCall, _SecondCall)
 
-    def test_refuses_a_call_that_two_routers_take(self):
+    def test_refuses_a_call_that_two_routers_take(self) -> None:
         with pytest.raises(ValueError, match="Two Python sidecar jobs take _FirstCall"):
             SidecarApp.build(
                 _build_router(first=(_FirstCall, _first)), _build_router(other=(_FirstCall, _second))
@@ -111,11 +111,11 @@ class TestSidecarApp:
             ),
         ],
     )
-    def test_refuses_a_call_the_sidecar_cannot_tell_apart(self, second, error, match):
+    def test_refuses_a_call_the_sidecar_cannot_tell_apart(self, second, error, match) -> None:
         with pytest.raises(error, match=match):
             SidecarApp.build(_build_router(first=(_FirstCall, _first), second=(second, _second)))
 
-    def test_is_not_changed_by_a_later_registration(self):
+    def test_is_not_changed_by_a_later_registration(self) -> None:
         router = _build_router(first=(_FirstCall, _first))
         app = SidecarApp.build(router)
 
@@ -123,7 +123,7 @@ class TestSidecarApp:
 
         assert app.call_types == (_FirstCall,)
 
-    def test_refuses_a_call_it_does_not_take(self):
+    def test_refuses_a_call_it_does_not_take(self) -> None:
         app = SidecarApp.build(_build_router(first=(_FirstCall, _first)))
 
         app.check_call_type(_FirstCall())

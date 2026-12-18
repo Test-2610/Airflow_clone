@@ -92,18 +92,18 @@ class TestDataFusionHook:
     def mock_endpoint(get_conn_mock):
         return get_conn_mock.return_value.projects.return_value.locations.return_value.instances.return_value
 
-    def test_name(self, hook):
+    def test_name(self, hook) -> None:
         expected = f"projects/{PROJECT_ID}/locations/{LOCATION}/instances/{INSTANCE_NAME}"
         assert hook._name(PROJECT_ID, LOCATION, INSTANCE_NAME) == expected
 
-    def test_parent(self, hook):
+    def test_parent(self, hook) -> None:
         expected = f"projects/{PROJECT_ID}/locations/{LOCATION}"
         assert hook._parent(PROJECT_ID, LOCATION) == expected
 
     @mock.patch(HOOK_STR.format("build"))
     @mock.patch(HOOK_STR.format("DataFusionHook.get_client_options"))
     @mock.patch(HOOK_STR.format("DataFusionHook._authorize"))
-    def test_get_conn(self, mock_authorize, mock_get_client_options, mock_build, hook):
+    def test_get_conn(self, mock_authorize, mock_get_client_options, mock_build, hook) -> None:
         mock_authorize.return_value = "test"
         hook.get_conn()
         mock_build.assert_called_once_with(
@@ -115,7 +115,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook.get_conn"))
-    def test_restart_instance(self, get_conn_mock, hook):
+    def test_restart_instance(self, get_conn_mock, hook) -> None:
         method_mock = self.mock_endpoint(get_conn_mock).restart
         method_mock.return_value.execute.return_value = "value"
         result = hook.restart_instance(instance_name=INSTANCE_NAME, location=LOCATION, project_id=PROJECT_ID)
@@ -124,7 +124,7 @@ class TestDataFusionHook:
         method_mock.assert_called_once_with(name=hook._name(PROJECT_ID, LOCATION, INSTANCE_NAME))
 
     @mock.patch(HOOK_STR.format("DataFusionHook.get_conn"))
-    def test_delete_instance(self, get_conn_mock, hook):
+    def test_delete_instance(self, get_conn_mock, hook) -> None:
         method_mock = self.mock_endpoint(get_conn_mock).delete
         method_mock.return_value.execute.return_value = "value"
         result = hook.delete_instance(instance_name=INSTANCE_NAME, location=LOCATION, project_id=PROJECT_ID)
@@ -133,7 +133,7 @@ class TestDataFusionHook:
         method_mock.assert_called_once_with(name=hook._name(PROJECT_ID, LOCATION, INSTANCE_NAME))
 
     @mock.patch(HOOK_STR.format("DataFusionHook.get_conn"))
-    def test_create_instance(self, get_conn_mock, hook):
+    def test_create_instance(self, get_conn_mock, hook) -> None:
         method_mock = self.mock_endpoint(get_conn_mock).create
         method_mock.return_value.execute.return_value = "value"
         result = hook.create_instance(
@@ -151,7 +151,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook.get_conn"))
-    def test_patch_instance(self, get_conn_mock, hook):
+    def test_patch_instance(self, get_conn_mock, hook) -> None:
         method_mock = self.mock_endpoint(get_conn_mock).patch
         method_mock.return_value.execute.return_value = "value"
         result = hook.patch_instance(
@@ -170,7 +170,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook.get_conn"))
-    def test_get_instance(self, get_conn_mock, hook):
+    def test_get_instance(self, get_conn_mock, hook) -> None:
         method_mock = self.mock_endpoint(get_conn_mock).get
         method_mock.return_value.execute.return_value = "value"
         result = hook.get_instance(instance_name=INSTANCE_NAME, location=LOCATION, project_id=PROJECT_ID)
@@ -179,7 +179,7 @@ class TestDataFusionHook:
         method_mock.assert_called_once_with(name=hook._name(PROJECT_ID, LOCATION, INSTANCE_NAME))
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_get_instance_artifacts(self, mock_request, hook):
+    def test_get_instance_artifacts(self, mock_request, hook) -> None:
         scope = "SYSTEM"
         artifact = {
             "name": "test-artifact",
@@ -198,7 +198,7 @@ class TestDataFusionHook:
 
     @mock.patch("google.auth.transport.requests.Request")
     @mock.patch(HOOK_STR.format("DataFusionHook.get_credentials"))
-    def test_cdap_request(self, get_credentials_mock, mock_request, hook):
+    def test_cdap_request(self, get_credentials_mock, mock_request, hook) -> None:
         url = "test_url"
         headers = {"Content-Type": "application/json"}
         method = "POST"
@@ -219,7 +219,7 @@ class TestDataFusionHook:
         assert result == request.return_value
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_create_pipeline(self, mock_request, hook):
+    def test_create_pipeline(self, mock_request, hook) -> None:
         mock_request.return_value.status = 200
         hook.create_pipeline(pipeline_name=PIPELINE_NAME, pipeline=PIPELINE, instance_url=INSTANCE_URL)
         mock_request.assert_called_once_with(
@@ -229,7 +229,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_create_pipeline_should_fail_if_empty_data_response(self, mock_request, hook):
+    def test_create_pipeline_should_fail_if_empty_data_response(self, mock_request, hook) -> None:
         mock_request.return_value.status = 200
         mock_request.return_value.data = None
         with pytest.raises(
@@ -245,7 +245,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_create_pipeline_should_fail_if_status_not_200(self, mock_request, hook):
+    def test_create_pipeline_should_fail_if_status_not_200(self, mock_request, hook) -> None:
         mock_request.return_value.status = 404
         with pytest.raises(HTTPError, match=r"Creating a pipeline failed with code 404"):
             hook.create_pipeline(pipeline_name=PIPELINE_NAME, pipeline=PIPELINE, instance_url=INSTANCE_URL)
@@ -256,7 +256,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_delete_pipeline(self, mock_request, hook):
+    def test_delete_pipeline(self, mock_request, hook) -> None:
         mock_request.return_value.status = 200
         hook.delete_pipeline(pipeline_name=PIPELINE_NAME, instance_url=INSTANCE_URL)
         mock_request.assert_called_once_with(
@@ -266,7 +266,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_delete_pipeline_should_fail_if_empty_data_response(self, mock_request, hook):
+    def test_delete_pipeline_should_fail_if_empty_data_response(self, mock_request, hook) -> None:
         mock_request.return_value.status = 200
         mock_request.return_value.data = None
         with pytest.raises(
@@ -282,7 +282,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_delete_pipeline_should_fail_if_status_not_200(self, mock_request, hook):
+    def test_delete_pipeline_should_fail_if_status_not_200(self, mock_request, hook) -> None:
         mock_request.return_value.status = 404
         with pytest.raises(HTTPError, match=r"Deleting a pipeline failed with code 404"):
             hook.delete_pipeline(pipeline_name=PIPELINE_NAME, instance_url=INSTANCE_URL)
@@ -293,7 +293,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_delete_pipeline_should_fail_if_status_409(self, mock_request, hook, caplog):
+    def test_delete_pipeline_should_fail_if_status_409(self, mock_request, hook, caplog) -> None:
         caplog.set_level(logging.INFO)
         mock_request.side_effect = [
             MockResponse(status=409, data="Conflict: Resource is still in use."),
@@ -310,7 +310,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_list_pipelines(self, mock_request, hook):
+    def test_list_pipelines(self, mock_request, hook) -> None:
         data = {"data": "test"}
         mock_request.return_value.status = 200
         mock_request.return_value.data = json.dumps(data)
@@ -321,7 +321,7 @@ class TestDataFusionHook:
         assert result == data
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_list_pipelines_should_fail_if_empty_data_response(self, mock_request, hook):
+    def test_list_pipelines_should_fail_if_empty_data_response(self, mock_request, hook) -> None:
         mock_request.return_value.status = 200
         mock_request.return_value.data = None
         with pytest.raises(
@@ -335,7 +335,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_list_pipelines_should_fail_if_status_not_200(self, mock_request, hook):
+    def test_list_pipelines_should_fail_if_status_not_200(self, mock_request, hook) -> None:
         mock_request.return_value.status = 404
         with pytest.raises(HTTPError, match=r"Listing pipelines failed with code 404"):
             hook.list_pipelines(instance_url=INSTANCE_URL)
@@ -344,7 +344,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_start_pipeline(self, mock_request, hook):
+    def test_start_pipeline(self, mock_request, hook) -> None:
         run_id = 1234
         mock_request.return_value = mock.MagicMock(status=200, data=f'[{{"runId":{run_id}}}]')
 
@@ -365,7 +365,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_start_pipeline_when_no_response(self, mock_request, hook):
+    def test_start_pipeline_when_no_response(self, mock_request, hook) -> None:
         mock_request.return_value = None
         body = [
             {
@@ -389,7 +389,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_start_pipeline_stream(self, mock_request, hook):
+    def test_start_pipeline_stream(self, mock_request, hook) -> None:
         run_id = 1234
         mock_request.return_value = mock.MagicMock(status=200, data=f'[{{"runId":{run_id}}}]')
 
@@ -415,7 +415,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_start_pipeline_should_fail_if_empty_data_response(self, mock_request, hook):
+    def test_start_pipeline_should_fail_if_empty_data_response(self, mock_request, hook) -> None:
         mock_request.return_value.status = 200
         mock_request.return_value.data = None
         with pytest.raises(
@@ -441,7 +441,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_start_pipeline_should_fail_if_status_not_200(self, mock_request, hook):
+    def test_start_pipeline_should_fail_if_status_not_200(self, mock_request, hook) -> None:
         mock_request.return_value.status = 404
         with pytest.raises(HTTPError, match=r"Starting a pipeline failed with code 404"):
             hook.start_pipeline(
@@ -462,7 +462,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_stop_pipeline(self, mock_request, hook):
+    def test_stop_pipeline(self, mock_request, hook) -> None:
         mock_request.return_value.status = 200
         hook.stop_pipeline(pipeline_name=PIPELINE_NAME, instance_url=INSTANCE_URL)
         mock_request.assert_called_once_with(
@@ -472,7 +472,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_stop_pipeline_with_run_id(self, mock_request, hook):
+    def test_stop_pipeline_with_run_id(self, mock_request, hook) -> None:
         mock_request.return_value.status = 200
         hook.stop_pipeline(pipeline_name=PIPELINE_NAME, instance_url=INSTANCE_URL, run_id="eaf-2fr-4rf")
         mock_request.assert_called_once_with(
@@ -482,7 +482,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_stop_pipeline_should_fail_if_empty_data_response(self, mock_request, hook):
+    def test_stop_pipeline_should_fail_if_empty_data_response(self, mock_request, hook) -> None:
         mock_request.return_value.status = 200
         mock_request.return_value.data = None
         with pytest.raises(
@@ -498,7 +498,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_stop_pipeline_should_fail_if_empty_data_response_with_run_id(self, mock_request, hook):
+    def test_stop_pipeline_should_fail_if_empty_data_response_with_run_id(self, mock_request, hook) -> None:
         mock_request.return_value.status = 200
         mock_request.return_value.data = None
         with pytest.raises(
@@ -519,7 +519,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_stop_pipeline_should_fail_if_status_not_200(self, mock_request, hook):
+    def test_stop_pipeline_should_fail_if_status_not_200(self, mock_request, hook) -> None:
         mock_request.return_value.status = 404
         with pytest.raises(HTTPError, match=r"Stopping a pipeline failed with code 404"):
             hook.stop_pipeline(pipeline_name=PIPELINE_NAME, instance_url=INSTANCE_URL)
@@ -530,7 +530,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_get_pipeline_workflow(self, mock_request, hook):
+    def test_get_pipeline_workflow(self, mock_request, hook) -> None:
         run_id = 1234
         mock_request.return_value = mock.MagicMock(status=200, data=f'[{{"runId":{run_id}}}]')
         hook.get_pipeline_workflow(
@@ -543,7 +543,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_get_pipeline_workflow_stream(self, mock_request, hook):
+    def test_get_pipeline_workflow_stream(self, mock_request, hook) -> None:
         run_id = 1234
         mock_request.return_value = mock.MagicMock(status=200, data=f'[{{"runId":{run_id}}}]')
         hook.get_pipeline_workflow(
@@ -559,7 +559,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_get_pipeline_workflow_should_fail_if_empty_data_response(self, mock_request, hook):
+    def test_get_pipeline_workflow_should_fail_if_empty_data_response(self, mock_request, hook) -> None:
         mock_request.return_value.status = 200
         mock_request.return_value.data = None
         with pytest.raises(
@@ -577,7 +577,7 @@ class TestDataFusionHook:
         )
 
     @mock.patch(HOOK_STR.format("DataFusionHook._cdap_request"))
-    def test_get_pipeline_workflow_should_fail_if_status_not_200(self, mock_request, hook):
+    def test_get_pipeline_workflow_should_fail_if_status_not_200(self, mock_request, hook) -> None:
         mock_request.return_value.status = 404
         with pytest.raises(HTTPError, match=r"Retrieving a pipeline state failed with code 404"):
             hook.get_pipeline_workflow(
@@ -630,7 +630,7 @@ class TestDataFusionHook:
             ("non existing value", ""),
         ],
     )
-    def test_cdap_program_type(self, pipeline_type, expected_program_type):
+    def test_cdap_program_type(self, pipeline_type, expected_program_type) -> None:
         assert DataFusionHook.cdap_program_type(pipeline_type) == expected_program_type
 
     @pytest.mark.parametrize(
@@ -641,7 +641,7 @@ class TestDataFusionHook:
             ("non existing value", ""),
         ],
     )
-    def test_cdap_program_id(self, pipeline_type, expected_program_id):
+    def test_cdap_program_id(self, pipeline_type, expected_program_id) -> None:
         assert DataFusionHook.cdap_program_id(pipeline_type) == expected_program_id
 
 
@@ -685,7 +685,7 @@ class TestDataFusionHookAsynch:
 
     @pytest.mark.asyncio
     @mock.patch(HOOK_STR.format("DataFusionAsyncHook._get_link"))
-    async def test_async_get_pipeline_should_execute_successfully(self, mocked_link, hook_async):
+    async def test_async_get_pipeline_should_execute_successfully(self, mocked_link, hook_async) -> None:
         await hook_async.get_pipeline(
             instance_url=INSTANCE_URL,
             namespace=NAMESPACE,

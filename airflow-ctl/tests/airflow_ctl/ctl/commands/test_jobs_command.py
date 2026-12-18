@@ -42,7 +42,7 @@ class TestCliJobsCheck:
             (["jobs", "check", "--limit", "1"], 5, "Found one alive job."),
         ],
     )
-    def test_reports_alive_jobs(self, capsys, argv, alive_count, expected_output):
+    def test_reports_alive_jobs(self, capsys, argv, alive_count, expected_output) -> None:
         api_client = mock.MagicMock()
         api_client.jobs.list.return_value = _make_jobs(alive_count)
 
@@ -50,7 +50,7 @@ class TestCliJobsCheck:
 
         assert expected_output in capsys.readouterr().out
 
-    def test_without_job_type_ignores_executor_job_rows(self, capsys):
+    def test_without_job_type_ignores_executor_job_rows(self, capsys) -> None:
         api_client = mock.MagicMock()
         api_client.jobs.list.return_value = SimpleNamespace(
             jobs=[
@@ -86,7 +86,7 @@ class TestCliJobsCheck:
             ),
         ],
     )
-    def test_forwards_filters_to_jobs_list(self, argv, local_hostname, expected_kwargs):
+    def test_forwards_filters_to_jobs_list(self, argv, local_hostname, expected_kwargs) -> None:
         api_client = mock.MagicMock()
         api_client.jobs.list.return_value = _make_jobs(1)
 
@@ -102,7 +102,7 @@ class TestCliJobsCheck:
             (["jobs", "check", "--limit", "100"], 3, r"Found 3 alive jobs. Expected only one."),
         ],
     )
-    def test_exits_when_alive_count_unexpected(self, argv, alive_count, expected_error):
+    def test_exits_when_alive_count_unexpected(self, argv, alive_count, expected_error) -> None:
         api_client = mock.MagicMock()
         api_client.jobs.list.return_value = _make_jobs(alive_count)
 
@@ -123,7 +123,7 @@ class TestCliJobsCheck:
             ),
         ],
     )
-    def test_rejects_invalid_argument_combinations(self, argv, expected_error):
+    def test_rejects_invalid_argument_combinations(self, argv, expected_error) -> None:
         api_client = mock.MagicMock()
 
         with pytest.raises(SystemExit, match=expected_error):

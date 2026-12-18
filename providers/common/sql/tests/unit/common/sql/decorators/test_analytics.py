@@ -30,7 +30,7 @@ DATASOURCE_CONFIGS = [
 
 
 class TestAnalyticsDecoratedOperator:
-    def test_custom_operator_name(self):
+    def test_custom_operator_name(self) -> None:
         assert _AnalyticsDecoratedOperator.custom_operator_name == "@task.analytics"
 
     @patch(
@@ -90,7 +90,7 @@ class TestAnalyticsDecoratedOperator:
             "list-with-non-string",
         ],
     )
-    def test_execute_raises_on_invalid_return_value(self, return_value):
+    def test_execute_raises_on_invalid_return_value(self, return_value) -> None:
         """TypeError when the callable returns an invalid value."""
         op = _AnalyticsDecoratedOperator(
             task_id="test",
@@ -104,7 +104,7 @@ class TestAnalyticsDecoratedOperator:
         "airflow.providers.common.sql.operators.analytics.AnalyticsOperator.execute",
         autospec=True,
     )
-    def test_execute_renders_only_the_returned_queries(self, mock_execute):
+    def test_execute_renders_only_the_returned_queries(self, mock_execute) -> None:
         """Fields rendered before execute() are not rendered again; only the returned value is."""
         op = _AnalyticsDecoratedOperator(
             task_id="test",

@@ -65,19 +65,19 @@ class TestModelCustomizationJobCompleteWaiter(TestBedrockCustomWaitersBase):
             yield mock_getter
 
     @pytest.mark.parametrize("state", BedrockCustomizeModelCompletedSensor.SUCCESS_STATES)
-    def test_model_customization_job_complete(self, state, mock_get_job):
+    def test_model_customization_job_complete(self, state, mock_get_job) -> None:
         mock_get_job.return_value = {"status": state}
 
         BedrockHook().get_waiter(self.WAITER_NAME).wait(jobIdentifier="job_id")
 
     @pytest.mark.parametrize("state", BedrockCustomizeModelCompletedSensor.FAILURE_STATES)
-    def test_model_customization_job_failed(self, state, mock_get_job):
+    def test_model_customization_job_failed(self, state, mock_get_job) -> None:
         mock_get_job.return_value = {"status": state}
 
         with pytest.raises(botocore.exceptions.WaiterError):
             BedrockHook().get_waiter(self.WAITER_NAME).wait(jobIdentifier="job_id")
 
-    def test_model_customization_job_wait(self, mock_get_job):
+    def test_model_customization_job_wait(self, mock_get_job) -> None:
         wait = {"status": "InProgress"}
         success = {"status": "Completed"}
         mock_get_job.side_effect = [wait, wait, success]
@@ -96,19 +96,19 @@ class TestProvisionedModelThroughputCompleteWaiter(TestBedrockCustomWaitersBase)
             yield mock_getter
 
     @pytest.mark.parametrize("state", BedrockProvisionModelThroughputCompletedSensor.SUCCESS_STATES)
-    def test_model_customization_job_complete(self, state, mock_get_job):
+    def test_model_customization_job_complete(self, state, mock_get_job) -> None:
         mock_get_job.return_value = {"status": state}
 
         BedrockHook().get_waiter(self.WAITER_NAME).wait(jobIdentifier="job_id")
 
     @pytest.mark.parametrize("state", BedrockProvisionModelThroughputCompletedSensor.FAILURE_STATES)
-    def test_model_customization_job_failed(self, state, mock_get_job):
+    def test_model_customization_job_failed(self, state, mock_get_job) -> None:
         mock_get_job.return_value = {"status": state}
 
         with pytest.raises(botocore.exceptions.WaiterError):
             BedrockHook().get_waiter(self.WAITER_NAME).wait(jobIdentifier="job_id")
 
-    def test_model_customization_job_wait(self, mock_get_job):
+    def test_model_customization_job_wait(self, mock_get_job) -> None:
         wait = {"status": "Creating"}
         success = {"status": "InService"}
         mock_get_job.side_effect = [wait, wait, success]
@@ -132,19 +132,19 @@ class TestBatchInferenceCompleteWaiter(TestBedrockCustomWaitersBase):
             yield mock_getter
 
     @pytest.mark.parametrize("state", SENSOR.SUCCESS_STATES)
-    def test_batch_inference_complete(self, state, mock_get_job):
+    def test_batch_inference_complete(self, state, mock_get_job) -> None:
         mock_get_job.return_value = {"status": state}
 
         BedrockHook().get_waiter(self.WAITER_NAME).wait(jobIdentifier="job_arn")
 
     @pytest.mark.parametrize("state", SENSOR.FAILURE_STATES)
-    def test_batch_inference_failed(self, state, mock_get_job):
+    def test_batch_inference_failed(self, state, mock_get_job) -> None:
         mock_get_job.return_value = {"status": state}
 
         with pytest.raises(botocore.exceptions.WaiterError):
             BedrockHook().get_waiter(self.WAITER_NAME).wait(jobIdentifier="job_arn")
 
-    def test_batch_inference_wait(self, mock_get_job):
+    def test_batch_inference_wait(self, mock_get_job) -> None:
         wait = {"status": "InProgress"}
         success = {"status": "Completed"}
         mock_get_job.side_effect = [wait, wait, success]
@@ -168,19 +168,19 @@ class TestBatchInferenceScheduledWaiter(TestBedrockCustomWaitersBase):
             yield mock_getter
 
     @pytest.mark.parametrize("state", SENSOR.SUCCESS_STATES)
-    def test_batch_inference_complete(self, state, mock_get_job):
+    def test_batch_inference_complete(self, state, mock_get_job) -> None:
         mock_get_job.return_value = {"status": state}
 
         BedrockHook().get_waiter(self.WAITER_NAME).wait(jobIdentifier="job_arn")
 
     @pytest.mark.parametrize("state", SENSOR.FAILURE_STATES)
-    def test_batch_inference_failed(self, state, mock_get_job):
+    def test_batch_inference_failed(self, state, mock_get_job) -> None:
         mock_get_job.return_value = {"status": state}
 
         with pytest.raises(botocore.exceptions.WaiterError):
             BedrockHook().get_waiter(self.WAITER_NAME).wait(jobIdentifier="job_arn")
 
-    def test_batch_inference_wait(self, mock_get_job):
+    def test_batch_inference_wait(self, mock_get_job) -> None:
         wait = {"status": "Validating"}
         success = {"status": "Scheduled"}
         mock_get_job.side_effect = [wait, wait, success]
@@ -189,7 +189,7 @@ class TestBatchInferenceScheduledWaiter(TestBedrockCustomWaitersBase):
             jobIdentifier="job_arn", WaiterConfig={"Delay": 0.01, "MaxAttempts": 3}
         )
 
-    def test_batch_inference_in_progress(self, mock_get_job):
+    def test_batch_inference_in_progress(self, mock_get_job) -> None:
         mock_get_job.return_value = {"status": "InProgress"}
 
         BedrockHook().get_waiter(self.WAITER_NAME).wait(
@@ -205,7 +205,7 @@ class TestGuardrailReadyWaiter(TestBedrockCustomWaitersBase):
         with mock.patch.object(self.client, "get_guardrail", autospec=True) as mock_getter:
             yield mock_getter
 
-    def test_guardrail_ready(self, mock_get_guardrail):
+    def test_guardrail_ready(self, mock_get_guardrail) -> None:
         mock_get_guardrail.return_value = {"status": "READY"}
 
         BedrockHook().get_waiter(self.WAITER_NAME).wait(
@@ -213,7 +213,7 @@ class TestGuardrailReadyWaiter(TestBedrockCustomWaitersBase):
         )
 
     @pytest.mark.parametrize("state", ["FAILED", "DELETING"])
-    def test_guardrail_failed(self, state, mock_get_guardrail):
+    def test_guardrail_failed(self, state, mock_get_guardrail) -> None:
         mock_get_guardrail.return_value = {"status": state}
 
         with pytest.raises(botocore.exceptions.WaiterError):
@@ -222,7 +222,7 @@ class TestGuardrailReadyWaiter(TestBedrockCustomWaitersBase):
             )
 
     @pytest.mark.parametrize("state", ["CREATING", "UPDATING", "VERSIONING"])
-    def test_guardrail_wait(self, state, mock_get_guardrail):
+    def test_guardrail_wait(self, state, mock_get_guardrail) -> None:
         wait = {"status": state}
         success = {"status": "READY"}
         mock_get_guardrail.side_effect = [wait, wait, success]

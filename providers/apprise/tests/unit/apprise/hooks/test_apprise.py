@@ -40,13 +40,13 @@ class TestAppriseHook:
             '{"path": "http://some_path_that_dont_exist/", "tag": "alert"}',
         ],
     )
-    def test_get_config_from_conn(self, config):
+    def test_get_config_from_conn(self, config) -> None:
         extra = {"config": config}
         conn = Connection(conn_type="apprise", extra=extra)
         hook = AppriseHook()
         assert hook.get_config_from_conn(conn) == (json.loads(config) if isinstance(config, str) else config)
 
-    def test_set_config_from_conn_with_dict(self):
+    def test_set_config_from_conn_with_dict(self) -> None:
         """
         Test set_config_from_conn for dict config
         """
@@ -59,7 +59,7 @@ class TestAppriseHook:
 
         apprise_obj.add.assert_called_once_with("http://some_path_that_dont_exist/", tag="alert")
 
-    def test_set_config_from_conn_with_list(self):
+    def test_set_config_from_conn_with_list(self) -> None:
         """
         Test set_config_from_conn for list of dict config
         """
@@ -86,7 +86,7 @@ class TestAppriseHook:
     @mock.patch(
         "airflow.providers.apprise.hooks.apprise.AppriseHook.get_connection",
     )
-    def test_notify(self, mock_conn):
+    def test_notify(self, mock_conn) -> None:
         mock_conn.return_value = Connection(
             conn_id="apprise",
             extra={
@@ -117,7 +117,7 @@ class TestAppriseHook:
     @mock.patch(
         "airflow.providers.apprise.hooks.apprise.get_async_connection",
     )
-    async def test_async_notify(self, mock_conn):
+    async def test_async_notify(self, mock_conn) -> None:
         mock_conn.return_value = Connection(
             conn_id="apprise",
             extra={

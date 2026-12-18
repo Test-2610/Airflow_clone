@@ -86,7 +86,7 @@ class TestLogin:
             {"username": "", "password": ""},
         ],
     )
-    def test_create_token_empty_user_password(self, test_client, json_body):
+    def test_create_token_empty_user_password(self, test_client, json_body) -> None:
         with pytest.raises(HTTPException) as ex:
             SimpleAuthManagerLogin.create_token(
                 body=LoginBody(username=json_body["username"], password=json_body["password"]),
@@ -104,7 +104,7 @@ class TestLogin:
             {"username": "test", "password": "test"},
         ],
     )
-    def test_create_token_with_all_admins(self, test_client, json_body):
+    def test_create_token_with_all_admins(self, test_client, json_body) -> None:
         with conf_vars({("core", "simple_auth_manager_all_admins"): "True"}):
             result = SimpleAuthManagerLogin.create_token(
                 body=LoginBody(username=json_body["username"], password=json_body["password"]),
@@ -112,18 +112,18 @@ class TestLogin:
             )
             assert result
 
-    def test_create_token_all_admins(self, test_client):
+    def test_create_token_all_admins(self, test_client) -> None:
         with conf_vars({("core", "simple_auth_manager_all_admins"): "True"}):
             result = SimpleAuthManagerLogin.create_token_all_admins()
             assert result
 
-    def test_create_token_all_admins_config_disabled(self, test_client):
+    def test_create_token_all_admins_config_disabled(self, test_client) -> None:
         with pytest.raises(HTTPException) as ex:
             SimpleAuthManagerLogin.create_token_all_admins()
         assert ex.value.status_code == 403
 
     @pytest.mark.db_test
-    def test_create_token_wrong_password_rejected(self, auth_manager):
+    def test_create_token_wrong_password_rejected(self, auth_manager) -> None:
         """Wrong password is rejected via constant-time comparison (CWE-208)."""
         with conf_vars({("core", "simple_auth_manager_users"): f"{TEST_USER_1}:{TEST_ROLE_1}"}):
             auth_manager.init()
@@ -136,7 +136,7 @@ class TestLogin:
             assert "Invalid credentials" in ex.value.detail
 
     @pytest.mark.db_test
-    def test_create_token_unknown_user_rejected(self, auth_manager):
+    def test_create_token_unknown_user_rejected(self, auth_manager) -> None:
         """Unknown username is rejected without leaking timing info (CWE-208)."""
         with conf_vars({("core", "simple_auth_manager_users"): f"{TEST_USER_1}:{TEST_ROLE_1}"}):
             auth_manager.init()

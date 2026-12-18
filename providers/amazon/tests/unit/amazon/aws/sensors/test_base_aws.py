@@ -67,7 +67,7 @@ def fake_conn(monkeypatch):
 
 
 class TestAwsBaseSensor:
-    def test_default_parameters(self):
+    def test_default_parameters(self) -> None:
         op = FakeDynamoDBSensor(task_id="fake_task_id")
         msg = "Attention! Changes in default parameters might produce breaking changes in multiple sensors"
         assert op.aws_conn_id == "aws_default", msg
@@ -75,7 +75,7 @@ class TestAwsBaseSensor:
         assert op.verify is None, msg
         assert op.botocore_config is None, msg
 
-    def test_parameters(self):
+    def test_parameters(self) -> None:
         op = FakeDynamoDBSensor(
             task_id="fake-task-id",
             aws_conn_id=TEST_CONN,
@@ -113,19 +113,19 @@ class TestAwsBaseSensor:
             pytest.param({}, id="default-only"),
         ],
     )
-    def test_execute(self, dag_maker, op_kwargs):
+    def test_execute(self, dag_maker, op_kwargs) -> None:
         with dag_maker("test_aws_base_sensor", serialized=True):
             FakeDynamoDBSensor(task_id="fake-task-id", **op_kwargs, poke_interval=1)
         dag_maker.run_ti("fake-task-id")
 
-    def test_no_aws_hook_class_attr(self):
+    def test_no_aws_hook_class_attr(self) -> None:
         class NoAwsHookClassSensor(AwsBaseSensor): ...
 
         error_match = r"Class attribute 'NoAwsHookClassSensor\.aws_hook_class' should be set"
         with pytest.raises(AttributeError, match=error_match):
             NoAwsHookClassSensor(task_id="fake-task-id")
 
-    def test_aws_hook_class_wrong_hook_type(self):
+    def test_aws_hook_class_wrong_hook_type(self) -> None:
         class WrongHookSensor(AwsBaseSensor):
             aws_hook_class = BaseHook
 
@@ -133,7 +133,7 @@ class TestAwsBaseSensor:
         with pytest.raises(AttributeError, match=error_match):
             WrongHookSensor(task_id="fake-task-id")
 
-    def test_aws_hook_class_class_instance(self):
+    def test_aws_hook_class_class_instance(self) -> None:
         class SoWrongSensor(AwsBaseSensor):
             aws_hook_class = FakeDynamoDbHook()
 

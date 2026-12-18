@@ -421,7 +421,7 @@ class TestRedshiftToS3Transfer:
         assert secret_key in unload_query
         assert_equal_ignore_multiple_spaces(mock_run.call_args.args[0], unload_query)
 
-    def test_lack_of_select_query_and_schema_and_table_raises_error(self):
+    def test_lack_of_select_query_and_schema_and_table_raises_error(self) -> None:
         op = RedshiftToS3Operator(
             s3_bucket="bucket",
             s3_key="key",
@@ -499,7 +499,7 @@ class TestRedshiftToS3Transfer:
         assert_equal_ignore_multiple_spaces(mock_run.call_args.args[0], unload_query)
 
     @pytest.mark.parametrize("param", ["sql", "parameters"])
-    def test_invalid_param_in_redshift_data_api_kwargs(self, param):
+    def test_invalid_param_in_redshift_data_api_kwargs(self, param) -> None:
         """
         Test passing invalid param in RS Data API kwargs raises an error
         """

@@ -200,7 +200,7 @@ async def test_on_kill_requests_stop_without_waiting(
 
 
 class TestTemplateJobStartTrigger:
-    def test_serialize(self, template_job_start_trigger):
+    def test_serialize(self, template_job_start_trigger) -> None:
         actual_data = template_job_start_trigger.serialize()
         expected_data = (
             "airflow.providers.google.cloud.triggers.dataflow.TemplateJobStartTrigger",
@@ -227,7 +227,7 @@ class TestTemplateJobStartTrigger:
             ("cancel_timeout", CANCEL_TIMEOUT),
         ],
     )
-    def test_get_async_hook(self, template_job_start_trigger, attr, expected):
+    def test_get_async_hook(self, template_job_start_trigger, attr, expected) -> None:
         hook = template_job_start_trigger._get_async_hook()
         actual = hook._hook_kwargs.get(attr)
         assert actual is not None
@@ -255,7 +255,7 @@ class TestTemplateJobStartTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.dataflow.DataflowHook", autospec=True)
-    async def test_on_kill_passes_drain_pipeline_to_the_hook(self, mock_hook_class):
+    async def test_on_kill_passes_drain_pipeline_to_the_hook(self, mock_hook_class) -> None:
         trigger = TemplateJobStartTrigger(
             project_id=PROJECT_ID,
             job_id=JOB_ID,
@@ -295,7 +295,7 @@ class TestTemplateJobStartTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.dataflow.DataflowHook", autospec=True)
-    async def test_on_kill_swallows_hook_errors(self, mock_hook_class, template_job_start_trigger):
+    async def test_on_kill_swallows_hook_errors(self, mock_hook_class, template_job_start_trigger) -> None:
         mock_hook_class.return_value.cancel_job.side_effect = RuntimeError("api down")
 
         await template_job_start_trigger.on_kill()
@@ -316,7 +316,7 @@ class TestTemplateJobStartTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.AsyncDataflowHook.get_job_status")
-    async def test_run_loop_return_success_event(self, mock_job_status, template_job_start_trigger):
+    async def test_run_loop_return_success_event(self, mock_job_status, template_job_start_trigger) -> None:
         mock_job_status.return_value = JobState.JOB_STATE_DONE
 
         expected_event = TriggerEvent(
@@ -332,7 +332,7 @@ class TestTemplateJobStartTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.AsyncDataflowHook.get_job_status")
-    async def test_run_loop_return_failed_event(self, mock_job_status, template_job_start_trigger):
+    async def test_run_loop_return_failed_event(self, mock_job_status, template_job_start_trigger) -> None:
         mock_job_status.return_value = JobState.JOB_STATE_FAILED
 
         expected_event = TriggerEvent(
@@ -347,7 +347,7 @@ class TestTemplateJobStartTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.AsyncDataflowHook.get_job_status")
-    async def test_run_loop_return_stopped_event(self, mock_job_status, template_job_start_trigger):
+    async def test_run_loop_return_stopped_event(self, mock_job_status, template_job_start_trigger) -> None:
         mock_job_status.return_value = JobState.JOB_STATE_STOPPED
         expected_event = TriggerEvent(
             {
@@ -419,7 +419,7 @@ class TestTemplateJobStartTrigger:
 
 
 class TestDataflowJobAutoScalingEventTrigger:
-    def test_serialize(self, dataflow_job_autoscaling_event_trigger):
+    def test_serialize(self, dataflow_job_autoscaling_event_trigger) -> None:
         expected_data = (
             "airflow.providers.google.cloud.triggers.dataflow.DataflowJobAutoScalingEventTrigger",
             {
@@ -443,7 +443,7 @@ class TestDataflowJobAutoScalingEventTrigger:
             ("impersonation_chain", IMPERSONATION_CHAIN),
         ],
     )
-    def test_async_hook(self, dataflow_job_autoscaling_event_trigger, attr, expected):
+    def test_async_hook(self, dataflow_job_autoscaling_event_trigger, attr, expected) -> None:
         hook = dataflow_job_autoscaling_event_trigger.async_hook
         actual = hook._hook_kwargs.get(attr)
         assert actual == expected
@@ -559,7 +559,7 @@ class TestDataflowJobAutoScalingEventTrigger:
 class TestDataflowJobMessagesTrigger:
     """Test case for DataflowJobMessagesTrigger"""
 
-    def test_serialize(self, dataflow_job_messages_trigger):
+    def test_serialize(self, dataflow_job_messages_trigger) -> None:
         expected_data = (
             "airflow.providers.google.cloud.triggers.dataflow.DataflowJobMessagesTrigger",
             {
@@ -583,7 +583,7 @@ class TestDataflowJobMessagesTrigger:
             ("impersonation_chain", IMPERSONATION_CHAIN),
         ],
     )
-    def test_async_hook(self, dataflow_job_messages_trigger, attr, expected):
+    def test_async_hook(self, dataflow_job_messages_trigger, attr, expected) -> None:
         hook = dataflow_job_messages_trigger.async_hook
         actual = hook._hook_kwargs.get(attr)
         assert actual == expected
@@ -682,7 +682,7 @@ class TestDataflowJobMessagesTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.AsyncDataflowHook.get_job_status")
-    async def test_run_raises_exception(self, mock_job_status, dataflow_job_messages_trigger):
+    async def test_run_raises_exception(self, mock_job_status, dataflow_job_messages_trigger) -> None:
         """
         Tests the DataflowJobMessagesTrigger does fire if there is an exception.
         """
@@ -695,7 +695,7 @@ class TestDataflowJobMessagesTrigger:
 class TestDataflowJobMetricsTrigger:
     """Test case for DataflowJobMetricsTrigger"""
 
-    def test_serialize(self, dataflow_job_metrics_trigger):
+    def test_serialize(self, dataflow_job_metrics_trigger) -> None:
         expected_data = (
             "airflow.providers.google.cloud.triggers.dataflow.DataflowJobMetricsTrigger",
             {
@@ -719,7 +719,7 @@ class TestDataflowJobMetricsTrigger:
             ("impersonation_chain", IMPERSONATION_CHAIN),
         ],
     )
-    def test_async_hook(self, dataflow_job_metrics_trigger, attr, expected):
+    def test_async_hook(self, dataflow_job_metrics_trigger, attr, expected) -> None:
         hook = dataflow_job_metrics_trigger.async_hook
         actual = hook._hook_kwargs.get(attr)
         assert actual == expected
@@ -812,7 +812,7 @@ class TestDataflowJobMetricsTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.AsyncDataflowHook.get_job_status")
-    async def test_run_raises_exception(self, mock_job_status, dataflow_job_metrics_trigger):
+    async def test_run_raises_exception(self, mock_job_status, dataflow_job_metrics_trigger) -> None:
         """
         Tests the DataflowJobMetrcisTrigger does fire if there is an exception.
         """
@@ -825,7 +825,7 @@ class TestDataflowJobMetricsTrigger:
 class TestDataflowJobStatusTrigger:
     """Test case for DataflowJobStatusTrigger"""
 
-    def test_serialize(self, dataflow_job_status_trigger):
+    def test_serialize(self, dataflow_job_status_trigger) -> None:
         expected_data = (
             "airflow.providers.google.cloud.triggers.dataflow.DataflowJobStatusTrigger",
             {
@@ -849,7 +849,7 @@ class TestDataflowJobStatusTrigger:
             ("impersonation_chain", IMPERSONATION_CHAIN),
         ],
     )
-    def test_async_hook(self, dataflow_job_status_trigger, attr, expected):
+    def test_async_hook(self, dataflow_job_status_trigger, attr, expected) -> None:
         hook = dataflow_job_status_trigger.async_hook
         actual = hook._hook_kwargs.get(attr)
         assert actual == expected
@@ -929,7 +929,7 @@ class TestDataflowJobStatusTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.AsyncDataflowHook.get_job_status")
-    async def test_run_raises_exception(self, mock_job_status, dataflow_job_status_trigger):
+    async def test_run_raises_exception(self, mock_job_status, dataflow_job_status_trigger) -> None:
         """
         Tests the DataflowJobStatusTrigger does fire if there is an exception.
         """
@@ -945,7 +945,7 @@ class TestDataflowJobStatusTrigger:
 
 
 class TestDataflowStartYamlJobTrigger:
-    def test_serialize(self, dataflow_start_yaml_job_trigger):
+    def test_serialize(self, dataflow_start_yaml_job_trigger) -> None:
         actual_data = dataflow_start_yaml_job_trigger.serialize()
         expected_data = (
             "airflow.providers.google.cloud.triggers.dataflow.DataflowStartYamlJobTrigger",
@@ -986,7 +986,7 @@ class TestDataflowStartYamlJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.dataflow.DataflowHook", autospec=True)
-    async def test_on_kill_passes_drain_pipeline_to_the_hook(self, mock_hook_class):
+    async def test_on_kill_passes_drain_pipeline_to_the_hook(self, mock_hook_class) -> None:
         trigger = DataflowStartYamlJobTrigger(
             project_id=PROJECT_ID,
             job_id=JOB_ID,
@@ -1054,7 +1054,7 @@ class TestDataflowStartYamlJobTrigger:
             ("cancel_timeout", CANCEL_TIMEOUT),
         ],
     )
-    def test_get_async_hook(self, dataflow_start_yaml_job_trigger, attr, expected):
+    def test_get_async_hook(self, dataflow_start_yaml_job_trigger, attr, expected) -> None:
         hook = dataflow_start_yaml_job_trigger._get_async_hook()
         actual = hook._hook_kwargs.get(attr)
         assert actual is not None
@@ -1146,7 +1146,7 @@ class TestDataflowStartYamlJobTrigger:
 class TestDataflowJobStateCompleteTrigger:
     """Test case for DataflowJobStatusTrigger"""
 
-    def test_serialize(self, dataflow_job_state_complete_trigger):
+    def test_serialize(self, dataflow_job_state_complete_trigger) -> None:
         expected_data = (
             "airflow.providers.google.cloud.triggers.dataflow.DataflowJobStateCompleteTrigger",
             {
@@ -1170,7 +1170,7 @@ class TestDataflowJobStateCompleteTrigger:
             ("impersonation_chain", IMPERSONATION_CHAIN),
         ],
     )
-    def test_async_hook(self, dataflow_job_state_complete_trigger, attr, expected):
+    def test_async_hook(self, dataflow_job_state_complete_trigger, attr, expected) -> None:
         hook = dataflow_job_state_complete_trigger.async_hook
         actual = hook._hook_kwargs.get(attr)
         assert actual == expected
@@ -1257,7 +1257,7 @@ class TestDataflowJobStateCompleteTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.AsyncDataflowHook.get_job")
-    async def test_run_raises_exception(self, mock_job, dataflow_job_state_complete_trigger):
+    async def test_run_raises_exception(self, mock_job, dataflow_job_state_complete_trigger) -> None:
         """
         Tests the DataflowJobStateCompleteTrigger does trigger error if there is an exception.
         """

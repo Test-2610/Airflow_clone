@@ -21,30 +21,30 @@ import os
 from airflow.providers.amazon.aws.utils.sagemaker_unified_studio import is_local_runner, workflows_env_key
 
 
-def test_is_local_runner_false():
+def test_is_local_runner_false() -> None:
     assert not is_local_runner()
 
 
-def test_is_local_runner_true():
+def test_is_local_runner_true() -> None:
     os.environ[workflows_env_key] = "Local"
     assert is_local_runner()
 
 
-def test_is_local_runner_false_with_env_var():
+def test_is_local_runner_false_with_env_var() -> None:
     os.environ[workflows_env_key] = "False"
     assert not is_local_runner()
 
 
-def test_is_local_runner_false_with_env_var_empty():
+def test_is_local_runner_false_with_env_var_empty() -> None:
     os.environ[workflows_env_key] = ""
     assert not is_local_runner()
 
 
-def test_is_local_runner_false_with_env_var_invalid():
+def test_is_local_runner_false_with_env_var_invalid() -> None:
     os.environ[workflows_env_key] = "random string"
     assert not is_local_runner()
 
 
-def test_is_local_runner_false_with_string_int():
+def test_is_local_runner_false_with_string_int() -> None:
     os.environ[workflows_env_key] = "1"
     assert not is_local_runner()

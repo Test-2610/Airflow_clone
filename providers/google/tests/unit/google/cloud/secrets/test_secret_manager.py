@@ -58,7 +58,7 @@ CLIENT_MODULE_NAME = "airflow.providers.google.cloud._internal_client.secret_man
 class TestCloudSecretManagerBackend:
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(CLIENT_MODULE_NAME + ".SecretManagerServiceClient")
-    def test_default_valid_and_sep(self, mock_client_callable, mock_get_creds):
+    def test_default_valid_and_sep(self, mock_client_callable, mock_get_creds) -> None:
         mock_get_creds.return_value = CREDENTIALS, PROJECT_ID
         mock_client = mock.MagicMock()
         mock_client_callable.return_value = mock_client
@@ -75,7 +75,7 @@ class TestCloudSecretManagerBackend:
             pytest.param(" ", "", id="space only and empty separator"),
         ],
     )
-    def test_raise_exception_with_invalid_prefix_sep(self, prefix, sep):
+    def test_raise_exception_with_invalid_prefix_sep(self, prefix, sep) -> None:
         with pytest.raises(AirflowException):
             CloudSecretManagerBackend(connections_prefix=prefix, sep=sep)
 
@@ -103,7 +103,7 @@ class TestCloudSecretManagerBackend:
     @pytest.mark.parametrize("connections_prefix", ["airflow-connections", "connections", "airflow"])
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(CLIENT_MODULE_NAME + ".SecretManagerServiceClient")
-    def test_get_conn_uri(self, mock_client_callable, mock_get_creds, connections_prefix):
+    def test_get_conn_uri(self, mock_client_callable, mock_get_creds, connections_prefix) -> None:
         mock_get_creds.return_value = CREDENTIALS, PROJECT_ID
         mock_client = mock.MagicMock()
         mock_client_callable.return_value = mock_client
@@ -120,7 +120,7 @@ class TestCloudSecretManagerBackend:
 
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(MODULE_NAME + ".CloudSecretManagerBackend.get_conn_value")
-    def test_get_connection(self, mock_get_value, mock_get_creds):
+    def test_get_connection(self, mock_get_value, mock_get_creds) -> None:
         mock_get_creds.return_value = CREDENTIALS, PROJECT_ID
         mock_get_value.return_value = CONN_URI
         conn = CloudSecretManagerBackend().get_connection(conn_id=CONN_ID)
@@ -128,7 +128,7 @@ class TestCloudSecretManagerBackend:
 
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(CLIENT_MODULE_NAME + ".SecretManagerServiceClient")
-    def test_get_conn_uri_non_existent_key(self, mock_client_callable, mock_get_creds, caplog):
+    def test_get_conn_uri_non_existent_key(self, mock_client_callable, mock_get_creds, caplog) -> None:
         mock_get_creds.return_value = CREDENTIALS, PROJECT_ID
         mock_client = mock.MagicMock()
         mock_client_callable.return_value = mock_client
@@ -148,7 +148,7 @@ class TestCloudSecretManagerBackend:
     @pytest.mark.parametrize("variables_prefix", ["airflow-variables", "variables", "airflow"])
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(CLIENT_MODULE_NAME + ".SecretManagerServiceClient")
-    def test_get_variable(self, mock_client_callable, mock_get_creds, variables_prefix):
+    def test_get_variable(self, mock_client_callable, mock_get_creds, variables_prefix) -> None:
         mock_get_creds.return_value = CREDENTIALS, PROJECT_ID
         mock_client = mock.MagicMock()
         mock_client_callable.return_value = mock_client
@@ -166,7 +166,7 @@ class TestCloudSecretManagerBackend:
     @pytest.mark.parametrize("config_prefix", ["airflow-config", "config", "airflow"])
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(CLIENT_MODULE_NAME + ".SecretManagerServiceClient")
-    def test_get_config(self, mock_client_callable, mock_get_creds, config_prefix):
+    def test_get_config(self, mock_client_callable, mock_get_creds, config_prefix) -> None:
         mock_get_creds.return_value = CREDENTIALS, PROJECT_ID
         mock_client = mock.MagicMock()
         mock_client_callable.return_value = mock_client
@@ -203,7 +203,7 @@ class TestCloudSecretManagerBackend:
 
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(CLIENT_MODULE_NAME + ".SecretManagerServiceClient")
-    def test_get_variable_non_existent_key(self, mock_client_callable, mock_get_creds, caplog):
+    def test_get_variable_non_existent_key(self, mock_client_callable, mock_get_creds, caplog) -> None:
         mock_get_creds.return_value = CREDENTIALS, PROJECT_ID
         mock_client = mock.MagicMock()
         mock_client_callable.return_value = mock_client
@@ -221,7 +221,7 @@ class TestCloudSecretManagerBackend:
 
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(CLIENT_MODULE_NAME + ".SecretManagerServiceClient")
-    def test_connections_prefix_none_value(self, mock_client_callable, mock_get_creds):
+    def test_connections_prefix_none_value(self, mock_client_callable, mock_get_creds) -> None:
         mock_get_creds.return_value = CREDENTIALS, PROJECT_ID
         mock_client = mock.MagicMock()
         mock_client_callable.return_value = mock_client
@@ -238,7 +238,7 @@ class TestCloudSecretManagerBackend:
 
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(CLIENT_MODULE_NAME + ".SecretManagerServiceClient")
-    def test_variables_prefix_none_value(self, mock_client_callable, mock_get_creds):
+    def test_variables_prefix_none_value(self, mock_client_callable, mock_get_creds) -> None:
         mock_get_creds.return_value = CREDENTIALS, PROJECT_ID
         mock_client = mock.MagicMock()
         mock_client_callable.return_value = mock_client
@@ -251,7 +251,7 @@ class TestCloudSecretManagerBackend:
 
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(CLIENT_MODULE_NAME + ".SecretManagerServiceClient")
-    def test_config_prefix_none_value(self, mock_client_callable, mock_get_creds):
+    def test_config_prefix_none_value(self, mock_client_callable, mock_get_creds) -> None:
         mock_get_creds.return_value = CREDENTIALS, PROJECT_ID
         mock_client = mock.MagicMock()
         mock_client_callable.return_value = mock_client
@@ -264,7 +264,7 @@ class TestCloudSecretManagerBackend:
 
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(CLIENT_MODULE_NAME + ".SecretManagerServiceClient")
-    def test_init_raises_when_project_id_not_determined(self, mock_client_callable, mock_get_creds):
+    def test_init_raises_when_project_id_not_determined(self, mock_client_callable, mock_get_creds) -> None:
         mock_get_creds.return_value = CREDENTIALS, ""
         mock_client = mock.MagicMock()
         mock_client_callable.return_value = mock_client
@@ -274,7 +274,7 @@ class TestCloudSecretManagerBackend:
 
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(CLIENT_MODULE_NAME + ".SecretManagerServiceClient")
-    def test_init_succeeds_with_explicit_project_id(self, mock_client_callable, mock_get_creds):
+    def test_init_succeeds_with_explicit_project_id(self, mock_client_callable, mock_get_creds) -> None:
         mock_get_creds.return_value = CREDENTIALS, ""
         mock_client = mock.MagicMock()
         mock_client_callable.return_value = mock_client
@@ -284,7 +284,7 @@ class TestCloudSecretManagerBackend:
 
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(CLIENT_MODULE_NAME + ".SecretManagerServiceClient")
-    def test_lookups_share_one_client(self, mock_client_callable, mock_get_creds):
+    def test_lookups_share_one_client(self, mock_client_callable, mock_get_creds) -> None:
         mock_get_creds.return_value = CREDENTIALS, PROJECT_ID
         mock_client_callable.return_value.access_secret_version.return_value = AccessSecretVersionResponse(
             payload={"data": VAR_VALUE.encode("UTF-8")}
@@ -301,7 +301,7 @@ class TestCloudSecretManagerBackend:
     @mock.patch(MODULE_NAME + ".os.getpid", autospec=True)
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(CLIENT_MODULE_NAME + ".SecretManagerServiceClient")
-    def test_client_is_rebuilt_after_fork(self, mock_client_callable, mock_get_creds, mock_getpid):
+    def test_client_is_rebuilt_after_fork(self, mock_client_callable, mock_get_creds, mock_getpid) -> None:
         mock_get_creds.return_value = CREDENTIALS, PROJECT_ID
         mock_getpid.return_value = 100
 
@@ -334,7 +334,7 @@ class TestCloudSecretManagerBackend:
         mock_client_callable.assert_called_once()
         assert len(service_clients) == 1
 
-    def test_client_lock_is_replaced_in_forked_child(self):
+    def test_client_lock_is_replaced_in_forked_child(self) -> None:
         held_lock = secret_manager._client_lock
         with held_lock:
             secret_manager._reset_client_lock()
@@ -379,7 +379,7 @@ class TestCloudSecretManagerBackendTeamScope:
 
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(MODULE_NAME + "._SecretManagerClient")
-    def test_team_scoped_secret_is_resolved_for_its_own_team(self, mock_client, mock_get_creds):
+    def test_team_scoped_secret_is_resolved_for_its_own_team(self, mock_client, mock_get_creds) -> None:
         mock_get_creds.return_value = CREDENTIALS, PROJECT_ID
         backend, store = self._backend(mock_client)
         store[self._team_name(backend, self.TEAM, CONN_ID)] = CONN_URI
@@ -389,7 +389,7 @@ class TestCloudSecretManagerBackendTeamScope:
     @multi_team_enabled
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(MODULE_NAME + "._SecretManagerClient")
-    def test_team_scoped_secret_is_not_resolved_for_another_team(self, mock_client, mock_get_creds):
+    def test_team_scoped_secret_is_not_resolved_for_another_team(self, mock_client, mock_get_creds) -> None:
         """The whole point: team B must not reach team A's secret by spelling out its name."""
         mock_get_creds.return_value = CREDENTIALS, PROJECT_ID
         backend, store = self._backend(mock_client)
@@ -412,7 +412,7 @@ class TestCloudSecretManagerBackendTeamScope:
     @multi_team_enabled
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(MODULE_NAME + "._SecretManagerClient")
-    def test_team_whose_name_extends_the_callers_is_not_readable(self, mock_client, mock_get_creds):
+    def test_team_whose_name_extends_the_callers_is_not_readable(self, mock_client, mock_get_creds) -> None:
         """A prefix match on the caller's namespace is not proof of ownership."""
         mock_get_creds.return_value = CREDENTIALS, PROJECT_ID
         backend, store = self._backend(mock_client)
@@ -425,7 +425,7 @@ class TestCloudSecretManagerBackendTeamScope:
 
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(MODULE_NAME + "._SecretManagerClient")
-    def test_team_agnostic_secret_is_resolved_for_any_team_scope(self, mock_client, mock_get_creds):
+    def test_team_agnostic_secret_is_resolved_for_any_team_scope(self, mock_client, mock_get_creds) -> None:
         mock_get_creds.return_value = CREDENTIALS, PROJECT_ID
         backend, store = self._backend(mock_client)
         store[backend.build_path(CONNECTIONS_PREFIX, CONN_ID, SEP)] = CONN_URI
@@ -436,7 +436,7 @@ class TestCloudSecretManagerBackendTeamScope:
     @multi_team_enabled
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(MODULE_NAME + "._SecretManagerClient")
-    def test_team_scoped_variable_is_not_resolved_for_another_team(self, mock_client, mock_get_creds):
+    def test_team_scoped_variable_is_not_resolved_for_another_team(self, mock_client, mock_get_creds) -> None:
         """Variables share the lookup, so they must be scoped identically."""
         mock_get_creds.return_value = CREDENTIALS, PROJECT_ID
         backend, store = self._backend(mock_client)
@@ -448,7 +448,7 @@ class TestCloudSecretManagerBackendTeamScope:
 
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(MODULE_NAME + "._SecretManagerClient")
-    def test_team_secret_name_is_built_literally(self, mock_client, mock_get_creds):
+    def test_team_secret_name_is_built_literally(self, mock_client, mock_get_creds) -> None:
         """
         Pin the literal name rather than deriving it from the method under test.
 
@@ -471,7 +471,7 @@ class TestCloudSecretManagerBackendTeamScope:
 
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(MODULE_NAME + "._SecretManagerClient")
-    def test_underscores_cannot_manufacture_a_team_namespace(self, mock_client, mock_get_creds):
+    def test_underscores_cannot_manufacture_a_team_namespace(self, mock_client, mock_get_creds) -> None:
         """
         An id containing ``__`` must not resolve into a team whose name ends with that segment.
 
@@ -491,7 +491,7 @@ class TestCloudSecretManagerBackendTeamScope:
     @multi_team_enabled
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(MODULE_NAME + "._SecretManagerClient")
-    def test_ambiguous_id_is_refused_even_for_its_own_team(self, mock_client, mock_get_creds):
+    def test_ambiguous_id_is_refused_even_for_its_own_team(self, mock_client, mock_get_creds) -> None:
         """
         An id containing the separator is ambiguous in both directions, so it is never resolved.
 
@@ -508,7 +508,7 @@ class TestCloudSecretManagerBackendTeamScope:
     @multi_team_enabled
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(MODULE_NAME + "._SecretManagerClient")
-    def test_refusing_an_ambiguous_id_is_logged(self, mock_client, mock_get_creds, caplog):
+    def test_refusing_an_ambiguous_id_is_logged(self, mock_client, mock_get_creds, caplog) -> None:
         """A silent ``None`` is indistinguishable from a missing secret, so the refusal is logged."""
         mock_get_creds.return_value = CREDENTIALS, PROJECT_ID
         backend, _ = self._backend(mock_client)
@@ -524,7 +524,7 @@ class TestCloudSecretManagerBackendTeamScope:
 
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(MODULE_NAME + "._SecretManagerClient")
-    def test_ambiguous_id_resolves_when_multi_team_is_disabled(self, mock_client, mock_get_creds):
+    def test_ambiguous_id_resolves_when_multi_team_is_disabled(self, mock_client, mock_get_creds) -> None:
         """No team scoped secret can exist without multi-team mode, so there is no ambiguity
         to refuse -- an ordinary id containing the separator must resolve normally."""
         mock_get_creds.return_value = CREDENTIALS, PROJECT_ID
@@ -536,7 +536,7 @@ class TestCloudSecretManagerBackendTeamScope:
 
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
     @mock.patch(MODULE_NAME + "._SecretManagerClient")
-    def test_config_lookup_is_not_team_scoped(self, mock_client, mock_get_creds):
+    def test_config_lookup_is_not_team_scoped(self, mock_client, mock_get_creds) -> None:
         """
         ``get_config`` has no team scope, so the namespace guard must not apply to it.
 

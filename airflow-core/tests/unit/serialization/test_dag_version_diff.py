@@ -163,7 +163,7 @@ def test_diff_v1_task_field_policy_tracks_serializer_schema() -> None:
 
 
 @pytest.mark.parametrize("include_values", [False, True])
-def test_build_diff_names_sensor_reschedule_mode_changes(include_values):
+def test_build_diff_names_sensor_reschedule_mode_changes(include_values) -> None:
     payloads = []
     for mode in ("poke", "reschedule"):
         with DAG("sensor_mode", schedule=None) as dag:
@@ -412,7 +412,7 @@ def _as_legacy_class(params: list) -> list:
         (_as_legacy_class, "pre-SDK Param class identifier"),
     ],
 )
-def test_build_diff_normalizes_equivalent_param_shapes(rewrite, shape, include_values):
+def test_build_diff_normalizes_equivalent_param_shapes(rewrite, shape, include_values) -> None:
     current = _build_params_payload({"x": 1, "y": 2})
     stored = _rewrite_params(current, rewrite)
     hydrated = [
@@ -442,7 +442,7 @@ def test_build_diff_normalizes_equivalent_param_shapes(rewrite, shape, include_v
         "plain_default",
     ],
 )
-def test_diff_normalizes_equivalent_param_contents(include_values, location, shape):
+def test_diff_normalizes_equivalent_param_contents(include_values, location, shape) -> None:
     value = {"nested": [1, {"value": True}]} if shape == "plain_default" else "same"
     schema = {"type": "string"} if shape == "plain_schema" else {}
     current = _build_params_payload({"x": Param(value, schema=schema)})
@@ -488,7 +488,7 @@ def test_build_diff_still_reports_renamed_params() -> None:
 
 
 @pytest.mark.parametrize("include_values", [False, True])
-def test_diff_preserves_param_definition_order(include_values):
+def test_diff_preserves_param_definition_order(include_values) -> None:
     base = _build_params_payload({"first": 1, "second": 2})
     target = _build_params_payload({"second": 2, "first": 1})
     for location in ("dag", "task"):
@@ -538,7 +538,7 @@ def test_diff_preserves_param_value_schema_and_source_changes(include_values, lo
 
 
 @pytest.mark.parametrize("include_values", [False, True])
-def test_diff_preserves_literal_encoding_keys_in_param_defaults(include_values):
+def test_diff_preserves_literal_encoding_keys_in_param_defaults(include_values) -> None:
     base = _build_params_payload({"x": {"nested": {"__type": "dict", "__var": {"value": "same"}}}})
     target = _build_params_payload({"x": {"nested": {"value": "same"}}})
     assert _get_hydrated_params(base, "dag")["x"] != _get_hydrated_params(target, "dag")["x"]
@@ -555,7 +555,7 @@ def test_diff_preserves_literal_encoding_keys_in_param_defaults(include_values):
 @pytest.mark.parametrize("include_values", [False, True])
 @pytest.mark.parametrize("mapped", [False, True])
 @pytest.mark.parametrize("change", ["class", "description"])
-def test_diff_preserves_templated_params(include_values, mapped, change):
+def test_diff_preserves_templated_params(include_values, mapped, change) -> None:
     with DAG("diff_regression", schedule=None, params={"x": "same"}) as dag:
         if mapped:
             BashOperator.partial(task_id="extract").expand(bash_command=["echo hello"])
@@ -642,7 +642,7 @@ def test_build_diff_ignores_task_dates_matching_the_dag(include_values, field, p
 
 @pytest.mark.parametrize("field", ["start_date", "end_date"])
 @pytest.mark.parametrize("include_values", [False, True])
-def test_build_diff_reports_inherited_task_date_changes(field, include_values):
+def test_build_diff_reports_inherited_task_date_changes(field, include_values) -> None:
     payloads = _build_dated_payloads(field, task_date=None)
     # Neither payload stores the task date, but each task still inherits its own Dag's.
     assert not any(field in payload["dag"]["tasks"][0]["__var"] for payload in payloads)
@@ -661,7 +661,7 @@ def test_build_diff_reports_inherited_task_date_changes(field, include_values):
 
 
 @pytest.mark.parametrize("include_values", [False, True])
-def test_build_diff_reports_values_status_from_every_entry_point(include_values):
+def test_build_diff_reports_values_status_from_every_entry_point(include_values) -> None:
     base = _build_payload(tasks=[{"task_id": "extract", "retries": 1}])
     target = _build_payload(tasks=[{"task_id": "extract", "retries": 2}])
     expected = "available" if include_values else "unavailable"
@@ -712,7 +712,7 @@ def test_build_diff_pins_diff_schema_version_and_top_level_keys() -> None:
 
 
 @pytest.mark.parametrize("include_values", [False, True])
-def test_build_diff_marks_values_unavailable_when_comparison_fails(include_values):
+def test_build_diff_marks_values_unavailable_when_comparison_fails(include_values) -> None:
     base = _build_payload(tasks=[])
     target = copy.deepcopy(base)
     target["dag"]["tasks"] = "not a list"
@@ -723,7 +723,7 @@ def test_build_diff_marks_values_unavailable_when_comparison_fails(include_value
     assert result["values"] == {"status": "unavailable"}
 
 
-def test_build_diff_rejects_unsupported_client_defaults_sections(caplog):
+def test_build_diff_rejects_unsupported_client_defaults_sections(caplog) -> None:
     base = _build_payload(tasks=[{"task_id": "extract"}])
     target = copy.deepcopy(base)
     base["client_defaults"] = {"tasks": {}, "dags": {"catchup": True}}
@@ -789,7 +789,7 @@ def test_build_diff_bound_withholds_records_not_public_paths(max_changes):
 
 @pytest.mark.parametrize("max_changes", [2, 3])
 @pytest.mark.parametrize("include_values", [False, True])
-def test_build_diff_excludes_new_group_beyond_change_limit(max_changes, include_values):
+def test_build_diff_excludes_new_group_beyond_change_limit(max_changes, include_values) -> None:
     base = _build_payload(tasks=[{"task_id": name, "retries": 0} for name in ("a", "b", "c")])
     target = _build_payload(
         tasks=[
@@ -817,7 +817,7 @@ def test_build_diff_excludes_new_group_beyond_change_limit(max_changes, include_
 
 @pytest.mark.parametrize("max_changes", [3, 2])
 @pytest.mark.parametrize("repeated_path", [False, True])
-def test_build_diff_truncation_boundary_is_exact_in_both_modes(repeated_path, max_changes):
+def test_build_diff_truncation_boundary_is_exact_in_both_modes(repeated_path, max_changes) -> None:
     """One change over the bound truncates only when it would disclose an unseen path."""
     if repeated_path:
         base_tasks = [{"task_id": name, "owner": "alice"} for name in ("a", "b", "c")]
@@ -850,7 +850,7 @@ def test_build_diff_truncation_boundary_is_exact_in_both_modes(repeated_path, ma
 
 
 @pytest.mark.parametrize("include_values", [False, True])
-def test_build_diff_keeps_operations_separate_when_grouping(include_values):
+def test_build_diff_keeps_operations_separate_when_grouping(include_values) -> None:
     base = _build_payload(
         tasks=[
             {"task_id": "a", "doc_md": "before"},
@@ -889,7 +889,7 @@ def test_build_diff_keeps_operations_separate_when_grouping(include_values):
 
 
 @pytest.mark.parametrize(("max_changes", "valued_truncated"), [(500, True), (1201, False)])
-def test_build_diff_groups_repeated_changes_in_large_dag(max_changes, valued_truncated):
+def test_build_diff_groups_repeated_changes_in_large_dag(max_changes, valued_truncated) -> None:
     payloads = []
     for day, retries in ((1, 0), (2, 1)):
         with DAG("grouped_diff", schedule=None, start_date=datetime(2025, 1, day, tzinfo=UTC)) as dag:
@@ -921,7 +921,7 @@ def test_build_diff_groups_repeated_changes_in_large_dag(max_changes, valued_tru
 
 
 @pytest.mark.parametrize("max_changes", [100, 200])
-def test_build_diff_counts_every_occurrence_at_a_disclosed_path(max_changes):
+def test_build_diff_counts_every_occurrence_at_a_disclosed_path(max_changes) -> None:
     """A Dag-level edit fanning out to every task stays complete and exactly counted."""
     payloads = []
     for owner in ("alice", "bob"):
@@ -969,7 +969,7 @@ def test_build_diff_reports_no_execution_impact_for_a_default_args_owner_edit() 
 
 @pytest.mark.parametrize("include_values", [False, True])
 @pytest.mark.parametrize("operation", ["added", "removed"])
-def test_build_diff_classifies_the_first_default_args_entry_per_key(operation, include_values):
+def test_build_diff_classifies_the_first_default_args_entry_per_key(operation, include_values) -> None:
     """A Dag omits default_args entirely until it has one, so the boundary must not skip per-key."""
     payloads = []
     for default_args in (None, {"owner": "bob"}):
@@ -1007,7 +1007,7 @@ def test_build_diff_reports_nothing_when_neither_version_sets_default_args() -> 
     ("max_changes", "expected_counts", "truncated"),
     [(1, [1], True), (3, [1, 1, 1], True), (5, [1, 1, 4, 1], False), (500, [1, 1, 4, 1], False)],
 )
-def test_build_diff_redacted_records_mirror_authorized_paths(max_changes, expected_counts, truncated):
+def test_build_diff_redacted_records_mirror_authorized_paths(max_changes, expected_counts, truncated) -> None:
     """Redacted records are the authorized paths mapped through the public-path projection."""
     base = _build_payload(
         tasks=[{"task_id": name, "owner": "alice"} for name in ("a", "b", "c", "d")], tags=["old"]
@@ -1090,7 +1090,7 @@ def test_build_diff_redacted_records_mirror_authorized_paths(max_changes, expect
         ("TAGS", ["old"], ["new"], "unknown", "unknown"),
     ],
 )
-def test_build_diff_classifies_dag_fields(include_values, field, before, after, category, impact):
+def test_build_diff_classifies_dag_fields(include_values, field, before, after, category, impact) -> None:
     base = _build_payload(tasks=[])
     target = _build_payload(tasks=[])
     base["dag"][field] = before
@@ -1189,7 +1189,7 @@ def test_build_diff_classifies_task_group_display_fields(include_values, depth, 
 
 @pytest.mark.parametrize("include_values", [False, True])
 @pytest.mark.parametrize("nested", [False, True])
-def test_build_diff_classifies_mapped_group_inputs_as_execution(include_values, nested):
+def test_build_diff_classifies_mapped_group_inputs_as_execution(include_values, nested) -> None:
     @task_group(group_id="secret_inner")
     def mapped_group(command):
         BashOperator(task_id="secret_task", bash_command=command)
@@ -1225,7 +1225,7 @@ def test_build_diff_classifies_mapped_group_inputs_as_execution(include_values, 
 
 
 @pytest.mark.parametrize("include_values", [False, True])
-def test_build_diff_classifies_loop_bound_changes_as_execution(include_values):
+def test_build_diff_classifies_loop_bound_changes_as_execution(include_values) -> None:
     @task_group(group_id="secret_loop")
     def body():
         BashOperator(task_id="secret_task", bash_command="echo hello")
@@ -1256,7 +1256,7 @@ def test_build_diff_classifies_loop_bound_changes_as_execution(include_values):
 
 @pytest.mark.parametrize("operation", ["added", "removed"])
 @pytest.mark.parametrize("include_values", [False, True])
-def test_build_diff_redacts_task_group_membership_changes(operation, include_values):
+def test_build_diff_redacts_task_group_membership_changes(operation, include_values) -> None:
     payloads = []
     for include_group in (False, True):
         with DAG("task_group_diff", schedule=None) as dag:
@@ -1281,7 +1281,7 @@ def test_build_diff_redacts_task_group_membership_changes(operation, include_val
         assert "secret_group" not in json.dumps(result)
 
 
-def test_build_diff_bounds_nested_group_changes():
+def test_build_diff_bounds_nested_group_changes() -> None:
     base, group_ids = _build_task_group_payload(field="tooltip", value="old", depth=2)
     target, _ = _build_task_group_payload(field="tooltip", value="new", depth=2)
     group = target["dag"]["task_group"]
@@ -1297,7 +1297,7 @@ def test_build_diff_bounds_nested_group_changes():
 
 
 @pytest.mark.parametrize("include_values", [False, True])
-def test_build_diff_collapses_unknown_nested_group_fields(include_values):
+def test_build_diff_collapses_unknown_nested_group_fields(include_values) -> None:
     base, group_ids = _build_task_group_payload(field="tooltip", value="same", depth=2)
     target = copy.deepcopy(base)
     for payload, value in ((base, "old"), (target, "new")):
@@ -1338,7 +1338,7 @@ def test_public_group_path_truncates_non_public_group_fields() -> None:
     ) == ("dag", "task_group", "children", "*", "1", "custom_fields")
 
 
-def test_build_diff_reports_known_nested_group_fields_beside_collapsed_ones():
+def test_build_diff_reports_known_nested_group_fields_beside_collapsed_ones() -> None:
     base, group_ids = _build_task_group_payload(field="tooltip", value="old", depth=2)
     target, _ = _build_task_group_payload(field="tooltip", value="new", depth=2)
     for payload, value in ((base, "old"), (target, "new")):
@@ -1572,7 +1572,7 @@ def test_build_diff_reports_dependency_changes() -> None:
 
 
 @pytest.mark.parametrize("include_values", [False, True])
-def test_build_diff_ignores_dependency_label_renames(include_values):
+def test_build_diff_ignores_dependency_label_renames(include_values) -> None:
     payloads = []
     for display_name in ("Before", "After"):
         with DAG("dependency_labels", schedule=None) as dag:
@@ -1606,7 +1606,7 @@ def test_build_diff_ignores_dependency_label_renames(include_values):
 
 
 @pytest.mark.parametrize("include_values", [False, True])
-def test_build_diff_ignores_downstream_id_reordering(include_values):
+def test_build_diff_ignores_downstream_id_reordering(include_values) -> None:
     """
     A reordered id list is the same edges, not a change.
 
@@ -1627,7 +1627,7 @@ def test_build_diff_ignores_downstream_id_reordering(include_values):
 
 
 @pytest.mark.parametrize("include_values", [False, True])
-def test_build_diff_reports_a_changed_downstream_id_set(include_values):
+def test_build_diff_reports_a_changed_downstream_id_set(include_values) -> None:
     payloads = [
         _build_payload(tasks=[{"task_id": "head", "downstream_task_ids": ids}])
         for ids in (["a", "b"], ["b", "c"])
@@ -1644,7 +1644,7 @@ def test_build_diff_reports_a_changed_downstream_id_set(include_values):
 
 
 @pytest.mark.parametrize("include_values", [False, True])
-def test_build_diff_ignores_task_group_id_reordering(include_values):
+def test_build_diff_ignores_task_group_id_reordering(include_values) -> None:
     """A task group's id lists hydrate to sets too, and declare no template fields."""
     payloads = []
     for order in (["g2", "g3"], ["g3", "g2"]):
@@ -1694,7 +1694,7 @@ def test_build_diff_ignores_task_group_id_reordering(include_values):
         ((), False),
     ],
 )
-def test_group_dependency_path_matches_only_a_group_field(path, is_group_field):
+def test_group_dependency_path_matches_only_a_group_field(path, is_group_field) -> None:
     assert dag_version_diff._is_group_dependency_path(path) is is_group_field
 
 
@@ -1747,7 +1747,7 @@ def test_build_diff_reports_a_mapped_group_expand_input_change(include_values):
         ("deadline", "omitted"),
     ],
 )
-def test_build_diff_ignores_fields_a_legacy_producer_left_unset(field, legacy, include_values):
+def test_build_diff_ignores_fields_a_legacy_producer_left_unset(field, legacy, include_values) -> None:
     """
     Neither field has a schema default, so an older producer omits what the current one nulls.
 
@@ -1863,7 +1863,7 @@ def test_build_diff_returns_unavailable_without_a_usable_schema_version(base_dat
 
 @pytest.mark.parametrize("include_values", [False, True])
 @pytest.mark.parametrize("location", ["dag", "task", "provenance"])
-def test_build_diff_discards_changes_when_json_serialization_fails(location, include_values, caplog):
+def test_build_diff_discards_changes_when_json_serialization_fails(location, include_values, caplog) -> None:
     base = _build_payload(tasks=[{"task_id": "extract"}])
     target = copy.deepcopy(base)
     base["dag"]["catchup"] = True
@@ -1950,7 +1950,7 @@ def test_build_diff_discards_changes_on_collection_recursion(
 
 @pytest.mark.parametrize("error_type", [AttributeError, KeyError, RuntimeError, TypeError, ValueError])
 @mock.patch.object(dag_version_diff, "_get_category", autospec=True)
-def test_build_diff_propagates_comparison_bugs(mock_get_category, error_type):
+def test_build_diff_propagates_comparison_bugs(mock_get_category, error_type) -> None:
     mock_get_category.side_effect = error_type("comparison bug")
     base = _build_payload(tasks=[])
     target = copy.deepcopy(base)
@@ -1975,7 +1975,7 @@ def test_build_diff_propagates_comparison_bugs(mock_get_category, error_type):
         (MAX_ALLOWED_CHANGES + 1, f"max_changes must not exceed {MAX_ALLOWED_CHANGES}"),
     ],
 )
-def test_build_diff_rejects_invalid_change_bounds(max_changes, expected_message):
+def test_build_diff_rejects_invalid_change_bounds(max_changes, expected_message) -> None:
     with pytest.raises(ValueError, match=expected_message):
         build_serialized_dag_diff(
             base_data=_build_payload(tasks=[]), target_data=_build_payload(tasks=[]), max_changes=max_changes
@@ -2206,7 +2206,7 @@ def test_build_diff_collapses_arbitrary_mappings_without_values() -> None:
 
 
 @pytest.mark.parametrize("include_values", [False, True])
-def test_build_diff_never_names_a_user_chosen_default_args_key(include_values):
+def test_build_diff_never_names_a_user_chosen_default_args_key(include_values) -> None:
     base = _build_payload(tasks=[])
     target = _build_payload(tasks=[])
     base["dag"]["default_args"] = {"__type": "dict", "__var": {"secret_argument": "old"}}
@@ -2243,7 +2243,7 @@ def test_build_diff_keeps_default_args_conservative_for_a_mixed_edit() -> None:
 
 
 @pytest.mark.parametrize("include_values", [False, True])
-def test_build_diff_collapses_unknown_root_sections(include_values):
+def test_build_diff_collapses_unknown_root_sections(include_values) -> None:
     base = _build_payload(tasks=[])
     target = copy.deepcopy(base)
     base["secret_root_section"] = {"secret-argument": "old-secret"}
@@ -2370,7 +2370,7 @@ def test_build_diff_normalizes_explicit_schema_default_overrides(is_mapped, incl
 
 
 @pytest.mark.parametrize("include_values", [False, True])
-def test_diff_selects_mapping_from_the_raw_operator(include_values):
+def test_diff_selects_mapping_from_the_raw_operator(include_values) -> None:
     with DAG("diff_regression", schedule=None) as dag:
         BashOperator.partial(task_id="extract").expand(bash_command=["first", "second"])
     target = _serialize_dag(dag)
@@ -2655,7 +2655,7 @@ def test_build_diff_normalizes_mapped_timedelta_schema_defaults(field, stores_pa
 
 
 @pytest.mark.parametrize("include_values", [False, True])
-def test_diff_preserves_mapped_resource_types(include_values):
+def test_diff_preserves_mapped_resource_types(include_values) -> None:
     resources = Resources(cpus=1, ram=512, disk=512, gpus=0)
     payloads = []
     for value in (resources, resources.to_dict()):
@@ -2730,7 +2730,7 @@ def test_build_diff_normalizes_mapped_plain_mappings(executor_config, encoded_lo
 
 
 @pytest.mark.parametrize("include_values", [False, True])
-def test_build_diff_preserves_literal_mapping_client_defaults(include_values):
+def test_build_diff_preserves_literal_mapping_client_defaults(include_values) -> None:
     executor_config = {"__type": "dict", "__var": {"queue": "same"}}
     with DAG("example", schedule=None) as dag:
         BashOperator.partial(task_id="extract").expand(bash_command=["echo hello"])
@@ -2763,7 +2763,7 @@ def test_build_diff_preserves_literal_mapping_client_defaults(include_values):
         ("executor_config", {"pod": {"cpu": 1}}, True),
     ],
 )
-def test_build_diff_normalizes_encoded_outer_mapped_fields(field, value, is_template, include_values):
+def test_build_diff_normalizes_encoded_outer_mapped_fields(field, value, is_template, include_values) -> None:
     with DAG("example", schedule=None) as dag:
         BashOperator.partial(task_id="extract").expand(bash_command=["echo hello"])
     base = json.loads(json.dumps(DagSerialization.to_dict(dag)))
@@ -2886,7 +2886,7 @@ def test_build_diff_detects_json_type_change() -> None:
 
 
 @pytest.mark.parametrize("include_values", [False, True])
-def test_diff_preserves_task_template_named_type(include_values):
+def test_diff_preserves_task_template_named_type(include_values) -> None:
     payloads = []
     for value in ("old", "new"):
         with DAG("diff_regression", schedule=None) as dag:
@@ -2920,7 +2920,7 @@ def test_diff_preserves_task_template_named_type(include_values):
 
 @pytest.mark.parametrize("include_values", [False, True])
 @pytest.mark.parametrize("provenance_changed", [False, True])
-def test_diff_ignores_wrapper_types_missing_on_both_sides(include_values, provenance_changed):
+def test_diff_ignores_wrapper_types_missing_on_both_sides(include_values, provenance_changed) -> None:
     base = _build_params_payload({})
     base["dag"]["tasks"][0].pop("__type")
     base["dag"].pop("task_group")
@@ -2949,7 +2949,7 @@ def test_diff_ignores_wrapper_types_missing_on_both_sides(include_values, proven
 
 @pytest.mark.parametrize("include_values", [False, True])
 @pytest.mark.parametrize("operation", ["added", "removed"])
-def test_diff_preserves_one_sided_wrapper_types(include_values, operation):
+def test_diff_preserves_one_sided_wrapper_types(include_values, operation) -> None:
     base = _build_params_payload({})
     base["dag"].pop("task_group")
     target = copy.deepcopy(base)
@@ -3067,7 +3067,7 @@ def test_build_diff_normalizes_valid_v1_payload() -> None:
         ({"task_display_name": "display"}, {"_task_display_name": "display"}, "_task_display_name"),
     ],
 )
-def test_build_diff_matches_legacy_operator_aliases(legacy_fields, current_fields, attribute):
+def test_build_diff_matches_legacy_operator_aliases(legacy_fields, current_fields, attribute) -> None:
     task = {"task_id": "extract", "task_type": "BaseOperator", "_task_module": "airflow.sdk.bases.operator"}
     legacy_task = {**task, **legacy_fields}
     current_task = {**task, **current_fields}
@@ -3085,7 +3085,7 @@ def test_build_diff_matches_legacy_operator_aliases(legacy_fields, current_field
 
 @pytest.mark.parametrize("is_mapped", [False, True])
 @pytest.mark.parametrize(("legacy", "current"), [(True, 2.0), (False, 0.0), (2, 2.0)])
-def test_build_diff_normalizes_retry_backoff(is_mapped, legacy, current):
+def test_build_diff_normalizes_retry_backoff(is_mapped, legacy, current) -> None:
     tasks = []
     for value in (legacy, current):
         task = {"task_id": "extract", "retry_exponential_backoff": value}
@@ -3163,7 +3163,7 @@ def test_build_diff_degrades_only_malformed_retry_backoff(is_mapped, malformed):
 
 
 @pytest.mark.parametrize("is_mapped", [False, True])
-def test_build_diff_reports_effective_retry_backoff_changes(is_mapped):
+def test_build_diff_reports_effective_retry_backoff_changes(is_mapped) -> None:
     task: dict[str, Any] = {"task_id": "extract", "_is_mapped": is_mapped}
     base = _build_payload(tasks=[task])
     target = copy.deepcopy(base)
@@ -3179,7 +3179,7 @@ def test_build_diff_reports_effective_retry_backoff_changes(is_mapped):
     assert result["changes"][0]["after_value"] == 2.0
 
 
-def test_build_diff_preserves_shadowed_mapped_backoff():
+def test_build_diff_preserves_shadowed_mapped_backoff() -> None:
     task = {"task_id": "extract", "_is_mapped": True, "partial_kwargs": {"retry_exponential_backoff": True}}
     base = _build_payload(tasks=[task])
     target = _build_payload(tasks=[task])
@@ -3192,7 +3192,7 @@ def test_build_diff_preserves_shadowed_mapped_backoff():
 
 
 @pytest.mark.parametrize("field", ["python_callable_name", "label"])
-def test_build_diff_retains_definition_metadata(field):
+def test_build_diff_retains_definition_metadata(field) -> None:
     result = build_serialized_dag_diff(
         base_data=_build_payload(tasks=[{"task_id": "extract", field: "old"}]),
         target_data=_build_payload(tasks=[{"task_id": "extract", field: "new"}]),
@@ -3215,7 +3215,7 @@ def test_build_diff_retains_definition_metadata(field):
     ("field", "default"),
     [("fail_fast", False), ("render_template_as_native_obj", False), ("rerun_with_latest_version", None)],
 )
-def test_build_diff_normalizes_dag_defaults(field, default):
+def test_build_diff_normalizes_dag_defaults(field, default) -> None:
     base = _build_payload(tasks=[])
     base["__version"] = 2
     base["dag"][field] = default
@@ -3231,7 +3231,7 @@ def test_build_diff_normalizes_dag_defaults(field, default):
 
 
 @pytest.mark.parametrize("field", sorted(_DAG_CALLBACK_FIELDS))
-def test_build_diff_preserves_dag_callback_presence(field):
+def test_build_diff_preserves_dag_callback_presence(field) -> None:
     base = _build_payload(tasks=[])
     target = _build_payload(tasks=[])
     target["dag"][field] = False
@@ -3251,7 +3251,7 @@ def test_build_diff_preserves_dag_callback_presence(field):
 
 @pytest.mark.parametrize("field", sorted(_DAG_CALLBACK_FIELDS))
 @pytest.mark.parametrize("include_values", [False, True])
-def test_build_diff_normalizes_present_dag_callbacks(field, include_values):
+def test_build_diff_normalizes_present_dag_callbacks(field, include_values) -> None:
     with DAG("example", schedule=None) as dag:
         BashOperator(task_id="extract", bash_command="echo hello")
     base = json.loads(json.dumps(DagSerialization.to_dict(dag)))
@@ -3346,7 +3346,7 @@ class _TemplatedPartialOperator(BaseOperator):
 
 
 @pytest.mark.parametrize("include_values", [False, True])
-def test_build_diff_keeps_partial_kwargs_opaque_across_a_mapping_change(include_values):
+def test_build_diff_keeps_partial_kwargs_opaque_across_a_mapping_change(include_values) -> None:
     """One mapped side is not enough: the unmapped side's keys are still its own input."""
     payloads = []
     for is_mapped, owner in ((False, "first"), (True, "second")):
@@ -3369,7 +3369,7 @@ def test_build_diff_keeps_partial_kwargs_opaque_across_a_mapping_change(include_
 
 
 @pytest.mark.parametrize("include_values", [False, True])
-def test_build_diff_keeps_an_unmapped_templated_partial_kwargs_opaque(include_values):
+def test_build_diff_keeps_an_unmapped_templated_partial_kwargs_opaque(include_values) -> None:
     """
     partial_kwargs is only mapped configuration when the task is actually mapped.
 
@@ -3425,7 +3425,7 @@ def test_build_diff_classifies_a_mapped_task_partial_kwarg_per_field(
     ("field", "shape"),
     [("_can_skip_downstream", "branch"), ("_is_empty", "empty"), ("is_stub", "stub")],
 )
-def test_build_diff_names_operator_flag_fields(field, shape, include_values):
+def test_build_diff_names_operator_flag_fields(field, shape, include_values) -> None:
     base = _build_operator_flag_payload(shape)
     target = _build_operator_flag_payload("python")
     assert field in _get_task(base)
@@ -3447,7 +3447,7 @@ def test_build_diff_names_operator_flag_fields(field, shape, include_values):
 
 @pytest.mark.parametrize("field", ["_arg_bindings", "secret_callback_argument"])
 @pytest.mark.parametrize("is_mapped", [False, True])
-def test_build_diff_redacts_argument_bindings_and_partial_arguments(field, is_mapped):
+def test_build_diff_redacts_argument_bindings_and_partial_arguments(field, is_mapped) -> None:
     tasks = []
     for value in ("old-secret", "new-secret"):
         fields = {field: [{"argument": value}]}
@@ -3476,7 +3476,7 @@ def test_build_diff_redacts_argument_bindings_and_partial_arguments(field, is_ma
 
 
 @pytest.mark.parametrize(("field", "value"), [("tags", "tag"), ("allowed_run_types", "manual")])
-def test_build_diff_normalizes_duplicate_set_entries(field, value):
+def test_build_diff_normalizes_duplicate_set_entries(field, value) -> None:
     with DAG("duplicate_sets") as dag:
         BashOperator(task_id="task", bash_command="echo hello")
     base = DagSerialization.to_dict(dag)
@@ -3497,7 +3497,7 @@ def test_build_diff_normalizes_duplicate_set_entries(field, value):
 @pytest.mark.parametrize("include_values", [False, True])
 @pytest.mark.parametrize("single_task", [False, True])
 @mock.patch.object(dag_version_diff, "_is_json_equal", wraps=dag_version_diff._is_json_equal, spec=True)
-def test_build_diff_stops_comparing_after_truncation(compare, include_values, single_task):
+def test_build_diff_stops_comparing_after_truncation(compare, include_values, single_task) -> None:
     if single_task:
         base_tasks = [{"task_id": "task", "doc_md": "old", "owner": "old", "queue": "old"}]
         target_tasks = [{"task_id": "task", "doc_md": "first", "owner": "second", "queue": "unvisited"}]
@@ -3542,7 +3542,7 @@ def test_build_diff_reports_a_real_deep_payload_as_canonicalization_failure(incl
     assert result["unavailable_reason"] == "serialized_dag_canonicalization_failed"
 
 
-def test_build_diff_canonicalization_failure_logs_why(caplog):
+def test_build_diff_canonicalization_failure_logs_why(caplog) -> None:
     payload = _build_payload(tasks=[])
     payload["client_defaults"] = {"dags": {"catchup": True}}
 

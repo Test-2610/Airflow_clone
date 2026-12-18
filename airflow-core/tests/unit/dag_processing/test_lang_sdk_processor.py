@@ -201,7 +201,7 @@ class TestLangSDKDagFileProcessorProcess:
 
     @patch("airflow.dag_processing.lang_sdk_processor._is_connection_from_pid", autospec=True)
     @patch.object(FakeCoordinator, "parse_dag", autospec=True)
-    def test_a_connection_is_used_once_it_is_verified(self, mock_parse_dag, mock_owned, tmp_path):
+    def test_a_connection_is_used_once_it_is_verified(self, mock_parse_dag, mock_owned, tmp_path) -> None:
         mock_parse_dag.side_effect = play_runtime(_reply_with(_serialize_dag("native_dag")))
         mock_owned.return_value = False
         with selectors.DefaultSelector() as selector:
@@ -274,7 +274,7 @@ class TestLangSDKDagFileProcessorProcess:
         }
     )
     @patch.object(FakeCoordinator, "parse_dag", autospec=True)
-    def test_a_dag_setting_left_unset_is_filled_from_the_config(self, mock_parse_dag, parse):
+    def test_a_dag_setting_left_unset_is_filled_from_the_config(self, mock_parse_dag, parse) -> None:
         dag = _serialize_dag("native_dag")
         del dag.data["dag"]["max_active_tasks"], dag.data["dag"]["catchup"]
         dag.data["dag"]["max_active_runs"] = 16
@@ -289,7 +289,7 @@ class TestLangSDKDagFileProcessorProcess:
         assert stored.data["dag"]["catchup"] is True
 
     @patch.object(FakeCoordinator, "parse_dag", autospec=True)
-    def test_a_dag_with_a_cycle_is_an_import_error(self, mock_parse_dag, parse):
+    def test_a_dag_with_a_cycle_is_an_import_error(self, mock_parse_dag, parse) -> None:
         cyclic = _serialize_dag("cyclic_dag")
         [task] = cyclic.data["dag"]["tasks"]
         task["__var"]["downstream_task_ids"] = ["extract"]
@@ -339,7 +339,7 @@ class TestLangSDKDagFileProcessorProcess:
             ),
         ],
     )
-    def test_a_failed_parse_is_an_import_error(self, parse, spec, reply, error):
+    def test_a_failed_parse_is_an_import_error(self, parse, spec, reply, error) -> None:
         with (
             patch.object(FakeCoordinator, "parse_dag", autospec=True, side_effect=play_runtime(reply))
             if reply
@@ -412,7 +412,7 @@ class TestLangSDKDagFileProcessorProcess:
         }
 
     @patch.object(FakeCoordinator, "parse_dag", autospec=True)
-    def test_a_message_that_does_not_validate_is_an_import_error(self, mock_parse_dag, parse):
+    def test_a_message_that_does_not_validate_is_an_import_error(self, mock_parse_dag, parse) -> None:
         def reply(request, comms):
             body = {
                 "type": "DagFileParsingResult",
@@ -491,7 +491,7 @@ class TestLangSDKDagFileProcessorProcess:
             ),
         ],
     )
-    def test_a_failing_import_timeout_policy_is_an_import_error(self, parse, policy, error):
+    def test_a_failing_import_timeout_policy_is_an_import_error(self, parse, policy, error) -> None:
         with patch("airflow.settings.get_dagbag_import_timeout", autospec=True, **policy):
             proc = parse()
 
@@ -501,7 +501,7 @@ class TestLangSDKDagFileProcessorProcess:
 
     @pytest.mark.skipif(not Path("/proc/self/fd").is_dir(), reason="reads /proc")
     @pytest.mark.parametrize("use_exec", [False, True], ids=["fork", "spawn"])
-    def test_the_runtime_inherits_only_its_standard_streams(self, monkeypatch, tmp_path, use_exec):
+    def test_the_runtime_inherits_only_its_standard_streams(self, monkeypatch, tmp_path, use_exec) -> None:
         if use_exec:
             # The spawned interpreter finds the coordinator and its Dag importer again from its environment.
             monkeypatch.setattr(supervisor, "_should_use_exec", lambda: True)
@@ -583,7 +583,7 @@ class TestRun:
 
     @pytest.mark.parametrize("connected", [False, True], ids=["before-connecting", "after-connecting"])
     @patch("airflow.settings.get_dagbag_import_timeout", autospec=True, return_value=1)
-    def test_a_parse_past_the_import_timeout_is_killed(self, mock_timeout, tmp_path, connected):
+    def test_a_parse_past_the_import_timeout_is_killed(self, mock_timeout, tmp_path, connected) -> None:
         # A runtime that never connects leaves both listeners open when it is killed.
         fds_before = _get_open_fds()
 
@@ -615,7 +615,7 @@ class TestRun:
         assert _get_open_fds() <= fds_before
 
     @patch("airflow.settings.get_dagbag_import_timeout", autospec=True, return_value=1)
-    def test_the_import_timeout_holds_after_the_runtime_exits(self, mock_timeout, tmp_path):
+    def test_the_import_timeout_holds_after_the_runtime_exits(self, mock_timeout, tmp_path) -> None:
         with patch.object(
             LangSDKDagFileProcessorProcess,
             "close",
@@ -653,7 +653,7 @@ class TestRun:
 
 @pytest.mark.parametrize(("configured", "expected"), [(30, 30), (0.5, 0.5), (0, None), (-1, None)])
 @patch("airflow.settings.get_dagbag_import_timeout", autospec=True)
-def test_only_a_positive_import_timeout_applies(mock_timeout, configured, expected):
+def test_only_a_positive_import_timeout_applies(mock_timeout, configured, expected) -> None:
     mock_timeout.return_value = configured
 
     assert _get_import_timeout("/b/dag.native") == expected
@@ -679,7 +679,7 @@ def _make_process(**kwargs) -> LangSDKDagFileProcessorProcess:
     )
 
 
-def test_a_dag_source_that_cannot_be_read_is_a_placeholder():
+def test_a_dag_source_that_cannot_be_read_is_a_placeholder() -> None:
     proc = _make_process()
     dag = _serialize_dag("native_dag")
 
@@ -691,7 +691,7 @@ def test_a_dag_source_that_cannot_be_read_is_a_placeholder():
 
 
 @patch.object(DagSerialization, "from_dict", autospec=True, side_effect=DagSerialization.from_dict)
-def test_a_dag_is_deserialized_once_to_validate_it_and_apply_the_team_rules(mock_from_dict):
+def test_a_dag_is_deserialized_once_to_validate_it_and_apply_the_team_rules(mock_from_dict) -> None:
     proc = _make_process()
 
     proc._handle_request(
@@ -705,7 +705,7 @@ def test_a_dag_is_deserialized_once_to_validate_it_and_apply_the_team_rules(mock
 
 
 @patch.object(LangSDKDagFileProcessorProcess, "send_msg", autospec=True)
-def test_the_first_parse_result_wins(mock_send_msg):
+def test_the_first_parse_result_wins(mock_send_msg) -> None:
     proc = _make_process()
     first = DagFileParsingResult(fileloc="/b/dag.native", serialized_dags=[_serialize_dag("first")])
     second = DagFileParsingResult(fileloc="/b/dag.native", serialized_dags=[_serialize_dag("second")])
@@ -759,7 +759,7 @@ def test_an_invalid_message_after_the_parse_result_keeps_it(mock_send_msg, mock_
 
 
 @patch.object(LangSDKDagFileProcessorProcess, "send_msg", autospec=True)
-def test_a_runtime_that_dies_before_its_parse_request_is_sent_is_not_fatal(mock_send_msg):
+def test_a_runtime_that_dies_before_its_parse_request_is_sent_is_not_fatal(mock_send_msg) -> None:
     mock_send_msg.side_effect = BrokenPipeError
     proc = _make_process()
     runtime, conn = socket.socketpair()
@@ -772,7 +772,7 @@ def test_a_runtime_that_dies_before_its_parse_request_is_sent_is_not_fatal(mock_
 
 
 @patch.object(LangSDKDagFileProcessorProcess, "send_msg", autospec=True)
-def test_the_schema_version_is_reported_once(mock_send_msg):
+def test_the_schema_version_is_reported_once(mock_send_msg) -> None:
     proc = _make_process()
 
     proc._handle_request(LangSDKRuntimeSchemaVersion(schema_version=OLDEST_SCHEMA_VERSION), MagicMock(), 1)
@@ -799,7 +799,7 @@ def test_close_kills_what_an_exited_runtime_left_once(mock_pid_exists, mock_kill
 
 
 @patch.object(LangSDKDagFileProcessorProcess, "_signal_subprocess", autospec=True)
-def test_killing_a_runtime_that_does_not_exit_waits_a_bounded_time(mock_signal):
+def test_killing_a_runtime_that_does_not_exit_waits_a_bounded_time(mock_signal) -> None:
     process = MagicMock(spec=psutil.Process)
     process.wait.side_effect = psutil.TimeoutExpired(_EXIT_GRACE_PERIOD)
     proc = _make_process(process=PsutilTracker(process))
@@ -817,7 +817,7 @@ def test_killing_a_runtime_that_does_not_exit_waits_a_bounded_time(mock_signal):
     autospec=True,
     side_effect=UnknownExecutorException("not configured"),
 )
-def test_a_dag_with_an_unavailable_executor_is_an_import_error(mock_lookup):
+def test_a_dag_with_an_unavailable_executor_is_an_import_error(mock_lookup) -> None:
     with DAG("remote_dag", schedule=None) as remote_dag:
         BaseOperator(task_id="extract", executor="no.such.Executor")
     proc = _make_process()
@@ -844,7 +844,7 @@ def test_a_dag_with_an_unavailable_executor_is_an_import_error(mock_lookup):
 
 @conf_vars({("core", "multi_team"): "True"})
 @patch("airflow.dag_processing.bundles.manager.DagBundlesManager", autospec=True)
-def test_tasks_in_the_default_pool_move_to_the_teams_pool(mock_bundles_manager):
+def test_tasks_in_the_default_pool_move_to_the_teams_pool(mock_bundles_manager) -> None:
     mock_bundles_manager.return_value._bundle_config = {"testing": MagicMock(team_name="team_a")}
     with DAG("team_dag", schedule=None) as dag:
         BaseOperator(task_id="extract")
@@ -875,7 +875,7 @@ def test_tasks_in_the_default_pool_move_to_the_teams_pool(mock_bundles_manager):
 
 
 @patch("airflow.dag_processing.lang_sdk_processor.normalize_loops", autospec=True)
-def test_a_dag_with_a_loop_core_cannot_run_is_an_import_error(mock_normalize):
+def test_a_dag_with_a_loop_core_cannot_run_is_an_import_error(mock_normalize) -> None:
     mock_normalize.side_effect = [ValueError("loop is broken"), None]
     broken, ok = _serialize_dag("broken"), _serialize_dag("ok")
     proc = _make_process()

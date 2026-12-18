@@ -88,7 +88,7 @@ class TestPartitionedAssetTimetable:
             Asset(name="test_1", uri="test_1"),
         ],
     )
-    def test_get_partition_mapper_without_mapping(self, asset_obj):
+    def test_get_partition_mapper_without_mapping(self, asset_obj) -> None:
         timetable = PartitionedAssetTimetable(assets=asset_obj)
         assert timetable.partition_mapper_config == {}
         assert isinstance(timetable.default_partition_mapper, IdentityMapper)
@@ -106,7 +106,7 @@ class TestPartitionedAssetTimetable:
         ],
     )
     @pytest.mark.usefixtures("custom_partition_mapper_patch")
-    def test_get_partition_mapper_with_mapping(self, asset_obj):
+    def test_get_partition_mapper_with_mapping(self, asset_obj) -> None:
         ser_asset = ensure_serialized_asset(asset_obj)
 
         timetable = PartitionedAssetTimetable(
@@ -117,11 +117,11 @@ class TestPartitionedAssetTimetable:
         assert isinstance(timetable.get_partition_mapper(name="test_1"), Key1Mapper)
         assert isinstance(timetable.get_partition_mapper(uri="test_1"), Key1Mapper)
 
-    def test_partition_mapper_info_default_identity_mapper(self):
+    def test_partition_mapper_info_default_identity_mapper(self) -> None:
         timetable = PartitionedAssetTimetable(assets=Asset("a"))
         assert timetable.partition_mapper_info == [{"name": "a", "uri": "a", "is_rollup": False}]
 
-    def test_partition_mapper_info_default_rollup_mapper(self):
+    def test_partition_mapper_info_default_rollup_mapper(self) -> None:
         """
         ``default_partition_mapper=RollupMapper(...)`` is the primary documented
         rollup usage pattern (see ``example_asset_partition.py``). Every asset
@@ -138,7 +138,7 @@ class TestPartitionedAssetTimetable:
             {"name": "daily", "uri": "s3://bucket/daily", "is_rollup": True},
         ]
 
-    def test_partition_mapper_info_mixes_rollup_and_non_rollup(self):
+    def test_partition_mapper_info_mixes_rollup_and_non_rollup(self) -> None:
         non_rollup = ensure_serialized_asset(Asset(name="non_rollup_name", uri="s3://bucket/non_rollup"))
         rollup = ensure_serialized_asset(Asset(name="rollup_name", uri="s3://bucket/rollup"))
         timetable = PartitionedAssetTimetable(
@@ -155,7 +155,7 @@ class TestPartitionedAssetTimetable:
             {"name": "rollup_name", "uri": "s3://bucket/rollup", "is_rollup": True},
         ]
 
-    def test_partition_mapper_info_skips_asset_aliases(self):
+    def test_partition_mapper_info_skips_asset_aliases(self) -> None:
         """
         ``SerializedAssetAlias.iter_assets`` yields nothing (aliases are resolved
         at event time, not at parse time), and ``_build_name_uri_mapping``
@@ -173,7 +173,7 @@ class TestPartitionedAssetTimetable:
             {"name": "real_asset", "uri": "s3://bucket/real_asset", "is_rollup": False},
         ]
 
-    def test_partition_mapper_info_handles_asset_refs(self):
+    def test_partition_mapper_info_handles_asset_refs(self) -> None:
         ref_by_name = ensure_serialized_asset(Asset.ref(name="ref_by_name"))
         ref_by_uri = ensure_serialized_asset(Asset.ref(uri="s3://ref"))
         timetable = PartitionedAssetTimetable(
@@ -190,7 +190,7 @@ class TestPartitionedAssetTimetable:
             {"uri": "s3://ref", "is_rollup": False},
         ]
 
-    def test_serialize(self):
+    def test_serialize(self) -> None:
         ser_asset = ensure_serialized_asset(Asset("test"))
         timetable = PartitionedAssetTimetable(
             assets=ser_asset, partition_mapper_config={ser_asset: IdentityMapper()}
@@ -225,7 +225,7 @@ class TestPartitionedAssetTimetable:
             },
         }
 
-    def test_deserialize(self):
+    def test_deserialize(self) -> None:
         timetable = PartitionedAssetTimetable.deserialize(
             {
                 "batch_asset_events": True,
@@ -263,7 +263,7 @@ class TestPartitionedAssetTimetable:
         assert isinstance(timetable.partition_mapper_config[ser_asset], IdentityMapper)
         assert timetable.batch_asset_events is True
 
-    def test_serialize_deserialize_batch_asset_events_false(self):
+    def test_serialize_deserialize_batch_asset_events_false(self) -> None:
         """Serialize/deserialize round-trip preserves batch_asset_events=False."""
         ser_asset = ensure_serialized_asset(Asset("test"))
         timetable = PartitionedAssetTimetable(
@@ -279,7 +279,7 @@ class TestPartitionedAssetTimetable:
 
     @pytest.mark.parametrize("batch_asset_events", [False, True])
     @pytest.mark.parametrize("use_default_mapper", [False, True])
-    def test_rollup_requires_batching(self, batch_asset_events, use_default_mapper):
+    def test_rollup_requires_batching(self, batch_asset_events, use_default_mapper) -> None:
         asset = ensure_serialized_asset(Asset("test"))
         mapper = RollupMapper(upstream_mapper=StartOfDayMapper(), window=DayWindow())
         kwargs = (
@@ -295,7 +295,7 @@ class TestPartitionedAssetTimetable:
             timetable.validate()
 
     @pytest.mark.parametrize("use_default_mapper", [False, True])
-    def test_rollup_defaults_to_batching(self, use_default_mapper):
+    def test_rollup_defaults_to_batching(self, use_default_mapper) -> None:
         asset = ensure_serialized_asset(Asset("test"))
         mapper = RollupMapper(upstream_mapper=StartOfDayMapper(), window=DayWindow())
         kwargs = (
@@ -315,7 +315,7 @@ class TestPartitionedAssetTimetable:
             Asset.ref(name="daily"),
         ],
     )
-    def test_decode_partition_date_raises_on_invalid_key(self, asset_like):
+    def test_decode_partition_date_raises_on_invalid_key(self, asset_like) -> None:
         timetable = PartitionedAssetTimetable(
             assets=asset_like,
             default_partition_mapper=StartOfDayMapper(),
@@ -323,7 +323,7 @@ class TestPartitionedAssetTimetable:
         with pytest.raises(InvalidPartitionKeyError, match="is invalid for this timetable's mappers"):
             timetable._decode_partition_date("not-a-date")
 
-    def test_decode_partition_date_returns_period_start_for_valid_key(self):
+    def test_decode_partition_date_returns_period_start_for_valid_key(self) -> None:
         timetable = PartitionedAssetTimetable(
             assets=Asset(name="daily", uri="s3://bucket/daily"),
             default_partition_mapper=StartOfDayMapper(),

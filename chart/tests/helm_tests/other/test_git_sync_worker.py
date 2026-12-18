@@ -23,7 +23,7 @@ from chart_utils.helm_template_generator import render_chart
 class TestGitSyncWorker:
     """Test git sync worker."""
 
-    def test_should_add_dags_volume_to_the_worker_if_git_sync_and_persistence_is_enabled(self):
+    def test_should_add_dags_volume_to_the_worker_if_git_sync_and_persistence_is_enabled(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -61,7 +61,7 @@ class TestGitSyncWorker:
 
         assert jmespath.search("spec.template.spec.containers[1].name", docs[0]) == "git-sync"
 
-    def test_should_not_add_sync_container_to_worker_if_git_sync_and_persistence_are_enabled(self):
+    def test_should_not_add_sync_container_to_worker_if_git_sync_and_persistence_are_enabled(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -75,7 +75,7 @@ class TestGitSyncWorker:
 
         assert jmespath.search("spec.template.spec.containers[1].name", docs[0]) != "git-sync"
 
-    def test_should_add_env(self):
+    def test_should_add_env(self) -> None:
         docs = render_chart(
             values={
                 "dags": {
@@ -92,7 +92,7 @@ class TestGitSyncWorker:
             "spec.template.spec.containers[1].env", docs[0]
         )
 
-    def test_resources_are_configurable(self):
+    def test_resources_are_configurable(self) -> None:
         docs = render_chart(
             values={
                 "dags": {
@@ -113,7 +113,7 @@ class TestGitSyncWorker:
         )
         assert jmespath.search("spec.template.spec.containers[1].resources.requests.cpu", docs[0]) == "300m"
 
-    def test_validate_sshkeysecret_not_added_when_persistence_is_enabled(self):
+    def test_validate_sshkeysecret_not_added_when_persistence_is_enabled(self) -> None:
         docs = render_chart(
             values={
                 "dags": {
@@ -132,7 +132,7 @@ class TestGitSyncWorker:
 
         assert "git-sync-ssh-key" not in jmespath.search("spec.template.spec.volumes[].name", docs[0])
 
-    def test_validate_if_ssh_params_are_added_with_git_ssh_key(self):
+    def test_validate_if_ssh_params_are_added_with_git_ssh_key(self) -> None:
         docs = render_chart(
             values={
                 "dags": {
@@ -168,7 +168,7 @@ class TestGitSyncWorker:
             "secret": {"secretName": "release-name-ssh-secret", "defaultMode": 288},
         } in jmespath.search("spec.template.spec.volumes", docs[0])
 
-    def test_container_lifecycle_hooks(self):
+    def test_container_lifecycle_hooks(self) -> None:
         docs = render_chart(
             values={
                 "dags": {
@@ -202,7 +202,7 @@ class TestGitSyncWorker:
             "preStop": {"exec": {"command": ["/bin/sh", "-c", "echo preStop handler > /git/message_start"]}},
         }
 
-    def test_liveness_probe_configuration(self):
+    def test_liveness_probe_configuration(self) -> None:
         livenessProbe = {
             "failureThreshold": 10,
             "exec": {"command": ["/bin/true"]},
@@ -228,7 +228,7 @@ class TestGitSyncWorker:
             "spec.template.spec.containers[?name=='git-sync'] | [0].livenessProbe", docs[0]
         )
 
-    def test_readiness_probe_configuration(self):
+    def test_readiness_probe_configuration(self) -> None:
         readinessProbe = {
             "failureThreshold": 10,
             "exec": {"command": ["/bin/true"]},
@@ -261,7 +261,7 @@ class TestGitSyncWorker:
             "spec.template.spec.containers[?name=='git-sync'] | [0].readinessProbe", docs[0]
         )
 
-    def test_readiness_probe_configuration_recommended(self):
+    def test_readiness_probe_configuration_recommended(self) -> None:
         readinessProbe = {
             "failureThreshold": 10,
             "exec": {"command": ["/bin/true"]},
@@ -296,7 +296,7 @@ class TestGitSyncWorker:
             is None
         )
 
-    def test_liveness_probe_configuration_recommended(self):
+    def test_liveness_probe_configuration_recommended(self) -> None:
         docs = render_chart(
             values={
                 "dags": {
@@ -334,7 +334,7 @@ class TestGitSyncWorker:
             "failureThreshold": 14,
         }
 
-    def test_startup_probe_configuration(self):
+    def test_startup_probe_configuration(self) -> None:
         docs = render_chart(
             values={
                 "dags": {

@@ -81,7 +81,7 @@ class TestMySql:
             "mysql-connector-python",
         ],
     )
-    def test_mysql_to_mysql(self, client, dag_maker):
+    def test_mysql_to_mysql(self, client, dag_maker) -> None:
         class MySqlContext:
             def __init__(self, client):
                 self.client = client
@@ -112,7 +112,7 @@ class TestMySql:
             dag_maker.run_ti(op.task_id)
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook.insert_rows")
-    def test_mysql_to_mysql_replace(self, mock_insert, dag_maker):
+    def test_mysql_to_mysql_replace(self, mock_insert, dag_maker) -> None:
         sql = "SELECT * FROM connection LIMIT 10;"
         with dag_maker("TEST_DAG_ID", start_date=DEFAULT_DATE):
             op = GenericTransfer(
@@ -143,7 +143,7 @@ class TestPostgres:
                 for table in tables_to_drop:
                     cur.execute(f"DROP TABLE IF EXISTS {table}")
 
-    def test_postgres_to_postgres(self, dag_maker):
+    def test_postgres_to_postgres(self, dag_maker) -> None:
         sql = "SELECT * FROM INFORMATION_SCHEMA.TABLES LIMIT 100;"
         with dag_maker(default_args={"owner": "airflow", "start_date": DEFAULT_DATE}, serialized=True):
             _ = GenericTransfer(
@@ -161,7 +161,7 @@ class TestPostgres:
         dag_maker.run_ti("test_p2p", dr)
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook.insert_rows")
-    def test_postgres_to_postgres_replace(self, mock_insert, dag_maker):
+    def test_postgres_to_postgres_replace(self, mock_insert, dag_maker) -> None:
         sql = "SELECT id, conn_id, conn_type FROM connection LIMIT 10;"
         with dag_maker(default_args={"owner": "airflow", "start_date": DEFAULT_DATE}, serialized=True):
             _ = GenericTransfer(
@@ -230,7 +230,7 @@ class TestGenericTransfer:
 
         self.mocked_source_hook.get_records.side_effect = get_records_side_effect
 
-    def test_templated_fields(self):
+    def test_templated_fields(self) -> None:
         dag = DAG(
             "test_dag",
             schedule=None,
@@ -270,7 +270,7 @@ class TestGenericTransfer:
         assert operator.page_size == 1000
         assert operator.paginated_sql_statement_clause == "{} OFFSET {} ROWS FETCH NEXT {} ROWS ONLY;"
 
-    def test_non_paginated_read(self):
+    def test_non_paginated_read(self) -> None:
         with mock.patch(f"{BASEHOOK_PATCH_PATH}.get_connection", side_effect=self.get_connection):
             with mock.patch(f"{BASEHOOK_PATCH_PATH}.get_hook", side_effect=self.get_hook):
                 operator = GenericTransfer(
@@ -293,7 +293,7 @@ class TestGenericTransfer:
             **{"rows": [[1, 2], [11, 12], [3, 4], [13, 14], [3, 4], [13, 14]], "table": "NEW_HR.EMPLOYEES"},
         }
 
-    def test_non_paginated_read_with_rows_processor(self):
+    def test_non_paginated_read_with_rows_processor(self) -> None:
         with mock.patch(f"{BASEHOOK_PATCH_PATH}.get_connection", side_effect=self.get_connection):
             with mock.patch(f"{BASEHOOK_PATCH_PATH}.get_hook", side_effect=self.get_hook):
                 operator = GenericTransfer(
@@ -317,7 +317,7 @@ class TestGenericTransfer:
             **{"rows": [(1, 2), (11, 12), (3, 4), (13, 14), (3, 4), (13, 14)], "table": "NEW_HR.EMPLOYEES"},
         }
 
-    def test_non_paginated_read_for_multiple_sql_statements(self):
+    def test_non_paginated_read_for_multiple_sql_statements(self) -> None:
         with mock.patch(f"{BASEHOOK_PATCH_PATH}.get_connection", side_effect=self.get_connection):
             with mock.patch(f"{BASEHOOK_PATCH_PATH}.get_hook", side_effect=self.get_hook):
                 operator = GenericTransfer(
@@ -349,7 +349,7 @@ class TestGenericTransfer:
                 "table": "NEW_HR.EMPLOYEES",
             }
 
-    def test_non_paginated_read_for_multiple_sql_statements_with_rows_processor(self):
+    def test_non_paginated_read_for_multiple_sql_statements_with_rows_processor(self) -> None:
         with mock.patch(f"{BASEHOOK_PATCH_PATH}.get_connection", side_effect=self.get_connection):
             with mock.patch(f"{BASEHOOK_PATCH_PATH}.get_hook", side_effect=self.get_hook):
                 operator = GenericTransfer(
@@ -382,7 +382,7 @@ class TestGenericTransfer:
                 "table": "NEW_HR.EMPLOYEES",
             }
 
-    def test_non_deferred_paginated_read(self):
+    def test_non_deferred_paginated_read(self) -> None:
         """
         Test that GenericTransfer paginates eagerly (non-deferred) when page_size is set and deferrable is False.
         It stops early when fewer rows than page_size are returned (no need for an extra empty-page fetch).
@@ -425,7 +425,7 @@ class TestGenericTransfer:
             **{"rows": [[3, 4], [13, 14]], "table": "NEW_HR.EMPLOYEES"},
         }
 
-    def test_deferred_paginated_read(self):
+    def test_deferred_paginated_read(self) -> None:
         """
         This unit test is based on the example described in the medium article:
         https://medium.com/apache-airflow/transfering-data-from-sap-hana-to-mssql-using-the-airflow-generictransfer-d29f147a9f1f
@@ -476,7 +476,7 @@ class TestGenericTransfer:
             **{"rows": [[3, 4], [13, 14]], "table": "NEW_HR.EMPLOYEES"},
         }
 
-    def test_when_provider_min_airflow_version_is_3_0_or_higher_remove_obsolete_method(self):
+    def test_when_provider_min_airflow_version_is_3_0_or_higher_remove_obsolete_method(self) -> None:
         """
         Once this test starts failing due to the fact that the minimum Airflow version is now 3.0.0 or higher
         for this provider, you should remove the obsolete get_hook method in the GenericTransfer and use the

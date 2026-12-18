@@ -26,7 +26,7 @@ from chart_utils.helm_template_generator import HelmFailedError, render_chart
 class TestKerberos:
     """Tests kerberos."""
 
-    def test_kerberos_not_mentioned_in_render_if_disabled(self):
+    def test_kerberos_not_mentioned_in_render_if_disabled(self) -> None:
         # the name is deliberately shorter as we look for "kerberos" in the rendered chart
         k8s_objects = render_chart(name="no-krbros", values={"kerberos": {"enabled": False}})
         # ignore airflow config map
@@ -36,7 +36,7 @@ class TestKerberos:
         k8s_objects_to_consider_str = json.dumps(k8s_objects_to_consider)
         assert k8s_objects_to_consider_str.count("kerberos") == 1
 
-    def test_kerberos_envs_available_in_worker_with_persistence(self):
+    def test_kerberos_envs_available_in_worker_with_persistence(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -60,7 +60,7 @@ class TestKerberos:
             "spec.template.spec.containers[0].env", docs[0]
         )
 
-    def test_kerberos_sidecar_is_native_sidecar(self):
+    def test_kerberos_sidecar_is_native_sidecar(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -74,7 +74,7 @@ class TestKerberos:
         assert sidecar is not None
         assert sidecar["restartPolicy"] == "Always"
 
-    def test_kerberos_sidecar_disabled(self):
+    def test_kerberos_sidecar_disabled(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -96,7 +96,7 @@ class TestKerberos:
             "custom-init",
         ]
 
-    def test_kerberos_sidecar_enabled(self):
+    def test_kerberos_sidecar_enabled(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -124,7 +124,7 @@ class TestKerberos:
         assert sidecar["args"] == ["kerberos"]
         assert sidecar["restartPolicy"] == "Always"
 
-    def test_kerberos_sidecar_resources(self):
+    def test_kerberos_sidecar_resources(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -144,13 +144,13 @@ class TestKerberos:
             "spec.template.spec.initContainers[?name=='worker-kerberos'] | [0].resources", docs[0]
         ) == {"requests": {"cpu": "200m", "memory": "200Mi"}}
 
-    def test_keberos_sidecar_resources_are_not_added_by_default(self):
+    def test_keberos_sidecar_resources_are_not_added_by_default(self) -> None:
         docs = render_chart(
             show_only=["templates/workers/worker-deployment.yaml"],
         )
         assert jmespath.search("spec.template.spec.containers[0].resources", docs[0]) == {}
 
-    def test_kerberos_keytab_exists_in_worker_when_enable(self):
+    def test_kerberos_keytab_exists_in_worker_when_enable(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -172,7 +172,7 @@ class TestKerberos:
             "readOnly": True,
         } in jmespath.search("spec.template.spec.containers[0].volumeMounts", docs[0])
 
-    def test_kerberos_keytab_secret_available(self):
+    def test_kerberos_keytab_secret_available(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -189,7 +189,7 @@ class TestKerberos:
 
         assert jmespath.search('data."kerberos.keytab"', docs[0]) == "dGVzdGtleXRhYg=="
 
-    def test_kerberos_keytab_secret_unavailable_when_keberos_disabled(self):
+    def test_kerberos_keytab_secret_unavailable_when_keberos_disabled(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -203,7 +203,7 @@ class TestKerberos:
 
         assert len(docs) == 0
 
-    def test_kerberos_keytab_secret_unavailable_when_not_specified(self):
+    def test_kerberos_keytab_secret_unavailable_when_not_specified(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -250,7 +250,7 @@ class TestKerberos:
         ],
         ids=["default", "custom"],
     )
-    def test_kerberos_sidecar_startup_probe(self, override, expected):
+    def test_kerberos_sidecar_startup_probe(self, override, expected) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -266,7 +266,7 @@ class TestKerberos:
         assert sidecar["restartPolicy"] == "Always"
         assert sidecar["startupProbe"] == expected
 
-    def test_kerberos_sidecar_startup_probe_disabled(self):
+    def test_kerberos_sidecar_startup_probe_disabled(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -293,7 +293,7 @@ class TestKerberos:
         ],
         ids=["timeout", "initial-delay", "period", "failure-threshold"],
     )
-    def test_kerberos_sidecar_startup_probe_rejects_invalid_values(self, override):
+    def test_kerberos_sidecar_startup_probe_rejects_invalid_values(self, override) -> None:
         with pytest.raises(HelmFailedError):
             render_chart(
                 values={

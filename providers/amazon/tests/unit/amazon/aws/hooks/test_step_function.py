@@ -29,11 +29,11 @@ from airflow.providers.common.compat.sdk import AirflowFailException
 
 @mock_aws
 class TestStepFunctionHook:
-    def test_get_conn_returns_a_boto3_connection(self):
+    def test_get_conn_returns_a_boto3_connection(self) -> None:
         hook = StepFunctionHook(aws_conn_id="aws_default")
         assert hook.get_conn().meta.service_model.service_name == "stepfunctions"
 
-    def test_start_execution(self):
+    def test_start_execution(self) -> None:
         hook = StepFunctionHook(aws_conn_id="aws_default", region_name="us-east-1")
         state_machine = hook.get_conn().create_state_machine(
             name="pseudo-state-machine", definition="{}", roleArn="arn:aws:iam::000000000000:role/Role"
@@ -48,7 +48,7 @@ class TestStepFunctionHook:
         assert execution_arn is not None
 
     @mock.patch.object(StepFunctionHook, "conn")
-    def test_redrive_execution(self, mock_conn):
+    def test_redrive_execution(self, mock_conn) -> None:
         mock_conn.redrive_execution.return_value = {"redriveDate": datetime(2024, 1, 1)}
         StepFunctionHook().start_execution(
             state_machine_arn="arn:aws:states:us-east-1:123456789012:stateMachine:test-state-machine",
@@ -61,7 +61,7 @@ class TestStepFunctionHook:
         )
 
     @mock.patch.object(StepFunctionHook, "conn")
-    def test_redrive_execution_without_name_should_fail(self, mock_conn):
+    def test_redrive_execution_without_name_should_fail(self, mock_conn) -> None:
         mock_conn.redrive_execution.return_value = {"redriveDate": datetime(2024, 1, 1)}
 
         with pytest.raises(
@@ -72,7 +72,7 @@ class TestStepFunctionHook:
                 is_redrive_execution=True,
             )
 
-    def test_describe_execution(self):
+    def test_describe_execution(self) -> None:
         hook = StepFunctionHook(aws_conn_id="aws_default", region_name="us-east-1")
         state_machine = hook.get_conn().create_state_machine(
             name="pseudo-state-machine", definition="{}", roleArn="arn:aws:iam::000000000000:role/Role"

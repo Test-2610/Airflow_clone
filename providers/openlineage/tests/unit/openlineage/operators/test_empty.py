@@ -24,7 +24,7 @@ from airflow.providers.openlineage.extractors.base import OperatorLineage
 from airflow.providers.openlineage.operators.empty import EmptyOperator
 
 
-def test_execute_returns_none_and_does_not_raise():
+def test_execute_returns_none_and_does_not_raise() -> None:
     op = EmptyOperator(task_id="empty")
     # Calling execute should do nothing and return None
     result = op.execute(Mock())
@@ -39,7 +39,7 @@ def test_execute_returns_none_and_does_not_raise():
         ("get_openlineage_facets_on_failure", True),
     ],
 )
-def test_openlineage_facets_methods_return_operator_lineage(method_name, use_task_instance):
+def test_openlineage_facets_methods_return_operator_lineage(method_name, use_task_instance) -> None:
     op = EmptyOperator(task_id="empty")
     method = getattr(op, method_name)
     # Invoke with or without a mock for task_instance

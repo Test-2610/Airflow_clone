@@ -28,7 +28,7 @@ from unit.oracle.test_utils import mock_oracle_lob
 
 
 class TestHandlers:
-    def test_fetch_all_handler(self):
+    def test_fetch_all_handler(self) -> None:
         cursor = MagicMock()
         cursor.description = [("col1", "int"), ("col2", "string")]
         cursor.fetchall.return_value = [(1, mock_oracle_lob("hello"))]
@@ -38,7 +38,7 @@ class TestHandlers:
         cursor.description = None
         assert fetch_all_handler(cursor) is None
 
-    def test_fetch_one_handler(self):
+    def test_fetch_one_handler(self) -> None:
         cursor = MagicMock()
         cursor.description = [("col1", "int")]
         cursor.fetchone.return_value = (mock_oracle_lob("hello"),)

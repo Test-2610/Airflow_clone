@@ -90,7 +90,7 @@ def seed_many_legacy_attempts(session):
     return ("task_instance", "legacy_task_data_owner", "xcom_v1", "xcom_v2")
 
 
-def test_get_many_is_one_composable_deduplicated_read(ownership_session):
+def test_get_many_is_one_composable_deduplicated_read(ownership_session) -> None:
     session = ownership_session
     query = xcom.XComModel.get_many(run_id="manual", dag_ids="ownership", task_ids="task")
     entity = xcom.xcom_entity(query)
@@ -272,7 +272,7 @@ def test_postgresql_point_read_uses_the_legacy_coordinate_index(ownership_sessio
     ), plan
 
 
-def test_legacy_data_is_visible_only_to_its_migration_owner(ownership_session):
+def test_legacy_data_is_visible_only_to_its_migration_owner(ownership_session) -> None:
     session = ownership_session
     rows = read(session, CURRENT_ID)
     assert len(rows) == 1
@@ -289,7 +289,7 @@ def test_legacy_data_is_visible_only_to_its_migration_owner(ownership_session):
 
 
 @pytest.mark.parametrize("value", [{"v2": True}, None, {}, 0, False, ""])
-def test_uuid_write_shadows_legacy_without_modifying_it(ownership_session, value):
+def test_uuid_write_shadows_legacy_without_modifying_it(ownership_session, value) -> None:
     session = ownership_session
     original = read(session, CURRENT_ID)[0]
     xcom.XComModel.set_for_attempt(
@@ -313,7 +313,7 @@ def test_uuid_write_shadows_legacy_without_modifying_it(ownership_session, value
     assert physical is not original
 
 
-def test_delete_removes_both_copies_without_touching_a_successor(ownership_session):
+def test_delete_removes_both_copies_without_touching_a_successor(ownership_session) -> None:
     session = ownership_session
     ti = table(session.connection(), "task_instance", "id")
     session.execute(ti.update().where(ti.c.id == CURRENT_ID).values(working_set=None))
@@ -349,7 +349,7 @@ def test_delete_removes_both_copies_without_touching_a_successor(ownership_sessi
 
 
 @pytest.mark.parametrize("operation", ["insert", "update", "delete"])
-def test_read_projection_cannot_be_flushed_as_a_physical_row(ownership_session, operation):
+def test_read_projection_cannot_be_flushed_as_a_physical_row(ownership_session, operation) -> None:
     session = ownership_session
     result = read(session, CURRENT_ID)[0]
     if operation == "insert":
@@ -362,7 +362,7 @@ def test_read_projection_cannot_be_flushed_as_a_physical_row(ownership_session, 
         session.flush()
 
 
-def test_legacy_lookup_uses_fixed_owner_coordinates_after_mapping_promotion(ownership_session):
+def test_legacy_lookup_uses_fixed_owner_coordinates_after_mapping_promotion(ownership_session) -> None:
     session = ownership_session
     ti = table(session.connection(), "task_instance", "id")
     session.execute(ti.update().where(ti.c.id == CURRENT_ID).values(region_index=0))
@@ -430,14 +430,14 @@ def test_replacement_refreshes_a_loaded_physical_row(
     assert getattr(original, value_column) == second
 
 
-def test_rendered_fields_fall_back_only_to_the_legacy_owner(ownership_session):
+def test_rendered_fields_fall_back_only_to_the_legacy_owner(ownership_session) -> None:
     fields = RenderedTaskInstanceFields.get_for_attempt(CURRENT_ID, session=ownership_session)
     assert fields.rendered_fields == {"field": "legacy"}
     assert fields.k8s_pod_yaml == {"kind": "Pod"}
     assert RenderedTaskInstanceFields.get_for_attempt(HISTORY_ID, session=ownership_session) is None
 
 
-def test_rendered_fields_v2_empty_values_shadow_legacy(ownership_session):
+def test_rendered_fields_v2_empty_values_shadow_legacy(ownership_session) -> None:
     session = ownership_session
     RenderedTaskInstanceFields.set_for_attempt(
         task_instance_id=CURRENT_ID,
@@ -450,7 +450,7 @@ def test_rendered_fields_v2_empty_values_shadow_legacy(ownership_session):
     assert fields.k8s_pod_yaml is None
 
 
-def test_rendered_field_delete_prevents_legacy_fallback(ownership_session):
+def test_rendered_field_delete_prevents_legacy_fallback(ownership_session) -> None:
     session = ownership_session
     RenderedTaskInstanceFields.set_for_attempt(
         task_instance_id=CURRENT_ID,
@@ -464,7 +464,7 @@ def test_rendered_field_delete_prevents_legacy_fallback(ownership_session):
     assert session.scalar(sa.select(sa.func.count()).select_from(table(session.connection(), "rtif_v1"))) == 0
 
 
-def test_load_legacy_rendered_fields_fills_only_attempts_without_a_joined_row(ownership_session):
+def test_load_legacy_rendered_fields_fills_only_attempts_without_a_joined_row(ownership_session) -> None:
     session = ownership_session
     tis = list(
         session.scalars(
@@ -485,7 +485,7 @@ def test_load_legacy_rendered_fields_fills_only_attempts_without_a_joined_row(ow
         load_legacy_rendered_fields([], session=session)
 
 
-def test_load_legacy_rendered_fields_keeps_the_joined_v2_row(ownership_session):
+def test_load_legacy_rendered_fields_keeps_the_joined_v2_row(ownership_session) -> None:
     session = ownership_session
     RenderedTaskInstanceFields.set_for_attempt(
         task_instance_id=CURRENT_ID, rendered_fields={"v2": "data"}, session=session
@@ -504,7 +504,7 @@ def test_load_legacy_rendered_fields_keeps_the_joined_v2_row(ownership_session):
     assert ti.rendered_task_instance_fields.rendered_fields == {"v2": "data"}
 
 
-def test_load_legacy_rendered_fields_loads_attempts_that_were_not_joined(ownership_session):
+def test_load_legacy_rendered_fields_loads_attempts_that_were_not_joined(ownership_session) -> None:
     session = ownership_session
     ti = session.scalars(
         sa.select(TaskInstance).where(TaskInstance.id == CURRENT_ID).execution_options(populate_existing=True)
@@ -515,7 +515,7 @@ def test_load_legacy_rendered_fields_loads_attempts_that_were_not_joined(ownersh
     assert ti.rendered_task_instance_fields.rendered_fields == {"field": "legacy"}
 
 
-def test_rendered_retention_deletes_both_stores_and_keeps_a_whole_mapped_run(ownership_session):
+def test_rendered_retention_deletes_both_stores_and_keeps_a_whole_mapped_run(ownership_session) -> None:
     session = ownership_session
     run = table(session.connection(), "dag_run")
     session.execute(
@@ -597,7 +597,7 @@ def test_rendered_retention_deletes_both_stores_and_keeps_a_whole_mapped_run(own
         }
 
 
-def test_uuid_store_preserves_custom_serialization(ownership_session):
+def test_uuid_store_preserves_custom_serialization(ownership_session) -> None:
     session = ownership_session
     xcom.XComModel.set_for_attempt(task_instance_id=CURRENT_ID, key="tuple", value=(1, 2), session=session)
     assert xcom.XComModel.deserialize_value(read(session, CURRENT_ID, key="tuple")[0]) == (1, 2)

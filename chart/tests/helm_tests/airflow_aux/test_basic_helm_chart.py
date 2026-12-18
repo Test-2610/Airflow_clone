@@ -72,7 +72,7 @@ OBJECTS_STD_NAMING = {
 class TestBaseChartTest:
     """Tests basic helm chart tests."""
 
-    def test_basic_deployments(self):
+    def test_basic_deployments(self) -> None:
         k8s_objects = render_chart(
             "test-basic",
             {
@@ -142,7 +142,7 @@ class TestBaseChartTest:
                 f"Missing label test-label on {k8s_name}. Current labels: {labels}"
             )
 
-    def test_basic_deployments_with_standard_naming(self):
+    def test_basic_deployments_with_standard_naming(self) -> None:
         k8s_objects = render_chart(
             "test-basic",
             {"useStandardNaming": True},
@@ -150,7 +150,7 @@ class TestBaseChartTest:
         actual = {(x["kind"], x["metadata"]["name"]) for x in k8s_objects}
         assert actual == OBJECTS_STD_NAMING
 
-    def test_basic_deployment_without_statsd(self):
+    def test_basic_deployment_without_statsd(self) -> None:
         k8s_objects = render_chart(
             "test-basic",
             values={"statsd": {"enabled": False}},
@@ -170,7 +170,7 @@ class TestBaseChartTest:
             "CeleryExecutor,KubernetesExecutor",
         ],
     )
-    def test_network_policies_are_valid(self, executor):
+    def test_network_policies_are_valid(self, executor) -> None:
         k8s_objects = render_chart(
             name="test-basic",
             values={
@@ -380,7 +380,7 @@ class TestBaseChartTest:
         if kind_k8s_obj_labels_tuples:
             warnings.warn(f"Unchecked objects: {kind_k8s_obj_labels_tuples.keys()}")
 
-    def test_labels_are_valid_on_job_templates(self):
+    def test_labels_are_valid_on_job_templates(self) -> None:
         """Test labels are correctly applied on all job templates created by this chart."""
         release_name = "test-basic"
         k8s_objects = render_chart(
@@ -417,7 +417,7 @@ class TestBaseChartTest:
             }
             assert dict_of_labels_in_job_templates.get(k8s_object_name) == expected_labels
 
-    def test_annotations_on_airflow_pods_in_deployment(self):
+    def test_annotations_on_airflow_pods_in_deployment(self) -> None:
         """
         Test Annotations are correctly applied.
 
@@ -491,7 +491,7 @@ class TestBaseChartTest:
             "CeleryExecutor,CustomExecutor",
         ],
     )
-    def test_supported_executor(self, executor):
+    def test_supported_executor(self, executor) -> None:
         render_chart(
             "test-basic",
             {
@@ -507,7 +507,7 @@ class TestBaseChartTest:
             "Customexecutor",  # lowercase Executor is disallowed
         ],
     )
-    def test_unsupported_executor(self, invalid_executor):
+    def test_unsupported_executor(self, invalid_executor) -> None:
         with pytest.raises(CalledProcessError):
             render_chart(
                 "test-basic",
@@ -520,7 +520,7 @@ class TestBaseChartTest:
         "image",
         ["airflow", "pod_template", "flower", "statsd", "redis", "pgbouncer", "pgbouncerExporter", "gitSync"],
     )
-    def test_invalid_pull_policy(self, image):
+    def test_invalid_pull_policy(self, image) -> None:
         with pytest.raises(CalledProcessError) as ex_ctx:
             render_chart(
                 "test-basic",
@@ -530,7 +530,7 @@ class TestBaseChartTest:
             )
         assert "value must be one of 'Always', 'Never', 'IfNotPresent'" in ex_ctx.value.stderr.decode()
 
-    def test_invalid_dags_access_mode(self):
+    def test_invalid_dags_access_mode(self) -> None:
         with pytest.raises(CalledProcessError) as ex_ctx:
             render_chart(
                 "test-basic",
@@ -544,11 +544,11 @@ class TestBaseChartTest:
         )
 
     @pytest.mark.parametrize("namespace", ["abc", "123", "123abc", "123-abc"])
-    def test_namespace_names(self, namespace):
+    def test_namespace_names(self, namespace) -> None:
         """Test various namespace names to make sure they render correctly in templates."""
         render_chart(namespace=namespace)
 
-    def test_postgres_connection_url_no_override(self):
+    def test_postgres_connection_url_no_override(self) -> None:
         # no nameoverride provided
         doc = render_chart(
             "my-release",
@@ -559,7 +559,7 @@ class TestBaseChartTest:
             == "postgresql://postgres:postgres@my-release-postgresql.default:5432/postgres?sslmode=disable"
         )
 
-    def test_postgres_connection_url_pgbouncer(self):
+    def test_postgres_connection_url_pgbouncer(self) -> None:
         # no nameoverride, pgbouncer
         doc = render_chart(
             "my-release",
@@ -572,7 +572,7 @@ class TestBaseChartTest:
             "my-release-metadata?sslmode=disable"
         )
 
-    def test_postgres_connection_url_pgbouncer_use_standard_naming(self):
+    def test_postgres_connection_url_pgbouncer_use_standard_naming(self) -> None:
         # no nameoverride, pgbouncer and useStandardNaming
         doc = render_chart(
             "my-release",
@@ -585,7 +585,7 @@ class TestBaseChartTest:
             "my-release-metadata?sslmode=disable"
         )
 
-    def test_postgres_connection_url_name_override(self):
+    def test_postgres_connection_url_name_override(self) -> None:
         # nameoverride provided
         doc = render_chart(
             "my-release",
@@ -598,14 +598,14 @@ class TestBaseChartTest:
             == "postgresql://postgres:postgres@overrideName:5432/postgres?sslmode=disable"
         )
 
-    def test_jwt_secret_has_recommended_length(self):
+    def test_jwt_secret_has_recommended_length(self) -> None:
         doc = render_chart(
             show_only=["templates/secrets/jwt-secret.yaml"],
         )[0]
 
         assert len(base64.b64decode(doc["data"]["jwt-secret"]).decode("utf-8")) >= 64
 
-    def test_priority_classes(self):
+    def test_priority_classes(self) -> None:
         pc = [
             {"name": "class1", "preemptionPolicy": "PreemptLowerPriority", "value": 1000},
             {
@@ -632,7 +632,7 @@ class TestBaseChartTest:
             assert objs[i]["description"] == "This priority class will not cause other pods to be preempted."
         assert objs[1]["metadata"]["annotations"]["key1"] == "value1"
 
-    def test_priority_classes_default_preemption(self):
+    def test_priority_classes_default_preemption(self) -> None:
         obj = render_chart(
             "my-release",
             show_only=["templates/priorityclasses/priority-classes.yaml"],
@@ -646,7 +646,7 @@ class TestBaseChartTest:
         assert obj["preemptionPolicy"] == "PreemptLowerPriority"
         assert obj["description"] == "This priority class will not cause other pods to be preempted."
 
-    def test_redis_broker_connection_url(self):
+    def test_redis_broker_connection_url(self) -> None:
         # no nameoverride, redis
         doc = render_chart(
             "my-release",
@@ -658,7 +658,7 @@ class TestBaseChartTest:
             == "redis://:test1234@my-release-redis:6379/0"
         )
 
-    def test_redis_broker_connection_url_use_standard_naming(self):
+    def test_redis_broker_connection_url_use_standard_naming(self) -> None:
         # no nameoverride, redis and useStandardNaming
         doc = render_chart(
             "my-release",

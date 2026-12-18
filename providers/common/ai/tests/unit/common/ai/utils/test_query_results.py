@@ -45,11 +45,11 @@ def _build(columns, rows, *, max_rows=50, max_result_bytes=65_536, more=False, t
 
 
 class TestShape:
-    def test_columns_are_named_once(self):
+    def test_columns_are_named_once(self) -> None:
         data = _build(["id", "name"], [(1, "a"), (2, "b")])
         assert data == {"columns": ["id", "name"], "rows": [[1, "a"], [2, "b"]], "row_count": 2}
 
-    def test_columnar_is_smaller_than_a_dict_per_row(self):
+    def test_columnar_is_smaller_than_a_dict_per_row(self) -> None:
         """The saving that motivates the shape: on a wide table the repeated column
         names, not the values, are the bulk of the payload."""
         columns = [f"column_name_{i}" for i in range(500)]
@@ -66,7 +66,7 @@ class TestShape:
         # with row count; at 10 rows it is already a factor of three.
         assert len(columnar) * 3 < len(per_row_dicts)
 
-    def test_non_json_types_are_stringified(self):
+    def test_non_json_types_are_stringified(self) -> None:
         data = _build(
             ["at", "amount"],
             [(datetime.datetime(2026, 8, 8, 12, 0), Decimal("1.50"))],
@@ -75,15 +75,15 @@ class TestShape:
 
 
 class TestTotalRows:
-    def test_included_when_known(self):
+    def test_included_when_known(self) -> None:
         assert _build(["id"], [(1,)], total=97)["total_rows"] == 97
 
-    def test_absent_when_the_driver_reports_none(self):
+    def test_absent_when_the_driver_reports_none(self) -> None:
         assert "total_rows" not in _build(["id"], [(1,)], total=None)
 
 
 class TestByteBudget:
-    def test_budget_is_accounted_exactly(self):
+    def test_budget_is_accounted_exactly(self) -> None:
         """The per-row measurement uses the same serializer and separators as the final
         dump, so the emitted columns-plus-rows must land inside the budget."""
         columns = [f"col_{i}" for i in range(20)]
@@ -102,18 +102,18 @@ class TestByteBudget:
         assert measured > budget - row_size
         assert data["truncated_by"] == "max_result_bytes"
 
-    def test_max_rows_wins_when_it_bites_first(self):
+    def test_max_rows_wins_when_it_bites_first(self) -> None:
         data = _build(["id"], [(1,)], more=True)
         assert data["truncated"] is True
         assert data["truncated_by"] == "max_rows"
 
-    def test_a_single_oversized_row_yields_a_narrowing_hint(self):
+    def test_a_single_oversized_row_yields_a_narrowing_hint(self) -> None:
         data = _build(["blob"], [("x" * 400,)], max_result_bytes=100)
         assert data["rows"] == []
         assert data["truncated_by"] == "max_result_bytes"
         assert "first row alone exceeds max_result_bytes (100)" in data["hint"]
 
-    def test_an_oversized_row_stops_the_result_rather_than_being_skipped(self):
+    def test_an_oversized_row_stops_the_result_rather_than_being_skipped(self) -> None:
         """Packing later rows around a wide one would hand the agent a prefix with a
         hole in it. Stopping keeps 'rows 1..n' meaning what it says."""
         rows = [("small",), ("x" * 5000,), ("small",), ("small",)]
@@ -122,7 +122,7 @@ class TestByteBudget:
         assert data["rows"] == [["small"]]
         assert data["truncated_by"] == "max_result_bytes"
 
-    def test_partial_byte_truncation_still_guides_the_agent(self):
+    def test_partial_byte_truncation_still_guides_the_agent(self) -> None:
         """The partial case is the common one; it used to carry no hint at all, so the
         agent saw a short result with no reason to change its query."""
         rows = [("small",), ("x" * 5000,), ("small",)]
@@ -131,7 +131,7 @@ class TestByteBudget:
         assert "Stopped after 1 row:" in data["hint"]
         assert "Select fewer columns" in data["hint"]
 
-    def test_budget_counts_bytes_not_escape_sequences(self):
+    def test_budget_counts_bytes_not_escape_sequences(self) -> None:
         """With ensure_ascii the budget charges six characters per CJK character, so a
         Japanese result would be truncated several times earlier than an English one
         carrying the same information."""
@@ -142,13 +142,13 @@ class TestByteBudget:
         # Three bytes per character, not the six an escaped \uXXXX would cost.
         assert data["row_count"] > 40 / 2
 
-    def test_reported_size_is_bytes_for_non_ascii(self):
+    def test_reported_size_is_bytes_for_non_ascii(self) -> None:
         rows = [("é" * 200,)]
         data = _build(["text"], rows, max_result_bytes=300)
         # 400 bytes of payload cannot fit a 300-byte budget, though it is 200 characters.
         assert data["rows"] == []
 
-    def test_columns_over_budget_report_the_shape_without_the_names(self):
+    def test_columns_over_budget_report_the_shape_without_the_names(self) -> None:
         columns = [f"column_name_{i}" for i in range(3000)]
         data = _build(columns, [tuple(range(3000))], max_result_bytes=512, total=9)
 
@@ -159,17 +159,17 @@ class TestByteBudget:
         assert "3000 columns" in data["hint"]
 
     @pytest.mark.parametrize("max_result_bytes", [0, -1])
-    def test_non_positive_budget_returns_no_rows_rather_than_raising(self, max_result_bytes):
+    def test_non_positive_budget_returns_no_rows_rather_than_raising(self, max_result_bytes) -> None:
         data = _build(["id"], [(1,)], max_result_bytes=max_result_bytes)
         assert data["row_count"] == 0
 
-    def test_empty_result_is_not_reported_as_truncated(self):
+    def test_empty_result_is_not_reported_as_truncated(self) -> None:
         data = _build(["id", "name"], [])
         assert data == {"columns": ["id", "name"], "rows": [], "row_count": 0}
 
 
 @pytest.mark.enable_redact
-def test_a_secret_that_json_escapes_is_masked_in_the_rows(register_secret):
+def test_a_secret_that_json_escapes_is_masked_in_the_rows(register_secret) -> None:
     secret = register_secret('db-pa"ss-91c3')
 
     result = _build(["user", "password"], [["admin", secret]])
@@ -178,7 +178,7 @@ def test_a_secret_that_json_escapes_is_masked_in_the_rows(register_secret):
 
 
 @pytest.mark.enable_redact
-def test_truncate_comment_masks_a_secret_before_cutting(registered_secret):
+def test_truncate_comment_masks_a_secret_before_cutting(registered_secret) -> None:
     comment = "x" * 190 + registered_secret + "y" * 50
 
     assert truncate_comment(comment) == "x" * 190 + "***" + "y" * 6 + "\u2026"
@@ -200,11 +200,11 @@ def _cols(n: int, *, type_: str = "VARCHAR", prefix: str = "col") -> list[dict[s
 
 
 class TestSchemaResult:
-    def test_small_table_returns_every_column(self):
+    def test_small_table_returns_every_column(self) -> None:
         cols = _cols(3)
         assert _schema(cols) == {"columns": cols, "column_count": 3}
 
-    def test_name_contains_filters_case_insensitively(self):
+    def test_name_contains_filters_case_insensitively(self) -> None:
         cols = [
             {"name": "CustomerId", "type": "INT"},
             {"name": "amount", "type": "NUMERIC"},
@@ -217,11 +217,11 @@ class TestSchemaResult:
         assert data["total_columns"] == 3
         assert "truncated" not in data
 
-    def test_empty_name_contains_is_treated_as_no_filter(self):
+    def test_empty_name_contains_is_treated_as_no_filter(self) -> None:
         cols = _cols(3)
         assert _schema(cols, name_contains="") == {"columns": cols, "column_count": 3}
 
-    def test_name_contains_with_no_matches_guides_without_erroring(self):
+    def test_name_contains_with_no_matches_guides_without_erroring(self) -> None:
         data = _schema(_cols(5), name_contains="zzz")
         assert data["columns"] == []
         assert data["column_count"] == 0
@@ -230,7 +230,7 @@ class TestSchemaResult:
         assert "error" not in data
         assert "all 5 columns" in data["hint"]
 
-    def test_no_match_on_a_wide_table_does_not_point_back_at_the_filter(self):
+    def test_no_match_on_a_wide_table_does_not_point_back_at_the_filter(self) -> None:
         """When the full list would itself summarize, the hint must not say 'call without it'."""
         data = _schema(_cols(300), max_columns=100, name_contains="zzz")
         assert data["columns"] == []
@@ -238,7 +238,7 @@ class TestSchemaResult:
         assert "without name_contains" not in data["hint"]
         assert "different substring" in data["hint"]
 
-    def test_too_many_columns_are_summarized_not_listed(self):
+    def test_too_many_columns_are_summarized_not_listed(self) -> None:
         raw = build_schema_result(_cols(250), max_columns=100, max_result_bytes=65_536)
         data = json.loads(raw)
         assert data["truncated"] is True
@@ -254,14 +254,14 @@ class TestSchemaResult:
         assert "name_contains" in data["hint"]
 
     @pytest.mark.parametrize("budget", [500, 2000, 65_536])
-    def test_summary_never_exceeds_the_byte_budget(self, budget):
+    def test_summary_never_exceeds_the_byte_budget(self, budget) -> None:
         """The contract the docstring promises: a summary that fits the budget stays within it."""
         cols = [{"name": f"customer_attribute_{i}", "type": "VARCHAR(255)"} for i in range(500)]
         raw = build_schema_result(cols, max_columns=100, max_result_bytes=budget)
         assert json.loads(raw)["truncated"] is True
         assert len(raw.encode("utf-8")) <= budget
 
-    def test_histogram_is_dropped_but_the_sample_is_still_filled(self):
+    def test_histogram_is_dropped_but_the_sample_is_still_filled(self) -> None:
         """A histogram too big for the budget must not strip the preview off every column too."""
         # Many distinct long type names make the histogram large. The budget holds the core plus a
         # few short-named columns but not the histogram.
@@ -271,7 +271,7 @@ class TestSchemaResult:
         assert "type_histogram" not in data
         assert len(data["sample_columns"]) >= 1
 
-    def test_an_oversized_column_early_in_the_window_is_skipped_not_fatal(self):
+    def test_an_oversized_column_early_in_the_window_is_skipped_not_fatal(self) -> None:
         """A wide column at the front of the preview window is skipped, not a full stop."""
         # One ~2 KB struct type at position 0, then narrow columns. The preview must skip the wide
         # one and keep filling from the rest rather than coming back empty.
@@ -281,7 +281,7 @@ class TestSchemaResult:
         assert len(data["sample_columns"]) >= 1
         assert all(col["name"] != "wide" for col in data["sample_columns"])
 
-    def test_the_max_columns_boundary_is_exact(self):
+    def test_the_max_columns_boundary_is_exact(self) -> None:
         """Exactly max_columns returns the full list, and one more summarizes by count."""
         at_limit = _schema(_cols(100), max_columns=100)
         assert at_limit["column_count"] == 100
@@ -294,17 +294,17 @@ class TestSchemaResult:
         over_bytes = _schema(_cols(100), max_columns=100, max_result_bytes=500)
         assert over_bytes["truncated_by"] == "max_result_bytes"
 
-    def test_long_names_blow_the_byte_budget_despite_few_columns(self):
+    def test_long_names_blow_the_byte_budget_despite_few_columns(self) -> None:
         cols = [{"name": "x" * 500, "type": "VARCHAR"} for _ in range(10)]
         data = _schema(cols, max_columns=100, max_result_bytes=512)
         assert data["truncated"] is True
         assert data["truncated_by"] == "max_result_bytes"
 
-    def test_max_columns_takes_precedence_when_both_bounds_are_exceeded(self):
+    def test_max_columns_takes_precedence_when_both_bounds_are_exceeded(self) -> None:
         data = _schema(_cols(300), max_columns=100, max_result_bytes=256)
         assert data["truncated_by"] == "max_columns"
 
-    def test_summary_hint_is_worded_from_the_limit_it_hit(self):
+    def test_summary_hint_is_worded_from_the_limit_it_hit(self) -> None:
         over_count = _schema(_cols(250), max_columns=100)
         assert "250 columns, more than the max_columns limit of 100" in over_count["hint"]
 
@@ -315,7 +315,7 @@ class TestSchemaResult:
         assert "1 column that did not fit max_result_bytes" in over_bytes["hint"]
         assert "1 columns" not in over_bytes["hint"]
 
-    def test_filtered_result_still_too_wide_is_summarized(self):
+    def test_filtered_result_still_too_wide_is_summarized(self) -> None:
         cols = [{"name": f"customer_{i}", "type": "VARCHAR"} for i in range(200)]
         data = _schema(cols, max_columns=100, name_contains="customer")
         assert data["truncated"] is True
@@ -324,7 +324,7 @@ class TestSchemaResult:
         assert data["total_columns"] == 200
         assert "more specific name_contains" in data["hint"]
 
-    def test_type_histogram_is_capped_and_ordered_by_count(self):
+    def test_type_histogram_is_capped_and_ordered_by_count(self) -> None:
         cols: list[dict[str, str]] = []
         for t in range(30):
             cols.extend({"name": f"c_{t}_{i}", "type": f"T{t:02d}"} for i in range(t + 1))
@@ -335,7 +335,7 @@ class TestSchemaResult:
         assert keys[-1] == "(other)"
         assert histogram["(other)"] == sum(range(1, 11))  # T00..T09 => 1 + 2 + ... + 10
 
-    def test_summary_core_survives_a_pathologically_small_budget(self):
+    def test_summary_core_survives_a_pathologically_small_budget(self) -> None:
         data = _schema(_cols(300), max_columns=100, max_result_bytes=1)
         assert data["column_count"] == 300
         assert data["truncated"] is True
@@ -346,10 +346,10 @@ class TestSchemaResult:
 
 
 class TestSchemaToolName:
-    def test_description_names_the_given_tool(self):
+    def test_description_names_the_given_tool(self) -> None:
         assert "Call pg_get_schema again" in build_get_schema_description(tool_name="pg_get_schema")
 
-    def test_description_defaults_to_the_bare_name(self):
+    def test_description_defaults_to_the_bare_name(self) -> None:
         assert "Call get_schema again" in build_get_schema_description()
 
     @pytest.mark.parametrize(
@@ -359,13 +359,13 @@ class TestSchemaToolName:
             pytest.param(False, False, id="without-comments"),
         ],
     )
-    def test_description_mentions_comments_only_when_asked(self, include_comments, mentions_comments):
+    def test_description_mentions_comments_only_when_asked(self, include_comments, mentions_comments) -> None:
         description = build_get_schema_description(include_comments=include_comments)
         assert ("`table_comment`" in description) is mentions_comments
         assert ("`comments_omitted`" in description) is mentions_comments
         assert ("comment" in description.casefold()) is mentions_comments
 
-    def test_hints_name_the_given_tool(self):
+    def test_hints_name_the_given_tool(self) -> None:
         no_match = json.loads(
             build_schema_result(
                 _cols(3),
@@ -392,12 +392,12 @@ class TestSchemaToolName:
         pytest.param("a" * 201, "a" * 199 + "\u2026", id="over-limit"),
     ],
 )
-def test_truncate_comment(comment, expected):
+def test_truncate_comment(comment, expected) -> None:
     assert truncate_comment(comment) == expected
 
 
 class TestSchemaComments:
-    def test_table_comment_is_returned_only_when_present(self):
+    def test_table_comment_is_returned_only_when_present(self) -> None:
         with_comment = json.loads(
             build_schema_result(
                 _cols(2), max_columns=100, max_result_bytes=65_536, table_comment="Customer orders"
@@ -407,7 +407,7 @@ class TestSchemaComments:
         assert with_comment["table_comment"] == "Customer orders"
         assert "table_comment" not in without
 
-    def test_summary_keeps_table_comment_and_drops_column_comments(self):
+    def test_summary_keeps_table_comment_and_drops_column_comments(self) -> None:
         cols = [{**col, "comment": "note"} for col in _cols(250)]
         data = json.loads(
             build_schema_result(cols, max_columns=100, max_result_bytes=65_536, table_comment="Wide table")
@@ -425,7 +425,7 @@ class TestSchemaComments:
             pytest.param("col", "more specific name_contains", id="filtered"),
         ],
     )
-    def test_column_comments_are_dropped_before_summarizing(self, name_contains, advice):
+    def test_column_comments_are_dropped_before_summarizing(self, name_contains, advice) -> None:
         cols = _cols(10)
         data = json.loads(
             build_schema_result(
@@ -445,7 +445,7 @@ class TestSchemaComments:
             assert data["name_contains"] == name_contains
             assert data["total_columns"] == 10
 
-    def test_columns_too_wide_even_without_comments_are_summarized(self):
+    def test_columns_too_wide_even_without_comments_are_summarized(self) -> None:
         data = json.loads(
             build_schema_result(
                 [{**col, "comment": "x" * 200} for col in _cols(10, prefix="c" * 100)],
@@ -458,7 +458,7 @@ class TestSchemaComments:
         assert "columns" not in data
         assert data["sample_columns"]
 
-    def test_summary_without_comments_is_unchanged(self):
+    def test_summary_without_comments_is_unchanged(self) -> None:
         data = json.loads(build_schema_result(_cols(250), max_columns=100, max_result_bytes=65_536))
         assert "comments_omitted" not in data
         assert "table_comment" not in data

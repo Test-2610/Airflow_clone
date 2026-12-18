@@ -103,7 +103,7 @@ def test_loop_selectors_survive_comms_and_http_transport(
     assert requests[0].url.params[field] == "true"
 
 
-def test_get_asset_state_store_by_name_wraps_response_as_result(client):
+def test_get_asset_state_store_by_name_wraps_response_as_result(client) -> None:
     client.asset_state_store.get.return_value = AssetStateStoreResponse(value="2026-01-01")
 
     result, dump_opts = handle_get_asset_state_store_by_name(
@@ -115,7 +115,7 @@ def test_get_asset_state_store_by_name_wraps_response_as_result(client):
     assert dump_opts == {}
 
 
-def test_get_asset_state_store_by_name_passes_through_error_response(client):
+def test_get_asset_state_store_by_name_passes_through_error_response(client) -> None:
     err = ErrorResponse(error=ErrorType.ASSET_STORE_NOT_FOUND, detail={"key": "watermark"})
     client.asset_state_store.get.return_value = err
 
@@ -127,7 +127,7 @@ def test_get_asset_state_store_by_name_passes_through_error_response(client):
     assert dump_opts == {}
 
 
-def test_get_asset_state_store_by_uri_wraps_response_as_result(client):
+def test_get_asset_state_store_by_uri_wraps_response_as_result(client) -> None:
     client.asset_state_store.get.return_value = AssetStateStoreResponse(value="2026-01-01")
 
     result, dump_opts = handle_get_asset_state_store_by_uri(
@@ -139,7 +139,7 @@ def test_get_asset_state_store_by_uri_wraps_response_as_result(client):
     assert dump_opts == {}
 
 
-def test_get_asset_state_store_by_uri_passes_through_error_response(client):
+def test_get_asset_state_store_by_uri_passes_through_error_response(client) -> None:
     err = ErrorResponse(error=ErrorType.ASSET_STORE_NOT_FOUND, detail={"key": "watermark"})
     client.asset_state_store.get.return_value = err
 
@@ -210,7 +210,7 @@ def test_get_asset_state_store_by_uri_passes_through_error_response(client):
         ),
     ],
 )
-def test_asset_store_delegates_to_client(client, handler, msg, call_kwargs, method):
+def test_asset_store_delegates_to_client(client, handler, msg, call_kwargs, method) -> None:
     result, dump_opts = handler(client, msg(**call_kwargs))
 
     getattr(client.asset_state_store, method).assert_called_once_with(**call_kwargs)

@@ -45,14 +45,14 @@ class TestVerticaHookConn:
         self.db_hook.get_connection.return_value = self.connection
 
     @patch("airflow.providers.vertica.hooks.vertica.connect")
-    def test_get_conn(self, mock_connect):
+    def test_get_conn(self, mock_connect) -> None:
         self.db_hook.get_conn()
         mock_connect.assert_called_once_with(
             host="host", port=5433, database="vertica", user="login", password="password"
         )
 
     @patch("airflow.providers.vertica.hooks.vertica.connect")
-    def test_get_conn_extra_parameters_no_cast(self, mock_connect):
+    def test_get_conn_extra_parameters_no_cast(self, mock_connect) -> None:
         """Test if parameters are correctly passed to connection"""
         extra_dict = self.connection.extra_dejson
         bool_options = [
@@ -98,7 +98,7 @@ class TestVerticaHookConn:
         assert kwargs["log_path"] is None
 
     @patch("airflow.providers.vertica.hooks.vertica.connect")
-    def test_get_conn_extra_parameters_cast(self, mock_connect):
+    def test_get_conn_extra_parameters_cast(self, mock_connect) -> None:
         """Test if parameters that can be passed either as string or int/bool
         like log_level are correctly converted when passed as string
         (while test_get_conn_extra_parameters_no_cast tests them passed as int/bool)"""
@@ -146,7 +146,7 @@ class TestVerticaHook:
         self.db_hook = UnitTestVerticaHook()
 
     @patch("airflow.providers.common.sql.hooks.sql.DbApiHook.insert_rows")
-    def test_insert_rows(self, mock_insert_rows):
+    def test_insert_rows(self, mock_insert_rows) -> None:
         table = "table"
         rows = [("hello",), ("world",)]
         target_fields = None
@@ -154,7 +154,7 @@ class TestVerticaHook:
         self.db_hook.insert_rows(table, rows, target_fields, commit_every)
         mock_insert_rows.assert_called_once_with(table, rows, None, 10)
 
-    def test_get_first_record(self):
+    def test_get_first_record(self) -> None:
         statement = "SQL"
         result_sets = [("row1",), ("row2",)]
         self.cur.fetchone.side_effect = [result_sets[0], None]
@@ -164,7 +164,7 @@ class TestVerticaHook:
         self.cur.close.assert_called_once_with()
         self.cur.execute.assert_called_once_with(statement)
 
-    def test_get_records(self):
+    def test_get_records(self) -> None:
         statement = "SQL"
         result_sets = [("row1",), ("row2",)]
         self.cur.fetchall.return_value = result_sets
@@ -174,7 +174,7 @@ class TestVerticaHook:
         self.cur.close.assert_called_once_with()
         self.cur.execute.assert_called_once_with(statement)
 
-    def test_get_df_pandas(self):
+    def test_get_df_pandas(self) -> None:
         statement = "SQL"
         column = "col"
         result_sets = [("row1",), ("row2",)]
@@ -187,7 +187,7 @@ class TestVerticaHook:
         assert result_sets[0][0] == df.values.tolist()[0][0]
         assert result_sets[1][0] == df.values.tolist()[1][0]
 
-    def test_get_df_polars(self):
+    def test_get_df_polars(self) -> None:
         statement = "SQL"
         column = "col"
         result_sets = [("row1",), ("row2",)]
@@ -230,7 +230,7 @@ class TestVerticaHookLineage:
         )
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-    def test_run_hook_lineage(self, mock_send_lineage):
+    def test_run_hook_lineage(self, mock_send_lineage) -> None:
         statement = "SELECT 1"
         self.cur.fetchall.return_value = []
 
@@ -244,7 +244,7 @@ class TestVerticaHookLineage:
         assert call_kw["cur"] is self.cur
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-    def test_insert_rows_hook_lineage(self, mock_send_lineage):
+    def test_insert_rows_hook_lineage(self, mock_send_lineage) -> None:
         table = "table"
         rows = [("hello",), ("world",)]
 
@@ -258,7 +258,7 @@ class TestVerticaHookLineage:
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df")
-    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage):
+    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage) -> None:
         sql = "SELECT 1"
         parameters = ("x",)
         self.db_hook.get_df(sql, parameters=parameters)
@@ -271,7 +271,7 @@ class TestVerticaHookLineage:
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df_by_chunks")
-    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage):
+    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage) -> None:
         sql = "SELECT 1"
         parameters = ("x",)
         self.db_hook.get_df_by_chunks(sql, parameters=parameters, chunksize=1)
@@ -312,7 +312,7 @@ class TestVerticaHookResultSetDrain:
         [None, fetch_all_handler, fetch_one_handler, lambda cur: "custom"],
         ids=["no_handler", "fetch_all", "fetch_one", "custom"],
     )
-    def test_error_in_later_statement_is_raised(self, handler):
+    def test_error_in_later_statement_is_raised(self, handler) -> None:
         self.cur.nextset.side_effect = [True, RuntimeError("Duplicate key values")]
         with pytest.raises(RuntimeError, match="Duplicate key values"):
             self.db_hook.run("INSERT INTO t VALUES (1); INSERT INTO t VALUES (1);", handler=handler)
@@ -322,7 +322,7 @@ class TestVerticaHookResultSetDrain:
         [None, fetch_all_handler, fetch_one_handler, lambda cur: "custom"],
         ids=["no_handler", "fetch_all", "fetch_one", "custom"],
     )
-    def test_error_after_rows_of_later_statement_is_raised(self, handler):
+    def test_error_after_rows_of_later_statement_is_raised(self, handler) -> None:
         # SELECT 1; SELECT a/b FROM t; -- the second statement returns a row, then fails on the next
         # one. nextset() would skip that error, only fetchone() raises it.
         self.cur.fetchall.return_value = [(1,)]
@@ -331,32 +331,32 @@ class TestVerticaHookResultSetDrain:
         with pytest.raises(RuntimeError, match="Division by zero"):
             self.db_hook.run("SELECT 1; SELECT a/b FROM t;", handler=handler)
 
-    def test_error_in_rest_of_consumed_result_set_is_raised(self):
+    def test_error_in_rest_of_consumed_result_set_is_raised(self) -> None:
         # fetch_one_handler reads one row of the only statement; its next row fails.
         self.cur.fetchone.side_effect = [(4,), RuntimeError("Division by zero")]
         self.cur.nextset.return_value = False
         with pytest.raises(RuntimeError, match="Division by zero"):
             self.db_hook.run("SELECT a/b FROM t;", handler=fetch_one_handler)
 
-    def test_all_result_sets_are_consumed(self):
+    def test_all_result_sets_are_consumed(self) -> None:
         self.cur.nextset.side_effect = [True, True, False]
         assert self.db_hook.run("CREATE TABLE t (a INT); INSERT INTO t VALUES (1); SELECT 1;") is None
         assert self.cur.nextset.call_count == 3
 
-    def test_handler_result_is_returned_after_drain(self):
+    def test_handler_result_is_returned_after_drain(self) -> None:
         self.cur.nextset.side_effect = [True, False]
         self.cur.description = [("?column?", None, None, None, None, None, None)]
         self.cur.fetchone.side_effect = [(1,), None, (2,), None]
         assert self.db_hook.run("SELECT 1; SELECT 2;", handler=fetch_one_handler) == (1,)
         assert self.cur.nextset.call_count == 2
 
-    def test_each_split_statement_is_drained(self):
+    def test_each_split_statement_is_drained(self) -> None:
         self.cur.nextset.side_effect = [False, False]
         self.db_hook.run("SELECT 1; SELECT 2;", split_statements=True)
         assert self.cur.execute.call_count == 2
         assert self.cur.nextset.call_count == 2
 
-    def test_vertica_fetch_all_handler_drains(self):
+    def test_vertica_fetch_all_handler_drains(self) -> None:
         self.cur.fetchall.return_value = [(1,)]
         self.cur.nextset.side_effect = [True, RuntimeError("Division by zero")]
         with pytest.raises(RuntimeError, match="Division by zero"):
@@ -387,7 +387,7 @@ class TestVerticaHookResultSetDrain:
         self.db_hook.run("SELECT 1 AS a; SELECT 2 AS b, 3 AS c;", handler=handler)
         assert self.db_hook.descriptions == [first_description]
 
-    def test_no_descriptions_without_handler(self):
+    def test_no_descriptions_without_handler(self) -> None:
         self.cur.description = [("a", None, None, None, None, None, None)]
         self.cur.nextset.side_effect = [False]
         self.db_hook.run("SELECT 1 AS a;")

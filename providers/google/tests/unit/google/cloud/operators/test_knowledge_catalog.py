@@ -167,5 +167,5 @@ from airflow.providers.google.cloud.operators.knowledge_catalog import (
         (KnowledgeCatalogDeleteEntryOperator, DataplexCatalogDeleteEntryOperator),
     ],
 )
-def test_knowledge_catalog_aliases(alias_operator, original_operator):
+def test_knowledge_catalog_aliases(alias_operator, original_operator) -> None:
     assert alias_operator is original_operator

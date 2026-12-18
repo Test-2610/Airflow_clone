@@ -46,7 +46,7 @@ class TestBigtableWaitForTableReplication:
         ],
     )
     @mock.patch("airflow.providers.google.cloud.sensors.bigtable.BigtableHook")
-    def test_empty_attribute(self, mock_hook, missing_attribute, project_id, instance_id, table_id):
+    def test_empty_attribute(self, mock_hook, missing_attribute, project_id, instance_id, table_id) -> None:
         with pytest.raises(AirflowException) as ctx:
             BigtableTableReplicationCompletedSensor(
                 project_id=project_id,
@@ -61,7 +61,7 @@ class TestBigtableWaitForTableReplication:
         mock_hook.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.sensors.bigtable.BigtableHook")
-    def test_wait_no_instance(self, mock_hook):
+    def test_wait_no_instance(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = None
 
         op = BigtableTableReplicationCompletedSensor(
@@ -79,7 +79,7 @@ class TestBigtableWaitForTableReplication:
         )
 
     @mock.patch("airflow.providers.google.cloud.sensors.bigtable.BigtableHook")
-    def test_wait_no_table(self, mock_hook):
+    def test_wait_no_table(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = mock.Mock(Instance)
         mock_hook.return_value.get_cluster_states_for_table.side_effect = mock.Mock(
             side_effect=google.api_core.exceptions.NotFound("Table not found.")
@@ -100,7 +100,7 @@ class TestBigtableWaitForTableReplication:
         )
 
     @mock.patch("airflow.providers.google.cloud.sensors.bigtable.BigtableHook")
-    def test_wait_not_ready(self, mock_hook):
+    def test_wait_not_ready(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = mock.Mock(Instance)
         mock_hook.return_value.get_cluster_states_for_table.return_value = {"cl-id": ClusterState(0)}
         op = BigtableTableReplicationCompletedSensor(
@@ -118,7 +118,7 @@ class TestBigtableWaitForTableReplication:
         )
 
     @mock.patch("airflow.providers.google.cloud.sensors.bigtable.BigtableHook")
-    def test_wait_ready(self, mock_hook):
+    def test_wait_ready(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = mock.Mock(Instance)
         mock_hook.return_value.get_cluster_states_for_table.return_value = {"cl-id": ClusterState(4)}
         op = BigtableTableReplicationCompletedSensor(

@@ -57,7 +57,7 @@ class TestWorkflowsHook:
     @mock.patch(BASE_PATH.format("WorkflowsHook.get_client_options"))
     @mock.patch(BASE_PATH.format("WorkflowsHook.get_credentials"))
     @mock.patch(BASE_PATH.format("WorkflowsClient"))
-    def test_get_workflows_client(self, mock_client, mock_get_credentials, mock_get_client_options):
+    def test_get_workflows_client(self, mock_client, mock_get_credentials, mock_get_client_options) -> None:
         self.hook.get_workflows_client()
         mock_client.assert_called_once_with(
             credentials=mock_get_credentials.return_value,
@@ -68,7 +68,7 @@ class TestWorkflowsHook:
     @mock.patch(BASE_PATH.format("WorkflowsHook.get_client_options"))
     @mock.patch(BASE_PATH.format("WorkflowsHook.get_credentials"))
     @mock.patch(BASE_PATH.format("ExecutionsClient"))
-    def test_get_executions_client(self, mock_client, mock_get_credentials, mock_get_client_options):
+    def test_get_executions_client(self, mock_client, mock_get_credentials, mock_get_client_options) -> None:
         self.hook.get_executions_client()
         mock_client.assert_called_once_with(
             credentials=mock_get_credentials.return_value,
@@ -77,7 +77,7 @@ class TestWorkflowsHook:
         )
 
     @mock.patch(BASE_PATH.format("WorkflowsHook.get_workflows_client"))
-    def test_create_workflow(self, mock_client):
+    def test_create_workflow(self, mock_client) -> None:
         result = self.hook.create_workflow(
             workflow=WORKFLOW,
             workflow_id=WORKFLOW_ID,
@@ -97,7 +97,7 @@ class TestWorkflowsHook:
         )
 
     @mock.patch(BASE_PATH.format("WorkflowsHook.get_workflows_client"))
-    def test_get_workflow(self, mock_client):
+    def test_get_workflow(self, mock_client) -> None:
         result = self.hook.get_workflow(
             workflow_id=WORKFLOW_ID,
             location=LOCATION,
@@ -116,7 +116,7 @@ class TestWorkflowsHook:
         )
 
     @mock.patch(BASE_PATH.format("WorkflowsHook.get_workflows_client"))
-    def test_update_workflow(self, mock_client):
+    def test_update_workflow(self, mock_client) -> None:
         result = self.hook.update_workflow(
             workflow=WORKFLOW,
             update_mask=UPDATE_MASK,
@@ -137,7 +137,7 @@ class TestWorkflowsHook:
         )
 
     @mock.patch(BASE_PATH.format("WorkflowsHook.get_workflows_client"))
-    def test_delete_workflow(self, mock_client):
+    def test_delete_workflow(self, mock_client) -> None:
         result = self.hook.delete_workflow(
             workflow_id=WORKFLOW_ID,
             location=LOCATION,
@@ -156,7 +156,7 @@ class TestWorkflowsHook:
         )
 
     @mock.patch(BASE_PATH.format("WorkflowsHook.get_workflows_client"))
-    def test_list_workflows(self, mock_client):
+    def test_list_workflows(self, mock_client) -> None:
         result = self.hook.list_workflows(
             location=LOCATION,
             project_id=PROJECT_ID,
@@ -180,7 +180,7 @@ class TestWorkflowsHook:
         )
 
     @mock.patch(BASE_PATH.format("WorkflowsHook.get_executions_client"))
-    def test_create_execution(self, mock_client):
+    def test_create_execution(self, mock_client) -> None:
         result = self.hook.create_execution(
             workflow_id=WORKFLOW_ID,
             location=LOCATION,
@@ -203,7 +203,7 @@ class TestWorkflowsHook:
         )
 
     @mock.patch(BASE_PATH.format("WorkflowsHook.get_executions_client"))
-    def test_create_execution_with_nested(self, mock_client):
+    def test_create_execution_with_nested(self, mock_client) -> None:
         result = self.hook.create_execution(
             workflow_id=WORKFLOW_ID,
             location=LOCATION,
@@ -226,7 +226,7 @@ class TestWorkflowsHook:
         )
 
     @mock.patch(BASE_PATH.format("WorkflowsHook.get_executions_client"))
-    def test_get_execution(self, mock_client):
+    def test_get_execution(self, mock_client) -> None:
         result = self.hook.get_execution(
             workflow_id=WORKFLOW_ID,
             execution_id=EXECUTION_ID,
@@ -246,7 +246,7 @@ class TestWorkflowsHook:
         )
 
     @mock.patch(BASE_PATH.format("WorkflowsHook.get_executions_client"))
-    def test_cancel_execution(self, mock_client):
+    def test_cancel_execution(self, mock_client) -> None:
         result = self.hook.cancel_execution(
             workflow_id=WORKFLOW_ID,
             execution_id=EXECUTION_ID,
@@ -266,7 +266,7 @@ class TestWorkflowsHook:
         )
 
     @mock.patch(BASE_PATH.format("WorkflowsHook.get_executions_client"))
-    def test_list_execution(self, mock_client):
+    def test_list_execution(self, mock_client) -> None:
         result = self.hook.list_executions(
             workflow_id=WORKFLOW_ID,
             location=LOCATION,

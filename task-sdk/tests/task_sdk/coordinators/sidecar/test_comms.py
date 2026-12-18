@@ -60,19 +60,19 @@ class _UnionCall(SidecarCall[_Reply | _OtherReply]):
     type: Literal["UnionCall"] = "UnionCall"
 
 
-def test_a_call_names_its_reply_type():
+def test_a_call_names_its_reply_type() -> None:
     assert _PlainCall.reply_type is _Reply
     assert _UnionCall.reply_type == _Reply | _OtherReply
 
 
-def test_a_call_must_name_its_reply_type():
+def test_a_call_must_name_its_reply_type() -> None:
     with pytest.raises(TypeError, match="must name its reply type"):
 
         class _NoReplyCall(SidecarCall):  # type: ignore[type-arg]
             pass
 
 
-def test_a_call_has_no_policy_by_default():
+def test_a_call_has_no_policy_by_default() -> None:
     call = _PlainCall()
 
     assert call.get_timeout() is None
@@ -81,7 +81,7 @@ def test_a_call_has_no_policy_by_default():
     assert call.error_type is SidecarCallError
 
 
-def test_a_call_sets_its_policy():
+def test_a_call_sets_its_policy() -> None:
     call = _PolicyCall()
 
     assert call.get_timeout() == 3.0
@@ -90,7 +90,7 @@ def test_a_call_sets_its_policy():
 
 
 @pytest.mark.parametrize("name", ["get_timeout", "get_fallback"])
-def test_a_field_named_after_a_policy_method_is_refused(name):
+def test_a_field_named_after_a_policy_method_is_refused(name) -> None:
     """The field would hide the method, so the call would silently lose its policy."""
     with (
         pytest.warns(UserWarning, match="shadows an attribute"),
@@ -100,13 +100,13 @@ def test_a_field_named_after_a_policy_method_is_refused(name):
 
 
 @pytest.mark.parametrize("call_type", [_PlainCall, _PolicyCall, _UnionCall])
-def test_the_policy_is_not_part_of_the_call(call_type):
+def test_the_policy_is_not_part_of_the_call(call_type) -> None:
     """The call is what crosses the process boundary, so only its payload fields do."""
     assert set(call_type.model_fields) == {"type"}
     assert call_type().model_dump() == {"type": call_type.model_fields["type"].default}
 
 
-def test_the_reply_adapter_is_built_once_per_call_class():
+def test_the_reply_adapter_is_built_once_per_call_class() -> None:
     assert _PlainCall().reply_adapter is _PlainCall().reply_adapter
     assert _PlainCall.reply_adapter.validate_python({"value": 1}) == _Reply(value=1)
 
@@ -118,7 +118,7 @@ def test_the_reply_adapter_is_built_once_per_call_class():
         pytest.param(_OtherReply(name="x"), id="second-member"),
     ],
 )
-def test_a_union_reply_is_validated_and_dumped_as_either_member(reply):
+def test_a_union_reply_is_validated_and_dumped_as_either_member(reply) -> None:
     adapter = _UnionCall.reply_adapter
 
     dumped = adapter.dump_python(reply, mode="json")
@@ -127,6 +127,6 @@ def test_a_union_reply_is_validated_and_dumped_as_either_member(reply):
     assert adapter.validate_python(dumped) == reply
 
 
-def test_a_union_reply_that_fits_no_member_is_invalid():
+def test_a_union_reply_that_fits_no_member_is_invalid() -> None:
     with pytest.raises(ValidationError):
         _UnionCall.reply_adapter.validate_python({"type": "Reply", "value": "one"})

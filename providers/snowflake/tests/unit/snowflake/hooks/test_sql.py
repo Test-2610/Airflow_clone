@@ -250,7 +250,7 @@ def test_query(
         pytest.param("\n", id="Only EOL"),
     ],
 )
-def test_no_query(empty_statement):
+def test_no_query(empty_statement) -> None:
     dbapi_hook = SnowflakeHookForTests()
     dbapi_hook.get_conn.return_value.cursor.rowcount = 0
     with pytest.raises(ValueError, match="List of SQL statements is empty"):

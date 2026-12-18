@@ -43,7 +43,7 @@ PIPELINE_ARN = "arn:aws:sagemaker:us-west-2:123456789012:pipeline/my-pipeline/ex
 
 
 class TestSagemakerTrigger:
-    def test_sagemaker_trigger_serialize(self):
+    def test_sagemaker_trigger_serialize(self) -> None:
         sagemaker_trigger = SageMakerTrigger(
             job_name=JOB_NAME,
             job_type=JOB_TYPE,
@@ -63,7 +63,7 @@ class TestSagemakerTrigger:
         assert args["cancel_on_kill"] is False
 
     @pytest.mark.parametrize("cancel_on_kill", [True, False])
-    def test_sagemaker_trigger_serializes_cancel_on_kill(self, cancel_on_kill):
+    def test_sagemaker_trigger_serializes_cancel_on_kill(self, cancel_on_kill) -> None:
         trigger = SageMakerTrigger(
             job_name=JOB_NAME,
             job_type=JOB_TYPE,
@@ -75,7 +75,7 @@ class TestSagemakerTrigger:
         assert args["cancel_on_kill"] is cancel_on_kill
 
     @pytest.mark.asyncio
-    async def test_on_kill_stops_the_training_job(self):
+    async def test_on_kill_stops_the_training_job(self) -> None:
         trigger = SageMakerTrigger(job_name=JOB_NAME, job_type=JOB_TYPE, cancel_on_kill=True)
         mock_hook = mock.MagicMock(spec=SageMakerHook)
 
@@ -85,7 +85,7 @@ class TestSagemakerTrigger:
         mock_hook.stop_training_job.assert_called_once_with(JOB_NAME)
 
     @pytest.mark.asyncio
-    async def test_on_kill_does_nothing_when_not_enabled(self):
+    async def test_on_kill_does_nothing_when_not_enabled(self) -> None:
         trigger = SageMakerTrigger(job_name=JOB_NAME, job_type=JOB_TYPE, cancel_on_kill=False)
         mock_hook = mock.MagicMock(spec=SageMakerHook)
 
@@ -99,7 +99,7 @@ class TestSagemakerTrigger:
         ("job_type", "stop_method"),
         [("Training", "stop_training_job"), ("Processing", "stop_processing_job")],
     )
-    async def test_on_kill_stops_the_job_for_its_type(self, job_type, stop_method):
+    async def test_on_kill_stops_the_job_for_its_type(self, job_type, stop_method) -> None:
         trigger = SageMakerTrigger(job_name=JOB_NAME, job_type=job_type, cancel_on_kill=True)
         mock_hook = mock.MagicMock(spec=SageMakerHook)
 
@@ -110,7 +110,7 @@ class TestSagemakerTrigger:
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("job_type", ["Transform", "Tuning", "Endpoint"])
-    async def test_on_kill_skips_job_types_without_stop_support(self, job_type):
+    async def test_on_kill_skips_job_types_without_stop_support(self, job_type) -> None:
         trigger = SageMakerTrigger(job_name=JOB_NAME, job_type=job_type, cancel_on_kill=True)
         mock_hook = mock.MagicMock(spec=SageMakerHook)
 
@@ -121,7 +121,7 @@ class TestSagemakerTrigger:
         mock_hook.stop_processing_job.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_on_kill_swallows_stop_training_job_error(self):
+    async def test_on_kill_swallows_stop_training_job_error(self) -> None:
         trigger = SageMakerTrigger(job_name=JOB_NAME, job_type=JOB_TYPE, cancel_on_kill=True)
         mock_hook = mock.MagicMock(spec=SageMakerHook)
         mock_hook.stop_training_job.side_effect = RuntimeError("boom")
@@ -138,7 +138,7 @@ class TestSagemakerTrigger:
             ("max_attempts", "attempts", 21),
         ],
     )
-    def test_sagemaker_trigger_deprecated_params(self, deprecated_kwarg, canonical_attr, value):
+    def test_sagemaker_trigger_deprecated_params(self, deprecated_kwarg, canonical_attr, value) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning, match=deprecated_kwarg):
             trigger = SageMakerTrigger(
                 job_name=JOB_NAME,
@@ -148,7 +148,7 @@ class TestSagemakerTrigger:
             )
         assert getattr(trigger, canonical_attr) == value
 
-    def test_sagemaker_trigger_hook_uses_generic_params(self):
+    def test_sagemaker_trigger_hook_uses_generic_params(self) -> None:
         sagemaker_trigger = SageMakerTrigger(
             job_name=JOB_NAME,
             job_type=JOB_TYPE,
@@ -249,7 +249,7 @@ class TestSagemakerTrigger:
             }
         )
 
-    def test_event_from_exception_timeout(self):
+    def test_event_from_exception_timeout(self) -> None:
         trigger = SageMakerTrigger(
             job_name=JOB_NAME,
             job_type=JOB_TYPE,
@@ -296,7 +296,7 @@ class TestSagemakerTrigger:
             ),
         ],
     )
-    def test_event_from_exception_falls_back_to_error(self, error):
+    def test_event_from_exception_falls_back_to_error(self, error) -> None:
         trigger = SageMakerTrigger(
             job_name=JOB_NAME,
             job_type=JOB_TYPE,
@@ -368,7 +368,7 @@ class TestSagemakerTrigger:
 
 
 class TestSagemakerPipelineTrigger:
-    def test_serialize(self):
+    def test_serialize(self) -> None:
         trigger = SageMakerPipelineTrigger(
             waiter_type=SageMakerPipelineTrigger.Type.COMPLETE,
             pipeline_execution_arn=PIPELINE_ARN,
@@ -384,7 +384,7 @@ class TestSagemakerPipelineTrigger:
         assert args["waiter_max_attempts"] == WAITER_MAX_ATTEMPTS
         assert args["aws_conn_id"] == AWS_CONN_ID
 
-    def test_deserialize_accepts_int_waiter_type(self):
+    def test_deserialize_accepts_int_waiter_type(self) -> None:
         # On deserialization the waiter_type is passed back as the stored int value.
         trigger = SageMakerPipelineTrigger(
             waiter_type=SageMakerPipelineTrigger.Type.STOPPED.value,
@@ -399,7 +399,7 @@ class TestSagemakerPipelineTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.sagemaker.SageMakerHook.get_waiter")
     @mock.patch("airflow.providers.amazon.aws.hooks.sagemaker.SageMakerHook.get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.return_value.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
 
@@ -419,7 +419,7 @@ class TestSagemakerPipelineTrigger:
     @mock.patch("airflow.providers.amazon.aws.triggers.sagemaker.asyncio.sleep")
     @mock.patch("airflow.providers.amazon.aws.hooks.sagemaker.SageMakerHook.get_waiter")
     @mock.patch("airflow.providers.amazon.aws.hooks.sagemaker.SageMakerHook.get_async_conn")
-    async def test_run_logs_steps_then_succeeds(self, mock_async_conn, mock_get_waiter, mock_sleep):
+    async def test_run_logs_steps_then_succeeds(self, mock_async_conn, mock_get_waiter, mock_sleep) -> None:
         conn = mock.MagicMock()
         conn.list_pipeline_execution_steps = AsyncMock(
             return_value={
@@ -455,7 +455,7 @@ class TestSagemakerPipelineTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.sagemaker.SageMakerHook.get_waiter")
     @mock.patch("airflow.providers.amazon.aws.hooks.sagemaker.SageMakerHook.get_async_conn")
-    async def test_run_raises_on_terminal_failure(self, mock_async_conn, mock_get_waiter):
+    async def test_run_raises_on_terminal_failure(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.return_value.__aenter__.return_value = mock.MagicMock()
         terminal_error = WaiterError(
             name="PipelineExecutionComplete",

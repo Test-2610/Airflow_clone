@@ -36,5 +36,5 @@ from airflow.providers.common.sql.datafusion.exceptions import (
         IcebergRegistrationException,
     ],
 )
-def test_datafusion_exceptions_extend_airflow_exception(exception_class):
+def test_datafusion_exceptions_extend_airflow_exception(exception_class) -> None:
     assert issubclass(exception_class, AirflowException)

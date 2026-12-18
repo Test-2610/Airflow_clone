@@ -34,7 +34,7 @@ GCS_OBJECTS = ["data/a.txt", "data/b.txt"]
 
 
 class TestGCSToAzureBlobStorageOperator:
-    def test_init_defaults(self):
+    def test_init_defaults(self) -> None:
         op = GCSToAzureBlobStorageOperator(
             task_id=TASK_ID,
             gcs_bucket=GCS_BUCKET,
@@ -51,7 +51,7 @@ class TestGCSToAzureBlobStorageOperator:
     @mock.patch("airflow.providers.google.__version__", "10.2.0")
     @mock.patch("airflow.providers.microsoft.azure.transfers.gcs_to_wasb.WasbHook")
     @mock.patch("airflow.providers.microsoft.azure.transfers.gcs_to_wasb.GCSHook")
-    def test_match_glob_requires_recent_google_provider(self, mock_gcs_hook, mock_wasb_hook):
+    def test_match_glob_requires_recent_google_provider(self, mock_gcs_hook, mock_wasb_hook) -> None:
         with pytest.raises(ValueError, match="match_glob"):
             GCSToAzureBlobStorageOperator(
                 task_id=TASK_ID,
@@ -63,7 +63,7 @@ class TestGCSToAzureBlobStorageOperator:
 
     @mock.patch("airflow.providers.microsoft.azure.transfers.gcs_to_wasb.WasbHook")
     @mock.patch("airflow.providers.microsoft.azure.transfers.gcs_to_wasb.GCSHook")
-    def test_execute_replace_uploads_all(self, mock_gcs_hook, mock_wasb_hook):
+    def test_execute_replace_uploads_all(self, mock_gcs_hook, mock_wasb_hook) -> None:
         mock_gcs_hook.return_value.list.return_value = list(GCS_OBJECTS)
         mock_file = mock.Mock()
         mock_file.name = "/tmp/local"
@@ -89,7 +89,7 @@ class TestGCSToAzureBlobStorageOperator:
 
     @mock.patch("airflow.providers.microsoft.azure.transfers.gcs_to_wasb.WasbHook")
     @mock.patch("airflow.providers.microsoft.azure.transfers.gcs_to_wasb.GCSHook")
-    def test_execute_returns_empty_when_no_objects(self, mock_gcs_hook, mock_wasb_hook):
+    def test_execute_returns_empty_when_no_objects(self, mock_gcs_hook, mock_wasb_hook) -> None:
         mock_gcs_hook.return_value.list.return_value = []
 
         op = GCSToAzureBlobStorageOperator(
@@ -104,7 +104,7 @@ class TestGCSToAzureBlobStorageOperator:
 
     @mock.patch("airflow.providers.microsoft.azure.transfers.gcs_to_wasb.WasbHook")
     @mock.patch("airflow.providers.microsoft.azure.transfers.gcs_to_wasb.GCSHook")
-    def test_execute_skips_gcs_directory_placeholder_keys(self, mock_gcs_hook, mock_wasb_hook):
+    def test_execute_skips_gcs_directory_placeholder_keys(self, mock_gcs_hook, mock_wasb_hook) -> None:
         mock_gcs_hook.return_value.list.return_value = ["src/airflow.png", "src/"]
         mock_file = mock.Mock()
         mock_file.name = "/tmp/local"
@@ -127,7 +127,7 @@ class TestGCSToAzureBlobStorageOperator:
 
     @mock.patch("airflow.providers.microsoft.azure.transfers.gcs_to_wasb.WasbHook")
     @mock.patch("airflow.providers.microsoft.azure.transfers.gcs_to_wasb.GCSHook")
-    def test_execute_skip_existing_when_replace_false(self, mock_gcs_hook, mock_wasb_hook):
+    def test_execute_skip_existing_when_replace_false(self, mock_gcs_hook, mock_wasb_hook) -> None:
         mock_gcs_hook.return_value.list.return_value = ["data/a.txt", "data/b.txt"]
         mock_wasb_hook.return_value.get_blobs_list_recursive.return_value = [
             f"{BLOB_PREFIX}/data/a.txt",
@@ -152,7 +152,7 @@ class TestGCSToAzureBlobStorageOperator:
 
     @mock.patch("airflow.providers.microsoft.azure.transfers.gcs_to_wasb.WasbHook")
     @mock.patch("airflow.providers.microsoft.azure.transfers.gcs_to_wasb.GCSHook")
-    def test_flatten_structure(self, mock_gcs_hook, mock_wasb_hook):
+    def test_flatten_structure(self, mock_gcs_hook, mock_wasb_hook) -> None:
         mock_gcs_hook.return_value.list.return_value = ["data/a.txt"]
         mock_file = mock.Mock()
         mock_file.name = "/tmp/local"
@@ -176,7 +176,7 @@ class TestGCSToAzureBlobStorageOperator:
 
     @mock.patch("airflow.providers.microsoft.azure.transfers.gcs_to_wasb.WasbHook")
     @mock.patch("airflow.providers.microsoft.azure.transfers.gcs_to_wasb.GCSHook")
-    def test_execute_dedups_collisions_when_replace_true(self, mock_gcs_hook, mock_wasb_hook):
+    def test_execute_dedups_collisions_when_replace_true(self, mock_gcs_hook, mock_wasb_hook) -> None:
         mock_gcs_hook.return_value.list.return_value = ["a/file.txt", "b/file.txt"]
         mock_file = mock.Mock()
         mock_file.name = "/tmp/local"
@@ -198,7 +198,7 @@ class TestGCSToAzureBlobStorageOperator:
 
     @mock.patch("airflow.providers.microsoft.azure.transfers.gcs_to_wasb.WasbHook")
     @mock.patch("airflow.providers.microsoft.azure.transfers.gcs_to_wasb.GCSHook")
-    def test_execute_is_idempotent_on_retry(self, mock_gcs_hook, mock_wasb_hook):
+    def test_execute_is_idempotent_on_retry(self, mock_gcs_hook, mock_wasb_hook) -> None:
         mock_gcs_hook.return_value.list.return_value = ["data/a.txt"]
         mock_file = mock.Mock()
         mock_file.name = "/tmp/local"
@@ -223,7 +223,7 @@ class TestGCSToAzureBlobStorageOperator:
 
     @mock.patch("airflow.providers.microsoft.azure.transfers.gcs_to_wasb.WasbHook")
     @mock.patch("airflow.providers.microsoft.azure.transfers.gcs_to_wasb.GCSHook")
-    def test_openlineage_facets(self, mock_gcs_hook, mock_wasb_hook):
+    def test_openlineage_facets(self, mock_gcs_hook, mock_wasb_hook) -> None:
         injected: list[str] = []
         if "airflow.providers.openlineage.extractors" not in sys.modules:
             ol_pkg = ModuleType("airflow.providers.openlineage")

@@ -151,7 +151,7 @@ if TYPE_CHECKING:
     from pydantic import JsonValue
 
 
-def test_convert_connection_result_conn():
+def test_convert_connection_result_conn() -> None:
     """Test that the ConnectionResult is converted to a Connection object."""
     conn = ConnectionResult(
         conn_id="test_conn",
@@ -177,10 +177,10 @@ def test_convert_connection_result_conn():
 
 
 class TestAirflowContextHelpers:
-    def test_context_to_airflow_vars_empty_context(self):
+    def test_context_to_airflow_vars_empty_context(self) -> None:
         assert context_to_airflow_vars({}) == {}
 
-    def test_context_to_airflow_vars_all_context(self, create_runtime_ti):
+    def test_context_to_airflow_vars_all_context(self, create_runtime_ti) -> None:
         task = BaseOperator(
             task_id="test_context_vars",
             owner=["owner1", "owner2"],
@@ -215,7 +215,7 @@ class TestAirflowContextHelpers:
             "AIRFLOW_CTX_DAG_EMAIL": "email1@test.com",
         }
 
-    def test_context_to_airflow_vars_team_name(self, create_runtime_ti):
+    def test_context_to_airflow_vars_team_name(self, create_runtime_ti) -> None:
         """``team_name`` on dag_run surfaces as AIRFLOW_CTX_TEAM_NAME when set; omitted when None."""
         task = BaseOperator(task_id="task")
         rti = create_runtime_ti(task=task)
@@ -229,7 +229,7 @@ class TestAirflowContextHelpers:
         assert env_vars["AIRFLOW_CTX_TEAM_NAME"] == "team-a"
         assert context_to_airflow_vars(context)["airflow.ctx.team_name"] == "team-a"
 
-    def test_context_to_airflow_vars_from_policy(self):
+    def test_context_to_airflow_vars_from_policy(self) -> None:
         with mock.patch("airflow.settings.get_airflow_context_vars") as mock_method:
             airflow_cluster = "cluster-a"
             mock_method.return_value = {"airflow_cluster": airflow_cluster}
@@ -254,7 +254,7 @@ class TestAirflowContextHelpers:
 
 
 class TestConnectionAccessor:
-    def test_getattr_connection(self, mock_supervisor_comms):
+    def test_getattr_connection(self, mock_supervisor_comms) -> None:
         """
         Test that the connection is fetched when accessed via __getattr__.
 
@@ -282,7 +282,7 @@ class TestConnectionAccessor:
         expected_conn = Connection(conn_id="mysql_conn", conn_type="mysql", host="mysql", port=3306)
         assert conn == expected_conn
 
-    def test_get_method_valid_connection(self, mock_supervisor_comms):
+    def test_get_method_valid_connection(self, mock_supervisor_comms) -> None:
         """Test that the get method returns the requested connection using `conn.get`."""
         accessor = ConnectionAccessor()
         conn_result = ConnectionResult(
@@ -301,7 +301,7 @@ class TestConnectionAccessor:
         conn = accessor.get("mysql_conn")
         assert conn == Connection(conn_id="mysql_conn", conn_type="mysql", host="mysql", port=3306)
 
-    def test_get_method_with_default(self, mock_supervisor_comms):
+    def test_get_method_with_default(self, mock_supervisor_comms) -> None:
         """Test that the get method returns the default connection when the requested connection is not found."""
         accessor = ConnectionAccessor()
         default_conn = {"conn_id": "default_conn", "conn_type": "sqlite"}
@@ -314,7 +314,7 @@ class TestConnectionAccessor:
         conn = accessor.get("nonexistent_conn", default_conn=default_conn)
         assert conn == default_conn
 
-    def test_getattr_connection_for_extra_dejson(self, mock_supervisor_comms):
+    def test_getattr_connection_for_extra_dejson(self, mock_supervisor_comms) -> None:
         accessor = ConnectionAccessor()
 
         # Conn from the supervisor / API Server
@@ -337,7 +337,7 @@ class TestConnectionAccessor:
         assert dejson == {"extra_key": "extra_value"}
 
     @patch("airflow.sdk.definitions.connection.log", create=True)
-    def test_getattr_connection_for_extra_dejson_decode_error(self, mock_log, mock_supervisor_comms):
+    def test_getattr_connection_for_extra_dejson_decode_error(self, mock_log, mock_supervisor_comms) -> None:
         mock_log.return_value = MagicMock()
 
         accessor = ConnectionAccessor()
@@ -368,7 +368,7 @@ class TestConnectionAccessor:
 
 
 class TestVariableAccessor:
-    def test_getattr_variable(self, mock_supervisor_comms):
+    def test_getattr_variable(self, mock_supervisor_comms) -> None:
         """
         Test that the variable is fetched when accessed via __getattr__.
         """
@@ -384,7 +384,7 @@ class TestVariableAccessor:
 
         assert value == var_result.value
 
-    def test_get_method_valid_variable(self, mock_supervisor_comms):
+    def test_get_method_valid_variable(self, mock_supervisor_comms) -> None:
         """Test that the get method returns the requested variable using `var.get`."""
         accessor = VariableAccessor(deserialize_json=False)
         var_result = VariableResult(key="test_key", value="test_value")
@@ -394,7 +394,7 @@ class TestVariableAccessor:
         val = accessor.get("test_key")
         assert val == var_result.value
 
-    def test_get_method_with_default(self, mock_supervisor_comms):
+    def test_get_method_with_default(self, mock_supervisor_comms) -> None:
         """Test that the get method returns the default variable when the requested variable is not found."""
 
         accessor = VariableAccessor(deserialize_json=False)
@@ -406,7 +406,7 @@ class TestVariableAccessor:
         assert val == "default_value"
 
     @mock.patch("airflow.sdk.execution_time.context.mask_secret")
-    def test_var_json_masks_from_cache(self, mock_mask_secret):
+    def test_var_json_masks_from_cache(self, mock_mask_secret) -> None:
         """SecretCache hit path applies the same masking as the backends path."""
         from airflow.sdk.execution_time.cache import SecretCache
 
@@ -420,7 +420,7 @@ class TestVariableAccessor:
         mock_mask_secret.assert_any_call({"password": "s3cr3t", "host": "db.example.com"})
 
     @mock.patch("airflow.sdk.execution_time.context.mask_secret")
-    def test_var_value_masks_secret(self, mock_mask_secret, mock_supervisor_comms):
+    def test_var_value_masks_secret(self, mock_mask_secret, mock_supervisor_comms) -> None:
         """var.value.<key> masks the string value when the key name is sensitive."""
         accessor = VariableAccessor(deserialize_json=False)
         mock_supervisor_comms.send.return_value = VariableResult(key="my_password", value="s3cr3t")
@@ -431,7 +431,7 @@ class TestVariableAccessor:
         mock_mask_secret.assert_called_once_with("s3cr3t", "my_password")
 
     @mock.patch("airflow.sdk.execution_time.context.mask_secret")
-    def test_var_json_masks_raw_string_and_dict_values(self, mock_mask_secret, mock_supervisor_comms):
+    def test_var_json_masks_raw_string_and_dict_values(self, mock_mask_secret, mock_supervisor_comms) -> None:
         """var.json.<key> masks both the raw JSON string and the deserialized dict's sensitive fields."""
         accessor = VariableAccessor(deserialize_json=True)
         raw_json = '{"password": "s3cr3t", "host": "db.example.com"}'
@@ -446,7 +446,7 @@ class TestVariableAccessor:
         mock_mask_secret.assert_any_call({"password": "s3cr3t", "host": "db.example.com"})
 
     @mock.patch("airflow.sdk.execution_time.context.mask_secret")
-    def test_var_json_masks_list_values(self, mock_mask_secret, mock_supervisor_comms):
+    def test_var_json_masks_list_values(self, mock_mask_secret, mock_supervisor_comms) -> None:
         """A JSON list is handed to the masker whole, exactly as a dict is."""
         accessor = VariableAccessor(deserialize_json=True)
         raw_json = '[{"password": "s3cr3t"}, {"password": "s3cr3t2"}]'
@@ -468,7 +468,7 @@ class TestVariableAccessor:
             pytest.param("1.5", 1.5, id="float"),
         ],
     )
-    def test_var_json_scalar_values_pass_through(self, raw, expected, mock_supervisor_comms):
+    def test_var_json_scalar_values_pass_through(self, raw, expected, mock_supervisor_comms) -> None:
         """Handing a scalar to the masker is a no-op and must not change the value returned."""
         accessor = VariableAccessor(deserialize_json=True)
         mock_supervisor_comms.send.return_value = VariableResult(key="some_number", value=raw)
@@ -476,7 +476,7 @@ class TestVariableAccessor:
         assert accessor.some_number == expected
 
     @mock.patch("airflow.sdk.execution_time.context.mask_secret")
-    def test_var_json_sensitive_key_masks_raw_json(self, mock_mask_secret, mock_supervisor_comms):
+    def test_var_json_sensitive_key_masks_raw_json(self, mock_mask_secret, mock_supervisor_comms) -> None:
         """var.json.<sensitive_key> masks the entire raw JSON string because the variable key is sensitive."""
         accessor = VariableAccessor(deserialize_json=True)
         raw_json = '{"endpoint": "https://api.example.com", "token": "abc123"}'
@@ -489,7 +489,7 @@ class TestVariableAccessor:
         mock_mask_secret.assert_any_call({"endpoint": "https://api.example.com", "token": "abc123"})
 
     @mock.patch("airflow.sdk.execution_time.context.mask_secret")
-    def test_var_json_string_value_masks_both_forms(self, mock_mask_secret, mock_supervisor_comms):
+    def test_var_json_string_value_masks_both_forms(self, mock_mask_secret, mock_supervisor_comms) -> None:
         """var.json with a JSON string value masks both the quoted raw and the unquoted value."""
         accessor = VariableAccessor(deserialize_json=True)
         mock_supervisor_comms.send.return_value = VariableResult(key="my_token", value='"s3cr3t"')
@@ -502,7 +502,7 @@ class TestVariableAccessor:
         mock_mask_secret.assert_any_call("s3cr3t", "my_token")
 
     @mock.patch("airflow.sdk.execution_time.context.mask_secret")
-    def test_var_json_list_value_does_not_over_mask(self, mock_mask_secret, mock_supervisor_comms):
+    def test_var_json_list_value_does_not_over_mask(self, mock_mask_secret, mock_supervisor_comms) -> None:
         """var.json with a non-sensitive list variable does not mask individual list elements."""
         accessor = VariableAccessor(deserialize_json=True)
         raw_json = '["us-east-1", "eu-west-1"]'
@@ -517,7 +517,7 @@ class TestVariableAccessor:
         assert mock.call(["us-east-1", "eu-west-1"]) not in mock_mask_secret.call_args_list
 
     @mock.patch("airflow.sdk.execution_time.context.mask_secret")
-    def test_var_json_invalid_json_raises(self, mock_mask_secret):
+    def test_var_json_invalid_json_raises(self, mock_mask_secret) -> None:
         """Invalid JSON raises JSONDecodeError; the raw value is still masked before the error."""
         import json
 
@@ -533,13 +533,13 @@ class TestVariableAccessor:
 
 
 class TestCurrentContext:
-    def test_current_context_roundtrip(self):
+    def test_current_context_roundtrip(self) -> None:
         example_context = {"Hello": "World"}
 
         with set_current_context(example_context):
             assert get_current_context() == example_context
 
-    def test_context_removed_after_exit(self):
+    def test_context_removed_after_exit(self) -> None:
         example_context = {"Hello": "World"}
 
         with set_current_context(example_context):
@@ -547,7 +547,7 @@ class TestCurrentContext:
         with pytest.raises(RuntimeError):
             get_current_context()
 
-    def test_nested_context(self):
+    def test_nested_context(self) -> None:
         """
         Nested execution context should be supported in case the user uses multiple context managers.
         Each time the execute method of an operator is called, we set a new 'current' context.
@@ -590,7 +590,7 @@ class TestCurrentContext:
 
         assert seen is task_context
 
-    def test_indexed_context_covers_the_task_context_within_its_block(self):
+    def test_indexed_context_covers_the_task_context_within_its_block(self) -> None:
         task_context = {"ContextId": "task"}
         indexed_context = {"ContextId": "iteration"}
 
@@ -599,7 +599,7 @@ class TestCurrentContext:
                 assert get_current_context() is indexed_context
             assert get_current_context() is task_context
 
-    def test_indexed_context_is_not_seen_by_other_threads(self):
+    def test_indexed_context_is_not_seen_by_other_threads(self) -> None:
         """A thread started inside an iteration sees the task's context, not the iteration's."""
         task_context = {"ContextId": "task"}
 
@@ -611,7 +611,7 @@ class TestCurrentContext:
         assert seen is task_context
 
     @pytest.mark.asyncio
-    async def test_helpers_that_carry_the_iterations_context_over(self):
+    async def test_helpers_that_carry_the_iterations_context_over(self) -> None:
         """
         What the docs point iterations at for helper threads: ``asyncio.to_thread`` and
         ``copy_context().run`` see the iteration's context, ``run_in_executor`` the task's.
@@ -632,7 +632,7 @@ class TestCurrentContext:
         assert in_executor is task_context
 
     @pytest.mark.asyncio
-    async def test_concurrent_iterations_each_see_their_own_context(self):
+    async def test_concurrent_iterations_each_see_their_own_context(self) -> None:
         """
         Iterations interleaving on one event loop never see each other's context.
 
@@ -692,7 +692,7 @@ class TestOutletEventAccessor:
         ),
         ids=["inactive asset", "active asset"],
     )
-    def test_add(self, add_args, key, asset_alias_events, mock_supervisor_comms):
+    def test_add(self, add_args, key, asset_alias_events, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = AssetResponse(
             name="name", uri="uri", group="", extra={"extra": "from asset itself"}
         )
@@ -728,7 +728,7 @@ class TestOutletEventAccessor:
         ),
         ids=["inactive asset", "active asset"],
     )
-    def test_add_with_db(self, add_args, key, asset_alias_events, mock_supervisor_comms):
+    def test_add_with_db(self, add_args, key, asset_alias_events, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = AssetResponse(
             name="name", uri="uri", group="", extra={"extra": "from asset itself"}
         )
@@ -743,24 +743,24 @@ class TestOutletEventAccessorPartitionKeys:
     def accessor(self) -> OutletEventAccessor:
         return OutletEventAccessor(key=AssetUniqueKey.from_asset(Asset("a")))
 
-    def test_default_is_empty(self, accessor):
+    def test_default_is_empty(self, accessor) -> None:
         assert accessor.partition_keys == set()
 
-    def test_direct_assignment(self, accessor):
+    def test_direct_assignment(self, accessor) -> None:
         accessor.partition_keys = {"us", "eu"}
         assert accessor.partition_keys == {"us", "eu"}
 
-    def test_add_partitions(self, accessor):
+    def test_add_partitions(self, accessor) -> None:
         accessor.add_partitions("us")
         assert accessor.partition_keys == {"us"}
 
-    def test_add_partitions_appends(self, accessor):
+    def test_add_partitions_appends(self, accessor) -> None:
         accessor.add_partitions("us")
         accessor.add_partitions("eu")
         accessor.add_partitions("apac")
         assert accessor.partition_keys == {"us", "eu", "apac"}
 
-    def test_add_partitions_dedupes(self, accessor):
+    def test_add_partitions_dedupes(self, accessor) -> None:
         accessor.add_partitions("us")
         accessor.add_partitions("us")
         accessor.add_partitions(["us", "eu"])
@@ -775,7 +775,7 @@ class TestOutletEventAccessorPartitionKeys:
         ],
         ids=["empty", "spaces", "tab"],
     )
-    def test_add_partitions_rejects_empty_key(self, accessor, key):
+    def test_add_partitions_rejects_empty_key(self, accessor, key) -> None:
         with pytest.raises(ValueError, match="must not be empty or whitespace-only"):
             accessor.add_partitions(key)
 
@@ -787,7 +787,7 @@ class TestOutletEventAccessorPartitionKeys:
         ],
         ids=["at_limit_accepted", "over_limit_rejected"],
     )
-    def test_add_partitions_length_boundary(self, accessor, key):
+    def test_add_partitions_length_boundary(self, accessor, key) -> None:
         if len(key) <= accessor._PARTITION_KEY_MAX_LENGTH:
             accessor.add_partitions(key)
             assert key in accessor.partition_keys
@@ -795,13 +795,13 @@ class TestOutletEventAccessorPartitionKeys:
             with pytest.raises(ValueError, match="at most 250 characters"):
                 accessor.add_partitions(key)
 
-    def test_add_partitions_rejects_any_invalid_in_list(self, accessor):
+    def test_add_partitions_rejects_any_invalid_in_list(self, accessor) -> None:
         """A list with a mix of valid and invalid keys fails before any are added."""
         with pytest.raises(ValueError, match="must not be empty or whitespace-only"):
             accessor.add_partitions(["us", ""])
         assert accessor.partition_keys == set()
 
-    def test_add_partitions_rejects_asset_alias_accessor(self):
+    def test_add_partitions_rejects_asset_alias_accessor(self) -> None:
         alias_accessor = OutletEventAccessor(
             key=AssetAliasUniqueKey.from_asset_alias(AssetAlias("test_alias"))
         )
@@ -882,7 +882,7 @@ class TestTriggeringAssetEventsAccessor:
             (AssetAlias("b"), [1]),
         ],
     )
-    def test_getitem(self, event_data, accessor, key, result_indexes):
+    def test_getitem(self, event_data, accessor, key, result_indexes) -> None:
         expected = [AssetEventDagRunReferenceResult.model_validate(event_data[i]) for i in result_indexes]
         assert accessor[key] == expected
 
@@ -933,7 +933,7 @@ class TestTriggeringAssetEventsAccessor:
         assert mock_supervisor_comms.send.mock_calls == [mock.call(GetAssetByUri(uri=uri))]
         assert _AssetRefResolutionMixin._asset_ref_cache
 
-    def test_partition_key_exposed(self):
+    def test_partition_key_exposed(self) -> None:
         """A consumed asset event's partition key is reachable via triggering_asset_events."""
         event = {
             "asset": {"name": "1", "uri": "1", "extra": {}},
@@ -951,7 +951,7 @@ class TestTriggeringAssetEventsAccessor:
         )
         assert [e.partition_key for e in accessor[Asset("1")]] == ["2024-01-15"]
 
-    def test_source_task_instance_xcom_pull(self, mock_supervisor_comms, accessor):
+    def test_source_task_instance_xcom_pull(self, mock_supervisor_comms, accessor) -> None:
         events = accessor[Asset("2")]
         assert len(events) == 1
 
@@ -997,7 +997,7 @@ class TestOutletEventAccessors:
             (AssetAlias("test_alias"), AssetAliasUniqueKey.from_asset_alias(AssetAlias("test_alias"))),
         ),
     )
-    def test__get_item__dict_key_not_exists(self, access_key, internal_key):
+    def test__get_item__dict_key_not_exists(self, access_key, internal_key) -> None:
         outlet_event_accessors = OutletEventAccessors()
         assert len(outlet_event_accessors) == 0
         outlet_event_accessor = outlet_event_accessors[access_key]
@@ -1013,7 +1013,7 @@ class TestOutletEventAccessors:
             (Asset.ref(uri="test://asset-uri"), Asset(uri="test://asset-uri")),
         ),
     )
-    def test__get_item__asset_ref(self, access_key, asset, mock_supervisor_comms):
+    def test__get_item__asset_ref(self, access_key, asset, mock_supervisor_comms) -> None:
         """Test accessing OutletEventAccessors with AssetRef resolves to correct Asset."""
         internal_key = AssetUniqueKey.from_asset(asset)
         outlet_event_accessors = OutletEventAccessors()
@@ -1040,18 +1040,18 @@ class TestOutletEventAccessors:
         ),
     )
     @mock.patch("airflow.sdk.execution_time.context.OutletEventAccessors.__getitem__")
-    def test_for_asset(self, mocked__getitem__, name, uri, expected_key):
+    def test_for_asset(self, mocked__getitem__, name, uri, expected_key) -> None:
         outlet_event_accessors = OutletEventAccessors()
         outlet_event_accessors.for_asset(name=name, uri=uri)
         assert mocked__getitem__.call_args[0][0] == expected_key
 
     @mock.patch("airflow.sdk.execution_time.context.OutletEventAccessors.__getitem__")
-    def test_for_asset_alias(self, mocked__getitem__):
+    def test_for_asset_alias(self, mocked__getitem__) -> None:
         outlet_event_accessors = OutletEventAccessors()
         outlet_event_accessors.for_asset_alias(name="name")
         assert mocked__getitem__.call_args[0][0] == TEST_ASSET_ALIAS
 
-    def test_concurrent_access_same_asset_preserves_accessor(self):
+    def test_concurrent_access_same_asset_preserves_accessor(self) -> None:
         """Concurrent __getitem__ for the same asset must not overwrite an existing accessor."""
 
         accessors = OutletEventAccessors()
@@ -1089,7 +1089,7 @@ class TestInletEventAccessor:
         mock_supervisor_comms.reset_mock()
         return obj
 
-    def test_build_resolves_refs_once(self, mock_supervisor_comms):
+    def test_build_resolves_refs_once(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = AssetResult(
             name="test_uri", uri="test://test", group="asset"
         )
@@ -1105,16 +1105,16 @@ class TestInletEventAccessor:
         assert mock_supervisor_comms.send.mock_calls == [mock.call(GetAssetByName(name="test_uri"))]
 
     @pytest.mark.usefixtures("mock_supervisor_comms")
-    def test__iter__(self, sample_inlet_evnets_accessor):
+    def test__iter__(self, sample_inlet_evnets_accessor) -> None:
         for actual, expected in zip(sample_inlet_evnets_accessor, TEST_INLETS):
             assert actual == expected
 
     @pytest.mark.usefixtures("mock_supervisor_comms")
-    def test__len__(self, sample_inlet_evnets_accessor):
+    def test__len__(self, sample_inlet_evnets_accessor) -> None:
         assert len(sample_inlet_evnets_accessor) == 4
 
     @pytest.mark.parametrize("key", TEST_INLETS + [0, 1, 2, 3])
-    def test__get_item__(self, key, sample_inlet_evnets_accessor, mock_supervisor_comms):
+    def test__get_item__(self, key, sample_inlet_evnets_accessor, mock_supervisor_comms) -> None:
         # This test only verifies a valid key can be used to access inlet events,
         # but not access asset events are fetched. That is verified in test_asset_events in execution_api
         asset_event_resp = AssetEventResult(
@@ -1129,11 +1129,11 @@ class TestInletEventAccessor:
         assert list(sample_inlet_evnets_accessor[key]) == [asset_event_resp]
 
     @pytest.mark.usefixtures("mock_supervisor_comms")
-    def test__get_item__out_of_index(self, sample_inlet_evnets_accessor):
+    def test__get_item__out_of_index(self, sample_inlet_evnets_accessor) -> None:
         with pytest.raises(IndexError):
             sample_inlet_evnets_accessor[5]
 
-    def test__get_item__with_filters(self, sample_inlet_evnets_accessor, mock_supervisor_comms):
+    def test__get_item__with_filters(self, sample_inlet_evnets_accessor, mock_supervisor_comms) -> None:
         asset_event_resp = AssetEventResult(
             id=1,
             created_dagruns=[],
@@ -1225,7 +1225,7 @@ class TestInletEventAccessor:
             pytest.param(datetime(2024, 1, 1, tzinfo=UTC), id="datetime"),
         ],
     )
-    def test__get_item__with_bounds(self, sample_inlet_evnets_accessor, mock_supervisor_comms, bound):
+    def test__get_item__with_bounds(self, sample_inlet_evnets_accessor, mock_supervisor_comms, bound) -> None:
         mock_supervisor_comms.send.side_effect = [AssetEventsResult(asset_events=[])]
         expected = datetime(2024, 1, 1, tzinfo=UTC)
 
@@ -1259,7 +1259,7 @@ class TestInletEventAccessor:
             getattr(accessor, method)(bound)
         mock_supervisor_comms.send.assert_not_called()
 
-    def test__get_item__with_extra_filters(self, sample_inlet_evnets_accessor, mock_supervisor_comms):
+    def test__get_item__with_extra_filters(self, sample_inlet_evnets_accessor, mock_supervisor_comms) -> None:
         asset_event_resp = AssetEventResult(
             id=1,
             created_dagruns=[],
@@ -1318,7 +1318,7 @@ class TestInletEventAccessor:
         assert mocked__getitem__.call_args[0][0] == expected_key
 
     @mock.patch("airflow.sdk.execution_time.context.InletEventsAccessors.__getitem__")
-    def test_for_asset_alias(self, mocked__getitem__, sample_inlet_evnets_accessor):
+    def test_for_asset_alias(self, mocked__getitem__, sample_inlet_evnets_accessor) -> None:
         sample_inlet_evnets_accessor.for_asset_alias(name="name")
         assert mocked__getitem__.call_args[0][0] == TEST_ASSET_ALIAS
 
@@ -1405,7 +1405,7 @@ class TestInletEventAccessor:
 class TestDagRunStartDateNullable:
     """Test that DagRun and TIRunContext accept start_date=None (queued runs that haven't started)."""
 
-    def test_dag_run_model_accepts_null_start_date(self):
+    def test_dag_run_model_accepts_null_start_date(self) -> None:
         """DagRun datamodel should accept start_date=None for runs that haven't started yet."""
         dag_run = DagRun(
             dag_id="test_dag",
@@ -1425,7 +1425,7 @@ class TestDagRunStartDateNullable:
 
         assert dag_run.start_date is None
 
-    def test_ti_run_context_with_null_start_date(self, make_ti_context):
+    def test_ti_run_context_with_null_start_date(self, make_ti_context) -> None:
         """TIRunContext should be constructable when the DagRun has start_date=None."""
         ti_context = make_ti_context(start_date=None)
 
@@ -1549,7 +1549,7 @@ class TestAsyncVariableContext:
         mock_supervisor_comms.send.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_async_get_variable_not_found_raises(self, mock_supervisor_comms):
+    async def test_async_get_variable_not_found_raises(self, mock_supervisor_comms) -> None:
         """_async_get_variable raises AirflowRuntimeError when the variable does not exist."""
         with patch(
             "airflow.sdk.execution_time.supervisor.ensure_secrets_backend_loaded", autospec=True
@@ -1562,7 +1562,7 @@ class TestAsyncVariableContext:
         assert exc_info.value.error.error == ErrorType.VARIABLE_NOT_FOUND
 
     @pytest.mark.asyncio
-    async def test_async_get_variable_does_not_fall_through_after_deny(self, mock_supervisor_comms):
+    async def test_async_get_variable_does_not_fall_through_after_deny(self, mock_supervisor_comms) -> None:
         """An authoritative deny from the Execution API raises; the next backend is never asked."""
         mock_supervisor_comms.asend.return_value = ErrorResponse(
             error=ErrorType.PERMISSION_DENIED,
@@ -1587,7 +1587,7 @@ class TestAsyncVariableContext:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.sdk.execution_time.context.amask_secret")
-    async def test_async_var_json_masks_from_cache(self, mock_amask_secret, mock_supervisor_comms):
+    async def test_async_var_json_masks_from_cache(self, mock_amask_secret, mock_supervisor_comms) -> None:
         """SecretCache hit path applies the same masking as the backends path."""
         from airflow.sdk.execution_time.cache import SecretCache
 
@@ -1603,7 +1603,7 @@ class TestAsyncVariableContext:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.sdk.execution_time.context.amask_secret")
-    async def test_async_var_value_masks_secret(self, mock_amask_secret, mock_supervisor_comms):
+    async def test_async_var_value_masks_secret(self, mock_amask_secret, mock_supervisor_comms) -> None:
         """A plain value is masked under the variable's key name."""
         mock_supervisor_comms.asend.return_value = VariableResult(key="my_password", value="s3cr3t")
 
@@ -1629,7 +1629,7 @@ class TestAsyncVariableContext:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.sdk.execution_time.context.amask_secret")
-    async def test_async_var_json_masks_list_values(self, mock_amask_secret, mock_supervisor_comms):
+    async def test_async_var_json_masks_list_values(self, mock_amask_secret, mock_supervisor_comms) -> None:
         """A JSON list is handed to the masker whole, under the variable's key."""
         raw_json = '[{"password": "s3cr3t"}, {"password": "s3cr3t2"}]'
         mock_supervisor_comms.asend.return_value = VariableResult(key="db_configs", value=raw_json)
@@ -1689,7 +1689,7 @@ class TestAsyncVariableContext:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.sdk.execution_time.context.amask_secret")
-    async def test_async_var_json_invalid_json_raises(self, mock_amask_secret, mock_supervisor_comms):
+    async def test_async_var_json_invalid_json_raises(self, mock_amask_secret, mock_supervisor_comms) -> None:
         """Invalid JSON raises JSONDecodeError; the raw value is still masked before the error."""
         from airflow.sdk.execution_time.cache import SecretCache
 
@@ -1774,7 +1774,7 @@ class TestAsyncVariableContext:
         )
 
     @pytest.mark.asyncio
-    async def test_async_delete_variable(self, mock_supervisor_comms):
+    async def test_async_delete_variable(self, mock_supervisor_comms) -> None:
         """_async_delete_variable sends DeleteVariable via asend."""
         mock_supervisor_comms.asend.return_value = OKResponse(ok=True)
 
@@ -1791,7 +1791,7 @@ class TestAsyncVariableContext:
             pytest.param("nonexistent_", [], id="empty-result"),
         ],
     )
-    async def test_async_get_variable_keys(self, prefix, keys, mock_supervisor_comms):
+    async def test_async_get_variable_keys(self, prefix, keys, mock_supervisor_comms) -> None:
         """_async_get_variable_keys fetches all keys matching the prefix in one page."""
         mock_supervisor_comms.asend.return_value = VariableKeysResult(keys=keys, total_entries=len(keys))
 
@@ -1803,7 +1803,7 @@ class TestAsyncVariableContext:
         )
 
     @pytest.mark.asyncio
-    async def test_async_get_variable_keys_paginates(self, mock_supervisor_comms):
+    async def test_async_get_variable_keys_paginates(self, mock_supervisor_comms) -> None:
         """_async_get_variable_keys accumulates results across multiple pages."""
         page1 = [f"k{i}" for i in range(_VARIABLE_KEYS_PAGE_SIZE)]
         page2 = ["last_key"]
@@ -1818,7 +1818,7 @@ class TestAsyncVariableContext:
         assert mock_supervisor_comms.asend.call_count == 2
 
     @pytest.mark.asyncio
-    async def test_async_get_variable_keys_raises_on_error(self, mock_supervisor_comms):
+    async def test_async_get_variable_keys_raises_on_error(self, mock_supervisor_comms) -> None:
         """_async_get_variable_keys raises AirflowRuntimeError on an ErrorResponse."""
         mock_supervisor_comms.asend.return_value = ErrorResponse(
             error=ErrorType.GENERIC_ERROR, detail={"message": "boom"}
@@ -1828,7 +1828,7 @@ class TestAsyncVariableContext:
             await _async_get_variable_keys(prefix="x_")
 
     @pytest.mark.asyncio
-    async def test_async_get_variable_keys_raises_on_unexpected_response(self, mock_supervisor_comms):
+    async def test_async_get_variable_keys_raises_on_unexpected_response(self, mock_supervisor_comms) -> None:
         """_async_get_variable_keys raises TypeError for an unrecognised response type."""
         mock_supervisor_comms.asend.return_value = VariableResult(key="x", value="y")
 
@@ -1839,7 +1839,7 @@ class TestAsyncVariableContext:
 class TestSecretsBackend:
     """Test that connection resolution uses the backend chain correctly."""
 
-    def test_execution_api_backend_in_worker_chain(self):
+    def test_execution_api_backend_in_worker_chain(self) -> None:
         """Test that ExecutionAPISecretsBackend is in the worker search path."""
         from airflow.sdk.execution_time.secrets import DEFAULT_SECRETS_SEARCH_PATH_WORKERS
 
@@ -1848,7 +1848,7 @@ class TestSecretsBackend:
             in DEFAULT_SECRETS_SEARCH_PATH_WORKERS
         )
 
-    def test_metastore_backend_in_server_chain(self):
+    def test_metastore_backend_in_server_chain(self) -> None:
         """Test that MetastoreBackend is in the API server search path."""
         from airflow.sdk.execution_time.secrets import _SERVER_DEFAULT_SECRETS_SEARCH_PATH
 
@@ -1858,7 +1858,7 @@ class TestSecretsBackend:
             not in _SERVER_DEFAULT_SECRETS_SEARCH_PATH
         )
 
-    def test_get_connection_uses_backend_chain(self, mock_supervisor_comms):
+    def test_get_connection_uses_backend_chain(self, mock_supervisor_comms) -> None:
         """Test that _get_connection properly iterates through backends."""
         from airflow.sdk.api.datamodels._generated import ConnectionResponse
         from airflow.sdk.execution_time.comms import ConnectionResult
@@ -1960,13 +1960,13 @@ class TestJsonSizeExceeds:
             pytest.param("", id="empty-string"),
         ],
     )
-    def test_matches_json_dumps_length(self, value):
+    def test_matches_json_dumps_length(self, value) -> None:
         size = len(json.dumps(value))
 
         assert _json_size_exceeds(value, size) is False
         assert _json_size_exceeds(value, size - 1) is True
 
-    def test_stops_encoding_once_limit_is_exceeded(self):
+    def test_stops_encoding_once_limit_is_exceeded(self) -> None:
         # The second item cannot be JSON-encoded, so reaching it would raise TypeError.
         value = ["x" * 20, object()]
 
@@ -1992,12 +1992,12 @@ class TestTeamSecretLookups:
             "airflow.sdk.execution_time.supervisor.ensure_secrets_backend_loaded", lambda: [backend]
         )
 
-    def test_sync_lookups(self):
+    def test_sync_lookups(self) -> None:
         assert _get_variable("my_var", deserialize_json=False) == "team_a_value"
         assert _get_connection("my_conn").host == "team-a.example.com"
 
     @pytest.mark.asyncio
-    async def test_async_lookups(self):
+    async def test_async_lookups(self) -> None:
         assert await _async_get_variable("my_var", deserialize_json=False) == "team_a_value"
         assert (await _async_get_connection("my_conn")).host == "team-a.example.com"
 
@@ -2033,7 +2033,7 @@ class TestTaskStateStoreAccessor:
     TI_ID = UUID("01900000-0000-0000-0000-000000000001")
     SCOPE = TaskScope(dag_id="dag", run_id="run", task_id="task")
 
-    def test_get_returns_value(self, mock_supervisor_comms):
+    def test_get_returns_value(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = TaskStateStoreResult(value="app_001")
 
         result = TaskStateStoreAccessor(ti_id=self.TI_ID, scope=self.SCOPE).get("job_id")
@@ -2041,7 +2041,7 @@ class TestTaskStateStoreAccessor:
         assert result == "app_001"
         mock_supervisor_comms.send.assert_called_once_with(GetTaskStateStore(ti_id=self.TI_ID, key="job_id"))
 
-    def test_get_returns_none_on_404(self, mock_supervisor_comms):
+    def test_get_returns_none_on_404(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = ErrorResponse(
             error=ErrorType.TASK_STORE_NOT_FOUND, detail={"key": "missing_key"}
         )
@@ -2050,7 +2050,7 @@ class TestTaskStateStoreAccessor:
 
         assert result is None
 
-    def test_get_returns_default_when_key_missing(self, mock_supervisor_comms):
+    def test_get_returns_default_when_key_missing(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = ErrorResponse(
             error=ErrorType.TASK_STORE_NOT_FOUND, detail={"key": "job_id"}
         )
@@ -2061,7 +2061,7 @@ class TestTaskStateStoreAccessor:
 
         assert result == "default-id"
 
-    def test_get_ignores_default_when_key_exists(self, mock_supervisor_comms):
+    def test_get_ignores_default_when_key_exists(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = TaskStateStoreResult(value="job-001")
 
         result = TaskStateStoreAccessor(ti_id=self.TI_ID, scope=self.SCOPE).get(
@@ -2070,7 +2070,7 @@ class TestTaskStateStoreAccessor:
 
         assert result == "job-001"
 
-    def test_get_raises_on_error(self, mock_supervisor_comms):
+    def test_get_raises_on_error(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = ErrorResponse(
             error=ErrorType.GENERIC_ERROR, detail={"message": "server error"}
         )
@@ -2078,11 +2078,11 @@ class TestTaskStateStoreAccessor:
         with pytest.raises(AirflowRuntimeError):
             TaskStateStoreAccessor(ti_id=self.TI_ID, scope=self.SCOPE).get("some_key")
 
-    def test_set_none_raises(self, mock_supervisor_comms):
+    def test_set_none_raises(self, mock_supervisor_comms) -> None:
         with pytest.raises(ValueError, match="Cannot set value as None"):
             TaskStateStoreAccessor(ti_id=self.TI_ID, scope=self.SCOPE).set("job_id", None)
 
-    def test_set_operation_with_global_retention(self, mock_supervisor_comms, time_machine):
+    def test_set_operation_with_global_retention(self, mock_supervisor_comms, time_machine) -> None:
         """set() with no retention uses global default_retention_days config."""
 
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
@@ -2101,7 +2101,7 @@ class TestTaskStateStoreAccessor:
             )
         )
 
-    def test_set_with_retention_computes_expires_at(self, mock_supervisor_comms, time_machine):
+    def test_set_with_retention_computes_expires_at(self, mock_supervisor_comms, time_machine) -> None:
         """set(retention=timedelta(...)) computes expires_at on the worker and sends it."""
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
         now = datetime(2026, 5, 14, 12, 0, 0, tzinfo=UTC)
@@ -2120,7 +2120,7 @@ class TestTaskStateStoreAccessor:
             )
         )
 
-    def test_set_with_never_expire_sends_null_expires_at(self, mock_supervisor_comms):
+    def test_set_with_never_expire_sends_null_expires_at(self, mock_supervisor_comms) -> None:
         """set(retention=NEVER_EXPIRE) sends expires_at=None"""
 
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
@@ -2133,7 +2133,7 @@ class TestTaskStateStoreAccessor:
             SetTaskStateStore(ti_id=self.TI_ID, key="job_id", value="app_001", expires_at=None)
         )
 
-    def test_set_global_default_zero_sends_null_expires_at(self, mock_supervisor_comms):
+    def test_set_global_default_zero_sends_null_expires_at(self, mock_supervisor_comms) -> None:
         """When default_retention_days=0 (never expire globally), expires_at=None (stored as NULL)."""
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
 
@@ -2144,7 +2144,7 @@ class TestTaskStateStoreAccessor:
             SetTaskStateStore(ti_id=self.TI_ID, key="job_id", value="app_001", expires_at=None)
         )
 
-    def test_set_raises_on_negative_retention_days(self, mock_supervisor_comms):
+    def test_set_raises_on_negative_retention_days(self, mock_supervisor_comms) -> None:
         """set() raises ValueError when default_retention_days is negative."""
         with conf_vars({("state_store", "default_retention_days"): "-1"}):
             with pytest.raises(ValueError, match="default_retention_days must be >= 0"):
@@ -2162,7 +2162,7 @@ class TestTaskStateStoreAccessor:
         assert (warning in cap_structlog) is warns
         mock_supervisor_comms.send.assert_called_once()
 
-    def test_delete_operation(self, mock_supervisor_comms):
+    def test_delete_operation(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
 
         TaskStateStoreAccessor(ti_id=self.TI_ID, scope=self.SCOPE).delete("job_id")
@@ -2171,14 +2171,14 @@ class TestTaskStateStoreAccessor:
             DeleteTaskStateStore(ti_id=self.TI_ID, key="job_id")
         )
 
-    def test_clear_sends_comms_message(self, mock_supervisor_comms):
+    def test_clear_sends_comms_message(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
 
         TaskStateStoreAccessor(ti_id=self.TI_ID, scope=self.SCOPE).clear()
 
         mock_supervisor_comms.send.assert_called_once_with(ClearTaskStateStore(ti_id=self.TI_ID))
 
-    def test_set_datetime_raises_validation_error(self, mock_supervisor_comms):
+    def test_set_datetime_raises_validation_error(self, mock_supervisor_comms) -> None:
         """datetime is not JSON-serializable; callers must use .isoformat() first."""
         with pytest.raises(ValidationError):
             TaskStateStoreAccessor(ti_id=self.TI_ID, scope=self.SCOPE).set(
@@ -2188,7 +2188,7 @@ class TestTaskStateStoreAccessor:
 
         mock_supervisor_comms.send.assert_not_called()
 
-    def test_set_with_custom_backend_decorates_value_with_marker(self, mock_supervisor_comms):
+    def test_set_with_custom_backend_decorates_value_with_marker(self, mock_supervisor_comms) -> None:
         """Custom backend ref is wrapped in external Store marker before going to DB."""
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
 
@@ -2210,7 +2210,7 @@ class TestTaskStateStoreAccessor:
             )
         )
 
-    def test_get_with_custom_backend_removes_decoration_marker(self, mock_supervisor_comms):
+    def test_get_with_custom_backend_removes_decoration_marker(self, mock_supervisor_comms) -> None:
         """External Store marker is detected and the ref is passed to deserialize."""
         mock_supervisor_comms.send.return_value = TaskStateStoreResult(
             value=_wrap_external_ref("s3://bucket/ti_123/job_id")
@@ -2227,7 +2227,7 @@ class TestTaskStateStoreAccessor:
         assert result == {"rows": 123}
         backend.deserialize_task_state_store_from_ref.assert_called_once_with("s3://bucket/ti_123/job_id")
 
-    def test_set_with_custom_backend_returning_none_stores_value_inline(self, mock_supervisor_comms):
+    def test_set_with_custom_backend_returning_none_stores_value_inline(self, mock_supervisor_comms) -> None:
         """A backend that returns None keeps the value inline, with no marker around it."""
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
 
@@ -2294,7 +2294,7 @@ class TestTaskStateStoreAccessor:
         assert result == stored
         backend.deserialize_task_state_store_from_ref.assert_not_called()
 
-    def test_get_with_custom_backend_resolves_empty_string_ref(self, mock_supervisor_comms):
+    def test_get_with_custom_backend_resolves_empty_string_ref(self, mock_supervisor_comms) -> None:
         """An empty reference is still a reference: set() wraps it, so get() must resolve it."""
         mock_supervisor_comms.send.return_value = TaskStateStoreResult(value=_wrap_external_ref(""))
 
@@ -2319,14 +2319,14 @@ class TestTaskStateStoreAccessor:
             pytest.param({"__airflow_state_ref__": "/tmp/x", "other": 1}, id="marker-with-other-keys"),
         ],
     )
-    def test_set_rejects_value_with_reserved_marker_key(self, mock_supervisor_comms, value):
+    def test_set_rejects_value_with_reserved_marker_key(self, mock_supervisor_comms, value) -> None:
         with pytest.raises(ValueError, match="__airflow_state_ref__"):
             TaskStateStoreAccessor(ti_id=self.TI_ID, scope=self.SCOPE).set("job_id", value)
 
         mock_supervisor_comms.send.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_aget_returns_value(self, mock_supervisor_comms):
+    async def test_aget_returns_value(self, mock_supervisor_comms) -> None:
         """aget awaits asend and returns the stored value, without touching sync send."""
         mock_supervisor_comms.asend.return_value = TaskStateStoreResult(value="app_001")
 
@@ -2337,7 +2337,7 @@ class TestTaskStateStoreAccessor:
         mock_supervisor_comms.send.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_aget_returns_default_when_key_missing(self, mock_supervisor_comms):
+    async def test_aget_returns_default_when_key_missing(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.asend.return_value = ErrorResponse(
             error=ErrorType.TASK_STORE_NOT_FOUND, detail={"key": "job_id"}
         )
@@ -2349,7 +2349,7 @@ class TestTaskStateStoreAccessor:
         assert result == "default-id"
 
     @pytest.mark.asyncio
-    async def test_aget_raises_on_error(self, mock_supervisor_comms):
+    async def test_aget_raises_on_error(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.asend.return_value = ErrorResponse(
             error=ErrorType.GENERIC_ERROR, detail={"message": "server error"}
         )
@@ -2358,7 +2358,7 @@ class TestTaskStateStoreAccessor:
             await TaskStateStoreAccessor(ti_id=self.TI_ID, scope=self.SCOPE).aget("some_key")
 
     @pytest.mark.asyncio
-    async def test_aget_with_custom_backend_removes_decoration_marker(self, mock_supervisor_comms):
+    async def test_aget_with_custom_backend_removes_decoration_marker(self, mock_supervisor_comms) -> None:
         """aget unwraps the external Store marker and resolves the ref via the backend."""
         mock_supervisor_comms.asend.return_value = TaskStateStoreResult(
             value=_wrap_external_ref("s3://bucket/ti_123/job_id")
@@ -2376,7 +2376,7 @@ class TestTaskStateStoreAccessor:
         backend.deserialize_task_state_store_from_ref.assert_called_once_with("s3://bucket/ti_123/job_id")
 
     @pytest.mark.asyncio
-    async def test_aset_with_global_retention(self, mock_supervisor_comms, time_machine):
+    async def test_aset_with_global_retention(self, mock_supervisor_comms, time_machine) -> None:
         """aset awaits asend with the message built from the global retention config."""
         mock_supervisor_comms.asend.return_value = OKResponse(ok=True)
         now = datetime(2026, 5, 14, 12, 0, 0, tzinfo=UTC)
@@ -2396,14 +2396,14 @@ class TestTaskStateStoreAccessor:
         mock_supervisor_comms.send.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_aset_none_raises(self, mock_supervisor_comms):
+    async def test_aset_none_raises(self, mock_supervisor_comms) -> None:
         with pytest.raises(ValueError, match="Cannot set value as None"):
             await TaskStateStoreAccessor(ti_id=self.TI_ID, scope=self.SCOPE).aset("job_id", None)
 
         mock_supervisor_comms.asend.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_aset_with_custom_backend_decorates_value_with_marker(self, mock_supervisor_comms):
+    async def test_aset_with_custom_backend_decorates_value_with_marker(self, mock_supervisor_comms) -> None:
         """aset wraps the custom backend ref in the external Store marker before sending."""
         mock_supervisor_comms.asend.return_value = OKResponse(ok=True)
 
@@ -2429,7 +2429,7 @@ class TestTaskStateStoreAccessor:
         )
 
     @pytest.mark.asyncio
-    async def test_adelete_awaits_asend(self, mock_supervisor_comms):
+    async def test_adelete_awaits_asend(self, mock_supervisor_comms) -> None:
         """adelete awaits asend without touching sync send."""
         mock_supervisor_comms.asend.return_value = OKResponse(ok=True)
 
@@ -2441,7 +2441,7 @@ class TestTaskStateStoreAccessor:
         mock_supervisor_comms.send.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_aclear_awaits_asend(self, mock_supervisor_comms):
+    async def test_aclear_awaits_asend(self, mock_supervisor_comms) -> None:
         """aclear awaits asend without touching sync send."""
         mock_supervisor_comms.asend.return_value = OKResponse(ok=True)
 
@@ -2451,7 +2451,7 @@ class TestTaskStateStoreAccessor:
         mock_supervisor_comms.send.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_adelete_purges_via_async_backend(self, mock_supervisor_comms):
+    async def test_adelete_purges_via_async_backend(self, mock_supervisor_comms) -> None:
         """adelete awaits the async backend instead of blocking on the sync delete."""
         mock_supervisor_comms.asend.return_value = OKResponse(ok=True)
         backend = MagicMock(spec=BaseStoreBackend)
@@ -2466,7 +2466,7 @@ class TestTaskStateStoreAccessor:
         backend.delete.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_aclear_purges_via_async_backend(self, mock_supervisor_comms):
+    async def test_aclear_purges_via_async_backend(self, mock_supervisor_comms) -> None:
         """aclear awaits the async backend instead of blocking on the sync clear."""
         mock_supervisor_comms.asend.return_value = OKResponse(ok=True)
         backend = MagicMock(spec=BaseStoreBackend)
@@ -2485,7 +2485,7 @@ class TestAssetStateStoreAccessor:
     ASSET_NAME = "debug_watcher_asset"
     ASSET_URI = "s3://bucket/key"
 
-    def test_get_returns_value(self, mock_supervisor_comms):
+    def test_get_returns_value(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = AssetStateStoreResult(value="2026-04-30T00:00:00Z")
 
         result = AssetStateStoreAccessor(name=self.ASSET_NAME).get("watermark")
@@ -2495,7 +2495,7 @@ class TestAssetStateStoreAccessor:
             GetAssetStateStoreByName(name=self.ASSET_NAME, key="watermark")
         )
 
-    def test_get_returns_none_on_404(self, mock_supervisor_comms):
+    def test_get_returns_none_on_404(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = ErrorResponse(
             error=ErrorType.ASSET_STORE_NOT_FOUND, detail={"key": "missing_key"}
         )
@@ -2504,7 +2504,7 @@ class TestAssetStateStoreAccessor:
 
         assert result is None
 
-    def test_get_returns_default_when_key_missing(self, mock_supervisor_comms):
+    def test_get_returns_default_when_key_missing(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = ErrorResponse(
             error=ErrorType.ASSET_STORE_NOT_FOUND, detail={"key": "watermark"}
         )
@@ -2515,7 +2515,7 @@ class TestAssetStateStoreAccessor:
 
         assert result == "2026-01-01T00:00:00+00:00"
 
-    def test_get_ignores_default_when_key_exists(self, mock_supervisor_comms):
+    def test_get_ignores_default_when_key_exists(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = AssetStateStoreResult(value="2026-06-01T00:00:00+00:00")
 
         result = AssetStateStoreAccessor(name=self.ASSET_NAME).get(
@@ -2524,7 +2524,7 @@ class TestAssetStateStoreAccessor:
 
         assert result == "2026-06-01T00:00:00+00:00"
 
-    def test_get_raises_on_error(self, mock_supervisor_comms):
+    def test_get_raises_on_error(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = ErrorResponse(
             error=ErrorType.GENERIC_ERROR, detail={"message": "server error"}
         )
@@ -2532,7 +2532,7 @@ class TestAssetStateStoreAccessor:
         with pytest.raises(AirflowRuntimeError):
             AssetStateStoreAccessor(name=self.ASSET_NAME).get("some_key")
 
-    def test_set_operation(self, mock_supervisor_comms):
+    def test_set_operation(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
 
         AssetStateStoreAccessor(name=self.ASSET_NAME).set("watermark", "2026-04-30T00:00:00Z")
@@ -2541,11 +2541,11 @@ class TestAssetStateStoreAccessor:
             SetAssetStateStoreByName(name=self.ASSET_NAME, key="watermark", value="2026-04-30T00:00:00Z")
         )
 
-    def test_set_none_raises(self, mock_supervisor_comms):
+    def test_set_none_raises(self, mock_supervisor_comms) -> None:
         with pytest.raises(ValueError, match="Cannot set value as None"):
             AssetStateStoreAccessor(name=self.ASSET_NAME).set("watermark", None)
 
-    def test_delete_operation(self, mock_supervisor_comms):
+    def test_delete_operation(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
 
         AssetStateStoreAccessor(name=self.ASSET_NAME).delete("watermark")
@@ -2554,14 +2554,14 @@ class TestAssetStateStoreAccessor:
             DeleteAssetStateStoreByName(name=self.ASSET_NAME, key="watermark")
         )
 
-    def test_clear_operation(self, mock_supervisor_comms):
+    def test_clear_operation(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
 
         AssetStateStoreAccessor(name=self.ASSET_NAME).clear()
 
         mock_supervisor_comms.send.assert_called_once_with(ClearAssetStateStoreByName(name=self.ASSET_NAME))
 
-    def test_get_by_uri(self, mock_supervisor_comms):
+    def test_get_by_uri(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = AssetStateStoreResult(value="2026-04-30T00:00:00Z")
 
         result = AssetStateStoreAccessor(uri=self.ASSET_URI).get("watermark")
@@ -2571,7 +2571,7 @@ class TestAssetStateStoreAccessor:
             GetAssetStateStoreByUri(uri=self.ASSET_URI, key="watermark")
         )
 
-    def test_set_by_uri(self, mock_supervisor_comms):
+    def test_set_by_uri(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
 
         AssetStateStoreAccessor(uri=self.ASSET_URI).set("watermark", "2026-04-30T00:00:00Z")
@@ -2580,7 +2580,7 @@ class TestAssetStateStoreAccessor:
             SetAssetStateStoreByUri(uri=self.ASSET_URI, key="watermark", value="2026-04-30T00:00:00Z")
         )
 
-    def test_delete_by_uri(self, mock_supervisor_comms):
+    def test_delete_by_uri(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
 
         AssetStateStoreAccessor(uri=self.ASSET_URI).delete("watermark")
@@ -2589,14 +2589,14 @@ class TestAssetStateStoreAccessor:
             DeleteAssetStateStoreByUri(uri=self.ASSET_URI, key="watermark")
         )
 
-    def test_clear_by_uri(self, mock_supervisor_comms):
+    def test_clear_by_uri(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
 
         AssetStateStoreAccessor(uri=self.ASSET_URI).clear()
 
         mock_supervisor_comms.send.assert_called_once_with(ClearAssetStateStoreByUri(uri=self.ASSET_URI))
 
-    def test_set_with_custom_backend_decorates_value_with_marker(self, mock_supervisor_comms):
+    def test_set_with_custom_backend_decorates_value_with_marker(self, mock_supervisor_comms) -> None:
         """Custom backend ref is wrapped in external Store marker before going to DB."""
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
 
@@ -2616,7 +2616,7 @@ class TestAssetStateStoreAccessor:
             )
         )
 
-    def test_get_with_custom_backend_removes_decoration_marker(self, mock_supervisor_comms):
+    def test_get_with_custom_backend_removes_decoration_marker(self, mock_supervisor_comms) -> None:
         """External Store marker is detected and the ref is passed to deserialize."""
         mock_supervisor_comms.send.return_value = AssetStateStoreResult(
             value=_wrap_external_ref("s3://bucket/assets/orders/watermark")
@@ -2635,7 +2635,7 @@ class TestAssetStateStoreAccessor:
             "s3://bucket/assets/orders/watermark"
         )
 
-    def test_set_with_custom_backend_returning_none_stores_value_inline(self, mock_supervisor_comms):
+    def test_set_with_custom_backend_returning_none_stores_value_inline(self, mock_supervisor_comms) -> None:
         """A backend that returns None keeps the value inline, with no marker around it."""
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
 
@@ -2699,7 +2699,7 @@ class TestAssetStateStoreAccessor:
         assert result == stored
         backend.deserialize_asset_state_store_from_ref.assert_not_called()
 
-    def test_get_with_custom_backend_resolves_empty_string_ref(self, mock_supervisor_comms):
+    def test_get_with_custom_backend_resolves_empty_string_ref(self, mock_supervisor_comms) -> None:
         """An empty reference is still a reference: set() wraps it, so get() must resolve it."""
         mock_supervisor_comms.send.return_value = AssetStateStoreResult(value=_wrap_external_ref(""))
 
@@ -2724,7 +2724,7 @@ class TestAssetStateStoreAccessor:
             pytest.param({"__airflow_state_ref__": "/tmp/x", "other": 1}, id="marker-with-other-keys"),
         ],
     )
-    def test_set_rejects_value_with_reserved_marker_key(self, mock_supervisor_comms, value):
+    def test_set_rejects_value_with_reserved_marker_key(self, mock_supervisor_comms, value) -> None:
         with pytest.raises(ValueError, match="__airflow_state_ref__"):
             AssetStateStoreAccessor(name=self.ASSET_NAME).set("watermark", value)
 
@@ -2744,7 +2744,7 @@ class TestAssetStateStoreAccessor:
 
     @pytest.mark.parametrize("lookup_by", ["name", "uri"])
     @pytest.mark.asyncio
-    async def test_aget_returns_value(self, mock_supervisor_comms, lookup_by):
+    async def test_aget_returns_value(self, mock_supervisor_comms, lookup_by) -> None:
         """aget awaits asend and returns the stored value, without touching sync send."""
         mock_supervisor_comms.asend.return_value = AssetStateStoreResult(value="2026-04-30T00:00:00Z")
         if lookup_by == "name":
@@ -2761,7 +2761,7 @@ class TestAssetStateStoreAccessor:
         mock_supervisor_comms.send.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_aget_returns_default_when_key_missing(self, mock_supervisor_comms):
+    async def test_aget_returns_default_when_key_missing(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.asend.return_value = ErrorResponse(
             error=ErrorType.ASSET_STORE_NOT_FOUND, detail={"key": "watermark"}
         )
@@ -2773,7 +2773,7 @@ class TestAssetStateStoreAccessor:
         assert result == "2026-01-01T00:00:00+00:00"
 
     @pytest.mark.asyncio
-    async def test_aget_raises_on_error(self, mock_supervisor_comms):
+    async def test_aget_raises_on_error(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.asend.return_value = ErrorResponse(
             error=ErrorType.GENERIC_ERROR, detail={"message": "server error"}
         )
@@ -2782,7 +2782,7 @@ class TestAssetStateStoreAccessor:
             await AssetStateStoreAccessor(name=self.ASSET_NAME).aget("some_key")
 
     @pytest.mark.asyncio
-    async def test_aget_with_custom_backend_removes_decoration_marker(self, mock_supervisor_comms):
+    async def test_aget_with_custom_backend_removes_decoration_marker(self, mock_supervisor_comms) -> None:
         """aget unwraps the external Store marker and resolves the ref via the backend."""
         mock_supervisor_comms.asend.return_value = AssetStateStoreResult(
             value=_wrap_external_ref("s3://bucket/assets/orders/watermark")
@@ -2803,7 +2803,7 @@ class TestAssetStateStoreAccessor:
 
     @pytest.mark.parametrize("lookup_by", ["name", "uri"])
     @pytest.mark.asyncio
-    async def test_aset_operation(self, mock_supervisor_comms, lookup_by):
+    async def test_aset_operation(self, mock_supervisor_comms, lookup_by) -> None:
         mock_supervisor_comms.asend.return_value = OKResponse(ok=True)
         if lookup_by == "name":
             accessor = AssetStateStoreAccessor(name=self.ASSET_NAME)
@@ -2822,14 +2822,14 @@ class TestAssetStateStoreAccessor:
         mock_supervisor_comms.send.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_aset_none_raises(self, mock_supervisor_comms):
+    async def test_aset_none_raises(self, mock_supervisor_comms) -> None:
         with pytest.raises(ValueError, match="Cannot set value as None"):
             await AssetStateStoreAccessor(name=self.ASSET_NAME).aset("watermark", None)
 
         mock_supervisor_comms.asend.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_aset_with_custom_backend_decorates_value_with_marker(self, mock_supervisor_comms):
+    async def test_aset_with_custom_backend_decorates_value_with_marker(self, mock_supervisor_comms) -> None:
         """aset wraps the custom backend ref in the external Store marker before sending."""
         mock_supervisor_comms.asend.return_value = OKResponse(ok=True)
 
@@ -2850,7 +2850,7 @@ class TestAssetStateStoreAccessor:
         )
 
     @pytest.mark.asyncio
-    async def test_adelete_awaits_asend(self, mock_supervisor_comms):
+    async def test_adelete_awaits_asend(self, mock_supervisor_comms) -> None:
         """adelete awaits asend without touching sync send."""
         mock_supervisor_comms.asend.return_value = OKResponse(ok=True)
 
@@ -2862,7 +2862,7 @@ class TestAssetStateStoreAccessor:
         mock_supervisor_comms.send.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_aclear_awaits_asend(self, mock_supervisor_comms):
+    async def test_aclear_awaits_asend(self, mock_supervisor_comms) -> None:
         """aclear awaits asend without touching sync send."""
         mock_supervisor_comms.asend.return_value = OKResponse(ok=True)
 
@@ -2872,7 +2872,7 @@ class TestAssetStateStoreAccessor:
         mock_supervisor_comms.send.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_adelete_purges_via_async_backend(self, mock_supervisor_comms):
+    async def test_adelete_purges_via_async_backend(self, mock_supervisor_comms) -> None:
         """adelete awaits the async backend instead of blocking on the sync delete."""
         mock_supervisor_comms.asend.return_value = OKResponse(ok=True)
         backend = MagicMock(spec=BaseStoreBackend)
@@ -2886,7 +2886,7 @@ class TestAssetStateStoreAccessor:
         backend.delete.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_aclear_purges_via_async_backend(self, mock_supervisor_comms):
+    async def test_aclear_purges_via_async_backend(self, mock_supervisor_comms) -> None:
         """aclear awaits the async backend instead of blocking on the sync clear."""
         mock_supervisor_comms.asend.return_value = OKResponse(ok=True)
         backend = MagicMock(spec=BaseStoreBackend)
@@ -2924,7 +2924,7 @@ class TestStateStoreMetrics:
             ),
         ],
     )
-    def test_task_store_read(self, mock_supervisor_comms, response, expected):
+    def test_task_store_read(self, mock_supervisor_comms, response, expected) -> None:
         mock_supervisor_comms.send.return_value = response
         with patch(self.PATCH) as incr:
             self.task_store().get("job_id")
@@ -2941,7 +2941,7 @@ class TestStateStoreMetrics:
             ),
         ],
     )
-    def test_asset_store_read(self, mock_supervisor_comms, response, expected):
+    def test_asset_store_read(self, mock_supervisor_comms, response, expected) -> None:
         mock_supervisor_comms.send.return_value = response
         with patch(self.PATCH) as incr:
             self.asset_store().get("watermark")
@@ -2955,7 +2955,7 @@ class TestStateStoreMetrics:
             pytest.param(lambda s: s.clear(), "task_state_store.clear", id="clear"),
         ],
     )
-    def test_task_store_writes(self, mock_supervisor_comms, call, expected):
+    def test_task_store_writes(self, mock_supervisor_comms, call, expected) -> None:
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
         with patch(self.PATCH) as incr:
             call(self.task_store())
@@ -2968,7 +2968,7 @@ class TestStateStoreMetrics:
             pytest.param(lambda s: s.delete("watermark"), "asset_state_store.delete", id="delete"),
         ],
     )
-    def test_asset_store_writes(self, mock_supervisor_comms, call, expected):
+    def test_asset_store_writes(self, mock_supervisor_comms, call, expected) -> None:
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
         with patch(self.PATCH) as incr:
             call(self.asset_store())
@@ -2984,13 +2984,13 @@ class TestStateStoreMetrics:
             pytest.param(lambda s: s.aclear(), "task_state_store.clear", id="clear"),
         ],
     )
-    async def test_task_store_async(self, mock_supervisor_comms, call, expected):
+    async def test_task_store_async(self, mock_supervisor_comms, call, expected) -> None:
         mock_supervisor_comms.asend.return_value = TaskStateStoreResult(value="job-001")
         with patch(self.PATCH) as incr:
             await call(self.task_store())
         incr.assert_called_once_with(expected, tags=self.TAGS)
 
-    def test_no_tags_when_not_supplied(self, mock_supervisor_comms):
+    def test_no_tags_when_not_supplied(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = TaskStateStoreResult(value="job-001")
         with patch(self.PATCH) as incr:
             TaskStateStoreAccessor(ti_id=self.TI_ID, scope=self.SCOPE).get("job_id")
@@ -3001,7 +3001,7 @@ class TestAssetStateStoreAccessors:
     ASSET_NAME = "my_asset"
     ASSET_URI = "s3://bucket/key"
 
-    def test_subscript_by_asset_routes_by_name(self, mock_supervisor_comms):
+    def test_subscript_by_asset_routes_by_name(self, mock_supervisor_comms) -> None:
         asset = Asset(name=self.ASSET_NAME, uri=f"s3://{self.ASSET_NAME}")
         mock_supervisor_comms.send.return_value = AssetStateStoreResult(value="v1")
 
@@ -3012,7 +3012,7 @@ class TestAssetStateStoreAccessors:
             GetAssetStateStoreByName(name=self.ASSET_NAME, key="watermark")
         )
 
-    def test_subscript_by_asset_name_ref(self, mock_supervisor_comms):
+    def test_subscript_by_asset_name_ref(self, mock_supervisor_comms) -> None:
         ref = AssetNameRef(name=self.ASSET_NAME)
         mock_supervisor_comms.send.return_value = AssetStateStoreResult(value="v2")
 
@@ -3023,7 +3023,7 @@ class TestAssetStateStoreAccessors:
             GetAssetStateStoreByName(name=self.ASSET_NAME, key="watermark")
         )
 
-    def test_subscript_by_uri_ref(self, mock_supervisor_comms):
+    def test_subscript_by_uri_ref(self, mock_supervisor_comms) -> None:
         ref = AssetUriRef(uri=self.ASSET_URI)
         mock_supervisor_comms.send.return_value = AssetStateStoreResult(value="v3")
 
@@ -3034,7 +3034,7 @@ class TestAssetStateStoreAccessors:
             GetAssetStateStoreByUri(uri=self.ASSET_URI, key="watermark")
         )
 
-    def test_get_single_inlet_simplified(self, mock_supervisor_comms):
+    def test_get_single_inlet_simplified(self, mock_supervisor_comms) -> None:
         asset = Asset(name=self.ASSET_NAME, uri=f"s3://{self.ASSET_NAME}")
         mock_supervisor_comms.send.return_value = AssetStateStoreResult(value="v4")
 
@@ -3045,7 +3045,7 @@ class TestAssetStateStoreAccessors:
             GetAssetStateStoreByName(name=self.ASSET_NAME, key="watermark")
         )
 
-    def test_set_single_inlet_simplified(self, mock_supervisor_comms):
+    def test_set_single_inlet_simplified(self, mock_supervisor_comms) -> None:
         asset = Asset(name=self.ASSET_NAME, uri=f"s3://{self.ASSET_NAME}")
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
 
@@ -3055,7 +3055,7 @@ class TestAssetStateStoreAccessors:
             SetAssetStateStoreByName(name=self.ASSET_NAME, key="watermark", value="2026-05-01")
         )
 
-    def test_delete_single_inlet_simplified(self, mock_supervisor_comms):
+    def test_delete_single_inlet_simplified(self, mock_supervisor_comms) -> None:
         asset = Asset(name=self.ASSET_NAME, uri=f"s3://{self.ASSET_NAME}")
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
 
@@ -3065,7 +3065,7 @@ class TestAssetStateStoreAccessors:
             DeleteAssetStateStoreByName(name=self.ASSET_NAME, key="watermark")
         )
 
-    def test_clear_single_inlet_simplified(self, mock_supervisor_comms):
+    def test_clear_single_inlet_simplified(self, mock_supervisor_comms) -> None:
         asset = Asset(name=self.ASSET_NAME, uri=f"s3://{self.ASSET_NAME}")
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
 
@@ -3073,14 +3073,14 @@ class TestAssetStateStoreAccessors:
 
         mock_supervisor_comms.send.assert_called_once_with(ClearAssetStateStoreByName(name=self.ASSET_NAME))
 
-    def test_double_reference_raises(self):
+    def test_double_reference_raises(self) -> None:
         a1 = Asset(name="asset_one", uri="s3://one")
         a2 = Asset(name="asset_two", uri="s3://two")
 
         with pytest.raises(ValueError, match="2 concrete inlets and outlets"):
             AssetStateStoreAccessors([a1, a2]).get("watermark")
 
-    def test_alias_inlet_resolves_to_concrete_assets(self, mock_supervisor_comms):
+    def test_alias_inlet_resolves_to_concrete_assets(self, mock_supervisor_comms) -> None:
         alias = AssetAlias(name="my_alias")
         mock_supervisor_comms.send.return_value = AssetsByAliasResult(
             assets=[AssetResult(name="resolved_asset", uri="s3://bucket/resolved", group="asset")]
@@ -3098,7 +3098,7 @@ class TestAssetStateStoreAccessors:
         resolved = Asset(name="resolved_asset", uri="s3://bucket/resolved")
         assert resolved.name in accessors._by_name
 
-    def test_alias_inlet_no_resolved_assets_contributes_nothing(self, mock_supervisor_comms):
+    def test_alias_inlet_no_resolved_assets_contributes_nothing(self, mock_supervisor_comms) -> None:
         alias = AssetAlias(name="empty_alias")
         mock_supervisor_comms.send.return_value = AssetsByAliasResult(assets=[])
 
@@ -3106,7 +3106,7 @@ class TestAssetStateStoreAccessors:
 
         assert accessors._total == 0
 
-    def test_outlet_only_asset_is_accessible(self, mock_supervisor_comms):
+    def test_outlet_only_asset_is_accessible(self, mock_supervisor_comms) -> None:
         asset = Asset(name=self.ASSET_NAME, uri=f"s3://{self.ASSET_NAME}")
         mock_supervisor_comms.send.return_value = AssetStateStoreResult(value="v1")
 
@@ -3117,7 +3117,7 @@ class TestAssetStateStoreAccessors:
             GetAssetStateStoreByName(name=self.ASSET_NAME, key="watermark")
         )
 
-    def test_outlet_only_name_ref_is_accessible(self, mock_supervisor_comms):
+    def test_outlet_only_name_ref_is_accessible(self, mock_supervisor_comms) -> None:
         ref = AssetNameRef(name=self.ASSET_NAME)
         mock_supervisor_comms.send.return_value = AssetStateStoreResult(value="v2")
 
@@ -3128,7 +3128,7 @@ class TestAssetStateStoreAccessors:
             GetAssetStateStoreByName(name=self.ASSET_NAME, key="watermark")
         )
 
-    def test_outlet_only_uri_ref_is_accessible(self, mock_supervisor_comms):
+    def test_outlet_only_uri_ref_is_accessible(self, mock_supervisor_comms) -> None:
         ref = AssetUriRef(uri=self.ASSET_URI)
         mock_supervisor_comms.send.return_value = AssetStateStoreResult(value="v2")
 
@@ -3139,7 +3139,7 @@ class TestAssetStateStoreAccessors:
             GetAssetStateStoreByUri(uri=self.ASSET_URI, key="watermark")
         )
 
-    def test_outlet_only_single_shorthand_works(self, mock_supervisor_comms):
+    def test_outlet_only_single_shorthand_works(self, mock_supervisor_comms) -> None:
         asset = Asset(name=self.ASSET_NAME, uri=f"s3://{self.ASSET_NAME}")
         mock_supervisor_comms.send.return_value = AssetStateStoreResult(value="v3")
 
@@ -3147,14 +3147,14 @@ class TestAssetStateStoreAccessors:
 
         assert result == "v3"
 
-    def test_asset_in_both_inlets_and_outlets_not_duplicated(self, mock_supervisor_comms):
+    def test_asset_in_both_inlets_and_outlets_not_duplicated(self, mock_supervisor_comms) -> None:
         asset = Asset(name=self.ASSET_NAME, uri=f"s3://{self.ASSET_NAME}")
 
         accessors = AssetStateStoreAccessors([asset], [asset])
 
         assert accessors._total == 1
 
-    def test_outlet_alias_is_ignored(self, mock_supervisor_comms):
+    def test_outlet_alias_is_ignored(self, mock_supervisor_comms) -> None:
         alias = AssetAlias(name="my_alias")
 
         accessors = AssetStateStoreAccessors([], [alias])
@@ -3192,7 +3192,7 @@ class TestAssetStateStoreAccessors:
         mock_supervisor_comms.asend.assert_called_once_with(expected_message)
 
     @pytest.mark.asyncio
-    async def test_double_reference_raises_for_async_accessor(self):
+    async def test_double_reference_raises_for_async_accessor(self) -> None:
         a1 = Asset(name="asset_one", uri="s3://one")
         a2 = Asset(name="asset_two", uri="s3://two")
 
@@ -3225,7 +3225,7 @@ class TestTriggerAssetStateStoreAccessors:
             mock.call(GetAssetStateStoreByName(name=name, key="etag")) for name in read
         ]
 
-    def test_set_and_delete_write_every_asset(self, mock_supervisor_comms):
+    def test_set_and_delete_write_every_asset(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
         store = _TriggerAssetStateStoreAccessors([self.A1, AssetUriRef(uri="s3://other"), self.A2])
 
@@ -3241,7 +3241,7 @@ class TestTriggerAssetStateStoreAccessors:
             mock.call(DeleteAssetStateStoreByUri(uri="s3://other", key="etag")),
         ]
 
-    def test_clear_raises_with_several_assets(self, mock_supervisor_comms):
+    def test_clear_raises_with_several_assets(self, mock_supervisor_comms) -> None:
         store = _TriggerAssetStateStoreAccessors([self.A1, AssetUriRef(uri="s3://other"), self.A2])
 
         with pytest.raises(ValueError, match="this trigger watches 3; use delete"):
@@ -3249,7 +3249,7 @@ class TestTriggerAssetStateStoreAccessors:
         mock_supervisor_comms.send.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_async_methods_cover_every_asset(self, mock_supervisor_comms):
+    async def test_async_methods_cover_every_asset(self, mock_supervisor_comms) -> None:
         store = _TriggerAssetStateStoreAccessors([self.A1, self.A2])
         mock_supervisor_comms.asend.side_effect = [
             self.NOT_FOUND,
@@ -3330,7 +3330,7 @@ class TestTaskStateStoreAccessorWithCustomBackend:
         ):
             yield b
 
-    def test_set_returns_reference_to_storage(self, mock_supervisor_comms, backend, time_machine):
+    def test_set_returns_reference_to_storage(self, mock_supervisor_comms, backend, time_machine) -> None:
         """set() stores actual value in backend and sends mem:// reference via comms."""
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
         expected_ref = f"mem://{self.SCOPE.dag_id}/{self.SCOPE.run_id}/{self.SCOPE.task_id}/{self.SCOPE.map_index}/job_id"
@@ -3352,7 +3352,7 @@ class TestTaskStateStoreAccessorWithCustomBackend:
         assert backend._actual_key_value_store["job_id"] == "app_001"
         assert backend.reference["job_id"] == expected_ref
 
-    def test_get_resolves_reference_to_actual_value(self, mock_supervisor_comms, backend):
+    def test_get_resolves_reference_to_actual_value(self, mock_supervisor_comms, backend) -> None:
         """get() fetches mem:// reference from DB, resolves it to actual value via backend."""
         ref = _wrap_external_ref(
             f"mem://{self.SCOPE.dag_id}/{self.SCOPE.run_id}/{self.SCOPE.task_id}/{self.SCOPE.map_index}/job_id"
@@ -3364,7 +3364,7 @@ class TestTaskStateStoreAccessorWithCustomBackend:
         # actual value is resolved from mem:// reference via backend
         assert result == "app_001"
 
-    def test_deletes_from_backend_and_removes_db_ref(self, mock_supervisor_comms, backend):
+    def test_deletes_from_backend_and_removes_db_ref(self, mock_supervisor_comms, backend) -> None:
         """delete() purges from backend storage and removes the DB reference."""
         backend._actual_key_value_store["job_id"] = "app_001"
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
@@ -3376,7 +3376,7 @@ class TestTaskStateStoreAccessorWithCustomBackend:
         # request to delete reference in DB was made
         mock_supervisor_comms.send.assert_any_call(DeleteTaskStateStore(ti_id=self.TI_ID, key="job_id"))
 
-    def test_clears_all_from_backend_and_clears_db(self, mock_supervisor_comms, backend):
+    def test_clears_all_from_backend_and_clears_db(self, mock_supervisor_comms, backend) -> None:
         """clear() purges all backend objects for the TI and removes all DB references."""
         backend._actual_key_value_store["job_id"] = "app_001"
         backend._actual_key_value_store["checkpoint"] = "step_3"
@@ -3411,7 +3411,7 @@ class TestTaskStateStoreAccessorWithCustomBackend:
         assert backend.reference["job_id"] == expected_ref
 
     @pytest.mark.asyncio
-    async def test_aget_resolves_reference_to_actual_value(self, mock_supervisor_comms, backend):
+    async def test_aget_resolves_reference_to_actual_value(self, mock_supervisor_comms, backend) -> None:
         """aget() fetches mem:// reference from DB, resolves it to actual value via backend."""
         ref = _wrap_external_ref(
             f"mem://{self.SCOPE.dag_id}/{self.SCOPE.run_id}/{self.SCOPE.task_id}/{self.SCOPE.map_index}/job_id"
@@ -3436,7 +3436,7 @@ class TestAssetStateStoreAccessorWithCustomBackend:
         ):
             yield b
 
-    def test_set_sends_reference_not_value(self, mock_supervisor_comms, backend):
+    def test_set_sends_reference_not_value(self, mock_supervisor_comms, backend) -> None:
         """set() stores actual value in backend and sends mem:// reference via comms."""
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
 
@@ -3455,7 +3455,7 @@ class TestAssetStateStoreAccessorWithCustomBackend:
         assert backend._actual_key_value_store["watermark"] == "2026-05-01"
         assert backend.reference["watermark"] == expected_ref
 
-    def test_get_resolves_reference_to_actual_value(self, mock_supervisor_comms, backend):
+    def test_get_resolves_reference_to_actual_value(self, mock_supervisor_comms, backend) -> None:
         """get() fetches mem:// reference from DB, resolves it to actual value via backend."""
         ref = _wrap_external_ref(f"mem://{self.ASSET_NAME}/watermark")
         backend._actual_key_value_store["watermark"] = "2026-05-01"
@@ -3466,7 +3466,7 @@ class TestAssetStateStoreAccessorWithCustomBackend:
         # actual value is resolved from mem:// reference via backend
         assert result == "2026-05-01"
 
-    def test_delete_purges_from_backend_and_removes_db_ref(self, mock_supervisor_comms, backend):
+    def test_delete_purges_from_backend_and_removes_db_ref(self, mock_supervisor_comms, backend) -> None:
         """delete() purges from backend storage and removes the DB reference."""
         backend._actual_key_value_store["watermark"] = "2026-05-01"
         mock_supervisor_comms.send.return_value = OKResponse(ok=True)
@@ -3480,7 +3480,7 @@ class TestAssetStateStoreAccessorWithCustomBackend:
             DeleteAssetStateStoreByName(name=self.ASSET_NAME, key="watermark")
         )
 
-    def test_clear_purges_all_from_backend_and_clears_db(self, mock_supervisor_comms, backend):
+    def test_clear_purges_all_from_backend_and_clears_db(self, mock_supervisor_comms, backend) -> None:
         """clear() purges all backend objects and removes all DB references."""
         backend._actual_key_value_store["watermark"] = "2026-05-01"
         backend._actual_key_value_store["file_count"] = "42"
@@ -3493,7 +3493,7 @@ class TestAssetStateStoreAccessorWithCustomBackend:
         mock_supervisor_comms.send.assert_any_call(ClearAssetStateStoreByName(name=self.ASSET_NAME))
 
     @pytest.mark.asyncio
-    async def test_aset_sends_reference_not_value(self, mock_supervisor_comms, backend):
+    async def test_aset_sends_reference_not_value(self, mock_supervisor_comms, backend) -> None:
         """aset() stores actual value in backend and sends mem:// reference via comms."""
         mock_supervisor_comms.asend.return_value = OKResponse(ok=True)
 
@@ -3511,7 +3511,7 @@ class TestAssetStateStoreAccessorWithCustomBackend:
         assert backend.reference["watermark"] == expected_ref
 
     @pytest.mark.asyncio
-    async def test_aget_resolves_reference_to_actual_value(self, mock_supervisor_comms, backend):
+    async def test_aget_resolves_reference_to_actual_value(self, mock_supervisor_comms, backend) -> None:
         """aget() fetches mem:// reference from DB, resolves it to actual value via backend."""
         ref = _wrap_external_ref(f"mem://{self.ASSET_NAME}/watermark")
         backend._actual_key_value_store["watermark"] = "2026-05-01"
@@ -3562,7 +3562,7 @@ class TestMacrosAccessorTeamScoping:
             pytest.param(None, False, id="teamless-task"),
         ],
     )
-    def test_team_macros_reachable_only_by_their_team(self, integrated_macros, team_name, reachable):
+    def test_team_macros_reachable_only_by_their_team(self, integrated_macros, team_name, reachable) -> None:
         accessor = MacrosAccessor(team_name=team_name, multi_team=True)
 
         if reachable:
@@ -3575,18 +3575,18 @@ class TestMacrosAccessorTeamScoping:
         "team_name",
         [pytest.param("team-a", id="team-task"), pytest.param(None, id="teamless-task")],
     )
-    def test_global_plugin_macros_stay_reachable(self, integrated_macros, team_name):
+    def test_global_plugin_macros_stay_reachable(self, integrated_macros, team_name) -> None:
         accessor = MacrosAccessor(team_name=team_name, multi_team=True)
 
         assert accessor.global_macros.shared_macro() == "shared"
 
-    def test_builtin_macros_stay_reachable(self, integrated_macros):
+    def test_builtin_macros_stay_reachable(self, integrated_macros) -> None:
         """Only plugin submodules are scoped; the macros module's own contents are not."""
         accessor = MacrosAccessor(team_name="team-b", multi_team=True)
 
         assert accessor.ds_add("2026-01-01", 1) == "2026-01-02"
 
-    def test_nothing_is_hidden_when_multi_team_is_off(self, integrated_macros):
+    def test_nothing_is_hidden_when_multi_team_is_off(self, integrated_macros) -> None:
         """A plugin declaring a team in a single-team deployment keeps working as before."""
         accessor = MacrosAccessor()
 
@@ -3601,7 +3601,7 @@ class TestIndexedTaskStateStoreAccessor:
     def store(self):
         return mock.create_autospec(TaskStateStoreAccessor, instance=True)
 
-    def test_get_and_set_suffix_the_key(self, store):
+    def test_get_and_set_suffix_the_key(self, store) -> None:
         indexed = IndexedTaskStateStoreAccessor(store, index=2)
         store.get.return_value = 42
 
@@ -3611,12 +3611,12 @@ class TestIndexedTaskStateStoreAccessor:
         store.set.assert_called_once_with("last_offset_2", 42, retention=timedelta(hours=1))
         store.get.assert_called_once_with("last_offset_2", 0)
 
-    def test_delete_suffixes_the_key(self, store):
+    def test_delete_suffixes_the_key(self, store) -> None:
         IndexedTaskStateStoreAccessor(store, index=0).delete("last_offset")
         store.delete.assert_called_once_with("last_offset_0")
 
     @pytest.mark.asyncio
-    async def test_async_reads_and_writes_suffix_the_key(self, store):
+    async def test_async_reads_and_writes_suffix_the_key(self, store) -> None:
         indexed = IndexedTaskStateStoreAccessor(store, index=7)
         store.aget.return_value = "x"
 
@@ -3629,7 +3629,7 @@ class TestIndexedTaskStateStoreAccessor:
         store.adelete.assert_awaited_once_with("cursor_7")
 
     @pytest.mark.asyncio
-    async def test_clear_is_refused(self, store):
+    async def test_clear_is_refused(self, store) -> None:
         indexed = IndexedTaskStateStoreAccessor(store, index=1)
 
         with pytest.raises(RuntimeError, match="not available inside an iterated task"):
@@ -3639,7 +3639,7 @@ class TestIndexedTaskStateStoreAccessor:
         store.clear.assert_not_called()
         store.aclear.assert_not_called()
 
-    def test_the_view_never_equals_the_parents_accessor(self):
+    def test_the_view_never_equals_the_parents_accessor(self) -> None:
         """Python tries the subclass's ``__eq__`` first, so the parent's never reads the view's ``_ti_id``."""
         parent = TaskStateStoreAccessor(UUID(int=1), TaskScope(dag_id="d", run_id="r", task_id="t"))
         indexed = IndexedTaskStateStoreAccessor(parent, index=1)
@@ -3652,7 +3652,7 @@ class TestIndexedTaskStateStoreAccessor:
         "key", ["_iterable", "_iterable_batch", "_iterable_completed", "_iterable_batch_3"]
     )
     @pytest.mark.asyncio
-    async def test_keys_of_the_operators_checkpoints_are_refused(self, store, key):
+    async def test_keys_of_the_operators_checkpoints_are_refused(self, store, key) -> None:
         """``_iterable_batch`` written from iteration 3 would land on ``_iterable_batch_3``, a checkpoint batch."""
         indexed = IndexedTaskStateStoreAccessor(store, index=3)
 
@@ -3668,7 +3668,7 @@ class TestIndexedTaskStateStoreAccessor:
                 await acall()
         assert store.mock_calls == []
 
-    def test_identity_is_the_store_and_the_index(self, store):
+    def test_identity_is_the_store_and_the_index(self, store) -> None:
         assert IndexedTaskStateStoreAccessor(store, index=1) == IndexedTaskStateStoreAccessor(store, index=1)
         assert IndexedTaskStateStoreAccessor(store, index=1) != IndexedTaskStateStoreAccessor(store, index=2)
         assert IndexedTaskStateStoreAccessor(store, index=1) != store
@@ -3794,7 +3794,7 @@ class TestBuildDagRunContext:
         assert len(context["triggering_asset_events"]) == 2
         assert context["params"] == {"x": 2, "y": "a"}
 
-    def test_without_logical_date(self):
+    def test_without_logical_date(self) -> None:
         dag_run = _dag_run(logical_date=None, data_interval_start=None, data_interval_end=None)
 
         context = build_dag_run_context(dag_run)
@@ -3810,7 +3810,7 @@ class TestBuildDagRunContext:
             "conn",
         }
 
-    def test_params_are_the_dags_with_the_run_conf_applied(self):
+    def test_params_are_the_dags_with_the_run_conf_applied(self) -> None:
         dag = DAG("ctx_dag", params={"x": 1, "y": "a"})
 
         context = build_dag_run_context(_dag_run(conf={"x": 2}), dag)
@@ -3825,14 +3825,14 @@ class TestBuildDeadlineCallbackContext:
         ["2024-06-15T13:00:00+00:00", "2024-06-15T15:00:00+02:00", timezone.datetime(2024, 6, 15, 13)],
         ids=["utc-string", "offset-string", "datetime"],
     )
-    def test_deadline_time_is_an_aware_datetime(self, deadline_time):
+    def test_deadline_time_is_an_aware_datetime(self, deadline_time) -> None:
         context = build_deadline_callback_context(_dag_run(), deadline_id="abc", deadline_time=deadline_time)
 
         assert context["deadline"] == {"id": "abc", "deadline_time": timezone.datetime(2024, 6, 15, 13)}
         # The same type as logical_date, so filters and date math treat them alike.
         assert type(context["deadline"]["deadline_time"]) is type(context["logical_date"])
 
-    def test_deadline_reads_as_attributes_and_keys(self):
+    def test_deadline_reads_as_attributes_and_keys(self) -> None:
         deadline = _deadline_context()["deadline"]
         deadline_time = timezone.datetime(2024, 6, 15, 13)
 
@@ -3843,7 +3843,7 @@ class TestBuildDeadlineCallbackContext:
         with pytest.raises(KeyError):
             deadline["missing"]
 
-    def test_deadline_prints_like_a_dict(self):
+    def test_deadline_prints_like_a_dict(self) -> None:
         context = _deadline_context()
         as_dict = {"id": "abc", "deadline_time": context["deadline"].deadline_time}
 
@@ -3851,18 +3851,18 @@ class TestBuildDeadlineCallbackContext:
         rendered = render_callback_kwargs({"text": "{{ deadline }}", "context": context}, context)
         assert rendered["text"] == str(as_dict)
 
-    def test_callback_source_is_deadline(self):
+    def test_callback_source_is_deadline(self) -> None:
         context = build_deadline_callback_context(_dag_run(), deadline_id=None, deadline_time=None)
 
         assert context["callback"] == CallbackMeta(source=CallbackSource.DEADLINE)
         assert "deadline" not in context
 
-    def test_keys_are_context_keys(self):
+    def test_keys_are_context_keys(self) -> None:
         assert set(_deadline_context(DAG("ctx_dag"))) <= set(Context.__annotations__)
 
 
 class TestRenderCallbackKwargs:
-    def test_renders_nested_values(self):
+    def test_renders_nested_values(self) -> None:
         context = _deadline_context()
         kwargs = {
             "text": "{{ run_id }} {{ deadline.id }} {{ deadline['id'] }} {{ deadline.deadline_time | ds }}",
@@ -3878,7 +3878,7 @@ class TestRenderCallbackKwargs:
             "context": context,
         }
 
-    def test_uses_the_dag_template_env(self):
+    def test_uses_the_dag_template_env(self) -> None:
         dag = DAG(
             "ctx_dag",
             params={"x": 7},
@@ -3892,12 +3892,12 @@ class TestRenderCallbackKwargs:
 
         assert rendered == {"text": "DATA 7"}
 
-    def test_renders_native_objects_when_the_dag_does(self):
+    def test_renders_native_objects_when_the_dag_does(self) -> None:
         dag = DAG("ctx_dag", render_template_as_native_obj=True)
 
         assert render_callback_kwargs({"n": "{{ 1 + 1 }}"}, _deadline_context(dag)) == {"n": 2}
 
-    def test_undefined_value_is_passed_unrendered_with_a_warning(self, captured_logs):
+    def test_undefined_value_is_passed_unrendered_with_a_warning(self, captured_logs) -> None:
         """The Dag's StrictUndefined applies, and the failing kwarg is passed as is; the others render."""
         kwargs = {"bad": "{{ no_such_key }}", "good": "{{ ds }}"}
 

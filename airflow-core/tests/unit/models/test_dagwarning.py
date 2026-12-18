@@ -32,7 +32,7 @@ class TestGetWarningTypeValue:
             pytest.param(f"yaml:{'x' * 45}", f"yaml:{'x' * 45}", id="importer-type-at-column-length"),
         ],
     )
-    def test_valid_type_returns_stored_value(self, warning_type, expected):
+    def test_valid_type_returns_stored_value(self, warning_type, expected) -> None:
         assert get_warning_type_value(warning_type) == expected
 
     @pytest.mark.parametrize(
@@ -47,9 +47,9 @@ class TestGetWarningTypeValue:
             pytest.param(f"yaml:{'x' * 46}", id="longer-than-column"),
         ],
     )
-    def test_invalid_type_is_rejected(self, warning_type):
+    def test_invalid_type_is_rejected(self, warning_type) -> None:
         with pytest.raises(ValueError, match="validation error"):
             get_warning_type_value(warning_type)
 
-    def test_dag_warning_stores_importer_type(self):
+    def test_dag_warning_stores_importer_type(self) -> None:
         assert DagWarning("dag_1", "yaml:schema_violation", "message").warning_type == "yaml:schema_violation"

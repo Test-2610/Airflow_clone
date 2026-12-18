@@ -30,19 +30,19 @@ from tests_common.test_utils.config import conf_vars
 
 
 class TestBaseHook:
-    def test_hook_has_default_logger_name(self):
+    def test_hook_has_default_logger_name(self) -> None:
         hook = BaseHook()
         assert hook.log.name == "airflow.task.hooks.airflow.sdk.bases.hook.BaseHook"
 
-    def test_custom_logger_name_is_correctly_set(self):
+    def test_custom_logger_name_is_correctly_set(self) -> None:
         hook = BaseHook(logger_name="airflow.custom.logger")
         assert hook.log.name == "airflow.task.hooks.airflow.custom.logger"
 
-    def test_empty_string_as_logger_name(self):
+    def test_empty_string_as_logger_name(self) -> None:
         hook = BaseHook(logger_name="")
         assert hook.log.name == "airflow.task.hooks"
 
-    def test_get_connection(self, mock_supervisor_comms):
+    def test_get_connection(self, mock_supervisor_comms) -> None:
         conn = ConnectionResult(
             conn_id="test_conn",
             conn_type="mysql",
@@ -63,7 +63,7 @@ class TestBaseHook:
         )
 
     @pytest.mark.asyncio
-    async def test_aget_connection(self, mock_supervisor_comms):
+    async def test_aget_connection(self, mock_supervisor_comms) -> None:
         """Test async connection retrieval in task sdk context."""
         conn = ConnectionResult(
             conn_id="test_conn",
@@ -84,7 +84,7 @@ class TestBaseHook:
             msg=GetConnection(conn_id="test_conn"),
         )
 
-    def test_get_connection_not_found(self, sdk_connection_not_found):
+    def test_get_connection_not_found(self, sdk_connection_not_found) -> None:
         conn_id = "test_conn"
         hook = BaseHook()
 
@@ -92,7 +92,7 @@ class TestBaseHook:
             hook.get_connection(conn_id=conn_id)
 
     @pytest.mark.asyncio
-    async def test_aget_connection_not_found(self, sdk_connection_not_found):
+    async def test_aget_connection_not_found(self, sdk_connection_not_found) -> None:
         """Test async connection not found error."""
         conn_id = "test_conn"
         hook = BaseHook()
@@ -101,7 +101,7 @@ class TestBaseHook:
             await hook.aget_connection(conn_id=conn_id)
 
     @pytest.mark.asyncio
-    async def test_aget_hook(self, mock_supervisor_comms):
+    async def test_aget_hook(self, mock_supervisor_comms) -> None:
         """aget_hook() must use the async connection path and return the hook for the connection."""
         conn = ConnectionResult(
             conn_id="test_conn",
@@ -130,7 +130,7 @@ class TestBaseHook:
             )
         assert result is not None
 
-    def test_get_connection_secrets_backend_configured(self, mock_supervisor_comms, tmp_path):
+    def test_get_connection_secrets_backend_configured(self, mock_supervisor_comms, tmp_path) -> None:
         path = tmp_path / "conn.env"
         path.write_text("CONN_A=mysql://host_a")
 
@@ -147,7 +147,7 @@ class TestBaseHook:
 
             mock_supervisor_comms.send.assert_not_called()
 
-    def test_get_connection_aws_auth_manager(self, mock_supervisor_comms):
+    def test_get_connection_aws_auth_manager(self, mock_supervisor_comms) -> None:
         """
         Test that hooks can retrieve connections without conn_type from backends
         like AWS Secrets Manager (AF2 compatibility).

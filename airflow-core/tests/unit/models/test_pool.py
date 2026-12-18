@@ -80,7 +80,7 @@ class TestPool:
     def teardown_method(self):
         self.clean_db()
 
-    def test_open_slots(self, dag_maker):
+    def test_open_slots(self, dag_maker) -> None:
         pool = Pool(pool="test_pool", slots=5, include_deferred=False)
         with dag_maker(
             dag_id="test_open_slots",
@@ -131,7 +131,7 @@ class TestPool:
             },
         }
 
-    def test_open_slots_including_deferred(self, dag_maker):
+    def test_open_slots_including_deferred(self, dag_maker) -> None:
         pool = Pool(pool="test_pool", slots=5, include_deferred=True)
         with dag_maker(
             dag_id="test_open_slots_including_deferred",
@@ -178,7 +178,7 @@ class TestPool:
             },
         }
 
-    def test_infinite_slots(self, dag_maker):
+    def test_infinite_slots(self, dag_maker) -> None:
         pool = Pool(pool="test_pool", slots=-1, include_deferred=False)
         with dag_maker(
             dag_id="test_infinite_slots",
@@ -222,7 +222,7 @@ class TestPool:
             },
         }
 
-    def test_default_pool_open_slots(self, dag_maker):
+    def test_default_pool_open_slots(self, dag_maker) -> None:
         set_default_pool_slots(5)
         assert Pool.get_default_pool().open_slots() == 5
 
@@ -260,7 +260,7 @@ class TestPool:
             }
         }
 
-    def test_unfiltered_slots_stats_uses_backend_query_shape(self, session):
+    def test_unfiltered_slots_stats_uses_backend_query_shape(self, session) -> None:
         with capture_orm_selects("task_instance") as statements:
             Pool.slots_stats(session=session)
 
@@ -301,29 +301,29 @@ class TestPool:
             }
         }
 
-    def test_get_pool(self):
+    def test_get_pool(self) -> None:
         self.add_pools()
         pool = Pool.get_pool(pool_name=self.pools[0].pool)
         assert pool.pool == self.pools[0].pool
 
-    def test_get_pool_non_existing(self):
+    def test_get_pool_non_existing(self) -> None:
         self.add_pools()
         assert not Pool.get_pool(pool_name="test")
 
-    def test_get_pool_bad_name(self):
+    def test_get_pool_bad_name(self) -> None:
         for name in ("", "    "):
             assert not Pool.get_pool(pool_name=name)
 
-    def test_get_pools(self):
+    def test_get_pools(self) -> None:
         self.add_pools()
         pools = sorted(Pool.get_pools(), key=lambda p: p.pool)
         assert pools[0].pool == self.pools[0].pool
         assert pools[1].pool == self.pools[1].pool
 
-    def test_default_team_pool_name(self):
+    def test_default_team_pool_name(self) -> None:
         assert Pool.get_default_team_pool_name("team_a") == "default_pool_team_a"
 
-    def test_create_pool(self, session):
+    def test_create_pool(self, session) -> None:
         self.add_pools()
         pool = Pool.create_or_update_pool(name="foo", slots=5, description="", include_deferred=True)
         assert pool.pool == "foo"
@@ -332,7 +332,7 @@ class TestPool:
         assert pool.include_deferred is True
         assert session.scalar(select(func.count()).select_from(Pool)) == self.TOTAL_POOL_COUNT + 1
 
-    def test_create_pool_existing(self, session):
+    def test_create_pool_existing(self, session) -> None:
         self.add_pools()
         pool = Pool.create_or_update_pool(
             name=self.pools[0].pool, slots=5, description="", include_deferred=False
@@ -343,21 +343,21 @@ class TestPool:
         assert pool.include_deferred is False
         assert session.scalar(select(func.count()).select_from(Pool)) == self.TOTAL_POOL_COUNT
 
-    def test_delete_pool(self, session):
+    def test_delete_pool(self, session) -> None:
         self.add_pools()
         pool = Pool.delete_pool(name=self.pools[-1].pool)
         assert pool.pool == self.pools[-1].pool
         assert session.scalar(select(func.count()).select_from(Pool)) == self.TOTAL_POOL_COUNT - 1
 
-    def test_delete_pool_non_existing(self):
+    def test_delete_pool_non_existing(self) -> None:
         with pytest.raises(PoolNotFound, match="^Pool 'test' doesn't exist$"):
             Pool.delete_pool(name="test")
 
-    def test_delete_default_pool_not_allowed(self):
+    def test_delete_default_pool_not_allowed(self) -> None:
         with pytest.raises(AirflowException, match="^default_pool cannot be deleted$"):
             Pool.delete_pool(Pool.DEFAULT_POOL_NAME)
 
-    def test_get_name_to_team_name_mapping(self, testing_team: Team, session: Session):
+    def test_get_name_to_team_name_mapping(self, testing_team: Team, session: Session) -> None:
         pool1 = Pool(pool="pool1", include_deferred=False, team_name=testing_team.name)
         pool2 = Pool(pool="pool2", include_deferred=False)
         session.add(pool1)
@@ -382,7 +382,7 @@ class TestPool:
         ("invalid/name", "invalid_name"),
     ],
 )
-def test_normalize_pool_name_for_stats(input_name, expected_output, caplog):
+def test_normalize_pool_name_for_stats(input_name, expected_output, caplog) -> None:
     assert normalize_pool_name_for_stats(input_name) == expected_output
     if input_name != expected_output:
         assert f"Pool name '{input_name}' contains invalid characters" in caplog.text

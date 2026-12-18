@@ -27,7 +27,7 @@ from airflow.providers.teradata.hooks.ttu import TtuHook
 
 class TestTtuHook:
     @mock.patch("airflow.providers.teradata.hooks.ttu.TtuHook.get_connection")
-    def test_get_conn_with_valid_params(self, mock_get_connection):
+    def test_get_conn_with_valid_params(self, mock_get_connection) -> None:
         # Setup
         mock_conn = mock.MagicMock()
         mock_conn.login = "test_user"
@@ -46,7 +46,7 @@ class TestTtuHook:
         assert conn["host"] == "test_host"
 
     @mock.patch("airflow.providers.teradata.hooks.ttu.TtuHook.get_connection")
-    def test_get_conn_missing_params(self, mock_get_connection):
+    def test_get_conn_missing_params(self, mock_get_connection) -> None:
         # Setup
         mock_conn = mock.MagicMock()
         mock_conn.login = None
@@ -62,7 +62,7 @@ class TestTtuHook:
 
     @mock.patch("subprocess.Popen")
     @mock.patch("airflow.providers.teradata.hooks.ttu.TtuHook.get_connection")
-    def test_close_conn_subprocess_running(self, mock_get_connection, mock_popen):
+    def test_close_conn_subprocess_running(self, mock_get_connection, mock_popen) -> None:
         # Setup
         mock_conn = mock.MagicMock()
         mock_conn.login = "test_user"
@@ -88,7 +88,7 @@ class TestTtuHook:
 
     @mock.patch("subprocess.Popen")
     @mock.patch("airflow.providers.teradata.hooks.ttu.TtuHook.get_connection")
-    def test_close_conn_subprocess_timeout(self, mock_get_connection, mock_popen):
+    def test_close_conn_subprocess_timeout(self, mock_get_connection, mock_popen) -> None:
         # Setup
         mock_conn = mock.MagicMock()
         mock_conn.login = "test_user"
@@ -116,7 +116,7 @@ class TestTtuHook:
 
     @mock.patch("airflow.providers.teradata.hooks.ttu.TtuHook.__exit__")
     @mock.patch("airflow.providers.teradata.hooks.ttu.TtuHook.__enter__")
-    def test_hook_context_manager(self, mock_enter, mock_exit):
+    def test_hook_context_manager(self, mock_enter, mock_exit) -> None:
         # Setup
         hook = TtuHook()
         mock_enter.return_value = hook

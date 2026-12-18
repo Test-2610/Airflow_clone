@@ -42,13 +42,13 @@ class TestSageMakerUnifiedStudioNotebookTrigger:
         defaults.update(kwargs)
         return SageMakerUnifiedStudioNotebookTrigger(**defaults)
 
-    def test_inherits_aws_base_waiter_trigger(self):
+    def test_inherits_aws_base_waiter_trigger(self) -> None:
         trigger = self._create_trigger()
         assert isinstance(trigger, AwsBaseWaiterTrigger)
 
     # --- serialization ---
 
-    def test_serialize(self):
+    def test_serialize(self) -> None:
         trigger = self._create_trigger(waiter_delay=10, timeout_configuration={"runTimeoutInMinutes": 60})
         classpath, kwargs = trigger.serialize()
         assert classpath == f"{MODULE_PATH}.SageMakerUnifiedStudioNotebookTrigger"
@@ -61,39 +61,39 @@ class TestSageMakerUnifiedStudioNotebookTrigger:
 
     # --- timeout calculation ---
 
-    def test_default_timeout(self):
+    def test_default_timeout(self) -> None:
         trigger = self._create_trigger(waiter_delay=10)
         assert trigger.attempts == int(TWELVE_HOURS_IN_MINUTES * 60 / 10)
 
-    def test_custom_timeout_configuration(self):
+    def test_custom_timeout_configuration(self) -> None:
         trigger = self._create_trigger(waiter_delay=10, timeout_configuration={"runTimeoutInMinutes": 60})
         assert trigger.attempts == int(60 * 60 / 10)
 
-    def test_empty_timeout_configuration_falls_back_to_default(self):
+    def test_empty_timeout_configuration_falls_back_to_default(self) -> None:
         trigger = self._create_trigger(waiter_delay=10, timeout_configuration={})
         assert trigger.attempts == int(TWELVE_HOURS_IN_MINUTES * 60 / 10)
 
     # --- waiter configuration ---
 
-    def test_waiter_name(self):
+    def test_waiter_name(self) -> None:
         trigger = self._create_trigger()
         assert trigger.waiter_name == "notebook_run_complete"
 
-    def test_waiter_args(self):
+    def test_waiter_args(self) -> None:
         trigger = self._create_trigger()
         assert trigger.waiter_args == {
             "domainIdentifier": DOMAIN_ID,
             "identifier": NOTEBOOK_RUN_ID,
         }
 
-    def test_return_value(self):
+    def test_return_value(self) -> None:
         trigger = self._create_trigger()
         assert trigger.return_key == "notebook_run_id"
         assert trigger.return_value == NOTEBOOK_RUN_ID
 
     # --- hook ---
 
-    def test_hook_returns_notebook_hook(self):
+    def test_hook_returns_notebook_hook(self) -> None:
         trigger = self._create_trigger()
         hook = trigger.hook()
         assert isinstance(hook, SageMakerUnifiedStudioNotebookHook)

@@ -131,7 +131,7 @@ def test_links_select_loop_execution_without_requiring_live_history(
 
 
 @pytest.mark.parametrize("mapped", [False, True])
-def test_serialized_links_read_xcom_from_selected_region(test_client, dag_maker, session, mapped):
+def test_serialized_links_read_xcom_from_selected_region(test_client, dag_maker, session, mapped) -> None:
     @task_group
     def body():
         if mapped:
@@ -296,13 +296,13 @@ class TestGetExtraLinks:
             ),
         ],
     )
-    def test_should_respond_404(self, test_client, url, expected_status_code, expected_response):
+    def test_should_respond_404(self, test_client, url, expected_status_code, expected_response) -> None:
         response = test_client.get(url)
 
         assert response.status_code == expected_status_code
         assert response.json() == expected_response
 
-    def test_should_respond_200(self, test_client, session):
+    def test_should_respond_200(self, test_client, session) -> None:
         XCom.set(
             key="search_query",
             value="TEST_LINK_VALUE",
@@ -330,7 +330,7 @@ class TestGetExtraLinks:
             ).model_dump()
         )
 
-    def test_should_respond_200_missing_xcom(self, test_client):
+    def test_should_respond_200_missing_xcom(self, test_client) -> None:
         response = test_client.get(
             f"/dags/{self.dag_id}/dagRuns/{self.dag_run_id}/taskInstances/{self.task_single_link}/links",
         )
@@ -341,7 +341,7 @@ class TestGetExtraLinks:
             == ExtraLinkCollectionResponse(extra_links={"Google Custom": None}, total_entries=1).model_dump()
         )
 
-    def test_should_respond_200_multiple_links(self, test_client, session):
+    def test_should_respond_200_multiple_links(self, test_client, session) -> None:
         XCom.set(
             key="search_query",
             value=["TEST_LINK_VALUE_1", "TEST_LINK_VALUE_2"],
@@ -384,7 +384,7 @@ class TestGetExtraLinks:
             ).model_dump()
         )
 
-    def test_should_respond_200_multiple_links_missing_xcom(self, test_client):
+    def test_should_respond_200_multiple_links_missing_xcom(self, test_client) -> None:
         response = test_client.get(
             f"/dags/{self.dag_id}/dagRuns/{self.dag_run_id}/taskInstances/{self.task_multiple_links}/links",
         )
@@ -399,7 +399,7 @@ class TestGetExtraLinks:
         )
 
     @pytest.mark.mock_plugin_manager(plugins=[AirflowPluginWithOperatorLinks])
-    def test_should_respond_200_support_plugins(self, test_client):
+    def test_should_respond_200_support_plugins(self, test_client) -> None:
         response = test_client.get(
             f"/dags/{self.dag_id}/dagRuns/{self.dag_run_id}/taskInstances/{self.task_single_link}/links",
         )
@@ -417,7 +417,7 @@ class TestGetExtraLinks:
             ).model_dump()
         )
 
-    def test_should_respond_200_mapped_task_instance(self, test_client, session):
+    def test_should_respond_200_mapped_task_instance(self, test_client, session) -> None:
         region_id = session.scalar(
             select(DynamicRegion.id).where(
                 DynamicRegion.dag_id == self.dag_id,
@@ -458,21 +458,21 @@ class TestGetExtraLinks:
                 ).model_dump()
             )
 
-    def test_should_respond_401_unauthenticated(self, unauthenticated_test_client):
+    def test_should_respond_401_unauthenticated(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(
             f"/dags/{self.dag_id}/dagRuns/{self.dag_run_id}/taskInstances/{self.task_single_link}/links",
         )
 
         assert response.status_code == 401
 
-    def test_should_respond_403_unauthorized(self, unauthorized_test_client):
+    def test_should_respond_403_unauthorized(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(
             f"/dags/{self.dag_id}/dagRuns/{self.dag_run_id}/taskInstances/{self.task_single_link}/links",
         )
 
         assert response.status_code == 403
 
-    def test_should_respond_404_invalid_map_index(self, test_client):
+    def test_should_respond_404_invalid_map_index(self, test_client) -> None:
         response = test_client.get(
             f"/dags/{self.dag_id}/dagRuns/{self.dag_run_id}/taskInstances/{self.task_mapped}/links",
             params={"map_index": 4},
@@ -480,7 +480,7 @@ class TestGetExtraLinks:
         assert response.status_code == 404
         assert response.json() == {"detail": "Task instance not found for selected coordinates"}
 
-    def test_should_not_deserialize_ill_formatted_links(self, test_client, session):
+    def test_should_not_deserialize_ill_formatted_links(self, test_client, session) -> None:
         import json
 
         # ill formatted payload that looks like a serialized object
@@ -519,7 +519,7 @@ class TestGetExtraLinks:
         [(1, 1), (2, 2), (None, 2)],
         ids=["historical", "current", "default"],
     )
-    def test_should_use_selected_try_number(self, test_client, session, requested_try, expected_try):
+    def test_should_use_selected_try_number(self, test_client, session, requested_try, expected_try) -> None:
         from sqlalchemy.sql import select
 
         from airflow.models.taskinstance import TaskInstance
@@ -563,7 +563,7 @@ class TestGetExtraLinks:
         assert ti.id == current_id
 
     @pytest.mark.mock_plugin_manager(plugins=[TryNumberPlugin])
-    def test_should_respond_404_for_nonexistent_try_number(self, test_client):
+    def test_should_respond_404_for_nonexistent_try_number(self, test_client) -> None:
         response = test_client.get(
             f"/dags/{self.dag_id}/dagRuns/{self.dag_run_id}/taskInstances/{self.task_single_link}/links",
             params={"try_number": 99999},

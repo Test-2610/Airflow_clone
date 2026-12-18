@@ -79,7 +79,7 @@ def _make_mock_hook(mock_client):
 
 
 class TestAzureContainerInstanceTrigger:
-    def test_serialize(self):
+    def test_serialize(self) -> None:
         trigger = AzureContainerInstanceTrigger(
             resource_group=RESOURCE_GROUP,
             name=CONTAINER_NAME,
@@ -100,7 +100,7 @@ class TestAzureContainerInstanceTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.AzureContainerInstanceAsyncHook")
-    async def test_run_yields_success_on_terminated_with_exit_code_zero(self, mock_hook_cls):
+    async def test_run_yields_success_on_terminated_with_exit_code_zero(self, mock_hook_cls) -> None:
         mock_client = MagicMock()
         mock_client.container_groups.get = AsyncMock(return_value=_make_cg_state("Terminated", exit_code=0))
         mock_hook_cls.return_value = _make_mock_hook(mock_client)
@@ -120,7 +120,7 @@ class TestAzureContainerInstanceTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.AzureContainerInstanceAsyncHook")
-    async def test_run_yields_success_on_succeeded_state(self, mock_hook_cls):
+    async def test_run_yields_success_on_succeeded_state(self, mock_hook_cls) -> None:
         mock_client = MagicMock()
         mock_client.container_groups.get = AsyncMock(return_value=_make_cg_state("Succeeded", exit_code=0))
         mock_hook_cls.return_value = _make_mock_hook(mock_client)
@@ -136,7 +136,7 @@ class TestAzureContainerInstanceTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.AzureContainerInstanceAsyncHook")
-    async def test_run_yields_error_on_terminated_with_nonzero_exit_code(self, mock_hook_cls):
+    async def test_run_yields_error_on_terminated_with_nonzero_exit_code(self, mock_hook_cls) -> None:
         mock_client = MagicMock()
         mock_client.container_groups.get = AsyncMock(return_value=_make_cg_state("Terminated", exit_code=1))
         mock_hook_cls.return_value = _make_mock_hook(mock_client)
@@ -154,7 +154,7 @@ class TestAzureContainerInstanceTrigger:
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.AzureContainerInstanceAsyncHook")
     @pytest.mark.parametrize("terminal_state", ["Failed", "Unhealthy"])
-    async def test_run_yields_error_on_failed_states(self, mock_hook_cls, terminal_state):
+    async def test_run_yields_error_on_failed_states(self, mock_hook_cls, terminal_state) -> None:
         mock_client = MagicMock()
         mock_client.container_groups.get = AsyncMock(return_value=_make_cg_state(terminal_state, exit_code=1))
         mock_hook_cls.return_value = _make_mock_hook(mock_client)
@@ -171,7 +171,7 @@ class TestAzureContainerInstanceTrigger:
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.asyncio.sleep", new_callable=AsyncMock)
     @mock.patch(f"{MODULE}.AzureContainerInstanceAsyncHook")
-    async def test_run_polls_through_non_terminal_states(self, mock_hook_cls, mock_sleep):
+    async def test_run_polls_through_non_terminal_states(self, mock_hook_cls, mock_sleep) -> None:
         mock_client = MagicMock()
         mock_client.container_groups.get = AsyncMock(
             side_effect=[
@@ -197,7 +197,7 @@ class TestAzureContainerInstanceTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.AzureContainerInstanceAsyncHook")
-    async def test_run_yields_error_event_on_exception(self, mock_hook_cls):
+    async def test_run_yields_error_event_on_exception(self, mock_hook_cls) -> None:
         mock_client = MagicMock()
         mock_client.container_groups.get = AsyncMock(side_effect=Exception("Azure API error"))
         mock_hook_cls.return_value = _make_mock_hook(mock_client)
@@ -237,7 +237,7 @@ class TestAzureContainerInstanceTrigger:
         assert mock_client.container_groups.get.call_count == 2
         assert events[0].payload["status"] == "success"
 
-    def test_serialize_deserialize_roundtrip(self):
+    def test_serialize_deserialize_roundtrip(self) -> None:
         original = AzureContainerInstanceTrigger(
             resource_group=RESOURCE_GROUP,
             name=CONTAINER_NAME,

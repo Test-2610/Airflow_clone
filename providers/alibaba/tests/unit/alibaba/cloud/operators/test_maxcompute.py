@@ -30,7 +30,7 @@ MOCK_INSTANCE_ID = "mock_instance_id"
 class TestMaxComputeSQLOperator:
     @mock.patch(MAXCOMPUTE_OPERATOR_MODULE.format("MaxComputeLogViewLink"))
     @mock.patch(MAXCOMPUTE_OPERATOR_MODULE.format("MaxComputeHook"))
-    def test_execute(self, mock_hook, mock_log_view_link):
+    def test_execute(self, mock_hook, mock_log_view_link) -> None:
         instance_mock = mock.MagicMock()
         instance_mock.id = MOCK_INSTANCE_ID
         instance_mock.get_logview_address.return_value = "http://mock_logview_address"
@@ -64,7 +64,7 @@ class TestMaxComputeSQLOperator:
         )
 
     @mock.patch(MAXCOMPUTE_OPERATOR_MODULE.format("MaxComputeHook"))
-    def test_on_kill(self, mock_hook):
+    def test_on_kill(self, mock_hook) -> None:
         instance_mock = mock.MagicMock()
         instance_mock.id = MOCK_INSTANCE_ID
 

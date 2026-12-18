@@ -79,7 +79,7 @@ def mock_get_connection(monkeypatch: pytest.MonkeyPatch, request: pytest.Fixture
     return expected_result
 
 
-def test_get_connection_url(mock_get_connection: str | None):
+def test_get_connection_url(mock_get_connection: str | None) -> None:
     """Test if connection url is assembled correctly from credentials and index_url."""
     expected_result = mock_get_connection
     hook_instance = PackageIndexHook()
@@ -115,7 +115,7 @@ def test_test_connection(monkeypatch: pytest.MonkeyPatch, mock_get_connection: s
             hook_instance.test_connection()
 
 
-def test_get_ui_field_behaviour():
+def test_get_ui_field_behaviour() -> None:
     """Tests UI field result structure"""
     ui_field_behavior = PackageIndexHook.get_ui_field_behaviour()
     assert "hidden_fields" in ui_field_behavior

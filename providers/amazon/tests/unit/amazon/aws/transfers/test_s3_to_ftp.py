@@ -113,7 +113,7 @@ class TestS3ToFTPOperatorInit:
             (["a.csv", "b.csv"], ["x.csv", "y.csv"]),
         ],
     )
-    def test_multi_file_params(self, s3_filenames, ftp_filenames):
+    def test_multi_file_params(self, s3_filenames, ftp_filenames) -> None:
         """s3_filenames and ftp_filenames are stored correctly."""
         op = S3ToFTPOperator(
             task_id="test_multi",
@@ -126,13 +126,13 @@ class TestS3ToFTPOperatorInit:
         assert op.s3_filenames == s3_filenames
         assert op.ftp_filenames == ftp_filenames
 
-    def test_fail_on_file_not_exist_default(self):
+    def test_fail_on_file_not_exist_default(self) -> None:
         """fail_on_file_not_exist defaults to True."""
         op = S3ToFTPOperator(task_id="test_fail_default", s3_bucket=BUCKET, s3_key=S3_KEY, ftp_path=FTP_PATH)
         assert op.fail_on_file_not_exist is True
 
     @pytest.mark.parametrize("fail_on_file_not_exist", [True, False])
-    def test_fail_on_file_not_exist_skip(self, fail_on_file_not_exist):
+    def test_fail_on_file_not_exist_skip(self, fail_on_file_not_exist) -> None:
         """When key is missing: raise FileNotFoundError if True, skip if False."""
         from unittest.mock import MagicMock, patch
 
@@ -161,7 +161,7 @@ class TestS3ToFTPOperatorInit:
             pytest.param("subdir/../../../escape", id="dotdot-cancels-base"),
         ],
     )
-    def test_validate_destination_path_rejects_escape(self, object_suffix):
+    def test_validate_destination_path_rejects_escape(self, object_suffix) -> None:
         # In multi-file mode the destination is ``ftp_path`` plus a key suffix
         # returned by ``list_keys``; a crafted object name must not place the
         # upload outside the configured ``ftp_path`` on the FTP server.
@@ -169,6 +169,6 @@ class TestS3ToFTPOperatorInit:
         with pytest.raises(ValueError, match="escapes configured ftp_path"):
             validate_destination_path(ftp_path + object_suffix, ftp_path, base_name="ftp_path")
 
-    def test_validate_destination_path_allows_contained(self):
+    def test_validate_destination_path_allows_contained(self) -> None:
         ftp_path = "/srv/ftp/incoming/"
         validate_destination_path(ftp_path + "sub/dir/report.csv", ftp_path, base_name="ftp_path")

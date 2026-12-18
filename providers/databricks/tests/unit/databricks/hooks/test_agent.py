@@ -65,7 +65,7 @@ def hook(request):
     return hook
 
 
-def test_caller_in_user_agent():
+def test_caller_in_user_agent() -> None:
     hook = DatabricksAgentHook(caller="DatabricksAgentInvokeOperator")
     assert "operator/DatabricksAgentInvokeOperator" in hook.user_agent_header["user-agent"]
 
@@ -81,7 +81,7 @@ def test_caller_in_user_agent():
         "https://",
     ],
 )
-def test_invalid_app_url(url):
+def test_invalid_app_url(url) -> None:
     with pytest.raises(ValueError, match="HTTPS base URL"):
         DatabricksAgentHook().get_invocation(INVOCATION_ID, app_url=url)
 
@@ -94,7 +94,7 @@ def test_invalid_app_url(url):
         ('{"service_principal_oauth":true}', "client", ""),
     ],
 )
-def test_requires_oauth(hook, extra, login, password):
+def test_requires_oauth(hook, extra, login, password) -> None:
     hook.databricks_conn = Connection(
         conn_id="databricks_default", conn_type="databricks", extra=extra, login=login, password=password
     )
@@ -128,7 +128,7 @@ def federated_hook(hook, request):
     DatabricksAgentHook, "_get_federated_databricks_token", autospec=True, return_value="oauth"
 )
 @mock.patch("airflow.providers.databricks.hooks.agent.requests.request", autospec=True)
-def test_federated_invocation(http, token, federated_hook):
+def test_federated_invocation(http, token, federated_hook) -> None:
     response = mock.Mock(spec=requests.Response)
     response.status_code = 200
     response.json.return_value = {"id": INVOCATION_ID, "status": "queued"}
@@ -146,7 +146,7 @@ def test_federated_invocation(http, token, federated_hook):
 )
 @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession", autospec=True)
 @pytest.mark.asyncio
-async def test_async_federated_invocation(session, token, federated_hook):
+async def test_async_federated_invocation(session, token, federated_hook) -> None:
     response = mock.Mock(spec=aiohttp.ClientResponse)
     response.status = 200
     response.json = mock.AsyncMock(spec=aiohttp.ClientResponse.json, return_value={"status": "completed"})
@@ -173,13 +173,13 @@ def conflicting_auth_hook(hook, request):
     return hook
 
 
-def test_rejects_auth_taking_precedence_over_oauth(conflicting_auth_hook):
+def test_rejects_auth_taking_precedence_over_oauth(conflicting_auth_hook) -> None:
     with pytest.raises(ValueError, match="requires workspace OAuth"):
         conflicting_auth_hook.create_invocation(INVOCATION_ID, {}, app_url=APP_URL)
 
 
 @pytest.mark.asyncio
-async def test_async_rejects_auth_taking_precedence_over_oauth(conflicting_auth_hook):
+async def test_async_rejects_auth_taking_precedence_over_oauth(conflicting_auth_hook) -> None:
     with pytest.raises(ValueError, match="requires workspace OAuth"):
         await conflicting_auth_hook.a_get_invocation(INVOCATION_ID, app_url=APP_URL)
 
@@ -193,7 +193,7 @@ async def test_async_rejects_auth_taking_precedence_over_oauth(conflicting_auth_
         ("conversation", {"session_id": "conversation"}, {"X-Routing-Key": "conversation"}),
     ],
 )
-def test_invoke(request, token, hook, session_id, session_payload, routing_headers):
+def test_invoke(request, token, hook, session_id, session_payload, routing_headers) -> None:
     response = mock.Mock(spec=requests.Response)
     response.status_code = 202
     response.json.return_value = {"id": INVOCATION_ID, "status_url": "ignored"}
@@ -218,7 +218,7 @@ def test_invoke(request, token, hook, session_id, session_payload, routing_heade
 
 @mock.patch.object(DatabricksAgentHook, "_get_sp_token", autospec=True, return_value="oauth")
 @mock.patch.object(requests.Session, "send", autospec=True)
-def test_oauth_takes_precedence_over_netrc(send, token, hook, tmp_path, monkeypatch):
+def test_oauth_takes_precedence_over_netrc(send, token, hook, tmp_path, monkeypatch) -> None:
     netrc = tmp_path / ".netrc"
     netrc.write_text("machine agent.databricksapps.com login netrc-user password netrc-password\n")
     monkeypatch.setenv("NETRC", str(netrc))
@@ -238,7 +238,7 @@ def test_oauth_takes_precedence_over_netrc(send, token, hook, tmp_path, monkeypa
 
 @mock.patch.object(DatabricksAgentHook, "_get_sp_token", autospec=True, return_value="oauth")
 @mock.patch("airflow.providers.databricks.hooks.agent.requests.request", autospec=True)
-def test_get_retries_transient_error(request, token, hook):
+def test_get_retries_transient_error(request, token, hook) -> None:
     response = mock.Mock(spec=requests.Response)
     response.status_code = 200
     response.json.return_value = {"status": "completed", "output": "answer"}
@@ -252,7 +252,7 @@ def test_get_retries_transient_error(request, token, hook):
 @mock.patch.object(DatabricksAgentHook, "_get_sp_token", autospec=True, return_value="oauth")
 @mock.patch("airflow.providers.databricks.hooks.agent.requests.request", autospec=True)
 @pytest.mark.parametrize("status", [302, 403, 409])
-def test_terminal_http_error_is_not_retried(request, token, hook, status):
+def test_terminal_http_error_is_not_retried(request, token, hook, status) -> None:
     response = mock.Mock(spec=requests.Response)
     response.status_code = status
     response.raise_for_status.side_effect = requests.HTTPError(response=response)
@@ -265,7 +265,7 @@ def test_terminal_http_error_is_not_retried(request, token, hook, status):
 @mock.patch.object(DatabricksAgentHook, "_get_sp_token", autospec=True, return_value="oauth")
 @mock.patch("airflow.providers.databricks.hooks.agent.requests.request", autospec=True)
 @pytest.mark.parametrize("status", [429, 500])
-def test_transient_http_error_exhausts_retries(request, token, hook, status):
+def test_transient_http_error_exhausts_retries(request, token, hook, status) -> None:
     response = mock.Mock(spec=requests.Response)
     response.status_code = status
     response.raise_for_status.side_effect = requests.HTTPError(response=response)
@@ -276,7 +276,7 @@ def test_transient_http_error_exhausts_retries(request, token, hook, status):
 
 
 @pytest.mark.parametrize(("method", "kwargs"), [("create_invocation", {"input": {}}), ("get_invocation", {})])
-def test_invalid_invocation_id(hook, method, kwargs):
+def test_invalid_invocation_id(hook, method, kwargs) -> None:
     with pytest.raises(ValueError, match="badly formed hexadecimal UUID"):
         getattr(hook, method)("../../other", app_url=APP_URL, **kwargs)
 
@@ -285,7 +285,7 @@ def test_invalid_invocation_id(hook, method, kwargs):
 @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession", autospec=True)
 @mock.patch("airflow.providers.databricks.hooks.databricks_base.get_async_connection", autospec=True)
 @pytest.mark.asyncio
-async def test_async_get_cached_connection(get_connection, session, token, hook):
+async def test_async_get_cached_connection(get_connection, session, token, hook) -> None:
     response = mock.Mock(spec=aiohttp.ClientResponse)
     response.status = 200
     response.json = mock.AsyncMock(spec=aiohttp.ClientResponse.json, return_value={"status": "completed"})
@@ -304,7 +304,7 @@ async def test_async_get_cached_connection(get_connection, session, token, hook)
 @mock.patch.object(DatabricksAgentHook, "_a_get_sp_token", autospec=True, return_value="oauth")
 @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession", autospec=True)
 @pytest.mark.asyncio
-async def test_async_get_request_options(session, token, hook):
+async def test_async_get_request_options(session, token, hook) -> None:
     hook.timeout_seconds = 37
     response = mock.Mock(spec=aiohttp.ClientResponse)
     response.status = 200
@@ -325,7 +325,7 @@ async def test_async_get_request_options(session, token, hook):
 @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession", autospec=True)
 @mock.patch("airflow.providers.databricks.hooks.databricks_base.get_async_connection", autospec=True)
 @pytest.mark.asyncio
-async def test_async_get_loads_connection(get_connection, session, token, hook):
+async def test_async_get_loads_connection(get_connection, session, token, hook) -> None:
     get_connection.return_value = hook.databricks_conn
     del hook.databricks_conn
     response = mock.Mock(spec=aiohttp.ClientResponse)
@@ -342,7 +342,7 @@ async def test_async_get_loads_connection(get_connection, session, token, hook):
 @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession", autospec=True)
 @pytest.mark.parametrize("status", [429, 500])
 @pytest.mark.asyncio
-async def test_async_get_retries_http_error(session, token, hook, status):
+async def test_async_get_retries_http_error(session, token, hook, status) -> None:
     response = mock.Mock(spec=aiohttp.ClientResponse)
     response.status = status
     response.raise_for_status.side_effect = aiohttp.ClientResponseError(
@@ -360,7 +360,7 @@ async def test_async_get_retries_http_error(session, token, hook, status):
 @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession", autospec=True)
 @pytest.mark.parametrize("status", [302, 403])
 @pytest.mark.asyncio
-async def test_async_get_does_not_retry_terminal_http_error(session, token, hook, status):
+async def test_async_get_does_not_retry_terminal_http_error(session, token, hook, status) -> None:
     response = mock.Mock(spec=aiohttp.ClientResponse)
     response.status = status
     response.raise_for_status.side_effect = aiohttp.ClientResponseError(
@@ -376,11 +376,11 @@ async def test_async_get_does_not_retry_terminal_http_error(session, token, hook
 
 @pytest.mark.skipif(not HAS_COMMON_AI, reason="requires apache-airflow-providers-common-ai")
 class TestManagedAgent:
-    def test_resolve_agent(self, hook):
+    def test_resolve_agent(self, hook) -> None:
         agent = hook.agent(APP_URL + "/")
         assert agent.ref == ManagedAgentRef(platform="databricks.agent_runtime", name=APP_URL)
 
-    def test_capabilities(self, hook):
+    def test_capabilities(self, hook) -> None:
         agent = hook.agent(APP_URL)
         assert agent.capabilities.sessions
         assert agent.capabilities.structured_output
@@ -455,7 +455,7 @@ class TestManagedAgent:
             ([1, 2], "[1, 2]", [1, 2]),
         ],
     )
-    def test_response_normalization(self, call, output, text, structured):
+    def test_response_normalization(self, call, output, text, structured) -> None:
         call.return_value = {"status": "completed", "output": output}
         hook = DatabricksAgentHook()
         first = hook.agent(APP_URL).invoke(ManagedAgentRequest(prompt="hello"))
@@ -487,7 +487,7 @@ class TestManagedAgent:
             ),
         ],
     )
-    def test_template_response_uses_last_assistant_message(self, call, identity, content, expected):
+    def test_template_response_uses_last_assistant_message(self, call, identity, content, expected) -> None:
         output = {
             "status": "completed",
             "output": [
@@ -526,7 +526,7 @@ class TestManagedAgent:
             [{"role": "assistant", "content": "Earlier"}, {"role": "assistant", "content": None}],
         ],
     )
-    def test_unrecognized_template_response_preserves_json(self, call, messages):
+    def test_unrecognized_template_response_preserves_json(self, call, messages) -> None:
         output = {"status": "completed", "output": messages}
         call.return_value = {"status": "completed", "output": output}
         result = DatabricksAgentHook().agent(APP_URL).invoke(ManagedAgentRequest(prompt="hello"))
@@ -535,7 +535,7 @@ class TestManagedAgent:
 
     @mock.patch.object(DatabricksAgentHook, "_do_agent_api_call", autospec=True)
     @pytest.mark.parametrize("identity", [{"role": "assistant"}, {"type": "ai"}], ids=["openai", "langgraph"])
-    def test_toolset_returns_template_answer(self, call, identity):
+    def test_toolset_returns_template_answer(self, call, identity) -> None:
         call.return_value = {
             "status": "completed",
             "output": {
@@ -552,7 +552,7 @@ class TestManagedAgent:
 
     @mock.patch.object(DatabricksAgentHook, "_get_sp_token", autospec=True, return_value="oauth")
     @mock.patch("airflow.providers.databricks.hooks.agent.requests.request", autospec=True)
-    def test_toolset_creates_one_shot_sessions(self, http, token, hook):
+    def test_toolset_creates_one_shot_sessions(self, http, token, hook) -> None:
         response = mock.Mock(spec=requests.Response)
         response.status_code = 200
         response.json.return_value = {"status": "completed", "output": "answer"}
@@ -578,7 +578,7 @@ class TestManagedAgent:
 
     @mock.patch.object(DatabricksAgentHook, "_get_sp_token", autospec=True, return_value="oauth")
     @mock.patch("airflow.providers.databricks.hooks.agent.requests.request", autospec=True)
-    def test_returns_generated_session(self, http, token, hook):
+    def test_returns_generated_session(self, http, token, hook) -> None:
         response = mock.Mock(spec=requests.Response)
         response.status_code = 200
         response.json.return_value = {"id": INVOCATION_ID, "status": "completed", "output": "answer"}
@@ -591,7 +591,7 @@ class TestManagedAgent:
 
     @mock.patch.object(DatabricksAgentHook, "_get_sp_token", autospec=True, return_value="oauth")
     @mock.patch("airflow.providers.databricks.hooks.agent.requests.request", autospec=True)
-    def test_toolset_rejects_template_interruption(self, http, token, hook):
+    def test_toolset_rejects_template_interruption(self, http, token, hook) -> None:
         response = mock.Mock(spec=requests.Response)
         response.status_code = 200
         # The CLI adapters put their pause status inside the completed runtime envelope.
@@ -607,7 +607,7 @@ class TestManagedAgent:
 
     @mock.patch.object(DatabricksAgentHook, "_do_agent_api_call", autospec=True)
     @pytest.mark.parametrize("raw", [{"status": "queued"}, {"status": "active"}, {}, []])
-    def test_requires_completed_answer(self, call, hook, raw):
+    def test_requires_completed_answer(self, call, hook, raw) -> None:
         call.return_value = raw
         with pytest.raises(ManagedAgentInvocationError, match="did not complete"):
             hook.agent(APP_URL).invoke(ManagedAgentRequest(prompt="hello"))
@@ -623,13 +623,13 @@ class TestManagedAgent:
             {"invocation_id": "bad"},
         ],
     )
-    def test_invalid_options(self, call, hook, options):
+    def test_invalid_options(self, call, hook, options) -> None:
         with pytest.raises(ValueError, match="vendor_options|UUID"):
             hook.agent(APP_URL).invoke(ManagedAgentRequest(prompt="hello", vendor_options=options))
         call.assert_not_called()
 
     @mock.patch.object(DatabricksAgentHook, "_do_agent_api_call", autospec=True)
-    def test_input_key_requires_prompt(self, call, hook):
+    def test_input_key_requires_prompt(self, call, hook) -> None:
         with pytest.raises(ValueError, match="only applies to a prompt"):
             hook.agent(APP_URL).invoke(
                 ManagedAgentRequest(messages=[], vendor_options={"input_key": "question"})
@@ -639,7 +639,7 @@ class TestManagedAgent:
     @mock.patch.object(DatabricksAgentHook, "_get_sp_token", autospec=True, return_value="oauth")
     @mock.patch("airflow.providers.databricks.hooks.agent.requests.request", autospec=True)
     @pytest.mark.parametrize("status", [302, 400, 401, 403, 404, 409])
-    def test_terminal_http_error(self, http, token, hook, status):
+    def test_terminal_http_error(self, http, token, hook, status) -> None:
         response = mock.Mock(spec=requests.Response)
         response.status_code = status
         error = requests.HTTPError(response=response)
@@ -652,7 +652,7 @@ class TestManagedAgent:
 
     @mock.patch.object(DatabricksAgentHook, "_get_sp_token", autospec=True, return_value="oauth")
     @mock.patch("airflow.providers.databricks.hooks.agent.requests.request", autospec=True)
-    def test_rate_limit_remains_transient(self, http, token, hook):
+    def test_rate_limit_remains_transient(self, http, token, hook) -> None:
         response = mock.Mock(spec=requests.Response)
         response.status_code = 429
         error = requests.HTTPError(response=response)
@@ -664,7 +664,7 @@ class TestManagedAgent:
 
     @mock.patch.object(DatabricksAgentHook, "_get_sp_token", autospec=True, return_value="oauth")
     @mock.patch("airflow.providers.databricks.hooks.agent.requests.request", autospec=True)
-    def test_sync_failure_is_terminal_after_status_lookup(self, http, token, hook):
+    def test_sync_failure_is_terminal_after_status_lookup(self, http, token, hook) -> None:
         failed_post = mock.Mock(spec=requests.Response)
         failed_post.status_code = 500
         failed_post.json.return_value = {"detail": "agent invocation failed"}
@@ -702,7 +702,7 @@ class TestManagedAgent:
     @mock.patch.object(DatabricksAgentHook, "_get_sp_token", autospec=True, return_value="oauth")
     @mock.patch("airflow.providers.databricks.hooks.agent.requests.request", autospec=True)
     @pytest.mark.parametrize("status", ["queued", "active"])
-    def test_server_error_with_pending_invocation_remains_transient(self, http, token, hook, status):
+    def test_server_error_with_pending_invocation_remains_transient(self, http, token, hook, status) -> None:
         failed_post = mock.Mock(spec=requests.Response)
         failed_post.status_code = 500
         error = requests.HTTPError(response=failed_post)
@@ -726,7 +726,7 @@ class TestManagedAgent:
     @mock.patch.object(DatabricksAgentHook, "_get_sp_token", autospec=True, return_value="oauth")
     @mock.patch("airflow.providers.databricks.hooks.agent.requests.request", autospec=True)
     @pytest.mark.parametrize("lookup_status", [404, 503])
-    def test_failed_status_lookup_preserves_original_error(self, http, token, hook, lookup_status):
+    def test_failed_status_lookup_preserves_original_error(self, http, token, hook, lookup_status) -> None:
         failed_post = mock.Mock(spec=requests.Response)
         failed_post.status_code = 500
         original_error = requests.HTTPError(response=failed_post)
@@ -800,7 +800,7 @@ class TestManagedAgent:
 
     @mock.patch.object(DatabricksAgentHook, "_get_sp_token", autospec=True, return_value="oauth")
     @mock.patch("airflow.providers.databricks.hooks.agent.requests.request", autospec=True)
-    def test_transient_connection_failure(self, http, token, hook):
+    def test_transient_connection_failure(self, http, token, hook) -> None:
         error = requests.ConnectionError("disconnected")
         http.side_effect = error
         with pytest.raises(requests.ConnectionError) as exc:
@@ -810,7 +810,7 @@ class TestManagedAgent:
     @mock.patch("airflow.providers.databricks.hooks.agent.requests.request", autospec=True)
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests.post", autospec=True)
     @pytest.mark.parametrize("status", [400, 401, 403])
-    def test_oauth_terminal_http_error(self, token_http, agent_http, hook, status):
+    def test_oauth_terminal_http_error(self, token_http, agent_http, hook, status) -> None:
         response = mock.Mock(spec=requests.Response)
         response.status_code = status
         response.content = b"OAuth request failed"
@@ -825,7 +825,7 @@ class TestManagedAgent:
     @mock.patch("airflow.providers.databricks.hooks.agent.requests.request", autospec=True)
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests.post", autospec=True)
     @pytest.mark.parametrize("status", [429, 500])
-    def test_oauth_transient_http_error(self, token_http, agent_http, hook, status):
+    def test_oauth_transient_http_error(self, token_http, agent_http, hook, status) -> None:
         response = mock.Mock(spec=requests.Response)
         response.status_code = status
         response.content = b"OAuth request failed"
@@ -840,7 +840,7 @@ class TestManagedAgent:
     @mock.patch("airflow.providers.databricks.hooks.agent.requests.request", autospec=True)
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.requests.post", autospec=True)
     @pytest.mark.parametrize("error", [requests.ConnectionError("disconnected"), requests.Timeout("timeout")])
-    def test_oauth_transient_transport_failure(self, token_http, agent_http, hook, error):
+    def test_oauth_transient_transport_failure(self, token_http, agent_http, hook, error) -> None:
         token_http.side_effect = error
         with pytest.raises(type(error)) as exc:
             hook.agent(APP_URL).invoke(ManagedAgentRequest(prompt="hello"))
@@ -867,7 +867,7 @@ class TestManagedAgent:
 
     @mock.patch.object(DatabricksAgentHook, "_get_sp_token", autospec=True)
     @pytest.mark.parametrize("timeout", [0, -1])
-    def test_invalid_request_timeout(self, token, hook, timeout):
+    def test_invalid_request_timeout(self, token, hook, timeout) -> None:
         with pytest.raises(ValueError, match="timeout_seconds must be positive"):
             hook.agent(APP_URL).invoke(ManagedAgentRequest(prompt="hello", timeout=timeout))
         token.assert_not_called()
@@ -884,7 +884,7 @@ def run_without_common_ai(script):
 
 @mock.patch("airflow.providers.databricks.hooks.agent.requests.request", autospec=True)
 @mock.patch.object(DatabricksAgentHook, "_get_sp_token", autospec=True, return_value="oauth")
-def test_create_invocation_uses_app_url_per_call(token, request, hook):
+def test_create_invocation_uses_app_url_per_call(token, request, hook) -> None:
     request.return_value = mock.Mock(spec=requests.Response)
     request.return_value.status_code = 200
     for app_url in (APP_URL, "https://other.databricksapps.com"):
@@ -897,7 +897,7 @@ def test_create_invocation_uses_app_url_per_call(token, request, hook):
 
 @mock.patch("airflow.providers.databricks.hooks.agent.requests.request", autospec=True)
 @mock.patch.object(DatabricksAgentHook, "_get_sp_token", autospec=True, return_value="oauth")
-def test_get_invocation_uses_app_url_per_call(token, request, hook):
+def test_get_invocation_uses_app_url_per_call(token, request, hook) -> None:
     request.return_value = mock.Mock(spec=requests.Response)
     request.return_value.status_code = 200
     for app_url in (APP_URL, "https://other.databricksapps.com"):
@@ -911,7 +911,7 @@ def test_get_invocation_uses_app_url_per_call(token, request, hook):
 @mock.patch.object(DatabricksAgentHook, "_a_get_sp_token", autospec=True, return_value="oauth")
 @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession", autospec=True)
 @pytest.mark.asyncio
-async def test_async_get_invocation_uses_app_url_per_call(session, token, hook):
+async def test_async_get_invocation_uses_app_url_per_call(session, token, hook) -> None:
     response = mock.Mock(spec=aiohttp.ClientResponse)
     response.status = 200
     response.json = mock.AsyncMock(spec=aiohttp.ClientResponse.json, return_value={"status": "completed"})
@@ -925,7 +925,7 @@ async def test_async_get_invocation_uses_app_url_per_call(session, token, hook):
     ]
 
 
-def test_background_invocation_without_common_ai():
+def test_background_invocation_without_common_ai() -> None:
     run_without_common_ai(
         "from unittest.mock import patch\n"
         "from airflow.providers.databricks.operators.agent import DatabricksAgentInvokeOperator\n"
@@ -937,7 +937,7 @@ def test_background_invocation_without_common_ai():
     )
 
 
-def test_managed_agent_requires_common_ai():
+def test_managed_agent_requires_common_ai() -> None:
     run_without_common_ai(
         "import pytest\n"
         "from airflow.providers.common.compat.sdk import AirflowOptionalProviderFeatureException\n"
@@ -953,7 +953,7 @@ def test_managed_agent_requires_common_ai():
 @mock.patch.object(DatabricksAgentHook, "_get_sp_token", autospec=True, return_value="oauth")
 @mock.patch("airflow.providers.databricks.hooks.agent.requests.request", autospec=True)
 @pytest.mark.parametrize(("budget", "request_timeout"), [(10, 10), (200, 180), (None, 180)])
-def test_poll_request_budget(request, token, clock, hook, budget, request_timeout):
+def test_poll_request_budget(request, token, clock, hook, budget, request_timeout) -> None:
     clock.monotonic.return_value = 0
     response = mock.Mock(spec=requests.Response)
     response.status_code = 200
@@ -966,7 +966,7 @@ def test_poll_request_budget(request, token, clock, hook, budget, request_timeou
 
 
 @pytest.mark.parametrize("budget", [0, -1])
-def test_invalid_poll_budget(hook, budget):
+def test_invalid_poll_budget(hook, budget) -> None:
     with pytest.raises(ValueError, match="timeout_seconds must be positive"):
         hook.get_invocation(INVOCATION_ID, timeout_seconds=budget, app_url=APP_URL)
 
@@ -974,7 +974,7 @@ def test_invalid_poll_budget(hook, budget):
 @mock.patch("airflow.providers.databricks.hooks.agent.time", autospec=True)
 @mock.patch.object(DatabricksAgentHook, "_get_sp_token", autospec=True)
 @mock.patch("airflow.providers.databricks.hooks.agent.requests.request", autospec=True)
-def test_poll_budget_expires_before_token(request, token, clock, hook):
+def test_poll_budget_expires_before_token(request, token, clock, hook) -> None:
     clock.monotonic.side_effect = [0, 1]
     with pytest.raises(DatabricksAgentInvocationTimeout, match=INVOCATION_ID):
         hook.get_invocation(INVOCATION_ID, timeout_seconds=1, app_url=APP_URL)
@@ -1022,7 +1022,7 @@ def test_poll_budget_rejects_late_response(request, token, clock, hook):
 @mock.patch.object(DatabricksAgentHook, "_get_sp_token", autospec=True, return_value="oauth")
 @mock.patch("airflow.providers.databricks.hooks.agent.requests.request", autospec=True)
 @pytest.mark.parametrize("budget", [None, 10])
-def test_retry_limit_exhausted_with_remaining_budget(request, token, clock, hook, budget):
+def test_retry_limit_exhausted_with_remaining_budget(request, token, clock, hook, budget) -> None:
     clock.monotonic.return_value = 0
     request.side_effect = requests.ConnectionError("unavailable")
     hook.retry_args["sleep"] = mock.Mock(spec=["__call__"])
@@ -1034,7 +1034,7 @@ def test_retry_limit_exhausted_with_remaining_budget(request, token, clock, hook
 @mock.patch("airflow.providers.databricks.hooks.agent.time", autospec=True)
 @mock.patch.object(DatabricksAgentHook, "_get_sp_token", autospec=True, return_value="oauth")
 @mock.patch("airflow.providers.databricks.hooks.agent.requests.request", autospec=True)
-def test_retry_budget_prevents_next_attempt(request, token, clock, hook):
+def test_retry_budget_prevents_next_attempt(request, token, clock, hook) -> None:
     clock.monotonic.return_value = 0
     request.side_effect = requests.ConnectionError("unavailable")
     hook.retry_args["sleep"] = mock.Mock(spec=["__call__"])
@@ -1076,7 +1076,7 @@ def test_retry_recomputes_request_budget(request, token, clock, hook, budget, re
     "error", [aiohttp.ServerDisconnectedError(), aiohttp.ClientOSError(104, "reset"), ConnectionResetError()]
 )
 @pytest.mark.asyncio
-async def test_async_retries_disconnect(session, token, hook, error):
+async def test_async_retries_disconnect(session, token, hook, error) -> None:
     response = mock.Mock(spec=aiohttp.ClientResponse)
     response.status = 200
     response.json = mock.AsyncMock(spec=aiohttp.ClientResponse.json, return_value={"status": "completed"})
@@ -1091,7 +1091,7 @@ async def test_async_retries_disconnect(session, token, hook, error):
 @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession", autospec=True)
 @pytest.mark.parametrize("error", [aiohttp.InvalidURL("invalid"), aiohttp.ClientPayloadError("malformed")])
 @pytest.mark.asyncio
-async def test_async_non_retryable_transport_failure(session, token, hook, error):
+async def test_async_non_retryable_transport_failure(session, token, hook, error) -> None:
     session.return_value.get.return_value.__aenter__.side_effect = error
     async with hook:
         with pytest.raises(type(error)) as exc:
@@ -1104,7 +1104,7 @@ async def test_async_non_retryable_transport_failure(session, token, hook, error
 @mock.patch.object(DatabricksAgentHook, "_a_get_sp_token", autospec=True, return_value="oauth")
 @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession", autospec=True)
 @pytest.mark.asyncio
-async def test_async_disconnect_exhausts_retries(session, token, hook):
+async def test_async_disconnect_exhausts_retries(session, token, hook) -> None:
     session.return_value.get.return_value.__aenter__.side_effect = aiohttp.ServerDisconnectedError()
     async with hook:
         with pytest.raises(DatabricksApiError):

@@ -40,7 +40,7 @@ class TestConnections:
             yield mock_manager
 
     @mock.patch("airflow.sdk._shared.module_loading.import_string")
-    def test_get_hook(self, mock_import_string, mock_providers_manager):
+    def test_get_hook(self, mock_import_string, mock_providers_manager) -> None:
         """Test that get_hook returns the correct hook instance."""
 
         mock_hook_class = mock.MagicMock()
@@ -66,7 +66,7 @@ class TestConnections:
 
         assert hook_instance == "mock_hook_instance"
 
-    def test_get_hook_invalid_type(self, mock_providers_manager):
+    def test_get_hook_invalid_type(self, mock_providers_manager) -> None:
         """Test that get_hook raises AirflowException for unknown hook type."""
         mock_providers_manager.return_value.hooks = {}
 
@@ -110,7 +110,7 @@ class TestConnections:
         assert registered in message
         assert expected_remedy in message
 
-    def test_get_hook_does_not_guess_an_unregistered_spelling(self, mock_providers_manager):
+    def test_get_hook_does_not_guess_an_unregistered_spelling(self, mock_providers_manager) -> None:
         """With neither spelling registered, say only what is known."""
         mock_providers_manager.return_value.hooks = {}
         conn = Connection(conn_id="test_conn", conn_type="google-cloud-platform")
@@ -130,7 +130,7 @@ class TestConnections:
 
         assert str(exc_info.value) == 'Unknown hook type "google-cloud-platform"'
 
-    def test_get_hook_explains_a_uri_whose_scheme_was_dropped(self, mock_providers_manager):
+    def test_get_hook_explains_a_uri_whose_scheme_was_dropped(self, mock_providers_manager) -> None:
         """
         A URI scheme cannot contain '_' (RFC 3986), so ``foo_bar://h`` parses with no scheme at
         all and leaves conn_type empty. This is the worker-side copy of that failure, which
@@ -145,7 +145,7 @@ class TestConnections:
 
         assert "RFC 3986" in str(exc_info.value)
 
-    def test_get_uri(self):
+    def test_get_uri(self) -> None:
         """Test that get_uri generates the correct URI based on connection attributes."""
 
         conn = Connection(
@@ -170,7 +170,7 @@ class TestConnections:
         assert parsed_uri.port == 3306
         assert parsed_uri.path.lstrip("/") == "test_schema"
 
-    def test_conn_get(self, mock_supervisor_comms):
+    def test_conn_get(self, mock_supervisor_comms) -> None:
         conn_result = ConnectionResult(
             conn_id="mysql_conn",
             conn_type="mysql",
@@ -198,14 +198,14 @@ class TestConnections:
             extra=None,
         )
 
-    def test_conn_get_not_found(self, mock_supervisor_comms):
+    def test_conn_get_not_found(self, mock_supervisor_comms) -> None:
         error_response = ErrorResponse(error=ErrorType.CONNECTION_NOT_FOUND)
         mock_supervisor_comms.send.return_value = error_response
 
         with pytest.raises(AirflowNotFoundException, match="The conn_id `mysql_conn` isn't defined"):
             _ = Connection.get(conn_id="mysql_conn")
 
-    def test_to_dict(self):
+    def test_to_dict(self) -> None:
         """Test that to_dict returns correct dictionary representation."""
         connection = Connection(
             conn_id="test_conn",
@@ -232,7 +232,7 @@ class TestConnections:
             "extra": {"timeout": 30, "verify": False},
         }
 
-    def test_as_json(self):
+    def test_as_json(self) -> None:
         """Test that as_json returns valid JSON string without conn_id."""
         connection = Connection(
             conn_id="test_conn",
@@ -250,7 +250,7 @@ class TestConnections:
         assert result["host"] == "localhost"
         assert result["port"] == 5432
 
-    def test_from_json(self):
+    def test_from_json(self) -> None:
         """Test that from_json creates Connection with type normalization."""
         json_data = {
             "conn_type": "postgresql",
@@ -265,7 +265,7 @@ class TestConnections:
         assert connection.host == "localhost"
         assert connection.port == 5432
 
-    def test_from_json_without_conn_type(self):
+    def test_from_json_without_conn_type(self) -> None:
         """Test that from_json works without conn_type (backward compatibility with AF 2)."""
         json_data = {
             "host": "mydb.example.com",
@@ -284,7 +284,7 @@ class TestConnections:
         assert connection.password == "secret"
         assert connection.schema == "production"
 
-    def test_extra_dejson_property(self):
+    def test_extra_dejson_property(self) -> None:
         """Test that extra_dejson property correctly deserializes JSON extra field."""
         connection = Connection(
             conn_id="test_conn",
@@ -303,7 +303,7 @@ class TestConnections:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.sdk.definitions.connection.Connection.aextra_dejson")
-    async def test_aget_uri(self, mock_aextra_dejson):
+    async def test_aget_uri(self, mock_aextra_dejson) -> None:
         """aget_uri must produce the same URI as get_uri and use aextra_dejson."""
         extra = {"charset": "utf8", "timeout": "30"}
         mock_aextra_dejson.return_value = extra
@@ -324,7 +324,7 @@ class TestConnections:
         mock_aextra_dejson.assert_awaited_once()
 
     @pytest.mark.asyncio
-    async def test_aextra_dejson_calls_amask_secret(self):
+    async def test_aextra_dejson_calls_amask_secret(self) -> None:
         """aextra_dejson must use amask_secret (async), never the sync mask_secret."""
         connection = Connection(
             conn_id="test_conn",
@@ -343,7 +343,7 @@ class TestConnections:
         mock_mask.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_aextra_dejson_no_extra(self):
+    async def test_aextra_dejson_no_extra(self) -> None:
         """aextra_dejson must return an empty dict without calling amask_secret when extra is None."""
         connection = Connection(conn_id="test_conn", conn_type="http")
 
@@ -355,7 +355,7 @@ class TestConnections:
 
 
 class TestConnectionsFromSecrets:
-    def test_get_connection_secrets_backend(self, mock_supervisor_comms, tmp_path):
+    def test_get_connection_secrets_backend(self, mock_supervisor_comms, tmp_path) -> None:
         """Tests getting a connection from secrets backend."""
         path = tmp_path / "conn.env"
         path.write_text("CONN_A=mysql://host_a")
@@ -374,7 +374,7 @@ class TestConnectionsFromSecrets:
             assert retrieved_conn.conn_id == "CONN_A"
 
     @mock.patch("airflow.secrets.environment_variables.EnvironmentVariablesBackend.get_connection")
-    def test_get_connection_env_var(self, mock_env_get, mock_supervisor_comms):
+    def test_get_connection_env_var(self, mock_env_get, mock_supervisor_comms) -> None:
         """Tests getting a connection from environment variable."""
         mock_env_get.return_value = Connection(conn_id="something", conn_type="some-type")  # return None
         Connection.get("something")
@@ -407,7 +407,7 @@ class TestConnectionsFromSecrets:
 class TestConnectionFromUri:
     """Test the Connection.from_uri() classmethod."""
 
-    def test_from_uri_basic(self):
+    def test_from_uri_basic(self) -> None:
         """Test basic URI parsing."""
         uri = "postgres://user:pass@host:5432/db"
         conn = Connection.from_uri(uri, conn_id="test_conn")
@@ -421,7 +421,7 @@ class TestConnectionFromUri:
         assert conn.schema == "db"
         assert conn.extra is None
 
-    def test_from_uri_with_query_params(self):
+    def test_from_uri_with_query_params(self) -> None:
         """Test URI parsing with query parameters."""
         uri = "mysql://user:pass@host:3306/db?charset=utf8&timeout=30"
         conn = Connection.from_uri(uri, conn_id="test_conn")
@@ -437,7 +437,7 @@ class TestConnectionFromUri:
         extra_dict = json.loads(conn.extra)
         assert extra_dict == {"charset": "utf8", "timeout": "30"}
 
-    def test_from_uri_with_extra_key(self):
+    def test_from_uri_with_extra_key(self) -> None:
         """Test URI parsing with __extra__ query parameter."""
         extra_value = json.dumps({"ssl_mode": "require", "connect_timeout": 10})
         uri = f"postgres://user:pass@host:5432/db?__extra__={extra_value}"
@@ -447,7 +447,7 @@ class TestConnectionFromUri:
         assert conn.conn_type == "postgres"
         assert conn.extra == extra_value
 
-    def test_from_uri_with_protocol_in_host(self):
+    def test_from_uri_with_protocol_in_host(self) -> None:
         """Test URI parsing with protocol in host (double ://)."""
         uri = "http://https://example.com:8080/path"
         conn = Connection.from_uri(uri, conn_id="test_conn")
@@ -458,7 +458,7 @@ class TestConnectionFromUri:
         assert conn.port == 8080
         assert conn.schema == "path"
 
-    def test_from_uri_encoded_credentials(self):
+    def test_from_uri_encoded_credentials(self) -> None:
         """Test URI parsing with URL-encoded credentials."""
         uri = "postgres://user%40domain:pass%21word@host:5432/db"
         conn = Connection.from_uri(uri, conn_id="test_conn")
@@ -468,7 +468,7 @@ class TestConnectionFromUri:
         assert conn.login == "user@domain"
         assert conn.password == "pass!word"
 
-    def test_from_uri_minimal(self):
+    def test_from_uri_minimal(self) -> None:
         """Test URI parsing with minimal information."""
         uri = "redis://"
         conn = Connection.from_uri(uri, conn_id="test_conn")
@@ -481,7 +481,7 @@ class TestConnectionFromUri:
         assert conn.port is None
         assert conn.schema == ""
 
-    def test_from_uri_conn_type_normalization(self):
+    def test_from_uri_conn_type_normalization(self) -> None:
         """Test that connection types are normalized."""
         # postgresql -> postgres
         uri = "postgresql://user:pass@host:5432/db"
@@ -493,19 +493,19 @@ class TestConnectionFromUri:
         conn = Connection.from_uri(uri, conn_id="test_conn")
         assert conn.conn_type == "google_cloud_platform"
 
-    def test_from_uri_too_many_schemes_error(self):
+    def test_from_uri_too_many_schemes_error(self) -> None:
         """Test that too many schemes in URI raises an error."""
         uri = "http://https://ftp://example.com"
         with pytest.raises(AirflowException, match="Invalid connection string"):
             Connection.from_uri(uri, conn_id="test_conn")
 
-    def test_from_uri_invalid_protocol_host_error(self):
+    def test_from_uri_invalid_protocol_host_error(self) -> None:
         """Test that invalid protocol host raises an error."""
         uri = "http://user@host://example.com"
         with pytest.raises(AirflowException, match="Invalid connection string"):
             Connection.from_uri(uri, conn_id="test_conn")
 
-    def test_connection_constructor_with_uri(self):
+    def test_connection_constructor_with_uri(self) -> None:
         """Test Connection(uri=..., conn_id=...) constructor form."""
         conn = Connection(conn_id="test_conn", uri="postgres://user:pass@host:5432/db")
 
@@ -519,7 +519,7 @@ class TestConnectionFromUri:
         # uri should not exist as an attribute (it's init-only)
         assert not hasattr(conn, "uri")
 
-    def test_connection_constructor_with_uri_keeps_extra_serialized(self):
+    def test_connection_constructor_with_uri_keeps_extra_serialized(self) -> None:
         """Test Connection(uri=...) keeps extra as a JSON string."""
         conn = Connection(conn_id="test_conn", uri="mysql://user:pass@host:3306/db?charset=utf8&timeout=30")
 
@@ -528,7 +528,7 @@ class TestConnectionFromUri:
         assert conn.to_dict()["extra"] == {"charset": "utf8", "timeout": "30"}
         assert json.loads(conn.as_json())["extra"] == {"charset": "utf8", "timeout": "30"}
 
-    def test_from_uri_roundtrip(self):
+    def test_from_uri_roundtrip(self) -> None:
         """Test that from_uri and get_uri are inverse operations."""
         original_uri = "postgres://user:pass@host:5432/db?param1=value1&param2=value2"
         conn = Connection.from_uri(original_uri, conn_id="test_conn")

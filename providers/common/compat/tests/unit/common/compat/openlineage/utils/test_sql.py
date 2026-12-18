@@ -24,7 +24,7 @@ import pytest
 _MODULE = "airflow.providers.common.compat.openlineage.utils.sql"
 
 
-def test_import():
+def test_import() -> None:
     from airflow.providers.common.compat.openlineage.utils.sql import get_openlineage_facets_with_sql
 
     assert get_openlineage_facets_with_sql is not None

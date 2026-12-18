@@ -55,7 +55,7 @@ DESTINATION_PATH_FILE = "destination_dir/copy.txt"
 class TestSFTPToGCSOperator:
     @mock.patch("airflow.providers.google.cloud.transfers.sftp_to_gcs.GCSHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sftp_to_gcs.SFTPHook")
-    def test_execute_copy_single_file(self, sftp_hook, gcs_hook):
+    def test_execute_copy_single_file(self, sftp_hook, gcs_hook) -> None:
         task = SFTPToGCSOperator(
             task_id=TASK_ID,
             source_path=SOURCE_OBJECT_NO_WILDCARD,
@@ -90,7 +90,7 @@ class TestSFTPToGCSOperator:
     @mock.patch("airflow.providers.google.cloud.transfers.sftp_to_gcs.NamedTemporaryFile")
     @mock.patch("airflow.providers.google.cloud.transfers.sftp_to_gcs.GCSHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sftp_to_gcs.SFTPHook")
-    def test_execute_copy_single_file_with_stream(self, sftp_hook, gcs_hook, named_temp):
+    def test_execute_copy_single_file_with_stream(self, sftp_hook, gcs_hook, named_temp) -> None:
         mime_type = "text/plain"
         task = SFTPToGCSOperator(
             task_id=TASK_ID,
@@ -163,7 +163,7 @@ class TestSFTPToGCSOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.sftp_to_gcs.GCSHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sftp_to_gcs.SFTPHook")
-    def test_execute_copy_single_file_with_compression(self, sftp_hook, gcs_hook):
+    def test_execute_copy_single_file_with_compression(self, sftp_hook, gcs_hook) -> None:
         task = SFTPToGCSOperator(
             task_id=TASK_ID,
             source_path=SOURCE_OBJECT_NO_WILDCARD,
@@ -199,7 +199,7 @@ class TestSFTPToGCSOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.sftp_to_gcs.GCSHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sftp_to_gcs.SFTPHook")
-    def test_execute_move_single_file(self, sftp_hook, gcs_hook):
+    def test_execute_move_single_file(self, sftp_hook, gcs_hook) -> None:
         task = SFTPToGCSOperator(
             task_id=TASK_ID,
             source_path=SOURCE_OBJECT_NO_WILDCARD,
@@ -234,7 +234,7 @@ class TestSFTPToGCSOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.sftp_to_gcs.GCSHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sftp_to_gcs.SFTPHook")
-    def test_execute_copy_with_wildcard(self, sftp_hook, gcs_hook):
+    def test_execute_copy_with_wildcard(self, sftp_hook, gcs_hook) -> None:
         sftp_hook.return_value.get_tree_map.return_value = [
             ["main_dir/test_object3.json", "main_dir/sub_dir/test_object3.json"],
             [],
@@ -285,7 +285,7 @@ class TestSFTPToGCSOperator:
     @mock.patch("airflow.providers.google.cloud.transfers.sftp_to_gcs.NamedTemporaryFile")
     @mock.patch("airflow.providers.google.cloud.transfers.sftp_to_gcs.GCSHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sftp_to_gcs.SFTPHook")
-    def test_execute_copy_with_wildcard_and_stream(self, sftp_hook, gcs_hook, named_temp):
+    def test_execute_copy_with_wildcard_and_stream(self, sftp_hook, gcs_hook, named_temp) -> None:
         sftp_hook.return_value.get_tree_map.return_value = [
             ["main_dir/test_object3.json", "main_dir/sub_dir/test_object3.json"],
             [],
@@ -316,7 +316,7 @@ class TestSFTPToGCSOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.sftp_to_gcs.GCSHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sftp_to_gcs.SFTPHook")
-    def test_execute_move_with_wildcard(self, sftp_hook, gcs_hook):
+    def test_execute_move_with_wildcard(self, sftp_hook, gcs_hook) -> None:
         sftp_hook.return_value.get_tree_map.return_value = [
             ["main_dir/test_object3.json", "main_dir/sub_dir/test_object3.json"],
             [],
@@ -344,7 +344,7 @@ class TestSFTPToGCSOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.sftp_to_gcs.GCSHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sftp_to_gcs.SFTPHook")
-    def test_execute_more_than_one_wildcard_exception(self, sftp_hook, gcs_hook):
+    def test_execute_more_than_one_wildcard_exception(self, sftp_hook, gcs_hook) -> None:
         task = SFTPToGCSOperator(
             task_id=TASK_ID,
             source_path=SOURCE_OBJECT_MULTIPLE_WILDCARDS,
@@ -362,7 +362,7 @@ class TestSFTPToGCSOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.sftp_to_gcs.GCSHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sftp_to_gcs.SFTPHook")
-    def test_execute_copy_with_wildcard_and_default_destination_path(self, sftp_hook, gcs_hook):
+    def test_execute_copy_with_wildcard_and_default_destination_path(self, sftp_hook, gcs_hook) -> None:
         sftp_hook.return_value.get_tree_map.return_value = [
             ["main_dir/test_object1.txt", "main_dir/test_object2.txt"],
             [],
@@ -458,7 +458,7 @@ class TestSFTPToGCSOperator:
     @pytest.mark.parametrize("fail_on_file_not_exist", [False, True])
     @mock.patch("airflow.providers.google.cloud.transfers.sftp_to_gcs.GCSHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sftp_to_gcs.SFTPHook")
-    def test_sftp_to_gcs_fail_on_file_not_exist(self, sftp_hook, gcs_hook, fail_on_file_not_exist):
+    def test_sftp_to_gcs_fail_on_file_not_exist(self, sftp_hook, gcs_hook, fail_on_file_not_exist) -> None:
         invalid_file_name = "main_dir/invalid-object.json"
         task = SFTPToGCSOperator(
             task_id=TASK_ID,

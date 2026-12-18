@@ -37,7 +37,7 @@ class TestRedisSensor:
             task_id="test_task", redis_conn_id="redis_default", dag=self.dag, key="test_key"
         )
 
-    def test_poke(self):
+    def test_poke(self) -> None:
         hook = RedisHook(redis_conn_id="redis_default")
         redis = hook.get_conn()
         redis.set("test_key", "test_value")

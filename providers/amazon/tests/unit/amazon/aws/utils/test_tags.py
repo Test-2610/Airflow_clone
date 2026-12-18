@@ -27,24 +27,24 @@ def source():
     return {"key1": "value1", "key2": "value2"}
 
 
-def test_format_tags_with_dict(source):
+def test_format_tags_with_dict(source) -> None:
     formatted_tags = format_tags(source)
     expected_result = [{"Key": "key1", "Value": "value1"}, {"Key": "key2", "Value": "value2"}]
     assert formatted_tags == expected_result
 
 
-def test_format_tags_with_other_input():
+def test_format_tags_with_other_input() -> None:
     source = [{"Key": "key1", "Value": "value1"}, {"Key": "key2", "Value": "value2"}]
     formatted_tags = format_tags(source)
     assert formatted_tags == source
 
 
-def test_format_tags_with_custom_labels(source):
+def test_format_tags_with_custom_labels(source) -> None:
     formatted_tags = format_tags(source, key_label="TagKey", value_label="TagValue")
     expected_result = [{"TagKey": "key1", "TagValue": "value1"}, {"TagKey": "key2", "TagValue": "value2"}]
     assert formatted_tags == expected_result
 
 
-def test_format_tags_with_none_input():
+def test_format_tags_with_none_input() -> None:
     formatted_tags = format_tags(None)
     assert formatted_tags == []

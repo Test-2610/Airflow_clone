@@ -48,7 +48,7 @@ ENCODING_TYPE = "UTF32"
 
 class TestCloudLanguageAnalyzeEntitiesOperator:
     @patch("airflow.providers.google.cloud.operators.natural_language.CloudNaturalLanguageHook")
-    def test_minimal_green_path(self, hook_mock):
+    def test_minimal_green_path(self, hook_mock) -> None:
         hook_mock.return_value.analyze_entities.return_value = ANALYZE_ENTITIES_RESPONSE
         op = CloudNaturalLanguageAnalyzeEntitiesOperator(task_id="task-id", document=DOCUMENT)
         resp = op.execute({})
@@ -57,7 +57,7 @@ class TestCloudLanguageAnalyzeEntitiesOperator:
 
 class TestCloudLanguageAnalyzeEntitySentimentOperator:
     @patch("airflow.providers.google.cloud.operators.natural_language.CloudNaturalLanguageHook")
-    def test_minimal_green_path(self, hook_mock):
+    def test_minimal_green_path(self, hook_mock) -> None:
         hook_mock.return_value.analyze_entity_sentiment.return_value = ANALYZE_ENTITY_SENTIMENT_RESPONSE
         op = CloudNaturalLanguageAnalyzeEntitySentimentOperator(task_id="task-id", document=DOCUMENT)
         resp = op.execute({})
@@ -66,7 +66,7 @@ class TestCloudLanguageAnalyzeEntitySentimentOperator:
 
 class TestCloudLanguageAnalyzeSentimentOperator:
     @patch("airflow.providers.google.cloud.operators.natural_language.CloudNaturalLanguageHook")
-    def test_minimal_green_path(self, hook_mock):
+    def test_minimal_green_path(self, hook_mock) -> None:
         hook_mock.return_value.analyze_sentiment.return_value = ANALYZE_SENTIMENT_RESPONSE
         op = CloudNaturalLanguageAnalyzeSentimentOperator(task_id="task-id", document=DOCUMENT)
         resp = op.execute({})
@@ -75,7 +75,7 @@ class TestCloudLanguageAnalyzeSentimentOperator:
 
 class TestCloudLanguageClassifyTextOperator:
     @patch("airflow.providers.google.cloud.operators.natural_language.CloudNaturalLanguageHook")
-    def test_minimal_green_path(self, hook_mock):
+    def test_minimal_green_path(self, hook_mock) -> None:
         hook_mock.return_value.classify_text.return_value = CLASSIFY_TEXT_RESPONSE
         op = CloudNaturalLanguageClassifyTextOperator(task_id="task-id", document=DOCUMENT)
         resp = op.execute({})

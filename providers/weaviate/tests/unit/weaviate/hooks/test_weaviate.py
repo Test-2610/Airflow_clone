@@ -178,7 +178,7 @@ class TestWeaviateHook:
             monkeypatch.setenv(f"AIRFLOW_CONN_{conn.conn_id.upper()}", conn.get_uri())
 
     @mock.patch("airflow.providers.weaviate.hooks.weaviate.weaviate.connect_to_custom")
-    def test_get_conn_with_api_key_in_extra(self, mock_connect_to_custom, mock_auth_api_key):
+    def test_get_conn_with_api_key_in_extra(self, mock_connect_to_custom, mock_auth_api_key) -> None:
         hook = WeaviateHook(conn_id=self.weaviate_api_key1)
         hook.get_conn()
         mock_auth_api_key.assert_called_once_with(api_key=self.api_key)
@@ -194,7 +194,7 @@ class TestWeaviateHook:
         )
 
     @mock.patch("airflow.providers.weaviate.hooks.weaviate.weaviate.connect_to_custom")
-    def test_get_conn_with_token_in_extra(self, mock_connect_to_custom, mock_auth_api_key):
+    def test_get_conn_with_token_in_extra(self, mock_connect_to_custom, mock_auth_api_key) -> None:
         # when token is passed in extra
         hook = WeaviateHook(conn_id=self.weaviate_api_key2)
         hook.get_conn()
@@ -265,7 +265,7 @@ class TestWeaviateHook:
         )
 
     @mock.patch("airflow.providers.weaviate.hooks.weaviate.generate_uuid5")
-    def test_create_object(self, mock_gen_uuid, weaviate_hook):
+    def test_create_object(self, mock_gen_uuid, weaviate_hook) -> None:
         """
         Test the create_object method of WeaviateHook.
         """
@@ -280,7 +280,7 @@ class TestWeaviateHook:
         )
         assert return_value
 
-    def test_create_object_already_exists_return_none(self, weaviate_hook):
+    def test_create_object_already_exists_return_none(self, weaviate_hook) -> None:
         """
         Test the create_object method of WeaviateHook.
         """
@@ -292,7 +292,7 @@ class TestWeaviateHook:
 
         assert return_value is None
 
-    def test_get_object(self, weaviate_hook):
+    def test_get_object(self, weaviate_hook) -> None:
         """
         Test the get_object method of WeaviateHook.
         """
@@ -303,7 +303,7 @@ class TestWeaviateHook:
 
         mock_collection.query.fetch_objects.assert_called_once_with(uuid="uuid")
 
-    def test_get_of_get_or_create_object(self, weaviate_hook):
+    def test_get_of_get_or_create_object(self, weaviate_hook) -> None:
         """
         Test the get part of get_or_create_object method of WeaviateHook.
         """
@@ -315,7 +315,7 @@ class TestWeaviateHook:
         mock_collection.query.fetch_objects.assert_called_once_with()
 
     @mock.patch("airflow.providers.weaviate.hooks.weaviate.generate_uuid5")
-    def test_create_of_get_or_create_object(self, mock_gen_uuid, weaviate_hook):
+    def test_create_of_get_or_create_object(self, mock_gen_uuid, weaviate_hook) -> None:
         """
         Test the create part of get_or_create_object method of WeaviateHook.
         """
@@ -334,7 +334,7 @@ class TestWeaviateHook:
             vector=None,
         )
 
-    def test_create_of_get_or_create_object_raises_valueerror(self, weaviate_hook):
+    def test_create_of_get_or_create_object_raises_valueerror(self, weaviate_hook) -> None:
         """
         Test that if data_object is None or collection_name is None, ValueError is raised.
         """
@@ -354,7 +354,7 @@ class TestWeaviateHook:
         ):
             weaviate_hook.get_or_create_object(data_object={"name": "Test"}, collection_name=None)
 
-    def test_get_all_objects(self, weaviate_hook):
+    def test_get_all_objects(self, weaviate_hook) -> None:
         """
         Test the get_all_objects method of WeaviateHook.
         """
@@ -384,7 +384,7 @@ class TestWeaviateHook:
             MockObject(properties={"name": "Test2", "id": 3}, uuid="u2"),
         ]
 
-    def test_get_all_objects_returns_dataframe(self, weaviate_hook):
+    def test_get_all_objects_returns_dataframe(self, weaviate_hook) -> None:
         """
         Test the get_all_objects method of WeaviateHook can return a dataframe.
         """
@@ -413,7 +413,7 @@ class TestWeaviateHook:
 
         assert isinstance(return_value, pandas.DataFrame)
 
-    def test_delete_object(self, weaviate_hook):
+    def test_delete_object(self, weaviate_hook) -> None:
         """
         Test the delete_object method of WeaviateHook.
         """
@@ -424,7 +424,7 @@ class TestWeaviateHook:
 
         mock_collection.data.delete_by_id.assert_called_once_with(uuid="uuid")
 
-    def test_update_object(self, weaviate_hook):
+    def test_update_object(self, weaviate_hook) -> None:
         """
         Test the update_object method of WeaviateHook.
         """
@@ -437,7 +437,7 @@ class TestWeaviateHook:
 
         mock_collection.data.update.assert_called_once_with(properties={"name": "Test"}, uuid="uuid")
 
-    def test_replace_object(self, weaviate_hook):
+    def test_replace_object(self, weaviate_hook) -> None:
         """
         Test the replace_object method of WeaviateHook.
         """
@@ -452,7 +452,7 @@ class TestWeaviateHook:
             properties={"name": "Test"}, uuid="uuid", references=None
         )
 
-    def test_object_exists(self, weaviate_hook):
+    def test_object_exists(self, weaviate_hook) -> None:
         """
         Test the object_exists method of WeaviateHook.
         """
@@ -464,7 +464,7 @@ class TestWeaviateHook:
         mock_collection.data.exists.assert_called_once_with(uuid="2d")
 
 
-def test_create_collection(weaviate_hook):
+def test_create_collection(weaviate_hook) -> None:
     """
     Test the create_collection method of WeaviateHook.
     """
@@ -518,7 +518,7 @@ def test_create_collection(weaviate_hook):
     ],
     ids=("batch create link data as list of dicts", "batch create link data as dataframe"),
 )
-def test_batch_create_links(data, expected_length, weaviate_hook):
+def test_batch_create_links(data, expected_length, weaviate_hook) -> None:
     """
     Test the batch_create_links method of WeaviateHook.
     """
@@ -536,7 +536,7 @@ def test_batch_create_links(data, expected_length, weaviate_hook):
     assert mock_batch_context.add_reference.call_count == expected_length
 
 
-def test_batch_create_links_retry(weaviate_hook):
+def test_batch_create_links_retry(weaviate_hook) -> None:
     """Test to ensure retrying working as expected"""
     # Mock the Weaviate Collection
     mock_collection = MagicMock()
@@ -583,7 +583,7 @@ def test_batch_create_links_retry(weaviate_hook):
     ],
     ids=("data as list of dicts", "data as dataframe"),
 )
-def test_batch_data(data, expected_length, weaviate_hook):
+def test_batch_data(data, expected_length, weaviate_hook) -> None:
     """
     Test the batch_data method of WeaviateHook.
     """
@@ -601,7 +601,7 @@ def test_batch_data(data, expected_length, weaviate_hook):
     assert mock_batch_context.add_object.call_count == expected_length
 
 
-def test_batch_data_uses_tenant_collection(weaviate_hook):
+def test_batch_data_uses_tenant_collection(weaviate_hook) -> None:
     mock_collection = MagicMock()
     mock_tenant_collection = MagicMock()
     mock_collection.with_tenant.return_value = mock_tenant_collection
@@ -619,7 +619,7 @@ def test_batch_data_uses_tenant_collection(weaviate_hook):
     )
 
 
-def test_batch_data_retry(weaviate_hook):
+def test_batch_data_retry(weaviate_hook) -> None:
     """Test to ensure retrying working as expected"""
     # Mock the Weaviate Collection
     mock_collection = MagicMock()
@@ -648,7 +648,7 @@ def test_batch_data_retry(weaviate_hook):
 
 
 @mock.patch("airflow.providers.weaviate.hooks.weaviate.WeaviateHook.get_conn")
-def test_delete_by_property_retry(get_conn, weaviate_hook):
+def test_delete_by_property_retry(get_conn, weaviate_hook) -> None:
     from weaviate.classes.query import Filter
 
     mock_collection = MagicMock()
@@ -680,7 +680,7 @@ def test_delete_by_property_retry(get_conn, weaviate_hook):
 
 
 @mock.patch("airflow.providers.weaviate.hooks.weaviate.WeaviateHook.get_collection")
-def test_delete_by_property_get_exception(mock_get_collection, weaviate_hook):
+def test_delete_by_property_get_exception(mock_get_collection, weaviate_hook) -> None:
     from weaviate.classes.query import Filter
     from weaviate.exceptions import WeaviateDeleteManyError
 
@@ -731,7 +731,7 @@ def test_delete_by_property_get_exception(mock_get_collection, weaviate_hook):
 
 
 @mock.patch("airflow.providers.weaviate.hooks.weaviate.WeaviateHook.get_conn")
-def test_delete_collections(get_conn, weaviate_hook):
+def test_delete_collections(get_conn, weaviate_hook) -> None:
     collection_names = ["collection_a", "collection_b"]
     get_conn.return_value.collections.delete.side_effect = [
         weaviate.UnexpectedStatusCodeException(
@@ -760,7 +760,7 @@ def test_delete_collections(get_conn, weaviate_hook):
 
 
 @mock.patch("airflow.providers.weaviate.hooks.weaviate.WeaviateHook.get_conn")
-def test_http_errors_of_delete_collections(get_conn, weaviate_hook):
+def test_http_errors_of_delete_collections(get_conn, weaviate_hook) -> None:
     collection_names = ["collection_a", "collection_b"]
     if USE_HTTPX:
         resp = httpx.Response(status_code=429)
@@ -786,7 +786,7 @@ def test_http_errors_of_delete_collections(get_conn, weaviate_hook):
 
 
 @mock.patch("weaviate.util.generate_uuid5")
-def test___generate_uuids(generate_uuid5, weaviate_hook):
+def test___generate_uuids(generate_uuid5, weaviate_hook) -> None:
     df = pd.DataFrame.from_dict({"name": ["ross", "bob"], "age": ["12", "22"], "gender": ["m", "m"]})
     with pytest.raises(ValueError, match=r"Columns last_name don't exist in dataframe"):
         weaviate_hook._generate_uuids(
@@ -811,7 +811,7 @@ def test___generate_uuids(generate_uuid5, weaviate_hook):
 
 
 @mock.patch("airflow.providers.weaviate.hooks.weaviate.WeaviateHook.delete_object")
-def test__delete_objects(delete_object, weaviate_hook):
+def test__delete_objects(delete_object, weaviate_hook) -> None:
     if USE_HTTPX:
         resp_429 = httpx.Response(status_code=429)
         http_429_exception = weaviate.UnexpectedStatusCodeException(
@@ -837,7 +837,7 @@ def test__delete_objects(delete_object, weaviate_hook):
     assert delete_object.call_count == 5
 
 
-def test_delete_object_uses_tenant_collection(weaviate_hook):
+def test_delete_object_uses_tenant_collection(weaviate_hook) -> None:
     mock_collection = MagicMock()
     mock_tenant_collection = MagicMock()
     mock_collection.with_tenant.return_value = mock_tenant_collection
@@ -850,7 +850,7 @@ def test_delete_object_uses_tenant_collection(weaviate_hook):
     mock_collection.data.delete_by_id.assert_not_called()
 
 
-def test__delete_objects_passes_tenant_to_delete_object(weaviate_hook):
+def test__delete_objects_passes_tenant_to_delete_object(weaviate_hook) -> None:
     weaviate_hook.delete_object = MagicMock()
 
     weaviate_hook._delete_objects(uuids=["1", "2"], collection_name="test", tenant="tenant-a")
@@ -863,7 +863,7 @@ def test__delete_objects_passes_tenant_to_delete_object(weaviate_hook):
     )
 
 
-def test__prepare_document_to_uuid_map(weaviate_hook):
+def test__prepare_document_to_uuid_map(weaviate_hook) -> None:
     input_data = [
         {"id": "1", "name": "ross", "age": "12", "gender": "m"},
         {"id": "2", "name": "bob", "age": "22", "gender": "m"},
@@ -904,7 +904,7 @@ def test___get_segregated_documents(_get_documents_to_uuid_map, _prepare_documen
     assert new_documents == {"hjk.doc"}
 
 
-def test__get_documents_to_uuid_map_uses_tenant_collection(weaviate_hook):
+def test__get_documents_to_uuid_map_uses_tenant_collection(weaviate_hook) -> None:
     mock_collection = MagicMock()
     mock_tenant_collection = MagicMock()
     mock_collection.with_tenant.return_value = mock_tenant_collection
@@ -924,7 +924,7 @@ def test__get_documents_to_uuid_map_uses_tenant_collection(weaviate_hook):
     mock_collection.query.fetch_objects.assert_not_called()
 
 
-def test__delete_all_documents_objects_uses_tenant_collection(weaviate_hook):
+def test__delete_all_documents_objects_uses_tenant_collection(weaviate_hook) -> None:
     mock_collection = MagicMock()
     mock_tenant_collection = MagicMock()
     mock_collection.with_tenant.return_value = mock_tenant_collection
@@ -1111,7 +1111,7 @@ def test_create_or_replace_document_objects_passes_tenant_to_helpers(
         (True, 8000, 8000),
     ],
 )
-def test_get_conn_http_port_logic(connect_to_custom, http_secure, port, expected):
+def test_get_conn_http_port_logic(connect_to_custom, http_secure, port, expected) -> None:
     from airflow.models import Connection
 
     conn = Connection(

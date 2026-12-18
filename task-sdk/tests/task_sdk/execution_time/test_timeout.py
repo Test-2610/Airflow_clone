@@ -39,7 +39,7 @@ def get_timeout_lines(captured_logs: list[dict]) -> list[dict]:
 class TestTimeoutPosix:
     """Mirror of TestTimeoutWithTraceback in airflow-core/tests/unit/utils/test_timeout_traceback.py."""
 
-    def test_timeout_supported_unix(self):
+    def test_timeout_supported_unix(self) -> None:
         """On Unix-like systems with SIGALRM, setup arms the handler + itimer and cleanup disarms it."""
         if not hasattr(signal, "SIGALRM"):
             pytest.skip("SIGALRM not supported on this platform")
@@ -63,7 +63,7 @@ class TestTimeoutPosix:
             pytest.param(ValueError("signal only works in main thread"), id="non_main_thread_value_error"),
         ],
     )
-    def test_timeout_unsupported_platforms_or_threads(self, exception):
+    def test_timeout_unsupported_platforms_or_threads(self, exception) -> None:
         """Windows (no SIGALRM) and non-main threads degrade gracefully: warn + no-op, no exception leaks."""
         with mock.patch("signal.signal", side_effect=exception):
             tp = TimeoutPosix(seconds=5)
@@ -78,7 +78,7 @@ class TestTimeoutPosix:
             # cleanup must also be a no-op (it relies on _timeout_supported, not hasattr)
             assert tp._timeout_supported is False
 
-    def test_timeout_happens(self):
+    def test_timeout_happens(self) -> None:
         """Calling the handler directly raises AirflowTaskTimeout with the configured message."""
         if not hasattr(signal, "SIGALRM"):
             pytest.skip("SIGALRM not supported on this platform")
@@ -111,14 +111,14 @@ class TestTimeoutPosix:
         ]
 
     @requires_sigalrm
-    def test_nothing_is_logged_when_the_block_ends_in_time(self, captured_logs):
+    def test_nothing_is_logged_when_the_block_ends_in_time(self, captured_logs) -> None:
         with TimeoutPosix(seconds=60):
             pass
 
         assert get_timeout_lines(captured_logs) == []
 
     @requires_sigalrm
-    def test_reused_instance_logs_only_the_block_that_timed_out(self, captured_logs):
+    def test_reused_instance_logs_only_the_block_that_timed_out(self, captured_logs) -> None:
         tp = TimeoutPosix(seconds=60, error_message="boom")
         with pytest.raises(AirflowTaskTimeout, match="boom"), tp:
             signal.raise_signal(signal.SIGALRM)
@@ -129,7 +129,7 @@ class TestTimeoutPosix:
         assert len(get_timeout_lines(captured_logs)) == 1
 
     @requires_sigalrm
-    def test_timeout_landing_while_the_timer_is_disarmed_is_still_logged(self, captured_logs):
+    def test_timeout_landing_while_the_timer_is_disarmed_is_still_logged(self, captured_logs) -> None:
         tp = TimeoutPosix(seconds=60, error_message="boom")
         tp.__enter__()
         try:
@@ -156,7 +156,7 @@ class TestTimeoutPosix:
             pytest.param(OSError("write failed"), id="os_error"),
         ],
     )
-    def test_timeout_is_raised_even_when_logging_it_fails(self, log_error):
+    def test_timeout_is_raised_even_when_logging_it_fails(self, log_error) -> None:
         tp = TimeoutPosix(seconds=60, error_message="boom")
         tp.log = mock.MagicMock(spec=FilteringBoundLogger)
         tp.log.error.side_effect = log_error

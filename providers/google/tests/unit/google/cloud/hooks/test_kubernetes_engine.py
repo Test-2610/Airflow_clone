@@ -168,7 +168,7 @@ class TestGKEHookClient:
     @mock.patch(GKE_STRING.format("GKEHook.get_client_options"))
     @mock.patch(GKE_STRING.format("GKEHook.get_credentials"))
     @mock.patch(GKE_STRING.format("ClusterManagerClient"))
-    def test_gke_cluster_client_creation(self, mock_client, mock_get_creds, mock_get_client_options):
+    def test_gke_cluster_client_creation(self, mock_client, mock_get_creds, mock_get_client_options) -> None:
         result = self.gke_hook.get_cluster_manager_client()
         mock_client.assert_called_once_with(
             credentials=mock_get_creds.return_value,
@@ -188,7 +188,7 @@ class TestGKEHookDelete:
         self.gke_hook._client = mock.Mock()
 
     @mock.patch(GKE_STRING.format("GKEHook.wait_for_operation"))
-    def test_delete_cluster(self, wait_mock):
+    def test_delete_cluster(self, wait_mock) -> None:
         retry_mock, timeout_mock = mock.Mock(), mock.Mock()
 
         client_delete = self.gke_hook._client.delete_cluster = mock.Mock()
@@ -206,7 +206,7 @@ class TestGKEHookDelete:
 
     @mock.patch(GKE_STRING.format("GKEHook.log"))
     @mock.patch(GKE_STRING.format("GKEHook.wait_for_operation"))
-    def test_delete_cluster_not_found(self, wait_mock, log_mock):
+    def test_delete_cluster_not_found(self, wait_mock, log_mock) -> None:
         from google.api_core.exceptions import NotFound
 
         # To force an error
@@ -223,7 +223,7 @@ class TestGKEHookDelete:
         return_value=None,
     )
     @mock.patch(GKE_STRING.format("GKEHook.wait_for_operation"))
-    def test_delete_cluster_error(self, wait_mock, mock_project_id):
+    def test_delete_cluster_error(self, wait_mock, mock_project_id) -> None:
         # To force an error
         self.gke_hook._client.delete_cluster.side_effect = AirflowException("400")
         with pytest.raises(AirflowException):
@@ -240,7 +240,7 @@ class TestGKEHookCreate:
         self.gke_hook._client = mock.Mock()
 
     @mock.patch(GKE_STRING.format("GKEHook.wait_for_operation"))
-    def test_create_cluster_proto(self, wait_mock):
+    def test_create_cluster_proto(self, wait_mock) -> None:
         mock_cluster_proto = Cluster()
         mock_cluster_proto.name = CLUSTER_NAME
 
@@ -262,7 +262,7 @@ class TestGKEHookCreate:
 
     @mock.patch(GKE_STRING.format("Cluster.from_json"))
     @mock.patch(GKE_STRING.format("GKEHook.wait_for_operation"))
-    def test_create_cluster_dict(self, wait_mock, convert_mock):
+    def test_create_cluster_dict(self, wait_mock, convert_mock) -> None:
         mock_cluster_dict = {"name": CLUSTER_NAME}
         retry_mock, timeout_mock = mock.Mock(), mock.Mock()
 
@@ -282,7 +282,7 @@ class TestGKEHookCreate:
         wait_mock.assert_called_once_with(client_create.return_value, TEST_GCP_PROJECT_ID)
 
     @mock.patch(GKE_STRING.format("GKEHook.wait_for_operation"))
-    def test_create_cluster_error(self, wait_mock):
+    def test_create_cluster_error(self, wait_mock) -> None:
         # to force an error
         mock_cluster_proto = None
 
@@ -292,7 +292,7 @@ class TestGKEHookCreate:
 
     @mock.patch(GKE_STRING.format("GKEHook.log"))
     @mock.patch(GKE_STRING.format("GKEHook.wait_for_operation"))
-    def test_create_cluster_already_exists(self, wait_mock, log_mock):
+    def test_create_cluster_already_exists(self, wait_mock, log_mock) -> None:
         from google.api_core.exceptions import AlreadyExists
 
         # To force an error
@@ -312,7 +312,7 @@ class TestGKEHookGet:
             self.gke_hook = GKEHook(gcp_conn_id="test", location=GKE_ZONE)
         self.gke_hook._client = mock.Mock()
 
-    def test_get_cluster(self):
+    def test_get_cluster(self) -> None:
         retry_mock, timeout_mock = mock.Mock(), mock.Mock()
 
         client_get = self.gke_hook._client.get_cluster = mock.Mock()
@@ -339,7 +339,7 @@ class TestGKEHook:
     @mock.patch(GKE_STRING.format("GKEHook.get_client_options"))
     @mock.patch(GKE_STRING.format("ClusterManagerClient"))
     @mock.patch(GKE_STRING.format("GKEHook.get_credentials"))
-    def test_get_client(self, mock_get_credentials, mock_client, mock_get_client_options):
+    def test_get_client(self, mock_get_credentials, mock_client, mock_get_client_options) -> None:
         self.gke_hook._client = None
         self.gke_hook.get_cluster_manager_client()
         assert mock_get_credentials.called
@@ -349,21 +349,21 @@ class TestGKEHook:
             client_options=mock_get_client_options.return_value,
         )
 
-    def test_get_operation(self):
+    def test_get_operation(self) -> None:
         self.gke_hook._client.get_operation = mock.Mock()
         self.gke_hook.get_operation("TEST_OP", project_id=TEST_GCP_PROJECT_ID)
         self.gke_hook._client.get_operation.assert_called_once_with(
             name=f"projects/{TEST_GCP_PROJECT_ID}/locations/{GKE_ZONE}/operations/TEST_OP"
         )
 
-    def test_append_label(self):
+    def test_append_label(self) -> None:
         key = "test-key"
         val = "test-val"
         mock_proto = mock.Mock()
         self.gke_hook._append_label(mock_proto, key, val)
         mock_proto.resource_labels.update.assert_called_once_with({key: val})
 
-    def test_append_label_replace(self):
+    def test_append_label_replace(self) -> None:
         key = "test-key"
         val = "test.val+this"
         mock_proto = mock.Mock()
@@ -371,7 +371,7 @@ class TestGKEHook:
         mock_proto.resource_labels.update.assert_called_once_with({key: "test-val-this"})
 
     @mock.patch(GKE_STRING.format("time.sleep"))
-    def test_wait_for_response_done(self, time_mock):
+    def test_wait_for_response_done(self, time_mock) -> None:
         from google.cloud.container_v1.types import Operation
 
         mock_op = mock.Mock()
@@ -380,7 +380,7 @@ class TestGKEHook:
         assert time_mock.call_count == 1
 
     @mock.patch(GKE_STRING.format("time.sleep"))
-    def test_wait_for_response_exception(self, time_mock):
+    def test_wait_for_response_exception(self, time_mock) -> None:
         from google.cloud.container_v1.types import Operation
         from google.cloud.exceptions import GoogleCloudError
 
@@ -393,7 +393,7 @@ class TestGKEHook:
 
     @mock.patch(GKE_STRING.format("GKEHook.get_operation"))
     @mock.patch(GKE_STRING.format("time.sleep"))
-    def test_wait_for_response_running(self, time_mock, operation_mock):
+    def test_wait_for_response_running(self, time_mock, operation_mock) -> None:
         from google.cloud.container_v1.types import Operation
 
         running_op, done_op, pending_op = mock.Mock(), mock.Mock(), mock.Mock()
@@ -419,7 +419,7 @@ class TestGKEHook:
             (CLUSTER_TEST_REGULAR, False),
         ],
     )
-    def test_check_cluster_autoscaling_ability(self, cluster_obj, expected_result):
+    def test_check_cluster_autoscaling_ability(self, cluster_obj, expected_result) -> None:
         result = self.gke_hook.check_cluster_autoscaling_ability(cluster_obj)
         assert result == expected_result
 
@@ -441,7 +441,7 @@ class TestGKEKubernetesHookDeployments:
         self.credentials.refresh = refresh_token
 
     @mock.patch(GKE_STRING.format("google_requests.Request"))
-    def test_get_connection_update_hook_with_invalid_token(self, mock_request):
+    def test_get_connection_update_hook_with_invalid_token(self, mock_request) -> None:
         self.gke_hook._get_config = self._get_config
         self.gke_hook.get_credentials = self._get_credentials
         self.gke_hook.get_credentials().expired = True
@@ -452,7 +452,7 @@ class TestGKEKubernetesHookDeployments:
         assert self.gke_hook.get_credentials().token == "New"
 
     @mock.patch(GKE_STRING.format("google_requests.Request"))
-    def test_get_connection_update_hook_with_valid_token(self, mock_request):
+    def test_get_connection_update_hook_with_valid_token(self, mock_request) -> None:
         self.gke_hook._get_config = self._get_config
         self.gke_hook.get_credentials = self._get_credentials
         self.gke_hook.get_credentials().expired = False
@@ -477,7 +477,7 @@ class TestGKEKubernetesHookDeployments:
     )
     @mock.patch(GKE_STRING.format("super"))
     @mock.patch(GKE_STRING.format("GKEKubernetesHook.get_conn"))
-    def test_apply_from_yaml_file(self, mock_get_conn, mock_super, api_client, expected_client):
+    def test_apply_from_yaml_file(self, mock_get_conn, mock_super, api_client, expected_client) -> None:
         kwargs = dict(
             api_client=api_client,
             yaml_file=mock.MagicMock(),
@@ -498,7 +498,7 @@ class TestGKEKubernetesHookDeployments:
 
 class TestGKEClusterConnection:
     @pytest.mark.parametrize("expired", [False, True])
-    def test_registers_bearer_token_for_client_35_and_36(self, expired):
+    def test_registers_bearer_token_for_client_35_and_36(self, expired) -> None:
         # The bearer token and its "Bearer" prefix must be registered under both the client-35.x key
         # ('authorization') and the client-36.x key ('BearerToken', renamed in
         # https://github.com/kubernetes-client/python/issues/2582). Asserting the registration
@@ -542,7 +542,7 @@ class TestGKEKubernetesAsyncHook:
     @pytest.mark.asyncio
     @mock.patch(GKE_STRING.format("GKEKubernetesAsyncHook.get_conn"))
     @mock.patch(GKE_STRING.format("async_client.CoreV1Api.read_namespaced_pod"))
-    async def test_get_pod(self, read_namespace_pod_mock, get_conn_mock, async_hook):
+    async def test_get_pod(self, read_namespace_pod_mock, get_conn_mock, async_hook) -> None:
         self.make_mock_awaitable(read_namespace_pod_mock)
 
         await async_hook.get_pod(name=POD_NAME, namespace=POD_NAMESPACE)
@@ -556,7 +556,7 @@ class TestGKEKubernetesAsyncHook:
     @pytest.mark.asyncio
     @mock.patch(GKE_STRING.format("GKEKubernetesAsyncHook.get_conn"))
     @mock.patch(GKE_STRING.format("async_client.CoreV1Api.delete_namespaced_pod"))
-    async def test_delete_pod(self, delete_namespaced_pod, get_conn_mock, async_hook):
+    async def test_delete_pod(self, delete_namespaced_pod, get_conn_mock, async_hook) -> None:
         self.make_mock_awaitable(delete_namespaced_pod)
 
         await async_hook.delete_pod(name=POD_NAME, namespace=POD_NAMESPACE)
@@ -571,7 +571,7 @@ class TestGKEKubernetesAsyncHook:
     @pytest.mark.asyncio
     @mock.patch(GKE_STRING.format("GKEKubernetesAsyncHook.get_conn"))
     @mock.patch(GKE_STRING.format("async_client.CoreV1Api.read_namespaced_pod_log"))
-    async def test_read_logs(self, read_namespaced_pod_log, get_conn_mock, async_hook, caplog):
+    async def test_read_logs(self, read_namespaced_pod_log, get_conn_mock, async_hook, caplog) -> None:
         caplog.set_level(logging.INFO)
         # As logs are read in raw mode, need to mock the response object plus read method
         response_mock = mock.AsyncMock()
@@ -855,7 +855,7 @@ class TestGKEKubernetesHookPod:
         self.credentials.refresh = refresh_token
 
     @mock.patch(GKE_STRING.format("google_requests.Request"))
-    def test_get_connection_update_hook_with_invalid_token(self, mock_request):
+    def test_get_connection_update_hook_with_invalid_token(self, mock_request) -> None:
         self.gke_hook._get_config = self._get_config
         self.gke_hook.get_credentials = self._get_credentials
         self.gke_hook.get_credentials().expired = True
@@ -866,7 +866,7 @@ class TestGKEKubernetesHookPod:
         assert self.gke_hook.get_credentials().token == "New"
 
     @mock.patch(GKE_STRING.format("google_requests.Request"))
-    def test_get_connection_update_hook_with_valid_token(self, mock_request):
+    def test_get_connection_update_hook_with_valid_token(self, mock_request) -> None:
         self.gke_hook._get_config = self._get_config
         self.gke_hook.get_credentials = self._get_credentials
         self.gke_hook.get_credentials().expired = False
@@ -931,7 +931,7 @@ class TestGKEKubernetesHookJob:
         self.credentials.refresh = refresh_token
 
     @mock.patch(GKE_STRING.format("google_requests.Request"))
-    def test_get_connection_update_hook_with_invalid_token(self, mock_request):
+    def test_get_connection_update_hook_with_invalid_token(self, mock_request) -> None:
         self.gke_hook._get_config = self._get_config
         self.gke_hook.get_credentials = self._get_credentials
         self.gke_hook.get_credentials().expired = True
@@ -942,7 +942,7 @@ class TestGKEKubernetesHookJob:
         assert self.gke_hook.get_credentials().token == "New"
 
     @mock.patch(GKE_STRING.format("google_requests.Request"))
-    def test_get_connection_update_hook_with_valid_token(self, mock_request):
+    def test_get_connection_update_hook_with_valid_token(self, mock_request) -> None:
         self.gke_hook._get_config = self._get_config
         self.gke_hook.get_credentials = self._get_credentials
         self.gke_hook.get_credentials().expired = False
@@ -976,7 +976,7 @@ class TestGKEKubernetesHookCustomResources:
         self.credentials.refresh = refresh_token
 
     @mock.patch(GKE_STRING.format("google_requests.Request"))
-    def test_get_connection_update_hook_with_invalid_token(self, mock_request):
+    def test_get_connection_update_hook_with_invalid_token(self, mock_request) -> None:
         self.gke_hook._get_config = self._get_config
         self.gke_hook.get_credentials = self._get_credentials
         self.gke_hook.get_credentials().expired = True
@@ -987,7 +987,7 @@ class TestGKEKubernetesHookCustomResources:
         assert self.gke_hook.get_credentials().token == "New"
 
     @mock.patch(GKE_STRING.format("google_requests.Request"))
-    def test_get_connection_update_hook_with_valid_token(self, mock_request):
+    def test_get_connection_update_hook_with_valid_token(self, mock_request) -> None:
         self.gke_hook._get_config = self._get_config
         self.gke_hook.get_credentials = self._get_credentials
         self.gke_hook.get_credentials().expired = False

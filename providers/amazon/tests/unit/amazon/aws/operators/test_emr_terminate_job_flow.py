@@ -37,7 +37,7 @@ def mocked_hook_client():
 
 
 class TestEmrTerminateJobFlowOperator:
-    def test_execute_terminates_the_job_flow_and_does_not_error(self, mocked_hook_client):
+    def test_execute_terminates_the_job_flow_and_does_not_error(self, mocked_hook_client) -> None:
         mocked_hook_client.terminate_job_flows.return_value = TERMINATE_SUCCESS_RETURN
         operator = EmrTerminateJobFlowOperator(
             task_id="test_task", job_flow_id="j-8989898989", aws_conn_id="aws_default"
@@ -45,7 +45,7 @@ class TestEmrTerminateJobFlowOperator:
 
         operator.execute(MagicMock())
 
-    def test_create_job_flow_deferrable(self, mocked_hook_client):
+    def test_create_job_flow_deferrable(self, mocked_hook_client) -> None:
         mocked_hook_client.terminate_job_flows.return_value = TERMINATE_SUCCESS_RETURN
         operator = EmrTerminateJobFlowOperator(
             task_id="test_task",
@@ -60,7 +60,7 @@ class TestEmrTerminateJobFlowOperator:
             "Trigger is not a EmrTerminateJobFlowTrigger"
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = EmrTerminateJobFlowOperator(
             task_id="test_task",
             job_flow_id="j-8989898989",

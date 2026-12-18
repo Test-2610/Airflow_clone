@@ -182,14 +182,14 @@ async def _request_real_server(tools: AirflowTools, method: str, params: dict[st
 
 
 class TestTools:
-    def test_an_mcp_toolset_points_to_the_sdks_mcp_servers(self):
+    def test_an_mcp_toolset_points_to_the_sdks_mcp_servers(self) -> None:
         with pytest.raises(
             MCPToolsetNotSupportedError,
             match=re.escape("build_options(mcp_servers=...) and its tools (mcp__<name>__*) to allowed_tools"),
         ):
             AirflowTools(MCPToolset("mcp_default"))
 
-    def test_a_filter_that_rejects_every_tool_serves_an_empty_mcp_server(self):
+    def test_a_filter_that_rejects_every_tool_serves_an_empty_mcp_server(self) -> None:
         tools = AirflowTools(SQLToolset("pg_default").filtered(lambda ctx, tool: False))
 
         options = tools.build_options()
@@ -197,7 +197,7 @@ class TestTools:
         assert tools.allowed_tools == []
         assert options.mcp_servers == {"airflow": tools.server}
 
-    def test_each_toolset_tool_becomes_an_mcp_tool_with_its_schema(self):
+    def test_each_toolset_tool_becomes_an_mcp_tool_with_its_schema(self) -> None:
         tools, handlers = _build_tools(_tool(ToolResult("ok")), SQLToolset("pg_default"))
 
         assert tools.allowed_tools == [
@@ -209,7 +209,7 @@ class TestTools:
         ]
         assert set(handlers) == {"lookup", "list_tables", "get_schema", "query", "check_query"}
 
-    def test_allowed_tools_use_a_custom_server_name(self):
+    def test_allowed_tools_use_a_custom_server_name(self) -> None:
         tools, _ = _build_tools(_tool(ToolResult("ok")), server_name="warehouse")
 
         assert tools.allowed_tools == ["mcp__warehouse__lookup"]
@@ -247,7 +247,7 @@ class TestTools:
             assert sdk_tool.annotations.maxResultSizeChars == 500_000
 
     @pytest.mark.asyncio
-    async def test_a_schema_without_properties_takes_no_arguments(self):
+    async def test_a_schema_without_properties_takes_no_arguments(self) -> None:
         source = AirflowTool(
             name="ping",
             description="Ping.",
@@ -263,7 +263,7 @@ class TestTools:
         assert source.parameters == {"type": "object"}
 
     @pytest.mark.asyncio
-    async def test_the_cli_lists_each_tool_with_its_description_schema_and_result_limit(self):
+    async def test_the_cli_lists_each_tool_with_its_description_schema_and_result_limit(self) -> None:
         schema = {
             "type": "object",
             "properties": {"key": {"type": "string", "description": "The key."}},
@@ -288,7 +288,7 @@ class TestTools:
 
 class TestHandler:
     @pytest.mark.asyncio
-    async def test_the_model_reads_a_toolset_result(self):
+    async def test_the_model_reads_a_toolset_result(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook(records=[(1, "Ada")], last_description=[("id",), ("name",)])
         tools, handlers = _build_tools(ts)
@@ -299,7 +299,7 @@ class TestHandler:
         assert json.loads(payload["content"][0]["text"])["rows"] == [[1, "Ada"]]
 
     @pytest.mark.asyncio
-    async def test_a_correctable_failure_reaches_the_model_as_an_error(self):
+    async def test_a_correctable_failure_reaches_the_model_as_an_error(self) -> None:
         tools, handlers = _build_tools(_tool(ToolResult("Unknown column 'nme'", is_error=True)))
 
         payload = await handlers["lookup"]({"key": "a"})
@@ -308,7 +308,7 @@ class TestHandler:
         assert payload["content"] == [{"type": "text", "text": "Unknown column 'nme'"}]
 
     @pytest.mark.asyncio
-    async def test_a_structured_result_reaches_the_model_as_json(self):
+    async def test_a_structured_result_reaches_the_model_as_json(self) -> None:
         tools, handlers = _build_tools(_tool(ToolResult({"rows": [[1, None]]})))
 
         payload = await handlers["lookup"]({"key": "a"})
@@ -316,7 +316,7 @@ class TestHandler:
         assert json.loads(payload["content"][0]["text"]) == {"rows": [[1, None]]}
 
     @pytest.mark.asyncio
-    async def test_not_driven_by_run_hands_the_failure_to_the_model_with_a_warning(self):
+    async def test_not_driven_by_run_hands_the_failure_to_the_model_with_a_warning(self) -> None:
         tools, handlers = _build_tools(_tool(PermissionError("role cannot read orders")))
 
         with mock.patch(f"{MODULE}.log", autospec=True) as mock_log:
@@ -328,7 +328,7 @@ class TestHandler:
         assert "not driven by AirflowTools.run" in mock_log.warning.call_args.args[0]
 
     @pytest.mark.asyncio
-    async def test_the_toolsets_calls_are_counted_as_claude_agent_sdk(self):
+    async def test_the_toolsets_calls_are_counted_as_claude_agent_sdk(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook()
         tools, handlers = _build_tools(ts)
@@ -369,7 +369,7 @@ class TestHandler:
 
     @pytest.mark.enable_redact
     @pytest.mark.asyncio
-    async def test_a_secret_in_a_plain_string_result_is_masked(self, registered_secret):
+    async def test_a_secret_in_a_plain_string_result_is_masked(self, registered_secret) -> None:
         tools, handlers = _build_tools(_tool(ToolResult(f"key={registered_secret}")))
 
         payload = await handlers["lookup"]({"key": "a"})
@@ -380,7 +380,7 @@ class TestHandler:
 
 class TestRun:
     @pytest.mark.asyncio
-    async def test_run_returns_the_result_message(self):
+    async def test_run_returns_the_result_message(self) -> None:
         tools, handlers = _build_tools(_tool(ToolResult("ok")))
         final = _result_message(result="done")
 
@@ -419,7 +419,7 @@ class TestRun:
             await tools.run(_cli_ends_right_after_the_failure())
 
     @pytest.mark.asyncio
-    async def test_any_other_failure_fails_the_run_at_the_next_message(self):
+    async def test_any_other_failure_fails_the_run_at_the_next_message(self) -> None:
         """
         The handler answers the model within the turn -- ``ran`` has one call, and the model
         did read the masked failure -- but ``run`` still raises at the next message rather
@@ -581,7 +581,7 @@ class TestRun:
             await tools.run(_failure_then_error_result())
 
     @pytest.mark.asyncio
-    async def test_a_tool_that_keeps_failing_fails_the_run_once_its_retries_are_spent(self):
+    async def test_a_tool_that_keeps_failing_fails_the_run_once_its_retries_are_spent(self) -> None:
         step = _scripted(ModelRetry("no such key"), ModelRetry("no such key"), max_retries=1)
         tools, handlers = _build_tools(step)
 
@@ -589,7 +589,7 @@ class TestRun:
             await tools.run(_fake_cli(handlers, [[("step", {})], [("step", {})]]))
 
     @pytest.mark.asyncio
-    async def test_each_run_of_a_reused_instance_starts_with_a_fresh_retry_budget(self):
+    async def test_each_run_of_a_reused_instance_starts_with_a_fresh_retry_budget(self) -> None:
         step = _scripted(ModelRetry("no such key"), ModelRetry("no such key"), max_retries=1)
         tools, handlers = _build_tools(step)
 
@@ -598,7 +598,7 @@ class TestRun:
             assert isinstance(result, ResultMessage)
 
     @pytest.mark.asyncio
-    async def test_failures_in_one_model_turn_count_as_one(self):
+    async def test_failures_in_one_model_turn_count_as_one(self) -> None:
         step = _scripted(ModelRetry("no such key"), ModelRetry("no such key"), max_retries=1)
         tools, handlers = _build_tools(step)
 
@@ -607,7 +607,7 @@ class TestRun:
         assert isinstance(result, ResultMessage)
 
     @pytest.mark.asyncio
-    async def test_failures_in_different_model_turns_count_separately(self):
+    async def test_failures_in_different_model_turns_count_separately(self) -> None:
         step = _scripted(ModelRetry("no such key"), ModelRetry("no such key"), max_retries=1)
         tools, handlers = _build_tools(step)
 
@@ -617,7 +617,7 @@ class TestRun:
             )
 
     @pytest.mark.asyncio
-    async def test_sequential_failures_count_separately_when_the_turn_has_no_message_id(self):
+    async def test_sequential_failures_count_separately_when_the_turn_has_no_message_id(self) -> None:
         step = _scripted(ModelRetry("no such key"), ModelRetry("no such key"), max_retries=1)
         tools, handlers = _build_tools(step)
 
@@ -678,7 +678,7 @@ class TestRun:
         assert tools._run is None
 
     @pytest.mark.asyncio
-    async def test_a_call_after_a_successful_run_has_ended_does_not_run(self):
+    async def test_a_call_after_a_successful_run_has_ended_does_not_run(self) -> None:
         ran: list[dict[str, Any]] = []
         tools, handlers = _build_tools(_tool(ToolResult("ok"), ran))
         await tools.run(_fake_cli(handlers, [[("lookup", {"key": "a"})]]))
@@ -692,7 +692,7 @@ class TestRun:
         assert len(ran) == 1
 
     @pytest.mark.asyncio
-    async def test_a_call_after_a_failed_run_has_ended_does_not_run(self):
+    async def test_a_call_after_a_failed_run_has_ended_does_not_run(self) -> None:
         ran: list[dict[str, Any]] = []
         tools, handlers = _build_tools(_tool(PermissionError("role cannot read orders"), ran))
         with pytest.raises(ToolCallError):
@@ -705,7 +705,7 @@ class TestRun:
         assert len(ran) == 1
 
     @pytest.mark.asyncio
-    async def test_a_new_run_is_not_blocked_by_the_previous_ended_run(self):
+    async def test_a_new_run_is_not_blocked_by_the_previous_ended_run(self) -> None:
         ran: list[dict[str, Any]] = []
         tools, handlers = _build_tools(_tool(ToolResult("ok"), ran))
         await tools.run(_fake_cli(handlers, [[("lookup", {"key": "a"})]]))
@@ -857,7 +857,7 @@ class TestRun:
 
 class TestRealMcpServer:
     @pytest.mark.asyncio
-    async def test_a_tool_result_marked_as_an_error_reaches_the_model_as_isError(self):
+    async def test_a_tool_result_marked_as_an_error_reaches_the_model_as_isError(self) -> None:
         tools = AirflowTools(_tool(ToolResult("not found", is_error=True)))
 
         result = await _call_real_server(tools, "lookup", {"key": "a"})
@@ -866,7 +866,7 @@ class TestRealMcpServer:
         assert "not found" in result["content"][0]["text"]
 
     @pytest.mark.asyncio
-    async def test_a_successful_tool_result_is_not_marked_isError(self):
+    async def test_a_successful_tool_result_is_not_marked_isError(self) -> None:
         tools = AirflowTools(_tool(ToolResult("ok")))
 
         result = await _call_real_server(tools, "lookup", {"key": "a"})
@@ -874,7 +874,7 @@ class TestRealMcpServer:
         assert result["isError"] is False
 
     @pytest.mark.asyncio
-    async def test_the_sdk_returns_an_airflow_tool_failure_to_the_model_instead_of_raising(self):
+    async def test_the_sdk_returns_an_airflow_tool_failure_to_the_model_instead_of_raising(self) -> None:
         tools = AirflowTools(_tool(PermissionError("role cannot read orders")))
 
         result = await _call_real_server(tools, "lookup", {"key": "a"})
@@ -883,7 +883,7 @@ class TestRealMcpServer:
         assert "PermissionError: role cannot read orders" in result["content"][0]["text"]
 
     @pytest.mark.asyncio
-    async def test_the_sdk_catches_an_exception_escaping_the_handler(self):
+    async def test_the_sdk_catches_an_exception_escaping_the_handler(self) -> None:
         tools = AirflowTools(_tool(ToolResult("ok")))
 
         with mock.patch.object(AirflowTool, "call", autospec=True, side_effect=RuntimeError("boom")):
@@ -895,7 +895,7 @@ class TestRealMcpServer:
 
 class TestResultTruncation:
     @pytest.mark.asyncio
-    async def test_a_result_over_the_ceiling_is_cut_to_fit_with_a_notice(self):
+    async def test_a_result_over_the_ceiling_is_cut_to_fit_with_a_notice(self) -> None:
         _, handlers = _build_tools(_tool(ToolResult("x" * 1_200_000)))
 
         payload = await handlers["lookup"]({"key": "a"})
@@ -908,7 +908,7 @@ class TestResultTruncation:
         assert "is_error" not in payload
 
     @pytest.mark.asyncio
-    async def test_a_result_at_the_ceiling_is_returned_as_is(self):
+    async def test_a_result_at_the_ceiling_is_returned_as_is(self) -> None:
         _, handlers = _build_tools(_tool(ToolResult("x" * 500_000)))
 
         payload = await handlers["lookup"]({"key": "a"})
@@ -918,7 +918,7 @@ class TestResultTruncation:
         assert ("Truncated" in text) is False
 
     @pytest.mark.asyncio
-    async def test_a_result_one_over_the_ceiling_is_cut(self):
+    async def test_a_result_one_over_the_ceiling_is_cut(self) -> None:
         _, handlers = _build_tools(_tool(ToolResult("x" * 500_001)))
 
         payload = await handlers["lookup"]({"key": "a"})
@@ -936,7 +936,7 @@ class TestResultTruncation:
             pytest.param("\N{GRINNING FACE}" * 300_000, True, id="under-the-ceiling-in-code-points"),
         ],
     )
-    async def test_the_ceiling_is_measured_in_utf16_units(self, text, is_cut):
+    async def test_the_ceiling_is_measured_in_utf16_units(self, text, is_cut) -> None:
         _, handlers = _build_tools(_tool(ToolResult(text)))
 
         payload = await handlers["lookup"]({"key": "a"})
@@ -946,7 +946,7 @@ class TestResultTruncation:
         assert (len(result.encode("utf-16-le")) // 2 <= 500_000) is True
 
     @pytest.mark.asyncio
-    async def test_a_cut_never_splits_a_surrogate_pair(self):
+    async def test_a_cut_never_splits_a_surrogate_pair(self) -> None:
         # The leading "a" shifts every emoji to an odd UTF-16 offset, so the cut falls between the
         # two halves of a pair unless it is moved back to a code point boundary.
         _, handlers = _build_tools(_tool(ToolResult("a" + "\N{GRINNING FACE}" * 300_000)))
@@ -961,7 +961,7 @@ class TestResultTruncation:
         assert (len(result.encode("utf-16-le")) // 2 <= 500_000) is True
 
     @pytest.mark.asyncio
-    async def test_a_small_result_is_returned_as_is(self):
+    async def test_a_small_result_is_returned_as_is(self) -> None:
         _, handlers = _build_tools(_tool(ToolResult("short")))
 
         payload = await handlers["lookup"]({"key": "a"})
@@ -969,7 +969,7 @@ class TestResultTruncation:
         assert payload == {"content": [{"type": "text", "text": "short"}]}
 
     @pytest.mark.asyncio
-    async def test_a_truncated_error_result_stays_an_error(self):
+    async def test_a_truncated_error_result_stays_an_error(self) -> None:
         _, handlers = _build_tools(_tool(ToolResult("x" * 600_000, is_error=True)))
 
         payload = await handlers["lookup"]({"key": "a"})
@@ -983,7 +983,7 @@ async def _decide_tool_use(tool_name: str, input_data: dict[str, Any], context: 
 
 
 class TestOptions:
-    def test_safe_defaults(self):
+    def test_safe_defaults(self) -> None:
         tools, _ = _build_tools(_tool(ToolResult("ok")))
 
         options = tools.build_options()
@@ -997,14 +997,14 @@ class TestOptions:
         assert options.permission_mode is None
         assert options.max_buffer_size == 16 * 1024 * 1024
 
-    def test_explicit_max_buffer_size_is_kept(self):
+    def test_explicit_max_buffer_size_is_kept(self) -> None:
         tools, _ = _build_tools(_tool(ToolResult("ok")))
 
         options = tools.build_options(max_buffer_size=1024)
 
         assert options.max_buffer_size == 1024
 
-    def test_explicit_kwargs_override_the_defaults(self):
+    def test_explicit_kwargs_override_the_defaults(self) -> None:
         tools, _ = _build_tools(_tool(ToolResult("ok")))
 
         options = tools.build_options(
@@ -1016,7 +1016,7 @@ class TestOptions:
         assert options.setting_sources == ["project"]
         assert options.strict_mcp_config is False
 
-    def test_other_kwargs_pass_through(self):
+    def test_other_kwargs_pass_through(self) -> None:
         tools, _ = _build_tools(_tool(ToolResult("ok")))
 
         options = tools.build_options(model="claude-sonnet-5", max_turns=10)
@@ -1024,7 +1024,7 @@ class TestOptions:
         assert options.model == "claude-sonnet-5"
         assert options.max_turns == 10
 
-    def test_mcp_servers_and_allowed_tools_merge_with_the_callers(self):
+    def test_mcp_servers_and_allowed_tools_merge_with_the_callers(self) -> None:
         tools, _ = _build_tools(_tool(ToolResult("ok")))
         other_server = mock.sentinel.other_server
 
@@ -1033,7 +1033,7 @@ class TestOptions:
         assert options.mcp_servers == {"other": other_server, "airflow": tools.server}
         assert options.allowed_tools == ["other_tool", *tools.allowed_tools]
 
-    def test_a_can_use_tool_callback_keeps_the_airflow_tools_out_of_allowed_tools(self):
+    def test_a_can_use_tool_callback_keeps_the_airflow_tools_out_of_allowed_tools(self) -> None:
         tools, _ = _build_tools(_tool(ToolResult("ok")))
         can_use_tool = mock.create_autospec(_decide_tool_use)
 
@@ -1044,7 +1044,7 @@ class TestOptions:
         assert options.permission_mode == "default"
         assert tools.allowed_tools == ["mcp__airflow__lookup"]
 
-    def test_a_can_use_tool_callback_does_not_override_an_explicit_permission_mode(self):
+    def test_a_can_use_tool_callback_does_not_override_an_explicit_permission_mode(self) -> None:
         tools, _ = _build_tools(_tool(ToolResult("ok")))
 
         options = tools.build_options(
@@ -1053,7 +1053,7 @@ class TestOptions:
 
         assert options.permission_mode == "acceptEdits"
 
-    def test_a_none_can_use_tool_is_the_same_as_not_passing_one(self):
+    def test_a_none_can_use_tool_is_the_same_as_not_passing_one(self) -> None:
         tools, _ = _build_tools(_tool(ToolResult("ok")))
 
         options = tools.build_options(can_use_tool=None)
@@ -1061,7 +1061,7 @@ class TestOptions:
         assert options.allowed_tools == tools.allowed_tools
         assert options.permission_mode is None
 
-    def test_a_colliding_server_name_raises(self):
+    def test_a_colliding_server_name_raises(self) -> None:
         tools, _ = _build_tools(_tool(ToolResult("ok")))
 
         with pytest.raises(ValueError, match="already has a server named 'airflow'"):

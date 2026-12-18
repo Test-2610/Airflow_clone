@@ -30,7 +30,7 @@ class TestCohereHook:
     Test for CohereHook
     """
 
-    def test__get_api_key(self):
+    def test__get_api_key(self) -> None:
         api_key = "test"
         base_url = "http://some_host.com"
         timeout = 150
@@ -49,7 +49,7 @@ class TestCohereHook:
             client.assert_called_once_with(api_key=api_key, timeout=timeout, base_url=base_url)
 
     @patch.object(CohereHook, "get_conn", autospec=True)
-    def test_rerank(self, mock_get_conn):
+    def test_rerank(self, mock_get_conn) -> None:
         response = MagicMock(spec=["model_dump"])
         response.model_dump.return_value = {
             "id": "rerank-id",
@@ -79,7 +79,7 @@ class TestCohereHook:
         assert result == {"id": "rerank-id", "results": [{"index": 1, "relevance_score": 0.9}]}
 
     @patch.object(CohereHook, "get_conn", autospec=True)
-    def test_rerank_uses_default_model_and_omits_unset_limits(self, mock_get_conn):
+    def test_rerank_uses_default_model_and_omits_unset_limits(self, mock_get_conn) -> None:
         response = MagicMock(spec=["model_dump"])
         response.model_dump.return_value = {"results": []}
         mock_get_conn.return_value.rerank.return_value = response

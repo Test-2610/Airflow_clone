@@ -88,7 +88,7 @@ except ImportError:
 class TestBeamHook:
     @mock.patch(BEAM_STRING.format("run_beam_command"))
     @mock.patch("airflow.providers.apache.beam.hooks.beam.subprocess.check_output", return_value=b"2.39.0")
-    def test_start_python_pipeline(self, mock_check_output, mock_runner):
+    def test_start_python_pipeline(self, mock_check_output, mock_runner) -> None:
         hook = BeamHook(runner=DEFAULT_RUNNER)
         process_line_callback = MagicMock()
         is_dataflow_job_id_exist_callback = MagicMock()
@@ -119,7 +119,7 @@ class TestBeamHook:
         )
 
     @mock.patch("airflow.providers.apache.beam.hooks.beam.subprocess.check_output", return_value=b"2.35.0")
-    def test_start_python_pipeline_unsupported_option(self, mock_check_output):
+    def test_start_python_pipeline_unsupported_option(self, mock_check_output) -> None:
         hook = BeamHook(runner=DEFAULT_RUNNER)
 
         with pytest.raises(
@@ -264,7 +264,7 @@ class TestBeamHook:
         wait_for_done.assert_not_called()
 
     @mock.patch(BEAM_STRING.format("run_beam_command"))
-    def test_start_java_pipeline(self, mock_runner):
+    def test_start_java_pipeline(self, mock_runner) -> None:
         hook = BeamHook(runner=DEFAULT_RUNNER)
         process_line_callback = MagicMock()
 
@@ -292,7 +292,7 @@ class TestBeamHook:
         )
 
     @mock.patch(BEAM_STRING.format("run_beam_command"))
-    def test_start_java_pipeline_with_job_class(self, mock_runner):
+    def test_start_java_pipeline_with_job_class(self, mock_runner) -> None:
         hook = BeamHook(runner=DEFAULT_RUNNER)
         process_line_callback = MagicMock()
 
@@ -323,7 +323,7 @@ class TestBeamHook:
 
     @mock.patch(BEAM_STRING.format("shutil.which"))
     @mock.patch(BEAM_STRING.format("run_beam_command"))
-    def test_start_go_pipeline(self, mock_runner, mock_which):
+    def test_start_go_pipeline(self, mock_runner, mock_which) -> None:
         mock_which.return_value = "/some_path/to/go"
         hook = BeamHook(runner=DEFAULT_RUNNER)
         process_line_callback = MagicMock()
@@ -354,7 +354,7 @@ class TestBeamHook:
         )
 
     @mock.patch(BEAM_STRING.format("shutil.which"))
-    def test_start_go_pipeline_without_go_installed_raises(self, mock_which):
+    def test_start_go_pipeline_without_go_installed_raises(self, mock_which) -> None:
         mock_which.return_value = None
         hook = BeamHook(runner=DEFAULT_RUNNER)
 
@@ -369,7 +369,7 @@ class TestBeamHook:
             )
 
     @mock.patch(BEAM_STRING.format("run_beam_command"))
-    def test_start_go_pipeline_with_binary(self, mock_runner):
+    def test_start_go_pipeline_with_binary(self, mock_runner) -> None:
         hook = BeamHook(runner=DEFAULT_RUNNER)
         process_line_callback = MagicMock()
 
@@ -405,7 +405,7 @@ class TestBeamRunner:
     @mock.patch("os.set_blocking")
     @mock.patch("subprocess.Popen")
     @mock.patch("select.select")
-    def test_beam_wait_for_done_logging(self, mock_select, mock_popen, mock_set_blocking, caplog):
+    def test_beam_wait_for_done_logging(self, mock_select, mock_popen, mock_set_blocking, caplog) -> None:
         logger_name = "fake-beam-wait-for-done-logger"
         fake_logger = logging.getLogger(logger_name)
 
@@ -520,7 +520,7 @@ class TestBeamRunner:
 
         check_job_id_by_name_callback.assert_called_once_with()
 
-    def test_process_fd_decodes_invalid_utf8_and_skips_partial_lines_in_callback(self):
+    def test_process_fd_decodes_invalid_utf8_and_skips_partial_lines_in_callback(self) -> None:
         fake_logger = MagicMock(spec=logging.Logger)
         mock_proc = MagicMock(name="FakeProc", spec=subprocess.Popen)
         fake_stdout_fd = MagicMock(name="FakeStdout", spec=io.BufferedReader)
@@ -563,7 +563,7 @@ class TestBeamOptionsToArgs:
             ({"usePublicIps": False}, ["--usePublicIps=false"]),
         ],
     )
-    def test_beam_options_to_args(self, options, expected_args):
+    def test_beam_options_to_args(self, options, expected_args) -> None:
         args = beam_options_to_args(options)
         assert args == expected_args
 
@@ -577,17 +577,17 @@ def mocked_beam_version_async():
 class TestBeamAsyncHook:
     @pytest.mark.asyncio
     @pytest.mark.skipif(APACHE_BEAM_VERSION is None, reason="Apache Beam not installed in current env")
-    async def test_beam_version(self):
+    async def test_beam_version(self) -> None:
         version = await BeamAsyncHook._beam_version(sys.executable)
         assert version == APACHE_BEAM_VERSION
 
     @pytest.mark.asyncio
-    async def test_beam_version_error(self):
+    async def test_beam_version_error(self) -> None:
         with pytest.raises(AirflowException, match="Unable to retrieve Apache Beam version"):
             await BeamAsyncHook._beam_version("python1")
 
     @pytest.mark.asyncio
-    async def test_beam_version_invokes_interpreter_without_shell(self):
+    async def test_beam_version_invokes_interpreter_without_shell(self) -> None:
         fake_proc = AsyncMock()
         fake_proc.communicate = AsyncMock(return_value=(b"2.39.0\n", b""))
         fake_proc.returncode = 0
@@ -605,7 +605,7 @@ class TestBeamAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.apache.beam.hooks.beam.BeamAsyncHook.run_beam_command_async")
-    async def test_start_pipline_async(self, mock_runner):
+    async def test_start_pipline_async(self, mock_runner) -> None:
         expected_cmd = [
             *PIPELINE_COMMAND_PREFIX,
             f"--runner={DEFAULT_RUNNER}",
@@ -656,7 +656,7 @@ class TestBeamAsyncHook:
         )
 
     @pytest.mark.asyncio
-    async def test_start_python_pipeline_unsupported_option(self, mocked_beam_version_async):
+    async def test_start_python_pipeline_unsupported_option(self, mocked_beam_version_async) -> None:
         mocked_beam_version_async.return_value = "2.35.0"
         hook = BeamAsyncHook(runner=DEFAULT_RUNNER)
 
@@ -804,7 +804,7 @@ class TestBeamAsyncHook:
         ],
     )
     @mock.patch("airflow.providers.apache.beam.hooks.beam.BeamAsyncHook.start_pipeline_async")
-    async def test_start_java_pipeline_async(self, mock_start_pipeline, job_class, command_prefix):
+    async def test_start_java_pipeline_async(self, mock_start_pipeline, job_class, command_prefix) -> None:
         variables = copy.deepcopy(BEAM_VARIABLES_JAVA)
         hook = BeamAsyncHook(runner=DEFAULT_RUNNER)
         await hook.start_java_pipeline_async(variables=variables, jar=JAR_FILE, job_class=job_class)
@@ -816,7 +816,7 @@ class TestBeamAsyncHook:
         )
 
     @pytest.mark.asyncio
-    async def test_run_beam_command_async_uses_exec_with_argv(self):
+    async def test_run_beam_command_async_uses_exec_with_argv(self) -> None:
         hook = BeamAsyncHook(runner=DEFAULT_RUNNER)
         fake_proc = AsyncMock()
         fake_proc.stdout.readline = AsyncMock(return_value=b"")

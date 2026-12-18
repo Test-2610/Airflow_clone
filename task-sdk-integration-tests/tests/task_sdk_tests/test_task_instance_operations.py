@@ -29,7 +29,7 @@ from airflow.sdk.timezone import utcnow
 from task_sdk_tests import console
 
 
-def test_ti_get_previous_successful_dagrun(sdk_client, task_instance_id):
+def test_ti_get_previous_successful_dagrun(sdk_client, task_instance_id) -> None:
     """Test getting previous successful DAG run for a task instance."""
     console.print("[yellow]Getting previous successful DAG run...")
 
@@ -47,7 +47,7 @@ def test_ti_get_previous_successful_dagrun(sdk_client, task_instance_id):
     console.print("[green]✅ Previous DAG run test passed!")
 
 
-def test_ti_validate_inlets_and_outlets(sdk_client, task_instance_id):
+def test_ti_validate_inlets_and_outlets(sdk_client, task_instance_id) -> None:
     """Test validating inlets and outlets for inactive assets."""
     console.print("[yellow]Validating inlets and outlets...")
 
@@ -64,7 +64,7 @@ def test_ti_validate_inlets_and_outlets(sdk_client, task_instance_id):
     console.print("[green]✅ Validate inlets/outlets test passed!")
 
 
-def test_ti_get_count(sdk_client, dag_info):
+def test_ti_get_count(sdk_client, dag_info) -> None:
     """Test getting count of task instances for a DAG."""
     console.print("[yellow]Getting task instance count...")
 
@@ -80,7 +80,7 @@ def test_ti_get_count(sdk_client, dag_info):
     console.print("[green]✅ Task instance count test passed!")
 
 
-def test_ti_get_task_states(sdk_client, dag_info):
+def test_ti_get_task_states(sdk_client, dag_info) -> None:
     """Test getting task states for a DAG run."""
     console.print("[yellow]Getting task states...")
 
@@ -100,7 +100,7 @@ def test_ti_get_task_states(sdk_client, dag_info):
     console.print("[green]✅ Task states test passed!")
 
 
-def test_ti_set_rtif(sdk_client, task_instance_id):
+def test_ti_set_rtif(sdk_client, task_instance_id) -> None:
     """
     Test setting Rendered Task Instance Fields (RTIF).
     """
@@ -124,7 +124,7 @@ def test_ti_set_rtif(sdk_client, task_instance_id):
     console.print("[green]✅ RTIF test passed!")
 
 
-def test_ti_heartbeat(sdk_client, task_instance_id, core_api_headers, dag_info, monkeypatch):
+def test_ti_heartbeat(sdk_client, task_instance_id, core_api_headers, dag_info, monkeypatch) -> None:
     """
     Test sending heartbeat for a running task instance.
 
@@ -172,7 +172,7 @@ def test_ti_heartbeat(sdk_client, task_instance_id, core_api_headers, dag_info, 
     console.print("[green]✅ Heartbeat test passed!")
 
 
-def test_ti_state_transitions(sdk_client, task_instance_id):
+def test_ti_state_transitions(sdk_client, task_instance_id) -> None:
     """
     Test task instance state transition to terminal state.
     """

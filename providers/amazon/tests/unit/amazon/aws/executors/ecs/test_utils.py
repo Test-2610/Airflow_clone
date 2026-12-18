@@ -41,7 +41,7 @@ from airflow.utils.state import State
 class TestEcsQueuedTask:
     """Test EcsQueuedTask dataclass."""
 
-    def test_ecs_queued_task_creation(self):
+    def test_ecs_queued_task_creation(self) -> None:
         """Test EcsQueuedTask object creation."""
         key = TaskInstanceKey(dag_id="test_dag", task_id="test_task", run_id="test_run", try_number=1)
         command = ["echo", "hello"]
@@ -70,7 +70,7 @@ class TestEcsQueuedTask:
 class TestEcsTaskInfo:
     """Test EcsTaskInfo dataclass."""
 
-    def test_ecs_task_info_creation(self):
+    def test_ecs_task_info_creation(self) -> None:
         """Test EcsTaskInfo object creation."""
         cmd = ["echo", "hello"]
         queue = "default"
@@ -86,7 +86,7 @@ class TestEcsTaskInfo:
 class TestRunTaskKwargsConfigKeys:
     """Test RunTaskKwargsConfigKeys class."""
 
-    def test_config_keys_values(self):
+    def test_config_keys_values(self) -> None:
         """Test that config keys have correct values."""
         assert RunTaskKwargsConfigKeys.ASSIGN_PUBLIC_IP == "assign_public_ip"
         assert RunTaskKwargsConfigKeys.CAPACITY_PROVIDER_STRATEGY == "capacity_provider_strategy"
@@ -102,7 +102,7 @@ class TestRunTaskKwargsConfigKeys:
 class TestAllEcsConfigKeys:
     """Test AllEcsConfigKeys class."""
 
-    def test_all_config_keys_values(self):
+    def test_all_config_keys_values(self) -> None:
         """Test that all config keys have correct values."""
         # Test inherited keys
         assert AllEcsConfigKeys.ASSIGN_PUBLIC_IP == "assign_public_ip"
@@ -119,7 +119,7 @@ class TestAllEcsConfigKeys:
 class TestEcsExecutorException:
     """Test EcsExecutorException class."""
 
-    def test_ecs_executor_exception_creation(self):
+    def test_ecs_executor_exception_creation(self) -> None:
         """Test EcsExecutorException creation."""
         exception = EcsExecutorException("Test error message")
         assert str(exception) == "Test error message"
@@ -129,7 +129,7 @@ class TestEcsExecutorException:
 class TestEcsExecutorTask:
     """Test EcsExecutorTask class."""
 
-    def test_ecs_executor_task_creation(self):
+    def test_ecs_executor_task_creation(self) -> None:
         """Test EcsExecutorTask object creation."""
         task_arn = "arn:aws:ecs:us-east-1:123456789012:task/test-task"
         last_status = "RUNNING"
@@ -157,7 +157,7 @@ class TestEcsExecutorTask:
         assert task.stopped_reason == stopped_reason
         assert task.external_executor_id == external_executor_id
 
-    def test_get_task_state_running(self):
+    def test_get_task_state_running(self) -> None:
         """Test get_task_state returns RUNNING when last_status is RUNNING."""
         task = EcsExecutorTask(
             task_arn="arn:aws:ecs:us-east-1:123456789012:task/test-task",
@@ -167,7 +167,7 @@ class TestEcsExecutorTask:
         )
         assert task.get_task_state() == State.RUNNING
 
-    def test_get_task_state_queued(self):
+    def test_get_task_state_queued(self) -> None:
         """Test get_task_state returns QUEUED when desired_status is RUNNING but last_status is not RUNNING."""
         task = EcsExecutorTask(
             task_arn="arn:aws:ecs:us-east-1:123456789012:task/test-task",
@@ -177,7 +177,7 @@ class TestEcsExecutorTask:
         )
         assert task.get_task_state() == State.QUEUED
 
-    def test_get_task_state_removed_timeout(self):
+    def test_get_task_state_removed_timeout(self) -> None:
         """Test get_task_state returns REMOVED when task timed out."""
         task = EcsExecutorTask(
             task_arn="arn:aws:ecs:us-east-1:123456789012:task/test-task",
@@ -188,7 +188,7 @@ class TestEcsExecutorTask:
         )
         assert task.get_task_state() == State.REMOVED
 
-    def test_get_task_state_running_not_finished(self):
+    def test_get_task_state_running_not_finished(self) -> None:
         """Test get_task_state returns RUNNING when task is not finished."""
         task = EcsExecutorTask(
             task_arn="arn:aws:ecs:us-east-1:123456789012:task/test-task",
@@ -198,7 +198,7 @@ class TestEcsExecutorTask:
         )
         assert task.get_task_state() == State.RUNNING
 
-    def test_get_task_state_success(self):
+    def test_get_task_state_success(self) -> None:
         """Test get_task_state returns SUCCESS when all containers succeeded."""
         task = EcsExecutorTask(
             task_arn="arn:aws:ecs:us-east-1:123456789012:task/test-task",
@@ -212,7 +212,7 @@ class TestEcsExecutorTask:
         )
         assert task.get_task_state() == State.SUCCESS
 
-    def test_get_task_state_failed(self):
+    def test_get_task_state_failed(self) -> None:
         """Test get_task_state returns FAILED when at least one container failed."""
         task = EcsExecutorTask(
             task_arn="arn:aws:ecs:us-east-1:123456789012:task/test-task",
@@ -226,7 +226,7 @@ class TestEcsExecutorTask:
         )
         assert task.get_task_state() == State.FAILED
 
-    def test_repr(self):
+    def test_repr(self) -> None:
         """Test __repr__ method."""
         task = EcsExecutorTask(
             task_arn="arn:aws:ecs:us-east-1:123456789012:task/test-task",
@@ -258,7 +258,7 @@ class TestEcsTaskCollection:
         self.queue = "default"
         self.exec_config = {"key": "value"}
 
-    def test_init(self):
+    def test_init(self) -> None:
         """Test EcsTaskCollection initialization."""
         collection = EcsTaskCollection()
         assert collection.key_to_arn == {}
@@ -267,7 +267,7 @@ class TestEcsTaskCollection:
         assert collection.key_to_failure_counts == {}
         assert collection.key_to_task_info == {}
 
-    def test_add_task(self):
+    def test_add_task(self) -> None:
         """Test adding a task to the collection."""
         self.collection.add_task(
             task=self.task,
@@ -286,7 +286,7 @@ class TestEcsTaskCollection:
         assert self.collection.key_to_task_info[self.task_key].queue == self.queue
         assert self.collection.key_to_task_info[self.task_key].config == self.exec_config
 
-    def test_update_task(self):
+    def test_update_task(self) -> None:
         """Test updating a task in the collection."""
         self.collection.add_task(
             task=self.task,
@@ -308,7 +308,7 @@ class TestEcsTaskCollection:
         assert self.collection.tasks[self.task_arn].last_status == "STOPPED"
         assert self.collection.tasks[self.task_arn].desired_status == "STOPPED"
 
-    def test_task_by_key(self):
+    def test_task_by_key(self) -> None:
         """Test getting a task by Airflow task key."""
         self.collection.add_task(
             task=self.task,
@@ -322,7 +322,7 @@ class TestEcsTaskCollection:
         retrieved_task = self.collection.task_by_key(self.task_key)
         assert retrieved_task == self.task
 
-    def test_task_by_arn(self):
+    def test_task_by_arn(self) -> None:
         """Test getting a task by ARN."""
         self.collection.add_task(
             task=self.task,
@@ -336,7 +336,7 @@ class TestEcsTaskCollection:
         retrieved_task = self.collection.task_by_arn(self.task_arn)
         assert retrieved_task == self.task
 
-    def test_pop_by_key(self):
+    def test_pop_by_key(self) -> None:
         """Test removing a task by Airflow task key."""
         self.collection.add_task(
             task=self.task,
@@ -355,7 +355,7 @@ class TestEcsTaskCollection:
         assert self.task_key not in self.collection.key_to_task_info
         assert self.task_key not in self.collection.key_to_failure_counts
 
-    def test_get_all_arns(self):
+    def test_get_all_arns(self) -> None:
         """Test getting all ARNs from collection."""
         self.collection.add_task(
             task=self.task,
@@ -369,7 +369,7 @@ class TestEcsTaskCollection:
         arns = self.collection.get_all_arns()
         assert arns == [self.task_arn]
 
-    def test_get_all_task_keys(self):
+    def test_get_all_task_keys(self) -> None:
         """Test getting all task keys from collection."""
         self.collection.add_task(
             task=self.task,
@@ -383,7 +383,7 @@ class TestEcsTaskCollection:
         keys = self.collection.get_all_task_keys()
         assert keys == [self.task_key]
 
-    def test_failure_count_by_key(self):
+    def test_failure_count_by_key(self) -> None:
         """Test getting failure count by task key."""
         self.collection.add_task(
             task=self.task,
@@ -397,7 +397,7 @@ class TestEcsTaskCollection:
         failure_count = self.collection.failure_count_by_key(self.task_key)
         assert failure_count == 3
 
-    def test_increment_failure_count(self):
+    def test_increment_failure_count(self) -> None:
         """Test incrementing failure count."""
         self.collection.add_task(
             task=self.task,
@@ -411,7 +411,7 @@ class TestEcsTaskCollection:
         self.collection.increment_failure_count(self.task_key)
         assert self.collection.key_to_failure_counts[self.task_key] == 2
 
-    def test_info_by_key(self):
+    def test_info_by_key(self) -> None:
         """Test getting task info by task key."""
         self.collection.add_task(
             task=self.task,
@@ -427,7 +427,7 @@ class TestEcsTaskCollection:
         assert task_info.queue == self.queue
         assert task_info.config == self.exec_config
 
-    def test_getitem(self):
+    def test_getitem(self) -> None:
         """Test __getitem__ method."""
         self.collection.add_task(
             task=self.task,
@@ -441,7 +441,7 @@ class TestEcsTaskCollection:
         retrieved_task = self.collection[self.task_arn]
         assert retrieved_task == self.task
 
-    def test_len(self):
+    def test_len(self) -> None:
         """Test __len__ method."""
         assert len(self.collection) == 0
 
@@ -460,35 +460,35 @@ class TestEcsTaskCollection:
 class TestRecursiveFlattenDict:
     """Test _recursive_flatten_dict function."""
 
-    def test_flat_dict(self):
+    def test_flat_dict(self) -> None:
         """Test flattening a flat dictionary."""
         input_dict = {"a": "value1", "b": "value2"}
         expected = {"a": "value1", "b": "value2"}
         assert _recursive_flatten_dict(input_dict) == expected
 
-    def test_nested_dict(self):
+    def test_nested_dict(self) -> None:
         """Test flattening a nested dictionary."""
         input_dict = {"a": "value1", "b": {"c": "value2", "d": "value3"}}
         expected = {"a": "value1", "c": "value2", "d": "value3"}
         assert _recursive_flatten_dict(input_dict) == expected
 
-    def test_deeply_nested_dict(self):
+    def test_deeply_nested_dict(self) -> None:
         """Test flattening a deeply nested dictionary."""
         input_dict = {"a": {"b": {"c": {"d": "value"}}}}
         expected = {"d": "value"}
         assert _recursive_flatten_dict(input_dict) == expected
 
-    def test_mixed_dict(self):
+    def test_mixed_dict(self) -> None:
         """Test flattening a dictionary with mixed nested and flat values."""
         input_dict = {"a": "value1", "b": {"c": "value2"}, "d": "value3"}
         expected = {"a": "value1", "c": "value2", "d": "value3"}
         assert _recursive_flatten_dict(input_dict) == expected
 
-    def test_empty_dict(self):
+    def test_empty_dict(self) -> None:
         """Test flattening an empty dictionary."""
         assert _recursive_flatten_dict({}) == {}
 
-    def test_dict_with_empty_nested_dict(self):
+    def test_dict_with_empty_nested_dict(self) -> None:
         """Test flattening a dictionary with empty nested dictionaries."""
         input_dict = {"a": "value1", "b": {}}
         expected = {"a": "value1"}
@@ -498,27 +498,27 @@ class TestRecursiveFlattenDict:
 class TestParseAssignPublicIp:
     """Test parse_assign_public_ip function."""
 
-    def test_parse_assign_public_ip_true_fargate(self):
+    def test_parse_assign_public_ip_true_fargate(self) -> None:
         """Test parsing assign_public_ip=True for Fargate launch type."""
         result = parse_assign_public_ip("True", is_launch_type_ec2=False)
         assert result == "ENABLED"
 
-    def test_parse_assign_public_ip_false_fargate(self):
+    def test_parse_assign_public_ip_false_fargate(self) -> None:
         """Test parsing assign_public_ip=False for Fargate launch type."""
         result = parse_assign_public_ip("False", is_launch_type_ec2=False)
         assert result == "DISABLED"
 
-    def test_parse_assign_public_ip_true_ec2(self):
+    def test_parse_assign_public_ip_true_ec2(self) -> None:
         """Test parsing assign_public_ip=True for EC2 launch type."""
         result = parse_assign_public_ip("True", is_launch_type_ec2=True)
         assert result is None
 
-    def test_parse_assign_public_ip_false_ec2(self):
+    def test_parse_assign_public_ip_false_ec2(self) -> None:
         """Test parsing assign_public_ip=False for EC2 launch type."""
         result = parse_assign_public_ip("False", is_launch_type_ec2=True)
         assert result is None
 
-    def test_parse_assign_public_ip_default_fargate(self):
+    def test_parse_assign_public_ip_default_fargate(self) -> None:
         """Test parsing assign_public_ip with default for Fargate launch type."""
         result = parse_assign_public_ip("False", is_launch_type_ec2=False)
         assert result == "DISABLED"
@@ -527,48 +527,48 @@ class TestParseAssignPublicIp:
 class TestCamelizeDictKeys:
     """Test camelize_dict_keys function."""
 
-    def test_camelize_flat_dict(self):
+    def test_camelize_flat_dict(self) -> None:
         """Test camelizing keys in a flat dictionary."""
         input_dict = {"test_key": "value", "another_key": "value2"}
         expected = {"testKey": "value", "anotherKey": "value2"}
         assert camelize_dict_keys(input_dict) == expected
 
-    def test_camelize_nested_dict(self):
+    def test_camelize_nested_dict(self) -> None:
         """Test camelizing keys in a nested dictionary."""
         input_dict = {"test_key": {"nested_key": "value"}}
         expected = {"testKey": {"nestedKey": "value"}}
         assert camelize_dict_keys(input_dict) == expected
 
-    def test_camelize_dict_with_tags(self):
+    def test_camelize_dict_with_tags(self) -> None:
         """Test that tags key is not camelized."""
         input_dict = {"test_key": "value", "tags": {"custom_key": "custom_value"}}
         expected = {"testKey": "value", "tags": {"custom_key": "custom_value"}}
         assert camelize_dict_keys(input_dict) == expected
 
-    def test_camelize_dict_with_tags_uppercase(self):
+    def test_camelize_dict_with_tags_uppercase(self) -> None:
         """Test that TAGS key (uppercase) gets camelized to tAGS."""
         input_dict = {"test_key": "value", "TAGS": {"custom_key": "custom_value"}}
         expected = {"testKey": "value", "tAGS": {"custom_key": "custom_value"}}
         assert camelize_dict_keys(input_dict) == expected
 
-    def test_camelize_dict_with_mixed_case_tags(self):
+    def test_camelize_dict_with_mixed_case_tags(self) -> None:
         """Test that mixed case 'Tags' key gets camelized to tags."""
         input_dict = {"test_key": "value", "Tags": {"custom_key": "custom_value"}}
         expected = {"testKey": "value", "tags": {"custom_key": "custom_value"}}
         assert camelize_dict_keys(input_dict) == expected
 
-    def test_camelize_empty_dict(self):
+    def test_camelize_empty_dict(self) -> None:
         """Test camelizing an empty dictionary."""
         assert camelize_dict_keys({}) == {}
 
-    def test_camelize_dict_with_non_dict_values(self):
+    def test_camelize_dict_with_non_dict_values(self) -> None:
         """Test camelizing dictionary with non-dict values."""
         input_dict = {"test_key": ["list", "values"], "another_key": 123}
         expected = {"testKey": ["list", "values"], "anotherKey": 123}
         assert camelize_dict_keys(input_dict) == expected
 
     @mock.patch("airflow.providers.amazon.aws.executors.ecs.utils.camelize")
-    def test_camelize_dict_keys_with_mock(self, mock_camelize):
+    def test_camelize_dict_keys_with_mock(self, mock_camelize) -> None:
         """Test camelize_dict_keys with mocked camelize function."""
         mock_camelize.side_effect = lambda x, uppercase_first_letter=False: f"camelized_{x}"
 

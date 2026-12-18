@@ -30,7 +30,7 @@ from airflow.providers.amazon.aws.utils.mixins import (
 from tests_common.test_utils.version_compat import AIRFLOW_V_3_2_PLUS
 
 
-def test_aws_template_fields():
+def test_aws_template_fields() -> None:
     result = aws_template_fields()
     assert result == ("aws_conn_id", "region_name", "verify")
     assert aws_template_fields() is result, "aws_template_fields expect to return cached result"
@@ -44,7 +44,7 @@ def test_aws_template_fields():
     )
 
 
-def test_aws_template_fields_incorrect_types():
+def test_aws_template_fields_incorrect_types() -> None:
     with pytest.raises(TypeError, match="Expected that all provided arguments are strings"):
         aws_template_fields(1, None, "test")
 
@@ -55,10 +55,10 @@ class FakeBotocoreConfigOperator(AwsBaseOperator[S3Hook]):
 
 class TestNormalizeBotocoreConfig:
     @pytest.mark.parametrize("value", [None, {}, {"read_timeout": 120, "retries": {"max_attempts": 5}}])
-    def test_keeps_mapping_and_none_as_given(self, value):
+    def test_keeps_mapping_and_none_as_given(self, value) -> None:
         assert normalize_botocore_config(value) is value
 
-    def test_reduces_config_object_to_the_options_it_was_given(self):
+    def test_reduces_config_object_to_the_options_it_was_given(self) -> None:
         config = Config(read_timeout=120, retries={"max_attempts": 5}, region_name="eu-west-1")
 
         assert normalize_botocore_config(config) == {
@@ -67,21 +67,21 @@ class TestNormalizeBotocoreConfig:
             "region_name": "eu-west-1",
         }
 
-    def test_reduces_config_object_resolved_by_from_constructor(self):
+    def test_reduces_config_object_resolved_by_from_constructor(self) -> None:
         params = AwsHookParams.from_constructor(
             "aws_default", None, None, Config(read_timeout=120), additional_params={}
         )
 
         assert params.botocore_config == {"read_timeout": 120}
 
-    def test_keeps_config_object_when_botocore_withholds_the_given_options(self, monkeypatch):
+    def test_keeps_config_object_when_botocore_withholds_the_given_options(self, monkeypatch) -> None:
         config = Config(read_timeout=120)
         monkeypatch.delattr(type(config), "_user_provided_options", raising=False)
         monkeypatch.delattr(config, "_user_provided_options", raising=False)
 
         assert normalize_botocore_config(config) is config
 
-    def test_operator_resolves_config_object_to_a_mapping(self):
+    def test_operator_resolves_config_object_to_a_mapping(self) -> None:
         op = FakeBotocoreConfigOperator(task_id="fake", botocore_config=Config(read_timeout=120))
 
         assert op.botocore_config == {"read_timeout": 120}
@@ -89,7 +89,7 @@ class TestNormalizeBotocoreConfig:
     @pytest.mark.skipif(
         not AIRFLOW_V_3_2_PLUS, reason="Trigger arguments go through airflow.sdk.serde from Airflow 3.2.0"
     )
-    def test_operator_settings_can_cross_the_trigger_boundary(self):
+    def test_operator_settings_can_cross_the_trigger_boundary(self) -> None:
         """A ``Config`` cannot cross serde, so the deferred half of the task never receives one."""
         from airflow.sdk.serde import serialize
 

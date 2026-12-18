@@ -19,7 +19,7 @@ from __future__ import annotations
 from fastapi.routing import APIRoute
 
 
-def test_health_router_avoids_empty_root_path():
+def test_health_router_avoids_empty_root_path() -> None:
     """Regression guard for https://github.com/apache/airflow/issues/68562 (FastAPI >=0.137).
 
     The break is specific: a root route registered with an empty path (``@router.get("")``) *and*

@@ -33,7 +33,7 @@ from airflow.providers.fab.auth_manager.api_fastapi.datamodels.users import (
 
 
 class TestUserModels:
-    def test_userbody_accepts_role_dicts_and_Roles_and_secretstr(self):
+    def test_userbody_accepts_role_dicts_and_Roles_and_secretstr(self) -> None:
         data = {
             "username": "alice",
             "email": "alice@example.com",
@@ -55,7 +55,7 @@ class TestUserModels:
         payload = json.loads(dumped_json)
         assert payload["password"] == "**********"
 
-    def test_userbody_roles_default_none_when_omitted(self):
+    def test_userbody_roles_default_none_when_omitted(self) -> None:
         body = UserBody.model_validate(
             {
                 "username": "bob",
@@ -76,7 +76,7 @@ class TestUserModels:
             {"last_name": ""},  # min_length=1
         ],
     )
-    def test_userbody_min_length_enforced(self, patch):
+    def test_userbody_min_length_enforced(self, patch) -> None:
         base = {
             "username": "ok",
             "email": "ok@example.com",
@@ -88,7 +88,7 @@ class TestUserModels:
         with pytest.raises(ValidationError):
             UserBody.model_validate(base)
 
-    def test_userbody_password_is_required(self):
+    def test_userbody_password_is_required(self) -> None:
         with pytest.raises(ValidationError):
             UserBody.model_validate(
                 {
@@ -99,7 +99,7 @@ class TestUserModels:
                 }
             )
 
-    def test_userresponse_accepts_naive_datetimes(self):
+    def test_userresponse_accepts_naive_datetimes(self) -> None:
         naive_created = datetime(2025, 1, 2, 3, 4, 5)
         resp = UserResponse.model_validate(
             {
@@ -114,7 +114,7 @@ class TestUserModels:
         assert resp.created_on.tzinfo is None
         assert resp.created_on == naive_created
 
-    def test_userresponse_accepts_aware_datetimes(self):
+    def test_userresponse_accepts_aware_datetimes(self) -> None:
         aware = datetime(2024, 12, 1, 9, 30, tzinfo=timezone(timedelta(hours=9)))
         resp = UserResponse.model_validate(
             {
@@ -127,7 +127,7 @@ class TestUserModels:
         )
         assert resp.changed_on == aware
 
-    def test_userresponse_model_validate_from_simple_namespace(self):
+    def test_userresponse_model_validate_from_simple_namespace(self) -> None:
         obj = types.SimpleNamespace(
             username="eve",
             email="eve@example.com",
@@ -144,7 +144,7 @@ class TestUserModels:
         assert resp.active is True
         assert resp.login_count == 10
 
-    def test_userpatchbody_all_fields_optional(self):
+    def test_userpatchbody_all_fields_optional(self) -> None:
         """UserPatchBody should accept an empty payload (all fields optional)."""
         body = UserPatchBody.model_validate({})
         assert body.username is None
@@ -154,20 +154,20 @@ class TestUserModels:
         assert body.roles is None
         assert body.password is None
 
-    def test_userpatchbody_partial_update(self):
+    def test_userpatchbody_partial_update(self) -> None:
         """UserPatchBody should accept partial updates."""
         body = UserPatchBody.model_validate({"last_name": "Updated"})
         assert body.last_name == "Updated"
         assert body.username is None
         assert body.email is None
 
-    def test_userpatchbody_password_coerces_to_secretstr(self):
+    def test_userpatchbody_password_coerces_to_secretstr(self) -> None:
         """Password field should coerce to SecretStr when provided."""
         body = UserPatchBody.model_validate({"password": "newpass"})
         assert isinstance(body.password, SecretStr)
         assert body.password.get_secret_value() == "newpass"
 
-    def test_userpatchbody_roles_accepts_dicts_and_role_objects(self):
+    def test_userpatchbody_roles_accepts_dicts_and_role_objects(self) -> None:
         """Roles field should accept both dicts and Role objects."""
         body = UserPatchBody.model_validate({"roles": [{"name": "Admin"}, Role(name="User")]})
         assert body.roles is not None
@@ -182,12 +182,12 @@ class TestUserModels:
             ("last_name", ""),
         ],
     )
-    def test_userpatchbody_min_length_enforced(self, field, value):
+    def test_userpatchbody_min_length_enforced(self, field, value) -> None:
         """Non-null string fields should enforce min_length=1."""
         with pytest.raises(ValidationError):
             UserPatchBody.model_validate({field: value})
 
-    def test_usercollectionresponse_structure(self):
+    def test_usercollectionresponse_structure(self) -> None:
         """UserCollectionResponse should contain users list and total_entries."""
         resp = UserCollectionResponse.model_validate(
             {
@@ -206,7 +206,7 @@ class TestUserModels:
         assert len(resp.users) == 1
         assert resp.users[0].username == "alice"
 
-    def test_usercollectionresponse_empty_users(self):
+    def test_usercollectionresponse_empty_users(self) -> None:
         """UserCollectionResponse should handle empty users list."""
         resp = UserCollectionResponse.model_validate(
             {
@@ -217,7 +217,7 @@ class TestUserModels:
         assert resp.total_entries == 0
         assert resp.users == []
 
-    def test_usercollectionresponse_multiple_users(self):
+    def test_usercollectionresponse_multiple_users(self) -> None:
         """UserCollectionResponse should handle multiple users."""
         resp = UserCollectionResponse.model_validate(
             {

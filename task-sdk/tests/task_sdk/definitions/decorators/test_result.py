@@ -26,7 +26,7 @@ from airflow.sdk import DAG, result, task, task_group
 from airflow.sdk.definitions._internal.loop import create_loop
 
 
-def test_result_error_if_not_task():
+def test_result_error_if_not_task() -> None:
     with pytest.raises(
         TypeError,
         match=re.escape("@result must be used on top of a @task-decorated function"),
@@ -37,7 +37,7 @@ def test_result_error_if_not_task():
             pass
 
 
-def test_result_marks_returns_dag_result():
+def test_result_marks_returns_dag_result() -> None:
     @result
     @task
     def foo():
@@ -47,7 +47,7 @@ def test_result_marks_returns_dag_result():
     assert t.operator.returns_dag_result is True
 
 
-def test_retain_returns_dag_result_when_other_attrs_are_overridden():
+def test_retain_returns_dag_result_when_other_attrs_are_overridden() -> None:
     @result
     @task
     def foo():

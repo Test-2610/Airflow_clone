@@ -85,14 +85,14 @@ class TestDayOfWeekSensor:
     @pytest.mark.parametrize(
         "week_day", TEST_CASE_WEEKDAY_SENSOR_TRUE.values(), ids=TEST_CASE_WEEKDAY_SENSOR_TRUE.keys()
     )
-    def test_weekday_sensor_true(self, week_day):
+    def test_weekday_sensor_true(self, week_day) -> None:
         op = DayOfWeekSensor(
             task_id="weekday_sensor_check_true", week_day=week_day, use_task_logical_date=True, dag=self.dag
         )
         op.execute({"logical_date": WEEKDAY_DATE})
         assert op.week_day == week_day
 
-    def test_weekday_sensor_false(self):
+    def test_weekday_sensor_false(self) -> None:
         op = DayOfWeekSensor(
             task_id="weekday_sensor_check_false",
             poke_interval=1,
@@ -104,7 +104,7 @@ class TestDayOfWeekSensor:
         with pytest.raises(AirflowSensorTimeout):
             op.execute({"logical_date": WEEKDAY_DATE})
 
-    def test_invalid_weekday_number(self):
+    def test_invalid_weekday_number(self) -> None:
         invalid_week_day = "Thsday"
         with pytest.raises(AttributeError, match=f'Invalid Week Day passed: "{invalid_week_day}"'):
             DayOfWeekSensor(
@@ -114,7 +114,7 @@ class TestDayOfWeekSensor:
                 dag=self.dag,
             )
 
-    def test_weekday_sensor_with_invalid_type(self):
+    def test_weekday_sensor_with_invalid_type(self) -> None:
         invalid_week_day = 5
         with pytest.raises(
             TypeError,
@@ -129,7 +129,7 @@ class TestDayOfWeekSensor:
                 dag=self.dag,
             )
 
-    def test_weekday_sensor_timeout_with_set(self):
+    def test_weekday_sensor_timeout_with_set(self) -> None:
         op = DayOfWeekSensor(
             task_id="weekday_sensor_check_false",
             poke_interval=1,
@@ -142,7 +142,7 @@ class TestDayOfWeekSensor:
             op.execute({"logical_date": WEEKDAY_DATE})
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Skip on Airflow < 3.0")
-    def test_weekday_sensor_should_use_run_after_when_logical_date_is_not_provided(self, dag_maker):
+    def test_weekday_sensor_should_use_run_after_when_logical_date_is_not_provided(self, dag_maker) -> None:
         with dag_maker(
             "test_weekday_sensor",
             schedule=None,

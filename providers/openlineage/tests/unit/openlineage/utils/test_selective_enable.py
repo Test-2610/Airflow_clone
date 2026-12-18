@@ -45,29 +45,29 @@ class TestOpenLineageSelectiveEnable:
         with DAG(dag_id="test_selective_enable_dag", schedule=None, start_date=now()) as self.dag:
             self.task = EmptyOperator(task_id="test_selective_enable")
 
-    def test_enable_lineage_task_level(self):
+    def test_enable_lineage_task_level(self) -> None:
         assert ENABLE_OL_PARAM_NAME not in self.task.params
         enable_lineage(self.task)
         assert ENABLE_OL_PARAM.value == self.task.params[ENABLE_OL_PARAM_NAME]
 
-    def test_disable_lineage_task_level(self):
+    def test_disable_lineage_task_level(self) -> None:
         assert ENABLE_OL_PARAM_NAME not in self.task.params
         disable_lineage(self.task)
         assert DISABLE_OL_PARAM.value == self.task.params[ENABLE_OL_PARAM_NAME]
 
-    def test_enable_lineage_dag_level(self):
+    def test_enable_lineage_dag_level(self) -> None:
         assert ENABLE_OL_PARAM_NAME not in self.dag.params
         enable_lineage(self.dag)
         assert ENABLE_OL_PARAM.value == self.dag.params[ENABLE_OL_PARAM_NAME]
         # check if param propagates to the task
         assert ENABLE_OL_PARAM.value == self.task.params[ENABLE_OL_PARAM_NAME]
 
-    def test_enable_lineage_decorated_dag(self):
+    def test_enable_lineage_decorated_dag(self) -> None:
         enable_lineage(self.decorated_dag)
         assert ENABLE_OL_PARAM.value == self.decorated_dag.params[ENABLE_OL_PARAM_NAME]
         # check if param propagates to the task
         assert ENABLE_OL_PARAM.value == self.decorated_task.operator.params[ENABLE_OL_PARAM_NAME]
 
-    def test_enable_lineage_decorated_task(self):
+    def test_enable_lineage_decorated_task(self) -> None:
         enable_lineage(self.decorated_task)
         assert ENABLE_OL_PARAM.value == self.decorated_task.operator.params[ENABLE_OL_PARAM_NAME]

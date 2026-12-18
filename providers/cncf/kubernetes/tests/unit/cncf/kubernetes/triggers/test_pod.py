@@ -113,7 +113,7 @@ class TestKubernetesPodTrigger:
         f.set_result(result_to_mock)
         return f
 
-    def test_serialize(self, trigger):
+    def test_serialize(self, trigger) -> None:
         classpath, kwargs_dict = trigger.serialize()
 
         assert classpath == TRIGGER_PATH
@@ -140,7 +140,7 @@ class TestKubernetesPodTrigger:
             "trigger_kwargs": {},
         }
 
-    def test_serialize_emits_log_events_on_startup_only_when_disabled(self, trigger):
+    def test_serialize_emits_log_events_on_startup_only_when_disabled(self, trigger) -> None:
         assert "log_events_on_startup" not in trigger.serialize()[1]
 
         trigger.log_events_on_startup = False
@@ -149,7 +149,7 @@ class TestKubernetesPodTrigger:
 
         assert kwargs_dict["log_events_on_startup"] is False
 
-    def test_serialize_with_connection_extras(self):
+    def test_serialize_with_connection_extras(self) -> None:
         extras = {"token": "abc"}
         trigger = KubernetesPodTrigger(
             pod_name=POD_NAME,
@@ -173,7 +173,7 @@ class TestKubernetesPodTrigger:
 
         assert kwargs_dict["connection_extras"] == extras
 
-    def test_hook_uses_provided_connection_extras(self):
+    def test_hook_uses_provided_connection_extras(self) -> None:
         extras = {"token": "abc"}
         trigger = KubernetesPodTrigger(
             pod_name=POD_NAME,
@@ -197,7 +197,7 @@ class TestKubernetesPodTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_PATH}._wait_for_pod_start")
-    async def test_run_loop_return_success_event(self, mock_wait_pod, trigger):
+    async def test_run_loop_return_success_event(self, mock_wait_pod, trigger) -> None:
         mock_wait_pod.return_value = ContainerState.TERMINATED
 
         expected_event = TriggerEvent(
@@ -254,7 +254,7 @@ class TestKubernetesPodTrigger:
     @mock.patch(f"{TRIGGER_PATH}._wait_for_pod_start")
     @mock.patch(f"{TRIGGER_PATH}.define_pod_container_state")
     @mock.patch(f"{TRIGGER_PATH}.hook")
-    async def test_run_loop_return_failed_event(self, mock_hook, mock_method, mock_wait_pod, trigger):
+    async def test_run_loop_return_failed_event(self, mock_hook, mock_method, mock_wait_pod, trigger) -> None:
         mock_hook.get_pod.return_value = self._mock_pod_result(
             mock.MagicMock(
                 status=mock.MagicMock(
@@ -507,7 +507,7 @@ class TestKubernetesPodTrigger:
 
         assert expected_state == trigger.define_container_state(pod)
 
-    def test_define_pod_container_state_returns_failed_when_init_container_fails(self, trigger):
+    def test_define_pod_container_state_returns_failed_when_init_container_fails(self, trigger) -> None:
         pod = k8s.V1Pod(
             metadata=k8s.V1ObjectMeta(name="base", namespace="default"),
             status=k8s.V1PodStatus(
@@ -539,7 +539,7 @@ class TestKubernetesPodTrigger:
 
         assert trigger.define_pod_container_state(pod) == ContainerState.FAILED
 
-    def test_define_pod_container_state_returns_terminated_when_pod_succeeds(self, trigger):
+    def test_define_pod_container_state_returns_terminated_when_pod_succeeds(self, trigger) -> None:
         pod = k8s.V1Pod(status=k8s.V1PodStatus(phase=PodPhase.SUCCEEDED))
 
         assert trigger.define_pod_container_state(pod) == ContainerState.TERMINATED
@@ -744,7 +744,7 @@ class TestKubernetesPodTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_PATH}.hook")
-    async def test__get_pod(self, mock_hook, trigger):
+    async def test__get_pod(self, mock_hook, trigger) -> None:
         """
         Test that KubernetesPodTrigger _get_pod is called with the correct arguments.
         """
@@ -793,7 +793,7 @@ class TestKubernetesPodTrigger:
     )
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_PATH}.hook")
-    async def test_on_kill_does_not_delete_when_fired_event(self, mock_hook):
+    async def test_on_kill_does_not_delete_when_fired_event(self, mock_hook) -> None:
         trigger = KubernetesPodTrigger(
             pod_name=POD_NAME,
             pod_namespace=NAMESPACE,
@@ -813,7 +813,7 @@ class TestKubernetesPodTrigger:
     )
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_PATH}.hook")
-    async def test_on_kill_does_not_delete_when_on_kill_action_keep_pod(self, mock_hook):
+    async def test_on_kill_does_not_delete_when_on_kill_action_keep_pod(self, mock_hook) -> None:
         trigger = KubernetesPodTrigger(
             pod_name=POD_NAME,
             pod_namespace=NAMESPACE,
@@ -832,7 +832,7 @@ class TestKubernetesPodTrigger:
     )
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_PATH}.hook")
-    async def test_on_kill_deletes_pod(self, mock_hook):
+    async def test_on_kill_deletes_pod(self, mock_hook) -> None:
         trigger = KubernetesPodTrigger(
             pod_name=POD_NAME,
             pod_namespace=NAMESPACE,
@@ -856,7 +856,7 @@ class TestKubernetesPodTrigger:
     )
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_PATH}.hook")
-    async def test_on_kill_deletes_pod_even_when_on_finish_action_keep_pod(self, mock_hook):
+    async def test_on_kill_deletes_pod_even_when_on_finish_action_keep_pod(self, mock_hook) -> None:
         """on_finish_action is not consulted during kill -- on_kill_action is the sole control."""
         trigger = KubernetesPodTrigger(
             pod_name=POD_NAME,
@@ -881,7 +881,7 @@ class TestKubernetesPodTrigger:
     )
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_PATH}.hook")
-    async def test_cleanup_does_not_delete_during_triggerer_restart(self, mock_hook):
+    async def test_cleanup_does_not_delete_during_triggerer_restart(self, mock_hook) -> None:
         trigger = KubernetesPodTrigger(
             pod_name=POD_NAME,
             pod_namespace=NAMESPACE,
@@ -902,7 +902,7 @@ class TestKubernetesPodTrigger:
     )
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_PATH}.hook")
-    async def test_cleanup_deletes_pod_when_safe_to_cancel(self, mock_hook):
+    async def test_cleanup_deletes_pod_when_safe_to_cancel(self, mock_hook) -> None:
         trigger = KubernetesPodTrigger(
             pod_name=POD_NAME,
             pod_namespace=NAMESPACE,
@@ -928,7 +928,7 @@ class TestKubernetesPodTrigger:
     )
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_PATH}.hook")
-    async def test_cleanup_noop_on_airflow_3_3_plus(self, mock_hook):
+    async def test_cleanup_noop_on_airflow_3_3_plus(self, mock_hook) -> None:
         """On Airflow 3.3.0+, cleanup releases the client and on_kill handles pod deletion."""
         mock_hook.close = mock.AsyncMock(spec=AsyncKubernetesHook.close)
         trigger = KubernetesPodTrigger(
@@ -946,7 +946,7 @@ class TestKubernetesPodTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_PATH}.get_task_state", new_callable=mock.AsyncMock)
-    async def test_safe_to_cancel_returns_true_when_task_not_deferred(self, mock_get_state):
+    async def test_safe_to_cancel_returns_true_when_task_not_deferred(self, mock_get_state) -> None:
         mock_get_state.return_value = TaskInstanceState.SUCCESS
         trigger = KubernetesPodTrigger(
             pod_name=POD_NAME,
@@ -959,7 +959,7 @@ class TestKubernetesPodTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_PATH}.get_task_state", new_callable=mock.AsyncMock)
-    async def test_safe_to_cancel_returns_false_when_task_still_deferred(self, mock_get_state):
+    async def test_safe_to_cancel_returns_false_when_task_still_deferred(self, mock_get_state) -> None:
         mock_get_state.return_value = TaskInstanceState.DEFERRED
         trigger = KubernetesPodTrigger(
             pod_name=POD_NAME,
@@ -976,7 +976,7 @@ class TestKubernetesPodTrigger:
     )
     @pytest.mark.asyncio
     @mock.patch("airflow.sdk.execution_time.task_runner.RuntimeTaskInstance.get_task_states")
-    async def test_get_task_state_uses_task_id_for_non_mapped_ti(self, mock_get_task_states):
+    async def test_get_task_state_uses_task_id_for_non_mapped_ti(self, mock_get_task_states) -> None:
         # Non-mapped TIs (``map_index < 0``) are keyed by plain ``task_id`` in the
         # response, matching the dict-key construction in the execution API's
         # ``get_task_instance_states`` handler.
@@ -1000,7 +1000,7 @@ class TestKubernetesPodTrigger:
     )
     @pytest.mark.asyncio
     @mock.patch("airflow.sdk.execution_time.task_runner.RuntimeTaskInstance.get_task_states")
-    async def test_get_task_state_uses_composite_key_for_mapped_ti(self, mock_get_task_states):
+    async def test_get_task_state_uses_composite_key_for_mapped_ti(self, mock_get_task_states) -> None:
         # Regression guard for #67296: mapped TIs (``map_index >= 0``) are
         # keyed by ``f"{task_id}_{map_index}"`` in the response. Without the
         # suffix this lookup would KeyError, which ``cleanup()`` would
@@ -1028,7 +1028,7 @@ class TestKubernetesPodTrigger:
     )
     @pytest.mark.asyncio
     @mock.patch("airflow.sdk.execution_time.task_runner.RuntimeTaskInstance.get_task_states")
-    async def test_get_task_state_raises_when_mapped_key_missing(self, mock_get_task_states):
+    async def test_get_task_state_raises_when_mapped_key_missing(self, mock_get_task_states) -> None:
         # The wrapped ``AirflowException`` shape is preserved when the
         # response is missing the expected (composite) key, so callers
         # like ``safe_to_cancel`` keep the same behaviour they had before
@@ -1061,7 +1061,7 @@ class TestKubernetesPodTrigger:
         AIRFLOW_V_3_0_PLUS,
         reason="get_task_instance reads the metadata DB on Airflow 2.x only",
     )
-    def test_get_task_instance_reports_identifiers_when_row_missing(self):
+    def test_get_task_instance_reports_identifiers_when_row_missing(self) -> None:
         run_id = "manual__2026-05-21T00:00:00+00:00"
         session = mock.MagicMock(spec=Session)
         session.scalar.return_value = None
@@ -1091,7 +1091,7 @@ class TestKubernetesPodTrigger:
     )
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_PATH}.hook")
-    async def test_cleanup_skips_deletion_when_safe_to_cancel_raises(self, mock_hook):
+    async def test_cleanup_skips_deletion_when_safe_to_cancel_raises(self, mock_hook) -> None:
         trigger = KubernetesPodTrigger(
             pod_name=POD_NAME,
             pod_namespace=NAMESPACE,

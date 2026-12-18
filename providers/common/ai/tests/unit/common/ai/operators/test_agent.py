@@ -287,7 +287,7 @@ def _build_priced_response(messages: list[ModelMessage], info: AgentInfo) -> Mod
 
 
 class TestAgentOperatorValidation:
-    def test_requires_llm_conn_id(self):
+    def test_requires_llm_conn_id(self) -> None:
         # Airflow 2's BaseOperator reports a missing required argument as AirflowException.
         with pytest.raises(TypeError if AIRFLOW_V_3_0_PLUS else AirflowException):
             AgentOperator(task_id="test", prompt="hello")
@@ -295,7 +295,7 @@ class TestAgentOperatorValidation:
     @pytest.mark.skipif(
         not AIRFLOW_V_3_1_PLUS, reason="Human in the loop is only compatible with Airflow >= 3.1.0"
     )
-    def test_hitl_params_stored(self):
+    def test_hitl_params_stored(self) -> None:
         """HITL parameters are stored on the operator."""
         op = AgentOperator(
             task_id="test",
@@ -314,7 +314,7 @@ class TestAgentOperatorValidation:
 
 class TestAgentOperatorCoercionOrder:
     @patch.object(AgentOperator, "_build_agent", autospec=True)
-    def test_unparsable_usage_limits_fails_before_agent_is_built(self, mock_build_agent):
+    def test_unparsable_usage_limits_fails_before_agent_is_built(self, mock_build_agent) -> None:
         """Building the agent resolves the connection and every toolset, so an
         uncoercible ``usage_limits`` has to fail ahead of it."""
         op = AgentOperator(
@@ -331,7 +331,7 @@ class TestAgentOperatorCoercionOrder:
 
 
 class TestAgentOperatorTemplateFields:
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected = {
             "prompt",
             "llm_conn_id",
@@ -362,7 +362,7 @@ class TestAgentOperatorToolsetTemplating:
 
     CONTEXT = {"params": {"customer": "acme"}}
 
-    def test_sql_toolset_conn_id_is_rendered_on_a_copy(self):
+    def test_sql_toolset_conn_id_is_rendered_on_a_copy(self) -> None:
         toolset = SQLToolset(db_conn_id="tenant_{{ params.customer }}")
         op = AgentOperator(task_id="t", prompt="p", llm_conn_id="llm", toolsets=[toolset])
 
@@ -374,7 +374,7 @@ class TestAgentOperatorToolsetTemplating:
         assert rendered is not toolset
         assert toolset._db_conn_id == "tenant_{{ params.customer }}"
 
-    def test_sql_toolset_hook_params_are_rendered_on_a_copy(self):
+    def test_sql_toolset_hook_params_are_rendered_on_a_copy(self) -> None:
         toolset = SQLToolset(db_conn_id="warehouse", hook_params={"database": "{{ params.customer }}"})
         op = AgentOperator(task_id="t", prompt="p", llm_conn_id="llm", toolsets=[toolset])
 
@@ -385,7 +385,7 @@ class TestAgentOperatorToolsetTemplating:
         assert rendered.id != toolset.id
         assert toolset._hook_params == {"database": "{{ params.customer }}"}
 
-    def test_shared_toolset_renders_independently_per_task(self):
+    def test_shared_toolset_renders_independently_per_task(self) -> None:
         """Mapped task instances and dag.test() share one toolset object in a process;
         rendering it in place would hand the first customer's connection to the next."""
         shared = SQLToolset(db_conn_id="tenant_{{ params.customer }}")
@@ -398,7 +398,7 @@ class TestAgentOperatorToolsetTemplating:
         assert first.toolsets[0]._db_conn_id == "tenant_acme"
         assert second.toolsets[0]._db_conn_id == "tenant_globex"
 
-    def test_hook_toolset_conn_id_is_rendered_on_a_copy(self):
+    def test_hook_toolset_conn_id_is_rendered_on_a_copy(self) -> None:
         hook = _TenantHook(tenant_conn_id="tenant_{{ params.customer }}")
         op = AgentOperator(
             task_id="t",
@@ -412,7 +412,7 @@ class TestAgentOperatorToolsetTemplating:
         assert op.toolsets[0].id == "hook-_TenantHook-tenant_acme"
         assert hook.tenant_conn_id == "tenant_{{ params.customer }}"
 
-    def test_mcp_toolset_conn_id_is_rendered(self):
+    def test_mcp_toolset_conn_id_is_rendered(self) -> None:
         op = AgentOperator(
             task_id="t",
             prompt="p",
@@ -432,7 +432,7 @@ class TestAgentOperatorToolsetTemplating:
             pytest.param(lambda ts: CombinedToolset([FunctionToolset(), ts]), id="combined"),
         ],
     )
-    def test_toolset_inside_wrapper_is_rendered(self, wrap):
+    def test_toolset_inside_wrapper_is_rendered(self, wrap) -> None:
         inner = SQLToolset(db_conn_id="tenant_{{ params.customer }}")
         op = AgentOperator(task_id="t", prompt="p", llm_conn_id="llm", toolsets=[wrap(inner)])
 
@@ -444,7 +444,7 @@ class TestAgentOperatorToolsetTemplating:
         assert inner._db_conn_id == "tenant_{{ params.customer }}"
 
     @pytest.mark.parametrize("passed_as", ["capabilities", "agent_params"])
-    def test_toolset_capability_is_rendered(self, passed_as):
+    def test_toolset_capability_is_rendered(self, passed_as) -> None:
         capability = Toolset(SQLToolset(db_conn_id="tenant_{{ params.customer }}"))
         kwargs = (
             {"capabilities": [capability]}
@@ -459,7 +459,7 @@ class TestAgentOperatorToolsetTemplating:
         assert rendered.toolset._db_conn_id == "tenant_acme"
         assert capability.toolset._db_conn_id == "tenant_{{ params.customer }}"
 
-    def test_callable_toolset_capability_is_left_as_is(self):
+    def test_callable_toolset_capability_is_left_as_is(self) -> None:
         """A factory resolved per run has no toolset to render until the run starts."""
         capability = Toolset(lambda ctx: SQLToolset(db_conn_id="tenant_{{ params.customer }}"))
         op = AgentOperator(task_id="t", prompt="p", llm_conn_id="llm", capabilities=[capability])
@@ -468,7 +468,7 @@ class TestAgentOperatorToolsetTemplating:
 
         assert op.capabilities[0] is capability
 
-    def test_sandbox_export_destinations_are_rendered_on_a_copy(self):
+    def test_sandbox_export_destinations_are_rendered_on_a_copy(self) -> None:
         toolset = SandboxToolset(
             _NoopBackend(),
             exports={"out/report.csv": "s3://reports/{{ params.customer }}/report.csv"},
@@ -483,7 +483,7 @@ class TestAgentOperatorToolsetTemplating:
         assert rendered._export_conn_id == "s3_acme"
         assert toolset._exports == {"out/report.csv": "s3://reports/{{ params.customer }}/report.csv"}
 
-    def test_only_what_picks_the_connection_is_templated(self):
+    def test_only_what_picks_the_connection_is_templated(self) -> None:
         """allowed_tables is validated and canonicalised in __init__, so rendering it later
         would bypass the fail-closed empty-list check."""
         assert SQLToolset.agent_template_fields == ("_db_conn_id", "_hook_params")
@@ -491,12 +491,12 @@ class TestAgentOperatorToolsetTemplating:
         assert HookToolset.agent_template_fields == ("conn_id",)
 
     @pytest.mark.parametrize("toolset_cls", [SQLToolset, MCPToolset, HookToolset, SandboxToolset])
-    def test_toolsets_do_not_opt_in_through_template_fields(self, toolset_cls):
+    def test_toolsets_do_not_opt_in_through_template_fields(self, toolset_cls) -> None:
         """Airflow's templater renders any object with ``template_fields`` in place wherever it is
         nested in a template field, which would leak one task instance's connection to the next."""
         assert not hasattr(toolset_cls, "template_fields")
 
-    def test_toolsets_in_agent_params_render_on_a_copy_per_task(self):
+    def test_toolsets_in_agent_params_render_on_a_copy_per_task(self) -> None:
         shared = SQLToolset(db_conn_id="tenant_{{ params.customer }}")
         first = AgentOperator(task_id="a", prompt="p", llm_conn_id="llm", agent_params={"toolsets": [shared]})
         second = AgentOperator(
@@ -510,7 +510,7 @@ class TestAgentOperatorToolsetTemplating:
         assert second.agent_params["toolsets"][0].id == "sql-tenant_globex"
         assert shared._db_conn_id == "tenant_{{ params.customer }}"
 
-    def test_wrapped_toolset_inside_a_capability_is_rendered(self):
+    def test_wrapped_toolset_inside_a_capability_is_rendered(self) -> None:
         capability = Toolset(SQLToolset(db_conn_id="tenant_{{ params.customer }}").prefixed("crm"))
         op = AgentOperator(task_id="t", prompt="p", llm_conn_id="llm", capabilities=[capability])
 
@@ -520,7 +520,7 @@ class TestAgentOperatorToolsetTemplating:
         assert found is not None
         assert found.id == "sql-tenant_acme"
 
-    def test_rendered_toolset_id_is_logged(self, caplog):
+    def test_rendered_toolset_id_is_logged(self, caplog) -> None:
         op = AgentOperator(
             task_id="t",
             prompt="p",
@@ -533,7 +533,7 @@ class TestAgentOperatorToolsetTemplating:
 
         assert "Rendered toolset sql-tenant_acme" in caplog.messages
 
-    def test_rendering_twice_logs_once(self, caplog):
+    def test_rendering_twice_logs_once(self, caplog) -> None:
         """On a second render the id no longer changes."""
         op = AgentOperator(
             task_id="t",
@@ -548,7 +548,7 @@ class TestAgentOperatorToolsetTemplating:
 
         assert caplog.messages.count("Rendered toolset sql-tenant_acme") == 1
 
-    def test_toolset_without_template_fields_is_left_as_is(self):
+    def test_toolset_without_template_fields_is_left_as_is(self) -> None:
         toolset = FunctionToolset()
         op = AgentOperator(task_id="t", prompt="p", llm_conn_id="llm", toolsets=[toolset])
 
@@ -556,7 +556,7 @@ class TestAgentOperatorToolsetTemplating:
 
         assert op.toolsets[0] is toolset
 
-    def test_untemplated_wrapper_subclass_is_not_rebuilt(self):
+    def test_untemplated_wrapper_subclass_is_not_rebuilt(self) -> None:
         """visit_and_replace rebuilds wrappers with dataclasses.replace, which a subclass with its
         own __init__ does not survive; nothing to render means nothing to rebuild."""
 
@@ -714,7 +714,7 @@ class TestAgentOperatorExecute:
         _, kwargs = mock_agent.run_sync.call_args
         assert getattr(kwargs["usage_limits"], field) == expected
 
-    def test_render_template_fields_leaves_usage_limits_object_unchanged(self):
+    def test_render_template_fields_leaves_usage_limits_object_unchanged(self) -> None:
         """A ``UsageLimits`` instance has no ``resolve``/``template_fields``, so Jinja's
         nested-template-field walk is a no-op and the exact same object comes back."""
         limits = UsageLimits(cost_limit=Decimal("1"))
@@ -760,7 +760,7 @@ class TestAgentOperatorExecute:
         assert op.execute(context=_make_context(task_state_store=task_state_store_accessor)) == "the answer"
 
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
-    def test_execute_raises_valueerror_for_unparsable_usage_limits_value(self, mock_hook_cls):
+    def test_execute_raises_valueerror_for_unparsable_usage_limits_value(self, mock_hook_cls) -> None:
         """An unparsable templated ``usage_limits`` value surfaces as ``ValueError`` before any model call."""
         mock_agent = MagicMock(spec=["run_sync", "instrument"])
         mock_hook_cls.get_hook.return_value.create_agent.return_value = mock_agent
@@ -813,7 +813,7 @@ class TestAgentOperatorExecute:
         assert kwargs["usage_limits"].cost_limit == Decimal("0.5")
 
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
-    def test_execute_creates_agent_from_hook(self, mock_hook_cls, make_mock_run_result):
+    def test_execute_creates_agent_from_hook(self, mock_hook_cls, make_mock_run_result) -> None:
         mock_agent = _make_mock_agent("The answer is 42.", make_mock_run_result)
         mock_hook_cls.get_hook.return_value.create_agent.return_value = mock_agent
 
@@ -841,7 +841,7 @@ class TestAgentOperatorExecute:
             "What is the answer?", usage_limits=None, run_id="ti-1", cancellation_token=ANY, usage=ANY
         )
 
-    def test_output_type_is_annotated_like_llm_operator(self):
+    def test_output_type_is_annotated_like_llm_operator(self) -> None:
         annotation = inspect.signature(AgentOperator.__init__).parameters["output_type"].annotation
         assert annotation == inspect.signature(LLMOperator.__init__).parameters["output_type"].annotation
 
@@ -871,7 +871,7 @@ class TestAgentOperatorExecute:
         assert kwargs["run_id"] == "dag/run/task/-1/2"
 
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
-    def test_execute_passes_toolsets_in_agent_kwargs(self, mock_hook_cls, make_mock_run_result):
+    def test_execute_passes_toolsets_in_agent_kwargs(self, mock_hook_cls, make_mock_run_result) -> None:
         """Toolsets reach the agent wrapped for masking, then for logging."""
         mock_hook_cls.get_hook.return_value.create_agent.return_value = _make_mock_agent(
             "done", make_mock_run_result
@@ -892,7 +892,7 @@ class TestAgentOperatorExecute:
         assert isinstance(create_call[1]["capabilities"][1], ToolLoggingCapability)
 
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
-    def test_enable_tool_logging_false_skips_wrapping(self, mock_hook_cls, make_mock_run_result):
+    def test_enable_tool_logging_false_skips_wrapping(self, mock_hook_cls, make_mock_run_result) -> None:
         """enable_tool_logging=False skips the logging wrapper; masking still applies."""
         mock_hook_cls.get_hook.return_value.create_agent.return_value = _make_mock_agent(
             "done", make_mock_run_result
@@ -1032,7 +1032,7 @@ class TestAgentOperatorExecute:
         )
 
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
-    def test_execute_passes_agent_params(self, mock_hook_cls, make_mock_run_result):
+    def test_execute_passes_agent_params(self, mock_hook_cls, make_mock_run_result) -> None:
         """agent_params are unpacked into create_agent."""
         mock_hook_cls.get_hook.return_value.create_agent.return_value = _make_mock_agent(
             "ok", make_mock_run_result
@@ -1127,7 +1127,7 @@ class TestAgentOperatorExecute:
 
     @requires_typed_xcom
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
-    def test_execute_structured_output(self, mock_hook_cls, make_mock_run_result):
+    def test_execute_structured_output(self, mock_hook_cls, make_mock_run_result) -> None:
         """Structured output keeps the Pydantic instance so downstream tasks can type-hint it."""
         mock_hook_cls.get_hook.return_value.create_agent.return_value = _make_mock_agent(
             Summary(text="Great", score=0.95), make_mock_run_result
@@ -1390,12 +1390,12 @@ class TestAgentOperatorExecute:
 
         assert op.execute(context=MagicMock()) is output
 
-    def test_declares_output_type_for_deserialization(self):
+    def test_declares_output_type_for_deserialization(self) -> None:
         """Declares ``output_type`` so the worker-side DAG walk registers it for deserialization."""
         assert "output_type" in AgentOperator.deserialization_allowed_class_fields
 
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
-    def test_execute_with_model_id(self, mock_hook_cls, make_mock_run_result):
+    def test_execute_with_model_id(self, mock_hook_cls, make_mock_run_result) -> None:
         """model_id is passed to PydanticAIHook."""
         mock_hook_cls.get_hook.return_value.create_agent.return_value = _make_mock_agent(
             "ok", make_mock_run_result
@@ -1414,7 +1414,7 @@ class TestAgentOperatorExecute:
         )
 
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
-    def test_execute_forwards_fallback_conn_ids_to_hook(self, mock_hook_cls, make_mock_run_result):
+    def test_execute_forwards_fallback_conn_ids_to_hook(self, mock_hook_cls, make_mock_run_result) -> None:
         """``fallback_conn_ids`` on the operator overrides the connection's own extra field."""
         mock_hook_cls.get_hook.return_value.create_agent.return_value = _make_mock_agent(
             "ok", make_mock_run_result
@@ -1726,7 +1726,7 @@ class TestAgentOperatorBuildAgent:
     """``build_agent()`` returns the agent ``execute`` runs, so an eval can run a task's own agent."""
 
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
-    def test_execute_runs_an_agent_built_the_same_way(self, mock_hook_cls, make_mock_run_result):
+    def test_execute_runs_an_agent_built_the_same_way(self, mock_hook_cls, make_mock_run_result) -> None:
         create_agent = mock_hook_cls.get_hook.return_value.create_agent
         mock_agent = _make_mock_agent("ok", make_mock_run_result)
         create_agent.return_value = mock_agent
@@ -1772,7 +1772,7 @@ class TestAgentOperatorBuildAgent:
         create_agent = mock_hook_cls.get_hook.return_value.create_agent
         assert create_agent.call_args.kwargs["instructions"] == "Answer for {{ ds }}."
 
-    def test_build_agent_builds_without_an_approval_context(self):
+    def test_build_agent_builds_without_an_approval_context(self) -> None:
         """Only ``execute`` passes the task context, so only a task run acts on tool approval."""
         op = AgentOperator(task_id="t", prompt="p", llm_conn_id="my_llm", durable=True)
 
@@ -1784,7 +1784,7 @@ class TestAgentOperatorBuildAgent:
 
 class TestAgentOperatorCapabilities:
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
-    def test_capabilities_are_passed_to_the_agent_in_order(self, mock_hook_cls, make_mock_run_result):
+    def test_capabilities_are_passed_to_the_agent_in_order(self, mock_hook_cls, make_mock_run_result) -> None:
         mock_hook_cls.get_hook.return_value.create_agent.return_value = _make_mock_agent(
             "ok", make_mock_run_result
         )
@@ -1836,7 +1836,7 @@ class TestAgentOperatorCapabilities:
         )
 
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
-    def test_capabilities_in_both_places_are_refused(self, mock_hook_cls):
+    def test_capabilities_in_both_places_are_refused(self, mock_hook_cls) -> None:
         op = AgentOperator(
             task_id="t",
             prompt="p",
@@ -1849,7 +1849,7 @@ class TestAgentOperatorCapabilities:
             op.execute(context=_make_context())
         mock_hook_cls.get_hook.return_value.create_agent.assert_not_called()
 
-    def test_capabilities_are_left_out_of_the_serialized_dag(self):
+    def test_capabilities_are_left_out_of_the_serialized_dag(self) -> None:
         with DAG(dag_id="d", schedule=None):
             op = AgentOperator(task_id="t", prompt="p", llm_conn_id="llm", capabilities=[Thinking()])
 
@@ -1857,7 +1857,7 @@ class TestAgentOperatorCapabilities:
 
         assert "Thinking" not in json.dumps(serialized, default=str)
 
-    def test_durable_accepts_a_code_mode_capability(self, fake_harness):
+    def test_durable_accepts_a_code_mode_capability(self, fake_harness) -> None:
         code_mode = _FakeCodeMode()
 
         op = AgentOperator(task_id="t", prompt="p", llm_conn_id="llm", durable=True, capabilities=[code_mode])
@@ -1872,7 +1872,7 @@ class TestAgentOperatorCapabilities:
             pytest.param(_FakeCodeMode(), False, id="code-mode"),
         ],
     )
-    def test_code_mode_capability_turns_off_tool_approval(self, fake_harness, capability, supported):
+    def test_code_mode_capability_turns_off_tool_approval(self, fake_harness, capability, supported) -> None:
         op = AgentOperator(task_id="t", prompt="p", llm_conn_id="llm", capabilities=[capability])
 
         assert op._supports_tool_approval() is supported
@@ -1887,7 +1887,7 @@ class TestAgentOperatorCapabilities:
 
         assert op._supports_tool_approval() is True
 
-    def test_capability_function_is_left_for_the_run_to_resolve(self, fake_harness):
+    def test_capability_function_is_left_for_the_run_to_resolve(self, fake_harness) -> None:
         def build(ctx):
             raise AssertionError("resolved before the run started")
 
@@ -1896,7 +1896,7 @@ class TestAgentOperatorCapabilities:
         assert op.capabilities == [build]
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="Per-tool approval needs Airflow >= 3.3")
-    def test_tool_approval_check_leaves_a_capability_function_for_the_run(self, fake_harness):
+    def test_tool_approval_check_leaves_a_capability_function_for_the_run(self, fake_harness) -> None:
         def build(ctx):
             raise AssertionError("resolved before the run started")
 
@@ -1909,7 +1909,7 @@ class TestAgentOperatorCapabilities:
     not AIRFLOW_V_3_1_PLUS, reason="Human in the loop is only compatible with Airflow >= 3.1.0"
 )
 class TestHITLReviewLink:
-    def test_get_link_returns_empty_when_hitl_disabled(self):
+    def test_get_link_returns_empty_when_hitl_disabled(self) -> None:
         """HITLReviewLink returns empty string when operator has enable_hitl_review=False."""
         op = AgentOperator(
             task_id="task",
@@ -1928,7 +1928,7 @@ class TestHITLReviewLink:
 
         assert result == ""
 
-    def test_get_link_returns_url_with_params_when_hitl_enabled(self):
+    def test_get_link_returns_url_with_params_when_hitl_enabled(self) -> None:
         """HITLReviewLink returns plugin URL with dag_id, run_id, task_id, map_index when HITL enabled."""
         op = AgentOperator(
             task_id="my_task",
@@ -2047,16 +2047,16 @@ def _tool_then_answer(fail_after_tool: list[bool], live: dict[str, int]):
 
 
 class TestAgentOperatorDurable:
-    def test_durable_param_stored(self):
+    def test_durable_param_stored(self) -> None:
         op = AgentOperator(task_id="test", prompt="test", llm_conn_id="my_llm", durable=True)
         assert op.durable is True
 
-    def test_durable_default_is_decided_when_the_task_runs(self):
+    def test_durable_default_is_decided_when_the_task_runs(self) -> None:
         op = AgentOperator(task_id="test", prompt="test", llm_conn_id="my_llm")
         assert op.durable is None
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="task state store backend requires Airflow >= 3.3")
-    def test_build_durable_storage_uses_task_state_store_on_3_3(self):
+    def test_build_durable_storage_uses_task_state_store_on_3_3(self) -> None:
         """On Airflow >= 3.3 the journal lives in the task state store -- no durable_cache_path needed."""
         # Imported inside the test: this module runs on all supported Airflow versions, but both symbols
         # (and ``NEVER_EXPIRE``, pulled in by ``task_state_store``) only exist on 3.3+.
@@ -2072,7 +2072,7 @@ class TestAgentOperatorDurable:
         assert storage._store is accessor
 
     @patch("airflow.providers.common.ai.durable.journal.AIRFLOW_V_3_3_PLUS", False)
-    def test_build_durable_storage_falls_back_to_object_storage_below_3_3(self):
+    def test_build_durable_storage_falls_back_to_object_storage_below_3_3(self) -> None:
         """On Airflow < 3.3 the journal falls back to the ObjectStorage backend."""
         ti = MagicMock(spec=["dag_id", "task_id", "run_id", "map_index"])
         ti.configure_mock(dag_id="d", task_id="t", run_id="r", map_index=-1)
@@ -2086,7 +2086,7 @@ class TestAgentOperatorDurable:
             storage._cache_id == DurableStorage(dag_id="d", task_id="t", run_id="r", map_index=-1)._cache_id
         )
 
-    def test_durable_attaches_airflow_durability_named_after_the_task(self):
+    def test_durable_attaches_airflow_durability_named_after_the_task(self) -> None:
         op = AgentOperator(task_id="summarize", prompt="p", llm_conn_id="c", durable=True)
         op.llm_hook = MagicMock(spec=["create_agent"])
 
@@ -2096,7 +2096,7 @@ class TestAgentOperatorDurable:
         durability = [c for c in capabilities if isinstance(c, AirflowDurability)]
         assert [d.name for d in durability] == ["summarize"]
 
-    def test_durable_uses_the_agents_own_name_when_it_has_one(self):
+    def test_durable_uses_the_agents_own_name_when_it_has_one(self) -> None:
         op = AgentOperator(
             task_id="summarize", prompt="p", llm_conn_id="c", durable=True, agent_params={"name": "writer"}
         )
@@ -2107,7 +2107,7 @@ class TestAgentOperatorDurable:
         capabilities = op.llm_hook.create_agent.call_args.kwargs["capabilities"]
         assert [c.name for c in capabilities if isinstance(c, AirflowDurability)] == ["writer"]
 
-    def test_non_durable_attaches_no_durability(self):
+    def test_non_durable_attaches_no_durability(self) -> None:
         op = AgentOperator(task_id="t", prompt="p", llm_conn_id="c", cache_prompt=False)
         op.llm_hook = MagicMock(spec=["create_agent"])
 
@@ -2117,7 +2117,7 @@ class TestAgentOperatorDurable:
         assert not [c for c in capabilities if isinstance(c, AirflowDurability)]
 
     @pytest.mark.parametrize("passed_as", ["capabilities", "agent_params"])
-    def test_durable_keeps_masking_and_tool_logging_on_a_toolset_capability(self, passed_as):
+    def test_durable_keeps_masking_and_tool_logging_on_a_toolset_capability(self, passed_as) -> None:
         inner = FunctionToolset(id="tools")
         capability = Toolset(inner)
         kwargs = (
@@ -2139,7 +2139,7 @@ class TestAgentOperatorDurable:
             ToolLoggingCapability,
         ]
 
-    def test_durable_refuses_its_capability_passed_as_well(self):
+    def test_durable_refuses_its_capability_passed_as_well(self) -> None:
         with pytest.raises(ValueError, match="pass durable=True or the capability, not both"):
             AgentOperator(
                 task_id="t", prompt="p", llm_conn_id="c", durable=True, capabilities=[AirflowDurability()]
@@ -2155,7 +2155,7 @@ class TestAgentOperatorDurable:
             ),
         ],
     )
-    def test_durable_accepts_a_function_toolset_without_an_id(self, kwargs):
+    def test_durable_accepts_a_function_toolset_without_an_id(self, kwargs) -> None:
         AgentOperator(task_id="t", prompt="p", llm_conn_id="c", durable=True, **kwargs)
 
     @pytest.mark.parametrize(
@@ -2165,11 +2165,11 @@ class TestAgentOperatorDurable:
             pytest.param(DynamicToolset(functools.partial(_build_forecast_tools)), id="dynamic-toolset"),
         ],
     )
-    def test_durable_refuses_a_function_without_a_qualified_name(self, toolset):
+    def test_durable_refuses_a_function_without_a_qualified_name(self, toolset) -> None:
         with pytest.raises(ValueError, match=r"functools.partial\(.*\) has no __qualname__"):
             AgentOperator(task_id="t", prompt="p", llm_conn_id="c", durable=True, toolsets=[toolset])
 
-    def test_durable_refuses_an_mcp_toolset_without_an_id(self):
+    def test_durable_refuses_an_mcp_toolset_without_an_id(self) -> None:
         with pytest.raises(ValueError, match="needs a unique id on every MCPToolset"):
             AgentOperator(
                 task_id="t",
@@ -2189,7 +2189,7 @@ class TestAgentOperatorDurable:
             ),
         ],
     )
-    def test_durable_refuses_two_functions_with_the_same_qualified_name(self, toolsets):
+    def test_durable_refuses_two_functions_with_the_same_qualified_name(self, toolsets) -> None:
         with pytest.raises(ValueError, match="more than one toolset has the id"):
             AgentOperator(task_id="t", prompt="p", llm_conn_id="c", durable=True, toolsets=toolsets)
 
@@ -2261,7 +2261,7 @@ class TestAgentOperatorDurable:
         # Attempt 2 replays both model requests and both tool calls; only the failed request runs again.
         assert live == {"model": 4, "lookup": 1, "forecast": 1}
 
-    def test_non_durable_accepts_a_toolset_without_an_id(self):
+    def test_non_durable_accepts_a_toolset_without_an_id(self) -> None:
         AgentOperator(task_id="t", prompt="p", llm_conn_id="c", toolsets=[FunctionToolset()])
 
     @pytest.mark.parametrize(
@@ -2287,11 +2287,11 @@ class TestAgentOperatorDurable:
             ),
         ],
     )
-    def test_durable_refuses_two_toolsets_with_the_same_id(self, kwargs):
+    def test_durable_refuses_two_toolsets_with_the_same_id(self, kwargs) -> None:
         with pytest.raises(ValueError, match="more than one toolset has the id 'orders'"):
             AgentOperator(task_id="t", prompt="p", llm_conn_id="c", durable=True, **kwargs)
 
-    def test_durable_ignores_agent_params_toolsets_that_toolsets_overrides(self):
+    def test_durable_ignores_agent_params_toolsets_that_toolsets_overrides(self) -> None:
         AgentOperator(
             task_id="t",
             prompt="p",
@@ -2309,7 +2309,7 @@ class TestAgentOperatorDurable:
             pytest.param(DynamicToolset(_build_forecast_tools), id="dynamic-toolset-without-id"),
         ],
     )
-    def test_durable_accepts_one_toolset_passed_twice(self, orders):
+    def test_durable_accepts_one_toolset_passed_twice(self, orders) -> None:
         AgentOperator(
             task_id="t",
             prompt="p",
@@ -2319,7 +2319,7 @@ class TestAgentOperatorDurable:
             capabilities=[Toolset(orders)],
         )
 
-    def test_durable_gives_a_toolset_passed_twice_one_id(self):
+    def test_durable_gives_a_toolset_passed_twice_one_id(self) -> None:
         orders = FunctionToolset()
         op = AgentOperator(
             task_id="t",
@@ -2500,7 +2500,7 @@ class TestAgentOperatorDurable:
         assert seen == [("ti-1", "ti-1")]
         assert pushes["run_id"] == "ti-1"
 
-    def test_a_failed_retry_reports_the_durable_run_id(self):
+    def test_a_failed_retry_reports_the_durable_run_id(self) -> None:
         """The run_id XCom of a failed attempt joins to the spans of the run it was part of."""
         storage = MemoryStorage()
         storage.save_step(RUN_ID_KEY, {"run_id": "ti-1"})
@@ -2524,7 +2524,7 @@ class TestAgentOperatorDurable:
         }
         assert pushes["run_id"] == "ti-1"
 
-    def test_non_durable_run_id_is_the_attempts_own(self, make_mock_run_result):
+    def test_non_durable_run_id_is_the_attempts_own(self, make_mock_run_result) -> None:
         op = AgentOperator(task_id="t", prompt="hi", llm_conn_id="c")
         agent = _make_mock_agent("ok", make_mock_run_result)
         op.llm_hook = MagicMock(spec=["create_agent"])
@@ -2576,7 +2576,7 @@ class TestAgentOperatorDurable:
             "t__function_toolset__tools.call_tool:send_email" in caplog.text
         )
 
-    def test_cleanup_skipped_when_post_run_step_fails(self):
+    def test_cleanup_skipped_when_post_run_step_fails(self) -> None:
         """The journal must survive a post-run step (the message-history XCom push) that
         fails, so the Airflow retry can still replay the recorded steps."""
         storage = MemoryStorage()
@@ -2595,7 +2595,7 @@ class TestAgentOperatorDurable:
 
         assert [step["name"] for step in storage.steps()] == ["t__model.request"]
 
-    def test_cleanup_skipped_when_output_conversion_fails(self):
+    def test_cleanup_skipped_when_output_conversion_fails(self) -> None:
         """The journal must survive a failed conversion of the output for XCom, so the Airflow retry
         can still replay the recorded steps."""
         storage = MemoryStorage()
@@ -2616,7 +2616,7 @@ class TestAgentOperatorDurable:
 
         assert [step["name"] for step in storage.steps()] == ["t__model.request"]
 
-    def test_supports_durable_execution_marker(self):
+    def test_supports_durable_execution_marker(self) -> None:
         assert AgentOperator._AgentOperator__supports_durable_execution is True
 
 
@@ -2683,7 +2683,7 @@ class TestAgentOperatorMessageHistory:
         assert all(isinstance(m, (ModelRequest, ModelResponse)) for m in passed)
 
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
-    def test_none_is_single_turn_no_history_no_emit(self, mock_hook_cls, make_mock_run_result):
+    def test_none_is_single_turn_no_history_no_emit(self, mock_hook_cls, make_mock_run_result) -> None:
         """Default message_history=None passes no history and pushes no transcript XCom."""
         mock_agent = _make_mock_agent("ok", make_mock_run_result)
         mock_hook_cls.get_hook.return_value.create_agent.return_value = mock_agent
@@ -2707,7 +2707,7 @@ class TestAgentOperatorMessageHistory:
         ],
     )
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
-    def test_transcript_emitted_to_xcom(self, mock_hook_cls, kwargs, emits, make_mock_run_result):
+    def test_transcript_emitted_to_xcom(self, mock_hook_cls, kwargs, emits, make_mock_run_result) -> None:
         """The transcript push follows emit_message_history, which defaults to whether the run is seeded."""
         mock_agent = _make_mock_agent("ok", make_mock_run_result)
         mock_agent.run_sync.return_value.all_messages.return_value = _sample_history()
@@ -2775,7 +2775,7 @@ class TestAgentOperatorCancellation:
     """A killed run raises RunCancelled and propagates to fail the task."""
 
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
-    def test_run_cancelled_propagates_without_emitting_history(self, mock_hook_cls):
+    def test_run_cancelled_propagates_without_emitting_history(self, mock_hook_cls) -> None:
         """RunCancelled is not swallowed, and no partial transcript is salvaged to XCom even for a
         message_history session: a retry clears the TI's XCom before it starts, so nothing reads it."""
         from pydantic_ai import RunCancelled
@@ -2803,7 +2803,7 @@ class TestAgentOperatorHITLArgumentChecks:
         ],
     )
     @patch("airflow.providers.common.ai.operators.agent.AIRFLOW_V_3_1_PLUS", False)
-    def test_version_gate_reported_before_combination_errors(self, conflicting_kwargs):
+    def test_version_gate_reported_before_combination_errors(self, conflicting_kwargs) -> None:
         """When Airflow is older than 3.1, its version is the blocker, so it is what is reported.
 
         Dropping the conflicting argument would not make the operator work there, so reporting
@@ -2901,11 +2901,11 @@ class TestAgentOperatorSandboxContinuityGuards:
             ),
         ],
     )
-    def test_durable_with_a_sandbox_toolset_is_rejected_wherever_it_hides(self, toolsets):
+    def test_durable_with_a_sandbox_toolset_is_rejected_wherever_it_hides(self, toolsets) -> None:
         with pytest.raises(ValueError, match="durable execution cannot be used with a SandboxToolset"):
             AgentOperator(task_id="t", prompt="p", llm_conn_id="c", durable=True, toolsets=toolsets)
 
-    def test_durable_with_a_sandbox_in_a_toolset_capability_is_rejected(self):
+    def test_durable_with_a_sandbox_in_a_toolset_capability_is_rejected(self) -> None:
         """Tools reaching the agent through ``capabilities=[Toolset(...)]`` are durably cached
         too, so the same replay-against-nothing applies to them."""
         with pytest.raises(ValueError, match="durable execution cannot be used with a SandboxToolset"):
@@ -2917,7 +2917,7 @@ class TestAgentOperatorSandboxContinuityGuards:
                 agent_params={"capabilities": [Toolset(_sandbox_toolset())]},
             )
 
-    def test_a_callable_toolset_capability_is_refused_for_its_missing_id_not_its_sandbox(self):
+    def test_a_callable_toolset_capability_is_refused_for_its_missing_id_not_its_sandbox(self) -> None:
         """A factory resolved per run has no concrete toolset to look inside at parse time."""
         with pytest.raises(ValueError, match="a Toolset capability builds its toolset when the run starts"):
             AgentOperator(
@@ -2931,7 +2931,7 @@ class TestAgentOperatorSandboxContinuityGuards:
     @pytest.mark.skipif(
         not AIRFLOW_V_3_1_PLUS, reason="Human in the loop is only compatible with Airflow >= 3.1.0"
     )
-    def test_hitl_review_with_a_sandbox_toolset_is_rejected(self):
+    def test_hitl_review_with_a_sandbox_toolset_is_rejected(self) -> None:
         with pytest.raises(ValueError, match="enable_hitl_review=True cannot be used with a SandboxToolset"):
             AgentOperator(
                 task_id="t",
@@ -2941,7 +2941,7 @@ class TestAgentOperatorSandboxContinuityGuards:
                 toolsets=[_sandbox_toolset().prefixed("box")],
             )
 
-    def test_the_message_names_the_ways_out(self):
+    def test_the_message_names_the_ways_out(self) -> None:
         with pytest.raises(
             ValueError, match="Move the sandbox work into its own task. Or drop durable=True."
         ):
@@ -2950,7 +2950,7 @@ class TestAgentOperatorSandboxContinuityGuards:
             )
 
     @pytest.mark.parametrize("flag", [{"durable": True}, {"enable_hitl_review": True}])
-    def test_the_flags_stay_usable_without_a_sandbox(self, flag):
+    def test_the_flags_stay_usable_without_a_sandbox(self, flag) -> None:
         if "enable_hitl_review" in flag and not AIRFLOW_V_3_1_PLUS:
             pytest.skip("Human in the loop is only compatible with Airflow >= 3.1.0")
         op = AgentOperator(
@@ -2965,14 +2965,14 @@ class TestAgentOperatorSandboxContinuityGuards:
         )
         assert op.toolsets is not None
 
-    def test_a_sandbox_toolset_without_either_flag_is_fine(self):
+    def test_a_sandbox_toolset_without_either_flag_is_fine(self) -> None:
         op = AgentOperator(task_id="t", prompt="p", llm_conn_id="c", toolsets=[_sandbox_toolset()])
         assert isinstance(op.toolsets[0], SandboxToolset)
 
     @pytest.mark.skipif(
         not AIRFLOW_V_3_1_PLUS, reason="Human in the loop is only compatible with Airflow >= 3.1.0"
     )
-    def test_hitl_review_is_allowed_with_an_attached_sandbox(self):
+    def test_hitl_review_is_allowed_with_an_attached_sandbox(self) -> None:
         """The sandbox outlives the run, so the regenerated run finds the first run's files."""
         op = AgentOperator(
             task_id="t",
@@ -2987,7 +2987,7 @@ class TestAgentOperatorSandboxContinuityGuards:
     @pytest.mark.skipif(
         not AIRFLOW_V_3_1_PLUS, reason="Human in the loop is only compatible with Airflow >= 3.1.0"
     )
-    def test_hitl_review_is_refused_while_any_sandbox_toolset_provisions_its_own(self):
+    def test_hitl_review_is_refused_while_any_sandbox_toolset_provisions_its_own(self) -> None:
         with pytest.raises(ValueError, match="attach_to"):
             AgentOperator(
                 task_id="t",
@@ -3005,14 +3005,14 @@ class TestAgentOperatorSandboxContinuityGuards:
             pytest.param(_sandbox_toolset(), False, id="own"),
         ],
     )
-    def test_tool_approval_pauses_only_when_the_sandbox_outlives_the_pause(self, toolset, supported):
+    def test_tool_approval_pauses_only_when_the_sandbox_outlives_the_pause(self, toolset, supported) -> None:
         # The pause ends the run. An attached sandbox is still there when the resumed
         # run attaches again; one the toolset provisioned itself is gone.
         op = AgentOperator(task_id="t", prompt="p", llm_conn_id="c", toolsets=[toolset.prefixed("box")])
 
         assert op._supports_tool_approval() is supported
 
-    def test_durable_is_refused_even_with_an_attached_sandbox(self):
+    def test_durable_is_refused_even_with_an_attached_sandbox(self) -> None:
         # Replay does not re-execute the tool, so the workspace would not move with the
         # transcript; a cached write_file on a retry leaves no file behind.
         with pytest.raises(ValueError, match="durable execution cannot be used with a SandboxToolset"):
@@ -3027,7 +3027,7 @@ class TestAgentOperatorSandboxHandleTemplating:
     same per-task-instance rendering as a toolset's connection ID.
     """
 
-    def test_attach_to_is_rendered_through_toolsets(self):
+    def test_attach_to_is_rendered_through_toolsets(self) -> None:
         op = AgentOperator(
             task_id="t", prompt="p", llm_conn_id="c", toolsets=[_attached_sandbox_toolset(TEMPLATE)]
         )
@@ -3038,7 +3038,7 @@ class TestAgentOperatorSandboxHandleTemplating:
         assert op.toolsets[0].attach_to == "sb-42"
         assert ti.pulled == ["provision"]
 
-    def test_a_handle_inside_a_wrapper_is_rendered_too(self):
+    def test_a_handle_inside_a_wrapper_is_rendered_too(self) -> None:
         # ``.prefixed()`` is what the docs recommend for two sandboxes on one agent, and
         # pydantic-ai's wrapper declares no template_fields of its own.
         op = AgentOperator(
@@ -3187,7 +3187,7 @@ class TestAgentOperatorDurableByDefault:
     @pytest.mark.skipif(
         not AIRFLOW_V_3_4_PLUS, reason="a retry policy retries a task without retries from 3.4"
     )
-    def test_a_retry_policy_counts_as_retries(self, task_state_store_accessor):
+    def test_a_retry_policy_counts_as_retries(self, task_state_store_accessor) -> None:
         live = _run_two_attempts(
             task_state_store_accessor, retries=0, retry_policy=ExceptionRetryPolicy(rules=[])
         )
@@ -3229,7 +3229,7 @@ class TestAgentOperatorDurableByDefault:
 
         assert why == reason
 
-    def test_durable_false_runs_everything_again(self, task_state_store_accessor, caplog):
+    def test_durable_false_runs_everything_again(self, task_state_store_accessor, caplog) -> None:
         with caplog.at_level(logging.INFO):
             live = _run_two_attempts(task_state_store_accessor, retries=2, durable=False)
 
@@ -3303,7 +3303,7 @@ class TestAgentOperatorDurableByDefault:
         capabilities = op.llm_hook.create_agent.call_args.kwargs["capabilities"]
         assert len([c for c in capabilities if isinstance(c, AirflowDurability)]) == 1
 
-    def test_a_context_without_a_task_state_store_turns_it_off(self, caplog):
+    def test_a_context_without_a_task_state_store_turns_it_off(self, caplog) -> None:
         op = _agent_op(_answer, retries=2)
 
         with caplog.at_level(logging.INFO):
@@ -3409,7 +3409,7 @@ class TestAgentOperatorDurableByDefault:
 
         assert "Durable execution is off" not in caplog.text
 
-    def test_durable_true_keeps_pydantic_ais_refusal(self, task_state_store_accessor):
+    def test_durable_true_keeps_pydantic_ais_refusal(self, task_state_store_accessor) -> None:
         op = _agent_op(_answer, retries=2, durable=True, capabilities=[IdlessLedger()])
 
         with pytest.raises(UserError, match="contributes durable operations and needs an explicit"):
@@ -3536,7 +3536,7 @@ class TestAgentOperatorDurableByDefault:
 
         assert op._is_durable_run is True
 
-    def test_durable_true_keeps_a_model_switch(self, task_state_store_accessor):
+    def test_durable_true_keeps_a_model_switch(self, task_state_store_accessor) -> None:
         """``durable=True`` asked for durable execution, so a switch to a model instance stays pydantic-ai's refusal."""
         op = _agent_op(
             _answer, retries=2, durable=True, capabilities=[SelectModel(lambda ctx: FunctionModel(_answer))]
@@ -3762,7 +3762,7 @@ class TestAgentOperatorDurableByDefault:
 
         assert op.durable is True
 
-    def test_durable_true_refuses_a_sandbox_a_capability_contributes_when_the_dag_loads(self):
+    def test_durable_true_refuses_a_sandbox_a_capability_contributes_when_the_dag_loads(self) -> None:
         with pytest.raises(ValueError, match="durable execution cannot be used with a SandboxToolset"):
             AgentOperator(
                 task_id="t",
@@ -3772,7 +3772,7 @@ class TestAgentOperatorDurableByDefault:
                 capabilities=[Capability(toolsets=[_sandbox_toolset()])],
             )
 
-    def test_durable_true_refuses_a_toolset_inside_a_combined_capability_when_the_dag_loads(self):
+    def test_durable_true_refuses_a_toolset_inside_a_combined_capability_when_the_dag_loads(self) -> None:
         with pytest.raises(ValueError, match="a toolset without an id sits inside a combined"):
             AgentOperator(
                 task_id="t",
@@ -3799,7 +3799,7 @@ class TestAgentOperatorDurableByDefault:
             assert op.execute(context=context) == "done"
 
     @pytest.mark.parametrize(("retries", "expected"), [(2, True), (0, False)])
-    def test_spans_say_whether_the_run_is_durable(self, task_state_store_accessor, retries, expected):
+    def test_spans_say_whether_the_run_is_durable(self, task_state_store_accessor, retries, expected) -> None:
         op = _agent_op(_answer, retries=retries)
 
         with patch(
@@ -3812,7 +3812,7 @@ class TestAgentOperatorDurableByDefault:
 
 class TestAgentOperatorRunIdentity:
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
-    def test_run_id_usage_and_model_pushed_to_xcom(self, mock_hook_cls, make_mock_run_result):
+    def test_run_id_usage_and_model_pushed_to_xcom(self, mock_hook_cls, make_mock_run_result) -> None:
         """The pydantic-ai run id, resolved model name, and token usage are exposed on XCom."""
         mock_agent = _make_mock_agent("ok", make_mock_run_result)
         mock_agent.run_sync.return_value.run_id = "the-run-id"
@@ -3839,7 +3839,7 @@ class TestAgentOperatorRunIdentity:
         }
 
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
-    def test_usage_cost_is_stringified_on_xcom(self, mock_hook_cls, make_mock_run_result):
+    def test_usage_cost_is_stringified_on_xcom(self, mock_hook_cls, make_mock_run_result) -> None:
         """A non-None run cost (Decimal) is stringified before it goes to XCom."""
         mock_agent = _make_mock_agent("ok", make_mock_run_result, cost=PRICED_COST)
         mock_hook_cls.get_hook.return_value.create_agent.return_value = mock_agent
@@ -3916,7 +3916,7 @@ class TestAgentOperatorUsageBudget:
     """Failure-path usage accounting and the Airflow >= 3.3 cross-attempt usage budget."""
 
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
-    def test_failure_pushes_partial_usage_to_xcom(self, mock_hook_cls):
+    def test_failure_pushes_partial_usage_to_xcom(self, mock_hook_cls) -> None:
         """A failed attempt still reports the usage it incurred before raising."""
         mock_agent = MagicMock(spec=["run_sync", "instrument"])
 
@@ -4002,7 +4002,7 @@ class TestAgentOperatorUsageBudget:
         assert mock_log_run_usage.call_args.kwargs == {"outcome": "failed"}
 
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
-    def test_failure_does_not_push_xcom_when_do_xcom_push_is_false(self, mock_hook_cls):
+    def test_failure_does_not_push_xcom_when_do_xcom_push_is_false(self, mock_hook_cls) -> None:
         """``do_xcom_push=False`` must also suppress the failure-path usage XCom."""
         mock_agent = MagicMock(spec=["run_sync", "instrument"])
 
@@ -4524,7 +4524,7 @@ class TestAgentOperatorUsageBudget:
             op.execute(context=context)
 
     @patch("airflow.providers.common.ai.operators.agent.PydanticAIHook", autospec=True)
-    def test_exception_before_the_agent_run_still_propagates_original_type(self, mock_hook_cls):
+    def test_exception_before_the_agent_run_still_propagates_original_type(self, mock_hook_cls) -> None:
         """When ``_run_agent_tracked`` is patched to raise as soon as it is entered,
         ``_report_failed_run`` must not replace the run's own exception with a
         different type while it computes and reports this attempt's usage."""
@@ -4803,7 +4803,7 @@ class TestAgentOperatorDurableUsageBudgetEndToEnd:
     so a retry that is charged for anything it replays fails with ``UsageLimitExceeded``.
     """
 
-    def test_retry_that_replays_everything_counts_nothing(self):
+    def test_retry_that_replays_everything_counts_nothing(self) -> None:
         scenario = _DurableBudgetScenario()
         raised, _ = scenario.run_attempt(fail_after_run=True)
         assert isinstance(raised, RuntimeError)
@@ -4820,7 +4820,7 @@ class TestAgentOperatorDurableUsageBudgetEndToEnd:
         assert usage_xcom["total_tokens"] == 0
         assert Decimal(usage_xcom["cost"]) == 0
 
-    def test_retry_after_an_attempt_that_failed_during_its_own_replay(self):
+    def test_retry_after_an_attempt_that_failed_during_its_own_replay(self) -> None:
         """The second attempt is killed while replaying ``tool_b`` (step 2). It spent
         nothing, so neither it nor the third attempt may change the total."""
         scenario = _DurableBudgetScenario()
@@ -4837,7 +4837,7 @@ class TestAgentOperatorDurableUsageBudgetEndToEnd:
         assert (scenario.live_model_calls, scenario.live_tool_calls) == (2, 2)
         scenario.assert_budget_matches_live_spend()
 
-    def test_retry_after_a_clear_counts_only_what_runs_live_since_the_clear(self):
+    def test_retry_after_a_clear_counts_only_what_runs_live_since_the_clear(self) -> None:
         """A clear bumps ``max_tries``: the budget restarts at zero but the durable cache
         stays, so the first model step and ``tool_a`` replay for free in the new cycle.
         A second failure and retry in that cycle must not add them either."""
@@ -4859,7 +4859,7 @@ class TestAgentOperatorDurableUsageBudgetEndToEnd:
         assert (scenario.live_model_calls, scenario.live_tool_calls) == (1, 1)
         scenario.assert_budget_matches_live_spend()
 
-    def test_retry_after_the_conversation_diverged_counts_every_live_call(self):
+    def test_retry_after_the_conversation_diverged_counts_every_live_call(self) -> None:
         """The prompt changed, so step 0 re-runs live and the model issues new tool call
         ids: the cached ``tool_a`` result no longer matches and runs live too."""
         scenario = _DurableBudgetScenario()
@@ -4875,7 +4875,7 @@ class TestAgentOperatorDurableUsageBudgetEndToEnd:
         assert (scenario.live_model_calls, scenario.live_tool_calls) == (3, 3)
         scenario.assert_budget_matches_live_spend()
 
-    def test_retry_whose_replayed_tool_result_no_longer_matches(self):
+    def test_retry_whose_replayed_tool_result_no_longer_matches(self) -> None:
         """The model step replays, so its tool calls were credited up front, but the recorded
         ``tool_a`` entry no longer matches (its fingerprint is overwritten here): ``tool_a``,
         and every step after it, runs live and must be counted, and checked against the limit."""
@@ -4898,7 +4898,7 @@ class TestAgentOperatorDurableUsageBudgetEndToEnd:
         assert (scenario.live_model_calls, scenario.live_tool_calls) == (3, 4)
         scenario.assert_budget_matches_live_spend()
 
-    def test_retry_whose_replayed_tool_results_all_no_longer_match(self):
+    def test_retry_whose_replayed_tool_results_all_no_longer_match(self) -> None:
         """Both credited tool calls in the replayed step's batch turn out live: the
         recheck must be against the whole batch, not just the old recheck, which
         collapsed to the seed plus one, so the limit is still caught no matter which
@@ -5003,14 +5003,14 @@ class TestAgentOperatorMasksToolOutput:
 
         return FunctionToolset(tools=[read_setting], id="settings")
 
-    def test_a_toolset_passed_as_toolsets(self, registered_secret):
+    def test_a_toolset_passed_as_toolsets(self, registered_secret) -> None:
         op = AgentOperator(
             task_id="t", prompt="hi", llm_conn_id="c", toolsets=[self._dag_authors_toolset(registered_secret)]
         )
 
         assert self._run(op) == "api key: ***"
 
-    def test_a_toolset_passed_through_agent_params(self, registered_secret):
+    def test_a_toolset_passed_through_agent_params(self, registered_secret) -> None:
         op = AgentOperator(
             task_id="t",
             prompt="hi",
@@ -5020,7 +5020,7 @@ class TestAgentOperatorMasksToolOutput:
 
         assert self._run(op) == "api key: ***"
 
-    def test_a_function_that_builds_a_toolset_per_run(self, registered_secret):
+    def test_a_function_that_builds_a_toolset_per_run(self, registered_secret) -> None:
         """pydantic-ai accepts such a function wherever it accepts a toolset."""
         op = AgentOperator(
             task_id="t",
@@ -5077,7 +5077,7 @@ class TestAgentOperatorMasksToolOutput:
             pytest.param(lambda ts: _ToolsFromGetToolset(ts), id="capability-providing-tools"),
         ],
     )
-    def test_tools_from_any_capability(self, registered_secret, capability):
+    def test_tools_from_any_capability(self, registered_secret, capability) -> None:
         op = AgentOperator(
             task_id="t",
             prompt="hi",
@@ -5087,7 +5087,7 @@ class TestAgentOperatorMasksToolOutput:
 
         assert self._run(op) == "api key: ***"
 
-    def test_other_capabilities_only_see_the_masked_result(self, registered_secret):
+    def test_other_capabilities_only_see_the_masked_result(self, registered_secret) -> None:
         seen = []
         op = AgentOperator(
             task_id="t",
@@ -5145,7 +5145,7 @@ class TestAgentOperatorMasksToolOutput:
         assert reply.content == "bad key ***"
         assert "Tool read_setting failed" not in caplog.messages
 
-    def test_a_toolset_that_masks_its_own_output_is_not_wrapped_again(self):
+    def test_a_toolset_that_masks_its_own_output_is_not_wrapped_again(self) -> None:
         sql = SQLToolset("pg_default")
         op = AgentOperator(
             task_id="t", prompt="hi", llm_conn_id="c", toolsets=[sql], enable_tool_logging=False

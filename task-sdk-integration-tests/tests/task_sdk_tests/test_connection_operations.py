@@ -31,7 +31,7 @@ from airflow.sdk.execution_time.comms import ErrorResponse
 from task_sdk_tests import console
 
 
-def test_connection_get(sdk_client):
+def test_connection_get(sdk_client) -> None:
     """
     Test getting connection details.
 
@@ -58,7 +58,7 @@ def test_connection_get(sdk_client):
     console.print("[green]✅ Connection get test passed!")
 
 
-def test_connection_get_not_found(sdk_client):
+def test_connection_get_not_found(sdk_client) -> None:
     """
     Test getting a non-existent connection.
 

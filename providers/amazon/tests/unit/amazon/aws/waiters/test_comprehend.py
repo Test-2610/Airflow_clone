@@ -30,7 +30,7 @@ from airflow.providers.amazon.aws.sensors.comprehend import (
 
 
 class TestComprehendCustomWaiters:
-    def test_service_waiters(self):
+    def test_service_waiters(self) -> None:
         assert "pii_entities_detection_job_complete" in ComprehendHook().list_waiters()
         assert "create_document_classifier_complete" in ComprehendHook().list_waiters()
         assert "document_classifier_deletable" in ComprehendHook().list_waiters()
@@ -52,19 +52,19 @@ class TestComprehendStartPiiEntitiesDetectionJobCompleteWaiter(TestComprehendCus
             yield mock_getter
 
     @pytest.mark.parametrize("state", ComprehendStartPiiEntitiesDetectionJobCompletedSensor.SUCCESS_STATES)
-    def test_pii_entities_detection_job_complete(self, state, mock_get_job):
+    def test_pii_entities_detection_job_complete(self, state, mock_get_job) -> None:
         mock_get_job.return_value = {"PiiEntitiesDetectionJobProperties": {"JobStatus": state}}
 
         ComprehendHook().get_waiter(self.WAITER_NAME).wait(JobId="job_id")
 
     @pytest.mark.parametrize("state", ComprehendStartPiiEntitiesDetectionJobCompletedSensor.FAILURE_STATES)
-    def test_pii_entities_detection_job_failed(self, state, mock_get_job):
+    def test_pii_entities_detection_job_failed(self, state, mock_get_job) -> None:
         mock_get_job.return_value = {"PiiEntitiesDetectionJobProperties": {"JobStatus": state}}
 
         with pytest.raises(botocore.exceptions.WaiterError):
             ComprehendHook().get_waiter(self.WAITER_NAME).wait(JobId="job_id")
 
-    def test_pii_entities_detection_job_wait(self, mock_get_job):
+    def test_pii_entities_detection_job_wait(self, mock_get_job) -> None:
         wait = {"PiiEntitiesDetectionJobProperties": {"JobStatus": "IN_PROGRESS"}}
         success = {"PiiEntitiesDetectionJobProperties": {"JobStatus": "COMPLETED"}}
         mock_get_job.side_effect = [wait, wait, success]
@@ -83,19 +83,19 @@ class TestComprehendDocumentClassifierCompleteWaiter(TestComprehendCustomWaiters
             yield mock_getter
 
     @pytest.mark.parametrize("state", ComprehendCreateDocumentClassifierCompletedSensor.SUCCESS_STATES)
-    def test_create_document_classifier_complete(self, state, mock_describe_document_classifier):
+    def test_create_document_classifier_complete(self, state, mock_describe_document_classifier) -> None:
         mock_describe_document_classifier.return_value = {"DocumentClassifierProperties": {"Status": state}}
 
         ComprehendHook().get_waiter(self.WAITER_NAME).wait(DocumentClassifierArn="arn")
 
     @pytest.mark.parametrize("state", ComprehendCreateDocumentClassifierCompletedSensor.FAILURE_STATES)
-    def test_create_document_classifier_failed(self, state, mock_describe_document_classifier):
+    def test_create_document_classifier_failed(self, state, mock_describe_document_classifier) -> None:
         mock_describe_document_classifier.return_value = {"DocumentClassifierProperties": {"Status": state}}
 
         with pytest.raises(botocore.exceptions.WaiterError):
             ComprehendHook().get_waiter(self.WAITER_NAME).wait(DocumentClassifierArn="arn")
 
-    def test_create_document_classifier_wait(self, mock_describe_document_classifier):
+    def test_create_document_classifier_wait(self, mock_describe_document_classifier) -> None:
         wait = {"DocumentClassifierProperties": {"Status": "TRAINING"}}
         success = {"DocumentClassifierProperties": {"Status": "TRAINED"}}
         mock_describe_document_classifier.side_effect = [wait, wait, success]
@@ -114,7 +114,7 @@ class TestComprehendDocumentClassifierDeletableWaiter(TestComprehendCustomWaiter
             yield mock_getter
 
     @pytest.mark.parametrize("state", ["TRAINED", "TRAINED_WITH_WARNING", "IN_ERROR", "STOPPED"])
-    def test_document_classifier_deletable(self, state, mock_describe_document_classifier):
+    def test_document_classifier_deletable(self, state, mock_describe_document_classifier) -> None:
         mock_describe_document_classifier.return_value = {"DocumentClassifierProperties": {"Status": state}}
 
         ComprehendHook().get_waiter(self.WAITER_NAME).wait(DocumentClassifierArn="arn")
@@ -148,7 +148,7 @@ class TestComprehendDocumentClassifierDeletableWaiter(TestComprehendCustomWaiter
 
         mock_describe_document_classifier.assert_called_once_with(DocumentClassifierArn="arn")
 
-    def test_document_classifier_deletable_wait(self, mock_describe_document_classifier):
+    def test_document_classifier_deletable_wait(self, mock_describe_document_classifier) -> None:
         wait = {"DocumentClassifierProperties": {"Status": "STOP_REQUESTED"}}
         success = {"DocumentClassifierProperties": {"Status": "STOPPED"}}
         mock_describe_document_classifier.side_effect = [wait, wait, success]

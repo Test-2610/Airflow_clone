@@ -25,7 +25,7 @@ class TestDagProcessorDeployment:
 
     TEMPLATE_FILE = "templates/dag-processor/dag-processor-deployment.yaml"
 
-    def test_should_add_global_labels(self):
+    def test_should_add_global_labels(self) -> None:
         """Test adding only .Values.labels."""
         docs = render_chart(
             values={
@@ -40,7 +40,7 @@ class TestDagProcessorDeployment:
             == "test_global_label_value"
         )
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         """Test adding only .Values.dagProcessor.labels."""
         docs = render_chart(
             values={
@@ -57,7 +57,7 @@ class TestDagProcessorDeployment:
             == "test_component_label_value"
         )
 
-    def test_should_merge_global_and_component_specific_labels(self):
+    def test_should_merge_global_and_component_specific_labels(self) -> None:
         """Test adding both .Values.labels and .Values.dagProcessor.labels."""
         docs = render_chart(
             values={
@@ -80,7 +80,7 @@ class TestDagProcessorDeployment:
             == "test_component_label_value"
         )
 
-    def test_component_specific_labels_should_override_global_labels(self):
+    def test_component_specific_labels_should_override_global_labels(self) -> None:
         """Test that component-specific labels take precedence over global labels with the same key."""
         docs = render_chart(
             values={

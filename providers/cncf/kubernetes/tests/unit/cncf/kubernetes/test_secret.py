@@ -29,11 +29,11 @@ from airflow.providers.cncf.kubernetes.secret import Secret
 
 
 class TestSecret:
-    def test_invalid_deploy_type(self):
+    def test_invalid_deploy_type(self) -> None:
         with pytest.raises(AirflowConfigException, match="deploy_type must be env or volume"):
             Secret("file", "/etc/foo", "secret")
 
-    def test_key_without_deploy_target(self):
+    def test_key_without_deploy_target(self) -> None:
         with pytest.raises(
             AirflowConfigException, match="If `key` is set, `deploy_target` should not be None"
         ):
@@ -46,10 +46,10 @@ class TestSecret:
             pytest.param("volume", "/etc/lower", "/etc/lower", id="volume-target-unchanged"),
         ],
     )
-    def test_deploy_target_normalization(self, deploy_type, deploy_target, expected_target):
+    def test_deploy_target_normalization(self, deploy_type, deploy_target, expected_target) -> None:
         assert Secret(deploy_type, deploy_target, "secret").deploy_target == expected_target
 
-    def test_equality_and_hash(self):
+    def test_equality_and_hash(self) -> None:
         secret = Secret("env", "name", "secret", "key")
         same = Secret("env", "NAME", "secret", "key")
         different = Secret("env", "name", "secret", "other_key")
@@ -59,10 +59,10 @@ class TestSecret:
         assert secret != different
         assert len({secret, same, different}) == 2
 
-    def test_repr(self):
+    def test_repr(self) -> None:
         assert repr(Secret("env", "name", "secret", "key")) == "Secret(env, NAME, secret, key)"
 
-    def test_attach_to_pod_does_not_mutate_input(self):
+    def test_attach_to_pod_does_not_mutate_input(self) -> None:
         pod = k8s.V1Pod(spec=k8s.V1PodSpec(containers=[k8s.V1Container(name="base")]))
 
         result = Secret("env", None, "secret_a").attach_to_pod(pod)
@@ -72,21 +72,21 @@ class TestSecret:
         ]
         assert pod.spec.containers[0].env_from is None
 
-    def test_to_env_secret(self):
+    def test_to_env_secret(self) -> None:
         secret = Secret("env", "name", "secret", "key")
         assert secret.to_env_secret() == k8s.V1EnvVar(
             name="NAME",
             value_from=k8s.V1EnvVarSource(secret_key_ref=k8s.V1SecretKeySelector(name="secret", key="key")),
         )
 
-    def test_to_env_from_secret(self):
+    def test_to_env_from_secret(self) -> None:
         secret = Secret("env", None, "secret")
         assert secret.to_env_from_secret() == k8s.V1EnvFromSource(
             secret_ref=k8s.V1SecretEnvSource(name="secret")
         )
 
     @mock.patch("uuid.uuid4")
-    def test_to_volume_secret(self, mock_uuid):
+    def test_to_volume_secret(self, mock_uuid) -> None:
         mock_uuid.return_value = "0"
         secret = Secret("volume", "/etc/foo", "secret_b")
         assert secret.to_volume_secret() == (
@@ -95,7 +95,7 @@ class TestSecret:
         )
 
     @mock.patch("uuid.uuid4")
-    def test_only_mount_sub_secret(self, mock_uuid):
+    def test_only_mount_sub_secret(self, mock_uuid) -> None:
         mock_uuid.return_value = "0"
         items = [k8s.V1KeyToPath(key="my-username", path="/extra/path")]
         secret = Secret("volume", "/etc/foo", "secret_b", items=items)
@@ -107,7 +107,7 @@ class TestSecret:
         )
 
     @mock.patch("uuid.uuid4")
-    def test_attach_to_pod(self, mock_uuid, data_file):
+    def test_attach_to_pod(self, mock_uuid, data_file) -> None:
         static_uuid = uuid.UUID("cf4a56d2-8101-4217-b027-2af6216feb48")
         mock_uuid.return_value = static_uuid
         template_file = data_file("pods/generator_base.yaml").as_posix()

@@ -33,7 +33,7 @@ class TestKylinHook:
         self.hook = KylinHook(kylin_conn_id="kylin_default", project="learn_kylin")
 
     @patch("kylinpy.Kylin.get_job")
-    def test_get_job_status(self, mock_job):
+    def test_get_job_status(self, mock_job) -> None:
         job = MagicMock()
         job.status = "ERROR"
         mock_job.return_value = job

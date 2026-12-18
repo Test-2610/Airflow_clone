@@ -42,7 +42,7 @@ def timetable():
 
 
 @time_machine.travel(DURING_DATE)
-def test_runs_without_start_date(timetable):
+def test_runs_without_start_date(timetable) -> None:
     next_info = timetable.next_dagrun_info(
         last_automated_data_interval=None,
         restriction=TimeRestriction(earliest=None, latest=None, catchup=False),
@@ -54,7 +54,7 @@ def test_runs_without_start_date(timetable):
 
 
 @time_machine.travel(AFTER_DATE)
-def test_subsequent_runs_without_start_date(timetable):
+def test_subsequent_runs_without_start_date(timetable) -> None:
     next_info = timetable.next_dagrun_info(
         last_automated_data_interval=DataInterval(DURING_DATE, DURING_DATE),
         restriction=TimeRestriction(earliest=None, latest=None, catchup=False),
@@ -66,7 +66,7 @@ def test_subsequent_runs_without_start_date(timetable):
 
 
 @time_machine.travel(DURING_DATE)
-def test_first_run_after_start_date_correct_interval(timetable, restriction):
+def test_first_run_after_start_date_correct_interval(timetable, restriction) -> None:
     next_info = timetable.next_dagrun_info(
         last_automated_data_interval=None,
         restriction=restriction,
@@ -77,7 +77,7 @@ def test_first_run_after_start_date_correct_interval(timetable, restriction):
 
 
 @time_machine.travel(BEFORE_DATE)
-def test_first_run_before_start_date_correct_interval(timetable, restriction):
+def test_first_run_before_start_date_correct_interval(timetable, restriction) -> None:
     next_info = timetable.next_dagrun_info(
         last_automated_data_interval=None,
         restriction=restriction,
@@ -88,7 +88,7 @@ def test_first_run_before_start_date_correct_interval(timetable, restriction):
 
 
 @time_machine.travel(DURING_DATE)
-def test_run_uses_utcnow(timetable, restriction):
+def test_run_uses_utcnow(timetable, restriction) -> None:
     next_info = timetable.next_dagrun_info(
         last_automated_data_interval=DataInterval(START_DATE, DURING_DATE),
         restriction=restriction,
@@ -98,7 +98,7 @@ def test_run_uses_utcnow(timetable, restriction):
 
 
 @time_machine.travel(AFTER_DATE)
-def test_no_runs_after_end_date(timetable, restriction):
+def test_no_runs_after_end_date(timetable, restriction) -> None:
     next_info = timetable.next_dagrun_info(
         last_automated_data_interval=DataInterval(START_DATE, DURING_DATE),
         restriction=restriction,
@@ -108,7 +108,7 @@ def test_no_runs_after_end_date(timetable, restriction):
 
 
 @time_machine.travel(BEFORE_DATE)
-def test_no_false_triggering_with_future_start_date_after_run(timetable, restriction):
+def test_no_false_triggering_with_future_start_date_after_run(timetable, restriction) -> None:
     next_info = timetable.next_dagrun_info(
         last_automated_data_interval=DataInterval(BEFORE_DATE, BEFORE_DATE.add(hours=1)),
         restriction=restriction,

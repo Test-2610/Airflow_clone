@@ -60,7 +60,7 @@ def find_waiter_triggers() -> list[type[AwsBaseWaiterTrigger]]:
     find_waiter_triggers(),
     ids=lambda cls: cls.__name__,
 )
-def test_waiter_trigger_can_build_a_hook(trigger_class):
+def test_waiter_trigger_can_build_a_hook(trigger_class) -> None:
     """The hook a trigger names must accept what ``_hook_parameters`` will pass it."""
     if trigger_class.hook is not AwsBaseWaiterTrigger.hook:
         pytest.skip(f"{trigger_class.__name__} builds its hook by hand")

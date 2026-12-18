@@ -66,14 +66,14 @@ def _verify_address(address: str) -> None:
 
 @mock_aws
 class TestSesHook:
-    def test_get_conn(self):
+    def test_get_conn(self) -> None:
         hook = SesHook(aws_conn_id="aws_default")
         assert hook.get_conn() is not None
 
     @pytest.mark.parametrize("to", TEST_TO_ADDRESSES)
     @pytest.mark.parametrize("cc", TEST_CC_ADDRESSES)
     @pytest.mark.parametrize("bcc", TEST_BCC_ADDRESSES)
-    def test_send_email(self, to, cc, bcc):
+    def test_send_email(self, to, cc, bcc) -> None:
         _verify_address(TEST_FROM_ADDRESS)
         hook = SesHook()
 
@@ -107,7 +107,7 @@ class TestAsyncSesHook:
             mocked_conn.return_value.__aenter__.return_value = mock_async_client
             yield mocked_conn
 
-    async def test_get_async_conn(self, mock_get_async_conn, mock_async_client):
+    async def test_get_async_conn(self, mock_get_async_conn, mock_async_client) -> None:
         hook = SesHook()
         async with await hook.get_async_conn() as async_conn:
             assert async_conn is mock_async_client
@@ -115,7 +115,7 @@ class TestAsyncSesHook:
     @pytest.mark.parametrize("to", TEST_TO_ADDRESSES)
     @pytest.mark.parametrize("cc", TEST_CC_ADDRESSES)
     @pytest.mark.parametrize("bcc", TEST_BCC_ADDRESSES)
-    async def test_asend_email(self, mock_get_async_conn, mock_async_client, to, cc, bcc):
+    async def test_asend_email(self, mock_get_async_conn, mock_async_client, to, cc, bcc) -> None:
         _verify_address(TEST_FROM_ADDRESS)
         hook = SesHook()
 
@@ -141,7 +141,7 @@ class TestAsyncSesHook:
 
 
 class TestBuildMimeMessage:
-    def test_message_and_recipients(self, tmp_path):
+    def test_message_and_recipients(self, tmp_path) -> None:
         attachment = tmp_path / "report.txt"
         attachment.write_bytes(b"data")
 
@@ -170,7 +170,7 @@ class TestBuildMimeMessage:
         assert attachment_part["Content-ID"] == "<report.txt>"
         assert attachment_part.get_payload(decode=True) == b"data"
 
-    def test_without_sender_omits_from_header(self):
+    def test_without_sender_omits_from_header(self) -> None:
         msg, _ = _build_mime_message(
             mail_from=None, to="to@domain.com", subject=TEST_SUBJECT, html_content=TEST_HTML_CONTENT
         )
@@ -184,14 +184,14 @@ class TestBuildMimeMessage:
             pytest.param(["to@domain.com", 2], "The items in your iterable must be strings", id="not_string"),
         ],
     )
-    def test_rejects_non_string_addresses(self, to, match):
+    def test_rejects_non_string_addresses(self, to, match) -> None:
         with pytest.raises(TypeError, match=match):
             _build_mime_message(
                 mail_from=TEST_FROM_ADDRESS, to=to, subject=TEST_SUBJECT, html_content=TEST_HTML_CONTENT
             )
 
 
-def test_hook_imports_without_core_email_utils():
+def test_hook_imports_without_core_email_utils() -> None:
     """``airflow.utils.email`` is moving to the SMTP provider, so the hook must not import it."""
     script = (
         "import sys\n"

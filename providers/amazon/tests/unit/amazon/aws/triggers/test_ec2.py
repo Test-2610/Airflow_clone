@@ -32,7 +32,7 @@ TEST_POLL_INTERVAL = 100
 
 
 class TestEC2StateSensorTrigger:
-    def test_ec2_state_sensor_trigger_serialize(self):
+    def test_ec2_state_sensor_trigger_serialize(self) -> None:
         test_ec2_state_sensor = EC2StateSensorTrigger(
             instance_id=TEST_INSTANCE_ID,
             target_state=TEST_TARGET_STATE,
@@ -51,7 +51,7 @@ class TestEC2StateSensorTrigger:
         assert args["verify"] is None
         assert args["botocore_config"] is None
 
-    def test_ec2_state_sensor_trigger_serializes_generic_hook_params(self):
+    def test_ec2_state_sensor_trigger_serializes_generic_hook_params(self) -> None:
         test_ec2_state_sensor = EC2StateSensorTrigger(
             instance_id=TEST_INSTANCE_ID,
             target_state=TEST_TARGET_STATE,
@@ -74,7 +74,7 @@ class TestEC2StateSensorTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.ec2.EC2Hook.get_instance_state_async")
     @mock.patch("airflow.providers.amazon.aws.hooks.ec2.EC2Hook.get_async_conn")
-    async def test_ec2_state_sensor_run(self, mock_async_conn, mock_get_instance_state_async):
+    async def test_ec2_state_sensor_run(self, mock_async_conn, mock_get_instance_state_async) -> None:
         mock = AsyncMock()
         mock_async_conn.return_value.__aenter__.return_value = mock
         mock_get_instance_state_async.return_value = TEST_TARGET_STATE

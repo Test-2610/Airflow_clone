@@ -33,7 +33,7 @@ from tests_common.test_utils.version_compat import AIRFLOW_V_3_0_PLUS
 class TestFileTrigger:
     FILE_PATH = "/files/dags/example_async_file.py"
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """Asserts that the trigger correctly serializes its arguments and classpath."""
         trigger = FileTrigger(filepath=self.FILE_PATH, poll_interval=5)
         classpath, kwargs = trigger.serialize()
@@ -45,7 +45,7 @@ class TestFileTrigger:
         }
 
     @pytest.mark.asyncio
-    async def test_task_file_trigger(self, tmp_path):
+    async def test_task_file_trigger(self, tmp_path) -> None:
         """Asserts that the trigger only goes off on or after file is found"""
         tmp_dir = tmp_path / "test_dir"
         await anyio.Path(tmp_dir).mkdir()
@@ -74,7 +74,7 @@ class TestFileTrigger:
 class TestFileDeleteTrigger:
     FILE_PATH = "/files/dags/example_async_file.py"
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """Asserts that the trigger correctly serializes its arguments and classpath."""
         trigger = FileDeleteTrigger(filepath=self.FILE_PATH, poll_interval=5)
         classpath, kwargs = trigger.serialize()
@@ -85,7 +85,7 @@ class TestFileDeleteTrigger:
         }
 
     @pytest.mark.asyncio
-    async def test_file_delete_trigger(self, tmp_path):
+    async def test_file_delete_trigger(self, tmp_path) -> None:
         """Asserts that the trigger goes off on or after file is found and that the files gets deleted."""
         tmp_dir = tmp_path / "test_dir"
         await anyio.Path(tmp_dir).mkdir()
@@ -116,7 +116,7 @@ class TestFileDeleteTrigger:
 class TestDirectoryFileDeleteTrigger:
     DIRECTORY = "/data/flags"
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         trigger = DirectoryFileDeleteTrigger(
             directory=self.DIRECTORY, filename="orders_us.flag", poke_interval=5
         )
@@ -128,7 +128,7 @@ class TestDirectoryFileDeleteTrigger:
             "poke_interval": 5,
         }
 
-    def test_shared_stream_key_groups_same_directory_and_cadence(self):
+    def test_shared_stream_key_groups_same_directory_and_cadence(self) -> None:
         a = DirectoryFileDeleteTrigger(directory=self.DIRECTORY, filename="us.flag", poke_interval=1.0)
         b = DirectoryFileDeleteTrigger(directory=self.DIRECTORY, filename="eu.flag", poke_interval=1.0)
         c = DirectoryFileDeleteTrigger(directory=self.DIRECTORY, filename="us.flag", poke_interval=2.0)
@@ -147,19 +147,19 @@ class TestDirectoryFileDeleteTrigger:
             ("/data/parent/../flags", "/data/flags"),
         ],
     )
-    def test_shared_stream_key_normalises_trivial_path_variants(self, first, second):
+    def test_shared_stream_key_normalises_trivial_path_variants(self, first, second) -> None:
         a = DirectoryFileDeleteTrigger(directory=first, filename="us.flag", poke_interval=1.0)
         b = DirectoryFileDeleteTrigger(directory=second, filename="us.flag", poke_interval=1.0)
         assert a.shared_stream_key() == b.shared_stream_key()
 
-    def test_shared_stream_key_realpath_trailing_slash(self, tmp_path):
+    def test_shared_stream_key_realpath_trailing_slash(self, tmp_path) -> None:
         """Trailing slash variant keys to the same group as the plain path."""
         real_dir = str(tmp_path / "flags")
         a = DirectoryFileDeleteTrigger(directory=real_dir, filename="f", poke_interval=1.0)
         b = DirectoryFileDeleteTrigger(directory=real_dir + "/", filename="f", poke_interval=1.0)
         assert a.shared_stream_key() == b.shared_stream_key()
 
-    def test_shared_stream_key_realpath_relative_vs_absolute(self, tmp_path, monkeypatch):
+    def test_shared_stream_key_realpath_relative_vs_absolute(self, tmp_path, monkeypatch) -> None:
         """A relative path resolves to the same key as its absolute equivalent."""
         monkeypatch.chdir(tmp_path)
         a = DirectoryFileDeleteTrigger(directory=".", filename="f", poke_interval=1.0)
@@ -170,7 +170,7 @@ class TestDirectoryFileDeleteTrigger:
         not hasattr(__import__("os"), "symlink"),
         reason="symlinks not supported on this platform",
     )
-    def test_shared_stream_key_realpath_symlink_vs_target(self, tmp_path):
+    def test_shared_stream_key_realpath_symlink_vs_target(self, tmp_path) -> None:
         """A symlink and its target resolve to the same key."""
 
         real_dir = tmp_path / "real"
@@ -232,7 +232,7 @@ class TestDirectoryFileDeleteTrigger:
         assert events == []
 
     @pytest.mark.asyncio
-    async def test_open_shared_stream_handles_missing_directory(self, tmp_path):
+    async def test_open_shared_stream_handles_missing_directory(self, tmp_path) -> None:
         missing = tmp_path / "does_not_exist"
         snapshots = []
 
@@ -299,7 +299,7 @@ class TestDirectoryFileDeleteTrigger:
         assert call_count == 2
 
     @pytest.mark.asyncio
-    async def test_run_standalone_fallback_polls_until_filename_appears(self, tmp_path):
+    async def test_run_standalone_fallback_polls_until_filename_appears(self, tmp_path) -> None:
         directory = tmp_path / "flags"
         await anyio.Path(directory).mkdir()
         target = anyio.Path(directory) / "us.flag"

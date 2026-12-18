@@ -63,7 +63,7 @@ class TestAthenaSQLHookConn:
         ],
     )
     @mock.patch("airflow.providers.amazon.aws.hooks.athena_sql.AthenaSQLHook.get_credentials")
-    def test_get_uri(self, mock_get_credentials, token, expected_query):
+    def test_get_uri(self, mock_get_credentials, token, expected_query) -> None:
         mock_get_credentials.return_value = mock.Mock(
             access_key=AWS_ACCESS_KEY_ID, secret_key=AWS_SECRET_ACCESS_KEY, token=token
         )
@@ -77,7 +77,7 @@ class TestAthenaSQLHookConn:
         assert athena_uri == expected_athena_uri
 
     @mock.patch("airflow.providers.amazon.aws.hooks.athena_sql.AthenaSQLHook._get_conn_params")
-    def test_get_uri_change_driver(self, mock_get_conn_params):
+    def test_get_uri_change_driver(self, mock_get_conn_params) -> None:
         mock_get_conn_params.return_value = dict(
             driver="arrow", schema_name=SCHEMA_NAME, region_name=REGION_NAME, aws_domain="amazonaws.com"
         )
@@ -88,7 +88,7 @@ class TestAthenaSQLHookConn:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.athena_sql.pyathena.connect")
     @mock.patch("airflow.providers.amazon.aws.hooks.athena_sql.AthenaSQLHook.get_session")
-    def test_get_conn(self, mock_get_session, mock_connect):
+    def test_get_conn(self, mock_get_session, mock_connect) -> None:
         self.db_hook.get_conn()
 
         mock_get_session.assert_called_once_with(region_name=REGION_NAME)
@@ -102,7 +102,7 @@ class TestAthenaSQLHookConn:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.athena_sql.pyathena.connect")
     @mock.patch("airflow.providers.amazon.aws.hooks.athena_sql.AthenaSQLHook.get_session")
-    def test_get_conn_with_aws_conn(self, mock_get_session, mock_connect):
+    def test_get_conn_with_aws_conn(self, mock_get_session, mock_connect) -> None:
         self.db_hook.get_conn()
 
         mock_get_session.assert_called_once_with(region_name=REGION_NAME)
@@ -145,7 +145,7 @@ class TestAthenaSQLHookConn:
         ],
     )
     @mock.patch("airflow.providers.amazon.aws.hooks.athena_sql.pyathena.connect")
-    def test_get_conn_passing_args(self, mock_connect, conn_params, conn_extra, expected_call_args):
+    def test_get_conn_passing_args(self, mock_connect, conn_params, conn_extra, expected_call_args) -> None:
         with mock.patch(
             "airflow.providers.amazon.aws.hooks.athena_sql.AthenaSQLHook.conn",
             AwsConnectionWrapper(Connection(conn_type="athena", extra=conn_extra, **conn_params)),
@@ -157,7 +157,7 @@ class TestAthenaSQLHookConn:
     # when s3_staging_dir is empty, which workgroups that use managed query results reject.
     @mock.patch.dict("os.environ", {"AWS_ATHENA_S3_STAGING_DIR": "s3://env-bucket/staging/"})
     @mock.patch("airflow.providers.amazon.aws.hooks.athena_sql.AthenaSQLHook.get_session", autospec=True)
-    def test_get_conn_empty_s3_staging_dir_skips_env_fallback(self, mock_get_session):
+    def test_get_conn_empty_s3_staging_dir_skips_env_fallback(self, mock_get_session) -> None:
         self.db_hook.get_connection.return_value = Connection(
             conn_type="athena",
             schema=SCHEMA_NAME,
@@ -236,16 +236,16 @@ class TestAthenaSQLHookConn:
         assert isinstance(url, URL)
         assert {key: url.query.get(key) for key in expected_query} == expected_query
 
-    def test_conn_id_default_setter(self):
+    def test_conn_id_default_setter(self) -> None:
         assert self.db_hook.athena_conn_id == "athena_default"
         assert self.db_hook.aws_conn_id == "aws_default"
 
-    def test_conn_id_override_setter(self):
+    def test_conn_id_override_setter(self) -> None:
         hook = AthenaSQLHook(athena_conn_id=AWS_ATHENA_CONN_ID, aws_conn_id=AWS_CONN_ID)
         assert hook.athena_conn_id == AWS_ATHENA_CONN_ID
         assert hook.aws_conn_id == AWS_CONN_ID
 
-    def test_init_ignores_unexpected_kwargs(self):
+    def test_init_ignores_unexpected_kwargs(self) -> None:
         """Verify that connection extras passed as kwargs don't crash the constructor.
 
         BaseSQLOperator.get_hook() passes all connection extras as hook_params which
@@ -263,7 +263,7 @@ class TestAthenaSQLHookConn:
         # region_name is a valid AwsGenericHook param and should be passed through
         assert hook._region_name == "eu-west-1"
 
-    def test_init_passes_valid_aws_kwargs(self):
+    def test_init_passes_valid_aws_kwargs(self) -> None:
         """Verify that valid AwsGenericHook kwargs are still forwarded correctly."""
         hook = AthenaSQLHook(
             athena_conn_id="athena_conn",
@@ -283,7 +283,7 @@ class TestAthenaSQLHookConn:
         "airflow.providers.amazon.aws.hooks.athena_sql.AthenaSQLHook.get_connection",
         spec=True,
     )
-    def test_conn_config_without_aws_connection(self, mock_get_connection, aws_conn_id):
+    def test_conn_config_without_aws_connection(self, mock_get_connection, aws_conn_id) -> None:
         hook = AthenaSQLHook(
             athena_conn_id=AWS_ATHENA_CONN_ID,
             aws_conn_id=aws_conn_id,
@@ -351,7 +351,7 @@ class TestAthenaSQLHookOpenLineage:
         info = hook.get_openlineage_database_info(conn)
         assert info.authority == expected_authority
 
-    def test_get_openlineage_database_info_returns_expected_fields(self):
+    def test_get_openlineage_database_info_returns_expected_fields(self) -> None:
         """Snapshot of the DatabaseInfo shape so accidental changes are caught."""
         conn = Connection(
             conn_type="athena",
@@ -366,7 +366,7 @@ class TestAthenaSQLHookOpenLineage:
         assert info.is_information_schema_cross_db is True
         assert info.information_schema_columns == self.EXPECTED_INFORMATION_SCHEMA_COLUMNS
 
-    def test_get_openlineage_database_info_custom_catalog(self):
+    def test_get_openlineage_database_info_custom_catalog(self) -> None:
         conn = Connection(
             conn_type="athena",
             schema="default",
@@ -376,7 +376,7 @@ class TestAthenaSQLHookOpenLineage:
         info = hook.get_openlineage_database_info(conn)
         assert info.database == "MyCatalog"
 
-    def test_get_openlineage_database_dialect_returns_trino(self):
+    def test_get_openlineage_database_dialect_returns_trino(self) -> None:
         conn = Connection(conn_type="athena", extra={"region_name": "us-east-1"})
         hook = self._make_hook(conn)
         assert hook.get_openlineage_database_dialect(conn) == "trino"
@@ -389,7 +389,7 @@ class TestAthenaSQLHookOpenLineage:
             ("", "default"),
         ],
     )
-    def test_get_openlineage_default_schema(self, connection_schema, expected_schema):
+    def test_get_openlineage_default_schema(self, connection_schema, expected_schema) -> None:
         conn = Connection(
             conn_type="athena",
             schema=connection_schema,

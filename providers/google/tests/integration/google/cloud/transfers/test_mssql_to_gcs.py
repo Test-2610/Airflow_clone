@@ -67,7 +67,7 @@ class TestMsSqlToGoogleCloudStorageOperator:
         self.cursor.execute(f"DROP TABLE {TEST_TABLE_ID}")
 
     @mock.patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_execute(self, gcs_hook_mock_class):
+    def test_execute(self, gcs_hook_mock_class) -> None:
         """Test successful run of execute function for JSON"""
         op = MSSQLToGCSOperator(
             task_id=TASK_ID,

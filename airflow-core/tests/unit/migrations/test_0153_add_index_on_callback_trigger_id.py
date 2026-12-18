@@ -207,7 +207,7 @@ def _assert_mysql_foreign_key_is_enforced(engine):
         )
 
 
-def test_callback_model_declares_partial_trigger_id_index():
+def test_callback_model_declares_partial_trigger_id_index() -> None:
     indexes = [index for index in Callback.__table__.indexes if index.name == INDEX_NAME]
     assert len(indexes) == 1
     index = indexes[0]
@@ -218,7 +218,7 @@ def test_callback_model_declares_partial_trigger_id_index():
 
 
 @pytest.mark.backend("sqlite", "postgres", "mysql")
-def test_upgrade_downgrade_reupgrade_preserves_rows_and_foreign_key(stored_rows):
+def test_upgrade_downgrade_reupgrade_preserves_rows_and_foreign_key(stored_rows) -> None:
     engine, trigger_ids = stored_rows
     expected_rows = [
         (CALLBACK_IDS[0], None),

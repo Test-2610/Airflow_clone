@@ -77,7 +77,7 @@ application_id_delete_operator = "test_emr_serverless_delete_application_operato
 class TestEmrServerlessCreateApplicationOperator:
     @mock.patch.object(EmrServerlessHook, "get_waiter")
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_execute_successfully_with_wait_for_completion(self, mock_conn, mock_waiter):
+    def test_execute_successfully_with_wait_for_completion(self, mock_conn, mock_waiter) -> None:
         mock_waiter().wait.return_value = True
         mock_conn.create_application.return_value = {
             "applicationId": application_id,
@@ -114,7 +114,7 @@ class TestEmrServerlessCreateApplicationOperator:
 
     @mock.patch.object(EmrServerlessHook, "get_waiter")
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_execute_successfully_no_wait_for_completion(self, mock_conn, mock_waiter):
+    def test_execute_successfully_no_wait_for_completion(self, mock_conn, mock_waiter) -> None:
         mock_waiter().wait.return_value = True
         mock_conn.create_application.return_value = {
             "applicationId": application_id,
@@ -144,7 +144,7 @@ class TestEmrServerlessCreateApplicationOperator:
         assert id == application_id
 
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_failed_create_application_request(self, mock_conn):
+    def test_failed_create_application_request(self, mock_conn) -> None:
         mock_conn.create_application.return_value = {
             "applicationId": application_id,
             "ResponseMetadata": {"HTTPStatusCode": 404},
@@ -172,7 +172,7 @@ class TestEmrServerlessCreateApplicationOperator:
 
     @mock.patch.object(EmrServerlessHook, "get_waiter")
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_failed_create_application(self, mock_conn, mock_get_waiter):
+    def test_failed_create_application(self, mock_conn, mock_get_waiter) -> None:
         error = WaiterError(
             name="test_name",
             reason="Waiter encountered a terminal failure state:",
@@ -237,7 +237,7 @@ class TestEmrServerlessCreateApplicationOperator:
 
     @mock.patch.object(EmrServerlessHook, "get_waiter")
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_failed_start_application(self, mock_conn, mock_get_waiter):
+    def test_failed_start_application(self, mock_conn, mock_get_waiter) -> None:
         error = WaiterError(
             name="test_name",
             reason="Waiter encountered a terminal failure state:",
@@ -271,7 +271,7 @@ class TestEmrServerlessCreateApplicationOperator:
 
     @mock.patch.object(EmrServerlessHook, "get_waiter")
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_no_client_request_token(self, mock_conn, mock_waiter):
+    def test_no_client_request_token(self, mock_conn, mock_waiter) -> None:
         mock_waiter().wait.return_value = True
         mock_conn.create_application.return_value = {
             "applicationId": application_id,
@@ -293,7 +293,7 @@ class TestEmrServerlessCreateApplicationOperator:
 
     @mock.patch.object(EmrServerlessHook, "get_waiter")
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_application_in_failure_state(self, mock_conn, mock_get_waiter):
+    def test_application_in_failure_state(self, mock_conn, mock_get_waiter) -> None:
         fail_state = "STOPPED"
         error = WaiterError(
             name="test_name",
@@ -354,7 +354,7 @@ class TestEmrServerlessCreateApplicationOperator:
 
     @pytest.mark.parametrize("wait_for_completion", [True, False], ids=["wait", "no_wait"])
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_create_application_deferrable(self, mock_conn, wait_for_completion):
+    def test_create_application_deferrable(self, mock_conn, wait_for_completion) -> None:
         mock_conn.create_application.return_value = {
             "applicationId": application_id,
             "ResponseMetadata": {"HTTPStatusCode": 200},
@@ -375,7 +375,7 @@ class TestEmrServerlessCreateApplicationOperator:
         ):
             operator.execute(None)
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = EmrServerlessCreateApplicationOperator(
             task_id=task_id,
             release_label=release_label,
@@ -445,7 +445,7 @@ class TestEmrServerlessStartJobOperator:
 
     @mock.patch.object(EmrServerlessHook, "get_waiter")
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_job_run_job_failed(self, mock_conn, mock_get_waiter):
+    def test_job_run_job_failed(self, mock_conn, mock_get_waiter) -> None:
         error = WaiterError(
             name="test_name",
             reason="Waiter encountered a terminal failure state:",
@@ -484,7 +484,7 @@ class TestEmrServerlessStartJobOperator:
 
     @mock.patch.object(EmrServerlessHook, "get_waiter")
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_job_run_app_not_started(self, mock_conn, mock_get_waiter):
+    def test_job_run_app_not_started(self, mock_conn, mock_get_waiter) -> None:
         mock_get_waiter().wait.return_value = True
         mock_conn.get_application.return_value = {"application": {"state": "CREATING"}}
         mock_conn.start_job_run.return_value = {
@@ -519,7 +519,7 @@ class TestEmrServerlessStartJobOperator:
     @mock.patch("time.sleep", return_value=None)
     @mock.patch.object(EmrServerlessHook, "get_waiter")
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_execute_max_attempts_cancel_job(self, mock_conn, mock_get_waiter, sleep_mock):
+    def test_execute_max_attempts_cancel_job(self, mock_conn, mock_get_waiter, sleep_mock) -> None:
         application_id = "test-app-id"
         job_run_id = "test-job-id"
         mock_conn.get_application.return_value = {"application": {"state": "STARTED"}}
@@ -644,7 +644,7 @@ class TestEmrServerlessStartJobOperator:
     @mock.patch("time.sleep", return_value=None)
     @mock.patch.object(EmrServerlessHook, "get_waiter")
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_execute_deferrable_does_not_cancel(self, mock_conn, mock_get_waiter, sleep_mock):
+    def test_execute_deferrable_does_not_cancel(self, mock_conn, mock_get_waiter, sleep_mock) -> None:
         mock_conn.get_application.return_value = {"application": {"state": "STARTED"}}
         mock_conn.start_job_run.return_value = {
             "jobRunId": "job-id",
@@ -711,7 +711,7 @@ class TestEmrServerlessStartJobOperator:
 
     @mock.patch.object(EmrServerlessHook, "get_waiter")
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_job_run_app_not_started_no_wait_for_completion(self, mock_conn, mock_get_waiter):
+    def test_job_run_app_not_started_no_wait_for_completion(self, mock_conn, mock_get_waiter) -> None:
         mock_get_waiter().wait.return_value = True
         mock_conn.get_application.return_value = {"application": {"state": "CREATING"}}
         mock_conn.start_job_run.return_value = {
@@ -745,7 +745,7 @@ class TestEmrServerlessStartJobOperator:
 
     @mock.patch.object(EmrServerlessHook, "get_waiter")
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_job_run_app_started_no_wait_for_completion(self, mock_conn, mock_get_waiter):
+    def test_job_run_app_started_no_wait_for_completion(self, mock_conn, mock_get_waiter) -> None:
         mock_get_waiter().wait.return_value = True
         mock_conn.get_application.return_value = {"application": {"state": "STARTED"}}
         mock_conn.start_job_run.return_value = {
@@ -778,7 +778,7 @@ class TestEmrServerlessStartJobOperator:
 
     @mock.patch.object(EmrServerlessHook, "get_waiter")
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_failed_start_job_run(self, mock_conn, mock_get_waiter):
+    def test_failed_start_job_run(self, mock_conn, mock_get_waiter) -> None:
         mock_get_waiter().wait.return_value = True
         mock_conn.get_application.return_value = {"application": {"state": "CREATING"}}
         mock_conn.start_job_run.return_value = {
@@ -812,7 +812,7 @@ class TestEmrServerlessStartJobOperator:
 
     @mock.patch.object(EmrServerlessHook, "get_waiter")
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_start_job_run_fail_on_wait_for_completion(self, mock_conn, mock_get_waiter):
+    def test_start_job_run_fail_on_wait_for_completion(self, mock_conn, mock_get_waiter) -> None:
         error = WaiterError(
             name="mock_waiter_error",
             reason="Waiter encountered a terminal failure state:",
@@ -850,7 +850,7 @@ class TestEmrServerlessStartJobOperator:
 
     @mock.patch.object(EmrServerlessHook, "get_waiter")
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_start_job_default_name(self, mock_conn, mock_get_waiter):
+    def test_start_job_default_name(self, mock_conn, mock_get_waiter) -> None:
         mock_conn.get_application.return_value = {"application": {"state": "STARTED"}}
         mock_conn.start_job_run.return_value = {
             "jobRunId": job_run_id,
@@ -882,7 +882,7 @@ class TestEmrServerlessStartJobOperator:
 
     @mock.patch.object(EmrServerlessHook, "get_waiter")
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_start_job_custom_name(self, mock_conn, mock_get_waiter):
+    def test_start_job_custom_name(self, mock_conn, mock_get_waiter) -> None:
         mock_get_waiter().wait.return_value = True
         mock_conn.get_application.return_value = {"application": {"state": "STARTED"}}
         custom_name = "test_name"
@@ -912,7 +912,7 @@ class TestEmrServerlessStartJobOperator:
         )
 
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_cancel_job_run(self, mock_conn):
+    def test_cancel_job_run(self, mock_conn) -> None:
         mock_conn.get_application.return_value = {"application": {"state": "STARTED"}}
         mock_conn.start_job_run.return_value = {
             "jobRunId": job_run_id,
@@ -964,7 +964,7 @@ class TestEmrServerlessStartJobOperator:
         assert operator.waiter_max_attempts == expected[1]
 
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_start_job_deferrable(self, mock_conn):
+    def test_start_job_deferrable(self, mock_conn) -> None:
         mock_conn.get_application.return_value = {"application": {"state": "STARTED"}}
         mock_conn.start_job_run.return_value = {
             "jobRunId": job_run_id,
@@ -983,7 +983,7 @@ class TestEmrServerlessStartJobOperator:
             operator.execute(self.mock_context)
 
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_start_job_deferrable_without_wait_for_completion(self, mock_conn):
+    def test_start_job_deferrable_without_wait_for_completion(self, mock_conn) -> None:
         mock_conn.get_application.return_value = {"application": {"state": "STARTED"}}
         mock_conn.start_job_run.return_value = {
             "jobRunId": job_run_id,
@@ -1005,7 +1005,7 @@ class TestEmrServerlessStartJobOperator:
 
     @mock.patch.object(EmrServerlessHook, "get_waiter")
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_start_job_deferrable_app_not_started(self, mock_conn, mock_get_waiter):
+    def test_start_job_deferrable_app_not_started(self, mock_conn, mock_get_waiter) -> None:
         mock_get_waiter.wait.return_value = True
         mock_conn.get_application.return_value = {"application": {"state": "CREATING"}}
         mock_conn.start_application.return_value = {
@@ -1309,7 +1309,7 @@ class TestEmrServerlessStartJobOperator:
             job_run_id=job_run_id,
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = EmrServerlessStartJobOperator(
             task_id=task_id,
             client_request_token=client_request_token,
@@ -1368,7 +1368,7 @@ class TestEmrServerlessDeleteOperator:
 
     @mock.patch.object(EmrServerlessHook, "get_waiter")
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_delete_application_failed_deletion(self, mock_conn, mock_get_waiter):
+    def test_delete_application_failed_deletion(self, mock_conn, mock_get_waiter) -> None:
         mock_get_waiter().wait.return_value = True
         mock_conn.stop_application.return_value = {}
         mock_conn.delete_application.return_value = {"ResponseMetadata": {"HTTPStatusCode": 400}}
@@ -1409,7 +1409,7 @@ class TestEmrServerlessDeleteOperator:
         assert operator.waiter_max_attempts == expected[1]
 
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_delete_application_deferrable(self, mock_conn):
+    def test_delete_application_deferrable(self, mock_conn) -> None:
         operator = EmrServerlessDeleteApplicationOperator(
             task_id=task_id,
             application_id=application_id,
@@ -1425,7 +1425,7 @@ class TestEmrServerlessDeleteOperator:
 
     @mock.patch.object(EmrServerlessHook, "cancel_running_jobs", autospec=True)
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_delete_application_deferrable_with_force_stop(self, mock_conn, mock_cancel_running_jobs):
+    def test_delete_application_deferrable_with_force_stop(self, mock_conn, mock_cancel_running_jobs) -> None:
         mock_cancel_running_jobs.return_value = 1
         operator = EmrServerlessDeleteApplicationOperator(
             task_id=task_id,
@@ -1446,7 +1446,7 @@ class TestEmrServerlessDeleteOperator:
 
     @pytest.mark.parametrize("wait_for_completion", [True, False], ids=["wait", "no_wait"])
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_delete_stopped_application_deferrable(self, mock_conn, wait_for_completion):
+    def test_delete_stopped_application_deferrable(self, mock_conn, wait_for_completion) -> None:
         mock_conn.delete_application.return_value = {"ResponseMetadata": {"HTTPStatusCode": 200}}
         operator = EmrServerlessDeleteApplicationOperator(
             task_id=task_id,
@@ -1467,7 +1467,7 @@ class TestEmrServerlessDeleteOperator:
         assert defer.value.method_name == "execute_complete"
 
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_delete_stopped_application_stop_error(self, mock_conn):
+    def test_delete_stopped_application_stop_error(self, mock_conn) -> None:
         operator = EmrServerlessDeleteApplicationOperator(
             task_id=task_id,
             application_id=application_id,
@@ -1480,7 +1480,7 @@ class TestEmrServerlessDeleteOperator:
 
         mock_conn.delete_application.assert_not_called()
 
-    def test_execute_complete_error(self):
+    def test_execute_complete_error(self) -> None:
         operator = EmrServerlessDeleteApplicationOperator(
             task_id=task_id, application_id=application_id_delete_operator
         )
@@ -1488,7 +1488,7 @@ class TestEmrServerlessDeleteOperator:
         with pytest.raises(AirflowException, match="Error deleting EMR Serverless application"):
             operator.execute_complete({}, error_event)
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = EmrServerlessDeleteApplicationOperator(
             task_id=task_id, application_id=application_id_delete_operator
         )
@@ -1505,7 +1505,7 @@ class TestEmrServerlessDeleteOperator:
 class TestEmrServerlessStopOperator:
     @mock.patch.object(EmrServerlessHook, "get_waiter")
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_stop(self, mock_conn: MagicMock, mock_get_waiter: MagicMock):
+    def test_stop(self, mock_conn: MagicMock, mock_get_waiter: MagicMock) -> None:
         mock_get_waiter().wait.return_value = True
         operator = EmrServerlessStopApplicationOperator(task_id=task_id, application_id="test")
 
@@ -1516,7 +1516,7 @@ class TestEmrServerlessStopOperator:
 
     @mock.patch.object(EmrServerlessHook, "get_waiter")
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_stop_no_wait(self, mock_conn: MagicMock, mock_get_waiter: MagicMock):
+    def test_stop_no_wait(self, mock_conn: MagicMock, mock_get_waiter: MagicMock) -> None:
         operator = EmrServerlessStopApplicationOperator(
             task_id=task_id, application_id="test", wait_for_completion=False
         )
@@ -1529,7 +1529,7 @@ class TestEmrServerlessStopOperator:
     @mock.patch.object(EmrServerlessHook, "get_waiter")
     @mock.patch.object(EmrServerlessHook, "conn")
     @mock.patch.object(EmrServerlessHook, "cancel_running_jobs")
-    def test_force_stop(self, mock_cancel_running_jobs, mock_conn, mock_get_waiter):
+    def test_force_stop(self, mock_cancel_running_jobs, mock_conn, mock_get_waiter) -> None:
         mock_cancel_running_jobs.return_value = 0
         mock_conn.stop_application.return_value = {}
         mock_get_waiter().wait.return_value = True
@@ -1547,7 +1547,7 @@ class TestEmrServerlessStopOperator:
     @pytest.mark.parametrize("wait_for_completion", [True, False], ids=["wait", "no_wait"])
     @mock.patch.object(EmrServerlessHook, "get_waiter")
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_stop_deferrable(self, mock_conn, mock_get_waiter, wait_for_completion):
+    def test_stop_deferrable(self, mock_conn, mock_get_waiter, wait_for_completion) -> None:
         operator = EmrServerlessStopApplicationOperator(
             task_id=task_id, application_id="test", wait_for_completion=wait_for_completion, deferrable=True
         )
@@ -1564,7 +1564,7 @@ class TestEmrServerlessStopOperator:
 
     @pytest.mark.parametrize("wait_for_completion", [True, False], ids=["wait", "no_wait"])
     @mock.patch.object(EmrServerlessHook, "conn")
-    def test_stop_application_after_cancelling_jobs_deferrable(self, mock_conn, wait_for_completion):
+    def test_stop_application_after_cancelling_jobs_deferrable(self, mock_conn, wait_for_completion) -> None:
         operator = EmrServerlessStopApplicationOperator(
             task_id=task_id,
             application_id="test",
@@ -1583,7 +1583,7 @@ class TestEmrServerlessStopOperator:
         mock_conn.stop_application.assert_called_once_with(applicationId="test")
 
     @mock.patch.object(EmrServerlessHook, "cancel_running_jobs")
-    def test_stop_application_deferrable_with_force_stop(self, mock_cancel_running_jobs, caplog):
+    def test_stop_application_deferrable_with_force_stop(self, mock_cancel_running_jobs, caplog) -> None:
         mock_cancel_running_jobs.return_value = 2
         operator = EmrServerlessStopApplicationOperator(
             task_id=task_id, application_id="test", deferrable=True, force_stop=True
@@ -1607,19 +1607,19 @@ class TestEmrServerlessStopOperator:
 
         assert "no running jobs found with application ID test" in caplog.messages
 
-    def test_execute_complete_error(self):
+    def test_execute_complete_error(self) -> None:
         operator = EmrServerlessStopApplicationOperator(task_id=task_id, application_id="test")
         error_event = {"status": "error", "message": "Stop failed", "application_id": "test"}
         with pytest.raises(AirflowException, match="Error stopping EMR Serverless application"):
             operator.execute_complete({}, error_event)
 
-    def test_stop_application_error(self):
+    def test_stop_application_error(self) -> None:
         operator = EmrServerlessStopApplicationOperator(task_id=task_id, application_id="test")
         error_event = {"status": "error", "message": "Cancel jobs failed", "application_id": "test"}
         with pytest.raises(AirflowException, match="Error cancelling EMR Serverless jobs"):
             operator.stop_application({}, error_event)
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = EmrServerlessStopApplicationOperator(
             task_id=task_id, application_id="test", deferrable=True, force_stop=True
         )

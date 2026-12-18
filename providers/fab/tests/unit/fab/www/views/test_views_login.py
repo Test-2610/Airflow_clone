@@ -71,21 +71,21 @@ def _sets_token_cookie(response) -> bool:
 
 
 class TestLoginWhenAuthenticated:
-    def test_redirects_to_next(self, client):
+    def test_redirects_to_next(self, client) -> None:
         response = client.get("/login/?next=/dags/my_dag/tasks/my_task")
 
         assert response.status_code == 302
         assert response.location == "http://localhost/dags/my_dag/tasks/my_task"
         assert _sets_token_cookie(response)
 
-    def test_redirects_to_index_without_next(self, client):
+    def test_redirects_to_index_without_next(self, client) -> None:
         response = client.get("/login/")
 
         assert response.status_code == 302
         assert response.location == "/"
         assert _sets_token_cookie(response)
 
-    def test_rejects_external_next(self, client):
+    def test_rejects_external_next(self, client) -> None:
         response = client.get("/login/?next=https://evil.example.com/")
 
         assert response.status_code == 302
@@ -100,7 +100,7 @@ class TestLoginWithoutPassword:
             pytest.param(generate_password_hash(""), id="stored-hash-of-empty-password"),
         ],
     )
-    def test_nul_password_does_not_sign_in(self, app, hashed_password):
+    def test_nul_password_does_not_sign_in(self, app, hashed_password) -> None:
         with app.app_context():
             delete_user(app, USERNAME_WITHOUT_PASSWORD)
             app.appbuilder.sm.add_user(

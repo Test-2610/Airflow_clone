@@ -169,7 +169,7 @@ class TableMock(MagicMock):
         return self.inputs.pop()
 
 
-def test_merge_column_lineage_facets():
+def test_merge_column_lineage_facets() -> None:
     result = merge_column_lineage_facets(
         [
             ColumnLineageDatasetFacet(
@@ -298,7 +298,7 @@ def test_merge_column_lineage_facets():
     )
 
 
-def test_get_facets_from_bq_table():
+def test_get_facets_from_bq_table() -> None:
     expected_facets = {
         "schema": SchemaDatasetFacet(
             fields=[
@@ -318,12 +318,12 @@ def test_get_facets_from_bq_table():
     assert result == expected_facets
 
 
-def test_get_facets_from_empty_bq_table():
+def test_get_facets_from_empty_bq_table() -> None:
     result = get_facets_from_bq_table(TEST_EMPTY_TABLE)
     assert result == {}
 
 
-def test_get_identity_column_lineage_facet_source_datasets_schemas_are_subsets():
+def test_get_identity_column_lineage_facet_source_datasets_schemas_are_subsets() -> None:
     field_names = ["field1", "field2", "field3"]
     input_datasets = [
         Dataset(
@@ -380,7 +380,7 @@ def test_get_identity_column_lineage_facet_source_datasets_schemas_are_subsets()
     assert result == {"columnLineage": expected_facet}
 
 
-def test_get_identity_column_lineage_facet_multiple_input_datasets():
+def test_get_identity_column_lineage_facet_multiple_input_datasets() -> None:
     field_names = ["field1", "field2"]
     schema_facet = SchemaDatasetFacet(
         fields=[
@@ -432,7 +432,7 @@ def test_get_identity_column_lineage_facet_multiple_input_datasets():
     assert result == {"columnLineage": expected_facet}
 
 
-def test_get_identity_column_lineage_facet_dest_cols_not_in_input_datasets():
+def test_get_identity_column_lineage_facet_dest_cols_not_in_input_datasets() -> None:
     field_names = ["x", "y"]
     input_datasets = [
         Dataset(
@@ -463,7 +463,7 @@ def test_get_identity_column_lineage_facet_dest_cols_not_in_input_datasets():
     assert result == {}
 
 
-def test_get_identity_column_lineage_facet_no_schema_in_input_dataset():
+def test_get_identity_column_lineage_facet_no_schema_in_input_dataset() -> None:
     field_names = ["field1", "field2"]
     input_datasets = [
         Dataset(namespace="gs://first_bucket", name="dir1"),
@@ -472,7 +472,7 @@ def test_get_identity_column_lineage_facet_no_schema_in_input_dataset():
     assert result == {}
 
 
-def test_get_identity_column_lineage_facet_no_field_names():
+def test_get_identity_column_lineage_facet_no_field_names() -> None:
     field_names = []
     schema_facet = SchemaDatasetFacet(
         fields=[
@@ -488,7 +488,7 @@ def test_get_identity_column_lineage_facet_no_field_names():
     assert result == {}
 
 
-def test_get_identity_column_lineage_facet_no_input_datasets():
+def test_get_identity_column_lineage_facet_no_input_datasets() -> None:
     field_names = ["field1", "field2"]
     input_datasets = []
 
@@ -515,13 +515,13 @@ def test_get_identity_column_lineage_facet_no_input_datasets():
         ("*", "/"),  # Wildcard only
     ],
 )
-def test_extract_ds_name_from_gcs_path(input_path, expected_output):
+def test_extract_ds_name_from_gcs_path(input_path, expected_output) -> None:
     assert extract_ds_name_from_gcs_path(input_path) == expected_output
 
 
 @patch("airflow.providers.openlineage.plugins.listener.get_openlineage_listener")
 @patch("airflow.providers.openlineage.conf.is_disabled")
-def test_is_openlineage_provider_accessible(mock_is_disabled, mock_get_listener):
+def test_is_openlineage_provider_accessible(mock_is_disabled, mock_get_listener) -> None:
     mock_is_disabled.return_value = False
     mock_get_listener.return_value = True
     assert _is_openlineage_provider_accessible() is True
@@ -529,14 +529,14 @@ def test_is_openlineage_provider_accessible(mock_is_disabled, mock_get_listener)
 
 @patch("airflow.providers.openlineage.plugins.listener.get_openlineage_listener")
 @patch("airflow.providers.openlineage.conf.is_disabled")
-def test_is_openlineage_provider_disabled(mock_is_disabled, mock_get_listener):
+def test_is_openlineage_provider_disabled(mock_is_disabled, mock_get_listener) -> None:
     mock_is_disabled.return_value = True
     assert _is_openlineage_provider_accessible() is False
 
 
 @patch("airflow.providers.openlineage.plugins.listener.get_openlineage_listener")
 @patch("airflow.providers.openlineage.conf.is_disabled")
-def test_is_openlineage_listener_not_found(mock_is_disabled, mock_get_listener):
+def test_is_openlineage_listener_not_found(mock_is_disabled, mock_get_listener) -> None:
     mock_is_disabled.return_value = False
     mock_get_listener.return_value = None
     assert _is_openlineage_provider_accessible() is False
@@ -553,11 +553,11 @@ def test_is_openlineage_listener_not_found(mock_is_disabled, mock_get_listener):
         ({}, None),
     ],
 )
-def test_extract_supported_job_type_from_dataproc_job(job, expected):
+def test_extract_supported_job_type_from_dataproc_job(job, expected) -> None:
     assert _extract_supported_job_type_from_dataproc_job(job) == expected
 
 
-def test_replace_dataproc_job_properties_injection():
+def test_replace_dataproc_job_properties_injection() -> None:
     job_type = "sparkJob"
     original_job = {job_type: {"properties": {"existingProperty": "value"}}}
     new_properties = {"newProperty": "newValue"}
@@ -568,7 +568,7 @@ def test_replace_dataproc_job_properties_injection():
     assert original_job[job_type]["properties"] == {"existingProperty": "value"}
 
 
-def test_replace_dataproc_job_properties_key_error():
+def test_replace_dataproc_job_properties_key_error() -> None:
     original_job = {"sparkJob": {"properties": {"existingProperty": "value"}}}
     job_type = "nonExistentJobType"
     new_properties = {"newProperty": "newValue"}
@@ -578,7 +578,7 @@ def test_replace_dataproc_job_properties_key_error():
 
 
 @patch("airflow.providers.google.cloud.openlineage.utils._is_openlineage_provider_accessible")
-def test_inject_openlineage_properties_into_dataproc_job_provider_not_accessible(mock_is_accessible):
+def test_inject_openlineage_properties_into_dataproc_job_provider_not_accessible(mock_is_accessible) -> None:
     mock_is_accessible.return_value = False
     job = {"sparkJob": {"properties": {"existingProperty": "value"}}}
 
@@ -614,7 +614,7 @@ def test_inject_openlineage_properties_into_dataproc_job_no_injection(
 
 
 @patch("airflow.providers.google.cloud.openlineage.utils._is_openlineage_provider_accessible")
-def test_inject_openlineage_properties_into_dataproc_job_parent_info_only(mock_is_ol_accessible):
+def test_inject_openlineage_properties_into_dataproc_job_parent_info_only(mock_is_ol_accessible) -> None:
     mock_is_ol_accessible.return_value = True
     expected_properties = {
         "existingProperty": "value",
@@ -680,11 +680,11 @@ def test_inject_openlineage_properties_into_dataproc_job_all_injections(
         (Batch(), False),
     ],
 )
-def test_is_dataproc_batch_of_supported_type(batch, expected):
+def test_is_dataproc_batch_of_supported_type(batch, expected) -> None:
     assert _is_dataproc_batch_of_supported_type(batch) == expected
 
 
-def test_extract_dataproc_batch_properties_batch_object_with_runtime_object():
+def test_extract_dataproc_batch_properties_batch_object_with_runtime_object() -> None:
     properties = {"key1": "value1", "key2": "value2"}
     mock_runtime_config = RuntimeConfig(properties=properties)
     mock_batch = Batch(runtime_config=mock_runtime_config)
@@ -692,20 +692,20 @@ def test_extract_dataproc_batch_properties_batch_object_with_runtime_object():
     assert result == properties
 
 
-def test_extract_dataproc_batch_properties_batch_object_with_runtime_dict():
+def test_extract_dataproc_batch_properties_batch_object_with_runtime_dict() -> None:
     properties = {"key1": "value1", "key2": "value2"}
     mock_batch = Batch(runtime_config={"properties": properties})
     result = _extract_dataproc_batch_properties(mock_batch)
     assert result == {"key1": "value1", "key2": "value2"}
 
 
-def test_extract_dataproc_batch_properties_batch_object_with_runtime_object_empty():
+def test_extract_dataproc_batch_properties_batch_object_with_runtime_object_empty() -> None:
     mock_batch = Batch(runtime_config=RuntimeConfig())
     result = _extract_dataproc_batch_properties(mock_batch)
     assert result == {}
 
 
-def test_extract_dataproc_batch_properties_dict_with_runtime_config_object():
+def test_extract_dataproc_batch_properties_dict_with_runtime_config_object() -> None:
     properties = {"key1": "value1", "key2": "value2"}
     mock_runtime_config = RuntimeConfig(properties=properties)
     mock_batch_dict = {"runtime_config": mock_runtime_config}
@@ -714,28 +714,28 @@ def test_extract_dataproc_batch_properties_dict_with_runtime_config_object():
     assert result == properties
 
 
-def test_extract_dataproc_batch_properties_dict_with_properties_dict():
+def test_extract_dataproc_batch_properties_dict_with_properties_dict() -> None:
     properties = {"key1": "value1", "key2": "value2"}
     mock_batch_dict = {"runtime_config": {"properties": properties}}
     result = _extract_dataproc_batch_properties(mock_batch_dict)
     assert result == properties
 
 
-def test_extract_dataproc_batch_properties_empty_runtime_config():
+def test_extract_dataproc_batch_properties_empty_runtime_config() -> None:
     mock_batch_dict = {"runtime_config": {}}
     result = _extract_dataproc_batch_properties(mock_batch_dict)
     assert result == {}
 
 
-def test_extract_dataproc_batch_properties_empty_dict():
+def test_extract_dataproc_batch_properties_empty_dict() -> None:
     assert _extract_dataproc_batch_properties({}) == {}
 
 
-def test_extract_dataproc_batch_properties_empty_batch():
+def test_extract_dataproc_batch_properties_empty_batch() -> None:
     assert _extract_dataproc_batch_properties(Batch()) == {}
 
 
-def test_replace_dataproc_batch_properties_with_batch_object():
+def test_replace_dataproc_batch_properties_with_batch_object() -> None:
     original_batch = Batch(
         spark_batch={
             "jar_file_uris": ["file:///usr/lib/spark/examples/jars/spark-examples.jar"],
@@ -759,7 +759,7 @@ def test_replace_dataproc_batch_properties_with_batch_object():
     assert original_batch.spark_batch.main_class == "org.apache.spark.examples.SparkPi"
 
 
-def test_replace_dataproc_batch_properties_with_batch_object_and_run_time_config_dict():
+def test_replace_dataproc_batch_properties_with_batch_object_and_run_time_config_dict() -> None:
     original_batch = Batch(
         spark_batch={
             "jar_file_uris": ["file:///usr/lib/spark/examples/jars/spark-examples.jar"],
@@ -783,7 +783,7 @@ def test_replace_dataproc_batch_properties_with_batch_object_and_run_time_config
     assert original_batch.spark_batch.main_class == "org.apache.spark.examples.SparkPi"
 
 
-def test_replace_dataproc_batch_properties_with_empty_batch_object():
+def test_replace_dataproc_batch_properties_with_empty_batch_object() -> None:
     original_batch = Batch()
     new_properties = {"newProperty": "newValue"}
     expected_batch = Batch(runtime_config=RuntimeConfig(properties={"newProperty": "newValue"}))
@@ -794,7 +794,7 @@ def test_replace_dataproc_batch_properties_with_empty_batch_object():
     assert original_batch == Batch()
 
 
-def test_replace_dataproc_batch_properties_with_dict():
+def test_replace_dataproc_batch_properties_with_dict() -> None:
     original_batch = {
         "spark_batch": {
             "jar_file_uris": ["file:///usr/lib/spark/examples/jars/spark-examples.jar"],
@@ -818,7 +818,7 @@ def test_replace_dataproc_batch_properties_with_dict():
     assert original_batch["spark_batch"]["main_class"] == "org.apache.spark.examples.SparkPi"
 
 
-def test_replace_dataproc_batch_properties_with_dict_and_run_time_config_object():
+def test_replace_dataproc_batch_properties_with_dict_and_run_time_config_object() -> None:
     original_batch = {
         "spark_batch": {
             "jar_file_uris": ["file:///usr/lib/spark/examples/jars/spark-examples.jar"],
@@ -842,7 +842,7 @@ def test_replace_dataproc_batch_properties_with_dict_and_run_time_config_object(
     assert original_batch["spark_batch"]["main_class"] == "org.apache.spark.examples.SparkPi"
 
 
-def test_replace_dataproc_batch_properties_with_empty_dict():
+def test_replace_dataproc_batch_properties_with_empty_dict() -> None:
     original_batch = {}
     new_properties = {"newProperty": "newValue"}
     expected_batch = {"runtime_config": {"properties": {"newProperty": "newValue"}}}
@@ -890,7 +890,7 @@ def test_inject_openlineage_properties_into_dataproc_batch_no_injection(
 
 
 @patch("airflow.providers.google.cloud.openlineage.utils._is_openlineage_provider_accessible")
-def test_inject_openlineage_properties_into_dataproc_batch_parent_info_only(mock_is_ol_accessible):
+def test_inject_openlineage_properties_into_dataproc_batch_parent_info_only(mock_is_ol_accessible) -> None:
     mock_is_ol_accessible.return_value = True
     expected_properties = {
         "existingProperty": "value",
@@ -972,7 +972,7 @@ def test_inject_openlineage_properties_into_dataproc_batch_all_injections(
         (["invalid_uri"], set()),
     ],
 )
-def test_get_namespace_name_from_source_uris(input_uris, expected_output):
+def test_get_namespace_name_from_source_uris(input_uris, expected_output) -> None:
     assert get_namespace_name_from_source_uris(input_uris) == expected_output
 
 

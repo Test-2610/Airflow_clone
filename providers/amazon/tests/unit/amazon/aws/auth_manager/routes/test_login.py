@@ -240,7 +240,7 @@ class TestLoginRouter:
         "url",
         ["/login", "/login/token"],
     )
-    def test_login(self, test_client, url):
+    def test_login(self, test_client, url) -> None:
         response = test_client.get(AUTH_MANAGER_FASTAPI_APP_PREFIX + url, follow_redirects=False)
         assert response.status_code == 307
         assert "location" in response.headers
@@ -261,7 +261,7 @@ class TestLoginRouter:
             ("/dags?search=" + "日" * 70, None),
         ],
     )
-    def test_login_stores_next_url(self, test_client, next_url, expected_stored_next):
+    def test_login_stores_next_url(self, test_client, next_url, expected_stored_next) -> None:
         response = test_client.get(
             AUTH_MANAGER_FASTAPI_APP_PREFIX + "/login",
             params={"next": next_url},
@@ -272,7 +272,7 @@ class TestLoginRouter:
         assert len(entries) == 1
         assert entries[0].get("next") == expected_stored_next
 
-    def test_login_token_does_not_store_next_url(self, test_client):
+    def test_login_token_does_not_store_next_url(self, test_client) -> None:
         response = test_client.get(
             AUTH_MANAGER_FASTAPI_APP_PREFIX + "/login/token",
             params={"next": "/dags/my_dag"},
@@ -283,7 +283,7 @@ class TestLoginRouter:
         assert len(entries) == 1
         assert "next" not in entries[0]
 
-    def test_login_preserves_per_tab_next_url(self, test_client):
+    def test_login_preserves_per_tab_next_url(self, test_client) -> None:
         """Each tab calling /login keeps its own next_url in the pending login state."""
         response1 = test_client.get(
             AUTH_MANAGER_FASTAPI_APP_PREFIX + "/login",
@@ -311,30 +311,30 @@ class TestLoginRouter:
             (None, "http://localhost:8080/"),
         ],
     )
-    def test_login_callback_redirects_to_next_url(self, next_url, expected_location):
+    def test_login_callback_redirects_to_next_url(self, next_url, expected_location) -> None:
         pending = [(TEST_NONCE, EXPECTED_REQUEST_ID, LOGIN_MODE_REDIRECT, next_url)]
         response = get_login_callback_response(RELAY_REDIRECT, pending=pending)
         assert response.status_code == 303
         assert response.headers["location"] == expected_location
 
-    def test_login_callback_successful_with_relay_state_redirect(self):
+    def test_login_callback_successful_with_relay_state_redirect(self) -> None:
         response = get_login_callback_response(RELAY_REDIRECT)
         assert response.status_code == 303
         assert "location" in response.headers
         assert "_token" in response.cookies
         assert response.headers["location"].startswith("http://localhost:8080/")
 
-    def test_login_callback_sets_secure_cookie_behind_tls_proxy(self):
+    def test_login_callback_sets_secure_cookie_behind_tls_proxy(self) -> None:
         response = get_login_callback_response(RELAY_REDIRECT, base_url="https://testserver")
 
         assert "Secure" in response.headers["set-cookie"]
 
-    def test_login_callback_successful_with_relay_state_token(self):
+    def test_login_callback_successful_with_relay_state_token(self) -> None:
         response = get_login_callback_response(RELAY_TOKEN)
         assert response.status_code == 200
         assert "access_token" in response.json()
 
-    def test_login_callback_with_invalid_relay_state(self):
+    def test_login_callback_with_invalid_relay_state(self) -> None:
         response = get_login_callback_response("dummy")
         assert response.status_code == 401
 
@@ -349,7 +349,7 @@ class TestLoginRouter:
             pytest.param("https", "none", True, id="https"),
         ],
     )
-    def test_login_sets_a_login_state_cookie(self, test_client, scheme, samesite, secure):
+    def test_login_sets_a_login_state_cookie(self, test_client, scheme, samesite, secure) -> None:
         """
         The AuthnRequest id must be remembered so the response can be tied to it.
 
@@ -365,12 +365,12 @@ class TestLoginRouter:
         assert f"samesite={samesite}" in attributes
         assert ("secure" in attributes) is secure
 
-    def test_login_sends_the_nonce_to_the_idp(self, test_client):
+    def test_login_sends_the_nonce_to_the_idp(self, test_client) -> None:
         """The nonce has to survive the round trip, so it goes out in RelayState."""
         response = test_client.get(AUTH_MANAGER_FASTAPI_APP_PREFIX + "/login", follow_redirects=False)
         assert f"RelayState={LOGIN_MODE_REDIRECT}" in response.headers["location"]
 
-    def test_login_callback_rejects_a_browser_that_started_no_login(self):
+    def test_login_callback_rejects_a_browser_that_started_no_login(self) -> None:
         """
         The core case: an assertion posted to a browser that never started a login.
 
@@ -382,20 +382,20 @@ class TestLoginRouter:
         assert response.status_code == 401
         assert "_token" not in response.cookies
 
-    def test_login_callback_enforces_in_response_to(self):
+    def test_login_callback_enforces_in_response_to(self) -> None:
         """python3-saml only validates InResponseTo when it is given the request id."""
         response, auth = get_login_callback_response(RELAY_REDIRECT, return_auth_mock=True)
         assert response.status_code == 303
         auth.process_response.assert_called_once_with(request_id=EXPECTED_REQUEST_ID)
 
-    def test_login_callback_rejects_a_relay_state_the_browser_did_not_ask_for(self):
+    def test_login_callback_rejects_a_relay_state_the_browser_did_not_ask_for(self) -> None:
         """The return mode is fixed when the flow starts, not chosen by the response."""
         response = get_login_callback_response(
             RELAY_TOKEN, pending=[(TEST_NONCE, EXPECTED_REQUEST_ID, LOGIN_MODE_REDIRECT)]
         )
         assert response.status_code == 401
 
-    def test_login_callback_rejects_a_nonce_this_browser_never_had(self):
+    def test_login_callback_rejects_a_nonce_this_browser_never_had(self) -> None:
         """The nonce names one of this browser's pending logins; an unknown one matches none."""
         response = get_login_callback_response(
             f"{LOGIN_MODE_REDIRECT}:some-other-nonce",
@@ -412,7 +412,7 @@ class TestLoginRouter:
             pytest.param(lambda state: "not-a-cookie", id="not_a_cookie"),
         ],
     )
-    def test_login_callback_rejects_a_login_state_it_did_not_sign(self, mangle):
+    def test_login_callback_rejects_a_login_state_it_did_not_sign(self, mangle) -> None:
         """
         Forging an entry would defeat the binding outright.
 
@@ -425,12 +425,12 @@ class TestLoginRouter:
         response = get_login_callback_response(RELAY_REDIRECT, raw_login_state=mangle(valid))
         assert response.status_code == 401
 
-    def test_login_callback_rejects_an_expired_login_state(self):
+    def test_login_callback_rejects_an_expired_login_state(self) -> None:
         """A login left unfinished stops being answerable once its deadline passes."""
         response = get_login_callback_response(RELAY_REDIRECT, expires_in=-1)
         assert response.status_code == 401
 
-    def test_login_callback_clears_the_login_state_on_the_token_path(self):
+    def test_login_callback_clears_the_login_state_on_the_token_path(self) -> None:
         """
         A consumed request id must not stay usable after a token login either.
 
@@ -441,13 +441,13 @@ class TestLoginRouter:
         assert response.status_code == 200
         assert read_login_state_cookie(response) == '""'
 
-    def test_login_callback_clears_the_login_state_on_success(self):
+    def test_login_callback_clears_the_login_state_on_success(self) -> None:
         """A consumed request id must not stay usable for a second response."""
         response = get_login_callback_response(RELAY_REDIRECT)
         assert response.status_code == 303
         assert read_login_state_cookie(response) == '""'
 
-    def test_login_callback_rejects_the_same_response_twice(self):
+    def test_login_callback_rejects_the_same_response_twice(self) -> None:
         """
         Single use, end to end: the cookie the first response hands back no longer answers it.
 
@@ -461,7 +461,7 @@ class TestLoginRouter:
         )
         assert replayed.status_code == 401
 
-    def test_login_callback_leaves_logins_started_in_other_tabs_alone(self):
+    def test_login_callback_leaves_logins_started_in_other_tabs_alone(self) -> None:
         """
         Two tabs, two pending logins. Finishing one must not strand the other.
 
@@ -485,12 +485,12 @@ class TestLoginRouter:
     # IdP-initiated (unsolicited) logins, which are opt-in
     # ------------------------------------------------------------------
 
-    def test_login_callback_rejects_an_unsolicited_response_by_default(self):
+    def test_login_callback_rejects_an_unsolicited_response_by_default(self) -> None:
         """The access portal flow is off unless a deployment asks for it."""
         response = get_login_callback_response("", raw_login_state="")
         assert response.status_code == 401
 
-    def test_login_callback_accepts_an_unsolicited_response_when_opted_in(self):
+    def test_login_callback_accepts_an_unsolicited_response_when_opted_in(self) -> None:
         """With the option on, an assertion nobody asked for logs the caller in."""
         response = get_login_callback_response(
             "",
@@ -500,7 +500,7 @@ class TestLoginRouter:
         assert response.status_code == 303
         assert "_token" in response.cookies
 
-    def test_login_callback_does_not_enforce_in_response_to_when_unsolicited(self):
+    def test_login_callback_does_not_enforce_in_response_to_when_unsolicited(self) -> None:
         """There is no request to bind to, so no request id is given to python3-saml."""
         response, auth = get_login_callback_response(
             "",
@@ -511,7 +511,7 @@ class TestLoginRouter:
         assert response.status_code == 303
         auth.process_response.assert_called_once_with(request_id=None)
 
-    def test_login_callback_refuses_an_unsolicited_response_carrying_in_response_to(self):
+    def test_login_callback_refuses_an_unsolicited_response_carrying_in_response_to(self) -> None:
         """
         An unsolicited assertion answers no request, so one naming a request is a replay.
 
@@ -527,7 +527,7 @@ class TestLoginRouter:
         )
         assert response.status_code == 401
 
-    def test_login_callback_still_binds_a_solicited_response_when_unsolicited_allowed(self):
+    def test_login_callback_still_binds_a_solicited_response_when_unsolicited_allowed(self) -> None:
         """Opting in relaxes the no-state case only; a login that started here is still bound."""
         response, auth = get_login_callback_response(
             RELAY_REDIRECT,
@@ -537,7 +537,7 @@ class TestLoginRouter:
         assert response.status_code == 303
         auth.process_response.assert_called_once_with(request_id=EXPECTED_REQUEST_ID)
 
-    def test_login_callback_unsuccessful(self):
+    def test_login_callback_unsuccessful(self) -> None:
         response = get_login_callback_response(RELAY_REDIRECT, is_authenticated=False)
         assert response.status_code == 500
 
@@ -603,7 +603,7 @@ class TestLoginRouter:
             pytest.param({"id": ["1"], "groups": [], "email": []}, id="empty-groups-and-email"),
         ],
     )
-    def test_login_callback_handles_missing_groups_and_empty_email(self, attributes):
+    def test_login_callback_handles_missing_groups_and_empty_email(self, attributes) -> None:
         response = get_login_callback_response(RELAY_TOKEN, attributes=attributes)
         assert response.status_code == 200
         assert "access_token" in response.json()

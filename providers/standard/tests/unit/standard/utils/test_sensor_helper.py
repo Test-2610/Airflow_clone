@@ -164,7 +164,7 @@ class TestSensorHelper:
         ],  # these can be any TaskInstanceState
     )
     @pytest.mark.need_serialized_dag
-    def test_count_stmt(self, dttm_to_task_state, dag_maker, session):
+    def test_count_stmt(self, dttm_to_task_state, dag_maker, session) -> None:
         with dag_maker(dag_id=self.DAG_ID, session=session) as dag:
             for task_id in self.TASK_ID_LIST:
                 EmptyOperator(task_id=task_id)
@@ -196,7 +196,7 @@ class TestSensorHelper:
         assert count == allowed_state_count
 
     @pytest.mark.need_serialized_dag
-    def test_get_external_task_group_task_ids(self, dag_maker, session):
+    def test_get_external_task_group_task_ids(self, dag_maker, session) -> None:
         with dag_maker(dag_id=self.DAG_ID) as dag:
             with TaskGroup(group_id=self.TASK_GROUP_ID):
                 for subtask_id in self.TASK_GROUP[self.TASK_GROUP_ID]:
@@ -229,7 +229,7 @@ class TestSensorHelper:
         ],
     )
     @pytest.mark.need_serialized_dag
-    def test_get_count_with_different_states(self, state, dag_maker, session):
+    def test_get_count_with_different_states(self, state, dag_maker, session) -> None:
         with dag_maker(dag_id=self.DAG_ID) as dag:
             EmptyOperator(task_id=self.TASK_ID)
 
@@ -263,7 +263,7 @@ class TestSensorHelper:
         ],  # these can be any TaskInstanceState
     )
     @pytest.mark.need_serialized_dag
-    def test_get_count_with_one_task(self, task_states, dag_maker, session):
+    def test_get_count_with_one_task(self, task_states, dag_maker, session) -> None:
         with dag_maker(dag_id=self.DAG_ID) as dag:
             EmptyOperator(task_id=self.TASK_ID)
 
@@ -319,7 +319,7 @@ class TestSensorHelper:
         ],  # these can be any TaskInstanceState
     )
     @pytest.mark.need_serialized_dag
-    def test_get_count_with_multiple_tasks(self, dttm_to_task_state, dag_maker, session):
+    def test_get_count_with_multiple_tasks(self, dttm_to_task_state, dag_maker, session) -> None:
         with dag_maker(dag_id=self.DAG_ID) as dag:
             for task_id in self.TASK_ID_LIST:
                 EmptyOperator(task_id=task_id)
@@ -383,7 +383,7 @@ class TestSensorHelper:
         ],  # these can be any TaskInstanceState
     )
     @pytest.mark.need_serialized_dag
-    def test_get_count_with_task_group(self, dttm_to_subtask_state, dag_maker, session):
+    def test_get_count_with_task_group(self, dttm_to_subtask_state, dag_maker, session) -> None:
         with dag_maker(dag_id=self.DAG_ID, session=session) as dag:
             with TaskGroup(group_id=self.TASK_GROUP_ID):
                 for subtask_id in self.TASK_GROUP[self.TASK_GROUP_ID]:
@@ -559,7 +559,7 @@ def test_get_count_by_matched_states_any_instance_and_removed(
         pytest.param("b_0", ["a"], None, id="other-task"),
     ],
 )
-def test_task_id_of_state_key(key, task_ids, expected):
+def test_task_id_of_state_key(key, task_ids, expected) -> None:
     assert _task_id_of_state_key(key, task_ids) == expected
 
 
@@ -651,11 +651,11 @@ def test_count_runs_by_task_states(run_id_task_state_map, task_ids, states, any_
         pytest.param(["load", "load_x", "load_1a"], [["load", "load_x", "load_1a"]], id="not-digits"),
     ],
 )
-def test_unambiguous_task_id_groups(task_ids, expected_groups):
+def test_unambiguous_task_id_groups(task_ids, expected_groups) -> None:
     assert _unambiguous_task_id_groups(task_ids) == expected_groups
 
 
-def test_states_by_run_and_task_keeps_ids_of_one_key_apart():
+def test_states_by_run_and_task_keeps_ids_of_one_key_apart() -> None:
     # "load_1" is map index 1 of the mapped task "load" in the first response and the unmapped task
     # "load_1" in the second; each response is read with the ids it was asked for.
     states_by_run = _states_by_run_and_task(

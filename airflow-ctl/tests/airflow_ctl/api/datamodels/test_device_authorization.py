@@ -39,19 +39,19 @@ AUTHORIZATION = {
         ("verification_uri_complete", "https://idp.example.com/device?user_code=\u202eTHJM-BJDW"),
     ],
 )
-def test_device_authorization_rejects_control_characters(field, value):
+def test_device_authorization_rejects_control_characters(field, value) -> None:
     with pytest.raises(ValidationError, match="must not contain control characters"):
         DeviceAuthorization.model_validate({**AUTHORIZATION, field: value})
 
 
-def test_device_authorization_defaults_interval():
+def test_device_authorization_defaults_interval() -> None:
     authorization = {key: value for key, value in AUTHORIZATION.items() if key != "interval"}
 
     assert DeviceAuthorization.model_validate(authorization).interval == 5
 
 
 @pytest.mark.parametrize("field", ["expires_in", "interval"])
-def test_device_authorization_rejects_non_positive_durations(field):
+def test_device_authorization_rejects_non_positive_durations(field) -> None:
     with pytest.raises(ValidationError, match="greater than 0"):
         DeviceAuthorization.model_validate({**AUTHORIZATION, field: 0})
 
@@ -67,6 +67,6 @@ def test_device_authorization_rejects_non_positive_durations(field):
         pytest.param("Go to the login page", id="text"),
     ],
 )
-def test_device_authorization_rejects_non_web_urls(field, value):
+def test_device_authorization_rejects_non_web_urls(field, value) -> None:
     with pytest.raises(ValidationError, match="must be an http or https URL"):
         DeviceAuthorization.model_validate({**AUTHORIZATION, field: value})

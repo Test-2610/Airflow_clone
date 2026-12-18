@@ -100,7 +100,7 @@ def kept_cursor(pages: int = 1) -> dict[str, Any]:
 
 
 class TestMSGraphAsyncOperator:
-    def test_execute_with_old_result_processor_signature(self):
+    def test_execute_with_old_result_processor_signature(self) -> None:
         users = load_json_from_resources(dirname(__file__), "..", "resources", "users.json")
         next_users = load_json_from_resources(dirname(__file__), "..", "resources", "next_users.json")
         response = mock_json_response(200, users, next_users)
@@ -131,7 +131,7 @@ class TestMSGraphAsyncOperator:
             assert events[1].payload["type"] == "builtins.dict"
             assert events[1].payload["response"] == json.dumps(next_users)
 
-    def test_execute_with_new_result_processor_signature(self):
+    def test_execute_with_new_result_processor_signature(self) -> None:
         users = load_json_from_resources(dirname(__file__), "..", "resources", "users.json")
         next_users = load_json_from_resources(dirname(__file__), "..", "resources", "next_users.json")
         response = mock_json_response(200, users, next_users)
@@ -158,7 +158,7 @@ class TestMSGraphAsyncOperator:
             assert events[1].payload["type"] == "builtins.dict"
             assert events[1].payload["response"] == json.dumps(next_users)
 
-    def test_execute_with_old_paginate_function_signature(self):
+    def test_execute_with_old_paginate_function_signature(self) -> None:
         users = load_json_from_resources(dirname(__file__), "..", "resources", "users.json")
         next_users = load_json_from_resources(dirname(__file__), "..", "resources", "next_users.json")
         response = mock_json_response(200, users, next_users)
@@ -192,7 +192,7 @@ class TestMSGraphAsyncOperator:
             assert events[1].payload["type"] == "builtins.dict"
             assert events[1].payload["response"] == json.dumps(next_users)
 
-    def test_execute_when_do_xcom_push_is_false(self):
+    def test_execute_when_do_xcom_push_is_false(self) -> None:
         users = load_json_from_resources(dirname(__file__), "..", "resources", "users.json")
         users.pop("@odata.nextLink")
         response = mock_json_response(200, users)
@@ -214,7 +214,7 @@ class TestMSGraphAsyncOperator:
             assert events[0].payload["type"] == "builtins.dict"
             assert events[0].payload["response"] == json.dumps(users)
 
-    def test_execute_when_an_exception_occurs(self):
+    def test_execute_when_an_exception_occurs(self) -> None:
         with patch_hook_and_request_adapter(AirflowException()):
             operator = MSGraphAsyncOperator(
                 task_id="users_delta",
@@ -226,7 +226,7 @@ class TestMSGraphAsyncOperator:
             with pytest.raises(AirflowException):
                 execute_operator(operator)
 
-    def test_execute_when_throttled(self):
+    def test_execute_when_throttled(self) -> None:
         response = mock_json_response(503, {"error": {"code": "ServiceUnavailable"}})
         response.headers = Headers({"Retry-After": "120"})
 
@@ -298,7 +298,7 @@ class TestMSGraphAsyncOperator:
             assert events[0].payload["status"] == "failure"
             assert events[0].payload["message"] == "An error occurred"
 
-    def test_execute_when_response_is_bytes(self):
+    def test_execute_when_response_is_bytes(self) -> None:
         content = load_file_from_resources(
             dirname(__file__), "..", "resources", "dummy.pdf", mode="rb", encoding=None
         )
@@ -325,7 +325,7 @@ class TestMSGraphAsyncOperator:
             assert events[0].payload["type"] == "builtins.bytes"
             assert events[0].payload["response"] == base64_encoded_content
 
-    def test_execute_with_lambda_parameter_when_response_is_bytes(self):
+    def test_execute_with_lambda_parameter_when_response_is_bytes(self) -> None:
         content = load_file_from_resources(
             dirname(__file__), "..", "resources", "dummy.pdf", mode="rb", encoding=None
         )
@@ -352,7 +352,7 @@ class TestMSGraphAsyncOperator:
             assert events[0].payload["type"] == "builtins.bytes"
             assert events[0].payload["response"] == base64_encoded_content
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = MSGraphAsyncOperator(
             task_id="drive_item_content",
             conn_id="msgraph_api",
@@ -362,7 +362,7 @@ class TestMSGraphAsyncOperator:
         for template_field in MSGraphAsyncOperator.template_fields:
             getattr(operator, template_field)
 
-    def test_paginate_without_query_parameters(self):
+    def test_paginate_without_query_parameters(self) -> None:
         operator = MSGraphAsyncOperator(
             task_id="user_license_details",
             conn_id="msgraph_api",
@@ -375,7 +375,7 @@ class TestMSGraphAsyncOperator:
         assert next_link == response["@odata.nextLink"]
         assert query_parameters is None
 
-    def test_paginate_with_context_query_parameters(self):
+    def test_paginate_with_context_query_parameters(self) -> None:
         operator = MSGraphAsyncOperator(
             task_id="user_license_details",
             conn_id="msgraph_api",
@@ -390,7 +390,7 @@ class TestMSGraphAsyncOperator:
         assert url == "users"
         assert query_parameters == {"$skip": 12, "$top": 12}
 
-    def test_trigger_next_link_forwards_the_request_configuration(self):
+    def test_trigger_next_link_forwards_the_request_configuration(self) -> None:
         headers = {"ConsistencyLevel": "eventual"}
         data = {"requestBody": "value"}
         scopes = ["https://graph.microsoft.com/.default"]
@@ -413,7 +413,7 @@ class TestMSGraphAsyncOperator:
         assert trigger.data == data
         assert trigger.scopes == scopes
 
-    def test_trigger_next_link_forwards_the_path_parameters(self):
+    def test_trigger_next_link_forwards_the_path_parameters(self) -> None:
         path_parameters = {"user_id": "48d31887-5fad-4d73-a9f5-3c356e68a038", "mailFolder_id": "inbox"}
         operator = MSGraphAsyncOperator(
             task_id="messages",
@@ -432,7 +432,7 @@ class TestMSGraphAsyncOperator:
         assert trigger.url == "users/{user_id}/mailFolders/{mailFolder_id}/messages"
         assert trigger.path_parameters == path_parameters
 
-    def test_execute_complete_advances_the_skip_offset_it_was_resumed_with(self):
+    def test_execute_complete_advances_the_skip_offset_it_was_resumed_with(self) -> None:
         # The operator is rebuilt from the serialized Dag on every page, so its own query parameters
         # describe the first request; only the resume kwargs know where the completed page came from.
         operator = MSGraphAsyncOperator(
@@ -463,7 +463,7 @@ class TestMSGraphAsyncOperator:
             "query_parameters": {"$top": 12, "$count": True, "$skip": 24}
         }
 
-    def test_skip_pagination_expands_the_url_template_on_every_page(self):
+    def test_skip_pagination_expands_the_url_template_on_every_page(self) -> None:
         messages = load_json_from_resources(dirname(__file__), "..", "resources", "messages.json")
         second_messages = load_json_from_resources(
             dirname(__file__), "..", "resources", "second_messages.json"
@@ -491,7 +491,7 @@ class TestMSGraphAsyncOperator:
             "users/48d31887-5fad-4d73-a9f5-3c356e68a038/mailFolders/inbox/messages?%24top=12&%24count=true&%24skip=24",
         ]
 
-    def test_pagination_issues_every_page_with_the_configured_request(self):
+    def test_pagination_issues_every_page_with_the_configured_request(self) -> None:
         users = load_json_from_resources(dirname(__file__), "..", "resources", "users.json")
         next_users = load_json_from_resources(dirname(__file__), "..", "resources", "next_users.json")
         response = mock_json_response(200, users, next_users)
@@ -518,7 +518,7 @@ class TestMSGraphAsyncOperator:
             assert request.headers.try_get("ConsistencyLevel") == {"eventual"}
             assert request.content == json.dumps(data).encode("utf-8")
 
-    def test_pagination_refuses_cross_host_next_link(self):
+    def test_pagination_refuses_cross_host_next_link(self) -> None:
         first_page = {
             "@odata.nextLink": "https://attacker.example/v1.0/users?$skiptoken=steal",
             "value": [{"id": "1"}],
@@ -540,7 +540,7 @@ class TestMSGraphAsyncOperator:
         # fetched and the bearer token does not reach attacker.example.
         assert mock_get_http_response.call_count == 1
 
-    def test_relative_pagination_link_is_not_treated_as_cross_host(self):
+    def test_relative_pagination_link_is_not_treated_as_cross_host(self) -> None:
         pages = [{"next": "users?$skip=1", "value": [{"id": "1"}]}, {"value": [{"id": "2"}]}]
         response = mock_json_response(200, *pages)
 
@@ -559,7 +559,7 @@ class TestMSGraphAsyncOperator:
         assert mock_get_http_response.call_count == 2
         assert results == pages
 
-    def test_execute_callable(self):
+    def test_execute_callable(self) -> None:
         with pytest.warns(
             AirflowProviderDeprecationWarning,
             match="result_processor signature has changed, result parameter should be defined before context!",
@@ -589,7 +589,7 @@ class TestMSGraphAsyncOperator:
 
 
 @mock.patch("airflow.providers.microsoft.azure.operators.msgraph.AIRFLOW_V_3_3_PLUS", False)
-def test_durable_below_airflow_3_3_warns_and_is_disabled():
+def test_durable_below_airflow_3_3_warns_and_is_disabled() -> None:
     with pytest.warns(UserWarning, match="`durable` has no effect on Airflow versions below 3.3"):
         operator = users_operator(durable=True)
 
@@ -598,7 +598,7 @@ def test_durable_below_airflow_3_3_warns_and_is_disabled():
 
 @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="The task state store arrived in Airflow 3.3")
 class TestDurableMSGraphAsyncOperator:
-    def test_keeps_the_page_and_the_link_to_the_next_one(self):
+    def test_keeps_the_page_and_the_link_to_the_next_one(self) -> None:
         operator = users_operator(durable=True)
         task_state_store = TaskStateStore()
         context = {"ti": mock.MagicMock(), "task_state_store": task_state_store}
@@ -619,7 +619,7 @@ class TestDurableMSGraphAsyncOperator:
         assert exc.value.trigger.url == users["@odata.nextLink"]
         context["ti"].xcom_push.assert_not_called()
 
-    def test_keeps_a_page_whose_result_is_none(self):
+    def test_keeps_a_page_whose_result_is_none(self) -> None:
         operator = users_operator(durable=True)
         task_state_store = TaskStateStore()
         context = {"ti": mock.MagicMock(), "task_state_store": task_state_store}
@@ -633,7 +633,7 @@ class TestDurableMSGraphAsyncOperator:
 
         assert task_state_store.values[f"{_PAGE_KEY_PREFIX}0"] == {"result": None}
 
-    def test_intermediate_page_reads_only_the_cursor(self):
+    def test_intermediate_page_reads_only_the_cursor(self) -> None:
         operator = users_operator(durable=True)
         task_state_store = TaskStateStore(
             **{f"{_PAGE_KEY_PREFIX}{page}": {"result": [{"id": str(page)}]} for page in range(3)},
@@ -647,7 +647,7 @@ class TestDurableMSGraphAsyncOperator:
         assert task_state_store.reads == [_CURSOR_KEY]
         assert task_state_store.values[_CURSOR_KEY]["pages"] == 4
 
-    def test_execute_resumes_at_the_kept_link(self):
+    def test_execute_resumes_at_the_kept_link(self) -> None:
         operator = users_operator(durable=True, query_parameters={"$top": 12})
         cursor = {
             "version": 1,
@@ -666,7 +666,7 @@ class TestDurableMSGraphAsyncOperator:
         assert exc.value.kwargs == {"query_parameters": cursor["query_parameters"]}
         assert exc.value.method_name == "execute_complete"
 
-    def test_last_page_returns_the_kept_pages_and_itself(self):
+    def test_last_page_returns_the_kept_pages_and_itself(self) -> None:
         operator = users_operator(durable=True)
         first_page = json.loads(users_event("users.json")["response"])["value"]
         last_page = json.loads(users_event("next_users.json")["response"])["value"]
@@ -684,7 +684,7 @@ class TestDurableMSGraphAsyncOperator:
         assert results == first_page + last_page
         assert task_state_store.values == {"written_by_the_dag": "kept"}
 
-    def test_page_no_longer_in_the_store_fails_and_removes_the_pages(self):
+    def test_page_no_longer_in_the_store_fails_and_removes_the_pages(self) -> None:
         operator = users_operator(durable=True)
         task_state_store = TaskStateStore(
             **{
@@ -706,7 +706,7 @@ class TestDurableMSGraphAsyncOperator:
         ids=["list", "dict_with_a_result_key"],
     )
     @pytest.mark.parametrize("event", ["users.json", "next_users.json"], ids=["next_page", "last_page"])
-    def test_pages_kept_by_an_earlier_version_fail_and_are_removed(self, page, event):
+    def test_pages_kept_by_an_earlier_version_fail_and_are_removed(self, page, event) -> None:
         """15.3.0rc1 kept the pages unwrapped, under a cursor without a version."""
         operator = users_operator(durable=True)
         task_state_store = TaskStateStore(
@@ -724,7 +724,7 @@ class TestDurableMSGraphAsyncOperator:
         assert task_state_store.values == {"written_by_the_dag": "kept"}
         context["ti"].xcom_push.assert_not_called()
 
-    def test_execute_removes_the_pages_kept_by_an_earlier_version_and_starts_again(self):
+    def test_execute_removes_the_pages_kept_by_an_earlier_version_and_starts_again(self) -> None:
         operator = users_operator(durable=True)
         task_state_store = TaskStateStore(
             **{
@@ -742,7 +742,7 @@ class TestDurableMSGraphAsyncOperator:
         assert exc.value.trigger.pagination_link is False
         assert task_state_store.values == {"written_by_the_dag": "kept"}
 
-    def test_keeps_the_result_of_a_request_that_is_not_a_get(self):
+    def test_keeps_the_result_of_a_request_that_is_not_a_get(self) -> None:
         operator = users_operator(durable=True, method="POST", data={"requestBody": "value"})
         task_state_store = TaskStateStore()
         context = {"ti": mock.MagicMock(), "task_state_store": task_state_store}
@@ -751,7 +751,7 @@ class TestDurableMSGraphAsyncOperator:
 
         assert task_state_store.values == {_COMPLETED_KEY: {"result": results}}
 
-    def test_keeps_only_the_result_of_a_paginated_request_that_is_not_a_get(self):
+    def test_keeps_only_the_result_of_a_paginated_request_that_is_not_a_get(self) -> None:
         operator = users_operator(durable=True, method="POST", data={"requestBody": "value"})
         task_state_store = TaskStateStore(
             **{
@@ -766,7 +766,7 @@ class TestDurableMSGraphAsyncOperator:
         assert results[0] == {"id": "0"}
         assert task_state_store.values == {_COMPLETED_KEY: {"result": results}}
 
-    def test_execute_returns_the_kept_result_without_sending_the_request_again(self):
+    def test_execute_returns_the_kept_result_without_sending_the_request_again(self) -> None:
         operator = users_operator(durable=True, method="POST", data={"requestBody": "value"})
         context = {
             "ti": mock.MagicMock(),
@@ -778,7 +778,7 @@ class TestDurableMSGraphAsyncOperator:
 
         mock_defer.assert_not_called()
 
-    def test_not_durable_leaves_the_task_state_store_alone(self):
+    def test_not_durable_leaves_the_task_state_store_alone(self) -> None:
         operator = users_operator()
         task_state_store = TaskStateStore()
         context = mock_context(task=operator)
@@ -790,7 +790,7 @@ class TestDurableMSGraphAsyncOperator:
         assert task_state_store.values == {}
 
     @mock.patch.object(MSGraphAsyncOperator, "log", new_callable=mock.PropertyMock)
-    def test_durable_without_task_state_store_keeps_pages_in_xcom(self, mock_log):
+    def test_durable_without_task_state_store_keeps_pages_in_xcom(self, mock_log) -> None:
         operator = users_operator(durable=True)
         context = mock_context(task=operator)
 
@@ -801,7 +801,7 @@ class TestDurableMSGraphAsyncOperator:
         mock_log.return_value.warning.assert_not_called()
 
     @mock.patch.object(MSGraphAsyncOperator, "log", new_callable=mock.PropertyMock)
-    def test_durable_without_task_state_store_warns_in_execute(self, mock_log):
+    def test_durable_without_task_state_store_warns_in_execute(self, mock_log) -> None:
         operator = users_operator(durable=True)
         context = mock_context(task=operator)
 
@@ -815,7 +815,7 @@ class TestDurableMSGraphAsyncOperator:
 
 @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="A task starts from the triggerer from Airflow 3.4")
 class TestMSGraphAsyncOperatorStartFromTrigger:
-    def test_start_from_trigger_builds_the_trigger_arguments(self):
+    def test_start_from_trigger_builds_the_trigger_arguments(self) -> None:
         operator = MSGraphAsyncOperator(
             task_id="user_messages",
             conn_id="{{ params.conn_id }}",
@@ -862,7 +862,7 @@ class TestMSGraphAsyncOperatorStartFromTrigger:
         # The enum itself would not survive the serialized Dag, its value does.
         assert type(operator.start_trigger_args.trigger_kwargs["api_version"]) is str
 
-    def test_start_from_trigger_defers_the_same_trigger_as_execute(self):
+    def test_start_from_trigger_defers_the_same_trigger_as_execute(self) -> None:
         operator = MSGraphAsyncOperator(
             task_id="user_messages",
             conn_id="msgraph_api",
@@ -902,7 +902,7 @@ class TestMSGraphAsyncOperatorStartFromTrigger:
             pytest.param(lambda upstream: {"data": BytesIO(b"content")}, id="file-like-object"),
         ],
     )
-    def test_start_from_trigger_falls_back_to_the_worker(self, arguments):
+    def test_start_from_trigger_falls_back_to_the_worker(self, arguments) -> None:
         with DAG(dag_id="msgraph_start_from_trigger", schedule=None):
             upstream = MSGraphAsyncOperator(task_id="upstream", conn_id="msgraph_api", url="users")
             operator = MSGraphAsyncOperator(
@@ -919,7 +919,7 @@ class TestMSGraphAsyncOperatorStartFromTrigger:
         assert operator.start_trigger_args is None
 
     @mock.patch("airflow.providers.microsoft.azure.operators.msgraph.AIRFLOW_V_3_4_PLUS", False)
-    def test_start_from_trigger_needs_airflow_3_4(self):
+    def test_start_from_trigger_needs_airflow_3_4(self) -> None:
         # Before 3.4 the XComs of an earlier try are not cleared for a task the scheduler deferred.
         operator = MSGraphAsyncOperator(
             task_id="users", conn_id="msgraph_api", url="users", start_from_trigger=True
@@ -928,7 +928,7 @@ class TestMSGraphAsyncOperatorStartFromTrigger:
         assert operator.start_from_trigger is False
         assert operator.start_trigger_args is None
 
-    def test_durable_task_starts_on_a_worker(self):
+    def test_durable_task_starts_on_a_worker(self) -> None:
         operator = MSGraphAsyncOperator(
             task_id="users", conn_id="msgraph_api", url="users", durable=True, start_from_trigger=True
         )
@@ -936,7 +936,7 @@ class TestMSGraphAsyncOperatorStartFromTrigger:
         assert operator.start_from_trigger is False
         assert operator.start_trigger_args is None
 
-    def test_triggers_deferred_by_the_worker_are_not_rendered_again(self):
+    def test_triggers_deferred_by_the_worker_are_not_rendered_again(self) -> None:
         operator = MSGraphAsyncOperator(
             task_id="users", conn_id="msgraph_api", url="users", start_from_trigger=True
         )
@@ -953,7 +953,7 @@ class TestMSGraphAsyncOperatorStartFromTrigger:
         assert first_page.value.trigger.rendered is True
         assert next_page.value.trigger.rendered is True
 
-    def test_start_trigger_args_are_not_shared_between_tasks(self):
+    def test_start_trigger_args_are_not_shared_between_tasks(self) -> None:
         users = MSGraphAsyncOperator(
             task_id="users", conn_id="msgraph_api", url="users", start_from_trigger=True
         )
@@ -970,7 +970,7 @@ class TestMSGraphAsyncOperatorStartFromTrigger:
         assert MSGraphAsyncOperator.start_from_trigger is False
         assert MSGraphAsyncOperator.start_trigger_args is None
 
-    def test_mapped_task_has_no_start_trigger_args(self):
+    def test_mapped_task_has_no_start_trigger_args(self) -> None:
         with DAG(dag_id="msgraph_start_from_trigger", schedule=None):
             mapped = MSGraphAsyncOperator.partial(
                 task_id="users", conn_id="msgraph_api", start_from_trigger=True
@@ -982,7 +982,7 @@ class TestMSGraphAsyncOperatorStartFromTrigger:
 
     @pytest.mark.db_test
     @pytest.mark.need_serialized_dag
-    def test_scheduler_defers_the_task_to_the_triggerer(self, dag_maker, session):
+    def test_scheduler_defers_the_task_to_the_triggerer(self, dag_maker, session) -> None:
         with dag_maker(session=session):
             users = MSGraphAsyncOperator(
                 task_id="users",
@@ -1015,7 +1015,7 @@ class TestMSGraphAsyncOperatorStartFromTrigger:
         assert task_instances["messages"].trigger_id is None
 
     @pytest.mark.db_test
-    def test_triggerer_renders_the_templated_fields(self, create_task_instance):
+    def test_triggerer_renders_the_templated_fields(self, create_task_instance) -> None:
         users = load_json_from_resources(dirname(__file__), "..", "resources", "users.json")
         users.pop("@odata.nextLink")
         operator = MSGraphAsyncOperator(
@@ -1058,7 +1058,7 @@ class TestMSGraphAsyncOperatorStartFromTrigger:
         assert events[0].payload["status"] == "success"
         assert events[0].payload["response"] == json.dumps(users)
 
-    def test_execute_when_started_from_the_trigger(self):
+    def test_execute_when_started_from_the_trigger(self) -> None:
         users = load_json_from_resources(dirname(__file__), "..", "resources", "users.json")
         next_users = load_json_from_resources(dirname(__file__), "..", "resources", "next_users.json")
         response = mock_json_response(200, users, next_users)

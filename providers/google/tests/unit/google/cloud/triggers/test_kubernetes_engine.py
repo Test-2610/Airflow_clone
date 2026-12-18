@@ -120,7 +120,7 @@ class TestGKEStartPodTrigger:
         f.set_result(result_to_mock)
         return f
 
-    def test_serialize_should_execute_successfully(self, trigger):
+    def test_serialize_should_execute_successfully(self, trigger) -> None:
         classpath, kwargs_dict = trigger.serialize()
 
         assert classpath == TRIGGER_GKE_POD_PATH
@@ -147,7 +147,7 @@ class TestGKEStartPodTrigger:
             "trigger_kwargs": {},
         }
 
-    def test_serialize_round_trip_preserves_on_finish_action(self):
+    def test_serialize_round_trip_preserves_on_finish_action(self) -> None:
         trigger = GKEStartPodTrigger(
             pod_name=POD_NAME,
             pod_namespace=NAMESPACE,
@@ -352,7 +352,7 @@ def async_get_operation_result():
 
 
 class TestGKEOperationTrigger:
-    def test_serialize(self, operation_trigger):
+    def test_serialize(self, operation_trigger) -> None:
         classpath, trigger_init_kwargs = operation_trigger.serialize()
         assert classpath == TRIGGER_PATH
         assert trigger_init_kwargs == {
@@ -497,7 +497,7 @@ class TestGKEOperationTrigger:
 
 
 class TestGKEStartJobTrigger:
-    def test_serialize(self, job_trigger):
+    def test_serialize(self, job_trigger) -> None:
         classpath, kwargs_dict = job_trigger.serialize()
 
         assert classpath == TRIGGER_GKE_JOB_PATH
@@ -521,7 +521,7 @@ class TestGKEStartJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_GKE_JOB_PATH}.hook")
-    async def test_run_success(self, mock_hook, job_trigger):
+    async def test_run_success(self, mock_hook, job_trigger) -> None:
         mock_job = mock.MagicMock()
         mock_job.metadata.name = JOB_NAME
         mock_job.metadata.namespace = NAMESPACE
@@ -561,7 +561,7 @@ class TestGKEStartJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_GKE_JOB_PATH}.hook")
-    async def test_run_fail(self, mock_hook, job_trigger):
+    async def test_run_fail(self, mock_hook, job_trigger) -> None:
         mock_job = mock.MagicMock()
         mock_job.metadata.name = JOB_NAME
         mock_job.metadata.namespace = NAMESPACE
@@ -600,7 +600,7 @@ class TestGKEStartJobTrigger:
         )
 
     @mock.patch(f"{GKE_TRIGGERS_PATH}.GKEKubernetesAsyncHook")
-    def test_hook(self, mock_hook, job_trigger):
+    def test_hook(self, mock_hook, job_trigger) -> None:
         hook_expected = mock_hook.return_value
 
         hook_actual = job_trigger.hook
@@ -616,7 +616,7 @@ class TestGKEStartJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_GKE_JOB_PATH}.hook")
-    async def test_cleanup_closes_hook(self, mock_hook, job_trigger):
+    async def test_cleanup_closes_hook(self, mock_hook, job_trigger) -> None:
         mock_hook.close = mock.AsyncMock()
 
         await job_trigger.cleanup()

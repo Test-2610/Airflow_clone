@@ -26,7 +26,7 @@ from airflow.providers.discord.notifications.embed import (
 )
 
 
-def test_embed_footer():
+def test_embed_footer() -> None:
     footer = EmbedFooter(
         text="Test footer",
         icon_url="https://example.com/icon.png",
@@ -37,19 +37,19 @@ def test_embed_footer():
     assert footer["proxy_icon_url"] == "https://example.com/icon.png"
 
 
-def test_embed_field():
+def test_embed_field() -> None:
     field = EmbedField(name="Test Field", value="Test Value")
     assert field["name"] == "Test Field"
     assert field["value"] == "Test Value"
 
 
-def test_embed_provider():
+def test_embed_provider() -> None:
     provider = EmbedProvider(name="Test Provider", url="https://example.com")
     assert provider["name"] == "Test Provider"
     assert provider["url"] == "https://example.com"
 
 
-def test_embed_author():
+def test_embed_author() -> None:
     author = EmbedAuthor(
         name="Test Author",
         url="https://example.com",
@@ -62,7 +62,7 @@ def test_embed_author():
     assert author["proxy_icon_url"] == "https://example.com/icon.png"
 
 
-def test_embed():
+def test_embed() -> None:
     embed = Embed(title="Test Title", description="Test Description")
     assert embed["title"] == "Test Title"
     assert embed["description"] == "Test Description"

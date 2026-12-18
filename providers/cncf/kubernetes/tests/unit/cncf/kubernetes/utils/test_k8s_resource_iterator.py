@@ -39,7 +39,7 @@ items:
 """
 
 
-def test_k8s_resource_iterator():
+def test_k8s_resource_iterator() -> None:
     exception_k8s = namedtuple("Exception_k8s", ["reason", "body"])
 
     def test_callback_failing(yml_doc: dict) -> None:

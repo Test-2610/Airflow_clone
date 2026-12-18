@@ -20,14 +20,14 @@ from airflow.providers.amazon.aws.executors.utils.base_config_keys import BaseCo
 
 
 class TestBaseConfigKeys:
-    def test_iter_returns_class_attribute_values(self):
+    def test_iter_returns_class_attribute_values(self) -> None:
         class ConfigKeys(BaseConfigKeys):
             FIRST = "first"
             SECOND = "second"
 
         assert set(ConfigKeys()) == {"first", "second"}
 
-    def test_iter_skips_dunder_attributes(self):
+    def test_iter_skips_dunder_attributes(self) -> None:
         class ConfigKeys(BaseConfigKeys):
             __test_key__ = "test_key"
             PUBLIC = "public"

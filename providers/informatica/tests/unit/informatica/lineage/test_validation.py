@@ -78,20 +78,20 @@ def hook():
 # ---------------------------------------------------------------------------
 
 
-def test_resolve_uri_to_object_id_success(hook):
+def test_resolve_uri_to_object_id_success(hook) -> None:
     hook.get_object.return_value = {"id": "EDC://db/schema/tbl"}
     result = resolve_uri_to_object_id(hook, "EDC://db/schema/tbl")
     assert result == "EDC://db/schema/tbl"
     hook.get_object.assert_called_once_with("EDC://db/schema/tbl")
 
 
-def test_resolve_uri_to_object_id_raises_on_edc_error(hook):
+def test_resolve_uri_to_object_id_raises_on_edc_error(hook) -> None:
     hook.get_object.side_effect = InformaticaEDCError("timeout")
     with pytest.raises(InformaticaLineageResolutionError, match="Failed to resolve"):
         resolve_uri_to_object_id(hook, "bad://uri")
 
 
-def test_resolve_uri_to_object_id_raises_when_no_id(hook):
+def test_resolve_uri_to_object_id_raises_when_no_id(hook) -> None:
     hook.get_object.return_value = {"name": "tbl"}
     with pytest.raises(InformaticaLineageResolutionError, match="Could not resolve"):
         resolve_uri_to_object_id(hook, "EDC://db/schema/tbl")
@@ -102,19 +102,19 @@ def test_resolve_uri_to_object_id_raises_when_no_id(hook):
 # ---------------------------------------------------------------------------
 
 
-def test_resolve_uris_string_items(hook):
+def test_resolve_uris_string_items(hook) -> None:
     hook.get_object.side_effect = lambda uri: {"id": uri}
     result = resolve_uris(hook, ["uri1", "uri2"], "inlet", "t1")
     assert result == [("uri1", "uri1"), ("uri2", "uri2")]
 
 
-def test_resolve_uris_dict_items(hook):
+def test_resolve_uris_dict_items(hook) -> None:
     hook.get_object.side_effect = lambda uri: {"id": uri}
     result = resolve_uris(hook, [{"dataset_uri": "u1"}], "outlet", "t1")
     assert result == [("u1", "u1")]
 
 
-def test_resolve_uris_asset_object(hook):
+def test_resolve_uris_asset_object(hook) -> None:
     hook.get_object.side_effect = lambda uri: {"id": uri}
 
     class FakeAsset:
@@ -124,12 +124,12 @@ def test_resolve_uris_asset_object(hook):
     assert result == [("asset://uri", "asset://uri")]
 
 
-def test_resolve_uris_invalid_type_raises(hook):
+def test_resolve_uris_invalid_type_raises(hook) -> None:
     with pytest.raises(InformaticaLineageResolutionError, match="Invalid inlet entry"):
         resolve_uris(hook, [123], "inlet", "t1")
 
 
-def test_resolve_uris_propagates_resolution_error(hook):
+def test_resolve_uris_propagates_resolution_error(hook) -> None:
     hook.get_object.side_effect = InformaticaEDCError("fail")
     with pytest.raises(InformaticaLineageResolutionError):
         resolve_uris(hook, ["bad"], "inlet", "t1")
@@ -140,21 +140,21 @@ def test_resolve_uris_propagates_resolution_error(hook):
 # ---------------------------------------------------------------------------
 
 
-def test_resolve_table_refs_success(hook):
+def test_resolve_table_refs_success(hook) -> None:
     hook.find_object_id.return_value = "EDC://obj"
     refs = [TableRef(table="tbl", schema="sch", database="cat")]
     result = resolve_table_refs(hook, refs, "t1")
     assert result == [("cat/sch/tbl", "EDC://obj")]
 
 
-def test_resolve_table_refs_raises_when_not_found(hook):
+def test_resolve_table_refs_raises_when_not_found(hook) -> None:
     hook.find_object_id.return_value = None
     refs = [TableRef(table="missing")]
     with pytest.raises(InformaticaLineageResolutionError, match="Could not resolve"):
         resolve_table_refs(hook, refs, "t1")
 
 
-def test_resolve_table_refs_wraps_edc_error(hook):
+def test_resolve_table_refs_wraps_edc_error(hook) -> None:
     hook.find_object_id.side_effect = InformaticaEDCError("conn refused")
     refs = [TableRef(table="tbl")]
     with pytest.raises(InformaticaLineageResolutionError, match="EDC error"):
@@ -167,7 +167,7 @@ def test_resolve_table_refs_wraps_edc_error(hook):
 
 
 @patch("airflow.providers.informatica.lineage.validation.is_operator_disabled", return_value=True)
-def test_resolve_lineage_disabled_operator(mock_disabled):
+def test_resolve_lineage_disabled_operator(mock_disabled) -> None:
     task = _DummyTask(inlets=["in1"])
     result = resolve_informatica_lineage(task, "t1", hook=MagicMock())
     assert result == ([], [])
@@ -175,7 +175,7 @@ def test_resolve_lineage_disabled_operator(mock_disabled):
 
 @patch("airflow.providers.informatica.lineage.validation.resolve_uri_to_object_id")
 @patch("airflow.providers.informatica.lineage.validation.is_operator_disabled", return_value=False)
-def test_resolve_lineage_manual_inlets(mock_disabled, mock_resolve):
+def test_resolve_lineage_manual_inlets(mock_disabled, mock_resolve) -> None:
     mock_resolve.side_effect = lambda hook, uri: uri
     hook = MagicMock(spec=InformaticaLineageExtractor)
     task = _DummyTask(inlets=["in1"], outlets=["out1"])
@@ -189,7 +189,7 @@ def test_resolve_lineage_manual_inlets(mock_disabled, mock_resolve):
 @patch("airflow.providers.informatica.lineage.validation.auto_lineage_enabled", return_value=True)
 @patch("airflow.providers.informatica.lineage.validation.is_task_auto_lineage_disabled", return_value=False)
 @patch("airflow.providers.informatica.lineage.validation.get_resolver")
-def test_resolve_lineage_auto(mock_get_resolver, mock_task_dis, mock_auto, mock_op_dis):
+def test_resolve_lineage_auto(mock_get_resolver, mock_task_dis, mock_auto, mock_op_dis) -> None:
     mock_resolver = MagicMock()
     mock_resolver.resolve.return_value = ([TableRef(table="src")], [TableRef(table="dst")])
     mock_get_resolver.return_value = mock_resolver
@@ -205,7 +205,7 @@ def test_resolve_lineage_auto(mock_get_resolver, mock_task_dis, mock_auto, mock_
 
 @patch("airflow.providers.informatica.lineage.validation.is_operator_disabled", return_value=False)
 @patch("airflow.providers.informatica.lineage.validation.auto_lineage_enabled", return_value=False)
-def test_resolve_lineage_no_inlets_no_auto(mock_auto, mock_op_dis):
+def test_resolve_lineage_no_inlets_no_auto(mock_auto, mock_op_dis) -> None:
     task = _DummyTask()
     result = resolve_informatica_lineage(task, "t1", hook=MagicMock())
     assert result == ([], [])
@@ -217,7 +217,7 @@ def test_resolve_lineage_no_inlets_no_auto(mock_auto, mock_op_dis):
 
 
 @patch("airflow.providers.informatica.lineage.validation.resolve_informatica_lineage")
-def test_validate_pre_execute_success(mock_resolve):
+def test_validate_pre_execute_success(mock_resolve) -> None:
     mock_resolve.return_value = ([("in1", "id_in")], [("out1", "id_out")])
     task = _DummyTask(inlets=["in1"], outlets=["out1"])
     ti = _DummyTaskInstance(task, task_id="t1", run_id="r1", try_number=1)
@@ -232,7 +232,7 @@ def test_validate_pre_execute_success(mock_resolve):
 
 
 @patch("airflow.providers.informatica.lineage.validation.resolve_informatica_lineage")
-def test_validate_pre_execute_raises_on_error(mock_resolve):
+def test_validate_pre_execute_raises_on_error(mock_resolve) -> None:
     mock_resolve.side_effect = InformaticaLineageResolutionError("not found")
     task = _DummyTask(inlets=["bad"])
     ti = _DummyTaskInstance(task)
@@ -242,11 +242,11 @@ def test_validate_pre_execute_raises_on_error(mock_resolve):
         validate_informatica_lineage(context)
 
 
-def test_validate_pre_execute_noop_when_no_ti():
+def test_validate_pre_execute_noop_when_no_ti() -> None:
     validate_informatica_lineage({})
 
 
-def test_validate_pre_execute_noop_when_no_task():
+def test_validate_pre_execute_noop_when_no_task() -> None:
     ti = _DummyTaskInstance(task=None, task_id="t1")
     ti.task = None
     validate_informatica_lineage({"task_instance": ti})
@@ -257,13 +257,13 @@ def test_validate_pre_execute_noop_when_no_task():
 # ---------------------------------------------------------------------------
 
 
-def test_pop_pre_execute_result_returns_none_for_missing_key():
+def test_pop_pre_execute_result_returns_none_for_missing_key() -> None:
     result = pop_pre_execute_result(("no", "such", "key"))
     assert result is None
 
 
 @patch("airflow.providers.informatica.lineage.validation.resolve_informatica_lineage")
-def test_validate_pre_execute_overwrites_duplicate_key(mock_resolve):
+def test_validate_pre_execute_overwrites_duplicate_key(mock_resolve) -> None:
     """A second validate call for the same TI overwrites the cached result."""
     task = _DummyTask(inlets=["in1"], outlets=["out1"])
     ti = _DummyTaskInstance(task, task_id="t1", run_id="r1", try_number=1)
@@ -280,7 +280,7 @@ def test_validate_pre_execute_overwrites_duplicate_key(mock_resolve):
     assert result == ([("in_new", "id3")], [("out_new", "id4")])
 
 
-def test_store_pre_execute_result_evicts_oldest_when_full():
+def test_store_pre_execute_result_evicts_oldest_when_full() -> None:
     """Cache evicts the oldest entry when _PRE_EXECUTE_CACHE_MAX is reached."""
     _pre_execute_cache.clear()
     try:
@@ -299,7 +299,7 @@ def test_store_pre_execute_result_evicts_oldest_when_full():
 
 
 @patch("airflow.providers.informatica.lineage.validation.resolve_informatica_lineage")
-def test_validate_pre_execute_uses_ti_key(mock_resolve):
+def test_validate_pre_execute_uses_ti_key(mock_resolve) -> None:
     """Context with 'ti' key (alternative to 'task_instance')."""
     mock_resolve.return_value = ([], [])
     task = _DummyTask()

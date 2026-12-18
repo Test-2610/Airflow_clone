@@ -58,7 +58,7 @@ class TestSageMakerPipelineSensor:
 
     @mock.patch.object(SageMakerHook, "get_conn")
     @mock.patch.object(SageMakerHook, "describe_pipeline_exec")
-    def test_sensor_with_failure(self, mock_describe, _):
+    def test_sensor_with_failure(self, mock_describe, _) -> None:
         response_failure = self.get_response_with_state("Failed")
         mock_describe.return_value = response_failure
         sensor = SageMakerPipelineSensor(pipeline_exec_arn="ARN", task_id="test_task")
@@ -70,7 +70,7 @@ class TestSageMakerPipelineSensor:
 
     @mock.patch.object(SageMakerHook, "get_conn")
     @mock.patch.object(SageMakerHook, "describe_pipeline_exec")
-    def test_sensor(self, mock_describe, _):
+    def test_sensor(self, mock_describe, _) -> None:
         response_executing = self.get_response_with_state("Executing")
         response_stopping = self.get_response_with_state("Stopping")
         response_stopped = self.get_response_with_state("Stopped")

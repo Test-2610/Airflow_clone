@@ -42,7 +42,7 @@ class TestKinesisAnalyticsV2StartApplicationCompletedSensor:
         )
         self.sensor = self.SENSOR(**self.default_op_kwargs, aws_conn_id=None)
 
-    def test_base_aws_op_attributes(self):
+    def test_base_aws_op_attributes(self) -> None:
         op = self.SENSOR(**self.default_op_kwargs)
         assert op.hook.aws_conn_id == "aws_default"
         assert op.hook._region_name is None
@@ -64,7 +64,7 @@ class TestKinesisAnalyticsV2StartApplicationCompletedSensor:
 
     @pytest.mark.parametrize("state", SENSOR.SUCCESS_STATES)
     @mock.patch.object(KinesisAnalyticsV2Hook, "conn")
-    def test_poke_success_state(self, mock_conn, state):
+    def test_poke_success_state(self, mock_conn, state) -> None:
         mock_conn.describe_application.return_value = {
             "ApplicationDetail": {"ApplicationARN": self.APPLICATION_ARN, "ApplicationStatus": state}
         }
@@ -73,7 +73,7 @@ class TestKinesisAnalyticsV2StartApplicationCompletedSensor:
 
     @pytest.mark.parametrize("state", SENSOR.INTERMEDIATE_STATES)
     @mock.patch.object(KinesisAnalyticsV2Hook, "conn")
-    def test_intermediate_state(self, mock_conn, state):
+    def test_intermediate_state(self, mock_conn, state) -> None:
         mock_conn.describe_application.return_value = {
             "ApplicationDetail": {"ApplicationARN": self.APPLICATION_ARN, "ApplicationStatus": state}
         }
@@ -81,7 +81,7 @@ class TestKinesisAnalyticsV2StartApplicationCompletedSensor:
 
     @pytest.mark.parametrize("state", SENSOR.FAILURE_STATES)
     @mock.patch.object(KinesisAnalyticsV2Hook, "conn")
-    def test_poke_failure_states(self, mock_conn, state):
+    def test_poke_failure_states(self, mock_conn, state) -> None:
         mock_conn.describe_application.return_value = {
             "ApplicationDetail": {"ApplicationARN": self.APPLICATION_ARN, "ApplicationStatus": state}
         }
@@ -93,7 +93,7 @@ class TestKinesisAnalyticsV2StartApplicationCompletedSensor:
         ):
             sensor.poke({})
 
-    def test_execute_defers_to_execute_complete(self):
+    def test_execute_defers_to_execute_complete(self) -> None:
         sensor = self.SENSOR(**self.default_op_kwargs, deferrable=True)
 
         with pytest.raises(TaskDeferred) as deferred:
@@ -101,12 +101,12 @@ class TestKinesisAnalyticsV2StartApplicationCompletedSensor:
 
         assert deferred.value.method_name == "execute_complete"
 
-    def test_execute_complete_success_event(self):
+    def test_execute_complete_success_event(self) -> None:
         assert (
             self.sensor.execute_complete({}, event={"status": "success", "application_name": "demo"}) is None
         )
 
-    def test_execute_complete_error_event(self):
+    def test_execute_complete_error_event(self) -> None:
         event = {
             "status": "error",
             "message": "Waiter error: max attempts reached",
@@ -130,7 +130,7 @@ class TestKinesisAnalyticsV2StopApplicationCompletedSensor:
         )
         self.sensor = self.SENSOR(**self.default_op_kwargs, aws_conn_id=None)
 
-    def test_base_aws_op_attributes(self):
+    def test_base_aws_op_attributes(self) -> None:
         op = self.SENSOR(**self.default_op_kwargs)
         assert op.hook.aws_conn_id == "aws_default"
         assert op.hook._region_name is None
@@ -152,7 +152,7 @@ class TestKinesisAnalyticsV2StopApplicationCompletedSensor:
 
     @pytest.mark.parametrize("state", SENSOR.SUCCESS_STATES)
     @mock.patch.object(KinesisAnalyticsV2Hook, "conn")
-    def test_poke_success_state(self, mock_conn, state):
+    def test_poke_success_state(self, mock_conn, state) -> None:
         mock_conn.describe_application.return_value = {
             "ApplicationDetail": {"ApplicationARN": self.APPLICATION_ARN, "ApplicationStatus": state}
         }
@@ -161,7 +161,7 @@ class TestKinesisAnalyticsV2StopApplicationCompletedSensor:
 
     @pytest.mark.parametrize("state", SENSOR.INTERMEDIATE_STATES)
     @mock.patch.object(KinesisAnalyticsV2Hook, "conn")
-    def test_intermediate_state(self, mock_conn, state):
+    def test_intermediate_state(self, mock_conn, state) -> None:
         mock_conn.describe_application.return_value = {
             "ApplicationDetail": {"ApplicationARN": self.APPLICATION_ARN, "ApplicationStatus": state}
         }
@@ -169,7 +169,7 @@ class TestKinesisAnalyticsV2StopApplicationCompletedSensor:
 
     @pytest.mark.parametrize("state", SENSOR.FAILURE_STATES)
     @mock.patch.object(KinesisAnalyticsV2Hook, "conn")
-    def test_poke_failure_states(self, mock_conn, state):
+    def test_poke_failure_states(self, mock_conn, state) -> None:
         mock_conn.describe_application.return_value = {
             "ApplicationDetail": {"ApplicationARN": self.APPLICATION_ARN, "ApplicationStatus": state}
         }
@@ -181,7 +181,7 @@ class TestKinesisAnalyticsV2StopApplicationCompletedSensor:
         ):
             sensor.poke({})
 
-    def test_execute_defers_to_execute_complete(self):
+    def test_execute_defers_to_execute_complete(self) -> None:
         sensor = self.SENSOR(**self.default_op_kwargs, deferrable=True)
 
         with pytest.raises(TaskDeferred) as deferred:

@@ -25,7 +25,7 @@ from airflow.providers.yandex.utils.user_agent import provider_user_agent
 yandexcloud = pytest.importorskip("yandexcloud")
 
 
-def test_provider_user_agent():
+def test_provider_user_agent() -> None:
     user_agent = provider_user_agent()
 
     from airflow import __version__ as airflow_version
@@ -47,7 +47,7 @@ def test_provider_user_agent():
     assert user_agent_prefix in user_agent
 
 
-def test_provider_user_agent_hook_not_exists():
+def test_provider_user_agent_hook_not_exists() -> None:
     with mock.patch("airflow.providers_manager.ProvidersManager") as mock_pm_class:
         mock_pm_class.return_value.hooks = {}
 

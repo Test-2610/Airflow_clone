@@ -49,7 +49,7 @@ def _batch(status, succeeded=0, errored=0, canceled=0, expired=0):
 
 class TestAnthropicBatchSensorPoke:
     @mock.patch.object(AnthropicBatchSensor, "hook", new_callable=mock.PropertyMock)
-    def test_poke_false_while_in_progress(self, mock_hook_prop):
+    def test_poke_false_while_in_progress(self, mock_hook_prop) -> None:
         hook = mock.MagicMock(spec=AnthropicHook)
         hook.get_batch.return_value = _batch("in_progress")
         mock_hook_prop.return_value = hook
@@ -57,7 +57,7 @@ class TestAnthropicBatchSensorPoke:
         assert sensor.poke({}) is False
 
     @mock.patch.object(AnthropicBatchSensor, "hook", new_callable=mock.PropertyMock)
-    def test_poke_true_when_ended(self, mock_hook_prop):
+    def test_poke_true_when_ended(self, mock_hook_prop) -> None:
         hook = mock.MagicMock(spec=AnthropicHook)
         hook.get_batch.return_value = _batch("ended", succeeded=5)
         mock_hook_prop.return_value = hook
@@ -65,7 +65,7 @@ class TestAnthropicBatchSensorPoke:
         assert sensor.poke({}) is True
 
     @mock.patch.object(AnthropicBatchSensor, "hook", new_callable=mock.PropertyMock)
-    def test_poke_skips_on_full_cancel(self, mock_hook_prop):
+    def test_poke_skips_on_full_cancel(self, mock_hook_prop) -> None:
         hook = mock.MagicMock(spec=AnthropicHook)
         hook.get_batch.return_value = _batch("ended", canceled=3)
         mock_hook_prop.return_value = hook
@@ -74,7 +74,7 @@ class TestAnthropicBatchSensorPoke:
             sensor.poke({})
 
     @mock.patch.object(AnthropicBatchSensor, "hook", new_callable=mock.PropertyMock)
-    def test_poke_fails_on_partial_error_when_strict(self, mock_hook_prop):
+    def test_poke_fails_on_partial_error_when_strict(self, mock_hook_prop) -> None:
         hook = mock.MagicMock(spec=AnthropicHook)
         hook.get_batch.return_value = _batch("ended", succeeded=4, errored=1)
         mock_hook_prop.return_value = hook
@@ -84,7 +84,7 @@ class TestAnthropicBatchSensorPoke:
 
 
 class TestAnthropicBatchSensorDeferrable:
-    def test_execute_defers(self):
+    def test_execute_defers(self) -> None:
         sensor = AnthropicBatchSensor(task_id="s", batch_id="b1", deferrable=True)
         with pytest.raises(TaskDeferred) as exc:
             sensor.execute({})
@@ -92,17 +92,17 @@ class TestAnthropicBatchSensorDeferrable:
         assert exc.value.trigger.batch_id == "b1"
         assert exc.value.method_name == "execute_complete"
 
-    def test_execute_complete_error_raises(self):
+    def test_execute_complete_error_raises(self) -> None:
         sensor = AnthropicBatchSensor(task_id="s", batch_id="b1")
         with pytest.raises(AnthropicBatchJobError, match="boom"):
             sensor.execute_complete({}, {"status": "error", "batch_id": "b1", "message": "boom"})
 
-    def test_execute_complete_timeout_raises(self):
+    def test_execute_complete_timeout_raises(self) -> None:
         sensor = AnthropicBatchSensor(task_id="s", batch_id="b1")
         with pytest.raises(AnthropicBatchTimeout):
             sensor.execute_complete({}, {"status": "timeout", "batch_id": "b1", "message": "slow"})
 
-    def test_execute_complete_success(self):
+    def test_execute_complete_success(self) -> None:
         sensor = AnthropicBatchSensor(task_id="s", batch_id="b1")
         event = {"status": "success", "batch_id": "b1", "request_counts": {"succeeded": 2}}
         assert sensor.execute_complete({}, event) is None
@@ -114,7 +114,7 @@ class TestAnthropicBatchSensorDeferrable:
             pytest.param({"status": "ended", "batch_id": "b1"}, id="unknown-status"),
         ],
     )
-    def test_execute_complete_invalid_event_raises_instead_of_succeeding(self, event):
+    def test_execute_complete_invalid_event_raises_instead_of_succeeding(self, event) -> None:
         sensor = AnthropicBatchSensor(task_id="s", batch_id="b1")
         with pytest.raises(AnthropicTriggerEventError):
             sensor.execute_complete({}, event)

@@ -133,7 +133,7 @@ class TestConsumeFromTopic:
             )
         )
 
-    def test_operator(self):
+    def test_operator(self) -> None:
         operator = ConsumeFromTopicOperator(
             kafka_config_id="kafka_d",
             topics=["test"],
@@ -145,7 +145,7 @@ class TestConsumeFromTopic:
         # execute the operator (this is essentially a no op as the broker isn't setup)
         operator.execute(context={})
 
-    def test_operator_callable(self):
+    def test_operator_callable(self) -> None:
         operator = ConsumeFromTopicOperator(
             kafka_config_id="kafka_d",
             topics=["test"],
@@ -165,7 +165,7 @@ class TestConsumeFromTopic:
             (2000, 1001),  # max_messages > max_batch_size
         ],
     )
-    def test_operator_consume(self, max_messages, expected_consumed_messages):
+    def test_operator_consume(self, max_messages, expected_consumed_messages) -> None:
         # Create mock consumer with tracking of consumed messages
         _, mock_get_consumer, consumed_messages = create_mock_kafka_consumer(
             message_count=1001, message_content="test_messages", track_consumed_messages=True
@@ -195,7 +195,7 @@ class TestConsumeFromTopic:
             ("never"),
         ],
     )
-    def test__validate_commit_cadence_on_construct(self, commit_cadence):
+    def test__validate_commit_cadence_on_construct(self, commit_cadence) -> None:
         operator_kwargs = {
             "kafka_config_id": "kafka_d",
             "topics": ["test"],
@@ -285,7 +285,7 @@ class TestConsumeFromTopic:
             ("never", 1500, 0),
         ],
     )
-    def test_commit_cadence_behavior(self, commit_cadence, max_messages, expected_commit_calls):
+    def test_commit_cadence_behavior(self, commit_cadence, max_messages, expected_commit_calls) -> None:
         # Create mock consumer with 1500 messages (will use 1001 for the first batch)
         mock_consumer, mock_get_consumer, _ = create_mock_kafka_consumer(
             message_count=1001,  # Only need to create 1001 messages for the first batch
@@ -312,7 +312,7 @@ class TestConsumeFromTopic:
             # Verify consumer was closed
             mock_consumer.close.assert_called_once()
 
-    def test_execute_closes_consumer_when_apply_function_raises(self):
+    def test_execute_closes_consumer_when_apply_function_raises(self) -> None:
         """The consumer must be closed even if message processing raises."""
         mock_consumer, mock_get_consumer, _ = create_mock_kafka_consumer(message_count=5)
 
@@ -330,7 +330,7 @@ class TestConsumeFromTopic:
 
             mock_consumer.close.assert_called_once()
 
-    def test_execute_does_not_mask_error_when_close_raises(self):
+    def test_execute_does_not_mask_error_when_close_raises(self) -> None:
         """A failing close() must not replace the original processing error."""
         mock_consumer, mock_get_consumer, _ = create_mock_kafka_consumer(message_count=5)
         mock_consumer.close.side_effect = Exception("close failed")
@@ -349,7 +349,7 @@ class TestConsumeFromTopic:
 
             mock_consumer.close.assert_called_once()
 
-    def test_apply_function_results_return_none_by_default(self):
+    def test_apply_function_results_return_none_by_default(self) -> None:
         mock_consumer, mock_get_consumer = create_mock_kafka_consumer_from_messages(["one", "two"])
 
         with mock_get_consumer:
@@ -389,7 +389,7 @@ class TestConsumeFromTopic:
             assert operator.execute(context={}) == ["processed-first", "processed-second"]
             mock_consumer.close.assert_called_once()
 
-    def test_return_apply_function_results_does_not_change_batch_return_behavior(self):
+    def test_return_apply_function_results_does_not_change_batch_return_behavior(self) -> None:
         mock_consumer, mock_get_consumer = create_mock_kafka_consumer_from_messages(["one", "two"])
 
         with mock_get_consumer:

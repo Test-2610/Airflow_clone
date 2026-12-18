@@ -32,7 +32,7 @@ NOW = datetime(2026, 1, 1, tzinfo=UTC)
 
 
 class TestRevokedTokenModel:
-    def test_jti_column_fits_external_issuer_identifiers(self):
+    def test_jti_column_fits_external_issuer_identifiers(self) -> None:
         """The ``jti`` column must hold identifiers longer than Airflow's own 32-char ``uuid4().hex``.
 
         External identity providers (accepted via ``[api_auth] trusted_jwks_url``) mint ``jti``
@@ -42,7 +42,7 @@ class TestRevokedTokenModel:
         assert RevokedToken.__table__.c.jti.type.length == 255
         assert len(str(uuid.uuid4())) <= RevokedToken.__table__.c.jti.type.length
 
-    def test_revoke_inserts_row(self):
+    def test_revoke_inserts_row(self) -> None:
         """Test that revoke calls session.merge with a RevokedToken instance."""
         mock_session = MagicMock()
         exp = datetime.now(tz=UTC) + timedelta(hours=1)
@@ -53,14 +53,14 @@ class TestRevokedTokenModel:
         assert arg.jti == "test-jti-123"
         assert arg.exp == exp
 
-    def test_is_revoked_returns_true(self):
+    def test_is_revoked_returns_true(self) -> None:
         """Test that a revoked JTI is detected."""
         mock_session = MagicMock()
         mock_session.scalar.return_value = True
         result = RevokedToken.is_revoked("known-jti", session=mock_session)
         assert result is True
 
-    def test_is_revoked_returns_false(self):
+    def test_is_revoked_returns_false(self) -> None:
         """Test that an unknown JTI returns False."""
         mock_session = MagicMock()
         mock_session.scalar.return_value = False
@@ -71,7 +71,7 @@ class TestRevokedTokenModel:
 class TestRevokedTokenCleanup:
     """Tests for automatic periodic cleanup of expired revoked tokens."""
 
-    def test_cleanup_runs_when_interval_passed(self):
+    def test_cleanup_runs_when_interval_passed(self) -> None:
         """Cleanup should run when enough time has passed since last cleanup."""
         mock_session = MagicMock()
         mock_session.scalar.return_value = False
@@ -90,7 +90,7 @@ class TestRevokedTokenCleanup:
         finally:
             RevokedToken._last_cleanup_time = original_last_cleanup
 
-    def test_cleanup_skips_when_interval_not_passed(self):
+    def test_cleanup_skips_when_interval_not_passed(self) -> None:
         """Cleanup should skip when not enough time has passed."""
         mock_session = MagicMock()
         mock_session.scalar.return_value = False
@@ -113,7 +113,7 @@ class TestRevokedTokenCleanup:
     @pytest.mark.db_test
     @time_machine.travel(NOW, tick=False)
     @conf_vars({("api_auth", "jwt_leeway"): "10"})
-    def test_cleanup_keeps_tokens_within_leeway(self, session, monkeypatch):
+    def test_cleanup_keeps_tokens_within_leeway(self, session, monkeypatch) -> None:
         """A token is accepted until ``exp + jwt_leeway``, so its revocation must last that long."""
         session.execute(delete(RevokedToken))
         RevokedToken.revoke("within-leeway", NOW - timedelta(seconds=5), session=session)

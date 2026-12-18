@@ -24,7 +24,7 @@ from chart_utils.helm_template_generator import render_chart
 class TestPodReader:
     """Tests RBAC Pod Reader."""
 
-    def test_pod_log_reader_rolebinding(self):
+    def test_pod_log_reader_rolebinding(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {"allowPodLogReading": True},
@@ -34,7 +34,7 @@ class TestPodReader:
         actual = jmespath.search("subjects[*].name", docs[0]) if docs else []
         assert actual == ["release-name-airflow-api-server"]
 
-    def test_pod_log_reader_role(self):
+    def test_pod_log_reader_role(self) -> None:
         docs = render_chart(show_only=["templates/rbac/pod-log-reader-role.yaml"])
         actual = jmespath.search("metadata.name", docs[0]) if docs else None
         assert actual == "release-name-pod-log-reader-role"
@@ -94,7 +94,7 @@ class TestPodReader:
             (False, "namespace", "release-name-pod-log-reader-role"),
         ],
     )
-    def test_pod_log_reader_role_multi_namespace(self, multiNamespaceMode, namespace, expectedRole):
+    def test_pod_log_reader_role_multi_namespace(self, multiNamespaceMode, namespace, expectedRole) -> None:
         docs = render_chart(
             namespace=namespace,
             values={"multiNamespaceMode": multiNamespaceMode},

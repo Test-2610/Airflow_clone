@@ -46,7 +46,7 @@ class TestPodTemplateFile:
     def setup_test_cases(self, isolate_chart):
         self.temp_chart_dir = isolate_chart.as_posix()
 
-    def test_should_work(self):
+    def test_should_work(self) -> None:
         docs = render_chart(
             show_only=["templates/pod-template-file.yaml"],
             chart_dir=self.temp_chart_dir,
@@ -56,7 +56,7 @@ class TestPodTemplateFile:
         assert jmespath.search("spec.containers[0].image", docs[0]) is not None
         assert jmespath.search("spec.containers[0].name", docs[0]) == "base"
 
-    def test_should_not_carry_metadata_db_credentials(self):
+    def test_should_not_carry_metadata_db_credentials(self) -> None:
         """KubernetesExecutor task pods run Dag-author code and must not hold DB credentials.
 
         The task SDK reaches the Execution API rather than the metadata database, so the
@@ -84,7 +84,7 @@ class TestPodTemplateFile:
         "option",
         ["sql_alchemy_engine_args", "sql_alchemy_engine_args_cmd", "sql_alchemy_engine_args_secret"],
     )
-    def test_engine_args_cleared_in_task_pods(self, option):
+    def test_engine_args_cleared_in_task_pods(self, option) -> None:
         """Task pods fall back to SQLite, which rejects engine args meant for the real database."""
         docs = render_chart(
             values={
@@ -100,7 +100,7 @@ class TestPodTemplateFile:
             env = next(container["env"] for container in containers if container["name"] == name)
             assert {"name": "AIRFLOW__DATABASE__SQL_ALCHEMY_ENGINE_ARGS", "value": "{}"} in env
 
-    def test_migration_check_disabled_in_task_pods(self):
+    def test_migration_check_disabled_in_task_pods(self) -> None:
         """CLI commands exit on the empty SQLite fallback when they check migrations."""
         docs = render_chart(
             values={
@@ -113,7 +113,7 @@ class TestPodTemplateFile:
         env = jmespath.search("spec.initContainers[?name=='worker-kerberos'].env[]", docs[0])
         assert {"name": "AIRFLOW__DATABASE__CHECK_MIGRATIONS", "value": "False"} in env
 
-    def test_kerberos_sidecar_keeps_sql_alchemy_conn_before_airflow_3_4(self):
+    def test_kerberos_sidecar_keeps_sql_alchemy_conn_before_airflow_3_4(self) -> None:
         """`airflow kerberos` opens the metadata DB at startup there."""
         docs = render_chart(
             values={
@@ -127,12 +127,12 @@ class TestPodTemplateFile:
         assert "AIRFLOW__DATABASE__SQL_ALCHEMY_CONN" in names
         assert "AIRFLOW_CONN_AIRFLOW_DB" not in names
 
-    def test_engine_args_untouched_when_not_configured(self):
+    def test_engine_args_untouched_when_not_configured(self) -> None:
         docs = render_chart(show_only=["templates/pod-template-file.yaml"], chart_dir=self.temp_chart_dir)
         names = jmespath.search("spec.containers[0].env[].name", docs[0])
         assert "AIRFLOW__DATABASE__SQL_ALCHEMY_ENGINE_ARGS" not in names
 
-    def test_should_add_an_init_container_if_git_sync_is_true(self):
+    def test_should_add_an_init_container_if_git_sync_is_true(self) -> None:
         docs = render_chart(
             values={
                 "images": {
@@ -197,7 +197,7 @@ class TestPodTemplateFile:
             "resources": {},
         }
 
-    def test_should_not_add_init_container_if_dag_persistence_is_true(self):
+    def test_should_not_add_init_container_if_dag_persistence_is_true(self) -> None:
         docs = render_chart(
             values={
                 "dags": {
@@ -225,7 +225,7 @@ class TestPodTemplateFile:
             ),
         ],
     )
-    def test_dags_mount(self, dag_values, expected_read_only):
+    def test_dags_mount(self, dag_values, expected_read_only) -> None:
         docs = render_chart(
             values={"dags": dag_values},
             show_only=["templates/pod-template-file.yaml"],
@@ -238,7 +238,7 @@ class TestPodTemplateFile:
             "readOnly": expected_read_only,
         } in jmespath.search("spec.containers[0].volumeMounts", docs[0])
 
-    def test_should_add_global_volume_and_global_volume_mount(self):
+    def test_should_add_global_volume_and_global_volume_mount(self) -> None:
         expected_volume = {"name": "test-volume", "emptyDir": {}}
         expected_volume_mount = {"name": "test-volume", "mountPath": "/opt/test"}
         docs = render_chart(
@@ -253,7 +253,7 @@ class TestPodTemplateFile:
         assert expected_volume in jmespath.search("spec.volumes", docs[0])
         assert expected_volume_mount in jmespath.search("spec.containers[0].volumeMounts", docs[0])
 
-    def test_validate_if_ssh_params_are_added(self):
+    def test_validate_if_ssh_params_are_added(self) -> None:
         docs = render_chart(
             values={
                 "dags": {
@@ -299,7 +299,7 @@ class TestPodTemplateFile:
             "secret": {"secretName": "ssh-secret", "defaultMode": 288},
         } in jmespath.search("spec.volumes", docs[0])
 
-    def test_validate_if_ssh_known_hosts_are_added(self):
+    def test_validate_if_ssh_known_hosts_are_added(self) -> None:
         docs = render_chart(
             values={
                 "dags": {
@@ -329,7 +329,7 @@ class TestPodTemplateFile:
             "readOnly": True,
         } in jmespath.search("spec.initContainers[0].volumeMounts", docs[0])
 
-    def test_should_set_username_and_pass_env_variables(self):
+    def test_should_set_username_and_pass_env_variables(self) -> None:
         docs = render_chart(
             values={
                 "dags": {
@@ -363,7 +363,7 @@ class TestPodTemplateFile:
             "valueFrom": {"secretKeyRef": {"name": "user-pass-secret", "key": "GITSYNC_PASSWORD"}},
         } in jmespath.search("spec.initContainers[0].env", docs[0])
 
-    def test_should_set_the_dags_volume_claim_correctly_when_using_an_existing_claim(self):
+    def test_should_set_the_dags_volume_claim_correctly_when_using_an_existing_claim(self) -> None:
         docs = render_chart(
             values={"dags": {"persistence": {"enabled": True, "existingClaim": "test-claim"}}},
             show_only=["templates/pod-template-file.yaml"],
@@ -407,7 +407,7 @@ class TestPodTemplateFile:
             ),
         ],
     )
-    def test_logs_persistence_changes_volume(self, log_values, expected):
+    def test_logs_persistence_changes_volume(self, log_values, expected) -> None:
         docs = render_chart(
             values={"logs": log_values},
             show_only=["templates/pod-template-file.yaml"],
@@ -416,7 +416,7 @@ class TestPodTemplateFile:
 
         assert {"name": "logs", **expected} in jmespath.search("spec.volumes", docs[0])
 
-    def test_should_set_a_custom_image_in_pod_template(self):
+    def test_should_set_a_custom_image_in_pod_template(self) -> None:
         docs = render_chart(
             values={
                 "images": {
@@ -440,7 +440,7 @@ class TestPodTemplateFile:
             ("dummy_image@user-digest", "user-tag", "user-digest"),
         ],
     )
-    def test_should_use_correct_pod_template_image(self, expected_image, tag, digest):
+    def test_should_use_correct_pod_template_image(self, expected_image, tag, digest) -> None:
         docs = render_chart(
             values={
                 "images": {
@@ -453,7 +453,7 @@ class TestPodTemplateFile:
 
         assert jmespath.search("spec.containers[0].image", docs[0]) == expected_image
 
-    def test_should_use_default_airflow_digest_in_pod_template(self):
+    def test_should_use_default_airflow_digest_in_pod_template(self) -> None:
         docs = render_chart(
             values={
                 "defaultAirflowRepository": "test-repo",
@@ -465,7 +465,7 @@ class TestPodTemplateFile:
 
         assert jmespath.search("spec.containers[0].image", docs[0]) == "test-repo@user-digest"
 
-    def test_mount_airflow_cfg(self):
+    def test_mount_airflow_cfg(self) -> None:
         docs = render_chart(
             show_only=["templates/pod-template-file.yaml"],
             chart_dir=self.temp_chart_dir,
@@ -482,7 +482,7 @@ class TestPodTemplateFile:
             "readOnly": True,
         } in jmespath.search("spec.containers[0].volumeMounts", docs[0])
 
-    def test_global_affinity(self):
+    def test_global_affinity(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -519,7 +519,7 @@ class TestPodTemplateFile:
             }
         }
 
-    def test_global_tolerations(self):
+    def test_global_tolerations(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -536,7 +536,7 @@ class TestPodTemplateFile:
             {"key": "dynamic-pods", "operator": "Equal", "value": "true", "effect": "NoSchedule"}
         ]
 
-    def test_global_topology_spread_constraints(self):
+    def test_global_topology_spread_constraints(self) -> None:
         expected_topology_spread_constraints = [
             {
                 "maxSkew": 1,
@@ -556,7 +556,7 @@ class TestPodTemplateFile:
             "spec.topologySpreadConstraints", docs[0]
         )
 
-    def test_global_node_selector(self):
+    def test_global_node_selector(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -569,7 +569,7 @@ class TestPodTemplateFile:
         assert jmespath.search("kind", docs[0]) == "Pod"
         assert jmespath.search("spec.nodeSelector", docs[0]) == {"diskType": "ssd"}
 
-    def test_workers_affinity(self):
+    def test_workers_affinity(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -610,7 +610,7 @@ class TestPodTemplateFile:
             }
         }
 
-    def test_workers_tolerations(self):
+    def test_workers_tolerations(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -636,7 +636,7 @@ class TestPodTemplateFile:
             {"key": "dynamic-pods", "operator": "Equal", "value": "true", "effect": "NoSchedule"}
         ]
 
-    def test_workers_topology_spread_constraints(self):
+    def test_workers_topology_spread_constraints(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -667,7 +667,7 @@ class TestPodTemplateFile:
             }
         ]
 
-    def test_workers_node_selector(self):
+    def test_workers_node_selector(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -680,7 +680,7 @@ class TestPodTemplateFile:
         assert jmespath.search("kind", docs[0]) == "Pod"
         assert jmespath.search("spec.nodeSelector", docs[0]) == {"diskType": "ssd"}
 
-    def test_affinity_overwrite(self):
+    def test_affinity_overwrite(self) -> None:
         expected_affinity = {
             "nodeAffinity": {
                 "requiredDuringSchedulingIgnoredDuringExecution": {
@@ -719,7 +719,7 @@ class TestPodTemplateFile:
         assert jmespath.search("kind", docs[0]) == "Pod"
         assert expected_affinity == jmespath.search("spec.affinity", docs[0])
 
-    def test_tolerations_overwrite(self):
+    def test_tolerations_overwrite(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -747,7 +747,7 @@ class TestPodTemplateFile:
             {"key": "dynamic-pods", "operator": "Equal", "value": "true", "effect": "NoSchedule"}
         ]
 
-    def test_topology_spread_constraints_overwrite(self):
+    def test_topology_spread_constraints_overwrite(self) -> None:
         expected_topology_spread_constraints = {
             "maxSkew": 1,
             "topologyKey": "foo",
@@ -777,7 +777,7 @@ class TestPodTemplateFile:
             "spec.topologySpreadConstraints", docs[0]
         )
 
-    def test_node_selector_overwrite(self):
+    def test_node_selector_overwrite(self) -> None:
         docs = render_chart(
             values={
                 "workers": {"kubernetes": {"nodeSelector": {"diskType": "ssd"}}},
@@ -798,7 +798,7 @@ class TestPodTemplateFile:
             (None, {"kubernetes": {"schedulerName": None}}, None),
         ],
     )
-    def test_scheduler_name(self, base_scheduler_name, worker_values, expected):
+    def test_scheduler_name(self, base_scheduler_name, worker_values, expected) -> None:
         docs = render_chart(
             values={
                 "schedulerName": base_scheduler_name,
@@ -815,12 +815,12 @@ class TestPodTemplateFile:
         else:
             assert scheduler_name is None
 
-    def test_should_not_create_default_affinity(self):
+    def test_should_not_create_default_affinity(self) -> None:
         docs = render_chart(show_only=["templates/pod-template-file.yaml"], chart_dir=self.temp_chart_dir)
 
         assert jmespath.search("spec.affinity", docs[0]) == {}
 
-    def test_pod_security_context_default(self):
+    def test_pod_security_context_default(self) -> None:
         docs = render_chart(
             show_only=["templates/pod-template-file.yaml"],
             chart_dir=self.temp_chart_dir,
@@ -828,7 +828,7 @@ class TestPodTemplateFile:
 
         assert jmespath.search("spec.securityContext", docs[0]) == {"runAsUser": 50_000, "fsGroup": 0}
 
-    def test_container_security_context_default(self):
+    def test_container_security_context_default(self) -> None:
         docs = render_chart(
             show_only=["templates/pod-template-file.yaml"],
             chart_dir=self.temp_chart_dir,
@@ -846,7 +846,7 @@ class TestPodTemplateFile:
             {"workers": {"kubernetes": {"securityContexts": {"pod": {"runAsUser": 10}}}}},
         ],
     )
-    def test_pod_security_context_set(self, values):
+    def test_pod_security_context_set(self, values) -> None:
         docs = render_chart(
             values=values,
             show_only=["templates/pod-template-file.yaml"],
@@ -866,7 +866,7 @@ class TestPodTemplateFile:
             },
         ],
     )
-    def test_container_security_context_set(self, values):
+    def test_container_security_context_set(self, values) -> None:
         docs = render_chart(
             values=values,
             show_only=["templates/pod-template-file.yaml"],
@@ -877,7 +877,7 @@ class TestPodTemplateFile:
             "allowPrivilegeEscalation": False
         }
 
-    def test_pod_security_context_overwrite(self):
+    def test_pod_security_context_overwrite(self) -> None:
         docs = render_chart(
             values={
                 "securityContexts": {"pod": {"runAsUser": 5}},
@@ -889,7 +889,7 @@ class TestPodTemplateFile:
 
         assert jmespath.search("spec.securityContext", docs[0]) == {"runAsUser": 10}
 
-    def test_container_security_context_overwrite(self):
+    def test_container_security_context_overwrite(self) -> None:
         docs = render_chart(
             values={
                 "securityContexts": {"containers": {"allowPrivilegeEscalation": True}},
@@ -905,7 +905,7 @@ class TestPodTemplateFile:
             "allowPrivilegeEscalation": False
         }
 
-    def test_pod_security_context_disable_defaults(self):
+    def test_pod_security_context_disable_defaults(self) -> None:
         docs = render_chart(
             values={"securityContexts": {"disableDefaults": True}},
             show_only=["templates/pod-template-file.yaml"],
@@ -914,7 +914,7 @@ class TestPodTemplateFile:
 
         assert jmespath.search("spec.securityContext", docs[0]) is None
 
-    def test_container_security_context_disable_defaults(self):
+    def test_container_security_context_disable_defaults(self) -> None:
         docs = render_chart(
             values={"securityContexts": {"disableDefaults": True}},
             show_only=["templates/pod-template-file.yaml"],
@@ -933,7 +933,7 @@ class TestPodTemplateFile:
             },
         ],
     )
-    def test_pod_security_context_set_overrides_disable_defaults(self, values):
+    def test_pod_security_context_set_overrides_disable_defaults(self, values) -> None:
         docs = render_chart(
             values=values,
             show_only=["templates/pod-template-file.yaml"],
@@ -942,7 +942,7 @@ class TestPodTemplateFile:
 
         assert jmespath.search("spec.securityContext", docs[0]) == {"runAsUser": 10}
 
-    def test_should_add_gid_to_the_pod_template(self):
+    def test_should_add_gid_to_the_pod_template(self) -> None:
         docs = render_chart(
             values={"gid": 1},
             show_only=["templates/pod-template-file.yaml"],
@@ -951,7 +951,7 @@ class TestPodTemplateFile:
 
         assert jmespath.search("spec.securityContext.fsGroup", docs[0]) == 1
 
-    def test_should_add_uid_to_the_pod_template(self):
+    def test_should_add_uid_to_the_pod_template(self) -> None:
         docs = render_chart(
             values={"uid": 1},
             show_only=["templates/pod-template-file.yaml"],
@@ -960,7 +960,7 @@ class TestPodTemplateFile:
 
         assert jmespath.search("spec.securityContext.runAsUser", docs[0]) == 1
 
-    def test_should_create_valid_volume(self):
+    def test_should_create_valid_volume(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -976,7 +976,7 @@ class TestPodTemplateFile:
         # [2:] -> Skipping logs and config volumes
         assert jmespath.search("spec.volumes[2:].name", docs[0]) == ["test-volume-airflow"]
 
-    def test_should_create_valid_volume_mount(self):
+    def test_should_create_valid_volume_mount(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -995,7 +995,7 @@ class TestPodTemplateFile:
         assert {"name": "test-volume-airflow", "mountPath": "/opt/test"} in volume_mounts
         assert {"name": "test", "mountPath": "test"} not in volume_mounts
 
-    def test_should_add_env_for_gitsync(self):
+    def test_should_add_env_for_gitsync(self) -> None:
         docs = render_chart(
             values={
                 "dags": {
@@ -1011,7 +1011,7 @@ class TestPodTemplateFile:
 
         assert {"name": "FOO", "value": "bar"} in jmespath.search("spec.initContainers[0].env", docs[0])
 
-    def test_no_airflow_local_settings(self):
+    def test_no_airflow_local_settings(self) -> None:
         docs = render_chart(
             values={"airflowLocalSettings": None},
             show_only=["templates/pod-template-file.yaml"],
@@ -1020,7 +1020,7 @@ class TestPodTemplateFile:
         volume_mounts = jmespath.search("spec.containers[0].volumeMounts", docs[0])
         assert "airflow_local_settings.py" not in str(volume_mounts)
 
-    def test_airflow_local_settings(self):
+    def test_airflow_local_settings(self) -> None:
         docs = render_chart(
             values={"airflowLocalSettings": "# Well hello!"},
             show_only=["templates/pod-template-file.yaml"],
@@ -1033,7 +1033,7 @@ class TestPodTemplateFile:
             "readOnly": True,
         } in jmespath.search("spec.containers[0].volumeMounts", docs[0])
 
-    def test_airflow_pod_annotations(self):
+    def test_airflow_pod_annotations(self) -> None:
         docs = render_chart(
             values={"airflowPodAnnotations": {"my_annotation": "annotated!"}},
             show_only=["templates/pod-template-file.yaml"],
@@ -1050,7 +1050,7 @@ class TestPodTemplateFile:
             ({"kubernetes": {"safeToEvict": False}}, "false"),
         ],
     )
-    def test_safe_to_evict_annotation(self, workers_values, expected):
+    def test_safe_to_evict_annotation(self, workers_values, expected) -> None:
         docs = render_chart(
             values={"workers": workers_values},
             show_only=["templates/pod-template-file.yaml"],
@@ -1059,7 +1059,7 @@ class TestPodTemplateFile:
         annotations = jmespath.search("metadata.annotations", docs[0])
         assert annotations == {"cluster-autoscaler.kubernetes.io/safe-to-evict": expected}
 
-    def test_safe_to_evict_annotation_other_services(self):
+    def test_safe_to_evict_annotation_other_services(self) -> None:
         """Workers' safeToEvict value should not overwrite safeToEvict value of other services."""
         docs = render_chart(
             values={
@@ -1080,7 +1080,7 @@ class TestPodTemplateFile:
             annotations = jmespath.search("spec.template.metadata.annotations", doc)
             assert annotations.get("cluster-autoscaler.kubernetes.io/safe-to-evict") == "true"
 
-    def test_global_pod_annotations_templated(self):
+    def test_global_pod_annotations_templated(self) -> None:
         docs = render_chart(
             values={"airflowPodAnnotations": {"global": "{{ .Release.Name }}"}},
             show_only=["templates/pod-template-file.yaml"],
@@ -1089,7 +1089,7 @@ class TestPodTemplateFile:
 
         assert jmespath.search("metadata.annotations", docs[0])["global"] == "release-name"
 
-    def test_workers_pod_annotations_templated(self):
+    def test_workers_pod_annotations_templated(self) -> None:
         docs = render_chart(
             values={"workers": {"kubernetes": {"podAnnotations": {"my_annotation": "{{ .Release.Name }}"}}}},
             show_only=["templates/pod-template-file.yaml"],
@@ -1098,7 +1098,7 @@ class TestPodTemplateFile:
 
         assert jmespath.search("metadata.annotations", docs[0])["my_annotation"] == "release-name"
 
-    def test_workers_pod_annotations_override(self):
+    def test_workers_pod_annotations_override(self) -> None:
         # Worker-specific pod annotations should override global airflowPodAnnotations,
         # whether they come from workers.podAnnotations or workers.kubernetes.podAnnotations
         docs = render_chart(
@@ -1112,7 +1112,7 @@ class TestPodTemplateFile:
 
         assert jmespath.search("metadata.annotations", docs[0])["my_annotation"] == "workerPodAnnotations"
 
-    def test_pod_annotations_merge(self):
+    def test_pod_annotations_merge(self) -> None:
         docs = render_chart(
             values={
                 "airflowPodAnnotations": {"global": "airflowPodAnnotations"},
@@ -1126,7 +1126,7 @@ class TestPodTemplateFile:
         assert annotations["global"] == "airflowPodAnnotations"
         assert annotations["local"] == "workerPodAnnotations"
 
-    def test_should_add_extra_init_containers(self):
+    def test_should_add_extra_init_containers(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1148,7 +1148,7 @@ class TestPodTemplateFile:
             }
         ]
 
-    def test_should_template_extra_init_containers(self):
+    def test_should_template_extra_init_containers(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1167,7 +1167,7 @@ class TestPodTemplateFile:
             }
         ]
 
-    def test_should_add_extra_containers(self):
+    def test_should_add_extra_containers(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1189,7 +1189,7 @@ class TestPodTemplateFile:
             }
         ]
 
-    def test_should_template_extra_containers(self):
+    def test_should_template_extra_containers(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1206,7 +1206,7 @@ class TestPodTemplateFile:
             }
         ]
 
-    def test_should_add_pod_labels(self):
+    def test_should_add_pod_labels(self) -> None:
         docs = render_chart(
             values={"labels": {"label1": "value1", "label2": "value2"}},
             show_only=["templates/pod-template-file.yaml"],
@@ -1221,7 +1221,7 @@ class TestPodTemplateFile:
             "tier": "airflow",
         }
 
-    def test_should_add_extraEnvs(self):
+    def test_should_add_extraEnvs(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1257,7 +1257,7 @@ class TestPodTemplateFile:
             "valueFrom": {"configMapKeyRef": {"name": "my-config-map", "key": "my-key"}},
         } in jmespath.search("spec.containers[0].env", docs[0])
 
-    def test_should_set_dumb_init_setsid_for_warm_shutdown(self):
+    def test_should_set_dumb_init_setsid_for_warm_shutdown(self) -> None:
         """Pod-termination signals must reach only the supervisor so a running task can warm-shut-down."""
         docs = render_chart(
             show_only=["templates/pod-template-file.yaml"],
@@ -1268,7 +1268,7 @@ class TestPodTemplateFile:
             "spec.containers[0].env", docs[0]
         )
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -1286,7 +1286,7 @@ class TestPodTemplateFile:
         assert labels["test_label"] == "test_label_value"
         assert "key" not in labels
 
-    def test_should_add_resources(self):
+    def test_should_add_resources(self) -> None:
         docs = render_chart(
             values={"workers": {"kubernetes": {"resources": {"requests": {"memory": "2Gi", "cpu": "1"}}}}},
             show_only=["templates/pod-template-file.yaml"],
@@ -1300,14 +1300,14 @@ class TestPodTemplateFile:
             },
         }
 
-    def test_empty_resources(self):
+    def test_empty_resources(self) -> None:
         docs = render_chart(
             show_only=["templates/pod-template-file.yaml"],
             chart_dir=self.temp_chart_dir,
         )
         assert jmespath.search("spec.containers[0].resources", docs[0]) == {}
 
-    def test_workers_host_aliases(self):
+    def test_workers_host_aliases(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1322,7 +1322,7 @@ class TestPodTemplateFile:
             {"ip": "127.0.0.2", "hostnames": ["test.hostname"]}
         ]
 
-    def test_workers_priority_class_name(self):
+    def test_workers_priority_class_name(self) -> None:
         docs = render_chart(
             values={"workers": {"kubernetes": {"priorityClassName": "test-priority"}}},
             show_only=["templates/pod-template-file.yaml"],
@@ -1331,7 +1331,7 @@ class TestPodTemplateFile:
 
         assert jmespath.search("spec.priorityClassName", docs[0]) == "test-priority"
 
-    def test_workers_container_lifecycle_webhooks_are_configurable(self):
+    def test_workers_container_lifecycle_webhooks_are_configurable(self) -> None:
         docs = render_chart(
             name="test-release",
             values={
@@ -1351,7 +1351,7 @@ class TestPodTemplateFile:
             "preStop": {"exec": {"command": ["echo", "preStop", "test-release"]}}
         }
 
-    def test_termination_grace_period_seconds(self):
+    def test_termination_grace_period_seconds(self) -> None:
         docs = render_chart(
             values={"workers": {"kubernetes": {"terminationGracePeriodSeconds": 123}}},
             show_only=["templates/pod-template-file.yaml"],
@@ -1360,7 +1360,7 @@ class TestPodTemplateFile:
 
         assert jmespath.search("spec.terminationGracePeriodSeconds", docs[0]) == 123
 
-    def test_runtime_class_name_values_are_configurable(self):
+    def test_runtime_class_name_values_are_configurable(self) -> None:
         docs = render_chart(
             values={"workers": {"kubernetes": {"runtimeClassName": "nvidia"}}},
             show_only=["templates/pod-template-file.yaml"],
@@ -1369,7 +1369,7 @@ class TestPodTemplateFile:
 
         assert jmespath.search("spec.runtimeClassName", docs[0]) == "nvidia"
 
-    def test_kerberos_sidecar_is_native_sidecar(self):
+    def test_kerberos_sidecar_is_native_sidecar(self) -> None:
         docs = render_chart(
             values={"workers": {"kubernetes": {"kerberosSidecar": {"enabled": True}}}},
             show_only=["templates/pod-template-file.yaml"],
@@ -1379,7 +1379,7 @@ class TestPodTemplateFile:
         assert sidecar is not None
         assert sidecar["restartPolicy"] == "Always"
 
-    def test_kerberos_sidecar_disabled(self):
+    def test_kerberos_sidecar_disabled(self) -> None:
         docs = render_chart(
             values={"workers": {"kubernetes": {"kerberosSidecar": {"enabled": False}}}},
             show_only=["templates/pod-template-file.yaml"],
@@ -1388,7 +1388,7 @@ class TestPodTemplateFile:
         assert jmespath.search("spec.initContainers[].name", docs[0]) is None
         assert jmespath.search('metadata.annotations."checksum/kerberos-keytab"', docs[0]) is None
 
-    def test_kerberos_sidecar_enabled(self):
+    def test_kerberos_sidecar_enabled(self) -> None:
         docs = render_chart(
             values={"workers": {"kubernetes": {"kerberosSidecar": {"enabled": True}}}},
             show_only=["templates/pod-template-file.yaml"],
@@ -1400,7 +1400,7 @@ class TestPodTemplateFile:
         assert sidecar["args"] == ["kerberos"]
         assert sidecar["restartPolicy"] == "Always"
 
-    def test_airflow_local_settings_kerberos_sidecar(self):
+    def test_airflow_local_settings_kerberos_sidecar(self) -> None:
         docs = render_chart(
             values={
                 "airflowLocalSettings": "# Well hello!",
@@ -1421,7 +1421,7 @@ class TestPodTemplateFile:
             "readOnly": True,
         } in jmespath.search("spec.initContainers[?name=='worker-kerberos'] | [0].volumeMounts", docs[0])
 
-    def test_kerberos_sidecar_resources(self):
+    def test_kerberos_sidecar_resources(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1447,7 +1447,7 @@ class TestPodTemplateFile:
         }
 
     @pytest.mark.parametrize("hook_type", ["preStop", "postStart"])
-    def test_kerberos_sidecar_lifecycle(self, hook_type):
+    def test_kerberos_sidecar_lifecycle(self, hook_type) -> None:
         docs = render_chart(
             name="test-release",
             values={
@@ -1470,7 +1470,7 @@ class TestPodTemplateFile:
             hook_type: {"exec": {"command": ["echo", "test-release"]}}
         }
 
-    def test_kerberos_sidecar_security_context(self):
+    def test_kerberos_sidecar_security_context(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1521,7 +1521,7 @@ class TestPodTemplateFile:
         ],
         ids=["default", "custom"],
     )
-    def test_kerberos_sidecar_startup_probe(self, override, expected):
+    def test_kerberos_sidecar_startup_probe(self, override, expected) -> None:
         docs = render_chart(
             values={
                 "workers": {"kubernetes": {"kerberosSidecar": {"enabled": True, "startupProbe": override}}}
@@ -1535,7 +1535,7 @@ class TestPodTemplateFile:
         assert sidecar["restartPolicy"] == "Always"
         assert sidecar["startupProbe"] == expected
 
-    def test_kerberos_sidecar_startup_probe_disabled(self):
+    def test_kerberos_sidecar_startup_probe_disabled(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1560,7 +1560,7 @@ class TestPodTemplateFile:
         ],
         ids=["timeout", "initial-delay", "period", "failure-threshold"],
     )
-    def test_kerberos_sidecar_startup_probe_rejects_invalid_values(self, override):
+    def test_kerberos_sidecar_startup_probe_rejects_invalid_values(self, override) -> None:
         with pytest.raises(HelmFailedError):
             render_chart(
                 values={
@@ -1573,7 +1573,7 @@ class TestPodTemplateFile:
             )
 
     @pytest.mark.parametrize("readonly_cache", [False, True])
-    def test_kerberos_readonly_cache(self, readonly_cache: bool):
+    def test_kerberos_readonly_cache(self, readonly_cache: bool) -> None:
         docs = render_chart(
             name="test-release",
             values={
@@ -1603,7 +1603,7 @@ class TestPodTemplateFile:
             ({"kubernetes": {"command": ["cmd", "{{ .Release.Name }}"]}}, ["cmd", "release-name"]),
         ],
     )
-    def test_should_add_command(self, workers_values, expected):
+    def test_should_add_command(self, workers_values, expected) -> None:
         docs = render_chart(
             values={"workers": workers_values},
             show_only=["templates/pod-template-file.yaml"],
@@ -1619,7 +1619,7 @@ class TestPodTemplateFile:
             {"kubernetes": {"command": []}},
         ],
     )
-    def test_should_not_add_command(self, workers_values):
+    def test_should_not_add_command(self, workers_values) -> None:
         docs = render_chart(
             values={"workers": workers_values},
             show_only=["templates/pod-template-file.yaml"],
@@ -1628,7 +1628,7 @@ class TestPodTemplateFile:
 
         assert jmespath.search("spec.containers[0].command", docs[0]) is None
 
-    def test_should_not_add_command_by_default(self):
+    def test_should_not_add_command_by_default(self) -> None:
         docs = render_chart(
             show_only=["templates/pod-template-file.yaml"],
             chart_dir=self.temp_chart_dir,
@@ -1636,7 +1636,7 @@ class TestPodTemplateFile:
 
         assert jmespath.search("spec.containers[0].command", docs[0]) is None
 
-    def test_api_server_config_for_kerberos(self):
+    def test_api_server_config_for_kerberos(self) -> None:
         docs = render_chart(
             values={
                 "workers": {"kubernetes": {"kerberosSidecar": {"enabled": True}}},
@@ -1651,7 +1651,7 @@ class TestPodTemplateFile:
             "spec.initContainers[?name=='worker-kerberos'] | [0].volumeMounts[*].name", docs[0]
         )
 
-    def test_api_server_config_not_mounted_when_kerberos_sidecar_disabled(self):
+    def test_api_server_config_not_mounted_when_kerberos_sidecar_disabled(self) -> None:
         docs = render_chart(
             values={
                 "workers": {"kubernetes": {"kerberosSidecar": {"enabled": False}}},
@@ -1663,7 +1663,7 @@ class TestPodTemplateFile:
 
         assert "api-server-config" not in jmespath.search("spec.volumes[*].name", docs[0])
 
-    def test_base_contains_kerberos_env(self):
+    def test_base_contains_kerberos_env(self) -> None:
         docs = render_chart(
             values={"workers": {"kubernetes": {"kerberosSidecar": {"enabled": True}}}},
             show_only=["templates/pod-template-file.yaml"],
@@ -1674,7 +1674,7 @@ class TestPodTemplateFile:
         assert "KRB5_CONFIG" in env_names
         assert "KRB5CCNAME" in env_names
 
-    def test_base_has_no_kerberos_env_when_sidecar_disabled(self):
+    def test_base_has_no_kerberos_env_when_sidecar_disabled(self) -> None:
         docs = render_chart(
             values={"workers": {"kubernetes": {"kerberosSidecar": {"enabled": False}}}},
             show_only=["templates/pod-template-file.yaml"],
@@ -1685,7 +1685,7 @@ class TestPodTemplateFile:
         assert "KRB5_CONFIG" not in env_names
         assert "KRB5CCNAME" not in env_names
 
-    def test_service_account_name_default(self):
+    def test_service_account_name_default(self) -> None:
         docs = render_chart(
             name="test-release",
             show_only=["templates/pod-template-file.yaml"],
@@ -1694,7 +1694,7 @@ class TestPodTemplateFile:
 
         assert jmespath.search("spec.serviceAccountName", docs[0]) == "test-release-airflow-worker-kubernetes"
 
-    def test_dedicated_service_account_name_default(self):
+    def test_dedicated_service_account_name_default(self) -> None:
         docs = render_chart(
             name="test-release",
             values={"workers": {"kubernetes": {"serviceAccount": {"create": True}}}},
@@ -1704,7 +1704,7 @@ class TestPodTemplateFile:
 
         assert jmespath.search("spec.serviceAccountName", docs[0]) == "test-release-airflow-worker-kubernetes"
 
-    def test_dedicated_service_account_name_when_creation_disabled(self):
+    def test_dedicated_service_account_name_when_creation_disabled(self) -> None:
         docs = render_chart(
             name="test-release",
             values={

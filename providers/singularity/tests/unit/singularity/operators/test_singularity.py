@@ -28,7 +28,7 @@ from airflow.providers.singularity.operators.singularity import SingularityOpera
 
 class TestSingularityOperator:
     @mock.patch("airflow.providers.singularity.operators.singularity.Client")
-    def test_execute(self, client_mock):
+    def test_execute(self, client_mock) -> None:
         instance = mock.Mock(
             autospec=Instance,
             **{
@@ -54,13 +54,13 @@ class TestSingularityOperator:
         instance.stop.assert_called_once_with()
 
     @pytest.mark.parametrize("command", [pytest.param("", id="empty"), pytest.param(None, id="none")])
-    def test_command_is_required(self, command):
+    def test_command_is_required(self, command) -> None:
         task = SingularityOperator(task_id="task-id", image="docker://busybox", command=command)
         with pytest.raises(AirflowException, match="You must define a command."):
             task.execute({})
 
     @mock.patch("airflow.providers.singularity.operators.singularity.Client")
-    def test_image_should_be_pulled_when_not_exists(self, client_mock):
+    def test_image_should_be_pulled_when_not_exists(self, client_mock) -> None:
         instance = mock.Mock(
             autospec=Instance,
             **{
@@ -114,7 +114,7 @@ class TestSingularityOperator:
         ],
     )
     @mock.patch("airflow.providers.singularity.operators.singularity.Client")
-    def test_bind_options(self, client_mock, volumes, expected_options):
+    def test_bind_options(self, client_mock, volumes, expected_options) -> None:
         instance = mock.Mock(
             autospec=Instance,
             **{
@@ -157,7 +157,7 @@ class TestSingularityOperator:
         ],
     )
     @mock.patch("airflow.providers.singularity.operators.singularity.Client")
-    def test_working_dir(self, client_mock, working_dir, expected_working_dir):
+    def test_working_dir(self, client_mock, working_dir, expected_working_dir) -> None:
         instance = mock.Mock(
             autospec=Instance,
             **{

@@ -29,6 +29,6 @@ from airflow.providers.google.cloud.utils.dataform import DataformLocations, def
         ("europe-west4", DataformLocations.EUROPE),
     ],
 )
-def test_define_default_location(region, expected):
+def test_define_default_location(region, expected) -> None:
     actual = define_default_location(region)
     assert actual == expected

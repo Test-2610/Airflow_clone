@@ -41,7 +41,7 @@ class TestLivySensor:
     @pytest.mark.parametrize(
         "batch_state", [pytest.param(bs, id=bs.name) for bs in BatchState if bs in LivyHook.TERMINAL_STATES]
     )
-    def test_poke_on_terminal_state(self, batch_state):
+    def test_poke_on_terminal_state(self, batch_state) -> None:
         sensor = LivySensor(
             livy_conn_id="livyunittest", task_id="livy_sensor_test", dag=self.dag, batch_id=100
         )
@@ -52,7 +52,7 @@ class TestLivySensor:
         "batch_state",
         [pytest.param(bs, id=bs.name) for bs in BatchState if bs not in LivyHook.TERMINAL_STATES],
     )
-    def test_poke_on_non_terminal_state(self, batch_state):
+    def test_poke_on_non_terminal_state(self, batch_state) -> None:
         sensor = LivySensor(
             livy_conn_id="livyunittest", task_id="livy_sensor_test", dag=self.dag, batch_id=100
         )

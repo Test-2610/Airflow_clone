@@ -286,7 +286,7 @@ class TestSupervisor:
             with expectation:
                 supervise_task(**kw)
 
-    def test_supervise_task_logs_config_hint_on_connection_error(self, mocker, tmp_path):
+    def test_supervise_task_logs_config_hint_on_connection_error(self, mocker, tmp_path) -> None:
         """Test that a connection failure reaching the Execution API is surfaced in the task
         log, naming the responsible config, and still propagates."""
         ti = TaskInstance(
@@ -378,7 +378,7 @@ class TestSuperviseTaskLaunchError:
     def _read_task_log(self, tmp_path, log_path: str) -> list[dict[str, Any]]:
         return [json.loads(line) for line in (tmp_path / log_path).read_text().splitlines() if line]
 
-    def test_fails_the_try_with_the_reason(self, client, ti, upload_to_remote):
+    def test_fails_the_try_with_the_reason(self, client, ti, upload_to_remote) -> None:
         exit_code = self._supervise(client, ti, TaskLaunchError("no jar for 'extract'"))
 
         assert exit_code == 1
@@ -422,7 +422,7 @@ class TestSuperviseTaskLaunchError:
         )
         client.task_instances.retry.assert_not_called()
 
-    def test_writes_the_reason_to_the_task_log(self, client, ti, tmp_path, upload_to_remote):
+    def test_writes_the_reason_to_the_task_log(self, client, ti, tmp_path, upload_to_remote) -> None:
         with conf_vars({("logging", "base_log_folder"): str(tmp_path)}):
             self._supervise(client, ti, TaskLaunchError("no jar for 'extract'"), log_path="etl/extract.log")
 
@@ -431,7 +431,7 @@ class TestSuperviseTaskLaunchError:
             ("error", self.LAUNCH_EVENT, "no jar for 'extract'")
         ]
 
-    def test_logs_the_cause_of_the_error(self, client, ti, tmp_path, upload_to_remote):
+    def test_logs_the_cause_of_the_error(self, client, ti, tmp_path, upload_to_remote) -> None:
         try:
             try:
                 raise OSError("disk gone")
@@ -483,12 +483,12 @@ class TestSuperviseTaskLaunchError:
         assert client.task_instances.finish.call_args.kwargs["retry_reason"] == expected
         assert "hunter2" not in (tmp_path / "etl/extract.log").read_text()
 
-    def test_uploads_the_task_log(self, client, ti, upload_to_remote):
+    def test_uploads_the_task_log(self, client, ti, upload_to_remote) -> None:
         self._supervise(client, ti, TaskLaunchError("no jar"))
 
         upload_to_remote.assert_called_once_with(mock.ANY, ti)
 
-    def test_uploads_the_task_log_when_reporting_the_state_fails(self, client, ti, upload_to_remote):
+    def test_uploads_the_task_log_when_reporting_the_state_fails(self, client, ti, upload_to_remote) -> None:
         client.task_instances.finish.side_effect = _response_error(500, {"reason": "boom"})
 
         with pytest.raises(ServerResponseError):
@@ -496,7 +496,7 @@ class TestSuperviseTaskLaunchError:
 
         upload_to_remote.assert_called_once()
 
-    def test_an_upload_failure_is_logged_and_not_raised(self, client, ti, tmp_path, upload_to_remote):
+    def test_an_upload_failure_is_logged_and_not_raised(self, client, ti, tmp_path, upload_to_remote) -> None:
         upload_to_remote.side_effect = OSError("disk gone")
 
         with conf_vars({("logging", "base_log_folder"): str(tmp_path)}):
@@ -542,7 +542,7 @@ class TestSuperviseTaskLaunchError:
         events = [e["event"] for e in self._read_task_log(tmp_path, "etl/extract.log")]
         assert "Server rejected task start because the task was cleared. Task process stopped." in events
 
-    def test_logs_the_reason_to_the_supervisor_log(self, client, ti, captured_logs, upload_to_remote):
+    def test_logs_the_reason_to_the_supervisor_log(self, client, ti, captured_logs, upload_to_remote) -> None:
         self._supervise(client, ti, TaskLaunchError("no jar for 'extract'"))
 
         supervisor_entries = [e for e in captured_logs if e["event"] == self.LAUNCH_EVENT and "ti_id" in e]
@@ -550,7 +550,7 @@ class TestSuperviseTaskLaunchError:
             ("warning", str(ti.id), "no jar for 'extract'")
         ]
 
-    def test_a_task_already_running_elsewhere_propagates(self, client, ti, upload_to_remote):
+    def test_a_task_already_running_elsewhere_propagates(self, client, ti, upload_to_remote) -> None:
         client.task_instances.start.side_effect = TaskAlreadyRunningError("already running")
 
         with pytest.raises(TaskAlreadyRunningError):
@@ -558,7 +558,7 @@ class TestSuperviseTaskLaunchError:
 
         client.task_instances.finish.assert_not_called()
 
-    def test_another_start_error_propagates(self, client, ti, upload_to_remote):
+    def test_another_start_error_propagates(self, client, ti, upload_to_remote) -> None:
         client.task_instances.start.side_effect = _response_error(500, {"reason": "boom"})
 
         with pytest.raises(ServerResponseError):
@@ -610,7 +610,7 @@ class TestWatchedSubprocess:
             lambda: [EnvironmentVariablesBackend(), fresh_execution_backend()],
         )
 
-    def test_reading_from_pipes(self, captured_logs, time_machine, client_with_ti_start):
+    def test_reading_from_pipes(self, captured_logs, time_machine, client_with_ti_start) -> None:
         def subprocess_main():
             # This is run in the subprocess!
 
@@ -697,7 +697,7 @@ class TestWatchedSubprocess:
         )
 
     @pytest.mark.flaky(reruns=3)
-    def test_reopen_log_fd(self, captured_logs, client_with_ti_start):
+    def test_reopen_log_fd(self, captured_logs, client_with_ti_start) -> None:
         def subprocess_main():
             # This is run in the subprocess!
 
@@ -832,7 +832,7 @@ class TestWatchedSubprocess:
         captured = capfd.readouterr()
         assert "On kill hook called!" in captured.out
 
-    def test_subprocess_sigkilled(self, client_with_ti_start):
+    def test_subprocess_sigkilled(self, client_with_ti_start) -> None:
         main_pid = os.getpid()
 
         def subprocess_main():
@@ -869,7 +869,7 @@ class TestWatchedSubprocess:
             pytest.param(timezone.datetime(2025, 3, 28, tzinfo=timezone.utc), id="start_date_from_context"),
         ],
     )
-    def test_last_chance_exception_handling(self, capfd, start_date, make_ti_context):
+    def test_last_chance_exception_handling(self, capfd, start_date, make_ti_context) -> None:
         def subprocess_main():
             # The real main() in task_runner catches exceptions! This is what would happen if we had a syntax
             # or import error for instance - a very early exception
@@ -909,7 +909,7 @@ class TestWatchedSubprocess:
             pytest.param(None, id="start_date_missing_in_context"),
         ],
     )
-    def test_resume_start_date_from_context(self, mocker, make_ti_context, start_date, time_machine):
+    def test_resume_start_date_from_context(self, mocker, make_ti_context, start_date, time_machine) -> None:
         """Verify that start_date from ti_context (e.g. for deferral resume) is used in the
         StartupDetails message instead of computing a new datetime.now(). This test is kept
         separate from test_last_chance_exception_handling as their purposes do not overlap.
@@ -950,7 +950,7 @@ class TestWatchedSubprocess:
         expected_start_date = start_date or fallback_now
         assert msg.start_date == expected_start_date
 
-    def test_regular_heartbeat(self, spy_agency: kgb.SpyAgency, monkeypatch, mocker, make_ti_context):
+    def test_regular_heartbeat(self, spy_agency: kgb.SpyAgency, monkeypatch, mocker, make_ti_context) -> None:
         """Test that the WatchedSubprocess class regularly sends heartbeat requests, up to a certain frequency"""
         import airflow.sdk.execution_time.supervisor
 
@@ -1538,7 +1538,7 @@ class TestWatchedSubprocess:
         assert prepared is not None
         assert prepared.xcom_keys_to_clear == ["return_value"]
 
-    def test_python_task_process_gets_the_listed_xcom_keys(self, mocker, make_ti_context):
+    def test_python_task_process_gets_the_listed_xcom_keys(self, mocker, make_ti_context) -> None:
         mock_client = MagicMock(spec=sdk_client.Client)
         mock_client.task_instances.start.return_value = make_ti_context().model_copy(
             update={"xcom_keys_to_clear": ["return_value"]}
@@ -1728,7 +1728,7 @@ class TestWatchedSubprocess:
             mock_kill.assert_not_called()
             mock_watched_subprocess.process_log.warning.assert_not_called()
 
-    def test_server_terminated_task_gets_killed_task_cleanup_time(self, mocker):
+    def test_server_terminated_task_gets_killed_task_cleanup_time(self, mocker) -> None:
         mocker.patch("airflow.sdk.execution_time.supervisor.KILLED_TASK_CLEANUP_TIME", 42.0)
         mocker.patch("airflow.sdk.execution_time.supervisor.MIN_HEARTBEAT_INTERVAL", 0)
         mock_kill = mocker.patch("airflow.sdk.execution_time.supervisor.WatchedSubprocess.kill")
@@ -1753,7 +1753,7 @@ class TestWatchedSubprocess:
 
         mock_kill.assert_called_once_with(signal.SIGTERM, force=True, escalation_delay=42.0)
 
-    def test_execution_timeout_kills_task_that_does_not_stop(self, mocker):
+    def test_execution_timeout_kills_task_that_does_not_stop(self, mocker) -> None:
         mocker.patch("airflow.sdk.execution_time.supervisor.KILLED_TASK_CLEANUP_TIME", 5.0)
         mock_kill = mocker.patch("airflow.sdk.execution_time.supervisor.WatchedSubprocess.kill")
         monotonic = mocker.patch("time.monotonic", autospec=True, return_value=1.0)
@@ -1802,7 +1802,7 @@ class TestWatchedSubprocess:
         )
         return proc
 
-    def test_python_task_does_not_arm_execution_timeout_at_startup(self, mocker):
+    def test_python_task_does_not_arm_execution_timeout_at_startup(self, mocker) -> None:
         mock_kill = mocker.patch("airflow.sdk.execution_time.supervisor.WatchedSubprocess.kill")
         monotonic = mocker.patch("time.monotonic", autospec=True, return_value=1.0)
         proc = self._start_activity_subprocess(mocker, execution_timeout=30.0)
@@ -1811,7 +1811,7 @@ class TestWatchedSubprocess:
         proc._handle_execution_timeout_if_needed()
         mock_kill.assert_not_called()
 
-    def test_set_execution_timeout_uses_task_process_value(self, mocker):
+    def test_set_execution_timeout_uses_task_process_value(self, mocker) -> None:
         mocker.patch("airflow.sdk.execution_time.supervisor.KILLED_TASK_CLEANUP_TIME", 5.0)
         mock_kill = mocker.patch("airflow.sdk.execution_time.supervisor.WatchedSubprocess.kill")
         monotonic = mocker.patch("time.monotonic", autospec=True, return_value=1.0)
@@ -1969,7 +1969,7 @@ class TestWatchedSubprocess:
         assert rc == -signal_to_raise
 
     @pytest.mark.execution_timeout(3)
-    def test_cleanup_sockets_after_delay(self, monkeypatch, mocker):
+    def test_cleanup_sockets_after_delay(self, monkeypatch, mocker) -> None:
         """Supervisor should close sockets if EOF events are missed."""
 
         monkeypatch.setattr("airflow.sdk.execution_time.supervisor.SOCKET_CLEANUP_TIMEOUT", 1.0)
@@ -2002,7 +2002,7 @@ class TestWatchedSubprocess:
         proc.selector.close.assert_not_called()
         proc.stdin.close.assert_called_once()
 
-    def test_task_runner_starts_in_new_process_group(self, client_with_ti_start):
+    def test_task_runner_starts_in_new_process_group(self, client_with_ti_start) -> None:
         """Regression test for #65505: the task-runner child must be placed in
         its own process group (PGID == its PID) so kill() can reach
         subprocesses the task-runner spawns via os.killpg(); without it, a
@@ -2049,7 +2049,7 @@ class TestWatchedSubprocess:
             proc.kill(signal.SIGKILL, force=True)
             proc.wait()
 
-    def test_child_keeps_supervisor_process_group_by_default(self):
+    def test_child_keeps_supervisor_process_group_by_default(self) -> None:
         """Subprocess types that don't opt in to new_process_group (DAG
         processor, triggerer, callbacks) must keep the supervisor's process
         group: they install their own signal handlers and expect direct,
@@ -2097,7 +2097,7 @@ class TestWatchedSubprocessKill:
         proc.selector = mock_selector
         return proc
 
-    def test_kill_process_already_exited(self, watched_subprocess, mock_process, mocker):
+    def test_kill_process_already_exited(self, watched_subprocess, mock_process, mocker) -> None:
         """Test behavior when the process has already exited."""
         # When the process is gone, getpgid raises ProcessLookupError and the
         # kill() path falls back to send_signal on the dead psutil.Process.
@@ -2109,7 +2109,7 @@ class TestWatchedSubprocessKill:
         mock_process.wait.assert_called_once()
         assert watched_subprocess._exit_code == -1
 
-    def test_kill_process_custom_signal(self, watched_subprocess, mock_process, mocker):
+    def test_kill_process_custom_signal(self, watched_subprocess, mock_process, mocker) -> None:
         """Test that the process is killed with the correct signal via killpg."""
         mock_getpgid = mocker.patch("os.getpgid", side_effect=lambda pid: 12345 if pid else 54321)
         mock_killpg = mocker.patch("os.killpg")
@@ -2123,7 +2123,7 @@ class TestWatchedSubprocessKill:
         mock_process.send_signal.assert_not_called()
         mock_process.wait.assert_called_once_with(timeout=0)
 
-    def test_kill_signals_process_group(self, watched_subprocess, mock_process, mocker):
+    def test_kill_signals_process_group(self, watched_subprocess, mock_process, mocker) -> None:
         """Regression test for #65505: kill() must signal the whole process
         group so subprocesses spawned by the task-runner (venv children,
         Docker exec, bash shells) are also reached.
@@ -2156,7 +2156,7 @@ class TestWatchedSubprocessKill:
         mock_killpg.assert_not_called()
         mock_process.send_signal.assert_called_once_with(signal.SIGTERM)
 
-    def test_kill_signals_pid_only_without_new_process_group(self, mocker, mock_process):
+    def test_kill_signals_pid_only_without_new_process_group(self, mocker, mock_process) -> None:
         """Subprocess types that don't opt in to new_process_group (DAG
         processor, triggerer, callbacks) must be signalled directly, never
         via killpg.
@@ -2314,7 +2314,7 @@ class TestWatchedSubprocessKill:
         expected_logs.extend(({"event": "Process exited", "logger": "supervisor"},))
         assert logs == expected_logs
 
-    def test_service_subprocess(self, watched_subprocess, mock_process, mocker):
+    def test_service_subprocess(self, watched_subprocess, mock_process, mocker) -> None:
         """Test `_service_subprocess` processes selector events and handles subprocess exit."""
         # Given
 
@@ -2353,7 +2353,7 @@ class TestWatchedSubprocessKill:
         # Validate that `_check_subprocess_exit` is called
         mock_process.wait.assert_called_once_with(timeout=0)
 
-    def test_max_wait_time_prevents_cpu_spike(self, watched_subprocess, mock_process, monkeypatch):
+    def test_max_wait_time_prevents_cpu_spike(self, watched_subprocess, mock_process, monkeypatch) -> None:
         """Test that max_wait_time calculation prevents CPU spike when heartbeat timeout is reached."""
         # Mock the configuration to reproduce the CPU spike scenario
         # Set heartbeat timeout to be very small relative to MIN_HEARTBEAT_INTERVAL
@@ -4172,7 +4172,7 @@ REQUEST_TEST_CASES = [
 
 class TestHandleRequest:
     @pytest.mark.parametrize("status", [404, 410, 422, 500])
-    def test_terminal_report_propagates_errors_other_than_conflict(self, watched_subprocess, status):
+    def test_terminal_report_propagates_errors_other_than_conflict(self, watched_subprocess, status) -> None:
         process, _ = watched_subprocess
         msg = TaskState(state=TaskInstanceState.FAILED)
         error = ServerResponseError.from_response(
@@ -4193,7 +4193,7 @@ class TestHandleRequest:
         assert process._pending_terminal_state_msg is msg
         assert process.final_state == TaskInstanceState.FAILED
 
-    def test_restarting_during_success_replay_acknowledges_in_same_update(self, watched_subprocess):
+    def test_restarting_during_success_replay_acknowledges_in_same_update(self, watched_subprocess) -> None:
         process, _ = watched_subprocess
         msg = SucceedTask(end_date=timezone.parse("2024-10-31T12:00:00Z"))
         process.client.task_instances.succeed.side_effect = [
@@ -4279,7 +4279,7 @@ class TestHandleRequest:
         )
 
     @pytest.mark.parametrize("exit_code", [0, -signal.SIGTERM])
-    def test_server_termination_cancels_pending_report(self, watched_subprocess, exit_code, mocker):
+    def test_server_termination_cancels_pending_report(self, watched_subprocess, exit_code, mocker) -> None:
         process, _ = watched_subprocess
         process._handle_request(TaskState(state=TaskInstanceState.FAILED), structlog.get_logger(), req_id=1)
         process._terminal_state = supervisor.SERVER_TERMINATED
@@ -4330,7 +4330,7 @@ class TestHandleRequest:
         assert process._pending_terminal_state_msg is None
         assert process.final_state == state
 
-    def test_failed_finish_retains_pending_report(self, watched_subprocess, mocker):
+    def test_failed_finish_retains_pending_report(self, watched_subprocess, mocker) -> None:
         process, _ = watched_subprocess
         msg = TaskState(state=TaskInstanceState.FAILED)
         process._handle_request(msg, structlog.get_logger(), req_id=1)
@@ -4347,7 +4347,7 @@ class TestHandleRequest:
         assert process._pending_terminal_state_msg is msg
 
     @pytest.mark.parametrize("exit_code", [0, 1, -signal.SIGTERM])
-    def test_retry_is_reported_after_finalization(self, watched_subprocess, exit_code):
+    def test_retry_is_reported_after_finalization(self, watched_subprocess, exit_code) -> None:
         process, _ = watched_subprocess
         msg = RetryTask(
             end_date=timezone.parse("2024-10-31T12:00:00Z"),
@@ -4375,7 +4375,7 @@ class TestHandleRequest:
         )
         process.client.task_instances.finish.assert_not_called()
 
-    def test_retry_finalization_is_bounded_by_overtime(self, watched_subprocess, mocker):
+    def test_retry_finalization_is_bounded_by_overtime(self, watched_subprocess, mocker) -> None:
         process, _ = watched_subprocess
         kill = mocker.patch.object(ActivitySubprocess, "kill", autospec=True)
         monotonic = mocker.patch("time.monotonic", autospec=True, return_value=1.0)
@@ -4498,7 +4498,7 @@ class TestHandleRequest:
         process.client.task_instances.finish.assert_not_called()
         assert process.final_state == expected_state
 
-    def test_success_survives_overtime_kill(self, watched_subprocess, mocker):
+    def test_success_survives_overtime_kill(self, watched_subprocess, mocker) -> None:
         process, _ = watched_subprocess
         process._handle_request(SucceedTask(end_date=timezone.utcnow()), structlog.get_logger(), req_id=1)
 
@@ -4570,7 +4570,7 @@ class TestHandleRequest:
         else:
             assert warnings == []
 
-    def test_wait_propagates_delayed_retry_report_failure(self, watched_subprocess, mocker):
+    def test_wait_propagates_delayed_retry_report_failure(self, watched_subprocess, mocker) -> None:
         process, _ = watched_subprocess
         msg = RetryTask(end_date=timezone.utcnow())
         process.client.task_instances.retry.side_effect = httpx2.ConnectError("connection refused")
@@ -4596,7 +4596,7 @@ class TestHandleRequest:
         process.client.task_instances.finish.assert_not_called()
         upload_logs.assert_called_once_with(process)
 
-    def test_server_termination_cancels_pending_retry(self, watched_subprocess, mocker):
+    def test_server_termination_cancels_pending_retry(self, watched_subprocess, mocker) -> None:
         process, _ = watched_subprocess
         process._handle_request(RetryTask(end_date=timezone.utcnow()), structlog.get_logger(), req_id=1)
         process._terminal_state = supervisor.SERVER_TERMINATED
@@ -4625,7 +4625,7 @@ class TestHandleRequest:
         ActivitySubprocess, "_handle_set_rendered_map_index", autospec=True, return_value=(None, {})
     )
     @patch.object(ActivitySubprocess, "send_msg", autospec=True)
-    def test_dispatch_resolves_patched_method(self, send_msg, handler, watched_subprocess):
+    def test_dispatch_resolves_patched_method(self, send_msg, handler, watched_subprocess) -> None:
         process, _ = watched_subprocess
         msg = SetRenderedMapIndex(rendered_map_index="label")
         log = structlog.get_logger()
@@ -4638,7 +4638,7 @@ class TestHandleRequest:
 
     @patch.object(ActivitySubprocess, "send_msg", autospec=True)
     @pytest.mark.parametrize("watched_subprocess", [_OverrideActivitySubprocess], indirect=True)
-    def test_dispatch_resolves_subclass_override(self, send_msg, watched_subprocess):
+    def test_dispatch_resolves_subclass_override(self, send_msg, watched_subprocess) -> None:
         process, _ = watched_subprocess
 
         process._handle_request(
@@ -4649,7 +4649,7 @@ class TestHandleRequest:
         assert not process.client.mock_calls
 
     @patch.object(ActivitySubprocess, "_handle_set_rendered_map_index", autospec=True, return_value=None)
-    def test_missing_handler_result_sends_error(self, handler, watched_subprocess, mocker):
+    def test_missing_handler_result_sends_error(self, handler, watched_subprocess, mocker) -> None:
         process, read_socket = watched_subprocess
         generator = process.handle_requests(log=mocker.Mock(spec=FilteringBoundLogger))
         next(generator)
@@ -4692,7 +4692,7 @@ class TestHandleRequest:
             )
 
     @patch.object(ActivitySubprocess, "send_msg", autospec=True)
-    def test_rejects_unsupported_task_messages(self, send_msg, watched_subprocess):
+    def test_rejects_unsupported_task_messages(self, send_msg, watched_subprocess) -> None:
         process, _ = watched_subprocess
         process._handle_request(
             UpdateHITLDetail(ti_id=TI_ID, chosen_options=["approved"]), structlog.get_logger(), req_id=42
@@ -4819,12 +4819,12 @@ class TestHandleRequest:
             decoder = CommsDecoder(socket=None).body_decoder  # type: ignore[var-annotated, arg-type]
             assert decoder.validate_python(frame.body) == client_mock.response
 
-    def test_registered_message_types(self):
+    def test_registered_message_types(self) -> None:
         expected = set(get_args(get_args(ToSupervisor)[0])) - {UpdateHITLDetail}
         assert set(ActivitySubprocess._request_handlers) == expected
         assert {type(case.message) for case in REQUEST_TEST_CASES} == expected
 
-    def test_handle_requests_api_server_error(self, watched_subprocess, mocker):
+    def test_handle_requests_api_server_error(self, watched_subprocess, mocker) -> None:
         """Test that API server errors are properly handled and sent back to the task."""
 
         # Unpack subprocess and the reader socket
@@ -4917,7 +4917,7 @@ class TestHandleRequest:
         else:
             assert frame.error is None
 
-    def test_handle_requests_network_exception_does_not_crash_loop(self, watched_subprocess, mocker):
+    def test_handle_requests_network_exception_does_not_crash_loop(self, watched_subprocess, mocker) -> None:
         """A transient network error must not crash the IPC generator.
 
         Without the catch-all in handle_requests, an httpx2.ConnectError would
@@ -5115,7 +5115,7 @@ class TestHandleRequest:
         assert watched_subprocess._terminal_state == expected_state
         assert watched_subprocess._pending_terminal_state_msg is None
 
-    def test_update_task_state_no_recovery_without_pending_msg(self, watched_subprocess, mocker):
+    def test_update_task_state_no_recovery_without_pending_msg(self, watched_subprocess, mocker) -> None:
         """No replay when nothing was pending — preserves the original
         STATES_SENT_DIRECTLY short-circuit for the happy path."""
         watched_subprocess, _ = watched_subprocess
@@ -5137,7 +5137,7 @@ class TestHandleRequest:
             (TaskInstanceState.FAILED, 404),
         ],
     )
-    def test_terminal_report_failure_propagates(self, watched_subprocess, state, status_code):
+    def test_terminal_report_failure_propagates(self, watched_subprocess, state, status_code) -> None:
         proc, _ = watched_subprocess
         proc._exit_code = -signal.SIGTERM
         proc._terminal_state = state
@@ -5159,7 +5159,7 @@ class TestHandleRequest:
         proc.client.task_instances.finish.assert_called_once()
 
     @pytest.mark.parametrize("status_code", [404, 409, 410])
-    def test_server_termination_acknowledgement_after_archival(self, watched_subprocess, status_code):
+    def test_server_termination_acknowledgement_after_archival(self, watched_subprocess, status_code) -> None:
         proc, _ = watched_subprocess
         proc._exit_code = -signal.SIGTERM
         proc._terminal_state = SERVER_TERMINATED
@@ -5182,7 +5182,7 @@ class TestHandleRequest:
         ],
         ids=["retry_reason", "loop_decision"],
     )
-    def test_task_state_extras_forwarded_to_finish(self, watched_subprocess, mocker, extra):
+    def test_task_state_extras_forwarded_to_finish(self, watched_subprocess, mocker, extra) -> None:
         """Optional TaskState fields must reach the deferred finish() call."""
         watched_subprocess, _ = watched_subprocess
         watched_subprocess._exit_code = 0
@@ -5264,7 +5264,7 @@ class TestHandleRequest:
             )
 
     @pytest.mark.enable_redact
-    def test_loop_decision_reason_is_masked_before_it_is_cut(self, watched_subprocess):
+    def test_loop_decision_reason_is_masked_before_it_is_cut(self, watched_subprocess) -> None:
         """A secret that crosses the byte limit is masked whole, not cut into an unmasked fragment."""
         watched_subprocess, _ = watched_subprocess
         mask_secret("s3cr3t-API-key-value")
@@ -5285,7 +5285,7 @@ class TestHandleRequest:
         (TestHandleRequest.test_update_task_state_replays_pending_terminal_state_call, {TaskState}),
     ],
 )
-def test_terminal_message_parameter_coverage(test_method, excluded_message_types):
+def test_terminal_message_parameter_coverage(test_method, excluded_message_types) -> None:
     marks = test_method.pytestmark
     cases = next(mark.args[1] for mark in marks if mark.name == "parametrize")
     message_types = set(get_args(get_type_hints(ActivitySubprocess._send_terminal_state_msg)["msg"]))
@@ -5309,7 +5309,7 @@ class TestSetSupervisorComms:
         if hasattr(task_runner, "SUPERVISOR_COMMS"):
             delattr(task_runner, "SUPERVISOR_COMMS")
 
-    def test_set_supervisor_comms_overrides_and_restores(self):
+    def test_set_supervisor_comms_overrides_and_restores(self) -> None:
         task_runner.SUPERVISOR_COMMS = self.DummyComms()
         original = task_runner.SUPERVISOR_COMMS
         replacement = self.DummyComms()
@@ -5318,7 +5318,7 @@ class TestSetSupervisorComms:
             assert task_runner.SUPERVISOR_COMMS is replacement
         assert task_runner.SUPERVISOR_COMMS is original
 
-    def test_set_supervisor_comms_sets_temporarily_when_not_set(self):
+    def test_set_supervisor_comms_sets_temporarily_when_not_set(self) -> None:
         assert not hasattr(task_runner, "SUPERVISOR_COMMS")
         replacement = self.DummyComms()
 
@@ -5326,7 +5326,7 @@ class TestSetSupervisorComms:
             assert task_runner.SUPERVISOR_COMMS is replacement
         assert not hasattr(task_runner, "SUPERVISOR_COMMS")
 
-    def test_set_supervisor_comms_unsets_temporarily_when_not_set(self):
+    def test_set_supervisor_comms_unsets_temporarily_when_not_set(self) -> None:
         assert not hasattr(task_runner, "SUPERVISOR_COMMS")
 
         # This will delete an attribute that isn't set, and restore it likewise
@@ -5337,7 +5337,7 @@ class TestSetSupervisorComms:
 
 
 class TestInProcessTestSupervisor:
-    def test_rejects_loop_dag_with_legacy_xcom_backend(self, mocker, monkeypatch):
+    def test_rejects_loop_dag_with_legacy_xcom_backend(self, mocker, monkeypatch) -> None:
         @task_group
         def body():
             BaseOperator(task_id="work")
@@ -5442,7 +5442,7 @@ class TestInProcessTestSupervisor:
         )
         client.task_instances.finish.assert_not_called()
 
-    def test_inprocess_supervisor_comms_roundtrip(self):
+    def test_inprocess_supervisor_comms_roundtrip(self) -> None:
         """
         Test that InProcessSupervisorComms correctly sends a message to the supervisor,
         and that the supervisor's response is received via the message queue.
@@ -5532,7 +5532,7 @@ class TestInProcessTestSupervisor:
         with pytest.raises(TimeoutError):
             read_end.recv(1)
 
-    def test_concurrent_in_process_requests_get_their_own_response(self, mocker):
+    def test_concurrent_in_process_requests_get_their_own_response(self, mocker) -> None:
         """In-process requests in flight at the same time must not be answered with each other's response.
 
         Both requests go through ``comms.send`` from different threads, with the first one still
@@ -5577,7 +5577,7 @@ class TestInProcessTestSupervisor:
         }
 
     @patch("airflow.sdk.execution_time.request_handlers.mask_secret")
-    def test_child_process_gets_a_response_through_the_real_socket(self, mock_mask_secret, mocker):
+    def test_child_process_gets_a_response_through_the_real_socket(self, mock_mask_secret, mocker) -> None:
         """The same round trip, driven through the socket machinery a real child process uses."""
         supervisor = InProcessTestSupervisor(
             id=TI_ID,
@@ -5756,7 +5756,7 @@ class TestInProcessSupervisorCommsAcrossThreads:
 
         assert seen == {"serving": None, "sibling": comms, "after": comms, "attribute": True}
 
-    def test_hide_supervisor_comms_restores_the_previous_state(self):
+    def test_hide_supervisor_comms_restores_the_previous_state(self) -> None:
         with patch.object(task_runner, "SUPERVISOR_COMMS", "comms", create=True):
             with task_runner.hide_supervisor_comms():
                 with task_runner.hide_supervisor_comms():
@@ -5765,7 +5765,7 @@ class TestInProcessSupervisorCommsAcrossThreads:
             assert task_runner.get_supervisor_comms() == "comms"
 
     @pytest.mark.parametrize("serving", [False, True], ids=["task-code", "serving-a-request"])
-    def test_mask_secret_is_forwarded_only_from_task_code(self, serving):
+    def test_mask_secret_is_forwarded_only_from_task_code(self, serving) -> None:
         from airflow.sdk.log import mask_secret
 
         comms = mock.Mock(spec=InProcessSupervisorComms)
@@ -5910,7 +5910,7 @@ def test_remote_logging_conn(remote_logging, remote_conn, expected_env, monkeypa
                 assert connection_available["conn_uri"] is not None, "Connection URI was None during upload"
 
 
-def test_log_upload_failures_are_non_fatal(mocker):
+def test_log_upload_failures_are_non_fatal(mocker) -> None:
     proc = ActivitySubprocess(
         process_log=mocker.MagicMock(),
         id=TI_ID,
@@ -5935,7 +5935,7 @@ def test_log_upload_failures_are_non_fatal(mocker):
     )
 
 
-def test_logs_uploaded_even_when_state_update_fails(mocker):
+def test_logs_uploaded_even_when_state_update_fails(mocker) -> None:
     """`wait()` must upload remote logs even if the final state update raises.
 
     A failed state update (e.g. a transient API error) is exactly when the logs
@@ -6051,7 +6051,7 @@ class TestSignalRetryLogic:
             signal.SIGSEGV,
         ],
     )
-    def test_signals_with_retry(self, mocker, signal):
+    def test_signals_with_retry(self, mocker, signal) -> None:
         """Test that signals with task retries."""
         mock_watched_subprocess = ActivitySubprocess(
             process_log=mocker.MagicMock(),
@@ -6077,7 +6077,7 @@ class TestSignalRetryLogic:
             signal.SIGSEGV,
         ],
     )
-    def test_signals_without_retry_always_fail(self, mocker, signal):
+    def test_signals_without_retry_always_fail(self, mocker, signal) -> None:
         """Test that signals without task retries enabled always fail."""
         mock_watched_subprocess = ActivitySubprocess(
             process_log=mocker.MagicMock(),
@@ -6093,7 +6093,7 @@ class TestSignalRetryLogic:
         result = mock_watched_subprocess.final_state
         assert result == TaskInstanceState.FAILED
 
-    def test_non_signal_exit_code_with_retry_goes_to_up_for_retry(self, mocker):
+    def test_non_signal_exit_code_with_retry_goes_to_up_for_retry(self, mocker) -> None:
         """Test that non-signal exit codes with retries enabled go to UP_FOR_RETRY."""
         mock_watched_subprocess = ActivitySubprocess(
             process_log=mocker.MagicMock(),
@@ -6108,7 +6108,7 @@ class TestSignalRetryLogic:
 
         assert mock_watched_subprocess.final_state == TaskInstanceState.UP_FOR_RETRY
 
-    def test_server_terminated_takes_precedence_over_retry(self, mocker):
+    def test_server_terminated_takes_precedence_over_retry(self, mocker) -> None:
         """Test that a server-terminated task stays SERVER_TERMINATED even with retries enabled."""
         mock_watched_subprocess = ActivitySubprocess(
             process_log=mocker.MagicMock(),
@@ -6124,7 +6124,7 @@ class TestSignalRetryLogic:
 
         assert mock_watched_subprocess.final_state == SERVER_TERMINATED
 
-    def test_non_signal_exit_code_without_retry_goes_to_failed(self, mocker):
+    def test_non_signal_exit_code_without_retry_goes_to_failed(self, mocker) -> None:
         """Test that non-signal exit codes without retries enabled go to FAILED."""
         mock_watched_subprocess = ActivitySubprocess(
             process_log=mocker.MagicMock(),
@@ -6190,7 +6190,7 @@ def test_remote_logging_conn_caches_connection_not_client(monkeypatch):
         assert all(ref() is None for ref in clients), "Client instances should be garbage collected"
 
 
-def test_fetch_remote_logging_conn_does_not_cache_none_result(mocker):
+def test_fetch_remote_logging_conn_does_not_cache_none_result(mocker) -> None:
     """Test that connection caching doesn't cache failed lookups as None."""
     conn_id = "test_conn"
     client = mocker.Mock()
@@ -6221,7 +6221,7 @@ def test_fetch_remote_logging_conn_does_not_cache_none_result(mocker):
     assert client.connections.get.call_count == 2
 
 
-def test_process_log_messages_from_subprocess(monkeypatch, caplog):
+def test_process_log_messages_from_subprocess(monkeypatch, caplog) -> None:
     from airflow.sdk._shared.logging.structlog import PER_LOGGER_LEVELS
 
     read_end, write_end = socket.socketpair()
@@ -6255,7 +6255,7 @@ def test_process_log_messages_from_subprocess(monkeypatch, caplog):
         pytest.param("2026-10-13\n17:41:25", id="newline"),
     ],
 )
-def test_process_log_messages_keeps_line_with_invalid_timestamp(bad_timestamp, caplog, time_machine):
+def test_process_log_messages_keeps_line_with_invalid_timestamp(bad_timestamp, caplog, time_machine) -> None:
     time_machine.move_to(timezone.datetime(2026, 10, 15, 8, 0), tick=False)
 
     gen = process_log_messages_from_subprocess(loggers=(structlog.get_logger(),))
@@ -6299,7 +6299,7 @@ def test_process_log_messages_closed_logger_is_skipped(error_message):
     assert mock_debug.call_count == 2
 
 
-def test_forward_to_log_closed_logger_is_skipped():
+def test_forward_to_log_closed_logger_is_skipped() -> None:
     closed_logger = mock.Mock(spec=FilteringBoundLogger)
     closed_logger.log.side_effect = ValueError("I/O operation on closed file")
     good_logger = mock.Mock(spec=FilteringBoundLogger)
@@ -6335,7 +6335,7 @@ def test_process_log_messages_unexpected_value_error_is_reraised():
             gen.send(b'{"level": "info", "event": "test"}\n')
 
 
-def test_cleanup_sockets_after_kill_drains_logs_but_not_requests(mocker):
+def test_cleanup_sockets_after_kill_drains_logs_but_not_requests(mocker) -> None:
     request_read, request_write = socket.socketpair()
     stdout_read, stdout_write = socket.socketpair()
     log_read, log_write = socket.socketpair()
@@ -6383,7 +6383,7 @@ def test_cleanup_sockets_after_kill_drains_logs_but_not_requests(mocker):
         log_write.close()
 
 
-def test_reinit_supervisor_comms(monkeypatch, client_with_ti_start, caplog):
+def test_reinit_supervisor_comms(monkeypatch, client_with_ti_start, caplog) -> None:
     def subprocess_main():
         # This is run in the subprocess!
 
@@ -6466,7 +6466,7 @@ def _drop_root_if_needed():
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="PR_SET_DUMPABLE is Linux-only")
-def test_exec_bootstrap_restores_nondumpable_before_airflow_import():
+def test_exec_bootstrap_restores_nondumpable_before_airflow_import() -> None:
     """The real exec bootstrap prelude sets PR_SET_DUMPABLE back to 0 (execve resets it to 1)."""
     probe = (
         "import ctypes\n"
@@ -6494,7 +6494,7 @@ def test_exec_bootstrap_restores_nondumpable_before_airflow_import():
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="PR_SET_DUMPABLE is Linux-only")
-def test_nondumpable_blocks_sibling_proc_read():
+def test_nondumpable_blocks_sibling_proc_read() -> None:
     """A sibling process (same non-root UID) cannot read /proc/<pid>/environ or /proc/<pid>/mem of a nondumpable process."""
     import multiprocessing
 
@@ -6537,7 +6537,7 @@ def test_nondumpable_blocks_sibling_proc_read():
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="PR_SET_DUMPABLE is Linux-only")
-def test_nondumpable_blocks_child_memory_read():
+def test_nondumpable_blocks_child_memory_read() -> None:
     """A forked child (same non-root UID) cannot read its nondumpable parent's /proc/<pid>/mem."""
     import multiprocessing
 
@@ -6567,13 +6567,13 @@ def test_nondumpable_blocks_child_memory_read():
 
 
 @pytest.mark.skipif(sys.platform == "linux", reason="Test is for non-Linux platforms only")
-def test_nondumpable_noop_on_non_linux():
+def test_nondumpable_noop_on_non_linux() -> None:
     """On non-Linux, _make_process_nondumpable returns without error."""
 
     _make_process_nondumpable()
 
 
-def test_in_process_api_server_serves_only_this_sdk_api_version():
+def test_in_process_api_server_serves_only_this_sdk_api_version() -> None:
     in_process_api_server.cache_clear()
     try:
         assert in_process_api_server().only_version == API_VERSION
@@ -6581,7 +6581,7 @@ def test_in_process_api_server_serves_only_this_sdk_api_version():
         in_process_api_server.cache_clear()
 
 
-def test_in_process_api_server_caches_instance():
+def test_in_process_api_server_caches_instance() -> None:
     """in_process_api_server() returns the same instance on repeated calls."""
     in_process_api_server.cache_clear()
     try:
@@ -6596,7 +6596,7 @@ def test_in_process_api_server_caches_instance():
         in_process_api_server.cache_clear()
 
 
-def test_in_process_api_server_serves_while_debugger_paused():
+def test_in_process_api_server_serves_while_debugger_paused() -> None:
     """dag.test() calls the API from the thread a debugger pauses, so the API's loop must keep running."""
     in_process_api_server.cache_clear()
     try:
@@ -6605,7 +6605,7 @@ def test_in_process_api_server_serves_while_debugger_paused():
         in_process_api_server.cache_clear()
 
 
-def test_api_client_clears_dag_bag_override_when_dag_is_none():
+def test_api_client_clears_dag_bag_override_when_dag_is_none() -> None:
     """_api_client(dag=None) removes stale dag_bag_from_app overrides set by a previous call."""
     from unittest.mock import MagicMock
 
@@ -6709,7 +6709,7 @@ def test_activity_start_imports_task_runner_before_bare_fork(
     assert calls == expected_calls
 
 
-def test_import_task_runner_before_fork_leaves_import_errors_to_the_child(monkeypatch):
+def test_import_task_runner_before_fork_leaves_import_errors_to_the_child(monkeypatch) -> None:
     """A task runner that fails to import is reported by the child, which imports it again."""
     monkeypatch.setitem(sys.modules, "airflow.sdk.execution_time.task_runner", None)
 
@@ -6729,7 +6729,7 @@ class TestTaskProcessUsesExec:
             ("linux", "True", True),
         ],
     )
-    def test_task_process_uses_exec(self, monkeypatch, platform, config_value, expected):
+    def test_task_process_uses_exec(self, monkeypatch, platform, config_value, expected) -> None:
         monkeypatch.setattr(supervisor.sys, "platform", platform)
         with conf_vars({("core", "execute_tasks_new_python_interpreter"): config_value}):
             assert supervisor.task_process_uses_exec() is expected
@@ -6738,14 +6738,14 @@ class TestTaskProcessUsesExec:
 class TestResolveChildTarget:
     """Test rehydrating the exec'd child's entry point from _AIRFLOW_CHILD_TARGET."""
 
-    def test_empty_defaults_to_subprocess_main(self):
+    def test_empty_defaults_to_subprocess_main(self) -> None:
         assert supervisor._resolve_child_target("") is supervisor._subprocess_main
 
-    def test_module_level_function(self):
+    def test_module_level_function(self) -> None:
         resolved = supervisor._resolve_child_target("airflow.sdk.execution_time.supervisor:_subprocess_main")
         assert resolved is supervisor._subprocess_main
 
-    def test_classmethod_entry_point(self):
+    def test_classmethod_entry_point(self) -> None:
         """A ``module:ClassName.method`` target rehydrates the bound classmethod (e.g. the triggerer's)."""
         resolved = supervisor._resolve_child_target(
             "airflow.sdk.execution_time.supervisor:WatchedSubprocess.start"
@@ -6753,7 +6753,7 @@ class TestResolveChildTarget:
         assert resolved == supervisor.WatchedSubprocess.start
         assert callable(resolved)
 
-    def test_start_rejects_non_importable_target_under_exec(self):
+    def test_start_rejects_non_importable_target_under_exec(self) -> None:
         """A closure/lambda target can't be named for the exec'd child, so start() fails fast."""
         with pytest.raises(ValueError, match="top-level importable target"):
             supervisor.WatchedSubprocess.start(target=lambda: None, use_exec=True)
@@ -6774,13 +6774,13 @@ class TestStartUsesPosixSpawn:
         )
         return spawn, fork
 
-    def test_does_not_call_fork(self, mocker):
+    def test_does_not_call_fork(self, mocker) -> None:
         """The defining property of the fix: no os.fork() call exists on this path at all."""
         spawn, fork = self._start(mocker)
         fork.assert_not_called()
         spawn.assert_called_once()
 
-    def test_spawns_the_bootstrap_with_the_target_env_var(self, mocker):
+    def test_spawns_the_bootstrap_with_the_target_env_var(self, mocker) -> None:
         spawn, _ = self._start(mocker)
         args, kwargs = spawn.call_args
         path, argv, env = args
@@ -6788,23 +6788,23 @@ class TestStartUsesPosixSpawn:
         assert argv == [sys.executable, "-c", supervisor._CHILD_EXEC_BOOTSTRAP]
         assert env["_AIRFLOW_CHILD_TARGET"] == "airflow.sdk.execution_time.supervisor:_subprocess_main"
 
-    def test_file_actions_dup2_the_four_fds(self, mocker):
+    def test_file_actions_dup2_the_four_fds(self, mocker) -> None:
         spawn, _ = self._start(mocker)
         file_actions = spawn.call_args.kwargs["file_actions"]
         targets = {new_fd for _, _, new_fd in file_actions}
         assert targets == {0, 1, 2, 3}
         assert all(action == os.POSIX_SPAWN_DUP2 for action, _, _ in file_actions)
 
-    def test_setpgroup_passed_when_new_process_group(self, mocker):
+    def test_setpgroup_passed_when_new_process_group(self, mocker) -> None:
         spawn, _ = self._start(mocker, new_process_group=True)
         assert spawn.call_args.kwargs["setpgroup"] == 0
 
-    def test_setpgroup_omitted_when_not_new_process_group(self, mocker):
+    def test_setpgroup_omitted_when_not_new_process_group(self, mocker) -> None:
         spawn, _ = self._start(mocker, new_process_group=False)
         assert "setpgroup" not in spawn.call_args.kwargs
 
     @pytest.mark.skipif(sys.platform == "win32", reason="os.fork/os.register_at_fork are POSIX-only")
-    def test_hanging_after_fork_handler_wedges_bare_fork_but_not_posix_spawn(self):
+    def test_hanging_after_fork_handler_wedges_bare_fork_but_not_posix_spawn(self) -> None:
         """
         A handler registered via os.register_at_fork(after_in_child=...) that never
         returns wedges a bare-forked child forever, but does not affect a posix_spawn'd
@@ -6929,12 +6929,12 @@ def test_fork_exec_bootstrap_runs_an_importable_target_end_to_end(
 class TestChildExecMain:
     """Test the fork+exec child entry point."""
 
-    def test_bootstrap_is_prelude_then_entry_point(self):
+    def test_bootstrap_is_prelude_then_entry_point(self) -> None:
         assert supervisor._CHILD_EXEC_BOOTSTRAP.startswith(supervisor._CHILD_EXEC_PRELUDE)
         assert supervisor._CHILD_EXEC_BOOTSTRAP.rstrip().endswith("_child_exec_main()")
         compile(supervisor._CHILD_EXEC_BOOTSTRAP, "<bootstrap>", "exec")
 
-    def test_prelude_survives_an_interpreter_without_ctypes(self):
+    def test_prelude_survives_an_interpreter_without_ctypes(self) -> None:
         """Without _ctypes the prelude must fall through to the logged fallback, not kill the task."""
         probe = (
             "import sys\nsys.modules['_ctypes'] = None\n" + supervisor._CHILD_EXEC_PRELUDE + "print('ok')\n"
@@ -6945,7 +6945,7 @@ class TestChildExecMain:
         assert result.returncode == 0, result.stderr
         assert result.stdout.strip() == "ok"
 
-    def test_reapplies_nondumpable_before_running_the_target(self, monkeypatch):
+    def test_reapplies_nondumpable_before_running_the_target(self, monkeypatch) -> None:
         """The logged fallback for the bootstrap prelude runs before _fork_main hands off."""
         calls: list[str] = []
         monkeypatch.setattr(supervisor, "_make_process_nondumpable", lambda: calls.append("nondumpable"))
@@ -6958,7 +6958,7 @@ class TestChildExecMain:
 
         assert calls == ["nondumpable", "fork_main"]
 
-    def test_uses_fds_0123_and_inherits_log_channel(self, monkeypatch):
+    def test_uses_fds_0123_and_inherits_log_channel(self, monkeypatch) -> None:
         """_child_exec_main wraps FDs 0/1/2 as sockets and passes log_fd=3 (inherited log channel)."""
         # _child_exec_main expects FDs 0/1/2 to be sockets (dup2'd by the
         # parent before exec) and the structured log channel inherited on FD 3.
@@ -7075,19 +7075,19 @@ class TestMakeBufferedSocketReader:
             line = yield
             received.append(bytes(line))
 
-    def test_empty_data_dispatches_nothing_before_socket_reads(self):
+    def test_empty_data_dispatches_nothing_before_socket_reads(self) -> None:
         received: list[bytes] = []
         on_close = MagicMock()
         make_buffered_socket_reader(self._collecting_gen(received), data=b"", on_close=on_close)
         assert received == []
 
-    def test_complete_line_in_data_dispatched_immediately(self):
+    def test_complete_line_in_data_dispatched_immediately(self) -> None:
         received: list[bytes] = []
         on_close = MagicMock()
         make_buffered_socket_reader(self._collecting_gen(received), data=b"hello\n", on_close=on_close)
         assert received == [b"hello\n"]
 
-    def test_multiple_complete_lines_in_data_all_dispatched(self):
+    def test_multiple_complete_lines_in_data_all_dispatched(self) -> None:
         received: list[bytes] = []
         on_close = MagicMock()
         make_buffered_socket_reader(
@@ -7095,7 +7095,7 @@ class TestMakeBufferedSocketReader:
         )
         assert received == [b"line1\n", b"line2\n", b"line3\n"]
 
-    def test_partial_line_in_data_held_until_socket_completes_it(self):
+    def test_partial_line_in_data_held_until_socket_completes_it(self) -> None:
         """A line without a trailing newline in data must not be dispatched
         until the socket delivers the rest of the line."""
         received: list[bytes] = []
@@ -7113,7 +7113,7 @@ class TestMakeBufferedSocketReader:
             r.close()
             w.close()
 
-    def test_complete_and_partial_lines_in_data_only_complete_dispatched(self):
+    def test_complete_and_partial_lines_in_data_only_complete_dispatched(self) -> None:
         """Only the complete line is flushed on construction; the trailing
         fragment is retained and completed by subsequent socket reads."""
         received: list[bytes] = []
@@ -7131,14 +7131,14 @@ class TestMakeBufferedSocketReader:
             r.close()
             w.close()
 
-    def test_data_pre_seeding_does_not_trigger_on_close(self):
+    def test_data_pre_seeding_does_not_trigger_on_close(self) -> None:
         """Flushing pre-seeded lines must never invoke the on_close callback."""
         received: list[bytes] = []
         on_close = MagicMock()
         make_buffered_socket_reader(self._collecting_gen(received), data=b"line\n", on_close=on_close)
         on_close.assert_not_called()
 
-    def test_socket_data_appended_after_pre_seeded_data(self):
+    def test_socket_data_appended_after_pre_seeded_data(self) -> None:
         """Bytes arriving on the socket are appended after any pre-seeded
         partial content, preserving message order."""
         received: list[bytes] = []
@@ -7155,7 +7155,7 @@ class TestMakeBufferedSocketReader:
             r.close()
             w.close()
 
-    def test_unterminated_line_sent_once_when_eof_is_seen_twice(self):
+    def test_unterminated_line_sent_once_when_eof_is_seen_twice(self) -> None:
         received: list[bytes] = []
         r, w = socket.socketpair()
         try:

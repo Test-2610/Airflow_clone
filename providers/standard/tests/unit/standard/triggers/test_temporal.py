@@ -32,7 +32,7 @@ from airflow.utils.state import TaskInstanceState
 utcnow = timezone.utcnow
 
 
-def test_input_validation():
+def test_input_validation() -> None:
     """
     Tests that the DateTimeTrigger validates input to moment arg, it should only accept datetime.
     """
@@ -40,12 +40,12 @@ def test_input_validation():
         DateTimeTrigger("2012-01-01T03:03:03+00:00")
 
 
-def test_input_exactly_one_time():
+def test_input_exactly_one_time() -> None:
     with pytest.raises(TypeError, match="DateTimeTrigger requires exactly one of 'moment' or 'target_time'"):
         DateTimeTrigger(moment="2012-01-01T03:03:03+00:00", target_time="2012-01-01T03:03:03+00:00")
 
 
-def test_input_validation_tz():
+def test_input_validation_tz() -> None:
     """
     Tests that the DateTimeTrigger validates input to moment arg, it shouldn't accept naive datetime.
     """
@@ -55,7 +55,7 @@ def test_input_validation_tz():
         DateTimeTrigger(moment)
 
 
-def test_target_time_resolves_to_utc_moment():
+def test_target_time_resolves_to_utc_moment() -> None:
     """
     Tests that target_time as a naive or aware string or datetime resolves to a UTC moment
     """
@@ -86,7 +86,7 @@ def test_target_time_resolves_to_utc_moment():
     )
 
 
-def test_datetime_trigger_serialization():
+def test_datetime_trigger_serialization() -> None:
     """
     Tests that the DateTimeTrigger correctly serializes its arguments
     and classpath.
@@ -104,7 +104,7 @@ def test_datetime_trigger_serialization():
     assert kwargs == {"target_time": moment, "end_from_trigger": False}
 
 
-def test_timedelta_trigger_serialization():
+def test_timedelta_trigger_serialization() -> None:
     """
     Tests that the TimeDeltaTrigger correctly serializes its arguments
     and classpath (it turns into a DateTimeTrigger).
@@ -128,7 +128,7 @@ def test_timedelta_trigger_serialization():
     ],
 )
 @pytest.mark.asyncio
-async def test_datetime_trigger_timing_airflow_2_10_plus(tz, end_from_trigger):
+async def test_datetime_trigger_timing_airflow_2_10_plus(tz, end_from_trigger) -> None:
     """
     Tests that the DateTimeTrigger only goes off on or after the appropriate
     time.
@@ -160,7 +160,7 @@ async def test_datetime_trigger_timing_airflow_2_10_plus(tz, end_from_trigger):
 @mock.patch("airflow.providers.standard.triggers.temporal.timezone.utcnow")
 @mock.patch("airflow.providers.standard.triggers.temporal.asyncio.sleep")
 @pytest.mark.asyncio
-async def test_datetime_trigger_mocked(mock_sleep, mock_utcnow):
+async def test_datetime_trigger_mocked(mock_sleep, mock_utcnow) -> None:
     """
     Tests DateTimeTrigger with time and asyncio mocks
     """

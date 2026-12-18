@@ -89,19 +89,19 @@ def _call(toolset: ObjectStorageToolset, name: str, arguments: dict[str, Any]) -
 
 
 class TestTools:
-    def test_exposes_three_read_only_tools(self, storage):
+    def test_exposes_three_read_only_tools(self, storage) -> None:
         ctx = RunContext(deps=None, model=TestModel(), usage=RunUsage())
 
         tools = asyncio.run(ObjectStorageToolset(f"file://{storage}").get_tools(ctx))
 
         assert list(tools) == ["list_files", "get_file_info", "read_file"]
 
-    def test_the_id_names_the_connection(self, storage):
+    def test_the_id_names_the_connection(self, storage) -> None:
         assert (
             ObjectStorageToolset(f"file://{storage}", conn_id="reports_s3").id == "object-storage-reports_s3"
         )
 
-    def test_a_prefix_renames_the_tools(self, storage):
+    def test_a_prefix_renames_the_tools(self, storage) -> None:
         ctx = RunContext(deps=None, model=TestModel(), usage=RunUsage())
 
         tools = asyncio.run(ObjectStorageToolset(f"file://{storage}", tool_prefix="reports").get_tools(ctx))
@@ -112,14 +112,14 @@ class TestTools:
         )
         assert listing["path"] == "/"
 
-    def test_unprefixed_name_is_unknown_when_a_prefix_is_set(self, storage):
+    def test_unprefixed_name_is_unknown_when_a_prefix_is_set(self, storage) -> None:
         toolset = ObjectStorageToolset(f"file://{storage}", tool_prefix="reports")
         ctx = RunContext(deps=None, model=TestModel(), usage=RunUsage())
 
         with pytest.raises(ValueError, match="Unknown tool: 'list_files'"):
             asyncio.run(toolset.call_tool("list_files", {}, ctx, MagicMock(spec=ToolsetTool)))
 
-    def test_hint_points_to_tool_prefix(self, storage):
+    def test_hint_points_to_tool_prefix(self, storage) -> None:
         assert "tool_prefix" in ObjectStorageToolset(f"file://{storage}").tool_name_conflict_hint
 
     @pytest.mark.parametrize(
@@ -130,13 +130,13 @@ class TestTools:
             ({"tool_prefix": "my-files"}, "tool_prefix"),
         ],
     )
-    def test_rejects_an_invalid_setting(self, kwargs, match):
+    def test_rejects_an_invalid_setting(self, kwargs, match) -> None:
         with pytest.raises(ValueError, match=match):
             ObjectStorageToolset("file:///tmp", **kwargs)
 
 
 class TestListFiles:
-    def test_lists_one_directory_with_sizes(self, storage):
+    def test_lists_one_directory_with_sizes(self, storage) -> None:
         listing = json.loads(_call(ObjectStorageToolset(f"file://{storage}"), "list_files", {}))
 
         names = [entry["name"] for entry in listing["entries"]]
@@ -144,14 +144,14 @@ class TestListFiles:
         assert "2026/" in names
         assert {"name": "orders.csv", "size_bytes": 19} in listing["entries"]
 
-    def test_lists_a_subdirectory(self, storage):
+    def test_lists_a_subdirectory(self, storage) -> None:
         listing = json.loads(
             _call(ObjectStorageToolset(f"file://{storage}"), "list_files", {"path": "2026/09"})
         )
 
         assert listing["entries"] == [{"name": "summary.md", "size_bytes": 28}]
 
-    def test_pages_through_a_directory_larger_than_max_files(self, storage):
+    def test_pages_through_a_directory_larger_than_max_files(self, storage) -> None:
         toolset = ObjectStorageToolset(f"file://{storage}", max_files=2)
 
         first = json.loads(_call(toolset, "list_files", {}))
@@ -161,12 +161,12 @@ class TestListFiles:
         assert first["note"].endswith("list again with offset=2 for more.")
         assert {e["name"] for e in first["entries"]}.isdisjoint(e["name"] for e in second["entries"])
 
-    def test_leaves_out_a_symlink_that_leads_out_of_the_root(self, storage):
+    def test_leaves_out_a_symlink_that_leads_out_of_the_root(self, storage) -> None:
         listing = json.loads(_call(ObjectStorageToolset(f"file://{storage}"), "list_files", {}))
 
         assert "link" not in {entry["name"] for entry in listing["entries"]}
 
-    def test_lists_a_child_with_the_same_name_as_its_directory(self, storage):
+    def test_lists_a_child_with_the_same_name_as_its_directory(self, storage) -> None:
         (storage / "data").mkdir()
         (storage / "data" / "data").write_text("x")
 
@@ -174,7 +174,7 @@ class TestListFiles:
 
         assert listing["entries"] == [{"name": "data", "size_bytes": 1}]
 
-    def test_refuses_a_file_as_a_directory(self, storage):
+    def test_refuses_a_file_as_a_directory(self, storage) -> None:
         with pytest.raises(ToolFailed, match="is not a directory"):
             _call(ObjectStorageToolset(f"file://{storage}"), "list_files", {"path": "orders.csv"})
 
@@ -190,17 +190,17 @@ class TestPathsStayUnderTheRoot:
             ("link", "resolves outside the storage root"),
         ],
     )
-    def test_refuses_a_path_outside_the_root(self, storage, path, match):
+    def test_refuses_a_path_outside_the_root(self, storage, path, match) -> None:
         with pytest.raises(ToolFailed, match=match):
             _call(ObjectStorageToolset(f"file://{storage}"), "read_file", {"path": path})
 
     @pytest.mark.parametrize("tool", ["read_file", "get_file_info"])
-    def test_a_root_written_without_a_scheme_is_checked_for_symlinks_too(self, storage, tool):
+    def test_a_root_written_without_a_scheme_is_checked_for_symlinks_too(self, storage, tool) -> None:
         """A plain path is still on the worker's disk, where the symlink leads anywhere."""
         with pytest.raises(ToolFailed, match="resolves outside the storage root"):
             _call(ObjectStorageToolset(str(storage)), tool, {"path": "link"})
 
-    def test_a_sibling_whose_name_starts_with_the_root_is_outside_it(self, storage):
+    def test_a_sibling_whose_name_starts_with_the_root_is_outside_it(self, storage) -> None:
         (storage.parent / "reports-private").mkdir()
         (storage.parent / "reports-private" / "k.txt").write_text("x")
         (storage / "near").symlink_to(storage.parent / "reports-private" / "k.txt")
@@ -212,7 +212,7 @@ class TestPathsStayUnderTheRoot:
 class TestPathsStayUnderAnObjectStoreRoot:
     """An object store has no directories to climb out of: a key is only ever a string."""
 
-    def test_dot_dot_is_refused(self, object_store):
+    def test_dot_dot_is_refused(self, object_store) -> None:
         with pytest.raises(ToolFailed, match="leaves the storage root"):
             _call(object_store, "read_file", {"path": "../secret.txt"})
 
@@ -220,33 +220,33 @@ class TestPathsStayUnderAnObjectStoreRoot:
         "path",
         ["%2e%2e/secret.txt", "a/%2e%2e/%2e%2e/secret.txt", "..\\secret.txt", "a\\..\\..\\secret.txt"],
     )
-    def test_encoded_dots_and_backslashes_do_not_climb_out(self, object_store, path):
+    def test_encoded_dots_and_backslashes_do_not_climb_out(self, object_store, path) -> None:
         """Neither is decoded or treated as a separator, so the key sits under the root and is missing."""
         with pytest.raises(ToolFailed, match="is not a file"):
             _call(object_store, "read_file", {"path": path})
 
-    def test_a_key_that_looks_encoded_is_read_under_the_root(self, object_store):
+    def test_a_key_that_looks_encoded_is_read_under_the_root(self, object_store) -> None:
         assert _call(object_store, "read_file", {"path": "..%2Fsecret.txt"}) == "a key inside the root"
 
 
 class TestReadFile:
-    def test_reads_a_text_file(self, storage):
+    def test_reads_a_text_file(self, storage) -> None:
         result = _call(ObjectStorageToolset(f"file://{storage}"), "read_file", {"path": "2026/09/summary.md"})
 
         assert result == "# September\n\nRevenue up 4%."
 
-    def test_reads_a_file_with_an_extension_file_analysis_does_not_know(self, storage):
+    def test_reads_a_file_with_an_extension_file_analysis_does_not_know(self, storage) -> None:
         assert (
             _call(ObjectStorageToolset(f"file://{storage}"), "read_file", {"path": "config.yaml"})
             == "retries: 3"
         )
 
-    def test_decompresses_a_compressed_text_file(self, storage):
+    def test_decompresses_a_compressed_text_file(self, storage) -> None:
         result = _call(ObjectStorageToolset(f"file://{storage}"), "read_file", {"path": "notes.txt.gz"})
 
         assert result == "compressed notes"
 
-    def test_decompresses_text_with_an_extension_file_analysis_does_not_know(self, storage):
+    def test_decompresses_text_with_an_extension_file_analysis_does_not_know(self, storage) -> None:
         (storage / "schema.sql.gz").write_bytes(gzip.compress(b"CREATE TABLE t (id INT);\n"))
 
         result = _call(ObjectStorageToolset(f"file://{storage}"), "read_file", {"path": "schema.sql.gz"})
@@ -254,7 +254,7 @@ class TestReadFile:
         assert result == "CREATE TABLE t (id INT);"
 
     @pytest.mark.parametrize("path", ["broken.txt.gz", "broken.txt.bz2", "broken.txt.xz"])
-    def test_a_corrupt_file_is_refused_instead_of_failing_the_run(self, storage, path):
+    def test_a_corrupt_file_is_refused_instead_of_failing_the_run(self, storage, path) -> None:
         (storage / path).write_bytes(b"not compressed at all")
 
         with pytest.raises(ToolFailed, match="cannot be read"):
@@ -277,7 +277,7 @@ class TestReadFile:
         with pytest.raises(ToolFailed, match=f"cannot be read: {error}"):
             _call(ObjectStorageToolset(f"file://{storage}"), "read_file", {"path": path})
 
-    def test_reads_the_schema_and_first_rows_of_a_parquet_file(self, storage):
+    def test_reads_the_schema_and_first_rows_of_a_parquet_file(self, storage) -> None:
         pq = pytest.importorskip("pyarrow.parquet")
         pa = pytest.importorskip("pyarrow")
         pq.write_table(
@@ -320,7 +320,7 @@ class TestReadFile:
         assert f'"id": {shown - 1}' in result
         assert f'"id": {shown}' not in result
 
-    def test_samples_an_avro_file_whose_schema_is_not_a_record(self, storage):
+    def test_samples_an_avro_file_whose_schema_is_not_a_record(self, storage) -> None:
         fastavro = pytest.importorskip("fastavro")
         with (storage / "totals.avro").open("wb") as out:
             fastavro.writer(out, "long", [10, 20, 30])
@@ -330,7 +330,7 @@ class TestReadFile:
         assert result.startswith("Rows: 3. The schema and the first 3 rows follow")
         assert result.endswith("Sample rows:\n[\n  10,\n  20,\n  30\n]")
 
-    def test_a_corrupt_avro_block_past_the_sample_is_refused(self, storage):
+    def test_a_corrupt_avro_block_past_the_sample_is_refused(self, storage) -> None:
         """Counting reaches every block, and a deflate block that does not inflate raises zlib.error."""
         fastavro = pytest.importorskip("fastavro")
         schema = {"type": "record", "name": "order", "fields": [{"name": "note", "type": "string"}]}
@@ -346,7 +346,7 @@ class TestReadFile:
         with pytest.raises(ToolFailed, match="cannot be read"):
             _call(ObjectStorageToolset(f"file://{storage}"), "read_file", {"path": "broken.avro"})
 
-    def test_reads_a_window_and_says_where_to_continue(self, storage):
+    def test_reads_a_window_and_says_where_to_continue(self, storage) -> None:
         result = _call(
             ObjectStorageToolset(f"file://{storage}"),
             "read_file",
@@ -364,11 +364,11 @@ class TestReadFile:
             ("2026", "not a file"),
         ],
     )
-    def test_refuses_what_it_cannot_read_as_text(self, storage, path, match):
+    def test_refuses_what_it_cannot_read_as_text(self, storage, path, match) -> None:
         with pytest.raises(ToolFailed, match=match):
             _call(ObjectStorageToolset(f"file://{storage}"), "read_file", {"path": path})
 
-    def test_refuses_a_file_over_the_read_limit(self, storage):
+    def test_refuses_a_file_over_the_read_limit(self, storage) -> None:
         with pytest.raises(ToolFailed, match="larger than the 8B"):
             _call(
                 ObjectStorageToolset(f"file://{storage}", max_read_bytes=8),
@@ -377,7 +377,7 @@ class TestReadFile:
             )
 
     @pytest.mark.enable_redact
-    def test_a_secret_spanning_lines_is_masked_before_a_window_is_cut(self, storage, register_secret):
+    def test_a_secret_spanning_lines_is_masked_before_a_window_is_cut(self, storage, register_secret) -> None:
         secret = register_secret("pem-part-one-91c3\npem-part-two-91c3")
         (storage / "key.pem").write_text(f"header\n{secret}\nfooter\n")
 
@@ -391,7 +391,7 @@ class TestReadFile:
 
 
 class TestGetFileInfo:
-    def test_describes_a_file(self, storage):
+    def test_describes_a_file(self, storage) -> None:
         info = json.loads(
             _call(ObjectStorageToolset(f"file://{storage}"), "get_file_info", {"path": "orders.csv"})
         )
@@ -399,25 +399,25 @@ class TestGetFileInfo:
         assert info["type"] == "file"
         assert info["size_bytes"] == 19
 
-    def test_a_missing_path_is_refused(self, storage):
+    def test_a_missing_path_is_refused(self, storage) -> None:
         with pytest.raises(ToolFailed, match="does not exist"):
             _call(ObjectStorageToolset(f"file://{storage}"), "get_file_info", {"path": "missing.txt"})
 
-    def test_the_modification_time_is_iso_8601(self, storage):
+    def test_the_modification_time_is_iso_8601(self, storage) -> None:
         info = json.loads(
             _call(ObjectStorageToolset(f"file://{storage}"), "get_file_info", {"path": "orders.csv"})
         )
 
         assert info["modified"].endswith("+00:00")
 
-    def test_describes_a_directory(self, storage):
+    def test_describes_a_directory(self, storage) -> None:
         info = json.loads(_call(ObjectStorageToolset(f"file://{storage}"), "get_file_info", {"path": "2026"}))
 
         assert info == {"path": "2026", "type": "directory"}
 
 
 class TestOtherFrameworks:
-    def test_a_refusal_reaches_a_native_agent_as_an_error_result(self, storage):
+    def test_a_refusal_reaches_a_native_agent_as_an_error_result(self, storage) -> None:
         tools = {tool.name: tool for tool in ObjectStorageToolset(f"file://{storage}").airflow_tools()}
 
         result = asyncio.run(tools["read_file"].call({"path": "../secrets/key.txt"}))
@@ -426,7 +426,7 @@ class TestOtherFrameworks:
         assert "leaves the storage root" in result.content
 
 
-def test_a_file_the_connection_may_not_read_is_refused_not_fatal(storage):
+def test_a_file_the_connection_may_not_read_is_refused_not_fatal(storage) -> None:
     with patch("airflow.providers.common.ai.toolsets.object_storage.read_bytes", autospec=True) as read:
         read.side_effect = PermissionError("AccessDenied")
         with pytest.raises(ToolFailed, match="cannot be read: PermissionError"):

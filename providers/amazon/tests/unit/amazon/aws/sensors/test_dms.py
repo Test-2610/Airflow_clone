@@ -39,7 +39,7 @@ class TestDmsTaskCompletedSensor:
             "replication_task_arn": "task_arn",
         }
 
-    def test_init(self):
+    def test_init(self) -> None:
         self.default_op_kwargs.pop("aws_conn_id", None)
 
         sensor = DmsTaskCompletedSensor(
@@ -65,12 +65,12 @@ class TestDmsTaskCompletedSensor:
         assert sensor.hook._config is None
 
     @pytest.mark.parametrize("status", ["stopped"])
-    def test_poke_completed(self, mocked_get_task_description, status):
+    def test_poke_completed(self, mocked_get_task_description, status) -> None:
         mocked_get_task_description.return_value = {"Status": status}
         assert DmsTaskCompletedSensor(**self.default_op_kwargs).poke({})
 
     @pytest.mark.parametrize("status", ["running", "starting"])
-    def test_poke_not_completed(self, mocked_get_task_description, status):
+    def test_poke_not_completed(self, mocked_get_task_description, status) -> None:
         mocked_get_task_description.return_value = {"Status": status}
         assert not DmsTaskCompletedSensor(**self.default_op_kwargs).poke({})
 
@@ -87,13 +87,13 @@ class TestDmsTaskCompletedSensor:
             "testing",
         ],
     )
-    def test_poke_terminated_status(self, mocked_get_task_description, status):
+    def test_poke_terminated_status(self, mocked_get_task_description, status) -> None:
         mocked_get_task_description.return_value = {"Status": status}
         with pytest.raises(AirflowException) as ctx:
             DmsTaskCompletedSensor(**self.default_op_kwargs).poke({})
         assert str(ctx.value) == f"Unexpected status: {status}"
 
-    def test_poke_terminated_status_includes_reason(self, mocked_get_task_description):
+    def test_poke_terminated_status_includes_reason(self, mocked_get_task_description) -> None:
         mocked_get_task_description.return_value = {
             "Status": "failed",
             "StopReason": "Stop Reason FATAL_ERROR",
@@ -106,7 +106,7 @@ class TestDmsTaskCompletedSensor:
             == "Unexpected status: failed (StopReason: Stop Reason FATAL_ERROR, LastFailureMessage: Last Error)"
         )
 
-    def test_poke_none_status(self, mocked_get_task_description):
+    def test_poke_none_status(self, mocked_get_task_description) -> None:
         mocked_get_task_description.return_value = None
         with pytest.raises(AirflowException, match="task with ARN .* not found"):
             DmsTaskCompletedSensor(**self.default_op_kwargs).poke({})

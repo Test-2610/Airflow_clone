@@ -40,14 +40,14 @@ class GoogleSampleOperator(GoogleCloudBaseOperator):
 
 
 class TestGoogleCloudBaseOperator:
-    def test_handles_deepcopy_with_method_default(self):
+    def test_handles_deepcopy_with_method_default(self) -> None:
         op = GoogleSampleOperator(task_id=TASK_ID)
         copied_op = copy.deepcopy(op)
 
         assert copied_op.retry == DEFAULT
         assert copied_op.config is None
 
-    def test_handles_deepcopy_with_non_default_retry(self):
+    def test_handles_deepcopy_with_non_default_retry(self) -> None:
         op = GoogleSampleOperator(task_id=TASK_ID, retry=Retry(deadline=30), config={"config": "value"})
         copied_op = copy.deepcopy(op)
 

@@ -40,7 +40,7 @@ class TestPatchConnectionTest:
         yield
         clear_db_connection_tests()
 
-    def test_patch_updates_result(self, client, session):
+    def test_patch_updates_result(self, client, session) -> None:
         """PATCH sets the state and result fields."""
         ct = ConnectionTestRequest(connection_id="test_conn", conn_type="postgres")
         ct.state = ConnectionTestState.RUNNING
@@ -61,7 +61,7 @@ class TestPatchConnectionTest:
         assert ct.state == "success"
         assert ct.result_message == "Connection successfully tested"
 
-    def test_patch_returns_404_for_nonexistent(self, client):
+    def test_patch_returns_404_for_nonexistent(self, client) -> None:
         """PATCH with unknown id returns 404."""
         response = client.patch(
             "/execution/connection-tests/00000000-0000-0000-0000-000000000000",
@@ -69,7 +69,7 @@ class TestPatchConnectionTest:
         )
         assert response.status_code == 404
 
-    def test_patch_returns_422_for_invalid_uuid(self, client):
+    def test_patch_returns_422_for_invalid_uuid(self, client) -> None:
         """PATCH with invalid uuid returns 422."""
         response = client.patch(
             "/execution/connection-tests/not-a-uuid",
@@ -77,7 +77,7 @@ class TestPatchConnectionTest:
         )
         assert response.status_code == 422
 
-    def test_patch_returns_409_for_terminal_state(self, client, session):
+    def test_patch_returns_409_for_terminal_state(self, client, session) -> None:
         """PATCH on a test already in terminal state returns 409."""
         ct = ConnectionTestRequest(connection_id="test_conn", conn_type="postgres")
         ct.state = ConnectionTestState.SUCCESS
@@ -105,7 +105,7 @@ class TestPatchConnectionTestCommitOnSuccess:
         clear_db_connection_tests()
         clear_db_teams()
 
-    def test_success_with_commit_creates_connection(self, client, session):
+    def test_success_with_commit_creates_connection(self, client, session) -> None:
         """PATCH with state=success and commit_on_success creates a new connection."""
         ct = ConnectionTestRequest(
             connection_id="new_conn",
@@ -130,7 +130,7 @@ class TestPatchConnectionTestCommitOnSuccess:
         assert conn.conn_type == "postgres"
         assert conn.host == "db.example.com"
 
-    def test_success_with_commit_updates_existing(self, client, session):
+    def test_success_with_commit_updates_existing(self, client, session) -> None:
         """PATCH with state=success and commit_on_success updates an existing connection."""
         conn = Connection(conn_id="existing_conn", conn_type="http", host="old-host.example.com")
         session.add(conn)
@@ -159,7 +159,7 @@ class TestPatchConnectionTestCommitOnSuccess:
         assert conn.conn_type == "postgres"
         assert conn.host == "new-host.example.com"
 
-    def test_success_after_team_transfer_does_not_update_existing(self, client, session):
+    def test_success_after_team_transfer_does_not_update_existing(self, client, session) -> None:
         session.add_all([Team(name="team_a"), Team(name="team_b")])
         session.flush()
         conn = Connection(
@@ -204,7 +204,7 @@ class TestPatchConnectionTestCommitOnSuccess:
         assert result.state == ConnectionTestState.FAILED
         assert "were not saved" in result.result_message
 
-    def test_success_with_create_only_commit_does_not_overwrite_existing(self, client, session):
+    def test_success_with_create_only_commit_does_not_overwrite_existing(self, client, session) -> None:
         """A create-only commit does not overwrite a connection created after the test was enqueued."""
         ct = ConnectionTestRequest(
             connection_id="raced_conn",
@@ -236,7 +236,7 @@ class TestPatchConnectionTestCommitOnSuccess:
         assert ct.state == ConnectionTestState.FAILED
         assert "were not saved" in ct.result_message
 
-    def test_success_without_commit_does_not_create(self, client, session):
+    def test_success_without_commit_does_not_create(self, client, session) -> None:
         """PATCH with state=success but commit_on_success=False does not create a connection."""
         ct = ConnectionTestRequest(
             connection_id="no_commit_conn",
@@ -257,7 +257,7 @@ class TestPatchConnectionTestCommitOnSuccess:
         conn = session.scalar(select(Connection).filter_by(conn_id="no_commit_conn"))
         assert conn is None
 
-    def test_failed_with_commit_does_not_create(self, client, session):
+    def test_failed_with_commit_does_not_create(self, client, session) -> None:
         """PATCH with state=failed and commit_on_success=True does NOT create a connection."""
         ct = ConnectionTestRequest(
             connection_id="fail_conn",
@@ -288,7 +288,7 @@ class TestGetConnectionTestConnection:
         yield
         clear_db_connection_tests()
 
-    def test_get_connection_returns_data(self, client, session):
+    def test_get_connection_returns_data(self, client, session) -> None:
         """GET returns decrypted connection data from the test request."""
         ct = ConnectionTestRequest(
             connection_id="test_conn",
@@ -316,7 +316,7 @@ class TestGetConnectionTestConnection:
         assert data["port"] == 5432
         assert data["extra"] == '{"key": "value"}'
 
-    def test_get_connection_returns_404_for_nonexistent(self, client):
+    def test_get_connection_returns_404_for_nonexistent(self, client) -> None:
         """GET with unknown id returns 404."""
         response = client.get("/execution/connection-tests/00000000-0000-0000-0000-000000000000/connection")
         assert response.status_code == 404
@@ -329,7 +329,7 @@ def _use_real_jwt_bearer(exec_app):
 
 
 @pytest.mark.usefixtures("_use_real_jwt_bearer")
-def test_id_matches_sub_claim(client, session):
+def test_id_matches_sub_claim(client, session) -> None:
     """Test that scope validation (ct:self) is enforced at the router level."""
     clear_db_connection_tests()
     ct = ConnectionTestRequest(connection_id="x", conn_type="postgres")
@@ -360,7 +360,7 @@ def test_id_matches_sub_claim(client, session):
 
 
 @pytest.mark.usefixtures("_use_real_jwt_bearer")
-def test_get_and_patch_accept_workload_token(client, session):
+def test_get_and_patch_accept_workload_token(client, session) -> None:
     """Both endpoints accept the workload-scope JWT the supervisor arrives with."""
     clear_db_connection_tests()
     ct = ConnectionTestRequest(connection_id="x_workload", conn_type="postgres")
@@ -389,7 +389,7 @@ def test_get_and_patch_accept_workload_token(client, session):
 
 
 @pytest.mark.usefixtures("_use_real_jwt_bearer")
-def test_execution_scope_token_rejected(client, session):
+def test_execution_scope_token_rejected(client, session) -> None:
     """Endpoints reject execution-scope JWTs; only workload-scope is accepted."""
     clear_db_connection_tests()
     ct = ConnectionTestRequest(connection_id="x_execution", conn_type="postgres")

@@ -144,7 +144,7 @@ class _Doubled(BaseModel):
 class TestDeferForApproval:
     @patch(HITL_TRIGGER_PATH, autospec=True)
     @patch(UPSERT_HITL_PATH)
-    def test_defers_with_string_output(self, mock_upsert, mock_trigger_cls, approval_op, context):
+    def test_defers_with_string_output(self, mock_upsert, mock_trigger_cls, approval_op, context) -> None:
         ti_id = context["task_instance"].id
 
         approval_op.defer_for_approval(context, "some LLM output")
@@ -164,7 +164,7 @@ class TestDeferForApproval:
 
     @patch(HITL_TRIGGER_PATH, autospec=True)
     @patch(UPSERT_HITL_PATH)
-    def test_defers_with_pydantic_output(self, mock_upsert, mock_trigger_cls, approval_op, context):
+    def test_defers_with_pydantic_output(self, mock_upsert, mock_trigger_cls, approval_op, context) -> None:
         class Answer(BaseModel):
             text: str
             confidence: float
@@ -254,7 +254,7 @@ class TestDeferForApproval:
 
     @patch(HITL_TRIGGER_PATH, autospec=True)
     @patch(UPSERT_HITL_PATH)
-    def test_notifiers_fire_once_the_review_is_open(self, mock_upsert, mock_trigger_cls, context):
+    def test_notifiers_fire_once_the_review_is_open(self, mock_upsert, mock_trigger_cls, context) -> None:
         notifier = MagicMock(spec=BaseNotifier)
         order = MagicMock()
         order.attach_mock(mock_upsert, "open_review")
@@ -314,7 +314,7 @@ class TestDeferForApproval:
 
     @patch(HITL_TRIGGER_PATH, autospec=True)
     @patch(UPSERT_HITL_PATH)
-    def test_assigned_users_are_forwarded(self, mock_upsert, mock_trigger_cls, context):
+    def test_assigned_users_are_forwarded(self, mock_upsert, mock_trigger_cls, context) -> None:
         users = [{"id": "u1", "name": "alice"}]
         op = FakeOperator(approval_assigned_users=users)
 
@@ -342,7 +342,7 @@ class TestDeferForApproval:
 
     @patch(HITL_TRIGGER_PATH, autospec=True)
     @patch(UPSERT_HITL_PATH)
-    def test_no_modifications_params_empty(self, mock_upsert, mock_trigger_cls, approval_op, context):
+    def test_no_modifications_params_empty(self, mock_upsert, mock_trigger_cls, approval_op, context) -> None:
         approval_op.defer_for_approval(context, "output")
 
         call_kwargs = mock_upsert.call_args[1]
@@ -350,7 +350,7 @@ class TestDeferForApproval:
 
     @patch(HITL_TRIGGER_PATH, autospec=True)
     @patch(UPSERT_HITL_PATH)
-    def test_body_renders_a_sequence_prompt(self, mock_upsert, mock_trigger_cls, context):
+    def test_body_renders_a_sequence_prompt(self, mock_upsert, mock_trigger_cls, context) -> None:
         op = FakeOperator(prompt=["Describe this:", BinaryContent(data=b"\x89PNG", media_type="image/png")])
 
         op.defer_for_approval(context, "output")
@@ -360,7 +360,7 @@ class TestDeferForApproval:
             == "```\nPrompt: Describe this:\n[image/png, 4 bytes]\n\noutput\n```"
         )
 
-    def test_calls_validate_approval_prompt_override(self, context):
+    def test_calls_validate_approval_prompt_override(self, context) -> None:
         class StrictOperator(FakeOperator):
             def validate_approval_prompt(self):
                 raise TypeError("custom prompt check")
@@ -371,7 +371,7 @@ class TestDeferForApproval:
     @patch(UTCNOW_PATH)
     @patch(HITL_TRIGGER_PATH, autospec=True)
     @patch(UPSERT_HITL_PATH)
-    def test_timeout_sets_timeout_datetime(self, mock_upsert, mock_trigger_cls, mock_utcnow, context):
+    def test_timeout_sets_timeout_datetime(self, mock_upsert, mock_trigger_cls, mock_utcnow, context) -> None:
         from datetime import datetime
 
         fake_now = datetime(2025, 1, 1, 12, 0, 0)
@@ -420,7 +420,7 @@ class TestDeferForApproval:
 
     @patch(HITL_TRIGGER_PATH, autospec=True)
     @patch(UPSERT_HITL_PATH)
-    def test_no_timeout_passes_none(self, mock_upsert, mock_trigger_cls, approval_op, context):
+    def test_no_timeout_passes_none(self, mock_upsert, mock_trigger_cls, approval_op, context) -> None:
         approval_op.defer_for_approval(context, "output")
 
         trigger_call_kwargs = mock_trigger_cls.call_args[1]
@@ -429,7 +429,7 @@ class TestDeferForApproval:
 
     @patch(HITL_TRIGGER_PATH, autospec=True)
     @patch(UPSERT_HITL_PATH)
-    def test_custom_subject_and_body(self, mock_upsert, mock_trigger_cls, approval_op, context):
+    def test_custom_subject_and_body(self, mock_upsert, mock_trigger_cls, approval_op, context) -> None:
         approval_op.defer_for_approval(context, "output", subject="Custom Subject", body="Custom **body**")
 
         call_kwargs = mock_upsert.call_args[1]
@@ -438,7 +438,7 @@ class TestDeferForApproval:
 
     @patch(HITL_TRIGGER_PATH, autospec=True)
     @patch(UPSERT_HITL_PATH)
-    def test_default_subject_includes_task_id(self, mock_upsert, mock_trigger_cls, context):
+    def test_default_subject_includes_task_id(self, mock_upsert, mock_trigger_cls, context) -> None:
         op = FakeOperator(task_id="my_fancy_task")
 
         op.defer_for_approval(context, "output")
@@ -448,7 +448,7 @@ class TestDeferForApproval:
 
     @patch(HITL_TRIGGER_PATH, autospec=True)
     @patch(UPSERT_HITL_PATH)
-    def test_default_body_includes_prompt_and_output(self, mock_upsert, mock_trigger_cls, context):
+    def test_default_body_includes_prompt_and_output(self, mock_upsert, mock_trigger_cls, context) -> None:
         op = FakeOperator(prompt="Tell me about Paris")
 
         op.defer_for_approval(context, "Paris is the capital of France.")
@@ -457,32 +457,32 @@ class TestDeferForApproval:
         assert "Tell me about Paris" in call_kwargs["body"]
         assert "Paris is the capital of France." in call_kwargs["body"]
 
-    def test_approved_returns_generated_output(self, approval_op):
+    def test_approved_returns_generated_output(self, approval_op) -> None:
         event = {"chosen_options": ["Approve"], "responded_by_user": {"id": "u1", "name": "admin"}}
 
         result = approval_op.execute_complete({}, generated_output="hello world", event=event)
 
         assert result == "hello world"
 
-    def test_rejected_raises_rejection_exception(self, approval_op):
+    def test_rejected_raises_rejection_exception(self, approval_op) -> None:
         event = {"chosen_options": ["Reject"], "responded_by_user": {"id": "u1", "name": "admin"}}
 
         with pytest.raises(HITLRejectException, match="Output was rejected by the reviewer admin."):
             approval_op.execute_complete({}, generated_output="output", event=event)
 
-    def test_empty_chosen_options_raises_rejection(self, approval_op):
+    def test_empty_chosen_options_raises_rejection(self, approval_op) -> None:
         event = {"chosen_options": [], "responded_by_user": {"id": "u1", "name": "admin"}}
 
         with pytest.raises(HITLRejectException, match="Output was rejected by the reviewer admin."):
             approval_op.execute_complete({}, generated_output="output", event=event)
 
-    def test_error_in_event_raises_approval_failed(self, approval_op):
+    def test_error_in_event_raises_approval_failed(self, approval_op) -> None:
         event = {"error": "something went wrong", "error_type": "unknown"}
 
         with pytest.raises(HITLTriggerEventError, match="something went wrong"):
             approval_op.execute_complete({}, generated_output="output", event=event)
 
-    def test_timeout_error_raises_hitl_timeout(self, approval_op):
+    def test_timeout_error_raises_hitl_timeout(self, approval_op) -> None:
         from airflow.providers.standard.exceptions import HITLTimeoutError
 
         event = {"error": "timed out waiting", "error_type": "timeout"}
@@ -490,7 +490,7 @@ class TestDeferForApproval:
         with pytest.raises(HITLTimeoutError, match="timed out waiting"):
             approval_op.execute_complete({}, generated_output="output", event=event)
 
-    def test_approved_with_modified_output(self, approval_op_with_modifications):
+    def test_approved_with_modified_output(self, approval_op_with_modifications) -> None:
         event = {
             "chosen_options": ["Approve"],
             "responded_by_user": {"id": "u1", "name": "editor"},
@@ -503,7 +503,7 @@ class TestDeferForApproval:
 
         assert result == "modified output"
 
-    def test_approved_with_non_string_modified_output_raises(self, approval_op_with_modifications):
+    def test_approved_with_non_string_modified_output_raises(self, approval_op_with_modifications) -> None:
         # On the awaiting_input path nothing upstream schema-validates params_input
         # (HITLTrigger did on the legacy path), so execute_complete must enforce the
         # string contract instead of returning another type as the task's output.
@@ -600,7 +600,7 @@ class TestDeferForApproval:
 
         assert result == expected
 
-    def test_approved_with_list_modified_output_is_serialized(self, approval_op_with_modifications):
+    def test_approved_with_list_modified_output_is_serialized(self, approval_op_with_modifications) -> None:
         event = {
             "chosen_options": ["Approve"],
             "responded_by_user": {"id": "u1", "name": "editor"},
@@ -626,7 +626,7 @@ class TestDeferForApproval:
 
         assert result == '["task_a"]'
 
-    def test_approved_with_non_string_list_items_raises(self, approval_op_with_modifications):
+    def test_approved_with_non_string_list_items_raises(self, approval_op_with_modifications) -> None:
         event = {
             "chosen_options": ["Approve"],
             "responded_by_user": {"id": "u1", "name": "editor"},
@@ -636,7 +636,7 @@ class TestDeferForApproval:
         with pytest.raises(HITLTriggerEventError, match="items must be strings, got int"):
             approval_op_with_modifications.execute_complete({}, generated_output='["task_a"]', event=event)
 
-    def test_approved_with_cleared_output_raises(self, approval_op_with_modifications):
+    def test_approved_with_cleared_output_raises(self, approval_op_with_modifications) -> None:
         event = {
             "chosen_options": ["Approve"],
             "responded_by_user": {"id": "u1", "name": "editor"},
@@ -646,7 +646,7 @@ class TestDeferForApproval:
         with pytest.raises(HITLTriggerEventError, match="must not be empty"):
             approval_op_with_modifications.execute_complete({}, generated_output='["task_a"]', event=event)
 
-    def test_approved_with_unmodified_output(self, approval_op_with_modifications):
+    def test_approved_with_unmodified_output(self, approval_op_with_modifications) -> None:
         event = {
             "chosen_options": ["Approve"],
             "responded_by_user": {"id": "u1", "name": "editor"},
@@ -659,7 +659,7 @@ class TestDeferForApproval:
 
         assert result == "same output"
 
-    def test_approved_modifications_allowed_but_no_params_input(self, approval_op_with_modifications):
+    def test_approved_modifications_allowed_but_no_params_input(self, approval_op_with_modifications) -> None:
         event = {
             "chosen_options": ["Approve"],
             "responded_by_user": {"id": "u1", "name": "editor"},
@@ -670,7 +670,7 @@ class TestDeferForApproval:
 
         assert result == "original"
 
-    def test_approved_modifications_allowed_empty_output_key(self, approval_op_with_modifications):
+    def test_approved_modifications_allowed_empty_output_key(self, approval_op_with_modifications) -> None:
         event = {
             "chosen_options": ["Approve"],
             "responded_by_user": {"id": "u1", "name": "editor"},
@@ -681,7 +681,7 @@ class TestDeferForApproval:
 
         assert result == "original"
 
-    def test_approved_no_modifications_ignores_params_input(self, approval_op):
+    def test_approved_no_modifications_ignores_params_input(self, approval_op) -> None:
         """When allow_modifications=False, params will be empty so params_input is empty too."""
         event = {
             "chosen_options": ["Approve"],
@@ -693,7 +693,7 @@ class TestDeferForApproval:
 
         assert result == "original"
 
-    def test_approved_no_modifications_rejects_tampered_params_input(self, approval_op):
+    def test_approved_no_modifications_rejects_tampered_params_input(self, approval_op) -> None:
         """When allow_modifications=False, tampered params_input with output must be ignored."""
         event = {
             "chosen_options": ["Approve"],
@@ -705,14 +705,14 @@ class TestDeferForApproval:
 
         assert result == "original"
 
-    def test_event_missing_responded_by_user(self, approval_op):
+    def test_event_missing_responded_by_user(self, approval_op) -> None:
         event = {"chosen_options": ["Approve"]}
 
         result = approval_op.execute_complete({}, generated_output="output", event=event)
 
         assert result == "output"
 
-    def test_timed_out_rejection_names_the_timeout_default(self, approval_op):
+    def test_timed_out_rejection_names_the_timeout_default(self, approval_op) -> None:
         event = {"chosen_options": ["Reject"], "responded_by_user": None, "timedout": True}
 
         with pytest.raises(
@@ -733,12 +733,12 @@ class TestDeferForApproval:
         ids=["reviewer", "timeout_default"],
     )
     @patch("airflow.providers.common.ai.mixins.approval.log", autospec=True)
-    def test_approval_logs_who_approved(self, mock_log, approval_op, event, expected_approver):
+    def test_approval_logs_who_approved(self, mock_log, approval_op, event, expected_approver) -> None:
         approval_op.execute_complete({}, generated_output="output", event=event)
 
         mock_log.info.assert_called_once_with("Output approved by %s.", expected_approver)
 
-    def test_timed_out_approval_ignores_stale_params_input(self, approval_op_with_modifications):
+    def test_timed_out_approval_ignores_stale_params_input(self, approval_op_with_modifications) -> None:
         event = {
             "chosen_options": ["Approve"],
             "params_input": {"output": "stale output"},
@@ -750,7 +750,7 @@ class TestDeferForApproval:
 
         assert result == "output"
 
-    def test_rejection_message_includes_username(self, approval_op):
+    def test_rejection_message_includes_username(self, approval_op) -> None:
         event = {"chosen_options": ["Reject"], "responded_by_user": {"id": "u1", "name": "alice"}}
 
         with pytest.raises(HITLRejectException, match="alice"):
@@ -762,7 +762,7 @@ class TestAwaitInputForApproval:
     """On Airflow 3.3+ the review parks the task in AWAITING_INPUT instead of deferring."""
 
     @patch(UPSERT_HITL_PATH)
-    def test_parks_task_in_awaiting_input(self, mock_upsert, approval_op, context):
+    def test_parks_task_in_awaiting_input(self, mock_upsert, approval_op, context) -> None:
         with pytest.raises(TaskAwaitingInput) as exc_info:
             approval_op.defer_for_approval(context, "some LLM output")
 
@@ -774,7 +774,7 @@ class TestAwaitInputForApproval:
         approval_op.defer.assert_not_called()
 
     @patch(UPSERT_HITL_PATH)
-    def test_notifiers_fire_before_awaiting_input(self, mock_upsert, context):
+    def test_notifiers_fire_before_awaiting_input(self, mock_upsert, context) -> None:
         notifier = MagicMock(spec=BaseNotifier)
         op = FakeOperator(approval_notifiers=[notifier])
 
@@ -784,7 +784,7 @@ class TestAwaitInputForApproval:
         notifier.assert_called_once()
 
     @patch(UPSERT_HITL_PATH)
-    def test_approval_timeout_carried_on_await(self, mock_upsert, context):
+    def test_approval_timeout_carried_on_await(self, mock_upsert, context) -> None:
         timeout = timedelta(hours=2)
         op = FakeOperator(approval_timeout=timeout)
 
@@ -809,7 +809,7 @@ class TestAwaitInputForApproval:
         assert mock_upsert.call_args[1]["defaults"] == expected_defaults
 
     @patch(UPSERT_HITL_PATH)
-    def test_pydantic_output_stringified_on_await(self, mock_upsert, approval_op, context):
+    def test_pydantic_output_stringified_on_await(self, mock_upsert, approval_op, context) -> None:
         class Answer(BaseModel):
             text: str
             confidence: float

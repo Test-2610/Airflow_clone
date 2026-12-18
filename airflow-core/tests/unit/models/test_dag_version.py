@@ -64,7 +64,7 @@ class TestDagVersion:
         clear_db_dag_bundles()
 
     @pytest.mark.need_serialized_dag
-    def test_writing_dag_version(self, dag_maker, session):
+    def test_writing_dag_version(self, dag_maker, session) -> None:
         with dag_maker("test_writing_dag_version") as dag:
             pass
 
@@ -73,7 +73,7 @@ class TestDagVersion:
         assert latest_version.dag_id == dag.dag_id
 
     @pytest.mark.need_serialized_dag
-    def test_get_version_treats_zero_as_a_real_filter(self, dag_maker, session):
+    def test_get_version_treats_zero_as_a_real_filter(self, dag_maker, session) -> None:
         """version_number=0 must filter (and find nothing), not fall through to 'latest'."""
         with dag_maker("zero_guard_dag"):
             EmptyOperator(task_id="task1")
@@ -82,7 +82,7 @@ class TestDagVersion:
         # version_number=None still returns the latest version.
         assert DagVersion.get_version("zero_guard_dag", session=session).version_number == 1
 
-    def test_writing_dag_version_with_changes(self, dag_maker, session):
+    def test_writing_dag_version_with_changes(self, dag_maker, session) -> None:
         """This also tested the get_latest_version method"""
         with dag_maker("test1") as dag:
             EmptyOperator(task_id="task1")
@@ -124,7 +124,7 @@ class TestDagVersion:
         session.commit()
         return bundle_name
 
-    def test_latest_version_uses_version_number_not_created_at(self, session):
+    def test_latest_version_uses_version_number_not_created_at(self, session) -> None:
         """The latest version is the one with the highest version_number, not the latest created_at."""
         dag_id = "test_latest_ordering"
         self._seed_two_versions_with_inverted_created_at(session, dag_id=dag_id)
@@ -132,7 +132,7 @@ class TestDagVersion:
         assert DagVersion.get_latest_version(dag_id, session=session).version_number == 2
         assert DagVersion.get_version(dag_id, session=session).version_number == 2
 
-    def test_write_dag_increments_from_max_version_number(self, session):
+    def test_write_dag_increments_from_max_version_number(self, session) -> None:
         """write_dag must increment from the max version_number, not the latest-created row.
 
         Otherwise, when created_at ordering disagrees with version_number ordering, it would
@@ -149,7 +149,7 @@ class TestDagVersion:
         assert session.scalar(select(func.count()).where(DagVersion.dag_id == dag_id)) == 3
 
     @pytest.mark.need_serialized_dag
-    def test_get_version(self, dag_maker, session):
+    def test_get_version(self, dag_maker, session) -> None:
         """The two dags have the same version name and number but different dag ids"""
         dag1_id = "test1"
         with dag_maker(dag1_id):
@@ -167,7 +167,7 @@ class TestDagVersion:
         assert version.version == f"{dag1_id}-1"
 
     @pytest.mark.need_serialized_dag
-    def test_get_version_eager_loads_dag_code(self, dag_maker, session):
+    def test_get_version_eager_loads_dag_code(self, dag_maker, session) -> None:
         """``load_dag_code`` fetches DagCode in the same query, so accessing it costs no round trip."""
         dag_id = "test_eager_dag_code"
         with dag_maker(dag_id):
@@ -179,7 +179,7 @@ class TestDagVersion:
             assert version.dag_code.source_code is not None
 
     @pytest.mark.need_serialized_dag
-    def test_get_version_lazy_loads_dag_code_by_default(self, dag_maker, session):
+    def test_get_version_lazy_loads_dag_code_by_default(self, dag_maker, session) -> None:
         """Without ``load_dag_code`` the relationship stays lazy and is fetched on first access."""
         dag_id = "test_lazy_dag_code"
         with dag_maker(dag_id):
@@ -191,7 +191,7 @@ class TestDagVersion:
             assert version.dag_code.source_code is not None
 
     @pytest.mark.need_serialized_dag
-    def test_version_property(self, dag_maker):
+    def test_version_property(self, dag_maker) -> None:
         with dag_maker("test1") as dag:
             pass
 
@@ -199,7 +199,7 @@ class TestDagVersion:
         assert latest_version.version == f"{dag.dag_id}-1"
 
     @pytest.mark.db_test
-    def test_write_dag_with_version_data(self, dag_maker, session):
+    def test_write_dag_with_version_data(self, dag_maker, session) -> None:
         """Test that version_data is stored and retrievable."""
         with dag_maker("test_version_data"):
             pass
@@ -219,7 +219,7 @@ class TestDagVersion:
         assert retrieved.bundle_version == "sha256abc"
 
     @pytest.mark.db_test
-    def test_write_dag_without_version_data(self, dag_maker, session):
+    def test_write_dag_without_version_data(self, dag_maker, session) -> None:
         """Test that version_data defaults to None for bundles that don't use it."""
         with dag_maker("test_no_version_data"):
             pass
@@ -295,7 +295,7 @@ class TestResolveVersionData:
             pytest.param(None, None, None, id="unpinned-and-missing"),
         ],
     )
-    def test_resolve_version_data(self, dag_version, bundle_version, expected):
+    def test_resolve_version_data(self, dag_version, bundle_version, expected) -> None:
         from airflow.models.dag_version import _resolve_version_data
 
         assert _resolve_version_data(dag_version, bundle_version) == expected
@@ -373,7 +373,7 @@ class TestDagVersionGetDiff:
         session.execute(delete(DagBundleModel).where(DagBundleModel.name == bundle_name))
         session.commit()
 
-    def test_reports_observed_changes_between_versions(self, dag_id, session):
+    def test_reports_observed_changes_between_versions(self, dag_id, session) -> None:
         result = DagVersion.get_diff(dag_id, 1, 2, session=session)
 
         assert result["mode"] == "observed_state"
@@ -385,19 +385,19 @@ class TestDagVersionGetDiff:
         assert result["values"] == {"status": "unavailable"}
 
     @pytest.mark.parametrize("values_status", ["unavailable", "available"])
-    def test_reports_no_changes_comparing_a_version_with_itself(self, dag_id, session, values_status):
+    def test_reports_no_changes_comparing_a_version_with_itself(self, dag_id, session, values_status) -> None:
         result = DagVersion.get_diff(dag_id, 2, 2, values_status=values_status, session=session)
 
         assert result["mode"] == "observed_state"
         assert result["changes"] == []
         assert result["truncated"] is False
 
-    def test_raises_for_missing_version(self, dag_id, session):
+    def test_raises_for_missing_version(self, dag_id, session) -> None:
         with pytest.raises(DagVersionNotFound, match="version_number: `3`"):
             DagVersion.get_diff(dag_id, 1, 3, session=session)
 
     @pytest.mark.parametrize("version_numbers", [(0, 2), (1, 0)])
-    def test_rejects_non_positive_version_numbers(self, dag_id, session, version_numbers):
+    def test_rejects_non_positive_version_numbers(self, dag_id, session, version_numbers) -> None:
         with pytest.raises(ValueError, match="Dag version numbers must be positive integers"):
             DagVersion.get_diff(dag_id, *version_numbers, session=session)
 
@@ -433,12 +433,12 @@ class TestDagVersionGetDiff:
                 DagVersion.get_diff(dag_id, 1, 2, max_changes=max_changes, session=session)
 
     @mock.patch("airflow.serialization.dag_version_diff.build_serialized_dag_diff", autospec=True)
-    def test_applies_the_default_change_bound_when_unset(self, mock_build_diff, dag_id, session):
+    def test_applies_the_default_change_bound_when_unset(self, mock_build_diff, dag_id, session) -> None:
         DagVersion.get_diff(dag_id, 1, 2, max_changes=None, session=session)
 
         assert mock_build_diff.call_args.kwargs["max_changes"] == DEFAULT_MAX_CHANGES
 
-    def test_marks_values_available_when_allowed(self, dag_id, session):
+    def test_marks_values_available_when_allowed(self, dag_id, session) -> None:
         result = DagVersion.get_diff(dag_id, 1, 2, values_status="available", session=session)
 
         assert result["values"] == {"status": "available"}
@@ -446,7 +446,7 @@ class TestDagVersionGetDiff:
         assert any("after_value" in change for change in result["changes"])
         assert any(change["path"] == "/dag/tasks/task2" for change in result["changes"])
 
-    def test_marks_values_unavailable_when_status_denied(self, dag_id, session):
+    def test_marks_values_unavailable_when_status_denied(self, dag_id, session) -> None:
         result = DagVersion.get_diff(dag_id, 1, 2, values_status="unavailable", session=session)
 
         assert result["mode"] == "observed_state"
@@ -461,7 +461,7 @@ class TestDagVersionGetDiff:
         assert result["values"] == {"status": "unavailable"}
 
     @pytest.mark.parametrize("version_number", [1, 2])
-    def test_compares_json_string_serialized_data(self, dag_id, session, version_number):
+    def test_compares_json_string_serialized_data(self, dag_id, session, version_number) -> None:
         expected = DagVersion.get_diff(dag_id, 1, 2, values_status="available", session=session)
         serialized_dag = DagVersion.get_version(dag_id, version_number, session=session).serialized_dag
         session.execute(
@@ -720,6 +720,6 @@ class TestDagVersionGetDiff:
         assert "source" not in result
 
     @pytest.mark.parametrize("invalid_status", ["", "redacted"])
-    def test_rejects_invalid_values_status(self, dag_id, session, invalid_status):
+    def test_rejects_invalid_values_status(self, dag_id, session, invalid_status) -> None:
         with pytest.raises(ValueError, match="values_status must be one of"):
             DagVersion.get_diff(dag_id, 1, 2, values_status=invalid_status, session=session)

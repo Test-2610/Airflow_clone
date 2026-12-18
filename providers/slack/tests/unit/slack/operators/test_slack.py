@@ -56,7 +56,7 @@ class TestSlackAPIOperator:
             ),
         ],
     )
-    def test_hook(self, mock_slack_hook_cls, slack_op_kwargs, hook_extra_kwargs):
+    def test_hook(self, mock_slack_hook_cls, slack_op_kwargs, hook_extra_kwargs) -> None:
         mock_slack_hook = mock_slack_hook_cls.return_value
         op = SlackAPIOperator(
             task_id="test-mask-token",
@@ -137,7 +137,7 @@ class TestSlackAPIPostOperator:
             api_params=test_api_params,
         )
 
-    def test_init_with_valid_params(self):
+    def test_init_with_valid_params(self) -> None:
         slack_api_post_operator = self.__construct_operator(
             SLACK_API_TEST_CONNECTION_ID, self.test_api_params
         )
@@ -153,7 +153,7 @@ class TestSlackAPIPostOperator:
         assert not hasattr(slack_api_post_operator, "token")
 
     @mock.patch("airflow.providers.slack.operators.slack.SlackHook")
-    def test_api_call_params_with_default_args(self, mock_hook):
+    def test_api_call_params_with_default_args(self, mock_hook) -> None:
         slack_api_post_operator = SlackAPIPostOperator(
             task_id="slack",
             username=self.test_username,
@@ -176,7 +176,7 @@ class TestSlackAPIPostOperator:
         assert expected_api_params == slack_api_post_operator.api_params
 
     @mock.patch("airflow.providers.slack.operators.slack.SlackHook")
-    def test_api_call_params_with_thread_ts(self, mock_hook):
+    def test_api_call_params_with_thread_ts(self, mock_hook) -> None:
         """Test that thread_ts is passed to hook.call when provided."""
         op = SlackAPIPostOperator(
             task_id="slack",
@@ -202,7 +202,7 @@ class TestSlackAPIPostOperator:
         )
 
     @mock.patch("airflow.providers.slack.operators.slack.SlackHook")
-    def test_execute_returns_api_response(self, mock_hook):
+    def test_execute_returns_api_response(self, mock_hook) -> None:
         """Test that execute returns Slack API response data for XCom."""
         mock_response = mock.MagicMock()
         mock_response.data = {"ok": True, "ts": "1234567890.123456", "channel": "C1234567890"}
@@ -243,7 +243,7 @@ class TestSlackAPIFileOperator:
             snippet_type=self.test_snippet_type,
         )
 
-    def test_init_with_valid_params(self):
+    def test_init_with_valid_params(self) -> None:
         slack_api_post_operator = self.__construct_operator(
             SLACK_API_TEST_CONNECTION_ID, self.test_api_params
         )
@@ -261,7 +261,7 @@ class TestSlackAPIFileOperator:
     @pytest.mark.parametrize("initial_comment", [None, "foo-bar"])
     @pytest.mark.parametrize("title", [None, "Spam Egg"])
     @pytest.mark.parametrize("snippet_type", [None, "text"])
-    def test_api_call_params_with_content_args(self, initial_comment, title, snippet_type):
+    def test_api_call_params_with_content_args(self, initial_comment, title, snippet_type) -> None:
         op = SlackAPIFileOperator(
             task_id="slack",
             slack_conn_id=SLACK_API_TEST_CONNECTION_ID,
@@ -289,7 +289,7 @@ class TestSlackAPIFileOperator:
     @pytest.mark.parametrize("initial_comment", [None, "foo-bar"])
     @pytest.mark.parametrize("title", [None, "Spam Egg"])
     @pytest.mark.parametrize("snippet_type", [None, "text"])
-    def test_api_call_params_with_file_args(self, initial_comment, title, snippet_type):
+    def test_api_call_params_with_file_args(self, initial_comment, title, snippet_type) -> None:
         op = SlackAPIFileOperator(
             task_id="slack",
             slack_conn_id=SLACK_API_TEST_CONNECTION_ID,
@@ -314,7 +314,7 @@ class TestSlackAPIFileOperator:
                 thread_ts=None,
             )
 
-    def test_api_call_params_with_content_and_display_filename(self):
+    def test_api_call_params_with_content_and_display_filename(self) -> None:
         """Test that content upload uses display_filename as the displayed name."""
         op = SlackAPIFileOperator(
             task_id="slack",
@@ -339,7 +339,7 @@ class TestSlackAPIFileOperator:
                 thread_ts=None,
             )
 
-    def test_api_call_params_with_file_and_display_filename(self):
+    def test_api_call_params_with_file_and_display_filename(self) -> None:
         """Test that file upload uses display_filename as the displayed name."""
         op = SlackAPIFileOperator(
             task_id="slack",
@@ -364,7 +364,7 @@ class TestSlackAPIFileOperator:
                 thread_ts=None,
             )
 
-    def test_api_call_params_with_thread_ts(self):
+    def test_api_call_params_with_thread_ts(self) -> None:
         """Test that thread_ts is passed to send_file_v1_to_v2 when provided."""
         op = SlackAPIFileOperator(
             task_id="slack",
@@ -388,7 +388,7 @@ class TestSlackAPIFileOperator:
                 thread_ts="1234567890.123456",
             )
 
-    def test_execute_returns_api_response(self):
+    def test_execute_returns_api_response(self) -> None:
         """Test that execute returns Slack API response data for XCom."""
         mock_response = [mock.MagicMock()]
         mock_response[0].data = {
@@ -422,7 +422,7 @@ class TestSlackAPIFileOperator:
 
 
 class TestSlackAPIConversationsHistoryOperator:
-    def test_init_with_valid_params(self):
+    def test_init_with_valid_params(self) -> None:
         op = SlackAPIConversationsHistoryOperator(
             task_id="test_history",
             slack_conn_id=SLACK_API_TEST_CONNECTION_ID,
@@ -457,7 +457,7 @@ class TestSlackAPIConversationsHistoryOperator:
         assert op_full.include_all_metadata is True
 
     @mock.patch("airflow.providers.slack.operators.slack.SlackHook")
-    def test_execute_with_defaults(self, mock_hook):
+    def test_execute_with_defaults(self, mock_hook) -> None:
         mock_response = mock.MagicMock()
         mock_response.data = {
             "ok": True,
@@ -485,7 +485,7 @@ class TestSlackAPIConversationsHistoryOperator:
         assert result == mock_response.data
 
     @mock.patch("airflow.providers.slack.operators.slack.SlackHook")
-    def test_execute_with_all_params(self, mock_hook):
+    def test_execute_with_all_params(self, mock_hook) -> None:
         mock_response = mock.MagicMock()
         mock_response.data = {"ok": True, "messages": [], "has_more": False}
         mock_hook.return_value.call.return_value = mock_response

@@ -43,7 +43,7 @@ class TestCliConfigList:
     def teardown_method(self) -> None:
         clear_db_jobs()
 
-    def test_should_report_success_for_one_working_scheduler(self, stdout_capture):
+    def test_should_report_success_for_one_working_scheduler(self, stdout_capture) -> None:
         with create_session() as session:
             self.scheduler_job = Job()
             self.job_runner = SchedulerJobRunner(job=self.scheduler_job)
@@ -56,7 +56,7 @@ class TestCliConfigList:
             jobs_command.check(self.parser.parse_args(["jobs", "check", "--job-type", "SchedulerJob"]))
         assert "Found one alive job." in temp_stdout.getvalue()
 
-    def test_should_report_success_for_one_working_scheduler_with_hostname(self, stdout_capture):
+    def test_should_report_success_for_one_working_scheduler_with_hostname(self, stdout_capture) -> None:
         with create_session() as session:
             self.scheduler_job = Job()
             self.job_runner = SchedulerJobRunner(job=self.scheduler_job)
@@ -74,7 +74,7 @@ class TestCliConfigList:
             )
         assert "Found one alive job." in temp_stdout.getvalue()
 
-    def test_without_job_type_ignores_executor_job_rows_on_the_same_host(self, stdout_capture):
+    def test_without_job_type_ignores_executor_job_rows_on_the_same_host(self, stdout_capture) -> None:
         with create_session() as session:
             self.scheduler_job = Job()
             self.job_runner = SchedulerJobRunner(job=self.scheduler_job)
@@ -99,7 +99,7 @@ class TestCliConfigList:
             )
         assert "Found one alive job." in temp_stdout.getvalue()
 
-    def test_should_report_success_for_ha_schedulers(self, stdout_capture):
+    def test_should_report_success_for_ha_schedulers(self, stdout_capture) -> None:
         scheduler_jobs = []
         job_runners = []
         with create_session() as session:
@@ -120,7 +120,7 @@ class TestCliConfigList:
             )
         assert "Found 3 alive jobs." in temp_stdout.getvalue()
 
-    def test_should_report_success_for_ha_schedulers_with_limit_disabled(self, stdout_capture):
+    def test_should_report_success_for_ha_schedulers_with_limit_disabled(self, stdout_capture) -> None:
         with create_session() as session:
             for _ in range(3):
                 scheduler_job = Job()
@@ -137,7 +137,7 @@ class TestCliConfigList:
             )
         assert "Found 3 alive jobs." in temp_stdout.getvalue()
 
-    def test_should_ignore_not_running_jobs(self):
+    def test_should_ignore_not_running_jobs(self) -> None:
         scheduler_jobs = []
         job_runners = []
         with create_session() as session:
@@ -153,7 +153,7 @@ class TestCliConfigList:
         with pytest.raises(SystemExit, match=r"No alive jobs found."):
             jobs_command.check(self.parser.parse_args(["jobs", "check"]))
 
-    def test_should_raise_exception_for_multiple_scheduler_on_one_host(self):
+    def test_should_raise_exception_for_multiple_scheduler_on_one_host(self) -> None:
         scheduler_jobs = []
         job_runners = []
         with create_session() as session:
@@ -183,7 +183,7 @@ class TestCliConfigList:
                 )
             )
 
-    def test_should_raise_exception_for_allow_multiple_and_limit_1(self):
+    def test_should_raise_exception_for_allow_multiple_and_limit_1(self) -> None:
         with pytest.raises(
             SystemExit,
             match=r"To use option --allow-multiple, you must set the limit to a value greater than 1.",

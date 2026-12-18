@@ -41,18 +41,18 @@ def _conf(*, enabled: bool = False, capture: bool = False) -> MagicMock:
 
 
 class TestGenaiInstrumentationSettings:
-    def test_returns_none_when_export_disabled(self):
+    def test_returns_none_when_export_disabled(self) -> None:
         with patch.object(observability, "conf", _conf(enabled=False)):
             assert observability.genai_instrumentation_settings() is None
 
-    def test_returns_none_when_no_live_provider(self):
+    def test_returns_none_when_no_live_provider(self) -> None:
         with (
             patch.object(observability, "conf", _conf(enabled=True)),
             patch.object(observability, "_live_tracer_provider", return_value=None),
         ):
             assert observability.genai_instrumentation_settings() is None
 
-    def test_returns_settings_when_enabled_with_provider(self):
+    def test_returns_settings_when_enabled_with_provider(self) -> None:
         with (
             patch.object(observability, "conf", _conf(enabled=True, capture=False)),
             patch.object(observability, "_live_tracer_provider", return_value=TracerProvider()),
@@ -67,7 +67,7 @@ class TestGenaiInstrumentationSettings:
         # The provided SDK provider was used to build the tracer.
         assert settings.tracer is not None
 
-    def test_capture_content_opt_in_enables_content(self):
+    def test_capture_content_opt_in_enables_content(self) -> None:
         with (
             patch.object(observability, "conf", _conf(enabled=True, capture=True)),
             patch.object(observability, "_live_tracer_provider", return_value=TracerProvider()),
@@ -81,13 +81,13 @@ class TestGenaiInstrumentationSettings:
 
 
 class TestLiveTracerProvider:
-    def test_none_when_provider_is_not_sdk(self):
+    def test_none_when_provider_is_not_sdk(self) -> None:
         # The API's no-op proxy default (anything that is not an SDK
         # TracerProvider) must be rejected, so we never emit orphan spans.
         with patch("opentelemetry.trace.get_tracer_provider", return_value=object()):
             assert observability._live_tracer_provider() is None
 
-    def test_returns_sdk_provider(self):
+    def test_returns_sdk_provider(self) -> None:
         provider = TracerProvider()
         with patch("opentelemetry.trace.get_tracer_provider", return_value=provider):
             assert observability._live_tracer_provider() is provider
@@ -123,7 +123,7 @@ class TestEndToEndSpanEmission:
         attrs_blob = json.dumps([dict(s.attributes or {}) for s in genai])
         return genai, parent_trace_id, attrs_blob
 
-    def test_spans_emitted_and_nested_without_content_by_default(self):
+    def test_spans_emitted_and_nested_without_content_by_default(self) -> None:
         genai, parent_trace_id, attrs_blob = self._run(capture=False)
 
         assert genai, "expected gen_ai spans to be emitted"
@@ -139,7 +139,7 @@ class TestEndToEndSpanEmission:
         # The prompt text must not leak when content capture is off.
         assert self._PROMPT not in attrs_blob
 
-    def test_capture_content_includes_prompt_text(self):
+    def test_capture_content_includes_prompt_text(self) -> None:
         genai, _, attrs_blob = self._run(capture=True)
 
         assert genai
@@ -149,7 +149,7 @@ class TestEndToEndSpanEmission:
 
 class TestBuildRunIdentityAttributes:
     @pytest.mark.parametrize(("map_index", "expected_map_index"), [(3, 3), (None, -1)])
-    def test_builds_expected_attributes(self, map_index, expected_map_index):
+    def test_builds_expected_attributes(self, map_index, expected_map_index) -> None:
         ti = SimpleNamespace(
             id="ti-1", dag_id="d", task_id="t", run_id="r", try_number=2, map_index=map_index
         )
@@ -162,7 +162,7 @@ class TestBuildRunIdentityAttributes:
             "airflow.task_instance.id": "ti-1",
         }
 
-    def test_leaves_out_the_task_instance_id_on_airflow_2(self):
+    def test_leaves_out_the_task_instance_id_on_airflow_2(self) -> None:
         """A composite key is not a task-instance id, so Airflow 2 spans carry the parts alone."""
         ti = SimpleNamespace(dag_id="d", task_id="t", run_id="r", try_number=2, map_index=-1)
 
@@ -170,12 +170,12 @@ class TestBuildRunIdentityAttributes:
 
 
 class TestTaskInstanceRunKey:
-    def test_uses_the_task_instance_id_when_it_has_one(self):
+    def test_uses_the_task_instance_id_when_it_has_one(self) -> None:
         ti = SimpleNamespace(id="0199-uuid", dag_id="d", task_id="t", run_id="r", try_number=2, map_index=3)
 
         assert observability.make_task_instance_run_key(ti) == "0199-uuid"
 
-    def test_builds_a_per_attempt_key_without_an_id(self):
+    def test_builds_a_per_attempt_key_without_an_id(self) -> None:
         """Airflow 2 task instances have no ``id`` column."""
         ti = SimpleNamespace(dag_id="d", task_id="t", run_id="r", try_number=2, map_index=3)
 
@@ -192,7 +192,7 @@ class TestStampIdentityOnAgentSpans:
         "airflow.task_instance.id": "ti-xyz",
     }
 
-    def test_attributes_and_run_id_land_on_genai_spans(self):
+    def test_attributes_and_run_id_land_on_genai_spans(self) -> None:
         exporter = InMemorySpanExporter()
         provider = TracerProvider()
         provider.add_span_processor(SimpleSpanProcessor(exporter))
@@ -220,7 +220,7 @@ class TestStampIdentityOnAgentSpans:
         # run_id passed to the run surfaces as the OTel agent-call id.
         assert any(s.attributes.get("gen_ai.agent.call.id") == "ti-xyz" for s in genai)
 
-    def test_noop_when_agent_not_instrumented(self):
+    def test_noop_when_agent_not_instrumented(self) -> None:
         # A non-InstrumentationSettings ``instrument`` (here ``False``) is left
         # untouched: stamping must not wrap it or raise.
         agent = Agent(TestModel())
@@ -228,7 +228,7 @@ class TestStampIdentityOnAgentSpans:
         observability.stamp_identity_on_agent_spans(agent, self._ATTRS)
         assert agent.instrument is False
 
-    def test_wraps_a_copy_without_mutating_or_nesting_shared_settings(self):
+    def test_wraps_a_copy_without_mutating_or_nesting_shared_settings(self) -> None:
         # A caller-owned settings object handed to several agents (or reused across
         # HITL re-runs) must stay untouched: each agent gets its own wrapped copy,
         # and every wrapper wraps the real tracer directly rather than nesting.

@@ -40,7 +40,7 @@ class TestCloudFormationCreateStackSensor:
     def setup_method(self, method):
         self.client = boto3.client("cloudformation", region_name="us-east-1")
 
-    def test_init(self):
+    def test_init(self) -> None:
         sensor = CloudFormationCreateStackSensor(
             task_id="cf_create_stack_init",
             stack_name="fake-stack",
@@ -65,17 +65,17 @@ class TestCloudFormationCreateStackSensor:
         assert sensor.hook._config is None
 
     @mock_aws
-    def test_poke(self):
+    def test_poke(self) -> None:
         self.client.create_stack(StackName="foobar", TemplateBody='{"Resources": {}}')
         op = CloudFormationCreateStackSensor(task_id="task", stack_name="foobar")
         assert op.poke({})
 
-    def test_poke_false(self, mocked_hook_client):
+    def test_poke_false(self, mocked_hook_client) -> None:
         mocked_hook_client.describe_stacks.return_value = {"Stacks": [{"StackStatus": "CREATE_IN_PROGRESS"}]}
         op = CloudFormationCreateStackSensor(task_id="task", stack_name="foo")
         assert not op.poke({})
 
-    def test_poke_stack_in_unsuccessful_state(self, mocked_hook_client):
+    def test_poke_stack_in_unsuccessful_state(self, mocked_hook_client) -> None:
         mocked_hook_client.describe_stacks.return_value = {"Stacks": [{"StackStatus": "bar"}]}
         op = CloudFormationCreateStackSensor(task_id="task", stack_name="foo")
         with pytest.raises(ValueError, match="Stack foo in bad state: bar"):
@@ -87,7 +87,7 @@ class TestCloudFormationDeleteStackSensor:
     def setup_method(self, method):
         self.client = boto3.client("cloudformation", region_name="us-east-1")
 
-    def test_init(self):
+    def test_init(self) -> None:
         sensor = CloudFormationDeleteStackSensor(
             task_id="cf_delete_stack_init",
             stack_name="fake-stack",
@@ -112,25 +112,25 @@ class TestCloudFormationDeleteStackSensor:
         assert sensor.hook._config is None
 
     @mock_aws
-    def test_poke(self):
+    def test_poke(self) -> None:
         stack_name = "foobar"
         self.client.create_stack(StackName=stack_name, TemplateBody='{"Resources": {}}')
         self.client.delete_stack(StackName=stack_name)
         op = CloudFormationDeleteStackSensor(task_id="task", stack_name=stack_name)
         assert op.poke({})
 
-    def test_poke_false(self, mocked_hook_client):
+    def test_poke_false(self, mocked_hook_client) -> None:
         mocked_hook_client.describe_stacks.return_value = {"Stacks": [{"StackStatus": "DELETE_IN_PROGRESS"}]}
         op = CloudFormationDeleteStackSensor(task_id="task", stack_name="foo")
         assert not op.poke({})
 
-    def test_poke_stack_in_unsuccessful_state(self, mocked_hook_client):
+    def test_poke_stack_in_unsuccessful_state(self, mocked_hook_client) -> None:
         mocked_hook_client.describe_stacks.return_value = {"Stacks": [{"StackStatus": "bar"}]}
         op = CloudFormationDeleteStackSensor(task_id="task", stack_name="foo")
         with pytest.raises(ValueError, match="Stack foo in bad state: bar"):
             op.poke({})
 
     @mock_aws
-    def test_poke_stack_does_not_exist(self):
+    def test_poke_stack_does_not_exist(self) -> None:
         op = CloudFormationDeleteStackSensor(task_id="task", stack_name="foo")
         assert op.poke({})

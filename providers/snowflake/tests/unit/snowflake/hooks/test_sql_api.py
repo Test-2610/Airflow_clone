@@ -465,7 +465,7 @@ class TestSnowflakeSqlApiHook:
         ],
     )
     @mock.patch(f"{HOOK_PATH}.get_request_url_header_params")
-    def test_check_query_output(self, mock_geturl_header_params, query_ids, mock_requests):
+    def test_check_query_output(self, mock_geturl_header_params, query_ids, mock_requests) -> None:
         """Test check_query_output by passing query ids as params and mock get_request_url_header_params"""
         req_id = uuid.uuid4()
         params = {"requestId": str(req_id), "page": 2, "pageSize": 10}
@@ -505,7 +505,7 @@ class TestSnowflakeSqlApiHook:
 
     @mock.patch(f"{HOOK_PATH}._get_conn_params")
     @mock.patch(f"{HOOK_PATH}.get_headers")
-    def test_get_request_url_header_params(self, mock_get_header, mock_conn_param):
+    def test_get_request_url_header_params(self, mock_get_header, mock_conn_param) -> None:
         """Test get_request_url_header_params by mocking _get_conn_params and get_headers"""
         mock_conn_param.return_value = CONN_PARAMS
         mock_get_header.return_value = HEADERS
@@ -573,7 +573,7 @@ class TestSnowflakeSqlApiHook:
     )
     @mock.patch(f"{HOOK_PATH}.get_azure_oauth_token", autospec=True, return_value="newT0k3n")
     @mock.patch("requests.post", autospec=True)
-    def test_get_headers_should_support_oauth(self, requests_post, mock_azure_oauth_token, extra):
+    def test_get_headers_should_support_oauth(self, requests_post, mock_azure_oauth_token, extra) -> None:
         requests_post.return_value.json.return_value = {"access_token": "newT0k3n", "expires_in": 600}
         connection_kwargs = {**BASE_CONNECTION_KWARGS, "extra": {**BASE_CONNECTION_KWARGS["extra"], **extra}}
         with mock.patch.dict("os.environ", AIRFLOW_CONN_TEST_CONN=Connection(**connection_kwargs).get_uri()):
@@ -581,7 +581,7 @@ class TestSnowflakeSqlApiHook:
             assert hook.get_headers() == HEADERS_OAUTH
 
     @mock.patch(f"{HOOK_PATH}._get_conn_params")
-    def test_get_headers_should_support_pat(self, mock_conn_param):
+    def test_get_headers_should_support_pat(self, mock_conn_param) -> None:
         """Test get_headers returns PROGRAMMATIC_ACCESS_TOKEN headers when authenticator is PAT."""
         mock_conn_param.return_value = CONN_PARAMS_PAT
         hook = SnowflakeSqlApiHook(snowflake_conn_id="mock_conn_id")
@@ -589,7 +589,7 @@ class TestSnowflakeSqlApiHook:
         assert result == HEADERS_PAT
 
     @mock.patch(f"{HOOK_PATH}._get_conn_params")
-    def test_get_headers_pat_raises_when_password_missing(self, mock_conn_param):
+    def test_get_headers_pat_raises_when_password_missing(self, mock_conn_param) -> None:
         """Test get_headers raises ValueError when PAT authenticator is set but password is empty."""
         conn_params_pat_no_password = {**CONN_PARAMS_PAT, "password": ""}
         mock_conn_param.return_value = conn_params_pat_no_password
@@ -676,7 +676,7 @@ class TestSnowflakeSqlApiHook:
     @mock.patch("airflow.providers.snowflake.hooks.snowflake.HTTPBasicAuth")
     @mock.patch("requests.post")
     @mock.patch(f"{HOOK_PATH}._get_conn_params")
-    def test_get_oauth_token(self, mock_conn_param, requests_post, mock_auth):
+    def test_get_oauth_token(self, mock_conn_param, requests_post, mock_auth) -> None:
         """Test get_oauth_token method makes the right http request"""
         basic_auth = {"Authorization": "Basic usernamepassword"}
         mock_conn_param.return_value = CONN_PARAMS_OAUTH
@@ -957,7 +957,7 @@ class TestSnowflakeSqlApiHook:
         assert response == expected_response
 
     @pytest.mark.parametrize("hook_params", [(HOOK_PARAMS), ({})])
-    def test_hook_parameter_propagation(self, hook_params):
+    def test_hook_parameter_propagation(self, hook_params) -> None:
         """
         This tests the proper propagation of unpacked hook params into the SnowflakeSqlApiHook object.
         """
@@ -1099,7 +1099,7 @@ class TestSnowflakeSqlApiHook:
             (404, False),  # Not Found - should not retry
         ],
     )
-    def test_make_api_call_with_retries_http_errors(self, status_code, should_retry, mock_requests):
+    def test_make_api_call_with_retries_http_errors(self, status_code, should_retry, mock_requests) -> None:
         """
         Test that _make_api_call_with_retries method only retries on specific HTTP status codes.
         Should retry on 429, 503, 504 but not on other error codes.
@@ -1165,7 +1165,7 @@ class TestSnowflakeSqlApiHook:
                 headers=HEADERS,
             )
 
-    def test_make_api_call_with_retries_connection_errors(self, mock_requests):
+    def test_make_api_call_with_retries_connection_errors(self, mock_requests) -> None:
         """
         Test that _make_api_call_with_retries method retries on connection errors.
         """
@@ -1197,7 +1197,7 @@ class TestSnowflakeSqlApiHook:
         assert resp_json == {"statementHandle": "uuid"}
         assert mock_requests.request.call_count == 2
 
-    def test_make_api_call_with_retries_timeout_errors(self, mock_requests):
+    def test_make_api_call_with_retries_timeout_errors(self, mock_requests) -> None:
         """
         Test that _make_api_call_with_retries method retries on timeout errors.
         """
@@ -1220,7 +1220,7 @@ class TestSnowflakeSqlApiHook:
         assert resp_json == {"statementHandle": "uuid"}
         assert mock_requests.request.call_count == 2
 
-    def test_make_api_call_with_retries_max_attempts(self, mock_requests):
+    def test_make_api_call_with_retries_max_attempts(self, mock_requests) -> None:
         """
         Test that _make_api_call_with_retries method respects max retry attempts.
         """
@@ -1242,7 +1242,7 @@ class TestSnowflakeSqlApiHook:
         # Should attempt 5 times (initial + 4 retries) based on default retry config
         assert mock_requests.request.call_count == 5
 
-    def test_make_api_call_with_retries_success_no_retry(self, mock_requests):
+    def test_make_api_call_with_retries_success_no_retry(self, mock_requests) -> None:
         """
         Test that _make_api_call_with_retries method doesn't retry on successful requests.
         """
@@ -1264,7 +1264,7 @@ class TestSnowflakeSqlApiHook:
         assert resp_json == {"statementHandle": "uuid"}
         assert mock_requests.request.call_count == 1
 
-    def test_make_api_call_with_retries_unsupported_method(self):
+    def test_make_api_call_with_retries_unsupported_method(self) -> None:
         """
         Test that _make_api_call_with_retries method raises ValueError for unsupported HTTP methods.
         """
@@ -1273,7 +1273,7 @@ class TestSnowflakeSqlApiHook:
         with pytest.raises(ValueError, match="Unsupported HTTP method: PUT"):
             hook._make_api_call_with_retries("PUT", API_URL, HEADERS)
 
-    def test_make_api_call_with_retries_custom_retry_config(self, mock_requests):
+    def test_make_api_call_with_retries_custom_retry_config(self, mock_requests) -> None:
         """
         Test that _make_api_call_with_retries method respects custom retry configuration.
         """
@@ -1299,7 +1299,7 @@ class TestSnowflakeSqlApiHook:
         assert mock_requests.request.call_count == 2
 
     @mock.patch(f"{MODULE_PATH}.time.sleep")
-    def test_wait_for_query_immediate_success(self, sleep_mock):
+    def test_wait_for_query_immediate_success(self, sleep_mock) -> None:
         hook = SnowflakeSqlApiHook(snowflake_conn_id="test_conn")
         hook.get_sql_api_query_status = mock.MagicMock(
             return_value={"status": "success", "results": ["row1", "row2"]}
@@ -1311,7 +1311,7 @@ class TestSnowflakeSqlApiHook:
         sleep_mock.assert_not_called()
 
     @mock.patch(f"{MODULE_PATH}.time.sleep")
-    def test_wait_for_query_polls_until_done(self, sleep_mock):
+    def test_wait_for_query_polls_until_done(self, sleep_mock) -> None:
         hook = SnowflakeSqlApiHook(snowflake_conn_id="test_conn")
         hook.get_sql_api_query_status = mock.MagicMock(
             side_effect=[
@@ -1332,7 +1332,7 @@ class TestSnowflakeSqlApiHook:
         )
 
     @mock.patch(f"{MODULE_PATH}.time.sleep")
-    def test_wait_for_query_error_raises_when_requested(self, sleep_mock):
+    def test_wait_for_query_error_raises_when_requested(self, sleep_mock) -> None:
         hook = SnowflakeSqlApiHook(snowflake_conn_id="test_conn")
         hook.get_sql_api_query_status = mock.MagicMock(return_value={"status": "error", "message": "oh no!"})
 
@@ -1342,7 +1342,7 @@ class TestSnowflakeSqlApiHook:
         sleep_mock.assert_not_called()
 
     @mock.patch(f"{MODULE_PATH}.time.sleep")
-    def test_wait_for_query_error_returns_when_not_raising(self, sleep_mock):
+    def test_wait_for_query_error_returns_when_not_raising(self, sleep_mock) -> None:
         hook = SnowflakeSqlApiHook(snowflake_conn_id="test_conn")
         hook.get_sql_api_query_status = mock.MagicMock(
             return_value={"status": "error", "message": "still bad"}
@@ -1353,7 +1353,7 @@ class TestSnowflakeSqlApiHook:
         sleep_mock.assert_not_called()
 
     @mock.patch(f"{MODULE_PATH}.time.sleep")
-    def test_wait_for_query_handles_unknown_status(self, sleep_mock):
+    def test_wait_for_query_handles_unknown_status(self, sleep_mock) -> None:
         hook = SnowflakeSqlApiHook(snowflake_conn_id="test_conn")
         hook.get_sql_api_query_status = mock.MagicMock(return_value={"status": "queued", "info": ["a", "b"]})
 
@@ -1363,7 +1363,7 @@ class TestSnowflakeSqlApiHook:
 
     @mock.patch(f"{MODULE_PATH}.time.monotonic")
     @mock.patch(f"{MODULE_PATH}.time.sleep")
-    def test_wait_for_query_timeout_error(self, sleep_mock, monotonic_mock):
+    def test_wait_for_query_timeout_error(self, sleep_mock, monotonic_mock) -> None:
         hook = SnowflakeSqlApiHook(snowflake_conn_id="test_conn")
 
         # Simulate a query that keeps running and never finishes
@@ -1596,7 +1596,7 @@ class TestSnowflakeSqlApiHook:
         assert mock_get_headers.call_count == 2
 
     @pytest.mark.asyncio
-    async def test_make_api_call_with_retries_async_success(self, mock_async_request):
+    async def test_make_api_call_with_retries_async_success(self, mock_async_request) -> None:
         """
         Test that _make_api_call_with_retries_async returns response on success.
         """
@@ -1610,7 +1610,7 @@ class TestSnowflakeSqlApiHook:
         assert mock_async_request.__aenter__.call_count == 1
 
     @pytest.mark.asyncio
-    async def test_make_api_call_with_retries_async_retryable_http_error(self, mock_async_request):
+    async def test_make_api_call_with_retries_async_retryable_http_error(self, mock_async_request) -> None:
         """
         Test that _make_api_call_with_retries_async retries on retryable HTTP errors (429, 503, 504).
         """
@@ -1646,7 +1646,7 @@ class TestSnowflakeSqlApiHook:
         assert mock_async_request.__aenter__.call_count == 1
 
     @pytest.mark.asyncio
-    async def test_make_api_call_with_retries_async_connection_error(self, mock_async_request):
+    async def test_make_api_call_with_retries_async_connection_error(self, mock_async_request) -> None:
         """
         Test that _make_api_call_with_retries_async retries on connection errors.
         """
@@ -1669,7 +1669,7 @@ class TestSnowflakeSqlApiHook:
         assert mock_async_request.__aenter__.call_count == 2
 
     @pytest.mark.asyncio
-    async def test_make_api_call_with_retries_async_max_attempts(self, mock_async_request):
+    async def test_make_api_call_with_retries_async_max_attempts(self, mock_async_request) -> None:
         """
         Test that _make_api_call_with_retries_async respects max retry attempts.
         """
@@ -1687,7 +1687,7 @@ class TestSnowflakeSqlApiHook:
         assert mock_async_request.__aenter__.call_count == 5
 
     @pytest.mark.asyncio
-    async def test_make_api_call_with_retries_async_unsupported_method(self, mock_async_request):
+    async def test_make_api_call_with_retries_async_unsupported_method(self, mock_async_request) -> None:
         """
         Test that _make_api_call_with_retries_async raises ValueError for unsupported HTTP methods.
         """
@@ -1724,7 +1724,7 @@ class TestSnowflakeSqlApiHook:
         failed_response.raise_for_status.assert_called_once()
         failed_response.json.assert_not_called()
 
-    def test_make_api_call_with_retries_json_decode_error_prevention(self, mock_requests):
+    def test_make_api_call_with_retries_json_decode_error_prevention(self, mock_requests) -> None:
         """
         Test that _make_api_call_with_retries calls raise_for_status() before response.json()
         to prevent JSONDecodeError when response is not valid JSON.
@@ -1745,7 +1745,7 @@ class TestSnowflakeSqlApiHook:
         failed_response.json.assert_not_called()
 
     @mock.patch(f"{HOOK_PATH}.get_request_url_header_params")
-    def test_cancel_sql_api_query_execution(self, mock_get_url_header_params, mock_requests):
+    def test_cancel_sql_api_query_execution(self, mock_get_url_header_params, mock_requests) -> None:
         """Test _cancel_sql_api_query_execution makes POST request with /cancel suffix."""
         query_id = "test-query-id"
         mock_get_url_header_params.return_value = (
@@ -1770,7 +1770,7 @@ class TestSnowflakeSqlApiHook:
         )
 
     @mock.patch(f"{HOOK_PATH}._cancel_sql_api_query_execution")
-    def test_cancel_queries(self, mock_cancel_execution):
+    def test_cancel_queries(self, mock_cancel_execution) -> None:
         """Test cancel_queries calls _cancel_sql_api_query_execution for each query id."""
         query_ids = ["query-1", "query-2", "query-3"]
 
@@ -1780,7 +1780,7 @@ class TestSnowflakeSqlApiHook:
         assert mock_cancel_execution.call_count == 3
         mock_cancel_execution.assert_has_calls([call("query-1"), call("query-2"), call("query-3")])
 
-    def test_make_api_call_passes_timeout_to_requests(self, mock_requests):
+    def test_make_api_call_passes_timeout_to_requests(self, mock_requests) -> None:
         """Test that http_request_kwargs are forwarded to requests.request()."""
         hook = SnowflakeSqlApiHook(snowflake_conn_id="test_conn", http_request_kwargs={"timeout": 12.0})
         resp = mock.MagicMock()
@@ -1821,7 +1821,7 @@ class TestSnowflakeSqlApiHook:
         ):
             hook._make_api_call_with_retries("GET", API_URL, HEADERS)
 
-    def test_make_api_call_with_422_does_not_raise_for_status(self, mock_requests):
+    def test_make_api_call_with_422_does_not_raise_for_status(self, mock_requests) -> None:
         """Test that HTTP 422 responses do not call raise_for_status and pass through the response body."""
         hook = SnowflakeSqlApiHook(snowflake_conn_id="test_conn")
 
@@ -1840,7 +1840,7 @@ class TestSnowflakeSqlApiHook:
         # Decode should call once.
         response.json.assert_called_once()
 
-    def test_make_api_call_with_500_raises_for_status(self, mock_requests):
+    def test_make_api_call_with_500_raises_for_status(self, mock_requests) -> None:
         """Test that HTTP 500 responses call raise_for_status and do not pass through the response body."""
         hook = SnowflakeSqlApiHook(snowflake_conn_id="test_conn")
 
@@ -1856,7 +1856,7 @@ class TestSnowflakeSqlApiHook:
         response.json.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_make_api_call_with_retries_async_passes_timeout_to_clientsession(self):
+    async def test_make_api_call_with_retries_async_passes_timeout_to_clientsession(self) -> None:
         """
         Test that aiohttp_session_kwargs are forwarded to aiohttp.ClientSession.
         """
@@ -1954,7 +1954,7 @@ class TestSnowflakeSqlApiHook:
             await hook._make_api_call_with_retries_async("GET", API_URL, HEADERS)
 
     @pytest.mark.asyncio
-    async def test_make_api_call_with_422_does_not_raise_for_status_async(self, mock_async_request):
+    async def test_make_api_call_with_422_does_not_raise_for_status_async(self, mock_async_request) -> None:
         """Test that HTTP 422 responses do not call raise_for_status and pass through the response body (async)."""
         hook = SnowflakeSqlApiHook(snowflake_conn_id="test_conn")
 
@@ -1981,7 +1981,7 @@ class TestSnowflakeSqlApiHook:
         response.json.assert_awaited_once()
 
     @pytest.mark.asyncio
-    async def test_make_api_call_with_500_raises_for_status_async(self, mock_async_request):
+    async def test_make_api_call_with_500_raises_for_status_async(self, mock_async_request) -> None:
         """Test that HTTP 500 responses call raise_for_status and do not pass through the response body (async)."""
         hook = SnowflakeSqlApiHook(snowflake_conn_id="test_conn")
 

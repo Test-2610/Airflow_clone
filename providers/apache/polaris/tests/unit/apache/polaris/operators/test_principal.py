@@ -30,7 +30,7 @@ from tests_common.test_utils.compat import DagSerialization
 
 
 class TestPrincipalOperators:
-    def test_create_returns_no_credentials(self, management_hook):
+    def test_create_returns_no_credentials(self, management_hook) -> None:
         management_hook.create_principal.return_value = Principal(name="etl", client_id="cid")
         result = PolarisCreatePrincipalOperator(
             task_id="t", principal_name="etl", properties={"team": "data"}, credential_rotation_required=True
@@ -40,7 +40,7 @@ class TestPrincipalOperators:
             "etl", properties={"team": "data"}, credential_rotation_required=True, if_exists="skip"
         )
 
-    def test_delete(self, management_hook):
+    def test_delete(self, management_hook) -> None:
         management_hook.delete_principal.return_value = True
         assert PolarisDeletePrincipalOperator(task_id="t", principal_name="etl", if_missing="fail").execute(
             {}
@@ -48,7 +48,7 @@ class TestPrincipalOperators:
         management_hook.delete_principal.assert_called_once_with("etl", if_missing="fail")
 
 
-def test_operators_serialize():
+def test_operators_serialize() -> None:
     with DAG("polaris_principal_operators", schedule=None, start_date=datetime(2026, 1, 1)) as dag:
         PolarisCreatePrincipalOperator(task_id="create", principal_name="{{ params.name }}")
         PolarisDeletePrincipalOperator(task_id="delete", principal_name="p")

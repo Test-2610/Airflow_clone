@@ -59,7 +59,7 @@ class BaseEc2TestClass:
 
 
 class TestEC2CreateInstanceOperator(BaseEc2TestClass):
-    def test_init(self):
+    def test_init(self) -> None:
         ec2_operator = EC2CreateInstanceOperator(
             task_id="test_create_instance",
             image_id="test_image_id",
@@ -73,7 +73,7 @@ class TestEC2CreateInstanceOperator(BaseEc2TestClass):
         assert ec2_operator.poll_interval == 20
 
     @mock_aws
-    def test_create_instance(self):
+    def test_create_instance(self) -> None:
         ec2_hook = EC2Hook()
         create_instance = EC2CreateInstanceOperator(
             image_id=self._get_image_id(ec2_hook),
@@ -84,7 +84,7 @@ class TestEC2CreateInstanceOperator(BaseEc2TestClass):
         assert ec2_hook.get_instance_state(instance_id=instance_id[0]) == "running"
 
     @mock_aws
-    def test_create_multiple_instances(self):
+    def test_create_multiple_instances(self) -> None:
         ec2_hook = EC2Hook()
         create_instances = EC2CreateInstanceOperator(
             task_id="test_create_multiple_instances",
@@ -98,7 +98,7 @@ class TestEC2CreateInstanceOperator(BaseEc2TestClass):
         for id in instance_ids:
             assert ec2_hook.get_instance_state(instance_id=id) == "running"
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         ec2_operator = EC2CreateInstanceOperator(
             task_id="test_create_instance",
             image_id="test_image_id",
@@ -106,7 +106,7 @@ class TestEC2CreateInstanceOperator(BaseEc2TestClass):
         validate_template_fields(ec2_operator)
 
     @mock_aws
-    def test_cleanup_on_post_create_failure(self):
+    def test_cleanup_on_post_create_failure(self) -> None:
         ec2_hook = EC2Hook()
 
         operator = EC2CreateInstanceOperator(
@@ -140,7 +140,7 @@ class TestEC2CreateInstanceOperator(BaseEc2TestClass):
         assert instance.state["Name"] == "terminated"
 
     @mock_aws
-    def test_cleanup_failure_propagates_original_exception(self):
+    def test_cleanup_failure_propagates_original_exception(self) -> None:
         ec2_hook = EC2Hook()
 
         operator = EC2CreateInstanceOperator(
@@ -183,7 +183,7 @@ class TestEC2CreateInstanceOperator(BaseEc2TestClass):
 
 
 class TestEC2TerminateInstanceOperator(BaseEc2TestClass):
-    def test_init(self):
+    def test_init(self) -> None:
         ec2_operator = EC2TerminateInstanceOperator(
             task_id="test_terminate_instance",
             instance_ids="test_image_id",
@@ -194,7 +194,7 @@ class TestEC2TerminateInstanceOperator(BaseEc2TestClass):
         assert ec2_operator.poll_interval == 20
 
     @mock_aws
-    def test_terminate_instance(self):
+    def test_terminate_instance(self) -> None:
         ec2_hook = EC2Hook()
 
         create_instance = EC2CreateInstanceOperator(
@@ -213,7 +213,7 @@ class TestEC2TerminateInstanceOperator(BaseEc2TestClass):
         assert ec2_hook.get_instance_state(instance_id=instance_id[0]) == "terminated"
 
     @mock_aws
-    def test_terminate_multiple_instances(self):
+    def test_terminate_multiple_instances(self) -> None:
         ec2_hook = EC2Hook()
         create_instances = EC2CreateInstanceOperator(
             task_id="test_create_multiple_instances",
@@ -234,7 +234,7 @@ class TestEC2TerminateInstanceOperator(BaseEc2TestClass):
         for id in instance_ids:
             assert ec2_hook.get_instance_state(instance_id=id) == "terminated"
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         ec2_operator = EC2TerminateInstanceOperator(
             task_id="test_terminate_instance",
             instance_ids="test_image_id",
@@ -243,7 +243,7 @@ class TestEC2TerminateInstanceOperator(BaseEc2TestClass):
 
 
 class TestEC2StartInstanceOperator(BaseEc2TestClass):
-    def test_init(self):
+    def test_init(self) -> None:
         ec2_operator = EC2StartInstanceOperator(
             task_id="task_test",
             instance_id="i-123abc",
@@ -258,7 +258,7 @@ class TestEC2StartInstanceOperator(BaseEc2TestClass):
         assert ec2_operator.check_interval == 3
 
     @mock_aws
-    def test_start_instance(self):
+    def test_start_instance(self) -> None:
         # create instance
         ec2_hook = EC2Hook()
         create_instance = EC2CreateInstanceOperator(
@@ -276,7 +276,7 @@ class TestEC2StartInstanceOperator(BaseEc2TestClass):
         # assert instance state is running
         assert ec2_hook.get_instance_state(instance_id=instance_id[0]) == "running"
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         ec2_operator = EC2StartInstanceOperator(
             task_id="task_test",
             instance_id="i-123abc",
@@ -289,7 +289,7 @@ class TestEC2StartInstanceOperator(BaseEc2TestClass):
 
 
 class TestEC2StopInstanceOperator(BaseEc2TestClass):
-    def test_init(self):
+    def test_init(self) -> None:
         ec2_operator = EC2StopInstanceOperator(
             task_id="task_test",
             instance_id="i-123abc",
@@ -304,7 +304,7 @@ class TestEC2StopInstanceOperator(BaseEc2TestClass):
         assert ec2_operator.check_interval == 3
 
     @mock_aws
-    def test_stop_instance(self):
+    def test_stop_instance(self) -> None:
         # create instance
         ec2_hook = EC2Hook()
         create_instance = EC2CreateInstanceOperator(
@@ -322,7 +322,7 @@ class TestEC2StopInstanceOperator(BaseEc2TestClass):
         # assert instance state is running
         assert ec2_hook.get_instance_state(instance_id=instance_id[0]) == "stopped"
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         ec2_operator = EC2StopInstanceOperator(
             task_id="task_test",
             instance_id="i-123abc",
@@ -335,7 +335,7 @@ class TestEC2StopInstanceOperator(BaseEc2TestClass):
 
 
 class TestEC2HibernateInstanceOperator(BaseEc2TestClass):
-    def test_init(self):
+    def test_init(self) -> None:
         ec2_operator = EC2HibernateInstanceOperator(
             task_id="task_test",
             instance_ids="i-123abc",
@@ -344,7 +344,7 @@ class TestEC2HibernateInstanceOperator(BaseEc2TestClass):
         assert ec2_operator.instance_ids == "i-123abc"
 
     @mock_aws
-    def test_hibernate_instance(self):
+    def test_hibernate_instance(self) -> None:
         # create instance
         ec2_hook = EC2Hook()
         create_instance = EC2CreateInstanceOperator(
@@ -364,7 +364,7 @@ class TestEC2HibernateInstanceOperator(BaseEc2TestClass):
         assert ec2_hook.get_instance_state(instance_id=instance_id[0]) == "stopped"
 
     @mock_aws
-    def test_hibernate_multiple_instances(self):
+    def test_hibernate_multiple_instances(self) -> None:
         ec2_hook = EC2Hook()
         create_instances = EC2CreateInstanceOperator(
             task_id="test_create_multiple_instances",
@@ -387,7 +387,7 @@ class TestEC2HibernateInstanceOperator(BaseEc2TestClass):
             assert ec2_hook.get_instance_state(instance_id=id) == "stopped"
 
     @mock_aws
-    def test_cannot_hibernate_instance(self):
+    def test_cannot_hibernate_instance(self) -> None:
         # create instance
         ec2_hook = EC2Hook()
         create_instance = EC2CreateInstanceOperator(
@@ -413,7 +413,7 @@ class TestEC2HibernateInstanceOperator(BaseEc2TestClass):
         assert ec2_hook.get_instance_state(instance_id=instance_id[0]) == "running"
 
     @mock_aws
-    def test_cannot_hibernate_some_instances(self):
+    def test_cannot_hibernate_some_instances(self) -> None:
         # create instance
         ec2_hook = EC2Hook()
         create_instance_hibernate = EC2CreateInstanceOperator(
@@ -445,7 +445,7 @@ class TestEC2HibernateInstanceOperator(BaseEc2TestClass):
         for id in instance_ids:
             assert ec2_hook.get_instance_state(instance_id=id) == "running"
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         ec2_operator = EC2HibernateInstanceOperator(
             task_id="task_test",
             instance_ids="i-123abc",
@@ -454,7 +454,7 @@ class TestEC2HibernateInstanceOperator(BaseEc2TestClass):
 
 
 class TestEC2RebootInstanceOperator(BaseEc2TestClass):
-    def test_init(self):
+    def test_init(self) -> None:
         ec2_operator = EC2RebootInstanceOperator(
             task_id="task_test",
             instance_ids="i-123abc",
@@ -463,7 +463,7 @@ class TestEC2RebootInstanceOperator(BaseEc2TestClass):
         assert ec2_operator.instance_ids == "i-123abc"
 
     @mock_aws
-    def test_reboot_instance(self):
+    def test_reboot_instance(self) -> None:
         # create instance
         ec2_hook = EC2Hook()
         create_instance = EC2CreateInstanceOperator(
@@ -482,7 +482,7 @@ class TestEC2RebootInstanceOperator(BaseEc2TestClass):
         assert ec2_hook.get_instance_state(instance_id=instance_id[0]) == "running"
 
     @mock_aws
-    def test_reboot_multiple_instances(self):
+    def test_reboot_multiple_instances(self) -> None:
         ec2_hook = EC2Hook()
         create_instances = EC2CreateInstanceOperator(
             task_id="test_create_multiple_instances",
@@ -503,7 +503,7 @@ class TestEC2RebootInstanceOperator(BaseEc2TestClass):
         for id in instance_ids:
             assert ec2_hook.get_instance_state(instance_id=id) == "running"
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         ec2_operator = EC2RebootInstanceOperator(
             task_id="task_test",
             instance_ids="i-123abc",

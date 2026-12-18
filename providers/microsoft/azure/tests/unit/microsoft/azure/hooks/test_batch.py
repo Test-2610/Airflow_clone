@@ -60,7 +60,7 @@ class TestAzureBatchHook:
             ),
         )
 
-    def test_connection_and_client(self):
+    def test_connection_and_client(self) -> None:
         hook = AzureBatchHook(azure_batch_conn_id=self.test_vm_conn_id)
         assert isinstance(hook.get_conn(), BatchClient)
         conn = hook.connection
@@ -85,7 +85,7 @@ class TestAzureBatchHook:
             workload_identity_tenant_id=None,
         )
 
-    def test_configure_pool_with_vm_config(self):
+    def test_configure_pool_with_vm_config(self) -> None:
         hook = AzureBatchHook(azure_batch_conn_id=self.test_vm_conn_id)
         pool = hook.configure_pool(
             pool_id="mypool",
@@ -101,7 +101,7 @@ class TestAzureBatchHook:
         assert pool.id == "mypool"
         assert pool.vm_size == "test_vm_size"
 
-    def test_configure_pool_with_latest_vm(self):
+    def test_configure_pool_with_latest_vm(self) -> None:
         with mock.patch(
             "airflow.providers.microsoft.azure.hooks.batch.AzureBatchHook._get_latest_verified_image_vm_and_sku"
         ) as mock_getvm:
@@ -119,7 +119,7 @@ class TestAzureBatchHook:
             assert isinstance(pool, batch_models.BatchPoolCreateOptions)
 
     @mock.patch(f"{MODULE}.BatchClient")
-    def test_create_pool(self, mock_batch):
+    def test_create_pool(self, mock_batch) -> None:
         hook = AzureBatchHook(azure_batch_conn_id=self.test_vm_conn_id)
         pool = hook.configure_pool(
             pool_id="mypool",
@@ -136,7 +136,7 @@ class TestAzureBatchHook:
 
     @mock.patch(f"{MODULE}.time.sleep", return_value=None)
     @mock.patch(f"{MODULE}.BatchClient")
-    def test_wait_for_all_nodes_success_immediately(self, _mock_batch, mock_sleep):
+    def test_wait_for_all_nodes_success_immediately(self, _mock_batch, mock_sleep) -> None:
         hook = AzureBatchHook(azure_batch_conn_id=self.test_vm_conn_id)
 
         pool = mock.Mock()
@@ -162,7 +162,7 @@ class TestAzureBatchHook:
 
     @mock.patch(f"{MODULE}.time.sleep", return_value=None)
     @mock.patch(f"{MODULE}.BatchClient")
-    def test_wait_for_all_nodes_waits_for_node_count(self, _mock_batch, mock_sleep):
+    def test_wait_for_all_nodes_waits_for_node_count(self, _mock_batch, mock_sleep) -> None:
         hook = AzureBatchHook(azure_batch_conn_id=self.test_vm_conn_id)
 
         pool = mock.Mock()
@@ -190,7 +190,7 @@ class TestAzureBatchHook:
 
     @mock.patch(f"{MODULE}.time.sleep", return_value=None)
     @mock.patch(f"{MODULE}.BatchClient")
-    def test_wait_for_all_nodes_retries_until_ready(self, _mock_batch, mock_sleep):
+    def test_wait_for_all_nodes_retries_until_ready(self, _mock_batch, mock_sleep) -> None:
         hook = AzureBatchHook(azure_batch_conn_id=self.test_vm_conn_id)
 
         pool = mock.Mock()
@@ -220,7 +220,7 @@ class TestAzureBatchHook:
 
     @mock.patch(f"{MODULE}.time.sleep", return_value=None)
     @mock.patch(f"{MODULE}.BatchClient")
-    def test_wait_for_all_nodes_resize_error(self, _mock_batch, mock_sleep):
+    def test_wait_for_all_nodes_resize_error(self, _mock_batch, mock_sleep) -> None:
         hook = AzureBatchHook(azure_batch_conn_id=self.test_vm_conn_id)
 
         pool = mock.Mock()
@@ -238,7 +238,7 @@ class TestAzureBatchHook:
         assert mock_sleep.call_count == 0
 
     @mock.patch(f"{MODULE}.BatchClient")
-    def test_job_configuration_and_create_job(self, mock_batch):
+    def test_job_configuration_and_create_job(self, mock_batch) -> None:
         hook = AzureBatchHook(azure_batch_conn_id=self.test_vm_conn_id)
         job = hook.configure_job(job_id="myjob", pool_id="mypool")
         hook.create_job(job)
@@ -246,7 +246,7 @@ class TestAzureBatchHook:
         hook.connection.create_job.assert_called_once_with(job)
 
     @mock.patch(f"{MODULE}.BatchClient")
-    def test_add_single_task_to_job(self, mock_batch):
+    def test_add_single_task_to_job(self, mock_batch) -> None:
         hook = AzureBatchHook(azure_batch_conn_id=self.test_vm_conn_id)
         task = hook.configure_task(task_id="mytask", command_line="echo hello")
         hook.add_single_task_to_job(job_id="myjob", task=task)
@@ -254,13 +254,13 @@ class TestAzureBatchHook:
         hook.connection.create_task.assert_called_once_with("myjob", task)
 
     @mock.patch(f"{MODULE}.BatchClient")
-    def test_wait_for_all_task_to_complete_timeout(self, mock_batch):
+    def test_wait_for_all_task_to_complete_timeout(self, mock_batch) -> None:
         hook = AzureBatchHook(azure_batch_conn_id=self.test_cloud_conn_id)
         with pytest.raises(TimeoutError):
             hook.wait_for_job_tasks_to_complete("myjob", -1)
 
     @mock.patch(f"{MODULE}.BatchClient")
-    def test_wait_for_all_task_to_complete_all_success(self, mock_batch):
+    def test_wait_for_all_task_to_complete_all_success(self, mock_batch) -> None:
         hook = AzureBatchHook(azure_batch_conn_id=self.test_cloud_conn_id)
 
         task1 = mock.Mock()
@@ -278,7 +278,7 @@ class TestAzureBatchHook:
         hook.connection.list_tasks.assert_called_once_with("myjob")
 
     @mock.patch(f"{MODULE}.BatchClient")
-    def test_wait_for_all_task_to_complete_failures(self, mock_batch):
+    def test_wait_for_all_task_to_complete_failures(self, mock_batch) -> None:
         hook = AzureBatchHook(azure_batch_conn_id=self.test_cloud_conn_id)
 
         task1 = mock.Mock()
@@ -296,7 +296,7 @@ class TestAzureBatchHook:
         hook.connection.list_tasks.assert_called_once_with("myjob")
 
     @mock.patch(f"{MODULE}.BatchClient")
-    def test_connection_success(self, mock_batch):
+    def test_connection_success(self, mock_batch) -> None:
         hook = AzureBatchHook(azure_batch_conn_id=self.test_cloud_conn_id)
         hook.connection.list_jobs.return_value = iter([])
         status, msg = hook.test_connection()
@@ -304,7 +304,7 @@ class TestAzureBatchHook:
         assert msg == "Successfully connected to Azure Batch."
 
     @mock.patch(f"{MODULE}.BatchClient")
-    def test_connection_failure(self, mock_batch):
+    def test_connection_failure(self, mock_batch) -> None:
         hook = AzureBatchHook(azure_batch_conn_id=self.test_cloud_conn_id)
         hook.connection.list_jobs = PropertyMock(side_effect=Exception("Authentication failed."))
         status, msg = hook.test_connection()

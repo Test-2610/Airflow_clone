@@ -46,7 +46,7 @@ _ITEMS = {
 _FILING = "\n".join(f"{heading}\n{text * 2}" for heading, text in _ITEMS.items())
 
 
-def test_the_10k_spec_checks_metadata_and_labels_documents():
+def test_the_10k_spec_checks_metadata_and_labels_documents() -> None:
     ok = {**APPLE, "fiscal_period_end": "2025-09-27"}
 
     assert SPEC.version == "0.1"
@@ -86,7 +86,7 @@ def test_the_10k_spec_checks_metadata_and_labels_documents():
         ),
     ],
 )
-def test_an_item_is_found_by_its_heading(section, text):
+def test_an_item_is_found_by_its_heading(section, text) -> None:
     assert section.extract(text) == text
 
 
@@ -97,15 +97,15 @@ def test_an_item_is_found_by_its_heading(section, text):
         pytest.param("Risk Factors", id="title-without-item"),
     ],
 )
-def test_an_item_is_not_found_without_its_heading(text):
+def test_an_item_is_not_found_without_its_heading(text) -> None:
     assert Section(item="1A", title="Risk Factors").extract(text) == ""
 
 
-def test_item_1_is_not_found_in_item_1a():
+def test_item_1_is_not_found_in_item_1a() -> None:
     assert Section(item="1", title="Risk Factors").extract("Item 1A. Risk Factors") == ""
 
 
-def test_an_item_runs_to_the_next_items_heading_not_to_a_reference():
+def test_an_item_runs_to_the_next_items_heading_not_to_a_reference() -> None:
     text = (
         "Item 1A. Risk Factors\nDemand can fall; see Item 7 of this report.\n"
         "Item 7 of this report covers sales.\nItem 1B. Unresolved Staff Comments\nNone."
@@ -116,7 +116,7 @@ def test_an_item_runs_to_the_next_items_heading_not_to_a_reference():
     )
 
 
-def test_a_heading_laid_out_as_a_table_row_ends_the_item_before_it():
+def test_a_heading_laid_out_as_a_table_row_ends_the_item_before_it() -> None:
     # The loader's HTML parser writes a heading laid out as a table as one row, with "|" after
     # the number in place of a full stop.
     text = "| Item 1A. | Risk Factors |\nDemand can fall.\n| Item 1B | Unresolved Staff Comments |\nNone."
@@ -126,7 +126,7 @@ def test_a_heading_laid_out_as_a_table_row_ends_the_item_before_it():
     )
 
 
-def test_a_cross_reference_row_ends_an_item_but_never_replaces_it():
+def test_a_cross_reference_row_ends_an_item_but_never_replaces_it() -> None:
     # A cross-reference index lists items as table rows too. A row ends the item before it,
     # and the item's own text, the longest span, still wins over the row's.
     item = "Item 8. Financial Statements and Supplementary Data\n" + "The statements follow. " * 3
@@ -141,7 +141,7 @@ def test_a_cross_reference_row_ends_an_item_but_never_replaces_it():
     assert risk_factors.extract(with_row) == "Item 1A. Risk Factors\nDemand can fall."
 
 
-def test_a_page_header_before_a_table_row_does_not_end_an_item():
+def test_a_page_header_before_a_table_row_does_not_end_an_item() -> None:
     # As in MSFT's 10-K, which repeats "Item 8" alone at the top of every page of the item. A page
     # that opened with a table used to end Item 8 there, with most of its notes left out.
     item = (
@@ -153,7 +153,7 @@ def test_a_page_header_before_a_table_row_does_not_end_an_item():
     assert Section(item="8", title="Financial Statements and Supplementary Data").extract(text) == item
 
 
-def test_a_reference_that_ends_a_sentence_does_not_end_an_item():
+def test_a_reference_that_ends_a_sentence_does_not_end_an_item() -> None:
     # As in UBER's and LYFT's auditor's reports, where a reference used to end Item 8 early.
     text = (
         "Item 8. Financial Statements and Supplementary Data\n"
@@ -167,7 +167,7 @@ def test_a_reference_that_ends_a_sentence_does_not_end_an_item():
     )
 
 
-def test_a_quoted_reference_is_not_a_heading():
+def test_a_quoted_reference_is_not_a_heading() -> None:
     text = (
         'Demand can fall; see the "Item 1A. Risk Factors" section.\nItem 1B. Unresolved Staff Comments\nNone.'
     )
@@ -175,7 +175,7 @@ def test_a_quoted_reference_is_not_a_heading():
     assert Section(item="1A", title="Risk Factors").extract(text) == ""
 
 
-def test_the_item_itself_wins_over_its_table_of_contents_entry():
+def test_the_item_itself_wins_over_its_table_of_contents_entry() -> None:
     toc = "Item 1A. Risk Factors 5\nItem 1B. Unresolved Staff Comments 17"
     item = "Item 1A. Risk Factors\n" + "Demand for the Company's products can fall. " * 3
     text = f"{toc}\n{item}\nItem 1B. Unresolved Staff Comments\nNone."
@@ -183,7 +183,7 @@ def test_the_item_itself_wins_over_its_table_of_contents_entry():
     assert Section(item="1A", title="Risk Factors").extract(text) == item.strip()
 
 
-def test_a_table_of_contents_entry_alone_does_not_count():
+def test_a_table_of_contents_entry_alone_does_not_count() -> None:
     toc_only = _FILING.replace(
         "Item 1A. Risk Factors\n", "Item 1A. Risk Factors 5\nItem 1B. Unresolved 17\n"
     ).replace(_ITEMS["Item 1A. Risk Factors"] * 2, "")
@@ -196,7 +196,7 @@ def test_a_table_of_contents_entry_alone_does_not_count():
     }
 
 
-def test_items_are_found_across_a_filings_pages():
+def test_items_are_found_across_a_filings_pages() -> None:
     # The loader gives one document per PDF page, and each item starts on a different page.
     pages = [
         {
@@ -217,7 +217,7 @@ def test_items_are_found_across_a_filings_pages():
     assert [doc["metadata"]["page_number"] for doc in report.passed] == [1, 2, 3, 4]
 
 
-def test_by_section_gives_one_labeled_document_per_required_item():
+def test_by_section_gives_one_labeled_document_per_required_item() -> None:
     # Two pages of one filing, two items on each: page_number differs between them, so it is
     # not carried over.
     items = [f"{heading}\n{text * 2}" for heading, text in _ITEMS.items()]
@@ -235,7 +235,7 @@ def test_by_section_gives_one_labeled_document_per_required_item():
     ]
 
 
-def test_an_amendment_spec_loads_from_json_and_unknown_keys_are_refused(tmp_path):
+def test_an_amendment_spec_loads_from_json_and_unknown_keys_are_refused(tmp_path) -> None:
     # Amendments get a spec of their own: a 10-K/A often holds only Part III or exhibits.
     amendment = {
         "document_type": "form_10k_amendment",
@@ -263,7 +263,7 @@ def _load(tmp_path, name, text=_FILING, **metadata):
 class TestAcceptance:
     """How DocumentSpec is used: the 10-K spec checks loaded filings before they are embedded."""
 
-    def test_filings_that_meet_the_spec_are_labeled_for_embedding(self, tmp_path):
+    def test_filings_that_meet_the_spec_are_labeled_for_embedding(self, tmp_path) -> None:
         """
         AT1: AAPL's 10-Ks for fiscal 2024 and 2025 pass, and each chunk names its filing.
 
@@ -295,7 +295,7 @@ class TestAcceptance:
             held_back={},
         )
 
-    def test_a_filing_missing_required_metadata_is_held_back_with_the_reason(self, tmp_path):
+    def test_a_filing_missing_required_metadata_is_held_back_with_the_reason(self, tmp_path) -> None:
         """AT2: a filing loaded without fiscal_period_end is not passed on to embedding, and the report says why."""
         documents = _load(tmp_path, "aapl-10k-2025.txt", **APPLE)
 
@@ -305,7 +305,7 @@ class TestAcceptance:
             held_back={"aapl-10k-2025.txt": ["missing fiscal_period_end"]},
         )
 
-    def test_a_filing_outside_the_vocabulary_is_held_back_with_the_reason(self, tmp_path):
+    def test_a_filing_outside_the_vocabulary_is_held_back_with_the_reason(self, tmp_path) -> None:
         """AT3: an 8-K is not an annual report, so it is held back, and the report names the allowed form types."""
         documents = _load(
             tmp_path, "aapl-8k-2025.txt", **{**APPLE, "form_type": "8-K"}, fiscal_period_end="2025-09-27"
@@ -317,7 +317,7 @@ class TestAcceptance:
             held_back={"aapl-8k-2025.txt": ["form_type='8-K' is not one of ['10-K', '10-KT']"]},
         )
 
-    def test_a_filing_missing_a_required_item_is_held_back_with_the_reason(self, tmp_path):
+    def test_a_filing_missing_a_required_item_is_held_back_with_the_reason(self, tmp_path) -> None:
         """AT4: a 10-K without Item 1A, Risk Factors, is held back, and the report names the missing item."""
         without_risk_factors = "\n".join(
             f"{heading}\n{text * 2}" for heading, text in _ITEMS.items() if heading != "Item 1A. Risk Factors"
@@ -332,7 +332,7 @@ class TestAcceptance:
             held_back={"aapl-10k-2025.txt": ["missing Item 1A. Risk Factors"]},
         )
 
-    def test_a_misspelled_rule_cannot_silently_turn_off_a_check(self, tmp_path):
+    def test_a_misspelled_rule_cannot_silently_turn_off_a_check(self, tmp_path) -> None:
         """
         AT5: a spec with required_metdata instead of required_metadata fails to load, naming the key.
 
@@ -346,7 +346,7 @@ class TestAcceptance:
             DocumentSpec.load(typo)
 
 
-def test_a_json_spec_may_name_its_json_schema(tmp_path):
+def test_a_json_spec_may_name_its_json_schema(tmp_path) -> None:
     # Editors find a JSON file's schema through a top-level "$schema" key.
     path = tmp_path / "filings_10k.spec.json"
     path.write_text(
@@ -356,7 +356,7 @@ def test_a_json_spec_may_name_its_json_schema(tmp_path):
     assert DocumentSpec.load(path).json_schema == "./document_spec.schema.json"
 
 
-def test_a_check_result_cannot_be_changed():
+def test_a_check_result_cannot_be_changed() -> None:
     report = SPEC.check([])
 
     with pytest.raises(ValidationError, match="frozen"):

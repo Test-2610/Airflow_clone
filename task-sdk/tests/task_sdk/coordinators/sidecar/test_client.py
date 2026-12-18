@@ -199,7 +199,7 @@ def _signals(sidecar: PythonSidecar) -> MagicMock:
 
 
 class TestCall:
-    def test_starts_one_sidecar_for_the_task(self, client, starter):
+    def test_starts_one_sidecar_for_the_task(self, client, starter) -> None:
         client.call(_KeyCall(key="first"), _make_finish())
         client.call(_KeyCall(key="second"), _make_finish())
 
@@ -214,13 +214,13 @@ class TestCall:
             "on_exit": client._on_exit,
         }
 
-    def test_starts_no_sidecar_until_it_has_a_call(self, client, starter):
+    def test_starts_no_sidecar_until_it_has_a_call(self, client, starter) -> None:
         client.check_deadlines()
         client.close()
 
         assert starter.sidecars == []
 
-    def test_sends_the_queued_calls_one_at_a_time_in_order(self, client, starter):
+    def test_sends_the_queued_calls_one_at_a_time_in_order(self, client, starter) -> None:
         on_first, on_second = _make_finish(), _make_finish()
         client.call(_KeyCall(key="first"), on_first)
         client.call(_KeyCall(key="second"), on_second)
@@ -247,7 +247,7 @@ class TestCall:
             pytest.param(float("inf"), id="inf"),
         ],
     )
-    def test_a_call_whose_timeout_is_not_a_positive_number_is_refused(self, client, starter, seconds):
+    def test_a_call_whose_timeout_is_not_a_positive_number_is_refused(self, client, starter, seconds) -> None:
         on_result = _make_finish()
 
         client.call(_TimedCall(seconds=seconds), on_result)
@@ -269,7 +269,7 @@ class TestCall:
         on_result.assert_called_once_with(SidecarCallFailed(error="The Python sidecar takes no _OtherCall"))
         assert starter.sidecars == []
 
-    def test_a_refused_call_gets_its_fallback(self, client, starter):
+    def test_a_refused_call_gets_its_fallback(self, client, starter) -> None:
         on_result = _make_finish()
 
         client.call(_TimedCall(seconds=0.0, with_fallback=True), on_result)
@@ -277,7 +277,7 @@ class TestCall:
         on_result.assert_called_once()
         assert isinstance(on_result.call_args.args[0], _EchoReply)
 
-    def test_a_sidecar_that_cannot_start_fails_the_queued_calls(self, client, starter):
+    def test_a_sidecar_that_cannot_start_fails_the_queued_calls(self, client, starter) -> None:
         starter.error = OSError("fork failed")
         on_result = _make_finish()
 
@@ -287,7 +287,7 @@ class TestCall:
             SidecarCallFailed(error="The Python sidecar could not be started: fork failed")
         )
 
-    def test_a_call_that_cannot_be_sent_waits_for_the_next_process(self, client, starter):
+    def test_a_call_that_cannot_be_sent_waits_for_the_next_process(self, client, starter) -> None:
         """The process can exit between asking for a call and being sent one."""
         on_result = _make_finish()
         client.call(_KeyCall(key="first"), on_result)
@@ -303,7 +303,7 @@ class TestCall:
         assert _get_sent_keys(starter.sidecars[1]) == ["first"]
         on_result.assert_not_called()
 
-    def test_a_call_that_cannot_be_encoded_fails_and_the_next_call_runs(self, client, starter):
+    def test_a_call_that_cannot_be_encoded_fails_and_the_next_call_runs(self, client, starter) -> None:
         on_first, on_unencodable, on_third = _make_finish(), _make_finish(), _make_finish()
         client.call(_KeyCall(key="first"), on_first)
         # msgpack cannot encode an int this large.
@@ -327,7 +327,7 @@ class TestCall:
         ("seconds", "expected"),
         [pytest.param(None, None, id="no-timeout"), pytest.param(2.0, 2.0 + _TIMEOUT_MARGIN, id="timeout")],
     )
-    def test_a_call_may_run_for_its_timeout_and_a_margin(self, seconds, expected):
+    def test_a_call_may_run_for_its_timeout_and_a_margin(self, seconds, expected) -> None:
         assert _get_time_limit(_TimedCall(seconds=seconds)) == expected
 
 
@@ -361,13 +361,13 @@ class TestLostProcess:
         assert _get_sent_keys(new) == ["first", "second"]
         assert [finish.call_count for finish in on_queued] == [1, 0]
 
-    def test_a_process_that_crashes(self, client, starter, old, on_running, on_queued):
+    def test_a_process_that_crashes(self, client, starter, old, on_running, on_queued) -> None:
         _crash(old)
 
         on_running.assert_called_once_with(SidecarCallFailed(error=EXITED_ERROR))
         self._assert_queued_calls_run_on_a_new_process(starter, old, on_queued)
 
-    def test_a_process_stuck_past_its_deadline(self, client, starter, old, on_running, on_queued):
+    def test_a_process_stuck_past_its_deadline(self, client, starter, old, on_running, on_queued) -> None:
         _run_past_its_deadline(old, cast("_TimedCall", old.running_call))
 
         client.check_deadlines()
@@ -417,7 +417,7 @@ class TestLostProcess:
             ),
         ],
     )
-    def test_a_process_that_answers_a_call_resets_the_count(self, client, starter, answer):
+    def test_a_process_that_answers_a_call_resets_the_count(self, client, starter, answer) -> None:
         for i in range(_MAX_LOST_PROCESSES * 2):
             client.call(_KeyCall(key=str(i)), _make_finish())
             sidecar = starter.sidecars[-1]
@@ -436,7 +436,7 @@ class TestLostProcess:
             pytest.param(lambda client, sidecar: client.cancel(sidecar.running_call, "stuck"), id="replaced"),
         ],
     )
-    def test_a_process_that_only_starts_does_not_reset_the_count(self, client, starter, lose):
+    def test_a_process_that_only_starts_does_not_reset_the_count(self, client, starter, lose) -> None:
         for i in range(_MAX_LOST_PROCESSES + 1):
             client.call(_KeyCall(key=str(i)), _make_finish())
         for _ in range(_MAX_LOST_PROCESSES):
@@ -447,7 +447,7 @@ class TestLostProcess:
         assert len(starter.sidecars) == _MAX_LOST_PROCESSES
         assert client._breaker.is_open
 
-    def test_a_process_that_cannot_start_counts_as_lost(self, client, starter):
+    def test_a_process_that_cannot_start_counts_as_lost(self, client, starter) -> None:
         starter.error = OSError("fork failed")
         for i in range(_MAX_LOST_PROCESSES):
             client.call(_KeyCall(key=str(i)), _make_finish())
@@ -456,7 +456,7 @@ class TestLostProcess:
 
 
 class TestDeadlines:
-    def test_a_call_within_its_margin_is_left_to_the_process(self, client, starter):
+    def test_a_call_within_its_margin_is_left_to_the_process(self, client, starter) -> None:
         on_result = _make_finish()
         client.call(_TimedCall(seconds=_TIMEOUT), on_result)
         sidecar = starter.sidecars[0]
@@ -468,7 +468,7 @@ class TestDeadlines:
         _signals(sidecar).assert_not_called()
         on_result.assert_not_called()
 
-    def test_a_call_with_no_timeout_never_expires(self, client, starter):
+    def test_a_call_with_no_timeout_never_expires(self, client, starter) -> None:
         on_result = _make_finish()
         client.call(_KeyCall(key="first"), on_result)
         sidecar = starter.sidecars[0]
@@ -480,7 +480,7 @@ class TestDeadlines:
         _signals(sidecar).assert_not_called()
         on_result.assert_not_called()
 
-    def test_a_process_that_does_not_start_in_time_is_replaced(self, client, starter):
+    def test_a_process_that_does_not_start_in_time_is_replaced(self, client, starter) -> None:
         """No call is sent before the process asks, so only its start can time it out."""
         on_result = _make_finish()
         client.call(_KeyCall(key="first"), on_result)
@@ -494,7 +494,7 @@ class TestDeadlines:
         _ask_for_a_call(starter.sidecars[1])
         assert _get_sent_keys(starter.sidecars[1]) == ["first"]
 
-    def test_a_process_that_has_started_has_no_startup_deadline(self, client, starter):
+    def test_a_process_that_has_started_has_no_startup_deadline(self, client, starter) -> None:
         client.call(_KeyCall(key="first"), _make_finish())
         sidecar = starter.sidecars[0]
         _ask_for_a_call(sidecar)
@@ -516,13 +516,13 @@ class TestExiting:
         _crash(dead)
         return dead
 
-    def test_is_replaced_by_the_next_call_without_being_stopped(self, client, starter, dead):
+    def test_is_replaced_by_the_next_call_without_being_stopped(self, client, starter, dead) -> None:
         client.call(_KeyCall(key="second"), _make_finish())
 
         assert len(starter.sidecars) == 2
         assert client._exiting == [dead]
 
-    def test_is_reaped_once_it_exits(self, client, dead):
+    def test_is_reaped_once_it_exits(self, client, dead) -> None:
         client.check_deadlines()
         assert client._exiting == [dead]
 
@@ -532,7 +532,7 @@ class TestExiting:
         assert client._exiting == []
         _signals(dead).assert_not_called()
 
-    def test_is_killed_if_it_does_not_exit_in_time(self, client, dead):
+    def test_is_killed_if_it_does_not_exit_in_time(self, client, dead) -> None:
         dead.kill_at = time.monotonic() - 1
 
         client.check_deadlines()
@@ -542,7 +542,7 @@ class TestExiting:
         assert client._exiting == [dead]
 
     @patch("airflow.sdk.coordinators._sidecar.client.EXIT_TIMEOUT", 0.0)
-    def test_is_killed_when_the_client_closes(self, client, dead):
+    def test_is_killed_when_the_client_closes(self, client, dead) -> None:
         cast("MagicMock", dead._process).wait.side_effect = [psutil.TimeoutExpired(0), -signal.SIGKILL]
 
         client.close()
@@ -552,7 +552,7 @@ class TestExiting:
 
 
 class TestCancel:
-    def test_a_queued_call_fails_and_is_never_sent(self, client, starter):
+    def test_a_queued_call_fails_and_is_never_sent(self, client, starter) -> None:
         on_running, on_queued = _make_finish(), _make_finish()
         queued = _KeyCall(key="queued")
         client.call(_KeyCall(key="running"), on_running)
@@ -565,7 +565,7 @@ class TestCancel:
         _answer_running_call(starter.sidecars[0], req_id=2)
         assert _get_sent_keys(starter.sidecars[0]) == ["running"]
 
-    def test_a_running_call_fails_and_its_process_is_replaced(self, client, starter):
+    def test_a_running_call_fails_and_its_process_is_replaced(self, client, starter) -> None:
         on_running, on_queued = _make_finish(), _make_finish()
         running = _KeyCall(key="running")
         client.call(running, on_running)
@@ -581,7 +581,7 @@ class TestCancel:
         assert _get_sent_keys(starter.sidecars[1]) == ["queued"]
         on_queued.assert_not_called()
 
-    def test_an_answered_call_is_left_alone(self, client, starter):
+    def test_an_answered_call_is_left_alone(self, client, starter) -> None:
         done = _KeyCall(key="done")
         client.call(done, _make_finish())
         sidecar = starter.sidecars[0]
@@ -594,7 +594,7 @@ class TestCancel:
 
 
 class TestClose:
-    def test_fails_the_queued_calls_and_lets_the_running_call_finish(self, client, starter):
+    def test_fails_the_queued_calls_and_lets_the_running_call_finish(self, client, starter) -> None:
         on_running, on_queued = _make_finish(), _make_finish()
         client.call(_KeyCall(key="running"), on_running)
         client.call(_KeyCall(key="queued"), on_queued)
@@ -614,7 +614,7 @@ class TestClose:
         _signals(sidecar).assert_not_called()
 
     @patch("airflow.sdk.coordinators._sidecar.client.EXIT_TIMEOUT", 0.0)
-    def test_kills_a_process_whose_running_call_does_not_finish_in_time(self, client, starter):
+    def test_kills_a_process_whose_running_call_does_not_finish_in_time(self, client, starter) -> None:
         on_running = _make_finish()
         client.call(_KeyCall(key="running"), on_running)
         sidecar = starter.sidecars[0]
@@ -626,7 +626,7 @@ class TestClose:
         _signals(sidecar).assert_called_once_with(signal.SIGKILL)
         on_running.assert_called_once_with(SidecarCallFailed(error=STOPPED_ERROR))
 
-    def test_a_call_after_close_fails_without_starting_a_sidecar(self, client, starter):
+    def test_a_call_after_close_fails_without_starting_a_sidecar(self, client, starter) -> None:
         on_result = _make_finish()
         client.close()
 
@@ -635,7 +635,7 @@ class TestClose:
         on_result.assert_called_once_with(SidecarCallFailed(error=STOPPED_ERROR))
         assert starter.sidecars == []
 
-    def test_a_call_sent_while_closing_fails_without_starting_a_sidecar(self, client, starter):
+    def test_a_call_sent_while_closing_fails_without_starting_a_sidecar(self, client, starter) -> None:
         """Closing services the task's selector, so a task that is still alive can send a call meanwhile."""
         client.call(_KeyCall(key="first"), _make_finish())
         sidecar = starter.sidecars[0]
@@ -719,7 +719,7 @@ class TestFallback:
             "loc": ANY,
         } in captured_logs
 
-    def test_a_failed_call_without_a_fallback_gets_the_failure(self, send, on_result):
+    def test_a_failed_call_without_a_fallback_gets_the_failure(self, send, on_result) -> None:
         sidecar = send(_TimedCall())
 
         sidecar._handle_call_failed(SidecarCallFailed(error="boom"), _LOG, req_id=2)
@@ -745,7 +745,7 @@ class TestFallback:
             "exc_info": ANY,
         } in captured_logs
 
-    def test_a_reply_is_not_replaced_by_the_fallback(self, send, on_result):
+    def test_a_reply_is_not_replaced_by_the_fallback(self, send, on_result) -> None:
         sidecar = send(_TimedCall(with_fallback=True))
 
         _answer_running_call(sidecar, req_id=2, value=5)

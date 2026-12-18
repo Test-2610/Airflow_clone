@@ -53,7 +53,7 @@ class TestConsumerHook:
             )
         )
 
-    def test_consume_messages(self):
+    def test_consume_messages(self) -> None:
         """test initialization of AdminClientHook"""
 
         # Standard Init

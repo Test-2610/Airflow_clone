@@ -104,7 +104,7 @@ class TestGetTaskState:
         assert response.status_code == 404
         assert response.json()["detail"]["reason"] == "not_found"
 
-    def test_get_returns_value(self, client: TestClient, create_task_instance: CreateTaskInstance):
+    def test_get_returns_value(self, client: TestClient, create_task_instance: CreateTaskInstance) -> None:
         ti = create_task_instance()
         client.put(_api_url(ti.id, "job_id"), json={"value": "spark_001"})
 
@@ -121,13 +121,13 @@ class TestGetTaskState:
         assert response.status_code == 404
         assert response.json()["detail"]["reason"] == "not_found"
 
-    def test_get_missing_ti_returns_404(self, client: TestClient):
+    def test_get_missing_ti_returns_404(self, client: TestClient) -> None:
         response = client.get(_api_url(uuid4(), "any_key"))
 
         assert response.status_code == 404
         assert "Task instance" in response.json()["detail"]["message"]
 
-    def test_get_key_with_slash(self, client: TestClient, create_task_instance: CreateTaskInstance):
+    def test_get_key_with_slash(self, client: TestClient, create_task_instance: CreateTaskInstance) -> None:
         ti = create_task_instance()
         client.put(_api_url(ti.id, "spark/job_id"), json={"value": "spark_001"})
 
@@ -155,7 +155,7 @@ class TestGetTaskState:
 
 
 class TestPutTaskState:
-    def test_put_creates_row(self, client: TestClient, create_task_instance: CreateTaskInstance):
+    def test_put_creates_row(self, client: TestClient, create_task_instance: CreateTaskInstance) -> None:
         ti = create_task_instance()
 
         response = client.put(_api_url(ti.id, "job_id"), json={"value": "spark_001"})
@@ -273,7 +273,7 @@ class TestPutTaskState:
                 headers={"Content-Type": "application/json"},
             )
 
-    def test_put_missing_ti_returns_404(self, client: TestClient):
+    def test_put_missing_ti_returns_404(self, client: TestClient) -> None:
         response = client.put(_api_url(uuid4(), "job_id"), json={"value": "x"})
 
         assert response.status_code == 404
@@ -311,7 +311,7 @@ class TestPutTaskState:
             "message": f"DagRun with dag_id={ti.dag_id} and run_id={ti.run_id} not found",
         }
 
-    def test_put_key_with_slash(self, client: TestClient, create_task_instance: CreateTaskInstance):
+    def test_put_key_with_slash(self, client: TestClient, create_task_instance: CreateTaskInstance) -> None:
         ti = create_task_instance()
 
         response = client.put(_api_url(ti.id, "spark/job_id"), json={"value": "spark_001"})
@@ -321,7 +321,7 @@ class TestPutTaskState:
 
 
 class TestDeleteTaskState:
-    def test_delete_removes_key(self, client: TestClient, create_task_instance: CreateTaskInstance):
+    def test_delete_removes_key(self, client: TestClient, create_task_instance: CreateTaskInstance) -> None:
         ti = create_task_instance()
         client.put(_api_url(ti.id, "job_id"), json={"value": "spark_001"})
 

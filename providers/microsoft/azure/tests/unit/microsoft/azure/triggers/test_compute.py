@@ -32,7 +32,7 @@ POKE_INTERVAL = 10.0
 
 
 class TestAzureVirtualMachineStateTrigger:
-    def test_serialize(self):
+    def test_serialize(self) -> None:
         trigger = AzureVirtualMachineStateTrigger(
             resource_group_name=RESOURCE_GROUP,
             vm_name=VM_NAME,
@@ -61,7 +61,7 @@ class TestAzureVirtualMachineStateTrigger:
         "airflow.providers.microsoft.azure.hooks.compute.AzureComputeHook.async_get_power_state",
         new_callable=mock.AsyncMock,
     )
-    async def test_run_immediate_success(self, mock_get_power_state):
+    async def test_run_immediate_success(self, mock_get_power_state) -> None:
         mock_get_power_state.return_value = TARGET_STATE
 
         trigger = AzureVirtualMachineStateTrigger(
@@ -85,7 +85,7 @@ class TestAzureVirtualMachineStateTrigger:
         "airflow.providers.microsoft.azure.hooks.compute.AzureComputeHook.async_get_power_state",
         new_callable=mock.AsyncMock,
     )
-    async def test_run_polls_until_success(self, mock_get_power_state, mock_sleep):
+    async def test_run_polls_until_success(self, mock_get_power_state, mock_sleep) -> None:
         mock_get_power_state.side_effect = ["deallocated", TARGET_STATE]
 
         trigger = AzureVirtualMachineStateTrigger(
@@ -109,7 +109,7 @@ class TestAzureVirtualMachineStateTrigger:
         "airflow.providers.microsoft.azure.hooks.compute.AzureComputeHook.async_get_power_state",
         new_callable=mock.AsyncMock,
     )
-    async def test_run_error(self, mock_get_power_state):
+    async def test_run_error(self, mock_get_power_state) -> None:
         mock_get_power_state.side_effect = Exception("API error")
 
         trigger = AzureVirtualMachineStateTrigger(

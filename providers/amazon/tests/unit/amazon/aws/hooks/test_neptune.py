@@ -45,11 +45,11 @@ def neptune_cluster_id(neptune_hook: NeptuneHook) -> str:
 
 
 class TestNeptuneHook:
-    def test_get_conn_returns_a_boto3_connection(self):
+    def test_get_conn_returns_a_boto3_connection(self) -> None:
         hook = NeptuneHook(aws_conn_id="aws_default")
         assert hook.get_conn() is not None
 
-    def test_get_cluster_status(self, neptune_hook: NeptuneHook, neptune_cluster_id):
+    def test_get_cluster_status(self, neptune_hook: NeptuneHook, neptune_cluster_id) -> None:
         assert neptune_hook.get_cluster_status(neptune_cluster_id) is not None
 
     @mock.patch.object(NeptuneHook, "get_waiter")

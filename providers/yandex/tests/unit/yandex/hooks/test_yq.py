@@ -47,7 +47,7 @@ class TestYandexCloudYqHook:
         self.connection = Connection(extra={"service_account_json": SERVICE_ACCOUNT_AUTH_KEY_JSON})
 
     @responses.activate()
-    def test_oauth_token_usage(self):
+    def test_oauth_token_usage(self) -> None:
         responses.post(
             "https://api.yandex-query.cloud.yandex.net/api/fq/v1/queries",
             match=[
@@ -72,7 +72,7 @@ class TestYandexCloudYqHook:
 
     @responses.activate()
     @mock.patch("yandexcloud.auth.get_auth_token", return_value=IAM_TOKEN)
-    def test_metadata_token_usage(self, mock_get_auth_token):
+    def test_metadata_token_usage(self, mock_get_auth_token) -> None:
         responses.post(
             "https://api.yandex-query.cloud.yandex.net/api/fq/v1/queries",
             match=[
@@ -92,7 +92,7 @@ class TestYandexCloudYqHook:
 
     @mock.patch("yandexcloud._auth_fabric.__validate_service_account_key")
     @mock.patch("yandexcloud.auth.get_auth_token", return_value=IAM_TOKEN)
-    def test_select_results(self, mock_get_auth_token, mock_validate):
+    def test_select_results(self, mock_get_auth_token, mock_validate) -> None:
         with mock.patch.multiple(
             "yandex_query_client.YQHttpClient",
             create_query=mock.DEFAULT,

@@ -49,7 +49,7 @@ TEST_OUTPUT_URI_PREFIX = "test-bucket/test-results/run-1"
 
 
 class TestTranslationLegacyDatasetLink:
-    def test_get_link(self):
+    def test_get_link(self) -> None:
         result = TranslationLegacyDatasetLink()._format_link(
             location=TEST_LOCATION, dataset_id=TEST_DATASET_ID, project_id=TEST_PROJECT_ID
         )
@@ -60,13 +60,13 @@ class TestTranslationLegacyDatasetLink:
 
 
 class TestTranslationDatasetListLink:
-    def test_get_link(self):
+    def test_get_link(self) -> None:
         result = TranslationDatasetListLink()._format_link(project_id=TEST_PROJECT_ID)
         assert result == BASE_LINK + "/translation/datasets?project=test-project"
 
 
 class TestTranslationLegacyModelLink:
-    def test_get_link(self):
+    def test_get_link(self) -> None:
         result = TranslationLegacyModelLink()._format_link(
             location=TEST_LOCATION,
             dataset_id=TEST_DATASET_ID,
@@ -81,7 +81,7 @@ class TestTranslationLegacyModelLink:
 
 
 class TestTranslationLegacyModelTrainLink:
-    def test_get_link(self):
+    def test_get_link(self) -> None:
         result = TranslationLegacyModelTrainLink()._format_link(
             location=TEST_LOCATION, dataset_id=TEST_DATASET_ID, project_id=TEST_PROJECT_ID
         )
@@ -91,7 +91,7 @@ class TestTranslationLegacyModelTrainLink:
 
 
 class TestTranslationLegacyModelPredictLink:
-    def test_get_link(self):
+    def test_get_link(self) -> None:
         result = TranslationLegacyModelPredictLink()._format_link(
             location=TEST_LOCATION,
             dataset_id=TEST_DATASET_ID,
@@ -106,7 +106,7 @@ class TestTranslationLegacyModelPredictLink:
 
 
 class TestTranslationNativeDatasetLink:
-    def test_get_link(self):
+    def test_get_link(self) -> None:
         result = TranslationNativeDatasetLink()._format_link(
             location=TEST_LOCATION, dataset_id=TEST_DATASET_ID, project_id=TEST_PROJECT_ID
         )
@@ -117,13 +117,13 @@ class TestTranslationNativeDatasetLink:
 
 
 class TestTranslationDatasetsListLink:
-    def test_get_link(self):
+    def test_get_link(self) -> None:
         result = TranslationDatasetsListLink()._format_link(project_id=TEST_PROJECT_ID)
         assert result == BASE_LINK + "/translation/datasets?project=test-project"
 
 
 class TestTranslationModelLink:
-    def test_get_link(self):
+    def test_get_link(self) -> None:
         result = TranslationModelLink()._format_link(
             location=TEST_LOCATION,
             dataset_id=TEST_DATASET_ID,
@@ -138,33 +138,33 @@ class TestTranslationModelLink:
 
 
 class TestTranslationModelsListLink:
-    def test_get_link(self):
+    def test_get_link(self) -> None:
         result = TranslationModelsListLink()._format_link(project_id=TEST_PROJECT_ID)
         assert result == BASE_LINK + "/translation/models/list?project=test-project"
 
 
 class TestTranslationGlossariesListLink:
-    def test_get_link(self):
+    def test_get_link(self) -> None:
         result = TranslationGlossariesListLink()._format_link(project_id=TEST_PROJECT_ID)
         assert result == BASE_LINK + "/translation/hub/resources?project=test-project"
 
 
 class TestTranslateTextBatchLink:
-    def test_extract_output_uri_prefix_strips_gs_scheme(self):
+    def test_extract_output_uri_prefix_strips_gs_scheme(self) -> None:
         output_config = {"gcs_destination": {"output_uri_prefix": "gs://" + TEST_OUTPUT_URI_PREFIX}}
         assert TranslateTextBatchLink.extract_output_uri_prefix(output_config) == TEST_OUTPUT_URI_PREFIX
 
-    def test_extract_output_uri_prefix_keeps_relative_prefix(self):
+    def test_extract_output_uri_prefix_keeps_relative_prefix(self) -> None:
         long_prefix = {"gcs_destination": {"output_uri_prefix": TEST_OUTPUT_URI_PREFIX}}
         assert TranslateTextBatchLink.extract_output_uri_prefix(long_prefix) == TEST_OUTPUT_URI_PREFIX
 
-    def test_get_link(self):
+    def test_get_link(self) -> None:
         result = TranslateTextBatchLink()._format_link(
             project_id=TEST_PROJECT_ID, output_uri_prefix=TEST_OUTPUT_URI_PREFIX
         )
         assert result == BASE_LINK + "/storage/browser/test-bucket/test-results/run-1?project=test-project"
 
-    def test_persist(self):
+    def test_persist(self) -> None:
         mock_context = mock.MagicMock()
         mock_context["ti"] = mock.MagicMock()
         mock_context["task"] = mock.MagicMock(spec=[])
@@ -182,14 +182,14 @@ class TestTranslateTextBatchLink:
 
 
 class TestTranslateResultByOutputConfigLink:
-    def test_extract_output_uri_prefix(self):
+    def test_extract_output_uri_prefix(self) -> None:
         output_config = {"gcs_destination": {"output_uri_prefix": "gs://" + TEST_OUTPUT_URI_PREFIX}}
         assert (
             TranslateResultByOutputConfigLink.extract_output_uri_prefix(output_config)
             == TEST_OUTPUT_URI_PREFIX
         )
 
-    def test_persist(self):
+    def test_persist(self) -> None:
         mock_context = mock.MagicMock()
         mock_context["ti"] = mock.MagicMock()
         mock_context["task"] = mock.MagicMock(spec=[])
@@ -205,7 +205,7 @@ class TestTranslateResultByOutputConfigLink:
             value={"project_id": TEST_PROJECT_ID, "output_uri_prefix": TEST_OUTPUT_URI_PREFIX},
         )
 
-    def test_get_link(self):
+    def test_get_link(self) -> None:
         result = TranslateResultByOutputConfigLink()._format_link(
             project_id=TEST_PROJECT_ID, output_uri_prefix=TEST_OUTPUT_URI_PREFIX
         )

@@ -32,7 +32,7 @@ TABLE = {
 }
 
 
-def test_bigtable_handler_deleters_match_deletion_order():
+def test_bigtable_handler_deleters_match_deletion_order() -> None:
     handler = bigtable.BigtableDeleteHandler()
     assert set(handler.DELETERS.keys()) == set(handler.DELETION_ORDER)
     assert handler.DELETION_ORDER == [
@@ -94,7 +94,7 @@ async def test_delete_resource_success(
     ],
 )
 @patch.object(bigtable, "_get_table_admin_client", autospec=True)
-async def test_delete_resource_handles_errors(mock_get_client, error, expected):
+async def test_delete_resource_handles_errors(mock_get_client, error, expected) -> None:
     mock_client = create_autospec(BigtableTableAdminAsyncClient, instance=True)
     mock_client.delete_table.side_effect = error
     mock_get_client.return_value = mock_client

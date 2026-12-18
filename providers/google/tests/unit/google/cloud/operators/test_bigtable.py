@@ -89,7 +89,7 @@ class TestBigtableInstanceCreate:
         mock_hook.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_create_instance_that_exists(self, mock_hook):
+    def test_create_instance_that_exists(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = mock.Mock(Instance)
 
         op = BigtableCreateInstanceOperator(
@@ -110,7 +110,7 @@ class TestBigtableInstanceCreate:
         mock_hook.return_value.create_instance.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_create_instance_that_exists_empty_project_id(self, mock_hook):
+    def test_create_instance_that_exists_empty_project_id(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = mock.Mock(Instance)
 
         op = BigtableCreateInstanceOperator(
@@ -130,7 +130,7 @@ class TestBigtableInstanceCreate:
         mock_hook.return_value.create_instance.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_different_error_reraised(self, mock_hook):
+    def test_different_error_reraised(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = None
         op = BigtableCreateInstanceOperator(
             project_id=PROJECT_ID,
@@ -168,7 +168,7 @@ class TestBigtableInstanceCreate:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_create_instance_that_doesnt_exists(self, mock_hook):
+    def test_create_instance_that_doesnt_exists(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = None
         op = BigtableCreateInstanceOperator(
             project_id=PROJECT_ID,
@@ -199,7 +199,7 @@ class TestBigtableInstanceCreate:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_create_instance_with_replicas_that_doesnt_exists(self, mock_hook):
+    def test_create_instance_with_replicas_that_doesnt_exists(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = None
         op = BigtableCreateInstanceOperator(
             project_id=PROJECT_ID,
@@ -233,7 +233,7 @@ class TestBigtableInstanceCreate:
 
 class TestBigtableInstanceUpdate:
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_update_execute(self, mock_hook):
+    def test_update_execute(self, mock_hook) -> None:
         op = BigtableUpdateInstanceOperator(
             project_id=PROJECT_ID,
             instance_id=INSTANCE_ID,
@@ -259,7 +259,7 @@ class TestBigtableInstanceUpdate:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_update_execute_empty_project_id(self, mock_hook):
+    def test_update_execute_empty_project_id(self, mock_hook) -> None:
         op = BigtableUpdateInstanceOperator(
             instance_id=INSTANCE_ID,
             instance_display_name=INSTANCE_DISPLAY_NAME,
@@ -288,7 +288,7 @@ class TestBigtableInstanceUpdate:
         [("instance_id", PROJECT_ID, "")],
     )
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_empty_attribute(self, mock_hook, missing_attribute, project_id, instance_id):
+    def test_empty_attribute(self, mock_hook, missing_attribute, project_id, instance_id) -> None:
         with pytest.raises(AirflowException) as ctx:
             BigtableUpdateInstanceOperator(
                 project_id=project_id,
@@ -303,7 +303,7 @@ class TestBigtableInstanceUpdate:
         mock_hook.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_update_instance_that_doesnt_exists(self, mock_hook):
+    def test_update_instance_that_doesnt_exists(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = None
         op = BigtableUpdateInstanceOperator(
             project_id=PROJECT_ID,
@@ -328,7 +328,7 @@ class TestBigtableInstanceUpdate:
         mock_hook.return_value.update_instance.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_update_instance_that_doesnt_exists_empty_project_id(self, mock_hook):
+    def test_update_instance_that_doesnt_exists_empty_project_id(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = None
         op = BigtableUpdateInstanceOperator(
             instance_id=INSTANCE_ID,
@@ -352,7 +352,7 @@ class TestBigtableInstanceUpdate:
         mock_hook.return_value.update_instance.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_different_error_reraised(self, mock_hook):
+    def test_different_error_reraised(self, mock_hook) -> None:
         op = BigtableUpdateInstanceOperator(
             project_id=PROJECT_ID,
             instance_id=INSTANCE_ID,
@@ -409,7 +409,7 @@ class TestBigtableClusterUpdate:
         mock_hook.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_updating_cluster_but_instance_does_not_exists(self, mock_hook):
+    def test_updating_cluster_but_instance_does_not_exists(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = None
         op = BigtableUpdateClusterOperator(
             project_id=PROJECT_ID,
@@ -432,7 +432,7 @@ class TestBigtableClusterUpdate:
         mock_hook.return_value.update_cluster.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_updating_cluster_but_instance_does_not_exists_empty_project_id(self, mock_hook):
+    def test_updating_cluster_but_instance_does_not_exists_empty_project_id(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = None
         op = BigtableUpdateClusterOperator(
             instance_id=INSTANCE_ID,
@@ -454,7 +454,7 @@ class TestBigtableClusterUpdate:
         mock_hook.return_value.update_cluster.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_updating_cluster_that_does_not_exists(self, mock_hook):
+    def test_updating_cluster_that_does_not_exists(self, mock_hook) -> None:
         instance = mock_hook.return_value.get_instance.return_value = mock.Mock(Instance)
         mock_hook.return_value.update_cluster.side_effect = AirflowException(
             f"Dependency: cluster '{CLUSTER_ID}' does not exist for instance '{INSTANCE_ID}'."
@@ -482,7 +482,7 @@ class TestBigtableClusterUpdate:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_updating_cluster_that_does_not_exists_empty_project_id(self, mock_hook):
+    def test_updating_cluster_that_does_not_exists_empty_project_id(self, mock_hook) -> None:
         instance = mock_hook.return_value.get_instance.return_value = mock.Mock(Instance)
         mock_hook.return_value.update_cluster.side_effect = AirflowException(
             f"Dependency: cluster '{CLUSTER_ID}' does not exist for instance '{INSTANCE_ID}'."
@@ -509,7 +509,7 @@ class TestBigtableClusterUpdate:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_different_error_reraised(self, mock_hook):
+    def test_different_error_reraised(self, mock_hook) -> None:
         op = BigtableUpdateClusterOperator(
             project_id=PROJECT_ID,
             instance_id=INSTANCE_ID,
@@ -538,7 +538,7 @@ class TestBigtableClusterUpdate:
 
 class TestBigtableInstanceDelete:
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_delete_execute(self, mock_hook):
+    def test_delete_execute(self, mock_hook) -> None:
         op = BigtableDeleteInstanceOperator(
             project_id=PROJECT_ID,
             instance_id=INSTANCE_ID,
@@ -556,7 +556,7 @@ class TestBigtableInstanceDelete:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_delete_execute_empty_project_id(self, mock_hook):
+    def test_delete_execute_empty_project_id(self, mock_hook) -> None:
         op = BigtableDeleteInstanceOperator(
             instance_id=INSTANCE_ID,
             task_id="id",
@@ -577,7 +577,7 @@ class TestBigtableInstanceDelete:
         [("instance_id", PROJECT_ID, "")],
     )
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_empty_attribute(self, mock_hook, missing_attribute, project_id, instance_id):
+    def test_empty_attribute(self, mock_hook, missing_attribute, project_id, instance_id) -> None:
         with pytest.raises(AirflowException) as ctx:
             BigtableDeleteInstanceOperator(project_id=project_id, instance_id=instance_id, task_id="id")
         err = ctx.value
@@ -585,7 +585,7 @@ class TestBigtableInstanceDelete:
         mock_hook.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_delete_instance_when_instance_missing_does_not_fail(self, mock_hook):
+    def test_delete_instance_when_instance_missing_does_not_fail(self, mock_hook) -> None:
         # Simulate hook handling missing instance gracefully
         mock_hook.return_value.delete_instance.return_value = None
 
@@ -606,7 +606,7 @@ class TestBigtableInstanceDelete:
 
 class TestBigtableTableDelete:
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_delete_execute(self, mock_hook):
+    def test_delete_execute(self, mock_hook) -> None:
         op = BigtableDeleteTableOperator(
             project_id=PROJECT_ID,
             instance_id=INSTANCE_ID,
@@ -625,7 +625,7 @@ class TestBigtableTableDelete:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_app_profile_id_deprecation_warning(self, mock_hook):
+    def test_app_profile_id_deprecation_warning(self, mock_hook) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning, match="app_profile_id"):
             op = BigtableDeleteTableOperator(
                 project_id=PROJECT_ID,
@@ -647,7 +647,7 @@ class TestBigtableTableDelete:
         ],
     )
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_empty_attribute(self, mock_hook, missing_attribute, project_id, instance_id, table_id):
+    def test_empty_attribute(self, mock_hook, missing_attribute, project_id, instance_id, table_id) -> None:
         with pytest.raises(AirflowException) as ctx:
             BigtableDeleteTableOperator(
                 project_id=project_id,
@@ -661,7 +661,7 @@ class TestBigtableTableDelete:
         mock_hook.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_deleting_table_that_doesnt_exists(self, mock_hook):
+    def test_deleting_table_that_doesnt_exists(self, mock_hook) -> None:
         op = BigtableDeleteTableOperator(
             project_id=PROJECT_ID,
             instance_id=INSTANCE_ID,
@@ -681,7 +681,7 @@ class TestBigtableTableDelete:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_deleting_table_that_doesnt_exists_empty_project_id(self, mock_hook):
+    def test_deleting_table_that_doesnt_exists_empty_project_id(self, mock_hook) -> None:
         op = BigtableDeleteTableOperator(
             instance_id=INSTANCE_ID,
             table_id=TABLE_ID,
@@ -700,7 +700,7 @@ class TestBigtableTableDelete:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_different_error_reraised(self, mock_hook):
+    def test_different_error_reraised(self, mock_hook) -> None:
         op = BigtableDeleteTableOperator(
             project_id=PROJECT_ID,
             instance_id=INSTANCE_ID,
@@ -727,7 +727,7 @@ class TestBigtableTableDelete:
 
 class TestBigtableTableCreate:
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_create_execute(self, mock_hook):
+    def test_create_execute(self, mock_hook) -> None:
         op = BigtableCreateTableOperator(
             project_id=PROJECT_ID,
             instance_id=INSTANCE_ID,
@@ -759,7 +759,7 @@ class TestBigtableTableCreate:
         ],
     )
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_empty_attribute(self, mock_hook, missing_attribute, project_id, instance_id, table_id):
+    def test_empty_attribute(self, mock_hook, missing_attribute, project_id, instance_id, table_id) -> None:
         with pytest.raises(AirflowException) as ctx:
             BigtableCreateTableOperator(
                 project_id=project_id,
@@ -773,7 +773,7 @@ class TestBigtableTableCreate:
         mock_hook.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_instance_not_exists(self, mock_hook):
+    def test_instance_not_exists(self, mock_hook) -> None:
         op = BigtableCreateTableOperator(
             project_id=PROJECT_ID,
             instance_id=INSTANCE_ID,
@@ -795,7 +795,7 @@ class TestBigtableTableCreate:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_creating_table_that_exists(self, mock_hook):
+    def test_creating_table_that_exists(self, mock_hook) -> None:
         op = BigtableCreateTableOperator(
             project_id=PROJECT_ID,
             instance_id=INSTANCE_ID,
@@ -826,7 +826,7 @@ class TestBigtableTableCreate:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.bigtable.BigtableHook")
-    def test_creating_table_that_exists_empty_project_id(self, mock_hook):
+    def test_creating_table_that_exists_empty_project_id(self, mock_hook) -> None:
         op = BigtableCreateTableOperator(
             instance_id=INSTANCE_ID,
             table_id=TABLE_ID,

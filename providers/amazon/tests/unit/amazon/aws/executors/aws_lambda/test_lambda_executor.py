@@ -115,7 +115,7 @@ class TestAwsLambdaExecutor:
     @mock.patch(
         "airflow.providers.amazon.aws.executors.aws_lambda.lambda_executor.AwsLambdaExecutor.change_state"
     )
-    def test_execute(self, change_state_mock, mock_airflow_key, mock_executor, mock_cmd):
+    def test_execute(self, change_state_mock, mock_airflow_key, mock_executor, mock_cmd) -> None:
         """Test execution from end-to-end."""
         airflow_key = mock_airflow_key()
         ser_airflow_key = json.dumps(airflow_key._asdict())
@@ -140,7 +140,7 @@ class TestAwsLambdaExecutor:
     @mock.patch(
         "airflow.providers.amazon.aws.executors.aws_lambda.lambda_executor.AwsLambdaExecutor.change_state"
     )
-    def test_task_sdk(self, change_state_mock, mock_airflow_key, mock_executor, mock_cmd):
+    def test_task_sdk(self, change_state_mock, mock_airflow_key, mock_executor, mock_cmd) -> None:
         """Test task sdk execution from end-to-end."""
         from airflow.executors.workloads import ExecuteTask
 
@@ -202,7 +202,7 @@ class TestAwsLambdaExecutor:
         )
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="Test requires Airflow 3.3+")
-    def test_task_sdk_callback(self, mock_executor):
+    def test_task_sdk_callback(self, mock_executor) -> None:
         """Test task sdk callback execution end-to-end."""
         from airflow.executors.workloads import ExecuteCallback
         from airflow.models.callback import CallbackKey
@@ -257,7 +257,7 @@ class TestAwsLambdaExecutor:
         assert str(callback_id) in mock_executor.running_workloads
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="Test requires Airflow 3.3+")
-    def test_task_sdk_callback_with_queue(self, mock_airflow_key, mock_executor):
+    def test_task_sdk_callback_with_queue(self, mock_airflow_key, mock_executor) -> None:
         """Test callback workload execution with queue override."""
         from airflow.executors.workloads import ExecuteCallback
 
@@ -292,7 +292,7 @@ class TestAwsLambdaExecutor:
         assert mock_executor.pending_workloads[0].queue == "fast-queue"
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="Test requires Airflow 3.3+")
-    def test_task_sdk_connection_test(self, mock_executor):
+    def test_task_sdk_connection_test(self, mock_executor) -> None:
         from airflow.executors.workloads import TestConnection
 
         workload = TestConnection(
@@ -335,7 +335,7 @@ class TestAwsLambdaExecutor:
         assert mock_executor.running_workloads[str(key)] == key
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="Test requires Airflow 3.3+")
-    def test_fail_connection_test_drops_pending_workload(self, mock_executor):
+    def test_fail_connection_test_drops_pending_workload(self, mock_executor) -> None:
         from airflow.executors.workloads import TestConnection
 
         workload = TestConnection(
@@ -383,7 +383,7 @@ class TestAwsLambdaExecutor:
         for attempt_number in range(1, expected_retry_count):
             mock_backoff.assert_has_calls([mock.call(attempt_number)])
 
-    def test_failed_execute_api_exception(self, mock_executor, mock_cmd, mock_airflow_key):
+    def test_failed_execute_api_exception(self, mock_executor, mock_cmd, mock_airflow_key) -> None:
         """Test what happens when Lambda refuses to execute a workload and throws an exception"""
         mock_airflow_key = mock_airflow_key()
 
@@ -396,7 +396,7 @@ class TestAwsLambdaExecutor:
             # Workload is not stored in running workloads.
             assert len(mock_executor.running_workloads) == 0
 
-    def test_failed_execute_creds_exception(self, mock_executor, mock_cmd, mock_airflow_key):
+    def test_failed_execute_creds_exception(self, mock_executor, mock_cmd, mock_airflow_key) -> None:
         """Test what happens when Lambda refuses to execute a workload and throws an exception due to credentials"""
         airflow_key = mock_airflow_key()
 
@@ -419,7 +419,7 @@ class TestAwsLambdaExecutor:
         # We retry on connections issues indefinitely, so the attempt number should be 1
         assert mock_executor.pending_workloads[0].attempt_number == 1
 
-    def test_failed_execute_client_error_exception(self, mock_executor, mock_cmd, mock_airflow_key):
+    def test_failed_execute_client_error_exception(self, mock_executor, mock_cmd, mock_airflow_key) -> None:
         """Test what happens when Lambda refuses to execute a workload and throws an exception for non-credentials issue"""
         airflow_key = mock_airflow_key()
         mock_executor.IS_BOTO_CONNECTION_HEALTHY = True
@@ -442,7 +442,7 @@ class TestAwsLambdaExecutor:
         assert mock_executor.pending_workloads[0].attempt_number == 2
 
     @mock.patch.object(lambda_executor, "calculate_next_attempt_delay", return_value=dt.timedelta(seconds=0))
-    def test_attempt_workload_runs_attempts_when_workloads_fail(self, _, mock_executor):
+    def test_attempt_workload_runs_attempts_when_workloads_fail(self, _, mock_executor) -> None:
         """
         Test case when all workloads fail to run.
 
@@ -506,7 +506,7 @@ class TestAwsLambdaExecutor:
             ]
 
     @mock.patch.object(lambda_executor, "calculate_next_attempt_delay", return_value=dt.timedelta(seconds=0))
-    def test_attempt_workload_runs_attempts_when_some_workloads_fail(self, _, mock_executor):
+    def test_attempt_workload_runs_attempts_when_some_workloads_fail(self, _, mock_executor) -> None:
         """
         Test case when one workload fails to run, others succeed, and a new workload gets queued.
 
@@ -576,7 +576,7 @@ class TestAwsLambdaExecutor:
 
     @mock.patch.object(BaseExecutor, "fail")
     @mock.patch.object(BaseExecutor, "success")
-    def test_sync_running_dlq(self, success_mock, fail_mock, mock_executor, mock_airflow_key):
+    def test_sync_running_dlq(self, success_mock, fail_mock, mock_executor, mock_airflow_key) -> None:
         airflow_key = mock_airflow_key()
         ser_airflow_key = json.dumps(airflow_key._asdict())
 
@@ -626,7 +626,7 @@ class TestAwsLambdaExecutor:
 
     @mock.patch.object(BaseExecutor, "fail")
     @mock.patch.object(BaseExecutor, "success")
-    def test_sync_running_success(self, success_mock, fail_mock, mock_executor, mock_airflow_key):
+    def test_sync_running_success(self, success_mock, fail_mock, mock_executor, mock_airflow_key) -> None:
         airflow_key = mock_airflow_key()
         ser_airflow_key = json.dumps(airflow_key._asdict())
 
@@ -667,7 +667,7 @@ class TestAwsLambdaExecutor:
 
     @mock.patch.object(BaseExecutor, "fail")
     @mock.patch.object(BaseExecutor, "success")
-    def test_sync_running_fail(self, success_mock, fail_mock, mock_executor, mock_airflow_key):
+    def test_sync_running_fail(self, success_mock, fail_mock, mock_executor, mock_airflow_key) -> None:
         airflow_key = mock_airflow_key()
         ser_airflow_key = json.dumps(airflow_key._asdict())
 
@@ -698,7 +698,7 @@ class TestAwsLambdaExecutor:
         fail_mock.assert_called_once()
         assert mock_executor.sqs_client.delete_message.call_count == 1
 
-    def test_sync_running_fail_bad_json(self, mock_executor, mock_airflow_key):
+    def test_sync_running_fail_bad_json(self, mock_executor, mock_airflow_key) -> None:
         airflow_key = mock_airflow_key()
         ser_airflow_key = json.dumps(airflow_key._asdict())
 
@@ -721,7 +721,7 @@ class TestAwsLambdaExecutor:
         assert mock_executor.sqs_client.receive_message.call_count == 2
         assert mock_executor.sqs_client.delete_message.call_count == 1
 
-    def test_sync_running_fail_bad_format(self, mock_executor, mock_airflow_key):
+    def test_sync_running_fail_bad_format(self, mock_executor, mock_airflow_key) -> None:
         airflow_key = mock_airflow_key()
         ser_airflow_key = json.dumps(airflow_key._asdict())
 
@@ -749,7 +749,7 @@ class TestAwsLambdaExecutor:
         assert mock_executor.sqs_client.receive_message.call_count == 2
         assert mock_executor.sqs_client.delete_message.call_count == 1
 
-    def test_sync_running_fail_bad_format_dlq(self, mock_executor, mock_airflow_key):
+    def test_sync_running_fail_bad_format_dlq(self, mock_executor, mock_airflow_key) -> None:
         airflow_key = mock_airflow_key()
         ser_airflow_key = json.dumps(airflow_key._asdict())
 
@@ -797,7 +797,7 @@ class TestAwsLambdaExecutor:
 
     @mock.patch.object(BaseExecutor, "fail")
     @mock.patch.object(BaseExecutor, "success")
-    def test_sync_running_no_updates(self, success_mock, fail_mock, mock_executor, mock_airflow_key):
+    def test_sync_running_no_updates(self, success_mock, fail_mock, mock_executor, mock_airflow_key) -> None:
         airflow_key = mock_airflow_key()
         ser_airflow_key = json.dumps(airflow_key._asdict())
 
@@ -921,21 +921,21 @@ class TestAwsLambdaExecutor:
             "VisibilityTimeout": 0,
         }
 
-    def test_start_no_check_health(self, mock_executor):
+    def test_start_no_check_health(self, mock_executor) -> None:
         mock_executor.check_health = mock.Mock()
         with conf_vars({(CONFIG_GROUP_NAME, AllLambdaConfigKeys.CHECK_HEALTH_ON_STARTUP): "False"}):
             mock_executor.start()
 
         assert mock_executor.check_health.call_count == 0
 
-    def test_start_check_health_success(self, mock_executor):
+    def test_start_check_health_success(self, mock_executor) -> None:
         mock_executor.check_health = mock.Mock()
         with conf_vars({(CONFIG_GROUP_NAME, AllLambdaConfigKeys.CHECK_HEALTH_ON_STARTUP): "True"}):
             mock_executor.start()
 
         assert mock_executor.check_health.call_count == 1
 
-    def test_start_check_health_fail(self, mock_executor):
+    def test_start_check_health_fail(self, mock_executor) -> None:
         mock_executor.check_health = mock.Mock()
         mock_executor.check_health.side_effect = AirflowException("Test exception")
         with conf_vars({(CONFIG_GROUP_NAME, AllLambdaConfigKeys.CHECK_HEALTH_ON_STARTUP): "True"}):
@@ -944,7 +944,7 @@ class TestAwsLambdaExecutor:
 
         assert mock_executor.check_health.call_count == 1
 
-    def test_check_health_success(self, mock_executor):
+    def test_check_health_success(self, mock_executor) -> None:
         mock_executor.IS_BOTO_CONNECTION_HEALTHY = False
         mock_executor.sqs_client.get_queue_attributes.return_value = {
             "Attributes": {"ApproximateNumberOfMessages": 0}
@@ -960,7 +960,7 @@ class TestAwsLambdaExecutor:
         assert mock_executor.lambda_client.get_function.call_count == 1
         assert mock_executor.IS_BOTO_CONNECTION_HEALTHY
 
-    def test_check_health_lambda_fails(self, mock_executor):
+    def test_check_health_lambda_fails(self, mock_executor) -> None:
         mock_executor.IS_BOTO_CONNECTION_HEALTHY = False
         mock_executor.sqs_client.get_queue_attributes.return_value = {
             "Attributes": {"ApproximateNumberOfMessages": 0}
@@ -976,7 +976,7 @@ class TestAwsLambdaExecutor:
         assert mock_executor.sqs_client.get_queue_attributes.call_count == 0
         assert not mock_executor.IS_BOTO_CONNECTION_HEALTHY
 
-    def test_check_health_sqs_fails(self, mock_executor):
+    def test_check_health_sqs_fails(self, mock_executor) -> None:
         mock_executor.IS_BOTO_CONNECTION_HEALTHY = False
         mock_executor.sqs_client.get_queue_attributes.return_value = ClientError(
             {"Error": {"Code": "ResourceNotFoundException", "Message": "foobar"}}, "OperationName"
@@ -994,7 +994,7 @@ class TestAwsLambdaExecutor:
         assert mock_executor.sqs_client.get_queue_attributes.call_count == 1
         assert not mock_executor.IS_BOTO_CONNECTION_HEALTHY
 
-    def test_check_health_sqs_results_queue_success_dlq_fails(self, mock_executor):
+    def test_check_health_sqs_results_queue_success_dlq_fails(self, mock_executor) -> None:
         mock_executor.IS_BOTO_CONNECTION_HEALTHY = False
         mock_executor.sqs_client.get_queue_attributes.side_effect = [
             {"Attributes": {"ApproximateNumberOfMessages": 0}},
@@ -1015,7 +1015,7 @@ class TestAwsLambdaExecutor:
         assert mock_executor.sqs_client.get_queue_attributes.call_count == 2
         assert not mock_executor.IS_BOTO_CONNECTION_HEALTHY
 
-    def test_sync_already_unhealthy(self, mock_executor):
+    def test_sync_already_unhealthy(self, mock_executor) -> None:
         # Something has set the connection to unhealthy (tested elsewhere).
         mock_executor.IS_BOTO_CONNECTION_HEALTHY = False
         mock_executor.sync_running_workloads = mock.Mock()
@@ -1030,7 +1030,7 @@ class TestAwsLambdaExecutor:
         mock_executor.attempt_workload_runs.assert_not_called()
         mock_executor.load_connections.assert_called_once()
 
-    def test_sync_already_unhealthy_then_repaired(self, mock_executor):
+    def test_sync_already_unhealthy_then_repaired(self, mock_executor) -> None:
         # Something has set the connection to unhealthy (tested elsewhere).
         mock_executor.IS_BOTO_CONNECTION_HEALTHY = False
         mock_executor.sync_running_workloads = mock.Mock()
@@ -1056,7 +1056,7 @@ class TestAwsLambdaExecutor:
             "UnrecognizedClientException",
         ],
     )
-    def test_sync_become_unhealthy_no_creds(self, error_code, mock_executor):
+    def test_sync_become_unhealthy_no_creds(self, error_code, mock_executor) -> None:
         # Something has set the connection to unhealthy (tested elsewhere).
         mock_executor.IS_BOTO_CONNECTION_HEALTHY = True
         mock_executor.log.warning = mock.Mock()
@@ -1073,7 +1073,7 @@ class TestAwsLambdaExecutor:
         mock_executor.log.warning.assert_called_once()
         assert "AWS credentials are either missing or expired" in mock_executor.log.warning.call_args[0][0]
 
-    def test_sync_exception(self, mock_executor):
+    def test_sync_exception(self, mock_executor) -> None:
         # Something has set the connection to unhealthy (tested elsewhere)
         mock_executor.IS_BOTO_CONNECTION_HEALTHY = True
         mock_executor.log.exception = mock.Mock()
@@ -1090,7 +1090,7 @@ class TestAwsLambdaExecutor:
         mock_executor.log.exception.assert_called_once()
         assert "An error occurred while syncing workloads" in mock_executor.log.exception.call_args[0][0]
 
-    def test_try_adopt_task_instances(self, mock_executor, mock_airflow_key):
+    def test_try_adopt_task_instances(self, mock_executor, mock_airflow_key) -> None:
         """Test that executor can adopt orphaned task instances from a SchedulerJob shutdown event."""
         # airflow_key_1 = mock_airflow_key()
         airflow_key_1 = TaskInstanceKey("a", "task_a", "c", 1, -1)
@@ -1140,7 +1140,7 @@ class TestAwsLambdaExecutor:
 
     @mock.patch.object(BaseExecutor, "fail")
     @mock.patch.object(BaseExecutor, "success")
-    def test_end(self, success_mock, fail_mock, mock_executor, mock_airflow_key):
+    def test_end(self, success_mock, fail_mock, mock_executor, mock_airflow_key) -> None:
         """Test that executor can end successfully; waiting for all workloads to naturally exit."""
         airflow_key = mock_airflow_key()
         ser_airflow_key = json.dumps(airflow_key._asdict())
@@ -1176,7 +1176,7 @@ class TestAwsLambdaExecutor:
         assert mock_executor.sqs_client.delete_message.call_count == 1
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="Test requires Airflow 3.3+")
-    def test_legacy_adoption_callback_identifier(self, mock_executor, monkeypatch):
+    def test_legacy_adoption_callback_identifier(self, mock_executor, monkeypatch) -> None:
         """Retain the callback identifier fallback used by older Airflow versions."""
         monkeypatch.setattr(AwsLambdaExecutor, "supports_task_instance_uuid", False)
         callback_id = "callback_123"
@@ -1221,7 +1221,7 @@ class TestAwsLambdaExecutor:
         )
 
     @mock.patch("airflow.providers.amazon.aws.executors.aws_lambda.lambda_executor.timezone")
-    def test_end_timeout(self, mock_timezone, mock_executor, mock_airflow_key):
+    def test_end_timeout(self, mock_timezone, mock_executor, mock_airflow_key) -> None:
         """Test that executor can end successfully; waiting for all workloads to naturally exit."""
         # Mock the sync method of the mock_executor object so we can count how many times it was called.
         mock_executor.sync = mock.Mock()
@@ -1251,7 +1251,7 @@ class TestAwsLambdaExecutor:
             " as the executor is force ending due to timeout."
         )
 
-    def test_terminate(self, mock_executor, mock_airflow_key):
+    def test_terminate(self, mock_executor, mock_airflow_key) -> None:
         """Test that executor can terminate successfully."""
         airflow_key = mock_airflow_key()
         ser_airflow_key = json.dumps(airflow_key._asdict())
@@ -1267,7 +1267,7 @@ class TestAwsLambdaExecutor:
         assert len(mock_executor.running_workloads) == 1
 
     @pytest.mark.skipif(not AIRFLOW_V_3_1_PLUS, reason="Multi-team support requires Airflow 3.1+")
-    def test_team_config(self):
+    def test_team_config(self) -> None:
         """Test that the executor uses team-specific configuration when provided via self.conf."""
         from unittest.mock import patch
 

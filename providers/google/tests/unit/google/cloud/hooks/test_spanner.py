@@ -51,7 +51,7 @@ class TestGcpSpannerHookDefaultProjectId:
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook.get_client_options")
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook.get_credentials")
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.Client")
-    def test_spanner_client_creation(self, mock_client, mock_get_creds, mock_get_client_options):
+    def test_spanner_client_creation(self, mock_client, mock_get_creds, mock_get_client_options) -> None:
         result = self.spanner_hook_default_project_id._get_client(GCP_PROJECT_ID_HOOK_UNIT_TEST)
         mock_client.assert_called_once_with(
             project=GCP_PROJECT_ID_HOOK_UNIT_TEST,
@@ -63,7 +63,7 @@ class TestGcpSpannerHookDefaultProjectId:
         assert self.spanner_hook_default_project_id._client == result
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_get_existing_instance(self, get_client):
+    def test_get_existing_instance(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -75,7 +75,7 @@ class TestGcpSpannerHookDefaultProjectId:
         assert res is not None
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_get_existing_instance_overridden_project_id(self, get_client):
+    def test_get_existing_instance_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -92,7 +92,7 @@ class TestGcpSpannerHookDefaultProjectId:
         return_value=GCP_PROJECT_ID_HOOK_UNIT_TEST,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_create_instance(self, get_client, mock_project_id):
+    def test_create_instance(self, get_client, mock_project_id) -> None:
         instance_method = get_client.return_value.instance
         create_method = instance_method.return_value.create
         create_method.return_value = False
@@ -113,7 +113,7 @@ class TestGcpSpannerHookDefaultProjectId:
         assert res is None
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_create_instance_overridden_project_id(self, get_client):
+    def test_create_instance_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         create_method = instance_method.return_value.create
         create_method.return_value = False
@@ -139,7 +139,7 @@ class TestGcpSpannerHookDefaultProjectId:
         return_value=GCP_PROJECT_ID_HOOK_UNIT_TEST,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_update_instance(self, get_client, mock_project_id):
+    def test_update_instance(self, get_client, mock_project_id) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -163,7 +163,7 @@ class TestGcpSpannerHookDefaultProjectId:
         assert res is None
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_update_instance_overridden_project_id(self, get_client):
+    def test_update_instance_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -192,7 +192,7 @@ class TestGcpSpannerHookDefaultProjectId:
         return_value=GCP_PROJECT_ID_HOOK_UNIT_TEST,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_delete_instance(self, get_client, mock_project_id):
+    def test_delete_instance(self, get_client, mock_project_id) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -208,7 +208,7 @@ class TestGcpSpannerHookDefaultProjectId:
         assert res is None
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_delete_instance_overridden_project_id(self, get_client):
+    def test_delete_instance_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -228,7 +228,7 @@ class TestGcpSpannerHookDefaultProjectId:
         return_value=GCP_PROJECT_ID_HOOK_UNIT_TEST,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_get_database(self, get_client, mock_project_id):
+    def test_get_database(self, get_client, mock_project_id) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -247,7 +247,7 @@ class TestGcpSpannerHookDefaultProjectId:
         assert res is not None
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_get_database_overridden_project_id(self, get_client):
+    def test_get_database_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -269,7 +269,7 @@ class TestGcpSpannerHookDefaultProjectId:
         return_value=GCP_PROJECT_ID_HOOK_UNIT_TEST,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_create_database(self, get_client, mock_project_id):
+    def test_create_database(self, get_client, mock_project_id) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -288,7 +288,7 @@ class TestGcpSpannerHookDefaultProjectId:
         assert res is None
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_create_database_overridden_project_id(self, get_client):
+    def test_create_database_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -312,7 +312,7 @@ class TestGcpSpannerHookDefaultProjectId:
         return_value=GCP_PROJECT_ID_HOOK_UNIT_TEST,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_update_database(self, get_client, mock_project_id):
+    def test_update_database(self, get_client, mock_project_id) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -331,7 +331,7 @@ class TestGcpSpannerHookDefaultProjectId:
         assert res is None
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_update_database_overridden_project_id(self, get_client):
+    def test_update_database_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -355,7 +355,7 @@ class TestGcpSpannerHookDefaultProjectId:
         return_value=GCP_PROJECT_ID_HOOK_UNIT_TEST,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_delete_database(self, get_client, mock_project_id):
+    def test_delete_database(self, get_client, mock_project_id) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -376,7 +376,7 @@ class TestGcpSpannerHookDefaultProjectId:
         assert res
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_delete_database_overridden_project_id(self, get_client):
+    def test_delete_database_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -400,7 +400,7 @@ class TestGcpSpannerHookDefaultProjectId:
         return_value=GCP_PROJECT_ID_HOOK_UNIT_TEST,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_execute_dml(self, get_client, mock_project_id):
+    def test_execute_dml(self, get_client, mock_project_id) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -419,7 +419,7 @@ class TestGcpSpannerHookDefaultProjectId:
         assert res == []
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_execute_dml_overridden_project_id(self, get_client):
+    def test_execute_dml_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -435,7 +435,7 @@ class TestGcpSpannerHookDefaultProjectId:
         assert res == []
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_execute_dml_oqueries_row_count(self, get_client):
+    def test_execute_dml_oqueries_row_count(self, get_client) -> None:
         pass
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.send_sql_hook_lineage")
@@ -445,7 +445,7 @@ class TestGcpSpannerHookDefaultProjectId:
         return_value=GCP_PROJECT_ID_HOOK_UNIT_TEST,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_execute_dml_hook_lineage(self, get_client, mock_project_id, mock_send_lineage):
+    def test_execute_dml_hook_lineage(self, get_client, mock_project_id, mock_send_lineage) -> None:
         instance_method = get_client.return_value.instance
         database_method = instance_method.return_value.database
         run_in_tx = database_method.return_value.run_in_transaction
@@ -505,7 +505,7 @@ class TestGcpSpannerHookDefaultProjectId:
         ],
     )
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_execute_dml_parametrized(self, get_client, returned_items, expected_counts):
+    def test_execute_dml_parametrized(self, get_client, returned_items, expected_counts) -> None:
         instance_method = get_client.return_value.instance
         database_method = instance_method.return_value.database
         run_in_tx = database_method.return_value.run_in_transaction
@@ -522,7 +522,7 @@ class TestGcpSpannerHookDefaultProjectId:
 
         assert res == expected_counts
 
-    def test_get_uri(self):
+    def test_get_uri(self) -> None:
         self.spanner_hook_default_project_id._get_conn_params = MagicMock(return_value=SPANNER_CONN_PARAMS)
         uri = self.spanner_hook_default_project_id.get_uri()
         assert (
@@ -531,7 +531,7 @@ class TestGcpSpannerHookDefaultProjectId:
         )
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_get_sqlalchemy_engine(self, get_client):
+    def test_get_sqlalchemy_engine(self, get_client) -> None:
         self.spanner_hook_default_project_id._get_conn_params = MagicMock(return_value=SPANNER_CONN_PARAMS)
         engine = self.spanner_hook_default_project_id.get_sqlalchemy_engine()
         assert isinstance(engine, sqlalchemy.engine.Engine)
@@ -552,7 +552,7 @@ class TestGcpSpannerHookNoDefaultProjectID:
         return_value="CREDENTIALS",
     )
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.Client")
-    def test_spanner_client_creation(self, mock_client, mock_get_creds, mock_get_client_options):
+    def test_spanner_client_creation(self, mock_client, mock_get_creds, mock_get_client_options) -> None:
         result = self.spanner_hook_no_default_project_id._get_client(GCP_PROJECT_ID_HOOK_UNIT_TEST)
         mock_client.assert_called_once_with(
             project=GCP_PROJECT_ID_HOOK_UNIT_TEST,
@@ -564,7 +564,7 @@ class TestGcpSpannerHookNoDefaultProjectID:
         assert self.spanner_hook_no_default_project_id._client == result
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_get_existing_instance_overridden_project_id(self, get_client):
+    def test_get_existing_instance_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -576,7 +576,7 @@ class TestGcpSpannerHookNoDefaultProjectID:
         assert res is not None
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_get_non_existing_instance(self, get_client):
+    def test_get_non_existing_instance(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = False
@@ -588,7 +588,7 @@ class TestGcpSpannerHookNoDefaultProjectID:
         assert res is None
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_create_instance_overridden_project_id(self, get_client):
+    def test_create_instance_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         create_method = instance_method.return_value.create
         create_method.return_value = False
@@ -609,7 +609,7 @@ class TestGcpSpannerHookNoDefaultProjectID:
         assert res is None
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_update_instance_overridden_project_id(self, get_client):
+    def test_update_instance_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -633,7 +633,7 @@ class TestGcpSpannerHookNoDefaultProjectID:
         assert res is None
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_delete_instance_overridden_project_id(self, get_client):
+    def test_delete_instance_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -648,7 +648,7 @@ class TestGcpSpannerHookNoDefaultProjectID:
         assert res is None
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_get_database_overridden_project_id(self, get_client):
+    def test_get_database_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -667,7 +667,7 @@ class TestGcpSpannerHookNoDefaultProjectID:
         assert res is not None
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_create_database_overridden_project_id(self, get_client):
+    def test_create_database_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -686,7 +686,7 @@ class TestGcpSpannerHookNoDefaultProjectID:
         assert res is None
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_update_database_overridden_project_id(self, get_client):
+    def test_update_database_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -705,7 +705,7 @@ class TestGcpSpannerHookNoDefaultProjectID:
         assert res is None
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_update_database_overridden_project_id_and_operation(self, get_client):
+    def test_update_database_overridden_project_id_and_operation(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -725,7 +725,7 @@ class TestGcpSpannerHookNoDefaultProjectID:
         assert res is None
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_delete_database_overridden_project_id(self, get_client):
+    def test_delete_database_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -746,7 +746,7 @@ class TestGcpSpannerHookNoDefaultProjectID:
         assert res
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_delete_database_missing_database(self, get_client):
+    def test_delete_database_missing_database(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -766,7 +766,7 @@ class TestGcpSpannerHookNoDefaultProjectID:
         database_drop_method.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_execute_dml_overridden_project_id(self, get_client):
+    def test_execute_dml_overridden_project_id(self, get_client) -> None:
         instance_method = get_client.return_value.instance
         instance_exists_method = instance_method.return_value.exists
         instance_exists_method.return_value = True
@@ -784,7 +784,7 @@ class TestGcpSpannerHookNoDefaultProjectID:
         run_in_transaction_method.assert_called_once_with(mock.ANY)
         assert res == []
 
-    def test_get_uri(self):
+    def test_get_uri(self) -> None:
         self.spanner_hook_no_default_project_id._get_conn_params = MagicMock(return_value=SPANNER_CONN_PARAMS)
         uri = self.spanner_hook_no_default_project_id.get_uri()
         assert (
@@ -793,7 +793,7 @@ class TestGcpSpannerHookNoDefaultProjectID:
         )
 
     @mock.patch("airflow.providers.google.cloud.hooks.spanner.SpannerHook._get_client")
-    def test_get_sqlalchemy_engine(self, get_client):
+    def test_get_sqlalchemy_engine(self, get_client) -> None:
         self.spanner_hook_no_default_project_id._get_conn_params = MagicMock(return_value=SPANNER_CONN_PARAMS)
         engine = self.spanner_hook_no_default_project_id.get_sqlalchemy_engine()
         assert isinstance(engine, sqlalchemy.engine.Engine)

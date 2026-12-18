@@ -68,42 +68,42 @@ def _make_mock_ti(policy=None, try_number=1, max_tries=3, should_retry=True, ti_
 
 
 class TestRetryRuleMatching:
-    def test_matches_by_class(self):
+    def test_matches_by_class(self) -> None:
         rule = RetryRule(exception=ValueError)
         assert rule.matches(ValueError("test"))
         assert not rule.matches(TypeError("test"))
 
-    def test_matches_subclass_by_default(self):
+    def test_matches_subclass_by_default(self) -> None:
         """OSError rule matches ConnectionError (a subclass)."""
         rule = RetryRule(exception=OSError)
         assert rule.matches(ConnectionError("test"))
 
-    def test_exact_match_rejects_subclass(self):
+    def test_exact_match_rejects_subclass(self) -> None:
         rule = RetryRule(exception=OSError, match_subclasses=False)
         assert rule.matches(OSError("test"))
         assert not rule.matches(ConnectionError("test"))
 
-    def test_matches_by_dotted_string_path(self):
+    def test_matches_by_dotted_string_path(self) -> None:
         rule = RetryRule(exception="builtins.ValueError")
         assert rule.matches(ValueError("test"))
         assert not rule.matches(TypeError("test"))
 
-    def test_unresolvable_string_does_not_match(self):
+    def test_unresolvable_string_does_not_match(self) -> None:
         rule = RetryRule(exception="nonexistent.module.SomeError")
         assert not rule.matches(ValueError("test"))
 
-    def test_invalid_string_without_dot_raises(self):
+    def test_invalid_string_without_dot_raises(self) -> None:
         with pytest.raises(ValueError, match="dotted import path"):
             RetryRule(exception="ValueError")
 
-    def test_list_of_exceptions_matches_any(self):
+    def test_list_of_exceptions_matches_any(self) -> None:
         """A rule with a list of exceptions matches if any entry matches."""
         rule = RetryRule(exception=[ConnectionError, TimeoutError], action=RetryAction.RETRY)
         assert rule.matches(ConnectionError("refused"))
         assert rule.matches(TimeoutError("timed out"))
         assert not rule.matches(ValueError("bad"))
 
-    def test_list_with_string_paths(self):
+    def test_list_with_string_paths(self) -> None:
         rule = RetryRule(
             exception=["builtins.ValueError", "builtins.TypeError"],
             action=RetryAction.FAIL,
@@ -112,7 +112,7 @@ class TestRetryRuleMatching:
         assert rule.matches(TypeError("x"))
         assert not rule.matches(ConnectionError("x"))
 
-    def test_list_serialization_roundtrip(self):
+    def test_list_serialization_roundtrip(self) -> None:
         rule = RetryRule(
             exception=[ConnectionError, TimeoutError],
             action=RetryAction.RETRY,
@@ -127,18 +127,18 @@ class TestRetryRuleMatching:
         assert restored.matches(TimeoutError("x"))
         assert not restored.matches(ValueError("x"))
 
-    def test_invalid_string_in_list_raises(self):
+    def test_invalid_string_in_list_raises(self) -> None:
         with pytest.raises(ValueError, match="dotted import path"):
             RetryRule(exception=[ConnectionError, "ValueError"])
 
-    def test_resolved_classes_are_cached(self):
+    def test_resolved_classes_are_cached(self) -> None:
         """Second call to matches() should not re-import."""
         rule = RetryRule(exception="builtins.ValueError")
         rule.matches(ValueError("first"))
         assert rule._resolved_classes is not object
         assert ValueError in rule._resolved_classes
 
-    def test_failed_resolution_is_cached_as_none(self):
+    def test_failed_resolution_is_cached_as_none(self) -> None:
         rule = RetryRule(exception="nonexistent.module.Error")
         rule.matches(ValueError("x"))
         assert rule._resolved_classes is None
@@ -146,7 +146,7 @@ class TestRetryRuleMatching:
 
 
 class TestRetryRuleSerialization:
-    def test_roundtrip_preserves_behaviour(self):
+    def test_roundtrip_preserves_behaviour(self) -> None:
         rule = RetryRule(
             exception=ValueError,
             action=RetryAction.FAIL,
@@ -161,7 +161,7 @@ class TestRetryRuleSerialization:
         assert restored.action == RetryAction.FAIL
         assert restored.retry_delay == timedelta(seconds=30)
 
-    def test_minimal_roundtrip(self):
+    def test_minimal_roundtrip(self) -> None:
         rule = RetryRule(exception=ValueError)
         data = rule.serialize()
         assert "retry_delay" not in data
@@ -169,7 +169,7 @@ class TestRetryRuleSerialization:
         assert "max_reschedules" not in data
         assert "reschedule_timeout" not in data
 
-    def test_reschedule_bounds_roundtrip(self):
+    def test_reschedule_bounds_roundtrip(self) -> None:
         rule = RetryRule(
             exception=ConnectionError,
             action=RetryAction.RESCHEDULE,
@@ -192,7 +192,7 @@ class TestRetryRuleSerialization:
 
 
 class TestRescheduleBounds:
-    def test_reschedule_factory_sets_the_bounds(self):
+    def test_reschedule_factory_sets_the_bounds(self) -> None:
         decision = RetryDecision.reschedule(
             timedelta(minutes=10), max_reschedules=6, reschedule_timeout=timedelta(hours=1), reason="full"
         )
@@ -215,7 +215,7 @@ class TestRescheduleBounds:
             ),
         ],
     )
-    def test_reschedule_needs_a_valid_bound(self, bounds, match):
+    def test_reschedule_needs_a_valid_bound(self, bounds, match) -> None:
         with pytest.raises(ValueError, match=match):
             RetryDecision.reschedule(**bounds)
         with pytest.raises(ValueError, match=match):
@@ -227,17 +227,17 @@ class TestRescheduleBounds:
         [{"max_reschedules": 3}, {"reschedule_timeout": timedelta(hours=1)}],
         ids=["count", "timeout"],
     )
-    def test_bounds_only_apply_to_reschedule(self, action, bounds):
+    def test_bounds_only_apply_to_reschedule(self, action, bounds) -> None:
         with pytest.raises(ValueError, match="only apply to RetryAction.RESCHEDULE"):
             RetryDecision(action=action, **bounds)
         with pytest.raises(ValueError, match="only apply to RetryAction.RESCHEDULE"):
             RetryRule(exception=ConnectionError, action=action, **bounds)
 
-    def test_exception_policy_default_cannot_reschedule(self):
+    def test_exception_policy_default_cannot_reschedule(self) -> None:
         with pytest.raises(ValueError, match="default cannot be RESCHEDULE"):
             ExceptionRetryPolicy(rules=[], default=RetryAction.RESCHEDULE)
 
-    def test_exception_policy_passes_the_rule_bounds_on(self):
+    def test_exception_policy_passes_the_rule_bounds_on(self) -> None:
         policy = ExceptionRetryPolicy(
             rules=[
                 RetryRule(
@@ -267,7 +267,7 @@ class TestRescheduleBounds:
 
 
 class TestExceptionRetryPolicy:
-    def test_first_matching_rule_wins(self):
+    def test_first_matching_rule_wins(self) -> None:
         policy = ExceptionRetryPolicy(
             rules=[
                 RetryRule(exception=ValueError, action=RetryAction.FAIL, reason="bad value"),
@@ -278,7 +278,7 @@ class TestExceptionRetryPolicy:
         assert decision.action == RetryAction.FAIL
         assert decision.reason == "bad value"
 
-    def test_no_match_returns_configured_default(self):
+    def test_no_match_returns_configured_default(self) -> None:
         policy = ExceptionRetryPolicy(
             rules=[RetryRule(exception=ValueError, action=RetryAction.FAIL)],
             default=RetryAction.RETRY,
@@ -286,12 +286,12 @@ class TestExceptionRetryPolicy:
         decision = policy.evaluate(TypeError("test"), try_number=1, max_tries=3)
         assert decision.action == RetryAction.RETRY
 
-    def test_empty_rules_returns_default(self):
+    def test_empty_rules_returns_default(self) -> None:
         policy = ExceptionRetryPolicy(rules=[])
         decision = policy.evaluate(ValueError("test"), try_number=1, max_tries=3)
         assert decision.action == RetryAction.DEFAULT
 
-    def test_custom_delay_on_rule(self):
+    def test_custom_delay_on_rule(self) -> None:
         policy = ExceptionRetryPolicy(
             rules=[
                 RetryRule(
@@ -302,7 +302,7 @@ class TestExceptionRetryPolicy:
         decision = policy.evaluate(ConnectionError("test"), try_number=1, max_tries=3)
         assert decision.retry_delay == timedelta(seconds=10)
 
-    def test_serialization_roundtrip_preserves_evaluate_behaviour(self):
+    def test_serialization_roundtrip_preserves_evaluate_behaviour(self) -> None:
         policy = ExceptionRetryPolicy(
             rules=[
                 RetryRule(exception=ValueError, action=RetryAction.FAIL, reason="bad data"),
@@ -347,19 +347,19 @@ class TestChainRetryPolicy:
 
         return Fixed()
 
-    def test_needs_at_least_one_policy(self):
+    def test_needs_at_least_one_policy(self) -> None:
         with pytest.raises(ValueError, match="at least one policy"):
             ChainRetryPolicy([])
 
-    def test_a_single_policy_must_be_wrapped_in_a_sequence(self):
+    def test_a_single_policy_must_be_wrapped_in_a_sequence(self) -> None:
         with pytest.raises(TypeError, match="wrap the single policy in a list"):
             ChainRetryPolicy(self.FLOOR)  # type: ignore[arg-type]
 
-    def test_members_must_be_retry_policies(self):
+    def test_members_must_be_retry_policies(self) -> None:
         with pytest.raises(TypeError, match=r"policies\[1\] must be a RetryPolicy, got str"):
             ChainRetryPolicy([self.FLOOR, "rules"])  # type: ignore[list-item]
 
-    def test_accepts_any_sequence(self):
+    def test_accepts_any_sequence(self) -> None:
         policy = ChainRetryPolicy((self.FAIL_403, self.FLOOR))
 
         assert policy.policies == [self.FAIL_403, self.FLOOR]
@@ -399,7 +399,7 @@ class TestChainRetryPolicy:
         assert decision.reason == reason
         assert consulted == []
 
-    def test_default_from_a_policy_moves_to_the_next(self):
+    def test_default_from_a_policy_moves_to_the_next(self) -> None:
         policy = ChainRetryPolicy([self.FAIL_403, self.FLOOR])
 
         decision = policy.evaluate(ConnectionError("refused"), try_number=1, max_tries=3)
@@ -408,7 +408,7 @@ class TestChainRetryPolicy:
         assert decision.retry_delay == timedelta(seconds=30)
         assert decision.reason == "ExceptionRetryPolicy: floor (after ExceptionRetryPolicy: no decision)"
 
-    def test_matched_default_rule_passes_control_on(self):
+    def test_matched_default_rule_passes_control_on(self) -> None:
         """A rule with action=DEFAULT is not a decision inside a chain, whatever its reason or delay."""
         soft = ExceptionRetryPolicy(
             rules=[
@@ -431,7 +431,7 @@ class TestChainRetryPolicy:
             == "ExceptionRetryPolicy: floor (after ExceptionRetryPolicy: task settings, please)"
         )
 
-    def test_fail_default_ends_the_chain(self):
+    def test_fail_default_ends_the_chain(self) -> None:
         strict = ExceptionRetryPolicy(rules=[], default=RetryAction.FAIL)
         policy = ChainRetryPolicy([strict, self.FLOOR])
 
@@ -440,7 +440,7 @@ class TestChainRetryPolicy:
         assert decision.action == RetryAction.FAIL
         assert decision.reason == "ExceptionRetryPolicy: fail"
 
-    def test_every_policy_abstaining_returns_default_with_the_trail_and_no_delay(self):
+    def test_every_policy_abstaining_returns_default_with_the_trail_and_no_delay(self) -> None:
         soft = ExceptionRetryPolicy(
             rules=[
                 RetryRule(exception=ValueError, action=RetryAction.DEFAULT, retry_delay=timedelta(seconds=99))
@@ -456,7 +456,7 @@ class TestChainRetryPolicy:
             "no policy decided (ExceptionRetryPolicy: no decision; ExceptionRetryPolicy: Matched rule for ValueError)"
         )
 
-    def test_a_policy_that_raises_is_logged_and_skipped(self, caplog):
+    def test_a_policy_that_raises_is_logged_and_skipped(self, caplog) -> None:
         class Broken(RetryPolicy):
             def evaluate(self, exception, try_number, max_tries, context=None):
                 raise RuntimeError("policy bug")
@@ -472,7 +472,7 @@ class TestChainRetryPolicy:
         assert "policy bug" in caplog.text
 
     @pytest.mark.parametrize("returned", [None, "retry", {"action": "retry"}])
-    def test_a_policy_returning_something_else_is_logged_and_skipped(self, returned, caplog):
+    def test_a_policy_returning_something_else_is_logged_and_skipped(self, returned, caplog) -> None:
         policy = ChainRetryPolicy([self._policy(returned), self.FLOOR])
 
         with caplog.at_level("ERROR", logger="airflow.sdk.definitions.retry_policy"):
@@ -493,7 +493,7 @@ class TestChainRetryPolicy:
         assert decision.reason == "KeywordOnly: kw-only"
 
     @pytest.mark.parametrize("exc", [KeyboardInterrupt, SystemExit])
-    def test_base_exceptions_propagate(self, exc):
+    def test_base_exceptions_propagate(self, exc) -> None:
         class Cancelled(RetryPolicy):
             def evaluate(self, exception, try_number, max_tries, context=None):
                 raise exc()
@@ -517,7 +517,7 @@ class TestChainRetryPolicy:
 
         assert seen == [(exc, 2, 5, ctx), (exc, 2, 5, ctx)]
 
-    def test_decision_without_a_reason_names_the_action(self):
+    def test_decision_without_a_reason_names_the_action(self) -> None:
         policy = ChainRetryPolicy([self._policy(RetryDecision.retry(delay=timedelta(seconds=7)))])
 
         decision = policy.evaluate(ValueError("x"), try_number=1, max_tries=3)
@@ -525,7 +525,7 @@ class TestChainRetryPolicy:
         assert decision.retry_delay == timedelta(seconds=7)
         assert decision.reason == "Fixed: retry"
 
-    def test_reschedule_keeps_its_bounds(self):
+    def test_reschedule_keeps_its_bounds(self) -> None:
         decided = RetryDecision.reschedule(timedelta(minutes=10), max_reschedules=6, reason="cluster full")
         policy = ChainRetryPolicy([self.FAIL_403, self._policy(decided)])
 
@@ -537,7 +537,7 @@ class TestChainRetryPolicy:
             reason="Fixed: cluster full (after ExceptionRetryPolicy: no decision)",
         )
 
-    def test_nested_chains_compose(self):
+    def test_nested_chains_compose(self) -> None:
         inner = ChainRetryPolicy([self.FAIL_403])
         policy = ChainRetryPolicy([inner, self.FLOOR])
 
@@ -548,7 +548,7 @@ class TestChainRetryPolicy:
             "ExceptionRetryPolicy: floor (after ChainRetryPolicy: no policy decided (ExceptionRetryPolicy: no decision))"
         )
 
-    def test_runs_through_the_task_runner(self):
+    def test_runs_through_the_task_runner(self) -> None:
         ti = _make_mock_ti(policy=ChainRetryPolicy([self.FAIL_403, self.FLOOR]))
 
         result = _evaluate_retry_policy(ti, ConnectionError("refused"), log)
@@ -581,7 +581,7 @@ class TestCustomRetryPolicy:
 
 
 class TestMappedOperatorRetryPolicy:
-    def test_partial_expand_carries_policy(self):
+    def test_partial_expand_carries_policy(self) -> None:
         from airflow.sdk import DAG, BaseOperator
         from airflow.sdk.definitions.mappedoperator import MappedOperator
 
@@ -600,11 +600,11 @@ class TestMappedOperatorRetryPolicy:
 
 
 class TestEvaluateRetryPolicy:
-    def test_no_policy_returns_none(self):
+    def test_no_policy_returns_none(self) -> None:
         ti = _make_mock_ti(policy=None)
         assert _evaluate_retry_policy(ti, ValueError("x"), log) is None
 
-    def test_fail_decision(self):
+    def test_fail_decision(self) -> None:
         policy = ExceptionRetryPolicy(
             rules=[RetryRule(exception=PermissionError, action=RetryAction.FAIL, reason="auth")]
         )
@@ -612,7 +612,7 @@ class TestEvaluateRetryPolicy:
         result = _evaluate_retry_policy(ti, PermissionError("403"), log)
         assert result.action == RetryAction.FAIL
 
-    def test_retry_decision_with_delay(self):
+    def test_retry_decision_with_delay(self) -> None:
         policy = ExceptionRetryPolicy(
             rules=[
                 RetryRule(
@@ -625,7 +625,7 @@ class TestEvaluateRetryPolicy:
         assert result.action == RetryAction.RETRY
         assert result.retry_delay == timedelta(seconds=5)
 
-    def test_broken_policy_returns_none(self):
+    def test_broken_policy_returns_none(self) -> None:
         """If policy.evaluate() raises, fallback to None (standard retry)."""
 
         class BrokenPolicy(RetryPolicy):
@@ -668,14 +668,14 @@ class TestEvaluateRetryPolicy:
 
 
 class TestHandleCurrentTaskFailed:
-    def test_fail_bypasses_retry_count(self):
+    def test_fail_bypasses_retry_count(self) -> None:
         """Policy FAIL overrides should_retry=True -- task fails immediately."""
         policy = ExceptionRetryPolicy(rules=[RetryRule(exception=PermissionError, action=RetryAction.FAIL)])
         ti = _make_mock_ti(policy=policy, should_retry=True)
         msg, state = _handle_current_task_failed(ti, PermissionError("denied"), log, {})
         assert state == TaskInstanceState.FAILED
 
-    def test_retry_with_delay_and_reason(self):
+    def test_retry_with_delay_and_reason(self) -> None:
         policy = ExceptionRetryPolicy(
             rules=[
                 RetryRule(
@@ -692,7 +692,7 @@ class TestHandleCurrentTaskFailed:
         assert msg.retry_delay_seconds == 42.0
         assert msg.retry_reason == "net error"
 
-    def test_retry_reason_truncated_to_500_chars(self):
+    def test_retry_reason_truncated_to_500_chars(self) -> None:
         """Long reasons are truncated to fit the DB column."""
         long_reason = "x" * 1000
         policy = ExceptionRetryPolicy(
@@ -705,14 +705,14 @@ class TestHandleCurrentTaskFailed:
         assert state == TaskInstanceState.UP_FOR_RETRY
         assert len(msg.retry_reason) == 500
 
-    def test_default_falls_through_to_standard_retry(self):
+    def test_default_falls_through_to_standard_retry(self) -> None:
         policy = ExceptionRetryPolicy(rules=[])  # no match -> DEFAULT
         ti = _make_mock_ti(policy=policy, should_retry=True)
         msg, state = _handle_current_task_failed(ti, ValueError("bad"), log, {})
         assert state == TaskInstanceState.UP_FOR_RETRY
         assert msg.retry_delay_seconds is None  # no override
 
-    def test_retry_when_retries_exhausted_still_fails(self):
+    def test_retry_when_retries_exhausted_still_fails(self) -> None:
         """Policy says RETRY but should_retry=False (retries used up) -> FAILED."""
         policy = ExceptionRetryPolicy(
             rules=[
@@ -723,12 +723,12 @@ class TestHandleCurrentTaskFailed:
         msg, state = _handle_current_task_failed(ti, ConnectionError("x"), log, {})
         assert state == TaskInstanceState.FAILED
 
-    def test_no_policy_with_should_retry_true(self):
+    def test_no_policy_with_should_retry_true(self) -> None:
         ti = _make_mock_ti(policy=None, should_retry=True)
         msg, state = _handle_current_task_failed(ti, ValueError("bad"), log, {})
         assert state == TaskInstanceState.UP_FOR_RETRY
 
-    def test_no_policy_with_should_retry_false(self):
+    def test_no_policy_with_should_retry_false(self) -> None:
         ti = _make_mock_ti(policy=None, should_retry=False)
         msg, state = _handle_current_task_failed(ti, ValueError("bad"), log, {})
         assert state == TaskInstanceState.FAILED

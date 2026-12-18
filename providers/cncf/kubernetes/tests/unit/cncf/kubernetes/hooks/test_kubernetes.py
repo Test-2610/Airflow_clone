@@ -130,7 +130,7 @@ class TestTimeoutK8sApiClient:
         ],
     )
     @mock.patch("kubernetes.client.rest.RESTClientObject.request", autospec=True)
-    def test_call_api_timeout_inject(self, mocked_request, kwargs, expected_timeout):
+    def test_call_api_timeout_inject(self, mocked_request, kwargs, expected_timeout) -> None:
         mocked_request.return_value = RESTResponse(HTTPResponse(body=b'{"items": []}', status=200))
         with _TimeoutK8sApiClient() as cli:
             result = kubernetes.client.CoreV1Api(cli).list_namespaced_pod("default", **kwargs)
@@ -193,7 +193,7 @@ class TestTimeoutAsyncK8sApiClient:
             ),
         ],
     )
-    async def test_call_api_timeout_inject(self, kwargs, expected_timeout):
+    async def test_call_api_timeout_inject(self, kwargs, expected_timeout) -> None:
         with mock.patch(
             "kubernetes_asyncio.client.ApiClient.call_api", new_callable=mock.AsyncMock
         ) as mocked_call_api:
@@ -210,7 +210,7 @@ class TestTimeoutAsyncK8sApiClient:
             assert out == "ok"
 
     @pytest.mark.asyncio
-    async def test_accepts_configuration_parameter(self):
+    async def test_accepts_configuration_parameter(self) -> None:
         """Constructor forwards configuration= to ApiClient so each instance is isolated."""
         config = async_client.Configuration()
         config.host = "https://test-cluster.example.com"
@@ -219,7 +219,7 @@ class TestTimeoutAsyncK8sApiClient:
         await client.close()
 
     @pytest.mark.asyncio
-    async def test_no_arg_construction_works(self):
+    async def test_no_arg_construction_works(self) -> None:
         """No-arg construction must still work for backwards compatibility."""
         client = _TimeoutAsyncK8sApiClient()
         assert client is not None
@@ -424,7 +424,7 @@ class TestKubernetesHook:
     @patch("kubernetes.config.incluster_config.InClusterConfigLoader", new=MagicMock())
     @patch("kubernetes.config.kube_config.KubeConfigLoader", new=MagicMock())
     @patch("kubernetes.config.kube_config.KubeConfigMerger", new=MagicMock())
-    def test_disable_verify_ssl_applies_to_client_configuration(self, config_source):
+    def test_disable_verify_ssl_applies_to_client_configuration(self, config_source) -> None:
         """
         Verifies that when disable_verify_ssl=True, the returned ApiClient has verify_ssl=False.
 
@@ -502,7 +502,7 @@ class TestKubernetesHook:
     @patch("kubernetes.config.incluster_config.InClusterConfigLoader", new=MagicMock())
     @patch("kubernetes.config.kube_config.KubeConfigLoader", new=MagicMock())
     @patch("kubernetes.config.kube_config.KubeConfigMerger", new=MagicMock())
-    def test_tcp_keepalive_reaches_client(self, config_source, disable_tcp_keepalive, expected):
+    def test_tcp_keepalive_reaches_client(self, config_source, disable_tcp_keepalive, expected) -> None:
         """The keepalive socket options must end up on the client configuration, not only be requested."""
         if config_source == "config_dict":
             kubernetes_hook = KubernetesHook(
@@ -588,7 +588,7 @@ class TestKubernetesHook:
         ),
     )
     @patch("kubernetes.config.load_kube_config")
-    def test_cluster_context(self, mock_load_kube_config, context_param, conn_id, expected_context):
+    def test_cluster_context(self, mock_load_kube_config, context_param, conn_id, expected_context) -> None:
         """
         Verifies cluster context depending on combination of hook param and connection extra.
         Hook param should beat extra.
@@ -600,7 +600,7 @@ class TestKubernetesHook:
     @patch("kubernetes.config.kube_config.KubeConfigLoader")
     @patch("kubernetes.config.kube_config.KubeConfigMerger")
     @patch("kubernetes.config.kube_config.KUBE_CONFIG_DEFAULT_LOCATION", "/mock/config")
-    def test_default_kube_config_connection(self, mock_kube_config_merger, mock_kube_config_loader):
+    def test_default_kube_config_connection(self, mock_kube_config_merger, mock_kube_config_loader) -> None:
         kubernetes_hook = KubernetesHook(conn_id="default_kube_config")
         api_conn = kubernetes_hook.get_conn()
         mock_kube_config_merger.assert_called_once_with("/mock/config")
@@ -615,7 +615,7 @@ class TestKubernetesHook:
             pytest.param("default_kube_config", None, id="conn-without-namespace"),
         ),
     )
-    def test_get_namespace(self, conn_id, expected):
+    def test_get_namespace(self, conn_id, expected) -> None:
         hook = KubernetesHook(conn_id=conn_id)
         assert hook.get_namespace() == expected
         if get_provider_min_airflow_version("apache-airflow-providers-cncf-kubernetes") >= (6, 0):
@@ -632,7 +632,7 @@ class TestKubernetesHook:
             pytest.param("sidecar_container_image_empty", None, id="sidecar-without-image"),
         ),
     )
-    def test_get_xcom_sidecar_container_image(self, conn_id, expected):
+    def test_get_xcom_sidecar_container_image(self, conn_id, expected) -> None:
         hook = KubernetesHook(conn_id=conn_id)
         assert hook.get_xcom_sidecar_container_image() == expected
 
@@ -653,7 +653,7 @@ class TestKubernetesHook:
             pytest.param("sidecar_container_resources_empty", None, id="sidecar-without-resources"),
         ),
     )
-    def test_get_xcom_sidecar_container_resources(self, conn_id, expected):
+    def test_get_xcom_sidecar_container_resources(self, conn_id, expected) -> None:
         hook = KubernetesHook(conn_id=conn_id)
         assert hook.get_xcom_sidecar_container_resources() == expected
 
@@ -674,20 +674,20 @@ class TestKubernetesHook:
             ),
         ),
     )
-    def test_get_xcom_sidecar_container_security_context(self, conn_id, expected):
+    def test_get_xcom_sidecar_container_security_context(self, conn_id, expected) -> None:
         hook = KubernetesHook(conn_id=conn_id)
         assert hook.get_xcom_sidecar_container_security_context() == expected
 
     @patch("kubernetes.config.kube_config.KubeConfigLoader")
     @patch("kubernetes.config.kube_config.KubeConfigMerger")
-    def test_client_types(self, mock_kube_config_merger, mock_kube_config_loader):
+    def test_client_types(self, mock_kube_config_merger, mock_kube_config_loader) -> None:
         hook = KubernetesHook(None)
         assert isinstance(hook.core_v1_client, kubernetes.client.CoreV1Api)
         assert isinstance(hook.api_client, kubernetes.client.ApiClient)
         assert isinstance(hook.get_conn(), kubernetes.client.ApiClient)
 
     @patch(f"{HOOK_MODULE}.KubernetesHook._get_default_client")
-    def test_prefixed_names_still_work(self, mock_get_client):
+    def test_prefixed_names_still_work(self, mock_get_client) -> None:
         conn_uri = "kubernetes://?extra__kubernetes__cluster_context=test&extra__kubernetes__namespace=test"
         with mock.patch.dict("os.environ", AIRFLOW_CONN_KUBERNETES_DEFAULT=conn_uri):
             kubernetes_hook = KubernetesHook(conn_id="kubernetes_default")
@@ -697,7 +697,7 @@ class TestKubernetesHook:
             )
             assert kubernetes_hook.get_namespace() == "test"
 
-    def test_missing_default_connection_is_ok(self, remove_default_conn, sdk_connection_not_found):
+    def test_missing_default_connection_is_ok(self, remove_default_conn, sdk_connection_not_found) -> None:
         # prove to ourselves that the default conn doesn't exist
         k8s_conn_exists = os.environ.get(f"AIRFLOW_CONN_{DEFAULT_CONN_ID.upper()}")
         assert k8s_conn_exists is None
@@ -738,7 +738,7 @@ class TestKubernetesHook:
     @patch("kubernetes.config.kube_config.KubeConfigLoader")
     @patch("kubernetes.config.kube_config.KubeConfigMerger")
     @patch(f"{HOOK_MODULE}.KubernetesHook.batch_v1_client")
-    def test_get_job_status(self, mock_client, mock_kube_config_merger, mock_kube_config_loader):
+    def test_get_job_status(self, mock_client, mock_kube_config_merger, mock_kube_config_loader) -> None:
         job_expected = mock_client.read_namespaced_job.return_value
 
         hook = KubernetesHook()
@@ -776,7 +776,7 @@ class TestKubernetesHook:
     )
     @patch("kubernetes.config.kube_config.KubeConfigLoader")
     @patch("kubernetes.config.kube_config.KubeConfigMerger")
-    def test_is_job_failed(self, mock_merger, mock_loader, conditions, expected_result):
+    def test_is_job_failed(self, mock_merger, mock_loader, conditions, expected_result) -> None:
         mock_job = mock.MagicMock()
         mock_job.status.conditions = conditions
 
@@ -787,7 +787,7 @@ class TestKubernetesHook:
 
     @patch("kubernetes.config.kube_config.KubeConfigLoader")
     @patch("kubernetes.config.kube_config.KubeConfigMerger")
-    def test_is_job_failed_no_status(self, mock_merger, mock_loader):
+    def test_is_job_failed_no_status(self, mock_merger, mock_loader) -> None:
         mock_job = mock.MagicMock()
         mock_job.status = None
 
@@ -822,7 +822,7 @@ class TestKubernetesHook:
 
     @patch("kubernetes.config.kube_config.KubeConfigLoader")
     @patch("kubernetes.config.kube_config.KubeConfigMerger")
-    def test_is_job_successful_no_status(self, mock_merger, mock_loader):
+    def test_is_job_successful_no_status(self, mock_merger, mock_loader) -> None:
         mock_job = mock.MagicMock()
         mock_job.status = None
 
@@ -846,7 +846,7 @@ class TestKubernetesHook:
     )
     @patch("kubernetes.config.kube_config.KubeConfigLoader")
     @patch("kubernetes.config.kube_config.KubeConfigMerger")
-    def test_is_job_complete(self, mock_merger, mock_loader, condition_type, status, expected_result):
+    def test_is_job_complete(self, mock_merger, mock_loader, condition_type, status, expected_result) -> None:
         mock_job = mock.MagicMock()
         mock_job.status.conditions = [mock.MagicMock(type=condition_type, status=status)]
 
@@ -857,7 +857,7 @@ class TestKubernetesHook:
 
     @patch("kubernetes.config.kube_config.KubeConfigLoader")
     @patch("kubernetes.config.kube_config.KubeConfigMerger")
-    def test_is_job_complete_no_status(self, mock_merger, mock_loader):
+    def test_is_job_complete_no_status(self, mock_merger, mock_loader) -> None:
         mock_job = mock.MagicMock()
         mock_job.status = None
 
@@ -914,7 +914,7 @@ class TestKubernetesHook:
 
     @patch(f"{HOOK_MODULE}.json.dumps")
     @patch(f"{HOOK_MODULE}.KubernetesHook.batch_v1_client")
-    def test_create_job_retries_on_500_error(self, mock_client, mock_json_dumps):
+    def test_create_job_retries_on_500_error(self, mock_client, mock_json_dumps) -> None:
         mock_client.create_namespaced_job.side_effect = [
             ApiException(status=500),
             MagicMock(),
@@ -927,7 +927,7 @@ class TestKubernetesHook:
 
     @patch(f"{HOOK_MODULE}.json.dumps")
     @patch(f"{HOOK_MODULE}.KubernetesHook.batch_v1_client")
-    def test_create_job_fails_on_other_exception(self, mock_client, mock_json_dumps):
+    def test_create_job_fails_on_other_exception(self, mock_client, mock_json_dumps) -> None:
         mock_client.create_namespaced_job.side_effect = [ApiException(status=404)]
 
         hook = KubernetesHook()
@@ -936,7 +936,7 @@ class TestKubernetesHook:
 
     @patch(f"{HOOK_MODULE}.json.dumps")
     @patch(f"{HOOK_MODULE}.KubernetesHook.batch_v1_client")
-    def test_create_job_retries_five_times(self, mock_client, mock_json_dumps):
+    def test_create_job_retries_five_times(self, mock_client, mock_json_dumps) -> None:
         mock_client.create_namespaced_job.side_effect = [
             ApiException(status=500),
             ApiException(status=500),
@@ -1006,7 +1006,7 @@ class TestKubernetesHook:
     @mock.patch(HOOK_MODULE + ".sleep")
     @mock.patch(HOOK_MODULE + ".KubernetesHook.log")
     @mock.patch(HOOK_MODULE + ".KubernetesHook.get_deployment_status")
-    def test_check_kueue_deployment_running(self, mock_get_deployment_status, mock_log, mock_sleep):
+    def test_check_kueue_deployment_running(self, mock_get_deployment_status, mock_log, mock_sleep) -> None:
         mock_get_deployment_status.side_effect = [
             NOT_READY_DEPLOYMENT,
             READY_DEPLOYMENT,
@@ -1019,7 +1019,7 @@ class TestKubernetesHook:
 
     @mock.patch(HOOK_MODULE + ".KubernetesHook.log")
     @mock.patch(HOOK_MODULE + ".KubernetesHook.get_deployment_status")
-    def test_check_kueue_deployment_raise_exception(self, mock_get_deployment_status, mock_log):
+    def test_check_kueue_deployment_raise_exception(self, mock_get_deployment_status, mock_log) -> None:
         mock_get_deployment_status.side_effect = ValueError
 
         with pytest.raises(ValueError, match="Exception occurred while checking for Deployment status"):
@@ -1029,7 +1029,7 @@ class TestKubernetesHook:
 
     @mock.patch(f"{HOOK_MODULE}.yaml")
     @mock.patch(f"{HOOK_MODULE}.requests")
-    def test_get_yaml_content_from_file(self, mock_requests, mock_yaml):
+    def test_get_yaml_content_from_file(self, mock_requests, mock_yaml) -> None:
         mock_get = mock_requests.get
         mock_response = mock_get.return_value
         expected_response_text = "test response text"
@@ -1045,7 +1045,7 @@ class TestKubernetesHook:
 
     @mock.patch(f"{HOOK_MODULE}.yaml")
     @mock.patch(f"{HOOK_MODULE}.requests")
-    def test_get_yaml_content_from_file_error(self, mock_requests, mock_yaml):
+    def test_get_yaml_content_from_file_error(self, mock_requests, mock_yaml) -> None:
         mock_get = mock_requests.get
         mock_response = mock_get.return_value
         mock_response.status_code = 500
@@ -1083,7 +1083,7 @@ class TestKubernetesHookIncorrectConfiguration:
             "kubernetes://?kube_config=/tmp/&in_cluster=[1,2,3]",
         ),
     )
-    def test_should_raise_exception_on_invalid_configuration(self, conn_uri):
+    def test_should_raise_exception_on_invalid_configuration(self, conn_uri) -> None:
         kubernetes_hook = KubernetesHook()
         with (
             mock.patch.dict("os.environ", AIRFLOW_CONN_KUBERNETES_DEFAULT=conn_uri),
@@ -1397,13 +1397,13 @@ class TestAsyncKubernetesHook:
             ),
         ],
     )
-    def test_uses_exec_auth(self, kubeconfig_data, context, expected):
+    def test_uses_exec_auth(self, kubeconfig_data, context, expected) -> None:
         hook = AsyncKubernetesHook(conn_id=None, in_cluster=False)
         assert hook._uses_exec_auth(kubeconfig_data, context=context) is expected
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.cncf.kubernetes.hooks.kubernetes.async_config.load_kube_config_from_dict")
-    async def test_load_config_no_caching_when_exec_auth(self, mock_load):
+    async def test_load_config_no_caching_when_exec_auth(self, mock_load) -> None:
         mock_load.return_value = None
         exec_config = {
             "current-context": "ctx1",
@@ -1957,7 +1957,7 @@ class TestAsyncKubernetesHook:
 
     @pytest.mark.asyncio
     @mock.patch(KUBE_API.format("read_namespaced_pod"))
-    async def test_get_pod(self, lib_method, kube_config_loader, hook):
+    async def test_get_pod(self, lib_method, kube_config_loader, hook) -> None:
         lib_method.return_value = self.mock_await_result(None)
 
         await hook.get_pod(
@@ -1973,7 +1973,7 @@ class TestAsyncKubernetesHook:
 
     @pytest.mark.asyncio
     @mock.patch(KUBE_API.format("delete_namespaced_pod"))
-    async def test_delete_pod(self, lib_method, kube_config_loader, hook):
+    async def test_delete_pod(self, lib_method, kube_config_loader, hook) -> None:
         lib_method.return_value = self.mock_await_result(None)
 
         await hook.delete_pod(
@@ -1985,7 +1985,7 @@ class TestAsyncKubernetesHook:
 
     @pytest.mark.asyncio
     @mock.patch(KUBE_API.format("read_namespaced_pod_log"))
-    async def test_read_logs(self, lib_method, kube_config_loader, hook):
+    async def test_read_logs(self, lib_method, kube_config_loader, hook) -> None:
         mock_raw_resp = mock.AsyncMock()
         mock_raw_resp.read = mock.AsyncMock(return_value=b"2023-01-11 Some string logs...")
         lib_method.return_value = self.mock_await_result(mock_raw_resp)
@@ -2012,7 +2012,7 @@ class TestAsyncKubernetesHook:
 
     @pytest.mark.asyncio
     @mock.patch(KUBE_API.format("read_namespaced_pod_log"))
-    async def test_read_logs_handles_non_utf8_bytes(self, lib_method, kube_config_loader, hook):
+    async def test_read_logs_handles_non_utf8_bytes(self, lib_method, kube_config_loader, hook) -> None:
         """Non-UTF-8 bytes in pod logs are replaced instead of raising UnicodeDecodeError."""
         raw_bytes = b"2023-01-11 valid line\n2023-01-11 broken \x80\x81 bytes"
 
@@ -2109,7 +2109,7 @@ class TestAsyncKubernetesHook:
 
     @pytest.mark.asyncio
     @mock.patch(KUBE_BATCH_API.format("read_namespaced_job"))
-    async def test_get_job_status(self, lib_method, kube_config_loader, hook):
+    async def test_get_job_status(self, lib_method, kube_config_loader, hook) -> None:
         lib_method.return_value = self.mock_await_result(None)
 
         await hook.get_job_status(
@@ -2237,7 +2237,7 @@ class TestAsyncKubernetesHook:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.cncf.kubernetes.hooks.kubernetes.async_config.load_kube_config_from_dict")
-    async def test_load_config_initialises_client_configuration(self, mock_load):
+    async def test_load_config_initialises_client_configuration(self, mock_load) -> None:
         """_load_config allocates a fresh per-instance Configuration when none was supplied."""
         mock_load.return_value = None
         hook = AsyncKubernetesHook(conn_id=None, in_cluster=False, config_dict={"a": "b"})
@@ -2249,7 +2249,7 @@ class TestAsyncKubernetesHook:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.cncf.kubernetes.hooks.kubernetes.async_config.load_incluster_config")
-    async def test_load_config_incluster_passes_client_configuration(self, mock_incluster):
+    async def test_load_config_incluster_passes_client_configuration(self, mock_incluster) -> None:
         """load_incluster_config is called with the per-instance client_configuration."""
         hook = AsyncKubernetesHook(conn_id=None, in_cluster=True)
 
@@ -2260,7 +2260,7 @@ class TestAsyncKubernetesHook:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.cncf.kubernetes.hooks.kubernetes.async_config.load_kube_config_from_dict")
-    async def test_load_config_config_dict_passes_client_configuration(self, mock_load):
+    async def test_load_config_config_dict_passes_client_configuration(self, mock_load) -> None:
         """load_kube_config_from_dict is called with the per-instance client_configuration."""
         mock_load.return_value = None
         hook = AsyncKubernetesHook(conn_id=None, in_cluster=False, config_dict={"a": "b"})
@@ -2275,7 +2275,7 @@ class TestAsyncKubernetesHook:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.cncf.kubernetes.hooks.kubernetes.async_config.load_kube_config_from_dict")
-    async def test_get_conn_passes_client_configuration_to_async_client(self, mock_load):
+    async def test_get_conn_passes_client_configuration_to_async_client(self, mock_load) -> None:
         """get_conn passes the per-instance configuration= to _TimeoutAsyncK8sApiClient."""
         mock_load.return_value = None
         hook = AsyncKubernetesHook(conn_id=None, in_cluster=False, config_dict={"a": "b"})
@@ -2289,7 +2289,7 @@ class TestAsyncKubernetesHook:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.cncf.kubernetes.hooks.kubernetes.async_config.load_kube_config_from_dict")
-    async def test_concurrent_hooks_have_isolated_configurations(self, mock_load):
+    async def test_concurrent_hooks_have_isolated_configurations(self, mock_load) -> None:
         """Two concurrent hooks for different clusters each use an independent Configuration.
 
         This is the core regression test for the race condition: before the fix,
@@ -2328,7 +2328,7 @@ class TestAsyncKubernetesHook:
 
     @pytest.mark.asyncio
     @mock.patch(SSL_CREATE, autospec=True, side_effect=ssl.create_default_context)
-    async def test_static_auth_reuses_client_and_ssl_context(self, mock_create_ssl, hook):
+    async def test_static_auth_reuses_client_and_ssl_context(self, mock_create_ssl, hook) -> None:
         hook.config_dict = self.STATIC_AUTH_CONFIG_DICT
         async with hook.get_conn() as first_client:
             pass
@@ -2411,7 +2411,7 @@ class TestAsyncKubernetesHook:
     @pytest.mark.asyncio
     @mock.patch(SSL_CREATE, autospec=True, side_effect=ssl.create_default_context)
     @mock.patch(HOOK_MODULE + ".async_config.load_kube_config_from_dict", autospec=True)
-    async def test_exec_auth_keeps_per_call_clients(self, mock_load_config, mock_create_ssl, hook):
+    async def test_exec_auth_keeps_per_call_clients(self, mock_load_config, mock_create_ssl, hook) -> None:
         hook.config_dict = self.EXEC_AUTH_CONFIG_DICT
         clients = []
         for _ in range(3):
@@ -2468,7 +2468,7 @@ class TestAsyncKubernetesHook:
         assert int(runs_file.read_text()) == expected_exec_runs
 
     @pytest.mark.asyncio
-    async def test_close_releases_cached_client_and_is_idempotent(self, hook):
+    async def test_close_releases_cached_client_and_is_idempotent(self, hook) -> None:
         hook.config_dict = self.STATIC_AUTH_CONFIG_DICT
         async with hook.get_conn() as cached:
             pass

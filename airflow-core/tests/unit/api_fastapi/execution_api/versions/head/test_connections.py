@@ -54,7 +54,7 @@ def access_denied(client):
 
 
 class TestGetConnection:
-    def test_connection_get_from_db(self, client, session):
+    def test_connection_get_from_db(self, client, session) -> None:
         connection = Connection(
             conn_id="test_conn",
             conn_type="http",
@@ -88,7 +88,7 @@ class TestGetConnection:
         session.delete(connection)
         session.commit()
 
-    def test_connection_get_with_slash(self, client, session):
+    def test_connection_get_with_slash(self, client, session) -> None:
         connection = Connection(
             conn_id="dev/test_conn",
             conn_type="http",
@@ -124,7 +124,7 @@ class TestGetConnection:
         "os.environ",
         {"AIRFLOW_CONN_TEST_CONN2": '{"uri": "http://root:admin@localhost:8080/https?headers=header"}'},
     )
-    def test_connection_get_from_env_var(self, client, session):
+    def test_connection_get_from_env_var(self, client, session) -> None:
         response = client.get("/execution/connections/test_conn2")
 
         assert response.status_code == 200
@@ -155,7 +155,7 @@ class TestGetConnection:
             "Execution API should not route through Task SDK Connection.get in server context"
         ),
     )
-    def test_connection_get_uses_server_path_when_supervisor_comms_exists(self, mock_sdk_get, client):
+    def test_connection_get_uses_server_path_when_supervisor_comms_exists(self, mock_sdk_get, client) -> None:
         with force_server_context():
             response = client.get("/execution/connections/test_conn_server")
 
@@ -171,7 +171,7 @@ class TestGetConnection:
             "extra": '{"headers": "header"}',
         }
 
-    def test_connection_get_not_found(self, client):
+    def test_connection_get_not_found(self, client) -> None:
         response = client.get("/execution/connections/non_existent_test_conn")
 
         assert response.status_code == 404
@@ -183,7 +183,7 @@ class TestGetConnection:
         }
 
     @pytest.mark.usefixtures("access_denied")
-    def test_connection_get_access_denied(self, client):
+    def test_connection_get_access_denied(self, client) -> None:
         response = client.get("/execution/connections/test_conn")
 
         # Assert response status code and detail for access denied

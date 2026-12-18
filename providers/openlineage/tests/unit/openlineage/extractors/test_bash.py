@@ -39,7 +39,7 @@ with DAG(
     bash_task = BashOperator(task_id="bash-task", bash_command="ls -halt && exit 0", dag=dag)
 
 
-def test_extract_operator_bash_command_disabled():
+def test_extract_operator_bash_command_disabled() -> None:
     operator = BashOperator(task_id="taskid", bash_command="exit 0;", env={"A": "1"}, append_env=True)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", AirflowProviderDeprecationWarning)
@@ -55,7 +55,7 @@ def test_extract_operator_bash_command_disabled():
     assert "task_id" in unknown_items[0]["properties"]
 
 
-def test_extract_operator_bash_command_enabled():
+def test_extract_operator_bash_command_enabled() -> None:
     operator = BashOperator(task_id="taskid", bash_command="exit 0;", env={"A": "1"}, append_env=True)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", AirflowProviderDeprecationWarning)

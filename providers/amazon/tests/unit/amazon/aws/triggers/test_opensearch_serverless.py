@@ -40,7 +40,7 @@ NOT_FOUND_MESSAGE = "Collection with name test_collection_name not found."
 class TestBaseBedrockTrigger(TestAwsBaseWaiterTrigger):
     EXPECTED_WAITER_NAME: str | None = None
 
-    def test_setup(self):
+    def test_setup(self) -> None:
         # Ensure that all subclasses have an expected waiter name set.
         if self.__class__.__name__ != "TestBaseBedrockTrigger":
             assert isinstance(self.EXPECTED_WAITER_NAME, str)
@@ -58,7 +58,7 @@ class TestOpenSearchServerlessCollectionActiveTrigger:
             pytest.param(None, COLLECTION_ID, id="collection_id"),
         ],
     )
-    def test_serialization_round_trip(self, collection_name, collection_id):
+    def test_serialization_round_trip(self, collection_name, collection_id) -> None:
         """Assert that all arguments survive serialization and reconstruction."""
         trigger = OpenSearchServerlessCollectionActiveTrigger(
             **prune_dict({"collection_id": collection_id, "collection_name": collection_name}),
@@ -84,7 +84,7 @@ class TestOpenSearchServerlessCollectionActiveTrigger:
         restored_trigger = OpenSearchServerlessCollectionActiveTrigger(**kwargs)
         assert restored_trigger.serialize() == (classpath, kwargs)
 
-    def test_both_collection_name_and_id_raise(self):
+    def test_both_collection_name_and_id_raise(self) -> None:
         with pytest.raises(
             AttributeError, match="Either collection_ids or collection_names must be provided, not both."
         ):
@@ -93,7 +93,7 @@ class TestOpenSearchServerlessCollectionActiveTrigger:
             )
 
     @mock.patch(BASE_TRIGGER_CLASSPATH + "OpenSearchServerlessHook", autospec=True)
-    def test_hook_forwards_aws_configuration(self, mock_hook_class):
+    def test_hook_forwards_aws_configuration(self, mock_hook_class) -> None:
         trigger = OpenSearchServerlessCollectionActiveTrigger(
             collection_id=self.COLLECTION_ID,
             aws_conn_id="test_conn",
@@ -114,7 +114,7 @@ class TestOpenSearchServerlessCollectionActiveTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(OpenSearchServerlessHook, "get_waiter")
     @mock.patch.object(OpenSearchServerlessHook, "get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = OpenSearchServerlessCollectionActiveTrigger(collection_id=self.COLLECTION_ID)
@@ -128,7 +128,7 @@ class TestOpenSearchServerlessCollectionActiveTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(OpenSearchServerlessHook, "get_waiter")
     @mock.patch.object(OpenSearchServerlessHook, "get_async_conn")
-    async def test_run_failure_message_includes_status(self, mock_async_conn, mock_get_waiter):
+    async def test_run_failure_message_includes_status(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock(
             side_effect=WaiterError(
@@ -160,7 +160,7 @@ class TestOpenSearchServerlessCollectionActiveTrigger:
             == f"OpenSearch Serverless Collection creation failed.: FAILED - {FAILURE_MESSAGE}"
         )
 
-    def test_status_queries_surface_collection_error_details(self):
+    def test_status_queries_surface_collection_error_details(self) -> None:
         """A collection that does not exist comes back as a 200 with only collectionErrorDetails set."""
         trigger = OpenSearchServerlessCollectionActiveTrigger(collection_name=self.COLLECTION_NAME)
         not_found = {

@@ -40,7 +40,7 @@ else:
 
 
 class TestSFTPTrigger:
-    def test_no_timezone_deprecated_import_warning_on_module_reload(self):
+    def test_no_timezone_deprecated_import_warning_on_module_reload(self) -> None:
         with warnings.catch_warnings(record=True) as captured_warnings:
             warnings.simplefilter("always")
             import airflow.providers.sftp.triggers.sftp as sftp_trigger_module
@@ -53,7 +53,7 @@ class TestSFTPTrigger:
             for warning in captured_warnings
         )
 
-    def test_sftp_trigger_serialization(self):
+    def test_sftp_trigger_serialization(self) -> None:
         """
         Asserts that the SFTPTrigger correctly serializes its arguments and classpath.
         """
@@ -68,20 +68,20 @@ class TestSFTPTrigger:
             "poke_interval": 5.0,
         }
 
-    def test_newer_than_utc_none_when_not_provided(self):
+    def test_newer_than_utc_none_when_not_provided(self) -> None:
         trigger = SFTPTrigger(path="test/path/")
         assert trigger.newer_than_utc is None
 
-    def test_newer_than_utc_converts_datetime(self):
+    def test_newer_than_utc_converts_datetime(self) -> None:
         naive = datetime.datetime(2023, 5, 1, 12, 0, 0)
         trigger = SFTPTrigger(path="test/path/", newer_than=naive)
         assert trigger.newer_than_utc == timezone.convert_to_utc(naive)
 
-    def test_newer_than_utc_parses_string(self):
+    def test_newer_than_utc_parses_string(self) -> None:
         trigger = SFTPTrigger(path="test/path/", newer_than="2023-05-01T12:00:00")
         assert trigger.newer_than_utc == timezone.convert_to_utc(datetime.datetime(2023, 5, 1, 12, 0, 0))
 
-    def test_newer_than_utc_is_cached_and_does_not_mutate_newer_than(self):
+    def test_newer_than_utc_is_cached_and_does_not_mutate_newer_than(self) -> None:
         trigger = SFTPTrigger(path="test/path/", newer_than="2023-05-01T12:00:00")
 
         first_access = trigger.newer_than_utc
@@ -127,7 +127,7 @@ class TestSFTPTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.sftp.hooks.sftp.SFTPHookAsync.get_mod_time")
-    async def test_sftp_success_without_file_pattern(self, mock_mod_time):
+    async def test_sftp_success_without_file_pattern(self, mock_mod_time) -> None:
         """
         Test SFTPTrigger run method by mocking the file path and without file pattern,
         assert that a TriggerEvent with a success status is yielded.
@@ -146,7 +146,7 @@ class TestSFTPTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.sftp.hooks.sftp.SFTPHookAsync.get_mod_time")
-    async def test_sftp_success_with_newer_then(self, mock_mod_time):
+    async def test_sftp_success_with_newer_then(self, mock_mod_time) -> None:
         """
         Test SFTPTrigger run method by mocking the file path, without file pattern, and with newer then datetime
         assert that a TriggerEvent with a success status is yielded.
@@ -189,7 +189,7 @@ class TestSFTPTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.sftp.hooks.sftp.SFTPHookAsync.get_mod_time")
-    async def test_sftp_with_newer_then_date_greater(self, mock_mod_time):
+    async def test_sftp_with_newer_then_date_greater(self, mock_mod_time) -> None:
         """
         Test the Trigger run method by passing full file path, without file pattern and along with newer then datetime.
         mock the datetime as greater then the last modified date and make the trigger task in running
@@ -214,7 +214,7 @@ class TestSFTPTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.sftp.hooks.sftp.SFTPHookAsync.get_files_and_attrs_by_pattern")
-    async def test_sftp_trigger_run_trigger_failure_state(self, mock_get_files_by_pattern):
+    async def test_sftp_trigger_run_trigger_failure_state(self, mock_get_files_by_pattern) -> None:
         """
         Mock the hook to raise other than an AirflowException and assert that a TriggerEvent with a failure status
         """
@@ -228,7 +228,7 @@ class TestSFTPTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.sftp.hooks.sftp.SFTPHookAsync.get_files_and_attrs_by_pattern")
-    async def test_sftp_trigger_run_airflow_exception(self, mock_get_files_by_pattern):
+    async def test_sftp_trigger_run_airflow_exception(self, mock_get_files_by_pattern) -> None:
         """
         Assert that a the task does not complete if the hook raises an AirflowException,
         indicating that the task needs to be deferred

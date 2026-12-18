@@ -44,7 +44,7 @@ _JAVA_TASK_TIMEOUT = 600
 _TAGS = ["java_dynamic"]
 
 
-def test_swapping_the_yaml_changes_the_live_dags(airflow_dags_path: Path):
+def test_swapping_the_yaml_changes_the_live_dags(airflow_dags_path: Path) -> None:
     client = AirflowClient()
     yaml_path = airflow_dags_path / "java-native" / "dags.yaml"
 

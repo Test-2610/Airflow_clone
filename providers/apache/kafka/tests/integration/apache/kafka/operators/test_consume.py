@@ -76,7 +76,7 @@ class TestConsumeFromTopic:
     test ConsumeFromTopicOperator
     """
 
-    def test_consumer_operator_test_1(self):
+    def test_consumer_operator_test_1(self) -> None:
         """test consumer works with string import"""
 
         TOPIC = "operator.consumer.test.integration.test_1"
@@ -98,7 +98,7 @@ class TestConsumeFromTopic:
 
         x = operator.execute(context={})
 
-    def test_consumer_operator_test_2(self):
+    def test_consumer_operator_test_2(self) -> None:
         """test consumer works with direct binding"""
 
         TOPIC = "operator.consumer.test.integration.test_2"
@@ -120,7 +120,7 @@ class TestConsumeFromTopic:
 
         x = operator.execute(context={})
 
-    def test_consumer_operator_test_3(self):
+    def test_consumer_operator_test_3(self) -> None:
         """test consumer works in batch mode"""
 
         TOPIC = "operator.consumer.test.integration.test_3"

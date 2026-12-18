@@ -50,7 +50,7 @@ def app():
         pytest.param(480, 480 * 60 + 60, 1, id="floor-of-one-second-past-the-deadline"),
     ],
 )
-def test_get_token_expiration_seconds(app, max_lifetime_minutes, seconds_since_login, expected):
+def test_get_token_expiration_seconds(app, max_lifetime_minutes, seconds_since_login, expected) -> None:
     overrides = {
         ("api_auth", "jwt_expiration_time"): str(JWT_EXPIRATION_TIME),
         ("fab", "session_max_lifetime_minutes"): str(max_lifetime_minutes),
@@ -60,7 +60,7 @@ def test_get_token_expiration_seconds(app, max_lifetime_minutes, seconds_since_l
         assert get_token_expiration_seconds() == pytest.approx(expected, abs=1)
 
 
-def test_token_expiration_is_uncapped_for_a_session_without_a_login_stamp(app):
+def test_token_expiration_is_uncapped_for_a_session_without_a_login_stamp(app) -> None:
     overrides = {
         ("api_auth", "jwt_expiration_time"): str(JWT_EXPIRATION_TIME),
         ("fab", "session_max_lifetime_minutes"): "480",
@@ -69,7 +69,7 @@ def test_token_expiration_is_uncapped_for_a_session_without_a_login_stamp(app):
         assert get_token_expiration_seconds() == JWT_EXPIRATION_TIME
 
 
-def test_redirect_sets_samesite_on_token_cookie(app):
+def test_redirect_sets_samesite_on_token_cookie(app) -> None:
     with app.test_request_context():
         user = mock.Mock()
         user.is_authenticated = True

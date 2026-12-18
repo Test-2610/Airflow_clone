@@ -287,7 +287,7 @@ def _delete_mapped_task_instances_then_get_public_map_indexes(page, *, session, 
 
 
 class TestGetTriggers:
-    def test_lists_every_kind_with_its_status(self, test_client, triggers):
+    def test_lists_every_kind_with_its_status(self, test_client, triggers) -> None:
         response = test_client.get("/triggers")
 
         assert response.status_code == 200
@@ -300,7 +300,7 @@ class TestGetTriggers:
         ]
         assert response.json()["total_entries"] == 5
 
-    def test_names_what_each_kind_is_used_by(self, test_client, triggers):
+    def test_names_what_each_kind_is_used_by(self, test_client, triggers) -> None:
         body = _by_id(test_client.get("/triggers").json())
         sensor_ti, callback = triggers["sensor_ti"], triggers["callback"]
 
@@ -328,7 +328,7 @@ class TestGetTriggers:
             }
         ]
 
-    def test_failing_trigger_says_why_and_since_when(self, test_client, triggers):
+    def test_failing_trigger_says_why_and_since_when(self, test_client, triggers) -> None:
         failing = _by_id(test_client.get("/triggers").json())[triggers["failing"].id]
 
         assert failing == {
@@ -378,7 +378,7 @@ class TestGetTriggers:
             expected == "running",
         )
 
-    def test_a_trigger_turns_orphaned_when_its_triggerer_stops(self, test_client, session, triggers):
+    def test_a_trigger_turns_orphaned_when_its_triggerer_stops(self, test_client, session, triggers) -> None:
         session.get(Job, triggers["live"].id).latest_heartbeat = NOW - timedelta(seconds=600)
         session.commit()
 
@@ -386,7 +386,7 @@ class TestGetTriggers:
 
         assert sorted(_name(t) for t in body["triggers"]) == ["callback", "failing", "sensor"]
 
-    def test_never_exposes_trigger_kwargs(self, test_client, triggers):
+    def test_never_exposes_trigger_kwargs(self, test_client, triggers) -> None:
         response = test_client.get("/triggers")
 
         assert SECRET_KWARG not in response.text
@@ -413,13 +413,13 @@ class TestGetTriggers:
             ),
         ],
     )
-    def test_filters(self, test_client, triggers, params, expected):
+    def test_filters(self, test_client, triggers, params, expected) -> None:
         response = test_client.get("/triggers", params=params)
 
         assert response.status_code == 200
         assert sorted(_name(t) for t in response.json()["triggers"]) == expected
 
-    def test_filter_by_asset(self, test_client, triggers):
+    def test_filter_by_asset(self, test_client, triggers) -> None:
         response = test_client.get("/triggers", params={"asset_id": triggers["pending_asset"].id})
 
         assert [t["id"] for t in response.json()["triggers"]] == [triggers["pending"].id]
@@ -450,11 +450,11 @@ class TestGetTriggers:
         assert ids(column) == [*unset, triggers["sensor"].id, triggers["failing"].id]
 
     @pytest.mark.parametrize("order_by", ["kind", "status", "classpath"])
-    def test_rejects_sorting_on_anything_else(self, test_client, triggers, order_by):
+    def test_rejects_sorting_on_anything_else(self, test_client, triggers, order_by) -> None:
         assert test_client.get("/triggers", params={"order_by": order_by}).status_code == 400
 
     @pytest.mark.parametrize("params", [{"status": "crashed"}, {"kind": "sensor"}])
-    def test_rejects_an_unknown_status_or_kind(self, test_client, triggers, params):
+    def test_rejects_an_unknown_status_or_kind(self, test_client, triggers, params) -> None:
         assert test_client.get("/triggers", params=params).status_code == 422
 
     @pytest.mark.parametrize(
@@ -606,7 +606,7 @@ class TestGetTriggers:
 
         assert body == {"triggers": [], "total_entries": 0}
 
-    def test_filter_by_a_scheduled_dag_pages_its_own_watchers(self, test_client, session, triggers):
+    def test_filter_by_a_scheduled_dag_pages_its_own_watchers(self, test_client, session, triggers) -> None:
         # Other Dags' failing watchers come between dag_sensor's by id, so they fill its page if left in.
         expected = [triggers["failing"].id]
         for i, dag_id in enumerate(["dag_queued"] * 3 + ["dag_sensor"] * 2):
@@ -696,7 +696,7 @@ class TestGetTriggers:
             pytest.param(["team_z"], [], id="no-trigger-of-that-team"),
         ],
     )
-    def test_filter_by_teams(self, test_client, session, triggers, teams, expected):
+    def test_filter_by_teams(self, test_client, session, triggers, teams, expected) -> None:
         session.add_all([Team(name="team_x"), Team(name="team_y")])
         session.flush()
         session.get(Trigger, triggers["failing"].id).team_name = "team_x"
@@ -725,7 +725,7 @@ class TestGetTriggers:
         assert [_name(t) for t in response.json()["triggers"]] == ["queued"]
 
     @pytest.mark.parametrize("extra", [0, 6])
-    def test_query_count_does_not_grow_with_triggers(self, test_client, session, triggers, extra):
+    def test_query_count_does_not_grow_with_triggers(self, test_client, session, triggers, extra) -> None:
         # Watchers: syncing a Dag for each extra deferred task would orphan the fixture's unreferenced assets.
         for i in range(extra):
             _watcher(session, f"extra{i}", _trigger(session, f"extra{i}"))
@@ -826,7 +826,7 @@ class TestGetTriggers:
         assert test_client.get("/triggers").json() == {"triggers": [], "total_entries": 0}
         assert test_client.get(f"/triggers/{trigger.id}").status_code == 404
 
-    def test_filter_by_asset_finds_a_finished_watcher_trigger(self, test_client, session, triggers):
+    def test_filter_by_asset_finds_a_finished_watcher_trigger(self, test_client, session, triggers) -> None:
         trigger = triggers["failing"]
         asset = triggers["failing_asset"]
         session.execute(delete(AssetWatcherModel).where(AssetWatcherModel.trigger_id == trigger.id))
@@ -849,7 +849,7 @@ class TestGetTriggers:
 
         assert [t["id"] for t in response.json()["triggers"]] == [trigger.id]
 
-    def test_a_finished_callback_trigger_keeps_its_callback(self, test_client, session, triggers):
+    def test_a_finished_callback_trigger_keeps_its_callback(self, test_client, session, triggers) -> None:
         callback = triggers["callback"]
         trigger = callback.trigger
         trigger.consecutive_failures = 1
@@ -918,7 +918,7 @@ class TestGetTriggers:
         ]
         assert detail["task_instance"] is None
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         assert unauthenticated_test_client.get("/triggers").status_code == 401
 
     def test_should_respond_403_to_a_user_who_can_read_nothing_a_trigger_is_used_by(
@@ -929,7 +929,7 @@ class TestGetTriggers:
 
 
 class TestGetTrigger:
-    def test_get_one(self, test_client, triggers):
+    def test_get_one(self, test_client, triggers) -> None:
         response = test_client.get(f"/triggers/{triggers['sensor'].id}")
 
         assert response.status_code == 200
@@ -938,14 +938,14 @@ class TestGetTrigger:
         assert body["task_instance"]["state"] == "deferred"
 
     @mock.patch(f"{BASE_AUTH}.get_authorized_dag_ids", autospec=True)
-    def test_a_trigger_the_caller_cannot_see_is_not_found(self, mock_dag_ids, test_client, triggers):
+    def test_a_trigger_the_caller_cannot_see_is_not_found(self, mock_dag_ids, test_client, triggers) -> None:
         mock_dag_ids.return_value = {"dag_sensor"}
 
         assert test_client.get(f"/triggers/{triggers['queued'].id}").status_code == 404
         assert test_client.get(f"/triggers/{triggers['sensor'].id}").status_code == 200
 
     @pytest.mark.parametrize("name", ["fired", "removed"])
-    def test_a_trigger_no_longer_in_use_is_not_found(self, test_client, triggers, name):
+    def test_a_trigger_no_longer_in_use_is_not_found(self, test_client, triggers, name) -> None:
         response = test_client.get(f"/triggers/{triggers[name].id}")
 
         assert (response.status_code, response.json()["detail"]) == (
@@ -953,7 +953,7 @@ class TestGetTrigger:
             f"The trigger with ID `{triggers[name].id}` was not found",
         )
 
-    def test_should_respond_404(self, test_client, triggers):
+    def test_should_respond_404(self, test_client, triggers) -> None:
         response = test_client.get("/triggers/999999")
 
         assert (response.status_code, response.json()["detail"]) == (
@@ -961,11 +961,11 @@ class TestGetTrigger:
             "The trigger with ID `999999` was not found",
         )
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         assert unauthenticated_test_client.get("/triggers/1").status_code == 401
 
 
-def test_get_asset_lists_its_watchers_with_their_status_and_trigger(test_client, triggers):
+def test_get_asset_lists_its_watchers_with_their_status_and_trigger(test_client, triggers) -> None:
     response = test_client.get(f"/assets/{triggers['failing_asset'].id}")
 
     assert response.json()["watchers"] == [
@@ -1011,7 +1011,7 @@ class TestGetTriggerLogs:
     @pytest.mark.parametrize(("name", "queries"), [("sensor", 9), ("callback", 8), ("failing", 10)])
     @pytest.mark.usefixtures("log_folder")
     @mock.patch.object(trigger_log_reader, "_read_live_tail", autospec=True, return_value=([], "live", True))
-    def test_one_endpoint_reads_every_kind(self, _, test_client, triggers, name, queries):
+    def test_one_endpoint_reads_every_kind(self, _, test_client, triggers, name, queries) -> None:
         trigger_id = triggers["callback"].trigger_id if name == "callback" else triggers[name].id
 
         with assert_queries_count(queries):
@@ -1021,7 +1021,7 @@ class TestGetTriggerLogs:
         assert self._events(response) == [f"{name} 3", f"{name} 4"]
 
     @pytest.mark.usefixtures("log_folder")
-    def test_a_finished_watcher_trigger_logs_are_readable(self, test_client, session, triggers):
+    def test_a_finished_watcher_trigger_logs_are_readable(self, test_client, session, triggers) -> None:
         trigger = triggers["failing"]
         session.execute(delete(AssetWatcherModel).where(AssetWatcherModel.trigger_id == trigger.id))
         session.commit()
@@ -1034,7 +1034,7 @@ class TestGetTriggerLogs:
         assert self._events(response) == ["failing 3", "failing 4"]
 
     @pytest.mark.usefixtures("log_folder")
-    def test_a_finished_task_trigger_logs_are_readable(self, test_client, session, triggers):
+    def test_a_finished_task_trigger_logs_are_readable(self, test_client, session, triggers) -> None:
         trigger = triggers["sensor"]
         trigger.consecutive_failures = 1
         triggers["sensor_ti"].trigger_id = None
@@ -1048,7 +1048,7 @@ class TestGetTriggerLogs:
         assert self._events(response) == ["sensor 3", "sensor 4"]
 
     @pytest.mark.usefixtures("log_folder")
-    def test_a_finished_callback_trigger_logs_are_readable(self, test_client, session, triggers):
+    def test_a_finished_callback_trigger_logs_are_readable(self, test_client, session, triggers) -> None:
         callback = triggers["callback"]
         trigger = callback.trigger
         trigger.consecutive_failures = 1
@@ -1064,7 +1064,7 @@ class TestGetTriggerLogs:
 
     @pytest.mark.usefixtures("log_folder")
     @mock.patch.object(trigger_log_reader, "_read_live_tail", autospec=True, return_value=([], "live", True))
-    def test_ndjson(self, _, test_client, triggers):
+    def test_ndjson(self, _, test_client, triggers) -> None:
         response = test_client.get(
             f"/triggers/{triggers['sensor'].id}/logs",
             params={"tail_lines": 1},
@@ -1147,7 +1147,7 @@ class TestGetTriggerLogs:
 
     @pytest.mark.usefixtures("log_folder")
     @mock.patch.object(trigger_log_reader, "_read_live_tail", autospec=True, return_value=([], "live", True))
-    def test_reads_past_the_most_at_once_are_refused_at_once(self, _, test_client, triggers):
+    def test_reads_past_the_most_at_once_are_refused_at_once(self, _, test_client, triggers) -> None:
         url = f"/triggers/{triggers['sensor'].id}/logs"
         most = triggers_route.TRIGGER_LOG_MAX_READS
 
@@ -1180,13 +1180,13 @@ class TestGetTriggerLogs:
         assert response.status_code == 429
         assert response.headers["Retry-After"] == "1"
 
-    def test_a_forged_continuation_token_is_refused(self, test_client, triggers):
+    def test_a_forged_continuation_token_is_refused(self, test_client, triggers) -> None:
         response = test_client.get(f"/triggers/{triggers['sensor'].id}/logs", params={"token": "forged"})
 
         assert response.status_code == 400
 
     @pytest.mark.parametrize("tail_lines", [0, 10_001])
-    def test_tail_lines_is_bounded(self, test_client, triggers, tail_lines):
+    def test_tail_lines_is_bounded(self, test_client, triggers, tail_lines) -> None:
         response = test_client.get(
             f"/triggers/{triggers['sensor'].id}/logs", params={"tail_lines": tail_lines}
         )
@@ -1251,7 +1251,7 @@ class TestGetTriggerLogs:
 
         assert codes == {name: 404 if name in hidden else 200 for name in codes}
 
-    def test_should_respond_403(self, unauthorized_test_client, triggers):
+    def test_should_respond_403(self, unauthorized_test_client, triggers) -> None:
         assert unauthorized_test_client.get(f"/triggers/{triggers['sensor'].id}/logs").status_code == 403
 
     @pytest.mark.usefixtures("log_folder")
@@ -1306,7 +1306,7 @@ class TestGetTriggerLogs:
 
     @mock.patch(f"{BASE_AUTH}.get_authorized_dag_ids", autospec=True)
     @pytest.mark.usefixtures("log_folder")
-    def test_a_trigger_the_caller_cannot_see_is_not_found(self, mock_dag_ids, test_client, triggers):
+    def test_a_trigger_the_caller_cannot_see_is_not_found(self, mock_dag_ids, test_client, triggers) -> None:
         mock_dag_ids.return_value = {"dag_sensor"}
 
         assert test_client.get(f"/triggers/{triggers['queued'].id}/logs").status_code == 404
@@ -1316,7 +1316,7 @@ class TestGetTriggerLogs:
     )
     @mock.patch.object(trigger_log_reader, "_read_live_tail", autospec=True, return_value=([], "live", True))
     @pytest.mark.usefixtures("log_folder")
-    def test_reads_the_trigger_without_binding_every_readable_dag(self, _, __, test_client, triggers):
+    def test_reads_the_trigger_without_binding_every_readable_dag(self, _, __, test_client, triggers) -> None:
         with capture_orm_selects("trigger") as selects:
             response = test_client.get(f"/triggers/{triggers['sensor'].id}/logs")
 
@@ -1325,10 +1325,10 @@ class TestGetTriggerLogs:
         assert not any("dag_other" in select for select in selects)
 
     @pytest.mark.parametrize("name", ["fired", "removed", None], ids=["fired", "removed", "missing"])
-    def test_should_respond_404(self, test_client, triggers, name):
+    def test_should_respond_404(self, test_client, triggers, name) -> None:
         trigger_id = triggers[name].id if name else 999999
 
         assert test_client.get(f"/triggers/{trigger_id}/logs").status_code == 404
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         assert unauthenticated_test_client.get("/triggers/1/logs").status_code == 401

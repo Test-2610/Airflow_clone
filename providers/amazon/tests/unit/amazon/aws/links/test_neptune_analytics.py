@@ -32,7 +32,7 @@ pytestmark = pytest.mark.db_test
 class TestNeptuneGraphLink(BaseAwsLinksTestCase):
     link_class = NeptuneGraphLink
 
-    def test_extra_link(self, mock_supervisor_comms):
+    def test_extra_link(self, mock_supervisor_comms) -> None:
         if AIRFLOW_V_3_0_PLUS and mock_supervisor_comms:
             mock_supervisor_comms.send.return_value = XComResult(
                 key=self.link_class.key,

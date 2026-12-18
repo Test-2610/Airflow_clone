@@ -39,7 +39,7 @@ class TestCustomDataBrewWaiters:
         self.client = boto3.client("databrew", region_name="eu-west-3")
         monkeypatch.setattr(GlueDataBrewHook, "conn", self.client)
 
-    def test_service_waiters(self):
+    def test_service_waiters(self) -> None:
         hook_waiters = GlueDataBrewHook(aws_conn_id=None).list_waiters()
         assert "job_complete" in hook_waiters
 
@@ -58,7 +58,7 @@ class TestCustomDataBrewWaiters:
         """
         return {"State": status}
 
-    def test_job_succeeded(self, mock_describe_job_runs):
+    def test_job_succeeded(self, mock_describe_job_runs) -> None:
         """Test job succeeded"""
         mock_describe_job_runs.side_effect = [
             self.describe_jobs(RUNNING_STATES[1]),

@@ -69,7 +69,7 @@ def java_trigger():
 
 
 class TestBeamPythonPipelineTrigger:
-    def test_beam_trigger_serialization_should_execute_successfully(self, python_trigger):
+    def test_beam_trigger_serialization_should_execute_successfully(self, python_trigger) -> None:
         """
         Asserts that the BeamPythonPipelineTrigger correctly serializes its arguments
         and classpath.
@@ -173,7 +173,7 @@ class TestBeamPythonPipelineTrigger:
 
 
 class TestBeamJavaPipelineTrigger:
-    def test_beam_trigger_serialization_should_execute_successfully(self, java_trigger):
+    def test_beam_trigger_serialization_should_execute_successfully(self, java_trigger) -> None:
         """
         Asserts that the BeamJavaPipelineTrigger correctly serializes its arguments
         and classpath.

@@ -35,7 +35,7 @@ pytestmark = pytest.mark.db_test
 class TestComprehendPiiEntitiesDetectionLink(BaseAwsLinksTestCase):
     link_class = ComprehendPiiEntitiesDetectionLink
 
-    def test_extra_link(self, mock_supervisor_comms):
+    def test_extra_link(self, mock_supervisor_comms) -> None:
         test_job_id = "123-345-678"
         if AIRFLOW_V_3_0_PLUS and mock_supervisor_comms:
             mock_supervisor_comms.send.return_value = XComResult(
@@ -60,7 +60,7 @@ class TestComprehendPiiEntitiesDetectionLink(BaseAwsLinksTestCase):
 class TestComprehendDocumentClassifierLink(BaseAwsLinksTestCase):
     link_class = ComprehendDocumentClassifierLink
 
-    def test_extra_link(self, mock_supervisor_comms):
+    def test_extra_link(self, mock_supervisor_comms) -> None:
         test_job_id = (
             "arn:aws:comprehend:us-east-1:0123456789:document-classifier/test-custom-document-classifier"
         )

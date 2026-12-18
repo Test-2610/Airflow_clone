@@ -40,7 +40,7 @@ def mocked_context():
 
 
 class TestStepFunctionExecutionSensor:
-    def test_init(self):
+    def test_init(self) -> None:
         sensor = StepFunctionExecutionSensor(
             task_id=TASK_ID,
             execution_arn=EXECUTION_ARN,
@@ -64,21 +64,21 @@ class TestStepFunctionExecutionSensor:
 
     @mock.patch.object(StepFunctionExecutionSensor, "hook")
     @pytest.mark.parametrize("status", StepFunctionExecutionSensor.INTERMEDIATE_STATES)
-    def test_running(self, mocked_hook, status, mocked_context):
+    def test_running(self, mocked_hook, status, mocked_context) -> None:
         mocked_hook.describe_execution.return_value = {"status": status}
         sensor = StepFunctionExecutionSensor(task_id=TASK_ID, execution_arn=EXECUTION_ARN, aws_conn_id=None)
         assert sensor.poke(mocked_context) is False
 
     @mock.patch.object(StepFunctionExecutionSensor, "hook")
     @pytest.mark.parametrize("status", StepFunctionExecutionSensor.SUCCESS_STATES)
-    def test_succeeded(self, mocked_hook, status, mocked_context):
+    def test_succeeded(self, mocked_hook, status, mocked_context) -> None:
         mocked_hook.describe_execution.return_value = {"status": status}
         sensor = StepFunctionExecutionSensor(task_id=TASK_ID, execution_arn=EXECUTION_ARN, aws_conn_id=None)
         assert sensor.poke(mocked_context) is True
 
     @mock.patch.object(StepFunctionExecutionSensor, "hook")
     @pytest.mark.parametrize("status", StepFunctionExecutionSensor.FAILURE_STATES)
-    def test_failure(self, mocked_hook, status, mocked_context):
+    def test_failure(self, mocked_hook, status, mocked_context) -> None:
         output = {"test": "test"}
         mocked_hook.describe_execution.return_value = {"status": status, "output": json.dumps(output)}
         sensor = StepFunctionExecutionSensor(task_id=TASK_ID, execution_arn=EXECUTION_ARN, aws_conn_id=None)

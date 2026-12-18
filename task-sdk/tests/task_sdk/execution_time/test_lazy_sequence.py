@@ -61,7 +61,7 @@ def lazy_sequence(mock_xcom_arg, mock_ti):
 
 
 @pytest.mark.asyncio
-async def test_aget(mock_supervisor_comms, lazy_sequence):
+async def test_aget(mock_supervisor_comms, lazy_sequence) -> None:
     mock_supervisor_comms.asend.return_value = XComSequenceIndexResult(root="f")
 
     assert await lazy_sequence.aget(1) == "f"
@@ -75,7 +75,7 @@ async def test_aget(mock_supervisor_comms, lazy_sequence):
 
 
 @pytest.mark.asyncio
-async def test_aget_out_of_range_raises_index_error(mock_supervisor_comms, lazy_sequence):
+async def test_aget_out_of_range_raises_index_error(mock_supervisor_comms, lazy_sequence) -> None:
     mock_supervisor_comms.asend.return_value = ErrorResponse(
         error=ErrorType.XCOM_NOT_FOUND, detail={"oops": "sorry!"}
     )
@@ -85,7 +85,7 @@ async def test_aget_out_of_range_raises_index_error(mock_supervisor_comms, lazy_
 
 
 @pytest.mark.asyncio
-async def test_aiter(mock_supervisor_comms, lazy_sequence):
+async def test_aiter(mock_supervisor_comms, lazy_sequence) -> None:
     """``async for`` fetches item by item through ``asend`` and never through the blocking ``send``."""
     mock_supervisor_comms.asend.side_effect = [
         XComSequenceIndexResult(root="f"),
@@ -120,7 +120,7 @@ class CustomXCom(BaseXCom):
         return f"Made with CustomXCom: {xcom.value}"
 
 
-def test_len(mock_supervisor_comms, lazy_sequence):
+def test_len(mock_supervisor_comms, lazy_sequence) -> None:
     mock_supervisor_comms.send.return_value = XComCountResponse(len=3)
     assert len(lazy_sequence) == 3
     mock_supervisor_comms.send.assert_called_once_with(
@@ -128,7 +128,7 @@ def test_len(mock_supervisor_comms, lazy_sequence):
     )
 
 
-def test_iter(mock_supervisor_comms, lazy_sequence):
+def test_iter(mock_supervisor_comms, lazy_sequence) -> None:
     it = iter(lazy_sequence)
 
     mock_supervisor_comms.send.side_effect = [
@@ -160,7 +160,7 @@ def test_iter(mock_supervisor_comms, lazy_sequence):
     )
 
 
-def test_getitem_index(mock_supervisor_comms, lazy_sequence):
+def test_getitem_index(mock_supervisor_comms, lazy_sequence) -> None:
     mock_supervisor_comms.send.return_value = XComSequenceIndexResult(root="f")
     assert lazy_sequence[4] == "f"
     mock_supervisor_comms.send.assert_called_once_with(
@@ -175,7 +175,7 @@ def test_getitem_index(mock_supervisor_comms, lazy_sequence):
 
 
 @conf_vars({("core", "xcom_backend"): "task_sdk.execution_time.test_lazy_sequence.CustomXCom"})
-def test_getitem_calls_correct_deserialise(monkeypatch, mock_supervisor_comms, lazy_sequence):
+def test_getitem_calls_correct_deserialise(monkeypatch, mock_supervisor_comms, lazy_sequence) -> None:
     mock_supervisor_comms.send.return_value = XComSequenceIndexResult(root="some-value")
 
     xcom = resolve_xcom_backend()
@@ -222,7 +222,7 @@ def test_getitem_loads_through_load_value(
 
 
 @pytest.mark.asyncio
-async def test_aget_loads_through_load_value(monkeypatch, mock_supervisor_comms, lazy_sequence):
+async def test_aget_loads_through_load_value(monkeypatch, mock_supervisor_comms, lazy_sequence) -> None:
     mock_supervisor_comms.asend.return_value = XComSequenceIndexResult(root="ref-4")
     monkeypatch.setattr(airflow.sdk.execution_time.xcom, "XCom", LoadValueXCom)
 
@@ -248,7 +248,7 @@ async def test_aget_loads_off_the_event_loop_thread(monkeypatch, mock_supervisor
     assert loaded_on[0] is not threading.current_thread()
 
 
-def test_getitem_indexerror(mock_supervisor_comms, lazy_sequence):
+def test_getitem_indexerror(mock_supervisor_comms, lazy_sequence) -> None:
     mock_supervisor_comms.send.return_value = ErrorResponse(
         error=ErrorType.XCOM_NOT_FOUND,
         detail={"oops": "sorry!"},
@@ -267,7 +267,7 @@ def test_getitem_indexerror(mock_supervisor_comms, lazy_sequence):
     )
 
 
-def test_getitem_slice(mock_supervisor_comms, lazy_sequence):
+def test_getitem_slice(mock_supervisor_comms, lazy_sequence) -> None:
     mock_supervisor_comms.send.return_value = XComSequenceSliceResult(root=[6, 4, 1])
     assert lazy_sequence[:5] == [6, 4, 1]
     mock_supervisor_comms.send.assert_called_once_with(

@@ -38,7 +38,7 @@ class TestSalesforceHook:
     def setup_method(self):
         self.salesforce_hook = SalesforceHook(salesforce_conn_id="conn_id")
 
-    def test_get_conn_exists(self):
+    def test_get_conn_exists(self) -> None:
         self.salesforce_hook.conn = Mock(spec=Salesforce)
 
         self.salesforce_hook.get_conn()
@@ -46,7 +46,7 @@ class TestSalesforceHook:
         assert self.salesforce_hook.conn.return_value is not None
 
     @patch("airflow.providers.salesforce.hooks.salesforce.Salesforce")
-    def test_get_conn_password_auth(self, mock_salesforce, create_connection_without_db):
+    def test_get_conn_password_auth(self, mock_salesforce, create_connection_without_db) -> None:
         """
         Testing mock password authentication to Salesforce. Users should provide a username, password, and
         security token in the Connection. Providing a client ID, Salesforce API version, proxy mapping, and
@@ -94,7 +94,7 @@ class TestSalesforceHook:
         )
 
     @patch("airflow.providers.salesforce.hooks.salesforce.Salesforce")
-    def test_get_conn_direct_session_access(self, mock_salesforce, create_connection_without_db):
+    def test_get_conn_direct_session_access(self, mock_salesforce, create_connection_without_db) -> None:
         """
         Testing mock direct session access to Salesforce. Users should provide an instance
         (or instance URL) in the Connection and set a `session_id` value when calling `SalesforceHook`.
@@ -146,7 +146,7 @@ class TestSalesforceHook:
         )
 
     @patch("airflow.providers.salesforce.hooks.salesforce.Salesforce")
-    def test_get_conn_jwt_auth(self, mock_salesforce, create_connection_without_db):
+    def test_get_conn_jwt_auth(self, mock_salesforce, create_connection_without_db) -> None:
         """
         Testing mock JWT bearer authentication to Salesforce. Users should provide consumer key and private
         key (or path to a private key) in the Connection. Providing a client ID, Salesforce API version, proxy
@@ -196,7 +196,7 @@ class TestSalesforceHook:
         )
 
     @patch("airflow.providers.salesforce.hooks.salesforce.Salesforce")
-    def test_get_conn_ip_filtering_auth(self, mock_salesforce, create_connection_without_db):
+    def test_get_conn_ip_filtering_auth(self, mock_salesforce, create_connection_without_db) -> None:
         """
         Testing mock IP filtering (aka allow-listing) authentication to Salesforce. Users should provide
         username, password, and organization ID in the Connection. Providing a client ID, Salesforce API
@@ -295,7 +295,7 @@ class TestSalesforceHook:
         )
 
     @patch("airflow.providers.salesforce.hooks.salesforce.Salesforce")
-    def test_make_query(self, mock_salesforce):
+    def test_make_query(self, mock_salesforce) -> None:
         mock_salesforce.return_value.query_all.return_value = dict(totalSize=123, done=True)
         self.salesforce_hook.conn = mock_salesforce.return_value
         query = "SELECT * FROM table"
@@ -306,7 +306,7 @@ class TestSalesforceHook:
         assert query_results == mock_salesforce.return_value.query_all.return_value
 
     @patch("airflow.providers.salesforce.hooks.salesforce.Salesforce")
-    def test_describe_object(self, mock_salesforce):
+    def test_describe_object(self, mock_salesforce) -> None:
         obj = "obj_name"
         mock_salesforce.return_value.__setattr__(obj, Mock(spec=Salesforce))
         self.salesforce_hook.conn = mock_salesforce.return_value
@@ -320,7 +320,7 @@ class TestSalesforceHook:
         "airflow.providers.salesforce.hooks.salesforce.SalesforceHook.describe_object",
         return_value={"fields": [{"name": "field_1"}, {"name": "field_2"}]},
     )
-    def test_get_available_fields(self, mock_describe_object):
+    def test_get_available_fields(self, mock_describe_object) -> None:
         obj = "obj_name"
 
         available_fields = self.salesforce_hook.get_available_fields(obj)
@@ -329,7 +329,7 @@ class TestSalesforceHook:
         assert available_fields == ["field_1", "field_2"]
 
     @patch("airflow.providers.salesforce.hooks.salesforce.SalesforceHook.make_query")
-    def test_get_object_from_salesforce(self, mock_make_query):
+    def test_get_object_from_salesforce(self, mock_make_query) -> None:
         salesforce_objects = self.salesforce_hook.get_object_from_salesforce(
             obj="obj_name", fields=["field_1", "field_2"]
         )
@@ -337,7 +337,7 @@ class TestSalesforceHook:
         mock_make_query.assert_called_once_with("SELECT field_1,field_2 FROM obj_name")
         assert salesforce_objects == mock_make_query.return_value
 
-    def test_write_object_to_file_invalid_format(self):
+    def test_write_object_to_file_invalid_format(self) -> None:
         with pytest.raises(ValueError, match="Format value is not recognized: test"):
             self.salesforce_hook.write_object_to_file(query_results=[], filename="test", fmt="test")
 
@@ -345,7 +345,7 @@ class TestSalesforceHook:
         "pandas.DataFrame.from_records",
         return_value=pd.DataFrame({"test": [1, 2, 3], "dict": [np.nan, np.nan, {"foo": "bar"}]}),
     )
-    def test_write_object_to_file_csv(self, mock_data_frame):
+    def test_write_object_to_file_csv(self, mock_data_frame) -> None:
         mock_data_frame.return_value.to_csv = Mock()
         filename = "test"
 
@@ -394,7 +394,7 @@ class TestSalesforceHook:
         "pandas.DataFrame.from_records",
         return_value=pd.DataFrame({"test": [1, 2, 3]}),
     )
-    def test_write_object_to_file_ndjson_with_record_time(self, mock_data_frame, mock_time):
+    def test_write_object_to_file_ndjson_with_record_time(self, mock_data_frame, mock_time) -> None:
         mock_data_frame.return_value.to_json = Mock()
         filename = "test"
 
@@ -429,7 +429,7 @@ class TestSalesforceHook:
             {"test": [1, 2, 3, 4], "field_1": ["2019-01-01", "2019-01-02", "2019-01-03", "NaT"]}
         ),
     )
-    def test_object_to_df_with_timestamp_conversion(self, mock_data_frame, mock_describe_object):
+    def test_object_to_df_with_timestamp_conversion(self, mock_data_frame, mock_describe_object) -> None:
         obj_name = "obj_name"
 
         data_frame = self.salesforce_hook.object_to_df(
@@ -448,7 +448,7 @@ class TestSalesforceHook:
         "pandas.DataFrame.from_records",
         return_value=pd.DataFrame({"test": [1, 2, 3]}),
     )
-    def test_object_to_df_with_record_time(self, mock_data_frame, mock_time):
+    def test_object_to_df_with_record_time(self, mock_data_frame, mock_time) -> None:
         data_frame = self.salesforce_hook.object_to_df(query_results=[], record_time_added=True)
 
         pd.testing.assert_frame_equal(
@@ -476,7 +476,7 @@ class TestSalesforceHook:
         ],
     )
     @patch("airflow.providers.salesforce.hooks.salesforce.Salesforce")
-    def test_backcompat_prefix_works(self, mock_client, uri):
+    def test_backcompat_prefix_works(self, mock_client, uri) -> None:
         with patch.dict(os.environ, {"AIRFLOW_CONN_MY_CONN": uri}):
             hook = SalesforceHook("my_conn")
             hook.get_conn()
@@ -500,7 +500,7 @@ class TestSalesforceHook:
             )
 
     @patch("airflow.providers.salesforce.hooks.salesforce.Salesforce")
-    def test_backcompat_prefix_both_prefers_short(self, mock_client):
+    def test_backcompat_prefix_both_prefers_short(self, mock_client) -> None:
         with patch.dict(
             os.environ,
             {
@@ -533,7 +533,7 @@ class TestSalesforceHook:
         "airflow.providers.salesforce.hooks.salesforce.SalesforceHook.describe_object",
         return_value={"fields": [{"name": "field_1"}, {"name": "field_2"}]},
     )
-    def test_connection_success(self, mock_describe_object):
+    def test_connection_success(self, mock_describe_object) -> None:
         hook = SalesforceHook("my_conn")
         status, msg = hook.test_connection()
         assert status is True
@@ -543,7 +543,7 @@ class TestSalesforceHook:
         "airflow.providers.salesforce.hooks.salesforce.SalesforceHook.describe_object",
         side_effect=Exception("Test"),
     )
-    def test_connection_failure(self, mock_describe_object):
+    def test_connection_failure(self, mock_describe_object) -> None:
         hook = SalesforceHook("my_conn")
         status, msg = hook.test_connection()
         assert status is False

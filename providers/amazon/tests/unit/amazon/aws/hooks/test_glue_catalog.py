@@ -48,20 +48,20 @@ class TestGlueCatalogHook:
         self.client = boto3.client("glue", region_name="us-east-1")
         self.hook = GlueCatalogHook(region_name="us-east-1")
 
-    def test_get_conn_returns_a_boto3_connection(self):
+    def test_get_conn_returns_a_boto3_connection(self) -> None:
         hook = GlueCatalogHook(region_name="us-east-1")
         assert hook.get_conn() is not None
 
-    def test_conn_id(self):
+    def test_conn_id(self) -> None:
         hook = GlueCatalogHook(aws_conn_id="my_aws_conn_id", region_name="us-east-1")
         assert hook.aws_conn_id == "my_aws_conn_id"
 
-    def test_region(self):
+    def test_region(self) -> None:
         hook = GlueCatalogHook(region_name="us-west-2")
         assert hook.region_name == "us-west-2"
 
     @mock.patch.object(GlueCatalogHook, "get_conn")
-    def test_get_partitions_empty(self, mock_get_conn):
+    def test_get_partitions_empty(self, mock_get_conn) -> None:
         response = set()
         mock_get_conn.get_paginator.paginate.return_value = response
         hook = GlueCatalogHook(region_name="us-east-1")
@@ -69,7 +69,7 @@ class TestGlueCatalogHook:
         assert hook.get_partitions("db", "tbl") == set()
 
     @mock.patch.object(GlueCatalogHook, "get_conn")
-    def test_get_partitions(self, mock_get_conn):
+    def test_get_partitions(self, mock_get_conn) -> None:
         response = [{"Partitions": [{"Values": ["2015-01-01"]}]}]
         mock_paginator = mock.Mock()
         mock_paginator.paginate.return_value = response
@@ -89,7 +89,7 @@ class TestGlueCatalogHook:
         )
 
     @mock.patch.object(GlueCatalogHook, "get_partitions")
-    def test_check_for_partition(self, mock_get_partitions):
+    def test_check_for_partition(self, mock_get_partitions) -> None:
         mock_get_partitions.return_value = {("2018-01-01",)}
         hook = GlueCatalogHook(region_name="us-east-1")
 
@@ -97,13 +97,13 @@ class TestGlueCatalogHook:
         mock_get_partitions.assert_called_once_with("db", "tbl", "expr", max_items=1)
 
     @mock.patch.object(GlueCatalogHook, "get_partitions")
-    def test_check_for_partition_false(self, mock_get_partitions):
+    def test_check_for_partition_false(self, mock_get_partitions) -> None:
         mock_get_partitions.return_value = set()
         hook = GlueCatalogHook(region_name="us-east-1")
 
         assert not hook.check_for_partition("db", "tbl", "expr")
 
-    def test_get_table_exists(self):
+    def test_get_table_exists(self) -> None:
         self.client.create_database(DatabaseInput={"Name": DB_NAME})
         self.client.create_table(DatabaseName=DB_NAME, TableInput=TABLE_INPUT)
 
@@ -112,7 +112,7 @@ class TestGlueCatalogHook:
         assert result["Name"] == TABLE_INPUT["Name"]
         assert result["StorageDescriptor"]["Location"] == TABLE_INPUT["StorageDescriptor"]["Location"]
 
-    def test_get_table_not_exists(self):
+    def test_get_table_not_exists(self) -> None:
         self.client.create_database(DatabaseInput={"Name": DB_NAME})
         self.client.create_table(DatabaseName=DB_NAME, TableInput=TABLE_INPUT)
 
@@ -120,14 +120,14 @@ class TestGlueCatalogHook:
             self.hook.get_table(DB_NAME, "dummy_table")
         assert err_ctx.value.response["Error"]["Code"] == "EntityNotFoundException"
 
-    def test_get_table_location(self):
+    def test_get_table_location(self) -> None:
         self.client.create_database(DatabaseInput={"Name": DB_NAME})
         self.client.create_table(DatabaseName=DB_NAME, TableInput=TABLE_INPUT)
 
         result = self.hook.get_table_location(DB_NAME, TABLE_NAME)
         assert result == TABLE_INPUT["StorageDescriptor"]["Location"]
 
-    def test_get_partition(self):
+    def test_get_partition(self) -> None:
         self.client.create_database(DatabaseInput={"Name": DB_NAME})
         self.client.create_table(DatabaseName=DB_NAME, TableInput=TABLE_INPUT)
         self.client.create_partition(
@@ -141,7 +141,7 @@ class TestGlueCatalogHook:
         assert result["TableName"] == TABLE_INPUT["Name"]
 
     @mock.patch.object(GlueCatalogHook, "get_conn")
-    def test_get_partition_with_client_error(self, mocked_connection):
+    def test_get_partition_with_client_error(self, mocked_connection) -> None:
         mocked_client = mock.Mock()
         mocked_client.get_partition.side_effect = ClientError({}, "get_partition")
         mocked_connection.return_value = mocked_client
@@ -153,7 +153,7 @@ class TestGlueCatalogHook:
             DatabaseName=DB_NAME, TableName=TABLE_NAME, PartitionValues=PARTITION_INPUT["Values"]
         )
 
-    def test_create_partition(self):
+    def test_create_partition(self) -> None:
         self.client.create_database(DatabaseInput={"Name": DB_NAME})
         self.client.create_table(DatabaseName=DB_NAME, TableInput=TABLE_INPUT)
 
@@ -162,7 +162,7 @@ class TestGlueCatalogHook:
         assert result
 
     @mock.patch.object(GlueCatalogHook, "get_conn")
-    def test_create_partition_with_client_error(self, mocked_connection):
+    def test_create_partition_with_client_error(self, mocked_connection) -> None:
         mocked_client = mock.Mock()
         mocked_client.create_partition.side_effect = ClientError({}, "create_partition")
         mocked_connection.return_value = mocked_client

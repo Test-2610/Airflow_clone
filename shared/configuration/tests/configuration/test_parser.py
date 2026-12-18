@@ -100,7 +100,7 @@ class AirflowConfigParser(_SharedAirflowConfigParser):
 class TestAirflowConfigParser:
     """Test the shared AirflowConfigParser parser methods."""
 
-    def test_getboolean(self):
+    def test_getboolean(self) -> None:
         """Test AirflowConfigParser.getboolean"""
         test_config = """
 [type_validation]
@@ -137,7 +137,7 @@ key8 = true #123
         assert test_conf.getboolean("false", "key7") is False
         assert test_conf.getboolean("inline-comment", "key8") is True
 
-    def test_getint(self):
+    def test_getint(self) -> None:
         """Test AirflowConfigParser.getint"""
         test_config = """
 [invalid]
@@ -176,7 +176,7 @@ key4 = 12.34
         ):
             test_conf.getint("decimal", "key4")
 
-    def test_getfloat(self):
+    def test_getfloat(self) -> None:
         """Test AirflowConfigParser.getfloat"""
         test_config = """
 [invalid]
@@ -197,7 +197,7 @@ key2 = 1.23
         assert isinstance(test_conf.getfloat("valid", "key2"), float)
         assert test_conf.getfloat("valid", "key2") == 1.23
 
-    def test_getlist(self):
+    def test_getlist(self) -> None:
         """Test AirflowConfigParser.getlist"""
         test_config = """
 [single]
@@ -236,7 +236,7 @@ key3 = one;two;three
             pytest.param("", None, id="empty"),
         ],
     )
-    def test_getjson(self, config_str, expected):
+    def test_getjson(self, config_str, expected) -> None:
         """Test AirflowConfigParser.getjson"""
         config = textwrap.dedent(
             f"""
@@ -249,7 +249,7 @@ key3 = one;two;three
 
         assert test_conf.getjson("test", "json") == expected
 
-    def test_getenum(self):
+    def test_getenum(self) -> None:
         """Test AirflowConfigParser.getenum"""
 
         class TestEnum(Enum):
@@ -278,7 +278,7 @@ key3 = one;two;three
         with pytest.raises(AirflowConfigException, match=re.escape("option1, option2, option3, fallback")):
             test_conf.getenum("test4", "option", TestEnum)
 
-    def test_getenumlist(self):
+    def test_getenumlist(self) -> None:
         """Test AirflowConfigParser.getenumlist"""
 
         class TestEnum(Enum):
@@ -309,7 +309,7 @@ key3 = one;two;three
         assert test_conf.getenumlist("test3", "option", TestEnum) == [TestEnum.option1]
         assert test_conf.getenumlist("test4", "option", TestEnum) == []
 
-    def test_getjson_empty_with_fallback(self):
+    def test_getjson_empty_with_fallback(self) -> None:
         """Test AirflowConfigParser.getjson with empty value and fallback"""
         config = textwrap.dedent(
             """
@@ -332,13 +332,13 @@ key3 = one;two;three
             pytest.param(None, id="None"),
         ],
     )
-    def test_getjson_fallback(self, fallback):
+    def test_getjson_fallback(self, fallback) -> None:
         """Test AirflowConfigParser.getjson with fallback"""
         test_conf = AirflowConfigParser()
 
         assert test_conf.getjson("test", "json", fallback=fallback) == fallback
 
-    def test_has_option(self):
+    def test_has_option(self) -> None:
         """Test AirflowConfigParser.has_option"""
         test_config = """[test]
 key1 = value1
@@ -349,7 +349,7 @@ key1 = value1
         assert not test_conf.has_option("test", "key_not_exists")
         assert not test_conf.has_option("section_not_exists", "key1")
 
-    def test_remove_option(self):
+    def test_remove_option(self) -> None:
         """Test AirflowConfigParser.remove_option"""
         test_config = """[test]
 key1 = hello
@@ -370,7 +370,7 @@ key2 = airflow
         test_conf.remove_option("test", "key2")
         assert not test_conf.has_option("test", "key2")
 
-    def test_get_with_defaults(self):
+    def test_get_with_defaults(self) -> None:
         """Test AirflowConfigParser.get() with defaults"""
         test_config_default = """[test]
 key1 = default_value
@@ -378,7 +378,7 @@ key1 = default_value
         test_conf = AirflowConfigParser(default_config=test_config_default)
         assert test_conf.get("test", "key1") == "default_value"
 
-    def test_get_mandatory_value(self):
+    def test_get_mandatory_value(self) -> None:
         """Test AirflowConfigParser.get_mandatory_value()"""
         test_conf = AirflowConfigParser()
         test_conf.add_section("test")
@@ -391,7 +391,7 @@ key1 = default_value
         ):
             test_conf.get_mandatory_value("test", "missing_key")
 
-    def test_sensitive_config_values(self):
+    def test_sensitive_config_values(self) -> None:
         """Test AirflowConfigParser.sensitive_config_values property"""
         test_conf = AirflowConfigParser()
         test_conf.configuration_description = {
@@ -421,7 +421,7 @@ key1 = default_value
         assert ("test", "username") not in sensitive
         assert ("test", "normal_value") not in sensitive
 
-    def test_deprecated_options(self):
+    def test_deprecated_options(self) -> None:
         """Test AirflowConfigParser handles deprecated options"""
 
         class TestParserWithDeprecated(AirflowConfigParser):
@@ -445,7 +445,7 @@ key1 = default_value
         with pytest.raises(AirflowConfigException):
             test_conf.get("new_section", "new_key", lookup_from_deprecated=False, suppress_warnings=True)
 
-    def test_deprecated_options_same_section(self):
+    def test_deprecated_options_same_section(self) -> None:
         """Test deprecated options in the same section"""
 
         class TestParserWithDeprecated(AirflowConfigParser):
@@ -466,7 +466,7 @@ key1 = default_value
         with pytest.warns(DeprecationWarning, match="old_key"):
             assert test_conf.get("test", "new_key", suppress_warnings=True) == "old_value"
 
-    def test_deprecated_options_lookup_disabled(self):
+    def test_deprecated_options_lookup_disabled(self) -> None:
         """Test deprecated options with lookup_from_deprecated=False"""
 
         class TestParserWithDeprecated(AirflowConfigParser):
@@ -487,7 +487,7 @@ key1 = default_value
         with pytest.raises(AirflowConfigException):
             test_conf.get("new_section", "new_key", lookup_from_deprecated=False)
 
-    def test_deprecated_options_precedence(self):
+    def test_deprecated_options_precedence(self) -> None:
         """Test that new option takes precedence over deprecated option"""
 
         class TestParserWithDeprecated(AirflowConfigParser):
@@ -573,7 +573,7 @@ key1 = default_value
             result = test_conf.get("old_section", "old_key", **kwargs)
             assert result == old_section_expected_value
 
-    def test_deprecated_options_cmd(self):
+    def test_deprecated_options_cmd(self) -> None:
         """Test deprecated options with _cmd suffix"""
 
         class TestParserWithDeprecated(AirflowConfigParser):
@@ -595,7 +595,7 @@ key1 = default_value
         with pytest.warns(DeprecationWarning, match="old_key"):
             assert test_conf.get("test", "new_key", suppress_warnings=False) == "cmd_value"
 
-    def test_cmd_from_env_var(self):
+    def test_cmd_from_env_var(self) -> None:
         test_config = textwrap.dedent(
             """\
             [testcmdenv]
@@ -610,7 +610,7 @@ key1 = default_value
             assert test_conf.get("testcmdenv", "itsacommand") == "OK"
             assert test_conf.get("testcmdenv", "notacommand") == "OK"
 
-    def test_cmd_from_config_file(self):
+    def test_cmd_from_config_file(self) -> None:
         test_config = textwrap.dedent(
             """\
             [test]
@@ -678,7 +678,7 @@ key1 = default_value
         with patch.dict(os.environ, {"AIRFLOW__TEST__NON_SENSITIVE_KEY_SECRET": "test/secret/path"}):
             assert test_conf.get("test", "non_sensitive_key") == "config_value"
 
-    def test_deprecated_sections(self):
+    def test_deprecated_sections(self) -> None:
         """Test deprecated sections"""
 
         class TestParserWithDeprecated(AirflowConfigParser):
@@ -702,7 +702,7 @@ key1 = default_value
         with pytest.warns(FutureWarning, match="old_section"):
             assert test_conf.get("old_section", "val", suppress_warnings=True) == "old_val"
 
-    def test_gettimedelta(self):
+    def test_gettimedelta(self) -> None:
         test_config = """
 [invalid]
 # non-integer value
@@ -766,7 +766,7 @@ key7 =
         assert isinstance(test_conf.gettimedelta("default", "key7"), type(None))
         assert test_conf.gettimedelta("default", "key7") is None
 
-    def test_getimport(self):
+    def test_getimport(self) -> None:
         test_config = """
 [test]
 valid_module = json.JSONDecoder
@@ -792,7 +792,7 @@ invalid_module = non.existent.module.path
         with pytest.raises(AirflowConfigException):
             test_conf.getimport("test", "missing_module")
 
-    def test_get_mandatory_list_value(self):
+    def test_get_mandatory_list_value(self) -> None:
         test_config = """
 [test]
 existing_list = one,two,three
@@ -807,7 +807,7 @@ existing_list = one,two,three
         with pytest.raises(ValueError, match=r"The value test/missing_key should be set!"):
             test_conf.get_mandatory_list_value("test", "missing_key", fallback=None)
 
-    def test_write_materializes_provider_sources_in_requested_context(self):
+    def test_write_materializes_provider_sources_in_requested_context(self) -> None:
         test_conf = AirflowConfigParser()
 
         test_conf.write(StringIO(), include_sources=True, include_providers=False)
@@ -892,7 +892,7 @@ existing_list = one,two,three
         assert test_conf.has_option("test_provider", "nonexistent_option") is False
         assert test_conf.has_option("nonexistent_section", "nonexistent_option") is False
 
-    def test_set_case_insensitive(self):
+    def test_set_case_insensitive(self) -> None:
         # both get and set should be case insensitive
         test_conf = AirflowConfigParser()
         test_conf.add_section("test")
@@ -904,7 +904,7 @@ existing_list = one,two,three
         assert test_conf.get("test", "newkey") == "new_value"
         assert test_conf.get("TEST", "NEWKEY") == "new_value"
 
-    def test_configure_parser_from_configuration_description_with_deprecated_options(self):
+    def test_configure_parser_from_configuration_description_with_deprecated_options(self) -> None:
         """
         Test that configure_parser_from_configuration_description respects deprecated options.
         """
@@ -940,7 +940,7 @@ existing_list = one,two,three
         # Assert that options with default None are still not set
         assert not parser.has_option("test_section", "none_default_deprecated")
 
-    def test_get_default_value_deprecated(self):
+    def test_get_default_value_deprecated(self) -> None:
         """Test 'conf.get' for deprecated options and should not return default value."""
 
         class TestConfigParser(AirflowConfigParser):
@@ -1006,7 +1006,7 @@ existing_list = one,two,three
         # Active key should be present
         assert test_conf.get("test_section", "active_key") == "active_value"
 
-    def test_team_env_var_takes_priority(self):
+    def test_team_env_var_takes_priority(self) -> None:
         """Test that team-specific env var is returned when team_name is provided."""
         test_config = textwrap.dedent(
             """\
@@ -1021,7 +1021,7 @@ existing_list = one,two,three
         ):
             assert test_conf.get("celery", "broker_url", team_name="team_a") == "redis://team-a:6379/0"
 
-    def test_team_config_file_section(self):
+    def test_team_config_file_section(self) -> None:
         """Test that [team_name=section] in config file is used when team_name is provided."""
         test_conf = AirflowConfigParser()
         test_conf.read_string(
@@ -1037,7 +1037,7 @@ existing_list = one,two,three
         )
         assert test_conf.get("celery", "broker_url", team_name="team_a") == "redis://team-a:6379/0"
 
-    def test_team_does_not_fallback_to_global_config(self):
+    def test_team_does_not_fallback_to_global_config(self) -> None:
         """Test that team lookup does NOT fall back to global config section or env var."""
         test_conf = AirflowConfigParser()
         test_conf.read_string(
@@ -1052,14 +1052,14 @@ existing_list = one,two,three
         with pytest.raises(AirflowConfigException):
             test_conf.get("celery", "broker_url", team_name="team_a")
 
-    def test_team_does_not_fallback_to_global_env_var(self):
+    def test_team_does_not_fallback_to_global_env_var(self) -> None:
         """Test that team lookup does NOT fall back to global env var."""
         test_conf = AirflowConfigParser()
         with patch.dict(os.environ, {"AIRFLOW__CELERY__BROKER_URL": "redis://global-env:6379/0"}):
             with pytest.raises(AirflowConfigException):
                 test_conf.get("celery", "broker_url", team_name="team_a")
 
-    def test_team_skips_cmd_lookup(self):
+    def test_team_skips_cmd_lookup(self) -> None:
         """Test that _cmd config values are skipped when team_name is provided."""
         test_conf = AirflowConfigParser()
         test_conf.read_string(
@@ -1110,13 +1110,13 @@ existing_list = one,two,three
         with pytest.raises(AirflowConfigException):
             test_conf.get("test", "sensitive_key", team_name="team_a")
 
-    def test_team_falls_through_to_defaults(self):
+    def test_team_falls_through_to_defaults(self) -> None:
         """Test that team lookup falls through to defaults when no team-specific value is set."""
         test_conf = AirflowConfigParser()
         # "test" section with "key1" having default "default_value" is set in the AirflowConfigParser fixture
         assert test_conf.get("test", "key1", team_name="team_a") == "default_value"
 
-    def test_team_env_var_format(self):
+    def test_team_env_var_format(self) -> None:
         """Test the triple-underscore env var format: AIRFLOW__{TEAM}___{SECTION}__{KEY}."""
         test_conf = AirflowConfigParser()
         with patch.dict(
@@ -1134,11 +1134,11 @@ existing_list = one,two,three
             pytest.param("a=team=celery", "celery", id="separator_inside_team_name"),
         ],
     )
-    def test_base_section_name(self, section, expected):
+    def test_base_section_name(self, section, expected) -> None:
         """The base section name is recovered from a team scoped section name."""
         assert base_section_name(section) == expected
 
-    def test_is_sensitive_option_resolves_team_scoped_names(self):
+    def test_is_sensitive_option_resolves_team_scoped_names(self) -> None:
         """A team scoped spelling of a registered sensitive option is recognised as sensitive."""
         test_conf = AirflowConfigParser()
         test_conf.sensitive_config_values.add(("test", "sensitive_key"))
@@ -1166,13 +1166,13 @@ existing_list = one,two,three
             pytest.param("api_section", "sensitive_key_secret", id="secret-fallback"),
         ],
     )
-    def test_is_sensitive_option_resolves_spellings_reading_the_same_env_var(self, section, key):
+    def test_is_sensitive_option_resolves_spellings_reading_the_same_env_var(self, section, key) -> None:
         test_conf = AirflowConfigParser()
         test_conf.sensitive_config_values.add(("api_section", "sensitive_key"))
 
         assert test_conf.is_sensitive_option(section, key)
 
-    def test_team_scoped_sensitive_value_is_hidden_in_as_dict(self):
+    def test_team_scoped_sensitive_value_is_hidden_in_as_dict(self) -> None:
         """A sensitive option set in a [team=section] section is hidden like the base option is."""
         test_conf = AirflowConfigParser()
         test_conf.read_string(
@@ -1206,7 +1206,7 @@ existing_list = one,two,three
         assert as_dict_sensitive["team_a=test"]["sensitive_key"] == "team_a_value"
         assert as_dict_sensitive["test"]["sensitive_key"] == "global_value"
 
-    def test_team_scoped_sensitive_cmd_and_secret_fallbacks_are_hidden_in_as_dict(self):
+    def test_team_scoped_sensitive_cmd_and_secret_fallbacks_are_hidden_in_as_dict(self) -> None:
         """The _cmd / _secret fallbacks of a team scoped option are not resolved, so they are hidden."""
         test_conf = AirflowConfigParser()
         test_conf.read_string(
@@ -1225,7 +1225,7 @@ existing_list = one,two,three
         assert as_dict["team_a=test"]["sensitive_key_cmd"] == "< hidden >"
         assert as_dict["team_a=test"]["sensitive_key_secret"] == "< hidden >"
 
-    def test_team_scoped_sensitive_env_var_is_hidden_in_as_dict(self):
+    def test_team_scoped_sensitive_env_var_is_hidden_in_as_dict(self) -> None:
         """A sensitive option set by a team scoped env var is hidden like the base option is."""
         test_conf = AirflowConfigParser()
         test_conf.sensitive_config_values.add(("test", "sensitive_key"))
@@ -1248,7 +1248,7 @@ existing_list = one,two,three
         # display_sensitive=True still returns the real value.
         assert "team_a_value" in sensitive_values
 
-    def test_team_scoped_sensitive_value_is_hidden_by_write(self):
+    def test_team_scoped_sensitive_value_is_hidden_by_write(self) -> None:
         """A sensitive option set in a [team=section] section is hidden when writing the config out."""
         test_conf = AirflowConfigParser()
         test_conf.read_string(
@@ -1291,7 +1291,7 @@ existing_list = one,two,three
             pytest.param({"configuration_description", "sensitive_config_values"}, id="both_cached"),
         ],
     )
-    def test_invalidate_provider_flag_caches(self, populate_caches):
+    def test_invalidate_provider_flag_caches(self, populate_caches) -> None:
         """Test that _invalidate_provider_flag_caches clears cached properties without error."""
         test_conf = AirflowConfigParser()
         if "configuration_description" in populate_caches:
@@ -1304,7 +1304,7 @@ existing_list = one,two,three
         assert "configuration_description" not in test_conf.__dict__
         assert "sensitive_config_values" not in test_conf.__dict__
 
-    def test_invalidate_provider_flag_caches_allows_recomputation(self):
+    def test_invalidate_provider_flag_caches_allows_recomputation(self) -> None:
         """Test that cached properties are recomputed after invalidation."""
         test_conf = AirflowConfigParser()
         desc_before = test_conf.configuration_description
@@ -1318,21 +1318,21 @@ existing_list = one,two,three
         assert desc_after == desc_before
         assert sensitive_after == sensitive_before
 
-    def test_load_providers_configuration_emits_deprecation_warning(self):
+    def test_load_providers_configuration_emits_deprecation_warning(self) -> None:
         """Test that load_providers_configuration emits a DeprecationWarning."""
         test_conf = AirflowConfigParser()
         with pytest.warns(DeprecationWarning, match="load_providers_configuration.*deprecated"):
             test_conf.load_providers_configuration()
         assert test_conf._use_providers_configuration is True
 
-    def test_restore_core_default_configuration_emits_deprecation_warning(self):
+    def test_restore_core_default_configuration_emits_deprecation_warning(self) -> None:
         """Test that restore_core_default_configuration emits a DeprecationWarning."""
         test_conf = AirflowConfigParser()
         with pytest.warns(DeprecationWarning, match="restore_core_default_configuration.*deprecated"):
             test_conf.restore_core_default_configuration()
         assert test_conf._use_providers_configuration is False
 
-    def test_deprecated_load_restore_round_trip(self):
+    def test_deprecated_load_restore_round_trip(self) -> None:
         """Test that the deprecated methods toggle _use_providers_configuration correctly."""
         test_conf = AirflowConfigParser()
         assert test_conf._use_providers_configuration is True

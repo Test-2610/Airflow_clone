@@ -202,13 +202,13 @@ def _skip_if_unsupported(command: str, airflow_version: Version) -> None:
         pytest.skip(f"needs Airflow >= {min_version}, the server runs {airflow_version}")
 
 
-def test_min_airflow_versions_match_test_commands():
+def test_min_airflow_versions_match_test_commands() -> None:
     """A renamed command must be renamed here too, or its version gate silently stops applying."""
     stale_command_ids = set(MIN_AIRFLOW_VERSIONS) - {_get_command_id(command) for command in TEST_COMMANDS}
     assert not stale_command_ids
 
 
-def test_hardcoded_xcom_key_would_collide():
+def test_hardcoded_xcom_key_would_collide() -> None:
     """Regression: a hardcoded xcom key produces identical 'xcom add' commands
     across parametrize sets, causing 'already exists' errors when both run
     against the same Airflow instance (the bug that was fixed)."""
@@ -234,7 +234,7 @@ def test_hardcoded_xcom_key_would_collide():
     TEST_COMMANDS_DEBUG_MODE,
     ids=[_get_command_id(command) for command in TEST_COMMANDS_DEBUG_MODE],
 )
-def test_airflowctl_commands(command: str, airflow_version: Version, run_command):
+def test_airflowctl_commands(command: str, airflow_version: Version, run_command) -> None:
     """Test airflowctl commands using docker-compose environment."""
     _skip_if_unsupported(command, airflow_version)
     run_command(command=command, env_vars={"AIRFLOW_CLI_DEBUG_MODE": "true"}, skip_login=True)
@@ -261,7 +261,7 @@ def test_airflowctl_commands_skip_keyring(
     )
 
 
-def test_backfill_create_dry_run_lists_the_runs_it_would_create(api_token, run_command, tmp_path):
+def test_backfill_create_dry_run_lists_the_runs_it_would_create(api_token, run_command, tmp_path) -> None:
     # 2024 stays clear of the runs triggered above, which a dry run would leave out.
     output = run_command(
         command="backfill create-dry-run --dag-id example_bash_operator "
@@ -278,7 +278,7 @@ def test_backfill_create_dry_run_lists_the_runs_it_would_create(api_token, run_c
 
 
 @pytest.mark.parametrize("command", NO_AUTH_TEST_COMMANDS)
-def test_airflowctl_no_auth_commands(command: str, run_command, tmp_path):
+def test_airflowctl_no_auth_commands(command: str, run_command, tmp_path) -> None:
     """Test airflowctl no-auth commands without login or persisted credentials."""
     run_command(
         command=command,

@@ -86,7 +86,7 @@ class TestDataprocClusterCreateOperator:
     @patch(f"{BASEHOOK_PATCH_PATH}.get_connection")
     @patch("yandexcloud._wrappers.dataproc.Dataproc.create_cluster")
     @patch("yandexcloud.__version__", "0.308.0")
-    def test_create_cluster(self, mock_create_cluster, *_):
+    def test_create_cluster(self, mock_create_cluster, *_) -> None:
         operator = DataprocCreateClusterOperator(
             task_id="create_cluster",
             ssh_public_keys=SSH_PUBLIC_KEYS,
@@ -151,7 +151,7 @@ class TestDataprocClusterCreateOperator:
     @patch(f"{BASEHOOK_PATCH_PATH}.get_connection")
     @patch("yandexcloud._wrappers.dataproc.Dataproc.create_cluster")
     @patch("yandexcloud.__version__", "0.350.0")
-    def test_create_cluster_with_350_sdk(self, mock_create_cluster, *_):
+    def test_create_cluster_with_350_sdk(self, mock_create_cluster, *_) -> None:
         operator = DataprocCreateClusterOperator(
             task_id="create_cluster",
             ssh_public_keys=SSH_PUBLIC_KEYS,
@@ -217,7 +217,7 @@ class TestDataprocClusterCreateOperator:
     @patch("airflow.providers.yandex.utils.credentials.get_credentials")
     @patch(f"{BASEHOOK_PATCH_PATH}.get_connection")
     @patch("yandexcloud._wrappers.dataproc.Dataproc.delete_cluster")
-    def test_delete_cluster_operator(self, mock_delete_cluster, *_):
+    def test_delete_cluster_operator(self, mock_delete_cluster, *_) -> None:
         operator = DataprocDeleteClusterOperator(
             task_id="delete_cluster",
             connection_id=CONNECTION_ID,
@@ -231,7 +231,7 @@ class TestDataprocClusterCreateOperator:
     @patch("airflow.providers.yandex.utils.credentials.get_credentials")
     @patch(f"{BASEHOOK_PATCH_PATH}.get_connection")
     @patch("yandexcloud._wrappers.dataproc.Dataproc.create_hive_job")
-    def test_create_hive_job_operator(self, mock_create_hive_job, *_):
+    def test_create_hive_job_operator(self, mock_create_hive_job, *_) -> None:
         operator = DataprocCreateHiveJobOperator(
             task_id="create_hive_job",
             query="SELECT 1;",
@@ -260,7 +260,7 @@ class TestDataprocClusterCreateOperator:
     @patch("airflow.providers.yandex.utils.credentials.get_credentials")
     @patch(f"{BASEHOOK_PATCH_PATH}.get_connection")
     @patch("yandexcloud._wrappers.dataproc.Dataproc.create_mapreduce_job")
-    def test_create_mapreduce_job_operator(self, mock_create_mapreduce_job, *_):
+    def test_create_mapreduce_job_operator(self, mock_create_mapreduce_job, *_) -> None:
         operator = DataprocCreateMapReduceJobOperator(
             task_id="run_mapreduce_job",
             connection_id=CONNECTION_ID,
@@ -330,7 +330,7 @@ class TestDataprocClusterCreateOperator:
     @patch("airflow.providers.yandex.utils.credentials.get_credentials")
     @patch(f"{BASEHOOK_PATCH_PATH}.get_connection")
     @patch("yandexcloud._wrappers.dataproc.Dataproc.create_spark_job")
-    def test_create_spark_job_operator(self, mock_create_spark_job, *_):
+    def test_create_spark_job_operator(self, mock_create_spark_job, *_) -> None:
         operator = DataprocCreateSparkJobOperator(
             task_id="create_spark_job",
             connection_id=CONNECTION_ID,
@@ -392,7 +392,7 @@ class TestDataprocClusterCreateOperator:
     @patch("airflow.providers.yandex.utils.credentials.get_credentials")
     @patch(f"{BASEHOOK_PATCH_PATH}.get_connection")
     @patch("yandexcloud._wrappers.dataproc.Dataproc.create_pyspark_job")
-    def test_create_pyspark_job_operator(self, mock_create_pyspark_job, *_):
+    def test_create_pyspark_job_operator(self, mock_create_pyspark_job, *_) -> None:
         operator = DataprocCreatePysparkJobOperator(
             task_id="create_pyspark_job",
             connection_id=CONNECTION_ID,

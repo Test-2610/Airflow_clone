@@ -55,7 +55,7 @@ def make_task(name, type_, setup_=False, teardown_=False):
 
 
 class TestSetupTearDownTask:
-    def test_marking_functions_as_setup_task(self):
+    def test_marking_functions_as_setup_task(self) -> None:
         @setup
         def mytask():
             print("I am a setup task")
@@ -67,7 +67,7 @@ class TestSetupTearDownTask:
         setup_task = dag.task_group.children["mytask"]
         assert setup_task.is_setup
 
-    def test_marking_functions_as_teardown_task(self):
+    def test_marking_functions_as_teardown_task(self) -> None:
         @teardown
         def mytask():
             print("I am a teardown task")
@@ -79,7 +79,7 @@ class TestSetupTearDownTask:
         teardown_task = dag.task_group.children["mytask"]
         assert teardown_task.is_teardown
 
-    def test_marking_decorated_functions_as_setup_task(self):
+    def test_marking_decorated_functions_as_setup_task(self) -> None:
         @setup
         @task
         def mytask():
@@ -92,7 +92,7 @@ class TestSetupTearDownTask:
         setup_task = dag.task_group.children["mytask"]
         assert setup_task.is_setup
 
-    def test_marking_operator_as_setup_task(self):
+    def test_marking_operator_as_setup_task(self) -> None:
         with DAG("test_marking_operator_as_setup_task") as dag:
             BashOperator(task_id="mytask", bash_command='echo "I am a setup task"').as_setup()
 
@@ -100,7 +100,7 @@ class TestSetupTearDownTask:
         setup_task = dag.task_group.children["mytask"]
         assert setup_task.is_setup
 
-    def test_marking_decorated_functions_as_teardown_task(self):
+    def test_marking_decorated_functions_as_teardown_task(self) -> None:
         @teardown
         @task
         def mytask():
@@ -113,7 +113,7 @@ class TestSetupTearDownTask:
         teardown_task = dag.task_group.children["mytask"]
         assert teardown_task.is_teardown
 
-    def test_marking_operator_as_teardown_task(self):
+    def test_marking_operator_as_teardown_task(self) -> None:
         with DAG("test_marking_operator_as_teardown_task") as dag:
             BashOperator(task_id="mytask", bash_command='echo "I am a setup task"').as_teardown()
 
@@ -121,7 +121,7 @@ class TestSetupTearDownTask:
         teardown_task = dag.task_group.children["mytask"]
         assert teardown_task.is_teardown
 
-    def test_setup_taskgroup_decorator(self):
+    def test_setup_taskgroup_decorator(self) -> None:
         with DAG("test_setup_taskgroup_decorator"):
             with pytest.raises(  # noqa: PT012, check decorators required more than one line
                 expected_exception=AirflowException,
@@ -139,7 +139,7 @@ class TestSetupTearDownTask:
 
                 mygroup()
 
-    def test_teardown_taskgroup_decorator(self):
+    def test_teardown_taskgroup_decorator(self) -> None:
         with DAG("test_teardown_taskgroup_decorator"):
             with pytest.raises(  # noqa: PT012, check decorators required more than one line
                 expected_exception=AirflowException,
@@ -158,7 +158,7 @@ class TestSetupTearDownTask:
                 mygroup()
 
     @pytest.mark.parametrize("on_failure_fail_dagrun", [True, False])
-    def test_teardown_task_decorators_works_with_on_failure_fail_dagrun(self, on_failure_fail_dagrun):
+    def test_teardown_task_decorators_works_with_on_failure_fail_dagrun(self, on_failure_fail_dagrun) -> None:
         @teardown(on_failure_fail_dagrun=on_failure_fail_dagrun)
         def mytask():
             print("I am a teardown task")
@@ -171,7 +171,7 @@ class TestSetupTearDownTask:
         assert len(dag.task_group.children) == 1
 
     @pytest.mark.parametrize("on_failure_fail_dagrun", [True, False])
-    def test_classic_teardown_task_works_with_on_failure_fail_dagrun(self, on_failure_fail_dagrun):
+    def test_classic_teardown_task_works_with_on_failure_fail_dagrun(self, on_failure_fail_dagrun) -> None:
         with DAG("test_classic_teardown_task_works_with_on_failure_fail_dagrun") as dag:
             BashOperator(
                 task_id="mytask",
@@ -183,7 +183,7 @@ class TestSetupTearDownTask:
         assert teardown_task.on_failure_fail_dagrun is on_failure_fail_dagrun
         assert len(dag.task_group.children) == 1
 
-    def test_setup_task_can_be_overridden(self):
+    def test_setup_task_can_be_overridden(self) -> None:
         @setup
         def mytask():
             print("I am a setup task")
@@ -194,7 +194,7 @@ class TestSetupTearDownTask:
         setup_task = dag.task_group.children["mytask2"]
         assert setup_task.is_setup
 
-    def test_teardown_on_failure_fail_dagrun_can_be_overridden(self):
+    def test_teardown_on_failure_fail_dagrun_can_be_overridden(self) -> None:
         @teardown
         def mytask():
             print("I am a teardown task")
@@ -206,7 +206,7 @@ class TestSetupTearDownTask:
         assert teardown_task.is_teardown
         assert teardown_task.on_failure_fail_dagrun
 
-    def test_retain_on_failure_fail_dagrun_when_other_attrs_are_overridden(self):
+    def test_retain_on_failure_fail_dagrun_when_other_attrs_are_overridden(self) -> None:
         @teardown(on_failure_fail_dagrun=True)
         def mytask():
             print("I am a teardown task")
@@ -218,7 +218,7 @@ class TestSetupTearDownTask:
         assert teardown_task.is_teardown
         assert teardown_task.on_failure_fail_dagrun
 
-    def test_setup_teardown_mixed_up_in_a_dag(self):
+    def test_setup_teardown_mixed_up_in_a_dag(self) -> None:
         @setup
         def setuptask():
             print("setup")
@@ -262,7 +262,7 @@ class TestSetupTearDownTask:
         assert dag.task_group.children["mytask2"].is_setup is False
         assert dag.task_group.children["mytask2"].is_teardown is False
 
-    def test_setup_teardown_as_context_manager_normal_tasks_rel_set_downstream(self):
+    def test_setup_teardown_as_context_manager_normal_tasks_rel_set_downstream(self) -> None:
         """
         Test that setup >> teardown tasks are set up correctly when used as context managers
         and the normal tasks are set up with >> relations.
@@ -311,7 +311,7 @@ class TestSetupTearDownTask:
         assert dag.task_group.children["teardowntask2"].upstream_task_ids == {"setuptask2", "mytask2"}
         assert dag.task_group.children["teardowntask2"].downstream_task_ids == {"teardowntask"}
 
-    def test_setup_teardown_as_context_manager_normal_tasks_rel_set_upstream(self):
+    def test_setup_teardown_as_context_manager_normal_tasks_rel_set_upstream(self) -> None:
         """
         Test that setup >> teardown tasks are set up correctly when used as context managers
         and the normal tasks are set up with << relations.
@@ -360,7 +360,7 @@ class TestSetupTearDownTask:
         assert dag.task_group.children["teardowntask2"].upstream_task_ids == {"setuptask2", "mytask"}
         assert dag.task_group.children["teardowntask2"].downstream_task_ids == {"teardowntask"}
 
-    def test_normal_task_raises_when_used_as_context_managers(self):
+    def test_normal_task_raises_when_used_as_context_managers(self) -> None:
         @task()
         def mytask():
             print("mytask")
@@ -372,7 +372,7 @@ class TestSetupTearDownTask:
                 with mytask():
                     pass
 
-    def test_only_setup(self):
+    def test_only_setup(self) -> None:
         @setup
         def setuptask():
             print("setup")
@@ -397,7 +397,7 @@ class TestSetupTearDownTask:
         assert dag.task_group.children["mytask2"].upstream_task_ids == {"mytask"}
         assert not dag.task_group.children["mytask2"].downstream_task_ids
 
-    def test_only_teardown(self):
+    def test_only_teardown(self) -> None:
         @teardown
         def teardowntask():
             print("teardown")
@@ -422,7 +422,7 @@ class TestSetupTearDownTask:
         assert dag.task_group.children["teardowntask"].upstream_task_ids == {"mytask2"}
         assert not dag.task_group.children["teardowntask"].downstream_task_ids
 
-    def test_nested_only_setup(self):
+    def test_nested_only_setup(self) -> None:
         @setup
         def setuptask():
             print("setup")
@@ -460,7 +460,7 @@ class TestSetupTearDownTask:
         assert dag.task_group.children["teardowntask"].upstream_task_ids == {"setuptask", "mytask"}
         assert not dag.task_group.children["teardowntask"].downstream_task_ids
 
-    def test_task_in_different_setup_context(self):
+    def test_task_in_different_setup_context(self) -> None:
         @setup
         def setuptask():
             print("setup")
@@ -509,7 +509,7 @@ class TestSetupTearDownTask:
         assert dag.task_group.children["mytask4"].upstream_task_ids == {"mytask3"}
         assert not dag.task_group.children["mytask4"].downstream_task_ids
 
-    def test_task_in_different_setup_context_2(self):
+    def test_task_in_different_setup_context_2(self) -> None:
         @setup
         def setuptask():
             print("setup")
@@ -558,7 +558,7 @@ class TestSetupTearDownTask:
         assert dag.task_group.children["mytask4"].upstream_task_ids == {"mytask3"}
         assert not dag.task_group.children["mytask4"].downstream_task_ids
 
-    def test_setup_teardown_as_context_manager_with_work_task_rel_not_set(self):
+    def test_setup_teardown_as_context_manager_with_work_task_rel_not_set(self) -> None:
         """
         Test that setup >> teardown tasks are set up correctly when used as context managers
         and the normal tasks are set up even if they don't have a relationship set
@@ -616,7 +616,7 @@ class TestSetupTearDownTask:
         }
         assert dag.task_group.children["teardowntask2"].downstream_task_ids == {"teardowntask"}
 
-    def test_classic_setup_teardown_as_context_manager_normal_tasks_rel_set_downstream(self):
+    def test_classic_setup_teardown_as_context_manager_normal_tasks_rel_set_downstream(self) -> None:
         """
         Test that setup >> teardown tasks are set up correctly when used as context managers
         and the normal tasks are set up with >> relations.
@@ -654,7 +654,7 @@ class TestSetupTearDownTask:
         assert dag.task_group.children["teardowntask2"].upstream_task_ids == {"setuptask2", "mytask2"}
         assert dag.task_group.children["teardowntask2"].downstream_task_ids == {"teardowntask"}
 
-    def test_classic_setup_teardown_as_context_manager_normal_tasks_rel_set_upstream(self):
+    def test_classic_setup_teardown_as_context_manager_normal_tasks_rel_set_upstream(self) -> None:
         """
         Test that setup >> teardown tasks are set up correctly when used as context managers
         and the normal tasks are set up with << relations.
@@ -692,7 +692,7 @@ class TestSetupTearDownTask:
         assert dag.task_group.children["teardowntask2"].upstream_task_ids == {"setuptask2", "mytask"}
         assert dag.task_group.children["teardowntask2"].downstream_task_ids == {"teardowntask"}
 
-    def test_only_setup_classic(self):
+    def test_only_setup_classic(self) -> None:
         @task()
         def mytask():
             print("mytask")
@@ -714,7 +714,7 @@ class TestSetupTearDownTask:
         assert dag.task_group.children["mytask2"].upstream_task_ids == {"mytask"}
         assert not dag.task_group.children["mytask2"].downstream_task_ids
 
-    def test_only_teardown_classic(self):
+    def test_only_teardown_classic(self) -> None:
         @task()
         def mytask():
             print("mytask")
@@ -736,7 +736,7 @@ class TestSetupTearDownTask:
         assert dag.task_group.children["teardowntask"].upstream_task_ids == {"mytask2"}
         assert not dag.task_group.children["teardowntask"].downstream_task_ids
 
-    def test_nested_only_setup_classic(self):
+    def test_nested_only_setup_classic(self) -> None:
         @task()
         def mytask():
             print("mytask")
@@ -766,7 +766,7 @@ class TestSetupTearDownTask:
         assert dag.task_group.children["teardowntask"].upstream_task_ids == {"setuptask", "mytask"}
         assert not dag.task_group.children["teardowntask"].downstream_task_ids
 
-    def test_classic_setup_teardown_task_in_different_setup_context(self):
+    def test_classic_setup_teardown_task_in_different_setup_context(self) -> None:
         @task()
         def mytask():
             print("mytask")
@@ -809,7 +809,7 @@ class TestSetupTearDownTask:
         assert dag.task_group.children["mytask4"].upstream_task_ids == {"mytask3"}
         assert not dag.task_group.children["mytask4"].downstream_task_ids
 
-    def test_classic_setup_teardown_task_in_different_setup_context_2(self):
+    def test_classic_setup_teardown_task_in_different_setup_context_2(self) -> None:
         @task()
         def mytask():
             print("mytask")
@@ -852,7 +852,7 @@ class TestSetupTearDownTask:
         assert dag.task_group.children["mytask4"].upstream_task_ids == {"mytask3"}
         assert not dag.task_group.children["mytask4"].downstream_task_ids
 
-    def test_classic_setup_teardown_as_context_manager_with_work_task_rel_not_set(self):
+    def test_classic_setup_teardown_as_context_manager_with_work_task_rel_not_set(self) -> None:
         """
         Test that setup >> teardown tasks are set up correctly when used as context managers
         and the normal tasks are set up even if they don't have a relationship set
@@ -899,7 +899,7 @@ class TestSetupTearDownTask:
         }
         assert dag.task_group.children["teardowntask2"].downstream_task_ids == {"teardowntask"}
 
-    def test_setup_decorator_context_manager_with_list_on_left(self):
+    def test_setup_decorator_context_manager_with_list_on_left(self) -> None:
         @setup
         def setuptask():
             print("setup")
@@ -933,7 +933,7 @@ class TestSetupTearDownTask:
             "mytask",
         }
 
-    def test_setup_decorator_context_manager_with_list_on_right(self):
+    def test_setup_decorator_context_manager_with_list_on_right(self) -> None:
         @setup
         def setuptask():
             print("setup")
@@ -967,7 +967,7 @@ class TestSetupTearDownTask:
             "mytask",
         }
 
-    def test_setup_decorator_context_manager_errors_with_mixed_up_tasks(self):
+    def test_setup_decorator_context_manager_errors_with_mixed_up_tasks(self) -> None:
         @setup
         def setuptask():
             print("setup")
@@ -991,7 +991,7 @@ class TestSetupTearDownTask:
                 with setuptask() << context_wrapper([teardowntask(), setuptask2()]):
                     mytask()
 
-    def test_teardown_decorator_context_manager_with_list_on_left(self):
+    def test_teardown_decorator_context_manager_with_list_on_left(self) -> None:
         @setup
         def setuptask():
             print("setup")
@@ -1030,7 +1030,7 @@ class TestSetupTearDownTask:
             "mytask",
         }
 
-    def test_teardown_decorator_context_manager_with_list_on_right(self):
+    def test_teardown_decorator_context_manager_with_list_on_right(self) -> None:
         @setup
         def setuptask():
             print("setup")
@@ -1069,7 +1069,7 @@ class TestSetupTearDownTask:
             "mytask",
         }
 
-    def test_classic_operator_context_manager_with_list_on_left(self):
+    def test_classic_operator_context_manager_with_list_on_left(self) -> None:
         @task()
         def mytask():
             print("mytask")
@@ -1099,7 +1099,7 @@ class TestSetupTearDownTask:
             "mytask",
         }
 
-    def test_classic_operator_context_manager_with_list_on_right(self):
+    def test_classic_operator_context_manager_with_list_on_right(self) -> None:
         @task()
         def mytask():
             print("mytask")
@@ -1129,7 +1129,7 @@ class TestSetupTearDownTask:
             "mytask",
         }
 
-    def test_tasks_decorators_called_outside_context_manager_can_link_up_with_scope(self):
+    def test_tasks_decorators_called_outside_context_manager_can_link_up_with_scope(self) -> None:
         @setup
         def setuptask():
             print("setup")
@@ -1155,7 +1155,7 @@ class TestSetupTearDownTask:
         assert dag.task_group.children["teardowntask"].upstream_task_ids == {"mytask", "setuptask"}
         assert not dag.task_group.children["teardowntask"].downstream_task_ids
 
-    def test_classic_tasks_called_outside_context_manager_can_link_up_with_scope(self):
+    def test_classic_tasks_called_outside_context_manager_can_link_up_with_scope(self) -> None:
         with DAG("classic_tasks_called_outside_context_manager") as dag:
             setuptask = BashOperator(task_id="setuptask", bash_command="echo 1").as_setup()
             teardowntask = BashOperator(task_id="teardowntask", bash_command="echo 1").as_teardown()
@@ -1171,7 +1171,7 @@ class TestSetupTearDownTask:
         assert dag.task_group.children["teardowntask"].upstream_task_ids == {"mytask", "setuptask"}
         assert not dag.task_group.children["teardowntask"].downstream_task_ids
 
-    def test_tasks_decorators_called_outside_context_manager_can_link_up_with_scope_op(self):
+    def test_tasks_decorators_called_outside_context_manager_can_link_up_with_scope_op(self) -> None:
         """Here we test that XComArg.add_ctx_task can take an Operator as argument"""
 
         @setup
@@ -1260,7 +1260,7 @@ class TestSetupTearDownTask:
         assert dag.task_group.children["mytask2"].downstream_task_ids == {"teardowntask2"}
         assert dag.task_group.children["teardowntask2"].upstream_task_ids == {"mytask2", "setuptask2"}
 
-    def test_check_for_circular_dependency(self):
+    def test_check_for_circular_dependency(self) -> None:
         with DAG("test_check_for_circular_dependency") as dag:
             s1 = make_task("s1", type_="classic", setup_=True)
             s2 = make_task("s2", type_="classic", setup_=True)
@@ -1282,7 +1282,7 @@ class TestSetupTearDownTask:
         assert dag.task_group.children["s2"].downstream_task_ids == {"work_task", "t1", "t2"}
         assert dag.task_group.children["t2"].downstream_task_ids == {"t1"}
 
-    def test_mixing_construct_with_add_task(self):
+    def test_mixing_construct_with_add_task(self) -> None:
         with DAG("test_mixing_construct_with_add_task") as dag:
             s1 = make_task("s1", type_="classic")
             s2 = make_task("s2", type_="classic")

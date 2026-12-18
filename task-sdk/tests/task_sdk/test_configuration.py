@@ -51,7 +51,7 @@ class TestSDKProviderConfigPriority:
         PROVIDER_METADATA_CONFIG_OPTIONS,
         ids=[f"{s}.{o}" for s, o, _ in PROVIDER_METADATA_CONFIG_OPTIONS],
     )
-    def test_get_returns_provider_metadata_value(self, section, option, expected):
+    def test_get_returns_provider_metadata_value(self, section, option, expected) -> None:
         """conf.get returns provider metadata (provider.yaml) values."""
         assert conf.get(section, option) == expected
 
@@ -60,7 +60,7 @@ class TestSDKProviderConfigPriority:
         CFG_FALLBACK_CONFIG_OPTIONS,
         ids=[f"{s}.{o}" for s, o, _ in CFG_FALLBACK_CONFIG_OPTIONS],
     )
-    def test_cfg_fallback_has_expected_value(self, section, option, expected):
+    def test_cfg_fallback_has_expected_value(self, section, option, expected) -> None:
         """provider_config_fallback_defaults.cfg contains expected default values."""
         assert conf.get_from_provider_cfg_config_fallback_defaults(section, option) == expected
 
@@ -69,7 +69,7 @@ class TestSDKProviderConfigPriority:
         PROVIDER_METADATA_CONFIG_OPTIONS,
         ids=[f"{s}.{o}" for s, o, _ in PROVIDER_METADATA_CONFIG_OPTIONS],
     )
-    def test_has_option_true_for_provider_metadata(self, section, option, expected):
+    def test_has_option_true_for_provider_metadata(self, section, option, expected) -> None:
         """conf.has_option returns True for options defined in provider metadata."""
         assert conf.has_option(section, option) is True
 
@@ -78,11 +78,11 @@ class TestSDKProviderConfigPriority:
         CFG_FALLBACK_CONFIG_OPTIONS,
         ids=[f"{s}.{o}" for s, o, _ in CFG_FALLBACK_CONFIG_OPTIONS],
     )
-    def test_has_option_true_for_cfg_fallback(self, section, option, expected):
+    def test_has_option_true_for_cfg_fallback(self, section, option, expected) -> None:
         """conf.has_option returns True for options in provider_config_fallback_defaults.cfg."""
         assert conf.has_option(section, option) is True
 
-    def test_has_option_false_for_nonexistent_option(self):
+    def test_has_option_false_for_nonexistent_option(self) -> None:
         """conf.has_option returns False for options not in any source."""
         assert conf.has_option("celery", "totally_nonexistent_option_xyz") is False
 
@@ -101,7 +101,7 @@ class TestSDKProviderConfigPriority:
         PROVIDER_METADATA_OVERRIDES_CFG_FALLBACK,
         ids=[f"{s}.{o}" for s, o, _, _ in PROVIDER_METADATA_OVERRIDES_CFG_FALLBACK],
     )
-    def test_get_default_value_priority(self, section, option, metadata_value, cfg_value):
+    def test_get_default_value_priority(self, section, option, metadata_value, cfg_value) -> None:
         """get_default_value checks provider metadata before cfg fallback."""
         assert conf.get_default_value(section, option) == metadata_value
 
@@ -146,12 +146,12 @@ class TestSDKProviderConfigPriority:
         with test_conf.make_sure_configuration_loaded(with_providers=False):
             assert test_conf.has_option(section, option) is False
 
-    def test_env_var_overrides_provider_values(self):
+    def test_env_var_overrides_provider_values(self) -> None:
         """Environment variables override both provider metadata and cfg fallback values."""
         with mock.patch.dict("os.environ", {"AIRFLOW__CELERY__CELERY_APP_NAME": "env_override"}):
             assert conf.get("celery", "celery_app_name") == "env_override"
 
-    def test_user_config_overrides_provider_values(self):
+    def test_user_config_overrides_provider_values(self) -> None:
         """User-set config values (airflow.cfg) override provider defaults."""
         custom_value = "my_custom.celery_executor"
         with conf_vars({("celery", "celery_app_name"): custom_value}):
@@ -161,25 +161,25 @@ class TestSDKProviderConfigPriority:
 class TestGetAirflowConfig:
     """Tests for get_airflow_config respecting AIRFLOW_CONFIG env var."""
 
-    def test_returns_airflow_config_env_var(self):
+    def test_returns_airflow_config_env_var(self) -> None:
         """get_airflow_config returns AIRFLOW_CONFIG when set."""
         with mock.patch.dict("os.environ", {"AIRFLOW_CONFIG": "/custom/path/airflow.cfg"}):
             assert get_airflow_config() == "/custom/path/airflow.cfg"
 
-    def test_expands_env_var_in_airflow_config(self):
+    def test_expands_env_var_in_airflow_config(self) -> None:
         """get_airflow_config expands env vars in AIRFLOW_CONFIG."""
         with mock.patch.dict(
             "os.environ", {"AIRFLOW_CONFIG": "$CUSTOM_DIR/airflow.cfg", "CUSTOM_DIR": "/resolved"}
         ):
             assert get_airflow_config() == "/resolved/airflow.cfg"
 
-    def test_default_fallback_when_airflow_config_not_set(self):
+    def test_default_fallback_when_airflow_config_not_set(self) -> None:
         """get_airflow_config returns {AIRFLOW_HOME}/airflow.cfg when AIRFLOW_CONFIG is absent."""
         env = {"AIRFLOW_HOME": "/custom/home"}
         with mock.patch.dict("os.environ", env, clear=True):
             assert get_airflow_config() == "/custom/home/airflow.cfg"
 
-    def test_expands_env_var_in_airflow_home_fallback(self):
+    def test_expands_env_var_in_airflow_home_fallback(self) -> None:
         """get_airflow_config expands env vars in AIRFLOW_HOME when AIRFLOW_CONFIG is absent."""
         env = {"AIRFLOW_HOME": "$CUSTOM_DIR/airflow", "CUSTOM_DIR": "/resolved"}
         with mock.patch.dict("os.environ", env, clear=True):
@@ -188,7 +188,7 @@ class TestGetAirflowConfig:
 
 class TestAirflowSDKConfigParser:
     @mock.patch("airflow.sdk._shared.secrets_masker.mask_secret")
-    def test_mask_secrets(self, mock_mask_secret):
+    def test_mask_secrets(self, mock_mask_secret) -> None:
         from airflow.sdk.configuration import AirflowSDKConfigParser
 
         parser = AirflowSDKConfigParser()

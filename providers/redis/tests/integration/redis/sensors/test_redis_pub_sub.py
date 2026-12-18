@@ -39,7 +39,7 @@ class TestRedisPubSubSensor:
 
         self.mock_context = MagicMock()
 
-    def test_poke_true(self):
+    def test_poke_true(self) -> None:
         sensor = RedisPubSubSensor(
             task_id="test_task", dag=self.dag, channels="test", redis_conn_id="redis_default"
         )
@@ -67,7 +67,7 @@ class TestRedisPubSubSensor:
         result = sensor.poke(self.mock_context)
         assert not result
 
-    def test_poke_false(self):
+    def test_poke_false(self) -> None:
         sensor = RedisPubSubSensor(
             task_id="test_task", dag=self.dag, channels="test", redis_conn_id="redis_default"
         )

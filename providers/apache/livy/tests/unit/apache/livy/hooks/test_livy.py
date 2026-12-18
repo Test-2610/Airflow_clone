@@ -105,15 +105,15 @@ class TestLivyDbHook:
             pytest.param("dont_override_schema", "http://host", id="ignore-defined-schema"),
         ],
     )
-    def test_build_get_hook(self, conn_id, expected):
+    def test_build_get_hook(self, conn_id, expected) -> None:
         hook = LivyHook(livy_conn_id=conn_id)
         hook.get_conn()
         assert hook.base_url == expected
 
-    def test_build_body_minimal_request(self):
+    def test_build_body_minimal_request(self) -> None:
         assert LivyHook.build_post_batch_body(file="appname") == {"file": "appname"}
 
-    def test_build_body_complex_request(self):
+    def test_build_body_complex_request(self) -> None:
         body = LivyHook.build_post_batch_body(
             file="appname",
             class_name="org.example.livy",
@@ -152,7 +152,7 @@ class TestLivyDbHook:
             "numExecutors": "10",
         }
 
-    def test_parameters_validation(self):
+    def test_parameters_validation(self) -> None:
         with pytest.raises(ValueError, match=INVALID_JAVA_SIZE_STRINGS):
             LivyHook.build_post_batch_body(file="appname", executor_memory="xxx")
 
@@ -169,7 +169,7 @@ class TestLivyDbHook:
             pytest.param(None, id="none"),
         ],
     )
-    def test_validate_size_format(self, size):
+    def test_validate_size_format(self, size) -> None:
         assert LivyHook._validate_size_format(size)
 
     @pytest.mark.parametrize(
@@ -180,7 +180,7 @@ class TestLivyDbHook:
             pytest.param(1, id="integer"),
         ],
     )
-    def test_validate_size_format_failed(self, size):
+    def test_validate_size_format_failed(self, size) -> None:
         with pytest.raises(ValueError, match=rf"Invalid java size format for string'{size}'"):
             assert LivyHook._validate_size_format(size)
 
@@ -192,7 +192,7 @@ class TestLivyDbHook:
             pytest.param([], id="empty list"),
         ],
     )
-    def test_validate_list_of_stringables(self, value):
+    def test_validate_list_of_stringables(self, value) -> None:
         assert LivyHook._validate_list_of_stringables(value)
 
     @pytest.mark.parametrize(
@@ -205,7 +205,7 @@ class TestLivyDbHook:
             pytest.param("foo-bar", id="string"),
         ],
     )
-    def test_validate_list_of_stringables_failed(self, value):
+    def test_validate_list_of_stringables_failed(self, value) -> None:
         with pytest.raises(ValueError, match="List of strings expected"):
             assert LivyHook._validate_list_of_stringables(value)
 
@@ -217,7 +217,7 @@ class TestLivyDbHook:
             pytest.param(None, id="none"),
         ],
     )
-    def test_validate_extra_conf(self, config):
+    def test_validate_extra_conf(self, config) -> None:
         LivyHook._validate_extra_conf(config)
 
     @pytest.mark.parametrize(
@@ -227,7 +227,7 @@ class TestLivyDbHook:
             pytest.param([("k1", "v1"), ("k2", 0)], id="list of tuples"),
         ],
     )
-    def test_validate_extra_conf_failed_non_dict(self, config):
+    def test_validate_extra_conf_failed_non_dict(self, config) -> None:
         with pytest.raises(ValueError, match=CONF_MUST_BE_DICT):
             LivyHook._validate_extra_conf(config)
 
@@ -239,12 +239,12 @@ class TestLivyDbHook:
             pytest.param({"has_val": "val", "no_val": ""}, id="empty values in dictionary"),
         ],
     )
-    def test_validate_extra_conf_failed_dict(self, config):
+    def test_validate_extra_conf_failed_dict(self, config) -> None:
         with pytest.raises(ValueError, match=CONF_VALUES_MUST_BE_STR_OR_INT):
             LivyHook._validate_extra_conf(config)
 
     @patch("airflow.providers.apache.livy.hooks.livy.LivyHook.run_method")
-    def test_post_batch_arguments(self, mock_request):
+    def test_post_batch_arguments(self, mock_request) -> None:
         mock_request.return_value.status_code = 201
         mock_request.return_value.json.return_value = {
             "id": BATCH_ID,
@@ -265,7 +265,7 @@ class TestLivyDbHook:
         assert isinstance(resp, int)
         assert resp == BATCH_ID
 
-    def test_post_batch_success(self, requests_mock):
+    def test_post_batch_success(self, requests_mock) -> None:
         requests_mock.register_uri(
             "POST",
             "//livy:8998/batches",
@@ -276,12 +276,12 @@ class TestLivyDbHook:
         assert isinstance(resp, int)
         assert resp == BATCH_ID
 
-    def test_post_batch_fail(self, requests_mock):
+    def test_post_batch_fail(self, requests_mock) -> None:
         requests_mock.register_uri("POST", f"{MATCH_URL}/batches", json={}, status_code=400, reason="ERROR")
         with pytest.raises(AirflowException):
             LivyHook().post_batch(file="sparkapp")
 
-    def test_get_batch_success(self, requests_mock):
+    def test_get_batch_success(self, requests_mock) -> None:
         requests_mock.register_uri(
             "GET", f"{MATCH_URL}/batches/{BATCH_ID}", json={"id": BATCH_ID}, status_code=200
         )
@@ -289,7 +289,7 @@ class TestLivyDbHook:
         assert isinstance(resp, dict)
         assert "id" in resp
 
-    def test_get_batch_fail(self, requests_mock):
+    def test_get_batch_fail(self, requests_mock) -> None:
         requests_mock.register_uri(
             "GET",
             f"{MATCH_URL}/batches/{BATCH_ID}",
@@ -302,7 +302,7 @@ class TestLivyDbHook:
 
     @patch("airflow.providers.apache.livy.hooks.livy.LivyHook.run_method")
     @patch("airflow.providers.apache.livy.hooks.livy.LivyHook.get_conn")
-    def test_post_batch_calls_get_conn_if_no_batch_id(self, mock_get_conn, mock_run_method):
+    def test_post_batch_calls_get_conn_if_no_batch_id(self, mock_get_conn, mock_run_method) -> None:
         # mock run_method to get rid of call get_conn in it
         mock_response = MagicMock(resp=requests.Response)
         mock_response.json.return_value = {"id": BATCH_ID, "state": BatchState.STARTING.value, "log": []}
@@ -320,11 +320,11 @@ class TestLivyDbHook:
         hook.post_batch(file="sparkapp")
         mock_get_conn.assert_not_called()
 
-    def test_invalid_uri(self):
+    def test_invalid_uri(self) -> None:
         with pytest.raises(RequestException):
             LivyHook(livy_conn_id="invalid_uri").post_batch(file="sparkapp")
 
-    def test_get_batch_state_success(self, requests_mock):
+    def test_get_batch_state_success(self, requests_mock) -> None:
         running = BatchState.RUNNING
 
         requests_mock.register_uri(
@@ -339,85 +339,85 @@ class TestLivyDbHook:
         assert isinstance(state, BatchState)
         assert state == running
 
-    def test_get_batch_state_fail(self, requests_mock):
+    def test_get_batch_state_fail(self, requests_mock) -> None:
         requests_mock.register_uri(
             "GET", f"{MATCH_URL}/batches/{BATCH_ID}/state", json={}, status_code=400, reason="ERROR"
         )
         with pytest.raises(AirflowException):
             LivyHook().get_batch_state(BATCH_ID)
 
-    def test_get_batch_state_missing(self, requests_mock):
+    def test_get_batch_state_missing(self, requests_mock) -> None:
         requests_mock.register_uri("GET", f"{MATCH_URL}/batches/{BATCH_ID}/state", json={}, status_code=200)
         with pytest.raises(AirflowException):
             LivyHook().get_batch_state(BATCH_ID)
 
-    def test_parse_post_response(self):
+    def test_parse_post_response(self) -> None:
         res_id = LivyHook._parse_post_response({"id": BATCH_ID, "log": []})
         assert res_id == BATCH_ID
 
-    def test_delete_batch_success(self, requests_mock):
+    def test_delete_batch_success(self, requests_mock) -> None:
         requests_mock.register_uri(
             "DELETE", f"{MATCH_URL}/batches/{BATCH_ID}", json={"msg": "deleted"}, status_code=200
         )
         assert LivyHook().delete_batch(BATCH_ID) == {"msg": "deleted"}
 
-    def test_delete_batch_fail(self, requests_mock):
+    def test_delete_batch_fail(self, requests_mock) -> None:
         requests_mock.register_uri(
             "DELETE", f"{MATCH_URL}/batches/{BATCH_ID}", json={}, status_code=400, reason="ERROR"
         )
         with pytest.raises(AirflowException):
             LivyHook().delete_batch(BATCH_ID)
 
-    def test_missing_batch_id(self, requests_mock):
+    def test_missing_batch_id(self, requests_mock) -> None:
         requests_mock.register_uri("POST", f"{MATCH_URL}/batches", json={}, status_code=201)
         with pytest.raises(AirflowException):
             LivyHook().post_batch(file="sparkapp")
 
     @pytest.mark.parametrize("session_id", VALID_SESSION_ID_TEST_CASES)
-    def test_get_batch_validation(self, session_id, requests_mock):
+    def test_get_batch_validation(self, session_id, requests_mock) -> None:
         requests_mock.register_uri(
             "GET", f"{MATCH_URL}/batches/{session_id}", json=SAMPLE_GET_RESPONSE, status_code=200
         )
         assert LivyHook().get_batch(session_id) == SAMPLE_GET_RESPONSE
 
     @pytest.mark.parametrize("session_id", INVALID_SESSION_ID_TEST_CASES)
-    def test_get_batch_validation_failed(self, session_id):
+    def test_get_batch_validation_failed(self, session_id) -> None:
         with pytest.raises(TypeError, match=r"\'session_id\' must be an integer"):
             LivyHook().get_batch(session_id)
 
     @pytest.mark.parametrize("session_id", VALID_SESSION_ID_TEST_CASES)
-    def test_get_batch_state_validation(self, session_id, requests_mock):
+    def test_get_batch_state_validation(self, session_id, requests_mock) -> None:
         requests_mock.register_uri(
             "GET", f"{MATCH_URL}/batches/{session_id}/state", json=SAMPLE_GET_RESPONSE, status_code=200
         )
         assert LivyHook().get_batch_state(session_id) == BatchState.SUCCESS
 
     @pytest.mark.parametrize("session_id", INVALID_SESSION_ID_TEST_CASES)
-    def test_get_batch_state_validation_failed(self, session_id):
+    def test_get_batch_state_validation_failed(self, session_id) -> None:
         with pytest.raises(TypeError, match=r"\'session_id\' must be an integer"):
             LivyHook().get_batch_state(session_id)
 
-    def test_delete_batch_validation(self, requests_mock):
+    def test_delete_batch_validation(self, requests_mock) -> None:
         requests_mock.register_uri(
             "DELETE", f"{MATCH_URL}/batches/{BATCH_ID}", json={"id": BATCH_ID}, status_code=200
         )
         assert LivyHook().delete_batch(BATCH_ID) == {"id": BATCH_ID}
 
     @pytest.mark.parametrize("session_id", INVALID_SESSION_ID_TEST_CASES)
-    def test_delete_batch_validation_failed(self, session_id):
+    def test_delete_batch_validation_failed(self, session_id) -> None:
         with pytest.raises(TypeError, match=r"\'session_id\' must be an integer"):
             LivyHook().delete_batch(session_id)
 
     @pytest.mark.parametrize("session_id", VALID_SESSION_ID_TEST_CASES)
-    def test_check_session_id(self, session_id):
+    def test_check_session_id(self, session_id) -> None:
         LivyHook._validate_session_id(session_id)  # Should not raise any error
 
     @pytest.mark.parametrize("session_id", INVALID_SESSION_ID_TEST_CASES)
-    def test_check_session_id_failed(self, session_id):
+    def test_check_session_id_failed(self, session_id) -> None:
         with pytest.raises(TypeError, match=r"\'session_id\' must be an integer"):
             LivyHook._validate_session_id("asd")
 
-    def test_extra_headers(self, requests_mock):
+    def test_extra_headers(self, requests_mock) -> None:
         requests_mock.register_uri(
             "POST",
             "//livy:8998/batches",
@@ -429,7 +429,7 @@ class TestLivyDbHook:
         hook = LivyHook(extra_headers={"X-Requested-By": "user"})
         hook.post_batch(file="sparkapp")
 
-    def test_alternate_auth_type(self):
+    def test_alternate_auth_type(self) -> None:
         auth_type = MagicMock()
 
         hook = LivyHook(livy_conn_id="with_credentials", auth_type=auth_type)
@@ -441,7 +441,7 @@ class TestLivyDbHook:
         auth_type.assert_called_once_with("login", "secret")
 
     @patch("airflow.providers.apache.livy.hooks.livy.LivyHook.run_method")
-    def test_post_batch_with_endpoint_prefix(self, mock_request):
+    def test_post_batch_with_endpoint_prefix(self, mock_request) -> None:
         mock_request.return_value.status_code = 201
         mock_request.return_value.json.return_value = {
             "id": BATCH_ID,
@@ -462,7 +462,7 @@ class TestLivyDbHook:
         assert isinstance(resp, int)
         assert resp == BATCH_ID
 
-    def test_get_batch_with_endpoint_prefix(self, requests_mock):
+    def test_get_batch_with_endpoint_prefix(self, requests_mock) -> None:
         requests_mock.register_uri(
             "GET", f"{MATCH_URL}/livy/batches/{BATCH_ID}", json={"id": BATCH_ID}, status_code=200
         )
@@ -470,7 +470,7 @@ class TestLivyDbHook:
         assert isinstance(resp, dict)
         assert "id" in resp
 
-    def test_get_batch_state_with_endpoint_prefix(self, requests_mock):
+    def test_get_batch_state_with_endpoint_prefix(self, requests_mock) -> None:
         running = BatchState.RUNNING
 
         requests_mock.register_uri(
@@ -484,7 +484,7 @@ class TestLivyDbHook:
         assert isinstance(state, BatchState)
         assert state == running
 
-    def test_delete_batch_with_endpoint_prefix(self, requests_mock):
+    def test_delete_batch_with_endpoint_prefix(self, requests_mock) -> None:
         requests_mock.register_uri(
             "DELETE", f"{MATCH_URL}/livy/batches/{BATCH_ID}", json={"msg": "deleted"}, status_code=200
         )
@@ -495,7 +495,7 @@ class TestLivyDbHook:
         ["/livy/", "livy", "/livy", "livy/"],
         ids=["leading_and_trailing_slashes", "no_slashes", "leading_slash", "trailing_slash"],
     )
-    def test_endpoint_prefix_is_sanitized_simple(self, requests_mock, prefix):
+    def test_endpoint_prefix_is_sanitized_simple(self, requests_mock, prefix) -> None:
         requests_mock.register_uri(
             "GET", f"{MATCH_URL}/livy/batches/{BATCH_ID}", json={"id": BATCH_ID}, status_code=200
         )
@@ -503,7 +503,7 @@ class TestLivyDbHook:
         assert isinstance(resp, dict)
         assert "id" in resp
 
-    def test_endpoint_prefix_is_sanitized_multiple_path_elements(self, requests_mock):
+    def test_endpoint_prefix_is_sanitized_multiple_path_elements(self, requests_mock) -> None:
         requests_mock.register_uri(
             "GET", f"{MATCH_URL}/livy/foo/bar/batches/{BATCH_ID}", json={"id": BATCH_ID}, status_code=200
         )
@@ -515,7 +515,7 @@ class TestLivyDbHook:
 class TestLivyAsyncHook:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.apache.livy.hooks.livy.LivyAsyncHook.run_method")
-    async def test_get_batch_state_running(self, mock_run_method):
+    async def test_get_batch_state_running(self, mock_run_method) -> None:
         """Asserts the batch state as running with success response."""
         mock_run_method.return_value = {"status": "success", "response": {"state": BatchState.RUNNING}}
         hook = LivyAsyncHook(livy_conn_id=LIVY_CONN_ID)
@@ -528,7 +528,7 @@ class TestLivyAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.apache.livy.hooks.livy.LivyAsyncHook.run_method")
-    async def test_get_batch_state_error(self, mock_run_method):
+    async def test_get_batch_state_error(self, mock_run_method) -> None:
         """Asserts the batch state as error with error response."""
         mock_run_method.return_value = {"status": "error", "response": {"state": "error"}}
         hook = LivyAsyncHook(livy_conn_id=LIVY_CONN_ID)
@@ -537,7 +537,7 @@ class TestLivyAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.apache.livy.hooks.livy.LivyAsyncHook.run_method")
-    async def test_get_batch_state_error_without_state(self, mock_run_method):
+    async def test_get_batch_state_error_without_state(self, mock_run_method) -> None:
         """Asserts the batch state as error without state returned as part of mock."""
         mock_run_method.return_value = {"status": "success", "response": {}}
         hook = LivyAsyncHook(livy_conn_id=LIVY_CONN_ID)
@@ -546,7 +546,7 @@ class TestLivyAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.apache.livy.hooks.livy.LivyAsyncHook.run_method")
-    async def test_get_batch_logs_success(self, mock_run_method):
+    async def test_get_batch_logs_success(self, mock_run_method) -> None:
         """Asserts the batch log as success."""
         mock_run_method.return_value = {"status": "success", "response": {}}
         hook = LivyAsyncHook(livy_conn_id=LIVY_CONN_ID)
@@ -555,7 +555,7 @@ class TestLivyAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.apache.livy.hooks.livy.LivyAsyncHook.run_method")
-    async def test_get_batch_logs_error(self, mock_run_method):
+    async def test_get_batch_logs_error(self, mock_run_method) -> None:
         """Asserts the batch log for error."""
         mock_run_method.return_value = {"status": "error", "response": {}}
         hook = LivyAsyncHook(livy_conn_id=LIVY_CONN_ID)
@@ -564,7 +564,7 @@ class TestLivyAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.apache.livy.hooks.livy.LivyAsyncHook.get_batch_logs")
-    async def test_dump_batch_logs_success(self, mock_get_batch_logs):
+    async def test_dump_batch_logs_success(self, mock_get_batch_logs) -> None:
         """Asserts the log dump log for success response."""
         mock_get_batch_logs.return_value = {
             "status": "success",
@@ -576,7 +576,7 @@ class TestLivyAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.apache.livy.hooks.livy.LivyAsyncHook.get_batch_logs")
-    async def test_dump_batch_logs_error(self, mock_get_batch_logs):
+    async def test_dump_batch_logs_error(self, mock_get_batch_logs) -> None:
         """Asserts the log dump log for error response."""
         mock_get_batch_logs.return_value = {
             "status": "error",
@@ -587,7 +587,7 @@ class TestLivyAsyncHook:
         assert log_dump == {"id": 1, "log": ["mock_log_1", "mock_log_2"]}
 
     @pytest.mark.asyncio
-    async def test_run_method_error(self):
+    async def test_run_method_error(self) -> None:
         """Asserts the run_method for error response."""
         hook = LivyAsyncHook(livy_conn_id=LIVY_CONN_ID)
         response = await hook.run_method("localhost", "abc")
@@ -604,7 +604,7 @@ class TestLivyAsyncHook:
             port=80,
         ),
     )
-    async def test_run_post_method_with_success(self, mock_get_connection, mock_session):
+    async def test_run_post_method_with_success(self, mock_get_connection, mock_session) -> None:
         """Asserts the run_method for success response for POST method."""
         mock_session.return_value.__aenter__.return_value.post = AsyncMock()
         mock_session.return_value.__aenter__.return_value.post.return_value.json = AsyncMock(
@@ -626,7 +626,7 @@ class TestLivyAsyncHook:
             port=80,
         ),
     )
-    async def test_run_get_method_with_success(self, mock_get_connection, mock_session):
+    async def test_run_get_method_with_success(self, mock_get_connection, mock_session) -> None:
         """Asserts the run_method for GET method."""
         mock_session.return_value.__aenter__.return_value.get = AsyncMock()
         mock_session.return_value.__aenter__.return_value.get.return_value.json = AsyncMock(
@@ -648,7 +648,7 @@ class TestLivyAsyncHook:
             port=80,
         ),
     )
-    async def test_run_patch_method_with_success(self, mock_get_connection, mock_session):
+    async def test_run_patch_method_with_success(self, mock_get_connection, mock_session) -> None:
         """Asserts the run_method for PATCH method."""
         mock_session.return_value.__aenter__.return_value.patch = AsyncMock()
         mock_session.return_value.__aenter__.return_value.patch.return_value.json = AsyncMock(
@@ -669,7 +669,7 @@ class TestLivyAsyncHook:
             port=80,
         ),
     )
-    async def test_run_unexpected_method_with_success(self, mock_get_connection):
+    async def test_run_unexpected_method_with_success(self, mock_get_connection) -> None:
         """Asserts the run_method for unexpected method error"""
         hook = LivyAsyncHook(livy_conn_id=LIVY_CONN_ID)
         hook.method = "abc"
@@ -708,7 +708,7 @@ class TestLivyAsyncHook:
             port=80,
         ),
     )
-    async def test_run_method_with_client_response_error(self, mock_get_connection, mock_session):
+    async def test_run_method_with_client_response_error(self, mock_get_connection, mock_session) -> None:
         """Asserts the run_method for Client Response Error."""
 
         mock_session.return_value.__aenter__.return_value.patch = AsyncMock(
@@ -741,7 +741,7 @@ class TestLivyAsyncHook:
         create_connection_without_db(Connection(conn_id="invalid_uri", uri="http://invalid_uri:4321"))
 
     @pytest.mark.asyncio
-    async def test_build_get_hook(self, setup_livy_conn):
+    async def test_build_get_hook(self, setup_livy_conn) -> None:
         connection_url_mapping = {
             # id, expected
             "default_port": "http://host",
@@ -756,7 +756,7 @@ class TestLivyAsyncHook:
             async with hook.session() as session:
                 assert session.base_url == expected
 
-    def test_build_body(self):
+    def test_build_body(self) -> None:
         # minimal request
         body = LivyAsyncHook.build_post_batch_body(file="appname")
 
@@ -801,7 +801,7 @@ class TestLivyAsyncHook:
             "numExecutors": "10",
         }
 
-    def test_parameters_validation(self):
+    def test_parameters_validation(self) -> None:
         with pytest.raises(ValueError, match=INVALID_JAVA_SIZE_STRINGS):
             LivyAsyncHook.build_post_batch_body(file="appname", executor_memory="xxx")
 
@@ -811,17 +811,17 @@ class TestLivyAsyncHook:
             "0.1",
         ]
 
-    def test_parse_post_response(self):
+    def test_parse_post_response(self) -> None:
         res_id = LivyAsyncHook._parse_post_response({"id": BATCH_ID, "log": []})
 
         assert res_id == BATCH_ID
 
     @pytest.mark.parametrize("valid_size", ["1m", "1mb", "1G", "1GB", "1Gb", None])
-    def test_validate_size_format_success(self, valid_size):
+    def test_validate_size_format_success(self, valid_size) -> None:
         assert LivyAsyncHook._validate_size_format(valid_size)
 
     @pytest.mark.parametrize("invalid_size", ["1Gb foo", "10", 1])
-    def test_validate_size_format_failure(self, invalid_size):
+    def test_validate_size_format_failure(self, invalid_size) -> None:
         with pytest.raises(ValueError, match=INVALID_JAVA_SIZE_STRINGS):
             assert LivyAsyncHook._validate_size_format(invalid_size)
 
@@ -833,11 +833,11 @@ class TestLivyAsyncHook:
             [],
         ],
     )
-    def test_validate_list_of_stringables_success(self, valid_string):
+    def test_validate_list_of_stringables_success(self, valid_string) -> None:
         assert LivyAsyncHook._validate_list_of_stringables(valid_string)
 
     @pytest.mark.parametrize("invalid_string", [{"a": "a"}, [1, {}], [1, None], None, 1, "string"])
-    def test_validate_list_of_stringables_failure(self, invalid_string):
+    def test_validate_list_of_stringables_failure(self, invalid_string) -> None:
         with pytest.raises(ValueError, match="List of strings expected"):
             LivyAsyncHook._validate_list_of_stringables(invalid_string)
 
@@ -849,7 +849,7 @@ class TestLivyAsyncHook:
             None,
         ],
     )
-    def test_validate_extra_conf_success(self, conf):
+    def test_validate_extra_conf_success(self, conf) -> None:
         assert LivyAsyncHook._validate_extra_conf(conf)
 
     @pytest.mark.parametrize(
@@ -859,7 +859,7 @@ class TestLivyAsyncHook:
             [("k1", "v1"), ("k2", 0)],
         ],
     )
-    def test_validate_extra_conf_failure_non_dict(self, conf):
+    def test_validate_extra_conf_failure_non_dict(self, conf) -> None:
         with pytest.raises(ValueError, match=CONF_MUST_BE_DICT):
             LivyAsyncHook._validate_extra_conf(conf)
 
@@ -871,28 +871,28 @@ class TestLivyAsyncHook:
             {"has_val": "val", "no_val": ""},
         ],
     )
-    def test_validate_extra_conf_failure_dict(self, conf):
+    def test_validate_extra_conf_failure_dict(self, conf) -> None:
         with pytest.raises(ValueError, match=CONF_VALUES_MUST_BE_STR_OR_INT):
             LivyAsyncHook._validate_extra_conf(conf)
 
-    def test_parse_request_response(self):
+    def test_parse_request_response(self) -> None:
         assert (
             LivyAsyncHook._parse_request_response(response={"id": BATCH_ID, "log": []}, parameter="id")
             == BATCH_ID
         )
 
     @pytest.mark.parametrize("conn_id", [100, 0])
-    def test_check_session_id_success(self, conn_id):
+    def test_check_session_id_success(self, conn_id) -> None:
         assert LivyAsyncHook._validate_session_id(conn_id) is None
 
     @pytest.mark.parametrize("conn_id", [None, "asd"])
-    def test_check_session_id_failure(self, conn_id):
+    def test_check_session_id_failure(self, conn_id) -> None:
         with pytest.raises(TypeError):
             LivyAsyncHook._validate_session_id(None)
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.apache.livy.hooks.livy.LivyAsyncHook.run_method")
-    async def test_get_batch_state_with_endpoint_prefix(self, mock_run_method):
+    async def test_get_batch_state_with_endpoint_prefix(self, mock_run_method) -> None:
         mock_run_method.return_value = {"status": "success", "response": {"state": BatchState.RUNNING}}
         hook = LivyAsyncHook(livy_conn_id=LIVY_CONN_ID, endpoint_prefix="/livy")
         state = await hook.get_batch_state(BATCH_ID)
@@ -909,7 +909,7 @@ class TestLivyAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.apache.livy.hooks.livy.LivyAsyncHook.run_method")
-    async def test_get_batch_state_with_extra_headers(self, mock_run_method):
+    async def test_get_batch_state_with_extra_headers(self, mock_run_method) -> None:
         headers = {"X-Requested-By": "user"}
         mock_run_method.return_value = {"status": "success", "response": {"state": BatchState.RUNNING}}
         hook = LivyAsyncHook(livy_conn_id=LIVY_CONN_ID, extra_headers=headers)
@@ -927,7 +927,7 @@ class TestLivyAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.apache.livy.hooks.livy.LivyAsyncHook.run_method")
-    async def test_get_batch_logs_with_endpoint_prefix(self, mock_run_method):
+    async def test_get_batch_logs_with_endpoint_prefix(self, mock_run_method) -> None:
         mock_run_method.return_value = {"status": "success", "response": {}}
         hook = LivyAsyncHook(livy_conn_id=LIVY_CONN_ID, endpoint_prefix="/livy")
         state = await hook.get_batch_logs(BATCH_ID, 0, 100)
@@ -942,7 +942,7 @@ class TestLivyAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.apache.livy.hooks.livy.LivyAsyncHook.run_method")
-    async def test_get_batch_logs_with_extra_headers(self, mock_run_method):
+    async def test_get_batch_logs_with_extra_headers(self, mock_run_method) -> None:
         headers = {"X-Requested-By": "user"}
         mock_run_method.return_value = {"status": "success", "response": {}}
         hook = LivyAsyncHook(livy_conn_id=LIVY_CONN_ID, extra_headers=headers)

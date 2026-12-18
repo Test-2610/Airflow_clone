@@ -33,7 +33,7 @@ NO_AUTH_PATHS = {
 }
 
 
-def test_no_auth_routes():
+def test_no_auth_routes() -> None:
     """
     Verify that only the routes with NO_AUTH_PATHS are excluded from the `authenticated_router`. This
     test ensures that a router is not added to the non-authenticated router by mistake.
@@ -45,7 +45,7 @@ def test_no_auth_routes():
     assert paths_in_public_router - paths_in_authenticated_router == NO_AUTH_PATHS
 
 
-def test_routes_with_responses():
+def test_routes_with_responses() -> None:
     """Verify that each route in `public_router` has appropriate responses configured."""
     for route in iter_api_routes(public_router.routes):
         if route.path in NO_AUTH_PATHS:
@@ -58,7 +58,7 @@ def test_routes_with_responses():
             assert 403 in route.responses, f"Route {route.path} is missing 403 response"
 
 
-def test_invalid_routes_return_404(test_client):
+def test_invalid_routes_return_404(test_client) -> None:
     """Invalid routes should return a 404."""
     response = test_client.get("/api/v2/nonexistent")
     assert response.status_code == 404
@@ -77,7 +77,7 @@ def test_invalid_routes_return_404(test_client):
         ("list_task_state_store", ["map_index", "limit", "offset", "include_reserved"]),
     ],
 )
-def test_released_query_parameters_keep_their_order(operation_id, released_order):
+def test_released_query_parameters_keep_their_order(operation_id, released_order) -> None:
     spec = get_openapi(title="Airflow", version="test", routes=public_router.routes)
     operation = next(
         operation

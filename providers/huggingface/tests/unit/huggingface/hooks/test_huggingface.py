@@ -78,7 +78,7 @@ def connection_env(monkeypatch):
     )
 
 
-def test_connection_resolution_uses_password_only(connection_env):
+def test_connection_resolution_uses_password_only(connection_env) -> None:
     hook = HuggingFaceHook("huggingface_test")
     assert hook.get_token() == "test-secret"
 
@@ -93,7 +93,7 @@ def test_connection_resolution_uses_password_only(connection_env):
     ],
 )
 @pytest.mark.asyncio
-async def test_async_metadata_calls_require_hub_with_async_session(invoke, mocker):
+async def test_async_metadata_calls_require_hub_with_async_session(invoke, mocker) -> None:
     mocker.patch("airflow.providers.huggingface.hooks.huggingface.get_async_session", None)
     hook = HuggingFaceHook(None)
 
@@ -113,7 +113,7 @@ async def test_async_metadata_calls_require_hub_with_async_session(invoke, mocke
     ],
 )
 @pytest.mark.asyncio
-async def test_async_metadata_rejects_invalid_repo_id(invoke, mocker):
+async def test_async_metadata_rejects_invalid_repo_id(invoke, mocker) -> None:
     session = mocker.patch(
         "airflow.providers.huggingface.hooks.huggingface._create_async_session", autospec=True
     )
@@ -123,7 +123,7 @@ async def test_async_metadata_rejects_invalid_repo_id(invoke, mocker):
     session.assert_not_called()
 
 
-def test_get_conn_caches_autospecced_hf_api(connection_env):
+def test_get_conn_caches_autospecced_hf_api(connection_env) -> None:
     with patch("airflow.providers.huggingface.hooks.huggingface.HfApi", autospec=True) as api:
         hook = HuggingFaceHook("huggingface_test")
         first = hook.get_conn()
@@ -131,7 +131,7 @@ def test_get_conn_caches_autospecced_hf_api(connection_env):
         api.assert_called_once_with(token="test-secret")
 
 
-def test_empty_named_connection_disables_ambient_token_fallback(monkeypatch):
+def test_empty_named_connection_disables_ambient_token_fallback(monkeypatch) -> None:
     monkeypatch.setenv("AIRFLOW_CONN_HUGGINGFACE_PUBLIC", '{"conn_type":"huggingface"}')
     monkeypatch.setenv("HF_TOKEN", "worker-write-token")
     with patch("airflow.providers.huggingface.hooks.huggingface.HfApi", autospec=True) as api:
@@ -174,7 +174,7 @@ async def test_aget_dataset_info_empty_named_connection_sends_no_authorization_h
     assert "authorization" not in requests[0].headers
 
 
-def test_connection_test_success_and_failure(connection_env):
+def test_connection_test_success_and_failure(connection_env) -> None:
     with patch("airflow.providers.huggingface.hooks.huggingface.HfApi", autospec=True) as api:
         hook = HuggingFaceHook("huggingface_test")
         assert hook.test_connection() == (True, "Connection successfully tested")
@@ -183,7 +183,7 @@ def test_connection_test_success_and_failure(connection_env):
         assert hook.test_connection() == (False, "invalid token")
 
 
-def test_no_connection_defers_to_huggingface_hub_fallback(monkeypatch):
+def test_no_connection_defers_to_huggingface_hub_fallback(monkeypatch) -> None:
     monkeypatch.setenv("HF_TOKEN", "ambient-token")
     with patch("airflow.providers.huggingface.hooks.huggingface.HfApi", autospec=True) as api:
         hook = HuggingFaceHook(None)
@@ -191,7 +191,7 @@ def test_no_connection_defers_to_huggingface_hub_fallback(monkeypatch):
         api.assert_called_once_with(token=None)
 
 
-def test_default_missing_connection_allows_sdk_fallback(monkeypatch):
+def test_default_missing_connection_allows_sdk_fallback(monkeypatch) -> None:
     monkeypatch.delenv("AIRFLOW_CONN_HUGGINGFACE_DEFAULT", raising=False)
     with patch.object(
         BaseHook, "get_connection", autospec=True, side_effect=AirflowNotFoundException("missing")
@@ -199,7 +199,7 @@ def test_default_missing_connection_allows_sdk_fallback(monkeypatch):
         assert HuggingFaceHook().get_token() is None
 
 
-def test_explicit_invalid_connection_fails(monkeypatch):
+def test_explicit_invalid_connection_fails(monkeypatch) -> None:
     with patch.object(
         BaseHook, "get_connection", autospec=True, side_effect=AirflowNotFoundException("missing")
     ):
@@ -207,7 +207,7 @@ def test_explicit_invalid_connection_fails(monkeypatch):
             HuggingFaceHook("explicit_bad_id").get_token()
 
 
-def test_load_dataset_passes_token_and_propagates_library_exception(connection_env):
+def test_load_dataset_passes_token_and_propagates_library_exception(connection_env) -> None:
     error = ValueError("invalid or gated dataset")
     with patch("datasets.load_dataset", autospec=True, side_effect=error) as load:
         hook = HuggingFaceHook("huggingface_test")
@@ -217,7 +217,7 @@ def test_load_dataset_passes_token_and_propagates_library_exception(connection_e
     load.assert_called_once_with("org/private-data", token="test-secret")
 
 
-def test_connection_extra_token_is_ignored(monkeypatch):
+def test_connection_extra_token_is_ignored(monkeypatch) -> None:
     monkeypatch.setenv(
         "AIRFLOW_CONN_HUGGINGFACE_EXTRA_TEST",
         '{"conn_type":"huggingface","extra":{"token":"ignored"}}',
@@ -225,7 +225,7 @@ def test_connection_extra_token_is_ignored(monkeypatch):
     assert HuggingFaceHook("huggingface_extra_test").get_token() is False
 
 
-def test_find_commit_by_marker_matches_unsuffixed_final_commit_and_rejects_parts():
+def test_find_commit_by_marker_matches_unsuffixed_final_commit_and_rejects_parts() -> None:
     marker = "airflow-artifact-sha256:abc:target:def"
     partial = git_commit_info("a" * 40, f"Publish [{marker}] (part 00001-of-00002)")
     final = git_commit_info("b" * 40, f"Publish [{marker}]")
@@ -244,7 +244,7 @@ def test_find_commit_by_marker_matches_unsuffixed_final_commit_and_rejects_parts
     )
 
 
-def test_find_commit_by_marker_does_not_reuse_historical_commit():
+def test_find_commit_by_marker_does_not_reuse_historical_commit() -> None:
     marker = "airflow-artifact-sha256:abc:target:def"
     old_commit = git_commit_info("a" * 40, f"Publish [{marker}]")
     latest_commit = git_commit_info("b" * 40, "Publish newer artifact")
@@ -256,7 +256,7 @@ def test_find_commit_by_marker_does_not_reuse_historical_commit():
     assert commit is None
 
 
-def test_find_commit_by_marker_scans_pull_request_refs_when_requested():
+def test_find_commit_by_marker_scans_pull_request_refs_when_requested() -> None:
     marker = "huggingface-stream-publish:target"
     final = git_commit_info("c" * 40, f"Stream [{marker}]")
     with patch("airflow.providers.huggingface.hooks.huggingface.HfApi", autospec=True) as api_type:
@@ -273,7 +273,7 @@ def test_find_commit_by_marker_scans_pull_request_refs_when_requested():
 
 
 @pytest.mark.asyncio
-async def test_aget_token_falls_back_to_ambient_for_default_connection(monkeypatch):
+async def test_aget_token_falls_back_to_ambient_for_default_connection(monkeypatch) -> None:
     monkeypatch.delenv("AIRFLOW_CONN_HUGGINGFACE_DEFAULT", raising=False)
     hook = HuggingFaceHook()
 
@@ -281,7 +281,7 @@ async def test_aget_token_falls_back_to_ambient_for_default_connection(monkeypat
 
 
 @pytest.mark.asyncio
-async def test_aget_token_raises_for_explicit_missing_connection():
+async def test_aget_token_raises_for_explicit_missing_connection() -> None:
     with patch.object(
         BaseHook, "get_connection", autospec=True, side_effect=AirflowNotFoundException("missing")
     ):

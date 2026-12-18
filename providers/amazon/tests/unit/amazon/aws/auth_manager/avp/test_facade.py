@@ -54,10 +54,10 @@ def facade():
 
 
 class TestAwsAuthManagerAmazonVerifiedPermissionsFacade:
-    def test_avp_client(self, facade):
+    def test_avp_client(self, facade) -> None:
         assert hasattr(facade, "avp_client")
 
-    def test_avp_policy_store_id(self, facade):
+    def test_avp_policy_store_id(self, facade) -> None:
         assert hasattr(facade, "avp_policy_store_id")
 
     @pytest.mark.parametrize(
@@ -187,7 +187,7 @@ class TestAwsAuthManagerAmazonVerifiedPermissionsFacade:
 
         assert result == expected
 
-    def test_is_authorized_unsuccessful(self, facade):
+    def test_is_authorized_unsuccessful(self, facade) -> None:
         avp_response = {"errors": ["Error"]}
         mock_is_authorized = Mock(return_value=avp_response)
         facade.avp_client.is_authorized = mock_is_authorized
@@ -215,7 +215,7 @@ class TestAwsAuthManagerAmazonVerifiedPermissionsFacade:
             ),
         ],
     )
-    def test_batch_is_authorized_successful(self, facade, user, avp_response, expected):
+    def test_batch_is_authorized_successful(self, facade, user, avp_response, expected) -> None:
         mock_batch_is_authorized = Mock(return_value=avp_response)
         facade.avp_client.batch_is_authorized = mock_batch_is_authorized
 
@@ -230,7 +230,7 @@ class TestAwsAuthManagerAmazonVerifiedPermissionsFacade:
         assert result == expected
 
     @pytest.mark.parametrize("entity_id", [None, ""])
-    def test_batch_is_authorized_defaults_empty_entity_id_to_wildcard(self, facade, entity_id):
+    def test_batch_is_authorized_defaults_empty_entity_id_to_wildcard(self, facade, entity_id) -> None:
         mock_batch_is_authorized = Mock(
             spec=facade.avp_client.batch_is_authorized,
             return_value={"results": [{"decision": "ALLOW"}]},
@@ -254,7 +254,7 @@ class TestAwsAuthManagerAmazonVerifiedPermissionsFacade:
             }
         ]
 
-    def test_batch_is_authorized_unsuccessful(self, facade):
+    def test_batch_is_authorized_unsuccessful(self, facade) -> None:
         avp_response = {"results": [{}, {"errors": []}, {"errors": [{"errorDescription": "Error"}]}]}
         mock_batch_is_authorized = Mock(return_value=avp_response)
         facade.avp_client.batch_is_authorized = mock_batch_is_authorized
@@ -270,7 +270,7 @@ class TestAwsAuthManagerAmazonVerifiedPermissionsFacade:
                 user=test_user,
             )
 
-    def test_get_batch_is_authorized_single_result_successful(self, facade):
+    def test_get_batch_is_authorized_single_result_successful(self, facade) -> None:
         single_result = {
             "request": {
                 "principal": {"entityType": "Airflow::User", "entityId": "test_user"},
@@ -301,7 +301,7 @@ class TestAwsAuthManagerAmazonVerifiedPermissionsFacade:
 
         assert result == single_result
 
-    def test_get_batch_is_authorized_single_result_unsuccessful(self, facade):
+    def test_get_batch_is_authorized_single_result_unsuccessful(self, facade) -> None:
         with pytest.raises(AirflowException, match="Could not find the authorization result."):
             facade.get_batch_is_authorized_single_result(
                 batch_is_authorized_results=[
@@ -329,7 +329,7 @@ class TestAwsAuthManagerAmazonVerifiedPermissionsFacade:
                 user=test_user,
             )
 
-    def test_is_policy_store_schema_up_to_date_when_schema_up_to_date(self, facade):
+    def test_is_policy_store_schema_up_to_date_when_schema_up_to_date(self, facade) -> None:
         from airflow.providers.amazon.aws.auth_manager import avp
 
         schema_path = Path(avp.__file__).parent / "schema.json"
@@ -340,7 +340,7 @@ class TestAwsAuthManagerAmazonVerifiedPermissionsFacade:
 
             assert facade.is_policy_store_schema_up_to_date()
 
-    def test_is_policy_store_schema_up_to_date_when_schema_is_modified(self, facade):
+    def test_is_policy_store_schema_up_to_date_when_schema_is_modified(self, facade) -> None:
         from airflow.providers.amazon.aws.auth_manager import avp
 
         schema_path = Path(avp.__file__).parent / "schema.json"

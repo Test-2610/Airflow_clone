@@ -24,7 +24,7 @@ from airflow_google_provider_resource_cleanup.handlers import logging
 
 
 @pytest.mark.anyio
-async def test_delete_log_sink_returns_false_for_protected_sink():
+async def test_delete_log_sink_returns_false_for_protected_sink() -> None:
     result = await logging._delete_log_sink(
         {
             "name": "//logging.googleapis.com/projects/test-project/sinks/_Default",
@@ -37,7 +37,7 @@ async def test_delete_log_sink_returns_false_for_protected_sink():
 
 
 @pytest.mark.anyio
-async def test_delete_log_sink_handles_missing_display_name():
+async def test_delete_log_sink_handles_missing_display_name() -> None:
     with patch.object(logging, "run_command_async", AsyncMock()) as mock_run_command:
         result = await logging._delete_log_sink(
             {"name": "//logging.googleapis.com/projects/test-project/sinks/test-sink"},

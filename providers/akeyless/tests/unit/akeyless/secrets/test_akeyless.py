@@ -43,7 +43,7 @@ def _backend(**overrides):
 
 class TestAkeylessBackend:
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_get_connection_uri(self, mock_sdk):
+    def test_get_connection_uri(self, mock_sdk) -> None:
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
         api.get_secret_value.return_value = {
@@ -56,7 +56,7 @@ class TestAkeylessBackend:
         assert conn.login == "user"
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_get_connection_json_uri(self, mock_sdk):
+    def test_get_connection_json_uri(self, mock_sdk) -> None:
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
         api.get_secret_value.return_value = {
@@ -69,7 +69,7 @@ class TestAkeylessBackend:
         assert conn.login == "user"
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_get_connection_json_kwargs(self, mock_sdk):
+    def test_get_connection_json_kwargs(self, mock_sdk) -> None:
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
         api.get_secret_value.return_value = {
@@ -90,7 +90,7 @@ class TestAkeylessBackend:
         assert conn.login == "admin"
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_get_connection_not_found(self, mock_sdk):
+    def test_get_connection_not_found(self, mock_sdk) -> None:
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
         mock_sdk.ApiException = Exception
@@ -99,13 +99,13 @@ class TestAkeylessBackend:
         conn = backend.get_connection("nonexistent")
         assert conn is None
 
-    def test_get_connection_disabled(self):
+    def test_get_connection_disabled(self) -> None:
         backend = _backend(connections_path=None)
         conn = backend.get_connection("anything")
         assert conn is None
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_get_variable_plain(self, mock_sdk):
+    def test_get_variable_plain(self, mock_sdk) -> None:
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
         api.get_secret_value.return_value = {"/airflow/variables/my_var": "plain-value"}
@@ -114,7 +114,7 @@ class TestAkeylessBackend:
         assert val == "plain-value"
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_get_variable_json_value_key(self, mock_sdk):
+    def test_get_variable_json_value_key(self, mock_sdk) -> None:
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
         api.get_secret_value.return_value = {
@@ -125,7 +125,7 @@ class TestAkeylessBackend:
         assert val == "json-wrapped"
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_get_variable_not_found(self, mock_sdk):
+    def test_get_variable_not_found(self, mock_sdk) -> None:
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
         mock_sdk.ApiException = Exception
@@ -134,13 +134,13 @@ class TestAkeylessBackend:
         val = backend.get_variable("missing")
         assert val is None
 
-    def test_get_variable_disabled(self):
+    def test_get_variable_disabled(self) -> None:
         backend = _backend(variables_path=None)
         val = backend.get_variable("anything")
         assert val is None
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_get_config_plain(self, mock_sdk):
+    def test_get_config_plain(self, mock_sdk) -> None:
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
         api.get_secret_value.return_value = {"/airflow/config/smtp_host": "config-val"}
@@ -149,7 +149,7 @@ class TestAkeylessBackend:
         assert val == "config-val"
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_get_config_json_value_key(self, mock_sdk):
+    def test_get_config_json_value_key(self, mock_sdk) -> None:
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
         api.get_secret_value.return_value = {
@@ -160,7 +160,7 @@ class TestAkeylessBackend:
         assert val == "wrapped-config"
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_get_config_not_found(self, mock_sdk):
+    def test_get_config_not_found(self, mock_sdk) -> None:
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
         mock_sdk.ApiException = Exception
@@ -169,13 +169,13 @@ class TestAkeylessBackend:
         val = backend.get_config("missing")
         assert val is None
 
-    def test_get_config_disabled(self):
+    def test_get_config_disabled(self) -> None:
         backend = _backend(config_path=None)
         val = backend.get_config("anything")
         assert val is None
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_custom_separator(self, mock_sdk):
+    def test_custom_separator(self, mock_sdk) -> None:
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
         api.get_secret_value.return_value = {"/vars-key": "val"}
@@ -183,12 +183,12 @@ class TestAkeylessBackend:
         val = backend.get_variable("key")
         assert val == "val"
 
-    def test_unsupported_access_type_raises(self):
+    def test_unsupported_access_type_raises(self) -> None:
         with pytest.raises(ValueError, match="Unsupported access_type"):
             _backend(access_type="ldap")
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_token_caching(self, mock_sdk):
+    def test_token_caching(self, mock_sdk) -> None:
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="cached-token")
         api.get_secret_value.return_value = {"/airflow/variables/a": "v1"}
@@ -202,7 +202,7 @@ class TestAkeylessBackend:
     # ------------------------------------------------------------------
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_get_variable_team_scoped(self, mock_sdk):
+    def test_get_variable_team_scoped(self, mock_sdk) -> None:
         """When multi_team is enabled, look up under {base}/{team}/{key}."""
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
@@ -213,7 +213,7 @@ class TestAkeylessBackend:
         assert val == "team-val"
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_get_variable_team_fallback_to_global(self, mock_sdk):
+    def test_get_variable_team_fallback_to_global(self, mock_sdk) -> None:
         """Team lookup misses, falls back to {base}/{key}."""
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
@@ -228,7 +228,7 @@ class TestAkeylessBackend:
         assert val == "global-val"
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_get_variable_team_fallback_to_global_path(self, mock_sdk):
+    def test_get_variable_team_fallback_to_global_path(self, mock_sdk) -> None:
         """Team lookup misses, falls back to {base}/{global_path}/{key}."""
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
@@ -243,7 +243,7 @@ class TestAkeylessBackend:
         assert val == "shared-val"
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_get_variable_no_team_separation(self, mock_sdk):
+    def test_get_variable_no_team_separation(self, mock_sdk) -> None:
         """use_team_secrets_path=False skips team prefix even with team_name."""
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
@@ -254,7 +254,7 @@ class TestAkeylessBackend:
         assert val == "plain"
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_get_connection_team_scoped(self, mock_sdk):
+    def test_get_connection_team_scoped(self, mock_sdk) -> None:
         """Team-scoped connection lookup."""
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
@@ -268,7 +268,7 @@ class TestAkeylessBackend:
         assert conn.host == "dbhost"
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_get_variable_no_team_when_multi_team_off(self, mock_sdk):
+    def test_get_variable_no_team_when_multi_team_off(self, mock_sdk) -> None:
         """Without multi_team config, team_name is ignored."""
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
@@ -283,7 +283,7 @@ class TestAkeylessBackend:
     # ------------------------------------------------------------------
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_aws_iam_auth(self, mock_sdk):
+    def test_aws_iam_auth(self, mock_sdk) -> None:
         """aws_iam auth generates a cloud ID and authenticates."""
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="aws-token")
@@ -302,7 +302,7 @@ class TestAkeylessBackend:
         )
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_gcp_auth(self, mock_sdk):
+    def test_gcp_auth(self, mock_sdk) -> None:
         """gcp auth generates a GCP cloud ID and authenticates."""
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="gcp-token")
@@ -318,7 +318,7 @@ class TestAkeylessBackend:
         )
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_azure_ad_auth(self, mock_sdk):
+    def test_azure_ad_auth(self, mock_sdk) -> None:
         """azure_ad auth generates an Azure cloud ID and authenticates."""
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="azure-token")
@@ -334,7 +334,7 @@ class TestAkeylessBackend:
         )
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_aws_iam_cloud_id_integration(self, mock_sdk):
+    def test_aws_iam_cloud_id_integration(self, mock_sdk) -> None:
         """aws_iam calls CloudId.generate() to produce the cloud identity."""
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
@@ -351,7 +351,7 @@ class TestAkeylessBackend:
         mock_cid_instance.generate.assert_called_once()
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_gcp_cloud_id_passes_audience(self, mock_sdk):
+    def test_gcp_cloud_id_passes_audience(self, mock_sdk) -> None:
         """gcp auth passes gcp_audience to CloudId.generateGcp()."""
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
@@ -368,7 +368,7 @@ class TestAkeylessBackend:
         mock_cid_instance.generateGcp.assert_called_once_with("my-aud")
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_azure_cloud_id_passes_object_id(self, mock_sdk):
+    def test_azure_cloud_id_passes_object_id(self, mock_sdk) -> None:
         """azure_ad auth passes azure_object_id to CloudId.generateAzure()."""
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
@@ -384,7 +384,7 @@ class TestAkeylessBackend:
 
         mock_cid_instance.generateAzure.assert_called_once_with("obj-456")
 
-    def test_cloud_auth_missing_package_raises(self):
+    def test_cloud_auth_missing_package_raises(self) -> None:
         """Cloud auth raises ImportError when akeyless_cloud_id is not installed."""
         import sys
 
@@ -398,7 +398,7 @@ class TestAkeylessBackend:
     # ------------------------------------------------------------------
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_get_variable_cannot_reach_another_teams_namespace(self, mock_sdk):
+    def test_get_variable_cannot_reach_another_teams_namespace(self, mock_sdk) -> None:
         """A key containing the separator must not resolve another team's secret.
 
         The team-scoped lookup misses and the team-agnostic fallback resolves
@@ -420,7 +420,7 @@ class TestAkeylessBackend:
         api.get_secret_value.assert_not_called()
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_get_connection_cannot_reach_another_teams_namespace(self, mock_sdk):
+    def test_get_connection_cannot_reach_another_teams_namespace(self, mock_sdk) -> None:
         """The same escape is refused for connections."""
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
@@ -435,7 +435,7 @@ class TestAkeylessBackend:
         api.get_secret_value.assert_not_called()
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_nested_config_ids_still_resolve_in_multi_team_mode(self, mock_sdk):
+    def test_nested_config_ids_still_resolve_in_multi_team_mode(self, mock_sdk) -> None:
         """Config lookups are global and must keep working with subfolder layouts.
 
         ``get_config`` takes no ``team_name`` and Airflow does not do team-scoped config
@@ -453,7 +453,7 @@ class TestAkeylessBackend:
         assert val == "postgres://x"
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_nested_keys_still_resolve_when_team_paths_are_disabled(self, mock_sdk):
+    def test_nested_keys_still_resolve_when_team_paths_are_disabled(self, mock_sdk) -> None:
         """``use_team_secrets_path=False`` builds no team path, so nothing is refused.
 
         A deployment can run multi-team for other features while keeping Akeyless as a
@@ -470,7 +470,7 @@ class TestAkeylessBackend:
         assert val == "nested-val"
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_a_caller_with_no_team_cannot_reach_a_teams_namespace(self, mock_sdk):
+    def test_a_caller_with_no_team_cannot_reach_a_teams_namespace(self, mock_sdk) -> None:
         """With no team_name and no global path, ``{base}/{key}`` is where team paths are built.
 
         The backend is wired so that team alpha's secret *would* come back, so the assertion
@@ -491,7 +491,7 @@ class TestAkeylessBackend:
         api.get_secret_value.assert_not_called()
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_nested_keys_still_resolve_for_a_caller_with_no_team_under_a_global_path(self, mock_sdk):
+    def test_nested_keys_still_resolve_for_a_caller_with_no_team_under_a_global_path(self, mock_sdk) -> None:
         """A global path is a namespace of its own, so nested keys keep working under it."""
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
@@ -504,7 +504,7 @@ class TestAkeylessBackend:
         assert val == "nested-val"
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_a_team_scoped_key_without_the_separator_still_resolves(self, mock_sdk):
+    def test_a_team_scoped_key_without_the_separator_still_resolves(self, mock_sdk) -> None:
         """The guard must not break ordinary team-scoped lookups."""
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
@@ -517,7 +517,7 @@ class TestAkeylessBackend:
         assert val == "team-val"
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_nested_keys_still_work_outside_multi_team_mode(self, mock_sdk):
+    def test_nested_keys_still_work_outside_multi_team_mode(self, mock_sdk) -> None:
         """Without team namespaces a separator in a key is an ordinary nested path."""
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
@@ -530,7 +530,7 @@ class TestAkeylessBackend:
         assert val == "nested-val"
 
     @patch(f"{BACKEND_MODULE}.akeyless")
-    def test_multi_team_disabled_is_read_as_a_boolean(self, mock_sdk):
+    def test_multi_team_disabled_is_read_as_a_boolean(self, mock_sdk) -> None:
         """``multi_team = False`` must not select the multi-team code paths.
 
         The option was previously read with ``conf.get``, which yields the string

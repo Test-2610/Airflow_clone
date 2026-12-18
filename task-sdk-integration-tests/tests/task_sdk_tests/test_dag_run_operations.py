@@ -36,7 +36,7 @@ from airflow.sdk.execution_time.comms import DRCount, PreviousDagRunResult
 from task_sdk_tests import console
 
 
-def test_dag_run_get_state(sdk_client, dag_info):
+def test_dag_run_get_state(sdk_client, dag_info) -> None:
     """
     Test getting state for DAG run.
 
@@ -61,7 +61,7 @@ def test_dag_run_get_state(sdk_client, dag_info):
     console.print("[green]✅ DAG run get state test passed!")
 
 
-def test_dag_run_get_count(sdk_client, dag_info):
+def test_dag_run_get_count(sdk_client, dag_info) -> None:
     """
     Test getting count of DAG run.
 
@@ -86,7 +86,7 @@ def test_dag_run_get_count(sdk_client, dag_info):
     console.print("[green]✅ DAG run get count test passed!")
 
 
-def test_dag_run_get_state_not_found(sdk_client, dag_info):
+def test_dag_run_get_state_not_found(sdk_client, dag_info) -> None:
     """
     Test getting state for non-existent DAG run.
 
@@ -111,7 +111,7 @@ def test_dag_run_get_state_not_found(sdk_client, dag_info):
     console.print("[green]✅ DAG run get state (not found) test passed!")
 
 
-def test_dag_run_get_count_not_found(sdk_client, dag_info):
+def test_dag_run_get_count_not_found(sdk_client, dag_info) -> None:
     """
     Test getting count of non-existent DAG run.
 
@@ -134,7 +134,7 @@ def test_dag_run_get_count_not_found(sdk_client, dag_info):
     console.print("[green]✅ Non-existent DAG run get count test passed!")
 
 
-def test_dag_run_get_previous(sdk_client, dag_info):
+def test_dag_run_get_previous(sdk_client, dag_info) -> None:
     """
     Test getting previous DAG run before a logical date.
 
@@ -158,7 +158,7 @@ def test_dag_run_get_previous(sdk_client, dag_info):
     console.print("[green]✅ Previous DAG run get test passed!")
 
 
-def test_dag_run_get_previous_not_found(sdk_client):
+def test_dag_run_get_previous_not_found(sdk_client) -> None:
     """
     Test getting previous DAG run for non-existent DAG.
 

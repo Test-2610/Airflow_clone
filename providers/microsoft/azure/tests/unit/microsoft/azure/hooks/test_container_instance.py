@@ -80,12 +80,12 @@ class TestAzureContainerInstanceHook:
 
     @patch("azure.mgmt.containerinstance.models.ContainerGroup")
     @patch("azure.mgmt.containerinstance.operations.ContainerGroupsOperations.begin_create_or_update")
-    def test_create_or_update(self, create_or_update_mock, container_group_mock):
+    def test_create_or_update(self, create_or_update_mock, container_group_mock) -> None:
         self.hook.create_or_update("resource_group", "aci-test", container_group_mock)
         create_or_update_mock.assert_called_once_with("resource_group", "aci-test", container_group_mock)
 
     @patch("azure.mgmt.containerinstance.operations.ContainerGroupsOperations.get")
-    def test_get_state(self, get_state_mock):
+    def test_get_state(self, get_state_mock) -> None:
         self.hook.get_state("resource_group", "aci-test")
         get_state_mock.assert_called_once_with("resource_group", "aci-test")
 
@@ -97,7 +97,7 @@ class TestAzureContainerInstanceHook:
         ],
     )
     @patch("azure.mgmt.containerinstance.operations.ContainersOperations.list_logs")
-    def test_get_logs(self, list_logs_mock, content, expected):
+    def test_get_logs(self, list_logs_mock, content, expected) -> None:
         logs = Logs(content=content)
         list_logs_mock.return_value = logs
 
@@ -106,40 +106,40 @@ class TestAzureContainerInstanceHook:
         assert result == expected
 
     @patch("azure.mgmt.containerinstance.operations.ContainerGroupsOperations.begin_delete")
-    def test_delete(self, delete_mock):
+    def test_delete(self, delete_mock) -> None:
         self.hook.delete("resource_group", "aci-test")
         delete_mock.assert_called_once_with("resource_group", "aci-test")
 
     @patch("azure.mgmt.containerinstance.operations.ContainerGroupsOperations.get")
-    def test_exists_with_existing(self, get_mock):
+    def test_exists_with_existing(self, get_mock) -> None:
         get_mock.return_value = MagicMock()
 
         assert self.hook.exists("test", "test1")
         get_mock.assert_called_once_with("test", "test1")
 
     @patch("azure.mgmt.containerinstance.operations.ContainerGroupsOperations.get")
-    def test_exists_with_not_existing(self, get_mock):
+    def test_exists_with_not_existing(self, get_mock) -> None:
         get_mock.side_effect = ResourceNotFoundError("not found")
 
         assert not self.hook.exists("test", "not found")
         get_mock.assert_called_once_with("test", "not found")
 
     @patch("azure.mgmt.containerinstance.operations.ContainerGroupsOperations.get")
-    def test_exists_unexpected_exception(self, get_mock):
+    def test_exists_unexpected_exception(self, get_mock) -> None:
         get_mock.side_effect = RuntimeError("Unexpected Exception")
 
         with pytest.raises(RuntimeError):
             self.hook.exists("test", "test")
 
     @patch("azure.mgmt.containerinstance.operations.ContainerGroupsOperations.list")
-    def test_connection_success(self, mock_container_groups_list):
+    def test_connection_success(self, mock_container_groups_list) -> None:
         mock_container_groups_list.return_value = iter([])
         status, msg = self.hook.test_connection()
         assert status is True
         assert msg == "Successfully connected to Azure Container Instance."
 
     @patch("azure.mgmt.containerinstance.operations.ContainerGroupsOperations.list")
-    def test_connection_failure(self, mock_container_groups_list):
+    def test_connection_failure(self, mock_container_groups_list) -> None:
         mock_container_groups_list.side_effect = Exception("Authentication failed.")
         status, msg = self.hook.test_connection()
         assert status is False

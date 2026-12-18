@@ -36,10 +36,10 @@ def _poller(*, end_time=1_000_000.0, cancel_on_timeout=True) -> BatchPoller:
 
 
 class TestOnState:
-    def test_in_progress_inside_the_deadline_continues(self):
+    def test_in_progress_inside_the_deadline_continues(self) -> None:
         assert _poller().on_state(IN_PROGRESS, now=1.0).event is None
 
-    def test_terminal_state_is_an_event_regardless_of_the_deadline(self):
+    def test_terminal_state_is_an_event_regardless_of_the_deadline(self) -> None:
         state = BatchState(status="completed", counts={"succeeded": 3}, error_message=None)
         outcome = _poller().on_state(state, now=2_000_000.0)
         assert outcome.event == terminal_event("batch_1", state)
@@ -55,12 +55,12 @@ class TestOnState:
 
 
 class TestOnError:
-    def test_fewer_than_max_failures_inside_the_deadline_continue(self):
+    def test_fewer_than_max_failures_inside_the_deadline_continue(self) -> None:
         poller = _poller()
         for _ in range(MAX_CONSECUTIVE_POLL_FAILURES - 1):
             assert poller.on_error(RuntimeError("blip"), now=1.0).event is None
 
-    def test_max_failures_inside_the_deadline_give_up_with_error_and_no_cancel(self):
+    def test_max_failures_inside_the_deadline_give_up_with_error_and_no_cancel(self) -> None:
         poller = _poller()
         outcome = None
         for _ in range(MAX_CONSECUTIVE_POLL_FAILURES):
@@ -71,21 +71,21 @@ class TestOnError:
         assert "Connection reset" in outcome.event["message"]
         assert "re-attaches" in outcome.event["message"]
 
-    def test_a_healthy_state_resets_the_counter(self):
+    def test_a_healthy_state_resets_the_counter(self) -> None:
         poller = _poller()
         for _ in range(MAX_CONSECUTIVE_POLL_FAILURES - 1):
             poller.on_error(RuntimeError("blip"), now=1.0)
         poller.on_state(IN_PROGRESS, now=1.0)
         assert poller.consecutive_failures == 0
 
-    def test_a_failure_past_the_deadline_is_a_timeout_immediately(self):
+    def test_a_failure_past_the_deadline_is_a_timeout_immediately(self) -> None:
         outcome = _poller().on_error(RuntimeError("blip"), now=1_000_001.0)
         assert outcome.event["status"] == "timeout"
         assert outcome.cancel is True
 
 
 class TestPermanentPollError:
-    def test_a_state_that_cannot_be_read_ends_the_poll_at_once_with_its_cause(self):
+    def test_a_state_that_cannot_be_read_ends_the_poll_at_once_with_its_cause(self) -> None:
         poller = _poller()
 
         outcome = poller.on_error(LLMBatchStateReadError("deferred by an earlier version"), now=1.0)
@@ -96,7 +96,7 @@ class TestPermanentPollError:
 
 
 class TestFinishTimeout:
-    def test_message_names_budget_deadline_and_that_the_batch_was_cancelled(self):
+    def test_message_names_budget_deadline_and_that_the_batch_was_cancelled(self) -> None:
         event = _poller().finish_timeout(cancelled=True)
         assert event["status"] == "timeout"
         assert "timeout=600s" in event["message"]
@@ -107,16 +107,16 @@ class TestFinishTimeout:
             "attempt after that submits a new batch." in event["message"]
         )
 
-    def test_message_reports_a_failed_cancel(self):
+    def test_message_reports_a_failed_cancel(self) -> None:
         event = _poller().finish_timeout(cancelled=False, cancel_error="boom")
         assert "Cancelling the batch failed (boom)" in event["message"]
         assert "may still be running and billing" in event["message"]
 
-    def test_message_says_the_batch_was_left_running_when_not_cancelling(self):
+    def test_message_says_the_batch_was_left_running_when_not_cancelling(self) -> None:
         event = _poller(cancel_on_timeout=False).finish_timeout(cancelled=False)
         assert "left running (cancel_on_timeout=False)" in event["message"]
 
-    def test_message_includes_the_last_poll_error_when_polling_was_failing(self):
+    def test_message_includes_the_last_poll_error_when_polling_was_failing(self) -> None:
         poller = _poller()
         poller.on_error(RuntimeError("Connection reset"), now=1_000_001.0)
         event = poller.finish_timeout(cancelled=True)
@@ -124,7 +124,7 @@ class TestFinishTimeout:
 
 
 class TestTerminalEvent:
-    def test_maps_status_and_copies_counts(self):
+    def test_maps_status_and_copies_counts(self) -> None:
         state = BatchState(status="expired", counts={"succeeded": 1, "expired": 2}, error_message=None)
         event = terminal_event("batch_1", state)
         assert event == {
@@ -135,6 +135,6 @@ class TestTerminalEvent:
         }
         assert event["counts"] is not state.counts
 
-    def test_prefers_the_providers_error_message(self):
+    def test_prefers_the_providers_error_message(self) -> None:
         state = BatchState(status="failed", counts=None, error_message="token_limit_exceeded: too many")
         assert terminal_event("batch_1", state)["message"] == "token_limit_exceeded: too many"

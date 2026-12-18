@@ -38,7 +38,7 @@ class TestPrestoToMySqlTransfer:
 
     @patch("airflow.providers.mysql.transfers.presto_to_mysql.MySqlHook")
     @patch("airflow.providers.mysql.transfers.presto_to_mysql.PrestoHook")
-    def test_execute(self, mock_presto_hook, mock_mysql_hook):
+    def test_execute(self, mock_presto_hook, mock_mysql_hook) -> None:
         PrestoToMySqlOperator(**self.kwargs).execute(context={})
 
         mock_presto_hook.return_value.get_records.assert_called_once_with(self.kwargs["sql"])
@@ -48,7 +48,7 @@ class TestPrestoToMySqlTransfer:
 
     @patch("airflow.providers.mysql.transfers.presto_to_mysql.MySqlHook")
     @patch("airflow.providers.mysql.transfers.presto_to_mysql.PrestoHook")
-    def test_execute_with_mysql_preoperator(self, mock_presto_hook, mock_mysql_hook):
+    def test_execute_with_mysql_preoperator(self, mock_presto_hook, mock_mysql_hook) -> None:
         self.kwargs.update(dict(mysql_preoperator="mysql_preoperator"))
 
         PrestoToMySqlOperator(**self.kwargs).execute(context={})

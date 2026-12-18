@@ -67,7 +67,7 @@ def listener():
 
 
 @patch("airflow.providers.informatica.lineage.validation.resolve_uri_to_object_id")
-def test_running_then_success_creates_link_str(mock_resolve, listener):
+def test_running_then_success_creates_link_str(mock_resolve, listener) -> None:
     """String URIs: running resolves, success creates links."""
     mock_resolve.side_effect = lambda hook, uri: uri
     listener.hook.create_lineage_link.return_value = {"metadata": {}}
@@ -84,7 +84,7 @@ def test_running_then_success_creates_link_str(mock_resolve, listener):
 
 
 @patch("airflow.providers.informatica.lineage.validation.resolve_uri_to_object_id")
-def test_running_then_success_creates_link_dict(mock_resolve, listener):
+def test_running_then_success_creates_link_dict(mock_resolve, listener) -> None:
     """dict(dataset_uri=…) inlets/outlets: running resolves, success creates links."""
     mock_resolve.side_effect = lambda hook, uri: uri
     listener.hook.create_lineage_link.return_value = {"metadata": {}}
@@ -100,7 +100,7 @@ def test_running_then_success_creates_link_dict(mock_resolve, listener):
 
 
 @patch("airflow.providers.informatica.lineage.validation.resolve_uri_to_object_id")
-def test_running_logs_warning_when_uri_not_found(mock_resolve, listener):
+def test_running_logs_warning_when_uri_not_found(mock_resolve, listener) -> None:
     """If any URI cannot be resolved, running hook logs a warning and does NOT raise."""
     mock_resolve.side_effect = InformaticaLineageResolutionError("not found")
     task = DummyTask(inlets=["in1"], outlets=["out1"])
@@ -116,7 +116,7 @@ def test_running_logs_warning_when_uri_not_found(mock_resolve, listener):
     listener.hook.create_lineage_link.assert_not_called()
 
 
-def test_running_logs_warning_on_invalid_inlet_type(listener):
+def test_running_logs_warning_on_invalid_inlet_type(listener) -> None:
     """Non-string, non-dict inlet logs a warning; listener does NOT raise."""
     task = DummyTask(inlets=[123], outlets=["out1"])
     ti = DummyTaskInstance(task)
@@ -129,7 +129,7 @@ def test_running_logs_warning_on_invalid_inlet_type(listener):
     listener.hook.create_lineage_link.assert_not_called()
 
 
-def test_success_without_prior_running_is_noop(listener):
+def test_success_without_prior_running_is_noop(listener) -> None:
     """If running hook was never called (no cache entry), success is a no-op."""
     task = DummyTask(inlets=["in1"], outlets=["out1"])
     ti = DummyTaskInstance(task)
@@ -138,7 +138,7 @@ def test_success_without_prior_running_is_noop(listener):
     listener.hook.create_lineage_link.assert_not_called()
 
 
-def test_failed_clears_cache(listener):
+def test_failed_clears_cache(listener) -> None:
     """on_task_instance_failed removes the cache entry to avoid stale state."""
     task = DummyTask(inlets=["in1"], outlets=["out1"])
     ti = DummyTaskInstance(task)
@@ -151,7 +151,7 @@ def test_failed_clears_cache(listener):
     listener.hook.create_lineage_link.assert_not_called()
 
 
-def test_manual_uri_resolution_uses_get_object_directly(listener):
+def test_manual_uri_resolution_uses_get_object_directly(listener) -> None:
     """Manual lineage URIs should be validated via get_object, not find_object_id."""
     listener.hook.get_object.return_value = {"id": "TEST_PSTGRS://mydb/public/customers"}
 
@@ -161,7 +161,7 @@ def test_manual_uri_resolution_uses_get_object_directly(listener):
     listener.hook.get_object.assert_called_once_with("TEST_PSTGRS://mydb/public/customers")
 
 
-def test_manual_uri_resolution_raises_when_get_object_returns_no_id(listener):
+def test_manual_uri_resolution_raises_when_get_object_returns_no_id(listener) -> None:
     """Manual lineage URI resolution fails when get_object returns no object id."""
     listener.hook.get_object.return_value = {"name": "customers"}
 
@@ -170,7 +170,7 @@ def test_manual_uri_resolution_raises_when_get_object_returns_no_id(listener):
 
 
 @patch("airflow.providers.informatica.lineage.validation.resolve_uri_to_object_id")
-def test_link_creation_error_is_logged_not_raised(mock_resolve, listener):
+def test_link_creation_error_is_logged_not_raised(mock_resolve, listener) -> None:
     """Errors during link creation are logged but do not propagate."""
     mock_resolve.side_effect = lambda hook, uri: uri
     listener.hook.create_lineage_link.side_effect = InformaticaEDCError("network fail")
@@ -185,7 +185,7 @@ def test_link_creation_error_is_logged_not_raised(mock_resolve, listener):
 
 
 @patch("airflow.providers.informatica.lineage.validation.resolve_uri_to_object_id")
-def test_cache_consumed_exactly_once(mock_resolve, listener):
+def test_cache_consumed_exactly_once(mock_resolve, listener) -> None:
     """Cache entry is popped by success; a second success call is a no-op."""
     mock_resolve.side_effect = lambda hook, uri: uri
     listener.hook.create_lineage_link.return_value = {}
@@ -201,7 +201,7 @@ def test_cache_consumed_exactly_once(mock_resolve, listener):
 
 
 @patch("airflow.providers.informatica.lineage.validation.resolve_uri_to_object_id")
-def test_cache_key_includes_dag_id_and_try_number(mock_resolve, listener):
+def test_cache_key_includes_dag_id_and_try_number(mock_resolve, listener) -> None:
     """Cache key should keep entries distinct across DAGs and retries."""
     mock_resolve.side_effect = lambda hook, uri: uri
     listener.hook.create_lineage_link.return_value = {}
@@ -330,7 +330,7 @@ def test_manual_inlets_take_priority_over_auto_lineage(
 
 
 @patch("airflow.providers.informatica.lineage.validation.is_operator_disabled", return_value=True)
-def test_disabled_operator_skips_all_lineage(mock_op_disabled, auto_listener):
+def test_disabled_operator_skips_all_lineage(mock_op_disabled, auto_listener) -> None:
     task = DummyTask(inlets=["edc://in"], outlets=["edc://out"])
     ti = DummyTaskInstance(task)
 
@@ -441,7 +441,7 @@ def test_auto_lineage_logs_warning_when_edc_error(
 # ---------------------------------------------------------------------------
 
 
-def test_running_reuses_pre_execute_cache(listener):
+def test_running_reuses_pre_execute_cache(listener) -> None:
     """If validate_informatica_lineage cached a result, running hook reuses it."""
     task = DummyTask(inlets=["in1"], outlets=["out1"])
     ti = DummyTaskInstance(task, task_id="t1", run_id="r1", try_number=1)
@@ -456,7 +456,7 @@ def test_running_reuses_pre_execute_cache(listener):
     assert pop_pre_execute_result(key) is None  # consumed by running hook
 
 
-def test_failed_clears_orphaned_pre_execute_cache(listener):
+def test_failed_clears_orphaned_pre_execute_cache(listener) -> None:
     """on_task_instance_failed does not leave stale pre_execute cache entries."""
     task = DummyTask(inlets=["in1"], outlets=["out1"])
     ti = DummyTaskInstance(task, task_id="t1", run_id="r1", try_number=1)

@@ -60,7 +60,7 @@ class TestSqlDecorator:
 
         return ti, return_val
 
-    def test_sql_decorator_init(self):
+    def test_sql_decorator_init(self) -> None:
         """Test the initialization of the @task.sql decorator."""
         with self.dag_maker:
 

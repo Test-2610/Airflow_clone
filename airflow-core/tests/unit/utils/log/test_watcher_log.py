@@ -191,7 +191,7 @@ class TestWatcherLogFile(WatcherLogFileHelpers):
         )
 
     @pytest.mark.parametrize("max_bytes", [0, 400])
-    def test_file_is_appended_to_when_reopened(self, tmp_path, max_bytes):
+    def test_file_is_appended_to_when_reopened(self, tmp_path, max_bytes) -> None:
         with conf_vars({("logging", "base_log_folder"): str(tmp_path)}):
             for run in range(2):
                 factory = self._factory(max_bytes)
@@ -221,7 +221,7 @@ class TestWatcherLogFile(WatcherLogFileHelpers):
         lines = (tmp_path / get_trigger_log_relative_path(1, 5)).read_text().splitlines()
         assert [json.loads(line)["n"] for line in lines] == [1, 2]
 
-    def test_a_line_looks_at_its_file_once(self, tmp_path, mocker):
+    def test_a_line_looks_at_its_file_once(self, tmp_path, mocker) -> None:
         # For every watcher line, on the supervisor's main loop.
         with conf_vars({("logging", "base_log_folder"): str(tmp_path)}):
             factory = self._factory()
@@ -233,7 +233,7 @@ class TestWatcherLogFile(WatcherLogFileHelpers):
 
         assert fstat.call_count == 3
 
-    def test_a_line_a_full_disk_cut_is_removed_before_the_next_line(self, tmp_path):
+    def test_a_line_a_full_disk_cut_is_removed_before_the_next_line(self, tmp_path) -> None:
         # The file is reopened by the next line, which must not be glued to the cut one.
         path = tmp_path / "trigger.log"
         logger = CappedBytesLogger(path, max_bytes=0)
@@ -255,7 +255,7 @@ class TestWatcherLogFile(WatcherLogFileHelpers):
 
     @pytest.mark.parametrize("max_bytes", [0, 80], ids=["no-cap", "rotates"])
     @pytest.mark.parametrize("closed", [True, False], ids=["closed", "open"])
-    def test_a_removed_directory_is_recreated_by_the_next_line(self, tmp_path, max_bytes, closed):
+    def test_a_removed_directory_is_recreated_by_the_next_line(self, tmp_path, max_bytes, closed) -> None:
         # Open: on a shared log folder, another triggerer's orphan scan can remove a running one's files.
         with conf_vars({("logging", "base_log_folder"): str(tmp_path)}):
             factory = self._factory(max_bytes)
@@ -275,7 +275,7 @@ class TestWatcherLogFile(WatcherLogFileHelpers):
         lines = [line for f in files if f.exists() for line in f.read_text().splitlines()]
         assert [json.loads(line)["n"] for line in lines] == [2, 3]
 
-    def test_local_disk_is_capped_with_one_rotated_file_in_its_own_directory(self, tmp_path):
+    def test_local_disk_is_capped_with_one_rotated_file_in_its_own_directory(self, tmp_path) -> None:
         with conf_vars({("logging", "base_log_folder"): str(tmp_path)}):
             factory = self._factory(1000)
             logger = factory(self._processors())
@@ -406,7 +406,7 @@ class TestWatcherLogFile(WatcherLogFileHelpers):
             ("opensearch.log.os_task_handler", "OpensearchRemoteLogIO"),
         ],
     )
-    def test_a_store_of_task_logs_only_keeps_no_copy(self, tmp_path, module, class_name):
+    def test_a_store_of_task_logs_only_keeps_no_copy(self, tmp_path, module, class_name) -> None:
         module = pytest.importorskip(f"airflow.providers.{module}")
         handler = getattr(module, class_name)(base_log_folder=tmp_path)
 
@@ -435,7 +435,7 @@ class TestWatcherLogFile(WatcherLogFileHelpers):
         upload_watcher_log_file(store, relative_path, path)
         assert store.lines() == [0]
 
-    def test_a_rotation_that_fails_leaves_the_line_written(self, tmp_path, mocker):
+    def test_a_rotation_that_fails_leaves_the_line_written(self, tmp_path, mocker) -> None:
         # E.g. no thread left for the pool: raised out of the line, it stops the reading of the runner's logs.
         watcher_logger = mocker.patch("airflow.utils.log.watcher_log.log")
         triggerer_log = mocker.patch("airflow.jobs.triggerer_job_runner.log")
@@ -495,7 +495,7 @@ class TestWatcherLogFile(WatcherLogFileHelpers):
             pytest.param(0, 512, 128, id="no-limit-set"),
         ],
     )
-    def test_open_files_stay_below_the_processs_limit(self, mocker, setting, soft_limit, expected):
+    def test_open_files_stay_below_the_processs_limit(self, mocker, setting, soft_limit, expected) -> None:
         mocker.patch("resource.getrlimit", return_value=(soft_limit, soft_limit))
         with conf_vars({("triggerer", "watcher_log_max_open_files"): str(setting)}):
             assert get_watcher_log_max_open_files() == expected
@@ -506,7 +506,7 @@ class TestWatcherLogFile(WatcherLogFileHelpers):
             ("logging", "file_task_handler_new_file_permissions"): "0o600",
         }
     )
-    def test_a_file_recreated_after_an_upload_gets_the_log_permissions(self, tmp_path):
+    def test_a_file_recreated_after_an_upload_gets_the_log_permissions(self, tmp_path) -> None:
         with conf_vars({("logging", "base_log_folder"): str(tmp_path)}):
             factory = self._factory(80)
             logger = factory(self._processors())

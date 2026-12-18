@@ -115,7 +115,7 @@ CALLBACK_ID = "12345678-1234-5678-1234-567812345678"
 CONNECTION_TEST_ID = "87654321-4321-8765-4321-876543218765"
 
 
-def test_collect_pod_failure_details_skips_containers_without_state():
+def test_collect_pod_failure_details_skips_containers_without_state() -> None:
     pod = k8s.V1Pod(
         status=k8s.V1PodStatus(
             phase="Failed",
@@ -179,14 +179,14 @@ class TestAirflowKubernetesScheduler:
         regex = r"^[^a-z0-9A-Z]*|[^a-zA-Z0-9_\-\.]|[^a-z0-9A-Z]*$"
         return len(value) <= 63 and re.match(regex, value)
 
-    def test_create_pod_id(self):
+    def test_create_pod_id(self) -> None:
         for dag_id, task_id in self._cases():
             pod_name = add_unique_suffix(name=create_unique_id(dag_id, task_id))
             assert self._is_valid_pod_id(pod_name), f"dag_id={dag_id!r}, task_id={task_id!r}"
 
     @mock.patch("airflow.providers.cncf.kubernetes.pod_generator.PodGenerator")
     @mock.patch("airflow.providers.cncf.kubernetes.executors.kubernetes_executor.KubeConfig")
-    def test_get_base_pod_from_template(self, mock_kubeconfig, mock_generator, data_file):
+    def test_get_base_pod_from_template(self, mock_kubeconfig, mock_generator, data_file) -> None:
         # Provide non-existent file path,
         # so None will be passed to deserialize_model_dict().
         pod_template_file_path = "/bar/biz"
@@ -215,7 +215,7 @@ class TestAirflowKubernetesScheduler:
         assert mock_generator.mock_calls[3][0] == "deserialize_model_dict"
         assert mock_generator.mock_calls[3][1][0] == expected_pod_dict
 
-    def test_make_safe_label_value(self):
+    def test_make_safe_label_value(self) -> None:
         for dag_id, task_id in self._cases():
             case = f"dag_id={dag_id!r}, task_id={task_id!r}"
             safe_dag_id = pod_generator.make_safe_label_value(dag_id)
@@ -228,7 +228,7 @@ class TestAirflowKubernetesScheduler:
         dag_id = "my_dag_id_" + "a" * 64
         assert pod_generator.make_safe_label_value(dag_id) == "my_dag_id_" + "a" * 43 + "-0ce114c45"
 
-    def test_execution_date_serialize_deserialize(self):
+    def test_execution_date_serialize_deserialize(self) -> None:
         datetime_obj = datetime.now()
         serialized_datetime = pod_generator.datetime_to_label_safe_datestring(datetime_obj)
         new_datetime_obj = pod_generator.label_safe_datestring_to_datetime(serialized_datetime)
@@ -241,7 +241,7 @@ class TestAirflowKubernetesScheduler:
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.get_kube_client")
     @mock.patch("airflow.providers.cncf.kubernetes.executors.kubernetes_executor_utils.client")
     @mock.patch("airflow.providers.cncf.kubernetes.executors.kubernetes_executor_utils.KubernetesJobWatcher")
-    def test_delete_pod_successfully(self, mock_watcher, mock_client, mock_kube_client):
+    def test_delete_pod_successfully(self, mock_watcher, mock_client, mock_kube_client) -> None:
         pod_name = "my-pod-1"
         namespace = "my-namespace-1"
 
@@ -263,7 +263,7 @@ class TestAirflowKubernetesScheduler:
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.get_kube_client")
     @mock.patch("airflow.providers.cncf.kubernetes.executors.kubernetes_executor_utils.client")
     @mock.patch("airflow.providers.cncf.kubernetes.executors.kubernetes_executor_utils.KubernetesJobWatcher")
-    def test_delete_pod_raises_404(self, mock_watcher, mock_client, mock_kube_client):
+    def test_delete_pod_raises_404(self, mock_watcher, mock_client, mock_kube_client) -> None:
         pod_name = "my-pod-1"
         namespace = "my-namespace-2"
 
@@ -286,7 +286,7 @@ class TestAirflowKubernetesScheduler:
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.get_kube_client")
     @mock.patch("airflow.providers.cncf.kubernetes.executors.kubernetes_executor_utils.client")
     @mock.patch("airflow.providers.cncf.kubernetes.executors.kubernetes_executor_utils.KubernetesJobWatcher")
-    def test_delete_pod_404_not_raised(self, mock_watcher, mock_client, mock_kube_client):
+    def test_delete_pod_404_not_raised(self, mock_watcher, mock_client, mock_kube_client) -> None:
         pod_name = "my-pod-1"
         namespace = "my-namespace-3"
 
@@ -679,7 +679,7 @@ class TestAirflowKubernetesScheduler:
         finally:
             kube_executor.end()
 
-    def test_running_pod_log_lines(self):
+    def test_running_pod_log_lines(self) -> None:
         # default behaviour
         kube_executor = KubernetesExecutor()
         assert kube_executor.RUNNING_POD_LOG_LINES == 100
@@ -693,14 +693,14 @@ class TestAirflowKubernetesScheduler:
         assert kube_executor_2.RUNNING_POD_LOG_LINES == 200
 
     @conf_vars({("kubernetes_executor", "running_pod_log_lines"): "500"})
-    def test_running_pod_log_lines_from_config(self):
+    def test_running_pod_log_lines_from_config(self) -> None:
         kube_executor = KubernetesExecutor()
 
         assert kube_executor.RUNNING_POD_LOG_LINES == 500
         assert KubernetesExecutor.RUNNING_POD_LOG_LINES == 100
 
     @pytest.mark.parametrize("invalid_value", ["0", "-1"])
-    def test_running_pod_log_lines_invalid_config(self, invalid_value):
+    def test_running_pod_log_lines_invalid_config(self, invalid_value) -> None:
         with conf_vars({("kubernetes_executor", "running_pod_log_lines"): invalid_value}):
             with pytest.raises(
                 ValueError, match="running_pod_log_lines configuration must be greater than 0"
@@ -724,7 +724,7 @@ class TestKubernetesExecutor:
         self.kubernetes_executor.job_id = 5
         self.kubernetes_executor._last_completed_pod_adoption = time.monotonic()
 
-    def test_resource_version_singleton(self):
+    def test_resource_version_singleton(self) -> None:
         """Test that ResourceVersion returns the same instance."""
         rv1 = ResourceVersion()
         rv2 = ResourceVersion()
@@ -1191,7 +1191,7 @@ class TestKubernetesExecutor:
     )
     @mock.patch("airflow.settings.pod_mutation_hook")
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.get_kube_client")
-    def test_run_next_pmh_error(self, mock_get_kube_client, mock_pmh):
+    def test_run_next_pmh_error(self, mock_get_kube_client, mock_pmh) -> None:
         """
         Exception during Pod Mutation Hook execution should be handled gracefully.
         """
@@ -1770,7 +1770,7 @@ class TestKubernetesExecutor:
         autospec=True,
     )
     @pytest.mark.parametrize("native_uuid", [False, True])
-    def test_process_workloads(self, mock_execute_async, monkeypatch, native_uuid):
+    def test_process_workloads(self, mock_execute_async, monkeypatch, native_uuid) -> None:
         """Test that _process_workloads dequeues an ExecuteTask and hands it to execute_async."""
         executor = self.kubernetes_executor
         native_uuid = native_uuid and hasattr(executor, "get_task_key")
@@ -1818,7 +1818,7 @@ class TestKubernetesExecutor:
         assert executor.get_event_buffer() == {key: (TaskInstanceState.SUCCESS, None)}
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Test requires Airflow 3+")
-    def test_process_workloads_invalid_executor_config_is_not_tracked_as_running(self):
+    def test_process_workloads_invalid_executor_config_is_not_tracked_as_running(self) -> None:
         """A task failed by execute_async must not stay in ``running``.
 
         Otherwise ``has_task`` keeps returning True and the scheduler ignores the FAILED event,
@@ -1858,7 +1858,7 @@ class TestKubernetesExecutor:
         }
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Test requires Airflow 3+")
-    def test_queue_workload_queues_execute_task(self):
+    def test_queue_workload_queues_execute_task(self) -> None:
         """queue_workload must queue an ExecuteTask on every supported Airflow 3 version.
 
         On Airflow 3.0.x ``BaseExecutor.queue_workload`` raises unconditionally and the scheduler falls back
@@ -1891,7 +1891,7 @@ class TestKubernetesExecutor:
 
     @mock.patch("airflow.providers.cncf.kubernetes.executors.kubernetes_executor_utils.KubernetesJobWatcher")
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.get_kube_client")
-    def test_invalid_executor_config(self, mock_get_kube_client, mock_kubernetes_job_watcher):
+    def test_invalid_executor_config(self, mock_get_kube_client, mock_kubernetes_job_watcher) -> None:
         executor = self.kubernetes_executor
         executor.start()
         try:
@@ -2063,7 +2063,7 @@ class TestKubernetesExecutor:
             pytest.param({"other": "value"}, None, id="extra-without-template"),
         ],
     )
-    def test_coordinator_pod_template_file_reads_extra(self, extra, expected):
+    def test_coordinator_pod_template_file_reads_extra(self, extra, expected) -> None:
         """The template is read straight from the coordinator ``extra`` mapping passed in."""
         assert self.kubernetes_executor._coordinator_pod_template_file(extra) == expected
 
@@ -2110,26 +2110,26 @@ class TestKubernetesExecutor:
             pytest.param({"other": "value"}, None, id="extra-without-image"),
         ],
     )
-    def test_coordinator_kube_image_reads_extra(self, extra, expected):
+    def test_coordinator_kube_image_reads_extra(self, extra, expected) -> None:
         """The base image is composed straight from the coordinator ``extra`` mapping passed in."""
         assert self.kubernetes_executor._coordinator_kube_image(extra) == expected
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="The coordinator interface only support since 3.3+")
-    def test_coordinator_extra_skips_lookup_without_queue(self):
+    def test_coordinator_extra_skips_lookup_without_queue(self) -> None:
         """No queue means no coordinator lookup (and no Task SDK import)."""
         with mock.patch("airflow.sdk.execution_time.coordinator.get_coordinator_manager") as mock_get_manager:
             assert self.kubernetes_executor._coordinator_extra(None) is None
             mock_get_manager.assert_not_called()
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="The coordinator interface only support since 3.3+")
-    def test_coordinator_extra_returns_none_on_old_task_sdk(self):
+    def test_coordinator_extra_returns_none_on_old_task_sdk(self) -> None:
         """Pre-3.3 Task SDKs lack get_coordinator_manager; the import error falls back to None."""
         with mock.patch.dict("sys.modules", {"airflow.sdk.execution_time.coordinator": None}):
             assert self.kubernetes_executor._coordinator_extra("java") is None
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="The coordinator interface only support since 3.3+")
     @pytest.mark.parametrize("exc_type", ["airflow_config_exception", "value_error"])
-    def test_coordinator_extra_falls_back_on_invalid_config(self, exc_type):
+    def test_coordinator_extra_falls_back_on_invalid_config(self, exc_type) -> None:
         """A malformed ``[sdk]`` coordinator config must degrade gracefully, not crash the scheduler."""
         if exc_type == "airflow_config_exception":
             from airflow.sdk.exceptions import AirflowConfigException
@@ -2190,7 +2190,7 @@ class TestKubernetesExecutor:
     @pytest.mark.db_test
     @mock.patch("airflow.providers.cncf.kubernetes.executors.kubernetes_executor_utils.KubernetesJobWatcher")
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.get_kube_client")
-    def test_change_state_running(self, mock_get_kube_client, mock_kubernetes_job_watcher):
+    def test_change_state_running(self, mock_get_kube_client, mock_kubernetes_job_watcher) -> None:
         executor = self.kubernetes_executor
         executor.start()
         try:
@@ -2358,7 +2358,7 @@ class TestKubernetesExecutor:
             ),
         ],
     )
-    def test_is_pre_execution_failure(self, state, ti_state, failure_details, expected):
+    def test_is_pre_execution_failure(self, state, ti_state, failure_details, expected) -> None:
         assert (
             KubernetesExecutor._is_pre_execution_failure(
                 state, ti_state, failure_details, frozenset({"Error"})
@@ -2576,7 +2576,7 @@ class TestKubernetesExecutor:
 
     @mock.patch("airflow.providers.cncf.kubernetes.executors.kubernetes_executor_utils.KubernetesJobWatcher")
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.get_kube_client")
-    def test_execute_async_retains_job_spec(self, mock_get_kube_client, mock_kubernetes_job_watcher):
+    def test_execute_async_retains_job_spec(self, mock_get_kube_client, mock_kubernetes_job_watcher) -> None:
         """execute_async stashes the job spec so a pre-execution failure can be requeued."""
         executor = self.kubernetes_executor
         executor.start()
@@ -2596,7 +2596,7 @@ class TestKubernetesExecutor:
     @pytest.mark.db_test
     @mock.patch("airflow.providers.cncf.kubernetes.executors.kubernetes_executor_utils.KubernetesJobWatcher")
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.get_kube_client")
-    def test_change_state_key_not_in_running(self, mock_get_kube_client, mock_kubernetes_job_watcher):
+    def test_change_state_key_not_in_running(self, mock_get_kube_client, mock_kubernetes_job_watcher) -> None:
         executor = self.kubernetes_executor
         executor.start()
         try:
@@ -2882,7 +2882,7 @@ class TestKubernetesExecutor:
         assert executor.running == {ti_key}
 
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.get_kube_client")
-    def test_adopt_launched_task(self, mock_kube_client):
+    def test_adopt_launched_task(self, mock_kube_client) -> None:
         executor = self.kubernetes_executor
         executor.scheduler_job_id = "modified"
         annotations = {
@@ -2907,7 +2907,7 @@ class TestKubernetesExecutor:
         assert executor.running == {ti_key}
 
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.get_kube_client")
-    def test_adopt_launched_task_api_exception(self, mock_kube_client):
+    def test_adopt_launched_task_api_exception(self, mock_kube_client) -> None:
         """We shouldn't think we are running the task if aren't able to patch the pod"""
         executor = self.kubernetes_executor
         executor.scheduler_job_id = "modified"
@@ -3097,7 +3097,7 @@ class TestKubernetesExecutor:
         )
 
     @pytest.mark.db_test
-    def test_alive_other_scheduler_job_ids_does_not_detach_caller_session(self, session):
+    def test_alive_other_scheduler_job_ids_does_not_detach_caller_session(self, session) -> None:
         """``_alive_other_scheduler_job_ids`` must use an independent (non-scoped) session.
 
         Regression test for #67813. ``try_adopt_task_instances`` runs inside the scheduler's
@@ -3208,7 +3208,7 @@ class TestKubernetesExecutor:
             executor.end()
 
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.get_kube_client")
-    def test_not_adopt_unassigned_task(self, mock_kube_client):
+    def test_not_adopt_unassigned_task(self, mock_kube_client) -> None:
         """
         We should not adopt any tasks that were not assigned by the scheduler.
         This ensures that there is no contention over pod management.
@@ -3235,7 +3235,7 @@ class TestKubernetesExecutor:
 
     @pytest.mark.db_test
     @mock.patch("airflow.providers.cncf.kubernetes.executors.kubernetes_executor.DynamicClient")
-    def test_revoke_task(self, mock_kube_dynamic_client, dag_maker, create_dummy_dag, session):
+    def test_revoke_task(self, mock_kube_dynamic_client, dag_maker, create_dummy_dag, session) -> None:
         """
         It's expected that ``revoke_tasks`` will patch the pod
         such that it is ignored by watcher, delete the pod and remove from running set.
@@ -3312,7 +3312,7 @@ class TestKubernetesExecutor:
         assert executor.kube_config.multi_namespace_mode_namespace_list == expected_value_in_kube_config
 
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.get_kube_client")
-    def test_get_streaming_task_log(self, mock_get_kube_client):
+    def test_get_streaming_task_log(self, mock_get_kube_client) -> None:
         """fetch task log from pod"""
         mock_kube_client = mock_get_kube_client.return_value
 
@@ -3351,7 +3351,7 @@ class TestKubernetesExecutor:
         ]
 
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.get_kube_client")
-    def test_get_task_log(self, mock_get_kube_client):
+    def test_get_task_log(self, mock_get_kube_client) -> None:
         """Fetch legacy task log response from pod."""
         mock_kube_client = mock_get_kube_client.return_value
         mock_kube_client.read_namespaced_pod_log.return_value = [b"a_", b"b_", b"c_"]
@@ -3388,7 +3388,7 @@ class TestKubernetesExecutor:
             "Reading from k8s pod logs failed: error_fetching_pod_log",
         ]
 
-    def test_init_does_not_create_manager_process(self):
+    def test_init_does_not_create_manager_process(self) -> None:
         """Constructing the executor must not spawn a ``multiprocessing.Manager``."""
         executor = KubernetesExecutor()
 
@@ -3413,7 +3413,7 @@ class TestKubernetesExecutor:
 
         assert executor._manager is None
 
-    def test_end_without_start_is_noop(self):
+    def test_end_without_start_is_noop(self) -> None:
         """``end()`` on an executor that was never started must not raise."""
         executor = KubernetesExecutor()
 
@@ -3427,7 +3427,7 @@ class TestKubernetesExecutor:
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.get_kube_client")
     @mock.patch("airflow.providers.cncf.kubernetes.executors.kubernetes_executor_utils.client")
     @mock.patch("airflow.providers.cncf.kubernetes.executors.kubernetes_executor_utils.KubernetesJobWatcher")
-    def test_start_creates_manager_and_queues(self, mock_watcher, mock_client, mock_kube_client):
+    def test_start_creates_manager_and_queues(self, mock_watcher, mock_client, mock_kube_client) -> None:
         """``start()`` creates the Manager and queues; ``end()`` tears them down idempotently."""
         executor = KubernetesExecutor()
         executor.job_id = 1
@@ -3447,17 +3447,17 @@ class TestKubernetesExecutor:
         executor.end()
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="Airflow 3.2+ prefers new configuration")
-    def test_sentry_integration(self):
+    def test_sentry_integration(self) -> None:
         assert not KubernetesExecutor.sentry_integration
 
     @pytest.mark.skipif(AIRFLOW_V_3_2_PLUS, reason="Test only for Airflow < 3.2")
-    def test_supports_sentry(self):
+    def test_supports_sentry(self) -> None:
         assert not KubernetesExecutor.supports_sentry
 
-    def test_cli_commands_vended(self):
+    def test_cli_commands_vended(self) -> None:
         assert KubernetesExecutor.get_cli_commands()
 
-    def test_annotations_for_logging_task_metadata(self):
+    def test_annotations_for_logging_task_metadata(self) -> None:
         annotations_test = {
             "dag_id": "dag",
             "run_id": "run_id",
@@ -3478,7 +3478,7 @@ class TestKubernetesExecutor:
         finally:
             get_logs_task_metadata.cache_clear()
 
-    def test_annotations_for_logging_task_metadata_fallback(self):
+    def test_annotations_for_logging_task_metadata_fallback(self) -> None:
         annotations_test = {
             "dag_id": "dag",
             "run_id": "run_id",
@@ -3767,7 +3767,7 @@ class TestKubernetesJobWatcher:
             ),
         ],
     )
-    def test_process_status_pending(self, raw_object, is_watcher_queue_called):
+    def test_process_status_pending(self, raw_object, is_watcher_queue_called) -> None:
         self.events.append({"type": "MODIFIED", "object": self.pod, "raw_object": raw_object})
 
         self._run()
@@ -3776,28 +3776,28 @@ class TestKubernetesJobWatcher:
         else:
             self.watcher.watcher_queue.put.assert_not_called()
 
-    def test_process_status_pending_deleted(self):
+    def test_process_status_pending_deleted(self) -> None:
         self.events.append({"type": "DELETED", "object": self.pod})
         self.pod.metadata.deletion_timestamp = timezone.utcnow()
 
         self._run()
         self.watcher.watcher_queue.put.assert_not_called()
 
-    def test_process_status_failed(self):
+    def test_process_status_failed(self) -> None:
         self.pod.status.phase = "Failed"
         self.events.append({"type": "MODIFIED", "object": self.pod})
 
         self._run()
         self.assert_watcher_queue_called_once_with_state(State.FAILED)
 
-    def test_process_status_provider_failed(self):
+    def test_process_status_provider_failed(self) -> None:
         self.pod.status.reason = "ProviderFailed"
         self.events.append({"type": "MODIFIED", "object": self.pod})
 
         self._run()
         self.assert_watcher_queue_called_once_with_state(State.FAILED)
 
-    def test_process_status_succeeded(self):
+    def test_process_status_succeeded(self) -> None:
         self.pod.status.phase = "Succeeded"
         self.events.append({"type": "MODIFIED", "object": self.pod})
 
@@ -3815,7 +3815,7 @@ class TestKubernetesJobWatcher:
             TaskInstanceState.UP_FOR_RETRY,
         ],
     )
-    def test_process_status_pod_adopted(self, ti_state):
+    def test_process_status_pod_adopted(self, ti_state) -> None:
         self.pod.status.phase = ti_state
         self.events.append({"type": "DELETED", "object": self.pod})
         self.pod.metadata.deletion_timestamp = None
@@ -3832,7 +3832,7 @@ class TestKubernetesJobWatcher:
             )
         )
 
-    def test_process_status_running_deleted(self):
+    def test_process_status_running_deleted(self) -> None:
         self.pod.status.phase = "Running"
         self.pod.metadata.deletion_timestamp = timezone.utcnow()
         self.events.append({"type": "DELETED", "object": self.pod})
@@ -3840,14 +3840,14 @@ class TestKubernetesJobWatcher:
         self._run()
         self.assert_watcher_queue_called_once_with_state(State.FAILED)
 
-    def test_process_status_running(self):
+    def test_process_status_running(self) -> None:
         self.pod.status.phase = "Running"
         self.events.append({"type": "MODIFIED", "object": self.pod})
 
         self._run()
         self.watcher.watcher_queue.put.assert_not_called()
 
-    def test_process_status_catchall(self):
+    def test_process_status_catchall(self) -> None:
         self.pod.status.phase = "Unknown"
         self.events.append({"type": "MODIFIED", "object": self.pod})
 
@@ -3855,7 +3855,7 @@ class TestKubernetesJobWatcher:
         self.watcher.watcher_queue.put.assert_not_called()
 
     @mock.patch.object(KubernetesJobWatcher, "process_error")
-    def test_process_error_event_for_410(self, mock_process_error):
+    def test_process_error_event_for_410(self, mock_process_error) -> None:
         message = "too old resource version: 27272 (43334)"
         self.pod.status.phase = "Pending"
         self.pod.metadata.resource_version = "0"
@@ -3865,7 +3865,7 @@ class TestKubernetesJobWatcher:
         self._run()
         mock_process_error.assert_called_once_with(self.events[0])
 
-    def test_process_error_event_for_raise_if_not_410(self):
+    def test_process_error_event_for_raise_if_not_410(self) -> None:
         message = "Failure message"
         self.pod.status.phase = "Pending"
         raw_object = {"code": 422, "message": message, "reason": "Test"}
@@ -3933,11 +3933,11 @@ class TestKubernetesJobWatcher:
 class TestKubernetesExecutorMultiTeam:
     """Tests for AIP-67 multi-team support in KubernetesExecutor."""
 
-    def test_supports_multi_team(self):
+    def test_supports_multi_team(self) -> None:
         """Test that KubernetesExecutor declares multi-team support."""
         assert KubernetesExecutor.supports_multi_team is True
 
-    def test_global_executor_without_team_name(self):
+    def test_global_executor_without_team_name(self) -> None:
         """Test that global executor (no team) works correctly with backwards compatibility."""
         executor = KubernetesExecutor()
 
@@ -3951,7 +3951,7 @@ class TestKubernetesExecutorMultiTeam:
         assert executor.kube_config is not None
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="Multi-team requires Airflow 3.2+")
-    def test_executor_with_team_name(self):
+    def test_executor_with_team_name(self) -> None:
         """Test that executor created with a team_name has team-specific conf."""
         executor = KubernetesExecutor(team_name="ml_team")
 
@@ -3998,7 +3998,7 @@ class TestKubernetesExecutorMultiTeam:
             team_b_executor.end()
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="Multi-team requires Airflow 3.2+")
-    def test_team_specific_kube_config(self, monkeypatch):
+    def test_team_specific_kube_config(self, monkeypatch) -> None:
         """Test that KubeConfig uses team-specific configuration when provided via env vars."""
         # Set team-specific namespace via environment variable
         monkeypatch.setenv("AIRFLOW__TEAM_A___KUBERNETES_EXECUTOR__NAMESPACE", "team-a-namespace")
@@ -4017,7 +4017,7 @@ class TestKubernetesExecutorMultiTeam:
             team_a_executor.end()
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="Multi-team requires Airflow 3.2+")
-    def test_team_and_global_config_isolation(self, monkeypatch):
+    def test_team_and_global_config_isolation(self, monkeypatch) -> None:
         """Test that team-specific and global executors use correct configurations side-by-side."""
         global_namespace = "default"
         team_namespace = "team-ml-namespace"
@@ -4047,7 +4047,7 @@ class TestKubernetesExecutorMultiTeam:
                 team_executor.end()
                 global_executor.end()
 
-    def test_kube_config_fallback_to_global_conf(self):
+    def test_kube_config_fallback_to_global_conf(self) -> None:
         """Test that KubeConfig falls back to global conf when no executor_conf is provided."""
         from airflow.providers.cncf.kubernetes.kube_config import KubeConfig
 
@@ -4058,7 +4058,7 @@ class TestKubernetesExecutorMultiTeam:
         assert kube_config.kube_namespace is not None
         assert kube_config.airflow_home is not None
 
-    def test_executor_conf_passed_to_kube_config(self):
+    def test_executor_conf_passed_to_kube_config(self) -> None:
         """Test that the executor's conf is passed through to KubeConfig."""
         executor = KubernetesExecutor()
 
@@ -4066,7 +4066,7 @@ class TestKubernetesExecutorMultiTeam:
         assert executor.kube_config._conf is executor.conf
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="Multi-team requires Airflow 3.2+")
-    def test_task_publish_max_retries_uses_team_conf(self, monkeypatch):
+    def test_task_publish_max_retries_uses_team_conf(self, monkeypatch) -> None:
         """Test that task_publish_max_retries reads from team-specific conf."""
         monkeypatch.setenv("AIRFLOW__TEAM_A___KUBERNETES_EXECUTOR__TASK_PUBLISH_MAX_RETRIES", "5")
 
@@ -4078,7 +4078,7 @@ class TestKubernetesExecutorMultiTeam:
             executor.end()
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="Multi-team requires Airflow 3.2+")
-    def test_get_pod_namespace_uses_instance_conf(self, monkeypatch):
+    def test_get_pod_namespace_uses_instance_conf(self, monkeypatch) -> None:
         """Test that _get_pod_namespace uses self.conf instead of global conf."""
         monkeypatch.setenv("AIRFLOW__TEAM_A___KUBERNETES_EXECUTOR__NAMESPACE", "team-a-ns")
 
@@ -4184,7 +4184,7 @@ class TestClientFactoryCallSites:
         "airflow.providers.cncf.kubernetes.executors.kubernetes_executor_utils._get_executor_kube_client",
         autospec=True,
     )
-    def test_job_watcher_run_uses_executor_client(self, mock_get_executor_kube_client, mock_run):
+    def test_job_watcher_run_uses_executor_client(self, mock_get_executor_kube_client, mock_run) -> None:
         watcher = KubernetesJobWatcher(
             namespace="ns",
             watcher_queue=mock.MagicMock(),
@@ -4206,7 +4206,7 @@ class TestClientFactoryCallSites:
         "airflow.providers.cncf.kubernetes.executors.kubernetes_executor_utils.KubernetesJobWatcher",
         autospec=True,
     )
-    def test_make_kube_watcher_passes_the_team_to_the_watcher(self, mock_watcher):
+    def test_make_kube_watcher_passes_the_team_to_the_watcher(self, mock_watcher) -> None:
         """The watcher runs in its own process, so it only learns its team and factory by being told."""
         scheduler = mock.Mock(
             team_name="team_a", scheduler_job_id="1", client_factory="my_company.build_client"
@@ -4222,7 +4222,7 @@ class TestClientFactoryCallSites:
         "airflow.providers.cncf.kubernetes.executors.kubernetes_executor_utils._get_executor_async_kube_client",
         autospec=True,
     )
-    async def test_create_pods_async_uses_executor_client(self, mock_get_executor_async_kube_client):
+    async def test_create_pods_async_uses_executor_client(self, mock_get_executor_async_kube_client) -> None:
         scheduler = mock.Mock(
             pod_creation_max_concurrency=1,
             _async_pod_client=None,
@@ -4424,7 +4424,7 @@ if hasattr(BaseExecutor, "get_task_key"):
 
 @pytest.mark.skipif(not hasattr(BaseExecutor, "get_task_key"), reason="Requires executor UUID support")
 class TestKubernetesExecutorUuid:
-    def test_submission_keeps_distinct_uuids_with_identical_coordinates(self, uuid_workload, mocker):
+    def test_submission_keeps_distinct_uuids_with_identical_coordinates(self, uuid_workload, mocker) -> None:
         executor = KubernetesExecutor()
         executor.task_queue = Queue()
         executor.scheduler_job_id = "5"
@@ -4466,7 +4466,7 @@ class TestKubernetesExecutorUuid:
         assert result.state == state
 
     @pytest.mark.parametrize("annotated", [False, True])
-    def test_adoption_uses_pod_identity_and_patches_uuid(self, uuid_workload, mocker, annotated):
+    def test_adoption_uses_pod_identity_and_patches_uuid(self, uuid_workload, mocker, annotated) -> None:
         executor = KubernetesExecutor()
         executor.scheduler_job_id = "5"
         annotations = {
@@ -4502,7 +4502,7 @@ class TestKubernetesExecutorUuid:
         assert patch["metadata"]["annotations"]["task_instance_id"] == str(uuid_workload.ti.id)
 
     @pytest.mark.parametrize("identity", ["valid", "missing", "malformed"])
-    def test_adoption_reads_identity_from_dynamic_list_item(self, uuid_workload, mocker, identity):
+    def test_adoption_reads_identity_from_dynamic_list_item(self, uuid_workload, mocker, identity) -> None:
         executor = KubernetesExecutor()
         executor.scheduler_job_id = "5"
         annotations = {"dag_id": "uuid_dag", "task_id": "task", "run_id": "run", "try_number": "1"}
@@ -4543,7 +4543,7 @@ class TestKubernetesExecutorUuid:
             kube_client.patch_namespaced_pod.assert_called_once()
 
     @pytest.mark.parametrize("status", [429, 503])
-    def test_adoption_continues_after_candidate_pod_get_failure(self, uuid_workload, mocker, status):
+    def test_adoption_continues_after_candidate_pod_get_failure(self, uuid_workload, mocker, status) -> None:
         executor = KubernetesExecutor()
         executor.scheduler_job_id = "5"
         executor.kube_client = mocker.create_autospec(CoreV1Api, instance=True)
@@ -4598,7 +4598,7 @@ class TestKubernetesExecutorUuid:
         )
 
     @pytest.mark.parametrize("status", [429, 503])
-    def test_revoke_continues_after_candidate_pod_get_failure(self, uuid_workload, mocker, status):
+    def test_revoke_continues_after_candidate_pod_get_failure(self, uuid_workload, mocker, status) -> None:
         executor = KubernetesExecutor()
         executor.kube_client = mocker.create_autospec(CoreV1Api, instance=True)
         executor.kube_scheduler = mocker.create_autospec(AirflowKubernetesScheduler, instance=True)
@@ -4628,7 +4628,7 @@ class TestKubernetesExecutorUuid:
         executor.kube_scheduler.patch_pod_revoked.assert_called_once_with(pod_name="matching", namespace="ns")
         executor.kube_scheduler.delete_pod.assert_called_once_with(pod_name="matching", namespace="ns")
 
-    def test_adoption_does_not_bind_old_pod_to_successor(self, uuid_workload, mocker):
+    def test_adoption_does_not_bind_old_pod_to_successor(self, uuid_workload, mocker) -> None:
         executor = KubernetesExecutor()
         executor.scheduler_job_id = "5"
         old_id = uuid_workload.ti.id
@@ -4680,7 +4680,7 @@ class TestKubernetesExecutorUuid:
         assert pod.metadata.annotations["dag_id"] == "uuid_dag"
         assert pod.metadata.annotations["try_number"] == "1"
 
-    def test_stale_pod_result_does_not_remove_successor(self, uuid_workload, mocker):
+    def test_stale_pod_result_does_not_remove_successor(self, uuid_workload, mocker) -> None:
         executor = KubernetesExecutor()
         executor.kube_scheduler = mocker.create_autospec(AirflowKubernetesScheduler, instance=True)
         successor_id = TaskInstanceUuid(uuid4())
@@ -4696,7 +4696,7 @@ class TestKubernetesExecutorUuid:
         assert executor.running == {successor_id}
         assert executor.event_buffer == {}
 
-    def test_state_lookup_queries_exact_uuid(self, uuid_workload, mocker):
+    def test_state_lookup_queries_exact_uuid(self, uuid_workload, mocker) -> None:
         executor = KubernetesExecutor()
         session = mocker.create_autospec(Session, instance=True)
         session.scalar.return_value = State.RESTARTING
@@ -4708,7 +4708,7 @@ class TestKubernetesExecutorUuid:
         assert state == State.RESTARTING
 
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.get_kube_client")
-    def test_get_streaming_task_log_selects_pod_by_attempt_uuid_label(self, mock_get_kube_client):
+    def test_get_streaming_task_log_selects_pod_by_attempt_uuid_label(self, mock_get_kube_client) -> None:
         ti_id = uuid4()
         mock_kube_client = mock_get_kube_client.return_value
         mock_kube_client.list_namespaced_pod.return_value.items = [
@@ -4734,7 +4734,7 @@ class TestKubernetesExecutorUuid:
         assert f"{TASK_INSTANCE_ID_LABEL}={ti_id}" in label_selector.split(",")
         assert mock_kube_client.read_namespaced_pod_log.call_args.kwargs["name"] == "current"
 
-    def test_revoke_selects_uuid_among_pods_with_reused_coordinates(self, uuid_workload, mocker):
+    def test_revoke_selects_uuid_among_pods_with_reused_coordinates(self, uuid_workload, mocker) -> None:
         executor = KubernetesExecutor()
         executor.kube_scheduler = mocker.create_autospec(AirflowKubernetesScheduler, instance=True)
         successor_id = TaskInstanceUuid(uuid4())
@@ -4757,7 +4757,7 @@ class TestKubernetesExecutorUuid:
         executor.kube_scheduler.delete_pod.assert_called_once_with(pod_name="old", namespace="ns")
 
     @pytest.mark.parametrize("identity", [None, "invalid"])
-    def test_adoption_rejects_pods_without_immutable_identity(self, uuid_workload, mocker, identity):
+    def test_adoption_rejects_pods_without_immutable_identity(self, uuid_workload, mocker, identity) -> None:
         executor = KubernetesExecutor()
         executor.scheduler_job_id = "5"
         annotations = {"dag_id": "uuid_dag", "task_id": "task", "run_id": "run", "try_number": "1"}
@@ -4878,7 +4878,7 @@ class TestKubernetesExecutorUuid:
 
         assert scheduler.result_queue.get_nowait().key == uuid_workload.ti.key
 
-    def test_watcher_discards_malformed_uuid_annotation(self, kubernetes_scheduler_factory):
+    def test_watcher_discards_malformed_uuid_annotation(self, kubernetes_scheduler_factory) -> None:
         scheduler = kubernetes_scheduler_factory()
         annotations = {
             "dag_id": "uuid_dag",
@@ -4893,7 +4893,7 @@ class TestKubernetesExecutorUuid:
         assert scheduler.result_queue.empty()
 
     @pytest.mark.parametrize("pod_state", [None, State.FAILED, ADOPTED, State.RUNNING])
-    def test_current_uuid_result_leaves_other_attempt_running(self, uuid_workload, mocker, pod_state):
+    def test_current_uuid_result_leaves_other_attempt_running(self, uuid_workload, mocker, pod_state) -> None:
         executor = KubernetesExecutor()
         executor.kube_scheduler = mocker.create_autospec(AirflowKubernetesScheduler, instance=True)
         successor_id = TaskInstanceUuid(uuid4())
@@ -4916,7 +4916,7 @@ class TestKubernetesExecutorUuid:
         if pod_state is not None:
             session.scalar.assert_not_called()
 
-    def test_unidentified_coordinate_result_never_queries_current_task(self, uuid_workload, mocker):
+    def test_unidentified_coordinate_result_never_queries_current_task(self, uuid_workload, mocker) -> None:
         executor = KubernetesExecutor()
         executor.kube_scheduler = mocker.create_autospec(AirflowKubernetesScheduler, instance=True)
         executor.running.add(TaskInstanceUuid(uuid_workload.ti.id))
@@ -4961,7 +4961,7 @@ class TestKubernetesExecutorUuid:
         executor.kube_scheduler.delete_pod.assert_not_called()
 
     @pytest.mark.parametrize("operation", ["adopt", "revoke"])
-    def test_metadata_pod_get_propagates_unexpected_failure(self, uuid_workload, mocker, operation):
+    def test_metadata_pod_get_propagates_unexpected_failure(self, uuid_workload, mocker, operation) -> None:
         executor = KubernetesExecutor()
         executor.scheduler_job_id = "5"
         executor.kube_client = mocker.create_autospec(CoreV1Api, instance=True)
@@ -5000,7 +5000,7 @@ class TestKubernetesExecutorUuid:
         with pytest.raises(RuntimeError, match="unexpected failure"):
             act()
 
-    def test_adoption_filters_coordinates_before_reading_full_pod(self, uuid_workload, mocker):
+    def test_adoption_filters_coordinates_before_reading_full_pod(self, uuid_workload, mocker) -> None:
         executor = KubernetesExecutor()
         executor.scheduler_job_id = "5"
         client = mocker.create_autospec(CoreV1Api, instance=True)
@@ -5018,7 +5018,7 @@ class TestKubernetesExecutorUuid:
         client.patch_namespaced_pod.assert_not_called()
 
     @pytest.mark.parametrize("identity", ["invalid", "mismatch"])
-    def test_revoke_rejects_bad_annotation_without_reading_pod(self, uuid_workload, mocker, identity):
+    def test_revoke_rejects_bad_annotation_without_reading_pod(self, uuid_workload, mocker, identity) -> None:
         executor = KubernetesExecutor()
         executor.kube_client = mocker.create_autospec(CoreV1Api, instance=True)
         executor.kube_scheduler = mocker.create_autospec(AirflowKubernetesScheduler, instance=True)
@@ -5036,7 +5036,7 @@ class TestKubernetesExecutorUuid:
         executor.kube_client.read_namespaced_pod.assert_not_called()
         executor.kube_scheduler.delete_pod.assert_not_called()
 
-    def test_revoke_recovers_workload_identity_and_preserves_get_options(self, uuid_workload, mocker):
+    def test_revoke_recovers_workload_identity_and_preserves_get_options(self, uuid_workload, mocker) -> None:
         executor = KubernetesExecutor()
         executor.kube_config.kube_client_request_args = {"_request_timeout": (3, 9)}
         executor.kube_client = mocker.create_autospec(CoreV1Api, instance=True)
@@ -5062,7 +5062,7 @@ class TestKubernetesExecutorUuid:
         executor.kube_scheduler.patch_pod_revoked.assert_called_once_with(pod_name="old", namespace="ns")
         executor.kube_scheduler.delete_pod.assert_called_once_with(pod_name="old", namespace="ns")
 
-    def test_list_pods_preserves_configured_request_options(self, mocker):
+    def test_list_pods_preserves_configured_request_options(self, mocker) -> None:
         executor = KubernetesExecutor()
         executor.kube_client = mocker.create_autospec(CoreV1Api, instance=True)
         executor.kube_client.api_client = mocker.create_autospec(ApiClient, instance=True)
@@ -5078,7 +5078,7 @@ class TestKubernetesExecutorUuid:
         assert dynamic.get.call_args.kwargs["label_selector"] == "airflow-worker=5"
         assert "PartialObjectMetadataList" in dynamic.get.call_args.kwargs["header_params"]["Accept"]
 
-    def test_retrying_adoption_does_not_flush_already_running_uuid(self, uuid_workload, mocker):
+    def test_retrying_adoption_does_not_flush_already_running_uuid(self, uuid_workload, mocker) -> None:
         executor = KubernetesExecutor()
         ti = uuid_workload.ti.model_copy(update={"queued_by_job_id": 4})
         executor.running.add(executor.get_task_key(ti))
@@ -5116,7 +5116,7 @@ class TestKubernetesExecutorUuid:
         session.scalar.assert_not_called()
         client.read_namespaced_pod.assert_not_called()
 
-    def test_revoke_task_discards_uuid_and_preserves_other_attempt(self, uuid_workload, mocker):
+    def test_revoke_task_discards_uuid_and_preserves_other_attempt(self, uuid_workload, mocker) -> None:
         executor = KubernetesExecutor()
         executor.kube_scheduler = mocker.create_autospec(AirflowKubernetesScheduler, instance=True)
         key = executor.get_task_key(uuid_workload.ti)
@@ -5213,10 +5213,10 @@ class TestKubernetesExecutorCallbacks:
             },
         ).items[0]
 
-    def test_supports_callbacks(self, executor):
+    def test_supports_callbacks(self, executor) -> None:
         assert executor.supports_callbacks is True
 
-    def test_process_workloads_submits_callback(self, executor, callback_workload):
+    def test_process_workloads_submits_callback(self, executor, callback_workload) -> None:
         executor.queue_workload(callback_workload, session=None)
 
         assert self.key in self._get_queued_callbacks(executor)
@@ -5258,7 +5258,7 @@ class TestKubernetesExecutorCallbacks:
         "airflow.providers.cncf.kubernetes.executors.kubernetes_executor_utils.AirflowKubernetesScheduler.delete_pod",
         autospec=True,
     )
-    def test_change_state(self, mock_delete_pod, started_executor, state, expected, pod_deleted):
+    def test_change_state(self, mock_delete_pod, started_executor, state, expected, pod_deleted) -> None:
         started_executor.running = {self.key}
         results = KubernetesResults(
             self.key, state and CallbackState(state), "pod_name", "default", "rv", None
@@ -5271,7 +5271,7 @@ class TestKubernetesExecutorCallbacks:
         assert mock_delete_pod.called is pod_deleted
 
     @pytest.mark.db_test
-    def test_change_state_failed_callback_is_not_requeued(self, started_executor, mocker):
+    def test_change_state_failed_callback_is_not_requeued(self, started_executor, mocker) -> None:
         started_executor.pod_launch_failure_max_retries = -1
         started_executor.running = {self.key}
         details = {"container_reason": "ContainerCannotRun"}
@@ -5288,7 +5288,7 @@ class TestKubernetesExecutorCallbacks:
         "airflow.providers.cncf.kubernetes.executors.kubernetes_executor_utils.AirflowKubernetesScheduler.patch_pod_executor_done",
         autospec=True,
     )
-    def test_change_state_keeps_pod_when_not_deleting(self, mock_patch, started_executor):
+    def test_change_state_keeps_pod_when_not_deleting(self, mock_patch, started_executor) -> None:
         started_executor.kube_config.delete_worker_pods = False
         started_executor.running = {self.key}
         results = KubernetesResults(self.key, CallbackState.SUCCESS, "pod_name", "default", "rv", None)
@@ -5297,7 +5297,7 @@ class TestKubernetesExecutorCallbacks:
 
         mock_patch.assert_called_once_with(mock.ANY, pod_name="pod_name", namespace="default")
 
-    def test_callback_pods_are_not_adopted(self, executor, listed_callback_pod, mocker):
+    def test_callback_pods_are_not_adopted(self, executor, listed_callback_pod, mocker) -> None:
         kube_client = mocker.create_autospec(CoreV1Api, instance=True)
 
         executor.adopt_launched_task(kube_client, listed_callback_pod, {})
@@ -5367,7 +5367,7 @@ class TestKubernetesCallbackPods:
         assert pod.spec.containers[0].image == expected_image
         assert pod.spec.containers[0].args == pod_generator.workload_to_command_args(callback_workload)
 
-    def test_process_watcher_task(self, kubernetes_scheduler_factory, key):
+    def test_process_watcher_task(self, kubernetes_scheduler_factory, key) -> None:
         scheduler = kubernetes_scheduler_factory()
         watch = KubernetesWatch("pod", "default", None, {"callback_id": CALLBACK_ID}, "1", None)
 
@@ -5410,7 +5410,7 @@ class TestKubernetesCallbackPods:
         assert watch.annotations == {"callback_id": CALLBACK_ID}
 
     @pytest.mark.parametrize("phase", ["Succeeded", "Failed"])
-    def test_watcher_forwards_only_callback_annotations(self, mocker, kube_config, phase):
+    def test_watcher_forwards_only_callback_annotations(self, mocker, kube_config, phase) -> None:
         watcher = KubernetesJobWatcher("airflow", Queue(), "0", "123", kube_config)
         pod = k8s.V1Pod(
             metadata=k8s.V1ObjectMeta(
@@ -5483,7 +5483,7 @@ class TestKubernetesExecutorConnectionTests:
             },
         ).items[0]
 
-    def test_supports_connection_test(self, executor):
+    def test_supports_connection_test(self, executor) -> None:
         assert executor.supports_connection_test is True
 
     def test_process_workloads_submits_connection_test(self, executor, connection_test_workload, mocker):
@@ -5517,7 +5517,7 @@ class TestKubernetesExecutorConnectionTests:
         "airflow.providers.cncf.kubernetes.executors.kubernetes_executor_utils.AirflowKubernetesScheduler.delete_pod",
         autospec=True,
     )
-    def test_change_state(self, mock_delete_pod, started_executor, state, expected, pod_deleted):
+    def test_change_state(self, mock_delete_pod, started_executor, state, expected, pod_deleted) -> None:
         started_executor.pod_launch_failure_max_retries = -1
         started_executor.running = {self.key}
         details = {"container_reason": "ContainerCannotRun"}
@@ -5544,7 +5544,7 @@ class TestKubernetesExecutorConnectionTests:
         assert executor._should_create_pod_for_job(job) is not reaped
         assert (self.key in executor.task_publish_retries) is not reaped
 
-    def test_fail_connection_test_deletes_the_pod(self, executor, listed_connection_test_pod, mocker):
+    def test_fail_connection_test_deletes_the_pod(self, executor, listed_connection_test_pod, mocker) -> None:
         executor.running = {self.key}
         list_pods = mocker.patch.object(
             executor, "_list_pods", autospec=True, return_value=[listed_connection_test_pod]
@@ -5558,7 +5558,7 @@ class TestKubernetesExecutorConnectionTests:
             pod_name="connection-test-pod", namespace="default"
         )
 
-    def test_fail_connection_test_leaves_pods_it_did_not_dispatch(self, executor, mocker):
+    def test_fail_connection_test_leaves_pods_it_did_not_dispatch(self, executor, mocker) -> None:
         list_pods = mocker.patch.object(executor, "_list_pods", autospec=True)
 
         executor.fail_connection_test(self.key)
@@ -5568,7 +5568,7 @@ class TestKubernetesExecutorConnectionTests:
     @pytest.mark.parametrize(
         "error", [ApiException(status=500), ProtocolError("reset")], ids=["api-error", "connection-error"]
     )
-    def test_fail_connection_test_survives_kube_api_errors(self, executor, mocker, error):
+    def test_fail_connection_test_survives_kube_api_errors(self, executor, mocker, error) -> None:
         executor.running = {self.key}
         mocker.patch.object(executor, "_list_pods", autospec=True, side_effect=error)
 
@@ -5576,7 +5576,7 @@ class TestKubernetesExecutorConnectionTests:
 
         assert not executor.running
 
-    def test_connection_test_pods_are_not_adopted(self, executor, listed_connection_test_pod, mocker):
+    def test_connection_test_pods_are_not_adopted(self, executor, listed_connection_test_pod, mocker) -> None:
         kube_client = mocker.create_autospec(CoreV1Api, instance=True)
 
         executor.adopt_launched_task(kube_client, listed_connection_test_pod, {})
@@ -5632,7 +5632,7 @@ class TestKubernetesConnectionTestPods:
         assert pod.spec.containers[0].image == "configured-image"
         assert pod.spec.containers[0].args == pod_generator.workload_to_command_args(connection_test_workload)
 
-    def test_process_watcher_task(self, kubernetes_scheduler_factory, key):
+    def test_process_watcher_task(self, kubernetes_scheduler_factory, key) -> None:
         scheduler = kubernetes_scheduler_factory()
         watch = KubernetesWatch("pod", "default", None, self.ANNOTATIONS, "1", None)
 
@@ -5640,7 +5640,7 @@ class TestKubernetesConnectionTestPods:
 
         assert scheduler.result_queue.get_nowait().key == key
 
-    def test_watcher_reports_failed_connection_test(self, mocker, kube_config):
+    def test_watcher_reports_failed_connection_test(self, mocker, kube_config) -> None:
         watcher_queue = mocker.create_autospec(Queue, instance=True)
         watcher = KubernetesJobWatcher("airflow", watcher_queue, "0", "123", kube_config)
         pod = k8s.V1Pod(
@@ -5661,10 +5661,10 @@ class TestKubernetesConnectionTestPods:
         assert watch.state == ConnectionTestState.FAILED
         assert watch.annotations == self.ANNOTATIONS
 
-    def test_format_pod_log_key(self):
+    def test_format_pod_log_key(self) -> None:
         assert _format_pod_log_key(self.ANNOTATIONS) == f"connection-test:{CONNECTION_TEST_ID}"
 
-    def test_watcher_forwards_only_connection_test_annotations(self, mocker, kube_config):
+    def test_watcher_forwards_only_connection_test_annotations(self, mocker, kube_config) -> None:
         watcher = KubernetesJobWatcher("airflow", Queue(), "0", "123", kube_config)
         pod = k8s.V1Pod(
             metadata=k8s.V1ObjectMeta(

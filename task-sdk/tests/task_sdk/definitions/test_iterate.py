@@ -128,7 +128,7 @@ class TestIterate:
             with pytest.raises(ValueError, match=r"iterate\(\) got an unexpected type 'NoneType'"):
                 show.iterate(number=None)
 
-    def test_iterate_marks_partial_as_expanded(self, recwarn):
+    def test_iterate_marks_partial_as_expanded(self, recwarn) -> None:
         """Test that .iterate() (like .expand()) flags the OperatorPartial as consumed, so
         OperatorPartial.__del__ does not spuriously warn "Task ... was never mapped!" once the
         partial and its resulting operator are garbage collected."""
@@ -179,7 +179,7 @@ class TestIterateInTaskGroup:
             pytest.param(False, False, "", id="no-prefix"),
         ],
     )
-    def test_task_ids_are_prefixed_once(self, prefix_group_id, nested, prefix):
+    def test_task_ids_are_prefixed_once(self, prefix_group_id, nested, prefix) -> None:
         dag, decorated, classic = self._dag(prefix_group_id, nested)
 
         assert sorted(dag.task_dict) == sorted(f"{prefix}{name}" for name in ("c", "f", "g"))
@@ -209,12 +209,12 @@ class TestIterateRejectsOperatorsThatSkipDownstream:
 
     @pytest.mark.parametrize("name", ["short_circuit", "branch"])
     @pytest.mark.parametrize("build", ["_classic", "_decorated"])
-    def test_skip_capable_operator_is_rejected(self, build, name):
+    def test_skip_capable_operator_is_rejected(self, build, name) -> None:
         with DAG(f"rejects_{build}_{name}"):
             with pytest.raises(TypeError, match="can skip downstream tasks and cannot be iterated"):
                 getattr(self, build)(name)
 
-    def test_a_stub_task_is_rejected(self):
+    def test_a_stub_task_is_rejected(self) -> None:
         """A stub's code runs in another runtime, which gets the task as one task instance."""
 
         def process(x): ...
@@ -249,7 +249,7 @@ def test_a_iteration_concurrency_that_is_no_integer_is_refused_when_the_dag_is_p
             partial.iterate(value=[1, 2])
 
 
-def test_a_iteration_concurrency_of_none_is_accepted_by_expand():
+def test_a_iteration_concurrency_of_none_is_accepted_by_expand() -> None:
     """None is "not set", as for a plain task: only a value is refused outside ``.iterate()``."""
     with DAG("test_dag"):
         mapped = TakesAValue.partial(task_id="t", iteration_concurrency=None).expand(value=[1, 2])

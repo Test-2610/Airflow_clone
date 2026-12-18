@@ -60,7 +60,7 @@ TEMPDIR_MOCK_RETURN_VALUE = "/mkdtemp"
         ),
     ],
 )
-def test_hook_usage(docker_hook_patcher, docker_conn_id, tls_params: dict):
+def test_hook_usage(docker_hook_patcher, docker_conn_id, tls_params: dict) -> None:
     """Test that operator use DockerHook."""
     docker_hook_patcher.construct_tls_config.return_value = "MOCK-TLS-VALUE"
     expected_tls_call_args = {
@@ -103,12 +103,12 @@ def test_hook_usage(docker_hook_patcher, docker_conn_id, tls_params: dict):
         pytest.param("", {}, id="empty-string"),
     ],
 )
-def test_unpack_environment_variables(env_str, expected):
+def test_unpack_environment_variables(env_str, expected) -> None:
     assert DockerOperator.unpack_environment_variables(env_str) == expected
 
 
 @pytest.mark.parametrize("container_exists", [True, False])
-def test_on_kill_client_created(docker_api_client_patcher, container_exists):
+def test_on_kill_client_created(docker_api_client_patcher, container_exists) -> None:
     """Test operator on_kill method if APIClient created."""
     op = DockerOperator(image=TEST_IMAGE, hostname=TEST_DOCKER_URL, task_id="test_on_kill")
     op.container = {"Id": "some_id"} if container_exists else None
@@ -121,7 +121,7 @@ def test_on_kill_client_created(docker_api_client_patcher, container_exists):
         docker_api_client_patcher.return_value.stop.assert_not_called()
 
 
-def test_on_kill_auto_remove_force(docker_api_client_patcher):
+def test_on_kill_auto_remove_force(docker_api_client_patcher) -> None:
     """Test that on_kill removes the container when auto_remove='force'."""
     op = DockerOperator(
         image=TEST_IMAGE, hostname=TEST_DOCKER_URL, task_id="test_on_kill", auto_remove="force"
@@ -136,7 +136,7 @@ def test_on_kill_auto_remove_force(docker_api_client_patcher):
 
 
 @pytest.mark.parametrize("auto_remove", ["success", "never"])
-def test_on_kill_auto_remove_not_force(docker_api_client_patcher, auto_remove):
+def test_on_kill_auto_remove_not_force(docker_api_client_patcher, auto_remove) -> None:
     """Test that on_kill does NOT remove the container when auto_remove is not 'force'."""
     op = DockerOperator(
         image=TEST_IMAGE, hostname=TEST_DOCKER_URL, task_id="test_on_kill", auto_remove=auto_remove
@@ -150,7 +150,7 @@ def test_on_kill_auto_remove_not_force(docker_api_client_patcher, auto_remove):
     docker_api_client_patcher.return_value.remove_container.assert_not_called()
 
 
-def test_on_kill_auto_remove_force_api_error(docker_api_client_patcher):
+def test_on_kill_auto_remove_force_api_error(docker_api_client_patcher) -> None:
     """Test that on_kill logs and swallows APIError when remove_container fails."""
     docker_api_client_patcher.return_value.remove_container.side_effect = APIError("container already gone")
 
@@ -167,7 +167,7 @@ def test_on_kill_auto_remove_force_api_error(docker_api_client_patcher):
     docker_api_client_patcher.return_value.remove_container.assert_called_once_with("some_id", force=True)
 
 
-def test_on_kill_client_not_created(docker_api_client_patcher):
+def test_on_kill_client_not_created(docker_api_client_patcher) -> None:
     """Test operator on_kill method if APIClient not created in case of error."""
     docker_api_client_patcher.side_effect = APIError("Fake Client Error")
     mock_container = mock.MagicMock()
@@ -222,7 +222,7 @@ class TestDockerOperator:
         self.tempdir_patcher.stop()
         self.dotenv_patcher.stop()
 
-    def test_execute(self):
+    def test_execute(self) -> None:
         stringio_patcher = mock.patch("airflow.providers.docker.operators.docker.StringIO")
         stringio_mock = stringio_patcher.start()
         stringio_mock.side_effect = lambda *args: args[0]
@@ -305,7 +305,7 @@ class TestDockerOperator:
         self.dotenv_mock.assert_called_once_with(stream="ENV=FILE\nVAR=VALUE")
         stringio_patcher.stop()
 
-    def test_execute_no_temp_dir(self):
+    def test_execute_no_temp_dir(self) -> None:
         stringio_patcher = mock.patch("airflow.providers.docker.operators.docker.StringIO")
         stringio_mock = stringio_patcher.start()
         stringio_mock.side_effect = lambda *args: args[0]
@@ -378,7 +378,7 @@ class TestDockerOperator:
         self.dotenv_mock.assert_called_once_with(stream="ENV=FILE\nVAR=VALUE")
         stringio_patcher.stop()
 
-    def test_execute_fallback_temp_dir(self, caplog):
+    def test_execute_fallback_temp_dir(self, caplog) -> None:
         self.client_mock.create_container.side_effect = [
             APIError(message=f"wrong path: {TEMPDIR_MOCK_RETURN_VALUE}"),
             {"Id": "some_id"},
@@ -513,7 +513,7 @@ class TestDockerOperator:
         self.dotenv_mock.assert_called_with(stream="ENV=FILE\nVAR=VALUE")
         stringio_patcher.stop()
 
-    def test_private_environment_is_private(self):
+    def test_private_environment_is_private(self) -> None:
         operator = DockerOperator(
             private_environment={"PRIVATE": "MESSAGE"}, image=TEST_IMAGE, task_id="unittest"
         )
@@ -522,7 +522,7 @@ class TestDockerOperator:
         )
 
     @mock.patch("airflow.providers.docker.operators.docker.StringIO")
-    def test_environment_overrides_env_file(self, stringio_mock):
+    def test_environment_overrides_env_file(self, stringio_mock) -> None:
         stringio_mock.side_effect = lambda *args: args[0]
         operator = DockerOperator(
             command="env",
@@ -561,7 +561,7 @@ class TestDockerOperator:
         stringio_mock.assert_called_once_with("UNIT=FILE\nPRIVATE=FILE\nVAR=VALUE")
         self.dotenv_mock.assert_called_once_with(stream="UNIT=FILE\nPRIVATE=FILE\nVAR=VALUE")
 
-    def test_execute_unicode_logs(self):
+    def test_execute_unicode_logs(self) -> None:
         self.client_mock.attach.return_value = ["unicode container log 😁"]
 
         original_raise_exceptions = logging.raiseExceptions
@@ -596,7 +596,7 @@ class TestDockerOperator:
             ({"skip_on_exit_code": (100,)}, 101, AirflowException),
         ],
     )
-    def test_skip(self, kwargs, actual_exit_code, expected_exc):
+    def test_skip(self, kwargs, actual_exit_code, expected_exc) -> None:
         msg = {"StatusCode": actual_exit_code}
         self.client_mock.wait.return_value = msg
 
@@ -608,7 +608,7 @@ class TestDockerOperator:
             with pytest.raises(expected_exc):
                 operator.execute({})
 
-    def test_execute_container_fails(self):
+    def test_execute_container_fails(self) -> None:
         failed_msg = {"StatusCode": 1}
         log_line = ["unicode container log 😁   \n", b"byte string container log\n"]
         expected_message = "Docker container failed: {failed_msg}"
@@ -625,7 +625,7 @@ class TestDockerOperator:
         )
         assert raised_exception.value.logs == [log_line[0].rstrip(), log_line[1].decode("utf-8").rstrip()]
 
-    def test_auto_remove_container_fails(self):
+    def test_auto_remove_container_fails(self) -> None:
         self.client_mock.wait.return_value = {"StatusCode": 1}
         operator = DockerOperator(image="ubuntu", owner="unittest", task_id="unittest", auto_remove="success")
         operator.container = {"Id": "some_id"}
@@ -634,7 +634,7 @@ class TestDockerOperator:
 
         self.client_mock.remove_container.assert_called_once_with("some_id")
 
-    def test_execute_xcom_behavior(self):
+    def test_execute_xcom_behavior(self) -> None:
         self.client_mock.pull.return_value = [b'{"status":"pull log"}']
         kwargs = {
             "api_version": "1.19",
@@ -665,7 +665,7 @@ class TestDockerOperator:
         assert xcom_all_result == ["container log  😁", "byte string container log"]
         assert no_xcom_push_result is None
 
-    def test_execute_xcom_behavior_bytes(self):
+    def test_execute_xcom_behavior_bytes(self) -> None:
         self.log_messages = [b"container log 1 \n", b"container log 2\n"]
         self.client_mock.pull.return_value = [b'{"status":"pull log"}']
         self.client_mock.attach.return_value = iter([b"container log 1 \n", b"container log 2\n"])
@@ -704,7 +704,7 @@ class TestDockerOperator:
         assert xcom_all_result == ["container log 1", "container log 2"]
         assert no_xcom_push_result is None
 
-    def test_execute_xcom_behavior_no_result(self):
+    def test_execute_xcom_behavior_no_result(self) -> None:
         self.log_messages = []
         self.client_mock.pull.return_value = [b'{"status":"pull log"}']
         self.client_mock.attach.return_value = iter([])
@@ -738,7 +738,7 @@ class TestDockerOperator:
         assert xcom_all_result is None
         assert no_xcom_push_result is None
 
-    def test_extra_hosts(self):
+    def test_extra_hosts(self) -> None:
         hosts_obj = mock.Mock()
         operator = DockerOperator(task_id="test", image="test", extra_hosts=hosts_obj)
         operator.execute(None)
@@ -747,7 +747,7 @@ class TestDockerOperator:
         assert "extra_hosts" in self.client_mock.create_host_config.call_args.kwargs
         assert hosts_obj is self.client_mock.create_host_config.call_args.kwargs["extra_hosts"]
 
-    def test_privileged(self):
+    def test_privileged(self) -> None:
         privileged = mock.Mock()
         operator = DockerOperator(task_id="test", image="test", privileged=privileged)
         operator.execute(None)
@@ -756,7 +756,7 @@ class TestDockerOperator:
         assert "privileged" in self.client_mock.create_host_config.call_args.kwargs
         assert privileged is self.client_mock.create_host_config.call_args.kwargs["privileged"]
 
-    def test_port_bindings(self):
+    def test_port_bindings(self) -> None:
         port_bindings = {8000: 8080}
         operator = DockerOperator(task_id="test", image="test", port_bindings=port_bindings)
         operator.execute(None)
@@ -765,7 +765,7 @@ class TestDockerOperator:
         assert "port_bindings" in self.client_mock.create_host_config.call_args.kwargs
         assert port_bindings == self.client_mock.create_host_config.call_args.kwargs["port_bindings"]
 
-    def test_ulimits(self):
+    def test_ulimits(self) -> None:
         ulimits = [Ulimit(name="nofile", soft=1024, hard=2048)]
         operator = DockerOperator(task_id="test", image="test", ulimits=ulimits)
         operator.execute(None)
@@ -778,23 +778,23 @@ class TestDockerOperator:
         "auto_remove",
         ["True", "false", pytest.param(None, id="none"), pytest.param(None, id="empty"), "here-and-now"],
     )
-    def test_auto_remove_invalid(self, auto_remove):
+    def test_auto_remove_invalid(self, auto_remove) -> None:
         with pytest.raises(ValueError, match="Invalid `auto_remove` value"):
             DockerOperator(task_id="test", image="test", auto_remove=auto_remove)
 
-    def test_respect_docker_host_env(self, monkeypatch):
+    def test_respect_docker_host_env(self, monkeypatch) -> None:
         monkeypatch.setenv("DOCKER_HOST", "tcp://docker-host-from-env:2375")
         operator = DockerOperator(task_id="test", image="test")
         assert operator.docker_url == "tcp://docker-host-from-env:2375"
 
-    def test_docker_host_env_empty(self, monkeypatch):
+    def test_docker_host_env_empty(self, monkeypatch) -> None:
         monkeypatch.setenv("DOCKER_HOST", "")
         operator = DockerOperator(task_id="test", image="test")
         # The docker CLI ignores the empty string and defaults to unix://var/run/docker.sock
         # We want to ensure the same behavior.
         assert operator.docker_url == "unix://var/run/docker.sock"
 
-    def test_docker_host_env_unset(self, monkeypatch):
+    def test_docker_host_env_unset(self, monkeypatch) -> None:
         monkeypatch.delenv("DOCKER_HOST", raising=False)
         operator = DockerOperator(task_id="test", image="test")
         assert operator.docker_url == "unix://var/run/docker.sock"
@@ -837,12 +837,12 @@ class TestDockerOperator:
         ],
     )
     @mock.patch("logging.Logger")
-    def test_fetch_logs(self, logger_mock, log_lines, expected_lines):
+    def test_fetch_logs(self, logger_mock, log_lines, expected_lines) -> None:
         fetch_logs(log_lines, logger_mock)
         assert logger_mock.info.call_args_list == [call("%s", line) for line in expected_lines]
 
     @pytest.mark.parametrize("labels", ({"key": "value"}, ["key=value"]))
-    def test_labels(self, labels: dict[str, str] | list[str]):
+    def test_labels(self, labels: dict[str, str] | list[str]) -> None:
         operator = DockerOperator(task_id="test", image="test", labels=labels)
         operator.execute({})
         self.client_mock.create_container.assert_called_once()
@@ -850,7 +850,7 @@ class TestDockerOperator:
         assert labels == self.client_mock.create_container.call_args.kwargs["labels"]
 
     @pytest.mark.db_test
-    def test_basic_docker_operator_with_template_fields(self, create_task_instance_of_operator):
+    def test_basic_docker_operator_with_template_fields(self, create_task_instance_of_operator) -> None:
         from docker.types import Mount
 
         ti = create_task_instance_of_operator(
@@ -865,7 +865,7 @@ class TestDockerOperator:
         assert rendered.container_name == f"python_{ti.dag_id}"
         assert rendered.mounts[0]["Target"] == f"/{ti.run_id}"
 
-    def test_dict_mounts_are_normalized_to_mount_objects(self):
+    def test_dict_mounts_are_normalized_to_mount_objects(self) -> None:
         op = DockerOperator(
             task_id="test",
             image="test",
@@ -886,7 +886,7 @@ class TestDockerOperator:
         assert passed_mounts[1]["Target"] == "/logs"
 
     @pytest.mark.db_test
-    def test_dict_mounts_are_templated(self, create_task_instance_of_operator):
+    def test_dict_mounts_are_templated(self, create_task_instance_of_operator) -> None:
         ti = create_task_instance_of_operator(
             operator_class=DockerOperator,
             dag_id="test",
@@ -900,7 +900,7 @@ class TestDockerOperator:
         assert rendered.mounts[0]["target"] == f"/{ti.run_id}"
 
     @pytest.mark.db_test
-    def test_mount_objects_survive_render_then_execute(self, create_task_instance_of_operator):
+    def test_mount_objects_survive_render_then_execute(self, create_task_instance_of_operator) -> None:
         # A user-supplied Mount is a dict subclass, so the templater flattens it to a
         # plain API-cased dict during rendering. Drive the real render -> execute path
         # to prove execute() forwards it to docker-py instead of raising on it.

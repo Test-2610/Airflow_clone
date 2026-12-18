@@ -30,7 +30,7 @@ from airflow.sdk.types import RuntimeTaskInstanceProtocol
 
 
 class TestBranchMixIn:
-    def test_do_branch_with_none_skips_all(self):
+    def test_do_branch_with_none_skips_all(self) -> None:
         """do_branch(context, None) should skip all downstream tasks."""
         mixin = BranchMixIn()
 
@@ -51,7 +51,7 @@ class TestBranchMixIn:
 
         assert set(exc_info.value.tasks) == {("down1", -1), ("down2", -1)}
 
-    def test_do_branch_with_string(self):
+    def test_do_branch_with_string(self) -> None:
         """do_branch(context, 'down1') should follow down1 and skip others."""
         mixin = BranchMixIn()
 
@@ -75,7 +75,7 @@ class TestBranchMixIn:
 
         assert exc_info.value.tasks == [("down2", -1)]
 
-    def test_expand_task_group_roots(self):
+    def test_expand_task_group_roots(self) -> None:
         """_expand_task_group_roots should expand task group into root task IDs."""
         mixin = BranchMixIn()
 
@@ -95,7 +95,7 @@ class TestBranchMixIn:
         result = list(mixin._expand_task_group_roots(ti, ["tg"]))
         assert result == ["tg.root1", "tg.root2"]
 
-    def test_expand_task_group_roots_passthrough(self):
+    def test_expand_task_group_roots_passthrough(self) -> None:
         """_expand_task_group_roots should pass through regular task IDs."""
         mixin = BranchMixIn()
 
@@ -111,11 +111,11 @@ class TestBranchMixIn:
 
 
 class TestBaseBranchOperator:
-    def test_choose_branch_not_implemented(self):
+    def test_choose_branch_not_implemented(self) -> None:
         """BaseBranchOperator.choose_branch should raise NotImplementedError."""
         op = BaseBranchOperator.__new__(BaseBranchOperator)
         with pytest.raises(NotImplementedError):
             op.choose_branch({})
 
-    def test_inherits_from_skipmixin_flag(self):
+    def test_inherits_from_skipmixin_flag(self) -> None:
         assert BaseBranchOperator.inherits_from_skipmixin is True

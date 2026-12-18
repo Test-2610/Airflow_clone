@@ -104,7 +104,7 @@ TEST_BUILD_INSTANCE = dict(
 
 class TestCloudBuildOperator:
     @mock.patch(CLOUD_BUILD_HOOK_PATH)
-    def test_cancel_build(self, mock_hook):
+    def test_cancel_build(self, mock_hook) -> None:
         mock_hook.return_value.cancel_build.return_value = Build()
 
         operator = CloudBuildCancelBuildOperator(id_=TRIGGER_ID, task_id="id")
@@ -116,7 +116,7 @@ class TestCloudBuildOperator:
         )
 
     @mock.patch(CLOUD_BUILD_HOOK_PATH)
-    def test_create_build(self, mock_hook):
+    def test_create_build(self, mock_hook) -> None:
         mock_hook.return_value.create_build_without_waiting_for_result.return_value = (BUILD, BUILD_ID)
         mock_hook.return_value.wait_for_operation.return_value = Build()
 
@@ -131,7 +131,7 @@ class TestCloudBuildOperator:
         mock_hook.return_value.wait_for_operation.assert_called_once_with(timeout=None, operation=BUILD)
 
     @mock.patch(CLOUD_BUILD_HOOK_PATH)
-    def test_create_build_with_missing_build(self, mock_hook):
+    def test_create_build_with_missing_build(self, mock_hook) -> None:
         mock_hook.return_value.create_build_without_waiting_for_result.return_value = Build()
         with pytest.raises((TypeError, AirflowException), match="missing keyword argument 'build'"):
             CloudBuildCreateBuildOperator(task_id="id")
@@ -153,7 +153,7 @@ class TestCloudBuildOperator:
             ),
         ],
     )
-    def test_load_templated(self, file_type, file_content):
+    def test_load_templated(self, file_type, file_content) -> None:
         with tempfile.NamedTemporaryFile(suffix=file_type, mode="w+") as f:
             f.writelines(file_content)
             f.flush()
@@ -165,7 +165,7 @@ class TestCloudBuildOperator:
             expected_body = {"steps": [{"name": "ubuntu", "args": ["echo", "Hello {{ params.name }}!"]}]}
             assert expected_body == operator.build
 
-    def test_init_does_not_duplicate_build(self):
+    def test_init_does_not_duplicate_build(self) -> None:
         build_path = "path/to/build.json"
         operator = CloudBuildCreateBuildOperator(build=build_path, task_id="task-id")
         assert operator.build == build_path
@@ -173,7 +173,7 @@ class TestCloudBuildOperator:
         # could read instead of self.build, whatever it is named.
         assert [name for name, value in vars(operator).items() if value is build_path] == ["build"]
 
-    def test_prepare_template_second_call_is_no_op(self, tmp_path):
+    def test_prepare_template_second_call_is_no_op(self, tmp_path) -> None:
         expected_body = {"steps": [{"name": "ubuntu", "args": ["echo", "Hello {{ params.name }}!"]}]}
         build_file = tmp_path / "build.json"
         build_file.write_text(json.dumps(expected_body))
@@ -188,7 +188,7 @@ class TestCloudBuildOperator:
         assert expected_body == operator.build
 
     @mock.patch(CLOUD_BUILD_HOOK_PATH)
-    def test_create_build_trigger(self, mock_hook):
+    def test_create_build_trigger(self, mock_hook) -> None:
         mock_hook.return_value.create_build_trigger.return_value = BuildTrigger()
 
         operator = CloudBuildCreateBuildTriggerOperator(trigger=BUILD_TRIGGER, task_id="id")
@@ -205,7 +205,7 @@ class TestCloudBuildOperator:
         )
 
     @mock.patch(CLOUD_BUILD_HOOK_PATH)
-    def test_delete_build_trigger(self, mock_hook):
+    def test_delete_build_trigger(self, mock_hook) -> None:
         mock_hook.return_value.delete_build_trigger.return_value = None
 
         operator = CloudBuildDeleteBuildTriggerOperator(trigger_id=TRIGGER_ID, task_id="id")
@@ -222,7 +222,7 @@ class TestCloudBuildOperator:
         )
 
     @mock.patch(CLOUD_BUILD_HOOK_PATH)
-    def test_get_build(self, mock_hook):
+    def test_get_build(self, mock_hook) -> None:
         mock_hook.return_value.get_build.return_value = Build()
 
         operator = CloudBuildGetBuildOperator(id_=BUILD_ID, task_id="id")
@@ -234,7 +234,7 @@ class TestCloudBuildOperator:
         )
 
     @mock.patch(CLOUD_BUILD_HOOK_PATH)
-    def test_get_build_trigger(self, mock_hook):
+    def test_get_build_trigger(self, mock_hook) -> None:
         mock_hook.return_value.get_build_trigger.return_value = BuildTrigger()
 
         operator = CloudBuildGetBuildTriggerOperator(trigger_id=TRIGGER_ID, task_id="id")
@@ -251,7 +251,7 @@ class TestCloudBuildOperator:
         )
 
     @mock.patch(CLOUD_BUILD_HOOK_PATH)
-    def test_list_build_triggers(self, mock_hook):
+    def test_list_build_triggers(self, mock_hook) -> None:
         mock_hook.return_value.list_build_triggers.return_value = mock.MagicMock()
 
         operator = CloudBuildListBuildTriggersOperator(task_id="id", location="global")
@@ -269,7 +269,7 @@ class TestCloudBuildOperator:
         )
 
     @mock.patch(CLOUD_BUILD_HOOK_PATH)
-    def test_list_builds(self, mock_hook):
+    def test_list_builds(self, mock_hook) -> None:
         mock_hook.return_value.list_builds.return_value = mock.MagicMock()
 
         operator = CloudBuildListBuildsOperator(task_id="id", location="global")
@@ -287,7 +287,7 @@ class TestCloudBuildOperator:
         )
 
     @mock.patch(CLOUD_BUILD_HOOK_PATH)
-    def test_retry_build(self, mock_hook):
+    def test_retry_build(self, mock_hook) -> None:
         mock_hook.return_value.retry_build.return_value = Build()
 
         operator = CloudBuildRetryBuildOperator(id_=BUILD_ID, task_id="id")
@@ -305,7 +305,7 @@ class TestCloudBuildOperator:
         )
 
     @mock.patch(CLOUD_BUILD_HOOK_PATH)
-    def test_run_build_trigger(self, mock_hook):
+    def test_run_build_trigger(self, mock_hook) -> None:
         mock_hook.return_value.run_build_trigger.return_value = Build()
 
         operator = CloudBuildRunBuildTriggerOperator(trigger_id=TRIGGER_ID, source=REPO_SOURCE, task_id="id")
@@ -324,7 +324,7 @@ class TestCloudBuildOperator:
         )
 
     @mock.patch(CLOUD_BUILD_HOOK_PATH)
-    def test_update_build_trigger(self, mock_hook):
+    def test_update_build_trigger(self, mock_hook) -> None:
         mock_hook.return_value.update_build_trigger.return_value = BuildTrigger()
 
         operator = CloudBuildUpdateBuildTriggerOperator(
@@ -345,7 +345,7 @@ class TestCloudBuildOperator:
 
 
 class TestBuildProcessor:
-    def test_verify_source(self):
+    def test_verify_source(self) -> None:
         error_message = r"The source could not be determined."
         with pytest.raises(AirflowException, match=error_message):
             BuildProcessor(build={"source": {"storage_source": {}, "repo_source": {}}}).process_body()
@@ -374,7 +374,7 @@ class TestBuildProcessor:
             ),
         ],
     )
-    def test_convert_repo_url_to_dict_valid(self, url, expected_dict):
+    def test_convert_repo_url_to_dict_valid(self, url, expected_dict) -> None:
         body = {"source": {"repo_source": url}}
         body = BuildProcessor(build=body).process_body()
         assert body.source.repo_source == RepoSource(expected_dict)
@@ -387,7 +387,7 @@ class TestBuildProcessor:
             "://source.cloud.google.com/airflow-project/airflow-repo",
         ],
     )
-    def test_convert_repo_url_to_dict_invalid(self, url):
+    def test_convert_repo_url_to_dict_invalid(self, url) -> None:
         body = {"source": {"repo_source": url}}
         with pytest.raises(AirflowException, match="Invalid URL."):
             BuildProcessor(build=body).process_body()
@@ -405,19 +405,19 @@ class TestBuildProcessor:
             ),
         ],
     )
-    def test_convert_storage_url_to_dict_valid(self, url, expected_dict):
+    def test_convert_storage_url_to_dict_valid(self, url, expected_dict) -> None:
         body = {"source": {"storage_source": url}}
         body = BuildProcessor(build=body).process_body()
         assert body.source.storage_source == StorageSource(expected_dict)
 
     @pytest.mark.parametrize("url", ["///object", "gsXXa:///object", "gs://bucket-name/", "gs://bucket-name"])
-    def test_convert_storage_url_to_dict_invalid(self, url):
+    def test_convert_storage_url_to_dict_invalid(self, url) -> None:
         body = {"source": {"storage_source": url}}
         with pytest.raises(AirflowException, match="Invalid URL."):
             BuildProcessor(build=body).process_body()
 
     @pytest.mark.parametrize("source_key", ["storage_source", "repo_source"])
-    def test_do_nothing(self, source_key):
+    def test_do_nothing(self, source_key) -> None:
         body = {"source": {source_key: {}}}
         expected_body = deepcopy(body)
 
@@ -455,7 +455,7 @@ def test_async_create_build_fires_correct_trigger_should_execute_successfully(
 
 
 @mock.patch(CLOUD_BUILD_HOOK_PATH)
-def test_async_create_build_without_wait_should_execute_successfully(mock_hook):
+def test_async_create_build_without_wait_should_execute_successfully(mock_hook) -> None:
     mock_hook.return_value.create_build_without_waiting_for_result.return_value = (BUILD, BUILD_ID)
     mock_hook.return_value.get_build.return_value = Build()
 
@@ -506,7 +506,7 @@ def test_async_create_build_correct_logging_should_execute_successfully(
     mock_log_info.assert_called_with("Cloud Build completed with response %s ", "Build completed")
 
 
-def test_async_create_build_error_event_should_throw_exception():
+def test_async_create_build_error_event_should_throw_exception() -> None:
     operator = CloudBuildCreateBuildOperator(
         build=BUILD,
         task_id="id",
@@ -517,7 +517,7 @@ def test_async_create_build_error_event_should_throw_exception():
 
 
 @mock.patch(CLOUD_BUILD_HOOK_PATH)
-def test_async_create_build_with_missing_build_should_throw_exception(mock_hook):
+def test_async_create_build_with_missing_build_should_throw_exception(mock_hook) -> None:
     mock_hook.return_value.create_build.return_value = Build()
     with pytest.raises((TypeError, AirflowException), match="missing keyword argument 'build'"):
         CloudBuildCreateBuildOperator(task_id="id")
@@ -540,7 +540,7 @@ def test_async_create_build_with_missing_build_should_throw_exception(mock_hook)
         ),
     ],
 )
-def test_async_load_templated_should_execute_successfully(file_type, file_content):
+def test_async_load_templated_should_execute_successfully(file_type, file_content) -> None:
     with tempfile.NamedTemporaryFile(suffix=file_type, mode="w+") as f:
         f.writelines(file_content)
         f.flush()

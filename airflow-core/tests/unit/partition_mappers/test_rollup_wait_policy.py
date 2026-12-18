@@ -42,15 +42,15 @@ def make_mapper():
 
 
 class TestPolicyConstruction:
-    def test_minimum_count_zero_rejected(self):
+    def test_minimum_count_zero_rejected(self) -> None:
         with pytest.raises(ValueError, match="MinimumCount\\(0\\) is degenerate"):
             MinimumCount(0)
 
     @pytest.mark.parametrize("n", [5, -3])
-    def test_minimum_count_stores_n(self, n):
+    def test_minimum_count_stores_n(self, n) -> None:
         assert MinimumCount(n).n == n
 
-    def test_default_wait_policy_is_wait_for_all_instance(self, make_mapper):
+    def test_default_wait_policy_is_wait_for_all_instance(self, make_mapper) -> None:
         mapper = make_mapper()
         assert isinstance(mapper.wait_policy, WaitForAll)
 
@@ -64,7 +64,7 @@ class TestPolicySemantics:
             (4, 5, False),
         ],
     )
-    def test_wait_for_all_is_satisfied(self, matched, expected, fires):
+    def test_wait_for_all_is_satisfied(self, matched, expected, fires) -> None:
         assert WaitForAll().is_satisfied(matched, expected) is fires
 
     @pytest.mark.parametrize(
@@ -76,7 +76,7 @@ class TestPolicySemantics:
             (5, 4, True),  # window smaller than threshold — pure method returns True
         ],
     )
-    def test_minimum_count_positive_is_satisfied(self, matched, expected, fires):
+    def test_minimum_count_positive_is_satisfied(self, matched, expected, fires) -> None:
         assert MinimumCount(5).is_satisfied(matched, expected) is fires
 
     @pytest.mark.parametrize(
@@ -87,7 +87,7 @@ class TestPolicySemantics:
             (0, 0, True),  # clamp: max(0, 0 + -3) = 0, 0 >= 0
         ],
     )
-    def test_minimum_count_negative_is_satisfied(self, matched, expected, fires):
+    def test_minimum_count_negative_is_satisfied(self, matched, expected, fires) -> None:
         assert MinimumCount(-3).is_satisfied(matched, expected) is fires
 
     @pytest.mark.parametrize(
@@ -101,7 +101,7 @@ class TestPolicySemantics:
             (MinimumCount(-3), 60, False),
         ],
     )
-    def test_is_unreachable(self, policy, expected, unreachable):
+    def test_is_unreachable(self, policy, expected, unreachable) -> None:
         assert policy.is_unreachable(expected) is unreachable
 
 
@@ -114,13 +114,13 @@ class TestSerializeRoundTrip:
             pytest.param(MinimumCount(-3), id="minimum-count-negative-3"),
         ],
     )
-    def test_round_trip(self, policy, make_mapper):
+    def test_round_trip(self, policy, make_mapper) -> None:
         mapper = make_mapper(wait_policy=policy)
         restored = decode_partition_mapper(encode_partition_mapper(mapper))
         assert isinstance(restored, RollupMapper)
         assert restored.wait_policy == policy
 
-    def test_default_policy_wire_shape(self, make_mapper):
+    def test_default_policy_wire_shape(self, make_mapper) -> None:
         encoded = encode_partition_mapper(make_mapper())[Encoding.VAR]
         wp = encoded["wait_policy"]
         assert wp[Encoding.TYPE].endswith("WaitForAll")
@@ -128,7 +128,7 @@ class TestSerializeRoundTrip:
         assert "allow_missing" not in encoded
         assert "minimum_count" not in encoded
 
-    def test_non_builtin_wait_policy_rejected(self, make_mapper):
+    def test_non_builtin_wait_policy_rejected(self, make_mapper) -> None:
         class Custom(WaitPolicy):
             pass
 
@@ -147,10 +147,10 @@ class TestSerializeRoundTrip:
             pytest.param(WaitForAll(), {}, id="wait-for-all"),
         ],
     )
-    def test_core_wait_policy_re_encode_preserves_wire_shape(self, policy, expected_var):
+    def test_core_wait_policy_re_encode_preserves_wire_shape(self, policy, expected_var) -> None:
         assert encode_wait_policy(policy)[Encoding.VAR] == expected_var
 
-    def test_round_trip_fast_path_uses_core_wait_for_all(self, make_mapper):
+    def test_round_trip_fast_path_uses_core_wait_for_all(self, make_mapper) -> None:
         """After deserialization the wait_policy is a core-side WaitForAll."""
         mapper = make_mapper(wait_policy=WaitForAll())
         restored = decode_partition_mapper(encode_partition_mapper(mapper))
@@ -174,10 +174,10 @@ class TestWaitForAllKeySemantics:
             ({"a", "b", "c"}, {"a", "b"}, True),
         ],
     )
-    def test_wait_for_all_key_semantics(self, matched, expected, fires):
+    def test_wait_for_all_key_semantics(self, matched, expected, fires) -> None:
         assert WaitForAll().is_satisfied_by_keys(matched=matched, expected=expected).satisfied is fires
 
-    def test_minimum_count_uses_base_default(self):
+    def test_minimum_count_uses_base_default(self) -> None:
         """MinimumCount inherits the base default: set → count → is_satisfied."""
         expected2 = {str(i) for i in range(60)}
         assert (
@@ -237,7 +237,7 @@ class TestBaseDelegationEquivalence:
             ),
         ],
     )
-    def test_key_method_equals_count_method(self, policy, matched, expected):
+    def test_key_method_equals_count_method(self, policy, matched, expected) -> None:
         key_result = policy.is_satisfied_by_keys(matched=matched, expected=expected)
         count_result = policy.is_satisfied(matched=len(matched & expected), expected=len(expected))
         assert key_result.satisfied is count_result
@@ -313,7 +313,7 @@ class TestSchedulerDispatch:
             pytest.param(MinimumCount(-3), set(), set(), True, id="minimum-count-neg3-empty-window"),
         ],
     )
-    def test_dispatch(self, policy, expected_keys, matched_keys, fires):
+    def test_dispatch(self, policy, expected_keys, matched_keys, fires) -> None:
         result = policy.is_satisfied_by_keys(matched=matched_keys, expected=expected_keys)
         assert result.satisfied is fires
 
@@ -484,7 +484,7 @@ class TestUnreachableWarning:
             actual_by_asset={},
         )
 
-    def test_unreachable_policy_logs_warning_once(self, runner):
+    def test_unreachable_policy_logs_warning_once(self, runner) -> None:
         result = self._call(runner)
 
         assert result is False
@@ -499,7 +499,7 @@ class TestUnreachableWarning:
         assert runner._log.warning.mock_calls == [expected_warning_call]
         assert (self._TARGET_DAG_ID, self._NAME, self._URI) in runner._partition_unreachable_seen
 
-    def test_unreachable_policy_dedups_warning_across_calls(self, runner):
+    def test_unreachable_policy_dedups_warning_across_calls(self, runner) -> None:
         result1 = self._call(runner)
         result2 = self._call(runner)
 
@@ -508,7 +508,7 @@ class TestUnreachableWarning:
         # Warning fired exactly once — second call was suppressed by dedup set.
         assert len(runner._log.warning.mock_calls) == 1
 
-    def test_warn_unreachable_asset_partition_dedup(self, runner):
+    def test_warn_unreachable_asset_partition_dedup(self, runner) -> None:
         """_warn_unreachable_asset_partition called twice with the same key logs only once."""
         apdr = unittest.mock.MagicMock()
         apdr.target_dag_id = self._TARGET_DAG_ID

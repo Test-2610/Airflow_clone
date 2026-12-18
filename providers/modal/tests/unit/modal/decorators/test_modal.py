@@ -101,7 +101,7 @@ class TestModalTask:
         assert run_task.xcom.get(key="rows") == 3
         assert run_task.xcom.get(key="bytes") == 1024
 
-    def test_function_error_fails_the_task_with_its_exit_code(self, run_task, sandboxes):
+    def test_function_error_fails_the_task_with_its_exit_code(self, run_task, sandboxes) -> None:
         with DAG(dag_id="modal_dag"):
 
             @task.modal
@@ -273,7 +273,7 @@ class TestModalTask:
 
 
 class TestFailures:
-    def test_timeout_fails_the_task_with_exit_code_124(self, run_task, sandboxes):
+    def test_timeout_fails_the_task_with_exit_code_124(self, run_task, sandboxes) -> None:
         with DAG(dag_id="modal_dag"):
 
             @task.modal(timeout=1)

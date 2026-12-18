@@ -198,7 +198,7 @@ class TestKubernetesDecoratorsCommons(TestKubernetesDecoratorsBase):
         assert k8s_task.operator.cmds == expected_cmds
         assert k8s_task.operator.random_name_suffix is True
 
-    def test_decorators_with_marked_as_setup(self, task_decorator, decorator_name):
+    def test_decorators_with_marked_as_setup(self, task_decorator, decorator_name) -> None:
         """Test the @task.kubernetes[_cmd] decorated task works with setup decorator."""
         with self.dag_maker:
             task_function_name = setup(_prepare_task(task_decorator, decorator_name))
@@ -208,7 +208,7 @@ class TestKubernetesDecoratorsCommons(TestKubernetesDecoratorsBase):
         setup_task = self.dag.task_group.children[TASK_FUNCTION_NAME_ID]
         assert setup_task.is_setup
 
-    def test_decorators_with_marked_as_teardown(self, task_decorator, decorator_name):
+    def test_decorators_with_marked_as_teardown(self, task_decorator, decorator_name) -> None:
         """Test the @task.kubernetes[_cmd] decorated task works with teardown decorator."""
         with self.dag_maker:
             task_function_name = teardown(_prepare_task(task_decorator, decorator_name))

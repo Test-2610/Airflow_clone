@@ -67,7 +67,7 @@ def _context(task_store=None):
 
 
 class TestSnowparkContainerJobOperator:
-    def test_invalid_spec_combinations_at_init(self):
+    def test_invalid_spec_combinations_at_init(self) -> None:
         with pytest.raises(ValueError, match=r"Cannot specify both"):
             _make_operator(spec=SPEC, spec_stage=SPEC_STAGE, spec_text=SPEC_TEXT)
 
@@ -91,7 +91,7 @@ class TestSnowparkContainerJobOperator:
             ),
         ),
     )
-    def test_invalid_spec_combinations_at_execute(self, kwargs, match):
+    def test_invalid_spec_combinations_at_execute(self, kwargs, match) -> None:
         op = _make_operator(**kwargs)
         with pytest.raises(ValueError, match=match):
             op.execute(context=None)
@@ -111,7 +111,7 @@ class TestSnowparkContainerJobOperator:
         _make_operator(deferrable=deferrable, wait_for_completion=wait_for_completion)
         assert mock_log.warning.called is warns
 
-    def test_build_sql_with_spec_stage(self):
+    def test_build_sql_with_spec_stage(self) -> None:
         op = _make_operator()
         sql = op._build_sql()
         assert sql == (
@@ -120,7 +120,7 @@ class TestSnowparkContainerJobOperator:
             f" FROM {SPEC_STAGE} SPEC = '{SPEC}'"
         )
 
-    def test_build_sql_with_spec_text(self):
+    def test_build_sql_with_spec_text(self) -> None:
         op = _make_operator(spec=None, spec_stage=None, spec_text=SPEC_TEXT)
         sql = op._build_sql()
         assert sql == (
@@ -149,20 +149,20 @@ class TestSnowparkContainerJobOperator:
             ),
         ),
     )
-    def test_build_sql_optional_params(self, kwargs, expected):
+    def test_build_sql_optional_params(self, kwargs, expected) -> None:
         op = _make_operator(**kwargs)
         assert expected in op._build_sql()
 
-    def test_external_access_integrations_in_template_fields(self):
+    def test_external_access_integrations_in_template_fields(self) -> None:
         op = _make_operator(external_access_integrations=["test_eai"])
         assert "external_access_integrations" in op.template_fields
         assert hasattr(op, "external_access_integrations")
 
-    def test_external_id_key(self):
+    def test_external_id_key(self) -> None:
         assert _make_operator().external_id_key == "snowpark_container_job_name"
 
     @mock.patch(MOCK_HOOK_PATH)
-    def test_submit_job_parses_job_name(self, mock_hook_cls):
+    def test_submit_job_parses_job_name(self, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.run.return_value = SUBMIT_RESPONSE
         op = _make_operator()
@@ -175,7 +175,7 @@ class TestSnowparkContainerJobOperator:
     )
     @mock.patch.object(SnowparkContainerJobOperator, "_log_container_output")
     @mock.patch(MOCK_HOOK_PATH)
-    def test_poll_raises_on_terminal_failure(self, mock_hook_cls, mock_log, status):
+    def test_poll_raises_on_terminal_failure(self, mock_hook_cls, mock_log, status) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.run.return_value = {"status": status}
         op = _make_operator(poll_interval=0)
@@ -183,7 +183,7 @@ class TestSnowparkContainerJobOperator:
             op.poll_until_complete(JOB_NAME, None)
 
     @mock.patch(MOCK_HOOK_PATH)
-    def test_poll_raises_on_unexpected_status(self, mock_hook_cls):
+    def test_poll_raises_on_unexpected_status(self, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.run.return_value = {"status": "UNKNOWN"}
         op = _make_operator(poll_interval=0)
@@ -193,7 +193,7 @@ class TestSnowparkContainerJobOperator:
     @mock.patch.object(SnowparkContainerJobOperator, "_handle_final_status")
     @mock.patch("time.sleep")
     @mock.patch(MOCK_HOOK_PATH)
-    def test_poll_waits_through_pending_then_done(self, mock_hook_cls, mock_sleep, mock_handle):
+    def test_poll_waits_through_pending_then_done(self, mock_hook_cls, mock_sleep, mock_handle) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.run.side_effect = [
             {"status": "PENDING"},
@@ -233,7 +233,7 @@ class TestSnowparkContainerJobOperator:
             assert drop_call not in mock_hook.run.call_args_list
 
     @mock.patch(MOCK_HOOK_PATH)
-    def test_log_container_output_uses_info_on_done(self, mock_hook_cls):
+    def test_log_container_output_uses_info_on_done(self, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.run.return_value = ["container output here"]
         op = _make_operator()
@@ -243,7 +243,7 @@ class TestSnowparkContainerJobOperator:
         mock_info.assert_called_once_with("Logs for instance_id %d:\n%s", 0, "container output here")
 
     @mock.patch(MOCK_HOOK_PATH)
-    def test_log_container_output_uses_error_on_failure(self, mock_hook_cls):
+    def test_log_container_output_uses_error_on_failure(self, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.run.return_value = ["container output here"]
         op = _make_operator()
@@ -253,7 +253,7 @@ class TestSnowparkContainerJobOperator:
         mock_error.assert_called_once_with("Logs for instance_id %d:\n%s", 0, "container output here")
 
     @mock.patch(MOCK_HOOK_PATH)
-    def test_log_container_output_no_logs(self, mock_hook_cls):
+    def test_log_container_output_no_logs(self, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.run.return_value = [""]
         op = _make_operator()
@@ -263,7 +263,7 @@ class TestSnowparkContainerJobOperator:
         mock_info.assert_called_once_with("No logs returned for instance_id %d", 0)
 
     @mock.patch(MOCK_HOOK_PATH)
-    def test_log_container_output_multiple_replicas(self, mock_hook_cls):
+    def test_log_container_output_multiple_replicas(self, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.run.return_value = ["logs"]
         op = _make_operator(replicas=3)
@@ -273,7 +273,7 @@ class TestSnowparkContainerJobOperator:
         assert mock_info.call_count == 3
 
     @mock.patch(MOCK_HOOK_PATH)
-    def test_log_container_output_binds_arguments(self, mock_hook_cls):
+    def test_log_container_output_binds_arguments(self, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.run.return_value = ["logs"]
         op = _make_operator()
@@ -287,7 +287,7 @@ class TestSnowparkContainerJobOperator:
         )
 
     @mock.patch(MOCK_HOOK_PATH)
-    def test_log_container_output_swallows_fetch_error(self, mock_hook_cls):
+    def test_log_container_output_swallows_fetch_error(self, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.run.side_effect = Exception("Unable to retrieve logs")
         op = _make_operator()
@@ -297,14 +297,14 @@ class TestSnowparkContainerJobOperator:
         mock_warning.assert_called_once_with("Could not retrieve logs for instance_id %d: %s", 0, mock.ANY)
 
     @mock.patch(MOCK_HOOK_PATH)
-    def test_on_kill_no_job_name(self, mock_hook_cls):
+    def test_on_kill_no_job_name(self, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         op = _make_operator()
         op.on_kill()
         mock_hook.run.assert_not_called()
 
     @mock.patch(MOCK_HOOK_PATH)
-    def test_on_kill_drops_service(self, mock_hook_cls):
+    def test_on_kill_drops_service(self, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         op = _make_operator()
         op.job_name = JOB_NAME
@@ -312,7 +312,7 @@ class TestSnowparkContainerJobOperator:
         mock_hook.run.assert_called_once_with(DROP_SQL, parameters={"job_name": JOB_NAME})
 
     @mock.patch(MOCK_HOOK_PATH)
-    def test_on_kill_skips_drop_when_cancel_on_kill_disabled(self, mock_hook_cls):
+    def test_on_kill_skips_drop_when_cancel_on_kill_disabled(self, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         op = _make_operator(cancel_on_kill=False)
         op.job_name = JOB_NAME
@@ -320,7 +320,7 @@ class TestSnowparkContainerJobOperator:
         mock_hook.run.assert_not_called()
 
     @mock.patch(MOCK_HOOK_PATH)
-    def test_on_kill_logs_error_on_exception(self, mock_hook_cls):
+    def test_on_kill_logs_error_on_exception(self, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.run.side_effect = Exception("drop failed")
         op = _make_operator()
@@ -344,7 +344,7 @@ class TestSnowparkContainerJobOperator:
         ],
     )
     @mock.patch(MOCK_HOOK_PATH)
-    def test_submit_job_raises_on_malformed_response(self, mock_hook_cls, response):
+    def test_submit_job_raises_on_malformed_response(self, mock_hook_cls, response) -> None:
         mock_hook_cls.return_value.run.return_value = response
         op = _make_operator()
 
@@ -352,7 +352,7 @@ class TestSnowparkContainerJobOperator:
             op.submit_job(None)
 
     @mock.patch(MOCK_HOOK_PATH)
-    def test_execute_no_wait(self, mock_hook_cls):
+    def test_execute_no_wait(self, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.run.return_value = SUBMIT_RESPONSE
         op = _make_operator(wait_for_completion=False)
@@ -364,7 +364,7 @@ class TestSnowparkContainerJobOperator:
     @mock.patch.object(SnowparkContainerJobOperator, "poll_until_complete")
     @mock.patch.object(SnowparkContainerJobOperator, "submit_job", return_value=JOB_NAME)
     @mock.patch(MOCK_HOOK_PATH)
-    def test_execute_wait_success(self, mock_hook_cls, mock_submit, mock_poll, mock_log):
+    def test_execute_wait_success(self, mock_hook_cls, mock_submit, mock_poll, mock_log) -> None:
         op = _make_operator(durable=False)
         result = op.execute(context=None)
         mock_submit.assert_called_once()
@@ -375,7 +375,7 @@ class TestSnowparkContainerJobOperator:
     @mock.patch.object(SnowparkContainerJobOperator, "_log_container_output")
     @mock.patch.object(SnowparkContainerJobOperator, "submit_job", return_value=JOB_NAME)
     @mock.patch(MOCK_HOOK_PATH)
-    def test_execute_drops_service_on_completion(self, mock_hook_cls, mock_submit, mock_log):
+    def test_execute_drops_service_on_completion(self, mock_hook_cls, mock_submit, mock_log) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.run.side_effect = [
             {"status": "DONE"},
@@ -388,7 +388,7 @@ class TestSnowparkContainerJobOperator:
     @mock.patch.object(SnowparkContainerJobOperator, "_log_container_output")
     @mock.patch.object(SnowparkContainerJobOperator, "submit_job", return_value=JOB_NAME)
     @mock.patch(MOCK_HOOK_PATH)
-    def test_execute_skips_drop_when_disabled(self, mock_hook_cls, mock_submit, mock_log):
+    def test_execute_skips_drop_when_disabled(self, mock_hook_cls, mock_submit, mock_log) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.run.side_effect = [
             {"status": "DONE"},
@@ -399,7 +399,7 @@ class TestSnowparkContainerJobOperator:
         assert drop_call not in mock_hook.run.call_args_list
 
     @mock.patch.object(SnowparkContainerJobOperator, "submit_job", return_value=JOB_NAME)
-    def test_execute_defers_when_deferrable(self, mock_submit):
+    def test_execute_defers_when_deferrable(self, mock_submit) -> None:
         op = _make_operator(deferrable=True)
         with pytest.raises(TaskDeferred) as exc:
             op.execute(context=None)
@@ -408,14 +408,14 @@ class TestSnowparkContainerJobOperator:
         assert exc.value.method_name == "execute_complete"
 
     @mock.patch.object(SnowparkContainerJobOperator, "submit_job", return_value=JOB_NAME)
-    def test_execute_defer_forwards_cancel_on_kill(self, mock_submit):
+    def test_execute_defer_forwards_cancel_on_kill(self, mock_submit) -> None:
         op = _make_operator(deferrable=True, cancel_on_kill=False)
         with pytest.raises(TaskDeferred) as exc:
             op.execute(context=None)
         assert exc.value.trigger.cancel_on_kill is False
 
     @mock.patch.object(SnowparkContainerJobOperator, "submit_job", return_value=JOB_NAME)
-    def test_execute_defer_without_execution_timeout(self, mock_submit):
+    def test_execute_defer_without_execution_timeout(self, mock_submit) -> None:
         op = _make_operator(deferrable=True, timeout=100, poll_interval=10)
         with pytest.raises(TaskDeferred) as exc:
             op.execute(context=None)
@@ -440,7 +440,7 @@ class TestSnowparkContainerJobOperator:
 
     @mock.patch(MOCK_HOOK_PATH)
     @mock.patch.object(SnowparkContainerJobOperator, "_log_container_output")
-    def test_execute_complete_success_drops_and_returns(self, mock_log, mock_hook_cls):
+    def test_execute_complete_success_drops_and_returns(self, mock_log, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         op = _make_operator(drop_on_completion=True)
         result = op.execute_complete(context=None, event={"status": "DONE", "job_name": JOB_NAME})
@@ -450,7 +450,7 @@ class TestSnowparkContainerJobOperator:
 
     @mock.patch(MOCK_HOOK_PATH)
     @mock.patch.object(SnowparkContainerJobOperator, "_log_container_output")
-    def test_execute_complete_failure_raises_without_drop(self, mock_log, mock_hook_cls):
+    def test_execute_complete_failure_raises_without_drop(self, mock_log, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         op = _make_operator()
         with pytest.raises(RuntimeError, match="FAILED"):
@@ -485,7 +485,7 @@ class TestSnowparkContainerJobOperator:
 
     @mock.patch(MOCK_HOOK_PATH)
     @mock.patch.object(SnowparkContainerJobOperator, "_log_container_output")
-    def test_execute_complete_skips_drop_when_disabled(self, mock_log, mock_hook_cls):
+    def test_execute_complete_skips_drop_when_disabled(self, mock_log, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         op = _make_operator(drop_on_completion=False)
         op.execute_complete(context=None, event={"status": "DONE", "job_name": JOB_NAME})
@@ -493,7 +493,7 @@ class TestSnowparkContainerJobOperator:
 
     @mock.patch(MOCK_HOOK_PATH)
     @mock.patch.object(SnowparkContainerJobOperator, "_log_container_output")
-    def test_execute_complete_timeout_skips_drop_when_disabled(self, mock_log, mock_hook_cls):
+    def test_execute_complete_timeout_skips_drop_when_disabled(self, mock_log, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         op = _make_operator(drop_on_completion=False)
         with pytest.raises(TimeoutError, match="boom"):
@@ -639,7 +639,7 @@ class TestSnowparkContainerJobOperatorDurable:
         task_store.set.assert_not_called()
 
     @mock.patch(MOCK_HOOK_PATH)
-    def test_deferrable_does_not_persist_to_task_state_store(self, mock_hook_cls):
+    def test_deferrable_does_not_persist_to_task_state_store(self, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.run.return_value = SUBMIT_RESPONSE
 
@@ -653,7 +653,7 @@ class TestSnowparkContainerJobOperatorDurable:
         task_store.set.assert_not_called()
 
     @mock.patch(MOCK_HOOK_PATH)
-    def test_no_wait_does_not_persist_to_task_state_store(self, mock_hook_cls):
+    def test_no_wait_does_not_persist_to_task_state_store(self, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.run.return_value = SUBMIT_RESPONSE
 
@@ -667,14 +667,14 @@ class TestSnowparkContainerJobOperatorDurable:
         task_store.set.assert_not_called()
 
     @mock.patch.object(SnowparkContainerJobOperator, "_describe_status")
-    def test_get_job_status_returns_status(self, mock_describe_status):
+    def test_get_job_status_returns_status(self, mock_describe_status) -> None:
         mock_describe_status.return_value = "DONE"
         op = _make_operator()
         status = op.get_job_status(context=_context(), external_id=JOB_NAME)
         assert status == "DONE"
 
     @mock.patch.object(SnowparkContainerJobOperator, "_describe_status")
-    def test_get_job_status_returns_not_found_when_service_missing(self, mock_describe_status):
+    def test_get_job_status_returns_not_found_when_service_missing(self, mock_describe_status) -> None:
         mock_describe_status.side_effect = ProgrammingError(
             msg="test job does not exist", errno=OBJECT_NOT_EXIST_ERROR_CODE
         )
@@ -683,14 +683,14 @@ class TestSnowparkContainerJobOperatorDurable:
         assert status == NOT_FOUND_STATUS
 
     @mock.patch.object(SnowparkContainerJobOperator, "_describe_status")
-    def test_get_job_status_reraises_other_programming_errors(self, mock_describe_status):
+    def test_get_job_status_reraises_other_programming_errors(self, mock_describe_status) -> None:
         mock_describe_status.side_effect = ProgrammingError(msg="syntax error", errno=1003)
         op = _make_operator()
         with pytest.raises(ProgrammingError, match="syntax error"):
             op.get_job_status(context=_context(), external_id=JOB_NAME)
 
     @mock.patch.object(SnowparkContainerJobOperator, "_describe_status")
-    def test_get_job_status_returns_done_from_task_state_store(self, mock_describe_status):
+    def test_get_job_status_returns_done_from_task_state_store(self, mock_describe_status) -> None:
         task_store = mock.MagicMock(spec_set=["get", "set"])
         task_store.get.return_value = {JOB_NAME: "DONE"}
         op = _make_operator()
@@ -700,7 +700,7 @@ class TestSnowparkContainerJobOperatorDurable:
         mock_describe_status.assert_not_called()
 
     @mock.patch.object(SnowparkContainerJobOperator, "_describe_status")
-    def test_get_job_status_ignores_marker_not_tied_to_job_name(self, mock_describe_status):
+    def test_get_job_status_ignores_marker_not_tied_to_job_name(self, mock_describe_status) -> None:
         mock_describe_status.return_value = "RUNNING"
         task_store = mock.MagicMock(spec_set=["get", "set"])
         task_store.get.return_value = "DONE"
@@ -711,7 +711,7 @@ class TestSnowparkContainerJobOperatorDurable:
 
     @pytest.mark.parametrize("external_id", [123, None])
     @mock.patch(MOCK_HOOK_PATH)
-    def test_get_job_status_rejects_non_string_stored_job_name(self, mock_hook_cls, external_id):
+    def test_get_job_status_rejects_non_string_stored_job_name(self, mock_hook_cls, external_id) -> None:
         op = _make_operator()
         with pytest.raises(TypeError, match="is not a string"):
             op.get_job_status(external_id, _context())
@@ -719,7 +719,7 @@ class TestSnowparkContainerJobOperatorDurable:
 
     @pytest.mark.parametrize("external_id", ["DB.SCHEMA.TEST_JOB", '"my job"'])
     @mock.patch(MOCK_HOOK_PATH)
-    def test_get_job_status_binds_qualified_or_quoted_job_name(self, mock_hook_cls, external_id):
+    def test_get_job_status_binds_qualified_or_quoted_job_name(self, mock_hook_cls, external_id) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.run.return_value = {"status": "RUNNING"}
         op = _make_operator()
@@ -734,7 +734,7 @@ class TestSnowparkContainerJobOperatorDurable:
 
     @mock.patch.object(SnowparkContainerJobOperator, "_log_container_output")
     @mock.patch(MOCK_HOOK_PATH)
-    def test_poll_persists_done_before_dropping_service(self, mock_hook_cls, mock_log):
+    def test_poll_persists_done_before_dropping_service(self, mock_hook_cls, mock_log) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.run.return_value = {"status": "DONE"}
         task_store = mock.MagicMock(spec_set=["get", "set"])
@@ -761,7 +761,7 @@ class TestSnowparkContainerJobOperatorDurable:
             ("DELETING", False, False),
         ],
     )
-    def test_is_job_active_and_is_job_succeeded(self, status, active, succeeded):
+    def test_is_job_active_and_is_job_succeeded(self, status, active, succeeded) -> None:
         op = _make_operator()
         assert op.is_job_active(status) is active
         assert op.is_job_succeeded(status) is succeeded
@@ -773,6 +773,6 @@ class TestSnowparkContainerJobOperatorDurable:
             pytest.param({"durable": False}, id="kwarg"),
         ],
     )
-    def test_durable_false_reaches_operator(self, kwargs):
+    def test_durable_false_reaches_operator(self, kwargs) -> None:
         op = _make_operator(**kwargs)
         assert op.durable is False

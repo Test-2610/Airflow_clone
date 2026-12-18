@@ -48,7 +48,7 @@ def _make_bq_table(schema_names: list[str]):
 
 
 class TestBigQueryToMySqlOperator:
-    def test_dataset_id_and_table_id_are_rendered_once(self):
+    def test_dataset_id_and_table_id_are_rendered_once(self) -> None:
         operator = BigQueryToMySqlOperator(
             task_id=TASK_ID,
             dataset_id="{{ params.dataset }}",
@@ -62,7 +62,7 @@ class TestBigQueryToMySqlOperator:
         assert operator.table_id == "{{ 2 + 2 }}"
 
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_sql.BigQueryHook")
-    def test_execute_good_request_to_bq(self, mock_hook):
+    def test_execute_good_request_to_bq(self, mock_hook) -> None:
         destination_table = "table"
         operator = BigQueryToMySqlOperator(
             task_id=TASK_ID,
@@ -128,7 +128,7 @@ class TestBigQueryToMySqlOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_sql.BigQueryHook")
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_mysql.MySqlHook")
-    def test_get_openlineage_facets_on_complete_selected_fields(self, mock_mysql_hook, mock_bq_hook):
+    def test_get_openlineage_facets_on_complete_selected_fields(self, mock_mysql_hook, mock_bq_hook) -> None:
         mock_bq_client = MagicMock()
         mock_bq_client.get_table.return_value = _make_bq_table(["id", "name", "value"])
         mock_bq_hook.get_client.return_value = mock_bq_client

@@ -25,10 +25,10 @@ from tests_common.test_utils.version_compat import AIRFLOW_V_3_2_PLUS
 
 
 class TestEmptyOperator:
-    def test_execute_is_a_no_op(self):
+    def test_execute_is_a_no_op(self) -> None:
         assert EmptyOperator(task_id="empty").execute(context={}) is None
 
-    def test_is_marked_as_empty_operator(self):
+    def test_is_marked_as_empty_operator(self) -> None:
         assert EmptyOperator.inherits_from_empty_operator is True
         assert EmptyOperator(task_id="empty").inherits_from_empty_operator is True
 
@@ -47,7 +47,7 @@ class TestEmptyOperator:
             pytest.param({"inlets": [object()]}, True, id="inlets-force-scheduling"),
         ],
     )
-    def test_scheduler_short_circuit_contract(self, extra_kwargs, schedulable):
+    def test_scheduler_short_circuit_contract(self, extra_kwargs, schedulable) -> None:
         """A trivial EmptyOperator is marked success without being scheduled; side effects opt out."""
         from airflow.models.taskinstance import TaskInstance
 

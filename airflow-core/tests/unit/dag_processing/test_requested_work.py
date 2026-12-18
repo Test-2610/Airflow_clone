@@ -35,7 +35,7 @@ from airflow.dag_processing.requested_work import DatabaseRequestedWorkSource, R
 from unit.dag_processing.requested_work_helpers import create_manager, get_api_work_source, make_work
 
 
-def test_default_source_does_not_claim_or_retain_work():
+def test_default_source_does_not_claim_or_retain_work() -> None:
     source = RequestedWorkSource()
     file = DagFileInfo(rel_path=Path("example.py"), bundle_name="test")
     request = DagCallbackRequest(
@@ -75,7 +75,7 @@ def test_default_source_does_not_claim_or_retain_work():
     assert source.is_callback_preparation_ready(request)
 
 
-def test_manager_uses_injected_source_with_dispatch_context():
+def test_manager_uses_injected_source_with_dispatch_context() -> None:
     source = mock.create_autospec(RequestedWorkSource, instance=True)
     client = mock.create_autospec(DagProcessorAPIClient, instance=True)
     manager = DagFileProcessorManager(
@@ -116,7 +116,7 @@ def test_manager_uses_injected_source_with_dispatch_context():
 
 @pytest.mark.parametrize("interrupted", [False, True])
 @pytest.mark.parametrize("retained", [False, True])
-def test_manager_settles_observed_callbacks_and_retries_the_rest(interrupted, retained, caplog):
+def test_manager_settles_observed_callbacks_and_retries_the_rest(interrupted, retained, caplog) -> None:
     source = mock.create_autospec(RequestedWorkSource, instance=True, spec_set=True)
     source.callbacks_interrupted.return_value = retained
     manager = DagFileProcessorManager(
@@ -140,7 +140,7 @@ def test_manager_settles_observed_callbacks_and_retries_the_rest(interrupted, re
 
 
 @mock.patch("airflow.dag_processing.manager.kill_child_processes_by_pids", autospec=True)
-def test_shutdown_acknowledges_missing_targets_reported_while_stopping(kill_children):
+def test_shutdown_acknowledges_missing_targets_reported_while_stopping(kill_children) -> None:
     client = mock.create_autospec(DagProcessorAPIClient, instance=True)
     manager = create_manager(max_runs=1, api_client=client)
     source = get_api_work_source(manager)
@@ -170,7 +170,7 @@ def test_shutdown_acknowledges_missing_targets_reported_while_stopping(kill_chil
 
 
 @pytest.mark.parametrize("shutdown", [False, True], ids=["timeout", "shutdown"])
-def test_manager_fences_callback_starts_before_child_signals(shutdown):
+def test_manager_fences_callback_starts_before_child_signals(shutdown) -> None:
     source = mock.create_autospec(RequestedWorkSource, instance=True)
     manager = DagFileProcessorManager(
         max_runs=-1,
@@ -207,7 +207,7 @@ def test_manager_fences_callback_starts_before_child_signals(shutdown):
 
 @mock.patch.object(DagFileProcessorManager, "_claim_priority_files", autospec=True)
 @mock.patch.object(DagFileProcessorManager, "_fetch_callbacks_from_db", autospec=True)
-def test_manager_defaults_to_database_source(fetch_callbacks, claim_priority):
+def test_manager_defaults_to_database_source(fetch_callbacks, claim_priority) -> None:
     manager = DagFileProcessorManager(max_runs=1)
 
     assert isinstance(manager.work_source, DatabaseRequestedWorkSource)
@@ -218,7 +218,7 @@ def test_manager_defaults_to_database_source(fetch_callbacks, claim_priority):
     fetch_callbacks.assert_called_once_with(manager)
 
 
-def test_manager_with_an_api_client_needs_a_work_source():
+def test_manager_with_an_api_client_needs_a_work_source() -> None:
     with pytest.raises(ValueError, match="needs a work_source that claims work through it"):
         DagFileProcessorManager(
             max_runs=1, api_client=mock.create_autospec(DagProcessorAPIClient, instance=True)

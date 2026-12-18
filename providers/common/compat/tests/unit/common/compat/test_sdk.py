@@ -27,7 +27,7 @@ from airflow.providers.common.compat import sdk
 from tests_common.test_utils.version_compat import AIRFLOW_V_3_0_PLUS
 
 
-def test_all_compat_imports_work():
+def test_all_compat_imports_work() -> None:
     """
     Test that all items in _IMPORT_MAP can be successfully imported.
 
@@ -66,13 +66,13 @@ def test_airflow2_fallbacks_work_without_standard_provider(name, monkeypatch):
     assert getattr(sdk, name) is not None
 
 
-def test_get_current_context_outside_a_task_raises_runtime_error():
+def test_get_current_context_outside_a_task_raises_runtime_error() -> None:
     """With the standard provider installed, Airflow 2 matches Airflow 3; core's version raises AirflowException."""
     with pytest.raises(RuntimeError, match="no context was found"):
         sdk.get_current_context()
 
 
-def test_invalid_import_raises_attribute_error():
+def test_invalid_import_raises_attribute_error() -> None:
     """Test that importing non-existent attribute raises AttributeError."""
     with pytest.raises(AttributeError, match="has no attribute 'NonExistentClass'"):
         _ = sdk.NonExistentClass

@@ -52,7 +52,7 @@ class TestPubSubPullSensor:
         return [ReceivedMessage.to_dict(m) for m in self._generate_messages(count)]
 
     @mock.patch("airflow.providers.google.cloud.sensors.pubsub.PubSubHook")
-    def test_poke_no_messages(self, mock_hook):
+    def test_poke_no_messages(self, mock_hook) -> None:
         operator = PubSubPullSensor(
             task_id=TASK_ID,
             project_id=TEST_PROJECT,
@@ -64,7 +64,7 @@ class TestPubSubPullSensor:
         assert operator.poke({}) is False
 
     @mock.patch("airflow.providers.google.cloud.sensors.pubsub.PubSubHook")
-    def test_poke_with_ack_messages(self, mock_hook):
+    def test_poke_with_ack_messages(self, mock_hook) -> None:
         operator = PubSubPullSensor(
             task_id=TASK_ID,
             project_id=TEST_PROJECT,
@@ -86,7 +86,7 @@ class TestPubSubPullSensor:
 
     @pytest.mark.parametrize("return_immediately", [True, False])
     @mock.patch("airflow.providers.google.cloud.sensors.pubsub.PubSubHook")
-    def test_execute(self, mock_hook, return_immediately):
+    def test_execute(self, mock_hook, return_immediately) -> None:
         operator = PubSubPullSensor(
             task_id=TASK_ID,
             project_id=TEST_PROJECT,
@@ -109,7 +109,7 @@ class TestPubSubPullSensor:
         assert generated_dicts == response
 
     @mock.patch("airflow.providers.google.cloud.sensors.pubsub.PubSubHook")
-    def test_execute_timeout(self, mock_hook):
+    def test_execute_timeout(self, mock_hook) -> None:
         operator = PubSubPullSensor(
             task_id=TASK_ID,
             project_id=TEST_PROJECT,
@@ -164,7 +164,7 @@ class TestPubSubPullSensor:
         assert response == messages_callback_return_value
 
     @pytest.mark.parametrize("return_immediately", [True, False])
-    def test_pubsub_pull_sensor_async(self, return_immediately):
+    def test_pubsub_pull_sensor_async(self, return_immediately) -> None:
         """
         Asserts that a task is deferred and a PubsubPullTrigger will be fired
         when the PubSubPullSensor is executed, with the configured return_immediately value.
@@ -182,7 +182,7 @@ class TestPubSubPullSensor:
         assert isinstance(exc.value.trigger, PubsubPullTrigger), "Trigger is not a PubsubPullTrigger"
         assert exc.value.trigger.return_immediately is return_immediately
 
-    def test_pubsub_pull_sensor_async_execute_should_throw_exception(self):
+    def test_pubsub_pull_sensor_async_execute_should_throw_exception(self) -> None:
         """Tests that an AirflowException is raised in case of error event"""
 
         operator = PubSubPullSensor(
@@ -199,7 +199,7 @@ class TestPubSubPullSensor:
                 context=mock.MagicMock(), event={"status": "error", "message": "test failure message"}
             )
 
-    def test_pubsub_pull_sensor_async_execute_complete(self):
+    def test_pubsub_pull_sensor_async_execute_complete(self) -> None:
         """Asserts that logging occurs as expected"""
         operator = PubSubPullSensor(
             task_id="test_task",
@@ -263,7 +263,7 @@ class TestPubSubPullSensor:
         mock_log_info.assert_called_with("Sensor pulls messages: %s", test_message)
         assert resp == messages_callback_return_value
 
-    def test_pubsub_pull_sensor_deprecation_warning(self):
+    def test_pubsub_pull_sensor_deprecation_warning(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning, match="return_immediately"):
             sensor = PubSubPullSensor(
                 task_id=TASK_ID,
@@ -273,7 +273,7 @@ class TestPubSubPullSensor:
         assert sensor.return_immediately is True
 
     @pytest.mark.parametrize("return_immediately", [True, False])
-    def test_pubsub_pull_sensor_no_deprecation_warning_when_explicit(self, return_immediately):
+    def test_pubsub_pull_sensor_no_deprecation_warning_when_explicit(self, return_immediately) -> None:
         with warnings.catch_warnings():
             warnings.simplefilter("error", AirflowProviderDeprecationWarning)
             PubSubPullSensor(

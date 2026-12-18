@@ -27,7 +27,7 @@ from airflow.providers.google.go_module_utils import _execute_in_subprocess
 
 class TestExecuteInSubprocess:
     @mock.patch("airflow.providers.google.go_module_utils.subprocess.Popen", autospec=True)
-    def test_success(self, mock_popen):
+    def test_success(self, mock_popen) -> None:
         process = mock_popen.return_value.__enter__.return_value
         process.stdout = None
         process.wait.return_value = 0
@@ -46,7 +46,7 @@ class TestExecuteInSubprocess:
         process.wait.assert_called_once_with()
 
     @mock.patch("airflow.providers.google.go_module_utils.subprocess.Popen", autospec=True)
-    def test_nonzero_exit_code_raises(self, mock_popen):
+    def test_nonzero_exit_code_raises(self, mock_popen) -> None:
         process = mock_popen.return_value.__enter__.return_value
         process.stdout = None
         process.wait.return_value = 1
@@ -58,7 +58,7 @@ class TestExecuteInSubprocess:
         assert exc_info.value.cmd == ["go", "version"]
 
     @mock.patch("airflow.providers.google.go_module_utils.subprocess.Popen", autospec=True)
-    def test_logs_subprocess_output(self, mock_popen, caplog):
+    def test_logs_subprocess_output(self, mock_popen, caplog) -> None:
         process = mock_popen.return_value.__enter__.return_value
         process.stdout.readline.side_effect = [
             b"first line\n",

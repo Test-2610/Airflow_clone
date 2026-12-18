@@ -52,7 +52,7 @@ class TestHtmlToText:
             pytest.param("", "", id="empty"),
         ],
     )
-    def test_text(self, markup, expected):
+    def test_text(self, markup, expected) -> None:
         assert html_to_text(markup) == expected
 
     @pytest.mark.parametrize(
@@ -90,7 +90,7 @@ class TestHtmlToText:
             pytest.param("<head><title>Title</title>Shown", "Shown", id="no-body-tag-body-starts-at-text"),
         ],
     )
-    def test_content_that_is_not_shown_is_left_out(self, markup, expected):
+    def test_content_that_is_not_shown_is_left_out(self, markup, expected) -> None:
         assert html_to_text(markup) == expected
 
     @pytest.mark.parametrize(
@@ -115,7 +115,7 @@ class TestHtmlToText:
             ),
         ],
     )
-    def test_a_hidden_element_without_its_end_tag_hides_only_itself(self, markup, expected):
+    def test_a_hidden_element_without_its_end_tag_hides_only_itself(self, markup, expected) -> None:
         # A browser closes the element where HTML implies its end tag, so only its own content is hidden.
         assert html_to_text(markup) == expected
 
@@ -132,10 +132,10 @@ class TestHtmlToText:
             ),
         ],
     )
-    def test_implied_end_tags_stay_inside_nested_tables_and_lists(self, markup, expected):
+    def test_implied_end_tags_stay_inside_nested_tables_and_lists(self, markup, expected) -> None:
         assert html_to_text(markup) == expected
 
-    def test_a_leading_byte_order_mark_is_dropped(self):
+    def test_a_leading_byte_order_mark_is_dropped(self) -> None:
         # A file saved with a BOM and read as utf-8 starts with U+FEFF, which a browser doesn't show.
         assert html_to_text("\ufeff<p>Shown</p>") == "Shown"
 
@@ -174,10 +174,10 @@ class TestHtmlToText:
             ),
         ],
     )
-    def test_tables(self, markup, expected):
+    def test_tables(self, markup, expected) -> None:
         assert html_to_text(markup) == expected
 
-    def test_a_heading_split_across_spans_mid_word_stays_whole_on_its_own_line(self):
+    def test_a_heading_split_across_spans_mid_word_stays_whole_on_its_own_line(self) -> None:
         # As in MSFT's 10-K on EDGAR, which splits headings across inline spans mid-word. A
         # reference that ends a sentence stays inside its paragraph, so only the heading starts a line.
         markup = (
@@ -191,7 +191,7 @@ class TestHtmlToText:
             "We audited internal control, appearing under Item 9A. Our responsibility is an opinion."
         )
 
-    def test_inline_xbrl_filing(self):
+    def test_inline_xbrl_filing(self) -> None:
         # Shaped like a 10-K on SEC EDGAR: an XML declaration, the hidden inline XBRL header,
         # item headings in styled spans, numbers inside inline XBRL tags, and a page footer.
         markup = (

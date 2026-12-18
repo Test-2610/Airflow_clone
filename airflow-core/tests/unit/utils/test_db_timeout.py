@@ -25,7 +25,7 @@ from airflow.utils.db import timeout_with_traceback
 
 
 class TestTimeoutWithTraceback:
-    def test_timeout_with_traceback_basic(self):
+    def test_timeout_with_traceback_basic(self) -> None:
         """Test that the context manager works normally on supported systems."""
         with mock.patch("signal.signal") as mock_signal, mock.patch("signal.alarm") as mock_alarm:
             mock_signal.return_value = "old_handler"
@@ -42,7 +42,7 @@ class TestTimeoutWithTraceback:
             mock_signal.assert_any_call(mock.ANY, "old_handler")
 
     @pytest.mark.parametrize("exception", [AttributeError, ValueError])
-    def test_timeout_with_traceback_unsupported(self, exception, caplog):
+    def test_timeout_with_traceback_unsupported(self, exception, caplog) -> None:
         """
         Test that it handles missing SIGALRM or non-main thread gracefully.
         AttributeError happens on Windows (missing SIGALRM).

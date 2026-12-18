@@ -62,7 +62,7 @@ class TestFileTaskLogHandler:
     def teardown_method(self):
         self.clean_up()
 
-    def test__read_for_celery_executor_fallbacks_to_worker(self, create_task_instance):
+    def test__read_for_celery_executor_fallbacks_to_worker(self, create_task_instance) -> None:
         """Test for executors which do not have `get_task_log` method, it fallbacks to reading
         log from worker"""
         executor_name = "CeleryExecutor"

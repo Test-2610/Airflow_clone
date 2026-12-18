@@ -26,7 +26,7 @@ class TestJobLauncher:
         "executor",
         ["LocalExecutor", "CeleryExecutor", "KubernetesExecutor", "CeleryExecutor,KubernetesExecutor"],
     )
-    def test_should_render(self, executor):
+    def test_should_render(self, executor) -> None:
         docs = render_chart(
             values={"rbac": {"create": True}, "allowJobLaunching": True, "executor": executor},
             show_only=["templates/rbac/job-launcher-rolebinding.yaml"],
@@ -39,7 +39,7 @@ class TestJobLauncher:
         "executor",
         ["LocalExecutor", "CeleryExecutor", "KubernetesExecutor", "CeleryExecutor,KubernetesExecutor"],
     )
-    def test_should_not_render(self, rbac, allow, executor):
+    def test_should_not_render(self, rbac, allow, executor) -> None:
         docs = render_chart(
             values={"rbac": {"create": rbac}, "allowJobLaunching": allow, "executor": executor},
             show_only=["templates/rbac/job-launcher-rolebinding.yaml"],
@@ -47,7 +47,7 @@ class TestJobLauncher:
 
         assert len(docs) == 0
 
-    def test_multi_namespace_mode_disabled(self):
+    def test_multi_namespace_mode_disabled(self) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -66,7 +66,7 @@ class TestJobLauncher:
         assert metadata["name"] == "prod-job-launcher-rolebinding"
         assert "namespace" not in metadata["labels"]
 
-    def test_multi_namespace_mode_enabled(self):
+    def test_multi_namespace_mode_enabled(self) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -88,7 +88,7 @@ class TestJobLauncher:
     @pytest.mark.parametrize(
         "executor", ["LocalExecutor", "KubernetesExecutor", "KubernetesExecutor,LocalExecutor,CeleryExecutor"]
     )
-    def test_scheduler_role_binding_should_exists(self, executor):
+    def test_scheduler_role_binding_should_exists(self, executor) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -116,7 +116,7 @@ class TestJobLauncher:
             ("LocalExecutor,CeleryExecutor", False),
         ],
     )
-    def test_scheduler_role_binding_should_not_exists(self, executor, enabled):
+    def test_scheduler_role_binding_should_not_exists(self, executor, enabled) -> None:
         docs = render_chart(
             name="prod",
             values={
@@ -137,7 +137,7 @@ class TestJobLauncher:
             "LocalExecutor,CeleryExecutor",
         ],
     )
-    def test_worker_role_binding_should_exists(self, executor):
+    def test_worker_role_binding_should_exists(self, executor) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -159,7 +159,7 @@ class TestJobLauncher:
             "LocalExecutor,KubernetesExecutor",
         ],
     )
-    def test_worker_role_binding_should_not_exists(self, executor):
+    def test_worker_role_binding_should_not_exists(self, executor) -> None:
         docs = render_chart(
             name="prod",
             values={"rbac": {"create": True}, "allowJobLaunching": True, "executor": executor},
@@ -177,7 +177,7 @@ class TestJobLauncher:
         ],
     )
     @pytest.mark.parametrize("create", [False, True, None])
-    def test_worker_role_binding_should_exists_with_kubernetes(self, executor, create):
+    def test_worker_role_binding_should_exists_with_kubernetes(self, executor, create) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -200,7 +200,7 @@ class TestJobLauncher:
         "executor", ["KubernetesExecutor", "LocalExecutor", "LocalExecutor,KubernetesExecutor"]
     )
     @pytest.mark.parametrize("create", [False, True])
-    def test_worker_role_binding_should_not_exists_with_kubernetes(self, executor, create):
+    def test_worker_role_binding_should_not_exists_with_kubernetes(self, executor, create) -> None:
         docs = render_chart(
             name="prod",
             values={
@@ -230,7 +230,7 @@ class TestJobLauncher:
             {"create": False, "name": "prod-airflow-worker-kubernetes"},
         ],
     )
-    def test_worker_kubernetes_role_binding_should_exists(self, executor, service_account_values):
+    def test_worker_kubernetes_role_binding_should_exists(self, executor, service_account_values) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -254,7 +254,7 @@ class TestJobLauncher:
         "service_account_values",
         [{"create": False}, {"create": False, "name": None}],
     )
-    def test_worker_kubernetes_role_binding_should_not_exists(self, executor, service_account_values):
+    def test_worker_kubernetes_role_binding_should_not_exists(self, executor, service_account_values) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -270,7 +270,7 @@ class TestJobLauncher:
         assert jmespath.search("subjects[?name=='prod-airflow-worker-kubernetes']", docs[0]) == []
 
     @pytest.mark.parametrize("executor", ["LocalExecutor", "CeleryExecutor"])
-    def test_worker_kubernetes_role_binding_should_not_exists_default(self, executor):
+    def test_worker_kubernetes_role_binding_should_not_exists_default(self, executor) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -292,7 +292,7 @@ class TestJobLauncher:
             "LocalExecutor,CeleryExecutor,KubernetesExecutor",
         ],
     )
-    def test_worker_role_binding_should_exists_with_celery(self, executor):
+    def test_worker_role_binding_should_exists_with_celery(self, executor) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -311,7 +311,7 @@ class TestJobLauncher:
             "namespace": "airflow",
         }
 
-    def test_worker_celery_role_binding_should_not_exists_with_celery_executor(self):
+    def test_worker_celery_role_binding_should_not_exists_with_celery_executor(self) -> None:
         docs = render_chart(
             name="prod",
             values={
@@ -326,7 +326,7 @@ class TestJobLauncher:
         assert jmespath.search("subjects", docs[0]) is None
 
     @pytest.mark.parametrize("executor", ["LocalExecutor", "LocalExecutor,CeleryExecutor"])
-    def test_worker_celery_role_binding_should_not_exists(self, executor):
+    def test_worker_celery_role_binding_should_not_exists(self, executor) -> None:
         docs = render_chart(
             name="prod",
             values={
@@ -356,7 +356,7 @@ class TestJobLauncher:
             {"create": False, "name": "prod-airflow-worker"},
         ],
     )
-    def test_worker_celery_role_binding_should_exists(self, executor, service_account_values):
+    def test_worker_celery_role_binding_should_exists(self, executor, service_account_values) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -375,7 +375,7 @@ class TestJobLauncher:
             "namespace": "airflow",
         }
 
-    def test_no_role_bindings(self):
+    def test_no_role_bindings(self) -> None:
         docs = render_chart(
             name="prod",
             values={

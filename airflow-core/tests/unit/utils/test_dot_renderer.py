@@ -50,7 +50,7 @@ class TestDotRenderer:
     def teardown_method(self):
         clear_db_dags()
 
-    def test_should_render_dag_dependencies(self):
+    def test_should_render_dag_dependencies(self) -> None:
         dag_dep_1 = DagDependency(
             source="dag_one",
             target="dag_two",
@@ -77,7 +77,7 @@ class TestDotRenderer:
         assert "dag_two -> task_2" in dot.source
         assert "task_2 -> dag_three" in dot.source
 
-    def test_should_render_dag(self):
+    def test_should_render_dag(self) -> None:
         with DAG(dag_id="DAG_ID", schedule=None) as dag:
             task_1 = BashOperator(start_date=START_DATE, task_id="first", bash_command="echo 1")
             task_2 = BashOperator(start_date=START_DATE, task_id="second", bash_command="echo 1")
@@ -97,7 +97,7 @@ class TestDotRenderer:
         assert 'fillcolor="#f0ede4"' in source
         assert 'fillcolor="#f0ede4"' in source
 
-    def test_should_render_dag_with_task_instances(self, session, dag_maker):
+    def test_should_render_dag_with_task_instances(self, session, dag_maker) -> None:
         with dag_maker(dag_id="DAG_ID", session=session) as dag:
             task_1 = BashOperator(start_date=START_DATE, task_id="first", bash_command="echo 1")
             task_2 = BashOperator(start_date=START_DATE, task_id="second", bash_command="echo 1")
@@ -125,7 +125,7 @@ class TestDotRenderer:
             'third [color=black fillcolor=lime label=third shape=rectangle style="filled,rounded"]' in source
         )
 
-    def test_should_render_dag_with_mapped_operator(self, session, dag_maker):
+    def test_should_render_dag_with_mapped_operator(self, session, dag_maker) -> None:
         with dag_maker(dag_id="DAG_ID", session=session) as dag:
             BashOperator.partial(task_id="first", task_display_name="First Task").expand(
                 bash_command=["echo hello", "echo world"]
@@ -140,7 +140,7 @@ class TestDotRenderer:
             in source
         )
 
-    def test_render_task_group(self):
+    def test_render_task_group(self) -> None:
         with DAG(dag_id="example_task_group", schedule=None, start_date=START_DATE) as dag:
             start = EmptyOperator(task_id="start")
 

@@ -44,7 +44,7 @@ class TestSesEmailOperator:
             "html_content": HTML_CONTENT,
         }
 
-    def test_init(self):
+    def test_init(self) -> None:
         """Test operator initialization with default parameters."""
         op = SesEmailOperator(**self.default_op_kwargs)
         assert op.hook.aws_conn_id == "aws_default"
@@ -56,7 +56,7 @@ class TestSesEmailOperator:
         assert op.subject == SUBJECT
         assert op.html_content == HTML_CONTENT
 
-    def test_init_with_custom_params(self):
+    def test_init_with_custom_params(self) -> None:
         """Test operator initialization with custom AWS parameters."""
         op = SesEmailOperator(
             **self.default_op_kwargs,
@@ -80,7 +80,7 @@ class TestSesEmailOperator:
         assert op.return_path == "return@example.com"
 
     @mock.patch.object(SesEmailOperator, "hook")
-    def test_execute_basic(self, mocked_hook):
+    def test_execute_basic(self, mocked_hook) -> None:
         """Test basic email sending execution."""
         hook_response = {"MessageId": "test-message-id-123"}
         mocked_hook.send_email.return_value = hook_response
@@ -105,7 +105,7 @@ class TestSesEmailOperator:
         )
 
     @mock.patch.object(SesEmailOperator, "hook")
-    def test_execute_with_all_params(self, mocked_hook):
+    def test_execute_with_all_params(self, mocked_hook) -> None:
         """Test email sending with all optional parameters."""
         hook_response = {"MessageId": "test-message-id-456"}
         mocked_hook.send_email.return_value = hook_response
@@ -143,7 +143,7 @@ class TestSesEmailOperator:
         )
 
     @mock.patch.object(SesEmailOperator, "hook")
-    def test_execute_with_string_to(self, mocked_hook):
+    def test_execute_with_string_to(self, mocked_hook) -> None:
         """Test email sending with 'to' as a string instead of list."""
         hook_response = {"MessageId": "test-message-id-789"}
         mocked_hook.send_email.return_value = hook_response
@@ -173,7 +173,7 @@ class TestSesEmailOperator:
             custom_headers=None,
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         """Test that template fields are properly configured."""
         operator = SesEmailOperator(**self.default_op_kwargs)
         validate_template_fields(operator)

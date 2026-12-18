@@ -85,7 +85,7 @@ DEFAULT_DATE = timezone.datetime(2016, 1, 1)
 class TestAirflowTaskDecorator(BasePythonTest):
     default_date = DEFAULT_DATE
 
-    def test_python_operator_python_callable_is_callable(self):
+    def test_python_operator_python_callable_is_callable(self) -> None:
         """Tests that @task will only instantiate if
         the python_callable argument is callable."""
         not_callable = {}
@@ -167,7 +167,7 @@ class TestAirflowTaskDecorator(BasePythonTest):
 
         assert t1().operator.multiple_outputs is False
 
-    def test_infer_multiple_outputs_forward_annotation(self):
+    def test_infer_multiple_outputs_forward_annotation(self) -> None:
         if typing.TYPE_CHECKING:
 
             class FakeTypeCheckingOnlyClass: ...
@@ -375,9 +375,9 @@ class TestAirflowTaskDecorator(BasePythonTest):
         ti = dr.get_task_instances()[0]
         assert ti.xcom_pull() == {}
 
-    def test_multiple_outputs_return_none(self, dag_maker):
+    def test_multiple_outputs_return_none(self, dag_maker) -> None:
         @task_decorator(multiple_outputs=True)
-        def test_func():
+        def test_func() -> None:
             return
 
         with dag_maker():
@@ -388,7 +388,7 @@ class TestAirflowTaskDecorator(BasePythonTest):
         ti = dr.get_task_instances()[0]
         assert ti.xcom_pull() is None
 
-    def test_python_callable_arguments_are_templatized(self):
+    def test_python_callable_arguments_are_templatized(self) -> None:
         """Test @task op_args are templatized"""
 
         @task_decorator
@@ -412,7 +412,7 @@ class TestAirflowTaskDecorator(BasePythonTest):
             Named(self.ds_templated, "unchanged"),
         )
 
-    def test_python_callable_keyword_arguments_are_templatized(self):
+    def test_python_callable_keyword_arguments_are_templatized(self) -> None:
         """Test PythonOperator op_kwargs are templatized"""
 
         @task_decorator
@@ -616,7 +616,7 @@ class TestAirflowTaskDecorator(BasePythonTest):
 
         assert ret.operator.doc_md == expected_doc_md
 
-    def test_user_provided_task_id_in_a_loop_is_used(self):
+    def test_user_provided_task_id_in_a_loop_is_used(self) -> None:
         """Tests that when looping that user provided task_id is used"""
 
         @task_decorator(task_id="hello_task")
@@ -638,7 +638,7 @@ class TestAirflowTaskDecorator(BasePythonTest):
             "hello_task",
         ]
 
-    def test_user_provided_pool_and_priority_weight_works(self):
+    def test_user_provided_pool_and_priority_weight_works(self) -> None:
         """Tests that when looping that user provided pool, priority_weight etc is used"""
 
         @task_decorator(task_id="hello_task")
@@ -711,7 +711,7 @@ def test_mapped_decorator_wrong_argument() -> None:
         print_info.expand(message="hi")
 
 
-def test_mapped_decorator():
+def test_mapped_decorator() -> None:
     @task_decorator
     def print_info(m1: str, m2: str, run_id: str = "") -> None:
         print(f"{run_id}: {m1} {m2}")
@@ -820,7 +820,7 @@ def test_mapped_decorator_unmap_merge_op_kwargs(dag_maker, session):
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Different test for AF 2")
-def test_mapped_render_template_fields(dag_maker, session):
+def test_mapped_render_template_fields(dag_maker, session) -> None:
     from airflow.sdk.definitions.mappedoperator import MappedOperator
 
     from tests_common.test_utils.mapping import push_mapped_length
@@ -851,7 +851,7 @@ def test_mapped_render_template_fields(dag_maker, session):
 
 
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Different test for AF 2")
-def test_mapped_render_template_fields_af2(dag_maker, session):
+def test_mapped_render_template_fields_af2(dag_maker, session) -> None:
     from airflow.models.taskmap import TaskMap
     from airflow.utils.task_instance_session import set_current_task_instance_session
 
@@ -890,7 +890,7 @@ def test_mapped_render_template_fields_af2(dag_maker, session):
         assert mapped_ti.task.op_kwargs["arg2"] == "fn"
 
 
-def test_task_decorator_has_wrapped_attr():
+def test_task_decorator_has_wrapped_attr() -> None:
     """
     Test  @task original underlying function is accessible
     through the __wrapped__ attribute.
@@ -908,7 +908,7 @@ def test_task_decorator_has_wrapped_attr():
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Skip on Airflow < 3.0")
-def test_task_decorator_has_doc_attr():
+def test_task_decorator_has_doc_attr() -> None:
     """
     Test @task original underlying function docstring
     through the __doc__ attribute.
@@ -1135,7 +1135,7 @@ async def async_fn():
     return 42
 
 
-def test_python_task():
+def test_python_task() -> None:
     from airflow.providers.standard.decorators.python import _PythonDecoratedOperator, python_task
 
     decorator = python_task(async_fn)

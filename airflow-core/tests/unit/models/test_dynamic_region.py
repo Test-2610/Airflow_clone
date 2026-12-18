@@ -118,7 +118,7 @@ def producer_tis(dag_maker, session):
 
 
 @pytest.mark.parametrize("previous_iteration", [False, True])
-def test_resolve_retained_producer_across_repeated_forks(producer_tis, session, previous_iteration):
+def test_resolve_retained_producer_across_repeated_forks(producer_tis, session, previous_iteration) -> None:
     tis, regions, previous = producer_tis
     consumer = tis["consumer"]
     selected = resolve_current_producers(
@@ -132,7 +132,7 @@ def test_resolve_retained_producer_across_repeated_forks(producer_tis, session, 
     assert [ti.id for ti in selected] == [previous.id if previous_iteration else tis["producer"].id]
 
 
-def test_resolve_producer_outside_the_loop(producer_tis, session):
+def test_resolve_producer_outside_the_loop(producer_tis, session) -> None:
     tis, _, _ = producer_tis
     consumer = tis["consumer"]
     selected = resolve_current_producers(
@@ -146,7 +146,7 @@ def test_resolve_producer_outside_the_loop(producer_tis, session):
     assert [ti.id for ti in selected] == [tis["outside"].id]
 
 
-def test_resolver_never_revives_archived_producer(producer_tis, session):
+def test_resolver_never_revives_archived_producer(producer_tis, session) -> None:
     tis, _, _ = producer_tis
     producer, consumer = tis["producer"], tis["consumer"]
     producer.archive(reason="test", session=session)
@@ -163,7 +163,7 @@ def test_resolver_never_revives_archived_producer(producer_tis, session):
     )
 
 
-def test_resolver_rejects_ambiguous_live_producers(producer_tis, session):
+def test_resolver_rejects_ambiguous_live_producers(producer_tis, session) -> None:
     tis, regions, _ = producer_tis
     producer, consumer = tis["producer"], tis["consumer"]
     other = TaskInstance(
@@ -187,7 +187,7 @@ def test_resolver_rejects_ambiguous_live_producers(producer_tis, session):
 
 
 @pytest.mark.parametrize("mapped_caller", [False, True])
-def test_mapped_producer_scope_precedes_index_selection(producer_tis, session, mapped_caller):
+def test_mapped_producer_scope_precedes_index_selection(producer_tis, session, mapped_caller) -> None:
     tis, regions, _ = producer_tis
     consumer, mapped = tis["consumer"], tis["mapped"]
     children = []
@@ -245,7 +245,7 @@ def test_mapped_producer_scope_precedes_index_selection(producer_tis, session, m
 
 
 @pytest.mark.parametrize("depth", [1, 2, 3])
-def test_loop_iteration_lookup_loads_only_the_selected_iterations_rows(producer_tis, session, depth):
+def test_loop_iteration_lookup_loads_only_the_selected_iterations_rows(producer_tis, session, depth) -> None:
     tis, regions, _ = producer_tis
     consumer, mapped = tis["consumer"], tis["mapped"]
     expected = []
@@ -297,7 +297,7 @@ def test_loop_iteration_lookup_loads_only_the_selected_iterations_rows(producer_
     assert {instance.id for instance in loaded if isinstance(instance, TaskInstance)} == expected_ids
 
 
-def test_loop_iteration_lookup_ignores_another_loops_nested_regions(producer_tis, session):
+def test_loop_iteration_lookup_ignores_another_loops_nested_regions(producer_tis, session) -> None:
     tis, regions, _ = producer_tis
     consumer, mapped = tis["consumer"], tis["mapped"]
     other_loop = DynamicRegion(dag_id=mapped.dag_id, run_id=mapped.run_id, node_id="other_loop")
@@ -342,7 +342,7 @@ def test_loop_iteration_lookup_ignores_another_loops_nested_regions(producer_tis
     assert other_id not in {instance.id for instance in loaded if isinstance(instance, TaskInstance)}
 
 
-def test_previous_iteration_zero_is_missing(producer_tis, session):
+def test_previous_iteration_zero_is_missing(producer_tis, session) -> None:
     tis, _, _ = producer_tis
     consumer = tis["consumer"]
     assert (
@@ -358,7 +358,7 @@ def test_previous_iteration_zero_is_missing(producer_tis, session):
     )
 
 
-def test_explicit_producer_coordinate_is_task_and_run_scoped(regional_tis, session):
+def test_explicit_producer_coordinate_is_task_and_run_scoped(regional_tis, session) -> None:
     first, second = regional_tis
     selected = resolve_current_producers(
         dag_id=second.dag_id,
@@ -384,7 +384,7 @@ def test_explicit_producer_coordinate_is_task_and_run_scoped(regional_tis, sessi
     )
 
 
-def test_region_exact_ti_lookup(regional_tis, session):
+def test_region_exact_ti_lookup(regional_tis, session) -> None:
     first, second = regional_tis
     found = TaskInstance.get_task_instance(
         second.dag_id,
@@ -421,7 +421,7 @@ def test_dependency_state_change_is_correlated_by_uuid(regional_tis, session, mo
     assert second.state == TaskInstanceState.UPSTREAM_FAILED
 
 
-def test_mapping_revision_only_changes_selected_expansion(dag_maker, session):
+def test_mapping_revision_only_changes_selected_expansion(dag_maker, session) -> None:
     with dag_maker(serialized=True):
         PythonOperator.partial(task_id="mapped", python_callable=lambda: None).expand(op_kwargs=[{}, {}])
     dr = dag_maker.create_dagrun()
@@ -442,7 +442,7 @@ def test_mapping_revision_only_changes_selected_expansion(dag_maker, session):
     assert ordinary.state is None
 
 
-def test_get_many_orders_resolved_producers_by_logical_date(dag_maker, session):
+def test_get_many_orders_resolved_producers_by_logical_date(dag_maker, session) -> None:
     with dag_maker(serialized=True):
         EmptyOperator(task_id="task")
     tis = []
@@ -465,7 +465,7 @@ def test_get_many_orders_resolved_producers_by_logical_date(dag_maker, session):
     assert [row.task_instance_id for row in rows] == [tis[1].id, tis[0].id]
 
 
-def test_get_many_rejects_region_filter_with_prior_dates(regional_tis):
+def test_get_many_rejects_region_filter_with_prior_dates(regional_tis) -> None:
     first, second = regional_tis
     with pytest.raises(ValueError, match="resolved separately"):
         XComModel.get_many(run_id=second.run_id, region_id=second.region_id, include_prior_dates=True)
@@ -483,12 +483,12 @@ def test_get_many_rejects_region_filter_with_prior_dates(regional_tis):
         {"try_number": 2},
     ],
 )
-def test_get_many_rejects_producer_ids_with_coordinate_filters(coordinate_filter):
+def test_get_many_rejects_producer_ids_with_coordinate_filters(coordinate_filter) -> None:
     with pytest.raises(ValueError, match="producer_ids cannot be combined"):
         XComModel.get_many(run_id="run", producer_ids=select(TaskInstance.id), **coordinate_filter)
 
 
-def test_ready_tis_revise_each_region_independently(dag_maker, session, mocker):
+def test_ready_tis_revise_each_region_independently(dag_maker, session, mocker) -> None:
     mocker.patch.object(TaskInstance, "are_dependencies_met", autospec=True, return_value=True)
     with dag_maker(serialized=True):
         PythonOperator.partial(task_id="mapped", python_callable=lambda: None).expand(op_kwargs=[{}, {}])
@@ -526,7 +526,7 @@ def test_xcom_reads_are_scoped_to_the_producer_region(regional_tis, session):
     assert read(region_id=None) == {first.id, second.id}
 
 
-def test_public_task_instance_lookup_addresses_a_tasks_own_region_only(dag_maker, session):
+def test_public_task_instance_lookup_addresses_a_tasks_own_region_only(dag_maker, session) -> None:
     with dag_maker(serialized=True):
         PythonOperator.partial(task_id="mapped", python_callable=str).expand(op_args=[[1], [2]])
         EmptyOperator(task_id="plain")
@@ -561,7 +561,7 @@ def _ti_search_plans(session, statements):
     return plans
 
 
-def test_public_lookups_use_the_task_instance_unique_key(dag_maker, session):
+def test_public_lookups_use_the_task_instance_unique_key(dag_maker, session) -> None:
     if session.get_bind().dialect.name != "sqlite":
         pytest.skip("Reads the SQLite query plan")
     with dag_maker(serialized=True):
@@ -593,14 +593,14 @@ def test_public_lookups_use_the_task_instance_unique_key(dag_maker, session):
     assert all("(dag_id=?" in plan for plan in plans), (statements, plans)
 
 
-def test_second_original_region_for_a_slot_is_rejected(regional_tis, session):
+def test_second_original_region_for_a_slot_is_rejected(regional_tis, session) -> None:
     run, _ = regional_tis
     add_region(session, run)
     with pytest.raises(IntegrityError), session.begin_nested():
         add_region(session, run)
 
 
-def test_nested_slots_are_unique_per_parent_and_index(regional_tis, session):
+def test_nested_slots_are_unique_per_parent_and_index(regional_tis, session) -> None:
     run, _ = regional_tis
     parent = add_region(session, run)
     add_region(session, run, node_id="mapped", parent_region_id=parent.id, parent_region_index=0)
@@ -609,14 +609,14 @@ def test_nested_slots_are_unique_per_parent_and_index(regional_tis, session):
         add_region(session, run, node_id="mapped", parent_region_id=parent.id, parent_region_index=1)
 
 
-def test_other_nodes_and_runs_do_not_share_a_slot(regional_tis, dag_maker, session):
+def test_other_nodes_and_runs_do_not_share_a_slot(regional_tis, dag_maker, session) -> None:
     run, _ = regional_tis
     add_region(session, run)
     add_region(session, run, node_id="other")
     add_region(session, dag_maker.create_dagrun(run_id="other_run", logical_date=None))
 
 
-def test_fork_is_exempt_but_a_source_can_only_be_forked_once(regional_tis, session):
+def test_fork_is_exempt_but_a_source_can_only_be_forked_once(regional_tis, session) -> None:
     run, _ = regional_tis
     original = add_region(session, run)
     fork = add_region(session, run, forked_from_region_id=original.id, resumes_from_index=1)
@@ -631,7 +631,7 @@ def pack_index(value: int) -> bytes:
     return struct.pack(">i", value)
 
 
-def test_top_level_region_is_its_own_family_with_an_empty_path(regional_tis, session):
+def test_top_level_region_is_its_own_family_with_an_empty_path(regional_tis, session) -> None:
     run, _ = regional_tis
     region = add_region(session, run)
 
@@ -639,7 +639,7 @@ def test_top_level_region_is_its_own_family_with_an_empty_path(regional_tis, ses
     assert region.path == b""
 
 
-def test_nested_regions_extend_the_path_by_the_parents_family_and_the_index(regional_tis, session):
+def test_nested_regions_extend_the_path_by_the_parents_family_and_the_index(regional_tis, session) -> None:
     run, _ = regional_tis
     outer = add_region(session, run)
     inner = add_region(session, run, parent_region_id=outer.id, parent_region_index=300)
@@ -664,7 +664,7 @@ def test_forks_share_the_family_and_regions_nested_under_a_fork_use_its_family_r
 
 
 @pytest.mark.parametrize("moved", ["parent", "index"])
-def test_fork_under_another_parent_than_its_source_is_rejected(regional_tis, session, moved):
+def test_fork_under_another_parent_than_its_source_is_rejected(regional_tis, session, moved) -> None:
     run, _ = regional_tis
     outer = add_region(session, run)
     other = add_region(session, run, node_id="other")
@@ -678,7 +678,7 @@ def test_fork_under_another_parent_than_its_source_is_rejected(regional_tis, ses
         add_region(session, run, node_id="body", forked_from_region_id=original.id, **fork_parent)
 
 
-def test_regions_flushed_together_resolve_a_pending_parent(regional_tis, session):
+def test_regions_flushed_together_resolve_a_pending_parent(regional_tis, session) -> None:
     run, _ = regional_tis
     parent = make_region(run, id=uuid4())
     child = make_region(run, node_id="child", parent_region_id=parent.id, parent_region_index=4)
@@ -688,7 +688,7 @@ def test_regions_flushed_together_resolve_a_pending_parent(regional_tis, session
     assert child.path == parent.id.bytes + pack_index(4)
 
 
-def test_siblings_under_one_parent_read_the_parent_once(regional_tis, session):
+def test_siblings_under_one_parent_read_the_parent_once(regional_tis, session) -> None:
     run, _ = regional_tis
     parent_id = uuid4()
     session.execute(
@@ -729,7 +729,7 @@ def test_siblings_under_one_parent_read_the_parent_once(regional_tis, session):
         pytest.param({"forked_from_region_id": uuid4()}, "fork source", id="fork source"),
     ],
 )
-def test_unknown_parent_or_fork_source_is_rejected(regional_tis, session, kwargs, role):
+def test_unknown_parent_or_fork_source_is_rejected(regional_tis, session, kwargs, role) -> None:
     run, _ = regional_tis
 
     with pytest.raises(ValueError, match=f"The {role} region .* does not exist"), session.begin_nested():
@@ -744,7 +744,7 @@ def test_unknown_parent_or_fork_source_is_rejected(regional_tis, session, kwargs
         pytest.param(True, -1, "must not be negative", id="negative index"),
     ],
 )
-def test_invalid_parent_coordinates_are_rejected(regional_tis, session, with_parent, index, message):
+def test_invalid_parent_coordinates_are_rejected(regional_tis, session, with_parent, index, message) -> None:
     run, _ = regional_tis
     outer = add_region(session, run)
     parent = {"parent_region_id": outer.id} if with_parent else {}
@@ -753,7 +753,7 @@ def test_invalid_parent_coordinates_are_rejected(regional_tis, session, with_par
         add_region(session, run, node_id="body", parent_region_index=index, **parent)
 
 
-def test_regions_nest_at_most_the_maximum_depth(regional_tis, session):
+def test_regions_nest_at_most_the_maximum_depth(regional_tis, session) -> None:
     run, _ = regional_tis
     region = add_region(session, run)
     for _ in range(MAX_REGION_DEPTH):
@@ -763,7 +763,7 @@ def test_regions_nest_at_most_the_maximum_depth(regional_tis, session):
         add_region(session, run, parent_region_id=region.id, parent_region_index=0)
 
 
-def test_coordinates_of_a_rolled_back_region_are_forgotten(regional_tis, session):
+def test_coordinates_of_a_rolled_back_region_are_forgotten(regional_tis, session) -> None:
     run, _ = regional_tis
     with session.begin_nested() as savepoint:
         region_id = add_region(session, run).id
@@ -773,7 +773,7 @@ def test_coordinates_of_a_rolled_back_region_are_forgotten(regional_tis, session
         add_region(session, run, forked_from_region_id=region_id)
 
 
-def test_coordinates_are_forgotten_after_the_flush(regional_tis, session):
+def test_coordinates_are_forgotten_after_the_flush(regional_tis, session) -> None:
     run, _ = regional_tis
     add_region(session, run)
 
@@ -852,7 +852,7 @@ def test_loop_family_legs_select_every_member_and_everything_nested_once(
     assert sorted(session.scalars(union_all(*legs))) == sorted(rows[name] for name in expected)
 
 
-def test_get_or_create_returns_the_region_that_filled_the_slot(regional_tis, session):
+def test_get_or_create_returns_the_region_that_filled_the_slot(regional_tis, session) -> None:
     run, _ = regional_tis
     slot = {"dag_id": run.dag_id, "run_id": run.run_id, "node_id": "mapped", "session": session}
     first = DynamicRegion.get_or_create(**slot)
@@ -860,7 +860,7 @@ def test_get_or_create_returns_the_region_that_filled_the_slot(regional_tis, ses
     assert DynamicRegion.get_or_create(**slot, parent_region_id=first.id, parent_region_index=0) is not first
 
 
-def test_get_or_create_reuses_the_region_a_concurrent_writer_created(regional_tis, session, mocker):
+def test_get_or_create_reuses_the_region_a_concurrent_writer_created(regional_tis, session, mocker) -> None:
     run, _ = regional_tis
     slot = {"dag_id": run.dag_id, "run_id": run.run_id, "node_id": "mapped", "session": session}
     winner = DynamicRegion.get_or_create(**slot)
@@ -870,7 +870,7 @@ def test_get_or_create_reuses_the_region_a_concurrent_writer_created(regional_ti
     assert DynamicRegion.get_or_create(**slot) is winner
 
 
-def test_get_or_create_finds_a_region_created_before_slot_keys_existed(regional_tis, session):
+def test_get_or_create_finds_a_region_created_before_slot_keys_existed(regional_tis, session) -> None:
     run, _ = regional_tis
     region_id = uuid4()
     session.execute(
@@ -928,7 +928,7 @@ def test_gate_rerun_after_chained_forks_keeps_later_passes_in_later_regions(comp
     }
 
 
-def test_repeated_rewind_appends_empty_forks_and_generates_in_latest_region(completed_loop, session):
+def test_repeated_rewind_appends_empty_forks_and_generates_in_latest_region(completed_loop, session) -> None:
     dr, loop, complete_pass = completed_loop
     original_region = next(ti.region_id for ti in dr.get_task_instances(session=session))
     for index in (3, 2):
@@ -974,7 +974,7 @@ def read_loop_sequence(session, dag_run, loop, task_id, *, is_mapped):
     return list(session.scalars(select(TaskInstance).where(TaskInstance.id.in_(ids)).order_by(*order)))
 
 
-def test_loop_sequence_of_unmapped_task_is_ordered_by_iteration(loop_run, session):
+def test_loop_sequence_of_unmapped_task_is_ordered_by_iteration(loop_run, session) -> None:
     dr, dag, loop, root, tis, iteration = loop_run
 
     sequence = read_loop_sequence(session, dr, loop, "body.prepare", is_mapped=False)
@@ -983,7 +983,7 @@ def test_loop_sequence_of_unmapped_task_is_ordered_by_iteration(loop_run, sessio
     assert {ti.task_id for ti in sequence} == {"body.prepare"}
 
 
-def test_loop_sequence_of_mapped_task_is_iteration_major_then_map_index(loop_run, session):
+def test_loop_sequence_of_mapped_task_is_iteration_major_then_map_index(loop_run, session) -> None:
     dr, dag, loop, root, tis, iteration = loop_run
 
     sequence = read_loop_sequence(session, dr, loop, "body.process", is_mapped=True)
@@ -993,7 +993,7 @@ def test_loop_sequence_of_mapped_task_is_iteration_major_then_map_index(loop_run
     ]
 
 
-def test_loop_sequence_skips_archived_and_other_regions(loop_run, session):
+def test_loop_sequence_skips_archived_and_other_regions(loop_run, session) -> None:
     dr, dag, loop, root, tis, iteration = loop_run
     archived = next(ti for ti in tis if ti.task_id == "body.prepare" and ti.region_index == 2)
     archived.archive(reason="test", session=session)
@@ -1016,7 +1016,7 @@ def test_loop_sequence_skips_archived_and_other_regions(loop_run, session):
     assert [ti.region_index for ti in sequence] == [1, 3, 4, 5]
 
 
-def test_loop_sequence_without_a_loop_region_is_empty(dag_maker, session):
+def test_loop_sequence_without_a_loop_region_is_empty(dag_maker, session) -> None:
     with dag_maker(serialized=True):
         EmptyOperator(task_id="task")
     dr = dag_maker.create_dagrun()
@@ -1032,7 +1032,7 @@ def test_loop_sequence_without_a_loop_region_is_empty(dag_maker, session):
     assert session.scalars(ids).all() == []
 
 
-def test_loop_sequence_rejects_a_loop_with_several_executions(loop_run, session):
+def test_loop_sequence_rejects_a_loop_with_several_executions(loop_run, session) -> None:
     dr, dag, loop, root, tis, iteration = loop_run
     session.add(
         DynamicRegion(
@@ -1049,7 +1049,7 @@ def test_loop_sequence_rejects_a_loop_with_several_executions(loop_run, session)
         read_loop_sequence(session, dr, loop, "body.prepare", is_mapped=False)
 
 
-def test_loop_sequence_takes_each_pass_from_the_region_that_owns_it(loop_run, session):
+def test_loop_sequence_takes_each_pass_from_the_region_that_owns_it(loop_run, session) -> None:
     dr, dag, loop, root, tis, iteration = loop_run
     first = add_region(
         session, dr, node_id=loop.group_id, forked_from_region_id=root.id, resumes_from_index=4
@@ -1075,7 +1075,7 @@ def test_loop_sequence_takes_each_pass_from_the_region_that_owns_it(loop_run, se
     ]
 
 
-def test_loop_sequence_of_mapped_task_skips_passes_a_fork_replaced(loop_run, session):
+def test_loop_sequence_of_mapped_task_skips_passes_a_fork_replaced(loop_run, session) -> None:
     dr, dag, loop, root, tis, iteration = loop_run
     fork = add_region(session, dr, node_id=loop.group_id, forked_from_region_id=root.id, resumes_from_index=4)
     replacement = add_region(
@@ -1114,7 +1114,7 @@ def test_loop_sequence_of_mapped_task_skips_passes_a_fork_replaced(loop_run, ses
 
 
 @pytest.mark.parametrize("forks", [0, 1, 2])
-def test_trajectory_counts_the_forks_a_region_descends_from(forks):
+def test_trajectory_counts_the_forks_a_region_descends_from(forks) -> None:
     dag_run = DagRun(dag_id="dag", run_id="run")
     region = make_region(dag_run, id=uuid4())
     regions = {region.id: region}

@@ -38,7 +38,7 @@ from airflow.providers.google.cloud.log import cloud_logging_task_handler, stack
         ),
     ],
 )
-def test_deprecated_class_warns_and_subclasses_new_class(old_class, new_class, kwargs):
+def test_deprecated_class_warns_and_subclasses_new_class(old_class, new_class, kwargs) -> None:
     with pytest.warns(AirflowProviderDeprecationWarning, match="CloudLogging"):
         obj = old_class(**kwargs)
     assert isinstance(obj, new_class)
@@ -54,5 +54,5 @@ def test_deprecated_class_warns_and_subclasses_new_class(old_class, new_class, k
         (stackdriver_task_handler.LABEL_TRY_NUMBER, cloud_logging_task_handler.LABEL_TRY_NUMBER),
     ],
 )
-def test_deprecated_constants_are_importable(old_constant, new_constant):
+def test_deprecated_constants_are_importable(old_constant, new_constant) -> None:
     assert old_constant == new_constant

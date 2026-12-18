@@ -42,7 +42,7 @@ class TestNotInRetryPeriodDep:
         return ti
 
     @time_machine.travel("2016-01-01 15:44")
-    def test_still_in_retry_period(self):
+    def test_still_in_retry_period(self) -> None:
         """
         Task instances that are in their retry period should fail this dep
         """
@@ -51,7 +51,7 @@ class TestNotInRetryPeriodDep:
         assert not NotInRetryPeriodDep().is_met(ti=ti)
 
     @time_machine.travel("2016-01-01 15:46")
-    def test_retry_period_finished(self):
+    def test_retry_period_finished(self) -> None:
         """
         Task instance's that have had their retry period elapse should pass this dep
         """
@@ -59,7 +59,7 @@ class TestNotInRetryPeriodDep:
         assert not ti.is_premature
         assert NotInRetryPeriodDep().is_met(ti=ti)
 
-    def test_not_in_retry_period(self):
+    def test_not_in_retry_period(self) -> None:
         """
         Task instance's that are not up for retry can not be in their retry period
         """

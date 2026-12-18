@@ -60,7 +60,7 @@ class TestQuickSightCreateIngestionOperator:
             "ingestion_id": INGESTION_ID,
         }
 
-    def test_init(self):
+    def test_init(self) -> None:
         self.default_op_kwargs.pop("aws_conn_id", None)
 
         op = QuickSightCreateIngestionOperator(
@@ -127,7 +127,7 @@ class TestQuickSightCreateIngestionOperator:
         assert mock_defer.call_count == deferrable
 
     @mock.patch.object(QuickSightHook, "create_ingestion", return_value=MOCK_RESPONSE)
-    def test_execute_deferrable(self, mock_create_ingestion, mocked_account_id):
+    def test_execute_deferrable(self, mock_create_ingestion, mocked_account_id) -> None:
         op = QuickSightCreateIngestionOperator(
             **self.default_op_kwargs, deferrable=True, waiter_delay=15, waiter_max_attempts=3
         )
@@ -146,13 +146,13 @@ class TestQuickSightCreateIngestionOperator:
         assert kwargs["waiter_delay"] == 15
         assert kwargs["waiter_max_attempts"] == 3
 
-    def test_execute_complete(self):
+    def test_execute_complete(self) -> None:
         op = QuickSightCreateIngestionOperator(**self.default_op_kwargs)
         event = {"status": "success", "ingestion_id": INGESTION_ID}
 
         assert op.execute_complete({}, event, ingestion=MOCK_RESPONSE) == MOCK_RESPONSE
 
-    def test_execute_complete_failure(self):
+    def test_execute_complete_failure(self) -> None:
         op = QuickSightCreateIngestionOperator(**self.default_op_kwargs)
         event = {"status": "error", "message": "test failure", "ingestion_id": INGESTION_ID}
 
@@ -175,6 +175,6 @@ class TestQuickSightCreateIngestionOperator:
             waiter_max_attempts=4320,
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = QuickSightCreateIngestionOperator(**self.default_op_kwargs)
         validate_template_fields(operator)

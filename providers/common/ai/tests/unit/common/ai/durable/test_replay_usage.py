@@ -24,7 +24,7 @@ from airflow.providers.common.ai.durable.replay_usage import ReplayUsageLedger
 
 
 class TestReplayUsageLedgerToolCalls:
-    def test_credited_replay_nets_to_zero_and_settle_returns_unused_credits(self):
+    def test_credited_replay_nets_to_zero_and_settle_returns_unused_credits(self) -> None:
         """Step 1 replays (the tool manager then adds 1); step 2 is never reached, so its
         credit comes back on settle."""
         run_usage = RunUsage(tool_calls=5)
@@ -38,7 +38,7 @@ class TestReplayUsageLedgerToolCalls:
 
         assert run_usage.tool_calls == 5
 
-    def test_uncredited_replay_is_cancelled_when_it_happens(self):
+    def test_uncredited_replay_is_cancelled_when_it_happens(self) -> None:
         run_usage = RunUsage(tool_calls=5)
         ledger = ReplayUsageLedger(run_usage=run_usage, usage_limits=None)
 
@@ -70,7 +70,7 @@ class TestReplayUsageLedgerToolCalls:
             run_usage.tool_calls += 1
             assert run_usage.tool_calls == 6
 
-    def test_credited_calls_that_all_run_live_are_rechecked_against_the_whole_batch(self):
+    def test_credited_calls_that_all_run_live_are_rechecked_against_the_whole_batch(self) -> None:
         """Every credited call in a batch that turns out live must still trip a limit
         the batch as a whole exceeds, not just the old recheck, which collapsed to the
         seed plus one."""
@@ -85,7 +85,7 @@ class TestReplayUsageLedgerToolCalls:
         with pytest.raises(UsageLimitExceeded, match="tool_calls_limit"):
             ledger.record_live_tool_call(3)
 
-    def test_uncredited_calls_in_the_batch_count_toward_the_recheck(self):
+    def test_uncredited_calls_in_the_batch_count_toward_the_recheck(self) -> None:
         """``batch_calls`` can exceed the number of credited steps -- the extra,
         never-cached calls in the same batch must still count against the recheck."""
         run_usage = RunUsage()
@@ -97,7 +97,7 @@ class TestReplayUsageLedgerToolCalls:
         with pytest.raises(UsageLimitExceeded, match="tool_calls_limit"):
             ledger.record_live_tool_call(1)
 
-    def test_unresolved_credits_are_not_projected_as_live(self):
+    def test_unresolved_credits_are_not_projected_as_live(self) -> None:
         """A credit that replays instead of turning live must not be counted as if it
         were live -- only calls that actually turn live enter the recheck."""
         run_usage = RunUsage(tool_calls=5)

@@ -21,7 +21,7 @@ from airflow.sdk.definitions._internal.templater import Templater
 from airflow.sdk.definitions.template import literal
 
 
-def test_not_render_literal_value():
+def test_not_render_literal_value() -> None:
     templater = Templater()
     templater.template_ext = []
     context = {}
@@ -32,7 +32,7 @@ def test_not_render_literal_value():
     assert rendered_content == "Hello {{ name }}"
 
 
-def test_not_render_file_literal_value():
+def test_not_render_file_literal_value() -> None:
     templater = Templater()
     templater.template_ext = [".txt"]
     context = {}

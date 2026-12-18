@@ -24,7 +24,7 @@ from airflow.providers.http.exceptions import (
 )
 
 
-def test_http_error_exception():
+def test_http_error_exception() -> None:
     """Verify HttpErrorException inherits from AirflowException."""
     exc = HttpErrorException("HTTP request failed")
 
@@ -34,7 +34,7 @@ def test_http_error_exception():
     assert exc.retry_after is None
 
 
-def test_http_method_exception():
+def test_http_method_exception() -> None:
     """Verify HttpMethodException inherits from AirflowException."""
     exc = HttpMethodException("Invalid HTTP method")
 

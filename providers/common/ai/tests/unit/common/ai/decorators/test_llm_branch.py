@@ -27,7 +27,7 @@ from airflow.providers.common.ai.operators.llm_branch import LLMBranchOperator
 
 
 class TestLLMBranchDecoratedOperator:
-    def test_custom_operator_name(self):
+    def test_custom_operator_name(self) -> None:
         assert _LLMBranchDecoratedOperator.custom_operator_name == "@task.llm_branch"
 
     @patch.object(LLMBranchOperator, "do_branch")
@@ -65,7 +65,7 @@ class TestLLMBranchDecoratedOperator:
         [42, "", "   ", None, b"bytes", bytearray(b"x"), [], ()],
         ids=["non-string", "empty", "whitespace", "none", "bytes", "bytearray", "empty-list", "empty-tuple"],
     )
-    def test_execute_raises_on_invalid_prompt(self, return_value):
+    def test_execute_raises_on_invalid_prompt(self, return_value) -> None:
         """TypeError when the callable returns an unsupported prompt shape."""
         op = _LLMBranchDecoratedOperator(
             task_id="test",
@@ -133,7 +133,7 @@ class TestLLMBranchDecoratedOperator:
         assert op.prompt == "Route this billing ticket"
 
     @patch("airflow.providers.common.ai.operators.llm_branch.LLMBranchOperator.execute", autospec=True)
-    def test_execute_renders_only_the_returned_prompt(self, mock_execute):
+    def test_execute_renders_only_the_returned_prompt(self, mock_execute) -> None:
         """Fields rendered before execute() are not rendered again; only the returned value is."""
         op = _LLMBranchDecoratedOperator(
             task_id="test",

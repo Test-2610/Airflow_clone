@@ -42,7 +42,7 @@ class TestOracleHookConn:
         self.db_hook.get_connection.return_value = self.connection
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_get_conn_host(self, mock_connect):
+    def test_get_conn_host(self, mock_connect) -> None:
         self.db_hook.get_conn()
         assert mock_connect.call_count == 1
         args, kwargs = mock_connect.call_args
@@ -52,7 +52,7 @@ class TestOracleHookConn:
         assert kwargs["dsn"] == oracledb.makedsn("host", 1521, service_name="schema")
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_get_conn_host_alternative_port(self, mock_connect):
+    def test_get_conn_host_alternative_port(self, mock_connect) -> None:
         self.connection.port = 1522
         self.db_hook.get_conn()
         assert mock_connect.call_count == 1
@@ -63,7 +63,7 @@ class TestOracleHookConn:
         assert kwargs["dsn"] == oracledb.makedsn("host", self.connection.port, service_name="schema")
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_get_conn_sid(self, mock_connect):
+    def test_get_conn_sid(self, mock_connect) -> None:
         dsn_sid = {"dsn": "ignored", "sid": "sid"}
         self.connection.extra = json.dumps(dsn_sid)
         self.db_hook.get_conn()
@@ -73,7 +73,7 @@ class TestOracleHookConn:
         assert kwargs["dsn"] == oracledb.makedsn("host", self.connection.port, dsn_sid["sid"])
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_get_conn_service_name(self, mock_connect):
+    def test_get_conn_service_name(self, mock_connect) -> None:
         dsn_service_name = {"dsn": "ignored", "service_name": "service_name"}
         self.connection.extra = json.dumps(dsn_service_name)
         self.db_hook.get_conn()
@@ -85,7 +85,7 @@ class TestOracleHookConn:
         )
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_get_conn_mode(self, mock_connect):
+    def test_get_conn_mode(self, mock_connect) -> None:
         mode = {
             "sysdba": oracledb.AUTH_MODE_SYSDBA,
             "sysasm": oracledb.AUTH_MODE_SYSASM,
@@ -106,7 +106,7 @@ class TestOracleHookConn:
             assert kwargs["mode"] == mode.get(mod)
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_get_conn_events(self, mock_connect):
+    def test_get_conn_events(self, mock_connect) -> None:
         self.connection.extra = json.dumps({"events": True})
         self.db_hook.get_conn()
         assert mock_connect.call_count == 1
@@ -115,7 +115,7 @@ class TestOracleHookConn:
         assert kwargs["events"] is True
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_get_conn_purity(self, mock_connect):
+    def test_get_conn_purity(self, mock_connect) -> None:
         purity = {
             "new": oracledb.PURITY_NEW,
             "self": oracledb.PURITY_SELF,
@@ -133,7 +133,7 @@ class TestOracleHookConn:
             assert kwargs["purity"] == purity.get(pur)
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_get_conn_expire_time(self, mock_connect):
+    def test_get_conn_expire_time(self, mock_connect) -> None:
         self.connection.extra = json.dumps({"expire_time": 10})
         self.db_hook.get_conn()
         assert mock_connect.call_count == 1
@@ -142,7 +142,7 @@ class TestOracleHookConn:
         assert kwargs["expire_time"] == 10
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_get_conn_schema_as_service_name(self, mock_connect):
+    def test_get_conn_schema_as_service_name(self, mock_connect) -> None:
         """When service_name and sid are not in extras, conn.schema should be used as service_name."""
         self.connection.schema = "MY_SERVICE"
         self.connection.extra = json.dumps({})
@@ -152,7 +152,7 @@ class TestOracleHookConn:
         assert kwargs["dsn"] == oracledb.makedsn("host", 1521, service_name="MY_SERVICE")
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_get_conn_schema_not_used_when_service_name_set(self, mock_connect):
+    def test_get_conn_schema_not_used_when_service_name_set(self, mock_connect) -> None:
         """Explicit service_name in extras takes precedence over conn.schema."""
         self.connection.schema = "MY_SCHEMA"
         self.connection.extra = json.dumps({"service_name": "EXPLICIT_SVC"})
@@ -162,7 +162,7 @@ class TestOracleHookConn:
         assert kwargs["dsn"] == oracledb.makedsn("host", 1521, service_name="EXPLICIT_SVC")
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_get_conn_schema_not_used_when_sid_set(self, mock_connect):
+    def test_get_conn_schema_not_used_when_sid_set(self, mock_connect) -> None:
         """Explicit sid in extras takes precedence over conn.schema."""
         self.connection.schema = "MY_SCHEMA"
         self.connection.extra = json.dumps({"sid": "MY_SID"})
@@ -172,14 +172,14 @@ class TestOracleHookConn:
         assert kwargs["dsn"] == oracledb.makedsn("host", 1521, "MY_SID")
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_set_current_schema(self, mock_connect):
+    def test_set_current_schema(self, mock_connect) -> None:
         self.connection.schema = "schema_name"
         self.connection.extra = json.dumps({"service_name": "service_name"})
         assert self.db_hook.get_conn().current_schema == self.connection.schema
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.init_oracle_client")
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_set_thick_mode_extra(self, mock_connect, mock_init_client):
+    def test_set_thick_mode_extra(self, mock_connect, mock_init_client) -> None:
         thick_mode_test = {
             "thick_mode": True,
             "thick_mode_lib_dir": "/opt/oracle/instantclient",
@@ -196,7 +196,7 @@ class TestOracleHookConn:
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.init_oracle_client")
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_set_thick_mode_extra_str(self, mock_connect, mock_init_client):
+    def test_set_thick_mode_extra_str(self, mock_connect, mock_init_client) -> None:
         thick_mode_test = {"thick_mode": "True"}
         self.connection.extra = json.dumps(thick_mode_test)
         self.db_hook.get_conn()
@@ -205,7 +205,7 @@ class TestOracleHookConn:
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.init_oracle_client")
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_set_thick_mode_params(self, mock_connect, mock_init_client):
+    def test_set_thick_mode_params(self, mock_connect, mock_init_client) -> None:
         # Verify params overrides connection config extra
         thick_mode_test = {
             "thick_mode": False,
@@ -226,14 +226,14 @@ class TestOracleHookConn:
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.init_oracle_client")
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_thick_mode_defaults_to_false(self, mock_connect, mock_init_client):
+    def test_thick_mode_defaults_to_false(self, mock_connect, mock_init_client) -> None:
         self.db_hook.get_conn()
         assert mock_connect.call_count == 1
         assert mock_init_client.call_count == 0
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.init_oracle_client")
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_thick_mode_dirs_defaults(self, mock_connect, mock_init_client):
+    def test_thick_mode_dirs_defaults(self, mock_connect, mock_init_client) -> None:
         thick_mode_test = {"thick_mode": True}
         self.connection.extra = json.dumps(thick_mode_test)
         self.db_hook.get_conn()
@@ -245,7 +245,7 @@ class TestOracleHookConn:
         assert kwargs["config_dir"] is None
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_oracledb_defaults_attributes_default_values(self, mock_connect):
+    def test_oracledb_defaults_attributes_default_values(self, mock_connect) -> None:
         default_fetch_decimals = oracledb.defaults.fetch_decimals
         default_fetch_lobs = oracledb.defaults.fetch_lobs
         self.db_hook.get_conn()
@@ -255,7 +255,7 @@ class TestOracleHookConn:
         assert oracledb.defaults.fetch_lobs == default_fetch_lobs
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_set_oracledb_defaults_attributes_extra(self, mock_connect):
+    def test_set_oracledb_defaults_attributes_extra(self, mock_connect) -> None:
         defaults_test = {"fetch_decimals": True, "fetch_lobs": False}
         self.connection.extra = json.dumps(defaults_test)
         self.db_hook.get_conn()
@@ -264,7 +264,7 @@ class TestOracleHookConn:
         assert oracledb.defaults.fetch_lobs == defaults_test["fetch_lobs"]
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_set_oracledb_defaults_attributes_extra_str(self, mock_connect):
+    def test_set_oracledb_defaults_attributes_extra_str(self, mock_connect) -> None:
         defaults_test = {"fetch_decimals": "True", "fetch_lobs": "False"}
         self.connection.extra = json.dumps(defaults_test)
         self.db_hook.get_conn()
@@ -273,7 +273,7 @@ class TestOracleHookConn:
         assert oracledb.defaults.fetch_lobs is False
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_set_oracledb_defaults_attributes_params(self, mock_connect):
+    def test_set_oracledb_defaults_attributes_params(self, mock_connect) -> None:
         # Verify params overrides connection config extra
         defaults_test = {"fetch_decimals": False, "fetch_lobs": True}
         self.connection.extra = json.dumps(defaults_test)
@@ -285,13 +285,13 @@ class TestOracleHookConn:
         assert oracledb.defaults.fetch_decimals is True
         assert oracledb.defaults.fetch_lobs is False
 
-    def test_type_checking_thick_mode_lib_dir(self):
+    def test_type_checking_thick_mode_lib_dir(self) -> None:
         thick_mode_lib_dir_test = {"thick_mode": True, "thick_mode_lib_dir": 1}
         self.connection.extra = json.dumps(thick_mode_lib_dir_test)
         with pytest.raises(TypeError, match=r"thick_mode_lib_dir expected str or None, got.*"):
             self.db_hook.get_conn()
 
-    def test_type_checking_thick_mode_config_dir(self):
+    def test_type_checking_thick_mode_config_dir(self) -> None:
         thick_mode_config_dir_test = {"thick_mode": True, "thick_mode_config_dir": 1}
         self.connection.extra = json.dumps(thick_mode_config_dir_test)
         with pytest.raises(TypeError, match=r"thick_mode_config_dir expected str or None, got.*"):
@@ -333,7 +333,7 @@ class TestOracleHookConn:
         ],
     )
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_get_uri(self, mock_connect, connection_params, expected_uri):
+    def test_get_uri(self, mock_connect, connection_params, expected_uri) -> None:
         self.connection.extra = connection_params["extra"]
         self.connection.schema = connection_params["schema"]
         self.connection.port = connection_params["port"]
@@ -342,7 +342,7 @@ class TestOracleHookConn:
         assert uri == expected_uri
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.oracledb.connect")
-    def test_get_conn_with_various_params(self, mock_connect):
+    def test_get_conn_with_various_params(self, mock_connect) -> None:
         """Verify wallet/SSL, connection class, and pool parameters
         are passed to oracledb.connect."""
         params = {
@@ -378,13 +378,13 @@ class TestOracleHook:
 
         self.db_hook = UnitTestOracleHook()
 
-    def test_run_without_parameters(self):
+    def test_run_without_parameters(self) -> None:
         sql = "SQL"
         self.db_hook.run(sql)
         self.cur.execute.assert_called_once_with(sql)
         assert self.conn.commit.called
 
-    def test_run_with_parameters(self):
+    def test_run_with_parameters(self) -> None:
         sql = "SQL"
         param = ("p1", "p2")
         self.db_hook.run(sql, parameters=param)
@@ -392,7 +392,7 @@ class TestOracleHook:
         assert self.conn.commit.called
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-    def test_run_hook_lineage(self, mock_send_lineage):
+    def test_run_hook_lineage(self, mock_send_lineage) -> None:
         statement = "SELECT 1"
         self.cur.fetchall.return_value = []
 
@@ -407,7 +407,7 @@ class TestOracleHook:
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df")
-    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage):
+    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage) -> None:
         sql = "SELECT 1"
         parameters = ("x",)
         self.db_hook.get_df(sql, parameters=parameters)
@@ -420,7 +420,7 @@ class TestOracleHook:
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df_by_chunks")
-    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage):
+    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage) -> None:
         sql = "SELECT 1"
         parameters = ("x",)
         self.db_hook.get_df_by_chunks(sql, parameters=parameters, chunksize=1)
@@ -431,7 +431,7 @@ class TestOracleHook:
         assert call_kw["sql"] == sql
         assert call_kw["sql_parameters"] == parameters
 
-    def test_insert_rows_with_fields(self):
+    def test_insert_rows_with_fields(self) -> None:
         rows = [
             (
                 "'basestr_with_quote",
@@ -462,7 +462,7 @@ class TestOracleHook:
             "to_date('2019-01-24 00:00:00','YYYY-MM-DD HH24:MI:SS'),1,10.24,'str')"
         )
 
-    def test_insert_rows_without_fields(self):
+    def test_insert_rows_without_fields(self) -> None:
         rows = [
             (
                 "'basestr_with_quote",
@@ -483,7 +483,7 @@ class TestOracleHook:
         )
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.send_sql_hook_lineage")
-    def test_insert_rows_hook_lineage(self, mock_send_lineage):
+    def test_insert_rows_hook_lineage(self, mock_send_lineage) -> None:
         rows = [("a", "b", "c")]
         target_fields = ["col1", "col2", "col3"]
         self.db_hook.insert_rows("table", rows, target_fields)
@@ -494,14 +494,14 @@ class TestOracleHook:
         assert call_kw["sql"] == "INSERT /*+ APPEND */ INTO table (col1, col2, col3) VALUES ('a','b','c')"
         assert call_kw["row_count"] == 1
 
-    def test_bulk_insert_rows_with_fields(self):
+    def test_bulk_insert_rows_with_fields(self) -> None:
         rows = [(1, 2, 3), (4, 5, 6), (7, 8, 9)]
         target_fields = ["col1", "col2", "col3"]
         self.db_hook.bulk_insert_rows("table", rows, target_fields)
         self.cur.prepare.assert_called_once_with("insert into table (col1, col2, col3) values (:1, :2, :3)")
         self.cur.executemany.assert_called_once_with(None, rows)
 
-    def test_bulk_insert_rows_with_commit_every(self):
+    def test_bulk_insert_rows_with_commit_every(self) -> None:
         rows = [(1, 2, 3), (4, 5, 6), (7, 8, 9)]
         target_fields = ["col1", "col2", "col3"]
         self.db_hook.bulk_insert_rows("table", rows, target_fields, commit_every=2)
@@ -516,14 +516,14 @@ class TestOracleHook:
         ]
         self.cur.executemany.assert_has_calls(calls, any_order=True)
 
-    def test_bulk_insert_rows_without_fields(self):
+    def test_bulk_insert_rows_without_fields(self) -> None:
         rows = [(1, 2, 3), (4, 5, 6), (7, 8, 9)]
         self.db_hook.bulk_insert_rows("table", rows)
         self.cur.prepare.assert_called_once_with("insert into table  values (:1, :2, :3)")
         self.cur.executemany.assert_called_once_with(None, rows)
 
     @mock.patch("airflow.providers.oracle.hooks.oracle.send_sql_hook_lineage")
-    def test_bulk_insert_rows_hook_lineage(self, mock_send_lineage):
+    def test_bulk_insert_rows_hook_lineage(self, mock_send_lineage) -> None:
         rows = [(1, 2, 3), (4, 5, 6), (7, 8, 9)]
         target_fields = ["col1", "col2", "col3"]
         self.db_hook.bulk_insert_rows("table", rows, target_fields)
@@ -534,12 +534,12 @@ class TestOracleHook:
         assert call_kw["sql"] == "insert into table (col1, col2, col3) values (:1, :2, :3)"
         assert call_kw["row_count"] == 3
 
-    def test_bulk_insert_rows_no_rows(self):
+    def test_bulk_insert_rows_no_rows(self) -> None:
         rows = []
         with pytest.raises(ValueError, match="parameter rows could not be None or empty iterable"):
             self.db_hook.bulk_insert_rows("table", rows)
 
-    def test_bulk_insert_sequence_field(self):
+    def test_bulk_insert_sequence_field(self) -> None:
         rows = [(1, 2, 3), (4, 5, 6), (7, 8, 9)]
         target_fields = ["col1", "col2", "col3"]
         sequence_column = "id"
@@ -552,7 +552,7 @@ class TestOracleHook:
         )
         self.cur.executemany.assert_called_once_with(None, rows)
 
-    def test_bulk_insert_sequence_without_parameter(self):
+    def test_bulk_insert_sequence_without_parameter(self) -> None:
         SEQUENCE_COLUMN_OR_NAME_PROVIDED = (
             "Parameters 'sequence_column' and 'sequence_name' must be provided together or not at all."
         )
@@ -572,7 +572,7 @@ class TestOracleHook:
                 "table", rows, target_fields, sequence_column=sequence_column, sequence_name=sequence_name
             )
 
-    def test_bulk_insert_commit_leftovers_only_if_exists(self):
+    def test_bulk_insert_commit_leftovers_only_if_exists(self) -> None:
         rows = [(1, 2, 3), (4, 5, 6), (7, 8, 9), (1, 2, 3), (4, 5, 6), (7, 8, 9)]
         target_fields = ["col1", "col2", "col3"]
         sequence_column = "id"
@@ -640,14 +640,14 @@ class TestOracleHook:
         assert self.cur.execute.mock_calls == [mock.call("BEGIN proc(:1,:2,:3,:4,:5); END;", expected)]
         assert result == expected
 
-    def test_test_connection_use_dual_table(self):
+    def test_test_connection_use_dual_table(self) -> None:
         self.cur.fetchone.return_value = (1,)
         status, message = self.db_hook.test_connection()
         self.cur.execute.assert_called_once_with("select 1 from dual")
         assert status is True
         assert message == "Connection successfully tested"
 
-    def test_get_openlineage_database_info_with_service_name(self):
+    def test_get_openlineage_database_info_with_service_name(self) -> None:
         conn = Connection(
             conn_id="oracle_default",
             conn_type="oracle",
@@ -667,7 +667,7 @@ class TestOracleHook:
         assert db_info.information_schema_table_name == "ALL_TAB_COLUMNS"
         assert "owner" in db_info.information_schema_columns
 
-    def test_get_openlineage_database_info_with_sid(self):
+    def test_get_openlineage_database_info_with_sid(self) -> None:
         conn = Connection(
             conn_id="oracle_default",
             conn_type="oracle",
@@ -687,7 +687,7 @@ class TestOracleHook:
         assert db_info.information_schema_table_name == "ALL_TAB_COLUMNS"
         assert "owner" in db_info.information_schema_columns
 
-    def test_get_first(self):
+    def test_get_first(self) -> None:
         statement = "SQL"
 
         self.cur.fetchone.return_value = (mock_oracle_lob("hello"),)
@@ -698,7 +698,7 @@ class TestOracleHook:
         assert self.cur.close.call_count == 1
         self.cur.execute.assert_called_once_with(statement)
 
-    def test_get_records(self):
+    def test_get_records(self) -> None:
         statement = "SQL"
 
         self.cur.fetchall.return_value = (mock_oracle_lob("hello"),), (mock_oracle_lob("world"),)

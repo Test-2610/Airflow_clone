@@ -21,7 +21,7 @@ from datetime import timedelta
 from airflow.providers.apache.kafka.sensors.kafka import AwaitMessageSensor
 
 
-def test_await_message_sensor_passes_timeout(mocker):
+def test_await_message_sensor_passes_timeout(mocker) -> None:
     """Regression test for #62097: user-provided timeout must be passed to defer()."""
     sensor = AwaitMessageSensor(
         task_id="test",

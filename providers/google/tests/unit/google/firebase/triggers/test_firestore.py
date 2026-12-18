@@ -42,7 +42,7 @@ def trigger():
 
 
 class TestCloudFirestoreExportDatabaseTrigger:
-    def test_serialize(self, trigger):
+    def test_serialize(self, trigger) -> None:
         classpath, kwargs = trigger.serialize()
         assert (
             classpath
@@ -62,7 +62,7 @@ class TestCloudFirestoreExportDatabaseTrigger:
         "airflow.providers.google.firebase.triggers.firestore.CloudFirestoreAsyncHook.get_operation",
         autospec=True,
     )
-    async def test_run_success(self, mock_get_operation, mock_sleep, trigger):
+    async def test_run_success(self, mock_get_operation, mock_sleep, trigger) -> None:
         mock_get_operation.side_effect = [
             {"name": TEST_OPERATION_NAME, "done": False},
             {
@@ -90,7 +90,7 @@ class TestCloudFirestoreExportDatabaseTrigger:
         "airflow.providers.google.firebase.triggers.firestore.CloudFirestoreAsyncHook.get_operation",
         autospec=True,
     )
-    async def test_run_operation_error(self, mock_get_operation, trigger):
+    async def test_run_operation_error(self, mock_get_operation, trigger) -> None:
         mock_get_operation.return_value = {
             "name": TEST_OPERATION_NAME,
             "done": True,
@@ -114,7 +114,7 @@ class TestCloudFirestoreExportDatabaseTrigger:
         "airflow.providers.google.firebase.triggers.firestore.CloudFirestoreAsyncHook.get_operation",
         autospec=True,
     )
-    async def test_run_exception(self, mock_get_operation, trigger):
+    async def test_run_exception(self, mock_get_operation, trigger) -> None:
         mock_get_operation.side_effect = RuntimeError("Connection error")
 
         events = [event async for event in trigger.run()]

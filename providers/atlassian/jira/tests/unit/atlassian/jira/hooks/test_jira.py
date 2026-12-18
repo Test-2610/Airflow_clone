@@ -60,7 +60,7 @@ class TestJiraHook:
             ),
         )
 
-    def test_jira_client_connection(self, mocked_jira_client):
+    def test_jira_client_connection(self, mocked_jira_client) -> None:
         jira_hook = JiraHook(proxies=self.proxies)
 
         mocked_jira_client.assert_called_once_with(
@@ -107,7 +107,7 @@ class TestJiraAsyncHook:
             ),
         ],
     )
-    def test_api_version(self, api_version, api_result):
+    def test_api_version(self, api_version, api_result) -> None:
         """Test different API versions"""
         hook = JiraAsyncHook(jira_conn_id="jira_default", api_version=api_version)
         assert hook.api_version == api_result
@@ -151,7 +151,7 @@ class TestJiraAsyncHook:
         )
 
     @pytest.mark.asyncio
-    async def test_create_issue_with_provided_conn(self, setup_connections):
+    async def test_create_issue_with_provided_conn(self, setup_connections) -> None:
         """Asserts that async http hook can read a jira connection."""
         hook = JiraAsyncHook(jira_conn_id="jira_default")
         fields = {
@@ -167,7 +167,7 @@ class TestJiraAsyncHook:
             assert mocked_function.call_args.kwargs.get("auth").password == "password"
 
     @pytest.mark.asyncio
-    async def test_create_issue_with_success(self, setup_connections):
+    async def test_create_issue_with_success(self, setup_connections) -> None:
         """Asserts that create issue return with success."""
         hook = JiraAsyncHook(jira_conn_id="jira_default")
         fields = {

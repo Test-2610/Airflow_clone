@@ -60,7 +60,7 @@ LOCATION = "location_id"
 
 class TestCloudTranslate:
     @mock.patch("airflow.providers.google.cloud.operators.translate.CloudTranslateHook")
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         mock_hook.return_value.translate.return_value = [
             {
                 "translatedText": "Yellowing self Gęśle",
@@ -104,7 +104,7 @@ class TestCloudTranslate:
 
 class TestTranslateText:
     @mock.patch("airflow.providers.google.cloud.operators.translate.TranslateHook")
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         translation_result_data = {
             "translations": [
                 {"translated_text": "Hello World!", "model": "", "detected_language_code": ""},
@@ -155,7 +155,7 @@ class TestTranslateText:
 class TestTranslateTextBatchOperator:
     @mock.patch("airflow.providers.google.cloud.links.translate.TranslateTextBatchLink.persist")
     @mock.patch("airflow.providers.google.cloud.operators.translate.TranslateHook")
-    def test_minimal_green_path(self, mock_hook, mock_link_persist):
+    def test_minimal_green_path(self, mock_hook, mock_link_persist) -> None:
         input_config_item = {
             "gcs_source": {"input_uri": "gs://source_bucket_uri/sample_data_src_lang.txt"},
             "mime_type": "text/plain",
@@ -216,7 +216,7 @@ class TestTranslateTextBatchOperator:
 class TestTranslateDatasetCreate:
     @mock.patch("airflow.providers.google.cloud.operators.translate.TranslationNativeDatasetLink.persist")
     @mock.patch("airflow.providers.google.cloud.operators.translate.TranslateHook")
-    def test_minimal_green_path(self, mock_hook, mock_link_persist):
+    def test_minimal_green_path(self, mock_hook, mock_link_persist) -> None:
         DS_CREATION_RESULT_SAMPLE = {
             "display_name": "",
             "example_count": 0,
@@ -277,7 +277,7 @@ class TestTranslateDatasetCreate:
 class TestTranslateListDatasets:
     @mock.patch("airflow.providers.google.cloud.operators.translate.TranslationDatasetsListLink.persist")
     @mock.patch("airflow.providers.google.cloud.operators.translate.TranslateHook")
-    def test_minimal_green_path(self, mock_hook, mock_link_persist):
+    def test_minimal_green_path(self, mock_hook, mock_link_persist) -> None:
         DS_ID_1 = "sample_ds_1"
         DS_ID_2 = "sample_ds_2"
         dataset_result_1 = automl_translation.Dataset(
@@ -327,7 +327,7 @@ class TestTranslateListDatasets:
 class TestTranslateImportData:
     @mock.patch("airflow.providers.google.cloud.operators.translate.TranslationNativeDatasetLink.persist")
     @mock.patch("airflow.providers.google.cloud.operators.translate.TranslateHook")
-    def test_minimal_green_path(self, mock_hook, mock_link_persist):
+    def test_minimal_green_path(self, mock_hook, mock_link_persist) -> None:
         INPUT_CONFIG = {
             "input_files": [{"usage": "UNASSIGNED", "gcs_source": {"input_uri": "import data gcs path"}}]
         }
@@ -382,7 +382,7 @@ class TestTranslateImportData:
 
 class TestTranslateDeleteData:
     @mock.patch("airflow.providers.google.cloud.operators.translate.TranslateHook")
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         m_delete_method_result = mock.MagicMock()
         mock_hook.return_value.delete_dataset.return_value = m_delete_method_result
 
@@ -418,7 +418,7 @@ class TestTranslateDeleteData:
 class TestTranslateModelCreate:
     @mock.patch("airflow.providers.google.cloud.links.translate.TranslationModelLink.persist")
     @mock.patch("airflow.providers.google.cloud.operators.translate.TranslateHook")
-    def test_minimal_green_path(self, mock_hook, mock_link_persist):
+    def test_minimal_green_path(self, mock_hook, mock_link_persist) -> None:
         MODEL_DISPLAY_NAME = "model_display_name_01"
         MODEL_CREATION_RESULT_SAMPLE = {
             "display_name": MODEL_DISPLAY_NAME,
@@ -479,7 +479,7 @@ class TestTranslateModelCreate:
 class TestTranslateListModels:
     @mock.patch("airflow.providers.google.cloud.links.translate.TranslationModelsListLink.persist")
     @mock.patch("airflow.providers.google.cloud.operators.translate.TranslateHook")
-    def test_minimal_green_path(self, mock_hook, mock_link_persist):
+    def test_minimal_green_path(self, mock_hook, mock_link_persist) -> None:
         MODEL_ID_1 = "sample_model_1"
         MODEL_ID_2 = "sample_model_2"
         model_result_1 = automl_translation.Model(
@@ -534,7 +534,7 @@ class TestTranslateListModels:
 
 class TestTranslateDeleteModel:
     @mock.patch("airflow.providers.google.cloud.operators.translate.TranslateHook")
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         m_delete_method_result = mock.MagicMock()
         mock_hook.return_value.delete_model.return_value = m_delete_method_result
         wait_for_done = mock_hook.return_value.wait_for_operation_done
@@ -569,7 +569,7 @@ class TestTranslateDeleteModel:
 class TestTranslateDocumentBatchOperator:
     @mock.patch("airflow.providers.google.cloud.links.translate.TranslateResultByOutputConfigLink.persist")
     @mock.patch("airflow.providers.google.cloud.operators.translate.TranslateHook")
-    def test_minimal_green_path(self, mock_hook, mock_link_persist):
+    def test_minimal_green_path(self, mock_hook, mock_link_persist) -> None:
         input_config_item_1 = {
             "gcs_source": {"input_uri": "gs://source_bucket_uri/sample_data_src_lang_1.txt"},
         }
@@ -654,7 +654,7 @@ class TestTranslateDocumentBatchOperator:
 class TestTranslateDocumentOperator:
     @mock.patch("airflow.providers.google.cloud.links.translate.TranslateResultByOutputConfigLink.persist")
     @mock.patch("airflow.providers.google.cloud.operators.translate.TranslateHook")
-    def test_minimal_green_path(self, mock_hook, mock_link_persist):
+    def test_minimal_green_path(self, mock_hook, mock_link_persist) -> None:
         SRC_LANG_CODE = "src_lang_code"
         TARGET_LANG_CODE = "target_lang_code1"
         TIMEOUT = 30
@@ -727,7 +727,7 @@ class TestTranslateDocumentOperator:
 
 class TestTranslateGlossaryCreate:
     @mock.patch("airflow.providers.google.cloud.operators.translate.TranslateHook")
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         GLOSSARY_CREATION_RESULT = {
             "name": f"projects/{PROJECT_ID}/locations/{LOCATION}/glossaries/{GLOSSARY_ID}",
             "display_name": f"{GLOSSARY_ID}",
@@ -783,7 +783,7 @@ class TestTranslateGlossaryCreate:
 
 class TestTranslateGlossaryUpdate:
     @mock.patch("airflow.providers.google.cloud.operators.translate.TranslateHook")
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         UPDATE_GLOSSARY_RESULT = {
             "name": f"projects/{PROJECT_ID}/locations/{LOCATION}/glossaries/{GLOSSARY_ID}",
             "display_name": "new_glossary_display_name",
@@ -835,7 +835,7 @@ class TestTranslateGlossaryUpdate:
 class TestTranslateListGlossaries:
     @mock.patch("airflow.providers.google.cloud.links.translate.TranslationGlossariesListLink.persist")
     @mock.patch("airflow.providers.google.cloud.operators.translate.TranslateHook")
-    def test_minimal_green_path(self, mock_hook, mock_link_persist):
+    def test_minimal_green_path(self, mock_hook, mock_link_persist) -> None:
         GLOSSARY_ID_1 = "sample_glossary_1"
         GLOSSARY_ID_2 = "sample_glossary_2"
         glossary_result_1 = translation_service.Glossary(
@@ -898,7 +898,7 @@ class TestTranslateListGlossaries:
 
 class TestTranslateDeleteGlossary:
     @mock.patch("airflow.providers.google.cloud.operators.translate.TranslateHook")
-    def test_minimal_green_path(self, mock_hook):
+    def test_minimal_green_path(self, mock_hook) -> None:
         DELETION_RESULT_SAMPLE = {
             "submit_time": "2024-11-17T14:05:00Z",
             "end_time": "2024-11-17T17:09:03Z",

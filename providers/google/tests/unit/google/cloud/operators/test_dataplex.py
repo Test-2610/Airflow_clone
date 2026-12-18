@@ -127,7 +127,7 @@ ENTRY_BODY = {
 class TestDataplexCreateTaskOperator:
     @mock.patch(HOOK_STR)
     @mock.patch(TASK_STR)
-    def test_execute(self, task_mock, hook_mock):
+    def test_execute(self, task_mock, hook_mock) -> None:
         op = DataplexCreateTaskOperator(
             task_id="create_dataplex_task",
             project_id=PROJECT_ID,
@@ -163,7 +163,7 @@ class TestDataplexCreateTaskOperator:
 
 class TestDataplexDeleteTaskOperator:
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = DataplexDeleteTaskOperator(
             project_id=PROJECT_ID,
             region=REGION,
@@ -193,7 +193,7 @@ class TestDataplexDeleteTaskOperator:
 
 class TestDataplexListTasksOperator:
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = DataplexListTasksOperator(
             project_id=PROJECT_ID,
             region=REGION,
@@ -226,7 +226,7 @@ class TestDataplexListTasksOperator:
 class TestDataplexGetTaskOperator:
     @mock.patch(HOOK_STR)
     @mock.patch(TASK_STR)
-    def test_execute(self, task_mock, hook_mock):
+    def test_execute(self, task_mock, hook_mock) -> None:
         op = DataplexGetTaskOperator(
             project_id=PROJECT_ID,
             region=REGION,
@@ -258,7 +258,7 @@ class TestDataplexGetTaskOperator:
 
 class TestDataplexDeleteLakeOperator:
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = DataplexDeleteLakeOperator(
             project_id=PROJECT_ID,
             region=REGION,
@@ -287,7 +287,7 @@ class TestDataplexDeleteLakeOperator:
 class TestDataplexCreateLakeOperator:
     @mock.patch(HOOK_STR)
     @mock.patch(LAKE_STR)
-    def test_execute(self, lake_mock, hook_mock):
+    def test_execute(self, lake_mock, hook_mock) -> None:
         op = DataplexCreateLakeOperator(
             task_id="create_dataplex_lake",
             project_id=PROJECT_ID,
@@ -322,7 +322,7 @@ class TestDataplexCreateLakeOperator:
 class TestDataplexRunDataQualityScanOperator:
     @mock.patch(HOOK_STR)
     @mock.patch(DATASCANJOB_STR)
-    def test_execute(self, mock_data_scan_job, hook_mock):
+    def test_execute(self, mock_data_scan_job, hook_mock) -> None:
         op = DataplexRunDataQualityScanOperator(
             task_id="execute_data_scan",
             project_id=PROJECT_ID,
@@ -349,7 +349,7 @@ class TestDataplexRunDataQualityScanOperator:
 
     @mock.patch(HOOK_STR)
     @mock.patch(DATASCANJOB_STR)
-    def test_execute_deferrable(self, mock_data_scan_job, hook_mock):
+    def test_execute_deferrable(self, mock_data_scan_job, hook_mock) -> None:
         op = DataplexRunDataQualityScanOperator(
             task_id="execute_data_scan",
             project_id=PROJECT_ID,
@@ -386,7 +386,7 @@ class TestDataplexRunDataQualityScanOperator:
 class TestDataplexRunDataProfileScanOperator:
     @mock.patch(HOOK_STR)
     @mock.patch(DATASCANJOB_STR)
-    def test_execute(self, mock_data_scan_job, hook_mock):
+    def test_execute(self, mock_data_scan_job, hook_mock) -> None:
         op = DataplexRunDataProfileScanOperator(
             task_id="execute_data_scan",
             project_id=PROJECT_ID,
@@ -415,7 +415,7 @@ class TestDataplexRunDataProfileScanOperator:
 class TestDataplexGetDataQualityScanResultOperator:
     @mock.patch(HOOK_STR)
     @mock.patch(DATASCANJOB_STR)
-    def test_execute(self, mock_data_scan_job, hook_mock):
+    def test_execute(self, mock_data_scan_job, hook_mock) -> None:
         op = DataplexGetDataQualityScanResultOperator(
             task_id="get_data_scan_result",
             project_id=PROJECT_ID,
@@ -446,7 +446,7 @@ class TestDataplexGetDataQualityScanResultOperator:
 
     @mock.patch(HOOK_STR)
     @mock.patch(DATASCANJOB_STR)
-    def test_execute_deferrable(self, mock_data_scan_job, hook_mock):
+    def test_execute_deferrable(self, mock_data_scan_job, hook_mock) -> None:
         op = DataplexGetDataQualityScanResultOperator(
             task_id="get_data_scan_result",
             project_id=PROJECT_ID,
@@ -478,7 +478,7 @@ class TestDataplexGetDataQualityScanResultOperator:
 class TestDataplexGetDataProfileScanResultOperator:
     @mock.patch(HOOK_STR)
     @mock.patch(DATASCANJOB_STR)
-    def test_execute(self, mock_data_scan_job, hook_mock):
+    def test_execute(self, mock_data_scan_job, hook_mock) -> None:
         op = DataplexGetDataProfileScanResultOperator(
             task_id="get_data_scan_result",
             project_id=PROJECT_ID,
@@ -511,7 +511,7 @@ class TestDataplexGetDataProfileScanResultOperator:
 class TestDataplexCreateAssetOperator:
     @mock.patch(HOOK_STR)
     @mock.patch(ASSET_STR)
-    def test_execute(self, asset_mock, hook_mock):
+    def test_execute(self, asset_mock, hook_mock) -> None:
         op = DataplexCreateAssetOperator(
             task_id=TASK_ID,
             project_id=PROJECT_ID,
@@ -548,7 +548,7 @@ class TestDataplexCreateAssetOperator:
 class TestDataplexCreateZoneOperator:
     @mock.patch(HOOK_STR)
     @mock.patch(ZONE_STR)
-    def test_execute(self, zone_mock, hook_mock):
+    def test_execute(self, zone_mock, hook_mock) -> None:
         op = DataplexCreateZoneOperator(
             task_id=TASK_ID,
             project_id=PROJECT_ID,
@@ -582,7 +582,7 @@ class TestDataplexCreateZoneOperator:
 
 class TestDataplexDeleteZoneOperator:
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = DataplexDeleteZoneOperator(
             task_id=TASK_ID,
             project_id=PROJECT_ID,
@@ -613,7 +613,7 @@ class TestDataplexDeleteZoneOperator:
 
 class TestDataplexDeleteAssetOperator:
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = DataplexDeleteAssetOperator(
             task_id=TASK_ID,
             project_id=PROJECT_ID,
@@ -646,7 +646,7 @@ class TestDataplexDeleteAssetOperator:
 
 class TestDataplexDeleteDataQualityScanOperator:
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = DataplexDeleteDataQualityScanOperator(
             task_id=TASK_ID,
             project_id=PROJECT_ID,
@@ -675,7 +675,7 @@ class TestDataplexDeleteDataQualityScanOperator:
 
 class TestDataplexDeleteDataProfileScanOperator:
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = DataplexDeleteDataProfileScanOperator(
             task_id=TASK_ID,
             project_id=PROJECT_ID,
@@ -704,7 +704,7 @@ class TestDataplexDeleteDataProfileScanOperator:
 
 class TestDataplexCreateDataQualityScanOperator:
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = DataplexCreateOrUpdateDataQualityScanOperator(
             task_id=TASK_ID,
             project_id=PROJECT_ID,
@@ -757,7 +757,7 @@ class TestDataplexCreateDataQualityScanOperator:
 
 class TestDataplexCreateDataProfileScanOperator:
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = DataplexCreateOrUpdateDataProfileScanOperator(
             task_id=TASK_ID,
             project_id=PROJECT_ID,
@@ -789,7 +789,7 @@ class TestDataplexCreateDataProfileScanOperator:
 class TestDataplexCatalogCreateEntryGroupOperator:
     @mock.patch(ENTRY_GROUP_STR)
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock, entry_group_mock):
+    def test_execute(self, hook_mock, entry_group_mock) -> None:
         op = DataplexCatalogCreateEntryGroupOperator(
             task_id="create_task",
             project_id=PROJECT_ID,
@@ -822,7 +822,7 @@ class TestDataplexCatalogCreateEntryGroupOperator:
 class TestDataplexCatalogGetEntryGroupOperator:
     @mock.patch(ENTRY_GROUP_STR)
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock, entry_group_mock):
+    def test_execute(self, hook_mock, entry_group_mock) -> None:
         op = DataplexCatalogGetEntryGroupOperator(
             project_id=PROJECT_ID,
             location=REGION,
@@ -849,7 +849,7 @@ class TestDataplexCatalogGetEntryGroupOperator:
 
 class TestDataplexCatalogDeleteEntryGroupOperator:
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = DataplexCatalogDeleteEntryGroupOperator(
             project_id=PROJECT_ID,
             location=REGION,
@@ -877,7 +877,7 @@ class TestDataplexCatalogDeleteEntryGroupOperator:
 class TestDataplexCatalogListEntryGroupsOperator:
     @mock.patch(ENTRY_GROUP_STR)
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock, entry_group_mock):
+    def test_execute(self, hook_mock, entry_group_mock) -> None:
         op = DataplexCatalogListEntryGroupsOperator(
             project_id=PROJECT_ID,
             location=REGION,
@@ -924,7 +924,7 @@ class TestDataplexCatalogListEntryGroupsOperator:
 class TestDataplexCatalogCreateEntryTypeOperator:
     @mock.patch(ENTRY_TYPE_STR)
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock, entry_group_mock):
+    def test_execute(self, hook_mock, entry_group_mock) -> None:
         op = DataplexCatalogCreateEntryTypeOperator(
             task_id="create_task",
             project_id=PROJECT_ID,
@@ -957,7 +957,7 @@ class TestDataplexCatalogCreateEntryTypeOperator:
 class TestDataplexCatalogGetEntryTypeOperator:
     @mock.patch(ENTRY_TYPE_STR)
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock, entry_type_mock):
+    def test_execute(self, hook_mock, entry_type_mock) -> None:
         op = DataplexCatalogGetEntryTypeOperator(
             project_id=PROJECT_ID,
             location=REGION,
@@ -984,7 +984,7 @@ class TestDataplexCatalogGetEntryTypeOperator:
 
 class TestDataplexCatalogDeleteEntryTypeOperator:
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = DataplexCatalogDeleteEntryTypeOperator(
             project_id=PROJECT_ID,
             location=REGION,
@@ -1012,7 +1012,7 @@ class TestDataplexCatalogDeleteEntryTypeOperator:
 class TestDataplexCatalogListEntryTypesOperator:
     @mock.patch(ENTRY_TYPE_STR)
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock, entry_type_mock):
+    def test_execute(self, hook_mock, entry_type_mock) -> None:
         op = DataplexCatalogListEntryTypesOperator(
             project_id=PROJECT_ID,
             location=REGION,
@@ -1059,7 +1059,7 @@ class TestDataplexCatalogListEntryTypesOperator:
 class TestDataplexCatalogCreateAspectTypeOperator:
     @mock.patch(ASPECT_TYPE_STR)
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock, aspect_type_mock):
+    def test_execute(self, hook_mock, aspect_type_mock) -> None:
         op = DataplexCatalogCreateAspectTypeOperator(
             task_id="create_task",
             project_id=PROJECT_ID,
@@ -1092,7 +1092,7 @@ class TestDataplexCatalogCreateAspectTypeOperator:
 class TestDataplexCatalogGetAspectTypeOperator:
     @mock.patch(ASPECT_TYPE_STR)
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock, aspect_type_mock):
+    def test_execute(self, hook_mock, aspect_type_mock) -> None:
         op = DataplexCatalogGetAspectTypeOperator(
             project_id=PROJECT_ID,
             location=REGION,
@@ -1119,7 +1119,7 @@ class TestDataplexCatalogGetAspectTypeOperator:
 
 class TestDataplexCatalogDeleteAspectTypeOperator:
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = DataplexCatalogDeleteAspectTypeOperator(
             project_id=PROJECT_ID,
             location=REGION,
@@ -1147,7 +1147,7 @@ class TestDataplexCatalogDeleteAspectTypeOperator:
 class TestDataplexCatalogListAspectTypesOperator:
     @mock.patch(ASPECT_TYPE_STR)
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock, aspect_type_mock):
+    def test_execute(self, hook_mock, aspect_type_mock) -> None:
         op = DataplexCatalogListAspectTypesOperator(
             project_id=PROJECT_ID,
             location=REGION,
@@ -1194,7 +1194,7 @@ class TestDataplexCatalogListAspectTypesOperator:
 class TestDataplexCatalogCreateEntryOperator:
     @mock.patch(ENTRY_STR)
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock, entry_mock):
+    def test_execute(self, hook_mock, entry_mock) -> None:
         op = DataplexCatalogCreateEntryOperator(
             task_id="create_task",
             project_id=PROJECT_ID,
@@ -1226,7 +1226,7 @@ class TestDataplexCatalogCreateEntryOperator:
 class TestDataplexCatalogGetEntryOperator:
     @mock.patch(ENTRY_STR)
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock, entry_mock):
+    def test_execute(self, hook_mock, entry_mock) -> None:
         op = DataplexCatalogGetEntryOperator(
             project_id=PROJECT_ID,
             location=REGION,
@@ -1259,7 +1259,7 @@ class TestDataplexCatalogGetEntryOperator:
 class TestDataplexCatalogLookupEntryOperator:
     @mock.patch(ENTRY_STR)
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock, entry_mock):
+    def test_execute(self, hook_mock, entry_mock) -> None:
         op = DataplexCatalogLookupEntryOperator(
             project_id=PROJECT_ID,
             location=REGION,
@@ -1292,7 +1292,7 @@ class TestDataplexCatalogLookupEntryOperator:
 class TestDataplexCatalogDeleteEntryOperator:
     @mock.patch(ENTRY_STR)
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock, entry_mock):
+    def test_execute(self, hook_mock, entry_mock) -> None:
         op = DataplexCatalogDeleteEntryOperator(
             project_id=PROJECT_ID,
             location=REGION,
@@ -1322,7 +1322,7 @@ class TestDataplexCatalogDeleteEntryOperator:
 class TestDataplexCatalogListEntriesOperator:
     @mock.patch(ENTRY_STR)
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock, entry_mock):
+    def test_execute(self, hook_mock, entry_mock) -> None:
         op = DataplexCatalogListEntriesOperator(
             project_id=PROJECT_ID,
             location=REGION,
@@ -1369,7 +1369,7 @@ class TestDataplexCatalogListEntriesOperator:
 class TestDataplexCatalogSearchEntriesOperator:
     @mock.patch(ENTRY_STR)
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock, entry_mock):
+    def test_execute(self, hook_mock, entry_mock) -> None:
         op = DataplexCatalogSearchEntriesOperator(
             project_id=PROJECT_ID,
             location="global",

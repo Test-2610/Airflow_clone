@@ -42,7 +42,7 @@ GRANT = {"type": "catalog", "privilege": "TABLE_READ_DATA"}
 
 
 class TestRbacOperators:
-    def test_roles(self, management_hook):
+    def test_roles(self, management_hook) -> None:
         management_hook.create_principal_role.return_value = PrincipalRole(name="r")
         management_hook.create_catalog_role.return_value = CatalogRole(name="w")
         assert PolarisCreatePrincipalRoleOperator(task_id="a", role_name="r").execute({})["name"] == "r"
@@ -59,7 +59,7 @@ class TestRbacOperators:
         management_hook.delete_principal_role.assert_called_once_with("r", if_missing="skip")
         management_hook.delete_catalog_role.assert_called_once_with("c", "w", if_missing="skip")
 
-    def test_assignments(self, management_hook):
+    def test_assignments(self, management_hook) -> None:
         PolarisAssignPrincipalRoleOperator(task_id="a", principal_name="p", principal_role_name="r").execute(
             {}
         )
@@ -77,7 +77,7 @@ class TestRbacOperators:
         management_hook.assign_catalog_role.assert_called_once_with("r", "cat", "w")
         management_hook.revoke_catalog_role.assert_called_once_with("r", "cat", "w", if_missing="skip")
 
-    def test_grants_rendered_as_text_fail(self, management_hook):
+    def test_grants_rendered_as_text_fail(self, management_hook) -> None:
         op = PolarisGrantPrivilegeOperator(
             task_id="t", catalog_name="c", catalog_role_name="w", grants="[{'type': 'catalog'}]"
         )
@@ -85,7 +85,7 @@ class TestRbacOperators:
             op.execute({})
         management_hook.add_grant.assert_not_called()
 
-    def test_grant_accepts_one_or_many(self, management_hook):
+    def test_grant_accepts_one_or_many(self, management_hook) -> None:
         one = {"type": "catalog", "privilege": "TABLE_READ_DATA"}
         two = {"type": "namespace", "namespace": ["sales"], "privilege": "TABLE_WRITE_DATA"}
         PolarisGrantPrivilegeOperator(
@@ -100,7 +100,7 @@ class TestRbacOperators:
             mock.call("c", "w", two),
         ]
 
-    def test_revoke(self, management_hook):
+    def test_revoke(self, management_hook) -> None:
         grant = {"type": "catalog", "privilege": "CATALOG_MANAGE_CONTENT"}
         PolarisRevokePrivilegeOperator(
             task_id="a", catalog_name="c", catalog_role_name="w", grants=[grant], cascade=True
@@ -111,7 +111,7 @@ class TestRbacOperators:
 class TestEndToEnd:
     """Operators through the real hook and SDK against the fake server."""
 
-    def test_revoking_an_absent_assignment_is_skipped(self, fake_polaris, polaris_conn):
+    def test_revoking_an_absent_assignment_is_skipped(self, fake_polaris, polaris_conn) -> None:
         fake_polaris.route(
             "DELETE",
             "/api/management/v1/principal-roles/pr/catalog-roles/lake/cr",
@@ -136,7 +136,7 @@ class TestEndToEnd:
         assert op.execute({}) is False
 
 
-def test_operators_serialize():
+def test_operators_serialize() -> None:
     with DAG("polaris_rbac_operators", schedule=None, start_date=datetime(2026, 1, 1)) as dag:
         PolarisCreatePrincipalRoleOperator(task_id="create_principal_role", role_name="r")
         PolarisDeletePrincipalRoleOperator(task_id="delete_principal_role", role_name="r")

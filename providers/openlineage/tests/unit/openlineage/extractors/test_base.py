@@ -240,7 +240,7 @@ class BrokenOperator(BaseOperator):
         pass
 
 
-def test_default_extraction():
+def test_default_extraction() -> None:
     extractor = ExtractorManager().get_extractor_class(OperatorWithoutFailure)
     assert extractor is DefaultExtractor
 
@@ -267,7 +267,7 @@ def test_default_extraction():
     )
 
 
-def test_extraction_without_on_complete():
+def test_extraction_without_on_complete() -> None:
     extractor = ExtractorManager().get_extractor_class(OperatorWithoutComplete)
     assert extractor is DefaultExtractor
 
@@ -291,7 +291,7 @@ def test_extraction_without_on_complete():
     assert metadata_on_complete == expected_task_metadata
 
 
-def test_extraction_without_on_start():
+def test_extraction_without_on_start() -> None:
     extractor = ExtractorManager().get_extractor_class(OperatorWithoutStart)
     assert extractor is DefaultExtractor
 
@@ -370,7 +370,7 @@ def test_extractor_manager_calls_appropriate_extractor_method(
 
 
 @mock.patch("airflow.providers.openlineage.conf.custom_extractors")
-def test_extractors_env_var(custom_extractors):
+def test_extractors_env_var(custom_extractors) -> None:
     custom_extractors.return_value = {
         "unit.openlineage.extractors.test_base.ExtractorWithoutExecuteOnFailure"
     }
@@ -378,7 +378,7 @@ def test_extractors_env_var(custom_extractors):
     assert extractor is ExtractorWithoutExecuteOnFailure
 
 
-def test_extractor_without_extract_on_failure_calls_extract_on_complete():
+def test_extractor_without_extract_on_failure_calls_extract_on_complete() -> None:
     extractor = ExtractorWithoutExecuteOnFailure(SimpleCustomOperator(task_id="example"))
     result = extractor.extract_on_failure(None)
     assert result == OperatorLineage(
@@ -389,7 +389,7 @@ def test_extractor_without_extract_on_failure_calls_extract_on_complete():
     )
 
 
-def test_extractor_without_extract_on_complete_and_failure_always_calls_extract():
+def test_extractor_without_extract_on_complete_and_failure_always_calls_extract() -> None:
     extractor = ExtractorWithExecuteExtractionOnly(SimpleCustomOperator(task_id="example"))
     expected_result = OperatorLineage(
         inputs=INPUTS,
@@ -405,24 +405,24 @@ def test_extractor_without_extract_on_complete_and_failure_always_calls_extract(
     assert result == expected_result
 
 
-def test_does_not_use_default_extractor_when_not_a_method():
+def test_does_not_use_default_extractor_when_not_a_method() -> None:
     extractor_class = ExtractorManager().get_extractor_class(BrokenOperator(task_id="a"))
     assert extractor_class is None
 
 
-def test_does_not_use_default_extractor_when_no_get_openlineage_facets():
+def test_does_not_use_default_extractor_when_no_get_openlineage_facets() -> None:
     extractor_class = ExtractorManager().get_extractor_class(BaseOperator(task_id="b"))
     assert extractor_class is None
 
 
-def test_does_not_use_default_extractor_when_explicit_extractor():
+def test_does_not_use_default_extractor_when_explicit_extractor() -> None:
     extractor_class = ExtractorManager().get_extractor_class(
         PythonOperator(task_id="c", python_callable=lambda: 7)
     )
     assert extractor_class is PythonExtractor
 
 
-def test_default_extractor_uses_different_operatorlineage_class():
+def test_default_extractor_uses_different_operatorlineage_class() -> None:
     operator = OperatorDifferentOperatorLineageClass(task_id="task_id")
     extractor_class = ExtractorManager().get_extractor_class(operator)
     assert extractor_class is DefaultExtractor
@@ -435,7 +435,7 @@ def test_default_extractor_uses_different_operatorlineage_class():
     )
 
 
-def test_default_extractor_uses_wrong_operatorlineage_class():
+def test_default_extractor_uses_wrong_operatorlineage_class() -> None:
     # The hook lineage collector is a process-wide singleton; other tests in the same
     # pytest session (e.g. providers/common/ai/.../durable/test_storage.py via
     # ObjectStoragePath operations) populate it, and ExtractorManager.extract_metadata
@@ -457,7 +457,7 @@ def test_default_extractor_uses_wrong_operatorlineage_class():
         )
 
 
-def test_operator_lineage_merge_concatenates_inputs_and_outputs():
+def test_operator_lineage_merge_concatenates_inputs_and_outputs() -> None:
     a = OperatorLineage(
         inputs=[Dataset(namespace="ns", name="a_in")],
         outputs=[Dataset(namespace="ns", name="a_out")],
@@ -473,7 +473,7 @@ def test_operator_lineage_merge_concatenates_inputs_and_outputs():
     )
 
 
-def test_operator_lineage_merge_self_facets_take_priority():
+def test_operator_lineage_merge_self_facets_take_priority() -> None:
     a = OperatorLineage(
         run_facets={"shared": "from_self", "only_self": "s"},
         job_facets={"sql": sql_job.SQLJobFacet(query="SELECT 1"), "only_self": "s"},
@@ -491,7 +491,7 @@ def test_operator_lineage_merge_self_facets_take_priority():
     }
 
 
-def test_operator_lineage_merge_with_empty_other():
+def test_operator_lineage_merge_with_empty_other() -> None:
     a = OperatorLineage(
         inputs=[Dataset(namespace="ns", name="t")],
         run_facets={"r": "v"},
@@ -501,7 +501,7 @@ def test_operator_lineage_merge_with_empty_other():
     assert result == a
 
 
-def test_operator_lineage_merge_into_empty_self():
+def test_operator_lineage_merge_into_empty_self() -> None:
     b = OperatorLineage(
         inputs=[Dataset(namespace="ns", name="t")],
         run_facets={"r": "v"},
@@ -511,7 +511,7 @@ def test_operator_lineage_merge_into_empty_self():
     assert result == b
 
 
-def test_operator_lineage_merge_returns_new_instance():
+def test_operator_lineage_merge_returns_new_instance() -> None:
     a = OperatorLineage(inputs=[Dataset(namespace="ns", name="a")])
     b = OperatorLineage(inputs=[Dataset(namespace="ns", name="b")])
     result = a.merge(b)

@@ -90,7 +90,7 @@ class TestAmazonSystemTestHelpers:
         utils._fetch_from_ssm.cache_clear()
         assert result == expected_result
 
-    def test_fetch_variable_no_value_found_raises_exception(self):
+    def test_fetch_variable_no_value_found_raises_exception(self) -> None:
         # This would be the (None, None, None) test case from above.
         with pytest.raises(ValueError, match=NO_VALUE_MSG.format(key=ANY_STR)):
             utils.fetch_variable(key=ANY_STR, test_name=TEST_NAME)
@@ -114,7 +114,7 @@ class TestAmazonSystemTestHelpers:
     ]
 
     @pytest.mark.parametrize(("env_id", "is_valid"), ENV_ID_TEST_CASES)
-    def test_validate_env_id_success(self, env_id, is_valid):
+    def test_validate_env_id_success(self, env_id, is_valid) -> None:
         if is_valid:
             captured_output = StringIO()
             sys.stdout = captured_output
@@ -130,7 +130,7 @@ class TestAmazonSystemTestHelpers:
             with pytest.raises(ValueError, match=INVALID_ENV_ID_MSG):
                 _validate_env_id(env_id)
 
-    def test_set_env_id_generates_if_required(self):
+    def test_set_env_id_generates_if_required(self) -> None:
         # No environment variable nor SSM value has been found
         result = set_env_id(TEST_NAME)
 
@@ -138,7 +138,7 @@ class TestAmazonSystemTestHelpers:
         assert result.isalnum()
         assert result.islower()
 
-    def test_set_env_id_exports_environment_variable(self):
+    def test_set_env_id_exports_environment_variable(self) -> None:
         env_id = set_env_id(TEST_NAME)
 
         assert os.environ[ENV_ID_ENVIRON_KEY] == env_id

@@ -94,7 +94,7 @@ class TestGcpSqlHookDefaultProjectId:
         "airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook.get_credentials_and_project_id",
         return_value=(mock.MagicMock(), "example-project"),
     )
-    def test_instance_import_exception(self, mock_get_credentials):
+    def test_instance_import_exception(self, mock_get_credentials) -> None:
         self.cloudsql_hook.get_conn = mock.Mock(
             side_effect=HttpError(resp=httplib2.Response({"status": 400}), content=b"Error content")
         )
@@ -108,7 +108,7 @@ class TestGcpSqlHookDefaultProjectId:
         "airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook.get_credentials_and_project_id",
         return_value=(mock.MagicMock(), "example-project"),
     )
-    def test_instance_export_exception(self, mock_get_credentials):
+    def test_instance_export_exception(self, mock_get_credentials) -> None:
         self.cloudsql_hook.get_conn = mock.Mock(
             side_effect=HttpError(resp=httplib2.Response({"status": 400}), content=b"Error content")
         )
@@ -124,7 +124,7 @@ class TestGcpSqlHookDefaultProjectId:
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook.get_conn")
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook._wait_for_operation_to_complete")
-    def test_instance_import(self, wait_for_operation_to_complete, get_conn, mock_get_credentials):
+    def test_instance_import(self, wait_for_operation_to_complete, get_conn, mock_get_credentials) -> None:
         import_method = get_conn.return_value.instances.return_value.import_
         execute_method = import_method.return_value.execute
         execute_method.return_value = {"name": "operation_id"}
@@ -144,7 +144,7 @@ class TestGcpSqlHookDefaultProjectId:
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook.get_conn")
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook._wait_for_operation_to_complete")
-    def test_instance_export(self, wait_for_operation_to_complete, get_conn, mock_get_credentials):
+    def test_instance_export(self, wait_for_operation_to_complete, get_conn, mock_get_credentials) -> None:
         export_method = get_conn.return_value.instances.return_value.export
         execute_method = export_method.return_value.execute
         execute_method.return_value = {"name": "operation_id"}
@@ -157,7 +157,7 @@ class TestGcpSqlHookDefaultProjectId:
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook.get_conn")
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook._wait_for_operation_to_complete")
-    def test_instance_export_with_in_progress_retry(self, wait_for_operation_to_complete, get_conn):
+    def test_instance_export_with_in_progress_retry(self, wait_for_operation_to_complete, get_conn) -> None:
         export_method = get_conn.return_value.instances.return_value.export
         execute_method = export_method.return_value.execute
         execute_method.side_effect = [
@@ -180,7 +180,7 @@ class TestGcpSqlHookDefaultProjectId:
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook.get_conn")
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook._wait_for_operation_to_complete")
-    def test_instance_import_with_in_progress_retry(self, wait_for_operation_to_complete, get_conn):
+    def test_instance_import_with_in_progress_retry(self, wait_for_operation_to_complete, get_conn) -> None:
         import_method = get_conn.return_value.instances.return_value.import_
         execute_method = import_method.return_value.execute
         execute_method.side_effect = [
@@ -248,7 +248,7 @@ class TestGcpSqlHookDefaultProjectId:
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook.get_conn")
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook._wait_for_operation_to_complete")
-    def test_get_instance(self, wait_for_operation_to_complete, get_conn, mock_get_credentials):
+    def test_get_instance(self, wait_for_operation_to_complete, get_conn, mock_get_credentials) -> None:
         get_method = get_conn.return_value.instances.return_value.get
         execute_method = get_method.return_value.execute
         execute_method.return_value = {"name": "instance"}
@@ -267,7 +267,7 @@ class TestGcpSqlHookDefaultProjectId:
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook.get_conn")
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook._wait_for_operation_to_complete")
-    def test_create_instance(self, wait_for_operation_to_complete, get_conn, mock_get_credentials):
+    def test_create_instance(self, wait_for_operation_to_complete, get_conn, mock_get_credentials) -> None:
         insert_method = get_conn.return_value.instances.return_value.insert
         execute_method = insert_method.return_value.execute
         execute_method.return_value = {"name": "operation_id"}
@@ -343,7 +343,7 @@ class TestGcpSqlHookDefaultProjectId:
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook.get_conn")
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook._wait_for_operation_to_complete")
-    def test_patch_instance(self, wait_for_operation_to_complete, get_conn, mock_get_credentials):
+    def test_patch_instance(self, wait_for_operation_to_complete, get_conn, mock_get_credentials) -> None:
         patch_method = get_conn.return_value.instances.return_value.patch
         execute_method = patch_method.return_value.execute
         execute_method.return_value = {"name": "operation_id"}
@@ -363,7 +363,7 @@ class TestGcpSqlHookDefaultProjectId:
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook.get_conn")
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook._wait_for_operation_to_complete")
-    def test_delete_instance(self, wait_for_operation_to_complete, get_conn, mock_get_credentials):
+    def test_delete_instance(self, wait_for_operation_to_complete, get_conn, mock_get_credentials) -> None:
         delete_method = get_conn.return_value.instances.return_value.delete
         execute_method = delete_method.return_value.execute
         execute_method.return_value = {"name": "operation_id"}
@@ -411,7 +411,7 @@ class TestGcpSqlHookDefaultProjectId:
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook.get_conn")
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook._wait_for_operation_to_complete")
-    def test_instance_clone(self, wait_for_operation_to_complete, get_conn, mock_get_credentials):
+    def test_instance_clone(self, wait_for_operation_to_complete, get_conn, mock_get_credentials) -> None:
         clone_method = get_conn.return_value.instances.return_value.clone
         execute_method = clone_method.return_value.execute
         execute_method.return_value = {"name": "operation_id"}
@@ -437,7 +437,7 @@ class TestGcpSqlHookDefaultProjectId:
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook.get_conn")
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook._wait_for_operation_to_complete")
-    def test_get_database(self, wait_for_operation_to_complete, get_conn, mock_get_credentials):
+    def test_get_database(self, wait_for_operation_to_complete, get_conn, mock_get_credentials) -> None:
         get_method = get_conn.return_value.databases.return_value.get
         execute_method = get_method.return_value.execute
         execute_method.return_value = {"name": "database"}
@@ -458,7 +458,7 @@ class TestGcpSqlHookDefaultProjectId:
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook.get_conn")
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook._wait_for_operation_to_complete")
-    def test_create_database(self, wait_for_operation_to_complete, get_conn, mock_get_credentials):
+    def test_create_database(self, wait_for_operation_to_complete, get_conn, mock_get_credentials) -> None:
         insert_method = get_conn.return_value.databases.return_value.insert
         execute_method = insert_method.return_value.execute
         execute_method.return_value = {"name": "operation_id"}
@@ -506,7 +506,7 @@ class TestGcpSqlHookDefaultProjectId:
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook.get_conn")
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook._wait_for_operation_to_complete")
-    def test_patch_database(self, wait_for_operation_to_complete, get_conn, mock_get_credentials):
+    def test_patch_database(self, wait_for_operation_to_complete, get_conn, mock_get_credentials) -> None:
         patch_method = get_conn.return_value.databases.return_value.patch
         execute_method = patch_method.return_value.execute
         execute_method.return_value = {"name": "operation_id"}
@@ -556,7 +556,7 @@ class TestGcpSqlHookDefaultProjectId:
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook.get_conn")
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook._wait_for_operation_to_complete")
-    def test_delete_database(self, wait_for_operation_to_complete, get_conn, mock_get_credentials):
+    def test_delete_database(self, wait_for_operation_to_complete, get_conn, mock_get_credentials) -> None:
         delete_method = get_conn.return_value.databases.return_value.delete
         execute_method = delete_method.return_value.execute
         execute_method.return_value = {"name": "operation_id"}
@@ -601,7 +601,7 @@ class TestGcpSqlHookDefaultProjectId:
         )
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook.get_conn")
-    def test_get_operation(self, mock_get_conn):
+    def test_get_operation(self, mock_get_conn) -> None:
         operations_method = mock_get_conn.return_value.operations
         get_method = operations_method.return_value.get
         execute_method = get_method.return_value.execute
@@ -617,7 +617,7 @@ class TestGcpSqlHookDefaultProjectId:
         execute_method.assert_called_once_with(num_retries=self.cloudsql_hook.num_retries)
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLHook.get_conn")
-    def test_list_operations(self, mock_get_conn):
+    def test_list_operations(self, mock_get_conn) -> None:
         operations_method = mock_get_conn.return_value.operations
         list_method = operations_method.return_value.list
         execute_method = list_method.return_value.execute
@@ -637,7 +637,7 @@ class TestGcpSqlHookDefaultProjectId:
         execute_method.assert_called_once_with(num_retries=self.cloudsql_hook.num_retries)
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.build")
-    def test_get_conn_obj_caching(self, mock_build):
+    def test_get_conn_obj_caching(self, mock_build) -> None:
         self.cloudsql_hook._authorize = mock.MagicMock()
         self.cloudsql_hook.get_client_options = mock.MagicMock()
         mock_service_obj = mock.MagicMock()
@@ -924,7 +924,7 @@ def _connection_from_uri(uri: str):
 
 class TestCloudSqlDatabaseHook:
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLDatabaseHook.get_connection")
-    def test_cloudsql_database_hook_validate_ssl_certs_no_ssl(self, get_connection):
+    def test_cloudsql_database_hook_validate_ssl_certs_no_ssl(self, get_connection) -> None:
         connection = Connection(
             conn_id="my_test_connection",
             conn_type="gcpcloudsqldb",
@@ -1134,7 +1134,7 @@ class TestCloudSqlDatabaseHook:
         ],
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLDatabaseHook.get_connection")
-    def test_cloudsql_database_hook_create_connection_missing_fields(self, get_connection, uri):
+    def test_cloudsql_database_hook_create_connection_missing_fields(self, get_connection, uri) -> None:
         if AIRFLOW_V_3_1_PLUS:
             connection = Connection(conn_id="test_conn_id", **_parse_from_uri(uri))
         else:
@@ -1161,7 +1161,7 @@ class TestCloudSqlDatabaseHook:
         assert "needs to be set in connection" in str(err)
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLDatabaseHook.get_connection")
-    def test_cloudsql_database_hook_get_sqlproxy_runner_no_proxy(self, get_connection):
+    def test_cloudsql_database_hook_get_sqlproxy_runner_no_proxy(self, get_connection) -> None:
         if AIRFLOW_V_3_1_PLUS:
             connection = Connection(
                 conn_id="test_conn_id", **_parse_from_uri("http://user:password@host:80/database")
@@ -1189,7 +1189,7 @@ class TestCloudSqlDatabaseHook:
             hook.get_sqlproxy_runner()
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLDatabaseHook.get_connection")
-    def test_cloudsql_database_hook_get_sqlproxy_runner(self, get_connection):
+    def test_cloudsql_database_hook_get_sqlproxy_runner(self, get_connection) -> None:
         if AIRFLOW_V_3_1_PLUS:
             connection = Connection(
                 conn_id="test_conn_id", **_parse_from_uri("http://user:password@host:80/database")
@@ -1218,7 +1218,7 @@ class TestCloudSqlDatabaseHook:
         assert proxy_runner is not None
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.BaseHook.get_connection", autospec=True)
-    def test_cloudsql_database_hook_get_sqlproxy_runner_v2_tcp(self, get_connection):
+    def test_cloudsql_database_hook_get_sqlproxy_runner_v2_tcp(self, get_connection) -> None:
         if AIRFLOW_V_3_1_PLUS:
             connection = Connection(
                 conn_id="test_conn_id", **_parse_from_uri("http://user:password@host:80/database")
@@ -1287,7 +1287,7 @@ class TestCloudSqlDatabaseHook:
             )
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLDatabaseHook.get_connection")
-    def test_cloudsql_database_hook_get_database_hook(self, get_connection):
+    def test_cloudsql_database_hook_get_database_hook(self, get_connection) -> None:
         if AIRFLOW_V_3_1_PLUS:
             connection = Connection(
                 conn_id="test_conn_id", **_parse_from_uri("http://user:password@host:80/database")
@@ -1716,7 +1716,7 @@ class TestCloudSqlDatabaseQueryHook:
             gcp_cloudsql_conn_id="my_gcp_sql_connection", gcp_conn_id="my_gcp_connection"
         )
 
-    def test_get_sqlproxy_runner(self):
+    def test_get_sqlproxy_runner(self) -> None:
         self.db_hook._generate_connection_uri()
         sqlproxy_runner = self.db_hook.get_sqlproxy_runner()
         assert sqlproxy_runner.gcp_conn_id == self.connection.conn_id
@@ -1727,7 +1727,7 @@ class TestCloudSqlDatabaseQueryHook:
         assert sqlproxy_runner.instance_specification == instance_spec
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLDatabaseHook.get_connection")
-    def test_hook_with_not_too_long_unix_socket_path(self, get_connection):
+    def test_hook_with_not_too_long_unix_socket_path(self, get_connection) -> None:
         uri = (
             "gcpcloudsql://user:password@127.0.0.1:3200/testdb?database_type=postgres&"
             "project_id=example-project&location=europe-west1&"
@@ -1758,7 +1758,7 @@ class TestCloudSqlDatabaseQueryHook:
         return connection
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLDatabaseHook.get_connection")
-    def test_hook_with_correct_parameters_postgres(self, get_connection):
+    def test_hook_with_correct_parameters_postgres(self, get_connection) -> None:
         uri = (
             "gcpcloudsql://user:password@127.0.0.1:3200/testdb?database_type=postgres&"
             "project_id=example-project&location=europe-west1&instance=testdb&"
@@ -1785,7 +1785,7 @@ class TestCloudSqlDatabaseQueryHook:
         assert connection.extra_dejson["sslrootcert"] == "/tmp/sslrootcert"
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLDatabaseHook.get_connection")
-    def test_hook_with_correct_parameters_postgres_proxy_socket(self, get_connection):
+    def test_hook_with_correct_parameters_postgres_proxy_socket(self, get_connection) -> None:
         uri = (
             "gcpcloudsql://user:password@127.0.0.1:3200/testdb?database_type=postgres&"
             "project_id=example-project&location=europe-west1&instance=testdb&"
@@ -1804,7 +1804,7 @@ class TestCloudSqlDatabaseQueryHook:
         assert connection.schema == "testdb"
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLDatabaseHook.get_connection")
-    def test_hook_with_correct_parameters_project_id_missing(self, get_connection):
+    def test_hook_with_correct_parameters_project_id_missing(self, get_connection) -> None:
         uri = (
             "gcpcloudsql://user:password@127.0.0.1:3200/testdb?database_type=mysql&"
             "location=europe-west1&instance=testdb&"
@@ -1826,7 +1826,7 @@ class TestCloudSqlDatabaseQueryHook:
         return connection
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLDatabaseHook.get_connection")
-    def test_hook_with_correct_parameters_postgres_proxy_tcp(self, get_connection):
+    def test_hook_with_correct_parameters_postgres_proxy_tcp(self, get_connection) -> None:
         uri = (
             "gcpcloudsql://user:password@127.0.0.1:3200/testdb?database_type=postgres&"
             "project_id=example-project&location=europe-west1&instance=testdb&"
@@ -1844,7 +1844,7 @@ class TestCloudSqlDatabaseQueryHook:
         assert connection.schema == "testdb"
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLDatabaseHook.get_connection")
-    def test_hook_with_proxy_iam_postgres_tcp(self, get_connection):
+    def test_hook_with_proxy_iam_postgres_tcp(self, get_connection) -> None:
         uri = (
             "gcpcloudsql://service-account%40project.iam.gserviceaccount.com:@127.0.0.1:5432/"
             "testdb?database_type=postgres&project_id=example-project&location=europe-west1&"
@@ -1870,7 +1870,7 @@ class TestCloudSqlDatabaseQueryHook:
         assert "-enable_iam_login" in sqlproxy_runner.command_line_parameters
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLDatabaseHook.get_connection")
-    def test_hook_with_proxy_iam_generates_uri_with_empty_password(self, get_connection):
+    def test_hook_with_proxy_iam_generates_uri_with_empty_password(self, get_connection) -> None:
         uri = (
             "gcpcloudsql://service-account%40project.iam.gserviceaccount.com:@127.0.0.1:5432/"
             "testdb?database_type=postgres&project_id=example-project&location=europe-west1&"
@@ -1885,7 +1885,7 @@ class TestCloudSqlDatabaseQueryHook:
         assert ":@" in connection_uri
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLDatabaseHook.get_connection")
-    def test_hook_with_proxy_iam_mutually_exclusive_with_use_iam(self, get_connection):
+    def test_hook_with_proxy_iam_mutually_exclusive_with_use_iam(self, get_connection) -> None:
         uri = (
             "gcpcloudsql://service-account%40project.iam.gserviceaccount.com:@127.0.0.1:5432/"
             "testdb?database_type=postgres&project_id=example-project&location=europe-west1&"
@@ -1901,7 +1901,7 @@ class TestCloudSqlDatabaseQueryHook:
                 CloudSQLDatabaseHook()
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLDatabaseHook.get_connection")
-    def test_hook_with_proxy_iam_requires_use_proxy(self, get_connection):
+    def test_hook_with_proxy_iam_requires_use_proxy(self, get_connection) -> None:
         uri = (
             "gcpcloudsql://service-account%40project.iam.gserviceaccount.com:@127.0.0.1:5432/"
             "testdb?database_type=postgres&project_id=example-project&location=europe-west1&"
@@ -1918,7 +1918,7 @@ class TestCloudSqlDatabaseQueryHook:
         generate_login_token.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLDatabaseHook.get_connection")
-    def test_hook_with_proxy_iam_mysql_tcp(self, get_connection):
+    def test_hook_with_proxy_iam_mysql_tcp(self, get_connection) -> None:
         uri = (
             "gcpcloudsql://service-account%40project.iam.gserviceaccount.com:@127.0.0.1:3306/"
             "testdb?database_type=mysql&project_id=example-project&location=europe-west1&"
@@ -1944,7 +1944,7 @@ class TestCloudSqlDatabaseQueryHook:
         assert "-enable_iam_login" in sqlproxy_runner.command_line_parameters
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLDatabaseHook.get_connection")
-    def test_hook_with_correct_parameters_mysql(self, get_connection):
+    def test_hook_with_correct_parameters_mysql(self, get_connection) -> None:
         uri = (
             "gcpcloudsql://user:password@127.0.0.1:3200/testdb?database_type=mysql&"
             "project_id=example-project&location=europe-west1&instance=testdb&"
@@ -1971,7 +1971,7 @@ class TestCloudSqlDatabaseQueryHook:
         assert json.loads(connection.extra_dejson["ssl"])["ca"] == "/tmp/sslrootcert"
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLDatabaseHook.get_connection")
-    def test_hook_with_correct_parameters_mysql_proxy_socket(self, get_connection):
+    def test_hook_with_correct_parameters_mysql_proxy_socket(self, get_connection) -> None:
         uri = (
             "gcpcloudsql://user:password@127.0.0.1:3200/testdb?database_type=mysql&"
             "project_id=example-project&location=europe-west1&instance=testdb&"
@@ -1991,7 +1991,7 @@ class TestCloudSqlDatabaseQueryHook:
         assert connection.schema == "testdb"
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.CloudSQLDatabaseHook.get_connection")
-    def test_hook_with_correct_parameters_mysql_tcp(self, get_connection):
+    def test_hook_with_correct_parameters_mysql_tcp(self, get_connection) -> None:
         uri = (
             "gcpcloudsql://user:password@127.0.0.1:3200/testdb?database_type=mysql&"
             "project_id=example-project&location=europe-west1&instance=testdb&"
@@ -2034,7 +2034,7 @@ class TestCloudSqlProxyRunner:
             ),
         ],
     )
-    def test_cloud_sql_proxy_runner_version_ok(self, version, download_url):
+    def test_cloud_sql_proxy_runner_version_ok(self, version, download_url) -> None:
         runner = CloudSqlProxyRunner(
             path_prefix="12345678",
             instance_specification="project:us-east-1:instance",
@@ -2051,7 +2051,7 @@ class TestCloudSqlProxyRunner:
             "\\",
         ],
     )
-    def test_cloud_sql_proxy_runner_version_nok(self, version):
+    def test_cloud_sql_proxy_runner_version_nok(self, version) -> None:
         runner = CloudSqlProxyRunner(
             path_prefix="12345678",
             instance_specification="project:us-east-1:instance",
@@ -2061,7 +2061,7 @@ class TestCloudSqlProxyRunner:
             runner._get_sql_proxy_download_url()
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.httpx2.get")
-    def test_download_sql_proxy_follows_redirects(self, mock_get, tmp_path):
+    def test_download_sql_proxy_follows_redirects(self, mock_get, tmp_path) -> None:
         """The download URL redirects, so the request must opt in to following them."""
         mock_get.return_value = mock.Mock(status_code=200, content=b"binary")
         runner = CloudSqlProxyRunner(
@@ -2075,7 +2075,7 @@ class TestCloudSqlProxyRunner:
         assert runner.sql_proxy_was_downloaded is True
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.httpx2.get")
-    def test_download_sql_proxy_raises_on_error_status(self, mock_get, tmp_path):
+    def test_download_sql_proxy_raises_on_error_status(self, mock_get, tmp_path) -> None:
         mock_get.return_value = mock.Mock(status_code=404, content=b"", reason_phrase="Not Found")
         runner = CloudSqlProxyRunner(
             path_prefix=str(tmp_path / "12345678"),
@@ -2085,7 +2085,7 @@ class TestCloudSqlProxyRunner:
         with pytest.raises(AirflowException, match="Status code = 404. Reason = Not Found"):
             runner._download_sql_proxy_if_needed()
 
-    def test_cloud_sql_proxy_runner_adds_enable_iam_login_flag(self):
+    def test_cloud_sql_proxy_runner_adds_enable_iam_login_flag(self) -> None:
         runner = CloudSqlProxyRunner(
             path_prefix="12345678",
             instance_specification="project:us-east-1:instance",
@@ -2094,7 +2094,7 @@ class TestCloudSqlProxyRunner:
 
         assert "-enable_iam_login" in runner.command_line_parameters
 
-    def test_cloud_sql_proxy_runner_does_not_add_enable_iam_login_by_default(self):
+    def test_cloud_sql_proxy_runner_does_not_add_enable_iam_login_by_default(self) -> None:
         runner = CloudSqlProxyRunner(
             path_prefix="12345678",
             instance_specification="project:us-east-1:instance",
@@ -2103,7 +2103,7 @@ class TestCloudSqlProxyRunner:
         assert "-enable_iam_login" not in runner.command_line_parameters
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.GoogleBaseHook.get_connection")
-    def test_cloud_sql_proxy_runner_keeps_key_path_credentials_with_iam_login(self, get_connection):
+    def test_cloud_sql_proxy_runner_keeps_key_path_credentials_with_iam_login(self, get_connection) -> None:
         connection = Connection(conn_id="google_conn", conn_type="google_cloud_platform")
         if AIRFLOW_V_3_1_PLUS:
             connection.extra = json.dumps({"key_path": "/tmp/key.json"})
@@ -2121,7 +2121,7 @@ class TestCloudSqlProxyRunner:
         assert runner._get_credential_parameters() == ["-credential_file", "/tmp/key.json"]
         assert "-enable_iam_login" in runner.command_line_parameters
 
-    def test_cloud_sql_proxy_runner_rejects_unknown_major_version(self):
+    def test_cloud_sql_proxy_runner_rejects_unknown_major_version(self) -> None:
         with pytest.raises(ValueError, match="The sql_proxy_major_version must be 1 or 2"):
             CloudSqlProxyRunner(
                 path_prefix="12345678",
@@ -2129,7 +2129,7 @@ class TestCloudSqlProxyRunner:
                 sql_proxy_major_version=3,
             )
 
-    def test_cloud_sql_proxy_runner_v1_rejects_v2_version(self):
+    def test_cloud_sql_proxy_runner_v1_rejects_v2_version(self) -> None:
         with pytest.raises(ValueError, match="Set sql_proxy_major_version to 2"):
             CloudSqlProxyRunner(
                 path_prefix="12345678",
@@ -2142,7 +2142,7 @@ class TestCloudSqlProxyRunner:
         ["project:us-east-1:instance", "project:us-east-1:instance?port=5432"],
         ids=["unix_socket", "tcp"],
     )
-    def test_cloud_sql_proxy_runner_v2_command_line(self, instance_specification):
+    def test_cloud_sql_proxy_runner_v2_command_line(self, instance_specification) -> None:
         runner = CloudSqlProxyRunner(
             path_prefix="12345678",
             instance_specification=instance_specification,
@@ -2157,7 +2157,7 @@ class TestCloudSqlProxyRunner:
             instance_specification,
         ]
 
-    def test_cloud_sql_proxy_runner_v2_adds_auto_iam_authn_flag(self):
+    def test_cloud_sql_proxy_runner_v2_adds_auto_iam_authn_flag(self) -> None:
         runner = CloudSqlProxyRunner(
             path_prefix="12345678",
             instance_specification="project:us-east-1:instance",
@@ -2169,7 +2169,7 @@ class TestCloudSqlProxyRunner:
         assert "--auto-iam-authn" in runner.command_line_parameters
         assert "-enable_iam_login" not in runner.command_line_parameters
 
-    def test_cloud_sql_proxy_runner_v2_version_ok(self):
+    def test_cloud_sql_proxy_runner_v2_version_ok(self) -> None:
         runner = CloudSqlProxyRunner(
             path_prefix="12345678",
             instance_specification="project:us-east-1:instance",
@@ -2183,7 +2183,7 @@ class TestCloudSqlProxyRunner:
         )
 
     @pytest.mark.parametrize("version", ["v1.23.0", "2.14.0", "v2.14", "v2.14.0\n"])
-    def test_cloud_sql_proxy_runner_v2_version_nok(self, version):
+    def test_cloud_sql_proxy_runner_v2_version_nok(self, version) -> None:
         with pytest.raises(ValueError, match="The sql_proxy_version should match the regular expression"):
             CloudSqlProxyRunner(
                 path_prefix="12345678",
@@ -2192,7 +2192,7 @@ class TestCloudSqlProxyRunner:
                 sql_proxy_major_version=2,
             )
 
-    def test_cloud_sql_proxy_runner_v2_requires_version_to_download(self):
+    def test_cloud_sql_proxy_runner_v2_requires_version_to_download(self) -> None:
         with pytest.raises(ValueError, match="The sql_proxy_version must be specified"):
             CloudSqlProxyRunner(
                 path_prefix="12345678",
@@ -2200,7 +2200,7 @@ class TestCloudSqlProxyRunner:
                 sql_proxy_major_version=2,
             )
 
-    def test_cloud_sql_proxy_runner_v2_requires_instance_specification(self):
+    def test_cloud_sql_proxy_runner_v2_requires_instance_specification(self) -> None:
         with pytest.raises(ValueError, match="does not support forwarding all instances"):
             CloudSqlProxyRunner(
                 path_prefix="12345678",
@@ -2210,7 +2210,7 @@ class TestCloudSqlProxyRunner:
             )
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.GoogleBaseHook.get_connection", autospec=True)
-    def test_cloud_sql_proxy_runner_v2_credentials_file_flag(self, get_connection):
+    def test_cloud_sql_proxy_runner_v2_credentials_file_flag(self, get_connection) -> None:
         connection = Connection(conn_id="google_conn", conn_type="google_cloud_platform")
         if AIRFLOW_V_3_1_PLUS:
             connection.extra = json.dumps({"key_path": "/tmp/key.json"})
@@ -2286,7 +2286,7 @@ class TestCloudSqlProxyRunner:
         assert runner.get_proxy_version() == "2.14.0+linux.amd64"
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_sql.GoogleBaseHook.get_connection")
-    def test_credentials_file_from_keyfile_dict_is_chmod_0600(self, get_connection, tmp_path):
+    def test_credentials_file_from_keyfile_dict_is_chmod_0600(self, get_connection, tmp_path) -> None:
         """The keyfile_dict credentials file must be written with explicit 0600 permissions.
 
         Plain ``open(...)`` inherits the process umask (typically 0644), leaving the
@@ -2367,7 +2367,7 @@ class TestCloudSQLAsyncHook:
             await hook_async.get_operation(operation_name=OPERATION_NAME, project_id=PROJECT_ID)
 
     @pytest.mark.asyncio
-    async def test_get_sync_hook_override_sets_custom_api_version(self):
+    async def test_get_sync_hook_override_sets_custom_api_version(self) -> None:
         hook = CloudSQLAsyncHook(gcp_conn_id="test_conn")
         with mock.patch(
             "airflow.providers.google.common.hooks.base_google.GoogleBaseAsyncHook.get_sync_hook",

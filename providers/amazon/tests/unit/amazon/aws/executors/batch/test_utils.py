@@ -39,7 +39,7 @@ from airflow.utils.state import State
 class TestBatchQueuedJob:
     """Tests for the BatchQueuedJob dataclass."""
 
-    def test_batch_queued_job_creation(self):
+    def test_batch_queued_job_creation(self) -> None:
         """Test BatchQueuedJob object creation."""
         key = mock.Mock(spec=TaskInstanceKey)
         command = ["airflow", "tasks", "run"]
@@ -68,7 +68,7 @@ class TestBatchQueuedJob:
 class TestBatchJobInfo:
     """Tests for the BatchJobInfo dataclass."""
 
-    def test_batch_job_info_creation(self):
+    def test_batch_job_info_creation(self) -> None:
         """Test BatchJobInfo object creation."""
         cmd = ["airflow", "tasks", "run"]
         queue = "default_queue"
@@ -97,12 +97,12 @@ class TestBatchJob:
             ("UNKNOWN_STATUS", State.QUEUED),  # Default case
         ],
     )
-    def test_get_job_state_mappings(self, batch_status, expected_airflow_state):
+    def test_get_job_state_mappings(self, batch_status, expected_airflow_state) -> None:
         """Test job state mappings from AWS Batch status to Airflow state."""
         job = BatchJob(job_id="job_id_123", status=batch_status)
         assert job.get_job_state() == expected_airflow_state
 
-    def test_repr_method(self):
+    def test_repr_method(self) -> None:
         """Test the __repr__ method for a meaningful string representation."""
         job_id = "test-job-123"
         status = "RUNNING"
@@ -110,7 +110,7 @@ class TestBatchJob:
         expected_repr = f"({job_id} -> {status}, {State.RUNNING})"
         assert repr(job) == expected_repr
 
-    def test_status_reason_initialization(self):
+    def test_status_reason_initialization(self) -> None:
         """Test BatchJob initialization with an optional status_reason."""
         job_id = "job-456"
         status = "FAILED"
@@ -120,7 +120,7 @@ class TestBatchJob:
         assert job.status == status
         assert job.status_reason == status_reason
 
-    def test_status_reason_default(self):
+    def test_status_reason_default(self) -> None:
         """Test BatchJob initialization with a default status_reason."""
         job_id = "job-789"
         status = "SUCCEEDED"
@@ -148,7 +148,7 @@ class TestBatchJobCollection:
         self.config1 = {"conf1": "val1"}
         self.config2 = {"conf2": "val2"}
 
-    def test_add_job(self):
+    def test_add_job(self) -> None:
         """Test adding a job to the collection."""
         self.collection.add_job(
             job_id=self.job_id1,
@@ -166,7 +166,7 @@ class TestBatchJobCollection:
         assert self.collection.id_to_job_info[self.job_id1].queue == self.queue1
         assert self.collection.id_to_job_info[self.job_id1].config == self.config1
 
-    def test_add_multiple_jobs(self):
+    def test_add_multiple_jobs(self) -> None:
         """Test adding multiple jobs to the collection."""
         self.collection.add_job(
             job_id=self.job_id1,
@@ -190,7 +190,7 @@ class TestBatchJobCollection:
         assert self.collection.failure_count_by_id(self.job_id1) == 1
         assert self.collection.failure_count_by_id(self.job_id2) == 2
 
-    def test_pop_by_id(self):
+    def test_pop_by_id(self) -> None:
         """Test removing a job from the collection by its ID."""
         self.collection.add_job(
             job_id=self.job_id1,
@@ -210,12 +210,12 @@ class TestBatchJobCollection:
         # id_to_failure_counts is a defaultdict, so accessing a removed key returns 0.
         assert self.collection.id_to_failure_counts[self.job_id1] == 0
 
-    def test_pop_non_existent_job_id(self):
+    def test_pop_non_existent_job_id(self) -> None:
         """Test popping a job ID that does not exist."""
         with pytest.raises(KeyError):
             self.collection.pop_by_id("non-existent-job-id")
 
-    def test_failure_count_by_id(self):
+    def test_failure_count_by_id(self) -> None:
         """Test getting failure count for a job ID."""
         attempt_number = 5
         self.collection.add_job(
@@ -228,12 +228,12 @@ class TestBatchJobCollection:
         )
         assert self.collection.failure_count_by_id(self.job_id1) == attempt_number
 
-    def test_failure_count_non_existent_job_id(self):
+    def test_failure_count_non_existent_job_id(self) -> None:
         """Test getting failure count for a non-existent job ID."""
         # id_to_failure_counts is a defaultdict, so it returns 0 for missing keys.
         assert self.collection.failure_count_by_id("non-existent-job-id") == 0
 
-    def test_increment_failure_count(self):
+    def test_increment_failure_count(self) -> None:
         """Test incrementing the failure count for a job ID."""
         initial_attempt = 1
         self.collection.add_job(
@@ -248,17 +248,17 @@ class TestBatchJobCollection:
         self.collection.increment_failure_count(self.job_id1)
         assert self.collection.failure_count_by_id(self.job_id1) == initial_attempt + 1
 
-    def test_increment_failure_count_non_existent_job_id(self):
+    def test_increment_failure_count_non_existent_job_id(self) -> None:
         """Test incrementing failure count for a non-existent job ID."""
         # id_to_failure_counts is a defaultdict, so incrementing a missing key sets it to 1.
         self.collection.increment_failure_count("non-existent-job-id")
         assert self.collection.failure_count_by_id("non-existent-job-id") == 1
 
-    def test_get_all_jobs_empty(self):
+    def test_get_all_jobs_empty(self) -> None:
         """Test getting all job IDs from an empty collection."""
         assert self.collection.get_all_jobs() == []
 
-    def test_get_all_jobs_with_jobs(self):
+    def test_get_all_jobs_with_jobs(self) -> None:
         """Test getting all job IDs from a collection with jobs."""
         self.collection.add_job(
             job_id=self.job_id1,
@@ -281,7 +281,7 @@ class TestBatchJobCollection:
         assert self.job_id1 in all_jobs
         assert self.job_id2 in all_jobs
 
-    def test_len_method(self):
+    def test_len_method(self) -> None:
         """Test the __len__ method of the collection."""
         assert len(self.collection) == 0
         self.collection.add_job(
@@ -309,7 +309,7 @@ class TestBatchJobCollection:
 class TestConfigKeys:
     """Tests for configuration key constants."""
 
-    def test_batch_submit_job_kwargs_config_keys_values(self):
+    def test_batch_submit_job_kwargs_config_keys_values(self) -> None:
         """Test BatchSubmitJobKwargsConfigKeys have correct string values."""
         assert BatchSubmitJobKwargsConfigKeys.JOB_NAME == "job_name"
         assert BatchSubmitJobKwargsConfigKeys.JOB_QUEUE == "job_queue"
@@ -317,7 +317,7 @@ class TestConfigKeys:
         assert BatchSubmitJobKwargsConfigKeys.EKS_PROPERTIES_OVERRIDE == "eks_properties_override"
         assert BatchSubmitJobKwargsConfigKeys.NODE_OVERRIDE == "node_override"
 
-    def test_all_batch_config_keys_values(self):
+    def test_all_batch_config_keys_values(self) -> None:
         """Test AllBatchConfigKeys have correct string values, including inherited ones."""
         # Test keys specific to AllBatchConfigKeys
         assert AllBatchConfigKeys.MAX_SUBMIT_JOB_ATTEMPTS == "max_submit_job_attempts"
@@ -333,7 +333,7 @@ class TestConfigKeys:
         assert AllBatchConfigKeys.EKS_PROPERTIES_OVERRIDE == "eks_properties_override"
         assert AllBatchConfigKeys.NODE_OVERRIDE == "node_override"
 
-    def test_config_defaults(self):
+    def test_config_defaults(self) -> None:
         """Test that CONFIG_DEFAULTS is a dictionary with expected keys and values."""
         assert isinstance(CONFIG_DEFAULTS, dict)
         assert "conn_id" in CONFIG_DEFAULTS
@@ -343,7 +343,7 @@ class TestConfigKeys:
         assert "check_health_on_startup" in CONFIG_DEFAULTS
         assert CONFIG_DEFAULTS["check_health_on_startup"] == "True"
 
-    def test_config_group_name(self):
+    def test_config_group_name(self) -> None:
         """Test that CONFIG_GROUP_NAME is a string."""
         assert isinstance(CONFIG_GROUP_NAME, str)
         assert CONFIG_GROUP_NAME == "aws_batch_executor"
@@ -352,16 +352,16 @@ class TestConfigKeys:
 class TestBatchExecutorException:
     """Tests for the BatchExecutorException class."""
 
-    def test_exception_inheritance(self):
+    def test_exception_inheritance(self) -> None:
         """Test that BatchExecutorException is a subclass of Exception."""
         assert issubclass(BatchExecutorException, Exception)
 
-    def test_exception_can_be_raised_and_caught(self):
+    def test_exception_can_be_raised_and_caught(self) -> None:
         """Test that the exception can be raised and caught."""
         with pytest.raises(BatchExecutorException):
             raise BatchExecutorException("Test exception message")
 
-    def test_exception_message(self):
+    def test_exception_message(self) -> None:
         """Test that the exception stores the message correctly."""
         error_message = "An unexpected error occurred in the AWS Batch ecosystem."
         exc = BatchExecutorException(error_message)

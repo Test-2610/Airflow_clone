@@ -51,7 +51,7 @@ class TestAirbyteJobSensor:
         )
 
     @mock.patch("airbyte_api.jobs.Jobs.get_job")
-    def test_done(self, mock_get_job):
+    def test_done(self, mock_get_job) -> None:
         mock_get_job.return_value = self.get_job(JobStatusEnum.SUCCEEDED)
 
         sensor = AirbyteJobSensor(
@@ -64,7 +64,7 @@ class TestAirbyteJobSensor:
         assert ret
 
     @mock.patch("airbyte_api.jobs.Jobs.get_job")
-    def test_failed(self, mock_get_job):
+    def test_failed(self, mock_get_job) -> None:
         mock_get_job.return_value = self.get_job(JobStatusEnum.FAILED)
 
         sensor = AirbyteJobSensor(
@@ -78,7 +78,7 @@ class TestAirbyteJobSensor:
         mock_get_job.assert_called_once_with(request=GetJobRequest(job_id=self.job_id))
 
     @mock.patch("airbyte_api.jobs.Jobs.get_job")
-    def test_running(self, mock_get_job):
+    def test_running(self, mock_get_job) -> None:
         mock_get_job.return_value = self.get_job(JobStatusEnum.RUNNING)
 
         sensor = AirbyteJobSensor(
@@ -93,7 +93,7 @@ class TestAirbyteJobSensor:
         assert not ret
 
     @mock.patch("airbyte_api.jobs.Jobs.get_job")
-    def test_cancelled(self, mock_get_job):
+    def test_cancelled(self, mock_get_job) -> None:
         mock_get_job.return_value = self.get_job(JobStatusEnum.CANCELLED)
 
         sensor = AirbyteJobSensor(
@@ -106,7 +106,7 @@ class TestAirbyteJobSensor:
 
         mock_get_job.assert_called_once_with(request=GetJobRequest(job_id=self.job_id))
 
-    def test_airbyte_job_sensor_init(self):
+    def test_airbyte_job_sensor_init(self) -> None:
         """Test initializing AirbyteJobSensor with `poke_interval`."""
         sensor = AirbyteJobSensor(
             task_id="test_sensor",
@@ -126,7 +126,7 @@ class TestAirbyteJobSensor:
             pytest.param("unmapped_status", "Job run 1 did something unexpected.", id="fail-closed"),
         ],
     )
-    def test_execute_complete_fails_when_job_did_not_succeed(self, status, message):
+    def test_execute_complete_fails_when_job_did_not_succeed(self, status, message) -> None:
         """A deferred sensor must fail on a non-success event, matching the poke() behavior."""
         sensor = AirbyteJobSensor(
             task_id=self.task_id,
@@ -137,7 +137,7 @@ class TestAirbyteJobSensor:
         with pytest.raises(RuntimeError, match=message):
             sensor.execute_complete(context={}, event={"status": status, "message": message, "job_id": 1})
 
-    def test_execute_complete_succeeds_on_success_event(self):
+    def test_execute_complete_succeeds_on_success_event(self) -> None:
         sensor = AirbyteJobSensor(
             task_id=self.task_id,
             airbyte_job_id=self.job_id,

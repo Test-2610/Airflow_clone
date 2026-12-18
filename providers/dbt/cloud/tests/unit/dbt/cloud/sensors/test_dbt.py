@@ -63,7 +63,7 @@ class TestDbtCloudJobRunSensor:
             hook_params={"retry_limit": 3, "retry_delay": 2.0},
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.sensor.dbt_cloud_conn_id == "dbt"
         assert self.sensor.run_id == RUN_ID
         assert self.sensor.timeout == 30
@@ -80,7 +80,7 @@ class TestDbtCloudJobRunSensor:
         ],
     )
     @patch.object(DbtCloudHook, "get_job_run_status")
-    def test_poke(self, mock_job_run_status, job_run_status, expected_poke_result):
+    def test_poke(self, mock_job_run_status, job_run_status, expected_poke_result) -> None:
         mock_job_run_status.return_value = job_run_status
 
         assert self.sensor.poke({}) == expected_poke_result
@@ -112,7 +112,7 @@ class TestDbtCloudJobRunSensor:
 
     @mock.patch("airflow.providers.dbt.cloud.sensors.dbt.DbtCloudHook")
     @mock.patch("airflow.providers.dbt.cloud.sensors.dbt.DbtCloudJobRunSensor.defer")
-    def test_dbt_cloud_job_run_sensor_finish_before_deferred(self, mock_defer, mock_hook):
+    def test_dbt_cloud_job_run_sensor_finish_before_deferred(self, mock_defer, mock_hook) -> None:
         task = DbtCloudJobRunSensor(
             dbt_cloud_conn_id=self.CONN_ID,
             task_id=self.TASK_ID,
@@ -125,7 +125,7 @@ class TestDbtCloudJobRunSensor:
         assert not mock_defer.called
 
     @mock.patch("airflow.providers.dbt.cloud.sensors.dbt.DbtCloudHook")
-    def test_execute_with_deferrable_mode(self, mock_hook):
+    def test_execute_with_deferrable_mode(self, mock_hook) -> None:
         """Assert execute method defer for Dbt cloud job run status sensors"""
         task = DbtCloudJobRunSensor(
             dbt_cloud_conn_id=self.CONN_ID,
@@ -139,7 +139,7 @@ class TestDbtCloudJobRunSensor:
             task.execute({})
         assert isinstance(exc.value.trigger, DbtCloudRunJobTrigger), "Trigger is not a DbtCloudRunJobTrigger"
 
-    def test_execute_complete_success(self):
+    def test_execute_complete_success(self) -> None:
         """Assert execute_complete log success message when trigger fire with target status"""
         task = DbtCloudJobRunSensor(
             dbt_cloud_conn_id=self.CONN_ID,
@@ -164,7 +164,7 @@ class TestDbtCloudJobRunSensor:
             ("timeout", "Job run 1234 has timed out."),
         ],
     )
-    def test_execute_complete_failure(self, mock_status, mock_message):
+    def test_execute_complete_failure(self, mock_status, mock_message) -> None:
         """Assert execute_complete method to raise exception on the cancelled, error, and timeout status"""
         task = DbtCloudJobRunSensor(
             dbt_cloud_conn_id=self.CONN_ID,
@@ -189,7 +189,7 @@ class TestDbtCloudJobRunSensor:
             ),
         ],
     )
-    def test_execute_complete_invalid_event_raises(self, event, match):
+    def test_execute_complete_invalid_event_raises(self, event, match) -> None:
         """Assert execute_complete raises instead of silently succeeding on a malformed event"""
         task = DbtCloudJobRunSensor(
             dbt_cloud_conn_id=self.CONN_ID,

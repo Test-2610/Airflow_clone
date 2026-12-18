@@ -105,16 +105,16 @@ class _FakeHook:
 
 
 class TestHookToolsetInit:
-    def test_requires_non_empty_allowed_methods(self):
+    def test_requires_non_empty_allowed_methods(self) -> None:
         with pytest.raises(ValueError, match="non-empty"):
             HookToolset(MagicMock(), allowed_methods=[])
 
-    def test_rejects_nonexistent_method(self):
+    def test_rejects_nonexistent_method(self) -> None:
         hook = _FakeHook()
         with pytest.raises(ValueError, match="has no method 'nonexistent'"):
             HookToolset(hook, allowed_methods=["nonexistent"])
 
-    def test_rejects_non_callable_attribute(self):
+    def test_rejects_non_callable_attribute(self) -> None:
         hook = MagicMock()
         hook.some_attr = "not callable"
 
@@ -125,7 +125,7 @@ class TestHookToolsetInit:
         with pytest.raises(ValueError, match="not callable"):
             HookToolset(HookWithAttr(), allowed_methods=["data"])
 
-    def test_id_includes_hook_class_name(self):
+    def test_id_includes_hook_class_name(self) -> None:
         hook = _FakeHook()
         ts = HookToolset(hook, allowed_methods=["list_keys"])
         assert "FakeHook" in ts.id
@@ -141,19 +141,19 @@ class _FakeConnHook(_FakeHook):
 
 
 class TestHookToolsetConnId:
-    def test_conn_id_is_read_from_the_hooks_conn_name_attr(self):
+    def test_conn_id_is_read_from_the_hooks_conn_name_attr(self) -> None:
         ts = HookToolset(_FakeConnHook("warehouse"), allowed_methods=["list_keys"])
 
         assert ts.conn_id == "warehouse"
         assert ts.id == "hook-_FakeConnHook-warehouse"
 
-    def test_a_hook_without_conn_name_attr_has_no_conn_id(self):
+    def test_a_hook_without_conn_name_attr_has_no_conn_id(self) -> None:
         ts = HookToolset(_FakeHook(), allowed_methods=["list_keys"])
 
         assert ts.conn_id is None
         assert ts.id == "hook-_FakeHook"
 
-    def test_setting_conn_id_copies_the_hook(self):
+    def test_setting_conn_id_copies_the_hook(self) -> None:
         """The hook in the Dag file is shared by every task instance that uses the toolset."""
         hook = _FakeConnHook("tenant_{{ customer }}")
         ts = HookToolset(hook, allowed_methods=["list_keys"])
@@ -164,13 +164,13 @@ class TestHookToolsetConnId:
         assert ts._hook is not hook
         assert hook.fake_conn_id == "tenant_{{ customer }}"
 
-    def test_setting_conn_id_on_a_hook_without_one_raises(self):
+    def test_setting_conn_id_on_a_hook_without_one_raises(self) -> None:
         ts = HookToolset(_FakeHook(), allowed_methods=["list_keys"])
 
         with pytest.raises(AttributeError, match="keeps no connection ID"):
             ts.conn_id = "x"
 
-    def test_falls_back_to_conn_id_when_conn_name_attr_is_not_set(self):
+    def test_falls_back_to_conn_id_when_conn_name_attr_is_not_set(self) -> None:
         """WasbHook and KubernetesHook declare one attribute and keep the ID in ``conn_id``."""
 
         class _WasbShapedHook(_FakeHook):
@@ -187,13 +187,13 @@ class TestHookToolsetConnId:
 
 
 class TestHookToolsetGetTools:
-    def test_returns_tools_for_allowed_methods(self):
+    def test_returns_tools_for_allowed_methods(self) -> None:
         hook = _FakeHook()
         ts = HookToolset(hook, allowed_methods=["list_keys", "read_file"])
         tools = asyncio.run(ts.get_tools(ctx=MagicMock()))
         assert set(tools.keys()) == {"list_keys", "read_file"}
 
-    def test_tool_definitions_have_correct_schemas(self):
+    def test_tool_definitions_have_correct_schemas(self) -> None:
         hook = _FakeHook()
         ts = HookToolset(hook, allowed_methods=["list_keys"])
         tools = asyncio.run(ts.get_tools(ctx=MagicMock()))
@@ -206,14 +206,14 @@ class TestHookToolsetGetTools:
         # prefix has a default, so it's not required
         assert "prefix" not in tool_def.parameters_json_schema.get("required", [])
 
-    def test_tool_prefix(self):
+    def test_tool_prefix(self) -> None:
         hook = _FakeHook()
         ts = HookToolset(hook, allowed_methods=["list_keys"], tool_prefix="s3")
         tools = asyncio.run(ts.get_tools(ctx=MagicMock()))
         assert "s3_list_keys" in tools
 
     @pytest.mark.parametrize("tool_prefix", ["my-hook", "1abc", "has space"])
-    def test_tool_prefix_must_be_identifier(self, tool_prefix):
+    def test_tool_prefix_must_be_identifier(self, tool_prefix) -> None:
         with pytest.raises(ValueError, match="tool_prefix must be a valid Python identifier"):
             HookToolset(_FakeHook(), allowed_methods=["list_keys"], tool_prefix=tool_prefix)
 
@@ -228,14 +228,14 @@ class TestHookToolsetGetTools:
         tools = asyncio.run(ts.get_tools(ctx=MagicMock()))
         assert expected in tools
 
-    def test_tool_name_prefix_warning_suggests_migrated_value(self):
+    def test_tool_name_prefix_warning_suggests_migrated_value(self) -> None:
         with pytest.warns(
             AirflowProviderDeprecationWarning,
             match=r"Use `tool_prefix='s3'` instead; HookToolset adds the '_' itself",
         ):
             HookToolset(_FakeHook(), allowed_methods=["list_keys"], tool_name_prefix="s3_")
 
-    def test_tool_prefix_and_tool_name_prefix_that_agree_still_warn(self):
+    def test_tool_prefix_and_tool_name_prefix_that_agree_still_warn(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning, match="tool_name_prefix"):
             HookToolset(_FakeHook(), allowed_methods=["list_keys"], tool_prefix="s3", tool_name_prefix="s3_")
 
@@ -243,7 +243,7 @@ class TestHookToolsetGetTools:
         ("tool_prefix", "tool_name_prefix"),
         [("a", "b_"), ("s3", "s3")],
     )
-    def test_conflicting_prefixes_raise(self, tool_prefix, tool_name_prefix):
+    def test_conflicting_prefixes_raise(self, tool_prefix, tool_name_prefix) -> None:
         with pytest.raises(ValueError, match="tool_prefix.*tool_name_prefix"):
             HookToolset(
                 _FakeHook(),
@@ -252,21 +252,21 @@ class TestHookToolsetGetTools:
                 tool_name_prefix=tool_name_prefix,
             )
 
-    def test_description_from_docstring(self):
+    def test_description_from_docstring(self) -> None:
         hook = _FakeHook()
         ts = HookToolset(hook, allowed_methods=["list_keys"])
         tools = asyncio.run(ts.get_tools(ctx=MagicMock()))
 
         assert tools["list_keys"].tool_def.description == "List object keys in a bucket."
 
-    def test_description_fallback_for_no_docstring(self):
+    def test_description_fallback_for_no_docstring(self) -> None:
         hook = _FakeHook()
         ts = HookToolset(hook, allowed_methods=["no_docstring"])
         tools = asyncio.run(ts.get_tools(ctx=MagicMock()))
 
         assert tools["no_docstring"].tool_def.description == "No docstring"
 
-    def test_tools_are_sequential(self):
+    def test_tools_are_sequential(self) -> None:
         hook = _FakeHook()
         ts = HookToolset(hook, allowed_methods=["list_keys"])
         tools = asyncio.run(ts.get_tools(ctx=MagicMock()))
@@ -275,14 +275,14 @@ class TestHookToolsetGetTools:
     @pytest.mark.skipif(
         not _SUPPORTS_RETURN_SCHEMA, reason="pydantic-ai too old for ToolDefinition.return_schema"
     )
-    def test_tools_declare_string_return_schema(self):
+    def test_tools_declare_string_return_schema(self) -> None:
         # call_tool always returns a serialized string, so code mode should see `-> str`.
         hook = _FakeHook()
         ts = HookToolset(hook, allowed_methods=["list_keys"])
         tools = asyncio.run(ts.get_tools(ctx=MagicMock()))
         assert tools["list_keys"].tool_def.return_schema == {"type": "string"}
 
-    def test_param_docs_enriched_in_schema(self):
+    def test_param_docs_enriched_in_schema(self) -> None:
         hook = _FakeHook()
         ts = HookToolset(hook, allowed_methods=["list_keys"])
         tools = asyncio.run(ts.get_tools(ctx=MagicMock()))
@@ -291,7 +291,7 @@ class TestHookToolsetGetTools:
         assert "description" in props["bucket"]
         assert "S3 bucket" in props["bucket"]["description"]
 
-    def test_bytes_params_ask_for_base64_in_their_description(self):
+    def test_bytes_params_ask_for_base64_in_their_description(self) -> None:
         ts = HookToolset(_FakeHook(), allowed_methods=["upload_bytes"])
         tools = asyncio.run(ts.get_tools(ctx=MagicMock(spec=RunContext)))
 
@@ -299,7 +299,7 @@ class TestHookToolsetGetTools:
         assert props["data"] == {"type": "string", "description": f"Content to store. {_BASE64_PARAM_NOTE}"}
         assert props["key"] == {"type": "string", "description": "Destination key."}
 
-    def test_base64_note_is_added_to_a_param_without_docs(self):
+    def test_base64_note_is_added_to_a_param_without_docs(self) -> None:
         ts = HookToolset(_FakeHook(), allowed_methods=["upload_optional_bytes"])
         tools = asyncio.run(ts.get_tools(ctx=MagicMock(spec=RunContext)))
 
@@ -309,7 +309,7 @@ class TestHookToolsetGetTools:
             "description": _BASE64_PARAM_NOTE,
         }
 
-    def test_datetime_params_ask_for_iso_8601_with_an_offset(self):
+    def test_datetime_params_ask_for_iso_8601_with_an_offset(self) -> None:
         ts = HookToolset(_FakeHook(), allowed_methods=["list_modified"])
         tools = asyncio.run(ts.get_tools(ctx=MagicMock(spec=RunContext)))
 
@@ -331,7 +331,7 @@ class TestHookToolsetArgsValidator:
         ts = HookToolset(_FakeHook(), allowed_methods=["list_keys"])
         return asyncio.run(ts.get_tools(ctx=MagicMock()))["list_keys"]
 
-    def test_enforces_method_signature(self, list_keys_tool):
+    def test_enforces_method_signature(self, list_keys_tool) -> None:
         with pytest.raises(ValidationError, match="bucket"):
             list_keys_tool.args_validator.validate_python({"prefix": "data/"})
 
@@ -340,11 +340,11 @@ class TestHookToolsetArgsValidator:
             "prefix": None,
         }
 
-    def test_rejects_undeclared_args(self, list_keys_tool):
+    def test_rejects_undeclared_args(self, list_keys_tool) -> None:
         with pytest.raises(ValidationError, match="bogus"):
             list_keys_tool.args_validator.validate_python({"bucket": "my-bucket", "bogus": 1})
 
-    def test_preserves_kwargs_accepted_by_method(self):
+    def test_preserves_kwargs_accepted_by_method(self) -> None:
         ts = HookToolset(_FakeHook(), allowed_methods=["request"])
         tool = asyncio.run(ts.get_tools(ctx=MagicMock()))["request"]
         args = {"endpoint": None, "data": {"key": "value"}, "timeout": 10}
@@ -352,7 +352,7 @@ class TestHookToolsetArgsValidator:
 
 
 class TestHookToolsetCallTool:
-    def test_dispatches_to_hook_method(self):
+    def test_dispatches_to_hook_method(self) -> None:
         hook = _FakeHook()
         ts = HookToolset(hook, allowed_methods=["list_keys"])
         tools = asyncio.run(ts.get_tools(ctx=MagicMock()))
@@ -374,7 +374,7 @@ class TestHookToolsetCallTool:
             ({"tool_name_prefix": "storage_"}, AirflowProviderDeprecationWarning),
         ],
     )
-    def test_dispatches_with_prefix(self, kwargs, expected_warning):
+    def test_dispatches_with_prefix(self, kwargs, expected_warning) -> None:
         hook = _FakeHook()
         with pytest.warns(expected_warning) if expected_warning else contextlib.nullcontext():
             ts = HookToolset(hook, allowed_methods=["read_file"], **kwargs)
@@ -391,7 +391,7 @@ class TestHookToolsetCallTool:
         assert result == "contents of test.txt"
 
     @pytest.mark.enable_redact
-    def test_a_result_carrying_a_registered_secret_reaches_the_model_masked(self, registered_secret):
+    def test_a_result_carrying_a_registered_secret_reaches_the_model_masked(self, registered_secret) -> None:
         hook = _FakeHook()
         ts = HookToolset(hook, allowed_methods=["read_file"])
         tools = asyncio.run(ts.get_tools(ctx=MagicMock(spec=RunContext)))
@@ -457,7 +457,7 @@ class TestHookToolsetBytes:
             ),
         ],
     )
-    def test_decodes_base64_for_bytes_params(self, method_name, tool_args, expected):
+    def test_decodes_base64_for_bytes_params(self, method_name, tool_args, expected) -> None:
         assert _call_tool(method_name, tool_args) == expected
 
     @pytest.mark.parametrize(
@@ -469,23 +469,23 @@ class TestHookToolsetBytes:
             pytest.param("aGVs*bG8=", id="outside-alphabet"),
         ],
     )
-    def test_an_undecodable_value_asks_the_model_to_retry(self, value):
+    def test_an_undecodable_value_asks_the_model_to_retry(self, value) -> None:
         with pytest.raises(ModelRetry, match="'data' must be base64-encoded"):
             _call_tool("upload_bytes", {"data": value, "key": "greeting.txt"})
 
-    def test_binary_round_trips_byte_exact(self):
+    def test_binary_round_trips_byte_exact(self) -> None:
         payload = b"\x89PNG\r\n\x1a\n\xff\x00"
 
         result = _call_tool("echo_bytes", {"data": base64.b64encode(payload).decode("ascii")})
 
         assert base64.b64decode(json.loads(result)["base64"]) == payload
 
-    def test_a_utf8_result_reaches_the_model_as_text(self):
+    def test_a_utf8_result_reaches_the_model_as_text(self) -> None:
         result = _call_tool("echo_bytes", {"data": base64.b64encode("naïve,1\n".encode()).decode("ascii")})
 
         assert result == "naïve,1\n"
 
-    def test_a_pinned_bytes_argument_is_passed_as_given(self):
+    def test_a_pinned_bytes_argument_is_passed_as_given(self) -> None:
         ts = HookToolset(_FakeHook(), allowed_methods=["upload_bytes"], pinned_arguments={"data": b"raw"})
         ctx = MagicMock(spec=RunContext)
         tools = asyncio.run(ts.get_tools(ctx=ctx))
@@ -519,7 +519,7 @@ class TestHookToolsetDatetime:
             ),
         ],
     )
-    def test_parses_iso_8601_for_datetime_params(self, tool_args, expected_since, expected_until):
+    def test_parses_iso_8601_for_datetime_params(self, tool_args, expected_since, expected_until) -> None:
         assert _call_tool("list_modified", tool_args) == f"since={expected_since!r} until={expected_until!r}"
 
     @pytest.mark.parametrize(
@@ -530,7 +530,7 @@ class TestHookToolsetDatetime:
             pytest.param("last tuesday", "Invalid isoformat string", id="not-iso-8601"),
         ],
     )
-    def test_a_value_without_an_offset_or_unparsable_asks_the_model_to_retry(self, value, reason):
+    def test_a_value_without_an_offset_or_unparsable_asks_the_model_to_retry(self, value, reason) -> None:
         with pytest.raises(
             ModelRetry, match=f"'since' must be an ISO 8601 date-time with a UTC offset: .*{reason}"
         ):
@@ -641,7 +641,7 @@ class TestStringEncodedParamDetection:
             pytest.param(_takes_unannotated, None, id="unannotated"),
         ],
     )
-    def test_only_a_type_or_optional_type_is_decoded(self, func, note):
+    def test_only_a_type_or_optional_type_is_decoded(self, func, note) -> None:
         hook = type("_Hook", (), {"method": staticmethod(func)})()
         ts = HookToolset(hook, allowed_methods=["method"])
         tools = asyncio.run(ts.get_tools(ctx=MagicMock(spec=RunContext)))
@@ -653,7 +653,7 @@ class TestStringEncodedParamDetection:
         assert (encoding.note if encoding else None) == note
         assert ('"date-time"' in json.dumps(prop)) is (note == _DATETIME_PARAM_NOTE)
 
-    def test_var_args_are_never_decoded(self):
+    def test_var_args_are_never_decoded(self) -> None:
         def fn(*chunks: bytes, **extra: bytes): ...
 
         schema, encoded_params = _introspect_signature(fn)
@@ -661,7 +661,7 @@ class TestStringEncodedParamDetection:
         assert encoded_params == {}
         assert schema["properties"] == {}
 
-    def test_an_unresolvable_annotation_does_not_hide_the_other_params(self):
+    def test_an_unresolvable_annotation_does_not_hide_the_other_params(self) -> None:
         # Like CloudKMSHook.encrypt, whose bytes parameters sit next to one annotated with a
         # TYPE_CHECKING-only import.
         def fn(data: bytes, precision: Decimal | None = None): ...
@@ -671,7 +671,7 @@ class TestStringEncodedParamDetection:
         assert encoded_params.keys() == {"data"}
         assert schema["properties"]["data"]["type"] == "string"
 
-    def test_a_name_missing_from_an_imported_module_does_not_hide_the_other_params(self):
+    def test_a_name_missing_from_an_imported_module_does_not_hide_the_other_params(self) -> None:
         def fn(data: bytes, other=None): ...
 
         # Raises AttributeError, not NameError, when evaluated: ``json`` is imported.
@@ -684,7 +684,7 @@ class TestStringEncodedParamDetection:
 
 
 class TestBuildJsonSchemaFromSignature:
-    def test_basic_types(self):
+    def test_basic_types(self) -> None:
         def fn(name: str, count: int, rate: float, active: bool):
             pass
 
@@ -695,7 +695,7 @@ class TestBuildJsonSchemaFromSignature:
         assert schema["properties"]["active"] == {"type": "boolean"}
         assert set(schema["required"]) == {"name", "count", "rate", "active"}
 
-    def test_optional_params_accept_null(self):
+    def test_optional_params_accept_null(self) -> None:
         def fn(name: str, prefix: str | None = None):
             pass
 
@@ -703,35 +703,35 @@ class TestBuildJsonSchemaFromSignature:
         assert schema["required"] == ["name"]
         assert schema["properties"]["prefix"] == {"anyOf": [{"type": "string"}, {"type": "null"}]}
 
-    def test_union_types(self):
+    def test_union_types(self) -> None:
         def fn(data: dict[str, object] | str):
             pass
 
         schema, _ = _introspect_signature(fn)
         assert schema["properties"]["data"] == {"anyOf": [{"type": "object"}, {"type": "string"}]}
 
-    def test_list_type(self):
+    def test_list_type(self) -> None:
         def fn(items: list[str]):
             pass
 
         schema, _ = _introspect_signature(fn)
         assert schema["properties"]["items"] == {"type": "array", "items": {"type": "string"}}
 
-    def test_no_annotation_is_untyped(self):
+    def test_no_annotation_is_untyped(self) -> None:
         def fn(x):
             pass
 
         schema, _ = _introspect_signature(fn)
         assert schema["properties"]["x"] == {}
 
-    def test_kwargs_allow_additional_properties(self):
+    def test_kwargs_allow_additional_properties(self) -> None:
         def fn(x: int, **kwargs):
             pass
 
         schema, _ = _introspect_signature(fn)
         assert schema["additionalProperties"] is True
 
-    def test_skips_self_and_cls(self):
+    def test_skips_self_and_cls(self) -> None:
         class Foo:
             def method(self, x: int):
                 pass
@@ -739,7 +739,7 @@ class TestBuildJsonSchemaFromSignature:
         schema, _ = _introspect_signature(Foo().method)
         assert "self" not in schema["properties"]
 
-    def test_skips_var_args(self):
+    def test_skips_var_args(self) -> None:
         def fn(x: int, *args, **kwargs):
             pass
 
@@ -748,7 +748,7 @@ class TestBuildJsonSchemaFromSignature:
 
 
 class TestExtractDescription:
-    def test_first_paragraph(self):
+    def test_first_paragraph(self) -> None:
         def fn():
             """First paragraph.
 
@@ -757,7 +757,7 @@ class TestExtractDescription:
 
         assert _extract_description(fn, inspect.getdoc(fn) or "") == "First paragraph."
 
-    def test_multiline_first_paragraph(self):
+    def test_multiline_first_paragraph(self) -> None:
         def fn():
             """First line of
             the first paragraph.
@@ -767,7 +767,7 @@ class TestExtractDescription:
 
         assert _extract_description(fn, inspect.getdoc(fn) or "") == "First line of the first paragraph."
 
-    def test_no_docstring_uses_method_name(self):
+    def test_no_docstring_uses_method_name(self) -> None:
         def some_method():
             pass
 
@@ -784,7 +784,7 @@ class TestExtractDescription:
             pytest.param(":param x: An x.\n:return: y", "Fn", id="field_first_falls_back_to_name"),
         ],
     )
-    def test_a_sphinx_field_ends_the_summary_but_a_role_does_not(self, docstring, expected):
+    def test_a_sphinx_field_ends_the_summary_but_a_role_does_not(self, docstring, expected) -> None:
         def fn():
             pass
 
@@ -793,7 +793,7 @@ class TestExtractDescription:
 
 
 class TestParseParamDocs:
-    def test_sphinx_style(self):
+    def test_sphinx_style(self) -> None:
         docstring = """Do something.
 
         :param name: The name of the thing.
@@ -803,7 +803,7 @@ class TestParseParamDocs:
         assert result["name"] == "The name of the thing."
         assert result["count"] == "How many items."
 
-    def test_sphinx_last_param_stops_at_dedented_text(self):
+    def test_sphinx_last_param_stops_at_dedented_text(self) -> None:
         # Shaped like S3Hook.list_keys, whose example block followed apply_wildcard into its description.
         docstring = """List keys.
 
@@ -821,7 +821,7 @@ class TestParseParamDocs:
         result = _parse_param_docs(docstring)
         assert result == {"prefix": "a key prefix", "apply_wildcard": "whether to treat '*' as a wildcard."}
 
-    def test_sphinx_continuation_line_starting_with_a_role(self):
+    def test_sphinx_continuation_line_starting_with_a_role(self) -> None:
         # Shaped like BigQueryHook.create_routine, whose description was cut off at "Either a".
         docstring = """Create a routine.
 
@@ -835,7 +835,7 @@ class TestParseParamDocs:
         )
         assert result["routine_id"] == "The routine identifier."
 
-    def test_sphinx_description_continues_after_a_blank_line(self):
+    def test_sphinx_description_continues_after_a_blank_line(self) -> None:
         # Shaped like S3Hook.copy_object, whose source_bucket_key has an indented second paragraph.
         docstring = """Copy an object.
 
@@ -852,7 +852,7 @@ class TestParseParamDocs:
             "dest_bucket_key": "The key of the object to copy to.",
         }
 
-    def test_sphinx_param_without_description_is_left_out(self):
+    def test_sphinx_param_without_description_is_left_out(self) -> None:
         # Shaped like GKEHook._append_label, whose val was described as ":return: The cluster proto ...".
         docstring = """Append a label.
 
@@ -862,7 +862,7 @@ class TestParseParamDocs:
         """
         assert _parse_param_docs(docstring) == {"key": "The key label"}
 
-    def test_empty_sphinx_param_does_not_hide_google_args(self):
+    def test_empty_sphinx_param_does_not_hide_google_args(self) -> None:
         docstring = """Read records.
 
         Args:
@@ -872,7 +872,7 @@ class TestParseParamDocs:
         """
         assert _parse_param_docs(docstring) == {"path": "Path to read."}
 
-    def test_google_style(self):
+    def test_google_style(self) -> None:
         docstring = """Do something.
 
         Args:
@@ -885,37 +885,37 @@ class TestParseParamDocs:
 
 
 class TestSerializeForLlm:
-    def test_string_passthrough(self):
+    def test_string_passthrough(self) -> None:
         assert serialize_for_llm("hello") == "hello"
 
-    def test_none_returns_null(self):
+    def test_none_returns_null(self) -> None:
         assert serialize_for_llm(None) == "null"
 
-    def test_dict_to_json(self):
+    def test_dict_to_json(self) -> None:
         result = serialize_for_llm({"key": "value"})
         assert result == '{"key": "value"}'
 
-    def test_list_to_json(self):
+    def test_list_to_json(self) -> None:
         result = serialize_for_llm([1, 2, 3])
         assert result == "[1, 2, 3]"
 
-    def test_non_serializable_falls_back_to_str(self):
+    def test_non_serializable_falls_back_to_str(self) -> None:
         obj = object()
         result = serialize_for_llm(obj)
         assert "object" in result
 
-    def test_utf8_bytes_are_returned_as_text(self):
+    def test_utf8_bytes_are_returned_as_text(self) -> None:
         assert serialize_for_llm("café".encode()) == "café"
 
     @pytest.mark.enable_redact
-    def test_utf8_bytes_are_masked(self, registered_secret):
+    def test_utf8_bytes_are_masked(self, registered_secret) -> None:
         assert serialize_for_llm(f"password={registered_secret}".encode()) == "password=***"
 
-    def test_non_utf8_bytes_are_returned_as_base64(self):
+    def test_non_utf8_bytes_are_returned_as_base64(self) -> None:
         assert json.loads(serialize_for_llm(b"\x89PNG\xff")) == {"base64": "iVBOR/8="}
 
     @pytest.mark.enable_redact
-    def test_non_utf8_bytes_are_masked_before_encoding(self, registered_secret):
+    def test_non_utf8_bytes_are_masked_before_encoding(self, registered_secret) -> None:
         payload = b"\xff" + registered_secret.encode()
 
         encoded = json.loads(serialize_for_llm(payload))["base64"]
@@ -964,7 +964,7 @@ class TestHookToolsetPinnedArguments:
     def _tools(ts: HookToolset) -> dict:
         return asyncio.run(ts.get_tools(ctx=MagicMock(spec=RunContext)))
 
-    def test_a_pinned_argument_is_left_out_of_the_schema(self):
+    def test_a_pinned_argument_is_left_out_of_the_schema(self) -> None:
         ts = HookToolset(_FakeHook(), allowed_methods=["list_keys"], pinned_arguments={"bucket": "reports"})
 
         schema = self._tools(ts)["list_keys"].tool_def.parameters_json_schema
@@ -973,7 +973,7 @@ class TestHookToolsetPinnedArguments:
         assert "required" not in schema
         assert "prefix" in schema["properties"]
 
-    def test_the_pinned_value_is_passed_on_every_call(self):
+    def test_the_pinned_value_is_passed_on_every_call(self) -> None:
         hook = _RecordingHook()
         ts = HookToolset(hook, allowed_methods=["list_keys"], pinned_arguments={"bucket": "reports"})
         tools = self._tools(ts)
@@ -993,16 +993,16 @@ class TestHookToolsetPinnedArguments:
             pytest.param("request", "request() does not take bucket", id="kwargs_only"),
         ],
     )
-    def test_every_allowed_method_has_to_take_the_pin_by_name(self, method, missing):
+    def test_every_allowed_method_has_to_take_the_pin_by_name(self, method, missing) -> None:
         """A method that does not would let the model choose the value through it."""
         with pytest.raises(ValueError, match=re.escape(missing)):
             HookToolset(_FakeHook(), allowed_methods=["list_keys", method], pinned_arguments={"bucket": "x"})
 
-    def test_a_pin_on_a_catch_all_parameter_is_rejected(self):
+    def test_a_pin_on_a_catch_all_parameter_is_rejected(self) -> None:
         with pytest.raises(ValueError, match=r"request\(\) does not take kwargs"):
             HookToolset(_FakeHook(), allowed_methods=["request"], pinned_arguments={"kwargs": {"b": "x"}})
 
-    def test_methods_that_all_take_the_pin_by_name_are_accepted(self):
+    def test_methods_that_all_take_the_pin_by_name_are_accepted(self) -> None:
         ts = HookToolset(
             _RecordingKwargsHook(), allowed_methods=["copy", "list_keys"], pinned_arguments={"bucket": "x"}
         )
@@ -1054,7 +1054,7 @@ class TestHookToolsetPinnedArguments:
         assert isinstance(output, DeferredToolRequests)
         assert [call.args for call in output.approvals] == [{"prefix": "x"}]
 
-    def test_a_method_that_modifies_its_argument_cannot_change_the_pin(self):
+    def test_a_method_that_modifies_its_argument_cannot_change_the_pin(self) -> None:
         hook = _RecordingKwargsHook()
         ts = HookToolset(
             hook, allowed_methods=["copy"], pinned_arguments={"bucket": "reports", "tags": {"a": "1"}}
@@ -1102,7 +1102,7 @@ class TestReturnDescription:
             pytest.param("", "", id="empty"),
         ],
     )
-    def test_parse_return_doc(self, docstring, expected):
+    def test_parse_return_doc(self, docstring, expected) -> None:
         assert _parse_return_doc(docstring) == expected
 
     @staticmethod

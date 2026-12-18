@@ -68,20 +68,20 @@ def restore_default_configuration():
 
 class TestClient:
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.config")
-    def test_load_cluster_config(self, config):
+    def test_load_cluster_config(self, config) -> None:
         get_kube_client(in_cluster=True)
         config.load_incluster_config.assert_called()
         config.load_kube_config.assert_not_called()
 
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.config")
-    def test_load_file_config(self, config):
+    def test_load_file_config(self, config) -> None:
         get_kube_client(in_cluster=False)
         config.load_incluster_config.assert_not_called()
         config.load_kube_config.assert_called()
 
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.config")
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.conf")
-    def test_load_config_disable_ssl(self, conf, config):
+    def test_load_config_disable_ssl(self, conf, config) -> None:
         conf.getboolean.return_value = False
         conf.getjson.return_value = {"total": 3, "backoff_factor": 0.5}
         client = get_kube_client(in_cluster=False)
@@ -90,7 +90,7 @@ class TestClient:
 
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.config")
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.conf")
-    def test_load_config_ssl_ca_cert(self, conf, config):
+    def test_load_config_ssl_ca_cert(self, conf, config) -> None:
         conf.get.return_value = "/path/to/ca.crt"
         conf.getjson.return_value = {"total": 3, "backoff_factor": 0.5}
         client = get_kube_client(in_cluster=False)
@@ -131,7 +131,7 @@ class TestClient:
         ]
 
     @pytest.mark.platform("linux")
-    def test_configure_tcp_keepalive_preserves_existing_options(self):
+    def test_configure_tcp_keepalive_preserves_existing_options(self) -> None:
         configuration = Configuration()
         configuration.socket_options = [
             (socket.SOL_SOCKET, socket.SO_RCVBUF, 1234),
@@ -150,7 +150,7 @@ class TestClient:
         ]
 
     @pytest.mark.platform("linux")
-    def test_configure_tcp_keepalive_is_idempotent(self):
+    def test_configure_tcp_keepalive_is_idempotent(self) -> None:
         configuration = Configuration()
         configuration.socket_options = None
 
@@ -163,7 +163,7 @@ class TestClient:
     @pytest.mark.platform("linux")
     @pytest.mark.parametrize("enabled", [True, False])
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.config", autospec=True)
-    def test_get_kube_client_tcp_keepalive(self, mock_config, enabled):
+    def test_get_kube_client_tcp_keepalive(self, mock_config, enabled) -> None:
         with conf_vars({("kubernetes_executor", "enable_tcp_keepalive"): str(enabled)}):
             client = get_kube_client(in_cluster=False)
 
@@ -211,7 +211,7 @@ class TestClient:
         assert (socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1) in options
         assert (socket.IPPROTO_TCP, socket.TCP_KEEPIDLE, 120) in options
 
-    def test_disable_verify_ssl(self):
+    def test_disable_verify_ssl(self) -> None:
         configuration = Configuration()
         assert configuration.verify_ssl
 
@@ -228,7 +228,7 @@ class TestClient:
     @conf_vars(
         {("kubernetes_executor", "api_client_retry_configuration"): '{"total": 3, "backoff_factor": 0.5}'}
     )
-    def test_api_client_retry_configuration_correct_values(self, mock_in_cluster_loader):
+    def test_api_client_retry_configuration_correct_values(self, mock_in_cluster_loader) -> None:
         get_kube_client(in_cluster=True)
         client_configuration = mock_in_cluster_loader().load_and_set.call_args.args[0]
         assert client_configuration.retries.total == 3
@@ -237,7 +237,7 @@ class TestClient:
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="team config requires Airflow 3.2+")
     @conf_vars(GLOBAL_CONNECTION_SETTINGS)
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.config")
-    def test_team_uses_its_own_connection_settings(self, config, monkeypatch):
+    def test_team_uses_its_own_connection_settings(self, config, monkeypatch) -> None:
         for key, value in TEAM_A_CONNECTION_SETTINGS.items():
             monkeypatch.setenv(key, value)
 
@@ -253,7 +253,7 @@ class TestClient:
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="team config requires Airflow 3.2+")
     @conf_vars(GLOBAL_CONNECTION_SETTINGS)
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.config")
-    def test_team_does_not_fall_back_to_the_global_connection_settings(self, config):
+    def test_team_does_not_fall_back_to_the_global_connection_settings(self, config) -> None:
         client = get_kube_client(team_name="team_b")
 
         config.load_incluster_config.assert_called_once()
@@ -283,7 +283,7 @@ class TestClient:
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="team config requires Airflow 3.2+")
     @conf_vars({("kubernetes_executor", "enable_tcp_keepalive"): "True"})
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.config", autospec=True)
-    def test_team_client_gets_tcp_keepalive(self, mock_config):
+    def test_team_client_gets_tcp_keepalive(self, mock_config) -> None:
         client = get_kube_client(in_cluster=False, team_name="team_a")
 
         pool_options = client.api_client.rest_client.pool_manager.connection_pool_kw["socket_options"]

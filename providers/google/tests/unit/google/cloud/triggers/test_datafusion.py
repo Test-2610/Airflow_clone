@@ -58,7 +58,7 @@ def trigger():
 
 
 class TestDataFusionStartPipelineTrigger:
-    def test_start_pipeline_trigger_serialization_should_execute_successfully(self, trigger):
+    def test_start_pipeline_trigger_serialization_should_execute_successfully(self, trigger) -> None:
         """
         Asserts that the DataFusionStartPipelineTrigger correctly serializes its arguments
         and classpath.
@@ -77,7 +77,7 @@ class TestDataFusionStartPipelineTrigger:
             "success_states": None,
         }
 
-    def test_start_pipeline_trigger_serialize_round_trip_poll_and_impersonation(self):
+    def test_start_pipeline_trigger_serialize_round_trip_poll_and_impersonation(self) -> None:
         trigger = DataFusionStartPipelineTrigger(
             instance_url=INSTANCE_URL,
             namespace=NAMESPACE,

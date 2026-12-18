@@ -24,7 +24,7 @@ from airflow.providers.google.cloud.utils.field_sanitizer import GcpBodyFieldSan
 
 
 class TestGcpBodyFieldSanitizer:
-    def test_sanitize_should_sanitize_empty_body_and_fields(self):
+    def test_sanitize_should_sanitize_empty_body_and_fields(self) -> None:
         body = {}
         fields_to_sanitize = []
 
@@ -33,7 +33,7 @@ class TestGcpBodyFieldSanitizer:
 
         assert body == {}
 
-    def test_sanitize_should_not_fail_with_none_body(self):
+    def test_sanitize_should_not_fail_with_none_body(self) -> None:
         body = None
         fields_to_sanitize = []
 
@@ -42,7 +42,7 @@ class TestGcpBodyFieldSanitizer:
 
         assert body is None
 
-    def test_sanitize_should_fail_with_none_fields(self):
+    def test_sanitize_should_fail_with_none_fields(self) -> None:
         body = {}
         fields_to_sanitize = None
 
@@ -51,7 +51,7 @@ class TestGcpBodyFieldSanitizer:
         with pytest.raises(TypeError):
             sanitizer.sanitize(body)
 
-    def test_sanitize_should_not_fail_if_field_is_absent_in_body(self):
+    def test_sanitize_should_not_fail_if_field_is_absent_in_body(self) -> None:
         body = {}
         fields_to_sanitize = ["kind"]
 
@@ -60,7 +60,7 @@ class TestGcpBodyFieldSanitizer:
 
         assert body == {}
 
-    def test_sanitize_should_not_remove_fields_for_incorrect_specification(self):
+    def test_sanitize_should_not_remove_fields_for_incorrect_specification(self) -> None:
         actual_body = [
             {"kind": "compute#instanceTemplate", "name": "instance"},
             {"kind": "compute#instanceTemplate1", "name": "instance1"},
@@ -74,7 +74,7 @@ class TestGcpBodyFieldSanitizer:
 
         assert actual_body == body
 
-    def test_sanitize_should_remove_all_fields_from_root_level(self):
+    def test_sanitize_should_remove_all_fields_from_root_level(self) -> None:
         body = {"kind": "compute#instanceTemplate", "name": "instance"}
         fields_to_sanitize = ["kind"]
 
@@ -83,7 +83,7 @@ class TestGcpBodyFieldSanitizer:
 
         assert body == {"name": "instance"}
 
-    def test_sanitize_should_remove_for_multiple_fields_from_root_level(self):
+    def test_sanitize_should_remove_for_multiple_fields_from_root_level(self) -> None:
         body = {"kind": "compute#instanceTemplate", "name": "instance"}
         fields_to_sanitize = ["kind", "name"]
 
@@ -92,7 +92,7 @@ class TestGcpBodyFieldSanitizer:
 
         assert body == {}
 
-    def test_sanitize_should_remove_all_fields_in_a_list_value(self):
+    def test_sanitize_should_remove_all_fields_in_a_list_value(self) -> None:
         body = {
             "fields": [
                 {"kind": "compute#instanceTemplate", "name": "instance"},
@@ -113,7 +113,7 @@ class TestGcpBodyFieldSanitizer:
             ]
         }
 
-    def test_sanitize_should_remove_all_fields_in_any_nested_body(self):
+    def test_sanitize_should_remove_all_fields_in_any_nested_body(self) -> None:
         fields_to_sanitize = [
             "kind",
             "properties.disks.kind",
@@ -155,7 +155,7 @@ class TestGcpBodyFieldSanitizer:
             },
         }
 
-    def test_sanitize_should_not_fail_if_specification_has_none_value(self):
+    def test_sanitize_should_not_fail_if_specification_has_none_value(self) -> None:
         fields_to_sanitize = [
             "kind",
             "properties.disks.kind",
@@ -169,7 +169,7 @@ class TestGcpBodyFieldSanitizer:
 
         assert body == {"name": "instance", "properties": {"disks": None}}
 
-    def test_sanitize_should_not_fail_if_no_specification_matches(self):
+    def test_sanitize_should_not_fail_if_no_specification_matches(self) -> None:
         fields_to_sanitize = [
             "properties.disks.kind1",
             "properties.metadata.kind2",
@@ -182,7 +182,7 @@ class TestGcpBodyFieldSanitizer:
 
         assert body == {"name": "instance", "properties": {"disks": None}}
 
-    def test_sanitize_should_not_fail_if_type_in_body_do_not_match_with_specification(self):
+    def test_sanitize_should_not_fail_if_type_in_body_do_not_match_with_specification(self) -> None:
         fields_to_sanitize = [
             "properties.disks.kind",
             "properties.metadata.kind2",

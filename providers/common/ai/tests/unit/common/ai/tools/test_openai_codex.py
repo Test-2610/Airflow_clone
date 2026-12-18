@@ -263,12 +263,12 @@ async def _call_over_http(
 
 
 class TestTools:
-    def test_an_mcp_toolset_points_to_codexs_mcp_servers_config(self):
+    def test_an_mcp_toolset_points_to_codexs_mcp_servers_config(self) -> None:
         with pytest.raises(MCPToolsetNotSupportedError, match="Codex's mcp_servers config"):
             AirflowTools(MCPToolset("mcp_default"))
 
     @pytest.mark.asyncio
-    async def test_each_toolset_tool_becomes_an_mcp_tool_with_its_schema(self):
+    async def test_each_toolset_tool_becomes_an_mcp_tool_with_its_schema(self) -> None:
         ts = SQLToolset("pg_default")
         tools = AirflowTools(ts)
 
@@ -291,7 +291,7 @@ class TestTools:
             )
 
     @pytest.mark.asyncio
-    async def test_a_schema_without_properties_takes_no_arguments(self):
+    async def test_a_schema_without_properties_takes_no_arguments(self) -> None:
         no_arguments = AirflowTool(
             name="ping",
             description="Ping.",
@@ -306,7 +306,7 @@ class TestTools:
         assert _extract_text(result) == "pong"
 
     @pytest.mark.asyncio
-    async def test_an_mcp_tool_does_not_share_the_source_schema(self):
+    async def test_an_mcp_tool_does_not_share_the_source_schema(self) -> None:
         source = _build_tool(ToolResult("ok"))
         tools = AirflowTools(source)
 
@@ -326,7 +326,7 @@ class TestTools:
 
 class TestHandler:
     @pytest.mark.asyncio
-    async def test_the_model_reads_a_toolset_result(self):
+    async def test_the_model_reads_a_toolset_result(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook(records=[(1, "Ada")], last_description=[("id",), ("name",)])
         tools = AirflowTools(ts)
@@ -337,7 +337,7 @@ class TestHandler:
         assert json.loads(_extract_text(result))["rows"] == [[1, "Ada"]]
 
     @pytest.mark.asyncio
-    async def test_a_correctable_failure_reaches_the_model_as_an_error(self):
+    async def test_a_correctable_failure_reaches_the_model_as_an_error(self) -> None:
         tools = AirflowTools(_build_tool(ToolResult("Unknown column 'nme'", is_error=True)))
 
         result = await tools._handlers["lookup"]({"key": "a"})
@@ -346,7 +346,7 @@ class TestHandler:
         assert _extract_text(result) == "Unknown column 'nme'"
 
     @pytest.mark.asyncio
-    async def test_a_structured_result_reaches_the_model_as_json(self):
+    async def test_a_structured_result_reaches_the_model_as_json(self) -> None:
         tools = AirflowTools(_build_tool(ToolResult({"rows": [[1, None]]})))
 
         result = await tools._handlers["lookup"]({"key": "a"})
@@ -382,7 +382,7 @@ class TestHandler:
         assert seen == ["openai_codex"]
 
     @pytest.mark.asyncio
-    async def test_the_toolsets_calls_are_counted_as_openai_codex(self):
+    async def test_the_toolsets_calls_are_counted_as_openai_codex(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook()
         tools = AirflowTools(ts)
@@ -396,7 +396,7 @@ class TestHandler:
 
     @pytest.mark.enable_redact
     @pytest.mark.asyncio
-    async def test_a_secret_in_a_plain_string_result_is_masked(self, registered_secret):
+    async def test_a_secret_in_a_plain_string_result_is_masked(self, registered_secret) -> None:
         tools = AirflowTools(_build_tool(ToolResult(f"key={registered_secret}")))
 
         result = await tools._handlers["lookup"]({"key": "a"})
@@ -406,7 +406,7 @@ class TestHandler:
 
     @pytest.mark.enable_redact
     @pytest.mark.asyncio
-    async def test_a_secret_in_a_result_over_http_is_masked(self, registered_secret):
+    async def test_a_secret_in_a_result_over_http_is_masked(self, registered_secret) -> None:
         tools = AirflowTools(_build_tool(ToolResult(f"key={registered_secret}")))
 
         async with tools.serve() as config:
@@ -415,7 +415,7 @@ class TestHandler:
         assert _extract_text(result) == "key=***"
 
     @pytest.mark.asyncio
-    async def test_a_result_over_the_ceiling_is_cut_to_fit_with_a_notice(self):
+    async def test_a_result_over_the_ceiling_is_cut_to_fit_with_a_notice(self) -> None:
         tools = AirflowTools(_build_tool(ToolResult("x" * (_MAX_INLINE_RESULT_CHARS + 1))))
 
         result = await tools._handlers["lookup"]({"key": "a"})
@@ -426,7 +426,7 @@ class TestHandler:
         assert f"this result had {_MAX_INLINE_RESULT_CHARS + 1} characters" in text
 
     @pytest.mark.asyncio
-    async def test_a_result_at_the_ceiling_is_returned_as_is(self):
+    async def test_a_result_at_the_ceiling_is_returned_as_is(self) -> None:
         tools = AirflowTools(_build_tool(ToolResult("x" * _MAX_INLINE_RESULT_CHARS)))
 
         result = await tools._handlers["lookup"]({"key": "a"})
@@ -436,7 +436,7 @@ class TestHandler:
 
 class TestRun:
     @pytest.mark.asyncio
-    async def test_run_returns_the_turn_result(self, ok_tools):
+    async def test_run_returns_the_turn_result(self, ok_tools) -> None:
         stream = _stream_notifications(
             [
                 _build_item_completed(_build_agent_message("thinking", MessagePhase.commentary)),
@@ -459,7 +459,7 @@ class TestRun:
         assert (result.started_at, result.completed_at, result.duration_ms) == (10, 12, 2000)
 
     @pytest.mark.asyncio
-    async def test_the_final_response_falls_back_to_the_last_message_without_a_phase(self, ok_tools):
+    async def test_the_final_response_falls_back_to_the_last_message_without_a_phase(self, ok_tools) -> None:
         stream = _stream_notifications(
             [
                 _build_item_completed(_build_agent_message("first", None)),
@@ -473,20 +473,20 @@ class TestRun:
         assert result.final_response == "last"
 
     @pytest.mark.asyncio
-    async def test_a_turn_that_made_no_final_response_has_none(self, ok_tools):
+    async def test_a_turn_that_made_no_final_response_has_none(self, ok_tools) -> None:
         result = await ok_tools.run(_build_turn(_stream_notifications([_build_turn_completed()])))
 
         assert result.final_response is None
 
     @pytest.mark.asyncio
-    async def test_a_failed_turn_raises_with_the_codex_error(self, ok_tools):
+    async def test_a_failed_turn_raises_with_the_codex_error(self, ok_tools) -> None:
         stream = _stream_notifications([_build_turn_completed(TurnStatus.failed, "usage limit reached")])
 
         with pytest.raises(RuntimeError, match="status failed: usage limit reached"):
             await ok_tools.run(_build_turn(stream))
 
     @pytest.mark.asyncio
-    async def test_a_failed_turn_bounds_the_error_message(self, ok_tools):
+    async def test_a_failed_turn_bounds_the_error_message(self, ok_tools) -> None:
         stream = _stream_notifications([_build_turn_completed(TurnStatus.failed, "e" * 600)])
 
         with pytest.raises(RuntimeError) as raised:
@@ -495,21 +495,21 @@ class TestRun:
         assert str(raised.value).endswith("e" * 500 + "...(+100 chars)")
 
     @pytest.mark.asyncio
-    async def test_a_turn_interrupted_from_outside_raises(self, ok_tools):
+    async def test_a_turn_interrupted_from_outside_raises(self, ok_tools) -> None:
         stream = _stream_notifications([_build_turn_completed(TurnStatus.interrupted)])
 
         with pytest.raises(RuntimeError, match="status interrupted"):
             await ok_tools.run(_build_turn(stream))
 
     @pytest.mark.asyncio
-    async def test_a_stream_without_turn_completed_raises(self, ok_tools):
+    async def test_a_stream_without_turn_completed_raises(self, ok_tools) -> None:
         stream = _stream_notifications([_build_item_completed(_build_agent_message("42"))])
 
         with pytest.raises(RuntimeError, match="without a turn/completed notification"):
             await ok_tools.run(_build_turn(stream))
 
     @pytest.mark.asyncio
-    async def test_a_tool_failure_interrupts_the_turn_and_raises(self):
+    async def test_a_tool_failure_interrupts_the_turn_and_raises(self) -> None:
         ran: list[dict[str, Any]] = []
         tools = AirflowTools(_build_tool(PermissionError("role cannot read orders"), ran))
         turn = _build_turn(
@@ -524,7 +524,7 @@ class TestRun:
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.log", autospec=True)
-    async def test_a_failing_interrupt_does_not_hide_the_tools_failure(self, mock_log, denied_tools):
+    async def test_a_failing_interrupt_does_not_hide_the_tools_failure(self, mock_log, denied_tools) -> None:
         turn = _build_turn(_stream_codex_turn(denied_tools._handlers, [("lookup", {"key": "a"})]))
         turn.interrupt.side_effect = OSError("app-server is gone")
 
@@ -671,7 +671,7 @@ class TestRun:
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.log", autospec=True)
-    async def test_a_failing_stream_close_after_a_completed_turn_propagates(self, mock_log, ok_tools):
+    async def test_a_failing_stream_close_after_a_completed_turn_propagates(self, mock_log, ok_tools) -> None:
         stream = _FailingCloseStream(_stream_notifications([_build_turn_completed()]))
 
         with pytest.raises(OSError, match="close failed"):
@@ -707,7 +707,7 @@ class TestRun:
         turn.interrupt.assert_not_awaited()
 
     @pytest.mark.asyncio
-    async def test_a_tool_failure_takes_priority_over_a_failed_turn(self, denied_tools):
+    async def test_a_tool_failure_takes_priority_over_a_failed_turn(self, denied_tools) -> None:
         turn = _build_turn(
             _stream_codex_turn(
                 denied_tools._handlers,
@@ -735,7 +735,7 @@ class TestRun:
         assert len(ran) == 1
 
     @pytest.mark.asyncio
-    async def test_a_tool_that_keeps_failing_fails_the_run_once_its_retries_are_spent(self):
+    async def test_a_tool_that_keeps_failing_fails_the_run_once_its_retries_are_spent(self) -> None:
         step = _scripted(ModelRetry("no such key"), ModelRetry("no such key"), max_retries=1)
         tools = AirflowTools(step)
 
@@ -743,7 +743,7 @@ class TestRun:
             await tools.run(_build_turn(_stream_codex_turn(tools._handlers, [("step", {}), ("step", {})])))
 
     @pytest.mark.asyncio
-    async def test_each_run_of_a_reused_instance_starts_with_a_fresh_retry_budget(self):
+    async def test_each_run_of_a_reused_instance_starts_with_a_fresh_retry_budget(self) -> None:
         step = _scripted(ModelRetry("no such key"), ModelRetry("no such key"), max_retries=1)
         tools = AirflowTools(step)
 
@@ -765,7 +765,7 @@ class TestRun:
         assert result.status == TurnStatus.completed
 
     @pytest.mark.asyncio
-    async def test_the_stream_is_closed_when_the_run_ends(self, ok_tools):
+    async def test_the_stream_is_closed_when_the_run_ends(self, ok_tools) -> None:
         closed: list[bool] = []
         await ok_tools.run(
             _build_turn(_stream_codex_turn(ok_tools._handlers, [("lookup", {"key": "a"})], closed=closed))
@@ -774,7 +774,7 @@ class TestRun:
         assert closed == [True]
 
     @pytest.mark.asyncio
-    async def test_the_stream_is_closed_when_the_run_raises(self, denied_tools):
+    async def test_the_stream_is_closed_when_the_run_raises(self, denied_tools) -> None:
         closed: list[bool] = []
         turn = _build_turn(
             _stream_codex_turn(denied_tools._handlers, [("lookup", {"key": "a"})], closed=closed)
@@ -786,7 +786,7 @@ class TestRun:
         assert closed == [True]
 
     @pytest.mark.asyncio
-    async def test_a_call_after_a_successful_run_has_ended_does_not_run(self):
+    async def test_a_call_after_a_successful_run_has_ended_does_not_run(self) -> None:
         ran: list[dict[str, Any]] = []
         tools = AirflowTools(_build_tool(ToolResult("ok"), ran))
         await tools.run(_build_turn(_stream_codex_turn(tools._handlers, [("lookup", {"key": "a"})])))
@@ -799,7 +799,7 @@ class TestRun:
         assert len(ran) == 1
 
     @pytest.mark.asyncio
-    async def test_a_call_after_a_failed_run_has_ended_does_not_run(self):
+    async def test_a_call_after_a_failed_run_has_ended_does_not_run(self) -> None:
         ran: list[dict[str, Any]] = []
         tools = AirflowTools(_build_tool(PermissionError("role cannot read orders"), ran))
         with pytest.raises(ToolCallError):
@@ -812,7 +812,7 @@ class TestRun:
         assert len(ran) == 1
 
     @pytest.mark.asyncio
-    async def test_a_new_run_is_not_blocked_by_the_previous_ended_run(self):
+    async def test_a_new_run_is_not_blocked_by_the_previous_ended_run(self) -> None:
         ran: list[dict[str, Any]] = []
         tools = AirflowTools(_build_tool(ToolResult("ok"), ran))
         await tools.run(_build_turn(_stream_codex_turn(tools._handlers, [("lookup", {"key": "a"})])))
@@ -873,26 +873,26 @@ class TestBearerTokenMiddleware:
         return sent, forwarded
 
     @pytest.mark.asyncio
-    async def test_lifespan_passes_through_without_a_token(self):
+    async def test_lifespan_passes_through_without_a_token(self) -> None:
         sent, forwarded = await self._call("lifespan", [])
 
         assert forwarded == ["lifespan"]
 
     @pytest.mark.asyncio
-    async def test_a_websocket_without_the_token_is_closed_and_not_forwarded(self):
+    async def test_a_websocket_without_the_token_is_closed_and_not_forwarded(self) -> None:
         sent, forwarded = await self._call("websocket", [])
 
         assert forwarded == []
         assert sent == [{"type": "websocket.close", "code": 1008}]
 
     @pytest.mark.asyncio
-    async def test_an_unknown_scope_type_without_the_token_is_not_forwarded(self):
+    async def test_an_unknown_scope_type_without_the_token_is_not_forwarded(self) -> None:
         sent, forwarded = await self._call("something-new", [])
 
         assert forwarded == []
 
     @pytest.mark.asyncio
-    async def test_a_websocket_with_the_token_is_forwarded(self):
+    async def test_a_websocket_with_the_token_is_forwarded(self) -> None:
         sent, forwarded = await self._call("websocket", [(b"authorization", b"Bearer secret-token")])
 
         assert forwarded == ["websocket"]
@@ -900,7 +900,7 @@ class TestBearerTokenMiddleware:
 
 class TestRealMcpServer:
     @pytest.mark.asyncio
-    async def test_a_tool_result_marked_as_an_error_reaches_the_model_as_isError(self):
+    async def test_a_tool_result_marked_as_an_error_reaches_the_model_as_isError(self) -> None:
         tools = AirflowTools(_build_tool(ToolResult("Unknown column 'nme'", is_error=True)))
 
         async with tools.serve() as config:
@@ -910,7 +910,7 @@ class TestRealMcpServer:
         assert _extract_text(result) == "Unknown column 'nme'"
 
     @pytest.mark.asyncio
-    async def test_a_successful_tool_result_is_not_marked_isError(self):
+    async def test_a_successful_tool_result_is_not_marked_isError(self) -> None:
         tools = AirflowTools(_build_tool(ToolResult("found")))
 
         async with tools.serve() as config:
@@ -920,7 +920,7 @@ class TestRealMcpServer:
         assert _extract_text(result) == "found"
 
     @pytest.mark.asyncio
-    async def test_an_unknown_tool_is_an_error_result(self):
+    async def test_an_unknown_tool_is_an_error_result(self) -> None:
         tools = AirflowTools(_build_tool(ToolResult("found")))
 
         async with tools.serve() as config:
@@ -929,7 +929,7 @@ class TestRealMcpServer:
         assert result.is_error is True
 
     @pytest.mark.asyncio
-    async def test_a_request_without_the_token_is_refused(self):
+    async def test_a_request_without_the_token_is_refused(self) -> None:
         ran: list[dict[str, Any]] = []
         tools = AirflowTools(_build_tool(ToolResult("found"), ran))
 
@@ -941,7 +941,7 @@ class TestRealMcpServer:
         assert ran == []
 
     @pytest.mark.asyncio
-    async def test_a_request_with_a_wrong_token_is_refused(self):
+    async def test_a_request_with_a_wrong_token_is_refused(self) -> None:
         ran: list[dict[str, Any]] = []
         tools = AirflowTools(_build_tool(ToolResult("found"), ran))
 
@@ -953,7 +953,7 @@ class TestRealMcpServer:
         assert ran == []
 
     @pytest.mark.asyncio
-    async def test_each_serve_block_gets_its_own_token(self):
+    async def test_each_serve_block_gets_its_own_token(self) -> None:
         tools = AirflowTools(_build_tool(ToolResult("found")))
 
         async with tools.serve() as first:
@@ -965,7 +965,7 @@ class TestRealMcpServer:
         assert first_url.startswith("http://127.0.0.1:")
 
     @pytest.mark.asyncio
-    async def test_leaving_the_block_stops_the_server_and_deletes_the_temporary_directory(self):
+    async def test_leaving_the_block_stops_the_server_and_deletes_the_temporary_directory(self) -> None:
         tools = AirflowTools(_build_tool(ToolResult("found")))
 
         async with tools.serve() as config:
@@ -978,7 +978,7 @@ class TestRealMcpServer:
                 await http.post(_get_server_url(config), json={})
 
     @pytest.mark.asyncio
-    async def test_an_exception_in_the_block_still_cleans_up_and_allows_serving_again(self):
+    async def test_an_exception_in_the_block_still_cleans_up_and_allows_serving_again(self) -> None:
         tools = AirflowTools(_build_tool(ToolResult("found")))
 
         temporaries: list[Path] = []
@@ -996,7 +996,7 @@ class TestRealMcpServer:
             pass
 
     @pytest.mark.asyncio
-    async def test_serving_twice_at_once_is_rejected(self):
+    async def test_serving_twice_at_once_is_rejected(self) -> None:
         tools = AirflowTools(_build_tool(ToolResult("found")))
 
         async with tools.serve():
@@ -1004,7 +1004,7 @@ class TestRealMcpServer:
                 await _serve_and_leave(tools)
 
     @pytest.mark.asyncio
-    async def test_two_concurrent_serve_blocks_are_not_both_admitted(self):
+    async def test_two_concurrent_serve_blocks_are_not_both_admitted(self) -> None:
         tools = AirflowTools(_build_tool(ToolResult("found")))
 
         outcomes = await asyncio.gather(
@@ -1038,7 +1038,7 @@ class TestRealMcpServer:
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.uvicorn.Config", autospec=True, side_effect=uvicorn.Config)
-    async def test_serving_does_not_let_uvicorn_reconfigure_logging(self, config_class):
+    async def test_serving_does_not_let_uvicorn_reconfigure_logging(self, config_class) -> None:
         tools = AirflowTools(_build_tool(ToolResult("found")))
 
         async with tools.serve():
@@ -1048,7 +1048,7 @@ class TestRealMcpServer:
         assert config_class.call_args.kwargs["log_config"] is None
 
     @pytest.mark.asyncio
-    async def test_serving_leaves_the_workers_signal_handlers_alone(self):
+    async def test_serving_leaves_the_workers_signal_handlers_alone(self) -> None:
         tools = AirflowTools(_build_tool(ToolResult("found")))
         before = {sig: signal.getsignal(sig) for sig in (signal.SIGINT, signal.SIGTERM)}
 
@@ -1075,7 +1075,7 @@ class TestOptions:
         }
 
     @pytest.mark.asyncio
-    async def test_a_value_the_caller_passes_wins_over_the_default(self, ok_tools):
+    async def test_a_value_the_caller_passes_wins_over_the_default(self, ok_tools) -> None:
         async with ok_tools.serve():
             options = ok_tools.build_thread_options(
                 approval_mode=ApprovalMode.auto_review, sandbox=Sandbox.workspace_write, ephemeral=False
@@ -1085,7 +1085,7 @@ class TestOptions:
         assert options["sandbox"] == Sandbox.workspace_write
         assert options["ephemeral"] is False
 
-    def test_building_options_outside_the_serve_block_raises(self, ok_tools):
+    def test_building_options_outside_the_serve_block_raises(self, ok_tools) -> None:
         with pytest.raises(RuntimeError, match="inside the serve\\(\\) block"):
             ok_tools.build_thread_options()
 
@@ -1098,7 +1098,7 @@ class TestOptions:
             pytest.param({"mcp_servers.airflow.url": "x"}, id="dotted-leaf"),
         ],
     )
-    async def test_a_colliding_server_name_raises(self, ok_tools, config):
+    async def test_a_colliding_server_name_raises(self, ok_tools, config) -> None:
         async with ok_tools.serve():
             with pytest.raises(ValueError, match="already has an MCP server named 'airflow'"):
                 ok_tools.build_thread_options(config=config)
@@ -1112,7 +1112,7 @@ class TestOptions:
             pytest.param({"mcp_servers": {"airflow_other": {"url": "x"}}}, id="nested-longer-name"),
         ],
     )
-    async def test_a_server_whose_name_only_starts_like_ours_does_not_collide(self, ok_tools, config):
+    async def test_a_server_whose_name_only_starts_like_ours_does_not_collide(self, ok_tools, config) -> None:
         async with ok_tools.serve():
             options = ok_tools.build_thread_options(config=config)
 
@@ -1165,7 +1165,7 @@ class TestOptions:
         assert list(options["config"]) == list(expected)
 
     @pytest.mark.asyncio
-    async def test_building_options_does_not_modify_the_callers_config(self, ok_tools):
+    async def test_building_options_does_not_modify_the_callers_config(self, ok_tools) -> None:
         config = {"mcp_servers": {"s": {"url": "u", "env": {"A": "1"}}}, "model_verbosity": "low"}
         before = copy.deepcopy(config)
         async with ok_tools.serve():
@@ -1186,7 +1186,7 @@ class TestOptions:
             pytest.param(["mcp_servers"], "config must be a dict", id="config-list"),
         ],
     )
-    async def test_an_mcp_servers_value_that_is_not_a_mapping_raises(self, ok_tools, config, match):
+    async def test_an_mcp_servers_value_that_is_not_a_mapping_raises(self, ok_tools, config, match) -> None:
         async with ok_tools.serve():
             with pytest.raises(ValueError, match=match):
                 ok_tools.build_thread_options(config=config)
@@ -1208,14 +1208,14 @@ class TestOptions:
             ),
         ],
     )
-    async def test_a_nested_and_a_dotted_spelling_of_one_setting_raise(self, ok_tools, config):
+    async def test_a_nested_and_a_dotted_spelling_of_one_setting_raise(self, ok_tools, config) -> None:
         async with ok_tools.serve():
             with pytest.raises(ValueError, match="Write each setting once"):
                 ok_tools.build_thread_options(config=config)
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("name", ["my server", 'quo"te', "", "my.server", '"a"', 1])
-    async def test_a_server_name_that_cannot_be_a_dotted_key_raises(self, ok_tools, name):
+    async def test_a_server_name_that_cannot_be_a_dotted_key_raises(self, ok_tools, name) -> None:
         async with ok_tools.serve():
             with pytest.raises(ValueError, match="letters, digits, '_', '-', ':', '@' and '/'"):
                 ok_tools.build_thread_options(config={"mcp_servers": {name: {"url": "u"}}})
@@ -1229,18 +1229,18 @@ class TestOptions:
             pytest.param({1: "x"}, id="non-string-field"),
         ],
     )
-    async def test_a_field_key_that_cannot_be_a_dotted_key_raises(self, ok_tools, server):
+    async def test_a_field_key_that_cannot_be_a_dotted_key_raises(self, ok_tools, server) -> None:
         async with ok_tools.serve():
             with pytest.raises(ValueError, match="letters, digits"):
                 ok_tools.build_thread_options(config={"mcp_servers": {"github": server}})
 
     @pytest.mark.parametrize("server_name", ["has space", "dotted.name", 'quo"te', ""])
-    def test_a_server_name_that_is_not_a_bare_config_key_raises(self, server_name):
+    def test_a_server_name_that_is_not_a_bare_config_key_raises(self, server_name) -> None:
         with pytest.raises(ValueError, match="letters, digits"):
             AirflowTools(_build_tool(ToolResult("ok")), server_name=server_name)
 
     @pytest.mark.asyncio
-    async def test_the_child_environment_points_codex_at_the_temporary_directories(self, ok_tools):
+    async def test_the_child_environment_points_codex_at_the_temporary_directories(self, ok_tools) -> None:
         async with ok_tools.serve() as config:
             env = config.env
             codex_home, home, cwd = Path(env["CODEX_HOME"]), Path(env["HOME"]), Path(config.cwd)
@@ -1251,7 +1251,7 @@ class TestOptions:
             assert set(env) == {"CODEX_HOME", "CODEX_SQLITE_HOME", "HOME", "AIRFLOW_CODEX_MCP_TOKEN"}
 
     @pytest.mark.asyncio
-    async def test_the_token_goes_through_the_environment_and_not_argv(self, ok_tools):
+    async def test_the_token_goes_through_the_environment_and_not_argv(self, ok_tools) -> None:
         async with ok_tools.serve() as config:
             token = config.env["AIRFLOW_CODEX_MCP_TOKEN"]
             overrides = _parse_overrides(config)
@@ -1260,7 +1260,7 @@ class TestOptions:
         assert overrides["mcp_servers.airflow.bearer_token_env_var"] == '"AIRFLOW_CODEX_MCP_TOKEN"'
 
     @pytest.mark.asyncio
-    async def test_the_config_overrides_apply_each_safe_default(self, ok_tools):
+    async def test_the_config_overrides_apply_each_safe_default(self, ok_tools) -> None:
         async with ok_tools.serve() as config:
             overrides = _parse_overrides(config)
             url = _get_server_url(config)
@@ -1270,7 +1270,7 @@ class TestOptions:
         assert overrides["mcp_servers.airflow.supports_parallel_tool_calls"] == "false"
 
     @pytest.mark.asyncio
-    async def test_the_tool_timeout_is_set_and_can_be_changed(self):
+    async def test_the_tool_timeout_is_set_and_can_be_changed(self) -> None:
         default = AirflowTools(_build_tool(ToolResult("ok")))
         custom = AirflowTools(_build_tool(ToolResult("ok")), tool_timeout=30)
 
@@ -1279,7 +1279,7 @@ class TestOptions:
             assert _parse_overrides(custom_config)["mcp_servers.airflow.tool_timeout_sec"] == "30"
 
     @pytest.mark.asyncio
-    async def test_a_custom_server_name_is_used_in_every_key(self):
+    async def test_a_custom_server_name_is_used_in_every_key(self) -> None:
         tools = AirflowTools(_build_tool(ToolResult("ok")), server_name="warehouse-tools")
 
         async with tools.serve() as config:
@@ -1289,7 +1289,7 @@ class TestOptions:
         assert all(key.startswith("mcp_servers.warehouse-tools.") for key in keys)
 
     @pytest.mark.asyncio
-    async def test_the_schema_byte_budget_covers_the_largest_tool_schema(self):
+    async def test_the_schema_byte_budget_covers_the_largest_tool_schema(self) -> None:
         small = AirflowTools(_build_tool(ToolResult("ok")))
         large_schema = {
             "type": "object",
@@ -1436,7 +1436,7 @@ class TestRealAppServer:
         return dirs
 
     @pytest.mark.asyncio
-    async def test_every_safe_default_is_read_back_from_codex(self, ok_tools):
+    async def test_every_safe_default_is_read_back_from_codex(self, ok_tools) -> None:
         async with ok_tools.serve() as config:
             echoed, _ = await asyncio.to_thread(_query_app_server, config)
 
@@ -1445,7 +1445,7 @@ class TestRealAppServer:
         assert {key: _read_path(settings, key) for key in expected} == expected
 
     @pytest.mark.asyncio
-    async def test_supports_parallel_tool_calls_is_a_key_codex_knows(self, ok_tools):
+    async def test_supports_parallel_tool_calls_is_a_key_codex_knows(self, ok_tools) -> None:
         async with ok_tools.serve() as config:
             parallel = dataclasses.replace(
                 config,
@@ -1509,7 +1509,7 @@ class TestRealAppServer:
         assert "project" not in [layer["name"]["type"] for layer in echoed["layers"]]
 
     @pytest.mark.asyncio
-    async def test_codex_state_stays_in_the_temporary_directory(self, worker_environment, ok_tools):
+    async def test_codex_state_stays_in_the_temporary_directory(self, worker_environment, ok_tools) -> None:
         async with ok_tools.serve() as config:
             await asyncio.to_thread(_query_app_server, config)
             written_to_temporary = _list_dir(config.env["CODEX_HOME"])
@@ -1530,7 +1530,7 @@ class TestRealAppServer:
         assert _list_dir(worker_environment["worker_sqlite"])
 
     @pytest.mark.asyncio
-    async def test_codex_lists_the_airflow_tools_over_the_authenticated_connection(self):
+    async def test_codex_lists_the_airflow_tools_over_the_authenticated_connection(self) -> None:
         ts = SQLToolset("pg_default")
         tools = AirflowTools(ts)
 
@@ -1543,7 +1543,7 @@ class TestRealAppServer:
         assert set(server.tools) == {t.name for t in ts.airflow_tools()}
 
     @pytest.mark.asyncio
-    async def test_codex_cannot_list_the_tools_with_a_wrong_token(self, ok_tools):
+    async def test_codex_cannot_list_the_tools_with_a_wrong_token(self, ok_tools) -> None:
         async with ok_tools.serve() as config:
             wrong = dataclasses.replace(config, env={**config.env, "AIRFLOW_CODEX_MCP_TOKEN": "wrong"})
             _, status = await asyncio.to_thread(_query_app_server, wrong)
@@ -1553,7 +1553,7 @@ class TestRealAppServer:
         assert "401" in (server.tools_error or "")
 
     @pytest.mark.asyncio
-    async def test_a_thread_starts_with_the_defaults_when_the_server_is_reachable(self, ok_tools):
+    async def test_a_thread_starts_with_the_defaults_when_the_server_is_reachable(self, ok_tools) -> None:
         async with ok_tools.serve() as config:
             response = await _start_thread(config, **ok_tools.build_thread_options())
 
@@ -1563,7 +1563,7 @@ class TestRealAppServer:
         assert _resolve_path(str(response.cwd.root)) == _resolve_path(config.cwd)
 
     @pytest.mark.asyncio
-    async def test_a_thread_does_not_start_when_the_required_server_is_unreachable(self, ok_tools):
+    async def test_a_thread_does_not_start_when_the_required_server_is_unreachable(self, ok_tools) -> None:
         async with ok_tools.serve() as config:
             url = _get_server_url(config)
             port = url.split(":")[2].split("/")[0]
@@ -1591,7 +1591,7 @@ class TestRealAppServer:
                     await codex.thread_start(**options)
 
     @pytest.mark.asyncio
-    async def test_an_unreachable_server_is_reported_in_the_status_and_not_raised(self, ok_tools):
+    async def test_an_unreachable_server_is_reported_in_the_status_and_not_raised(self, ok_tools) -> None:
         async with ok_tools.serve() as config:
             port = _get_server_url(config).split(":")[2].split("/")[0]
             wrong_port = dataclasses.replace(

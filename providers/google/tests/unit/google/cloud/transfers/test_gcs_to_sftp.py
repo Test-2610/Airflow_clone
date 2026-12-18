@@ -340,7 +340,7 @@ class TestGoogleCloudStorageToSFTPOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_sftp.GCSHook")
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_sftp.SFTPHook")
-    def test_execute_more_than_one_wildcard_exception(self, sftp_hook_mock, gcs_hook_mock):
+    def test_execute_more_than_one_wildcard_exception(self, sftp_hook_mock, gcs_hook_mock) -> None:
         operator = GCSToSFTPOperator(
             task_id=TASK_ID,
             source_bucket=TEST_BUCKET,
@@ -441,7 +441,7 @@ class TestGoogleCloudStorageToSFTPOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_sftp.GCSHook")
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_sftp.SFTPHook")
-    def test_create_intermediate_dirs_true(self, sftp_hook_mock, gcp_hook_mock):
+    def test_create_intermediate_dirs_true(self, sftp_hook_mock, gcp_hook_mock) -> None:
         task = GCSToSFTPOperator(
             task_id=TASK_ID,
             source_bucket=TEST_BUCKET,
@@ -465,7 +465,7 @@ class TestGoogleCloudStorageToSFTPOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_sftp.GCSHook")
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_sftp.SFTPHook")
-    def test_create_intermediate_dirs_false(self, sftp_hook_mock, gcp_hook_mock):
+    def test_create_intermediate_dirs_false(self, sftp_hook_mock, gcp_hook_mock) -> None:
         task = GCSToSFTPOperator(
             task_id=TASK_ID,
             source_bucket=TEST_BUCKET,
@@ -564,7 +564,7 @@ class TestGoogleCloudStorageToSFTPOperator:
             pytest.param("/etc/passwd", id="absolute-path"),
         ],
     )
-    def test_resolve_destination_path_rejects_escape(self, source_object):
+    def test_resolve_destination_path_rejects_escape(self, source_object) -> None:
         # ``_resolve_destination_path`` is the GCSToSFTPOperator method that
         # joins a GCS object name with the configured ``destination_path``.
         # When the joined path canonicalises outside the destination — either
@@ -583,7 +583,7 @@ class TestGoogleCloudStorageToSFTPOperator:
         with pytest.raises(ValueError, match="escapes configured destination_path"):
             task._resolve_destination_path(source_object)
 
-    def test_resolve_destination_path_allows_benign_nested(self):
+    def test_resolve_destination_path_allows_benign_nested(self) -> None:
         # The new validation is post-join normalisation; benign nested paths
         # under the destination must still resolve cleanly.
         task = GCSToSFTPOperator(

@@ -57,16 +57,16 @@ def get_in_tree_model_operator_names() -> set[str]:
 
 
 class TestModelPanelPlugin:
-    def test_plugin_name(self):
+    def test_plugin_name(self) -> None:
         assert ModelPanelPlugin.name == "ai_model_panel"
 
-    def test_fastapi_apps_registered(self):
+    def test_fastapi_apps_registered(self) -> None:
         assert len(ModelPanelPlugin.fastapi_apps) == 1
         assert ModelPanelPlugin.fastapi_apps[0]["name"] == "ai-model-panel"
         assert "url_prefix" in ModelPanelPlugin.fastapi_apps[0]
 
     @requires_3_4
-    def test_react_apps_registered(self):
+    def test_react_apps_registered(self) -> None:
         assert len(ModelPanelPlugin.react_apps) == 1
         app = ModelPanelPlugin.react_apps[0]
         assert app["name"] == "AI Model"
@@ -77,18 +77,18 @@ class TestModelPanelPlugin:
     @pytest.mark.skipif(
         AIRFLOW_V_3_4_PLUS, reason="exercises the pre-3.4 gate that withholds react_apps entirely"
     )
-    def test_react_apps_withheld_before_3_4(self):
+    def test_react_apps_withheld_before_3_4(self) -> None:
         assert ModelPanelPlugin.react_apps == []
 
     @requires_3_4
-    def test_applies_to_scopes_to_operators_that_publish_model_name(self):
+    def test_applies_to_scopes_to_operators_that_publish_model_name(self) -> None:
         """Built from the in-tree subclasses, so a new LLMOperator subclass or a rename can't silently
         desync the tab's scoping from the operators that publish the model name."""
         app = ModelPanelPlugin.react_apps[0]
         assert set(app["applies_to"]["operator_name"]) == get_in_tree_model_operator_names()
 
     @requires_3_4
-    def test_react_app_survives_core_applies_to_validation(self):
+    def test_react_app_survives_core_applies_to_validation(self) -> None:
         """Core withholds a React App whose applies_to path names no TaskInstanceResponse field."""
         plugin = ModelPanelPlugin()
         # Core rewrites each view's applies_to in place, so validate a copy, not the class-level list.

@@ -73,7 +73,7 @@ class TestGithubSensor:
         new_callable=mock_open,
         read_data="FAKE_PRIVATE_KEY_CONTENT",
     )
-    def test_github_tag_created(self, mock_file, github_mock, conn_id):
+    def test_github_tag_created(self, mock_file, github_mock, conn_id) -> None:
         class MockTag:
             pass
 

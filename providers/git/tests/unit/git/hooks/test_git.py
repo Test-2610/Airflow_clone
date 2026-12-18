@@ -295,7 +295,7 @@ class TestGitHook:
             (CONN_ONLY_PATH, {}, "path/to/repo", False),
         ],
     )
-    def test_correct_repo_urls(self, conn_id, hook_kwargs, expected_repo_url, warns_on_default):
+    def test_correct_repo_urls(self, conn_id, hook_kwargs, expected_repo_url, warns_on_default) -> None:
         warning_context = (
             pytest.warns(AirflowProviderDeprecationWarning, match="accept-new")
             if warns_on_default
@@ -305,7 +305,7 @@ class TestGitHook:
             hook = GitHook(git_conn_id=conn_id, **hook_kwargs)
         assert hook.repo_url == expected_repo_url
 
-    def test_repo_url_is_expanded_during_init(self, create_connection_without_db):
+    def test_repo_url_is_expanded_during_init(self, create_connection_without_db) -> None:
         create_connection_without_db(
             Connection(
                 conn_id="git_tilde_repo",
@@ -317,7 +317,7 @@ class TestGitHook:
         hook = GitHook(git_conn_id="git_tilde_repo")
         assert hook.repo_url == os.path.expanduser("~/repo.git")
 
-    def test_env_var_with_configure_hook_env(self, create_connection_without_db):
+    def test_env_var_with_configure_hook_env(self, create_connection_without_db) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning, match="accept-new"):
             default_hook = GitHook(git_conn_id=CONN_DEFAULT)
         with default_hook.configure_hook_env():
@@ -339,7 +339,7 @@ class TestGitHook:
                 "GIT_SSH_COMMAND": "ssh -i /files/pkey.pem -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
             }
 
-    def test_given_both_private_key_and_key_file(self, create_connection_without_db):
+    def test_given_both_private_key_and_key_file(self, create_connection_without_db) -> None:
         create_connection_without_db(
             Connection(
                 conn_id=CONN_BOTH_PATH_INLINE,
@@ -357,7 +357,7 @@ class TestGitHook:
         ):
             GitHook(git_conn_id=CONN_BOTH_PATH_INLINE)
 
-    def test_key_file_git_hook_has_env_with_configure_hook_env(self):
+    def test_key_file_git_hook_has_env_with_configure_hook_env(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning, match="accept-new"):
             hook = GitHook(git_conn_id=CONN_DEFAULT)
 
@@ -367,7 +367,7 @@ class TestGitHook:
                 "GIT_SSH_COMMAND": "ssh -i /files/pkey.pem -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
             }
 
-    def test_private_key_lazy_env_var(self):
+    def test_private_key_lazy_env_var(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning, match="accept-new"):
             hook = GitHook(git_conn_id=CONN_ONLY_INLINE_KEY)
         assert hook.env == {}
@@ -377,7 +377,7 @@ class TestGitHook:
             "GIT_SSH_COMMAND": "ssh -i dummy_inline_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
         }
 
-    def test_configure_hook_env(self):
+    def test_configure_hook_env(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning, match="accept-new"):
             hook = GitHook(git_conn_id=CONN_ONLY_INLINE_KEY)
         assert hasattr(hook, "private_key")
@@ -391,7 +391,7 @@ class TestGitHook:
 
         assert not os.path.exists(temp_key_path)
 
-    def test_ssh_port(self, create_connection_without_db):
+    def test_ssh_port(self, create_connection_without_db) -> None:
         create_connection_without_db(
             Connection(
                 conn_id="git_with_port",
@@ -406,7 +406,7 @@ class TestGitHook:
             cmd = hook.env["GIT_SSH_COMMAND"]
             assert "-p 2222" in cmd
 
-    def test_proxy_command(self, create_connection_without_db):
+    def test_proxy_command(self, create_connection_without_db) -> None:
         create_connection_without_db(
             Connection(
                 conn_id="git_with_proxy",
@@ -424,7 +424,7 @@ class TestGitHook:
             cmd = hook.env["GIT_SSH_COMMAND"]
             assert "ProxyCommand='ssh -W %h:%p bastion.example.com'" in cmd
 
-    def test_known_hosts_file(self, create_connection_without_db):
+    def test_known_hosts_file(self, create_connection_without_db) -> None:
         create_connection_without_db(
             Connection(
                 conn_id="git_known_hosts",
@@ -444,7 +444,7 @@ class TestGitHook:
             assert "-o UserKnownHostsFile=/etc/ssh/known_hosts" in cmd
             assert "/dev/null" not in cmd
 
-    def test_ssh_config_file(self, create_connection_without_db):
+    def test_ssh_config_file(self, create_connection_without_db) -> None:
         create_connection_without_db(
             Connection(
                 conn_id="git_ssh_config",
@@ -462,7 +462,7 @@ class TestGitHook:
             cmd = hook.env["GIT_SSH_COMMAND"]
             assert "-F /home/user/.ssh/config" in cmd
 
-    def test_no_key_with_ssh_options_sets_env(self, create_connection_without_db):
+    def test_no_key_with_ssh_options_sets_env(self, create_connection_without_db) -> None:
         """SSH options without a key still produce GIT_SSH_COMMAND."""
         create_connection_without_db(
             Connection(
@@ -497,7 +497,7 @@ class TestGitHook:
             assert "-o StrictHostKeyChecking=no" in cmd
             assert "-o UserKnownHostsFile=/dev/null" in cmd
 
-    def test_default_strict_host_key_checking_is_accept_new(self):
+    def test_default_strict_host_key_checking_is_accept_new(self) -> None:
         """Relying on the default verifies host keys (accept-new) and warns about the change."""
         with pytest.warns(AirflowProviderDeprecationWarning, match="accept-new"):
             hook = GitHook(git_conn_id=CONN_DEFAULT)
@@ -507,7 +507,7 @@ class TestGitHook:
             assert "-o StrictHostKeyChecking=accept-new" in cmd
             assert "/dev/null" not in cmd
 
-    def test_explicit_strict_host_key_checking_does_not_warn(self, create_connection_without_db):
+    def test_explicit_strict_host_key_checking_does_not_warn(self, create_connection_without_db) -> None:
         """Setting strict_host_key_checking explicitly suppresses the deprecation warning."""
         create_connection_without_db(
             Connection(
@@ -522,7 +522,7 @@ class TestGitHook:
             hook = GitHook(git_conn_id="git_strict_explicit")
         assert hook.strict_host_key_checking == "accept-new"
 
-    def test_passphrase_sets_askpass_env(self, create_connection_without_db):
+    def test_passphrase_sets_askpass_env(self, create_connection_without_db) -> None:
         create_connection_without_db(
             Connection(
                 conn_id="git_passphrase",
@@ -542,7 +542,7 @@ class TestGitHook:
             askpass_path = hook.env["SSH_ASKPASS"]
             assert os.path.exists(askpass_path)
 
-    def test_passphrase_askpass_cleaned_up(self, create_connection_without_db):
+    def test_passphrase_askpass_cleaned_up(self, create_connection_without_db) -> None:
         create_connection_without_db(
             Connection(
                 conn_id="git_passphrase_cleanup",
@@ -634,7 +634,7 @@ class TestGitHook:
         assert hook.user_name == "explicit_user"
         assert hook.auth_token == "explicit_token"
 
-    def test_token_credential_env_and_cleanup(self, create_connection_without_db):
+    def test_token_credential_env_and_cleanup(self, create_connection_without_db) -> None:
         token = "tok$with'quote"
         create_connection_without_db(
             Connection(
@@ -668,7 +668,7 @@ class TestGitHook:
 
         assert not os.path.exists(helper_path)
 
-    def test_token_credential_uses_connection_login(self, create_connection_without_db):
+    def test_token_credential_uses_connection_login(self, create_connection_without_db) -> None:
         username = "token_user"
         create_connection_without_db(
             Connection(
@@ -712,7 +712,7 @@ class TestGitHook:
             assert hook.env["AIRFLOW_GIT_TOKEN"] == ACCESS_TOKEN
             assert hook.env["GIT_TERMINAL_PROMPT"] == "0"
 
-    def test_credential_helper_answers_only_the_repository_host(self, create_connection_without_db):
+    def test_credential_helper_answers_only_the_repository_host(self, create_connection_without_db) -> None:
         """A submodule url that impersonates the repo host in its username gets nothing.
 
         git matches the configured credential scope against the url it parsed, so
@@ -765,7 +765,7 @@ class TestGitHook:
 
         assert received == [f"token_user:{ACCESS_TOKEN}"]
 
-    def test_token_credential_env_skipped_for_ssh_transport(self, create_connection_without_db):
+    def test_token_credential_env_skipped_for_ssh_transport(self, create_connection_without_db) -> None:
         create_connection_without_db(
             Connection(
                 conn_id="git_ssh_with_password",
@@ -781,7 +781,7 @@ class TestGitHook:
             assert "GIT_CONFIG_COUNT" not in hook.env
             assert "AIRFLOW_GIT_TOKEN" not in hook.env
 
-    def test_passphrase_askpass_script_is_executable(self, create_connection_without_db):
+    def test_passphrase_askpass_script_is_executable(self, create_connection_without_db) -> None:
         """ssh must be able to exec the helper: it has to be closed before it runs (ETXTBSY on Linux)."""
         create_connection_without_db(
             Connection(
@@ -802,20 +802,20 @@ class TestGitHook:
 
     # --- GitHub App auth tests ---
 
-    def test_only_app_id_without_installation_id_raises(self):
+    def test_only_app_id_without_installation_id_raises(self) -> None:
         with pytest.raises(
             ValueError, match="Both 'github_app_id' and 'github_installation_id' must be provided"
         ):
             GitHook(git_conn_id=CONN_APP_ONLY_APP_ID)
 
-    def test_only_installation_id_without_app_id_raises(self):
+    def test_only_installation_id_without_app_id_raises(self) -> None:
         with pytest.raises(
             ValueError,
             match="Both 'github_app_id' and 'github_installation_id' must be provided",
         ):
             GitHook(git_conn_id=CONN_APP_ONLY_INSTALLATION_ID)
 
-    def test_app_id_and_installation_id_without_key_does_not_raise_on_init(self):
+    def test_app_id_and_installation_id_without_key_does_not_raise_on_init(self) -> None:
         hook = GitHook(git_conn_id=CONN_APP_NO_KEY)
 
         assert hook.github_app_id == "12345"
@@ -829,7 +829,7 @@ class TestGitHook:
             pytest.param(CONN_HTTPS, False, id="token"),
         ],
     )
-    def test_uses_github_app_auth(self, conn_id, expected):
+    def test_uses_github_app_auth(self, conn_id, expected) -> None:
         assert GitHook(git_conn_id=conn_id).uses_github_app_auth is expected
 
     def test_app_auth_with_key_file_reads_file(self, create_connection_without_db, tmp_path, monkeypatch):
@@ -859,7 +859,7 @@ class TestGitHook:
 
         assert hook.private_key == "file_pem_key_content"
 
-    def test_app_auth_with_missing_key_file_raises(self, create_connection_without_db):
+    def test_app_auth_with_missing_key_file_raises(self, create_connection_without_db) -> None:
         create_connection_without_db(
             Connection(
                 conn_id="git_app_missing_key_file",
@@ -904,7 +904,7 @@ class TestGitHook:
             assert hook.auth_token == "ghs_test_token"
             assert hook.user_name == "x-access-token"
 
-    def test_app_auth_success_stores_app_id_and_installation_id(self):
+    def test_app_auth_success_stores_app_id_and_installation_id(self) -> None:
         """App ID and installation ID are stored at __init__ time."""
         with pytest.warns(AirflowProviderDeprecationWarning, match="accept-new"):
             hook = GitHook(git_conn_id=CONN_APP_INLINE_KEY)
@@ -944,7 +944,7 @@ class TestGitHook:
         assert hook.github_app_id == app_id
         assert hook.github_installation_id == installation_id
 
-    def test_github_app_token_is_scoped_to_the_repository_host(self, monkeypatch):
+    def test_github_app_token_is_scoped_to_the_repository_host(self, monkeypatch) -> None:
         """The installation token goes through the same host-scoped helper as a connection token."""
         from datetime import datetime, timedelta
 
@@ -1012,7 +1012,7 @@ class TestGitHook:
             assert mock_get_token_call_count[0] == 2
             assert hook.auth_token == "token_2"
 
-    def test_github_app_integration_call_shape(self, monkeypatch):
+    def test_github_app_integration_call_shape(self, monkeypatch) -> None:
         """Verify GithubIntegration is called with correct arguments."""
         from datetime import datetime, timedelta
         from unittest import mock

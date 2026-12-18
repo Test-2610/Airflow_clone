@@ -97,16 +97,16 @@ class _BackportedOperator(BackportedResumableJobMixin, _Base):
         return status == "SUCCEEDED"
 
 
-def test_resumable_job_mixin_and_resume_decision_are_exported():
+def test_resumable_job_mixin_and_resume_decision_are_exported() -> None:
     assert {"ResumableJobMixin", "ResumeDecision"} <= set(sdk.__all__)
 
 
-def test_sdk_hands_out_the_class_built_here():
+def test_sdk_hands_out_the_class_built_here() -> None:
     assert sdk.ResumableJobMixin is _resumable_job_mixin.ResumableJobMixin
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="ResumableJobMixin arrived in Airflow 3.3")
-def test_sdk_class_gets_resume_decision_from_airflow_3_3():
+def test_sdk_class_gets_resume_decision_from_airflow_3_3() -> None:
     from airflow.sdk import ResumableJobMixin
 
     assert issubclass(sdk.ResumableJobMixin, ResumableJobMixin)
@@ -115,18 +115,18 @@ def test_sdk_class_gets_resume_decision_from_airflow_3_3():
 
 
 @pytest.mark.skipif(AIRFLOW_V_3_3_PLUS, reason="The SDK has ResumableJobMixin from Airflow 3.3")
-def test_stand_in_is_used_below_airflow_3_3():
+def test_stand_in_is_used_below_airflow_3_3() -> None:
     assert sdk.ResumableJobMixin is StandInResumableJobMixin
 
 
 class TestBuildResumableJobMixin:
-    def test_without_sdk_mixin_returns_stand_in(self):
+    def test_without_sdk_mixin_returns_stand_in(self) -> None:
         assert build_resumable_job_mixin(None) is StandInResumableJobMixin
 
-    def test_sdk_mixin_with_resume_decision_is_returned_as_is(self):
+    def test_sdk_mixin_with_resume_decision_is_returned_as_is(self) -> None:
         assert build_resumable_job_mixin(_SdkMixinWithResumeDecision) is _SdkMixinWithResumeDecision
 
-    def test_sdk_mixin_without_resume_decision_gets_it_added(self):
+    def test_sdk_mixin_without_resume_decision_gets_it_added(self) -> None:
         assert issubclass(BackportedResumableJobMixin, _SdkMixinWithoutResumeDecision)
         assert hasattr(BackportedResumableJobMixin, "get_resume_decision")
         assert hasattr(BackportedResumableJobMixin, "persist_job_id")
@@ -181,13 +181,13 @@ class TestRealSdkMixin:
             pytest.param("FAILED", ResumeDecision("submit", "job-1"), id="failed"),
         ],
     )
-    def test_get_resume_decision(self, status, expected):
+    def test_get_resume_decision(self, status, expected) -> None:
         operator = _RealOperator(task_id="t", status=status)
         context = {"task_state_store": _FakeTaskStateStore({"job_id": "job-1"})}
 
         assert operator.get_resume_decision(context) == expected
 
-    def test_persist_job_id_round_trip(self):
+    def test_persist_job_id_round_trip(self) -> None:
         operator = _RealOperator(task_id="t")
         store = _FakeTaskStateStore()
         context = {"task_state_store": store}
@@ -207,7 +207,7 @@ class TestBackportedGetResumeDecision:
             pytest.param("FAILED", ResumeDecision("submit", "job-1"), id="failed"),
         ],
     )
-    def test_stored_job_decision_follows_its_status(self, status, expected):
+    def test_stored_job_decision_follows_its_status(self, status, expected) -> None:
         operator = _BackportedOperator(status=status)
         context = {"task_state_store": _FakeTaskStateStore({"job_id": "job-1"})}
 
@@ -224,7 +224,7 @@ class TestBackportedGetResumeDecision:
             pytest.param(True, {"task_state_store": _FakeTaskStateStore()}, id="nothing_stored"),
         ],
     )
-    def test_submits_without_checking_status(self, durable, context):
+    def test_submits_without_checking_status(self, durable, context) -> None:
         operator = _BackportedOperator(durable=durable)
 
         assert operator.get_resume_decision(context) == ResumeDecision("submit")
@@ -232,7 +232,7 @@ class TestBackportedGetResumeDecision:
 
 
 class TestBackportedPersistJobId:
-    def test_stores_external_id(self):
+    def test_stores_external_id(self) -> None:
         store = _FakeTaskStateStore()
 
         _BackportedOperator().persist_job_id({"task_state_store": store}, "job-2")
@@ -243,20 +243,20 @@ class TestBackportedPersistJobId:
         ("durable", "external_id"),
         [pytest.param(False, "job-2", id="not_durable"), pytest.param(True, None, id="no_external_id")],
     )
-    def test_skips_store(self, durable, external_id):
+    def test_skips_store(self, durable, external_id) -> None:
         store = _FakeTaskStateStore()
 
         _BackportedOperator(durable=durable).persist_job_id({"task_state_store": store}, external_id)
 
         assert store.values == {}
 
-    def test_without_task_state_store_does_nothing(self):
+    def test_without_task_state_store_does_nothing(self) -> None:
         _BackportedOperator().persist_job_id({}, "job-2")
 
 
 class TestStandIn:
     @pytest.mark.parametrize("durable_kwargs", [{}, {"durable": None}], ids=["omitted", "none"])
-    def test_durable_left_at_default_does_not_warn(self, durable_kwargs):
+    def test_durable_left_at_default_does_not_warn(self, durable_kwargs) -> None:
         with warnings.catch_warnings():
             warnings.simplefilter("error")
             operator = _JobOperator(task_id="t", **durable_kwargs)
@@ -265,14 +265,14 @@ class TestStandIn:
         assert operator.base_kwargs == {"task_id": "t"}
 
     @pytest.mark.parametrize("durable", [True, False])
-    def test_explicit_durable_warns_and_is_disabled(self, durable):
+    def test_explicit_durable_warns_and_is_disabled(self, durable) -> None:
         with pytest.warns(UserWarning, match="`durable` has no effect on Airflow versions below 3.3"):
             operator = _JobOperator(task_id="t", durable=durable)
 
         assert operator.durable is False
         assert operator.base_kwargs == {"task_id": "t"}
 
-    def test_execute_resumable_submits_polls_and_returns_result(self):
+    def test_execute_resumable_submits_polls_and_returns_result(self) -> None:
         operator = _JobOperator(task_id="t")
         context = {}
 
@@ -283,7 +283,7 @@ class TestStandIn:
             call.get_job_result("job-1", context),
         ]
 
-    def test_never_resumes_or_persists(self):
+    def test_never_resumes_or_persists(self) -> None:
         operator = _JobOperator(task_id="t")
         store = _FakeTaskStateStore({"job_id": "job-1"})
 

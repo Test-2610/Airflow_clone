@@ -88,7 +88,7 @@ class TestGenerateDagYamlCommand:
             importlib.reload(cli_parser)
             cls.parser = cli_parser.get_parser()
 
-    def test_generate_dag_yaml(self, tmp_path):
+    def test_generate_dag_yaml(self, tmp_path) -> None:
         path = tmp_path / "miscellaneous_test_dag_run_after_loop_2020-11-03T00_00_00_plus_00_00.yml"
         kubernetes_command.generate_pod_yaml(
             self.parser.parse_args(
@@ -147,7 +147,7 @@ class TestCleanUpPodsCommand:
             importlib.reload(cli_parser)
             cls.parser = cli_parser.get_parser()
 
-    def test_delete_pod(self):
+    def test_delete_pod(self) -> None:
         kube_client = MagicMock()
         kubernetes_command._delete_pod("dummy", "awesome-namespace", kube_client)
         kube_client.delete_namespaced_pod.assert_called_with(
@@ -179,7 +179,7 @@ class TestCleanUpPodsCommand:
     @mock.patch("airflow.providers.cncf.kubernetes.cli.kubernetes_command._delete_pod")
     @mock.patch("kubernetes.client.CoreV1Api.list_namespaced_pod")
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.config.load_incluster_config")
-    def test_cleanup_succeeded_pods(self, load_incluster_config, list_namespaced_pod, delete_pod):
+    def test_cleanup_succeeded_pods(self, load_incluster_config, list_namespaced_pod, delete_pod) -> None:
         pod1 = MagicMock()
         pod1.metadata.name = "dummy"
         pod1.metadata.creation_timestamp = parse("2021-12-20T08:01:07Z")
@@ -251,7 +251,7 @@ class TestCleanUpPodsCommand:
     @mock.patch("airflow.providers.cncf.kubernetes.cli.kubernetes_command._delete_pod")
     @mock.patch("kubernetes.client.CoreV1Api.list_namespaced_pod")
     @mock.patch("kubernetes.config.load_incluster_config")
-    def test_cleanup_evicted_pods(self, load_incluster_config, list_namespaced_pod, delete_pod):
+    def test_cleanup_evicted_pods(self, load_incluster_config, list_namespaced_pod, delete_pod) -> None:
         pod1 = MagicMock()
         pod1.metadata.name = "dummy4"
         pod1.metadata.creation_timestamp = parse("2021-12-20T08:01:07Z")
@@ -274,7 +274,7 @@ class TestCleanUpPodsCommand:
     @mock.patch("airflow.providers.cncf.kubernetes.cli.kubernetes_command._delete_pod")
     @mock.patch("kubernetes.client.CoreV1Api.list_namespaced_pod")
     @mock.patch("kubernetes.config.load_incluster_config")
-    def test_cleanup_pending_pods(self, load_incluster_config, list_namespaced_pod, delete_pod):
+    def test_cleanup_pending_pods(self, load_incluster_config, list_namespaced_pod, delete_pod) -> None:
         pod1 = MagicMock()
         pod1.metadata.name = "dummy5"
         pod1.metadata.creation_timestamp = parse("2021-12-20T08:01:07Z")
@@ -515,7 +515,7 @@ class TestCleanUpPodsCommand:
         autospec=True,
         side_effect=AssertionError("connected"),
     )
-    def test_cleanup_pods_team_requires_airflow_3_2(self, get_kube_client):
+    def test_cleanup_pods_team_requires_airflow_3_2(self, get_kube_client) -> None:
         with pytest.raises(SystemExit, match=r"--team requires Airflow 3\.2\+"):
             kubernetes_command.cleanup_pods(
                 self.parser.parse_args(["kubernetes", "cleanup-pods", "--team", "team_a"])
@@ -618,15 +618,15 @@ class TestGetPodCompletionTime:
             ),
         )
 
-    def test_single_main_container(self):
+    def test_single_main_container(self) -> None:
         pod = self._pod(container_statuses=[make_terminated_status(self.T1)])
         assert kubernetes_command._get_pod_completion_time(pod) == self.T1
 
-    def test_single_init_container_no_main(self):
+    def test_single_init_container_no_main(self) -> None:
         pod = self._pod(container_statuses=[], init_container_statuses=[make_terminated_status(self.T1)])
         assert kubernetes_command._get_pod_completion_time(pod) == self.T1
 
-    def test_main_and_init_returns_max(self):
+    def test_main_and_init_returns_max(self) -> None:
         pod = self._pod(
             container_statuses=[make_terminated_status(self.T1)],
             init_container_statuses=[make_terminated_status(self.T2)],
@@ -646,13 +646,13 @@ class TestGetPodCompletionTime:
             pytest.param(make_terminated_status(finished_at=None), id="terminated-without-finished-at"),
         ],
     )
-    def test_falls_back_to_conditions(self, container_status):
+    def test_falls_back_to_conditions(self, container_status) -> None:
         pod = self._pod(
             container_statuses=[container_status],
             conditions=[k8s.V1PodCondition(type="Ready", status="False", last_transition_time=self.T1)],
         )
         assert kubernetes_command._get_pod_completion_time(pod) == self.T1
 
-    def test_no_containers_no_conditions_falls_back_to_creation_timestamp(self):
+    def test_no_containers_no_conditions_falls_back_to_creation_timestamp(self) -> None:
         pod = self._pod(container_statuses=[], init_container_statuses=[], conditions=[])
         assert kubernetes_command._get_pod_completion_time(pod) == self.CREATED_AT

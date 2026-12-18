@@ -62,7 +62,7 @@ class TestEndpointServiceWithDefaultProjectIdHook:
             ("eu", "aiplatform.eu.rep.googleapis.com:443"),
         ],
     )
-    def test_get_api_endpoint(self, region: str, expected: str):
+    def test_get_api_endpoint(self, region: str, expected: str) -> None:
         self.hook.is_default_universe = mock.create_autospec(
             EndpointServiceHook.is_default_universe, return_value=True
         )

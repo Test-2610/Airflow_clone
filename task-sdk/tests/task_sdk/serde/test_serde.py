@@ -224,7 +224,7 @@ SelfRefNode.model_rebuild()
 
 @pytest.mark.usefixtures("recalculate_patterns")
 class TestSerDe:
-    def test_ser_primitives(self):
+    def test_ser_primitives(self) -> None:
         i = 10
         e = serialize(i)
         assert i == e
@@ -246,7 +246,7 @@ class TestSerDe:
         e = serialize(i)
         assert i == e
 
-    def test_ser_collections(self):
+    def test_ser_collections(self) -> None:
         i = [1, 2]
         e = deserialize(serialize(i))
         assert i == e
@@ -263,7 +263,7 @@ class TestSerDe:
         e = deserialize(serialize(i))
         assert i == e
 
-    def test_der_collections_compat(self):
+    def test_der_collections_compat(self) -> None:
         i = [1, 2]
         e = deserialize(i)
         assert i == e
@@ -276,7 +276,7 @@ class TestSerDe:
         e = deserialize(i)
         assert i == e
 
-    def test_ser_plain_dict(self):
+    def test_ser_plain_dict(self) -> None:
         i = {"a": 1, "b": 2}
         e = serialize(i)
         assert i == e
@@ -289,7 +289,7 @@ class TestSerDe:
         with pytest.raises(AttributeError, match="^reserved"):
             serialize(i)
 
-    def test_ser_namedtuple(self):
+    def test_ser_namedtuple(self) -> None:
         CustomTuple = namedtuple("CustomTuple", ["id", "value"])
         data = CustomTuple(id=1, value="something")
 
@@ -297,17 +297,17 @@ class TestSerDe:
         e = (1, "something")
         assert i == e
 
-    def test_no_serializer(self):
+    def test_no_serializer(self) -> None:
         i = Exception
         with pytest.raises(TypeError, match="^Cannot serialize"):
             serialize(i)
 
-    def test_ser_registered(self):
+    def test_ser_registered(self) -> None:
         i = datetime.datetime(2000, 10, 1)
         e = serialize(i)
         assert e[DATA]
 
-    def test_serder_custom(self):
+    def test_serder_custom(self) -> None:
         i = Z(1)
         e = serialize(i)
         assert Z.__version__ == e[VERSION]
@@ -317,7 +317,7 @@ class TestSerDe:
         d = deserialize(e)
         assert i.x == getattr(d, "x", None)
 
-    def test_serder_attr(self):
+    def test_serder_attr(self) -> None:
         i = Y(10)
         e = serialize(i)
         assert Y.__version__ == e[VERSION]
@@ -327,7 +327,7 @@ class TestSerDe:
         d = deserialize(e)
         assert i.x == getattr(d, "x", None)
 
-    def test_serder_dataclass(self):
+    def test_serder_dataclass(self) -> None:
         i = W(12)
         e = serialize(i)
         assert W.__version__ == e[VERSION]
@@ -346,7 +346,7 @@ class TestSerDe:
             ),
         ],
     )
-    def test_serder_xcom_iterable_round_trip(self, instance):
+    def test_serder_xcom_iterable_round_trip(self, instance) -> None:
         """XComIterable round-trips through serde without explicit registration."""
         obj = instance()
         serialized = serialize(obj)
@@ -362,7 +362,7 @@ class TestSerDe:
         assert restored.map_index == obj.map_index
         assert restored.length == obj.length
 
-    def test_kubernetes_pod_with_legacy_values(self):
+    def test_kubernetes_pod_with_legacy_values(self) -> None:
         encoded = {
             CLASSNAME: qualname(k8s.V1Pod),
             VERSION: 1,
@@ -371,7 +371,7 @@ class TestSerDe:
 
         assert deserialize(encoded) == k8s.V1Pod(metadata=k8s.V1ObjectMeta(name="foo", labels={"a": "1"}))
 
-    def test_kubernetes_resource_requirements(self):
+    def test_kubernetes_resource_requirements(self) -> None:
         expected = k8s.V1ResourceRequirements(requests={"cpu": "1"})
 
         encoded = serialize(expected)
@@ -385,7 +385,7 @@ class TestSerDe:
         }
     )
     @pytest.mark.usefixtures("recalculate_patterns")
-    def test_allow_list_for_imports(self):
+    def test_allow_list_for_imports(self) -> None:
         i = Z(10)
         e = serialize(i)
         with pytest.raises(ImportError) as ex:
@@ -399,7 +399,7 @@ class TestSerDe:
         }
     )
     @pytest.mark.usefixtures("recalculate_patterns")
-    def test_allow_list_for_deserialize_pydantic_model(self):
+    def test_allow_list_for_deserialize_pydantic_model(self) -> None:
         # for Pydantic model to be deserialized, it must be in `allowed_deserialization_classes`
         i = U(x=7, v=V(w=W(x=42), s=["hello", "world"], t=(1, 2, 3), c=99), u=("extra", 123))
         e = serialize(i)
@@ -414,7 +414,7 @@ class TestSerDe:
         }
     )
     @pytest.mark.usefixtures("recalculate_patterns")
-    def test_allow_list_match(self):
+    def test_allow_list_match(self) -> None:
         assert _match("unit.airflow.deep")
         assert _match("unit.wrongpath") is False
 
@@ -424,7 +424,7 @@ class TestSerDe:
         }
     )
     @pytest.mark.usefixtures("recalculate_patterns")
-    def test_allow_list_match_class(self):
+    def test_allow_list_match_class(self) -> None:
         """
         Test the match function when passing a full classname as
         allowed_deserialization_classes
@@ -439,7 +439,7 @@ class TestSerDe:
         }
     )
     @pytest.mark.usefixtures("recalculate_patterns")
-    def test_allow_list_match_regexp(self):
+    def test_allow_list_match_regexp(self) -> None:
         """
         Test the match function when passing a path as
         allowed_deserialization_classes_regexp with no glob pattern defined
@@ -454,7 +454,7 @@ class TestSerDe:
         }
     )
     @pytest.mark.usefixtures("recalculate_patterns")
-    def test_allow_list_match_class_regexp(self):
+    def test_allow_list_match_class_regexp(self) -> None:
         """
         Test the match function when passing a full classname as
         allowed_deserialization_classes_regexp with no glob pattern defined
@@ -469,7 +469,7 @@ class TestSerDe:
         }
     )
     @pytest.mark.usefixtures("recalculate_patterns")
-    def test_allow_list_regexp_does_not_prefix_match(self):
+    def test_allow_list_regexp_does_not_prefix_match(self) -> None:
         """
         A pattern without an explicit end anchor must not admit classes that share
         the pattern as a prefix. ``re.match`` would let ``unit.airflow.Variable_Malicious``
@@ -486,7 +486,7 @@ class TestSerDe:
         }
     )
     @pytest.mark.usefixtures("recalculate_patterns")
-    def test_allow_class_round_trips_pydantic_subclass(self):
+    def test_allow_class_round_trips_pydantic_subclass(self) -> None:
         """``allow_class`` lets a Pydantic subclass round-trip without editing the allow-list config."""
         instance = U(x=7, v=V(w=W(x=42), s=["a", "b"], t=(1, 2), c=99), u=("z", 0))
         snapshot = set(_extra_allowed)
@@ -514,14 +514,14 @@ class TestSerDe:
         with pytest.raises(ValueError, match="defined inside a function"):
             allow_class(_make())
 
-    def test_allow_class_rejects_class_with_mismatched_module_attr(self):
+    def test_allow_class_rejects_class_with_mismatched_module_attr(self) -> None:
         """A class whose qualname does not import back to itself must be rejected."""
         Mismatched = create_model("DifferentName", x=(int, ...))
 
         with pytest.raises(ValueError, match="cannot be re-imported|does not resolve"):
             allow_class(Mismatched)
 
-    def test_iter_pydantic_models_shapes(self):
+    def test_iter_pydantic_models_shapes(self) -> None:
         """iter_pydantic_models finds models in bare, optional/union, and container annotations."""
 
         class M1(BaseModel):
@@ -540,17 +540,17 @@ class TestSerDe:
         assert set(iter_pydantic_models(str)) == set()
         assert set(iter_pydantic_models(list[int])) == set()
 
-    def test_iter_pydantic_models_recurses_into_fields(self):
+    def test_iter_pydantic_models_recurses_into_fields(self) -> None:
         """Models nested inside a model's fields are yielded, not just the top-level type."""
         assert set(iter_pydantic_models(NestedRoot)) == {NestedRoot, NestedMid, NestedLeaf}
         # Holds when the declared type is a container of the root model.
         assert set(iter_pydantic_models(list[NestedRoot])) == {NestedRoot, NestedMid, NestedLeaf}
 
-    def test_iter_pydantic_models_terminates_on_self_reference(self):
+    def test_iter_pydantic_models_terminates_on_self_reference(self) -> None:
         """A self-referential model must not loop forever."""
         assert set(iter_pydantic_models(SelfRefNode)) == {SelfRefNode}
 
-    def test_incompatible_version(self):
+    def test_incompatible_version(self) -> None:
         classname = Y.__module__ + "." + Y.__qualname__
         data = dict(
             {
@@ -562,7 +562,7 @@ class TestSerDe:
             deserialize(data)
         assert str(ctx.value) == f"serialized version of {classname} is newer than module version (2 > 1)"
 
-    def test_raise_undeserializable(self):
+    def test_raise_undeserializable(self) -> None:
         data = dict(
             {
                 "__classname__": X.__module__ + "." + X.__qualname__,
@@ -577,7 +577,7 @@ class TestSerDe:
         )
         assert "authoring-and-scheduling/serializers.html" in str(exc_info.value)
 
-    def test_backwards_compat(self):
+    def test_backwards_compat(self) -> None:
         """
         Verify deserialization of old-style encoded Xcom values including nested ones
         """
@@ -600,7 +600,7 @@ class TestSerDe:
         assert asset.extra == {"hi": "bye"}
         assert asset.uri == uri
 
-    def test_backwards_compat_wrapped(self):
+    def test_backwards_compat_wrapped(self) -> None:
         """
         Verify deserialization of old-style wrapped XCom value
         """
@@ -618,14 +618,14 @@ class TestSerDe:
             ("frozenset", frozenset([1, 2, 3])),
         ],
     )
-    def test_backwards_compat_builtin_collections(self, old_type, expected):
+    def test_backwards_compat_builtin_collections(self, old_type, expected) -> None:
         """Verify deserialization of old-style builtin collections (tuple/set/frozenset)."""
         data = {"__type": old_type, "__var": [1, 2, 3]}
         result = deserialize(data)
         assert result == expected
         assert type(result) is type(expected)
 
-    def test_backwards_compat_builtin_collection_nested(self):
+    def test_backwards_compat_builtin_collection_nested(self) -> None:
         """Verify deserialization of old-style tuple nested inside a dict."""
         data = {
             "arg1": "hello",
@@ -634,7 +634,7 @@ class TestSerDe:
         result = deserialize(data)
         assert result == {"arg1": "hello", "arg2": (1, 2)}
 
-    def test_backwards_compat_timedelta(self):
+    def test_backwards_compat_timedelta(self) -> None:
         """Verify deserialization of old-style timedelta."""
         import datetime
 
@@ -642,13 +642,13 @@ class TestSerDe:
         result = deserialize(data)
         assert result == datetime.timedelta(seconds=3600)
 
-    def test_encode_asset(self):
+    def test_encode_asset(self) -> None:
         asset = Asset(uri="mytest://asset", name="test")
         obj = deserialize(serialize(asset))
         assert asset.uri == obj.uri
 
     @pytest.mark.parametrize(("name", "s"), SERIALIZER_TESTS)
-    def test_serializers_importable_and_str(self, name, s):
+    def test_serializers_importable_and_str(self, name, s) -> None:
         """Test if all distributed serializers are lazy loading and can be imported"""
         if not isinstance(s, str):
             raise TypeError(f"{s} is not of type str. This is required for lazy loading")
@@ -678,21 +678,21 @@ class TestSerDe:
             ),
         ],
     )
-    def test_serialized_data(self, obj, expected):
+    def test_serialized_data(self, obj, expected) -> None:
         assert expected == serialize(obj)
 
-    def test_deserialize_non_serialized_data(self):
+    def test_deserialize_non_serialized_data(self) -> None:
         i = Z(10)
         e = deserialize(i)
         assert i == e
 
-    def test_attr(self):
+    def test_attr(self) -> None:
         i = T(y=Y(10), u=(1, 2), x=10, w=W(11))
         e = serialize(i)
         s = deserialize(e)
         assert i == s
 
-    def test_error_when_serializing_callable_without_name(self):
+    def test_error_when_serializing_callable_without_name(self) -> None:
         i = C()
         with pytest.raises(
             TypeError,

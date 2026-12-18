@@ -75,7 +75,7 @@ class TestEmrAddStepsOperator:
             dag=DAG("test_dag_id", schedule=None, default_args=self.args),
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         op = EmrAddStepsOperator(
             task_id="test_task",
             job_flow_id="j-8989898989",
@@ -92,7 +92,7 @@ class TestEmrAddStepsOperator:
             pytest.param(None, None, id="both-none"),
         ],
     )
-    def test_validate_mutually_exclusive_args(self, job_flow_id, job_flow_name):
+    def test_validate_mutually_exclusive_args(self, job_flow_id, job_flow_name) -> None:
         error_message = r"Exactly one of job_flow_id or job_flow_name must be specified\."
         with pytest.raises(AirflowException, match=error_message):
             EmrAddStepsOperator(
@@ -102,7 +102,7 @@ class TestEmrAddStepsOperator:
             )
 
     @pytest.mark.db_test
-    def test_render_template(self, session, clean_dags_dagruns_and_dagbundles, testing_dag_bundle):
+    def test_render_template(self, session, clean_dags_dagruns_and_dagbundles, testing_dag_bundle) -> None:
         if AIRFLOW_V_3_0_PLUS:
             from airflow.models.dag_version import DagVersion
 
@@ -215,12 +215,12 @@ class TestEmrAddStepsOperator:
             JobFlowId="j-8989898989", Steps=file_steps
         )
 
-    def test_execute_returns_step_id(self, mocked_hook_client):
+    def test_execute_returns_step_id(self, mocked_hook_client) -> None:
         mocked_hook_client.add_job_flow_steps.return_value = ADD_STEPS_SUCCESS_RETURN
 
         assert self.operator.execute(MagicMock()) == ["s-2LH3R5GW3A53T"]
 
-    def test_init_with_cluster_name(self, mocked_hook_client):
+    def test_init_with_cluster_name(self, mocked_hook_client) -> None:
         mocked_hook_client.add_job_flow_steps.return_value = ADD_STEPS_SUCCESS_RETURN
         mock_context = MagicMock()
         expected_job_flow_id = "j-1231231234"
@@ -242,7 +242,7 @@ class TestEmrAddStepsOperator:
         mocked_ti = mock_context["ti"]
         mocked_ti.assert_has_calls(calls=[call.xcom_push(key="job_flow_id", value=expected_job_flow_id)])
 
-    def test_init_with_nonexistent_cluster_name(self):
+    def test_init_with_nonexistent_cluster_name(self) -> None:
         cluster_name = "test_cluster"
         operator = EmrAddStepsOperator(
             task_id="test_task",
@@ -259,7 +259,7 @@ class TestEmrAddStepsOperator:
             with pytest.raises(AirflowException, match=error_match):
                 operator.execute(MagicMock())
 
-    def test_wait_for_completion(self, mocked_hook_client):
+    def test_wait_for_completion(self, mocked_hook_client) -> None:
         job_flow_id = "j-8989898989"
         operator = EmrAddStepsOperator(
             task_id="test_task",
@@ -320,7 +320,7 @@ class TestEmrAddStepsOperator:
         hook_waits = mock_add_job_flow_steps.call_args.kwargs["wait_for_completion"]
         assert hook_waits is (wait_for_completion and not deferrable)
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         op = EmrAddStepsOperator(
             task_id="test_task",
             job_flow_id="j-8989898989",
@@ -333,7 +333,7 @@ class TestEmrAddStepsOperator:
         "airflow.providers.amazon.aws.operators.emr.inject_parent_job_information_into_spark_properties",
         autospec=True,
     )
-    def test_inject_openlineage_parent_job_information(self, mock_inject, mocked_hook_client):
+    def test_inject_openlineage_parent_job_information(self, mock_inject, mocked_hook_client) -> None:
         mock_inject.return_value = {
             "spark.openlineage.parentRunId": "parent-run-id",
             "spark.openlineage.parentJobName": "test_dag_id.test_task",

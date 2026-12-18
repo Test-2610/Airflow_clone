@@ -243,20 +243,20 @@ INVALID_SCENARIOS = {
 
 
 @pytest.mark.parametrize("events", VALID_SCENARIOS.values(), ids=VALID_SCENARIOS.keys())
-def test_valid_events_have_no_problems(events):
+def test_valid_events_have_no_problems(events) -> None:
     assert check_run_id_integrity({"dag.task.event.start": events}) == []
 
 
 @pytest.mark.parametrize(
     ("events", "expected_problem"), INVALID_SCENARIOS.values(), ids=INVALID_SCENARIOS.keys()
 )
-def test_invalid_events_are_reported(events, expected_problem):
+def test_invalid_events_are_reported(events, expected_problem) -> None:
     problems = check_run_id_integrity({"dag.task.event.start": events})
 
     assert any(expected_problem in problem for problem in problems), problems
 
 
-def test_events_of_one_attempt_are_joined_across_keys():
+def test_events_of_one_attempt_are_joined_across_keys() -> None:
     events_by_key = {
         "dag.task.event.start": [_event("a")],
         "dag.task.event.complete": [_event("a", "COMPLETE")],
@@ -269,7 +269,7 @@ def test_events_of_one_attempt_are_joined_across_keys():
     ("repeated_start_keys", "has_problems"),
     [((), True), (("dag.task.event.start",), False), (("other.event.start",), True)],
 )
-def test_repeated_starts_are_allowed_only_for_declared_keys(repeated_start_keys, has_problems):
+def test_repeated_starts_are_allowed_only_for_declared_keys(repeated_start_keys, has_problems) -> None:
     events_by_key = {
         "dag.task.event.start": [_event("a"), _event("a"), _event("a")],
         "dag.task.event.complete": [_event("a", "COMPLETE")],
@@ -280,7 +280,7 @@ def test_repeated_starts_are_allowed_only_for_declared_keys(repeated_start_keys,
     assert bool(problems) is has_problems
 
 
-def test_repeated_starts_are_never_allowed_for_a_dag_run():
+def test_repeated_starts_are_never_allowed_for_a_dag_run() -> None:
     events_by_key = {"dag.event.start": [_dag_event("a"), _dag_event("a")]}
 
     assert check_run_id_integrity(events_by_key, repeated_start_keys=("dag.event.start",))
@@ -312,7 +312,7 @@ def test_operator_derives_repeated_starts_from_event_count_assertions(event_coun
     OpenLineageTestOperator, "_check_key", autospec=True, side_effect=ValueError("template mismatch")
 )
 @mock.patch("system.openlineage.operator.check_run_id_integrity", autospec=True)
-def test_operator_skips_the_run_id_check_when_a_template_fails(check_integrity, _check_key, _sleep):
+def test_operator_skips_the_run_id_check_when_a_template_fails(check_integrity, _check_key, _sleep) -> None:
     operator = OpenLineageTestOperator(
         task_id="check_events", event_templates={"dag.task.event.start": {}}, clear_variables=False
     )
@@ -365,7 +365,7 @@ def test_operator_checks_the_run_ids_of_the_events_it_matched(
             operator.execute(context={})
 
 
-def test_operator_never_takes_its_retries_from_the_dag():
+def test_operator_never_takes_its_retries_from_the_dag() -> None:
     operator = OpenLineageTestOperator(
         task_id="check_events", event_templates={}, default_args={"retries": 3}
     )

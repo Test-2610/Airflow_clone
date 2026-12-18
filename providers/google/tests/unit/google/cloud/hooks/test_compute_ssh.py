@@ -43,7 +43,7 @@ IMPERSONATION_CHAIN = "SERVICE_ACCOUNT"
 
 
 class TestComputeEngineHookWithPassedProjectId:
-    def test_os_login_hook(self, mocker):
+    def test_os_login_hook(self, mocker) -> None:
         mock_os_login_hook = mocker.patch.object(OSLoginHook, "__init__", return_value=None, spec=OSLoginHook)
 
         # Default values
@@ -472,7 +472,7 @@ class TestComputeEngineHookWithPassedProjectId:
 
         assert mock_ssh_client.return_value.connect.call_count == 3
 
-    def test_read_configuration_from_connection(self):
+    def test_read_configuration_from_connection(self) -> None:
         conn = Connection(
             conn_type="gcpssh",
             login="conn-user",
@@ -504,7 +504,7 @@ class TestComputeEngineHookWithPassedProjectId:
         assert hook.expire_time == 4242
         assert isinstance(hook.expire_time, int)
 
-    def test_read_configuration_from_connection_empty_config(self):
+    def test_read_configuration_from_connection_empty_config(self) -> None:
         conn = Connection(
             conn_type="gcpssh",
             extra=json.dumps({}),
@@ -566,13 +566,13 @@ class TestComputeEngineHookWithPassedProjectId:
 class TestHostKeyPolicyResolution:
     """Tests for the ``host_key_policy`` constructor argument."""
 
-    def test_default_is_auto_add(self):
+    def test_default_is_auto_add(self) -> None:
         hook = ComputeEngineSSHHook()
 
         assert hook.host_key_policy == "auto_add"
         assert isinstance(hook._resolve_host_key_policy(), paramiko.AutoAddPolicy)
 
-    def test_string_aliases(self):
+    def test_string_aliases(self) -> None:
         assert isinstance(
             ComputeEngineSSHHook(host_key_policy="auto_add")._resolve_host_key_policy(),
             paramiko.AutoAddPolicy,
@@ -586,13 +586,13 @@ class TestHostKeyPolicyResolution:
             paramiko.WarningPolicy,
         )
 
-    def test_custom_policy_instance_is_returned_unchanged(self):
+    def test_custom_policy_instance_is_returned_unchanged(self) -> None:
         custom_policy = paramiko.RejectPolicy()
         hook = ComputeEngineSSHHook(host_key_policy=custom_policy)
 
         assert hook._resolve_host_key_policy() is custom_policy
 
-    def test_unknown_string_raises_value_error(self):
+    def test_unknown_string_raises_value_error(self) -> None:
         hook = ComputeEngineSSHHook(host_key_policy="strict")
 
         with pytest.raises(ValueError, match=r"Unknown host_key_policy 'strict'"):

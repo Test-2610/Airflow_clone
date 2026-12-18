@@ -29,14 +29,14 @@ def user():
 
 
 class TestKeycloakAuthManagerUser:
-    def test_get_id(self, user):
+    def test_get_id(self, user) -> None:
         assert user.get_id() == "user_id"
 
-    def test_get_name(self, user):
+    def test_get_name(self, user) -> None:
         assert user.get_name() == "name"
 
-    def test_get_access_token(self, user):
+    def test_get_access_token(self, user) -> None:
         assert user.access_token == "access_token"
 
-    def test_get_refresh_token(self, user):
+    def test_get_refresh_token(self, user) -> None:
         assert user.refresh_token == "refresh_token"

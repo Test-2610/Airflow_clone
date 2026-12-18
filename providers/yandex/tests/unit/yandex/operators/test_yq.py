@@ -54,7 +54,7 @@ class TestYQExecuteQueryOperator:
 
     @responses.activate()
     @patch(f"{BASEHOOK_PATCH_PATH}.get_connection")
-    def test_execute_query(self, mock_get_connection):
+    def test_execute_query(self, mock_get_connection) -> None:
         mock_get_connection.return_value = Connection(extra={"oauth": OAUTH_TOKEN})
         operator = YQExecuteQueryOperator(task_id="simple_sql", sql="select 987", folder_id="my_folder_id")
         mock_ti = MagicMock()

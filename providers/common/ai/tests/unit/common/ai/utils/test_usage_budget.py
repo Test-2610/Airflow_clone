@@ -42,7 +42,7 @@ requires_float_field = pytest.mark.skipif(
 
 
 class TestDumpLoadRunUsage:
-    def test_round_trips_all_fields_including_decimal_cost(self):
+    def test_round_trips_all_fields_including_decimal_cost(self) -> None:
         usage = RunUsage(
             requests=3,
             tool_calls=2,
@@ -62,11 +62,11 @@ class TestDumpLoadRunUsage:
         assert loaded == usage
         assert isinstance(loaded.cost, Decimal)
 
-    def test_none_cost_round_trips_as_none(self):
+    def test_none_cost_round_trips_as_none(self) -> None:
         loaded = load_run_usage(dump_run_usage(RunUsage(cost=None)), key=USAGE_BUDGET_KEY)
         assert loaded.cost is None
 
-    def test_unknown_keys_in_raw_are_ignored(self):
+    def test_unknown_keys_in_raw_are_ignored(self) -> None:
         """A record written by a newer version of this module still loads today."""
         raw = dump_run_usage(RunUsage(requests=1))
         raw["a_future_field"] = "some-value"
@@ -85,12 +85,12 @@ class TestDumpLoadRunUsage:
             pytest.param({"details": "not-a-dict"}, "not a dict", id="details-not-dict"),
         ],
     )
-    def test_malformed_shapes_raise_valueerror_naming_the_key(self, raw, match):
+    def test_malformed_shapes_raise_valueerror_naming_the_key(self, raw, match) -> None:
         with pytest.raises(ValueError, match=match) as exc_info:
             load_run_usage(raw, key=USAGE_BUDGET_KEY)
         assert USAGE_BUDGET_KEY in str(exc_info.value)
 
-    def test_usage_validated_by_pydantic_round_trips(self):
+    def test_usage_validated_by_pydantic_round_trips(self) -> None:
         """
         The tool-approval resume path rebuilds usage with ``TypeAdapter(RunUsage)``, which
         normalizes every field to its declared type, e.g. a float field's default ``0`` to
@@ -105,7 +105,7 @@ class TestDumpLoadRunUsage:
 
     @requires_float_field
     @pytest.mark.parametrize("value", [0.0, 1.5, 2], ids=["zero", "fraction", "int"])
-    def test_float_fields_load_as_float(self, value):
+    def test_float_fields_load_as_float(self, value) -> None:
         raw = dump_run_usage(RunUsage(requests=1))
         raw.update(dict.fromkeys(_FLOAT_FIELDS, value))
 
@@ -117,7 +117,7 @@ class TestDumpLoadRunUsage:
 
     @requires_float_field
     @pytest.mark.parametrize("value", ["1.5", True], ids=["string", "bool"])
-    def test_float_field_not_a_number_raises_valueerror_naming_the_key(self, value):
+    def test_float_field_not_a_number_raises_valueerror_naming_the_key(self, value) -> None:
         raw = {_FLOAT_FIELDS[0]: value}
 
         with pytest.raises(ValueError, match="not a number") as exc_info:
@@ -126,7 +126,7 @@ class TestDumpLoadRunUsage:
 
 
 class TestCopyRunUsage:
-    def test_copy_is_independent_of_the_original(self):
+    def test_copy_is_independent_of_the_original(self) -> None:
         """copy.copy shares the `details` dict, which `incr()` mutates in place -- a
         shallow copy would let a later increment of the original leak into the copy."""
         original = RunUsage(requests=1, details={"reasoning": 1})
@@ -139,22 +139,22 @@ class TestCopyRunUsage:
 
 
 class TestSubtractRunUsage:
-    def test_cost_none_on_both_sides_stays_none(self):
+    def test_cost_none_on_both_sides_stays_none(self) -> None:
         result = subtract_run_usage(RunUsage(cost=None), RunUsage(cost=None))
         assert result.cost is None
 
-    def test_cost_known_produces_numeric_delta(self):
+    def test_cost_known_produces_numeric_delta(self) -> None:
         result = subtract_run_usage(RunUsage(cost=Decimal("0.30")), RunUsage(cost=Decimal("0.10")))
         assert result.cost == Decimal("0.20")
 
-    def test_cost_unchanged_produces_zero_not_none(self):
+    def test_cost_unchanged_produces_zero_not_none(self) -> None:
         """Unlike RunUsage.__sub__, which returns None for an unchanged cost -- indistinguishable
         from "unknown" -- this must return a numeric 0 so a reported delta is never confused with
         "cost unavailable"."""
         result = subtract_run_usage(RunUsage(cost=Decimal("0.10")), RunUsage(cost=Decimal("0.10")))
         assert result.cost == 0
 
-    def test_fields_subtract_field_by_field(self):
+    def test_fields_subtract_field_by_field(self) -> None:
         total = RunUsage(requests=5, tool_calls=3, input_tokens=100, output_tokens=50)
         base = RunUsage(requests=2, tool_calls=1, input_tokens=40, output_tokens=10)
 
@@ -165,7 +165,7 @@ class TestSubtractRunUsage:
         assert result.input_tokens == 60
         assert result.output_tokens == 40
 
-    def test_details_subtract_per_key_including_keys_on_only_one_side(self):
+    def test_details_subtract_per_key_including_keys_on_only_one_side(self) -> None:
         total = RunUsage(details={"reasoning": 10, "only_total": 5})
         base = RunUsage(details={"reasoning": 4, "only_base": 2})
 
@@ -207,11 +207,11 @@ class RaisingTaskStateStore:
 
 @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="task state store needs Airflow >= 3.3")
 class TestTaskStateStoreUsageBudgetLoad:
-    def test_absent_key_returns_fresh_usage(self):
+    def test_absent_key_returns_fresh_usage(self) -> None:
         budget = TaskStateStoreUsageBudget(FakeTaskStateStore(), max_tries=1)
         assert budget.load() == RunUsage()
 
-    def test_same_max_tries_returns_loaded_usage(self):
+    def test_same_max_tries_returns_loaded_usage(self) -> None:
         """A retry never changes ``ti.max_tries`` (``handle_failure`` does not touch it),
         so a record written under the same ``max_tries`` is carried forward."""
         store = FakeTaskStateStore()
@@ -221,7 +221,7 @@ class TestTaskStateStoreUsageBudgetLoad:
 
         assert budget.load() == RunUsage(requests=3, cost=Decimal("0.30"))
 
-    def test_different_max_tries_starts_from_zero(self):
+    def test_different_max_tries_starts_from_zero(self) -> None:
         """``clear_task_instances`` bumps ``ti.max_tries`` on a clear
         (``airflow-core/src/airflow/models/taskinstance.py``); a stored record from
         before that clear must not carry its spend into the new cycle."""
@@ -232,14 +232,14 @@ class TestTaskStateStoreUsageBudgetLoad:
 
         assert budget.load() == RunUsage()
 
-    def test_raw_missing_usage_envelope_raises_valueerror(self):
+    def test_raw_missing_usage_envelope_raises_valueerror(self) -> None:
         store = FakeTaskStateStore()
         store.store[USAGE_BUDGET_KEY] = {"version": 1, "max_tries": 1}  # no "usage" key
 
         with pytest.raises(ValueError, match=USAGE_BUDGET_KEY):
             TaskStateStoreUsageBudget(store, max_tries=1).load()
 
-    def test_raw_not_a_dict_raises_valueerror(self):
+    def test_raw_not_a_dict_raises_valueerror(self) -> None:
         store = FakeTaskStateStore()
         store.store[USAGE_BUDGET_KEY] = "not-a-dict"
 
@@ -249,7 +249,7 @@ class TestTaskStateStoreUsageBudgetLoad:
 
 @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="task state store needs Airflow >= 3.3")
 class TestTaskStateStoreUsageBudgetSave:
-    def test_writes_envelope_with_version_and_max_tries_at_never_expire(self):
+    def test_writes_envelope_with_version_and_max_tries_at_never_expire(self) -> None:
         from airflow.sdk.execution_time.context import NEVER_EXPIRE
 
         store = FakeTaskStateStore()
@@ -262,7 +262,7 @@ class TestTaskStateStoreUsageBudgetSave:
         }
         assert store.retentions[USAGE_BUDGET_KEY] == NEVER_EXPIRE
 
-    def test_a_failed_write_is_swallowed_not_raised(self):
+    def test_a_failed_write_is_swallowed_not_raised(self) -> None:
         """Canary: removing the try/except around ``self._store.set`` in
         ``TaskStateStoreUsageBudget.save`` turns this red with ``RuntimeError``."""
         TaskStateStoreUsageBudget(RaisingTaskStateStore(), max_tries=1).save(RunUsage())
@@ -270,7 +270,7 @@ class TestTaskStateStoreUsageBudgetSave:
 
 @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="task state store needs Airflow >= 3.3")
 class TestTaskStateStoreUsageBudgetClear:
-    def test_deletes_the_key(self):
+    def test_deletes_the_key(self) -> None:
         store = FakeTaskStateStore()
         store.store[USAGE_BUDGET_KEY] = {"version": 1, "max_tries": 1, "usage": dump_run_usage(RunUsage())}
 
@@ -278,7 +278,7 @@ class TestTaskStateStoreUsageBudgetClear:
 
         assert USAGE_BUDGET_KEY not in store.store
 
-    def test_a_failed_delete_is_swallowed_not_raised(self):
+    def test_a_failed_delete_is_swallowed_not_raised(self) -> None:
         """Canary: removing the try/except around ``self._store.delete`` in
         ``TaskStateStoreUsageBudget.clear`` turns this red with ``RuntimeError``."""
         TaskStateStoreUsageBudget(RaisingTaskStateStore(), max_tries=1).clear()

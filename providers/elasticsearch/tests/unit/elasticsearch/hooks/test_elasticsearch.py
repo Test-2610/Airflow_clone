@@ -86,7 +86,7 @@ class TestElasticsearchSQLHookConn:
         self.db_hook.get_connection.return_value = self.connection
 
     @mock.patch("airflow.providers.elasticsearch.hooks.elasticsearch.connect")
-    def test_get_conn(self, mock_connect):
+    def test_get_conn(self, mock_connect) -> None:
         self.db_hook.test_conn_id = "non_default"
         self.db_hook.get_conn()
         mock_connect.assert_called_with(host="localhost", port=9200, scheme="http", user=None, password=None)
@@ -98,18 +98,18 @@ class TestElasticsearchSQLCursor:
         sql.query.side_effect = RESPONSES
         self.es = MagicMock(sql=sql, spec=Elasticsearch)
 
-    def test_execute(self):
+    def test_execute(self) -> None:
         cursor = ElasticsearchSQLCursor(es=self.es, options={})
 
         assert cursor.execute("SELECT * FROM hollywood.actors") == RESPONSE
 
-    def test_rowcount(self):
+    def test_rowcount(self) -> None:
         cursor = ElasticsearchSQLCursor(es=self.es, options={})
         cursor.execute("SELECT * FROM hollywood.actors")
 
         assert cursor.rowcount == len(ROWS_PAGE_1)
 
-    def test_description(self):
+    def test_description(self) -> None:
         cursor = ElasticsearchSQLCursor(es=self.es, options={})
         cursor.execute("SELECT * FROM hollywood.actors")
 
@@ -120,7 +120,7 @@ class TestElasticsearchSQLCursor:
             ("age", "long"),
         ]
 
-    def test_fetchone(self):
+    def test_fetchone(self) -> None:
         cursor = ElasticsearchSQLCursor(es=self.es, options={})
         cursor.execute("SELECT * FROM hollywood.actors")
 
@@ -134,7 +134,7 @@ class TestElasticsearchSQLCursor:
             (5, ROWS[:5]),
         ],
     )
-    def test_fetchmany(self, size, expected):
+    def test_fetchmany(self, size, expected) -> None:
         cursor = ElasticsearchSQLCursor(es=self.es, options={})
         cursor.execute("SELECT * FROM hollywood.actors")
 
@@ -142,7 +142,7 @@ class TestElasticsearchSQLCursor:
 
         assert records == expected
 
-    def test_fetchmany_consumes_rows(self):
+    def test_fetchmany_consumes_rows(self) -> None:
         cursor = ElasticsearchSQLCursor(es=self.es, options={})
         cursor.execute("SELECT * FROM hollywood.actors")
 
@@ -152,7 +152,7 @@ class TestElasticsearchSQLCursor:
         assert first_batch == ROWS[:2]
         assert second_batch == ROWS[2:4]
 
-    def test_fetchmany_exhausts_rows(self):
+    def test_fetchmany_exhausts_rows(self) -> None:
         cursor = ElasticsearchSQLCursor(es=self.es, options={})
         cursor.execute("SELECT * FROM hollywood.actors")
 
@@ -163,7 +163,7 @@ class TestElasticsearchSQLCursor:
         # Further calls should return empty list.
         assert cursor.fetchmany(10) == []
 
-    def test_fetchmany_uses_default_fetch_size(self):
+    def test_fetchmany_uses_default_fetch_size(self) -> None:
         cursor = ElasticsearchSQLCursor(es=self.es, fetch_size=2)
         cursor.execute("SELECT * FROM hollywood.actors")
 
@@ -171,7 +171,7 @@ class TestElasticsearchSQLCursor:
 
         assert records == ROWS[:2]
 
-    def test_fetchmany_single_page(self):
+    def test_fetchmany_single_page(self) -> None:
         self.es.sql.query.side_effect = None
         self.es.sql.query.return_value = RESPONSE_WITHOUT_CURSOR
         cursor = ElasticsearchSQLCursor(es=self.es, options={})
@@ -180,7 +180,7 @@ class TestElasticsearchSQLCursor:
         assert cursor.fetchmany(100) == ROWS_PAGE_2
         assert cursor.fetchmany(10) == []
 
-    def test_fetchall(self):
+    def test_fetchall(self) -> None:
         cursor = ElasticsearchSQLCursor(es=self.es, options={})
         cursor.execute("SELECT * FROM hollywood.actors")
 
@@ -189,7 +189,7 @@ class TestElasticsearchSQLCursor:
         assert len(records) == 5
         assert records == ROWS
 
-    def test_fetchall_after_partial_fetchmany(self):
+    def test_fetchall_after_partial_fetchmany(self) -> None:
         cursor = ElasticsearchSQLCursor(es=self.es, options={})
         cursor.execute("SELECT * FROM hollywood.actors")
 
@@ -224,7 +224,7 @@ class TestElasticsearchSQLHook:
 
         self.db_hook = UnitTestElasticsearchSQLHook()
 
-    def test_get_first_record(self):
+    def test_get_first_record(self) -> None:
         statement = "SELECT * FROM hollywood.actors"
 
         assert self.db_hook.get_first(statement) == ROWS[0]
@@ -233,7 +233,7 @@ class TestElasticsearchSQLHook:
         self.spy_agency.assert_spy_called(self.cur.close)
         self.spy_agency.assert_spy_called(self.cur.execute)
 
-    def test_get_records(self):
+    def test_get_records(self) -> None:
         statement = "SELECT * FROM hollywood.actors"
 
         assert self.db_hook.get_records(statement) == ROWS
@@ -242,7 +242,7 @@ class TestElasticsearchSQLHook:
         self.spy_agency.assert_spy_called(self.cur.close)
         self.spy_agency.assert_spy_called(self.cur.execute)
 
-    def test_get_df_pandas(self):
+    def test_get_df_pandas(self) -> None:
         statement = "SELECT * FROM hollywood.actors"
         df = self.db_hook.get_df(statement, df_type="pandas")
 
@@ -254,7 +254,7 @@ class TestElasticsearchSQLHook:
         self.spy_agency.assert_spy_called(self.cur.execute)
 
     @mock.patch("airflow.providers.elasticsearch.hooks.elasticsearch.read_sql_to_polars")
-    def test_get_df_polars(self, mock_reader):
+    def test_get_df_polars(self, mock_reader) -> None:
         mock_reader.return_value = "df"
 
         self.conn.es = MagicMock()
@@ -277,7 +277,7 @@ class TestElasticsearchSQLHook:
         )
 
     @mock.patch("airflow.providers.elasticsearch.hooks.elasticsearch.read_sql_to_polars_by_chunks")
-    def test_get_df_polars_df_by_chunks(self, mock_reader):
+    def test_get_df_polars_df_by_chunks(self, mock_reader) -> None:
 
         self.conn.es = MagicMock()
 
@@ -301,7 +301,7 @@ class TestElasticsearchSQLHook:
             chunksize=100,
         )
 
-    def test_run(self):
+    def test_run(self) -> None:
         statement = "SELECT * FROM hollywood.actors"
 
         assert self.db_hook.run(statement, handler=fetch_all_handler) == ROWS
@@ -311,7 +311,7 @@ class TestElasticsearchSQLHook:
         self.spy_agency.assert_spy_called(self.cur.execute)
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-    def test_run_hook_lineage(self, mock_send_lineage):
+    def test_run_hook_lineage(self, mock_send_lineage) -> None:
         statement = "SELECT * FROM hollywood.actors"
         self.db_hook.run(statement, handler=fetch_all_handler)
 
@@ -324,7 +324,7 @@ class TestElasticsearchSQLHook:
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df")
-    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage):
+    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage) -> None:
         statement = "SELECT 1"
         self.db_hook.get_df(statement, df_type="pandas")
 
@@ -336,7 +336,7 @@ class TestElasticsearchSQLHook:
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df_by_chunks")
-    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage):
+    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage) -> None:
         sql = "SELECT 1"
         parameters = ("x",)
         self.db_hook.get_df_by_chunks(sql, parameters=parameters, chunksize=1)
@@ -348,7 +348,7 @@ class TestElasticsearchSQLHook:
         assert call_kw["sql_parameters"] == parameters
 
     @mock.patch("airflow.providers.elasticsearch.hooks.elasticsearch.Elasticsearch")
-    def test_execute_sql_query(self, mock_es):
+    def test_execute_sql_query(self, mock_es) -> None:
         mock_es_sql_client = MagicMock()
         mock_es_sql_client.query.return_value = RESPONSE_WITHOUT_CURSOR
         mock_es.return_value.sql = mock_es_sql_client
@@ -363,7 +363,7 @@ class TestElasticsearchSQLHook:
 
         assert response == RESPONSE_WITHOUT_CURSOR
 
-    def test_connection_ignore_cursor_parameters(self):
+    def test_connection_ignore_cursor_parameters(self) -> None:
         assert ESConnection(
             host="localhost",
             port=9200,
@@ -384,14 +384,14 @@ class TestElasticsearchPythonHook:
     def setup_method(self):
         self.elasticsearch_hook = ElasticsearchPythonHook(hosts=["http://localhost:9200"])
 
-    def test_client(self):
+    def test_client(self) -> None:
         es_connection = self.elasticsearch_hook.get_conn
         assert isinstance(es_connection, Elasticsearch)
 
     @mock.patch(
         "airflow.providers.elasticsearch.hooks.elasticsearch.ElasticsearchPythonHook._get_elastic_connection"
     )
-    def test_search(self, elastic_mock):
+    def test_search(self, elastic_mock) -> None:
         es_data = {"hits": "test_hit"}
         es_client = MockElasticsearch(es_data)
         elastic_mock.return_value = es_client

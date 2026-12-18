@@ -112,7 +112,7 @@ class TestRedisTaskHandler:
 
     @pytest.mark.db_test
     @conf_vars({("logging", "remote_log_conn_id"): "redis_default"})
-    def test_write(self, ti):
+    def test_write(self, ti) -> None:
         handler = RedisTaskHandler("any", max_lines=5, ttl_seconds=2)
         handler.set_context(ti)
         logger = logging.getLogger(__name__)
@@ -133,7 +133,7 @@ class TestRedisTaskHandler:
 
     @pytest.mark.db_test
     @conf_vars({("logging", "remote_log_conn_id"): "redis_default"})
-    def test_read(self, ti):
+    def test_read(self, ti) -> None:
         handler = RedisTaskHandler("any")
         handler.set_context(ti)
         logger = logging.getLogger(__name__)

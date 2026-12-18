@@ -231,13 +231,13 @@ class TestExistingBatchesUseTheModelTheyWereSubmittedWith:
         ) as get:
             yield get
 
-    def test_a_gemini_batch_submitted_on_another_model_is_polled(self, pro_batch, job):
+    def test_a_gemini_batch_submitted_on_another_model_is_polled(self, pro_batch, job) -> None:
         assert pro_batch.get_batch("batches/1").status == "completed"
 
-    def test_a_gemini_batch_submitted_on_another_model_is_collected(self, pro_batch, job):
+    def test_a_gemini_batch_submitted_on_another_model_is_collected(self, pro_batch, job) -> None:
         assert list(pro_batch.iter_results("batches/1")) == []
 
-    def test_a_gemini_batch_submitted_on_another_model_is_cancelled(self, pro_batch, job):
+    def test_a_gemini_batch_submitted_on_another_model_is_cancelled(self, pro_batch, job) -> None:
         with mock.patch.object(AsyncBatches, "cancel", autospec=True) as cancel:
             pro_batch.cancel_batch("batches/1")
 
@@ -251,7 +251,7 @@ class TestExistingBatchesUseTheModelTheyWereSubmittedWith:
         ):
             assert list(pro_batch.iter_results("batches/1")) == []
 
-    def test_a_failed_job_without_a_results_file_is_a_job_error(self, pro_batch):
+    def test_a_failed_job_without_a_results_file_is_a_job_error(self, pro_batch) -> None:
         with mock.patch.object(
             AsyncBatches,
             "get",
@@ -300,7 +300,7 @@ class TestExistingBatchesUseTheModelTheyWereSubmittedWith:
 
         assert asked == [CLAUDE]
 
-    def test_a_trigger_serialized_without_a_model_id_fails_with_the_cause(self):
+    def test_a_trigger_serialized_without_a_model_id_fails_with_the_cause(self) -> None:
         adapter = AnthropicBatchAdapter(model_factory=lambda _id: _claude())
 
         with pytest.raises(LLMBatchStateReadError, match="earlier version of this provider.*Retry the task"):
@@ -316,7 +316,7 @@ class _NoLegacyAdapter(PydanticAIBatchAdapter):
 class TestInMemoryBatchRoundTrip:
     """The whole lifecycle against pydantic-ai's in-memory batch API."""
 
-    def test_submit_returns_the_real_batch_id_and_a_handle_that_round_trips(self):
+    def test_submit_returns_the_real_batch_id_and_a_handle_that_round_trips(self) -> None:
         recorder = _Recorder()
         adapter = _adapter(recorder.model)
 
@@ -327,7 +327,7 @@ class TestInMemoryBatchRoundTrip:
         assert batch.request_count == 2
         assert TypeAdapter(Batch).dump_json(batch).decode() == result.handle
 
-    def test_a_new_adapter_bound_to_the_stored_handle_polls_and_reads_the_batch(self):
+    def test_a_new_adapter_bound_to_the_stored_handle_polls_and_reads_the_batch(self) -> None:
         recorder = _Recorder()
         submitted = _submit(_adapter(recorder.model), [{"prompt": "a"}, {"prompt": "b"}])
 
@@ -344,7 +344,7 @@ class TestInMemoryBatchRoundTrip:
         assert all(row.provider_status == "success" for row in rows)
         assert all(row.usage is not None and row.model for row in rows)
 
-    def test_the_async_poll_matches_the_sync_one(self):
+    def test_the_async_poll_matches_the_sync_one(self) -> None:
         recorder = _Recorder()
         submitted = _submit(_adapter(recorder.model), [{"prompt": "a"}])
 
@@ -352,7 +352,7 @@ class TestInMemoryBatchRoundTrip:
 
         assert state.status == "completed"
 
-    def test_cancel_goes_to_the_model_with_the_stored_handle(self):
+    def test_cancel_goes_to_the_model_with_the_stored_handle(self) -> None:
         recorder = _Recorder()
         submitted = _submit(_adapter(recorder.model), [{"prompt": "a"}])
         adapter = _adapter(recorder.model, handle=submitted.handle)
@@ -365,13 +365,13 @@ class TestInMemoryBatchRoundTrip:
 
         assert [call.args[1].id for call in cancel.call_args_list] == [submitted.batch_id] * 2
 
-    def test_polling_without_a_recorded_handle_says_how_to_recover(self):
+    def test_polling_without_a_recorded_handle_says_how_to_recover(self) -> None:
         adapter = _adapter(_Recorder().model, cls=_NoLegacyAdapter)
 
         with pytest.raises(LLMBatchJobError, match="retry the task so it re-attaches"):
             adapter.get_batch("msgbatch_old")
 
-    def test_a_batch_that_has_not_ended_cannot_be_read(self):
+    def test_a_batch_that_has_not_ended_cannot_be_read(self) -> None:
         recorder = _Recorder()
         submitted = _submit(_adapter(recorder.model), [{"prompt": "a"}])
         adapter = _adapter(recorder.model, handle=submitted.handle)
@@ -383,7 +383,7 @@ class TestInMemoryBatchRoundTrip:
             with pytest.raises(LLMBatchJobError, match="has not ended"):
                 list(adapter.iter_results(submitted.batch_id))
 
-    def test_the_system_prompt_and_settings_reach_the_model(self):
+    def test_the_system_prompt_and_settings_reach_the_model(self) -> None:
         recorder = _Recorder()
         _submit(
             _adapter(recorder.model),
@@ -428,7 +428,7 @@ class TestInMemoryBatchRoundTrip:
             part.content for part in messages[0].parts if isinstance(part, SystemPromptPart)
         ] == expected_system_prompts
 
-    def test_structured_output_is_requested_natively_when_the_model_supports_json_schema(self):
+    def test_structured_output_is_requested_natively_when_the_model_supports_json_schema(self) -> None:
         recorder = _Recorder()
         recorder.model._profile = ModelProfile(supports_json_schema_output=True)
         _submit(_adapter(recorder.model), [{"prompt": "a"}], spec=build_output_spec(Diagnosis))
@@ -439,7 +439,7 @@ class TestInMemoryBatchRoundTrip:
         assert parameters.output_object.json_schema["properties"].keys() == {"label", "score"}
         assert info.output_tools == []
 
-    def test_structured_output_falls_back_to_a_forced_output_tool(self):
+    def test_structured_output_falls_back_to_a_forced_output_tool(self) -> None:
         recorder = _Recorder()
         recorder.model._profile = ModelProfile(supports_json_schema_output=False)
         _submit(_adapter(recorder.model), [{"prompt": "a"}], spec=build_output_spec(Diagnosis))
@@ -449,7 +449,7 @@ class TestInMemoryBatchRoundTrip:
         assert [tool.name for tool in info.output_tools] == ["Diagnosis"]
         assert info.allow_text_output is False
 
-    def test_structured_output_arrives_as_a_tool_call_or_as_json_text(self):
+    def test_structured_output_arrives_as_a_tool_call_or_as_json_text(self) -> None:
         spec = build_output_spec(Diagnosis)
         by_prompt = {
             "tool": ModelResponse(parts=[ToolCallPart("Diagnosis", {"label": "a", "score": 1.0})]),
@@ -471,7 +471,7 @@ class TestInMemoryBatchRoundTrip:
             ("absent", None, None),
         ]
 
-    def test_an_http_error_becomes_an_errored_row_with_the_providers_message_and_code(self):
+    def test_an_http_error_becomes_an_errored_row_with_the_providers_message_and_code(self) -> None:
         def reply(prompt):
             raise ModelHTTPError(
                 429, "claude", {"error": {"type": "rate_limit_error", "message": "slow down"}}
@@ -503,7 +503,7 @@ class TestInMemoryBatchRoundTrip:
         assert "502" in row.error["message"]
         assert "bad gateway" in row.error["message"]
 
-    def test_an_unreadable_result_is_skipped_so_the_merge_counts_it_missing(self):
+    def test_an_unreadable_result_is_skipped_so_the_merge_counts_it_missing(self) -> None:
         def reply(prompt):
             raise ValueError("boom")
 
@@ -514,7 +514,7 @@ class TestInMemoryBatchRoundTrip:
 
         assert rows == []
 
-    def test_a_programming_error_while_decoding_propagates_instead_of_marking_every_row_missing(self):
+    def test_a_programming_error_while_decoding_propagates_instead_of_marking_every_row_missing(self) -> None:
         recorder = _Recorder()
         adapter = _adapter(recorder.model)
         result = BatchResult(custom_id=f"{KEY}-0", status="succeeded", body="{}")
@@ -537,7 +537,7 @@ class TestInMemoryBatchRoundTrip:
         ],
         ids=lambda failure: type(failure).__name__,
     )
-    def test_a_malformed_result_is_skipped(self, failure):
+    def test_a_malformed_result_is_skipped(self, failure) -> None:
         recorder = _Recorder()
         adapter = _adapter(recorder.model)
         result = BatchResult(custom_id=f"{KEY}-0", status="succeeded", body="{}")
@@ -546,7 +546,7 @@ class TestInMemoryBatchRoundTrip:
         with mock.patch.object(FunctionModel, "batch_decode", autospec=True, side_effect=failure):
             assert adapter._decode_or_skip(recorder.model, result, parameters, "b") is None
 
-    def test_a_result_with_a_foreign_custom_id_is_skipped(self):
+    def test_a_result_with_a_foreign_custom_id_is_skipped(self) -> None:
         recorder = _Recorder()
         adapter = _adapter(recorder.model)
         bad = BatchResult(custom_id="nodash", status="succeeded", body="{}")
@@ -557,7 +557,7 @@ class TestInMemoryBatchRoundTrip:
     @pytest.mark.parametrize(
         ("status", "expected"), [("expired", "expired"), ("canceled", "cancelled"), ("errored", "errored")]
     )
-    def test_unrun_batch_results_keep_their_own_status(self, status, expected):
+    def test_unrun_batch_results_keep_their_own_status(self, status, expected) -> None:
         recorder = _Recorder()
         adapter = _adapter(recorder.model)
         result = BatchResult(
@@ -576,7 +576,7 @@ class TestInMemoryBatchRoundTrip:
 
 
 class TestRequestSettings:
-    def test_typed_keys_become_settings_and_raw_provider_fields_go_through_extra_body(self):
+    def test_typed_keys_become_settings_and_raw_provider_fields_go_through_extra_body(self) -> None:
         adapter = AnthropicBatchAdapter(model_id=CLAUDE)
 
         settings, dropped = adapter._build_settings(
@@ -603,14 +603,14 @@ class TestRequestSettings:
         }
         assert dropped == set()
 
-    def test_an_explicit_extra_body_is_merged_with_the_raw_fields(self):
+    def test_an_explicit_extra_body_is_merged_with_the_raw_fields(self) -> None:
         adapter = AnthropicBatchAdapter(model_id=CLAUDE)
 
         settings, _ = adapter._build_settings(_claude(), {"extra_body": {"a": 1}, "b": 2}, max_tokens=8)
 
         assert settings["extra_body"] == {"a": 1, "b": 2}
 
-    def test_keys_the_batch_sets_itself_are_dropped(self):
+    def test_keys_the_batch_sets_itself_are_dropped(self) -> None:
         adapter = AnthropicBatchAdapter(model_id=CLAUDE)
 
         settings, dropped = adapter._build_settings(
@@ -622,7 +622,7 @@ class TestRequestSettings:
         assert settings == {"max_tokens": 8}
         assert dropped == {"model", "messages", "max_tokens", "system", "input"}
 
-    def test_the_dropped_keys_are_logged_once_for_the_whole_batch(self):
+    def test_the_dropped_keys_are_logged_once_for_the_whole_batch(self) -> None:
         adapter = AnthropicBatchAdapter(model_id=CLAUDE, model_factory=lambda _id: _claude())
 
         with mock.patch.object(backend_module, "log", spec=FilteringBoundLogger) as log:
@@ -636,13 +636,13 @@ class TestRequestSettings:
             "Ignoring request parameters the batch sets itself", keys=["model", "system"]
         )
 
-    def test_a_typed_setting_the_model_would_silently_drop_is_rejected(self):
+    def test_a_typed_setting_the_model_would_silently_drop_is_rejected(self) -> None:
         adapter = AnthropicBatchAdapter(model_id=CLAUDE)
 
         with pytest.raises(LLMBatchInputError, match="'seed' is not supported by AnthropicModel"):
             adapter._build_settings(_claude(), {"seed": 3}, max_tokens=8)
 
-    def test_gemini_accepts_typed_settings_and_rejects_raw_fields(self):
+    def test_gemini_accepts_typed_settings_and_rejects_raw_fields(self) -> None:
         adapter = GoogleBatchAdapter(model_id=GEMINI)
 
         assert adapter._build_settings(_gemini(), {"temperature": 0.1, "top_k": 4}, max_tokens=8)[0] == {
@@ -653,7 +653,7 @@ class TestRequestSettings:
         with pytest.raises(LLMBatchInputError, match="Unknown request parameter 'metadata'"):
             adapter._build_settings(_gemini(), {"metadata": {}}, max_tokens=8)
 
-    def test_gemini_rejects_extra_body_because_the_batch_api_has_no_passthrough(self):
+    def test_gemini_rejects_extra_body_because_the_batch_api_has_no_passthrough(self) -> None:
         adapter = GoogleBatchAdapter(model_id=GEMINI)
 
         with pytest.raises(LLMBatchInputError, match="'extra_body' is not supported by GoogleModel"):
@@ -663,7 +663,7 @@ class TestRequestSettings:
 class TestRealModelEncoding:
     """One real model object per provider, so the library validates what the adapter hands it."""
 
-    def test_anthropic_requests_carry_the_settings_the_system_prompt_and_raw_fields(self):
+    def test_anthropic_requests_carry_the_settings_the_system_prompt_and_raw_fields(self) -> None:
         adapter = AnthropicBatchAdapter(model_id=CLAUDE, model_factory=lambda _id: _claude())
 
         (encoded,) = _real_encode(
@@ -682,7 +682,7 @@ class TestRealModelEncoding:
         assert body["messages"][0]["role"] == "user"
         assert "be brief" in json.dumps(body["system"])
 
-    def test_anthropic_structured_output_sends_the_schema_natively(self):
+    def test_anthropic_structured_output_sends_the_schema_natively(self) -> None:
         adapter = AnthropicBatchAdapter(model_id=CLAUDE, model_factory=lambda _id: _claude())
 
         (encoded,) = _real_encode(adapter, [{"prompt": "hi"}], spec=build_output_spec(Diagnosis))
@@ -704,7 +704,7 @@ class TestRealModelEncoding:
         assert [tool["name"] for tool in body["tools"]] == [output_type.__name__]
         assert body["tool_choice"]["type"] == "any"
 
-    def test_results_for_a_schema_sent_through_the_tool_are_decoded_with_the_same_mode(self):
+    def test_results_for_a_schema_sent_through_the_tool_are_decoded_with_the_same_mode(self) -> None:
         spec = build_output_spec(Node)
         model = _claude()
         adapter = AnthropicBatchAdapter(model_id=CLAUDE, model_factory=lambda _id: model, output_spec=spec)
@@ -730,7 +730,7 @@ class TestRealModelEncoding:
 
         assert adapter.extract_output(row, spec).value == {"value": "x", "children": []}
 
-    def test_a_request_the_provider_refuses_locally_is_an_input_error_naming_the_request(self):
+    def test_a_request_the_provider_refuses_locally_is_an_input_error_naming_the_request(self) -> None:
         adapter = AnthropicBatchAdapter(model_id=CLAUDE, model_factory=lambda _id: _claude())
         refusal = ModelRequestRejectedError("claude-sonnet-4-5", "too complex")
 
@@ -738,7 +738,7 @@ class TestRealModelEncoding:
             with pytest.raises(LLMBatchInputError, match="Request 0 cannot be sent as a batch.*too complex"):
                 _real_encode(adapter, [{"prompt": "hi"}])
 
-    def test_a_model_without_native_json_schema_gets_a_forced_output_tool(self):
+    def test_a_model_without_native_json_schema_gets_a_forced_output_tool(self) -> None:
         adapter = AnthropicBatchAdapter(
             model_id=CLAUDE_OLD, model_factory=lambda _id: _claude("claude-3-5-haiku-latest")
         )
@@ -749,7 +749,7 @@ class TestRealModelEncoding:
         assert [tool["name"] for tool in body["tools"]] == ["Diagnosis"]
         assert body["tool_choice"]["type"] == "any"
 
-    def test_gemini_requests_carry_the_schema_and_the_sampling_settings(self):
+    def test_gemini_requests_carry_the_schema_and_the_sampling_settings(self) -> None:
         adapter = GoogleBatchAdapter(
             model_id=GEMINI, model_factory=lambda _id: _gemini(), output_spec=build_output_spec(Diagnosis)
         )
@@ -770,13 +770,13 @@ class TestRealModelEncoding:
         assert config["maxOutputTokens"] == 256
         assert "be brief" in encoded.body
 
-    def test_a_setting_the_batch_api_cannot_honor_is_an_input_error_naming_the_request(self):
+    def test_a_setting_the_batch_api_cannot_honor_is_an_input_error_naming_the_request(self) -> None:
         adapter = AnthropicBatchAdapter(model_id=CLAUDE, model_factory=lambda _id: _claude())
 
         with pytest.raises(LLMBatchInputError, match="Request 1 cannot be sent as a batch"):
             _real_encode(adapter, [{"prompt": "ok"}, {"prompt": "x", "params": {"anthropic_speed": "fast"}}])
 
-    def test_validate_requests_encodes_without_sending_anything(self):
+    def test_validate_requests_encodes_without_sending_anything(self) -> None:
         adapter = AnthropicBatchAdapter(model_id=CLAUDE, model_factory=lambda _id: _claude())
 
         with (
@@ -795,7 +795,7 @@ class TestRealModelEncoding:
         assert encode.call_count == 1
         create.assert_not_called()
 
-    def test_a_custom_id_that_would_exceed_the_provider_limit_is_rejected_before_encoding(self):
+    def test_a_custom_id_that_would_exceed_the_provider_limit_is_rejected_before_encoding(self) -> None:
         adapter = AnthropicBatchAdapter(model_id=CLAUDE, model_factory=lambda _id: _claude())
 
         with pytest.raises(LLMBatchLimitExceededError, match="custom_id"):
@@ -806,7 +806,7 @@ class TestRealModelEncoding:
                 idempotency_key="k" * 70,
             )
 
-    def test_submit_sends_every_encoded_request_in_one_batch(self):
+    def test_submit_sends_every_encoded_request_in_one_batch(self) -> None:
         adapter = AnthropicBatchAdapter(model_id=CLAUDE, model_factory=lambda _id: _claude())
         created = Batch(
             id="msgbatch_1",
@@ -830,7 +830,7 @@ class TestRealModelEncoding:
         assert [r.custom_id for r in create.call_args.args[1]] == [f"{KEY}-0", f"{KEY}-1"]
         assert result.batch_id == "msgbatch_1"
 
-    def test_the_batch_size_limits_come_from_the_model(self):
+    def test_the_batch_size_limits_come_from_the_model(self) -> None:
         adapter = AnthropicBatchAdapter(model_id=CLAUDE, model_factory=lambda _id: _claude())
         model = _claude()
 
@@ -848,7 +848,7 @@ class TestRealModelEncoding:
 
 
 class TestModelGroups:
-    def test_claude_models_share_a_group_so_one_batch_can_mix_them(self):
+    def test_claude_models_share_a_group_so_one_batch_can_mix_them(self) -> None:
         models = {CLAUDE: _claude(), "anthropic:claude-haiku-4-5": _claude("claude-haiku-4-5")}
         adapter = AnthropicBatchAdapter(model_id=CLAUDE, model_factory=models.__getitem__)
 
@@ -862,14 +862,14 @@ class TestModelGroups:
         }
         assert len({item.group for item in encoded}) == 1
 
-    def test_gemini_models_do_not_share_a_group_so_a_mixed_batch_is_rejected_before_any_call(self):
+    def test_gemini_models_do_not_share_a_group_so_a_mixed_batch_is_rejected_before_any_call(self) -> None:
         models = {GEMINI: _gemini(), "google:gemini-2.5-pro": _gemini("gemini-2.5-pro")}
         adapter = GoogleBatchAdapter(model_id=GEMINI, model_factory=models.__getitem__)
 
         with pytest.raises(LLMBatchModelMismatchError, match="Request 1 cannot share a batch with request 0"):
             _real_encode(adapter, [{"prompt": "a"}, {"prompt": "b", "model": "google:gemini-2.5-pro"}])
 
-    def test_a_per_request_model_from_another_provider_is_rejected(self):
+    def test_a_per_request_model_from_another_provider_is_rejected(self) -> None:
         adapter = AnthropicBatchAdapter(model_id=CLAUDE, model_factory=lambda _id: _claude())
 
         with pytest.raises(LLMBatchModelMismatchError, match="Request 0"):
@@ -877,7 +877,7 @@ class TestModelGroups:
 
 
 class TestAnthropicLegacyBatches:
-    def test_a_v1_batch_id_is_turned_into_a_handle_the_provider_accepts(self):
+    def test_a_v1_batch_id_is_turned_into_a_handle_the_provider_accepts(self) -> None:
         model = _claude()
         adapter = AnthropicBatchAdapter(model_id=CLAUDE, model_factory=lambda _id: model)
 
@@ -887,7 +887,7 @@ class TestAnthropicLegacyBatches:
         assert batch.group == _real_encode(adapter, [{"prompt": "x"}])[0].group
         assert TypeAdapter(Batch).validate_json(TypeAdapter(Batch).dump_json(batch)) == batch
 
-    def test_a_v1_batch_is_polled_through_the_real_status_call(self):
+    def test_a_v1_batch_is_polled_through_the_real_status_call(self) -> None:
         model = _claude()
         adapter = AnthropicBatchAdapter(model_id=CLAUDE, model_factory=lambda _id: model)
         ended = Batch(
@@ -907,7 +907,7 @@ class TestAnthropicLegacyBatches:
         assert status.call_args.args[1].id == "msgbatch_old"
         assert status.call_args.args[1].group == ended.group
 
-    def test_a_v1_batch_is_cancelled_through_the_rebuilt_handle(self):
+    def test_a_v1_batch_is_cancelled_through_the_rebuilt_handle(self) -> None:
         model = _claude()
         adapter = AnthropicBatchAdapter(model_id=CLAUDE, model_factory=lambda _id: model)
 
@@ -916,7 +916,7 @@ class TestAnthropicLegacyBatches:
 
         assert cancel.call_args.args[1].id == "msgbatch_old"
 
-    def test_a_connection_the_batch_api_cannot_use_fails_loudly(self):
+    def test_a_connection_the_batch_api_cannot_use_fails_loudly(self) -> None:
         adapter = AnthropicBatchAdapter(model_id=CLAUDE, model_factory=lambda _id: _claude())
 
         with (
@@ -1294,7 +1294,7 @@ class TestOpenAIResultsStream:
             yield adapter, build(None), ended, served
 
     @pytest.mark.parametrize("job", list(_OPENAI_JOBS), ids=list(_OPENAI_JOBS))
-    def test_the_streamed_rows_match_pydantic_ais_own_collection(self, job):
+    def test_the_streamed_rows_match_pydantic_ais_own_collection(self, job) -> None:
         details, files = _OPENAI_JOBS[job]
         with self._job(details, files) as (adapter, model, ended, _):
             reference = asyncio.run(model.batch_results(ended))
@@ -1313,7 +1313,7 @@ class TestOpenAIResultsStream:
         [("completed", "file-out"), ("cancelled before any request ran", "file-in")],
         ids=["output file", "input file of the unrun requests"],
     )
-    def test_the_first_row_arrives_before_the_file_has_been_read_to_the_end(self, job, stalls_on):
+    def test_the_first_row_arrives_before_the_file_has_been_read_to_the_end(self, job, stalls_on) -> None:
         details, files = _OPENAI_JOBS[job]
         with self._job(details, files, fail_after={stalls_on: 1}) as (adapter, *_):
             rows = adapter.iter_results("batch_1")
@@ -1323,7 +1323,7 @@ class TestOpenAIResultsStream:
             with pytest.raises(RuntimeError, match="next line has not arrived"):
                 next(rows)
 
-    def test_closing_early_stops_the_producer_and_the_download(self):
+    def test_closing_early_stops_the_producer_and_the_download(self) -> None:
         count = _RESULT_BUFFER * 4
         details = {"status": "completed", "output_file_id": "file-out"}
         files = {"file-out": [_openai_output(i) for i in range(count)]}
@@ -1336,7 +1336,7 @@ class TestOpenAIResultsStream:
         assert served["file-out"].pulled <= _RESULT_BUFFER + 3
         assert not [t for t in threading.enumerate() if t.name == "llm-batch-results"]
 
-    def test_a_rate_limited_row_keeps_openais_code_and_message(self):
+    def test_a_rate_limited_row_keeps_openais_code_and_message(self) -> None:
         details, files = _OPENAI_JOBS["completed"]
         with self._job(details, files) as (adapter, *_):
             rows = {row.index: row for row in adapter.iter_results("batch_1")}
@@ -1345,7 +1345,7 @@ class TestOpenAIResultsStream:
         assert rows[1].error["provider_code"] == "rate_limit_exceeded"
         assert rows[1].error["message"] == "slow down"
 
-    def test_a_request_the_error_file_reports_with_another_code_is_an_errored_row(self):
+    def test_a_request_the_error_file_reports_with_another_code_is_an_errored_row(self) -> None:
         details = {"status": "completed", "error_file_id": "file-err"}
         files = {"file-err": [_openai_error(0, "server_error")]}
         with self._job(details, files) as (adapter, *_):
@@ -1355,7 +1355,7 @@ class TestOpenAIResultsStream:
         assert row.error["provider_code"] == "server_error"
         assert row.error["message"] == "request 0: server_error"
 
-    def test_a_response_with_line_separators_inside_its_text_lands(self):
+    def test_a_response_with_line_separators_inside_its_text_lands(self) -> None:
         text = "one\u2028two\u0085three\x0bfour\x0cfive\x1csix"
         details = {"status": "completed", "output_file_id": "file-out"}
         files = {"file-out": [_openai_output(0, text=text), _openai_output(1)]}
@@ -1367,7 +1367,7 @@ class TestOpenAIResultsStream:
             "answer 1",
         ]
 
-    def test_a_blank_or_unparsable_line_is_skipped_with_a_warning_and_the_rest_land(self):
+    def test_a_blank_or_unparsable_line_is_skipped_with_a_warning_and_the_rest_land(self) -> None:
         details = {"status": "completed", "output_file_id": "file-out"}
         files = {"file-out": [_openai_output(0), "{not json", "", _openai_output(3), '{"custom_id": 4}']}
         with (
@@ -1381,7 +1381,7 @@ class TestOpenAIResultsStream:
             (call.kwargs["file_id"], call.kwargs["line_number"]) for call in log.warning.call_args_list
         ] == [("file-out", 2), ("file-out", 3), ("file-out", 5)]
 
-    def test_an_unreadable_input_line_does_not_shift_the_line_numbers_of_the_ones_after_it(self):
+    def test_an_unreadable_input_line_does_not_shift_the_line_numbers_of_the_ones_after_it(self) -> None:
         details = {
             "status": "failed",
             "errors": [
@@ -1416,7 +1416,7 @@ class TestErrorCode:
         ],
         ids=["the code pydantic-ai parsed", "type under error", "code of an unwrapped body", "status"],
     )
-    def test_the_providers_code_wins_over_the_status(self, body, kwargs, code):
+    def test_the_providers_code_wins_over_the_status(self, body, kwargs, code) -> None:
         assert _error_code(ModelHTTPError(503, "m", body, **kwargs)) == code
 
 
@@ -1432,10 +1432,10 @@ class TestSplitLines:
 
         return asyncio.run(collect())
 
-    def test_lines_are_split_on_newlines_only(self):
+    def test_lines_are_split_on_newlines_only(self) -> None:
         assert self._split("a\u2028b\u0085c\r\nd\n".encode()) == ["a\u2028b\u0085c\r".encode(), b"d"]
 
-    def test_a_line_split_across_chunks_is_joined_even_inside_a_character(self):
+    def test_a_line_split_across_chunks_is_joined_even_inside_a_character(self) -> None:
         euro = "\u20ac".encode()
 
         assert self._split(b"ab", euro[:1], euro[1:] + b"\ncd", b"\n", b"ef") == [
@@ -1444,10 +1444,10 @@ class TestSplitLines:
             b"ef",
         ]
 
-    def test_a_file_without_a_final_newline_keeps_its_last_line(self):
+    def test_a_file_without_a_final_newline_keeps_its_last_line(self) -> None:
         assert self._split(b"a\nb") == [b"a", b"b"]
 
-    def test_blank_lines_are_kept_for_the_caller_to_skip(self):
+    def test_blank_lines_are_kept_for_the_caller_to_skip(self) -> None:
         assert self._split(b"a\n\nb\n") == [b"a", b"", b"b"]
 
 
@@ -1489,7 +1489,7 @@ class TestGeminiJobStates:
             ("JOB_STATE_EXPIRED", "expired", {"expired": 2}),
         ],
     )
-    def test_an_ended_job_is_classified_by_its_own_state(self, adapter, job_state, status, counts):
+    def test_an_ended_job_is_classified_by_its_own_state(self, adapter, job_state, status, counts) -> None:
         adapter, model = adapter
 
         state = asyncio.run(adapter._describe(model, _ended(job_state)))
@@ -1497,7 +1497,7 @@ class TestGeminiJobStates:
         assert (state.status, state.counts) == (status, counts)
 
     @pytest.mark.parametrize("status", ["in_progress", "canceling"])
-    def test_a_job_that_has_not_ended_is_in_progress(self, adapter, status):
+    def test_a_job_that_has_not_ended_is_in_progress(self, adapter, status) -> None:
         adapter, model = adapter
 
         state = asyncio.run(adapter._describe(model, _ended("JOB_STATE_RUNNING", status=status)))
@@ -1524,7 +1524,7 @@ class TestGeminiJobStates:
 
         assert not isinstance(raised.value, LLMBatchJobError)
 
-    def test_a_failed_job_without_results_is_a_job_error(self, adapter):
+    def test_a_failed_job_without_results_is_a_job_error(self, adapter) -> None:
         adapter, model = adapter
 
         with pytest.raises(LLMBatchJobError, match="no results: quota exhausted"):
@@ -1566,7 +1566,7 @@ class TestGeminiFailedJobs:
 
             yield set_job
 
-    def test_a_failed_job_without_a_results_file_is_failed_with_the_jobs_own_error(self, serve):
+    def test_a_failed_job_without_a_results_file_is_failed_with_the_jobs_own_error(self, serve) -> None:
         download = serve(self._job(dest_file=None))
         model = _gemini()
         adapter = GoogleBatchAdapter(model_id=GEMINI, model_factory=lambda _id: model)
@@ -1579,7 +1579,7 @@ class TestGeminiFailedJobs:
         )
         download.assert_not_called()
 
-    def test_a_failed_job_that_wrote_a_results_file_is_completed_so_its_rows_land(self, serve):
+    def test_a_failed_job_that_wrote_a_results_file_is_completed_so_its_rows_land(self, serve) -> None:
         download = serve(self._job(dest_file="files/out"))
         model = _gemini()
         adapter = GoogleBatchAdapter(model_id=GEMINI, model_factory=lambda _id: model)
@@ -1589,7 +1589,7 @@ class TestGeminiFailedJobs:
         assert (state.status, state.error_message) == ("completed", None)
         download.assert_not_called()
 
-    def test_a_failed_job_with_no_error_detail_still_says_it_failed(self, serve):
+    def test_a_failed_job_with_no_error_detail_still_says_it_failed(self, serve) -> None:
         serve(self._job(dest_file=None, error=None))
         model = _gemini()
         adapter = GoogleBatchAdapter(model_id=GEMINI, model_factory=lambda _id: model)
@@ -1598,7 +1598,7 @@ class TestGeminiFailedJobs:
 
         assert (state.status, state.error_message) == ("failed", "Gemini batch job batches/1 failed.")
 
-    def test_a_transient_api_error_describing_a_failed_job_is_not_reported_as_the_jobs_failure(self):
+    def test_a_transient_api_error_describing_a_failed_job_is_not_reported_as_the_jobs_failure(self) -> None:
         model = _gemini()
         adapter = GoogleBatchAdapter(model_id=GEMINI, model_factory=lambda _id: model)
         outage = ModelHTTPError(503, "gemini", {"error": {"message": "unavailable"}})
@@ -1609,19 +1609,19 @@ class TestGeminiFailedJobs:
 
 
 class TestAdapterRegistration:
-    def test_an_adapter_built_without_a_model_id_says_what_it_needs(self):
+    def test_an_adapter_built_without_a_model_id_says_what_it_needs(self) -> None:
         adapter = AnthropicBatchAdapter(model_factory=lambda _id: _claude())
 
         with pytest.raises(LLMBatchInputError, match="needs the batch's model_id"):
             adapter._require_model_id()
 
-    def test_an_adapter_built_without_a_connection_says_so(self):
+    def test_an_adapter_built_without_a_connection_says_so(self) -> None:
         adapter = AnthropicBatchAdapter(model_id=CLAUDE)
 
         with pytest.raises(LLMBatchInputError, match="built without a connection"):
             asyncio.run(adapter._amodel(CLAUDE))
 
-    def test_fallback_connections_are_ignored_with_a_warning(self):
+    def test_fallback_connections_are_ignored_with_a_warning(self) -> None:
         hook = mock.create_autospec(PydanticAIHook, instance=True)
         hook._get_fallback_conn_ids.return_value = ["backup"]
         conn = Connection(conn_id="primary", conn_type="pydanticai")
@@ -1635,7 +1635,7 @@ class TestAdapterRegistration:
         assert "fallback" in log.warning.call_args.args[0]
         assert adapter._hook is hook
 
-    def test_building_the_adapter_looks_the_connection_up_once(self):
+    def test_building_the_adapter_looks_the_connection_up_once(self) -> None:
         conn = Connection(conn_id="primary", conn_type="pydanticai", password="sk-ant-test")
         with (
             mock.patch.object(PydanticAIHook, "get_connection", autospec=True, return_value=conn) as lookup,
@@ -1646,10 +1646,10 @@ class TestAdapterRegistration:
         lookup.assert_not_called()
 
     @pytest.mark.parametrize("adapter_cls", [AnthropicBatchAdapter, GoogleBatchAdapter])
-    def test_the_providers_fix_the_completion_window(self, adapter_cls):
+    def test_the_providers_fix_the_completion_window(self, adapter_cls) -> None:
         assert adapter_cls.supports_completion_window is False
 
-    def test_the_hook_builds_the_model_the_adapter_polls(self):
+    def test_the_hook_builds_the_model_the_adapter_polls(self) -> None:
         hook = mock.create_autospec(PydanticAIHook, instance=True)
         hook.aget_primary_model.return_value = _claude()
         adapter = AnthropicBatchAdapter(hook=hook, model_id=CLAUDE)
@@ -1662,7 +1662,7 @@ class TestAdapterRegistration:
 class TestOpenAIBatches:
     """OpenAI batches run on the Responses model, so the requests are Responses API bodies."""
 
-    def test_requests_are_responses_bodies_with_the_settings_the_system_prompt_and_raw_fields(self):
+    def test_requests_are_responses_bodies_with_the_settings_the_system_prompt_and_raw_fields(self) -> None:
         adapter = OpenAIBatchAdapter(model_id=GPT_4, model_factory=lambda _id: _gpt("gpt-4.1-mini"))
 
         (encoded,) = _real_encode(
@@ -1680,7 +1680,7 @@ class TestOpenAIBatches:
         assert body["user"] == "u-1"
         assert "be brief" in json.dumps(body["input"])
 
-    def test_a_provider_prefixed_setting_reaches_the_request_in_its_typed_form(self):
+    def test_a_provider_prefixed_setting_reaches_the_request_in_its_typed_form(self) -> None:
         adapter = OpenAIBatchAdapter(model_id=GPT, model_factory=lambda _id: _gpt())
 
         (encoded,) = _real_encode(
@@ -1689,7 +1689,7 @@ class TestOpenAIBatches:
 
         assert json.loads(encoded.body)["reasoning"]["effort"] == "low"
 
-    def test_structured_output_sends_the_schema_natively(self):
+    def test_structured_output_sends_the_schema_natively(self) -> None:
         adapter = OpenAIBatchAdapter(model_id=GPT, model_factory=lambda _id: _gpt())
 
         (encoded,) = _real_encode(adapter, [{"prompt": "hi"}], spec=build_output_spec(Diagnosis))
@@ -1719,13 +1719,13 @@ class TestOpenAIBatches:
             _real_encode(adapter, [request], request_params=request_params)
 
     @pytest.mark.parametrize("key", ["seed", "top_k"])
-    def test_a_setting_the_responses_api_would_silently_drop_is_rejected(self, key):
+    def test_a_setting_the_responses_api_would_silently_drop_is_rejected(self, key) -> None:
         adapter = OpenAIBatchAdapter(model_id=GPT)
 
         with pytest.raises(LLMBatchInputError, match=f"'{key}' is not supported by OpenAIResponsesModel"):
             adapter._build_settings(_gpt(), {key: 3}, max_tokens=8)
 
-    def test_raw_fields_the_batch_sets_itself_cannot_replace_the_prompt_or_the_model(self):
+    def test_raw_fields_the_batch_sets_itself_cannot_replace_the_prompt_or_the_model(self) -> None:
         adapter = OpenAIBatchAdapter(model_id=GPT, model_factory=lambda _id: _gpt())
 
         (encoded,) = _real_encode(
@@ -1739,21 +1739,21 @@ class TestOpenAIBatches:
         assert body["input"] != "x"
         assert body["user"] == "u"
 
-    def test_models_do_not_share_a_group_so_a_mixed_batch_is_rejected_before_any_call(self):
+    def test_models_do_not_share_a_group_so_a_mixed_batch_is_rejected_before_any_call(self) -> None:
         models = {GPT: _gpt(), "openai:gpt-4.1-mini": _gpt("gpt-4.1-mini")}
         adapter = OpenAIBatchAdapter(model_id=GPT, model_factory=models.__getitem__)
 
         with pytest.raises(LLMBatchModelMismatchError, match="Request 1 cannot share a batch with request 0"):
             _real_encode(adapter, [{"prompt": "a"}, {"prompt": "b", "model": "openai:gpt-4.1-mini"}])
 
-    def test_a_per_request_model_from_another_provider_is_rejected(self):
+    def test_a_per_request_model_from_another_provider_is_rejected(self) -> None:
         adapter = OpenAIBatchAdapter(model_id=GPT, model_factory=lambda _id: _gpt())
 
         with pytest.raises(LLMBatchModelMismatchError, match="Request 0"):
             _real_encode(adapter, [{"prompt": "a", "model": CLAUDE}])
 
     @pytest.mark.parametrize("prefix", ["openai", "openai-chat"])
-    def test_the_model_is_always_built_as_a_responses_model(self, prefix):
+    def test_the_model_is_always_built_as_a_responses_model(self, prefix) -> None:
         hook = mock.create_autospec(PydanticAIHook, instance=True)
         hook.aget_primary_model.return_value = _gpt()
         adapter = OpenAIBatchAdapter(hook=hook, model_id=f"{prefix}:gpt-5-mini")
@@ -1762,7 +1762,7 @@ class TestOpenAIBatches:
 
         hook.aget_primary_model.assert_awaited_once_with("openai:gpt-5-mini")
 
-    def test_an_openai_responses_model_id_is_built_as_a_responses_model_by_the_connections_hook(self):
+    def test_an_openai_responses_model_id_is_built_as_a_responses_model_by_the_connections_hook(self) -> None:
         conn = Connection(conn_id="my_openai", conn_type="pydanticai", password="sk-test")
         with mock.patch.object(PydanticAIHook, "get_connection", new=classmethod(lambda cls, conn_id: conn)):
             hook = PydanticAIHook(llm_conn_id="my_openai")
@@ -1797,7 +1797,7 @@ class TestOpenAIBatches:
         assert (validated, submit_logs) == (1, 1)
         log.info.assert_not_called()
 
-    def test_a_batch_recorded_without_a_handle_is_cancelled_by_its_id(self):
+    def test_a_batch_recorded_without_a_handle_is_cancelled_by_its_id(self) -> None:
         adapter = OpenAIBatchAdapter(model_id=GPT, model_factory=lambda _id: _gpt())
 
         with mock.patch.object(OpenAIAsyncBatches, "cancel", autospec=True) as cancel:
@@ -1805,7 +1805,7 @@ class TestOpenAIBatches:
 
         assert cancel.call_args.args[1] == "batch_old"
 
-    def test_a_per_request_openai_chat_model_is_accepted_and_built_as_a_responses_model(self):
+    def test_a_per_request_openai_chat_model_is_accepted_and_built_as_a_responses_model(self) -> None:
         hook = mock.create_autospec(PydanticAIHook, instance=True)
         hook.aget_primary_model.side_effect = lambda model_id: _gpt(model_id.partition(":")[2])
         adapter = OpenAIBatchAdapter(hook=hook, model_id=GPT)
@@ -1815,7 +1815,7 @@ class TestOpenAIBatches:
         assert json.loads(encoded[0].body)["model"] == "gpt-5-mini"
         hook.aget_primary_model.assert_awaited_once_with("openai:gpt-5-mini")
 
-    def test_the_lifecycle_runs_on_an_in_memory_model(self):
+    def test_the_lifecycle_runs_on_an_in_memory_model(self) -> None:
         recorder = _Recorder()
         adapter = _adapter(recorder.model, cls=OpenAIBatchAdapter, model_id=GPT)
 
@@ -1829,13 +1829,13 @@ class TestOpenAIBatches:
             "echo:b",
         ]
 
-    def test_a_batch_an_earlier_version_submitted_to_chat_completions_is_not_re_attached(self):
+    def test_a_batch_an_earlier_version_submitted_to_chat_completions_is_not_re_attached(self) -> None:
         adapter = OpenAIBatchAdapter(model_id=GPT, model_factory=lambda _id: _gpt())
 
         with pytest.raises(LLMBatchStateReadError, match="batch_old.*Chat Completions.*cancel it at OpenAI"):
             adapter.get_batch("batch_old")
 
-    def test_there_is_no_batch_to_find_after_a_crash_between_submit_and_record(self):
+    def test_there_is_no_batch_to_find_after_a_crash_between_submit_and_record(self) -> None:
         adapter = OpenAIBatchAdapter(model_id=GPT)
 
         assert adapter.find_orphaned_batch(KEY, "fp", "2026-10-01T00:00:00+00:00") is None
@@ -1858,7 +1858,7 @@ def _openai_batch(status: str, *, errors: list | None = None, state: BatchStatus
 
 
 class TestOpenAISubmit:
-    def test_the_uploaded_input_file_is_recorded_under_the_id_pydantic_ai_returns(self):
+    def test_the_uploaded_input_file_is_recorded_under_the_id_pydantic_ai_returns(self) -> None:
         adapter = OpenAIBatchAdapter(model_id=GPT, model_factory=lambda _id: _gpt())
         created = _openai_batch("validating", state="in_progress")
 
@@ -1904,10 +1904,10 @@ class TestOpenAIExistingBatches:
         ) as retrieve:
             yield retrieve
 
-    def test_an_openai_batch_submitted_on_another_model_is_polled(self, gpt5_batch, job):
+    def test_an_openai_batch_submitted_on_another_model_is_polled(self, gpt5_batch, job) -> None:
         assert gpt5_batch.get_batch("batches/1").status == "in_progress"
 
-    def test_an_openai_batch_submitted_on_another_model_is_cancelled(self, gpt5_batch, job):
+    def test_an_openai_batch_submitted_on_another_model_is_cancelled(self, gpt5_batch, job) -> None:
         with mock.patch.object(
             OpenAIAsyncBatches, "cancel", autospec=True, return_value=job.return_value
         ) as cancel:
@@ -1947,14 +1947,14 @@ class TestOpenAIJobStates:
         ("job_status", "status"),
         [("completed", "completed"), ("expired", "expired"), ("cancelled", "cancelled")],
     )
-    def test_an_ended_job_is_classified_by_its_own_status(self, adapter, job_status, status):
+    def test_an_ended_job_is_classified_by_its_own_status(self, adapter, job_status, status) -> None:
         adapter, model = adapter
 
         state = asyncio.run(adapter._describe(model, _openai_batch(job_status)))
 
         assert (state.status, state.counts, state.error_message) == (status, None, None)
 
-    def test_a_job_rejected_before_running_is_failed_with_the_providers_reasons(self, adapter):
+    def test_a_job_rejected_before_running_is_failed_with_the_providers_reasons(self, adapter) -> None:
         adapter, model = adapter
         errors = [
             {"code": "invalid_json_line", "line": 2, "message": "bad line"},
@@ -1968,7 +1968,7 @@ class TestOpenAIJobStates:
         assert "line 2: bad line" in state.error_message
         assert "too many tokens" in state.error_message
 
-    def test_a_rejection_reason_falls_back_to_the_code_and_then_to_unknown_error(self, adapter):
+    def test_a_rejection_reason_falls_back_to_the_code_and_then_to_unknown_error(self, adapter) -> None:
         adapter, model = adapter
         errors = [{"code": "token_limit", "line": 4}, {"line": 5}, "not an object"]
 
@@ -1978,7 +1978,7 @@ class TestOpenAIJobStates:
             "OpenAI batch batch_1 failed before processing. line 4: token_limit; line 5: unknown error"
         )
 
-    def test_a_rejected_job_without_reasons_still_says_it_failed(self, adapter):
+    def test_a_rejected_job_without_reasons_still_says_it_failed(self, adapter) -> None:
         adapter, model = adapter
 
         state = asyncio.run(adapter._describe(model, _openai_batch("failed")))
@@ -1986,7 +1986,7 @@ class TestOpenAIJobStates:
         assert state.error_message == "OpenAI batch batch_1 failed before processing."
 
     @pytest.mark.parametrize("status", ["in_progress", "canceling"])
-    def test_a_job_that_has_not_ended_is_in_progress(self, adapter, status):
+    def test_a_job_that_has_not_ended_is_in_progress(self, adapter, status) -> None:
         adapter, model = adapter
 
         state = asyncio.run(adapter._describe(model, _openai_batch("in_progress", state=status)))

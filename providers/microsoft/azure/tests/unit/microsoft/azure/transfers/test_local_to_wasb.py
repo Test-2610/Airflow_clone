@@ -39,7 +39,7 @@ class TestLocalFilesystemToWasbOperator:
         args = {"owner": "airflow", "start_date": datetime.datetime(2017, 1, 1)}
         self.dag = DAG("test_dag_id", schedule=None, default_args=args)
 
-    def test_init(self):
+    def test_init(self) -> None:
         operator = LocalFilesystemToWasbOperator(task_id="wasb_operator_1", dag=self.dag, **self._config)
         assert operator.file_path == self._config["file_path"]
         assert operator.container_name == self._config["container_name"]
@@ -55,7 +55,7 @@ class TestLocalFilesystemToWasbOperator:
 
     @pytest.mark.parametrize(argnames="create_container", argvalues=[True, False])
     @mock.patch("airflow.providers.microsoft.azure.transfers.local_to_wasb.WasbHook", autospec=True)
-    def test_execute(self, mock_hook, create_container):
+    def test_execute(self, mock_hook, create_container) -> None:
         mock_instance = mock_hook.return_value
         operator = LocalFilesystemToWasbOperator(
             task_id="wasb_sensor",

@@ -95,7 +95,7 @@ def normalize_name_lower(name: str) -> str:
 
 
 class TestSQLParser:
-    def test_get_tables_hierarchy(self):
+    def test_get_tables_hierarchy(self) -> None:
         assert SQLParser._get_tables_hierarchy(
             [DbTableMeta("Table1"), DbTableMeta("Table2")], normalize_name_lower
         ) == {None: {None: ["Table1", "Table2"]}}
@@ -144,7 +144,7 @@ class TestSQLParser:
             is_cross_db=True,
         ) == {"db": {None: ["Table1", "Table2"]}}
 
-    def test_normalize_sql(self):
+    def test_normalize_sql(self) -> None:
         assert SQLParser.normalize_sql("select * from asdf") == "select * from asdf"
 
         assert (
@@ -172,7 +172,7 @@ class TestSQLParser:
                 $$ LANGUAGE plpgsql```"""
         )
 
-    def test_normalize_sql_with_no_common_sql_provider(self):
+    def test_normalize_sql_with_no_common_sql_provider(self) -> None:
         with mock.patch.dict("sys.modules", {"airflow.providers.common.sql.hooks.sql": None}):
             assert (
                 SQLParser.normalize_sql("select * from asdf;insert into asdf values (1,2,3)")
@@ -236,7 +236,7 @@ class TestSQLParser:
 
     @pytest.mark.parametrize("parser_returns_schema", [True, False])
     @mock.patch("airflow.providers.openlineage.sqlparser.SQLParser.parse")
-    def test_generate_openlineage_metadata_from_sql(self, mock_parse, parser_returns_schema):
+    def test_generate_openlineage_metadata_from_sql(self, mock_parse, parser_returns_schema) -> None:
         parser = SQLParser(default_schema="ANOTHER_SCHEMA")
         db_info = DatabaseInfo(scheme="myscheme", authority="host:port")
 
@@ -363,7 +363,7 @@ class TestSQLParser:
         )
         assert metadata.job_facets["sql"].query.replace(" ", "") == formatted_sql.replace(" ", "")
 
-    def test_generate_openlineage_metadata_from_sql_with_db_error(self):
+    def test_generate_openlineage_metadata_from_sql_with_db_error(self) -> None:
         parser = SQLParser(default_schema="ANOTHER_SCHEMA")
         db_info = DatabaseInfo(scheme="myscheme", authority="host:port")
 
@@ -415,14 +415,14 @@ class TestSQLParser:
 
 
 class TestGetOpenlineageFacetsWithSql:
-    def test_returns_none_when_hook_has_no_database_info_method(self):
+    def test_returns_none_when_hook_has_no_database_info_method(self) -> None:
         hook = MagicMock(spec=["get_connection"])
 
         result = get_openlineage_facets_with_sql(hook=hook, sql="SELECT 1", conn_id="conn", database=None)
         assert result is None
 
     @mock.patch("airflow.providers.openlineage.sqlparser.log", autospec=True)
-    def test_error_from_database_info_is_logged_as_warning(self, mock_log):
+    def test_error_from_database_info_is_logged_as_warning(self, mock_log) -> None:
         hook = MagicMock(spec=DbApiHook)
         hook.get_openlineage_database_info.side_effect = AttributeError("broken import")
 
@@ -434,7 +434,7 @@ class TestGetOpenlineageFacetsWithSql:
         assert str(mock_log.warning.call_args.args[2]) == "broken import"
 
     @mock.patch("airflow.providers.openlineage.sqlparser.log", autospec=True)
-    def test_error_from_dialect_is_logged_as_warning(self, mock_log):
+    def test_error_from_dialect_is_logged_as_warning(self, mock_log) -> None:
         hook = MagicMock(spec=DbApiHook)
         hook.get_openlineage_database_info.return_value = DatabaseInfo(scheme="myscheme")
         hook.get_openlineage_database_dialect.side_effect = AttributeError("broken import")
@@ -446,7 +446,7 @@ class TestGetOpenlineageFacetsWithSql:
         assert mock_log.warning.call_args.args[1] == "conn"
         assert str(mock_log.warning.call_args.args[2]) == "broken import"
 
-    def test_prefetched_sql_parser_skips_dialect_lookup(self):
+    def test_prefetched_sql_parser_skips_dialect_lookup(self) -> None:
         hook = MagicMock(spec=DbApiHook)
         sql_parser = MagicMock(spec=SQLParser)
 
@@ -465,7 +465,7 @@ class TestGetOpenlineageFacetsWithSql:
         sql_parser.generate_openlineage_metadata_from_sql.assert_called_once()
         assert result is sql_parser.generate_openlineage_metadata_from_sql.return_value
 
-    def test_returns_none_when_no_dialect(self):
+    def test_returns_none_when_no_dialect(self) -> None:
         hook = MagicMock(spec=["get_connection", "get_openlineage_database_info"])
         hook.get_openlineage_database_info.return_value = DatabaseInfo(scheme="myscheme")
 
@@ -473,7 +473,7 @@ class TestGetOpenlineageFacetsWithSql:
         assert result is None
 
     @mock.patch("airflow.providers.openlineage.sqlparser.SQLParser.generate_openlineage_metadata_from_sql")
-    def test_use_connection_false_skips_sqlalchemy_engine(self, mock_generate):
+    def test_use_connection_false_skips_sqlalchemy_engine(self, mock_generate) -> None:
         hook = MagicMock()
         db_info = DatabaseInfo(scheme="myscheme", authority="host:port")
         hook.get_openlineage_database_info.return_value = db_info
@@ -490,7 +490,7 @@ class TestGetOpenlineageFacetsWithSql:
         assert mock_generate.call_args.kwargs["sqlalchemy_engine"] is None
 
     @mock.patch("airflow.providers.openlineage.sqlparser.SQLParser.generate_openlineage_metadata_from_sql")
-    def test_use_connection_true_attempts_sqlalchemy_engine(self, mock_generate):
+    def test_use_connection_true_attempts_sqlalchemy_engine(self, mock_generate) -> None:
         hook = MagicMock()
         db_info = DatabaseInfo(scheme="myscheme", authority="host:port")
         hook.get_openlineage_database_info.return_value = db_info
@@ -505,7 +505,7 @@ class TestGetOpenlineageFacetsWithSql:
         hook.get_sqlalchemy_engine.assert_called_once()
 
     @mock.patch("airflow.providers.openlineage.sqlparser.SQLParser.generate_openlineage_metadata_from_sql")
-    def test_connection_provided_skips_get_connection(self, mock_generate):
+    def test_connection_provided_skips_get_connection(self, mock_generate) -> None:
         """When a pre-fetched connection is passed, hook.get_connection is not called."""
         hook = MagicMock()
         db_info = DatabaseInfo(scheme="myscheme", authority="host:port")
@@ -528,7 +528,7 @@ class TestGetOpenlineageFacetsWithSql:
         hook.get_openlineage_database_info.assert_called_once_with(prefetched_connection)
 
     @mock.patch("airflow.providers.openlineage.sqlparser.SQLParser.generate_openlineage_metadata_from_sql")
-    def test_database_info_provided_skips_get_openlineage_database_info(self, mock_generate):
+    def test_database_info_provided_skips_get_openlineage_database_info(self, mock_generate) -> None:
         """When pre-fetched database_info is passed, hook.get_openlineage_database_info is not called."""
         hook = MagicMock()
         prefetched_db_info = DatabaseInfo(scheme="myscheme", authority="host:port")
@@ -549,7 +549,7 @@ class TestGetOpenlineageFacetsWithSql:
         hook.get_openlineage_database_info.assert_not_called()
 
     @mock.patch("airflow.providers.openlineage.sqlparser.SQLParser.generate_openlineage_metadata_from_sql")
-    def test_both_connection_and_database_info_provided_skips_hook_lookups(self, mock_generate):
+    def test_both_connection_and_database_info_provided_skips_hook_lookups(self, mock_generate) -> None:
         """When both are passed, neither hook.get_connection nor get_openlineage_database_info is called."""
         hook = MagicMock()
         hook.get_openlineage_database_dialect.return_value = "generic"

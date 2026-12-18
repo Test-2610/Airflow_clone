@@ -58,11 +58,11 @@ def build_sensor(*, request_timeout: float = REQUEST_TIMEOUT) -> AzureAnalysisSe
 
 
 class TestAzureAnalysisServicesSensor:
-    def test_rejects_invalid_request_timeout(self):
+    def test_rejects_invalid_request_timeout(self) -> None:
         with pytest.raises(ValueError, match="request_timeout must be greater than zero"):
             build_sensor(request_timeout=0)
 
-    def test_execute_defers_with_provided_refresh_id(self):
+    def test_execute_defers_with_provided_refresh_id(self) -> None:
         with pytest.raises(TaskDeferred) as deferred:
             build_sensor().execute(context={})
 
@@ -73,14 +73,14 @@ class TestAzureAnalysisServicesSensor:
         assert trigger.request_timeout == REQUEST_TIMEOUT
         assert deferred.value.method_name == "execute_complete"
 
-    def test_execute_passes_sensor_timeout_to_defer(self):
+    def test_execute_passes_sensor_timeout_to_defer(self) -> None:
         with pytest.raises(TaskDeferred) as deferred:
             build_sensor().execute(context={})
 
         assert deferred.value.timeout == timedelta(seconds=TIMEOUT)
 
     @mock.patch.object(AzureAnalysisServicesHook, "get_refresh_status", autospec=True)
-    def test_execute_sensor_full_lifecycle(self, get_refresh_status):
+    def test_execute_sensor_full_lifecycle(self, get_refresh_status) -> None:
         get_refresh_status.return_value = AzureAnalysisServicesRefreshStatus.SUCCEEDED
 
         result, events = execute_operator(build_sensor())
@@ -109,6 +109,6 @@ class TestAzureAnalysisServicesSensor:
             {"status": "error", "message": "refresh failed", "refresh_id": REFRESH_ID},
         ],
     )
-    def test_execute_complete_rejects_malformed_event(self, event):
+    def test_execute_complete_rejects_malformed_event(self, event) -> None:
         with pytest.raises(AzureAnalysisServicesRefreshException):
             build_sensor().execute_complete(context={}, event=event)

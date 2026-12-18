@@ -195,7 +195,7 @@ def completed_runs(client: AirflowClient) -> dict[str, _CompletedRun]:
 
 
 @_by_dag
-def test_dag_run_succeeds(completed_runs: dict[str, _CompletedRun], lang_dag: _LangDag):
+def test_dag_run_succeeds(completed_runs: dict[str, _CompletedRun], lang_dag: _LangDag) -> None:
     run = completed_runs[lang_dag.dag_id]
     assert run.state == "success", f"Dag {lang_dag.dag_id} did not succeed. Final state: {run.state}"
 

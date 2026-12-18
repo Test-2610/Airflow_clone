@@ -41,7 +41,7 @@ CLIENT_SECRET2 = "test-client-secret2"
 
 
 class TestClientCredentialsGrantFlowTokenSupplier:
-    def test_get_subject_token_success(self):
+    def test_get_subject_token_success(self) -> None:
         token_supplier = ClientCredentialsGrantFlowTokenSupplier(
             oidc_issuer_url=MOCK_URL1,
             client_id=CLIENT_ID,
@@ -54,7 +54,7 @@ class TestClientCredentialsGrantFlowTokenSupplier:
 
         assert token == "mock-token"
 
-    def test_cache_token_decorator(self):
+    def test_cache_token_decorator(self) -> None:
         token_supplier = ClientCredentialsGrantFlowTokenSupplier(
             oidc_issuer_url=MOCK_URL2,
             client_id=CLIENT_ID,
@@ -80,7 +80,7 @@ class TestClientCredentialsGrantFlowTokenSupplier:
 
         assert token == "mock-token"
 
-    def test_cache_token_decorator_diff_credentials(self):
+    def test_cache_token_decorator_diff_credentials(self) -> None:
         token_supplier = ClientCredentialsGrantFlowTokenSupplier(
             oidc_issuer_url=MOCK_URL3,
             client_id=CLIENT_ID,
@@ -106,7 +106,7 @@ class TestClientCredentialsGrantFlowTokenSupplier:
 
         assert token == "mock-token2"
 
-    def test_cache_token_decorator_diff_extra_params(self):
+    def test_cache_token_decorator_diff_extra_params(self) -> None:
         token_supplier = ClientCredentialsGrantFlowTokenSupplier(
             oidc_issuer_url=MOCK_URL5,
             client_id=CLIENT_ID,
@@ -149,13 +149,13 @@ class TestClientCredentialsGrantFlowTokenSupplier:
             ),
         ],
     )
-    def test_get_subject_key_distinguishes_ambiguous_credentials(self, kwargs1, kwargs2):
+    def test_get_subject_key_distinguishes_ambiguous_credentials(self, kwargs1, kwargs2) -> None:
         token_supplier1 = ClientCredentialsGrantFlowTokenSupplier(oidc_issuer_url=MOCK_URL1, **kwargs1)
         token_supplier2 = ClientCredentialsGrantFlowTokenSupplier(oidc_issuer_url=MOCK_URL1, **kwargs2)
 
         assert token_supplier1.get_subject_key() != token_supplier2.get_subject_key()
 
-    def test_cache_token_expiration_date(self):
+    def test_cache_token_expiration_date(self) -> None:
         token_supplier = ClientCredentialsGrantFlowTokenSupplier(
             oidc_issuer_url=MOCK_URL4,
             client_id=CLIENT_ID,
@@ -174,7 +174,7 @@ class TestClientCredentialsGrantFlowTokenSupplier:
 
         assert token == "mock-token2"
 
-    def test_get_subject_token_failure(self):
+    def test_get_subject_token_failure(self) -> None:
         token_supplier = ClientCredentialsGrantFlowTokenSupplier(
             oidc_issuer_url=MOCK_URL4,
             client_id=CLIENT_ID3,
@@ -186,7 +186,7 @@ class TestClientCredentialsGrantFlowTokenSupplier:
         with pytest.raises(RefreshError):
             token_supplier.get_subject_token(ANY, ANY)
 
-    def test_extra_params_are_sent_in_the_token_request(self):
+    def test_extra_params_are_sent_in_the_token_request(self) -> None:
         token_supplier = ClientCredentialsGrantFlowTokenSupplier(
             oidc_issuer_url=MOCK_URL6,
             client_id=CLIENT_ID,
@@ -207,7 +207,7 @@ class TestClientCredentialsGrantFlowTokenSupplier:
             "scope": ["openid"],
         }
 
-    def test_extra_params_cannot_replace_grant_type(self):
+    def test_extra_params_cannot_replace_grant_type(self) -> None:
         # client_id and client_secret are named arguments, so only grant_type can arrive as an extra parameter
         with pytest.raises(ValueError, match="cannot replace grant_type"):
             ClientCredentialsGrantFlowTokenSupplier(

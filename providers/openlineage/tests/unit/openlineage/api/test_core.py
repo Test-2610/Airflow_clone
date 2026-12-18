@@ -23,7 +23,7 @@ from airflow.providers.openlineage.api import emit, is_openlineage_active
 _CORE = "airflow.providers.openlineage.api.core"
 
 
-def test_is_openlineage_active_true_when_enabled_and_listener_present():
+def test_is_openlineage_active_true_when_enabled_and_listener_present() -> None:
     with (
         mock.patch(f"{_CORE}.conf.is_disabled", return_value=False),
         mock.patch(f"{_CORE}.get_openlineage_listener", return_value=mock.MagicMock()),
@@ -31,12 +31,12 @@ def test_is_openlineage_active_true_when_enabled_and_listener_present():
         assert is_openlineage_active() is True
 
 
-def test_is_openlineage_active_false_when_disabled():
+def test_is_openlineage_active_false_when_disabled() -> None:
     with mock.patch(f"{_CORE}.conf.is_disabled", return_value=True):
         assert is_openlineage_active() is False
 
 
-def test_is_openlineage_active_false_when_listener_missing():
+def test_is_openlineage_active_false_when_listener_missing() -> None:
     with (
         mock.patch(f"{_CORE}.conf.is_disabled", return_value=False),
         mock.patch(f"{_CORE}.get_openlineage_listener", return_value=None),
@@ -44,7 +44,7 @@ def test_is_openlineage_active_false_when_listener_missing():
         assert is_openlineage_active() is False
 
 
-def test_emit_forwards_to_adapter():
+def test_emit_forwards_to_adapter() -> None:
     event = mock.MagicMock()
     with (
         mock.patch(f"{_CORE}.conf.is_disabled", return_value=False),
@@ -56,7 +56,7 @@ def test_emit_forwards_to_adapter():
         listener.adapter.emit.assert_called_once_with(event)
 
 
-def test_emit_noop_when_disabled():
+def test_emit_noop_when_disabled() -> None:
     event = mock.MagicMock()
     with (
         mock.patch(f"{_CORE}.conf.is_disabled", return_value=True),

@@ -32,7 +32,7 @@ def ver_client(client):
     return client
 
 
-def test_get_previous_dag_run_redirect(ver_client, session, dag_maker):
+def test_get_previous_dag_run_redirect(ver_client, session, dag_maker) -> None:
     with dag_maker(dag_id="test_dag_id", session=session, serialized=True):
         pass
     dag_maker.create_dagrun(

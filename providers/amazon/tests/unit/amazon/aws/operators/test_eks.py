@@ -320,7 +320,7 @@ class TestEksCreateClusterOperator:
         )
         assert_expected_waiter_type(mock_waiter, "FargateProfileActive")
 
-    def test_invalid_compute_value(self):
+    def test_invalid_compute_value(self) -> None:
         invalid_compute = EksCreateClusterOperator(
             task_id=TASK_ID,
             **self.create_cluster_params,
@@ -330,7 +330,7 @@ class TestEksCreateClusterOperator:
         with pytest.raises(ValueError, match="Provided compute type is not supported."):
             invalid_compute.execute({})
 
-    def test_nodegroup_compute_missing_nodegroup_role_arn(self):
+    def test_nodegroup_compute_missing_nodegroup_role_arn(self) -> None:
         missing_nodegroup_role_arn = EksCreateClusterOperator(
             task_id=TASK_ID,
             **self.create_cluster_params,
@@ -343,7 +343,7 @@ class TestEksCreateClusterOperator:
         ):
             missing_nodegroup_role_arn.execute({})
 
-    def test_fargate_compute_missing_fargate_pod_execution_role_arn(self):
+    def test_fargate_compute_missing_fargate_pod_execution_role_arn(self) -> None:
         missing_fargate_pod_execution_role_arn = EksCreateClusterOperator(
             task_id=TASK_ID,
             **self.create_cluster_params,
@@ -356,7 +356,7 @@ class TestEksCreateClusterOperator:
         ):
             missing_fargate_pod_execution_role_arn.execute({})
 
-    def test_init_with_region(self):
+    def test_init_with_region(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning) as m:
             m.operator = EksCreateClusterOperator(
                 task_id=TASK_ID,
@@ -367,7 +367,7 @@ class TestEksCreateClusterOperator:
         assert m.operator.region_name == "us-east-2"
 
     @mock.patch.object(EksHook, "create_cluster")
-    def test_eks_create_cluster_short_circuit_early(self, mock_create_cluster, caplog):
+    def test_eks_create_cluster_short_circuit_early(self, mock_create_cluster, caplog) -> None:
         mock_create_cluster.return_value = None
         eks_create_cluster_operator = EksCreateClusterOperator(
             task_id=TASK_ID,
@@ -426,7 +426,7 @@ class TestEksCreateClusterOperator:
         assert isinstance(exc.value.trigger, trigger_class)
         assert mock_create_compute.call_args.kwargs["wait_for_completion"] is False
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         op = EksCreateClusterOperator(
             task_id=TASK_ID, **self.create_cluster_params, compute="fargate", region_name="us-east-1"
         )
@@ -502,7 +502,7 @@ class TestEksCreateFargateProfileOperator:
     @pytest.mark.parametrize("wait_for_completion", [True, False], ids=["wait", "no_wait"])
     @mock.patch.object(Waiter, "wait")
     @mock.patch.object(EksHook, "create_fargate_profile")
-    def test_create_fargate_profile_deferrable(self, _, mock_waiter, wait_for_completion):
+    def test_create_fargate_profile_deferrable(self, _, mock_waiter, wait_for_completion) -> None:
         op_kwargs = {**self.create_fargate_profile_params}
         operator = EksCreateFargateProfileOperator(
             task_id=TASK_ID,
@@ -544,12 +544,12 @@ class TestEksCreateFargateProfileOperator:
         assert mock_create_fargate_profile.call_count == 2
         mock_create_fargate_profile.assert_called_with(**convert_keys(self.create_fargate_profile_params))
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         op = EksCreateFargateProfileOperator(task_id=TASK_ID, **self.create_fargate_profile_params)
 
         validate_template_fields(op)
 
-    def test_init_with_region(self):
+    def test_init_with_region(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning) as m:
             m.operator = EksCreateFargateProfileOperator(
                 task_id=TASK_ID,
@@ -645,13 +645,13 @@ class TestEksCreateNodegroupOperator:
         assert isinstance(exc.value.trigger, EksCreateNodegroupTrigger)
         mock_waiter.assert_not_called()
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         op_kwargs = {**self.create_nodegroup_params}
         op = EksCreateNodegroupOperator(task_id=TASK_ID, **op_kwargs)
 
         validate_template_fields(op)
 
-    def test_init_with_region(self):
+    def test_init_with_region(self) -> None:
         op_kwargs = {**self.create_nodegroup_params}
 
         with pytest.warns(AirflowProviderDeprecationWarning) as m:
@@ -820,7 +820,7 @@ class TestEksDeleteClusterOperator:
         assert_expected_waiter_type(mock_waiter, "ClusterDeleted")
 
     @pytest.mark.parametrize("wait_for_completion", [True, False], ids=["wait", "no_wait"])
-    def test_eks_delete_cluster_operator_with_deferrable(self, wait_for_completion):
+    def test_eks_delete_cluster_operator_with_deferrable(self, wait_for_completion) -> None:
         self.delete_cluster_operator.deferrable = True
         self.delete_cluster_operator.wait_for_completion = wait_for_completion
         with (
@@ -830,7 +830,7 @@ class TestEksDeleteClusterOperator:
             self.delete_cluster_operator.execute({})
 
     @pytest.mark.parametrize("status", ["deleted", "success"])
-    def test_execute_complete_when_trigger_yields_deleted(self, caplog, status):
+    def test_execute_complete_when_trigger_yields_deleted(self, caplog, status) -> None:
         # EksDeleteClusterTrigger reports a deleted cluster with status "deleted".
         # Also accept "success" for forward-compat with the usual event.
         self.delete_cluster_operator.execute_complete(context={}, event={"status": status})
@@ -853,7 +853,7 @@ class TestEksDeleteClusterOperator:
 
     @mock.patch.object(Waiter, "wait")
     @mock.patch.object(EksHook, "delete_cluster")
-    def test_delete_cluster_with_waiter_config(self, mock_delete_cluster, mock_waiter):
+    def test_delete_cluster_with_waiter_config(self, mock_delete_cluster, mock_waiter) -> None:
         op = EksDeleteClusterOperator(
             task_id=TASK_ID,
             cluster_name=CLUSTER_NAME,
@@ -949,10 +949,10 @@ class TestEksDeleteClusterOperator:
             clusterName=self.cluster_name, fargateProfileName="fp1"
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.delete_cluster_operator)
 
-    def test_init_with_region(self):
+    def test_init_with_region(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning) as m:
             m.operator = EksDeleteClusterOperator(
                 task_id=TASK_ID, cluster_name=self.cluster_name, region="us-east-2"
@@ -971,7 +971,7 @@ class TestEksDeleteNodegroupOperator:
 
     @mock.patch.object(Waiter, "wait")
     @mock.patch.object(EksHook, "delete_nodegroup")
-    def test_existing_nodegroup(self, mock_delete_nodegroup, mock_waiter):
+    def test_existing_nodegroup(self, mock_delete_nodegroup, mock_waiter) -> None:
         self.delete_nodegroup_operator.execute({})
 
         mock_delete_nodegroup.assert_called_once_with(
@@ -981,7 +981,7 @@ class TestEksDeleteNodegroupOperator:
 
     @mock.patch.object(Waiter, "wait")
     @mock.patch.object(EksHook, "delete_nodegroup")
-    def test_existing_nodegroup_with_wait(self, mock_delete_nodegroup, mock_waiter):
+    def test_existing_nodegroup_with_wait(self, mock_delete_nodegroup, mock_waiter) -> None:
         self.delete_nodegroup_operator.wait_for_completion = True
 
         self.delete_nodegroup_operator.execute({})
@@ -1014,7 +1014,7 @@ class TestEksDeleteNodegroupOperator:
 
     @mock.patch.object(Waiter, "wait")
     @mock.patch.object(EksHook, "delete_nodegroup")
-    def test_delete_nodegroup_with_waiter_config(self, mock_delete_nodegroup, mock_waiter):
+    def test_delete_nodegroup_with_waiter_config(self, mock_delete_nodegroup, mock_waiter) -> None:
         op = EksDeleteNodegroupOperator(
             task_id=TASK_ID,
             cluster_name=CLUSTER_NAME,
@@ -1038,7 +1038,7 @@ class TestEksDeleteNodegroupOperator:
 
     @pytest.mark.parametrize("wait_for_completion", [True, False], ids=["wait", "no_wait"])
     @mock.patch.object(EksHook, "delete_nodegroup")
-    def test_delete_nodegroup_deferrable(self, _, wait_for_completion):
+    def test_delete_nodegroup_deferrable(self, _, wait_for_completion) -> None:
         self.delete_nodegroup_operator.deferrable = True
         self.delete_nodegroup_operator.wait_for_completion = wait_for_completion
 
@@ -1049,10 +1049,10 @@ class TestEksDeleteNodegroupOperator:
             self.delete_nodegroup_operator.execute({})
         assert isinstance(exc.value.trigger, EksDeleteNodegroupTrigger)
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.delete_nodegroup_operator)
 
-    def test_init_with_region(self):
+    def test_init_with_region(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning) as m:
             m.operator = EksDeleteNodegroupOperator(
                 task_id=TASK_ID,
@@ -1074,7 +1074,7 @@ class TestEksDeleteFargateProfileOperator:
 
     @mock.patch.object(Waiter, "wait")
     @mock.patch.object(EksHook, "delete_fargate_profile")
-    def test_existing_fargate_profile(self, mock_delete_fargate_profile, mock_waiter):
+    def test_existing_fargate_profile(self, mock_delete_fargate_profile, mock_waiter) -> None:
         self.delete_fargate_profile_operator.execute({})
 
         mock_delete_fargate_profile.assert_called_once_with(
@@ -1084,7 +1084,7 @@ class TestEksDeleteFargateProfileOperator:
 
     @mock.patch.object(Waiter, "wait")
     @mock.patch.object(EksHook, "delete_fargate_profile")
-    def test_existing_fargate_profile_with_wait(self, mock_delete_fargate_profile, mock_waiter):
+    def test_existing_fargate_profile_with_wait(self, mock_delete_fargate_profile, mock_waiter) -> None:
         self.delete_fargate_profile_operator.wait_for_completion = True
 
         self.delete_fargate_profile_operator.execute({})
@@ -1102,7 +1102,7 @@ class TestEksDeleteFargateProfileOperator:
 
     @pytest.mark.parametrize("wait_for_completion", [True, False], ids=["wait", "no_wait"])
     @mock.patch.object(EksHook, "delete_fargate_profile")
-    def test_delete_fargate_profile_deferrable(self, _, wait_for_completion):
+    def test_delete_fargate_profile_deferrable(self, _, wait_for_completion) -> None:
         self.delete_fargate_profile_operator.deferrable = True
         self.delete_fargate_profile_operator.wait_for_completion = wait_for_completion
 
@@ -1130,10 +1130,10 @@ class TestEksDeleteFargateProfileOperator:
             clusterName=self.cluster_name, fargateProfileName=self.fargate_profile_name
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.delete_fargate_profile_operator)
 
-    def test_init_with_region(self):
+    def test_init_with_region(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning) as m:
             m.operator = EksDeleteFargateProfileOperator(
                 task_id=TASK_ID,
@@ -1294,7 +1294,7 @@ class TestEksPodOperator:
             ),
         ],
     )
-    def test_on_finish_action_handler(self, compatible_kpo, kwargs, expected_attributes):
+    def test_on_finish_action_handler(self, compatible_kpo, kwargs, expected_attributes) -> None:
         kpo_init_args_mock = mock.MagicMock(**{"parameters": ["on_finish_action"] if compatible_kpo else []})
 
         with mock.patch("inspect.signature", return_value=kpo_init_args_mock):
@@ -1311,7 +1311,7 @@ class TestEksPodOperator:
             for expected_attr in expected_attributes:
                 assert op.__getattribute__(expected_attr) == expected_attributes[expected_attr]
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         op = EksPodOperator(
             task_id="run_pod",
             pod_name="run_pod",
@@ -1492,7 +1492,7 @@ class TestEksPodOperator:
     @mock.patch(
         "airflow.providers.cncf.kubernetes.operators.pod.KubernetesPodOperator.convert_config_file_to_dict"
     )
-    def test_invoke_defer_method_uses_eks_trigger(self, mock_convert_config):
+    def test_invoke_defer_method_uses_eks_trigger(self, mock_convert_config) -> None:
         """invoke_defer_method should create an EksPodTrigger and call defer."""
         op = EksPodOperator(
             task_id="run_pod",
@@ -1527,7 +1527,7 @@ class TestEksPodOperator:
     @mock.patch(
         "airflow.providers.cncf.kubernetes.operators.pod.KubernetesPodOperator.convert_config_file_to_dict"
     )
-    def test_invoke_defer_method_raises_when_pod_is_none(self, mock_convert_config):
+    def test_invoke_defer_method_raises_when_pod_is_none(self, mock_convert_config) -> None:
         """invoke_defer_method should raise RuntimeError when pod is None."""
         op = EksPodOperator(
             task_id="run_pod",
@@ -1548,14 +1548,14 @@ class TestEksPodOperator:
 
 
 @mock.patch.dict("sys.modules", {"airflow.providers.cncf.kubernetes.operators.pod_exec": None})
-def test_eks_operators_remain_available_without_pod_exec():
+def test_eks_operators_remain_available_without_pod_exec() -> None:
     operators = runpy.run_path(eks.__file__)
 
     operators["EksPodOperator"](task_id="existing_operator", cluster_name=CLUSTER_NAME)
 
 
 @mock.patch.dict("sys.modules", {"airflow.providers.cncf.kubernetes.operators.pod_exec": None})
-def test_eks_pod_exec_requires_available_kubernetes_pod_exec():
+def test_eks_pod_exec_requires_available_kubernetes_pod_exec() -> None:
     operators = runpy.run_path(eks.__file__)
 
     with pytest.raises(
@@ -1570,7 +1570,7 @@ def test_eks_pod_exec_requires_available_kubernetes_pod_exec():
 class TestEksPodExecOperator:
     @pytest.mark.parametrize("parameter", ["in_cluster", "config_file", "cluster_context"])
     @pytest.mark.parametrize("value", [None, "custom-value"])
-    def test_rejects_managed_kubernetes_parameters(self, parameter, value):
+    def test_rejects_managed_kubernetes_parameters(self, parameter, value) -> None:
         with pytest.raises(
             ValueError, match=f"The {parameter} is not an allowed parameter for the EksPodExecOperator"
         ):
@@ -1646,7 +1646,7 @@ class TestEksPodExecOperator:
         autospec=True,
     )
     @mock.patch("airflow.providers.amazon.aws.operators.eks.EksHook", autospec=True)
-    def test_execute_clears_config_file_on_failure(self, eks_hook_mock, pod_exec_execute_mock):
+    def test_execute_clears_config_file_on_failure(self, eks_hook_mock, pod_exec_execute_mock) -> None:
         eks_hook = self.configure_eks_auth(eks_hook_mock)
         error = RuntimeError("command failed")
         pod_exec_execute_mock.side_effect = error
@@ -1712,7 +1712,7 @@ class TestEksPodExecOperator:
         ]
 
     @pytest.mark.parametrize("kubernetes_conn_id", ["eks_kubernetes", None])
-    def test_kubernetes_connection_can_be_configured(self, kubernetes_conn_id):
+    def test_kubernetes_connection_can_be_configured(self, kubernetes_conn_id) -> None:
         operator = EksPodExecOperator(
             task_id="run_command",
             cluster_name=CLUSTER_NAME,
@@ -1729,7 +1729,7 @@ class TestEksPodExecOperator:
         autospec=True,
     )
     @mock.patch("airflow.providers.amazon.aws.operators.eks.EksHook", autospec=True)
-    def test_execute_propagates_auth_context_failure(self, eks_hook_mock, pod_exec_execute_mock):
+    def test_execute_propagates_auth_context_failure(self, eks_hook_mock, pod_exec_execute_mock) -> None:
         eks_hook = self.configure_eks_auth(eks_hook_mock)
         error = RuntimeError("Unable to retrieve AWS credentials")
         eks_hook.generate_config_file_with_credentials.return_value.__enter__.side_effect = error
@@ -1746,7 +1746,7 @@ class TestEksPodExecOperator:
         assert raised.value is error
         pod_exec_execute_mock.assert_not_called()
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = EksPodExecOperator(
             task_id="run_command",
             cluster_name=CLUSTER_NAME,

@@ -133,7 +133,7 @@ class TestEcsBaseOperator(EcsBaseTestCase):
 
     @pytest.mark.parametrize("aws_conn_id", [None, NOTSET, "aws_test_conn"])
     @pytest.mark.parametrize("region_name", [None, NOTSET, "ca-central-1"])
-    def test_initialise_operator(self, aws_conn_id, region_name):
+    def test_initialise_operator(self, aws_conn_id, region_name) -> None:
         """Test initialize operator."""
         op_kw = {"aws_conn_id": aws_conn_id, "region_name": region_name}
         op_kw = {k: v for k, v in op_kw.items() if v is not NOTSET}
@@ -144,7 +144,7 @@ class TestEcsBaseOperator(EcsBaseTestCase):
 
     @pytest.mark.parametrize("aws_conn_id", [None, NOTSET, "aws_test_conn"])
     @pytest.mark.parametrize("region_name", [None, NOTSET, "ca-central-1"])
-    def test_initialise_operator_hook(self, aws_conn_id, region_name):
+    def test_initialise_operator_hook(self, aws_conn_id, region_name) -> None:
         """Test initialize operator."""
         op_kw = {"aws_conn_id": aws_conn_id, "region_name": region_name}
         op_kw = {k: v for k, v in op_kw.items() if v is not NOTSET}
@@ -186,7 +186,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
         self.set_up_operator()
         self.mock_context = mock.MagicMock()
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.ecs.task_definition == "t"
         assert self.ecs.cluster == "c"
         assert self.ecs.overrides == {}
@@ -201,7 +201,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
             pytest.param({"cancel_on_kill": False}, False, False, id="preserve-task-without-logs"),
         ],
     )
-    def test_on_kill_stops_log_fetcher_and_respects_task_policy(self, options, stop_task, fetch_logs):
+    def test_on_kill_stops_log_fetcher_and_respects_task_policy(self, options, stop_task, fetch_logs) -> None:
         self.set_up_operator(stop_task_on_failure=False, **options)
         self.ecs.arn = f"arn:aws:ecs:eu-west-3:012345678910:task/{TASK_ID}"
         self.ecs.task_log_fetcher = mock.Mock(spec=AwsTaskLogFetcher) if fetch_logs else None
@@ -219,7 +219,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
         if fetch_logs:
             self.ecs.task_log_fetcher.stop.assert_called_once_with()
 
-    def test_on_kill_preserve_task_does_not_create_client(self):
+    def test_on_kill_preserve_task_does_not_create_client(self) -> None:
         self.set_up_operator(cancel_on_kill=False)
         self.ecs.arn = f"arn:aws:ecs:eu-west-3:012345678910:task/{TASK_ID}"
         self.ecs.task_log_fetcher = mock.Mock(spec=AwsTaskLogFetcher)
@@ -231,7 +231,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
         assert "client" not in self.ecs.__dict__
 
     @pytest.mark.parametrize("missing", ["client", "arn"], ids=["missing-client", "missing-arn"])
-    def test_on_kill_stops_log_fetcher_without_ecs_task_details(self, missing):
+    def test_on_kill_stops_log_fetcher_without_ecs_task_details(self, missing) -> None:
         # Filling the cached_property's slot stands in for a hook that returned no client.
         self.ecs.__dict__["client"] = None if missing == "client" else self.client
         self.ecs.arn = None if missing == "arn" else f"arn:aws:ecs:eu-west-3:012345678910:task/{TASK_ID}"
@@ -242,7 +242,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
 
         self.ecs.task_log_fetcher.stop.assert_called_once_with()
 
-    def test_get_task_log_fetcher_uses_region_name_when_awslogs_region_not_set(self):
+    def test_get_task_log_fetcher_uses_region_name_when_awslogs_region_not_set(self) -> None:
         self.set_up_operator(
             awslogs_group="awslogs-group", awslogs_stream_prefix="prefix", region_name="region"
         )
@@ -446,12 +446,12 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
         check_mock.assert_called_once_with()
         assert self.ecs.arn == f"arn:aws:ecs:us-east-1:012345678910:task/{TASK_ID}"
 
-    def test_task_id_parsing(self):
+    def test_task_id_parsing(self) -> None:
         id = EcsRunTaskOperator._get_ecs_task_id(f"arn:aws:ecs:us-east-1:012345678910:task/{TASK_ID}")
         assert id == TASK_ID
 
     @mock.patch.object(EcsBaseOperator, "client")
-    def test_execute_warns_when_fetching_logs_without_waiting(self, client_mock, caplog):
+    def test_execute_warns_when_fetching_logs_without_waiting(self, client_mock, caplog) -> None:
         self.set_up_operator(
             awslogs_group="awslogs-group",
             awslogs_stream_prefix="prefix",
@@ -472,7 +472,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
         )
 
     @mock.patch.object(EcsBaseOperator, "client")
-    def test_execute_with_failures(self, client_mock):
+    def test_execute_with_failures(self, client_mock) -> None:
         resp_failures = deepcopy(RESPONSE_WITHOUT_FAILURES)
         resp_failures["failures"].append("dummy error")
         client_mock.run_task.return_value = resp_failures
@@ -502,7 +502,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
         )
 
     @mock.patch.object(EcsBaseOperator, "client")
-    def test_wait_end_tasks(self, client_mock):
+    def test_wait_end_tasks(self, client_mock) -> None:
         self.ecs.arn = "arn"
 
         self.ecs._wait_for_task_ended()
@@ -512,7 +512,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
         )
 
     @mock.patch.object(EcsBaseOperator, "client")
-    def test_check_success_tasks_raises_failed_to_start(self, client_mock):
+    def test_check_success_tasks_raises_failed_to_start(self, client_mock) -> None:
         self.ecs.arn = "arn"
 
         client_mock.describe_tasks.return_value = {
@@ -533,7 +533,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
 
     @mock.patch.object(EcsBaseOperator, "client")
     @mock.patch("airflow.providers.amazon.aws.utils.task_log_fetcher.AwsTaskLogFetcher")
-    def test_check_success_tasks_raises_cloudwatch_logs(self, log_fetcher_mock, client_mock):
+    def test_check_success_tasks_raises_cloudwatch_logs(self, log_fetcher_mock, client_mock) -> None:
         self.ecs.arn = "arn"
         self.ecs.task_log_fetcher = log_fetcher_mock
 
@@ -552,7 +552,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
 
     @mock.patch.object(EcsBaseOperator, "client")
     @mock.patch("airflow.providers.amazon.aws.utils.task_log_fetcher.AwsTaskLogFetcher")
-    def test_check_success_tasks_raises_cloudwatch_logs_empty(self, log_fetcher_mock, client_mock):
+    def test_check_success_tasks_raises_cloudwatch_logs_empty(self, log_fetcher_mock, client_mock) -> None:
         self.ecs.arn = "arn"
         self.ecs.task_log_fetcher = log_fetcher_mock
 
@@ -569,7 +569,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
         client_mock.describe_tasks.assert_called_once_with(cluster="c", tasks=["arn"])
 
     @mock.patch.object(EcsBaseOperator, "client")
-    def test_check_success_tasks_raises_logs_disabled(self, client_mock):
+    def test_check_success_tasks_raises_logs_disabled(self, client_mock) -> None:
         self.ecs.arn = "arn"
 
         client_mock.describe_tasks.return_value = {
@@ -585,7 +585,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
         client_mock.describe_tasks.assert_called_once_with(cluster="c", tasks=["arn"])
 
     @mock.patch.object(EcsBaseOperator, "client")
-    def test_check_success_tasks_handles_initialization_failure(self, client_mock):
+    def test_check_success_tasks_handles_initialization_failure(self, client_mock) -> None:
         self.ecs.arn = "arn"
 
         # exitCode is missing during some container initialization failures
@@ -601,7 +601,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
         client_mock.describe_tasks.assert_called_once_with(cluster="c", tasks=["arn"])
 
     @mock.patch.object(EcsBaseOperator, "client")
-    def test_check_success_tasks_raises_pending(self, client_mock):
+    def test_check_success_tasks_raises_pending(self, client_mock) -> None:
         self.ecs.arn = "arn"
         client_mock.describe_tasks.return_value = {
             "tasks": [{"containers": [{"name": "container-name", "lastStatus": "PENDING"}]}]
@@ -613,7 +613,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
         client_mock.describe_tasks.assert_called_once_with(cluster="c", tasks=["arn"])
 
     @mock.patch.object(EcsBaseOperator, "client")
-    def test_check_success_tasks_raises_multiple(self, client_mock):
+    def test_check_success_tasks_raises_multiple(self, client_mock) -> None:
         self.ecs.arn = "arn"
         client_mock.describe_tasks.return_value = {
             "tasks": [
@@ -629,7 +629,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
         client_mock.describe_tasks.assert_called_once_with(cluster="c", tasks=["arn"])
 
     @mock.patch.object(EcsBaseOperator, "client")
-    def test_host_terminated_raises(self, client_mock):
+    def test_host_terminated_raises(self, client_mock) -> None:
         self.ecs.arn = "arn"
         client_mock.describe_tasks.return_value = {
             "tasks": [
@@ -660,7 +660,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
         client_mock.describe_tasks.assert_called_once_with(cluster="c", tasks=["arn"])
 
     @mock.patch.object(EcsBaseOperator, "client")
-    def test_check_success_task_not_raises(self, client_mock):
+    def test_check_success_task_not_raises(self, client_mock) -> None:
         self.ecs.arn = "arn"
         client_mock.describe_tasks.return_value = {
             "tasks": [{"containers": [{"name": "container-name", "lastStatus": "STOPPED", "exitCode": 0}]}]
@@ -669,7 +669,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
         client_mock.describe_tasks.assert_called_once_with(cluster="c", tasks=["arn"])
 
     @mock.patch.object(EcsBaseOperator, "client")
-    def test_check_success_task_raises_skip_exception(self, client_mock):
+    def test_check_success_task_raises_skip_exception(self, client_mock) -> None:
         self.ecs.arn = "arn"
         self.ecs.skip_on_exit_code = [2]
         client_mock.describe_tasks.return_value = {
@@ -680,7 +680,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
 
     @mock.patch.object(EcsBaseOperator, "client")
     @mock.patch("airflow.providers.amazon.aws.utils.task_log_fetcher.AwsTaskLogFetcher")
-    def test_check_success_task_skip_exception_with_logs(self, log_fetcher_mock, client_mock):
+    def test_check_success_task_skip_exception_with_logs(self, log_fetcher_mock, client_mock) -> None:
         self.ecs.arn = "arn"
         self.ecs.skip_on_exit_code = [2]
         self.ecs.task_log_fetcher = log_fetcher_mock
@@ -712,7 +712,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
             self.ecs._check_success_task()
 
     @mock.patch.object(EcsBaseOperator, "client")
-    def test_check_success_task_unmatched_exit_code_raises_airflow_exception(self, client_mock):
+    def test_check_success_task_unmatched_exit_code_raises_airflow_exception(self, client_mock) -> None:
         """Exit codes not in skip_on_exit_code raise AirflowException."""
         self.ecs.arn = "arn"
         self.ecs.skip_on_exit_code = [2]
@@ -753,7 +753,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
         client_mock.describe_tasks.assert_called_once_with(cluster="c", tasks=["arn"])
 
     @mock.patch.object(EcsBaseOperator, "client")
-    def test_check_success_task_fail_on_exit_code_preserves_log_tail(self, client_mock):
+    def test_check_success_task_fail_on_exit_code_preserves_log_tail(self, client_mock) -> None:
         self.set_up_operator(fail_on_exit_code=2)
         self.ecs.arn = "arn"
         self.ecs.task_log_fetcher = mock.Mock(spec=AwsTaskLogFetcher)
@@ -889,7 +889,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
 
     @mock.patch.object(EcsBaseOperator, "client")
     @mock.patch("airflow.providers.amazon.aws.utils.task_log_fetcher.AwsTaskLogFetcher")
-    def test_execute_xcom_with_log(self, log_fetcher_mock, client_mock):
+    def test_execute_xcom_with_log(self, log_fetcher_mock, client_mock) -> None:
         self.ecs.do_xcom_push = True
         self.ecs.task_log_fetcher = log_fetcher_mock
 
@@ -902,7 +902,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
 
     @mock.patch.object(EcsBaseOperator, "client")
     @mock.patch("airflow.providers.amazon.aws.utils.task_log_fetcher.AwsTaskLogFetcher")
-    def test_execute_xcom_with_no_log(self, log_fetcher_mock, client_mock):
+    def test_execute_xcom_with_no_log(self, log_fetcher_mock, client_mock) -> None:
         self.ecs.do_xcom_push = True
         self.ecs.task_log_fetcher = log_fetcher_mock
 
@@ -914,7 +914,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
         assert self.ecs.execute(mock_context) is None
 
     @mock.patch.object(EcsBaseOperator, "client")
-    def test_execute_xcom_with_no_log_fetcher(self, client_mock):
+    def test_execute_xcom_with_no_log_fetcher(self, client_mock) -> None:
         self.ecs.do_xcom_push = True
 
         mock_ti = mock.MagicMock()
@@ -924,7 +924,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
 
     @mock.patch.object(EcsBaseOperator, "client")
     @mock.patch.object(AwsTaskLogFetcher, "get_last_log_message", return_value="Log output")
-    def test_execute_xcom_disabled(self, log_fetcher_mock, client_mock):
+    def test_execute_xcom_disabled(self, log_fetcher_mock, client_mock) -> None:
         self.ecs.do_xcom_push = False
 
         mock_ti = mock.MagicMock()
@@ -934,7 +934,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
 
     @pytest.mark.parametrize("wait_for_completion", [True, False])
     @mock.patch.object(EcsRunTaskOperator, "client")
-    def test_with_defer(self, client_mock, wait_for_completion):
+    def test_with_defer(self, client_mock, wait_for_completion) -> None:
         self.ecs.deferrable = True
         self.ecs.wait_for_completion = wait_for_completion
 
@@ -953,7 +953,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
         assert deferred.value.trigger.task_arn == f"arn:aws:ecs:us-east-1:012345678910:task/{TASK_ID}"
 
     @mock.patch.object(EcsRunTaskOperator, "client")
-    def test_with_defer_passes_awslogs_region_to_trigger(self, client_mock):
+    def test_with_defer_passes_awslogs_region_to_trigger(self, client_mock) -> None:
         self.set_up_operator(
             awslogs_group="awslogs-group",
             awslogs_region="logs-region",
@@ -976,7 +976,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
         assert deferred.value.trigger.log_region_name == "logs-region"
 
     @mock.patch.object(EcsRunTaskOperator, "client", new_callable=PropertyMock)
-    def test_execute_complete(self, client_mock):
+    def test_execute_complete(self, client_mock) -> None:
         event = {"status": "success", "task_arn": "my_arn", "cluster": "test_cluster"}
         self.ecs.reattach = True
 
@@ -990,7 +990,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
 
     @mock.patch("airflow.providers.amazon.aws.operators.ecs.AwsLogsHook")
     @mock.patch.object(EcsRunTaskOperator, "_check_success_task")
-    def test_execute_complete_uses_awslogs_region(self, check_mock, logs_hook_mock):
+    def test_execute_complete_uses_awslogs_region(self, check_mock, logs_hook_mock) -> None:
         self.set_up_operator(
             awslogs_group="awslogs-group",
             awslogs_region="logs-region",
@@ -1049,7 +1049,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
 
     @mock.patch.object(EcsBaseOperator, "client")
     @mock.patch("airflow.providers.amazon.aws.utils.task_log_fetcher.AwsTaskLogFetcher")
-    def test_container_name_in_log_stream(self, client_mock, log_fetcher_mock):
+    def test_container_name_in_log_stream(self, client_mock, log_fetcher_mock) -> None:
         container_name = "container-name"
         prefix = "prefix"
         self.set_up_operator(
@@ -1060,7 +1060,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
 
     @mock.patch.object(EcsBaseOperator, "client")
     @mock.patch("airflow.providers.amazon.aws.operators.ecs.sleep", return_value=None)
-    def test_container_name_not_set(self, sleep_mock, client_mock):
+    def test_container_name_not_set(self, sleep_mock, client_mock) -> None:
         self.set_up_operator(
             awslogs_group="awslogs-group",
             awslogs_stream_prefix="prefix",
@@ -1078,7 +1078,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
     @mock.patch.object(EcsBaseOperator, "client")
     @mock.patch.object(EcsBaseOperator, "log")
     @mock.patch("airflow.providers.amazon.aws.operators.ecs.sleep", return_value=None)
-    def test_container_name_resolution_fails_logs_message(self, sleep_mock, log_mock, client_mock):
+    def test_container_name_resolution_fails_logs_message(self, sleep_mock, log_mock, client_mock) -> None:
         self.set_up_operator(
             awslogs_group="test-group",
             awslogs_stream_prefix="prefix",
@@ -1096,7 +1096,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
         )
 
     @mock.patch.object(EcsBaseOperator, "client")
-    def test_container_name_not_polled(self, client_mock):
+    def test_container_name_not_polled(self, client_mock) -> None:
         self.set_up_operator(
             awslogs_group=None,
             awslogs_stream_prefix=None,
@@ -1111,7 +1111,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
     @pytest.mark.parametrize(
         "stop_task_on_failure", [True, False], ids=["cleanup-on-failure", "preserve-on-failure"]
     )
-    def test_cleanup_on_post_start_failure(self, wait_mock, client_mock, stop_task_on_failure):
+    def test_cleanup_on_post_start_failure(self, wait_mock, client_mock, stop_task_on_failure) -> None:
         """
         Ensure that if an ECS task is started successfully but a subsequent
         post-start step fails (e.g. DescribeTasks permission denied),
@@ -1157,7 +1157,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
 
     @mock.patch.object(EcsBaseOperator, "client")
     @mock.patch.object(EcsRunTaskOperator, "_wait_for_task_ended")
-    def test_cleanup_failure_does_not_mask_original_exception(self, wait_mock, client_mock):
+    def test_cleanup_failure_does_not_mask_original_exception(self, wait_mock, client_mock) -> None:
         """
         Ensure that failure during ECS cleanup does not override
         the original post-start exception.
@@ -1206,7 +1206,7 @@ class TestEcsRunTaskOperator(EcsBaseTestCase):
 
 class TestEcsCreateClusterOperator(EcsBaseTestCase):
     @pytest.mark.parametrize(("waiter_delay", "waiter_max_attempts"), WAITERS_TEST_CASES)
-    def test_execute_with_waiter(self, patch_hook_waiters, waiter_delay, waiter_max_attempts):
+    def test_execute_with_waiter(self, patch_hook_waiters, waiter_delay, waiter_max_attempts) -> None:
         mocked_waiters = mock.MagicMock(name="MockedHookWaitersMethod")
         patch_hook_waiters.return_value = mocked_waiters
         op = EcsCreateClusterOperator(
@@ -1231,7 +1231,7 @@ class TestEcsCreateClusterOperator(EcsBaseTestCase):
 
     @pytest.mark.parametrize("wait_for_completion", [True, False])
     @mock.patch.object(EcsCreateClusterOperator, "client")
-    def test_execute_deferrable(self, mock_client: MagicMock, wait_for_completion):
+    def test_execute_deferrable(self, mock_client: MagicMock, wait_for_completion) -> None:
         op = EcsCreateClusterOperator(
             task_id="task",
             cluster_name=CLUSTER_NAME,
@@ -1253,7 +1253,7 @@ class TestEcsCreateClusterOperator(EcsBaseTestCase):
         assert defer.value.trigger.waiter_delay == 12
         assert defer.value.trigger.attempts == 34
 
-    def test_execute_immediate_create(self, patch_hook_waiters):
+    def test_execute_immediate_create(self, patch_hook_waiters) -> None:
         """Test if cluster created during initial request."""
         op = EcsCreateClusterOperator(task_id="task", cluster_name=CLUSTER_NAME, wait_for_completion=True)
         with mock.patch.object(self.client, "create_cluster") as mock_client_method:
@@ -1263,7 +1263,7 @@ class TestEcsCreateClusterOperator(EcsBaseTestCase):
         patch_hook_waiters.assert_not_called()
         assert result == {"status": "ACTIVE", "foo": "bar"}
 
-    def test_execute_without_waiter(self, patch_hook_waiters):
+    def test_execute_without_waiter(self, patch_hook_waiters) -> None:
         op = EcsCreateClusterOperator(task_id="task", cluster_name=CLUSTER_NAME, wait_for_completion=False)
         with mock.patch.object(self.client, "create_cluster") as mock_client_method:
             result = op.execute({})
@@ -1271,7 +1271,7 @@ class TestEcsCreateClusterOperator(EcsBaseTestCase):
         patch_hook_waiters.assert_not_called()
         assert result is not None
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         op = EcsCreateClusterOperator(
             task_id="task",
             cluster_name=CLUSTER_NAME,
@@ -1285,7 +1285,7 @@ class TestEcsCreateClusterOperator(EcsBaseTestCase):
 
 class TestEcsDeleteClusterOperator(EcsBaseTestCase):
     @pytest.mark.parametrize(("waiter_delay", "waiter_max_attempts"), WAITERS_TEST_CASES)
-    def test_execute_with_waiter(self, patch_hook_waiters, waiter_delay, waiter_max_attempts):
+    def test_execute_with_waiter(self, patch_hook_waiters, waiter_delay, waiter_max_attempts) -> None:
         mocked_waiters = mock.MagicMock(name="MockedHookWaitersMethod")
         patch_hook_waiters.return_value = mocked_waiters
         op = EcsDeleteClusterOperator(
@@ -1311,7 +1311,7 @@ class TestEcsDeleteClusterOperator(EcsBaseTestCase):
 
     @pytest.mark.parametrize("wait_for_completion", [True, False])
     @mock.patch.object(EcsDeleteClusterOperator, "client")
-    def test_execute_deferrable(self, mock_client: MagicMock, wait_for_completion):
+    def test_execute_deferrable(self, mock_client: MagicMock, wait_for_completion) -> None:
         op = EcsDeleteClusterOperator(
             task_id="task",
             cluster_name=CLUSTER_NAME,
@@ -1333,7 +1333,7 @@ class TestEcsDeleteClusterOperator(EcsBaseTestCase):
         assert defer.value.trigger.waiter_delay == 12
         assert defer.value.trigger.attempts == 34
 
-    def test_execute_immediate_delete(self, patch_hook_waiters):
+    def test_execute_immediate_delete(self, patch_hook_waiters) -> None:
         """Test if cluster deleted during initial request."""
         op = EcsDeleteClusterOperator(task_id="task", cluster_name=CLUSTER_NAME, wait_for_completion=True)
         with mock.patch.object(self.client, "delete_cluster") as mock_client_method:
@@ -1343,7 +1343,7 @@ class TestEcsDeleteClusterOperator(EcsBaseTestCase):
         patch_hook_waiters.assert_not_called()
         assert result == {"status": "INACTIVE", "foo": "bar"}
 
-    def test_execute_without_waiter(self, patch_hook_waiters):
+    def test_execute_without_waiter(self, patch_hook_waiters) -> None:
         op = EcsDeleteClusterOperator(task_id="task", cluster_name=CLUSTER_NAME, wait_for_completion=False)
         with mock.patch.object(self.client, "delete_cluster") as mock_client_method:
             result = op.execute({})
@@ -1351,7 +1351,7 @@ class TestEcsDeleteClusterOperator(EcsBaseTestCase):
         patch_hook_waiters.assert_not_called()
         assert result is not None
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         op = EcsDeleteClusterOperator(
             task_id="task",
             cluster_name=CLUSTER_NAME,
@@ -1364,7 +1364,7 @@ class TestEcsDeleteClusterOperator(EcsBaseTestCase):
 
 
 class TestEcsDeregisterTaskDefinitionOperator(EcsBaseTestCase):
-    def test_execute_immediate_delete(self):
+    def test_execute_immediate_delete(self) -> None:
         """Test if task definition deleted during initial request."""
         op = EcsDeregisterTaskDefinitionOperator(task_id="task", task_definition=TASK_DEFINITION_NAME)
         with mock.patch.object(self.client, "deregister_task_definition") as mock_client_method:
@@ -1375,14 +1375,14 @@ class TestEcsDeregisterTaskDefinitionOperator(EcsBaseTestCase):
             mock_client_method.assert_called_once_with(taskDefinition=TASK_DEFINITION_NAME)
         assert result == "foo-bar"
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         op = EcsDeregisterTaskDefinitionOperator(task_id="task", task_definition=TASK_DEFINITION_NAME)
 
         validate_template_fields(op)
 
 
 class TestEcsRegisterTaskDefinitionOperator(EcsBaseTestCase):
-    def test_execute_immediate_create(self):
+    def test_execute_immediate_create(self) -> None:
         """Test if task definition created during initial request."""
         mock_ti = mock.MagicMock(name="MockedTaskInstance")
         expected_task_definition_config = {
@@ -1412,7 +1412,7 @@ class TestEcsRegisterTaskDefinitionOperator(EcsBaseTestCase):
         mock_ti.xcom_push.assert_called_once_with(key="task_definition_arn", value="foo-bar")
         assert result == "foo-bar"
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         op = EcsRegisterTaskDefinitionOperator(task_id="task", **TASK_DEFINITION_CONFIG)
 
         validate_template_fields(op)

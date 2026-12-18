@@ -64,7 +64,7 @@ class TestBatchClient:
         self.mock_exponential_delay = mock.Mock(return_value=0)
         self.batch_client.exponential_delay = self.mock_exponential_delay
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.batch_client.max_retries == self.MAX_RETRIES
         assert self.batch_client.status_retries == self.STATUS_RETRIES
         assert self.batch_client.region_name == AWS_REGION
@@ -73,7 +73,7 @@ class TestBatchClient:
 
         self.get_client_type_mock.assert_called_once_with(region_name=AWS_REGION)
 
-    def test_wait_for_job_with_success(self):
+    def test_wait_for_job_with_success(self) -> None:
         self.client_mock.describe_jobs.return_value = {"jobs": [{"jobId": JOB_ID, "status": "SUCCEEDED"}]}
 
         with mock.patch.object(
@@ -94,7 +94,7 @@ class TestBatchClient:
 
         assert self.client_mock.describe_jobs.call_count == 4
 
-    def test_wait_for_job_with_failure(self):
+    def test_wait_for_job_with_failure(self) -> None:
         self.client_mock.describe_jobs.return_value = {"jobs": [{"jobId": JOB_ID, "status": "FAILED"}]}
 
         with mock.patch.object(
@@ -115,7 +115,7 @@ class TestBatchClient:
 
         assert self.client_mock.describe_jobs.call_count == 4
 
-    def test_wait_for_job_with_logs(self):
+    def test_wait_for_job_with_logs(self) -> None:
         self.client_mock.describe_jobs.return_value = {"jobs": [{"jobId": JOB_ID, "status": "SUCCEEDED"}]}
 
         batch_log_fetcher = mock.Mock(spec=AwsTaskLogFetcher)
@@ -136,17 +136,17 @@ class TestBatchClient:
             mock_fetcher_stop.assert_called_once()
             mock_fetcher_join.assert_called_once()
 
-    def test_poll_job_running_for_status_running(self):
+    def test_poll_job_running_for_status_running(self) -> None:
         self.client_mock.describe_jobs.return_value = {"jobs": [{"jobId": JOB_ID, "status": "RUNNING"}]}
         self.batch_client.poll_for_job_running(JOB_ID)
         self.client_mock.describe_jobs.assert_called_once_with(jobs=[JOB_ID])
 
-    def test_poll_job_complete_for_status_success(self):
+    def test_poll_job_complete_for_status_success(self) -> None:
         self.client_mock.describe_jobs.return_value = {"jobs": [{"jobId": JOB_ID, "status": "SUCCEEDED"}]}
         self.batch_client.poll_for_job_complete(JOB_ID)
         self.client_mock.describe_jobs.assert_called_once_with(jobs=[JOB_ID])
 
-    def test_poll_job_complete_raises_for_max_retries(self):
+    def test_poll_job_complete_raises_for_max_retries(self) -> None:
         self.client_mock.describe_jobs.return_value = {"jobs": [{"jobId": JOB_ID, "status": "RUNNING"}]}
         with pytest.raises(AirflowException) as ctx:
             self.batch_client.poll_for_job_complete(JOB_ID)
@@ -155,7 +155,7 @@ class TestBatchClient:
         self.client_mock.describe_jobs.assert_called_with(jobs=[JOB_ID])
         assert self.client_mock.describe_jobs.call_count == self.MAX_RETRIES + 1
 
-    def test_poll_job_status_hit_api_throttle(self, caplog):
+    def test_poll_job_status_hit_api_throttle(self, caplog) -> None:
         self.client_mock.describe_jobs.side_effect = botocore.exceptions.ClientError(
             error_response={"Error": {"Code": "TooManyRequestsException"}},
             operation_name="get job description",
@@ -172,7 +172,7 @@ class TestBatchClient:
         self.client_mock.describe_jobs.assert_called_with(jobs=[JOB_ID])
         assert self.client_mock.describe_jobs.call_count == self.STATUS_RETRIES
 
-    def test_poll_job_status_with_client_error(self):
+    def test_poll_job_status_with_client_error(self) -> None:
         self.client_mock.describe_jobs.side_effect = botocore.exceptions.ClientError(
             error_response={"Error": {"Code": "InvalidClientTokenId"}},
             operation_name="get job description",
@@ -184,13 +184,13 @@ class TestBatchClient:
         # It will not retry when this client error occurs
         self.client_mock.describe_jobs.assert_called_once_with(jobs=[JOB_ID])
 
-    def test_check_job_success(self):
+    def test_check_job_success(self) -> None:
         self.client_mock.describe_jobs.return_value = {"jobs": [{"jobId": JOB_ID, "status": "SUCCEEDED"}]}
         status = self.batch_client.check_job_success(JOB_ID)
         assert status
         self.client_mock.describe_jobs.assert_called_once_with(jobs=[JOB_ID])
 
-    def test_check_job_success_raises_failed(self):
+    def test_check_job_success_raises_failed(self) -> None:
         self.client_mock.describe_jobs.return_value = {
             "jobs": [
                 {
@@ -207,7 +207,7 @@ class TestBatchClient:
         msg = f"AWS Batch job ({JOB_ID}) failed"
         assert msg in str(ctx.value)
 
-    def test_check_job_success_raises_failed_for_multiple_attempts(self):
+    def test_check_job_success_raises_failed_for_multiple_attempts(self) -> None:
         self.client_mock.describe_jobs.return_value = {
             "jobs": [
                 {
@@ -224,7 +224,7 @@ class TestBatchClient:
         msg = f"AWS Batch job ({JOB_ID}) failed"
         assert msg in str(ctx.value)
 
-    def test_check_job_success_raises_incomplete(self):
+    def test_check_job_success_raises_incomplete(self) -> None:
         self.client_mock.describe_jobs.return_value = {"jobs": [{"jobId": JOB_ID, "status": "RUNNABLE"}]}
         with pytest.raises(AirflowException) as ctx:
             self.batch_client.check_job_success(JOB_ID)
@@ -232,7 +232,7 @@ class TestBatchClient:
         msg = f"AWS Batch job ({JOB_ID}) is not complete"
         assert msg in str(ctx.value)
 
-    def test_check_job_success_raises_unknown_status(self):
+    def test_check_job_success_raises_unknown_status(self) -> None:
         status = "STRANGE"
         self.client_mock.describe_jobs.return_value = {"jobs": [{"jobId": JOB_ID, "status": status}]}
         with pytest.raises(AirflowException) as ctx:
@@ -242,7 +242,7 @@ class TestBatchClient:
         assert msg in str(ctx.value)
         assert status in str(ctx.value)
 
-    def test_check_job_success_raises_without_jobs(self, caplog):
+    def test_check_job_success_raises_without_jobs(self, caplog) -> None:
         self.client_mock.describe_jobs.return_value = {"jobs": []}
         with caplog.at_level(level=logging.WARNING):
             with pytest.raises(AirflowException):
@@ -251,14 +251,14 @@ class TestBatchClient:
             msg = f"AWS Batch job ({JOB_ID}) description error"
             assert msg in caplog.messages[0]
 
-    def test_terminate_job(self):
+    def test_terminate_job(self) -> None:
         self.client_mock.terminate_job.return_value = {}
         reason = "Task killed by the user"
         response = self.batch_client.terminate_job(JOB_ID, reason)
         self.client_mock.terminate_job.assert_called_once_with(jobId=JOB_ID, reason=reason)
         assert response == {}
 
-    def test_job_awslogs_default(self):
+    def test_job_awslogs_default(self) -> None:
         self.client_mock.describe_jobs.return_value = {
             "jobs": [
                 {
@@ -274,7 +274,7 @@ class TestBatchClient:
         assert awslogs["awslogs_group"] == "/aws/batch/job"
         assert awslogs["awslogs_region"] == AWS_REGION
 
-    def test_job_awslogs_user_defined(self):
+    def test_job_awslogs_user_defined(self) -> None:
         self.client_mock.describe_jobs.return_value = {
             "jobs": [
                 {
@@ -297,7 +297,7 @@ class TestBatchClient:
         assert awslogs["awslogs_group"] == "/test/batch/job"
         assert awslogs["awslogs_region"] == "ap-southeast-2"
 
-    def test_job_no_awslogs_stream(self, caplog):
+    def test_job_no_awslogs_stream(self, caplog) -> None:
         self.client_mock.describe_jobs.return_value = {
             "jobs": [
                 {
@@ -312,7 +312,7 @@ class TestBatchClient:
             assert len(caplog.records) == 1
             assert "doesn't have any AWS CloudWatch Stream" in caplog.messages[0]
 
-    def test_job_not_recognized_job(self):
+    def test_job_not_recognized_job(self) -> None:
         self.client_mock.describe_jobs.return_value = {"jobs": [{"jobId": JOB_ID}]}
         with pytest.raises(AirflowException) as ctx:
             self.batch_client.get_job_awslogs_info(JOB_ID)
@@ -321,7 +321,7 @@ class TestBatchClient:
         msg = "is not a supported job type"
         assert msg in str(ctx.value)
 
-    def test_job_splunk_logs(self, caplog):
+    def test_job_splunk_logs(self, caplog) -> None:
         self.client_mock.describe_jobs.return_value = {
             "jobs": [
                 {
@@ -340,7 +340,7 @@ class TestBatchClient:
             assert len(caplog.records) == 1
             assert "uses non-aws log drivers. AWS CloudWatch logging disabled." in caplog.messages[0]
 
-    def test_job_awslogs_multinode_job(self):
+    def test_job_awslogs_multinode_job(self) -> None:
         self.client_mock.describe_jobs.return_value = {
             "jobs": [
                 {
@@ -399,7 +399,7 @@ class TestBatchClient:
         # all combinations listed above should have been seen
         assert all(combinations.values())
 
-    def test_job_awslogs_multinode_job_task_properties(self):
+    def test_job_awslogs_multinode_job_task_properties(self) -> None:
         """Test multi-node jobs using taskProperties schema (issue #54254)."""
         self.client_mock.describe_jobs.return_value = {
             "jobs": [
@@ -444,7 +444,7 @@ class TestBatchClient:
         assert "test/stream/node0" in stream_names
         assert "test/stream/node1" in stream_names
 
-    def test_job_awslogs_multinode_no_container_log_stream(self, caplog):
+    def test_job_awslogs_multinode_no_container_log_stream(self, caplog) -> None:
         """Test multi-node job where attempts[].container has no logStreamName (issue #54254)."""
         self.client_mock.describe_jobs.return_value = {
             "jobs": [
@@ -489,13 +489,13 @@ class TestBatchClientDelays:
         # avoids an Airflow warning about connection cannot be found.
         self.batch_client.get_connection = lambda _: None
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.batch_client.max_retries == self.batch_client.MAX_RETRIES
         assert self.batch_client.status_retries == self.batch_client.STATUS_RETRIES
         assert self.batch_client.region_name == AWS_REGION
         assert self.batch_client.aws_conn_id == "airflow_test"
 
-    def test_add_jitter(self):
+    def test_add_jitter(self) -> None:
         minima = 0
         width = 5
         result = self.batch_client.add_jitter(0, width=width, minima=minima)
@@ -504,7 +504,7 @@ class TestBatchClientDelays:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.batch_client.random.uniform")
     @mock.patch("airflow.providers.amazon.aws.hooks.batch_client.time.sleep")
-    def test_delay_defaults(self, mock_sleep, mock_uniform):
+    def test_delay_defaults(self, mock_sleep, mock_uniform) -> None:
         assert BatchClientHook.DEFAULT_DELAY_MIN == 1
         assert BatchClientHook.DEFAULT_DELAY_MAX == 10
         mock_uniform.return_value = 0
@@ -516,21 +516,21 @@ class TestBatchClientDelays:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.batch_client.random.uniform")
     @mock.patch("airflow.providers.amazon.aws.hooks.batch_client.time.sleep")
-    def test_delay_with_zero(self, mock_sleep, mock_uniform):
+    def test_delay_with_zero(self, mock_sleep, mock_uniform) -> None:
         self.batch_client.delay(0)
         mock_uniform.assert_called_once_with(0, 1)  # in add_jitter
         mock_sleep.assert_called_once_with(mock_uniform.return_value)
 
     @mock.patch("airflow.providers.amazon.aws.hooks.batch_client.random.uniform")
     @mock.patch("airflow.providers.amazon.aws.hooks.batch_client.time.sleep")
-    def test_delay_with_int(self, mock_sleep, mock_uniform):
+    def test_delay_with_int(self, mock_sleep, mock_uniform) -> None:
         self.batch_client.delay(5)
         mock_uniform.assert_called_once_with(4, 6)  # in add_jitter
         mock_sleep.assert_called_once_with(mock_uniform.return_value)
 
     @mock.patch("airflow.providers.amazon.aws.hooks.batch_client.random.uniform")
     @mock.patch("airflow.providers.amazon.aws.hooks.batch_client.time.sleep")
-    def test_delay_with_float(self, mock_sleep, mock_uniform):
+    def test_delay_with_float(self, mock_sleep, mock_uniform) -> None:
         self.batch_client.delay(5.0)
         mock_uniform.assert_called_once_with(4.0, 6.0)  # in add_jitter
         mock_sleep.assert_called_once_with(mock_uniform.return_value)
@@ -551,7 +551,7 @@ class TestBatchClientDelays:
             (45, 200, 600),  # > 40 tries invokes maximum delay allowed
         ],
     )
-    def test_exponential_delay(self, tries, lower, upper):
+    def test_exponential_delay(self, tries, lower, upper) -> None:
         result = self.batch_client.exponential_delay(tries)
         assert result >= lower
         assert result <= upper

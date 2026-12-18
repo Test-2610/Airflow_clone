@@ -22,7 +22,7 @@ from airflow.providers.common.ai.fallback_exceptions import FallbackChainExhaust
 
 
 class TestFromGroup:
-    def test_keeps_message_members_and_journal_progress(self):
+    def test_keeps_message_members_and_journal_progress(self) -> None:
         members = [ValueError("first"), RuntimeError("second")]
         group = FallbackExceptionGroup("All models from FallbackModel failed", members)
 
@@ -33,7 +33,7 @@ class TestFromGroup:
         assert error.replayed_steps == 2
         assert error.recorded_steps == 1
 
-    def test_group_without_attempts_yields_empty_attempts(self):
+    def test_group_without_attempts_yields_empty_attempts(self) -> None:
         # Stands in for the group pydantic-ai-slim raised before 2.55.0, which had no ``attempts``.
         group = ExceptionGroup("failed", [ValueError("x")])
 

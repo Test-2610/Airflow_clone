@@ -30,7 +30,7 @@ CONN_ID = "azure_default"
 
 
 class TestAzureVirtualMachineStateSensor:
-    def test_init(self):
+    def test_init(self) -> None:
         sensor = AzureVirtualMachineStateSensor(
             task_id="sense_vm",
             resource_group_name=RESOURCE_GROUP,
@@ -44,7 +44,7 @@ class TestAzureVirtualMachineStateSensor:
         assert sensor.azure_conn_id == CONN_ID
 
     @pytest.mark.parametrize("deferrable", [False, True])
-    def test_invalid_target_state_rejected_at_execute(self, deferrable):
+    def test_invalid_target_state_rejected_at_execute(self, deferrable) -> None:
         sensor = AzureVirtualMachineStateSensor(
             task_id="sense_vm",
             resource_group_name=RESOURCE_GROUP,
@@ -57,7 +57,7 @@ class TestAzureVirtualMachineStateSensor:
         with pytest.raises(ValueError, match="Invalid target_state"):
             sensor.execute(context=None)
 
-    def test_templated_target_state_constructs(self):
+    def test_templated_target_state_constructs(self) -> None:
         sensor = AzureVirtualMachineStateSensor(
             task_id="sense_vm",
             resource_group_name=RESOURCE_GROUP,
@@ -74,7 +74,7 @@ class TestAzureVirtualMachineStateSensor:
         ],
     )
     @patch("airflow.providers.microsoft.azure.sensors.compute.AzureComputeHook")
-    def test_poke(self, mock_hook_cls, return_value, expected):
+    def test_poke(self, mock_hook_cls, return_value, expected) -> None:
         mock_hook_cls.return_value.get_power_state.return_value = return_value
 
         sensor = AzureVirtualMachineStateSensor(
@@ -86,7 +86,7 @@ class TestAzureVirtualMachineStateSensor:
         assert sensor.poke(context=None) is expected
 
     @patch("airflow.providers.microsoft.azure.sensors.compute.AzureComputeHook")
-    def test_deferrable_mode(self, mock_hook_cls):
+    def test_deferrable_mode(self, mock_hook_cls) -> None:
         mock_hook_cls.return_value.get_power_state.return_value = "deallocated"
 
         sensor = AzureVirtualMachineStateSensor(
@@ -99,7 +99,7 @@ class TestAzureVirtualMachineStateSensor:
         with pytest.raises(TaskDeferred):
             sensor.execute(context=None)
 
-    def test_execute_complete_success(self):
+    def test_execute_complete_success(self) -> None:
         sensor = AzureVirtualMachineStateSensor(
             task_id="sense_vm",
             resource_group_name=RESOURCE_GROUP,
@@ -112,7 +112,7 @@ class TestAzureVirtualMachineStateSensor:
             event={"status": "success", "message": "VM reached running state"},
         )
 
-    def test_execute_complete_error(self):
+    def test_execute_complete_error(self) -> None:
         sensor = AzureVirtualMachineStateSensor(
             task_id="sense_vm",
             resource_group_name=RESOURCE_GROUP,

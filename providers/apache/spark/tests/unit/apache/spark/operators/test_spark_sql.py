@@ -46,7 +46,7 @@ class TestSparkSqlOperator:
         args = {"owner": "airflow", "start_date": DEFAULT_DATE}
         self.dag = DAG("test_dag_id", schedule=None, default_args=args)
 
-    def test_execute(self):
+    def test_execute(self) -> None:
         # Given / When
         operator = SparkSqlOperator(task_id="spark_sql_job", dag=self.dag, **self._config)
 
@@ -67,7 +67,7 @@ class TestSparkSqlOperator:
         assert self._config["yarn_queue"] == operator._yarn_queue
 
     @pytest.mark.db_test
-    def test_templating(self, create_task_instance_of_operator, session):
+    def test_templating(self, create_task_instance_of_operator, session) -> None:
         ti = create_task_instance_of_operator(
             SparkSqlOperator,
             # Templated fields

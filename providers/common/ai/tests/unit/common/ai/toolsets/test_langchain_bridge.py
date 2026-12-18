@@ -108,12 +108,12 @@ class FakeToolset(AbstractToolset[None]):
 
 
 class TestAirflowToolsetToLangChainTools:
-    def test_returns_one_tool_per_toolset_tool(self):
+    def test_returns_one_tool_per_toolset_tool(self) -> None:
         tools = airflow_toolset_to_langchain_tools(FakeToolset())
 
         assert {t.name for t in tools} == {"echo", "add_one", "boom"}
 
-    def test_carries_description_and_args_schema(self):
+    def test_carries_description_and_args_schema(self) -> None:
         tools = {t.name: t for t in airflow_toolset_to_langchain_tools(FakeToolset())}
 
         echo = tools["echo"]
@@ -122,7 +122,7 @@ class TestAirflowToolsetToLangChainTools:
         assert "text" in echo.args
         assert echo.args["text"]["type"] == "string"
 
-    def test_sync_invoke_calls_through_to_toolset(self):
+    def test_sync_invoke_calls_through_to_toolset(self) -> None:
         toolset = FakeToolset()
         echo = {t.name: t for t in airflow_toolset_to_langchain_tools(toolset)}["echo"]
 
@@ -131,7 +131,7 @@ class TestAirflowToolsetToLangChainTools:
         assert result == "echo: hi"
         assert toolset.calls == [("echo", {"text": "hi"})]
 
-    def test_args_validator_coerces_before_call(self):
+    def test_args_validator_coerces_before_call(self) -> None:
         toolset = FakeToolset()
         add_one = {t.name: t for t in airflow_toolset_to_langchain_tools(toolset)}["add_one"]
 
@@ -142,7 +142,7 @@ class TestAirflowToolsetToLangChainTools:
         assert result == 6
         assert toolset.calls == [("add_one", {"n": 5})]
 
-    def test_async_invoke_calls_through_to_toolset(self):
+    def test_async_invoke_calls_through_to_toolset(self) -> None:
         toolset = FakeToolset()
         echo = {t.name: t for t in airflow_toolset_to_langchain_tools(toolset)}["echo"]
 
@@ -151,7 +151,7 @@ class TestAirflowToolsetToLangChainTools:
         assert result == "echo: yo"
         assert toolset.calls == [("echo", {"text": "yo"})]
 
-    def test_model_retry_returned_as_tool_output_sync(self):
+    def test_model_retry_returned_as_tool_output_sync(self) -> None:
         # ModelRetry is a "retry with this guidance" signal, not a failure: the
         # bridge returns the message as the tool output so the model self-corrects
         # rather than aborting the agent run.
@@ -159,7 +159,7 @@ class TestAirflowToolsetToLangChainTools:
 
         assert boom.invoke({}) == "fix your input and try again"
 
-    def test_repeated_model_retry_propagates_then_resets(self):
+    def test_repeated_model_retry_propagates_then_resets(self) -> None:
         # A tool that keeps raising ModelRetry must not loop forever: once the tool's
         # max_retries (1 here) is exhausted, the call raises so the run fails
         # instead of the bridge feeding the message back indefinitely. The budget then
@@ -193,12 +193,12 @@ class TestAirflowToolsetToLangChainTools:
         assert boom.invoke({}) == "ok"  # success, count reset to 0
         assert boom.invoke({}) == "retry 2"  # count 0 -> 1 again, returned (not propagated)
 
-    def test_model_retry_returned_as_tool_output_async(self):
+    def test_model_retry_returned_as_tool_output_async(self) -> None:
         boom = {t.name: t for t in airflow_toolset_to_langchain_tools(FakeToolset())}["boom"]
 
         assert asyncio.run(boom.ainvoke({})) == "fix your input and try again"
 
-    def test_validation_error_returned_as_tool_output_sync(self):
+    def test_validation_error_returned_as_tool_output_sync(self) -> None:
         toolset = FakeToolset()
         add_one = {t.name: t for t in airflow_toolset_to_langchain_tools(toolset)}["add_one"]
 
@@ -207,7 +207,7 @@ class TestAirflowToolsetToLangChainTools:
         assert "validation error" in result
         assert toolset.calls == []
 
-    def test_validation_error_returned_as_tool_output_async(self):
+    def test_validation_error_returned_as_tool_output_async(self) -> None:
         toolset = FakeToolset()
         add_one = {t.name: t for t in airflow_toolset_to_langchain_tools(toolset)}["add_one"]
 
@@ -216,7 +216,7 @@ class TestAirflowToolsetToLangChainTools:
         assert "validation error" in result
         assert toolset.calls == []
 
-    def test_repeated_validation_error_propagates_when_budget_exhausted(self):
+    def test_repeated_validation_error_propagates_when_budget_exhausted(self) -> None:
         add_one = {t.name: t for t in airflow_toolset_to_langchain_tools(FakeToolset())}["add_one"]
 
         assert "validation error" in add_one.invoke({"n": "bad"})
@@ -256,7 +256,7 @@ class TestAirflowToolsetToLangChainTools:
 
         assert captured["deps"] is sentinel
 
-    def test_missing_langchain_raises_optional_feature_exception(self, monkeypatch):
+    def test_missing_langchain_raises_optional_feature_exception(self, monkeypatch) -> None:
         from airflow.providers.common.compat.sdk import AirflowOptionalProviderFeatureException
 
         # Setting the module to None in sys.modules makes the lazy import inside
@@ -266,7 +266,7 @@ class TestAirflowToolsetToLangChainTools:
         with pytest.raises(AirflowOptionalProviderFeatureException):
             airflow_toolset_to_langchain_tools(FakeToolset())
 
-    def test_the_tool_functions_type_hints_resolve(self):
+    def test_the_tool_functions_type_hints_resolve(self) -> None:
         """LangChain's agent runtime evaluates them to find injected arguments."""
         tool = airflow_toolset_to_langchain_tools(FakeToolset())[0]
 
@@ -275,7 +275,7 @@ class TestAirflowToolsetToLangChainTools:
 
 
 class TestSQLToolsetConversion:
-    def test_sql_toolset_exposes_its_four_tools(self):
+    def test_sql_toolset_exposes_its_four_tools(self) -> None:
         # get_tools / construction do not touch the database, so no connection
         # is needed to enumerate the tools.
         sql = pytest.importorskip("airflow.providers.common.ai.toolsets.sql")
@@ -286,7 +286,7 @@ class TestSQLToolsetConversion:
 
 
 class TestErrorStatusAndMasking:
-    def test_a_correctable_failure_is_an_error_tool_message(self):
+    def test_a_correctable_failure_is_an_error_tool_message(self) -> None:
         boom = {t.name: t for t in airflow_toolset_to_langchain_tools(FakeToolset())}["boom"]
 
         message = boom.invoke({"type": "tool_call", "name": "boom", "args": {}, "id": "call-1"})
@@ -295,18 +295,18 @@ class TestErrorStatusAndMasking:
         assert message.content == "fix your input and try again"
 
     @pytest.mark.enable_redact
-    def test_a_result_carrying_a_registered_secret_is_masked_sync(self, registered_secret):
+    def test_a_result_carrying_a_registered_secret_is_masked_sync(self, registered_secret) -> None:
         echo = {t.name: t for t in airflow_toolset_to_langchain_tools(FakeToolset())}["echo"]
 
         assert echo.invoke({"text": registered_secret}) == "echo: ***"
 
     @pytest.mark.enable_redact
-    def test_a_result_carrying_a_registered_secret_is_masked_async(self, registered_secret):
+    def test_a_result_carrying_a_registered_secret_is_masked_async(self, registered_secret) -> None:
         echo = {t.name: t for t in airflow_toolset_to_langchain_tools(FakeToolset())}["echo"]
 
         assert asyncio.run(echo.ainvoke({"text": registered_secret})) == "echo: ***"
 
-    def test_calls_are_counted_as_langchain(self):
+    def test_calls_are_counted_as_langchain(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook()
         list_tables = {t.name: t for t in airflow_toolset_to_langchain_tools(ts)}["list_tables"]

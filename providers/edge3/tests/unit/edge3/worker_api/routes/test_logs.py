@@ -70,7 +70,7 @@ class TestLogsApiRoutes:
         session.execute(delete(EdgeLogsModel))
         session.commit()
 
-    def test_logfile_path(self, session: Session):
+    def test_logfile_path(self, session: Session) -> None:
         p: str = logfile_path(dag_id=DAG_ID, task_id=TASK_ID, run_id=RUN_ID, try_number=1, map_index=-1)
         assert p
         assert str(Path(f"dag_id={DAG_ID}") / f"run_id={RUN_ID}" / f"task_id={TASK_ID}" / "attempt=1") in p
@@ -269,7 +269,7 @@ class TestLogsApiRoutes:
         return tis
 
     @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="Loop passes require Airflow 3.4+")
-    def test_logfile_path_with_a_task_instance_id_tells_loop_passes_apart(self, mapped_loop_passes):
+    def test_logfile_path_with_a_task_instance_id_tells_loop_passes_apart(self, mapped_loop_passes) -> None:
         paths = [
             logfile_path(
                 dag_id=ti.dag_id,
@@ -305,7 +305,7 @@ class TestLogsApiRoutes:
 
         assert sorted(path.read_text() for path in tmp_path.rglob("*.log")) == ["pass one", "pass zero"]
 
-    def test_push_logs(self, session: Session):
+    def test_push_logs(self, session: Session) -> None:
         log_data = PushLogsBody(
             log_chunk_data="This is Lorem Ipsum log data", log_chunk_time=timezone.utcnow()
         )
@@ -352,7 +352,7 @@ class TestLogsApiRoutes:
         session.commit()
         _logfile_path.cache_clear()
 
-    def test_logfile_path_for_callback_job(self, make_callback_job):
+    def test_logfile_path_for_callback_job(self, make_callback_job) -> None:
         job = make_callback_job({"type": EXECUTE_CALLBACK_TAG, "log_path": CALLBACK_LOG_PATH})
 
         path = logfile_path(
@@ -365,7 +365,7 @@ class TestLogsApiRoutes:
 
         assert path == CALLBACK_LOG_PATH
 
-    def test_push_logs_for_callback_job(self, make_callback_job, session: Session, tmp_path: Path):
+    def test_push_logs_for_callback_job(self, make_callback_job, session: Session, tmp_path: Path) -> None:
         job = make_callback_job({"type": EXECUTE_CALLBACK_TAG, "log_path": CALLBACK_LOG_PATH})
         log_data = PushLogsBody(log_chunk_data="callback log line", log_chunk_time=timezone.utcnow())
         with conf_vars({("logging", "base_log_folder"): str(tmp_path)}), create_session() as api_session:

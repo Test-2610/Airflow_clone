@@ -230,7 +230,7 @@ class TestSnowflakeCortexAgentHook:
             timeout=REQUEST_TIMEOUT,
         )
 
-    def test_run_agent_requires_parent_message_id_when_thread_id_provided(self):
+    def test_run_agent_requires_parent_message_id_when_thread_id_provided(self) -> None:
         hook = SnowflakeCortexAgentHook(snowflake_conn_id="mock_conn_id")
 
         with pytest.raises(
@@ -700,7 +700,7 @@ class TestSnowflakeCortexAgentHook:
             timeout=REQUEST_TIMEOUT,
         )
 
-    def test_create_agent_rejects_invalid_create_mode(self):
+    def test_create_agent_rejects_invalid_create_mode(self) -> None:
         hook = SnowflakeCortexAgentHook(snowflake_conn_id="mock_conn_id")
 
         with pytest.raises(ValueError, match="invalid"):
@@ -929,7 +929,7 @@ class TestSnowflakeCortexAgentHook:
         f"{HOOK_PATH}._get_static_conn_params",
         new_callable=mock.PropertyMock,
     )
-    def test_base_url_appends_region(self, mock_static_conn_params):
+    def test_base_url_appends_region(self, mock_static_conn_params) -> None:
         mock_static_conn_params.return_value = {"account": ACCOUNT, "region": "us-east-2.aws"}
 
         hook = SnowflakeCortexAgentHook(snowflake_conn_id="mock_conn_id")
@@ -940,7 +940,7 @@ class TestSnowflakeCortexAgentHook:
         f"{HOOK_PATH}._get_static_conn_params",
         new_callable=mock.PropertyMock,
     )
-    def test_base_url_rejects_account_outside_charset(self, mock_static_conn_params):
+    def test_base_url_rejects_account_outside_charset(self, mock_static_conn_params) -> None:
         """``account`` is interpolated into the base URL, so it may not carry URL punctuation."""
         mock_static_conn_params.return_value = {"account": "acct.example.com/x"}
 
@@ -958,7 +958,7 @@ class TestSnowflakeCortexAgentHook:
         ("JsonResponse", JsonResponse),
     ],
 )
-def test_deprecated_import(name, expected):
+def test_deprecated_import(name, expected) -> None:
     old_module = import_module("airflow.providers.snowflake.hooks.snowflake_cortex_agent")
     with pytest.warns(deprecated_import_warning, match=name):
         assert getattr(old_module, name) is expected
@@ -1006,7 +1006,7 @@ class TestSnowflakeCortexAgentManagedAgent:
             ),
         ],
     )
-    def test_prompt_and_options_reach_the_api(self, managed_agent_request, agent, expected_path):
+    def test_prompt_and_options_reach_the_api(self, managed_agent_request, agent, expected_path) -> None:
         hook = SnowflakeCortexAgentHook(snowflake_conn_id="mock_conn_id")
 
         response = hook.agent(agent).invoke(
@@ -1078,7 +1078,7 @@ class TestSnowflakeCortexAgentManagedAgent:
             ),
         ],
     )
-    def test_resolve_agent(self, managed_agent_request, agent, expected_name):
+    def test_resolve_agent(self, managed_agent_request, agent, expected_name) -> None:
         hook = SnowflakeCortexAgentHook(snowflake_conn_id="mock_conn_id")
 
         result = hook.resolve_agent(agent)
@@ -1102,7 +1102,7 @@ class TestSnowflakeCortexAgentManagedAgent:
             pytest.param('DB.SCHEMA.""', id="empty-quoted-name"),
         ],
     )
-    def test_resolve_agent_rejects_invalid_names(self, managed_agent_request, agent):
+    def test_resolve_agent_rejects_invalid_names(self, managed_agent_request, agent) -> None:
         hook = SnowflakeCortexAgentHook(snowflake_conn_id="mock_conn_id")
 
         with pytest.raises(ValueError, match="fully qualified"):
@@ -1110,7 +1110,7 @@ class TestSnowflakeCortexAgentManagedAgent:
 
         managed_agent_request.assert_not_called()
 
-    def test_get_agent_capabilities(self, managed_agent_request):
+    def test_get_agent_capabilities(self, managed_agent_request) -> None:
         hook = SnowflakeCortexAgentHook(snowflake_conn_id="mock_conn_id")
 
         capabilities = hook.get_agent_capabilities("DB.SCHEMA.AGENT")
@@ -1130,7 +1130,7 @@ class TestSnowflakeCortexAgentManagedAgent:
             pytest.param(True, id="string-content"),
         ],
     )
-    def test_message_history_reaches_the_api(self, managed_agent_request, string_content):
+    def test_message_history_reaches_the_api(self, managed_agent_request, string_content) -> None:
         hook = SnowflakeCortexAgentHook(snowflake_conn_id="mock_conn_id")
         history = [
             ("user", "Hello"),
@@ -1176,7 +1176,7 @@ class TestSnowflakeCortexAgentManagedAgent:
             pytest.param(True, id="bound"),
         ],
     )
-    def test_session_id_is_rejected_before_the_call(self, managed_agent_request, bound):
+    def test_session_id_is_rejected_before_the_call(self, managed_agent_request, bound) -> None:
         hook = SnowflakeCortexAgentHook(snowflake_conn_id="mock_conn_id")
         request = ManagedAgentRequest(prompt="Hello", session_id="123")
 
@@ -1298,7 +1298,7 @@ class TestSnowflakeCortexAgentManagedAgent:
             requests.exceptions.ReadTimeout,
         ],
     )
-    def test_transport_errors_propagate(self, managed_agent_request, error_type):
+    def test_transport_errors_propagate(self, managed_agent_request, error_type) -> None:
         hook = SnowflakeCortexAgentHook(snowflake_conn_id="mock_conn_id")
         error = error_type("Request failed")
         managed_agent_request.side_effect = error
@@ -1309,7 +1309,7 @@ class TestSnowflakeCortexAgentManagedAgent:
         assert raised.value is error
         managed_agent_request.assert_called_once()
 
-    def test_invalid_json_is_terminal(self, managed_agent_request):
+    def test_invalid_json_is_terminal(self, managed_agent_request) -> None:
         hook = SnowflakeCortexAgentHook(snowflake_conn_id="mock_conn_id")
         error = requests.exceptions.JSONDecodeError("Invalid JSON", "{", 1)
         managed_agent_request.return_value.json.side_effect = error
@@ -1329,7 +1329,7 @@ class TestSnowflakeCortexAgentManagedAgent:
             pytest.param("unexpected", id="string"),
         ],
     )
-    def test_invalid_response_shape_is_terminal(self, managed_agent_request, body):
+    def test_invalid_response_shape_is_terminal(self, managed_agent_request, body) -> None:
         hook = SnowflakeCortexAgentHook(snowflake_conn_id="mock_conn_id")
         managed_agent_request.return_value = create_response(json_body=body)
 
@@ -1352,7 +1352,7 @@ class TestSnowflakeCortexAgentManagedAgent:
             ),
         ],
     )
-    def test_invalid_response_content_is_terminal(self, managed_agent_request, body):
+    def test_invalid_response_content_is_terminal(self, managed_agent_request, body) -> None:
         hook = SnowflakeCortexAgentHook(snowflake_conn_id="mock_conn_id")
         managed_agent_request.return_value = create_response(json_body=body)
 
@@ -1362,7 +1362,7 @@ class TestSnowflakeCortexAgentManagedAgent:
         ):
             hook.agent("DB.SCHEMA.AGENT").invoke(ManagedAgentRequest(prompt="Hello"))
 
-    def test_unrelated_type_error_propagates(self):
+    def test_unrelated_type_error_propagates(self) -> None:
         hook = SnowflakeCortexAgentHook(snowflake_conn_id="mock_conn_id")
         request = ManagedAgentRequest(prompt="Hello")
         error = TypeError("Unrelated implementation error")
@@ -1374,7 +1374,7 @@ class TestSnowflakeCortexAgentManagedAgent:
         assert raised.value is error
 
 
-def test_hook_imports_without_common_ai():
+def test_hook_imports_without_common_ai() -> None:
     script = dedent(
         """
         import sys

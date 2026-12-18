@@ -34,7 +34,7 @@ class TestGrpcOperator:
         pass
 
     @mock.patch("airflow.providers.grpc.operators.grpc.GrpcHook")
-    def test_with_interceptors(self, mock_hook):
+    def test_with_interceptors(self, mock_hook) -> None:
         operator = GrpcOperator(
             stub_class=StubClass,
             call_func="stream_call",
@@ -46,7 +46,7 @@ class TestGrpcOperator:
         mock_hook.assert_called_once_with("grpc_default", interceptors=[], custom_connection_func=None)
 
     @mock.patch("airflow.providers.grpc.operators.grpc.GrpcHook")
-    def test_with_custom_connection_func(self, mock_hook):
+    def test_with_custom_connection_func(self, mock_hook) -> None:
         operator = GrpcOperator(
             stub_class=StubClass,
             call_func="stream_call",
@@ -60,7 +60,7 @@ class TestGrpcOperator:
         )
 
     @mock.patch("airflow.providers.grpc.operators.grpc.GrpcHook")
-    def test_execute_with_log(self, mock_hook):
+    def test_execute_with_log(self, mock_hook) -> None:
         mocked_hook = mock.Mock()
         mock_hook.return_value = mocked_hook
         mocked_hook.configure_mock(**{"run.return_value": ["value1", "value2"]})
@@ -81,7 +81,7 @@ class TestGrpcOperator:
             mock_info.assert_any_call("%r", "value2")
 
     @mock.patch("airflow.providers.grpc.operators.grpc.GrpcHook")
-    def test_execute_with_callback(self, mock_hook):
+    def test_execute_with_callback(self, mock_hook) -> None:
         mocked_hook = mock.Mock()
         callback = mock.Mock()
         mock_hook.return_value = mocked_hook

@@ -109,7 +109,7 @@ def _edges(client: AirflowClient, dag_id: str) -> tuple[dict[str, set[str]], dic
     return downstream, upstream
 
 
-def test_the_dags_the_binary_parsed_are_registered(parsed_dags: AirflowClient):
+def test_the_dags_the_binary_parsed_are_registered(parsed_dags: AirflowClient) -> None:
     """The Dags exist without any Python file declaring them."""
     for dag_id in (_PIPELINE_DAG_ID, _REPORT_DAG_ID, _TRIGGER_DAG_ID):
         dag = parsed_dags.get_dag(dag_id)
@@ -117,7 +117,7 @@ def test_the_dags_the_binary_parsed_are_registered(parsed_dags: AirflowClient):
         assert {tag["name"] for tag in dag.get("tags") or []} >= {"go", "native"}
 
 
-def test_the_graph_carries_every_construct(parsed_dags: AirflowClient):
+def test_the_graph_carries_every_construct(parsed_dags: AirflowClient) -> None:
     """Group prefixes, the group edge, the fan-in, the branches and the join survive parsing."""
     downstream, upstream = _edges(parsed_dags, _PIPELINE_DAG_ID)
 
@@ -134,13 +134,13 @@ def test_the_graph_carries_every_construct(parsed_dags: AirflowClient):
     assert upstream["cleanup"] >= {"loadRows", "reportEmpty", "publishDaily", "publishWeekly"}
 
 
-def test_dag_run_succeeded(completed_run: _CompletedRun):
+def test_dag_run_succeeded(completed_run: _CompletedRun) -> None:
     assert completed_run.state == "success", (
         f"expected the run to succeed; got {completed_run.state!r}. task states: {completed_run.ti_states}"
     )
 
 
-def test_the_taken_branches_ran_and_the_others_skipped(completed_run: _CompletedRun):
+def test_the_taken_branches_ran_and_the_others_skipped(completed_run: _CompletedRun) -> None:
     """A branch is a run-time skip, so the states are what prove it worked."""
     states = completed_run.ti_states
     skipped = {"reportEmpty", "publishDaily"}
@@ -162,7 +162,7 @@ def test_the_taken_branches_ran_and_the_others_skipped(completed_run: _Completed
         assert states[task_id] == "skipped", f"{task_id!r} was not skipped. task states: {states}"
 
 
-def test_xcoms_flow_between_go_tasks(completed_run: _CompletedRun):
+def test_xcoms_flow_between_go_tasks(completed_run: _CompletedRun) -> None:
     """Each task got its literals and upstream results, and its own return came back."""
     assert completed_run.xcom("extract.regions.north") == {"region": "north", "rows": 3}
     assert completed_run.xcom("extract.regions.south") == {"region": "south", "rows": 2}
@@ -170,24 +170,24 @@ def test_xcoms_flow_between_go_tasks(completed_run: _CompletedRun):
     assert completed_run.xcom("loadRows") == "s3://bucket/out"
 
 
-def test_the_decisions_are_recorded(completed_run: _CompletedRun):
+def test_the_decisions_are_recorded(completed_run: _CompletedRun) -> None:
     """A condition returns its boolean, and a switch the task id it chose."""
     assert completed_run.xcom("anyRows") is True
     assert completed_run.xcom("pick") == "publishWeekly"
 
 
-def test_the_variable_and_connection_reached_the_go_task(completed_run: _CompletedRun):
+def test_the_variable_and_connection_reached_the_go_task(completed_run: _CompletedRun) -> None:
     """``seed`` read the REST-set Variable and the Connection that conftest defines."""
     assert completed_run.xcom("seed") == {"greeting": _GREETING, "host": _CONNECTION_HOST}
 
 
-def test_a_task_pulls_the_xcom_another_pushed_under_its_own_key(completed_run: _CompletedRun):
+def test_a_task_pulls_the_xcom_another_pushed_under_its_own_key(completed_run: _CompletedRun) -> None:
     note = f"seeded {_GREETING} from {_CONNECTION_HOST}"
     assert completed_run.xcom("seed", key="seed_note") == note
     assert completed_run.xcom("cleanup") == note
 
 
-def test_the_dag_source_is_the_file_that_declares_the_dag(parsed_dags: AirflowClient):
+def test_the_dag_source_is_the_file_that_declares_the_dag(parsed_dags: AirflowClient) -> None:
     """The Code view shows the source file of each Dag, not always the entrypoint."""
     report = parsed_dags.get_dag_source(_REPORT_DAG_ID)
     assert 'airflow.Dag("go_native_report"' in report["content"]
@@ -198,7 +198,7 @@ def test_the_dag_source_is_the_file_that_declares_the_dag(parsed_dags: AirflowCl
     assert "func main(" in pipeline["content"]
 
 
-def test_the_trigger_started_the_report_run(parsed_dags: AirflowClient):
+def test_the_trigger_started_the_report_run(parsed_dags: AirflowClient) -> None:
     client = parsed_dags
     # Dags are paused at creation here, so the run the trigger starts would stay queued.
     client.un_pause_dag(_REPORT_DAG_ID)

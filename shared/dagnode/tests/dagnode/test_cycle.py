@@ -38,7 +38,7 @@ def edges_of(graph: dict[str, list[str]]):
         pytest.param({"a": ["b"], "b": [], "c": ["d"], "d": []}, id="disconnected-components"),
     ],
 )
-def test_returns_none_when_acyclic(graph):
+def test_returns_none_when_acyclic(graph) -> None:
     assert detect_cycle(graph, edges_of(graph)) is None
 
 
@@ -53,11 +53,11 @@ def test_returns_none_when_acyclic(graph):
         pytest.param({"a": [""], "": ["a"]}, "", id="empty-task-id"),
     ],
 )
-def test_returns_the_node_whose_edge_closes_the_cycle(graph, expected):
+def test_returns_the_node_whose_edge_closes_the_cycle(graph, expected) -> None:
     assert detect_cycle(graph, edges_of(graph)) == expected
 
 
-def test_reads_the_graph_only_through_the_callback():
+def test_reads_the_graph_only_through_the_callback() -> None:
     """Callers may answer from any shape, such as raw serialized Dag data."""
     serialized = {
         "tasks": [
@@ -71,7 +71,7 @@ def test_reads_the_graph_only_through_the_callback():
 
 
 @pytest.mark.parametrize("cyclic", [False, True])
-def test_handles_a_graph_deeper_than_the_recursion_limit(cyclic):
+def test_handles_a_graph_deeper_than_the_recursion_limit(cyclic) -> None:
     depth = sys.getrecursionlimit() * 2
     graph = {str(i): [str(i + 1)] for i in range(depth)}
     graph[str(depth)] = ["0"] if cyclic else []

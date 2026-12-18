@@ -29,7 +29,7 @@ from airflow.sdk.execution_time.comms import ErrorResponse
 from task_sdk_tests import console
 
 
-def test_asset_get_by_name(sdk_client_for_assets, asset_test_setup):
+def test_asset_get_by_name(sdk_client_for_assets, asset_test_setup) -> None:
     """Test getting asset by name."""
     console.print("[yellow]Getting asset by name...")
 
@@ -48,7 +48,7 @@ def test_asset_get_by_name(sdk_client_for_assets, asset_test_setup):
     console.print("[green]Asset get by name test passed!")
 
 
-def test_asset_get_by_name_not_found(sdk_client_for_assets):
+def test_asset_get_by_name_not_found(sdk_client_for_assets) -> None:
     """Test getting non-existent asset by name."""
     console.print("[yellow]Getting non-existent asset by name...")
 
@@ -65,7 +65,7 @@ def test_asset_get_by_name_not_found(sdk_client_for_assets):
     console.print("[green]Asset get by name (not found) test passed!")
 
 
-def test_asset_get_by_uri(sdk_client_for_assets, asset_test_setup):
+def test_asset_get_by_uri(sdk_client_for_assets, asset_test_setup) -> None:
     """
     Test getting asset by URI.
 
@@ -89,7 +89,7 @@ def test_asset_get_by_uri(sdk_client_for_assets, asset_test_setup):
     console.print("[green]Asset get by URI test passed!")
 
 
-def test_asset_get_by_uri_not_found(sdk_client_for_assets):
+def test_asset_get_by_uri_not_found(sdk_client_for_assets) -> None:
     """
     Test getting non-existent asset by URI.
 

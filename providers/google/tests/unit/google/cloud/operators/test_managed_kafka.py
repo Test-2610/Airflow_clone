@@ -90,7 +90,7 @@ TEST_CONSUMER_GROUP_ID: str = "test-consumer-group-id"
 class TestManagedKafkaCreateClusterOperator:
     @mock.patch(MANAGED_KAFKA_PATH.format("types.Cluster.to_dict"))
     @mock.patch(MANAGED_KAFKA_PATH.format("ManagedKafkaHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = ManagedKafkaCreateClusterOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -122,7 +122,7 @@ class TestManagedKafkaListClustersOperator:
     @mock.patch(MANAGED_KAFKA_PATH.format("types.ListClustersResponse.to_dict"))
     @mock.patch(MANAGED_KAFKA_PATH.format("types.Cluster.to_dict"))
     @mock.patch(MANAGED_KAFKA_PATH.format("ManagedKafkaHook"))
-    def test_execute(self, mock_hook, to_cluster_dict_mock, to_clusters_dict_mock):
+    def test_execute(self, mock_hook, to_cluster_dict_mock, to_clusters_dict_mock) -> None:
         page_token = "page_token"
         page_size = 42
         filter = "filter"
@@ -160,7 +160,7 @@ class TestManagedKafkaListClustersOperator:
 class TestManagedKafkaGetClusterOperator:
     @mock.patch(MANAGED_KAFKA_PATH.format("types.Cluster.to_dict"))
     @mock.patch(MANAGED_KAFKA_PATH.format("ManagedKafkaHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = ManagedKafkaGetClusterOperator(
             task_id=TASK_ID,
             cluster_id=TEST_CLUSTER_ID,
@@ -187,7 +187,7 @@ class TestManagedKafkaGetClusterOperator:
 class TestManagedKafkaUpdateClusterOperator:
     @mock.patch(MANAGED_KAFKA_PATH.format("types.Cluster.to_dict"))
     @mock.patch(MANAGED_KAFKA_PATH.format("ManagedKafkaHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = ManagedKafkaUpdateClusterOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -219,7 +219,7 @@ class TestManagedKafkaUpdateClusterOperator:
 
 class TestManagedKafkaDeleteClusterOperator:
     @mock.patch(MANAGED_KAFKA_PATH.format("ManagedKafkaHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = ManagedKafkaDeleteClusterOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -248,7 +248,7 @@ class TestManagedKafkaDeleteClusterOperator:
 class TestManagedKafkaCreateTopicOperator:
     @mock.patch(MANAGED_KAFKA_PATH.format("types.Topic.to_dict"))
     @mock.patch(MANAGED_KAFKA_PATH.format("ManagedKafkaHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = ManagedKafkaCreateTopicOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -280,7 +280,7 @@ class TestManagedKafkaListTopicsOperator:
     @mock.patch(MANAGED_KAFKA_PATH.format("types.ListTopicsResponse.to_dict"))
     @mock.patch(MANAGED_KAFKA_PATH.format("types.Topic.to_dict"))
     @mock.patch(MANAGED_KAFKA_PATH.format("ManagedKafkaHook"))
-    def test_execute(self, mock_hook, to_cluster_dict_mock, to_clusters_dict_mock):
+    def test_execute(self, mock_hook, to_cluster_dict_mock, to_clusters_dict_mock) -> None:
         page_token = "page_token"
         page_size = 42
 
@@ -314,7 +314,7 @@ class TestManagedKafkaListTopicsOperator:
 class TestManagedKafkaGetTopicOperator:
     @mock.patch(MANAGED_KAFKA_PATH.format("types.Topic.to_dict"))
     @mock.patch(MANAGED_KAFKA_PATH.format("ManagedKafkaHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = ManagedKafkaGetTopicOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -343,7 +343,7 @@ class TestManagedKafkaGetTopicOperator:
 class TestManagedKafkaUpdateTopicOperator:
     @mock.patch(MANAGED_KAFKA_PATH.format("types.Topic.to_dict"))
     @mock.patch(MANAGED_KAFKA_PATH.format("ManagedKafkaHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = ManagedKafkaUpdateTopicOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -375,7 +375,7 @@ class TestManagedKafkaUpdateTopicOperator:
 
 class TestManagedKafkaDeleteTopicOperator:
     @mock.patch(MANAGED_KAFKA_PATH.format("ManagedKafkaHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = ManagedKafkaDeleteTopicOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -405,7 +405,7 @@ class TestManagedKafkaListConsumerGroupsOperator:
     @mock.patch(MANAGED_KAFKA_PATH.format("types.ListConsumerGroupsResponse.to_dict"))
     @mock.patch(MANAGED_KAFKA_PATH.format("types.ConsumerGroup.to_dict"))
     @mock.patch(MANAGED_KAFKA_PATH.format("ManagedKafkaHook"))
-    def test_execute(self, mock_hook, to_cluster_dict_mock, to_clusters_dict_mock):
+    def test_execute(self, mock_hook, to_cluster_dict_mock, to_clusters_dict_mock) -> None:
         page_token = "page_token"
         page_size = 42
 
@@ -439,7 +439,7 @@ class TestManagedKafkaListConsumerGroupsOperator:
 class TestManagedKafkaGetConsumerGroupOperator:
     @mock.patch(MANAGED_KAFKA_PATH.format("types.ConsumerGroup.to_dict"))
     @mock.patch(MANAGED_KAFKA_PATH.format("ManagedKafkaHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = ManagedKafkaGetConsumerGroupOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -468,7 +468,7 @@ class TestManagedKafkaGetConsumerGroupOperator:
 class TestManagedKafkaUpdateConsumerGroupOperator:
     @mock.patch(MANAGED_KAFKA_PATH.format("types.ConsumerGroup.to_dict"))
     @mock.patch(MANAGED_KAFKA_PATH.format("ManagedKafkaHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = ManagedKafkaUpdateConsumerGroupOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -500,7 +500,7 @@ class TestManagedKafkaUpdateConsumerGroupOperator:
 
 class TestManagedKafkaDeleteConsumerGroupOperator:
     @mock.patch(MANAGED_KAFKA_PATH.format("ManagedKafkaHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = ManagedKafkaDeleteConsumerGroupOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,

@@ -24,7 +24,7 @@ from chart_utils.helm_template_generator import render_chart
 class TestKeda:
     """Tests keda."""
 
-    def test_keda_disabled_by_default(self):
+    def test_keda_disabled_by_default(self) -> None:
         """Disabled by default."""
         docs = render_chart(show_only=["templates/workers/worker-kedaautoscaler.yaml"])
         assert docs == []
@@ -36,7 +36,7 @@ class TestKeda:
             "CeleryExecutor,KubernetesExecutor",
         ],
     )
-    def test_keda_enabled(self, executor):
+    def test_keda_enabled(self, executor) -> None:
         """ScaledObject should only be created when enabled and executor is Celery or CeleryKubernetes."""
         docs = render_chart(
             values={
@@ -49,7 +49,7 @@ class TestKeda:
         assert jmespath.search("metadata.name", docs[0]) == "release-name-worker"
 
     @pytest.mark.parametrize("executor", ["CeleryExecutor", "CeleryExecutor,KubernetesExecutor"])
-    def test_include_event_source_container_name_in_scaled_object(self, executor):
+    def test_include_event_source_container_name_in_scaled_object(self, executor) -> None:
         docs = render_chart(
             values={
                 "workers": {"celery": {"keda": {"enabled": True}, "persistence": {"enabled": False}}},
@@ -60,7 +60,7 @@ class TestKeda:
         assert jmespath.search("spec.scaleTargetRef.envSourceContainerName", docs[0]) == "worker"
 
     @pytest.mark.parametrize("executor", ["CeleryExecutor", "CeleryExecutor,KubernetesExecutor"])
-    def test_keda_advanced(self, executor):
+    def test_keda_advanced(self, executor) -> None:
         """Verify keda advanced config."""
         docs = render_chart(
             values={
@@ -128,7 +128,7 @@ class TestKeda:
             ("CeleryExecutor,airflow.providers.edge3.executors.EdgeExecutor", 16),
         ],
     )
-    def test_keda_concurrency(self, executor, concurrency):
+    def test_keda_concurrency(self, executor, concurrency) -> None:
         """Verify keda sql query uses configured concurrency."""
         docs = render_chart(
             values={
@@ -150,7 +150,7 @@ class TestKeda:
             ("CeleryExecutor,KubernetesExecutor", "my_queue"),
         ],
     )
-    def test_keda_query_kubernetes_queue(self, executor, queue):
+    def test_keda_query_kubernetes_queue(self, executor, queue) -> None:
         """
         Verify keda sql query ignores kubernetes queue when CKE is used.
 
@@ -178,7 +178,7 @@ class TestKeda:
             ({"celery": {"keda": {"enabled": True}, "persistence": {"enabled": False}}}, "Deployment"),
         ],
     )
-    def test_persistence(self, workers_values, kind):
+    def test_persistence(self, workers_values, kind) -> None:
         """If worker persistence is enabled, scaleTargetRef should be StatefulSet else Deployment."""
         docs = render_chart(
             values={
@@ -190,7 +190,7 @@ class TestKeda:
 
         assert jmespath.search("spec.scaleTargetRef.kind", docs[0]) == kind
 
-    def test_default_keda_db_connection(self):
+    def test_default_keda_db_connection(self) -> None:
         """Verify default keda db connection."""
         import base64
 
@@ -225,7 +225,7 @@ class TestKeda:
         )
         assert autoscaler_connection_env_var == "AIRFLOW_CONN_AIRFLOW_DB"
 
-    def test_default_keda_db_connection_pgbouncer_enabled(self):
+    def test_default_keda_db_connection_pgbouncer_enabled(self) -> None:
         """Verify keda db connection when pgbouncer is enabled."""
         import base64
 
@@ -261,7 +261,7 @@ class TestKeda:
         )
         assert autoscaler_connection_env_var == "AIRFLOW_CONN_AIRFLOW_DB"
 
-    def test_default_keda_db_connection_pgbouncer_enabled_usePgbouncer_false(self):
+    def test_default_keda_db_connection_pgbouncer_enabled_usePgbouncer_false(self) -> None:
         """Verify keda db connection when pgbouncer is enabled and usePgbouncer is false."""
         import base64
 
@@ -304,7 +304,7 @@ class TestKeda:
         )
         assert autoscaler_connection_env_var == "KEDA_DB_CONN"
 
-    def test_mysql_keda_db_connection(self):
+    def test_mysql_keda_db_connection(self) -> None:
         """Verify keda db connection when pgbouncer is enabled."""
         import base64
 
@@ -344,7 +344,7 @@ class TestKeda:
         )
         assert autoscaler_connection_env_var == "KEDA_DB_CONN"
 
-    def test_keda_authentication_ref_not_set_by_default(self):
+    def test_keda_authentication_ref_not_set_by_default(self) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"keda": {"enabled": True}}}},
             show_only=["templates/workers/worker-kedaautoscaler.yaml"],
@@ -383,7 +383,7 @@ class TestKeda:
         assert "connectionFromEnv" not in trigger["metadata"]
         assert trigger["metadata"]["targetQueryValue"] == "1"
 
-    def test_keda_authentication_ref_mysql(self):
+    def test_keda_authentication_ref_mysql(self) -> None:
         docs = render_chart(
             values={
                 "data": {"metadataConnection": {"protocol": "mysql", "port": 3306}},
@@ -413,7 +413,7 @@ class TestKeda:
             "queue1, queue2, queue3",
         ],
     )
-    def test_keda_query_queue_list(self, queue):
+    def test_keda_query_queue_list(self, queue) -> None:
         """Test that the KEDA query correctly formats the queue list using IN clause."""
         docs = render_chart(
             values={
@@ -431,7 +431,7 @@ class TestKeda:
         expected_query = self.build_query(executor="CeleryExecutor", worker_queues=queue)
         assert query == expected_query
 
-    def test_overwrite_keda_pooling_interval(self):
+    def test_overwrite_keda_pooling_interval(self) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"keda": {"enabled": True, "pollingInterval": 10}}}},
             show_only=["templates/workers/worker-kedaautoscaler.yaml"],
@@ -439,7 +439,7 @@ class TestKeda:
 
         assert jmespath.search("spec.pollingInterval", docs[0]) == 10
 
-    def test_overwrite_keda_cooldown_period(self):
+    def test_overwrite_keda_cooldown_period(self) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"keda": {"enabled": True, "cooldownPeriod": 10}}}},
             show_only=["templates/workers/worker-kedaautoscaler.yaml"],
@@ -447,7 +447,7 @@ class TestKeda:
 
         assert jmespath.search("spec.cooldownPeriod", docs[0]) == 10
 
-    def test_overwrite_keda_min_replica_count(self):
+    def test_overwrite_keda_min_replica_count(self) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"keda": {"enabled": True, "minReplicaCount": 10}}}},
             show_only=["templates/workers/worker-kedaautoscaler.yaml"],
@@ -455,7 +455,7 @@ class TestKeda:
 
         assert jmespath.search("spec.minReplicaCount", docs[0]) == 10
 
-    def test_overwrite_keda_max_replica_count(self):
+    def test_overwrite_keda_max_replica_count(self) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"keda": {"enabled": True, "maxReplicaCount": 5}}}},
             show_only=["templates/workers/worker-kedaautoscaler.yaml"],
@@ -467,7 +467,7 @@ class TestKeda:
     def _env_names(doc):
         return jmespath.search("spec.template.spec.containers[].env[].name", doc) or []
 
-    def test_worker_keda_db_conn_not_leaked_to_other_components(self):
+    def test_worker_keda_db_conn_not_leaked_to_other_components(self) -> None:
         docs = render_chart(
             values={
                 "workers": {"celery": {"keda": {"enabled": True, "usePgbouncer": False}}},
@@ -489,7 +489,7 @@ class TestKeda:
         assert "KEDA_DB_CONN" not in self._env_names(dag_processor)
         assert "KEDA_DB_CONN" not in self._env_names(triggerer)
 
-    def test_triggerer_keda_db_conn_not_leaked_to_other_components(self):
+    def test_triggerer_keda_db_conn_not_leaked_to_other_components(self) -> None:
         docs = render_chart(
             values={
                 "triggerer": {"keda": {"enabled": True, "usePgbouncer": False}},
@@ -514,7 +514,7 @@ class TestKeda:
             {"pgbouncer": {"enabled": True}},
         ],
     )
-    def test_worker_keda_db_conn_not_set_with_authentication_ref(self, values):
+    def test_worker_keda_db_conn_not_set_with_authentication_ref(self, values) -> None:
         docs = render_chart(
             values={
                 **values,

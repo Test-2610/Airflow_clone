@@ -23,7 +23,7 @@ from airflow.providers.common.ai.plugins.hitl_review import HITLReviewPlugin
 from tests_common.test_utils.version_compat import AIRFLOW_V_3_1_PLUS
 
 
-def test_hitl_review_plugin_registration_matches_airflow_version():
+def test_hitl_review_plugin_registration_matches_airflow_version() -> None:
     if AIRFLOW_V_3_1_PLUS:
         assert len(HITLReviewPlugin.fastapi_apps) == 1
         assert len(HITLReviewPlugin.react_apps) == 1
@@ -33,6 +33,6 @@ def test_hitl_review_plugin_registration_matches_airflow_version():
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_1_PLUS, reason="Requires Airflow 3.1+")
-def test_hitl_review_plugin_registers_expected_app_names():
+def test_hitl_review_plugin_registers_expected_app_names() -> None:
     assert HITLReviewPlugin.fastapi_apps[0]["name"] == "hitl-review"
     assert HITLReviewPlugin.react_apps[0]["name"] == "HITL Review"

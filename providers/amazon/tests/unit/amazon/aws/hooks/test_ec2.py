@@ -25,7 +25,7 @@ from airflow.providers.common.compat.sdk import AirflowException
 
 
 class TestEC2Hook:
-    def test_init(self):
+    def test_init(self) -> None:
         ec2_hook = EC2Hook(
             aws_conn_id="aws_conn_test",
             region_name="region-test",
@@ -58,19 +58,19 @@ class TestEC2Hook:
         return cls._create_instances(hook)[0]
 
     @mock_aws
-    def test_get_conn_returns_boto3_resource(self):
+    def test_get_conn_returns_boto3_resource(self) -> None:
         ec2_hook = EC2Hook()
         instances = list(ec2_hook.conn.instances.all())
         assert instances is not None
 
     @mock_aws
-    def test_client_type_get_conn_returns_boto3_resource(self):
+    def test_client_type_get_conn_returns_boto3_resource(self) -> None:
         ec2_hook = EC2Hook(api_type="client_type")
         instances = list(ec2_hook.get_instances())
         assert instances is not None
 
     @mock_aws
-    def test_get_instance(self):
+    def test_get_instance(self) -> None:
         ec2_hook = EC2Hook()
         created_instance_id = self._create_instance(ec2_hook)
         # test get_instance method
@@ -78,7 +78,7 @@ class TestEC2Hook:
         assert created_instance_id == existing_instance.instance_id
 
     @mock_aws
-    def test_get_instance_client_type(self):
+    def test_get_instance_client_type(self) -> None:
         ec2_hook = EC2Hook(api_type="client_type")
         created_instance_id = self._create_instance(ec2_hook)
         # test get_instance method
@@ -86,7 +86,7 @@ class TestEC2Hook:
         assert created_instance_id == existing_instance["InstanceId"]
 
     @mock_aws
-    def test_get_instance_state(self):
+    def test_get_instance_state(self) -> None:
         ec2_hook = EC2Hook()
         created_instance_id = self._create_instance(ec2_hook)
         all_instances = list(ec2_hook.conn.instances.all())
@@ -96,7 +96,7 @@ class TestEC2Hook:
         assert created_instance_state == existing_instance_state
 
     @mock_aws
-    def test_client_type_get_instance_state(self):
+    def test_client_type_get_instance_state(self) -> None:
         ec2_hook = EC2Hook(api_type="client_type")
         created_instance_id = self._create_instance(ec2_hook)
         all_instances = ec2_hook.get_instances()
@@ -106,7 +106,7 @@ class TestEC2Hook:
         assert created_instance_state == existing_instance_state
 
     @mock_aws
-    def test_client_type_start_instances(self):
+    def test_client_type_start_instances(self) -> None:
         ec2_hook = EC2Hook(api_type="client_type")
         created_instance_id = self._create_instance(ec2_hook)
         response = ec2_hook.start_instances(instance_ids=[created_instance_id])
@@ -115,7 +115,7 @@ class TestEC2Hook:
         assert ec2_hook.get_instance_state(created_instance_id) == "running"
 
     @mock_aws
-    def test_client_type_stop_instances(self):
+    def test_client_type_stop_instances(self) -> None:
         ec2_hook = EC2Hook(api_type="client_type")
         created_instance_id = self._create_instance(ec2_hook)
         response = ec2_hook.stop_instances(instance_ids=[created_instance_id])
@@ -124,7 +124,7 @@ class TestEC2Hook:
         assert ec2_hook.get_instance_state(created_instance_id) == "stopped"
 
     @mock_aws
-    def test_client_type_terminate_instances(self):
+    def test_client_type_terminate_instances(self) -> None:
         ec2_hook = EC2Hook(api_type="client_type")
         created_instance_id = self._create_instance(ec2_hook)
         response = ec2_hook.terminate_instances(instance_ids=[created_instance_id])
@@ -133,7 +133,7 @@ class TestEC2Hook:
         assert ec2_hook.get_instance_state(created_instance_id) == "terminated"
 
     @mock_aws
-    def test_client_type_describe_instances(self):
+    def test_client_type_describe_instances(self) -> None:
         ec2_hook = EC2Hook(api_type="client_type")
         created_instance_id = self._create_instance(ec2_hook)
 
@@ -160,7 +160,7 @@ class TestEC2Hook:
         assert len(response["Reservations"]) == 0
 
     @mock_aws
-    def test_client_type_get_instances(self):
+    def test_client_type_get_instances(self) -> None:
         ec2_hook = EC2Hook(api_type="client_type")
         created_instances = self._create_instances(ec2_hook, max_count=2, min_count=2)
         created_instance_id_1, created_instance_id_2 = created_instances
@@ -197,7 +197,7 @@ class TestEC2Hook:
         assert len(response) == 0
 
     @mock_aws
-    def test_client_type_get_instance_ids(self):
+    def test_client_type_get_instance_ids(self) -> None:
         ec2_hook = EC2Hook(api_type="client_type")
         created_instances = self._create_instances(ec2_hook, max_count=2, min_count=2)
         created_instance_id_1, created_instance_id_2 = created_instances
@@ -224,7 +224,7 @@ class TestEC2Hook:
         assert len(response) == 0
 
     @mock_aws
-    def test_decorator_only_client_type(self):
+    def test_decorator_only_client_type(self) -> None:
         ec2_hook = EC2Hook()
 
         # Try calling a method which is only supported by client_type API

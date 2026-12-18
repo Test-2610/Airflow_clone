@@ -74,7 +74,7 @@ class TestLogin:
         assert response.json()["access_token"] == self.dummy_token.access_token
 
     @patch("airflow.providers.fab.auth_manager.api_fastapi.routes.login.get_fab_auth_manager", autospec=True)
-    def test_logout(self, mock_get_fab_auth_manager, test_client):
+    def test_logout(self, mock_get_fab_auth_manager, test_client) -> None:
         mock_get_fab_auth_manager.return_value.get_url_logout.return_value = "/auth/logout"
         response = test_client.get("/logout", follow_redirects=False)
         assert response.status_code == 307
@@ -154,7 +154,7 @@ class TestLoginRateLimit:
         with auth_manager.flask_app.app_context():
             delete_user(auth_manager.flask_app, "test_rate_limit_user")
 
-    def test_token_endpoints_share_the_login_rate_limit(self, real_app_client):
+    def test_token_endpoints_share_the_login_rate_limit(self, real_app_client) -> None:
         _, client = real_app_client
 
         statuses = [
@@ -164,7 +164,7 @@ class TestLoginRateLimit:
         assert statuses == [401] * 5 + [429]
 
     @pytest.mark.usefixtures("rate_limit_user")
-    def test_token_endpoints_do_not_count_successful_logins(self, real_app_client):
+    def test_token_endpoints_do_not_count_successful_logins(self, real_app_client) -> None:
         _, client = real_app_client
 
         successes = [
@@ -175,7 +175,7 @@ class TestLoginRateLimit:
         assert successes == [201] * 6
         assert failures == [401] * 5 + [429]
 
-    def test_token_endpoints_do_not_count_invalid_requests(self, real_app_client):
+    def test_token_endpoints_do_not_count_invalid_requests(self, real_app_client) -> None:
         _, client = real_app_client
 
         statuses = [
@@ -185,7 +185,7 @@ class TestLoginRateLimit:
 
         assert statuses == [400] * 6 + [401]
 
-    def test_token_endpoints_count_under_the_key_prefix(self, real_app_client):
+    def test_token_endpoints_count_under_the_key_prefix(self, real_app_client) -> None:
         auth_manager, client = real_app_client
 
         statuses = [client.post("/token", json=self.wrong_login_body).status_code for _ in range(5)]
@@ -194,7 +194,7 @@ class TestLoginRateLimit:
 
         assert statuses == [401] * 6
 
-    def test_token_endpoints_are_not_limited_when_rate_limiting_is_off(self, real_app_client):
+    def test_token_endpoints_are_not_limited_when_rate_limiting_is_off(self, real_app_client) -> None:
         auth_manager, client = real_app_client
 
         with patch.dict(auth_manager.flask_app.config, {"AUTH_RATE_LIMITED": False}):
@@ -202,7 +202,7 @@ class TestLoginRateLimit:
 
         assert statuses == [401] * 6
 
-    def test_token_endpoints_are_not_limited_when_the_limiter_is_disabled(self, real_app_client):
+    def test_token_endpoints_are_not_limited_when_the_limiter_is_disabled(self, real_app_client) -> None:
         auth_manager, client = real_app_client
         with auth_manager.flask_app.app_context():
             limiter = auth_manager.security_manager.limiter
@@ -230,7 +230,7 @@ class TestLoginRateLimit:
         assert response.status_code == 401
 
     @pytest.mark.parametrize("failing_call", ["test", "hit"])
-    def test_token_endpoints_raise_storage_errors_by_default(self, real_app_client, failing_call):
+    def test_token_endpoints_raise_storage_errors_by_default(self, real_app_client, failing_call) -> None:
         auth_manager, client = real_app_client
         with auth_manager.flask_app.app_context():
             limiter = auth_manager.security_manager.limiter.limiter
@@ -243,7 +243,7 @@ class TestLoginRateLimit:
         ):
             client.post("/token", json=self.wrong_login_body)
 
-    def test_security_api_login_is_rate_limited(self, real_app_client):
+    def test_security_api_login_is_rate_limited(self, real_app_client) -> None:
         _, client = real_app_client
         body = {**self.wrong_login_body, "provider": "db"}
 
@@ -252,7 +252,7 @@ class TestLoginRateLimit:
         assert statuses == [401] * 5 + [429]
 
     @pytest.mark.usefixtures("rate_limit_user")
-    def test_security_api_login_does_not_count_successful_logins(self, real_app_client):
+    def test_security_api_login_does_not_count_successful_logins(self, real_app_client) -> None:
         _, client = real_app_client
         right_body = {**self.right_login_body, "provider": "db"}
         wrong_body = {**self.wrong_login_body, "provider": "db"}
@@ -263,7 +263,7 @@ class TestLoginRateLimit:
         assert successes == [200] * 6
         assert failures == [401] * 5 + [429]
 
-    def test_security_api_refresh_is_not_rate_limited(self, real_app_client):
+    def test_security_api_refresh_is_not_rate_limited(self, real_app_client) -> None:
         _, client = real_app_client
 
         statuses = [client.post("/api/v1/security/refresh").status_code for _ in range(6)]

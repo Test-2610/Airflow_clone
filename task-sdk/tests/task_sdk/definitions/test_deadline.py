@@ -100,7 +100,7 @@ class TestDeadlineAlert:
             pytest.param("not a DeadlineAlert", False, id="non_deadline_alert"),
         ],
     )
-    def test_deadline_alert_equality(self, test_alert, should_equal):
+    def test_deadline_alert_equality(self, test_alert, should_equal) -> None:
         base_alert = DeadlineAlert(
             reference=DeadlineReference.DAGRUN_QUEUED_AT,
             interval=timedelta(hours=1),
@@ -109,7 +109,7 @@ class TestDeadlineAlert:
 
         assert (base_alert == test_alert) == should_equal
 
-    def test_deadline_alert_hash(self):
+    def test_deadline_alert_hash(self) -> None:
         std_interval = timedelta(hours=1)
         std_callback = TEST_CALLBACK_PATH
         std_kwargs = TEST_CALLBACK_KWARGS
@@ -128,7 +128,7 @@ class TestDeadlineAlert:
         assert hash(alert1) == hash(alert1)
         assert hash(alert1) == hash(alert2)
 
-    def test_deadline_alert_in_set(self):
+    def test_deadline_alert_in_set(self) -> None:
         std_interval = timedelta(hours=1)
         std_callback = TEST_CALLBACK_PATH
         std_kwargs = TEST_CALLBACK_KWARGS
@@ -188,7 +188,7 @@ class TestDeadlineAlert:
             ),
         ],
     )
-    def test_deadline_init_callback_type_checks(self, test_callback, expected_name, expected_pass):
+    def test_deadline_init_callback_type_checks(self, test_callback, expected_name, expected_pass) -> None:
         if expected_pass:
             alert = DeadlineAlert(
                 reference=DeadlineReference.DAGRUN_QUEUED_AT,
@@ -221,7 +221,7 @@ class TestDeadlineAlert:
             pytest.param(None, "NoneType", False, id="can_not_be_none"),
         ],
     )
-    def test_deadline_init_interval_type_checks(self, test_interval, expected_name, expected_pass):
+    def test_deadline_init_interval_type_checks(self, test_interval, expected_name, expected_pass) -> None:
         if expected_pass:
             alert = DeadlineAlert(
                 reference=DeadlineReference.DAGRUN_QUEUED_AT,
@@ -251,7 +251,7 @@ class TestDeadlineAlert:
             pytest.param(0.1, timedelta(seconds=0.1), id="float"),
         ],
     )
-    def test_deadline_init_number_interval_is_deprecated_not_rejected(self, test_interval, expected):
+    def test_deadline_init_number_interval_is_deprecated_not_rejected(self, test_interval, expected) -> None:
         """A bare number was never a documented interval type, but it parses today, so it is warned about."""
         with pytest.warns(
             RemovedInAirflow4Warning, match="Passing a number as a deadline interval is deprecated"
@@ -265,7 +265,7 @@ class TestDeadlineAlert:
         assert alert.interval == expected
         assert type(alert.interval) is timedelta
 
-    def test_deadline_init_normalizes_timedelta_subclass(self):
+    def test_deadline_init_normalizes_timedelta_subclass(self) -> None:
         """``pendulum.duration()`` has no serializer of its own, so it is flattened to a ``timedelta``.
 
         Without this it passes the isinstance check and then fails much later in serde, which
@@ -292,7 +292,7 @@ class TestVariableInterval:
             ("-5", timedelta(seconds=-5)),
         ],
     )
-    def test_resolve_valid(self, mocker, value, expected):
+    def test_resolve_valid(self, mocker, value, expected) -> None:
         mocker.patch.object(Variable, "get", return_value=value)
 
         interval = VariableInterval(key="test_interval")
@@ -308,7 +308,7 @@ class TestVariableInterval:
             ("", False, "must be an integer"),
         ],
     )
-    def test_resolve_invalid(self, mocker, value, raise_runtime, match):
+    def test_resolve_invalid(self, mocker, value, raise_runtime, match) -> None:
         if raise_runtime:
             mock_err = mock.Mock()
             mock_err.error.value = "MISSING"

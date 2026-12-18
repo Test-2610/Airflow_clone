@@ -25,7 +25,7 @@ from chart_utils.log_groomer import LogGroomerTestBase
 class TestDagProcessor:
     """Tests DAG processor."""
 
-    def test_enabled_by_airflow_version(self):
+    def test_enabled_by_airflow_version(self) -> None:
         """Tests that Dag Processor is enabled by default with Airflow 3"""
         docs = render_chart(
             show_only=["templates/dag-processor/dag-processor-deployment.yaml"],
@@ -34,7 +34,7 @@ class TestDagProcessor:
         assert len(docs) == 1
 
     @pytest.mark.parametrize("enabled", [False, True])
-    def test_enabled_explicit(self, enabled):
+    def test_enabled_explicit(self, enabled) -> None:
         """Tests that Dag Processor can be enabled/disabled regardless of version"""
         docs = render_chart(
             values={"dagProcessor": {"enabled": enabled}},
@@ -46,7 +46,7 @@ class TestDagProcessor:
         else:
             assert len(docs) == 0
 
-    def test_can_be_disabled(self):
+    def test_can_be_disabled(self) -> None:
         """Standalone Dag Processor is disabled by default."""
         docs = render_chart(
             values={"dagProcessor": {"enabled": False}},
@@ -55,7 +55,7 @@ class TestDagProcessor:
 
         assert len(docs) == 0
 
-    def test_disable_wait_for_migration(self):
+    def test_disable_wait_for_migration(self) -> None:
         docs = render_chart(
             values={"dagProcessor": {"waitForMigrations": {"enabled": False}}},
             show_only=["templates/dag-processor/dag-processor-deployment.yaml"],
@@ -65,7 +65,7 @@ class TestDagProcessor:
         )
         assert actual is None
 
-    def test_wait_for_migration_security_contexts_are_configurable(self):
+    def test_wait_for_migration_security_contexts_are_configurable(self) -> None:
         docs = render_chart(
             values={
                 "dagProcessor": {
@@ -88,7 +88,7 @@ class TestDagProcessor:
             "readOnlyRootFilesystem": True,
         }
 
-    def test_should_add_extra_containers(self):
+    def test_should_add_extra_containers(self) -> None:
         docs = render_chart(
             values={
                 "dagProcessor": {
@@ -105,7 +105,7 @@ class TestDagProcessor:
             "image": "test-registry/test-repo:test-tag",
         }
 
-    def test_should_template_extra_containers(self):
+    def test_should_template_extra_containers(self) -> None:
         docs = render_chart(
             values={
                 "dagProcessor": {
@@ -119,7 +119,7 @@ class TestDagProcessor:
             "name": "release-name-test-container"
         }
 
-    def test_should_add_extra_init_containers(self):
+    def test_should_add_extra_init_containers(self) -> None:
         docs = render_chart(
             values={
                 "dagProcessor": {
@@ -136,7 +136,7 @@ class TestDagProcessor:
             "image": "test-registry/test-repo:test-tag",
         }
 
-    def test_should_template_extra_init_containers(self):
+    def test_should_template_extra_init_containers(self) -> None:
         docs = render_chart(
             values={
                 "dagProcessor": {
@@ -150,7 +150,7 @@ class TestDagProcessor:
             "name": "release-name-test-init-container"
         }
 
-    def test_should_add_extra_volume_and_extra_volume_mount(self):
+    def test_should_add_extra_volume_and_extra_volume_mount(self) -> None:
         docs = render_chart(
             values={
                 "dagProcessor": {
@@ -173,7 +173,7 @@ class TestDagProcessor:
             == "test-volume-airflow"
         )
 
-    def test_should_add_global_volume_and_global_volume_mount(self):
+    def test_should_add_global_volume_and_global_volume_mount(self) -> None:
         docs = render_chart(
             values={
                 "volumes": [{"name": "test-volume", "emptyDir": {}}],
@@ -191,7 +191,7 @@ class TestDagProcessor:
             == "test-volume"
         )
 
-    def test_should_add_extraEnvs(self):
+    def test_should_add_extraEnvs(self) -> None:
         docs = render_chart(
             values={
                 "dagProcessor": {
@@ -223,7 +223,7 @@ class TestDagProcessor:
             "valueFrom": {"configMapKeyRef": {"name": "my-config-map", "key": "my-key"}},
         } in jmespath.search("spec.template.spec.containers[0].env", docs[0])
 
-    def test_should_add_extraEnvs_to_wait_for_migration_container(self):
+    def test_should_add_extraEnvs_to_wait_for_migration_container(self) -> None:
         docs = render_chart(
             values={
                 "dagProcessor": {
@@ -239,7 +239,7 @@ class TestDagProcessor:
             "spec.template.spec.initContainers[0].env", docs[0]
         )
 
-    def test_scheduler_name(self):
+    def test_scheduler_name(self) -> None:
         docs = render_chart(
             values={"schedulerName": "airflow-scheduler"},
             show_only=["templates/dag-processor/dag-processor-deployment.yaml"],
@@ -253,7 +253,7 @@ class TestDagProcessor:
             == "airflow-scheduler"
         )
 
-    def test_should_create_valid_affinity_tolerations_and_node_selector(self):
+    def test_should_create_valid_affinity_tolerations_and_node_selector(self) -> None:
         docs = render_chart(
             values={
                 "dagProcessor": {
@@ -306,7 +306,7 @@ class TestDagProcessor:
             == "dynamic-pods"
         )
 
-    def test_affinity_tolerations_topology_spread_constraints_and_node_selector_precedence(self):
+    def test_affinity_tolerations_topology_spread_constraints_and_node_selector_precedence(self) -> None:
         """When given both global and triggerer affinity etc, triggerer affinity etc is used."""
         expected_affinity = {
             "nodeAffinity": {
@@ -382,7 +382,7 @@ class TestDagProcessor:
             "spec.template.spec.topologySpreadConstraints[0]", docs[0]
         )
 
-    def test_should_create_default_affinity(self):
+    def test_should_create_default_affinity(self) -> None:
         docs = render_chart(show_only=["templates/scheduler/scheduler-deployment.yaml"])
 
         assert jmespath.search(
@@ -392,7 +392,7 @@ class TestDagProcessor:
             docs[0],
         ) == {"component": "scheduler"}
 
-    def test_livenessprobe_values_are_configurable(self):
+    def test_livenessprobe_values_are_configurable(self) -> None:
         docs = render_chart(
             values={
                 "dagProcessor": {
@@ -427,7 +427,7 @@ class TestDagProcessor:
             "wow such test",
         ]
 
-    def test_livenessprobe_command(self):
+    def test_livenessprobe_command(self) -> None:
         docs = render_chart(show_only=["templates/dag-processor/dag-processor-deployment.yaml"])
         assert (
             "airflow jobs check --local --job-type DagProcessorJob"
@@ -452,7 +452,7 @@ class TestDagProcessor:
             ),
         ],
     )
-    def test_logs_persistence_changes_volume(self, log_values, expected_volume):
+    def test_logs_persistence_changes_volume(self, log_values, expected_volume) -> None:
         docs = render_chart(
             values={"logs": log_values},
             show_only=["templates/dag-processor/dag-processor-deployment.yaml"],
@@ -463,7 +463,7 @@ class TestDagProcessor:
             **expected_volume,
         }
 
-    def test_resources_are_configurable(self):
+    def test_resources_are_configurable(self) -> None:
         docs = render_chart(
             values={
                 "dagProcessor": {
@@ -495,7 +495,7 @@ class TestDagProcessor:
             jmespath.search("spec.template.spec.initContainers[0].resources.requests.cpu", docs[0]) == "300m"
         )
 
-    def test_resources_are_not_added_by_default(self):
+    def test_resources_are_not_added_by_default(self) -> None:
         docs = render_chart(show_only=["templates/dag-processor/dag-processor-deployment.yaml"])
         assert jmespath.search("spec.template.spec.containers[0].resources", docs[0]) == {}
 
@@ -509,7 +509,7 @@ class TestDagProcessor:
             ),
         ],
     )
-    def test_strategy(self, strategy, expected_strategy):
+    def test_strategy(self, strategy, expected_strategy) -> None:
         """Strategy should be used when we aren't using both LocalExecutor and workers.persistence."""
         docs = render_chart(
             values={"dagProcessor": {"strategy": strategy}},
@@ -518,7 +518,7 @@ class TestDagProcessor:
 
         assert expected_strategy == jmespath.search("spec.strategy", docs[0])
 
-    def test_default_command_and_args(self):
+    def test_default_command_and_args(self) -> None:
         docs = render_chart(show_only=["templates/dag-processor/dag-processor-deployment.yaml"])
 
         assert jmespath.search("spec.template.spec.containers[0].command", docs[0]) is None
@@ -532,7 +532,7 @@ class TestDagProcessor:
         ("revision_history_limit", "global_revision_history_limit"),
         [(8, 10), (10, 8), (8, None), (None, 10), (None, None)],
     )
-    def test_revision_history_limit(self, revision_history_limit, global_revision_history_limit):
+    def test_revision_history_limit(self, revision_history_limit, global_revision_history_limit) -> None:
         values = {"dagProcessor": {}}
         if revision_history_limit:
             values["dagProcessor"]["revisionHistoryLimit"] = revision_history_limit
@@ -566,7 +566,7 @@ class TestDagProcessor:
 
     @pytest.mark.parametrize("command", [None, ["custom", "command"]])
     @pytest.mark.parametrize("args", [None, ["custom", "args"]])
-    def test_command_and_args_overrides(self, command, args):
+    def test_command_and_args_overrides(self, command, args) -> None:
         docs = render_chart(
             values={"dagProcessor": {"command": command, "args": args}},
             show_only=["templates/dag-processor/dag-processor-deployment.yaml"],
@@ -575,7 +575,7 @@ class TestDagProcessor:
         assert command == jmespath.search("spec.template.spec.containers[0].command", docs[0])
         assert args == jmespath.search("spec.template.spec.containers[0].args", docs[0])
 
-    def test_command_and_args_overrides_are_templated(self):
+    def test_command_and_args_overrides_are_templated(self) -> None:
         docs = render_chart(
             values={"dagProcessor": {"command": ["{{ .Release.Name }}"], "args": ["{{ .Release.Service }}"]}},
             show_only=["templates/dag-processor/dag-processor-deployment.yaml"],
@@ -584,7 +584,7 @@ class TestDagProcessor:
         assert jmespath.search("spec.template.spec.containers[0].command", docs[0]) == ["release-name"]
         assert jmespath.search("spec.template.spec.containers[0].args", docs[0]) == ["Helm"]
 
-    def test_dags_volume_mount_with_persistence_true(self):
+    def test_dags_volume_mount_with_persistence_true(self) -> None:
         docs = render_chart(
             values={"dags": {"gitSync": {"enabled": True}}},
             show_only=["templates/dag-processor/dag-processor-deployment.yaml"],
@@ -595,7 +595,7 @@ class TestDagProcessor:
         ]
         assert "dags" in [vm["name"] for vm in jmespath.search("spec.template.spec.volumes", docs[0])]
 
-    def test_dags_gitsync_sidecar_and_init_container(self):
+    def test_dags_gitsync_sidecar_and_init_container(self) -> None:
         docs = render_chart(
             values={"dags": {"gitSync": {"enabled": True}}},
             show_only=["templates/dag-processor/dag-processor-deployment.yaml"],
@@ -606,7 +606,7 @@ class TestDagProcessor:
             c["name"] for c in jmespath.search("spec.template.spec.initContainers", docs[0])
         ]
 
-    def test_dags_gitsync_with_persistence(self):
+    def test_dags_gitsync_with_persistence(self) -> None:
         docs = render_chart(
             values={"dags": {"gitSync": {"enabled": True}, "persistence": {"enabled": True}}},
             show_only=["templates/dag-processor/dag-processor-deployment.yaml"],
@@ -620,7 +620,7 @@ class TestDagProcessor:
             c["name"] for c in jmespath.search("spec.template.spec.initContainers", docs[0])
         ]
 
-    def test_no_airflow_local_settings(self):
+    def test_no_airflow_local_settings(self) -> None:
         docs = render_chart(
             values={"airflowLocalSettings": None},
             show_only=["templates/dag-processor/dag-processor-deployment.yaml"],
@@ -630,7 +630,7 @@ class TestDagProcessor:
         volume_mounts_init = jmespath.search("spec.template.spec.containers[0].volumeMounts", docs[0])
         assert "airflow_local_settings.py" not in str(volume_mounts_init)
 
-    def test_airflow_local_settings(self):
+    def test_airflow_local_settings(self) -> None:
         docs = render_chart(
             values={"airflowLocalSettings": "# Well hello!"},
             show_only=["templates/dag-processor/dag-processor-deployment.yaml"],
@@ -644,7 +644,7 @@ class TestDagProcessor:
         assert volume_mount in jmespath.search("spec.template.spec.containers[0].volumeMounts", docs[0])
         assert volume_mount in jmespath.search("spec.template.spec.initContainers[0].volumeMounts", docs[0])
 
-    def test_should_add_component_specific_annotations(self):
+    def test_should_add_component_specific_annotations(self) -> None:
         docs = render_chart(
             values={"dagProcessor": {"annotations": {"test_annotation": "test_annotation_value"}}},
             show_only=["templates/dag-processor/dag-processor-deployment.yaml"],
@@ -652,7 +652,7 @@ class TestDagProcessor:
         assert "annotations" in jmespath.search("metadata", docs[0])
         assert jmespath.search("metadata.annotations", docs[0])["test_annotation"] == "test_annotation_value"
 
-    def test_dag_processor_pod_hostaliases(self):
+    def test_dag_processor_pod_hostaliases(self) -> None:
         docs = render_chart(
             values={
                 "dagProcessor": {
@@ -664,7 +664,7 @@ class TestDagProcessor:
         assert jmespath.search("spec.template.spec.hostAliases[0].ip", docs[0]) == "127.0.0.1"
         assert jmespath.search("spec.template.spec.hostAliases[0].hostnames[0]", docs[0]) == "foo.local"
 
-    def test_validate_if_ssh_params_are_added_with_git_ssh_key(self):
+    def test_validate_if_ssh_params_are_added_with_git_ssh_key(self) -> None:
         docs = render_chart(
             values={
                 "dags": {
@@ -712,14 +712,14 @@ class TestDagProcessorLogGroomer(LogGroomerTestBase):
 class TestDagProcessorServiceAccount:
     """Tests DAG processor service account."""
 
-    def test_default_automount_service_account_token(self):
+    def test_default_automount_service_account_token(self) -> None:
         docs = render_chart(
             values={"dagProcessor": {"serviceAccount": {"create": True}}},
             show_only=["templates/dag-processor/dag-processor-serviceaccount.yaml"],
         )
         assert jmespath.search("automountServiceAccountToken", docs[0]) is True
 
-    def test_overridden_automount_service_account_token(self):
+    def test_overridden_automount_service_account_token(self) -> None:
         docs = render_chart(
             values={
                 "dagProcessor": {"serviceAccount": {"create": True, "automountServiceAccountToken": False}}

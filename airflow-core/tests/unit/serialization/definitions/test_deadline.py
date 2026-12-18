@@ -42,14 +42,14 @@ class TestVariableInterval:
             ("-5", timedelta(seconds=-5)),
         ],
     )
-    def test_resolve_valid(self, mocker, value, expected):
+    def test_resolve_valid(self, mocker, value, expected) -> None:
         mocker.patch.object(Variable, "get", return_value=value)
 
         interval = SerializedVariableInterval(key="test_interval")
 
         assert interval.resolve() == expected
 
-    def test_resolve_forwards_session(self, mocker):
+    def test_resolve_forwards_session(self, mocker) -> None:
         """The scheduler resolves intervals while holding an open transaction, so the caller's
         session has to reach ``Variable.get`` rather than open a new session."""
         expected_seconds = 42
@@ -70,7 +70,7 @@ class TestVariableInterval:
             ("99999999999999", False, "too large to be a valid interval"),
         ],
     )
-    def test_resolve_invalid(self, mocker, value, raise_missing, match):
+    def test_resolve_invalid(self, mocker, value, raise_missing, match) -> None:
         if raise_missing:
             mocker.patch.object(
                 Variable,

@@ -42,7 +42,7 @@ BASE_TRIGGER_CLASSPATH = "airflow.providers.amazon.aws.triggers.dms."
 class TestBaseDmsTrigger:
     EXPECTED_WAITER_NAME: str | None = None
 
-    def test_setup(self):
+    def test_setup(self) -> None:
         if self.__class__.__name__ != "TestBaseDmsTrigger":
             assert isinstance(self.EXPECTED_WAITER_NAME, str)
 
@@ -51,7 +51,7 @@ class TestDmsReplicationCompleteTrigger(TestBaseDmsTrigger):
     EXPECTED_WAITER_NAME = "replication_complete"
     REPLICATION_CONFIG_ARN = "arn:aws:dms:region:account:config"
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         trigger = DmsReplicationCompleteTrigger(replication_config_arn=self.REPLICATION_CONFIG_ARN)
 
         classpath, kwargs = trigger.serialize()
@@ -62,7 +62,7 @@ class TestDmsReplicationCompleteTrigger(TestBaseDmsTrigger):
     @pytest.mark.asyncio
     @mock.patch.object(DmsHook, "get_waiter")
     @mock.patch.object(DmsHook, "get_async_conn")
-    async def test_complete(self, mock_async_conn, mock_get_waiter):
+    async def test_complete(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = DmsReplicationCompleteTrigger(replication_config_arn=self.REPLICATION_CONFIG_ARN)
@@ -78,7 +78,7 @@ class TestDmsReplicationTerminalStatusTrigger(TestBaseDmsTrigger):
     EXPECTED_WAITER_NAME = "replication_terminal_status"
     REPLICATION_CONFIG_ARN = "arn:aws:dms:region:account:config"
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         trigger = DmsReplicationTerminalStatusTrigger(replication_config_arn=self.REPLICATION_CONFIG_ARN)
 
         classpath, kwargs = trigger.serialize()
@@ -89,7 +89,7 @@ class TestDmsReplicationTerminalStatusTrigger(TestBaseDmsTrigger):
     @pytest.mark.asyncio
     @mock.patch.object(DmsHook, "get_waiter")
     @mock.patch.object(DmsHook, "get_async_conn")
-    async def test_complete(self, mock_async_conn, mock_get_waiter):
+    async def test_complete(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = DmsReplicationTerminalStatusTrigger(replication_config_arn=self.REPLICATION_CONFIG_ARN)
@@ -107,7 +107,7 @@ class TestDmsReplicationConfigDeletedTrigger(TestBaseDmsTrigger):
     EXPECTED_WAITER_NAME = "replication_config_deleted"
     REPLICATION_CONFIG_ARN = "arn:aws:dms:region:account:config"
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         trigger = DmsReplicationConfigDeletedTrigger(replication_config_arn=self.REPLICATION_CONFIG_ARN)
 
         classpath, kwargs = trigger.serialize()
@@ -118,7 +118,7 @@ class TestDmsReplicationConfigDeletedTrigger(TestBaseDmsTrigger):
     @pytest.mark.asyncio
     @mock.patch.object(DmsHook, "get_waiter")
     @mock.patch.object(DmsHook, "get_async_conn")
-    async def test_complete(self, mock_async_conn, mock_get_waiter):
+    async def test_complete(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = DmsReplicationConfigDeletedTrigger(replication_config_arn=self.REPLICATION_CONFIG_ARN)
@@ -136,7 +136,7 @@ class TestDmsReplicationStoppedTrigger(TestBaseDmsTrigger):
     EXPECTED_WAITER_NAME = "replication_stopped"
     REPLICATION_CONFIG_ARN = "arn:aws:dms:region:account:config"
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         trigger = DmsReplicationStoppedTrigger(replication_config_arn=self.REPLICATION_CONFIG_ARN)
 
         classpath, kwargs = trigger.serialize()
@@ -150,7 +150,7 @@ class TestDmsReplicationStoppedTrigger(TestBaseDmsTrigger):
     @pytest.mark.asyncio
     @mock.patch.object(DmsHook, "get_waiter")
     @mock.patch.object(DmsHook, "get_async_conn")
-    async def test_complete(self, mock_async_conn, mock_get_waiter):
+    async def test_complete(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = DmsReplicationStoppedTrigger(replication_config_arn=self.REPLICATION_CONFIG_ARN)
@@ -167,7 +167,7 @@ class TestDmsReplicationDeprovisionedTrigger(TestBaseDmsTrigger):
     EXPECTED_WAITER_NAME = "replication_deprovisioned"
     REPLICATION_CONFIG_ARN = "arn:aws:dms:region:account:config"
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         trigger = DmsReplicationDeprovisionedTrigger(replication_config_arn=self.REPLICATION_CONFIG_ARN)
 
         classpath, kwargs = trigger.serialize()
@@ -178,7 +178,7 @@ class TestDmsReplicationDeprovisionedTrigger(TestBaseDmsTrigger):
     @pytest.mark.asyncio
     @mock.patch.object(DmsHook, "get_waiter")
     @mock.patch.object(DmsHook, "get_async_conn")
-    async def test_complete(self, mock_async_conn, mock_get_waiter):
+    async def test_complete(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = DmsReplicationDeprovisionedTrigger(replication_config_arn=self.REPLICATION_CONFIG_ARN)
@@ -195,7 +195,7 @@ class TestDmsTaskModifyCompleteTrigger:
     EXPECTED_WAITER_NAME = "replication_task_modified"
     TASK_ARN = "arn:aws:dms:us-east-1:123456789012:task:EXAMPLE"
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         trigger = DmsTaskModifyCompleteTrigger(replication_task_arn=self.TASK_ARN)
         classpath, kwargs = trigger.serialize()
         assert classpath == BASE_TRIGGER_CLASSPATH + "DmsTaskModifyCompleteTrigger"
@@ -204,7 +204,7 @@ class TestDmsTaskModifyCompleteTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(DmsHook, "get_waiter")
     @mock.patch.object(DmsHook, "get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = DmsTaskModifyCompleteTrigger(replication_task_arn=self.TASK_ARN, waiter_delay=0)
@@ -216,7 +216,7 @@ class TestDmsTaskModifyCompleteTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(DmsHook, "get_waiter")
     @mock.patch.object(DmsHook, "get_async_conn")
-    async def test_run_error(self, mock_async_conn, mock_get_waiter):
+    async def test_run_error(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock(
             side_effect=AirflowException("Replication task modification failed to complete.")
@@ -254,7 +254,7 @@ class TestDmsTableReloadCompleteTrigger:
         }
         return DmsTableReloadCompleteTrigger(**kwargs)
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         trigger = self.build_trigger()
 
         classpath, kwargs = trigger.serialize()
@@ -368,7 +368,7 @@ class TestDmsTableReloadCompleteTrigger:
     )
     @mock.patch.object(DmsHook, "get_waiter", autospec=True)
     @mock.patch.object(DmsHook, "get_async_conn", autospec=True)
-    async def test_run_failure(self, mock_get_async_conn, mock_get_waiter, mock_async_wait):
+    async def test_run_failure(self, mock_get_async_conn, mock_get_waiter, mock_async_wait) -> None:
         mock_get_async_conn.return_value.__aenter__.return_value = mock.MagicMock(
             spec=["describe_table_statistics"]
         )

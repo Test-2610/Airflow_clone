@@ -57,7 +57,7 @@ class TestInit:
             ({"host_network_policy": "nope"}, "host_network_policy"),
         ],
     )
-    def test_rejects_invalid_configuration(self, kwargs, match):
+    def test_rejects_invalid_configuration(self, kwargs, match) -> None:
         with pytest.raises(ValueError, match=match):
             SbxSandboxBackend(**kwargs)
 
@@ -65,7 +65,7 @@ class TestInit:
 class TestSpecEnforcement:
     """A backend must refuse a restriction it cannot actually apply."""
 
-    def test_an_allowlist_needs_a_deny_all_host_policy_to_mean_anything(self):
+    def test_an_allowlist_needs_a_deny_all_host_policy_to_mean_anything(self) -> None:
         # A per-sandbox allow rule only narrows a deny-all global policy; against
         # an open host policy it grants nothing and would imply a restriction
         # that is not in force.
@@ -89,7 +89,7 @@ class TestSpecEnforcement:
         assert policy[3:5] == ["--sandbox", name]
         assert policy[5:] == ["pypi.org", "files.pythonhosted.org"]
 
-    def test_refuses_an_address_allowlist_it_has_no_rule_for(self):
+    def test_refuses_an_address_allowlist_it_has_no_rule_for(self) -> None:
         # ``sbx policy allow network`` takes hostnames; there is nothing to map a range onto,
         # and this holds whatever the host policy says.
         with pytest.raises(SandboxTerminalError, match="allow_egress_to_cidrs"):
@@ -97,21 +97,21 @@ class TestSpecEnforcement:
                 spec=SandboxSpec(allow_egress_to_cidrs=["10.0.0.0/8"])
             )
 
-    def test_refuses_an_owner_because_nothing_could_attach(self, backend):
+    def test_refuses_an_owner_because_nothing_could_attach(self, backend) -> None:
         # A microVM on this worker cannot be reached from another task, so recording
         # an owner would promise an attach that can never happen.
         with pytest.raises(SandboxTerminalError, match="owner"):
             backend.create(spec=SandboxSpec(owner="dag/run"))
 
-    def test_refuses_no_egress_when_the_host_policy_is_undeclared(self):
+    def test_refuses_no_egress_when_the_host_policy_is_undeclared(self) -> None:
         with pytest.raises(SandboxError, match="host policy has not been declared"):
             SbxSandboxBackend().create(spec=SandboxSpec(block_network=True))
 
-    def test_refuses_no_egress_when_the_host_policy_allows_it(self):
+    def test_refuses_no_egress_when_the_host_policy_allows_it(self) -> None:
         with pytest.raises(SandboxError, match="host policy has not been declared"):
             SbxSandboxBackend(host_network_policy="allow-all").create(spec=SandboxSpec())
 
-    def test_accepts_an_acknowledged_open_network(self):
+    def test_accepts_an_acknowledged_open_network(self) -> None:
         undeclared = SbxSandboxBackend()
         with (
             patch("shutil.which", autospec=True, return_value="/usr/bin/sbx"),
@@ -123,7 +123,7 @@ class TestSpecEnforcement:
 
 
 class TestCreate:
-    def test_missing_binary_is_terminal_and_says_why(self):
+    def test_missing_binary_is_terminal_and_says_why(self) -> None:
         with patch("shutil.which", autospec=True, return_value=None):
             with pytest.raises(SandboxTerminalError, match="was not found on PATH"):
                 SbxSandboxBackend().create()
@@ -145,7 +145,7 @@ class TestCreate:
         assert calls[0][0] == "create"
         assert calls[1][:2] == ["rm", "-f"]
 
-    def test_env_is_applied_through_the_login_profile(self, backend):
+    def test_env_is_applied_through_the_login_profile(self, backend) -> None:
         seen = []
 
         with (
@@ -165,7 +165,7 @@ class TestCreate:
         profile_call = next(c for c in seen if "/etc/profile" in " ".join(c[0]))
         assert b"export TOKEN=s3cret" in profile_call[1]
 
-    def test_env_values_are_shell_quoted(self, backend):
+    def test_env_values_are_shell_quoted(self, backend) -> None:
         seen = []
 
         with (
@@ -239,7 +239,7 @@ class TestRunCommand:
             (1, 0.0, False),
         ],
     )
-    def test_timeout_classification(self, backend, returncode, elapsed, expected):
+    def test_timeout_classification(self, backend, returncode, elapsed, expected) -> None:
         times = iter([0.0, elapsed])
         with (
             patch.object(
@@ -251,7 +251,7 @@ class TestRunCommand:
 
         assert result.timed_out is expected
 
-    def test_137_between_the_budget_and_the_kill_point_is_not_a_timeout(self, backend):
+    def test_137_between_the_budget_and_the_kill_point_is_not_a_timeout(self, backend) -> None:
         # GNU timeout only escalates to SIGKILL at budget + --kill-after, so a
         # 137 arriving before that cannot be escalation.
         times = iter([0.0, 10 + _KILL_AFTER - 1])
@@ -263,7 +263,7 @@ class TestRunCommand:
 
         assert result.timed_out is False
 
-    def test_hung_cli_destroys_the_sandbox_and_asks_for_a_fresh_one(self, backend):
+    def test_hung_cli_destroys_the_sandbox_and_asks_for_a_fresh_one(self, backend) -> None:
         with (
             patch.object(
                 backend, "_exec_capped", autospec=True, side_effect=subprocess.TimeoutExpired("sbx", 1)
@@ -276,7 +276,7 @@ class TestRunCommand:
         assert result.timed_out
         assert result.sandbox_terminated
 
-    def test_command_runs_through_a_login_shell_under_gnu_timeout(self, backend):
+    def test_command_runs_through_a_login_shell_under_gnu_timeout(self, backend) -> None:
         with patch.object(
             SbxSandboxBackend, "_exec_capped", return_value=(0, "", "", False, False)
         ) as exec_capped:
@@ -286,7 +286,7 @@ class TestRunCommand:
         assert args[:3] == ["exec", "box", "timeout"]
         assert args[-3:] == ["sh", "-lc", "echo hi"]
 
-    def test_per_stream_truncation_flags_are_carried_through(self, backend):
+    def test_per_stream_truncation_flags_are_carried_through(self, backend) -> None:
         with patch.object(SbxSandboxBackend, "_exec_capped", return_value=(0, "a", "b", True, False)):
             result = backend.run_command("box", "x", timeout=5, max_output_bytes=1024)
 
@@ -297,7 +297,7 @@ class TestRunCommand:
 class TestWriteFileOverride:
     """sbx overrides the inherited write_file because it can stream stdin."""
 
-    def test_payload_goes_on_stdin_not_in_the_command(self, backend):
+    def test_payload_goes_on_stdin_not_in_the_command(self, backend) -> None:
         # The inherited default embeds the content in the command, which the
         # guest's command-line length caps. stdin has no such ceiling.
         with patch.object(
@@ -311,7 +311,7 @@ class TestWriteFileOverride:
         assert exec_capped.call_args.kwargs["stdin"] == base64.b64encode(b"data")
         assert exec_capped.call_args[0][0][:3] == ["exec", "-i", "box"]
 
-    def test_paths_are_shell_quoted(self, backend):
+    def test_paths_are_shell_quoted(self, backend) -> None:
         with patch.object(
             backend,
             "_exec_capped_bytes",
@@ -322,7 +322,7 @@ class TestWriteFileOverride:
 
         assert "'/w/a b; rm -rf /'" in " ".join(exec_capped.call_args[0][0])
 
-    def test_a_failed_write_is_recoverable(self, backend):
+    def test_a_failed_write_is_recoverable(self, backend) -> None:
         with patch.object(
             backend,
             "_exec_capped_bytes",
@@ -364,7 +364,7 @@ class TestExportFileOverride:
         fake.chmod(0o755)
         return SbxSandboxBackend(sbx_path=str(fake), host_network_policy="deny-all")
 
-    def test_streams_the_file_byte_for_byte(self, local_sbx, tmp_path):
+    def test_streams_the_file_byte_for_byte(self, local_sbx, tmp_path) -> None:
         blob = os.urandom(3 * 1024 * 1024 + 7)
         (tmp_path / "model.bin").write_bytes(blob)
         dest = io.BytesIO()
@@ -374,11 +374,11 @@ class TestExportFileOverride:
         assert written == len(blob)
         assert dest.getvalue() == blob
 
-    def test_a_missing_file_is_an_error(self, local_sbx, tmp_path):
+    def test_a_missing_file_is_an_error(self, local_sbx, tmp_path) -> None:
         with pytest.raises(SandboxError, match="does not exist"):
             local_sbx.export_file("box", str(tmp_path / "nope.bin"), io.BytesIO(), max_bytes=100)
 
-    def test_a_file_over_the_budget_reports_its_size_despite_the_notice(self, local_sbx, tmp_path):
+    def test_a_file_over_the_budget_reports_its_size_despite_the_notice(self, local_sbx, tmp_path) -> None:
         (tmp_path / "big.bin").write_bytes(b"x" * 500)
         dest = io.BytesIO()
 
@@ -421,7 +421,7 @@ class TestExportFileOverride:
 
         assert time.monotonic() - start < 10
 
-    def test_a_stalled_transfer_is_ended(self, local_sbx, tmp_path, monkeypatch):
+    def test_a_stalled_transfer_is_ended(self, local_sbx, tmp_path, monkeypatch) -> None:
         (tmp_path / "out.bin").write_bytes(b"x")
         monkeypatch.setenv("FAKE_SBX_STALL", "30")
         monkeypatch.setattr(sbx, "_EXPORT_STALL_TIMEOUT", 0.5)
@@ -434,11 +434,11 @@ class TestExportFileOverride:
 
 
 class TestDestroy:
-    def test_is_idempotent_when_the_sandbox_is_already_gone(self, backend):
+    def test_is_idempotent_when_the_sandbox_is_already_gone(self, backend) -> None:
         with patch.object(backend, "_run_cli", autospec=True, return_value=_completed(returncode=1)):
             backend.destroy("box")  # must not raise
 
-    def test_removes_the_workspace_even_if_the_cli_times_out(self, backend, tmp_path):
+    def test_removes_the_workspace_even_if_the_cli_times_out(self, backend, tmp_path) -> None:
         workspace = tmp_path / "ws"
         workspace.mkdir()
         backend._workspaces["box"] = str(workspace)

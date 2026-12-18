@@ -46,7 +46,7 @@ class TestTriggerResponse:
             pytest.param({}, id="already-empty"),
         ],
     )
-    def test_kwargs_are_always_empty(self, kwargs):
+    def test_kwargs_are_always_empty(self, kwargs) -> None:
         """Trigger kwargs may hold credentials, so the API always returns them empty as ``"{}"``."""
         response = TriggerResponse.model_validate(_Trigger(kwargs), from_attributes=True)
 
@@ -58,7 +58,7 @@ class TestTriggerResponse:
         assert isinstance(dumped["kwargs"], str)
 
     @mock.patch.object(Trigger, "_decrypt_kwargs", autospec=True)
-    def test_kwargs_are_not_decoded(self, mock_decrypt_kwargs):
+    def test_kwargs_are_not_decoded(self, mock_decrypt_kwargs) -> None:
         trigger = Trigger(classpath=_Trigger.classpath, kwargs={"api_key": "super-secret"})
         trigger.id = 1
 

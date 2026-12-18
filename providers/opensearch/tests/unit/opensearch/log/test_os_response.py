@@ -34,7 +34,7 @@ opensearchpy = pytest.importorskip("opensearchpy")
 
 
 class TestAttributeList:
-    def test_slice_access_returns_attribute_list(self):
+    def test_slice_access_returns_attribute_list(self) -> None:
         result = AttributeList([1, 2, 3, 4])[1:3]
 
         assert isinstance(result, AttributeList)
@@ -86,7 +86,7 @@ class TestHitAndHitMetaAndOpenSearchResponse:
     }
     HIT_DOCUMENT = OS_DOCUMENT["hits"]["hits"][0]
 
-    def test_hit_initialization_and_to_dict(self):
+    def test_hit_initialization_and_to_dict(self) -> None:
         hit = Hit(self.HIT_DOCUMENT)
 
         assert hit.asctime == "2023-07-09T07:47:43.907+0000"
@@ -101,14 +101,14 @@ class TestHitAndHitMetaAndOpenSearchResponse:
         assert isinstance(hit.meta, HitMeta)
         assert hit.to_dict() == self.HIT_DOCUMENT["_source"]
 
-    def test_hit_does_not_mutate_source_when_merging_fields(self):
+    def test_hit_does_not_mutate_source_when_merging_fields(self) -> None:
         source = {"a": 1}
         hit = Hit({"_source": source, "fields": {"b": 2}})
 
         assert hit.to_dict() == {"a": 1, "b": 2}
         assert source == {"a": 1}
 
-    def test_hitmeta_initialization_and_to_dict(self):
+    def test_hitmeta_initialization_and_to_dict(self) -> None:
         hitmeta = HitMeta(self.HIT_DOCUMENT)
 
         assert hitmeta.id == "jdeZT4kBjAZqZnexVUxk"
@@ -122,7 +122,7 @@ class TestHitAndHitMetaAndOpenSearchResponse:
         expected_dict["doc_type"] = expected_dict.pop("type")
         assert hitmeta.to_dict() == expected_dict
 
-    def test_opensearchresponse_initialization_and_hits_and_bool(self):
+    def test_opensearchresponse_initialization_and_hits_and_bool(self) -> None:
         task_handler = OpensearchTaskHandler(
             base_log_folder="local/log/location",
             end_of_log_mark="end_of_log\n",

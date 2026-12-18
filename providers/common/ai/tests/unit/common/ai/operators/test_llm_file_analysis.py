@@ -88,7 +88,7 @@ def _make_context(ti_id=None):
 
 
 class TestLLMFileAnalysisOperator:
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected = {
             "prompt",
             "llm_conn_id",
@@ -135,7 +135,7 @@ class TestLLMFileAnalysisOperator:
     @patch(
         "airflow.providers.common.ai.operators.llm_file_analysis.build_file_analysis_request", autospec=True
     )
-    def test_execute_returns_string_output(self, mock_build_request, mock_hook_cls):
+    def test_execute_returns_string_output(self, mock_build_request, mock_hook_cls) -> None:
         mock_build_request.return_value = FileAnalysisRequest(
             user_content="prepared prompt",
             resolved_paths=["/tmp/app.log"],
@@ -251,7 +251,7 @@ class TestLLMFileAnalysisOperator:
     @patch(
         "airflow.providers.common.ai.operators.llm_file_analysis.build_file_analysis_request", autospec=True
     )
-    def test_execute_serialize_output_returns_dict(self, mock_build_request, mock_hook_cls):
+    def test_execute_serialize_output_returns_dict(self, mock_build_request, mock_hook_cls) -> None:
         """serialize_output=True dumps the BaseModel to a dict on the wire."""
         mock_build_request.return_value = FileAnalysisRequest(
             user_content="prepared prompt",
@@ -306,7 +306,7 @@ class TestLLMFileAnalysisOperator:
     @patch(
         "airflow.providers.common.ai.operators.llm_file_analysis.build_file_analysis_request", autospec=True
     )
-    def test_parameter_validation(self, mock_build_request):
+    def test_parameter_validation(self, mock_build_request) -> None:
         with pytest.raises(ValueError, match="max_files"):
             LLMFileAnalysisOperator(
                 task_id="test",
@@ -473,7 +473,7 @@ class TestLLMFileAnalysisOperatorApproval:
         mock_upsert.assert_called_once()
 
     @requires_typed_xcom
-    def test_execute_complete_with_approval_restores_structured_output(self):
+    def test_execute_complete_with_approval_restores_structured_output(self) -> None:
         op = LLMFileAnalysisOperator(
             task_id="approval_complete_test",
             prompt="Summarize this",
@@ -494,7 +494,7 @@ class TestLLMFileAnalysisOperatorApproval:
         assert result.findings == ["error spike"]
 
     @requires_typed_xcom
-    def test_execute_complete_with_approval_restores_modified_structured_output(self):
+    def test_execute_complete_with_approval_restores_modified_structured_output(self) -> None:
         op = LLMFileAnalysisOperator(
             task_id="approval_complete_modified_test",
             prompt="Summarize this",

@@ -69,7 +69,7 @@ def clean_listener_state():
 
 
 @provide_session
-def test_listener_gets_calls(create_task_instance, listener_manager, *, session: Session):
+def test_listener_gets_calls(create_task_instance, listener_manager, *, session: Session) -> None:
     listener_manager(full_listener)
 
     ti = create_task_instance(session=session, state=TaskInstanceState.QUEUED)
@@ -83,7 +83,7 @@ def test_listener_gets_calls(create_task_instance, listener_manager, *, session:
 
 
 @provide_session
-def test_multiple_listeners(create_task_instance, listener_manager, *, session: Session):
+def test_multiple_listeners(create_task_instance, listener_manager, *, session: Session) -> None:
     listener_manager(full_listener)
     listener_manager(lifecycle_listener)
     class_based_listener = class_listener.ClassBasedListener()
@@ -159,7 +159,7 @@ def test_listener_captures_longrunning_taskinstances(
 
 
 @provide_session
-def test_class_based_listener(create_task_instance, listener_manager, *, session: Session):
+def test_class_based_listener(create_task_instance, listener_manager, *, session: Session) -> None:
     listener = class_listener.ClassBasedListener()
     listener_manager(listener)
 
@@ -169,7 +169,7 @@ def test_class_based_listener(create_task_instance, listener_manager, *, session
     assert listener.state == [TaskInstanceState.RUNNING, TaskInstanceState.SUCCESS, DagRunState.SUCCESS]
 
 
-def test_listener_logs_call(caplog, create_task_instance, listener_manager, *, session: Session):
+def test_listener_logs_call(caplog, create_task_instance, listener_manager, *, session: Session) -> None:
     caplog.set_level(logging.DEBUG, logger="airflow.sdk._shared.listeners.listener")
     listener_manager(full_listener)
 

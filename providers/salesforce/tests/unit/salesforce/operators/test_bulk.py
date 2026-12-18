@@ -30,7 +30,7 @@ class TestSalesforceBulkOperator:
     """
 
     @pytest.mark.db_test
-    def test_template_rendering(self, create_task_instance_of_operator):
+    def test_template_rendering(self, create_task_instance_of_operator) -> None:
         """
         Test that template_fields actually render Jinja templates.
         """
@@ -52,7 +52,7 @@ class TestSalesforceBulkOperator:
         assert rendered.object_name == "Contact"
         assert rendered.external_id_field == "Email"
 
-    def test_execute_missing_operation(self):
+    def test_execute_missing_operation(self) -> None:
         """
         Test execute missing operation
         """
@@ -71,7 +71,7 @@ class TestSalesforceBulkOperator:
                 payload=[],
             )
 
-    def test_execute_missing_object_name(self):
+    def test_execute_missing_object_name(self) -> None:
         """
         Test execute missing object_name
         """
@@ -93,7 +93,7 @@ class TestSalesforceBulkOperator:
             )
 
     @patch("airflow.providers.salesforce.operators.bulk.SalesforceHook.get_conn")
-    def test_execute_salesforce_bulk_insert(self, mock_get_conn):
+    def test_execute_salesforce_bulk_insert(self, mock_get_conn) -> None:
         """
         Test execute bulk insert
         """
@@ -126,7 +126,7 @@ class TestSalesforceBulkOperator:
         )
 
     @patch("airflow.providers.salesforce.operators.bulk.SalesforceHook.get_conn")
-    def test_execute_salesforce_bulk_update(self, mock_get_conn):
+    def test_execute_salesforce_bulk_update(self, mock_get_conn) -> None:
         """
         Test execute bulk update
         """
@@ -159,7 +159,7 @@ class TestSalesforceBulkOperator:
         )
 
     @patch("airflow.providers.salesforce.operators.bulk.SalesforceHook.get_conn")
-    def test_execute_salesforce_bulk_upsert(self, mock_get_conn):
+    def test_execute_salesforce_bulk_upsert(self, mock_get_conn) -> None:
         """
         Test execute bulk upsert
         """
@@ -195,7 +195,7 @@ class TestSalesforceBulkOperator:
         )
 
     @patch("airflow.providers.salesforce.operators.bulk.SalesforceHook.get_conn")
-    def test_execute_salesforce_bulk_delete(self, mock_get_conn):
+    def test_execute_salesforce_bulk_delete(self, mock_get_conn) -> None:
         """
         Test execute bulk delete
         """
@@ -228,7 +228,7 @@ class TestSalesforceBulkOperator:
         )
 
     @patch("airflow.providers.salesforce.operators.bulk.SalesforceHook.get_conn")
-    def test_execute_salesforce_bulk_hard_delete(self, mock_get_conn):
+    def test_execute_salesforce_bulk_hard_delete(self, mock_get_conn) -> None:
         """
         Test execute bulk hard_delete
         """

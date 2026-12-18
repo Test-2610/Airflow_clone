@@ -78,16 +78,16 @@ def secret_statement(hook) -> str:
 class TestAwsDuckDBHookConnectionType:
     """The connection type is the integration point: it is how the generic operator reaches this hook."""
 
-    def test_declares_its_own_connection_type(self):
+    def test_declares_its_own_connection_type(self) -> None:
         assert AwsDuckDBHook.conn_type == "duckdb_aws"
         assert AwsDuckDBHook.conn_type != DuckDBHook.conn_type
         assert AwsDuckDBHook.default_conn_name == "duckdb_aws_default"
 
-    def test_reuses_the_duckdb_connection_id_attribute(self):
+    def test_reuses_the_duckdb_connection_id_attribute(self) -> None:
         """``Connection.get_hook`` passes the conn id under this name, so it has to keep matching."""
         assert AwsDuckDBHook.conn_name_attr == DuckDBHook.conn_name_attr
 
-    def test_the_generic_operator_resolves_this_hook_from_the_connection(self):
+    def test_the_generic_operator_resolves_this_hook_from_the_connection(self) -> None:
         """
         The whole point of the connection type: no AWS-specific operator.
 
@@ -107,7 +107,7 @@ class TestAwsDuckDBHookConnectionType:
         assert isinstance(hook, AwsDuckDBHook)
         assert hook.get_conn_id() == "aws_duck"
 
-    def test_ui_hides_the_fields_it_does_not_use(self):
+    def test_ui_hides_the_fields_it_does_not_use(self) -> None:
         behaviour = AwsDuckDBHook.get_ui_field_behaviour()
         assert set(behaviour["hidden_fields"]) == {"login", "password", "port", "schema"}
         assert behaviour["relabeling"] == {"host": "Database path"}
@@ -115,7 +115,7 @@ class TestAwsDuckDBHookConnectionType:
 
 @pytest.mark.usefixtures("no_duckdb_connection")
 class TestAwsDuckDBHookImport:
-    def test_duckdb_is_not_imported_without_the_duckdb_provider(self):
+    def test_duckdb_is_not_imported_without_the_duckdb_provider(self) -> None:
         """Importing duckdb starts a thread pool that crashes forked processes, like gunicorn workers."""
         with mock.patch.dict(sys.modules, {"airflow.providers.duckdb.hooks.duckdb": None}):
             del sys.modules["duckdb"]
@@ -126,13 +126,13 @@ class TestAwsDuckDBHookImport:
 
 
 class TestAwsDuckDBHookExtensions:
-    def test_httpfs_and_aws_extensions_are_required(self, aws_base_hook):
+    def test_httpfs_and_aws_extensions_are_required(self, aws_base_hook) -> None:
         assert AwsDuckDBHook().get_extensions() == ["httpfs", "aws"]
 
-    def test_required_extensions_are_kept_when_more_are_requested(self, aws_base_hook):
+    def test_required_extensions_are_kept_when_more_are_requested(self, aws_base_hook) -> None:
         assert AwsDuckDBHook(extensions=["iceberg"]).get_extensions() == ["httpfs", "aws", "iceberg"]
 
-    def test_extension_downloads_are_enabled_for_aws(self, aws_base_hook):
+    def test_extension_downloads_are_enabled_for_aws(self, aws_base_hook) -> None:
         """
         The AWS hook installs its required extensions, diverging from the generic hook's default.
 
@@ -142,14 +142,14 @@ class TestAwsDuckDBHookExtensions:
         assert config["autoinstall_known_extensions"] is True
         assert config["autoload_known_extensions"] is True
 
-    def test_extension_downloads_can_still_be_forbidden(self, aws_base_hook):
+    def test_extension_downloads_can_still_be_forbidden(self, aws_base_hook) -> None:
         config = AwsDuckDBHook(autoinstall_extensions=False).get_connect_config()
         assert config["autoinstall_known_extensions"] is False
 
 
 @pytest.mark.usefixtures("no_duckdb_connection")
 class TestAwsDuckDBHookCredentials:
-    def test_credential_chain_is_the_default(self, aws_base_hook):
+    def test_credential_chain_is_the_default(self, aws_base_hook) -> None:
         statement = secret_statement(AwsDuckDBHook())
         assert "PROVIDER credential_chain" in statement
         assert "KEY_ID" not in statement
@@ -184,47 +184,47 @@ class TestAwsDuckDBHookCredentials:
                 "(TYPE s3, PROVIDER credential_chain, REFRESH 'auto', REGION 'us-west-2');"
             )
 
-    def test_credential_chain_does_not_resolve_credentials_itself(self, aws_base_hook):
+    def test_credential_chain_does_not_resolve_credentials_itself(self, aws_base_hook) -> None:
         """The point of credential_chain: nothing secret is materialised into the SQL statement."""
         secret_statement(AwsDuckDBHook())
         aws_base_hook.get_credentials.assert_not_called()
 
-    def test_credential_chain_secret_refreshes_expired_credentials(self, aws_base_hook):
+    def test_credential_chain_secret_refreshes_expired_credentials(self, aws_base_hook) -> None:
         assert "REFRESH 'auto'" in secret_statement(AwsDuckDBHook())
 
-    def test_explicit_chain_is_passed_through(self, aws_base_hook):
+    def test_explicit_chain_is_passed_through(self, aws_base_hook) -> None:
         statement = secret_statement(AwsDuckDBHook(credential_chain="env;instance"))
         assert "CHAIN 'env;instance'" in statement
 
-    def test_config_strategy_writes_the_credentials_into_the_secret(self, aws_base_hook):
+    def test_config_strategy_writes_the_credentials_into_the_secret(self, aws_base_hook) -> None:
         statement = secret_statement(AwsDuckDBHook(credential_strategy="config"))
         assert "PROVIDER config" in statement
         assert "KEY_ID 'AKIAEXAMPLE'" in statement
         assert "SECRET 'secret'" in statement
         assert "SESSION_TOKEN" not in statement
 
-    def test_config_strategy_includes_a_session_token_when_present(self, aws_base_hook):
+    def test_config_strategy_includes_a_session_token_when_present(self, aws_base_hook) -> None:
         aws_base_hook.get_credentials.return_value.token = "token123"
         statement = secret_statement(AwsDuckDBHook(credential_strategy="config"))
         assert "SESSION_TOKEN 'token123'" in statement
 
-    def test_quotes_in_credentials_cannot_break_out_of_the_literal(self, aws_base_hook):
+    def test_quotes_in_credentials_cannot_break_out_of_the_literal(self, aws_base_hook) -> None:
         aws_base_hook.get_credentials.return_value.secret_key = "abc' OR '1'='1"
         statement = secret_statement(AwsDuckDBHook(credential_strategy="config"))
         assert "SECRET 'abc'' OR ''1''=''1'" in statement
 
-    def test_strategy_none_creates_no_secret(self, aws_base_hook):
+    def test_strategy_none_creates_no_secret(self, aws_base_hook) -> None:
         assert secret_statement(AwsDuckDBHook(credential_strategy="none")) == ""
 
-    def test_unknown_strategy_is_rejected(self, aws_base_hook):
+    def test_unknown_strategy_is_rejected(self, aws_base_hook) -> None:
         with pytest.raises(ValueError, match="Unknown credential_strategy"):
             secret_statement(AwsDuckDBHook(credential_strategy="magic"))
 
-    def test_secret_name_is_validated(self, aws_base_hook):
+    def test_secret_name_is_validated(self, aws_base_hook) -> None:
         with pytest.raises(ValueError, match="Invalid DuckDB secret name"):
             secret_statement(AwsDuckDBHook(secret_name="a); DROP TABLE t; --"))
 
-    def test_secret_name_is_used(self, aws_base_hook):
+    def test_secret_name_is_used(self, aws_base_hook) -> None:
         statement = secret_statement(AwsDuckDBHook(secret_name="my_secret"))
         assert statement.startswith("CREATE OR REPLACE SECRET my_secret (")
 
@@ -257,14 +257,14 @@ class TestAwsDuckDBHookCredentials:
 
 @pytest.mark.usefixtures("no_duckdb_connection")
 class TestAwsDuckDBHookRegion:
-    def test_region_comes_from_the_aws_connection_by_default(self, aws_base_hook):
+    def test_region_comes_from_the_aws_connection_by_default(self, aws_base_hook) -> None:
         assert AwsDuckDBHook().get_region_name() == "us-west-2"
         assert "REGION 'us-west-2'" in secret_statement(AwsDuckDBHook())
 
-    def test_region_argument_wins(self, aws_base_hook):
+    def test_region_argument_wins(self, aws_base_hook) -> None:
         assert AwsDuckDBHook(region_name="eu-central-1").get_region_name() == "eu-central-1"
 
-    def test_no_region_clause_when_no_region_is_resolvable(self, aws_base_hook):
+    def test_no_region_clause_when_no_region_is_resolvable(self, aws_base_hook) -> None:
         aws_base_hook.region_name = None
         assert "REGION" not in secret_statement(AwsDuckDBHook())
 
@@ -288,11 +288,11 @@ class TestAwsDuckDBHookEndpoint:
         assert "URL_STYLE 'path'" in statement
         assert ("USE_SSL false" in statement) is expects_plaintext
 
-    def test_endpoint_falls_back_to_the_aws_connection(self, aws_base_hook, no_duckdb_connection):
+    def test_endpoint_falls_back_to_the_aws_connection(self, aws_base_hook, no_duckdb_connection) -> None:
         aws_base_hook.conn_config.endpoint_url = "http://localstack:4566"
         assert "ENDPOINT 'localstack:4566'" in secret_statement(AwsDuckDBHook())
 
-    def test_no_endpoint_clauses_by_default(self, aws_base_hook, no_duckdb_connection):
+    def test_no_endpoint_clauses_by_default(self, aws_base_hook, no_duckdb_connection) -> None:
         statement = secret_statement(AwsDuckDBHook())
         assert "ENDPOINT" not in statement
         assert "URL_STYLE" not in statement
@@ -305,11 +305,11 @@ class TestAwsDuckDBHookConnectionOverrides:
     def duckdb_connection(**extra) -> Connection:
         return Connection(conn_id="duckdb_default", conn_type="duckdb", extra=json.dumps(extra))
 
-    def test_credential_strategy_can_be_set_on_the_connection(self, aws_base_hook):
+    def test_credential_strategy_can_be_set_on_the_connection(self, aws_base_hook) -> None:
         with mock.patch(GET_CONNECTION, return_value=self.duckdb_connection(credential_strategy="none")):
             assert secret_statement(AwsDuckDBHook()) == ""
 
-    def test_credential_strategy_on_the_connection_silences_the_warning(self, aws_base_hook):
+    def test_credential_strategy_on_the_connection_silences_the_warning(self, aws_base_hook) -> None:
         aws_base_hook.conn_config = AwsConnectionWrapper(Connection(conn_type="aws", **AWS_KEYS))
         connection = self.duckdb_connection(credential_strategy="credential_chain")
         with (
@@ -319,32 +319,32 @@ class TestAwsDuckDBHookConnectionOverrides:
             secret_statement(AwsDuckDBHook())
         log.warning.assert_not_called()
 
-    def test_region_can_be_set_on_the_connection(self, aws_base_hook):
+    def test_region_can_be_set_on_the_connection(self, aws_base_hook) -> None:
         with mock.patch(GET_CONNECTION, return_value=self.duckdb_connection(region_name="ap-south-1")):
             assert AwsDuckDBHook().get_region_name() == "ap-south-1"
 
-    def test_endpoint_can_be_set_on_the_connection(self, aws_base_hook):
+    def test_endpoint_can_be_set_on_the_connection(self, aws_base_hook) -> None:
         with mock.patch(
             GET_CONNECTION, return_value=self.duckdb_connection(endpoint_url="http://minio:9000")
         ):
             assert "ENDPOINT 'minio:9000'" in secret_statement(AwsDuckDBHook())
 
-    def test_secret_name_can_be_set_on_the_connection(self, aws_base_hook):
+    def test_secret_name_can_be_set_on_the_connection(self, aws_base_hook) -> None:
         with mock.patch(GET_CONNECTION, return_value=self.duckdb_connection(secret_name="from_extra")):
             assert secret_statement(AwsDuckDBHook()).startswith("CREATE OR REPLACE SECRET from_extra (")
 
-    def test_credential_chain_can_be_set_on_the_connection(self, aws_base_hook):
+    def test_credential_chain_can_be_set_on_the_connection(self, aws_base_hook) -> None:
         with mock.patch(GET_CONNECTION, return_value=self.duckdb_connection(credential_chain="env;instance")):
             assert "CHAIN 'env;instance'" in secret_statement(AwsDuckDBHook())
 
-    def test_aws_conn_id_defaults_to_aws_default(self, aws_base_hook, no_duckdb_connection):
+    def test_aws_conn_id_defaults_to_aws_default(self, aws_base_hook, no_duckdb_connection) -> None:
         assert AwsDuckDBHook().aws_conn_id == "aws_default"
 
-    def test_aws_conn_id_can_be_set_on_the_connection(self, aws_base_hook):
+    def test_aws_conn_id_can_be_set_on_the_connection(self, aws_base_hook) -> None:
         with mock.patch(GET_CONNECTION, return_value=self.duckdb_connection(aws_conn_id="from_extra")):
             assert AwsDuckDBHook().aws_conn_id == "from_extra"
 
-    def test_aws_conn_id_null_on_the_connection_selects_the_ambient_environment(self, aws_base_hook):
+    def test_aws_conn_id_null_on_the_connection_selects_the_ambient_environment(self, aws_base_hook) -> None:
         """
         ``None`` is a valid choice rather than the absence of one, so a null in the extra has to stick.
 
@@ -355,17 +355,17 @@ class TestAwsDuckDBHookConnectionOverrides:
             assert AwsDuckDBHook().aws_conn_id is None
 
     @pytest.mark.parametrize("explicit", ["explicit_conn", None], ids=["a-name", "none"])
-    def test_explicit_aws_conn_id_wins_over_the_connection(self, aws_base_hook, explicit):
+    def test_explicit_aws_conn_id_wins_over_the_connection(self, aws_base_hook, explicit) -> None:
         with mock.patch(GET_CONNECTION, return_value=self.duckdb_connection(aws_conn_id="from_extra")):
             assert AwsDuckDBHook(aws_conn_id=explicit).aws_conn_id == explicit
 
-    def test_s3_endpoint_url_can_be_set_on_the_connection(self, aws_base_hook):
+    def test_s3_endpoint_url_can_be_set_on_the_connection(self, aws_base_hook) -> None:
         with mock.patch(
             GET_CONNECTION, return_value=self.duckdb_connection(s3_endpoint_url="http://minio:9000")
         ):
             assert "ENDPOINT 'minio:9000'" in secret_statement(AwsDuckDBHook())
 
-    def test_explicit_argument_wins_over_the_connection_extra(self, aws_base_hook):
+    def test_explicit_argument_wins_over_the_connection_extra(self, aws_base_hook) -> None:
         with mock.patch(GET_CONNECTION, return_value=self.duckdb_connection(secret_name="from_extra")):
             statement = secret_statement(AwsDuckDBHook(secret_name="explicit"))
         assert statement.startswith("CREATE OR REPLACE SECRET explicit (")
@@ -382,7 +382,7 @@ class TestAwsDuckDBHookIdentityLookup:
         ],
     )
     @mock.patch(STS_HOOK, autospec=True)
-    def test_identity_is_logged(self, mock_sts_hook, aws_base_hook, hook_kwargs, sts_conn_id):
+    def test_identity_is_logged(self, mock_sts_hook, aws_base_hook, hook_kwargs, sts_conn_id) -> None:
         aws_base_hook.config = Config(user_agent_extra="from-connection")
         mock_sts_hook.return_value.get_conn.return_value.get_caller_identity.return_value = {"Arn": ARN}
 
@@ -404,14 +404,14 @@ class TestAwsDuckDBHookIdentityLookup:
         ],
     )
     @mock.patch(STS_HOOK, autospec=True)
-    def test_lookup_is_skipped_without_aws_s3(self, mock_sts_hook, hook_kwargs):
+    def test_lookup_is_skipped_without_aws_s3(self, mock_sts_hook, hook_kwargs) -> None:
         AwsDuckDBHook(**hook_kwargs).configure_secrets(mock.MagicMock(spec=duckdb.DuckDBPyConnection))
 
         mock_sts_hook.assert_not_called()
 
     @pytest.mark.usefixtures("aws_base_hook", "no_duckdb_connection")
     @mock.patch(STS_HOOK, autospec=True)
-    def test_lookup_is_tried_once_and_its_failure_is_ignored(self, mock_sts_hook):
+    def test_lookup_is_tried_once_and_its_failure_is_ignored(self, mock_sts_hook) -> None:
         get_caller_identity = mock_sts_hook.return_value.get_conn.return_value.get_caller_identity
         get_caller_identity.side_effect = EndpointConnectionError(endpoint_url="https://sts.amazonaws.com")
         hook = AwsDuckDBHook()

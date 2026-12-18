@@ -25,7 +25,7 @@ from airflow.api_fastapi.core_api.services.ui.dag_run import compute_duration_st
 
 
 @pytest.mark.parametrize("cast", [float, Decimal], ids=["float", "decimal"])
-def test_compute_duration_stats_handles_float_and_decimal(cast):
+def test_compute_duration_stats_handles_float_and_decimal(cast) -> None:
     """Durations arrive as Decimal on Postgres 14+ (EXTRACT(epoch ...) returns numeric) and as
     float/int on other backends; the stats must compute for either without raising TypeError."""
     durations = [cast(v) for v in (10, 20, 20, 30, 40)]

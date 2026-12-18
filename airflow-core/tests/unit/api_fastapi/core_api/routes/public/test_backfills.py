@@ -141,7 +141,7 @@ class TestBackfillEndpoint:
 
 
 class TestListBackfills(TestBackfillEndpoint):
-    def test_list_backfill(self, test_client, session):
+    def test_list_backfill(self, test_client, session) -> None:
         (dag,) = self._create_dag_models()
         from_date = timezone.utcnow()
         to_date = timezone.utcnow()
@@ -181,7 +181,7 @@ class TestListBackfills(TestBackfillEndpoint):
             ({"dag_id": "TEST_DAG_2"}, ["TEST_DAG_2"]),
         ],
     )
-    def test_list_backfill_dag_id(self, params, expected_dag_ids, test_client, session):
+    def test_list_backfill_dag_id(self, params, expected_dag_ids, test_client, session) -> None:
         dags = self._create_dag_models(count=3)
         from_date = timezone.utcnow()
         session.add_all(Backfill(dag_id=dag.dag_id, from_date=from_date, to_date=from_date) for dag in dags)
@@ -208,7 +208,7 @@ class TestListBackfills(TestBackfillEndpoint):
             ({"active": False}, ["TEST_DAG_1"]),
         ],
     )
-    def test_list_backfill_filters(self, params, expected_dag_ids, test_client, session):
+    def test_list_backfill_filters(self, params, expected_dag_ids, test_client, session) -> None:
         dag1, dag2 = self._create_dag_models(count=2)
         session.add_all(
             [
@@ -238,7 +238,7 @@ class TestListBackfills(TestBackfillEndpoint):
         assert [b["dag_id"] for b in body["backfills"]] == expected_dag_ids
         assert body["total_entries"] == len(expected_dag_ids)
 
-    def test_list_backfill_pagination(self, test_client, session):
+    def test_list_backfill_pagination(self, test_client, session) -> None:
         dags = self._create_dag_models(count=3)
         from_date = timezone.utcnow()
         session.add_all(Backfill(dag_id=dag.dag_id, from_date=from_date, to_date=from_date) for dag in dags)
@@ -291,13 +291,13 @@ class TestListBackfills(TestBackfillEndpoint):
             ("unauthorized_test_client", 403),
         ],
     )
-    def test_list_backfill_without_dag_id_access_denied(self, client, expected_status_code, request):
+    def test_list_backfill_without_dag_id_access_denied(self, client, expected_status_code, request) -> None:
         response = request.getfixturevalue(client).get("/backfills")
         assert response.status_code == expected_status_code
 
 
 class TestGetBackfill(TestBackfillEndpoint):
-    def test_get_backfill(self, session, test_client):
+    def test_get_backfill(self, session, test_client) -> None:
         (dag,) = self._create_dag_models()
         from_date = timezone.utcnow()
         to_date = timezone.utcnow()
@@ -321,7 +321,7 @@ class TestGetBackfill(TestBackfillEndpoint):
             "updated_at": mock.ANY,
         }
 
-    def test_get_backfill_with_null_conf(self, session, test_client):
+    def test_get_backfill_with_null_conf(self, session, test_client) -> None:
         """dag_run_conf can be NULL in the DB; the API should still serialize it."""
         (dag,) = self._create_dag_models()
         from_date = timezone.utcnow()
@@ -333,7 +333,7 @@ class TestGetBackfill(TestBackfillEndpoint):
         assert response.status_code == 200
         assert response.json()["dag_run_conf"] is None
 
-    def test_no_exist(self, session, test_client):
+    def test_no_exist(self, session, test_client) -> None:
         response = test_client.get(f"/backfills/{231984098}")
         assert response.status_code == 404
         assert response.json().get("detail") == "Backfill not found"
@@ -353,7 +353,7 @@ class TestGetBackfill(TestBackfillEndpoint):
         assert existing.status_code == 404
         assert (existing.status_code, existing.json()) == (unknown.status_code, unknown.json())
 
-    def test_invalid_id(self, test_client):
+    def test_invalid_id(self, test_client) -> None:
         response = test_client.get("/backfills/invalid_id")
         assert response.status_code == 422
         response_detail = response.json()["detail"][0]
@@ -365,7 +365,7 @@ class TestGetBackfill(TestBackfillEndpoint):
 
 
 class TestListBackfillDagRuns(TestBackfillEndpoint):
-    def test_list_backfill_dag_runs(self, test_client, session):
+    def test_list_backfill_dag_runs(self, test_client, session) -> None:
         """Happy path: backfill with mixed dag run states."""
         (dag,) = self._create_dag_models()
         from_date = pendulum.parse("2024-01-01")
@@ -416,7 +416,7 @@ class TestListBackfillDagRuns(TestBackfillEndpoint):
         assert runs[1]["dag_run_id"] == "backfill__2024-01-02"
         assert runs[1]["dag_run_state"] == "failed"
 
-    def test_list_backfill_dag_runs_with_skipped_slots(self, test_client, session):
+    def test_list_backfill_dag_runs_with_skipped_slots(self, test_client, session) -> None:
         """Slots skipped due to existing runs have null dag_run_id and exception_reason set."""
         (dag,) = self._create_dag_models()
         b = Backfill(
@@ -445,13 +445,13 @@ class TestListBackfillDagRuns(TestBackfillEndpoint):
         assert run["dag_run_state"] is None
         assert run["exception_reason"] == "already exists"
 
-    def test_list_backfill_dag_runs_not_found(self, test_client):
+    def test_list_backfill_dag_runs_not_found(self, test_client) -> None:
         """Non-existent backfill returns 404."""
         response = test_client.get("/backfills/999999/dag_runs")
         assert response.status_code == 404
         assert response.json().get("detail") == "Backfill not found"
 
-    def test_list_backfill_dag_runs_pagination(self, test_client, session):
+    def test_list_backfill_dag_runs_pagination(self, test_client, session) -> None:
         """Limit and offset work correctly."""
         (dag,) = self._create_dag_models()
         b = Backfill(
@@ -483,7 +483,7 @@ class TestListBackfillDagRuns(TestBackfillEndpoint):
         data = response.json()
         assert len(data["backfill_dag_runs"]) == 1
 
-    def test_list_backfill_dag_runs_empty(self, test_client, session):
+    def test_list_backfill_dag_runs_empty(self, test_client, session) -> None:
         """Backfill with no dag runs returns empty list."""
         (dag,) = self._create_dag_models()
         b = Backfill(
@@ -543,7 +543,7 @@ class TestCreateBackfill(TestBackfillEndpoint):
             ("completed", ReprocessBehavior.COMPLETED),
         ],
     )
-    def test_create_backfill(self, repro_act, repro_exp, session, dag_maker, test_client):
+    def test_create_backfill(self, repro_act, repro_exp, session, dag_maker, test_client) -> None:
         with dag_maker(session=session, dag_id="TEST_DAG_1", schedule="0 * * * *") as dag:
             EmptyOperator(task_id="mytask")
         session.scalars(select(DagModel)).all()
@@ -674,7 +674,7 @@ class TestCreateBackfill(TestBackfillEndpoint):
         backfill = session.scalars(select(Backfill).where(Backfill.dag_id == dag.dag_id)).one()
         assert backfill.triggering_user_name == "Jane Doe"
 
-    def test_dag_not_exist(self, session, test_client):
+    def test_dag_not_exist(self, session, test_client) -> None:
         session.scalars(select(DagModel)).all()
         session.commit()
         from_date = pendulum.parse("2024-01-01")
@@ -699,7 +699,7 @@ class TestCreateBackfill(TestBackfillEndpoint):
         assert response.json().get("detail") == "Could not find dag DAG_NOT_EXIST"
 
     @pytest.mark.parametrize("max_active_runs", [0, -3])
-    def test_create_backfill_rejects_non_positive_max_active_runs(self, max_active_runs, test_client):
+    def test_create_backfill_rejects_non_positive_max_active_runs(self, max_active_runs, test_client) -> None:
         response = test_client.post(
             url="/backfills",
             json={
@@ -712,7 +712,7 @@ class TestCreateBackfill(TestBackfillEndpoint):
         assert response.status_code == 422
         assert response.json()["detail"][0]["loc"] == ["body", "max_active_runs"]
 
-    def test_no_schedule_dag(self, session, dag_maker, test_client):
+    def test_no_schedule_dag(self, session, dag_maker, test_client) -> None:
         with dag_maker(session=session, dag_id="TEST_DAG_1", schedule=None) as dag:
             EmptyOperator(task_id="mytask")
         session.scalars(select(DagModel)).all()
@@ -832,7 +832,7 @@ class TestCreateBackfill(TestBackfillEndpoint):
         assert response.status_code == 503
         assert response.json()["detail"] == expected_detail
 
-    def test_create_backfill_cleans_up_orphan_on_lock_error(self, session, dag_maker):
+    def test_create_backfill_cleans_up_orphan_on_lock_error(self, session, dag_maker) -> None:
         """The partial Backfill row is removed when the cleanup runs after a lock error."""
         from airflow.models.backfill import Backfill, _cleanup_partial_backfill
 
@@ -860,7 +860,7 @@ class TestCreateBackfill(TestBackfillEndpoint):
 
         assert session.scalar(select(func.count()).select_from(Backfill).where(Backfill.id == bf_id)) == 0
 
-    def test_create_backfill_cleans_up_after_failed_transaction(self, session, dag_maker):
+    def test_create_backfill_cleans_up_after_failed_transaction(self, session, dag_maker) -> None:
         """The cleanup works when the session is in a deactivated state.
 
         Mirrors the real flow inside ``_create_backfill`` after an
@@ -900,7 +900,7 @@ class TestCreateBackfill(TestBackfillEndpoint):
 
         assert session.scalar(select(func.count()).select_from(Backfill).where(Backfill.id == bf_id)) == 0
 
-    def test_create_backfill_cleanup_removes_partial_dag_runs(self, session, dag_maker):
+    def test_create_backfill_cleanup_removes_partial_dag_runs(self, session, dag_maker) -> None:
         """Cleanup removes partial DagRuns, TIs, and BackfillDagRun rows alongside the Backfill."""
         from airflow.models.backfill import _cleanup_partial_backfill
 
@@ -998,7 +998,7 @@ class TestCreateBackfill(TestBackfillEndpoint):
             (True),
         ],
     )
-    def test_create_backfill_future_dates(self, session, dag_maker, test_client, run_backwards):
+    def test_create_backfill_future_dates(self, session, dag_maker, test_client, run_backwards) -> None:
         with dag_maker(session=session, dag_id="TEST_DAG_1", schedule="0 * * * *") as dag:
             EmptyOperator(task_id="mytask")
         session.scalars(select(DagModel)).all()
@@ -1029,7 +1029,7 @@ class TestCreateBackfill(TestBackfillEndpoint):
             (True),
         ],
     )
-    def test_create_backfill_past_future_dates(self, session, dag_maker, test_client, run_backwards):
+    def test_create_backfill_past_future_dates(self, session, dag_maker, test_client, run_backwards) -> None:
         with dag_maker(session=session, dag_id="TEST_DAG_1", schedule="@daily") as dag:
             EmptyOperator(task_id="mytask")
         session.scalars(select(DagModel)).all()
@@ -1191,7 +1191,7 @@ class TestCreateBackfill(TestBackfillEndpoint):
         actual = list(session.scalars(select(DagRun.run_type).where(DagRun.backfill_id == backfill_id)))
         assert actual == ["backfill"] * len(expected_dates)
 
-    def test_should_respond_400_if_backfill_runs_denied(self, session, dag_maker, test_client):
+    def test_should_respond_400_if_backfill_runs_denied(self, session, dag_maker, test_client) -> None:
         with dag_maker(session=session, dag_id="TEST_DAG_1", schedule="0 * * * *") as dag:
             EmptyOperator(task_id="mytask")
         session.scalars(select(DagModel)).all()
@@ -1219,7 +1219,7 @@ class TestCreateBackfill(TestBackfillEndpoint):
         assert response.status_code == 400
         assert response.json()["detail"] == f"Dag with dag_id: '{dag.dag_id}' does not allow backfill runs"
 
-    def test_should_respond_401(self, unauthenticated_test_client, dag_maker, session):
+    def test_should_respond_401(self, unauthenticated_test_client, dag_maker, session) -> None:
         with dag_maker(session=session, dag_id="TEST_DAG_1", schedule="0 * * * *") as dag:
             EmptyOperator(task_id="mytask")
         session.scalars(select(DagModel)).all()
@@ -1240,7 +1240,7 @@ class TestCreateBackfill(TestBackfillEndpoint):
         response = unauthenticated_test_client.post("/backfills", json=data)
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client, dag_maker, session):
+    def test_should_respond_403(self, unauthorized_test_client, dag_maker, session) -> None:
         with dag_maker(session=session, dag_id="TEST_DAG_1", schedule="0 * * * *") as dag:
             EmptyOperator(task_id="mytask")
         session.scalars(select(DagModel)).all()
@@ -1290,7 +1290,7 @@ class TestCreateBackfill(TestBackfillEndpoint):
 
 
 class TestCreateBackfillDryRun(TestBackfillEndpoint):
-    def test_create_backfill_dry_run_database_locked(self, session, dag_maker, test_client):
+    def test_create_backfill_dry_run_database_locked(self, session, dag_maker, test_client) -> None:
         """SQLite 'database is locked' during backfill dry-run returns HTTP 503."""
         with dag_maker(session=session, dag_id="TEST_DAG_DRY_LOCK", schedule="0 * * * *") as dag:
             EmptyOperator(task_id="mytask")
@@ -1452,7 +1452,7 @@ class TestCreateBackfillDryRun(TestBackfillEndpoint):
         response_json = response.json()
         assert response_json["backfills"] == expected_dates
 
-    def test_create_backfill_dry_run_rejects_invalid_conf(self, session, dag_maker, test_client):
+    def test_create_backfill_dry_run_rejects_invalid_conf(self, session, dag_maker, test_client) -> None:
         from airflow.sdk import Param
 
         with dag_maker(
@@ -1605,7 +1605,7 @@ class TestCreateBackfillPartitioned(TestBackfillEndpoint):
             "/backfills/dry_run",
         ],
     )
-    def test_missing_from_to_date_returns_422(self, session, dag_maker, test_client, url):
+    def test_missing_from_to_date_returns_422(self, session, dag_maker, test_client, url) -> None:
         """Missing required from_date/to_date fields → 422 from schema validation."""
         with dag_maker(session=session, dag_id="TEST_DAG_1", schedule="0 0 * * *"):
             EmptyOperator(task_id="mytask")
@@ -1674,7 +1674,7 @@ class TestCreateBackfillPartitioned(TestBackfillEndpoint):
         assert response.status_code == 422
 
     @mock.patch("airflow.api_fastapi.core_api.routes.public.backfills._create_backfill", autospec=True)
-    def test_empty_window_create_returns_422(self, mock_create, session, dag_maker, test_client):
+    def test_empty_window_create_returns_422(self, mock_create, session, dag_maker, test_client) -> None:
         """POST /backfills with an empty window raises NoBackfillRunsToCreate → 422."""
         mock_create.side_effect = NoBackfillRunsToCreate(
             "No runs to create for Dag TEST_PARTITIONED_DAG in the range [...]"
@@ -1725,7 +1725,7 @@ class TestCreateBackfillPartitioned(TestBackfillEndpoint):
 
 
 class TestCancelBackfill(TestBackfillEndpoint):
-    def test_cancel_backfill(self, session, test_client):
+    def test_cancel_backfill(self, session, test_client) -> None:
         (dag,) = self._create_dag_models()
         from_date = timezone.utcnow()
         to_date = timezone.utcnow()
@@ -1759,7 +1759,7 @@ class TestCancelBackfill(TestBackfillEndpoint):
         assert response.status_code == 409
         check_last_log(session, dag_id=None, event="cancel_backfill", logical_date=None)
 
-    def test_cancel_backfill_end_states(self, dag_maker, session, test_client):
+    def test_cancel_backfill_end_states(self, dag_maker, session, test_client) -> None:
         """
         Queued runs should be marked *failed*.
         Every other dag run should be left alone.
@@ -1795,12 +1795,12 @@ class TestCancelBackfill(TestBackfillEndpoint):
         states = [x.state for x in dag_runs]
         assert states == ["running", "failed", "failed", "failed", "failed"]
 
-    def test_cancel_backfill_not_found(self, test_client):
+    def test_cancel_backfill_not_found(self, test_client) -> None:
         response = test_client.put("/backfills/999999/cancel")
         assert response.status_code == 404
         assert response.json().get("detail") == "Backfill not found"
 
-    def test_invalid_id(self, test_client):
+    def test_invalid_id(self, test_client) -> None:
         response = test_client.put("/backfills/invalid_id/cancel")
         assert response.status_code == 422
         response_detail = response.json()["detail"][0]
@@ -1812,7 +1812,7 @@ class TestCancelBackfill(TestBackfillEndpoint):
 
 
 class TestPauseBackfill(TestBackfillEndpoint):
-    def test_pause_backfill(self, session, test_client):
+    def test_pause_backfill(self, session, test_client) -> None:
         (dag,) = self._create_dag_models()
         from_date = timezone.utcnow()
         to_date = timezone.utcnow()
@@ -1837,7 +1837,7 @@ class TestPauseBackfill(TestBackfillEndpoint):
         }
         check_last_log(session, dag_id=None, event="pause_backfill", logical_date=None)
 
-    def test_pause_backfill_401(self, session, unauthenticated_test_client):
+    def test_pause_backfill_401(self, session, unauthenticated_test_client) -> None:
         (dag,) = self._create_dag_models()
         from_date = timezone.utcnow()
         to_date = timezone.utcnow()
@@ -1847,7 +1847,7 @@ class TestPauseBackfill(TestBackfillEndpoint):
         response = unauthenticated_test_client.put(f"/backfills/{backfill.id}/pause")
         assert response.status_code == 401
 
-    def test_pause_backfill_404_when_the_dag_is_unreadable(self, session, unauthorized_test_client):
+    def test_pause_backfill_404_when_the_dag_is_unreadable(self, session, unauthorized_test_client) -> None:
         (dag,) = self._create_dag_models()
         from_date = timezone.utcnow()
         to_date = timezone.utcnow()
@@ -1857,7 +1857,7 @@ class TestPauseBackfill(TestBackfillEndpoint):
         response = unauthorized_test_client.put(f"/backfills/{backfill.id}/pause")
         assert response.status_code == 404
 
-    def test_pause_backfill_403(self, session, dag_reader_headers, test_client):
+    def test_pause_backfill_403(self, session, dag_reader_headers, test_client) -> None:
         (dag,) = self._create_dag_models()
         from_date = timezone.utcnow()
         to_date = timezone.utcnow()
@@ -1878,7 +1878,7 @@ class TestPauseBackfill(TestBackfillEndpoint):
         assert response.status_code == 404
         assert response.json().get("detail") == "Backfill not found"
 
-    def test_invalid_id(self, test_client):
+    def test_invalid_id(self, test_client) -> None:
         response = test_client.put("/backfills/invalid_id/pause")
         assert response.status_code == 422
         response_detail = response.json()["detail"][0]
@@ -1890,7 +1890,7 @@ class TestPauseBackfill(TestBackfillEndpoint):
 
 
 class TestUnpauseBackfill(TestBackfillEndpoint):
-    def test_unpause_backfill(self, session, test_client):
+    def test_unpause_backfill(self, session, test_client) -> None:
         (dag,) = self._create_dag_models()
         from_date = timezone.utcnow()
         to_date = timezone.utcnow()
@@ -1917,12 +1917,12 @@ class TestUnpauseBackfill(TestBackfillEndpoint):
         }
         check_last_log(session, dag_id=None, event="unpause_backfill", logical_date=None)
 
-    def test_unpause_backfill_not_found(self, test_client):
+    def test_unpause_backfill_not_found(self, test_client) -> None:
         response = test_client.put("/backfills/999999/unpause")
         assert response.status_code == 404
         assert response.json().get("detail") == "Backfill not found"
 
-    def test_invalid_id(self, test_client):
+    def test_invalid_id(self, test_client) -> None:
         response = test_client.put("/backfills/invalid_id/unpause")
         assert response.status_code == 422
         response_detail = response.json()["detail"][0]

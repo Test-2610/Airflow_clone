@@ -33,14 +33,14 @@ class TestJSONFormatter:
     TestJSONFormatter class combine all tests for JSONFormatter
     """
 
-    def test_json_formatter_is_not_none(self):
+    def test_json_formatter_is_not_none(self) -> None:
         """
         JSONFormatter instance  should return not none
         """
         json_fmt = JSONFormatter()
         assert json_fmt is not None
 
-    def test_uses_time(self):
+    def test_uses_time(self) -> None:
         """
         Test usesTime method from JSONFormatter
         """
@@ -49,7 +49,7 @@ class TestJSONFormatter:
         assert json_fmt_asctime.usesTime()
         assert not json_fmt_no_asctime.usesTime()
 
-    def test_format(self):
+    def test_format(self) -> None:
         """
         Test format method from JSONFormatter
         """
@@ -57,7 +57,7 @@ class TestJSONFormatter:
         json_fmt = JSONFormatter(json_fields=["label"])
         assert json_fmt.format(log_record) == '{"label": "value"}'
 
-    def test_format_with_extras(self):
+    def test_format_with_extras(self) -> None:
         """
         Test format with extras method from JSONFormatter
         """
@@ -66,7 +66,7 @@ class TestJSONFormatter:
         # compare as a dicts to not fail on sorting errors
         assert json.loads(json_fmt.format(log_record)) == {"label": "value", "pod_extra": "useful_message"}
 
-    def test_format_with_exception(self):
+    def test_format_with_exception(self) -> None:
         """
         Test exception is included in the message when using JSONFormatter
         """

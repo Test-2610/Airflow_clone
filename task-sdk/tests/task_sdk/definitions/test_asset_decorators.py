@@ -81,7 +81,7 @@ def example_asset_func_with_outlet_events(func_fixer):
 
 
 class TestAssetDecorator:
-    def test_without_uri(self, example_asset_func):
+    def test_without_uri(self, example_asset_func) -> None:
         asset_definition = asset(schedule=None)(example_asset_func)
 
         assert asset_definition.name == "example_asset_func"
@@ -91,7 +91,7 @@ class TestAssetDecorator:
         assert asset_definition._function == example_asset_func
         assert asset_definition._source.schedule is None
 
-    def test_with_uri(self, example_asset_func):
+    def test_with_uri(self, example_asset_func) -> None:
         asset_definition = asset(schedule=None, uri="s3://bucket/object")(example_asset_func)
 
         assert asset_definition.name == "example_asset_func"
@@ -101,13 +101,13 @@ class TestAssetDecorator:
         assert asset_definition._function == example_asset_func
         assert asset_definition._source.schedule is None
 
-    def test_description_describes_both_the_asset_and_its_dag(self, example_asset_func):
+    def test_description_describes_both_the_asset_and_its_dag(self, example_asset_func) -> None:
         asset_definition = asset(schedule=None, description="One row per order")(example_asset_func)
 
         assert asset_definition.description == "One row per order"
         assert asset_definition._source.description == "One row per order"
 
-    def test_with_group_and_extra(self, example_asset_func):
+    def test_with_group_and_extra(self, example_asset_func) -> None:
         asset_definition = asset(schedule=None, uri="s3://bucket/object", group="MLModel", extra={"k": "v"})(
             example_asset_func
         )
@@ -118,7 +118,7 @@ class TestAssetDecorator:
         assert asset_definition._function == example_asset_func
         assert asset_definition._source.schedule is None
 
-    def test_nested_function(self):
+    def test_nested_function(self) -> None:
         def root_func():
             @asset(schedule=None)
             def asset_func():
@@ -128,7 +128,7 @@ class TestAssetDecorator:
             root_func()
 
     @pytest.mark.parametrize("func_fixer", ("self", "context"), indirect=True)
-    def test_with_invalid_asset_name(self, func_fixer):
+    def test_with_invalid_asset_name(self, func_fixer) -> None:
         @func_fixer
         def example_asset_func():
             pass
@@ -136,7 +136,7 @@ class TestAssetDecorator:
         with pytest.raises(ValueError, match=f"prohibited name for asset: {func_fixer.fixed_name}"):
             asset(schedule=None)(example_asset_func)
 
-    def test_with_star(self, func_fixer):
+    def test_with_star(self, func_fixer) -> None:
         @func_fixer
         def example_asset_func(*args):
             pass
@@ -145,7 +145,7 @@ class TestAssetDecorator:
             asset(schedule=None)(example_asset_func)
         assert err.value.args[0] == "wildcard '*args' is not supported in @asset"
 
-    def test_with_starstar(self, func_fixer):
+    def test_with_starstar(self, func_fixer) -> None:
         @func_fixer
         def example_asset_func(**kwargs):
             pass
@@ -154,7 +154,7 @@ class TestAssetDecorator:
             asset(schedule=None)(example_asset_func)
         assert err.value.args[0] == "wildcard '**kwargs' is not supported in @asset"
 
-    def test_with_posonly(self, func_fixer):
+    def test_with_posonly(self, func_fixer) -> None:
         @func_fixer
         def example_asset_func(self, /):
             pass
@@ -194,19 +194,19 @@ class TestAssetDecorator:
             pytest.param("s3://bucket/object", "s3://bucket/object", id="custom-uri"),
         ],
     )
-    def test_custom_name(self, example_asset_func, provided_uri, expected_uri):
+    def test_custom_name(self, example_asset_func, provided_uri, expected_uri) -> None:
         asset_definition = asset(name="custom", uri=provided_uri, schedule=None)(example_asset_func)
         assert asset_definition.name == "custom"
         assert asset_definition.uri == expected_uri
 
-    def test_custom_dag_id(self, example_asset_func):
+    def test_custom_dag_id(self, example_asset_func) -> None:
         asset_definition = asset(name="asset", dag_id="dag", schedule=None)(example_asset_func)
         assert asset_definition.name == "asset"
         assert asset_definition._source.dag_id == "dag"
 
 
 class TestAssetMultiDecorator:
-    def test_multi_asset(self, example_asset_func):
+    def test_multi_asset(self, example_asset_func) -> None:
         definition = asset.multi(
             schedule=None,
             outlets=[Asset(name="a"), Asset(name="b")],
@@ -216,7 +216,7 @@ class TestAssetMultiDecorator:
         assert definition._source.schedule is None
         assert definition._source.outlets == [Asset(name="a"), Asset(name="b")]
 
-    def test_multi_custom_dag_id(self, example_asset_func):
+    def test_multi_custom_dag_id(self, example_asset_func) -> None:
         definition = asset.multi(
             dag_id="custom",
             schedule=None,
@@ -340,7 +340,7 @@ class TestMultiAssetDefinition:
 
 
 class Test_AssetMainOperator:
-    def test_from_definition(self, example_asset_func_with_valid_arg_as_inlet_asset):
+    def test_from_definition(self, example_asset_func_with_valid_arg_as_inlet_asset) -> None:
         definition = asset(schedule=None, uri="s3://bucket/object", group="MLModel", extra={"k": "v"})(
             example_asset_func_with_valid_arg_as_inlet_asset
         )
@@ -362,7 +362,7 @@ class Test_AssetMainOperator:
         assert op.python_callable == example_asset_func_with_valid_arg_as_inlet_asset_and_default
         assert op._definition_name == "example_asset_func"
 
-    def test_from_definition_multi(self, example_asset_func_with_valid_arg_as_inlet_asset):
+    def test_from_definition_multi(self, example_asset_func_with_valid_arg_as_inlet_asset) -> None:
         definition = asset.multi(
             schedule=None,
             outlets=[Asset(name="a"), Asset(name="b")],
@@ -488,7 +488,7 @@ class Test_AssetMainOperator:
         else:
             assert injected is outlet_events
 
-    def test_from_definition_custom_name(self, mock_supervisor_comms, func_fixer):
+    def test_from_definition_custom_name(self, mock_supervisor_comms, func_fixer) -> None:
         @func_fixer
         def example_asset_func(self):
             pass

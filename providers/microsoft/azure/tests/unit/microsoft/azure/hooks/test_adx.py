@@ -77,7 +77,7 @@ class TestAzureDataExplorerHook:
         indirect=["mocked_connection"],
         ids=["missing_method", "unknown_method", "missing_cluster"],
     )
-    def test_conn_errors(self, mocked_connection, error_pattern):
+    def test_conn_errors(self, mocked_connection, error_pattern) -> None:
         hook = AzureDataExplorerHook(azure_data_explorer_conn_id=mocked_connection.conn_id)
         with pytest.raises(AirflowException, match=error_pattern):
             assert hook.get_conn()
@@ -99,7 +99,7 @@ class TestAzureDataExplorerHook:
         indirect=True,
     )
     @mock.patch.object(KustoClient, "__init__")
-    def test_conn_method_aad_creds(self, mock_init, mocked_connection):
+    def test_conn_method_aad_creds(self, mock_init, mocked_connection) -> None:
         mock_init.return_value = None
         AzureDataExplorerHook(azure_data_explorer_conn_id=mocked_connection.conn_id).get_conn()
         mock_init.assert_called()
@@ -124,7 +124,7 @@ class TestAzureDataExplorerHook:
         indirect=True,
     )
     @mock.patch("azure.identity._credentials.environment.ClientSecretCredential")
-    def test_conn_method_token_creds(self, mock1, mocked_connection, monkeypatch):
+    def test_conn_method_token_creds(self, mock1, mocked_connection, monkeypatch) -> None:
         hook = AzureDataExplorerHook(azure_data_explorer_conn_id=mocked_connection.conn_id)
 
         monkeypatch.setenv("AZURE_TENANT_ID", "tenant")
@@ -169,7 +169,7 @@ class TestAzureDataExplorerHook:
         indirect=["mocked_connection"],
     )
     @mock.patch.object(KustoClient, "__init__")
-    def test_conn_method_aad_app(self, mock_init, mocked_connection):
+    def test_conn_method_aad_app(self, mock_init, mocked_connection) -> None:
         mock_init.return_value = None
         AzureDataExplorerHook(azure_data_explorer_conn_id=mocked_connection.conn_id).get_conn()
         mock_init.assert_called()
@@ -197,7 +197,7 @@ class TestAzureDataExplorerHook:
         indirect=True,
     )
     @mock.patch.object(KustoClient, "__init__")
-    def test_conn_method_aad_app_cert(self, mock_init, mocked_connection):
+    def test_conn_method_aad_app_cert(self, mock_init, mocked_connection) -> None:
         mock_init.return_value = None
         AzureDataExplorerHook(azure_data_explorer_conn_id=mocked_connection.conn_id).get_conn()
         mock_init.assert_called()
@@ -221,7 +221,7 @@ class TestAzureDataExplorerHook:
         indirect=True,
     )
     @mock.patch.object(KustoClient, "__init__")
-    def test_conn_method_aad_device(self, mock_init, mocked_connection):
+    def test_conn_method_aad_device(self, mock_init, mocked_connection) -> None:
         mock_init.return_value = None
         AzureDataExplorerHook(azure_data_explorer_conn_id=mocked_connection.conn_id).get_conn()
         mock_init.assert_called()
@@ -271,7 +271,7 @@ class TestAzureDataExplorerHook:
         indirect=True,
     )
     @mock.patch.object(KustoClient, "execute")
-    def test_run_query(self, mock_execute, mocked_connection):
+    def test_run_query(self, mock_execute, mocked_connection) -> None:
         mock_execute.return_value = None
         hook = AzureDataExplorerHook(azure_data_explorer_conn_id=ADX_TEST_CONN_ID)
         hook.run_query("Database", "Logs | schema", options={"option1": "option_value"})
@@ -290,7 +290,7 @@ class TestAzureDataExplorerHook:
         ],
         indirect=["mocked_connection"],
     )
-    def test_prefix_works(self, mocked_connection):
+    def test_prefix_works(self, mocked_connection) -> None:
         hook = AzureDataExplorerHook(azure_data_explorer_conn_id=mocked_connection.conn_id)
         assert hook.connection._kcsb.data_source == "host"
         assert hook.connection._kcsb.application_client_id == "usr"
@@ -307,7 +307,7 @@ class TestAzureDataExplorerHook:
         ],
         indirect=True,
     )
-    def test_prefix_both_causes_warning(self, mocked_connection):
+    def test_prefix_both_causes_warning(self, mocked_connection) -> None:
         hook = AzureDataExplorerHook(azure_data_explorer_conn_id=mocked_connection.conn_id)
         assert hook.connection._kcsb.data_source == "host"
         assert hook.connection._kcsb.application_client_id == "usr"

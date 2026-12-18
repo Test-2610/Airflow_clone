@@ -24,12 +24,12 @@ from chart_utils.helm_template_generator import render_chart
 class TestWorkerSets:
     """Tests worker sets."""
 
-    def test_enable_default_worker_set_default(self):
+    def test_enable_default_worker_set_default(self) -> None:
         docs = render_chart(show_only=["templates/workers/worker-deployment.yaml"])
         assert len(docs) == 1
 
     @pytest.mark.parametrize(("enable_default", "objects_number"), [(True, 1), (False, 0)])
-    def test_enable_default_worker_set(self, enable_default, objects_number):
+    def test_enable_default_worker_set(self, enable_default, objects_number) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"enableDefault": enable_default}}},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -37,7 +37,7 @@ class TestWorkerSets:
 
         assert objects_number == len(docs)
 
-    def test_empty_worker_sets_renders_only_default_worker(self):
+    def test_empty_worker_sets_renders_only_default_worker(self) -> None:
         docs = render_chart(
             name="test",
             values={
@@ -60,7 +60,7 @@ class TestWorkerSets:
             (False, ["test-worker-set1", "test-worker-set2"]),
         ],
     )
-    def test_create_multiple_worker_sets(self, enable_default, expected):
+    def test_create_multiple_worker_sets(self, enable_default, expected) -> None:
         docs = render_chart(
             name="test",
             values={
@@ -87,7 +87,7 @@ class TestWorkerSets:
             {"celery": {"enableDefault": False, "replicas": 2, "sets": [{"name": "set1", "replicas": 3}]}},
         ],
     )
-    def test_overwrite_replicas(self, values):
+    def test_overwrite_replicas(self, values) -> None:
         docs = render_chart(
             values={"workers": values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -108,7 +108,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_revision_history_limit(self, values):
+    def test_overwrite_revision_history_limit(self, values) -> None:
         docs = render_chart(
             values={"workers": values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -129,7 +129,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_command(self, values):
+    def test_overwrite_command(self, values) -> None:
         docs = render_chart(
             values={"workers": values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -147,7 +147,7 @@ class TestWorkerSets:
             {"celery": {"enableDefault": False, "args": ["t"], "sets": [{"name": "set1", "args": ["test"]}]}},
         ],
     )
-    def test_overwrite_args(self, values):
+    def test_overwrite_args(self, values) -> None:
         docs = render_chart(
             values={"workers": values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -157,7 +157,7 @@ class TestWorkerSets:
             "test"
         ]
 
-    def test_disable_livenessprobe(self):
+    def test_disable_livenessprobe(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -175,7 +175,7 @@ class TestWorkerSets:
             is None
         )
 
-    def test_overwrite_livenessprobe_enabled(self):
+    def test_overwrite_livenessprobe_enabled(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -194,7 +194,7 @@ class TestWorkerSets:
             is not None
         )
 
-    def test_overwrite_livenessprobe_values(self):
+    def test_overwrite_livenessprobe_values(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -255,7 +255,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_update_strategy(self, values):
+    def test_overwrite_update_strategy(self, values) -> None:
         docs = render_chart(
             values={"workers": values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -306,7 +306,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_strategy(self, values):
+    def test_overwrite_strategy(self, values) -> None:
         docs = render_chart(
             values={"workers": values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -334,7 +334,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_pod_management_policy(self, values):
+    def test_overwrite_pod_management_policy(self, values) -> None:
         docs = render_chart(
             values={"workers": values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -342,7 +342,7 @@ class TestWorkerSets:
 
         assert jmespath.search("spec.podManagementPolicy", docs[0]) == "Parallel"
 
-    def test_disable_persistence(self):
+    def test_disable_persistence(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -357,7 +357,7 @@ class TestWorkerSets:
 
         assert jmespath.search("kind", docs[0]) == "Deployment"
 
-    def test_overwrite_persistence_enabled(self):
+    def test_overwrite_persistence_enabled(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -405,7 +405,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_persistence_persistent_volume_claim_retention_policy(self, values):
+    def test_overwrite_persistence_persistent_volume_claim_retention_policy(self, values) -> None:
         docs = render_chart(
             values={"workers": values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -435,7 +435,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_persistence_size(self, values):
+    def test_overwrite_persistence_size(self, values) -> None:
         docs = render_chart(
             values={"workers": values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -473,7 +473,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_persistence_storage_class_name(self, values):
+    def test_overwrite_persistence_storage_class_name(self, values) -> None:
         docs = render_chart(
             values={"workers": values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -484,7 +484,7 @@ class TestWorkerSets:
             == "release-name-storage-class"
         )
 
-    def test_enable_persistence_fix_permissions(self):
+    def test_enable_persistence_fix_permissions(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -502,7 +502,7 @@ class TestWorkerSets:
             == 1
         )
 
-    def test_overwrite_persistence_fix_permissions(self):
+    def test_overwrite_persistence_fix_permissions(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -539,7 +539,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_persistence_annotations(self, values):
+    def test_overwrite_persistence_annotations(self, values) -> None:
         docs = render_chart(
             values={"workers": values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -579,7 +579,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_container_lifecycle_hooks(self, workers_values):
+    def test_overwrite_container_lifecycle_hooks(self, workers_values) -> None:
         docs = render_chart(
             values={"workers": workers_values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -590,7 +590,7 @@ class TestWorkerSets:
         }
 
     @pytest.mark.parametrize(("enable_default", "objects_number"), [(True, 1), (False, 0)])
-    def test_enable_default_pod_disruption_budget(self, enable_default, objects_number):
+    def test_enable_default_pod_disruption_budget(self, enable_default, objects_number) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -609,7 +609,7 @@ class TestWorkerSets:
             (False, ["test-worker-pdb-set1", "test-worker-pdb-set2"]),
         ],
     )
-    def test_create_pod_disruption_budget_sets(self, enable_default, expected):
+    def test_create_pod_disruption_budget_sets(self, enable_default, expected) -> None:
         docs = render_chart(
             name="test",
             values={
@@ -629,7 +629,7 @@ class TestWorkerSets:
 
         assert jmespath.search("[*].metadata.name", docs) == expected
 
-    def test_overwrite_pod_disruption_budget_enabled(self):
+    def test_overwrite_pod_disruption_budget_enabled(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -662,7 +662,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_pod_disruption_budget_disable(self, workers_values):
+    def test_overwrite_pod_disruption_budget_disable(self, workers_values) -> None:
         docs = render_chart(
             values={"workers": workers_values},
             show_only=["templates/workers/worker-poddisruptionbudget.yaml"],
@@ -698,7 +698,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_pod_disruption_budget_config(self, workers_values):
+    def test_overwrite_pod_disruption_budget_config(self, workers_values) -> None:
         docs = render_chart(
             values={"workers": workers_values},
             show_only=["templates/workers/worker-poddisruptionbudget.yaml"],
@@ -708,7 +708,7 @@ class TestWorkerSets:
         assert jmespath.search("spec.minAvailable", docs[0]) == 1
 
     @pytest.mark.parametrize(("enable_default", "objects_number"), [(True, 1), (False, 0)])
-    def test_enable_default_service_account(self, enable_default, objects_number):
+    def test_enable_default_service_account(self, enable_default, objects_number) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"enableDefault": enable_default}}},
             show_only=["templates/workers/worker-serviceaccount.yaml"],
@@ -723,7 +723,7 @@ class TestWorkerSets:
             (False, ["test-airflow-worker-set1", "test-airflow-worker-set2"]),
         ],
     )
-    def test_create_service_account_sets(self, enable_default, expected):
+    def test_create_service_account_sets(self, enable_default, expected) -> None:
         docs = render_chart(
             name="test",
             values={
@@ -760,7 +760,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_service_account_create_disable(self, workers_values):
+    def test_overwrite_service_account_create_disable(self, workers_values) -> None:
         docs = render_chart(
             values={"workers": workers_values},
             show_only=["templates/workers/worker-serviceaccount.yaml"],
@@ -786,7 +786,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_service_account_automount_service_account_token_disable(self, workers_values):
+    def test_overwrite_service_account_automount_service_account_token_disable(self, workers_values) -> None:
         docs = render_chart(
             values={"workers": workers_values},
             show_only=["templates/workers/worker-serviceaccount.yaml"],
@@ -812,7 +812,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_service_account_name(self, workers_values):
+    def test_overwrite_service_account_name(self, workers_values) -> None:
         docs = render_chart(
             values={"workers": workers_values},
             show_only=["templates/workers/worker-serviceaccount.yaml"],
@@ -820,7 +820,7 @@ class TestWorkerSets:
 
         assert jmespath.search("metadata.name", docs[0]) == "test"
 
-    def test_overwrite_service_account_annotations(self):
+    def test_overwrite_service_account_annotations(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -837,7 +837,7 @@ class TestWorkerSets:
         assert jmespath.search("metadata.annotations", docs[0]) == {"test": "echo"}
 
     @pytest.mark.parametrize(("enable_default", "objects_number"), [(True, 1), (False, 0)])
-    def test_enable_default_keda(self, enable_default, objects_number):
+    def test_enable_default_keda(self, enable_default, objects_number) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"enableDefault": enable_default, "keda": {"enabled": True}}}},
             show_only=["templates/workers/worker-kedaautoscaler.yaml"],
@@ -852,7 +852,7 @@ class TestWorkerSets:
             (False, ["test-worker-set1", "test-worker-set2"]),
         ],
     )
-    def test_create_keda_sets(self, enable_default, expected):
+    def test_create_keda_sets(self, enable_default, expected) -> None:
         docs = render_chart(
             name="test",
             values={
@@ -872,7 +872,7 @@ class TestWorkerSets:
 
         assert jmespath.search("[*].metadata.name", docs) == expected
 
-    def test_overwrite_keda_enabled(self):
+    def test_overwrite_keda_enabled(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -884,7 +884,7 @@ class TestWorkerSets:
 
         assert len(docs) == 1
 
-    def test_overwrite_keda_disable(self):
+    def test_overwrite_keda_disable(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -900,7 +900,7 @@ class TestWorkerSets:
 
         assert len(docs) == 0
 
-    def test_overwrite_keda_pooling_interval(self):
+    def test_overwrite_keda_pooling_interval(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -916,7 +916,7 @@ class TestWorkerSets:
 
         assert jmespath.search("spec.pollingInterval", docs[0]) == 10
 
-    def test_overwrite_keda_cooldown_period(self):
+    def test_overwrite_keda_cooldown_period(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -932,7 +932,7 @@ class TestWorkerSets:
 
         assert jmespath.search("spec.cooldownPeriod", docs[0]) == 10
 
-    def test_overwrite_keda_min_replica_count(self):
+    def test_overwrite_keda_min_replica_count(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -948,7 +948,7 @@ class TestWorkerSets:
 
         assert jmespath.search("spec.minReplicaCount", docs[0]) == 10
 
-    def test_overwrite_keda_max_replica_count(self):
+    def test_overwrite_keda_max_replica_count(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1016,7 +1016,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_keda_advanced(self, workers_values):
+    def test_overwrite_keda_advanced(self, workers_values) -> None:
         docs = render_chart(
             values={"workers": workers_values},
             show_only=["templates/workers/worker-kedaautoscaler.yaml"],
@@ -1026,7 +1026,7 @@ class TestWorkerSets:
             "horizontalPodAutoscalerConfig": {"behavior": {"scaleDown": {"stabilizationWindowSeconds": 300}}}
         }
 
-    def test_overwrite_keda_query(self):
+    def test_overwrite_keda_query(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1049,7 +1049,7 @@ class TestWorkerSets:
             ("highcpu,highmem", "queue IN ('highcpu','highmem')"),
         ],
     )
-    def test_overwrite_queue_keda_query(self, queue, expected_in_query):
+    def test_overwrite_queue_keda_query(self, queue, expected_in_query) -> None:
         docs = render_chart(
             name="test",
             values={
@@ -1076,7 +1076,7 @@ class TestWorkerSets:
             ("highcpu,highmem", "queue IN ('highcpu','highmem')"),
         ],
     )
-    def test_overwrite_queue_keda_query_with_default(self, queue, expected_in_query):
+    def test_overwrite_queue_keda_query_with_default(self, queue, expected_in_query) -> None:
         docs = render_chart(
             name="test",
             values={
@@ -1100,7 +1100,7 @@ class TestWorkerSets:
         assert "queue IN ('default')" in default_query
         assert expected_in_query not in default_query
 
-    def test_overwrite_keda_use_pgbouncer_enable(self):
+    def test_overwrite_keda_use_pgbouncer_enable(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {"enabled": True},
@@ -1120,7 +1120,7 @@ class TestWorkerSets:
             == "AIRFLOW_CONN_AIRFLOW_DB"
         )
 
-    def test_overwrite_keda_use_pgbouncer_disable(self):
+    def test_overwrite_keda_use_pgbouncer_disable(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {"enabled": True},
@@ -1137,7 +1137,7 @@ class TestWorkerSets:
 
         assert jmespath.search("spec.triggers[0].metadata.connectionFromEnv", docs[0]) == "KEDA_DB_CONN"
 
-    def test_overwrite_queue(self):
+    def test_overwrite_queue(self) -> None:
         docs = render_chart(
             values={
                 "pgbouncer": {"enabled": True},
@@ -1155,7 +1155,7 @@ class TestWorkerSets:
         ]
 
     @pytest.mark.parametrize(("enable_default", "objects_number"), [(True, 1), (False, 0)])
-    def test_enable_default_hpa(self, enable_default, objects_number):
+    def test_enable_default_hpa(self, enable_default, objects_number) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"enableDefault": enable_default, "hpa": {"enabled": True}}}},
             show_only=["templates/workers/worker-hpa.yaml"],
@@ -1170,7 +1170,7 @@ class TestWorkerSets:
             (False, ["test-worker-set1", "test-worker-set2"]),
         ],
     )
-    def test_create_hpa_sets(self, enable_default, expected):
+    def test_create_hpa_sets(self, enable_default, expected) -> None:
         docs = render_chart(
             name="test",
             values={
@@ -1203,7 +1203,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_hpa_enabled(self, workers_values):
+    def test_overwrite_hpa_enabled(self, workers_values) -> None:
         docs = render_chart(
             values={"workers": workers_values},
             show_only=["templates/workers/worker-hpa.yaml"],
@@ -1211,7 +1211,7 @@ class TestWorkerSets:
 
         assert len(docs) == 1
 
-    def test_overwrite_hpa_disable(self):
+    def test_overwrite_hpa_disable(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1245,7 +1245,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_hpa_min_replica_count(self, workers_values):
+    def test_overwrite_hpa_min_replica_count(self, workers_values) -> None:
         docs = render_chart(
             values={"workers": workers_values},
             show_only=["templates/workers/worker-hpa.yaml"],
@@ -1271,7 +1271,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_hpa_max_replica_count(self, workers_values):
+    def test_overwrite_hpa_max_replica_count(self, workers_values) -> None:
         docs = render_chart(
             values={"workers": workers_values},
             show_only=["templates/workers/worker-hpa.yaml"],
@@ -1339,7 +1339,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_hpa_metrics(self, workers_values):
+    def test_overwrite_hpa_metrics(self, workers_values) -> None:
         docs = render_chart(
             values={"workers": workers_values},
             show_only=["templates/workers/worker-hpa.yaml"],
@@ -1380,7 +1380,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_hpa_behavior(self, workers_values):
+    def test_overwrite_hpa_behavior(self, workers_values) -> None:
         docs = render_chart(
             values={"workers": workers_values},
             show_only=["templates/workers/worker-hpa.yaml"],
@@ -1399,7 +1399,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_kerberos_sidecar_enabled(self, workers_celery_values):
+    def test_overwrite_kerberos_sidecar_enabled(self, workers_celery_values) -> None:
         docs = render_chart(
             values={"workers": {"celery": workers_celery_values}},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -1411,7 +1411,7 @@ class TestWorkerSets:
         assert sidecar is not None
         assert sidecar["restartPolicy"] == "Always"
 
-    def test_overwrite_kerberos_sidecar_disable(self):
+    def test_overwrite_kerberos_sidecar_disable(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1491,7 +1491,7 @@ class TestWorkerSets:
         assert sidecar["restartPolicy"] == "Always"
         assert sidecar["startupProbe"] == expected
 
-    def test_overwrite_kerberos_sidecar_startup_probe_disabled(self):
+    def test_overwrite_kerberos_sidecar_startup_probe_disabled(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1553,7 +1553,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_kerberos_sidecar_resources(self, values):
+    def test_overwrite_kerberos_sidecar_resources(self, values) -> None:
         docs = render_chart(
             values={"workers": values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -1607,7 +1607,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_kerberos_sidecar_security_context_container(self, values):
+    def test_overwrite_kerberos_sidecar_security_context_container(self, values) -> None:
         docs = render_chart(
             values={"workers": values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -1657,7 +1657,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_kerberos_sidecar_container_lifecycle_hooks(self, values):
+    def test_overwrite_kerberos_sidecar_container_lifecycle_hooks(self, values) -> None:
         docs = render_chart(
             values={"workers": values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -1701,7 +1701,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_resources(self, values):
+    def test_overwrite_resources(self, values) -> None:
         docs = render_chart(
             values={"workers": values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -1729,7 +1729,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_termination_grace_period_seconds(self, workers_values):
+    def test_overwrite_termination_grace_period_seconds(self, workers_values) -> None:
         docs = render_chart(
             values={"workers": workers_values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -1750,7 +1750,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_safe_to_evict_enable(self, workers_values):
+    def test_overwrite_safe_to_evict_enable(self, workers_values) -> None:
         docs = render_chart(
             values={"workers": workers_values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -1763,7 +1763,7 @@ class TestWorkerSets:
             == "true"
         )
 
-    def test_overwrite_safe_to_evict_disable(self):
+    def test_overwrite_safe_to_evict_disable(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1784,7 +1784,7 @@ class TestWorkerSets:
             == "false"
         )
 
-    def test_overwrite_extra_containers(self):
+    def test_overwrite_extra_containers(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1813,7 +1813,7 @@ class TestWorkerSets:
             }
         ]
 
-    def test_overwrite_extra_init_containers(self):
+    def test_overwrite_extra_init_containers(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1842,7 +1842,7 @@ class TestWorkerSets:
             "image": "test-registry/test-repo:test-tag",
         }
 
-    def test_overwrite_extra_volumes(self):
+    def test_overwrite_extra_volumes(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1866,7 +1866,7 @@ class TestWorkerSets:
             "emptyDir": {},
         }
 
-    def test_overwrite_extra_volume_mounts(self):
+    def test_overwrite_extra_volume_mounts(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1913,7 +1913,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_extra_ports(self, workers_values):
+    def test_overwrite_extra_ports(self, workers_values) -> None:
         docs = render_chart(
             values={
                 "workers": workers_values,
@@ -1925,7 +1925,7 @@ class TestWorkerSets:
             {"name": "test-extra-port", "containerPort": 10}
         ]
 
-    def test_overwrite_node_selector(self):
+    def test_overwrite_node_selector(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1941,7 +1941,7 @@ class TestWorkerSets:
 
         assert jmespath.search("spec.template.spec.nodeSelector", docs[0]) == {"name": "test-node"}
 
-    def test_overwrite_runtime_class_name(self):
+    def test_overwrite_runtime_class_name(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1957,7 +1957,7 @@ class TestWorkerSets:
 
         assert jmespath.search("spec.template.spec.runtimeClassName", docs[0]) == "test-class"
 
-    def test_overwrite_priority_class_name(self):
+    def test_overwrite_priority_class_name(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1973,7 +1973,7 @@ class TestWorkerSets:
 
         assert jmespath.search("spec.template.spec.priorityClassName", docs[0]) == "test-class"
 
-    def test_overwrite_affinity(self):
+    def test_overwrite_affinity(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -2036,7 +2036,7 @@ class TestWorkerSets:
             }
         }
 
-    def test_overwrite_tolerations(self):
+    def test_overwrite_tolerations(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -2068,7 +2068,7 @@ class TestWorkerSets:
             {"key": "dynamic-pods", "operator": "Equal", "value": "true", "effect": "NoSchedule"}
         ]
 
-    def test_overwrite_topology_spread_constraints(self):
+    def test_overwrite_topology_spread_constraints(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -2110,7 +2110,7 @@ class TestWorkerSets:
             }
         ]
 
-    def test_overwrite_host_aliases(self):
+    def test_overwrite_host_aliases(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -2133,7 +2133,7 @@ class TestWorkerSets:
             {"ip": "127.0.0.2", "hostnames": ["test.hostname"]}
         ]
 
-    def test_overwrite_annotations(self):
+    def test_overwrite_annotations(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -2149,7 +2149,7 @@ class TestWorkerSets:
 
         assert jmespath.search("metadata.annotations", docs[0]) == {"test": "echo"}
 
-    def test_overwrite_pod_annotations(self):
+    def test_overwrite_pod_annotations(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -2165,7 +2165,7 @@ class TestWorkerSets:
 
         assert jmespath.search("spec.template.metadata.annotations", docs[0])["test"] == "echo"
 
-    def test_overwrite_labels(self):
+    def test_overwrite_labels(self) -> None:
         docs = render_chart(
             values={
                 "labels": {"global-test": "global-echo"},
@@ -2204,7 +2204,7 @@ class TestWorkerSets:
             },
         ],
     )
-    def test_overwrite_wait_for_migration_disable(self, workers_values):
+    def test_overwrite_wait_for_migration_disable(self, workers_values) -> None:
         docs = render_chart(
             values={"workers": workers_values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -2216,7 +2216,7 @@ class TestWorkerSets:
             is None
         )
 
-    def test_overwrite_wait_for_migration_enable(self):
+    def test_overwrite_wait_for_migration_enable(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -2236,7 +2236,7 @@ class TestWorkerSets:
             is not None
         )
 
-    def test_overwrite_wait_for_migration_env(self):
+    def test_overwrite_wait_for_migration_env(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -2262,7 +2262,7 @@ class TestWorkerSets:
         assert {"name": "TEST_ENV_1", "value": "test_env_1"} in envs
         assert {"name": "TEST", "value": "test"} not in envs
 
-    def test_overwrite_wait_for_migration_security_context_container(self):
+    def test_overwrite_wait_for_migration_security_context_container(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -2288,7 +2288,7 @@ class TestWorkerSets:
             docs[0],
         ) == {"runAsUser": 10}
 
-    def test_overwrite_env(self):
+    def test_overwrite_env(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -2307,7 +2307,7 @@ class TestWorkerSets:
         assert {"name": "TEST_ENV_1", "value": "test_env_1"} in envs
         assert {"name": "TEST", "value": "test"} not in envs
 
-    def test_overwrite_volume_claim_templates(self):
+    def test_overwrite_volume_claim_templates(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -2355,7 +2355,7 @@ class TestWorkerSets:
             }
         ]
 
-    def test_overwrite_scheduler_name(self):
+    def test_overwrite_scheduler_name(self) -> None:
         docs = render_chart(
             values={
                 "workers": {

@@ -42,7 +42,7 @@ class TestAzureContainerVolumeHook:
         ],
         indirect=True,
     )
-    def test_get_file_volume(self, mocked_connection):
+    def test_get_file_volume(self, mocked_connection) -> None:
         hook = AzureContainerVolumeHook(azure_container_volume_conn_id=mocked_connection.conn_id)
         volume = hook.get_file_volume(
             mount_name="mount", share_name="share", storage_account_name="storage", read_only=True
@@ -67,7 +67,7 @@ class TestAzureContainerVolumeHook:
         ],
         indirect=True,
     )
-    def test_get_file_volume_connection_string(self, mocked_connection):
+    def test_get_file_volume_connection_string(self, mocked_connection) -> None:
         hook = AzureContainerVolumeHook(azure_container_volume_conn_id=mocked_connection.conn_id)
         volume = hook.get_file_volume(
             mount_name="mount", share_name="share", storage_account_name="storage", read_only=True

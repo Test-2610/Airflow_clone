@@ -42,18 +42,18 @@ def _extract_epilog_examples(command):
 
 
 class TestCliDefinition:
-    def test_users_commands(self):
+    def test_users_commands(self) -> None:
         assert len(USERS_COMMANDS) == 8
 
-    def test_roles_commands(self):
+    def test_roles_commands(self) -> None:
         assert len(ROLES_COMMANDS) == 7
 
-    def test_sync_perm_command(self):
+    def test_sync_perm_command(self) -> None:
         assert SYNC_PERM_COMMAND.name == "sync-perm"
 
     @pytest.mark.parametrize(
         "example", _extract_epilog_examples(PERMISSIONS_CLEANUP_COMMAND), ids=lambda e: e
     )
-    def test_permissions_cleanup_epilog_examples_are_runnable(self, example):
+    def test_permissions_cleanup_epilog_examples_are_runnable(self, example) -> None:
         args = get_parser().parse_args(shlex.split(example)[1:])
         assert args.subcommand == PERMISSIONS_CLEANUP_COMMAND.name

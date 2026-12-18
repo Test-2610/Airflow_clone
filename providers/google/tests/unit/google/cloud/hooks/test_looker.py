@@ -53,7 +53,7 @@ class TestLookerHook:
             self.hook = LookerHook(looker_conn_id="test")
 
     @mock.patch("airflow.providers.google.cloud.hooks.looker.requests_transport")
-    def test_get_looker_sdk(self, _):
+    def test_get_looker_sdk(self, _) -> None:
         """
         Test that get_looker_sdk is setting up the sdk properly
 
@@ -77,7 +77,7 @@ class TestLookerHook:
             sdk.put(path="/", structure=None, body=[])
 
     @mock.patch(HOOK_PATH.format("pdt_build_status"))
-    def test_wait_for_job(self, mock_pdt_build_status):
+    def test_wait_for_job(self, mock_pdt_build_status) -> None:
         # replace pdt_build_status invocation with mock status
         mock_pdt_build_status.side_effect = [
             {"status": JobStatus.RUNNING.value},
@@ -99,7 +99,7 @@ class TestLookerHook:
         mock_pdt_build_status.assert_has_calls(calls)
 
     @mock.patch(HOOK_PATH.format("get_looker_sdk"))
-    def test_check_pdt_build(self, mock_sdk):
+    def test_check_pdt_build(self, mock_sdk) -> None:
         # call hook in mock context
         self.hook.check_pdt_build(materialization_id=JOB_ID)
 
@@ -110,7 +110,7 @@ class TestLookerHook:
         mock_sdk.return_value.check_pdt_build.assert_called_once_with(materialization_id=JOB_ID)
 
     @mock.patch(HOOK_PATH.format("get_looker_sdk"))
-    def test_start_pdt_build(self, mock_sdk):
+    def test_start_pdt_build(self, mock_sdk) -> None:
         # replace looker version invocation with mock response
         mock_sdk.return_value.versions.return_value.looker_release_version = "22.2.0"
 
@@ -131,7 +131,7 @@ class TestLookerHook:
         )
 
     @mock.patch(HOOK_PATH.format("get_looker_sdk"))
-    def test_stop_pdt_build(self, mock_sdk):
+    def test_stop_pdt_build(self, mock_sdk) -> None:
         # call hook in mock context
         self.hook.stop_pdt_build(materialization_id=JOB_ID)
 

@@ -40,7 +40,7 @@ class TestCloudTranslateHook:
     @mock.patch("airflow.providers.google.cloud.hooks.translate.CloudTranslateHook.get_client_options")
     @mock.patch("airflow.providers.google.cloud.hooks.translate.CloudTranslateHook.get_credentials")
     @mock.patch("airflow.providers.google.cloud.hooks.translate.Client")
-    def test_translate_client_creation(self, mock_client, mock_get_creds, mock_get_client_options):
+    def test_translate_client_creation(self, mock_client, mock_get_creds, mock_get_client_options) -> None:
         result = self.hook.get_conn()
         mock_client.assert_called_once_with(
             credentials=mock_get_creds.return_value,
@@ -51,7 +51,7 @@ class TestCloudTranslateHook:
         assert self.hook._client == result
 
     @mock.patch("airflow.providers.google.cloud.hooks.translate.CloudTranslateHook.get_conn")
-    def test_translate_called(self, get_conn):
+    def test_translate_called(self, get_conn) -> None:
         # Given
         translate_method = get_conn.return_value.translate
         translate_method.return_value = {
@@ -95,7 +95,7 @@ class TestTranslateHook:
     @mock.patch("airflow.providers.google.cloud.hooks.translate.TranslateHook.get_client_options")
     @mock.patch("airflow.providers.google.cloud.hooks.translate.TranslateHook.get_credentials")
     @mock.patch("airflow.providers.google.cloud.hooks.translate.TranslationServiceClient")
-    def test_translate_client_creation(self, mock_client, mock_get_creds, mock_get_client_options):
+    def test_translate_client_creation(self, mock_client, mock_get_creds, mock_get_client_options) -> None:
         result = self.hook.get_client()
         mock_client.assert_called_once_with(
             credentials=mock_get_creds.return_value,
@@ -106,7 +106,7 @@ class TestTranslateHook:
         assert self.hook._client == result
 
     @mock.patch("airflow.providers.google.cloud.hooks.translate.TranslateHook.get_client")
-    def test_translate_text_method(self, get_client):
+    def test_translate_text_method(self, get_client) -> None:
         translation_result_data = {
             "translations": [
                 {"translated_text": "Hello World!", "model": "", "detected_language_code": ""},
@@ -160,7 +160,7 @@ class TestTranslateHook:
         translate_text_client_method.assert_called_once_with(**expected_call_args)
 
     @mock.patch("airflow.providers.google.cloud.hooks.translate.TranslateHook.get_client")
-    def test_batch_translate_text_method(self, get_client):
+    def test_batch_translate_text_method(self, get_client) -> None:
         sample_method_result = "batch_translate_api_call_result_obj"
         translate_client = get_client.return_value
         translate_text_client_method = translate_client.batch_translate_text

@@ -44,7 +44,7 @@ def hook():
 
 
 @pytest.mark.parametrize("status", ["queued", "in_progress", "waiting", "completed", "failed", "cancelled"])
-def test_poll_turn_status(hook, status):
+def test_poll_turn_status(hook, status) -> None:
     hook.conn.beta.agents.sessions.retrieve.return_value = AgentSession.model_construct(
         status="idle", required_actions=[], error=None
     )
@@ -60,7 +60,7 @@ def test_poll_turn_status(hook, status):
     hook.conn.beta.agents.sessions.turns.list.assert_called_once_with("session", order="asc", limit=1)
 
 
-def test_idle_without_visible_turn_keeps_waiting(hook):
+def test_idle_without_visible_turn_keeps_waiting(hook) -> None:
     hook.conn.beta.agents.sessions.retrieve.return_value = AgentSession.model_construct(
         status="idle", required_actions=[], error=None
     )
@@ -76,7 +76,7 @@ def test_idle_without_visible_turn_keeps_waiting(hook):
         ("requires_action", [SimpleNamespace(type="environment_connection")], None),
     ],
 )
-def test_poll_session_failure_and_required_actions(hook, status, actions, expected):
+def test_poll_session_failure_and_required_actions(hook, status, actions, expected) -> None:
     hook.conn.beta.agents.sessions.retrieve.return_value = AgentSession.model_construct(
         status=status, required_actions=actions, error="Environment failed"
     )
@@ -85,7 +85,7 @@ def test_poll_session_failure_and_required_actions(hook, status, actions, expect
     assert (result["status"] if result else None) == expected
 
 
-def test_create_and_cancel_sdk_payload(hook):
+def test_create_and_cancel_sdk_payload(hook) -> None:
     hook.create_agent_session(input="Hello", environment={"type": "none"}, agent_id="agent")
     hook.conn.beta.agents.sessions.create.assert_called_once_with(
         input="Hello", environment={"type": "none"}, agent_id="agent", stream=False
@@ -110,13 +110,13 @@ def operator():
     return operator
 
 
-def test_sync_completion(operator):
+def test_sync_completion(operator) -> None:
     operator.hook.poll_agent_session.return_value = {"status": "success", "session_id": "session"}
     assert operator.execute({}) == "session"
     operator.hook.cancel_agent_session.assert_not_called()
 
 
-def test_deferral_roundtrip(operator):
+def test_deferral_roundtrip(operator) -> None:
     operator.deferrable = True
     with pytest.raises(TaskDeferred) as exc:
         operator.execute({})
@@ -132,14 +132,14 @@ def test_deferral_roundtrip(operator):
 
 
 @pytest.mark.parametrize("event", [None, {}, {"status": "success", "session_id": "other"}])
-def test_invalid_event_cancels_owned_session(operator, event):
+def test_invalid_event_cancels_owned_session(operator, event) -> None:
     with pytest.raises(AirflowException, match="Invalid"):
         operator.execute_complete({}, event, session_id="session")
     operator.hook.cancel_agent_session.assert_called_once_with("session")
 
 
 @pytest.mark.parametrize("status", ["error", "timeout"])
-def test_deferred_failure_cancels(operator, status):
+def test_deferred_failure_cancels(operator, status) -> None:
     with pytest.raises(AirflowException, match="Failed"):
         operator.execute_complete(
             {}, {"status": status, "session_id": "session", "message": "Failed"}, session_id="session"
@@ -147,7 +147,7 @@ def test_deferred_failure_cancels(operator, status):
     operator.hook.cancel_agent_session.assert_called_once_with("session")
 
 
-def test_sync_poll_exception_cancels_and_preserves_error(operator):
+def test_sync_poll_exception_cancels_and_preserves_error(operator) -> None:
     operator.hook.poll_agent_session.side_effect = RuntimeError("Read failed")
     operator.hook.cancel_agent_session.side_effect = RuntimeError("Cancel failed")
     with patch("airflow.providers.openai.operators.agent.time.sleep", autospec=True) as sleep:
@@ -157,7 +157,7 @@ def test_sync_poll_exception_cancels_and_preserves_error(operator):
     assert sleep.call_count == OpenAIHook.MAX_CONSECUTIVE_POLL_FAILURES - 1
 
 
-def test_sync_transient_poll_failure_recovers_without_cancelling(operator):
+def test_sync_transient_poll_failure_recovers_without_cancelling(operator) -> None:
     operator.hook.poll_agent_session.side_effect = [
         RuntimeError("Read failed"),
         None,
@@ -169,7 +169,7 @@ def test_sync_transient_poll_failure_recovers_without_cancelling(operator):
     operator.hook.cancel_agent_session.assert_not_called()
 
 
-def test_deferral_timeout_is_capped_by_execution_timeout(operator):
+def test_deferral_timeout_is_capped_by_execution_timeout(operator) -> None:
     operator.deferrable = True
     operator.execution_timeout = timedelta(seconds=60)
     with pytest.raises(TaskDeferred) as exc:
@@ -177,14 +177,14 @@ def test_deferral_timeout_is_capped_by_execution_timeout(operator):
     assert exc.value.timeout == timedelta(seconds=60)
 
 
-def test_deferral_timeout_defaults_to_operator_timeout(operator):
+def test_deferral_timeout_defaults_to_operator_timeout(operator) -> None:
     operator.deferrable = True
     with pytest.raises(TaskDeferred) as exc:
         operator.execute({})
     assert exc.value.timeout == timedelta(seconds=operator.timeout + operator.poll_interval + 60)
 
 
-def test_sync_timeout_cancels(operator):
+def test_sync_timeout_cancels(operator) -> None:
     with patch("airflow.providers.openai.operators.agent.time.monotonic", side_effect=[0, 3601]):
         with pytest.raises(AirflowException, match="timed out"):
             operator.execute({})
@@ -194,13 +194,13 @@ def test_sync_timeout_cancels(operator):
 @pytest.mark.parametrize(
     ("name", "value"), [("timeout", 0), ("poll_interval", -1), ("timeout", float("inf"))]
 )
-def test_invalid_wait_configuration(name, value):
+def test_invalid_wait_configuration(name, value) -> None:
     with pytest.raises(ValueError, match=name):
         OpenAIAgentSessionOperator(task_id="agent", input="Hi", environment={}, **{name: value})
 
 
 @pytest.mark.parametrize("reserved", ["input", "environment", "agent_id", "stream"])
-def test_reserved_kwargs_rejected_before_creation(operator, reserved):
+def test_reserved_kwargs_rejected_before_creation(operator, reserved) -> None:
     operator.session_kwargs = {reserved: "bad"}
     with pytest.raises(ValueError, match="Reserved"):
         operator.execute({})
@@ -208,7 +208,7 @@ def test_reserved_kwargs_rejected_before_creation(operator, reserved):
 
 
 @pytest.mark.parametrize("agent", [None, "gpt-6-astra", ["gpt-6-astra"]])
-def test_non_dict_agent_rejected_with_value_error(operator, agent):
+def test_non_dict_agent_rejected_with_value_error(operator, agent) -> None:
     operator.agent_id = None
     operator.session_kwargs = {"agent": agent}
     with pytest.raises(ValueError, match="agent"):
@@ -227,7 +227,7 @@ def test_non_dict_agent_rejected_with_value_error(operator, agent):
         ),
     ],
 )
-def test_failed_turn_message_formats_error(hook, status, error, expected):
+def test_failed_turn_message_formats_error(hook, status, error, expected) -> None:
     hook.conn.beta.agents.sessions.retrieve.return_value = AgentSession.model_construct(
         status="idle", required_actions=[], error=None
     )
@@ -294,7 +294,7 @@ def test_real_sdk_request_and_response_contract():
     assert dict(requests[2].url.params) == {"order": "asc", "limit": "1"}
 
 
-def test_usage_is_recorded_with_attempt(operator):
+def test_usage_is_recorded_with_attempt(operator) -> None:
     operator.do_xcom_push = True
     push = MagicMock(spec=lambda **kwargs: None)
     context = {"ti": SimpleNamespace(xcom_push=push, try_number=2)}
@@ -305,7 +305,7 @@ def test_usage_is_recorded_with_attempt(operator):
     assert event["usage"] == {"total_tokens": 5}
 
 
-def test_usage_failure_does_not_mask_agent_failure(operator):
+def test_usage_failure_does_not_mask_agent_failure(operator) -> None:
     operator.do_xcom_push = True
     push = MagicMock(spec=lambda **kwargs: None, side_effect=RuntimeError("XCom unavailable"))
     context = {"ti": SimpleNamespace(xcom_push=push, try_number=1)}
@@ -323,7 +323,7 @@ def test_usage_failure_does_not_mask_agent_failure(operator):
     operator.hook.cancel_agent_session.assert_called_once_with("session")
 
 
-def test_sync_failed_turn_cancels_once(operator):
+def test_sync_failed_turn_cancels_once(operator) -> None:
     operator.hook.poll_agent_session.return_value = {
         "status": "error",
         "session_id": "session",

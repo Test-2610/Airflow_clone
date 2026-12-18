@@ -55,7 +55,7 @@ class _AsyncSandbox:
         self.returncode = returncode
 
 
-def test_serialize_round_trips():
+def test_serialize_round_trips() -> None:
     trigger = ModalSandboxTrigger(sandbox_id="sb-1", modal_conn_id="modal_gpu")
 
     classpath, kwargs = trigger.serialize()
@@ -67,7 +67,7 @@ def test_serialize_round_trips():
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("returncode", [0, 1, 124])
-async def test_run_logs_output_and_fires_once_with_the_exit_code(returncode):
+async def test_run_logs_output_and_fires_once_with_the_exit_code(returncode) -> None:
     sandbox = _AsyncSandbox(stderr_lines=["epoch 1\n", "epoch 2\n"], returncode=returncode)
     trigger = ModalSandboxTrigger(sandbox_id="sb-1", modal_conn_id="modal_gpu")
 
@@ -88,7 +88,7 @@ async def test_run_logs_output_and_fires_once_with_the_exit_code(returncode):
 
 
 @pytest.mark.asyncio
-async def test_on_kill_terminates_the_sandbox():
+async def test_on_kill_terminates_the_sandbox() -> None:
     sandbox = _AsyncSandbox(stderr_lines=[], returncode=None)
     trigger = ModalSandboxTrigger(sandbox_id="sb-1")
 
@@ -99,7 +99,7 @@ async def test_on_kill_terminates_the_sandbox():
 
 
 @pytest.mark.asyncio
-async def test_on_kill_swallows_errors_so_the_triggerer_keeps_going():
+async def test_on_kill_swallows_errors_so_the_triggerer_keeps_going() -> None:
     trigger = ModalSandboxTrigger(sandbox_id="sb-gone")
 
     with mock.patch.object(
@@ -109,7 +109,7 @@ async def test_on_kill_swallows_errors_so_the_triggerer_keeps_going():
 
 
 @pytest.mark.asyncio
-async def test_timeout_fires_an_event_with_exit_code_124():
+async def test_timeout_fires_an_event_with_exit_code_124() -> None:
     # Modal's wait raises SandboxTimeoutError for a timed-out sandbox even with
     # raise_on_termination=False, after recording exit code 124 on the handle.
     sandbox = _AsyncSandbox(stderr_lines=["epoch 1\n"], returncode=124)
@@ -129,7 +129,7 @@ async def _stream_ending_with(error: BaseException):
 
 
 @pytest.mark.asyncio
-async def test_losing_the_output_stream_keeps_waiting_for_the_sandbox():
+async def test_losing_the_output_stream_keeps_waiting_for_the_sandbox() -> None:
     sandbox = _AsyncSandbox(stderr_lines=[], returncode=0)
     sandbox.stderr = _stream_ending_with(modal.exception.ConnectionError("stream reset"))
     trigger = ModalSandboxTrigger(sandbox_id="sb-1")
@@ -142,7 +142,7 @@ async def test_losing_the_output_stream_keeps_waiting_for_the_sandbox():
 
 
 @pytest.mark.asyncio
-async def test_losing_track_of_the_sandbox_terminates_it_and_fails():
+async def test_losing_track_of_the_sandbox_terminates_it_and_fails() -> None:
     sandbox = _AsyncSandbox(stderr_lines=[], returncode=None)
     sandbox.wait = _AioMethod(raises=modal.exception.ConnectionError("connection lost"))
     trigger = ModalSandboxTrigger(sandbox_id="sb-1")
@@ -157,7 +157,7 @@ async def test_losing_track_of_the_sandbox_terminates_it_and_fails():
 
 
 @pytest.mark.asyncio
-async def test_cancellation_leaves_the_sandbox_to_the_next_triggerer():
+async def test_cancellation_leaves_the_sandbox_to_the_next_triggerer() -> None:
     sandbox = _AsyncSandbox(stderr_lines=[], returncode=None)
     sandbox.stderr = _stream_ending_with(asyncio.CancelledError())
     trigger = ModalSandboxTrigger(sandbox_id="sb-1")

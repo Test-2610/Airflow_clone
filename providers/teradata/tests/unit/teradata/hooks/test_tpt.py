@@ -27,14 +27,14 @@ from airflow.providers.teradata.hooks.tpt import TptHook
 class TestTptHook:
     @patch("airflow.providers.teradata.hooks.tpt.SSHHook")
     @patch("airflow.models.Connection")
-    def test_init_with_ssh(self, mock_conn, mock_ssh_hook):
+    def test_init_with_ssh(self, mock_conn, mock_ssh_hook) -> None:
         hook = TptHook(ssh_conn_id="ssh_default")
         assert hook.ssh_conn_id == "ssh_default"
         assert hook.ssh_hook is not None
 
     @patch("airflow.providers.teradata.hooks.tpt.SSHHook")
     @patch("airflow.models.Connection")
-    def test_init_without_ssh(self, mock_conn, mock_ssh_hook):
+    def test_init_without_ssh(self, mock_conn, mock_ssh_hook) -> None:
         hook = TptHook()
         assert hook.ssh_conn_id is None
         assert hook.ssh_hook is None
@@ -43,7 +43,7 @@ class TestTptHook:
     @patch("airflow.models.Connection")
     @patch("airflow.providers.teradata.hooks.tpt.TptHook._execute_tbuild_via_ssh")
     @patch("airflow.providers.teradata.hooks.tpt.TptHook._execute_tbuild_locally")
-    def test_execute_ddl_dispatch(self, mock_local, mock_ssh, mock_conn, mock_ssh_hook):
+    def test_execute_ddl_dispatch(self, mock_local, mock_ssh, mock_conn, mock_ssh_hook) -> None:
         # Local execution
         hook = TptHook()
         mock_local.return_value = 0
@@ -57,12 +57,12 @@ class TestTptHook:
         assert hook.execute_ddl("SOME DDL", "/tmp") == 0
         mock_ssh.assert_called_once()
 
-    def test_execute_ddl_empty_script(self):
+    def test_execute_ddl_empty_script(self) -> None:
         hook = TptHook()
         with pytest.raises(ValueError, match="TPT script must not be empty"):
             hook.execute_ddl("", "/tmp")
 
-    def test_execute_ddl_empty_script_content(self):
+    def test_execute_ddl_empty_script_content(self) -> None:
         hook = TptHook()
         with pytest.raises(ValueError, match="TPT script content must not be empty after processing"):
             hook.execute_ddl("   ", "/tmp")  # Only whitespace
@@ -110,7 +110,7 @@ class TestTptHook:
     @patch("airflow.providers.teradata.hooks.tpt.SSHHook")
     @patch("airflow.providers.teradata.hooks.tpt.TptHook._execute_tdload_via_ssh")
     @patch("airflow.providers.teradata.hooks.tpt.TptHook._execute_tdload_locally")
-    def test_execute_tdload_dispatch(self, mock_local, mock_ssh, mock_ssh_hook):
+    def test_execute_tdload_dispatch(self, mock_local, mock_ssh, mock_ssh_hook) -> None:
         # Local execution
         hook = TptHook()
         mock_local.return_value = 0
@@ -231,7 +231,7 @@ class TestTptHook:
         mock_secure_delete.assert_called()
 
     @patch("airflow.providers.teradata.hooks.tpt.SSHHook")
-    def test_execute_tbuild_via_ssh_no_ssh_hook(self, mock_ssh_hook):
+    def test_execute_tbuild_via_ssh_no_ssh_hook(self, mock_ssh_hook) -> None:
         """Test tbuild via SSH when SSH hook is not initialized"""
         hook = TptHook(ssh_conn_id="ssh_default")
         hook.ssh_hook = None  # Simulate uninitialized SSH hook
@@ -407,7 +407,7 @@ class TestTptHook:
         assert "-u" not in call_args
 
     @patch("airflow.providers.teradata.hooks.tpt.SSHHook")
-    def test_transfer_to_and_execute_tdload_on_remote_no_ssh_hook(self, mock_ssh_hook):
+    def test_transfer_to_and_execute_tdload_on_remote_no_ssh_hook(self, mock_ssh_hook) -> None:
         """Test transfer and execution when SSH hook is not initialized"""
         hook = TptHook(ssh_conn_id="ssh_default")
         hook.ssh_hook = None  # Simulate uninitialized SSH hook
@@ -462,35 +462,35 @@ class TestTptHook:
         # Verify cleanup was called even on utility check failure
         mock_secure_delete.assert_called()
 
-    def test_build_tdload_command_basic(self):
+    def test_build_tdload_command_basic(self) -> None:
         """Test building tdload command with basic parameters"""
         hook = TptHook()
         cmd = hook._build_tdload_command("/tmp/job.txt", None, "test_job")
 
         assert cmd == ["tdload", "-j", "/tmp/job.txt", "test_job"]
 
-    def test_build_tdload_command_with_options(self):
+    def test_build_tdload_command_with_options(self) -> None:
         """Test building tdload command with options"""
         hook = TptHook()
         cmd = hook._build_tdload_command("/tmp/job.txt", "-v -u", "test_job")
 
         assert cmd == ["tdload", "-j", "/tmp/job.txt", "-v", "-u", "test_job"]
 
-    def test_build_tdload_command_with_quoted_options(self):
+    def test_build_tdload_command_with_quoted_options(self) -> None:
         """Test building tdload command with quoted options"""
         hook = TptHook()
         cmd = hook._build_tdload_command("/tmp/job.txt", "-v --option 'value with spaces'", "test_job")
 
         assert cmd == ["tdload", "-j", "/tmp/job.txt", "-v", "--option", "value with spaces", "test_job"]
 
-    def test_build_tdload_command_no_job_name(self):
+    def test_build_tdload_command_no_job_name(self) -> None:
         """Test building tdload command without job name"""
         hook = TptHook()
         cmd = hook._build_tdload_command("/tmp/job.txt", "-v", None)
 
         assert cmd == ["tdload", "-j", "/tmp/job.txt", "-v"]
 
-    def test_build_tdload_command_empty_job_name(self):
+    def test_build_tdload_command_empty_job_name(self) -> None:
         """Test building tdload command with empty job name"""
         hook = TptHook()
         cmd = hook._build_tdload_command("/tmp/job.txt", "-v", "")
@@ -498,7 +498,7 @@ class TestTptHook:
         assert cmd == ["tdload", "-j", "/tmp/job.txt", "-v"]
 
     @patch("shlex.split", side_effect=ValueError("Invalid quote"))
-    def test_build_tdload_command_invalid_options(self, mock_shlex_split):
+    def test_build_tdload_command_invalid_options(self, mock_shlex_split) -> None:
         """Test building tdload command with invalid quoted options"""
         hook = TptHook()
         cmd = hook._build_tdload_command("/tmp/job.txt", "-v --option 'unclosed quote", "test_job")
@@ -506,7 +506,7 @@ class TestTptHook:
         # Should fallback to simple split
         assert cmd == ["tdload", "-j", "/tmp/job.txt", "-v", "--option", "'unclosed", "quote", "test_job"]
 
-    def test_on_kill(self):
+    def test_on_kill(self) -> None:
         """Test on_kill method"""
         hook = TptHook()
         # Should not raise any exception

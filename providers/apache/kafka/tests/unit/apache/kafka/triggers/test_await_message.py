@@ -94,7 +94,7 @@ class TestTrigger:
             )
         )
 
-    def test_trigger_initializes_base_state(self):
+    def test_trigger_initializes_base_state(self) -> None:
         trigger = AwaitMessageTrigger(
             kafka_config_id="kafka_d",
             apply_function="test.noop",
@@ -109,7 +109,7 @@ class TestTrigger:
             assert not hasattr(trigger, "_task_instance")
             assert trigger.task_instance is None
 
-    def test_trigger_serialization(self):
+    def test_trigger_serialization(self) -> None:
         trigger = AwaitMessageTrigger(
             kafka_config_id="kafka_d",
             apply_function="test.noop",
@@ -145,7 +145,7 @@ class TestTrigger:
         ],
     )
     @pytest.mark.asyncio
-    async def test_trigger_run_good(self, mocker, apply_function, expected):
+    async def test_trigger_run_good(self, mocker, apply_function, expected) -> None:
         mocker.patch.object(KafkaConsumerHook, "get_consumer", return_value=MockedConsumer)
 
         trigger = AwaitMessageTrigger(
@@ -160,7 +160,7 @@ class TestTrigger:
         assert event.payload == expected
 
     @pytest.mark.asyncio
-    async def test_trigger_run_bad(self, mocker):
+    async def test_trigger_run_bad(self, mocker) -> None:
         mocker.patch.object(KafkaConsumerHook, "get_consumer", return_value=MockedConsumer)
 
         trigger = AwaitMessageTrigger(
@@ -177,7 +177,7 @@ class TestTrigger:
         asyncio.get_event_loop().stop()
 
     @pytest.mark.asyncio
-    async def test_trigger_run_skips_tombstone_and_yields_next_message(self, mocker):
+    async def test_trigger_run_skips_tombstone_and_yields_next_message(self, mocker) -> None:
         """
         A tombstone (null-value) message must not crash the trigger when no apply_function is set.
 
@@ -211,7 +211,7 @@ class TestTrigger:
         ]
 
     @pytest.mark.asyncio
-    async def test_trigger_run_without_apply_function_yields_message_value(self, mocker):
+    async def test_trigger_run_without_apply_function_yields_message_value(self, mocker) -> None:
         """A regular message with no apply_function yields the decoded message value."""
         consumer = MockedConsumer()
         mocker.patch.object(consumer, "poll", return_value=MockedMessage())
@@ -230,7 +230,7 @@ class TestTrigger:
         assert event.payload == "test_message"
 
     @pytest.mark.asyncio
-    async def test_cleanup_closes_consumer(self, mocker):
+    async def test_cleanup_closes_consumer(self, mocker) -> None:
         consumer = MockedConsumer()
         close_mock = mocker.patch.object(consumer, "close")
 
@@ -252,7 +252,7 @@ class TestTrigger:
         assert close_mock.mock_calls == [call()]
 
     @pytest.mark.asyncio
-    async def test_cleanup_does_not_raise_without_consumer(self):
+    async def test_cleanup_does_not_raise_without_consumer(self) -> None:
         trigger = AwaitMessageTrigger(
             kafka_config_id="kafka_d",
             apply_function="unit.apache.kafka.triggers.test_await_message.apply_function_true",
@@ -267,7 +267,7 @@ class TestTrigger:
 @mark_common_msg_queue_test
 class TestMessageQueueTrigger:
     @pytest.mark.usefixtures("collect_queue_param_deprecation_warning")
-    def test_provider_integrations_with_queue_param(self, cleanup_providers_manager):
+    def test_provider_integrations_with_queue_param(self, cleanup_providers_manager) -> None:
         queue = "kafka://localhost:9092/topic1"
 
         from airflow.providers.common.messaging.triggers.msg_queue import MessageQueueTrigger
@@ -275,7 +275,7 @@ class TestMessageQueueTrigger:
         trigger = MessageQueueTrigger(queue=queue, apply_function="mock_kafka_trigger_apply_function")
         assert isinstance(trigger.trigger, AwaitMessageTrigger)
 
-    def test_provider_integrations_with_scheme_param(self, cleanup_providers_manager):
+    def test_provider_integrations_with_scheme_param(self, cleanup_providers_manager) -> None:
         from airflow.providers.common.messaging.triggers.msg_queue import MessageQueueTrigger
 
         trigger = MessageQueueTrigger(

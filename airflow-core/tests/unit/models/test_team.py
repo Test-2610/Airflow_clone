@@ -40,15 +40,15 @@ class TestTeam:
     """Unit tests for Team model class methods."""
 
     @pytest.mark.db_test
-    def test_get_name_if_exists_returns_name(self, testing_team):
+    def test_get_name_if_exists_returns_name(self, testing_team) -> None:
         assert Team.get_name_if_exists("testing") == "testing"
 
     @pytest.mark.db_test
-    def test_get_name_if_exists_returns_none(self):
+    def test_get_name_if_exists_returns_none(self) -> None:
         assert Team.get_name_if_exists("nonexistent") is None
 
     @pytest.mark.db_test
-    def test_get_all_team_names_with_teams(self, testing_team):
+    def test_get_all_team_names_with_teams(self, testing_team) -> None:
         result = Team.get_all_team_names()
 
         assert result == {"testing"}
@@ -104,7 +104,7 @@ class TestTeamName:
         return session.scalar(select(DagModel).where(DagModel.dag_id == DAG_ID).options(*options))
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_team_name_uses_eager_loaded_relationships(self, team_owned_run, session):
+    def test_team_name_uses_eager_loaded_relationships(self, team_owned_run, session) -> None:
         dag_run = self.get_run(session, eager_load=True)
 
         with assert_queries_count(0, session=session):
@@ -112,7 +112,7 @@ class TestTeamName:
 
     @conf_vars({("core", "multi_team"): "True"})
     @pytest.mark.parametrize("entity", ["dag", "dag_run"])
-    def test_team_name_falls_back_when_not_eager_loaded(self, team_owned_run, session, entity):
+    def test_team_name_falls_back_when_not_eager_loaded(self, team_owned_run, session, entity) -> None:
         """Paths that cannot eager load resolve via the cached resolver, not ``lazy="raise"``."""
         if entity == "dag":
             assert self.get_dag_model(session, eager_load=False).team_name == TEAM_NAME
@@ -120,7 +120,7 @@ class TestTeamName:
             assert self.get_run(session, eager_load=False).team_name == TEAM_NAME
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_team_name_fallback_keeps_caller_objects_attached(self, team_owned_run, session):
+    def test_team_name_fallback_keeps_caller_objects_attached(self, team_owned_run, session) -> None:
         """The fallback must not close the caller's scoped session out from under it."""
         dag_model = self.get_dag_model(session, eager_load=False)
 
@@ -130,7 +130,7 @@ class TestTeamName:
         assert dag_model.dag_versions is not None
 
     @conf_vars({("core", "multi_team"): "False"})
-    def test_team_name_is_none_without_multi_team(self, team_owned_run, session):
+    def test_team_name_is_none_without_multi_team(self, team_owned_run, session) -> None:
         """Single-team deployments answer ``None`` without loading anything."""
         dag_run = self.get_run(session, eager_load=False)
 
@@ -138,13 +138,13 @@ class TestTeamName:
             assert dag_run.team_name is None
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_team_name_on_task_instance(self, team_owned_run, session):
+    def test_team_name_on_task_instance(self, team_owned_run, session) -> None:
         task_instance = session.scalar(select(TaskInstance).where(TaskInstance.dag_id == DAG_ID))
 
         assert task_instance.team_name == TEAM_NAME
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_team_name_is_none_for_bundle_without_team(self, dag_maker, session):
+    def test_team_name_is_none_for_bundle_without_team(self, dag_maker, session) -> None:
         with dag_maker("unteamed_dag", session=session):
             from airflow.providers.standard.operators.empty import EmptyOperator
 
@@ -160,7 +160,7 @@ class TestTeamName:
         assert dag_run.team_name is None
         clear_team_name_cache()
 
-    def test_eager_load_teams_is_a_no_op_without_multi_team(self):
+    def test_eager_load_teams_is_a_no_op_without_multi_team(self) -> None:
         with conf_vars({("core", "multi_team"): "False"}):
             assert eager_load_teams() == ()
             assert eager_load_teams(DagRun.dag_model) == ()

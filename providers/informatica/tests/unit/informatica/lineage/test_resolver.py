@@ -35,15 +35,15 @@ class _FakeTask:
 
 
 class TestGetResolver:
-    def test_returns_sql_resolver_when_sql_present(self):
+    def test_returns_sql_resolver_when_sql_present(self) -> None:
         task = _FakeTask(sql="SELECT 1")
         assert get_resolver(task) is not None
 
-    def test_returns_none_when_no_sql(self):
+    def test_returns_none_when_no_sql(self) -> None:
         task = _FakeTask()
         assert get_resolver(task) is None
 
-    def test_returns_none_when_sql_is_empty_string(self):
+    def test_returns_none_when_sql_is_empty_string(self) -> None:
         task = _FakeTask(sql="")
         assert get_resolver(task) is None
 
@@ -61,28 +61,28 @@ class TestDialectInference:
             ("unknown_connection", None),
         ],
     )
-    def test_dialect_from_conn_id_str(self, conn_id, expected):
+    def test_dialect_from_conn_id_str(self, conn_id, expected) -> None:
         assert _dialect_from_conn_id_str(conn_id) == expected
 
-    def test_infer_uses_conn_id_field_first(self):
+    def test_infer_uses_conn_id_field_first(self) -> None:
         task = _FakeTask(conn_id_field="snowflake_conn_id", snowflake_conn_id="my_snowflake")
         assert _infer_dialect(task) == "snowflake"
 
-    def test_infer_falls_back_to_conn_id(self):
+    def test_infer_falls_back_to_conn_id(self) -> None:
         task = _FakeTask(conn_id="postgres_default")
         assert _infer_dialect(task) == "postgres"
 
-    def test_infer_falls_back_to_source_conn_id(self):
+    def test_infer_falls_back_to_source_conn_id(self) -> None:
         task = _FakeTask(source_conn_id="mysql_source")
         assert _infer_dialect(task) == "mysql"
 
-    def test_infer_returns_none_when_no_conn_id(self):
+    def test_infer_returns_none_when_no_conn_id(self) -> None:
         task = _FakeTask(sql="SELECT 1")
         assert _infer_dialect(task) is None
 
 
 class TestSQLLineageResolver:
-    def test_simple_select_produces_inlets_only(self):
+    def test_simple_select_produces_inlets_only(self) -> None:
         task = _FakeTask(sql="SELECT * FROM orders", conn_id="postgres_default")
         resolver = SQLLineageResolver()
         result = resolver.resolve(task)
@@ -93,7 +93,7 @@ class TestSQLLineageResolver:
         assert inlets[0].schema is None
         assert outlets == []
 
-    def test_insert_into_select_produces_inlets_and_outlets(self):
+    def test_insert_into_select_produces_inlets_and_outlets(self) -> None:
         task = _FakeTask(
             sql="INSERT INTO summary SELECT region, amount FROM sales",
             conn_id="postgres_default",
@@ -105,7 +105,7 @@ class TestSQLLineageResolver:
         assert any(t.table == "sales" for t in inlets)
         assert any(t.table == "summary" for t in outlets)
 
-    def test_destination_table_attr_supplements_missing_targets(self):
+    def test_destination_table_attr_supplements_missing_targets(self) -> None:
         task = _FakeTask(
             sql="SELECT * FROM source_table",
             conn_id="mysql_default",
@@ -117,17 +117,17 @@ class TestSQLLineageResolver:
         _, outlets = result
         assert any(t.table == "dest_table" for t in outlets)
 
-    def test_no_sql_returns_none(self):
+    def test_no_sql_returns_none(self) -> None:
         task = _FakeTask()
         resolver = SQLLineageResolver()
         assert resolver.resolve(task) is None
 
-    def test_jinja_sql_returns_none(self):
+    def test_jinja_sql_returns_none(self) -> None:
         task = _FakeTask(sql="SELECT * FROM {{ params.table }}", conn_id="postgres_default")
         resolver = SQLLineageResolver()
         assert resolver.resolve(task) is None
 
-    def test_schema_qualified_table_in_uri(self):
+    def test_schema_qualified_table_in_uri(self) -> None:
         task = _FakeTask(sql="SELECT * FROM public.users", conn_id="postgres_default")
         resolver = SQLLineageResolver()
         result = resolver.resolve(task)
@@ -136,7 +136,7 @@ class TestSQLLineageResolver:
         ref = next(t for t in inlets if t.table == "users")
         assert ref.schema == "public"
 
-    def test_database_applied_as_default(self):
+    def test_database_applied_as_default(self) -> None:
         task = _FakeTask(
             sql="SELECT * FROM orders",
             conn_id="postgres_default",
@@ -149,7 +149,7 @@ class TestSQLLineageResolver:
         ref = next(t for t in inlets if t.table == "orders")
         assert ref.database == "mydb"
 
-    def test_no_tables_in_sql_returns_none(self):
+    def test_no_tables_in_sql_returns_none(self) -> None:
         task = _FakeTask(sql="SELECT 1 + 1", conn_id="postgres_default")
         resolver = SQLLineageResolver()
         assert resolver.resolve(task) is None

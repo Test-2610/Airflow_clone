@@ -53,26 +53,26 @@ def _make_job(*, queued_dttm: datetime | None = None, edge_worker: str | None = 
 
 
 class TestWorker:
-    def test_defaults(self):
+    def test_defaults(self) -> None:
         worker = _make_worker()
 
         assert worker.first_online is None
         assert worker.last_heartbeat is None
 
-    def test_worker_name_is_required(self):
+    def test_worker_name_is_required(self) -> None:
         with pytest.raises(ValidationError):
             Worker(state=EdgeWorkerState.IDLE, sysinfo={})  # type: ignore[call-arg]
 
 
 class TestJob:
-    def test_defaults(self):
+    def test_defaults(self) -> None:
         job = _make_job()
 
         assert job.queued_dttm is None
         assert job.edge_worker is None
         assert job.last_update is None
 
-    def test_execution_fields_round_trip(self):
+    def test_execution_fields_round_trip(self) -> None:
         queued = datetime(2026, 1, 1, 12, 0, 0, tzinfo=UTC)
 
         job = _make_job(queued_dttm=queued, edge_worker="worker-1")
@@ -83,21 +83,21 @@ class TestJob:
         assert job.edge_worker == "worker-1"
 
 
-def test_worker_collection_response_holds_workers():
+def test_worker_collection_response_holds_workers() -> None:
     response = WorkerCollectionResponse(workers=[_make_worker()], total_entries=1)
 
     assert response.workers[0].worker_name == "worker-1"
     assert response.total_entries == 1
 
 
-def test_job_collection_response_holds_jobs():
+def test_job_collection_response_holds_jobs() -> None:
     response = JobCollectionResponse(jobs=[_make_job()], total_entries=1)
 
     assert response.jobs[0].dag_id == "test_dag"
     assert response.total_entries == 1
 
 
-def test_maintenance_request_requires_comment():
+def test_maintenance_request_requires_comment() -> None:
     assert MaintenanceRequest(maintenance_comment="planned upgrade").maintenance_comment == (
         "planned upgrade"
     )
@@ -105,17 +105,17 @@ def test_maintenance_request_requires_comment():
         MaintenanceRequest()  # type: ignore[call-arg]
 
 
-def test_queue_update_request_requires_queue_name():
+def test_queue_update_request_requires_queue_name() -> None:
     assert QueueUpdateRequest(queue_name="gpu").queue_name == "gpu"
     with pytest.raises(ValidationError):
         QueueUpdateRequest()  # type: ignore[call-arg]
 
 
 class TestConcurrencyRequest:
-    def test_positive_concurrency_is_accepted(self):
+    def test_positive_concurrency_is_accepted(self) -> None:
         assert ConcurrencyRequest(concurrency=4).concurrency == 4
 
     @pytest.mark.parametrize("concurrency", [0, -5])
-    def test_non_positive_concurrency_is_rejected(self, concurrency):
+    def test_non_positive_concurrency_is_rejected(self, concurrency) -> None:
         with pytest.raises(ValidationError):
             ConcurrencyRequest(concurrency=concurrency)

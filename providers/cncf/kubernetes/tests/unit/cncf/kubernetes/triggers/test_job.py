@@ -62,7 +62,7 @@ def trigger():
 
 
 class TestKubernetesJobTrigger:
-    def test_serialize(self, trigger):
+    def test_serialize(self, trigger) -> None:
         classpath, kwargs_dict = trigger.serialize()
 
         assert classpath == TRIGGER_CLASS
@@ -86,7 +86,7 @@ class TestKubernetesJobTrigger:
     @pytest.mark.asyncio
     @pytest.mark.parametrize("poll_interval", [0.5, 60])
     @mock.patch(f"{TRIGGER_CLASS}.hook")
-    async def test_run_success(self, mock_hook, trigger, poll_interval):
+    async def test_run_success(self, mock_hook, trigger, poll_interval) -> None:
         trigger.poll_interval = poll_interval
         mock_job = mock.MagicMock()
         mock_job.metadata.name = JOB_NAME
@@ -127,7 +127,7 @@ class TestKubernetesJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_CLASS}.hook")
-    async def test_run_success_emits_pod_info_when_get_logs_false(self, mock_hook):
+    async def test_run_success_emits_pod_info_when_get_logs_false(self, mock_hook) -> None:
         """pod_names/pod_namespace must be in the event even with get_logs=False.
 
         The operator's execute_complete needs them to clean up monitoring pods.
@@ -158,7 +158,7 @@ class TestKubernetesJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_CLASS}.hook")
-    async def test_run_fail(self, mock_hook, trigger):
+    async def test_run_fail(self, mock_hook, trigger) -> None:
         mock_job = mock.MagicMock()
         mock_job.metadata.name = JOB_NAME
         mock_job.metadata.namespace = NAMESPACE
@@ -197,7 +197,7 @@ class TestKubernetesJobTrigger:
         )
 
     @mock.patch(TRIGGER_PATH.format("AsyncKubernetesHook"))
-    def test_hook(self, mock_hook, trigger):
+    def test_hook(self, mock_hook, trigger) -> None:
         hook_expected = mock_hook.return_value
 
         hook_actual = trigger.hook
@@ -212,7 +212,7 @@ class TestKubernetesJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{HOOK_PATH}.close", autospec=True)
-    async def test_cleanup_closes_hook(self, mock_close, trigger):
+    async def test_cleanup_closes_hook(self, mock_close, trigger) -> None:
         await trigger.cleanup()
 
         mock_close.assert_awaited_once_with(trigger.hook)

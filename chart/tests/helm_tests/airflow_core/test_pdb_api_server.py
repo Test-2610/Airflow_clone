@@ -23,13 +23,13 @@ from chart_utils.helm_template_generator import render_chart
 class TestApiServerPdb:
     """Tests API Server PDB."""
 
-    def test_should_pass_validation_with_just_pdb_enabled(self):
+    def test_should_pass_validation_with_just_pdb_enabled(self) -> None:
         render_chart(
             values={"apiServer": {"podDisruptionBudget": {"enabled": True}}},
             show_only=["templates/api-server/api-server-poddisruptionbudget.yaml"],
         )
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -43,7 +43,7 @@ class TestApiServerPdb:
         assert "test_label" in jmespath.search("metadata.labels", docs[0])
         assert jmespath.search("metadata.labels", docs[0])["test_label"] == "test_label_value"
 
-    def test_should_pass_validation_with_pdb_enabled_and_min_available_param(self):
+    def test_should_pass_validation_with_pdb_enabled_and_min_available_param(self) -> None:
         render_chart(
             values={
                 "apiServer": {

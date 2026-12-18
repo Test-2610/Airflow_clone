@@ -145,7 +145,7 @@ class TestRenderedTaskInstanceFields:
             ),
         ],
     )
-    def test_get_templated_fields(self, templated_field, expected_rendered_field, dag_maker):
+    def test_get_templated_fields(self, templated_field, expected_rendered_field, dag_maker) -> None:
         """
         Test that template_fields are rendered correctly, stored in the Database,
         and are correctly fetched using RTIF.get_templated_fields
@@ -309,7 +309,7 @@ class TestRenderedTaskInstanceFields:
         # Both map indexes of every surviving run are kept.
         assert Counter(run_ids) == dict.fromkeys(surviving_runs, 2)
 
-    def test_delete_old_records_sparse_task(self, dag_maker, session):
+    def test_delete_old_records_sparse_task(self, dag_maker, session) -> None:
         """
         Test deletion behavior for sparse tasks (tasks that don't run every dag run).
 
@@ -344,7 +344,7 @@ class TestRenderedTaskInstanceFields:
         ).all()
         assert set(run_ids) == {"run_6", "run_9"}
 
-    def test_write(self, dag_maker):
+    def test_write(self, dag_maker) -> None:
         """
         Test records can be written and overwritten
         """
@@ -385,7 +385,7 @@ class TestRenderedTaskInstanceFields:
             {"bash_command": "echo test_val_updated", "env": None, "cwd": None},
         )
 
-    def test_write_upsert_existing_record(self, dag_maker, session):
+    def test_write_upsert_existing_record(self, dag_maker, session) -> None:
         """
         Verify that write() updates an existing row instead of failing on its primary key.
 
@@ -429,7 +429,7 @@ class TestRenderedTaskInstanceFields:
         assert result.rendered_fields == {"bash_command": "echo updated"}
 
     @mock.patch.dict(os.environ, {"AIRFLOW_VAR_API_KEY": "secret"})
-    def test_redact(self, dag_maker):
+    def test_redact(self, dag_maker) -> None:
         with mock.patch("airflow._shared.secrets_masker.redact", autospec=True) as redact:
             with dag_maker("test_ritf_redact", serialized=True):
                 task = BashOperator(

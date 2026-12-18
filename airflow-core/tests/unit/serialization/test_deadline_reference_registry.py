@@ -58,18 +58,18 @@ def fake_plugin_registry(monkeypatch):
     return registered
 
 
-def test_find_registered_returns_class(fake_plugin_registry):
+def test_find_registered_returns_class(fake_plugin_registry) -> None:
     assert find_registered_custom_deadline_reference(_IMPORTABLE) is _RegisteredCustomReference
 
 
-def test_find_registered_raises_for_unknown(fake_plugin_registry):
+def test_find_registered_raises_for_unknown(fake_plugin_registry) -> None:
     with pytest.raises(DeadlineReferenceNotRegistered) as exc_info:
         find_registered_custom_deadline_reference("not.registered.SomeReference")
     assert exc_info.value.type_string == "not.registered.SomeReference"
     assert "not.registered.SomeReference" in str(exc_info.value)
 
 
-def test_find_registered_raises_when_registry_empty(monkeypatch):
+def test_find_registered_raises_when_registry_empty(monkeypatch) -> None:
     monkeypatch.setattr(
         plugins_manager,
         "get_deadline_references_plugins",
@@ -79,7 +79,7 @@ def test_find_registered_raises_when_registry_empty(monkeypatch):
         find_registered_custom_deadline_reference("anything.at.all.MyReference")
 
 
-def test_serialized_custom_reference_uses_registry(fake_plugin_registry):
+def test_serialized_custom_reference_uses_registry(fake_plugin_registry) -> None:
     result = SerializedReferenceModels.SerializedCustomReference.deserialize_reference(
         {"__class_path": _IMPORTABLE}
     )
@@ -88,7 +88,7 @@ def test_serialized_custom_reference_uses_registry(fake_plugin_registry):
     assert isinstance(result.inner_ref, _RegisteredCustomReference)
 
 
-def test_serialized_custom_reference_rejects_unregistered(monkeypatch):
+def test_serialized_custom_reference_rejects_unregistered(monkeypatch) -> None:
     monkeypatch.setattr(
         plugins_manager,
         "get_deadline_references_plugins",
@@ -107,7 +107,7 @@ def test_serialized_custom_reference_rejects_unregistered(monkeypatch):
         pytest.param({"reference_type": "X", "__class_path": ""}, id="empty_class_path"),
     ],
 )
-def test_serialized_custom_reference_missing_class_path_raises_clear_error(reference_data):
+def test_serialized_custom_reference_missing_class_path_raises_clear_error(reference_data) -> None:
     """A reference routed to SerializedCustomReference but lacking a usable ``__class_path``
     (corrupt / hand-edited row, blob from a newer version, or a custom ref whose plugin is gone)
     must raise a clear ValueError — NOT a bare ``KeyError: '__class_path'``."""
@@ -160,7 +160,7 @@ def colliding_plugin_registry(monkeypatch):
     "custom_cls",
     [FixedDatetimeDeadline],
 )
-def test_custom_reference_name_collision_routes_to_custom(colliding_plugin_registry, custom_cls):
+def test_custom_reference_name_collision_routes_to_custom(colliding_plugin_registry, custom_cls) -> None:
     """
     A custom reference whose class name collides with a builtin must round-trip as the custom
     class, not silently decode as the builtin (which loses the user's evaluation logic or raises

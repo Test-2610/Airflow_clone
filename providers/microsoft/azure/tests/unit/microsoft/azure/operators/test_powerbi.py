@@ -108,7 +108,7 @@ def previous_refresh(status: str) -> dict[str, str]:
 
 class TestPowerBIDatasetRefreshOperator:
     @mock.patch.object(BaseHook, "get_connection", side_effect=get_airflow_connection)
-    def test_handle_refresh_wait_for_completion(self, connection):
+    def test_handle_refresh_wait_for_completion(self, connection) -> None:
         """Test that handle_refresh defers to execute_complete when wait_for_completion=True."""
         operator = PowerBIDatasetRefreshOperator(
             **CONFIG,
@@ -129,7 +129,7 @@ class TestPowerBIDatasetRefreshOperator:
         assert exc.value.method_name == "execute_complete"
 
     @mock.patch.object(BaseHook, "get_connection", side_effect=get_airflow_connection)
-    def test_handle_refresh_fire_and_forget(self, connection):
+    def test_handle_refresh_fire_and_forget(self, connection) -> None:
         """Test that handle_refresh finishes immediately for fire-and-forget mode."""
         operator = PowerBIDatasetRefreshOperator(
             **CONFIG,
@@ -145,7 +145,7 @@ class TestPowerBIDatasetRefreshOperator:
         assert context["ti"].xcom_push.call_count == 1
 
     @mock.patch.object(BaseHook, "get_connection", side_effect=get_airflow_connection)
-    def test_handle_refresh_failure(self, connection):
+    def test_handle_refresh_failure(self, connection) -> None:
         """Test that handle_refresh raises exception on trigger error."""
         operator = PowerBIDatasetRefreshOperator(
             **CONFIG,
@@ -166,7 +166,7 @@ class TestPowerBIDatasetRefreshOperator:
 
         assert context["ti"].xcom_push.call_count == 0
 
-    def test_powerbi_operator_async_execute_complete_success(self):
+    def test_powerbi_operator_async_execute_complete_success(self) -> None:
         """Assert that execute_complete processes success event correctly"""
         operator = PowerBIDatasetRefreshOperator(**CONFIG)
         context = {"ti": MagicMock()}
@@ -189,7 +189,7 @@ class TestPowerBIDatasetRefreshOperator:
         assert f"{TASK_ID}.powerbi_dataset_refresh_status" in xcom_data
         assert xcom_data[f"{TASK_ID}.powerbi_dataset_refresh_status"] == PowerBIDatasetRefreshStatus.COMPLETED
 
-    def test_powerbi_operator_async_execute_complete_fail(self):
+    def test_powerbi_operator_async_execute_complete_fail(self) -> None:
         """Assert that execute_complete raise exception on error"""
         operator = PowerBIDatasetRefreshOperator(
             **CONFIG,
@@ -208,7 +208,7 @@ class TestPowerBIDatasetRefreshOperator:
         assert context["ti"].xcom_push.call_count == 1
         assert str(exc.value) == "error"
 
-    def test_powerbi_operator_refresh_fail(self):
+    def test_powerbi_operator_refresh_fail(self) -> None:
         """Assert that execute_complete raise exception on refresh fail"""
         operator = PowerBIDatasetRefreshOperator(
             **CONFIG,
@@ -227,7 +227,7 @@ class TestPowerBIDatasetRefreshOperator:
         assert context["ti"].xcom_push.call_count == 2
         assert str(exc.value) == "error message"
 
-    def test_execute_complete_no_event(self):
+    def test_execute_complete_no_event(self) -> None:
         """Test execute_complete when event is None or empty."""
         operator = PowerBIDatasetRefreshOperator(
             **CONFIG,
@@ -240,7 +240,7 @@ class TestPowerBIDatasetRefreshOperator:
         assert context["ti"].xcom_push.call_count == 0
 
     @pytest.mark.db_test
-    def test_powerbi_link(self, dag_maker, create_task_instance_of_operator):
+    def test_powerbi_link(self, dag_maker, create_task_instance_of_operator) -> None:
         """Assert Power BI Extra link matches the expected URL."""
         ti = create_task_instance_of_operator(
             PowerBIDatasetRefreshOperator,
@@ -264,7 +264,7 @@ class TestPowerBIDatasetRefreshOperator:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="The worker starts the refresh only from Airflow 3.3")
     @mock.patch.object(PowerBIHook, "trigger_dataset_refresh", return_value=NEW_REFRESH_REQUEST_ID)
-    def test_execute_starts_refresh_on_worker_and_defers_to_poll(self, mock_trigger_dataset_refresh):
+    def test_execute_starts_refresh_on_worker_and_defers_to_poll(self, mock_trigger_dataset_refresh) -> None:
         operator = PowerBIDatasetRefreshOperator(**CONFIG)
         task_state_store = TaskStateStore()
         context = {"ti": MagicMock(), "task_state_store": task_state_store}
@@ -289,7 +289,7 @@ class TestPowerBIDatasetRefreshOperator:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="The worker starts the refresh only from Airflow 3.3")
     @mock.patch.object(PowerBIHook, "trigger_dataset_refresh", return_value=NEW_REFRESH_REQUEST_ID)
-    def test_execute_fire_and_forget_mode(self, mock_trigger_dataset_refresh):
+    def test_execute_fire_and_forget_mode(self, mock_trigger_dataset_refresh) -> None:
         """Fire-and-forget starts the refresh and returns without deferring."""
         operator = PowerBIDatasetRefreshOperator(**CONFIG, wait_for_completion=False)
         context = {"ti": MagicMock(), "task_state_store": TaskStateStore()}
@@ -326,7 +326,7 @@ class TestPowerBIDatasetRefreshOperator:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="The worker starts the refresh only from Airflow 3.3")
     @mock.patch.object(PowerBIHook, "trigger_dataset_refresh", return_value=None)
-    def test_execute_raises_when_refresh_has_no_id(self, mock_trigger_dataset_refresh):
+    def test_execute_raises_when_refresh_has_no_id(self, mock_trigger_dataset_refresh) -> None:
         operator = PowerBIDatasetRefreshOperator(**CONFIG)
         task_state_store = TaskStateStore()
         context = {"ti": MagicMock(), "task_state_store": task_state_store}
@@ -508,7 +508,7 @@ class TestPowerBIDatasetRefreshOperator:
             REFRESH_ID_KEY: PREVIOUS_REFRESH_REQUEST_ID
         }
 
-    def test_durable_is_named_on_init_rather_than_left_to_kwargs(self):
+    def test_durable_is_named_on_init_rather_than_left_to_kwargs(self) -> None:
         """Below 3.3 the compat ResumableJobMixin.__init__ has no `_apply_defaults` wrapper, so
         `default_args` only reaches `durable` when the operator names it."""
         init = PowerBIDatasetRefreshOperator.__init__
@@ -516,7 +516,7 @@ class TestPowerBIDatasetRefreshOperator:
         assert "durable" in signature.parameters
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="durable is only honoured on Airflow 3.3+")
-    def test_default_args_durable_reaches_operator(self):
+    def test_default_args_durable_reaches_operator(self) -> None:
         with DAG(
             dag_id="test_powerbi_durable_default_args",
             schedule=None,
@@ -529,7 +529,7 @@ class TestPowerBIDatasetRefreshOperator:
     @pytest.mark.skipif(
         AIRFLOW_V_3_3_PLUS, reason="The compat ResumableJobMixin is only used below Airflow 3.3"
     )
-    def test_default_args_durable_reaches_compat_mixin_below_3_3(self):
+    def test_default_args_durable_reaches_compat_mixin_below_3_3(self) -> None:
         with pytest.warns(UserWarning, match="`durable` has no effect on Airflow versions below 3.3"):
             with DAG(
                 dag_id="test_powerbi_durable_default_args_below_3_3",

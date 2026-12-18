@@ -31,7 +31,7 @@ class TestGlueDataBrewHook:
     runId = "test12345"
 
     @mock.patch.object(GlueDataBrewHook, "get_job_state")
-    def test_get_job_state(self, get_job_state_mock: MagicMock):
+    def test_get_job_state(self, get_job_state_mock: MagicMock) -> None:
         get_job_state_mock.return_value = "SUCCEEDED"
         hook = GlueDataBrewHook()
         result = hook.get_job_state(self.job_name, self.runId)

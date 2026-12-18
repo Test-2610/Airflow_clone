@@ -97,7 +97,7 @@ def _start_and_end(executor: KubernetesExecutor) -> None:
 class TestAwsEksExecutor:
     @pytest.mark.parametrize(("team_name", "env_prefix"), TEAMS)
     @conf_vars({("aws_eks_executor", "cluster_name"): None})
-    def test_missing_cluster_name_raises(self, monkeypatch, team_name, env_prefix):
+    def test_missing_cluster_name_raises(self, monkeypatch, team_name, env_prefix) -> None:
         if team_name:
             # Team config doesn't fall back to the global section.
             monkeypatch.setenv("AIRFLOW__AWS_EKS_EXECUTOR__CLUSTER_NAME", "global-cluster")
@@ -218,7 +218,7 @@ class TestAwsEksExecutor:
 
     @pytest.mark.parametrize("check_health", [True, False])
     @mock.patch.object(KubernetesExecutor, "start", autospec=True)
-    def test_start_checks_cluster_access_unless_disabled(self, mock_start, check_health):
+    def test_start_checks_cluster_access_unless_disabled(self, mock_start, check_health) -> None:
         executor = AwsEksExecutor()
         executor.kube_client = mock.MagicMock(spec=CoreV1Api)
 
@@ -231,7 +231,7 @@ class TestAwsEksExecutor:
         )
 
     @mock.patch.object(KubernetesExecutor, "start", autospec=True)
-    def test_start_fails_when_cluster_rejects_the_executor(self, mock_start):
+    def test_start_fails_when_cluster_rejects_the_executor(self, mock_start) -> None:
         executor = AwsEksExecutor()
         executor.kube_client = mock.MagicMock(spec=CoreV1Api)
         executor.kube_client.list_namespaced_pod.side_effect = ApiException(status=401, reason="Unauthorized")
@@ -241,7 +241,7 @@ class TestAwsEksExecutor:
 
 
 class TestCncfKubernetesRequirement:
-    def test_import_fails_without_cncf_kubernetes(self, monkeypatch):
+    def test_import_fails_without_cncf_kubernetes(self, monkeypatch) -> None:
         monkeypatch.delitem(sys.modules, EKS_EXECUTOR_MODULE)
         monkeypatch.setitem(
             sys.modules, "airflow.providers.cncf.kubernetes.executors.kubernetes_executor", None
@@ -253,7 +253,7 @@ class TestCncfKubernetesRequirement:
         ):
             importlib.import_module(EKS_EXECUTOR_MODULE)
 
-    def test_import_fails_with_cncf_kubernetes_without_executor_client_factory(self, monkeypatch):
+    def test_import_fails_with_cncf_kubernetes_without_executor_client_factory(self, monkeypatch) -> None:
         monkeypatch.delattr(KubernetesExecutor, "client_factory")
         monkeypatch.delitem(sys.modules, EKS_EXECUTOR_MODULE)
 

@@ -85,7 +85,7 @@ def setup_connections(create_connection_without_db):
 
 
 @patch("airflow.providers.discord.notifications.discord.DiscordWebhookHook.execute")
-def test_discord_notifier_notify(mock_execute):
+def test_discord_notifier_notify(mock_execute) -> None:
     notifier = DiscordNotifier(
         discord_conn_id="my_discord_conn_id",
         text="This is a test message",
@@ -109,7 +109,7 @@ def test_discord_notifier_notify(mock_execute):
     "airflow.providers.discord.notifications.discord.DiscordWebhookAsyncHook.execute",
     new_callable=AsyncMock,
 )
-async def test_async_notifier(mock_async_hook):
+async def test_async_notifier(mock_async_hook) -> None:
     notifier = DiscordNotifier(
         discord_conn_id="my_discord_conn_id",
         text="This is a test message",
@@ -122,7 +122,7 @@ async def test_async_notifier(mock_async_hook):
 
 
 @patch("airflow.providers.discord.notifications.discord.DiscordWebhookHook")
-def test_discord_hook_templated(mock_hook, create_dag_without_db):
+def test_discord_hook_templated(mock_hook, create_dag_without_db) -> None:
     notifier = DiscordNotifier(embed=long_embed_fixture)
     notifier(
         {

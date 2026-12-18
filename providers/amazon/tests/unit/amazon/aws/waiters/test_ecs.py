@@ -43,7 +43,7 @@ class TestCustomECSServiceWaiters:
         with mock.patch.object(self.client, "describe_task_definition") as m:
             yield m
 
-    def test_service_waiters(self):
+    def test_service_waiters(self) -> None:
         hook_waiters = EcsHook(aws_conn_id=None).list_waiters()
         assert "cluster_active" in hook_waiters
         assert "cluster_inactive" in hook_waiters
@@ -67,7 +67,7 @@ class TestCustomECSServiceWaiters:
 
         return {"clusters": [{"clusterName": cluster_name, "status": status}], "failures": failures}
 
-    def test_cluster_active(self, mock_describe_clusters):
+    def test_cluster_active(self, mock_describe_clusters) -> None:
         """Test cluster reach Active state during creation."""
         mock_describe_clusters.side_effect = [
             self.describe_clusters(EcsClusterStates.DEPROVISIONING),
@@ -78,7 +78,7 @@ class TestCustomECSServiceWaiters:
         waiter.wait(clusters=["spam-egg"], WaiterConfig={"Delay": 0.01, "MaxAttempts": 3})
 
     @pytest.mark.parametrize("state", ["FAILED", "INACTIVE"])
-    def test_cluster_active_failure_states(self, mock_describe_clusters, state):
+    def test_cluster_active_failure_states(self, mock_describe_clusters, state) -> None:
         """Test cluster reach inactive state during creation."""
         mock_describe_clusters.side_effect = [
             self.describe_clusters(EcsClusterStates.PROVISIONING),
@@ -88,7 +88,7 @@ class TestCustomECSServiceWaiters:
         with pytest.raises(WaiterError, match=f'matched expected path: "{state}"'):
             waiter.wait(clusters=["spam-egg"], WaiterConfig={"Delay": 0.01, "MaxAttempts": 3})
 
-    def test_cluster_active_failure_reasons(self, mock_describe_clusters):
+    def test_cluster_active_failure_reasons(self, mock_describe_clusters) -> None:
         """Test cluster reach failure state during creation."""
         mock_describe_clusters.side_effect = [
             self.describe_clusters(EcsClusterStates.PROVISIONING),
@@ -98,7 +98,7 @@ class TestCustomECSServiceWaiters:
         with pytest.raises(WaiterError, match='matched expected path: "MISSING"'):
             waiter.wait(clusters=["spam-egg"], WaiterConfig={"Delay": 0.01, "MaxAttempts": 3})
 
-    def test_cluster_inactive(self, mock_describe_clusters):
+    def test_cluster_inactive(self, mock_describe_clusters) -> None:
         """Test cluster reach Inactive state during deletion."""
         mock_describe_clusters.side_effect = [
             self.describe_clusters(EcsClusterStates.ACTIVE),
@@ -108,7 +108,7 @@ class TestCustomECSServiceWaiters:
         waiter = EcsHook(aws_conn_id=None).get_waiter("cluster_inactive")
         waiter.wait(clusters=["spam-egg"], WaiterConfig={"Delay": 0.01, "MaxAttempts": 3})
 
-    def test_cluster_inactive_failure_reasons(self, mock_describe_clusters):
+    def test_cluster_inactive_failure_reasons(self, mock_describe_clusters) -> None:
         """Test cluster reach failure state during deletion."""
         mock_describe_clusters.side_effect = [
             self.describe_clusters(EcsClusterStates.ACTIVE),

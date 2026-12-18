@@ -48,34 +48,34 @@ class TestPoolSlotsAvailableDep:
         db.clear_db_teams()
 
     @patch("airflow.models.Pool.open_slots", return_value=0)
-    def test_pooled_task_reached_concurrency(self, mock_open_slots):
+    def test_pooled_task_reached_concurrency(self, mock_open_slots) -> None:
         ti = Mock(pool="test_pool", pool_slots=1)
         assert not PoolSlotsAvailableDep().is_met(ti=ti)
 
     @patch("airflow.models.Pool.open_slots", return_value=1)
-    def test_pooled_task_pass(self, mock_open_slots):
+    def test_pooled_task_pass(self, mock_open_slots) -> None:
         ti = Mock(pool="test_pool", pool_slots=1)
         assert PoolSlotsAvailableDep().is_met(ti=ti)
 
     @patch("airflow.models.Pool.open_slots", return_value=0)
-    def test_running_pooled_task_pass(self, mock_open_slots):
+    def test_running_pooled_task_pass(self, mock_open_slots) -> None:
         for state in EXECUTION_STATES:
             ti = Mock(pool="test_pool", state=state, pool_slots=1)
             assert PoolSlotsAvailableDep().is_met(ti=ti)
 
     @patch("airflow.models.Pool.open_slots", return_value=0)
-    def test_deferred_pooled_task_pass(self, mock_open_slots):
+    def test_deferred_pooled_task_pass(self, mock_open_slots) -> None:
         ti = Mock(pool="test_includes_deferred_pool", state=TaskInstanceState.DEFERRED, pool_slots=1)
         assert PoolSlotsAvailableDep().is_met(ti=ti)
         ti_to_fail = Mock(pool="test_pool", state=TaskInstanceState.DEFERRED, pool_slots=1)
         assert not PoolSlotsAvailableDep().is_met(ti=ti_to_fail)
 
-    def test_task_with_nonexistent_pool(self):
+    def test_task_with_nonexistent_pool(self) -> None:
         ti = Mock(pool="nonexistent_pool", pool_slots=1)
         assert not PoolSlotsAvailableDep().is_met(ti=ti)
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_pool_team_mismatch(self):
+    def test_pool_team_mismatch(self) -> None:
         """Test that a task from one team cannot use a pool assigned to another team."""
         from airflow.models.dag import DagModel
         from airflow.models.team import Team
@@ -99,7 +99,7 @@ class TestPoolSlotsAvailableDep:
             assert not PoolSlotsAvailableDep().is_met(ti=ti)
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_pool_team_match(self):
+    def test_pool_team_match(self) -> None:
         """Test that a task from a team can use a pool assigned to the same team."""
         from airflow.models.dag import DagModel
         from airflow.models.team import Team
@@ -122,7 +122,7 @@ class TestPoolSlotsAvailableDep:
             with patch("airflow.models.Pool.open_slots", return_value=5):
                 assert PoolSlotsAvailableDep().is_met(ti=ti)
 
-    def test_pool_no_team_assignment(self):
+    def test_pool_no_team_assignment(self) -> None:
         """Test that a pool without team assignment can be used by any DAG."""
         from airflow.models.dag import DagModel
 

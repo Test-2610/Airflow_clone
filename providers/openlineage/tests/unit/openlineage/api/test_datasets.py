@@ -85,7 +85,7 @@ def patched_emit():
         yield listener.adapter.emit
 
 
-def test_emits_running_event_with_datasets(patched_emit):
+def test_emits_running_event_with_datasets(patched_emit) -> None:
     ti = _make_task_instance()
     inputs = [Dataset(namespace="s3://bucket", name="in.csv")]
     outputs = [Dataset(namespace="snowflake://acct", name="db.schema.out")]
@@ -117,7 +117,7 @@ def test_emits_running_event_with_datasets(patched_emit):
     assert event.job.facets["jobType"].integration == "AIRFLOW"
 
 
-def test_propagates_root_from_dagrun_conf(patched_emit):
+def test_propagates_root_from_dagrun_conf(patched_emit) -> None:
     ti = _make_task_instance()
     root_uuid = "11111111-1111-1111-1111-111111111111"
     ti.dag_run.conf = {
@@ -141,7 +141,7 @@ def test_propagates_root_from_dagrun_conf(patched_emit):
     assert parent_facet.root.job.name == "root_dag"
 
 
-def test_attaches_listener_parity_facets(patched_emit):
+def test_attaches_listener_parity_facets(patched_emit) -> None:
     ti = _make_task_instance()
     emit_dataset_lineage(inputs=[Dataset(namespace="ns", name="a")], task_instance=ti)
 
@@ -159,7 +159,7 @@ def test_attaches_listener_parity_facets(patched_emit):
     assert {t.key for t in event.job.facets["tags"].tags} == {"t1", "t2"}
 
 
-def test_user_additional_facets_cannot_override_internal(patched_emit):
+def test_user_additional_facets_cannot_override_internal(patched_emit) -> None:
     ti = _make_task_instance()
 
     malicious_parent = mock.MagicMock(name="malicious_parent")
@@ -187,7 +187,7 @@ def test_user_additional_facets_cannot_override_internal(patched_emit):
     assert event.job.facets["my_custom"] is mock.sentinel.custom_job
 
 
-def test_noop_when_openlineage_disabled():
+def test_noop_when_openlineage_disabled() -> None:
     with (
         mock.patch(f"{_CORE}.conf.is_disabled", return_value=True),
         mock.patch(f"{_CORE}.get_openlineage_listener") as listener_factory,
@@ -196,7 +196,7 @@ def test_noop_when_openlineage_disabled():
         listener_factory.assert_not_called()
 
 
-def test_noop_when_listener_missing():
+def test_noop_when_listener_missing() -> None:
     with (
         mock.patch(f"{_CORE}.conf.is_disabled", return_value=False),
         mock.patch(f"{_CORE}.get_openlineage_listener", return_value=None),
@@ -204,13 +204,13 @@ def test_noop_when_listener_missing():
         emit_dataset_lineage(inputs=[Dataset(namespace="ns", name="a")], task_instance=_make_task_instance())
 
 
-def test_raises_when_inputs_and_outputs_empty(patched_emit):
+def test_raises_when_inputs_and_outputs_empty(patched_emit) -> None:
     with pytest.raises(ValueError, match="inputs"):
         emit_dataset_lineage(task_instance=_make_task_instance(), raise_on_error=True)
     patched_emit.assert_not_called()
 
 
-def test_raises_when_item_is_not_dataset(patched_emit):
+def test_raises_when_item_is_not_dataset(patched_emit) -> None:
     with pytest.raises(TypeError):
         emit_dataset_lineage(
             inputs=["not-a-dataset"],  # type: ignore[list-item]
@@ -220,7 +220,7 @@ def test_raises_when_item_is_not_dataset(patched_emit):
     patched_emit.assert_not_called()
 
 
-def test_swallows_errors_by_default(patched_emit, caplog):
+def test_swallows_errors_by_default(patched_emit, caplog) -> None:
     """By default, validation errors are logged at WARNING and swallowed (no emission)."""
     import logging
 
@@ -230,7 +230,7 @@ def test_swallows_errors_by_default(patched_emit, caplog):
     assert "emit_dataset_lineage raised an error" in caplog.text
 
 
-def test_resolves_task_instance_from_context(patched_emit):
+def test_resolves_task_instance_from_context(patched_emit) -> None:
     ti = _make_task_instance()
     with mock.patch(f"{_MODULE}.get_task_instance_from_context", return_value=ti) as get_ti:
         emit_dataset_lineage(inputs=[Dataset(namespace="ns", name="a")])
@@ -238,7 +238,7 @@ def test_resolves_task_instance_from_context(patched_emit):
     patched_emit.assert_called_once()
 
 
-def test_noop_when_emission_policy_blocks_emit(patched_emit):
+def test_noop_when_emission_policy_blocks_emit(patched_emit) -> None:
     from airflow.providers.openlineage.utils.emission_policy import EmissionPolicy
 
     ti = _make_task_instance()
@@ -257,7 +257,7 @@ def test_noop_when_emission_policy_blocks_emit(patched_emit):
     patched_emit.assert_not_called()
 
 
-def test_passes_include_full_task_info_to_run_facets(patched_emit):
+def test_passes_include_full_task_info_to_run_facets(patched_emit) -> None:
     from airflow.providers.openlineage.utils.emission_policy import EmissionPolicy
 
     ti = _make_task_instance()
@@ -286,7 +286,7 @@ def _policy_excluding(patterns: tuple[str, ...]) -> EmissionPolicy:
     )
 
 
-def test_excludes_datasets_from_event(patched_emit):
+def test_excludes_datasets_from_event(patched_emit) -> None:
     ti = _make_task_instance()
     with mock.patch(f"{_MODULE}.resolve_task_emission_policy", return_value=_policy_excluding(("ns/drop",))):
         emit_dataset_lineage(
@@ -298,7 +298,7 @@ def test_excludes_datasets_from_event(patched_emit):
     assert event.inputs == [Dataset(namespace="ns", name="keep")]
 
 
-def test_noop_when_every_dataset_excluded(patched_emit):
+def test_noop_when_every_dataset_excluded(patched_emit) -> None:
     ti = _make_task_instance()
     with mock.patch(f"{_MODULE}.resolve_task_emission_policy", return_value=_policy_excluding(("ns/.*",))):
         emit_dataset_lineage(inputs=[Dataset(namespace="ns", name="a")], task_instance=ti)

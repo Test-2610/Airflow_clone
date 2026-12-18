@@ -39,7 +39,7 @@ class TestMwaaServerlessWorkflowRunSensor:
         )
 
     @mock.patch.object(AwsBaseHook, "conn", new_callable=mock.PropertyMock)
-    def test_poke_success(self, mock_conn):
+    def test_poke_success(self, mock_conn) -> None:
         mock_client = mock.MagicMock()
         mock_client.get_workflow_run.return_value = {"RunDetail": {"RunState": "SUCCESS", "ErrorMessage": ""}}
         mock_conn.return_value = mock_client
@@ -47,7 +47,7 @@ class TestMwaaServerlessWorkflowRunSensor:
         assert self.sensor.poke({}) is True
 
     @mock.patch.object(AwsBaseHook, "conn", new_callable=mock.PropertyMock)
-    def test_poke_running(self, mock_conn):
+    def test_poke_running(self, mock_conn) -> None:
         mock_client = mock.MagicMock()
         mock_client.get_workflow_run.return_value = {"RunDetail": {"RunState": "RUNNING", "ErrorMessage": ""}}
         mock_conn.return_value = mock_client
@@ -55,7 +55,7 @@ class TestMwaaServerlessWorkflowRunSensor:
         assert self.sensor.poke({}) is False
 
     @mock.patch.object(AwsBaseHook, "conn", new_callable=mock.PropertyMock)
-    def test_poke_failed(self, mock_conn):
+    def test_poke_failed(self, mock_conn) -> None:
         mock_client = mock.MagicMock()
         mock_client.get_workflow_run.return_value = {
             "RunDetail": {"RunState": "FAILED", "ErrorMessage": "Task failed"}
@@ -66,7 +66,7 @@ class TestMwaaServerlessWorkflowRunSensor:
             self.sensor.poke({})
 
     @mock.patch.object(AwsBaseHook, "conn", new_callable=mock.PropertyMock)
-    def test_poke_custom_states(self, mock_conn):
+    def test_poke_custom_states(self, mock_conn) -> None:
         sensor = MwaaServerlessWorkflowRunSensor(
             task_id="wait_for_run",
             workflow_arn=WORKFLOW_ARN,
@@ -80,5 +80,5 @@ class TestMwaaServerlessWorkflowRunSensor:
 
         assert sensor.poke({}) is True
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.sensor)

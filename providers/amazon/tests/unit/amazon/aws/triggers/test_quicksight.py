@@ -35,7 +35,7 @@ AWS_ACCOUNT_ID = "123456789012"
 
 
 class TestQuickSightIngestionCompletedTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """Assert that arguments and classpath are correctly serialized."""
         trigger = QuickSightIngestionCompletedTrigger(
             data_set_id=DATA_SET_ID, ingestion_id=INGESTION_ID, aws_account_id=AWS_ACCOUNT_ID
@@ -49,7 +49,7 @@ class TestQuickSightIngestionCompletedTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(QuickSightHook, "get_waiter")
     @mock.patch.object(QuickSightHook, "get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = QuickSightIngestionCompletedTrigger(

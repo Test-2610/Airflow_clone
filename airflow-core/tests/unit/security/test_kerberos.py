@@ -123,7 +123,7 @@ class TestKerberos:
     @mock.patch("time.sleep", return_value=None)
     @mock.patch("airflow.security.kerberos.open", mock.mock_open(read_data=b"X-CACHECONF:"))
     @mock.patch("airflow.security.kerberos.subprocess")
-    def test_renew_from_kt(self, mock_subprocess, mock_sleep, kerberos_config, expected_cmd, caplog):
+    def test_renew_from_kt(self, mock_subprocess, mock_sleep, kerberos_config, expected_cmd, caplog) -> None:
         expected_cmd_text = " ".join(shlex.quote(f) for f in expected_cmd)
 
         with conf_vars(kerberos_config), caplog.at_level(logging.INFO, logger=kerberos.log.name):
@@ -155,7 +155,7 @@ class TestKerberos:
 
     @mock.patch("airflow.security.kerberos.subprocess")
     @mock.patch("airflow.security.kerberos.open", mock.mock_open(read_data=b""))
-    def test_renew_from_kt_without_workaround(self, mock_subprocess, caplog):
+    def test_renew_from_kt_without_workaround(self, mock_subprocess, caplog) -> None:
         mock_subprocess.Popen.return_value.__enter__.return_value.returncode = 0
         mock_subprocess.call.return_value = 0
 
@@ -194,7 +194,7 @@ class TestKerberos:
         ]
 
     @mock.patch("airflow.security.kerberos.subprocess")
-    def test_renew_from_kt_failed(self, mock_subprocess, caplog):
+    def test_renew_from_kt_failed(self, mock_subprocess, caplog) -> None:
         mock_subp = mock_subprocess.Popen.return_value.__enter__.return_value
         mock_subp.returncode = 1
         mock_subp.stdout = mock.MagicMock(name="stdout", **{"readlines.return_value": ["STDOUT"]})
@@ -244,7 +244,7 @@ class TestKerberos:
     @mock.patch("airflow.security.kerberos.open", mock.mock_open(read_data=b"X-CACHECONF:"))
     @mock.patch("airflow.security.kerberos.get_hostname", return_value="HOST")
     @mock.patch("time.sleep", return_value=None)
-    def test_renew_from_kt_failed_workaround(self, mock_sleep, mock_getfqdn, mock_subprocess, caplog):
+    def test_renew_from_kt_failed_workaround(self, mock_sleep, mock_getfqdn, mock_subprocess, caplog) -> None:
         mock_subprocess.Popen.return_value.__enter__.return_value.returncode = 0
         mock_subprocess.call.return_value = 1
 
@@ -295,7 +295,7 @@ class TestKerberos:
             mock.call.call(["kinit", "-c", "/tmp/airflow_krb5_ccache", "-R"], close_fds=True),
         ]
 
-    def test_run_without_keytab(self, caplog):
+    def test_run_without_keytab(self, caplog) -> None:
         with caplog.at_level(logging.WARNING, logger=kerberos.log.name):
             caplog.clear()
             with pytest.raises(SystemExit) as ctx:
@@ -305,7 +305,7 @@ class TestKerberos:
 
     @mock.patch("airflow.security.kerberos.renew_from_kt")
     @mock.patch("time.sleep", return_value=None)
-    def test_run(self, mock_sleep, mock_renew_from_kt):
+    def test_run(self, mock_sleep, mock_renew_from_kt) -> None:
         mock_renew_from_kt.side_effect = [1, 1, SystemExit(42)]
         with pytest.raises(SystemExit) as ctx:
             kerberos.run(principal="test-principal", keytab="/tmp/keytab")
@@ -316,7 +316,7 @@ class TestKerberos:
             mock.call("test-principal", "/tmp/keytab"),
         ]
 
-    def test_get_kerberos_principal(self):
+    def test_get_kerberos_principal(self) -> None:
         expected_principal = "test-principal"
         principal = get_kerberos_principal(expected_principal)
         assert principal == expected_principal

@@ -33,7 +33,7 @@ from airflow.dag_processing.bundles._filesystem import (
 )
 
 
-def test_read_json_file_decodes_utf8_regardless_of_locale(tmp_path):
+def test_read_json_file_decodes_utf8_regardless_of_locale(tmp_path) -> None:
     path = tmp_path / "payload.json"
     path.write_bytes('{"value": "valid UTF-8: ☃"}'.encode())
 
@@ -47,7 +47,7 @@ def test_read_json_file_decodes_utf8_regardless_of_locale(tmp_path):
 @mock.patch.object(
     filesystem_module.os, "open", autospec=True, side_effect=PermissionError("cannot open directory")
 )
-def test_fsync_directory_propagates_open_failure(mock_open, tmp_path):
+def test_fsync_directory_propagates_open_failure(mock_open, tmp_path) -> None:
     with pytest.raises(PermissionError, match="cannot open directory"):
         fsync_directory(tmp_path)
 
@@ -63,7 +63,7 @@ def _scandir_unless_unlistable(path="."):
 
 
 @mock.patch.object(filesystem_module.os, "scandir", autospec=True, side_effect=_scandir_unless_unlistable)
-def test_fsync_tree_directories_fails_on_an_unlistable_directory(mock_scandir, tmp_path):
+def test_fsync_tree_directories_fails_on_an_unlistable_directory(mock_scandir, tmp_path) -> None:
     (tmp_path / "tree" / "unlistable").mkdir(parents=True)
 
     with pytest.raises(PermissionError, match="cannot list directory"):
@@ -71,7 +71,7 @@ def test_fsync_tree_directories_fails_on_an_unlistable_directory(mock_scandir, t
 
 
 class TestRemoveBundleTreeForcefully:
-    def test_removes_read_only_tree(self, tmp_path):
+    def test_removes_read_only_tree(self, tmp_path) -> None:
         tree = tmp_path / "tree"
         (tree / "dags").mkdir(parents=True)
         (tree / "dags" / "example.py").write_text("print('dag')")
@@ -83,7 +83,7 @@ class TestRemoveBundleTreeForcefully:
 
         assert not tree.exists()
 
-    def test_unlinks_a_symlink_without_following_it(self, tmp_path):
+    def test_unlinks_a_symlink_without_following_it(self, tmp_path) -> None:
         target = tmp_path / "target"
         target.mkdir()
         link = tmp_path / "link"

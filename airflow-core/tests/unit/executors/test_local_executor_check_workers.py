@@ -36,7 +36,7 @@ def setup_executor(monkeypatch):
     executor.result_queue.close()
 
 
-def test_no_workers_on_no_work(setup_executor):
+def test_no_workers_on_no_work(setup_executor) -> None:
     executor = setup_executor
     executor._unread_messages.value = 0
     executor.activity_queue.empty.return_value = True
@@ -45,7 +45,7 @@ def test_no_workers_on_no_work(setup_executor):
     assert executor.workers == {}
 
 
-def test_all_workers_alive(setup_executor):
+def test_all_workers_alive(setup_executor) -> None:
     executor = setup_executor
     proc1 = MagicMock()
     proc1.is_alive.return_value = True
@@ -60,7 +60,7 @@ def test_all_workers_alive(setup_executor):
     assert len(executor.workers) == 2
 
 
-def test_some_workers_dead(setup_executor):
+def test_some_workers_dead(setup_executor) -> None:
     executor = setup_executor
     proc1 = MagicMock()
     proc1.is_alive.return_value = False
@@ -75,7 +75,7 @@ def test_some_workers_dead(setup_executor):
     assert executor.workers == {2: proc2}
 
 
-def test_all_workers_dead(setup_executor):
+def test_all_workers_dead(setup_executor) -> None:
     executor = setup_executor
     proc1 = MagicMock()
     proc1.is_alive.return_value = False
@@ -90,7 +90,7 @@ def test_all_workers_dead(setup_executor):
     assert executor.workers == {}
 
 
-def test_outstanding_messages_and_empty_queue(setup_executor):
+def test_outstanding_messages_and_empty_queue(setup_executor) -> None:
     executor = setup_executor
     executor._unread_messages.value = 1
     executor.activity_queue.empty.return_value = True
@@ -98,7 +98,7 @@ def test_outstanding_messages_and_empty_queue(setup_executor):
     executor._spawn_worker.assert_not_called()
 
 
-def test_spawn_worker_when_needed(setup_executor):
+def test_spawn_worker_when_needed(setup_executor) -> None:
     executor = setup_executor
     executor._unread_messages.value = 1
     executor.activity_queue.empty.return_value = False
@@ -107,7 +107,7 @@ def test_spawn_worker_when_needed(setup_executor):
     executor._spawn_worker.assert_called()
 
 
-def test_no_spawn_if_parallelism_reached(setup_executor):
+def test_no_spawn_if_parallelism_reached(setup_executor) -> None:
     executor = setup_executor
     executor._unread_messages.value = 2
     executor.activity_queue.empty.return_value = False
@@ -120,7 +120,7 @@ def test_no_spawn_if_parallelism_reached(setup_executor):
     executor._spawn_worker.assert_not_called()
 
 
-def test_spawn_worker_when_we_have_parallelism_left(setup_executor):
+def test_spawn_worker_when_we_have_parallelism_left(setup_executor) -> None:
     executor = setup_executor
     # Simulate 4 running workers
     running_workers = {}

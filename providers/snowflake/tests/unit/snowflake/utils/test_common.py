@@ -31,5 +31,5 @@ from airflow.providers.snowflake.utils.common import enclose_param
         (".*'awesome'.*[.]csv", "'.*''awesome''.*[.]csv'"),
     ],
 )
-def test_parameter_enclosure(param, expected):
+def test_parameter_enclosure(param, expected) -> None:
     assert enclose_param(param) == expected

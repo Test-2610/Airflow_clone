@@ -36,69 +36,69 @@ pytestmark = pytest.mark.db_test
 
 
 class TestConnectionTestKey:
-    def test_equality_by_id(self):
+    def test_equality_by_id(self) -> None:
         assert ConnectionTestKey(id="abc") == ConnectionTestKey(id="abc")
 
-    def test_inequality(self):
+    def test_inequality(self) -> None:
         assert ConnectionTestKey(id="abc") != ConnectionTestKey(id="def")
 
-    def test_hash_equal_for_equal_ids(self):
+    def test_hash_equal_for_equal_ids(self) -> None:
         assert hash(ConnectionTestKey(id="abc")) == hash(ConnectionTestKey(id="abc"))
 
-    def test_usable_as_dict_key(self):
+    def test_usable_as_dict_key(self) -> None:
         d: dict[ConnectionTestKey, int] = {ConnectionTestKey(id="abc"): 1}
         assert d[ConnectionTestKey(id="abc")] == 1
 
-    def test_str_returns_id(self):
+    def test_str_returns_id(self) -> None:
         assert str(ConnectionTestKey(id="abc")) == "abc"
 
-    def test_is_frozen(self):
+    def test_is_frozen(self) -> None:
         key = ConnectionTestKey(id="abc")
         with pytest.raises(dataclasses.FrozenInstanceError):
             key.id = "xyz"
 
-    def test_not_a_str_instance(self):
+    def test_not_a_str_instance(self) -> None:
         assert not isinstance(ConnectionTestKey(id="abc"), str)
 
 
 class TestConnectionTestRequestModel:
-    def test_token_is_generated(self):
+    def test_token_is_generated(self) -> None:
         ct = ConnectionTestRequest(connection_id="test_conn", conn_type="postgres")
         assert ct.token is not None
         assert len(ct.token) > 0
 
-    def test_initial_state_is_pending(self):
+    def test_initial_state_is_pending(self) -> None:
         ct = ConnectionTestRequest(connection_id="test_conn", conn_type="postgres")
         assert ct.state == ConnectionTestState.PENDING
 
-    def test_tokens_are_unique(self):
+    def test_tokens_are_unique(self) -> None:
         ct1 = ConnectionTestRequest(connection_id="test_conn", conn_type="postgres")
         ct2 = ConnectionTestRequest(connection_id="test_conn", conn_type="postgres")
         assert ct1.token != ct2.token
 
-    def test_repr(self):
+    def test_repr(self) -> None:
         ct = ConnectionTestRequest(connection_id="test_conn", conn_type="postgres")
         r = repr(ct)
         assert "test_conn" in r
         assert "pending" in r
 
-    def test_executor_parameter(self):
+    def test_executor_parameter(self) -> None:
         ct = ConnectionTestRequest(connection_id="test_conn", conn_type="postgres", executor="my_executor")
         assert ct.executor == "my_executor"
 
-    def test_executor_defaults_to_none(self):
+    def test_executor_defaults_to_none(self) -> None:
         ct = ConnectionTestRequest(connection_id="test_conn", conn_type="postgres")
         assert ct.executor is None
 
-    def test_queue_parameter(self):
+    def test_queue_parameter(self) -> None:
         ct = ConnectionTestRequest(connection_id="test_conn", conn_type="postgres", queue="my_queue")
         assert ct.queue == "my_queue"
 
-    def test_queue_defaults_to_none(self):
+    def test_queue_defaults_to_none(self) -> None:
         ct = ConnectionTestRequest(connection_id="test_conn", conn_type="postgres")
         assert ct.queue is None
 
-    def test_connection_fields_stored(self):
+    def test_connection_fields_stored(self) -> None:
         ct = ConnectionTestRequest(
             connection_id="test_conn",
             conn_type="postgres",
@@ -117,28 +117,28 @@ class TestConnectionTestRequestModel:
         assert ct.port == 5432
         assert ct.extra == '{"key": "value"}'
 
-    def test_password_is_encrypted(self):
+    def test_password_is_encrypted(self) -> None:
         ct = ConnectionTestRequest(connection_id="test_conn", conn_type="postgres", password="secret")
         assert ct._password is not None
         assert ct._password != "secret"
         assert ct.password == "secret"
 
-    def test_extra_is_encrypted(self):
+    def test_extra_is_encrypted(self) -> None:
         ct = ConnectionTestRequest(connection_id="test_conn", conn_type="postgres", extra='{"key": "val"}')
         assert ct._extra is not None
         assert ct._extra != '{"key": "val"}'
         assert ct.extra == '{"key": "val"}'
 
-    def test_null_password_and_extra(self):
+    def test_null_password_and_extra(self) -> None:
         ct = ConnectionTestRequest(connection_id="test_conn", conn_type="http")
         assert ct._password is None
         assert ct._extra is None
 
-    def test_commit_on_success_default(self):
+    def test_commit_on_success_default(self) -> None:
         ct = ConnectionTestRequest(connection_id="test_conn", conn_type="postgres")
         assert ct.commit_on_success is False
 
-    def test_commit_on_success_true(self):
+    def test_commit_on_success_true(self) -> None:
         ct = ConnectionTestRequest(connection_id="test_conn", conn_type="postgres", commit_on_success=True)
         assert ct.commit_on_success is True
 
@@ -152,7 +152,7 @@ class TestActiveConnectionUniqueConstraint:
     def teardown_method(self):
         clear_db_connection_tests()
 
-    def test_duplicate_active_connection_id_raises_integrity_error(self, session):
+    def test_duplicate_active_connection_id_raises_integrity_error(self, session) -> None:
         first = ConnectionTestRequest(connection_id="dupe", conn_type="postgres")
         second = ConnectionTestRequest(connection_id="dupe", conn_type="postgres")
         session.add(first)
@@ -162,7 +162,7 @@ class TestActiveConnectionUniqueConstraint:
             session.flush()
         session.rollback()
 
-    def test_terminal_state_does_not_block_new_active_test(self, session):
+    def test_terminal_state_does_not_block_new_active_test(self, session) -> None:
         first = ConnectionTestRequest(connection_id="dupe", conn_type="postgres")
         first.state = ConnectionTestState.SUCCESS
         session.add(first)
@@ -174,7 +174,7 @@ class TestActiveConnectionUniqueConstraint:
 
 
 class TestToConnection:
-    def test_to_connection_returns_transient_connection(self):
+    def test_to_connection_returns_transient_connection(self) -> None:
         ct = ConnectionTestRequest(
             connection_id="test_conn",
             conn_type="postgres",
@@ -207,7 +207,7 @@ class TestCommitToConnectionTable:
         clear_db_connection_tests()
         clear_db_teams()
 
-    def test_creates_new_connection(self, session):
+    def test_creates_new_connection(self, session) -> None:
         ct = ConnectionTestRequest(
             connection_id="new_conn",
             conn_type="postgres",
@@ -229,7 +229,7 @@ class TestCommitToConnectionTable:
         assert conn.host == "db.example.com"
         assert conn.password == "secret"
 
-    def test_creates_new_connection_preserves_team(self, session):
+    def test_creates_new_connection_preserves_team(self, session) -> None:
         """A commit_on_success test for a new connection persists it under the request's team."""
         session.add(Team(name="team_a"))
         session.flush()
@@ -250,7 +250,7 @@ class TestCommitToConnectionTable:
         assert conn is not None
         assert conn.team_name == "team_a"
 
-    def test_updates_existing_connection(self, session):
+    def test_updates_existing_connection(self, session) -> None:
         conn = Connection(conn_id="existing_conn", conn_type="http", host="old-host.example.com")
         session.add(conn)
         session.flush()
@@ -284,7 +284,7 @@ class TestCommitToConnectionTable:
             (None, None, True),
         ],
     )
-    def test_update_requires_unchanged_team(self, session, queued_team, current_team, updated):
+    def test_update_requires_unchanged_team(self, session, queued_team, current_team, updated) -> None:
         for name in {queued_team, current_team} - {None}:
             session.add(Team(name=name))
         session.flush()
@@ -324,7 +324,7 @@ class TestCommitToConnectionTable:
         assert stored.port == (9000 if updated else 8001)
         assert stored.password == "stored_secret"
 
-    def test_does_not_update_existing_connection_without_commit_allows_update(self, session):
+    def test_does_not_update_existing_connection_without_commit_allows_update(self, session) -> None:
         """A create-only commit leaves a connection that appeared after enqueue untouched."""
         conn = Connection(conn_id="existing_conn", conn_type="http", host="old-host.example.com")
         session.add(conn)
@@ -349,6 +349,6 @@ class TestCommitToConnectionTable:
         assert conn.login is None
         assert conn.password is None
 
-    def test_commit_allows_update_defaults_to_false(self):
+    def test_commit_allows_update_defaults_to_false(self) -> None:
         ct = ConnectionTestRequest(connection_id="test_conn", conn_type="postgres", commit_on_success=True)
         assert ct.commit_allows_update is False

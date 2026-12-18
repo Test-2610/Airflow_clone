@@ -38,7 +38,7 @@ EXPORT_DOCUMENT_BODY = {
 
 class TestCloudFirestoreExportDatabaseOperator:
     @mock.patch("airflow.providers.google.firebase.operators.firestore.CloudFirestoreHook")
-    def test_execute(self, mock_firestore_hook):
+    def test_execute(self, mock_firestore_hook) -> None:
         op = CloudFirestoreExportDatabaseOperator(
             task_id="test-task",
             body=EXPORT_DOCUMENT_BODY,
@@ -55,7 +55,7 @@ class TestCloudFirestoreExportDatabaseOperator:
         )
 
     @mock.patch("airflow.providers.google.firebase.operators.firestore.CloudFirestoreHook")
-    def test_empty_body_fails_at_execute_time(self, mock_firestore_hook):
+    def test_empty_body_fails_at_execute_time(self, mock_firestore_hook) -> None:
         op = CloudFirestoreExportDatabaseOperator(
             task_id="test-task",
             body="{{ var.value.export_body }}",
@@ -70,7 +70,7 @@ class TestCloudFirestoreExportDatabaseOperator:
         mock_firestore_hook.return_value.export_documents.assert_not_called()
 
     @mock.patch("airflow.providers.google.firebase.operators.firestore.CloudFirestoreHook", autospec=True)
-    def test_execute_deferrable(self, mock_firestore_hook):
+    def test_execute_deferrable(self, mock_firestore_hook) -> None:
         mock_firestore_hook.return_value.start_export_documents.return_value = {
             "name": "projects/test-project-id/databases/(default)/operations/op-123",
             "done": False,
@@ -102,7 +102,7 @@ class TestCloudFirestoreExportDatabaseOperator:
         )
 
     @mock.patch("airflow.providers.google.firebase.operators.firestore.CloudFirestoreHook", autospec=True)
-    def test_execute_deferrable_already_done(self, mock_firestore_hook):
+    def test_execute_deferrable_already_done(self, mock_firestore_hook) -> None:
         mock_firestore_hook.return_value.start_export_documents.return_value = {
             "name": "projects/test-project-id/databases/(default)/operations/op-123",
             "done": True,
@@ -120,7 +120,7 @@ class TestCloudFirestoreExportDatabaseOperator:
         assert result is None
 
     @mock.patch("airflow.providers.google.firebase.operators.firestore.CloudFirestoreHook", autospec=True)
-    def test_execute_deferrable_already_done_with_error(self, mock_firestore_hook):
+    def test_execute_deferrable_already_done_with_error(self, mock_firestore_hook) -> None:
         mock_firestore_hook.return_value.start_export_documents.return_value = {
             "name": "projects/test-project-id/databases/(default)/operations/op-123",
             "done": True,
@@ -136,7 +136,7 @@ class TestCloudFirestoreExportDatabaseOperator:
         with pytest.raises(RuntimeError, match="Export failed"):
             op.execute({})
 
-    def test_execute_complete_success(self):
+    def test_execute_complete_success(self) -> None:
         op = CloudFirestoreExportDatabaseOperator(
             task_id="test-task",
             body=EXPORT_DOCUMENT_BODY,
@@ -153,7 +153,7 @@ class TestCloudFirestoreExportDatabaseOperator:
         )
         assert result is None
 
-    def test_execute_complete_error(self):
+    def test_execute_complete_error(self) -> None:
         op = CloudFirestoreExportDatabaseOperator(
             task_id="test-task",
             body=EXPORT_DOCUMENT_BODY,

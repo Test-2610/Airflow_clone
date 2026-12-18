@@ -569,7 +569,7 @@ def mocked_blob_file_system():
     ],
     indirect=["mocked_connection"],
 )
-def test_get_fs(mocked_connection, expected_options, storage_options, mocked_blob_file_system):
+def test_get_fs(mocked_connection, expected_options, storage_options, mocked_blob_file_system) -> None:
     get_fs(mocked_connection.conn_id, storage_options=storage_options)
     mocked_blob_file_system.assert_called_once_with(**expected_options)
 
@@ -588,7 +588,7 @@ def test_get_fs(mocked_connection, expected_options, storage_options, mocked_blo
         (None, None),
     ],
 )
-def test_bare_account_name_from_host(host, expected):
+def test_bare_account_name_from_host(host, expected) -> None:
     assert _bare_account_name_from_host(host) == expected
 
 
@@ -612,7 +612,7 @@ def test_bare_account_name_from_host(host, expected):
     ],
     indirect=["mocked_connection"],
 )
-def test_get_fs_invalid_port_raises(mocked_connection, mocked_blob_file_system):
+def test_get_fs_invalid_port_raises(mocked_connection, mocked_blob_file_system) -> None:
     with pytest.raises(ValueError, match="Port"):
         get_fs(mocked_connection.conn_id)
 
@@ -648,7 +648,7 @@ def test_get_fs_invalid_port_raises(mocked_connection, mocked_blob_file_system):
     ],
     indirect=["mocked_connection"],
 )
-def test_get_fs_with_real_filesystem(mocked_connection, monkeypatch):
+def test_get_fs_with_real_filesystem(mocked_connection, monkeypatch) -> None:
     # The mocked test above cannot catch a keyword adlfs does not accept, so
     # build the real filesystem: with only the account name or URL on the
     # connection it must construct instead of raising

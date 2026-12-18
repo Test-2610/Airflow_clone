@@ -150,7 +150,7 @@ def validate_hook(hook: type[AwsGenericHook], hook_name: str, hook_module: str) 
 
 
 @pytest.mark.parametrize("hook_module", get_aws_hooks_modules())
-def test_expected_thin_hooks(hook_module: str):
+def test_expected_thin_hooks(hook_module: str) -> None:
     """
     Test Amazon provider Hooks' signatures.
 

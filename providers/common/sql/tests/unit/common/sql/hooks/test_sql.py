@@ -248,18 +248,18 @@ class TestDbApiHook:
             pytest.param("\n", id="Only EOL"),
         ],
     )
-    def test_no_query(self, empty_statement):
+    def test_no_query(self, empty_statement) -> None:
         dbapi_hook = mock_db_hook(DbApiHook)
         with pytest.raises(ValueError, match="List of SQL statements is empty"):
             dbapi_hook.run(sql=empty_statement)
 
     @pytest.mark.db_test
-    def test_placeholder_config_from_extra(self):
+    def test_placeholder_config_from_extra(self) -> None:
         dbapi_hook = mock_db_hook(DbApiHook, conn_params={"extra": {"placeholder": "?"}})
         assert dbapi_hook.placeholder == "?"
 
     @pytest.mark.db_test
-    def test_placeholder_config_from_extra_when_not_in_default_sql_placeholders(self, caplog):
+    def test_placeholder_config_from_extra_when_not_in_default_sql_placeholders(self, caplog) -> None:
         with caplog.at_level(logging.WARNING, logger="airflow.providers.common.sql.hooks.test_sql"):
             dbapi_hook = mock_db_hook(DbApiHook, conn_params={"extra": {"placeholder": "!"}})
             assert dbapi_hook.placeholder == "%s"
@@ -270,29 +270,29 @@ class TestDbApiHook:
             )
 
     @pytest.mark.db_test
-    def test_placeholder_multiple_times_and_make_sure_connection_is_only_invoked_once(self):
+    def test_placeholder_multiple_times_and_make_sure_connection_is_only_invoked_once(self) -> None:
         dbapi_hook = mock_db_hook(DbApiHook)
         for _ in range(10):
             assert dbapi_hook.placeholder == "%s"
         assert dbapi_hook.connection_invocations == 1
 
     @pytest.mark.db_test
-    def test_escape_column_names(self):
+    def test_escape_column_names(self) -> None:
         dbapi_hook = mock_db_hook(DbApiHook)
         assert not dbapi_hook.escape_column_names
 
     @pytest.mark.db_test
-    def test_dialect_name(self):
+    def test_dialect_name(self) -> None:
         dbapi_hook = mock_db_hook(DbApiHook)
         assert dbapi_hook.dialect_name == "default"
 
     @pytest.mark.db_test
-    def test_dialect(self):
+    def test_dialect(self) -> None:
         dbapi_hook = mock_db_hook(DbApiHook)
         assert isinstance(dbapi_hook.dialect, Dialect)
 
     @pytest.mark.db_test
-    def test_when_provider_min_airflow_version_is_3_0_or_higher_remove_obsolete_code(self):
+    def test_when_provider_min_airflow_version_is_3_0_or_higher_remove_obsolete_code(self) -> None:
         """
         Once this test starts failing due to the fact that the minimum Airflow version is now 3.0.0 or higher
         for this provider, you should remove the obsolete code in the get_dialects method of the DbApiHook
@@ -310,12 +310,12 @@ class TestDbApiHook:
             )
 
     @pytest.mark.db_test
-    def test_uri(self):
+    def test_uri(self) -> None:
         dbapi_hook = mock_db_hook(DbApiHook)
         assert dbapi_hook.get_uri() == "//login:password@host:1234/schema"
 
     @pytest.mark.db_test
-    def test_uri_with_schema(self):
+    def test_uri_with_schema(self) -> None:
         dbapi_hook = mock_db_hook(DbApiHook, conn_params={"schema": "other_schema"})
         assert dbapi_hook.get_uri() == "//login:password@host:1234/other_schema"
 
@@ -328,7 +328,7 @@ class TestDbApiHook:
             ("polars", pl.DataFrame),
         ],
     )
-    def test_get_df_with_df_type(db, df_type, expected_type):
+    def test_get_df_with_df_type(db, df_type, expected_type) -> None:
         dbapi_hook = mock_db_hook(DbApiHook)
         if df_type == "test_default_df_type":
             df = dbapi_hook.get_df("SQL")
@@ -409,7 +409,7 @@ class TestDbApiHookGetSqlalchemyEngine:
     @pytest.mark.db_test
     @patch("airflow.providers.common.sql.hooks.sql.find_spec", return_value=None)
     @patch("airflow.providers.common.sql.hooks.sql.create_engine")
-    def test_reraises_when_no_postgres_driver_is_available(self, mock_create_engine, mock_find_spec):
+    def test_reraises_when_no_postgres_driver_is_available(self, mock_create_engine, mock_find_spec) -> None:
         original_error = ModuleNotFoundError("No module named 'psycopg2'")
         mock_create_engine.side_effect = original_error
         dbapi_hook = mock_db_hook(DbApiHook, conn_params={"conn_type": "postgresql"})
@@ -420,7 +420,7 @@ class TestDbApiHookGetSqlalchemyEngine:
 
     @pytest.mark.db_test
     @patch("airflow.providers.common.sql.hooks.sql.create_engine")
-    def test_does_not_retry_for_non_postgres_schemes(self, mock_create_engine):
+    def test_does_not_retry_for_non_postgres_schemes(self, mock_create_engine) -> None:
         original_error = ModuleNotFoundError("No module named 'some_other_driver'")
         mock_create_engine.side_effect = original_error
         dbapi_hook = mock_db_hook(DbApiHook, conn_params={"conn_type": "mysql"})
@@ -432,7 +432,7 @@ class TestDbApiHookGetSqlalchemyEngine:
 
 class TestDbApiHookGetTableSchema:
     @pytest.mark.db_test
-    def test_get_table_schema(self):
+    def test_get_table_schema(self) -> None:
         dbapi_hook = mock_db_hook(DbApiHook)
         mock_inspector = MagicMock()
         mock_inspector.get_columns.return_value = [
@@ -451,7 +451,7 @@ class TestDbApiHookGetTableSchema:
         mock_inspector.get_columns.assert_called_once_with("users", schema=None)
 
     @pytest.mark.db_test
-    def test_get_table_schema_with_schema(self):
+    def test_get_table_schema_with_schema(self) -> None:
         dbapi_hook = mock_db_hook(DbApiHook)
         mock_inspector = MagicMock()
         mock_inspector.get_columns.return_value = [
@@ -476,7 +476,7 @@ class TestDbApiHookGetTableComments:
             pytest.param(NotImplementedError(), None, id="dialect-unsupported"),
         ],
     )
-    def test_get_table_comment(self, inspector_result, expected):
+    def test_get_table_comment(self, inspector_result, expected) -> None:
         dbapi_hook = mock_db_hook(DbApiHook)
         mock_inspector = MagicMock(spec=Inspector)
         if isinstance(inspector_result, Exception):
@@ -492,7 +492,7 @@ class TestDbApiHookGetTableComments:
         mock_inspector.get_table_comment.assert_called_once_with("orders", schema="sales")
 
     @pytest.mark.db_test
-    def test_get_table_columns_with_comments(self):
+    def test_get_table_columns_with_comments(self) -> None:
         dbapi_hook = mock_db_hook(DbApiHook)
         mock_inspector = MagicMock(spec=Inspector)
         mock_inspector.get_columns.return_value = [
@@ -514,7 +514,7 @@ class TestDbApiHookGetTableComments:
         ]
         mock_inspector.get_columns.assert_called_once_with("users", schema="s")
 
-    def test_comment_methods_on_dialect_without_comment_support(self, tmp_path):
+    def test_comment_methods_on_dialect_without_comment_support(self, tmp_path) -> None:
         db_path = tmp_path / "plain.db"
         with closing(sqlite3.connect(db_path)) as conn:
             conn.execute("CREATE TABLE users (id INTEGER)")
@@ -524,7 +524,7 @@ class TestDbApiHookGetTableComments:
             assert hook.get_table_columns_with_comments("users") == [{"name": "id", "type": "INTEGER"}]
 
 
-def test_inspector_is_cached():
+def test_inspector_is_cached() -> None:
     """inspector should return the same object on repeated access (not create N engines)."""
     hook = DBApiHookForTests(conn_id=DEFAULT_CONN_ID)
     mock_engine = MagicMock()

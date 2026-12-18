@@ -46,7 +46,7 @@ class TestDatastoreHook:
     @patch("airflow.providers.google.cloud.hooks.datastore.DatastoreHook.get_client_options")
     @patch("airflow.providers.google.cloud.hooks.datastore.DatastoreHook._authorize")
     @patch("airflow.providers.google.cloud.hooks.datastore.build")
-    def test_get_conn(self, mock_build, mock_authorize, mock_get_client_options):
+    def test_get_conn(self, mock_build, mock_authorize, mock_get_client_options) -> None:
         conn = self.datastore_hook.get_conn()
 
         mock_build.assert_called_once_with(
@@ -60,7 +60,7 @@ class TestDatastoreHook:
         assert conn == self.datastore_hook.connection
 
     @patch("airflow.providers.google.cloud.hooks.datastore.DatastoreHook.get_conn")
-    def test_allocate_ids(self, mock_get_conn):
+    def test_allocate_ids(self, mock_get_conn) -> None:
         self.datastore_hook.connection = mock_get_conn.return_value
         partial_keys = []
 
@@ -80,7 +80,7 @@ class TestDatastoreHook:
         return_value=None,
     )
     @patch("airflow.providers.google.cloud.hooks.datastore.DatastoreHook.get_conn")
-    def test_allocate_ids_no_project_id(self, mock_get_conn, mock_project_id):
+    def test_allocate_ids_no_project_id(self, mock_get_conn, mock_project_id) -> None:
         self.datastore_hook.connection = mock_get_conn.return_value
         partial_keys = []
 
@@ -89,7 +89,7 @@ class TestDatastoreHook:
         assert "project_id" in str(ctx.value)
 
     @patch("airflow.providers.google.cloud.hooks.datastore.DatastoreHook.get_conn")
-    def test_begin_transaction(self, mock_get_conn):
+    def test_begin_transaction(self, mock_get_conn) -> None:
         self.datastore_hook.connection = mock_get_conn.return_value
 
         transaction = self.datastore_hook.begin_transaction(
@@ -111,14 +111,14 @@ class TestDatastoreHook:
         return_value=None,
     )
     @patch("airflow.providers.google.cloud.hooks.datastore.DatastoreHook.get_conn")
-    def test_begin_transaction_no_project_id(self, mock_get_conn, mock_project_id):
+    def test_begin_transaction_no_project_id(self, mock_get_conn, mock_project_id) -> None:
         self.datastore_hook.connection = mock_get_conn.return_value
         with pytest.raises(AirflowException) as ctx:
             self.datastore_hook.begin_transaction()
         assert "project_id" in str(ctx.value)
 
     @patch("airflow.providers.google.cloud.hooks.datastore.DatastoreHook.get_conn")
-    def test_commit(self, mock_get_conn):
+    def test_commit(self, mock_get_conn) -> None:
         self.datastore_hook.connection = mock_get_conn.return_value
         body = {"item": "a"}
 
@@ -138,7 +138,7 @@ class TestDatastoreHook:
         return_value=None,
     )
     @patch("airflow.providers.google.cloud.hooks.datastore.DatastoreHook.get_conn")
-    def test_commit_no_project_id(self, mock_get_conn, mock_project_id):
+    def test_commit_no_project_id(self, mock_get_conn, mock_project_id) -> None:
         self.datastore_hook.connection = mock_get_conn.return_value
         body = {"item": "a"}
 
@@ -147,7 +147,7 @@ class TestDatastoreHook:
         assert "project_id" in str(ctx.value)
 
     @patch("airflow.providers.google.cloud.hooks.datastore.DatastoreHook.get_conn")
-    def test_lookup(self, mock_get_conn):
+    def test_lookup(self, mock_get_conn) -> None:
         self.datastore_hook.connection = mock_get_conn.return_value
         keys = []
         read_consistency = "ENUM"
@@ -174,7 +174,7 @@ class TestDatastoreHook:
         return_value=None,
     )
     @patch("airflow.providers.google.cloud.hooks.datastore.DatastoreHook.get_conn")
-    def test_lookup_no_project_id(self, mock_get_conn, mock_project_id):
+    def test_lookup_no_project_id(self, mock_get_conn, mock_project_id) -> None:
         self.datastore_hook.connection = mock_get_conn.return_value
         keys = []
         read_consistency = "ENUM"
@@ -189,7 +189,7 @@ class TestDatastoreHook:
         assert "project_id" in str(ctx.value)
 
     @patch("airflow.providers.google.cloud.hooks.datastore.DatastoreHook.get_conn")
-    def test_rollback(self, mock_get_conn):
+    def test_rollback(self, mock_get_conn) -> None:
         self.datastore_hook.connection = mock_get_conn.return_value
         transaction = "transaction"
 
@@ -208,7 +208,7 @@ class TestDatastoreHook:
         return_value=None,
     )
     @patch("airflow.providers.google.cloud.hooks.datastore.DatastoreHook.get_conn")
-    def test_rollback_no_project_id(self, mock_get_conn, mock_project_id):
+    def test_rollback_no_project_id(self, mock_get_conn, mock_project_id) -> None:
         self.datastore_hook.connection = mock_get_conn.return_value
         transaction = "transaction"
 
@@ -217,7 +217,7 @@ class TestDatastoreHook:
         assert "project_id" in str(ctx.value)
 
     @patch("airflow.providers.google.cloud.hooks.datastore.DatastoreHook.get_conn")
-    def test_run_query(self, mock_get_conn):
+    def test_run_query(self, mock_get_conn) -> None:
         self.datastore_hook.connection = mock_get_conn.return_value
         body = {"item": "a"}
 
@@ -237,7 +237,7 @@ class TestDatastoreHook:
         return_value=None,
     )
     @patch("airflow.providers.google.cloud.hooks.datastore.DatastoreHook.get_conn")
-    def test_run_query_no_project_id(self, mock_get_conn, mock_project_id):
+    def test_run_query_no_project_id(self, mock_get_conn, mock_project_id) -> None:
         self.datastore_hook.connection = mock_get_conn.return_value
         body = {"item": "a"}
 
@@ -246,7 +246,7 @@ class TestDatastoreHook:
         assert "project_id" in str(ctx.value)
 
     @patch("airflow.providers.google.cloud.hooks.datastore.DatastoreHook.get_conn")
-    def test_get_operation(self, mock_get_conn):
+    def test_get_operation(self, mock_get_conn) -> None:
         self.datastore_hook.connection = mock_get_conn.return_value
         name = "name"
 
@@ -263,7 +263,7 @@ class TestDatastoreHook:
         assert resp == execute.return_value
 
     @patch("airflow.providers.google.cloud.hooks.datastore.DatastoreHook.get_conn")
-    def test_delete_operation(self, mock_get_conn):
+    def test_delete_operation(self, mock_get_conn) -> None:
         self.datastore_hook.connection = mock_get_conn.return_value
         name = "name"
 
@@ -287,7 +287,7 @@ class TestDatastoreHook:
             {"metadata": {"common": {"state": "NOT PROCESSING"}}},
         ],
     )
-    def test_poll_operation_until_done(self, mock_get_operation, mock_time_sleep):
+    def test_poll_operation_until_done(self, mock_get_operation, mock_time_sleep) -> None:
         name = "name"
         polling_interval_in_seconds = 10
 
@@ -298,7 +298,7 @@ class TestDatastoreHook:
         assert result == {"metadata": {"common": {"state": "NOT PROCESSING"}}}
 
     @patch("airflow.providers.google.cloud.hooks.datastore.DatastoreHook.get_conn")
-    def test_export_to_storage_bucket(self, mock_get_conn):
+    def test_export_to_storage_bucket(self, mock_get_conn) -> None:
         self.datastore_hook.admin_connection = mock_get_conn.return_value
         bucket = "bucket"
         namespace = None
@@ -334,7 +334,7 @@ class TestDatastoreHook:
         return_value=None,
     )
     @patch("airflow.providers.google.cloud.hooks.datastore.DatastoreHook.get_conn")
-    def test_export_to_storage_bucket_no_project_id(self, mock_get_conn, mock_project_id):
+    def test_export_to_storage_bucket_no_project_id(self, mock_get_conn, mock_project_id) -> None:
         self.datastore_hook.admin_connection = mock_get_conn.return_value
         bucket = "bucket"
         namespace = None
@@ -351,7 +351,7 @@ class TestDatastoreHook:
         assert "project_id" in str(ctx.value)
 
     @patch("airflow.providers.google.cloud.hooks.datastore.DatastoreHook.get_conn")
-    def test_import_from_storage_bucket(self, mock_get_conn):
+    def test_import_from_storage_bucket(self, mock_get_conn) -> None:
         self.datastore_hook.admin_connection = mock_get_conn.return_value
         bucket = "bucket"
         file = "file"
@@ -389,7 +389,7 @@ class TestDatastoreHook:
         return_value=None,
     )
     @patch("airflow.providers.google.cloud.hooks.datastore.DatastoreHook.get_conn")
-    def test_import_from_storage_bucket_no_project_id(self, mock_get_conn, mock_project_id):
+    def test_import_from_storage_bucket_no_project_id(self, mock_get_conn, mock_project_id) -> None:
         self.datastore_hook.admin_connection = mock_get_conn.return_value
         bucket = "bucket"
         file = "file"

@@ -60,7 +60,7 @@ def logging_toolset(wrapped_toolset, logger):
 
 class TestLoggingToolset:
     @pytest.mark.asyncio
-    async def test_logs_tool_call_name(self, logging_toolset, wrapped_toolset, logger, caplog):
+    async def test_logs_tool_call_name(self, logging_toolset, wrapped_toolset, logger, caplog) -> None:
         wrapped_toolset.call_tool = AsyncMock(return_value="result")
         ctx = MagicMock()
         tool = MagicMock()
@@ -71,7 +71,7 @@ class TestLoggingToolset:
         assert any("::group::Tool call: list_tables" in r.message for r in caplog.records)
 
     @pytest.mark.asyncio
-    async def test_logs_args_at_debug_level(self, logging_toolset, wrapped_toolset, logger, caplog):
+    async def test_logs_args_at_debug_level(self, logging_toolset, wrapped_toolset, logger, caplog) -> None:
         wrapped_toolset.call_tool = AsyncMock(return_value="result")
         ctx = MagicMock()
         tool = MagicMock()
@@ -83,7 +83,7 @@ class TestLoggingToolset:
         assert any('Tool args: {"schema": "public"}' in r.message for r in debug_records)
 
     @pytest.mark.asyncio
-    async def test_logs_timing(self, logging_toolset, wrapped_toolset, logger, caplog):
+    async def test_logs_timing(self, logging_toolset, wrapped_toolset, logger, caplog) -> None:
         wrapped_toolset.call_tool = AsyncMock(return_value="ok")
         ctx = MagicMock()
         tool = MagicMock()
@@ -95,7 +95,7 @@ class TestLoggingToolset:
         assert any("::endgroup::" in r.message for r in caplog.records)
 
     @pytest.mark.asyncio
-    async def test_logs_error_on_exception(self, logging_toolset, wrapped_toolset, logger, caplog):
+    async def test_logs_error_on_exception(self, logging_toolset, wrapped_toolset, logger, caplog) -> None:
         wrapped_toolset.call_tool = AsyncMock(side_effect=RuntimeError("boom"))
         ctx = MagicMock()
         tool = MagicMock()
@@ -152,7 +152,7 @@ class TestLoggingToolset:
         assert caplog.records[-1].message == "::endgroup::"
 
     @pytest.mark.asyncio
-    async def test_logs_control_flow_reason(self, logging_toolset, wrapped_toolset, logger, caplog):
+    async def test_logs_control_flow_reason(self, logging_toolset, wrapped_toolset, logger, caplog) -> None:
         wrapped_toolset.call_tool = AsyncMock(side_effect=ModelRetry("column X not found"))
 
         with caplog.at_level(logging.INFO, logger="test.logging_toolset"):
@@ -193,7 +193,7 @@ class TestLoggingToolset:
         assert not any(r.levelno >= logging.ERROR for r in caplog.records)
 
     @pytest.mark.asyncio
-    async def test_delegates_get_tools(self, logging_toolset, wrapped_toolset):
+    async def test_delegates_get_tools(self, logging_toolset, wrapped_toolset) -> None:
         ctx = MagicMock()
         tools = await logging_toolset.get_tools(ctx)
 
@@ -201,7 +201,7 @@ class TestLoggingToolset:
         wrapped_toolset.get_tools.assert_awaited_once_with(ctx)
 
     @pytest.mark.asyncio
-    async def test_empty_args_not_logged(self, logging_toolset, wrapped_toolset, caplog):
+    async def test_empty_args_not_logged(self, logging_toolset, wrapped_toolset, caplog) -> None:
         wrapped_toolset.call_tool = AsyncMock(return_value="ok")
         ctx = MagicMock()
         tool = MagicMock()
@@ -213,7 +213,7 @@ class TestLoggingToolset:
 
 
 class TestToolLoggingCapability:
-    def test_wraps_assembled_toolset(self, logger):
+    def test_wraps_assembled_toolset(self, logger) -> None:
         toolset = FunctionToolset()
 
         wrapped = ToolLoggingCapability(logger=logger).get_wrapper_toolset(toolset)
@@ -250,5 +250,5 @@ class TestToolLoggingCapability:
         assert any(record.message == "::group::Tool call: my_tool" for record in caplog.records)
         assert not any(record.message == "::group::Tool call: outer_my_tool" for record in caplog.records)
 
-    def test_is_not_serializable(self):
+    def test_is_not_serializable(self) -> None:
         assert ToolLoggingCapability.get_serialization_name() is None

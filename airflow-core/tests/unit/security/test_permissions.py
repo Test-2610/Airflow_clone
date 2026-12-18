@@ -20,7 +20,7 @@ from __future__ import annotations
 from airflow.security import permissions
 
 
-def test_resource_name_does_not_collide_with_reserved_resource_names():
+def test_resource_name_does_not_collide_with_reserved_resource_names() -> None:
     # Regression: a Dag literally named "DAGs" (the global resource name, and a valid
     # dag_id) must resolve to its own per-DAG resource, never the global one.
     assert permissions.resource_name(permissions.RESOURCE_DAG, permissions.RESOURCE_DAG) == "DAG:DAGs"

@@ -110,7 +110,7 @@ def mock_powershell_factory():
 @patch(f"{PsrpHook.__module__}.PowerShell", new_callable=mock_powershell_factory)
 @patch(f"{PsrpHook.__module__}.RunspacePool")
 class TestPsrpHook:
-    def test_get_conn(self, runspace_pool, powershell, ws_man):
+    def test_get_conn(self, runspace_pool, powershell, ws_man) -> None:
         hook = PsrpHook(CONNECTION_ID)
         assert hook.get_conn() is runspace_pool.return_value
 
@@ -129,7 +129,7 @@ class TestPsrpHook:
     @pytest.mark.parametrize(
         "logging_level", [pytest.param(None, id="none"), pytest.param(ERROR, id="ERROR")]
     )
-    def test_invoke(self, runspace_pool, powershell, ws_man, logging_level):
+    def test_invoke(self, runspace_pool, powershell, ws_man, logging_level) -> None:
         runspace_options = {"connection_name": "foo"}
         wsman_options = {"encryption": "auto"}
 
@@ -186,7 +186,7 @@ class TestPsrpHook:
         assert kwargs["connection_name"] == "foo"
         assert isinstance(kwargs["host"], PSHost)
 
-    def test_invoke_cmdlet(self, *mocks):
+    def test_invoke_cmdlet(self, *mocks) -> None:
         arguments = ("a", "b", "c")
         parameters = {"bar": "1", "baz": "2"}
         with PsrpHook(CONNECTION_ID) as hook:
@@ -195,17 +195,17 @@ class TestPsrpHook:
             assert [call({"bar": "1", "baz": "2"})] == ps.add_parameters.mock_calls
             assert [call(arg) for arg in arguments] == ps.add_argument.mock_calls
 
-    def test_invoke_powershell(self, *mocks):
+    def test_invoke_powershell(self, *mocks) -> None:
         with PsrpHook(CONNECTION_ID) as hook:
             ps = hook.invoke_powershell("foo")
             assert call("foo") in ps.add_script.mock_calls
 
-    def test_invoke_local_context(self, *mocks):
+    def test_invoke_local_context(self, *mocks) -> None:
         hook = PsrpHook(CONNECTION_ID)
         ps = hook.invoke_powershell("foo")
         assert call("foo") in ps.add_script.mock_calls
 
-    def test_test_connection(self, runspace_pool, *mocks):
+    def test_test_connection(self, runspace_pool, *mocks) -> None:
         connection = Connection(conn_type="psrp")
         connection.test_connection()
 

@@ -103,7 +103,7 @@ class TestRelativePathFromLogger:
             pytest.param("<stderr>", 2, id="stderr"),
         ],
     )
-    def test_returns_none_outside_base_log_folder(self, tmp_path, file_name, fileno):
+    def test_returns_none_outside_base_log_folder(self, tmp_path, file_name, fileno) -> None:
         logger = mock.Mock(spec=["_file"])
         logger._file = mock.Mock(spec=["name", "fileno"])
         logger._file.name = file_name
@@ -114,7 +114,7 @@ class TestRelativePathFromLogger:
 
 
 class TestMaskSecret:
-    def test_does_not_import_task_runner_outside_task_execution(self):
+    def test_does_not_import_task_runner_outside_task_execution(self) -> None:
         code = textwrap.dedent(
             """
             import sys
@@ -129,13 +129,13 @@ class TestMaskSecret:
 
         assert result.stdout.strip().splitlines()[-1] == "False"
 
-    def test_forwards_to_supervisor_in_task_execution(self, mock_supervisor_comms):
+    def test_forwards_to_supervisor_in_task_execution(self, mock_supervisor_comms) -> None:
         sdk_log.mask_secret("s3cr3t", name="password")
 
         mock_supervisor_comms.send.assert_called_once_with(MaskSecret(value="s3cr3t", name="password"))
 
     @pytest.mark.asyncio
-    async def test_async_forwards_to_supervisor_in_task_execution(self, mock_supervisor_comms):
+    async def test_async_forwards_to_supervisor_in_task_execution(self, mock_supervisor_comms) -> None:
         await sdk_log.amask_secret("s3cr3t", name="password")
 
         mock_supervisor_comms.asend.assert_awaited_once_with(MaskSecret(value="s3cr3t", name="password"))

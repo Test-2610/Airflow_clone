@@ -35,7 +35,7 @@ SERIALIZED_PARAMS = {
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_1_3_PLUS, reason="Param.serialize() form is 3.1.3+")
-def test_params_from_serialized_round_trips_param_serialize():
+def test_params_from_serialized_round_trips_param_serialize() -> None:
     original = {"reason": Param("", type=["string", "null"], description="Why")}
 
     rebuilt = params_from_serialized({key: param.serialize() for key, param in original.items()})
@@ -43,7 +43,7 @@ def test_params_from_serialized_round_trips_param_serialize():
     assert rebuilt.get_param("reason").serialize() == original["reason"].serialize()
 
 
-def test_params_from_serialized_keeps_each_schema():
+def test_params_from_serialized_keeps_each_schema() -> None:
     params = params_from_serialized(SERIALIZED_PARAMS)
 
     assert params.get_param("amount").schema == {"type": "integer", "minimum": 1}
@@ -51,7 +51,7 @@ def test_params_from_serialized_keeps_each_schema():
     assert params["reason"] == ""
 
 
-def test_validate_params_input_writes_valid_values():
+def test_validate_params_input_writes_valid_values() -> None:
     params = params_from_serialized(SERIALIZED_PARAMS)
 
     validate_params_input({"reason": "over limit", "amount": 5}, params)
@@ -75,7 +75,7 @@ def test_validate_params_input_writes_valid_values():
         ),
     ],
 )
-def test_validate_params_input_refuses_input_that_does_not_fit(params_input, error, match):
+def test_validate_params_input_refuses_input_that_does_not_fit(params_input, error, match) -> None:
     params = params_from_serialized(SERIALIZED_PARAMS)
 
     with pytest.raises(error, match=match):
@@ -89,7 +89,7 @@ def test_validate_params_input_refuses_input_that_does_not_fit(params_input, err
         pytest.param({"error": "boom", "error_type": "unknown"}, HITLTriggerEventError, id="other"),
     ],
 )
-def test_raise_for_error_event_maps_the_error_type(event, error):
+def test_raise_for_error_event_maps_the_error_type(event, error) -> None:
     with pytest.raises(error) as exc_info:
         raise_for_error_event(event)
 

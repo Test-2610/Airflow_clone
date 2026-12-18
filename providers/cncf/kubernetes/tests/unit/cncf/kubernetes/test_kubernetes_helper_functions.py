@@ -42,7 +42,7 @@ class DummyRetryState:
             self.outcome.exception = mock.Mock(return_value=exception)
 
 
-def test_should_retry_api():
+def test_should_retry_api() -> None:
     exc = HTTPError()
     assert _should_retry_api(exc)
 
@@ -65,7 +65,7 @@ def test_should_retry_api():
 class TestWaitRetryAfterOrExponential:
     @pytest.mark.no_wait_patch_disabled
     @pytest.mark.parametrize(("exception"), [SyncApiException, AsyncApiException])
-    def test_call_with_retry_after_header(self, exception):
+    def test_call_with_retry_after_header(self, exception) -> None:
         exc = exception(status=429)
         exc.headers = {"Retry-After": "15"}
         retry_state = DummyRetryState(exception=exc)
@@ -77,7 +77,7 @@ class TestWaitRetryAfterOrExponential:
         ("attempt_number", "expected_wait", "exception"),
         [(1, 1, SyncApiException), (4, 8, AsyncApiException)],
     )
-    def test_call_without_retry_after_header(self, attempt_number, expected_wait, exception):
+    def test_call_without_retry_after_header(self, attempt_number, expected_wait, exception) -> None:
         exc = exception(status=409)
         retry_state = DummyRetryState(exception=exc)
         retry_state.attempt_number = attempt_number
@@ -98,7 +98,7 @@ class TestCreateUniqueId:
             ("90AçLbˆˆç˙ßß˜˜˙c*a", "90aclb-c-ssss-c-a"),  # weird unicode
         ],
     )
-    def test_create_pod_id_task_only(self, val, expected):
+    def test_create_pod_id_task_only(self, val, expected) -> None:
         actual = create_unique_id(task_id=val, unique=False)
         assert actual == expected
         assert re.match(pod_name_regex, actual)
@@ -115,7 +115,7 @@ class TestCreateUniqueId:
             ("90AçLbˆˆç˙ßß˜˜˙c*a", "90aclb-c-ssss-c-a"),  # weird unicode
         ],
     )
-    def test_create_pod_id_dag_only(self, val, expected):
+    def test_create_pod_id_dag_only(self, val, expected) -> None:
         actual = create_unique_id(dag_id=val, unique=False)
         assert actual == expected
         assert re.match(pod_name_regex, actual)
@@ -132,18 +132,18 @@ class TestCreateUniqueId:
             ("90AçLbˆˆç˙ßß˜˜˙c*a", "90AçLbˆˆç˙ßß˜˜˙c*a", "90aclb-c-ssss-c-a-90aclb-c-ssss-c-a"),  # ugly
         ],
     )
-    def test_create_pod_id_dag_and_task(self, dag_id, task_id, expected):
+    def test_create_pod_id_dag_and_task(self, dag_id, task_id, expected) -> None:
         actual = create_unique_id(dag_id=dag_id, task_id=task_id, unique=False)
         assert actual == expected
         assert re.match(pod_name_regex, actual)
 
-    def test_create_pod_id_dag_too_long_with_suffix(self):
+    def test_create_pod_id_dag_too_long_with_suffix(self) -> None:
         actual = create_unique_id("0" * 254)
         assert len(actual) == 63
         assert re.match(r"0{54}-[a-z0-9]{8}", actual)
         assert re.match(pod_name_regex, actual)
 
-    def test_create_pod_id_dag_too_long_non_unique(self):
+    def test_create_pod_id_dag_too_long_non_unique(self) -> None:
         actual = create_unique_id("0" * 254, unique=False)
         assert len(actual) == 63
         assert re.match(r"0{63}", actual)
@@ -151,7 +151,7 @@ class TestCreateUniqueId:
 
     @pytest.mark.parametrize("unique", [True, False])
     @pytest.mark.parametrize("length", [25, 100, 200, 300])
-    def test_create_pod_id(self, length, unique):
+    def test_create_pod_id(self, length, unique) -> None:
         """Test behavior of max_length and unique."""
         dag_id = "dag-dag-dag-dag-dag-dag-dag-dag-dag-dag-dag-dag-dag-dag-dag-dag-"
         task_id = "task-task-task-task-task-task-task-task-task-task-task-task-task-task-task-task-task-"

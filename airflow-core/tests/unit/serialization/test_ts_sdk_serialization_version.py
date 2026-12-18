@@ -35,7 +35,7 @@ SERIALIZATION_VERSION_PATTERN = re.compile(
     not GENERATED_FIELDS_PATH.is_file(),
     reason="TypeScript SDK sources are absent (source distribution build)",
 )
-def test_ts_sdk_pins_the_current_serialization_version():
+def test_ts_sdk_pins_the_current_serialization_version() -> None:
     """
     The schema constrains ``__version`` only to a positive integer, so the TypeScript SDK
     pins it by hand. Without this check, bumping the serializer would leave the SDK emitting

@@ -129,7 +129,7 @@ class TestRolesService:
 
     # POST /roles
 
-    def test_create_role_success(self, get_fab_auth_manager, fab_auth_manager, security_manager):
+    def test_create_role_success(self, get_fab_auth_manager, fab_auth_manager, security_manager) -> None:
         security_manager.find_role.side_effect = [
             None,
             _make_role_obj("roleA", [("can_read", "DAG")]),
@@ -147,7 +147,7 @@ class TestRolesService:
             [{"role": "roleA", "perms": [("can_read", "DAG")]}]
         )
 
-    def test_create_role_conflict(self, get_fab_auth_manager, fab_auth_manager, security_manager):
+    def test_create_role_conflict(self, get_fab_auth_manager, fab_auth_manager, security_manager) -> None:
         security_manager.find_role.return_value = object()
         fab_auth_manager.security_manager = security_manager
         get_fab_auth_manager.return_value = fab_auth_manager
@@ -191,7 +191,7 @@ class TestRolesService:
 
     @patch("airflow.providers.fab.auth_manager.api_fastapi.services.roles.build_ordering")
     @patch("airflow.providers.fab.auth_manager.api_fastapi.services.roles.create_session")
-    def test_get_roles_happy_path(self, create_session, build_ordering, get_fab_auth_manager):
+    def test_get_roles_happy_path(self, create_session, build_ordering, get_fab_auth_manager) -> None:
         role1 = _make_role_obj("viewer", [("can_read", "DAG")])
         role2 = _make_role_obj("admin", [("can_read", "DAG")])
         fake_roles_result = _FakeScalarRoles([role1, role2])
@@ -237,7 +237,7 @@ class TestRolesService:
 
     # DELETE /roles/{name}
 
-    def test_delete_role_success(self, get_fab_auth_manager, fab_auth_manager, security_manager):
+    def test_delete_role_success(self, get_fab_auth_manager, fab_auth_manager, security_manager) -> None:
         security_manager.find_role.return_value = _make_role_obj("roleA", [])
         fab_auth_manager.security_manager = security_manager
         get_fab_auth_manager.return_value = fab_auth_manager
@@ -246,7 +246,7 @@ class TestRolesService:
 
         security_manager.delete_role.assert_called_once_with("roleA")
 
-    def test_delete_role_not_found(self, get_fab_auth_manager, fab_auth_manager, security_manager):
+    def test_delete_role_not_found(self, get_fab_auth_manager, fab_auth_manager, security_manager) -> None:
         security_manager.find_role.return_value = None
         fab_auth_manager.security_manager = security_manager
         get_fab_auth_manager.return_value = fab_auth_manager
@@ -257,7 +257,7 @@ class TestRolesService:
 
     # GET /roles/{name}
 
-    def test_get_role_success(self, get_fab_auth_manager, fab_auth_manager, security_manager):
+    def test_get_role_success(self, get_fab_auth_manager, fab_auth_manager, security_manager) -> None:
         security_manager.find_role.return_value = _make_role_obj("roleA", [("can_read", "DAG")])
         fab_auth_manager.security_manager = security_manager
         get_fab_auth_manager.return_value = fab_auth_manager
@@ -269,7 +269,7 @@ class TestRolesService:
         assert out.permissions[0].action.name == "can_read"
         assert out.permissions[0].resource.name == "DAG"
 
-    def test_get_role_not_found(self, get_fab_auth_manager, fab_auth_manager, security_manager):
+    def test_get_role_not_found(self, get_fab_auth_manager, fab_auth_manager, security_manager) -> None:
         security_manager.find_role.return_value = None
         fab_auth_manager.security_manager = security_manager
         get_fab_auth_manager.return_value = fab_auth_manager
@@ -503,7 +503,7 @@ class TestRolesService:
         assert ex.value.status_code == 400
         assert ex.value.detail == "'unknown_field' in update_mask is unknown"
 
-    def test_patch_role_not_found(self, get_fab_auth_manager, fab_auth_manager, security_manager):
+    def test_patch_role_not_found(self, get_fab_auth_manager, fab_auth_manager, security_manager) -> None:
         security_manager.find_role.return_value = None
         fab_auth_manager.security_manager = security_manager
         get_fab_auth_manager.return_value = fab_auth_manager
@@ -548,7 +548,7 @@ class TestRolesService:
         security_manager.remove_permission_from_role.assert_not_called()
 
     @patch("airflow.providers.fab.auth_manager.api_fastapi.services.roles.create_session")
-    def test_get_permissions_success(self, create_session, get_fab_auth_manager):
+    def test_get_permissions_success(self, create_session, get_fab_auth_manager) -> None:
         session = MagicMock()
         perm_obj = types.SimpleNamespace(
             action=types.SimpleNamespace(name="can_read"),
@@ -571,7 +571,7 @@ class TestRolesService:
         create_session.return_value.__exit__.assert_called_once_with(None, None, None)
 
     @patch("airflow.providers.fab.auth_manager.api_fastapi.services.roles.create_session")
-    def test_get_permissions_empty(self, create_session, get_fab_auth_manager):
+    def test_get_permissions_empty(self, create_session, get_fab_auth_manager) -> None:
         session = MagicMock()
         session.scalars.side_effect = [
             types.SimpleNamespace(one=lambda: 0),
@@ -586,7 +586,7 @@ class TestRolesService:
         create_session.return_value.__exit__.assert_called_once_with(None, None, None)
 
     @patch("airflow.providers.fab.auth_manager.api_fastapi.services.roles.create_session")
-    def test_get_permissions_with_multiple(self, create_session, get_fab_auth_manager):
+    def test_get_permissions_with_multiple(self, create_session, get_fab_auth_manager) -> None:
         session = MagicMock()
         perm_objs = [
             types.SimpleNamespace(

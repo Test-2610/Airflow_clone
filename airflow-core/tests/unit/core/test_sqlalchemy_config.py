@@ -112,7 +112,7 @@ class TestSqlAlchemySettings:
             "sqlite:///file::memory:?cache=shared",
         ],
     )
-    def test_prepare_engine_args_sqlite_in_memory_skips_pool_settings(self, conn_str, monkeypatch):
+    def test_prepare_engine_args_sqlite_in_memory_skips_pool_settings(self, conn_str, monkeypatch) -> None:
         """In-memory SQLite uses SingletonThreadPool which doesn't support pool_size/max_overflow."""
         monkeypatch.setattr(settings, "SQL_ALCHEMY_CONN", conn_str)
         engine_args = settings.prepare_engine_args()

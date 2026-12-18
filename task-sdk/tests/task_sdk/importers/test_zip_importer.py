@@ -90,7 +90,7 @@ class TestZipImporter:
     def mock_bundle(self, tmp_path):
         return SimpleNamespace(name="test_bundle", path=tmp_path)
 
-    def test_list_dag_definitions(self, mock_bundle):
+    def test_list_dag_definitions(self, mock_bundle) -> None:
         zip_path = mock_bundle.path / "sample.zip"
         with zipfile.ZipFile(zip_path, "w") as z:
             z.writestr("dag.py", "from airflow.sdk import DAG\n")
@@ -104,7 +104,7 @@ class TestZipImporter:
         assert [(d.zip_path, d.file_path) for d in members] == [(zip_path, "dag.py")]
         assert [e.error_type for e in errors] == ["zip_read_error"]
 
-    def test_list_prefers_source_over_pyc_and_skips_pycache(self, mock_bundle):
+    def test_list_prefers_source_over_pyc_and_skips_pycache(self, mock_bundle) -> None:
         zip_path = mock_bundle.path / "compiled.zip"
         with zipfile.ZipFile(zip_path, "w") as z:
             z.writestr("foo.py", "from airflow.sdk import DAG\n")
@@ -115,7 +115,7 @@ class TestZipImporter:
         definitions = list(ZipImporter().list_dag_definitions(mock_bundle))
         assert sorted(d.file_path for d in definitions) == ["bar.pyc", "foo.py"]
 
-    def test_list_dedups_over_supported_candidates_only(self, mock_bundle):
+    def test_list_dedups_over_supported_candidates_only(self, mock_bundle) -> None:
         # An unsupported .py must not suppress the supported .pyc beside it.
         zip_path = mock_bundle.path / "bytecode_only.zip"
         with zipfile.ZipFile(zip_path, "w") as z:
@@ -126,7 +126,7 @@ class TestZipImporter:
         definitions = list(importer.list_dag_definitions(mock_bundle))
         assert [d.file_path for d in definitions] == ["dag.pyc"]
 
-    def test_list_pairs_source_and_bytecode_case_insensitively(self, mock_bundle):
+    def test_list_pairs_source_and_bytecode_case_insensitively(self, mock_bundle) -> None:
         # `dag.PY` and `dag.pyc` are the same module, so only the source survives.
         zip_path = mock_bundle.path / "mixed_case.zip"
         with zipfile.ZipFile(zip_path, "w") as z:
@@ -136,7 +136,7 @@ class TestZipImporter:
         definitions = list(ZipImporter().list_dag_definitions(mock_bundle))
         assert [d.file_path for d in definitions] == ["dag.PY"]
 
-    def test_list_continues_past_unreadable_member(self, mock_bundle):
+    def test_list_continues_past_unreadable_member(self, mock_bundle) -> None:
         # A single bad member is reported and the rest of the archive is still discovered.
         zip_path = mock_bundle.path / "bad_member.zip"
         payload = b"# airflow dag BBBB\n"
@@ -157,7 +157,7 @@ class TestZipImporter:
     @mock.patch(
         "airflow.sdk.importers.zip_importer.zipfile.ZipFile", autospec=True, side_effect=zipfile.ZipFile
     )
-    def test_list_opens_archive_once(self, mock_zip_file, mock_bundle):
+    def test_list_opens_archive_once(self, mock_zip_file, mock_bundle) -> None:
         zip_path = mock_bundle.path / "many.zip"
         with zipfile.ZipFile(zip_path, "w") as z:
             for i in range(5):
@@ -169,7 +169,7 @@ class TestZipImporter:
         assert len(definitions) == 5
         mock_zip_file.assert_called_once_with(zip_path)
 
-    def test_import_zip_archive_with_dags(self, mock_bundle):
+    def test_import_zip_archive_with_dags(self, mock_bundle) -> None:
         zip_path = mock_bundle.path / "sample_dags.zip"
         with zipfile.ZipFile(zip_path, "w") as z:
             z.writestr("dag_a.py", "from airflow.sdk import DAG\ndag = DAG('zip_dag_a')\n")
@@ -181,7 +181,7 @@ class TestZipImporter:
         assert dags[0].bundle_name == "test_bundle"
         assert len(errors) == 0
 
-    def test_import_zip_archive_with_pyc_dag(self, mock_bundle, tmp_path):
+    def test_import_zip_archive_with_pyc_dag(self, mock_bundle, tmp_path) -> None:
         source_file = tmp_path / "compiled_dag.py"
         source_file.write_text("from airflow.sdk import DAG\ndag = DAG('zip_pyc_dag')\n")
         pyc_file = tmp_path / "compiled_dag.pyc"
@@ -203,7 +203,7 @@ class TestZipImporter:
         assert src.language == "python"
         assert "Sourceless bytecode" in src.source_code
 
-    def test_zipslip_traversal_and_metadata_skipped(self, mock_bundle):
+    def test_zipslip_traversal_and_metadata_skipped(self, mock_bundle) -> None:
         zip_path = mock_bundle.path / "malicious.zip"
         with zipfile.ZipFile(zip_path, "w") as z:
             z.writestr("subfolder/", "")
@@ -216,7 +216,7 @@ class TestZipImporter:
         assert dags[0].dag_id == "valid_dag"
         assert not (mock_bundle.path.parent / "evil_dag.py").exists()
 
-    def test_corrupted_zip_file(self, mock_bundle):
+    def test_corrupted_zip_file(self, mock_bundle) -> None:
         bad_zip = mock_bundle.path / "corrupted.zip"
         bad_zip.write_bytes(b"not a real zip")
 
@@ -226,7 +226,7 @@ class TestZipImporter:
         assert isinstance(items[0], DagImportError)
         assert items[0].error_type == "zip_read_error"
 
-    def test_zip_member_cross_import_via_python_importer(self, mock_bundle):
+    def test_zip_member_cross_import_via_python_importer(self, mock_bundle) -> None:
         # A member imported directly through PythonDagImporter (as the registry routes it by
         # suffix, not via ZipImporter) still resolves sibling-member imports, because the
         # definition's import_context puts its archive on sys.path.
@@ -244,14 +244,14 @@ class TestZipImporter:
         assert result.errors == []
         assert [d.dag_id for d in result.dags] == ["cross_7"]
 
-    def test_zip_member_fileloc_uses_os_sep(self, tmp_path):
+    def test_zip_member_fileloc_uses_os_sep(self, tmp_path) -> None:
         # The fileloc/relative loc join with os.sep (archive.zip/member.py) -- the form
         # airflow-core's ZIP_REGEX and open_maybe_zipped understand -- not a colon.
         member = ZipMemberDagDefinition(zip_path=tmp_path / "a.zip", file_path="sub/dag.py")
         assert repr(member) == os.path.join(str(tmp_path / "a.zip"), "sub/dag.py")
         assert member.get_relative_loc(tmp_path) == os.path.join("a.zip", "sub/dag.py")
 
-    def test_get_source_code_reads_member_not_archive(self, tmp_path):
+    def test_get_source_code_reads_member_not_archive(self, tmp_path) -> None:
         zip_path = tmp_path / "source_dags.zip"
         dag_content = "from airflow.sdk import DAG\ndag = DAG('src_dag')\n"
         with zipfile.ZipFile(zip_path, "w") as z:
@@ -272,7 +272,7 @@ class TestZipImporter:
         with pytest.raises(ValueError, match="No internal importer"):
             importer.get_source_code(FilesystemDagDefinition(path=zip_path))
 
-    def test_as_file_keeps_member_file_name(self, tmp_path):
+    def test_as_file_keeps_member_file_name(self, tmp_path) -> None:
         zip_path = tmp_path / "bundle.zip"
         with zipfile.ZipFile(zip_path, "w") as z:
             z.writestr("pipelines/my_pipeline.yaml", "pipelineId: my_pipeline\n")
@@ -283,7 +283,7 @@ class TestZipImporter:
             assert local_path.read_text() == "pipelineId: my_pipeline\n"
         assert not local_path.exists()
 
-    def test_zip_dag_definition_freshness_token(self, tmp_path):
+    def test_zip_dag_definition_freshness_token(self, tmp_path) -> None:
         zip_path = tmp_path / "fresh_bundle.zip"
         with zipfile.ZipFile(zip_path, "w") as z:
             z.writestr("dag.py", "from airflow.sdk import DAG\n")
@@ -292,7 +292,7 @@ class TestZipImporter:
         stat = zip_path.stat()
         assert member_def.freshness_token == f"{stat.st_mtime_ns}-{stat.st_size}-dag.py"
 
-    def test_zip_importer_internal_importers_from_list_of_specs(self, tmp_path, mock_bundle):
+    def test_zip_importer_internal_importers_from_list_of_specs(self, tmp_path, mock_bundle) -> None:
         importer = ZipImporter(
             internal_importers=[
                 {
@@ -312,7 +312,7 @@ class TestZipImporter:
         assert len(dags) == 1
         assert dags[0].dag_id == "custom_zip_dag"
 
-    def test_zip_importer_internal_importers_from_dict(self):
+    def test_zip_importer_internal_importers_from_dict(self) -> None:
         importer = ZipImporter(
             internal_importers={
                 ".py": PythonDagImporter(),
@@ -339,17 +339,17 @@ class TestZipImporter:
             ({".py": "invalid"}, "expected AbstractDagImporter or dictionary"),
         ],
     )
-    def test_zip_importer_invalid_configurations(self, config, match):
+    def test_zip_importer_invalid_configurations(self, config, match) -> None:
         with pytest.raises(AirflowConfigException, match=match):
             ZipImporter(internal_importers=config)
 
-    def test_zip_importer_custom_extensions(self):
+    def test_zip_importer_custom_extensions(self) -> None:
         importer = ZipImporter(extensions=[".bundle", ".zip"])
         assert importer.can_handle("test.bundle")
         assert importer.can_handle("test.zip")
         assert set(importer.supported_extensions) == {".bundle", ".zip"}
 
-    def test_zip_importer_internal_importers_non_extension(self, mock_bundle):
+    def test_zip_importer_internal_importers_non_extension(self, mock_bundle) -> None:
         """ZipImporter can route archive members to non-extension internal importers."""
         importer = ZipImporter(
             internal_importers=[

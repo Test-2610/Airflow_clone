@@ -55,7 +55,7 @@ class MockBaseHook:
 class TestGetAsyncConnection:
     @mock.patch("airflow.providers.common.compat.connection.BaseHook", new_callable=MockAgetBaseHook)
     @pytest.mark.asyncio
-    async def test_get_async_connection_with_aget(self, _, caplog):
+    async def test_get_async_connection_with_aget(self, _, caplog) -> None:
         with caplog.at_level(logging.DEBUG):
             conn = await get_async_connection("test_conn")
         assert conn.password == "secret_token_aget"
@@ -64,7 +64,7 @@ class TestGetAsyncConnection:
 
     @mock.patch("airflow.providers.common.compat.connection.BaseHook", new_callable=MockBaseHook)
     @pytest.mark.asyncio
-    async def test_get_async_connection_with_get_connection(self, _, caplog):
+    async def test_get_async_connection_with_get_connection(self, _, caplog) -> None:
         with caplog.at_level(logging.DEBUG):
             conn = await get_async_connection("test_conn")
         assert conn.password == "secret_token"
@@ -163,7 +163,7 @@ def _raising_extra_dejson():
 
 class TestGetAsyncExtraDejson:
     @pytest.mark.asyncio
-    async def test_uses_aextra_dejson_when_available(self, caplog):
+    async def test_uses_aextra_dejson_when_available(self, caplog) -> None:
         """Airflow 3.3.2+: the extra comes from ``Connection.aextra_dejson()``, masked asynchronously."""
         conn = mock.Mock(spec=["extra", "extra_dejson", "aextra_dejson"])
         conn.aextra_dejson = mock.AsyncMock(return_value={"api_key": "secret"})
@@ -205,7 +205,7 @@ class TestGetAsyncExtraDejson:
             pytest.param(json.dumps({"timeout": 30}), {"timeout": 30}, id="extra"),
         ],
     )
-    async def test_with_a_connection(self, extra, expected):
+    async def test_with_a_connection(self, extra, expected) -> None:
         conn = Connection(conn_id="test_conn", conn_type="http", extra=extra)
 
         assert await get_async_extra_dejson(conn) == expected

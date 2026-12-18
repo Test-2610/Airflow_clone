@@ -45,14 +45,14 @@ EXPECTED_DETAILS_URL = (
 class TestCloudStorageTransferLinkHelper:
     """Test the CloudStorageTransferLinkHelper with real operation names."""
 
-    def test_extract_parts_with_real_operation_name(self):
+    def test_extract_parts_with_real_operation_name(self) -> None:
         """Test extract_parts with a real Google Cloud Storage Transfer operation name."""
         transfer_operation, transfer_job = CloudStorageTransferLinkHelper.extract_parts(REAL_OPERATION_NAME)
 
         assert transfer_operation == "9876543210987654321-transferJobs-1234567890123456789"
         assert transfer_job == "transferJobs"
 
-    def test_extract_parts_with_various_real_formats(self):
+    def test_extract_parts_with_various_real_formats(self) -> None:
         """Test extract_parts with various real operation name formats."""
         test_cases = [
             ("transferOperations/12345-transferJobs-67890", "12345-transferJobs-67890", "transferJobs"),
@@ -69,21 +69,21 @@ class TestCloudStorageTransferLinkHelper:
             assert transfer_operation == expected_operation
             assert transfer_job == expected_job
 
-    def test_extract_parts_with_none_operation_name(self):
+    def test_extract_parts_with_none_operation_name(self) -> None:
         """Test extract_parts with None operation name."""
         transfer_operation, transfer_job = CloudStorageTransferLinkHelper.extract_parts(None)
 
         assert transfer_operation == ""
         assert transfer_job == ""
 
-    def test_extract_parts_with_empty_operation_name(self):
+    def test_extract_parts_with_empty_operation_name(self) -> None:
         """Test extract_parts with empty operation name."""
         transfer_operation, transfer_job = CloudStorageTransferLinkHelper.extract_parts("")
 
         assert transfer_operation == ""
         assert transfer_job == ""
 
-    def test_extract_parts_with_malformed_operation_names(self):
+    def test_extract_parts_with_malformed_operation_names(self) -> None:
         """Test extract_parts with malformed operation names that might occur in real scenarios."""
         test_cases = [
             ("invalid-format", IndexError),
@@ -109,7 +109,7 @@ class TestCloudStorageTransferLinkHelper:
 class TestCloudStorageTransferListLink:
     """Test the CloudStorageTransferListLink with real scenarios."""
 
-    def test_link_properties(self):
+    def test_link_properties(self) -> None:
         """Test that link properties are set correctly for real usage."""
         link = CloudStorageTransferListLink()
 
@@ -117,7 +117,7 @@ class TestCloudStorageTransferListLink:
         assert link.key == "cloud_storage_transfer"
         assert "{project_id}" in link.format_str
 
-    def test_format_str_with_real_project_id(self):
+    def test_format_str_with_real_project_id(self) -> None:
         """Test format_str generates correct URL for real project ID."""
         link = CloudStorageTransferListLink()
         formatted_url = link.format_str.format(project_id=REAL_PROJECT_ID)
@@ -126,7 +126,7 @@ class TestCloudStorageTransferListLink:
         assert formatted_url.startswith("https://console.cloud.google.com/transfer/jobs?project=")
         assert REAL_PROJECT_ID in formatted_url
 
-    def test_format_str_with_various_project_ids(self):
+    def test_format_str_with_various_project_ids(self) -> None:
         """Test format_str with various real project ID formats."""
         project_ids = [
             "my-project",
@@ -145,7 +145,7 @@ class TestCloudStorageTransferListLink:
 class TestCloudStorageTransferJobLink:
     """Test the CloudStorageTransferJobLink with real scenarios."""
 
-    def test_link_properties(self):
+    def test_link_properties(self) -> None:
         """Test that link properties are set correctly for real usage."""
         link = CloudStorageTransferJobLink()
 
@@ -154,7 +154,7 @@ class TestCloudStorageTransferJobLink:
         assert "{project_id}" in link.format_str
         assert "{transfer_job}" in link.format_str
 
-    def test_format_str_with_real_parameters(self):
+    def test_format_str_with_real_parameters(self) -> None:
         """Test format_str generates correct URL for real transfer job."""
         link = CloudStorageTransferJobLink()
         formatted_url = link.format_str.format(project_id=REAL_PROJECT_ID, transfer_job=REAL_TRANSFER_JOB)
@@ -164,7 +164,7 @@ class TestCloudStorageTransferJobLink:
         assert REAL_PROJECT_ID in formatted_url
         assert REAL_TRANSFER_JOB in formatted_url
 
-    def test_format_str_url_encoding(self):
+    def test_format_str_url_encoding(self) -> None:
         """Test that transfer job ID is properly URL encoded."""
         link = CloudStorageTransferJobLink()
         formatted_url = link.format_str.format(project_id=REAL_PROJECT_ID, transfer_job=REAL_TRANSFER_JOB)
@@ -176,7 +176,7 @@ class TestCloudStorageTransferJobLink:
 class TestCloudStorageTransferDetailsLink:
     """Test the CloudStorageTransferDetailsLink with real scenarios."""
 
-    def test_link_properties(self):
+    def test_link_properties(self) -> None:
         """Test that link properties are set correctly for real usage."""
         link = CloudStorageTransferDetailsLink()
 
@@ -186,7 +186,7 @@ class TestCloudStorageTransferDetailsLink:
         assert "{transfer_job}" in link.format_str
         assert "{transfer_operation}" in link.format_str
 
-    def test_format_str_with_real_parameters(self):
+    def test_format_str_with_real_parameters(self) -> None:
         """Test format_str generates correct URL for real transfer operation."""
         link = CloudStorageTransferDetailsLink()
 
@@ -202,14 +202,14 @@ class TestCloudStorageTransferDetailsLink:
         assert "transferJobs" in formatted_url
         assert "9876543210987654321-transferJobs-1234567890123456789" in formatted_url
 
-    def test_extract_parts_with_real_operation_name(self):
+    def test_extract_parts_with_real_operation_name(self) -> None:
         """Test extract_parts with real operation name."""
         transfer_operation, transfer_job = CloudStorageTransferDetailsLink.extract_parts(REAL_OPERATION_NAME)
 
         assert transfer_operation == "9876543210987654321-transferJobs-1234567890123456789"
         assert transfer_job == "transferJobs"
 
-    def test_extract_parts_edge_cases(self):
+    def test_extract_parts_edge_cases(self) -> None:
         """Test extract_parts with edge cases that might occur in production."""
         edge_cases = [
             ("transferOperations/1-transferJobs-2", "1-transferJobs-2", "transferJobs"),
@@ -226,7 +226,7 @@ class TestCloudStorageTransferDetailsLink:
             assert transfer_operation == expected_operation
             assert transfer_job == expected_job
 
-    def test_persist_method_with_real_operation_name(self):
+    def test_persist_method_with_real_operation_name(self) -> None:
         """Test persist method behavior with real operation name (unit test)."""
         link = CloudStorageTransferDetailsLink()
 
@@ -425,7 +425,7 @@ class TestCloudStorageTransferDetailsLink:
 class TestIntegrationScenarios:
     """Integration tests with real-world scenarios."""
 
-    def test_complete_transfer_workflow_links(self):
+    def test_complete_transfer_workflow_links(self) -> None:
         """Test all link types work together in a complete transfer workflow."""
         list_link = CloudStorageTransferListLink()
         list_url = list_link.format_str.format(project_id=REAL_PROJECT_ID)
@@ -451,7 +451,7 @@ class TestIntegrationScenarios:
         assert "transferJobs" in details_url
         assert "9876543210987654321-transferJobs-1234567890123456789" in details_url
 
-    def test_url_consistency_across_link_types(self):
+    def test_url_consistency_across_link_types(self) -> None:
         """Test that URLs are consistent across different link types."""
         base_url = "https://console.cloud.google.com/transfer"
 

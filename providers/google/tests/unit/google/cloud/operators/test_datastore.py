@@ -43,7 +43,7 @@ OPERATION_ID = "1234"
 
 class TestCloudDatastoreExportEntitiesOperator:
     @mock.patch(HOOK_PATH)
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         mock_hook.return_value.export_to_storage_bucket.return_value = {"name": OPERATION_ID}
         mock_hook.return_value.poll_operation_until_done.return_value = {
             "metadata": {"common": {"state": "SUCCESSFUL"}},
@@ -74,7 +74,7 @@ class TestCloudDatastoreExportEntitiesOperator:
 
 class TestCloudDatastoreImportEntitiesOperator:
     @mock.patch(HOOK_PATH)
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         mock_hook.return_value.import_from_storage_bucket.return_value = {"name": OPERATION_ID}
         mock_hook.return_value.poll_operation_until_done.return_value = {
             "metadata": {"common": {"state": "SUCCESSFUL"}}
@@ -104,7 +104,7 @@ class TestCloudDatastoreImportEntitiesOperator:
 
 class TestCloudDatastoreAllocateIds:
     @mock.patch(HOOK_PATH)
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         partial_keys = [1, 2, 3]
         op = CloudDatastoreAllocateIdsOperator(
             task_id="test_task",
@@ -122,7 +122,7 @@ class TestCloudDatastoreAllocateIds:
 
 class TestCloudDatastoreBeginTransaction:
     @mock.patch(HOOK_PATH)
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = CloudDatastoreBeginTransactionOperator(
             task_id="test_task",
             gcp_conn_id=CONN_ID,
@@ -139,7 +139,7 @@ class TestCloudDatastoreBeginTransaction:
 
 class TestCloudDatastoreCommit:
     @mock.patch(HOOK_PATH)
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = CloudDatastoreCommitOperator(
             task_id="test_task", gcp_conn_id=CONN_ID, project_id=PROJECT_ID, body=BODY
         )
@@ -151,7 +151,7 @@ class TestCloudDatastoreCommit:
 
 class TestCloudDatastoreDeleteOperation:
     @mock.patch(HOOK_PATH)
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = CloudDatastoreDeleteOperationOperator(task_id="test_task", gcp_conn_id=CONN_ID, name=TRANSACTION)
         op.execute({})
 
@@ -161,7 +161,7 @@ class TestCloudDatastoreDeleteOperation:
 
 class TestCloudDatastoreGetOperation:
     @mock.patch(HOOK_PATH)
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = CloudDatastoreGetOperationOperator(task_id="test_task", gcp_conn_id=CONN_ID, name=TRANSACTION)
         op.execute({})
 
@@ -171,7 +171,7 @@ class TestCloudDatastoreGetOperation:
 
 class TestCloudDatastoreRollback:
     @mock.patch(HOOK_PATH)
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = CloudDatastoreRollbackOperator(
             task_id="test_task",
             gcp_conn_id=CONN_ID,
@@ -188,7 +188,7 @@ class TestCloudDatastoreRollback:
 
 class TestCloudDatastoreRunQuery:
     @mock.patch(HOOK_PATH)
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = CloudDatastoreRunQueryOperator(
             task_id="test_task", gcp_conn_id=CONN_ID, project_id=PROJECT_ID, body=BODY
         )

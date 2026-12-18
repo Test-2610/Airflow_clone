@@ -29,7 +29,7 @@ from airflow_google_provider_resource_cleanup.commands.cmd_list_asset_types impo
 )
 
 
-def test_get_asset_hierarchy_builds_tree(tmp_path):
+def test_get_asset_hierarchy_builds_tree(tmp_path) -> None:
     resources_file = tmp_path / "resources.json"
     resources_file.write_text(
         """
@@ -59,7 +59,7 @@ def test_get_asset_hierarchy_builds_tree(tmp_path):
     ) == {"compute.googleapis.com/Disk"}
 
 
-def test_get_asset_hierarchy_rejects_non_list_json(tmp_path):
+def test_get_asset_hierarchy_rejects_non_list_json(tmp_path) -> None:
     resources_file = tmp_path / "resources.json"
     resources_file.write_text('{"assetType": "compute.googleapis.com/Instance"}')
 
@@ -67,7 +67,7 @@ def test_get_asset_hierarchy_rejects_non_list_json(tmp_path):
         _get_asset_hierarchy(resources_file)
 
 
-def test_print_tree_sorts_nodes(capsys):
+def test_print_tree_sorts_nodes(capsys) -> None:
     _print_tree(
         {
             "b.googleapis.com/Parent": {"children": {}},
@@ -88,7 +88,7 @@ def test_print_tree_sorts_nodes(capsys):
     ]
 
 
-def test_handle_list_asset_types(mock_args, capsys):
+def test_handle_list_asset_types(mock_args, capsys) -> None:
     with (
         patch.object(cmd_list_asset_types, "get_resources_file") as mock_get_resources_file,
         patch.object(cmd_list_asset_types, "_get_asset_hierarchy") as mock_get_asset_hierarchy,
@@ -106,7 +106,7 @@ def test_handle_list_asset_types(mock_args, capsys):
         assert "=" * 200 in capsys.readouterr().out
 
 
-def test_handle_list_asset_types_exits_when_resource_file_is_missing(mock_args, capsys):
+def test_handle_list_asset_types_exits_when_resource_file_is_missing(mock_args, capsys) -> None:
     with (
         patch.object(cmd_list_asset_types, "get_resources_file", return_value=Path("missing.json")),
         patch.object(cmd_list_asset_types, "_get_asset_hierarchy", side_effect=FileNotFoundError),

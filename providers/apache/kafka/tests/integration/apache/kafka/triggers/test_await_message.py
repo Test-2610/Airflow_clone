@@ -54,7 +54,7 @@ class TestTrigger:
         )
 
     @pytest.mark.asyncio
-    async def test_trigger_await_message_test_1(self):
+    async def test_trigger_await_message_test_1(self) -> None:
         """
         Await message waits for a message that returns truthy
         """

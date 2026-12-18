@@ -83,7 +83,7 @@ DLP_JOB_TRIGGER_PATH = f"projects/{PROJECT_ID}/jobTriggers/{TRIGGER_ID}"
 
 class TestCloudDLPCancelDLPJobOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_cancel_dlp_job(self, mock_hook):
+    def test_cancel_dlp_job(self, mock_hook) -> None:
         mock_hook.return_value.cancel_dlp_job.return_value = mock.MagicMock()
         operator = CloudDLPCancelDLPJobOperator(dlp_job_id=DLP_JOB_ID, task_id="id")
         operator.execute(context=mock.MagicMock())
@@ -102,7 +102,7 @@ class TestCloudDLPCancelDLPJobOperator:
 
 class TestCloudDLPCreateDeidentifyTemplateOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_create_deidentify_template(self, mock_hook):
+    def test_create_deidentify_template(self, mock_hook) -> None:
         mock_hook.return_value.create_deidentify_template.return_value = mock.MagicMock()
         mock_hook.return_value.create_deidentify_template.return_value = DeidentifyTemplate(name=DLP_JOB_PATH)
         operator = CloudDLPCreateDeidentifyTemplateOperator(organization_id=ORGANIZATION_ID, task_id="id")
@@ -124,7 +124,7 @@ class TestCloudDLPCreateDeidentifyTemplateOperator:
 
 class TestCloudDLPCreateDLPJobOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_create_dlp_job(self, mock_hook):
+    def test_create_dlp_job(self, mock_hook) -> None:
         mock_hook.return_value.create_dlp_job.return_value = DlpJob(
             name=DLP_JOB_PATH, state=DlpJob.JobState.PENDING
         )
@@ -149,7 +149,7 @@ class TestCloudDLPCreateDLPJobOperator:
 
 class TestCloudDLPCreateInspectTemplateOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_create_inspect_template(self, mock_hook):
+    def test_create_inspect_template(self, mock_hook) -> None:
         mock_hook.return_value.create_inspect_template.return_value = InspectTemplate(name=DLP_JOB_PATH)
         operator = CloudDLPCreateInspectTemplateOperator(organization_id=ORGANIZATION_ID, task_id="id")
         operator.execute(context=mock.MagicMock())
@@ -170,7 +170,7 @@ class TestCloudDLPCreateInspectTemplateOperator:
 
 class TestCloudDLPCreateJobTriggerOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_create_job_trigger(self, mock_hook):
+    def test_create_job_trigger(self, mock_hook) -> None:
         mock_hook.return_value.create_job_trigger.return_value = JobTrigger(name=DLP_JOB_TRIGGER_PATH)
         operator = CloudDLPCreateJobTriggerOperator(project_id=PROJECT_ID, task_id="id")
         operator.execute(context=mock.MagicMock())
@@ -190,7 +190,7 @@ class TestCloudDLPCreateJobTriggerOperator:
 
 class TestCloudDLPCreateStoredInfoTypeOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_create_stored_info_type(self, mock_hook):
+    def test_create_stored_info_type(self, mock_hook) -> None:
         mock_hook.return_value.create_stored_info_type.return_value = StoredInfoType(name=DLP_JOB_PATH)
         operator = CloudDLPCreateStoredInfoTypeOperator(organization_id=ORGANIZATION_ID, task_id="id")
         operator.execute(context=mock.MagicMock())
@@ -211,7 +211,7 @@ class TestCloudDLPCreateStoredInfoTypeOperator:
 
 class TestCloudDLPDeidentifyContentOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_deidentify_content(self, mock_hook):
+    def test_deidentify_content(self, mock_hook) -> None:
         mock_hook.return_value.deidentify_content.return_value = DeidentifyContentResponse()
         operator = CloudDLPDeidentifyContentOperator(project_id=PROJECT_ID, task_id="id")
         operator.execute(context=mock.MagicMock())
@@ -234,7 +234,7 @@ class TestCloudDLPDeidentifyContentOperator:
 
 class TestCloudDLPDeleteDeidentifyTemplateOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_delete_deidentify_template(self, mock_hook):
+    def test_delete_deidentify_template(self, mock_hook) -> None:
         mock_hook.return_value.delete_deidentify_template.return_value = mock.MagicMock()
         operator = CloudDLPDeleteDeidentifyTemplateOperator(
             template_id=TEMPLATE_ID, organization_id=ORGANIZATION_ID, task_id="id"
@@ -256,7 +256,7 @@ class TestCloudDLPDeleteDeidentifyTemplateOperator:
 
 class TestCloudDLPDeleteDlpJobOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_delete_dlp_job(self, mock_hook):
+    def test_delete_dlp_job(self, mock_hook) -> None:
         mock_hook.return_value.delete_dlp_job.return_value = mock.MagicMock()
         operator = CloudDLPDeleteDLPJobOperator(dlp_job_id=DLP_JOB_ID, project_id=PROJECT_ID, task_id="id")
         operator.execute(context=mock.MagicMock())
@@ -275,7 +275,7 @@ class TestCloudDLPDeleteDlpJobOperator:
 
 class TestCloudDLPDeleteInspectTemplateOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_delete_inspect_template(self, mock_hook):
+    def test_delete_inspect_template(self, mock_hook) -> None:
         mock_hook.return_value.delete_inspect_template.return_value = mock.MagicMock()
         operator = CloudDLPDeleteInspectTemplateOperator(
             template_id=TEMPLATE_ID, organization_id=ORGANIZATION_ID, task_id="id"
@@ -297,7 +297,7 @@ class TestCloudDLPDeleteInspectTemplateOperator:
 
 class TestCloudDLPDeleteJobTriggerOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_delete_job_trigger(self, mock_hook):
+    def test_delete_job_trigger(self, mock_hook) -> None:
         mock_hook.return_value.delete_job_trigger.return_value = mock.MagicMock()
         operator = CloudDLPDeleteJobTriggerOperator(
             job_trigger_id=TRIGGER_ID, project_id=PROJECT_ID, task_id="id"
@@ -318,7 +318,7 @@ class TestCloudDLPDeleteJobTriggerOperator:
 
 class TestCloudDLPDeleteStoredInfoTypeOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_delete_stored_info_type(self, mock_hook):
+    def test_delete_stored_info_type(self, mock_hook) -> None:
         mock_hook.return_value.delete_stored_info_type.return_value = mock.MagicMock()
         operator = CloudDLPDeleteStoredInfoTypeOperator(
             stored_info_type_id=STORED_INFO_TYPE_ID,
@@ -342,7 +342,7 @@ class TestCloudDLPDeleteStoredInfoTypeOperator:
 
 class TestCloudDLPGetDeidentifyTemplateOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_get_deidentify_template(self, mock_hook):
+    def test_get_deidentify_template(self, mock_hook) -> None:
         mock_hook.return_value.get_deidentify_template.return_value = DeidentifyTemplate()
         operator = CloudDLPGetDeidentifyTemplateOperator(
             template_id=TEMPLATE_ID, organization_id=ORGANIZATION_ID, task_id="id"
@@ -364,7 +364,7 @@ class TestCloudDLPGetDeidentifyTemplateOperator:
 
 class TestCloudDLPGetDlpJobOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_get_dlp_job(self, mock_hook):
+    def test_get_dlp_job(self, mock_hook) -> None:
         mock_hook.return_value.get_dlp_job.return_value = DlpJob()
         operator = CloudDLPGetDLPJobOperator(dlp_job_id=DLP_JOB_ID, project_id=PROJECT_ID, task_id="id")
         operator.execute(context=mock.MagicMock())
@@ -383,7 +383,7 @@ class TestCloudDLPGetDlpJobOperator:
 
 class TestCloudDLPGetInspectTemplateOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_get_inspect_template(self, mock_hook):
+    def test_get_inspect_template(self, mock_hook) -> None:
         mock_hook.return_value.get_inspect_template.return_value = InspectTemplate()
         operator = CloudDLPGetInspectTemplateOperator(
             template_id=TEMPLATE_ID, organization_id=ORGANIZATION_ID, task_id="id"
@@ -405,7 +405,7 @@ class TestCloudDLPGetInspectTemplateOperator:
 
 class TestCloudDLPGetJobTripperOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_get_job_trigger(self, mock_hook):
+    def test_get_job_trigger(self, mock_hook) -> None:
         mock_hook.return_value.get_job_trigger.return_value = JobTrigger()
         operator = CloudDLPGetDLPJobTriggerOperator(
             job_trigger_id=TRIGGER_ID, project_id=PROJECT_ID, task_id="id"
@@ -426,7 +426,7 @@ class TestCloudDLPGetJobTripperOperator:
 
 class TestCloudDLPGetStoredInfoTypeOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_get_stored_info_type(self, mock_hook):
+    def test_get_stored_info_type(self, mock_hook) -> None:
         mock_hook.return_value.get_stored_info_type.return_value = StoredInfoType()
         operator = CloudDLPGetStoredInfoTypeOperator(
             stored_info_type_id=STORED_INFO_TYPE_ID,
@@ -450,7 +450,7 @@ class TestCloudDLPGetStoredInfoTypeOperator:
 
 class TestCloudDLPInspectContentOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_inspect_content(self, mock_hook):
+    def test_inspect_content(self, mock_hook) -> None:
         inspect_template_name = "inspect_template_name/name"
         mock_hook.return_value.inspect_content.return_value = InspectContentResponse()
         operator = CloudDLPInspectContentOperator(
@@ -474,7 +474,7 @@ class TestCloudDLPInspectContentOperator:
 
 class TestCloudDLPListDeidentifyTemplatesOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_list_deidentify_templates(self, mock_hook):
+    def test_list_deidentify_templates(self, mock_hook) -> None:
         mock_hook.return_value.list_deidentify_templates.return_value = mock.MagicMock()
         operator = CloudDLPListDeidentifyTemplatesOperator(organization_id=ORGANIZATION_ID, task_id="id")
         operator.execute(context=mock.MagicMock())
@@ -495,7 +495,7 @@ class TestCloudDLPListDeidentifyTemplatesOperator:
 
 class TestCloudDLPListDlpJobsOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_list_dlp_jobs(self, mock_hook):
+    def test_list_dlp_jobs(self, mock_hook) -> None:
         mock_hook.return_value.list_dlp_jobs.return_value = mock.MagicMock()
         operator = CloudDLPListDLPJobsOperator(project_id=PROJECT_ID, task_id="id")
         operator.execute(context=mock.MagicMock())
@@ -517,7 +517,7 @@ class TestCloudDLPListDlpJobsOperator:
 
 class TestCloudDLPListInfoTypesOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_list_info_types(self, mock_hook):
+    def test_list_info_types(self, mock_hook) -> None:
         mock_hook.return_value.list_info_types.return_value = ListInfoTypesResponse()
         operator = CloudDLPListInfoTypesOperator(task_id="id")
         operator.execute(context=mock.MagicMock())
@@ -536,7 +536,7 @@ class TestCloudDLPListInfoTypesOperator:
 
 class TestCloudDLPListInspectTemplatesOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_list_inspect_templates(self, mock_hook):
+    def test_list_inspect_templates(self, mock_hook) -> None:
         mock_hook.return_value.list_inspect_templates.return_value = mock.MagicMock()
         operator = CloudDLPListInspectTemplatesOperator(organization_id=ORGANIZATION_ID, task_id="id")
         operator.execute(context=mock.MagicMock())
@@ -557,7 +557,7 @@ class TestCloudDLPListInspectTemplatesOperator:
 
 class TestCloudDLPListJobTriggersOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_list_job_triggers(self, mock_hook):
+    def test_list_job_triggers(self, mock_hook) -> None:
         mock_hook.return_value.list_job_triggers.return_value = mock.MagicMock()
         operator = CloudDLPListJobTriggersOperator(project_id=PROJECT_ID, task_id="id")
         operator.execute(context=mock.MagicMock())
@@ -578,7 +578,7 @@ class TestCloudDLPListJobTriggersOperator:
 
 class TestCloudDLPListStoredInfoTypesOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_list_stored_info_types(self, mock_hook):
+    def test_list_stored_info_types(self, mock_hook) -> None:
         mock_hook.return_value.list_stored_info_types.return_value = mock.MagicMock()
         operator = CloudDLPListStoredInfoTypesOperator(organization_id=ORGANIZATION_ID, task_id="id")
         operator.execute(context=mock.MagicMock())
@@ -599,7 +599,7 @@ class TestCloudDLPListStoredInfoTypesOperator:
 
 class TestCloudDLPRedactImageOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_redact_image(self, mock_hook):
+    def test_redact_image(self, mock_hook) -> None:
         mock_hook.return_value.redact_image.return_value = RedactImageResponse()
         operator = CloudDLPRedactImageOperator(project_id=PROJECT_ID, task_id="id")
         operator.execute(context=None)
@@ -621,7 +621,7 @@ class TestCloudDLPRedactImageOperator:
 
 class TestCloudDLPReidentifyContentOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_reidentify_content(self, mock_hook):
+    def test_reidentify_content(self, mock_hook) -> None:
         mock_hook.return_value.reidentify_content.return_value = ReidentifyContentResponse()
         operator = CloudDLPReidentifyContentOperator(project_id=PROJECT_ID, task_id="id")
         operator.execute(context=None)
@@ -644,7 +644,7 @@ class TestCloudDLPReidentifyContentOperator:
 
 class TestCloudDLPUpdateDeidentifyTemplateOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_update_deidentify_template(self, mock_hook):
+    def test_update_deidentify_template(self, mock_hook) -> None:
         mock_hook.return_value.update_deidentify_template.return_value = DeidentifyTemplate()
         operator = CloudDLPUpdateDeidentifyTemplateOperator(
             template_id=TEMPLATE_ID, organization_id=ORGANIZATION_ID, task_id="id"
@@ -668,7 +668,7 @@ class TestCloudDLPUpdateDeidentifyTemplateOperator:
 
 class TestCloudDLPUpdateInspectTemplateOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_update_inspect_template(self, mock_hook):
+    def test_update_inspect_template(self, mock_hook) -> None:
         mock_hook.return_value.update_inspect_template.return_value = InspectTemplate()
         operator = CloudDLPUpdateInspectTemplateOperator(
             template_id=TEMPLATE_ID, organization_id=ORGANIZATION_ID, task_id="id"
@@ -692,7 +692,7 @@ class TestCloudDLPUpdateInspectTemplateOperator:
 
 class TestCloudDLPUpdateJobTriggerOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_update_job_trigger(self, mock_hook):
+    def test_update_job_trigger(self, mock_hook) -> None:
         mock_hook.return_value.update_job_trigger.return_value = JobTrigger()
         operator = CloudDLPUpdateJobTriggerOperator(job_trigger_id=TRIGGER_ID, task_id="id")
         operator.execute(context=mock.MagicMock())
@@ -713,7 +713,7 @@ class TestCloudDLPUpdateJobTriggerOperator:
 
 class TestCloudDLPUpdateStoredInfoTypeOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dlp.CloudDLPHook")
-    def test_update_stored_info_type(self, mock_hook):
+    def test_update_stored_info_type(self, mock_hook) -> None:
         mock_hook.return_value.update_stored_info_type.return_value = StoredInfoType()
         operator = CloudDLPUpdateStoredInfoTypeOperator(
             stored_info_type_id=STORED_INFO_TYPE_ID,

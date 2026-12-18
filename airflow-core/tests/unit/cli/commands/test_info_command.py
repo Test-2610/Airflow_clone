@@ -38,7 +38,7 @@ class TestPiiAnonymizer:
     def setup_method(self) -> None:
         self.instance = info_command.PiiAnonymizer()
 
-    def test_should_remove_pii_from_path(self):
+    def test_should_remove_pii_from_path(self) -> None:
         home_path = os.path.expanduser("~/airflow/config")
         assert self.instance.process_path(home_path) == "${HOME}/airflow/config"
 
@@ -71,7 +71,7 @@ class TestPiiAnonymizer:
             ),
         ],
     )
-    def test_should_remove_pii_from_url(self, before, after):
+    def test_should_remove_pii_from_url(self, before, after) -> None:
         assert after == self.instance.process_url(before)
 
     @pytest.mark.parametrize(
@@ -138,7 +138,7 @@ class TestAirflowInfo:
             ("logging", "remote_base_log_folder"): "s3://logs-name",
         }
     )
-    def test_airflow_info(self):
+    def test_airflow_info(self) -> None:
         importlib.reload(airflow_local_settings)
         configure_logging()
 
@@ -155,17 +155,17 @@ class TestAirflowInfo:
         }
         assert self.unique_items(instance._airflow_info) == expected
 
-    def test_system_info(self):
+    def test_system_info(self) -> None:
         instance = info_command.AirflowInfo(info_command.NullAnonymizer())
         expected = {"uname", "architecture", "OS", "python_location", "locale", "python_version"}
         assert self.unique_items(instance._system_info) == expected
 
-    def test_paths_info(self):
+    def test_paths_info(self) -> None:
         instance = info_command.AirflowInfo(info_command.NullAnonymizer())
         expected = {"airflow_on_path", "airflow_home", "system_path", "python_path"}
         assert self.unique_items(instance._paths_info) == expected
 
-    def test_tools_info(self):
+    def test_tools_info(self) -> None:
         instance = info_command.AirflowInfo(info_command.NullAnonymizer())
         expected = {
             "cloud_sql_proxy",
@@ -185,7 +185,7 @@ class TestAirflowInfo:
             ("database", "sql_alchemy_conn"): "postgresql+psycopg2://postgres:airflow@postgres/airflow",
         }
     )
-    def test_show_info(self, stdout_capture):
+    def test_show_info(self, stdout_capture) -> None:
         with stdout_capture as stdout:
             info_command.show_info(self.parser.parse_args(["info"]))
 
@@ -199,7 +199,7 @@ class TestAirflowInfo:
             ("database", "sql_alchemy_conn"): "postgresql+psycopg2://postgres:airflow@postgres/airflow",
         }
     )
-    def test_show_info_anonymize(self, stdout_capture):
+    def test_show_info_anonymize(self, stdout_capture) -> None:
         with stdout_capture as stdout:
             info_command.show_info(self.parser.parse_args(["info", "--anonymize"]))
 
@@ -207,7 +207,7 @@ class TestAirflowInfo:
         assert airflow_version in output
         assert "postgresql+psycopg2://p...s:PASSWORD@postgres/airflow" in output
 
-    def test_file_io_flag_is_rejected(self):
+    def test_file_io_flag_is_rejected(self) -> None:
         # --file-io uploaded the report to file.io, which stopped accepting anonymous
         # uploads; the flag is gone rather than failing on every invocation. Pin the
         # message, not just the exit code: argparse exits 2 for a missing subcommand too.

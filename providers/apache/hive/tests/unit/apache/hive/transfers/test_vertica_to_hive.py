@@ -52,7 +52,7 @@ class TestVerticaToHiveTransfer:
         side_effect=mock_get_conn,
     )
     @mock.patch("airflow.providers.apache.hive.transfers.vertica_to_hive.HiveCliHook.load_file")
-    def test_select_insert_transfer(self, *args):
+    def test_select_insert_transfer(self, *args) -> None:
         """
         Test check selection from vertica into memory and
         after that inserting into mysql

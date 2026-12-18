@@ -59,7 +59,7 @@ class TestBigQueryToMsSqlOperator:
         "airflow.providers.google.cloud.transfers.bigquery_to_sql.BigQueryHook",
         return_value=mock.MagicMock(list_rows=mock.MagicMock(side_effect=[TEST_ROWS, []])),
     )
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = BigQueryToMsSqlOperator(
             task_id=TASK_ID,
             source_project_dataset_table=f"{TEST_PROJECT_ID}.{TEST_DATASET}.{TEST_TABLE_ID}",

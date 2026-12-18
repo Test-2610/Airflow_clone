@@ -50,7 +50,7 @@ class FakeRemoteLogIO:
         return cls()
 
 
-def test_cleanup_providers_manager_runtime(cleanup_providers_manager):
+def test_cleanup_providers_manager_runtime(cleanup_providers_manager) -> None:
     """Check the cleanup provider manager functionality."""
     provider_manager = ProvidersManagerTaskRuntime()
     # Check by type name since symlinks create different module paths
@@ -67,7 +67,7 @@ class TestProvidersManagerRuntime:
     def inject_fixtures(self, caplog, cleanup_providers_manager_runtime):
         self._caplog = caplog
 
-    def test_hooks_deprecation_warnings_generated(self):
+    def test_hooks_deprecation_warnings_generated(self) -> None:
         providers_manager = ProvidersManagerTaskRuntime()
         providers_manager._provider_dict["test-package"] = ProviderInfo(
             version="0.0.1",
@@ -77,7 +77,7 @@ class TestProvidersManagerRuntime:
             providers_manager._discover_hooks()
         assert warning_records
 
-    def test_hooks_deprecation_warnings_not_generated(self):
+    def test_hooks_deprecation_warnings_not_generated(self) -> None:
         with warnings.catch_warnings(record=True) as warning_records:
             providers_manager = ProvidersManagerTaskRuntime()
             providers_manager._provider_dict["apache-airflow-providers-sftp"] = ProviderInfo(
@@ -95,7 +95,7 @@ class TestProvidersManagerRuntime:
             providers_manager._discover_hooks()
         assert [w.message for w in warning_records if "hook-class-names" in str(w.message)] == []
 
-    def test_warning_logs_generated(self):
+    def test_warning_logs_generated(self) -> None:
         providers_manager = ProvidersManagerTaskRuntime()
         providers_manager._hooks_lazy_dict = LazyDictWithCache()
         with self._caplog.at_level(logging.WARNING):
@@ -126,7 +126,7 @@ class TestProvidersManagerRuntime:
         )
         assert "sftp" not in providers_manager._hooks_lazy_dict
 
-    def test_warning_logs_not_generated(self):
+    def test_warning_logs_not_generated(self) -> None:
         with self._caplog.at_level(logging.WARNING):
             providers_manager = ProvidersManagerTaskRuntime()
             providers_manager._provider_dict["apache-airflow-providers-sftp"] = ProviderInfo(
@@ -146,7 +146,7 @@ class TestProvidersManagerRuntime:
         assert not self._caplog.records
         assert "sftp" in providers_manager.hooks
 
-    def test_already_registered_conn_type_in_provide(self):
+    def test_already_registered_conn_type_in_provide(self) -> None:
         with self._caplog.at_level(logging.WARNING):
             providers_manager = ProvidersManagerTaskRuntime()
             providers_manager._provider_dict["apache-airflow-providers-dummy"] = ProviderInfo(
@@ -201,7 +201,7 @@ class TestProvidersManagerRuntime:
             pytest.param("postgresql", "postgres", id="alias"),
         ],
     )
-    def test_warns_about_a_connection_type_read_back_under_another_name(self, declared, read_back_as):
+    def test_warns_about_a_connection_type_read_back_under_another_name(self, declared, read_back_as) -> None:
         """
         Such a type registers verbatim and resolves for a connection created through the UI,
         the REST API or the CLI, so nothing fails there. Every connection read from a URI or
@@ -222,7 +222,7 @@ class TestProvidersManagerRuntime:
         assert entries[0]["read_back_as"] == read_back_as
         assert entries[0]["packages"] == ["apache-airflow-providers-dummy"]
 
-    def test_warns_about_a_connection_type_a_uri_cannot_carry(self):
+    def test_warns_about_a_connection_type_a_uri_cannot_carry(self) -> None:
         """A type that is not a usable scheme is lost altogether rather than re-spelled."""
         with self._caplog.at_level(logging.WARNING):
             providers_manager = ProvidersManagerTaskRuntime()
@@ -239,7 +239,7 @@ class TestProvidersManagerRuntime:
         assert len(entries) == 1
         assert entries[0]["connection_types"] == ["dummy vendor"]
 
-    def test_warns_when_two_providers_declare_the_two_spellings_of_one_name(self):
+    def test_warns_when_two_providers_declare_the_two_spellings_of_one_name(self) -> None:
         """
         This one resolves rather than failing, which is why get_hook() cannot report it: the
         connection is handed whichever hook holds the decoded name, so it can belong to the
@@ -264,7 +264,7 @@ class TestProvidersManagerRuntime:
             "apache-airflow-providers-two",
         ]
 
-    def test_does_not_warn_about_a_connection_type_that_survives_being_stored(self):
+    def test_does_not_warn_about_a_connection_type_that_survives_being_stored(self) -> None:
         with self._caplog.at_level(logging.WARNING):
             providers_manager = ProvidersManagerTaskRuntime()
             providers_manager._provider_dict["apache-airflow-providers-dummy"] = self._provider_declaring(
@@ -288,7 +288,7 @@ class TestProvidersManagerRuntime:
             "foo-bar_baz",
         ],
     )
-    def test_stored_name_matches_a_real_connection_round_trip(self, declared):
+    def test_stored_name_matches_a_real_connection_round_trip(self, declared) -> None:
         """
         The check models what get_uri() writes and what reading a connection back decodes,
         so it has to agree with actually doing it. This fails if either side changes.
@@ -299,7 +299,7 @@ class TestProvidersManagerRuntime:
             Connection.from_uri(uri, conn_id="c").conn_type
         )
 
-    def test_hooks(self):
+    def test_hooks(self) -> None:
         with warnings.catch_warnings(record=True) as warning_records:
             with self._caplog.at_level(logging.WARNING):
                 provider_manager = ProvidersManagerTaskRuntime()
@@ -314,7 +314,7 @@ class TestProvidersManagerRuntime:
 
     @skip_if_not_on_main
     @pytest.mark.execution_timeout(150)
-    def test_hook_values(self):
+    def test_hook_values(self) -> None:
         provider_dependencies = json.loads(
             (AIRFLOW_ROOT_PATH / "generated" / "provider_dependencies.json").read_text()
         )
@@ -355,7 +355,7 @@ class TestProvidersManagerRuntime:
         assert [w.message for w in warning_records if "hook-class-names" in str(w.message)] == []
 
     @patch("airflow.sdk.providers_manager_runtime.import_string")
-    def test_optional_feature_no_warning(self, mock_importlib_import_string):
+    def test_optional_feature_no_warning(self, mock_importlib_import_string) -> None:
         with self._caplog.at_level(logging.WARNING):
             mock_importlib_import_string.side_effect = AirflowOptionalProviderFeatureException()
             providers_manager = ProvidersManagerTaskRuntime()
@@ -368,7 +368,7 @@ class TestProvidersManagerRuntime:
             assert self._caplog.messages == []
 
     @patch("airflow.sdk.providers_manager_runtime.import_string")
-    def test_optional_feature_debug(self, mock_importlib_import_string):
+    def test_optional_feature_debug(self, mock_importlib_import_string) -> None:
         with self._caplog.at_level(logging.INFO):
             mock_importlib_import_string.side_effect = AirflowOptionalProviderFeatureException()
             providers_manager = ProvidersManagerTaskRuntime()
@@ -382,13 +382,13 @@ class TestProvidersManagerRuntime:
                 "Optional provider feature disabled when importing 'HookClass' from 'test_package' package"
             ]
 
-    def test_already_initialized_provider_configs_emits_deprecation_warning(self):
+    def test_already_initialized_provider_configs_emits_deprecation_warning(self) -> None:
         """Test that already_initialized_provider_configs emits a DeprecationWarning."""
         pm = ProvidersManagerTaskRuntime()
         with pytest.warns(DeprecationWarning, match="already_initialized_provider_configs.*deprecated"):
             pm.already_initialized_provider_configs
 
-    def test_initialize_provider_configs_can_reload_sdk_conf(self):
+    def test_initialize_provider_configs_can_reload_sdk_conf(self) -> None:
         from airflow.sdk.configuration import conf
 
         providers_manager = ProvidersManagerTaskRuntime()
@@ -423,7 +423,7 @@ class TestProvidersManagerRuntime:
         finally:
             conf.invalidate_cache()
 
-    def test_register_remote_logging_by_scheme(self):
+    def test_register_remote_logging_by_scheme(self) -> None:
         providers_manager = ProvidersManagerTaskRuntime()
         providers_manager._provider_dict = LazyDictWithCache()
         providers_manager._provider_dict["fake.remote.logging"] = ProviderInfo(
@@ -445,7 +445,7 @@ class TestProvidersManagerRuntime:
             package_name="fake.remote.logging",
         )
 
-    def test_register_remote_logging_duplicate_scheme_first_wins(self):
+    def test_register_remote_logging_duplicate_scheme_first_wins(self) -> None:
         providers_manager = ProvidersManagerTaskRuntime()
         providers_manager._provider_dict = LazyDictWithCache()
         providers_manager._provider_dict["fake.remote.logging.first"] = ProviderInfo(
@@ -463,7 +463,7 @@ class TestProvidersManagerRuntime:
         assert len(providers_manager._remote_logging_info_list) == 1
         assert providers_manager._remote_logging_info_list[0].package_name == "fake.remote.logging.first"
 
-    def test_register_remote_logging_bad_class_filtered(self):
+    def test_register_remote_logging_bad_class_filtered(self) -> None:
         providers_manager = ProvidersManagerTaskRuntime()
         providers_manager._provider_dict = LazyDictWithCache()
         providers_manager._provider_dict["fake.remote.logging"] = ProviderInfo(

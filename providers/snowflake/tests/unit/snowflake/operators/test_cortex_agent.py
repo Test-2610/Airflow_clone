@@ -86,7 +86,7 @@ class TestSnowflakeCortexAgentOperator:
         "run_agent",
         autospec=True,
     )
-    def test_execute(self, mock_run_agent, operator_kwargs, expected_kwargs):
+    def test_execute(self, mock_run_agent, operator_kwargs, expected_kwargs) -> None:
         response = {"content": [{"type": "text", "text": "Hello"}]}
         mock_run_agent.return_value = response
         messages = [{"role": "user", "content": "Hello"}]
@@ -164,7 +164,7 @@ class TestSnowflakeCortexAgentCreateOperator:
         "create_agent",
         autospec=True,
     )
-    def test_execute(self, mock_create_agent, operator_kwargs, expected_kwargs):
+    def test_execute(self, mock_create_agent, operator_kwargs, expected_kwargs) -> None:
         response = {"status": "created"}
         mock_create_agent.return_value = response
 
@@ -187,7 +187,7 @@ class TestSnowflakeCortexAgentCreateOperator:
         )
         assert result == response
 
-    def test_invalid_create_mode(self):
+    def test_invalid_create_mode(self) -> None:
         with pytest.raises(ValueError, match="'OR_REPLACE' is not a valid CreateMode"):
             SnowflakeCortexAgentCreateOperator(
                 task_id="create_agent",
@@ -246,7 +246,7 @@ class TestSnowflakeCortexAgentUpdateOperator:
         "update_agent",
         autospec=True,
     )
-    def test_execute(self, mock_update_agent, operator_kwargs, expected_kwargs):
+    def test_execute(self, mock_update_agent, operator_kwargs, expected_kwargs) -> None:
         response = {}
         mock_update_agent.return_value = response
 
@@ -277,7 +277,7 @@ class TestSnowflakeCortexAgentUpdateOperator:
         SnowflakeCortexAgentUpdateOperator,
     ],
 )
-def test_configuration_template_renderers(operator_class):
+def test_configuration_template_renderers(operator_class) -> None:
     operator = operator_class(
         task_id=TASK_ID,
         database="MY_DATABASE",
@@ -316,7 +316,7 @@ class TestSnowflakeCortexAgentDeleteOperator:
         "delete_agent",
         autospec=True,
     )
-    def test_execute(self, mock_delete_agent, operator_kwargs, expected_kwargs):
+    def test_execute(self, mock_delete_agent, operator_kwargs, expected_kwargs) -> None:
         response = {"status": "deleted"}
         mock_delete_agent.return_value = response
 

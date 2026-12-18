@@ -49,7 +49,7 @@ def mock_dict(d: dict):
 
 
 class TestDatabricksOperatorSharedFunctions:
-    def test_normalise_json_content(self):
+    def test_normalise_json_content(self) -> None:
         test_json = {
             "test_bool": True,
             "test_int": 1,
@@ -69,7 +69,7 @@ class TestDatabricksOperatorSharedFunctions:
         }
         assert normalise_json_content(test_json) == expected
 
-    def test_normalise_json_content_with_xcom_arg(self):
+    def test_normalise_json_content_with_xcom_arg(self) -> None:
         """XComArg values should be passed through since they resolve at runtime."""
         from airflow.providers.common.compat.sdk import DAG, BaseOperator
 
@@ -82,7 +82,7 @@ class TestDatabricksOperatorSharedFunctions:
         assert result["job_id"] is xcom_arg
         assert result["name"] == "test"
 
-    def test_validate_trigger_event_success(self):
+    def test_validate_trigger_event_success(self) -> None:
         event = {
             "run_id": RUN_ID,
             "run_page_url": RUN_PAGE_URL,
@@ -91,21 +91,21 @@ class TestDatabricksOperatorSharedFunctions:
         }
         assert validate_trigger_event(event) is None
 
-    def test_validate_trigger_event_failure(self):
+    def test_validate_trigger_event_failure(self) -> None:
         event = {}
         with pytest.raises(AirflowException):
             validate_trigger_event(event)
 
-    def test_make_jsonb_safe_strips_nul_bytes(self):
+    def test_make_jsonb_safe_strips_nul_bytes(self) -> None:
         assert make_jsonb_safe("PK\x03\x04binary\x00error") == "PK\x03\x04binaryerror"
 
-    def test_make_jsonb_safe_strips_unpaired_surrogates(self):
+    def test_make_jsonb_safe_strips_unpaired_surrogates(self) -> None:
         assert make_jsonb_safe("bad\ud800surrogate\udfff") == "badsurrogate"
 
-    def test_make_jsonb_safe_leaves_clean_text_unchanged(self):
+    def test_make_jsonb_safe_leaves_clean_text_unchanged(self) -> None:
         assert make_jsonb_safe(ERROR_MESSAGE) == ERROR_MESSAGE
 
-    def test_make_jsonb_safe_passes_through_non_strings(self):
+    def test_make_jsonb_safe_passes_through_non_strings(self) -> None:
         assert make_jsonb_safe(123) == 123
 
 
@@ -113,7 +113,7 @@ class TestExtractFailedTaskErrors:
     """Test cases for the extract_failed_task_errors utility function (synchronous version)"""
 
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook")
-    def test_extract_failed_task_errors_success_run(self, mock_hook_class):
+    def test_extract_failed_task_errors_success_run(self, mock_hook_class) -> None:
         """Test that no errors are extracted for successful runs"""
         hook = mock_hook_class.return_value
         run_state = RunState("TERMINATED", "SUCCESS", "")
@@ -133,7 +133,7 @@ class TestExtractFailedTaskErrors:
         hook.get_run_output.assert_not_called()
 
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook")
-    def test_extract_failed_task_errors_failed_run_no_tasks(self, mock_hook_class):
+    def test_extract_failed_task_errors_failed_run_no_tasks(self, mock_hook_class) -> None:
         """Test that no errors are extracted for failed runs with no tasks"""
         hook = mock_hook_class.return_value
         run_state = RunState("TERMINATED", "FAILED", "Job failed")
@@ -153,7 +153,7 @@ class TestExtractFailedTaskErrors:
         hook.get_run_output.assert_not_called()
 
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook")
-    def test_extract_failed_task_errors_single_failed_task_with_error_output(self, mock_hook_class):
+    def test_extract_failed_task_errors_single_failed_task_with_error_output(self, mock_hook_class) -> None:
         """Test extracting errors from a single failed task with error in run output"""
         hook = mock_hook_class.return_value
         hook.get_run_output = mock_dict({"error": ERROR_MESSAGE})
@@ -192,7 +192,7 @@ class TestExtractFailedTaskErrors:
         hook.get_run_output.assert_called_once_with(TASK_RUN_ID_1)
 
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook")
-    def test_extract_failed_task_errors_sanitizes_error_output(self, mock_hook_class):
+    def test_extract_failed_task_errors_sanitizes_error_output(self, mock_hook_class) -> None:
         """Error text with jsonb-incompatible characters is sanitized so it can be persisted."""
         hook = mock_hook_class.return_value
         hook.get_run_output = mock_dict({"error": "PK\x03\x04\x00broken\ud800"})
@@ -262,7 +262,7 @@ class TestExtractFailedTaskErrors:
         hook.get_run_output.assert_called_once_with(TASK_RUN_ID_1)
 
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook")
-    def test_extract_failed_task_errors_multiple_failed_tasks(self, mock_hook_class):
+    def test_extract_failed_task_errors_multiple_failed_tasks(self, mock_hook_class) -> None:
         """Test extracting errors from multiple failed tasks"""
         hook = mock_hook_class.return_value
         hook.get_run_output = mock_dict({"error": ERROR_MESSAGE})
@@ -315,7 +315,7 @@ class TestExtractFailedTaskErrors:
         assert hook.get_run_output.call_count == 2
 
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook")
-    def test_extract_failed_task_errors_mixed_task_states(self, mock_hook_class):
+    def test_extract_failed_task_errors_mixed_task_states(self, mock_hook_class) -> None:
         """Test extracting errors when some tasks succeed and some fail"""
         hook = mock_hook_class.return_value
         hook.get_run_output = mock_dict({"error": ERROR_MESSAGE})
@@ -363,7 +363,7 @@ class TestExtractFailedTaskErrors:
         hook.get_run_output.assert_called_once_with(TASK_RUN_ID_2)
 
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook")
-    def test_extract_failed_task_errors_reports_a_retried_task_once(self, mock_hook_class):
+    def test_extract_failed_task_errors_reports_a_retried_task_once(self, mock_hook_class) -> None:
         """A task that was retried and failed again is reported once, from its last attempt"""
         hook = mock_hook_class.return_value
         hook.get_run_output = mock_dict({"error": ERROR_MESSAGE})
@@ -398,7 +398,7 @@ class TestExtractFailedTaskErrors:
         hook.get_run_output.assert_called_once_with(TASK_RUN_ID_2)
 
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook")
-    def test_extract_failed_task_errors_skips_task_that_succeeded_on_retry(self, mock_hook_class):
+    def test_extract_failed_task_errors_skips_task_that_succeeded_on_retry(self, mock_hook_class) -> None:
         """A task whose retry succeeded is not reported, even though its first attempt failed"""
         hook = mock_hook_class.return_value
         hook.get_run_output = mock_dict({"error": ERROR_MESSAGE})
@@ -438,7 +438,7 @@ class TestExtractFailedTaskErrorsAsync:
 
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook")
     @pytest.mark.asyncio
-    async def test_extract_failed_task_errors_async_success_run(self, mock_hook_class):
+    async def test_extract_failed_task_errors_async_success_run(self, mock_hook_class) -> None:
         """Test that no errors are extracted for successful runs (async)"""
         hook = mock_hook_class.return_value
         hook.a_get_run_output = mock.AsyncMock()
@@ -461,7 +461,7 @@ class TestExtractFailedTaskErrorsAsync:
 
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook")
     @pytest.mark.asyncio
-    async def test_extract_failed_task_errors_async_single_failed_task(self, mock_hook_class):
+    async def test_extract_failed_task_errors_async_single_failed_task(self, mock_hook_class) -> None:
         """Test extracting errors from a single failed task (async)"""
         hook = mock_hook_class.return_value
         hook.a_get_run_output = mock.AsyncMock(return_value={"error": ERROR_MESSAGE})
@@ -501,7 +501,7 @@ class TestExtractFailedTaskErrorsAsync:
 
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook")
     @pytest.mark.asyncio
-    async def test_extract_failed_task_errors_async_sanitizes_error_output(self, mock_hook_class):
+    async def test_extract_failed_task_errors_async_sanitizes_error_output(self, mock_hook_class) -> None:
         """Error text with jsonb-incompatible characters is sanitized so it can be persisted (async)."""
         hook = mock_hook_class.return_value
         hook.a_get_run_output = mock.AsyncMock(return_value={"error": "PK\x03\x04\x00broken\ud800"})
@@ -533,7 +533,7 @@ class TestExtractFailedTaskErrorsAsync:
 
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook")
     @pytest.mark.asyncio
-    async def test_extract_failed_task_errors_async_multiple_failed_tasks(self, mock_hook_class):
+    async def test_extract_failed_task_errors_async_multiple_failed_tasks(self, mock_hook_class) -> None:
         """Test extracting errors from multiple failed tasks (async)"""
         hook = mock_hook_class.return_value
         hook.a_get_run_output = mock.AsyncMock(return_value={"error": ERROR_MESSAGE})
@@ -587,7 +587,7 @@ class TestExtractFailedTaskErrorsAsync:
 
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook")
     @pytest.mark.asyncio
-    async def test_extract_failed_task_errors_async_fallback_to_state_message(self, mock_hook_class):
+    async def test_extract_failed_task_errors_async_fallback_to_state_message(self, mock_hook_class) -> None:
         """Test async function falls back to state message when no error in output"""
         hook = mock_hook_class.return_value
         hook.a_get_run_output = mock.AsyncMock(return_value={})  # No error in output
@@ -627,7 +627,7 @@ class TestExtractFailedTaskErrorsAsync:
 
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook")
     @pytest.mark.asyncio
-    async def test_extract_failed_task_errors_async_edge_case_empty_tasks(self, mock_hook_class):
+    async def test_extract_failed_task_errors_async_edge_case_empty_tasks(self, mock_hook_class) -> None:
         """Test async function with failed run but empty tasks list"""
         hook = mock_hook_class.return_value
         hook.a_get_run_output = mock.AsyncMock()

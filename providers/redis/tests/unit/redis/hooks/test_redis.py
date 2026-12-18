@@ -27,7 +27,7 @@ from airflow.providers.redis.hooks.redis import RedisHook
 
 class TestRedisHook:
     @pytest.mark.db_test
-    def test_get_conn(self):
+    def test_get_conn(self) -> None:
         hook = RedisHook(redis_conn_id="redis_default")
         assert hook.redis is None
 
@@ -41,7 +41,7 @@ class TestRedisHook:
     @mock.patch(
         "airflow.providers.redis.hooks.redis.RedisHook.get_connection",
     )
-    def test_get_conn_with_extra_config(self, mock_get_connection, mock_redis):
+    def test_get_conn_with_extra_config(self, mock_get_connection, mock_redis) -> None:
         connection = Connection(
             login="user",
             password="password",
@@ -80,7 +80,7 @@ class TestRedisHook:
 
     @mock.patch("airflow.providers.redis.hooks.redis.Redis")
     @mock.patch("airflow.providers.redis.hooks.redis.RedisHook.get_connection")
-    def test_client_identification_with_driver_info(self, mock_get_connection, mock_redis):
+    def test_client_identification_with_driver_info(self, mock_get_connection, mock_redis) -> None:
         """When DriverInfo is available, the Redis client is created with a driver_info kwarg."""
         mock_get_connection.return_value = Connection(host="h", port=1, login="u", password="p")
         fake_driver_info = mock.MagicMock()
@@ -102,7 +102,7 @@ class TestRedisHook:
     @mock.patch("airflow.providers.redis.hooks.redis.RedisHook.get_connection")
     @mock.patch("airflow.providers.redis.hooks.redis.DriverInfo", None)
     @mock.patch("airflow.providers.redis.hooks.redis._SUPPORTS_LIB_NAME", True)
-    def test_client_identification_with_lib_name(self, mock_get_connection, mock_redis):
+    def test_client_identification_with_lib_name(self, mock_get_connection, mock_redis) -> None:
         """When DriverInfo is unavailable but lib_name is supported, lib_name kwarg is passed."""
         mock_get_connection.return_value = Connection(host="h", port=1, login="u", password="p")
         RedisHook().get_conn()
@@ -115,7 +115,7 @@ class TestRedisHook:
     @mock.patch("airflow.providers.redis.hooks.redis.RedisHook.get_connection")
     @mock.patch("airflow.providers.redis.hooks.redis.DriverInfo", None)
     @mock.patch("airflow.providers.redis.hooks.redis._SUPPORTS_LIB_NAME", False)
-    def test_client_identification_unsupported(self, mock_get_connection, mock_redis):
+    def test_client_identification_unsupported(self, mock_get_connection, mock_redis) -> None:
         """When neither DriverInfo nor lib_name is supported, no identification kwarg is passed."""
         mock_get_connection.return_value = Connection(host="h", port=1, login="u", password="p")
         RedisHook().get_conn()
@@ -125,7 +125,7 @@ class TestRedisHook:
         assert "lib_name" not in call_kwargs
 
     @pytest.mark.db_test
-    def test_get_conn_password_stays_none(self):
+    def test_get_conn_password_stays_none(self) -> None:
         hook = RedisHook(redis_conn_id="redis_default")
         hook.get_conn()
         assert hook.password is None
@@ -146,7 +146,7 @@ class TestRedisHook:
     @mock.patch("airflow.providers.redis.hooks.redis.Redis")
     @mock.patch("airflow.providers.redis.hooks.redis.RedisCluster")
     @mock.patch("airflow.providers.redis.hooks.redis.RedisHook.get_connection")
-    def test_get_conn_cluster_mode(self, mock_get_connection, mock_redis_cluster, mock_redis):
+    def test_get_conn_cluster_mode(self, mock_get_connection, mock_redis_cluster, mock_redis) -> None:
         connection = Connection(login="user", password="password", host="node-1", port=6379)
         connection.set_extra('{"cluster": true, "ssl": true, "ssl_cert_reqs": "required"}')
         mock_get_connection.return_value = connection
@@ -180,7 +180,7 @@ class TestRedisHook:
 
     @mock.patch("airflow.providers.redis.hooks.redis.RedisCluster")
     @mock.patch("airflow.providers.redis.hooks.redis.RedisHook.get_connection")
-    def test_get_conn_cluster_mode_accepts_db_zero(self, mock_get_connection, mock_redis_cluster):
+    def test_get_conn_cluster_mode_accepts_db_zero(self, mock_get_connection, mock_redis_cluster) -> None:
         """`db` defaults to 0 in the connection form, so that value must not be treated as a conflict."""
         connection = Connection(host="node-1", port=6379)
         connection.set_extra('{"cluster": true, "db": 0}')
@@ -212,7 +212,7 @@ class TestRedisHook:
             pytest.param("", [], id="empty"),
         ],
     )
-    def test_build_startup_nodes(self, raw_nodes, expected):
+    def test_build_startup_nodes(self, raw_nodes, expected) -> None:
         nodes = RedisHook(startup_nodes=raw_nodes)._build_startup_nodes()
 
         assert [(node.host, node.port) for node in nodes] == expected
@@ -227,7 +227,7 @@ class TestRedisHook:
             pytest.param(6379, "must be a comma-separated string", id="not-a-string"),
         ],
     )
-    def test_build_startup_nodes_rejects_invalid_entries(self, raw_nodes, expected_error):
+    def test_build_startup_nodes_rejects_invalid_entries(self, raw_nodes, expected_error) -> None:
         with pytest.raises(ValueError, match=expected_error):
             RedisHook(startup_nodes=raw_nodes)._build_startup_nodes()
 
@@ -235,7 +235,7 @@ class TestRedisHook:
     @mock.patch("airflow.providers.redis.hooks.redis.RedisHook.get_connection")
     @mock.patch("airflow.providers.redis.hooks.redis.DriverInfo", None)
     @mock.patch("airflow.providers.redis.hooks.redis._SUPPORTS_LIB_NAME", True)
-    def test_cluster_mode_passes_client_identification(self, mock_get_connection, mock_redis_cluster):
+    def test_cluster_mode_passes_client_identification(self, mock_get_connection, mock_redis_cluster) -> None:
         connection = Connection(host="node-1", port=6379)
         connection.set_extra('{"cluster": true}')
         mock_get_connection.return_value = connection

@@ -33,7 +33,7 @@ PAGERDUTY_API_DEFAULT_CONN_ID = PagerdutyEventsHook.default_conn_name
 
 class TestPagerdutyNotifier:
     @mock.patch("airflow.providers.pagerduty.notifications.pagerduty.PagerdutyEventsHook")
-    def test_notifier(self, mock_pagerduty_event_hook):
+    def test_notifier(self, mock_pagerduty_event_hook) -> None:
         dag = DAG("test_notifier")
         notifier = send_pagerduty_notification(summary="DISK at 99%", severity="critical", action="trigger")
         notifier({"dag": dag})
@@ -52,7 +52,7 @@ class TestPagerdutyNotifier:
         )
 
     @mock.patch("airflow.providers.pagerduty.notifications.pagerduty.PagerdutyEventsHook")
-    def test_notifier_with_notifier_class(self, mock_pagerduty_event_hook):
+    def test_notifier_with_notifier_class(self, mock_pagerduty_event_hook) -> None:
         dag = DAG("test_notifier")
         notifier = PagerdutyNotifier(summary="DISK at 99%", severity="critical", action="trigger")
         notifier({"dag": dag})
@@ -71,7 +71,7 @@ class TestPagerdutyNotifier:
         )
 
     @mock.patch("airflow.providers.pagerduty.notifications.pagerduty.PagerdutyEventsHook")
-    def test_notifier_templated(self, mock_pagerduty_event_hook):
+    def test_notifier_templated(self, mock_pagerduty_event_hook) -> None:
         dag = DAG("test_notifier")
 
         notifier = PagerdutyNotifier(
@@ -115,7 +115,7 @@ class TestPagerdutyNotifier:
         "airflow.providers.pagerduty.notifications.pagerduty.PagerdutyEventsAsyncHook.send_event",
         new_callable=mock.AsyncMock,
     )
-    async def test_async_notifier(self, mock_async_hook, create_dag_without_db):
+    async def test_async_notifier(self, mock_async_hook, create_dag_without_db) -> None:
         notifier = send_pagerduty_notification(summary="DISK at 99%", severity="critical", action="trigger")
         await notifier.async_notify({"dag": create_dag_without_db("test_pagerduty_notifier")})
         mock_async_hook.assert_called_once_with(

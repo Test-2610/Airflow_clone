@@ -115,7 +115,7 @@ def test_local_refresh_attaches_claim_after_new_inventory_without_invalidating_a
     assert claim.attempt_id == new.id
 
 
-def test_inventory_created_before_claim_cannot_acknowledge_new_missing_file_request(api_manager):
+def test_inventory_created_before_claim_cannot_acknowledge_new_missing_file_request(api_manager) -> None:
     manager, _, bundle, _, work = api_manager
     source = manager._bundle_parse_sources[bundle.name]
     old_inventory = DagBundleInventoryBody(

@@ -101,7 +101,7 @@ class TestXComObjectStorageBackend:
         with conf_vars(configuration):
             yield
 
-    def test_value_db(self, task_instance, mock_supervisor_comms, session):
+    def test_value_db(self, task_instance, mock_supervisor_comms, session) -> None:
         session.add(task_instance)
         session.commit()
         XCom = resolve_xcom_backend()
@@ -126,7 +126,7 @@ class TestXComObjectStorageBackend:
         )
         assert value == {"key": "value"}
 
-    def test_value_storage(self, task_instance, mock_supervisor_comms, session):
+    def test_value_storage(self, task_instance, mock_supervisor_comms, session) -> None:
         session.add(task_instance)
         session.commit()
         XCom = resolve_xcom_backend()
@@ -249,7 +249,7 @@ class TestXComObjectStorageBackend:
             )
             assert str(p) == qry.first().value
 
-    def test_clear(self, task_instance, session, mock_supervisor_comms):
+    def test_clear(self, task_instance, session, mock_supervisor_comms) -> None:
         session.add(task_instance)
         session.commit()
         XCom = resolve_xcom_backend()
@@ -399,7 +399,7 @@ class TestXComObjectStorageBackend:
     @conf_vars({("common.io", "xcom_objectstorage_compression"): ""})
     @pytest.mark.parametrize("key", ["a/key", "k" * 300, ".", "report.gz", "data.zip"])
     @pytest.mark.parametrize("ti_id", [uuid.uuid4(), None], ids=["own-push", "another-tasks-xcom"])
-    def test_store_value_writes_a_path_for_the_task_instance_or_for_the_write(self, ti_id, key):
+    def test_store_value_writes_a_path_for_the_task_instance_or_for_the_write(self, ti_id, key) -> None:
         value = {"key": "bigvaluebigvaluebigvalue" * 100}
         coordinate = XComCoordinate("dag", "run", "task", ti_id)
 
@@ -412,7 +412,7 @@ class TestXComObjectStorageBackend:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="store_value is called from Airflow 3.4")
     @conf_vars({("common.io", "xcom_objectstorage_compression"): ""})
-    def test_store_value_keeps_a_small_value_in_the_database(self, tmp_path):
+    def test_store_value_keeps_a_small_value_in_the_database(self, tmp_path) -> None:
         coordinate = XComCoordinate("dag", "run", "task", uuid.uuid4())
 
         stored = XComObjectStorageBackend.store_value(coordinate, "key", "small")
@@ -423,7 +423,7 @@ class TestXComObjectStorageBackend:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="store_value is called from Airflow 3.4")
     @conf_vars({("common.io", "xcom_objectstorage_compression"): "gzip"})
-    def test_store_value_appends_the_compression_suffix(self):
+    def test_store_value_appends_the_compression_suffix(self) -> None:
         value = {"key": "bigvaluebigvaluebigvalue" * 100}
         coordinate = XComCoordinate("dag", "run", "task", uuid.uuid4())
 
@@ -434,7 +434,7 @@ class TestXComObjectStorageBackend:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="store_value is called from Airflow 3.4")
     @conf_vars({("common.io", "xcom_objectstorage_compression"): ""})
-    def test_store_value_shortens_the_path_to_fit_the_key_limit(self, monkeypatch):
+    def test_store_value_shortens_the_path_to_fit_the_key_limit(self, monkeypatch) -> None:
         value = {"key": "bigvaluebigvaluebigvalue" * 100}
         base = str(xcom_backend._get_base_path())
         monkeypatch.setattr(xcom_backend, "_MAX_PATH_LENGTH", len(base.encode()) + 1 + 200)
@@ -447,7 +447,7 @@ class TestXComObjectStorageBackend:
         assert XComObjectStorageBackend.load_value(stored) == value
 
     @conf_vars({("common.io", "xcom_objectstorage_compression"): "gzip"})
-    def test_compression(self, task_instance, session, mock_supervisor_comms):
+    def test_compression(self, task_instance, session, mock_supervisor_comms) -> None:
         session.add(task_instance)
         session.commit()
 
@@ -571,7 +571,7 @@ class TestXComObjectStorageBackend:
             assert deserialized_data == expected_value
 
     @pytest.mark.parametrize("path", ["", "relative/xcom", "/abs/xcom"])
-    def test_serialize_value_rejects_a_path_without_a_scheme(self, path):
+    def test_serialize_value_rejects_a_path_without_a_scheme(self, path) -> None:
         with conf_vars(
             {
                 ("common.io", "xcom_objectstorage_path"): path,
@@ -583,7 +583,7 @@ class TestXComObjectStorageBackend:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="store_value is called from Airflow 3.4")
     @pytest.mark.parametrize("path", ["", "relative/xcom", "/abs/xcom"])
-    def test_store_value_rejects_a_path_without_a_scheme(self, path):
+    def test_store_value_rejects_a_path_without_a_scheme(self, path) -> None:
         coordinate = XComCoordinate("dag", "run", "task", uuid.uuid4())
         with conf_vars(
             {
@@ -595,7 +595,7 @@ class TestXComObjectStorageBackend:
                 XComObjectStorageBackend.store_value(coordinate, "key", "value")
 
     @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="store_value is called from Airflow 3.4")
-    def test_store_value_without_a_path_keeps_values_in_the_database_when_nothing_is_offloaded(self):
+    def test_store_value_without_a_path_keeps_values_in_the_database_when_nothing_is_offloaded(self) -> None:
         coordinate = XComCoordinate("dag", "run", "task", uuid.uuid4())
         with conf_vars(
             {

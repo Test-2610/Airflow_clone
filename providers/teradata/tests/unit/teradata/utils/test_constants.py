@@ -20,61 +20,61 @@ from __future__ import annotations
 from airflow.providers.teradata.utils.constants import Constants
 
 
-def test_create_operations():
+def test_create_operations() -> None:
     assert Constants.CC_CREATE_OPR == "CREATE"
 
 
-def test_create_suspend_operations():
+def test_create_suspend_operations() -> None:
     assert Constants.CC_CREATE_SUSPEND_OPR == "CREATE_SUSPEND"
 
 
-def test_drop_operations():
+def test_drop_operations() -> None:
     assert Constants.CC_DROP_OPR == "DROP"
 
 
-def test_suspend_operations():
+def test_suspend_operations() -> None:
     assert Constants.CC_SUSPEND_OPR == "SUSPEND"
 
 
-def test_resume_operations():
+def test_resume_operations() -> None:
     assert Constants.CC_RESUME_OPR == "RESUME"
 
 
-def test_initialize_db_status():
+def test_initialize_db_status() -> None:
     assert Constants.CC_INITIALIZE_DB_STATUS == "Initializing"
 
 
-def test_suspend_db_status():
+def test_suspend_db_status() -> None:
     assert Constants.CC_SUSPEND_DB_STATUS == "Suspended"
 
 
-def test_resume_db_status():
+def test_resume_db_status() -> None:
     assert Constants.CC_RESUME_DB_STATUS == "Running"
 
 
-def test_operation_success_message():
+def test_operation_success_message() -> None:
     expected_msg = "Compute Cluster %s  %s operation completed successfully."
     assert expected_msg == Constants.CC_OPR_SUCCESS_STATUS_MSG
 
 
-def test_empty_profile_error_message():
+def test_empty_profile_error_message() -> None:
     expected_msg = "Failed to %s the Vantage Cloud Lake Compute Cluster Instance due to an invalid compute cluster profile name."
     assert expected_msg == Constants.CC_OPR_EMPTY_PROFILE_ERROR_MSG
 
 
-def test_non_exists_message():
+def test_non_exists_message() -> None:
     expected_msg = "Failed to %s the Vantage Cloud Lake Compute Cluster Instance because the specified compute cluster does not exist or the user lacks the necessary permissions to access the Compute Cluster Instance."
     assert expected_msg == Constants.CC_GRP_PRP_NON_EXISTS_MSG
 
 
-def test_lake_support_only_message():
+def test_lake_support_only_message() -> None:
     expected_msg = "Failed to %s the Vantage Cloud Lake Compute Cluster Instance  because the Compute Cluster feature is supported only on the Vantage Cloud Lake system."
     assert expected_msg == Constants.CC_GRP_LAKE_SUPPORT_ONLY_MSG
 
 
-def test_timeout_value():
+def test_timeout_value() -> None:
     assert Constants.CC_OPR_TIME_OUT == 1200
 
 
-def test_poll_interval():
+def test_poll_interval() -> None:
     assert Constants.CC_POLL_INTERVAL == 60

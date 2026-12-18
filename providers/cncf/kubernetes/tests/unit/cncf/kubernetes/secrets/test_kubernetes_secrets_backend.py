@@ -50,7 +50,7 @@ def _make_secret_list(secrets: list):
 class TestKubernetesSecretsBackendConnections:
     @mock.patch(f"{MODULE_PATH}.namespace", new_callable=mock.PropertyMock, return_value="default")
     @mock.patch(f"{MODULE_PATH}.client", new_callable=mock.PropertyMock)
-    def test_get_conn_value_uri(self, mock_client, mock_namespace):
+    def test_get_conn_value_uri(self, mock_client, mock_namespace) -> None:
         """Test reading a connection URI from a Kubernetes secret."""
         uri = "postgresql://user:pass@host:5432/db"
         mock_client.return_value.list_namespaced_secret.return_value = _make_secret_list(
@@ -69,7 +69,7 @@ class TestKubernetesSecretsBackendConnections:
 
     @mock.patch(f"{MODULE_PATH}.namespace", new_callable=mock.PropertyMock, return_value="default")
     @mock.patch(f"{MODULE_PATH}.client", new_callable=mock.PropertyMock)
-    def test_get_conn_value_json(self, mock_client, mock_namespace):
+    def test_get_conn_value_json(self, mock_client, mock_namespace) -> None:
         """Test reading a JSON-formatted connection from a Kubernetes secret."""
         conn_json = json.dumps(
             {
@@ -94,7 +94,7 @@ class TestKubernetesSecretsBackendConnections:
 
     @mock.patch(f"{MODULE_PATH}.namespace", new_callable=mock.PropertyMock, return_value="default")
     @mock.patch(f"{MODULE_PATH}.client", new_callable=mock.PropertyMock)
-    def test_get_conn_value_not_found(self, mock_client, mock_namespace):
+    def test_get_conn_value_not_found(self, mock_client, mock_namespace) -> None:
         """Test that a missing secret returns None."""
         mock_client.return_value.list_namespaced_secret.return_value = _make_secret_list([])
 
@@ -105,7 +105,7 @@ class TestKubernetesSecretsBackendConnections:
 
     @mock.patch(f"{MODULE_PATH}.namespace", new_callable=mock.PropertyMock, return_value="default")
     @mock.patch(f"{MODULE_PATH}.client", new_callable=mock.PropertyMock)
-    def test_get_conn_value_uses_team_specific_secret_first(self, mock_client, mock_namespace):
+    def test_get_conn_value_uses_team_specific_secret_first(self, mock_client, mock_namespace) -> None:
         mock_client.return_value.list_namespaced_secret.side_effect = [
             _make_secret_list([_make_secret({"value": "team-conn"})]),
         ]
@@ -161,7 +161,7 @@ class TestKubernetesSecretsBackendConnections:
 class TestKubernetesSecretsBackendVariables:
     @mock.patch(f"{MODULE_PATH}.namespace", new_callable=mock.PropertyMock, return_value="default")
     @mock.patch(f"{MODULE_PATH}.client", new_callable=mock.PropertyMock)
-    def test_get_variable(self, mock_client, mock_namespace):
+    def test_get_variable(self, mock_client, mock_namespace) -> None:
         """Test reading a variable from a Kubernetes secret."""
         mock_client.return_value.list_namespaced_secret.return_value = _make_secret_list(
             [_make_secret({"value": "my-value"})]
@@ -179,7 +179,7 @@ class TestKubernetesSecretsBackendVariables:
 
     @mock.patch(f"{MODULE_PATH}.namespace", new_callable=mock.PropertyMock, return_value="default")
     @mock.patch(f"{MODULE_PATH}.client", new_callable=mock.PropertyMock)
-    def test_get_variable_not_found(self, mock_client, mock_namespace):
+    def test_get_variable_not_found(self, mock_client, mock_namespace) -> None:
         """Test that a missing variable secret returns None."""
         mock_client.return_value.list_namespaced_secret.return_value = _make_secret_list([])
 
@@ -229,7 +229,7 @@ class TestKubernetesSecretsBackendVariables:
 class TestKubernetesSecretsBackendConfig:
     @mock.patch(f"{MODULE_PATH}.namespace", new_callable=mock.PropertyMock, return_value="default")
     @mock.patch(f"{MODULE_PATH}.client", new_callable=mock.PropertyMock)
-    def test_get_config(self, mock_client, mock_namespace):
+    def test_get_config(self, mock_client, mock_namespace) -> None:
         """Test reading a config value from a Kubernetes secret."""
         mock_client.return_value.list_namespaced_secret.return_value = _make_secret_list(
             [_make_secret({"value": "sqlite:///airflow.db"})]
@@ -247,7 +247,7 @@ class TestKubernetesSecretsBackendConfig:
 
     @mock.patch(f"{MODULE_PATH}.namespace", new_callable=mock.PropertyMock, return_value="default")
     @mock.patch(f"{MODULE_PATH}.client", new_callable=mock.PropertyMock)
-    def test_get_config_not_found(self, mock_client, mock_namespace):
+    def test_get_config_not_found(self, mock_client, mock_namespace) -> None:
         """Test that a missing config secret returns None."""
         mock_client.return_value.list_namespaced_secret.return_value = _make_secret_list([])
 
@@ -260,7 +260,7 @@ class TestKubernetesSecretsBackendConfig:
 class TestKubernetesSecretsBackendCustomConfig:
     @mock.patch(f"{MODULE_PATH}.namespace", new_callable=mock.PropertyMock, return_value="default")
     @mock.patch(f"{MODULE_PATH}.client", new_callable=mock.PropertyMock)
-    def test_custom_label(self, mock_client, mock_namespace):
+    def test_custom_label(self, mock_client, mock_namespace) -> None:
         """Test using a custom label key."""
         mock_client.return_value.list_namespaced_secret.return_value = _make_secret_list(
             [_make_secret({"value": "postgresql://localhost/db"})]
@@ -278,7 +278,7 @@ class TestKubernetesSecretsBackendCustomConfig:
 
     @mock.patch(f"{MODULE_PATH}.namespace", new_callable=mock.PropertyMock, return_value="default")
     @mock.patch(f"{MODULE_PATH}.client", new_callable=mock.PropertyMock)
-    def test_custom_data_key(self, mock_client, mock_namespace):
+    def test_custom_data_key(self, mock_client, mock_namespace) -> None:
         """Test using a custom data key for connections."""
         mock_client.return_value.list_namespaced_secret.return_value = _make_secret_list(
             [_make_secret({"conn_uri": "postgresql://localhost/db"})]
@@ -291,7 +291,7 @@ class TestKubernetesSecretsBackendCustomConfig:
 
     @mock.patch(f"{MODULE_PATH}.namespace", new_callable=mock.PropertyMock, return_value="default")
     @mock.patch(f"{MODULE_PATH}.client", new_callable=mock.PropertyMock)
-    def test_missing_value_data_key_returns_none(self, mock_client, mock_namespace):
+    def test_missing_value_data_key_returns_none(self, mock_client, mock_namespace) -> None:
         """Test that a secret without the 'value' data key returns None."""
         mock_client.return_value.list_namespaced_secret.return_value = _make_secret_list(
             [_make_secret({"wrong_key": "some-value"})]
@@ -304,7 +304,7 @@ class TestKubernetesSecretsBackendCustomConfig:
 
     @mock.patch(f"{MODULE_PATH}.namespace", new_callable=mock.PropertyMock, return_value="default")
     @mock.patch(f"{MODULE_PATH}.client", new_callable=mock.PropertyMock)
-    def test_secret_with_none_data_returns_none(self, mock_client, mock_namespace):
+    def test_secret_with_none_data_returns_none(self, mock_client, mock_namespace) -> None:
         """Test that a secret with None data returns None."""
         secret = mock.MagicMock()
         secret.data = None
@@ -318,7 +318,7 @@ class TestKubernetesSecretsBackendCustomConfig:
 
     @mock.patch(f"{MODULE_PATH}.namespace", new_callable=mock.PropertyMock, return_value="default")
     @mock.patch(f"{MODULE_PATH}.client", new_callable=mock.PropertyMock)
-    def test_team_specific_lookup_uses_custom_team_label(self, mock_client, mock_namespace):
+    def test_team_specific_lookup_uses_custom_team_label(self, mock_client, mock_namespace) -> None:
         mock_client.return_value.list_namespaced_secret.return_value = _make_secret_list(
             [_make_secret({"value": "team-conn"})]
         )
@@ -336,7 +336,7 @@ class TestKubernetesSecretsBackendCustomConfig:
 
 class TestKubernetesSecretsBackendLabelNone:
     @mock.patch(f"{MODULE_PATH}.client", new_callable=mock.PropertyMock)
-    def test_connections_label_none(self, mock_client):
+    def test_connections_label_none(self, mock_client) -> None:
         """Test that setting connections_label to None skips connection lookups."""
         backend = KubernetesSecretsBackend(connections_label=None)
         result = backend.get_conn_value("my_db")
@@ -345,7 +345,7 @@ class TestKubernetesSecretsBackendLabelNone:
         mock_client.return_value.list_namespaced_secret.assert_not_called()
 
     @mock.patch(f"{MODULE_PATH}.client", new_callable=mock.PropertyMock)
-    def test_variables_label_none(self, mock_client):
+    def test_variables_label_none(self, mock_client) -> None:
         """Test that setting variables_label to None skips variable lookups."""
         backend = KubernetesSecretsBackend(variables_label=None)
         result = backend.get_variable("my_var")
@@ -354,7 +354,7 @@ class TestKubernetesSecretsBackendLabelNone:
         mock_client.return_value.list_namespaced_secret.assert_not_called()
 
     @mock.patch(f"{MODULE_PATH}.client", new_callable=mock.PropertyMock)
-    def test_config_label_none(self, mock_client):
+    def test_config_label_none(self, mock_client) -> None:
         """Test that setting config_label to None skips config lookups."""
         backend = KubernetesSecretsBackend(config_label=None)
         result = backend.get_config("my_config")
@@ -366,7 +366,7 @@ class TestKubernetesSecretsBackendLabelNone:
 class TestKubernetesSecretsBackendMultipleMatches:
     @mock.patch(f"{MODULE_PATH}.namespace", new_callable=mock.PropertyMock, return_value="default")
     @mock.patch(f"{MODULE_PATH}.client", new_callable=mock.PropertyMock)
-    def test_multiple_secrets_uses_first_and_warns(self, mock_client, mock_namespace, caplog):
+    def test_multiple_secrets_uses_first_and_warns(self, mock_client, mock_namespace, caplog) -> None:
         """Test that multiple matching secrets uses the first and logs a warning."""
         mock_client.return_value.list_namespaced_secret.return_value = _make_secret_list(
             [
@@ -389,7 +389,7 @@ class TestKubernetesSecretsBackendClientInit:
     @mock.patch("airflow.providers.cncf.kubernetes.secrets.kubernetes_secrets_backend.CoreV1Api")
     @mock.patch("airflow.providers.cncf.kubernetes.secrets.kubernetes_secrets_backend.ApiClient")
     @mock.patch("airflow.providers.cncf.kubernetes.secrets.kubernetes_secrets_backend.load_incluster_config")
-    def test_client_uses_incluster_config(self, mock_load_incluster, mock_api_client, mock_core_v1):
+    def test_client_uses_incluster_config(self, mock_load_incluster, mock_api_client, mock_core_v1) -> None:
         """Test that the client is obtained via load_incluster_config directly."""
         backend = KubernetesSecretsBackend()
         result = backend.client
@@ -402,7 +402,7 @@ class TestKubernetesSecretsBackendClientInit:
 
 class TestKubernetesSecretsBackendNamespace:
     @mock.patch("airflow.providers.cncf.kubernetes.secrets.kubernetes_secrets_backend.Path")
-    def test_namespace_auto_detected(self, mock_path_cls):
+    def test_namespace_auto_detected(self, mock_path_cls) -> None:
         """Test that namespace is auto-detected from the service account metadata."""
         mock_path_cls.return_value.read_text.return_value = "airflow\n"
 
@@ -412,7 +412,7 @@ class TestKubernetesSecretsBackendNamespace:
         mock_path_cls.assert_called_once_with(KubernetesSecretsBackend.SERVICE_ACCOUNT_NAMESPACE_PATH)
 
     @mock.patch("airflow.providers.cncf.kubernetes.secrets.kubernetes_secrets_backend.Path")
-    def test_namespace_raises_when_not_found(self, mock_path_cls):
+    def test_namespace_raises_when_not_found(self, mock_path_cls) -> None:
         """Test that namespace raises AirflowException when file is not found."""
         mock_path_cls.return_value.read_text.side_effect = FileNotFoundError
 
@@ -422,14 +422,14 @@ class TestKubernetesSecretsBackendNamespace:
         ):
             _ = backend.namespace
 
-    def test_namespace_explicit(self):
+    def test_namespace_explicit(self) -> None:
         """Test that an explicitly passed namespace is used without reading the file."""
         backend = KubernetesSecretsBackend(namespace="my-ns")
         assert backend.namespace == "my-ns"
 
     @mock.patch(f"{MODULE_PATH}.namespace", new_callable=mock.PropertyMock, return_value="airflow")
     @mock.patch(f"{MODULE_PATH}.client", new_callable=mock.PropertyMock)
-    def test_namespace_used_in_api_calls(self, mock_client, mock_namespace):
+    def test_namespace_used_in_api_calls(self, mock_client, mock_namespace) -> None:
         """Test that auto-detected namespace is used when listing secrets."""
         mock_client.return_value.list_namespaced_secret.return_value = _make_secret_list(
             [_make_secret({"value": "postgresql://localhost/db"})]
@@ -448,7 +448,7 @@ class TestKubernetesSecretsBackendNamespace:
 class TestKubernetesSecretsBackendApiErrors:
     @mock.patch(f"{MODULE_PATH}.namespace", new_callable=mock.PropertyMock, return_value="default")
     @mock.patch(f"{MODULE_PATH}.client", new_callable=mock.PropertyMock)
-    def test_api_exception_is_raised(self, mock_client, mock_namespace):
+    def test_api_exception_is_raised(self, mock_client, mock_namespace) -> None:
         """Test that API exceptions are re-raised."""
         mock_client.return_value.list_namespaced_secret.side_effect = ApiException(status=403)
 

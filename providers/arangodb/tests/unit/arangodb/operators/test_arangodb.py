@@ -25,7 +25,7 @@ from airflow.providers.arangodb.operators.arangodb import AQLOperator, ArangoDBC
 
 class TestAQLOperator:
     @mock.patch("airflow.providers.arangodb.operators.arangodb.ArangoDBHook")
-    def test_arangodb_operator_test(self, mock_hook):
+    def test_arangodb_operator_test(self, mock_hook) -> None:
         arangodb_query = "FOR doc IN students RETURN doc"
         op = AQLOperator(task_id="basic_aql_task", query=arangodb_query)
         op.execute(mock.MagicMock())
@@ -35,7 +35,7 @@ class TestAQLOperator:
 
 class TestArangoDBCollectionOperator:
     @mock.patch("airflow.providers.arangodb.operators.arangodb.ArangoDBHook")
-    def test_insert_documents(self, mock_hook):
+    def test_insert_documents(self, mock_hook) -> None:
         documents_to_insert = [{"_key": "lola", "first": "Lola", "last": "Martin"}]
         op = ArangoDBCollectionOperator(
             task_id="insert_task",
@@ -51,7 +51,7 @@ class TestArangoDBCollectionOperator:
         mock_hook.return_value.insert_documents.assert_called_once_with("students", documents_to_insert)
 
     @mock.patch("airflow.providers.arangodb.operators.arangodb.ArangoDBHook")
-    def test_no_operation_fails(self, mock_hook):
+    def test_no_operation_fails(self, mock_hook) -> None:
         op = ArangoDBCollectionOperator(
             task_id="noop_task",
             collection_name="students",

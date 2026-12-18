@@ -79,7 +79,7 @@ class TestDatadogSensor:
 
     @patch("airflow.providers.datadog.hooks.datadog.api.Event.query")
     @patch("airflow.providers.datadog.sensors.datadog.api.Event.query")
-    def test_sensor_ok(self, api1, api2):
+    def test_sensor_ok(self, api1, api2) -> None:
         api1.return_value = at_least_one_event
         api2.return_value = at_least_one_event
 
@@ -98,7 +98,7 @@ class TestDatadogSensor:
 
     @patch("airflow.providers.datadog.hooks.datadog.api.Event.query")
     @patch("airflow.providers.datadog.sensors.datadog.api.Event.query")
-    def test_sensor_fail(self, api1, api2):
+    def test_sensor_fail(self, api1, api2) -> None:
         api1.return_value = zero_events
         api2.return_value = zero_events
 
@@ -117,7 +117,7 @@ class TestDatadogSensor:
 
     @patch("airflow.providers.datadog.hooks.datadog.api.Event.query")
     @patch("airflow.providers.datadog.sensors.datadog.api.Event.query")
-    def test_sensor_fail_with_exception(self, api1, api2):
+    def test_sensor_fail_with_exception(self, api1, api2) -> None:
         api1.return_value = zero_events
         api2.return_value = {"status": "error"}
 

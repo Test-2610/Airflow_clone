@@ -38,7 +38,7 @@ class TestOpenSearchServerlessCollectionActiveSensor:
         )
         self.sensor = OpenSearchServerlessCollectionActiveSensor(**self.default_op_kwargs, aws_conn_id=None)
 
-    def test_base_aws_op_attributes(self):
+    def test_base_aws_op_attributes(self) -> None:
         op = OpenSearchServerlessCollectionActiveSensor(**self.default_op_kwargs)
         assert op.hook.aws_conn_id == "aws_default"
         assert op.hook._region_name is None
@@ -58,7 +58,7 @@ class TestOpenSearchServerlessCollectionActiveSensor:
         assert op.hook._config is not None
         assert op.hook._config.read_timeout == 42
 
-    def test_deferrable_sensor_forwards_aws_configuration(self):
+    def test_deferrable_sensor_forwards_aws_configuration(self) -> None:
         sensor = OpenSearchServerlessCollectionActiveSensor(
             **self.default_op_kwargs,
             deferrable=True,
@@ -84,7 +84,7 @@ class TestOpenSearchServerlessCollectionActiveSensor:
             pytest.param(None, "id", True, id="only_id_provided_passes"),
         ],
     )
-    def test_name_and_id_combinations(self, collection_name, collection_id, expected_pass):
+    def test_name_and_id_combinations(self, collection_name, collection_id, expected_pass) -> None:
         call_args = {
             "task_id": "test_sensor",
             "collection_name": collection_name,
@@ -104,36 +104,36 @@ class TestOpenSearchServerlessCollectionActiveSensor:
 
     @pytest.mark.parametrize("state", list(OpenSearchServerlessCollectionActiveSensor.SUCCESS_STATES))
     @mock.patch.object(OpenSearchServerlessHook, "conn")
-    def test_poke_success_states(self, mock_conn, state):
+    def test_poke_success_states(self, mock_conn, state) -> None:
         mock_conn.batch_get_collection.return_value = {"collectionDetails": [{"status": state}]}
         assert self.sensor.poke({}) is True
 
     @pytest.mark.parametrize("state", list(OpenSearchServerlessCollectionActiveSensor.INTERMEDIATE_STATES))
     @mock.patch.object(OpenSearchServerlessHook, "conn")
-    def test_poke_intermediate_states(self, mock_conn, state):
+    def test_poke_intermediate_states(self, mock_conn, state) -> None:
         mock_conn.batch_get_collection.return_value = {"collectionDetails": [{"status": state}]}
         assert self.sensor.poke({}) is False
 
     @pytest.mark.parametrize("state", list(OpenSearchServerlessCollectionActiveSensor.FAILURE_STATES))
     @mock.patch.object(OpenSearchServerlessHook, "conn")
-    def test_poke_failure_states(self, mock_conn, state):
+    def test_poke_failure_states(self, mock_conn, state) -> None:
         mock_conn.batch_get_collection.return_value = {"collectionDetails": [{"status": state}]}
         sensor = OpenSearchServerlessCollectionActiveSensor(**self.default_op_kwargs, aws_conn_id=None)
         with pytest.raises(AirflowException, match=sensor.FAILURE_MESSAGE):
             sensor.poke({})
 
     @mock.patch.object(OpenSearchServerlessHook, "conn", spec=["batch_get_collection"])
-    def test_poke_waits_for_updating_collection(self, mock_conn):
+    def test_poke_waits_for_updating_collection(self, mock_conn) -> None:
         mock_conn.batch_get_collection.return_value = {"collectionDetails": [{"status": "UPDATING"}]}
         assert self.sensor.poke({}) is False
 
     @mock.patch.object(OpenSearchServerlessHook, "conn", spec=["batch_get_collection"])
-    def test_poke_fails_on_update_failed(self, mock_conn):
+    def test_poke_fails_on_update_failed(self, mock_conn) -> None:
         mock_conn.batch_get_collection.return_value = {"collectionDetails": [{"status": "UPDATE_FAILED"}]}
         with pytest.raises(AirflowException, match=self.sensor.FAILURE_MESSAGE):
             self.sensor.poke({})
 
-    def test_execute_defers_to_execute_complete(self):
+    def test_execute_defers_to_execute_complete(self) -> None:
         sensor = OpenSearchServerlessCollectionActiveSensor(**self.default_op_kwargs, deferrable=True)
 
         with pytest.raises(TaskDeferred) as deferred:
@@ -141,7 +141,7 @@ class TestOpenSearchServerlessCollectionActiveSensor:
 
         assert deferred.value.method_name == "execute_complete"
 
-    def test_execute_complete_success_event(self):
+    def test_execute_complete_success_event(self) -> None:
         assert (
             self.sensor.execute_complete(
                 {}, event={"status": "success", "collection_id": "knowledge_base_id"}
@@ -149,7 +149,7 @@ class TestOpenSearchServerlessCollectionActiveSensor:
             is None
         )
 
-    def test_execute_complete_error_event(self):
+    def test_execute_complete_error_event(self) -> None:
         event = {
             "status": "error",
             "message": "Waiter error: max attempts reached",

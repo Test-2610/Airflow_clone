@@ -24,14 +24,14 @@ import pytest
 from airflow_google_provider_resource_cleanup.handlers import get_delete_handlers, ray
 
 
-def test_get_delete_handlers_does_not_require_vertex_ray():
+def test_get_delete_handlers_does_not_require_vertex_ray() -> None:
     with patch.dict(sys.modules, {"vertex_ray": None}):
         handlers = get_delete_handlers()
 
     assert "vertex_ai_raycluster" in handlers
 
 
-def test_get_vertex_ray_raises_helpful_error_when_dependency_is_missing():
+def test_get_vertex_ray_raises_helpful_error_when_dependency_is_missing() -> None:
     with patch.dict(sys.modules, {"vertex_ray": None}):
         with pytest.raises(ImportError, match="google-cloud-aiplatform\\[ray\\]"):
             ray._get_vertex_ray()

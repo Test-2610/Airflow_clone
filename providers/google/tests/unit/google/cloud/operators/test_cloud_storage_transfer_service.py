@@ -170,14 +170,14 @@ VALID_OPERATION = {NAME: "operation-name"}
 
 
 class TestTransferJobPreprocessor:
-    def test_should_do_nothing_on_empty(self):
+    def test_should_do_nothing_on_empty(self) -> None:
         body = {}
         TransferJobPreprocessor(body=body).process_body()
         assert body == {}
 
     @pytest.mark.skipif(boto3 is None, reason="Skipping test because boto3 is not available")
     @mock.patch("airflow.providers.google.cloud.operators.cloud_storage_transfer_service.AwsBaseHook")
-    def test_should_inject_aws_credentials(self, mock_hook):
+    def test_should_inject_aws_credentials(self, mock_hook) -> None:
         mock_hook.return_value.get_credentials.return_value = Credentials(
             TEST_AWS_ACCESS_KEY_ID, TEST_AWS_ACCESS_SECRET, None
         )
@@ -187,7 +187,7 @@ class TestTransferJobPreprocessor:
         assert body[TRANSFER_SPEC][AWS_S3_DATA_SOURCE][AWS_ACCESS_KEY] == TEST_AWS_ACCESS_KEY
 
     @mock.patch("airflow.providers.google.cloud.operators.cloud_storage_transfer_service.AwsBaseHook")
-    def test_should_not_inject_aws_credentials(self, mock_hook):
+    def test_should_not_inject_aws_credentials(self, mock_hook) -> None:
         mock_hook.return_value.get_credentials.return_value = Credentials(
             TEST_AWS_ACCESS_KEY_ID, TEST_AWS_ACCESS_SECRET, None
         )
@@ -197,29 +197,29 @@ class TestTransferJobPreprocessor:
         assert AWS_ACCESS_KEY not in body[TRANSFER_SPEC][AWS_S3_DATA_SOURCE]
 
     @pytest.mark.parametrize("field_attr", [SCHEDULE_START_DATE, SCHEDULE_END_DATE])
-    def test_should_format_date_from_python_to_dict(self, field_attr):
+    def test_should_format_date_from_python_to_dict(self, field_attr) -> None:
         body = {SCHEDULE: {field_attr: NATIVE_DATE}}
         TransferJobPreprocessor(body=body).process_body()
         assert body[SCHEDULE][field_attr] == DICT_DATE
 
-    def test_should_format_time_from_python_to_dict(self):
+    def test_should_format_time_from_python_to_dict(self) -> None:
         body = {SCHEDULE: {START_TIME_OF_DAY: NATIVE_TIME}}
         TransferJobPreprocessor(body=body).process_body()
         assert body[SCHEDULE][START_TIME_OF_DAY] == DICT_TIME
 
     @pytest.mark.parametrize("field_attr", [SCHEDULE_START_DATE, SCHEDULE_END_DATE])
-    def test_should_not_change_date_for_dict(self, field_attr):
+    def test_should_not_change_date_for_dict(self, field_attr) -> None:
         body = {SCHEDULE: {field_attr: DICT_DATE}}
         TransferJobPreprocessor(body=body).process_body()
         assert body[SCHEDULE][field_attr] == DICT_DATE
 
-    def test_should_not_change_time_for_dict(self):
+    def test_should_not_change_time_for_dict(self) -> None:
         body = {SCHEDULE: {START_TIME_OF_DAY: DICT_TIME}}
         TransferJobPreprocessor(body=body).process_body()
         assert body[SCHEDULE][START_TIME_OF_DAY] == DICT_TIME
 
     @time_machine.travel("2018-10-15", tick=False)
-    def test_should_set_default_schedule(self):
+    def test_should_set_default_schedule(self) -> None:
         body = {}
         TransferJobPreprocessor(body=body, default_schedule=True).process_body()
         assert body == {
@@ -231,7 +231,7 @@ class TestTransferJobPreprocessor:
 
 
 class TestTransferJobValidator:
-    def test_should_raise_exception_when_encounters_aws_credentials(self):
+    def test_should_raise_exception_when_encounters_aws_credentials(self) -> None:
         body = {"transferSpec": {"awsS3DataSource": {"awsAccessKey": TEST_AWS_ACCESS_KEY}}}
         with pytest.raises(AirflowException) as ctx:
             TransferJobValidator(body=body).validate_body()
@@ -241,7 +241,7 @@ class TestTransferJobValidator:
             "use Airflow connections to store credentials." in str(err)
         )
 
-    def test_should_raise_exception_when_body_empty(self):
+    def test_should_raise_exception_when_body_empty(self) -> None:
         body = None
         with pytest.raises(AirflowException) as ctx:
             TransferJobValidator(body=body).validate_body()
@@ -257,7 +257,7 @@ class TestTransferJobValidator:
             {**SOURCE_GCS, **SOURCE_HTTP},
         ],
     )
-    def test_verify_data_source(self, transfer_spec):
+    def test_verify_data_source(self, transfer_spec) -> None:
         body = {TRANSFER_SPEC: transfer_spec}
 
         with pytest.raises(AirflowException) as ctx:
@@ -271,7 +271,7 @@ class TestTransferJobValidator:
     @pytest.mark.parametrize(
         "body", [VALID_TRANSFER_JOB_GCS, VALID_TRANSFER_JOB_AWS, VALID_TRANSFER_JOB_AWS_ROLE_ARN]
     )
-    def test_verify_success(self, body):
+    def test_verify_success(self, body) -> None:
         try:
             TransferJobValidator(body=body).validate_body()
             validated = True
@@ -286,7 +286,7 @@ class TestGcpStorageTransferJobCreateOperator:
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_storage_transfer_service.AwsBaseHook")
-    def test_templated_body_validated_at_execute_time(self, aws_hook, mock_hook):
+    def test_templated_body_validated_at_execute_time(self, aws_hook, mock_hook) -> None:
         with DAG(
             dag_id="test_transfer_native_render",
             start_date=DEFAULT_DATE,
@@ -308,7 +308,7 @@ class TestGcpStorageTransferJobCreateOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_job_create_gcs(self, mock_hook):
+    def test_job_create_gcs(self, mock_hook) -> None:
         mock_hook.return_value.create_transfer_job.return_value = VALID_TRANSFER_JOB_GCS
         body = deepcopy(VALID_TRANSFER_JOB_GCS)
         del body["name"]
@@ -333,7 +333,7 @@ class TestGcpStorageTransferJobCreateOperator:
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_storage_transfer_service.AwsBaseHook")
-    def test_job_create_aws(self, aws_hook, mock_hook):
+    def test_job_create_aws(self, aws_hook, mock_hook) -> None:
         mock_hook.return_value.create_transfer_job.return_value = VALID_TRANSFER_JOB_AWS
         aws_hook.return_value.get_credentials.return_value = Credentials(
             TEST_AWS_ACCESS_KEY_ID, TEST_AWS_ACCESS_SECRET, None
@@ -364,7 +364,7 @@ class TestGcpStorageTransferJobCreateOperator:
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_storage_transfer_service.AwsBaseHook")
-    def test_job_create_aws_with_role_arn(self, aws_hook, mock_hook):
+    def test_job_create_aws_with_role_arn(self, aws_hook, mock_hook) -> None:
         mock_hook.return_value.create_transfer_job.return_value = VALID_TRANSFER_JOB_AWS_ROLE_ARN
         body = deepcopy(VALID_TRANSFER_JOB_AWS_ROLE_ARN)
         del body["name"]
@@ -392,7 +392,7 @@ class TestGcpStorageTransferJobCreateOperator:
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_storage_transfer_service.AwsBaseHook")
-    def test_job_create_multiple(self, aws_hook, gcp_hook):
+    def test_job_create_multiple(self, aws_hook, gcp_hook) -> None:
         aws_hook.return_value.get_credentials.return_value = Credentials(
             TEST_AWS_ACCESS_KEY_ID, TEST_AWS_ACCESS_SECRET, None
         )
@@ -418,7 +418,7 @@ class TestGcpStorageTransferJobCreateOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_templates(self, _, create_task_instance_of_operator, body, excepted, session):
+    def test_templates(self, _, create_task_instance_of_operator, body, excepted, session) -> None:
         dag_id = "TestGcpStorageTransferJobCreateOperator"
         ti = create_task_instance_of_operator(
             CloudDataTransferServiceCreateJobOperator,
@@ -438,7 +438,7 @@ class TestGcpStorageTransferJobUpdateOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_job_update(self, mock_hook):
+    def test_job_update(self, mock_hook) -> None:
         mock_hook.return_value.update_transfer_job.return_value = VALID_TRANSFER_JOB_GCS
         body = {"transferJob": {"description": "example-name"}, "updateTransferJobFieldMask": DESCRIPTION}
 
@@ -463,7 +463,7 @@ class TestGcpStorageTransferJobUpdateOperator:
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_storage_transfer_service.AwsBaseHook")
-    def test_job_update_with_aws_s3_source_camel_case(self, aws_hook, mock_hook):
+    def test_job_update_with_aws_s3_source_camel_case(self, aws_hook, mock_hook) -> None:
         """Test that AWS credentials are injected for update body with camelCase 'transferJob' key."""
         aws_hook.return_value.get_credentials.return_value = Credentials(
             TEST_AWS_ACCESS_KEY_ID, TEST_AWS_ACCESS_SECRET, None
@@ -492,7 +492,7 @@ class TestGcpStorageTransferJobUpdateOperator:
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_storage_transfer_service.AwsBaseHook")
-    def test_job_update_with_aws_s3_source_snake_case(self, aws_hook, mock_hook):
+    def test_job_update_with_aws_s3_source_snake_case(self, aws_hook, mock_hook) -> None:
         """Test that AWS credentials are injected for update body with snake_case 'transfer_job' key."""
         aws_hook.return_value.get_credentials.return_value = Credentials(
             TEST_AWS_ACCESS_KEY_ID, TEST_AWS_ACCESS_SECRET, None
@@ -520,7 +520,7 @@ class TestGcpStorageTransferJobUpdateOperator:
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_storage_transfer_service.AwsBaseHook")
-    def test_job_update_with_aws_role_arn_does_not_inject_credentials(self, aws_hook, mock_hook):
+    def test_job_update_with_aws_role_arn_does_not_inject_credentials(self, aws_hook, mock_hook) -> None:
         """Test that AWS credentials are NOT injected when roleArn is present."""
         mock_hook.return_value.update_transfer_job.return_value = VALID_TRANSFER_JOB_AWS_ROLE_ARN
 
@@ -547,7 +547,7 @@ class TestGcpStorageTransferJobUpdateOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_templates(self, _, create_task_instance_of_operator, session):
+    def test_templates(self, _, create_task_instance_of_operator, session) -> None:
         dag_id = "TestGcpStorageTransferJobUpdateOperator_test_templates"
         ti = create_task_instance_of_operator(
             CloudDataTransferServiceUpdateJobOperator,
@@ -565,7 +565,7 @@ class TestGcpStorageTransferJobDeleteOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_job_delete(self, mock_hook):
+    def test_job_delete(self, mock_hook) -> None:
         op = CloudDataTransferServiceDeleteJobOperator(
             job_name=JOB_NAME,
             project_id=GCP_PROJECT_ID,
@@ -589,7 +589,7 @@ class TestGcpStorageTransferJobDeleteOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_job_delete_with_templates(self, _, create_task_instance_of_operator, session):
+    def test_job_delete_with_templates(self, _, create_task_instance_of_operator, session) -> None:
         dag_id = "test_job_delete_with_templates"
         ti = create_task_instance_of_operator(
             CloudDataTransferServiceDeleteJobOperator,
@@ -604,7 +604,7 @@ class TestGcpStorageTransferJobDeleteOperator:
         assert dag_id == rendered.gcp_conn_id
         assert dag_id == rendered.api_version
 
-    def test_job_delete_should_throw_ex_when_name_none(self):
+    def test_job_delete_should_throw_ex_when_name_none(self) -> None:
         with pytest.raises(AirflowException, match="The required parameter 'job_name' is empty or None"):
             CloudDataTransferServiceDeleteJobOperator(job_name="", task_id="task-id")
 
@@ -613,7 +613,7 @@ class TestGcpStorageTransferJobRunOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_job_run(self, mock_hook):
+    def test_job_run(self, mock_hook) -> None:
         mock_hook.return_value.run_transfer_job.return_value = VALID_OPERATION
         op = CloudDataTransferServiceRunJobOperator(
             job_name=JOB_NAME,
@@ -639,7 +639,7 @@ class TestGcpStorageTransferJobRunOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_job_run_with_templates(self, _, create_task_instance_of_operator, session):
+    def test_job_run_with_templates(self, _, create_task_instance_of_operator, session) -> None:
         dag_id = "test_job_run_with_templates"
         ti = create_task_instance_of_operator(
             CloudDataTransferServiceRunJobOperator,
@@ -658,7 +658,7 @@ class TestGcpStorageTransferJobRunOperator:
         assert dag_id == rendered.api_version
         assert dag_id == rendered.google_impersonation_chain
 
-    def test_job_run_should_throw_ex_when_name_none(self):
+    def test_job_run_should_throw_ex_when_name_none(self) -> None:
         op = CloudDataTransferServiceRunJobOperator(job_name="", task_id="task-id")
         with pytest.raises(AirflowException, match="The required parameter 'job_name' is empty or None"):
             op.execute(context=mock.MagicMock())
@@ -668,7 +668,7 @@ class TestGpcStorageTransferOperationsGetOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_operation_get(self, mock_hook):
+    def test_operation_get(self, mock_hook) -> None:
         mock_hook.return_value.get_transfer_operation.return_value = VALID_OPERATION
         op = CloudDataTransferServiceGetOperationOperator(
             operation_name=OPERATION_NAME,
@@ -691,7 +691,7 @@ class TestGpcStorageTransferOperationsGetOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_operation_get_with_templates(self, _, create_task_instance_of_operator, session):
+    def test_operation_get_with_templates(self, _, create_task_instance_of_operator, session) -> None:
         dag_id = "test_operation_get_with_templates"
         ti = create_task_instance_of_operator(
             CloudDataTransferServiceGetOperationOperator,
@@ -702,7 +702,7 @@ class TestGpcStorageTransferOperationsGetOperator:
         rendered = ti.render_templates()
         assert dag_id == rendered.operation_name
 
-    def test_operation_get_should_throw_ex_when_operation_name_none(self):
+    def test_operation_get_should_throw_ex_when_operation_name_none(self) -> None:
         with pytest.raises(
             AirflowException, match="The required parameter 'operation_name' is empty or None"
         ):
@@ -713,7 +713,7 @@ class TestGcpStorageTransferOperationListOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_operation_list(self, mock_hook):
+    def test_operation_list(self, mock_hook) -> None:
         mock_hook.return_value.list_transfer_operations.return_value = [VALID_TRANSFER_JOB_GCS]
         op = CloudDataTransferServiceListOperationsOperator(
             request_filter=TEST_FILTER,
@@ -736,7 +736,7 @@ class TestGcpStorageTransferOperationListOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_templates(self, _, create_task_instance_of_operator, session):
+    def test_templates(self, _, create_task_instance_of_operator, session) -> None:
         dag_id = "TestGcpStorageTransferOperationListOperator_test_templates"
         ti = create_task_instance_of_operator(
             CloudDataTransferServiceListOperationsOperator,
@@ -755,7 +755,7 @@ class TestGcpStorageTransferOperationsPauseOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_operation_pause(self, mock_hook):
+    def test_operation_pause(self, mock_hook) -> None:
         op = CloudDataTransferServicePauseOperationOperator(
             operation_name=OPERATION_NAME,
             task_id="task-id",
@@ -776,7 +776,7 @@ class TestGcpStorageTransferOperationsPauseOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_operation_pause_with_templates(self, _, create_task_instance_of_operator, session):
+    def test_operation_pause_with_templates(self, _, create_task_instance_of_operator, session) -> None:
         dag_id = "test_operation_pause_with_templates"
         ti = create_task_instance_of_operator(
             CloudDataTransferServicePauseOperationOperator,
@@ -791,7 +791,7 @@ class TestGcpStorageTransferOperationsPauseOperator:
         assert dag_id == rendered.gcp_conn_id
         assert dag_id == rendered.api_version
 
-    def test_operation_pause_should_throw_ex_when_name_none(self):
+    def test_operation_pause_should_throw_ex_when_name_none(self) -> None:
         with pytest.raises(
             AirflowException, match="The required parameter 'operation_name' is empty or None"
         ):
@@ -802,7 +802,7 @@ class TestGcpStorageTransferOperationsResumeOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_operation_resume(self, mock_hook):
+    def test_operation_resume(self, mock_hook) -> None:
         op = CloudDataTransferServiceResumeOperationOperator(
             operation_name=OPERATION_NAME,
             task_id=TASK_ID,
@@ -826,7 +826,7 @@ class TestGcpStorageTransferOperationsResumeOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_operation_resume_with_templates(self, _, create_task_instance_of_operator, session):
+    def test_operation_resume_with_templates(self, _, create_task_instance_of_operator, session) -> None:
         dag_id = "test_operation_resume_with_templates"
         ti = create_task_instance_of_operator(
             CloudDataTransferServiceResumeOperationOperator,
@@ -844,7 +844,7 @@ class TestGcpStorageTransferOperationsResumeOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_operation_resume_should_throw_ex_when_name_none(self, mock_hook):
+    def test_operation_resume_should_throw_ex_when_name_none(self, mock_hook) -> None:
         with pytest.raises(
             AirflowException, match="The required parameter 'operation_name' is empty or None"
         ):
@@ -855,7 +855,7 @@ class TestGcpStorageTransferOperationsCancelOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_operation_cancel(self, mock_hook):
+    def test_operation_cancel(self, mock_hook) -> None:
         op = CloudDataTransferServiceCancelOperationOperator(
             operation_name=OPERATION_NAME,
             task_id=TASK_ID,
@@ -879,7 +879,7 @@ class TestGcpStorageTransferOperationsCancelOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_operation_cancel_with_templates(self, _, create_task_instance_of_operator, session):
+    def test_operation_cancel_with_templates(self, _, create_task_instance_of_operator, session) -> None:
         dag_id = "test_operation_cancel_with_templates"
         ti = create_task_instance_of_operator(
             CloudDataTransferServiceCancelOperationOperator,
@@ -897,7 +897,7 @@ class TestGcpStorageTransferOperationsCancelOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_operation_cancel_should_throw_ex_when_name_none(self, mock_hook):
+    def test_operation_cancel_should_throw_ex_when_name_none(self, mock_hook) -> None:
         with pytest.raises(
             AirflowException, match="The required parameter 'operation_name' is empty or None"
         ):
@@ -905,7 +905,7 @@ class TestGcpStorageTransferOperationsCancelOperator:
 
 
 class TestS3ToGoogleCloudStorageTransferOperator:
-    def test_constructor(self):
+    def test_constructor(self) -> None:
         operator = CloudDataTransferServiceS3ToGCSOperator(
             task_id=TASK_ID,
             s3_bucket=AWS_BUCKET_NAME,
@@ -929,7 +929,7 @@ class TestS3ToGoogleCloudStorageTransferOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_templates(self, _, create_task_instance_of_operator, session):
+    def test_templates(self, _, create_task_instance_of_operator, session) -> None:
         dag_id = "TestS3ToGoogleCloudStorageTransferOperator_test_templates"
         ti = create_task_instance_of_operator(
             CloudDataTransferServiceS3ToGCSOperator,
@@ -952,7 +952,7 @@ class TestS3ToGoogleCloudStorageTransferOperator:
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_storage_transfer_service.AwsBaseHook")
-    def test_execute(self, mock_aws_hook, mock_transfer_hook):
+    def test_execute(self, mock_aws_hook, mock_transfer_hook) -> None:
         mock_aws_hook.return_value.get_credentials.return_value = Credentials(
             TEST_AWS_ACCESS_KEY_ID, TEST_AWS_ACCESS_SECRET, None
         )
@@ -978,7 +978,7 @@ class TestS3ToGoogleCloudStorageTransferOperator:
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_storage_transfer_service.AwsBaseHook")
-    def test_execute_skip_wait(self, mock_aws_hook, mock_transfer_hook):
+    def test_execute_skip_wait(self, mock_aws_hook, mock_transfer_hook) -> None:
         mock_aws_hook.return_value.get_credentials.return_value = Credentials(
             TEST_AWS_ACCESS_KEY_ID, TEST_AWS_ACCESS_SECRET, None
         )
@@ -1005,7 +1005,7 @@ class TestS3ToGoogleCloudStorageTransferOperator:
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_storage_transfer_service.AwsBaseHook")
-    def test_execute_delete_job_after_completion(self, mock_aws_hook, mock_transfer_hook):
+    def test_execute_delete_job_after_completion(self, mock_aws_hook, mock_transfer_hook) -> None:
         mock_aws_hook.return_value.get_credentials.return_value = Credentials(
             TEST_AWS_ACCESS_KEY_ID, TEST_AWS_ACCESS_SECRET, None
         )
@@ -1055,7 +1055,7 @@ class TestS3ToGoogleCloudStorageTransferOperator:
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_storage_transfer_service.AwsBaseHook")
-    def test_async_defer_successfully(self, mock_aws_hook, mock_transfer_hook):
+    def test_async_defer_successfully(self, mock_aws_hook, mock_transfer_hook) -> None:
         mock_aws_hook.return_value.get_credentials.return_value = Credentials(
             TEST_AWS_ACCESS_KEY_ID, TEST_AWS_ACCESS_SECRET, None
         )
@@ -1074,7 +1074,7 @@ class TestS3ToGoogleCloudStorageTransferOperator:
         assert isinstance(exc.value.trigger, CloudStorageTransferServiceCheckJobStatusTrigger)
 
     @mock.patch("airflow.providers.google.cloud.operators.cloud_storage_transfer_service.AwsBaseHook")
-    def test_async_execute_successfully(self, mock_aws_hook):
+    def test_async_execute_successfully(self, mock_aws_hook) -> None:
         mock_aws_hook.return_value.get_credentials.return_value = Credentials(
             TEST_AWS_ACCESS_KEY_ID, TEST_AWS_ACCESS_SECRET, None
         )
@@ -1091,7 +1091,7 @@ class TestS3ToGoogleCloudStorageTransferOperator:
         operator.execute_complete(context={}, event={"status": "success"})
 
     @mock.patch("airflow.providers.google.cloud.operators.cloud_storage_transfer_service.AwsBaseHook")
-    def test_async_execute_error(self, mock_aws_hook):
+    def test_async_execute_error(self, mock_aws_hook) -> None:
         mock_aws_hook.return_value.get_credentials.return_value = Credentials(
             TEST_AWS_ACCESS_KEY_ID, TEST_AWS_ACCESS_SECRET, None
         )
@@ -1117,7 +1117,7 @@ class TestS3ToGoogleCloudStorageTransferOperator:
             (False, "transferJobs/456"),
         ],
     )
-    def test_get_openlineage_facets_on_complete_facets_run_and_job(self, wait, job_name):
+    def test_get_openlineage_facets_on_complete_facets_run_and_job(self, wait, job_name) -> None:
         op = CloudDataTransferServiceS3ToGCSOperator(
             task_id=TASK_ID,
             s3_bucket=AWS_BUCKET_NAME,
@@ -1243,7 +1243,7 @@ class TestS3ToGoogleCloudStorageTransferOperator:
         run_facet = result.run_facets["cloudStorageTransferRun"]
         assert run_facet.deleteJobAfterCompletion is True
 
-    def test_get_openlineage_facets_on_complete_inputs_outputs_when_paths_missing(self):
+    def test_get_openlineage_facets_on_complete_inputs_outputs_when_paths_missing(self) -> None:
         op = CloudDataTransferServiceS3ToGCSOperator(
             task_id=TASK_ID,
             s3_bucket=AWS_BUCKET_NAME,
@@ -1266,7 +1266,7 @@ class TestS3ToGoogleCloudStorageTransferOperator:
 
 
 class TestGoogleCloudStorageToGoogleCloudStorageTransferOperator:
-    def test_constructor(self):
+    def test_constructor(self) -> None:
         operator = CloudDataTransferServiceGCSToGCSOperator(
             task_id=TASK_ID,
             source_bucket=GCS_BUCKET_NAME,
@@ -1290,7 +1290,7 @@ class TestGoogleCloudStorageToGoogleCloudStorageTransferOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_templates(self, _, create_task_instance_of_operator, session):
+    def test_templates(self, _, create_task_instance_of_operator, session) -> None:
         dag_id = "TestGoogleCloudStorageToGoogleCloudStorageTransferOperator_test_templates"
         ti = create_task_instance_of_operator(
             CloudDataTransferServiceGCSToGCSOperator,
@@ -1312,7 +1312,7 @@ class TestGoogleCloudStorageToGoogleCloudStorageTransferOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_execute(self, mock_transfer_hook):
+    def test_execute(self, mock_transfer_hook) -> None:
         operator = CloudDataTransferServiceGCSToGCSOperator(
             task_id=TASK_ID,
             source_bucket=GCS_BUCKET_NAME,
@@ -1332,7 +1332,7 @@ class TestGoogleCloudStorageToGoogleCloudStorageTransferOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_execute_skip_wait(self, mock_transfer_hook):
+    def test_execute_skip_wait(self, mock_transfer_hook) -> None:
         operator = CloudDataTransferServiceGCSToGCSOperator(
             task_id=TASK_ID,
             source_bucket=GCS_BUCKET_NAME,
@@ -1353,7 +1353,7 @@ class TestGoogleCloudStorageToGoogleCloudStorageTransferOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_execute_delete_job_after_completion(self, mock_transfer_hook):
+    def test_execute_delete_job_after_completion(self, mock_transfer_hook) -> None:
         operator = CloudDataTransferServiceGCSToGCSOperator(
             task_id=TASK_ID,
             source_bucket=GCS_BUCKET_NAME,
@@ -1375,7 +1375,7 @@ class TestGoogleCloudStorageToGoogleCloudStorageTransferOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_execute_should_throw_ex_when_delete_job_without_wait(self, mock_transfer_hook):
+    def test_execute_should_throw_ex_when_delete_job_without_wait(self, mock_transfer_hook) -> None:
         with pytest.raises(
             AirflowException, match="If 'delete_job_after_completion' is True, then 'wait' must also be True."
         ):
@@ -1392,7 +1392,7 @@ class TestGoogleCloudStorageToGoogleCloudStorageTransferOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_async_defer_successfully(self, mock_transfer_hook):
+    def test_async_defer_successfully(self, mock_transfer_hook) -> None:
         operator = CloudDataTransferServiceGCSToGCSOperator(
             task_id=TASK_ID,
             source_bucket=GCS_BUCKET_NAME,
@@ -1406,7 +1406,7 @@ class TestGoogleCloudStorageToGoogleCloudStorageTransferOperator:
             operator.execute({})
         assert isinstance(exc.value.trigger, CloudStorageTransferServiceCheckJobStatusTrigger)
 
-    def test_async_execute_successfully(self):
+    def test_async_execute_successfully(self) -> None:
         operator = CloudDataTransferServiceGCSToGCSOperator(
             task_id=TASK_ID,
             source_bucket=GCS_BUCKET_NAME,
@@ -1418,7 +1418,7 @@ class TestGoogleCloudStorageToGoogleCloudStorageTransferOperator:
         )
         operator.execute_complete(context={}, event={"status": "success"})
 
-    def test_async_execute_error(self):
+    def test_async_execute_error(self) -> None:
         operator = CloudDataTransferServiceGCSToGCSOperator(
             task_id=TASK_ID,
             source_bucket=GCS_BUCKET_NAME,

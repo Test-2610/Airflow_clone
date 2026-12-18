@@ -124,7 +124,7 @@ class TestValidateExecutorFields:
     """Comprehensive tests for _validate_executor_fields function."""
 
     @patch.object(ExecutorLoader, "lookup_executor_name_by_str")
-    def test_multi_team_disabled_ignores_bundle_name(self, mock_lookup):
+    def test_multi_team_disabled_ignores_bundle_name(self, mock_lookup) -> None:
         """Test that when multi_team is disabled, bundle_name is ignored and no team lookup occurs."""
         with DAG("test-dag", schedule=None) as dag:
             BaseOperator(task_id="t1", executor="test.executor")
@@ -137,7 +137,7 @@ class TestValidateExecutorFields:
 
     @patch("airflow.dag_processing.bundles.manager.DagBundlesManager")
     @patch.object(ExecutorLoader, "lookup_executor_name_by_str")
-    def test_multi_team_enabled_bundle_exists_with_team(self, mock_lookup, mock_manager_class):
+    def test_multi_team_enabled_bundle_exists_with_team(self, mock_lookup, mock_manager_class) -> None:
         """Test successful team lookup when bundle exists and has team_name."""
         # Setup mock bundle manager
         mock_bundle_config = mock.MagicMock()
@@ -157,7 +157,7 @@ class TestValidateExecutorFields:
 
     @patch("airflow.dag_processing.bundles.manager.DagBundlesManager")
     @patch.object(ExecutorLoader, "lookup_executor_name_by_str")
-    def test_multi_team_enabled_bundle_exists_no_team(self, mock_lookup, mock_manager_class):
+    def test_multi_team_enabled_bundle_exists_no_team(self, mock_lookup, mock_manager_class) -> None:
         """Test when bundle exists but has no team_name (None or empty)."""
         mock_bundle_config = mock.MagicMock()
         mock_bundle_config.team_name = None  # No team associated
@@ -174,7 +174,7 @@ class TestValidateExecutorFields:
         mock_lookup.assert_called_once_with("test.executor", team_name=None, validate_teams=False)
 
     @patch.object(ExecutorLoader, "lookup_executor_name_by_str")
-    def test_multiple_tasks_with_executors(self, mock_lookup):
+    def test_multiple_tasks_with_executors(self, mock_lookup) -> None:
         """Test that all tasks with executors are validated."""
         with DAG("test-dag", schedule=None) as dag:
             BaseOperator(task_id="t1", executor="executor1")
@@ -191,7 +191,7 @@ class TestValidateExecutorFields:
 
     @patch("airflow.dag_processing.bundles.manager.DagBundlesManager")
     @patch.object(ExecutorLoader, "lookup_executor_name_by_str")
-    def test_executor_validation_failure_with_team(self, mock_lookup, mock_manager_class):
+    def test_executor_validation_failure_with_team(self, mock_lookup, mock_manager_class) -> None:
         """Test executor validation failure when team is associated (team-specific error)."""
         mock_bundle_config = mock.MagicMock()
         mock_bundle_config.team_name = "test_team"
@@ -219,7 +219,7 @@ class TestValidateExecutorFields:
                 _validate_executor_fields(dag, bundle_name="test_bundle")
 
     @patch.object(ExecutorLoader, "lookup_executor_name_by_str")
-    def test_executor_validation_failure_no_team(self, mock_lookup):
+    def test_executor_validation_failure_no_team(self, mock_lookup) -> None:
         """Test executor validation failure when no team is associated (generic error)."""
         mock_lookup.side_effect = UnknownExecutorException("Executor not found")
 
@@ -239,7 +239,7 @@ class TestValidateExecutorFields:
 
     @patch("airflow.dag_processing.bundles.manager.DagBundlesManager")
     @patch.object(ExecutorLoader, "lookup_executor_name_by_str")
-    def test_global_executor_fallback_success(self, mock_lookup, mock_manager_class):
+    def test_global_executor_fallback_success(self, mock_lookup, mock_manager_class) -> None:
         """Test that team-specific executor failure falls back to global executor successfully."""
         mock_bundle_config = mock.MagicMock()
         mock_bundle_config.team_name = "test_team"
@@ -264,7 +264,7 @@ class TestValidateExecutorFields:
 
     @patch("airflow.dag_processing.bundles.manager.DagBundlesManager")
     @patch.object(ExecutorLoader, "lookup_executor_name_by_str")
-    def test_global_executor_fallback_failure(self, mock_lookup, mock_manager_class):
+    def test_global_executor_fallback_failure(self, mock_lookup, mock_manager_class) -> None:
         """Test that when both team-specific and global executors fail, appropriate error is raised."""
         mock_bundle_config = mock.MagicMock()
         mock_bundle_config.team_name = "test_team"
@@ -298,7 +298,7 @@ class TestValidateExecutorFields:
 
     @patch("airflow.dag_processing.bundles.manager.DagBundlesManager")
     @patch.object(ExecutorLoader, "lookup_executor_name_by_str")
-    def test_team_specific_executor_success_no_fallback(self, mock_lookup, mock_manager_class):
+    def test_team_specific_executor_success_no_fallback(self, mock_lookup, mock_manager_class) -> None:
         """Test that when team-specific executor succeeds, global fallback is not attempted."""
         mock_bundle_config = mock.MagicMock()
         mock_bundle_config.team_name = "test_team"
@@ -319,7 +319,7 @@ class TestValidateExecutorFields:
         mock_lookup.assert_called_once_with("team.executor", team_name="test_team", validate_teams=False)
 
     @pytest.mark.usefixtures("clean_executor_loader")
-    def test_validate_executor_fields_does_not_access_database(self):
+    def test_validate_executor_fields_does_not_access_database(self) -> None:
         """Regression test: executor validation during DAG parsing must not access the database.
 
         In Airflow 3, DAG parsing happens in isolated subprocesses where database access
@@ -350,7 +350,7 @@ class TestValidateExecutorFields:
                 _validate_executor_fields(dag)
 
 
-def test_validate_executor_field_executor_not_configured():
+def test_validate_executor_field_executor_not_configured() -> None:
     with DAG("test-dag", schedule=None) as dag:
         BaseOperator(task_id="t1", executor="test.custom.executor")
     with pytest.raises(
@@ -364,7 +364,7 @@ def test_validate_executor_field_executor_not_configured():
         _validate_executor_fields(dag)
 
 
-def test_validate_executor_field():
+def test_validate_executor_field() -> None:
     with DAG("test-dag", schedule=None) as dag:
         BaseOperator(task_id="t1", executor="test.custom.executor")
     with patch.object(ExecutorLoader, "lookup_executor_name_by_str"):
@@ -411,7 +411,7 @@ class TestDagBag:
     def teardown_class(self):
         db_clean_up()
 
-    def test_dagbag_with_bundle_name(self, tmp_path):
+    def test_dagbag_with_bundle_name(self, tmp_path) -> None:
         """Test that DagBag constructor accepts and stores bundle_name parameter."""
         dagbag = DagBag(dag_folder=os.fspath(tmp_path), bundle_name="test_bundle")
         assert dagbag.bundle_name == "test_bundle"
@@ -420,7 +420,7 @@ class TestDagBag:
         dagbag2 = DagBag(dag_folder=os.fspath(tmp_path))
         assert dagbag2.bundle_name is None
 
-    def test_dag_with_bundle_name(self, tmp_path):
+    def test_dag_with_bundle_name(self, tmp_path) -> None:
         """Test that bundle_name is attached to each Dag in the DagBag."""
         dag_file = tmp_path / "test_dag.py"
         dag_file.write_text(
@@ -510,7 +510,7 @@ class TestDagBag:
         assert not dagbag.import_errors
         assert dag.task_dict["task1"].pool == expected_pool
 
-    def test_get_existing_dag(self, tmp_path, standard_example_dags_folder):
+    def test_get_existing_dag(self, tmp_path, standard_example_dags_folder) -> None:
         """
         Test that we're able to parse some example DAGs and retrieve them
         """
@@ -526,7 +526,7 @@ class TestDagBag:
 
         assert dagbag.size() >= 7
 
-    def test_get_non_existing_dag(self, tmp_path):
+    def test_get_non_existing_dag(self, tmp_path) -> None:
         """
         test that retrieving a non existing dag id returns None without crashing
         """
@@ -535,14 +535,14 @@ class TestDagBag:
         non_existing_dag_id = "non_existing_dag_id"
         assert dagbag.get_dag(non_existing_dag_id) is None
 
-    def test_serialized_dag_not_existing_doesnt_raise(self, tmp_path, session):
+    def test_serialized_dag_not_existing_doesnt_raise(self, tmp_path, session) -> None:
         """
         test that retrieving a non existing dag id returns None without crashing
         """
         non_existing_dag_id = "non_existing_dag_id"
         assert session.scalar(select(True).where(SerializedDagModel.dag_id == non_existing_dag_id)) is None
 
-    def test_dont_load_example(self, tmp_path):
+    def test_dont_load_example(self, tmp_path) -> None:
         """
         test that the example are not loaded
         """
@@ -550,7 +550,7 @@ class TestDagBag:
 
         assert dagbag.size() == 0
 
-    def test_safe_mode_heuristic_match(self, tmp_path):
+    def test_safe_mode_heuristic_match(self, tmp_path) -> None:
         """
         With safe mode enabled, a file matching the discovery heuristics
         should be discovered.
@@ -564,7 +564,7 @@ class TestDagBag:
         assert len(dagbag.dagbag_stats) == 1
         assert dagbag.dagbag_stats[0].file == path.name
 
-    def test_safe_mode_heuristic_mismatch(self, tmp_path):
+    def test_safe_mode_heuristic_mismatch(self, tmp_path) -> None:
         """
         With safe mode enabled, a file not matching the discovery heuristics
         should not be discovered.
@@ -575,7 +575,7 @@ class TestDagBag:
             dagbag = DagBag(safe_mode=True)
         assert len(dagbag.dagbag_stats) == 0
 
-    def test_safe_mode_disabled(self, tmp_path):
+    def test_safe_mode_disabled(self, tmp_path) -> None:
         """With safe mode disabled, an empty python file should be discovered."""
         path = tmp_path / "testfile.py"
         path.write_text("")
@@ -584,7 +584,7 @@ class TestDagBag:
         assert len(dagbag.dagbag_stats) == 1
         assert dagbag.dagbag_stats[0].file == path.name
 
-    def test_dagbag_stats_file_is_relative_path_with_mixed_separators(self, tmp_path):
+    def test_dagbag_stats_file_is_relative_path_with_mixed_separators(self, tmp_path) -> None:
         """
         Test that dagbag_stats.file contains a relative path even when DAGS_FOLDER
         and filepath have different path separators (simulates Windows behavior).
@@ -607,7 +607,7 @@ class TestDagBag:
         assert len(dagbag.dagbag_stats) == 1
         assert dagbag.dagbag_stats[0].file == path.name
 
-    def test_dagbag_stats_includes_bundle_info(self, tmp_path):
+    def test_dagbag_stats_includes_bundle_info(self, tmp_path) -> None:
         """Test that FileLoadStat includes bundle_path and bundle_name from DagBag."""
         path = tmp_path / "testfile.py"
         path.write_text("# airflow\n# DAG")
@@ -628,7 +628,7 @@ class TestDagBag:
         assert stat.bundle_path == bundle_path
         assert stat.bundle_name == bundle_name
 
-    def test_dagbag_stats_bundle_info_none_when_not_provided(self, tmp_path):
+    def test_dagbag_stats_bundle_info_none_when_not_provided(self, tmp_path) -> None:
         """Test that FileLoadStat has None for bundle_path and bundle_name when not provided."""
         path = tmp_path / "testfile.py"
         path.write_text("# airflow\n# DAG")
@@ -641,7 +641,7 @@ class TestDagBag:
         assert stat.bundle_path is None
         assert stat.bundle_name is None
 
-    def test_process_file_that_contains_multi_bytes_char(self, tmp_path):
+    def test_process_file_that_contains_multi_bytes_char(self, tmp_path) -> None:
         """
         test that we're able to parse file that contains multi-byte char
         """
@@ -651,7 +651,7 @@ class TestDagBag:
         dagbag = DagBag(dag_folder=os.fspath(path.parent))
         assert dagbag.process_file(os.fspath(path)) == []
 
-    def test_process_file_duplicated_dag_id(self, tmp_path):
+    def test_process_file_duplicated_dag_id(self, tmp_path) -> None:
         """Loading a DAG with ID that already existed in a DAG bag should result in an import error."""
         dagbag = DagBag(dag_folder=os.fspath(tmp_path))
 
@@ -683,7 +683,7 @@ class TestDagBag:
         )
         assert dagbag.dags == dags_in_bag  # Should not change.
 
-    def test_import_errors_use_relative_path_with_bundle(self, tmp_path):
+    def test_import_errors_use_relative_path_with_bundle(self, tmp_path) -> None:
         """Import errors should use relative paths when bundle_path is set."""
         bundle_path = tmp_path / "bundle"
         bundle_path.mkdir()
@@ -704,7 +704,7 @@ class TestDagBag:
         assert os.fspath(dag_path) not in dagbag.import_errors
         assert "test error" in dagbag.import_errors[expected_relative_path]
 
-    def test_import_errors_use_relative_path_for_bagging_errors(self, tmp_path):
+    def test_import_errors_use_relative_path_for_bagging_errors(self, tmp_path) -> None:
         """Errors during DAG bagging should use relative paths when bundle_path is set."""
         bundle_path = tmp_path / "bundle"
         bundle_path.mkdir()
@@ -745,13 +745,13 @@ class TestDagBag:
         assert os.fspath(path2) not in dagbag.import_errors
         assert "AirflowDagDuplicatedIdException" in dagbag.import_errors[error_path]
 
-    def test_zip_skips_members_without_dag_markers(self, test_zip_path):
+    def test_zip_skips_members_without_dag_markers(self, test_zip_path) -> None:
         dagbag = DagBag(dag_folder=test_zip_path)
 
         assert f"{test_zip_path}/test_zip.py" in dagbag.parsed_definitions
         assert f"{test_zip_path}/file_no_airflow_dag.py" not in dagbag.parsed_definitions
 
-    def test_zip_member_path_imports_only_that_member(self, tmp_path):
+    def test_zip_member_path_imports_only_that_member(self, tmp_path) -> None:
         zipped = tmp_path / "dags.zip"
         with zipfile.ZipFile(zipped, "w") as zf:
             zf.writestr("first.py", _dag_source("first"))
@@ -764,14 +764,14 @@ class TestDagBag:
         assert dagbag.parsed_definitions == ["dags.zip/first.py"]
 
     @pytest.mark.parametrize("dag_folder", ["", "corrupt.zip"], ids=["bundle", "archive"])
-    def test_discovery_errors_use_relative_path_with_bundle(self, tmp_path, dag_folder):
+    def test_discovery_errors_use_relative_path_with_bundle(self, tmp_path, dag_folder) -> None:
         (tmp_path / "corrupt.zip").write_bytes(b"not a zip")
 
         dagbag = DagBag(dag_folder=tmp_path / dag_folder, bundle_path=tmp_path, bundle_name="test_bundle")
 
         assert list(dagbag.import_errors) == ["corrupt.zip"]
 
-    def test_dag_source_codes(self, tmp_path):
+    def test_dag_source_codes(self, tmp_path) -> None:
         (tmp_path / "plain.py").write_text(_dag_source("plain"))
         with zipfile.ZipFile(tmp_path / "dags.zip", "w") as zf:
             zf.writestr("member.py", _dag_source("member"))
@@ -783,7 +783,7 @@ class TestDagBag:
             "member": DagSourceCode(source_code=_dag_source("member"), language="python"),
         }
 
-    def test_dag_source_codes_drops_stale_source_when_read_fails(self, tmp_path):
+    def test_dag_source_codes_drops_stale_source_when_read_fails(self, tmp_path) -> None:
         dag_file = tmp_path / "plain.py"
         dag_file.write_text(_dag_source("plain"))
         dagbag = DagBag(dag_folder=tmp_path, bundle_path=tmp_path, bundle_name="test_bundle")
@@ -798,7 +798,7 @@ class TestDagBag:
         assert dagbag.dag_source_codes == {}
 
     @mock.patch("airflow.dag_processing.collection.update_dag_parsing_results_in_db", autospec=True)
-    def test_sync_bag_to_db_passes_parsed_files_and_source_codes(self, mock_update, tmp_path):
+    def test_sync_bag_to_db_passes_parsed_files_and_source_codes(self, mock_update, tmp_path) -> None:
         with zipfile.ZipFile(tmp_path / "dags.zip", "w") as zf:
             zf.writestr("member.py", _dag_source("member"))
         dagbag = DagBag(dag_folder=tmp_path, bundle_path=tmp_path, bundle_name="test_bundle")
@@ -811,7 +811,7 @@ class TestDagBag:
             "member": DagSourceCode(source_code=_dag_source("member"), language="python")
         }
 
-    def test_zip(self, tmp_path, test_zip_path):
+    def test_zip(self, tmp_path, test_zip_path) -> None:
         """
         test the loading of a DAG within a zip file that includes dependencies
         """
@@ -925,7 +925,7 @@ class TestDagBag:
                 "AirflowTimetableInvalid: Asset AND conditions require batch_asset_events=True"
             ]
 
-    def test_process_file_invalid_param_check(self, tmp_path):
+    def test_process_file_invalid_param_check(self, tmp_path) -> None:
         """
         test if an invalid param in the dags can be identified
         """
@@ -943,7 +943,7 @@ class TestDagBag:
         assert len(dagbag.import_errors) == len(invalid_dag_files)
         assert len(dagbag.dags) == 0
 
-    def test_process_file_valid_param_check(self, tmp_path):
+    def test_process_file_valid_param_check(self, tmp_path) -> None:
         """
         test if valid params in the dags param can be validated (positive test)
         """
@@ -996,7 +996,7 @@ class TestDagBag:
             ),
         ),
     )
-    def test_get_dag_registration(self, file_name, expected_dag_id, standard_example_dags_folder):
+    def test_get_dag_registration(self, file_name, expected_dag_id, standard_example_dags_folder) -> None:
         pytest.importorskip("system.standard")
         file_to_load = standard_example_dags_folder / file_name
         expected_path = standard_example_dags_folder.relative_to(AIRFLOW_ROOT_PATH) / file_name
@@ -1018,7 +1018,7 @@ class TestDagBag:
             ),
         ),
     )
-    def test_get_zip_dag_registration(self, test_zip_path, expected):
+    def test_get_zip_dag_registration(self, test_zip_path, expected) -> None:
         dagbag = DagBag(dag_folder=os.devnull)
         dagbag.process_file(test_zip_path)
         for dag_id, path in expected.items():
@@ -1026,7 +1026,7 @@ class TestDagBag:
             assert dag, f"{dag_id} was bagged"
             assert dag.fileloc.endswith(f"{pathlib.Path(test_zip_path).parent}/{path}")
 
-    def test_dag_registration_with_failure(self):
+    def test_dag_registration_with_failure(self) -> None:
         dagbag = DagBag(dag_folder=os.devnull)
         found = dagbag.process_file(str(TEST_DAGS_FOLDER / "test_invalid_dup_task.py"))
         assert found == []
@@ -1041,7 +1041,7 @@ class TestDagBag:
             zf.write(working_dag_file, working_dag_file.name)
         return os.fspath(zipped)
 
-    def test_dag_registration_with_failure_zipped(self, zip_with_valid_dag_and_dup_tasks):
+    def test_dag_registration_with_failure_zipped(self, zip_with_valid_dag_and_dup_tasks) -> None:
         dagbag = DagBag(dag_folder=os.devnull)
         found = dagbag.process_file(zip_with_valid_dag_and_dup_tasks)
         assert len(found) == 1
@@ -1168,14 +1168,14 @@ class TestDagBag:
         self.validate_dags(test_dag, found_dags, dagbag, should_be_found=False)
         assert file_path in dagbag.import_errors
 
-    def test_process_file_nested_definition(self, tmp_path, test_zip_path):
+    def test_process_file_nested_definition(self, tmp_path, test_zip_path) -> None:
         dagbag = DagBag(dag_folder=os.fspath(tmp_path), collect_dags=False)
 
         found_dags = dagbag.process_file(os.path.join(test_zip_path, "test_zip.py"))
 
         assert sorted(dag.dag_id for dag in found_dags) == ["test_zip_autoregister", "test_zip_dag"]
 
-    def test_process_file_with_none(self, tmp_path):
+    def test_process_file_with_none(self, tmp_path) -> None:
         """
         test that process_file can handle Nones
         """
@@ -1183,7 +1183,7 @@ class TestDagBag:
 
         assert dagbag.process_file(None) == []
 
-    def test_timeout_dag_errors_are_import_errors(self, tmp_path, caplog):
+    def test_timeout_dag_errors_are_import_errors(self, tmp_path, caplog) -> None:
         """
         Test that if the DAG contains Timeout error it will be still loaded to DB as import_errors
         """
@@ -1227,7 +1227,7 @@ with airflow.DAG(
         )
 
     @pytest.mark.parametrize("depth", (None, 1))
-    def test_import_error_tracebacks(self, tmp_path, depth):
+    def test_import_error_tracebacks(self, tmp_path, depth) -> None:
         unparseable_filename = tmp_path.joinpath("dag.py").as_posix()
         with open(unparseable_filename, "w") as unparseable_file:
             unparseable_file.writelines(INVALID_DAG_WITH_DEPTH_FILE_CONTENTS)
@@ -1242,7 +1242,7 @@ with airflow.DAG(
         assert import_errors[unparseable_filename] == self._make_test_traceback(unparseable_filename, depth)
 
     @pytest.mark.parametrize("depth", (None, 1))
-    def test_import_error_tracebacks_zip(self, tmp_path, depth):
+    def test_import_error_tracebacks_zip(self, tmp_path, depth) -> None:
         invalid_zip_filename = (tmp_path / "test_zip_invalid.zip").as_posix()
         invalid_dag_filename = os.path.join(invalid_zip_filename, "dag.py")
         with zipfile.ZipFile(invalid_zip_filename, "w") as invalid_zip_file:
@@ -1257,7 +1257,7 @@ with airflow.DAG(
         assert import_errors[invalid_dag_filename] == self._make_test_traceback(invalid_dag_filename, depth)
 
     @patch("airflow.settings.task_policy", cluster_policies.example_task_policy)
-    def test_task_cluster_policy_violation(self):
+    def test_task_cluster_policy_violation(self) -> None:
         """
         test that file processing results in import error when task does not
         obey cluster policy.
@@ -1278,7 +1278,7 @@ with airflow.DAG(
         assert expected_import_errors == dagbag.import_errors
 
     @patch("airflow.settings.task_policy", cluster_policies.example_task_policy)
-    def test_task_cluster_policy_nonstring_owner(self):
+    def test_task_cluster_policy_nonstring_owner(self) -> None:
         """
         test that file processing results in import error when task does not
         obey cluster policy and has owner whose type is not string.
@@ -1300,7 +1300,7 @@ with airflow.DAG(
         assert expected_import_errors == dagbag.import_errors
 
     @patch("airflow.settings.task_policy", cluster_policies.example_task_policy)
-    def test_task_cluster_policy_obeyed(self):
+    def test_task_cluster_policy_obeyed(self) -> None:
         """
         test that dag successfully imported without import errors when tasks
         obey cluster policy.
@@ -1313,14 +1313,14 @@ with airflow.DAG(
         assert dagbag.import_errors == {}
 
     @patch("airflow.settings.dag_policy", cluster_policies.dag_policy)
-    def test_dag_cluster_policy_obeyed(self):
+    def test_dag_cluster_policy_obeyed(self) -> None:
         dag_file = os.path.join(TEST_DAGS_FOLDER, "test_dag_with_no_tags.py")
 
         dagbag = DagBag(dag_folder=dag_file)
         assert len(dagbag.dag_ids) == 0
         assert "has no tags" in dagbag.import_errors[dag_file]
 
-    def test_dagbag_dag_collection(self):
+    def test_dagbag_dag_collection(self) -> None:
         dagbag = DagBag(
             dag_folder=TEST_DAGS_FOLDER,
             collect_dags=False,
@@ -1336,7 +1336,7 @@ with airflow.DAG(
         dagbag = DagBag(dag_folder=TEST_DAGS_FOLDER, bundle_name="test_collection")
         assert dagbag.dags
 
-    def test_dabgag_captured_warnings(self):
+    def test_dabgag_captured_warnings(self) -> None:
         dag_file = os.path.join(TEST_DAGS_FOLDER, "test_dag_warnings.py")
         dagbag = DagBag(dag_folder=dag_file, collect_dags=False)
         assert dag_file not in dagbag.captured_warnings
@@ -1374,7 +1374,7 @@ with airflow.DAG(
             zf.write(warnings_dag_file, warnings_dag_file.name)
         return os.fspath(zipped)
 
-    def test_dabgag_captured_warnings_zip(self, warning_zipped_dag_path: str):
+    def test_dabgag_captured_warnings_zip(self, warning_zipped_dag_path: str) -> None:
         in_zip_dag_file = f"{warning_zipped_dag_path}/test_dag_warnings.py"
         dagbag = DagBag(dag_folder=warning_zipped_dag_path)
         assert dagbag.dagbag_stats[0].warning_num == 2
@@ -1385,12 +1385,12 @@ with airflow.DAG(
             )
         }
 
-    def test_bundle_arguments_are_keyword_only(self, tmp_path):
+    def test_bundle_arguments_are_keyword_only(self, tmp_path) -> None:
         with pytest.raises(TypeError, match="positional"):
             DagBag("", True, True, False, tmp_path)
 
     @conf_vars({("dag_processor", "dag_importer_configs"): json.dumps([f"{__name__}.TextDagImporter"])})
-    def test_custom_importer_dags_are_bound_to_their_definition(self, tmp_path):
+    def test_custom_importer_dags_are_bound_to_their_definition(self, tmp_path) -> None:
         dag_file = tmp_path / "nested" / "text_dag.dagtxt"
         dag_file.parent.mkdir()
         dag_file.write_text("text_dag\n")
@@ -1417,7 +1417,7 @@ with airflow.DAG(
             a >> BaseOperator(task_id="bridge", task_group=None if cyclic else group) >> b
         return dag
 
-    def test_dag_warnings_task_group_cycle(self):
+    def test_dag_warnings_task_group_cycle(self) -> None:
         dagbag = DagBag(dag_folder="", collect_dags=False)
 
         # Python ignores DeprecationWarning outside __main__, as in the Dag processor.
@@ -1461,7 +1461,7 @@ with airflow.DAG(
         )
 
     @patch("airflow.dag_processing.dagbag.get_listener_manager", autospec=True)
-    def test_end_from_trigger_with_listeners_names_task_and_dag(self, mock_get_listener_manager):
+    def test_end_from_trigger_with_listeners_names_task_and_dag(self, mock_get_listener_manager) -> None:
         mock_get_listener_manager.return_value.has_listeners = True
         with DAG("listener_dag", schedule=None) as dag:
             task = BaseOperator(task_id="deferring_task")
@@ -1476,7 +1476,7 @@ with airflow.DAG(
             "with listeners from plugins. Set end_from_trigger=False to use listeners."
         )
 
-    def test_sigsegv_handling(self, tmp_path, caplog):
+    def test_sigsegv_handling(self, tmp_path, caplog) -> None:
         """
         Test that a SIGSEGV in a DAG file is handled gracefully and does not crash the process.
         """
@@ -1505,7 +1505,7 @@ with airflow.DAG(
         assert "Received SIGSEGV signal while processing" in caplog.text
         assert dag_file.as_posix() in dagbag.import_errors
 
-    def test_failed_signal_registration_does_not_crash_the_process(self, tmp_path, caplog):
+    def test_failed_signal_registration_does_not_crash_the_process(self, tmp_path, caplog) -> None:
         """Test that a ValueError raised by a signal setting on child process does not crash the main process.
         This was raised in test_dag_report.py module in api_fastapi/core_api/routes/public tests
         """
@@ -1533,7 +1533,7 @@ with airflow.DAG(
 class TestBundlePathSysPath:
     """Tests for bundle_path sys.path handling in BundleDagBag."""
 
-    def test_bundle_path_added_to_syspath(self, tmp_path):
+    def test_bundle_path_added_to_syspath(self, tmp_path) -> None:
         """Test that BundleDagBag adds bundle_path to sys.path when provided."""
         util_file = tmp_path / "bundle_util.py"
         util_file.write_text('def get_message(): return "Hello from bundle!"')
@@ -1572,7 +1572,7 @@ class TestBundlePathSysPath:
         # Cleanup for other tests
         sys.path.remove(str(tmp_path))
 
-    def test_bundle_path_not_duplicated(self, tmp_path):
+    def test_bundle_path_not_duplicated(self, tmp_path) -> None:
         """Test that bundle_path is not added to sys.path if already present."""
         dag_file = tmp_path / "simple_dag.py"
         dag_file.write_text(
@@ -1599,7 +1599,7 @@ class TestBundlePathSysPath:
         # Cleanup for other tests
         sys.path.remove(str(tmp_path))
 
-    def test_dagbag_no_bundle_path_no_syspath_modification(self, tmp_path):
+    def test_dagbag_no_bundle_path_no_syspath_modification(self, tmp_path) -> None:
         """Test that no sys.path modification occurs when DagBag is used without bundle_path."""
         dag_file = tmp_path / "simple_dag.py"
         dag_file.write_text(
@@ -1632,7 +1632,7 @@ class TestBundleDagBagParsingContext:
         ],
     )
     @mock.patch.dict(os.environ, {_AIRFLOW_PARSING_CONTEXT_BUNDLE_NAME: "stale-bundle"})
-    def test_bundle_name_in_parsing_context(self, tmp_path, bundle_name, expected_dag_id):
+    def test_bundle_name_in_parsing_context(self, tmp_path, bundle_name, expected_dag_id) -> None:
         dag_file = tmp_path / "bundle_name_dag.py"
         dag_file.write_text(
             "from airflow.sdk import DAG, get_parsing_context\n"
@@ -1674,12 +1674,12 @@ def _recorded_payloads() -> list:
 
 
 @pytest.mark.parametrize("data", _recorded_payloads())
-def test_recorded_runtime_payloads_are_valid(data):
+def test_recorded_runtime_payloads_are_valid(data) -> None:
     DagSerialization.validate_serialized_dag(data)
 
 
 @pytest.mark.parametrize("data", _recorded_payloads())
-def test_recorded_runtime_payloads_mark_their_tasks_as_stubs(data):
+def test_recorded_runtime_payloads_mark_their_tasks_as_stubs(data) -> None:
     """ti_run derives arg_bindings only for a stub task, and a language runtime runs every task of a
     Dag defined in it, a TriggerDagRun one included, so each has to say so."""
     dag = DagSerialization.from_dict(data)
@@ -1749,7 +1749,7 @@ class TestCoordinatorParsedFiles:
         return reply
 
     @mock.patch.object(FakeCoordinator, "parse_dag", autospec=True)
-    def test_native_file_is_bagged_as_serialized_dags(self, mock_parse_dag, tmp_path):
+    def test_native_file_is_bagged_as_serialized_dags(self, mock_parse_dag, tmp_path) -> None:
         mock_parse_dag.side_effect = play_runtime(self._reply("native_a", "native_b"))
         (tmp_path / "sub").mkdir()
         native = write_native_file(tmp_path / "sub" / "dags.native")
@@ -1767,7 +1767,7 @@ class TestCoordinatorParsedFiles:
         assert dagbag.dag_source_codes["native_a"].source_code == "{}"
         assert dagbag.dag_source_codes["native_b"].source_code == "{}"
 
-    def test_native_file_is_an_import_error_by_default(self, tmp_path):
+    def test_native_file_is_an_import_error_by_default(self, tmp_path) -> None:
         write_native_file(tmp_path / "dags.native")
 
         with _native_runtime(dags=["native_a"]) as mock_run:
@@ -1779,7 +1779,7 @@ class TestCoordinatorParsedFiles:
         }
         mock_run.assert_not_called()
 
-    def test_the_runtime_parses_the_file_in_its_bundle(self, tmp_path):
+    def test_the_runtime_parses_the_file_in_its_bundle(self, tmp_path) -> None:
         (tmp_path / "sub").mkdir()
         native = write_native_file(tmp_path / "sub" / "dags.native")
 
@@ -1796,7 +1796,7 @@ class TestCoordinatorParsedFiles:
 
     @patch("airflow.settings.task_policy", cluster_policies.task_policy)
     @patch("airflow.settings.dag_policy", cluster_policies.dag_policy)
-    def test_native_dags_skip_the_python_dag_checks(self, tmp_path):
+    def test_native_dags_skip_the_python_dag_checks(self, tmp_path) -> None:
         # The runtime path validates each Dag and applies the multi-team rules, so the bag does not.
         write_native_file(tmp_path / "dags.native")
 
@@ -1806,7 +1806,7 @@ class TestCoordinatorParsedFiles:
         assert dagbag.import_errors == {}
         assert dagbag.dag_ids == ["native_a"]
 
-    def test_native_dag_with_the_id_of_a_python_dag_is_an_import_error(self, tmp_path):
+    def test_native_dag_with_the_id_of_a_python_dag_is_an_import_error(self, tmp_path) -> None:
         write_native_file(tmp_path / "dags.native")
         (tmp_path / "a_python.py").write_text(
             "from airflow.sdk import DAG\nwith DAG('shared_id', schedule=None): pass\n"
@@ -1818,7 +1818,7 @@ class TestCoordinatorParsedFiles:
         assert isinstance(dagbag.dags["shared_id"], DAG)
         assert dagbag.import_errors["dags.native"].startswith("AirflowDagDuplicatedIdException: ")
 
-    def test_a_payload_that_cannot_be_deserialized_is_an_import_error(self, tmp_path):
+    def test_a_payload_that_cannot_be_deserialized_is_an_import_error(self, tmp_path) -> None:
         write_native_file(tmp_path / "dags.native")
 
         with (
@@ -1830,7 +1830,7 @@ class TestCoordinatorParsedFiles:
         assert dagbag.dags == {}
         assert dagbag.import_errors == {"dags.native": "ValueError: bad payload"}
 
-    def test_every_dag_of_a_runtime_result_is_bagged(self, tmp_path):
+    def test_every_dag_of_a_runtime_result_is_bagged(self, tmp_path) -> None:
         write_native_file(tmp_path / "dags.native")
         result = DagFileParsingResult.model_validate_json(
             (LANG_SDK_FIXTURES / "java_native.json").read_text()
@@ -1844,7 +1844,7 @@ class TestCoordinatorParsedFiles:
         assert all(isinstance(dag, SerializedDAG) for dag in dagbag.dags.values())
 
     @pytest.mark.parametrize("data", _recorded_payloads())
-    def test_every_recorded_runtime_payload_is_bagged(self, tmp_path, data):
+    def test_every_recorded_runtime_payload_is_bagged(self, tmp_path, data) -> None:
         native = write_native_file(tmp_path / "dags.native")
         result = DagFileParsingResult(
             fileloc=os.fspath(native), serialized_dags=[LazyDeserializedDAG(data=data)]
@@ -1934,7 +1934,7 @@ class TestCoordinatorParsedFiles:
             ),
         ],
     )
-    def test_runtime_failures_are_import_errors(self, tmp_path, spec, reply, message):
+    def test_runtime_failures_are_import_errors(self, tmp_path, spec, reply, message) -> None:
         native = write_native_file(tmp_path / "dags.native", **spec)
 
         with (

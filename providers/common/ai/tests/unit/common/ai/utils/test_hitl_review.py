@@ -44,18 +44,18 @@ from airflow.providers.common.ai.utils.hitl_review import (
 
 
 class TestXComConstants:
-    def test_xcom_keys_have_expected_prefix(self):
+    def test_xcom_keys_have_expected_prefix(self) -> None:
         assert XCOM_AGENT_SESSION.startswith("airflow_hitl_review_")
         assert XCOM_HUMAN_ACTION.startswith("airflow_hitl_review_")
         assert XCOM_AGENT_OUTPUT_PREFIX.startswith("airflow_hitl_review_")
         assert XCOM_HUMAN_FEEDBACK_PREFIX.startswith("airflow_hitl_review_")
 
-    def test_xcom_agent_output_prefix_ends_with_underscore(self):
+    def test_xcom_agent_output_prefix_ends_with_underscore(self) -> None:
         assert XCOM_AGENT_OUTPUT_PREFIX.endswith("_")
 
 
 class TestReviewTextXCom:
-    def test_text_is_wrapped_with_the_dag(self):
+    def test_text_is_wrapped_with_the_dag(self) -> None:
         wrapped = wrap_review_text("s3://bucket/xcom/other_dag/run/task/key.json", dag_id="d")
 
         assert wrapped == {"text": "s3://bucket/xcom/other_dag/run/task/key.json", "dag_id": "d"}
@@ -71,19 +71,19 @@ class TestReviewTextXCom:
             pytest.param(None, id="none"),
         ],
     )
-    def test_anything_not_wrapped_for_the_dag_has_no_text(self, value):
+    def test_anything_not_wrapped_for_the_dag_has_no_text(self, value) -> None:
         assert unwrap_review_text(value, dag_id="d") is None
 
 
 class TestConversationEntry:
-    def test_from_fields(self):
+    def test_from_fields(self) -> None:
         entry = ConversationEntry(role="assistant", content="Hello", iteration=1)
         assert entry.role == "assistant"
         assert entry.content == "Hello"
         assert entry.iteration == 1
         assert isinstance(entry.timestamp, datetime)
 
-    def test_timestamp_defaults_to_utc_now(self):
+    def test_timestamp_defaults_to_utc_now(self) -> None:
         before = datetime.now(UTC)
         entry = ConversationEntry(role="human", content="Hi", iteration=2)
         after = datetime.now(UTC)
@@ -91,7 +91,7 @@ class TestConversationEntry:
 
 
 class TestAgentSessionData:
-    def test_defaults(self):
+    def test_defaults(self) -> None:
         session = AgentSessionData()
         assert session.status == SessionStatus.PENDING_REVIEW
         assert session.iteration == 1
@@ -99,7 +99,7 @@ class TestAgentSessionData:
         assert session.prompt == ""
         assert session.current_output == ""
 
-    def test_from_dict(self):
+    def test_from_dict(self) -> None:
         session = AgentSessionData(
             status=SessionStatus.CHANGES_REQUESTED,
             iteration=2,
@@ -115,13 +115,13 @@ class TestAgentSessionData:
 
 
 class TestHumanActionData:
-    def test_defaults(self):
+    def test_defaults(self) -> None:
         action = HumanActionData(action="approve")
         assert action.action == "approve"
         assert action.feedback == ""
         assert action.iteration == 1
 
-    def test_full(self):
+    def test_full(self) -> None:
         action = HumanActionData(
             action="changes_requested",
             feedback="Add more detail",
@@ -131,7 +131,7 @@ class TestHumanActionData:
         assert action.feedback == "Add more detail"
         assert action.iteration == 2
 
-    def test_invalid_action_rejects_at_parse_time(self):
+    def test_invalid_action_rejects_at_parse_time(self) -> None:
         """Invalid action (e.g. typo 'approved') fails validation to avoid worker looping forever."""
         with pytest.raises(ValidationError, match="action"):
             HumanActionData(action="approved")
@@ -142,7 +142,7 @@ class TestHumanActionData:
 
 
 class TestHumanFeedbackRequest:
-    def test_feedback_field(self):
+    def test_feedback_field(self) -> None:
         req = HumanFeedbackRequest(feedback="Please expand section 2")
         assert req.feedback == "Please expand section 2"
 

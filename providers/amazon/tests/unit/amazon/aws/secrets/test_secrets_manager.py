@@ -31,13 +31,13 @@ multi_team_enabled = conf_vars({("core", "multi_team"): "True"})
 
 class TestSecretsManagerBackend:
     @mock.patch("airflow.providers.amazon.aws.secrets.secrets_manager.SecretsManagerBackend.get_conn_value")
-    def test_aws_secrets_manager_get_connection(self, mock_get_value):
+    def test_aws_secrets_manager_get_connection(self, mock_get_value) -> None:
         mock_get_value.return_value = "scheme://user:pass@host:100"
         conn = SecretsManagerBackend().get_connection("fake_conn")
         assert conn.host == "host"
 
     @mock_aws
-    def test_get_conn_value_full_url_mode(self):
+    def test_get_conn_value_full_url_mode(self) -> None:
         secret_id = "airflow/connections/test_postgres"
         create_param = {
             "Name": secret_id,
@@ -51,7 +51,7 @@ class TestSecretsManagerBackend:
         assert returned_uri == "postgresql://airflow:airflow@host:5432/airflow"
 
     @mock_aws
-    def test_get_conn_value_non_existent_key(self):
+    def test_get_conn_value_non_existent_key(self) -> None:
         """
         Test that if the key with connection ID is not present,
         SecretsManagerBackend.get_connection should return None
@@ -71,7 +71,7 @@ class TestSecretsManagerBackend:
         assert secrets_manager_backend.get_connection(conn_id=conn_id) is None
 
     @mock_aws
-    def test_get_conn_value_with_team_name(self):
+    def test_get_conn_value_with_team_name(self) -> None:
         secret_id = "airflow/connections/my_team--test_postgres"
         create_param = {
             "Name": secret_id,
@@ -86,7 +86,7 @@ class TestSecretsManagerBackend:
 
     @multi_team_enabled
     @mock_aws
-    def test_global_caller_cannot_access_team_scoped_connection(self):
+    def test_global_caller_cannot_access_team_scoped_connection(self) -> None:
         secret_id = "airflow/connections/my_team--test_postgres"
         create_param = {
             "Name": secret_id,
@@ -100,7 +100,7 @@ class TestSecretsManagerBackend:
 
     @multi_team_enabled
     @mock_aws
-    def test_another_teams_secret_is_not_reachable(self):
+    def test_another_teams_secret_is_not_reachable(self) -> None:
         """A caller scoped to one team must not reach another team's secret by naming it."""
         secret_id = "airflow/connections/my_team--test_postgres"
         create_param = {"Name": secret_id, "SecretString": "postgresql://airflow:airflow@host:5432/airflow"}
@@ -111,7 +111,7 @@ class TestSecretsManagerBackend:
 
     @multi_team_enabled
     @mock_aws
-    def test_team_whose_name_extends_the_callers_is_not_reachable(self):
+    def test_team_whose_name_extends_the_callers_is_not_reachable(self) -> None:
         """A prefix match on the caller's own namespace is not proof of ownership."""
         secret_id = "airflow/connections/my_team--prod--test_postgres"
         create_param = {"Name": secret_id, "SecretString": "postgresql://airflow:airflow@host:5432/airflow"}
@@ -122,7 +122,7 @@ class TestSecretsManagerBackend:
 
     @multi_team_enabled
     @mock_aws
-    def test_team_scoped_lookup_cannot_reach_a_longer_teams_namespace(self):
+    def test_team_scoped_lookup_cannot_reach_a_longer_teams_namespace(self) -> None:
         """The team scoped name is not safe by construction -- the id can extend it.
 
         Team ``my_team`` asking for ``prod--test_postgres`` builds exactly the name team
@@ -139,7 +139,7 @@ class TestSecretsManagerBackend:
 
     @multi_team_enabled
     @mock_aws
-    def test_refusing_an_ambiguous_id_is_logged(self, caplog):
+    def test_refusing_an_ambiguous_id_is_logged(self, caplog) -> None:
         """A silent ``None`` is indistinguishable from a missing secret, so the refusal is logged.
 
         Asserted on the record's structured ``args`` rather than the rendered message, so
@@ -168,7 +168,7 @@ class TestSecretsManagerBackend:
         assert all(TEAM_SEP in r.getMessage() for r in refusals)
 
     @mock_aws
-    def test_ambiguous_id_resolves_when_multi_team_is_disabled(self):
+    def test_ambiguous_id_resolves_when_multi_team_is_disabled(self) -> None:
         """No team scoped secret can exist without multi-team mode, so there is no ambiguity
         to refuse -- an ordinary id containing the separator must resolve normally."""
         secret_id = "airflow/connections/prod--test_postgres"
@@ -184,7 +184,7 @@ class TestSecretsManagerBackend:
         )
 
     @mock_aws
-    def test_team_caller_falls_back_to_global_connection(self):
+    def test_team_caller_falls_back_to_global_connection(self) -> None:
         secret_id = "airflow/connections/test_postgres"
         create_param = {
             "Name": secret_id,
@@ -200,7 +200,7 @@ class TestSecretsManagerBackend:
         assert returned_uri == "postgresql://airflow:airflow@host:5432/airflow"
 
     @mock_aws
-    def test_get_variable(self):
+    def test_get_variable(self) -> None:
         secret_id = "airflow/variables/hello"
         create_param = {"Name": secret_id, "SecretString": "world"}
 
@@ -211,7 +211,7 @@ class TestSecretsManagerBackend:
         assert returned_uri == "world"
 
     @mock_aws
-    def test_get_variable_non_existent_key(self):
+    def test_get_variable_non_existent_key(self) -> None:
         """
         Test that if Variable key is not present,
         SystemsManagerParameterStoreBackend.get_variables should return None
@@ -225,7 +225,7 @@ class TestSecretsManagerBackend:
         assert secrets_manager_backend.get_variable("test_mysql") is None
 
     @mock_aws
-    def test_get_variable_with_team_name(self):
+    def test_get_variable_with_team_name(self) -> None:
         secret_id = "airflow/variables/my_team--hello"
         create_param = {"Name": secret_id, "SecretString": "world"}
 
@@ -236,7 +236,7 @@ class TestSecretsManagerBackend:
 
     @multi_team_enabled
     @mock_aws
-    def test_global_caller_cannot_access_team_scoped_variable(self):
+    def test_global_caller_cannot_access_team_scoped_variable(self) -> None:
         secret_id = "airflow/variables/my_team--hello"
         create_param = {"Name": secret_id, "SecretString": "world"}
 
@@ -246,7 +246,7 @@ class TestSecretsManagerBackend:
         assert secrets_manager_backend.get_variable(key="my_team--hello") is None
 
     @mock_aws
-    def test_get_config_non_existent_key(self):
+    def test_get_config_non_existent_key(self) -> None:
         """
         Test that if Config key is not present,
         SystemsManagerParameterStoreBackend.get_config should return None
@@ -260,7 +260,7 @@ class TestSecretsManagerBackend:
         assert secrets_manager_backend.get_config("test") is None
 
     @mock.patch("airflow.providers.amazon.aws.secrets.secrets_manager.SecretsManagerBackend._get_secret")
-    def test_connection_prefix_none_value(self, mock_get_secret):
+    def test_connection_prefix_none_value(self, mock_get_secret) -> None:
         """
         Test that if Connection ID is not present in AWS Secrets Manager,
         SecretsManagerBackend.get_conn_value should return None,
@@ -274,7 +274,7 @@ class TestSecretsManagerBackend:
         mock_get_secret.assert_not_called()
 
     @mock.patch("airflow.providers.amazon.aws.secrets.secrets_manager.SecretsManagerBackend._get_secret")
-    def test_variable_prefix_none_value(self, mock_get_secret):
+    def test_variable_prefix_none_value(self, mock_get_secret) -> None:
         """
         Test that if Variable key is not present in AWS Secrets Manager,
         SecretsManagerBackend.get_variables should return None,
@@ -288,7 +288,7 @@ class TestSecretsManagerBackend:
         mock_get_secret.assert_not_called()
 
     @mock.patch("airflow.providers.amazon.aws.secrets.secrets_manager.SecretsManagerBackend._get_secret")
-    def test_config_prefix_none_value(self, mock_get_secret):
+    def test_config_prefix_none_value(self, mock_get_secret) -> None:
         """
         Test that if Config key is not present in AWS Secrets Manager,
         SecretsManagerBackend.get_config should return None,
@@ -381,7 +381,7 @@ class TestSecretsManagerBackend:
         assert mock_client().get_secret_value.call_count == num_client_calls
 
     @mock.patch("airflow.providers.amazon.aws.hooks.base_aws.SessionFactory")
-    def test_passing_client_kwargs(self, mock_session_factory):
+    def test_passing_client_kwargs(self, mock_session_factory) -> None:
         secrets_manager_backend = SecretsManagerBackend(
             use_ssl=False, role_arn="arn:aws:iam::222222222222:role/awesome-role", region_name="eu-central-1"
         )

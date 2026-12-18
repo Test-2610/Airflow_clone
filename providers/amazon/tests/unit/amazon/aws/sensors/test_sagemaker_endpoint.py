@@ -57,7 +57,7 @@ DESCRIBE_ENDPOINT_UPDATING_RESPONSE = {
 class TestSageMakerEndpointSensor:
     @mock.patch.object(SageMakerHook, "get_conn")
     @mock.patch.object(SageMakerHook, "describe_endpoint")
-    def test_sensor_with_failure(self, mock_describe, mock_get_conn):
+    def test_sensor_with_failure(self, mock_describe, mock_get_conn) -> None:
         mock_describe.side_effect = [DESCRIBE_ENDPOINT_FAILED_RESPONSE]
         sensor = SageMakerEndpointSensor(
             task_id="test_task", poke_interval=1, aws_conn_id="aws_test", endpoint_name="test_job_name"
@@ -69,7 +69,7 @@ class TestSageMakerEndpointSensor:
     @mock.patch.object(SageMakerHook, "get_conn")
     @mock.patch.object(SageMakerHook, "__init__")
     @mock.patch.object(SageMakerHook, "describe_endpoint")
-    def test_sensor(self, mock_describe, hook_init, mock_get_conn):
+    def test_sensor(self, mock_describe, hook_init, mock_get_conn) -> None:
         hook_init.return_value = None
 
         mock_describe.side_effect = [

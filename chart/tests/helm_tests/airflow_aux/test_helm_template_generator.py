@@ -34,7 +34,7 @@ def clear_schema_cache():
 
 @mock.patch("chart_utils.helm_template_generator.time.sleep", autospec=True)
 @mock.patch("chart_utils.helm_template_generator.urlopen", autospec=True)
-def test_get_schema_k8s_success_first_attempt(mock_urlopen, mock_sleep):
+def test_get_schema_k8s_success_first_attempt(mock_urlopen, mock_sleep) -> None:
     mock_resp = mock.MagicMock(spec=HTTPResponse)
     mock_resp.__enter__.return_value = mock_resp
     mock_resp.read.return_value = b'{"type": "object", "properties": {}}'
@@ -64,7 +64,7 @@ def test_get_schema_k8s_success_first_attempt(mock_urlopen, mock_sleep):
 )
 @mock.patch("chart_utils.helm_template_generator.time.sleep", autospec=True)
 @mock.patch("chart_utils.helm_template_generator.urlopen", autospec=True)
-def test_get_schema_k8s_retry_on_transient_error(mock_urlopen, mock_sleep, transient_error):
+def test_get_schema_k8s_retry_on_transient_error(mock_urlopen, mock_sleep, transient_error) -> None:
     mock_resp = mock.MagicMock(spec=HTTPResponse)
     mock_resp.__enter__.return_value = mock_resp
     mock_resp.read.return_value = b'{"type": "object"}'
@@ -80,7 +80,7 @@ def test_get_schema_k8s_retry_on_transient_error(mock_urlopen, mock_sleep, trans
 
 @mock.patch("chart_utils.helm_template_generator.time.sleep", autospec=True)
 @mock.patch("chart_utils.helm_template_generator.urlopen", autospec=True)
-def test_get_schema_k8s_retry_on_incomplete_read(mock_urlopen, mock_sleep):
+def test_get_schema_k8s_retry_on_incomplete_read(mock_urlopen, mock_sleep) -> None:
     failing_resp = mock.MagicMock(spec=HTTPResponse)
     failing_resp.__enter__.return_value = failing_resp
     failing_resp.read.side_effect = IncompleteRead(b'{"type":')
@@ -109,7 +109,7 @@ def test_get_schema_k8s_retry_on_incomplete_read(mock_urlopen, mock_sleep):
 )
 @mock.patch("chart_utils.helm_template_generator.time.sleep", autospec=True)
 @mock.patch("chart_utils.helm_template_generator.urlopen", autospec=True)
-def test_get_schema_k8s_exhausts_retries_and_raises(mock_urlopen, mock_sleep, persistent_error):
+def test_get_schema_k8s_exhausts_retries_and_raises(mock_urlopen, mock_sleep, persistent_error) -> None:
     mock_urlopen.side_effect = persistent_error
 
     with pytest.raises(type(persistent_error)):
@@ -137,7 +137,7 @@ def test_get_schema_k8s_non_transient_http_error_fails_without_retry(mock_urlope
 
 @mock.patch("chart_utils.helm_template_generator.time.sleep", autospec=True)
 @mock.patch("chart_utils.helm_template_generator.urlopen", autospec=True)
-def test_get_schema_k8s_http_404_raises_filenotfound_without_retry(mock_urlopen, mock_sleep):
+def test_get_schema_k8s_http_404_raises_filenotfound_without_retry(mock_urlopen, mock_sleep) -> None:
     mock_urlopen.side_effect = HTTPError("https://airflow.apache.org/", 404, "Not Found", Message(), None)
 
     with pytest.raises(FileNotFoundError, match="K8s JSON schema not found"):

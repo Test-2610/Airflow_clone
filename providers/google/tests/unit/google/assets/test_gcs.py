@@ -24,7 +24,7 @@ from airflow.providers.common.compat.assets import Asset
 from airflow.providers.google.assets.gcs import convert_asset_to_openlineage, create_asset, sanitize_uri
 
 
-def test_sanitize_uri():
+def test_sanitize_uri() -> None:
     uri = sanitize_uri(urllib.parse.urlsplit("gs://bucket/dir/file.txt"))
     result = sanitize_uri(uri)
     assert result.scheme == "gs"
@@ -32,12 +32,12 @@ def test_sanitize_uri():
     assert result.path == "/dir/file.txt"
 
 
-def test_sanitize_uri_no_netloc():
+def test_sanitize_uri_no_netloc() -> None:
     with pytest.raises(ValueError, match="URI format gs:// must contain"):
         sanitize_uri(urllib.parse.urlsplit("gs://"))
 
 
-def test_sanitize_uri_no_path():
+def test_sanitize_uri_no_path() -> None:
     uri = sanitize_uri(urllib.parse.urlsplit("gs://bucket"))
     result = sanitize_uri(uri)
     assert result.scheme == "gs"
@@ -45,14 +45,14 @@ def test_sanitize_uri_no_path():
     assert result.path == ""
 
 
-def test_create_asset():
+def test_create_asset() -> None:
     assert create_asset(bucket="test-bucket", key="test-path") == Asset(uri="gs://test-bucket/test-path")
     assert create_asset(bucket="test-bucket", key="test-dir/test-path") == Asset(
         uri="gs://test-bucket/test-dir/test-path"
     )
 
 
-def test_sanitize_uri_trailing_slash():
+def test_sanitize_uri_trailing_slash() -> None:
     uri = sanitize_uri(urllib.parse.urlsplit("gs://bucket/"))
     result = sanitize_uri(uri)
     assert result.scheme == "gs"
@@ -60,7 +60,7 @@ def test_sanitize_uri_trailing_slash():
     assert result.path == "/"
 
 
-def test_convert_asset_to_openlineage_valid():
+def test_convert_asset_to_openlineage_valid() -> None:
     uri = "gs://bucket/dir/file.txt"
     ol_dataset = convert_asset_to_openlineage(asset=Asset(uri=uri), lineage_context=None)
     assert ol_dataset.namespace == "gs://bucket"
@@ -68,7 +68,7 @@ def test_convert_asset_to_openlineage_valid():
 
 
 @pytest.mark.parametrize("uri", ("gs://bucket", "gs://bucket/"))
-def test_convert_asset_to_openlineage_no_path(uri):
+def test_convert_asset_to_openlineage_no_path(uri) -> None:
     ol_dataset = convert_asset_to_openlineage(asset=Asset(uri=uri), lineage_context=None)
     assert ol_dataset.namespace == "gs://bucket"
     assert ol_dataset.name == "/"

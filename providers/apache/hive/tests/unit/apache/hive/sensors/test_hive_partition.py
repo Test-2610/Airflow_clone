@@ -35,7 +35,7 @@ from unit.apache.hive import DEFAULT_DATE, MockHiveMetastoreHook, TestHiveEnviro
     side_effect=MockHiveMetastoreHook,
 )
 class TestHivePartitionSensor(TestHiveEnvironment):
-    def test_hive_partition_sensor(self, mock_hive_metastore_hook):
+    def test_hive_partition_sensor(self, mock_hive_metastore_hook) -> None:
         op = HivePartitionSensor(
             task_id="hive_partition_check", table="airflow.static_babynames_partitioned", dag=self.dag
         )

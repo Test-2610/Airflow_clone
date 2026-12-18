@@ -78,7 +78,7 @@ def create_operator(*, pod=None, hook_namespace=None, **kwargs):
 
 
 class TestKubernetesPodExecOperator:
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         assert set(KubernetesPodExecOperator.template_fields) == {
             "pod_name",
             "command",
@@ -90,7 +90,7 @@ class TestKubernetesPodExecOperator:
         }
 
     @mock.patch(f"{MODULE}.KubernetesHook", autospec=True)
-    def test_hook_configuration(self, kubernetes_hook_mock):
+    def test_hook_configuration(self, kubernetes_hook_mock) -> None:
         operator = KubernetesPodExecOperator(
             task_id="exec",
             pod_name="existing-pod",
@@ -115,7 +115,7 @@ class TestKubernetesPodExecOperator:
     )
     @mock.patch(f"{MODULE}.KubernetesPodExecOperator.log", spec=["info", "warning"])
     @mock.patch(f"{MODULE}.kubernetes_stream", autospec=True)
-    def test_execute(self, kubernetes_stream_mock, log_mock, do_xcom_push, expected_result):
+    def test_execute(self, kubernetes_stream_mock, log_mock, do_xcom_push, expected_result) -> None:
         operator, hook = create_operator(
             namespace="test-namespace",
             container_name="main",
@@ -158,12 +158,12 @@ class TestKubernetesPodExecOperator:
         log_mock.warning.assert_not_called()
 
     @pytest.mark.parametrize("max_xcom_output_size", [0, -1, True, 1.5])
-    def test_rejects_invalid_max_xcom_output_size(self, max_xcom_output_size):
+    def test_rejects_invalid_max_xcom_output_size(self, max_xcom_output_size) -> None:
         with pytest.raises(ValueError, match="must be a positive integer"):
             create_operator(max_xcom_output_size=max_xcom_output_size)
 
     @mock.patch(f"{MODULE}.kubernetes_stream", autospec=True)
-    def test_rejects_xcom_output_over_limit(self, kubernetes_stream_mock):
+    def test_rejects_xcom_output_over_limit(self, kubernetes_stream_mock) -> None:
         operator, _ = create_operator(namespace="test-namespace", do_xcom_push=True, max_xcom_output_size=3)
         exec_client = create_exec_client(stdout=("é", "é"))
         kubernetes_stream_mock.return_value = exec_client
@@ -175,7 +175,7 @@ class TestKubernetesPodExecOperator:
 
     @mock.patch(f"{MODULE}.KubernetesPodExecOperator.log", spec=["info"])
     @mock.patch(f"{MODULE}.kubernetes_stream", autospec=True)
-    def test_execute_flushes_incomplete_log_lines(self, kubernetes_stream_mock, log_mock):
+    def test_execute_flushes_incomplete_log_lines(self, kubernetes_stream_mock, log_mock) -> None:
         operator, _ = create_operator(namespace="test-namespace", container_name="main")
         kubernetes_stream_mock.return_value = create_exec_client(
             stdout=("partial ", "stdout"), stderr=("partial ", "stderr")
@@ -198,7 +198,7 @@ class TestKubernetesPodExecOperator:
             (None, None, KubernetesHook.DEFAULT_NAMESPACE),
         ],
     )
-    def test_resolve_namespace(self, namespace, hook_namespace, expected_namespace):
+    def test_resolve_namespace(self, namespace, hook_namespace, expected_namespace) -> None:
         operator, _ = create_operator(namespace=namespace, hook_namespace=hook_namespace)
 
         assert operator._resolve_namespace() == expected_namespace
@@ -212,21 +212,21 @@ class TestKubernetesPodExecOperator:
             (None, None, "main"),
         ],
     )
-    def test_resolve_container_name(self, container_name, annotations, expected_container):
+    def test_resolve_container_name(self, container_name, annotations, expected_container) -> None:
         pod = create_pod(container_names=("main", "secondary"), annotations=annotations)
         operator, _ = create_operator(pod=pod, container_name=container_name)
 
         assert operator._resolve_container_name(pod) == expected_container
 
     @pytest.mark.parametrize("with_spec", [False, True])
-    def test_rejects_pod_without_containers(self, with_spec):
+    def test_rejects_pod_without_containers(self, with_spec) -> None:
         pod = create_pod(container_names=(), with_spec=with_spec)
         operator, _ = create_operator(pod=pod)
 
         with pytest.raises(RuntimeError, match="does not define any containers"):
             operator._resolve_container_name(pod)
 
-    def test_rejects_unknown_container(self):
+    def test_rejects_unknown_container(self) -> None:
         pod = create_pod()
         operator, _ = create_operator(pod=pod, container_name="missing")
 
@@ -251,7 +251,7 @@ class TestKubernetesPodExecOperator:
             ),
         ],
     )
-    def test_rejects_unavailable_target(self, pod, expected_message):
+    def test_rejects_unavailable_target(self, pod, expected_message) -> None:
         operator, _ = create_operator(pod=pod)
 
         with pytest.raises(RuntimeError, match=expected_message):
@@ -266,14 +266,14 @@ class TestKubernetesPodExecOperator:
             (["echo", 42], TypeError, "Every element"),
         ],
     )
-    def test_rejects_invalid_command(self, command, error, expected_message):
+    def test_rejects_invalid_command(self, command, error, expected_message) -> None:
         operator, _ = create_operator()
         operator.command = command
 
         with pytest.raises(error, match=expected_message):
             operator.execute(context={})
 
-    def test_rejects_empty_pod_name(self):
+    def test_rejects_empty_pod_name(self) -> None:
         operator, _ = create_operator()
         operator.pod_name = ""
 
@@ -281,7 +281,7 @@ class TestKubernetesPodExecOperator:
             operator.execute(context={})
 
     @mock.patch(f"{MODULE}.kubernetes_stream", autospec=True)
-    def test_wraps_pod_read_error(self, kubernetes_stream_mock):
+    def test_wraps_pod_read_error(self, kubernetes_stream_mock) -> None:
         operator, hook = create_operator(namespace="test-namespace")
         hook.get_pod.side_effect = ApiException(status=404, reason="Not Found")
 
@@ -291,7 +291,7 @@ class TestKubernetesPodExecOperator:
         kubernetes_stream_mock.assert_not_called()
 
     @mock.patch(f"{MODULE}.kubernetes_stream", autospec=True)
-    def test_wraps_exec_api_error(self, kubernetes_stream_mock):
+    def test_wraps_exec_api_error(self, kubernetes_stream_mock) -> None:
         operator, _ = create_operator(namespace="test-namespace")
         kubernetes_stream_mock.side_effect = ApiException(status=403, reason="Forbidden")
 
@@ -305,7 +305,7 @@ class TestKubernetesPodExecOperator:
         [(None, "without reporting an exit code"), (17, "failed with exit code 17")],
     )
     @mock.patch(f"{MODULE}.kubernetes_stream", autospec=True)
-    def test_rejects_unsuccessful_command(self, kubernetes_stream_mock, returncode, expected_message):
+    def test_rejects_unsuccessful_command(self, kubernetes_stream_mock, returncode, expected_message) -> None:
         operator, _ = create_operator(namespace="test-namespace")
         exec_client = create_exec_client(returncode=returncode)
         kubernetes_stream_mock.return_value = exec_client
@@ -315,7 +315,7 @@ class TestKubernetesPodExecOperator:
 
         exec_client.close.assert_called_once_with()
 
-    def test_on_kill_closes_active_connection(self):
+    def test_on_kill_closes_active_connection(self) -> None:
         operator, _ = create_operator()
         exec_client = mock.MagicMock(spec=WSClient)
         operator._exec_client = exec_client
@@ -327,7 +327,7 @@ class TestKubernetesPodExecOperator:
         assert operator._exec_target is None
 
     @mock.patch(f"{MODULE}.kubernetes_stream", autospec=True)
-    def test_on_kill_while_consuming_output(self, kubernetes_stream_mock):
+    def test_on_kill_while_consuming_output(self, kubernetes_stream_mock) -> None:
         operator, _ = create_operator(namespace="test-namespace")
         exec_client = create_exec_client()
         exec_client.is_open.side_effect = lambda: (operator.on_kill(), False)[1]
@@ -340,7 +340,7 @@ class TestKubernetesPodExecOperator:
         assert operator._exec_target is None
 
     @mock.patch(f"{MODULE}.kubernetes_stream", autospec=True)
-    def test_execute_closes_connection_when_output_consumption_fails(self, kubernetes_stream_mock):
+    def test_execute_closes_connection_when_output_consumption_fails(self, kubernetes_stream_mock) -> None:
         operator, _ = create_operator(namespace="test-namespace")
         exec_client = create_exec_client()
         exec_client.update.side_effect = RuntimeError("WebSocket update failed")
@@ -353,7 +353,7 @@ class TestKubernetesPodExecOperator:
         assert operator._exec_client is None
         assert operator._exec_target is None
 
-    def test_on_kill_without_active_connection(self):
+    def test_on_kill_without_active_connection(self) -> None:
         operator, _ = create_operator()
 
         operator.on_kill()
@@ -362,7 +362,7 @@ class TestKubernetesPodExecOperator:
         assert operator._exec_target is None
 
     @mock.patch(f"{MODULE}.KubernetesPodExecOperator.log", spec=["exception"])
-    def test_close_error_does_not_mask_task_shutdown(self, log_mock):
+    def test_close_error_does_not_mask_task_shutdown(self, log_mock) -> None:
         operator, _ = create_operator()
         exec_client = mock.MagicMock(spec=WSClient)
         exec_client.close.side_effect = RuntimeError("connection already closed")

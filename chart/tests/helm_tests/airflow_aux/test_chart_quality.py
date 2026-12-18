@@ -46,7 +46,7 @@ SCHEMAS_WITH_EXAMPLES = dict(_iter_schemas_with_examples(VALUES_SCHEMA))
 class TestChartQuality:
     """Tests chart quality."""
 
-    def test_values_validate_schema(self):
+    def test_values_validate_schema(self) -> None:
         values = yaml.safe_load((CHART_DIR / "values.yaml").read_text())
         schema = json.loads((CHART_DIR / "values.schema.json").read_text())
 
@@ -58,7 +58,7 @@ class TestChartQuality:
         # shouldn't raise
         validate(instance=values, schema=schema)
 
-    def test_values_schema_validates_against_meta_schema(self):
+    def test_values_schema_validates_against_meta_schema(self) -> None:
         validator_class = validators.validator_for(VALUES_SCHEMA_SCHEMA)
         validator_class.check_schema(VALUES_SCHEMA_SCHEMA)
         validator = validator_class(VALUES_SCHEMA_SCHEMA)
@@ -66,7 +66,7 @@ class TestChartQuality:
         assert not list(validator.iter_errors(VALUES_SCHEMA))
 
     @pytest.mark.parametrize("path", SCHEMAS_WITH_EXAMPLES)
-    def test_schema_examples_validate_against_their_own_schema(self, path):
+    def test_schema_examples_validate_against_their_own_schema(self, path) -> None:
         """Examples are rendered verbatim into the parameters reference, so they must be valid values."""
         schema = SCHEMAS_WITH_EXAMPLES[path]
         validator = validators.validator_for(VALUES_SCHEMA)(

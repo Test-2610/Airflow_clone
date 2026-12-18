@@ -35,12 +35,12 @@ SEND_MSG_KWARGS = {
 
 
 class TestSqsNotifier:
-    def test_class_and_notifier_are_same(self):
+    def test_class_and_notifier_are_same(self) -> None:
         assert send_sqs_notification is SqsNotifier
 
     @pytest.mark.parametrize("aws_conn_id", ["aws_test_conn_id", None, PARAM_DEFAULT_VALUE])
     @pytest.mark.parametrize("region_name", ["eu-west-2", None, PARAM_DEFAULT_VALUE])
-    def test_parameters_propagate_to_hook(self, aws_conn_id, region_name):
+    def test_parameters_propagate_to_hook(self, aws_conn_id, region_name) -> None:
         """Test notifier attributes propagate to SqsHook."""
 
         notifier_kwargs = {}
@@ -62,7 +62,7 @@ class TestSqsNotifier:
             notifier.notify({})
             mock_hook.return_value.send_message.assert_called_once_with(**SEND_MSG_KWARGS)
 
-    def test_sqs_notifier_templated(self, create_dag_without_db):
+    def test_sqs_notifier_templated(self, create_dag_without_db) -> None:
         notifier = SqsNotifier(
             aws_conn_id="{{ dag.dag_id }}",
             queue_url="https://sqs.{{ var_region }}.amazonaws.com/{{ var_account }}/{{ var_queue }}",
@@ -94,7 +94,7 @@ class TestSqsNotifier:
             )
 
     @pytest.mark.asyncio
-    async def test_async_notify(self):
+    async def test_async_notify(self) -> None:
         notifier = SqsNotifier(**SEND_MSG_KWARGS)
         with mock.patch("airflow.providers.amazon.aws.notifications.sqs.SqsHook") as mock_hook:
             mock_hook.return_value.asend_message = mock.AsyncMock()

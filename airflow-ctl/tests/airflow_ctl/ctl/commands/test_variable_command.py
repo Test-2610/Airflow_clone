@@ -60,7 +60,7 @@ class TestCliVariableCommands:
         delete=None,
     )
 
-    def test_import_success(self, api_client_maker, tmp_path, monkeypatch):
+    def test_import_success(self, api_client_maker, tmp_path, monkeypatch) -> None:
         api_client = api_client_maker(
             path="/api/v2/variables",
             response_json=self.bulk_response_success.model_dump(),
@@ -118,7 +118,7 @@ class TestCliVariableCommands:
         assert entity.value.root == falsy_value
         assert entity.description == "test falsy value"
 
-    def test_import_rejects_non_object_json(self, tmp_path, monkeypatch, capsys):
+    def test_import_rejects_non_object_json(self, tmp_path, monkeypatch, capsys) -> None:
         monkeypatch.chdir(tmp_path)
         expected_json_path = tmp_path / self.export_file_name
         expected_json_path.write_text(json.dumps([self.key]))
@@ -173,7 +173,7 @@ class TestCliVariableCommands:
         )
         assert not bulk_called
 
-    def test_import_error(self, api_client_maker, tmp_path, monkeypatch):
+    def test_import_error(self, api_client_maker, tmp_path, monkeypatch) -> None:
         api_client = api_client_maker(
             path="/api/v2/variables",
             response_json=self.bulk_response_error.model_dump(),
@@ -194,7 +194,7 @@ class TestCliVariableCommands:
                 api_client=api_client,
             )
 
-    def test_print_file_error_containing_markup(self, capsys):
+    def test_print_file_error_containing_markup(self, capsys) -> None:
         variable_command._print_file_error("Missing variable file", "/tmp/[/x]/vars.json")
         output = capsys.readouterr().out
         assert "/tmp/[/x]/vars.json" in output
@@ -216,7 +216,7 @@ class TestCliVariableCommands:
         output = capsys.readouterr().out
         assert "key_[/x]" in output
 
-    def test_import_error_containing_markup(self, tmp_path, monkeypatch, capsys):
+    def test_import_error_containing_markup(self, tmp_path, monkeypatch, capsys) -> None:
         bulk_response = BulkResponse(
             create=BulkActionResponse(
                 success=[],

@@ -222,7 +222,7 @@ def mock_wip_batch(request):
     return create_batch(request.param)
 
 
-def test_create_chat_completion(mock_openai_hook, mock_completion):
+def test_create_chat_completion(mock_openai_hook, mock_completion) -> None:
     messages = [
         {"role": "system", "content": "You are a helpful assistant."},
         {"role": "user", "content": "Hello!"},
@@ -234,14 +234,14 @@ def test_create_chat_completion(mock_openai_hook, mock_completion):
     assert choice.message.content == "Hello there, how may I assist you today?"
 
 
-def test_create_response(mock_openai_hook):
+def test_create_response(mock_openai_hook) -> None:
     expected = mock_openai_hook.conn.responses.create.return_value
     result = mock_openai_hook.create_response(input="Hello", model=MODEL)
     mock_openai_hook.conn.responses.create.assert_called_once_with(model=MODEL, input="Hello")
     assert result is expected
 
 
-def test_parse_response(mock_openai_hook):
+def test_parse_response(mock_openai_hook) -> None:
     class Person(BaseModel):
         name: str
 
@@ -261,7 +261,7 @@ def test_parse_response(mock_openai_hook):
     assert result is expected
 
 
-def test_parse_response_matches_create_response_positional_order(mock_openai_hook):
+def test_parse_response_matches_create_response_positional_order(mock_openai_hook) -> None:
     class Person(BaseModel):
         name: str
 
@@ -274,54 +274,54 @@ def test_parse_response_matches_create_response_positional_order(mock_openai_hoo
         mock_openai_hook.parse_response("Extract: Alice", Person)
 
 
-def test_get_response(mock_openai_hook):
+def test_get_response(mock_openai_hook) -> None:
     expected = mock_openai_hook.conn.responses.retrieve.return_value
     result = mock_openai_hook.get_response("resp_123")
     mock_openai_hook.conn.responses.retrieve.assert_called_once_with("resp_123")
     assert result is expected
 
 
-def test_delete_response(mock_openai_hook):
+def test_delete_response(mock_openai_hook) -> None:
     mock_openai_hook.delete_response("resp_123")
     mock_openai_hook.conn.responses.delete.assert_called_once_with("resp_123")
 
 
-def test_cancel_response(mock_openai_hook):
+def test_cancel_response(mock_openai_hook) -> None:
     expected = mock_openai_hook.conn.responses.cancel.return_value
     result = mock_openai_hook.cancel_response("resp_123")
     mock_openai_hook.conn.responses.cancel.assert_called_once_with("resp_123")
     assert result is expected
 
 
-def test_create_conversation(mock_openai_hook):
+def test_create_conversation(mock_openai_hook) -> None:
     expected = mock_openai_hook.conn.conversations.create.return_value
     result = mock_openai_hook.create_conversation(metadata={"topic": "demo"})
     mock_openai_hook.conn.conversations.create.assert_called_once_with(metadata={"topic": "demo"})
     assert result is expected
 
 
-def test_get_conversation(mock_openai_hook):
+def test_get_conversation(mock_openai_hook) -> None:
     expected = mock_openai_hook.conn.conversations.retrieve.return_value
     result = mock_openai_hook.get_conversation("conv_123")
     mock_openai_hook.conn.conversations.retrieve.assert_called_once_with("conv_123")
     assert result is expected
 
 
-def test_update_conversation(mock_openai_hook):
+def test_update_conversation(mock_openai_hook) -> None:
     expected = mock_openai_hook.conn.conversations.update.return_value
     result = mock_openai_hook.update_conversation("conv_123", metadata={"topic": "demo"})
     mock_openai_hook.conn.conversations.update.assert_called_once_with("conv_123", metadata={"topic": "demo"})
     assert result is expected
 
 
-def test_delete_conversation(mock_openai_hook):
+def test_delete_conversation(mock_openai_hook) -> None:
     expected = mock_openai_hook.conn.conversations.delete.return_value
     result = mock_openai_hook.delete_conversation("conv_123")
     mock_openai_hook.conn.conversations.delete.assert_called_once_with("conv_123")
     assert result is expected
 
 
-def test_create_embeddings(mock_openai_hook, mock_embeddings_response):
+def test_create_embeddings(mock_openai_hook, mock_embeddings_response) -> None:
     text = "Sample text"
     mock_openai_hook.conn.embeddings.create.return_value = mock_embeddings_response
     embeddings = mock_openai_hook.create_embeddings(text)
@@ -345,7 +345,7 @@ def test_create_embeddings(mock_openai_hook, mock_embeddings_response):
         ),
     ],
 )
-def test_create_batched_embeddings(input_text, response_items, expected):
+def test_create_batched_embeddings(input_text, response_items, expected) -> None:
     hook = OpenAIHook(conn_id="unused")
     conn = MagicMock(spec=OpenAI)
     conn.embeddings.create.return_value = CreateEmbeddingResponse(
@@ -364,7 +364,7 @@ def test_create_batched_embeddings(input_text, response_items, expected):
 
 
 @patch("builtins.open", new_callable=mock_open, read_data="test-data")
-def test_upload_file(mock_file_open, mock_openai_hook, mock_file):
+def test_upload_file(mock_file_open, mock_openai_hook, mock_file) -> None:
     mock_file.name = FILE_NAME
     mock_file.purpose = "assistants"
     mock_openai_hook.conn.files.create.return_value = mock_file
@@ -373,47 +373,47 @@ def test_upload_file(mock_file_open, mock_openai_hook, mock_file):
     assert file.purpose == "assistants"
 
 
-def test_get_file(mock_openai_hook, mock_file):
+def test_get_file(mock_openai_hook, mock_file) -> None:
     mock_openai_hook.conn.files.retrieve.return_value = mock_file
     file = mock_openai_hook.get_file(file_id=FILE_ID)
     assert file.id == FILE_ID
     assert file.filename == FILE_NAME
 
 
-def test_get_files(mock_openai_hook, mock_file_list):
+def test_get_files(mock_openai_hook, mock_file_list) -> None:
     mock_openai_hook.conn.files.list.return_value = mock_file_list
     files = mock_openai_hook.get_files()
     assert isinstance(files, list)
 
 
-def test_delete_file(mock_openai_hook):
+def test_delete_file(mock_openai_hook) -> None:
     delete_response = FileDeleted(id=FILE_ID, object="file", deleted=True)
     mock_openai_hook.conn.files.delete.return_value = delete_response
     file_deleted = mock_openai_hook.delete_file(file_id=FILE_ID)
     assert file_deleted.deleted
 
 
-def test_create_vector_store(mock_openai_hook, mock_vector_store):
+def test_create_vector_store(mock_openai_hook, mock_vector_store) -> None:
     mock_openai_hook.conn.vector_stores.create.return_value = mock_vector_store
     vector_store = mock_openai_hook.create_vector_store(name=VECTOR_STORE_NAME)
     assert vector_store.id == VECTOR_STORE_ID
     assert vector_store.name == VECTOR_STORE_NAME
 
 
-def test_get_vector_store(mock_openai_hook, mock_vector_store):
+def test_get_vector_store(mock_openai_hook, mock_vector_store) -> None:
     mock_openai_hook.conn.vector_stores.retrieve.return_value = mock_vector_store
     vector_store = mock_openai_hook.get_vector_store(vector_store_id=VECTOR_STORE_ID)
     assert vector_store.id == VECTOR_STORE_ID
     assert vector_store.name == VECTOR_STORE_NAME
 
 
-def test_get_vector_stores(mock_openai_hook, mock_vector_store_list):
+def test_get_vector_stores(mock_openai_hook, mock_vector_store_list) -> None:
     mock_openai_hook.conn.vector_stores.list.return_value = mock_vector_store_list
     vector_stores = mock_openai_hook.get_vector_stores()
     assert isinstance(vector_stores, list)
 
 
-def test_modify_vector_store(mock_openai_hook, mock_vector_store):
+def test_modify_vector_store(mock_openai_hook, mock_vector_store) -> None:
     new_vector_store_name = "New Vector Store"
     mock_vector_store.name = new_vector_store_name
     mock_openai_hook.conn.vector_stores.update.return_value = mock_vector_store
@@ -423,14 +423,14 @@ def test_modify_vector_store(mock_openai_hook, mock_vector_store):
     assert vector_store.name == new_vector_store_name
 
 
-def test_delete_vector_store(mock_openai_hook):
+def test_delete_vector_store(mock_openai_hook) -> None:
     delete_response = VectorStoreDeleted(id=VECTOR_STORE_ID, object="vector_store.deleted", deleted=True)
     mock_openai_hook.conn.vector_stores.delete.return_value = delete_response
     vector_store_deleted = mock_openai_hook.delete_vector_store(vector_store_id=VECTOR_STORE_ID)
     assert vector_store_deleted.deleted
 
 
-def test_upload_files_to_vector_store(mock_openai_hook, mock_vector_file_store_batch):
+def test_upload_files_to_vector_store(mock_openai_hook, mock_vector_file_store_batch) -> None:
     files = ["file1.txt", "file2.txt", "file3.txt"]
     mock_openai_hook.conn.vector_stores.file_batches.upload_and_poll.return_value = (
         mock_vector_file_store_batch
@@ -442,13 +442,13 @@ def test_upload_files_to_vector_store(mock_openai_hook, mock_vector_file_store_b
     assert vector_file_store_batch.file_counts.completed == len(files)
 
 
-def test_get_vector_store_files(mock_openai_hook, mock_vector_file_store_list):
+def test_get_vector_store_files(mock_openai_hook, mock_vector_file_store_list) -> None:
     mock_openai_hook.conn.vector_stores.files.list.return_value = mock_vector_file_store_list
     vector_file_store_list = mock_openai_hook.get_vector_store_files(vector_store_id=VECTOR_STORE_ID)
     assert isinstance(vector_file_store_list, list)
 
 
-def test_delete_vector_store_file(mock_openai_hook):
+def test_delete_vector_store_file(mock_openai_hook) -> None:
     delete_response = VectorStoreFileDeleted(
         id="test_file_abc123", object="vector_store.file.deleted", deleted=True
     )
@@ -460,7 +460,7 @@ def test_delete_vector_store_file(mock_openai_hook):
     assert vector_store_file_deleted.deleted
 
 
-def test_create_batch(mock_openai_hook, mock_terminated_batch):
+def test_create_batch(mock_openai_hook, mock_terminated_batch) -> None:
     mock_openai_hook.conn.batches.create.return_value = mock_terminated_batch
     batch = mock_openai_hook.create_batch(
         endpoint="/v1/chat/completions",
@@ -477,19 +477,19 @@ def test_create_batch(mock_openai_hook, mock_terminated_batch):
     )
 
 
-def test_get_batch(mock_openai_hook, mock_terminated_batch):
+def test_get_batch(mock_openai_hook, mock_terminated_batch) -> None:
     mock_openai_hook.conn.batches.retrieve.return_value = mock_terminated_batch
     batch = mock_openai_hook.get_batch(batch_id=BATCH_ID)
     assert batch.id == mock_terminated_batch.id
 
 
-def test_cancel_batch(mock_openai_hook, mock_terminated_batch):
+def test_cancel_batch(mock_openai_hook, mock_terminated_batch) -> None:
     mock_openai_hook.conn.batches.cancel.return_value = mock_terminated_batch
     batch = mock_openai_hook.cancel_batch(batch_id=BATCH_ID)
     assert batch.id == mock_terminated_batch.id
 
 
-def test_wait_for_finished_batch(mock_openai_hook, mock_terminated_batch):
+def test_wait_for_finished_batch(mock_openai_hook, mock_terminated_batch) -> None:
     mock_openai_hook.conn.batches.retrieve.return_value = mock_terminated_batch
     if mock_terminated_batch.status == "completed":
         try:
@@ -501,7 +501,7 @@ def test_wait_for_finished_batch(mock_openai_hook, mock_terminated_batch):
             mock_openai_hook.wait_for_batch(batch_id=BATCH_ID, wait_seconds=0.01, timeout=0.1)
 
 
-def test_wait_for_in_progress_batch_timeout(mock_openai_hook, mock_wip_batch):
+def test_wait_for_in_progress_batch_timeout(mock_openai_hook, mock_wip_batch) -> None:
     mock_openai_hook.conn.batches.retrieve.return_value = mock_wip_batch
     with pytest.raises(OpenAIBatchTimeout, match="Timeout"):
         mock_openai_hook.wait_for_batch(batch_id=BATCH_ID, wait_seconds=0.2, timeout=0.01)
@@ -527,7 +527,7 @@ def test_wait_for_in_progress_batch_timeout_cancel_failure_does_not_mask_timeout
 
 
 @pytest.mark.parametrize("status", ["cancelled", "cancelling"])
-def test_wait_for_cancelled_batch_raises_exact_cancelled_type(mock_openai_hook, status):
+def test_wait_for_cancelled_batch_raises_exact_cancelled_type(mock_openai_hook, status) -> None:
     """``OpenAIBatchCancelled`` is a subclass of ``OpenAIBatchJobException``, so asserting
     only the base class would stay green even if this raised the wrong (base) type. Assert
     the exact type to prove the exception was actually narrowed.
@@ -537,21 +537,21 @@ def test_wait_for_cancelled_batch_raises_exact_cancelled_type(mock_openai_hook, 
         mock_openai_hook.wait_for_batch(batch_id=BATCH_ID)
 
 
-def test_wait_for_expired_batch_message_does_not_mention_hour_window(mock_openai_hook):
+def test_wait_for_expired_batch_message_does_not_mention_hour_window(mock_openai_hook) -> None:
     mock_openai_hook.conn.batches.retrieve.return_value = create_batch("expired")
     with pytest.raises(OpenAIBatchJobException, match="completion window") as exc_info:
         mock_openai_hook.wait_for_batch(batch_id=BATCH_ID)
     assert "hour time window" not in str(exc_info.value)
 
 
-def test_openai_hook_test_connection(mock_openai_hook):
+def test_openai_hook_test_connection(mock_openai_hook) -> None:
     result, message = mock_openai_hook.test_connection()
     assert result is True
     assert message == "Connection established!"
 
 
 @patch("airflow.providers.openai.hooks.openai.OpenAI")
-def test_get_conn_with_api_key_in_extra(mock_client):
+def test_get_conn_with_api_key_in_extra(mock_client) -> None:
     conn_id = "api_key_in_extra"
     conn = Connection(
         conn_id=conn_id,
@@ -568,7 +568,7 @@ def test_get_conn_with_api_key_in_extra(mock_client):
 
 
 @patch("airflow.providers.openai.hooks.openai.OpenAI")
-def test_get_conn_with_api_key_in_password(mock_client):
+def test_get_conn_with_api_key_in_password(mock_client) -> None:
     conn_id = "api_key_in_password"
     conn = Connection(
         conn_id=conn_id,
@@ -585,7 +585,7 @@ def test_get_conn_with_api_key_in_password(mock_client):
 
 
 @patch("airflow.providers.openai.hooks.openai.OpenAI")
-def test_get_conn_with_base_url_in_extra(mock_client):
+def test_get_conn_with_base_url_in_extra(mock_client) -> None:
     conn_id = "base_url_in_extra"
     conn = Connection(
         conn_id=conn_id,
@@ -602,7 +602,7 @@ def test_get_conn_with_base_url_in_extra(mock_client):
 
 
 @patch("airflow.providers.openai.hooks.openai.OpenAI")
-def test_get_conn_with_openai_client_kwargs(mock_client):
+def test_get_conn_with_openai_client_kwargs(mock_client) -> None:
     conn_id = "openai_client_kwargs"
     conn = Connection(
         conn_id=conn_id,
@@ -624,7 +624,7 @@ def test_get_conn_with_openai_client_kwargs(mock_client):
     )
 
 
-def test_get_conn_async_client_builds_a_real_async_openai(create_connection_without_db):
+def test_get_conn_async_client_builds_a_real_async_openai(create_connection_without_db) -> None:
     """The kwargs reach the real ``AsyncOpenAI`` constructor, which validates them."""
     create_connection_without_db(
         Connection(
@@ -741,7 +741,7 @@ def test_get_conn_workload_identity_custom(mock_import_string, mock_client):
 
 @patch("airflow.providers.openai.hooks.openai.k8s_service_account_token_provider")
 @patch("airflow.providers.openai.hooks.openai.OpenAI")
-def test_get_conn_workload_identity_ignores_stray_api_key(mock_client, mock_provider):
+def test_get_conn_workload_identity_ignores_stray_api_key(mock_client, mock_provider) -> None:
     provider = object()
     mock_provider.return_value = provider
     conn = _make_workload_identity_conn(
@@ -763,20 +763,20 @@ def test_get_conn_workload_identity_ignores_stray_api_key(mock_client, mock_prov
     )
 
 
-def test_get_conn_invalid_auth_type():
+def test_get_conn_invalid_auth_type() -> None:
     conn = Connection(conn_id="bad_auth", conn_type="openai", extra={"auth_type": "oauth"})
     os.environ[f"AIRFLOW_CONN_{conn.conn_id.upper()}"] = conn.get_uri()
     with pytest.raises(ValueError, match="Unsupported auth_type 'oauth'"):
         OpenAIHook(conn_id=conn.conn_id).get_conn()
 
 
-def test_get_conn_invalid_workload_identity_provider():
+def test_get_conn_invalid_workload_identity_provider() -> None:
     conn = _make_workload_identity_conn("bad_wi_provider", {"workload_identity_provider": "saml"})
     with pytest.raises(ValueError, match="Unsupported workload_identity_provider 'saml'"):
         OpenAIHook(conn_id=conn.conn_id).get_conn()
 
 
-def test_get_conn_workload_identity_missing_required_key():
+def test_get_conn_workload_identity_missing_required_key() -> None:
     conn = Connection(
         conn_id="wi_missing_key",
         conn_type="openai",
@@ -791,7 +791,7 @@ def test_get_conn_workload_identity_missing_required_key():
         OpenAIHook(conn_id=conn.conn_id).get_conn()
 
 
-def test_get_conn_workload_identity_custom_missing_token_provider():
+def test_get_conn_workload_identity_custom_missing_token_provider() -> None:
     conn = _make_workload_identity_conn("wi_custom_missing", {"workload_identity_provider": "custom"})
     with pytest.raises(ValueError, match="Missing required 'token_provider'"):
         OpenAIHook(conn_id=conn.conn_id).get_conn()
@@ -810,7 +810,7 @@ class TestValidateTriggerEvent:
             ),
         ],
     )
-    def test_invalid_event_raises(self, event, match):
+    def test_invalid_event_raises(self, event, match) -> None:
         with pytest.raises(OpenAITriggerEventError, match=match):
             validate_execute_complete_event(event)
 
@@ -824,7 +824,7 @@ class TestValidateTriggerEvent:
             ),
         ],
     )
-    def test_valid_event_is_returned(self, event):
+    def test_valid_event_is_returned(self, event) -> None:
         assert validate_execute_complete_event(event) is event
 
 
@@ -873,7 +873,7 @@ def _read_off_the_event_loop(extra: dict) -> dict:
         ),
     ],
 )
-async def test_aget_conn_api_key(password, extra, expected_kwargs):
+async def test_aget_conn_api_key(password, extra, expected_kwargs) -> None:
     conn = _async_conn(extra, password=password, host="https://host/v1")
     with (
         patch(
@@ -893,7 +893,7 @@ async def test_aget_conn_api_key(password, extra, expected_kwargs):
 
 @pytest.mark.asyncio
 @patch("airflow.providers.openai.hooks.openai.AsyncOpenAI")
-async def test_aget_conn_without_aextra_dejson_reads_extra_dejson_off_the_event_loop(mock_client):
+async def test_aget_conn_without_aextra_dejson_reads_extra_dejson_off_the_event_loop(mock_client) -> None:
     conn = _async_conn({"openai_client_kwargs": {"api_key": "api_key_in_extra"}}, aextra_dejson=False)
     with patch(
         "airflow.providers.openai.hooks.openai.get_async_connection", new=AsyncMock(return_value=conn)
@@ -905,7 +905,7 @@ async def test_aget_conn_without_aextra_dejson_reads_extra_dejson_off_the_event_
 
 @pytest.mark.asyncio
 @patch("airflow.providers.openai.hooks.openai.AsyncOpenAI")
-async def test_aget_conn_workload_identity(mock_client):
+async def test_aget_conn_workload_identity(mock_client) -> None:
     extra = {
         "auth_type": "workload_identity",
         "identity_provider_id": "idp",
@@ -946,7 +946,7 @@ async def test_aget_conn_resolves_the_connection_through_the_hook(mock_client):
 
 
 @pytest.mark.asyncio
-async def test_aget_conn_invalid_auth_type():
+async def test_aget_conn_invalid_auth_type() -> None:
     conn = _async_conn({"auth_type": "magic"})
     with (
         patch("airflow.providers.openai.hooks.openai.get_async_connection", new=AsyncMock(return_value=conn)),
@@ -971,7 +971,7 @@ async def test_aget_conn_invalid_auth_type():
         ),
     ],
 )
-async def test_acreate_embeddings(input_text, response_items, expected):
+async def test_acreate_embeddings(input_text, response_items, expected) -> None:
     client = _async_client(response_items)
     with patch.object(OpenAIHook, "aget_conn", new=AsyncMock(return_value=client)) as mock_aget_conn:
         assert (
@@ -987,7 +987,7 @@ async def test_acreate_embeddings(input_text, response_items, expected):
 
 
 @pytest.mark.asyncio
-async def test_acreate_embeddings_concurrent_calls_each_close_their_own_client():
+async def test_acreate_embeddings_concurrent_calls_each_close_their_own_client() -> None:
     clients = [_async_client([(0, [0.1, 0.2])]) for _ in range(3)]
     hook = OpenAIHook(conn_id="openai_async")
     with (

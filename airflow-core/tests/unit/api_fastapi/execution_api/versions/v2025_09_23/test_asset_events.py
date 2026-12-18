@@ -106,7 +106,7 @@ class TestGetAssetEventByAsset:
         ],
     )
     @pytest.mark.usefixtures("test_asset", "test_asset_events")
-    def test_should_not_have_partition_key(self, uri, name, ver_client):
+    def test_should_not_have_partition_key(self, uri, name, ver_client) -> None:
         response = ver_client.get(
             "/execution/asset-events/by-asset",
             params={"name": name, "uri": uri},

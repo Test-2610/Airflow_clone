@@ -27,7 +27,7 @@ from airflow.providers.google.common.utils.get_secret import get_secret
 
 class TestGetSecret:
     @mock.patch("airflow.providers.google.common.utils.get_secret.GoogleCloudSecretManagerHook")
-    def test_get_secret_success(self, mock_hook_class):
+    def test_get_secret_success(self, mock_hook_class) -> None:
         mock_hook_instance = mock.Mock()
         mock_hook_class.return_value = mock_hook_instance
 
@@ -50,7 +50,7 @@ class TestGetSecret:
         assert result == expected_secret_value
 
     @mock.patch("airflow.providers.google.common.utils.get_secret.GoogleCloudSecretManagerHook")
-    def test_get_secret_not_found(self, mock_hook_class):
+    def test_get_secret_not_found(self, mock_hook_class) -> None:
         mock_hook_instance = mock.Mock()
         mock_hook_class.return_value = mock_hook_instance
 

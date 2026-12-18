@@ -205,7 +205,7 @@ class TestEcsTaskCollection:
         self.key2 = mock_airflow_key()
         assert self.key1 != self.key2
 
-    def test_add_task(self, mock_cmd):
+    def test_add_task(self, mock_cmd) -> None:
         # Add a task, verify that the collection has grown and the task arn matches.
         self.collection.add_task(mock_task(ARN1), self.key1, mock_queue, mock_cmd, mock_config, 1)
         assert len(self.collection) == 1
@@ -217,21 +217,21 @@ class TestEcsTaskCollection:
         assert self.collection.tasks[ARN2].task_arn == ARN2
         assert self.collection.tasks[ARN2].task_arn != self.collection.tasks[ARN1].task_arn
 
-    def test_task_by_key(self, mock_cmd):
+    def test_task_by_key(self, mock_cmd) -> None:
         self.collection.add_task(mock_task(), mock_airflow_key, mock_queue, mock_cmd, mock_config, 1)
 
         task = self.collection.task_by_key(mock_airflow_key)
 
         assert task == self.collection.tasks[ARN1]
 
-    def test_task_by_arn(self, mock_cmd):
+    def test_task_by_arn(self, mock_cmd) -> None:
         self.collection.add_task(mock_task(), mock_airflow_key, mock_queue, mock_cmd, mock_config, 1)
 
         task = self.collection.task_by_arn(ARN1)
 
         assert task == self.collection.tasks[ARN1]
 
-    def test_info_by_key(self, mock_queue, mock_cmd):
+    def test_info_by_key(self, mock_queue, mock_cmd) -> None:
         self.collection.add_task(mock_task(ARN1), self.key1, queue1 := mock_queue(), mock_cmd, mock_config, 1)
         self.collection.add_task(mock_task(ARN2), self.key2, queue2 := mock_queue(), mock_cmd, mock_config, 1)
         assert queue1 != queue2
@@ -248,19 +248,19 @@ class TestEcsTaskCollection:
 
         assert task1_info != task2_info
 
-    def test_get_all_arns(self, mock_cmd):
+    def test_get_all_arns(self, mock_cmd) -> None:
         self.collection.add_task(mock_task(ARN1), self.key1, mock_queue, mock_cmd, mock_config, 1)
         self.collection.add_task(mock_task(ARN2), self.key2, mock_queue, mock_cmd, mock_config, 1)
 
         assert self.collection.get_all_arns() == [ARN1, ARN2]
 
-    def test_get_all_task_keys(self, mock_cmd):
+    def test_get_all_task_keys(self, mock_cmd) -> None:
         self.collection.add_task(mock_task(ARN1), self.key1, mock_queue, mock_cmd, mock_config, 1)
         self.collection.add_task(mock_task(ARN2), self.key2, mock_queue, mock_cmd, mock_config, 1)
 
         assert self.collection.get_all_task_keys() == [self.key1, self.key2]
 
-    def test_pop_by_key(self, mock_cmd):
+    def test_pop_by_key(self, mock_cmd) -> None:
         self.collection.add_task(mock_task(ARN1), self.key1, mock_queue, mock_cmd, mock_config, 1)
         self.collection.add_task(mock_task(ARN2), self.key2, mock_queue, mock_cmd, mock_config, 1)
         task1_as_saved = self.collection.tasks[ARN1]
@@ -276,7 +276,7 @@ class TestEcsTaskCollection:
         # Assert the remaining task is task2.
         assert self.collection.task_by_key(self.key2)
 
-    def test_update_task(self, mock_cmd):
+    def test_update_task(self, mock_cmd) -> None:
         self.collection.add_task(
             initial_task := mock_task(), mock_airflow_key, mock_queue, mock_cmd, mock_config, 1
         )
@@ -286,7 +286,7 @@ class TestEcsTaskCollection:
         assert self.collection[ARN1] == updated_task
         assert initial_task != updated_task
 
-    def test_failure_count(self, mock_cmd):
+    def test_failure_count(self, mock_cmd) -> None:
         # Create a new Collection and add a two tasks.
         self.collection.add_task(mock_task(ARN1), self.key1, mock_queue, mock_cmd, mock_config, 1)
         self.collection.add_task(mock_task(ARN2), self.key2, mock_queue, mock_cmd, mock_config, 1)
@@ -302,7 +302,7 @@ class TestEcsTaskCollection:
 class TestEcsExecutorTask:
     """Tests the EcsExecutorTask DTO."""
 
-    def test_repr(self):
+    def test_repr(self) -> None:
         last_status = "QUEUED"
         desired_status = "SUCCESS"
         running_task = EcsExecutorTask(
@@ -312,7 +312,7 @@ class TestEcsExecutorTask:
             running_task
         )
 
-    def test_queued_tasks(self):
+    def test_queued_tasks(self) -> None:
         """Tasks that are pending launch identified as 'queued'."""
         queued_tasks = [
             EcsExecutorTask(
@@ -326,21 +326,21 @@ class TestEcsExecutorTask:
         for task in queued_tasks:
             assert task.get_task_state() == State.QUEUED
 
-    def test_running_tasks(self):
+    def test_running_tasks(self) -> None:
         """Tasks that have been launched are identified as 'running'."""
         running_task = EcsExecutorTask(
             task_arn=ARN1, last_status="RUNNING", desired_status="RUNNING", containers=[{}]
         )
         assert running_task.get_task_state() == State.RUNNING
 
-    def test_running_tasks_edge_cases(self):
+    def test_running_tasks_edge_cases(self) -> None:
         """Tasks that are not finished have been launched are identified as 'running'."""
         running_task = EcsExecutorTask(
             task_arn=ARN1, last_status="QUEUED", desired_status="SUCCESS", containers=[{}]
         )
         assert running_task.get_task_state() == State.RUNNING
 
-    def test_removed_tasks(self):
+    def test_removed_tasks(self) -> None:
         """Tasks that failed to launch are identified as 'removed'."""
         deprovisioning_tasks = [
             EcsExecutorTask(
@@ -363,7 +363,7 @@ class TestEcsExecutorTask:
         )
         assert removed_task.get_task_state() == State.REMOVED
 
-    def test_stopped_tasks(self):
+    def test_stopped_tasks(self) -> None:
         """Tasks that have terminated are identified as either 'success' or 'failure'."""
         successful_container = {"exit_code": 0, "last_status": "STOPPED"}
         error_container = {"exit_code": 100, "last_status": "STOPPED"}
@@ -394,11 +394,11 @@ class TestEcsExecutorTask:
 class TestAwsEcsExecutor:
     """Tests the AWS ECS Executor."""
 
-    def test_supports_multi_team(self):
+    def test_supports_multi_team(self) -> None:
         assert AwsEcsExecutor.supports_multi_team
 
     @mock.patch("airflow.providers.amazon.aws.executors.ecs.ecs_executor.AwsEcsExecutor.change_state")
-    def test_execute(self, change_state_mock, mock_airflow_key, mock_executor, mock_cmd):
+    def test_execute(self, change_state_mock, mock_airflow_key, mock_executor, mock_cmd) -> None:
         """Test execution from end-to-end."""
         airflow_key = mock_airflow_key()
 
@@ -430,7 +430,7 @@ class TestAwsEcsExecutor:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Test requires Airflow 3+")
     @mock.patch("airflow.providers.amazon.aws.executors.ecs.ecs_executor.AwsEcsExecutor.change_state")
-    def test_task_sdk(self, change_state_mock, mock_airflow_key, mock_executor, mock_cmd):
+    def test_task_sdk(self, change_state_mock, mock_airflow_key, mock_executor, mock_cmd) -> None:
         """Test task sdk execution from end-to-end."""
         from airflow.executors.workloads import ExecuteTask
 
@@ -532,7 +532,7 @@ class TestAwsEcsExecutor:
         )
 
     @mock.patch.object(ecs_executor, "calculate_next_attempt_delay", return_value=dt.timedelta(seconds=0))
-    def test_success_execute_api_exception(self, mock_backoff, mock_executor, mock_cmd):
+    def test_success_execute_api_exception(self, mock_backoff, mock_executor, mock_cmd) -> None:
         """Test what happens when ECS throws an exception, but ultimately runs the task."""
         run_task_exception = Exception("Test exception")
         run_task_success = {
@@ -564,7 +564,7 @@ class TestAwsEcsExecutor:
         for attempt_number in range(1, expected_retry_count):
             mock_backoff.assert_has_calls([mock.call(attempt_number)])
 
-    def test_failed_execute_api_exception(self, mock_executor, mock_cmd):
+    def test_failed_execute_api_exception(self, mock_executor, mock_cmd) -> None:
         """Test what happens when ECS refuses to execute a task and throws an exception"""
         mock_executor.ecs.run_task.side_effect = Exception("Test exception")
         mock_executor.execute_async(mock_airflow_key, mock_cmd)
@@ -575,7 +575,7 @@ class TestAwsEcsExecutor:
             # Task is not stored in active workers.
             assert len(mock_executor.active_workers) == 0
 
-    def test_failed_execute_api(self, mock_executor, mock_cmd):
+    def test_failed_execute_api(self, mock_executor, mock_cmd) -> None:
         """Test what happens when ECS refuses to execute a task."""
         mock_executor.ecs.run_task.return_value = {
             "tasks": [],
@@ -593,7 +593,7 @@ class TestAwsEcsExecutor:
             assert len(mock_executor.active_workers) == 0
 
     @mock.patch.object(ecs_executor, "calculate_next_attempt_delay", return_value=dt.timedelta(seconds=0))
-    def test_attempt_workload_runs_attempts_when_tasks_fail(self, _, mock_executor):
+    def test_attempt_workload_runs_attempts_when_tasks_fail(self, _, mock_executor) -> None:
         """
         Test case when all tasks fail to run.
 
@@ -653,7 +653,7 @@ class TestAwsEcsExecutor:
             ]
 
     @mock.patch.object(ecs_executor, "calculate_next_attempt_delay", return_value=dt.timedelta(seconds=0))
-    def test_attempt_workload_runs_attempts_when_some_tasks_fal(self, _, mock_executor):
+    def test_attempt_workload_runs_attempts_when_some_tasks_fal(self, _, mock_executor) -> None:
         """
         Test case when one task fail to run, and a new task gets queued.
 
@@ -733,7 +733,7 @@ class TestAwsEcsExecutor:
             assert events == [("ecs task submit failure", "task_a", 1)]
 
     @mock.patch.object(ecs_executor, "calculate_next_attempt_delay", return_value=dt.timedelta(seconds=0))
-    def test_task_retry_on_api_failure_all_tasks_fail(self, _, mock_executor, caplog):
+    def test_task_retry_on_api_failure_all_tasks_fail(self, _, mock_executor, caplog) -> None:
         """
         Test API failure retries.
         """
@@ -840,7 +840,7 @@ class TestAwsEcsExecutor:
 
     @mock.patch.object(BaseExecutor, "fail")
     @mock.patch.object(BaseExecutor, "success")
-    def test_sync(self, success_mock, fail_mock, mock_executor):
+    def test_sync(self, success_mock, fail_mock, mock_executor) -> None:
         """Test sync from end-to-end."""
         self._mock_sync(mock_executor)
 
@@ -856,7 +856,7 @@ class TestAwsEcsExecutor:
     @mock.patch.object(BaseExecutor, "fail")
     @mock.patch.object(BaseExecutor, "success")
     @mock.patch.object(EcsTaskCollection, "get_all_arns", return_value=[])
-    def test_sync_short_circuits_with_no_arns(self, _, success_mock, fail_mock, mock_executor):
+    def test_sync_short_circuits_with_no_arns(self, _, success_mock, fail_mock, mock_executor) -> None:
         self._mock_sync(mock_executor)
 
         mock_executor.sync_running_workloads()
@@ -867,7 +867,7 @@ class TestAwsEcsExecutor:
 
     @mock.patch.object(BaseExecutor, "fail")
     @mock.patch.object(BaseExecutor, "success")
-    def test_failed_sync(self, success_mock, fail_mock, mock_executor):
+    def test_failed_sync(self, success_mock, fail_mock, mock_executor) -> None:
         """Test success and failure states."""
         mock_executor.max_run_task_attempts = "1"
         self._mock_sync(mock_executor, State.FAILED)
@@ -883,7 +883,7 @@ class TestAwsEcsExecutor:
 
     @mock.patch.object(BaseExecutor, "success")
     @mock.patch.object(BaseExecutor, "fail")
-    def test_removed_sync(self, fail_mock, success_mock, mock_executor):
+    def test_removed_sync(self, fail_mock, success_mock, mock_executor) -> None:
         """A removed task will be treated as a failed task."""
         mock_executor.max_run_task_attempts = "1"
         self._mock_sync(mock_executor, expected_state=State.REMOVED, set_task_state=State.REMOVED)
@@ -973,7 +973,7 @@ class TestAwsEcsExecutor:
         fail_mock.assert_called()
         success_mock.assert_not_called()
 
-    def test_failed_sync_api_exception(self, mock_executor, caplog):
+    def test_failed_sync_api_exception(self, mock_executor, caplog) -> None:
         """Test what happens when ECS sync fails for certain tasks repeatedly."""
         self._mock_sync(mock_executor)
         mock_executor.ecs.describe_tasks.side_effect = Exception("Test Exception")
@@ -984,7 +984,7 @@ class TestAwsEcsExecutor:
     @mock.patch.object(BaseExecutor, "fail")
     @mock.patch.object(BaseExecutor, "success")
     @mock.patch.object(ecs_executor, "calculate_next_attempt_delay", return_value=dt.timedelta(seconds=0))
-    def test_failed_sync_api(self, _, success_mock, fail_mock, mock_executor, mock_cmd):
+    def test_failed_sync_api(self, _, success_mock, fail_mock, mock_executor, mock_cmd) -> None:
         """Test what happens when ECS sync fails for certain tasks repeatedly."""
         airflow_key = TaskInstanceKey("dag", "task", "run", 1, -1)
         mock_executor.execute_async(airflow_key, mock_cmd)
@@ -1043,7 +1043,7 @@ class TestAwsEcsExecutor:
         fail_mock.assert_called()
         success_mock.assert_not_called()
 
-    def test_terminate(self, mock_executor):
+    def test_terminate(self, mock_executor) -> None:
         """Test that executor can shut everything down; forcing all tasks to unnaturally exit."""
         self._mock_sync(mock_executor, State.FAILED)
 
@@ -1051,7 +1051,7 @@ class TestAwsEcsExecutor:
 
         mock_executor.ecs.stop_task.assert_called()
 
-    def test_end(self, mock_executor):
+    def test_end(self, mock_executor) -> None:
         """Test that executor can end successfully; waiting for all tasks to naturally exit."""
         mock_executor.sync = partial(self._sync_mock_with_call_counts, mock_executor.sync)
 
@@ -1060,7 +1060,7 @@ class TestAwsEcsExecutor:
         mock_executor.end(heartbeat_interval=0)
 
     @mock.patch.object(time, "sleep", return_value=None)
-    def test_end_with_queued_tasks_will_wait(self, _, mock_executor):
+    def test_end_with_queued_tasks_will_wait(self, _, mock_executor) -> None:
         """Test that executor can end successfully; waiting for all tasks to naturally exit."""
         sync_call_count = 0
         sync_func = mock_executor.sync
@@ -1128,14 +1128,14 @@ class TestAwsEcsExecutor:
             pytest.param({"command": "bad_robot"}, id="executor_config_can_not_overwrite_command"),
         ],
     )
-    def test_executor_config_exceptions(self, bad_config, mock_executor, mock_cmd):
+    def test_executor_config_exceptions(self, bad_config, mock_executor, mock_cmd) -> None:
         with pytest.raises(ValueError, match='Executor Config should never override "name" or "command"'):
             mock_executor.execute_async(mock_airflow_key, mock_cmd, executor_config=bad_config)
 
         assert len(mock_executor.pending_workloads) == 0
 
     @mock.patch.object(ecs_executor_config, "build_task_kwargs")
-    def test_container_not_found(self, mock_build_task_kwargs, mock_executor):
+    def test_container_not_found(self, mock_build_task_kwargs, mock_executor) -> None:
         mock_build_task_kwargs.return_value({"overrides": {"containerOverrides": [{"name": "foo"}]}})
 
         with pytest.raises(KeyError) as raised:
@@ -1231,7 +1231,7 @@ class TestAwsEcsExecutor:
             # The task is removed from active_workers in this state
             assert len(mock_executor.active_workers) == 0
 
-    def test_update_running_tasks_success(self, mock_executor, mocker):
+    def test_update_running_tasks_success(self, mock_executor, mocker) -> None:
         self._add_mock_task(mock_executor, ARN1)
         test_response_task_json = {
             "taskArn": ARN1,
@@ -1252,7 +1252,7 @@ class TestAwsEcsExecutor:
         assert len(mock_executor.active_workers) == 0
         mock_success_function.assert_called_once()
 
-    def test_update_running_tasks_failed(self, mock_executor, caplog, mocker):
+    def test_update_running_tasks_failed(self, mock_executor, caplog, mocker) -> None:
         mock_executor.max_run_task_attempts = "1"
         caplog.set_level(logging.WARNING)
         self._add_mock_task(mock_executor, ARN1)
@@ -1282,7 +1282,7 @@ class TestAwsEcsExecutor:
             "test failure" in caplog.messages[0]
         )
 
-    def test_try_adopt_task_instances(self, mock_executor):
+    def test_try_adopt_task_instances(self, mock_executor) -> None:
         """Test that executor can adopt orphaned task instances from a SchedulerJob shutdown event."""
         mock_executor.ecs.describe_tasks.return_value = {
             "tasks": [
@@ -1462,7 +1462,7 @@ class TestRunTaskConcurrency:
         assert set(concurrent_executor.active_workers.get_all_task_keys()) == set(keys)
         assert set(concurrent_executor.active_workers.get_all_arns()) == {f"{ARN1}-{i}" for i in range(3)}
 
-    def test_credentials_error_is_raised_once_for_all_finished_calls(self, concurrent_executor):
+    def test_credentials_error_is_raised_once_for_all_finished_calls(self, concurrent_executor) -> None:
         release = threading.Event()
 
         def run_task(**kwargs):
@@ -1484,7 +1484,7 @@ class TestRunTaskConcurrency:
         assert not concurrent_executor._run_task_futures
         assert len(concurrent_executor.pending_workloads) == 2
 
-    def test_end_waits_for_in_flight_run_task_calls(self, concurrent_executor):
+    def test_end_waits_for_in_flight_run_task_calls(self, concurrent_executor) -> None:
         in_flight = Future()
         concurrent_executor._run_task_futures[in_flight] = mock.Mock(spec=EcsQueuedTask)
 
@@ -1567,7 +1567,7 @@ class TestRunTaskConcurrency:
             cluster=concurrent_executor.cluster, task=ARN1, reason="Airflow Executor received a SIGTERM"
         )
 
-    def test_run_task_calls_are_made_in_the_scheduler_loop_after_terminate(self, concurrent_executor):
+    def test_run_task_calls_are_made_in_the_scheduler_loop_after_terminate(self, concurrent_executor) -> None:
         task = {
             "taskArn": ARN1,
             "lastStatus": "",
@@ -1586,7 +1586,7 @@ class TestRunTaskConcurrency:
         assert concurrent_executor.active_workers.get_all_task_keys() == [key]
 
     @pytest.mark.parametrize("concurrency", ["0", "-1"])
-    def test_run_task_concurrency_below_one_is_rejected(self, set_env_vars, concurrency):
+    def test_run_task_concurrency_below_one_is_rejected(self, set_env_vars, concurrency) -> None:
         with conf_vars({(CONFIG_GROUP_NAME, AllEcsConfigKeys.RUN_TASK_CONCURRENCY): concurrency}):
             with pytest.raises(
                 ValueError, match=f"run_task_concurrency must be 1 or more, got {concurrency}"
@@ -1618,7 +1618,7 @@ class TestRunTaskConcurrency:
 class TestRunTaskThrottling:
     @pytest.mark.parametrize("concurrency", ["1", "2"])
     @time_machine.travel("2026-10-27 12:00:00", tick=False)
-    def test_throttled_run_task_is_retried_without_using_an_attempt(self, set_env_vars, concurrency):
+    def test_throttled_run_task_is_retried_without_using_an_attempt(self, set_env_vars, concurrency) -> None:
         with conf_vars({(CONFIG_GROUP_NAME, AllEcsConfigKeys.RUN_TASK_CONCURRENCY): concurrency}):
             executor = AwsEcsExecutor()
         executor.ecs = mock.Mock(spec=executor.ecs)
@@ -1642,7 +1642,7 @@ class TestRunTaskThrottling:
         assert key not in executor.event_buffer
 
     @time_machine.travel("2026-10-27 12:00:00", tick=False)
-    def test_throttled_run_task_retries_back_off_then_use_attempts(self, mock_executor):
+    def test_throttled_run_task_retries_back_off_then_use_attempts(self, mock_executor) -> None:
         mock_executor.ecs.run_task.side_effect = ClientError(
             {"Error": {"Code": "ThrottlingException", "Message": "Rate exceeded"}}, "RunTask"
         )
@@ -1658,7 +1658,7 @@ class TestRunTaskThrottling:
         assert mock_executor.pending_workloads[0].attempt_number == 2
 
     @mock.patch.object(ecs_executor, "Stats")
-    def test_run_task_duration_is_timed(self, stats_mock, mock_executor):
+    def test_run_task_duration_is_timed(self, stats_mock, mock_executor) -> None:
         mock_executor.execute_async(TaskInstanceKey("dag", "task", "run", 1, -1), ["airflow", "tasks", "run"])
 
         mock_executor.attempt_workload_runs()
@@ -1677,7 +1677,7 @@ class TestEcsExecutorConfig:
         with conf_vars({(CONFIG_GROUP_NAME, AllEcsConfigKeys.CONTAINER_NAME): "foobar"}):
             yield
 
-    def test_flatten_dict(self):
+    def test_flatten_dict(self) -> None:
         nested_dict = {"a": "a", "b": "b", "c": {"d": "d"}}
         assert _recursive_flatten_dict(nested_dict) == {"a": "a", "b": "b", "d": "d"}
 
@@ -1686,7 +1686,7 @@ class TestEcsExecutorConfig:
         reason="Config defaults are validated against provider.yaml so this test "
         "should only run when tests are run from sources",
     )
-    def test_validate_config_defaults(self):
+    def test_validate_config_defaults(self) -> None:
         """Assert that the defaults stated in the config.yml file match those in utils.CONFIG_DEFAULTS.
 
         This test should only be run to verify configuration defaults are the same when it is run from
@@ -1707,7 +1707,7 @@ class TestEcsExecutorConfig:
         for key in file_defaults.keys():
             assert file_defaults[key] == CONFIG_DEFAULTS[key]
 
-    def test_subnets_required(self):
+    def test_subnets_required(self) -> None:
         conf_overrides = {
             (CONFIG_GROUP_NAME, AllEcsConfigKeys.SUBNETS): None,
             (CONFIG_GROUP_NAME, AllEcsConfigKeys.REGION_NAME): "us-west-1",
@@ -1727,7 +1727,7 @@ class TestEcsExecutorConfig:
     @pytest.mark.skip(
         reason="Test requires a version of airflow which includes updates to support multi team"
     )
-    def test_team_config(self):
+    def test_team_config(self) -> None:
         # Team name to be used throughout
         team_name = "team_a"
         # Patch environment to include two sets of configs for the ECS executor. One that is related to a
@@ -1790,7 +1790,7 @@ class TestEcsExecutorConfig:
             assert task_kwargs["taskDefinition"] == "some_task_def"
 
     @conf_vars({(CONFIG_GROUP_NAME, AllEcsConfigKeys.CONTAINER_NAME): "container-name"})
-    def test_config_defaults_are_applied(self, assign_subnets):
+    def test_config_defaults_are_applied(self, assign_subnets) -> None:
         from airflow.providers.amazon.aws.executors.ecs import ecs_executor_config
 
         task_kwargs = _recursive_flatten_dict(ecs_executor_config.build_task_kwargs(conf))
@@ -1897,7 +1897,7 @@ class TestEcsExecutorConfig:
         # Verify that tag names are exempt from the camel-case conversion.
         assert task_kwargs["tags"] == templated_tags
 
-    def test_that_provided_kwargs_are_moved_to_correct_nesting(self, monkeypatch):
+    def test_that_provided_kwargs_are_moved_to_correct_nesting(self, monkeypatch) -> None:
         """
         kwargs such as subnets, security groups,  public ip, and container name are valid run task kwargs,
         but they are not placed at the root of the kwargs dict, they should be nested in various sub dicts.
@@ -1929,7 +1929,7 @@ class TestEcsExecutorConfig:
             else:
                 assert run_task_kwargs_network_config[camelized_key] == value.split(",")
 
-    def test_start_failure_with_invalid_permissions(self, set_env_vars):
+    def test_start_failure_with_invalid_permissions(self, set_env_vars) -> None:
         executor = AwsEcsExecutor()
 
         # Replace boto3 ECS client with mock.
@@ -1947,7 +1947,7 @@ class TestEcsExecutorConfig:
         with pytest.raises(AirflowException, match=mock_resp["Error"]["Message"]):
             executor.start()
 
-    def test_start_failure_with_invalid_cluster_name(self, set_env_vars):
+    def test_start_failure_with_invalid_cluster_name(self, set_env_vars) -> None:
         executor = AwsEcsExecutor()
 
         # Replace boto3 ECS client with mock.
@@ -1960,7 +1960,7 @@ class TestEcsExecutorConfig:
         with pytest.raises(AirflowException, match=mock_resp["Error"]["Message"]):
             executor.start()
 
-    def test_start_success(self, set_env_vars, caplog):
+    def test_start_success(self, set_env_vars, caplog) -> None:
         executor = AwsEcsExecutor()
 
         # Replace boto3 ECS client with mock.
@@ -1978,7 +1978,7 @@ class TestEcsExecutorConfig:
 
         assert "succeeded" in caplog.text
 
-    def test_start_health_check_config(self, set_env_vars):
+    def test_start_health_check_config(self, set_env_vars) -> None:
         executor = AwsEcsExecutor()
 
         # Replace boto3 ECS client with mock.
@@ -1995,7 +1995,7 @@ class TestEcsExecutorConfig:
 
         ecs_mock.stop_task.assert_not_called()
 
-    def test_providing_both_capacity_provider_and_launch_type_fails(self, set_env_vars, monkeypatch):
+    def test_providing_both_capacity_provider_and_launch_type_fails(self, set_env_vars, monkeypatch) -> None:
         cps = "[{'capacityProvider': 'cp1', 'weight': 5}, {'capacityProvider': 'cp2', 'weight': 1}]"
         expected_error = re.escape(
             "capacity_provider_strategy and launch_type are mutually exclusive, you can not provide both."
@@ -2004,7 +2004,7 @@ class TestEcsExecutorConfig:
             with pytest.raises(ValueError, match=expected_error):
                 AwsEcsExecutor()
 
-    def test_providing_capacity_provider(self, set_env_vars):
+    def test_providing_capacity_provider(self, set_env_vars) -> None:
         # If a capacity provider strategy is supplied without a launch type, use the strategy.
         valid_capacity_provider = (
             "[{'capacityProvider': 'cp1', 'weight': 5}, {'capacityProvider': 'cp2', 'weight': 1}]"
@@ -2264,7 +2264,7 @@ class TestEcsExecutorConfig:
         assert final_run_task_kwargs == expected_result
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Test requires Airflow 3+")
-    def test_serialize_workload_to_command(self, mock_executor):
+    def test_serialize_workload_to_command(self, mock_executor) -> None:
         """Test that _serialize_workload_to_command properly serializes an ExecuteTask workload."""
         from airflow.executors.workloads import ExecuteTask
 
@@ -2285,7 +2285,7 @@ class TestEcsExecutorConfig:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Test requires Airflow 3+")
     @mock.patch("airflow.executors.workloads.ExecuteTask")
-    def test_build_task_command_airflow3(self, mock_execute_task_class, mock_executor):
+    def test_build_task_command_airflow3(self, mock_execute_task_class, mock_executor) -> None:
         """Test _build_task_command for Airflow 3.x+ using Task SDK."""
         mock_ti = mock.Mock(spec=TaskInstance)
         mock_workload = mock.Mock()
@@ -2305,7 +2305,7 @@ class TestEcsExecutorConfig:
         ]
 
     @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Test requires Airflow 2.x")
-    def test_build_task_command_airflow2(self, mock_executor):
+    def test_build_task_command_airflow2(self, mock_executor) -> None:
         """Test _build_task_command for Airflow 2.x using command_as_list."""
         mock_ti = mock.Mock(spec=TaskInstance)
         expected_command = ["airflow", "tasks", "run", "dag_id", "task_id", "execution_date"]
@@ -2316,7 +2316,7 @@ class TestEcsExecutorConfig:
         mock_ti.command_as_list.assert_called_once()
         assert command == expected_command
 
-    def test_short_import_path(self):
+    def test_short_import_path(self) -> None:
         from airflow.providers.amazon.aws.executors.ecs import AwsEcsExecutor as AwsEcsExecutorShortPath
 
         assert AwsEcsExecutor is AwsEcsExecutorShortPath
@@ -2346,12 +2346,12 @@ class TestEcsExecutorCallbackSupport:
         )
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="Test requires Airflow 3.3+")
-    def test_supports_callbacks_attribute(self, mock_executor):
+    def test_supports_callbacks_attribute(self, mock_executor) -> None:
         """Verify that the ECS executor declares callback support."""
         assert mock_executor.supports_callbacks is True
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="Test requires Airflow 3.3+")
-    def test_queue_callback_workload(self, mock_executor, callback_workload):
+    def test_queue_callback_workload(self, mock_executor, callback_workload) -> None:
         """Test that queue_workload correctly stores ExecuteCallback in queued_callbacks."""
         mock_executor.queue_workload(callback_workload, session=None)
 
@@ -2360,7 +2360,7 @@ class TestEcsExecutorCallbackSupport:
         assert mock_executor.queued_callbacks[callback_workload.callback.key] is callback_workload
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="Test requires Airflow 3.3+")
-    def test_process_callback_workload(self, mock_executor, callback_workload):
+    def test_process_callback_workload(self, mock_executor, callback_workload) -> None:
         """Test that _process_workloads handles ExecuteCallback correctly."""
         callback_key = callback_workload.callback.key
         mock_executor.queued_callbacks[callback_key] = callback_workload
@@ -2378,7 +2378,7 @@ class TestEcsExecutorCallbackSupport:
         assert queued.queue is None
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="Test requires Airflow 3.3+")
-    def test_execute_async_callback_workload(self, mock_executor, callback_workload):
+    def test_execute_async_callback_workload(self, mock_executor, callback_workload) -> None:
         """Test that execute_async serializes ExecuteCallback workloads correctly."""
         callback_key = callback_workload.callback.key
         mock_executor.execute_async(key=callback_key, command=[callback_workload], queue=None)
@@ -2392,7 +2392,7 @@ class TestEcsExecutorCallbackSupport:
         assert queued.command[3] == "--json-string"
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="Test requires Airflow 3.3+")
-    def test_callback_sync_running_success(self, mock_executor, callback_workload):
+    def test_callback_sync_running_success(self, mock_executor, callback_workload) -> None:
         """Test that sync_running_workloads correctly handles successful callback ECS tasks."""
         callback_key = callback_workload.callback.key
         ecs_task = mock_task(ARN1, State.SUCCESS)
@@ -2418,7 +2418,7 @@ class TestEcsExecutorCallbackSupport:
         assert len(mock_executor.active_workers) == 0
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="Test requires Airflow 3.3+")
-    def test_collection_mixed_key_types(self):
+    def test_collection_mixed_key_types(self) -> None:
         """Test that EcsTaskCollection works with both TaskInstanceKey and CallbackKey workload keys."""
         from airflow.models.callback import CallbackKey
 
@@ -2449,7 +2449,7 @@ class TestEcsExecutorConnectionTestSupport:
         )
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="Test requires Airflow 3.3+")
-    def test_declares_connection_test_support(self, mock_executor):
+    def test_declares_connection_test_support(self, mock_executor) -> None:
         if AIRFLOW_V_3_4_PLUS:
             from airflow.executors.workloads.base import WorkloadType
 
@@ -2458,7 +2458,7 @@ class TestEcsExecutorConnectionTestSupport:
             assert mock_executor.supports_connection_test is True
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="Test requires Airflow 3.3+")
-    def test_process_connection_test_workload(self, mock_executor, connection_test_workload):
+    def test_process_connection_test_workload(self, mock_executor, connection_test_workload) -> None:
         key = connection_test_workload.key
         if AIRFLOW_V_3_4_PLUS:
             from airflow.executors.workloads.base import WorkloadType
@@ -2608,7 +2608,7 @@ class TestTaskIdentity:
         assert mock_executor.running == {expected_key}
 
     @pytest.mark.db_test
-    def test_retry_does_not_adopt_previous_worker(self, mock_executor, create_task_instance, session):
+    def test_retry_does_not_adopt_previous_worker(self, mock_executor, create_task_instance, session) -> None:
         ti = create_task_instance(state=TaskInstanceState.RUNNING, external_executor_id="previous-worker")
         ti.task.retries = 1
         ti.try_number = 1

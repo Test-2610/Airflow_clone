@@ -29,7 +29,7 @@ from airflow.providers.amazon.aws.sensors.opensearch_serverless import (
 
 
 class TestOpenSearchServerlessCustomWaiters:
-    def test_service_waiters(self):
+    def test_service_waiters(self) -> None:
         assert "collection_available" in OpenSearchServerlessHook().list_waiters()
 
 
@@ -49,19 +49,19 @@ class TestCollectionAvailableWaiter(TestOpenSearchServerlessCustomWaitersBase):
             yield getter
 
     @pytest.mark.parametrize("state", OpenSearchServerlessCollectionActiveSensor.SUCCESS_STATES)
-    def test_model_customization_job_complete(self, state, mock_getter):
+    def test_model_customization_job_complete(self, state, mock_getter) -> None:
         mock_getter.return_value = {"collectionDetails": [{"status": state}]}
 
         OpenSearchServerlessHook().get_waiter(self.WAITER_NAME).wait(collection_id="collection_id")
 
     @pytest.mark.parametrize("state", OpenSearchServerlessCollectionActiveSensor.FAILURE_STATES)
-    def test_model_customization_job_failed(self, state, mock_getter):
+    def test_model_customization_job_failed(self, state, mock_getter) -> None:
         mock_getter.return_value = {"collectionDetails": [{"status": state}]}
 
         with pytest.raises(botocore.exceptions.WaiterError, match="terminal failure"):
             OpenSearchServerlessHook().get_waiter(self.WAITER_NAME).wait(collection_id="collection_id")
 
-    def test_model_customization_job_wait(self, mock_getter):
+    def test_model_customization_job_wait(self, mock_getter) -> None:
         wait = {"collectionDetails": [{"status": "CREATING"}]}
         success = {"collectionDetails": [{"status": "ACTIVE"}]}
         mock_getter.side_effect = [wait, wait, success]

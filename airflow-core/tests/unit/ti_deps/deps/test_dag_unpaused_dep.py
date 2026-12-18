@@ -30,7 +30,7 @@ pytestmark = pytest.mark.db_test
 
 @mock.patch.object(DagUnpausedDep, "_is_dag_paused")
 class TestDagUnpausedDep:
-    def test_concurrency_reached(self, mock_is_dag_paused):
+    def test_concurrency_reached(self, mock_is_dag_paused) -> None:
         """
         Test paused DAG should fail dependency
         """
@@ -40,7 +40,7 @@ class TestDagUnpausedDep:
 
         assert not DagUnpausedDep().is_met(ti=ti)
 
-    def test_all_conditions_met(self, mock_is_dag_paused):
+    def test_all_conditions_met(self, mock_is_dag_paused) -> None:
         """
         Test all conditions met should pass dep
         """

@@ -147,7 +147,7 @@ def get_callback_ti(ti):
 
 
 @pytest.mark.parametrize("values", [[], [{}, {}]])
-def test_loop_first_pass_uses_one_region_and_mapped_child(dag_maker, session, values):
+def test_loop_first_pass_uses_one_region_and_mapped_child(dag_maker, session, values) -> None:
     @task_group
     def body():
         plain = PythonOperator(task_id="plain", python_callable=list)
@@ -220,7 +220,7 @@ def test_loop_entry_uses_normal_trigger_rule_before_all_upstreams_finish(
     assert TriggerRuleDep().is_met(ti=entry, dep_context=DepContext(), session=session) is expected
 
 
-def test_loop_new_member_joins_live_pass_after_reserialization(dag_maker, session):
+def test_loop_new_member_joins_live_pass_after_reserialization(dag_maker, session) -> None:
     @task_group
     def body(add_member=False):
         terminal = PythonOperator(task_id="terminal", python_callable=list)
@@ -250,7 +250,7 @@ def test_loop_new_member_joins_live_pass_after_reserialization(dag_maker, sessio
     assert session.get(TI, gate.id).state == State.SUCCESS
 
 
-def test_loop_integrity_skips_loop_with_regions_but_no_live_gate(dag_maker, session, caplog):
+def test_loop_integrity_skips_loop_with_regions_but_no_live_gate(dag_maker, session, caplog) -> None:
     @task_group
     def body():
         PythonOperator(task_id="terminal", python_callable=list)
@@ -282,7 +282,7 @@ def test_loop_integrity_skips_loop_with_regions_but_no_live_gate(dag_maker, sess
     )
 
 
-def test_loop_integrity_reuses_region_created_by_a_concurrent_run(dag_maker, session):
+def test_loop_integrity_reuses_region_created_by_a_concurrent_run(dag_maker, session) -> None:
     @task_group
     def body():
         PythonOperator(task_id="terminal", python_callable=list)
@@ -376,7 +376,7 @@ def test_loop_runs_through_scheduler_sdk_and_api(dag_maker, session, mode):
         pytest.param(3, True, True, id="stop at the cap"),
     ],
 )
-def test_validate_loop_decision_counts_the_cap_from_one(region_index, stop, accepted, has_until):
+def test_validate_loop_decision_counts_the_cap_from_one(region_index, stop, accepted, has_until) -> None:
     group = mock.create_autospec(SerializedLoopTaskGroup, instance=True)
     group.max_iterations, group.has_until = 3, has_until
     # A conditional loop may stop early, so only the fixed-count loop rejects an early stop.
@@ -389,7 +389,7 @@ def test_validate_loop_decision_counts_the_cap_from_one(region_index, stop, acce
             validate_loop_decision(stop, region_index, group)
 
 
-def test_validate_loop_decision_requires_a_decision():
+def test_validate_loop_decision_requires_a_decision() -> None:
     group = mock.create_autospec(SerializedLoopTaskGroup, instance=True)
     group.max_iterations, group.has_until = 3, True
 
@@ -416,7 +416,7 @@ def clear_loop_example_runs():
         ("partial_override_loop", 3),
     ],
 )
-def test_documented_task_loop_examples_complete(session, dag_id, expected_iterations):
+def test_documented_task_loop_examples_complete(session, dag_id, expected_iterations) -> None:
     bag = DagBag(
         dag_folder=str(AIRFLOW_CORE_SOURCES_PATH / "airflow" / "example_dags" / "example_task_loops.py"),
     )
@@ -528,7 +528,7 @@ class TestDagRun:
 
         return dag_run
 
-    def test_clear_task_instances_for_backfill_running_dagrun(self, dag_maker, session):
+    def test_clear_task_instances_for_backfill_running_dagrun(self, dag_maker, session) -> None:
         now = timezone.utcnow()
         state = DagRunState.RUNNING
         dag_id = "test_clear_task_instances_for_backfill_running_dagrun"
@@ -547,7 +547,7 @@ class TestDagRun:
         assert dr0.queued_at is not None
 
     @pytest.mark.parametrize("state", [DagRunState.SUCCESS, DagRunState.FAILED])
-    def test_clear_task_instances_for_backfill_finished_dagrun(self, dag_maker, state, session):
+    def test_clear_task_instances_for_backfill_finished_dagrun(self, dag_maker, state, session) -> None:
         now = timezone.utcnow()
         dag_id = "test_clear_task_instances_for_backfill_finished_dagrun"
         with dag_maker(dag_id=dag_id) as dag:
@@ -561,7 +561,7 @@ class TestDagRun:
         assert dr0.state == DagRunState.QUEUED
         assert dr0.clear_number == 1
 
-    def test_dagrun_find(self, session):
+    def test_dagrun_find(self, session) -> None:
         now = timezone.utcnow()
 
         dag_id1 = "test_dagrun_find_externally_triggered"
@@ -597,7 +597,7 @@ class TestDagRun:
         assert len(DagRun.find(dag_id=dag_id2, run_type=DagRunType.MANUAL)) == 0
         assert len(DagRun.find(dag_id=dag_id2)) == 1
 
-    def test_dagrun_find_duplicate(self, session):
+    def test_dagrun_find_duplicate(self, session) -> None:
         now = timezone.utcnow()
 
         dag_id = "test_dagrun_find_duplicate"
@@ -617,7 +617,7 @@ class TestDagRun:
         assert DagRun.find_duplicate(dag_id=dag_id, run_id=dag_id) is not None
         assert DagRun.find_duplicate(dag_id=dag_id, run_id=None) is None
 
-    def test_dagrun_success_when_all_skipped(self, dag_maker, session):
+    def test_dagrun_success_when_all_skipped(self, dag_maker, session) -> None:
         """
         Tests that a DAG run succeeds when all tasks are skipped
         """
@@ -700,7 +700,7 @@ class TestDagRun:
         dag_run.update_state()
         assert dag_run.state == DagRunState.SUCCESS
 
-    def test_dagrun_success_conditions(self, dag_maker, session):
+    def test_dagrun_success_conditions(self, dag_maker, session) -> None:
         # A -> B
         # A -> C -> D
         # ordered: B, D, C, A or D, B, C, A or D, C, B, A
@@ -733,7 +733,7 @@ class TestDagRun:
         dr.update_state()
         assert dr.state == DagRunState.SUCCESS
 
-    def test_dagrun_deadlock(self, dag_maker, session):
+    def test_dagrun_deadlock(self, dag_maker, session) -> None:
         with dag_maker(schedule=datetime.timedelta(days=1), session=session):
             op1 = EmptyOperator(task_id="A")
             op2 = EmptyOperator(task_id="B")
@@ -755,7 +755,7 @@ class TestDagRun:
         dr.update_state(session=session)
         assert dr.state == DagRunState.FAILED
 
-    def test_dagrun_no_deadlock_with_restarting(self, dag_maker, session):
+    def test_dagrun_no_deadlock_with_restarting(self, dag_maker, session) -> None:
         with dag_maker(schedule=datetime.timedelta(days=1)):
             op1 = EmptyOperator(task_id="upstream_task")
             op2 = EmptyOperator(task_id="downstream_task")
@@ -768,7 +768,7 @@ class TestDagRun:
         dr.update_state()
         assert dr.state == DagRunState.RUNNING
 
-    def test_dagrun_no_deadlock_with_depends_on_past(self, dag_maker, session):
+    def test_dagrun_no_deadlock_with_depends_on_past(self, dag_maker, session) -> None:
         with dag_maker(schedule=datetime.timedelta(days=1)):
             EmptyOperator(task_id="dop", depends_on_past=True)
             EmptyOperator(task_id="tc", max_active_tis_per_dag=1)
@@ -800,7 +800,7 @@ class TestDagRun:
         assert dr.state == DagRunState.RUNNING
         assert dr2.state == DagRunState.RUNNING
 
-    def test_dagrun_success_callback(self, dag_maker, session):
+    def test_dagrun_success_callback(self, dag_maker, session) -> None:
         def on_success_callable(context):
             assert context["dag_run"].dag_id == "test_dagrun_success_callback"
 
@@ -838,7 +838,7 @@ class TestDagRun:
         # Callbacks are not added until handle_callback = False is passed to dag_run.update_state()
         assert callback is None
 
-    def test_dagrun_failure_callback(self, dag_maker, session):
+    def test_dagrun_failure_callback(self, dag_maker, session) -> None:
         def on_failure_callable(context):
             assert context["dag_run"].dag_id == "test_dagrun_failure_callback"
 
@@ -876,7 +876,7 @@ class TestDagRun:
         # Callbacks are not added until handle_callback = False is passed to dag_run.update_state()
         assert callback is None
 
-    def test_dagrun_failure_callback_on_tasks_deadlocked(self, dag_maker, session):
+    def test_dagrun_failure_callback_on_tasks_deadlocked(self, dag_maker, session) -> None:
         def on_failure_callable(context):
             assert context["dag_run"].dag_id == "test_dagrun_failure_callback_on_tasks_deadlocked"
 
@@ -924,7 +924,7 @@ class TestDagRun:
         # Callbacks is None as execute_callbacks=True
         assert callback is None
 
-    def test_on_success_callback_when_task_skipped(self, session, testing_dag_bundle):
+    def test_on_success_callback_when_task_skipped(self, session, testing_dag_bundle) -> None:
         mock_on_success = mock.MagicMock()
         mock_on_success.__name__ = "mock_on_success"
 
@@ -1057,7 +1057,7 @@ class TestDagRun:
             ),
         )
 
-    def test_dagrun_set_state_end_date(self, dag_maker, session):
+    def test_dagrun_set_state_end_date(self, dag_maker, session) -> None:
         with dag_maker(schedule=datetime.timedelta(days=1), start_date=DEFAULT_DATE):
             pass
 
@@ -1094,7 +1094,7 @@ class TestDagRun:
         assert dr_database.end_date is not None
         assert dr.end_date == dr_database.end_date
 
-    def test_dagrun_update_state_end_date(self, dag_maker, session):
+    def test_dagrun_update_state_end_date(self, dag_maker, session) -> None:
         # A -> B
         with dag_maker(schedule=datetime.timedelta(days=1)):
             op1 = EmptyOperator(task_id="A")
@@ -1140,7 +1140,7 @@ class TestDagRun:
         assert dr_database.end_date is not None
         assert dr.end_date == dr_database.end_date
 
-    def test_get_task_instance_on_empty_dagrun(self, dag_maker, session):
+    def test_get_task_instance_on_empty_dagrun(self, dag_maker, session) -> None:
         """
         Make sure that a proper value is returned when a dagrun has no task instances
         """
@@ -1169,7 +1169,7 @@ class TestDagRun:
         ti = dag_run.get_task_instance("test_short_circuit_false")
         assert ti is None
 
-    def test_fetch_task_instances_does_not_select_the_run_conf(self, dag_maker, session):
+    def test_fetch_task_instances_does_not_select_the_run_conf(self, dag_maker, session) -> None:
         """
         The run's conf must not come back on every task-instance row.
 
@@ -1194,7 +1194,7 @@ class TestDagRun:
         assert tis[0].dag_run.run_id == run_id
         assert tis[0].dag_run.conf == conf
 
-    def test_scheduling_decisions_do_not_select_the_run_conf(self, dag_maker, session):
+    def test_scheduling_decisions_do_not_select_the_run_conf(self, dag_maker, session) -> None:
         """
         A scheduling pass must not load the run's conf once per task instance.
 
@@ -1244,7 +1244,7 @@ class TestDagRun:
         rereads = [sql for sql in statements if "task_instance.id IN" in sql]
         assert not rereads, rereads
 
-    def test_get_latest_runs(self, dag_maker, session):
+    def test_get_latest_runs(self, dag_maker, session) -> None:
         with dag_maker(
             dag_id="test_latest_runs_1", schedule=datetime.timedelta(days=1), start_date=DEFAULT_DATE
         ) as dag:
@@ -1289,7 +1289,7 @@ class TestDagRun:
         flaky_ti.refresh_from_db()
         assert flaky_ti.state is None
 
-    def test_already_added_task_instances_can_be_ignored(self, dag_maker, session):
+    def test_already_added_task_instances_can_be_ignored(self, dag_maker, session) -> None:
         with dag_maker("triggered_dag", schedule=datetime.timedelta(days=1), start_date=DEFAULT_DATE) as dag:
             ...
         dag.add_task(EmptyOperator(task_id="first_task", owner="test"))
@@ -1313,7 +1313,7 @@ class TestDagRun:
 
     @pytest.mark.parametrize("state", State.task_states)
     @mock.patch.object(settings, "task_instance_mutation_hook", autospec=True)
-    def test_task_instance_mutation_hook(self, mock_hook, dag_maker, session, state):
+    def test_task_instance_mutation_hook(self, mock_hook, dag_maker, session, state) -> None:
         def mutate_task_instance(task_instance, dag_run=None):
             if task_instance.queue == "queue1":
                 task_instance.queue = "queue2"
@@ -1340,7 +1340,7 @@ class TestDagRun:
         task = dagrun.get_task_instances()[0]
         assert task.queue == "queue1"
 
-    def test_task_instance_mutation_hook_has_run_id(self, dag_maker, session):
+    def test_task_instance_mutation_hook_has_run_id(self, dag_maker, session) -> None:
         """Test that task_instance_mutation_hook receives a TI with run_id set (not None).
 
         Regression test for https://github.com/apache/airflow/issues/61945
@@ -1367,7 +1367,7 @@ class TestDagRun:
             f"task_instance_mutation_hook was called with run_id=None. Observed run_ids: {observed_run_ids}"
         )
 
-    def test_task_instance_mutation_hook_receives_dag_run(self, dag_maker, session, monkeypatch):
+    def test_task_instance_mutation_hook_receives_dag_run(self, dag_maker, session, monkeypatch) -> None:
         """task_instance_mutation_hook can route on dag_run.conf for mapped task instances.
 
         Exercises the supported dag_run argument end-to-end: a conf-routing hook sets queue based on
@@ -1414,7 +1414,7 @@ class TestDagRun:
             (None, False),
         ],
     )
-    def test_depends_on_past(self, dag_maker, session, prev_ti_state, is_ti_schedulable):
+    def test_depends_on_past(self, dag_maker, session, prev_ti_state, is_ti_schedulable) -> None:
         # DAG tests depends_on_past dependencies
         with dag_maker(
             dag_id="test_depends_on_past", schedule=datetime.timedelta(days=1), session=session
@@ -1453,7 +1453,7 @@ class TestDagRun:
             (None, False),
         ],
     )
-    def test_wait_for_downstream(self, dag_maker, session, prev_ti_state, is_ti_schedulable):
+    def test_wait_for_downstream(self, dag_maker, session, prev_ti_state, is_ti_schedulable) -> None:
         dag_id = "test_wait_for_downstream"
 
         with dag_maker(dag_id=dag_id, session=session, serialized=True) as dag:
@@ -1495,7 +1495,7 @@ class TestDagRun:
         assert (upstream.task_id in schedulable_tis) == is_ti_schedulable
 
     @pytest.mark.parametrize("state", [DagRunState.QUEUED, DagRunState.RUNNING])
-    def test_next_dagruns_to_examine_only_unpaused(self, session, state, testing_dag_bundle):
+    def test_next_dagruns_to_examine_only_unpaused(self, session, state, testing_dag_bundle) -> None:
         """
         Check that "next_dagruns_to_examine" ignores runs from paused/inactive DAGs
         and gets running/queued dagruns
@@ -1554,7 +1554,7 @@ class TestDagRun:
         assert runs == [dr]
 
     @mock.patch("airflow._shared.observability.metrics.stats.timing")
-    def test_no_scheduling_delay_for_nonscheduled_runs(self, stats_mock, session, testing_dag_bundle):
+    def test_no_scheduling_delay_for_nonscheduled_runs(self, stats_mock, session, testing_dag_bundle) -> None:
         """
         Tests that dag scheduling delay stat is not called if the dagrun is not a scheduled run.
         This case is manual run. Simple test for coherence check.
@@ -1747,7 +1747,7 @@ class TestDagRun:
             session.rollback()
             session.close()
 
-    def test_states_sets(self, dag_maker, session):
+    def test_states_sets(self, dag_maker, session) -> None:
         """
         Tests that adding State.failed_states and State.success_states work as expected.
         """
@@ -1767,7 +1767,7 @@ class TestDagRun:
         assert ti_success.state in State.success_states
         assert ti_failed.state in State.failed_states
 
-    def test_update_state_one_unfinished(self, dag_maker, session):
+    def test_update_state_one_unfinished(self, dag_maker, session) -> None:
         """
         Previously this lived in test_scheduler_job.py
 
@@ -1797,7 +1797,7 @@ class TestDagRun:
         dr = session.get(DagRun, dr.id)
         assert dr.state == State.RUNNING
 
-    def test_dag_run_dag_versions_method(self, dag_maker, session):
+    def test_dag_run_dag_versions_method(self, dag_maker, session) -> None:
         with dag_maker(
             "test_dag_run_dag_versions", schedule=datetime.timedelta(days=1), start_date=DEFAULT_DATE
         ):
@@ -1807,7 +1807,7 @@ class TestDagRun:
         dm = session.scalar(select(DagModel).options(joinedload(DagModel.dag_versions)))
         assert dag_run.dag_versions[0].id == dm.dag_versions[0].id
 
-    def test_archived_task_instance_version_relationship_and_indexed_lookup(self, dag_maker, session):
+    def test_archived_task_instance_version_relationship_and_indexed_lookup(self, dag_maker, session) -> None:
         with dag_maker("archived_version_lookup", session=session):
             EmptyOperator(task_id="task")
         dag_run = dag_maker.create_dagrun()
@@ -1835,7 +1835,7 @@ class TestDagRun:
         )
         assert all("LIMIT" in statement.upper() for statement in statements)
 
-    def test_dag_run_version_number(self, dag_maker, session):
+    def test_dag_run_version_number(self, dag_maker, session) -> None:
         with dag_maker(
             "test_dag_run_version_number", schedule=datetime.timedelta(days=1), start_date=DEFAULT_DATE
         ):
@@ -1852,7 +1852,7 @@ class TestDagRun:
         # the latest task instance dag_version
         assert dag_run.version_number == dag_v.version_number
 
-    def test_dag_run_dag_versions_with_null_created_dag_version(self, dag_maker, session):
+    def test_dag_run_dag_versions_with_null_created_dag_version(self, dag_maker, session) -> None:
         """bundle_version alone must not hide TI versions when created_dag_version is None."""
         with dag_maker(
             "test_dag_run_null_created_dag_version",
@@ -1967,7 +1967,7 @@ class TestDagRun:
         assert set(dag_run._prefetched_dag_version_ids) == {old_dag_version.id, new_dag_version.id}
         assert {dv.id for dv in dag_run.dag_versions} == {old_dag_version.id, new_dag_version.id}
 
-    def test_dag_run_dag_versions_transient_run_uses_relationships(self):
+    def test_dag_run_dag_versions_transient_run_uses_relationships(self) -> None:
         """A bundled DagRun not attached to a session reads versions from in-memory relationships.
 
         bundle_version is set so this fails if the property falls back to created_dag_version.
@@ -1991,7 +1991,7 @@ class TestDagRun:
     )
     @mock.patch.object(Variable, "get")
     @mock.patch.object(Deadline, "prune_deadlines")
-    def test_dagrun_success_deadline(self, _, mock_get, interval, session, deadline_test_dag):
+    def test_dagrun_success_deadline(self, _, mock_get, interval, session, deadline_test_dag) -> None:
         def on_success_callable(context):
             assert context["dag_run"].dag_id == "test_dag"
 
@@ -2031,7 +2031,7 @@ class TestDagRun:
         assert callback is None
 
     @mock.patch.object(Deadline, "prune_deadlines")
-    def test_dagrun_success_prunes_dagrun_deadlines(self, mock_prune, session, deadline_test_dag):
+    def test_dagrun_success_prunes_dagrun_deadlines(self, mock_prune, session, deadline_test_dag) -> None:
         scheduler_dag = deadline_test_dag()
         scheduler_dag.deadline = ["deadline-uuid-1", "deadline-uuid-2"]
 
@@ -2048,7 +2048,7 @@ class TestDagRun:
         assert dag_run.state == DagRunState.SUCCESS
 
     @mock.patch.object(Deadline, "prune_deadlines")
-    def test_dagrun_success_handles_empty_deadline_list(self, mock_prune, dag_maker, session):
+    def test_dagrun_success_handles_empty_deadline_list(self, mock_prune, dag_maker, session) -> None:
         with dag_maker(
             dag_id="test_dagrun_empty_deadlines",
             schedule=datetime.timedelta(days=1),
@@ -2068,7 +2068,7 @@ class TestDagRun:
 
     @mock.patch.object(Variable, "get")
     @mock.patch.object(Deadline, "prune_deadlines")
-    def test_dagrun_deadline_variable_interval_stable(self, _, mock_get, session, deadline_test_dag):
+    def test_dagrun_deadline_variable_interval_stable(self, _, mock_get, session, deadline_test_dag) -> None:
         future_date = datetime.datetime.now() + datetime.timedelta(days=365)
 
         # First value used during resolution.
@@ -2376,7 +2376,7 @@ def test_verify_integrity_task_start_and_end_date(
 
 @pytest.mark.parametrize("is_noop", [True, False])
 @pytest.mark.parametrize("literal", [[], [1, 2, 3, 4]])
-def test_expand_mapped_task_instance_at_create(is_noop, literal, dag_maker, session):
+def test_expand_mapped_task_instance_at_create(is_noop, literal, dag_maker, session) -> None:
     with mock.patch("airflow.settings.task_instance_mutation_hook", autospec=True) as mock_mut:
         mock_mut.is_noop = is_noop
         with dag_maker(session=session, dag_id="test_dag"):
@@ -2431,7 +2431,7 @@ def test_empty_literal_mapped_task_with_pending_dependencies_is_not_skipped_at_c
     assert state is None
 
 
-def test_empty_literal_mapped_task_becomes_upstream_failed_when_upstream_fails(dag_maker, session):
+def test_empty_literal_mapped_task_becomes_upstream_failed_when_upstream_fails(dag_maker, session) -> None:
     with dag_maker(session=session, dag_id="test_dag"):
         upstream = BaseOperator(task_id="upstream")
         upstream >> MockOperator.partial(task_id="mapped").expand(arg2=[])
@@ -2450,7 +2450,7 @@ def test_empty_literal_mapped_task_becomes_upstream_failed_when_upstream_fails(d
 
 
 @pytest.mark.parametrize("task_count", [2, 40])
-def test_creating_literal_mapped_tasks_costs_constant_queries(task_count, dag_maker, session):
+def test_creating_literal_mapped_tasks_costs_constant_queries(task_count, dag_maker, session) -> None:
     with dag_maker(session=session, serialized=True):
         for index in range(task_count):
             MockOperator.partial(task_id=f"mapped_{index}").expand(arg2=[1, 2, 3])
@@ -2462,7 +2462,7 @@ def test_creating_literal_mapped_tasks_costs_constant_queries(task_count, dag_ma
     assert len(live) == 3 * task_count
 
 
-def test_unresolved_mapping_has_region_before_expansion(dag_maker, session):
+def test_unresolved_mapping_has_region_before_expansion(dag_maker, session) -> None:
     with dag_maker(serialized=True):
         producer = BaseOperator(task_id="producer")
         MockOperator.partial(task_id="mapped").expand(arg2=producer.output)
@@ -2483,7 +2483,7 @@ def test_unresolved_mapping_has_region_before_expansion(dag_maker, session):
 
 
 @pytest.mark.parametrize("is_noop", [True, False])
-def test_expand_mapped_task_instance_task_decorator(is_noop, dag_maker, session):
+def test_expand_mapped_task_instance_task_decorator(is_noop, dag_maker, session) -> None:
     with mock.patch("airflow.settings.task_instance_mutation_hook") as mock_mut:
         mock_mut.is_noop = is_noop
 
@@ -2533,7 +2533,7 @@ def _registered_mutation_hook(hook):
         yield mock_hook
 
 
-def test_mutation_hook_committing_session_crashes_under_prohibit_commit(dag_maker, session):
+def test_mutation_hook_committing_session_crashes_under_prohibit_commit(dag_maker, session) -> None:
     """A mutation hook that opens a nested committing session crashes mapped expansion under the guard.
 
     This pins the exact scheduler crash path: during mapped-task expansion (TaskInstance.expand_mapped_task)
@@ -2559,7 +2559,7 @@ def test_mutation_hook_committing_session_crashes_under_prohibit_commit(dag_make
                 expand_mapped_task(dag.task_dict[mapped.task_id], dr.run_id, "op1", length=3, session=session)
 
 
-def test_mutation_hook_safe_session_reuse_routes_mapped_tis_under_prohibit_commit(dag_maker, session):
+def test_mutation_hook_safe_session_reuse_routes_mapped_tis_under_prohibit_commit(dag_maker, session) -> None:
     """A session-reusing mutation hook survives mapped expansion under the guard and routes every TI.
 
     Positive counterpart to the crash test. During expansion the hook is invoked both on transient,
@@ -2602,7 +2602,7 @@ def test_mutation_hook_safe_session_reuse_routes_mapped_tis_under_prohibit_commi
     assert queues == ["high_queue", "high_queue", "high_queue"]
 
 
-def test_mutation_hook_deterministic_across_repeated_invocation_during_expansion(dag_maker, session):
+def test_mutation_hook_deterministic_across_repeated_invocation_during_expansion(dag_maker, session) -> None:
     """A mutation hook may be invoked more than once per TI during expansion; the result must be stable.
 
     TaskInstance.expand_mapped_task invokes the hook on the transient TI and again via refresh_from_task
@@ -2658,7 +2658,7 @@ def _make_literal_mapped_dagrun(dag_maker, session, *, dag_id, conf=None):
     return dr, dag_version_id
 
 
-def test_freshly_built_mapped_ti_exposes_dag_run_as_loaded_none(dag_maker, session):
+def test_freshly_built_mapped_ti_exposes_dag_run_as_loaded_none(dag_maker, session) -> None:
     """A freshly-built mapped TaskInstance exposes dag_run as loaded-None, not a lazy-load or raise.
 
     TaskInstance.expand_mapped_task constructs each expanded TI with TaskInstance(task, run_id=..., ...)
@@ -2687,7 +2687,7 @@ def test_freshly_built_mapped_ti_exposes_dag_run_as_loaded_none(dag_maker, sessi
     assert ti.dag_run is None
 
 
-def test_naive_committing_hook_crashes_on_verify_integrity_under_guard(dag_maker, session):
+def test_naive_committing_hook_crashes_on_verify_integrity_under_guard(dag_maker, session) -> None:
     """A committing hook crashes on the real verify_integrity path under the guard, not just the helper.
 
     The committed expand_mapped_task tests hand-roll the prohibit_commit wrapper. This drives the
@@ -2710,7 +2710,7 @@ def test_naive_committing_hook_crashes_on_verify_integrity_under_guard(dag_maker
                 dr.verify_integrity(dag_version_id=dag_version_id, session=session)
 
 
-def test_resolve_dagrun_attribute_access_is_safe_on_verify_integrity_under_guard(dag_maker, session):
+def test_resolve_dagrun_attribute_access_is_safe_on_verify_integrity_under_guard(dag_maker, session) -> None:
     """An attribute-access conf-routing hook survives the real verify_integrity path under the guard.
 
     Mirrors the _resolve_dagrun mechanism a conf-routing cluster policy uses: inspect whether dag_run
@@ -2757,7 +2757,7 @@ def test_resolve_dagrun_attribute_access_is_safe_on_verify_integrity_under_guard
     assert indices == [0, 1, 2]
 
 
-def test_verify_integrity_handles_stale_data_error(dag_maker, session):
+def test_verify_integrity_handles_stale_data_error(dag_maker, session) -> None:
     """Test that StaleDataError during _create_task_instances is caught and session is rolled back."""
     with dag_maker("test_stale_data_error_dag", session=session) as dag:
         task = EmptyOperator(task_id="task1")
@@ -2780,7 +2780,7 @@ def test_verify_integrity_handles_stale_data_error(dag_maker, session):
             mock_rollback.assert_called_once()
 
 
-def test_mapped_literal_verify_integrity(dag_maker, session):
+def test_mapped_literal_verify_integrity(dag_maker, session) -> None:
     """Test that when the length of a mapped literal changes we remove extra TIs"""
 
     @task
@@ -2813,7 +2813,7 @@ def test_mapped_literal_verify_integrity(dag_maker, session):
     assert indices == [(0, None), (1, None), (2, TaskInstanceState.REMOVED), (3, TaskInstanceState.REMOVED)]
 
 
-def test_mapped_literal_to_xcom_arg_verify_integrity(dag_maker, session):
+def test_mapped_literal_to_xcom_arg_verify_integrity(dag_maker, session) -> None:
     """Changing from a literal to an unresolved XComArg keeps the TIs until the XComArg resolves."""
 
     @task
@@ -2853,7 +2853,7 @@ def test_mapped_literal_to_xcom_arg_verify_integrity(dag_maker, session):
     ]
 
 
-def test_mapped_literal_length_increase_adds_additional_ti(dag_maker, session):
+def test_mapped_literal_length_increase_adds_additional_ti(dag_maker, session) -> None:
     """Test that when the length of mapped literal increases, additional ti is added"""
 
     @task
@@ -2897,7 +2897,7 @@ def test_mapped_literal_length_increase_adds_additional_ti(dag_maker, session):
 
 @pytest.mark.parametrize("try_number", [0, 2])
 @pytest.mark.parametrize("mapped", [False, True])
-def test_restoring_removed_task_allocates_attempt_once(dag_maker, session, try_number, mapped):
+def test_restoring_removed_task_allocates_attempt_once(dag_maker, session, try_number, mapped) -> None:
     with dag_maker(session=session):
         if mapped:
             BashOperator.partial(task_id="task").expand(bash_command=["true"])
@@ -2938,7 +2938,7 @@ def test_restoring_removed_task_allocates_attempt_once(dag_maker, session, try_n
     assert current.try_number == try_number + 1
 
 
-def test_verifying_removed_map_index_does_not_allocate_attempt(dag_maker, session):
+def test_verifying_removed_map_index_does_not_allocate_attempt(dag_maker, session) -> None:
     with dag_maker(session=session):
         BashOperator.partial(task_id="task").expand(bash_command=["true", "true"])
     dr = dag_maker.create_dagrun()
@@ -2970,7 +2970,7 @@ def test_verifying_removed_map_index_does_not_allocate_attempt(dag_maker, sessio
     )
 
 
-def test_mapped_literal_length_reduction_adds_removed_state(dag_maker, session):
+def test_mapped_literal_length_reduction_adds_removed_state(dag_maker, session) -> None:
     """Test that when the length of mapped literal reduces, removed state is added"""
 
     @task
@@ -3074,7 +3074,7 @@ def test_task_no_longer_mapped_returns_placeholder_when_the_run_is_repinned_to_t
     assert (placeholder.region_id, placeholder.region_index) == (SENTINEL_REGION_ID, -1)
 
 
-def test_task_no_longer_mapped_moves_lowest_unfinished_expanded_slot_to_sentinel(dag_maker, session):
+def test_task_no_longer_mapped_moves_lowest_unfinished_expanded_slot_to_sentinel(dag_maker, session) -> None:
     @task
     def consume(x): ...
 
@@ -3095,7 +3095,7 @@ def test_task_no_longer_mapped_moves_lowest_unfinished_expanded_slot_to_sentinel
     }
 
 
-def test_task_no_longer_mapped_removes_unfinished_slots_when_a_slot_has_finished(dag_maker, session):
+def test_task_no_longer_mapped_removes_unfinished_slots_when_a_slot_has_finished(dag_maker, session) -> None:
     @task
     def consume(x): ...
 
@@ -3199,7 +3199,7 @@ def test_task_no_longer_mapped_leaves_finished_instances_in_their_region(dag_mak
 
 
 @pytest.mark.backend("postgres", "mysql")
-def test_update_dagrun_to_latest_version_waits_for_the_dagrun_lock(dag_maker, session):
+def test_update_dagrun_to_latest_version_waits_for_the_dagrun_lock(dag_maker, session) -> None:
     with dag_maker(serialized=True):
         EmptyOperator(task_id="task")
     dr = dag_maker.create_dagrun()
@@ -3245,7 +3245,7 @@ def test_create_tasks_called_twice_reuses_the_region_of_each_mapped_task(dag_mak
     )
 
 
-def test_mapped_length_increase_at_runtime_adds_additional_tis(dag_maker, session):
+def test_mapped_length_increase_at_runtime_adds_additional_tis(dag_maker, session) -> None:
     """Test that when the length of mapped literal increases at runtime, additional ti is added"""
     # Variable.set(key="arg1", value=[1, 2, 3])
 
@@ -3296,7 +3296,7 @@ def test_mapped_length_increase_at_runtime_adds_additional_tis(dag_maker, sessio
     ]
 
 
-def test_mapped_literal_length_reduction_at_runtime_adds_removed_state(dag_maker, session):
+def test_mapped_literal_length_reduction_at_runtime_adds_removed_state(dag_maker, session) -> None:
     """
     Test that when the length of mapped literal reduces at runtime, the missing task instances
     are marked as removed
@@ -3478,7 +3478,7 @@ def test_calls_to_verify_integrity_with_mapped_task_zero_length_at_runtime(dag_m
     ]
 
 
-def test_mapped_mixed_literal_not_expanded_at_create(dag_maker, session):
+def test_mapped_mixed_literal_not_expanded_at_create(dag_maker, session) -> None:
     literal = [1, 2, 3, 4]
     with dag_maker(session=session):
         task = BaseOperator(task_id="task_1")
@@ -3499,7 +3499,7 @@ def test_mapped_mixed_literal_not_expanded_at_create(dag_maker, session):
     assert session.execute(query).all() == [(-1, None)]
 
 
-def test_mapped_task_group_expands_at_create(dag_maker, session):
+def test_mapped_task_group_expands_at_create(dag_maker, session) -> None:
     literal = [[1, 2], [3, 4]]
 
     with dag_maker(session=session):
@@ -3592,7 +3592,7 @@ def test_mapped_task_group_empty_operator(dag_maker, session):
     assert t2_1.state is None
 
 
-def test_ti_scheduling_mapped_zero_length(dag_maker, session):
+def test_ti_scheduling_mapped_zero_length(dag_maker, session) -> None:
     with dag_maker(session=session):
         task = BaseOperator(task_id="task_1")
         mapped = MockOperator.partial(task_id="task_2").expand(arg2=task.output)
@@ -3715,7 +3715,7 @@ def test_mapped_task_all_finish_before_downstream(dag_maker, session):
     assert _task_ids(decision.schedulable_tis) == ["consumer"]
 
 
-def test_schedule_tis_map_index(dag_maker, session):
+def test_schedule_tis_map_index(dag_maker, session) -> None:
     with dag_maker(session=session, dag_id="test"):
         task = BaseOperator(task_id="task_1")
 
@@ -3801,7 +3801,7 @@ def test_schedule_tis_does_not_increment_try_number_if_ti_already_queued_by_othe
     assert refreshed_ti.try_number == 1
 
 
-def test_schedule_tis_empty_operator_clears_retry_policy_columns(dag_maker, session):
+def test_schedule_tis_empty_operator_clears_retry_policy_columns(dag_maker, session) -> None:
     """The EmptyOperator UPDATE allocates an attempt too, so it must clear like the other one."""
     with dag_maker(session=session) as dag:
         EmptyOperator(task_id="empty_task")
@@ -3825,7 +3825,7 @@ def test_schedule_tis_empty_operator_clears_retry_policy_columns(dag_maker, sess
     assert scheduled.retry_delay_override is None
 
 
-def test_schedule_tis_empty_operator_does_not_short_circuit_if_ti_already_queued(dag_maker, session):
+def test_schedule_tis_empty_operator_does_not_short_circuit_if_ti_already_queued(dag_maker, session) -> None:
     with dag_maker(session=session) as dag:
         EmptyOperator(task_id="empty_task")
 
@@ -3871,7 +3871,7 @@ def test_schedule_tis_empty_operator_does_not_short_circuit_if_ti_already_queued
 
 @pytest.mark.parametrize("state", [None, TaskInstanceState.UP_FOR_RETRY, TaskInstanceState.UP_FOR_RESCHEDULE])
 @pytest.mark.parametrize("try_number", [1, 3])
-def test_schedule_tis_preserves_allocated_attempt(dag_maker, session, state, try_number):
+def test_schedule_tis_preserves_allocated_attempt(dag_maker, session, state, try_number) -> None:
     with dag_maker(session=session) as dag:
         BashOperator(task_id="task", bash_command="echo 1")
     dr = dag_maker.create_dagrun(session=session)
@@ -3895,7 +3895,7 @@ def test_schedule_tis_preserves_allocated_attempt(dag_maker, session, state, try
     assert scheduled.retry_delay_override is None
 
 
-def test_schedule_tis_up_for_reschedule_does_not_increment_try_number(dag_maker, session):
+def test_schedule_tis_up_for_reschedule_does_not_increment_try_number(dag_maker, session) -> None:
     with dag_maker(session=session) as dag:
         BashOperator(task_id="task", bash_command="echo 1")
 
@@ -3926,7 +3926,7 @@ def test_schedule_tis_up_for_reschedule_does_not_increment_try_number(dag_maker,
 
 
 @pytest.mark.mock_plugin_manager(plugins=[TestPriorityWeightStrategyPlugin])
-def test_schedule_tis_refreshes_task_instance_only_on_retry(dag_maker, session):
+def test_schedule_tis_refreshes_task_instance_only_on_retry(dag_maker, session) -> None:
     with dag_maker(session=session) as dag:
         for task_id in ("first_attempt", "retry", "reschedule"):
             BashOperator(task_id=task_id, bash_command="echo 1", weight_rule=DecreasingPriorityStrategy())
@@ -3962,7 +3962,7 @@ def test_schedule_tis_refreshes_task_instance_only_on_retry(dag_maker, session):
     assert retry_ti.priority_weight == 2
 
 
-def test_schedule_tis_refreshes_a_retry_that_defers_from_trigger(dag_maker, session):
+def test_schedule_tis_refreshes_a_retry_that_defers_from_trigger(dag_maker, session) -> None:
     with dag_maker(session=session):
         task = MockOperator(task_id="task")
         task.start_from_trigger = True
@@ -3992,7 +3992,7 @@ def test_schedule_tis_refreshes_a_retry_that_defers_from_trigger(dag_maker, sess
     assert (ti.state, ti.queue) == (TaskInstanceState.DEFERRED, "retry_queue")
 
 
-def test_schedule_tis_empty_operator_is_noop_if_ti_already_running(dag_maker, session):
+def test_schedule_tis_empty_operator_is_noop_if_ti_already_running(dag_maker, session) -> None:
     with dag_maker(session=session) as dag:
         EmptyOperator(task_id="empty_task")
 
@@ -4030,7 +4030,7 @@ def test_schedule_tis_empty_operator_is_noop_if_ti_already_running(dag_maker, se
     assert refreshed_ti.try_number == 3
 
 
-def test_schedule_tis_only_one_scheduler_update_succeeds_when_competing(dag_maker, session):
+def test_schedule_tis_only_one_scheduler_update_succeeds_when_competing(dag_maker, session) -> None:
     with dag_maker(session=session) as dag:
         BashOperator(task_id="task", bash_command="echo 1")
 
@@ -4077,7 +4077,7 @@ def test_schedule_tis_only_one_scheduler_update_succeeds_when_competing(dag_make
 
 @pytest.mark.need_serialized_dag
 @pytest.mark.parametrize("state", [None, TaskInstanceState.UP_FOR_RETRY])
-def test_schedule_tis_start_trigger(dag_maker, session, state):
+def test_schedule_tis_start_trigger(dag_maker, session, state) -> None:
     """
     Test that an operator with start_trigger_args set can be directly deferred during scheduling.
     """
@@ -4117,7 +4117,7 @@ def test_schedule_tis_start_trigger(dag_maker, session, state):
 
 
 @pytest.mark.need_serialized_dag
-def test_schedule_tis_start_trigger_next_kwargs_round_trip(dag_maker, session):
+def test_schedule_tis_start_trigger_next_kwargs_round_trip(dag_maker, session) -> None:
     """next_kwargs with encoded values (timedelta) must survive the defer_task round-trip."""
     import datetime
 
@@ -4152,7 +4152,7 @@ def test_schedule_tis_start_trigger_next_kwargs_round_trip(dag_maker, session):
 
 
 @pytest.mark.need_serialized_dag
-def test_schedule_tis_start_trigger_kwargs_e2e(dag_maker, session):
+def test_schedule_tis_start_trigger_kwargs_e2e(dag_maker, session) -> None:
     """
     End to end test of scheduler defer_task with non-trivial trigger_kwargs (timedelta) ->
     Trigger row -> Trigger.kwargs returns correct Python objects.
@@ -4197,7 +4197,7 @@ def test_schedule_tis_start_trigger_kwargs_e2e(dag_maker, session):
     assert trigger_row.kwargs == {"delta": datetime.timedelta(seconds=2)}
 
 
-def test_schedule_tis_empty_operator_try_number(dag_maker, session: Session):
+def test_schedule_tis_empty_operator_try_number(dag_maker, session: Session) -> None:
     """
     When empty operator is not actually run, then we need to increment the try_number,
     since ordinarily it's incremented when scheduled, but empty operator is generally not scheduled.
@@ -4252,7 +4252,7 @@ def test_schedule_tis_try_number_mismatch_logs_warning(dag_maker, session: Sessi
     )
 
 
-def test_schedule_tis_try_number_match_has_no_warning(dag_maker, session: Session):
+def test_schedule_tis_try_number_match_has_no_warning(dag_maker, session: Session) -> None:
     with dag_maker(session=session):
         BaseOperator(task_id="task_1")
 
@@ -4298,7 +4298,7 @@ def test_schedule_tis_try_number_check_is_debug_only(dag_maker, session: Session
 
 
 @pytest.mark.xfail(reason="We can't keep this behaviour with remote workers where scheduler can't reach xcom")
-def test_schedule_tis_start_trigger_through_expand(dag_maker, session):
+def test_schedule_tis_start_trigger_through_expand(dag_maker, session) -> None:
     """
     Test that an operator with start_trigger_args set can be directly deferred during scheduling.
     """
@@ -4469,7 +4469,7 @@ def test_schedulable_task_exist_when_rerun_removed_upstream_mapped_task(session,
         pytest.param({"b": 2}, [{"a": 1, "b": 3}], 1, id="override"),
     ],
 )
-def test_mapped_expand_against_params(dag_maker, partial_params, mapped_params, expected):
+def test_mapped_expand_against_params(dag_maker, partial_params, mapped_params, expected) -> None:
     with dag_maker():
         BaseOperator.partial(task_id="t", params=partial_params).expand(params=mapped_params)
 
@@ -4855,7 +4855,7 @@ def test_mapping_against_empty_list(dag_maker, session):
     assert dr.state == State.SUCCESS
 
 
-def test_mapped_task_depends_on_past(dag_maker, session):
+def test_mapped_task_depends_on_past(dag_maker, session) -> None:
     with dag_maker(session=session):
 
         @task(depends_on_past=True)
@@ -4955,7 +4955,7 @@ def test_xcom_map_skip_raised(dag_maker, session):
     assert _task_ids(decision.schedulable_tis) == [("collect", -1)]
 
 
-def test_clearing_task_and_moving_from_non_mapped_to_mapped(dag_maker, session):
+def test_clearing_task_and_moving_from_non_mapped_to_mapped(dag_maker, session) -> None:
     """
     Test that clearing a task and moving from non-mapped to mapped clears existing
     references in XCom, TaskInstanceNote, TaskReschedule and
@@ -5007,7 +5007,7 @@ def test_clearing_task_and_moving_from_non_mapped_to_mapped(dag_maker, session):
         assert session.scalar(select(func.count()).select_from(table)) == 0
 
 
-def test_dagrun_with_note(dag_maker, session):
+def test_dagrun_with_note(dag_maker, session) -> None:
     with dag_maker():
 
         @task
@@ -5101,7 +5101,7 @@ def test_teardown_failure_on_non_leaf_behaviour_on_dagrun(
     assert dr.state == dag_run_state
 
 
-def test_work_task_failure_when_setup_teardown_are_successful(dag_maker, session):
+def test_work_task_failure_when_setup_teardown_are_successful(dag_maker, session) -> None:
     with dag_maker():
 
         @setup
@@ -5136,7 +5136,7 @@ def test_work_task_failure_when_setup_teardown_are_successful(dag_maker, session
     assert dr.state == DagRunState.FAILED
 
 
-def test_failure_of_leaf_task_not_connected_to_teardown_task(dag_maker, session):
+def test_failure_of_leaf_task_not_connected_to_teardown_task(dag_maker, session) -> None:
     with dag_maker():
 
         @setup
@@ -5256,7 +5256,7 @@ def test_tis_considered_for_state(dag_maker, session, input, expected):
         ["^[a-z]", "asset_triggered__2023-01-01T00:00:00+00:00", True],
     ],
 )
-def test_dag_run_id_config(session, dag_maker, pattern, run_id, result):
+def test_dag_run_id_config(session, dag_maker, pattern, run_id, result) -> None:
     with conf_vars({("scheduler", "allowed_run_id_pattern"): pattern}):
         with dag_maker():
             pass
@@ -5278,7 +5278,7 @@ def test_dag_run_id_config(session, dag_maker, pattern, run_id, result):
         "..",
     ],
 )
-def test_dag_run_id_rejects_path_traversal(session, dag_maker, run_id):
+def test_dag_run_id_rejects_path_traversal(session, dag_maker, run_id) -> None:
     """run_id containing '..' should be rejected to prevent path traversal."""
     with dag_maker():
         pass
@@ -5355,7 +5355,7 @@ def test_teardown_and_fail_fast(dag_maker):
     }
 
 
-def test_scheduling_decisions_mark_orphaned_finished_tis_removed(dag_maker, session):
+def test_scheduling_decisions_mark_orphaned_finished_tis_removed(dag_maker, session) -> None:
     """
     A finished ti whose task no longer exists in the dag is marked REMOVED and excluded.
 
@@ -5462,7 +5462,7 @@ class TestDagRunHandleDagCallback:
         assert callback_ti.region_index == 2
         assert callback_ti.region_id == region.id
 
-    def test_execute_dag_callbacks_success(self, dag_maker, session):
+    def test_execute_dag_callbacks_success(self, dag_maker, session) -> None:
         """Test execute_dag_callbacks executes success callback with RuntimeTaskInstance context"""
         called = False
         context_received = None
@@ -5498,7 +5498,7 @@ class TestDagRunHandleDagCallback:
         assert "ts" in context_received
         assert "params" in context_received
 
-    def test_execute_dag_callbacks_failure(self, dag_maker, session):
+    def test_execute_dag_callbacks_failure(self, dag_maker, session) -> None:
         """Test execute_dag_callbacks executes failure callback with RuntimeTaskInstance context"""
         called = False
         context_received = None
@@ -5534,7 +5534,7 @@ class TestDagRunHandleDagCallback:
         assert "ts" in context_received
         assert "params" in context_received
 
-    def test_execute_dag_callbacks_multiple_callbacks(self, dag_maker, session):
+    def test_execute_dag_callbacks_multiple_callbacks(self, dag_maker, session) -> None:
         """Test execute_dag_callbacks executes multiple callbacks"""
         call_count = 0
 
@@ -5564,7 +5564,7 @@ class TestDagRunHandleDagCallback:
 
         assert call_count == 2
 
-    def test_execute_dag_callbacks_context_has_correct_ti_info(self, dag_maker, session):
+    def test_execute_dag_callbacks_context_has_correct_ti_info(self, dag_maker, session) -> None:
         """Test execute_dag_callbacks context contains correct task instance information"""
         context_received = None
 
@@ -5629,7 +5629,7 @@ class TestDagRunHandleDagCallback:
         assert last_ti.task_id == "test_task"
         assert last_ti.dag_version_id == expected_version_id
 
-    def test_produce_dag_callback_drops_last_ti_when_dag_has_no_version(self, dag_maker, session):
+    def test_produce_dag_callback_drops_last_ti_when_dag_has_no_version(self, dag_maker, session) -> None:
         """With no version anywhere to stand in, the callback still fires without last_ti."""
         with dag_maker("test_dag", session=session) as dag:
             BashOperator(task_id="test_task", bash_command="echo 1")
@@ -5651,7 +5651,7 @@ class TestDagRunHandleDagCallback:
         assert callback.context_from_server is not None
         assert callback.context_from_server.last_ti is None
 
-    def test_execute_dag_callbacks_without_dag_version(self, dag_maker, session):
+    def test_execute_dag_callbacks_without_dag_version(self, dag_maker, session) -> None:
         """The execute=True path must also carry a TI with dag_version_id=None into the context."""
         context_received = None
 
@@ -5809,7 +5809,7 @@ _EXTERNAL_SPAN_ID = "2222222222222222"
         pytest.param({"other": "x"}, None, id="unrelated-key"),
     ],
 )
-def test_parent_trace_context(conf, expected_trace_id):
+def test_parent_trace_context(conf, expected_trace_id) -> None:
     """Only a valid W3C traceparent (string or carrier dict) yields a parent context; else None."""
     from airflow.models.dagrun import parent_trace_context
 
@@ -5829,7 +5829,7 @@ def test_parent_trace_context(conf, expected_trace_id):
         pytest.param(123, None, id="non-str-dropped"),
     ],
 )
-def test_parent_trace_context_tracestate(tracestate, expected):
+def test_parent_trace_context_tracestate(tracestate, expected) -> None:
     """A str tracestate rides alongside the traceparent; a non-str one is dropped, not raised."""
     from airflow.models.dagrun import parent_trace_context
 
@@ -5845,7 +5845,7 @@ def test_parent_trace_context_tracestate(tracestate, expected):
 
 
 @mock.patch("airflow.models.dagrun.TraceContextTextMapPropagator.extract", side_effect=ValueError("boom"))
-def test_parent_trace_context_swallows_propagator_error(mock_extract):
+def test_parent_trace_context_swallows_propagator_error(mock_extract) -> None:
     """A propagator failure degrades to a root trace instead of failing run creation."""
     from airflow.models.dagrun import parent_trace_context
 
@@ -5877,7 +5877,7 @@ class TestDagRunTracing:
         ):
             yield
 
-    def test_context_carrier_set_on_init(self, dag_maker):
+    def test_context_carrier_set_on_init(self, dag_maker) -> None:
         """DagRun.__init__ should populate context_carrier with a W3C traceparent."""
         with dag_maker("test_tracing_init"):
             EmptyOperator(task_id="t1")
@@ -5887,7 +5887,7 @@ class TestDagRunTracing:
         assert isinstance(dr.context_carrier, dict)
         assert "traceparent" in dr.context_carrier
 
-    def test_context_carrier_unique_per_dagrun(self, dag_maker):
+    def test_context_carrier_unique_per_dagrun(self, dag_maker) -> None:
         """Each DagRun should get a distinct trace context."""
         with dag_maker("test_tracing_unique1"):
             EmptyOperator(task_id="t1")
@@ -5900,7 +5900,7 @@ class TestDagRunTracing:
         assert dr1.context_carrier["traceparent"] != dr2.context_carrier["traceparent"]
 
     @pytest.mark.parametrize("final_state", [DagRunState.SUCCESS, DagRunState.FAILED])
-    def test_emit_dagrun_span_called_on_completion(self, dag_maker, session, final_state):
+    def test_emit_dagrun_span_called_on_completion(self, dag_maker, session, final_state) -> None:
         """_emit_dagrun_span should be called exactly once when a dag run finishes."""
         with dag_maker("test_tracing_emit", session=session) as dag:
             EmptyOperator(task_id="t1")
@@ -5919,7 +5919,7 @@ class TestDagRunTracing:
 
         mock_emit.assert_called_once_with(state=final_state)
 
-    def test_emit_dagrun_span_not_called_while_running(self, dag_maker, session):
+    def test_emit_dagrun_span_not_called_while_running(self, dag_maker, session) -> None:
         """_emit_dagrun_span should not be called while the dag run is still running."""
         with dag_maker("test_tracing_no_emit_running", session=session) as dag:
             EmptyOperator(task_id="t1")
@@ -5941,7 +5941,7 @@ class TestDagRunTracing:
 
         mock_emit.assert_not_called()
 
-    def test_emit_dagrun_span_uses_context_carrier_ids(self, dag_maker, session):
+    def test_emit_dagrun_span_uses_context_carrier_ids(self, dag_maker, session) -> None:
         """The emitted span should inherit trace_id/span_id from the context_carrier."""
         in_mem_exporter = InMemorySpanExporter()
         provider = TracerProvider(id_generator=OverrideableRandomIdGenerator())
@@ -5973,7 +5973,7 @@ class TestDagRunTracing:
         assert span.context.span_id == stored_ctx.span_id
 
     @pytest.mark.parametrize("final_state", [DagRunState.SUCCESS, DagRunState.FAILED])
-    def test_emit_dagrun_span_attributes_and_status(self, dag_maker, session, final_state):
+    def test_emit_dagrun_span_attributes_and_status(self, dag_maker, session, final_state) -> None:
         """The emitted span should have the correct name, attributes, and status code."""
         in_mem_exporter = InMemorySpanExporter()
         provider = TracerProvider(id_generator=OverrideableRandomIdGenerator())
@@ -6007,7 +6007,7 @@ class TestDagRunTracing:
         expected_status = StatusCode.OK if final_state == DagRunState.SUCCESS else StatusCode.ERROR
         assert span.status.status_code == expected_status
 
-    def test_dagrun_trace_attributes_helper(self, dag_maker, session):
+    def test_dagrun_trace_attributes_helper(self, dag_maker, session) -> None:
         """The shared helper returns dag_id, run_id and run_type as airflow.* attributes."""
         from airflow.models.dagrun import dagrun_trace_attributes
 
@@ -6021,7 +6021,7 @@ class TestDagRunTracing:
         assert attrs["airflow.dag_run.run_type"] == str(dr.run_type)
 
     @pytest.mark.parametrize("carrier_value", [None, {}])
-    def test_emit_dagrun_span_with_none_or_empty_carrier(self, dag_maker, session, carrier_value):
+    def test_emit_dagrun_span_with_none_or_empty_carrier(self, dag_maker, session, carrier_value) -> None:
         """_emit_dagrun_span should emit a root span when context_carrier is None or empty.
 
         This happens for DagRuns created before OTel tracing was enabled, or whose
@@ -6085,7 +6085,7 @@ class TestDagRunTracing:
         assert len(in_mem_exporter.get_finished_spans()) == expected_spans
 
     @pytest.mark.db_test
-    def test_context_carrier_includes_detail_level_from_conf(self, dag_maker):
+    def test_context_carrier_includes_detail_level_from_conf(self, dag_maker) -> None:
         """DagRun created with TASK_SPAN_DETAIL_LEVEL_KEY in conf should encode the level in trace state."""
         from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
 
@@ -6116,14 +6116,14 @@ class TestDagRunTracing:
             ({"other": True}, None),
         ],
     )
-    def test_trace_sampled_override(self, conf, expected):
+    def test_trace_sampled_override(self, conf, expected) -> None:
         """Only an explicit bool conf value is honored; anything else falls through to the sampler."""
         from airflow.models.dagrun import trace_sampled_override
 
         assert trace_sampled_override(conf) is expected
 
     @pytest.mark.parametrize("flag", [True, False])
-    def test_context_carrier_honors_trace_sampled_conf(self, dag_maker, flag):
+    def test_context_carrier_honors_trace_sampled_conf(self, dag_maker, flag) -> None:
         """airflow/trace_sampled in conf forces the carrier's SAMPLED flag regardless of the sampler."""
         from opentelemetry import trace
         from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
@@ -6147,7 +6147,7 @@ class TestDagRunTracing:
             pytest.param(None, False, id="without-parent-conf-is-root"),
         ],
     )
-    def test_context_carrier_parent_conf(self, dag_maker, conf, embeds):
+    def test_context_carrier_parent_conf(self, dag_maker, conf, embeds) -> None:
         """The carrier rides the external trace only when the parent conf key is set; else a root trace."""
         with dag_maker("test_tracing_parent_conf"):
             EmptyOperator(task_id="t1")
@@ -6161,7 +6161,7 @@ class TestDagRunTracing:
             assert trace_id != _EXTERNAL_TRACE_ID
 
 
-def test_stats_tags_without_team_name(dag_maker):
+def test_stats_tags_without_team_name(dag_maker) -> None:
     """stats_tags omits team_name when _team_name is not set."""
     with dag_maker("test_dag"):
         EmptyOperator(task_id="t1")
@@ -6169,7 +6169,7 @@ def test_stats_tags_without_team_name(dag_maker):
     assert dr.stats_tags == {"dag_id": "test_dag", "run_type": dr.run_type}
 
 
-def test_stats_tags_with_team_name(dag_maker):
+def test_stats_tags_with_team_name(dag_maker) -> None:
     """stats_tags includes team_name when _team_name is set."""
     with dag_maker("test_dag"):
         EmptyOperator(task_id="t1")
@@ -6178,7 +6178,7 @@ def test_stats_tags_with_team_name(dag_maker):
     assert dr.stats_tags == {"dag_id": "test_dag", "run_type": dr.run_type, "team_name": "my_team"}
 
 
-def test_stats_tags_with_none_team_name(dag_maker):
+def test_stats_tags_with_none_team_name(dag_maker) -> None:
     """stats_tags omits team_name when _team_name is None."""
     with dag_maker("test_dag"):
         EmptyOperator(task_id="t1")
@@ -6187,7 +6187,7 @@ def test_stats_tags_with_none_team_name(dag_maker):
     assert dr.stats_tags == {"dag_id": "test_dag", "run_type": dr.run_type}
 
 
-def test_stats_tags_dag_tags_disabled_by_default(dag_maker, session):
+def test_stats_tags_dag_tags_disabled_by_default(dag_maker, session) -> None:
     """With the flag off (the default), dag tags must not leak into metrics."""
     with dag_maker("disabled_tag_dag", tags=["production", "env:prod"], session=session):
         pass
@@ -6197,7 +6197,7 @@ def test_stats_tags_dag_tags_disabled_by_default(dag_maker, session):
 
 
 @conf_vars({("metrics", "dag_tags_in_metrics"): "True"})
-def test_stats_tags_without_dag_tags(dag_maker, session):
+def test_stats_tags_without_dag_tags(dag_maker, session) -> None:
     with dag_maker("no_tags_dag", session=session):
         pass
     dr = dag_maker.create_dagrun()
@@ -6206,7 +6206,7 @@ def test_stats_tags_without_dag_tags(dag_maker, session):
 
 
 @conf_vars({("metrics", "dag_tags_in_metrics"): "True"})
-def test_stats_tags_with_standalone_dag_tag(dag_maker, session):
+def test_stats_tags_with_standalone_dag_tag(dag_maker, session) -> None:
     with dag_maker("standalone_tag_dag", tags=["production"], session=session):
         pass
     dr = dag_maker.create_dagrun()
@@ -6218,7 +6218,7 @@ def test_stats_tags_with_standalone_dag_tag(dag_maker, session):
 
 
 @conf_vars({("metrics", "dag_tags_in_metrics"): "True"})
-def test_stats_tags_with_key_value_dag_tag(dag_maker, session):
+def test_stats_tags_with_key_value_dag_tag(dag_maker, session) -> None:
     with dag_maker("kv_tag_dag", tags=["env:staging"], session=session):
         pass
     dr = dag_maker.create_dagrun()
@@ -6227,7 +6227,7 @@ def test_stats_tags_with_key_value_dag_tag(dag_maker, session):
 
 
 @conf_vars({("metrics", "dag_tags_in_metrics"): "True"})
-def test_stats_tags_builtin_keys_win_on_collision(dag_maker, session):
+def test_stats_tags_builtin_keys_win_on_collision(dag_maker, session) -> None:
     with dag_maker("collision_dag", tags=["dag_id:sneaky"], session=session):
         pass
     dr = dag_maker.create_dagrun()
@@ -6237,7 +6237,7 @@ def test_stats_tags_builtin_keys_win_on_collision(dag_maker, session):
 
 
 @conf_vars({("metrics", "dag_tags_in_metrics"): "True"})
-def test_stats_tags_lazy_loads_dag_tags_when_not_eager_loaded(dag_maker, session):
+def test_stats_tags_lazy_loads_dag_tags_when_not_eager_loaded(dag_maker, session) -> None:
     """When dag_model is not eager-loaded, stats_tags lazy-loads it in-session so tags still appear."""
     from sqlalchemy import inspect as sa_inspect
 
@@ -6252,7 +6252,7 @@ def test_stats_tags_lazy_loads_dag_tags_when_not_eager_loaded(dag_maker, session
 
 
 @conf_vars({("metrics", "dag_tags_in_metrics"): "True"})
-def test_get_running_dag_runs_to_examine_eager_loads_dag_tags(dag_maker, session):
+def test_get_running_dag_runs_to_examine_eager_loads_dag_tags(dag_maker, session) -> None:
     """With the flag on, the scheduler query eager-loads dag_model.tags so stats_tags fires no lazy load."""
     from sqlalchemy import inspect as sa_inspect
 
@@ -6368,7 +6368,7 @@ class TestClearPartitionRuns:
     def _get_run(self, run_id: str, session) -> DagRun:
         return session.scalar(select(DagRun).where(DagRun.run_id == run_id))
 
-    def test_selector_run_id_clears_single_run(self, session):
+    def test_selector_run_id_clears_single_run(self, session) -> None:
         cleared, tis = clear_partition_runs(
             dag=self._serialized_dag,
             dag_id="test_cpr_dag",
@@ -6390,7 +6390,7 @@ class TestClearPartitionRuns:
         run_1 = self._get_run("cpr_run_1", session)
         assert run_1.partition_key == "2026-01-01T00:00:00"
 
-    def test_selector_partition_key_clears_matching_run(self, session):
+    def test_selector_partition_key_clears_matching_run(self, session) -> None:
         cleared, tis = clear_partition_runs(
             dag=self._serialized_dag,
             dag_id="test_cpr_dag",
@@ -6410,7 +6410,7 @@ class TestClearPartitionRuns:
         run_1 = self._get_run("cpr_run_1", session)
         assert run_1.partition_key == "2026-01-01T00:00:00"
 
-    def test_selector_date_window_clears_range(self, session):
+    def test_selector_date_window_clears_range(self, session) -> None:
         cleared, tis = clear_partition_runs(
             dag=self._serialized_dag,
             dag_id="test_cpr_dag",
@@ -6432,7 +6432,7 @@ class TestClearPartitionRuns:
         run_1 = self._get_run("cpr_run_1", session)
         assert run_1.partition_key == "2026-01-01T00:00:00"
 
-    def test_dry_run_returns_correct_count_without_db_changes(self, session):
+    def test_dry_run_returns_correct_count_without_db_changes(self, session) -> None:
         cleared, tis = clear_partition_runs(
             dag=self._serialized_dag,
             dag_id="test_cpr_dag",
@@ -6456,7 +6456,7 @@ class TestClearPartitionRuns:
             run = self._get_run(run_id, session)
             assert run.partition_key == expected_key
 
-    def test_cross_dag_isolation(self, dag_maker, session):
+    def test_cross_dag_isolation(self, dag_maker, session) -> None:
         """Runs from another dag sharing the same run_id are not affected."""
 
         bystander_dag_id = "test_cpr_bystander_dag"
@@ -6494,7 +6494,7 @@ class TestClearPartitionRuns:
         )
         assert bystander_run.partition_key == "bystander-key"
 
-    def test_callback_called_once_per_matched_run_before_mutation(self, session):
+    def test_callback_called_once_per_matched_run_before_mutation(self, session) -> None:
         calls: list[tuple[str, bool, str | None]] = []
 
         def capture(run: DagRun, had_partition_fields: bool) -> None:
@@ -6520,7 +6520,7 @@ class TestClearPartitionRuns:
                 f"run {run_id}: callback saw None partition_key (mutation before callback)"
             )
 
-    def test_callback_had_partition_fields_false_for_already_cleared_run(self, dag_maker, session):
+    def test_callback_had_partition_fields_false_for_already_cleared_run(self, dag_maker, session) -> None:
         dag_maker.create_dagrun(
             run_id="cpr_already_cleared",
             state=DagRunState.SUCCESS,
@@ -6550,7 +6550,7 @@ class TestClearPartitionRuns:
 
         assert calls == [("cpr_already_cleared", False)]
 
-    def test_chunk_boundary_at_cap(self, dag_maker, session):
+    def test_chunk_boundary_at_cap(self, dag_maker, session) -> None:
         """2 DRs × 3 TIs = 6 TIs == chunk size → clear_task_instances called once."""
 
         clear_db_runs()
@@ -6598,7 +6598,7 @@ class TestClearPartitionRuns:
         assert cleared == 2
         assert [len(c.args[0]) for c in mock_cti.mock_calls] == [6]
 
-    def test_chunk_boundary_over_cap(self, dag_maker, session):
+    def test_chunk_boundary_over_cap(self, dag_maker, session) -> None:
         """3 DRs × 3 TIs = 9 TIs > chunk size 6 → two calls: [6, 3]."""
 
         clear_db_runs()
@@ -6645,7 +6645,7 @@ class TestClearPartitionRuns:
 
         assert [len(c.args[0]) for c in mock_cti.mock_calls] == [6, 3]
 
-    def test_date_window_with_dag_none_raises_value_error(self, session):
+    def test_date_window_with_dag_none_raises_value_error(self, session) -> None:
         """Date-window selector requires a loaded Dag; dag=None must raise ValueError."""
         with pytest.raises(ValueError, match="date-window selector requires"):
             clear_partition_runs(
@@ -6694,7 +6694,7 @@ class TestApplyPartitionDateWindowSubDay:
     def _get_run(self, run_id: str, session) -> DagRun:
         return session.scalar(select(DagRun).where(DagRun.run_id == run_id))
 
-    def test_narrow_window_selects_only_matching_partition(self, session):
+    def test_narrow_window_selects_only_matching_partition(self, session) -> None:
         """A one-hour window clears exactly the matching tick, not the entire day."""
         cleared, _ = clear_partition_runs(
             dag=self._serialized_dag,
@@ -6712,7 +6712,7 @@ class TestApplyPartitionDateWindowSubDay:
         assert self._get_run("subday_run_08", session).partition_key is None
         assert self._get_run("subday_run_10", session).partition_key == "2026-01-01T10:00:00"
 
-    def test_multi_hour_window_selects_range(self, session):
+    def test_multi_hour_window_selects_range(self, session) -> None:
         """A window spanning 06:00–10:00 clears all three hourly partitions."""
         cleared, _ = clear_partition_runs(
             dag=self._serialized_dag,
@@ -6737,7 +6737,7 @@ class TestGetOrCreateDagrun:
         clear_db_runs()
         clear_db_dags()
 
-    def test_none_logical_date_keeps_unrelated_runs(self, dag_maker, session):
+    def test_none_logical_date_keeps_unrelated_runs(self, dag_maker, session) -> None:
         with dag_maker("test_get_or_create_dagrun", serialized=True):
             EmptyOperator(task_id="t1")
         dag_maker.create_dagrun(run_id="manual__existing", logical_date=None, state=DagRunState.SUCCESS)
@@ -6767,7 +6767,7 @@ class TestGetOrCreateDagrun:
         assert existing_ti_count == 1
 
 
-def test_scheduling_decisions_do_not_redeserialize_the_dag_per_pass(dag_maker, session):
+def test_scheduling_decisions_do_not_redeserialize_the_dag_per_pass(dag_maker, session) -> None:
     with dag_maker(session=session, serialized=True):
         producer = EmptyOperator(task_id="producer")
         mapped = MockOperator.partial(task_id="mapped").expand(arg2=[1, 2])
@@ -6875,7 +6875,7 @@ def test_run_stays_running_when_clearing_an_early_gate_restarts_a_running_body_t
     assert dr.state == DagRunState.RUNNING
 
 
-def test_rerun_gate_continues_while_superseded_later_passes_terminate(completed_loop, session):
+def test_rerun_gate_continues_while_superseded_later_passes_terminate(completed_loop, session) -> None:
     dr, loop, _ = completed_loop
     gates = {
         ti.region_index: ti
@@ -6961,7 +6961,7 @@ def two_runs(dag_maker, session):
     return ("lock_dag_runs", "first"), ("lock_dag_runs", "second")
 
 
-def test_lock_dag_runs_locks_each_run_once_per_transaction(session, two_runs, locked_dag_run_keys):
+def test_lock_dag_runs_locks_each_run_once_per_transaction(session, two_runs, locked_dag_run_keys) -> None:
     first, second = two_runs
 
     lock_dag_runs(session, [second, first])

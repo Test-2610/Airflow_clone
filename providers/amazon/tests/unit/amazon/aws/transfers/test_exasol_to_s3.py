@@ -30,7 +30,7 @@ class TestExasolToS3Operator:
     @mock.patch(BASE_PATH.format("NamedTemporaryFile"))
     @mock.patch(BASE_PATH.format("ExasolHook"))
     @mock.patch(BASE_PATH.format("S3Hook"))
-    def test_execute(self, mock_s3_hook, mock_exasol_hook, mock_local_tmp_file):
+    def test_execute(self, mock_s3_hook, mock_exasol_hook, mock_local_tmp_file) -> None:
         mock_fh = mock_local_tmp_file.return_value.__enter__.return_value
 
         op = ExasolToS3Operator(

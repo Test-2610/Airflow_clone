@@ -122,7 +122,7 @@ def test_lacks_asset_methods_missing_few():
     assert _lacks_asset_methods(Collector()) is True
 
 
-def test_lacks_asset_methods_none_present():
+def test_lacks_asset_methods_none_present() -> None:
     class Collector:
         def add_input_dataset(self):
             pass
@@ -133,7 +133,7 @@ def test_lacks_asset_methods_none_present():
     assert _lacks_asset_methods(Collector()) is True
 
 
-def test_lacks_add_extra_method_present():
+def test_lacks_add_extra_method_present() -> None:
     class Collector:
         def __init__(self):
             self._extra = {}
@@ -144,7 +144,7 @@ def test_lacks_add_extra_method_present():
     assert _lacks_add_extra_method(Collector()) is False
 
 
-def test_lacks_add_extra_method_missing():
+def test_lacks_add_extra_method_missing() -> None:
     class Collector:
         pass
 
@@ -168,7 +168,7 @@ def test_global_collector_is_reused():  # do not use fixture here
     assert c1 is c2
 
 
-def test_all_required_methods_exist(any_collector):
+def test_all_required_methods_exist(any_collector) -> None:
     """Test that all required methods exist regardless of version."""
 
     # Core methods that should always exist
@@ -185,7 +185,7 @@ def test_all_required_methods_exist(any_collector):
     assert callable(any_collector.create_asset)
 
 
-def test_empty_collector(any_collector):
+def test_empty_collector(any_collector) -> None:
     """Test that empty collector returns empty lineage."""
     lineage = any_collector.collected_assets
 
@@ -195,7 +195,7 @@ def test_empty_collector(any_collector):
 
 
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Test requires Airflow < 3.0")
-def test_af2_collector_has_dataset_methods(any_collector):
+def test_af2_collector_has_dataset_methods(any_collector) -> None:
     """Test that AF 2.x also has dataset methods."""
 
     assert hasattr(any_collector, "add_input_dataset")
@@ -209,7 +209,7 @@ def test_af2_collector_has_dataset_methods(any_collector):
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Test requires Airflow 3.0+")
-def test_af3_collector_do_not_have_dataset_methods(any_collector):
+def test_af3_collector_do_not_have_dataset_methods(any_collector) -> None:
     with pytest.raises(AttributeError):
         any_collector.add_input_dataset
     with pytest.raises(AttributeError):
@@ -221,7 +221,7 @@ def test_af3_collector_do_not_have_dataset_methods(any_collector):
 
 
 class TestCollectorAddExtra:
-    def test_add_extra_basic_functionality(self, collector):
+    def test_add_extra_basic_functionality(self, collector) -> None:
         """Test basic add_extra functionality."""
         mock_context = mock.MagicMock()
         collector.add_extra(mock_context, "test_key", {"data": "value"})
@@ -236,7 +236,7 @@ class TestCollectorAddExtra:
         assert lineage.extra[0].count == 1
         assert lineage.extra[0].context == mock_context
 
-    def test_add_extra_count_tracking(self, collector):
+    def test_add_extra_count_tracking(self, collector) -> None:
         """Test that duplicate extra entries are counted correctly."""
         mock_context = mock.MagicMock()
 
@@ -251,7 +251,7 @@ class TestCollectorAddExtra:
         assert len(lineage.extra) == 1
         assert lineage.extra[0].count == 3
 
-    def test_add_extra_different_values(self, collector):
+    def test_add_extra_different_values(self, collector) -> None:
         """Test that different values are tracked separately."""
         mock_context = mock.MagicMock()
 
@@ -277,7 +277,7 @@ class TestCollectorAddExtra:
         assert lineage.extra[2].count == 1
         assert lineage.extra[2].context == mock_context
 
-    def test_add_extra_different_contexts(self, collector):
+    def test_add_extra_different_contexts(self, collector) -> None:
         """Test that different contexts are tracked separately."""
         mock_context1 = mock.MagicMock()
         mock_context2 = mock.MagicMock()
@@ -298,7 +298,7 @@ class TestCollectorAddExtra:
         assert lineage.extra[1].count == 1
         assert lineage.extra[1].context == mock_context2
 
-    def test_add_extra_missing_key(self, collector):
+    def test_add_extra_missing_key(self, collector) -> None:
         """Test that add_extra handles missing key gracefully."""
         mock_context = mock.MagicMock()
 
@@ -311,7 +311,7 @@ class TestCollectorAddExtra:
         lineage = collector.collected_assets
         assert len(lineage.extra) == 0
 
-    def test_add_extra_missing_value(self, collector):
+    def test_add_extra_missing_value(self, collector) -> None:
         """Test that add_extra handles missing value gracefully."""
         mock_context = mock.MagicMock()
 
@@ -324,7 +324,7 @@ class TestCollectorAddExtra:
         lineage = collector.collected_assets
         assert len(lineage.extra) == 0
 
-    def test_add_extra_max_limit(self, collector):
+    def test_add_extra_max_limit(self, collector) -> None:
         """Test that add_extra respects maximum limit."""
         mock_context = mock.MagicMock()
         max_limit = 200
@@ -338,7 +338,7 @@ class TestCollectorAddExtra:
         lineage = collector.collected_assets
         assert len(lineage.extra) == max_limit
 
-    def test_add_extra_complex_values(self, collector):
+    def test_add_extra_complex_values(self, collector) -> None:
         """Test that add_extra handles complex JSON-serializable values."""
         mock_context = mock.MagicMock()
 
@@ -371,7 +371,7 @@ class TestCollectorAddExtra:
 
 
 class TestCollectorAddAssets:
-    def test_add_asset_basic_functionality(self, collector):
+    def test_add_asset_basic_functionality(self, collector) -> None:
         """Test basic add_input_asset and add_output_asset functionality."""
         mock_context = mock.MagicMock()
 
@@ -391,7 +391,7 @@ class TestCollectorAddAssets:
         assert lineage.outputs[0].count == 1
         assert lineage.outputs[0].context == mock_context
 
-    def test_add_asset_count_tracking(self, collector):
+    def test_add_asset_count_tracking(self, collector) -> None:
         """Test that duplicate assets are counted correctly."""
         mock_context = mock.MagicMock()
 
@@ -418,7 +418,7 @@ class TestCollectorAddAssets:
         assert lineage.outputs[0].count == 2
         assert lineage.outputs[0].context == mock_context
 
-    def test_add_asset_different_uris(self, collector):
+    def test_add_asset_different_uris(self, collector) -> None:
         """Test that different URIs are tracked separately."""
         mock_context = mock.MagicMock()
 
@@ -443,7 +443,7 @@ class TestCollectorAddAssets:
         assert lineage.outputs[0].asset.uri == "s3://output/file1"
         assert lineage.outputs[1].asset.uri == "s3://output/file2"
 
-    def test_add_asset_different_contexts(self, collector):
+    def test_add_asset_different_contexts(self, collector) -> None:
         """Test that different contexts are tracked separately."""
         mock_context1 = mock.MagicMock()
         mock_context2 = mock.MagicMock()
@@ -475,7 +475,7 @@ class TestCollectorAddAssets:
         assert lineage.outputs[1].count == 1
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Test requires Airflow 3.0+")
-    def test_add_asset_with_name_and_group(self, collector):
+    def test_add_asset_with_name_and_group(self, collector) -> None:
         """Test adding assets with name and group parameters."""
         mock_context = mock.MagicMock()
 
@@ -501,7 +501,7 @@ class TestCollectorAddAssets:
         assert lineage.outputs[0].count == 1
         assert lineage.outputs[0].context == mock_context
 
-    def test_add_asset_with_extra_metadata(self, collector):
+    def test_add_asset_with_extra_metadata(self, collector) -> None:
         """Test adding assets with extra metadata."""
         mock_context = mock.MagicMock()
 
@@ -531,7 +531,7 @@ class TestCollectorAddAssets:
         assert lineage.outputs[0].count == 1
         assert lineage.outputs[0].context == mock_context
 
-    def test_add_asset_different_extra_values(self, collector):
+    def test_add_asset_different_extra_values(self, collector) -> None:
         """Test that assets with different extra values are tracked separately."""
         mock_context = mock.MagicMock()
 
@@ -566,7 +566,7 @@ class TestCollectorAddAssets:
         assert lineage.outputs[1].context == mock_context
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Test requires Airflow 3.0+")
-    def test_add_asset_max_limit_af3(self, collector):
+    def test_add_asset_max_limit_af3(self, collector) -> None:
         """Test that asset operations respect maximum limit."""
         mock_context = mock.MagicMock()
         max_limit = 100
@@ -590,7 +590,7 @@ class TestCollectorAddAssets:
         assert len(lineage.outputs) == expected_number
 
     @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Test requires < Airflow 3.0")
-    def test_add_asset_max_limit_af2(self, collector):
+    def test_add_asset_max_limit_af2(self, collector) -> None:
         """Test that asset operations do not respect maximum limit."""
         mock_context = mock.MagicMock()
         max_limit = 100
@@ -618,7 +618,7 @@ class TestEdgeCases:
     """Test edge cases and error conditions to ensure collector never fails."""
 
     @pytest.mark.parametrize("uri", ["", None])
-    def test_invalid_uri_none(self, collector, uri):
+    def test_invalid_uri_none(self, collector, uri) -> None:
         """Test handling of None URI - should not raise."""
         mock_context = mock.MagicMock()
 
@@ -634,7 +634,7 @@ class TestEdgeCases:
         assert len(lineage.outputs) == 0
         assert len(lineage.extra) == 0
 
-    def test_malformed_uri(self, collector):
+    def test_malformed_uri(self, collector) -> None:
         """Test handling of malformed URIs - should not raise."""
         mock_context = mock.MagicMock()
 
@@ -664,7 +664,7 @@ class TestEdgeCases:
         assert lineage.outputs[0].context == mock_context
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Test requires Airflow 3.0+")
-    def test_very_long_uri(self, collector):
+    def test_very_long_uri(self, collector) -> None:
         """Test handling of very long URIs - 1000 chars OK, 2000 chars raises ValueError."""
         mock_context = mock.MagicMock()
 
@@ -692,7 +692,7 @@ class TestEdgeCases:
         assert len(lineage.outputs) == 0
         assert len(lineage.extra) == 0
 
-    def test_none_context(self, collector):
+    def test_none_context(self, collector) -> None:
         """Test handling of None context - should not raise."""
         # Should not raise exceptions
         collector.add_input_asset(None, uri="s3://bucket/input")
@@ -718,7 +718,7 @@ class TestEdgeCases:
         assert lineage.extra[0].count == 1
         assert lineage.extra[0].context is None
 
-    def test_special_characters_in_extra_key(self, collector):
+    def test_special_characters_in_extra_key(self, collector) -> None:
         """Test that extra keys with special characters work."""
         mock_context = mock.MagicMock()
 
@@ -738,7 +738,7 @@ class TestEdgeCases:
         assert lineage.extra[3].key == "key/with/slashes"
         assert lineage.extra[4].key == "key:with:colons"
 
-    def test_unicode_in_extra_key_and_value(self, collector):
+    def test_unicode_in_extra_key_and_value(self, collector) -> None:
         """Test that unicode characters in extra work correctly."""
         mock_context = mock.MagicMock()
 
@@ -771,7 +771,7 @@ class TestEdgeCases:
         assert lineage.extra[3].count == 1
         assert lineage.extra[3].context == mock_context
 
-    def test_very_large_extra_value(self, collector):
+    def test_very_large_extra_value(self, collector) -> None:
         """Test that large extra values are handled."""
         mock_context = mock.MagicMock()
 
@@ -792,7 +792,7 @@ class TestEdgeCases:
         assert len(lineage.inputs) == 0
         assert len(lineage.outputs) == 0
 
-    def test_deeply_nested_extra_value(self, collector):
+    def test_deeply_nested_extra_value(self, collector) -> None:
         """Test that deeply nested data structures in extra are handled."""
         mock_context = mock.MagicMock()
 
@@ -813,7 +813,7 @@ class TestEdgeCases:
         assert len(lineage.inputs) == 0
         assert len(lineage.outputs) == 0
 
-    def test_extra_value_with_various_types(self, collector):
+    def test_extra_value_with_various_types(self, collector) -> None:
         """Test that extra can handle various data types."""
         mock_context = mock.MagicMock()
 
@@ -877,7 +877,7 @@ class TestEdgeCases:
         assert len(lineage.inputs) == 0
         assert len(lineage.outputs) == 0
 
-    def test_empty_asset_extra(self, collector):
+    def test_empty_asset_extra(self, collector) -> None:
         """Test that empty asset_extra is handled correctly."""
         mock_context = mock.MagicMock()
 
@@ -893,7 +893,7 @@ class TestEdgeCases:
         assert lineage.outputs[0].asset.extra == {}
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Test requires Airflow 3.0+")
-    def test_asset_with_all_optional_parameters(self, collector):
+    def test_asset_with_all_optional_parameters(self, collector) -> None:
         """Test asset creation with all optional parameters provided."""
         mock_context = mock.MagicMock()
 
@@ -914,7 +914,7 @@ class TestEdgeCases:
         assert lineage.inputs[0].asset.group == "custom-group"
         assert lineage.inputs[0].asset.extra == {"key": "value"}
 
-    def test_rapid_repeated_calls(self, collector):
+    def test_rapid_repeated_calls(self, collector) -> None:
         """Test that rapid repeated calls don't cause issues."""
         mock_context = mock.MagicMock()
 
@@ -935,7 +935,7 @@ class TestEdgeCases:
         assert len(lineage.extra) == 1
         assert lineage.extra[0].count == 50
 
-    def test_mixed_valid_invalid_operations(self, collector):
+    def test_mixed_valid_invalid_operations(self, collector) -> None:
         """Test mixing valid and invalid operations."""
         mock_context = mock.MagicMock()
 
@@ -971,7 +971,7 @@ class TestEdgeCases:
 
         assert len(lineage.outputs) == 0
 
-    def test_collector_collected_assets_called_multiple_times(self, collector):
+    def test_collector_collected_assets_called_multiple_times(self, collector) -> None:
         """Test that collected_assets property can be called multiple times."""
         mock_context = mock.MagicMock()
 
@@ -991,7 +991,7 @@ class TestEdgeCases:
         assert lineage1.inputs[0].context == mock_context
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Test requires Airflow 3.0+")
-    def test_empty_name_and_group(self, collector):
+    def test_empty_name_and_group(self, collector) -> None:
         """Test that empty strings for name and group are handled."""
         mock_context = mock.MagicMock()
 
@@ -1011,7 +1011,7 @@ class TestEdgeCases:
         assert len(lineage.outputs) == 0
         assert len(lineage.extra) == 0
 
-    def test_extremely_long_extra_key(self, collector):
+    def test_extremely_long_extra_key(self, collector) -> None:
         """Test that extremely long extra keys are handled."""
         mock_context = mock.MagicMock()
 
@@ -1057,7 +1057,7 @@ class TestAddExtraPolyfillIdempotency:
 
         return FakeCollector
 
-    def test_true_original_getter_captured_once(self):
+    def test_true_original_getter_captured_once(self) -> None:
         fake_collector_cls = self._make_collector_class()
         real_getter = fake_collector_cls.collected_assets.fget
 
@@ -1070,7 +1070,7 @@ class TestAddExtraPolyfillIdempotency:
         _add_extra_polyfill(fake_collector_cls())
         assert fake_collector_cls.__dict__["_compat_original_collected_assets"].fget is real_getter
 
-    def test_repeated_polyfill_does_not_recurse(self):
+    def test_repeated_polyfill_does_not_recurse(self) -> None:
         fake_collector_cls = self._make_collector_class()
 
         # Many fresh collectors of the same class (as across a test session). Pre-fix this stacked
@@ -1085,7 +1085,7 @@ class TestAddExtraPolyfillIdempotency:
         assert [extra.key for extra in lineage.extra] == ["k"]
         assert collector.has_collected is True
 
-    def test_extra_survives_external_repatch_of_collected_assets(self):
+    def test_extra_survives_external_repatch_of_collected_assets(self) -> None:
         """Mirrors Airflow 2: the asset-naming layer re-patches ``collected_assets`` (to a plain,
         no-``extra`` wrapper) before each polyfill call. The extra wrapper must be re-applied each
         time so ``collected_assets.extra`` stays present, without the getter chain growing unbounded.

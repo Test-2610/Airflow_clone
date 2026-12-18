@@ -86,7 +86,7 @@ class TestSageMakerTrainingOperator:
     @mock.patch.object(SageMakerHook, "describe_training_job")
     @mock.patch.object(SageMakerHook, "create_training_job")
     @mock.patch.object(sagemaker, "serialize", return_value="")
-    def test_integer_fields(self, _, mock_training, mock_desc, __):
+    def test_integer_fields(self, _, mock_training, mock_desc, __) -> None:
         mock_desc.side_effect = [ClientError({"Error": {"Code": "ValidationException"}}, "op"), None]
         mock_training.return_value = {
             "TrainingJobArn": "test_arn",
@@ -101,7 +101,7 @@ class TestSageMakerTrainingOperator:
     @mock.patch.object(SageMakerHook, "describe_training_job")
     @mock.patch.object(SageMakerHook, "create_training_job")
     @mock.patch.object(sagemaker, "serialize", return_value="")
-    def test_execute_without_check_if_job_exists(self, _, mock_training, mock_desc, __):
+    def test_execute_without_check_if_job_exists(self, _, mock_training, mock_desc, __) -> None:
         mock_training.return_value = {
             "TrainingJobArn": "test_arn",
             "ResponseMetadata": {"HTTPStatusCode": 200},
@@ -134,7 +134,7 @@ class TestSageMakerTrainingOperator:
             ("Stopped", False, False),
         ],
     )
-    def test_job_status_mapping(self, status, active, succeeded):
+    def test_job_status_mapping(self, status, active, succeeded) -> None:
         assert self.sagemaker.is_job_active(status) is active
         assert self.sagemaker.is_job_succeeded(status) is succeeded
 
@@ -142,7 +142,7 @@ class TestSageMakerTrainingOperator:
     @mock.patch.object(SageMakerHook, "describe_training_job")
     @mock.patch.object(SageMakerHook, "create_training_job")
     @mock.patch.object(sagemaker, "serialize", return_value="")
-    def test_durable_disabled_ignores_the_stored_job(self, _, mock_training, mock_desc, __):
+    def test_durable_disabled_ignores_the_stored_job(self, _, mock_training, mock_desc, __) -> None:
         mock_desc.side_effect = [ClientError({"Error": {"Code": "ValidationException"}}, "op"), None]
         mock_training.return_value = {
             "TrainingJobArn": "test_arn",
@@ -165,7 +165,7 @@ class TestSageMakerTrainingOperator:
     @mock.patch.object(SageMakerHook, "describe_training_job")
     @mock.patch.object(SageMakerHook, "create_training_job")
     @mock.patch.object(sagemaker, "serialize", return_value="")
-    def test_durable_persists_the_submitted_job_name(self, _, mock_training, mock_desc, __):
+    def test_durable_persists_the_submitted_job_name(self, _, mock_training, mock_desc, __) -> None:
         mock_desc.side_effect = [ClientError({"Error": {"Code": "ValidationException"}}, "op"), None]
         mock_training.return_value = {
             "TrainingJobArn": "test_arn",
@@ -257,7 +257,7 @@ class TestSageMakerTrainingOperator:
     @mock.patch.object(SageMakerHook, "describe_training_job")
     @mock.patch.object(SageMakerHook, "create_training_job")
     @mock.patch.object(sagemaker, "serialize", return_value="")
-    def test_durable_resubmits_when_the_stored_job_is_unknown(self, _, mock_training, mock_desc, __):
+    def test_durable_resubmits_when_the_stored_job_is_unknown(self, _, mock_training, mock_desc, __) -> None:
         # The stored name is unresolvable after a region or connection change.
         # Only the status lookup for the stored name fails; the describe behind serialize_result works.
         mock_desc.side_effect = [ClientError({"Error": {"Code": "ValidationException"}}, "op"), {}]
@@ -275,12 +275,12 @@ class TestSageMakerTrainingOperator:
             mock.call("sagemaker_training_job_name", "job_name")
         ]
 
-    def test_unknown_job_status_is_neither_active_nor_succeeded(self):
+    def test_unknown_job_status_is_neither_active_nor_succeeded(self) -> None:
         assert self.sagemaker.is_job_active("NOT_FOUND") is False
         assert self.sagemaker.is_job_succeeded("NOT_FOUND") is False
 
     @mock.patch.object(SageMakerHook, "describe_training_job")
-    def test_get_job_status_reraises_other_client_errors(self, mock_desc):
+    def test_get_job_status_reraises_other_client_errors(self, mock_desc) -> None:
         error = ClientError({"Error": {"Code": "AccessDeniedException"}}, "op")
         mock_desc.side_effect = error
 
@@ -317,7 +317,7 @@ class TestSageMakerTrainingOperator:
         ]
 
     @pytest.mark.parametrize("durable", [True, False])
-    def test_durable_is_a_named_parameter(self, durable):
+    def test_durable_is_a_named_parameter(self, durable) -> None:
         # Below 3.3 the compat stand-in's plain mixin __init__ is not wrapped by BaseOperatorMeta,
         # so only the signature assertion catches a regression on the version we run here.
         assert "durable" in inspect.signature(SageMakerTrainingOperator.__init__).parameters
@@ -342,7 +342,7 @@ class TestSageMakerTrainingOperator:
         assert mapped.partial_kwargs["durable"] is durable
 
     @mock.patch.object(SageMakerHook, "stop_training_job")
-    def test_on_kill_does_nothing_by_default(self, mock_stop):
+    def test_on_kill_does_nothing_by_default(self, mock_stop) -> None:
         self.sagemaker._training_job_name = "job_name"
 
         self.sagemaker.on_kill()
@@ -350,7 +350,7 @@ class TestSageMakerTrainingOperator:
         mock_stop.assert_not_called()
 
     @mock.patch.object(SageMakerHook, "stop_training_job")
-    def test_on_kill_does_nothing_before_the_job_is_submitted(self, mock_stop):
+    def test_on_kill_does_nothing_before_the_job_is_submitted(self, mock_stop) -> None:
         self.sagemaker.cancel_on_kill = True
 
         self.sagemaker.on_kill()
@@ -388,7 +388,7 @@ class TestSageMakerTrainingOperator:
     @mock.patch.object(SageMakerHook, "create_training_job")
     @mock.patch.object(sagemaker, "serialize", return_value="")
     @mock.patch.object(SageMakerHook, "wait_for_training_job")
-    def test_on_kill_stops_the_renamed_job(self, __, _, mock_training, mock_desc, mock_stop):
+    def test_on_kill_stops_the_renamed_job(self, __, _, mock_training, mock_desc, mock_stop) -> None:
         # The job name is rewritten with a timestamp suffix when one already exists; on_kill has to
         # stop the name that was actually submitted.
         mock_desc.side_effect = [None, ClientError({"Error": {"Code": "ValidationException"}}, "op"), None]
@@ -407,7 +407,7 @@ class TestSageMakerTrainingOperator:
 
     @mock.patch.object(SageMakerHook, "describe_training_job")
     @mock.patch.object(SageMakerHook, "create_training_job")
-    def test_execute_with_failure(self, mock_training, mock_desc):
+    def test_execute_with_failure(self, mock_training, mock_desc) -> None:
         mock_desc.side_effect = [ClientError({"Error": {"Code": "ValidationException"}}, "op")]
         mock_training.return_value = {
             "TrainingJobArn": "test_arn",
@@ -582,12 +582,12 @@ class TestSageMakerTrainingOperator:
     )
     @mock.patch.object(SageMakerBaseOperator, "_check_if_job_exists", return_value=False)
     @mock.patch.object(SageMakerHook, "check_training_status_with_log", autospec=True)
-    def test_execute_openlineage_data(self, _, mock_exists, mock_training, mock_desc):
+    def test_execute_openlineage_data(self, _, mock_exists, mock_training, mock_desc) -> None:
         self.sagemaker.execute({})
         assert self.sagemaker.get_openlineage_facets_on_complete(None) == OperatorLineage(
             inputs=[Dataset(namespace="s3://input-bucket", name="input-path")],
             outputs=[Dataset(namespace="s3://model-bucket", name="model-path")],
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.sagemaker)

@@ -81,7 +81,7 @@ class TestOpsgenieCreateAlertOperator:
         args = {"owner": "airflow", "start_date": DEFAULT_DATE}
         self.dag = DAG("test_dag_id", schedule=None, default_args=args)
 
-    def test_build_opsgenie_payload(self):
+    def test_build_opsgenie_payload(self) -> None:
         # Given / When
         operator = OpsgenieCreateAlertOperator(task_id="opsgenie_alert_job", dag=self.dag, **self._config)
 
@@ -90,7 +90,7 @@ class TestOpsgenieCreateAlertOperator:
         # Then
         assert self.expected_payload_dict == payload
 
-    def test_properties(self):
+    def test_properties(self) -> None:
         # Given / When
         operator = OpsgenieCreateAlertOperator(task_id="opsgenie_alert_job", dag=self.dag, **self._config)
 
@@ -122,7 +122,7 @@ class TestOpsgenieCloseAlertOperator:
         args = {"owner": "airflow", "start_date": DEFAULT_DATE}
         self.dag = DAG("test_dag_id", schedule=None, default_args=args)
 
-    def test_build_opsgenie_payload(self):
+    def test_build_opsgenie_payload(self) -> None:
         # Given / When
         operator = OpsgenieCloseAlertOperator(
             task_id="opsgenie_close_alert_job", identifier="id", dag=self.dag, **self._config
@@ -133,7 +133,7 @@ class TestOpsgenieCloseAlertOperator:
         # Then
         assert self.expected_payload_dict == payload
 
-    def test_properties(self):
+    def test_properties(self) -> None:
         operator = OpsgenieCloseAlertOperator(
             task_id="opsgenie_test_properties_job", identifier="id", dag=self.dag, **self._config
         )
@@ -150,7 +150,7 @@ class TestOpsgenieDeleteAlertOperator:
         self.dag = DAG("test_dag_id", schedule=None, default_args=args)
 
     @mock.patch("airflow.providers.opsgenie.operators.opsgenie.OpsgenieAlertHook")
-    def test_operator(self, mock_opsgenie_hook):
+    def test_operator(self, mock_opsgenie_hook) -> None:
         mock_opsgenie_hook.return_value = mock.Mock()
         mock_opsgenie_hook.return_value.delete_alert.return_value = True
 

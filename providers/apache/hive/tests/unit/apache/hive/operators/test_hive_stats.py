@@ -89,7 +89,7 @@ class MockPrestoHook(PrestoHook):
         ('"a"b"', '"""a""b"""'),
     ],
 )
-def test_quote_presto_identifier(identifier, expected):
+def test_quote_presto_identifier(identifier, expected) -> None:
     assert _quote_presto_identifier(identifier) == expected
 
 
@@ -117,7 +117,7 @@ def test_quote_presto_identifier(identifier, expected):
         ('db."x"; DROP TABLE users--', 'db."x"."; DROP TABLE users--"'),
     ],
 )
-def test_quote_presto_table(table, expected):
+def test_quote_presto_table(table, expected) -> None:
     assert _quote_presto_table(table) == expected
 
 
@@ -133,14 +133,14 @@ class TestHiveStatsCollectionOperator(TestHiveEnvironment):
         )
         super().setup_method(method)
 
-    def test_get_default_exprs(self):
+    def test_get_default_exprs(self) -> None:
         col = "col"
 
         default_exprs = HiveStatsCollectionOperator(**self.kwargs).get_default_exprs(col, None)
 
         assert default_exprs == {(col, "non_null"): f"COUNT({col})"}
 
-    def test_get_default_exprs_excluded_cols(self):
+    def test_get_default_exprs_excluded_cols(self) -> None:
         col = "excluded_col"
         self.kwargs.update(dict(excluded_columns=[col]))
 
@@ -148,7 +148,7 @@ class TestHiveStatsCollectionOperator(TestHiveEnvironment):
 
         assert default_exprs == {}
 
-    def test_get_default_exprs_number(self):
+    def test_get_default_exprs_number(self) -> None:
         col = "col"
         for col_type in ["double", "int", "bigint", "float"]:
             default_exprs = HiveStatsCollectionOperator(**self.kwargs).get_default_exprs(col, col_type)
@@ -161,7 +161,7 @@ class TestHiveStatsCollectionOperator(TestHiveEnvironment):
                 (col, "sum"): f"SUM({col})",
             }
 
-    def test_get_default_exprs_boolean(self):
+    def test_get_default_exprs_boolean(self) -> None:
         col = "col"
         col_type = "boolean"
 
@@ -173,7 +173,7 @@ class TestHiveStatsCollectionOperator(TestHiveEnvironment):
             (col, "true"): f"SUM(CASE WHEN {col} THEN 1 ELSE 0 END)",
         }
 
-    def test_get_default_exprs_string(self):
+    def test_get_default_exprs_string(self) -> None:
         col = "col"
         col_type = "string"
 
@@ -532,7 +532,7 @@ class TestHiveStatsCollectionOperator(TestHiveEnvironment):
         "airflow.providers.apache.hive.operators.hive_stats.HiveMetastoreHook",
         side_effect=MockHiveMetastoreHook,
     )
-    def test_runs_for_hive_stats(self, mock_hive_metastore_hook):
+    def test_runs_for_hive_stats(self, mock_hive_metastore_hook) -> None:
         mock_mysql_hook = MockMySqlHook()
         mock_presto_hook = MockPrestoHook()
         with patch(

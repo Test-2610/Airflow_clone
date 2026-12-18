@@ -58,7 +58,7 @@ class TestGCSRemoteLogIOFromConfig:
             ("logging", "google_key_path"): "/tmp/gcs-logging-key.json",
         }
     )
-    def test_from_config(self):
+    def test_from_config(self) -> None:
         subject = GCSRemoteLogIO.from_config()
 
         assert subject.remote_base == "gs://bucket/remote/log/location"
@@ -74,18 +74,18 @@ class TestGCSRemoteLogIOFromConfig:
             ("logging", "remote_task_handler_kwargs"): '{"delete_local_copy": true, "max_bytes": 1024}',
         }
     )
-    def test_from_config_applies_io_kwargs_and_filters_file_handler_kwargs(self):
+    def test_from_config_applies_io_kwargs_and_filters_file_handler_kwargs(self) -> None:
         subject = GCSRemoteLogIO.from_config()
 
         assert subject.delete_local_copy is True
         assert not hasattr(subject, "max_bytes")
 
     @conf_vars({("logging", "remote_task_handler_kwargs"): '["not", "a", "dict"]'})
-    def test_from_config_rejects_non_dict_remote_task_handler_kwargs(self):
+    def test_from_config_rejects_non_dict_remote_task_handler_kwargs(self) -> None:
         with pytest.raises(ValueError, match="remote_task_handler_kwargs"):
             GCSRemoteLogIO.from_config()
 
-    def test_provider_registers_gs_scheme(self):
+    def test_provider_registers_gs_scheme(self) -> None:
         from airflow.providers_manager import ProvidersManager
 
         manager = ProvidersManager()
@@ -471,7 +471,7 @@ class TestGCSTaskHandler:
         "conn_id",
         [pytest.param("", id="no-conn"), pytest.param("my_gcs_conn", id="with-conn")],
     )
-    def test_client_conn_id_behavior(self, mock_get_cred, mock_client, mock_hook, conn_id):
+    def test_client_conn_id_behavior(self, mock_get_cred, mock_client, mock_hook, conn_id) -> None:
         """When remote log conn id configured, hook will be used"""
         mock_hook.return_value.get_credentials_and_project_id.return_value = (
             "test_cred",
@@ -543,7 +543,7 @@ class TestGCSTaskHandler:
     )
     @mock.patch("google.cloud.storage.Client")
     @mock.patch("google.cloud.storage.Blob")
-    def test_should_read_from_local_on_logs_read_error(self, mock_blob, mock_client, mock_creds):
+    def test_should_read_from_local_on_logs_read_error(self, mock_blob, mock_client, mock_creds) -> None:
         blob_name = "remote/log/location/1.log"
         patch_mock_client_for_list_blobs(mock_client, [blob_name])
         mock_blob.from_string.return_value.open.side_effect = Exception("Failed to connect")
@@ -589,7 +589,7 @@ class TestGCSTaskHandler:
     )
     @mock.patch("google.cloud.storage.Client")
     @mock.patch("google.cloud.storage.Blob")
-    def test_write_to_remote_on_close(self, mock_blob, mock_client, mock_creds):
+    def test_write_to_remote_on_close(self, mock_blob, mock_client, mock_creds) -> None:
         mock_blob.from_string.return_value.download_as_bytes.return_value = b"CONTENT"
 
         self.gcs_task_handler.set_context(self.ti)
@@ -626,7 +626,7 @@ class TestGCSTaskHandler:
     )
     @mock.patch("google.cloud.storage.Client")
     @mock.patch("google.cloud.storage.Blob")
-    def test_failed_write_to_remote_on_close(self, mock_blob, mock_client, mock_creds, caplog):
+    def test_failed_write_to_remote_on_close(self, mock_blob, mock_client, mock_creds, caplog) -> None:
         caplog.at_level(logging.ERROR, logger=self.gcs_task_handler.log.name)
         mock_blob.from_string.return_value.upload_from_string.side_effect = Exception("Failed to connect")
         mock_blob.from_string.return_value.download_as_bytes.return_value = b"Old log"
@@ -670,7 +670,7 @@ class TestGCSTaskHandler:
     )
     @mock.patch("google.cloud.storage.Client")
     @mock.patch("google.cloud.storage.Blob")
-    def test_write_to_remote_on_close_failed_read_old_logs(self, mock_blob, mock_client, mock_creds):
+    def test_write_to_remote_on_close_failed_read_old_logs(self, mock_blob, mock_client, mock_creds) -> None:
         mock_blob.from_string.return_value.download_as_bytes.side_effect = Exception("Fail to download")
 
         self.gcs_task_handler.set_context(self.ti)
@@ -732,7 +732,7 @@ class TestGCSTaskHandler:
         assert os.path.exists(handler.handler.baseFilename) == expected_existence_of_local_copy
 
     @pytest.fixture(autouse=True)
-    def test_filename_template_for_backward_compatibility(self, local_log_location):
+    def test_filename_template_for_backward_compatibility(self, local_log_location) -> None:
         # filename_template arg support for running the latest provider on airflow 2
         GCSTaskHandler(
             base_log_folder=local_log_location,
@@ -750,7 +750,7 @@ class TestGCSRemoteLogIOMisconfiguredConn:
     """
 
     @mock.patch("airflow.providers.google.cloud.log.gcs_task_handler.GCSHook")
-    def test_hook_warns_when_remote_log_conn_id_missing(self, mock_hook, caplog):
+    def test_hook_warns_when_remote_log_conn_id_missing(self, mock_hook, caplog) -> None:
         mock_hook.side_effect = AirflowNotFoundException("conn 'nonexistent' not found")
         remote_io = GCSRemoteLogIO(
             remote_base="gs://bucket/remote/log/location",
@@ -769,7 +769,7 @@ class TestGCSRemoteLogIOMisconfiguredConn:
         )
 
     @mock.patch("airflow.providers.google.cloud.log.gcs_task_handler.GCSHook")
-    def test_hook_silent_when_no_remote_log_conn_id_configured(self, mock_hook, caplog):
+    def test_hook_silent_when_no_remote_log_conn_id_configured(self, mock_hook, caplog) -> None:
         """No ``remote_log_conn_id`` set → silent fall-through to ADC; no warning."""
         remote_io = GCSRemoteLogIO(
             remote_base="gs://bucket/remote/log/location",
@@ -787,7 +787,7 @@ class TestGCSRemoteLogIOMisconfiguredConn:
         mock_hook.assert_not_called()
 
 
-def test_upload_skips_path_outside_base_log_folder(tmp_path, caplog):
+def test_upload_skips_path_outside_base_log_folder(tmp_path, caplog) -> None:
     """A traversing log path is refused before the file is read or its parent removed.
 
     ``base_log_folder.joinpath(path)`` is purely lexical, so a ``..``-bearing relative path

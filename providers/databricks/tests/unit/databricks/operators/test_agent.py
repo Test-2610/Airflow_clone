@@ -56,7 +56,7 @@ def operator():
 
 @pytest.mark.parametrize("field", ["polling_period_seconds", "timeout"])
 @pytest.mark.parametrize("value", [0, -1])
-def test_invalid_wait_options(field, value):
+def test_invalid_wait_options(field, value) -> None:
     with pytest.raises(ValueError, match="must be positive"):
         DatabricksAgentInvokeOperator(task_id="invoke", app_url=APP_URL, input={}, **{field: value})
 
@@ -70,7 +70,7 @@ def test_invalid_wait_options(field, value):
         ("dag_id", "other"),
     ],
 )
-def test_idempotency_identity(operator, field, value):
+def test_idempotency_identity(operator, field, value) -> None:
     operator.invocation_id = None
     ti = mock.Mock(spec=["dag_id", "task_id", "run_id", "map_index"])
     ti.dag_id, ti.task_id, ti.run_id, ti.map_index = "dag", "task", "run", -1
@@ -79,7 +79,7 @@ def test_idempotency_identity(operator, field, value):
     assert operator._get_invocation_id({"ti": ti}) != first
 
 
-def test_identity_is_stable_across_retries(operator):
+def test_identity_is_stable_across_retries(operator) -> None:
     operator.invocation_id = None
     ti = mock.Mock(spec=["dag_id", "task_id", "run_id", "map_index", "try_number"])
     ti.dag_id, ti.task_id, ti.run_id, ti.map_index, ti.try_number = "dag", "task", "run", -1, 1
@@ -97,7 +97,7 @@ def test_identity_is_stable_across_retries(operator):
         ("session_id", "new-session"),
     ],
 )
-def test_changed_request_gets_new_identity(operator, field, value):
+def test_changed_request_gets_new_identity(operator, field, value) -> None:
     operator.invocation_id = None
     ti = mock.Mock(spec=["dag_id", "task_id", "run_id", "map_index"])
     ti.dag_id, ti.task_id, ti.run_id, ti.map_index = "dag", "task", "run", -1
@@ -106,7 +106,7 @@ def test_changed_request_gets_new_identity(operator, field, value):
     assert operator._get_invocation_id({"ti": ti}) != original
 
 
-def test_identity_normalizes_trailing_slash(operator):
+def test_identity_normalizes_trailing_slash(operator) -> None:
     operator.invocation_id = None
     ti = mock.Mock(spec=["dag_id", "task_id", "run_id", "map_index"])
     ti.dag_id, ti.task_id, ti.run_id, ti.map_index = "dag", "task", "run", -1
@@ -115,7 +115,7 @@ def test_identity_normalizes_trailing_slash(operator):
     assert operator._get_invocation_id({"ti": ti}) == original
 
 
-def test_identity_ignores_mapping_key_order(operator):
+def test_identity_ignores_mapping_key_order(operator) -> None:
     operator.invocation_id = None
     ti = mock.Mock(spec=["dag_id", "task_id", "run_id", "map_index"])
     ti.dag_id, ti.task_id, ti.run_id, ti.map_index = "dag", "task", "run", -1
@@ -125,7 +125,7 @@ def test_identity_ignores_mapping_key_order(operator):
     assert operator._get_invocation_id({"ti": ti}) == original
 
 
-def test_template_fields():
+def test_template_fields() -> None:
     operator = DatabricksAgentInvokeOperator(
         task_id="invoke",
         app_url="https://{{ app }}.databricksapps.com",
@@ -150,7 +150,7 @@ def test_template_fields():
     assert operator.invocation_id == INVOCATION_ID
 
 
-def test_submit_without_waiting(operator):
+def test_submit_without_waiting(operator) -> None:
     operator.wait_for_termination = False
     operator.deferrable = True
     assert operator.execute({}) == operator.hook.create_invocation.return_value
@@ -160,7 +160,7 @@ def test_submit_without_waiting(operator):
     operator.hook.get_invocation.assert_not_called()
 
 
-def test_failed_submission_without_waiting(operator):
+def test_failed_submission_without_waiting(operator) -> None:
     operator.wait_for_termination = False
     operator.hook.create_invocation.return_value = {
         "id": INVOCATION_ID,
@@ -177,7 +177,7 @@ def test_failed_submission_without_waiting(operator):
 @mock.patch("airflow.providers.databricks.operators.agent.time.monotonic", autospec=True, return_value=0)
 @pytest.mark.parametrize("deferrable", [False, True])
 @pytest.mark.parametrize("status", ["completed", "interrupted"])
-def test_immediate_result(monotonic, operator, status, deferrable):
+def test_immediate_result(monotonic, operator, status, deferrable) -> None:
     operator.deferrable = deferrable
     result = {"status": "completed", "output": {"status": status, "output": []}}
     operator.hook.create_invocation.return_value = {
@@ -198,7 +198,7 @@ def test_immediate_result(monotonic, operator, status, deferrable):
     autospec=True,
     side_effect=[0, 0, 0, 3, 3],
 )
-def test_waits_for_result(monotonic, sleep, operator):
+def test_waits_for_result(monotonic, sleep, operator) -> None:
     result = {"status": "completed", "output": "answer"}
     operator.hook.get_invocation.side_effect = [{"status": "active"}, result]
     assert operator.execute({}) == result
@@ -209,13 +209,13 @@ def test_waits_for_result(monotonic, sleep, operator):
     sleep.assert_called_once_with(3)
 
 
-def test_polling_missing_status(operator):
+def test_polling_missing_status(operator) -> None:
     operator.hook.get_invocation.return_value = {}
     with pytest.raises(DatabricksAgentInvocationError, match="missing"):
         operator.execute({})
 
 
-def test_stored_failure_stops_task_retries(operator):
+def test_stored_failure_stops_task_retries(operator) -> None:
     operator.hook.get_invocation.return_value = {"id": INVOCATION_ID, "status": "failed"}
     with pytest.raises(AirflowFailException, match="new.*invocation_id") as exc:
         operator.execute({})
@@ -225,7 +225,7 @@ def test_stored_failure_stops_task_retries(operator):
     )
 
 
-def test_resumed_stored_failure_stops_task_retries(operator):
+def test_resumed_stored_failure_stops_task_retries(operator) -> None:
     operator.hook.get_invocation.return_value = {"id": INVOCATION_ID, "status": "failed"}
     with pytest.raises(AirflowFailException, match="new.*invocation_id") as exc:
         operator.execute_complete(
@@ -237,7 +237,7 @@ def test_resumed_stored_failure_stops_task_retries(operator):
 
 @mock.patch("airflow.providers.databricks.operators.agent.time.monotonic", autospec=True)
 @pytest.mark.parametrize("elapsed", [3600, 3601])
-def test_timeout_before_poll(monotonic, operator, elapsed):
+def test_timeout_before_poll(monotonic, operator, elapsed) -> None:
     monotonic.side_effect = [0, elapsed]
     operator.hook.get_invocation.return_value = {"status": "active"}
     with pytest.raises(DatabricksAgentInvocationTimeout, match=INVOCATION_ID):
@@ -247,7 +247,7 @@ def test_timeout_before_poll(monotonic, operator, elapsed):
 
 @mock.patch("airflow.providers.databricks.operators.agent.time.monotonic", autospec=True)
 @pytest.mark.parametrize("elapsed", [3600, 3601])
-def test_rejects_late_terminal_result(monotonic, operator, elapsed):
+def test_rejects_late_terminal_result(monotonic, operator, elapsed) -> None:
     monotonic.side_effect = [0, 0, elapsed]
     operator.hook.get_invocation.return_value = {"status": "completed", "output": "late"}
     with pytest.raises(DatabricksAgentInvocationTimeout, match=INVOCATION_ID):
@@ -263,7 +263,7 @@ def test_rejects_late_terminal_result(monotonic, operator, elapsed):
     autospec=True,
     side_effect=[0, 3599, 3599, 3600],
 )
-def test_timeout_after_sleep(monotonic, sleep, operator):
+def test_timeout_after_sleep(monotonic, sleep, operator) -> None:
     operator.hook.get_invocation.return_value = {"status": "active"}
     with pytest.raises(DatabricksAgentInvocationTimeout, match=INVOCATION_ID):
         operator.execute({})
@@ -274,7 +274,7 @@ def test_timeout_after_sleep(monotonic, sleep, operator):
 
 
 @pytest.mark.parametrize("status", ["queued", "active"])
-def test_defers(operator, status):
+def test_defers(operator, status) -> None:
     operator.hook.create_invocation.return_value["status"] = status
     operator.deferrable = True
     with pytest.raises(TaskDeferred) as exc:
@@ -292,7 +292,7 @@ def test_defers(operator, status):
 
 
 @pytest.mark.parametrize("status", ["completed", "interrupted"])
-def test_execute_complete(operator, status):
+def test_execute_complete(operator, status) -> None:
     result = {"status": "completed", "output": {"status": status, "output": []}}
     operator.hook.get_invocation.return_value = result
     assert (
@@ -314,7 +314,7 @@ def test_execute_complete(operator, status):
         {"status": "unknown", "invocation_id": INVOCATION_ID},
     ],
 )
-def test_invalid_trigger_event(operator, event):
+def test_invalid_trigger_event(operator, event) -> None:
     with pytest.raises(
         DatabricksAgentInvocationError, match=f"{INVOCATION_ID} trigger returned an invalid event"
     ):
@@ -332,7 +332,7 @@ def test_invalid_trigger_event(operator, event):
         ("private error text", "unexpected_error"),
     ],
 )
-def test_trigger_polling_error(operator, error_type, expected):
+def test_trigger_polling_error(operator, error_type, expected) -> None:
     with pytest.raises(DatabricksAgentInvocationError, match=rf"{INVOCATION_ID} failed \({expected}\)"):
         operator.execute_complete(
             {},
@@ -343,7 +343,7 @@ def test_trigger_polling_error(operator, error_type, expected):
 
 
 @pytest.mark.parametrize(("status", "message"), [("active", "terminal"), (None, "missing")])
-def test_trigger_terminal_failure(operator, status, message):
+def test_trigger_terminal_failure(operator, status, message) -> None:
     operator.hook.get_invocation.return_value = {"status": status}
     with pytest.raises(DatabricksAgentInvocationError, match=message) as exc:
         operator.execute_complete(
@@ -354,7 +354,7 @@ def test_trigger_terminal_failure(operator, status, message):
 
 
 @mock.patch("airflow.providers.databricks.operators.agent.DatabricksAgentHook", autospec=True)
-def test_hook_configuration(hook):
+def test_hook_configuration(hook) -> None:
     operator = DatabricksAgentInvokeOperator(
         task_id="invoke", app_url=APP_URL, input={}, databricks_conn_id="oauth"
     )

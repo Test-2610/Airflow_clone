@@ -102,13 +102,13 @@ class TestSlackHook:
             "compat_http_type",  # In case if users use Slack Webhook Connection ID from UI for Slack API
         ],
     )
-    def test_get_token_from_connection(self, conn_id):
+    def test_get_token_from_connection(self, conn_id) -> None:
         """Test retrieve token from Slack API Connection ID."""
         hook = SlackHook(slack_conn_id=SLACK_API_DEFAULT_CONN_ID)
         conn = hook.get_connection(hook.slack_conn_id)
         assert hook._get_conn_params(conn)["token"] == MOCK_SLACK_API_TOKEN
 
-    def test_resolve_token(self):
+    def test_resolve_token(self) -> None:
         """Test that we only use token from Slack API Connection ID."""
         with pytest.warns(UserWarning, match="Provide `token` as part of .* parameters is disallowed"):
             hook = SlackHook(slack_conn_id=SLACK_API_DEFAULT_CONN_ID, token="foo-bar")
@@ -116,7 +116,7 @@ class TestSlackHook:
         assert "token" not in hook.extra_client_args
         assert hook._get_conn_params(conn)["token"] == MOCK_SLACK_API_TOKEN
 
-    def test_empty_password(self):
+    def test_empty_password(self) -> None:
         """Test password field defined in the connection."""
         hook = SlackHook(slack_conn_id="empty_slack_connection")
         conn = hook.get_connection(hook.slack_conn_id)
@@ -242,7 +242,7 @@ class TestSlackHook:
             assert hook.get_conn() is client  # cached
             mock_webclient_cls.assert_called_once_with(**expected)
 
-    def test_call_with_failure(self, mocked_client):
+    def test_call_with_failure(self, mocked_client) -> None:
         mocked_client.api_call.side_effect = SlackApiError(message="foo", response="bar")
 
         slack_hook = SlackHook(slack_conn_id=SLACK_API_DEFAULT_CONN_ID)
@@ -252,7 +252,7 @@ class TestSlackHook:
         with pytest.raises(SlackApiError):
             slack_hook.call(test_method, data=test_api_params)
 
-    def test_api_call(self, mocked_client):
+    def test_api_call(self, mocked_client) -> None:
         mocked_client.api_call.return_value = {"ok": True}
 
         slack_hook = SlackHook(slack_conn_id=SLACK_API_DEFAULT_CONN_ID)
@@ -284,7 +284,7 @@ class TestSlackHook:
             b"some-binary-data",
         ],
     )
-    def test_hook_connection_success(self, mocked_client, response_data):
+    def test_hook_connection_success(self, mocked_client, response_data) -> None:
         """Test SlackHook success connection."""
         mocked_client.api_call.return_value = self.fake_slack_response(status_code=200, data=response_data)
         hook = SlackHook(slack_conn_id=SLACK_API_DEFAULT_CONN_ID)
@@ -300,7 +300,7 @@ class TestSlackHook:
             b"some-binary-data",
         ],
     )
-    def test_hook_connection_failed(self, mocked_client, response_data):
+    def test_hook_connection_failed(self, mocked_client, response_data) -> None:
         """Test SlackHook failure connection."""
         mocked_client.api_call.return_value = self.fake_slack_response(status_code=401, data=response_data)
         hook = SlackHook(slack_conn_id=SLACK_API_DEFAULT_CONN_ID)
@@ -320,7 +320,7 @@ class TestSlackHook:
             pytest.param("a://:abc@?timeout=123&base_url=base_url&proxy=proxy", id="no-prefix"),
         ],
     )
-    def test_backcompat_prefix_works(self, uri, monkeypatch):
+    def test_backcompat_prefix_works(self, uri, monkeypatch) -> None:
         monkeypatch.setenv("AIRFLOW_CONN_MY_CONN", uri)
         hook = SlackHook(slack_conn_id="my_conn")
         conn = hook.get_connection(hook.slack_conn_id)
@@ -330,7 +330,7 @@ class TestSlackHook:
         assert params["base_url"] == "base_url"
         assert params["proxy"] == "proxy"
 
-    def test_backcompat_prefix_both_causes_warning(self, monkeypatch):
+    def test_backcompat_prefix_both_causes_warning(self, monkeypatch) -> None:
         monkeypatch.setenv("AIRFLOW_CONN_MY_CONN", "a://:abc@?extra__slack__timeout=111&timeout=222")
         hook = SlackHook(slack_conn_id="my_conn")
         conn = hook.get_connection(hook.slack_conn_id)
@@ -338,7 +338,7 @@ class TestSlackHook:
             params = hook._get_conn_params(conn)
         assert params["timeout"] == 222
 
-    def test_empty_string_ignored_prefixed(self, monkeypatch):
+    def test_empty_string_ignored_prefixed(self, monkeypatch) -> None:
         monkeypatch.setenv(
             "AIRFLOW_CONN_MY_CONN",
             json.dumps(
@@ -351,7 +351,7 @@ class TestSlackHook:
         assert "proxy" not in params
         assert "base_url" not in params
 
-    def test_empty_string_ignored_non_prefixed(self, monkeypatch):
+    def test_empty_string_ignored_non_prefixed(self, monkeypatch) -> None:
         monkeypatch.setenv(
             "AIRFLOW_CONN_MY_CONN",
             json.dumps({"password": "hi", "extra": {"base_url": "", "proxy": ""}}),
@@ -362,11 +362,11 @@ class TestSlackHook:
         assert "proxy" not in params
         assert "base_url" not in params
 
-    def test_default_conn_name(self):
+    def test_default_conn_name(self) -> None:
         hook = SlackHook()
         assert hook.slack_conn_id == SlackHook.default_conn_name
 
-    def test_get_channel_id(self, mocked_client):
+    def test_get_channel_id(self, mocked_client) -> None:
         fake_responses = [
             self.fake_slack_response(
                 data={
@@ -404,7 +404,7 @@ class TestSlackHook:
         with pytest.raises(LookupError, match="Unable to find slack channel"):
             hook.get_channel_id("troubleshooting")
 
-    def test_call_conversations_list_retries_then_succeeds(self, monkeypatch):
+    def test_call_conversations_list_retries_then_succeeds(self, monkeypatch) -> None:
         ok_resp = self.fake_slack_response(data={"channels": []})
         monkeypatch.setattr(
             "airflow.providers.slack.hooks.slack.WebClient",
@@ -418,7 +418,7 @@ class TestSlackHook:
             assert res is ok_resp
             assert mocked_sleep.call_count == 2
 
-    def test_call_conversations_list_exceeds_max(self, monkeypatch):
+    def test_call_conversations_list_exceeds_max(self, monkeypatch) -> None:
         monkeypatch.setattr(
             "airflow.providers.slack.hooks.slack.WebClient",
             lambda **_: mock.MagicMock(conversations_list=mock.Mock(side_effect=[self.make_429()] * 5)),
@@ -426,7 +426,7 @@ class TestSlackHook:
         with pytest.raises(AirflowException, match="Max retries"):
             SlackHook(slack_conn_id=SLACK_API_DEFAULT_CONN_ID)._call_conversations_list()
 
-    def test_send_file_v2(self, mocked_client):
+    def test_send_file_v2(self, mocked_client) -> None:
         SlackHook(slack_conn_id=SLACK_API_DEFAULT_CONN_ID).send_file_v2(
             channel_id="C00000000", file_uploads={"file": "/foo/bar/file.txt", "filename": "foo.txt"}
         )
@@ -437,7 +437,7 @@ class TestSlackHook:
             thread_ts=None,
         )
 
-    def test_send_file_v2_with_thread_ts(self, mocked_client):
+    def test_send_file_v2_with_thread_ts(self, mocked_client) -> None:
         """Test that thread_ts is passed to files_upload_v2 when provided."""
         SlackHook(slack_conn_id=SLACK_API_DEFAULT_CONN_ID).send_file_v2(
             channel_id="C00000000",
@@ -451,7 +451,7 @@ class TestSlackHook:
             thread_ts="1234567890.123456",
         )
 
-    def test_send_file_v2_multiple_files(self, mocked_client):
+    def test_send_file_v2_multiple_files(self, mocked_client) -> None:
         SlackHook(slack_conn_id=SLACK_API_DEFAULT_CONN_ID).send_file_v2(
             file_uploads=[
                 {"file": "/foo/bar/file.txt"},
@@ -469,7 +469,7 @@ class TestSlackHook:
             thread_ts=None,
         )
 
-    def test_send_file_v2_channel_name(self, mocked_client, caplog):
+    def test_send_file_v2_channel_name(self, mocked_client, caplog) -> None:
         with mock.patch.object(SlackHook, "get_channel_id", return_value="C00") as mocked_get_channel_id:
             warning_message = "consider replacing '#random' with the corresponding Channel ID 'C00'"
             with pytest.warns(UserWarning, match=warning_message):
@@ -517,7 +517,7 @@ class TestSlackHook:
     @pytest.mark.parametrize("filename", [None, "foo.bar"])
     @pytest.mark.parametrize("channel", [None, "#random"])
     @pytest.mark.parametrize("snippet_type", [None, "text"])
-    def test_send_file_v1_to_v2_file(self, initial_comment, title, filename, channel, snippet_type):
+    def test_send_file_v1_to_v2_file(self, initial_comment, title, filename, channel, snippet_type) -> None:
         hook = SlackHook(slack_conn_id=SLACK_API_DEFAULT_CONN_ID)
         with mock.patch.object(SlackHook, "send_file_v2") as mocked_send_file_v2:
             hook.send_file_v1_to_v2(
@@ -548,7 +548,7 @@ class TestSlackHook:
             pytest.param("foo.bar", "test-content", id="both-specified"),
         ],
     )
-    def test_send_file_v1_to_v2_wrong_parameters(self, file, content):
+    def test_send_file_v1_to_v2_wrong_parameters(self, file, content) -> None:
         hook = SlackHook(slack_conn_id=SLACK_API_DEFAULT_CONN_ID)
         error_message = "Either `file` or `content` must be provided, not both"
         with pytest.raises(ValueError, match=error_message):
@@ -561,13 +561,13 @@ class TestSlackHook:
             pytest.param(["#random", "#development", "#airflow-upgrades"], 3, id="list"),
         ],
     )
-    def test_send_file_v1_to_v2_multiple_channels(self, channels, expected_calls):
+    def test_send_file_v1_to_v2_multiple_channels(self, channels, expected_calls) -> None:
         hook = SlackHook(slack_conn_id=SLACK_API_DEFAULT_CONN_ID)
         with mock.patch.object(SlackHook, "send_file_v2") as mocked_send_file_v2:
             hook.send_file_v1_to_v2(channels=channels, content="Fake")
             assert mocked_send_file_v2.call_count == expected_calls
 
-    def test_send_file_v1_to_v2_thread_ts_with_multiple_channels_raises(self):
+    def test_send_file_v1_to_v2_thread_ts_with_multiple_channels_raises(self) -> None:
         """thread_ts with multiple channels is invalid; a thread belongs to one channel."""
         hook = SlackHook(slack_conn_id=SLACK_API_DEFAULT_CONN_ID)
         with pytest.raises(ValueError, match="thread_ts.*single channel"):
@@ -593,7 +593,7 @@ class TestSlackHookAsync:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.slack.hooks.slack.AsyncWebClient")
-    async def test_get_async_client(self, mock_client, mock_get_conn):
+    async def test_get_async_client(self, mock_client, mock_get_conn) -> None:
         """Test get_async_client creates AsyncWebClient with correct params."""
         hook = SlackHook(slack_conn_id=SLACK_API_DEFAULT_CONN_ID)
         await hook.get_async_client()
@@ -602,7 +602,7 @@ class TestSlackHookAsync:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.slack.hooks.slack.AsyncWebClient.api_call", new_callable=mock.AsyncMock)
-    async def test_async_call(self, mock_api_call, mock_get_conn):
+    async def test_async_call(self, mock_api_call, mock_get_conn) -> None:
         """Test async_call is called correctly."""
         hook = SlackHook(slack_conn_id=SLACK_API_DEFAULT_CONN_ID)
         test_api_json = {"channel": "test_channel"}

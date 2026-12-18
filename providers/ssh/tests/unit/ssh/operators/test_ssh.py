@@ -87,7 +87,7 @@ class TestSSHOperator:
         ("cmd_timeout", "cmd_timeout_expected"),
         [(45, 45), ("Not Set", 10), (None, None)],
     )
-    def test_hook_created_correctly(self, cmd_timeout, cmd_timeout_expected):
+    def test_hook_created_correctly(self, cmd_timeout, cmd_timeout_expected) -> None:
         conn_timeout = 20
         if cmd_timeout == "Not Set":
             task = SSHOperator(
@@ -112,7 +112,7 @@ class TestSSHOperator:
         ("enable_xcom_pickling", "output", "expected"),
         [(False, b"airflow", "YWlyZmxvdw=="), (True, b"airflow", b"airflow"), (True, b"", b"")],
     )
-    def test_return_value(self, enable_xcom_pickling, output, expected):
+    def test_return_value(self, enable_xcom_pickling, output, expected) -> None:
         task = SSHOperator(
             task_id="test",
             ssh_hook=self.hook,
@@ -130,7 +130,7 @@ class TestSSHOperator:
     @mock.patch("os.environ", {"AIRFLOW_CONN_" + TEST_CONN_ID.upper(): "ssh://test_id@localhost"})
     @mock.patch.object(SSHOperator, "run_ssh_client_command")
     @mock.patch.object(SSHHook, "get_conn")
-    def test_arg_checking(self, get_conn, run_ssh_client_command):
+    def test_arg_checking(self, get_conn, run_ssh_client_command) -> None:
         run_ssh_client_command.return_value = b""
 
         # Exception should be raised if neither ssh_hook nor ssh_conn_id is provided.
@@ -186,7 +186,7 @@ class TestSSHOperator:
                 command=None,
             ).execute(None)
 
-    def test_init_does_not_mutate_injected_ssh_hook_remote_host(self):
+    def test_init_does_not_mutate_injected_ssh_hook_remote_host(self) -> None:
         """
         __init__ must not push remote_host onto an injected ssh_hook: at construction time
         remote_host is the raw, un-rendered Jinja expression (e.g. "{{ dag_run.conf['host'] }}"),
@@ -201,7 +201,7 @@ class TestSSHOperator:
         )
         assert self.hook.remote_host == original_remote_host
 
-    def test_execute_applies_remote_host_to_injected_ssh_hook(self):
+    def test_execute_applies_remote_host_to_injected_ssh_hook(self) -> None:
         """
         execute() must push remote_host onto the injected ssh_hook using its final
         (post-templating) value, before the hook is used to connect.
@@ -227,7 +227,7 @@ class TestSSHOperator:
             (COMMAND_WITH_SUDO, True, True),
         ],
     )
-    def test_get_pyt_set_correctly(self, command, get_pty_in, get_pty_out):
+    def test_get_pyt_set_correctly(self, command, get_pty_in, get_pty_out) -> None:
         task = SSHOperator(
             task_id="test",
             ssh_hook=self.hook,
@@ -237,7 +237,7 @@ class TestSSHOperator:
         task.execute(None)
         assert task.get_pty == get_pty_out
 
-    def test_ssh_client_managed_correctly(self):
+    def test_ssh_client_managed_correctly(self) -> None:
         # Ensure connection gets closed once (via context_manager) using on_kill
         task = SSHOperator(
             task_id="test",
@@ -271,7 +271,7 @@ class TestSSHOperator:
             ({"skip_on_exit_code": (100,)}, 101, AirflowException),
         ],
     )
-    def test_skip(self, extra_kwargs, actual_exit_code, expected_exc):
+    def test_skip(self, extra_kwargs, actual_exit_code, expected_exc) -> None:
         command = "not_a_real_command"
         self.exec_ssh_client_command.return_value = (actual_exit_code, b"", b"")
 
@@ -288,7 +288,7 @@ class TestSSHOperator:
             with pytest.raises(expected_exc):
                 operator.execute({})
 
-    def test_command_errored(self):
+    def test_command_errored(self) -> None:
         # Test that run_ssh_client_command works on invalid commands
         command = "not_a_real_command"
         task = SSHOperator(
@@ -300,7 +300,7 @@ class TestSSHOperator:
         with pytest.raises(AirflowException, match="SSH operator error: exit status = 1"):
             task.execute(None)
 
-    def test_push_ssh_exit_to_xcom(self, request, dag_maker):
+    def test_push_ssh_exit_to_xcom(self, request, dag_maker) -> None:
         # Test pulls the value previously pushed to xcom and checks if it's the same
         command = "not_a_real_command"
         ssh_exit_code = random.randrange(1, 100)
@@ -319,7 +319,7 @@ class TestSSHOperator:
             dag_maker.run_ti("push_xcom", dr)
         assert ti.xcom_pull(task_ids=task.task_id, key="ssh_exit") == ssh_exit_code
 
-    def test_timeout_triggers_on_kill(self, request, dag_maker):
+    def test_timeout_triggers_on_kill(self, request, dag_maker) -> None:
         def command_sleep_forever(*args, **kwargs):
             time.sleep(100)  # This will be interrupted by the timeout
 
@@ -343,7 +343,7 @@ class TestSSHOperator:
 
             mock_on_kill.assert_called_once()
 
-    def test_remote_host_passed_at_hook_init(self):
+    def test_remote_host_passed_at_hook_init(self) -> None:
         remote_host = "test_host.internal"
         task = SSHOperator(
             task_id="test_remote_host_passed",

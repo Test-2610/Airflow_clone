@@ -69,7 +69,7 @@ def client_user_stats_reader(fab_app, user_user_stats_reader):
 
 @pytest.mark.db_test
 class TestUserStats:
-    def test_user_stats(self, client_user_stats_reader, recwarn):
+    def test_user_stats(self, client_user_stats_reader, recwarn) -> None:
         resp = client_user_stats_reader.get("/userstatschartview/chart", follow_redirects=True)
         _assert_dataset_deprecation_warning(recwarn)
         assert resp.status_code == 200

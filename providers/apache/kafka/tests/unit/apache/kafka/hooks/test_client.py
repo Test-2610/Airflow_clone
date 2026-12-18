@@ -53,7 +53,7 @@ class TestKafkaAdminClientHook:
         self.hook = KafkaAdminClientHook(kafka_config_id="kafka_d")
 
     @patch("airflow.providers.apache.kafka.hooks.base.AdminClient")
-    def test_get_conn(self, mock_client):
+    def test_get_conn(self, mock_client) -> None:
         mock_client_spec = MagicMock(spec=AdminClient)
         mock_client.return_value = mock_client_spec
         assert isinstance(self.hook.get_conn, AdminClient)
@@ -61,7 +61,7 @@ class TestKafkaAdminClientHook:
     @patch(
         "airflow.providers.apache.kafka.hooks.base.AdminClient",
     )
-    def test_create_topic(self, admin_client):
+    def test_create_topic(self, admin_client) -> None:
         mock_f = MagicMock()
         admin_client.return_value.create_topics.return_value = {"topic_name": mock_f}
         self.hook.create_topic(topics=[("topic_name", 0, 1)])
@@ -71,7 +71,7 @@ class TestKafkaAdminClientHook:
     @patch(
         "airflow.providers.apache.kafka.hooks.base.AdminClient",
     )
-    def test_create_topic_error(self, admin_client):
+    def test_create_topic_error(self, admin_client) -> None:
         mock_f = MagicMock()
         kafka_exception = KafkaException()
         mock_arg = MagicMock()
@@ -85,7 +85,7 @@ class TestKafkaAdminClientHook:
     @patch(
         "airflow.providers.apache.kafka.hooks.base.AdminClient",
     )
-    def test_create_topic_already_exists_no_exception_but_warning(self, admin_client):
+    def test_create_topic_already_exists_no_exception_but_warning(self, admin_client) -> None:
         mock_f = MagicMock()
         kafka_exception = KafkaException()
         mock_arg = MagicMock()
@@ -101,7 +101,7 @@ class TestKafkaAdminClientHook:
     @patch(
         "airflow.providers.apache.kafka.hooks.base.AdminClient",
     )
-    def test_delete_topic(self, admin_client):
+    def test_delete_topic(self, admin_client) -> None:
         mock_f = MagicMock()
         admin_client.return_value.delete_topics.return_value = {"topic_name": mock_f}
         self.hook.delete_topic(topics=["topic_name"])

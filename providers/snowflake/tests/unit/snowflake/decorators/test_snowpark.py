@@ -134,7 +134,7 @@ class TestSnowparkDecorator:
         assert mock_snowflake_hook.return_value.get_snowpark_session.call_count == 3
 
     @mock.patch("airflow.providers.snowflake.operators.snowpark.SnowflakeHook")
-    def test_snowpark_decorator_no_return(self, mock_snowflake_hook, dag_maker):
+    def test_snowpark_decorator_no_return(self, mock_snowflake_hook, dag_maker) -> None:
         @task.snowpark(
             task_id=TASK_ID,
             snowflake_conn_id=CONN_ID,

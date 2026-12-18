@@ -41,7 +41,7 @@ class TestChimeNotifier:
         )
 
     @mock.patch.object(ChimeWebhookHook, "send_message")
-    def test_chime_notifier(self, mock_chime_hook, create_dag_without_db):
+    def test_chime_notifier(self, mock_chime_hook, create_dag_without_db) -> None:
         notifier = send_chime_notification(
             chime_conn_id="default-chime-webhook", message="Chime Test Message"
         )
@@ -49,7 +49,7 @@ class TestChimeNotifier:
         mock_chime_hook.assert_called_once_with(message="Chime Test Message")
 
     @mock.patch.object(ChimeWebhookHook, "send_message")
-    def test_chime_notifier_with_notifier_class(self, mock_chime_hook, create_dag_without_db):
+    def test_chime_notifier_with_notifier_class(self, mock_chime_hook, create_dag_without_db) -> None:
         notifier = ChimeNotifier(
             chime_conn_id="default-chime-webhook", message="Test Chime Message for Class"
         )
@@ -57,7 +57,7 @@ class TestChimeNotifier:
         mock_chime_hook.assert_called_once_with(message="Test Chime Message for Class")
 
     @mock.patch.object(ChimeWebhookHook, "send_message")
-    def test_chime_notifier_templated(self, mock_chime_hook, create_dag_without_db):
+    def test_chime_notifier_templated(self, mock_chime_hook, create_dag_without_db) -> None:
         notifier = send_chime_notification(
             chime_conn_id="default-chime-webhook", message="Test Chime Message. Dag is {{ dag.dag_id }}."
         )

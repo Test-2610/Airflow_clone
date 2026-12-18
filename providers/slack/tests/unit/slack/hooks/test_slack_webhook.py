@@ -225,7 +225,7 @@ class TestSlackWebhookHook:
             "conn_parts",
         ],
     )
-    def test_construct_webhook_url(self, conn_id):
+    def test_construct_webhook_url(self, conn_id) -> None:
         """Test valid connections."""
         hook = SlackWebhookHook(slack_webhook_conn_id=conn_id)
         conn_params = hook._get_conn_params()
@@ -234,7 +234,7 @@ class TestSlackWebhookHook:
         assert "url" in conn_params
         assert conn_params["url"] == TEST_WEBHOOK_URL
 
-    def test_ignore_webhook_token(self):
+    def test_ignore_webhook_token(self) -> None:
         """Test that we only use token from Slack API Connection ID."""
         with pytest.warns(
             UserWarning, match="Provide `webhook_token` as part of .* parameters is disallowed"
@@ -244,7 +244,7 @@ class TestSlackWebhookHook:
         assert hook._get_conn_params()["url"] == TEST_WEBHOOK_URL
 
     @pytest.mark.parametrize("conn_id", ["conn_token_in_host_1", "conn_token_in_host_2"])
-    def test_wrong_connections(self, conn_id):
+    def test_wrong_connections(self, conn_id) -> None:
         """Test previously valid connections, but now support of it is dropped."""
         hook = SlackWebhookHook(slack_webhook_conn_id=conn_id)
         with pytest.raises(AirflowNotFoundException, match="does not contain password"):
@@ -253,7 +253,7 @@ class TestSlackWebhookHook:
     @pytest.mark.parametrize(
         "conn_id", ["conn_custom_endpoint_1", "conn_custom_endpoint_2", "conn_custom_endpoint_3"]
     )
-    def test_construct_webhook_url_with_non_default_host(self, conn_id):
+    def test_construct_webhook_url_with_non_default_host(self, conn_id) -> None:
         """Test valid connections with endpoint != https://hooks.slack.com/hooks."""
         hook = SlackWebhookHook(slack_webhook_conn_id=conn_id)
         conn_params = hook._get_conn_params()
@@ -268,7 +268,7 @@ class TestSlackWebhookHook:
             "conn_password_empty_2",
         ],
     )
-    def test_no_password_in_connection_field(self, conn_id):
+    def test_no_password_in_connection_field(self, conn_id) -> None:
         """Test connection which missing password field in connection."""
         hook = SlackWebhookHook(slack_webhook_conn_id=conn_id)
         error_message = r"Connection ID .* does not contain password \(Slack Webhook Token\)"
@@ -394,7 +394,7 @@ class TestSlackWebhookHook:
         ],
     )
     @mock.patch("airflow.providers.slack.hooks.slack_webhook.WebhookClient")
-    def test_hook_send_dict(self, mock_webhook_client_cls, send_body, headers):
+    def test_hook_send_dict(self, mock_webhook_client_cls, send_body, headers) -> None:
         """Test `SlackWebhookHook.send_dict` method."""
         mock_webhook_client = mock_webhook_client_cls.return_value
         mock_webhook_client_send_dict = mock_webhook_client.send_dict
@@ -412,7 +412,7 @@ class TestSlackWebhookHook:
 
     @pytest.mark.parametrize("send_body", [("text", "Test Text"), 42, "null", "42"])
     @mock.patch("airflow.providers.slack.hooks.slack_webhook.WebhookClient")
-    def test_hook_send_dict_invalid_type(self, mock_webhook_client_cls, send_body):
+    def test_hook_send_dict_invalid_type(self, mock_webhook_client_cls, send_body) -> None:
         """Test invalid body type for `SlackWebhookHook.send_dict` method."""
         mock_webhook_client = mock_webhook_client_cls.return_value
         mock_webhook_client_send_dict = mock_webhook_client.send_dict
@@ -425,7 +425,7 @@ class TestSlackWebhookHook:
 
     @pytest.mark.parametrize("json_string", ["{'text': 'Single quotes'}", '{"text": "Missing }"'])
     @mock.patch("airflow.providers.slack.hooks.slack_webhook.WebhookClient")
-    def test_hook_send_dict_invalid_json_string(self, mock_webhook_client_cls, json_string):
+    def test_hook_send_dict_invalid_json_string(self, mock_webhook_client_cls, json_string) -> None:
         """Test invalid JSON-string passed to `SlackWebhookHook.send_dict` method."""
         mock_webhook_client = mock_webhook_client_cls.return_value
         mock_webhook_client_send_dict = mock_webhook_client.send_dict
@@ -447,7 +447,7 @@ class TestSlackWebhookHook:
         ],
     )
     @mock.patch("airflow.providers.slack.hooks.slack_webhook.WebhookClient")
-    def test_hook_send_dict_legacy_slack_integration(self, mock_webhook_client_cls, legacy_attr):
+    def test_hook_send_dict_legacy_slack_integration(self, mock_webhook_client_cls, legacy_attr) -> None:
         """Test `SlackWebhookHook.send_dict` warn users about Legacy Slack Integrations."""
         mock_webhook_client = mock_webhook_client_cls.return_value
         mock_webhook_client_send_dict = mock_webhook_client.send_dict
@@ -477,7 +477,7 @@ class TestSlackWebhookHook:
         ],
     )
     @mock.patch("airflow.providers.slack.hooks.slack_webhook.SlackWebhookHook.send_dict")
-    def test_hook_send(self, mock_hook_send_dict, send_params, headers):
+    def test_hook_send(self, mock_hook_send_dict, send_params, headers) -> None:
         """Test `SlackWebhookHook.send` method."""
         hook = SlackWebhookHook(slack_webhook_conn_id=TEST_CONN_ID)
         hook.send(**send_params, headers=headers)
@@ -487,7 +487,7 @@ class TestSlackWebhookHook:
     @pytest.mark.parametrize("unfurl_links", [None, False, True])
     @pytest.mark.parametrize("unfurl_media", [None, False, True])
     @mock.patch("airflow.providers.slack.hooks.slack_webhook.SlackWebhookHook.send")
-    def test_hook_send_text(self, mock_hook_send, headers, unfurl_links, unfurl_media):
+    def test_hook_send_text(self, mock_hook_send, headers, unfurl_links, unfurl_media) -> None:
         """Test `SlackWebhookHook.send_text` method."""
         hook = SlackWebhookHook(slack_webhook_conn_id=TEST_CONN_ID)
         hook.send_text("Test Text", headers=headers, unfurl_links=unfurl_links, unfurl_media=unfurl_media)
@@ -505,7 +505,7 @@ class TestSlackWebhookHook:
             pytest.param("a://:abc@?timeout=123&proxy=proxy", id="no-prefix"),
         ],
     )
-    def test_backcompat_prefix_works(self, uri):
+    def test_backcompat_prefix_works(self, uri) -> None:
         with patch.dict(in_dict=os.environ, AIRFLOW_CONN_MY_CONN=uri):
             hook = SlackWebhookHook(slack_webhook_conn_id="my_conn")
             params = hook._get_conn_params()
@@ -513,7 +513,7 @@ class TestSlackWebhookHook:
             assert params["timeout"] == 123
             assert params["proxy"] == "proxy"
 
-    def test_backcompat_prefix_both_causes_warning(self):
+    def test_backcompat_prefix_both_causes_warning(self) -> None:
         with patch.dict(
             in_dict=os.environ,
             AIRFLOW_CONN_MY_CONN="a://:abc@?extra__slackwebhook__timeout=111&timeout=222",
@@ -523,7 +523,7 @@ class TestSlackWebhookHook:
                 params = hook._get_conn_params()
             assert params["timeout"] == 222
 
-    def test_empty_string_ignored_prefixed(self):
+    def test_empty_string_ignored_prefixed(self) -> None:
         with patch.dict(
             in_dict=os.environ,
             AIRFLOW_CONN_MY_CONN=json.dumps(
@@ -537,7 +537,7 @@ class TestSlackWebhookHook:
             params = hook._get_conn_params()
             assert "proxy" not in params
 
-    def test_empty_string_ignored_non_prefixed(self):
+    def test_empty_string_ignored_non_prefixed(self) -> None:
         with patch.dict(
             in_dict=os.environ,
             AIRFLOW_CONN_MY_CONN=json.dumps({"password": "hi", "extra": {"proxy": ""}}),
@@ -550,7 +550,7 @@ class TestSlackWebhookHook:
 class TestSlackWebhookHookAsync:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.slack.hooks.slack_webhook.SlackWebhookHook._async_get_conn_params")
-    async def test_async_client(self, mock_async_get_conn_params):
+    async def test_async_client(self, mock_async_get_conn_params) -> None:
         """Test async_client property creates AsyncWebhookClient with correct params."""
         mock_async_get_conn_params.return_value = {"url": TEST_WEBHOOK_URL}
 
@@ -625,7 +625,7 @@ class TestSlackWebhookHookAsync:
         ],
     )
     @mock.patch("airflow.providers.slack.hooks.slack_webhook.SlackWebhookHook.async_send_dict")
-    async def test_async_send(self, mock_async_send_dict, send_params, headers):
+    async def test_async_send(self, mock_async_send_dict, send_params, headers) -> None:
         """Test at async_send method."""
         mock_async_send_dict.return_value = MOCK_WEBHOOK_RESPONSE
 

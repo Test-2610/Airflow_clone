@@ -72,7 +72,7 @@ def loop_ti(create_runtime_ti):
     return make
 
 
-def test_first_iteration_previous_does_not_read_xcom(loop_ti, mock_supervisor_comms):
+def test_first_iteration_previous_does_not_read_xcom(loop_ti, mock_supervisor_comms) -> None:
     ti = loop_ti(map_index=7)
     loop = ti.get_template_context()["loop"]
 
@@ -115,7 +115,7 @@ def test_body_callable_receives_loop_context_after_unmapping(create_runtime_ti, 
     assert operator.execute(ti.get_template_context()) == (5, 2, 0 if mapped else -1)
 
 
-def test_task_instance_exposes_the_loop_iteration_and_its_trajectory(loop_ti):
+def test_task_instance_exposes_the_loop_iteration_and_its_trajectory(loop_ti) -> None:
     ti = loop_ti(index=2)
     ti._ti_context_from_server.loop = ti._ti_context_from_server.loop.model_copy(
         update={"trajectory": 2, "forked_from_region_id": FORKED_REGION_ID, "resumes_from_index": 2}
@@ -129,7 +129,7 @@ def test_task_instance_exposes_the_loop_iteration_and_its_trajectory(loop_ti):
     assert (loop.forked_from_region_id, loop.resumes_from_index) == (FORKED_REGION_ID, 2)
 
 
-def test_task_instance_outside_a_loop_has_no_loop(create_runtime_ti):
+def test_task_instance_outside_a_loop_has_no_loop(create_runtime_ti) -> None:
     ti = create_runtime_ti(task=BaseOperator(task_id="plain"))
 
     assert ti.loop is None
@@ -137,7 +137,7 @@ def test_task_instance_outside_a_loop_has_no_loop(create_runtime_ti):
 
 
 @pytest.mark.parametrize("expanded_ti_count", [None, 4])
-def test_task_instance_exposes_the_size_of_its_expansion(create_runtime_ti, expanded_ti_count):
+def test_task_instance_exposes_the_size_of_its_expansion(create_runtime_ti, expanded_ti_count) -> None:
     ti = create_runtime_ti(task=BaseOperator(task_id="mapped"))
     ti._ti_context_from_server.expanded_ti_count = expanded_ti_count
 
@@ -153,7 +153,7 @@ def test_task_instance_exposes_the_size_of_its_expansion(create_runtime_ti, expa
     ],
     ids=["continue", "until_met", "cap_reached"],
 )
-def test_gate_exposes_its_decision(loop_ti, mock_supervisor_comms, index, until, expected):
+def test_gate_exposes_its_decision(loop_ti, mock_supervisor_comms, index, until, expected) -> None:
     ti = loop_ti(index=index, until=until)
 
     task_runner.run(ti, context=ti.get_template_context(), log=ti.task.log)
@@ -162,7 +162,7 @@ def test_gate_exposes_its_decision(loop_ti, mock_supervisor_comms, index, until,
 
 
 @pytest.mark.parametrize("value", [0, False, [], ""])
-def test_previous_and_current_result_preserve_falsey_values(loop_ti, mock_supervisor_comms, value):
+def test_previous_and_current_result_preserve_falsey_values(loop_ti, mock_supervisor_comms, value) -> None:
     ti = loop_ti(index=2)
     mock_supervisor_comms.send.return_value = XComResult(key="return_value", value=value)
     loop = ti.get_template_context()["loop"]
@@ -219,7 +219,7 @@ def test_previous_and_current_result_preserve_falsey_values(loop_ti, mock_superv
     ],
 )
 @pytest.mark.enable_redact
-def test_gate_sends_its_decision_with_success(loop_ti, mock_supervisor_comms, index, until, expected):
+def test_gate_sends_its_decision_with_success(loop_ti, mock_supervisor_comms, index, until, expected) -> None:
     _secrets_masker().add_mask("hunter2", None)
     ti = loop_ti(index=index, until=until)
 
@@ -279,7 +279,7 @@ def _raise_value_error():
         "unpaired_surrogate_reason",
     ],
 )
-def test_gate_fails_without_a_decision(loop_ti, mock_supervisor_comms, until, error, message):
+def test_gate_fails_without_a_decision(loop_ti, mock_supervisor_comms, until, error, message) -> None:
     ti = loop_ti(index=1, until=until)
 
     state, sent, raised = task_runner.run(ti, context=ti.get_template_context(), log=ti.task.log)
@@ -291,7 +291,7 @@ def test_gate_fails_without_a_decision(loop_ti, mock_supervisor_comms, until, er
     assert sent.loop_decision is None
 
 
-def test_unmet_condition_before_the_cap_continues_instead_of_failing(loop_ti, mock_supervisor_comms):
+def test_unmet_condition_before_the_cap_continues_instead_of_failing(loop_ti, mock_supervisor_comms) -> None:
     """The pass before the cap has an iteration left, so a false condition just continues."""
     ti = loop_ti(index=2, until=lambda: False)
 

@@ -47,7 +47,7 @@ LAMBDA_FUNC_NO_EXECUTION = "Lambda function did not execute"
 
 
 class TestLambdaCreateFunctionOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         op = LambdaCreateFunctionOperator(
             task_id="task_test",
             function_name=FUNCTION_NAME,
@@ -72,7 +72,7 @@ class TestLambdaCreateFunctionOperator:
 
     @mock.patch.object(LambdaHook, "create_lambda")
     @mock.patch.object(LambdaHook, "conn")
-    def test_create_lambda_without_wait_for_completion(self, mock_hook_conn, mock_hook_create_lambda):
+    def test_create_lambda_without_wait_for_completion(self, mock_hook_conn, mock_hook_create_lambda) -> None:
         operator = LambdaCreateFunctionOperator(
             task_id="task_test",
             function_name=FUNCTION_NAME,
@@ -117,7 +117,7 @@ class TestLambdaCreateFunctionOperator:
 
     @pytest.mark.parametrize("wait_for_completion", [True, False])
     @mock.patch.object(LambdaHook, "create_lambda")
-    def test_create_lambda_deferrable(self, _, wait_for_completion):
+    def test_create_lambda_deferrable(self, _, wait_for_completion) -> None:
         operator = LambdaCreateFunctionOperator(
             task_id="task_test",
             function_name=FUNCTION_NAME,
@@ -169,7 +169,7 @@ class TestLambdaCreateFunctionOperator:
         assert operator.config.get("snap_start") == config.get("snap_start")
         assert operator.config.get("ephemeral_storage") == config.get("ephemeral_storage")
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = LambdaCreateFunctionOperator(
             task_id="task_test",
             function_name=FUNCTION_NAME,
@@ -183,7 +183,7 @@ class TestLambdaCreateFunctionOperator:
 
 class TestLambdaInvokeFunctionOperator:
     @pytest.mark.parametrize("payload", PAYLOADS)
-    def test_init(self, payload):
+    def test_init(self, payload) -> None:
         lambda_operator = LambdaInvokeFunctionOperator(
             task_id="test",
             function_name="test",
@@ -275,7 +275,7 @@ class TestLambdaInvokeFunctionOperator:
             assert "The last 4 KB of the Lambda execution log" not in caplog.text
 
     @patch.object(LambdaInvokeFunctionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_invoke_lambda_bad_http_code(self, hook_mock):
+    def test_invoke_lambda_bad_http_code(self, hook_mock) -> None:
         operator = LambdaInvokeFunctionOperator(
             task_id="task_test",
             function_name="a",
@@ -286,7 +286,7 @@ class TestLambdaInvokeFunctionOperator:
             operator.execute(None)
 
     @patch.object(LambdaInvokeFunctionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_invoke_lambda_function_error(self, hook_mock):
+    def test_invoke_lambda_function_error(self, hook_mock) -> None:
         operator = LambdaInvokeFunctionOperator(
             task_id="task_test",
             function_name="a",
@@ -301,7 +301,7 @@ class TestLambdaInvokeFunctionOperator:
         with pytest.raises(ValueError, match=LAMBDA_FUNC_NO_EXECUTION):
             operator.execute(None)
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = LambdaInvokeFunctionOperator(
             task_id="task_test",
             function_name="a",

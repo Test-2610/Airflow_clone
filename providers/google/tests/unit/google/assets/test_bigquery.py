@@ -46,13 +46,13 @@ def test_sanitize_uri_fail(value: str) -> None:
         sanitize_uri(uri_i)
 
 
-def test_create_asset():
+def test_create_asset() -> None:
     assert create_asset(project_id="project", dataset_id="dataset", table_id="table") == Asset(
         uri="bigquery://project/dataset/table"
     )
 
 
-def test_convert_asset_to_openlineage():
+def test_convert_asset_to_openlineage() -> None:
     uri = "bigquery://project/dataset/table"
     ol_dataset = convert_asset_to_openlineage(asset=Asset(uri=uri), lineage_context=None)
     assert ol_dataset.namespace == "bigquery"

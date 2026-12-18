@@ -29,9 +29,9 @@ class TestDataFusionPipelineType:
             ("stream", DataFusionPipelineType.STREAM),
         ],
     )
-    def test_from_str(self, str_value, expected_item):
+    def test_from_str(self, str_value, expected_item) -> None:
         assert DataFusionPipelineType.from_str(str_value) == expected_item
 
-    def test_from_str_error(self):
+    def test_from_str_error(self) -> None:
         with pytest.raises(ValueError, match="Invalid value 'non-existing value'."):
             DataFusionPipelineType.from_str("non-existing value")

@@ -225,7 +225,7 @@ class TestOtelIntegration:
             pytest.param(False, False, id="dont_export_legacy_names"),
         ],
     )
-    def test_export_legacy_metric_names(self, legacy_names_on_bool, legacy_names_exported, capfd):
+    def test_export_legacy_metric_names(self, legacy_names_on_bool, legacy_names_exported, capfd) -> None:
         assert isinstance(legacy_names_on_bool, bool)
         os.environ["AIRFLOW__METRICS__LEGACY_NAMES_ON"] = str(legacy_names_on_bool)
         out, dag = self.dag_execution_for_testing_metrics(capfd)
@@ -254,7 +254,7 @@ class TestOtelIntegration:
                 assert set(legacy_metric_names).issubset(metrics_dict.keys())
 
     @pytest.mark.execution_timeout(160)
-    def test_export_metrics_during_process_shutdown(self, capfd):
+    def test_export_metrics_during_process_shutdown(self, capfd) -> None:
         out, dag = self.dag_execution_for_testing_metrics(capfd)
 
         if self.use_otel != "true":

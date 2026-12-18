@@ -28,24 +28,24 @@ class _Marker(FunctionToolset):
 
 
 class TestIterToolsets:
-    def test_a_plain_toolset_yields_itself(self):
+    def test_a_plain_toolset_yields_itself(self) -> None:
         ts = FunctionToolset()
         assert list(iter_toolsets(ts)) == [ts]
 
-    def test_wrappers_are_unwrapped_outermost_first(self):
+    def test_wrappers_are_unwrapped_outermost_first(self) -> None:
         inner = FunctionToolset()
         prefixed = inner.prefixed("a")
         filtered = prefixed.filtered(lambda ctx, tool: True)
 
         assert list(iter_toolsets(filtered)) == [filtered, prefixed, inner]
 
-    def test_a_combined_toolset_yields_its_members_in_order(self):
+    def test_a_combined_toolset_yields_its_members_in_order(self) -> None:
         a, b = FunctionToolset(), FunctionToolset()
         combined = CombinedToolset([a, b])
 
         assert list(iter_toolsets(combined)) == [combined, a, b]
 
-    def test_wrappers_inside_combinations_inside_wrappers_are_all_reached(self):
+    def test_wrappers_inside_combinations_inside_wrappers_are_all_reached(self) -> None:
         leaf = _Marker()
         composed = CombinedToolset([FunctionToolset(), leaf.prefixed("x")]).prefixed("y")
 
@@ -53,14 +53,14 @@ class TestIterToolsets:
 
 
 class TestFindToolset:
-    def test_returns_the_nested_instance(self):
+    def test_returns_the_nested_instance(self) -> None:
         leaf = _Marker()
         toolsets = [FunctionToolset(), CombinedToolset([leaf.prefixed("x")])]
 
         assert find_toolset(toolsets, _Marker) is leaf
 
-    def test_returns_none_when_absent(self):
+    def test_returns_none_when_absent(self) -> None:
         assert find_toolset([FunctionToolset().prefixed("x")], _Marker) is None
 
-    def test_empty_input(self):
+    def test_empty_input(self) -> None:
         assert find_toolset([], _Marker) is None

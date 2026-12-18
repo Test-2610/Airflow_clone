@@ -31,7 +31,7 @@ CONN_ID = "azure_default"
 
 
 class TestAzureVirtualMachineStartOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         op = AzureVirtualMachineStartOperator(
             task_id="start_vm",
             resource_group_name=RESOURCE_GROUP,
@@ -44,7 +44,7 @@ class TestAzureVirtualMachineStartOperator:
         assert op.azure_conn_id == CONN_ID
 
     @patch("airflow.providers.microsoft.azure.operators.compute.AzureComputeHook")
-    def test_execute_start_instance(self, mock_hook_cls):
+    def test_execute_start_instance(self, mock_hook_cls) -> None:
         op = AzureVirtualMachineStartOperator(
             task_id="start_vm",
             resource_group_name=RESOURCE_GROUP,
@@ -59,7 +59,7 @@ class TestAzureVirtualMachineStartOperator:
         )
 
     @patch("airflow.providers.microsoft.azure.operators.compute.AzureComputeHook")
-    def test_execute_start_instance_no_wait(self, mock_hook_cls):
+    def test_execute_start_instance_no_wait(self, mock_hook_cls) -> None:
         op = AzureVirtualMachineStartOperator(
             task_id="start_vm",
             resource_group_name=RESOURCE_GROUP,
@@ -76,7 +76,7 @@ class TestAzureVirtualMachineStartOperator:
 
 
 class TestAzureVirtualMachineStopOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         op = AzureVirtualMachineStopOperator(
             task_id="stop_vm",
             resource_group_name=RESOURCE_GROUP,
@@ -87,7 +87,7 @@ class TestAzureVirtualMachineStopOperator:
         assert op.wait_for_completion is True
 
     @patch("airflow.providers.microsoft.azure.operators.compute.AzureComputeHook")
-    def test_execute_stop_instance(self, mock_hook_cls):
+    def test_execute_stop_instance(self, mock_hook_cls) -> None:
         op = AzureVirtualMachineStopOperator(
             task_id="stop_vm",
             resource_group_name=RESOURCE_GROUP,
@@ -103,7 +103,7 @@ class TestAzureVirtualMachineStopOperator:
 
 
 class TestAzureVirtualMachineRestartOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         op = AzureVirtualMachineRestartOperator(
             task_id="restart_vm",
             resource_group_name=RESOURCE_GROUP,
@@ -114,7 +114,7 @@ class TestAzureVirtualMachineRestartOperator:
         assert op.wait_for_completion is True
 
     @patch("airflow.providers.microsoft.azure.operators.compute.AzureComputeHook")
-    def test_execute_restart_instance(self, mock_hook_cls):
+    def test_execute_restart_instance(self, mock_hook_cls) -> None:
         op = AzureVirtualMachineRestartOperator(
             task_id="restart_vm",
             resource_group_name=RESOURCE_GROUP,

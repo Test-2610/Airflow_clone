@@ -58,7 +58,7 @@ class TestCloudTasksHook:
     @mock.patch("airflow.providers.google.cloud.hooks.tasks.CloudTasksHook.get_client_options")
     @mock.patch("airflow.providers.google.cloud.hooks.tasks.CloudTasksHook.get_credentials")
     @mock.patch("airflow.providers.google.cloud.hooks.tasks.CloudTasksClient")
-    def test_cloud_tasks_client_creation(self, mock_client, mock_get_creds, mock_get_client_options):
+    def test_cloud_tasks_client_creation(self, mock_client, mock_get_creds, mock_get_client_options) -> None:
         result = self.hook.get_conn()
         mock_client.assert_called_once_with(
             credentials=mock_get_creds.return_value,
@@ -72,7 +72,7 @@ class TestCloudTasksHook:
         "airflow.providers.google.cloud.hooks.tasks.CloudTasksHook.get_conn",
         return_value=mock_patch_return_object("create_queue", API_RESPONSE),
     )
-    def test_create_queue(self, get_conn):
+    def test_create_queue(self, get_conn) -> None:
         result = self.hook.create_queue(
             location=LOCATION,
             task_queue=Queue(),
@@ -93,7 +93,7 @@ class TestCloudTasksHook:
         "airflow.providers.google.cloud.hooks.tasks.CloudTasksHook.get_conn",
         return_value=mock_patch_return_object("update_queue", API_RESPONSE),
     )
-    def test_update_queue(self, get_conn):
+    def test_update_queue(self, get_conn) -> None:
         result = self.hook.update_queue(
             task_queue=Queue(state=3),
             location=LOCATION,
@@ -114,7 +114,7 @@ class TestCloudTasksHook:
         "airflow.providers.google.cloud.hooks.tasks.CloudTasksHook.get_conn",
         return_value=mock_patch_return_object("get_queue", API_RESPONSE),
     )
-    def test_get_queue(self, get_conn):
+    def test_get_queue(self, get_conn) -> None:
         result = self.hook.get_queue(location=LOCATION, queue_name=QUEUE_ID, project_id=PROJECT_ID)
 
         assert result is API_RESPONSE
@@ -127,7 +127,7 @@ class TestCloudTasksHook:
         "airflow.providers.google.cloud.hooks.tasks.CloudTasksHook.get_conn",
         return_value=mock_patch_return_object("list_queues", [Queue(name=FULL_QUEUE_PATH)]),
     )
-    def test_list_queues(self, get_conn):
+    def test_list_queues(self, get_conn) -> None:
         result = self.hook.list_queues(location=LOCATION, project_id=PROJECT_ID)
 
         assert result == [Queue(name=FULL_QUEUE_PATH)]
@@ -143,7 +143,7 @@ class TestCloudTasksHook:
         "airflow.providers.google.cloud.hooks.tasks.CloudTasksHook.get_conn",
         return_value=mock_patch_return_object("delete_queue", None),
     )
-    def test_delete_queue(self, get_conn):
+    def test_delete_queue(self, get_conn) -> None:
         result = self.hook.delete_queue(location=LOCATION, queue_name=QUEUE_ID, project_id=PROJECT_ID)
 
         assert result is None
@@ -156,7 +156,7 @@ class TestCloudTasksHook:
         "airflow.providers.google.cloud.hooks.tasks.CloudTasksHook.get_conn",
         return_value=mock_patch_return_object("purge_queue", Queue(name=FULL_QUEUE_PATH)),
     )
-    def test_purge_queue(self, get_conn):
+    def test_purge_queue(self, get_conn) -> None:
         result = self.hook.purge_queue(location=LOCATION, queue_name=QUEUE_ID, project_id=PROJECT_ID)
 
         assert result == Queue(name=FULL_QUEUE_PATH)
@@ -169,7 +169,7 @@ class TestCloudTasksHook:
         "airflow.providers.google.cloud.hooks.tasks.CloudTasksHook.get_conn",
         return_value=mock_patch_return_object("pause_queue", Queue(name=FULL_QUEUE_PATH)),
     )
-    def test_pause_queue(self, get_conn):
+    def test_pause_queue(self, get_conn) -> None:
         result = self.hook.pause_queue(location=LOCATION, queue_name=QUEUE_ID, project_id=PROJECT_ID)
 
         assert result == Queue(name=FULL_QUEUE_PATH)
@@ -182,7 +182,7 @@ class TestCloudTasksHook:
         "airflow.providers.google.cloud.hooks.tasks.CloudTasksHook.get_conn",
         return_value=mock_patch_return_object("resume_queue", Queue(name=FULL_QUEUE_PATH)),
     )
-    def test_resume_queue(self, get_conn):
+    def test_resume_queue(self, get_conn) -> None:
         result = self.hook.resume_queue(location=LOCATION, queue_name=QUEUE_ID, project_id=PROJECT_ID)
 
         assert result == Queue(name=FULL_QUEUE_PATH)
@@ -195,7 +195,7 @@ class TestCloudTasksHook:
         "airflow.providers.google.cloud.hooks.tasks.CloudTasksHook.get_conn",
         return_value=mock_patch_return_object("create_task", Task(name=FULL_TASK_PATH)),
     )
-    def test_create_task(self, get_conn):
+    def test_create_task(self, get_conn) -> None:
         result = self.hook.create_task(
             location=LOCATION,
             queue_name=QUEUE_ID,
@@ -217,7 +217,7 @@ class TestCloudTasksHook:
         "airflow.providers.google.cloud.hooks.tasks.CloudTasksHook.get_conn",
         return_value=mock_patch_return_object("get_task", Task(name=FULL_TASK_PATH)),
     )
-    def test_get_task(self, get_conn):
+    def test_get_task(self, get_conn) -> None:
         result = self.hook.get_task(
             location=LOCATION,
             queue_name=QUEUE_ID,
@@ -238,7 +238,7 @@ class TestCloudTasksHook:
         "airflow.providers.google.cloud.hooks.tasks.CloudTasksHook.get_conn",
         return_value=mock_patch_return_object("list_tasks", [Task(name=FULL_TASK_PATH)]),
     )
-    def test_list_tasks(self, get_conn):
+    def test_list_tasks(self, get_conn) -> None:
         result = self.hook.list_tasks(location=LOCATION, queue_name=QUEUE_ID, project_id=PROJECT_ID)
 
         assert result == [Task(name=FULL_TASK_PATH)]
@@ -254,7 +254,7 @@ class TestCloudTasksHook:
         "airflow.providers.google.cloud.hooks.tasks.CloudTasksHook.get_conn",
         return_value=mock_patch_return_object("delete_task", None),
     )
-    def test_delete_task(self, get_conn):
+    def test_delete_task(self, get_conn) -> None:
         result = self.hook.delete_task(
             location=LOCATION,
             queue_name=QUEUE_ID,
@@ -272,7 +272,7 @@ class TestCloudTasksHook:
         "airflow.providers.google.cloud.hooks.tasks.CloudTasksHook.get_conn",
         return_value=mock_patch_return_object("run_task", Task(name=FULL_TASK_PATH)),
     )
-    def test_run_task(self, get_conn):
+    def test_run_task(self, get_conn) -> None:
         result = self.hook.run_task(
             location=LOCATION,
             queue_name=QUEUE_ID,

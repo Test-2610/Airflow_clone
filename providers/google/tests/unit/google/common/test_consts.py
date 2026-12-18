@@ -25,10 +25,10 @@ from airflow.providers.google.common.consts import (
 )
 
 
-def test_google_default_deferrable_method_name():
+def test_google_default_deferrable_method_name() -> None:
     assert GOOGLE_DEFAULT_DEFERRABLE_METHOD_NAME == "execute_complete"
 
 
-def test_client_info_instance():
+def test_client_info_instance() -> None:
     assert isinstance(CLIENT_INFO, ClientInfo)
     assert CLIENT_INFO.client_library_version == f"airflow_v{version.version}"

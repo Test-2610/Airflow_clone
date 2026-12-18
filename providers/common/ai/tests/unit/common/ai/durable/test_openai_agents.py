@@ -397,7 +397,7 @@ def _attempt(
 
 
 class TestRunDurably:
-    def test_a_retry_replays_the_calls_the_failed_attempt_completed(self):
+    def test_a_retry_replays_the_calls_the_failed_attempt_completed(self) -> None:
         storage, tool = MemoryStorage(), _CountingTool()
         with pytest.raises(RuntimeError, match="worker lost"):
             _attempt(storage, _ScriptedModel(fail_on_answer=True), tool)
@@ -412,7 +412,7 @@ class TestRunDurably:
         assert tool.calls == 1
         assert journal.stats.replayed == {"model": 1, "tool": 1}
 
-    def test_every_completed_call_replays_not_only_the_first(self):
+    def test_every_completed_call_replays_not_only_the_first(self) -> None:
         """A replayed answer must turn into the same next request as the live one did."""
         storage, tool = MemoryStorage(), _CountingTool()
         with pytest.raises(RuntimeError, match="worker lost"):
@@ -441,7 +441,7 @@ class TestRunDurably:
 
         assert retry_model.calls == 1
 
-    def test_a_replayed_model_call_reports_no_usage(self):
+    def test_a_replayed_model_call_reports_no_usage(self) -> None:
         storage, tool = MemoryStorage(), _CountingTool()
         with pytest.raises(RuntimeError):
             _attempt(storage, _ScriptedModel(fail_on_answer=True, usage=7), tool)
@@ -450,14 +450,14 @@ class TestRunDurably:
 
         assert result.context_wrapper.usage.input_tokens == 7
 
-    def test_a_successful_run_deletes_what_it_recorded(self):
+    def test_a_successful_run_deletes_what_it_recorded(self) -> None:
         storage, tool = MemoryStorage(), _CountingTool()
 
         _attempt(storage, _ScriptedModel(), tool)
 
         assert storage.entries == {}
 
-    def test_a_different_prompt_runs_every_call_again(self):
+    def test_a_different_prompt_runs_every_call_again(self) -> None:
         storage, tool = MemoryStorage(), _CountingTool()
         with pytest.raises(RuntimeError):
             _attempt(storage, _ScriptedModel(fail_on_answer=True), tool, prompt="first question")
@@ -468,7 +468,7 @@ class TestRunDurably:
         assert retry_model.calls == 2
         assert tool.calls == 2
 
-    def test_a_run_the_model_failed_asks_the_model_again(self):
+    def test_a_run_the_model_failed_asks_the_model_again(self) -> None:
         """Running out of turns comes from the model's answers, which would replay into the same failure."""
         storage, tool = MemoryStorage(), _CountingTool()
         with pytest.raises(MaxTurnsExceeded):
@@ -484,7 +484,7 @@ class TestRunDurably:
         assert retry_model.calls == 1
         assert tool.calls == 2
 
-    def test_a_model_resolved_by_name_is_recorded(self):
+    def test_a_model_resolved_by_name_is_recorded(self) -> None:
         storage, tool = MemoryStorage(), _CountingTool()
 
         def attempt(model: _ScriptedModel) -> None:
@@ -500,7 +500,7 @@ class TestRunDurably:
 
         assert retry_model.calls == 1
 
-    def test_an_agent_used_as_a_tool_replays_as_one_call(self):
+    def test_an_agent_used_as_a_tool_replays_as_one_call(self) -> None:
         """Its own model calls run inside the outer tool call and must not take the outer run's positions."""
         storage, tool = MemoryStorage(), _CountingTool()
 
@@ -592,7 +592,7 @@ class TestRunDurably:
             pytest.param({"tools": []}, id="tools"),
         ],
     )
-    def test_a_request_that_changed_between_attempts_runs_live(self, change):
+    def test_a_request_that_changed_between_attempts_runs_live(self, change) -> None:
         storage, tool = MemoryStorage(), _CountingTool()
         with pytest.raises(RuntimeError):
             _attempt(storage, _ScriptedModel(fail_on_answer=True), tool)
@@ -659,11 +659,11 @@ class TestRunDurably:
             ("auto_previous_response_id", True),
         ],
     )
-    def test_refuses_a_conversation_kept_on_openais_servers(self, option, value):
+    def test_refuses_a_conversation_kept_on_openais_servers(self, option, value) -> None:
         with pytest.raises(ValueError, match=option):
             _attempt(MemoryStorage(), _ScriptedModel(), _CountingTool(), **{option: value})
 
-    def test_a_recorded_answer_that_cannot_be_read_runs_live_with_every_call_after_it(self):
+    def test_a_recorded_answer_that_cannot_be_read_runs_live_with_every_call_after_it(self) -> None:
         storage, tool = MemoryStorage(), _CountingTool()
         with pytest.raises(RuntimeError):
             _attempt(storage, _ScriptedModel(fail_on_answer=True), tool)
@@ -743,7 +743,7 @@ class TestRunDurably:
         # The answer that asked for the lookup replays; only the final answer is asked for.
         assert retry_model.calls == 1
 
-    def test_a_replayed_correctable_failure_counts_against_the_tools_retry_limit(self, caplog):
+    def test_a_replayed_correctable_failure_counts_against_the_tools_retry_limit(self, caplog) -> None:
         """Across attempts the tool gets max_retries corrections in all, not max_retries per attempt."""
         storage = MemoryStorage()
         tool = _ToolsetLookup(max_retries=2, retry={"k0", "k1", "k2"})
@@ -787,7 +787,7 @@ class TestRunDurably:
         assert custom_calls == []
         assert result.final_output == "answer: k0=42"
 
-    def test_a_run_that_used_up_a_tools_retry_limit_asks_the_model_again_on_retry(self):
+    def test_a_run_that_used_up_a_tools_retry_limit_asks_the_model_again_on_retry(self) -> None:
         """The model's answers used the limit up, so a retry asks it again rather than replaying them."""
         storage = MemoryStorage()
         tool = _ToolsetLookup(max_retries=1, retry={"k0", "k1"})
@@ -803,7 +803,7 @@ class TestRunDurably:
         assert tool.calls == 0
         assert result.final_output.startswith("answer: ")
 
-    def test_a_replayed_success_starts_the_tools_retry_count_over(self):
+    def test_a_replayed_success_starts_the_tools_retry_count_over(self) -> None:
         storage = MemoryStorage()
         tool = _ToolsetLookup(max_retries=1, retry={"k0", "k2"})
         with pytest.raises(RuntimeError, match="worker lost"):
@@ -816,7 +816,7 @@ class TestRunDurably:
         assert tool.calls == 1
         assert result.final_output.startswith("answer: ")
 
-    def test_parallel_calls_replay_the_count_they_left_in_the_order_they_finished(self):
+    def test_parallel_calls_replay_the_count_they_left_in_the_order_they_finished(self) -> None:
         """
         Live, b fails and then a, still running, succeeds, so d is the first correction again.
 
@@ -833,7 +833,7 @@ class TestRunDurably:
         assert result.final_output == "answer"
         assert tool.calls == 1
 
-    def test_a_third_attempt_counts_the_corrections_of_both_earlier_attempts(self):
+    def test_a_third_attempt_counts_the_corrections_of_both_earlier_attempts(self) -> None:
         storage = MemoryStorage()
         tool = _ToolsetLookup(max_retries=2, retry={"k0", "k1", "k2"})
         with pytest.raises(RuntimeError, match="worker lost"):
@@ -848,7 +848,7 @@ class TestRunDurably:
         assert tool.calls == 1
 
     @pytest.mark.parametrize("sequential", [False, True], ids=["parallel", "sequential"])
-    def test_a_live_failure_alongside_a_replayed_one_counts_once(self, sequential):
+    def test_a_live_failure_alongside_a_replayed_one_counts_once(self, sequential) -> None:
         """b failed the first try outright; on the retry it fails in a way the model can correct, as a did."""
         storage = MemoryStorage()
         tool = _ToolsetLookup(max_retries=1, retry={"a", "b"}, broken={"b"}, sequential=sequential)
@@ -861,7 +861,7 @@ class TestRunDurably:
         assert result.final_output == "answer"
         assert tool.calls == 1
 
-    def test_a_replayed_success_does_not_hide_a_live_failure_alongside_it(self):
+    def test_a_replayed_success_does_not_hide_a_live_failure_alongside_it(self) -> None:
         storage = MemoryStorage()
         tool = _ToolsetLookup(max_retries=1, retry={"b", "d"}, broken={"b"})
         with pytest.raises(ToolCallError, match="warehouse dropped the connection"):
@@ -901,7 +901,7 @@ class TestRunDurably:
 
         assert answers == ["answer: k0=42", "answer: k0=42"]
 
-    def test_each_agent_run_in_a_task_restores_its_own_count(self):
+    def test_each_agent_run_in_a_task_restores_its_own_count(self) -> None:
         """A second run_durably call in the task replays its count after a first one ran live."""
         storage, tool = MemoryStorage(), _ToolsetLookup(max_retries=1, retry={"k1", "k2"})
 
@@ -964,7 +964,7 @@ class TestRunDurably:
 
         assert attempt(_ScriptedModel()).final_output == "answer: k0=42"
 
-    def test_a_used_up_limit_inside_an_agent_used_as_a_tool_fails_that_call_not_the_model(self):
+    def test_a_used_up_limit_inside_an_agent_used_as_a_tool_fails_that_call_not_the_model(self) -> None:
         """The outer model's answer was fine: the retry replays it and runs the inner agent again."""
         storage, tool = MemoryStorage(), _ToolsetLookup(max_retries=1, retry={"k0", "k1"})
 
@@ -988,7 +988,7 @@ class TestRunDurably:
 
         assert outer.calls == 0
 
-    def test_a_run_with_a_session_runs_live_on_retry(self, tmp_path):
+    def test_a_run_with_a_session_runs_live_on_retry(self, tmp_path) -> None:
         """The session already holds the failed try's prompt, so the first request differs."""
         storage, tool = MemoryStorage(), _CountingTool()
         session = SQLiteSession("analyst", str(tmp_path / "session.db"))
@@ -999,7 +999,7 @@ class TestRunDurably:
 
         assert journal.stats.replayed == {}
 
-    def test_outside_a_task_it_runs_the_agent_as_runner_run_does(self):
+    def test_outside_a_task_it_runs_the_agent_as_runner_run_does(self) -> None:
         model, tool = _ScriptedModel(), _CountingTool()
         agent = Agent(name="analyst", model=model, tools=AirflowTools(tool.tool()))
 
@@ -1059,7 +1059,7 @@ def _attempt_parallel(
 
 
 class TestParallelToolCalls:
-    def test_parallel_tool_calls_replay_when_their_bodies_finish_in_a_different_order(self):
+    def test_parallel_tool_calls_replay_when_their_bodies_finish_in_a_different_order(self) -> None:
         """
         Characterizes the documented claim that parallel calls keep the order they started in.
 
@@ -1079,7 +1079,7 @@ class TestParallelToolCalls:
         assert tools.calls == {"a": 1, "b": 1}
         assert retry_model.calls == 1
 
-    def test_only_the_parallel_tool_call_that_failed_runs_again_on_retry(self):
+    def test_only_the_parallel_tool_call_that_failed_runs_again_on_retry(self) -> None:
         storage = MemoryStorage()
         tools = _SleepingTools(failing={"b"})
         with pytest.raises(Exception, match="lookup b failed"):
@@ -1094,7 +1094,7 @@ class TestParallelToolCalls:
         assert journal.stats.replayed == {"model": 1, "tool": 2}
         assert retry_model.calls == 1
 
-    def test_a_replayed_tool_call_a_guardrail_stops_is_not_counted_as_replayed(self):
+    def test_a_replayed_tool_call_a_guardrail_stops_is_not_counted_as_replayed(self) -> None:
         storage = MemoryStorage()
         tools = _SleepingTools()
         rejected: set[str] = set()
@@ -1394,7 +1394,7 @@ class TestDurableExceptions:
 
         assert calls == []
 
-    def test_outside_a_task_a_run_that_stops_for_approval_fails_naming_the_tool(self):
+    def test_outside_a_task_a_run_that_stops_for_approval_fails_naming_the_tool(self) -> None:
         """A journal set in a unit test has no task to pause, so the run fails as it does without request_input()."""
         calls: list[str] = []
 
@@ -1588,7 +1588,7 @@ class TestToolApproval:
         assert reviewer.returned() == [f"answer: {told_to_model}"]
         assert model.calls == 2
 
-    def test_a_later_approval_replays_the_calls_before_it(self, reviewer):
+    def test_a_later_approval_replays_the_calls_before_it(self, reviewer) -> None:
         storage, calls, journals, model = MemoryStorage(), [], [], _ScriptedModel(lookups=2)
         agent = Agent(name="analyst", model=model, tools=[_lookup_tool(calls)])
 
@@ -1602,7 +1602,7 @@ class TestToolApproval:
         assert calls == ["k0", "k1"]
         assert journals[-1].stats.replayed == {"model": 2, "tool": 1}
 
-    def test_two_calls_in_one_answer_are_asked_one_at_a_time(self, reviewer):
+    def test_two_calls_in_one_answer_are_asked_one_at_a_time(self, reviewer) -> None:
         storage, calls, journals, model = MemoryStorage(), [], [], _ParallelModel()
         reviewer.decide = lambda request: (
             _answer("Approve") if '"key": "a"' in request.body else _answer("Reject", "Not b.")
@@ -1617,7 +1617,7 @@ class TestToolApproval:
         assert reviewer.returned() == ["answer: ['Not b.', 'a=42']"]
         assert model.calls == 2
 
-    def test_a_tool_of_an_agent_handed_off_to_pauses_the_same_way(self, reviewer):
+    def test_a_tool_of_an_agent_handed_off_to_pauses_the_same_way(self, reviewer) -> None:
         storage, calls, journals = MemoryStorage(), [], []
         # The transfer's own result is the first function output the specialist sees.
         specialist = Agent(name="specialist", model=_ScriptedModel(lookups=2), tools=[_lookup_tool(calls)])
@@ -1630,7 +1630,7 @@ class TestToolApproval:
         assert [request.subject for request in reviewer.requests] == ["specialist wants to call lookup"]
         assert calls == ["k1"]
 
-    def test_a_retry_approves_without_asking_a_call_that_already_ran(self, reviewer):
+    def test_a_retry_approves_without_asking_a_call_that_already_ran(self, reviewer) -> None:
         storage, calls, journals = MemoryStorage(), [], []
         lookup = _lookup_tool(calls)
         failing = Agent(name="analyst", model=_ScriptedModel(fail_on_answer=True), tools=[lookup])
@@ -1649,7 +1649,7 @@ class TestToolApproval:
         assert calls == ["k0"]
         assert retry_model.calls == 1
 
-    def test_a_run_with_a_session_fails_instead_of_pausing(self, reviewer):
+    def test_a_run_with_a_session_fails_instead_of_pausing(self, reviewer) -> None:
         agent = Agent(name="analyst", model=_ScriptedModel(), tools=[_lookup_tool([])])
 
         state, error = reviewer.run(
@@ -1740,7 +1740,7 @@ class TestToolApproval:
         # Kept for a clear, which replays the finished run instead of starting it over.
         assert storage.steps() != []
 
-    def test_an_error_asking_for_approval_fails_the_task_with_that_error(self, reviewer):
+    def test_an_error_asking_for_approval_fails_the_task_with_that_error(self, reviewer) -> None:
         """Only an answer the run did not come back to fails it for good; any other error is retried."""
         calls: list[str] = []
         failing = mock.create_autospec(
@@ -1799,7 +1799,7 @@ class TestToolApproval:
         assert "_TicketOperator" in str(error)
         assert reviewer.requests == []
 
-    def test_a_tool_of_an_agent_reached_through_handoff_fails_instead_of_pausing(self, reviewer):
+    def test_a_tool_of_an_agent_reached_through_handoff_fails_instead_of_pausing(self, reviewer) -> None:
         specialist = Agent(name="specialist", model=_ScriptedModel(lookups=2), tools=[_lookup_tool([])])
         lead = Agent(name="lead", model=_TransferModel(), handoffs=[handoff(specialist)])
 
@@ -1811,7 +1811,7 @@ class TestToolApproval:
         assert reviewer.requests == []
 
     @pytest.mark.enable_redact
-    def test_a_secret_in_the_arguments_is_masked_for_the_reviewer(self, reviewer, registered_secret):
+    def test_a_secret_in_the_arguments_is_masked_for_the_reviewer(self, reviewer, registered_secret) -> None:
         calls: list[str] = []
         model = _ScriptedModel(value_prefix=registered_secret)
         agent = Agent(name="analyst", model=model, tools=[_lookup_tool(calls)])

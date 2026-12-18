@@ -70,7 +70,7 @@ class TestHiveCliHook:
     @mock.patch("tempfile.tempdir", "/tmp/")
     @mock.patch("tempfile._RandomNameSequence.__next__")
     @mock.patch("subprocess.Popen")
-    def test_run_cli(self, mock_popen, mock_temp_dir):
+    def test_run_cli(self, mock_popen, mock_temp_dir) -> None:
         mock_subprocess = MockSubProcess()
         mock_popen.return_value = mock_subprocess
         mock_temp_dir.return_value = "test_run_cli"
@@ -132,7 +132,7 @@ class TestHiveCliHook:
     @mock.patch("tempfile.tempdir", "/tmp/")
     @mock.patch("tempfile._RandomNameSequence.__next__")
     @mock.patch("subprocess.Popen")
-    def test_run_cli_hook_lineage(self, mock_popen, mock_temp_dir, mock_send_lineage):
+    def test_run_cli_hook_lineage(self, mock_popen, mock_temp_dir, mock_send_lineage) -> None:
         mock_subprocess = MockSubProcess()
         mock_popen.return_value = mock_subprocess
         mock_temp_dir.return_value = "test_run_cli"
@@ -155,7 +155,7 @@ class TestHiveCliHook:
 
         mock_send_lineage.assert_called_once_with(context=hook, sql=f"USE some_schema;\n{hql}\n")
 
-    def test_hive_cli_hook_invalid_schema(self):
+    def test_hive_cli_hook_invalid_schema(self) -> None:
         hook = InvalidHiveCliHook()
         with pytest.raises(RuntimeError) as error:
             hook.run_cli("SHOW DATABASES")
@@ -163,7 +163,7 @@ class TestHiveCliHook:
         assert str(error.value) == "The schema `default;` contains invalid characters: ;"
 
     @mock.patch("subprocess.Popen")
-    def test_run_cli_with_hive_conf(self, mock_popen):
+    def test_run_cli_with_hive_conf(self, mock_popen) -> None:
         date_key = "logical_date" if AIRFLOW_V_3_0_PLUS else "execution_date"
         hql = (
             "set key;\n"
@@ -261,7 +261,7 @@ class TestHiveCliHook:
             assert "test_dag_run_id" in output
 
     @mock.patch("airflow.providers.apache.hive.hooks.hive.HiveCliHook.run_cli")
-    def test_load_file_without_create_table(self, mock_run_cli):
+    def test_load_file_without_create_table(self, mock_run_cli) -> None:
         filepath = "/path/to/input/file"
         table = "output_table"
 
@@ -273,7 +273,7 @@ class TestHiveCliHook:
         mock_run_cli.assert_has_calls(calls, any_order=True)
 
     @mock.patch("airflow.providers.apache.hive.hooks.hive.HiveCliHook.run_cli")
-    def test_load_file_create_table(self, mock_run_cli):
+    def test_load_file_create_table(self, mock_run_cli) -> None:
         filepath = "/path/to/input/file"
         table = "output_table"
         field_dict = {"name": "string", "gender": "string"}
@@ -296,7 +296,7 @@ class TestHiveCliHook:
 
     @mock.patch("airflow.providers.apache.hive.hooks.hive.HiveCliHook.load_file")
     @mock.patch("pandas.DataFrame.to_csv")
-    def test_load_df(self, mock_to_csv, mock_load_file):
+    def test_load_df(self, mock_to_csv, mock_load_file) -> None:
         df = pd.DataFrame({"c": ["foo", "bar", "baz"]})
         table = "t"
         delimiter = ","
@@ -320,7 +320,7 @@ class TestHiveCliHook:
 
     @mock.patch("airflow.providers.apache.hive.hooks.hive.HiveCliHook.load_file")
     @mock.patch("pandas.DataFrame.to_csv")
-    def test_load_df_with_optional_parameters(self, mock_to_csv, mock_load_file):
+    def test_load_df_with_optional_parameters(self, mock_to_csv, mock_load_file) -> None:
         hook = MockHiveCliHook()
         bools = (True, False)
         for create, recreate in itertools.product(bools, bools):
@@ -333,7 +333,7 @@ class TestHiveCliHook:
             assert kwargs["recreate"] == recreate
 
     @mock.patch("airflow.providers.apache.hive.hooks.hive.HiveCliHook.run_cli")
-    def test_load_df_with_data_types(self, mock_run_cli):
+    def test_load_df_with_data_types(self, mock_run_cli) -> None:
         ord_dict = {
             "b": [True],
             "i": [-1],
@@ -389,13 +389,13 @@ class TestHiveMetastoreHook:
 
     VALID_FILTER_MAP = {"key2": "value2"}
 
-    def test_get_max_partition_from_empty_part_specs(self):
+    def test_get_max_partition_from_empty_part_specs(self) -> None:
         max_partition = HiveMetastoreHook._get_max_partition_from_part_specs(
             [], "key1", self.VALID_FILTER_MAP
         )
         assert max_partition is None
 
-    def test_get_max_partition_from_valid_part_specs_and_invalid_filter_map(self):
+    def test_get_max_partition_from_valid_part_specs_and_invalid_filter_map(self) -> None:
         with pytest.raises(AirflowException):
             HiveMetastoreHook._get_max_partition_from_part_specs(
                 [{"key1": "value1", "key2": "value2"}, {"key1": "value3", "key2": "value4"}],
@@ -403,7 +403,7 @@ class TestHiveMetastoreHook:
                 {"key3": "value5"},
             )
 
-    def test_get_max_partition_from_valid_part_specs_and_invalid_partition_key(self):
+    def test_get_max_partition_from_valid_part_specs_and_invalid_partition_key(self) -> None:
         with pytest.raises(AirflowException):
             HiveMetastoreHook._get_max_partition_from_part_specs(
                 [{"key1": "value1", "key2": "value2"}, {"key1": "value3", "key2": "value4"}],
@@ -411,7 +411,7 @@ class TestHiveMetastoreHook:
                 self.VALID_FILTER_MAP,
             )
 
-    def test_get_max_partition_from_valid_part_specs_and_none_partition_key(self):
+    def test_get_max_partition_from_valid_part_specs_and_none_partition_key(self) -> None:
         with pytest.raises(AirflowException):
             HiveMetastoreHook._get_max_partition_from_part_specs(
                 [{"key1": "value1", "key2": "value2"}, {"key1": "value3", "key2": "value4"}],
@@ -419,7 +419,7 @@ class TestHiveMetastoreHook:
                 self.VALID_FILTER_MAP,
             )
 
-    def test_get_max_partition_from_valid_part_specs_and_none_filter_map(self):
+    def test_get_max_partition_from_valid_part_specs_and_none_filter_map(self) -> None:
         max_partition = HiveMetastoreHook._get_max_partition_from_part_specs(
             [{"key1": "value1", "key2": "value2"}, {"key1": "value3", "key2": "value4"}], "key1", None
         )
@@ -427,7 +427,7 @@ class TestHiveMetastoreHook:
         # No partition will be filtered out.
         assert max_partition == "value3"
 
-    def test_get_max_partition_from_valid_part_specs(self):
+    def test_get_max_partition_from_valid_part_specs(self) -> None:
         max_partition = HiveMetastoreHook._get_max_partition_from_part_specs(
             [{"key1": "value1", "key2": "value2"}, {"key1": "value3", "key2": "value4"}],
             "key1",
@@ -435,7 +435,7 @@ class TestHiveMetastoreHook:
         )
         assert max_partition == "value1"
 
-    def test_get_max_partition_from_valid_part_specs_return_type(self):
+    def test_get_max_partition_from_valid_part_specs_return_type(self) -> None:
         max_partition = HiveMetastoreHook._get_max_partition_from_part_specs(
             [{"key1": "value1", "key2": "value2"}, {"key1": "value3", "key2": "value4"}],
             "key1",
@@ -448,12 +448,12 @@ class TestHiveMetastoreHook:
         return_value="localhost",
     )
     @mock.patch("airflow.providers.apache.hive.hooks.hive.socket")
-    def test_error_metastore_client(self, socket_mock, _find_valid_host_mock):
+    def test_error_metastore_client(self, socket_mock, _find_valid_host_mock) -> None:
         socket_mock.socket.return_value.connect_ex.return_value = 0
         self.hook.get_metastore_client()
 
     @mock.patch("airflow.providers.apache.hive.hooks.hive.socket")
-    def test_ha_hosts(self, socket_mock):
+    def test_ha_hosts(self, socket_mock) -> None:
         with mock.patch(
             "airflow.providers.apache.hive.hooks.hive.HiveMetastoreHook.get_connection",
             return_value=Connection(host="metastore1.host,metastore2.host", port=9802),
@@ -463,7 +463,7 @@ class TestHiveMetastoreHook:
                 HiveMetastoreHook()
             assert socket_mock.socket.call_count == 2
 
-    def test_get_conn(self):
+    def test_get_conn(self) -> None:
         with (
             mock.patch(
                 "airflow.providers.apache.hive.hooks.hive.HiveMetastoreHook._find_valid_host"
@@ -478,7 +478,7 @@ class TestHiveMetastoreHook:
 
         assert isinstance(metastore_hook.get_conn(), HMSClient)
 
-    def test_check_for_partition(self):
+    def test_check_for_partition(self) -> None:
         # Check for existent partition.
         FakePartition = namedtuple("FakePartition", ["values"])
         fake_partition = FakePartition(["2015-01-01"])
@@ -505,7 +505,7 @@ class TestHiveMetastoreHook:
             self.database, self.table, missing_partition, HiveMetastoreHook.MAX_PART_COUNT
         )
 
-    def test_check_for_named_partition(self):
+    def test_check_for_named_partition(self) -> None:
         # Check for existing partition.
 
         partition = f"{self.partition_by}={DEFAULT_DATE_DS}"
@@ -528,7 +528,7 @@ class TestHiveMetastoreHook:
             self.database, self.table, missing_partition
         )
 
-    def test_get_table(self):
+    def test_get_table(self) -> None:
         self.hook.metastore.__enter__().get_table = mock.MagicMock()
         self.hook.get_table(db=self.database, table_name=self.table)
         self.hook.metastore.__enter__().get_table.assert_called_with(
@@ -549,14 +549,14 @@ class TestHiveMetastoreHook:
             "airflow", ["static_babynames_partitioned"]
         )
 
-    def test_get_databases(self):
+    def test_get_databases(self) -> None:
         metastore = self.hook.metastore.__enter__()
         metastore.get_databases = mock.MagicMock()
 
         self.hook.get_databases(pattern="*")
         metastore.get_databases.assert_called_with("*")
 
-    def test_get_partitions(self):
+    def test_get_partitions(self) -> None:
         FakeFieldSchema = namedtuple("FakeFieldSchema", ["name"])
         fake_schema = FakeFieldSchema("ds")
         FakeTable = namedtuple("FakeTable", ["partitionKeys"])
@@ -578,7 +578,7 @@ class TestHiveMetastoreHook:
             db_name=self.database, tbl_name=self.table, max_parts=HiveMetastoreHook.MAX_PART_COUNT
         )
 
-    def test_max_partition(self):
+    def test_max_partition(self) -> None:
         FakeFieldSchema = namedtuple("FakeFieldSchema", ["name"])
         fake_schema = FakeFieldSchema("ds")
         FakeTable = namedtuple("FakeTable", ["partitionKeys"])
@@ -602,7 +602,7 @@ class TestHiveMetastoreHook:
         )
         metastore.partition_name_to_spec.assert_called_with("ds=2015-01-01")
 
-    def test_table_exists(self):
+    def test_table_exists(self) -> None:
         # Test with existent table.
         self.hook.metastore.__enter__().get_table = mock.MagicMock(return_value=True)
 
@@ -621,7 +621,7 @@ class TestHiveMetastoreHook:
 
     @mock.patch("airflow.providers.apache.hive.hooks.hive.HiveMetastoreHook.table_exists")
     @mock.patch("airflow.providers.apache.hive.hooks.hive.HiveMetastoreHook.get_metastore_client")
-    def test_drop_partition(self, get_metastore_client_mock, table_exist_mock):
+    def test_drop_partition(self, get_metastore_client_mock, table_exist_mock) -> None:
         metastore_mock = get_metastore_client_mock.return_value
         table_exist_mock.return_value = True
         ret = self.hook.drop_partitions(self.table, db=self.database, part_vals=[DEFAULT_DATE_DS])
@@ -631,7 +631,7 @@ class TestHiveMetastoreHook:
 
 class TestHiveCliHookJdbcParams:
     @mock.patch.object(HiveCliHook, "get_connection")
-    def test_jdbc_params_append_to_beeline_url(self, mock_get_connection):
+    def test_jdbc_params_append_to_beeline_url(self, mock_get_connection) -> None:
         mock_get_connection.return_value = get_hive_cli_connection()
 
         hook = HiveCliHook(
@@ -650,7 +650,7 @@ class TestHiveCliHookJdbcParams:
         ]
 
     @mock.patch.object(HiveCliHook, "get_connection")
-    def test_jdbc_params_compose_with_auth_login_and_password(self, mock_get_connection):
+    def test_jdbc_params_compose_with_auth_login_and_password(self, mock_get_connection) -> None:
         mock_get_connection.return_value = get_hive_cli_connection(login="user", password="password")
 
         hook = HiveCliHook(auth="LDAP", jdbc_params={"transportMode": "http"})
@@ -666,7 +666,7 @@ class TestHiveCliHookJdbcParams:
         ]
 
     @mock.patch.object(HiveCliHook, "get_connection")
-    def test_hook_jdbc_params_append_in_order(self, mock_get_connection):
+    def test_hook_jdbc_params_append_in_order(self, mock_get_connection) -> None:
         mock_get_connection.return_value = get_hive_cli_connection()
 
         hook = HiveCliHook(
@@ -683,7 +683,7 @@ class TestHiveCliHookJdbcParams:
         ]
 
     @mock.patch.object(HiveCliHook, "get_connection")
-    def test_empty_jdbc_param_value_is_ignored(self, mock_get_connection):
+    def test_empty_jdbc_param_value_is_ignored(self, mock_get_connection) -> None:
         mock_get_connection.return_value = get_hive_cli_connection()
 
         hook = HiveCliHook(jdbc_params={"transportMode": "", "sslTrustStore": "/opt/hive/truststore.jks"})
@@ -695,7 +695,7 @@ class TestHiveCliHookJdbcParams:
         ]
 
     @mock.patch.object(HiveCliHook, "get_connection")
-    def test_all_empty_jdbc_param_values_return_base_beeline_url(self, mock_get_connection):
+    def test_all_empty_jdbc_param_values_return_base_beeline_url(self, mock_get_connection) -> None:
         mock_get_connection.return_value = get_hive_cli_connection()
 
         hook = HiveCliHook(jdbc_params={"transportMode": "", "sslTrustStore": ""})
@@ -719,7 +719,7 @@ class TestHiveCliHookJdbcParams:
         ],
     )
     @mock.patch.object(HiveCliHook, "get_connection")
-    def test_invalid_jdbc_params_are_rejected(self, mock_get_connection, jdbc_params, message):
+    def test_invalid_jdbc_params_are_rejected(self, mock_get_connection, jdbc_params, message) -> None:
         mock_get_connection.return_value = get_hive_cli_connection()
         hook = HiveCliHook(jdbc_params=jdbc_params)
 
@@ -728,7 +728,7 @@ class TestHiveCliHookJdbcParams:
 
     @pytest.mark.parametrize("value", [None, 1, True, {"mode": "http"}])
     @mock.patch.object(HiveCliHook, "get_connection")
-    def test_non_string_jdbc_param_values_are_rejected(self, mock_get_connection, value):
+    def test_non_string_jdbc_param_values_are_rejected(self, mock_get_connection, value) -> None:
         mock_get_connection.return_value = get_hive_cli_connection()
         hook = HiveCliHook(jdbc_params={"transportMode": value})
 
@@ -771,12 +771,12 @@ class TestHiveServer2Hook:
 
             self.hook = HiveMetastoreHook()
 
-    def test_get_conn(self):
+    def test_get_conn(self) -> None:
         hook = MockHiveServer2Hook()
         hook.get_conn()
 
     @mock.patch("pyhive.hive.connect")
-    def test_get_conn_with_password(self, mock_connect):
+    def test_get_conn_with_password(self, mock_connect) -> None:
         conn_id = "conn_with_password"
         conn_env = CONN_ENV_PREFIX + conn_id.upper()
 
@@ -796,7 +796,7 @@ class TestHiveServer2Hook:
             )
 
     @mock.patch("pyhive.hive.connect")
-    def test_get_conn_with_password_plain(self, mock_connect):
+    def test_get_conn_with_password_plain(self, mock_connect) -> None:
         conn_id = "conn_plain_with_password"
         conn_env = CONN_ENV_PREFIX + conn_id.upper()
 
@@ -816,7 +816,7 @@ class TestHiveServer2Hook:
             )
 
     @mock.patch("pyhive.hive.connect")
-    def test_get_conn_with_password_none_auth(self, mock_connect):
+    def test_get_conn_with_password_none_auth(self, mock_connect) -> None:
         """Test that password is passed through even when auth_mechanism is NONE."""
         conn_id = "conn_none_with_password"
         conn_env = CONN_ENV_PREFIX + conn_id.upper()
@@ -852,7 +852,7 @@ class TestHiveServer2Hook:
             ("localhost", "1234", "default;", "The schema used in beeline command"),
         ],
     )
-    def test_get_conn_with_wrong_connection_parameters(self, host, port, schema, message):
+    def test_get_conn_with_wrong_connection_parameters(self, host, port, schema, message) -> None:
         # Newer core Connection rejects invalid ports on assignment; a spec'd mock lets the hook's own
         # check, which still guards older Airflow versions, see them.
         connection = mock.Mock(spec=Connection, conn_id="test", host=host, port=port, schema=schema)
@@ -863,7 +863,7 @@ class TestHiveServer2Hook:
         else:
             hook._validate_beeline_parameters(connection)
 
-    def test_get_records(self):
+    def test_get_records(self) -> None:
         hook = MockHiveServer2Hook()
         query = f"SELECT * FROM {self.table}"
 
@@ -892,7 +892,7 @@ class TestHiveServer2Hook:
         hook.mock_cursor.execute.assert_any_call("set airflow.ctx.dag_email=test@airflow.com")
 
     @pytest.mark.parametrize("df_type", ["pandas", "polars"])
-    def test_get_df(self, df_type):
+    def test_get_df(self, df_type) -> None:
         hook = MockHiveServer2Hook()
         query = f"SELECT * FROM {self.table}"
 
@@ -933,7 +933,7 @@ class TestHiveServer2Hook:
 
         assert len(df) == 0
 
-    def test_get_results_header(self):
+    def test_get_results_header(self) -> None:
         hook = MockHiveServer2Hook()
 
         query = f"SELECT * FROM {self.table}"
@@ -941,7 +941,7 @@ class TestHiveServer2Hook:
 
         assert [col[0] for col in results["header"]] == self.columns
 
-    def test_get_results_data(self):
+    def test_get_results_data(self) -> None:
         hook = MockHiveServer2Hook()
 
         query = f"SELECT * FROM {self.table}"
@@ -950,7 +950,7 @@ class TestHiveServer2Hook:
         assert results["data"] == [(1, 1), (2, 2)]
 
     @mock.patch("airflow.providers.apache.hive.hooks.hive.send_sql_hook_lineage")
-    def test_get_results_sends_hook_lineage(self, mock_send_lineage):
+    def test_get_results_sends_hook_lineage(self, mock_send_lineage) -> None:
         hook = MockHiveServer2Hook()
 
         query = f"SELECT * FROM {self.table}"
@@ -963,7 +963,7 @@ class TestHiveServer2Hook:
         assert call_kw["cur"] is hook.mock_cursor
         assert call_kw["default_schema"] == self.database
 
-    def test_to_csv(self):
+    def test_to_csv(self) -> None:
         hook = MockHiveServer2Hook()
         hook._get_results = mock.MagicMock(
             return_value=iter(
@@ -993,7 +993,7 @@ class TestHiveServer2Hook:
         assert df[self.columns[0]].values.tolist() == [1, 2]
         assert len(df) == 2
 
-    def test_multi_statements(self):
+    def test_multi_statements(self) -> None:
         sqls = [
             "CREATE TABLE IF NOT EXISTS test_multi_statements (i INT)",
             f"SELECT * FROM {self.table}",
@@ -1028,7 +1028,7 @@ class TestHiveServer2Hook:
         hook.mock_cursor.execute.assert_any_call("set airflow.ctx.dag_owner=airflow")
         hook.mock_cursor.execute.assert_any_call("set airflow.ctx.dag_email=test@airflow.com")
 
-    def test_get_results_with_hive_conf(self):
+    def test_get_results_with_hive_conf(self) -> None:
         date_key = "logical_date" if AIRFLOW_V_3_0_PLUS else "execution_date"
         hql = [
             "set key",
@@ -1081,7 +1081,7 @@ class TestHiveServer2Hook:
         assert f"test_{date_key}" in output
         assert "test_dag_run_id" in output
 
-    def test_sqlalchemy_uri(self):
+    def test_sqlalchemy_uri(self) -> None:
         """Test sqlalchemy_url with connection parameters"""
 
         with mock.patch.object(HiveServer2Hook, "get_connection") as mock_get_conn:
@@ -1109,7 +1109,7 @@ class TestHiveCli:
     def setup_method(self):
         self.nondefault_schema = "nondefault"
 
-    def test_default_values(self):
+    def test_default_values(self) -> None:
         hook = MockHiveCliHook()
 
         assert hook.use_beeline
@@ -1127,7 +1127,7 @@ class TestHiveCli:
             ({"proxy_user": "a_user_proxy"}, "hive.server2.proxy.user=a_user_proxy", None),
         ],
     )
-    def test_get_proxy_user_value(self, extra_dejson, correct_proxy_user, proxy_user):
+    def test_get_proxy_user_value(self, extra_dejson, correct_proxy_user, proxy_user) -> None:
         hook = MockHiveCliHook()
         returner = mock.MagicMock()
         returner.extra_dejson = extra_dejson
@@ -1142,7 +1142,7 @@ class TestHiveCli:
         # Verify
         assert correct_proxy_user in result[2]
 
-    def test_get_wrong_principal(self):
+    def test_get_wrong_principal(self) -> None:
         hook = MockHiveCliHook()
         returner = mock.MagicMock()
         returner.extra_dejson = {"principal": "principal with ; semicolon"}
@@ -1177,7 +1177,7 @@ class TestHiveCli:
             ),
         ],
     )
-    def test_high_availability(self, extra_dejson, expected_keys):
+    def test_high_availability(self, extra_dejson, expected_keys) -> None:
         hook = MockHiveCliHook()
         returner = mock.MagicMock()
         returner.extra_dejson = extra_dejson

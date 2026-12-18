@@ -23,7 +23,7 @@ from airflow.task.trigger_rule import TriggerRule
 
 
 class TestTriggerRule:
-    def test_valid_trigger_rules(self):
+    def test_valid_trigger_rules(self) -> None:
         assert TriggerRule.is_valid(TriggerRule.ALL_SUCCESS)
         assert TriggerRule.is_valid(TriggerRule.ALL_FAILED)
         assert TriggerRule.is_valid(TriggerRule.ALL_DONE)

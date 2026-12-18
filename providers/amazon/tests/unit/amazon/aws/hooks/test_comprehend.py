@@ -29,12 +29,12 @@ class TestComprehendHook:
         ("test_hook", "service_name"),
         [pytest.param(ComprehendHook(), "comprehend", id="comprehend")],
     )
-    def test_comprehend_hook(self, test_hook, service_name):
+    def test_comprehend_hook(self, test_hook, service_name) -> None:
         comprehend_hook = ComprehendHook()
         assert comprehend_hook.conn is not None
 
     @mock.patch.object(ComprehendHook, "conn")
-    def test_validate_document_classifier_training_status_for_success(self, mock_conn):
+    def test_validate_document_classifier_training_status_for_success(self, mock_conn) -> None:
         mock_conn.describe_document_classifier.return_value = {
             "DocumentClassifierProperties": {
                 "DocumentClassifierArn": "arn:aws:comprehend:us-east-1:123456789012:document-classifier/docs-clasf/version/v1",
@@ -82,7 +82,7 @@ class TestComprehendHook:
         ComprehendHook().validate_document_classifier_training_status(document_classifier_arn=classifier_arn)
 
     @mock.patch.object(ComprehendHook, "conn")
-    def test_validate_document_classifier_training_status_for_warning(self, mock_conn):
+    def test_validate_document_classifier_training_status_for_warning(self, mock_conn) -> None:
         mock_conn.describe_document_classifier.return_value = {
             "DocumentClassifierProperties": {
                 "DocumentClassifierArn": "arn:aws:comprehend:us-east-1:123456789012:document-classifier/docs-clasf/version/v1",

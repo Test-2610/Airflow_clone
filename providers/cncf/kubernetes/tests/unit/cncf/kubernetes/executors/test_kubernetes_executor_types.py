@@ -38,7 +38,7 @@ from airflow.providers.common.compat.sdk import TaskInstanceKey
 
 
 @pytest.mark.parametrize("command_length", [0, 3, 4, 5])
-def test_legacy_workload_uuid_survives_command_args_split(command_length):
+def test_legacy_workload_uuid_survives_command_args_split(command_length) -> None:
     task_id = uuid4()
     command = [
         "python",
@@ -60,7 +60,7 @@ def test_legacy_workload_uuid_survives_command_args_split(command_length):
 
 
 @pytest.mark.parametrize("payload", [None, "invalid-json", "{}", '{"ti": {"id": "invalid"}}', "null"])
-def test_legacy_workload_without_valid_uuid_is_not_identified(payload):
+def test_legacy_workload_without_valid_uuid_is_not_identified(payload) -> None:
     command = ["python", "-m", "airflow.sdk.execution_time.execute_workload", "--json-string"]
     if payload is not None:
         command.append(payload)
@@ -73,7 +73,7 @@ def test_legacy_workload_without_valid_uuid_is_not_identified(payload):
 
 
 @pytest.mark.parametrize("annotation", ["invalid", "valid"])
-def test_annotation_takes_precedence_over_legacy_workload(annotation):
+def test_annotation_takes_precedence_over_legacy_workload(annotation) -> None:
     annotated_id = uuid4()
     workload_id = uuid4()
     pod = k8s.V1Pod(
@@ -101,7 +101,7 @@ def test_annotation_takes_precedence_over_legacy_workload(annotation):
     assert task_instance_id_from_pod(pod) == (annotated_id if annotation == "valid" else None)
 
 
-def test_pod_annotation_and_label_keys_are_stable():
+def test_pod_annotation_and_label_keys_are_stable() -> None:
     """These values are persisted on live pods; renaming them breaks adoption of running tasks."""
     assert ADOPTED == "adopted"
     assert ALL_NAMESPACES == "ALL_NAMESPACES"
@@ -109,7 +109,7 @@ def test_pod_annotation_and_label_keys_are_stable():
     assert POD_REVOKED_KEY == "airflow_pod_revoked"
 
 
-def test_kubernetes_job_defaults_to_no_image_override():
+def test_kubernetes_job_defaults_to_no_image_override() -> None:
     job = KubernetesJob(
         key=TaskInstanceKey("dag", "task", "run", 1, -1),
         command=["airflow", "tasks", "run"],
@@ -120,7 +120,7 @@ def test_kubernetes_job_defaults_to_no_image_override():
     assert job.kube_image is None
 
 
-def test_failure_details_fields_are_all_optional():
+def test_failure_details_fields_are_all_optional() -> None:
     assert FailureDetails.__total__ is False
     assert FailureDetails(exit_code=1) == {"exit_code": 1}
 
@@ -138,12 +138,12 @@ TYPES_MODULE = "airflow.providers.cncf.kubernetes.executors.kubernetes_executor_
         pytest.param(None, None, id="annotations-unset"),
     ],
 )
-def test_get_callback_id(annotations, expected):
+def test_get_callback_id(annotations, expected) -> None:
     assert get_callback_id(annotations) == expected
 
 
 @mock.patch(f"{TYPES_MODULE}.AIRFLOW_V_3_3_PLUS", False)
-def test_get_callback_id_is_none_before_airflow_3_3():
+def test_get_callback_id_is_none_before_airflow_3_3() -> None:
     assert get_callback_id({"callback_id": "abc"}) is None
 
 
@@ -156,10 +156,10 @@ def test_get_callback_id_is_none_before_airflow_3_3():
         pytest.param(None, None, id="annotations-unset"),
     ],
 )
-def test_get_connection_test_id(annotations, expected):
+def test_get_connection_test_id(annotations, expected) -> None:
     assert get_connection_test_id(annotations) == expected
 
 
 @mock.patch(f"{TYPES_MODULE}.AIRFLOW_V_3_3_PLUS", False)
-def test_get_connection_test_id_is_none_before_airflow_3_3():
+def test_get_connection_test_id_is_none_before_airflow_3_3() -> None:
     assert get_connection_test_id({"connection_test_id": "abc"}) is None

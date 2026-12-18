@@ -27,7 +27,7 @@ DOCUMENT_ID = "test-document-id"
 
 class TestAzureCosmosSensor:
     @mock.patch("airflow.providers.microsoft.azure.sensors.cosmos.AzureCosmosDBHook")
-    def test_should_call_hook_with_args(self, mock_hook):
+    def test_should_call_hook_with_args(self, mock_hook) -> None:
         mock_instance = mock_hook.return_value
         mock_instance.get_document.return_value = True  # Indicate document returned
         sensor = AzureCosmosDocumentSensor(
@@ -41,7 +41,7 @@ class TestAzureCosmosSensor:
         assert result is True
 
     @mock.patch("airflow.providers.microsoft.azure.sensors.cosmos.AzureCosmosDBHook")
-    def test_should_return_false_on_no_document(self, mock_hook):
+    def test_should_return_false_on_no_document(self, mock_hook) -> None:
         mock_instance = mock_hook.return_value
         mock_instance.get_document.return_value = None  # Indicate document not returned
         sensor = AzureCosmosDocumentSensor(

@@ -131,24 +131,24 @@ def _make_ti(dag_id: str = "tutorial_dag", queue: str = "executable") -> TaskIns
 
 
 class TestBinaryDigestCache:
-    def test_get_returns_none_for_missing_key(self):
+    def test_get_returns_none_for_missing_key(self) -> None:
         cache = _BinaryDigestCache(maxsize=4)
         assert cache.get(("/p", 0, 0, 0, 0)) is None
 
-    def test_put_then_get_returns_stored_digest(self):
+    def test_put_then_get_returns_stored_digest(self) -> None:
         cache = _BinaryDigestCache(maxsize=4)
         key = ("/p", 100, 1, 2, 3)
         cache.put(key, b"\xaa" * 32)
         assert cache.get(key) == b"\xaa" * 32
 
-    def test_put_updates_existing_key(self):
+    def test_put_updates_existing_key(self) -> None:
         cache = _BinaryDigestCache(maxsize=4)
         key = ("/p", 100, 1, 2, 3)
         cache.put(key, b"\xaa" * 32)
         cache.put(key, b"\xbb" * 32)
         assert cache.get(key) == b"\xbb" * 32
 
-    def test_eviction_drops_oldest_when_over_maxsize(self):
+    def test_eviction_drops_oldest_when_over_maxsize(self) -> None:
         cache = _BinaryDigestCache(maxsize=2)
         keys = [(f"/p{i}", i, 0, 0, 0) for i in range(3)]
         for i, k in enumerate(keys):
@@ -159,7 +159,7 @@ class TestBinaryDigestCache:
         assert cache.get(keys[1]) == bytes([1]) * 32
         assert cache.get(keys[2]) == bytes([2]) * 32
 
-    def test_get_promotes_entry_so_it_is_not_evicted_next(self):
+    def test_get_promotes_entry_so_it_is_not_evicted_next(self) -> None:
         cache = _BinaryDigestCache(maxsize=2)
         key_a = ("/a", 0, 0, 0, 0)
         key_b = ("/b", 0, 0, 0, 0)
@@ -175,7 +175,7 @@ class TestBinaryDigestCache:
         assert cache.get(key_b) is None
         assert cache.get(key_c) == b"\x03" * 32
 
-    def test_put_promotes_existing_entry(self):
+    def test_put_promotes_existing_entry(self) -> None:
         cache = _BinaryDigestCache(maxsize=2)
         key_a = ("/a", 0, 0, 0, 0)
         key_b = ("/b", 0, 0, 0, 0)
@@ -191,7 +191,7 @@ class TestBinaryDigestCache:
         assert cache.get(key_b) is None
         assert cache.get(key_c) == b"\x03" * 32
 
-    def test_clear_drops_all_entries(self):
+    def test_clear_drops_all_entries(self) -> None:
         cache = _BinaryDigestCache(maxsize=4)
         key = ("/p", 0, 0, 0, 0)
         cache.put(key, b"\xaa" * 32)
@@ -200,7 +200,7 @@ class TestBinaryDigestCache:
 
 
 class TestEnsureExecutable:
-    def test_adds_execute_bit_matching_read_bits(self, tmp_path):
+    def test_adds_execute_bit_matching_read_bits(self, tmp_path) -> None:
         path = tmp_path / "bundle"
         path.write_bytes(b"payload")
         path.chmod(0o644)
@@ -208,7 +208,7 @@ class TestEnsureExecutable:
         assert _ensure_executable(path) is None
         assert path.stat().st_mode & 0o777 == 0o755
 
-    def test_already_executable_returns_without_chmod(self, tmp_path):
+    def test_already_executable_returns_without_chmod(self, tmp_path) -> None:
         # 0o744 is already runnable by its owner but isn't the exact "read implies execute"
         # pattern this function would itself produce (0o755), so this also proves the
         # already-executable check is `os.access`, not a recomputed-mode comparison.
@@ -221,13 +221,13 @@ class TestEnsureExecutable:
 
         assert path.stat().st_mode & 0o777 == 0o744
 
-    def test_returns_reason_when_path_cannot_be_stat_ed(self, tmp_path):
+    def test_returns_reason_when_path_cannot_be_stat_ed(self, tmp_path) -> None:
         reason = _ensure_executable(tmp_path / "missing")
 
         assert reason is not None
         assert "cannot stat" in reason
 
-    def test_returns_reason_when_chmod_fails(self, tmp_path):
+    def test_returns_reason_when_chmod_fails(self, tmp_path) -> None:
         path = tmp_path / "bundle"
         path.write_bytes(b"payload")
         path.chmod(0o644)
@@ -240,13 +240,13 @@ class TestEnsureExecutable:
 
 
 class TestBundleFind:
-    def test_finds_matching_dag_id(self, tmp_path):
+    def test_finds_matching_dag_id(self, tmp_path) -> None:
         binary = _build_bundle(tmp_path / "my_bundle", dag_ids=["tutorial_dag", "other_dag"])
 
         bundle = _Bundle.find([tmp_path], "tutorial_dag")
         assert bundle.path == binary.resolve()
 
-    def test_picks_matching_bundle_among_many(self, tmp_path):
+    def test_picks_matching_bundle_among_many(self, tmp_path) -> None:
         _build_bundle(tmp_path / "alpha", dag_ids=["alpha_dag"])
         beta = _build_bundle(tmp_path / "beta", dag_ids=["beta_dag"])
         _build_bundle(tmp_path / "gamma", dag_ids=["gamma_dag"])
@@ -254,7 +254,7 @@ class TestBundleFind:
         bundle = _Bundle.find([tmp_path], "beta_dag")
         assert bundle.path == beta.resolve()
 
-    def test_searches_nested_subdirectories(self, tmp_path):
+    def test_searches_nested_subdirectories(self, tmp_path) -> None:
         nested = tmp_path / "team-a" / "release-2026.05"
         nested.mkdir(parents=True)
         target = _build_bundle(nested / "pipeline", dag_ids=["nested_dag"])
@@ -262,7 +262,7 @@ class TestBundleFind:
         bundle = _Bundle.find([tmp_path], "nested_dag")
         assert bundle.path == target.resolve()
 
-    def test_searches_multiple_roots(self, tmp_path):
+    def test_searches_multiple_roots(self, tmp_path) -> None:
         root_a = tmp_path / "a"
         root_b = tmp_path / "b"
         root_a.mkdir()
@@ -273,7 +273,7 @@ class TestBundleFind:
         bundle = _Bundle.find([root_a, root_b], "beta_dag")
         assert bundle.path == target.resolve()
 
-    def test_skips_non_bundle_files(self, tmp_path):
+    def test_skips_non_bundle_files(self, tmp_path) -> None:
         (tmp_path / "README.md").write_text("not a bundle")
         _make_executable(tmp_path / "stray_executable")
         binary = _build_bundle(tmp_path / "real_bundle", dag_ids=["tutorial_dag"])
@@ -281,7 +281,7 @@ class TestBundleFind:
         bundle = _Bundle.find([tmp_path], "tutorial_dag")
         assert bundle.path == binary.resolve()
 
-    def test_finds_and_marks_executable_a_non_executable_bundle(self, tmp_path):
+    def test_finds_and_marks_executable_a_non_executable_bundle(self, tmp_path) -> None:
         # An object-store Dag bundle has no concept of file permissions, so a synced
         # bundle file commonly arrives without its execute bit.
         non_exec = _build_bundle(tmp_path / "non_exec", dag_ids=["tutorial_dag"])
@@ -292,7 +292,7 @@ class TestBundleFind:
         assert bundle.path == non_exec.resolve()
         assert os.access(non_exec, os.X_OK)
 
-    def test_skips_bundle_when_marking_executable_fails(self, tmp_path):
+    def test_skips_bundle_when_marking_executable_fails(self, tmp_path) -> None:
         non_exec = _build_bundle(tmp_path / "non_exec", dag_ids=["tutorial_dag"])
         non_exec.chmod(non_exec.stat().st_mode & ~(stat.S_IEXEC | stat.S_IXGRP | stat.S_IXOTH))
 
@@ -307,15 +307,15 @@ class TestBundleFind:
         # The rejection reason surfaces the real cause, not a generic not-found.
         assert "cannot set executable bit" in str(exc_info.value)
 
-    def test_raises_when_not_found(self, tmp_path):
+    def test_raises_when_not_found(self, tmp_path) -> None:
         with pytest.raises(FileNotFoundError, match="cannot find executable bundle"):
             _Bundle.find([tmp_path], "nonexistent_dag")
 
-    def test_raises_when_directory_missing(self, tmp_path):
+    def test_raises_when_directory_missing(self, tmp_path) -> None:
         with pytest.raises(FileNotFoundError, match="cannot find executable bundle"):
             _Bundle.find([tmp_path / "does_not_exist"], "tutorial_dag")
 
-    def test_symlink_cycle_does_not_infinite_recurse(self, tmp_path):
+    def test_symlink_cycle_does_not_infinite_recurse(self, tmp_path) -> None:
         nested = tmp_path / "inner"
         nested.mkdir()
         target = _build_bundle(nested / "pipeline", dag_ids=["loop_dag"])
@@ -328,7 +328,7 @@ class TestBundleFind:
         bundle = _Bundle.find([tmp_path], "loop_dag")
         assert bundle.path == target.resolve()
 
-    def test_skips_bundle_with_corrupted_binary_region(self, tmp_path):
+    def test_skips_bundle_with_corrupted_binary_region(self, tmp_path) -> None:
         bundle_path = _build_bundle(tmp_path / "tampered", dag_ids=["tutorial_dag"])
         # Flip a byte in the binary region; the embedded SHA-256 no longer matches.
         data = bytearray(bundle_path.read_bytes())
@@ -343,13 +343,13 @@ class TestBundleFind:
 
         mock_log.debug.assert_any_call("Not a usable bundle; skipping", path=str(bundle_path), error=mock.ANY)
 
-    def test_captures_schema_version_from_metadata(self, tmp_path):
+    def test_captures_schema_version_from_metadata(self, tmp_path) -> None:
         _build_bundle(tmp_path / "with_schema", dag_ids=["tutorial_dag"])
 
         bundle = _Bundle.find([tmp_path], "tutorial_dag")
         assert bundle.schema_version == "2026-06-16"
 
-    def test_skips_bundle_when_schema_version_missing(self, tmp_path):
+    def test_skips_bundle_when_schema_version_missing(self, tmp_path) -> None:
         metadata = _make_metadata(["tutorial_dag"])
         del metadata["sdk"]["supervisor_schema_version"]
         bundle_path = _build_bundle(tmp_path / "no_schema", dag_ids=["tutorial_dag"], metadata=metadata)
@@ -365,7 +365,7 @@ class TestBundleFind:
             error=mock.ANY,
         )
 
-    def test_does_not_mark_executable_a_bundle_rejected_for_its_schema_version(self, tmp_path):
+    def test_does_not_mark_executable_a_bundle_rejected_for_its_schema_version(self, tmp_path) -> None:
         # The schema check must run, and reject, before the file is touched at all -- a rejected
         # bundle is never the one returned, so there is no reason to chmod it.
         metadata = _make_metadata(["tutorial_dag"])
@@ -378,7 +378,7 @@ class TestBundleFind:
 
         assert not os.access(bundle_path, os.X_OK)
 
-    def test_skips_bundle_with_unknown_schema_version(self, tmp_path):
+    def test_skips_bundle_with_unknown_schema_version(self, tmp_path) -> None:
         metadata = _make_metadata(["tutorial_dag"])
         metadata["sdk"]["supervisor_schema_version"] = "1999-01-01"
         bundle_path = _build_bundle(tmp_path / "bogus_schema", dag_ids=["tutorial_dag"], metadata=metadata)
@@ -398,7 +398,7 @@ class TestBundleFind:
         assert str(bundle_path.resolve()) in msg
         assert "1999-01-01" in msg
 
-    def test_logs_when_metadata_yaml_is_malformed(self, tmp_path):
+    def test_logs_when_metadata_yaml_is_malformed(self, tmp_path) -> None:
         bundle_path = _build_bundle(
             tmp_path / "bad_yaml",
             dag_ids=["tutorial_dag"],
@@ -415,7 +415,7 @@ class TestBundleFind:
             error=mock.ANY,
         )
 
-    def test_logs_when_metadata_is_not_a_mapping(self, tmp_path):
+    def test_logs_when_metadata_is_not_a_mapping(self, tmp_path) -> None:
         bundle_path = _build_bundle(
             tmp_path / "scalar_meta",
             dag_ids=["tutorial_dag"],
@@ -434,7 +434,7 @@ class TestBundleFind:
 
 
 class TestExecutableCoordinatorAttributes:
-    def test_build_command_scans_passed_roots_in_colocated_mode(self, tmp_path):
+    def test_build_command_scans_passed_roots_in_colocated_mode(self, tmp_path) -> None:
         binary = _build_bundle(tmp_path / "my_bundle", dag_ids=["tutorial_dag"])
         coordinator = ExecutableCoordinator()
         with coordinator._set_scan_roots([tmp_path]):
@@ -446,7 +446,7 @@ class TestExecutableCoordinatorAttributes:
 
 
 class TestBuildParseDagCommand:
-    def test_returns_the_bundle_and_its_schema_version(self, tmp_path):
+    def test_returns_the_bundle_and_its_schema_version(self, tmp_path) -> None:
         binary = _build_bundle(tmp_path / "my_bundle", dag_ids=["native_dag"])
 
         command, schema_version = ExecutableCoordinator()._build_parse_dag_command(path=binary)
@@ -454,7 +454,7 @@ class TestBuildParseDagCommand:
         assert command == [str(binary.resolve())]
         assert schema_version == "2026-06-16"
 
-    def test_marks_the_bundle_executable(self, tmp_path):
+    def test_marks_the_bundle_executable(self, tmp_path) -> None:
         binary = _build_bundle(tmp_path / "my_bundle")
         binary.chmod(0o644)
 
@@ -462,21 +462,21 @@ class TestBuildParseDagCommand:
 
         assert os.access(binary, os.X_OK)
 
-    def test_parses_a_bundle_that_registers_no_dag(self, tmp_path):
+    def test_parses_a_bundle_that_registers_no_dag(self, tmp_path) -> None:
         binary = _build_bundle(tmp_path / "handlers_only", dag_ids=[])
 
         command, _ = ExecutableCoordinator()._build_parse_dag_command(path=binary)
 
         assert command == [str(binary.resolve())]
 
-    def test_raises_for_a_file_that_is_not_a_bundle(self, tmp_path):
+    def test_raises_for_a_file_that_is_not_a_bundle(self, tmp_path) -> None:
         plain = tmp_path / "plain"
         plain.write_bytes(b"not a bundle")
 
         with pytest.raises(ValueError, match="is not a valid executable bundle"):
             ExecutableCoordinator()._build_parse_dag_command(path=plain)
 
-    def test_raises_for_a_tampered_bundle(self, tmp_path):
+    def test_raises_for_a_tampered_bundle(self, tmp_path) -> None:
         binary = _build_bundle(tmp_path / "tampered")
         data = bytearray(binary.read_bytes())
         data[0] ^= 0xFF
@@ -486,13 +486,13 @@ class TestBuildParseDagCommand:
         with pytest.raises(ValueError, match="SHA-256 does not match"):
             ExecutableCoordinator()._build_parse_dag_command(path=binary)
 
-    def test_raises_with_the_reason_for_an_unknown_footer_version(self, tmp_path):
+    def test_raises_with_the_reason_for_an_unknown_footer_version(self, tmp_path) -> None:
         binary = _build_bundle(tmp_path / "future", footer_ver=2)
 
         with pytest.raises(ValueError, match="is not a valid executable bundle: .*footer_ver=2"):
             ExecutableCoordinator()._build_parse_dag_command(path=binary)
 
-    def test_raises_when_the_bundle_omits_the_schema_version(self, tmp_path):
+    def test_raises_when_the_bundle_omits_the_schema_version(self, tmp_path) -> None:
         metadata = _make_metadata(["native_dag"])
         del metadata["sdk"]["supervisor_schema_version"]
         binary = _build_bundle(tmp_path / "no_schema", metadata=metadata)
@@ -500,7 +500,7 @@ class TestBuildParseDagCommand:
         with pytest.raises(ValueError, match="no usable supervisor schema version"):
             ExecutableCoordinator()._build_parse_dag_command(path=binary)
 
-    def test_raises_for_an_unknown_schema_version(self, tmp_path):
+    def test_raises_for_an_unknown_schema_version(self, tmp_path) -> None:
         metadata = _make_metadata(["native_dag"])
         metadata["sdk"]["supervisor_schema_version"] = "1999-01-01"
         binary = _build_bundle(tmp_path / "unknown_schema", metadata=metadata)
@@ -508,7 +508,7 @@ class TestBuildParseDagCommand:
         with pytest.raises(ValueError, match="no usable supervisor schema version"):
             ExecutableCoordinator()._build_parse_dag_command(path=binary)
 
-    def test_raises_when_the_bundle_cannot_be_made_executable(self, tmp_path):
+    def test_raises_when_the_bundle_cannot_be_made_executable(self, tmp_path) -> None:
         binary = _build_bundle(tmp_path / "locked")
 
         with (
@@ -523,7 +523,7 @@ class TestBuildParseDagCommand:
 
 
 class TestBuildDagFileCommand:
-    def test_runs_the_bundle_the_dag_was_parsed_from(self, tmp_path):
+    def test_runs_the_bundle_the_dag_was_parsed_from(self, tmp_path) -> None:
         binary = _build_bundle(tmp_path / "my_bundle", dag_ids=["native_dag"])
 
         command, schema_version = ExecutableCoordinator()._build_dag_file_command(
@@ -533,7 +533,7 @@ class TestBuildDagFileCommand:
         assert command == [str(binary.resolve())]
         assert schema_version == "2026-06-16"
 
-    def test_marks_the_bundle_executable(self, tmp_path):
+    def test_marks_the_bundle_executable(self, tmp_path) -> None:
         binary = _build_bundle(tmp_path / "my_bundle", dag_ids=["native_dag"])
         binary.chmod(0o644)
 
@@ -541,7 +541,7 @@ class TestBuildDagFileCommand:
 
         assert os.access(binary, os.X_OK)
 
-    def test_raises_for_a_file_that_is_not_a_bundle(self, tmp_path):
+    def test_raises_for_a_file_that_is_not_a_bundle(self, tmp_path) -> None:
         plain = tmp_path / "plain"
         plain.write_bytes(b"not a bundle")
 
@@ -550,7 +550,7 @@ class TestBuildDagFileCommand:
 
 
 class TestBuildExecuteTaskCommand:
-    def test_returns_resolved_executable_and_schema_version(self, tmp_path):
+    def test_returns_resolved_executable_and_schema_version(self, tmp_path) -> None:
         binary = _build_bundle(tmp_path / "my_bundle", dag_ids=["tutorial_dag"])
         ti = _make_ti(dag_id="tutorial_dag")
 
@@ -560,7 +560,7 @@ class TestBuildExecuteTaskCommand:
         assert command == [str(binary.resolve())]
         assert schema_version == "2026-06-16"
 
-    def test_raises_when_bundle_omits_schema_version(self, tmp_path):
+    def test_raises_when_bundle_omits_schema_version(self, tmp_path) -> None:
         metadata = _make_metadata(["tutorial_dag"])
         del metadata["sdk"]["supervisor_schema_version"]
         _build_bundle(tmp_path / "my_bundle", dag_ids=["tutorial_dag"], metadata=metadata)
@@ -573,7 +573,7 @@ class TestBuildExecuteTaskCommand:
         ):
             coordinator._build_execute_task_command(what=ti)
 
-    def test_raises_when_dag_id_not_found(self, tmp_path):
+    def test_raises_when_dag_id_not_found(self, tmp_path) -> None:
         _build_bundle(tmp_path / "my_bundle", dag_ids=["other_dag"])
         ti = _make_ti(dag_id="tutorial_dag")
 
@@ -654,12 +654,12 @@ class TestExecutableCoordinatorExecuteTask:
         assert popen_calls, "subprocess.Popen was not called"
         return popen_calls[0]
 
-    def test_executable_path_is_first_arg(self, bundles_dir, go_task_handlers, mock_client):
+    def test_executable_path_is_first_arg(self, bundles_dir, go_task_handlers, mock_client) -> None:
         cmd = self._captured_popen_cmd(go_task_handlers, mock_client)
         expected = str((bundles_dir / "my_bundle").resolve())
         assert cmd[0] == expected
 
-    def test_returns_execution_result(self, go_task_handlers, mock_client):
+    def test_returns_execution_result(self, go_task_handlers, mock_client) -> None:
         ti = _make_ti(dag_id="tutorial_dag")
         coordinator = ExecutableCoordinator(task_handler_bundle_name=go_task_handlers)
 

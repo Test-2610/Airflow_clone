@@ -51,20 +51,20 @@ class TestBaseBotoWaiter:
         client.meta.service_model.metadata = {"serviceFullName": "EC2"}
         return client
 
-    def test_init_defaults(self, mock_client):
+    def test_init_defaults(self, mock_client) -> None:
         waiter = BaseBotoWaiter(client=mock_client, model_config=SAMPLE_WAITER_MODEL_CONFIG)
         assert waiter.client is mock_client
         assert isinstance(waiter.model, WaiterModel)
         assert waiter.deferrable is False
 
-    def test_init_deferrable(self, mock_client):
+    def test_init_deferrable(self, mock_client) -> None:
         waiter = BaseBotoWaiter(client=mock_client, model_config=SAMPLE_WAITER_MODEL_CONFIG, deferrable=True)
         assert waiter.client is mock_client
         assert isinstance(waiter.model, WaiterModel)
         assert waiter.deferrable is True
 
     @mock.patch("airflow.providers.amazon.aws.waiters.base_waiter.create_waiter_with_client")
-    def test_waiter_sync(self, mock_create_waiter, mock_client):
+    def test_waiter_sync(self, mock_create_waiter, mock_client) -> None:
         waiter_instance = mock.MagicMock(spec=Waiter)
         mock_create_waiter.return_value = waiter_instance
 
@@ -79,7 +79,7 @@ class TestBaseBotoWaiter:
         assert result is waiter_instance
 
     @mock.patch.object(BaseBotoWaiter, "_get_async_waiter_with_client", autospec=True)
-    def test_waiter_deferrable(self, mock_get_async_waiter, mock_client):
+    def test_waiter_deferrable(self, mock_get_async_waiter, mock_client) -> None:
         boto_waiter = BaseBotoWaiter(
             client=mock_client, model_config=SAMPLE_WAITER_MODEL_CONFIG, deferrable=True
         )
@@ -88,7 +88,7 @@ class TestBaseBotoWaiter:
         mock_get_async_waiter.assert_called_once_with(boto_waiter, waiter_name="sample_waiter")
         assert result is mock_get_async_waiter.return_value
 
-    def test_get_async_waiter_with_client(self, mock_client):
+    def test_get_async_waiter_with_client(self, mock_client) -> None:
         # aiobotocore is an optional extra, so it has to be imported inside the test
         pytest.importorskip("aiobotocore")
 
@@ -103,7 +103,7 @@ class TestBaseBotoWaiter:
         )
         assert result is mock_async_create_waiter.return_value
 
-    def test_waiter_with_real_botocore_creation(self, mock_client):
+    def test_waiter_with_real_botocore_creation(self, mock_client) -> None:
         boto_waiter = BaseBotoWaiter(
             client=mock_client, model_config=SAMPLE_WAITER_MODEL_CONFIG, deferrable=False
         )
@@ -111,7 +111,7 @@ class TestBaseBotoWaiter:
         assert isinstance(real_waiter, Waiter)
         assert real_waiter.name == "sample_waiter"
 
-    def test_waiter_unknown_name_raises_value_error(self, mock_client):
+    def test_waiter_unknown_name_raises_value_error(self, mock_client) -> None:
         boto_waiter = BaseBotoWaiter(
             client=mock_client, model_config=SAMPLE_WAITER_MODEL_CONFIG, deferrable=False
         )

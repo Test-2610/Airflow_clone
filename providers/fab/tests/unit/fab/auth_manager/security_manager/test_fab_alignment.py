@@ -208,7 +208,7 @@ def _get_override_public_members() -> set[str]:
 
 
 class TestFabVersionAlignment:
-    def test_fab_version_matches_expected(self):
+    def test_fab_version_matches_expected(self) -> None:
         """Fail if installed FAB version doesn't match what override.py was aligned with.
 
         override.py vendors parts of FAB's security manager. When FAB is upgraded,
@@ -221,7 +221,7 @@ class TestFabVersionAlignment:
             f"transplant any relevant changes, then update EXPECTED_FAB_VERSION."
         )
 
-    def test_no_unaudited_fab_methods(self):
+    def test_no_unaudited_fab_methods(self) -> None:
         """Fail if FAB has public methods not present in override.py and not explicitly excluded.
 
         Every FAB public method must be either:
@@ -242,7 +242,7 @@ class TestFabVersionAlignment:
             f"AUDITED_EXCLUSIONS in test_fab_alignment.py with a justification."
         )
 
-    def test_no_stale_exclusions(self):
+    def test_no_stale_exclusions(self) -> None:
         """Warn if AUDITED_EXCLUSIONS contains methods that FAB no longer has."""
         fab_methods = _get_fab_public_methods()
         excluded = set(AUDITED_EXCLUSIONS.keys())
@@ -253,7 +253,7 @@ class TestFabVersionAlignment:
             f"Remove them from the exclusion list."
         )
 
-    def test_shared_method_signatures_compatible(self):
+    def test_shared_method_signatures_compatible(self) -> None:
         """Verify that methods present in both override.py and FAB have compatible signatures.
 
         For each method that override.py re-implements from FAB, check that the required
@@ -319,7 +319,7 @@ class TestUpdateUserChangedOn:
     """Test the changed_on fix transplanted from FAB 5.1.0."""
 
     @mock.patch("airflow.providers.fab.auth_manager.security_manager.override.log")
-    def test_update_user_sets_changed_on_when_roles_change(self, mock_log):
+    def test_update_user_sets_changed_on_when_roles_change(self, mock_log) -> None:
         sm = EmptySecurityManager()
 
         old_role = Mock(spec=Role, id=1)
@@ -351,7 +351,7 @@ class TestUpdateUserChangedOn:
         mock_session.commit.assert_called_once()
 
     @mock.patch("airflow.providers.fab.auth_manager.security_manager.override.log")
-    def test_update_user_does_not_set_changed_on_when_roles_unchanged(self, mock_log):
+    def test_update_user_does_not_set_changed_on_when_roles_unchanged(self, mock_log) -> None:
         sm = EmptySecurityManager()
 
         role = Mock(spec=Role, id=1)
@@ -380,7 +380,7 @@ class TestUpdateUserChangedOn:
         mock_session.commit.assert_called_once()
 
     @mock.patch("airflow.providers.fab.auth_manager.security_manager.override.log")
-    def test_update_user_sets_changed_on_when_groups_change(self, mock_log):
+    def test_update_user_sets_changed_on_when_groups_change(self, mock_log) -> None:
         sm = EmptySecurityManager()
 
         role = Mock(spec=Role, id=1)

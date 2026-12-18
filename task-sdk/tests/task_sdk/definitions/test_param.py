@@ -33,14 +33,14 @@ from tests_common.test_utils.config import conf_vars
 
 
 class TestParam:
-    def test_param_without_schema(self):
+    def test_param_without_schema(self) -> None:
         p = Param("test")
         assert p.resolve() == "test"
 
         p.value = 10
         assert p.resolve() == 10
 
-    def test_null_param(self):
+    def test_null_param(self) -> None:
         p = Param()
         with pytest.raises(ParamValidationError, match="No value passed and Param has no default value"):
             p.resolve()
@@ -62,7 +62,7 @@ class TestParam:
         with pytest.raises(ParamValidationError):
             p.resolve("test")
 
-    def test_string_param(self):
+    def test_string_param(self) -> None:
         p = Param("test", type="string")
         assert p.resolve() == "test"
 
@@ -87,7 +87,7 @@ class TestParam:
             pytest.param("2022-01-02T03:04:05+04:00", id="seconds-custom-timezone"),
         ],
     )
-    def test_string_rfc3339_datetime_format(self, dt):
+    def test_string_rfc3339_datetime_format(self, dt) -> None:
         """Test valid rfc3339 datetime."""
         assert Param(dt, type="string", format="date-time").resolve() == dt
 
@@ -99,13 +99,13 @@ class TestParam:
             pytest.param("Thu, 04 Mar 2021 05:06:07 GMT", id="rfc2822-datetime"),
         ],
     )
-    def test_string_datetime_invalid_format(self, dt):
+    def test_string_datetime_invalid_format(self, dt) -> None:
         """Test invalid iso8601 and rfc3339 datetime format."""
         with pytest.raises(ParamValidationError, match="is not a 'date-time'"):
             Param(dt, type="string", format="date-time").resolve()
 
     @mock.patch.dict(FormatChecker.checkers)
-    def test_string_datetime_validated_without_rfc3339_validator(self):
+    def test_string_datetime_validated_without_rfc3339_validator(self) -> None:
         """A default install has no rfc3339-validator, so jsonschema registers no date-time checker."""
         FormatChecker.checkers.pop("date-time", None)
         with pytest.raises(ParamValidationError, match="is not a 'date-time'"):
@@ -113,11 +113,11 @@ class TestParam:
         assert Param("2024-01-01t00:00:00z", type="string", format="date-time").resolve()
 
     @pytest.mark.parametrize("value", ["2024-01-01T00:00:00", "2024-01-01 00:00:00+00:00"])
-    def test_string_iso8601_datetime_warns_and_is_accepted_unchanged(self, value):
+    def test_string_iso8601_datetime_warns_and_is_accepted_unchanged(self, value) -> None:
         with pytest.warns(RemovedInAirflow4Warning, match="is deprecated"):
             assert Param(value, type="string", format="date-time").resolve() == value
 
-    def test_string_time_format(self):
+    def test_string_time_format(self) -> None:
         """Test string time format."""
         assert Param("03:04:05", type="string", format="time").resolve() == "03:04:05"
 
@@ -137,7 +137,7 @@ class TestParam:
             "2021-01-01",
         ],
     )
-    def test_string_date_format(self, date_string):
+    def test_string_date_format(self, date_string) -> None:
         """Test string date format."""
         assert Param(date_string, type="string", format="date").resolve() == date_string
 
@@ -151,7 +151,7 @@ class TestParam:
             "20120503",
         ],
     )
-    def test_string_date_format_error(self, date_string):
+    def test_string_date_format_error(self, date_string) -> None:
         """Test string date format failures."""
         with pytest.raises(ParamValidationError, match="is not a 'date'"):
             Param(date_string, type="string", format="date").resolve()
@@ -170,7 +170,7 @@ class TestParam:
             pytest.param("PT1.5H", id="fractional-hours-dot"),
         ],
     )
-    def test_string_duration_format(self, duration):
+    def test_string_duration_format(self, duration) -> None:
         """Test valid ISO 8601 duration strings."""
         assert Param(duration, type="string", format="duration").resolve() == duration
 
@@ -184,12 +184,12 @@ class TestParam:
             pytest.param("1Y2M", id="no-P-prefix"),
         ],
     )
-    def test_string_duration_format_error(self, duration):
+    def test_string_duration_format_error(self, duration) -> None:
         """Test invalid ISO 8601 duration strings."""
         with pytest.raises(ParamValidationError, match="is not a 'duration'"):
             Param(duration, type="string", format="duration").resolve()
 
-    def test_int_param(self):
+    def test_int_param(self) -> None:
         p = Param(5)
         assert p.resolve() == 5
 
@@ -199,7 +199,7 @@ class TestParam:
         with pytest.raises(ParamValidationError):
             p.resolve(value=20)
 
-    def test_number_param(self):
+    def test_number_param(self) -> None:
         p = Param(42, type="number")
         assert p.resolve() == 42
 
@@ -210,35 +210,35 @@ class TestParam:
         with pytest.raises(ParamValidationError):
             p.resolve()
 
-    def test_list_param(self):
+    def test_list_param(self) -> None:
         p = Param([1, 2], type="array")
         assert p.resolve() == [1, 2]
 
-    def test_dict_param(self):
+    def test_dict_param(self) -> None:
         p = Param({"a": 1, "b": 2}, type="object")
         assert p.resolve() == {"a": 1, "b": 2}
 
-    def test_composite_param(self):
+    def test_composite_param(self) -> None:
         p = Param(type=["string", "number"])
         assert p.resolve(value="abc") == "abc"
         assert p.resolve(value=5.0) == 5.0
 
-    def test_param_with_description(self):
+    def test_param_with_description(self) -> None:
         p = Param(10, description="Sample description")
         assert p.description == "Sample description"
 
-    def test_suppress_exception(self):
+    def test_suppress_exception(self) -> None:
         p = Param("abc", type="string", minLength=2, maxLength=4)
         assert p.resolve() == "abc"
 
         p.value = "long_string"
         assert p.resolve(suppress_exception=True) is None
 
-    def test_explicit_schema(self):
+    def test_explicit_schema(self) -> None:
         p = Param("abc", schema={type: "string"})
         assert p.resolve() == "abc"
 
-    def test_custom_param(self):
+    def test_custom_param(self) -> None:
         class S3Param(Param):
             def __init__(self, path: str):
                 schema = {"type": "string", "pattern": r"s3:\/\/(.+?)\/(.+)"}
@@ -251,12 +251,12 @@ class TestParam:
         with pytest.raises(ParamValidationError):
             p.resolve()
 
-    def test_value_saved(self):
+    def test_value_saved(self) -> None:
         p = Param("hello", type="string")
         assert p.resolve("world") == "world"
         assert p.resolve() == "world"
 
-    def test_dump(self):
+    def test_dump(self) -> None:
         p = Param("hello", description="world", type="string", minLength=2)
         dump = p.dump()
         assert dump == {
@@ -277,7 +277,7 @@ class TestParam:
             Param(),
         ],
     )
-    def test_param_serialization(self, param: Param):
+    def test_param_serialization(self, param: Param) -> None:
         """
         Test to make sure that native Param objects can be correctly serialized
         """
@@ -299,7 +299,7 @@ class TestParam:
             pytest.param({"b": 1}, False, id="default-JSON-serializable"),  # Param init should not warn
         ],
     )
-    def test_param_json_validation(self, default, should_raise):
+    def test_param_json_validation(self, default, should_raise) -> None:
         exception_msg = "All provided parameters must be json-serializable"
         cm = pytest.raises(ParamValidationError, match=exception_msg) if should_raise else nullcontext()
         with cm:
@@ -312,7 +312,7 @@ class TestParam:
 
 
 class TestParamsDict:
-    def test_params_dict(self):
+    def test_params_dict(self) -> None:
         # Init with a simple dictionary
         pd = ParamsDict(dict_obj={"key": "value"})
         assert isinstance(pd.get_param("key"), Param)
@@ -350,7 +350,7 @@ class TestParamsDict:
         pd2["key"] = 1
         pd2.validate()
 
-    def test_update(self):
+    def test_update(self) -> None:
         pd = ParamsDict({"key": Param("value", type="string")})
 
         pd.update({"key": "a"})
@@ -359,12 +359,12 @@ class TestParamsDict:
         with pytest.raises(ParamValidationError, match=r"Invalid input for param key: 1 is not"):
             pd.update({"key": 1})
 
-    def test_repr(self):
+    def test_repr(self) -> None:
         pd = ParamsDict({"key": Param("value", type="string")})
         assert repr(pd) == "{'key': 'value'}"
 
     @pytest.mark.parametrize("source", ("dag", "task"))
-    def test_fill_missing_param_source(self, source: Literal["dag", "task"]):
+    def test_fill_missing_param_source(self, source: Literal["dag", "task"]) -> None:
         pd = ParamsDict(
             {
                 "key": Param("value", type="string"),
@@ -375,7 +375,7 @@ class TestParamsDict:
         for param in pd.values():
             assert param.source == source
 
-    def test_fill_missing_param_source_not_overwrite_existing(self):
+    def test_fill_missing_param_source_not_overwrite_existing(self) -> None:
         pd = ParamsDict(
             {
                 "key": Param("value", type="string", source="dag"),
@@ -391,7 +391,7 @@ class TestParamsDict:
         ):
             assert pd.get_param(key).source == expected_source
 
-    def test_filter_params_by_source(self):
+    def test_filter_params_by_source(self) -> None:
         pd = ParamsDict(
             {
                 "key": Param("value", type="string", source="dag"),
@@ -416,12 +416,12 @@ class TestDagParam:
             pytest.param({}, "from-default", id="default-without-params"),
         ],
     )
-    def test_resolve(self, context, expected):
+    def test_resolve(self, context, expected) -> None:
         dag = DAG("dag_with_param", schedule=None)
 
         assert dag.param("x", "from-default").resolve(context) == expected
 
-    def test_resolve_same_name_with_different_defaults(self):
+    def test_resolve_same_name_with_different_defaults(self) -> None:
         dag = DAG("dag_with_param", schedule=None)
         first = dag.param("x", "first")
         second = dag.param("x", "second")
@@ -442,7 +442,7 @@ class TestProcessParams:
         return task
 
     @mock.patch("airflow.sdk.definitions.param.mask_secret", autospec=True)
-    def test_masks_string_param_declared_as_password(self, mock_mask_secret):
+    def test_masks_string_param_declared_as_password(self, mock_mask_secret) -> None:
         dag = self._make_dag({"one_time_code": Param("default", type="string", format="password")})
         task = self._make_task()
 
@@ -457,7 +457,7 @@ class TestProcessParams:
         mock_mask_secret.assert_any_call("super-secret-value")
 
     @mock.patch("airflow.sdk.definitions.param.mask_secret", autospec=True)
-    def test_does_not_mask_plain_string_param(self, mock_mask_secret):
+    def test_does_not_mask_plain_string_param(self, mock_mask_secret) -> None:
         dag = self._make_dag({"greeting": Param("default", type="string")})
         task = self._make_task()
 
@@ -467,7 +467,7 @@ class TestProcessParams:
         mock_mask_secret.assert_not_called()
 
     @mock.patch("airflow.sdk.definitions.param.mask_secret", autospec=True)
-    def test_ignores_non_string_password_format_param(self, mock_mask_secret):
+    def test_ignores_non_string_password_format_param(self, mock_mask_secret) -> None:
         # format="password" on a non-string type is not a supported combination;
         # it must not crash and must not attempt to mask a non-string value.
         dag = self._make_dag({"retry_count": Param(3, type="integer", format="password")})
@@ -479,7 +479,7 @@ class TestProcessParams:
         mock_mask_secret.assert_not_called()
 
     @mock.patch("airflow.sdk.definitions.param.mask_secret", autospec=True)
-    def test_does_not_mask_when_key_has_no_declared_param(self, mock_mask_secret):
+    def test_does_not_mask_when_key_has_no_declared_param(self, mock_mask_secret) -> None:
         dag = self._make_dag({})
         task = self._make_task()
 
@@ -490,7 +490,7 @@ class TestProcessParams:
 
     @mock.patch("airflow.sdk.definitions.param.logger", autospec=True)
     @mock.patch("airflow.sdk.definitions.param.mask_secret", autospec=True)
-    def test_masks_dagrun_conf_value_before_debug_log(self, mock_mask_secret, mock_logger):
+    def test_masks_dagrun_conf_value_before_debug_log(self, mock_mask_secret, mock_logger) -> None:
         # Regression test: dag_run_conf_overrides_params=True (the default) logs dagrun_conf via
         # logger.debug(). mask_secret() must be called before that log line, not after, or the
         # SecretsMasker filter won't yet know to redact the value from the emitted log record.
@@ -511,7 +511,7 @@ class TestProcessParams:
 
     @mock.patch("airflow.sdk.definitions.param.logger", autospec=True)
     @mock.patch("airflow.sdk.definitions.param.mask_secret", autospec=True)
-    def test_masks_password_default_before_debug_log(self, mock_mask_secret, mock_logger):
+    def test_masks_password_default_before_debug_log(self, mock_mask_secret, mock_logger) -> None:
         # Regression test: a password-format param's *default* value (never overridden by
         # dagrun_conf) must also be registered before the debug log line, since that log line
         # renders `params` itself, not just `dagrun_conf`. Masking only dagrun_conf's values
@@ -535,7 +535,7 @@ class TestProcessParams:
 
     @conf_vars({("core", "dag_run_conf_overrides_params"): "False"})
     @mock.patch("airflow.sdk.definitions.param.mask_secret", autospec=True)
-    def test_masks_dagrun_conf_even_when_overrides_params_disabled(self, mock_mask_secret):
+    def test_masks_dagrun_conf_even_when_overrides_params_disabled(self, mock_mask_secret) -> None:
         # Regression test: dag_run.conf remains readable from task code/templates via
         # context["dag_run"].conf regardless of dag_run_conf_overrides_params, so a password-format
         # value in dagrun_conf must be masked even when this setting is False and dagrun_conf never
@@ -553,7 +553,7 @@ class TestProcessParams:
         mock_mask_secret.assert_any_call("super-secret-value")
 
     @mock.patch("airflow.sdk.definitions.param.mask_secret", autospec=True)
-    def test_masks_optional_string_param_declared_as_password(self, mock_mask_secret):
+    def test_masks_optional_string_param_declared_as_password(self, mock_mask_secret) -> None:
         dag = self._make_dag({"one_time_code": Param(None, type=["string", "null"], format="password")})
         task = self._make_task()
 

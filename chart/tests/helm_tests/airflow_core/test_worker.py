@@ -33,7 +33,7 @@ class TestWorker:
             ({"celery": {"persistence": {"enabled": True}}}, "StatefulSet"),
         ],
     )
-    def test_worker_kind(self, workers_values, kind):
+    def test_worker_kind(self, workers_values, kind) -> None:
         """Test worker kind is StatefulSet when worker persistence is enabled."""
         docs = render_chart(
             values={
@@ -45,14 +45,14 @@ class TestWorker:
 
         assert kind == jmespath.search("kind", docs[0])
 
-    def test_revision_history_limit_default(self):
+    def test_revision_history_limit_default(self) -> None:
         docs = render_chart(
             show_only=["templates/workers/worker-deployment.yaml"],
         )
 
         assert jmespath.search("spec.revisionHistoryLimit", docs[0]) is None
 
-    def test_revision_history_limit_global_unset(self):
+    def test_revision_history_limit_global_unset(self) -> None:
         docs = render_chart(
             values={"revisionHistoryLimit": None},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -60,7 +60,7 @@ class TestWorker:
 
         assert jmespath.search("spec.revisionHistoryLimit", docs[0]) is None
 
-    def test_revision_history_limit_global(self):
+    def test_revision_history_limit_global(self) -> None:
         docs = render_chart(
             values={"revisionHistoryLimit": 8},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -68,7 +68,7 @@ class TestWorker:
 
         assert jmespath.search("spec.revisionHistoryLimit", docs[0]) == 8
 
-    def test_revision_history_limit(self):
+    def test_revision_history_limit(self) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"revisionHistoryLimit": 8}}},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -84,7 +84,7 @@ class TestWorker:
             ({"celery": {"revisionHistoryLimit": 0}}, 10, 0),
         ],
     )
-    def test_revision_history_limit_zero(self, worker_values, global_limit, expected):
+    def test_revision_history_limit_zero(self, worker_values, global_limit, expected) -> None:
         """Test that revisionHistoryLimit can be set to 0."""
         values = {"workers": worker_values}
         if global_limit is not None:
@@ -96,7 +96,7 @@ class TestWorker:
 
         assert jmespath.search("spec.revisionHistoryLimit", docs[0]) == expected
 
-    def test_should_add_extra_containers_with_template(self):
+    def test_should_add_extra_containers_with_template(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -122,7 +122,7 @@ class TestWorker:
             }
         ]
 
-    def test_persistent_volume_claim_retention_policy(self):
+    def test_persistent_volume_claim_retention_policy(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -139,7 +139,7 @@ class TestWorker:
             "whenDeleted": "Delete",
         }
 
-    def test_disable_wait_for_migration(self):
+    def test_disable_wait_for_migration(self) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"waitForMigrations": {"enabled": False}}}},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -149,7 +149,7 @@ class TestWorker:
         )
         assert actual is None
 
-    def test_wait_for_migration_default(self):
+    def test_wait_for_migration_default(self) -> None:
         docs = render_chart(
             show_only=["templates/workers/worker-deployment.yaml"],
         )
@@ -210,7 +210,7 @@ class TestWorker:
                 for m in mounts
             )
 
-    def test_should_add_extra_init_containers(self):
+    def test_should_add_extra_init_containers(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -232,7 +232,7 @@ class TestWorker:
             }
         ]
 
-    def test_should_template_extra_init_containers(self):
+    def test_should_template_extra_init_containers(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -247,7 +247,7 @@ class TestWorker:
             {"name": "release-name-test-init-container"}
         ]
 
-    def test_should_add_extra_volume(self):
+    def test_should_add_extra_volume(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -261,7 +261,7 @@ class TestWorker:
         # [:-1] -> Skipping config volume
         assert jmespath.search("spec.template.spec.volumes[:-1].name", docs[0]) == ["test-volume-airflow"]
 
-    def test_should_add_extra_volume_mount(self):
+    def test_should_add_extra_volume_mount(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -285,7 +285,7 @@ class TestWorker:
         assert {"name": "test-volume-airflow", "mountPath": "/opt/test"} in volume_mounts
         assert {"name": "test", "mountPath": "/opt"} not in volume_mounts
 
-    def test_should_add_global_volume_and_global_volume_mount(self):
+    def test_should_add_global_volume_and_global_volume_mount(self) -> None:
         docs = render_chart(
             values={
                 "volumes": [{"name": "test-volume", "emptyDir": {}}],
@@ -299,7 +299,7 @@ class TestWorker:
             jmespath.search("spec.template.spec.containers[0].volumeMounts[0].name", docs[0]) == "test-volume"
         )
 
-    def test_should_add_extraEnvs(self):
+    def test_should_add_extraEnvs(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -336,7 +336,7 @@ class TestWorker:
             "valueFrom": {"configMapKeyRef": {"name": "my-config-map", "key": "my-key"}},
         } in jmespath.search("spec.template.spec.containers[0].env", docs[0])
 
-    def test_should_add_extraEnvs_to_wait_for_migration_container(self):
+    def test_should_add_extraEnvs_to_wait_for_migration_container(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -350,7 +350,7 @@ class TestWorker:
             "spec.template.spec.initContainers[0].env", docs[0]
         )
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -367,7 +367,7 @@ class TestWorker:
         assert labels["test_label"] == "test_label_value"
         assert "key" not in labels
 
-    def test_workers_host_aliases(self):
+    def test_workers_host_aliases(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -397,7 +397,7 @@ class TestWorker:
             ({"celery": {"updateStrategy": None, "persistence": {"enabled": True}}}, None),
         ],
     )
-    def test_workers_update_strategy(self, workers_values, expected_update_strategy):
+    def test_workers_update_strategy(self, workers_values, expected_update_strategy) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -423,7 +423,7 @@ class TestWorker:
             ),
         ],
     )
-    def test_workers_strategy(self, workers_values, expected_strategy):
+    def test_workers_strategy(self, workers_values, expected_strategy) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -434,7 +434,7 @@ class TestWorker:
 
         assert expected_strategy == jmespath.search("spec.strategy", docs[0])
 
-    def test_affinity(self):
+    def test_affinity(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -474,7 +474,7 @@ class TestWorker:
             }
         }
 
-    def test_tolerations(self):
+    def test_tolerations(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -499,7 +499,7 @@ class TestWorker:
             {"key": "dynamic-pods", "operator": "Equal", "value": "true", "effect": "NoSchedule"}
         ]
 
-    def test_topology_spread_constraints(self):
+    def test_topology_spread_constraints(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -527,7 +527,7 @@ class TestWorker:
             }
         ]
 
-    def test_node_selector(self):
+    def test_node_selector(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -539,7 +539,7 @@ class TestWorker:
         assert jmespath.search("kind", docs[0]) == "StatefulSet"
         assert jmespath.search("spec.template.spec.nodeSelector", docs[0]) == {"diskType": "ssd"}
 
-    def test_affinity_overwrite(self):
+    def test_affinity_overwrite(self) -> None:
         expected_affinity = {
             "nodeAffinity": {
                 "requiredDuringSchedulingIgnoredDuringExecution": {
@@ -576,7 +576,7 @@ class TestWorker:
 
         assert expected_affinity == jmespath.search("spec.template.spec.affinity", docs[0])
 
-    def test_tolerations_overwrite(self):
+    def test_tolerations_overwrite(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -602,7 +602,7 @@ class TestWorker:
             {"key": "dynamic-pods", "operator": "Equal", "value": "true", "effect": "NoSchedule"}
         ]
 
-    def test_topology_spread_constraints_overwrite(self):
+    def test_topology_spread_constraints_overwrite(self) -> None:
         expected_topology_spread_constraints = {
             "maxSkew": 1,
             "topologyKey": "foo",
@@ -628,7 +628,7 @@ class TestWorker:
             "spec.template.spec.topologySpreadConstraints", docs[0]
         )
 
-    def test_node_selector_overwrite(self):
+    def test_node_selector_overwrite(self) -> None:
         docs = render_chart(
             values={
                 "workers": {"celery": {"nodeSelector": {"diskType": "ssd"}}},
@@ -647,7 +647,7 @@ class TestWorker:
             (None, {"celery": {"schedulerName": None}}, None),
         ],
     )
-    def test_scheduler_name(self, base_scheduler_name, worker_values, expected):
+    def test_scheduler_name(self, base_scheduler_name, worker_values, expected) -> None:
         docs = render_chart(
             values={
                 "schedulerName": base_scheduler_name,
@@ -663,7 +663,7 @@ class TestWorker:
         else:
             assert scheduler_name is None
 
-    def test_should_create_default_affinity(self):
+    def test_should_create_default_affinity(self) -> None:
         docs = render_chart(show_only=["templates/workers/worker-deployment.yaml"])
 
         assert jmespath.search(
@@ -673,7 +673,7 @@ class TestWorker:
             docs[0],
         ) == {"component": "worker"}
 
-    def test_runtime_class_name_values_are_configurable(self):
+    def test_runtime_class_name_values_are_configurable(self) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"runtimeClassName": "nvidia"}}},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -681,7 +681,7 @@ class TestWorker:
 
         assert jmespath.search("spec.template.spec.runtimeClassName", docs[0]) == "nvidia"
 
-    def test_livenessprobe_default_command(self):
+    def test_livenessprobe_default_command(self) -> None:
         docs = render_chart(
             show_only=["templates/workers/worker-deployment.yaml"],
         )
@@ -692,7 +692,7 @@ class TestWorker:
         assert "airflow.providers.celery.executors.celery_executor.app" in livenessprobe_cmd[-1]
         assert "socket.gethostname()" in livenessprobe_cmd[-1]
 
-    def test_livenessprobe_values_overwrite(self):
+    def test_livenessprobe_values_overwrite(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -721,7 +721,7 @@ class TestWorker:
             },
         }
 
-    def test_disable_livenessprobe(self):
+    def test_disable_livenessprobe(self) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"livenessProbe": {"enabled": False}}}},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -730,7 +730,7 @@ class TestWorker:
         livenessprobe = jmespath.search("spec.template.spec.containers[0].livenessProbe", docs[0])
         assert livenessprobe is None
 
-    def test_livenessprobe_termination_grace_period_unset_by_default(self):
+    def test_livenessprobe_termination_grace_period_unset_by_default(self) -> None:
         docs = render_chart(show_only=["templates/workers/worker-deployment.yaml"])
 
         assert (
@@ -740,7 +740,7 @@ class TestWorker:
             is None
         )
 
-    def test_livenessprobe_termination_grace_period(self):
+    def test_livenessprobe_termination_grace_period(self) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"livenessProbe": {"terminationGracePeriodSeconds": 120}}}},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -753,14 +753,14 @@ class TestWorker:
             == 120
         )
 
-    def test_livenessprobe_termination_grace_period_rejects_zero(self):
+    def test_livenessprobe_termination_grace_period_rejects_zero(self) -> None:
         with pytest.raises(HelmFailedError):
             render_chart(
                 values={"workers": {"celery": {"livenessProbe": {"terminationGracePeriodSeconds": 0}}}},
                 show_only=["templates/workers/worker-deployment.yaml"],
             )
 
-    def test_extra_init_container_restart_policy_is_configurable(self):
+    def test_extra_init_container_restart_policy_is_configurable(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -801,7 +801,7 @@ class TestWorker:
             ),
         ],
     )
-    def test_logs_persistence_changes_volume(self, log_values, expected_volume):
+    def test_logs_persistence_changes_volume(self, log_values, expected_volume) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -813,7 +813,7 @@ class TestWorker:
 
         assert {"name": "logs", **expected_volume} in jmespath.search("spec.template.spec.volumes", docs[0])
 
-    def test_worker_resources_are_configurable(self):
+    def test_worker_resources_are_configurable(self) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"resources": {"requests": {"cpu": "300m", "memory": "169Mi"}}}}},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -828,13 +828,13 @@ class TestWorker:
             "requests": {"cpu": "300m", "memory": "169Mi"}
         }
 
-    def test_worker_resources_are_not_added_by_default(self):
+    def test_worker_resources_are_not_added_by_default(self) -> None:
         docs = render_chart(
             show_only=["templates/workers/worker-deployment.yaml"],
         )
         assert jmespath.search("spec.template.spec.containers[0].resources", docs[0]) == {}
 
-    def test_no_airflow_local_settings(self):
+    def test_no_airflow_local_settings(self) -> None:
         docs = render_chart(
             values={"airflowLocalSettings": None}, show_only=["templates/workers/worker-deployment.yaml"]
         )
@@ -843,7 +843,7 @@ class TestWorker:
         volume_mounts_init = jmespath.search("spec.template.spec.containers[0].volumeMounts", docs[0])
         assert "airflow_local_settings.py" not in str(volume_mounts_init)
 
-    def test_airflow_local_settings(self):
+    def test_airflow_local_settings(self) -> None:
         docs = render_chart(
             values={"airflowLocalSettings": "# Well hello!"},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -857,7 +857,7 @@ class TestWorker:
         assert volume_mount in jmespath.search("spec.template.spec.containers[0].volumeMounts", docs[0])
         assert volume_mount in jmespath.search("spec.template.spec.initContainers[0].volumeMounts", docs[0])
 
-    def test_airflow_local_settings_kerberos_sidecar(self):
+    def test_airflow_local_settings_kerberos_sidecar(self) -> None:
         docs = render_chart(
             values={
                 "airflowLocalSettings": "# Well hello!",
@@ -875,7 +875,7 @@ class TestWorker:
         )
 
     @pytest.mark.parametrize("readonly_cache", [False, True])
-    def test_kerberos_readonly_cache(self, readonly_cache: bool):
+    def test_kerberos_readonly_cache(self, readonly_cache: bool) -> None:
         docs = render_chart(
             name="test-release",
             values={
@@ -893,7 +893,7 @@ class TestWorker:
             == readonly_cache
         )
 
-    def test_default_command_and_args_airflow_version(self):
+    def test_default_command_and_args_airflow_version(self) -> None:
         docs = render_chart(
             show_only=["templates/workers/worker-deployment.yaml"],
         )
@@ -912,7 +912,7 @@ class TestWorker:
             ({"celery": {"command": ["custom", "{{ .Release.Name }}"]}}, ["custom", "release-name"]),
         ],
     )
-    def test_should_add_command(self, workers_values, expected):
+    def test_should_add_command(self, workers_values, expected) -> None:
         docs = render_chart(
             values={"workers": workers_values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -927,7 +927,7 @@ class TestWorker:
             {"celery": {"command": []}},
         ],
     )
-    def test_should_not_add_command(self, workers_values):
+    def test_should_not_add_command(self, workers_values) -> None:
         docs = render_chart(
             values={"workers": workers_values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -943,7 +943,7 @@ class TestWorker:
             ({"celery": {"args": ["custom", "args", "{{ .Release.Service }}"]}}, ["custom", "args", "Helm"]),
         ],
     )
-    def test_should_add_args(self, workers_values, expected):
+    def test_should_add_args(self, workers_values, expected) -> None:
         docs = render_chart(
             values={"workers": workers_values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -951,7 +951,7 @@ class TestWorker:
 
         assert expected == jmespath.search("spec.template.spec.containers[0].args", docs[0])
 
-    def test_dags_gitsync_sidecar_and_init_container(self):
+    def test_dags_gitsync_sidecar_and_init_container(self) -> None:
         docs = render_chart(
             values={"dags": {"gitSync": {"enabled": True}}},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -962,7 +962,7 @@ class TestWorker:
             c["name"] for c in jmespath.search("spec.template.spec.initContainers", docs[0])
         ]
 
-    def test_dags_gitsync_with_persistence_no_sidecar_or_init_container(self):
+    def test_dags_gitsync_with_persistence_no_sidecar_or_init_container(self) -> None:
         docs = render_chart(
             values={"dags": {"gitSync": {"enabled": True}, "persistence": {"enabled": True}}},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -976,14 +976,14 @@ class TestWorker:
             c["name"] for c in jmespath.search("spec.template.spec.initContainers", docs[0])
         ]
 
-    def test_persistence_volume_annotations(self):
+    def test_persistence_volume_annotations(self) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"persistence": {"annotations": {"foo": "bar"}}}}},
             show_only=["templates/workers/worker-deployment.yaml"],
         )
         assert jmespath.search("spec.volumeClaimTemplates[0].metadata.annotations", docs[0]) == {"foo": "bar"}
 
-    def test_should_add_component_specific_annotations(self):
+    def test_should_add_component_specific_annotations(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1147,7 +1147,7 @@ class TestWorker:
             ),
         ],
     )
-    def test_safetoevict_annotations(self, globalScope, localScope, precedence):
+    def test_safetoevict_annotations(self, globalScope, localScope, precedence) -> None:
         docs = render_chart(
             values={"airflowPodAnnotations": globalScope, "workers": localScope},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -1159,7 +1159,7 @@ class TestWorker:
             == precedence
         )
 
-    def test_should_add_extra_volume_claim_templates(self):
+    def test_should_add_extra_volume_claim_templates(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -1209,7 +1209,7 @@ class TestWorker:
             },
         ]
 
-    def test_should_add_extra_volume_claim_templates_with_logs_persistence_enabled(self):
+    def test_should_add_extra_volume_claim_templates_with_logs_persistence_enabled(self) -> None:
         """
         Test that custom volumeClaimTemplates are created even when logs.persistence.enabled is true.
 
@@ -1398,7 +1398,7 @@ class TestWorker:
             ({}, {"celery": {}}, None),
         ],
     )
-    def test_podannotations_precedence(self, globalScope, localScope, precedence):
+    def test_podannotations_precedence(self, globalScope, localScope, precedence) -> None:
         docs = render_chart(
             values={"airflowPodAnnotations": globalScope, "workers": localScope},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -1408,7 +1408,7 @@ class TestWorker:
         else:
             assert jmespath.search("spec.template.metadata.annotations.scope", docs[0]) is None
 
-    def test_worker_template_storage_class_name(self):
+    def test_worker_template_storage_class_name(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1429,7 +1429,7 @@ class TestWorker:
             ({"celery": {"replicas": None}}, None),
         ],
     )
-    def test_workers_replicas(self, workers_values, expected):
+    def test_workers_replicas(self, workers_values, expected) -> None:
         docs = render_chart(
             values={"workers": workers_values},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -1437,7 +1437,7 @@ class TestWorker:
 
         assert expected == jmespath.search("spec.replicas", docs[0])
 
-    def test_template_storage_size(self):
+    def test_template_storage_size(self) -> None:
         docs = render_chart(
             values={
                 "workers": {"celery": {"persistence": {"size": "50Gi"}}},
@@ -1450,7 +1450,7 @@ class TestWorker:
             jmespath.search("spec.volumeClaimTemplates[0].spec.resources.requests.storage", docs[0]) == "50Gi"
         )
 
-    def test_init_container_volume_permissions_exist(self):
+    def test_init_container_volume_permissions_exist(self) -> None:
         docs = render_chart(
             values={
                 "workers": {"celery": {"persistence": {"fixPermissions": True}}},
@@ -1463,7 +1463,7 @@ class TestWorker:
             == 1
         )
 
-    def test_init_container_volume_permissions_not_exist(self):
+    def test_init_container_volume_permissions_not_exist(self) -> None:
         docs = render_chart(
             values={
                 "workers": {"celery": {"persistence": {"fixPermissions": False}}},
@@ -1476,7 +1476,7 @@ class TestWorker:
             == 0
         )
 
-    def test_pod_management_policy_default(self):
+    def test_pod_management_policy_default(self) -> None:
         docs = render_chart(show_only=["templates/workers/worker-deployment.yaml"])
         assert jmespath.search("spec.podManagementPolicy", docs[0]) is None
 
@@ -1487,21 +1487,21 @@ class TestWorker:
             ({"celery": {"podManagementPolicy": "OrderedReady"}}, "OrderedReady"),
         ],
     )
-    def test_pod_management_policy(self, workers_values, expected):
+    def test_pod_management_policy(self, workers_values, expected) -> None:
         docs = render_chart(
             values={"workers": workers_values}, show_only=["templates/workers/worker-deployment.yaml"]
         )
 
         assert jmespath.search("spec.podManagementPolicy", docs[0]) == expected
 
-    def test_pod_management_policy_not_valid_value(self):
+    def test_pod_management_policy_not_valid_value(self) -> None:
         with pytest.raises(HelmFailedError):
             render_chart(
                 values={"workers": {"celery": {"podManagementPolicy": "Test"}}},
                 show_only=["templates/workers/worker-deployment.yaml"],
             )
 
-    def test_termination_grace_period(self):
+    def test_termination_grace_period(self) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"terminationGracePeriodSeconds": 5}}},
             show_only=["templates/workers/worker-deployment.yaml"],
@@ -1509,7 +1509,7 @@ class TestWorker:
 
         assert jmespath.search("spec.template.spec.terminationGracePeriodSeconds", docs[0]) == 5
 
-    def test_overwrite_extra_ports(self):
+    def test_overwrite_extra_ports(self) -> None:
         docs = render_chart(
             values={
                 "workers": {"celery": {"extraPorts": [{"name": "test-extra-port", "containerPort": 10}]}}
@@ -1521,7 +1521,7 @@ class TestWorker:
             {"name": "test-extra-port", "containerPort": 10}
         ]
 
-    def test_worker_service_name_matches_service(self):
+    def test_worker_service_name_matches_service(self) -> None:
         docs = render_chart(
             values={"executor": "CeleryExecutor", "workers": {"celery": {"persistence": {"enabled": True}}}},
             show_only=["templates/workers/worker-deployment.yaml", "templates/workers/worker-service.yaml"],
@@ -1529,7 +1529,7 @@ class TestWorker:
 
         assert jmespath.search("spec.serviceName", docs[0]) == jmespath.search("metadata.name", docs[1])
 
-    def test_worker_subdomain_matches_service(self):
+    def test_worker_subdomain_matches_service(self) -> None:
         docs = render_chart(
             values={"executor": "CeleryExecutor", "workers": {"celery": {"persistence": {"enabled": False}}}},
             show_only=["templates/workers/worker-deployment.yaml", "templates/workers/worker-service.yaml"],
@@ -1604,7 +1604,7 @@ class TestWorkerCeleryLogGroomer(LogGroomerTestBase):
 class TestWorkerKedaAutoScaler:
     """Tests worker keda auto scaler."""
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -1622,7 +1622,7 @@ class TestWorkerKedaAutoScaler:
         assert labels["test_label"] == "test_label_value"
         assert "key" not in labels
 
-    def test_should_remove_replicas_field(self):
+    def test_should_remove_replicas_field(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -1635,7 +1635,7 @@ class TestWorkerKedaAutoScaler:
 
         assert "replicas" not in jmespath.search("spec", docs[0])
 
-    def test_keda_query_default(self):
+    def test_keda_query_default(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -1673,7 +1673,7 @@ class TestWorkerKedaAutoScaler:
             },
         ],
     )
-    def test_keda_query_overwrite(self, workers_values):
+    def test_keda_query_overwrite(self, workers_values) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -1686,7 +1686,7 @@ class TestWorkerKedaAutoScaler:
             == "SELECT ceil(COUNT(*)::decimal / 32) FROM task_instance"
         )
 
-    def test_mysql_db_backend_keda_worker(self):
+    def test_mysql_db_backend_keda_worker(self) -> None:
         docs = render_chart(
             values={
                 "data": {"metadataConnection": {"protocol": "mysql"}},
@@ -1704,7 +1704,7 @@ class TestWorkerKedaAutoScaler:
 class TestWorkerHPAAutoScaler:
     """Tests worker HPA auto scaler."""
 
-    def test_should_be_disabled_on_keda_enabled(self):
+    def test_should_be_disabled_on_keda_enabled(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -1718,7 +1718,7 @@ class TestWorkerHPAAutoScaler:
 
         assert len(docs) == 1
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -1736,7 +1736,7 @@ class TestWorkerHPAAutoScaler:
         assert labels["test_label"] == "test_label_value"
         assert "key" not in labels
 
-    def test_should_remove_replicas_field(self):
+    def test_should_remove_replicas_field(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -1748,7 +1748,7 @@ class TestWorkerHPAAutoScaler:
         )
         assert "replicas" not in jmespath.search("spec", docs[0])
 
-    def test_hpa_metrics_default(self):
+    def test_hpa_metrics_default(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -1764,7 +1764,7 @@ class TestWorkerHPAAutoScaler:
             }
         ]
 
-    def test_hpa_metrics_override(self):
+    def test_hpa_metrics_override(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -1802,7 +1802,7 @@ class TestWorkerHPAAutoScaler:
 class TestWorkerNetworkPolicy:
     """Tests worker network policy."""
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "networkPolicies": {"enabled": True},
@@ -1819,7 +1819,7 @@ class TestWorkerNetworkPolicy:
         assert "key" not in labels
 
     @pytest.mark.parametrize("executor", ["CeleryExecutor", "CeleryExecutor,KubernetesExecutor"])
-    def test_should_allow_api_server_to_read_worker_logs(self, executor):
+    def test_should_allow_api_server_to_read_worker_logs(self, executor) -> None:
         docs = render_chart(
             values={
                 "networkPolicies": {"enabled": True},
@@ -1837,7 +1837,7 @@ class TestWorkerNetworkPolicy:
 class TestWorkerService:
     """Tests worker service."""
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -1852,7 +1852,7 @@ class TestWorkerService:
         assert labels["test_label"] == "test_label_value"
         assert "key" not in labels
 
-    def test_ip_family_policy(self):
+    def test_ip_family_policy(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -1865,7 +1865,7 @@ class TestWorkerService:
         assert jmespath.search("spec.ipFamilyPolicy", docs[0]) == "PreferDualStack"
         assert jmespath.search("spec.ipFamilies", docs[0]) == ["IPv4", "IPv6"]
 
-    def test_ip_family_policy_not_set_by_default(self):
+    def test_ip_family_policy_not_set_by_default(self) -> None:
         docs = render_chart(
             values={"executor": "CeleryExecutor"},
             show_only=["templates/workers/worker-service.yaml"],
@@ -1874,7 +1874,7 @@ class TestWorkerService:
         assert jmespath.search("spec.ipFamilyPolicy", docs[0]) is None
         assert jmespath.search("spec.ipFamilies", docs[0]) is None
 
-    def test_selector_excludes_kubernetes_executor_pods(self):
+    def test_selector_excludes_kubernetes_executor_pods(self) -> None:
         docs = render_chart(
             values={"executor": "KubernetesExecutor,CeleryExecutor"},
             show_only=[
@@ -1895,7 +1895,7 @@ class TestWorkerService:
 
 
 class TestWorkerCeleryServiceAccount:
-    def test_should_not_create_service_account_when_disabled(self):
+    def test_should_not_create_service_account_when_disabled(self) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"serviceAccount": {"create": False}}}},
             show_only=["templates/workers/worker-serviceaccount.yaml"],
@@ -1903,14 +1903,14 @@ class TestWorkerCeleryServiceAccount:
 
         assert len(docs) == 0
 
-    def test_should_create_service_account_by_default(self):
+    def test_should_create_service_account_by_default(self) -> None:
         docs = render_chart(
             show_only=["templates/workers/worker-serviceaccount.yaml"],
         )
 
         assert len(docs) == 1
 
-    def test_should_not_create_service_account_for_local_executor(self):
+    def test_should_not_create_service_account_for_local_executor(self) -> None:
         docs = render_chart(
             values={
                 "executor": "LocalExecutor",
@@ -1928,7 +1928,7 @@ class TestWorkerCeleryServiceAccount:
             "CeleryExecutor,KubernetesExecutor",
         ],
     )
-    def test_should_create_service_account_for_specific_executors(self, executor):
+    def test_should_create_service_account_for_specific_executors(self, executor) -> None:
         docs = render_chart(
             values={
                 "executor": executor,
@@ -1940,14 +1940,14 @@ class TestWorkerCeleryServiceAccount:
         assert len(docs) == 1
         assert jmespath.search("kind", docs[0]) == "ServiceAccount"
 
-    def test_automount_service_account_token_true(self):
+    def test_automount_service_account_token_true(self) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"serviceAccount": {"create": True}}}},
             show_only=["templates/workers/worker-serviceaccount.yaml"],
         )
         assert jmespath.search("automountServiceAccountToken", docs[0]) is True
 
-    def test_automount_service_account_token_false(self):
+    def test_automount_service_account_token_false(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -1959,7 +1959,7 @@ class TestWorkerCeleryServiceAccount:
 
         assert jmespath.search("automountServiceAccountToken", docs[0]) is False
 
-    def test_overwrite_name(self):
+    def test_overwrite_name(self) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"serviceAccount": {"create": True, "name": "test"}}}},
             show_only=["templates/workers/worker-serviceaccount.yaml"],
@@ -1967,7 +1967,7 @@ class TestWorkerCeleryServiceAccount:
 
         assert jmespath.search("metadata.name", docs[0]) == "test"
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -1987,14 +1987,14 @@ class TestWorkerCeleryServiceAccount:
 
 
 class TestWorkerKubernetesServiceAccount:
-    def test_should_not_create_service_account_by_default(self):
+    def test_should_not_create_service_account_by_default(self) -> None:
         docs = render_chart(
             show_only=["templates/workers/worker-kubernetes-serviceaccount.yaml"],
         )
 
         assert len(docs) == 0
 
-    def test_should_not_create_service_account_when_disabled(self):
+    def test_should_not_create_service_account_when_disabled(self) -> None:
         docs = render_chart(
             values={"workers": {"kubernetes": {"serviceAccount": {"create": False}}}},
             show_only=["templates/workers/worker-kubernetes-serviceaccount.yaml"],
@@ -2002,7 +2002,7 @@ class TestWorkerKubernetesServiceAccount:
 
         assert len(docs) == 0
 
-    def test_should_create_service_account_when_enabled(self):
+    def test_should_create_service_account_when_enabled(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -2013,7 +2013,7 @@ class TestWorkerKubernetesServiceAccount:
 
         assert len(docs) == 1
 
-    def test_should_not_create_legacy_service_account_when_k8s_service_account_disabled(self):
+    def test_should_not_create_legacy_service_account_when_k8s_service_account_disabled(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -2039,7 +2039,7 @@ class TestWorkerKubernetesServiceAccount:
             "LocalExecutor,CeleryExecutor",
         ],
     )
-    def test_should_not_create_service_account_non_k8s_executors(self, executor):
+    def test_should_not_create_service_account_non_k8s_executors(self, executor) -> None:
         docs = render_chart(
             values={"executor": executor, "workers": {"kubernetes": {"serviceAccount": {"create": True}}}},
             show_only=["templates/workers/worker-kubernetes-serviceaccount.yaml"],
@@ -2054,7 +2054,7 @@ class TestWorkerKubernetesServiceAccount:
             "KubernetesExecutor",
         ],
     )
-    def test_should_create_service_account_when_k8s_executors(self, executor):
+    def test_should_create_service_account_when_k8s_executors(self, executor) -> None:
         docs = render_chart(
             values={"executor": executor, "workers": {"kubernetes": {"serviceAccount": {"create": True}}}},
             show_only=["templates/workers/worker-kubernetes-serviceaccount.yaml"],
@@ -2069,14 +2069,14 @@ class TestWorkerKubernetesServiceAccount:
             {"kubernetes": {"serviceAccount": {"create": True, "automountServiceAccountToken": True}}},
         ],
     )
-    def test_automount_service_account_token_true(self, workers_values):
+    def test_automount_service_account_token_true(self, workers_values) -> None:
         docs = render_chart(
             values={"executor": "KubernetesExecutor", "workers": workers_values},
             show_only=["templates/workers/worker-kubernetes-serviceaccount.yaml"],
         )
         assert jmespath.search("automountServiceAccountToken", docs[0]) is True
 
-    def test_automount_service_account_token_false(self):
+    def test_automount_service_account_token_false(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -2089,7 +2089,7 @@ class TestWorkerKubernetesServiceAccount:
 
         assert jmespath.search("automountServiceAccountToken", docs[0]) is False
 
-    def test_default_name(self):
+    def test_default_name(self) -> None:
         docs = render_chart(
             name="test",
             values={
@@ -2101,7 +2101,7 @@ class TestWorkerKubernetesServiceAccount:
 
         assert jmespath.search("metadata.name", docs[0]) == "test-airflow-worker-kubernetes"
 
-    def test_overwrite_name(self):
+    def test_overwrite_name(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -2112,7 +2112,7 @@ class TestWorkerKubernetesServiceAccount:
 
         assert jmespath.search("metadata.name", docs[0]) == "test"
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",

@@ -50,7 +50,7 @@ SUCCESS = TaskInstanceState.SUCCESS
 UPSTREAM_FAILED = TaskInstanceState.UPSTREAM_FAILED
 
 
-def test_mapping_dependency_checks_unmapped_loop_producer_at_positive_pass(dag_maker, session):
+def test_mapping_dependency_checks_unmapped_loop_producer_at_positive_pass(dag_maker, session) -> None:
     @task_group
     def body():
         source = PythonOperator(task_id="source", python_callable=list)
@@ -381,7 +381,7 @@ def test_no_mapped_dependencies(dag_maker, session: Session, testcase: str):
     assert get_dep_statuses(dr, mapped_task, session) == [expected_statuses]
 
 
-def test_non_mapped_operator(dag_maker, session: Session):
+def test_non_mapped_operator(dag_maker, session: Session) -> None:
     with dag_maker(session=session):
         op = EmptyOperator(task_id="op")
         op
@@ -391,7 +391,7 @@ def test_non_mapped_operator(dag_maker, session: Session):
     assert not get_dep_statuses(dr, "op", session)
 
 
-def test_non_mapped_task_group(dag_maker, session: Session):
+def test_non_mapped_task_group(dag_maker, session: Session) -> None:
     from airflow.sdk import task_group
 
     with dag_maker(session=session):

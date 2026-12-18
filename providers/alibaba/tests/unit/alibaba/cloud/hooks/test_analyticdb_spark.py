@@ -52,7 +52,7 @@ class TestAnalyticDBSparkHook:
         ):
             self.hook = AnalyticDBSparkHook(adb_spark_conn_id=MOCK_ADB_SPARK_CONN_ID)
 
-    def test_build_submit_app_data(self):
+    def test_build_submit_app_data(self) -> None:
         """Test build submit application data for analyticDB spark as expected."""
         res_data = self.hook.build_submit_app_data(
             file="oss://test_file",
@@ -86,7 +86,7 @@ class TestAnalyticDBSparkHook:
         }
         assert res_data == except_data
 
-    def test_build_submit_sql_data(self):
+    def test_build_submit_sql_data(self) -> None:
         """Test build submit sql data for analyticDB spark as expected."""
         res_data = self.hook.build_submit_sql_data(
             sql="""
@@ -107,7 +107,7 @@ class TestAnalyticDBSparkHook:
         assert res_data == except_data
 
     @mock.patch(ADB_SPARK_STRING.format("AnalyticDBSparkHook.get_adb_spark_client"))
-    def test_submit_spark_app(self, mock_service):
+    def test_submit_spark_app(self, mock_service) -> None:
         """Test submit_spark_app function works as expected."""
         # Given
         mock_client = mock_service.return_value
@@ -122,7 +122,7 @@ class TestAnalyticDBSparkHook:
         mock_service.assert_called_once_with()
 
     @mock.patch(ADB_SPARK_STRING.format("AnalyticDBSparkHook.get_adb_spark_client"))
-    def test_submit_spark_sql(self, mock_service):
+    def test_submit_spark_sql(self, mock_service) -> None:
         """Test submit_spark_app function works as expected."""
         # Given
         mock_client = mock_service.return_value
@@ -137,7 +137,7 @@ class TestAnalyticDBSparkHook:
         mock_service.assert_called_once_with()
 
     @mock.patch(ADB_SPARK_STRING.format("AnalyticDBSparkHook.get_adb_spark_client"))
-    def test_get_spark_state(self, mock_service):
+    def test_get_spark_state(self, mock_service) -> None:
         """Test get_spark_state function works as expected."""
         # Given
         mock_client = mock_service.return_value
@@ -154,7 +154,7 @@ class TestAnalyticDBSparkHook:
         mock_service.assert_called_once_with()
 
     @mock.patch(ADB_SPARK_STRING.format("AnalyticDBSparkHook.get_adb_spark_client"))
-    def test_get_spark_web_ui_address(self, mock_service):
+    def test_get_spark_web_ui_address(self, mock_service) -> None:
         """Test get_spark_web_ui_address function works as expected."""
         # Given
         mock_client = mock_service.return_value
@@ -173,7 +173,7 @@ class TestAnalyticDBSparkHook:
         mock_service.assert_called_once_with()
 
     @mock.patch(ADB_SPARK_STRING.format("AnalyticDBSparkHook.get_adb_spark_client"))
-    def test_get_spark_log(self, mock_service):
+    def test_get_spark_log(self, mock_service) -> None:
         """Test get_spark_log function works as expected."""
         # Given
         mock_client = mock_service.return_value
@@ -190,7 +190,7 @@ class TestAnalyticDBSparkHook:
         mock_service.assert_called_once_with()
 
     @mock.patch(ADB_SPARK_STRING.format("AnalyticDBSparkHook.get_adb_spark_client"))
-    def test_kill_spark_app(self, mock_service):
+    def test_kill_spark_app(self, mock_service) -> None:
         """Test kill_spark_app function works as expected."""
         # Given
         mock_client = mock_service.return_value

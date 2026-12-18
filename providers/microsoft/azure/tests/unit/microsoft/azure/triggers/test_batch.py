@@ -41,7 +41,7 @@ class TestAzureBatchTrigger:
         end_time=BATCH_END_TIME,
     )
 
-    def test_batch_trigger_serialization(self):
+    def test_batch_trigger_serialization(self) -> None:
         classpath, kwargs = self.TRIGGER.serialize()
 
         assert classpath == f"{MODULE}.triggers.batch.AzureBatchTrigger"
@@ -53,7 +53,7 @@ class TestAzureBatchTrigger:
             "end_time": BATCH_END_TIME,
         }
 
-    def test_build_trigger_event_success(self):
+    def test_build_trigger_event_success(self) -> None:
         completed_task = mock.MagicMock()
         completed_task.id = "task1"
         completed_task.state = batch_models.BatchTaskState.COMPLETED
@@ -69,7 +69,7 @@ class TestAzureBatchTrigger:
             "job_id": JOB_ID,
         }
 
-    def test_build_trigger_event_failure(self):
+    def test_build_trigger_event_failure(self) -> None:
         failed_task = mock.MagicMock()
         failed_task.id = "task1"
         failed_task.state = batch_models.BatchTaskState.COMPLETED
@@ -86,7 +86,7 @@ class TestAzureBatchTrigger:
             "failed_tasks": ["task1"],
         }
 
-    def test_build_trigger_event_mixed_states(self):
+    def test_build_trigger_event_mixed_states(self) -> None:
         completed_task = mock.MagicMock()
         completed_task.id = "task1"
         completed_task.state = batch_models.BatchTaskState.COMPLETED
@@ -100,7 +100,7 @@ class TestAzureBatchTrigger:
 
         assert event is None
 
-    def test_build_trigger_event_empty_tasks(self):
+    def test_build_trigger_event_empty_tasks(self) -> None:
         event = self.TRIGGER._build_trigger_event([])
 
         assert event is not None
@@ -147,7 +147,7 @@ class TestAzureBatchTrigger:
 
         mock_sleep.assert_awaited_once_with(POKE_INTERVAL)
 
-    def test_build_trigger_event_non_terminal(self):
+    def test_build_trigger_event_non_terminal(self) -> None:
         running_task = mock.MagicMock()
         running_task.id = "task1"
         running_task.state = batch_models.BatchTaskState.RUNNING
@@ -158,7 +158,7 @@ class TestAzureBatchTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.triggers.batch.asyncio.to_thread")
-    async def test_trigger_run_success(self, mock_to_thread):
+    async def test_trigger_run_success(self, mock_to_thread) -> None:
         completed_task = mock.MagicMock()
         completed_task.id = "task1"
         completed_task.state = batch_models.BatchTaskState.COMPLETED
@@ -179,7 +179,7 @@ class TestAzureBatchTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.triggers.batch.asyncio.to_thread")
-    async def test_trigger_run_failure(self, mock_to_thread):
+    async def test_trigger_run_failure(self, mock_to_thread) -> None:
         failed_task = mock.MagicMock()
         failed_task.id = "task1"
         failed_task.state = batch_models.BatchTaskState.COMPLETED
@@ -201,7 +201,7 @@ class TestAzureBatchTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.triggers.batch.asyncio.to_thread")
-    async def test_trigger_exception(self, mock_to_thread):
+    async def test_trigger_exception(self, mock_to_thread) -> None:
         mock_to_thread.side_effect = Exception("API failure")
 
         events = [event async for event in self.TRIGGER.run()]
@@ -218,7 +218,7 @@ class TestAzureBatchTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.triggers.batch.asyncio.to_thread")
-    async def test_trigger_run_empty_tasks(self, mock_to_thread):
+    async def test_trigger_run_empty_tasks(self, mock_to_thread) -> None:
         mock_to_thread.return_value = []
 
         events = [event async for event in self.TRIGGER.run()]
@@ -265,7 +265,7 @@ class TestAzureBatchTrigger:
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.triggers.batch.time")
     @mock.patch(f"{MODULE}.triggers.batch.asyncio.to_thread")
-    async def test_trigger_timeout(self, mock_to_thread, mock_time):
+    async def test_trigger_timeout(self, mock_to_thread, mock_time) -> None:
         running_task = mock.MagicMock()
         running_task.id = "task1"
         running_task.state = batch_models.BatchTaskState.RUNNING

@@ -30,7 +30,7 @@ from airflow.providers.google.cloud.links import cloud_monitoring, stackdriver
         (stackdriver.StackdriverPoliciesLink, cloud_monitoring.CloudMonitoringPoliciesLink),
     ],
 )
-def test_deprecated_link_warns_and_subclasses_new_link(old_class, new_class):
+def test_deprecated_link_warns_and_subclasses_new_link(old_class, new_class) -> None:
     with pytest.warns(AirflowProviderDeprecationWarning, match="CloudMonitoring"):
         obj = old_class()
     assert isinstance(obj, new_class)
@@ -47,5 +47,5 @@ def test_deprecated_link_warns_and_subclasses_new_link(old_class, new_class):
         (stackdriver.STACKDRIVER_POLICIES_LINK, cloud_monitoring.CLOUD_MONITORING_POLICIES_LINK),
     ],
 )
-def test_deprecated_link_constants_are_importable(old_constant, new_constant):
+def test_deprecated_link_constants_are_importable(old_constant, new_constant) -> None:
     assert old_constant == new_constant

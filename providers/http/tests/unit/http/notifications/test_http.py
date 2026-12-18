@@ -25,11 +25,11 @@ from airflow.providers.http.notifications.http import HttpNotifier, send_http_no
 
 
 class TestHttpNotifier:
-    def test_class_and_notifier_are_same(self):
+    def test_class_and_notifier_are_same(self) -> None:
         assert send_http_notification is HttpNotifier
 
     @mock.patch("airflow.providers.http.notifications.http.HttpHook")
-    def test_http_notifier(self, mock_http_hook):
+    def test_http_notifier(self, mock_http_hook) -> None:
         notifier = HttpNotifier(
             http_conn_id="test_conn_id",
             endpoint="/testing",
@@ -51,7 +51,7 @@ class TestHttpNotifier:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.http.notifications.http.HttpAsyncHook")
     @mock.patch("aiohttp.ClientSession")
-    async def test_async_http_notifier(self, mock_session, mock_http_async_hook):
+    async def test_async_http_notifier(self, mock_session, mock_http_async_hook) -> None:
         mock_hook = mock_http_async_hook.return_value
         mock_hook.run = mock.AsyncMock()
 
@@ -74,7 +74,7 @@ class TestHttpNotifier:
         )
 
     @mock.patch("airflow.providers.http.notifications.http.HttpHook")
-    def test_http_notifier_templated(self, mock_http_hook, create_dag_without_db):
+    def test_http_notifier_templated(self, mock_http_hook, create_dag_without_db) -> None:
         notifier = HttpNotifier(
             endpoint="/{{ dag.dag_id }}",
             json={"dag_id": "{{ dag.dag_id }}", "user": "{{ username }}"},

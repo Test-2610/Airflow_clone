@@ -54,7 +54,7 @@ class TestAQLSensor:
         autospec=True,
         return_value=arangodb_hook_mock,
     )
-    def test_arangodb_document_created(self, arangodb_mock):
+    def test_arangodb_document_created(self, arangodb_mock) -> None:
         query = "FOR doc IN students FILTER doc.name == 'judy' RETURN doc"
 
         arangodb_tag_sensor = AQLSensor(

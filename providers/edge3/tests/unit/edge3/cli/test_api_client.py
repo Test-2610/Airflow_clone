@@ -93,7 +93,7 @@ def _build_request_side_effect(
 
 
 @pytest.mark.parametrize("uuid_capability", [None, False, True])
-async def test_jobs_fetch_sends_worker_capability(mocker, uuid_capability):
+async def test_jobs_fetch_sends_worker_capability(mocker, uuid_capability) -> None:
     request = mocker.patch(
         "airflow.providers.edge3.cli.api_client._make_generic_request", autospec=True, return_value=None
     )
@@ -113,7 +113,7 @@ async def test_jobs_fetch_sends_worker_capability(mocker, uuid_capability):
 
 class TestApiClient:
     @patch.dict("os.environ", {"AIRFLOW__EDGE__API_RETRIES": "10"}, clear=False)
-    async def test_make_generic_request_success(self):
+    async def test_make_generic_request_success(self) -> None:
         calls: list[tuple[str, str, str | None]] = []
         request_side_effect = _build_request_side_effect(
             [
@@ -135,7 +135,7 @@ class TestApiClient:
         assert len(calls) == 2
 
     @patch("asyncio.sleep", return_value=None)
-    async def test_make_generic_request_retry(self, mock_sleep):
+    async def test_make_generic_request_retry(self, mock_sleep) -> None:
         flaky_service = f"{MOCK_ENDPOINT}/flaky_service"
         calls: list[tuple[str, str, str | None]] = []
         request_side_effect = _build_request_side_effect(
@@ -159,7 +159,7 @@ class TestApiClient:
         assert all(call[0] == "GET" and call[1] == flaky_service for call in calls)
 
     @patch("asyncio.sleep", return_value=None)
-    async def test_make_generic_request_unrecoverable_error(self, mock_sleep):
+    async def test_make_generic_request_unrecoverable_error(self, mock_sleep) -> None:
         unreliable_service = f"{MOCK_ENDPOINT}/bad_service"
         calls: list[tuple[str, str, str | None]] = []
         request_side_effect = _build_request_side_effect(

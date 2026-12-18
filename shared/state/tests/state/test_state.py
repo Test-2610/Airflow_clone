@@ -24,7 +24,7 @@ from airflow_shared.state import AssetScope, BaseStoreBackend, StoreScope, TaskS
 
 
 class TestTaskScope:
-    def test_canonical_coordinates_preserve_legacy_scope_identity(self):
+    def test_canonical_coordinates_preserve_legacy_scope_identity(self) -> None:
         region_id = uuid4()
         canonical = TaskScope("dag", "run", "task", region_id=region_id, region_index=3)
         legacy = TaskScope("dag", "run", "task", 3, region_id)
@@ -33,16 +33,16 @@ class TestTaskScope:
         assert hash(canonical) == hash(legacy)
         assert canonical.map_index == 3
 
-    def test_conflicting_coordinate_names_are_rejected(self):
+    def test_conflicting_coordinate_names_are_rejected(self) -> None:
         with pytest.raises(ValueError, match="map_index.*region_index"):
             TaskScope("dag", "run", "task", map_index=2, region_index=3)
 
-    def test_legacy_scope_uses_sentinel_region(self):
+    def test_legacy_scope_uses_sentinel_region(self) -> None:
         scope = TaskScope("dag", "run", "task", 3)
         assert scope.region_id == UUID(int=0)
         assert scope.region_index == 3
 
-    def test_region_participates_in_scope_identity(self):
+    def test_region_participates_in_scope_identity(self) -> None:
         first = TaskScope("dag", "run", "task", 3, region_id=uuid4())
         second = TaskScope("dag", "run", "task", 3, region_id=uuid4())
         assert len({first, second}) == 2
@@ -50,17 +50,17 @@ class TestTaskScope:
 
 
 class TestAssetScope:
-    def test_requires_at_least_one_identifier(self):
+    def test_requires_at_least_one_identifier(self) -> None:
         with pytest.raises(ValueError, match="at least one of"):
             AssetScope()
 
-    def test_asset_id_alone_is_valid(self):
+    def test_asset_id_alone_is_valid(self) -> None:
         AssetScope(asset_id=1)
 
-    def test_name_alone_is_valid(self):
+    def test_name_alone_is_valid(self) -> None:
         AssetScope(name="my_asset")
 
-    def test_uri_alone_is_valid(self):
+    def test_uri_alone_is_valid(self) -> None:
         AssetScope(uri="s3://bucket/key")
 
 
@@ -109,16 +109,16 @@ class TestBaseStoreBackend:
         with pytest.raises(TypeError, match="Can't instantiate abstract class"):
             IncompleteBackend()
 
-    def test_abstract_methods_cover_full_interface(self):
+    def test_abstract_methods_cover_full_interface(self) -> None:
         """BaseStoreBackend enforces all 8 sync+async methods as abstract."""
         expected = {"get", "set", "delete", "clear", "aget", "aset", "adelete", "aclear"}
         assert BaseStoreBackend.__abstractmethods__ == expected
 
-    def test_task_state_store_default_serialize_keeps_value_inline(self, backend):
+    def test_task_state_store_default_serialize_keeps_value_inline(self, backend) -> None:
         scope = TaskScope(dag_id="d", run_id="r", task_id="t", map_index=-1)
         assert backend.serialize_task_state_store_to_ref(value={"status": "ok"}, key="k", scope=scope) is None
 
-    def test_task_state_store_default_deserialize_decodes_legacy_inline_json(self, backend):
+    def test_task_state_store_default_deserialize_decodes_legacy_inline_json(self, backend) -> None:
         """Rows written before inline storage existed hold the JSON-encoded value as the reference."""
         assert backend.deserialize_task_state_store_from_ref('{"status": "ok"}') == {"status": "ok"}
 
@@ -149,11 +149,11 @@ class TestBaseStoreBackend:
             == "fetched:s3://bucket/my_dag/my_task/job_id"
         )
 
-    def test_asset_state_store_default_serialize_keeps_value_inline(self, backend):
+    def test_asset_state_store_default_serialize_keeps_value_inline(self, backend) -> None:
         scope = AssetScope(name="my_asset")
         assert backend.serialize_asset_state_store_to_ref(value="2026-05-01", key="k", scope=scope) is None
 
-    def test_asset_state_store_default_deserialize_decodes_legacy_inline_json(self, backend):
+    def test_asset_state_store_default_deserialize_decodes_legacy_inline_json(self, backend) -> None:
         """Rows written before inline storage existed hold the JSON-encoded value as the reference."""
         assert backend.deserialize_asset_state_store_from_ref('"2026-05-01"') == "2026-05-01"
 
@@ -217,14 +217,14 @@ _GET_VALUE_CASES = [
 
 class TestBaseStoreBackendGetValue:
     @pytest.mark.parametrize(("stored", "expected"), _GET_VALUE_CASES)
-    def test_get_value(self, stored, expected):
+    def test_get_value(self, stored, expected) -> None:
         backend = _StoredValueBackend(stored)
 
         assert backend.get_value(TaskScope("dag", "run", "task"), "key") == expected
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize(("stored", "expected"), _GET_VALUE_CASES)
-    async def test_aget_value(self, stored, expected):
+    async def test_aget_value(self, stored, expected) -> None:
         backend = _StoredValueBackend(stored)
 
         assert await backend.aget_value(AssetScope(name="asset"), "key") == expected

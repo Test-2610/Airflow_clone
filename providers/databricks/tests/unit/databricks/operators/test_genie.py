@@ -183,7 +183,7 @@ def stub_answered(genie: FakeGenie, *statuses: str, post: str = START) -> None:
 
 
 @pytest.mark.parametrize(("field", "value"), [("polling_period_seconds", 0), ("timeout", -1)])
-def test_invalid_wait_options(field, value):
+def test_invalid_wait_options(field, value) -> None:
     with pytest.raises(ValueError, match="must be positive"):
         DatabricksGenieOperator(task_id="ask", space_id=SPACE_ID, question=QUESTION, **{field: value})
 
@@ -197,13 +197,13 @@ def test_invalid_wait_options(field, value):
         ({"message_id": MESSAGE_ID}, "message_id requires conversation_id"),
     ],
 )
-def test_invalid_request(genie, kwargs, match):
+def test_invalid_request(genie, kwargs, match) -> None:
     with pytest.raises(ValueError, match=match):
         make_operator(**kwargs).execute({})
     assert genie.journal == []
 
 
-def test_templated_conversation_id_selects_follow_up_endpoint(genie):
+def test_templated_conversation_id_selects_follow_up_endpoint(genie) -> None:
     stub_answered(genie, post=FOLLOW_UP)
     op = make_operator(conversation_id="{{ params.conversation }}")
 
@@ -214,7 +214,7 @@ def test_templated_conversation_id_selects_follow_up_endpoint(genie):
     assert genie.calls("POST") == [("POST", FOLLOW_UP)]
 
 
-def test_hook_configuration():
+def test_hook_configuration() -> None:
     op = make_operator(databricks_conn_id="genie", databricks_retry_limit=5, databricks_retry_delay=2)
     assert op.hook.databricks_conn_id == "genie"
     assert op.hook.retry_limit == 5
@@ -222,7 +222,7 @@ def test_hook_configuration():
     assert op.hook.poll_interval == 2
 
 
-def test_asks_new_conversation_and_waits(genie, sleep):
+def test_asks_new_conversation_and_waits(genie, sleep) -> None:
     stub_answered(genie, "SUBMITTED", "EXECUTING_QUERY")
 
     assert make_operator(durable=False).execute({}) == EXPECTED_RESULT
@@ -234,19 +234,19 @@ def test_asks_new_conversation_and_waits(genie, sleep):
 
 
 @pytest.mark.parametrize("empty", ["", None])
-def test_empty_optional_ids_start_new_conversation(genie, empty):
+def test_empty_optional_ids_start_new_conversation(genie, empty) -> None:
     stub_answered(genie)
     make_operator(conversation_id=empty, message_id=empty, durable=False).execute({})
     assert genie.calls("POST") == [("POST", START)]
 
 
-def test_asks_follow_up_in_existing_conversation(genie):
+def test_asks_follow_up_in_existing_conversation(genie) -> None:
     stub_answered(genie, post=FOLLOW_UP)
     assert make_operator(conversation_id=CONVERSATION_ID, durable=False).execute({}) == EXPECTED_RESULT
     assert genie.calls("POST") == [("POST", FOLLOW_UP)]
 
 
-def test_accepts_message_id_under_id_key(genie):
+def test_accepts_message_id_under_id_key(genie) -> None:
     genie.add("POST", START, {"conversation_id": CONVERSATION_ID, "id": MESSAGE_ID})
     genie.add("GET", MESSAGE, COMPLETED)
     genie.add("GET", ATTACHMENT_RESULT, QUERY_RESULT)
@@ -262,21 +262,21 @@ def test_accepts_message_id_under_id_key(genie):
         ("SOMETHING_NEW", "unknown message status: 'SOMETHING_NEW'"),
     ],
 )
-def test_remote_terminal_failure(genie, status, match):
+def test_remote_terminal_failure(genie, status, match) -> None:
     genie.add("POST", START, {"conversation_id": CONVERSATION_ID, "message_id": MESSAGE_ID})
     genie.add("GET", MESSAGE, build_message(status, error={"error": "no warehouse"}))
     with pytest.raises(DatabricksGenieError, match=match):
         make_operator(durable=False).execute({})
 
 
-def test_failed_message_without_detail(genie):
+def test_failed_message_without_detail(genie) -> None:
     genie.add("POST", START, {"conversation_id": CONVERSATION_ID, "message_id": MESSAGE_ID})
     genie.add("GET", MESSAGE, build_message("FAILED", error="boom"))
     with pytest.raises(DatabricksGenieError, match="could not answer message message-1: boom"):
         make_operator(durable=False).execute({})
 
 
-def test_synchronous_timeout(genie, sleep):
+def test_synchronous_timeout(genie, sleep) -> None:
     genie.add("POST", START, {"conversation_id": CONVERSATION_ID, "message_id": MESSAGE_ID})
     genie.add("GET", MESSAGE, build_message("ASKING_AI"))
     with (
@@ -291,7 +291,7 @@ def test_synchronous_timeout(genie, sleep):
     sleep.assert_called_once_with(2)
 
 
-def test_result_is_bounded(genie):
+def test_result_is_bounded(genie) -> None:
     genie.add("POST", START, {"conversation_id": CONVERSATION_ID, "message_id": MESSAGE_ID})
     genie.add("GET", MESSAGE, build_message("COMPLETED", attachments=[{"text": {"content": "x" * 200_000}}]))
 
@@ -302,7 +302,7 @@ def test_result_is_bounded(genie):
     assert len(json.dumps(result, separators=(",", ":")).encode()) <= 48 * 1024
 
 
-def test_defers_with_ids_only(genie):
+def test_defers_with_ids_only(genie) -> None:
     genie.add("POST", START, {"conversation_id": CONVERSATION_ID, "message_id": MESSAGE_ID})
     genie.add("GET", MESSAGE, build_message("SUBMITTED"))
     op = make_operator(durable=False, deferrable=True, databricks_conn_id="genie", timeout=60)
@@ -326,12 +326,12 @@ def test_defers_with_ids_only(genie):
     assert deferred.value.kwargs == {"ref": build_stored_ref()}
 
 
-def test_deferrable_does_not_defer_completed_message(genie):
+def test_deferrable_does_not_defer_completed_message(genie) -> None:
     stub_answered(genie)
     assert make_operator(durable=False, deferrable=True).execute({}) == EXPECTED_RESULT
 
 
-def test_execute_complete_fetches_result_on_worker(genie):
+def test_execute_complete_fetches_result_on_worker(genie) -> None:
     genie.add("GET", MESSAGE, COMPLETED)
     genie.add("GET", ATTACHMENT_RESULT, QUERY_RESULT)
     event = {"status": "success", "conversation_id": CONVERSATION_ID, "message_id": MESSAGE_ID}
@@ -339,14 +339,14 @@ def test_execute_complete_fetches_result_on_worker(genie):
     assert make_operator().execute_complete({}, event, ref=build_stored_ref()) == EXPECTED_RESULT
 
 
-def test_execute_complete_raises_for_failed_message(genie):
+def test_execute_complete_raises_for_failed_message(genie) -> None:
     genie.add("GET", MESSAGE, build_message("CANCELLED"))
     event = {"status": "success", "conversation_id": CONVERSATION_ID, "message_id": MESSAGE_ID}
     with pytest.raises(DatabricksGenieError, match="ended with status CANCELLED"):
         make_operator().execute_complete({}, event, ref=build_stored_ref())
 
 
-def test_execute_complete_rejects_pending_message(genie):
+def test_execute_complete_rejects_pending_message(genie) -> None:
     genie.add("GET", MESSAGE, build_message("ASKING_AI"))
     event = {"status": "success", "conversation_id": CONVERSATION_ID, "message_id": MESSAGE_ID}
     with pytest.raises(DatabricksGenieError, match="has not completed yet"):
@@ -354,7 +354,7 @@ def test_execute_complete_rejects_pending_message(genie):
 
 
 @pytest.mark.parametrize(("status_code", "expected"), [(503, 503), ("503", None), (None, None)])
-def test_execute_complete_error_event(genie, status_code, expected):
+def test_execute_complete_error_event(genie, status_code, expected) -> None:
     event = {
         "status": "error",
         "conversation_id": CONVERSATION_ID,
@@ -378,13 +378,13 @@ def test_execute_complete_error_event(genie, status_code, expected):
         {"status": "success", "conversation_id": CONVERSATION_ID, "message_id": "other"},
     ],
 )
-def test_execute_complete_invalid_event(genie, event):
+def test_execute_complete_invalid_event(genie, event) -> None:
     with pytest.raises(DatabricksGenieError, match="invalid event"):
         make_operator().execute_complete({}, event, ref=build_stored_ref())
 
 
 @pytest.mark.parametrize("status_code", [None, 500, 503])
-def test_unconfirmed_submission_fails_without_retry(genie, status_code):
+def test_unconfirmed_submission_fails_without_retry(genie, status_code) -> None:
     genie.add("POST", START, DatabricksGenieError("unknown outcome", http_status_code=status_code))
     with pytest.raises(
         AirflowFailException, match="unknown outcome.*a default clear discards the task state"
@@ -392,21 +392,21 @@ def test_unconfirmed_submission_fails_without_retry(genie, status_code):
         make_operator(durable=False).execute({})
 
 
-def test_accepted_submission_without_ids_fails_without_retry(genie):
+def test_accepted_submission_without_ids_fails_without_retry(genie) -> None:
     genie.add("POST", START, {"conversation_id": CONVERSATION_ID})
     with pytest.raises(AirflowFailException, match="returned no conversation or message ID"):
         make_operator(durable=False).execute({})
 
 
 @pytest.mark.parametrize("status_code", [400, 401, 403, 404, 429])
-def test_rejected_submission_is_retryable(genie, status_code):
+def test_rejected_submission_is_retryable(genie, status_code) -> None:
     genie.add("POST", START, DatabricksGenieError("rejected", http_status_code=status_code))
     with pytest.raises(DatabricksGenieError, match="rejected") as err:
         make_operator(durable=False).execute({})
     assert not isinstance(err.value, AirflowFailException)
 
 
-def test_template_fields_include_attach_ids():
+def test_template_fields_include_attach_ids() -> None:
     assert {"conversation_id", "message_id"} <= set(DatabricksGenieOperator.template_fields)
 
 
@@ -416,7 +416,7 @@ ATTACH_TEMPLATES = {
 }
 
 
-def test_run_scoped_params_attach_to_existing_message(genie):
+def test_run_scoped_params_attach_to_existing_message(genie) -> None:
     genie.add("GET", MESSAGE, COMPLETED)
     genie.add("GET", ATTACHMENT_RESULT, QUERY_RESULT)
     op = make_operator(**ATTACH_TEMPLATES)
@@ -429,7 +429,7 @@ def test_run_scoped_params_attach_to_existing_message(genie):
     assert genie.calls("POST") == []
 
 
-def test_empty_run_scoped_params_ask_the_question(genie):
+def test_empty_run_scoped_params_ask_the_question(genie) -> None:
     stub_answered(genie)
     op = make_operator(**ATTACH_TEMPLATES)
 
@@ -439,7 +439,7 @@ def test_empty_run_scoped_params_ask_the_question(genie):
     assert genie.calls("POST") == [("POST", START)]
 
 
-def test_attach_to_existing_message_without_store(genie):
+def test_attach_to_existing_message_without_store(genie) -> None:
     genie.add("GET", MESSAGE, COMPLETED)
     genie.add("GET", ATTACHMENT_RESULT, QUERY_RESULT)
     op = make_operator(question=None, conversation_id=CONVERSATION_ID, message_id=MESSAGE_ID)
@@ -453,7 +453,7 @@ class TestDurable:
     def run(op, store) -> dict:
         return op.execute({"ti": mock.Mock(spec=["stats_tags"], stats_tags={}), "task_state_store": store})
 
-    def test_persists_ids_before_waiting(self, genie, journal):
+    def test_persists_ids_before_waiting(self, genie, journal) -> None:
         stub_answered(genie, "SUBMITTED")
         store = FakeStore(journal)
 
@@ -470,7 +470,7 @@ class TestDurable:
         ]
         assert store.data == {KEY: build_stored_ref()}
 
-    def test_deferrable_persists_ids_before_deferring(self, genie, journal):
+    def test_deferrable_persists_ids_before_deferring(self, genie, journal) -> None:
         genie.add("POST", START, {"conversation_id": CONVERSATION_ID, "message_id": MESSAGE_ID})
         genie.add("GET", MESSAGE, build_message("SUBMITTED"))
         store = FakeStore(journal)
@@ -481,7 +481,7 @@ class TestDurable:
         assert store.data == {KEY: build_stored_ref()}
 
     @pytest.mark.parametrize("status", ["SUBMITTED", "ASKING_AI", "EXECUTING_QUERY"])
-    def test_reconnects_to_running_message(self, genie, journal, sleep, status):
+    def test_reconnects_to_running_message(self, genie, journal, sleep, status) -> None:
         genie.add("GET", MESSAGE, build_message(status), build_message(status), COMPLETED)
         genie.add("GET", ATTACHMENT_RESULT, QUERY_RESULT)
         store = FakeStore(journal, {KEY: build_stored_ref()})
@@ -491,7 +491,7 @@ class TestDurable:
         assert genie.calls("POST") == []
         assert [entry for entry in journal if entry[0] in ("set", "delete")] == []
 
-    def test_reconnect_defers_again(self, genie, journal):
+    def test_reconnect_defers_again(self, genie, journal) -> None:
         genie.add("GET", MESSAGE, build_message("ASKING_AI"))
         store = FakeStore(journal, {KEY: build_stored_ref()})
 
@@ -501,7 +501,7 @@ class TestDurable:
         assert deferred.value.kwargs == {"ref": build_stored_ref()}
         assert genie.calls("POST") == []
 
-    def test_completed_message_returns_answer_without_asking(self, genie, journal):
+    def test_completed_message_returns_answer_without_asking(self, genie, journal) -> None:
         genie.add("GET", MESSAGE, COMPLETED)
         genie.add("GET", ATTACHMENT_RESULT, QUERY_RESULT)
         store = FakeStore(journal, {KEY: build_stored_ref()})
@@ -532,7 +532,7 @@ class TestDurable:
         assert genie.calls("POST") == [("POST", START)]
         assert store.data == {KEY: build_stored_ref()}
 
-    def test_stored_message_lookup_error_propagates(self, genie, journal):
+    def test_stored_message_lookup_error_propagates(self, genie, journal) -> None:
         genie.add("GET", MESSAGE, DatabricksGenieError("denied", http_status_code=403))
         store = FakeStore(journal, {KEY: build_stored_ref()})
 
@@ -553,7 +553,7 @@ class TestDurable:
             ),
         ],
     )
-    def test_unknown_or_missing_status_does_not_resubmit(self, genie, journal, payload, match):
+    def test_unknown_or_missing_status_does_not_resubmit(self, genie, journal, payload, match) -> None:
         genie.add("GET", MESSAGE, payload)
         store = FakeStore(journal, {KEY: build_stored_ref()})
 
@@ -562,7 +562,7 @@ class TestDurable:
         assert genie.calls("POST") == []
         assert store.data == {KEY: build_stored_ref()}
 
-    def test_changed_question_does_not_reuse_answer(self, genie, journal):
+    def test_changed_question_does_not_reuse_answer(self, genie, journal) -> None:
         genie.add("POST", START, DatabricksGenieError("rejected", http_status_code=400))
         store = FakeStore(journal, {KEY: build_stored_ref()})
 
@@ -572,7 +572,7 @@ class TestDurable:
         assert genie.calls("GET") == []
         assert genie.bodies == [{"content": "Something else?", "enable_visualization": False}]
 
-    def test_timeout_says_next_try_reconnects(self, genie, journal, sleep):
+    def test_timeout_says_next_try_reconnects(self, genie, journal, sleep) -> None:
         genie.add("POST", START, {"conversation_id": CONVERSATION_ID, "message_id": MESSAGE_ID})
         genie.add("GET", MESSAGE, build_message("ASKING_AI"))
         with (
@@ -587,7 +587,7 @@ class TestDurable:
         ):
             self.run(make_operator(timeout=10), FakeStore(journal))
 
-    def test_failure_before_send_leaves_no_marker(self, genie, journal):
+    def test_failure_before_send_leaves_no_marker(self, genie, journal) -> None:
         """A token endpoint failure happens before anything is sent, so the next try may submit."""
         stub_answered(genie)
         genie.prepare_errors.append(AirflowException("token endpoint unavailable"))
@@ -602,7 +602,7 @@ class TestDurable:
         assert genie.calls("POST") == [("POST", START)]
         assert store.data == {KEY: build_stored_ref()}
 
-    def test_unconfirmed_submission_blocks_next_try(self, genie, journal):
+    def test_unconfirmed_submission_blocks_next_try(self, genie, journal) -> None:
         genie.add("POST", START, DatabricksGenieError("unknown outcome", http_status_code=None))
         store = FakeStore(journal)
 
@@ -614,7 +614,7 @@ class TestDurable:
             self.run(make_operator(), store)
         assert genie.calls("POST") == [("POST", START)]
 
-    def test_clear_that_discards_task_state_asks_again(self, genie, journal):
+    def test_clear_that_discards_task_state_asks_again(self, genie, journal) -> None:
         """A default clear on Airflow 3.4+ deletes the marker, so nothing stops a second submission."""
         genie.add(
             "POST",
@@ -630,7 +630,7 @@ class TestDurable:
         assert self.run(make_operator(), FakeStore(journal)) == EXPECTED_RESULT
         assert genie.calls("POST") == [("POST", START), ("POST", START)]
 
-    def test_changed_question_ignores_submission_marker(self, genie, journal):
+    def test_changed_question_ignores_submission_marker(self, genie, journal) -> None:
         stub_answered(genie)
         store = FakeStore(journal, {SUBMISSION_KEY: {"fingerprint": make_operator()._compute_fingerprint()}})
         op = make_operator(question="Something else?")
@@ -641,7 +641,7 @@ class TestDurable:
         assert genie.bodies == [{"content": "Something else?", "enable_visualization": False}]
         assert store.data == {KEY: {**build_stored_ref(), "fingerprint": op._compute_fingerprint()}}
 
-    def test_accepted_submission_without_ids_blocks_next_try(self, genie, journal):
+    def test_accepted_submission_without_ids_blocks_next_try(self, genie, journal) -> None:
         genie.add("POST", START, {"message_id": MESSAGE_ID})
         store = FakeStore(journal)
 
@@ -649,7 +649,7 @@ class TestDurable:
             self.run(make_operator(), store)
         assert SUBMISSION_KEY in store.data
 
-    def test_resubmit_unconfirmed_asks_again(self, genie, journal):
+    def test_resubmit_unconfirmed_asks_again(self, genie, journal) -> None:
         stub_answered(genie)
         store = FakeStore(journal, {SUBMISSION_KEY: {"fingerprint": "x"}})
 
@@ -657,7 +657,7 @@ class TestDurable:
         assert store.data == {KEY: build_stored_ref()}
 
     @pytest.mark.parametrize("status_code", [400, 403, 429])
-    def test_rejected_submission_clears_marker(self, genie, journal, status_code):
+    def test_rejected_submission_clears_marker(self, genie, journal, status_code) -> None:
         genie.add("POST", START, DatabricksGenieError("rejected", http_status_code=status_code))
         store = FakeStore(journal)
 
@@ -665,7 +665,7 @@ class TestDurable:
             self.run(make_operator(), store)
         assert store.data == {}
 
-    def test_attach_recovers_unconfirmed_submission(self, genie, journal):
+    def test_attach_recovers_unconfirmed_submission(self, genie, journal) -> None:
         genie.add("GET", MESSAGE, COMPLETED)
         genie.add("GET", ATTACHMENT_RESULT, QUERY_RESULT)
         other = build_stored_ref(message_id="older")
@@ -677,7 +677,7 @@ class TestDurable:
         assert genie.calls("POST") == []
         assert store.data == {KEY: {**build_stored_ref(), "fingerprint": op._compute_fingerprint()}}
 
-    def test_not_durable_ignores_store(self, genie, journal):
+    def test_not_durable_ignores_store(self, genie, journal) -> None:
         stub_answered(genie)
         store = FakeStore(journal, {KEY: build_stored_ref(), SUBMISSION_KEY: {"fingerprint": "x"}})
 
@@ -686,7 +686,7 @@ class TestDurable:
         assert genie.calls("POST") == [("POST", START)]
         assert [entry for entry in journal if entry[0] in ("set", "delete")] == []
 
-    def test_cached_result_is_not_fetched_twice(self, genie, journal):
+    def test_cached_result_is_not_fetched_twice(self, genie, journal) -> None:
         stub_answered(genie)
         self.run(make_operator(), FakeStore(journal))
         assert genie.calls("GET").count(("GET", ATTACHMENT_RESULT)) == 1

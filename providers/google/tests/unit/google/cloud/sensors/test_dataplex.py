@@ -55,7 +55,7 @@ class TestDataplexTaskStateSensor:
         return task
 
     @mock.patch(DATAPLEX_HOOK)
-    def test_done(self, mock_hook):
+    def test_done(self, mock_hook) -> None:
         task = self.create_task(TaskState.ACTIVE)
         mock_hook.return_value.get_task.return_value = task
 
@@ -83,7 +83,7 @@ class TestDataplexTaskStateSensor:
         assert result
 
     @mock.patch(DATAPLEX_HOOK)
-    def test_deleting(self, mock_hook):
+    def test_deleting(self, mock_hook) -> None:
         task = self.create_task(TaskState.DELETING)
         mock_hook.return_value.get_task.return_value = task
 
@@ -118,7 +118,7 @@ class TestDataplexDataQualityJobStatusSensor:
         return job
 
     @mock.patch(DATAPLEX_HOOK)
-    def test_done(self, mock_hook):
+    def test_done(self, mock_hook) -> None:
         job = self.run_job(DataScanJob.State.SUCCEEDED)
         mock_hook.return_value.get_data_scan_job.return_value = job
 
@@ -147,7 +147,7 @@ class TestDataplexDataQualityJobStatusSensor:
 
         assert result
 
-    def test_start_sensor_time(self):
+    def test_start_sensor_time(self) -> None:
         sensor = DataplexDataQualityJobStatusSensor(
             task_id=TASK_ID,
             project_id=PROJECT_ID,
@@ -169,7 +169,7 @@ class TestDataplexDataQualityJobStatusSensor:
         assert 0 < duration_1 < duration_2
 
     @mock.patch.object(DataplexDataQualityJobStatusSensor, "_duration")
-    def test_start_sensor_time_timeout(self, mock_duration):
+    def test_start_sensor_time_timeout(self, mock_duration) -> None:
         result_timeout = 100
         mock_duration.return_value = result_timeout + 1
 
@@ -197,7 +197,7 @@ class TestDataplexDataProfileJobStatusSensor:
         return job
 
     @mock.patch(DATAPLEX_HOOK)
-    def test_done(self, mock_hook):
+    def test_done(self, mock_hook) -> None:
         job = self.run_job(DataScanJob.State.SUCCEEDED)
         mock_hook.return_value.get_data_scan_job.return_value = job
 
@@ -226,7 +226,7 @@ class TestDataplexDataProfileJobStatusSensor:
 
         assert result
 
-    def test_start_sensor_time(self):
+    def test_start_sensor_time(self) -> None:
         sensor = DataplexDataProfileJobStatusSensor(
             task_id=TASK_ID,
             project_id=PROJECT_ID,
@@ -248,7 +248,7 @@ class TestDataplexDataProfileJobStatusSensor:
         assert 0 < duration_1 < duration_2
 
     @mock.patch.object(DataplexDataProfileJobStatusSensor, "_duration")
-    def test_start_sensor_time_timeout(self, mock_duration):
+    def test_start_sensor_time_timeout(self, mock_duration) -> None:
         result_timeout = 100
         mock_duration.return_value = result_timeout + 1
 

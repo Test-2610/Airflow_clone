@@ -17,7 +17,7 @@
 from __future__ import annotations
 
 
-def test_import():
+def test_import() -> None:
     from airflow.providers.common.compat.openlineage.utils.spark import (
         inject_parent_job_information_into_spark_properties,
     )

@@ -71,7 +71,7 @@ def mock_launcher():
 class TestSparkJobSpec:
     @patch("airflow.providers.cncf.kubernetes.operators.custom_object_launcher.SparkJobSpec.update_resources")
     @patch("airflow.providers.cncf.kubernetes.operators.custom_object_launcher.SparkJobSpec.validate")
-    def test_spark_job_spec_initialization(self, mock_validate, mock_update_resources):
+    def test_spark_job_spec_initialization(self, mock_validate, mock_update_resources) -> None:
         entries = {
             "spec": {
                 "dynamicAllocation": {
@@ -88,7 +88,7 @@ class TestSparkJobSpec:
         mock_validate.assert_called_once()
         mock_update_resources.assert_called_once()
 
-    def test_spark_job_spec_dynamicAllocation_enabled(self):
+    def test_spark_job_spec_dynamicAllocation_enabled(self) -> None:
         entries = {
             "spec": {
                 "dynamicAllocation": {
@@ -105,7 +105,7 @@ class TestSparkJobSpec:
 
         assert spark_job_spec.spec["dynamicAllocation"]["enabled"]
 
-    def test_spark_job_spec_dynamicAllocation_enabled_with_default_initial_executors(self):
+    def test_spark_job_spec_dynamicAllocation_enabled_with_default_initial_executors(self) -> None:
         entries = {
             "spec": {
                 "dynamicAllocation": {
@@ -121,7 +121,7 @@ class TestSparkJobSpec:
 
         assert spark_job_spec.spec["dynamicAllocation"]["enabled"]
 
-    def test_spark_job_spec_dynamicAllocation_enabled_with_invalid_config(self):
+    def test_spark_job_spec_dynamicAllocation_enabled_with_invalid_config(self) -> None:
         entries = {
             "spec": {
                 "dynamicAllocation": {
@@ -156,7 +156,7 @@ class TestSparkResources:
     @patch(
         "airflow.providers.cncf.kubernetes.operators.custom_object_launcher.SparkResources.convert_resources"
     )
-    def test_spark_resources_initialization(self, mock_convert_resources):
+    def test_spark_resources_initialization(self, mock_convert_resources) -> None:
         driver = {
             "gpu": {"name": "nvidia", "quantity": 1},
             "cpu": {"request": "1", "limit": "2"},
@@ -170,7 +170,7 @@ class TestSparkResources:
         SparkResources(driver=driver, executor=executor)
         mock_convert_resources.assert_called_once()
 
-    def test_spark_resources_conversion(self):
+    def test_spark_resources_conversion(self) -> None:
         driver = {
             "gpu": {"name": "nvidia", "quantity": 1},
             "cpu": {"request": "1", "limit": "2"},
@@ -213,21 +213,21 @@ class TestCustomObjectLauncher:
             ]
         )
 
-    def test_get_body_initializes_metadata_when_missing(self, mock_launcher):
+    def test_get_body_initializes_metadata_when_missing(self, mock_launcher) -> None:
         mock_launcher.template_body["spark"].pop("metadata", None)
         body = mock_launcher.get_body()
         assert isinstance(body["metadata"], dict)
         assert body["metadata"]["name"] == mock_launcher.name
         assert body["metadata"]["namespace"] == mock_launcher.namespace
 
-    def test_get_body_replaces_non_dict_metadata(self, mock_launcher):
+    def test_get_body_replaces_non_dict_metadata(self, mock_launcher) -> None:
         mock_launcher.template_body["spark"]["metadata"] = "not-a-dict"
         body = mock_launcher.get_body()
         assert isinstance(body["metadata"], dict)
         assert body["metadata"]["name"] == mock_launcher.name
         assert body["metadata"]["namespace"] == mock_launcher.namespace
 
-    def test_get_body_preserves_existing_metadata_labels(self, mock_launcher):
+    def test_get_body_preserves_existing_metadata_labels(self, mock_launcher) -> None:
         mock_launcher.template_body["spark"]["metadata"] = {"labels": {"team": "data"}}
         body = mock_launcher.get_body()
         assert body["metadata"]["labels"]["team"] == "data"
@@ -235,13 +235,13 @@ class TestCustomObjectLauncher:
         assert body["metadata"]["namespace"] == mock_launcher.namespace
 
     @patch("airflow.providers.cncf.kubernetes.operators.custom_object_launcher.PodManager")
-    def test_start_spark_job_no_error(self, mock_pod_manager, mock_launcher):
+    def test_start_spark_job_no_error(self, mock_pod_manager, mock_launcher) -> None:
         mock_launcher.start_spark_job()
 
     @patch(
         "airflow.providers.cncf.kubernetes.operators.custom_object_launcher.CustomObjectLauncher.delete_spark_job"
     )
-    def test_start_spark_job_deletes_on_timeout(self, mock_delete_spark_job, mock_launcher):
+    def test_start_spark_job_deletes_on_timeout(self, mock_delete_spark_job, mock_launcher) -> None:
         mock_launcher.spark_job_not_running = MagicMock(return_value=True)
         mock_launcher.check_pod_start_failure = MagicMock()
 
@@ -251,7 +251,7 @@ class TestCustomObjectLauncher:
         mock_delete_spark_job.assert_called_once_with(spark_job_name=mock_launcher.name)
 
     @patch("airflow.providers.cncf.kubernetes.operators.custom_object_launcher.PodManager")
-    def test_check_pod_start_failure_no_error(self, mock_pod_manager, mock_launcher):
+    def test_check_pod_start_failure_no_error(self, mock_pod_manager, mock_launcher) -> None:
         mock_pod_manager.return_value.read_pod.return_value.status = self.get_pod_status("ContainerCreating")
         mock_launcher.check_pod_start_failure()
 
@@ -259,7 +259,7 @@ class TestCustomObjectLauncher:
         mock_launcher.check_pod_start_failure()
 
     @patch("airflow.providers.cncf.kubernetes.operators.custom_object_launcher.PodManager")
-    def test_check_pod_start_failure_with_error(self, mock_pod_manager, mock_launcher):
+    def test_check_pod_start_failure_with_error(self, mock_pod_manager, mock_launcher) -> None:
         mock_pod_manager.return_value.read_pod.return_value.status = self.get_pod_status(
             "CrashLoopBackOff", "Error message"
         )

@@ -66,7 +66,7 @@ class FakeRemoteLogIO:
         return cls()
 
 
-def test_cleanup_providers_manager(cleanup_providers_manager):
+def test_cleanup_providers_manager(cleanup_providers_manager) -> None:
     """Check the cleanup provider manager functionality."""
     provider_manager = ProvidersManager()
     assert isinstance(provider_manager.providers, dict)
@@ -102,7 +102,7 @@ class TestProviderManager:
     def inject_fixtures(self, caplog, cleanup_providers_manager):
         self._caplog = caplog
 
-    def test_providers_manager_singleton(self):
+    def test_providers_manager_singleton(self) -> None:
         """Test that ProvidersManager returns the same instance and shares state."""
         pm1 = ProvidersManager()
         pm2 = ProvidersManager()
@@ -117,7 +117,7 @@ class TestProviderManager:
         pm1.resource_version = "updated_version"
         assert pm2.resource_version == "updated_version"
 
-    def test_providers_are_loaded(self):
+    def test_providers_are_loaded(self) -> None:
         with self._caplog.at_level(logging.WARNING):
             self._caplog.clear()
             provider_manager = ProvidersManager()
@@ -135,7 +135,7 @@ class TestProviderManager:
             assert len(provider_list) > 65
             assert self._caplog.records == []
 
-    def test_providers_manager_register_plugins(self):
+    def test_providers_manager_register_plugins(self) -> None:
         providers_manager = ProvidersManager()
         providers_manager._provider_dict = LazyDictWithCache()
         providers_manager._provider_dict["apache-airflow-providers-apache-hive"] = ProviderInfo(
@@ -157,7 +157,7 @@ class TestProviderManager:
             provider_name="apache-airflow-providers-apache-hive",
         )
 
-    def test_providers_manager_register_dialects(self):
+    def test_providers_manager_register_dialects(self) -> None:
         providers_manager = ProvidersManager()
         providers_manager._provider_dict = LazyDictWithCache()
         providers_manager._provider_dict["airflow.providers.common.sql"] = ProviderInfo(
@@ -182,7 +182,7 @@ class TestProviderManager:
             ),
         )
 
-    def test_providers_manager_register_remote_logging_by_scheme(self):
+    def test_providers_manager_register_remote_logging_by_scheme(self) -> None:
         providers_manager = ProvidersManager()
         providers_manager._provider_dict = LazyDictWithCache()
         providers_manager._provider_dict["fake.remote.logging"] = ProviderInfo(
@@ -205,7 +205,7 @@ class TestProviderManager:
         )
         assert "unknown" not in providers_manager._remote_logging_by_scheme
 
-    def test_providers_manager_register_remote_logging_duplicate_scheme_first_wins(self):
+    def test_providers_manager_register_remote_logging_duplicate_scheme_first_wins(self) -> None:
         providers_manager = ProvidersManager()
         providers_manager._provider_dict = LazyDictWithCache()
         providers_manager._provider_dict["fake.remote.logging.first"] = ProviderInfo(
@@ -236,7 +236,7 @@ class TestProviderManager:
         assert len(providers_manager._remote_logging_info_list) == 1
         assert providers_manager._remote_logging_info_list[0].package_name == "fake.remote.logging.first"
 
-    def test_providers_manager_remote_logging_bad_class_filtered(self):
+    def test_providers_manager_remote_logging_bad_class_filtered(self) -> None:
         providers_manager = ProvidersManager()
         providers_manager._provider_dict = LazyDictWithCache()
         providers_manager._provider_dict["fake.remote.logging"] = ProviderInfo(
@@ -258,7 +258,7 @@ class TestProviderManager:
     # cost of cold-importing every provider hook module, which can exceed the default 60s
     # execution timeout on slower or loaded runners.
     @pytest.mark.execution_timeout(120)
-    def test_connection_form_widgets(self, yaml_ui_metadata_counts):
+    def test_connection_form_widgets(self, yaml_ui_metadata_counts) -> None:
         yaml_widgets, _ = yaml_ui_metadata_counts
         provider_manager = ProvidersManager()
         connections_form_widgets = list(provider_manager.connection_form_widgets.keys())
@@ -271,7 +271,7 @@ class TestProviderManager:
             # widgets loaded from YAML metadata only
             assert len(connections_form_widgets) == yaml_widgets
 
-    def test_sensitive_connection_fields_are_redactable(self):
+    def test_sensitive_connection_fields_are_redactable(self) -> None:
         """
         Every connection field a provider declares as sensitive must be in the redaction allowlist.
 
@@ -302,7 +302,7 @@ class TestProviderManager:
             f"shared/secrets_masker: {missing}"
         )
 
-    def test_field_behaviours(self, yaml_ui_metadata_counts):
+    def test_field_behaviours(self, yaml_ui_metadata_counts) -> None:
         _, yaml_behaviours = yaml_ui_metadata_counts
         provider_manager = ProvidersManager()
         connections_with_field_behaviours = list(provider_manager.field_behaviours.keys())
@@ -314,37 +314,37 @@ class TestProviderManager:
             # widgets loaded from YAML metadata only
             assert len(connections_with_field_behaviours) == yaml_behaviours
 
-    def test_extra_links(self):
+    def test_extra_links(self) -> None:
         provider_manager = ProvidersManager()
         extra_link_class_names = list(provider_manager.extra_links_class_names)
         assert len(extra_link_class_names) > 6
 
-    def test_logging(self):
+    def test_logging(self) -> None:
         provider_manager = ProvidersManager()
         logging_class_names = list(provider_manager.logging_class_names)
         assert len(logging_class_names) > 5
 
-    def test_secrets_backends(self):
+    def test_secrets_backends(self) -> None:
         provider_manager = ProvidersManager()
         secrets_backends_class_names = list(provider_manager.secrets_backend_class_names)
         assert len(secrets_backends_class_names) > 4
 
-    def test_trigger(self):
+    def test_trigger(self) -> None:
         provider_manager = ProvidersManager()
         trigger_class_names = list(provider_manager.trigger)
         assert len(trigger_class_names) > 10
 
-    def test_notification(self):
+    def test_notification(self) -> None:
         provider_manager = ProvidersManager()
         notification_class_names = list(provider_manager.notification)
         assert len(notification_class_names) > 5
 
-    def test_auth_managers(self):
+    def test_auth_managers(self) -> None:
         provider_manager = ProvidersManager()
         auth_manager_class_names = list(provider_manager.auth_managers)
         assert len(auth_manager_class_names) > 0
 
-    def test_cli(self):
+    def test_cli(self) -> None:
         provider_manager = ProvidersManager()
 
         # assert cli_command_functions is set of Callable[[], list[CLICommand]]
@@ -378,13 +378,13 @@ class TestProviderManager:
         assert [func.__module__ for func in sorted_cli_command_functions] == expected_functions_modules
         assert sorted_cli_command_providers == expected_providers
 
-    def test_dialects(self):
+    def test_dialects(self) -> None:
         provider_manager = ProvidersManager()
         dialect_class_names = list(provider_manager.dialects)
         assert len(dialect_class_names) == 4
         assert dialect_class_names == ["default", "db2", "mssql", "postgresql"]
 
-    def test_object_storage_providers(self):
+    def test_object_storage_providers(self) -> None:
         provider_manager = ProvidersManager()
         storage_types = sorted(provider_manager.object_storage_providers)
         assert "s3" in storage_types
@@ -395,7 +395,7 @@ class TestProviderManager:
         )
         assert info.provider_name == "apache-airflow-providers-amazon"
 
-    def test_discover_object_storage_providers(self):
+    def test_discover_object_storage_providers(self) -> None:
         providers_manager = ProvidersManager()
         providers_manager._provider_dict = LazyDictWithCache()
         providers_manager._provider_dict["airflow.providers.amazon"] = ProviderInfo(
@@ -417,7 +417,7 @@ class TestProviderManager:
             provider_name="airflow.providers.amazon",
         )
 
-    def test_discover_object_storage_providers_empty(self):
+    def test_discover_object_storage_providers_empty(self) -> None:
         providers_manager = ProvidersManager()
         providers_manager._provider_dict = LazyDictWithCache()
         providers_manager._provider_dict["airflow.providers.example"] = ProviderInfo(
@@ -427,7 +427,7 @@ class TestProviderManager:
         providers_manager._discover_hooks()
         assert len(providers_manager._object_storage_provider_dict) == 0
 
-    def test_discover_object_storage_providers_duplicate_logs_warning(self, caplog):
+    def test_discover_object_storage_providers_duplicate_logs_warning(self, caplog) -> None:
         providers_manager = ProvidersManager()
         providers_manager._provider_dict = LazyDictWithCache()
         providers_manager._provider_dict["airflow.providers.first"] = ProviderInfo(
@@ -586,7 +586,7 @@ class TestProvidersMetadataLoading:
             ),
         ],
     )
-    def test_to_api_format(self, field_name, field_def, expected_title, expected_checks):
+    def test_to_api_format(self, field_name, field_def, expected_title, expected_checks) -> None:
         """Test converting field definitions to API format."""
         pm = ProvidersManager()
         x = pm._to_api_format(field_name, field_def)
@@ -596,7 +596,7 @@ class TestProvidersMetadataLoading:
         assert x["schema"]["title"] == expected_title
         assert expected_checks(x)
 
-    def test_add_customized_fields(self):
+    def test_add_customized_fields(self) -> None:
         """Test adding customized field behaviour from provider info."""
         pm = ProvidersManager()
         pm.initialize_providers_list()
@@ -617,7 +617,7 @@ class TestProvidersMetadataLoading:
         assert behaviour["relabeling"] == {"login": "Email Address"}
         assert behaviour["placeholders"]["host"] == "smtp.gmail.com"
 
-    def test_load_ui_for_http_provider(self):
+    def test_load_ui_for_http_provider(self) -> None:
         """Test that HTTP provider ui metadata is loaded from provider info."""
         pm = ProvidersManager()
         pm.initialize_providers_hooks()
@@ -629,7 +629,7 @@ class TestProvidersMetadataLoading:
         assert "relabeling" in behaviour
         assert "placeholders" in behaviour
 
-    def test_iter_connection_type_hook_ui_metadata_matches_field_behaviours(self):
+    def test_iter_connection_type_hook_ui_metadata_matches_field_behaviours(self) -> None:
         """iter_connection_type_hook_ui_metadata should expose the same standard-field behaviour dict."""
         pm = ProvidersManager()
         pm.initialize_providers_hooks()
@@ -637,7 +637,7 @@ class TestProvidersMetadataLoading:
         assert "http" in by_type
         assert by_type["http"].field_behaviour == pm._field_behaviours["http"]
 
-    def test_ui_metadata_loading_without_hook_import(self):
+    def test_ui_metadata_loading_without_hook_import(self) -> None:
         """Test that UI metadata loads from provider info without importing hook classes."""
         with patch("airflow.providers_manager.import_string") as mock_import:
             pm = ProvidersManager()
@@ -684,7 +684,7 @@ class TestProvidersMetadataLoading:
             assert widgets_warning[0].message.deprecated_provider_since == "3.2.0"
             assert behaviour_warning[0].message.deprecated_provider_since == "3.2.0"
 
-    def test_already_initialized_provider_configs_emits_deprecation_warning(self):
+    def test_already_initialized_provider_configs_emits_deprecation_warning(self) -> None:
         """Test that already_initialized_provider_configs emits a DeprecationWarning."""
         pm = ProvidersManager()
         with pytest.warns(DeprecationWarning, match="already_initialized_provider_configs.*deprecated"):
@@ -738,13 +738,13 @@ def test_common_ai_provider_discovery_checks_installed_version_before_import(
         assert "apache-airflow-providers-common-ai>=1.0.0" in caplog.text
 
 
-def test_unrelated_provider_is_not_blocked():
+def test_unrelated_provider_is_not_blocked() -> None:
     distribution = make_distribution("apache-airflow-providers-standard", "0.1.0")
 
     assert provider_incompatibility_reason(distribution) is None
 
 
-def test_core_provider_manager_passes_compatibility_policy(cleanup_providers_manager):
+def test_core_provider_manager_passes_compatibility_policy(cleanup_providers_manager) -> None:
     with patch("airflow.providers_manager.discover_all_providers_from_packages", autospec=True) as discover:
         ProvidersManager.initialize_providers_list.__wrapped__(ProvidersManager())
 

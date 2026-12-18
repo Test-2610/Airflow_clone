@@ -129,14 +129,14 @@ class TestHttpHook:
         self.get_lowercase_hook = HttpHook(method="get")
         self.post_hook = HttpHook(method="POST")
 
-    def test_raise_for_status_with_200(self, requests_mock):
+    def test_raise_for_status_with_200(self, requests_mock) -> None:
         requests_mock.get(
             "http://test:8080/v1/test", status_code=200, text='{"status":{"status": 200}}', reason="OK"
         )
         resp = self.get_hook.run("v1/test")
         assert resp.text == '{"status":{"status": 200}}'
 
-    def test_get_request_with_port(self, requests_mock):
+    def test_get_request_with_port(self, requests_mock) -> None:
         from requests.exceptions import MissingSchema
 
         requests_mock.get(
@@ -158,7 +158,7 @@ class TestHttpHook:
 
             requests_mock.reset()
 
-    def test_get_request_do_not_raise_for_status_if_check_response_is_false(self, requests_mock):
+    def test_get_request_do_not_raise_for_status_if_check_response_is_false(self, requests_mock) -> None:
         requests_mock.get(
             "http://test:8080/v1/test",
             status_code=404,
@@ -184,7 +184,7 @@ class TestHttpHook:
         resp = get_hook.run("v1/test")
         assert resp.text == '{"status":{"status": 404}}'
 
-    def test_hook_contains_header_from_extra_field(self):
+    def test_hook_contains_header_from_extra_field(self) -> None:
         conn = self.get_hook.get_conn()
         assert dict(conn.headers, **{"bearer": "test"}) == conn.headers
         assert conn.headers.get("bearer") == "test"
@@ -210,7 +210,7 @@ class TestHttpHook:
         [{"bearer": "test", "proxies": {"http": "http://proxy:80", "https": "https://proxy:80"}}],
         indirect=True,
     )
-    def test_hook_ignore_proxies_from_extra_field_as_header(self, setup_connections_with_extras):
+    def test_hook_ignore_proxies_from_extra_field_as_header(self, setup_connections_with_extras) -> None:
         get_hook = HttpHook(method="GET", http_conn_id="http_conn_with_extras")
         conn = get_hook.get_conn()
         assert (
@@ -232,7 +232,7 @@ class TestHttpHook:
     @pytest.mark.parametrize(
         "setup_connections_with_extras", [{"bearer": "test", "verify": False}], indirect=True
     )
-    def test_hook_ignore_verify_from_extra_field_as_header(self, setup_connections_with_extras):
+    def test_hook_ignore_verify_from_extra_field_as_header(self, setup_connections_with_extras) -> None:
         get_hook = HttpHook(method="GET", http_conn_id="http_conn_with_extras")
         conn = get_hook.get_conn()
         assert dict(conn.headers, **{"bearer": "test", "verify": False}) != conn.headers
@@ -250,7 +250,7 @@ class TestHttpHook:
         [{"bearer": "test", "cert": "cert.crt", "stream": True}],
         indirect=True,
     )
-    def test_hook_ignore_cert_from_extra_field_as_header(self, setup_connections_with_extras):
+    def test_hook_ignore_cert_from_extra_field_as_header(self, setup_connections_with_extras) -> None:
         get_hook = HttpHook(method="GET", http_conn_id="http_conn_with_extras")
         conn = get_hook.get_conn()
         assert dict(conn.headers, **{"bearer": "test", "cert": "cert.crt", "stream": True}) != conn.headers
@@ -266,7 +266,7 @@ class TestHttpHook:
     @pytest.mark.parametrize(
         "setup_connections_with_extras", [{"bearer": "test", "trust_env": False}], indirect=True
     )
-    def test_hook_ignore_trust_env_from_extra_field_as_header(self, setup_connections_with_extras):
+    def test_hook_ignore_trust_env_from_extra_field_as_header(self, setup_connections_with_extras) -> None:
         get_hook = HttpHook(method="GET", http_conn_id="http_conn_with_extras")
         conn = get_hook.get_conn()
         assert dict(conn.headers, **{"bearer": "test", "trust_env": False}) != conn.headers
@@ -279,7 +279,7 @@ class TestHttpHook:
         assert conn.max_redirects == DEFAULT_REDIRECT_LIMIT
         assert conn.trust_env is False
 
-    def test_hook_with_method_in_lowercase(self, requests_mock):
+    def test_hook_with_method_in_lowercase(self, requests_mock) -> None:
         from requests.exceptions import InvalidURL, MissingSchema
 
         requests_mock.get(
@@ -297,16 +297,16 @@ class TestHttpHook:
         assert requests_mock.last_request.url == "http://test.com:1234/v1/test?test%20params"
         assert requests_mock.last_request.method == "GET"
 
-    def test_hook_has_no_header_from_extra(self):
+    def test_hook_has_no_header_from_extra(self) -> None:
         self.get_hook.http_conn_id = "http_conn_without_bearer"
         conn = self.get_hook.get_conn()
         assert conn.headers.get("bearer") is None
 
-    def test_hooks_header_from_extra_is_overridden(self):
+    def test_hooks_header_from_extra_is_overridden(self) -> None:
         conn = self.get_hook.get_conn(headers={"bearer": "newT0k3n"})
         assert conn.headers.get("bearer") == "newT0k3n"
 
-    def test_post_request(self, requests_mock):
+    def test_post_request(self, requests_mock) -> None:
         requests_mock.post(
             "http://test:8080/v1/test", status_code=200, text='{"status":{"status": 200}}', reason="OK"
         )
@@ -314,7 +314,7 @@ class TestHttpHook:
         resp = self.post_hook.run("v1/test")
         assert resp.status_code == 200
 
-    def test_post_request_with_error_code(self, requests_mock):
+    def test_post_request_with_error_code(self, requests_mock) -> None:
         requests_mock.post(
             "http://test:8080/v1/test",
             status_code=418,
@@ -345,7 +345,7 @@ class TestHttpHook:
         assert exc_info.value.retry_after == expected_retry_after
         assert isinstance(exc_info.value.__cause__, requests.HTTPError)
 
-    def test_post_request_do_not_raise_for_status_if_check_response_is_false(self, requests_mock):
+    def test_post_request_do_not_raise_for_status_if_check_response_is_false(self, requests_mock) -> None:
         requests_mock.post(
             "http://test:8080/v1/test",
             status_code=418,
@@ -394,7 +394,7 @@ class TestHttpHook:
         assert resp.status_code == 418
 
     @mock.patch("requests.Session.send")
-    def test_retry_on_conn_error(self, mock_session_send):
+    def test_retry_on_conn_error(self, mock_session_send) -> None:
         retry_args = dict(
             wait=tenacity.wait_none(),
             stop=tenacity.stop_after_attempt(7),
@@ -410,7 +410,7 @@ class TestHttpHook:
             self.get_hook.run_with_advanced_retry(endpoint="v1/test", _retry_args=retry_args)
         assert self.get_hook._retry_obj.stop.max_attempt_number == mock_session_send.call_count
 
-    def test_run_with_advanced_retry(self, requests_mock):
+    def test_run_with_advanced_retry(self, requests_mock) -> None:
         requests_mock.get("http://test:8080/v1/test", status_code=200, reason="OK")
 
         retry_args = dict(
@@ -436,7 +436,7 @@ class TestHttpHook:
             assert actual.get("some_other_header") == "test"
 
     @mock.patch("airflow.providers.http.hooks.http.HttpHook.get_connection")
-    def test_http_connection(self, mock_get_connection):
+    def test_http_connection(self, mock_get_connection) -> None:
         conn = Connection(conn_id="http_default", conn_type="http", host="localhost", schema="http")
         mock_get_connection.return_value = conn
         hook = HttpHook()
@@ -444,7 +444,7 @@ class TestHttpHook:
         assert hook.base_url == "http://localhost"
 
     @mock.patch("airflow.providers.http.hooks.http.HttpHook.get_connection")
-    def test_https_connection(self, mock_get_connection):
+    def test_https_connection(self, mock_get_connection) -> None:
         conn = Connection(conn_id="http_default", conn_type="http", host="localhost", schema="https")
         mock_get_connection.return_value = conn
         hook = HttpHook()
@@ -452,7 +452,7 @@ class TestHttpHook:
         assert hook.base_url == "https://localhost"
 
     @mock.patch("airflow.providers.http.hooks.http.HttpHook.get_connection")
-    def test_https_connection_port(self, mock_get_connection):
+    def test_https_connection_port(self, mock_get_connection) -> None:
         conn = Connection(
             conn_id="http_default", conn_type="http", host="https://localhost", schema="https", port=8080
         )
@@ -462,7 +462,7 @@ class TestHttpHook:
         assert hook.base_url == "https://localhost:8080"
 
     @mock.patch("airflow.providers.http.hooks.http.HttpHook.get_connection")
-    def test_host_encoded_http_connection(self, mock_get_connection):
+    def test_host_encoded_http_connection(self, mock_get_connection) -> None:
         conn = Connection(conn_id="http_default", conn_type="http", host="http://localhost")
         mock_get_connection.return_value = conn
         hook = HttpHook()
@@ -470,18 +470,18 @@ class TestHttpHook:
         assert hook.base_url == "http://localhost"
 
     @mock.patch("airflow.providers.http.hooks.http.HttpHook.get_connection")
-    def test_host_encoded_https_connection(self, mock_get_connection):
+    def test_host_encoded_https_connection(self, mock_get_connection) -> None:
         conn = Connection(conn_id="http_default", conn_type="http", host="https://localhost")
         mock_get_connection.return_value = conn
         hook = HttpHook()
         hook.get_conn({})
         assert hook.base_url == "https://localhost"
 
-    def test_method_converted_to_uppercase_when_created_in_lowercase(self):
+    def test_method_converted_to_uppercase_when_created_in_lowercase(self) -> None:
         assert self.get_lowercase_hook.method == "GET"
 
     @mock.patch("airflow.providers.http.hooks.http.HttpHook.get_connection")
-    def test_connection_without_host(self, mock_get_connection):
+    def test_connection_without_host(self, mock_get_connection) -> None:
         conn = Connection(conn_id="http_default", conn_type="http")
         mock_get_connection.return_value = conn
 
@@ -502,7 +502,7 @@ class TestHttpHook:
         HttpHook(method=method).run("v1/test", json=obj1)
 
     @mock.patch("requests.Session.send")
-    def test_verify_set_to_true_by_default(self, mock_session_send):
+    def test_verify_set_to_true_by_default(self, mock_session_send) -> None:
         self.get_hook.run("/some/endpoint")
         mock_session_send.assert_called_once_with(
             mock.ANY,
@@ -516,7 +516,7 @@ class TestHttpHook:
 
     @mock.patch("requests.Session.send")
     @mock.patch.dict(os.environ, {"REQUESTS_CA_BUNDLE": "/tmp/test.crt"})
-    def test_requests_ca_bundle_env_var(self, mock_session_send):
+    def test_requests_ca_bundle_env_var(self, mock_session_send) -> None:
         self.get_hook.run("/some/endpoint")
 
         mock_session_send.assert_called_once_with(
@@ -531,7 +531,7 @@ class TestHttpHook:
 
     @mock.patch("requests.Session.send")
     @mock.patch.dict(os.environ, {"REQUESTS_CA_BUNDLE": "/tmp/test.crt"})
-    def test_verify_respects_requests_ca_bundle_env_var(self, mock_session_send):
+    def test_verify_respects_requests_ca_bundle_env_var(self, mock_session_send) -> None:
         self.get_hook.run("/some/endpoint", extra_options={"verify": True})
 
         mock_session_send.assert_called_once_with(
@@ -559,13 +559,13 @@ class TestHttpHook:
             verify=False,
         )
 
-    def test_connection_success(self, requests_mock):
+    def test_connection_success(self, requests_mock) -> None:
         requests_mock.get("http://test:8080", status_code=200, json={"status": {"status": 200}}, reason="OK")
         status, msg = self.get_hook.test_connection()
         assert status is True
         assert msg == "Connection successfully tested"
 
-    def test_connection_failure(self, requests_mock):
+    def test_connection_failure(self, requests_mock) -> None:
         requests_mock.get(
             "http://test:8080", status_code=500, json={"message": "internal server error"}, reason="NOT_OK"
         )
@@ -574,14 +574,14 @@ class TestHttpHook:
         assert msg == "500:NOT_OK"
 
     @mock.patch("requests.auth.AuthBase.__init__")
-    def test_loginless_custom_auth_initialized_with_no_args(self, auth):
+    def test_loginless_custom_auth_initialized_with_no_args(self, auth) -> None:
         auth.return_value = None
         hook = HttpHook("GET", "http_default", AuthBase)
         hook.get_conn()
         auth.assert_called_once_with()
 
     @mock.patch("requests.auth.AuthBase.__init__")
-    def test_loginless_custom_auth_initialized_with_args(self, auth):
+    def test_loginless_custom_auth_initialized_with_args(self, auth) -> None:
         auth.return_value = None
         auth_with_args = functools.partial(AuthBase, "test_arg")
         hook = HttpHook("GET", "http_default", auth_with_args)
@@ -589,20 +589,20 @@ class TestHttpHook:
         auth.assert_called_once_with("test_arg")
 
     @mock.patch("requests.auth.HTTPBasicAuth.__init__")
-    def test_login_password_basic_auth_initialized(self, auth):
+    def test_login_password_basic_auth_initialized(self, auth) -> None:
         auth.return_value = None
         hook = HttpHook("GET", "http_conn_with_user_pwd", HTTPBasicAuth)
         hook.get_conn()
         auth.assert_called_once_with("username", "pass")
 
     @mock.patch("requests.auth.HTTPBasicAuth.__init__")
-    def test_default_auth_not_initialized(self, auth):
+    def test_default_auth_not_initialized(self, auth) -> None:
         auth.return_value = None
         hook = HttpHook("GET", "http_default")
         hook.get_conn()
         auth.assert_not_called()
 
-    def test_keep_alive_enabled(self):
+    def test_keep_alive_enabled(self) -> None:
         with (
             mock.patch(
                 "requests_toolbelt.adapters.socket_options.TCPKeepAliveAdapter.send"
@@ -618,7 +618,7 @@ class TestHttpHook:
             tcp_keep_alive_send.assert_called()
             http_send.assert_not_called()
 
-    def test_keep_alive_disabled(self):
+    def test_keep_alive_disabled(self) -> None:
         with (
             mock.patch(
                 "requests_toolbelt.adapters.socket_options.TCPKeepAliveAdapter.send"
@@ -641,14 +641,14 @@ class TestHttpHook:
             pytest.param("", "http://foo/bar/v1/test", "http://foo/bar/v1/test", id="only-endpoint"),
         ],
     )
-    def test_url_from_endpoint(self, base_url: str, endpoint: str, expected_url: str):
+    def test_url_from_endpoint(self, base_url: str, endpoint: str, expected_url: str) -> None:
         hook = HttpHook()
         hook.base_url = base_url
         hook._base_url_initialized = True  # Mark as initialized to prevent lazy loading
         assert hook.url_from_endpoint(endpoint) == expected_url
 
     @mock.patch("airflow.providers.http.hooks.http.HttpHook.get_connection")
-    def test_url_from_endpoint_lazy_initialization(self, mock_get_connection):
+    def test_url_from_endpoint_lazy_initialization(self, mock_get_connection) -> None:
         """Test that url_from_endpoint works without calling get_conn() first."""
         # Mock the connection
         mock_connection = mock.MagicMock()
@@ -670,7 +670,7 @@ class TestHttpHook:
         mock_get_connection.assert_called_once_with("test_conn")
         assert hook._base_url_initialized
 
-    def test_custom_adapter(self):
+    def test_custom_adapter(self) -> None:
         custom_adapter = HTTPAdapter()
         hook = HttpHook(method="GET", adapter=custom_adapter)
         session = hook.get_conn()
@@ -681,7 +681,7 @@ class TestHttpHook:
             "Custom HTTPS adapter not correctly mounted"
         )
 
-    def test_process_extra_options_from_connection(self):
+    def test_process_extra_options_from_connection(self) -> None:
         extra_options = {}
         proxy = {"http": "http://proxy:80", "https": "https://proxy:80"}
         conn = get_airflow_connection_with_extra(
@@ -754,7 +754,7 @@ class TestParseRetryAfter:
         ],
     )
     @time_machine.travel("2026-10-21 07:28:00+00:00", tick=False)
-    def test_parse_retry_after(self, value, expected):
+    def test_parse_retry_after(self, value, expected) -> None:
         assert _parse_retry_after(value) == expected
 
 
@@ -772,7 +772,7 @@ class TestHttpHookSrvLookup:
         return answer
 
     @mock.patch("airflow.providers.http.hooks.http.HttpHook.get_connection")
-    def test_set_base_url_enables_srv_lookup_from_extra(self, mock_get_connection):
+    def test_set_base_url_enables_srv_lookup_from_extra(self, mock_get_connection) -> None:
         conn = Connection(
             conn_id="http_default",
             conn_type="http",
@@ -787,14 +787,14 @@ class TestHttpHookSrvLookup:
         assert hook._srv_name == "_http._tcp.example.com"
         assert hook._srv_scheme == "https"
 
-    def test_set_base_url_srv_lookup_disabled_by_default(self):
+    def test_set_base_url_srv_lookup_disabled_by_default(self) -> None:
         conn = Connection(conn_id="http_default", conn_type="http", host="test.com")
         hook = HttpHook()
         hook._set_base_url(conn)
         assert hook._srv_lookup_enabled is False
 
     @mock.patch("airflow.providers.http.hooks.http.HttpHook.get_connection")
-    def test_get_conn_only_puts_string_values_in_headers(self, mock_get_connection):
+    def test_get_conn_only_puts_string_values_in_headers(self, mock_get_connection) -> None:
         # Any consumed (non-header) extra option that isn't a string, e.g. srv_lookup, must never
         # reach session.headers: requests rejects non-str/bytes header values outright.
         mock_get_connection.return_value = Connection(
@@ -811,7 +811,7 @@ class TestHttpHookSrvLookup:
         assert all(isinstance(value, str) for value in session.headers.values())
 
     @mock.patch("dns.resolver.resolve")
-    def test_resolve_srv_targets_orders_by_priority(self, mock_resolve):
+    def test_resolve_srv_targets_orders_by_priority(self, mock_resolve) -> None:
         backup = self._make_srv_answer(priority=20, port=9999, target="backup.example.com.")
         primary = self._make_srv_answer(priority=10, port=8080, target="primary.example.com.")
         mock_resolve.return_value = [backup, primary]
@@ -843,7 +843,7 @@ class TestHttpHookSrvLookup:
         assert _order_srv_targets([heavy, zero]) == expected_targets
 
     @mock.patch("dns.resolver.resolve")
-    def test_resolve_srv_targets_dns_failure_raises(self, mock_resolve):
+    def test_resolve_srv_targets_dns_failure_raises(self, mock_resolve) -> None:
         import dns.exception
 
         mock_resolve.side_effect = dns.exception.DNSException("boom")
@@ -852,7 +852,7 @@ class TestHttpHookSrvLookup:
         with pytest.raises(HttpSrvLookupException, match="Failed to resolve SRV record"):
             hook._resolve_srv_targets("_http._tcp.example.com")
 
-    def test_resolve_srv_targets_missing_dependency_raises(self):
+    def test_resolve_srv_targets_missing_dependency_raises(self) -> None:
         hook = HttpHook()
         with mock.patch.dict(sys.modules, {"dns": None, "dns.resolver": None, "dns.exception": None}):
             with pytest.raises(HttpSrvLookupException, match="dnspython"):
@@ -860,7 +860,7 @@ class TestHttpHookSrvLookup:
 
     @mock.patch("airflow.providers.http.hooks.http.HttpHook._resolve_srv_targets")
     @mock.patch("airflow.providers.http.hooks.http.HttpHook.get_connection")
-    def test_url_from_endpoint_resolves_srv_record(self, mock_get_connection, mock_resolve):
+    def test_url_from_endpoint_resolves_srv_record(self, mock_get_connection, mock_resolve) -> None:
         conn = Connection(
             conn_id="http_default",
             conn_type="http",
@@ -987,7 +987,7 @@ class TestHttpAsyncHook:
         create_connection_without_db(Connection(conn_id="http_empty_conn", conn_type="http"))
 
     @pytest.mark.asyncio
-    async def test_do_api_call_async_non_retryable_error(self):
+    async def test_do_api_call_async_non_retryable_error(self) -> None:
         """Test api call asynchronously with non retryable error."""
         hook = HttpAsyncHook(method="GET")
 
@@ -1035,7 +1035,7 @@ class TestHttpAsyncHook:
         assert isinstance(exc_info.value.__cause__, aiohttp.ClientResponseError)
 
     @pytest.mark.asyncio
-    async def test_do_api_call_async_retryable_error(self, caplog):
+    async def test_do_api_call_async_retryable_error(self, caplog) -> None:
         """Test api call asynchronously with retryable error."""
         caplog.set_level(logging.WARNING, logger="airflow.providers.http.hooks.http")
         hook = HttpAsyncHook(method="GET")
@@ -1072,7 +1072,7 @@ class TestHttpAsyncHook:
         assert "[Try 3 of 3] Request to http://httpbin.org/non_existent_endpoint failed" in caplog.text
 
     @pytest.mark.asyncio
-    async def test_do_api_call_async_unknown_method(self):
+    async def test_do_api_call_async_unknown_method(self) -> None:
         """Test api call asynchronously for unknown http method."""
         hook = HttpAsyncHook(method="NOPE")
         json = {"existing_cluster_id": "xxxx-xxxxxx-xxxxxx"}
@@ -1082,7 +1082,7 @@ class TestHttpAsyncHook:
                 await hook.run(session=session, endpoint="non_existent_endpoint", data=json)
 
     @pytest.mark.asyncio
-    async def test_async_get_request(self):
+    async def test_async_get_request(self) -> None:
         """Test api call asynchronously for POST request."""
         hook = HttpAsyncHook()
 
@@ -1098,7 +1098,7 @@ class TestHttpAsyncHook:
                 assert resp.status == 200
 
     @pytest.mark.asyncio
-    async def test_async_post_request(self):
+    async def test_async_post_request(self) -> None:
         """Test api call asynchronously for POST request."""
         hook = HttpAsyncHook()
 
@@ -1138,7 +1138,7 @@ class TestHttpAsyncHook:
         assert mocked_delete.call_args.kwargs["params"] is None
 
     @pytest.mark.asyncio
-    async def test_async_post_request_with_error_code(self):
+    async def test_async_post_request_with_error_code(self) -> None:
         """Test api call asynchronously for POST request with error."""
         hook = HttpAsyncHook()
 
@@ -1155,7 +1155,7 @@ class TestHttpAsyncHook:
                     await hook.run(session=session, endpoint="v1/test")
 
     @pytest.mark.asyncio
-    async def test_async_request_uses_connection_extra(self):
+    async def test_async_request_uses_connection_extra(self) -> None:
         """Test api call asynchronously with a connection that has extra field."""
 
         connection_extra = {"bearer": "test"}
@@ -1273,7 +1273,7 @@ class TestHttpAsyncHook:
         assert resp.status == 500
 
     @pytest.mark.asyncio
-    async def test_build_request_url_from_connection(self):
+    async def test_build_request_url_from_connection(self) -> None:
         conn = get_airflow_connection()
         schema = conn.schema or "http"  # default to http
         hook = HttpAsyncHook()
@@ -1290,7 +1290,7 @@ class TestHttpAsyncHook:
                 assert mocked_function.call_args.args[0] == f"{schema}://{conn.host}v1/test"
 
     @pytest.mark.asyncio
-    async def test_build_request_url_from_endpoint_param(self):
+    async def test_build_request_url_from_endpoint_param(self) -> None:
         hook = HttpAsyncHook(http_conn_id="http_empty_conn")
 
         with mock.patch("aiohttp.ClientSession.post", new_callable=mock.AsyncMock) as mocked_function:
@@ -1306,7 +1306,7 @@ class TestHttpAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch("aiohttp.ClientSession.get", new_callable=mock.AsyncMock)
-    async def test_async_request_without_extra_headers_uses_native_redirects(self, mocked_get):
+    async def test_async_request_without_extra_headers_uses_native_redirects(self, mocked_get) -> None:
         hook = HttpAsyncHook(method="GET", http_conn_id="http_empty_conn")
         mocked_get.return_value = MockAiohttpClientResponse(
             status=200, method="GET", url="http://example.com/v1"
@@ -1318,7 +1318,7 @@ class TestHttpAsyncHook:
         assert mocked_get.call_args.kwargs.get("middlewares") is None
 
     @pytest.mark.asyncio
-    async def test_async_config_records_extra_header_names(self, create_connection_without_db):
+    async def test_async_config_records_extra_header_names(self, create_connection_without_db) -> None:
         create_connection_without_db(
             Connection(
                 conn_id="http_redirect_conn",
@@ -1582,7 +1582,7 @@ async def _passthrough_handler(req):
 
 class TestConnectionHeaderMiddleware:
     @pytest.mark.asyncio
-    async def test_cross_host_strips_extra_keeps_caller_auth_headers(self):
+    async def test_cross_host_strips_extra_keeps_caller_auth_headers(self) -> None:
         middleware = _build_connection_header_middleware({"X-API-Key"})
         headers = CIMultiDict(
             {
@@ -1645,7 +1645,7 @@ class TestConnectionHeaderMiddleware:
             ),
         ],
     )
-    async def test_origin_leave_controls_extra(self, first_url, second_url, keep_extra):
+    async def test_origin_leave_controls_extra(self, first_url, second_url, keep_extra) -> None:
         middleware = _build_connection_header_middleware({"X-API-Key"})
         first = _FakeClientRequest(first_url, CIMultiDict({"X-API-Key": "secret"}))
         await middleware(first, _passthrough_handler)
@@ -1656,7 +1656,7 @@ class TestConnectionHeaderMiddleware:
         assert ("X-API-Key" in second.headers) is keep_extra
 
     @pytest.mark.asyncio
-    async def test_accept_in_extra_strips_accept_only(self):
+    async def test_accept_in_extra_strips_accept_only(self) -> None:
         middleware = _build_connection_header_middleware({"Accept"})
         headers = CIMultiDict({"Accept": "application/json", "X-Request-Id": "req-1"})
         first = _FakeClientRequest("https://api.example.com/v1", headers)
@@ -1684,7 +1684,7 @@ class TestRedirectLeavesOrigin:
             ("http://api.example.com:8080/a", "https://api.example.com/a", True),
         ],
     )
-    def test_redirect_leaves_origin(self, old_url, new_url, leaves):
+    def test_redirect_leaves_origin(self, old_url, new_url, leaves) -> None:
         assert _redirect_leaves_origin(old_url, new_url) is leaves
         assert requests.Session().should_strip_auth(old_url, new_url) is leaves
 
@@ -1716,7 +1716,7 @@ class TestHttpAsyncHookSrvLookup:
 
     @pytest.mark.asyncio
     @mock.patch("dns.asyncresolver.resolve", new_callable=mock.AsyncMock)
-    async def test_run_resolves_srv_record(self, mock_resolve):
+    async def test_run_resolves_srv_record(self, mock_resolve) -> None:
         mock_resolve.return_value = [self._make_srv_answer(10, 8443, "svc-1.example.com.")]
         hook = HttpAsyncHook(http_conn_id="http_async_srv_conn", method="GET")
 
@@ -1735,7 +1735,7 @@ class TestHttpAsyncHookSrvLookup:
 
     @pytest.mark.asyncio
     @mock.patch("dns.asyncresolver.resolve", new_callable=mock.AsyncMock)
-    async def test_run_resolves_srv_record_on_every_call(self, mock_resolve):
+    async def test_run_resolves_srv_record_on_every_call(self, mock_resolve) -> None:
         mock_resolve.return_value = [self._make_srv_answer(10, 8080, "svc-1.example.com.")]
         hook = HttpAsyncHook(http_conn_id="http_async_srv_conn", method="GET")
 
@@ -1758,7 +1758,7 @@ class TestHttpAsyncHookSrvLookup:
     )
     @pytest.mark.asyncio
     @mock.patch("dns.asyncresolver.resolve", new_callable=mock.AsyncMock)
-    async def test_run_fails_over_to_next_srv_target(self, mock_resolve, primary_error):
+    async def test_run_fails_over_to_next_srv_target(self, mock_resolve, primary_error) -> None:
         mock_resolve.return_value = [
             self._make_srv_answer(20, 8443, "backup.example.com."),
             self._make_srv_answer(10, 8443, "primary.example.com."),
@@ -1796,7 +1796,7 @@ class TestHttpAsyncHookSrvLookup:
     )
     @pytest.mark.asyncio
     @mock.patch("dns.asyncresolver.resolve", new_callable=mock.AsyncMock)
-    async def test_run_raises_without_further_failover(self, mock_resolve, errors, expected_error):
+    async def test_run_raises_without_further_failover(self, mock_resolve, errors, expected_error) -> None:
         mock_resolve.return_value = [
             self._make_srv_answer(10, 8443, "primary.example.com."),
             self._make_srv_answer(20, 8443, "backup.example.com."),
@@ -1812,7 +1812,7 @@ class TestHttpAsyncHookSrvLookup:
         assert mocked_get.call_count == len(errors)
 
     @pytest.mark.asyncio
-    async def test_config_only_puts_string_values_in_headers(self, create_connection_without_db):
+    async def test_config_only_puts_string_values_in_headers(self, create_connection_without_db) -> None:
         create_connection_without_db(
             Connection(
                 conn_id="http_async_srv_conn_extra",
@@ -1829,7 +1829,7 @@ class TestHttpAsyncHookSrvLookup:
         assert all(isinstance(value, str) for value in config.headers.values())
 
     @pytest.mark.asyncio
-    async def test_resolve_srv_targets_async_dns_failure_raises(self):
+    async def test_resolve_srv_targets_async_dns_failure_raises(self) -> None:
         import dns.exception
 
         with mock.patch("dns.asyncresolver.resolve", new_callable=mock.AsyncMock) as mock_resolve:
@@ -1840,7 +1840,7 @@ class TestHttpAsyncHookSrvLookup:
                 await hook._resolve_srv_targets_async("_http._tcp.example.com")
 
     @pytest.mark.asyncio
-    async def test_resolve_srv_targets_async_missing_dependency_raises(self):
+    async def test_resolve_srv_targets_async_missing_dependency_raises(self) -> None:
         hook = HttpAsyncHook()
         with mock.patch.dict(sys.modules, {"dns": None, "dns.asyncresolver": None, "dns.exception": None}):
             with pytest.raises(HttpSrvLookupException, match="dnspython"):

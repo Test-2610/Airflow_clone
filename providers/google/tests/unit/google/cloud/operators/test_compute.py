@@ -114,7 +114,7 @@ GCE_INSTANCE_BODY_WITHOUT_NAME_API_CALL = {
 
 class TestGceInstanceInsert:
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_insert_instance_should_execute_successfully(self, mock_hook):
+    def test_insert_instance_should_execute_successfully(self, mock_hook) -> None:
         get_instance_obj_mock = mock.MagicMock()
         get_instance_obj_mock.__class__ = Instance
         mock_hook.return_value.get_instance.side_effect = [
@@ -147,7 +147,7 @@ class TestGceInstanceInsert:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_insert_instance_should_throw_ex_when_missing_project_id(self, mock_hook):
+    def test_insert_instance_should_throw_ex_when_missing_project_id(self, mock_hook) -> None:
         op = ComputeEngineInsertInstanceOperator(
             project_id="",
             body=GCE_INSTANCE_BODY_API_CALL,
@@ -166,7 +166,7 @@ class TestGceInstanceInsert:
         mock_hook.assert_not_called()
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_insert_instance_should_not_throw_ex_when_project_id_none(self, mock_hook):
+    def test_insert_instance_should_not_throw_ex_when_project_id_none(self, mock_hook) -> None:
         get_instance_obj_mock = mock.MagicMock()
         get_instance_obj_mock.__class__ = Instance
         mock_hook.return_value.get_instance.side_effect = [
@@ -198,7 +198,7 @@ class TestGceInstanceInsert:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_insert_instance_should_throw_ex_when_missing_zone(self, mock_hook):
+    def test_insert_instance_should_throw_ex_when_missing_zone(self, mock_hook) -> None:
         op = ComputeEngineInsertInstanceOperator(
             resource_id=GCE_RESOURCE_ID,
             body=GCE_INSTANCE_BODY_API_CALL,
@@ -216,7 +216,7 @@ class TestGceInstanceInsert:
         mock_hook.assert_not_called()
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_insert_instance_should_throw_ex_when_missing_resource_id(self, mock_hook):
+    def test_insert_instance_should_throw_ex_when_missing_resource_id(self, mock_hook) -> None:
         op = ComputeEngineInsertInstanceOperator(
             project_id=GCP_PROJECT_ID,
             zone=GCE_ZONE,
@@ -292,7 +292,7 @@ class TestGceInstanceInsert:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_insert_instance_should_recreate_on_drift(self, mock_hook):
+    def test_insert_instance_should_recreate_on_drift(self, mock_hook) -> None:
 
         get_instance_obj_mock = mock.MagicMock()
         get_instance_obj_mock.__class__ = Instance
@@ -337,7 +337,7 @@ class TestGceInstanceInsert:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_insert_instance_logs_drift(self, mock_hook, caplog):
+    def test_insert_instance_logs_drift(self, mock_hook, caplog) -> None:
         get_instance_obj_mock = mock.MagicMock()
         get_instance_obj_mock.__class__ = Instance
 
@@ -374,7 +374,7 @@ class TestGceInstanceInsert:
 
 class TestGceInstanceInsertFromTemplate:
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_insert_instance_from_template_should_execute_successfully(self, mock_hook):
+    def test_insert_instance_from_template_should_execute_successfully(self, mock_hook) -> None:
         get_instance_obj_mock = mock.MagicMock()
         get_instance_obj_mock.__class__ = Instance
         mock_hook.return_value.get_instance.side_effect = [
@@ -414,7 +414,7 @@ class TestGceInstanceInsertFromTemplate:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_insert_instance_from_template_should_throw_ex_when_missing_project_id(self, mock_hook):
+    def test_insert_instance_from_template_should_throw_ex_when_missing_project_id(self, mock_hook) -> None:
         op = ComputeEngineInsertInstanceFromTemplateOperator(
             project_id="",
             source_instance_template=SOURCE_INSTANCE_TEMPLATE,
@@ -434,7 +434,7 @@ class TestGceInstanceInsertFromTemplate:
         mock_hook.assert_not_called()
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_insert_instance_from_template_should_not_throw_ex_when_project_id_none(self, mock_hook):
+    def test_insert_instance_from_template_should_not_throw_ex_when_project_id_none(self, mock_hook) -> None:
         get_instance_obj_mock = mock.MagicMock()
         get_instance_obj_mock.__class__ = Instance
         mock_hook.return_value.get_instance.side_effect = [
@@ -467,7 +467,7 @@ class TestGceInstanceInsertFromTemplate:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_insert_instance_from_template_should_throw_ex_when_missing_zone(self, mock_hook):
+    def test_insert_instance_from_template_should_throw_ex_when_missing_zone(self, mock_hook) -> None:
         op = ComputeEngineInsertInstanceFromTemplateOperator(
             project_id=GCP_PROJECT_ID,
             zone="",
@@ -499,7 +499,7 @@ class TestGceInstanceInsertFromTemplate:
                 impersonation_chain=IMPERSONATION_CHAIN,
             )
 
-    def test_insert_instance_from_template_should_throw_ex_when_missing_body(self):
+    def test_insert_instance_from_template_should_throw_ex_when_missing_body(self) -> None:
         with pytest.raises((TypeError, AirflowException), match=r"missing keyword argument 'body'"):
             ComputeEngineInsertInstanceFromTemplateOperator(
                 project_id=GCP_PROJECT_ID,
@@ -570,7 +570,7 @@ class TestGceInstanceInsertFromTemplate:
 
 class TestGceInstanceDelete:
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_delete_instance_should_execute_successfully(self, mock_hook):
+    def test_delete_instance_should_execute_successfully(self, mock_hook) -> None:
         op = ComputeEngineDeleteInstanceOperator(
             resource_id=GCE_RESOURCE_ID,
             zone=GCE_ZONE,
@@ -595,7 +595,7 @@ class TestGceInstanceDelete:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_delete_instance_should_throw_ex_when_missing_zone(self, mock_hook):
+    def test_delete_instance_should_throw_ex_when_missing_zone(self, mock_hook) -> None:
         op = ComputeEngineDeleteInstanceOperator(
             project_id=GCP_PROJECT_ID,
             zone="",
@@ -614,7 +614,7 @@ class TestGceInstanceDelete:
         mock_hook.assert_not_called()
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_delete_instance_should_throw_ex_when_missing_resource_id(self, mock_hook):
+    def test_delete_instance_should_throw_ex_when_missing_resource_id(self, mock_hook) -> None:
         op = ComputeEngineDeleteInstanceOperator(
             resource_id="",
             zone=GCE_ZONE,
@@ -633,7 +633,7 @@ class TestGceInstanceDelete:
 
 class TestGceInstanceStart:
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_start_instance_should_execute_successfully(self, mock_hook):
+    def test_start_instance_should_execute_successfully(self, mock_hook) -> None:
         mock_hook.return_value.start_instance.return_value = True
 
         op = ComputeEngineStartInstanceOperator(
@@ -663,7 +663,7 @@ class TestGceInstanceStart:
     # (could be anything else) just to test if the templating works for all fields
     @pytest.mark.db_test
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_start_instance_with_templates(self, _, create_task_instance_of_operator):
+    def test_start_instance_with_templates(self, _, create_task_instance_of_operator) -> None:
         dag_id = "test_instance_start_with_templates"
         ti = create_task_instance_of_operator(
             ComputeEngineStartInstanceOperator,
@@ -683,7 +683,7 @@ class TestGceInstanceStart:
         assert dag_id == rendered.api_version
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_instance_start_should_throw_ex_when_missing_project_id(self, mock_hook):
+    def test_instance_start_should_throw_ex_when_missing_project_id(self, mock_hook) -> None:
         op = ComputeEngineStartInstanceOperator(
             project_id="",
             zone=GCE_ZONE,
@@ -702,7 +702,7 @@ class TestGceInstanceStart:
         mock_hook.assert_not_called()
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_instance_start_should_not_throw_ex_when_project_id_none(self, mock_hook):
+    def test_instance_start_should_not_throw_ex_when_project_id_none(self, mock_hook) -> None:
         op = ComputeEngineStartInstanceOperator(
             zone=GCE_ZONE,
             resource_id=GCE_RESOURCE_ID,
@@ -725,7 +725,7 @@ class TestGceInstanceStart:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_instance_start_should_throw_ex_when_missing_zone(self, mock_hook):
+    def test_instance_start_should_throw_ex_when_missing_zone(self, mock_hook) -> None:
         op = ComputeEngineStartInstanceOperator(
             project_id=GCP_PROJECT_ID,
             zone="",
@@ -744,7 +744,7 @@ class TestGceInstanceStart:
         mock_hook.assert_not_called()
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_instance_start_should_throw_ex_when_missing_resource_id(self, mock_hook):
+    def test_instance_start_should_throw_ex_when_missing_resource_id(self, mock_hook) -> None:
         op = ComputeEngineStartInstanceOperator(
             project_id=GCP_PROJECT_ID,
             zone=GCE_ZONE,
@@ -765,7 +765,7 @@ class TestGceInstanceStart:
 
 class TestGceInstanceStop:
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_instance_stop_should_execute_successfully(self, mock_hook):
+    def test_instance_stop_should_execute_successfully(self, mock_hook) -> None:
         op = ComputeEngineStopInstanceOperator(
             project_id=GCP_PROJECT_ID,
             zone=GCE_ZONE,
@@ -815,7 +815,7 @@ class TestGceInstanceStop:
         assert dag_id == rendered.api_version
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_instance_stop_should_throw_ex_when_missing_project_id(self, mock_hook):
+    def test_instance_stop_should_throw_ex_when_missing_project_id(self, mock_hook) -> None:
         op = ComputeEngineStopInstanceOperator(
             project_id="",
             zone=GCE_ZONE,
@@ -832,7 +832,7 @@ class TestGceInstanceStop:
         mock_hook.assert_not_called()
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_instance_stop_should_not_throw_ex_when_project_id_none(self, mock_hook):
+    def test_instance_stop_should_not_throw_ex_when_project_id_none(self, mock_hook) -> None:
         op = ComputeEngineStopInstanceOperator(
             zone=GCE_ZONE,
             resource_id=GCE_RESOURCE_ID,
@@ -854,7 +854,7 @@ class TestGceInstanceStop:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_instance_stop_should_throw_ex_when_missing_zone(self, mock_hook):
+    def test_instance_stop_should_throw_ex_when_missing_zone(self, mock_hook) -> None:
         op = ComputeEngineStopInstanceOperator(
             project_id=GCP_PROJECT_ID,
             zone="",
@@ -871,7 +871,7 @@ class TestGceInstanceStop:
         mock_hook.assert_not_called()
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_instance_stop_should_throw_ex_when_missing_resource_id(self, mock_hook):
+    def test_instance_stop_should_throw_ex_when_missing_resource_id(self, mock_hook) -> None:
         op = ComputeEngineStopInstanceOperator(
             project_id=GCP_PROJECT_ID,
             zone=GCE_ZONE,
@@ -890,7 +890,7 @@ class TestGceInstanceStop:
 
 class TestGceInstanceSetMachineType:
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_machine_type_set_should_execute_successfully(self, mock_hook):
+    def test_machine_type_set_should_execute_successfully(self, mock_hook) -> None:
         mock_hook.return_value.set_machine_type.return_value = True
         op = ComputeEngineSetMachineTypeOperator(
             project_id=GCP_PROJECT_ID,
@@ -919,7 +919,7 @@ class TestGceInstanceSetMachineType:
     # (could be anything else) just to test if the templating works for all fields
     @pytest.mark.db_test
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_machine_type_set_with_templates(self, _, create_task_instance_of_operator):
+    def test_machine_type_set_with_templates(self, _, create_task_instance_of_operator) -> None:
         dag_id = "test_set_machine_type_with_templates"
         ti = create_task_instance_of_operator(
             ComputeEngineSetMachineTypeOperator,
@@ -940,7 +940,7 @@ class TestGceInstanceSetMachineType:
         assert dag_id == rendered.api_version
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_machine_type_set_should_throw_ex_when_missing_project_id(self, mock_hook):
+    def test_machine_type_set_should_throw_ex_when_missing_project_id(self, mock_hook) -> None:
         op = ComputeEngineSetMachineTypeOperator(
             project_id="",
             zone=GCE_ZONE,
@@ -958,7 +958,7 @@ class TestGceInstanceSetMachineType:
         mock_hook.assert_not_called()
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_machine_type_set_should_not_throw_ex_when_project_id_none(self, mock_hook):
+    def test_machine_type_set_should_not_throw_ex_when_project_id_none(self, mock_hook) -> None:
         op = ComputeEngineSetMachineTypeOperator(
             zone=GCE_ZONE,
             resource_id=GCE_RESOURCE_ID,
@@ -984,7 +984,7 @@ class TestGceInstanceSetMachineType:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_machine_type_set_should_throw_ex_when_missing_zone(self, mock_hook):
+    def test_machine_type_set_should_throw_ex_when_missing_zone(self, mock_hook) -> None:
         op = ComputeEngineSetMachineTypeOperator(
             project_id=GCP_PROJECT_ID,
             zone="",
@@ -1004,7 +1004,7 @@ class TestGceInstanceSetMachineType:
         mock_hook.assert_not_called()
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_machine_type_set_should_throw_ex_when_missing_resource_id(self, mock_hook):
+    def test_machine_type_set_should_throw_ex_when_missing_resource_id(self, mock_hook) -> None:
         op = ComputeEngineSetMachineTypeOperator(
             project_id=GCP_PROJECT_ID,
             zone=GCE_ZONE,
@@ -1022,7 +1022,7 @@ class TestGceInstanceSetMachineType:
         mock_hook.assert_not_called()
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_machine_type_set_should_throw_ex_when_missing_machine_type(self, mock_hook):
+    def test_machine_type_set_should_throw_ex_when_missing_machine_type(self, mock_hook) -> None:
         op = ComputeEngineSetMachineTypeOperator(
             project_id=GCP_PROJECT_ID,
             zone=GCE_ZONE,
@@ -1134,7 +1134,7 @@ GCE_INSTANCE_TEMPLATE_BODY_API_CALL = {
 
 class TestGceTemplateInsert:
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_insert_template_should_execute_successfully(self, mock_hook):
+    def test_insert_template_should_execute_successfully(self, mock_hook) -> None:
         get_template_obj_mock = mock.MagicMock()
         get_template_obj_mock.__class__ = InstanceTemplate
         mock_hook.return_value.get_instance_template.side_effect = [
@@ -1171,7 +1171,7 @@ class TestGceTemplateInsert:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_insert_template_should_throw_ex_when_missing_project_id(self, mock_hook):
+    def test_insert_template_should_throw_ex_when_missing_project_id(self, mock_hook) -> None:
         op = ComputeEngineInsertInstanceTemplateOperator(
             project_id="",
             body=GCE_INSTANCE_TEMPLATE_BODY_API_CALL,
@@ -1191,7 +1191,7 @@ class TestGceTemplateInsert:
         mock_hook.assert_not_called()
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_insert_template_should_not_throw_ex_when_project_id_none(self, mock_hook):
+    def test_insert_template_should_not_throw_ex_when_project_id_none(self, mock_hook) -> None:
         get_template_obj_mock = mock.MagicMock()
         get_template_obj_mock.__class__ = InstanceTemplate
         mock_hook.return_value.get_instance_template.side_effect = [
@@ -1226,7 +1226,7 @@ class TestGceTemplateInsert:
             request_id=None,
         )
 
-    def test_insert_template_should_throw_ex_when_missing_body(self):
+    def test_insert_template_should_throw_ex_when_missing_body(self) -> None:
         with pytest.raises((TypeError, AirflowException), match=r"missing keyword argument 'body'"):
             ComputeEngineInsertInstanceTemplateOperator(
                 task_id=TASK_ID,
@@ -1238,7 +1238,7 @@ class TestGceTemplateInsert:
             )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_insert_template_should_not_throw_ex_when_name_is_templated(self, mock_hook):
+    def test_insert_template_should_not_throw_ex_when_name_is_templated(self, mock_hook) -> None:
         get_template_obj_mock = mock.MagicMock()
         get_template_obj_mock.__class__ = InstanceTemplate
         mock_hook.return_value.get_instance_template.side_effect = [
@@ -1280,7 +1280,7 @@ class TestGceTemplateInsert:
 
 class TestGceTemplateDelete:
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_delete_template_should_execute_successfully(self, mock_hook):
+    def test_delete_template_should_execute_successfully(self, mock_hook) -> None:
         op = ComputeEngineDeleteInstanceTemplateOperator(
             resource_id=GCE_RESOURCE_ID,
             project_id=GCP_PROJECT_ID,
@@ -1304,7 +1304,7 @@ class TestGceTemplateDelete:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_delete_template_should_throw_ex_when_missing_project_id(self, mock_hook):
+    def test_delete_template_should_throw_ex_when_missing_project_id(self, mock_hook) -> None:
         op = ComputeEngineDeleteInstanceTemplateOperator(
             resource_id=GCE_RESOURCE_ID,
             project_id="",
@@ -1325,7 +1325,7 @@ class TestGceTemplateDelete:
         mock_hook.assert_not_called()
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_delete_template_should_not_throw_ex_when_project_id_none(self, mock_hook):
+    def test_delete_template_should_not_throw_ex_when_project_id_none(self, mock_hook) -> None:
         op = ComputeEngineDeleteInstanceTemplateOperator(
             resource_id=GCE_RESOURCE_ID,
             task_id=TASK_ID,
@@ -1348,7 +1348,7 @@ class TestGceTemplateDelete:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_delete_template_should_throw_ex_when_missing_resource_id(self, mock_hook):
+    def test_delete_template_should_throw_ex_when_missing_resource_id(self, mock_hook) -> None:
         op = ComputeEngineDeleteInstanceTemplateOperator(
             resource_id="",
             project_id=GCP_PROJECT_ID,
@@ -1418,7 +1418,7 @@ GCE_INSTANCE_TEMPLATE_BODY_GET_NEW["name"] = GCE_INSTANCE_TEMPLATE_NEW_NAME
 
 class TestGceInstanceTemplateCopy:
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_copy_template_should_execute_successfully(self, mock_hook):
+    def test_copy_template_should_execute_successfully(self, mock_hook) -> None:
         get_template_obj_mock = mock.MagicMock()
         get_template_obj_mock.__class__ = InstanceTemplate
         mock_hook.return_value.get_instance_template.side_effect = [
@@ -1446,7 +1446,7 @@ class TestGceInstanceTemplateCopy:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_copy_template_should_not_throw_ex_when_missing_project_id(self, mock_hook):
+    def test_copy_template_should_not_throw_ex_when_missing_project_id(self, mock_hook) -> None:
         get_template_obj_mock = mock.MagicMock()
         get_template_obj_mock.__class__ = InstanceTemplate
         mock_hook.return_value.get_instance_template.side_effect = [
@@ -1499,7 +1499,7 @@ class TestGceInstanceTemplateCopy:
         mock_hook.return_value.insert_instance_template.assert_not_called()
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_copy_template_with_request_id_should_execute_successfully(self, mock_hook):
+    def test_copy_template_with_request_id_should_execute_successfully(self, mock_hook) -> None:
         get_template_obj_mock = mock.MagicMock()
         get_template_obj_mock.__class__ = InstanceTemplate
         mock_hook.return_value.get_instance_template.side_effect = [
@@ -1530,7 +1530,7 @@ class TestGceInstanceTemplateCopy:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_copy_template_with_description_fields_should_execute_successfully(self, mock_hook):
+    def test_copy_template_with_description_fields_should_execute_successfully(self, mock_hook) -> None:
         get_template_obj_mock = mock.MagicMock()
         get_template_obj_mock.__class__ = InstanceTemplate
         mock_hook.return_value.get_instance_template.side_effect = [
@@ -1564,7 +1564,7 @@ class TestGceInstanceTemplateCopy:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_copy_template_with_some_validation_warnings_should_execute_successfully(self, mock_hook):
+    def test_copy_template_with_some_validation_warnings_should_execute_successfully(self, mock_hook) -> None:
         get_template_obj_mock = mock.MagicMock()
         get_template_obj_mock.__class__ = InstanceTemplate
         mock_hook.return_value.get_instance_template.side_effect = [
@@ -1602,7 +1602,7 @@ class TestGceInstanceTemplateCopy:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_copy_template_with_updated_nested_fields_should_execute_successfully(self, mock_hook):
+    def test_copy_template_with_updated_nested_fields_should_execute_successfully(self, mock_hook) -> None:
         get_template_obj_mock = mock.MagicMock()
         get_template_obj_mock.__class__ = InstanceTemplate
         mock_hook.return_value.get_instance_template.side_effect = [
@@ -1638,7 +1638,7 @@ class TestGceInstanceTemplateCopy:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_copy_template_with_bigger_array_fields_should_execute_successfully(self, mock_hook):
+    def test_copy_template_with_bigger_array_fields_should_execute_successfully(self, mock_hook) -> None:
         get_template_obj_mock = mock.MagicMock()
         get_template_obj_mock.__class__ = InstanceTemplate
         mock_hook.return_value.get_instance_template.side_effect = [
@@ -1706,7 +1706,7 @@ class TestGceInstanceTemplateCopy:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_copy_template_should_throw_ex_when_missing_name(self, mock_hook):
+    def test_copy_template_should_throw_ex_when_missing_name(self, mock_hook) -> None:
         op = ComputeEngineCopyInstanceTemplateOperator(
             project_id=GCP_PROJECT_ID,
             resource_id=GCE_INSTANCE_TEMPLATE_NAME,
@@ -1726,7 +1726,7 @@ class TestGceInstanceTemplateCopy:
         mock_hook.assert_not_called()
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_copy_template_should_throw_ex_when_missing_resource_id(self, mock_hook):
+    def test_copy_template_should_throw_ex_when_missing_resource_id(self, mock_hook) -> None:
         op = ComputeEngineCopyInstanceTemplateOperator(
             project_id=GCP_PROJECT_ID,
             resource_id="",
@@ -1837,7 +1837,7 @@ GCE_INSTANCE_GROUP_MANAGER_BODY_API_CALL = {
 
 class TestGceInstanceGroupManagerInsert:
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_insert_igm_should_execute_successfully(self, mock_hook):
+    def test_insert_igm_should_execute_successfully(self, mock_hook) -> None:
         get_instance_group_manager_obj_mock = mock.MagicMock()
         get_instance_group_manager_obj_mock.__class__ = InstanceGroupManager
         mock_hook.return_value.get_instance_group_manager.side_effect = [
@@ -1874,7 +1874,7 @@ class TestGceInstanceGroupManagerInsert:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_insert_igm_should_throw_ex_when_missing_project_id(self, mock_hook):
+    def test_insert_igm_should_throw_ex_when_missing_project_id(self, mock_hook) -> None:
         op = ComputeEngineInsertInstanceGroupManagerOperator(
             project_id="",
             body=GCE_INSTANCE_GROUP_MANAGER_BODY_API_CALL,
@@ -1895,7 +1895,7 @@ class TestGceInstanceGroupManagerInsert:
         mock_hook.assert_not_called()
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_insert_igm_should_not_throw_ex_when_project_id_none(self, mock_hook):
+    def test_insert_igm_should_not_throw_ex_when_project_id_none(self, mock_hook) -> None:
         get_instance_group_manager_obj_mock = mock.MagicMock()
         get_instance_group_manager_obj_mock.__class__ = InstanceGroupManager
         mock_hook.return_value.get_instance_group_manager.side_effect = [
@@ -1925,7 +1925,7 @@ class TestGceInstanceGroupManagerInsert:
             request_id=None,
         )
 
-    def test_insert_igm_should_throw_ex_when_missing_body(self):
+    def test_insert_igm_should_throw_ex_when_missing_body(self) -> None:
         with pytest.raises((TypeError, AirflowException), match=r"missing keyword argument 'body'"):
             ComputeEngineInsertInstanceGroupManagerOperator(
                 zone=GCE_ZONE,
@@ -1938,7 +1938,7 @@ class TestGceInstanceGroupManagerInsert:
             )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_insert_igm_should_not_throw_ex_when_name_is_templated(self, mock_hook):
+    def test_insert_igm_should_not_throw_ex_when_name_is_templated(self, mock_hook) -> None:
         get_instance_group_manager_obj_mock = mock.MagicMock()
         get_instance_group_manager_obj_mock.__class__ = InstanceGroupManager
         mock_hook.return_value.get_instance_group_manager.side_effect = [
@@ -1982,7 +1982,7 @@ class TestGceInstanceGroupManagerInsert:
 
 class TestGceInstanceGroupManagerDelete:
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_delete_igm_should_execute_successfully(self, mock_hook):
+    def test_delete_igm_should_execute_successfully(self, mock_hook) -> None:
         op = ComputeEngineDeleteInstanceGroupManagerOperator(
             project_id=GCP_PROJECT_ID,
             resource_id=GCE_INSTANCE_GROUP_MANAGER_NAME,
@@ -2008,7 +2008,7 @@ class TestGceInstanceGroupManagerDelete:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_delete_igm_should_throw_ex_when_missing_project_id(self, mock_hook):
+    def test_delete_igm_should_throw_ex_when_missing_project_id(self, mock_hook) -> None:
         op = ComputeEngineDeleteInstanceGroupManagerOperator(
             project_id="",
             resource_id=GCE_INSTANCE_GROUP_MANAGER_NAME,
@@ -2030,7 +2030,7 @@ class TestGceInstanceGroupManagerDelete:
         mock_hook.assert_not_called()
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_delete_igm_should_not_throw_ex_when_project_id_none(self, mock_hook):
+    def test_delete_igm_should_not_throw_ex_when_project_id_none(self, mock_hook) -> None:
         op = ComputeEngineDeleteInstanceGroupManagerOperator(
             resource_id=GCE_INSTANCE_GROUP_MANAGER_NAME,
             zone=GCE_ZONE,
@@ -2055,7 +2055,7 @@ class TestGceInstanceGroupManagerDelete:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_delete_igm_should_throw_ex_when_missing_resource_id(self, mock_hook):
+    def test_delete_igm_should_throw_ex_when_missing_resource_id(self, mock_hook) -> None:
         op = ComputeEngineDeleteInstanceGroupManagerOperator(
             project_id=GCP_PROJECT_ID,
             zone=GCE_ZONE,
@@ -2080,7 +2080,7 @@ class TestGceInstanceGroupManagerDelete:
 class TestGceInstanceGroupManagerUpdate:
     @mock.patch(IGM_PATH)
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_update_igm_should_execute_successfully(self, mock_hook, igm):
+    def test_update_igm_should_execute_successfully(self, mock_hook, igm) -> None:
         get_instance_group_manager_obj_mock = mock.MagicMock()
         get_instance_group_manager_obj_mock.__class__ = InstanceGroupManager
         mock_hook.return_value.get_instance_group_manager.side_effect = [
@@ -2247,7 +2247,7 @@ class TestGceInstanceGroupManagerUpdate:
 
     @mock.patch(IGM_PATH)
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_update_instance_group_with_request_id_should_execute_successfully(self, mock_hook, igm):
+    def test_update_instance_group_with_request_id_should_execute_successfully(self, mock_hook, igm) -> None:
         get_instance_group_manager_obj_mock = mock.MagicMock()
         get_instance_group_manager_obj_mock.__class__ = InstanceGroupManager
         mock_hook.return_value.get_instance_group_manager.side_effect = [
@@ -2282,7 +2282,7 @@ class TestGceInstanceGroupManagerUpdate:
         assert result
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH)
-    def test_update_instance_group_try_to_use_api_v1_should_throw_ex(self, mock_hook):
+    def test_update_instance_group_try_to_use_api_v1_should_throw_ex(self, mock_hook) -> None:
         op = ComputeEngineInstanceGroupUpdateManagerTemplateOperator(
             project_id=GCP_PROJECT_ID,
             zone=GCE_ZONE,

@@ -30,7 +30,7 @@ class TestAPIServerDeployment:
         ("revision_history_limit", "global_revision_history_limit"),
         [(8, 10), (10, 8), (8, None), (None, 10), (None, None)],
     )
-    def test_revision_history_limit(self, revision_history_limit, global_revision_history_limit):
+    def test_revision_history_limit(self, revision_history_limit, global_revision_history_limit) -> None:
         values = {"apiServer": {}}
         if revision_history_limit:
             values["apiServer"]["revisionHistoryLimit"] = revision_history_limit
@@ -62,7 +62,7 @@ class TestAPIServerDeployment:
         )
         assert jmespath.search("spec.revisionHistoryLimit", docs[0]) == expected
 
-    def test_should_add_scheme_to_liveness_and_readiness_and_startup_probes(self):
+    def test_should_add_scheme_to_liveness_and_readiness_and_startup_probes(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -84,7 +84,7 @@ class TestAPIServerDeployment:
             "spec.template.spec.containers[0].startupProbe.httpGet.scheme", docs[0]
         )
 
-    def test_should_use_monitor_health_for_http_probes(self):
+    def test_should_use_monitor_health_for_http_probes(self) -> None:
         docs = render_chart(show_only=["templates/api-server/api-server-deployment.yaml"])
 
         for probe in ("livenessProbe", "readinessProbe", "startupProbe"):
@@ -93,7 +93,7 @@ class TestAPIServerDeployment:
                 == "/api/v2/monitor/health"
             )
 
-    def test_should_add_extra_containers(self):
+    def test_should_add_extra_containers(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -111,7 +111,7 @@ class TestAPIServerDeployment:
             "image": "test-registry/test-repo:test-tag",
         }
 
-    def test_should_add_extraEnvs(self):
+    def test_should_add_extraEnvs(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -142,7 +142,7 @@ class TestAPIServerDeployment:
             "valueFrom": {"secretKeyRef": {"name": "test-secret", "key": "test-key"}},
         } in env_result
 
-    def test_should_add_extra_volume_and_extra_volume_mount(self):
+    def test_should_add_extra_volume_and_extra_volume_mount(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -165,7 +165,7 @@ class TestAPIServerDeployment:
             == "test-volume-airflow"
         )
 
-    def test_should_add_global_volume_and_global_volume_mount(self):
+    def test_should_add_global_volume_and_global_volume_mount(self) -> None:
         docs = render_chart(
             values={
                 "volumes": [{"name": "test-volume", "emptyDir": {}}],
@@ -180,7 +180,7 @@ class TestAPIServerDeployment:
             == "test-volume"
         )
 
-    def test_should_add_extraEnvs_to_wait_for_migration_container(self):
+    def test_should_add_extraEnvs_to_wait_for_migration_container(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -196,7 +196,7 @@ class TestAPIServerDeployment:
             "spec.template.spec.initContainers[0].env", docs[0]
         )
 
-    def test_wait_for_migration_airflow_version(self):
+    def test_wait_for_migration_airflow_version(self) -> None:
         expected_arg = ["airflow", "db", "check-migrations", "--migration-wait-timeout=60"]
         docs = render_chart(
             show_only=["templates/api-server/api-server-deployment.yaml"],
@@ -205,7 +205,7 @@ class TestAPIServerDeployment:
         actual = jmespath.search("spec.template.spec.initContainers[0].args", docs[0])
         assert expected_arg == actual[: len(expected_arg)]
 
-    def test_disable_wait_for_migration(self):
+    def test_disable_wait_for_migration(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -219,7 +219,7 @@ class TestAPIServerDeployment:
         )
         assert actual is None
 
-    def test_should_add_extra_init_containers(self):
+    def test_should_add_extra_init_containers(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -236,7 +236,7 @@ class TestAPIServerDeployment:
             "image": "test-registry/test-repo:test-tag",
         }
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -256,7 +256,7 @@ class TestAPIServerDeployment:
             ({"apiServer": {"terminationGracePeriodSeconds": 1200}}, 1200),
         ],
     )
-    def test_termination_grace_period_seconds(self, api_server_values, expected):
+    def test_termination_grace_period_seconds(self, api_server_values, expected) -> None:
         docs = render_chart(
             values=api_server_values,
             show_only=["templates/api-server/api-server-deployment.yaml"],
@@ -264,7 +264,7 @@ class TestAPIServerDeployment:
 
         assert jmespath.search("spec.template.spec.terminationGracePeriodSeconds", docs[0]) == expected
 
-    def test_should_create_valid_affinity_tolerations_and_node_selector(self):
+    def test_should_create_valid_affinity_tolerations_and_node_selector(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -317,7 +317,7 @@ class TestAPIServerDeployment:
             == "dynamic-pods"
         )
 
-    def test_should_create_default_affinity(self):
+    def test_should_create_default_affinity(self) -> None:
         docs = render_chart(
             show_only=["templates/api-server/api-server-deployment.yaml"],
         )
@@ -329,7 +329,7 @@ class TestAPIServerDeployment:
             docs[0],
         ) == {"component": "api-server"}
 
-    def test_affinity_tolerations_topology_spread_constraints_and_node_selector_precedence(self):
+    def test_affinity_tolerations_topology_spread_constraints_and_node_selector_precedence(self) -> None:
         """When given both global and api-server affinity etc, api-server affinity etc is used."""
         expected_affinity = {
             "nodeAffinity": {
@@ -405,7 +405,7 @@ class TestAPIServerDeployment:
             "spec.template.spec.topologySpreadConstraints[0]", docs[0]
         )
 
-    def test_scheduler_name(self):
+    def test_scheduler_name(self) -> None:
         docs = render_chart(
             values={"schedulerName": "airflow-scheduler"},
             show_only=["templates/api-server/api-server-deployment.yaml"],
@@ -448,7 +448,7 @@ class TestAPIServerDeployment:
                 v["name"] for v in jmespath.search("spec.template.spec.containers[0].volumeMounts", docs[0])
             ]
 
-    def test_config_volumes(self):
+    def test_config_volumes(self) -> None:
         docs = render_chart(
             show_only=["templates/api-server/api-server-deployment.yaml"],
         )
@@ -496,7 +496,7 @@ class TestAPIServerDeployment:
             jmespath.search("spec.template.spec.initContainers[0].resources.requests.cpu", docs[0]) == "300m"
         )
 
-    def test_api_server_security_contexts_are_configurable(self):
+    def test_api_server_security_contexts_are_configurable(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -528,7 +528,7 @@ class TestAPIServerDeployment:
             "runAsNonRoot": True,
         }
 
-    def test_api_server_security_context_legacy(self):
+    def test_api_server_security_context_legacy(self) -> None:
         with pytest.raises(CalledProcessError, match="additional properties 'securityContext' not allowed"):
             render_chart(
                 values={
@@ -544,7 +544,7 @@ class TestAPIServerDeployment:
                 show_only=["templates/api-server/api-server-deployment.yaml"],
             )
 
-    def test_api_server_resources_are_not_added_by_default(self):
+    def test_api_server_resources_are_not_added_by_default(self) -> None:
         docs = render_chart(
             show_only=["templates/api-server/api-server-deployment.yaml"],
         )
@@ -566,7 +566,7 @@ class TestAPIServerDeployment:
             ),
         ],
     )
-    def test_update_strategy(self, strategy, expected_strategy):
+    def test_update_strategy(self, strategy, expected_strategy) -> None:
         docs = render_chart(
             values={"apiServer": {"strategy": strategy}},
             show_only=["templates/api-server/api-server-deployment.yaml"],
@@ -574,7 +574,7 @@ class TestAPIServerDeployment:
 
         assert jmespath.search("spec.strategy", docs[0]) == expected_strategy
 
-    def test_default_command_and_args(self):
+    def test_default_command_and_args(self) -> None:
         docs = render_chart(
             show_only=["templates/api-server/api-server-deployment.yaml"],
         )
@@ -588,7 +588,7 @@ class TestAPIServerDeployment:
 
     @pytest.mark.parametrize("command", [None, ["custom", "command"]])
     @pytest.mark.parametrize("args", [None, ["custom", "args"]])
-    def test_command_and_args_overrides(self, command, args):
+    def test_command_and_args_overrides(self, command, args) -> None:
         docs = render_chart(
             values={"apiServer": {"command": command, "args": args}},
             show_only=["templates/api-server/api-server-deployment.yaml"],
@@ -597,7 +597,7 @@ class TestAPIServerDeployment:
         assert command == jmespath.search("spec.template.spec.containers[0].command", docs[0])
         assert args == jmespath.search("spec.template.spec.containers[0].args", docs[0])
 
-    def test_command_and_args_overrides_are_templated(self):
+    def test_command_and_args_overrides_are_templated(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -611,7 +611,7 @@ class TestAPIServerDeployment:
         assert jmespath.search("spec.template.spec.containers[0].command", docs[0]) == ["release-name"]
         assert jmespath.search("spec.template.spec.containers[0].args", docs[0]) == ["Helm"]
 
-    def test_should_add_component_specific_annotations(self):
+    def test_should_add_component_specific_annotations(self) -> None:
         docs = render_chart(
             values={"apiServer": {"annotations": {"test_annotation": "test_annotation_value"}}},
             show_only=["templates/api-server/api-server-deployment.yaml"],
@@ -619,7 +619,7 @@ class TestAPIServerDeployment:
         assert "annotations" in jmespath.search("metadata", docs[0])
         assert jmespath.search("metadata.annotations", docs[0])["test_annotation"] == "test_annotation_value"
 
-    def test_api_server_pod_hostaliases(self):
+    def test_api_server_pod_hostaliases(self) -> None:
         docs = render_chart(
             values={"apiServer": {"hostAliases": [{"ip": "127.0.0.1", "hostnames": ["foo.local"]}]}},
             show_only=["templates/api-server/api-server-deployment.yaml"],
@@ -628,7 +628,7 @@ class TestAPIServerDeployment:
         assert jmespath.search("spec.template.spec.hostAliases[0].ip", docs[0]) == "127.0.0.1"
         assert jmespath.search("spec.template.spec.hostAliases[0].hostnames[0]", docs[0]) == "foo.local"
 
-    def test_can_be_disabled(self):
+    def test_can_be_disabled(self) -> None:
         """
         API server can be disabled by configuration.
         """
@@ -643,7 +643,7 @@ class TestAPIServerDeployment:
 class TestAPIServerService:
     """Tests api-server service."""
 
-    def test_default_service(self):
+    def test_default_service(self) -> None:
         docs = render_chart(
             show_only=["templates/api-server/api-server-service.yaml"],
         )
@@ -658,7 +658,7 @@ class TestAPIServerService:
         assert jmespath.search("spec.type", docs[0]) == "ClusterIP"
         assert {"name": "api-server", "port": 8080} in jmespath.search("spec.ports", docs[0])
 
-    def test_overrides(self):
+    def test_overrides(self) -> None:
         docs = render_chart(
             values={
                 "ports": {"apiServer": 9000},
@@ -707,7 +707,7 @@ class TestAPIServerService:
             ),
         ],
     )
-    def test_ports_overrides(self, ports, expected_ports):
+    def test_ports_overrides(self, ports, expected_ports) -> None:
         docs = render_chart(
             values={"apiServer": {"service": {"ports": ports}}},
             show_only=["templates/api-server/api-server-service.yaml"],
@@ -715,7 +715,7 @@ class TestAPIServerService:
 
         assert jmespath.search("spec.ports", docs[0]) == expected_ports
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={"apiServer": {"labels": {"test_label": "test_label_value"}}},
             show_only=["templates/api-server/api-server-service.yaml"],
@@ -736,7 +736,7 @@ class TestAPIServerService:
             ),
         ],
     )
-    def test_nodeport_service(self, ports, expected_ports):
+    def test_nodeport_service(self, ports, expected_ports) -> None:
         docs = render_chart(
             values={"apiServer": {"service": {"type": "NodePort", "ports": ports}}},
             show_only=["templates/api-server/api-server-service.yaml"],
@@ -745,7 +745,7 @@ class TestAPIServerService:
         assert jmespath.search("spec.type", docs[0]) == "NodePort"
         assert expected_ports == jmespath.search("spec.ports", docs[0])
 
-    def test_can_be_disabled(self):
+    def test_can_be_disabled(self) -> None:
         """
         API server service can be disabled by configuration.
         """
@@ -756,7 +756,7 @@ class TestAPIServerService:
 
         assert len(docs) == 0
 
-    def test_ip_family_policy(self):
+    def test_ip_family_policy(self) -> None:
         docs = render_chart(
             values={
                 "ipFamilyPolicy": "PreferDualStack",
@@ -768,7 +768,7 @@ class TestAPIServerService:
         assert jmespath.search("spec.ipFamilyPolicy", docs[0]) == "PreferDualStack"
         assert jmespath.search("spec.ipFamilies", docs[0]) == ["IPv4", "IPv6"]
 
-    def test_ip_family_policy_not_set_by_default(self):
+    def test_ip_family_policy_not_set_by_default(self) -> None:
         docs = render_chart(
             show_only=["templates/api-server/api-server-service.yaml"],
         )
@@ -780,13 +780,13 @@ class TestAPIServerService:
 class TestAPIServerNetworkPolicy:
     """Tests api-server network policy."""
 
-    def test_off_by_default(self):
+    def test_off_by_default(self) -> None:
         docs = render_chart(
             show_only=["templates/api-server/api-server-networkpolicy.yaml"],
         )
         assert len(docs) == 0
 
-    def test_defaults(self):
+    def test_defaults(self) -> None:
         docs = render_chart(
             values={
                 "networkPolicies": {"enabled": True},
@@ -824,7 +824,7 @@ class TestAPIServerNetworkPolicy:
             ),
         ],
     )
-    def test_ports_overrides(self, ports, expected_ports):
+    def test_ports_overrides(self, ports, expected_ports) -> None:
         docs = render_chart(
             values={
                 "networkPolicies": {"enabled": True},
@@ -842,7 +842,7 @@ class TestAPIServerNetworkPolicy:
 
         assert expected_ports == jmespath.search("spec.ingress[0].ports", docs[0])
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "networkPolicies": {"enabled": True},
@@ -855,7 +855,7 @@ class TestAPIServerNetworkPolicy:
         assert "test_label" in jmespath.search("metadata.labels", docs[0])
         assert jmespath.search("metadata.labels", docs[0])["test_label"] == "test_label_value"
 
-    def test_can_be_disabled(self):
+    def test_can_be_disabled(self) -> None:
         """
         API server networkpolicy can be disabled by configuration.
         """
@@ -870,7 +870,7 @@ class TestAPIServerNetworkPolicy:
 class TestAPIServerServiceAccount:
     """Tests api-server service account."""
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -883,7 +883,7 @@ class TestAPIServerServiceAccount:
         assert "test_label" in jmespath.search("metadata.labels", docs[0])
         assert jmespath.search("metadata.labels", docs[0])["test_label"] == "test_label_value"
 
-    def test_default_automount_service_account_token(self):
+    def test_default_automount_service_account_token(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -894,7 +894,7 @@ class TestAPIServerServiceAccount:
         )
         assert jmespath.search("automountServiceAccountToken", docs[0]) is True
 
-    def test_overridden_automount_service_account_token(self):
+    def test_overridden_automount_service_account_token(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -905,7 +905,7 @@ class TestAPIServerServiceAccount:
         )
         assert jmespath.search("automountServiceAccountToken", docs[0]) is False
 
-    def test_can_be_disabled(self):
+    def test_can_be_disabled(self) -> None:
         """
         API Server should be able to be disabled if the users desires.
         """

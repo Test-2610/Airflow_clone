@@ -40,7 +40,7 @@ pytestmark = pytest.mark.db_test
         "both_2",
     ],
 )
-def test_connection_form__add_widgets_prefix_backcompat(scenario, cleanup_providers_manager):
+def test_connection_form__add_widgets_prefix_backcompat(scenario, cleanup_providers_manager) -> None:
     """
     When the field name is prefixed, it should be used as is.
     When not prefixed, we should add the prefix
@@ -117,7 +117,7 @@ def test_connection_field_behaviors_placeholders_prefix(cleanup_providers_manage
     assert provider_manager.field_behaviours["test"]["placeholders"] == expected
 
 
-def test_connection_form_widgets_fields_order(cleanup_providers_manager):
+def test_connection_form_widgets_fields_order(cleanup_providers_manager) -> None:
     """Check that order of connection for widgets preserved by original Hook order."""
     test_conn_type = "test"
     field_prefix = f"extra__{test_conn_type}__"
@@ -150,7 +150,7 @@ def test_connection_form_widgets_fields_order(cleanup_providers_manager):
     assert actual_field_names_order == expected_field_names_order, "Not keeping original fields order"
 
 
-def test_connection_form_widgets_fields_order_multiple_hooks(cleanup_providers_manager):
+def test_connection_form_widgets_fields_order_multiple_hooks(cleanup_providers_manager) -> None:
     """
     Check that order of connection for widgets preserved by original Hooks order.
     Even if different hooks specified field with the same connection type.

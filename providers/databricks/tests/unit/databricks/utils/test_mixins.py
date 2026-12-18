@@ -76,14 +76,14 @@ class TestDatabricksSQLStatementsMixin:
     - on_kill
     """
 
-    def test_handle_execution_success(self, databricks_sql_statements, terminal_success_state):
+    def test_handle_execution_success(self, databricks_sql_statements, terminal_success_state) -> None:
         # Test an immediate success of the SQL statement
         databricks_sql_statements._hook.get_sql_statement_state.return_value = terminal_success_state
         databricks_sql_statements._handle_execution()
 
         databricks_sql_statements._hook.cancel_sql_statement.assert_not_called()
 
-    def test_handle_execution_failure(self, databricks_sql_statements, terminal_failure_state):
+    def test_handle_execution_failure(self, databricks_sql_statements, terminal_failure_state) -> None:
         # Test an immediate failure of the SQL statement
         databricks_sql_statements._hook.get_sql_statement_state.return_value = terminal_failure_state
 
@@ -92,7 +92,7 @@ class TestDatabricksSQLStatementsMixin:
 
         databricks_sql_statements._hook.cancel_sql_statement.assert_not_called()
 
-    def test_handle_deferrable_execution_running(self, databricks_sql_statements):
+    def test_handle_deferrable_execution_running(self, databricks_sql_statements) -> None:
         terminal_running_state = MagicMock()
         terminal_running_state.is_terminal = False
 

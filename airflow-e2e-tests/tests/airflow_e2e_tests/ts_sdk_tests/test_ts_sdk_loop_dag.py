@@ -60,7 +60,7 @@ def _iterations(tis: list[dict], task_id: str) -> list[int]:
     return sorted(ti["loop_iteration"]["iteration"] for ti in tis if ti["task_id"] == task_id)
 
 
-def test_the_loops_are_registered_with_their_gates(completed_run):
+def test_the_loops_are_registered_with_their_gates(completed_run) -> None:
     client, *_ = completed_run
     downstream = {
         task["task_id"]: set(task["downstream_task_ids"]) for task in client.get_tasks(_DAG_ID)["tasks"]
@@ -72,27 +72,27 @@ def test_the_loops_are_registered_with_their_gates(completed_run):
     assert downstream["accumulate.increment"] == {"accumulate.__loop_gate"}
 
 
-def test_dag_run_succeeded(completed_run):
+def test_dag_run_succeeded(completed_run) -> None:
     _, _, state, tis = completed_run
     assert state == "success", {ti["task_id"]: ti["state"] for ti in tis}
     assert {ti["state"] for ti in tis} == {"success"}
 
 
-def test_the_gate_stopped_the_loop_when_its_handler_said_so(completed_run):
+def test_the_gate_stopped_the_loop_when_its_handler_said_so(completed_run) -> None:
     *_, tis = completed_run
     expected = list(range(1, _REFINE_ITERATIONS + 1))
     for task_id in ("refine.improve", "refine.evaluate", "refine.accurateEnough"):
         assert _iterations(tis, task_id) == expected, task_id
 
 
-def test_a_fixed_count_loop_runs_its_bound(completed_run):
+def test_a_fixed_count_loop_runs_its_bound(completed_run) -> None:
     *_, tis = completed_run
     expected = list(range(1, _ACCUMULATE_ITERATIONS + 1))
     assert _iterations(tis, "accumulate.increment") == expected
     assert _iterations(tis, "accumulate.__loop_gate") == expected
 
 
-def test_a_task_outside_the_loop_reads_every_iteration(completed_run):
+def test_a_task_outside_the_loop_reads_every_iteration(completed_run) -> None:
     client, run_id, *_ = completed_run
     report = client.get_xcom_value(dag_id=_DAG_ID, task_id="report", run_id=run_id, key="return_value")[
         "value"

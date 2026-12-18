@@ -172,11 +172,11 @@ def task():
 
 
 class TestInvokeDurably:
-    def test_runs_the_agent_to_its_answer(self, task):
+    def test_runs_the_agent_to_its_answer(self, task) -> None:
         assert task.run() == "done"
         assert task.tool_calls == {"first": 1, "second": 1, "third": 1}
 
-    def test_a_retry_resumes_after_the_last_finished_cycle(self, task):
+    def test_a_retry_resumes_after_the_last_finished_cycle(self, task) -> None:
         with pytest.raises(RuntimeError, match="model unavailable at turn 1"):
             task.run(fail_at_turn=1)
 
@@ -187,7 +187,7 @@ class TestInvokeDurably:
         assert task.model_turns == [0, 1, 1, 2]
         assert _get_texts(task.agents[-1]) == ["go", "done"]
 
-    def test_a_retry_after_the_last_tool_cycle_only_asks_for_the_answer(self, task):
+    def test_a_retry_after_the_last_tool_cycle_only_asks_for_the_answer(self, task) -> None:
         with pytest.raises(RuntimeError):
             task.run(fail_at_turn=2)
 
@@ -196,7 +196,7 @@ class TestInvokeDurably:
         assert task.tool_calls == {"first": 1, "second": 1, "third": 1}
         assert task.model_turns == [0, 1, 2, 2]
 
-    def test_a_failed_invocation_leaves_nothing_of_itself_in_the_saved_state(self, task):
+    def test_a_failed_invocation_leaves_nothing_of_itself_in_the_saved_state(self, task) -> None:
         """Strands appends a cut-off answer before raising; the retry must not inherit it."""
         with pytest.raises(MaxTokensReachedException):
             task.run(truncate_at_turn=1)
@@ -213,7 +213,7 @@ class TestInvokeDurably:
             pytest.param("third", {"first": 1, "second": 2, "third": 2}, id="cycle 2"),
         ],
     )
-    def test_a_crash_inside_a_cycle_runs_all_of_its_tools_again(self, task, killed_in, tool_calls):
+    def test_a_crash_inside_a_cycle_runs_all_of_its_tools_again(self, task, killed_in, tool_calls) -> None:
         """Strands resumes from a cycle boundary, so a cycle's tool batch is all or nothing."""
         with pytest.raises(_WorkerKilled):
             task.run(kill_in_tool=killed_in)
@@ -223,7 +223,7 @@ class TestInvokeDurably:
         assert task.tool_calls == tool_calls
         assert _get_texts(task.agents[-1]) == ["go", "done"]
 
-    def test_a_prompt_with_bytes_resumes(self, task):
+    def test_a_prompt_with_bytes_resumes(self, task) -> None:
         """A document in the prompt is fingerprinted the way Strands saves it."""
         prompt = [
             {"text": "go"},
@@ -236,7 +236,7 @@ class TestInvokeDurably:
 
         assert task.tool_calls == {"first": 1, "second": 1, "third": 1}
 
-    def test_a_failure_before_the_first_checkpoint_starts_over_with_one_prompt(self, task):
+    def test_a_failure_before_the_first_checkpoint_starts_over_with_one_prompt(self, task) -> None:
         with pytest.raises(RuntimeError):
             task.run(fail_at_turn=0)
 
@@ -244,7 +244,7 @@ class TestInvokeDurably:
 
         assert _get_texts(task.agents[-1]) == ["go", "done"]
 
-    def test_a_retry_with_a_different_prompt_starts_over(self, task):
+    def test_a_retry_with_a_different_prompt_starts_over(self, task) -> None:
         with pytest.raises(RuntimeError):
             task.run(fail_at_turn=1)
 
@@ -254,7 +254,7 @@ class TestInvokeDurably:
         assert _get_texts(task.agents[-1]) == ["go, but differently", "done"]
 
     @pytest.mark.parametrize("fail_at_turn", [None, 1], ids=["first try", "after a retry"])
-    def test_the_saved_state_is_deleted_once_the_agent_finishes(self, task, fail_at_turn):
+    def test_the_saved_state_is_deleted_once_the_agent_finishes(self, task, fail_at_turn) -> None:
         if fail_at_turn is not None:
             with pytest.raises(RuntimeError):
                 task.run(fail_at_turn=fail_at_turn)
@@ -264,7 +264,7 @@ class TestInvokeDurably:
 
         assert task.store.store == {}
 
-    def test_a_failed_delete_after_the_agent_finishes_does_not_fail_the_task(self, task):
+    def test_a_failed_delete_after_the_agent_finishes_does_not_fail_the_task(self, task) -> None:
         class _DeleteFailsStore(FakeTaskStateStore):
             def delete(self, key):
                 if key in self.store:
@@ -275,7 +275,7 @@ class TestInvokeDurably:
 
         assert task.run() == "done"
 
-    def test_a_strands_storage_can_replace_the_task_state_store(self, task):
+    def test_a_strands_storage_can_replace_the_task_state_store(self, task) -> None:
         storage = InMemoryStorage()
         with pytest.raises(RuntimeError):
             task.run(fail_at_turn=1, storage=storage)
@@ -286,7 +286,7 @@ class TestInvokeDurably:
         assert task.store.store == {}
         assert asyncio.run(storage.list("")) == []
 
-    def test_mapped_task_instances_sharing_a_storage_keep_their_own_state(self, task):
+    def test_mapped_task_instances_sharing_a_storage_keep_their_own_state(self, task) -> None:
         storage = InMemoryStorage()
         with pytest.raises(RuntimeError):
             task.run(fail_at_turn=1, map_index=0, storage=storage)
@@ -299,7 +299,7 @@ class TestInvokeDurably:
         assert task.run(map_index=0, storage=storage) == "done"
         assert task.tool_calls["first"] == 2
 
-    def test_loop_iterations_sharing_a_storage_keep_their_own_state(self, task):
+    def test_loop_iterations_sharing_a_storage_keep_their_own_state(self, task) -> None:
         storage = InMemoryStorage()
         region_id = uuid.uuid4()
         with pytest.raises(RuntimeError):
@@ -313,7 +313,7 @@ class TestInvokeDurably:
         assert task.run(loop=SimpleNamespace(region_id=region_id, index=1), storage=storage) == "done"
         assert task.tool_calls["first"] == 2
 
-    def test_refuses_a_stateful_model(self, task):
+    def test_refuses_a_stateful_model(self, task) -> None:
         """Strands drops a restored conversation for a model that keeps it server-side."""
         with (
             mock.patch.object(_ScriptedModel, "stateful", new_callable=mock.PropertyMock, return_value=True),
@@ -324,7 +324,7 @@ class TestInvokeDurably:
 
         assert task.model_turns == []
 
-    def test_needs_a_storage_below_airflow_3_3(self, task):
+    def test_needs_a_storage_below_airflow_3_3(self, task) -> None:
         with (
             mock.patch.object(durable_strands, "AIRFLOW_V_3_3_PLUS", False),
             pytest.raises(AirflowOptionalProviderFeatureException, match="Airflow 3.3"),

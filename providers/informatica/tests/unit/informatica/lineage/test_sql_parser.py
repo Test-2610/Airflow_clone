@@ -22,13 +22,13 @@ from airflow.providers.informatica.lineage.sql_parser import parse_sql_tables
 
 
 class TestParseSqlTables:
-    def test_simple_select(self):
+    def test_simple_select(self) -> None:
         sources, targets = parse_sql_tables("SELECT * FROM orders")
         assert len(sources) == 1
         assert sources[0].table == "orders"
         assert targets == []
 
-    def test_select_with_join(self):
+    def test_select_with_join(self) -> None:
         sql = "SELECT o.id, c.name FROM orders o JOIN customers c ON o.customer_id = c.id"
         sources, targets = parse_sql_tables(sql)
         table_names = {r.table for r in sources}
@@ -36,14 +36,14 @@ class TestParseSqlTables:
         assert "customers" in table_names
         assert targets == []
 
-    def test_insert_into_select(self):
+    def test_insert_into_select(self) -> None:
         sql = "INSERT INTO summary SELECT region, SUM(amount) FROM sales GROUP BY region"
         sources, targets = parse_sql_tables(sql)
         assert len(targets) == 1
         assert targets[0].table == "summary"
         assert any(r.table == "sales" for r in sources)
 
-    def test_insert_into_select_multi_source(self):
+    def test_insert_into_select_multi_source(self) -> None:
         sql = "INSERT INTO dest SELECT * FROM src1 JOIN src2 ON src1.id = src2.id"
         sources, targets = parse_sql_tables(sql)
         assert targets[0].table == "dest"
@@ -51,7 +51,7 @@ class TestParseSqlTables:
         assert "src1" in source_names
         assert "src2" in source_names
 
-    def test_insert_with_column_list_and_on_conflict(self):
+    def test_insert_with_column_list_and_on_conflict(self) -> None:
         sql = """
             INSERT INTO order_summary (order_id, total_amount)
             SELECT o.order_id, o.quantity * o.unit_price
@@ -66,24 +66,24 @@ class TestParseSqlTables:
         assert "orders" in source_names
         assert "order_summary" not in source_names
 
-    def test_create_table_as_select(self):
+    def test_create_table_as_select(self) -> None:
         sql = "CREATE TABLE report AS SELECT * FROM raw_data"
         sources, targets = parse_sql_tables(sql)
         assert targets[0].table == "report"
         assert sources[0].table == "raw_data"
 
-    def test_schema_qualified_table(self):
+    def test_schema_qualified_table(self) -> None:
         sources, _ = parse_sql_tables("SELECT * FROM public.users")
         assert sources[0].table == "users"
         assert sources[0].schema == "public"
 
-    def test_database_qualified_table(self):
+    def test_database_qualified_table(self) -> None:
         sources, _ = parse_sql_tables("SELECT * FROM mydb.public.users", dialect="postgres")
         assert sources[0].table == "users"
         assert sources[0].schema == "public"
         assert sources[0].database == "mydb"
 
-    def test_cte_name_excluded_from_sources(self):
+    def test_cte_name_excluded_from_sources(self) -> None:
         sql = """
         WITH recent AS (SELECT * FROM events WHERE ts > '2024-01-01')
         SELECT * FROM recent
@@ -93,7 +93,7 @@ class TestParseSqlTables:
         assert "recent" not in table_names
         assert "events" in table_names
 
-    def test_list_of_statements(self):
+    def test_list_of_statements(self) -> None:
         statements = [
             "INSERT INTO a SELECT * FROM b",
             "INSERT INTO c SELECT * FROM d",
@@ -106,38 +106,38 @@ class TestParseSqlTables:
         assert "b" in source_names
         assert "d" in source_names
 
-    def test_dedup_repeated_table(self):
+    def test_dedup_repeated_table(self) -> None:
         sql = "SELECT * FROM t JOIN t ON t.a = t.b"
         sources, _ = parse_sql_tables(sql)
         assert len(sources) == 1
 
-    def test_empty_sql_returns_empty(self):
+    def test_empty_sql_returns_empty(self) -> None:
         sources, targets = parse_sql_tables("")
         assert sources == []
         assert targets == []
 
-    def test_whitespace_only_sql_returns_empty(self):
+    def test_whitespace_only_sql_returns_empty(self) -> None:
         sources, targets = parse_sql_tables("   ")
         assert sources == []
         assert targets == []
 
-    def test_jinja_template_skipped(self):
+    def test_jinja_template_skipped(self) -> None:
         sources, targets = parse_sql_tables("SELECT * FROM {{ params.table }}")
         assert sources == []
         assert targets == []
 
-    def test_invalid_sql_returns_empty_not_raises(self):
+    def test_invalid_sql_returns_empty_not_raises(self) -> None:
         sources, targets = parse_sql_tables("THIS IS NOT SQL @@@@")
         assert isinstance(sources, list)
         assert isinstance(targets, list)
 
     @pytest.mark.parametrize("dialect", ["postgres", "mysql", "snowflake"])
-    def test_dialect_variants_parse_without_error(self, dialect):
+    def test_dialect_variants_parse_without_error(self, dialect) -> None:
         sql = "SELECT id, name FROM customers WHERE active = 1"
         sources, _ = parse_sql_tables(sql, dialect=dialect)
         assert sources[0].table == "customers"
 
-    def test_merge_into(self):
+    def test_merge_into(self) -> None:
         sql = """
         MERGE INTO target t
         USING source s ON t.id = s.id

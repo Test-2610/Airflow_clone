@@ -162,7 +162,7 @@ class TestListBackfills(TestBackfillEndpoint):
             "total_entries": total_entries,
         }
 
-    def test_list_backfill_by_start_end_date(self, test_client, session, testing_dag_bundle):
+    def test_list_backfill_by_start_end_date(self, test_client, session, testing_dag_bundle) -> None:
         (dag,) = self._create_dag_models(count=1)
         from_date = timezone.utcnow()
         b1 = Backfill(dag_id=dag.dag_id, from_date=from_date, to_date=from_date)
@@ -181,7 +181,7 @@ class TestListBackfills(TestBackfillEndpoint):
         assert response.status_code == 200
         assert [each["id"] for each in response.json()["backfills"]] == [b2.id]
 
-    def test_list_backfill_by_completed_at(self, test_client, session, testing_dag_bundle):
+    def test_list_backfill_by_completed_at(self, test_client, session, testing_dag_bundle) -> None:
         (dag,) = self._create_dag_models(count=1)
         from_date = timezone.utcnow()
         b1 = Backfill(dag_id=dag.dag_id, from_date=from_date, to_date=from_date)
@@ -199,7 +199,7 @@ class TestListBackfills(TestBackfillEndpoint):
         assert response.status_code == 200
         assert [each["id"] for each in response.json()["backfills"]] == [b2.id]
 
-    def test_list_backfill_by_created_at(self, test_client, session, testing_dag_bundle):
+    def test_list_backfill_by_created_at(self, test_client, session, testing_dag_bundle) -> None:
         (dag,) = self._create_dag_models(count=1)
         from_date = timezone.utcnow()
         b1 = Backfill(dag_id=dag.dag_id, from_date=from_date, to_date=from_date)
@@ -215,7 +215,7 @@ class TestListBackfills(TestBackfillEndpoint):
         assert response.status_code == 200
         assert [each["id"] for each in response.json()["backfills"]] == [b2.id]
 
-    def test_list_backfill_by_reprocess_behavior(self, test_client, session, testing_dag_bundle):
+    def test_list_backfill_by_reprocess_behavior(self, test_client, session, testing_dag_bundle) -> None:
         (dag,) = self._create_dag_models(count=1)
         from_date = timezone.utcnow()
         b1 = Backfill(dag_id=dag.dag_id, from_date=from_date, to_date=from_date)
@@ -232,7 +232,7 @@ class TestListBackfills(TestBackfillEndpoint):
         assert response.status_code == 200
         assert [each["id"] for each in response.json()["backfills"]] == [b2.id]
 
-    def test_list_backfill_by_max_active_runs(self, test_client, session, testing_dag_bundle):
+    def test_list_backfill_by_max_active_runs(self, test_client, session, testing_dag_bundle) -> None:
         (dag,) = self._create_dag_models(count=1)
         from_date = timezone.utcnow()
         b1 = Backfill(dag_id=dag.dag_id, from_date=from_date, to_date=from_date)  # default max_active_runs=10
@@ -244,11 +244,11 @@ class TestListBackfills(TestBackfillEndpoint):
         assert response.status_code == 200
         assert [each["id"] for each in response.json()["backfills"]] == [b2.id]
 
-    def test_should_response_401(self, unauthenticated_test_client):
+    def test_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/backfills", params={})
         assert response.status_code == 401
 
-    def test_should_response_403(self, unauthorized_test_client):
+    def test_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/backfills", params={})
         assert response.status_code == 403
 
@@ -278,7 +278,7 @@ class TestListBackfills(TestBackfillEndpoint):
 
 
 class TestGetBackfillProgress(TestBackfillEndpoint):
-    def test_should_response_200(self, test_client, session, testing_dag_bundle):
+    def test_should_response_200(self, test_client, session, testing_dag_bundle) -> None:
         (dag,) = self._create_dag_models(count=1)
         base_date = timezone.datetime(2024, 1, 1)
         backfill = Backfill(
@@ -337,7 +337,7 @@ class TestGetBackfillProgress(TestBackfillEndpoint):
         assert response.status_code == 200
         assert response.json() == {"success": 2, "failed": 1, "total": 5}
 
-    def test_empty_backfill_returns_zeros(self, test_client, session, testing_dag_bundle):
+    def test_empty_backfill_returns_zeros(self, test_client, session, testing_dag_bundle) -> None:
         (dag,) = self._create_dag_models(count=1)
         base_date = timezone.datetime(2024, 1, 1)
         backfill = Backfill(dag_id=dag.dag_id, from_date=base_date, to_date=base_date)
@@ -348,12 +348,12 @@ class TestGetBackfillProgress(TestBackfillEndpoint):
         assert response.status_code == 200
         assert response.json() == {"success": 0, "failed": 0, "total": 0}
 
-    def test_should_response_404(self, test_client):
+    def test_should_response_404(self, test_client) -> None:
         response = test_client.get("/backfills/999999/progress")
         assert response.status_code == 404
         assert response.json()["detail"] == "Backfill not found"
 
-    def test_should_response_401(self, unauthenticated_test_client):
+    def test_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/backfills/1/progress")
         assert response.status_code == 401
 

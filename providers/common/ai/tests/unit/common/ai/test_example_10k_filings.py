@@ -129,7 +129,7 @@ def _load(example, folder, html: str, spec: DocumentSpec = SPEC, name: str = EXA
 
 
 @pytest.mark.parametrize("name", EXAMPLES)
-def test_both_examples_use_the_sec_edgar_source_and_the_10k_spec(name):
+def test_both_examples_use_the_sec_edgar_source_and_the_10k_spec(name) -> None:
     module = importlib.import_module(f"airflow.providers.common.ai.example_dags.{name}")
 
     assert module.download_filing is sec_edgar.download_filing
@@ -137,7 +137,7 @@ def test_both_examples_use_the_sec_edgar_source_and_the_10k_spec(name):
     assert module.SPEC == SPEC
 
 
-def test_a_filing_is_saved_once_under_its_cik_and_accession_number(example, tmp_path):
+def test_a_filing_is_saved_once_under_its_cik_and_accession_number(example, tmp_path) -> None:
     with patch.object(example, "_edgar_get_bytes", autospec=True, return_value=b"<p>10-K</p>") as get_bytes:
         first = example.download_filing("AAPL", str(tmp_path), SPEC, USER_AGENT)
         second = example.download_filing("AAPL", str(tmp_path), SPEC, USER_AGENT)
@@ -166,7 +166,7 @@ def test_a_filing_is_saved_once_under_its_cik_and_accession_number(example, tmp_
     )
 
 
-def test_a_filing_that_meets_the_spec_becomes_one_labeled_document_per_item(example, tmp_path):
+def test_a_filing_that_meets_the_spec_becomes_one_labeled_document_per_item(example, tmp_path) -> None:
     report = example.check_filing(_load(example, tmp_path, _filing_html()), SPEC)
 
     assert report.held_back == {}
@@ -189,7 +189,7 @@ def test_a_filing_that_meets_the_spec_becomes_one_labeled_document_per_item(exam
     ]
 
 
-def test_a_filing_with_an_item_only_in_its_table_of_contents_is_held_back(example, tmp_path, caplog):
+def test_a_filing_with_an_item_only_in_its_table_of_contents_is_held_back(example, tmp_path, caplog) -> None:
     # Embedding it would index the filing's cover pages and boilerplate in place of its risk factors.
     loaded = _load(example, tmp_path, _filing_html(without="1A"))
     caplog.clear()
@@ -205,7 +205,7 @@ def test_a_filing_with_an_item_only_in_its_table_of_contents_is_held_back(exampl
     ]
 
 
-def test_a_heading_split_across_spans_mid_word_is_found(example, tmp_path):
+def test_a_heading_split_across_spans_mid_word_is_found(example, tmp_path) -> None:
     # As in MSFT's 10-K, which used to read "RIS K FACTORS" and was held back on every run.
     split = _filing_html().replace(
         "<p><b>Item&#160;1A.&#160;&#160;Risk Factors</b></p>",
@@ -218,7 +218,7 @@ def test_a_heading_split_across_spans_mid_word_is_found(example, tmp_path):
     assert documents[1]["text"].split("\n")[1] == "ITEM 1A. RISK FACTORS"
 
 
-def test_a_heading_laid_out_as_a_table_row_is_found(example, tmp_path):
+def test_a_heading_laid_out_as_a_table_row_is_found(example, tmp_path) -> None:
     # Some filers align an item's number and title in a table; the parser writes it as a row.
     as_row = _filing_html().replace(
         "<p><b>Item&#160;1A.&#160;&#160;Risk Factors</b></p>",
@@ -230,7 +230,7 @@ def test_a_heading_laid_out_as_a_table_row_is_found(example, tmp_path):
     assert documents[1]["text"].split("\n")[1] == "| Item 1A. | Risk Factors |"
 
 
-def test_the_latest_10kt_is_fetched_too(example, tmp_path):
+def test_the_latest_10kt_is_fetched_too(example, tmp_path) -> None:
     # A 10-KT, for a changed fiscal year end, is one of the forms the spec's source names.
     submissions = copy.deepcopy(SUBMISSIONS)
     submissions["filings"]["recent"]["form"][2] = "10-KT"
@@ -241,7 +241,7 @@ def test_the_latest_10kt_is_fetched_too(example, tmp_path):
     assert {doc["metadata"]["form_type"] for doc in documents} == {"10-KT"}
 
 
-def test_another_spec_fetches_other_forms_through_the_same_source(example, tmp_path):
+def test_another_spec_fetches_other_forms_through_the_same_source(example, tmp_path) -> None:
     # The 10-Q's Part II has an Item 1A, Risk Factors, too. Only the spec changes.
     quarterly = DocumentSpec.model_validate(
         {
@@ -280,14 +280,14 @@ def test_another_spec_fetches_other_forms_through_the_same_source(example, tmp_p
     ]
 
 
-def test_a_spec_without_a_source_fails_without_retrying(example, tmp_path):
+def test_a_spec_without_a_source_fails_without_retrying(example, tmp_path) -> None:
     no_source = SPEC.model_copy(update={"source": None})
 
     with pytest.raises(AirflowFailException, match="form_10k spec has no source.sec_edgar section"):
         example.download_filing("AAPL", str(tmp_path), no_source, USER_AGENT)
 
 
-def test_a_filing_cut_off_while_it_is_written_is_downloaded_again(example, tmp_path):
+def test_a_filing_cut_off_while_it_is_written_is_downloaded_again(example, tmp_path) -> None:
     # If the task is killed or the disk fills while the file is written, no partial file is left
     # at its path for a later run to take as already saved.
     path = tmp_path / "320193" / "000032019325000079" / "aapl-20250927.htm"
@@ -312,7 +312,7 @@ def test_a_filing_cut_off_while_it_is_written_is_downloaded_again(example, tmp_p
     assert path.read_bytes() == b"<p>10-K</p>"
 
 
-def test_a_filing_without_a_ticker_is_held_back_with_the_reason(example, tmp_path, caplog):
+def test_a_filing_without_a_ticker_is_held_back_with_the_reason(example, tmp_path, caplog) -> None:
     # A replacement for download_filings may leave out metadata the spec requires; the check holds
     # that filing back instead of failing for every company.
     loaded = _load(example, tmp_path, _filing_html())
@@ -328,7 +328,7 @@ def test_a_filing_without_a_ticker_is_held_back_with_the_reason(example, tmp_pat
 
 
 @pytest.mark.parametrize("get", ["_edgar_get_json", "_edgar_get_bytes"])
-def test_every_request_to_sec_carries_the_user_agent(get):
+def test_every_request_to_sec_carries_the_user_agent(get) -> None:
     with patch.object(sec_edgar.urllib.request, "urlopen", autospec=True) as urlopen:
         urlopen.return_value.__enter__.return_value = io.BytesIO(b"{}")
         getattr(sec_edgar, get)("https://data.sec.gov/submissions/CIK0000320193.json", USER_AGENT)
@@ -352,7 +352,7 @@ def reload_example():
 
 
 @pytest.mark.parametrize("name", EXAMPLES)
-def test_the_examples_read_the_user_agent_from_the_environment(name, monkeypatch, reload_example):
+def test_the_examples_read_the_user_agent_from_the_environment(name, monkeypatch, reload_example) -> None:
     # The examples import sec_edgar from the installed provider, so the user agent can't be set there.
     monkeypatch.setenv("EDGAR_USER_AGENT", USER_AGENT)
 
@@ -360,7 +360,7 @@ def test_the_examples_read_the_user_agent_from_the_environment(name, monkeypatch
 
 
 @pytest.mark.parametrize("name", EXAMPLES)
-def test_download_filings_sends_the_dags_user_agent(name, example, tmp_path):
+def test_download_filings_sends_the_dags_user_agent(name, example, tmp_path) -> None:
     module, dag = _index_dag(name)
     with patch.object(example, "_edgar_get_bytes", autospec=True, return_value=b"<p>10-K</p>") as get_bytes:
         dag.get_task("download_filings").python_callable(
@@ -371,7 +371,7 @@ def test_download_filings_sends_the_dags_user_agent(name, example, tmp_path):
 
 
 @pytest.mark.parametrize("name", EXAMPLES)
-def test_load_filings_skips_a_file_it_cannot_parse(name, tmp_path):
+def test_load_filings_skips_a_file_it_cannot_parse(name, tmp_path) -> None:
     # A file the loader can't parse leaves an empty list for check_filings, not a failed task.
     broken = tmp_path / "filing.docx"
     broken.write_bytes(b"not a docx file")
@@ -384,7 +384,7 @@ def test_load_filings_skips_a_file_it_cannot_parse(name, tmp_path):
 
 
 @pytest.mark.parametrize("name", EXAMPLES)
-def test_check_filings_leaves_out_skipped_and_held_back_filings(name, example, tmp_path):
+def test_check_filings_leaves_out_skipped_and_held_back_filings(name, example, tmp_path) -> None:
     _, dag = _index_dag(name)
     passed = _load(example, tmp_path / "passed", _filing_html(), name=name)
     held_back = _load(example, tmp_path / "held_back", _filing_html(without="1A"), name=name)
@@ -409,7 +409,7 @@ def test_check_filings_leaves_out_skipped_and_held_back_filings(name, example, t
 
 
 @pytest.mark.parametrize("name", EXAMPLES)
-def test_held_back_is_pushed_empty_when_every_filing_passes(name, example, tmp_path):
+def test_held_back_is_pushed_empty_when_every_filing_passes(name, example, tmp_path) -> None:
     # So a reader of the XCom can tell "nothing held back" from "the task never got that far".
     _, dag = _index_dag(name)
     ti = MagicMock(spec=["xcom_push"])

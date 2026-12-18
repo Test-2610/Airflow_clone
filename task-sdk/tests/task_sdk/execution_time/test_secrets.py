@@ -37,7 +37,7 @@ from airflow.sdk.execution_time.secrets.execution_api import ExecutionAPISecrets
 class TestExecutionAPISecretsBackend:
     """Test ExecutionAPISecretsBackend."""
 
-    def test_get_connection_via_supervisor_comms(self, mock_supervisor_comms):
+    def test_get_connection_via_supervisor_comms(self, mock_supervisor_comms) -> None:
         """Test that connection is retrieved via SUPERVISOR_COMMS."""
         conn_response = ConnectionResponse(
             conn_id="test_conn",
@@ -61,7 +61,7 @@ class TestExecutionAPISecretsBackend:
         assert conn.host == "example.com"
         mock_supervisor_comms.send.assert_called_once()
 
-    def test_get_connection_not_found(self, mock_supervisor_comms):
+    def test_get_connection_not_found(self, mock_supervisor_comms) -> None:
         """Test that None is returned when connection not found."""
         error_response = ErrorResponse(error=ErrorType.CONNECTION_NOT_FOUND, detail={"message": "Not found"})
         mock_supervisor_comms.send.return_value = error_response
@@ -72,7 +72,7 @@ class TestExecutionAPISecretsBackend:
         assert conn is None
         mock_supervisor_comms.send.assert_called_once()
 
-    def test_get_variable_via_supervisor_comms(self, mock_supervisor_comms):
+    def test_get_variable_via_supervisor_comms(self, mock_supervisor_comms) -> None:
         """Test that variable is retrieved via SUPERVISOR_COMMS."""
         var_result = VariableResult(key="test_var", value="test_value")
         mock_supervisor_comms.send.return_value = var_result
@@ -83,7 +83,7 @@ class TestExecutionAPISecretsBackend:
         assert value == "test_value"
         mock_supervisor_comms.send.assert_called_once()
 
-    def test_get_variable_not_found(self, mock_supervisor_comms):
+    def test_get_variable_not_found(self, mock_supervisor_comms) -> None:
         """Test that None is returned when variable not found."""
         error_response = ErrorResponse(error=ErrorType.VARIABLE_NOT_FOUND, detail={"message": "Not found"})
         mock_supervisor_comms.send.return_value = error_response
@@ -94,7 +94,7 @@ class TestExecutionAPISecretsBackend:
         assert value is None
         mock_supervisor_comms.send.assert_called_once()
 
-    def test_get_connection_handles_exception(self, mock_supervisor_comms):
+    def test_get_connection_handles_exception(self, mock_supervisor_comms) -> None:
         """Test that exceptions are handled gracefully."""
         mock_supervisor_comms.send.side_effect = RuntimeError("Connection failed")
 
@@ -104,7 +104,7 @@ class TestExecutionAPISecretsBackend:
         # Should return None on exception to allow fallback to other backends
         assert conn is None
 
-    def test_get_variable_handles_exception(self, mock_supervisor_comms):
+    def test_get_variable_handles_exception(self, mock_supervisor_comms) -> None:
         """Test that exceptions are handled gracefully for variables."""
         mock_supervisor_comms.send.side_effect = RuntimeError("Communication failed")
 
@@ -114,13 +114,13 @@ class TestExecutionAPISecretsBackend:
         # Should return None on exception to allow fallback to other backends
         assert value is None
 
-    def test_get_conn_value_not_implemented(self):
+    def test_get_conn_value_not_implemented(self) -> None:
         """Test that get_conn_value raises NotImplementedError."""
         backend = ExecutionAPISecretsBackend()
         with pytest.raises(NotImplementedError, match="Use get_connection instead"):
             backend.get_conn_value("test_conn")
 
-    def test_get_connection_raises_on_permission_denied(self, mock_supervisor_comms):
+    def test_get_connection_raises_on_permission_denied(self, mock_supervisor_comms) -> None:
         """An explicit deny from the Execution API must raise, not fall through.
 
         Returning None on a 401/403 would let the secrets-backend dispatcher
@@ -134,7 +134,7 @@ class TestExecutionAPISecretsBackend:
         with pytest.raises(AirflowSecretsBackendAccessDenied, match="connection 'denied_conn'"):
             backend.get_connection("denied_conn")
 
-    def test_get_variable_raises_on_permission_denied(self, mock_supervisor_comms):
+    def test_get_variable_raises_on_permission_denied(self, mock_supervisor_comms) -> None:
         """An explicit deny from the Execution API must raise for variables too."""
         mock_supervisor_comms.send.return_value = ErrorResponse(
             error=ErrorType.PERMISSION_DENIED,
@@ -209,7 +209,7 @@ class TestDispatcherRefusesFallbackOnDeny:
 
         later_backend.get_connection.assert_not_called()
 
-    def test_get_variable_does_not_fall_through_after_deny(self, mock_supervisor_comms, monkeypatch):
+    def test_get_variable_does_not_fall_through_after_deny(self, mock_supervisor_comms, monkeypatch) -> None:
         from unittest.mock import MagicMock
 
         from airflow.sdk.execution_time import context as ctx_module
@@ -268,7 +268,7 @@ class TestDispatcherRefusesFallbackOnDeny:
 class TestContextDetection:
     """Test context detection in ensure_secrets_backend_loaded."""
 
-    def test_client_context_with_supervisor_comms(self, mock_supervisor_comms):
+    def test_client_context_with_supervisor_comms(self, mock_supervisor_comms) -> None:
         """Client context: SUPERVISOR_COMMS set → uses worker chain."""
         from airflow.sdk.execution_time.supervisor import ensure_secrets_backend_loaded
 
@@ -277,7 +277,7 @@ class TestContextDetection:
         assert "ExecutionAPISecretsBackend" in backend_classes
         assert "MetastoreBackend" not in backend_classes
 
-    def test_server_context_with_env_var(self, monkeypatch):
+    def test_server_context_with_env_var(self, monkeypatch) -> None:
         """Server context: env var set → uses server chain."""
         import sys
 
@@ -293,7 +293,7 @@ class TestContextDetection:
         assert "MetastoreBackend" in backend_classes
         assert "ExecutionAPISecretsBackend" not in backend_classes
 
-    def test_fallback_context_no_markers(self, monkeypatch):
+    def test_fallback_context_no_markers(self, monkeypatch) -> None:
         """Fallback context: no SUPERVISOR_COMMS, no env var → only env vars + external."""
         import sys
 
@@ -312,7 +312,7 @@ class TestContextDetection:
         assert "MetastoreBackend" not in backend_classes
         assert "ExecutionAPISecretsBackend" not in backend_classes
 
-    def test_does_not_import_task_runner_outside_task_execution(self):
+    def test_does_not_import_task_runner_outside_task_execution(self) -> None:
         code = textwrap.dedent(
             """
             import sys
@@ -332,19 +332,19 @@ class TestContextDetection:
 class TestSecretsBackendMemoisation:
     BACKEND = "airflow.secrets.environment_variables.EnvironmentVariablesBackend"
 
-    def test_nothing_is_memoised_until_a_custom_backend_is_configured(self):
+    def test_nothing_is_memoised_until_a_custom_backend_is_configured(self) -> None:
         first = ensure_secrets_loaded(default_backends=_SERVER_DEFAULT_SECRETS_SEARCH_PATH)
 
         assert ensure_secrets_loaded(default_backends=_SERVER_DEFAULT_SECRETS_SEARCH_PATH) is not first
 
-    def test_backends_are_built_once_with_a_custom_backend(self, monkeypatch):
+    def test_backends_are_built_once_with_a_custom_backend(self, monkeypatch) -> None:
         monkeypatch.setenv("AIRFLOW__SECRETS__BACKEND", self.BACKEND)
 
         first = ensure_secrets_loaded(default_backends=_SERVER_DEFAULT_SECRETS_SEARCH_PATH)
 
         assert ensure_secrets_loaded(default_backends=_SERVER_DEFAULT_SECRETS_SEARCH_PATH) is first
 
-    def test_worker_chain_is_memoised_separately_from_the_server_chain(self, monkeypatch):
+    def test_worker_chain_is_memoised_separately_from_the_server_chain(self, monkeypatch) -> None:
         monkeypatch.setenv("AIRFLOW__SECRETS__BACKEND", self.BACKEND)
 
         server = ensure_secrets_loaded(default_backends=_SERVER_DEFAULT_SECRETS_SEARCH_PATH)
@@ -353,7 +353,7 @@ class TestSecretsBackendMemoisation:
         assert server is not worker
         assert ensure_secrets_loaded(default_backends=DEFAULT_SECRETS_SEARCH_PATH_WORKERS) is worker
 
-    def test_clearing_the_cache_rebuilds_backends(self, monkeypatch):
+    def test_clearing_the_cache_rebuilds_backends(self, monkeypatch) -> None:
         monkeypatch.setenv("AIRFLOW__SECRETS__BACKEND", self.BACKEND)
 
         first = ensure_secrets_loaded(default_backends=_SERVER_DEFAULT_SECRETS_SEARCH_PATH)

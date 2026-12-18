@@ -635,7 +635,7 @@ class TestIterableOperator:
             ([], []),
         ],
     )
-    def test_list_of_dicts_expand_input_aresolve(self, actual, expected):
+    def test_list_of_dicts_expand_input_aresolve(self, actual, expected) -> None:
         """Test IterableOperator with ListOfDictsExpandInput expand_input."""
         with DAG("test_dag") as dag:
             expand_input = ListOfDictsExpandInput(actual)
@@ -658,7 +658,7 @@ class TestIterableOperator:
             ),
         ],
     )
-    def test_dict_of_lists_expand_input_aresolve(self, actual, expected):
+    def test_dict_of_lists_expand_input_aresolve(self, actual, expected) -> None:
         """Test IterableOperator with DictOfListsExpandInput expand_input.
 
         A dict value expands to its (key, value) pairs (not just its keys), matching
@@ -670,7 +670,7 @@ class TestIterableOperator:
 
             assert _items(iterable_op.expand_input) == expected
 
-    def test_task_type(self):
+    def test_task_type(self) -> None:
         """
         IterableOperator reports its own class as its type, so whatever resolves a class by it
         (OpenLineage's extractors, the task's class reference) finds the class that runs, while
@@ -684,7 +684,7 @@ class TestIterableOperator:
             assert iterable_op.task_type == "IterableOperator"
             assert iterable_op.operator_name == "MockOperator"
 
-    def test_operator_name(self):
+    def test_operator_name(self) -> None:
         """Test that IterableOperator forwards the wrapped operator's operator_name (e.g. a
         @task-decorated callable's custom_operator_name), not just its own task_type."""
         with DAG("test_dag") as dag:
@@ -697,7 +697,7 @@ class TestIterableOperator:
             assert iterable_op.task_type == "IterableOperator"
             assert iterable_op.operator_name == "@mock_task"
 
-    def test_forwards_params_weight_rule_and_retry_policy(self):
+    def test_forwards_params_weight_rule_and_retry_policy(self) -> None:
         """Test that IterableOperator forwards params, weight_rule, and retry_policy from the
         wrapped operator onto its own Dag node, not just onto the generated indexed tasks."""
 
@@ -717,7 +717,7 @@ class TestIterableOperator:
             assert iterable_op.weight_rule == WeightRule.UPSTREAM
             assert iterable_op.retry_policy is retry_policy
 
-    def test_default_args_callbacks_and_hooks_stay_with_the_indexed_tasks(self):
+    def test_default_args_callbacks_and_hooks_stay_with_the_indexed_tasks(self) -> None:
         """
         Callbacks and execute hooks in ``default_args`` reach the indexed tasks, not the iterated task.
 
@@ -749,7 +749,7 @@ class TestIterableOperator:
         assert item.on_success_callback == [callback]
         assert item._pre_execute_hook is callback
 
-    def test_forwards_do_xcom_push(self):
+    def test_forwards_do_xcom_push(self) -> None:
         """Test that IterableOperator forwards do_xcom_push from the wrapped operator's
         partial_kwargs onto its own Dag node."""
         with DAG("test_dag") as dag:
@@ -758,7 +758,7 @@ class TestIterableOperator:
 
             assert iterable_op.do_xcom_push is False
 
-    def test_forwards_is_setup_is_teardown_and_on_failure_fail_dagrun(self):
+    def test_forwards_is_setup_is_teardown_and_on_failure_fail_dagrun(self) -> None:
         """Test that IterableOperator forwards is_setup/is_teardown/on_failure_fail_dagrun from
         the wrapped operator's partial_kwargs, mirroring what unmap() reads (via
         ``_get_unmap_kwargs``) to apply the same flags to each generated indexed task."""
@@ -776,7 +776,7 @@ class TestIterableOperator:
             assert iterable_op.is_teardown is True
             assert iterable_op.on_failure_fail_dagrun is True
 
-    def test_applies_upstream_relationship_for_partial_kwargs_template_fields(self):
+    def test_applies_upstream_relationship_for_partial_kwargs_template_fields(self) -> None:
         """Test that an XComArg passed via a partial kwarg matching the wrapped operator's own
         template_fields is wired as an upstream dependency of the IterableOperator, mirroring what
         MappedOperator.__attrs_post_init__ does for a normal mapped task."""
@@ -792,7 +792,7 @@ class TestIterableOperator:
 
             assert upstream.task_id in iterable_op.upstream_task_ids
 
-    def test_iterate_inside_mapped_task_group_raises_not_implemented_error(self):
+    def test_iterate_inside_mapped_task_group_raises_not_implemented_error(self) -> None:
         """Test that wrapping an operator expanded inside a mapped task group with IterableOperator
         raises NotImplementedError, since operator expansion in an expanded task group is not
         supported (mirrors MappedOperator's own guard for the analogous .expand() case)."""
@@ -812,7 +812,7 @@ class TestIterableOperator:
 
             tg.expand(va=[["a", "b"], [4]])
 
-    def test_task_retries(self):
+    def test_task_retries(self) -> None:
         """Test that IterableOperator inherits retries from the wrapped operator, since
         the whole IterableOperator is now retried via Airflow's standard retry mechanism."""
         with DAG("test_dag") as dag:
@@ -823,7 +823,7 @@ class TestIterableOperator:
             assert iterable_op.retries == 3
             assert iterable_op.task_retries == 3
 
-    def test_task_id(self):
+    def test_task_id(self) -> None:
         """Test that IterableOperator inherits task_id from operator."""
         with DAG("test_dag") as dag:
             task_id = "my_task"
@@ -832,7 +832,7 @@ class TestIterableOperator:
 
             assert iterable_op.task_id == task_id
 
-    def test_with_iteration_concurrency(self):
+    def test_with_iteration_concurrency(self) -> None:
         """Test that IterableOperator respects iteration_concurrency parameter."""
         with DAG("test_dag") as dag:
             expand_input = ListOfDictsExpandInput([{"a": 1}])
@@ -841,7 +841,7 @@ class TestIterableOperator:
             assert iterable_op.max_workers == 4
 
     @pytest.mark.parametrize("invalid_value", [0, -1, -10])
-    def test_iteration_concurrency_validation_rejects_non_positive_values(self, invalid_value):
+    def test_iteration_concurrency_validation_rejects_non_positive_values(self, invalid_value) -> None:
         """Test that IterableOperator raises ValueError for iteration_concurrency < 1."""
         with DAG("test_dag") as dag:
             expand_input = ListOfDictsExpandInput([{"a": 1}])
@@ -850,7 +850,7 @@ class TestIterableOperator:
             ):
                 create_iterable_operator(dag, expand_input, iteration_concurrency=invalid_value)
 
-    def test_partial_kwargs_not_mutated(self):
+    def test_partial_kwargs_not_mutated(self) -> None:
         """Test that creating IterableOperator does not mutate the original MappedOperator's partial_kwargs."""
         with DAG("test_dag") as dag:
             expand_input = ListOfDictsExpandInput([{"a": 1}])
@@ -863,7 +863,7 @@ class TestIterableOperator:
             assert mapped_op.partial_kwargs == original_partial_kwargs
             assert "iteration_concurrency" in mapped_op.partial_kwargs
 
-    def test_expand_input_stored(self):
+    def test_expand_input_stored(self) -> None:
         """Test that IterableOperator stores expand_input correctly."""
         with DAG("test_dag") as dag:
             expand_input_data = ListOfDictsExpandInput([{"a": 1}, {"a": 2}])
@@ -872,7 +872,7 @@ class TestIterableOperator:
             assert iterable_op.expand_input is expand_input_data
             assert isinstance(iterable_op.expand_input, (ListOfDictsExpandInput, DictOfListsExpandInput))
 
-    def test_partial_kwargs_stored(self):
+    def test_partial_kwargs_stored(self) -> None:
         """Test that IterableOperator stores partial_kwargs from operator."""
         with DAG("test_dag") as dag:
             expand_input = ListOfDictsExpandInput([{"a": 1}])
@@ -881,7 +881,7 @@ class TestIterableOperator:
             assert hasattr(iterable_op, "partial_kwargs")
             assert isinstance(iterable_op.partial_kwargs, dict)
 
-    def test_xcom_push_delegates_to_task(self):
+    def test_xcom_push_delegates_to_task(self) -> None:
         """An indexed task's result is pushed through task.axcom_push under the default XCom return key."""
 
         with DAG("test_dag") as dag:
@@ -902,7 +902,7 @@ class TestIterableOperator:
 
         task.axcom_push.assert_awaited_once_with(key=BaseXCom.XCOM_RETURN_KEY, value="result_value")
 
-    def test_an_indexed_task_pushes_no_dag_result_when_the_iterated_task_is_one(self):
+    def test_an_indexed_task_pushes_no_dag_result_when_the_iterated_task_is_one(self) -> None:
         """
         The Dag result is the XComIterable the iterated task returns; what each indexed task pushes
         under ``return_value_<index>`` is a part of it, not a result of its own.
@@ -925,7 +925,7 @@ class TestIterableOperator:
         assert iterable_op.returns_dag_result is True
         assert sorted(pushed) == [("return_value_0", False), ("return_value_1", False)]
 
-    def test_execute_list_of_dicts(self):
+    def test_execute_list_of_dicts(self) -> None:
         """Test executing IterableOperator with ListOfDictsExpandInput."""
         with DAG("test_dag") as dag:
             expand_input = ListOfDictsExpandInput([{"arg1": 1}, {"arg1": 2}])
@@ -941,7 +941,7 @@ class TestIterableOperator:
         [MockStateStoreOperator, MockAsyncStateStoreOperator],
         ids=["sync", "async"],
     )
-    def test_execute_gives_each_iteration_its_own_task_state_store_keys(self, operator_class):
+    def test_execute_gives_each_iteration_its_own_task_state_store_keys(self, operator_class) -> None:
         """Iterations share one task instance, so a key an iteration stores carries its index."""
         with DAG("test_dag") as dag:
             expand_input = DictOfListsExpandInput({"offset": [10, 20, 30]})
@@ -988,7 +988,7 @@ class TestIterableOperator:
 
         assert results == [True, True]
 
-    def test_task_state_store_clear_is_refused_inside_an_iteration(self):
+    def test_task_state_store_clear_is_refused_inside_an_iteration(self) -> None:
         with DAG("test_dag") as dag:
             expand_input = ListOfDictsExpandInput([{}])
             iterable_op = create_iterable_operator(
@@ -999,7 +999,7 @@ class TestIterableOperator:
                 with pytest.raises(RuntimeError, match="not available inside an iterated task"):
                     iterable_op.execute(context=context)
 
-    def test_execute_marks_iteration_completed_once_every_index_succeeds(self):
+    def test_execute_marks_iteration_completed_once_every_index_succeeds(self) -> None:
         """
         Once every indexed task has succeeded, ``IterationRun.run`` writes a single completion marker
         instead of deleting the per-index checkpoints one by one, and leaves any state written by
@@ -1020,7 +1020,7 @@ class TestIterableOperator:
                 assert store.checkpoint(0)["status"] == "success"
                 assert store.checkpoint(1)["status"] == "success"
 
-    def test_execute_reruns_every_index_after_a_clear_that_follows_success(self):
+    def test_execute_reruns_every_index_after_a_clear_that_follows_success(self) -> None:
         """
         A manual clear does not reset the parent TI's ``try_number`` (see ``clear_task_instances``),
         so the next attempt looks like a retry. The completion marker left by the previous fully
@@ -1101,7 +1101,7 @@ class TestIterableOperator:
                     "since": 2,
                 }
 
-    def test_execute_resumes_from_checkpoints_on_retry_after_failure(self):
+    def test_execute_resumes_from_checkpoints_on_retry_after_failure(self) -> None:
         """
         On a genuine retry (no completion marker) an index checkpointed as ``SUCCESS`` is skipped and
         its checkpointed result is pushed again, while an index left ``UP_FOR_RETRY`` runs, and the
@@ -1130,7 +1130,7 @@ class TestIterableOperator:
                 assert store.checkpoint(1)["status"] == "success"
                 assert store["_iterable_completed"]["completed"] is True
 
-    def test_execute_resumes_from_checkpoints_in_an_attempt_a_retry_policy_rescheduled(self):
+    def test_execute_resumes_from_checkpoints_in_an_attempt_a_retry_policy_rescheduled(self) -> None:
         """
         A rescheduled attempt runs again under the same try number and resumes like a retry: the
         index that succeeded is replayed, and its outcomes are written after the batches there.
@@ -1158,7 +1158,7 @@ class TestIterableOperator:
                 assert store["_iterable_batch_2"]["1"]["status"] == "success"
 
     @pytest.mark.parametrize("skips", [False, True], ids=["all-succeeded", "all-skipped"])
-    def test_a_store_that_is_away_at_the_end_does_not_change_how_the_task_ends(self, skips):
+    def test_a_store_that_is_away_at_the_end_does_not_change_how_the_task_ends(self, skips) -> None:
         """Checkpoints are best effort, the completion marker included: the indexed tasks' work is done."""
         items = [{"raise_exception": AirflowSkipException("nothing to do")} if skips else {"arg1": 1}]
         with DAG("test_dag") as dag:
@@ -1176,7 +1176,7 @@ class TestIterableOperator:
                 else:
                     assert list(iterable_op.execute(context=context)) == [(1, None, None)]
 
-    def test_a_retry_that_cannot_read_its_checkpoints_runs_nothing_and_keeps_them(self):
+    def test_a_retry_that_cannot_read_its_checkpoints_runs_nothing_and_keeps_them(self) -> None:
         """
         A retry reads the batches once, when it starts. When the store cannot be read, the attempt fails
         before any indexed task runs, as running one could repeat work its checkpoint says is done, and
@@ -1272,7 +1272,7 @@ class TestIterableOperator:
             ),
         ],
     )
-    def test_a_checkpoint_with_an_unreadable_status_is_run_again(self, checkpoint):
+    def test_a_checkpoint_with_an_unreadable_status_is_run_again(self, checkpoint) -> None:
         """A checkpoint whose status is missing or unknown is refused as one serde cannot restore: the indexed task runs again."""
         with DAG("test_dag") as dag:
             iterable_op = create_iterable_operator(
@@ -1335,7 +1335,7 @@ class TestIterableOperator:
         assert ran_next_item == "success"
         assert materialized[0] == "from_checkpoint"
 
-    def test_execute_runs_an_index_again_when_its_input_changed(self):
+    def test_execute_runs_an_index_again_when_its_input_changed(self) -> None:
         """
         A retry can run on another input than the attempt that wrote the checkpoints: the upstream
         was cleared together with this task and produced other items. The index whose item changed
@@ -1370,7 +1370,7 @@ class TestIterableOperator:
                 assert materialized == [("new", None, None), "from_checkpoint"]
                 assert store.checkpoint(0)["fingerprint"] == fingerprint_of({"arg1": "new"})
 
-    def test_execute_does_not_leak_unmapped_operator_into_parent_context(self):
+    def test_execute_does_not_leak_unmapped_operator_into_parent_context(self) -> None:
         """
         Regression test: unmapping an indexed task must not mutate the parent context's own `ti`.
 
@@ -1393,7 +1393,7 @@ class TestIterableOperator:
                 assert context["ti"].task is parent_ti_task
                 assert context["task"] is iterable_op
 
-    def test_an_indexed_task_reads_back_the_xcom_it_pushed(self):
+    def test_an_indexed_task_reads_back_the_xcom_it_pushed(self) -> None:
         """
         ``ti.xcom_push("progress", v)`` in an indexed task lands under ``progress_<index>``; the indexed
         task's own ``ti.xcom_pull(key="progress")`` must read that back, not the parent's unsuffixed key.
@@ -1427,7 +1427,7 @@ class TestIterableOperator:
 
         assert sorted(seen) == [(1, 10, 10), (2, 20, 20)]
 
-    def test_an_indexed_task_sees_its_own_operator_as_the_contexts_task(self):
+    def test_an_indexed_task_sees_its_own_operator_as_the_contexts_task(self) -> None:
         """
         ``context["task"]`` inside an indexed task, and in its callbacks, is the indexed task's unmapped
         operator.
@@ -1462,7 +1462,7 @@ class TestIterableOperator:
             assert task is not iterable_op, where
         assert context["task"] is iterable_op
 
-    def test_an_indexed_task_reads_the_params_of_its_own_operator(self):
+    def test_an_indexed_task_reads_the_params_of_its_own_operator(self) -> None:
         """
         ``context["params"]`` in an indexed task holds the params its own operator was built with.
 
@@ -1494,7 +1494,7 @@ class TestIterableOperator:
         # Index 0's params were merged into a copy of its own, not into the partial's Param.
         assert mapped_op.params["p"] == 1
 
-    def test_params_an_operator_sets_in_its_init_are_its_own(self):
+    def test_params_an_operator_sets_in_its_init_are_its_own(self) -> None:
         """
         An operator that sets a param in its own ``__init__`` reads that value, as a mapped task
         instance does under ``.expand()``, and the iterated task's params stay as declared.
@@ -1526,7 +1526,7 @@ class TestIterableOperator:
         assert iterable_op.params["p"] == 1
         assert mapped_op.params["p"] == 1
 
-    def test_a_param_an_indexed_task_changes_stays_its_own(self):
+    def test_a_param_an_indexed_task_changes_stays_its_own(self) -> None:
         """A write to ``self.params`` in one indexed task's ``execute`` does not reach its siblings."""
         seen: list[Any] = []
 
@@ -1552,7 +1552,7 @@ class TestIterableOperator:
         assert seen == [1, 1, 1]
         assert iterable_op.params["p"] == 1
 
-    def test_params_holding_the_same_values_resolve_alike_without_being_resolved(self):
+    def test_params_holding_the_same_values_resolve_alike_without_being_resolved(self) -> None:
         params = ParamsDict({"p": Param(1, type="integer"), "q": "two"})
         copied = copy.deepcopy(params)
 
@@ -1571,7 +1571,7 @@ class TestIterableOperator:
             ),
         ],
     )
-    def test_params_otherwise_resolve_alike_as_their_equality_says(self, params, other, alike):
+    def test_params_otherwise_resolve_alike_as_their_equality_says(self, params, other, alike) -> None:
         params, other = ParamsDict(params), ParamsDict(other)
 
         assert _resolve_alike(params, other) is alike
@@ -1616,7 +1616,7 @@ class TestIterableOperator:
         assert materialized == [(1, None, None), (2, None, None), (3, None, None)]
         assert loop_running == [True, True, True, True]
 
-    def test_execute_pulls_xcom_arg_inputs_through_aresolve(self):
+    def test_execute_pulls_xcom_arg_inputs_through_aresolve(self) -> None:
         """An XComArg input is resolved with ``aresolve`` (``ti.axcom_pull``), never with blocking ``resolve``."""
         with DAG("test_dag") as dag:
             xcom_arg = make_xcom_arg([{"arg1": 1}, {"arg1": 2}])
@@ -1676,7 +1676,7 @@ class TestIterableOperator:
                 assert store.checkpoint(1) is None
                 assert store.checkpoint(2)["status"] == "success"
 
-    def test_a_template_failing_for_one_item_fails_only_that_indexed_task(self):
+    def test_a_template_failing_for_one_item_fails_only_that_indexed_task(self) -> None:
         """Rendering is part of reading an indexed task's input: a template that fails for one indexed task fails it alone."""
         with DAG("test_dag") as dag:
             expand_input = ListOfDictsExpandInput(
@@ -1721,7 +1721,7 @@ class TestIterableOperator:
 
         assert executed == []
 
-    def test_a_template_reads_the_indexed_tasks_own_state_store(self):
+    def test_a_template_reads_the_indexed_tasks_own_state_store(self) -> None:
         """A template field reads the same suffixed store as ``execute`` does, not the parent's key."""
         template = "{{ task_state_store.get('offset') }}"
         with DAG("test_dag") as dag:
@@ -1737,7 +1737,7 @@ class TestIterableOperator:
 
         assert task.task.offset == "7"
 
-    def test_a_template_reads_the_indexed_tasks_own_index(self):
+    def test_a_template_reads_the_indexed_tasks_own_index(self) -> None:
         """
         ``{{ ti.index }}`` in a partial kwarg renders per indexed task, so an operator that finds its remote
         work by labels (a ``KubernetesPodOperator`` that reattaches) can tell the indexed tasks apart.
@@ -1787,7 +1787,7 @@ class TestIterableOperator:
         assert materialized == [(1, "pulled", None), (2, "pulled", None)]
         assert on_running_loop == [False, False]
 
-    def test_execute_dict_of_lists(self):
+    def test_execute_dict_of_lists(self) -> None:
         """Test executing IterableOperator with DictOfListsExpandInput."""
         with DAG("test_dag") as dag:
             expand_input = DictOfListsExpandInput({"arg1": [1, 2, 3]})
@@ -1798,7 +1798,7 @@ class TestIterableOperator:
                 materialized = list(result)
                 assert materialized == [(1, None, None), (2, None, None), (3, None, None)]
 
-    def test_execute_multiple_key_dict_of_lists(self):
+    def test_execute_multiple_key_dict_of_lists(self) -> None:
         """Test executing IterableOperator with multiple keys in DictOfListsExpandInput."""
         with DAG("test_dag") as dag:
             expand_input = DictOfListsExpandInput({"arg1": [1, 2], "arg2": [10, 20], "arg3": ["x", "y"]})
@@ -1821,7 +1821,7 @@ class TestIterableOperator:
                     (2, 20, "y"),
                 ]
 
-    def test_execute_with_iteration_concurrency_setting(self):
+    def test_execute_with_iteration_concurrency_setting(self) -> None:
         """Test executing IterableOperator with iteration_concurrency parameter."""
         with DAG("test_dag") as dag:
             expand_input = ListOfDictsExpandInput([{"arg1": 1}, {"arg1": 2}, {"arg1": 3}])
@@ -1835,7 +1835,7 @@ class TestIterableOperator:
                 assert materialized == [(1, None, None), (2, None, None), (3, None, None)]
                 assert iterable_op.max_workers == 2
 
-    def test_execute_all_parameters(self):
+    def test_execute_all_parameters(self) -> None:
         """Test executing IterableOperator with all arg1, arg2, arg3 parameters."""
         with DAG("test_dag") as dag:
             expand_input = ListOfDictsExpandInput(
@@ -1851,7 +1851,7 @@ class TestIterableOperator:
                 materialized = list(result)
                 assert materialized == [(1, 10, 100), (2, 20, 200)]
 
-    def test_an_operator_that_turns_off_its_xcom_push_returns_no_result(self):
+    def test_an_operator_that_turns_off_its_xcom_push_returns_no_result(self) -> None:
         """
         An operator may set ``do_xcom_push`` in its own ``__init__``, as some providers' do, not only
         through ``partial()``: the iterated task follows the operator as it is built for its indexed tasks.
@@ -1876,7 +1876,7 @@ class TestIterableOperator:
         assert iterable_op.do_xcom_push is True
         assert result is None
 
-    def test_execute_with_do_xcom_push_false(self):
+    def test_execute_with_do_xcom_push_false(self) -> None:
         """With do_xcom_push=False no return_value_<index> XCom is pushed for any indexed task."""
         with DAG("test_dag") as dag:
             expand_input = ListOfDictsExpandInput([{"arg1": 1}, {"arg1": 2}])
@@ -1926,7 +1926,7 @@ class TestIterableOperator:
 
                 axcom_push.assert_not_awaited()
 
-    def test_execute_with_failed_tasks_raises_regardless_of_retries(self):
+    def test_execute_with_failed_tasks_raises_regardless_of_retries(self) -> None:
         """
         Test executing IterableOperator where an indexed task fails.
 
@@ -1967,7 +1967,7 @@ class TestIterableOperator:
             ),
         ],
     )
-    def test_a_task_that_skips_as_a_whole_leaves_an_empty_result(self, items, message):
+    def test_a_task_that_skips_as_a_whole_leaves_an_empty_result(self, items, message) -> None:
         """
         The task is skipped as a whole, so the runner marks it SKIPPED rather than a retryable failure,
         and a downstream task that still runs (``none_failed``) reads an empty sequence, as it does after
@@ -1986,7 +1986,7 @@ class TestIterableOperator:
         # An empty result, whatever the length of the input: not every index listed as skipped.
         assert (result.length, list(result.skipped)) == (0, [])
 
-    def test_execute_skip_next_to_a_failure_raises_only_the_failure(self):
+    def test_execute_skip_next_to_a_failure_raises_only_the_failure(self) -> None:
         """A skipped indexed task is not a failure, so the group holds what failed and nothing else."""
         with DAG("test_dag") as dag:
             expand_input = ListOfDictsExpandInput(
@@ -2004,7 +2004,7 @@ class TestIterableOperator:
         # A skipped indexed task is not a failure: the only failure is raised on its own.
         assert raised.value.__cause__ is None
 
-    def test_execute_skip_next_to_successes_succeeds(self):
+    def test_execute_skip_next_to_successes_succeeds(self) -> None:
         """
         An indexed task that skips does not fail the task, as a skipped mapped task instance would not:
         the others' results are pushed, the skipped index is left out, and the run counts as complete.
@@ -2061,7 +2061,7 @@ class TestIterableOperator:
                 assert store.checkpoint(1)["status"] == "success"
                 assert "result" not in store.checkpoint(1)
 
-    def test_a_replayed_iteration_that_returned_none_still_reads_as_none(self):
+    def test_a_replayed_iteration_that_returned_none_still_reads_as_none(self) -> None:
         """Its checkpoint holds no result, so the retry that replays it lists it as returning ``None``."""
         with DAG("test_dag") as dag:
             expand_input = ListOfDictsExpandInput([{"arg1": 1}, {"arg1": 2}])
@@ -2082,7 +2082,7 @@ class TestIterableOperator:
                 assert list(result.returned_none) == [0]
                 assert list(result) == [None, (2, None, None)]
 
-    def test_the_result_names_the_attempt_that_pushed_its_items(self):
+    def test_the_result_names_the_attempt_that_pushed_its_items(self) -> None:
         """A task taking it as a partial kwarg then tells a cleared producer apart without reading an item."""
         with DAG("test_dag") as dag:
             iterable_op = create_iterable_operator(
@@ -2096,7 +2096,7 @@ class TestIterableOperator:
         assert result.try_number == 3
 
     @pytest.mark.parametrize("in_a_loop", [False, True])
-    def test_the_result_names_the_loop_pass_it_was_pushed_in(self, in_a_loop):
+    def test_the_result_names_the_loop_pass_it_was_pushed_in(self, in_a_loop) -> None:
         """Inside a loop the result records its task instance's region and pass; outside one it names none."""
         with DAG("test_dag") as dag:
             iterable_op = create_iterable_operator(
@@ -2112,7 +2112,7 @@ class TestIterableOperator:
 
         assert (result.region_id, result.region_index) == ((region_id, 2) if in_a_loop else (None, None))
 
-    def test_skipped_iteration_is_left_out_of_the_result(self):
+    def test_skipped_iteration_is_left_out_of_the_result(self) -> None:
         """As a skipped mapped task instance, a skipped iteration is not among the values downstream reads."""
         with DAG("test_dag") as dag:
             expand_input = ListOfDictsExpandInput(
@@ -2131,7 +2131,7 @@ class TestIterableOperator:
         "trigger_rule",
         ["all_success", "none_skipped", "all_done_min_one_success", "none_failed", "all_done", "one_success"],
     )
-    def test_partial_skip_skips_no_downstream_task(self, trigger_rule):
+    def test_partial_skip_skips_no_downstream_task(self, trigger_rule) -> None:
         """
         A skipped iteration stays inside the task: the task returns the others' values for the runner
         to push and skips no downstream task, whatever its trigger rule, so the scheduler decides.
@@ -2150,7 +2150,7 @@ class TestIterableOperator:
                 assert len(iterable_op.execute(context=context)) == 1
                 push.assert_not_called()
 
-    def test_no_downstream_task_is_skipped_without_a_skipped_iteration(self):
+    def test_no_downstream_task_is_skipped_without_a_skipped_iteration(self) -> None:
         with DAG("test_dag") as dag:
             iterable_op = create_iterable_operator(
                 dag, ListOfDictsExpandInput([{"arg1": 1}, {"arg1": 2}]), task_id="no_skip"
@@ -2160,7 +2160,7 @@ class TestIterableOperator:
             with mock_context(task=iterable_op) as context:
                 assert len(iterable_op.execute(context=context)) == 2
 
-    def test_clear_after_every_iteration_skipped_runs_every_iteration_again(self):
+    def test_clear_after_every_iteration_skipped_runs_every_iteration_again(self) -> None:
         """
         Regression test: a task whose iterations all skipped is ``SKIPPED``, a final state. Clearing it
         must run the iterations again, as clearing a skipped mapped task instance does, instead of
@@ -2257,7 +2257,7 @@ class TestIterableOperator:
         # Said once per run, not once per indexed task.
         assert sum("no fingerprint" in call.args[0] for call in log.warning.call_args_list) == 1
 
-    def test_failed_iteration_checkpoint_records_its_input_and_attempt(self):
+    def test_failed_iteration_checkpoint_records_its_input_and_attempt(self) -> None:
         """
         A failed iteration's checkpoint carries the input digest and the attempt, like a successful
         one, so the next attempt does not take a plain retry for a clear or a changed input.
@@ -2280,7 +2280,7 @@ class TestIterableOperator:
         assert checkpoint["fingerprint"] == fingerprint_of(failing)
         assert checkpoint["try_number"] == 3
 
-    def test_parent_timeout_runs_the_retry_callback_while_retries_are_left(self):
+    def test_parent_timeout_runs_the_retry_callback_while_retries_are_left(self) -> None:
         """The task is retried for the timeout, so its iteration reports a retry, not a failure."""
         FIRED_CALLBACKS.clear()
         with DAG("test_dag") as dag:
@@ -2300,7 +2300,7 @@ class TestIterableOperator:
 
         assert FIRED_CALLBACKS == ["retry"]
 
-    def test_a_sync_indexed_tasks_own_timeout_is_its_failure(self):
+    def test_a_sync_indexed_tasks_own_timeout_is_its_failure(self) -> None:
         """
         A sync operator may raise ``AirflowTaskTimeout`` itself, as a hook that gave up waiting does.
         In its worker thread the parent's limit never strikes, so that is the indexed task's own failure, as
@@ -2333,7 +2333,7 @@ class TestIterableOperator:
                 assert store.checkpoint(1)["status"] == "success"
         assert killed == []
 
-    def test_an_own_timeout_next_to_another_failure_reports_a_retry(self):
+    def test_an_own_timeout_next_to_another_failure_reports_a_retry(self) -> None:
         """
         An indexed task's own ``AirflowTaskTimeout`` and another indexed task's ``ValueError`` reach the
         runner as a ``BaseExceptionGroup``, which it retries like any failure while retries are left. Both
@@ -2369,7 +2369,7 @@ class TestIterableOperator:
 
         assert sorted(FIRED_CALLBACKS) == [("retry", 1), ("retry", 2)]
 
-    def test_iteration_cancelled_by_a_sibling_runs_no_callback(self):
+    def test_iteration_cancelled_by_a_sibling_runs_no_callback(self) -> None:
         """One iteration stops the task; the sibling cancelled on the way did not fail."""
         FIRED_CALLBACKS.clear()
         with DAG("test_dag") as dag:
@@ -2432,7 +2432,7 @@ class TestIterableOperator:
         assert runs == [1]
         assert pushed == [(1, None, None)]
 
-    def test_the_success_callback_fires_once_the_indexed_task_finished(self):
+    def test_the_success_callback_fires_once_the_indexed_task_finished(self) -> None:
         """
         An indexed task's success callback fires once it finished and its SUCCESS outcome is recorded,
         without waiting for its round to be written: the outcome becomes durable with the round.
@@ -2470,7 +2470,7 @@ class TestIterableOperator:
         assert store.checkpoint(0)["status"] == "success"
         assert store.checkpoint(1)["status"] == "success"
 
-    def test_a_failed_publish_fires_the_success_callback_once(self):
+    def test_a_failed_publish_fires_the_success_callback_once(self) -> None:
         """
         The outcome is recorded before the result is pushed, so a push that fails leaves work the
         retry replays rather than runs again. The success callback follows the push, as for a plain
@@ -2555,7 +2555,7 @@ class TestIterableOperator:
         assert fired == ["a"]
         assert pushed == ["a"]
 
-    def test_a_failed_skip_write_keeps_the_skip_for_the_next_write(self):
+    def test_a_failed_skip_write_keeps_the_skip_for_the_next_write(self) -> None:
         """
         A round write that fails is no indexed task's outcome: the SKIPPED outcome is kept and written with
         the next round, and the indexed task stays skipped.
@@ -2586,7 +2586,7 @@ class TestIterableOperator:
         assert store.checkpoint(0)["status"] == "skipped"
         assert store.checkpoint(1)["status"] == "success"
 
-    def test_a_skip_callback_that_raises_keeps_the_checkpoint(self):
+    def test_a_skip_callback_that_raises_keeps_the_checkpoint(self) -> None:
         """
         The skip callback runs after the SKIPPED checkpoint is written, as the success callback runs
         after SUCCESS: a ``BaseException`` it raises is the indexed task's outcome, which fails the task at
@@ -2623,7 +2623,7 @@ class TestIterableOperator:
         assert fired == ["a"]
         assert store.checkpoint(0)["status"] == "skipped"
 
-    def test_a_failed_up_for_retry_write_keeps_the_indexed_tasks_own_failure(self):
+    def test_a_failed_up_for_retry_write_keeps_the_indexed_tasks_own_failure(self) -> None:
         """
         An indexed task that failed stays failed when the round holding its UP_FOR_RETRY outcome cannot be
         written: the task fails with the indexed task's own error, not the write's, the next indexed task
@@ -2812,7 +2812,7 @@ class TestIterableOperator:
         assert AsyncPushingOperator.executed == ["a", "b", "b"]
         assert ("bar_0", "bar-of-a") in pushed
 
-    def test_execute_failed_attempt_leaves_no_completion_marker_so_retry_resumes(self):
+    def test_execute_failed_attempt_leaves_no_completion_marker_so_retry_resumes(self) -> None:
         """
         Regression test: an attempt that fails must not write the completion marker.
 
@@ -2853,7 +2853,7 @@ class TestIterableOperator:
                     "since": 0,
                 }
 
-    def test_execute_fail_exception_re_raised_directly_without_retry(self):
+    def test_execute_fail_exception_re_raised_directly_without_retry(self) -> None:
         """An indexed task that raises AirflowFailException must be re-raised directly (not wrapped in a
         BaseExceptionGroup) so the IterableOperator fails without being retried."""
         with DAG("test_dag") as dag:
@@ -2888,7 +2888,7 @@ class TestIterableOperator:
         ],
         ids=["DagRunTriggerException", "DownstreamTasksSkipped"],
     )
-    def test_execute_rejects_trigger_and_downstream_skip_exceptions(self, raised_exception):
+    def test_execute_rejects_trigger_and_downstream_skip_exceptions(self, raised_exception) -> None:
         """TriggerDagRunOperator (DagRunTriggerException) and downstream-skip operators like
         ShortCircuitOperator (DownstreamTasksSkipped) are not supported inside IterableOperator: an
         indexed task has no Dag run or downstream tasks of its own for the trigger/skip to apply
@@ -2901,7 +2901,7 @@ class TestIterableOperator:
                 with pytest.raises(AirflowFailException, match="not supported inside IterableOperator"):
                     iterable_op.execute(context=context)
 
-    def test_execute_rejects_reschedule_exception(self):
+    def test_execute_rejects_reschedule_exception(self) -> None:
         """A reschedule-mode sensor (AirflowRescheduleException) is not supported inside
         IterableOperator: an indexed task has no task instance of its own to reschedule, so this
         must fail the whole IterableOperator immediately with a clear error rather than being silently
@@ -2917,7 +2917,7 @@ class TestIterableOperator:
                     iterable_op.execute(context=context)
 
     @pytest.mark.asyncio
-    async def test_run_indexed_task_skips_indexed_task_already_checkpointed_as_succeeded(self):
+    async def test_run_indexed_task_skips_indexed_task_already_checkpointed_as_succeeded(self) -> None:
         """
         When the task_state_store already records an indexed task as succeeded (e.g. because
         Airflow retried the whole IterableOperator after a previous partial failure), ``IndexedTaskLifecycle.run``
@@ -2948,7 +2948,7 @@ class TestIterableOperator:
                 executor.run_sync.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_run_indexed_task_reruns_and_checkpoints_success_after_up_for_retry_state(self):
+    async def test_run_indexed_task_reruns_and_checkpoints_success_after_up_for_retry_state(self) -> None:
         """
         An indexed task whose checkpoint records ``UP_FOR_RETRY`` (left behind by a previous failed or
         crashed attempt) is re-executed rather than skipped — only a ``SUCCESS`` checkpoint causes
@@ -2987,7 +2987,7 @@ class TestIterableOperator:
                 )
 
     @pytest.mark.asyncio
-    async def test_run_indexed_task_merges_outlet_events_into_shared_context_on_success(self):
+    async def test_run_indexed_task_merges_outlet_events_into_shared_context_on_success(self) -> None:
         """
         A succeeded indexed task's outlet asset events are merged into the task's
         ``context["outlet_events"]``.
@@ -3068,7 +3068,7 @@ class TestIterableOperator:
         accessor = context["outlet_events"][Asset(name="a", uri="s3://bucket/a")]
         assert accessor.extra == {"value": "v"}
 
-    def test_on_kill_propagates_to_active_indexed_operators(self):
+    def test_on_kill_propagates_to_active_indexed_operators(self) -> None:
         """IterableOperator.on_kill() (SIGTERM or execution_timeout) must propagate the kill
         signal to every indexed task currently in flight, since the default BaseOperator.on_kill()
         no-op would otherwise leave running indexed tasks completely unaware of the kill."""
@@ -3087,7 +3087,7 @@ class TestIterableOperator:
             iterable_op._state.await_kill(timeout=5)
             assert active_operator.killed
 
-    def test_on_kill_reaches_indexed_operators_that_compare_equal_and_kills_each_once(self):
+    def test_on_kill_reaches_indexed_operators_that_compare_equal_and_kills_each_once(self) -> None:
         """
         The indexed operators of one iterated task compare equal (same task_id), so the register is keyed
         by identity; and the runner's second on_kill() after a timeout does not kill them again.
@@ -3113,7 +3113,7 @@ class TestIterableOperator:
             iterable_op._state.await_kill(timeout=5)
             assert sorted(kills) == ["first", "second"]
 
-    def test_on_kill_with_the_loop_paused_kills_off_the_main_thread(self):
+    def test_on_kill_with_the_loop_paused_kills_off_the_main_thread(self) -> None:
         """
         Between two ``run_until_complete`` calls the loop is paused and a parked ``asend`` may hold
         the comms lock: an indexed operator's sync SDK call in ``on_kill`` on the main thread would wait
@@ -3142,7 +3142,7 @@ class TestIterableOperator:
             assert seen == {"on_main": False}
             assert iterable_op._state.stop_requested()
 
-    def test_on_kill_inside_a_running_loop_kills_off_the_loop_thread(self):
+    def test_on_kill_inside_a_running_loop_kills_off_the_loop_thread(self) -> None:
         """
         The runner's SIGTERM handler calls on_kill on the main thread, usually while the loop runs
         there; the indexed operators' on_kill may make a sync SDK call, which must not run on the loop.
@@ -3176,7 +3176,7 @@ class TestIterableOperator:
             assert done.is_set()
             assert seen == {"on_running_loop": False, "on_main": False}
 
-    def test_on_kill_takes_no_lock_of_the_iteration_state(self):
+    def test_on_kill_takes_no_lock_of_the_iteration_state(self) -> None:
         """
         The runner's SIGTERM handler runs ``on_kill()`` on the main thread, between two bytecodes of
         the loop thread, which may be inside ``register``/``unregister`` and hold the state's lock:
@@ -3198,7 +3198,7 @@ class TestIterableOperator:
             iterable_op._state.await_kill(timeout=5)
             assert active_operator.killed
 
-    def test_on_kill_is_noop_when_no_indexed_operators_are_active(self):
+    def test_on_kill_is_noop_when_no_indexed_operators_are_active(self) -> None:
         """on_kill() must not raise when called with no in-flight indexed tasks (e.g. the
         IterableOperator is killed before any indexed task has started, or after all finished)."""
         with DAG("test_dag") as dag:
@@ -3209,7 +3209,7 @@ class TestIterableOperator:
 
         iterable_op.on_kill()  # should not raise
 
-    def test_the_kill_thread_is_waited_for_before_the_run_concludes(self):
+    def test_the_kill_thread_is_waited_for_before_the_run_concludes(self) -> None:
         """
         ``on_kill()`` kills in a thread of its own and returns at once; the run waits for that
         thread once the killed indexed tasks came back, so the task does not end, and the process
@@ -3319,7 +3319,7 @@ class TestIterableOperator:
         # The read is released only now: without the bound the run would still be waiting for it.
         assert elapsed < 15
 
-    def test_a_killed_run_ends_with_a_failure_the_runner_retries(self):
+    def test_a_killed_run_ends_with_a_failure_the_runner_retries(self) -> None:
         """
         A kill the API server did not order (a drained node, missed heartbeats) is retried for a
         plain task with retries left. The iterated task's own exception must not rule that out:
@@ -3365,7 +3365,7 @@ class TestIterableOperator:
                 with pytest.raises(AirflowFailException, match="attempted to defer"):
                     iterable_op.execute(context=context)
 
-    def test_the_wait_for_the_kill_thread_is_bounded(self):
+    def test_the_wait_for_the_kill_thread_is_bounded(self) -> None:
         """An indexed operator whose ``on_kill`` never returns holds the run for the shutdown timeout, not forever."""
         executing = threading.Event()
         killed = threading.Event()
@@ -3464,7 +3464,7 @@ class TestIterableOperator:
         assert "1 still running when the wait for the kill ended" in str(outcome[0])
 
     @pytest.mark.execution_timeout(20)
-    def test_the_kill_after_a_failure_that_stops_the_task_is_bounded(self):
+    def test_the_kill_after_a_failure_that_stops_the_task_is_bounded(self) -> None:
         """
         An indexed task whose outcome stops the task at once (here it defers) kills the indexed tasks still
         running, with no ``execution_timeout`` to cap it: one whose ``on_kill`` never returns holds the run
@@ -3549,7 +3549,7 @@ class TestIterableOperator:
         assert seen_active_during_run == [True]
         assert task.task not in iterable_op._state
 
-    def test_multiple_outputs_is_ignored(self):
+    def test_multiple_outputs_is_ignored(self) -> None:
         with DAG("test_dag") as dag:
             expand_input = ListOfDictsExpandInput([{"arg1": 1}])
             mapped_op = create_mapped_operator(dag=dag, expand_input=expand_input, task_id="multi")
@@ -3560,7 +3560,7 @@ class TestIterableOperator:
 
             assert iterable_op.multiple_outputs is False
 
-    def test_execution_timeout_is_kept_on_iterable_and_wrapped_operator(self):
+    def test_execution_timeout_is_kept_on_iterable_and_wrapped_operator(self) -> None:
         """
         Both operators keep the execution_timeout they were given. The limit itself, on the whole
         iteration, is enforced by the runner and tested in test_task_runner.py.
@@ -3585,7 +3585,7 @@ class TestIterableOperator:
         ],
         ids=["SystemExit", "KeyboardInterrupt"],
     )
-    def test_base_exception_not_retried_raises_airflow_fail_exception(self, base_exception):
+    def test_base_exception_not_retried_raises_airflow_fail_exception(self, base_exception) -> None:
         """
         BaseException subclasses (e.g., SystemExit, KeyboardInterrupt) must never
         be retried—they signal conditions where continuing iteration is meaningless.
@@ -3609,7 +3609,7 @@ class TestIterableOperator:
                 with pytest.raises(AirflowFailException):
                     iterable_op.execute(context=context)
 
-    def test_a_stop_iteration_in_a_sync_indexed_task_fails_it(self):
+    def test_a_stop_iteration_in_a_sync_indexed_task_fails_it(self) -> None:
         """As it fails a mapped task instance; before Python 3.13 the iterated task would hang."""
         with DAG("test_dag") as dag:
             iterable_op = create_iterable_operator(
@@ -3622,7 +3622,7 @@ class TestIterableOperator:
 
         assert isinstance(raised.value.__cause__, StopIteration)
 
-    def test_a_stop_iteration_while_rendering_an_indexed_task_fails_it(self):
+    def test_a_stop_iteration_while_rendering_an_indexed_task_fails_it(self) -> None:
         """Rendering runs in a worker thread too, and may call a user's macro or ``.map()`` callable."""
         with DAG("test_dag") as dag:
             iterable_op = create_iterable_operator(
@@ -3641,7 +3641,7 @@ class TestIterableOperator:
     @pytest.mark.parametrize(
         "exit_", [SystemExit(1), KeyboardInterrupt()], ids=["SystemExit", "KeyboardInterrupt"]
     )
-    def test_an_exit_in_an_async_indexed_task_fails_the_task_like_a_sync_one(self, exit_):
+    def test_an_exit_in_an_async_indexed_task_fails_the_task_like_a_sync_one(self, exit_) -> None:
         """asyncio would re-raise it straight out of the loop, past the handling a sync one gets."""
 
         class Exits(BaseAsyncOperator):
@@ -3659,7 +3659,7 @@ class TestIterableOperator:
                 ):
                     iterable_op.execute(context=context)
 
-    def test_a_cancellation_an_async_operator_lets_escape_is_its_own_failure(self):
+    def test_a_cancellation_an_async_operator_lets_escape_is_its_own_failure(self) -> None:
         """
         Nobody cancelled that indexed task: it fails alone, with a retry or failure callback, and
         the siblings go on, as a mapped task instance that ended that way would.
@@ -3698,7 +3698,7 @@ class TestIterableOperator:
         assert finished == ["sibling"]
         assert fired == [RuntimeError]
 
-    def test_parent_timeout_landing_in_an_indexed_task_stays_a_timeout(self):
+    def test_parent_timeout_landing_in_an_indexed_task_stays_a_timeout(self) -> None:
         """
         The parent's ``execution_timeout`` is raised by a signal handler on the main thread, so it
         can surface inside whichever async indexed task is running there. It is not that indexed task's
@@ -3722,7 +3722,7 @@ class TestIterableOperator:
                 assert context["task_state_store"].checkpoint(0) is None
 
     @pytest.mark.asyncio
-    async def test_run_indexed_task_lets_a_cancellation_through(self):
+    async def test_run_indexed_task_lets_a_cancellation_through(self) -> None:
         """A cancelled indexed task stays cancelled: no checkpoint write, no result handed back."""
         started, release = threading.Event(), threading.Event()
 
@@ -3751,7 +3751,7 @@ class TestIterableOperator:
 
                 assert written_checkpoint(run, task) is None
 
-    def test_deadlock_imminent_error_fails_the_task_without_retry(self):
+    def test_deadlock_imminent_error_fails_the_task_without_retry(self) -> None:
         """
         An indexed task that raises DeadlockImminentError (a sync SDK call made on a thread already in
         the middle of a request) ends the task at once, with retries left, as any BaseException
@@ -3778,7 +3778,7 @@ class TestIterableOperator:
                 ):
                     iterable_op.execute(context=context)
 
-    def test_deferred_operator_raises_airflow_fail_exception(self):
+    def test_deferred_operator_raises_airflow_fail_exception(self) -> None:
         """An indexed task that raises TaskDeferred must cause IterableOperator to raise AirflowFailException."""
         with DAG("test_dag") as dag:
             expand_input = ListOfDictsExpandInput([{}, {}])
@@ -3793,7 +3793,7 @@ class TestIterableOperator:
             with pytest.raises(AirflowFailException, match="attempted to defer"):
                 iterable_op.execute(context=context)
 
-    def test_reschedule_mode_sensor_fails_the_task_without_retry(self):
+    def test_reschedule_mode_sensor_fails_the_task_without_retry(self) -> None:
         """
         An indexed task that raises ``AirflowRescheduleException`` fails the whole task without a retry:
         an indexed task has no task instance of its own to reschedule, so
@@ -3929,12 +3929,12 @@ class TestItemThreads:
         assert len(seen) == 6
         return seen
 
-    def test_a_sync_indexed_tasks_code_and_callbacks_run_in_its_worker_thread(self):
+    def test_a_sync_indexed_tasks_code_and_callbacks_run_in_its_worker_thread(self) -> None:
         for where, off_main, on_running_loop in self._run(BaseOperator, is_async=False):
             assert off_main, where
             assert not on_running_loop, where
 
-    def test_an_async_indexed_tasks_code_and_callbacks_run_on_the_loop_thread(self):
+    def test_an_async_indexed_tasks_code_and_callbacks_run_on_the_loop_thread(self) -> None:
         for where, off_main, on_running_loop in self._run(BaseAsyncOperator, is_async=True):
             assert not off_main, where
             assert on_running_loop, where
@@ -3981,7 +3981,7 @@ class TestItemThreads:
 class TestIterationState:
     """What one run of an iterated task remembers, apart from the operator's configuration."""
 
-    def test_registered_operators_are_in_flight_until_unregistered(self):
+    def test_registered_operators_are_in_flight_until_unregistered(self) -> None:
         state = IterationState(Mock(spec=logging.Logger))
         op = MockOperator(task_id="op")
         assert op not in state
@@ -3991,7 +3991,7 @@ class TestIterationState:
         assert op not in state
         state.unregister(op)  # a second time is harmless
 
-    def test_in_flight_is_keyed_by_identity(self):
+    def test_in_flight_is_keyed_by_identity(self) -> None:
         """Indexed operators of one iterated task compare equal; each is registered on its own."""
         state = IterationState(Mock(spec=logging.Logger))
         first, second = MockOperator(task_id="same"), MockOperator(task_id="same")
@@ -4004,7 +4004,7 @@ class TestIterationState:
         assert first not in state
         assert second in state
 
-    def test_take_in_flight_hands_each_operator_out_once(self):
+    def test_take_in_flight_hands_each_operator_out_once(self) -> None:
         """The runner's second on_kill() after a timeout must not kill the same operator again."""
         state = IterationState(Mock(spec=logging.Logger))
         first, second, third = (MockOperator(task_id=f"op{i}") for i in range(3))
@@ -4017,7 +4017,7 @@ class TestIterationState:
         # Still in flight as far as the register goes: a kill does not unregister.
         assert first in state
 
-    def test_stop_is_requested_once_asked(self):
+    def test_stop_is_requested_once_asked(self) -> None:
         state = IterationState(Mock(spec=logging.Logger))
         assert not state.stop_requested()
         state.request_stop()
@@ -4025,7 +4025,7 @@ class TestIterationState:
         state.request_stop()
         assert state.stop_requested()
 
-    def test_the_calls_a_signal_handler_makes_take_no_lock_and_start_no_thread(self):
+    def test_the_calls_a_signal_handler_makes_take_no_lock_and_start_no_thread(self) -> None:
         """
         ``request_stop`` and ``request_kill`` run in the SIGTERM handler, on the thread that may hold the
         state's lock or threading's own (``Thread.start`` takes it): they take none and start nothing,
@@ -4050,7 +4050,7 @@ class TestIterationState:
 
         assert op.killed
 
-    def test_a_copy_is_a_fresh_state(self):
+    def test_a_copy_is_a_fresh_state(self) -> None:
 
         state = IterationState(Mock(spec=logging.Logger))
         op = MockOperator(task_id="op")
@@ -4065,12 +4065,12 @@ class TestIterationState:
         assert op in state
         assert state.stop_requested()
 
-    def test_a_fresh_state_remembers_nothing(self):
+    def test_a_fresh_state_remembers_nothing(self) -> None:
         state = IterationState(Mock(spec=logging.Logger))
         assert not state.stop_requested()
         assert state.take_in_flight() == []
 
-    def test_a_served_kill_starts_the_grace_that_ends_the_wait_for_what_is_in_flight(self):
+    def test_a_served_kill_starts_the_grace_that_ends_the_wait_for_what_is_in_flight(self) -> None:
         state = IterationState(Mock(spec=logging.Logger))
         grace = KillGrace(0.05)
         with event_loop() as loop:
@@ -4106,14 +4106,14 @@ class TestIterationState:
 
         assert not until.done()
 
-    def test_a_grace_that_ran_out_before_the_loop_started_ends_its_wait_at_once(self):
+    def test_a_grace_that_ran_out_before_the_loop_started_ends_its_wait_at_once(self) -> None:
         """A kill served while no loop ran (between two passes, or before the first) is not lost."""
         grace = KillGrace(0.0)
         grace.expire()
         with event_loop() as loop:
             assert grace.watch(loop).done()
 
-    def test_kill_reaches_every_operator_whatever_one_raises(self):
+    def test_kill_reaches_every_operator_whatever_one_raises(self) -> None:
         """One indexed operator's on_kill raising, a BaseException included, does not keep the kill from the others."""
         log = Mock(spec=logging.Logger)
         state = IterationState(log)
@@ -4147,7 +4147,7 @@ class TestIterationRun:
 class TestIndexedTaskUnmapper:
     """The indexed task of each index of a run, built from its mapped kwargs."""
 
-    def test_a_run_pushes_until_an_indexed_task_says_otherwise(self):
+    def test_a_run_pushes_until_an_indexed_task_says_otherwise(self) -> None:
         """Whether the run's result is pushed follows the operator built for an indexed task, True until one is."""
         with DAG("test_dag") as dag:
             iterable_op = create_iterable_operator(
@@ -4170,7 +4170,7 @@ class TestIndexedTaskUnmapper:
             pytest.param(DictOfListsExpandInput({"arg1": ["{{ 7*7 }}"]}), "49", id="literal"),
         ],
     )
-    def test_a_value_an_upstream_returned_is_not_rendered(self, expand_input, expected):
+    def test_a_value_an_upstream_returned_is_not_rendered(self, expand_input, expected) -> None:
         """As for a mapped task instance: a value an upstream returned is data, a literal one is rendered."""
         with DAG("test_dag") as dag:
             iterable_op = create_iterable_operator(dag, expand_input)
@@ -4178,7 +4178,7 @@ class TestIndexedTaskUnmapper:
                 task = run_of(iterable_op, context).unmapper.unmap(0, {"arg1": "{{ 7*7 }}"})
         assert task.task.arg1 == expected
 
-    def test_an_object_rendered_in_place_from_the_partial_kwargs_is_each_indexs_own(self):
+    def test_an_object_rendered_in_place_from_the_partial_kwargs_is_each_indexs_own(self) -> None:
         """Every index renders its own copy of a templated object from .partial(), as a mapped task instance does."""
 
         class TemplatedEnv:
@@ -4198,7 +4198,7 @@ class TestIndexedTaskUnmapper:
         assert [task.task.arg2[0].value for task in tasks] == ["eu", "us"]
         assert shared.value == "{{ task.arg1 }}"
 
-    def test_an_object_the_operator_renders_in_place_from_the_partial_kwargs_is_each_indexs_own(self):
+    def test_an_object_the_operator_renders_in_place_from_the_partial_kwargs_is_each_indexs_own(self) -> None:
         """
         Also for an object without template_fields that the operator renders itself, as the
         Kubernetes operator renders a V1EnvVar: every index renders its own copy.
@@ -4229,7 +4229,7 @@ class TestIndexedTaskUnmapper:
         assert [task.task.arg2[0].value for task in tasks] == ["eu", "us"]
         assert shared.value == "{{ task.arg1 }}"
 
-    def test_a_partial_object_an_operator_does_not_render_in_place_stays_shared(self):
+    def test_a_partial_object_an_operator_does_not_render_in_place_stays_shared(self) -> None:
         """
         An ordinary operator only renders objects with template_fields in place: any other object, such
         as a large DataFrame-like holder, is not copied for each index, and neither is one that cannot be
@@ -4253,7 +4253,7 @@ class TestIndexedTaskUnmapper:
         assert all(task.task.arg2[0] is holder for task in tasks)
         assert all(task.task.arg3 is lock for task in tasks)
 
-    def test_a_partial_object_that_cannot_be_copied_stays_shared_for_an_operator_rendering_it(self):
+    def test_a_partial_object_that_cannot_be_copied_stays_shared_for_an_operator_rendering_it(self) -> None:
         """An operator that renders other types itself gets copies where it can; a lock stays shared."""
 
         class EnvVarOperator(MockOperator):
@@ -4279,7 +4279,7 @@ class TestIndexedTaskUnmapper:
             self.value = value
             self.lock = lock
 
-    def test_a_templated_object_holding_a_lock_is_each_indexs_own(self):
+    def test_a_templated_object_holding_a_lock_is_each_indexs_own(self) -> None:
         """deepcopy refuses the lock: the object gets a shallow copy, so each index renders its own value."""
         lock = threading.Lock()
         shared = self._TemplatedEnv("{{ task.arg1 }}", lock=lock)
@@ -4294,7 +4294,7 @@ class TestIndexedTaskUnmapper:
         assert all(task.task.arg2[0].lock is lock for task in tasks)
         assert shared.value == "{{ task.arg1 }}"
 
-    def test_a_lock_next_to_a_templated_object_in_one_field_leaves_the_object_each_indexs_own(self):
+    def test_a_lock_next_to_a_templated_object_in_one_field_leaves_the_object_each_indexs_own(self) -> None:
         """The copy is per value, not per template field: the lock stays shared, the object does not."""
         lock = threading.Lock()
         shared = self._TemplatedEnv("{{ task.arg1 }}")
@@ -4353,21 +4353,21 @@ class TestIndexedTaskOutcomes:
     def _task(index: int) -> IndexedTaskInstance:
         return MagicMock(spec=IndexedTaskInstance, task_id="it", index=index)
 
-    def test_nothing_raised_is_counted_and_records_nothing_else(self):
+    def test_nothing_raised_is_counted_and_records_nothing_else(self) -> None:
         outcomes = self._outcomes()
         outcomes.record(IndexedTaskOutcome(self._task(0)))
         assert outcomes.total == 1
         assert outcomes.failed == 0
         assert outcomes.skipped == []
 
-    def test_a_skip_is_noted_under_its_index(self):
+    def test_a_skip_is_noted_under_its_index(self) -> None:
         outcomes = self._outcomes()
         skip = AirflowSkipException("odd")
         outcomes.record(IndexedTaskOutcome(self._task(2), exception=skip))
         assert outcomes.skipped == [2]
         assert outcomes.failed == 0
 
-    def test_a_failure_is_collected(self):
+    def test_a_failure_is_collected(self) -> None:
         outcomes = self._outcomes()
         raised = ValueError("boom")
         outcomes.record(IndexedTaskOutcome(self._task(1), exception=raised))
@@ -4383,7 +4383,7 @@ class TestIndexedTaskOutcomes:
             (KeyboardInterrupt(), "raised a non-Exception BaseException"),
         ],
     )
-    def test_an_outcome_the_iteration_cannot_carry_ends_the_task_at_once(self, raised, match):
+    def test_an_outcome_the_iteration_cannot_carry_ends_the_task_at_once(self, raised, match) -> None:
         """Every later indexed task would end the same way, so nothing is collected: it is raised."""
         outcomes = self._outcomes()
         with pytest.raises(AirflowFailException, match=rf"Indexed task it\[3\] {match}") as info:
@@ -4391,7 +4391,7 @@ class TestIndexedTaskOutcomes:
         assert info.value.__cause__ is raised
         assert outcomes.failed == 0
 
-    def test_a_kill_concludes_as_terminated_whatever_else_happened(self):
+    def test_a_kill_concludes_as_terminated_whatever_else_happened(self) -> None:
         state = IterationState(Mock(spec=logging.Logger))
         outcomes = self._outcomes(state=state)
         raised = ValueError("a")
@@ -4403,7 +4403,7 @@ class TestIndexedTaskOutcomes:
         assert isinstance(info.value.__cause__, BaseExceptionGroup)
         assert info.value.__cause__.exceptions == (raised,)
 
-    def test_an_indexed_task_not_started_after_the_kill_is_counted_apart(self):
+    def test_an_indexed_task_not_started_after_the_kill_is_counted_apart(self) -> None:
         """It ran no code: not a failure to collect or log, not an indexed task that ran, named in the message."""
         state = IterationState(Mock(spec=logging.Logger))
         outcomes = self._outcomes(state=state)
@@ -4423,7 +4423,7 @@ class TestIndexedTaskOutcomes:
         ):
             outcomes.conclude(3)
 
-    def test_an_indexed_task_the_kill_did_not_end_is_counted_apart(self):
+    def test_an_indexed_task_the_kill_did_not_end_is_counted_apart(self) -> None:
         """Still running when the wait ended: named in the message, and not as one never pulled."""
         state = IterationState(Mock(spec=logging.Logger))
         outcomes = self._outcomes(state=state)
@@ -4436,7 +4436,7 @@ class TestIndexedTaskOutcomes:
         ):
             outcomes.conclude(3)
 
-    def test_a_kill_after_every_indexed_task_was_pulled_claims_no_remainder(self):
+    def test_a_kill_after_every_indexed_task_was_pulled_claims_no_remainder(self) -> None:
         """Every indexed task pulled and run, the killed one back as a failure: the message ends with the count."""
         state = IterationState(Mock(spec=logging.Logger))
         outcomes = self._outcomes(state=state)
@@ -4446,14 +4446,14 @@ class TestIndexedTaskOutcomes:
         with pytest.raises(IteratedTaskKilled, match=r"2 of 2 indexed tasks ran\.$"):
             outcomes.conclude(2)
 
-    def test_a_kill_while_resolving_is_not_an_empty_input(self):
+    def test_a_kill_while_resolving_is_not_an_empty_input(self) -> None:
         state = IterationState(Mock(spec=logging.Logger))
         state.request_stop()
         with pytest.raises(IteratedTaskKilled, match="before its input was resolved") as info:
             self._outcomes(state=state).conclude(None)
         assert info.value.__cause__ is None
 
-    def test_failures_conclude_on_the_exception_handed_to_the_runner(self):
+    def test_failures_conclude_on_the_exception_handed_to_the_runner(self) -> None:
         outcomes = self._outcomes()
         raised = ValueError("a")
         outcomes.record(IndexedTaskOutcome(self._task(0), exception=raised))
@@ -4462,11 +4462,11 @@ class TestIndexedTaskOutcomes:
             outcomes.conclude(2)
         assert info.value is raised
 
-    def test_an_empty_input_concludes_as_a_skip(self):
+    def test_an_empty_input_concludes_as_a_skip(self) -> None:
         with pytest.raises(AirflowSkipException, match="empty"):
             self._outcomes().conclude(0)
 
-    def test_every_indexed_task_skipped_skips_the_task(self):
+    def test_every_indexed_task_skipped_skips_the_task(self) -> None:
         outcomes = self._outcomes()
         first = AirflowSkipException("first")
         outcomes.record(IndexedTaskOutcome(self._task(0), exception=first))
@@ -4475,7 +4475,7 @@ class TestIndexedTaskOutcomes:
             outcomes.conclude(2)
         assert info.value is first
 
-    def test_a_partial_skip_concludes_without_raising_and_keeps_the_skipped_indices(self):
+    def test_a_partial_skip_concludes_without_raising_and_keeps_the_skipped_indices(self) -> None:
         outcomes = self._outcomes()
         outcomes.record(IndexedTaskOutcome(self._task(2), exception=AirflowSkipException("c")))
         outcomes.record(IndexedTaskOutcome(self._task(0), exception=AirflowSkipException("a")))
@@ -4493,20 +4493,20 @@ class TestIndexedTaskOutcomes:
         )
         return runner
 
-    def test_failed_runners_with_a_callback_are_kept_in_the_order_they_failed(self):
+    def test_failed_runners_with_a_callback_are_kept_in_the_order_they_failed(self) -> None:
         outcomes = self._outcomes()
         first, second = self._runner(on_failure_callback=print), self._runner(on_retry_callback=print)
         outcomes.note_failed(first)
         outcomes.note_failed(second)
         assert outcomes.failed_runners == (first, second)
 
-    def test_a_failed_runner_without_a_callback_is_not_kept(self):
+    def test_a_failed_runner_without_a_callback_is_not_kept(self) -> None:
         """Its report would only set the state of an indexed task instance nothing reads afterwards."""
         outcomes = self._outcomes()
         outcomes.note_failed(self._runner())
         assert outcomes.failed_runners == ()
 
-    def test_only_the_first_failures_are_kept_and_the_others_are_counted(self):
+    def test_only_the_first_failures_are_kept_and_the_others_are_counted(self) -> None:
         outcomes = self._outcomes()
         raised = [ValueError(index) for index in range(25)]
         for index, exception in enumerate(raised):
@@ -4517,7 +4517,7 @@ class TestIndexedTaskOutcomes:
         assert info.value.exceptions == tuple(raised[: IndexedTaskFailures._KEPT_FAILURES])
         assert info.value.__notes__ == ["15 more indexed task(s) failed, each logged when it failed."]
 
-    def test_a_fail_fast_failure_past_the_kept_ones_still_fails_without_a_retry(self):
+    def test_a_fail_fast_failure_past_the_kept_ones_still_fails_without_a_retry(self) -> None:
         outcomes = self._outcomes()
         for index in range(20):
             outcomes.record(IndexedTaskOutcome(self._task(index), exception=ValueError(index)))
@@ -4533,7 +4533,7 @@ class TestIndexedTaskOutcomes:
         ]
 
     @pytest.mark.parametrize("before", [20, 300], ids=["in-the-last-batch", "past-a-full-batch"])
-    def test_a_policy_decision_past_the_kept_failures_still_decides(self, before):
+    def test_a_policy_decision_past_the_kept_failures_still_decides(self, before) -> None:
         """The policy weighs every failure: a FAIL after ``before`` retried ones outweighs them all."""
         decisive = KeyError("fail this one")
         outcomes = self._outcomes(
@@ -4552,7 +4552,7 @@ class TestIndexedTaskOutcomes:
             outcomes.conclude(before + 2)
         assert info.value is decisive
 
-    def test_the_note_names_the_kept_failures_and_counts_the_others(self):
+    def test_the_note_names_the_kept_failures_and_counts_the_others(self) -> None:
         """A failure chained to another keeps its chain: the others are named in a note instead."""
         outcomes = self._outcomes()
         for index in range(12):
@@ -4570,7 +4570,7 @@ class TestIndexedTaskOutcomes:
             + "; 2 more, each logged when it failed"
         ]
 
-    def test_the_failed_runners_report_the_tasks_fate_when_an_exception_leaves_the_block(self):
+    def test_the_failed_runners_report_the_tasks_fate_when_an_exception_leaves_the_block(self) -> None:
         """A retry while attempts are left, a final failure for a fail-fast exception, in failure order."""
         for raised, will_retry in [(ValueError("x"), True), (AirflowFailException("x"), False)]:
             outcomes = self._outcomes(retries=2)
@@ -4591,7 +4591,7 @@ class TestIndexedTaskOutcomes:
                 call.second.report_failure(task_will_retry=will_retry),
             ]
 
-    def test_nothing_is_reported_when_the_block_ends_normally(self):
+    def test_nothing_is_reported_when_the_block_ends_normally(self) -> None:
         """No failure left the block, so no indexed task's callback is waiting on it."""
         outcomes = self._outcomes()
         runner = MagicMock(spec=IndexedTaskRunner)
@@ -4635,7 +4635,7 @@ class MockEchoAsyncOperator(BaseAsyncOperator):
 class TestAKillSticks:
     """on_kill() stops the iteration: nothing new starts, and the task fails without a retry."""
 
-    def test_a_kill_stops_the_iteration_and_fails_the_task(self):
+    def test_a_kill_stops_the_iteration_and_fails_the_task(self) -> None:
         with DAG("test_dag") as dag:
             iterable_op = create_iterable_operator(
                 dag,
@@ -4708,7 +4708,7 @@ class TestAKillSticks:
         assert store.checkpoint(0)["status"] == "success"
         assert all(store.checkpoint(index) is None for index in (1, 2))
 
-    def test_a_kill_before_the_run_started_still_stops_it(self):
+    def test_a_kill_before_the_run_started_still_stops_it(self) -> None:
         """SIGTERM can land between the operator's creation and its run: the stop must survive."""
         with DAG("test_dag") as dag:
             iterable_op = create_iterable_operator(
@@ -4723,7 +4723,7 @@ class TestAKillSticks:
         assert "_iterable_completed" not in store
         assert store.checkpoint(0) is None
 
-    def test_a_rerun_in_the_same_process_does_not_see_the_earlier_kill(self):
+    def test_a_rerun_in_the_same_process_does_not_see_the_earlier_kill(self) -> None:
         """dag.test() and the tests run one operator object several times; the state is per run."""
         with DAG("test_dag") as dag:
             iterable_op = create_iterable_operator(
@@ -4884,7 +4884,7 @@ class TestExecutionTimeoutKillsInFlightIndexedTasks:
 
         assert executed == [0]
 
-    def test_a_swallowed_timeout_kills_what_is_in_flight_when_the_loop_returned_normally(self):
+    def test_a_swallowed_timeout_kills_what_is_in_flight_when_the_loop_returned_normally(self) -> None:
         """
         Stopping the loop interrupts nothing when what it was run for completes in the same
         iteration. The run must still end there and kill the indexed tasks in flight, not wait
@@ -4946,7 +4946,7 @@ class TestExecutionTimeoutKillsInFlightIndexedTasks:
         assert sorted(killed) == [1, 2]
         assert time.monotonic() - started < 20
 
-    def test_the_parents_timeout_is_set_on_the_supervisor_once(self, mock_supervisor_comms):
+    def test_the_parents_timeout_is_set_on_the_supervisor_once(self, mock_supervisor_comms) -> None:
         """
         Sync indexed tasks with an execution_timeout run in worker threads, where TimeoutPosix cannot fire,
         under the parent's limit. Setting the supervisor's timeout again per indexed task would move its
@@ -4975,7 +4975,7 @@ class TestExecutionTimeoutKillsInFlightIndexedTasks:
             SetExecutionTimeout(timeout_seconds=30.0)
         ]
 
-    def test_the_struck_async_indexed_tasks_on_kill_runs_off_the_loop_thread(self):
+    def test_the_struck_async_indexed_tasks_on_kill_runs_off_the_loop_thread(self) -> None:
         """
         The parent's timeout can land inside the async indexed task running on the loop thread. Its on_kill
         may make a sync SDK call (cancelling a remote job through a sync hook), which on that thread,
@@ -5042,11 +5042,11 @@ class TestFailureHandedToTheRunner:
                     return exc
         raise AssertionError("execute() did not raise")
 
-    def test_every_retry_action_has_a_weight(self):
+    def test_every_retry_action_has_a_weight(self) -> None:
         """An action main adds later must get its place among several failures, not weigh as another."""
         assert set(IndexedTaskFailures._DECISION_WEIGHT) == set(RetryAction)
 
-    def test_failures_the_policy_all_reschedules_hand_over_one_of_them(self):
+    def test_failures_the_policy_all_reschedules_hand_over_one_of_them(self) -> None:
         """The runner reschedules on an indexed task's own exception; a group would match no rule."""
         policy = ExceptionRetryPolicy(rules=[self.RESCHEDULE_ON_VALUE_ERROR])
 
@@ -5059,7 +5059,7 @@ class TestFailureHandedToTheRunner:
         assert isinstance(raised.__cause__, BaseExceptionGroup)
         assert policy.evaluate(exception=raised, try_number=1, max_tries=2).action == RetryAction.RESCHEDULE
 
-    def test_a_rescheduled_failure_does_not_hide_one_that_counts_against_the_retries(self):
+    def test_a_rescheduled_failure_does_not_hide_one_that_counts_against_the_retries(self) -> None:
         """A reschedule uses no try: next to a failure the policy leaves to the retries, that one is handed over."""
         raised = self._execute(
             [{"raise_exception": ValueError("wait")}, {"raise_exception": KeyError("counts")}],
@@ -5069,7 +5069,7 @@ class TestFailureHandedToTheRunner:
         assert isinstance(raised, KeyError)
         assert sorted(type(exc).__name__ for exc in raised.__cause__.exceptions) == ["KeyError", "ValueError"]
 
-    def test_failures_the_policy_leaves_to_the_retries_are_not_judged_as_a_group(self):
+    def test_failures_the_policy_leaves_to_the_retries_are_not_judged_as_a_group(self) -> None:
         """
         The runner evaluates the policy on what it is handed. A policy that retries what it knows
         and fails on anything else must be asked about an indexed task's exception: asked about
@@ -5091,7 +5091,7 @@ class TestFailureHandedToTheRunner:
         assert isinstance(raised.__cause__, BaseExceptionGroup)
         assert policy.evaluate(exception=raised, try_number=1, max_tries=2).action == RetryAction.DEFAULT
 
-    def test_a_retry_decision_outweighs_a_reschedule(self):
+    def test_a_retry_decision_outweighs_a_reschedule(self) -> None:
         raised = self._execute(
             [{"raise_exception": ValueError("wait")}, {"raise_exception": KeyError("retry")}],
             retry_policy=ExceptionRetryPolicy(
@@ -5104,7 +5104,7 @@ class TestFailureHandedToTheRunner:
 
         assert isinstance(raised, KeyError)
 
-    def test_sensor_timeout_is_raised_on_its_own_next_to_other_failures(self):
+    def test_sensor_timeout_is_raised_on_its_own_next_to_other_failures(self) -> None:
 
         raised = self._execute(
             [{"raise_exception": ValueError("boom")}, {"raise_exception": AirflowSensorTimeout("poked out")}]
@@ -5117,7 +5117,7 @@ class TestFailureHandedToTheRunner:
             "ValueError",
         ]
 
-    def test_retry_policy_decides_on_the_indexed_tasks_own_exception(self):
+    def test_retry_policy_decides_on_the_indexed_tasks_own_exception(self) -> None:
 
         policy = ExceptionRetryPolicy(rules=[RetryRule(exception=PermissionError, action=RetryAction.FAIL)])
 
@@ -5139,7 +5139,7 @@ class TestFailureHandedToTheRunner:
             == RetryAction.DEFAULT
         )
 
-    def test_the_cause_an_indexed_task_raised_its_exception_from_is_kept(self):
+    def test_the_cause_an_indexed_task_raised_its_exception_from_is_kept(self) -> None:
         """The author's ``raise ... from root`` must reach the log and the callbacks; the siblings are named."""
         root = ConnectionError("database unreachable")
         final = AirflowFailException("giving up")
@@ -5151,7 +5151,7 @@ class TestFailureHandedToTheRunner:
         assert raised.__cause__ is root
         assert raised.__notes__ == ["1 other indexed task(s) failed as well: ValueError('other')"]
 
-    def test_the_error_an_indexed_task_was_handling_when_it_raised_stays_in_its_traceback(self):
+    def test_the_error_an_indexed_task_was_handling_when_it_raised_stays_in_its_traceback(self) -> None:
         """Setting a cause on ``raise Y`` inside ``except X`` would hide X: the implicit chain is kept too."""
         root = ConnectionError("database unreachable")
         final = AirflowFailException("giving up")
@@ -5164,7 +5164,7 @@ class TestFailureHandedToTheRunner:
         assert not raised.__suppress_context__
         assert raised.__context__ is root
 
-    def test_several_failures_no_policy_decides_on_stay_a_group(self):
+    def test_several_failures_no_policy_decides_on_stay_a_group(self) -> None:
         raised = self._execute([{"raise_exception": ValueError("one")}, {"raise_exception": KeyError("two")}])
 
         assert isinstance(raised, BaseExceptionGroup)
@@ -5236,21 +5236,21 @@ class TestFingerprintCoversPartialInputsFromUpstream:
     }
 
     @pytest.mark.parametrize(("shape", "read"), SHAPES.values(), ids=SHAPES.keys())
-    def test_a_changed_upstream_value_runs_the_indexed_task_again(self, shape, read):
+    def test_a_changed_upstream_value_runs_the_indexed_task_again(self, shape, read) -> None:
         runs, results = self._run_twice("changed-upstream", shape=shape)
 
         assert (2, 1) in runs
         assert [read(value[1]) for value in results] == ["changed-upstream", "changed-upstream"]
 
     @pytest.mark.parametrize(("shape", "read"), SHAPES.values(), ids=SHAPES.keys())
-    def test_an_unchanged_upstream_value_keeps_the_checkpoint(self, shape, read):
+    def test_an_unchanged_upstream_value_keeps_the_checkpoint(self, shape, read) -> None:
         """A templated neighbour of the upstream value, rendered anew each attempt, does not count."""
         runs, results = self._run_twice("from-upstream", shape=shape)
 
         assert (2, 1) not in runs
         assert [read(value[1]) for value in results] == ["from-upstream", "from-upstream"]
 
-    def test_a_templated_partial_value_does_not_make_checkpoints_stale(self):
+    def test_a_templated_partial_value_does_not_make_checkpoints_stale(self) -> None:
         """Only upstream values count: a value rendered anew every attempt must not force a rerun."""
         runs, results = self._run_twice(None, arg2_first="{{ ti.try_number }}", arg2_is_upstream=False)
 
@@ -5321,7 +5321,7 @@ class AddsAnOutletWhileItRuns(BaseOperator):
 
 
 class TestOutletsAddedWhileAnIndexedTaskRuns:
-    def test_the_outlet_of_an_indexed_task_that_skipped_is_not_reported(self):
+    def test_the_outlet_of_an_indexed_task_that_skipped_is_not_reported(self) -> None:
         """Nothing was written to it: reporting it would register an asset event for it."""
 
         class DeclaresAnOutletThenMaySkip(BaseOperator):
@@ -5346,7 +5346,7 @@ class TestOutletsAddedWhileAnIndexedTaskRuns:
 
         assert iterable_op.outlets == [Asset(name="written", uri="s3://bucket/written")]
 
-    def test_adding_them_does_not_compare_every_outlet_with_every_other(self):
+    def test_adding_them_does_not_compare_every_outlet_with_every_other(self) -> None:
         """Each indexed task may add an outlet of its own: the merge must stay linear in their number."""
         declared = Asset(name="declared", uri="s3://bucket/declared")
         assets = [Asset(name=f"a{index}", uri=f"s3://bucket/a{index}") for index in range(300)]
@@ -5362,7 +5362,7 @@ class TestOutletsAddedWhileAnIndexedTaskRuns:
         assert iterable_op.outlets == [declared, *assets, *unhashable]
         assert compared.call_count < 10 * len(assets)
 
-    def test_they_are_reported_by_the_attempt_that_replays_the_indexed_task(self):
+    def test_they_are_reported_by_the_attempt_that_replays_the_indexed_task(self) -> None:
         """
         A task's outlets are reported on success only. The attempt that succeeds replays the indexed
         task that added an outlet without running it, so the outlet comes from its checkpoint.
@@ -5434,7 +5434,7 @@ class PushesThenSkips(BaseOperator):
         raise AirflowSkipException("nothing to load")
 
 
-def test_the_xcoms_of_an_indexed_task_that_skipped_are_replayed_on_a_retry():
+def test_the_xcoms_of_an_indexed_task_that_skipped_are_replayed_on_a_retry() -> None:
     """The runner deletes them before a retry; a skipped mapped task instance keeps what it pushed."""
     with DAG("test_dag") as dag:
         iterable_op = create_iterable_operator(
@@ -5523,7 +5523,7 @@ class TestACallbackRunsOncePerOutcome:
                     fired_per_attempt.append(list(ReportsSuccessOrSkip.fired))
                 return fired_per_attempt, store
 
-    def test_a_success_recorded_but_not_reported_is_reported_by_the_retry_that_replays_it(self):
+    def test_a_success_recorded_but_not_reported_is_reported_by_the_retry_that_replays_it(self) -> None:
         """As after a cancellation, or the task's timeout, between the record and the callback."""
         unreported = IndexedTaskState(
             status=TaskInstanceState.SUCCESS, result="a", try_number=1, unreported=True
@@ -5534,21 +5534,21 @@ class TestACallbackRunsOncePerOutcome:
         assert fired == [[("success", "a")], []]
         assert store.checkpoint(0)["status"] == "success"
 
-    def test_a_success_that_was_reported_is_not_reported_again(self):
+    def test_a_success_that_was_reported_is_not_reported_again(self) -> None:
         reported = IndexedTaskState(status=TaskInstanceState.SUCCESS, result="a", try_number=1)
 
         fired, _ = self._retry(reported)
 
         assert fired == [[]]
 
-    def test_a_skip_recorded_but_not_reported_is_reported_by_the_retry_that_replays_it(self):
+    def test_a_skip_recorded_but_not_reported_is_reported_by_the_retry_that_replays_it(self) -> None:
         unreported = IndexedTaskState(status=TaskInstanceState.SKIPPED, try_number=1, unreported=True)
 
         fired, _ = self._retry(unreported, attempts=2, skips=True)
 
         assert fired == [[("skipped", "a")], []]
 
-    def test_the_success_callback_runs_after_the_result_is_pushed(self):
+    def test_the_success_callback_runs_after_the_result_is_pushed(self) -> None:
         """As for a plain task: the callback can read the result, and does not fire for one nobody can read."""
         events = []
         push_result = IndexedTaskLifecycle._push_result
@@ -5575,7 +5575,7 @@ class TestACallbackRunsOncePerOutcome:
         assert events == ["pushed", ("success", "a")]
         assert "unreported" not in checkpoint
 
-    def test_an_operator_without_such_a_callback_records_nothing_more(self):
+    def test_an_operator_without_such_a_callback_records_nothing_more(self) -> None:
         with DAG("test_dag") as dag:
             iterable_op = create_iterable_operator(dag, ListOfDictsExpandInput([{"arg1": 1}]))
             with mock_context(task=iterable_op) as context:
@@ -5610,7 +5610,7 @@ class TestWhatASuccessCallbackAddsSurvivesARetry:
                 iterable_op.execute(context=context)
                 return context["task_state_store"].checkpoint(0), record.call_count
 
-    def test_the_checkpoint_holds_what_the_callback_pushed_and_emitted(self):
+    def test_the_checkpoint_holds_what_the_callback_pushed_and_emitted(self) -> None:
         checkpoint, _ = self._run(callback_adds=True)
 
         assert checkpoint["xcoms"] == {
@@ -5621,7 +5621,7 @@ class TestWhatASuccessCallbackAddsSurvivesARetry:
             ("from_callback", {"from": "callback"})
         ]
 
-    def test_the_callback_of_a_failed_push_runs_on_the_replay_and_what_it_pushed_is_recorded(self):
+    def test_the_callback_of_a_failed_push_runs_on_the_replay_and_what_it_pushed_is_recorded(self) -> None:
         """
         The push failed, so the callback did not run and the outcome says so. The retry replays the
         result, runs the callback then, and records what it pushed with the outcome.
@@ -5750,7 +5750,7 @@ class TestWhatASuccessCallbackAddsSurvivesARetry:
         # Once per indexed task, by the attempt that ran them: the replays of attempt 2 fire nothing.
         assert fired == [1, 1]
 
-    def test_what_a_skip_callback_pushed_is_recorded_like_what_a_success_callback_pushed(self):
+    def test_what_a_skip_callback_pushed_is_recorded_like_what_a_success_callback_pushed(self) -> None:
         class SkipsAndItsCallbackPushes(BaseOperator):
             def __init__(self, arg1=None, **kwargs):
                 kwargs["on_skipped_callback"] = lambda context: context["ti"].xcom_push(
@@ -5777,7 +5777,7 @@ class TestWhatASuccessCallbackAddsSurvivesARetry:
         assert checkpoint["xcoms"] == {"from_callback": "pushed by the skip callback"}
         assert "unreported" not in checkpoint
 
-    def test_a_callback_that_adds_nothing_costs_no_second_record(self):
+    def test_a_callback_that_adds_nothing_costs_no_second_record(self) -> None:
         checkpoint, records = self._run(callback_adds=False)
 
         assert checkpoint["xcoms"] == {"from_execute": "pushed by execute"}
@@ -5820,7 +5820,7 @@ class TestResultACheckpointCannotHold:
                     return exc, list(CALLBACKS), context
         return None, list(CALLBACKS), context
 
-    def test_it_is_published_without_a_checkpoint_when_the_xcom_backend_takes_it(self):
+    def test_it_is_published_without_a_checkpoint_when_the_xcom_backend_takes_it(self) -> None:
         raised, fired, context = self._run()
 
         assert raised is None
@@ -5862,7 +5862,7 @@ class ReturnsNothingButItsCallbackPushesTheResult(BaseOperator):
 @pytest.mark.parametrize(
     "extra", [pytest.param("plain", id="checkpointed"), pytest.param(NotForSerde(), id="no-checkpoint")]
 )
-def test_a_result_pushed_by_the_success_callback_is_read_and_not_taken_for_none(extra):
+def test_a_result_pushed_by_the_success_callback_is_read_and_not_taken_for_none(extra) -> None:
     """The callback runs after the indexed task returned, so whether it returned ``None`` is decided after it."""
     with DAG("test_dag") as dag:
         iterable_op = create_iterable_operator(
@@ -5938,7 +5938,7 @@ class TestCallbacksFollowTheTasksFate:
             TaskInstanceState.UP_FOR_RESCHEDULE
         ] * failures
 
-    def test_the_callbacks_go_by_the_api_servers_own_answer_on_a_retry(self):
+    def test_the_callbacks_go_by_the_api_servers_own_answer_on_a_retry(self) -> None:
         """The runner retries when the server says so, whatever the try numbers suggest (a restart)."""
         _, fired = self._run(
             [{"arg1": "a", "raise_exception": ValueError("a")}], try_number=1, max_tries=0, should_retry=True
@@ -5946,7 +5946,7 @@ class TestCallbacksFollowTheTasksFate:
 
         assert fired == [("retry", "a")]
 
-    def test_a_reschedule_past_its_bound_is_reported_as_the_retry_the_runner_takes(self):
+    def test_a_reschedule_past_its_bound_is_reported_as_the_retry_the_runner_takes(self) -> None:
         policy = ExceptionRetryPolicy(
             rules=[RetryRule(exception=ValueError, action=RetryAction.RESCHEDULE, max_reschedules=3)]
         )
@@ -5960,7 +5960,7 @@ class TestCallbacksFollowTheTasksFate:
     @pytest.mark.parametrize(
         ("try_number", "callback"), [(1, "on_retry_callback"), (3, "on_failure_callback")]
     )
-    def test_a_failed_indexed_tasks_callback_gets_its_own_exception(self, try_number, callback):
+    def test_a_failed_indexed_tasks_callback_gets_its_own_exception(self, try_number, callback) -> None:
         """Each indexed task's failure or retry callback finds that indexed task's error under ``exception``."""
         seen: list = []
 
@@ -6032,7 +6032,7 @@ class TestCallbacksFollowTheTasksFate:
 
         assert seen == [(True, "RecordsContext"), (True, "RecordsContext")]
 
-    def test_a_siblings_fail_exception_turns_every_failure_into_a_final_one(self):
+    def test_a_siblings_fail_exception_turns_every_failure_into_a_final_one(self) -> None:
         """
         A failed indexed task's retry callback waits until no sibling rules the retry out.
 
@@ -6051,7 +6051,7 @@ class TestCallbacksFollowTheTasksFate:
         assert isinstance(raised, AirflowFailException)
         assert fired == [("success", "ok"), ("failure", "value_error"), ("failure", "fail")]
 
-    def test_failures_the_task_is_retried_for_all_get_the_retry_callback(self):
+    def test_failures_the_task_is_retried_for_all_get_the_retry_callback(self) -> None:
         raised, fired = self._run(
             [
                 {"arg1": "a", "raise_exception": ValueError("a")},
@@ -6062,7 +6062,7 @@ class TestCallbacksFollowTheTasksFate:
         assert isinstance(raised, BaseExceptionGroup)
         assert fired == [("retry", "a"), ("retry", "b")]
 
-    def test_on_the_last_attempt_every_failure_is_final(self):
+    def test_on_the_last_attempt_every_failure_is_final(self) -> None:
         _, fired = self._run(
             [
                 {"arg1": "a", "raise_exception": ValueError("a")},
@@ -6158,7 +6158,7 @@ class TestCallbacksFollowTheTasksFate:
         assert isinstance(raised, KeyError)
         assert fired == [("failure", "a"), ("failure", "b")]
 
-    def test_a_retry_policy_that_fails_the_task_makes_every_failure_final(self):
+    def test_a_retry_policy_that_fails_the_task_makes_every_failure_final(self) -> None:
 
         policy = ExceptionRetryPolicy(rules=[RetryRule(exception=PermissionError, action=RetryAction.FAIL)])
 
@@ -6172,7 +6172,7 @@ class TestCallbacksFollowTheTasksFate:
 
         assert fired == [("failure", "value_error"), ("failure", "denied")]
 
-    def test_an_item_the_operator_rejects_fails_the_task_for_every_indexed_task(self):
+    def test_an_item_the_operator_rejects_fails_the_task_for_every_indexed_task(self) -> None:
         """A downstream skip from an indexed task is rejected with AirflowFailException, so nothing is retried."""
         raised, fired = self._run(
             [
@@ -6184,7 +6184,7 @@ class TestCallbacksFollowTheTasksFate:
         assert isinstance(raised, AirflowFailException)
         assert fired == [("failure", "value_error"), ("failure", "skipper")]
 
-    def test_a_failed_indexed_tasks_callback_waits_for_the_indexed_tasks_after_it(self):
+    def test_a_failed_indexed_tasks_callback_waits_for_the_indexed_tasks_after_it(self) -> None:
         _, fired = self._run([{"arg1": "first", "raise_exception": ValueError("x")}, {"arg1": "second"}])
 
         assert fired == [("success", "second"), ("retry", "first")]
@@ -6213,7 +6213,7 @@ class TestIterableOperatorCopy:
             down(f.iterate(x=up()))
         return dag
 
-    def test_deepcopy_gets_its_own_state_with_no_indexed_tasks_in_flight(self):
+    def test_deepcopy_gets_its_own_state_with_no_indexed_tasks_in_flight(self) -> None:
 
         iterable_op = self._dag().task_dict["f"]
         in_flight = MockOperator(task_id="in_flight")
@@ -6231,7 +6231,7 @@ class TestIterableOperatorCopy:
         assert in_flight in iterable_op._state
         assert iterable_op._state.stop_requested()
 
-    def test_the_copy_prepared_for_execution_gets_its_own_state(self):
+    def test_the_copy_prepared_for_execution_gets_its_own_state(self) -> None:
         """
         ``prepare_for_execution`` copies with ``copy.copy``. A kill in one attempt must not stop the
         next one, which ``dag.test()`` prepares from the same Dag operator.
@@ -6249,7 +6249,7 @@ class TestIterableOperatorCopy:
         assert not second._state.stop_requested()
         assert second._lock_for_execution
 
-    def test_partial_subset_keeps_the_iterated_task(self):
+    def test_partial_subset_keeps_the_iterated_task(self) -> None:
         dag = self._dag()
 
         subset = dag.partial_subset("f", include_upstream=True, include_downstream=True)
@@ -6278,7 +6278,7 @@ class TestCheckpoints:
     def _completed(try_number: int, max_tries: int = 3, since: int = 0) -> dict:
         return {"completed": True, "try_number": try_number, "max_tries": max_tries, "since": since}
 
-    def test_first_attempt_never_reads_and_marks_completed_on_exit(self):
+    def test_first_attempt_never_reads_and_marks_completed_on_exit(self) -> None:
         context, store = self._context(try_number=1)
 
         with self._checkpoints(context) as checkpoints:
@@ -6288,7 +6288,7 @@ class TestCheckpoints:
         store.delete.assert_not_called()
         store.set.assert_called_once_with("_iterable_completed", self._completed(1))
 
-    def test_retry_without_marker_trusts_checkpoints(self):
+    def test_retry_without_marker_trusts_checkpoints(self) -> None:
         context, store = self._context(try_number=2, marker=None)
 
         with self._checkpoints(context) as checkpoints:
@@ -6299,7 +6299,7 @@ class TestCheckpoints:
         store.delete.assert_not_called()
         store.set.assert_called_once_with("_iterable_completed", self._completed(2))
 
-    def test_failed_attempt_leaves_no_marker(self):
+    def test_failed_attempt_leaves_no_marker(self) -> None:
         context, store = self._context(try_number=1)
 
         with pytest.raises(RuntimeError, match="indexed task failures"):
@@ -6308,7 +6308,7 @@ class TestCheckpoints:
 
         store.set.assert_not_called()
 
-    def test_attempt_where_every_iteration_skipped_marks_completed(self):
+    def test_attempt_where_every_iteration_skipped_marks_completed(self) -> None:
         """The task ends ``SKIPPED``; a clear of it must run every iteration again."""
         context, store = self._context(try_number=1)
 
@@ -6330,7 +6330,7 @@ class TestCheckpoints:
             pytest.param({"completed": True, "try_number": 1}, id="marker-without-max-tries"),
         ],
     )
-    def test_rerun_after_clear_records_where_it_starts_and_ignores_checkpoints(self, marker):
+    def test_rerun_after_clear_records_where_it_starts_and_ignores_checkpoints(self, marker) -> None:
         """A clear changes ``max_tries`` (``try_number + retries``), up or down when the retries changed."""
         context, store = self._context(try_number=2, marker=marker, max_tries=4)
 
@@ -6341,7 +6341,7 @@ class TestCheckpoints:
         store.set.assert_called_with("_iterable_completed", self._completed(2, max_tries=4, since=2))
 
     @pytest.mark.parametrize("since", [0, 2])
-    def test_retry_after_a_completed_attempt_failed_late_resumes_from_the_checkpoints(self, since):
+    def test_retry_after_a_completed_attempt_failed_late_resumes_from_the_checkpoints(self, since) -> None:
         """
         Every indexed task ran and the marker was written, but the task failed afterwards (the worker died,
         ``post_execute`` or the result push failed): the retry keeps ``max_tries``, so it is no clear,
@@ -6357,7 +6357,7 @@ class TestCheckpoints:
 
         store.set.assert_called_once_with("_iterable_completed", self._completed(4, max_tries=3, since=since))
 
-    def test_failed_rerun_leaves_where_it_started(self):
+    def test_failed_rerun_leaves_where_it_started(self) -> None:
         context, store = self._context(try_number=2, marker={"completed": True, "try_number": 1})
 
         with pytest.raises(RuntimeError):
@@ -6366,7 +6366,7 @@ class TestCheckpoints:
 
         store.set.assert_called_once_with("_iterable_completed", {"completed": False, "since": 2})
 
-    def test_attempt_after_a_failed_rerun_trusts_the_checkpoints_written_since(self):
+    def test_attempt_after_a_failed_rerun_trusts_the_checkpoints_written_since(self) -> None:
         context, store = self._context(try_number=3, marker={"completed": False, "since": 2})
 
         with self._checkpoints(context) as checkpoints:
@@ -6406,7 +6406,7 @@ class TestEarlierCheckpoints:
             }
         return store
 
-    def test_reading_keeps_no_values_in_memory(self):
+    def test_reading_keeps_no_values_in_memory(self) -> None:
         store = self._store([[0, 1], [2, 3]])
         store._data["_iterable_batch_2"] = {"4": self._state("skipped").serialize()}
         earlier = EarlierCheckpoints()
@@ -6434,7 +6434,7 @@ class TestEarlierCheckpoints:
         assert asyncio.run(replay()) == [f"value {index}" for index in range(9)]
         assert store.fetched == [f"_iterable_batch_{number}" for number in range(3)]
 
-    def test_only_the_last_batches_fetched_stay_in_memory(self):
+    def test_only_the_last_batches_fetched_stay_in_memory(self) -> None:
         cached = EarlierCheckpoints.CACHED_BATCHES
         store = self._store([[number] for number in range(cached + 2)])
         earlier = EarlierCheckpoints()
@@ -6485,7 +6485,7 @@ class TestEarlierCheckpoints:
         assert cancelled.cancelled()
         assert store.fetched == ["_iterable_batch_0"]
 
-    def test_a_later_entry_without_values_wins_over_an_earlier_one_with_values(self):
+    def test_a_later_entry_without_values_wins_over_an_earlier_one_with_values(self) -> None:
         store = self._store([[0]])
         store._data["_iterable_batch_1"] = {"0": self._state("skipped", try_number=2).serialize()}
         store._data["_iterable_batch_2"] = {"1": self._state("skipped").serialize()}
@@ -6497,7 +6497,7 @@ class TestEarlierCheckpoints:
         assert asyncio.run(earlier.state_of(1)).result == "value 1"
         assert store.fetched == ["_iterable_batch_3"]
 
-    def test_a_batch_gone_since_it_was_read_leaves_its_indices_to_run_again(self):
+    def test_a_batch_gone_since_it_was_read_leaves_its_indices_to_run_again(self) -> None:
         store = self._store([[0]])
         earlier = EarlierCheckpoints()
         earlier.read(store)
@@ -6505,7 +6505,7 @@ class TestEarlierCheckpoints:
 
         assert asyncio.run(earlier.state_of(0)) is None
 
-    def test_a_fetch_left_by_a_closed_event_loop_is_not_awaited(self):
+    def test_a_fetch_left_by_a_closed_event_loop_is_not_awaited(self) -> None:
         store = self._store([[0]])
         earlier = EarlierCheckpoints()
         earlier.read(store)
@@ -6531,7 +6531,7 @@ class TestCheckpointBatches:
     @pytest.mark.parametrize(
         ("length", "round_size", "writes"), [(10, 3, 4), (9, 3, 3), (5, 1, 5), (2, 4, 1)]
     )
-    def test_outcomes_are_written_a_round_at_a_time_each_once(self, length, round_size, writes):
+    def test_outcomes_are_written_a_round_at_a_time_each_once(self, length, round_size, writes) -> None:
         """One write per round of concurrency and one for the rest, instead of one per indexed task."""
         store = MockTaskStateStoreAccessor()
         batches = self._batches(store, round_size)
@@ -6545,7 +6545,7 @@ class TestCheckpointBatches:
         assert sorted(store._data) == sorted(f"_iterable_batch_{n}" for n in range(writes))
         assert sorted(int(index) for batch in store._data.values() for index in batch) == list(range(length))
 
-    def test_a_round_is_written_once_when_several_indexed_tasks_fill_it_at_once(self):
+    def test_a_round_is_written_once_when_several_indexed_tasks_fill_it_at_once(self) -> None:
         """The indexed tasks that finish while the round is written wait for the lock and add to the next one."""
         writes = []
 
@@ -6566,7 +6566,7 @@ class TestCheckpointBatches:
         # Two rounds, two writes: the indexed task that finds the round written meanwhile writes nothing.
         assert writes == [["0", "1"], ["2", "3"]]
 
-    def test_an_outcome_recorded_again_while_its_batch_is_written_is_kept(self):
+    def test_an_outcome_recorded_again_while_its_batch_is_written_is_kept(self) -> None:
         """The second record of an index must not be dropped with the batch that held its first."""
         store = MockTaskStateStoreAccessor()
         batches = self._batches(store, 1)
@@ -6584,7 +6584,7 @@ class TestCheckpointBatches:
 
         assert [batch["0"]["try_number"] for batch in store._data.values()] == [1, 2]
 
-    def test_reporting_an_outcome_still_pending_only_takes_its_mark_off(self):
+    def test_reporting_an_outcome_still_pending_only_takes_its_mark_off(self) -> None:
         store = MockTaskStateStoreAccessor()
         batches = self._batches(store, 4)
         unreported = IndexedTaskState(status=TaskInstanceState.SUCCESS, try_number=1, unreported=True)
@@ -6595,7 +6595,7 @@ class TestCheckpointBatches:
 
         assert list(store._data.values()) == [{"0": {"status": "success", "try_number": 1}}]
 
-    def test_reporting_an_outcome_already_written_adds_a_marker_to_the_next_round(self):
+    def test_reporting_an_outcome_already_written_adds_a_marker_to_the_next_round(self) -> None:
         """A few bytes that ride with the next round: no write of their own, and no outcome replaced."""
         store = MockTaskStateStoreAccessor()
         batches = self._batches(store, 1)
@@ -6614,7 +6614,7 @@ class TestCheckpointBatches:
             status=TaskInstanceState.SUCCESS, try_number=1
         )
 
-    def test_reporting_costs_no_write_per_indexed_task(self):
+    def test_reporting_costs_no_write_per_indexed_task(self) -> None:
         """One indexed task at a time: a write per outcome as without a callback, plus one at the end."""
         writes = []
 
@@ -6645,7 +6645,7 @@ class TestCheckpointBatches:
         assert len(writes) == 11
         assert [asyncio.run(earlier.state_of(index)).unreported for index in range(10)] == [False] * 10
 
-    def test_an_outcome_reported_while_its_batch_is_written_is_not_written_again(self):
+    def test_an_outcome_reported_while_its_batch_is_written_is_not_written_again(self) -> None:
         store = MockTaskStateStoreAccessor()
         batches = self._batches(store, 1)
 
@@ -6668,7 +6668,7 @@ class TestCheckpointBatches:
             {"0": {"reported": True, "try_number": 1}},
         ]
 
-    def test_an_outcome_set_aside_and_reported_since_is_written_as_reported(self):
+    def test_an_outcome_set_aside_and_reported_since_is_written_as_reported(self) -> None:
         """Its write failed on its own; the copy written at the end must not say "not reported"."""
 
         class DownAtFirst(MockTaskStateStoreAccessor):
@@ -6694,7 +6694,7 @@ class TestCheckpointBatches:
 
         assert list(store._data.values()) == [{"0": {"status": "success", "try_number": 1}}]
 
-    def test_a_marker_is_for_the_outcome_read_before_it(self):
+    def test_a_marker_is_for_the_outcome_read_before_it(self) -> None:
         """
         A rescheduled run keeps its try number: an index it ran again has a new outcome, whose
         callback an earlier marker of the same attempt says nothing about.
@@ -6713,7 +6713,7 @@ class TestCheckpointBatches:
 
         assert asyncio.run(earlier.state_of(0)).unreported is True
 
-    def test_a_marker_of_an_older_attempt_left_above_does_not_undo_a_newer_one(self):
+    def test_a_marker_of_an_older_attempt_left_above_does_not_undo_a_newer_one(self) -> None:
         """An attempt that found the first batch gone numbers its own below the older ones."""
         store = MockTaskStateStoreAccessor()
         store._data.update(
@@ -6729,7 +6729,7 @@ class TestCheckpointBatches:
 
         assert asyncio.run(earlier.state_of(0)).unreported is False
 
-    def test_a_marker_only_reports_the_outcome_of_the_attempt_it_names(self):
+    def test_a_marker_only_reports_the_outcome_of_the_attempt_it_names(self) -> None:
         """An index run again by a later attempt has a new outcome, with a callback of its own to run."""
         store = MockTaskStateStoreAccessor()
         store._data.update(
@@ -6745,7 +6745,7 @@ class TestCheckpointBatches:
 
         assert asyncio.run(earlier.state_of(0)).unreported is True
 
-    def test_a_failed_write_keeps_its_outcomes_for_the_next_one(self):
+    def test_a_failed_write_keeps_its_outcomes_for_the_next_one(self) -> None:
         class FailingOnce(MockTaskStateStoreAccessor):
             failed = False
 
@@ -6769,7 +6769,7 @@ class TestCheckpointBatches:
         assert [list(batch) for batch in store._data.values()] == [["0"], ["1"], ["2"], ["3"]]
         batches._log.warning.assert_called_once()
 
-    def test_a_store_that_refuses_a_batch_for_its_size_is_given_smaller_ones(self):
+    def test_a_store_that_refuses_a_batch_for_its_size_is_given_smaller_ones(self) -> None:
         """
         A failed write is not followed by a bigger one: the outcomes go out in batches under the
         size the store takes, every index ends up checkpointed, and nothing piles up in memory.
@@ -6802,7 +6802,7 @@ class TestCheckpointBatches:
         # The first write, then one try at the full round after every RAISED_AFTER writes that succeeded.
         assert refused == [4, 4, 4]
 
-    def test_an_outcome_too_large_on_its_own_does_not_hold_up_the_others(self):
+    def test_an_outcome_too_large_on_its_own_does_not_hold_up_the_others(self) -> None:
         class RefusesIndexThree(MockTaskStateStoreAccessor):
             def set(self, key, value, **kwargs):
                 if "3" in value:
@@ -6836,7 +6836,7 @@ class TestCheckpointBatches:
         assert batches._log.exception.call_args.args[1] == 3
         assert batches._log.error.call_count == batches._log.exception.call_count == 1
 
-    def test_an_outcome_recorded_again_replaces_the_one_set_aside(self):
+    def test_an_outcome_recorded_again_replaces_the_one_set_aside(self) -> None:
         class DownAtFirst(MockTaskStateStoreAccessor):
             down = True
 
@@ -6861,7 +6861,7 @@ class TestCheckpointBatches:
 
         assert [batch["0"]["status"] for batch in store._data.values()] == ["success"]
 
-    def test_a_store_that_is_gone_at_the_end_is_not_asked_for_every_outcome(self):
+    def test_a_store_that_is_gone_at_the_end_is_not_asked_for_every_outcome(self) -> None:
         attempts = []
 
         class Gone(MockTaskStateStoreAccessor):
@@ -6882,7 +6882,7 @@ class TestCheckpointBatches:
         assert attempts == [8, 4, 2, 1, 1]
         assert batches._log.error.call_args.args[1] == 6
 
-    def test_a_lowered_batch_limit_is_raised_again_after_writes_that_succeed(self):
+    def test_a_lowered_batch_limit_is_raised_again_after_writes_that_succeed(self) -> None:
         limit = BatchLimit(8)
 
         limit.lower_after_failing(8, pending=8)
@@ -6896,7 +6896,7 @@ class TestCheckpointBatches:
 
         assert (lowered, doubled, limit.value) == (2, 4, 8)
 
-    def test_a_failed_write_lets_a_round_more_come_in_before_the_next_write(self):
+    def test_a_failed_write_lets_a_round_more_come_in_before_the_next_write(self) -> None:
         limit = BatchLimit(8)
 
         limit.lower_after_failing(8, pending=8)
@@ -6905,7 +6905,7 @@ class TestCheckpointBatches:
 
         assert (after_failing, limit.write_at) == (16, 8)
 
-    def test_a_failed_final_write_is_logged_and_does_not_fail_the_task(self):
+    def test_a_failed_final_write_is_logged_and_does_not_fail_the_task(self) -> None:
         class Unavailable(MockTaskStateStoreAccessor):
             def set(self, key, value, **kwargs):
                 raise ConnectionError("API server gone")
@@ -6917,7 +6917,7 @@ class TestCheckpointBatches:
 
         batches._log.exception.assert_called_once()
 
-    def test_a_write_interrupted_by_a_base_exception_keeps_its_outcomes(self):
+    def test_a_write_interrupted_by_a_base_exception_keeps_its_outcomes(self) -> None:
         """The parent's timeout or a cancellation goes on, and the round is still written at the end."""
 
         class TimedOut(MockTaskStateStoreAccessor):
@@ -6933,7 +6933,7 @@ class TestCheckpointBatches:
 
         assert list(store._data["_iterable_batch_0"]) == ["0"]
 
-    def test_reading_back_takes_the_latest_entry_and_stops_at_the_first_missing_batch(self):
+    def test_reading_back_takes_the_latest_entry_and_stops_at_the_first_missing_batch(self) -> None:
         store = MockTaskStateStoreAccessor()
         store._data.update(
             {
@@ -6960,7 +6960,7 @@ class TestCheckpointBatches:
         assert asyncio.run(earlier.state_of(5)) is None
         assert list(store._data["_iterable_batch_2"]) == ["7"]
 
-    def test_an_attempt_that_wrote_below_older_batches_is_not_replaced_by_them(self):
+    def test_an_attempt_that_wrote_below_older_batches_is_not_replaced_by_them(self) -> None:
         """
         With the first batch gone (expired), an attempt numbers its batches from 0, below the older
         ones it did not read. The next attempt reads them all, and takes each index's entry from the
@@ -6995,7 +6995,7 @@ class TestCheckpointBatches:
         # Not run by try 2 in this test: the outcome try 1 left is still the latest.
         assert asyncio.run(third.state_of(0)) == self._state(try_number=1)
 
-    def test_a_value_that_is_no_batch_ends_the_read(self):
+    def test_a_value_that_is_no_batch_ends_the_read(self) -> None:
         store = MockTaskStateStoreAccessor()
         store._data.update({"_iterable_batch_0": ["not", "a", "batch"], "_iterable_batch_1": {"0": {}}})
         earlier = EarlierCheckpoints()
@@ -7004,7 +7004,7 @@ class TestCheckpointBatches:
 
         assert earlier.count == 0
 
-    def test_the_rest_of_the_round_is_written_before_the_completion_marker(self):
+    def test_the_rest_of_the_round_is_written_before_the_completion_marker(self) -> None:
         """The marker says every outcome is durable, so it comes after the last batch."""
         written = []
 
@@ -7062,7 +7062,7 @@ class TestCheckpointBatches:
         assert store._data["_iterable_completed"]["completed"] is True
 
 
-def test_deserialization_allowed_values_are_those_of_the_iterated_operator():
+def test_deserialization_allowed_values_are_those_of_the_iterated_operator() -> None:
     """Every indexed task pushes what the iterated operator declares, so the iterated task reports the same."""
 
     class DeclaringOperator(BaseOperator):
@@ -7101,7 +7101,7 @@ class TestKeepsFailureToItsItem:
         [RuntimeError("store down"), AirflowSkipException("skip"), DeadlockImminentError("re-entry")],
         ids=["exception", "airflow-exception", "base-exception"],
     )
-    def test_what_the_step_raises_is_returned_as_the_outcome(self, exception):
+    def test_what_the_step_raises_is_returned_as_the_outcome(self, exception) -> None:
         task = object()
 
         assert asyncio.run(self.Steps(task).step(exception)) == IndexedTaskOutcome(task, exception=exception)
@@ -7111,16 +7111,16 @@ class TestKeepsFailureToItsItem:
         [asyncio.CancelledError(), AirflowTaskTimeout("parent timeout")],
         ids=["cancelled", "parent-timeout"],
     )
-    def test_a_cancellation_or_the_parents_timeout_goes_on(self, exception):
+    def test_a_cancellation_or_the_parents_timeout_goes_on(self, exception) -> None:
         with pytest.raises(type(exception)):
             asyncio.run(self.Steps(object()).step(exception))
 
-    def test_the_outcome_of_a_step_that_succeeds_is_kept(self):
+    def test_the_outcome_of_a_step_that_succeeds_is_kept(self) -> None:
         task = object()
 
         assert asyncio.run(self.Steps(task).step(result="pushed")) == IndexedTaskOutcome(task, "pushed")
 
-    def test_the_step_keeps_its_name_and_docstring(self):
+    def test_the_step_keeps_its_name_and_docstring(self) -> None:
         assert self.Steps.step.__name__ == "step"
         assert self.Steps.step.__doc__ == "Raise ``exception`` when given, else return the outcome."
 
@@ -7155,13 +7155,13 @@ class TestIterateOverALoopTask:
         assert isinstance(iterated, IterableOperator)
         return iterated, iterated.expand_input.value["value"]
 
-    def test_inside_the_loop_it_reads_the_pass_it_runs_in(self):
+    def test_inside_the_loop_it_reads_the_pass_it_runs_in(self) -> None:
         """The producer's value of the same pass, so each index is one of that pass's items."""
         iterated, xcom_arg = self._input_of(iterate_inside_the_loop=True)
 
         assert xcom_arg._resolve_map_indexes(SimpleNamespace(task=iterated)) == -1
 
-    def test_it_expands_over_the_upstream_of_its_input_without_being_mapped_over_it(self):
+    def test_it_expands_over_the_upstream_of_its_input_without_being_mapped_over_it(self) -> None:
         """
         The loop check sees the upstream it iterates over; the scheduler does not count its items,
         so it is no mapped dependency of the iterated task and gets no mapped dependant.

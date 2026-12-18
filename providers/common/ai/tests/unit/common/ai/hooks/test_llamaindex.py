@@ -34,7 +34,7 @@ def _conn(password: str = "", host: str = "", extra: dict | None = None) -> Magi
 
 
 class TestLlamaIndexHookInit:
-    def test_default_params(self):
+    def test_default_params(self) -> None:
         hook = LlamaIndexHook()
         assert hook.llm_conn_id == "llamaindex_default"
         assert hook.embed_conn_id == "llamaindex_default"
@@ -42,11 +42,11 @@ class TestLlamaIndexHookInit:
         assert hook.embedding_kwargs == {}
         assert hook.llm_model is None
 
-    def test_embed_conn_falls_back_to_llm_conn(self):
+    def test_embed_conn_falls_back_to_llm_conn(self) -> None:
         hook = LlamaIndexHook(llm_conn_id="my_conn")
         assert hook.embed_conn_id == "my_conn"
 
-    def test_explicit_separate_conns_and_models(self):
+    def test_explicit_separate_conns_and_models(self) -> None:
         hook = LlamaIndexHook(
             llm_conn_id="chat_conn",
             embed_conn_id="embed_conn",
@@ -69,7 +69,7 @@ class TestLlamaIndexHookInit:
             ),
         ],
     )
-    def test_positional_model_emits_deprecation_warning(self, positional, expected):
+    def test_positional_model_emits_deprecation_warning(self, positional, expected) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning) as record:
             hook = LlamaIndexHook("c1", "c2", *positional)
         assert len(record) == len(positional)
@@ -79,12 +79,12 @@ class TestLlamaIndexHookInit:
         assert hook.embed_model == expected["embed_model"]
         assert hook.llm_model == expected["llm_model"]
 
-    def test_positional_warning_stacklevel_points_to_caller(self):
+    def test_positional_warning_stacklevel_points_to_caller(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning) as record:
             LlamaIndexHook("c1", "c2", "embed-pos")
         assert record[0].filename == __file__
 
-    def test_one_warning_per_positional_argument(self):
+    def test_one_warning_per_positional_argument(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning) as record:
             LlamaIndexHook("c1", "c2", "embed-pos", "llm-pos")
         messages = [str(w.message) for w in record]
@@ -92,45 +92,45 @@ class TestLlamaIndexHookInit:
         assert "`embed_model`" in messages[0]
         assert "`llm_model`" in messages[1]
 
-    def test_keyword_model_arguments_do_not_warn(self):
+    def test_keyword_model_arguments_do_not_warn(self) -> None:
         with warnings.catch_warnings():
             warnings.simplefilter("error", AirflowProviderDeprecationWarning)
             hook = LlamaIndexHook("c1", "c2", embed_model="embed-pos", llm_model="llm-pos")
         assert hook.embed_model == "embed-pos"
         assert hook.llm_model == "llm-pos"
 
-    def test_connection_positional_arguments_do_not_warn(self):
+    def test_connection_positional_arguments_do_not_warn(self) -> None:
         with warnings.catch_warnings():
             warnings.simplefilter("error", AirflowProviderDeprecationWarning)
             hook = LlamaIndexHook("c1", "c2")
         assert hook.embed_model is None
         assert hook.llm_model is None
 
-    def test_too_many_positional_arguments_raise_type_error(self):
+    def test_too_many_positional_arguments_raise_type_error(self) -> None:
         with warnings.catch_warnings():
             warnings.simplefilter("error", AirflowProviderDeprecationWarning)
             with pytest.raises(TypeError, match="positional argument"):
                 LlamaIndexHook("c1", "c2", "embed-pos", "llm-pos", "extra")
 
-    def test_positional_and_keyword_same_parameter_raise_type_error(self):
+    def test_positional_and_keyword_same_parameter_raise_type_error(self) -> None:
         with pytest.raises(TypeError, match="multiple values for argument 'embed_model'"):
             LlamaIndexHook("c1", "c2", "embed-pos", embed_model="other")
 
-    def test_second_positional_and_keyword_same_parameter_raise_type_error(self):
+    def test_second_positional_and_keyword_same_parameter_raise_type_error(self) -> None:
         with (
             pytest.warns(AirflowProviderDeprecationWarning),
             pytest.raises(TypeError, match="multiple values for argument 'llm_model'"),
         ):
             LlamaIndexHook("c1", "c2", "E", "L", llm_model="X")
 
-    def test_positional_and_keyword_different_parameters_combine(self):
+    def test_positional_and_keyword_different_parameters_combine(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning) as record:
             hook = LlamaIndexHook("c1", "c2", "embed-pos", llm_model="llm-pos")
         assert len(record) == 1
         assert hook.embed_model == "embed-pos"
         assert hook.llm_model == "llm-pos"
 
-    def test_conn_type_is_llamaindex(self):
+    def test_conn_type_is_llamaindex(self) -> None:
         assert LlamaIndexHook.conn_type == "llamaindex"
         assert LlamaIndexHook.default_conn_name == "llamaindex_default"
         assert LlamaIndexHook.conn_name_attr == "llm_conn_id"
@@ -138,7 +138,7 @@ class TestLlamaIndexHookInit:
 
 
 class TestGetUiFieldBehaviour:
-    def test_shape(self):
+    def test_shape(self) -> None:
         behaviour = LlamaIndexHook.get_ui_field_behaviour()
         assert behaviour["hidden_fields"] == ["schema", "port", "login"]
         assert behaviour["relabeling"] == {"password": "API Key"}
@@ -148,7 +148,7 @@ class TestGetUiFieldBehaviour:
 
 
 class TestResolveModel:
-    def test_constructor_wins_over_extra(self):
+    def test_constructor_wins_over_extra(self) -> None:
         result = LlamaIndexHook._resolve_model(
             {"embed_model": "old"},
             constructor_value="new",
@@ -157,7 +157,7 @@ class TestResolveModel:
         )
         assert result == "new"
 
-    def test_falls_back_to_extra(self):
+    def test_falls_back_to_extra(self) -> None:
         result = LlamaIndexHook._resolve_model(
             {"embed_model": "from-extra"},
             constructor_value=None,
@@ -166,7 +166,7 @@ class TestResolveModel:
         )
         assert result == "from-extra"
 
-    def test_raises_when_neither_set(self):
+    def test_raises_when_neither_set(self) -> None:
         with pytest.raises(ValueError, match="No embedding model identifier set"):
             LlamaIndexHook._resolve_model(
                 {},
@@ -179,7 +179,7 @@ class TestResolveModel:
 class TestGetEmbeddingModel:
     @patch("llama_index.embeddings.openai.OpenAIEmbedding")
     @patch.object(LlamaIndexHook, "get_connection")
-    def test_dispatches_with_api_key(self, mock_get_conn, mock_cls):
+    def test_dispatches_with_api_key(self, mock_get_conn, mock_cls) -> None:
         mock_get_conn.return_value = _conn(password="sk-test")
         hook = LlamaIndexHook(embed_model="text-embedding-3-small")
 
@@ -191,7 +191,7 @@ class TestGetEmbeddingModel:
 
     @patch("llama_index.embeddings.openai.OpenAIEmbedding")
     @patch.object(LlamaIndexHook, "get_connection")
-    def test_dispatches_with_api_base(self, mock_get_conn, mock_cls):
+    def test_dispatches_with_api_base(self, mock_get_conn, mock_cls) -> None:
         mock_get_conn.return_value = _conn(password="sk-test", host="http://localhost:11434/v1")
         hook = LlamaIndexHook(embed_model="text-embedding-3-small")
 
@@ -205,7 +205,7 @@ class TestGetEmbeddingModel:
 
     @patch("llama_index.embeddings.openai.OpenAIEmbedding")
     @patch.object(LlamaIndexHook, "get_connection")
-    def test_dispatches_with_embedding_kwargs(self, mock_get_conn, mock_cls, caplog):
+    def test_dispatches_with_embedding_kwargs(self, mock_get_conn, mock_cls, caplog) -> None:
         mock_get_conn.return_value = _conn(password="sk-test")
         mock_cls.model_fields = {"api_key": None, "dimensions": None, "timeout": None}
         hook = LlamaIndexHook(
@@ -252,7 +252,7 @@ class TestGetEmbeddingModel:
         assert (warning in caplog.messages) is expect_warning
 
     @patch.object(LlamaIndexHook, "get_connection")
-    def test_embedding_kwargs_overrides_model_name(self, mock_get_conn):
+    def test_embedding_kwargs_overrides_model_name(self, mock_get_conn) -> None:
         mock_get_conn.return_value = _conn(password="sk-test")
         hook = LlamaIndexHook(
             embed_model="text-embedding-3-small",
@@ -264,7 +264,7 @@ class TestGetEmbeddingModel:
         assert embedding_model.model_name == "custom-value"
 
     @patch.object(LlamaIndexHook, "get_connection")
-    def test_model_in_embedding_kwargs_raises(self, mock_get_conn):
+    def test_model_in_embedding_kwargs_raises(self, mock_get_conn) -> None:
         mock_get_conn.return_value = _conn(password="sk-test")
         hook = LlamaIndexHook(
             embed_model="text-embedding-3-small",
@@ -276,7 +276,7 @@ class TestGetEmbeddingModel:
 
     @patch("llama_index.embeddings.openai.OpenAIEmbedding")
     @patch.object(LlamaIndexHook, "get_connection")
-    def test_resolves_model_from_extra(self, mock_get_conn, mock_cls):
+    def test_resolves_model_from_extra(self, mock_get_conn, mock_cls) -> None:
         mock_get_conn.return_value = _conn(
             password="sk-test", extra={"embed_model": "text-embedding-3-large"}
         )
@@ -287,7 +287,7 @@ class TestGetEmbeddingModel:
         mock_cls.assert_called_once_with(model="text-embedding-3-large", api_key="sk-test")
 
     @patch.object(LlamaIndexHook, "get_connection")
-    def test_raises_when_no_model_anywhere(self, mock_get_conn):
+    def test_raises_when_no_model_anywhere(self, mock_get_conn) -> None:
         mock_get_conn.return_value = _conn(password="sk-test")
         hook = LlamaIndexHook()
 
@@ -298,7 +298,7 @@ class TestGetEmbeddingModel:
 class TestGetLlm:
     @patch("llama_index.llms.openai.OpenAI")
     @patch.object(LlamaIndexHook, "get_connection")
-    def test_dispatches_with_api_key(self, mock_get_conn, mock_cls):
+    def test_dispatches_with_api_key(self, mock_get_conn, mock_cls) -> None:
         mock_get_conn.return_value = _conn(password="sk-test")
         hook = LlamaIndexHook(llm_model="gpt-4o")
 
@@ -308,7 +308,7 @@ class TestGetLlm:
         assert result is mock_cls.return_value
 
     @patch.object(LlamaIndexHook, "get_connection")
-    def test_raises_when_no_llm_model(self, mock_get_conn):
+    def test_raises_when_no_llm_model(self, mock_get_conn) -> None:
         mock_get_conn.return_value = _conn(password="sk-test")
         hook = LlamaIndexHook()
 
@@ -319,7 +319,7 @@ class TestGetLlm:
 class TestConnectionTest:
     @patch("llama_index.llms.openai.OpenAI")
     @patch.object(LlamaIndexHook, "get_connection")
-    def test_successful_connection(self, mock_get_conn, mock_cls):
+    def test_successful_connection(self, mock_get_conn, mock_cls) -> None:
         mock_get_conn.return_value = _conn(password="sk-test", extra={"llm_model": "gpt-4o"})
 
         hook = LlamaIndexHook()
@@ -330,7 +330,7 @@ class TestConnectionTest:
 
     @patch("llama_index.llms.openai.OpenAI")
     @patch.object(LlamaIndexHook, "get_connection")
-    def test_failed_connection(self, mock_get_conn, mock_cls):
+    def test_failed_connection(self, mock_get_conn, mock_cls) -> None:
         mock_get_conn.return_value = _conn(password="sk-test", extra={"llm_model": "gpt-4o"})
         mock_cls.side_effect = ValueError("Invalid API key")
 
@@ -341,7 +341,7 @@ class TestConnectionTest:
         assert "Invalid API key" in message
 
     @patch.object(LlamaIndexHook, "get_connection")
-    def test_non_openai_model_name_fails(self, mock_get_conn):
+    def test_non_openai_model_name_fails(self, mock_get_conn) -> None:
         """The real ``OpenAI`` class only rejects a model name once ``.metadata`` is read."""
         mock_get_conn.return_value = _conn(password="sk-test", extra={"llm_model": "llama3.2"})
 
@@ -351,7 +351,7 @@ class TestConnectionTest:
         assert "Unknown model 'llama3.2'" in message
 
     @patch.object(LlamaIndexHook, "get_connection")
-    def test_failed_connection_no_model(self, mock_get_conn):
+    def test_failed_connection_no_model(self, mock_get_conn) -> None:
         mock_get_conn.return_value = _conn()
 
         hook = LlamaIndexHook()

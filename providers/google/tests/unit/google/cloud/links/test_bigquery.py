@@ -39,12 +39,12 @@ TEST_LOCATION = "US"
 
 
 class TestBigQueryDatasetLink:
-    def test_class_attributes(self):
+    def test_class_attributes(self) -> None:
         assert BigQueryDatasetLink.key == "bigquery_dataset"
         assert BigQueryDatasetLink.name == "BigQuery Dataset"
         assert BigQueryDatasetLink.format_str == BIGQUERY_DATASET_LINK
 
-    def test_persist(self):
+    def test_persist(self) -> None:
         mock_context = mock.MagicMock()
         mock_context["ti"] = mock.MagicMock()
         mock_context["task"] = mock.MagicMock(spec=[])
@@ -60,7 +60,7 @@ class TestBigQueryDatasetLink:
             value={"project_id": TEST_PROJECT_ID, "dataset_id": TEST_DATASET_ID},
         )
 
-    def test_format_link(self):
+    def test_format_link(self) -> None:
         link = BigQueryDatasetLink()
         result = link._format_link(project_id=TEST_PROJECT_ID, dataset_id=TEST_DATASET_ID)
         expected = BASE_LINK + BIGQUERY_DATASET_LINK.format(
@@ -70,12 +70,12 @@ class TestBigQueryDatasetLink:
 
 
 class TestBigQueryTableLink:
-    def test_class_attributes(self):
+    def test_class_attributes(self) -> None:
         assert BigQueryTableLink.key == "bigquery_table"
         assert BigQueryTableLink.name == "BigQuery Table"
         assert BigQueryTableLink.format_str == BIGQUERY_TABLE_LINK
 
-    def test_persist(self):
+    def test_persist(self) -> None:
         mock_context = mock.MagicMock()
         mock_context["ti"] = mock.MagicMock()
         mock_context["task"] = mock.MagicMock(spec=[])
@@ -96,7 +96,7 @@ class TestBigQueryTableLink:
             },
         )
 
-    def test_format_link(self):
+    def test_format_link(self) -> None:
         link = BigQueryTableLink()
         result = link._format_link(
             project_id=TEST_PROJECT_ID, dataset_id=TEST_DATASET_ID, table_id=TEST_TABLE_ID
@@ -108,12 +108,12 @@ class TestBigQueryTableLink:
 
 
 class TestBigQueryJobDetailLink:
-    def test_class_attributes(self):
+    def test_class_attributes(self) -> None:
         assert BigQueryJobDetailLink.key == "bigquery_job_detail"
         assert BigQueryJobDetailLink.name == "BigQuery Job Detail"
         assert BigQueryJobDetailLink.format_str == BIGQUERY_JOB_DETAIL_LINK
 
-    def test_persist(self):
+    def test_persist(self) -> None:
         mock_context = mock.MagicMock()
         mock_context["ti"] = mock.MagicMock()
         mock_context["task"] = mock.MagicMock(spec=[])
@@ -134,7 +134,7 @@ class TestBigQueryJobDetailLink:
             },
         )
 
-    def test_format_link(self):
+    def test_format_link(self) -> None:
         link = BigQueryJobDetailLink()
         result = link._format_link(project_id=TEST_PROJECT_ID, job_id=TEST_JOB_ID, location=TEST_LOCATION)
         expected = BASE_LINK + BIGQUERY_JOB_DETAIL_LINK.format(

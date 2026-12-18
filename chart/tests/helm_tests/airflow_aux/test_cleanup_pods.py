@@ -24,7 +24,7 @@ from chart_utils.helm_template_generator import render_chart
 class TestCleanupDeployment:
     """Tests cleanup pods deployments."""
 
-    def test_should_not_create_cronjob_when_no_executor(self):
+    def test_should_not_create_cronjob_when_no_executor(self) -> None:
         doc = render_chart(
             values={
                 "cleanup": {"enabled": True},
@@ -37,7 +37,7 @@ class TestCleanupDeployment:
         )
 
     @pytest.mark.parametrize("executor", ["KubernetesExecutor", "CeleryExecutor,KubernetesExecutor"])
-    def test_should_have_a_schedule_with_defaults_and_executor_set(self, executor):
+    def test_should_have_a_schedule_with_defaults_and_executor_set(self, executor) -> None:
         doc = render_chart(
             values={
                 "executor": executor,
@@ -87,7 +87,7 @@ class TestCleanupDeployment:
 class TestCleanupPods:
     """Tests cleanup of pods."""
 
-    def test_should_not_create_cronjob_when_not_kubernetes(self):
+    def test_should_not_create_cronjob_when_not_kubernetes(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -99,7 +99,7 @@ class TestCleanupPods:
         assert not docs, "Expected no CronJob to be created when executor is not KubernetesExecutor."
 
     @pytest.mark.parametrize("executor", ["KubernetesExecutor", "CeleryExecutor,KubernetesExecutor"])
-    def test_should_create_cronjob_for_enabled_cleanup_and_proper_executor(self, executor):
+    def test_should_create_cronjob_for_enabled_cleanup_and_proper_executor(self, executor) -> None:
         docs = render_chart(
             values={
                 "executor": executor,
@@ -127,7 +127,7 @@ class TestCleanupPods:
         assert "successfulJobsHistoryLimit" not in docs[0]["spec"]
         assert "failedJobsHistoryLimit" not in docs[0]["spec"]
 
-    def test_should_change_image_when_set_airflow_image(self):
+    def test_should_change_image_when_set_airflow_image(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -142,7 +142,7 @@ class TestCleanupPods:
             == "airflow:test"
         )
 
-    def test_should_create_valid_affinity_tolerations_and_node_selector(self):
+    def test_should_create_valid_affinity_tolerations_and_node_selector(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -197,7 +197,7 @@ class TestCleanupPods:
             == "dynamic-pods"
         )
 
-    def test_scheduler_name(self):
+    def test_scheduler_name(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -215,7 +215,7 @@ class TestCleanupPods:
             == "airflow-scheduler"
         )
 
-    def test_default_command_and_args(self):
+    def test_default_command_and_args(self) -> None:
         docs = render_chart(
             values={"executor": "KubernetesExecutor", "cleanup": {"enabled": True}},
             show_only=["templates/cleanup/cleanup-cronjob.yaml"],
@@ -259,7 +259,7 @@ class TestCleanupPods:
             ),
         ],
     )
-    def test_should_render_container_lifecycle_hooks(self, values):
+    def test_should_render_container_lifecycle_hooks(self, values) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -272,7 +272,7 @@ class TestCleanupPods:
             "preStop": {"exec": {"command": ["echo", "cleanup"]}}
         }
 
-    def test_should_add_extraEnvs(self):
+    def test_should_add_extraEnvs(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -290,7 +290,7 @@ class TestCleanupPods:
 
     @pytest.mark.parametrize("command", [None, ["custom", "command"]])
     @pytest.mark.parametrize("args", [None, ["custom", "args"]])
-    def test_command_and_args_overrides(self, command, args):
+    def test_command_and_args_overrides(self, command, args) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -304,7 +304,7 @@ class TestCleanupPods:
         )
         assert args == jmespath.search("spec.jobTemplate.spec.template.spec.containers[0].args", docs[0])
 
-    def test_command_and_args_overrides_are_templated(self):
+    def test_command_and_args_overrides_are_templated(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -322,7 +322,7 @@ class TestCleanupPods:
         ]
         assert jmespath.search("spec.jobTemplate.spec.template.spec.containers[0].args", docs[0]) == ["Helm"]
 
-    def test_should_set_labels_to_jobs_from_cronjob(self):
+    def test_should_set_labels_to_jobs_from_cronjob(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -339,7 +339,7 @@ class TestCleanupPods:
             "project": "airflow",
         }
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -357,7 +357,7 @@ class TestCleanupPods:
             == "test_label_value"
         )
 
-    def test_should_add_component_specific_annotations(self):
+    def test_should_add_component_specific_annotations(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -385,7 +385,7 @@ class TestCleanupPods:
             == "test_pod_annotation_value"
         )
 
-    def test_cleanup_resources_are_configurable(self):
+    def test_cleanup_resources_are_configurable(self) -> None:
         resources = {
             "requests": {
                 "cpu": "128m",
@@ -411,7 +411,7 @@ class TestCleanupPods:
             "spec.jobTemplate.spec.template.spec.containers[0].resources", docs[0]
         )
 
-    def test_should_set_job_history_limits(self):
+    def test_should_set_job_history_limits(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -426,7 +426,7 @@ class TestCleanupPods:
         assert jmespath.search("spec.failedJobsHistoryLimit", docs[0]) == 2
         assert jmespath.search("spec.successfulJobsHistoryLimit", docs[0]) == 4
 
-    def test_should_set_zero_job_history_limits(self):
+    def test_should_set_zero_job_history_limits(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -441,7 +441,7 @@ class TestCleanupPods:
         assert jmespath.search("spec.failedJobsHistoryLimit", docs[0]) == 0
         assert jmespath.search("spec.successfulJobsHistoryLimit", docs[0]) == 0
 
-    def test_no_airflow_local_settings(self):
+    def test_no_airflow_local_settings(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -455,7 +455,7 @@ class TestCleanupPods:
         )
         assert "airflow_local_settings.py" not in str(volume_mounts)
 
-    def test_airflow_local_settings(self):
+    def test_airflow_local_settings(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -471,7 +471,7 @@ class TestCleanupPods:
             "readOnly": True,
         } in jmespath.search("spec.jobTemplate.spec.template.spec.containers[0].volumeMounts", docs[0])
 
-    def test_global_volumes_and_volume_mounts(self):
+    def test_global_volumes_and_volume_mounts(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -494,7 +494,7 @@ class TestCleanupPods:
 class TestCleanupServiceAccount:
     """Tests cleanup of service accounts."""
 
-    def test_should_not_add_service_account_when_not_kubernetes(self):
+    def test_should_not_add_service_account_when_not_kubernetes(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -508,7 +508,7 @@ class TestCleanupServiceAccount:
         assert not docs, "Expected no ServiceAccount to be created when executor is not KubernetesExecutor."
 
     @pytest.mark.parametrize("executor", ["KubernetesExecutor", "CeleryExecutor,KubernetesExecutor"])
-    def test_should_add_component_specific_labels(self, executor):
+    def test_should_add_component_specific_labels(self, executor) -> None:
         docs = render_chart(
             values={
                 "executor": executor,
@@ -523,7 +523,7 @@ class TestCleanupServiceAccount:
         assert "test_label" in jmespath.search("metadata.labels", docs[0])
         assert jmespath.search("metadata.labels", docs[0])["test_label"] == "test_label_value"
 
-    def test_default_automount_service_account_token(self):
+    def test_default_automount_service_account_token(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -535,7 +535,7 @@ class TestCleanupServiceAccount:
         )
         assert jmespath.search("automountServiceAccountToken", docs[0]) is True
 
-    def test_overridden_automount_service_account_token(self):
+    def test_overridden_automount_service_account_token(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",

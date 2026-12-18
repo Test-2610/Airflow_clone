@@ -97,7 +97,7 @@ class TestJobsApiRoutes:
         session.commit()
 
     @pytest.mark.parametrize("uuid_worker", [None, False, True])
-    def test_fetch_uuid_job_requires_worker_capability(self, session, uuid_worker, mocker):
+    def test_fetch_uuid_job_requires_worker_capability(self, session, uuid_worker, mocker) -> None:
         warning = mocker.patch.object(jobs.log, "warning", autospec=True)
         task_id = uuid4()
         worker = EdgeWorkerModel(
@@ -141,7 +141,7 @@ class TestJobsApiRoutes:
 
     @pytest.mark.parametrize("terminal_state", [TaskInstanceState.SUCCESS, TaskInstanceState.FAILED])
     @patch(f"{Stats.__module__}.Stats.incr", autospec=True)
-    def test_state(self, mock_stats_incr, session: Session, terminal_state):
+    def test_state(self, mock_stats_incr, session: Session, terminal_state) -> None:
         with create_session() as session:
             job = EdgeJobModel(
                 dag_id=DAG_ID,
@@ -198,7 +198,7 @@ class TestJobsApiRoutes:
     @pytest.mark.parametrize(
         "target", ["", "00000000-0000-0000-0000-000000000001", "00000000-0000-0000-0000-000000000002"]
     )
-    def test_state_updates_only_matching_attempt(self, session, target, mocker):
+    def test_state_updates_only_matching_attempt(self, session, target, mocker) -> None:
         warning = mocker.patch.object(jobs.log, "warning", autospec=True)
         identities = ["", "00000000-0000-0000-0000-000000000001", "00000000-0000-0000-0000-000000000002"]
         for identity in identities:
@@ -316,7 +316,7 @@ class TestJobsApiRoutes:
             )
 
     @patch(f"{Stats.__module__}.Stats.incr")
-    def test_fetch_returns_highest_priority_job_first(self, mock_stats_incr, session: Session):
+    def test_fetch_returns_highest_priority_job_first(self, mock_stats_incr, session: Session) -> None:
         with create_session() as session:
             session.add(
                 EdgeWorkerModel(
@@ -498,7 +498,7 @@ class TestJobsApiRoutes:
             assert [job.task_id for job in fetched if job] == ["high", "low"]
 
     @patch(f"{Stats.__module__}.Stats.incr")
-    def test_fetch_filters_by_worker_team_name(self, mock_stats_incr, session: Session):
+    def test_fetch_filters_by_worker_team_name(self, mock_stats_incr, session: Session) -> None:
         with create_session() as session:
             session.add(
                 EdgeWorkerModel(
@@ -547,7 +547,7 @@ class TestJobsApiRoutes:
                 },
             )
 
-    def test_fetch_unknown_worker_raises_404(self, session: Session):
+    def test_fetch_unknown_worker_raises_404(self, session: Session) -> None:
         body = WorkerQueuesBody(free_concurrency=1, queues=[QUEUE], team_name="team_a")
 
         with pytest.raises(HTTPException) as exc_info:
@@ -557,7 +557,7 @@ class TestJobsApiRoutes:
         assert exc_info.value.detail == "Worker not found"
 
     @patch(f"{Stats.__module__}.Stats.incr")
-    def test_fetch_without_team_name_returns_any_team(self, mock_stats_incr, session: Session):
+    def test_fetch_without_team_name_returns_any_team(self, mock_stats_incr, session: Session) -> None:
         """When a worker has no team_name, no team filter is applied so any queued job can be returned."""
         with create_session() as session:
             session.add(
@@ -653,7 +653,7 @@ class TestParseCommand:
             log_path="test.log",
         )
 
-    def test_parse_command_execute_task(self):
+    def test_parse_command_execute_task(self) -> None:
         workload = self._make_execute_task()
         command_json = workload.model_dump_json()
 
@@ -670,7 +670,7 @@ class TestParseCommand:
         assert result.ti.dag_id == "test_dag"
         assert result.ti.task_id == "test_task"
 
-    def test_parse_command_execute_callback(self):
+    def test_parse_command_execute_callback(self) -> None:
         workload = self._make_execute_callback()
         command_json = workload.model_dump_json()
 
@@ -689,7 +689,7 @@ class TestParseCommand:
         assert result.callback.id == "12345678-1234-5678-1234-567812345678"
         assert result.callback.fetch_method == CallbackFetchMethod.IMPORT_PATH
 
-    def test_parse_command_non_callback_dag_id_returns_execute_task(self):
+    def test_parse_command_non_callback_dag_id_returns_execute_task(self) -> None:
         """Even if run_id starts with ExecuteCallback, dag_id must also match."""
         workload = self._make_execute_task()
         command_json = workload.model_dump_json()

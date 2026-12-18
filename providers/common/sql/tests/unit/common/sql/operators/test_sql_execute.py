@@ -384,7 +384,7 @@ def _make_openlineage_operator(hook) -> _SQLExecuteQueryOperatorForTest:
 
 
 @mock.patch.object(SQLExecuteQueryOperator, "log", autospec=True)
-def test_openlineage_hook_without_database_info_method_returns_empty_lineage(mock_log):
+def test_openlineage_hook_without_database_info_method_returns_empty_lineage(mock_log) -> None:
     from airflow.providers.openlineage.extractors import OperatorLineage
 
     op = _make_openlineage_operator(mock.MagicMock(spec=["get_connection", "conn_name_attr", "conn_id"]))
@@ -394,7 +394,7 @@ def test_openlineage_hook_without_database_info_method_returns_empty_lineage(moc
 
 
 @mock.patch.object(SQLExecuteQueryOperator, "log", autospec=True)
-def test_openlineage_error_from_database_info_is_logged_and_does_not_lose_other_lineage(mock_log):
+def test_openlineage_error_from_database_info_is_logged_and_does_not_lose_other_lineage(mock_log) -> None:
     from airflow.providers.openlineage.extractors import OperatorLineage
 
     hook = mock.MagicMock(spec=DbApiHook)
@@ -414,7 +414,7 @@ def test_openlineage_error_from_database_info_is_logged_and_does_not_lose_other_
 
 
 @mock.patch.object(SQLExecuteQueryOperator, "log", autospec=True)
-def test_openlineage_error_from_dialect_is_logged_with_conn_id(mock_log):
+def test_openlineage_error_from_dialect_is_logged_with_conn_id(mock_log) -> None:
     hook = mock.MagicMock(spec=DbApiHook)
     hook.get_openlineage_database_info.return_value = mock.sentinel.database_info
     hook.get_openlineage_database_dialect.side_effect = AttributeError("broken import")
@@ -427,7 +427,7 @@ def test_openlineage_error_from_dialect_is_logged_with_conn_id(mock_log):
 
 
 @mock.patch.object(SQLExecuteQueryOperator, "log", autospec=True)
-def test_openlineage_error_from_database_specific_lineage_is_logged_and_falls_back(mock_log):
+def test_openlineage_error_from_database_specific_lineage_is_logged_and_falls_back(mock_log) -> None:
     from airflow.providers.openlineage.extractors import OperatorLineage
 
     hook = mock.MagicMock(spec=DbApiHook)
@@ -442,7 +442,7 @@ def test_openlineage_error_from_database_specific_lineage_is_logged_and_falls_ba
 
 
 @mock.patch("airflow.providers.openlineage.sqlparser.SQLParser", autospec=True)
-def test_openlineage_sqlalchemy_engine_failure_does_not_lose_lineage(mock_sql_parser):
+def test_openlineage_sqlalchemy_engine_failure_does_not_lose_lineage(mock_sql_parser) -> None:
     from airflow.providers.openlineage.extractors import OperatorLineage
 
     hook = mock.MagicMock(spec=DbApiHook)

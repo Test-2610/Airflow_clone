@@ -39,7 +39,7 @@ class TestGoogleCloudSecretManagerHook:
             self.hook = GoogleCloudSecretManagerHook()
 
     @patch(f"{SECRETS_HOOK_PACKAGE}GoogleCloudSecretManagerHook.client", new_callable=PropertyMock)
-    def test__get_parent(self, mock_client):
+    def test__get_parent(self, mock_client) -> None:
         expected_value = mock_client.return_value.common_project_path.return_value
         parent = self.hook._get_parent(GCP_PROJECT_ID_HOOK_UNIT_TEST)
         assert expected_value == parent
@@ -55,7 +55,7 @@ class TestGoogleCloudSecretManagerHook:
         )
 
     @patch(f"{SECRETS_HOOK_PACKAGE}GoogleCloudSecretManagerHook.client", new_callable=PropertyMock)
-    def test__get_secret_path(self, mock_client):
+    def test__get_secret_path(self, mock_client) -> None:
         expected_value = mock_client.return_value.secret_path.return_value
         secret_path = self.hook._get_secret_path(GCP_PROJECT_ID_HOOK_UNIT_TEST, SECRET_ID)
         assert expected_value == secret_path
@@ -69,7 +69,7 @@ class TestGoogleCloudSecretManagerHook:
         assert expected_value == parent
 
     @patch(f"{SECRETS_HOOK_PACKAGE}GoogleCloudSecretManagerHook.client", new_callable=PropertyMock)
-    def test__get_secret_version_path(self, mock_client):
+    def test__get_secret_version_path(self, mock_client) -> None:
         expected_value = mock_client.return_value.secret_version_path.return_value
         parent = self.hook._get_secret_version_path(GCP_PROJECT_ID_HOOK_UNIT_TEST, SECRET_ID, SECRET_VERSION)
         assert expected_value == parent
@@ -87,7 +87,7 @@ class TestGoogleCloudSecretManagerHook:
     @patch(f"{SECRETS_HOOK_PACKAGE}GoogleCloudSecretManagerHook.get_client_options")
     @patch(f"{SECRETS_HOOK_PACKAGE}GoogleCloudSecretManagerHook.get_credentials")
     @patch(f"{SECRETS_HOOK_PACKAGE}SecretManagerServiceClient")
-    def test_client(self, mock_client, mock_get_credentials, mock_get_client_options):
+    def test_client(self, mock_client, mock_get_credentials, mock_get_client_options) -> None:
         mock_client_result = mock_client.return_value
         mock_credentials = self.hook.get_credentials.return_value
 
@@ -104,7 +104,7 @@ class TestGoogleCloudSecretManagerHook:
         mock_get_credentials.assert_called_once()
 
     @patch(f"{SECRETS_HOOK_PACKAGE}GoogleCloudSecretManagerHook.client", new_callable=PropertyMock)
-    def test_get_conn(self, mock_client):
+    def test_get_conn(self, mock_client) -> None:
         mock_client_result = mock_client.return_value
 
         client_1 = self.hook.get_conn()
@@ -121,7 +121,7 @@ class TestGoogleCloudSecretManagerHook:
     )
     @patch(f"{SECRETS_HOOK_PACKAGE}GoogleCloudSecretManagerHook._get_parent")
     @patch(f"{SECRETS_HOOK_PACKAGE}GoogleCloudSecretManagerHook.client", new_callable=PropertyMock)
-    def test_create_secret(self, mock_client, mock_get_parent, input_secret, expected_secret):
+    def test_create_secret(self, mock_client, mock_get_parent, input_secret, expected_secret) -> None:
         expected_parent = mock_get_parent.return_value  # f"projects/{GCP_PROJECT_ID_HOOK_UNIT_TEST}"
         expected_response = mock_client.return_value.create_secret.return_value
         mock_retry, mock_timeout, mock_metadata = MagicMock(), MagicMock(), MagicMock()
@@ -151,7 +151,7 @@ class TestGoogleCloudSecretManagerHook:
 
     @patch(f"{SECRETS_HOOK_PACKAGE}GoogleCloudSecretManagerHook._get_secret_path")
     @patch(f"{SECRETS_HOOK_PACKAGE}GoogleCloudSecretManagerHook.client", new_callable=PropertyMock)
-    def test_add_secret_version(self, mock_client, mock_get_secret_path):
+    def test_add_secret_version(self, mock_client, mock_get_secret_path) -> None:
         expected_parent = mock_get_secret_path.return_value
         expected_response = mock_client.return_value.add_secret_version.return_value
         mock_payload, mock_retry, mock_timeout, mock_metadata = (MagicMock() for _ in range(4))
@@ -180,7 +180,7 @@ class TestGoogleCloudSecretManagerHook:
 
     @patch(f"{SECRETS_HOOK_PACKAGE}GoogleCloudSecretManagerHook._get_parent")
     @patch(f"{SECRETS_HOOK_PACKAGE}GoogleCloudSecretManagerHook.client", new_callable=PropertyMock)
-    def test_list_secrets(self, mock_client, mock_get_parent):
+    def test_list_secrets(self, mock_client, mock_get_parent) -> None:
         expected_parent = mock_get_parent.return_value
         expected_response = mock_client.return_value.list_secrets.return_value
         mock_filter, mock_retry, mock_timeout, mock_metadata = (MagicMock() for _ in range(4))
@@ -250,7 +250,7 @@ class TestGoogleCloudSecretManagerHook:
         )
 
     @patch(f"{SECRETS_HOOK_PACKAGE}GoogleCloudSecretManagerHook.client", new_callable=PropertyMock)
-    def test_access_secret(self, mock_client):
+    def test_access_secret(self, mock_client) -> None:
         expected_response = mock_client.return_value.access_secret_version.return_value
         mock_retry, mock_timeout, mock_metadata = (MagicMock() for _ in range(3))
         secret_version = "test-secret-version"
@@ -278,7 +278,7 @@ class TestGoogleCloudSecretManagerHook:
         )
 
     @patch(f"{SECRETS_HOOK_PACKAGE}GoogleCloudSecretManagerHook.client", new_callable=PropertyMock)
-    def test_delete_secret(self, mock_client):
+    def test_delete_secret(self, mock_client) -> None:
         mock_retry, mock_timeout, mock_metadata = (MagicMock() for _ in range(3))
         mock_name = mock_client.return_value.secret_path.return_value
 

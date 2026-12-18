@@ -29,7 +29,7 @@ TEST_DAG_ID = "unit_test_dag"
 
 class TestGremlinOperator:
     @mock.patch("airflow.providers.apache.tinkerpop.operators.gremlin.GremlinHook")
-    def test_gremlin_operator(self, mock_hook):
+    def test_gremlin_operator(self, mock_hook) -> None:
         """
         Test that the GremlinOperator instantiates the hook with the proper connection id
         and calls its run() method with the provided query.

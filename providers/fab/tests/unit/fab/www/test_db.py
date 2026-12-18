@@ -44,13 +44,13 @@ def metadata_engine():
 
 
 class TestAirflowSQLAlchemy:
-    def test_binds_to_the_airflow_metadata_engine(self, flask_app, metadata_engine):
+    def test_binds_to_the_airflow_metadata_engine(self, flask_app, metadata_engine) -> None:
         db = AirflowSQLAlchemy(flask_app)
 
         with flask_app.app_context():
             assert db.engine is metadata_engine
 
-    def test_builds_its_own_engine_for_secondary_binds(self, flask_app, metadata_engine):
+    def test_builds_its_own_engine_for_secondary_binds(self, flask_app, metadata_engine) -> None:
         flask_app.config["SQLALCHEMY_BINDS"] = {"other": "sqlite://"}
         db = AirflowSQLAlchemy(flask_app)
 
@@ -58,7 +58,7 @@ class TestAirflowSQLAlchemy:
             assert db.engines[None] is metadata_engine
             assert db.engines["other"] is not metadata_engine
 
-    def test_builds_its_own_engine_for_another_database(self, flask_app, metadata_engine):
+    def test_builds_its_own_engine_for_another_database(self, flask_app, metadata_engine) -> None:
         """``webserver_config.py`` may aim ``SQLALCHEMY_DATABASE_URI`` at a database of its own."""
         flask_app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:////var/lib/airflow/fab.db"
         db = AirflowSQLAlchemy(flask_app)
@@ -67,7 +67,7 @@ class TestAirflowSQLAlchemy:
             assert db.engine is not metadata_engine
 
     @mock.patch("airflow.settings.engine", None)
-    def test_builds_its_own_engine_when_the_orm_is_not_configured(self, flask_app):
+    def test_builds_its_own_engine_when_the_orm_is_not_configured(self, flask_app) -> None:
         db = AirflowSQLAlchemy(flask_app)
 
         with flask_app.app_context():

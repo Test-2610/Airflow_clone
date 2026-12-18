@@ -71,7 +71,7 @@ class TestCloudMemorystoreWithDefaultProjectIdHook:
         return_value=GCP_PROJECT_ID_HOOK_UNIT_TEST,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreHook.get_conn")
-    def test_create_instance_when_exists(self, mock_get_conn, mock_project_id):
+    def test_create_instance_when_exists(self, mock_get_conn, mock_project_id) -> None:
         mock_get_conn.return_value.get_instance.return_value = Instance(name=TEST_NAME)
         result = self.hook.create_instance(
             location=TEST_LOCATION,
@@ -95,7 +95,7 @@ class TestCloudMemorystoreWithDefaultProjectIdHook:
         return_value=GCP_PROJECT_ID_HOOK_UNIT_TEST,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreHook.get_conn")
-    def test_create_instance_when_not_exists(self, mock_get_conn, mock_project_id):
+    def test_create_instance_when_not_exists(self, mock_get_conn, mock_project_id) -> None:
         mock_get_conn.return_value.get_instance.side_effect = [
             NotFound("Instance not found"),
             Instance(name=TEST_NAME),
@@ -146,7 +146,7 @@ class TestCloudMemorystoreWithDefaultProjectIdHook:
         return_value=GCP_PROJECT_ID_HOOK_UNIT_TEST,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreHook.get_conn")
-    def test_delete_instance(self, mock_get_conn, mock_project_id):
+    def test_delete_instance(self, mock_get_conn, mock_project_id) -> None:
         self.hook.delete_instance(
             location=TEST_LOCATION,
             instance=TEST_INSTANCE_ID,
@@ -167,7 +167,7 @@ class TestCloudMemorystoreWithDefaultProjectIdHook:
         return_value=GCP_PROJECT_ID_HOOK_UNIT_TEST,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreHook.get_conn")
-    def test_get_instance(self, mock_get_conn, mock_project_id):
+    def test_get_instance(self, mock_get_conn, mock_project_id) -> None:
         self.hook.get_instance(
             location=TEST_LOCATION,
             instance=TEST_INSTANCE_ID,
@@ -188,7 +188,7 @@ class TestCloudMemorystoreWithDefaultProjectIdHook:
         return_value=GCP_PROJECT_ID_HOOK_UNIT_TEST,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreHook.get_conn")
-    def test_list_instances(self, mock_get_conn, mock_project_id):
+    def test_list_instances(self, mock_get_conn, mock_project_id) -> None:
         self.hook.list_instances(
             location=TEST_LOCATION,
             page_size=TEST_PAGE_SIZE,
@@ -209,7 +209,7 @@ class TestCloudMemorystoreWithDefaultProjectIdHook:
         return_value=GCP_PROJECT_ID_HOOK_UNIT_TEST,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreHook.get_conn")
-    def test_update_instance(self, mock_get_conn, mock_project_id):
+    def test_update_instance(self, mock_get_conn, mock_project_id) -> None:
         self.hook.update_instance(
             update_mask=TEST_UPDATE_MASK,
             instance=Instance(name=TEST_NAME),
@@ -236,7 +236,7 @@ class TestCloudMemorystoreWithoutDefaultProjectIdHook:
             self.hook = CloudMemorystoreHook(gcp_conn_id="test")
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreHook.get_conn")
-    def test_create_instance_when_exists(self, mock_get_conn):
+    def test_create_instance_when_exists(self, mock_get_conn) -> None:
         mock_get_conn.return_value.get_instance.return_value = Instance(name=TEST_NAME)
         result = self.hook.create_instance(
             location=TEST_LOCATION,
@@ -256,7 +256,7 @@ class TestCloudMemorystoreWithoutDefaultProjectIdHook:
         assert Instance(name=TEST_NAME) == result
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreHook.get_conn")
-    def test_create_instance_when_not_exists(self, mock_get_conn):
+    def test_create_instance_when_not_exists(self, mock_get_conn) -> None:
         mock_get_conn.return_value.get_instance.side_effect = [
             NotFound("Instance not found"),
             Instance(name=TEST_NAME),
@@ -313,7 +313,7 @@ class TestCloudMemorystoreWithoutDefaultProjectIdHook:
         return_value=None,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreHook.get_conn")
-    def test_create_instance_without_project_id(self, mock_get_conn, mock_project_id):
+    def test_create_instance_without_project_id(self, mock_get_conn, mock_project_id) -> None:
         with pytest.raises(AirflowException):
             self.hook.create_instance(
                 location=TEST_LOCATION,
@@ -326,7 +326,7 @@ class TestCloudMemorystoreWithoutDefaultProjectIdHook:
             )
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreHook.get_conn")
-    def test_delete_instance(self, mock_get_conn):
+    def test_delete_instance(self, mock_get_conn) -> None:
         self.hook.delete_instance(
             location=TEST_LOCATION,
             instance=TEST_INSTANCE_ID,
@@ -345,7 +345,7 @@ class TestCloudMemorystoreWithoutDefaultProjectIdHook:
         return_value=None,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreHook.get_conn")
-    def test_delete_instance_without_project_id(self, mock_get_conn, mock_project_id):
+    def test_delete_instance_without_project_id(self, mock_get_conn, mock_project_id) -> None:
         with pytest.raises(AirflowException):
             self.hook.delete_instance(
                 location=TEST_LOCATION,
@@ -357,7 +357,7 @@ class TestCloudMemorystoreWithoutDefaultProjectIdHook:
             )
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreHook.get_conn")
-    def test_get_instance(self, mock_get_conn):
+    def test_get_instance(self, mock_get_conn) -> None:
         self.hook.get_instance(
             location=TEST_LOCATION,
             instance=TEST_INSTANCE_ID,
@@ -376,7 +376,7 @@ class TestCloudMemorystoreWithoutDefaultProjectIdHook:
         return_value=None,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreHook.get_conn")
-    def test_get_instance_without_project_id(self, mock_get_conn, mock_project_id):
+    def test_get_instance_without_project_id(self, mock_get_conn, mock_project_id) -> None:
         with pytest.raises(AirflowException):
             self.hook.get_instance(
                 location=TEST_LOCATION,
@@ -388,7 +388,7 @@ class TestCloudMemorystoreWithoutDefaultProjectIdHook:
             )
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreHook.get_conn")
-    def test_list_instances(self, mock_get_conn):
+    def test_list_instances(self, mock_get_conn) -> None:
         self.hook.list_instances(
             location=TEST_LOCATION,
             page_size=TEST_PAGE_SIZE,
@@ -410,7 +410,7 @@ class TestCloudMemorystoreWithoutDefaultProjectIdHook:
         return_value=None,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreHook.get_conn")
-    def test_list_instances_without_project_id(self, mock_get_conn, mock_project_id):
+    def test_list_instances_without_project_id(self, mock_get_conn, mock_project_id) -> None:
         with pytest.raises(AirflowException):
             self.hook.list_instances(
                 location=TEST_LOCATION,
@@ -422,7 +422,7 @@ class TestCloudMemorystoreWithoutDefaultProjectIdHook:
             )
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreHook.get_conn")
-    def test_update_instance(self, mock_get_conn):
+    def test_update_instance(self, mock_get_conn) -> None:
         self.hook.update_instance(
             update_mask=TEST_UPDATE_MASK,
             instance=Instance(name=TEST_NAME),
@@ -444,7 +444,7 @@ class TestCloudMemorystoreWithoutDefaultProjectIdHook:
         return_value=None,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreHook.get_conn")
-    def test_update_instance_without_project_id(self, mock_get_conn, mock_project_id):
+    def test_update_instance_without_project_id(self, mock_get_conn, mock_project_id) -> None:
         with pytest.raises(AirflowException):
             self.hook.update_instance(
                 update_mask=TEST_UPDATE_MASK,
@@ -471,7 +471,7 @@ class TestCloudMemorystoreMemcachedWithDefaultProjectIdHook:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreMemcachedHook.get_conn"
     )
-    def test_create_instance_when_exists(self, mock_get_conn, mock_project_id):
+    def test_create_instance_when_exists(self, mock_get_conn, mock_project_id) -> None:
         mock_get_conn.return_value.get_instance.return_value = cloud_memcache.Instance(name=TEST_NAME)
         result = self.hook.create_instance(
             location=TEST_LOCATION,
@@ -494,7 +494,7 @@ class TestCloudMemorystoreMemcachedWithDefaultProjectIdHook:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreMemcachedHook.get_conn"
     )
-    def test_create_instance_when_not_exists(self, mock_get_conn, mock_project_id):
+    def test_create_instance_when_not_exists(self, mock_get_conn, mock_project_id) -> None:
         mock_get_conn.return_value.get_instance.side_effect = [
             NotFound("Instance not found"),
             cloud_memcache.Instance(name=TEST_NAME),
@@ -547,7 +547,7 @@ class TestCloudMemorystoreMemcachedWithDefaultProjectIdHook:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreMemcachedHook.get_conn"
     )
-    def test_delete_instance(self, mock_get_conn, mock_project_id):
+    def test_delete_instance(self, mock_get_conn, mock_project_id) -> None:
         self.hook.delete_instance(
             location=TEST_LOCATION,
             instance=TEST_INSTANCE_ID,
@@ -567,7 +567,7 @@ class TestCloudMemorystoreMemcachedWithDefaultProjectIdHook:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreMemcachedHook.get_conn"
     )
-    def test_get_instance(self, mock_get_conn, mock_project_id):
+    def test_get_instance(self, mock_get_conn, mock_project_id) -> None:
         self.hook.get_instance(
             location=TEST_LOCATION,
             instance=TEST_INSTANCE_ID,
@@ -587,7 +587,7 @@ class TestCloudMemorystoreMemcachedWithDefaultProjectIdHook:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreMemcachedHook.get_conn"
     )
-    def test_list_instances(self, mock_get_conn, mock_project_id):
+    def test_list_instances(self, mock_get_conn, mock_project_id) -> None:
         self.hook.list_instances(
             location=TEST_LOCATION,
             retry=TEST_RETRY,
@@ -609,7 +609,7 @@ class TestCloudMemorystoreMemcachedWithDefaultProjectIdHook:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.cloud_memorystore.CloudMemorystoreMemcachedHook.get_conn"
     )
-    def test_update_instance(self, mock_get_conn, mock_project_id):
+    def test_update_instance(self, mock_get_conn, mock_project_id) -> None:
         self.hook.update_instance(
             update_mask=TEST_UPDATE_MASK_MEMCACHED,
             instance=cloud_memcache.Instance(name=TEST_NAME),

@@ -28,7 +28,7 @@ from airflow.providers.amazon.aws.executors.utils.exponential_backoff_retry impo
 
 
 class TestExponentialBackoffRetry:
-    def test_exponential_backoff_retry_base_case(self, time_machine):
+    def test_exponential_backoff_retry_base_case(self, time_machine) -> None:
         time_machine.move_to(datetime(2023, 1, 1, 12, 0, 5))
         mock_callable_function = mock.Mock()
         exponential_backoff_retry(
@@ -123,7 +123,7 @@ class TestExponentialBackoffRetry:
         )
         assert mock_callable_function.call_count == expected_calls
 
-    def test_exponential_backoff_retry_fail_success(self, time_machine, caplog):
+    def test_exponential_backoff_retry_fail_success(self, time_machine, caplog) -> None:
         mock_callable_function = mock.Mock()
         mock_callable_function.__name__ = "test_callable_function"
         mock_callable_function.side_effect = [Exception(), True]
@@ -145,7 +145,7 @@ class TestExponentialBackoffRetry:
         )
         assert all("Error calling" not in log for log in caplog.messages)
 
-    def test_exponential_backoff_retry_max_delay(self, time_machine):
+    def test_exponential_backoff_retry_max_delay(self, time_machine) -> None:
         mock_callable_function = mock.Mock()
         mock_callable_function.__name__ = "test_callable_function"
         mock_callable_function.return_value = Exception()
@@ -176,7 +176,7 @@ class TestExponentialBackoffRetry:
         # delay should be 4^5=1024 seconds, but max_delay is 60*5=300 seconds
         assert mock_callable_function.call_count == 2
 
-    def test_exponential_backoff_retry_max_attempts(self, time_machine, caplog):
+    def test_exponential_backoff_retry_max_attempts(self, time_machine, caplog) -> None:
         mock_callable_function = mock.Mock()
         mock_callable_function.__name__ = "test_callable_function"
         mock_callable_function.return_value = Exception()
@@ -277,7 +277,7 @@ class TestExponentialBackoffRetry:
         )
         assert mock_callable_function.call_count == expected_calls
 
-    def test_calculate_next_attempt_delay(self):
+    def test_calculate_next_attempt_delay(self) -> None:
         exponent_base: int = 4
         num_loops: int = 3
         # Setting max_delay this way means there will be three loops will run to test:

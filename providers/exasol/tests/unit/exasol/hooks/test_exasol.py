@@ -42,7 +42,7 @@ class TestExasolHookConn:
         self.db_hook.get_connection.return_value = self.connection
 
     @mock.patch("airflow.providers.exasol.hooks.exasol.pyexasol")
-    def test_get_conn(self, mock_pyexasol):
+    def test_get_conn(self, mock_pyexasol) -> None:
         self.db_hook.get_conn()
         mock_connect = mock_pyexasol.connect
         mock_connect.assert_called_once()
@@ -54,7 +54,7 @@ class TestExasolHookConn:
         assert kwargs["schema"] == "schema"
 
     @mock.patch("airflow.providers.exasol.hooks.exasol.pyexasol")
-    def test_get_conn_extra_args(self, mock_pyexasol):
+    def test_get_conn_extra_args(self, mock_pyexasol) -> None:
         self.connection.extra = json.dumps({"encryption": True})
         self.db_hook.get_conn()
         mock_connect = mock_pyexasol.connect
@@ -134,12 +134,12 @@ class TestExasolHookSqlalchemy:
             "scheme_from_hook",
         ],
     )
-    def test_sqlalchemy_url_property(self, hook_scheme, extra, expected_url):
+    def test_sqlalchemy_url_property(self, hook_scheme, extra, expected_url) -> None:
         hook = ExasolHook(sqlalchemy_scheme=hook_scheme) if hook_scheme else ExasolHook()
         hook.get_connection = mock.Mock(return_value=self.get_connection(extra=extra))
         assert hook.sqlalchemy_url.render_as_string(hide_password=False) == expected_url
 
-    def test_get_uri(self):
+    def test_get_uri(self) -> None:
         hook = ExasolHook()
         connection = self.get_connection(extra={"CONNECTIONLCALL": "en_US.UTF-8", "driver": "EXAODBC"})
         hook.get_connection = mock.Mock(return_value=connection)
@@ -164,18 +164,18 @@ class TestExasolHook:
 
         self.db_hook = SubExasolHook()
 
-    def test_set_autocommit(self):
+    def test_set_autocommit(self) -> None:
         autocommit = True
         self.db_hook.set_autocommit(self.conn, autocommit)
 
         self.conn.set_autocommit.assert_called_once_with(autocommit)
 
-    def test_get_autocommit(self):
+    def test_get_autocommit(self) -> None:
         setattr(self.conn, "autocommit", True)
         setattr(self.conn, "attr", {"autocommit": False})
         assert not self.db_hook.get_autocommit(self.conn)
 
-    def test_run_without_autocommit(self):
+    def test_run_without_autocommit(self) -> None:
         sql = "SQL"
         setattr(self.conn, "attr", {"autocommit": False})
 
@@ -186,14 +186,14 @@ class TestExasolHook:
         self.conn.execute.assert_called_once_with(sql, None)
         self.conn.commit.assert_called_once()
 
-    def test_run_with_autocommit(self):
+    def test_run_with_autocommit(self) -> None:
         sql = "SQL"
         self.db_hook.run(sql, autocommit=True)
         self.conn.set_autocommit.assert_called_once_with(True)
         self.conn.execute.assert_called_once_with(sql, None)
         self.conn.commit.assert_not_called()
 
-    def test_run_with_parameters(self):
+    def test_run_with_parameters(self) -> None:
         sql = "SQL"
         parameters = {"param1": "val1", "param2": "val2"}
         self.db_hook.run(sql, autocommit=True, parameters=parameters)
@@ -201,7 +201,7 @@ class TestExasolHook:
         self.conn.execute.assert_called_once_with(sql, parameters)
         self.conn.commit.assert_not_called()
 
-    def test_run_normalizes_mapping_parameters(self):
+    def test_run_normalizes_mapping_parameters(self) -> None:
         # pyexasol 2.x types ``query_params`` as ``dict``, so any other mapping
         # is copied into one before it reaches the driver.
         self.db_hook.run("SQL", parameters=MappingProxyType({"param1": "val1"}))
@@ -209,21 +209,21 @@ class TestExasolHook:
         assert passed == {"param1": "val1"}
         assert type(passed) is dict
 
-    def test_run_rejects_positional_parameters(self):
+    def test_run_rejects_positional_parameters(self) -> None:
         # pyexasol substitutes named placeholders via ``**query_params``, so a
         # sequence never reached the driver intact.
         with pytest.raises(TypeError, match="named query parameters only"):
             self.db_hook.run("SQL", parameters=("param1", "param2"))
 
-    def test_get_records_rejects_statement_list(self):
+    def test_get_records_rejects_statement_list(self) -> None:
         with pytest.raises(TypeError, match="single statement"):
             self.db_hook.get_records(["SQL1", "SQL2"])
 
-    def test_get_first_rejects_statement_list(self):
+    def test_get_first_rejects_statement_list(self) -> None:
         with pytest.raises(TypeError, match="single statement"):
             self.db_hook.get_first(["SQL1", "SQL2"])
 
-    def test_run_multi_queries(self):
+    def test_run_multi_queries(self) -> None:
         sql = ["SQL1", "SQL2"]
         self.db_hook.run(sql, autocommit=True)
         self.conn.set_autocommit.assert_called_once_with(True)
@@ -235,12 +235,12 @@ class TestExasolHook:
         self.conn.execute.assert_called_with(sql[1], None)
         self.conn.commit.assert_not_called()
 
-    def test_run_no_queries(self):
+    def test_run_no_queries(self) -> None:
         with pytest.raises(ValueError, match="List of SQL statements is empty"):
             self.db_hook.run(sql=[])
 
     @mock.patch("airflow.providers.exasol.hooks.exasol.send_sql_hook_lineage")
-    def test_run_calls_hook_lineage(self, mock_send_lineage):
+    def test_run_calls_hook_lineage(self, mock_send_lineage) -> None:
         sql = "SELECT 1"
         self.db_hook.run(sql, autocommit=True)
         mock_send_lineage.assert_called()
@@ -251,7 +251,7 @@ class TestExasolHook:
         assert call_kw["row_count"] == 0
 
     @mock.patch("airflow.providers.exasol.hooks.exasol.send_sql_hook_lineage")
-    def test_get_records_hook_lineage(self, mock_send_lineage):
+    def test_get_records_hook_lineage(self, mock_send_lineage) -> None:
         sql = "SELECT 1"
         self.db_hook.get_records(sql)
 
@@ -263,7 +263,7 @@ class TestExasolHook:
         assert call_kw["cur"] is self.cur
 
     @mock.patch("airflow.providers.exasol.hooks.exasol.send_sql_hook_lineage")
-    def test_get_first_hook_lineage(self, mock_send_lineage):
+    def test_get_first_hook_lineage(self, mock_send_lineage) -> None:
         sql = "SELECT 1"
         self.db_hook.get_first(sql)
 
@@ -275,7 +275,7 @@ class TestExasolHook:
         assert call_kw["cur"] is self.cur
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-    def test_get_df_hook_lineage(self, mock_send_lineage):
+    def test_get_df_hook_lineage(self, mock_send_lineage) -> None:
         statement = "SQL"
         self.db_hook.get_df(statement, df_type="pandas")
 
@@ -287,7 +287,7 @@ class TestExasolHook:
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df_by_chunks")
-    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage):
+    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage) -> None:
         statement = "SELECT 1"
         parameters = ("x",)
         self.db_hook.get_df_by_chunks(statement, parameters=parameters, chunksize=1)
@@ -298,7 +298,7 @@ class TestExasolHook:
         assert call_kw["sql"] == statement
         assert call_kw["sql_parameters"] == parameters
 
-    def test_no_result_set(self):
+    def test_no_result_set(self) -> None:
         """Queries like DROP and SELECT are of type rowCount (not resultSet),
         which raises an error in pyexasol if trying to iterate over them"""
         self.cur.result_type = mock.Mock()
@@ -307,18 +307,18 @@ class TestExasolHook:
         sql = "SQL"
         self.db_hook.run(sql)
 
-    def test_bulk_load(self):
+    def test_bulk_load(self) -> None:
         with pytest.raises(NotImplementedError):
             self.db_hook.bulk_load("table", "/tmp/file")
 
-    def test_bulk_dump(self):
+    def test_bulk_dump(self) -> None:
         with pytest.raises(NotImplementedError):
             self.db_hook.bulk_dump("table", "/tmp/file")
 
-    def test_serialize_cell(self):
+    def test_serialize_cell(self) -> None:
         assert self.db_hook._serialize_cell("foo", None) == "foo"
 
-    def test_export_to_file(self):
+    def test_export_to_file(self) -> None:
         file_name = "file_name"
         query_or_table = "query_or_table"
         query_params = {"query_params": "1"}
@@ -338,7 +338,7 @@ class TestExasolHook:
             export_params=export_params,
         )
 
-    def test_get_df_pandas(self):
+    def test_get_df_pandas(self) -> None:
         statement = "SQL"
         column = "col"
         result_sets = [("row1",), ("row2",)]
@@ -354,6 +354,6 @@ class TestExasolHook:
         assert result_sets[0][0] == df.values.tolist()[0][0]
         assert result_sets[1][0] == df.values.tolist()[1][0]
 
-    def test_get_df_polars(self):
+    def test_get_df_polars(self) -> None:
         with pytest.raises(NotImplementedError):
             self.db_hook.get_df("SQL", df_type="polars")

@@ -54,12 +54,12 @@ def callable():
 CODE = "def callable():\n    print(10)\n"
 
 
-def test_extract_source_code():
+def test_extract_source_code() -> None:
     code = inspect.getsource(callable)
     assert code == CODE
 
 
-def test_extract_operator_code_disabled():
+def test_extract_operator_code_disabled() -> None:
     operator = PythonOperator(task_id="taskid", python_callable=callable, op_args=(1, 2), op_kwargs={"a": 1})
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", AirflowProviderDeprecationWarning)
@@ -75,7 +75,7 @@ def test_extract_operator_code_disabled():
     assert "task_id" in unknown_items[0]["properties"]
 
 
-def test_extract_operator_code_enabled():
+def test_extract_operator_code_enabled() -> None:
     operator = PythonOperator(task_id="taskid", python_callable=callable, op_args=(1, 2), op_kwargs={"a": 1})
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", AirflowProviderDeprecationWarning)

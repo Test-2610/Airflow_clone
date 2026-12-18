@@ -46,7 +46,7 @@ def _raise_keyboard_interrupt() -> None:
 
 
 class TestRunCoroutineSync:
-    def test_runs_on_the_calling_thread_when_no_loop_is_running(self):
+    def test_runs_on_the_calling_thread_when_no_loop_is_running(self) -> None:
         assert run_coroutine_sync(_thread_name()) == threading.current_thread().name
 
     def test_runs_on_another_thread_when_called_from_a_running_loop(self):
@@ -62,7 +62,7 @@ class TestRunCoroutineSync:
 
         assert asyncio.run(caller()) == "caller"
 
-    def test_an_error_from_the_coroutine_is_not_chained_onto_the_loop_probe(self):
+    def test_an_error_from_the_coroutine_is_not_chained_onto_the_loop_probe(self) -> None:
         async def fails() -> None:
             raise ValueError("bad request")
 
@@ -74,7 +74,7 @@ class TestRunCoroutineSync:
 
 @pytest.mark.usefixtures("close_thread_event_loop")
 class TestRunCoroutineOnThreadLoop:
-    def test_an_async_client_works_across_calls(self, keep_alive_url):
+    def test_an_async_client_works_across_calls(self, keep_alive_url) -> None:
         # Like the OpenAI Agents SDK's shared HTTP client: the connection it pools on the first
         # call belongs to that call's loop, so the second call needs the same loop, still open.
         client = httpx2.AsyncClient()
@@ -86,14 +86,14 @@ class TestRunCoroutineOnThreadLoop:
 
         assert (first.text, second.text) == ("ok", "ok")
 
-    def test_an_asyncio_run_between_calls_keeps_the_loop(self):
+    def test_an_asyncio_run_between_calls_keeps_the_loop(self) -> None:
         first = run_coroutine_on_thread_loop(_get_running_loop())
         asyncio.run(asyncio.sleep(0))
 
         assert run_coroutine_on_thread_loop(_get_running_loop()) is first
 
     @pytest.mark.skipif(not hasattr(os, "fork"), reason="needs os.fork")
-    def test_a_forked_child_does_not_reuse_the_parents_loop(self):
+    def test_a_forked_child_does_not_reuse_the_parents_loop(self) -> None:
         # Python 3.11 keeps the parent's loop as the child's current loop; 3.12+ clears it.
         parent_loop = run_coroutine_on_thread_loop(_get_running_loop())
         read_end, write_end = os.pipe()
@@ -109,7 +109,7 @@ class TestRunCoroutineOnThreadLoop:
         with os.fdopen(read_end, "rb") as reader:
             assert reader.read() == b"new"
 
-    def test_replaces_a_closed_current_loop(self):
+    def test_replaces_a_closed_current_loop(self) -> None:
         closed = asyncio.new_event_loop()
         closed.close()
         asyncio.set_event_loop(closed)
@@ -119,7 +119,7 @@ class TestRunCoroutineOnThreadLoop:
         assert loop is not closed
         assert not loop.is_closed()
 
-    def test_an_interrupted_call_cleans_up_before_it_returns(self):
+    def test_an_interrupted_call_cleans_up_before_it_returns(self) -> None:
         # execution_timeout and SIGTERM raise from a signal handler while the loop waits, which
         # leaves the call's task pending. A loop callback raising KeyboardInterrupt does the same.
         events: list[str] = []
@@ -139,7 +139,7 @@ class TestRunCoroutineOnThreadLoop:
         run_coroutine_on_thread_loop(asyncio.sleep(0.1))
         assert events == ["cleaned up"]
 
-    def test_a_failed_gather_leaves_no_child_running(self):
+    def test_a_failed_gather_leaves_no_child_running(self) -> None:
         events: list[str] = []
 
         async def fail() -> None:
@@ -163,7 +163,7 @@ class TestRunCoroutineOnThreadLoop:
         run_coroutine_on_thread_loop(asyncio.sleep(0.1))
         assert events == ["cancelled"]
 
-    def test_leaves_tasks_started_before_the_call_alone(self):
+    def test_leaves_tasks_started_before_the_call_alone(self) -> None:
         loop = run_coroutine_on_thread_loop(_get_running_loop())
         earlier = loop.create_task(asyncio.sleep(0.1))
         try:

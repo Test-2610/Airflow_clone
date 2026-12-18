@@ -23,10 +23,10 @@ from airflow.providers.common.compat.standard import triggers
 EXPECTED_EXPORTS = ("TimeDeltaTrigger",)
 
 
-def test_public_exports():
+def test_public_exports() -> None:
     assert set(triggers.__all__) == set(EXPECTED_EXPORTS)
 
 
 @pytest.mark.parametrize("name", EXPECTED_EXPORTS)
-def test_all_compat_imports_work(name):
+def test_all_compat_imports_work(name) -> None:
     assert getattr(triggers, name) is not None

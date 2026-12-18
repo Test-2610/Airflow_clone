@@ -38,7 +38,7 @@ EXAMPLE_DAGS_DIR = Path(example_dags.__file__).parent
 # The core example-Dag test runs only against main, so the provider's compatibility runs
 # (Airflow 2.11 and up) are the only place a Dag file that fails on an older version shows up.
 @pytest.mark.parametrize("name", ["example_langchain_10k", "example_llamaindex_10k"])
-def test_example_dag_file_loads(name):
+def test_example_dag_file_loads(name) -> None:
     with conf_vars({("core", "load_examples"): "False"}):
         dagbag = DagBag(dag_folder=str(EXAMPLE_DAGS_DIR / f"{name}.py"))
 

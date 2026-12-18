@@ -33,7 +33,7 @@ from unit.models import DEFAULT_DATE
 pytestmark = pytest.mark.db_test
 
 
-def test_dagrun_state_enum_escape(testing_dag_bundle):
+def test_dagrun_state_enum_escape(testing_dag_bundle) -> None:
     """
     Make sure DagRunState.QUEUED is converted to string 'queued' when
     referenced in DB query
@@ -82,7 +82,7 @@ def test_dagrun_state_enum_escape(testing_dag_bundle):
 class TestTaskInstanceStates:
     """Test suite for validating task instance state relationships."""
 
-    def test_failed_and_success_states_union_equals_terminal_states(self):
+    def test_failed_and_success_states_union_equals_terminal_states(self) -> None:
         """Test that union of failed_states and success_states equals TerminalTIState values."""
         # Get all terminal state values
         terminal_state_values = {state.value for state in TerminalTIState}
@@ -99,7 +99,7 @@ class TestTaskInstanceStates:
             f"does not equal TerminalTIState values ({terminal_state_values})"
         )
 
-    def test_terminal_and_intermediate_states_union_equals_task_instance_states(self):
+    def test_terminal_and_intermediate_states_union_equals_task_instance_states(self) -> None:
         """Test that union of TerminalTIState and IntermediateTIState values equals TaskInstanceState values."""
         # Get all terminal state values
         terminal_state_values = {state.value for state in TerminalTIState}
@@ -122,12 +122,12 @@ class TestTaskInstanceStates:
             f"({expected_task_instance_values})"
         )
 
-    def test_no_overlap_between_failed_and_success_states(self):
+    def test_no_overlap_between_failed_and_success_states(self) -> None:
         """Test that failed_states and success_states have no overlap."""
         overlap = State.failed_states.intersection(State.success_states)
         assert len(overlap) == 0, f"failed_states and success_states should not overlap, but found: {overlap}"
 
-    def test_all_terminal_states_are_either_failed_or_success(self):
+    def test_all_terminal_states_are_either_failed_or_success(self) -> None:
         """Test that every terminal state (except 'removed') is classified as either failed or success."""
         excluded_states = {"removed"}
         all_terminal_states = {

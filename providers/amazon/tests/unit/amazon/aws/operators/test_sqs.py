@@ -51,7 +51,7 @@ class TestSqsPublishOperator:
         }
         self.sqs_client = SqsHook(aws_conn_id=None, region_name=REGION_NAME).conn
 
-    def test_init(self):
+    def test_init(self) -> None:
         self.default_op_kwargs.pop("aws_conn_id", None)
         self.default_op_kwargs.pop("region_name", None)
 
@@ -76,7 +76,7 @@ class TestSqsPublishOperator:
         assert op.hook._config.read_timeout == 42
 
     @mock_aws
-    def test_execute_success(self, mocked_context):
+    def test_execute_success(self, mocked_context) -> None:
         self.sqs_client.create_queue(QueueName=QUEUE_NAME)
 
         # Send SQS Message
@@ -92,7 +92,7 @@ class TestSqsPublishOperator:
         assert message["Messages"][0]["Body"] == "hello"
 
     @mock_aws
-    def test_execute_failure_fifo_queue(self, mocked_context):
+    def test_execute_failure_fifo_queue(self, mocked_context) -> None:
         self.sqs_client.create_queue(QueueName=FIFO_QUEUE_NAME, Attributes={"FifoQueue": "true"})
 
         op = SqsPublishOperator(**self.default_op_kwargs, sqs_queue=FIFO_QUEUE_NAME)
@@ -104,7 +104,7 @@ class TestSqsPublishOperator:
             op.execute(mocked_context)
 
     @mock_aws
-    def test_deduplication_failure(self, mocked_context):
+    def test_deduplication_failure(self, mocked_context) -> None:
         self.sqs_client.create_queue(
             QueueName=FIFO_QUEUE_NAME, Attributes={"FifoQueue": "true", "ContentBasedDeduplication": "false"}
         )
@@ -118,7 +118,7 @@ class TestSqsPublishOperator:
             op.execute(mocked_context)
 
     @mock_aws
-    def test_execute_success_fifo_queue(self, mocked_context):
+    def test_execute_success_fifo_queue(self, mocked_context) -> None:
         self.sqs_client.create_queue(
             QueueName=FIFO_QUEUE_NAME, Attributes={"FifoQueue": "true", "ContentBasedDeduplication": "true"}
         )
@@ -144,7 +144,7 @@ class TestSqsPublishOperator:
         assert message["Messages"][0]["Attributes"]["MessageGroupId"] == "abc"
         assert message["Messages"][0]["Attributes"]["MessageDeduplicationId"] == "abc"
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = SqsPublishOperator(
             **self.default_op_kwargs,
             sqs_queue=FIFO_QUEUE_NAME,

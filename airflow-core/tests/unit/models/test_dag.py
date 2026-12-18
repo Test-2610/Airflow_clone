@@ -180,7 +180,7 @@ def test_dags_bundle(configure_testing_dag_bundle):
         yield
 
 
-def test_infer_automated_data_interval_uses_asset_triggered_behavior():
+def test_infer_automated_data_interval_uses_asset_triggered_behavior() -> None:
     class CustomAssetTriggeredTimetable(Timetable):
         asset_triggered = True
 
@@ -230,7 +230,7 @@ class TestDag:
         clear_db_assets()
 
     @conf_vars({("core", "load_examples"): "false"})
-    def test_dag_test_auto_parses_when_not_serialized(self, test_dags_bundle, session):
+    def test_dag_test_auto_parses_when_not_serialized(self, test_dags_bundle, session) -> None:
         """
         DAG.test() should auto-parse and sync the DAG if it's not serialized yet.
         """
@@ -253,7 +253,7 @@ class TestDag:
         assert session.scalar(select(DagRun).where(DagRun.dag_id == dag_id)) is not None
 
     @conf_vars({("core", "load_examples"): "false"})
-    def test_dag_test_syncs_sibling_for_trigger_dagrun(self, test_dags_bundle, session):
+    def test_dag_test_syncs_sibling_for_trigger_dagrun(self, test_dags_bundle, session) -> None:
         """
         Regression test for #64884.
 
@@ -285,7 +285,7 @@ class TestDag:
         assert session.scalar(select(DagRun).where(DagRun.dag_id == target_id)) is not None
 
     @conf_vars({("core", "load_examples"): "false"})
-    def test_dag_test_syncs_sibling_for_dynamic_trigger_dagrun(self, test_dags_bundle, session):
+    def test_dag_test_syncs_sibling_for_dynamic_trigger_dagrun(self, test_dags_bundle, session) -> None:
         """
         Regression test for the dynamic-DAG variant of #64884.
 
@@ -384,7 +384,7 @@ class TestDag:
         assert "testing" in instantiated
         assert "unrelated" not in instantiated
 
-    def test_dag_test_runtime_start_date_decoupled_from_logical_date(self, dag_maker, time_machine):
+    def test_dag_test_runtime_start_date_decoupled_from_logical_date(self, dag_maker, time_machine) -> None:
         """
         Ensure DAG.test() decouples its execution start_date from historical logical_dates.
         """
@@ -403,7 +403,7 @@ class TestDag:
         assert dr.logical_date == past_logical_date
         assert dr.start_date == frozen_now
 
-    def test_dag_test_succeeds_with_deadline(self, dag_maker):
+    def test_dag_test_succeeds_with_deadline(self, dag_maker) -> None:
         with dag_maker(
             dag_id="test_dag_test_with_deadline",
             deadline=DeadlineAlert(
@@ -423,13 +423,13 @@ class TestDag:
         clear_db_dags()
         clear_db_assets()
 
-    def test_dag_naive_default_args_start_date(self):
+    def test_dag_naive_default_args_start_date(self) -> None:
         dag = DAG("DAG", schedule=None, default_args={"start_date": datetime.datetime(2018, 1, 1)})
         assert dag.timezone == settings.TIMEZONE
         dag = DAG("DAG", schedule=None, start_date=datetime.datetime(2018, 1, 1))
         assert dag.timezone == settings.TIMEZONE
 
-    def test_dag_none_default_args_start_date(self):
+    def test_dag_none_default_args_start_date(self) -> None:
         """
         Tests if a start_date of None in default_args
         works.
@@ -445,7 +445,7 @@ class TestDag:
             (DecreasingPriorityStrategy, 4),
         ],
     )
-    def test_dag_task_custom_weight_strategy(self, cls, expected):
+    def test_dag_task_custom_weight_strategy(self, cls, expected) -> None:
         with (
             mock_plugin_manager(plugins=[TestPriorityWeightStrategyPlugin]),
             DAG("dag", schedule=None, start_date=DEFAULT_DATE, default_args={"owner": "owner1"}) as dag,
@@ -480,7 +480,7 @@ class TestDag:
         assert jinja_env.filters["hello"] == jinja_udf
         assert jinja_env.globals["foo"] == "bar"
 
-    def test_set_jinja_env_additional_option(self):
+    def test_set_jinja_env_additional_option(self) -> None:
         dag = DAG(
             dag_id="test-dag",
             schedule=None,
@@ -492,7 +492,7 @@ class TestDag:
 
         assert jinja_env.undefined is jinja2.StrictUndefined
 
-    def test_template_undefined(self):
+    def test_template_undefined(self) -> None:
         dag = DAG("test-dag", schedule=None, template_undefined=jinja2.Undefined)
         jinja_env = dag.get_template_env()
         assert jinja_env.undefined is jinja2.Undefined
@@ -506,12 +506,12 @@ class TestDag:
             (True, True, SandboxedEnvironment),
         ],
     )
-    def test_template_env(self, use_native_obj, force_sandboxed, expected_env):
+    def test_template_env(self, use_native_obj, force_sandboxed, expected_env) -> None:
         dag = DAG("test-dag", schedule=None, render_template_as_native_obj=use_native_obj)
         jinja_env = dag.get_template_env(force_sandboxed=force_sandboxed)
         assert isinstance(jinja_env, expected_env)
 
-    def test_resolve_template_files_value(self, tmp_path):
+    def test_resolve_template_files_value(self, tmp_path) -> None:
         path = tmp_path / "testfile.template"
         path.write_text("{{ ds }}")
 
@@ -530,7 +530,7 @@ class TestDag:
 
         assert task.test_field == "{{ ds }}"
 
-    def test_resolve_template_files_list(self, tmp_path):
+    def test_resolve_template_files_list(self, tmp_path) -> None:
         path = tmp_path / "testfile.template"
         path.write_text("{{ ds }}")
 
@@ -549,7 +549,7 @@ class TestDag:
 
         assert task.test_field == ["{{ ds }}", "some_string"]
 
-    def test_create_dagrun_when_schedule_is_none_and_empty_start_date(self, testing_dag_bundle):
+    def test_create_dagrun_when_schedule_is_none_and_empty_start_date(self, testing_dag_bundle) -> None:
         # Check that we don't get an AttributeError 'start_date' for self.start_date when schedule is none
         dag = DAG("dag_with_none_schedule_and_empty_start_date", schedule=None)
         dag.add_task(BaseOperator(task_id="task_without_start_date"))
@@ -565,7 +565,7 @@ class TestDag:
         )
         assert dagrun is not None
 
-    def test_dagtag_repr(self, testing_dag_bundle):
+    def test_dagtag_repr(self, testing_dag_bundle) -> None:
         clear_db_dags()
         dag = DAG("dag-test-dagtag", schedule=None, start_date=DEFAULT_DATE, tags=["tag-1", "tag-2"])
         session = settings.Session()
@@ -584,7 +584,7 @@ class TestDag:
                 for t in session.scalars(select(DagTag).where(DagTag.dag_id == "dag-test-dagtag")).all()
             }
 
-    def test_bulk_write_to_db(self, testing_dag_bundle):
+    def test_bulk_write_to_db(self, testing_dag_bundle) -> None:
         clear_db_dags()
         dags = [
             create_scheduler_dag(
@@ -666,7 +666,7 @@ class TestDag:
             for row in session.execute(select(DagModel.last_parsed_time)).all():
                 assert row[0] is not None
 
-    def test_bulk_write_to_db_single_dag(self, testing_dag_bundle):
+    def test_bulk_write_to_db_single_dag(self, testing_dag_bundle) -> None:
         """
         Test bulk_write_to_db for a single dag using the index optimized query
         """
@@ -695,7 +695,7 @@ class TestDag:
         with assert_queries_count(8):
             SerializedDAG.bulk_write_to_db("testing", None, dags)
 
-    def test_bulk_write_to_db_multiple_dags(self, testing_dag_bundle):
+    def test_bulk_write_to_db_multiple_dags(self, testing_dag_bundle) -> None:
         """
         Test bulk_write_to_db for multiple dags which does not use the index optimized query
         """
@@ -730,7 +730,7 @@ class TestDag:
             SerializedDAG.bulk_write_to_db("testing", None, dags)
 
     @pytest.mark.parametrize("interval", [None, "@daily"])
-    def test_bulk_write_to_db_interval_save_runtime(self, testing_dag_bundle, interval):
+    def test_bulk_write_to_db_interval_save_runtime(self, testing_dag_bundle, interval) -> None:
         mock_active_runs_of_dags = mock.MagicMock(side_effect=DagRun.active_runs_of_dags)
         with mock.patch.object(DagRun, "active_runs_of_dags", mock_active_runs_of_dags):
             dags_null_timetable = [
@@ -825,7 +825,7 @@ class TestDag:
         else:
             assert model.next_dagrun_create_after > current_time + timedelta(days=-2)  # allow for fuzz
 
-    def test_bulk_write_to_db_has_import_error(self, testing_dag_bundle):
+    def test_bulk_write_to_db_has_import_error(self, testing_dag_bundle) -> None:
         """
         Test that DagModel.has_import_error is set to false if no import errors.
         """
@@ -855,7 +855,7 @@ class TestDag:
         assert not model.has_import_errors
         session.close()
 
-    def test_bulk_write_to_db_assets(self, testing_dag_bundle):
+    def test_bulk_write_to_db_assets(self, testing_dag_bundle) -> None:
         """
         Ensure that assets referenced in a dag are correctly loaded into the database.
         """
@@ -930,7 +930,7 @@ class TestDag:
             ).all()
         ) == {(task_id, dag_id1, asset2_orm.id)}
 
-    def test_bulk_write_to_db_asset_aliases(self, testing_dag_bundle):
+    def test_bulk_write_to_db_asset_aliases(self, testing_dag_bundle) -> None:
         """
         Ensure that asset aliases referenced in a dag are correctly loaded into the database.
         """
@@ -965,7 +965,7 @@ class TestDag:
             "AIRFLOW__CORE__MAX_CONSECUTIVE_FAILED_DAG_RUNS_PER_DAG": "4",
         },
     )
-    def test_existing_dag_is_paused_config(self):
+    def test_existing_dag_is_paused_config(self) -> None:
         # config should be set properly
         assert conf.getint("core", "max_consecutive_failed_dag_runs_per_dag") == 4
         # checking the default value is coming from config
@@ -975,7 +975,7 @@ class TestDag:
         dag = DAG("test_dag2", schedule=None, max_consecutive_failed_dag_runs=2)
         assert dag.max_consecutive_failed_dag_runs == 2
 
-    def test_existing_dag_is_paused_after_limit(self, testing_dag_bundle):
+    def test_existing_dag_is_paused_after_limit(self, testing_dag_bundle) -> None:
         def add_failed_dag_run(dag, id, logical_date):
             dr = dag.create_dagrun(
                 run_type=DagRunType.MANUAL,
@@ -1039,7 +1039,7 @@ class TestDag:
         dr.update_state(session=session)
         return dr
 
-    def test_dag_paused_after_limit_orders_by_run_after(self, testing_dag_bundle):
+    def test_dag_paused_after_limit_orders_by_run_after(self, testing_dag_bundle) -> None:
         """Verify _check_last_n_dagruns_failed orders by run_after, not logical_date.
 
         Create three runs where run_after ordering differs from logical_date ordering.
@@ -1112,7 +1112,7 @@ class TestDag:
         session.expire_all()
         assert session.get(DagModel, dag.dag_id).is_paused
 
-    def test_dag_not_paused_when_latest_by_run_after_succeeds(self, testing_dag_bundle):
+    def test_dag_not_paused_when_latest_by_run_after_succeeds(self, testing_dag_bundle) -> None:
         """Verify _check_last_n_dagruns_failed does not pause when most recent run_after runs pass.
 
           run_after order:  Run1(day0,FAILED) Run2(day1,SUCCESS) Run3(day2,FAILED)
@@ -1180,7 +1180,7 @@ class TestDag:
 
     @mock.patch("airflow.models.dagrun.stats.incr")
     @pytest.mark.db_test
-    def test_auto_pause_emits_metric(self, mock_stats_incr, testing_dag_bundle):
+    def test_auto_pause_emits_metric(self, mock_stats_incr, testing_dag_bundle) -> None:
         """Verify stats.incr("dag.auto_paused") is emitted when the scheduler auto-pauses a DAG."""
         dag_id = "dag_auto_pause_metric"
         dag = DAG(dag_id, schedule=None, is_paused_upon_creation=False, max_consecutive_failed_dag_runs=1)
@@ -1208,7 +1208,7 @@ class TestDag:
             tags={"dag_id": dag_id},
         )
 
-    def test_dag_is_deactivated_upon_dagfile_deletion(self, dag_maker):
+    def test_dag_is_deactivated_upon_dagfile_deletion(self, dag_maker) -> None:
         dag_id = "old_existing_dag"
         with dag_maker(dag_id, schedule=None, is_paused_upon_creation=True) as dag:
             ...
@@ -1230,7 +1230,7 @@ class TestDag:
         session.execute(delete(DagModel).where(DagModel.dag_id == dag_id))
         session.close()
 
-    def test_dag_naive_default_args_start_date_with_timezone(self):
+    def test_dag_naive_default_args_start_date_with_timezone(self) -> None:
         local_tz = pendulum.timezone("Europe/Zurich")
         default_args = {"start_date": datetime.datetime(2018, 1, 1, tzinfo=local_tz)}
 
@@ -1240,7 +1240,7 @@ class TestDag:
         dag = DAG("DAG", schedule=None, default_args=default_args)
         assert dag.timezone.name == local_tz.name
 
-    def test_schedule_dag_no_previous_runs(self, testing_dag_bundle):
+    def test_schedule_dag_no_previous_runs(self, testing_dag_bundle) -> None:
         """
         Tests scheduling a dag with no previous runs
         """
@@ -1269,7 +1269,7 @@ class TestDag:
         assert dag_run.run_type != DagRunType.MANUAL
 
     @patch("airflow._shared.observability.metrics.stats.incr")
-    def test_dag_handle_callback_crash(self, mock_incr, testing_dag_bundle):
+    def test_dag_handle_callback_crash(self, mock_incr, testing_dag_bundle) -> None:
         """
         Tests avoid crashes from calling dag callbacks exceptions
         """
@@ -1309,7 +1309,7 @@ class TestDag:
             tags={"dag_id": "test_dag_callback_crash"},
         )
 
-    def test_dag_handle_callback_with_removed_task(self, dag_maker, session, testing_dag_bundle):
+    def test_dag_handle_callback_with_removed_task(self, dag_maker, session, testing_dag_bundle) -> None:
         """
         Tests avoid crashes when a removed task is the last one in the list of task instance
         """
@@ -1393,7 +1393,7 @@ class TestDag:
             assert model.next_dagrun == expected_next_dagrun
             assert model.next_dagrun_create_after == expected_next_dagrun + delta
 
-    def test_schedule_dag_once(self, testing_dag_bundle):
+    def test_schedule_dag_once(self, testing_dag_bundle) -> None:
         """
         Tests scheduling a dag scheduled for @once - should be scheduled the first time
         it is called, and not scheduled the second.
@@ -1419,7 +1419,7 @@ class TestDag:
         assert model.next_dagrun is None
         assert model.next_dagrun_create_after is None
 
-    def test_fractional_seconds(self):
+    def test_fractional_seconds(self) -> None:
         """
         Tests if fractional seconds are stored in the database
         """
@@ -1443,7 +1443,7 @@ class TestDag:
         assert start_date == run.logical_date, "dag run logical_date loses precision"
         assert start_date == run.start_date, "dag run start_date loses precision "
 
-    def test_rich_comparison_ops(self):
+    def test_rich_comparison_ops(self) -> None:
         test_dag_id = "test_rich_comparison_ops"
 
         class DAGsubclass(DAG):
@@ -1486,7 +1486,7 @@ class TestDag:
         assert hash(dag_diff_name) != hash(dag)
         assert hash(dag_subclass) != hash(dag)
 
-    def test_get_paused_dag_ids(self, testing_dag_bundle):
+    def test_get_paused_dag_ids(self, testing_dag_bundle) -> None:
         dag_id = "test_get_paused_dag_ids"
         dag = DAG(dag_id, schedule=None, is_paused_upon_creation=True)
         session = settings.Session()
@@ -1529,7 +1529,7 @@ class TestDag:
         assert dag.timetable == expected_timetable
         assert coerce_to_core_timetable(dag.timetable).description == interval_description
 
-    def test_timetable_and_description_from_asset(self):
+    def test_timetable_and_description_from_asset(self) -> None:
         uri = "test://asset"
         dag = DAG(
             "test_schedule_interval_arg", schedule=[Asset(uri=uri, group="test-group")], start_date=TEST_DATE
@@ -1557,12 +1557,12 @@ class TestDag:
             (cron_timetable("30 21 * * 5 1"), ""),
         ],
     )
-    def test_description_from_timetable(self, timetable, expected_description):
+    def test_description_from_timetable(self, timetable, expected_description) -> None:
         dag = DAG("test_schedule_description", schedule=timetable, start_date=TEST_DATE)
         assert dag.timetable == timetable
         assert coerce_to_core_timetable(dag.timetable).description == expected_description
 
-    def test_create_dagrun_job_id_is_set(self, testing_dag_bundle):
+    def test_create_dagrun_job_id_is_set(self, testing_dag_bundle) -> None:
         job_id = 42
         dag = DAG(dag_id="test_create_dagrun_job_id_is_set", schedule=None)
         scheduler_dag = sync_dag_to_db(dag)
@@ -1578,7 +1578,7 @@ class TestDag:
         )
         assert dr.creating_job_id == job_id
 
-    def test_create_dagrun_note_is_set(self, testing_dag_bundle):
+    def test_create_dagrun_note_is_set(self, testing_dag_bundle) -> None:
         note = "This is a test note"
         dag = DAG(dag_id="test_create_dagrun_note_is_set", schedule=None)
         scheduler_dag = sync_dag_to_db(dag)
@@ -1608,7 +1608,7 @@ class TestDag:
             ),
         ],
     )
-    def test_create_dagrun_partition_key(self, partition_key, expected_cm, dag_maker):
+    def test_create_dagrun_partition_key(self, partition_key, expected_cm, dag_maker) -> None:
         with dag_maker("test_create_dagrun_partition_key"):
             ...
         with expected_cm:
@@ -1622,7 +1622,7 @@ class TestDag:
             )
             assert dr.partition_key == partition_key
 
-    def test_create_dagrun_partition_key_accepted_for_partitioned_dag(self, dag_maker):
+    def test_create_dagrun_partition_key_accepted_for_partitioned_dag(self, dag_maker) -> None:
         """create_dagrun accepts a str partition_key when the Dag uses a partitioned timetable."""
         with dag_maker(
             "test_create_dagrun_partitioned",
@@ -1639,7 +1639,7 @@ class TestDag:
         )
         assert dr.partition_key == "my-key"
 
-    def test_create_dagrun_int_partition_key_rejected_for_partitioned_dag(self, dag_maker):
+    def test_create_dagrun_int_partition_key_rejected_for_partitioned_dag(self, dag_maker) -> None:
         """DagRun-level type check rejects int partition_key even for partitioned Dags."""
         with dag_maker(
             "test_create_dagrun_partitioned_int_key",
@@ -1740,7 +1740,7 @@ class TestDag:
             sdag.validate_partition_key(partition_key)
 
     @pytest.mark.need_serialized_dag
-    def test_validate_partition_key_accepts_exactly_max_length(self, dag_maker):
+    def test_validate_partition_key_accepts_exactly_max_length(self, dag_maker) -> None:
         """validate_partition_key accepts a key of exactly 250 characters."""
         with dag_maker(
             "test_validate_partition_key_at_limit",
@@ -1750,7 +1750,7 @@ class TestDag:
         sdag = dag_maker.serialized_dag
         sdag.validate_partition_key("a" * 250)  # must not raise
 
-    def test_dag_add_task_sets_default_task_group(self):
+    def test_dag_add_task_sets_default_task_group(self) -> None:
         dag = DAG(dag_id="test_dag_add_task_sets_default_task_group", schedule=None, start_date=DEFAULT_DATE)
         task_without_task_group = EmptyOperator(task_id="task_without_group_id")
         default_task_group = TaskGroupContext.get_current(dag)
@@ -1823,7 +1823,7 @@ class TestDag:
 
     @pytest.mark.parametrize("dag_run_state", [DagRunState.QUEUED, DagRunState.RUNNING])
     @pytest.mark.need_serialized_dag
-    def test_clear_set_dagrun_state(self, dag_run_state, dag_maker, session):
+    def test_clear_set_dagrun_state(self, dag_run_state, dag_maker, session) -> None:
         dag_id = "test_clear_set_dagrun_state"
 
         with dag_maker(dag_id, start_date=DEFAULT_DATE, max_active_runs=1) as dag:
@@ -1907,7 +1907,7 @@ class TestDag:
         dagrun: DagRun = dagruns[0]
         assert dagrun.state == dag_run_state
 
-    def test_dag_test_basic(self, testing_dag_bundle):
+    def test_dag_test_basic(self, testing_dag_bundle) -> None:
         dag = DAG(dag_id="test_local_testing_conn_file", schedule=None, start_date=DEFAULT_DATE)
         sync_dag_to_db(dag)
 
@@ -1926,7 +1926,7 @@ class TestDag:
         mock_object.assert_called_once()
 
     @pytest.mark.parametrize("succeed_on_last_try", [False, True])
-    def test_dag_test_retries_use_consecutive_attempts(self, testing_dag_bundle, succeed_on_last_try):
+    def test_dag_test_retries_use_consecutive_attempts(self, testing_dag_bundle, succeed_on_last_try) -> None:
         attempts = []
         dag = DAG(dag_id="test_dag_test_retry_attempts", schedule=None, start_date=DEFAULT_DATE)
 
@@ -2197,7 +2197,7 @@ class TestDag:
         # The loop waits for the response only once the rest of the run is done.
         assert events == ["cleanup", "sleep"]
 
-    def test_dag_test_does_not_run_the_tasks_a_fail_fast_failure_skipped(self, testing_dag_bundle):
+    def test_dag_test_does_not_run_the_tasks_a_fail_fast_failure_skipped(self, testing_dag_bundle) -> None:
         ran: list[str] = []
         with DAG(
             dag_id="test_dag_test_fail_fast_siblings", schedule=None, start_date=DEFAULT_DATE, fail_fast=True
@@ -2285,7 +2285,7 @@ class TestDag:
             assert archived.state == TaskInstanceState.SCHEDULED
 
     @pytest.mark.parametrize("callback_error", [None, RuntimeError])
-    def test_dag_test_retry_callback_keeps_attempt_live(self, testing_dag_bundle, callback_error):
+    def test_dag_test_retry_callback_keeps_attempt_live(self, testing_dag_bundle, callback_error) -> None:
         observed = []
 
         def on_retry(context):
@@ -2324,7 +2324,7 @@ class TestDag:
             assert ti.id != old_id
             assert ti.try_number == 2
 
-    def test_dag_test_with_fail_handler(self, testing_dag_bundle):
+    def test_dag_test_with_fail_handler(self, testing_dag_bundle) -> None:
         mock_handle_object_1 = mock.MagicMock()
         mock_handle_object_2 = mock.MagicMock()
 
@@ -2478,7 +2478,7 @@ class TestDag:
         assert resume_calls == [(["Approve"], {})]
 
     @pytest.mark.execution_timeout(60)
-    def test_dag_test_preserves_defer_kwargs_through_inline_trigger(self, testing_dag_bundle):
+    def test_dag_test_preserves_defer_kwargs_through_inline_trigger(self, testing_dag_bundle) -> None:
         """dag.test() must keep defer()-time kwargs when the inline trigger yields an event."""
         from airflow.providers.standard.triggers.temporal import TimeDeltaTrigger
 
@@ -2504,7 +2504,7 @@ class TestDag:
 
         assert seen_kwargs == ["vpc-abc123"]  # was [""] before the fix
 
-    def test_dag_connection_file(self, tmp_path, testing_dag_bundle):
+    def test_dag_connection_file(self, tmp_path, testing_dag_bundle) -> None:
         test_connections_string = """
 ---
 my_postgres_conn:
@@ -2590,7 +2590,7 @@ my_postgres_conn:
         task_instance: TI = task_instances[0]
         assert task_instance.state == ti_state_end
 
-    def test_next_dagrun_info_once(self):
+    def test_next_dagrun_info_once(self) -> None:
         dag = DAG("test_scheduler_dagrun_once", start_date=timezone.datetime(2015, 1, 1), schedule="@once")
         scheduler_dag = create_scheduler_dag(dag)
 
@@ -2673,7 +2673,7 @@ my_postgres_conn:
 
     @time_machine.travel(timezone.datetime(2020, 1, 5))
     @pytest.mark.parametrize("schedule", ("@daily", timedelta(days=1), cron_timetable("0 0 * * *")))
-    def test_next_dagrun_info_timedelta_schedule_and_catchup_false(self, schedule):
+    def test_next_dagrun_info_timedelta_schedule_and_catchup_false(self, schedule) -> None:
         """
         Test that the dag file processor does not create multiple dagruns
         if a dag is scheduled with 'timedelta' and catchup=False
@@ -2696,7 +2696,7 @@ my_postgres_conn:
         assert next_info.logical_date == timezone.datetime(2020, 1, 5)
 
     @time_machine.travel(timezone.datetime(2020, 5, 4))
-    def test_next_dagrun_info_timedelta_schedule_and_catchup_true(self):
+    def test_next_dagrun_info_timedelta_schedule_and_catchup_true(self) -> None:
         """
         Test that the dag file processor creates multiple dagruns
         if a dag is scheduled with 'timedelta' and catchup=True
@@ -2773,7 +2773,7 @@ my_postgres_conn:
         assert next_info is None, "failed next_dagrun_info should return None"
         _check_logs(caplog.records, data_interval)
 
-    def test_next_dagrun_after_auto_align(self):
+    def test_next_dagrun_after_auto_align(self) -> None:
         """
         Test if the schedule will be auto aligned with the start_date
         such that if the start_date coincides with the schedule the first
@@ -2853,7 +2853,7 @@ my_postgres_conn:
         assert next_info.logical_date.hour == 10
         assert next_info.logical_date.minute == 10
 
-    def test_next_dagrun_info_on_29_feb(self):
+    def test_next_dagrun_info_on_29_feb(self) -> None:
         dag = DAG(
             "test_scheduler_dagrun_29_feb", start_date=timezone.datetime(2024, 1, 1), schedule="0 0 29 2 *"
         )
@@ -2868,7 +2868,7 @@ my_postgres_conn:
         assert next_info.data_interval.start == timezone.datetime(2028, 2, 29)
         assert next_info.data_interval.end == timezone.datetime(2032, 2, 29)
 
-    def test_validate_params_on_trigger_dag(self, testing_dag_bundle):
+    def test_validate_params_on_trigger_dag(self, testing_dag_bundle) -> None:
         dag = DAG("dummy-dag", schedule=None, params={"param1": Param(type="string")})
         with pytest.raises(ValueError, match="No value passed"):
             sync_dag_to_db(dag).create_dagrun(
@@ -2906,7 +2906,7 @@ my_postgres_conn:
             triggered_by=DagRunTriggeredByType.TEST,
         )
 
-    def test_dag_owner_links(self, testing_dag_bundle):
+    def test_dag_owner_links(self, testing_dag_bundle) -> None:
         dag = DAG(
             "dag",
             schedule=None,
@@ -2994,7 +2994,7 @@ my_postgres_conn:
         assert len(dr.deadlines) == 1
         assert dr.deadlines[0].deadline_time == getattr(dr, reference_column, DEFAULT_DATE) + interval
 
-    def test_dag_with_multiple_deadlines(self, testing_dag_bundle, session):
+    def test_dag_with_multiple_deadlines(self, testing_dag_bundle, session) -> None:
         """Test that a Dag with multiple deadlines stores all deadlines and persists on re-serialization."""
         deadlines = [
             DeadlineAlert(
@@ -3087,7 +3087,7 @@ class TestDagModel:
     def teardown_method(self):
         self._clean()
 
-    def test_dags_needing_dagruns_not_too_early(self, testing_dag_bundle):
+    def test_dags_needing_dagruns_not_too_early(self, testing_dag_bundle) -> None:
         dag = DAG(dag_id="far_future_dag", schedule=None, start_date=timezone.datetime(2038, 1, 1))
         EmptyOperator(task_id="dummy", dag=dag, owner="airflow")
 
@@ -3111,7 +3111,7 @@ class TestDagModel:
         session.rollback()
         session.close()
 
-    def test_dags_needing_dagruns_assets(self, dag_maker, session):
+    def test_dags_needing_dagruns_assets(self, dag_maker, session) -> None:
         asset = Asset(uri="test://asset", group="test-group")
         with dag_maker(
             session=session,
@@ -3338,7 +3338,7 @@ class TestDagModel:
             == 2
         )
 
-    def test_dags_needing_dagruns_query_count(self, dag_maker, session):
+    def test_dags_needing_dagruns_query_count(self, dag_maker, session) -> None:
         """Test that dags_needing_dagruns avoids N+1 on adrq.asset access."""
         num_assets = 10
         assets = [Asset(uri=f"test://asset{i}", group="test-group") for i in range(num_assets)]
@@ -3373,7 +3373,7 @@ class TestDagModel:
             query, _ = DagModel.dags_needing_dagruns(session)
             query.all()
 
-    def test_dags_needing_dagruns_asset_aliases(self, dag_maker, session):
+    def test_dags_needing_dagruns_asset_aliases(self, dag_maker, session) -> None:
         # link asset_alias hello_alias to asset hello
         asset_model = AssetModel(uri="hello")
         asset_alias_model = AssetAliasModel(name="hello_alias")
@@ -3428,7 +3428,7 @@ class TestDagModel:
     @pytest.mark.parametrize("ref", [Asset.ref(name="1"), Asset.ref(uri="s3://bucket/assets/1")])
     @pytest.mark.want_activate_assets
     @pytest.mark.need_serialized_dag
-    def test_dags_needing_dagruns_asset_refs(self, dag_maker, session, ref):
+    def test_dags_needing_dagruns_asset_refs(self, dag_maker, session, ref) -> None:
         asset = Asset(name="1", uri="s3://bucket/assets/1")
 
         with dag_maker(dag_id="producer", schedule=None, session=session) as dag:
@@ -3456,7 +3456,7 @@ class TestDagModel:
 
     @pytest.mark.want_activate_assets
     @pytest.mark.need_serialized_dag
-    def test_dags_needing_dagruns_checking_stale_adrq(self, dag_maker, session):
+    def test_dags_needing_dagruns_checking_stale_adrq(self, dag_maker, session) -> None:
         asset = Asset(name="1", uri="s3://bucket/assets/1")
         dag_id_to_test = "test"
 
@@ -3483,7 +3483,7 @@ class TestDagModel:
         assert query.all() == []
         assert session.scalars(select(AssetDagRunQueue.target_dag_id)).all() == []
 
-    def test_max_active_runs_not_none(self, testing_dag_bundle):
+    def test_max_active_runs_not_none(self, testing_dag_bundle) -> None:
         dag = DAG(
             dag_id="test_max_active_runs_not_none",
             schedule=None,
@@ -3517,7 +3517,7 @@ class TestDagModel:
             (True, False, DagSchedulingState.PAUSED),
         ],
     )
-    def test_scheduling_state(self, is_paused, is_draining, expected):
+    def test_scheduling_state(self, is_paused, is_draining, expected) -> None:
         dag_model = DagModel(
             dag_id="test_scheduling_state",
             bundle_name="testing",
@@ -3528,7 +3528,7 @@ class TestDagModel:
         assert dag_model.scheduling_state == expected
 
     @pytest.mark.parametrize("state", list(DagSchedulingState))
-    def test_set_scheduling_state(self, state):
+    def test_set_scheduling_state(self, state) -> None:
         dag_model = DagModel(dag_id="test_set_scheduling_state", bundle_name="testing")
 
         dag_model.set_scheduling_state(state)
@@ -3538,7 +3538,7 @@ class TestDagModel:
         assert dag_model.is_draining is (state == DagSchedulingState.DRAINING)
 
     @pytest.mark.parametrize("state", list(DagSchedulingState))
-    def test_start_drain(self, state, session, testing_dag_bundle):
+    def test_start_drain(self, state, session, testing_dag_bundle) -> None:
         dag_model = DagModel(dag_id="test_start_drain", bundle_name="testing")
         dag_model.set_scheduling_state(state)
         session.add(dag_model)
@@ -3567,7 +3567,7 @@ class TestDagModel:
         assert session.scalar(select(DagModel.is_draining).where(DagModel.dag_id == dag_model.dag_id))
 
     @mock.patch("airflow.models.dag.with_row_locks", autospec=True, side_effect=with_row_locks)
-    def test_start_drain_locks_the_dag_row(self, mock_with_row_locks, session, testing_dag_bundle):
+    def test_start_drain_locks_the_dag_row(self, mock_with_row_locks, session, testing_dag_bundle) -> None:
         dag_model = DagModel(dag_id="test_start_drain_lock", bundle_name="testing", is_paused=True)
         session.add(dag_model)
         session.flush()
@@ -3576,7 +3576,7 @@ class TestDagModel:
 
         mock_with_row_locks.assert_called_once_with(mock.ANY, of=DagModel, session=session)
 
-    def test_dags_needing_dagruns_only_unpaused(self, testing_dag_bundle):
+    def test_dags_needing_dagruns_only_unpaused(self, testing_dag_bundle) -> None:
         """
         We should never create dagruns for unpaused DAGs
         """
@@ -3651,7 +3651,7 @@ class TestDagModel:
         session.rollback()
         session.close()
 
-    def test_relative_fileloc(self, session, testing_dag_bundle):
+    def test_relative_fileloc(self, session, testing_dag_bundle) -> None:
         rel_path = "test_assets.py"
         bundle_path = TEST_DAGS_FOLDER
         file_path = bundle_path / rel_path
@@ -3685,7 +3685,7 @@ class TestDagModel:
         assert sdm.dag.fileloc == str(file_path)
         assert sdm.dag.relative_fileloc == str(rel_path)
 
-    def test__processor_dags_folder(self, session, testing_dag_bundle):
+    def test__processor_dags_folder(self, session, testing_dag_bundle) -> None:
         """Only populated after deserializtion"""
         bundle_name = "testing"
 
@@ -3705,7 +3705,7 @@ class TestDagModel:
         assert sdm.dag._processor_dags_folder == settings.DAGS_FOLDER
 
     @pytest.mark.need_serialized_dag
-    def test_dags_needing_dagruns_triggered_date_by_dag_queued_times(self, session, dag_maker):
+    def test_dags_needing_dagruns_triggered_date_by_dag_queued_times(self, session, dag_maker) -> None:
         asset1 = Asset(uri="test://asset1", group="test-group")
         asset2 = Asset(uri="test://asset2", name="test_asset_2", group="test-group")
 
@@ -3859,7 +3859,7 @@ class TestDagModel:
             ]
         }
 
-    def test_get_team_name(self, testing_team):
+    def test_get_team_name(self, testing_team) -> None:
         session = settings.Session()
         dag_bundle = DagBundleModel(name="testing-team")
         dag_bundle.teams.append(testing_team)
@@ -3878,7 +3878,7 @@ class TestDagModel:
         assert DagModel.get_dagmodel(dag_id) is not None
         assert DagModel.get_team_name(dag_id, session=session) == "testing"
 
-    def test_get_team_name_no_team(self, testing_team):
+    def test_get_team_name_no_team(self, testing_team) -> None:
         session = settings.Session()
         dag_bundle = DagBundleModel(name="testing")
         session.add(dag_bundle)
@@ -3896,7 +3896,7 @@ class TestDagModel:
         assert DagModel.get_dagmodel(dag_id) is not None
         assert DagModel.get_team_name(dag_id, session=session) is None
 
-    def test_get_team_name_is_cached(self, testing_team):
+    def test_get_team_name_is_cached(self, testing_team) -> None:
         session = settings.Session()
         team_bundle = DagBundleModel(name="cache-team-bundle")
         team_bundle.teams.append(testing_team)
@@ -3924,7 +3924,7 @@ class TestDagModel:
         assert DagModel.get_team_name(dag_id, session=session) is None
 
     @pytest.mark.asyncio
-    async def test_get_team_name_async_shares_the_cache_of_get_team_name(self, testing_team):
+    async def test_get_team_name_async_shares_the_cache_of_get_team_name(self, testing_team) -> None:
         session = settings.Session()
         team_bundle = DagBundleModel(name="async-team-bundle")
         team_bundle.teams.append(testing_team)
@@ -3954,7 +3954,7 @@ class TestDagModel:
         async with create_session_async() as async_session:
             assert await DagModel.get_team_name_async(dag_id, session=async_session) is None
 
-    def test_get_dag_id_to_team_name_mapping(self, testing_team):
+    def test_get_dag_id_to_team_name_mapping(self, testing_team) -> None:
         session = settings.Session()
         bundle1 = DagBundleModel(name="bundle1")
         bundle1.teams.append(testing_team)
@@ -4018,12 +4018,12 @@ class TestDagModelPartitionMapperInfo:
             ),
         ],
     )
-    def test_is_rollup_asset(self, info, name, uri, expected):
+    def test_is_rollup_asset(self, info, name, uri, expected) -> None:
         dm = DagModel(dag_id="d")
         dm.partition_mapper_info = info
         assert dm.is_rollup_asset(name=name, uri=uri) is expected
 
-    def test_is_rollup_asset_raises_when_field_missing(self):
+    def test_is_rollup_asset_raises_when_field_missing(self) -> None:
         # ``is_rollup`` is required by the TypedDict contract; a missing field
         # signals a serialization bug that must surface, not silently default.
         dm = DagModel(dag_id="d")
@@ -4053,12 +4053,12 @@ class TestDagModelPartitionMapperInfo:
             ),
         ],
     )
-    def test_has_rollup_mappers(self, info, expected):
+    def test_has_rollup_mappers(self, info, expected) -> None:
         dm = DagModel(dag_id="d")
         dm.partition_mapper_info = info
         assert dm.has_rollup_mappers is expected
 
-    def test_has_rollup_mappers_raises_when_field_missing(self):
+    def test_has_rollup_mappers_raises_when_field_missing(self) -> None:
         # ``is_rollup`` is required by the TypedDict contract; a missing field
         # signals a serialization bug that must surface, not silently default.
         dm = DagModel(dag_id="d")
@@ -4078,7 +4078,7 @@ class TestQueries:
         clear_db_dag_bundles()
 
     @pytest.mark.parametrize("tasks_count", [3, 12])
-    def test_count_number_queries(self, tasks_count, testing_dag_bundle):
+    def test_count_number_queries(self, tasks_count, testing_dag_bundle) -> None:
         dag = DAG("test_dagrun_query_count", schedule=None, start_date=DEFAULT_DATE)
         for i in range(tasks_count):
             EmptyOperator(task_id=f"dummy_task_{i}", owner="test", dag=dag)
@@ -4307,7 +4307,7 @@ def test_dag_teardowns_property_lists_all_teardown_tasks():
     ],
     ids=["in-dag-restriction", "out-of-dag-restriction"],
 )
-def test_iter_dagrun_infos_between(start_date, expected_infos):
+def test_iter_dagrun_infos_between(start_date, expected_infos) -> None:
     dag = DAG(dag_id="test_get_dates", start_date=DEFAULT_DATE, schedule="@hourly")
     EmptyOperator(task_id="dummy", dag=dag)
 
@@ -4318,7 +4318,7 @@ def test_iter_dagrun_infos_between(start_date, expected_infos):
     assert expected_infos == list(iterator)
 
 
-def test_iter_dagrun_infos_between_partitioned_timetable():
+def test_iter_dagrun_infos_between_partitioned_timetable() -> None:
     """iter_dagrun_infos_between dispatches to iter_partition_dagrun_infos for partitioned timetables.
 
     Verifies:
@@ -4361,7 +4361,7 @@ def test_iter_dagrun_infos_between_partitioned_timetable():
     assert not any(info.run_after == after_to_date_partition for info in result)
 
 
-def test_iter_dagrun_infos_between_partitioned_subday_window_not_widened():
+def test_iter_dagrun_infos_between_partitioned_subday_window_not_widened() -> None:
     """Guard: a sub-day window through the full iter_dagrun_infos_between chain must
     not widen to the whole calendar day.
 
@@ -4514,7 +4514,7 @@ def test_get_next_data_interval(
         ],
     ],
 )
-def test__time_restriction(dag_maker, dag_date, tasks_date, catchup, restrict):
+def test__time_restriction(dag_maker, dag_date, tasks_date, catchup, restrict) -> None:
     """
     Test that _time_restriction correctly reflects the DAG's time constraints with different catchup settings.
 
@@ -4644,7 +4644,7 @@ class TestTaskClearingSetupTeardownBehavior:
             ).tasks
         )
 
-    def test_get_flat_relative_ids_with_setup(self):
+    def test_get_flat_relative_ids_with_setup(self) -> None:
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1, w1, w2, w3, w4, t1 = self.make_tasks(dag, "s1, w1, w2, w3, w4, t1")
 
@@ -4688,7 +4688,7 @@ class TestTaskClearingSetupTeardownBehavior:
         assert self.cleared_downstream(w3) == {s1, w3, t1, w4}
         assert self.cleared_upstream(w3) == {s1, w1, w2, w3, t1}
 
-    def test_get_flat_relative_ids_with_setup_nested_ctx_mgr(self):
+    def test_get_flat_relative_ids_with_setup_nested_ctx_mgr(self) -> None:
         """Let's test some gnarlier cases here"""
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1, t1, s2, t2 = self.make_tasks(dag, "s1, t1, s2, t2")
@@ -4699,7 +4699,7 @@ class TestTaskClearingSetupTeardownBehavior:
                     BaseOperator(task_id="w3")
         # to_do: implement tests
 
-    def test_get_flat_relative_ids_with_setup_nested_no_ctx_mgr(self):
+    def test_get_flat_relative_ids_with_setup_nested_no_ctx_mgr(self) -> None:
         """Let's test some gnarlier cases here"""
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1, t1, s2, t2, w1, w2, w3 = self.make_tasks(dag, "s1, t1, s2, t2, w1, w2, w3")
@@ -4725,7 +4725,7 @@ class TestTaskClearingSetupTeardownBehavior:
         # t1 not included because t1 is not downstream
         assert self.cleared_downstream(w3) == {s2, w3, t2}
 
-    def test_get_flat_relative_ids_follows_teardowns(self):
+    def test_get_flat_relative_ids_follows_teardowns(self) -> None:
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1, w1, w2, t1 = self.make_tasks(dag, "s1, w1, w2, t1")
         s1 >> w1 >> [w2, t1]
@@ -4743,7 +4743,7 @@ class TestTaskClearingSetupTeardownBehavior:
         assert w1.get_flat_relative_ids(upstream=False) == {"t1", "w2", "s2"}
         assert self.cleared_downstream(w1) == {s1, w1, w2, t1, s2}
 
-    def test_get_flat_relative_ids_two_tasks_diff_setup_teardowns(self):
+    def test_get_flat_relative_ids_two_tasks_diff_setup_teardowns(self) -> None:
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1, t1, s2, t2, w1, w2 = self.make_tasks(dag, "s1, t1, s2, t2, w1, w2")
         s1 >> w1 >> [w2, t1]
@@ -4758,7 +4758,7 @@ class TestTaskClearingSetupTeardownBehavior:
         assert set(w2.get_upstreams_only_setups_and_teardowns()) == {s2, t2}
         assert self.cleared_downstream(w2) == {s2, w2, t2}
 
-    def test_get_flat_relative_ids_one_task_multiple_setup_teardowns(self):
+    def test_get_flat_relative_ids_one_task_multiple_setup_teardowns(self) -> None:
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1a, s1b, t1, s2, t2, s3, t3a, t3b, w1, w2 = self.make_tasks(
                 dag, "s1a, s1b, t1, s2, t2, s3, t3a, t3b, w1, w2"
@@ -4780,7 +4780,7 @@ class TestTaskClearingSetupTeardownBehavior:
         assert set(w2.get_upstreams_only_setups_and_teardowns()) == {s2, t2, s3, t3a, t3b}
         assert self.cleared_downstream(w2) == {s2, s3, w2, t2, t3a, t3b}
 
-    def test_get_flat_relative_ids_with_setup_and_groups(self):
+    def test_get_flat_relative_ids_with_setup_and_groups(self) -> None:
         """
         This is a dag with a setup / teardown at dag level and two task groups that have
         their own setups / teardowns.
@@ -4847,7 +4847,7 @@ class TestTaskClearingSetupTeardownBehavior:
             "g2.w2",
         }
 
-    def test_clear_upstream_not_your_setup(self):
+    def test_clear_upstream_not_your_setup(self) -> None:
         """
         When you have a work task that comes after a setup, then if you clear upstream
         the setup (and its teardown) will be cleared even though strictly speaking you don't
@@ -4863,7 +4863,7 @@ class TestTaskClearingSetupTeardownBehavior:
             # is upstream of w2) and t1 since it's the teardown for s1 even though not downstream of w1
             assert self.cleared_upstream(w2) == {s1, w2, t1}
 
-    def test_clearing_teardown_no_clear_setup(self):
+    def test_clearing_teardown_no_clear_setup(self) -> None:
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1, w1, t1 = self.make_tasks(dag, "s1, w1, t1")
             s1 >> t1
@@ -4875,7 +4875,7 @@ class TestTaskClearingSetupTeardownBehavior:
             # though, of course, clearing w1 clears them all
             assert self.cleared_downstream(w1) == {s1, w1, t1}
 
-    def test_clearing_setup_clears_teardown(self):
+    def test_clearing_setup_clears_teardown(self) -> None:
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1, w1, t1 = self.make_tasks(dag, "s1, w1, t1")
             s1 >> t1
@@ -4898,7 +4898,7 @@ class TestTaskClearingSetupTeardownBehavior:
             (True, True, {"my_setup", "my_work", "my_teardown"}),
         ],
     )
-    def test_clearing_setup_clears_teardown_taskflow(self, upstream, downstream, expected):
+    def test_clearing_setup_clears_teardown_taskflow(self, upstream, downstream, expected) -> None:
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
 
             @setup
@@ -4922,7 +4922,7 @@ class TestTaskClearingSetupTeardownBehavior:
             ).tasks
         } == expected
 
-    def test_get_flat_relative_ids_two_tasks_diff_setup_teardowns_deeper(self):
+    def test_get_flat_relative_ids_two_tasks_diff_setup_teardowns_deeper(self) -> None:
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1, t1, s2, t2, w1, w2, s3, w3, t3 = self.make_tasks(dag, "s1, t1, s2, t2, w1, w2, s3, w3, t3")
         s1 >> w1 >> t1
@@ -4948,7 +4948,7 @@ class TestTaskClearingSetupTeardownBehavior:
         # but, t3 is included since it's a teardown for s2
         assert self.cleared_downstream(w1) == {s1, w1, t1, s2, w2, t2, t3}
 
-    def test_clearing_behavior_multiple_setups_for_work_task(self):
+    def test_clearing_behavior_multiple_setups_for_work_task(self) -> None:
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1, t1, s2, t2, w1, w2, s3, w3, t3 = self.make_tasks(dag, "s1, t1, s2, t2, w1, w2, s3, w3, t3")
         s1 >> t1
@@ -4967,7 +4967,7 @@ class TestTaskClearingSetupTeardownBehavior:
         assert self.cleared_neither(s3) == {s3, t3}
         assert self.cleared_neither(s2) == {s2, t2}
 
-    def test_clearing_behavior_multiple_setups_for_work_task2(self):
+    def test_clearing_behavior_multiple_setups_for_work_task2(self) -> None:
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1, t1, s2, t2, w1, w2, s3, w3, t3 = self.make_tasks(dag, "s1, t1, s2, t2, w1, w2, s3, w3, t3")
         s1 >> t1
@@ -5038,7 +5038,7 @@ class TestTaskClearingSetupTeardownBehavior:
         # s2 included since upstream, and t2 included since s2 included
         assert self.cleared_upstream(t1) == {s1, t1, s2, t2, w1}
 
-    def test_clearing_behavior_just_teardown(self):
+    def test_clearing_behavior_just_teardown(self) -> None:
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1, t1 = self.make_tasks(dag, "s1, t1")
         s1 >> t1
@@ -5051,7 +5051,7 @@ class TestTaskClearingSetupTeardownBehavior:
         assert self.cleared_downstream(s1) == {s1, t1}
         assert self.cleared_neither(s1) == {s1, t1}
 
-    def test_validate_setup_teardown_trigger_rule(self):
+    def test_validate_setup_teardown_trigger_rule(self) -> None:
         with DAG(
             dag_id="direct_setup_trigger_rule", start_date=pendulum.now(), schedule=None, catchup=False
         ) as dag:
@@ -5072,7 +5072,7 @@ class TestTaskClearingSetupTeardownBehavior:
         (False, "some-version", "some-version"),
     ],
 )
-def test_disable_bundle_versioning(disable, bundle_version, expected, dag_maker, session, clear_dags):
+def test_disable_bundle_versioning(disable, bundle_version, expected, dag_maker, session, clear_dags) -> None:
     """When bundle versioning is disabled for a dag, the dag run should not have a bundle version."""
 
     def hello():
@@ -5100,7 +5100,7 @@ def test_disable_bundle_versioning(disable, bundle_version, expected, dag_maker,
     assert dr.bundle_version == expected
 
 
-def test_create_dagrun_uses_resolved_bundle_version_for_integrity(dag_maker, session, clear_dags):
+def test_create_dagrun_uses_resolved_bundle_version_for_integrity(dag_maker, session, clear_dags) -> None:
     """
     When no explicit bundle_version is passed, the live dag drives TI creation and
     created_dag_version points to the latest serialized version.  DagRun.bundle_version
@@ -5143,7 +5143,7 @@ def test_create_dagrun_uses_resolved_bundle_version_for_integrity(dag_maker, ses
     assert {ti.task_id for ti in dr.get_task_instances(session=session)} == {"t1", "t2"}
 
 
-def test_create_dagrun_without_bundle_version_uses_live_dag(dag_maker, session, clear_dags):
+def test_create_dagrun_without_bundle_version_uses_live_dag(dag_maker, session, clear_dags) -> None:
     """
     When no explicit bundle_version is passed, TIs are created from the live dag even if
     DagModel.bundle_version points to an older version.  This confirms backfills and other
@@ -5186,7 +5186,7 @@ def test_create_dagrun_without_bundle_version_uses_live_dag(dag_maker, session, 
     assert dr.bundle_version == "v1"
 
 
-def test_get_run_data_interval():
+def test_get_run_data_interval() -> None:
     with DAG("dag", schedule=None, start_date=DEFAULT_DATE) as dag:
         EmptyOperator(task_id="empty_task")
 
@@ -5201,7 +5201,7 @@ def test_get_run_data_interval():
 
 
 @pytest.mark.need_serialized_dag
-def test_get_run_data_interval_pre_aip_39():
+def test_get_run_data_interval_pre_aip_39() -> None:
     with DAG(
         "dag",
         schedule="0 0 * * *",

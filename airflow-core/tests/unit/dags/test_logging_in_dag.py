@@ -26,7 +26,7 @@ from airflow.providers.standard.operators.python import PythonOperator
 logger = logging.getLogger(__name__)
 
 
-def test_logging_fn(**kwargs):
+def test_logging_fn(**kwargs) -> None:
     """
     Tests DAG logging.
 

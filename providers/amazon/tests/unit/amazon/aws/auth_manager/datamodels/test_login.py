@@ -30,17 +30,17 @@ from airflow.providers.amazon.aws.auth_manager.datamodels.login import LoginResp
 
 
 class TestLoginResponse:
-    def test_login_response_valid(self):
+    def test_login_response_valid(self) -> None:
         token = "test_aws_jwt_access_token_12345"
         response = LoginResponse(access_token=token)
         assert response.access_token == token
         assert response.model_dump() == {"access_token": token}
 
-    def test_login_response_from_dict(self):
+    def test_login_response_from_dict(self) -> None:
         data = {"access_token": "valid_token"}
         response = LoginResponse.model_validate(data)
         assert response.access_token == "valid_token"
 
-    def test_login_response_missing_access_token(self):
+    def test_login_response_missing_access_token(self) -> None:
         with pytest.raises(ValidationError):
             LoginResponse.model_validate({})

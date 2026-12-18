@@ -57,7 +57,7 @@ def trigger():
 
 
 class TestCloudBatchJobFinishedTrigger:
-    def test_serialization(self, trigger):
+    def test_serialization(self, trigger) -> None:
         classpath, kwargs = trigger.serialize()
         assert classpath == "airflow.providers.google.cloud.triggers.cloud_batch.CloudBatchJobFinishedTrigger"
         assert kwargs == {

@@ -33,7 +33,7 @@ pytestmark = pytest.mark.db_test
 
 class TestGetAuthLinks:
     @mock.patch("airflow.api_fastapi.core_api.routes.ui.auth.get_auth_manager")
-    def test_should_response_200(self, mock_get_auth_manager, test_client):
+    def test_should_response_200(self, mock_get_auth_manager, test_client) -> None:
         mock_get_auth_manager.return_value.get_authorized_menu_items.return_value = [
             MenuItem.VARIABLES,
             MenuItem.CONNECTIONS,
@@ -53,13 +53,13 @@ class TestGetAuthLinks:
             ],
         }
 
-    def test_with_unauthenticated_user(self, unauthenticated_test_client):
+    def test_with_unauthenticated_user(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/auth/menus")
         assert response.status_code == 401
         assert response.json() == {"detail": "Not authenticated"}
 
     @mock.patch.object(SimpleAuthManager, "filter_authorized_menu_items", return_value=[])
-    def test_with_unauthorized_user(self, _, unauthorized_test_client):
+    def test_with_unauthorized_user(self, _, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/auth/menus")
         assert response.status_code == 200
         assert response.json() == {"authorized_menu_items": [], "extra_menu_items": []}
@@ -72,7 +72,7 @@ class TestGetMeResponse:
         yield
         clear_db_teams()
 
-    def test_should_response_200_with_authenticated_user(self, test_client):
+    def test_should_response_200_with_authenticated_user(self, test_client) -> None:
         """Test /auth/me endpoint with SimpleAuthManager authenticated user."""
         response = test_client.get("/auth/me")
 
@@ -85,7 +85,7 @@ class TestGetMeResponse:
         }
 
     @mock.patch.object(SimpleAuthManagerUser, "get_display_name", return_value="Test User")
-    def test_display_name_comes_from_auth_manager(self, _, test_client):
+    def test_display_name_comes_from_auth_manager(self, _, test_client) -> None:
         """The display name is the auth manager's ``get_display_name()``, not ``get_name()``."""
         response = test_client.get("/auth/me")
 
@@ -94,7 +94,7 @@ class TestGetMeResponse:
         assert response.json()["display_name"] == "Test User"
 
     @mock.patch.object(SimpleAuthManagerUser, "get_display_name", return_value=None)
-    def test_display_name_falls_back_to_username(self, _, test_client):
+    def test_display_name_falls_back_to_username(self, _, test_client) -> None:
         """An auth manager returning no display name falls back to ``get_name()``."""
         response = test_client.get("/auth/me")
 
@@ -102,7 +102,7 @@ class TestGetMeResponse:
         assert response.json()["display_name"] == "test"
 
     @conf_vars({("core", "multi_team"): "true"})
-    def test_teams_of_user_authorized_on_all_teams(self, test_client, session):
+    def test_teams_of_user_authorized_on_all_teams(self, test_client, session) -> None:
         session.add_all([Team(name="team2"), Team(name="team1")])
         session.commit()
 
@@ -113,7 +113,7 @@ class TestGetMeResponse:
 
     @conf_vars({("core", "multi_team"): "true"})
     @mock.patch.object(SimpleAuthManager, "_is_admin", return_value=False)
-    def test_teams_limited_to_the_teams_the_user_belongs_to(self, _, test_client, session):
+    def test_teams_limited_to_the_teams_the_user_belongs_to(self, _, test_client, session) -> None:
         session.add_all([Team(name="team1"), Team(name="team2")])
         session.commit()
 
@@ -125,7 +125,7 @@ class TestGetMeResponse:
 
     @conf_vars({("core", "multi_team"): "true"})
     @mock.patch.object(SimpleAuthManager, "_is_admin", return_value=False)
-    def test_teams_empty_when_user_belongs_to_no_team(self, _, test_client, session):
+    def test_teams_empty_when_user_belongs_to_no_team(self, _, test_client, session) -> None:
         session.add(Team(name="team2"))
         session.commit()
 
@@ -134,7 +134,7 @@ class TestGetMeResponse:
         assert response.status_code == 200
         assert response.json()["teams"] == []
 
-    def test_with_unauthenticated_user(self, unauthenticated_test_client):
+    def test_with_unauthenticated_user(self, unauthenticated_test_client) -> None:
         """Test /auth/me endpoint with no authentication."""
         response = unauthenticated_test_client.get("/auth/me")
         assert response.status_code == 401
@@ -142,7 +142,7 @@ class TestGetMeResponse:
 
 
 class TestGenerateToken:
-    def test_generate_api_token(self, test_client):
+    def test_generate_api_token(self, test_client) -> None:
         """Test generating an API token returns correct response shape."""
         response = test_client.post("/auth/token", json={"token_type": "api"})
 
@@ -152,7 +152,7 @@ class TestGenerateToken:
         assert data["token_type"] == "api"
         assert data["expires_in_seconds"] == 86400  # default jwt_expiration_time
 
-    def test_generate_cli_token(self, test_client):
+    def test_generate_cli_token(self, test_client) -> None:
         """Test generating a CLI token uses jwt_cli_expiration_time config."""
         response = test_client.post("/auth/token", json={"token_type": "cli"})
 
@@ -164,7 +164,7 @@ class TestGenerateToken:
         assert isinstance(data["expires_in_seconds"], int)
         assert data["expires_in_seconds"] > 0
 
-    def test_default_token_type_is_api(self, test_client):
+    def test_default_token_type_is_api(self, test_client) -> None:
         """Test that the default token type is API when not specified."""
         response = test_client.post("/auth/token", json={})
 
@@ -172,7 +172,7 @@ class TestGenerateToken:
         data = response.json()
         assert data["token_type"] == "api"
 
-    def test_unauthenticated_request(self, unauthenticated_test_client):
+    def test_unauthenticated_request(self, unauthenticated_test_client) -> None:
         """Test that unauthenticated requests are rejected."""
         response = unauthenticated_test_client.post("/auth/token", json={"token_type": "api"})
         assert response.status_code == 401

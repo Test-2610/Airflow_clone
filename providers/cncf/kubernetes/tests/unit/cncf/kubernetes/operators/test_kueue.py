@@ -65,11 +65,11 @@ class TestKubernetesInstallKueueOperator:
             kubernetes_conn_id=TEST_K8S_CONN_ID,
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = {"kueue_version", "kubernetes_conn_id"}
         assert set(KubernetesInstallKueueOperator.template_fields) == expected_template_fields
 
-    def test_kueue_yaml_url_uses_rendered_version(self):
+    def test_kueue_yaml_url_uses_rendered_version(self) -> None:
         with DAG("kueue", schedule=None, start_date=datetime(2020, 1, 1)):
             op = KubernetesInstallKueueOperator(
                 task_id=TEST_TASK_ID,
@@ -83,7 +83,7 @@ class TestKubernetesInstallKueueOperator:
         )
 
     @mock.patch(KUEUE_OPERATORS_PATH.format("KubernetesHook"))
-    def test_hook(self, mock_hook):
+    def test_hook(self, mock_hook) -> None:
         mock_hook_instance = mock_hook.return_value
 
         actual_hook = self.operator.hook
@@ -93,7 +93,7 @@ class TestKubernetesInstallKueueOperator:
 
     @mock.patch(KUEUE_OPERATORS_PATH.format("KubernetesInstallKueueOperator.log"))
     @mock.patch(KUEUE_OPERATORS_PATH.format("KubernetesHook"))
-    def test_execute(self, mock_hook, mock_log):
+    def test_execute(self, mock_hook, mock_log) -> None:
         mock_get_yaml_content_from_file = mock_hook.return_value.get_yaml_content_from_file
         mock_yaml_objects = mock_get_yaml_content_from_file.return_value
 
@@ -109,7 +109,7 @@ class TestKubernetesInstallKueueOperator:
 
     @mock.patch(KUEUE_OPERATORS_PATH.format("KubernetesInstallKueueOperator.log"))
     @mock.patch(KUEUE_OPERATORS_PATH.format("KubernetesHook"))
-    def test_execute_already_exist(self, mock_hook, mock_log):
+    def test_execute_already_exist(self, mock_hook, mock_log) -> None:
         mock_get_yaml_content_from_file = mock_hook.return_value.get_yaml_content_from_file
         mock_yaml_objects = mock_get_yaml_content_from_file.return_value
         mock_apply_from_yaml_file = mock_hook.return_value.apply_from_yaml_file
@@ -125,7 +125,7 @@ class TestKubernetesInstallKueueOperator:
 
     @mock.patch(KUEUE_OPERATORS_PATH.format("KubernetesInstallKueueOperator.log"))
     @mock.patch(KUEUE_OPERATORS_PATH.format("KubernetesHook"))
-    def test_execute_error(self, mock_hook, mock_log):
+    def test_execute_error(self, mock_hook, mock_log) -> None:
         mock_get_yaml_content_from_file = mock_hook.return_value.get_yaml_content_from_file
         mock_yaml_objects = mock_get_yaml_content_from_file.return_value
         mock_apply_from_yaml_file = mock_hook.return_value.apply_from_yaml_file
@@ -147,7 +147,7 @@ class TestKubernetesInstallKueueOperator:
 
     @mock.patch(KUEUE_OPERATORS_PATH.format("KubernetesInstallKueueOperator.log"))
     @mock.patch(KUEUE_OPERATORS_PATH.format("KubernetesHook"))
-    def test_execute_non_json_response(self, mock_hook, mock_log):
+    def test_execute_non_json_response(self, mock_hook, mock_log) -> None:
         """Test handling of non-JSON API response bodies (e.g., 429 errors)."""
         mock_get_yaml_content_from_file = mock_hook.return_value.get_yaml_content_from_file
         mock_yaml_objects = mock_get_yaml_content_from_file.return_value
@@ -170,11 +170,11 @@ class TestKubernetesInstallKueueOperator:
 
 
 class TestKubernetesStartKueueJobOperator:
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = {"queue_name"} | set(KubernetesJobOperator.template_fields)
         assert set(KubernetesStartKueueJobOperator.template_fields) == expected_template_fields
 
-    def test_init(self):
+    def test_init(self) -> None:
         operator = KubernetesStartKueueJobOperator(
             task_id=TEST_TASK_ID, queue_name=TEST_QUEUE_NAME, suspend=True
         )
@@ -184,7 +184,7 @@ class TestKubernetesStartKueueJobOperator:
         assert operator.labels == {"kueue.x-k8s.io/queue-name": TEST_QUEUE_NAME}
         assert operator.annotations == {"kueue.x-k8s.io/queue-name": TEST_QUEUE_NAME}
 
-    def test_init_suspend_is_false(self):
+    def test_init_suspend_is_false(self) -> None:
         expected_error_message = (
             "The `suspend` parameter can't be False. If you want to use Kueue for running Job"
             " in a Kubernetes cluster, set the `suspend` parameter to True."
@@ -193,7 +193,7 @@ class TestKubernetesStartKueueJobOperator:
             KubernetesStartKueueJobOperator(task_id=TEST_TASK_ID, queue_name=TEST_QUEUE_NAME, suspend=False)
 
     @mock.patch(KUEUE_OPERATORS_PATH.format("KubernetesStartKueueJobOperator.log"))
-    def test_init_suspend_is_none(self, mock_log):
+    def test_init_suspend_is_none(self, mock_log) -> None:
         expected_info_message = (
             "You have not set parameter `suspend` in class %s. "
             "For running a Job in Kueue the `suspend` parameter has been set to True."
@@ -258,19 +258,19 @@ class TestKubernetesStartKueueJobOperatorWait:
         )
 
     @mock.patch.object(KubernetesJobOperator, "execute", autospec=True)
-    def test_execute_without_wait_runs_job_operator(self, mock_execute):
+    def test_execute_without_wait_runs_job_operator(self, mock_execute) -> None:
         operator = self.build_operator()
         operator.wait_until_job_complete = False
 
         assert operator.execute({}) == mock_execute.return_value
         self.mock_hook.get_job_status.assert_not_called()
 
-    def test_execute_raises_when_parallelism_is_less_than_1(self):
+    def test_execute_raises_when_parallelism_is_less_than_1(self) -> None:
         with pytest.raises(ValueError, match="parallelism cannot be less than 1"):
             self.build_operator(parallelism=0).execute(self.build_context())
         self.mock_create_job.assert_not_called()
 
-    def test_execute_waits_through_preemption_and_reads_pods_of_last_run(self):
+    def test_execute_waits_through_preemption_and_reads_pods_of_last_run(self) -> None:
         """Kueue admits the Job, preempts it (its first pod is deleted), admits it again, then it completes."""
         last_run = build_pod("last-run", base="terminated", sidecar="running", phase="Succeeded")
         self.set_pods([build_pod("first-run", base="running", sidecar="running")], [last_run], [last_run])
@@ -295,7 +295,7 @@ class TestKubernetesStartKueueJobOperatorWait:
             pod=last_run, containers="base"
         )
 
-    def test_execute_writes_logs_of_pods_when_job_failed(self):
+    def test_execute_writes_logs_of_pods_when_job_failed(self) -> None:
         failed = build_pod("failed", base="terminated", phase="Failed")
         self.set_pods([failed])
         self.mock_hook.get_job_status.side_effect = [build_job(True), build_job(False, "Failed")]
@@ -306,7 +306,7 @@ class TestKubernetesStartKueueJobOperatorWait:
             pod=failed, containers=["base", "side"]
         )
 
-    def test_execute_complete_writes_logs_of_other_pods_when_logs_of_a_pod_cannot_be_read(self):
+    def test_execute_complete_writes_logs_of_other_pods_when_logs_of_a_pod_cannot_be_read(self) -> None:
         evicted = build_pod("evicted", phase="Failed")
         succeeded = build_pod("succeeded", base="terminated", phase="Succeeded")
         self.set_pods([evicted, succeeded])
@@ -320,7 +320,7 @@ class TestKubernetesStartKueueJobOperatorWait:
             mock.call(pod=succeeded, containers="base"),
         ]
 
-    def test_execute_deferrable_defers_to_kueue_job_trigger_until_execution_timeout(self):
+    def test_execute_deferrable_defers_to_kueue_job_trigger_until_execution_timeout(self) -> None:
         with pytest.raises(TaskDeferred) as deferred:
             self.build_operator(deferrable=True, execution_timeout=timedelta(minutes=5)).execute(
                 self.build_context()
@@ -419,7 +419,7 @@ class TestKubernetesStartKueueJobOperatorWait:
         mock_execute_complete.assert_called_once_with(operator, context, event)
         self.mock_client.list_namespaced_pod.assert_not_called()
 
-    def test_execute_complete_returns_xcom_of_succeeded_pods_of_the_job(self):
+    def test_execute_complete_returns_xcom_of_succeeded_pods_of_the_job(self) -> None:
         self.set_pods(
             [
                 build_pod("succeeded", base="terminated", phase="Succeeded"),
@@ -438,7 +438,7 @@ class TestKubernetesStartKueueJobOperatorWait:
 
         assert result == [{"a": 1}]
 
-    def test_execute_complete_orders_xcom_by_pod_name(self):
+    def test_execute_complete_orders_xcom_by_pod_name(self) -> None:
         self.set_pods(
             [build_pod(name, base="terminated", phase="Succeeded") for name in ("job-1-b", "job-0-a")]
         )

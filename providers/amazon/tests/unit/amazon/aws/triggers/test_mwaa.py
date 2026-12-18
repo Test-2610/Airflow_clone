@@ -44,7 +44,7 @@ TRIGGER_TASK_KWARGS = {
 
 
 class TestMwaaDagRunCompletedTrigger:
-    def test_init_states(self):
+    def test_init_states(self) -> None:
         trigger = MwaaDagRunCompletedTrigger(**TRIGGER_DAG_RUN_KWARGS)
         assert trigger.success_states == {DagRunState.SUCCESS.value}
         assert trigger.failure_states == {DagRunState.FAILED.value}
@@ -80,23 +80,23 @@ class TestMwaaDagRunCompletedTrigger:
             tuple(sorted(a.items())) for a in expected_acceptors
         }
 
-    def test_init_fail(self):
+    def test_init_fail(self) -> None:
         with pytest.raises(ValueError, match=r".*success_states.*failure_states.*"):
             MwaaDagRunCompletedTrigger(
                 **TRIGGER_DAG_RUN_KWARGS, success_states=("a", "b"), failure_states=("b", "c")
             )
 
-    def test_overwritten_conn_passed_to_hook(self):
+    def test_overwritten_conn_passed_to_hook(self) -> None:
         OVERWRITTEN_CONN = "new-conn-id"
         op = MwaaDagRunCompletedTrigger(**TRIGGER_DAG_RUN_KWARGS, aws_conn_id=OVERWRITTEN_CONN)
         assert op.hook().aws_conn_id == OVERWRITTEN_CONN
 
-    def test_no_conn_passed_to_hook(self):
+    def test_no_conn_passed_to_hook(self) -> None:
         DEFAULT_CONN = "aws_default"
         op = MwaaDagRunCompletedTrigger(**TRIGGER_DAG_RUN_KWARGS)
         assert op.hook().aws_conn_id == DEFAULT_CONN
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         success_states = ["a", "b"]
         failure_states = ["c", "d"]
         trigger = MwaaDagRunCompletedTrigger(
@@ -113,7 +113,7 @@ class TestMwaaDagRunCompletedTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(MwaaHook, "get_waiter")
     @mock.patch.object(MwaaHook, "get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = MwaaDagRunCompletedTrigger(**TRIGGER_DAG_RUN_KWARGS)
@@ -129,23 +129,23 @@ class TestMwaaDagRunCompletedTrigger:
 
 
 class TestMwaaTaskCompletedTrigger:
-    def test_overwritten_conn_passed_to_hook(self):
+    def test_overwritten_conn_passed_to_hook(self) -> None:
         OVERWRITTEN_CONN = "new-conn-id"
         op = MwaaTaskCompletedTrigger(**TRIGGER_TASK_KWARGS, aws_conn_id=OVERWRITTEN_CONN)
         assert op.hook().aws_conn_id == OVERWRITTEN_CONN
 
-    def test_no_conn_passed_to_hook(self):
+    def test_no_conn_passed_to_hook(self) -> None:
         DEFAULT_CONN = "aws_default"
         op = MwaaTaskCompletedTrigger(**TRIGGER_TASK_KWARGS)
         assert op.hook().aws_conn_id == DEFAULT_CONN
 
-    def test_init_fail(self):
+    def test_init_fail(self) -> None:
         with pytest.raises(ValueError, match=r".*success_states.*failure_states.*"):
             MwaaTaskCompletedTrigger(
                 **TRIGGER_TASK_KWARGS, success_states=("a", "b"), failure_states=("b", "c")
             )
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         success_states = ["a", "b"]
         failure_states = ["c", "d"]
         trigger = MwaaTaskCompletedTrigger(
@@ -163,7 +163,7 @@ class TestMwaaTaskCompletedTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(MwaaHook, "get_waiter")
     @mock.patch.object(MwaaHook, "get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = MwaaTaskCompletedTrigger(**TRIGGER_TASK_KWARGS)

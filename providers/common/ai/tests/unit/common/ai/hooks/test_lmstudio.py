@@ -58,13 +58,13 @@ class TestBuildNativeRoot:
             "http://h:1234/",
         ],
     )
-    def test_returns_server_root(self, base_url):
+    def test_returns_server_root(self, base_url) -> None:
         assert build_lmstudio_native_root(base_url) == "http://h:1234"
 
 
 class TestLMStudioBackendBaseUrl:
     @pytest.mark.parametrize("base_url", [None, ""], ids=["base-url-none", "base-url-empty"])
-    def test_missing_base_url_raises_value_error(self, base_url):
+    def test_missing_base_url_raises_value_error(self, base_url) -> None:
         with pytest.raises(ValueError, match="needs a base_url"):
             LMStudioBackend(base_url=base_url, model_name="qwen3")
 
@@ -198,7 +198,7 @@ class TestLMStudioBackendLoad:
         assert exc_info.value.response.status_code == 404
         assert isinstance(exc_info.value.__cause__, httpx2.HTTPStatusError)
 
-    def test_list_error_says_listing_failed_not_loading(self):
+    def test_list_error_says_listing_failed_not_loading(self) -> None:
         backend = _build_backend(lambda request: httpx2.Response(401, json={"error": "unauthorized"}))
 
         with pytest.raises(httpx2.HTTPStatusError) as exc_info:
@@ -281,7 +281,7 @@ class TestLMStudioBackendLoad:
 
         assert isinstance(exc_info.value.__cause__, httpx2.ReadTimeout)
 
-    def test_list_timeout_says_listing_timed_out_not_loading(self):
+    def test_list_timeout_says_listing_timed_out_not_loading(self) -> None:
         def handler(request: httpx2.Request) -> httpx2.Response:
             raise httpx2.ReadTimeout("slow", request=request)
 
@@ -290,7 +290,7 @@ class TestLMStudioBackendLoad:
 
         assert "loading" not in str(exc_info.value)
 
-    def test_connect_timeout_says_server_was_not_reached(self):
+    def test_connect_timeout_says_server_was_not_reached(self) -> None:
         def handler(request: httpx2.Request) -> httpx2.Response:
             raise httpx2.ConnectTimeout("no route", request=request)
 

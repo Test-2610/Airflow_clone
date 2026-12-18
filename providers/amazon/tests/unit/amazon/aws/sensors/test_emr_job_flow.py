@@ -235,7 +235,7 @@ class TestEmrJobFlowSensor:
         calls = [mock.call(ClusterId="j-8989898989")] * 2
         mocked_hook_client.describe_cluster.assert_has_calls(calls=calls)
 
-    def test_different_target_states(self, mocked_hook_client):
+    def test_different_target_states(self, mocked_hook_client) -> None:
         mocked_hook_client.describe_cluster.side_effect = [
             DESCRIBE_CLUSTER_STARTING_RETURN,  # return False
             DESCRIBE_CLUSTER_BOOTSTRAPPING_RETURN,  # return False
@@ -260,7 +260,7 @@ class TestEmrJobFlowSensor:
         calls = [mock.call(ClusterId="j-8989898989")] * 3
         mocked_hook_client.describe_cluster.assert_has_calls(calls)
 
-    def test_sensor_defer(self):
+    def test_sensor_defer(self) -> None:
         """Test the execute method raise TaskDeferred if running sensor in deferrable mode"""
         sensor = EmrJobFlowSensor(
             task_id="test_task",

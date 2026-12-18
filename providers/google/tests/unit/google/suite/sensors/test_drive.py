@@ -31,7 +31,7 @@ TEST_IMPERSONATION_CHAIN = ["ACCOUNT_1", "ACCOUNT_2", "ACCOUNT_3"]
 
 class TestGoogleDriveFileSensor:
     @mock.patch("airflow.providers.google.suite.sensors.drive.GoogleDriveHook")
-    def test_should_pass_argument_to_hook(self, mock_hook):
+    def test_should_pass_argument_to_hook(self, mock_hook) -> None:
         task = GoogleDriveFileExistenceSensor(
             task_id="task-id",
             folder_id=TEST_FOLDER_ID,

@@ -130,18 +130,18 @@ class TestSFTPHook:
             os.remove(os.path.join(temp_dir, file_name))
         self.update_connection(self.old_login)
 
-    def test_get_conn(self):
+    def test_get_conn(self) -> None:
         output = self.hook.get_conn()
         assert isinstance(output, paramiko.SFTPClient)
         assert self.hook.conn is not None
 
-    def test_close_conn(self):
+    def test_close_conn(self) -> None:
         self.hook.conn = self.hook.get_conn()
         assert self.hook.conn is not None
         self.hook.close_conn()
         assert self.hook.conn is None
 
-    def test_get_managed_conn(self):
+    def test_get_managed_conn(self) -> None:
         with self.hook.get_managed_conn() as conn1:
             assert isinstance(conn1, paramiko.SFTPClient)
             with self.hook.get_managed_conn() as conn2:
@@ -194,7 +194,7 @@ class TestSFTPHook:
         assert prev_proxy_command != hook.host_proxy
 
     @patch("airflow.providers.ssh.hooks.ssh.SSHHook.get_conn")
-    def test_get_close_conn(self, mock_get_conn):
+    def test_get_close_conn(self, mock_get_conn) -> None:
         mock_sftp_client = MagicMock(spec=SFTPClient)
         mock_ssh_client = MagicMock(spec=SSHClient)
         mock_ssh_client.open_sftp.return_value = mock_sftp_client
@@ -206,16 +206,16 @@ class TestSFTPHook:
         mock_sftp_client.close.assert_called_once()
         mock_ssh_client.close.assert_called_once()
 
-    def test_describe_directory(self):
+    def test_describe_directory(self) -> None:
         output = self.hook.describe_directory(self.temp_dir)
         assert TMP_DIR_FOR_TESTS in output
 
-    def test_list_directory(self):
+    def test_list_directory(self) -> None:
         output = self.hook.list_directory(path=os.path.join(self.temp_dir, TMP_DIR_FOR_TESTS))
         assert output is not None
         assert output == [SUB_DIR, FIFO_FOR_TESTS]
 
-    def test_list_directory_non_recursive_default(self):
+    def test_list_directory_non_recursive_default(self) -> None:
         """Assert that default list_directory returns one-level entry names only."""
         output = self.hook.list_directory(
             path=os.path.join(self.temp_dir, TMP_DIR_FOR_TESTS), recursive=False
@@ -223,7 +223,7 @@ class TestSFTPHook:
         assert output is not None
         assert output == [SUB_DIR, FIFO_FOR_TESTS]
 
-    def test_list_directory_recursive_returns_relative_file_entries(self):
+    def test_list_directory_recursive_returns_relative_file_entries(self) -> None:
         """Assert that recursive list_directory returns file-only relative paths."""
         # The temp directory structure is:
         # - TMP_DIR_FOR_TESTS/
@@ -236,19 +236,19 @@ class TestSFTPHook:
         expected_files = [os.path.join(SUB_DIR, TMP_FILE_FOR_TESTS)]
         assert sorted(output) == sorted(expected_files)
 
-    def test_list_directory_path_does_not_exist(self):
+    def test_list_directory_path_does_not_exist(self) -> None:
         """Assert that list_directory returns None when path does not exist."""
         non_existent_path = os.path.join(self.temp_dir, "non_existent_dir")
         output = self.hook.list_directory(path=non_existent_path)
         assert output is None
 
-    def test_list_directory_recursive_path_does_not_exist(self):
+    def test_list_directory_recursive_path_does_not_exist(self) -> None:
         """Assert that recursive list_directory returns None when path does not exist."""
         non_existent_path = os.path.join(self.temp_dir, "non_existent_dir")
         output = self.hook.list_directory(path=non_existent_path, recursive=True)
         assert output is None
 
-    def test_mkdir(self):
+    def test_mkdir(self) -> None:
         new_dir_name = "mk_dir"
         self.hook.mkdir(os.path.join(self.temp_dir, TMP_DIR_FOR_TESTS, new_dir_name))
         output = self.hook.describe_directory(os.path.join(self.temp_dir, TMP_DIR_FOR_TESTS))
@@ -259,7 +259,7 @@ class TestSFTPHook:
             output = conn.lstat(os.path.join(self.temp_dir, TMP_DIR_FOR_TESTS, new_dir_name))
             assert output.st_mode & 0o777 == 0o777 - umask
 
-    def test_create_and_delete_directory(self):
+    def test_create_and_delete_directory(self) -> None:
         new_dir_name = "new_dir"
         self.hook.create_directory(os.path.join(self.temp_dir, TMP_DIR_FOR_TESTS, new_dir_name))
         output = self.hook.describe_directory(os.path.join(self.temp_dir, TMP_DIR_FOR_TESTS))
@@ -280,7 +280,7 @@ class TestSFTPHook:
         output = self.hook.describe_directory(os.path.join(self.temp_dir, TMP_DIR_FOR_TESTS))
         assert new_dir_name not in output
 
-    def test_create_and_delete_directories(self):
+    def test_create_and_delete_directories(self) -> None:
         base_dir = "base_dir"
         sub_dir = "sub_dir"
         new_dir_path = os.path.join(base_dir, sub_dir)
@@ -295,7 +295,7 @@ class TestSFTPHook:
         assert new_dir_path not in output
         assert base_dir not in output
 
-    def test_create_and_delete_directory_with_files(self):
+    def test_create_and_delete_directory_with_files(self) -> None:
         new_dir = "new_dir"
         sub_dir = "sub_dir"
         additional_file = "additional_file.txt"
@@ -317,7 +317,7 @@ class TestSFTPHook:
         output = self.hook.describe_directory(os.path.join(self.temp_dir, TMP_DIR_FOR_TESTS))
         assert new_dir not in output
 
-    def test_store_retrieve_and_delete_file(self):
+    def test_store_retrieve_and_delete_file(self) -> None:
         self.hook.store_file(
             remote_full_path=os.path.join(self.temp_dir, TMP_DIR_FOR_TESTS, TMP_FILE_FOR_TESTS),
             local_full_path=os.path.join(self.temp_dir, TMP_FILE_FOR_TESTS),
@@ -335,7 +335,7 @@ class TestSFTPHook:
         output = self.hook.list_directory(path=os.path.join(self.temp_dir, TMP_DIR_FOR_TESTS))
         assert output == [SUB_DIR, FIFO_FOR_TESTS]
 
-    def test_store_retrieve_and_delete_file_using_buffer(self):
+    def test_store_retrieve_and_delete_file_using_buffer(self) -> None:
         file_contents = BytesIO(b"Test file")
         self.hook.store_file(
             remote_full_path=os.path.join(self.temp_dir, TMP_DIR_FOR_TESTS, TMP_FILE_FOR_TESTS),
@@ -353,7 +353,7 @@ class TestSFTPHook:
         output = self.hook.list_directory(path=os.path.join(self.temp_dir, TMP_DIR_FOR_TESTS))
         assert output == [SUB_DIR, FIFO_FOR_TESTS]
 
-    def test_get_mod_time(self):
+    def test_get_mod_time(self) -> None:
         self.hook.store_file(
             remote_full_path=os.path.join(self.temp_dir, TMP_DIR_FOR_TESTS, TMP_FILE_FOR_TESTS),
             local_full_path=os.path.join(self.temp_dir, TMP_FILE_FOR_TESTS),
@@ -364,14 +364,14 @@ class TestSFTPHook:
         assert len(output) == 14
 
     @patch("airflow.providers.sftp.hooks.sftp.SFTPHook.get_connection")
-    def test_no_host_key_check_default(self, get_connection):
+    def test_no_host_key_check_default(self, get_connection) -> None:
         connection = Connection(login="login", host="host")
         get_connection.return_value = connection
         hook = SFTPHook()
         assert hook.no_host_key_check is False
 
     @patch("airflow.providers.sftp.hooks.sftp.SFTPHook.get_connection")
-    def test_no_host_key_check_enabled(self, get_connection):
+    def test_no_host_key_check_enabled(self, get_connection) -> None:
         connection = Connection(login="login", host="host", extra='{"no_host_key_check": true}')
 
         get_connection.return_value = connection
@@ -379,7 +379,7 @@ class TestSFTPHook:
         assert hook.no_host_key_check is True
 
     @patch("airflow.providers.sftp.hooks.sftp.SFTPHook.get_connection")
-    def test_no_host_key_check_disabled(self, get_connection):
+    def test_no_host_key_check_disabled(self, get_connection) -> None:
         connection = Connection(login="login", host="host", extra='{"no_host_key_check": false}')
 
         get_connection.return_value = connection
@@ -387,7 +387,7 @@ class TestSFTPHook:
         assert hook.no_host_key_check is False
 
     @patch("airflow.providers.sftp.hooks.sftp.SFTPHook.get_connection")
-    def test_ciphers(self, get_connection):
+    def test_ciphers(self, get_connection) -> None:
         connection = Connection(login="login", host="host", extra='{"ciphers": ["A", "B", "C"]}')
 
         get_connection.return_value = connection
@@ -395,7 +395,7 @@ class TestSFTPHook:
         assert hook.ciphers == ["A", "B", "C"]
 
     @patch("airflow.providers.sftp.hooks.sftp.SFTPHook.get_connection")
-    def test_no_host_key_check_disabled_for_all_but_true(self, get_connection):
+    def test_no_host_key_check_disabled_for_all_but_true(self, get_connection) -> None:
         connection = Connection(login="login", host="host", extra='{"no_host_key_check": "foo"}')
 
         get_connection.return_value = connection
@@ -403,7 +403,7 @@ class TestSFTPHook:
         assert hook.no_host_key_check is False
 
     @patch("airflow.providers.sftp.hooks.sftp.SFTPHook.get_connection")
-    def test_no_host_key_check_ignore(self, get_connection):
+    def test_no_host_key_check_ignore(self, get_connection) -> None:
         """``ignore_hostkey_verification`` is a deprecated alias for ``no_host_key_check``."""
         connection = Connection(login="login", host="host", extra='{"ignore_hostkey_verification": true}')
 
@@ -413,14 +413,14 @@ class TestSFTPHook:
         assert hook.no_host_key_check is True
 
     @patch("airflow.providers.sftp.hooks.sftp.SFTPHook.get_connection")
-    def test_host_key_default(self, get_connection):
+    def test_host_key_default(self, get_connection) -> None:
         connection = Connection(login="login", host="host")
         get_connection.return_value = connection
         hook = SFTPHook()
         assert hook.host_key is None
 
     @patch("airflow.providers.sftp.hooks.sftp.SFTPHook.get_connection")
-    def test_host_key(self, get_connection):
+    def test_host_key(self, get_connection) -> None:
         connection = Connection(
             login="login",
             host="host",
@@ -431,7 +431,7 @@ class TestSFTPHook:
         assert hook.host_key.get_base64() == TEST_HOST_KEY
 
     @patch("airflow.providers.sftp.hooks.sftp.SFTPHook.get_connection")
-    def test_host_key_with_type(self, get_connection):
+    def test_host_key_with_type(self, get_connection) -> None:
         connection = Connection(
             login="login",
             host="host",
@@ -442,14 +442,14 @@ class TestSFTPHook:
         assert hook.host_key.get_base64() == TEST_HOST_KEY
 
     @patch("airflow.providers.sftp.hooks.sftp.SFTPHook.get_connection")
-    def test_host_key_with_no_host_key_check(self, get_connection):
+    def test_host_key_with_no_host_key_check(self, get_connection) -> None:
         connection = Connection(login="login", host="host", extra=json.dumps({"host_key": TEST_HOST_KEY}))
         get_connection.return_value = connection
         hook = SFTPHook()
         assert hook.host_key is not None
 
     @patch("airflow.providers.sftp.hooks.sftp.SFTPHook.get_connection")
-    def test_key_content_as_str(self, get_connection):
+    def test_key_content_as_str(self, get_connection) -> None:
         file_obj = StringIO()
         TEST_PKEY.write_private_key(file_obj)
         file_obj.seek(0)
@@ -470,7 +470,7 @@ class TestSFTPHook:
         assert hook.key_file is None
 
     @patch("airflow.providers.sftp.hooks.sftp.SFTPHook.get_connection")
-    def test_key_file(self, get_connection):
+    def test_key_file(self, get_connection) -> None:
         connection = Connection(
             login="login",
             host="host",
@@ -493,7 +493,7 @@ class TestSFTPHook:
             (TMP_DIR_FOR_TESTS + "/abc", False),
         ],
     )
-    def test_path_exists(self, path, exists):
+    def test_path_exists(self, path, exists) -> None:
         path = os.path.join(self.temp_dir, path)
         result = self.hook.path_exists(path)
         assert result == exists
@@ -514,11 +514,11 @@ class TestSFTPHook:
             ("test/path/file.bin", "diff", ".txt", False),
         ],
     )
-    def test_path_match(self, path, prefix, delimiter, match):
+    def test_path_match(self, path, prefix, delimiter, match) -> None:
         result = self.hook._is_path_match(path=path, prefix=prefix, delimiter=delimiter)
         assert result == match
 
-    def test_get_tree_map(self):
+    def test_get_tree_map(self) -> None:
         tree_map = self.hook.get_tree_map(path=os.path.join(self.temp_dir, TMP_DIR_FOR_TESTS))
         files, dirs, unknowns = tree_map
 
@@ -527,7 +527,7 @@ class TestSFTPHook:
         assert unknowns == [os.path.join(self.temp_dir, TMP_DIR_FOR_TESTS, FIFO_FOR_TESTS)]
 
     @patch("airflow.providers.ssh.hooks.ssh.SSHHook.get_conn")
-    def test_connection_failure(self, mock_get_conn):
+    def test_connection_failure(self, mock_get_conn) -> None:
         mock_ssh_client = MagicMock(spec=SSHClient)
         type(mock_ssh_client.open_sftp.return_value).normalize = PropertyMock(
             side_effect=Exception("Connection Error")
@@ -548,7 +548,7 @@ class TestSFTPHook:
         ],
     )
     @patch("airflow.providers.ssh.hooks.ssh.SSHHook.get_conn")
-    def test_context_manager(self, mock_get_conn, test_connection_side_effect):
+    def test_context_manager(self, mock_get_conn, test_connection_side_effect) -> None:
         mock_sftp_client = MagicMock(spec=SFTPClient)
         mock_ssh_client = MagicMock(spec=SSHClient)
         mock_ssh_client.open_sftp.return_value = mock_sftp_client
@@ -571,49 +571,49 @@ class TestSFTPHook:
         mock_ssh_client.open_sftp.assert_called_once()
         mock_sftp_client.close.assert_called()
 
-    def test_get_suffix_pattern_match(self):
+    def test_get_suffix_pattern_match(self) -> None:
         output = self.hook.get_file_by_pattern(self.temp_dir, "*.txt")
         # In CI files might have different name, so we check that file found rather than actual name
         assert output, TMP_FILE_FOR_TESTS
 
-    def test_get_prefix_pattern_match(self):
+    def test_get_prefix_pattern_match(self) -> None:
         output = self.hook.get_file_by_pattern(self.temp_dir, "test*")
         # In CI files might have different name, so we check that file found rather than actual name
         assert output, TMP_FILE_FOR_TESTS
 
-    def test_get_pattern_not_match(self):
+    def test_get_pattern_not_match(self) -> None:
         output = self.hook.get_file_by_pattern(self.temp_dir, "*.text")
         assert output == ""
 
-    def test_get_several_pattern_match(self):
+    def test_get_several_pattern_match(self) -> None:
         output = self.hook.get_file_by_pattern(self.temp_dir, "*.log")
         assert output == LOG_FILE_FOR_TESTS
 
-    def test_get_first_pattern_match(self):
+    def test_get_first_pattern_match(self) -> None:
         output = self.hook.get_file_by_pattern(self.temp_dir, "test_*.txt")
         assert output == TMP_FILE_FOR_TESTS
 
-    def test_get_middle_pattern_match(self):
+    def test_get_middle_pattern_match(self) -> None:
         output = self.hook.get_file_by_pattern(self.temp_dir, "*_file_*.txt")
         assert output == ANOTHER_FILE_FOR_TESTS
 
-    def test_get_none_matched_files(self):
+    def test_get_none_matched_files(self) -> None:
         output = self.hook.get_files_by_pattern(self.temp_dir, "*.text")
         assert output == []
 
-    def test_get_matched_files_several_pattern(self):
+    def test_get_matched_files_several_pattern(self) -> None:
         output = self.hook.get_files_by_pattern(self.temp_dir, "*.log")
         assert output == [LOG_FILE_FOR_TESTS]
 
-    def test_get_all_matched_files(self):
+    def test_get_all_matched_files(self) -> None:
         output = self.hook.get_files_by_pattern(self.temp_dir, "test_*.txt")
         assert sorted(output) == [TMP_FILE_FOR_TESTS, ANOTHER_FILE_FOR_TESTS]
 
-    def test_get_matched_files_with_different_pattern(self):
+    def test_get_matched_files_with_different_pattern(self) -> None:
         output = self.hook.get_files_by_pattern(self.temp_dir, "*_file_*.txt")
         assert output == [ANOTHER_FILE_FOR_TESTS]
 
-    def test_store_and_retrieve_directory(self):
+    def test_store_and_retrieve_directory(self) -> None:
         stored_dir_name = "stored_dir"
         self.hook.store_directory(
             remote_full_path=os.path.join(self.temp_dir, TMP_DIR_FOR_TESTS, stored_dir_name),
@@ -630,7 +630,7 @@ class TestSFTPHook:
         )
         assert retrieved_dir_name in os.listdir(os.path.join(self.temp_dir, TMP_DIR_FOR_TESTS))
 
-    def test_store_and_retrieve_directory_concurrently(self):
+    def test_store_and_retrieve_directory_concurrently(self) -> None:
         stored_dir_name = "stored_dir"
         # The default of os.cpu_count() workers opens one SSH connection per worker, one after
         # another, so on large or throttled hosts the test's runtime can outgrow the per-test timeout.
@@ -652,7 +652,7 @@ class TestSFTPHook:
         assert retrieved_dir_name in os.listdir(os.path.join(self.temp_dir, TMP_DIR_FOR_TESTS))
 
     @patch("airflow.providers.sftp.hooks.sftp.SFTPHook.get_connection")
-    def test_build_worker_hook_inherits_parent_overrides(self, mock_get_connection):
+    def test_build_worker_hook_inherits_parent_overrides(self, mock_get_connection) -> None:
         """
         Regression test for #73585.
 
@@ -778,7 +778,7 @@ class TestSFTPHook:
         assert parent_hook.no_host_key_check is False
         assert built_hooks[0].no_host_key_check is False
 
-    def test_validate_within_directory_rejects_escape(self):
+    def test_validate_within_directory_rejects_escape(self) -> None:
         base = os.path.join(self.temp_dir, "download")
         with pytest.raises(ValueError, match="outside the destination directory"):
             SFTPHook._validate_within_directory(base, os.path.join(base, "..", "victim"))
@@ -786,7 +786,7 @@ class TestSFTPHook:
         inside = os.path.join(base, "sub", "file")
         assert SFTPHook._validate_within_directory(base, inside) == inside
 
-    def test_retrieve_directory_rejects_server_path_traversal(self):
+    def test_retrieve_directory_rejects_server_path_traversal(self) -> None:
         # A remote SFTP server can return a directory-entry name containing ".."
         # so the recursive download would escape the local destination directory.
         remote = "/srv/export"
@@ -1041,7 +1041,7 @@ class TestSFTPHookAsync:
     @patch("asyncssh.connect", new_callable=AsyncMock)
     @patch("airflow.providers.sftp.hooks.sftp.get_async_connection")
     @pytest.mark.asyncio
-    async def test_no_host_key_check_defaults_to_false(self, mock_get_connection, mock_connect):
+    async def test_no_host_key_check_defaults_to_false(self, mock_get_connection, mock_connect) -> None:
         """A connection that omits ``no_host_key_check`` keeps host key verification enabled."""
 
         class MockAirflowConnectionWithoutHostKeyExtras:
@@ -1063,7 +1063,7 @@ class TestSFTPHookAsync:
     @patch("asyncssh.connect", new_callable=AsyncMock)
     @patch("airflow.providers.sftp.hooks.sftp.get_async_connection")
     @pytest.mark.asyncio
-    async def test_parse_extras_honours_deprecated_alias(self, mock_get_connection, mock_connect):
+    async def test_parse_extras_honours_deprecated_alias(self, mock_get_connection, mock_connect) -> None:
         """``ignore_hostkey_verification`` keeps working on the async path too."""
 
         class MockAirflowConnectionWithAlias:
@@ -1106,7 +1106,7 @@ class TestSFTPHookAsync:
     @patch("asyncssh.connect", new_callable=AsyncMock)
     @patch("airflow.providers.sftp.hooks.sftp.get_async_connection")
     @pytest.mark.asyncio
-    async def test_parse_extras_dss_host_key_raises(self, mock_get_connection, mock_connect):
+    async def test_parse_extras_dss_host_key_raises(self, mock_get_connection, mock_connect) -> None:
         """Test that ssh-dss host_key is rejected."""
         mock_get_connection.return_value = MockAirflowConnectionWithHostKey(
             host_key="ssh-dss\tAAAAB3...", no_host_key_check=False
@@ -1306,7 +1306,7 @@ class TestSFTPHookAsync:
     @patch("airflow.providers.sftp.hooks.sftp.os.path.isfile", return_value=True)
     @patch("asyncssh.connect", new_callable=AsyncMock)
     @patch("airflow.providers.sftp.hooks.sftp.get_async_connection")
-    async def test_init_argument_not_ignored(self, mock_get_connection, mock_connect, mock_isfile):
+    async def test_init_argument_not_ignored(self, mock_get_connection, mock_connect, mock_isfile) -> None:
         from unittest.mock import Mock, call
 
         mock_get_connection.return_value = Mock(
@@ -1337,7 +1337,7 @@ class TestSFTPHookAsync:
         mock_isfile.assert_called_once_with(DEFAULT_KNOWN_HOSTS_PATH)
 
     @pytest.mark.asyncio
-    async def test_list_directory_path_does_not_exist(self, sftp_hook_mocked):
+    async def test_list_directory_path_does_not_exist(self, sftp_hook_mocked) -> None:
         """
         Assert that None is returned when path does not exist on SFTP server
         """
@@ -1348,7 +1348,7 @@ class TestSFTPHookAsync:
         sftp_cm_mock.__aexit__.assert_awaited()
 
     @pytest.mark.asyncio
-    async def test_list_directory_recursive_path_does_not_exist(self, sftp_hook_mocked):
+    async def test_list_directory_recursive_path_does_not_exist(self, sftp_hook_mocked) -> None:
         """Assert that recursive list_directory returns None when path does not exist."""
         hook, sftp_cm_mock = sftp_hook_mocked
 
@@ -1357,7 +1357,7 @@ class TestSFTPHookAsync:
         sftp_cm_mock.__aexit__.assert_awaited()
 
     @pytest.mark.asyncio
-    async def test_read_directory_path_does_not_exist(self, sftp_hook_mocked):
+    async def test_read_directory_path_does_not_exist(self, sftp_hook_mocked) -> None:
         """
         Assert that AirflowException is raised when path does not exist on SFTP server
         """
@@ -1368,7 +1368,7 @@ class TestSFTPHookAsync:
         sftp_client_mock.__aexit__.assert_awaited()
 
     @pytest.mark.asyncio
-    async def test_list_directory_path_has_files(self, sftp_hook_mocked):
+    async def test_list_directory_path_has_files(self, sftp_hook_mocked) -> None:
         """
         Assert that file list is returned when path exists on SFTP server
         """
@@ -1386,7 +1386,7 @@ class TestSFTPHookAsync:
         sftp_client_mock.__aexit__.assert_awaited()
 
     @pytest.mark.asyncio
-    async def test_get_file_by_pattern_with_match(self, sftp_hook_mocked):
+    async def test_get_file_by_pattern_with_match(self, sftp_hook_mocked) -> None:
         """
         Assert that filename is returned when file pattern is matched on SFTP server
         """
@@ -1405,7 +1405,7 @@ class TestSFTPHookAsync:
         sftp_client_mock.__aexit__.assert_awaited()
 
     @pytest.mark.asyncio
-    async def test_get_mod_time(self, sftp_hook_mocked):
+    async def test_get_mod_time(self, sftp_hook_mocked) -> None:
         """
         Assert that file attribute and return the modified time of the file
         """
@@ -1419,7 +1419,7 @@ class TestSFTPHookAsync:
         assert mod_time == expected
 
     @pytest.mark.asyncio
-    async def test_get_mod_time_exception(self, sftp_hook_mocked):
+    async def test_get_mod_time_exception(self, sftp_hook_mocked) -> None:
         """
         Assert that get_mod_time raise exception when file does not exist
         """
@@ -1434,7 +1434,7 @@ class TestSFTPHookAsync:
         assert str(exc.value) == "No files matching"
 
     @pytest.mark.asyncio
-    async def test_mkdir_creates_directory(self, sftp_hook_mocked):
+    async def test_mkdir_creates_directory(self, sftp_hook_mocked) -> None:
         """
         Assert that mkdir calls makedirs on the SFTP client
         """
@@ -1448,7 +1448,7 @@ class TestSFTPHookAsync:
         sftp_client_mock.__aexit__.assert_awaited()
 
     @pytest.mark.asyncio
-    async def test_retrieve_file_to_path(self, sftp_hook_mocked, tmp_path):
+    async def test_retrieve_file_to_path(self, sftp_hook_mocked, tmp_path) -> None:
         """
         Assert that retrieve_file streams the content to a local path with concurrent read-ahead requests.
         """
@@ -1466,7 +1466,7 @@ class TestSFTPHookAsync:
         sftp_client_mock.__aexit__.assert_awaited()
 
     @pytest.mark.asyncio
-    async def test_retrieve_file_to_path_disables_prefetch(self, sftp_hook_mocked, tmp_path):
+    async def test_retrieve_file_to_path_disables_prefetch(self, sftp_hook_mocked, tmp_path) -> None:
         """Assert that prefetch=False limits read-ahead to one request in flight by capping max_requests to 1."""
         hook, sftp_client_mock = sftp_hook_mocked
 
@@ -1523,7 +1523,7 @@ class TestSFTPHookAsync:
         assert local_file.read_bytes() == content
 
     @pytest.mark.asyncio
-    async def test_retrieve_file_to_existing_directory(self, sftp_hook_mocked, tmp_path):
+    async def test_retrieve_file_to_existing_directory(self, sftp_hook_mocked, tmp_path) -> None:
         """Assert that an existing local directory target receives the file under its remote name."""
         hook, sftp_client_mock = sftp_hook_mocked
 
@@ -1555,7 +1555,7 @@ class TestSFTPHookAsync:
         assert local_file.read_bytes() == b"existing content"
 
     @pytest.mark.asyncio
-    async def test_retrieve_file_to_path_empty_remote_file(self, sftp_hook_mocked, tmp_path):
+    async def test_retrieve_file_to_path_empty_remote_file(self, sftp_hook_mocked, tmp_path) -> None:
         """Assert that an empty remote file still produces an empty local file."""
         hook, sftp_client_mock = sftp_hook_mocked
 
@@ -1570,7 +1570,7 @@ class TestSFTPHookAsync:
         assert local_file.read_bytes() == b""
 
     @pytest.mark.asyncio
-    async def test_retrieve_file_to_bytesio(self, sftp_hook_mocked):
+    async def test_retrieve_file_to_bytesio(self, sftp_hook_mocked) -> None:
         """
         Assert that retrieve_file writes to a BytesIO buffer
         """
@@ -1588,7 +1588,7 @@ class TestSFTPHookAsync:
         sftp_client_mock.__aexit__.assert_awaited()
 
     @pytest.mark.asyncio
-    async def test_store_file_bytesio_creates_parent_directories(self, sftp_hook_mocked):
+    async def test_store_file_bytesio_creates_parent_directories(self, sftp_hook_mocked) -> None:
         """Assert that BytesIO uploads create parent dirs before writing file."""
         hook, sftp_client_mock = sftp_hook_mocked
         sftp_client = sftp_client_mock.__aenter__.return_value
@@ -1600,7 +1600,7 @@ class TestSFTPHookAsync:
         sftp_client.open.assert_called_once_with("/remote/new/dir/file.txt", "wb")
 
     @pytest.mark.asyncio
-    async def test_store_file_bytesio_confirms_uploaded_size(self, sftp_hook_mocked):
+    async def test_store_file_bytesio_confirms_uploaded_size(self, sftp_hook_mocked) -> None:
         """Assert that confirm=True checks the remote file size against the uploaded byte count."""
         hook, sftp_client_mock = sftp_hook_mocked
         sftp_client = sftp_client_mock.__aenter__.return_value
@@ -1612,7 +1612,7 @@ class TestSFTPHookAsync:
         sftp_client.stat.assert_awaited_once_with("/remote/new/dir/file.txt")
 
     @pytest.mark.asyncio
-    async def test_store_file_bytesio_confirm_mismatch_raises(self, sftp_hook_mocked):
+    async def test_store_file_bytesio_confirm_mismatch_raises(self, sftp_hook_mocked) -> None:
         """Assert that a size mismatch on confirm raises OSError, mirroring the sync hook."""
         hook, sftp_client_mock = sftp_hook_mocked
         sftp_client = sftp_client_mock.__aenter__.return_value
@@ -1623,7 +1623,7 @@ class TestSFTPHookAsync:
             await hook.store_file("/remote/new/dir/file.txt", BytesIO(b"abc"), confirm=True)
 
     @pytest.mark.asyncio
-    async def test_store_file_path_creates_parent_directories(self, sftp_hook_mocked, tmp_path):
+    async def test_store_file_path_creates_parent_directories(self, sftp_hook_mocked, tmp_path) -> None:
         """Assert that local-path uploads create parent dirs before put()."""
         hook, sftp_client_mock = sftp_hook_mocked
         sftp_client = sftp_client_mock.__aenter__.return_value
@@ -1638,7 +1638,7 @@ class TestSFTPHookAsync:
         sftp_client.put.assert_awaited_once_with(str(local_file), "/remote/new/dir/file.txt")
 
     @pytest.mark.asyncio
-    async def test_store_file_path_confirm_mismatch_raises(self, sftp_hook_mocked, tmp_path):
+    async def test_store_file_path_confirm_mismatch_raises(self, sftp_hook_mocked, tmp_path) -> None:
         """Assert that confirm=True (the default) verifies size for path-based uploads too."""
         hook, sftp_client_mock = sftp_hook_mocked
         sftp_client = sftp_client_mock.__aenter__.return_value
@@ -1652,7 +1652,7 @@ class TestSFTPHookAsync:
             await hook.store_file("/remote/new/dir/file.txt", str(local_file))
 
     @pytest.mark.asyncio
-    async def test_store_file_rejects_raw_bytes(self, sftp_hook_mocked):
+    async def test_store_file_rejects_raw_bytes(self, sftp_hook_mocked) -> None:
         """Raw bytes must be wrapped in BytesIO to avoid path/content ambiguity."""
         hook, _ = sftp_hook_mocked
 
@@ -1860,7 +1860,7 @@ class TestSFTPHookAsync:
         sftp_client_mock.__aexit__.assert_awaited()
 
     @pytest.mark.asyncio
-    async def test_isdir_true_for_directory(self, sftp_hook_mocked):
+    async def test_isdir_true_for_directory(self, sftp_hook_mocked) -> None:
         hook, sftp_client_mock = sftp_hook_mocked
         sftp_client = sftp_client_mock.__aenter__.return_value
         sftp_client.stat = AsyncMock(return_value=Mock(spec=SFTPAttrs, permissions=stat.S_IFDIR))
@@ -1868,7 +1868,7 @@ class TestSFTPHookAsync:
         assert await hook.isdir("/remote/dir") is True
 
     @pytest.mark.asyncio
-    async def test_isdir_false_for_file(self, sftp_hook_mocked):
+    async def test_isdir_false_for_file(self, sftp_hook_mocked) -> None:
         hook, sftp_client_mock = sftp_hook_mocked
         sftp_client = sftp_client_mock.__aenter__.return_value
         sftp_client.stat = AsyncMock(return_value=Mock(spec=SFTPAttrs, permissions=stat.S_IFREG))
@@ -1876,7 +1876,7 @@ class TestSFTPHookAsync:
         assert await hook.isdir("/remote/file") is False
 
     @pytest.mark.asyncio
-    async def test_isdir_false_when_missing(self, sftp_hook_mocked):
+    async def test_isdir_false_when_missing(self, sftp_hook_mocked) -> None:
         hook, sftp_client_mock = sftp_hook_mocked
         sftp_client = sftp_client_mock.__aenter__.return_value
         sftp_client.stat = AsyncMock(side_effect=SFTPNoSuchFile("no such file"))
@@ -1884,7 +1884,7 @@ class TestSFTPHookAsync:
         assert await hook.isdir("/remote/missing") is False
 
     @pytest.mark.asyncio
-    async def test_path_exists_true(self, sftp_hook_mocked):
+    async def test_path_exists_true(self, sftp_hook_mocked) -> None:
         hook, sftp_client_mock = sftp_hook_mocked
         sftp_client = sftp_client_mock.__aenter__.return_value
         sftp_client.stat = AsyncMock(return_value=Mock(spec=SFTPAttrs))
@@ -1892,7 +1892,7 @@ class TestSFTPHookAsync:
         assert await hook.path_exists("/remote/file") is True
 
     @pytest.mark.asyncio
-    async def test_path_exists_false_when_missing(self, sftp_hook_mocked):
+    async def test_path_exists_false_when_missing(self, sftp_hook_mocked) -> None:
         hook, sftp_client_mock = sftp_hook_mocked
         sftp_client = sftp_client_mock.__aenter__.return_value
         sftp_client.stat = AsyncMock(side_effect=SFTPNoSuchFile("no such file"))
@@ -1900,7 +1900,7 @@ class TestSFTPHookAsync:
         assert await hook.path_exists("/remote/missing") is False
 
     @pytest.mark.asyncio
-    async def test_create_directory_is_idempotent(self, sftp_hook_mocked):
+    async def test_create_directory_is_idempotent(self, sftp_hook_mocked) -> None:
         """Assert that create_directory uses exist_ok=True, mirroring SFTPHook.create_directory."""
         hook, sftp_client_mock = sftp_hook_mocked
         sftp_client = sftp_client_mock.__aenter__.return_value
@@ -1910,7 +1910,7 @@ class TestSFTPHookAsync:
         sftp_client.makedirs.assert_awaited_once_with("/remote/new/dir", exist_ok=True)
 
     @pytest.mark.asyncio
-    async def test_delete_file_calls_unlink(self, sftp_hook_mocked):
+    async def test_delete_file_calls_unlink(self, sftp_hook_mocked) -> None:
         hook, sftp_client_mock = sftp_hook_mocked
         sftp_client = sftp_client_mock.__aenter__.return_value
         sftp_client.unlink = AsyncMock()
@@ -1919,7 +1919,7 @@ class TestSFTPHookAsync:
         sftp_client.unlink.assert_awaited_once_with("/remote/file")
 
     @pytest.mark.asyncio
-    async def test_delete_directory_without_files_only_removes_directory(self, sftp_hook_mocked):
+    async def test_delete_directory_without_files_only_removes_directory(self, sftp_hook_mocked) -> None:
         hook, sftp_client_mock = sftp_hook_mocked
         sftp_client = sftp_client_mock.__aenter__.return_value
         sftp_client.remove = AsyncMock()
@@ -1931,7 +1931,7 @@ class TestSFTPHookAsync:
         sftp_client.rmdir.assert_awaited_once_with("/remote/dir")
 
     @pytest.mark.asyncio
-    async def test_delete_directory_include_files_removes_deepest_first(self, sftp_hook_mocked):
+    async def test_delete_directory_include_files_removes_deepest_first(self, sftp_hook_mocked) -> None:
         hook, sftp_client_mock = sftp_hook_mocked
         sftp_client = sftp_client_mock.__aenter__.return_value
         sftp_client.remove = AsyncMock()
@@ -1983,7 +1983,7 @@ class TestSFTPHookAsync:
         assert unknowns == ["/dir/fifo1"]
 
     @pytest.mark.asyncio
-    async def test_retrieve_directory_rejects_existing_local_path(self, sftp_hook_mocked, tmp_path):
+    async def test_retrieve_directory_rejects_existing_local_path(self, sftp_hook_mocked, tmp_path) -> None:
         hook, _ = sftp_hook_mocked
 
         with pytest.raises(FileExistsError, match="already exists"):
@@ -2018,7 +2018,7 @@ class TestSFTPHookAsync:
         )
 
     @pytest.mark.asyncio
-    async def test_retrieve_directory_rejects_path_traversal(self, sftp_hook_mocked, tmp_path):
+    async def test_retrieve_directory_rejects_path_traversal(self, sftp_hook_mocked, tmp_path) -> None:
         """Assert that a malicious remote path escaping the local destination is rejected."""
         hook, _ = sftp_hook_mocked
         local_dir = tmp_path / "download"
@@ -2035,7 +2035,7 @@ class TestSFTPHookAsync:
                 await hook.retrieve_directory("/remote/dir", str(local_dir))
 
     @pytest.mark.asyncio
-    async def test_store_directory_rejects_existing_remote_path(self, sftp_hook_mocked, tmp_path):
+    async def test_store_directory_rejects_existing_remote_path(self, sftp_hook_mocked, tmp_path) -> None:
         hook, _ = sftp_hook_mocked
 
         with patch.object(hook, "path_exists", AsyncMock(return_value=True)):
@@ -2043,7 +2043,7 @@ class TestSFTPHookAsync:
                 await hook.store_directory("/remote/dir", str(tmp_path))
 
     @pytest.mark.asyncio
-    async def test_store_directory_uploads_tree(self, sftp_hook_mocked, tmp_path):
+    async def test_store_directory_uploads_tree(self, sftp_hook_mocked, tmp_path) -> None:
         hook, _ = sftp_hook_mocked
         local_dir = tmp_path / "upload"
         (local_dir / "sub").mkdir(parents=True)
@@ -2067,7 +2067,7 @@ class TestSFTPHookAsync:
         )
 
     @pytest.mark.asyncio
-    async def test_transfer_get_dispatches_to_retrieve_directory(self, sftp_hook_mocked):
+    async def test_transfer_get_dispatches_to_retrieve_directory(self, sftp_hook_mocked) -> None:
         hook, _ = sftp_hook_mocked
 
         with (
@@ -2081,7 +2081,7 @@ class TestSFTPHookAsync:
         mock_retrieve_file.assert_not_awaited()
 
     @pytest.mark.asyncio
-    async def test_transfer_get_dispatches_to_retrieve_file(self, sftp_hook_mocked):
+    async def test_transfer_get_dispatches_to_retrieve_file(self, sftp_hook_mocked) -> None:
         hook, _ = sftp_hook_mocked
 
         with (
@@ -2097,7 +2097,7 @@ class TestSFTPHookAsync:
         mock_retrieve_directory.assert_not_awaited()
 
     @pytest.mark.asyncio
-    async def test_transfer_get_creates_intermediate_dirs(self, sftp_hook_mocked, tmp_path):
+    async def test_transfer_get_creates_intermediate_dirs(self, sftp_hook_mocked, tmp_path) -> None:
         hook, _ = sftp_hook_mocked
         local_file = tmp_path / "new" / "dir" / "file"
 
@@ -2115,7 +2115,7 @@ class TestSFTPHookAsync:
         assert local_file.parent.is_dir()
 
     @pytest.mark.asyncio
-    async def test_transfer_put_dispatches_to_store_directory(self, sftp_hook_mocked, tmp_path):
+    async def test_transfer_put_dispatches_to_store_directory(self, sftp_hook_mocked, tmp_path) -> None:
         hook, _ = sftp_hook_mocked
         local_dir = tmp_path / "dir"
         local_dir.mkdir()
@@ -2132,7 +2132,7 @@ class TestSFTPHookAsync:
         mock_store_file.assert_not_awaited()
 
     @pytest.mark.asyncio
-    async def test_transfer_put_dispatches_to_store_file(self, sftp_hook_mocked, tmp_path):
+    async def test_transfer_put_dispatches_to_store_file(self, sftp_hook_mocked, tmp_path) -> None:
         hook, _ = sftp_hook_mocked
         local_file = tmp_path / "file"
         local_file.write_bytes(b"abc")
@@ -2149,7 +2149,7 @@ class TestSFTPHookAsync:
         mock_store_directory.assert_not_awaited()
 
     @pytest.mark.asyncio
-    async def test_transfer_delete_dispatches_to_directory_delete(self, sftp_hook_mocked):
+    async def test_transfer_delete_dispatches_to_directory_delete(self, sftp_hook_mocked) -> None:
         hook, _ = sftp_hook_mocked
 
         with (
@@ -2176,7 +2176,7 @@ class TestSFTPHookAsync:
         assert "does not exist" in caplog.text
 
     @pytest.mark.asyncio
-    async def test_transfer_get_directory_uses_single_connection(self, sftp_hook_mocked, tmp_path):
+    async def test_transfer_get_directory_uses_single_connection(self, sftp_hook_mocked, tmp_path) -> None:
         hook, sftp_cm_mock = sftp_hook_mocked
         sftp_client = sftp_cm_mock.__aenter__.return_value
         sftp_client.stat = AsyncMock(return_value=SimpleNamespace(permissions=stat.S_IFDIR))
@@ -2199,7 +2199,7 @@ class TestSFTPHookAsync:
         assert mock_retrieve_file.await_count == 3
 
     @pytest.mark.asyncio
-    async def test_transfer_put_directory_uses_single_connection(self, sftp_hook_mocked, tmp_path):
+    async def test_transfer_put_directory_uses_single_connection(self, sftp_hook_mocked, tmp_path) -> None:
         hook, sftp_cm_mock = sftp_hook_mocked
         sftp_client = sftp_cm_mock.__aenter__.return_value
         sftp_client.stat = AsyncMock(side_effect=SFTPNoSuchFile("missing"))
@@ -2219,7 +2219,7 @@ class TestSFTPHookAsync:
         assert sftp_client.makedirs.await_count == 2
 
     @pytest.mark.asyncio
-    async def test_get_managed_conn_is_shared_by_nested_calls_and_closed_once(self, sftp_hook_mocked):
+    async def test_get_managed_conn_is_shared_by_nested_calls_and_closed_once(self, sftp_hook_mocked) -> None:
         hook, sftp_cm_mock = sftp_hook_mocked
         sftp_client = sftp_cm_mock.__aenter__.return_value
         sftp_client.stat = AsyncMock(return_value=SimpleNamespace(permissions=stat.S_IFDIR))
@@ -2236,7 +2236,7 @@ class TestSFTPHookAsync:
         assert hook.conn is None
 
 
-def test_sftp_operation_values():
+def test_sftp_operation_values() -> None:
     assert SFTPOperation.GET == "get"
     assert SFTPOperation.PUT == "put"
     assert SFTPOperation.DELETE == "delete"

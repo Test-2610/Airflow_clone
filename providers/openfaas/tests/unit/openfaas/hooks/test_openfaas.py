@@ -45,7 +45,7 @@ class TestOpenFaasHook:
         self.mock_response = {"ans": "a"}
 
     @mock.patch.object(BaseHook, "get_connection")
-    def test_is_function_exist_false(self, mock_get_connection, requests_mock):
+    def test_is_function_exist_false(self, mock_get_connection, requests_mock) -> None:
         requests_mock.get(
             "http://open-faas.io" + self.GET_FUNCTION + FUNCTION_NAME,
             json=self.mock_response,
@@ -58,7 +58,7 @@ class TestOpenFaasHook:
         assert not does_function_exist
 
     @mock.patch.object(BaseHook, "get_connection")
-    def test_is_function_exist_true(self, mock_get_connection, requests_mock):
+    def test_is_function_exist_true(self, mock_get_connection, requests_mock) -> None:
         requests_mock.get(
             "http://open-faas.io" + self.GET_FUNCTION + FUNCTION_NAME,
             json=self.mock_response,
@@ -71,7 +71,7 @@ class TestOpenFaasHook:
         assert does_function_exist
 
     @mock.patch.object(BaseHook, "get_connection")
-    def test_update_function_true(self, mock_get_connection, requests_mock):
+    def test_update_function_true(self, mock_get_connection, requests_mock) -> None:
         requests_mock.put(
             "http://open-faas.io" + self.UPDATE_FUNCTION, json=self.mock_response, status_code=202
         )
@@ -81,7 +81,7 @@ class TestOpenFaasHook:
         self.hook.update_function({})  # returns None
 
     @mock.patch.object(BaseHook, "get_connection")
-    def test_update_function_false(self, mock_get_connection, requests_mock):
+    def test_update_function_false(self, mock_get_connection, requests_mock) -> None:
         requests_mock.put(
             "http://open-faas.io" + self.UPDATE_FUNCTION, json=self.mock_response, status_code=400
         )
@@ -93,7 +93,7 @@ class TestOpenFaasHook:
         assert "failed to update " + FUNCTION_NAME in str(ctx.value)
 
     @mock.patch.object(BaseHook, "get_connection")
-    def test_invoke_function_false(self, mock_get_connection, requests_mock):
+    def test_invoke_function_false(self, mock_get_connection, requests_mock) -> None:
         requests_mock.post(
             "http://open-faas.io" + self.INVOKE_FUNCTION + FUNCTION_NAME,
             json=self.mock_response,
@@ -107,7 +107,7 @@ class TestOpenFaasHook:
         assert "failed to invoke function" in str(ctx.value)
 
     @mock.patch.object(BaseHook, "get_connection")
-    def test_invoke_function_true(self, mock_get_connection, requests_mock):
+    def test_invoke_function_true(self, mock_get_connection, requests_mock) -> None:
         requests_mock.post(
             "http://open-faas.io" + self.INVOKE_FUNCTION + FUNCTION_NAME,
             json=self.mock_response,
@@ -118,7 +118,7 @@ class TestOpenFaasHook:
         assert self.hook.invoke_function({}) is None
 
     @mock.patch.object(BaseHook, "get_connection")
-    def test_invoke_async_function_false(self, mock_get_connection, requests_mock):
+    def test_invoke_async_function_false(self, mock_get_connection, requests_mock) -> None:
         requests_mock.post(
             "http://open-faas.io" + self.INVOKE_ASYNC_FUNCTION + FUNCTION_NAME,
             json=self.mock_response,
@@ -132,7 +132,7 @@ class TestOpenFaasHook:
         assert "failed to invoke function" in str(ctx.value)
 
     @mock.patch.object(BaseHook, "get_connection")
-    def test_invoke_async_function_true(self, mock_get_connection, requests_mock):
+    def test_invoke_async_function_true(self, mock_get_connection, requests_mock) -> None:
         requests_mock.post(
             "http://open-faas.io" + self.INVOKE_ASYNC_FUNCTION + FUNCTION_NAME,
             json=self.mock_response,
@@ -143,7 +143,7 @@ class TestOpenFaasHook:
         assert self.hook.invoke_async_function({}) is None
 
     @mock.patch.object(BaseHook, "get_connection")
-    def test_deploy_function_function_already_exist(self, mock_get_connection, requests_mock):
+    def test_deploy_function_function_already_exist(self, mock_get_connection, requests_mock) -> None:
         requests_mock.put(
             "http://open-faas.io/" + self.UPDATE_FUNCTION, json=self.mock_response, status_code=202
         )
@@ -152,13 +152,13 @@ class TestOpenFaasHook:
         assert self.hook.deploy_function(True, {}) is None
 
     @mock.patch.object(BaseHook, "get_connection")
-    def test_deploy_function_function_not_exist(self, mock_get_connection, requests_mock):
+    def test_deploy_function_function_not_exist(self, mock_get_connection, requests_mock) -> None:
         requests_mock.post("http://open-faas.io" + self.DEPLOY_FUNCTION, json={}, status_code=202)
         mock_connection = Connection(host="http://open-faas.io")
         mock_get_connection.return_value = mock_connection
         assert self.hook.deploy_function(False, {}) is None
 
-    def test_get_ui_field_behaviour(self):
+    def test_get_ui_field_behaviour(self) -> None:
         expected = {
             "hidden_fields": ["schema", "port", "login", "password", "extra"],
             "relabeling": {},

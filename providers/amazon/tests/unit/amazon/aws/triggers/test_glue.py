@@ -43,7 +43,7 @@ class TestGlueJobTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(GlueJobHook, "get_waiter")
     @mock.patch.object(GlueJobHook, "get_async_conn")
-    async def test_wait_job(self, mock_async_conn, mock_get_waiter):
+    async def test_wait_job(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = GlueJobCompleteTrigger(
@@ -65,7 +65,7 @@ class TestGlueJobTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(GlueJobHook, "get_waiter")
     @mock.patch.object(GlueJobHook, "get_async_conn")
-    async def test_wait_job_failed(self, mock_async_conn, mock_get_waiter):
+    async def test_wait_job_failed(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         from botocore.exceptions import WaiterError
 
@@ -93,7 +93,7 @@ class TestGlueJobTrigger:
         assert "message" in event.payload
         assert event.payload["run_id"] == "JobRunId"
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         trigger = GlueJobCompleteTrigger(
             job_name="job_name",
             run_id="JobRunId",
@@ -114,7 +114,7 @@ class TestGlueJobTrigger:
             "waiter_delay": 10,
         }
 
-    def test_serialization_verbose(self):
+    def test_serialization_verbose(self) -> None:
         trigger = GlueJobCompleteTrigger(
             job_name="job_name",
             run_id="JobRunId",
@@ -129,7 +129,7 @@ class TestGlueJobTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(AwsLogsHook, "get_async_conn")
     @mock.patch.object(GlueJobHook, "get_async_conn")
-    async def test_verbose_run_success(self, mock_glue_conn, mock_logs_conn):
+    async def test_verbose_run_success(self, mock_glue_conn, mock_logs_conn) -> None:
         """When verbose=True, the trigger polls job state and fetches CloudWatch logs."""
         glue_client = AsyncMock()
         glue_client.get_job_run = AsyncMock(
@@ -175,7 +175,7 @@ class TestGlueJobTrigger:
     @pytest.mark.parametrize("job_run_state", ["FAILED", "TIMEOUT", "STOPPED", "ERROR"])
     @mock.patch.object(AwsLogsHook, "get_async_conn")
     @mock.patch.object(GlueJobHook, "get_async_conn")
-    async def test_verbose_run_failure_states(self, mock_glue_conn, mock_logs_conn, job_run_state):
+    async def test_verbose_run_failure_states(self, mock_glue_conn, mock_logs_conn, job_run_state) -> None:
         """When verbose=True and the run ends in a failure state, the trigger yields an error event."""
         glue_client = AsyncMock()
         glue_client.get_job_run = AsyncMock(
@@ -206,7 +206,7 @@ class TestGlueJobTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(AwsLogsHook, "get_async_conn")
     @mock.patch.object(GlueJobHook, "get_async_conn")
-    async def test_verbose_run_max_attempts(self, mock_glue_conn, mock_logs_conn):
+    async def test_verbose_run_max_attempts(self, mock_glue_conn, mock_logs_conn) -> None:
         """When verbose=True and the job stays RUNNING past max attempts, yields an error event."""
         glue_client = AsyncMock()
         glue_client.get_job_run = AsyncMock(
@@ -237,7 +237,7 @@ class TestGlueJobTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(AwsLogsHook, "get_async_conn")
     @mock.patch.object(GlueJobHook, "get_async_conn")
-    async def test_verbose_run_cloudwatch_client_error(self, mock_glue_conn, mock_logs_conn):
+    async def test_verbose_run_cloudwatch_client_error(self, mock_glue_conn, mock_logs_conn) -> None:
         """When verbose=True and CloudWatch returns an unexpected ClientError, yields error event."""
         glue_client = AsyncMock()
         glue_client.get_job_run = AsyncMock(
@@ -272,7 +272,7 @@ class TestGlueJobTrigger:
         assert event.payload["run_id"] == "jr_123"
 
     @pytest.mark.asyncio
-    async def test_forward_logs_resource_not_found(self):
+    async def test_forward_logs_resource_not_found(self) -> None:
         """_forward_logs handles ResourceNotFoundException gracefully and uses resolved region in URL."""
         logs_client = AsyncMock()
         logs_client.get_log_events = AsyncMock(
@@ -300,7 +300,7 @@ class TestGlueJobTrigger:
         assert "eu-west-1" in url_arg
 
     @pytest.mark.asyncio
-    async def test_forward_logs_pagination(self):
+    async def test_forward_logs_pagination(self) -> None:
         """_forward_logs follows nextForwardToken and formats logs like the sync path."""
         logs_client = AsyncMock()
         logs_client.get_log_events = AsyncMock(
@@ -339,7 +339,7 @@ class TestGlueJobTrigger:
         assert "\tline 2" in log_output
 
     @pytest.mark.asyncio
-    async def test_forward_logs_no_new_events(self):
+    async def test_forward_logs_no_new_events(self) -> None:
         """_forward_logs logs 'No new log' when there are no events, matching sync path."""
         logs_client = AsyncMock()
         logs_client.get_log_events = AsyncMock(return_value={"events": [], "nextForwardToken": "token_1"})
@@ -358,7 +358,7 @@ class TestGlueJobTrigger:
         log_output = mock_log_info.call_args[0][0]
         assert "No new log from the Glue Job in /aws-glue/python-jobs/output" in log_output
 
-    def test_serialization_includes_stop_job_run_on_kill(self):
+    def test_serialization_includes_stop_job_run_on_kill(self) -> None:
         trigger = GlueJobCompleteTrigger(job_name="job_name", run_id="JobRunId", stop_job_run_on_kill=True)
         _, kwargs = trigger.serialize()
         assert kwargs["stop_job_run_on_kill"] is True
@@ -393,7 +393,7 @@ class TestGlueJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch.object(GlueJobHook, "get_async_conn")
-    async def test_on_kill_does_not_stop_when_disabled(self, mock_glue_conn):
+    async def test_on_kill_does_not_stop_when_disabled(self, mock_glue_conn) -> None:
         trigger = GlueJobCompleteTrigger(job_name="job_name", run_id="JobRunId", stop_job_run_on_kill=False)
         await trigger.on_kill()
         mock_glue_conn.assert_not_called()
@@ -402,7 +402,7 @@ class TestGlueJobTrigger:
 class TestGlueCatalogPartitionSensorTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(GlueCatalogHook, "async_get_partitions")
-    async def test_poke(self, mock_async_get_partitions):
+    async def test_poke(self, mock_async_get_partitions) -> None:
         a_mock = mock.AsyncMock()
         a_mock.return_value = True
         mock_async_get_partitions.return_value = a_mock
@@ -416,7 +416,7 @@ class TestGlueCatalogPartitionSensorTrigger:
 
         assert response is True
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         trigger = GlueCatalogPartitionTrigger(
             database_name="test_database",
             table_name="test_table",
@@ -443,7 +443,7 @@ class TestGlueDataQualityEvaluationRunCompletedTrigger:
     EXPECTED_WAITER_NAME = "data_quality_ruleset_evaluation_run_complete"
     RUN_ID = "1234567890abc"
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """Assert that arguments and classpath are correctly serialized."""
         trigger = GlueDataQualityRuleSetEvaluationRunCompleteTrigger(evaluation_run_id=self.RUN_ID)
         classpath, kwargs = trigger.serialize()
@@ -453,7 +453,7 @@ class TestGlueDataQualityEvaluationRunCompletedTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(GlueDataQualityHook, "get_waiter")
     @mock.patch.object(GlueDataQualityHook, "get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = GlueDataQualityRuleSetEvaluationRunCompleteTrigger(evaluation_run_id=self.RUN_ID)
@@ -470,7 +470,7 @@ class TestGlueDataQualityRuleRecommendationRunCompleteTrigger:
     EXPECTED_WAITER_NAME = "data_quality_rule_recommendation_run_complete"
     RUN_ID = "1234567890abc"
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """Assert that arguments and classpath are correctly serialized."""
         trigger = GlueDataQualityRuleRecommendationRunCompleteTrigger(recommendation_run_id=self.RUN_ID)
         classpath, kwargs = trigger.serialize()
@@ -480,7 +480,7 @@ class TestGlueDataQualityRuleRecommendationRunCompleteTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(GlueDataQualityHook, "get_waiter")
     @mock.patch.object(GlueDataQualityHook, "get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = GlueDataQualityRuleRecommendationRunCompleteTrigger(recommendation_run_id=self.RUN_ID)

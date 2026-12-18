@@ -71,7 +71,7 @@ def deferrable_operator():
 
 
 class TestRedshiftDataOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         op = RedshiftDataOperator(
             task_id="fake_task_id",
             database="fake-db",
@@ -96,7 +96,7 @@ class TestRedshiftDataOperator:
         assert op.hook._config is None
 
     @mock.patch.object(RedshiftDataOperator, "log", new_callable=mock.MagicMock)
-    def test_init_warns_when_deferrable_has_no_effect(self, mock_log):
+    def test_init_warns_when_deferrable_has_no_effect(self, mock_log) -> None:
         """deferrable=True is a no-op when wait_for_completion=False; the user should be told."""
         RedshiftDataOperator(
             task_id=TASK_ID,
@@ -112,7 +112,7 @@ class TestRedshiftDataOperator:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.execute_query")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_execute(self, mock_conn, mock_exec_query):
+    def test_execute(self, mock_conn, mock_exec_query) -> None:
         cluster_identifier = "cluster_identifier"
         workgroup_name = None
         db_user = "db_user"
@@ -165,7 +165,7 @@ class TestRedshiftDataOperator:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.execute_query")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_execute_with_workgroup_name(self, mock_conn, mock_exec_query):
+    def test_execute_with_workgroup_name(self, mock_conn, mock_exec_query) -> None:
         cluster_identifier = None
         workgroup_name = "workgroup_name"
         db_user = "db_user"
@@ -217,7 +217,7 @@ class TestRedshiftDataOperator:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.execute_query")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_execute_new_session(self, mock_conn, mock_exec_query):
+    def test_execute_new_session(self, mock_conn, mock_exec_query) -> None:
         cluster_identifier = "cluster_identifier"
         workgroup_name = None
         db_user = "db_user"
@@ -269,7 +269,7 @@ class TestRedshiftDataOperator:
         assert mock_ti.xcom_push.call_args.kwargs["value"] == SESSION_ID
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_on_kill_without_query(self, mock_conn):
+    def test_on_kill_without_query(self, mock_conn) -> None:
         mock_conn.execute_statement.return_value = {"Id": STATEMENT_ID}
         operator = RedshiftDataOperator(
             aws_conn_id=CONN_ID,
@@ -282,7 +282,7 @@ class TestRedshiftDataOperator:
         mock_conn.cancel_statement.assert_not_called()
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_on_kill_with_query(self, mock_conn):
+    def test_on_kill_with_query(self, mock_conn) -> None:
         mock_conn.execute_statement.return_value = {"Id": STATEMENT_ID, "SessionId": SESSION_ID}
         operator = RedshiftDataOperator(
             aws_conn_id=CONN_ID,
@@ -300,7 +300,7 @@ class TestRedshiftDataOperator:
         )
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_on_kill_respects_cancel_on_kill_false(self, mock_conn):
+    def test_on_kill_respects_cancel_on_kill_false(self, mock_conn) -> None:
         mock_conn.execute_statement.return_value = {"Id": STATEMENT_ID, "SessionId": SESSION_ID}
         operator = RedshiftDataOperator(
             aws_conn_id=CONN_ID,
@@ -317,7 +317,7 @@ class TestRedshiftDataOperator:
         mock_conn.cancel_statement.assert_not_called()
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_return_sql_result(self, mock_conn):
+    def test_return_sql_result(self, mock_conn) -> None:
         expected_result = [{"Result": True}]
         cluster_identifier = "cluster_identifier"
         db_user = "db_user"
@@ -415,7 +415,7 @@ class TestRedshiftDataOperator:
         return_value=False,
     )
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.execute_query")
-    def test_execute_defer(self, mock_exec_query, check_query_is_finished, deferrable_operator):
+    def test_execute_defer(self, mock_exec_query, check_query_is_finished, deferrable_operator) -> None:
         mock_ti = mock.MagicMock(name="MockedTaskInstance")
         with pytest.raises(TaskDeferred) as exc:
             deferrable_operator.execute({"ti": mock_ti})
@@ -446,21 +446,21 @@ class TestRedshiftDataOperator:
 
         assert exc.value.trigger.cancel_on_kill is False
 
-    def test_execute_complete_failure(self, deferrable_operator):
+    def test_execute_complete_failure(self, deferrable_operator) -> None:
         """Tests that an AirflowException is raised in case of error event"""
         with pytest.raises(AirflowException):
             deferrable_operator.execute_complete(
                 context=None, event={"status": "error", "message": "test failure message"}
             )
 
-    def test_execute_complete_exception(self, deferrable_operator):
+    def test_execute_complete_exception(self, deferrable_operator) -> None:
         """Tests that an AirflowException is raised in case of empty event"""
         with pytest.raises(AirflowException) as exc:
             deferrable_operator.execute_complete(context=None, event=None)
         assert exc.value.args[0] == "Trigger error: event is None"
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_execute_complete(self, mock_conn, deferrable_operator):
+    def test_execute_complete(self, mock_conn, deferrable_operator) -> None:
         """Asserts that logging occurs as expected"""
 
         deferrable_operator.statement_id = "uuid"
@@ -517,7 +517,7 @@ class TestRedshiftDataOperator:
             assert not mock_defer.called
             assert actual_results == [STATEMENT_ID]
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = RedshiftDataOperator(
             aws_conn_id=CONN_ID,
             task_id=TASK_ID,
@@ -575,7 +575,7 @@ class TestRedshiftDataOperatorDurable:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.execute_query")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_reconnects_to_running_statement_without_resubmitting(self, mock_conn, mock_exec_query):
+    def test_reconnects_to_running_statement_without_resubmitting(self, mock_conn, mock_exec_query) -> None:
         operator = self._make_operator()
         # get_job_status sees it still running, wait_for_results then sees it finish,
         # get_sql_results makes one more describe_statement call to check for sub-statements.
@@ -595,7 +595,7 @@ class TestRedshiftDataOperatorDurable:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.execute_query")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_already_succeeded_returns_result_without_polling(self, mock_conn, mock_exec_query):
+    def test_already_succeeded_returns_result_without_polling(self, mock_conn, mock_exec_query) -> None:
         operator = self._make_operator()
         mock_conn.describe_statement.return_value = {"Status": "FINISHED"}
         task_store = mock.MagicMock(spec_set=["get", "set"])
@@ -610,7 +610,7 @@ class TestRedshiftDataOperatorDurable:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.execute_query")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_resubmits_when_stored_statement_in_terminal_failure(self, mock_conn, mock_exec_query):
+    def test_resubmits_when_stored_statement_in_terminal_failure(self, mock_conn, mock_exec_query) -> None:
         operator = self._make_operator()
         mock_exec_query.return_value = QueryExecutionOutput(statement_id=NEW_STATEMENT_ID, session_id=None)
         # get_job_status sees the stored statement failed; after fresh resubmit, polling succeeds.
@@ -632,7 +632,7 @@ class TestRedshiftDataOperatorDurable:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.execute_query")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_resubmits_when_stored_statement_not_found(self, mock_conn, mock_exec_query):
+    def test_resubmits_when_stored_statement_not_found(self, mock_conn, mock_exec_query) -> None:
         operator = self._make_operator()
         mock_exec_query.return_value = QueryExecutionOutput(statement_id=NEW_STATEMENT_ID, session_id=None)
         mock_conn.describe_statement.side_effect = [
@@ -653,7 +653,7 @@ class TestRedshiftDataOperatorDurable:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.execute_query")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_durable_false_never_touches_task_state_store(self, mock_conn, mock_exec_query):
+    def test_durable_false_never_touches_task_state_store(self, mock_conn, mock_exec_query) -> None:
         operator = self._make_operator(durable=False)
         mock_exec_query.return_value = QueryExecutionOutput(statement_id=STATEMENT_ID, session_id=None)
         mock_conn.describe_statement.return_value = {"Status": "FINISHED"}
@@ -668,7 +668,7 @@ class TestRedshiftDataOperatorDurable:
     @mock.patch("airflow.providers.amazon.aws.operators.redshift_data.RedshiftDataOperator.defer")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.execute_query")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_deferrable_unaffected_by_durable(self, mock_conn, mock_exec_query, mock_defer):
+    def test_deferrable_unaffected_by_durable(self, mock_conn, mock_exec_query, mock_defer) -> None:
         operator = self._make_operator(deferrable=True)
         mock_exec_query.return_value = QueryExecutionOutput(statement_id=STATEMENT_ID, session_id=None)
         mock_conn.describe_statement.return_value = {"Status": "STARTED"}
@@ -698,21 +698,21 @@ class TestRedshiftDataOperatorDurable:
         assert result == [STATEMENT_ID]
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_get_job_status_returns_raw_status(self, mock_conn):
+    def test_get_job_status_returns_raw_status(self, mock_conn) -> None:
         operator = self._make_operator()
         mock_conn.describe_statement.return_value = {"Status": "STARTED"}
 
         assert operator.get_job_status(STATEMENT_ID, context={}) == "STARTED"
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_get_job_status_not_found_on_resource_not_found(self, mock_conn):
+    def test_get_job_status_not_found_on_resource_not_found(self, mock_conn) -> None:
         operator = self._make_operator()
         mock_conn.describe_statement.side_effect = self._not_found_error()
 
         assert operator.get_job_status(STATEMENT_ID, context={}) == "NOT_FOUND"
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_data.RedshiftDataHook.conn")
-    def test_get_job_status_reraises_other_client_errors(self, mock_conn):
+    def test_get_job_status_reraises_other_client_errors(self, mock_conn) -> None:
         operator = self._make_operator()
         mock_conn.describe_statement.side_effect = botocore.exceptions.ClientError(
             error_response={"Error": {"Code": "InternalServerException", "Message": "boom"}},
@@ -722,7 +722,7 @@ class TestRedshiftDataOperatorDurable:
         with pytest.raises(botocore.exceptions.ClientError):
             operator.get_job_status(STATEMENT_ID, context={})
 
-    def test_is_job_active_and_is_job_succeeded_predicates(self):
+    def test_is_job_active_and_is_job_succeeded_predicates(self) -> None:
         operator = self._make_operator()
 
         for status in ("PICKED", "STARTED", "SUBMITTED"):
@@ -733,7 +733,7 @@ class TestRedshiftDataOperatorDurable:
         assert operator.is_job_succeeded("FINISHED") is True
         assert operator.is_job_succeeded("STARTED") is False
 
-    def test_default_args_durable_reaches_operator(self):
+    def test_default_args_durable_reaches_operator(self) -> None:
         with DAG(
             dag_id="test_redshift_data_durable_default_args",
             schedule=None,

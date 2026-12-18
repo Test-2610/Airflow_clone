@@ -31,7 +31,7 @@ from tests_common.test_utils.config import conf_vars
 class TestCustomAuthOAuthView:
     """Test CustomAuthOAuthView."""
 
-    def test_oauth_authorized_keeps_callback_route_exposed(self):
+    def test_oauth_authorized_keeps_callback_route_exposed(self) -> None:
         """Test oauth callback route is exposed on the custom view."""
         assert hasattr(CustomAuthOAuthView.oauth_authorized, "_urls")
         assert any(
@@ -41,7 +41,7 @@ class TestCustomAuthOAuthView:
 
     @pytest.mark.parametrize("backend", ["database", "securecookie"])
     @mock.patch("airflow.providers.fab.auth_manager.views.auth_oauth.conf")
-    def test_oauth_authorized_marks_session_modified(self, mock_conf, backend):
+    def test_oauth_authorized_marks_session_modified(self, mock_conf, backend) -> None:
         """Test that oauth_authorized marks session as modified regardless of backend."""
         mock_conf.get.return_value = backend
         mock_session = mock.MagicMock()
@@ -58,7 +58,7 @@ class TestCustomAuthOAuthView:
             mock_conf.get.assert_called_once_with("fab", "SESSION_BACKEND", fallback="securecookie")
 
     @mock.patch("airflow.providers.fab.auth_manager.views.auth_oauth.conf")
-    def test_oauth_authorized_returns_parent_response(self, mock_conf):
+    def test_oauth_authorized_returns_parent_response(self, mock_conf) -> None:
         """Test that oauth_authorized returns the response from parent method."""
         mock_conf.get.return_value = "database"
         view = CustomAuthOAuthView()
@@ -115,7 +115,7 @@ def oauth_app_factory(tmp_path):
         pytest.param(False, "http", id="no-proxy-fix-ignores-forwarded-proto"),
     ],
 )
-def test_login_redirect_uri_scheme(oauth_app_factory, enable_proxy_fix, expected_scheme):
+def test_login_redirect_uri_scheme(oauth_app_factory, enable_proxy_fix, expected_scheme) -> None:
     """The ``redirect_uri`` sent to the OAuth provider uses the scheme the user sees."""
     flask_app = oauth_app_factory(enable_proxy_fix=enable_proxy_fix)
     remote = flask_app.appbuilder.sm.oauth_remotes["azure"]

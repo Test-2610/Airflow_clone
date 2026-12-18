@@ -68,7 +68,7 @@ class TestKylinCubeOperator:
         self.dag = DAG("test_dag_id", schedule=None, default_args=args)
 
     @patch("airflow.providers.apache.kylin.operators.kylin_cube.KylinHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = KylinCubeOperator(task_id="kylin_task", dag=self.dag, **self._config)
         hook = MagicMock()
         hook.invoke_command = [
@@ -112,7 +112,7 @@ class TestKylinCubeOperator:
         )
 
     @patch("airflow.providers.apache.kylin.operators.kylin_cube.KylinHook")
-    def test_execute_build(self, mock_hook):
+    def test_execute_build(self, mock_hook) -> None:
         operator = KylinCubeOperator(
             is_track_job=True, timeout=5, interval=1, task_id="kylin_task", dag=self.dag, **self._config
         )
@@ -125,7 +125,7 @@ class TestKylinCubeOperator:
         assert operator.execute(None)["uuid"] == "c143e0e4-ac5f-434d-acf3-46b0d15e3dc6"
 
     @patch("airflow.providers.apache.kylin.operators.kylin_cube.KylinHook")
-    def test_execute_build_status_error(self, mock_hook):
+    def test_execute_build_status_error(self, mock_hook) -> None:
         operator = KylinCubeOperator(
             is_track_job=True, timeout=5, interval=1, task_id="kylin_task", dag=self.dag, **self._config
         )
@@ -139,7 +139,7 @@ class TestKylinCubeOperator:
             operator.execute(None)
 
     @patch("airflow.providers.apache.kylin.operators.kylin_cube.KylinHook")
-    def test_execute_build_time_out_error(self, mock_hook):
+    def test_execute_build_time_out_error(self, mock_hook) -> None:
         operator = KylinCubeOperator(
             is_track_job=True, timeout=5, interval=1, task_id="kylin_task", dag=self.dag, **self._config
         )
@@ -153,7 +153,7 @@ class TestKylinCubeOperator:
             operator.execute(None)
 
     @pytest.mark.db_test
-    def test_render_template(self, session, testing_dag_bundle):
+    def test_render_template(self, session, testing_dag_bundle) -> None:
         operator = KylinCubeOperator(
             task_id="kylin_build_1",
             kylin_conn_id="kylin_default",

@@ -38,7 +38,7 @@ class TestImapAttachmentToS3Operator:
 
     @mock.patch("airflow.providers.amazon.aws.transfers.imap_attachment_to_s3.S3Hook")
     @mock.patch("airflow.providers.amazon.aws.transfers.imap_attachment_to_s3.ImapHook")
-    def test_execute(self, mock_imap_hook, mock_s3_hook):
+    def test_execute(self, mock_imap_hook, mock_s3_hook) -> None:
         mock_imap_hook.return_value.__enter__ = mock_imap_hook
         mock_imap_hook.return_value.retrieve_mail_attachments.return_value = [("test_file", b"Hello World")]
 

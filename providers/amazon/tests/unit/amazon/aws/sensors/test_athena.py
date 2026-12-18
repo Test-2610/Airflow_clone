@@ -44,7 +44,7 @@ class TestAthenaSensor:
         )
         self.sensor = AthenaSensor(**self.default_op_kwargs, aws_conn_id=None)
 
-    def test_base_aws_op_attributes(self):
+    def test_base_aws_op_attributes(self) -> None:
         op = AthenaSensor(**self.default_op_kwargs)
         assert op.hook.aws_conn_id == "aws_default"
         assert op.hook._region_name is None
@@ -66,17 +66,17 @@ class TestAthenaSensor:
         assert op.hook._config.read_timeout == 42
 
     @pytest.mark.parametrize("state", ["SUCCEEDED"])
-    def test_poke_success_states(self, state, mock_poll_query_status):
+    def test_poke_success_states(self, state, mock_poll_query_status) -> None:
         mock_poll_query_status.side_effect = [state]
         assert self.sensor.poke({}) is True
 
     @pytest.mark.parametrize("state", ["RUNNING", "QUEUED"])
-    def test_poke_intermediate_states(self, state, mock_poll_query_status):
+    def test_poke_intermediate_states(self, state, mock_poll_query_status) -> None:
         mock_poll_query_status.side_effect = [state]
         assert self.sensor.poke({}) is False
 
     @pytest.mark.parametrize("state", ["FAILED", "CANCELLED"])
-    def test_poke_failure_states(self, state, mock_poll_query_status):
+    def test_poke_failure_states(self, state, mock_poll_query_status) -> None:
         mock_poll_query_status.side_effect = [state]
         sensor = AthenaSensor(**self.default_op_kwargs, aws_conn_id=None)
         message = "Athena sensor failed"

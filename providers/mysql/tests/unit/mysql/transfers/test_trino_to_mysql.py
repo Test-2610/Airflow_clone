@@ -41,7 +41,7 @@ class TestTrinoToMySqlTransfer:
 
     @patch("airflow.providers.mysql.transfers.trino_to_mysql.MySqlHook")
     @patch("airflow.providers.mysql.transfers.trino_to_mysql.TrinoHook")
-    def test_execute(self, mock_trino_hook, mock_mysql_hook):
+    def test_execute(self, mock_trino_hook, mock_mysql_hook) -> None:
         TrinoToMySqlOperator(**self.kwargs).execute(context={})
 
         mock_trino_hook.return_value.get_records.assert_called_once_with(self.kwargs["sql"])
@@ -51,7 +51,7 @@ class TestTrinoToMySqlTransfer:
 
     @patch("airflow.providers.mysql.transfers.trino_to_mysql.MySqlHook")
     @patch("airflow.providers.mysql.transfers.trino_to_mysql.TrinoHook")
-    def test_execute_with_mysql_preoperator(self, mock_trino_hook, mock_mysql_hook):
+    def test_execute_with_mysql_preoperator(self, mock_trino_hook, mock_mysql_hook) -> None:
         self.kwargs.update(dict(mysql_preoperator="mysql_preoperator"))
 
         TrinoToMySqlOperator(**self.kwargs).execute(context={})
@@ -65,7 +65,7 @@ class TestTrinoToMySqlTransfer:
     @pytest.mark.skipif(
         "AIRFLOW_RUNALL_TESTS" not in os.environ, reason="Skipped because AIRFLOW_RUNALL_TESTS is not set"
     )
-    def test_trino_to_mysql(self, dag_maker):
+    def test_trino_to_mysql(self, dag_maker) -> None:
         with dag_maker(
             dag_id="test_trino_to_mysql_transfer",
             schedule=None,

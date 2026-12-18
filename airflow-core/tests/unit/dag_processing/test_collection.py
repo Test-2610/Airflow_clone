@@ -121,7 +121,7 @@ mark_fab_auth_manager_test = pytest.mark.skipif(
 )
 
 
-def test_statement_latest_runs_one_dag():
+def test_statement_latest_runs_one_dag() -> None:
     with warnings.catch_warnings():
         warnings.simplefilter("error", category=SAWarning)
 
@@ -142,7 +142,7 @@ def test_statement_latest_runs_one_dag():
 
 
 @pytest.mark.db_test
-def test_statement_latest_runs_loads_timetable_fields(dag_maker, session):
+def test_statement_latest_runs_loads_timetable_fields(dag_maker, session) -> None:
     with dag_maker("fake-dag", schedule=None):
         pass
     dag_maker.sync_dagbag_to_db()
@@ -170,7 +170,7 @@ def test_statement_latest_runs_loads_timetable_fields(dag_maker, session):
 
 
 @pytest.mark.db_test
-def test_statement_latest_runs_partitioned_sorted_by_partition_date(dag_maker, session):
+def test_statement_latest_runs_partitioned_sorted_by_partition_date(dag_maker, session) -> None:
     with dag_maker("fake-dag", schedule=PartitionedAtRuntime()):
         pass
     dag_maker.sync_dagbag_to_db()
@@ -218,7 +218,7 @@ class TestAssetModelOperation:
         self.clean_db()
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_sync_assets_preserves_access_control_from_other_bundle(self, dag_maker, session):
+    def test_sync_assets_preserves_access_control_from_other_bundle(self, dag_maker, session) -> None:
         """When a producer bundle (without access_control) is synced after a consumer bundle
         (with access_control), the stored access control fields must not be wiped out."""
         from airflow.models.asset import DagScheduleAssetReference, TaskOutletAssetReference
@@ -383,7 +383,7 @@ class TestAssetModelOperation:
         assert len(asset_model.triggers) == expected_num_triggers
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_add_asset_trigger_references_records_the_asset_on_the_trigger(self, dag_maker, session):
+    def test_add_asset_trigger_references_records_the_asset_on_the_trigger(self, dag_maker, session) -> None:
         asset = Asset(
             "records_the_asset",
             watchers=[AssetWatcher(name="watcher", trigger=FileDeleteTrigger(filepath="/tmp/x"))],
@@ -558,7 +558,7 @@ class TestAssetModelOperation:
         ("queue", "expected"),
         [pytest.param("my_q", "my_q", id="has-queue"), pytest.param(None, None, id="no-queue")],
     )
-    def test_add_asset_trigger_references_populates_queue(self, dag_maker, session, queue, expected):
+    def test_add_asset_trigger_references_populates_queue(self, dag_maker, session, queue, expected) -> None:
         """Ensure the dag processor tracks the queue value of a `BaseEventTrigger`-type trigger."""
         trigger = FileDeleteTrigger(filepath="/tmp/test.txt", poke_interval=5.0)
         trigger.queue = queue
@@ -584,7 +584,7 @@ class TestAssetModelOperation:
         assert triggers[0].queue == expected
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_add_asset_trigger_references_hash_consistency(self, dag_maker, session):
+    def test_add_asset_trigger_references_hash_consistency(self, dag_maker, session) -> None:
         """Trigger hash from the DAG-parsed path must equal the hash computed
         from the DB-stored Trigger row.  A mismatch causes the scheduler to
         recreate trigger rows on every heartbeat.
@@ -709,7 +709,7 @@ class TestAssetModelOperation:
         } in caplog
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_add_asset_trigger_references_fixes_stored_watcher_name(self, dag_maker, session):
+    def test_add_asset_trigger_references_fixes_stored_watcher_name(self, dag_maker, session) -> None:
         """A wrong watcher name stored by an earlier sync is corrected on the next sync."""
         asset = Asset(
             "stored_watcher_name_asset",
@@ -740,7 +740,7 @@ class TestAssetModelOperation:
         assert session.scalars(select(AssetWatcherModel.name)).one() == "correct_name"
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_add_asset_trigger_references_idempotent(self, dag_maker, session):
+    def test_add_asset_trigger_references_idempotent(self, dag_maker, session) -> None:
         """Calling add_asset_trigger_references twice with the same trigger
         must not create duplicate rows.
         """
@@ -803,7 +803,7 @@ class TestAssetModelOperation:
         op.add_dag_asset_name_uri_references(session=session)
         assert session.execute(select(*columns)).all() == expected
 
-    def test_change_asset_property_sync_group(self, dag_maker, session):
+    def test_change_asset_property_sync_group(self, dag_maker, session) -> None:
         asset = Asset("myasset", group="old_group")
         with dag_maker(schedule=[asset]) as dag:
             EmptyOperator(task_id="mytask")
@@ -820,7 +820,7 @@ class TestAssetModelOperation:
         assert len(orm_assets) == 1
         assert next(iter(orm_assets.values())).group == "new_group"
 
-    def test_change_asset_property_sync_extra(self, dag_maker, session):
+    def test_change_asset_property_sync_extra(self, dag_maker, session) -> None:
         asset = Asset("myasset", extra={"foo": "old"})
         with dag_maker(schedule=asset) as dag:
             EmptyOperator(task_id="mytask")
@@ -874,7 +874,7 @@ class TestAssetModelOperation:
 
         assert [model.description for model in orm_assets.values()] == ["One row per order"]
 
-    def test_change_asset_alias_property_sync_group(self, dag_maker, session):
+    def test_change_asset_alias_property_sync_group(self, dag_maker, session) -> None:
         alias = AssetAlias("myalias", group="old_group")
         with dag_maker(schedule=alias) as dag:
             EmptyOperator(task_id="mytask")
@@ -907,7 +907,7 @@ class TestAssetModelOperationSyncAssetActive:
         yield
         self.clean_db()
 
-    def test_add_asset_activate(self, dag_maker, session):
+    def test_add_asset_activate(self, dag_maker, session) -> None:
         asset = Asset("myasset", "file://myasset/", group="old_group")
         with dag_maker(schedule=[asset]) as dag:
             EmptyOperator(task_id="mytask")
@@ -921,7 +921,7 @@ class TestAssetModelOperationSyncAssetActive:
         session.flush()
         assert orm_assets["myasset", "file://myasset/"].active is not None
 
-    def test_add_asset_activate_already_exists(self, dag_maker, session):
+    def test_add_asset_activate_already_exists(self, dag_maker, session) -> None:
         asset = Asset(name="myasset", uri="file://myasset/", group="old_group")
 
         # Set up existing parsing result.
@@ -950,7 +950,7 @@ class TestAssetModelOperationSyncAssetActive:
             pytest.param([SerializedAsset("another", "file://myasset/", "", {}, [])], id="uri"),
         ],
     )
-    def test_add_asset_activate_conflict(self, dag_maker, session, existing_assets):
+    def test_add_asset_activate_conflict(self, dag_maker, session, existing_assets) -> None:
         session.add_all(AssetModel.from_serialized(a) for a in existing_assets)
         session.flush()
         session.add_all(AssetActive.for_asset(a) for a in existing_assets)
@@ -1130,7 +1130,7 @@ class TestUpdateDagParsingResults:
         serialized_dags_count = session.scalar(select(func.count(SerializedDagModel.dag_id)))
         assert serialized_dags_count == 0
 
-    def test_serialized_dags_are_written_to_db_on_sync(self, testing_dag_bundle, session):
+    def test_serialized_dags_are_written_to_db_on_sync(self, testing_dag_bundle, session) -> None:
         """Test DAGs are Serialized and written to DB when parsing result is updated"""
         serialized_dags_count = session.scalar(select(func.count(SerializedDagModel.dag_id)))
         assert serialized_dags_count == 0
@@ -1242,7 +1242,7 @@ class TestUpdateDagParsingResults:
         assert f"Deadline alert {other_deadline_uuid} is not stored for this Dag" in import_error
 
     @pytest.mark.usefixtures("clean_db")
-    def test_duplicate_dag_id_creates_dag_warning(self, testing_dag_bundle, session):
+    def test_duplicate_dag_id_creates_dag_warning(self, testing_dag_bundle, session) -> None:
         session.add(
             DagModel(
                 dag_id="duplicated_dag",
@@ -1363,7 +1363,7 @@ class TestUpdateDagParsingResults:
         )
 
     @pytest.mark.usefixtures("clean_db")
-    def test_dag_source_codes_are_written_to_dag_code(self, testing_dag_bundle, session):
+    def test_dag_source_codes_are_written_to_dag_code(self, testing_dag_bundle, session) -> None:
         dag = DAG(dag_id="yaml_dag")
         dag.fileloc = "/dags/yaml_dag.yaml"
         dag.relative_fileloc = "yaml_dag.yaml"
@@ -1382,7 +1382,7 @@ class TestUpdateDagParsingResults:
         dag_code = DagCode.get_latest_dagcode("yaml_dag", session=session)
         assert (dag_code.source_code, dag_code.language) == ("dag_id: yaml_dag\n", "yaml")
 
-    def test_task_group_cycle_warning_is_removed_when_dag_is_fixed(self, testing_dag_bundle, session):
+    def test_task_group_cycle_warning_is_removed_when_dag_is_fixed(self, testing_dag_bundle, session) -> None:
         dag = DAG(dag_id="fixed_dag")
         session.add(DagModel(dag_id="fixed_dag", bundle_name="testing", is_stale=False))
         session.add(
@@ -1449,7 +1449,7 @@ class TestUpdateDagParsingResults:
         ]
         assert [warning.message for warning in warnings] == expected_messages
 
-    def test_nonexistent_pool_dag_warning_uses_client_default_pool(self, testing_dag_bundle, session):
+    def test_nonexistent_pool_dag_warning_uses_client_default_pool(self, testing_dag_bundle, session) -> None:
         with DAG(dag_id="pool_dag") as dag:
             EmptyOperator(task_id="default")
         lazy_dag = LazyDeserializedDAG.from_dag(dag)
@@ -1487,7 +1487,7 @@ class TestUpdateDagParsingResults:
 
         assert session.scalar(select(DagWarning).where(DagWarning.dag_id == "pool_dag")) is None
 
-    def test_parse_time_written_to_db_on_sync(self, testing_dag_bundle, session):
+    def test_parse_time_written_to_db_on_sync(self, testing_dag_bundle, session) -> None:
         """Test that the parse time is correctly written to the DB after parsing"""
 
         parse_duration = 1.25
@@ -1499,7 +1499,7 @@ class TestUpdateDagParsingResults:
         dag_model: DagModel = session.get(DagModel, (dag.dag_id,))
         assert dag_model.last_parse_duration == parse_duration
 
-    def test_timetable_asset_gated_written_to_db_on_sync(self, testing_dag_bundle, session):
+    def test_timetable_asset_gated_written_to_db_on_sync(self, testing_dag_bundle, session) -> None:
         asset = Asset("test")
         gated_dag = DAG(
             dag_id="asset_gated",
@@ -1774,7 +1774,7 @@ class TestUpdateDagParsingResults:
         assert dag_import_error_listener.existing["abc.py"] == prev_error.stacktrace
 
     @pytest.mark.usefixtures("clean_db")
-    def test_remove_error_clears_import_error(self, testing_dag_bundle, session):
+    def test_remove_error_clears_import_error(self, testing_dag_bundle, session) -> None:
         # Pre-condition: there is an import error for the dag file
         bundle_name = "testing"
         filename = "abc.py"
@@ -1824,7 +1824,7 @@ class TestUpdateDagParsingResults:
         assert import_errors == {("def.py", bundle_name)}
 
     @pytest.mark.usefixtures("clean_db")
-    def test_remove_error_updates_loaded_dag_model(self, testing_dag_bundle, session):
+    def test_remove_error_updates_loaded_dag_model(self, testing_dag_bundle, session) -> None:
         bundle_name = "testing"
         filename = "abc.py"
         session.add(
@@ -1877,7 +1877,7 @@ class TestUpdateDagParsingResults:
         assert dag_model.has_import_errors is False
 
     @pytest.mark.usefixtures("clean_db")
-    def test_clear_import_error_for_file_without_dags(self, testing_dag_bundle, session):
+    def test_clear_import_error_for_file_without_dags(self, testing_dag_bundle, session) -> None:
         """
         Test that import errors are cleared for files that were parsed but no longer contain DAGs.
         """
@@ -2056,7 +2056,7 @@ class TestUpdateDagParsingResults:
 
         assert orm_dag.last_parsed_time == dt
 
-    def test_existing_dag_is_paused_upon_creation(self, testing_dag_bundle, session, dag_maker):
+    def test_existing_dag_is_paused_upon_creation(self, testing_dag_bundle, session, dag_maker) -> None:
         with dag_maker("dag_paused", schedule=None) as dag:
             ...
         update_dag_parsing_results_in_db("testing", None, [dag], {}, 0.1, set(), session=session)
@@ -2070,7 +2070,7 @@ class TestUpdateDagParsingResults:
         orm_dag = session.get(DagModel, ("dag_paused",))
         assert orm_dag.is_paused is False
 
-    def test_bundle_name_and_version_are_stored(self, testing_dag_bundle, session, dag_maker):
+    def test_bundle_name_and_version_are_stored(self, testing_dag_bundle, session, dag_maker) -> None:
         with dag_maker("mydag", schedule=None) as dag:
             ...
         update_dag_parsing_results_in_db("testing", "1.0", [dag], {}, 0.1, set(), session=session)
@@ -2078,7 +2078,7 @@ class TestUpdateDagParsingResults:
         assert orm_dag.bundle_name == "testing"
         assert orm_dag.bundle_version == "1.0"
 
-    def test_max_active_tasks_explicit_value_is_used(self, testing_dag_bundle, session, dag_maker):
+    def test_max_active_tasks_explicit_value_is_used(self, testing_dag_bundle, session, dag_maker) -> None:
         with dag_maker("dag_max_tasks", schedule=None, max_active_tasks=5) as dag:
             ...
         update_dag_parsing_results_in_db("testing", None, [dag], {}, 0.1, set(), session=session)
@@ -2094,7 +2094,7 @@ class TestUpdateDagParsingResults:
             orm_dag = session.get(DagModel, "dag_max_tasks_default")
             assert orm_dag.max_active_tasks == 7
 
-    def test_max_active_runs_explicit_value_is_used(self, testing_dag_bundle, session, dag_maker):
+    def test_max_active_runs_explicit_value_is_used(self, testing_dag_bundle, session, dag_maker) -> None:
         with dag_maker("dag_max_runs", schedule=None, max_active_runs=3) as dag:
             ...
         update_dag_parsing_results_in_db("testing", None, [dag], {}, 0.1, set(), session=session)
@@ -2181,7 +2181,7 @@ class TestUpdateImportErrors:
     def _selects(statements: list[str]) -> list[str]:
         return [stmt for stmt in statements if stmt.lower().lstrip().startswith("select")]
 
-    def test_no_lookup_when_there_are_no_import_errors(self, session, import_error_statements):
+    def test_no_lookup_when_there_are_no_import_errors(self, session, import_error_statements) -> None:
         session.add(ParseImportError(filename="broken.py", bundle_name="testing", stacktrace="boom"))
         session.flush()
         import_error_statements.clear()
@@ -2229,7 +2229,7 @@ class TestUpdateImportErrors:
         ]
 
     @patch.object(ParseImportError, "full_file_path", return_value="broken.py")
-    def test_new_errors_keep_their_own_bundle_name(self, _mock_full_path, session):
+    def test_new_errors_keep_their_own_bundle_name(self, _mock_full_path, session) -> None:
         _update_import_errors(
             files_parsed=set(),
             import_errors={
@@ -2289,7 +2289,7 @@ class TestPartitionMapperInfoSync:
         yield
         reset()
 
-    def test_partitioned_dag_with_rollup_mapper(self, dag_maker, session):
+    def test_partitioned_dag_with_rollup_mapper(self, dag_maker, session) -> None:
         """Cover regular Asset, name ref, and uri ref entries in partition_mapper_info."""
         rollup_asset = Asset(uri="s3://bucket/rollup", name="rollup")
         name_ref = Asset.ref(name="ref_by_name")
@@ -2321,7 +2321,7 @@ class TestPartitionMapperInfoSync:
         assert dag_model.is_rollup_asset(name="ref_by_name", uri="") is True
         assert dag_model.is_rollup_asset(name="", uri="s3://ref") is True
 
-    def test_partitioned_dag_with_default_rollup_mapper(self, dag_maker, session):
+    def test_partitioned_dag_with_default_rollup_mapper(self, dag_maker, session) -> None:
         """
         Using only ``default_partition_mapper=RollupMapper(...)`` (the primary
         documented pattern, see ``example_asset_partition.py``) must still
@@ -2348,7 +2348,7 @@ class TestPartitionMapperInfoSync:
         assert dag_model.has_rollup_mappers is True
         assert dag_model.is_rollup_asset(name="rollup", uri="s3://bucket/rollup") is True
 
-    def test_non_partitioned_dag_leaves_info_empty(self, dag_maker, session):
+    def test_non_partitioned_dag_leaves_info_empty(self, dag_maker, session) -> None:
         with dag_maker(
             dag_id="non_partitioned_dag",
             schedule=[Asset(uri="s3://bucket/A", name="A")],
@@ -2529,7 +2529,7 @@ class TestRejectOtherTeamsPluginClasses:
         [StaticTestPriorityWeightStrategy(), qualname(StaticTestPriorityWeightStrategy)],
         ids=["instance", "dotted-path"],
     )
-    def test_weight_rule_is_checked_in_both_spellings(self, bundle, session, weight_rule):
+    def test_weight_rule_is_checked_in_both_spellings(self, bundle, session, weight_rule) -> None:
         bundle_name = bundle(True)
         plugin = self._plugin("other_team", "priority_weight_strategies", StaticTestPriorityWeightStrategy)
         with mock_plugin_manager(plugins=[plugin]):
@@ -2542,7 +2542,7 @@ class TestRejectOtherTeamsPluginClasses:
         assert "belonging to other_team" in errors[(bundle_name, "team_dag.py")]
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_only_the_offending_dag_is_dropped(self, bundle, session):
+    def test_only_the_offending_dag_is_dropped(self, bundle, session) -> None:
         bundle_name = bundle(True)
         with mock_plugin_manager(plugins=[self._plugin("other_team", "timetables", AfterWorkdayTimetable)]):
             dags = [
@@ -2555,7 +2555,7 @@ class TestRejectOtherTeamsPluginClasses:
         assert list(errors) == [(bundle_name, "rejected.py")]
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_warning_for_a_rejected_new_dag_is_dropped(self, bundle, session):
+    def test_warning_for_a_rejected_new_dag_is_dropped(self, bundle, session) -> None:
         """
         The stability check warns about every Dag in a file, including one being rejected.
 
@@ -2579,7 +2579,7 @@ class TestRejectOtherTeamsPluginClasses:
         assert set(session.scalars(select(DagWarning.dag_id))) == {"accepted"}
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_error_is_a_plain_message(self, bundle, session):
+    def test_error_is_a_plain_message(self, bundle, session) -> None:
         """The UI shows this as-is, so it must read as an explanation, not a traceback."""
         bundle_name = bundle(True)
         with mock_plugin_manager(plugins=[self._plugin("other_team", "timetables", AfterWorkdayTimetable)]):
@@ -2595,7 +2595,7 @@ class TestRejectOtherTeamsPluginClasses:
         )
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_class_also_registered_globally_is_available_to_every_dag(self, bundle, session):
+    def test_class_also_registered_globally_is_available_to_every_dag(self, bundle, session) -> None:
         bundle_name = bundle(True)
         plugins = [
             self._plugin(team, "timetables", AfterWorkdayTimetable, name=f"plugin_{i}")
@@ -2610,7 +2610,7 @@ class TestRejectOtherTeamsPluginClasses:
         assert errors == {}
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_airflow_class_listed_by_a_team_plugin_stays_available(self, bundle, session):
+    def test_airflow_class_listed_by_a_team_plugin_stays_available(self, bundle, session) -> None:
         """
         Every team's cron Dags keep working even if one team's plugin lists the cron timetable.
 
@@ -2628,7 +2628,7 @@ class TestRejectOtherTeamsPluginClasses:
         assert stored == {"team_dag"}
         assert errors == {}
 
-    def test_nothing_is_rejected_when_multi_team_is_off(self, bundle, session):
+    def test_nothing_is_rejected_when_multi_team_is_off(self, bundle, session) -> None:
         bundle_name = bundle(True)
         with mock_plugin_manager(plugins=[self._plugin("other_team", "timetables", AfterWorkdayTimetable)]):
             stored, errors = self._store(

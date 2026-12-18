@@ -65,7 +65,7 @@ from tests_common.test_utils.version_compat import AIRFLOW_V_3_0_PLUS
     ("is_airflow_3_4_plus", "expected"),
     [(False, {}), (True, {"ti_id": "some-ti-id"})],
 )
-def test_ti_id_is_only_written_from_airflow_3_4(is_airflow_3_4_plus, expected):
+def test_ti_id_is_only_written_from_airflow_3_4(is_airflow_3_4_plus, expected) -> None:
     ti = SimpleNamespace(id="some-ti-id")
 
     with patch("airflow.providers.elasticsearch.log.es_task_handler.AIRFLOW_V_3_4_PLUS", is_airflow_3_4_plus):
@@ -73,7 +73,7 @@ def test_ti_id_is_only_written_from_airflow_3_4(is_airflow_3_4_plus, expected):
 
 
 @pytest.mark.parametrize("is_airflow_3_4_plus", [False, True])
-def test_log_query_matches_ti_id_or_documents_without_it(is_airflow_3_4_plus):
+def test_log_query_matches_ti_id_or_documents_without_it(is_airflow_3_4_plus) -> None:
     ti = SimpleNamespace(id=uuid4())
     log_id_match = {"match_phrase": {"log_id": "some-log-id"}}
 
@@ -264,7 +264,7 @@ class TestElasticsearchTaskHandler:
             ("https://", "ValueError"),
         ],
     )
-    def test_format_url(self, host, expected):
+    def test_format_url(self, host, expected) -> None:
         if expected == "ValueError":
             with pytest.raises(ValueError, match="'https://' is not a valid URL."):
                 ElasticsearchTaskHandler.format_url(host)
@@ -283,14 +283,14 @@ class TestElasticsearchTaskHandler:
             ("", ""),
         ],
     )
-    def test_strip_userinfo(self, host, expected):
+    def test_strip_userinfo(self, host, expected) -> None:
         assert _strip_userinfo(host) == expected
 
-    def test_client(self):
+    def test_client(self) -> None:
         assert isinstance(self.es_task_handler.client, elasticsearch.Elasticsearch)
         assert self.es_task_handler.index_patterns == "_all"
 
-    def test_client_with_config(self):
+    def test_client_with_config(self) -> None:
         es_conf = dict(conf.getsection("elasticsearch_configs"))
         expected_dict = {
             "http_compress": False,
@@ -310,7 +310,7 @@ class TestElasticsearchTaskHandler:
 
     @pytest.mark.db_test
     @pytest.mark.parametrize("metadata_mode", ["provided", "none", "empty"])
-    def test_read(self, ti, metadata_mode):
+    def test_read(self, ti, metadata_mode) -> None:
         # A finished task reads from Elasticsearch directly. A running task is delegated to the
         # base handler (covered by test_read_running_task_delegates_to_base_handler).
         ti.state = TaskInstanceState.SUCCESS
@@ -341,7 +341,7 @@ class TestElasticsearchTaskHandler:
         assert timezone.parse(metadata["last_log_timestamp"]) >= start_time
 
     @pytest.mark.db_test
-    def test_read_defaults_offset_when_missing_from_metadata(self, ti):
+    def test_read_defaults_offset_when_missing_from_metadata(self, ti) -> None:
         ti.state = TaskInstanceState.SUCCESS
         start_time = pendulum.now()
         with patch.object(self.es_task_handler.io, "_es_read", return_value=None):
@@ -354,7 +354,7 @@ class TestElasticsearchTaskHandler:
 
     @pytest.mark.db_test
     @pytest.mark.parametrize("seconds", [3, 6])
-    def test_read_missing_logs(self, ti, seconds):
+    def test_read_missing_logs(self, ti, seconds) -> None:
         ti.state = TaskInstanceState.SUCCESS
         start_time = pendulum.now().add(seconds=-seconds)
         with patch.object(self.es_task_handler.io, "_es_read", return_value=None):
@@ -375,7 +375,7 @@ class TestElasticsearchTaskHandler:
         assert timezone.parse(metadata["last_log_timestamp"]) == start_time
 
     @pytest.mark.db_test
-    def test_read_timeout(self, ti):
+    def test_read_timeout(self, ti) -> None:
         ti.state = TaskInstanceState.SUCCESS
         start_time = pendulum.now().subtract(minutes=5)
         with patch.object(self.es_task_handler.io, "_es_read", return_value=None):
@@ -395,7 +395,7 @@ class TestElasticsearchTaskHandler:
         assert timezone.parse(metadata["last_log_timestamp"]) == start_time
 
     @pytest.mark.db_test
-    def test_read_with_custom_offset_and_host_fields(self, ti):
+    def test_read_with_custom_offset_and_host_fields(self, ti) -> None:
         ti.state = TaskInstanceState.SUCCESS
         self.es_task_handler.host_field = "host.name"
         self.es_task_handler.offset_field = "log.offset"
@@ -430,7 +430,7 @@ class TestElasticsearchTaskHandler:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="StructuredLogMessage fallback is Airflow 3+ only")
     @pytest.mark.db_test
-    def test_read_with_malformed_event_falls_back_to_stringified_event(self, ti):
+    def test_read_with_malformed_event_falls_back_to_stringified_event(self, ti) -> None:
         ti.state = TaskInstanceState.SUCCESS
         malformed_event = ["not", "a", "string"]
         malformed_source = {
@@ -457,7 +457,7 @@ class TestElasticsearchTaskHandler:
     @pytest.mark.db_test
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Live-log delegation only applies to Airflow 3")
     @pytest.mark.parametrize("state", [TaskInstanceState.RUNNING, TaskInstanceState.DEFERRED])
-    def test_read_running_task_delegates_to_base_handler(self, ti, state):
+    def test_read_running_task_delegates_to_base_handler(self, ti, state) -> None:
         ti.state = state
         base_result = (["live log line"], {"end_of_log": False})
         with (
@@ -472,7 +472,7 @@ class TestElasticsearchTaskHandler:
 
     @pytest.mark.db_test
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Live-log delegation only applies to Airflow 3")
-    def test_read_old_try_of_running_task_does_not_delegate(self, ti):
+    def test_read_old_try_of_running_task_does_not_delegate(self, ti) -> None:
         ti.state = TaskInstanceState.RUNNING
         ti.try_number = 2
         response = _make_es_response(self.es_task_handler.io, self.base_log_source)
@@ -486,12 +486,12 @@ class TestElasticsearchTaskHandler:
         es_read.assert_called_once()
 
     @pytest.mark.db_test
-    def test_set_context(self, ti):
+    def test_set_context(self, ti) -> None:
         self.es_task_handler.set_context(ti)
         assert self.es_task_handler.mark_end_on_close
 
     @pytest.mark.db_test
-    def test_set_context_w_json_format_and_write_stdout(self, ti):
+    def test_set_context_w_json_format_and_write_stdout(self, ti) -> None:
         self.es_task_handler.formatter = logging.Formatter(
             "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
         )
@@ -505,7 +505,7 @@ class TestElasticsearchTaskHandler:
         assert self.es_task_handler.context_set
 
     @pytest.mark.db_test
-    def test_close(self, ti):
+    def test_close(self, ti) -> None:
         self.es_task_handler.formatter = logging.Formatter(
             "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
         )
@@ -518,7 +518,7 @@ class TestElasticsearchTaskHandler:
         assert self.es_task_handler.closed
 
     @pytest.mark.db_test
-    def test_close_no_mark_end(self, ti):
+    def test_close_no_mark_end(self, ti) -> None:
         ti.raw = True
         self.es_task_handler.set_context(ti)
         self.es_task_handler.close()
@@ -528,7 +528,7 @@ class TestElasticsearchTaskHandler:
         assert self.es_task_handler.closed
 
     @pytest.mark.db_test
-    def test_close_with_no_handler(self, ti):
+    def test_close_with_no_handler(self, ti) -> None:
         self.es_task_handler.set_context(ti)
         self.es_task_handler.handler = None
         self.es_task_handler.close()
@@ -539,7 +539,7 @@ class TestElasticsearchTaskHandler:
 
     @pytest.mark.db_test
     @pytest.mark.parametrize("stream_state", ["none", "closed"])
-    def test_close_reopens_stream(self, ti, stream_state):
+    def test_close_reopens_stream(self, ti, stream_state) -> None:
         self.es_task_handler.set_context(ti)
         if stream_state == "none":
             self.es_task_handler.handler.stream = None
@@ -553,16 +553,16 @@ class TestElasticsearchTaskHandler:
         assert self.es_task_handler.closed
 
     @pytest.mark.db_test
-    def test_render_log_id(self, ti):
+    def test_render_log_id(self, ti) -> None:
         assert _render_log_id(self.es_task_handler.log_id_template, ti, 1) == self.LOG_ID
 
-    def test_render_log_id_uses_the_stored_region_index_of_a_loop_pass(self):
+    def test_render_log_id_uses_the_stored_region_index_of_a_loop_pass(self) -> None:
         public = _MockTI(map_index=-1)
         public.region_index = 3
         assert _render_log_id("{map_index}", public, 1) == "3"
         assert _render_log_id("{map_index}", _MockTI(map_index=4), 1) == "4"
 
-    def test_clean_date(self):
+    def test_clean_date(self) -> None:
         clean_logical_date = _clean_date(timezone.datetime(2016, 7, 8, 9, 10, 11, 12))
         assert clean_logical_date == "2016_07_08T09_10_11_000012"
 
@@ -578,7 +578,7 @@ class TestElasticsearchTaskHandler:
             (False, "other://localhost:5601/path/{log_id}", "other://localhost:5601/path/{log_id}"),
         ],
     )
-    def test_get_external_log_url(self, ti, json_format, es_frontend, expected_url):
+    def test_get_external_log_url(self, ti, json_format, es_frontend, expected_url) -> None:
         es_task_handler = ElasticsearchTaskHandler(
             base_log_folder=self.local_log_location,
             end_of_log_mark=self.end_of_log_mark,
@@ -600,13 +600,13 @@ class TestElasticsearchTaskHandler:
             (None, False),
         ],
     )
-    def test_supports_external_link(self, frontend, expected):
+    def test_supports_external_link(self, frontend, expected) -> None:
         self.es_task_handler.frontend = frontend
         assert self.es_task_handler.supports_external_link == expected
 
     @pytest.mark.db_test
     @mock.patch("sys.__stdout__", new_callable=StringIO)
-    def test_dynamic_offset(self, stdout_mock, ti, time_machine):
+    def test_dynamic_offset(self, stdout_mock, ti, time_machine) -> None:
         handler = ElasticsearchTaskHandler(
             base_log_folder=self.local_log_location,
             end_of_log_mark=self.end_of_log_mark,
@@ -645,7 +645,7 @@ class TestElasticsearchTaskHandler:
         assert second_log["asctime"] == t2.format("YYYY-MM-DDTHH:mm:ss.SSSZZ")
         assert third_log["asctime"] == t3.format("YYYY-MM-DDTHH:mm:ss.SSSZZ")
 
-    def test_get_index_patterns_with_callable(self):
+    def test_get_index_patterns_with_callable(self) -> None:
         with patch("airflow.providers.elasticsearch.log.es_task_handler.import_string") as mock_import_string:
             mock_callable = Mock(return_value="callable_index_pattern")
             mock_import_string.return_value = mock_callable
@@ -657,7 +657,7 @@ class TestElasticsearchTaskHandler:
         mock_callable.assert_called_once_with({})
         assert result == "callable_index_pattern"
 
-    def test_filename_template_for_backward_compatibility(self):
+    def test_filename_template_for_backward_compatibility(self) -> None:
         ElasticsearchTaskHandler(
             base_log_folder="local/log/location",
             end_of_log_mark="end_of_log\n",
@@ -667,7 +667,7 @@ class TestElasticsearchTaskHandler:
             filename_template=None,
         )
 
-    def test_get_es_source_includes_legacy_json_format_includes_json_fields(self):
+    def test_get_es_source_includes_legacy_json_format_includes_json_fields(self) -> None:
         self.es_task_handler.json_format = True
 
         with patch("airflow.providers.elasticsearch.log.es_task_handler.AIRFLOW_V_3_0_PLUS", False):
@@ -686,7 +686,7 @@ class TestElasticsearchTaskHandler:
 
 
 class TestTaskHandlerHelpers:
-    def test_safe_attrgetter(self):
+    def test_safe_attrgetter(self) -> None:
         class A: ...
 
         a = A()
@@ -700,7 +700,7 @@ class TestTaskHandlerHelpers:
         assert getattr_nested(a, "c", "heya") is None
         assert getattr_nested(a, "aa", None) is None
 
-    def test_retrieve_config_keys(self):
+    def test_retrieve_config_keys(self) -> None:
         with conf_vars(
             {
                 ("elasticsearch_configs", "http_compress"): "False",
@@ -713,7 +713,7 @@ class TestTaskHandlerHelpers:
             assert "http_compress" in args_from_config
             assert "self" not in args_from_config
 
-    def test_retrieve_retry_on_timeout(self):
+    def test_retrieve_retry_on_timeout(self) -> None:
         with conf_vars(
             {
                 ("elasticsearch_configs", "retry_on_timeout"): "True",
@@ -722,7 +722,7 @@ class TestTaskHandlerHelpers:
             args_from_config = get_es_kwargs_from_config().keys()
             assert "retry_on_timeout" in args_from_config
 
-    def test_self_not_valid_arg(self):
+    def test_self_not_valid_arg(self) -> None:
         assert "self" not in VALID_ES_CONFIG_KEYS
 
 
@@ -753,7 +753,7 @@ class TestElasticsearchRemoteLogIO:
         return file_path
 
     @patch("airflow.providers.elasticsearch.log.es_task_handler.AIRFLOW_V_3_4_PLUS", True)
-    def test_write_to_stdout(self, tmp_json_file, ti, capsys):
+    def test_write_to_stdout(self, tmp_json_file, ti, capsys) -> None:
         self.elasticsearch_io.write_to_es = False
         self.elasticsearch_io.upload(tmp_json_file, ti)
 
@@ -763,7 +763,7 @@ class TestElasticsearchRemoteLogIO:
         assert [entry["message"] for entry in log_entries] == ["start", "processing", "end"]
         assert {entry["ti_id"] for entry in log_entries} == {str(ti.id)}
 
-    def test_invalid_task_log_file_path(self, ti):
+    def test_invalid_task_log_file_path(self, ti) -> None:
         with (
             patch.object(self.elasticsearch_io, "_parse_raw_log") as mock_parse,
             patch.object(self.elasticsearch_io, "_write_to_es") as mock_write,
@@ -773,7 +773,7 @@ class TestElasticsearchRemoteLogIO:
         mock_parse.assert_not_called()
         mock_write.assert_not_called()
 
-    def test_raw_log_contains_log_id_and_offset(self, tmp_json_file, ti):
+    def test_raw_log_contains_log_id_and_offset(self, tmp_json_file, ti) -> None:
         raw_log = tmp_json_file.read_text()
         log_id = _render_log_id(self.elasticsearch_io.log_id_template, ti, ti.try_number)
         json_log_lines = self.elasticsearch_io._parse_raw_log(raw_log, log_id)
@@ -782,7 +782,7 @@ class TestElasticsearchRemoteLogIO:
         assert [line["offset"] for line in json_log_lines] == [1, 2, 3]
         assert all(line["log_id"] == log_id for line in json_log_lines)
 
-    def test_raw_log_handles_invalid_json_line(self, ti):
+    def test_raw_log_handles_invalid_json_line(self, ti) -> None:
 
         raw_log = '{"message": "ok"}\nINVALID_JSON\n{"message": "ok2"}\n'
         log_id = _render_log_id(self.elasticsearch_io.log_id_template, ti, ti.try_number)
@@ -796,7 +796,7 @@ class TestElasticsearchRemoteLogIO:
 
         assert [line["offset"] for line in json_log_lines] == [1, 2, 3]
 
-    def test_raw_log_all_plain_text(self, ti):
+    def test_raw_log_all_plain_text(self, ti) -> None:
         raw_log = "line1\nline2\nline3\n"
         log_id = _render_log_id(self.elasticsearch_io.log_id_template, ti, ti.try_number)
 
@@ -806,7 +806,7 @@ class TestElasticsearchRemoteLogIO:
         assert all(line["unparsed"] for line in json_log_lines)
         assert [line["message"] for line in json_log_lines] == ["line1", "line2", "line3"]
 
-    def test_raw_log_mixed_content(self, ti):
+    def test_raw_log_mixed_content(self, ti) -> None:
         raw_log = '{"event": "ok"}\nplain text\n{"message": "done"}\n'
         log_id = _render_log_id(self.elasticsearch_io.log_id_template, ti, ti.try_number)
 
@@ -817,7 +817,7 @@ class TestElasticsearchRemoteLogIO:
         assert json_log_lines[1]["unparsed"] is True
         assert json_log_lines[2]["message"] == "done"
 
-    def test_raw_log_ignores_empty_lines(self, ti):
+    def test_raw_log_ignores_empty_lines(self, ti) -> None:
         raw_log = '\n{"message": "ok"}\n\n'
         log_id = _render_log_id(self.elasticsearch_io.log_id_template, ti, ti.try_number)
 
@@ -826,7 +826,7 @@ class TestElasticsearchRemoteLogIO:
         assert len(json_log_lines) == 1
         assert json_log_lines[0]["message"] == "ok"
 
-    def test_get_source_includes(self):
+    def test_get_source_includes(self) -> None:
         assert self.elasticsearch_io._get_source_includes() == [
             "@timestamp",
             *TASK_LOG_FIELDS,
@@ -834,7 +834,7 @@ class TestElasticsearchRemoteLogIO:
             self.elasticsearch_io.offset_field,
         ]
 
-    def test_get_source_includes_with_custom_host_and_offset_fields(self):
+    def test_get_source_includes_with_custom_host_and_offset_fields(self) -> None:
         self.elasticsearch_io.host_field = "host.name"
         self.elasticsearch_io.offset_field = "log.offset"
 
@@ -845,12 +845,12 @@ class TestElasticsearchRemoteLogIO:
             "log.offset",
         ]
 
-    def test_get_source_includes_deduplicates_when_offset_overlaps_task_fields(self):
+    def test_get_source_includes_deduplicates_when_offset_overlaps_task_fields(self) -> None:
         self.elasticsearch_io.offset_field = "timestamp"  # already in TASK_LOG_FIELDS
         fields = self.elasticsearch_io._get_source_includes()
         assert fields.count("timestamp") == 1
 
-    def test_es_read_builds_expected_query(self, ti):
+    def test_es_read_builds_expected_query(self, ti) -> None:
         self.elasticsearch_io.client = Mock()
         self.elasticsearch_io.client.search.return_value = _build_es_search_response(
             {
@@ -887,7 +887,7 @@ class TestElasticsearchRemoteLogIO:
         assert response is not None
         assert response.hits[0].event == "hello"
 
-    def test_es_read_returns_none_when_search_returns_empty(self, ti):
+    def test_es_read_returns_none_when_search_returns_empty(self, ti) -> None:
         self.elasticsearch_io.client = Mock()
         self.elasticsearch_io.client.search.return_value = _build_es_search_response()
 
@@ -896,7 +896,7 @@ class TestElasticsearchRemoteLogIO:
 
         assert response is None
 
-    def test_es_read_propagates_missing_index(self, ti):
+    def test_es_read_propagates_missing_index(self, ti) -> None:
         self.elasticsearch_io.client = Mock()
         self.elasticsearch_io.client.search.side_effect = elasticsearch.exceptions.NotFoundError(
             404,
@@ -908,7 +908,7 @@ class TestElasticsearchRemoteLogIO:
         with pytest.raises(elasticsearch.exceptions.NotFoundError):
             self.elasticsearch_io._es_read(log_id, 0, ti)
 
-    def test_es_read_logs_and_returns_none_on_search_error(self, ti):
+    def test_es_read_logs_and_returns_none_on_search_error(self, ti) -> None:
         self.elasticsearch_io.client = Mock()
         self.elasticsearch_io.client.search.side_effect = RuntimeError("boom")
 
@@ -919,7 +919,7 @@ class TestElasticsearchRemoteLogIO:
         assert response is None
         mock_exception.assert_called_once()
 
-    def test_read_returns_missing_log_message_when_es_read_returns_none(self, ti):
+    def test_read_returns_missing_log_message_when_es_read_returns_none(self, ti) -> None:
         with patch.object(self.elasticsearch_io, "_es_read", return_value=None):
             log_source_info, log_messages = self.elasticsearch_io.read("", ti)
 
@@ -927,22 +927,22 @@ class TestElasticsearchRemoteLogIO:
         assert log_source_info == []
         assert f"*** Log {log_id} not found in Elasticsearch" in log_messages[0]
 
-    def test_upload_returns_early_when_ti_is_none(self, tmp_json_file):
+    def test_upload_returns_early_when_ti_is_none(self, tmp_json_file) -> None:
         self.elasticsearch_io.upload(tmp_json_file, ti=None)
 
-    def test_read_returns_no_logs_when_ti_is_none(self):
+    def test_read_returns_no_logs_when_ti_is_none(self) -> None:
         assert self.elasticsearch_io.read("executor_callbacks/dag/run/cb", None) == ([], [])
 
 
 class TestFormatErrorDetail:
-    def test_returns_none_for_empty(self):
+    def test_returns_none_for_empty(self) -> None:
         assert _format_error_detail(None) is None
         assert _format_error_detail([]) is None
 
-    def test_returns_string_for_non_list(self):
+    def test_returns_string_for_non_list(self) -> None:
         assert _format_error_detail("raw string") == "raw string"
 
-    def test_formats_single_exception(self):
+    def test_formats_single_exception(self) -> None:
         error_detail = [
             {
                 "is_cause": False,
@@ -959,7 +959,7 @@ class TestFormatErrorDetail:
         assert 'File "/app/task.py", line 13, in log_and_raise' in result
         assert "RuntimeError: Something went wrong." in result
 
-    def test_formats_chained_exceptions(self):
+    def test_formats_chained_exceptions(self) -> None:
         error_detail = [
             {
                 "is_cause": True,
@@ -982,7 +982,7 @@ class TestFormatErrorDetail:
         assert "ValueError: original" in result
         assert "RuntimeError: wrapped" in result
 
-    def test_exc_type_without_value(self):
+    def test_exc_type_without_value(self) -> None:
         error_detail = [
             {
                 "is_cause": False,
@@ -995,51 +995,51 @@ class TestFormatErrorDetail:
         assert result is not None
         assert result.endswith("StopIteration")
 
-    def test_non_dict_items_are_stringified(self):
+    def test_non_dict_items_are_stringified(self) -> None:
         result = _format_error_detail(["unexpected string item"])
         assert result is not None
         assert "unexpected string item" in result
 
 
 class TestBuildStructuredLogFields:
-    def test_filters_to_allowed_fields(self):
+    def test_filters_to_allowed_fields(self) -> None:
         hit = {"event": "hello", "level": "info", "unknown_field": "should be dropped"}
         result = _build_log_fields(hit)
         assert "event" in result
         assert "level" in result
         assert "unknown_field" not in result
 
-    def test_message_mapped_to_event(self):
+    def test_message_mapped_to_event(self) -> None:
         hit = {"message": "plain message", "timestamp": "2024-01-01T00:00:00Z"}
         fields = _build_log_fields(hit)
         assert fields["event"] == "plain message"
         assert "message" not in fields
 
-    def test_message_preserved_if_event_exists(self):
+    def test_message_preserved_if_event_exists(self) -> None:
         hit = {"event": "structured event", "message": "plain message"}
         fields = _build_log_fields(hit)
         assert fields["event"] == "structured event"
         assert fields["message"] == "plain message"
 
-    def test_levelname_mapped_to_level(self):
+    def test_levelname_mapped_to_level(self) -> None:
         hit = {"event": "msg", "levelname": "ERROR"}
         result = _build_log_fields(hit)
         assert result["level"] == "ERROR"
         assert "levelname" not in result
 
-    def test_at_timestamp_mapped_to_timestamp_if_no_timestamp_present(self):
+    def test_at_timestamp_mapped_to_timestamp_if_no_timestamp_present(self) -> None:
         hit = {"event": "msg", "@timestamp": "2024-01-01T00:00:00Z"}
         result = _build_log_fields(hit)
         assert result["timestamp"] == "2024-01-01T00:00:00Z"
         assert "@timestamp" not in result
 
-    def test_at_timestamp_not_included_if_timestamp_present(self):
+    def test_at_timestamp_not_included_if_timestamp_present(self) -> None:
         hit = {"event": "msg", "@timestamp": "2024-01-01T00:00:00Z", "timestamp": "2024-01-01T00:00:00Z"}
         result = _build_log_fields(hit)
         assert result["timestamp"] == "2024-01-01T00:00:00Z"
         assert "@timestamp" not in result
 
-    def test_error_detail_is_kept_as_list(self):
+    def test_error_detail_is_kept_as_list(self) -> None:
         error_detail = [
             {
                 "is_cause": False,
@@ -1052,7 +1052,7 @@ class TestBuildStructuredLogFields:
         result = _build_log_fields(hit)
         assert result["error_detail"] == error_detail
 
-    def test_error_detail_dropped_when_empty(self):
+    def test_error_detail_dropped_when_empty(self) -> None:
         hit = {"event": "msg", "error_detail": []}
         result = _build_log_fields(hit)
         assert "error_detail" not in result
@@ -1060,14 +1060,14 @@ class TestBuildStructuredLogFields:
 
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="StructuredLogMessage fallback is Airflow 3+ only")
 class TestSafeBuildStructuredLogMessage:
-    def test_string_event_returns_unchanged_and_does_not_log(self):
+    def test_string_event_returns_unchanged_and_does_not_log(self) -> None:
         hit = {"event": "hello", "level": "info"}
         with patch("airflow.providers.elasticsearch.log.es_task_handler.logger") as mock_logger:
             result = _safe_build_structured_log_message(hit)
         assert result.event == "hello"
         mock_logger.debug.assert_not_called()
 
-    def test_non_string_event_falls_back_to_stringified_event(self):
+    def test_non_string_event_falls_back_to_stringified_event(self) -> None:
         hit = {"event": ["a", "b"], "timestamp": "2024-01-01T00:00:00Z"}
         with patch("airflow.providers.elasticsearch.log.es_task_handler.logger") as mock_logger:
             result = _safe_build_structured_log_message(hit)
@@ -1091,7 +1091,7 @@ class TestElasticsearchRemoteLogIOFromConfig:
             ("elasticsearch", "log_id_template"): "{dag_id}-{task_id}-{run_id}",
         }
     )
-    def test_from_config(self):
+    def test_from_config(self) -> None:
         subject = ElasticsearchRemoteLogIO.from_config()
 
         assert subject.base_log_folder == Path(os.path.expanduser("~/airflow/logs"))
@@ -1115,14 +1115,14 @@ class TestElasticsearchRemoteLogIOFromConfig:
             ("elasticsearch", "log_id_template"): "{dag_id}-{task_id}-{run_id}",
         }
     )
-    def test_from_config_missing_host_keeps_class_default(self):
+    def test_from_config_missing_host_keeps_class_default(self) -> None:
         # An empty [elasticsearch] host must not override the class default with "", which would
         # make elasticsearch.Elasticsearch("") raise and silently disable remote logging.
         subject = ElasticsearchRemoteLogIO.from_config()
 
         assert subject.host == "http://localhost:9200"
 
-    def test_provider_registers_elasticsearch_scheme(self):
+    def test_provider_registers_elasticsearch_scheme(self) -> None:
         from airflow.providers_manager import ProvidersManager
 
         manager = ProvidersManager()

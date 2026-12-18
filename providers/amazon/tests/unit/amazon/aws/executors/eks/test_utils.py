@@ -24,7 +24,7 @@ from airflow.providers.amazon.aws.executors.eks.utils import (
 from airflow.providers.amazon.get_provider_info import get_provider_info
 
 
-def test_config_keys_and_defaults_match_the_provider_config_section():
+def test_config_keys_and_defaults_match_the_provider_config_section() -> None:
     options = get_provider_info()["config"][CONFIG_GROUP_NAME]["options"]
 
     assert set(AllEksConfigKeys()) == set(options)

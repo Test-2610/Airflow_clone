@@ -39,7 +39,7 @@ def hook() -> Generator[GlueDataBrewHook, None, None]:
 
 
 class TestGlueDataBrewOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         op = GlueDataBrewStartJobOperator(
             task_id="task_test",
             job_name=JOB_NAME,
@@ -65,7 +65,7 @@ class TestGlueDataBrewOperator:
 
     @mock.patch.object(GlueDataBrewHook, "conn")
     @mock.patch.object(GlueDataBrewHook, "get_waiter")
-    def test_start_job_wait_for_completion(self, mock_hook_get_waiter, mock_conn):
+    def test_start_job_wait_for_completion(self, mock_hook_get_waiter, mock_conn) -> None:
         TEST_RUN_ID = "12345"
         operator = GlueDataBrewStartJobOperator(
             task_id="task_test", job_name=JOB_NAME, wait_for_completion=True, aws_conn_id="aws_default"
@@ -76,7 +76,7 @@ class TestGlueDataBrewOperator:
 
     @mock.patch.object(GlueDataBrewHook, "conn")
     @mock.patch.object(GlueDataBrewHook, "get_waiter")
-    def test_start_job_no_wait(self, mock_hook_get_waiter, mock_conn):
+    def test_start_job_no_wait(self, mock_hook_get_waiter, mock_conn) -> None:
         TEST_RUN_ID = "12345"
         operator = GlueDataBrewStartJobOperator(
             task_id="task_test", job_name=JOB_NAME, wait_for_completion=False, aws_conn_id="aws_default"
@@ -88,7 +88,7 @@ class TestGlueDataBrewOperator:
     @pytest.mark.parametrize("wait_for_completion", [True, False])
     @mock.patch.object(GlueDataBrewHook, "conn")
     @mock.patch.object(GlueDataBrewHook, "get_waiter")
-    def test_start_job_deferrable(self, mock_hook_get_waiter, mock_conn, wait_for_completion):
+    def test_start_job_deferrable(self, mock_hook_get_waiter, mock_conn, wait_for_completion) -> None:
         operator = GlueDataBrewStartJobOperator(
             task_id="task_test", job_name=JOB_NAME, wait_for_completion=wait_for_completion, deferrable=True
         )
@@ -100,6 +100,6 @@ class TestGlueDataBrewOperator:
         operator.defer.assert_called_once()
         mock_hook_get_waiter.assert_not_called()
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = GlueDataBrewStartJobOperator(task_id="fake_task_id", job_name=JOB_NAME)
         validate_template_fields(operator)

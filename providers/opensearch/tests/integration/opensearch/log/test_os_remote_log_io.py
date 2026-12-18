@@ -90,7 +90,7 @@ class TestOpensearchRemoteLogIOIntegration:
         "airflow.providers.opensearch.log.os_task_handler.TASK_LOG_FIELDS",
         ["message"],
     )
-    def test_upload_and_read(self, tmp_json_log_file, ti):
+    def test_upload_and_read(self, tmp_json_log_file, ti) -> None:
         self.opensearch_io.upload(tmp_json_log_file, ti)
         self.opensearch_io.client.indices.refresh(index=self.target_index)
 
@@ -109,7 +109,7 @@ class TestOpensearchRemoteLogIOIntegration:
         "airflow.providers.opensearch.log.os_task_handler.TASK_LOG_FIELDS",
         ["message"],
     )
-    def test_read_returns_all_logs_when_exceeding_page_size(self, ti, tmp_path):
+    def test_read_returns_all_logs_when_exceeding_page_size(self, ti, tmp_path) -> None:
         log_file = tmp_path / "large.log"
         sample_logs = [{"message": f"log line {i}"} for i in range(1500)]
         log_file.write_text("\n".join(json.dumps(log) for log in sample_logs) + "\n")
@@ -123,7 +123,7 @@ class TestOpensearchRemoteLogIOIntegration:
         assert json.loads(log_messages[0])["event"] == "log line 0"
         assert json.loads(log_messages[-1])["event"] == "log line 1499"
 
-    def test_read_missing_log(self, ti):
+    def test_read_missing_log(self, ti) -> None:
         self.opensearch_io.client.indices.create(index=self.target_index)
 
         log_source_info, log_messages = self.opensearch_io.read("", ti)
@@ -132,7 +132,7 @@ class TestOpensearchRemoteLogIOIntegration:
         assert len(log_messages) == 1
         assert "not found in Opensearch" in log_messages[0]
 
-    def test_read_error_detail_integration(self, ti):
+    def test_read_error_detail_integration(self, ti) -> None:
         error_detail = [
             {
                 "is_cause": False,
@@ -171,7 +171,7 @@ class TestOpensearchRemoteLogIOIntegration:
         "airflow.providers.opensearch.log.os_task_handler.TASK_LOG_FIELDS",
         ["message"],
     )
-    def test_read_scopes_to_try_and_keeps_pre_upgrade_logs(self, tmp_path, written, reader, expected):
+    def test_read_scopes_to_try_and_keeps_pre_upgrade_logs(self, tmp_path, written, reader, expected) -> None:
         """Tries sharing one log_id stay separate, and entries without ti_id stay readable."""
         try_ids = {"x": uuid.uuid4(), "y": uuid.uuid4()}
         log_id = _render_log_id(self.opensearch_io.log_id_template, _MockTI(), 1)

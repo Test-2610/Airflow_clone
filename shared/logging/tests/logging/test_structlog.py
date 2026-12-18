@@ -135,7 +135,7 @@ def test_httpx2_tracebacks_are_suppressed(
         ),
     ],
 )
-def test_colorful(structlog_config, get_logger, config_kwargs, extra_kwargs, extra_output):
+def test_colorful(structlog_config, get_logger, config_kwargs, extra_kwargs, extra_output) -> None:
     with structlog_config(colors=True, **config_kwargs) as sio:
         logger = get_logger("my.logger")
         # Test that interoplations work too
@@ -175,7 +175,7 @@ def test_colorful(structlog_config, get_logger, config_kwargs, extra_kwargs, ext
         pytest.param("", "", False, False, False, id="no_tty_colors_false"),
     ],
 )
-def test_color_config(monkeypatch, no_color, force_color, is_tty, colors_param, expected_colors):
+def test_color_config(monkeypatch, no_color, force_color, is_tty, colors_param, expected_colors) -> None:
     """Test all combinations of NO_COLOR, FORCE_COLOR, is_atty(), and colors parameter."""
 
     monkeypatch.setenv("NO_COLOR", no_color)
@@ -210,7 +210,7 @@ def test_color_config(monkeypatch, no_color, force_color, is_tty, colors_param, 
         ),
     ],
 )
-def test_precent_fmt(structlog_config, get_logger, extra_kwargs, extra_output):
+def test_precent_fmt(structlog_config, get_logger, extra_kwargs, extra_output) -> None:
     with structlog_config(colors=True, log_format="%(blue)s[%(asctime)s]%(reset)s %(message)s") as sio:
         logger = get_logger("my.logger")
         logger.info("Hello", **extra_kwargs)
@@ -238,7 +238,7 @@ def test_precent_fmt_force_no_colors(
     )
 
 
-def test_log_timestamp_format(structlog_config):
+def test_log_timestamp_format(structlog_config) -> None:
     """Test that log_timestamp_format controls the timestamp format in component logs."""
     with structlog_config(colors=False, log_timestamp_format="%Y-%m-%d %H:%M:%S") as sio:
         logger = structlog.get_logger("my.logger")
@@ -281,7 +281,7 @@ def test_log_timestamp_format(structlog_config):
         ),
     ],
 )
-def test_json(structlog_config, get_logger, config_kwargs, log_kwargs, expected_kwargs):
+def test_json(structlog_config, get_logger, config_kwargs, log_kwargs, expected_kwargs) -> None:
     with structlog_config(json_output=True, **(config_kwargs or {})) as bio:
         logger = get_logger("my.logger")
         logger.info("Hello", **log_kwargs)
@@ -315,7 +315,7 @@ def test_json_non_serializable_object(structlog_config):
     assert written["event"] == "Hello"
 
 
-def test_json_custom_object_uses_repr(structlog_config):
+def test_json_custom_object_uses_repr(structlog_config) -> None:
     """Custom objects without __structlog__ serialize via repr() through the normal enc_hook path."""
 
     class CustomObj:
@@ -330,7 +330,7 @@ def test_json_custom_object_uses_repr(structlog_config):
     assert "CustomObj" in written["obj"]
 
 
-def test_safe_enc_hook_with_none_default():
+def test_safe_enc_hook_with_none_default() -> None:
     """When default is None, _make_safe_enc_hook falls back to str() directly."""
     from airflow_shared.logging.structlog import _make_safe_enc_hook
 
@@ -339,7 +339,7 @@ def test_safe_enc_hook_with_none_default():
     assert hook(object()).startswith("<object object at")
 
 
-def test_safe_enc_hook_catches_value_error():
+def test_safe_enc_hook_catches_value_error() -> None:
     """ValueError (including UnicodeEncodeError) from enc_hook falls back to str()."""
     from airflow_shared.logging.structlog import _make_safe_enc_hook
 
@@ -350,7 +350,7 @@ def test_safe_enc_hook_catches_value_error():
     assert hook(42) == "42"
 
 
-def test_json_unicode_surrogate_in_value(structlog_config):
+def test_json_unicode_surrogate_in_value(structlog_config) -> None:
     """Surrogate characters in log values don't crash JSON serialization."""
     with structlog_config(json_output=True) as bio:
         logger = structlog.get_logger("my.logger")
@@ -376,7 +376,7 @@ def test_json_unicode_surrogate_in_value(structlog_config):
         ),
     ],
 )
-def test_precent_fmt_exc(structlog_config, get_logger, monkeypatch):
+def test_precent_fmt_exc(structlog_config, get_logger, monkeypatch) -> None:
     monkeypatch.setenv("DEV", "")
     with structlog_config(
         log_format="%(message)s",
@@ -413,7 +413,7 @@ def test_precent_fmt_exc(structlog_config, get_logger, monkeypatch):
         ),
     ],
 )
-def test_json_exc(structlog_config, get_logger, monkeypatch):
+def test_json_exc(structlog_config, get_logger, monkeypatch) -> None:
     with structlog_config(json_output=True) as bio:
         lineno = sys._getframe().f_lineno + 2
         try:
@@ -457,7 +457,7 @@ def test_json_exc(structlog_config, get_logger, monkeypatch):
         pytest.param({"my.logger": "warn"}, id="dict"),
     ),
 )
-def test_logger_filtering(structlog_config, levels):
+def test_logger_filtering(structlog_config, levels) -> None:
     with structlog_config(
         colors=False,
         log_format="[%(name)s] %(message)s",
@@ -478,7 +478,7 @@ def test_logger_filtering(structlog_config, levels):
         """)
 
 
-def test_logger_respects_configured_level(structlog_config):
+def test_logger_respects_configured_level(structlog_config) -> None:
     with structlog_config(
         colors=False,
         log_format="[%(name)s] %(message)s",
@@ -491,7 +491,7 @@ def test_logger_respects_configured_level(structlog_config):
     assert "[my_logger] Debug message\n" in written
 
 
-def test_alembic_runtime_plugin_setup_logs_are_suppressed(structlog_config):
+def test_alembic_runtime_plugin_setup_logs_are_suppressed(structlog_config) -> None:
     with structlog_config(
         colors=False,
         log_format="[%(name)s] %(message)s",
@@ -504,7 +504,7 @@ def test_alembic_runtime_plugin_setup_logs_are_suppressed(structlog_config):
     assert sio.getvalue() == "[alembic.runtime.plugins] Visible warning\n"
 
 
-def test_httpx2_logs_below_warning_are_suppressed(structlog_config, monkeypatch):
+def test_httpx2_logs_below_warning_are_suppressed(structlog_config, monkeypatch) -> None:
     logger = logging.getLogger("httpx2")
     monkeypatch.setattr(logger, "level", logging.INFO)
 
@@ -519,7 +519,7 @@ def test_httpx2_logs_below_warning_are_suppressed(structlog_config, monkeypatch)
     assert sio.getvalue() == "[httpx2] Visible warning\n"
 
 
-def test_excepthook_installed_when_json_output_true(structlog_config):
+def test_excepthook_installed_when_json_output_true(structlog_config) -> None:
     import sys
 
     original = sys.excepthook
@@ -530,7 +530,7 @@ def test_excepthook_installed_when_json_output_true(structlog_config):
         sys.excepthook = original
 
 
-def test_excepthook_not_installed_when_json_output_false(structlog_config):
+def test_excepthook_not_installed_when_json_output_false(structlog_config) -> None:
     import sys
 
     original = sys.excepthook
@@ -538,7 +538,7 @@ def test_excepthook_not_installed_when_json_output_false(structlog_config):
         assert sys.excepthook is original
 
 
-def test_excepthook_routes_unhandled_exception_through_structlog(structlog_config):
+def test_excepthook_routes_unhandled_exception_through_structlog(structlog_config) -> None:
     import sys
 
     original = sys.excepthook
@@ -552,7 +552,7 @@ def test_excepthook_routes_unhandled_exception_through_structlog(structlog_confi
         sys.excepthook = original
 
 
-def test_excepthook_passes_keyboard_interrupt_to_original():
+def test_excepthook_passes_keyboard_interrupt_to_original() -> None:
     import sys
 
     from airflow_shared.logging.structlog import _install_excepthook
@@ -572,7 +572,7 @@ def test_excepthook_passes_keyboard_interrupt_to_original():
         sys.excepthook = original
 
 
-def test_init_log_folder_does_not_raise_on_permission_error():
+def test_init_log_folder_does_not_raise_on_permission_error() -> None:
     from airflow_shared.logging.structlog import init_log_folder
 
     with mock.patch.object(Path, "mkdir", side_effect=PermissionError("not allowed")):
@@ -589,7 +589,7 @@ class TestWarningsInterceptor:
         yield
         _WarningsInterceptor.reset()
 
-    def test_register_replaces_showwarning(self):
+    def test_register_replaces_showwarning(self) -> None:
         import warnings
 
         from airflow_shared.logging.structlog import _WarningsInterceptor
@@ -600,7 +600,7 @@ class TestWarningsInterceptor:
         assert warnings.showwarning is sentinel
         assert _WarningsInterceptor._original_showwarning is current
 
-    def test_register_is_idempotent(self):
+    def test_register_is_idempotent(self) -> None:
         import warnings
 
         from airflow_shared.logging.structlog import _WarningsInterceptor
@@ -610,7 +610,7 @@ class TestWarningsInterceptor:
         _WarningsInterceptor.register(mock.MagicMock())
         assert _WarningsInterceptor._original_showwarning is pre_register
 
-    def test_reset_restores_original(self):
+    def test_reset_restores_original(self) -> None:
         import warnings
 
         from airflow_shared.logging.structlog import _WarningsInterceptor
@@ -621,7 +621,7 @@ class TestWarningsInterceptor:
         assert warnings.showwarning is pre_register
         assert _WarningsInterceptor._original_showwarning is None
 
-    def test_reset_when_not_registered_is_noop(self):
+    def test_reset_when_not_registered_is_noop(self) -> None:
         import warnings
 
         from airflow_shared.logging.structlog import _WarningsInterceptor
@@ -630,7 +630,7 @@ class TestWarningsInterceptor:
         _WarningsInterceptor.reset()
         assert warnings.showwarning is pre_reset
 
-    def test_emit_warning_delegates_to_original(self):
+    def test_emit_warning_delegates_to_original(self) -> None:
         from airflow_shared.logging.structlog import _WarningsInterceptor
 
         sentinel = mock.MagicMock()
@@ -639,7 +639,7 @@ class TestWarningsInterceptor:
         sentinel.assert_called_once_with("msg", UserWarning, "file.py", 1)
         _WarningsInterceptor._original_showwarning = None
 
-    def test_emit_warning_when_not_registered_is_noop(self):
+    def test_emit_warning_when_not_registered_is_noop(self) -> None:
         from airflow_shared.logging.structlog import _WarningsInterceptor
 
         _WarningsInterceptor._original_showwarning = None
@@ -655,7 +655,7 @@ class TestShowwarning:
         yield
         _WarningsInterceptor.reset()
 
-    def test_with_file_delegates_to_original(self):
+    def test_with_file_delegates_to_original(self) -> None:
         from airflow_shared.logging.structlog import _showwarning, _WarningsInterceptor
 
         sentinel = mock.MagicMock()
@@ -665,7 +665,7 @@ class TestShowwarning:
         sentinel.assert_called_once_with("msg", UserWarning, "file.py", 42, fake_file, None)
         _WarningsInterceptor._original_showwarning = None
 
-    def test_without_file_logs_to_structlog(self):
+    def test_without_file_logs_to_structlog(self) -> None:
         from airflow_shared.logging.structlog import _showwarning
 
         with structlog.testing.capture_logs() as captured:
@@ -679,7 +679,7 @@ class TestShowwarning:
         assert event["filename"] == "myfile.py"
         assert event["lineno"] == 10
 
-    def test_without_file_uses_py_warnings_logger(self):
+    def test_without_file_uses_py_warnings_logger(self) -> None:
         from airflow_shared.logging import structlog as structlog_module
         from airflow_shared.logging.structlog import _showwarning
 
@@ -758,7 +758,7 @@ class TestShowwarning:
         ),
     ],
 )
-def test_dict_positional_arg_formatting(structlog_config, get_logger, message, args, expected_event):
+def test_dict_positional_arg_formatting(structlog_config, get_logger, message, args, expected_event) -> None:
     """Regression test for dict args passed as positional log arguments (GitHub issue #62201)."""
     with structlog_config(json_output=True) as bio:
         logger = get_logger("my.logger")
@@ -768,7 +768,7 @@ def test_dict_positional_arg_formatting(structlog_config, get_logger, message, a
     assert written["event"] == expected_event
 
 
-def test_named_bytes_logger_preserves_name():
+def test_named_bytes_logger_preserves_name() -> None:
     """
     structlog 26.1.0 (hynek/structlog#786) gives ``BytesLogger`` its own ``name``
     slot and sets ``self.name`` in ``__init__``; older releases do not. This test
@@ -781,7 +781,7 @@ def test_named_bytes_logger_preserves_name():
     assert NamedBytesLogger().name is None
 
 
-def test_named_write_logger_preserves_name():
+def test_named_write_logger_preserves_name() -> None:
     """Same contract for NamedWriteLogger in case structlog mirrors #786 for WriteLogger."""
     from airflow_shared.logging.structlog import NamedWriteLogger
 
@@ -793,50 +793,50 @@ class TestParseNamespaceLogLevels:
     """Unit tests for the best-effort ``namespace_levels`` parser."""
 
     @pytest.mark.parametrize("value", (None, "", "   ", " , , "))
-    def test_blank_yields_no_overrides(self, value):
+    def test_blank_yields_no_overrides(self, value) -> None:
         assert parse_namespace_log_levels(value) == {}
 
-    def test_parses_string_pairs(self):
+    def test_parses_string_pairs(self) -> None:
         assert parse_namespace_log_levels("sqlalchemy=INFO sqlalchemy.engine=DEBUG") == {
             "sqlalchemy": NAME_TO_LEVEL["info"],
             "sqlalchemy.engine": NAME_TO_LEVEL["debug"],
         }
 
-    def test_accepts_commas_and_mixed_separators(self):
+    def test_accepts_commas_and_mixed_separators(self) -> None:
         expected = {"a": NAME_TO_LEVEL["info"], "b": NAME_TO_LEVEL["debug"]}
         assert parse_namespace_log_levels("a=INFO,b=DEBUG") == expected
         assert parse_namespace_log_levels("  a=INFO ,, b=DEBUG ") == expected
 
-    def test_level_names_are_case_insensitive(self):
+    def test_level_names_are_case_insensitive(self) -> None:
         assert parse_namespace_log_levels("a=info") == {"a": NAME_TO_LEVEL["info"]}
 
-    def test_last_value_wins(self):
+    def test_last_value_wins(self) -> None:
         assert parse_namespace_log_levels("a=INFO a=ERROR") == {"a": NAME_TO_LEVEL["error"]}
 
-    def test_accepts_mapping_input(self):
+    def test_accepts_mapping_input(self) -> None:
         assert parse_namespace_log_levels({"my.logger": "warning"}) == {
             "my.logger": NAME_TO_LEVEL["warning"],
         }
 
-    def test_valid_input_logs_nothing(self, caplog):
+    def test_valid_input_logs_nothing(self, caplog) -> None:
         with caplog.at_level(logging.ERROR):
             parse_namespace_log_levels("a=INFO")
         assert not caplog.records
 
-    def test_entry_without_equals_is_skipped(self, caplog):
+    def test_entry_without_equals_is_skipped(self, caplog) -> None:
         with caplog.at_level(logging.ERROR):
             result = parse_namespace_log_levels("sqlalchemy=INFO botocore")
         assert result == {"sqlalchemy": NAME_TO_LEVEL["info"]}
         assert "botocore" in caplog.text
         assert "<logger>=<level>" in caplog.text
 
-    def test_empty_logger_name_is_skipped(self, caplog):
+    def test_empty_logger_name_is_skipped(self, caplog) -> None:
         with caplog.at_level(logging.ERROR):
             result = parse_namespace_log_levels("=INFO a=DEBUG")
         assert result == {"a": NAME_TO_LEVEL["debug"]}
         assert "logger name is empty" in caplog.text
 
-    def test_unknown_level_is_skipped(self, caplog):
+    def test_unknown_level_is_skipped(self, caplog) -> None:
         with caplog.at_level(logging.ERROR):
             result = parse_namespace_log_levels("sqlalchemy=VERBOSE")
         assert result == {}

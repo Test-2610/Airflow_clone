@@ -42,7 +42,7 @@ from airflow.providers.amazon.aws.triggers.emr import (
 
 
 class TestEmrAddStepsTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         job_flow_id = "test_job_flow_id"
         step_ids = ["step1", "step2"]
         waiter_delay = 10
@@ -66,7 +66,7 @@ class TestEmrAddStepsTrigger:
 
 
 class TestEmrCreateJobFlowTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         job_flow_id = "test_job_flow_id"
         waiter_delay = 30
         waiter_max_attempts = 60
@@ -89,7 +89,7 @@ class TestEmrCreateJobFlowTrigger:
 
 
 class TestEmrTerminateJobFlowTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         job_flow_id = "test_job_flow_id"
         waiter_delay = 30
         waiter_max_attempts = 60
@@ -112,7 +112,7 @@ class TestEmrTerminateJobFlowTrigger:
 
 
 class TestEmrContainerTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         virtual_cluster_id = "test_virtual_cluster_id"
         job_id = "test_job_id"
         waiter_delay = 30
@@ -137,7 +137,7 @@ class TestEmrContainerTrigger:
             "cancel_on_kill": True,
         }
 
-    def test_serialization_default_max_attempts(self):
+    def test_serialization_default_max_attempts(self) -> None:
         virtual_cluster_id = "test_virtual_cluster_id"
         job_id = "test_job_id"
         waiter_delay = 30
@@ -160,7 +160,7 @@ class TestEmrContainerTrigger:
             "cancel_on_kill": True,
         }
 
-    def test_serialization_cancel_on_kill_false(self):
+    def test_serialization_cancel_on_kill_false(self) -> None:
         """Test that cancel_on_kill=False is correctly serialized."""
         trigger = EmrContainerTrigger(
             virtual_cluster_id="test_cluster",
@@ -175,7 +175,7 @@ class TestEmrContainerTrigger:
         assert kwargs["cancel_on_kill"] is False
 
     @pytest.mark.asyncio
-    async def test_on_kill_cancels_job(self):
+    async def test_on_kill_cancels_job(self) -> None:
         """on_kill() stops the EMR container job when enabled and job_id is set."""
         trigger = EmrContainerTrigger(
             virtual_cluster_id="test_cluster",
@@ -191,7 +191,7 @@ class TestEmrContainerTrigger:
         mock_hook.stop_query.assert_called_once_with("test_job")
 
     @pytest.mark.asyncio
-    async def test_on_kill_noop_when_cancel_on_kill_false(self):
+    async def test_on_kill_noop_when_cancel_on_kill_false(self) -> None:
         """on_kill() is a no-op when cancel_on_kill=False."""
         trigger = EmrContainerTrigger(
             virtual_cluster_id="test_cluster",
@@ -207,7 +207,7 @@ class TestEmrContainerTrigger:
         mock_hook.stop_query.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_on_kill_swallows_stop_query_error(self):
+    async def test_on_kill_swallows_stop_query_error(self) -> None:
         """on_kill() logs and swallows exceptions raised by stop_query."""
         trigger = EmrContainerTrigger(
             virtual_cluster_id="test_cluster",
@@ -225,7 +225,7 @@ class TestEmrContainerTrigger:
 
 
 class TestEmrStepSensorTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         job_flow_id = "test_job_flow_id"
         step_id = "test_step_id"
         waiter_delay = 30
@@ -251,7 +251,7 @@ class TestEmrStepSensorTrigger:
 
 
 class TestEmrServerlessCreateApplicationTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         application_id = "test_application_id"
         waiter_delay = 30
         waiter_max_attempts = 60
@@ -274,7 +274,7 @@ class TestEmrServerlessCreateApplicationTrigger:
 
 
 class TestEmrServerlessStartApplicationTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         application_id = "test_application_id"
         waiter_delay = 30
         waiter_max_attempts = 60
@@ -297,7 +297,7 @@ class TestEmrServerlessStartApplicationTrigger:
 
 
 class TestEmrServerlessStopApplicationTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         application_id = "test_application_id"
         waiter_delay = 30
         waiter_max_attempts = 60
@@ -332,7 +332,7 @@ class TestEmrServerlessJobSensorTrigger:
         }
         return EmrServerlessJobSensorTrigger(**trigger_kwargs)
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         trigger = self.build_trigger(
             target_states=frozenset({"SUCCESS", "RUNNING"}),
             region_name="eu-west-1",
@@ -377,7 +377,7 @@ class TestEmrServerlessJobSensorTrigger:
         assert hook._verify is False
         assert hook._config.read_timeout == 42
 
-    def test_failure_acceptors_precede_success_acceptors(self):
+    def test_failure_acceptors_precede_success_acceptors(self) -> None:
         trigger = self.build_trigger(target_states={"FAILED", "RUNNING"})
 
         waiter_config_overrides = trigger.waiter_config_overrides
@@ -399,7 +399,7 @@ class TestEmrServerlessJobSensorTrigger:
 
 
 class TestEmrServerlessStartJobTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         application_id = "test_application_id"
         waiter_delay = 30
         waiter_max_attempts = 60
@@ -424,7 +424,7 @@ class TestEmrServerlessStartJobTrigger:
             "cancel_on_kill": True,
         }
 
-    def test_serialization_cancel_on_kill_false(self):
+    def test_serialization_cancel_on_kill_false(self) -> None:
         """Test that cancel_on_kill=False is correctly serialized."""
         trigger = EmrServerlessStartJobTrigger(
             application_id="test_app",
@@ -441,7 +441,7 @@ class TestEmrServerlessStartJobTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.triggers.emr.async_wait")
     @mock.patch("airflow.providers.amazon.aws.triggers.emr.EmrServerlessStartJobTrigger.safe_to_cancel")
-    async def test_emr_serverless_trigger_cancellation(self, mock_safe_to_cancel, mock_async_wait):
+    async def test_emr_serverless_trigger_cancellation(self, mock_safe_to_cancel, mock_async_wait) -> None:
         """
         Test that EmrServerlessStartJobTrigger cancels the job when task is killed
         and safe_to_cancel returns True.
@@ -552,7 +552,7 @@ class TestEmrServerlessStartJobTrigger:
         mock_hook.conn.cancel_job_run.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_on_kill_cancels_job(self):
+    async def test_on_kill_cancels_job(self) -> None:
         """Test that on_kill() cancels the EMR Serverless job via the hook."""
         trigger = EmrServerlessStartJobTrigger(
             application_id="test_app",
@@ -572,7 +572,7 @@ class TestEmrServerlessStartJobTrigger:
         mock_hook.conn.cancel_job_run.assert_called_once_with(applicationId="test_app", jobRunId="test_job")
 
     @pytest.mark.asyncio
-    async def test_on_kill_skips_when_cancel_disabled(self):
+    async def test_on_kill_skips_when_cancel_disabled(self) -> None:
         """Test that on_kill() does nothing when cancel_on_kill=False."""
         trigger = EmrServerlessStartJobTrigger(
             application_id="test_app",
@@ -591,7 +591,7 @@ class TestEmrServerlessStartJobTrigger:
         mock_hook.conn.cancel_job_run.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_on_kill_skips_when_no_job_id(self):
+    async def test_on_kill_skips_when_no_job_id(self) -> None:
         """Test that on_kill() does nothing when job_id is None."""
         trigger = EmrServerlessStartJobTrigger(
             application_id="test_app",
@@ -611,7 +611,7 @@ class TestEmrServerlessStartJobTrigger:
 
 
 class TestEmrServerlessDeleteApplicationTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         application_id = "test_application_id"
         waiter_delay = 30
         waiter_max_attempts = 60
@@ -634,7 +634,7 @@ class TestEmrServerlessDeleteApplicationTrigger:
 
 
 class TestEmrServerlessCancelJobsTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         application_id = "test_application_id"
         waiter_delay = 30
         waiter_max_attempts = 60
@@ -657,7 +657,7 @@ class TestEmrServerlessCancelJobsTrigger:
 
 
 class TestEmrServerlessSessionTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         trigger = EmrServerlessSessionTrigger(
             application_id="test_application_id",
             session_id="test_session_id",
@@ -675,7 +675,7 @@ class TestEmrServerlessSessionTrigger:
             "aws_conn_id": "aws_default",
         }
 
-    def test_serialization_with_hook_configuration(self):
+    def test_serialization_with_hook_configuration(self) -> None:
         trigger = EmrServerlessSessionTrigger(
             application_id="test_application_id",
             session_id="test_session_id",
@@ -690,10 +690,10 @@ class TestEmrServerlessSessionTrigger:
         assert kwargs["verify"] == "/path/to/ca.pem"
         assert kwargs["botocore_config"] == {"retries": {"max_attempts": 7}}
 
-    def test_hook_class(self):
+    def test_hook_class(self) -> None:
         assert EmrServerlessSessionTrigger.aws_hook_class is EmrServerlessHook
 
-    def test_hook_receives_configuration(self):
+    def test_hook_receives_configuration(self) -> None:
         trigger = EmrServerlessSessionTrigger(
             application_id="test_application_id",
             session_id="test_session_id",
@@ -716,7 +716,7 @@ class TestEmrServerlessSessionTrigger:
 
 
 class TestEmrServerlessStopSessionTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         trigger = EmrServerlessStopSessionTrigger(
             application_id="test_application_id",
             session_id="test_session_id",
@@ -734,7 +734,7 @@ class TestEmrServerlessStopSessionTrigger:
             "aws_conn_id": "aws_default",
         }
 
-    def test_serialization_with_hook_configuration(self):
+    def test_serialization_with_hook_configuration(self) -> None:
         trigger = EmrServerlessStopSessionTrigger(
             application_id="test_application_id",
             session_id="test_session_id",
@@ -749,10 +749,10 @@ class TestEmrServerlessStopSessionTrigger:
         assert kwargs["verify"] == "/path/to/ca.pem"
         assert kwargs["botocore_config"] == {"retries": {"max_attempts": 7}}
 
-    def test_hook_class(self):
+    def test_hook_class(self) -> None:
         assert EmrServerlessStopSessionTrigger.aws_hook_class is EmrServerlessHook
 
-    def test_hook_receives_configuration(self):
+    def test_hook_receives_configuration(self) -> None:
         trigger = EmrServerlessStopSessionTrigger(
             application_id="test_application_id",
             session_id="test_session_id",

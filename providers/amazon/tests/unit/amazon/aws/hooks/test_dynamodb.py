@@ -32,20 +32,20 @@ TEST_IMPORT_ARN = "arn:aws:dynamodb:us-east-1:255683865591:table/test-table/impo
 
 class TestDynamoDBHook:
     @mock_aws
-    def test_get_conn_returns_a_boto3_connection(self):
+    def test_get_conn_returns_a_boto3_connection(self) -> None:
         hook = DynamoDBHook(aws_conn_id="aws_default")
         conn = hook.get_conn()
         assert conn is not None
         assert conn.__class__.__name__ == "dynamodb.ServiceResource"
 
     @mock_aws
-    def test_get_client_from_dynamodb_ressource(self):
+    def test_get_client_from_dynamodb_ressource(self) -> None:
         hook = DynamoDBHook(aws_conn_id="aws_default")
         client = hook.client
         assert client.__class__.__name__ == "DynamoDB"
 
     @mock_aws
-    def test_insert_batch_items_dynamodb_table(self):
+    def test_insert_batch_items_dynamodb_table(self) -> None:
         hook = DynamoDBHook(
             aws_conn_id="aws_default", table_name="test_airflow", table_keys=["id"], region_name="us-east-1"
         )
@@ -70,7 +70,7 @@ class TestDynamoDBHook:
         assert table.item_count == 10
 
     @mock.patch("pathlib.Path.exists", return_value=True)
-    def test_waiter_path_generated_from_resource_type(self, _):
+    def test_waiter_path_generated_from_resource_type(self, _) -> None:
         hook = DynamoDBHook(aws_conn_id="aws_default")
         path = hook.waiter_path
         assert path.as_uri().endswith("/airflow/providers/amazon/aws/waiters/dynamodb.json")
@@ -102,7 +102,7 @@ class TestDynamoDBHook:
         ],
     )
     @mock.patch("botocore.client.BaseClient._make_api_call")
-    def test_get_s3_import_status(self, mock_make_api_call, response, status, error):
+    def test_get_s3_import_status(self, mock_make_api_call, response, status, error) -> None:
         mock_make_api_call.return_value = response
         hook = DynamoDBHook(aws_conn_id="aws_default")
         sta, code, msg = hook.get_import_status(import_arn=TEST_IMPORT_ARN)
@@ -137,19 +137,19 @@ class TestDynamoDBHook:
         ],
     )
     @mock.patch("botocore.client.BaseClient._make_api_call")
-    def test_get_s3_import_status_with_error(self, mock_make_api_call, effect, error):
+    def test_get_s3_import_status_with_error(self, mock_make_api_call, effect, error) -> None:
         mock_make_api_call.side_effect = effect
         hook = DynamoDBHook(aws_conn_id="aws_default")
         with pytest.raises(error):
             hook.get_import_status(import_arn=TEST_IMPORT_ARN)
 
-    def test_hook_has_import_waiters(self):
+    def test_hook_has_import_waiters(self) -> None:
         hook = DynamoDBHook(aws_conn_id="aws_default")
         waiter = hook.get_waiter("import_table")
         assert waiter is not None
 
     @mock_aws
-    def test_get_item_returns_item(self):
+    def test_get_item_returns_item(self) -> None:
         hook = DynamoDBHook(aws_conn_id="aws_default", region_name="us-east-1")
         hook.get_conn().create_table(
             TableName="test_get",
@@ -163,7 +163,7 @@ class TestDynamoDBHook:
         assert item == {"pk": "abc", "status": "pending"}
 
     @mock_aws
-    def test_get_item_returns_none_when_missing(self):
+    def test_get_item_returns_none_when_missing(self) -> None:
         hook = DynamoDBHook(aws_conn_id="aws_default", region_name="us-east-1")
         hook.get_conn().create_table(
             TableName="test_get_missing",
@@ -174,7 +174,7 @@ class TestDynamoDBHook:
         assert hook.get_item("test_get_missing", {"pk": "does-not-exist"}) is None
 
     @mock_aws
-    def test_put_item(self):
+    def test_put_item(self) -> None:
         hook = DynamoDBHook(aws_conn_id="aws_default", region_name="us-east-1")
         hook.get_conn().create_table(
             TableName="test_put",
@@ -187,7 +187,7 @@ class TestDynamoDBHook:
         assert item == {"pk": "xyz", "value": "hello"}
 
     @mock_aws
-    def test_update_item(self):
+    def test_update_item(self) -> None:
         hook = DynamoDBHook(aws_conn_id="aws_default", region_name="us-east-1")
         hook.get_conn().create_table(
             TableName="test_update",
@@ -206,7 +206,7 @@ class TestDynamoDBHook:
         assert updated["status"] == "approved"
 
     @mock_aws
-    def test_delete_item(self):
+    def test_delete_item(self) -> None:
         hook = DynamoDBHook(aws_conn_id="aws_default", region_name="us-east-1")
         hook.get_conn().create_table(
             TableName="test_delete",
@@ -220,7 +220,7 @@ class TestDynamoDBHook:
         assert hook.get_item("test_delete", {"pk": "d1"}) is None
 
     @mock_aws
-    def test_query(self):
+    def test_query(self) -> None:
         from boto3.dynamodb.conditions import Key
 
         hook = DynamoDBHook(aws_conn_id="aws_default", region_name="us-east-1")

@@ -257,7 +257,7 @@ class TestIsModelDumpRequired:
         assert result is expected
 
     @mock.patch("airflow.providers.common.ai.utils.output_type.iter_pydantic_models", None)
-    def test_requires_a_dump_without_the_sdk_walker(self):
+    def test_requires_a_dump_without_the_sdk_walker(self) -> None:
         assert _is_model_dump_required(A(x=1), [A, int]) is True
         assert _is_model_dump_required([A(x=1)], list[A]) is True
         assert _is_model_dump_required(5, list[A]) is False
@@ -275,7 +275,7 @@ class TestIsModelDumpRequiredForContainerOutputs:
         ids=["registered-list", "registered-dict", "none-for-optional", "no-model-in-output"],
     )
     @requires_walker
-    def test_is_false_for_a_registered_shape_or_an_output_without_a_model(self, output, output_type):
+    def test_is_false_for_a_registered_shape_or_an_output_without_a_model(self, output, output_type) -> None:
         assert _is_model_dump_required(output, output_type) is False
 
     @pytest.mark.parametrize(
@@ -297,7 +297,7 @@ class TestIsModelDumpRequiredForContainerOutputs:
 
 class TestDumpOutputForXcom:
     @requires_walker
-    def test_dumped_model_with_http_url_enum_path_serializes_through_serde(self):
+    def test_dumped_model_with_http_url_enum_path_serializes_through_serde(self) -> None:
         page = Page(url="https://example.com/a", kind=Color.RED, path=Path("/tmp/a"))
 
         dumped = dump_output_for_xcom(page, [Page, str], serialize_output=False)
@@ -309,14 +309,14 @@ class TestDumpOutputForXcom:
         }
 
     @requires_walker
-    def test_dumps_models_inside_a_list_when_output_type_is_a_list_of_types(self):
+    def test_dumps_models_inside_a_list_when_output_type_is_a_list_of_types(self) -> None:
         dumped = dump_output_for_xcom([Item(n=1)], [list[Item], str], serialize_output=False)
 
         assert dumped == [{"n": 1}]
         assert deserialize(serialize(dumped)) == [{"n": 1}]
 
     @requires_walker
-    def test_keeps_a_registered_container_as_model_instances(self):
+    def test_keeps_a_registered_container_as_model_instances(self) -> None:
         output = {"k": A(x=1)}
 
         dumped = dump_output_for_xcom(output, dict[str, A], serialize_output=False)
@@ -329,13 +329,13 @@ class TestDumpOutputForXcom:
         [datetime(2026, 1, 1, tzinfo=UTC), 5, "s", None, {"a": 1}],
         ids=["datetime", "int", "str", "none", "dict"],
     )
-    def test_non_model_outputs_are_returned_unchanged(self, output):
+    def test_non_model_outputs_are_returned_unchanged(self, output) -> None:
         dumped = dump_output_for_xcom(output, [A, int], serialize_output=True)
 
         assert dumped is output
 
     @requires_walker
-    def test_dumps_the_whole_output_when_only_some_of_its_models_are_unregistered(self):
+    def test_dumps_the_whole_output_when_only_some_of_its_models_are_unregistered(self) -> None:
         output = [A(x=1), Item(n=1)]
 
         assert _is_model_dump_required(output, A) is True
@@ -343,7 +343,7 @@ class TestDumpOutputForXcom:
 
     @pytest.mark.parametrize("model_cls", [SerializationAlias, SerializedByAlias])
     @requires_walker
-    def test_dumps_field_names_not_aliases_like_dump_output_to_json(self, model_cls):
+    def test_dumps_field_names_not_aliases_like_dump_output_to_json(self, model_cls) -> None:
         model = model_cls(user_name="kax")
 
         dumped = dump_output_for_xcom(model, [model_cls, str], serialize_output=False)
@@ -352,7 +352,7 @@ class TestDumpOutputForXcom:
         assert dumped == json.loads(dump_output_to_json(model))
 
     @mock.patch("airflow.providers.common.ai.utils.output_type.iter_pydantic_models", None)
-    def test_dumps_a_container_without_the_sdk_walker(self):
+    def test_dumps_a_container_without_the_sdk_walker(self) -> None:
         output = [A(x=1)]
 
         for serialize_output in (True, False):
@@ -378,7 +378,7 @@ class TestDumpOutputForXcom:
         assert dumped == expected
         assert dumped is not output
 
-    def test_serialize_output_keeps_python_field_types(self):
+    def test_serialize_output_keeps_python_field_types(self) -> None:
         dumped = dump_output_for_xcom(STAMPED, Stamped, serialize_output=True)
 
         assert type(dumped) is dict
@@ -396,13 +396,13 @@ class TestDumpOutputForXcom:
         ids=["list", "dict", "tuple", "set"],
     )
     @requires_walker
-    def test_serialize_output_dumps_an_unregistered_container_to_json_values(self, output, expected):
+    def test_serialize_output_dumps_an_unregistered_container_to_json_values(self, output, expected) -> None:
         dumped = dump_output_for_xcom(output, [Stamped, str], serialize_output=True)
 
         assert dumped == expected
 
     @requires_walker
-    def test_dumps_a_model_used_as_a_dict_key(self):
+    def test_dumps_a_model_used_as_a_dict_key(self) -> None:
         output = {Key(n=1): 1, "k": 2}
 
         dumped = dump_output_for_xcom(output, [Key, str], serialize_output=True)
@@ -411,7 +411,7 @@ class TestDumpOutputForXcom:
         assert json.dumps(dumped)
 
     @mock.patch("airflow.providers.common.ai.utils.output_type.iter_pydantic_models", None)
-    def test_serialize_output_dumps_a_top_level_model_without_the_sdk_walker(self):
+    def test_serialize_output_dumps_a_top_level_model_without_the_sdk_walker(self) -> None:
         dumped = dump_output_for_xcom(STAMPED, Stamped, serialize_output=True)
 
         assert type(dumped) is dict
@@ -435,7 +435,7 @@ class TestDumpOutputForXcom:
         assert serialize(dumped) == expected
 
     @requires_walker
-    def test_unregistered_model_is_dumped_to_json_values(self):
+    def test_unregistered_model_is_dumped_to_json_values(self) -> None:
         dumped = dump_output_for_xcom(STAMPED, [Stamped, str], serialize_output=False)
 
         assert dumped == {
@@ -448,16 +448,16 @@ class TestDumpOutputForXcom:
 
 class TestRehydratePydanticOutput:
     @requires_walker
-    def test_returns_model_instance(self):
+    def test_returns_model_instance(self) -> None:
         result = rehydrate_pydantic_output(A, '{"x": 7}', serialize_output=False)
         assert isinstance(result, A)
         assert result.x == 7
 
     @mock.patch("airflow.providers.common.ai.utils.output_type.iter_pydantic_models", None)
-    def test_returns_dict_without_the_sdk_walker(self):
+    def test_returns_dict_without_the_sdk_walker(self) -> None:
         assert rehydrate_pydantic_output(A, '{"x": 7}', serialize_output=False) == {"x": 7}
 
-    def test_returns_dict_when_serialize_output(self):
+    def test_returns_dict_when_serialize_output(self) -> None:
         result = rehydrate_pydantic_output(A, '{"x": 7}', serialize_output=True)
         assert result == {"x": 7}
 
@@ -466,7 +466,7 @@ class TestRehydratePydanticOutput:
         [(int, "5", 5), (bool, "true", True), (list[str], '["a", "b"]', ["a", "b"])],
         ids=["int", "bool", "list"],
     )
-    def test_validates_other_types_with_type_adapter(self, output_type, raw, expected):
+    def test_validates_other_types_with_type_adapter(self, output_type, raw, expected) -> None:
         assert rehydrate_pydantic_output(output_type, raw, serialize_output=False) == expected
 
     @pytest.mark.parametrize(
@@ -488,7 +488,7 @@ class TestRehydratePydanticOutput:
             "str-enum-with-spaces",
         ],
     )
-    def test_accepts_bare_text_for_string_valued_types(self, output_type, raw, expected):
+    def test_accepts_bare_text_for_string_valued_types(self, output_type, raw, expected) -> None:
         result = rehydrate_pydantic_output(output_type, raw, serialize_output=False)
         assert result == expected
         assert type(result) is type(expected)
@@ -503,7 +503,7 @@ class TestRehydratePydanticOutput:
         ],
         ids=["str-int-string", "int-float", "tuple", "model-in-a-list-of-types-is-dumped"],
     )
-    def test_validates_list_output_type_as_union(self, output_type, raw, expected):
+    def test_validates_list_output_type_as_union(self, output_type, raw, expected) -> None:
         assert rehydrate_pydantic_output(output_type, raw, serialize_output=False) == expected
 
     @pytest.mark.parametrize(
@@ -511,17 +511,17 @@ class TestRehydratePydanticOutput:
         [[], [ToolOutput(int), ToolOutput(str)]],
         ids=["empty-list", "unsupported-operand"],
     )
-    def test_returns_raw_when_list_cannot_be_unioned(self, output_type):
+    def test_returns_raw_when_list_cannot_be_unioned(self, output_type) -> None:
         assert rehydrate_pydantic_output(output_type, "1", serialize_output=False) == "1"
 
     @mock.patch("airflow.providers.common.ai.utils.output_type.TypeAdapter", autospec=True)
-    def test_propagates_type_error_from_type_adapter(self, mock_type_adapter):
+    def test_propagates_type_error_from_type_adapter(self, mock_type_adapter) -> None:
         mock_type_adapter.side_effect = TypeError("broken schema")
 
         with pytest.raises(TypeError, match="broken schema"):
             rehydrate_pydantic_output(int, "1", serialize_output=False)
 
-    def test_rejects_edit_matching_no_list_candidate(self):
+    def test_rejects_edit_matching_no_list_candidate(self) -> None:
         with pytest.raises(ReviewedOutputValidationError):
             rehydrate_pydantic_output([int, float], '"x"', serialize_output=False)
 
@@ -545,7 +545,7 @@ class TestRehydratePydanticOutput:
         assert calls == []
 
     @pytest.mark.parametrize("output_type", [NoSchema, UnresolvedForwardReference])
-    def test_returns_raw_for_type_pydantic_cannot_build_a_schema_for(self, output_type):
+    def test_returns_raw_for_type_pydantic_cannot_build_a_schema_for(self, output_type) -> None:
         assert rehydrate_pydantic_output(output_type, "anything", serialize_output=False) == "anything"
 
     @pytest.mark.parametrize(
@@ -554,7 +554,7 @@ class TestRehydratePydanticOutput:
         ids=["tool-output", "native-output", "prompted-output"],
     )
     @pytest.mark.parametrize("is_edited", [False, True], ids=["unedited", "edited"])
-    def test_returns_raw_for_a_pydantic_ai_output_marker(self, output_type, is_edited):
+    def test_returns_raw_for_a_pydantic_ai_output_marker(self, output_type, is_edited) -> None:
         result = rehydrate_pydantic_output(
             output_type, '{"x": 1}', serialize_output=False, is_edited=is_edited
         )
@@ -566,11 +566,11 @@ class TestRehydratePydanticOutput:
         ["anything", '"hi"', "null", "42"],
         ids=["plain-text", "json-string", "json-null", "json-number"],
     )
-    def test_returns_any_text_for_a_str_output_type_unparsed(self, raw):
+    def test_returns_any_text_for_a_str_output_type_unparsed(self, raw) -> None:
         assert rehydrate_pydantic_output(str, raw, serialize_output=False) == raw
 
     @pytest.mark.parametrize("output_type", [Point, Annotated[Point, "x"]], ids=["bare", "annotated"])
-    def test_validates_a_named_tuple_even_though_its_schema_is_a_call(self, output_type):
+    def test_validates_a_named_tuple_even_though_its_schema_is_a_call(self, output_type) -> None:
         result = rehydrate_pydantic_output(output_type, '[1, "a"]', serialize_output=False)
 
         assert result == Point(1, "a")
@@ -580,7 +580,7 @@ class TestRehydratePydanticOutput:
         "raw", ['{"user_name": "kax"}', '{"userName": "kax"}'], ids=["field-name", "alias"]
     )
     @requires_walker
-    def test_accepts_a_field_name_or_an_alias(self, raw):
+    def test_accepts_a_field_name_or_an_alias(self, raw) -> None:
         result = rehydrate_pydantic_output(ValidationAlias, raw, serialize_output=False)
 
         assert type(result) is ValidationAlias
@@ -590,7 +590,7 @@ class TestRehydratePydanticOutput:
         assert rehydrate_pydantic_output(int, "null", serialize_output=False, is_edited=False) == "null"
         assert any("Returning the output unchanged" in message for message in caplog.messages)
 
-    def test_error_truncates_long_received_text(self):
+    def test_error_truncates_long_received_text(self) -> None:
         with pytest.raises(ReviewedOutputValidationError) as exc_info:
             rehydrate_pydantic_output(int, "x" * 500, serialize_output=False)
 
@@ -608,7 +608,7 @@ class TestRehydratePydanticOutput:
         ],
         ids=["invalid-field", "json-typo", "json-array", "json-string", "json-number"],
     )
-    def test_a_before_validator_failing_on_bare_text_reports_the_json_error(self, raw, detail):
+    def test_a_before_validator_failing_on_bare_text_reports_the_json_error(self, raw, detail) -> None:
         with pytest.raises(ReviewedOutputValidationError, match=detail):
             rehydrate_pydantic_output(DictOnlyBeforeValidator, raw, serialize_output=False)
 
@@ -617,18 +617,18 @@ class TestRehydratePydanticOutput:
         [("{}", "'items'"), ('{"items": []}', "list index out of range")],
         ids=["key-error", "index-error"],
     )
-    def test_a_before_validator_indexing_a_wrong_shape_reports_a_failed_conversion(self, raw, detail):
+    def test_a_before_validator_indexing_a_wrong_shape_reports_a_failed_conversion(self, raw, detail) -> None:
         with pytest.raises(ReviewedOutputValidationError, match=detail):
             rehydrate_pydantic_output(IndexingBeforeValidator, raw, serialize_output=False)
 
     @pytest.mark.parametrize("is_edited", [False, True], ids=["unedited", "edited"])
-    def test_a_validator_error_unrelated_to_the_text_propagates(self, is_edited):
+    def test_a_validator_error_unrelated_to_the_text_propagates(self, is_edited) -> None:
         with pytest.raises(TimeoutError, match="lookup service"):
             rehydrate_pydantic_output(
                 ValidatorWithOperationalError, '{"amount": 1}', serialize_output=False, is_edited=is_edited
             )
 
-    def test_a_before_validator_failing_on_bare_text_leaves_an_unedited_output_unchanged(self):
+    def test_a_before_validator_failing_on_bare_text_leaves_an_unedited_output_unchanged(self) -> None:
         raw = '{"amount": "ten"}'
 
         result = rehydrate_pydantic_output(
@@ -646,7 +646,7 @@ class TestRehydratePydanticOutput:
         ],
         ids=["int", "list", "basemodel"],
     )
-    def test_raises_when_type_adapter_rejects(self, output_type, raw, type_name, detail):
+    def test_raises_when_type_adapter_rejects(self, output_type, raw, type_name, detail) -> None:
         with pytest.raises(ReviewedOutputValidationError) as exc_info:
             rehydrate_pydantic_output(output_type, raw, serialize_output=False)
 
@@ -675,7 +675,7 @@ class TestRehydratePydanticOutput:
         ],
     )
     @requires_walker
-    def test_a_dumped_output_validates_back(self, output_type, output):
+    def test_a_dumped_output_validates_back(self, output_type, output) -> None:
         raw = dump_output_to_json(output)
 
         assert rehydrate_pydantic_output(output_type, raw, serialize_output=False) == output
@@ -746,20 +746,20 @@ class TestRehydratePydanticOutput:
             "sequence_str",
         ],
     )
-    def test_error_reports_the_json_error_for_plain_text_sent_to_a_structured_type(self, output_type):
+    def test_error_reports_the_json_error_for_plain_text_sent_to_a_structured_type(self, output_type) -> None:
         # Each id is the error pydantic raises when the whole text meets the type (pydantic 2.14 renamed
         # the NamedTuple and deque ones). The JSON error says more.
         with pytest.raises(ReviewedOutputValidationError, match="Invalid JSON"):
             rehydrate_pydantic_output(output_type, "hello", serialize_output=False)
 
-    def test_a_union_with_str_keeps_an_edit_that_is_not_the_model_as_text(self):
+    def test_a_union_with_str_keeps_an_edit_that_is_not_the_model_as_text(self) -> None:
         raw = '{"x": "not-a-number"}'
 
         assert rehydrate_pydantic_output(A | str, raw, serialize_output=False) == raw
 
 
 @requires_walker
-def test_a_model_that_turned_off_validation_by_alias_reads_its_dump_back_unchanged():
+def test_a_model_that_turned_off_validation_by_alias_reads_its_dump_back_unchanged() -> None:
     output = AliasNamedLikeAnotherField(source="SRC", destination="DST")
 
     result = rehydrate_pydantic_output(
@@ -783,11 +783,11 @@ class TestIsContainerMismatch:
             "sequence_str",
         ],
     )
-    def test_a_structured_type_refusing_the_whole_text(self, error_type):
+    def test_a_structured_type_refusing_the_whole_text(self, error_type) -> None:
         assert _is_container_mismatch(error_type)
 
     @pytest.mark.parametrize(
         "error_type", ["int_parsing", "bool_parsing", "uuid_parsing", "literal_error", "enum", "json_invalid"]
     )
-    def test_a_type_that_takes_text_rejecting_its_value(self, error_type):
+    def test_a_type_that_takes_text_rejecting_its_value(self, error_type) -> None:
         assert not _is_container_mismatch(error_type)

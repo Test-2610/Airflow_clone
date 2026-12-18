@@ -42,27 +42,27 @@ ROLE = RoleResponse(name="Viewer", permissions=[])
 
 class TestReleaseScopedSession:
     @patch("airflow.settings.Session")
-    def test_removes_session_on_success(self, mock_session):
+    def test_removes_session_on_success(self, mock_session) -> None:
         with _release_scoped_session():
             pass
         mock_session.remove.assert_called_once_with()
 
     @patch("airflow.settings.Session")
-    def test_removes_session_when_the_body_raises(self, mock_session):
+    def test_removes_session_when_the_body_raises(self, mock_session) -> None:
         with pytest.raises(ValueError, match="boom"):
             with _release_scoped_session():
                 raise ValueError("boom")
         mock_session.remove.assert_called_once_with()
 
     @patch("airflow.settings.Session")
-    def test_a_failing_remove_does_not_mask_the_result(self, mock_session):
+    def test_a_failing_remove_does_not_mask_the_result(self, mock_session) -> None:
         mock_session.remove.side_effect = RuntimeError("connection gone")
         with _release_scoped_session():
             result = "ok"
         assert result == "ok"
 
     @patch("airflow.settings.Session", None)
-    def test_no_scoped_session_configured(self):
+    def test_no_scoped_session_configured(self) -> None:
         with _release_scoped_session():
             pass
 

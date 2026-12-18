@@ -20,7 +20,7 @@ from __future__ import annotations
 from airflow.api_fastapi.core_api.services.ui.grid import _merge_node_dicts
 
 
-def test_merge_node_dicts_with_none_new_list():
+def test_merge_node_dicts_with_none_new_list() -> None:
     """Test merging with None new list doesn't crash.
 
     Regression test for https://github.com/apache/airflow/issues/61208
@@ -35,7 +35,7 @@ def test_merge_node_dicts_with_none_new_list():
     assert current[0]["id"] == "task1"
 
 
-def test_merge_node_dicts_preserves_taskgroup_structure():
+def test_merge_node_dicts_preserves_taskgroup_structure() -> None:
     """Test TaskGroup structure is preserved when converting to task."""
     current = [
         {
@@ -57,7 +57,7 @@ def test_merge_node_dicts_preserves_taskgroup_structure():
     assert len(current[0]["children"]) == 1
 
 
-def test_merge_node_dicts_merges_nested_children():
+def test_merge_node_dicts_merges_nested_children() -> None:
     """Test merging nodes with nested children."""
     current = [
         {
@@ -86,7 +86,7 @@ def test_merge_node_dicts_merges_nested_children():
     assert len(current[0]["children"]) == 2
 
 
-def test_merge_node_dicts_merges_children_and_appends_new_nodes():
+def test_merge_node_dicts_merges_children_and_appends_new_nodes() -> None:
     current = [
         {
             "id": "group",
@@ -111,7 +111,7 @@ def test_merge_node_dicts_merges_children_and_appends_new_nodes():
     assert group_children == {"group.task_a", "group.task_b"}
 
 
-def test_merge_node_dicts_preserves_existing_non_group_node_shape():
+def test_merge_node_dicts_preserves_existing_non_group_node_shape() -> None:
     current = [{"id": "task", "label": "task"}]
     new = [{"id": "task", "label": "task", "children": [{"id": "task.subtask", "label": "subtask"}]}]
 
@@ -120,7 +120,7 @@ def test_merge_node_dicts_preserves_existing_non_group_node_shape():
     assert current == [{"id": "task", "label": "task"}]
 
 
-def test_merge_node_dicts_large_merge_keeps_unique_nodes():
+def test_merge_node_dicts_large_merge_keeps_unique_nodes() -> None:
     current = [{"id": f"group_{i}", "children": [{"id": f"group_{i}.old_task"}]} for i in range(400)]
     new = [{"id": f"group_{i}", "children": [{"id": f"group_{i}.new_task"}]} for i in range(400)]
     new.extend({"id": f"new_task_{i}"} for i in range(400))

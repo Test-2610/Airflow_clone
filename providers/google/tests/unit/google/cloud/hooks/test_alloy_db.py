@@ -100,7 +100,7 @@ class TestAlloyDbHook:
         ],
     )
     @mock.patch(HOOK_PATH.format("AlloyDbHook.log"))
-    def test_wait_for_operation(self, mock_log, given_timeout, expected_timeout):
+    def test_wait_for_operation(self, mock_log, given_timeout, expected_timeout) -> None:
         mock_operation = mock.MagicMock()
         expected_operation_result = mock_operation.result.return_value
 
@@ -120,7 +120,7 @@ class TestAlloyDbHook:
         ],
     )
     @mock.patch(HOOK_PATH.format("AlloyDbHook.log"))
-    def test_wait_for_operation_exception(self, mock_log, given_timeout, expected_timeout):
+    def test_wait_for_operation_exception(self, mock_log, given_timeout, expected_timeout) -> None:
         mock_operation = mock.MagicMock()
         mock_operation.result.side_effect = Exception
 
@@ -132,7 +132,7 @@ class TestAlloyDbHook:
         mock_operation.exception.assert_called_once_with(timeout=expected_timeout)
 
     @mock.patch(HOOK_PATH.format("AlloyDbHook.get_alloy_db_admin_client"))
-    def test_create_cluster(self, mock_client):
+    def test_create_cluster(self, mock_client) -> None:
         mock_create_cluster = mock_client.return_value.create_cluster
         expected_result = mock_create_cluster.return_value
         expected_parent = f"projects/{TEST_GCP_PROJECT}/locations/{TEST_GCP_REGION}"
@@ -169,7 +169,7 @@ class TestAlloyDbHook:
         )
 
     @mock.patch(HOOK_PATH.format("AlloyDbHook.get_alloy_db_admin_client"))
-    def test_create_secondary_cluster(self, mock_client):
+    def test_create_secondary_cluster(self, mock_client) -> None:
         mock_create_secondary_cluster = mock_client.return_value.create_secondary_cluster
         expected_result = mock_create_secondary_cluster.return_value
         expected_parent = f"projects/{TEST_GCP_PROJECT}/locations/{TEST_GCP_REGION}"
@@ -206,7 +206,7 @@ class TestAlloyDbHook:
         )
 
     @mock.patch(HOOK_PATH.format("AlloyDbHook.get_alloy_db_admin_client"))
-    def test_get_cluster(self, mock_client):
+    def test_get_cluster(self, mock_client) -> None:
         mock_get_cluster = mock_client.return_value.get_cluster
         mock_cluster_path = mock_client.return_value.cluster_path
         mock_cluster_path.return_value = TEST_CLUSTER_NAME
@@ -289,7 +289,7 @@ class TestAlloyDbHook:
         )
 
     @mock.patch(HOOK_PATH.format("AlloyDbHook.get_alloy_db_admin_client"))
-    def test_delete_cluster(self, mock_client):
+    def test_delete_cluster(self, mock_client) -> None:
         mock_delete_cluster = mock_client.return_value.delete_cluster
         expected_result = mock_delete_cluster.return_value
         mock_cluster_path = mock_client.return_value.cluster_path
@@ -326,7 +326,7 @@ class TestAlloyDbHook:
         )
 
     @mock.patch(HOOK_PATH.format("AlloyDbHook.get_alloy_db_admin_client"))
-    def test_create_user(self, mock_client):
+    def test_create_user(self, mock_client) -> None:
         mock_create_user = mock_client.return_value.create_user
         expected_result = mock_create_user.return_value
         expected_parent = TEST_CLUSTER_NAME
@@ -364,7 +364,7 @@ class TestAlloyDbHook:
         )
 
     @mock.patch(HOOK_PATH.format("AlloyDbHook.get_alloy_db_admin_client"))
-    def test_get_user(self, mock_client):
+    def test_get_user(self, mock_client) -> None:
         mock_get_user = mock_client.return_value.get_user
         mock_user_path = mock_client.return_value.user_path
         mock_user_path.return_value = TEST_USER_NAME
@@ -403,7 +403,7 @@ class TestAlloyDbHook:
     @mock.patch(HOOK_PATH.format("deepcopy"))
     @mock.patch(HOOK_PATH.format("alloydb_v1.User.to_dict"))
     @mock.patch(HOOK_PATH.format("AlloyDbHook.get_alloy_db_admin_client"))
-    def test_update_user(self, mock_client, mock_to_dict, mock_deepcopy, given_user, expected_user):
+    def test_update_user(self, mock_client, mock_to_dict, mock_deepcopy, given_user, expected_user) -> None:
         mock_update_user = mock_client.return_value.update_user
         expected_result = mock_update_user.return_value
         mock_deepcopy.return_value = expected_user
@@ -453,7 +453,7 @@ class TestAlloyDbHook:
         )
 
     @mock.patch(HOOK_PATH.format("AlloyDbHook.get_alloy_db_admin_client"))
-    def test_delete_user(self, mock_client):
+    def test_delete_user(self, mock_client) -> None:
         mock_delete_user = mock_client.return_value.delete_user
         expected_result = mock_delete_user.return_value
         mock_user_path = mock_client.return_value.user_path
@@ -489,7 +489,7 @@ class TestAlloyDbHook:
         )
 
     @mock.patch(HOOK_PATH.format("AlloyDbHook.get_alloy_db_admin_client"))
-    def test_create_backup(self, mock_client):
+    def test_create_backup(self, mock_client) -> None:
         mock_create_backup = mock_client.return_value.create_backup
         expected_result = mock_create_backup.return_value
         expected_parent = f"projects/{TEST_GCP_PROJECT}/locations/{TEST_GCP_REGION}"
@@ -526,7 +526,7 @@ class TestAlloyDbHook:
         )
 
     @mock.patch(HOOK_PATH.format("AlloyDbHook.get_alloy_db_admin_client"))
-    def test_get_backup(self, mock_client):
+    def test_get_backup(self, mock_client) -> None:
         mock_get_backup = mock_client.return_value.get_backup
         mock_cluster_backup = mock_client.return_value.backup_path
         mock_cluster_backup.return_value = TEST_BACKUP_NAME
@@ -609,7 +609,7 @@ class TestAlloyDbHook:
         )
 
     @mock.patch(HOOK_PATH.format("AlloyDbHook.get_alloy_db_admin_client"))
-    def test_delete_backup(self, mock_client):
+    def test_delete_backup(self, mock_client) -> None:
         mock_delete_backup = mock_client.return_value.delete_backup
         expected_result = mock_delete_backup.return_value
         mock_backup_path = mock_client.return_value.backup_path

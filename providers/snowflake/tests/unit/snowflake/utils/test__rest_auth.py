@@ -63,7 +63,7 @@ def _make_jwt(**claims) -> str:
 
 class TestSnowflakeRestTokenProvider:
     @mock.patch.object(SnowflakeHook, "_get_conn_params", autospec=True)
-    def test_get_token_oauth_reflects_latest_conn_params(self, mock_conn_params):
+    def test_get_token_oauth_reflects_latest_conn_params(self, mock_conn_params) -> None:
         """Every call re-reads conn params -- the provider must not cache the OAuth branch itself."""
         mock_conn_params.side_effect = [
             {**CONN_PARAMS_OAUTH, "token": "token-1"},
@@ -79,7 +79,7 @@ class TestSnowflakeRestTokenProvider:
         assert (second.token, second.token_type) == ("token-2", "OAUTH")
 
     @mock.patch.object(SnowflakeHook, "_get_conn_params", autospec=True)
-    def test_get_token_pat(self, mock_conn_params):
+    def test_get_token_pat(self, mock_conn_params) -> None:
         mock_conn_params.return_value = CONN_PARAMS_PAT
         hook = SnowflakeHook(snowflake_conn_id="mock_conn_id")
         provider = SnowflakeRestTokenProvider(hook)
@@ -90,7 +90,7 @@ class TestSnowflakeRestTokenProvider:
         assert token.token_type == "PROGRAMMATIC_ACCESS_TOKEN"
 
     @mock.patch.object(SnowflakeHook, "_get_conn_params", autospec=True)
-    def test_get_token_pat_raises_when_password_missing(self, mock_conn_params):
+    def test_get_token_pat_raises_when_password_missing(self, mock_conn_params) -> None:
         mock_conn_params.return_value = {**CONN_PARAMS_PAT, "password": ""}
         hook = SnowflakeHook(snowflake_conn_id="mock_conn_id")
         provider = SnowflakeRestTokenProvider(hook)
@@ -157,7 +157,7 @@ class TestSnowflakeRestTokenProvider:
         assert decoded["exp"] > now.timestamp()
 
     @mock.patch.object(SnowflakeHook, "_get_conn_params", autospec=True)
-    def test_get_token_key_pair_raises_without_private_key(self, mock_conn_params):
+    def test_get_token_key_pair_raises_without_private_key(self, mock_conn_params) -> None:
         mock_conn_params.return_value = CONN_PARAMS_KEYPAIR
         hook = SnowflakeHook(snowflake_conn_id="mock_conn_id")
         provider = SnowflakeRestTokenProvider(hook, private_key_loader=lambda: None)
@@ -166,7 +166,7 @@ class TestSnowflakeRestTokenProvider:
             provider.get_token()
 
     @mock.patch.object(SnowflakeHook, "_get_conn_params", autospec=True)
-    def test_get_token_workload_identity_with_private_key_uses_key_pair(self, mock_conn_params):
+    def test_get_token_workload_identity_with_private_key_uses_key_pair(self, mock_conn_params) -> None:
         mock_conn_params.return_value = {
             **CONN_PARAMS_KEYPAIR,
             "authenticator": "workload_identity",
@@ -180,7 +180,7 @@ class TestSnowflakeRestTokenProvider:
 
     @mock.patch.object(SnowflakeHook, "_get_conn_params", autospec=True)
     @mock.patch(FETCH_TOKEN.format("gcp"), autospec=True)
-    def test_private_key_absence_cached_across_wif_refresh(self, fetch, conn_params, time_machine):
+    def test_private_key_absence_cached_across_wif_refresh(self, fetch, conn_params, time_machine) -> None:
         time_machine.move_to("2024-01-01T00:00:00Z", tick=False)
         conn_params.return_value = CONN_PARAMS_WIF
         fetch.return_value = _make_jwt(exp=int(time.time()) + 3600)
@@ -194,7 +194,7 @@ class TestSnowflakeRestTokenProvider:
         assert fetch.call_count == 2
 
     @mock.patch.object(SnowflakeHook, "_get_conn_params", autospec=True)
-    def test_private_key_loader_retries_after_error(self, conn_params):
+    def test_private_key_loader_retries_after_error(self, conn_params) -> None:
         conn_params.return_value = {**CONN_PARAMS_WIF, "workload_identity_provider": "OIDC", "token": "token"}
         loader = mock.Mock(spec=SnowflakeHook().get_private_key, side_effect=[OSError("unavailable"), None])
         provider = SnowflakeRestTokenProvider(SnowflakeHook(), private_key_loader=loader)
@@ -205,7 +205,7 @@ class TestSnowflakeRestTokenProvider:
 
     @pytest.mark.parametrize("provider_name", ["GCP", "AZURE", "AWS", "gcp"])
     @mock.patch.object(SnowflakeHook, "_get_conn_params", autospec=True)
-    def test_get_token_workload_identity(self, mock_conn_params, provider_name):
+    def test_get_token_workload_identity(self, mock_conn_params, provider_name) -> None:
         credential = _make_jwt(exp=int(time.time()) + 3600)
         mock_conn_params.return_value = {
             **CONN_PARAMS_WIF,
@@ -226,7 +226,7 @@ class TestSnowflakeRestTokenProvider:
     @pytest.mark.parametrize("authenticator", [None, "", "snowflake", "externalbrowser"])
     @mock.patch(FETCH_TOKEN.format("gcp"), autospec=True)
     @mock.patch.object(SnowflakeHook, "_get_conn_params", autospec=True)
-    def test_provider_extra_does_not_enable_wif(self, conn_params, fetch, authenticator):
+    def test_provider_extra_does_not_enable_wif(self, conn_params, fetch, authenticator) -> None:
         conn_params.return_value = {**CONN_PARAMS_WIF, "authenticator": authenticator}
         provider = SnowflakeRestTokenProvider(SnowflakeHook(), private_key_loader=lambda: None)
         with pytest.raises(
@@ -237,7 +237,7 @@ class TestSnowflakeRestTokenProvider:
         fetch.assert_not_called()
 
     @mock.patch(FETCH_TOKEN.format("gcp"), autospec=True, return_value="gcp-id-token")
-    def test_get_token_workload_identity_from_uppercase_hook_argument(self, fetch):
+    def test_get_token_workload_identity_from_uppercase_hook_argument(self, fetch) -> None:
         conn = Connection(
             conn_id="test_conn",
             conn_type="snowflake",
@@ -253,7 +253,7 @@ class TestSnowflakeRestTokenProvider:
         )
 
     @mock.patch.object(SnowflakeHook, "_get_conn_params", autospec=True)
-    def test_get_token_workload_identity_oidc_token(self, mock_conn_params):
+    def test_get_token_workload_identity_oidc_token(self, mock_conn_params) -> None:
         mock_conn_params.return_value = {
             **CONN_PARAMS_WIF,
             "workload_identity_provider": "OIDC",
@@ -281,7 +281,7 @@ class TestSnowflakeRestTokenProvider:
         assert provider.get_token().token == "WIF.OIDC.file-id-token"
 
     @mock.patch.object(SnowflakeHook, "_get_conn_params", autospec=True)
-    def test_get_token_workload_identity_oidc_without_token_raises(self, mock_conn_params):
+    def test_get_token_workload_identity_oidc_without_token_raises(self, mock_conn_params) -> None:
         mock_conn_params.return_value = {**CONN_PARAMS_WIF, "workload_identity_provider": "OIDC"}
         hook = SnowflakeHook(snowflake_conn_id="mock_conn_id")
         provider = SnowflakeRestTokenProvider(hook, private_key_loader=lambda: None)
@@ -290,7 +290,7 @@ class TestSnowflakeRestTokenProvider:
             provider.get_token()
 
     @mock.patch.object(SnowflakeHook, "_get_conn_params", autospec=True)
-    def test_get_token_workload_identity_unknown_provider_raises(self, mock_conn_params):
+    def test_get_token_workload_identity_unknown_provider_raises(self, mock_conn_params) -> None:
         mock_conn_params.return_value = {**CONN_PARAMS_WIF, "workload_identity_provider": "nope"}
         hook = SnowflakeHook(snowflake_conn_id="mock_conn_id")
         provider = SnowflakeRestTokenProvider(hook, private_key_loader=lambda: None)
@@ -299,7 +299,7 @@ class TestSnowflakeRestTokenProvider:
             provider.get_token()
 
     @mock.patch.object(SnowflakeHook, "_get_conn_params", autospec=True)
-    def test_get_token_workload_identity_is_cached_until_expiry(self, mock_conn_params):
+    def test_get_token_workload_identity_is_cached_until_expiry(self, mock_conn_params) -> None:
         mock_conn_params.return_value = CONN_PARAMS_WIF
         hook = SnowflakeHook(snowflake_conn_id="mock_conn_id")
         provider = SnowflakeRestTokenProvider(hook, private_key_loader=lambda: None)
@@ -335,7 +335,7 @@ class TestSnowflakeRestTokenProvider:
         assert fetch.call_count == 2
 
     @mock.patch.object(SnowflakeHook, "_get_conn_params", autospec=True)
-    def test_get_token_workload_identity_credential_is_not_a_jwt(self, mock_conn_params):
+    def test_get_token_workload_identity_credential_is_not_a_jwt(self, mock_conn_params) -> None:
         mock_conn_params.return_value = CONN_PARAMS_WIF
         hook = SnowflakeHook(snowflake_conn_id="mock_conn_id")
         provider = SnowflakeRestTokenProvider(hook, private_key_loader=lambda: None)
@@ -344,7 +344,7 @@ class TestSnowflakeRestTokenProvider:
             assert provider.get_token().token == "WIF.GCP.opaque-access-token"
 
     @mock.patch.object(SnowflakeHook, "_get_conn_params", autospec=True)
-    def test_get_token_without_any_credential_raises(self, mock_conn_params):
+    def test_get_token_without_any_credential_raises(self, mock_conn_params) -> None:
         mock_conn_params.return_value = CONN_PARAMS_KEYPAIR
         hook = SnowflakeHook(snowflake_conn_id="mock_conn_id")
         provider = SnowflakeRestTokenProvider(hook, private_key_loader=lambda: None)
@@ -354,7 +354,7 @@ class TestSnowflakeRestTokenProvider:
 
     @mock.patch(f"{MODULE_PATH}.JWTGenerator", autospec=True)
     @mock.patch.object(SnowflakeHook, "_get_conn_params", autospec=True)
-    def test_get_token_key_pair_raises_without_user(self, mock_conn_params, mock_jwt_generator):
+    def test_get_token_key_pair_raises_without_user(self, mock_conn_params, mock_jwt_generator) -> None:
         mock_conn_params.return_value = {"account": "airflow", "authenticator": "snowflake"}
         hook = SnowflakeHook(snowflake_conn_id="mock_conn_id")
         provider = SnowflakeRestTokenProvider(hook, private_key_loader=lambda: mock.sentinel.key)
@@ -378,7 +378,7 @@ class TestSnowflakeRestTokenProvider:
 
     @mock.patch(f"{MODULE_PATH}.JWTGenerator", autospec=True)
     @mock.patch.object(SnowflakeHook, "_get_conn_params", autospec=True)
-    def test_get_token_key_pair_raises_without_account(self, mock_conn_params, mock_jwt_generator):
+    def test_get_token_key_pair_raises_without_account(self, mock_conn_params, mock_jwt_generator) -> None:
         mock_conn_params.return_value = {"authenticator": "snowflake", "user": "user"}
         hook = SnowflakeHook(snowflake_conn_id="mock_conn_id")
         provider = SnowflakeRestTokenProvider(hook, private_key_loader=lambda: mock.sentinel.key)
@@ -403,7 +403,7 @@ class TestSnowflakeRestTokenProvider:
         mock_jwt_generator.assert_not_called()
 
     @mock.patch.object(SnowflakeHook, "_get_conn_params", autospec=True)
-    def test_build_auth_headers_contains_only_auth_headers(self, mock_conn_params):
+    def test_build_auth_headers_contains_only_auth_headers(self, mock_conn_params) -> None:
         mock_conn_params.return_value = CONN_PARAMS_PAT
         hook = SnowflakeHook(snowflake_conn_id="mock_conn_id")
         provider = SnowflakeRestTokenProvider(hook)
@@ -436,7 +436,7 @@ class TestWifDestinations:
         ],
     )
     @pytest.mark.parametrize("cloud", ["AWS", "AZURE", "GCP", "OIDC"])
-    def test_rejects_before_fetch_or_file_read(self, host, cloud):
+    def test_rejects_before_fetch_or_file_read(self, host, cloud) -> None:
         hook = mock.create_autospec(SnowflakeHook, instance=True)
         hook._get_conn_params.return_value = {
             **CONN_PARAMS_WIF,
@@ -468,7 +468,7 @@ class TestWifDestinations:
         ],
     )
     @mock.patch(FETCH_TOKEN.format("gcp"), autospec=True, return_value="id-token")
-    def test_allowed_destinations(self, fetch, conn_config, monkeypatch):
+    def test_allowed_destinations(self, fetch, conn_config, monkeypatch) -> None:
         monkeypatch.setenv("SNOWFLAKE_WIF_ALLOWED_HOST_SUFFIXES", " private.example,other.example ")
         hook = mock.create_autospec(SnowflakeHook, instance=True)
         hook._get_conn_params.return_value = {**CONN_PARAMS_WIF, **conn_config}
@@ -476,7 +476,7 @@ class TestWifDestinations:
         assert provider.get_token().token == "WIF.GCP.id-token"
 
     @mock.patch(FETCH_TOKEN.format("gcp"), autospec=True)
-    def test_validates_cached_token_destination(self, fetch, monkeypatch):
+    def test_validates_cached_token_destination(self, fetch, monkeypatch) -> None:
         monkeypatch.setenv("SNOWFLAKE_WIF_ALLOWED_HOST_SUFFIXES", "private.example")
         fetch.return_value = _make_jwt(exp=int(time.time()) + 3600)
         hook = mock.create_autospec(SnowflakeHook, instance=True)
@@ -488,7 +488,7 @@ class TestWifDestinations:
             provider.get_token()
         fetch.assert_called_once()
 
-    def test_connection_cannot_extend_allowlist(self, monkeypatch):
+    def test_connection_cannot_extend_allowlist(self, monkeypatch) -> None:
         monkeypatch.delenv("SNOWFLAKE_WIF_ALLOWED_HOST_SUFFIXES", raising=False)
         hook = mock.create_autospec(SnowflakeHook, instance=True)
         hook._get_conn_params.return_value = {
@@ -563,7 +563,7 @@ class TestFetchIdentityTokens:
 
     @mock.patch("botocore.utils.InstanceMetadataRegionFetcher", autospec=True)
     @mock.patch("boto3.Session", autospec=True)
-    def test_aws_missing_region_raises(self, session, metadata, monkeypatch):
+    def test_aws_missing_region_raises(self, session, metadata, monkeypatch) -> None:
         monkeypatch.delenv("AWS_REGION", raising=False)
         monkeypatch.delenv("AWS_DEFAULT_REGION", raising=False)
         metadata.return_value.retrieve_region.return_value = None
@@ -572,7 +572,7 @@ class TestFetchIdentityTokens:
         session.assert_not_called()
 
     @mock.patch("boto3.Session", autospec=True)
-    def test_aws_old_boto3_raises(self, session, monkeypatch):
+    def test_aws_old_boto3_raises(self, session, monkeypatch) -> None:
         monkeypatch.setenv("AWS_REGION", "eu-west-1")
         session.return_value.client.return_value = mock.Mock(spec=[])
         with pytest.raises(AirflowOptionalProviderFeatureException, match="sts:GetWebIdentityToken"):
@@ -593,7 +593,7 @@ class TestFetchIdentityTokens:
             ),
         ],
     )
-    def test_missing_cloud_library_raises(self, fetch, module, installation):
+    def test_missing_cloud_library_raises(self, fetch, module, installation) -> None:
         with mock.patch.dict(sys.modules, {module: None}):
             with pytest.raises(AirflowOptionalProviderFeatureException) as exc:
                 fetch()
@@ -657,39 +657,39 @@ class TestFetchIdentityTokens:
 
 
 class TestSnowflakeRestTokenRepr:
-    def test_repr_does_not_leak_the_token(self):
+    def test_repr_does_not_leak_the_token(self) -> None:
         """The default dataclass repr would print the bearer token; that must not happen, since
         this repr can land in a log line, a traceback with locals, or a debugger."""
         assert "secret" not in repr(SnowflakeRestToken(token="secret", token_type="OAUTH"))
 
 
 class TestGetCortexBaseUrl:
-    def test_prefers_host_extra(self):
+    def test_prefers_host_extra(self) -> None:
         assert (
             get_cortex_base_url({"host": "custom.example.com", "account": "airflow"})
             == "https://custom.example.com"
         )
 
-    def test_falls_back_to_account(self):
+    def test_falls_back_to_account(self) -> None:
         assert get_cortex_base_url({"account": "airflow"}) == "https://airflow.snowflakecomputing.com"
 
-    def test_rejects_account_outside_charset(self):
+    def test_rejects_account_outside_charset(self) -> None:
         with pytest.raises(ValueError, match="Invalid Snowflake account"):
             get_cortex_base_url({"account": "acct.example.com/x"})
 
-    def test_appends_region_when_set(self):
+    def test_appends_region_when_set(self) -> None:
         assert (
             get_cortex_base_url({"account": "xy12345", "region": "us-east-2.aws"})
             == "https://xy12345.us-east-2.aws.snowflakecomputing.com"
         )
 
-    def test_ignores_empty_region(self):
+    def test_ignores_empty_region(self) -> None:
         assert (
             get_cortex_base_url({"account": "airflow", "region": ""})
             == "https://airflow.snowflakecomputing.com"
         )
 
-    def test_host_wins_over_region(self):
+    def test_host_wins_over_region(self) -> None:
         assert (
             get_cortex_base_url(
                 {"host": "custom.example.com", "account": "xy12345", "region": "us-east-2.aws"}
@@ -697,6 +697,6 @@ class TestGetCortexBaseUrl:
             == "https://custom.example.com"
         )
 
-    def test_rejects_region_outside_charset(self):
+    def test_rejects_region_outside_charset(self) -> None:
         with pytest.raises(ValueError, match="Invalid Snowflake region"):
             get_cortex_base_url({"account": "xy12345", "region": "us-east-2/x"})

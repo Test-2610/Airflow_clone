@@ -96,7 +96,7 @@ def _reset_fake():
     FakeRemoteLogIO.last_called = False
 
 
-def test_provider_dispatch_resolves_by_scheme():
+def test_provider_dispatch_resolves_by_scheme() -> None:
     info = _info(scheme="fake")
     handler = _build_remote_task_log_from_provider(
         remote_base_log_folder="fake://bucket/path",
@@ -107,7 +107,7 @@ def test_provider_dispatch_resolves_by_scheme():
     assert FakeRemoteLogIO.last_called is True
 
 
-def test_provider_dispatch_returns_none_when_scheme_unknown():
+def test_provider_dispatch_returns_none_when_scheme_unknown() -> None:
     handler = _build_remote_task_log_from_provider(
         remote_base_log_folder="unknown://x",
         providers_manager=FakeProvidersManager(),
@@ -116,7 +116,7 @@ def test_provider_dispatch_returns_none_when_scheme_unknown():
     assert handler is None
 
 
-def test_provider_dispatch_returns_none_when_remote_base_unset():
+def test_provider_dispatch_returns_none_when_remote_base_unset() -> None:
     handler = _build_remote_task_log_from_provider(
         remote_base_log_folder=None,
         providers_manager=ExplodingProvidersManager(),
@@ -125,7 +125,7 @@ def test_provider_dispatch_returns_none_when_remote_base_unset():
     assert handler is None
 
 
-def test_provider_dispatch_returns_none_when_no_scheme_in_url():
+def test_provider_dispatch_returns_none_when_no_scheme_in_url() -> None:
     handler = _build_remote_task_log_from_provider(
         remote_base_log_folder="/local/path/no/scheme",
         providers_manager=ExplodingProvidersManager(),
@@ -134,7 +134,7 @@ def test_provider_dispatch_returns_none_when_no_scheme_in_url():
     assert handler is None
 
 
-def test_provider_dispatch_skips_handler_without_factory():
+def test_provider_dispatch_skips_handler_without_factory() -> None:
     info = _info(classpath="fakeremotelogionofactory")
     handler = _build_remote_task_log_from_provider(
         remote_base_log_folder="fake://b",
@@ -199,7 +199,7 @@ def test_resolve_user_defined_module_wins():
     assert conn_id == "user_conn"
 
 
-def test_resolve_falls_through_to_provider_dispatch():
+def test_resolve_falls_through_to_provider_dispatch() -> None:
     """Default logging_class_path → user_defined is False → provider dispatch runs."""
     info = _info(scheme="fake")
     handler, conn_id = resolve_remote_task_log(

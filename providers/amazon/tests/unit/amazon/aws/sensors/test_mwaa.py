@@ -63,7 +63,7 @@ def mock_invoke_rest_api():
 
 
 class TestMwaaDagRunSuccessSensor:
-    def test_init_success(self):
+    def test_init_success(self) -> None:
         sensor = MwaaDagRunSensor(**SENSOR_DAG_RUN_KWARGS, **SENSOR_STATE_KWARGS)
         assert sensor.external_env_name == SENSOR_DAG_RUN_KWARGS["external_env_name"]
         assert sensor.external_dag_id == SENSOR_DAG_RUN_KWARGS["external_dag_id"]
@@ -78,7 +78,7 @@ class TestMwaaDagRunSuccessSensor:
         assert sensor.success_states == {DagRunState.SUCCESS.value}
         assert sensor.failure_states == {DagRunState.FAILED.value}
 
-    def test_init_failure(self):
+    def test_init_failure(self) -> None:
         with pytest.raises(ValueError, match=r".*success_states.*failure_states.*"):
             MwaaDagRunSensor(
                 **SENSOR_DAG_RUN_KWARGS,
@@ -87,33 +87,33 @@ class TestMwaaDagRunSuccessSensor:
             )
 
     @pytest.mark.parametrize("state", SENSOR_STATE_KWARGS["success_states"])
-    def test_poke_completed(self, mock_invoke_rest_api, state):
+    def test_poke_completed(self, mock_invoke_rest_api, state) -> None:
         mock_invoke_rest_api.return_value = {"RestApiResponse": {"state": state}}
         assert MwaaDagRunSensor(**SENSOR_DAG_RUN_KWARGS, **SENSOR_STATE_KWARGS).poke({})
 
     @pytest.mark.parametrize("state", ["e", "f"])
-    def test_poke_not_completed(self, mock_invoke_rest_api, state):
+    def test_poke_not_completed(self, mock_invoke_rest_api, state) -> None:
         mock_invoke_rest_api.return_value = {"RestApiResponse": {"state": state}}
         assert not MwaaDagRunSensor(**SENSOR_DAG_RUN_KWARGS, **SENSOR_STATE_KWARGS).poke({})
 
     @pytest.mark.parametrize("state", SENSOR_STATE_KWARGS["failure_states"])
-    def test_poke_terminated(self, mock_invoke_rest_api, state):
+    def test_poke_terminated(self, mock_invoke_rest_api, state) -> None:
         mock_invoke_rest_api.return_value = {"RestApiResponse": {"state": state}}
         with pytest.raises(AirflowException, match=f".*{state}.*"):
             MwaaDagRunSensor(**SENSOR_DAG_RUN_KWARGS, **SENSOR_STATE_KWARGS).poke({})
 
-    def test_execute_complete_error(self):
+    def test_execute_complete_error(self) -> None:
         sensor = MwaaDagRunSensor(**SENSOR_DAG_RUN_KWARGS, **SENSOR_STATE_KWARGS)
         error_event = {"status": "error", "message": "Dag run failed", "dag_run_id": "test_run"}
         with pytest.raises(AirflowException, match="Error in MWAA Dag run"):
             sensor.execute_complete({}, error_event)
 
-    def test_execute_complete_success(self):
+    def test_execute_complete_success(self) -> None:
         sensor = MwaaDagRunSensor(**SENSOR_DAG_RUN_KWARGS, **SENSOR_STATE_KWARGS)
         success_event = {"status": "success", "dag_run_id": "test_run"}
         sensor.execute_complete({}, success_event)  # should not raise
 
-    def test_deferred_trigger_receives_hook_configuration(self):
+    def test_deferred_trigger_receives_hook_configuration(self) -> None:
         sensor = MwaaDagRunSensor(
             **{**SENSOR_DAG_RUN_KWARGS, "deferrable": True},
             **SENSOR_STATE_KWARGS,
@@ -141,7 +141,7 @@ class TestMwaaDagRunSuccessSensor:
 
 
 class TestMwaaTaskSuccessSensor:
-    def test_init_success(self):
+    def test_init_success(self) -> None:
         sensor = MwaaTaskSensor(**SENSOR_TASK_KWARGS, **SENSOR_STATE_KWARGS)
         assert sensor.external_env_name == SENSOR_TASK_KWARGS["external_env_name"]
         assert sensor.external_dag_id == SENSOR_TASK_KWARGS["external_dag_id"]
@@ -157,40 +157,40 @@ class TestMwaaTaskSuccessSensor:
         assert sensor.success_states == {TaskInstanceState.SUCCESS.value}
         assert sensor.failure_states == {TaskInstanceState.FAILED.value}
 
-    def test_init_failure(self):
+    def test_init_failure(self) -> None:
         with pytest.raises(ValueError, match=r".*success_states.*failure_states.*"):
             MwaaTaskSensor(
                 **SENSOR_TASK_KWARGS, success_states={"state1", "state2"}, failure_states={"state2", "state3"}
             )
 
     @pytest.mark.parametrize("state", SENSOR_STATE_KWARGS["success_states"])
-    def test_poke_completed(self, mock_invoke_rest_api, state):
+    def test_poke_completed(self, mock_invoke_rest_api, state) -> None:
         mock_invoke_rest_api.return_value = {"RestApiResponse": {"state": state}}
         assert MwaaTaskSensor(**SENSOR_TASK_KWARGS, **SENSOR_STATE_KWARGS).poke({})
 
     @pytest.mark.parametrize("state", ["e", "f"])
-    def test_poke_not_completed(self, mock_invoke_rest_api, state):
+    def test_poke_not_completed(self, mock_invoke_rest_api, state) -> None:
         mock_invoke_rest_api.return_value = {"RestApiResponse": {"state": state}}
         assert not MwaaTaskSensor(**SENSOR_TASK_KWARGS, **SENSOR_STATE_KWARGS).poke({})
 
     @pytest.mark.parametrize("state", SENSOR_STATE_KWARGS["failure_states"])
-    def test_poke_terminated(self, mock_invoke_rest_api, state):
+    def test_poke_terminated(self, mock_invoke_rest_api, state) -> None:
         mock_invoke_rest_api.return_value = {"RestApiResponse": {"state": state}}
         with pytest.raises(AirflowException, match=f".*{state}.*"):
             MwaaTaskSensor(**SENSOR_TASK_KWARGS, **SENSOR_STATE_KWARGS).poke({})
 
-    def test_execute_complete_error(self):
+    def test_execute_complete_error(self) -> None:
         sensor = MwaaTaskSensor(**SENSOR_TASK_KWARGS, **SENSOR_STATE_KWARGS)
         error_event = {"status": "error", "message": "Task failed", "task_id": "test_task"}
         with pytest.raises(AirflowException, match="Error in MWAA task"):
             sensor.execute_complete({}, error_event)
 
-    def test_execute_complete_success(self):
+    def test_execute_complete_success(self) -> None:
         sensor = MwaaTaskSensor(**SENSOR_TASK_KWARGS, **SENSOR_STATE_KWARGS)
         success_event = {"status": "success", "task_id": "test_task"}
         sensor.execute_complete({}, success_event)  # should not raise
 
-    def test_deferred_trigger_receives_hook_configuration(self):
+    def test_deferred_trigger_receives_hook_configuration(self) -> None:
         sensor = MwaaTaskSensor(
             **SENSOR_TASK_KWARGS,
             **SENSOR_STATE_KWARGS,

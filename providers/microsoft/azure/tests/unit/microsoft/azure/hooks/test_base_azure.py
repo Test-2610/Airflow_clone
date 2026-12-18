@@ -42,7 +42,7 @@ class TestBaseAzureHook:
         indirect=True,
     )
     @patch(f"{MODULE}.get_client_from_auth_file")
-    def test_get_conn_with_key_path(self, mock_get_client_from_auth_file, mocked_connection):
+    def test_get_conn_with_key_path(self, mock_get_client_from_auth_file, mocked_connection) -> None:
         mock_get_client_from_auth_file.return_value = "foo-bar"
         mock_sdk_client = Mock()
 
@@ -59,7 +59,7 @@ class TestBaseAzureHook:
         indirect=True,
     )
     @patch(f"{MODULE}.get_client_from_json_dict")
-    def test_get_conn_with_key_json(self, mock_get_client_from_json_dict, mocked_connection):
+    def test_get_conn_with_key_json(self, mock_get_client_from_json_dict, mocked_connection) -> None:
         mock_sdk_client = Mock()
         mock_get_client_from_json_dict.return_value = "foo-bar"
         auth_sdk_client = AzureBaseHook(mock_sdk_client).get_conn()
@@ -82,7 +82,7 @@ class TestBaseAzureHook:
         ],
         indirect=True,
     )
-    def test_get_conn_with_credentials(self, mock_spc, mocked_connection):
+    def test_get_conn_with_credentials(self, mock_spc, mocked_connection) -> None:
         mock_sdk_client = Mock(return_value="spam-egg")
         mock_spc.return_value = "foo-bar"
         auth_sdk_client = AzureBaseHook(mock_sdk_client).get_conn()
@@ -149,7 +149,7 @@ class TestBaseAzureHook:
         ],
         indirect=True,
     )
-    def test_get_credential_with_client_secret(self, mock_spc, mocked_connection):
+    def test_get_credential_with_client_secret(self, mock_spc, mocked_connection) -> None:
         mock_spc.return_value = "foo-bar"
         cred = AzureBaseHook().get_credential()
 
@@ -172,7 +172,7 @@ class TestBaseAzureHook:
         ],
         indirect=True,
     )
-    def test_get_credential_with_azure_default_credential(self, mock_spc, mocked_connection):
+    def test_get_credential_with_azure_default_credential(self, mock_spc, mocked_connection) -> None:
         mock_spc.return_value = "foo-bar"
         cred = AzureBaseHook().get_credential()
 
@@ -216,7 +216,7 @@ class TestBaseAzureHook:
         ],
         indirect=True,
     )
-    def test_get_token_with_azure_default_credential(self, mock_spc, mocked_connection):
+    def test_get_token_with_azure_default_credential(self, mock_spc, mocked_connection) -> None:
         mock_spc.return_value.get_token.return_value = "new-token"
         scope = "custom_scope"
         token = AzureBaseHook().get_token(scope)

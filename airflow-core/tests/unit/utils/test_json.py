@@ -56,14 +56,14 @@ class U:
 
 
 class TestXComEncoder:
-    def test_encode_raises(self):
+    def test_encode_raises(self) -> None:
         with pytest.raises(TypeError, match="^.*is not JSON serializable$"):
             json.dumps(
                 Exception,
                 cls=utils_json.XComEncoder,
             )
 
-    def test_encode_xcom_asset(self):
+    def test_encode_xcom_asset(self) -> None:
         asset = Asset(uri="mytest://asset", name="mytest")
         s = json.dumps(asset, cls=utils_json.XComEncoder)
         obj = json.loads(s, cls=utils_json.XComDecoder)
@@ -84,19 +84,19 @@ class TestXComEncoder:
             ({"d1": {"d2": {"d3": Z(1)}}},),
         ],
     )
-    def test_encode_xcom_with_nested_dict(self, data):
+    def test_encode_xcom_with_nested_dict(self, data) -> None:
         i = json.dumps(data, cls=utils_json.XComEncoder)
         e = json.loads(i, cls=utils_json.XComDecoder)
         assert data == e
 
-    def test_orm_deserialize(self):
+    def test_orm_deserialize(self) -> None:
         x = 14
         u = U(x=x)
         s = json.dumps(u, cls=utils_json.XComEncoder)
         o = json.loads(s, cls=utils_json.XComDecoder, object_hook=utils_json.XComDecoder.orm_object_hook)
         assert o == f"{U.__module__}.{U.__qualname__}@version={U.__version__}(x={x})"
 
-    def test_collections(self):
+    def test_collections(self) -> None:
         i = [1, 2]
         e = json.loads(json.dumps(i, cls=utils_json.XComEncoder), cls=utils_json.XComDecoder)
         assert i == e

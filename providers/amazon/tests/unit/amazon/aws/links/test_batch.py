@@ -36,7 +36,7 @@ pytestmark = pytest.mark.db_test
 class TestBatchJobDefinitionLink(BaseAwsLinksTestCase):
     link_class = BatchJobDefinitionLink
 
-    def test_extra_link(self, mock_supervisor_comms):
+    def test_extra_link(self, mock_supervisor_comms) -> None:
         if AIRFLOW_V_3_0_PLUS and mock_supervisor_comms:
             mock_supervisor_comms.send.return_value = XComResult(
                 key=self.link_class.key,
@@ -60,7 +60,7 @@ class TestBatchJobDefinitionLink(BaseAwsLinksTestCase):
 class TestBatchJobDetailsLink(BaseAwsLinksTestCase):
     link_class = BatchJobDetailsLink
 
-    def test_extra_link(self, mock_supervisor_comms):
+    def test_extra_link(self, mock_supervisor_comms) -> None:
         if AIRFLOW_V_3_0_PLUS and mock_supervisor_comms:
             mock_supervisor_comms.send.return_value = XComResult(
                 key=self.link_class.key,
@@ -82,7 +82,7 @@ class TestBatchJobDetailsLink(BaseAwsLinksTestCase):
 class TestBatchJobQueueLink(BaseAwsLinksTestCase):
     link_class = BatchJobQueueLink
 
-    def test_extra_link(self, mock_supervisor_comms):
+    def test_extra_link(self, mock_supervisor_comms) -> None:
         if AIRFLOW_V_3_0_PLUS and mock_supervisor_comms:
             mock_supervisor_comms.send.return_value = XComResult(
                 key=self.link_class.key,

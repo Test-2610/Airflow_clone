@@ -340,7 +340,7 @@ def _module_for_prefix(prefix: str) -> str:
 
 
 class TestConnectionTypeExternalServices:
-    def test_every_connection_type_declares_external_services(self):
+    def test_every_connection_type_declares_external_services(self) -> None:
         for conn in get_provider_info()["connection-types"]:
             assert conn.get("external-services"), (
                 f"connection-type {conn['connection-type']!r} has no external-services"
@@ -348,7 +348,7 @@ class TestConnectionTypeExternalServices:
 
 
 class TestModelProviderSuggestions:
-    def test_every_suggestion_is_a_declared_external_service(self):
+    def test_every_suggestion_is_a_declared_external_service(self) -> None:
         """The form must not suggest a vendor the docs and registry don't list for this connection."""
         pydanticai = _find_pydanticai_connection_type()
         suggestions = pydanticai["conn-fields"]["model_provider"]["schema"]["examples"]
@@ -360,7 +360,7 @@ class TestModelProviderSuggestions:
 
 
 class TestPydanticAIExternalServicesDrift:
-    def test_every_installed_vendor_is_declared(self):
+    def test_every_installed_vendor_is_declared(self) -> None:
         """
         The direction that holds on every supported pydantic-ai: a vendor the installed release
         can reach must be declared, or the page silently under-advertises what the provider does.
@@ -369,7 +369,7 @@ class TestPydanticAIExternalServicesDrift:
         assert not missing, f"pydantic-ai vendors not declared in provider.yaml: {sorted(missing)}"
 
     @requires_all_declared_vendors
-    def test_no_declared_vendor_is_absent_upstream(self):
+    def test_no_declared_vendor_is_absent_upstream(self) -> None:
         """
         The opposite direction, gated on ``ALL_DECLARED_VENDORS_AVAILABLE_FROM``: once every
         declared vendor exists upstream, one that pydantic-ai does not have is either a typo or a
@@ -378,18 +378,18 @@ class TestPydanticAIExternalServicesDrift:
         extra = set(_find_pydanticai_external_services()) - _find_derived_vendor_labels()
         assert not extra, f"provider.yaml declares vendors pydantic-ai doesn't have: {sorted(extra)}"
 
-    def test_every_installed_module_has_a_label(self):
+    def test_every_installed_module_has_a_label(self) -> None:
         """As `test_every_installed_vendor_is_declared`, for `LABELS` rather than `provider.yaml`."""
         unlabelled = _find_reachable_provider_modules() - set(LABELS)
         assert not unlabelled, f"no label for pydantic-ai module(s): {sorted(unlabelled)}"
 
     @requires_all_declared_vendors
-    def test_no_label_is_stale(self):
+    def test_no_label_is_stale(self) -> None:
         """As `test_no_declared_vendor_is_absent_upstream`, for `LABELS`."""
         stale = set(LABELS) - _find_reachable_provider_modules()
         assert not stale, f"label(s) for module(s) pydantic-ai no longer has: {sorted(stale)}"
 
-    def test_deprecated_upstream_modules_stay_deprecated(self):
+    def test_deprecated_upstream_modules_stay_deprecated(self) -> None:
         """
         Guard the other direction, for every member of ``DEPRECATED_UPSTREAM_MODULES`` (not just
         ``github`` -- this set is the one escape hatch in this file that isn't validated against
@@ -417,7 +417,7 @@ class TestPydanticAIExternalServicesDrift:
             )
 
     @requires_openai_codex_module
-    def test_hook_incompatible_auth_modules_stay_incompatible(self):
+    def test_hook_incompatible_auth_modules_stay_incompatible(self) -> None:
         """
         Guard the other direction, for every member of ``HOOK_INCOMPATIBLE_AUTH_MODULES``: if
         pydantic-ai gives one of these providers an ``api_key`` constructor path (the credential
@@ -438,7 +438,7 @@ class TestPydanticAIExternalServicesDrift:
                     f"should be re-added to LABELS and provider.yaml"
                 )
 
-    def test_known_model_name_prefixes_are_all_labelled(self):
+    def test_known_model_name_prefixes_are_all_labelled(self) -> None:
         labelled = set(LABELS)
         for name in known_model_names():
             if ":" not in name:
@@ -447,7 +447,7 @@ class TestPydanticAIExternalServicesDrift:
             module = _module_for_prefix(prefix)
             assert module in labelled, f"model prefix {prefix!r} (from {name!r}) has no label"
 
-    def test_gateway_note_vendors_match_known_model_names(self):
+    def test_gateway_note_vendors_match_known_model_names(self) -> None:
         """
         Guard `supported_services.rst`'s Notes sentence naming which vendors
         ``gateway/<vendor>:<model>`` currently routes to. If pydantic-ai's gateway adds or drops
@@ -467,7 +467,7 @@ class TestPydanticAIExternalServicesDrift:
             f"supported_services.rst and GATEWAY_NOTE_VENDOR_LABELS to match"
         )
 
-    def test_gateway_note_sentence_names_the_expected_vendors(self):
+    def test_gateway_note_sentence_names_the_expected_vendors(self) -> None:
         """
         Guard the prose itself, in both directions: every vendor in
         ``GATEWAY_NOTE_VENDOR_LABELS`` must be named in `supported_services.rst`'s gateway Notes
@@ -517,7 +517,7 @@ TOOLSET_TABLE_ENTRIES: dict[str, tuple[str, str]] = {
 
 
 class TestToolsetExternalServices:
-    def test_every_toolset_module_has_a_table_entry(self):
+    def test_every_toolset_module_has_a_table_entry(self) -> None:
         """
         `TOOLSET_TABLE_ENTRIES` is test data, not runtime behaviour (see `LABELS` above): every
         module in `provider.yaml`'s `toolsets[].python-modules` must have an entry here, or the
@@ -531,7 +531,7 @@ class TestToolsetExternalServices:
                 f"to TOOLSET_TABLE_ENTRIES."
             )
 
-    def test_no_table_entry_is_stale(self):
+    def test_no_table_entry_is_stale(self) -> None:
         """The opposite direction: catches a removed toolset module whose row nobody deleted."""
         toolset_block = _extract_toolset_block()
         basenames = {module.rsplit(".", 1)[-1] for module in toolset_block["python-modules"]}
@@ -540,7 +540,7 @@ class TestToolsetExternalServices:
             f"TOOLSET_TABLE_ENTRIES has entry(ies) for removed toolset module(s): {sorted(stale)}"
         )
 
-    def test_toolset_table_entries_match_supported_services_rst(self):
+    def test_toolset_table_entries_match_supported_services_rst(self) -> None:
         """
         Guard `supported_services.rst`'s hand-written Toolsets table against drifting from
         `TOOLSET_TABLE_ENTRIES`, in both directions: every entry's `:doc:` target must open a
@@ -560,7 +560,7 @@ class TestToolsetExternalServices:
             f"expected {sorted(expected_targets)}"
         )
 
-    def test_toolset_table_entry_targets_exist(self):
+    def test_toolset_table_entry_targets_exist(self) -> None:
         for basename, (_, doc_target) in TOOLSET_TABLE_ENTRIES.items():
             target_path = PROVIDER_YAML_PATH.parent / "docs" / f"{doc_target}.rst"
             assert target_path.exists(), f"{doc_target}.rst (for module {basename!r}) does not exist"

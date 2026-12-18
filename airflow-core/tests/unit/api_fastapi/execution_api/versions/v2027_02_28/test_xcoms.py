@@ -52,7 +52,7 @@ class TestOmittedMapIndexVersioning:
         session.commit()
         return dag_run
 
-    def test_old_version_reads_minus_one(self, client):
+    def test_old_version_reads_minus_one(self, client) -> None:
         client.headers["Airflow-API-Version"] = "2026-10-30"
 
         response = client.get(f"/execution/xcoms/dag/runid/mapped/{XCOM_RETURN_KEY}")
@@ -60,7 +60,7 @@ class TestOmittedMapIndexVersioning:
         assert response.status_code == 404
         assert response.json()["detail"]["message"].startswith("XCom with key='return_value' map_index=-1")
 
-    def test_head_version_redirects_to_the_slice(self, client):
+    def test_head_version_redirects_to_the_slice(self, client) -> None:
         response = client.get(f"/execution/xcoms/dag/runid/mapped/{XCOM_RETURN_KEY}", follow_redirects=False)
 
         assert response.status_code == 307
@@ -126,7 +126,7 @@ class TestCallbackTokenTeamVersioning:
             pytest.param("global_dag", "delete", 403, id="global-delete"),
         ],
     )
-    def test_callback_xcom_access(self, client, version, dag_id, method, expected_status):
+    def test_callback_xcom_access(self, client, version, dag_id, method, expected_status) -> None:
         client.headers["Airflow-API-Version"] = version
         key = "new" if method == "post" else "k"
         kwargs = {"json": "w"} if method == "post" else {}
@@ -153,7 +153,7 @@ class TestRegionFilterParamsVersioning:
             ("2027-02-28", {"region_id", "region_index"}),
         ],
     )
-    def test_region_params_versioning(self, client, version, expected_params):
+    def test_region_params_versioning(self, client, version, expected_params) -> None:
         assert self._get_xcom_query_params(client, version) & {"region_id", "region_index"} == expected_params
 
     @pytest.mark.parametrize(

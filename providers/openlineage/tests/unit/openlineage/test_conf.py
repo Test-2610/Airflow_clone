@@ -94,29 +94,29 @@ _BOOL_PARAMS = (
         (False, False),
     ),
 )
-def test_is_true(var_string, expected):
+def test_is_true(var_string, expected) -> None:
     assert _is_true(var_string) is expected
 
 
 @env_vars({_VAR_CONFIG_PATH: "env_var_path"})
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_CONFIG_PATH): None})
-def test_config_path_legacy_env_var_is_used_when_no_conf_option_set():
+def test_config_path_legacy_env_var_is_used_when_no_conf_option_set() -> None:
     assert config_path() == "env_var_path"
 
 
 @env_vars({_VAR_CONFIG_PATH: "env_var_path"})
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_CONFIG_PATH): "config_path"})
-def test_config_path_conf_option_has_precedence_over_legacy_env_var():
+def test_config_path_conf_option_has_precedence_over_legacy_env_var() -> None:
     assert config_path() == "config_path"
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_CONFIG_PATH): ""})
-def test_config_path_empty_conf_option():
+def test_config_path_empty_conf_option() -> None:
     assert config_path() == ""
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_CONFIG_PATH): None})
-def test_config_path_do_not_fail_if_conf_option_missing():
+def test_config_path_do_not_fail_if_conf_option_missing() -> None:
     assert config_path() == ""
 
 
@@ -124,7 +124,7 @@ def test_config_path_do_not_fail_if_conf_option_missing():
     ("var_string", "expected"),
     _BOOL_PARAMS,
 )
-def test_disable_source_code(var_string, expected):
+def test_disable_source_code(var_string, expected) -> None:
     with conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_DISABLE_SOURCE_CODE): var_string}):
         result = is_source_enabled()
         assert result is not expected  # conf is disabled_... and func is enabled_... hence the `not` here
@@ -132,36 +132,36 @@ def test_disable_source_code(var_string, expected):
 
 @env_vars({_VAR_DISABLE_SOURCE_CODE: "true"})
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_DISABLE_SOURCE_CODE): None})
-def test_disable_source_code_legacy_env_var_is_used_when_no_conf_option_set():
+def test_disable_source_code_legacy_env_var_is_used_when_no_conf_option_set() -> None:
     assert is_source_enabled() is False
 
 
 @env_vars({_VAR_DISABLE_SOURCE_CODE: "false"})
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_DISABLE_SOURCE_CODE): "true"})
-def test_disable_source_code_conf_option_has_precedence_over_legacy_env_var():
+def test_disable_source_code_conf_option_has_precedence_over_legacy_env_var() -> None:
     assert is_source_enabled() is False
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_DISABLE_SOURCE_CODE): "asdadawlaksnd"})
-def test_disable_source_code_conf_option_not_working_for_random_string():
+def test_disable_source_code_conf_option_not_working_for_random_string() -> None:
     with pytest.raises(AirflowConfigException):
         is_source_enabled()
 
 
 @env_vars({_VAR_DISABLE_SOURCE_CODE: "asdadawlaksnd"})
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_DISABLE_SOURCE_CODE): None})
-def test_disable_source_code_legacy_env_var_not_working_for_random_string():
+def test_disable_source_code_legacy_env_var_not_working_for_random_string() -> None:
     assert is_source_enabled() is True
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_DISABLE_SOURCE_CODE): ""})
-def test_disable_source_code_empty_conf_option():
+def test_disable_source_code_empty_conf_option() -> None:
     with pytest.raises(AirflowConfigException):
         is_source_enabled()
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_DISABLE_SOURCE_CODE): None})
-def test_disable_source_code_do_not_fail_if_conf_option_missing():
+def test_disable_source_code_do_not_fail_if_conf_option_missing() -> None:
     assert is_source_enabled() is True
 
 
@@ -169,26 +169,26 @@ def test_disable_source_code_do_not_fail_if_conf_option_missing():
     ("var_string", "expected"),
     _BOOL_PARAMS,
 )
-def test_selective_enable(var_string, expected):
+def test_selective_enable(var_string, expected) -> None:
     with conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_SELECTIVE_ENABLE): var_string}):
         result = selective_enable()
         assert result is expected
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_SELECTIVE_ENABLE): "asdadawlaksnd"})
-def test_selective_enable_not_working_for_random_string():
+def test_selective_enable_not_working_for_random_string() -> None:
     with pytest.raises(AirflowConfigException):
         selective_enable()
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_SELECTIVE_ENABLE): ""})
-def test_selective_enable_empty_conf_option():
+def test_selective_enable_empty_conf_option() -> None:
     with pytest.raises(AirflowConfigException):
         selective_enable()
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_SELECTIVE_ENABLE): None})
-def test_selective_enable_do_not_fail_if_conf_option_missing():
+def test_selective_enable_do_not_fail_if_conf_option_missing() -> None:
     assert selective_enable() is False
 
 
@@ -205,7 +205,7 @@ def test_selective_enable_do_not_fail_if_conf_option_missing():
         ("path.to.Operator;path.to.second.Operator", {"path.to.Operator", "path.to.second.Operator"}),
     ),
 )
-def test_disabled_for_operators(var_string, expected):
+def test_disabled_for_operators(var_string, expected) -> None:
     with conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_DISABLED_FOR_OPERATORS): var_string}):
         result = disabled_operators()
         assert isinstance(result, set)
@@ -213,25 +213,25 @@ def test_disabled_for_operators(var_string, expected):
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_DISABLED_FOR_OPERATORS): ""})
-def test_disabled_for_operators_empty_conf_option():
+def test_disabled_for_operators_empty_conf_option() -> None:
     assert disabled_operators() == set()
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_DISABLED_FOR_OPERATORS): None})
-def test_disabled_for_operators_do_not_fail_if_conf_option_missing():
+def test_disabled_for_operators_do_not_fail_if_conf_option_missing() -> None:
     assert disabled_operators() == set()
 
 
 @env_vars({_VAR_EXTRACTORS: "path.Extractor"})
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_EXTRACTORS): None})
-def test_extractors_legacy_legacy_env_var_is_used_when_no_conf_option_set():
+def test_extractors_legacy_legacy_env_var_is_used_when_no_conf_option_set() -> None:
     assert os.getenv(_VAR_EXTRACTORS) == "path.Extractor"
     assert custom_extractors() == {"path.Extractor"}
 
 
 @env_vars({_VAR_EXTRACTORS: "env.Extractor"})
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_EXTRACTORS): "conf.Extractor"})
-def test_extractors_conf_option_has_precedence_over_legacy_env_var():
+def test_extractors_conf_option_has_precedence_over_legacy_env_var() -> None:
     assert os.getenv(_VAR_EXTRACTORS) == "env.Extractor"
     assert custom_extractors() == {"conf.Extractor"}
 
@@ -249,7 +249,7 @@ def test_extractors_conf_option_has_precedence_over_legacy_env_var():
         ("path.to.Extractor;path.to.second.Extractor", {"path.to.Extractor", "path.to.second.Extractor"}),
     ),
 )
-def test_extractors(var_string, expected):
+def test_extractors(var_string, expected) -> None:
     with conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_EXTRACTORS): var_string}):
         result = custom_extractors()
         assert isinstance(result, set)
@@ -257,21 +257,21 @@ def test_extractors(var_string, expected):
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_EXTRACTORS): ""})
-def test_extractors_empty_conf_option():
+def test_extractors_empty_conf_option() -> None:
     assert custom_extractors() == set()
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_EXTRACTORS): None})
-def test_extractors_do_not_fail_if_conf_option_missing():
+def test_extractors_do_not_fail_if_conf_option_missing() -> None:
     assert custom_extractors() == set()
 
 
 @conf_vars(dict())
-def test_custom_run_facets_not_set():
+def test_custom_run_facets_not_set() -> None:
     assert custom_run_facets() == set()
 
 
-def test_custom_run_facets_with_no_values():
+def test_custom_run_facets_with_no_values() -> None:
     with conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_CUSTOM_RUN_FACETS): None}):
         assert custom_run_facets() == set()
     with conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_CUSTOM_RUN_FACETS): ""}):
@@ -286,53 +286,53 @@ def test_custom_run_facets_with_no_values():
         ): " unit.my_function;; unit.my_function ; my_function_2; ",
     }
 )
-def test_custom_run_facets():
+def test_custom_run_facets() -> None:
     assert custom_run_facets() == {"unit.my_function", "my_function_2"}
 
 
 @env_vars({_VAR_NAMESPACE: "my_custom_namespace"})
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_NAMESPACE): None})
-def test_namespace_legacy_env_var_is_used_when_no_conf_option_set():
+def test_namespace_legacy_env_var_is_used_when_no_conf_option_set() -> None:
     assert os.getenv(_VAR_NAMESPACE) == "my_custom_namespace"
     assert namespace() == "my_custom_namespace"
 
 
 @env_vars({_VAR_NAMESPACE: "env_namespace"})
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_NAMESPACE): "my_custom_namespace"})
-def test_namespace_conf_option_has_precedence_over_legacy_env_var():
+def test_namespace_conf_option_has_precedence_over_legacy_env_var() -> None:
     assert os.getenv(_VAR_NAMESPACE) == "env_namespace"
     assert namespace() == "my_custom_namespace"
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_NAMESPACE): ""})
-def test_namespace_empty_conf_option():
+def test_namespace_empty_conf_option() -> None:
     assert namespace() == "default"
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_NAMESPACE): None})
-def test_namespace_do_not_fail_if_conf_option_missing():
+def test_namespace_do_not_fail_if_conf_option_missing() -> None:
     assert namespace() == "default"
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_TRANSPORT): '{"valid": "json"}'})
-def test_transport_valid():
+def test_transport_valid() -> None:
     assert transport() == {"valid": "json"}
 
 
 @pytest.mark.parametrize("transport_value", ('["a", "b"]', "[]", '[{"a": "b"}]'))
-def test_transport_not_valid(transport_value):
+def test_transport_not_valid(transport_value) -> None:
     with conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_TRANSPORT): transport_value}):
         with pytest.raises(ValueError, match="OpenLineage transport"):
             transport()
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_TRANSPORT): ""})
-def test_transport_empty_conf_option():
+def test_transport_empty_conf_option() -> None:
     assert transport() == {}
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_TRANSPORT): None})
-def test_transport_do_not_fail_if_conf_option_missing():
+def test_transport_do_not_fail_if_conf_option_missing() -> None:
     assert transport() == {}
 
 
@@ -344,7 +344,7 @@ def test_transport_do_not_fail_if_conf_option_missing():
         (_CONFIG_SECTION, _CONFIG_OPTION_TRANSPORT): "",
     }
 )
-def test_is_disabled_possible_values_for_disabling(disabled):
+def test_is_disabled_possible_values_for_disabling(disabled) -> None:
     with conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_DISABLED): disabled}):
         assert is_disabled() is True
 
@@ -357,7 +357,7 @@ def test_is_disabled_possible_values_for_disabling(disabled):
         (_CONFIG_SECTION, _CONFIG_OPTION_DISABLED): "asdadawlaksnd",
     }
 )
-def test_is_disabled_raises_for_random_string():
+def test_is_disabled_raises_for_random_string() -> None:
     with pytest.raises(AirflowConfigException):
         is_disabled()
 
@@ -370,7 +370,7 @@ def test_is_disabled_raises_for_random_string():
         (_CONFIG_SECTION, _CONFIG_OPTION_DISABLED): "",
     }
 )
-def test_is_disabled_raises_error_for_empty_string():
+def test_is_disabled_raises_error_for_empty_string() -> None:
     with pytest.raises(AirflowConfigException):
         is_disabled()
 
@@ -382,7 +382,7 @@ def test_is_disabled_raises_error_for_empty_string():
         (_CONFIG_SECTION, _CONFIG_OPTION_TRANSPORT): "",
     }
 )
-def test_is_disabled_is_false_when_not_explicitly_disabled_and_url_set():
+def test_is_disabled_is_false_when_not_explicitly_disabled_and_url_set() -> None:
     assert is_disabled() is False
 
 
@@ -393,7 +393,7 @@ def test_is_disabled_is_false_when_not_explicitly_disabled_and_url_set():
         (_CONFIG_SECTION, _CONFIG_OPTION_TRANSPORT): '{"valid": "transport"}',
     }
 )
-def test_is_disabled_is_false_when_not_explicitly_disabled_and_transport_set():
+def test_is_disabled_is_false_when_not_explicitly_disabled_and_transport_set() -> None:
     assert is_disabled() is False
 
 
@@ -404,7 +404,7 @@ def test_is_disabled_is_false_when_not_explicitly_disabled_and_transport_set():
         (_CONFIG_SECTION, _CONFIG_OPTION_TRANSPORT): "",
     }
 )
-def test_is_disabled_is_false_when_not_explicitly_disabled_and_config_path_set():
+def test_is_disabled_is_false_when_not_explicitly_disabled_and_config_path_set() -> None:
     assert is_disabled() is False
 
 
@@ -416,7 +416,7 @@ def test_is_disabled_is_false_when_not_explicitly_disabled_and_config_path_set()
         (_CONFIG_SECTION, _CONFIG_OPTION_DISABLED): "true",
     }
 )
-def test_is_disabled_conf_option_is_enough_to_disable():
+def test_is_disabled_conf_option_is_enough_to_disable() -> None:
     assert is_disabled() is True
 
 
@@ -427,7 +427,7 @@ def test_is_disabled_conf_option_is_enough_to_disable():
         (_CONFIG_SECTION, _CONFIG_OPTION_TRANSPORT): '{"valid": "transport"}',
     }
 )
-def test_is_disabled_legacy_env_var_is_enough_to_disable():
+def test_is_disabled_legacy_env_var_is_enough_to_disable() -> None:
     assert is_disabled() is True
 
 
@@ -439,7 +439,7 @@ def test_is_disabled_legacy_env_var_is_enough_to_disable():
         (_CONFIG_SECTION, _CONFIG_OPTION_DISABLED): None,
     }
 )
-def test_is_disabled_legacy_env_var_is_used_when_no_config():
+def test_is_disabled_legacy_env_var_is_used_when_no_config() -> None:
     assert is_disabled() is True
 
 
@@ -451,7 +451,7 @@ def test_is_disabled_legacy_env_var_is_used_when_no_config():
         (_CONFIG_SECTION, _CONFIG_OPTION_DISABLED): "true",
     }
 )
-def test_is_disabled_conf_true_has_precedence_over_env_var_false():
+def test_is_disabled_conf_true_has_precedence_over_env_var_false() -> None:
     assert is_disabled() is True
 
 
@@ -463,7 +463,7 @@ def test_is_disabled_conf_true_has_precedence_over_env_var_false():
         (_CONFIG_SECTION, _CONFIG_OPTION_DISABLED): "false",
     }
 )
-def test_is_disabled_env_var_true_has_precedence_over_conf_false():
+def test_is_disabled_env_var_true_has_precedence_over_conf_false() -> None:
     assert is_disabled() is True
 
 
@@ -474,7 +474,7 @@ def test_is_disabled_env_var_true_has_precedence_over_conf_false():
         (_CONFIG_SECTION, _CONFIG_OPTION_TRANSPORT): "",
     }
 )
-def test_is_disabled_empty_conf_option():
+def test_is_disabled_empty_conf_option() -> None:
     assert is_disabled() is True
 
 
@@ -485,7 +485,7 @@ def test_is_disabled_empty_conf_option():
         (_CONFIG_SECTION, _CONFIG_OPTION_TRANSPORT): "",
     }
 )
-def test_is_disabled_env_variables_present():
+def test_is_disabled_env_variables_present() -> None:
     assert is_disabled() is False
 
 
@@ -496,7 +496,7 @@ def test_is_disabled_env_variables_present():
         (_CONFIG_SECTION, _CONFIG_OPTION_TRANSPORT): "",
     }
 )
-def test_is_disabled_env_variables_not_present():
+def test_is_disabled_env_variables_not_present() -> None:
     assert is_disabled() is True
 
 
@@ -507,7 +507,7 @@ def test_is_disabled_env_variables_not_present():
         (_CONFIG_SECTION, _CONFIG_OPTION_TRANSPORT): "",
     }
 )
-def test_is_disabled_env_variables_not_present_typo():
+def test_is_disabled_env_variables_not_present_typo() -> None:
     assert is_disabled() is True
 
 
@@ -519,7 +519,7 @@ def test_is_disabled_env_variables_not_present_typo():
         (_CONFIG_SECTION, _CONFIG_OPTION_DISABLED): None,
     }
 )
-def test_is_disabled_do_not_fail_if_conf_option_missing():
+def test_is_disabled_do_not_fail_if_conf_option_missing() -> None:
     assert is_disabled() is True
 
 
@@ -532,7 +532,7 @@ def test_is_disabled_do_not_fail_if_conf_option_missing():
         (None, 1),  # default
     ),
 )
-def test_dag_state_change_process_pool_size(var_string, expected):
+def test_dag_state_change_process_pool_size(var_string, expected) -> None:
     with conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_DAG_STATE_CHANGE_PROCESS_POOL_SIZE): var_string}):
         result = dag_state_change_process_pool_size()
         assert result == expected
@@ -550,7 +550,7 @@ def test_dag_state_change_process_pool_size(var_string, expected):
         " ",
     ),
 )
-def test_dag_state_change_process_pool_size_invalid_value_raise_error(var_string):
+def test_dag_state_change_process_pool_size_invalid_value_raise_error(var_string) -> None:
     with conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_DAG_STATE_CHANGE_PROCESS_POOL_SIZE): var_string}):
         with pytest.raises(AirflowConfigException):
             dag_state_change_process_pool_size()
@@ -565,7 +565,7 @@ def test_dag_state_change_process_pool_size_invalid_value_raise_error(var_string
         (None, 10),  # default
     ),
 )
-def test_execution_timeout(var_string, expected):
+def test_execution_timeout(var_string, expected) -> None:
     with conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_EXECUTION_TIMEOUT): var_string}):
         result = execution_timeout()
         assert result == expected
@@ -583,7 +583,7 @@ def test_execution_timeout(var_string, expected):
         " ",
     ),
 )
-def test_execution_timeout_invalid_value_raise_error(var_string):
+def test_execution_timeout_invalid_value_raise_error(var_string) -> None:
     with conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_EXECUTION_TIMEOUT): var_string}):
         with pytest.raises(AirflowConfigException):
             execution_timeout()
@@ -593,7 +593,7 @@ def test_execution_timeout_invalid_value_raise_error(var_string):
     ("var_string", "expected"),
     _BOOL_PARAMS,
 )
-def test_include_full_task_info(var_string, expected):
+def test_include_full_task_info(var_string, expected) -> None:
     with conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_INCLUDE_FULL_TASK_INFO): var_string}):
         result = include_full_task_info()
         assert result is expected
@@ -610,14 +610,14 @@ def test_include_full_task_info(var_string, expected):
         " ",
     ),
 )
-def test_include_full_task_info_invalid_value_raise_error(var_string):
+def test_include_full_task_info_invalid_value_raise_error(var_string) -> None:
     with conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_INCLUDE_FULL_TASK_INFO): var_string}):
         with pytest.raises(AirflowConfigException):
             include_full_task_info()
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_INCLUDE_FULL_TASK_INFO): None})
-def test_include_full_task_info_do_not_fail_if_conf_option_missing():
+def test_include_full_task_info_do_not_fail_if_conf_option_missing() -> None:
     assert include_full_task_info() is False
 
 
@@ -625,7 +625,7 @@ def test_include_full_task_info_do_not_fail_if_conf_option_missing():
     ("var_string", "expected"),
     _BOOL_PARAMS,
 )
-def test_debug_mode(var_string, expected):
+def test_debug_mode(var_string, expected) -> None:
     with conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_DEBUG_MODE): var_string}):
         result = debug_mode()
         assert result is expected
@@ -635,14 +635,14 @@ def test_debug_mode(var_string, expected):
     ("var_string", "expected"),
     _BOOL_PARAMS,
 )
-def test_execute_in_thread(var_string, expected):
+def test_execute_in_thread(var_string, expected) -> None:
     with conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_EXECUTE_IN_THREAD): var_string}):
         result = execute_in_thread()
         assert result is expected
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_EXECUTE_IN_THREAD): None})
-def test_execute_in_thread_do_not_fail_if_conf_option_missing():
+def test_execute_in_thread_do_not_fail_if_conf_option_missing() -> None:
     assert execute_in_thread() is False
 
 
@@ -657,14 +657,14 @@ def test_execute_in_thread_do_not_fail_if_conf_option_missing():
         " ",
     ),
 )
-def test_debug_mode_invalid_value_raise_error(var_string):
+def test_debug_mode_invalid_value_raise_error(var_string) -> None:
     with conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_DEBUG_MODE): var_string}):
         with pytest.raises(AirflowConfigException):
             debug_mode()
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_DEBUG_MODE): None})
-def test_debug_mode_do_not_fail_if_conf_option_missing():
+def test_debug_mode_do_not_fail_if_conf_option_missing() -> None:
     assert debug_mode() is False
 
 
@@ -672,26 +672,26 @@ def test_debug_mode_do_not_fail_if_conf_option_missing():
     ("var_string", "expected"),
     _BOOL_PARAMS,
 )
-def test_spark_inject_parent_job_info(var_string, expected):
+def test_spark_inject_parent_job_info(var_string, expected) -> None:
     with conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_SPARK_INJECT_PARENT_JOB_INFO): var_string}):
         result = spark_inject_parent_job_info()
         assert result is expected
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_SPARK_INJECT_PARENT_JOB_INFO): "asdadawlaksnd"})
-def test_spark_inject_parent_job_info_not_working_for_random_string():
+def test_spark_inject_parent_job_info_not_working_for_random_string() -> None:
     with pytest.raises(AirflowConfigException):
         spark_inject_parent_job_info()
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_SPARK_INJECT_PARENT_JOB_INFO): ""})
-def test_spark_inject_parent_job_info_empty_conf_option():
+def test_spark_inject_parent_job_info_empty_conf_option() -> None:
     with pytest.raises(AirflowConfigException):
         spark_inject_parent_job_info()
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_SPARK_INJECT_PARENT_JOB_INFO): None})
-def test_spark_inject_parent_job_info_do_not_fail_if_conf_option_missing():
+def test_spark_inject_parent_job_info_do_not_fail_if_conf_option_missing() -> None:
     assert spark_inject_parent_job_info() is False
 
 
@@ -699,24 +699,24 @@ def test_spark_inject_parent_job_info_do_not_fail_if_conf_option_missing():
     ("var_string", "expected"),
     _BOOL_PARAMS,
 )
-def test_spark_inject_transport_info(var_string, expected):
+def test_spark_inject_transport_info(var_string, expected) -> None:
     with conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_SPARK_INJECT_TRANSPORT_INFO): var_string}):
         result = spark_inject_transport_info()
         assert result is expected
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_SPARK_INJECT_TRANSPORT_INFO): "asdadawlaksnd"})
-def test_spark_inject_transport_info_not_working_for_random_string():
+def test_spark_inject_transport_info_not_working_for_random_string() -> None:
     with pytest.raises(AirflowConfigException):
         spark_inject_transport_info()
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_SPARK_INJECT_TRANSPORT_INFO): ""})
-def test_spark_inject_transport_info_empty_conf_option():
+def test_spark_inject_transport_info_empty_conf_option() -> None:
     with pytest.raises(AirflowConfigException):
         spark_inject_transport_info()
 
 
 @conf_vars({(_CONFIG_SECTION, _CONFIG_OPTION_SPARK_INJECT_TRANSPORT_INFO): None})
-def test_spark_inject_transport_info_do_not_fail_if_conf_option_missing():
+def test_spark_inject_transport_info_do_not_fail_if_conf_option_missing() -> None:
     assert spark_inject_transport_info() is False

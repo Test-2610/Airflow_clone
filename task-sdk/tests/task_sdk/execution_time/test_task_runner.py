@@ -275,7 +275,7 @@ class CustomOperator(BaseOperator):
     ],
 )
 @pytest.mark.parametrize("map_index", [-1, 3])
-def test_parse(test_dags_dir: Path, make_ti_context, coordinates, map_index):
+def test_parse(test_dags_dir: Path, make_ti_context, coordinates, map_index) -> None:
     """Test that checks parsing of a basic dag with an un-mocked parse."""
     what = StartupDetails(
         ti=TaskInstance(
@@ -323,7 +323,7 @@ def test_parse(test_dags_dir: Path, make_ti_context, coordinates, map_index):
 
 @mock.patch("airflow.sdk.execution_time.task_runner.check_xcom_backend_supports_loops", autospec=True)
 @mock.patch("airflow.dag_processing.dagbag.BundleDagBag")
-def test_parse_dag_bag(mock_dagbag, mock_check_xcom_backend, test_dags_dir: Path, make_ti_context):
+def test_parse_dag_bag(mock_dagbag, mock_check_xcom_backend, test_dags_dir: Path, make_ti_context) -> None:
     """Test that checks that the BundleDagBag is constructed as expected during parsing"""
     mock_bag_instance = mock.Mock()
     mock_dagbag.return_value = mock_bag_instance
@@ -398,7 +398,7 @@ def test_parse_dag_bag(mock_dagbag, mock_check_xcom_backend, test_dags_dir: Path
         ),
     ),
 )
-def test_parse_not_found(test_dags_dir: Path, make_ti_context, dag_id, task_id, expected_error):
+def test_parse_not_found(test_dags_dir: Path, make_ti_context, dag_id, task_id, expected_error) -> None:
     """Check for nice error messages on dag not found."""
     what = StartupDetails(
         ti=TaskInstance(
@@ -734,7 +734,7 @@ def test_run_does_not_signal_fail_closed_for_non_failed_states(
     assert getattr(runtime_ti, "_terminal_state_send_failed", False) is should_fail_closed
 
 
-def test_task_span_is_child_of_dag_run_span(make_ti_context):
+def test_task_span_is_child_of_dag_run_span(make_ti_context) -> None:
     """Full trace hierarchy: dag_run → task_run.my_task (API server) → worker.my_task (task runner)."""
     # Single provider shared by all spans so contexts are compatible.
     in_mem_exporter = InMemorySpanExporter()
@@ -821,7 +821,7 @@ def test_task_span_is_child_of_dag_run_span(make_ti_context):
     assert {s.context.trace_id for s in finished} == {dag_run_span_ctx.trace_id}
 
 
-def test_task_span_no_parent_when_no_context_carrier(make_ti_context):
+def test_task_span_no_parent_when_no_context_carrier(make_ti_context) -> None:
     """When context_carrier is absent, the task span should be a root span (no parent)."""
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import SimpleSpanProcessor
@@ -885,7 +885,7 @@ def _make_startup_with_carrier(make_ti_context, carrier: dict[str, str]) -> Star
     )
 
 
-def test_with_no_tracer_provider_an_unsampled_parent_is_not_made_current(make_ti_context):
+def test_with_no_tracer_provider_an_unsampled_parent_is_not_made_current(make_ti_context) -> None:
     """A span the task code starts under its own provider must not inherit "not sampled"."""
     task_code_exporter = InMemorySpanExporter()
     task_code_provider = TracerProvider()
@@ -906,7 +906,7 @@ def test_with_no_tracer_provider_an_unsampled_parent_is_not_made_current(make_ti
     assert recorded[0].parent is None
 
 
-def test_with_a_tracer_provider_installed_the_dag_runs_sampling_decision_holds(make_ti_context):
+def test_with_a_tracer_provider_installed_the_dag_runs_sampling_decision_holds(make_ti_context) -> None:
     """Core tracing or auto-instrumentation installed a provider: the run was sampled out, so stay out."""
     installed = TracerProvider()
     task_code_exporter = InMemorySpanExporter()
@@ -923,7 +923,7 @@ def test_with_a_tracer_provider_installed_the_dag_runs_sampling_decision_holds(m
     assert task_code_exporter.get_finished_spans() == ()
 
 
-def test_parse_module_in_bundle_root(tmp_path: Path, make_ti_context):
+def test_parse_module_in_bundle_root(tmp_path: Path, make_ti_context) -> None:
     """Check that the bundle path is added to sys.path, so Dags can import shared modules."""
     tmp_path.joinpath("util.py").write_text("NAME = 'dag_name'")
 
@@ -1156,13 +1156,13 @@ def _make_dag(with_loop: bool) -> DAG:
         pytest.param(_StoreXCom, True, id="store-value-with-loop"),
     ],
 )
-def test_check_xcom_backend_supports_loops_accepts(backend, with_loop, monkeypatch):
+def test_check_xcom_backend_supports_loops_accepts(backend, with_loop, monkeypatch) -> None:
     monkeypatch.setattr("airflow.sdk.execution_time.task_runner.XCom", backend)
 
     check_xcom_backend_supports_loops(_make_dag(with_loop))
 
 
-def test_check_xcom_backend_supports_loops_rejects_legacy_backend_in_loop_dag(monkeypatch):
+def test_check_xcom_backend_supports_loops_rejects_legacy_backend_in_loop_dag(monkeypatch) -> None:
     monkeypatch.setattr("airflow.sdk.execution_time.task_runner.XCom", SerializeValueOnlyXCom)
 
     with pytest.raises(TypeError, match="uses a loop"):
@@ -1198,7 +1198,7 @@ def test_parse_fails_a_task_of_a_native_dag_when_several_coordinators_could_pars
     ("file_name", "expected"),
     [("dag.native", True), ("dag.py", False), ("dag.pyc", False), ("dags.zip", False)],
 )
-def test_find_native_dag_importer(file_name, expected):
+def test_find_native_dag_importer(file_name, expected) -> None:
     importer = _find_native_dag_importer(f"/bundle/{file_name}", "my-bundle")
 
     assert isinstance(importer, NativeDagImporter) is expected
@@ -1206,12 +1206,12 @@ def test_find_native_dag_importer(file_name, expected):
 
 @pytest.mark.usefixtures("native_dag_startup")
 @patch("airflow.sdk.coordinators._dag_importer.COORDINATOR_DAG_IMPORTERS", ("nonexistent.module.Importer",))
-def test_find_native_dag_importer_when_the_importers_cannot_be_built():
+def test_find_native_dag_importer_when_the_importers_cannot_be_built() -> None:
     assert _find_native_dag_importer("/bundle/dag.native", "my-bundle") is None
 
 
 @pytest.mark.parametrize("use_queues", [False, True])
-def test_run_deferred_basic(time_machine, create_runtime_ti, mock_supervisor_comms, use_queues: bool):
+def test_run_deferred_basic(time_machine, create_runtime_ti, mock_supervisor_comms, use_queues: bool) -> None:
     """Test that a task can transition to a deferred state."""
     from airflow.providers.standard.sensors.date_time import DateTimeSensorAsync
 
@@ -1412,7 +1412,7 @@ def test_handler_failure_keeps_non_retryable_exceptions_non_retryable(
     assert isinstance(error, AirflowFailException)
 
 
-def test_handler_failure_lets_keyboard_interrupt_propagate(create_runtime_ti, mock_supervisor_comms):
+def test_handler_failure_lets_keyboard_interrupt_propagate(create_runtime_ti, mock_supervisor_comms) -> None:
     """
     A ``KeyboardInterrupt`` inside a handler must reach ``main()``, not become a task failure.
 
@@ -1521,7 +1521,7 @@ def test_handler_failure_counts_the_failure_once(create_runtime_ti, mock_supervi
     assert counted.count("operator_failures") == 1
 
 
-def test_retry_policy_fail_persists_reason(create_runtime_ti, mock_supervisor_comms):
+def test_retry_policy_fail_persists_reason(create_runtime_ti, mock_supervisor_comms) -> None:
     class _AlwaysFails(BaseOperator):
         def execute(self, context):
             raise RuntimeError("boom")
@@ -1575,7 +1575,7 @@ def test_retry_policy_retry_without_budget_persists_policy_reason(
     assert msg.retry_reason == "rate limit"
 
 
-def test_retry_policy_retry_exhausted_reason_is_truncated(create_runtime_ti, mock_supervisor_comms):
+def test_retry_policy_retry_exhausted_reason_is_truncated(create_runtime_ti, mock_supervisor_comms) -> None:
     """A long reason is truncated to the column width."""
 
     class _AlwaysFails(BaseOperator):
@@ -1622,7 +1622,7 @@ def test_retry_policy_reason_is_redacted_in_the_worker(create_runtime_ti, mock_s
     assert msg.retry_reason == "auth: 403 Forbidden: token *** expired"
 
 
-def test_plain_retries_exhausted_has_no_reason(create_runtime_ti, mock_supervisor_comms):
+def test_plain_retries_exhausted_has_no_reason(create_runtime_ti, mock_supervisor_comms) -> None:
     """Without a retry policy, exhausting the retry budget must not synthesize a reason."""
 
     class _AlwaysFails(BaseOperator):
@@ -1664,7 +1664,7 @@ def test_run_downstream_skipped(mocked_parse, create_runtime_ti, mock_supervisor
     )
 
 
-def test_run_emits_endgroup_before_execute(create_runtime_ti, mock_supervisor_comms):
+def test_run_emits_endgroup_before_execute(create_runtime_ti, mock_supervisor_comms) -> None:
     """::endgroup:: is emitted to close the pre-execute log group just before execute() runs."""
     call_order: list[str] = []
 
@@ -1750,7 +1750,7 @@ def test_retry_policy_decision_logged_outside_post_execute_group(create_runtime_
     ]
 
 
-def test_exhausted_logs_about_retry_policy_decision(create_runtime_ti, mock_supervisor_comms):
+def test_exhausted_logs_about_retry_policy_decision(create_runtime_ti, mock_supervisor_comms) -> None:
     class _AlwaysFails(BaseOperator):
         def execute(self, context):
             raise RuntimeError("boom")
@@ -1968,7 +1968,7 @@ def test_run_fails_closed_when_a_policy_reschedule_cannot_be_reported(
     assert runtime_ti._terminal_state_send_failed is should_fail_closed
 
 
-def test_finalize_emits_endgroup(create_runtime_ti, mock_supervisor_comms):
+def test_finalize_emits_endgroup(create_runtime_ti, mock_supervisor_comms) -> None:
     """finalize() closes the post-execute log group but does not open it."""
     task = BaseOperator(task_id="some_task")
     ti = create_runtime_ti(task=task)
@@ -2009,7 +2009,7 @@ def test_resume_from_deferred(time_machine, create_runtime_ti, mock_supervisor_c
     spy_agency.assert_spy_called_with(spy, mock.ANY, event=instant)
 
 
-def test_run_basic_skipped(time_machine, create_runtime_ti, mock_supervisor_comms):
+def test_run_basic_skipped(time_machine, create_runtime_ti, mock_supervisor_comms) -> None:
     """Test running a basic task that marks itself skipped."""
 
     task = PythonOperator(
@@ -2034,7 +2034,7 @@ def test_run_basic_skipped(time_machine, create_runtime_ti, mock_supervisor_comm
     )
 
 
-def test_run_raises_base_exception(time_machine, create_runtime_ti, mock_supervisor_comms):
+def test_run_raises_base_exception(time_machine, create_runtime_ti, mock_supervisor_comms) -> None:
     """Test running a basic task that raises a base exception which should send fail_with_retry state."""
 
     task = PythonOperator(
@@ -2059,7 +2059,7 @@ def test_run_raises_base_exception(time_machine, create_runtime_ti, mock_supervi
     )
 
 
-def test_run_raises_system_exit(time_machine, create_runtime_ti, mock_supervisor_comms):
+def test_run_raises_system_exit(time_machine, create_runtime_ti, mock_supervisor_comms) -> None:
     """Test running a basic task that exits with SystemExit exception."""
 
     task = PythonOperator(
@@ -2083,7 +2083,7 @@ def test_run_raises_system_exit(time_machine, create_runtime_ti, mock_supervisor
     log.error.assert_called_with(mock.ANY, exit_code=10)
 
 
-def test_run_raises_airflow_exception(time_machine, create_runtime_ti, mock_supervisor_comms):
+def test_run_raises_airflow_exception(time_machine, create_runtime_ti, mock_supervisor_comms) -> None:
     """Test running a basic task that exits with AirflowException."""
 
     task = PythonOperator(
@@ -2105,7 +2105,7 @@ def test_run_raises_airflow_exception(time_machine, create_runtime_ti, mock_supe
     mock_supervisor_comms.send.assert_called_with(TaskState(state=TaskInstanceState.FAILED, end_date=instant))
 
 
-def test_run_task_timeout(time_machine, create_runtime_ti, mock_supervisor_comms):
+def test_run_task_timeout(time_machine, create_runtime_ti, mock_supervisor_comms) -> None:
     """Test running a basic task that times out."""
     from time import sleep
 
@@ -2128,7 +2128,7 @@ def test_run_task_timeout(time_machine, create_runtime_ti, mock_supervisor_comms
     mock_supervisor_comms.send.assert_called_with(TaskState(state=TaskInstanceState.FAILED, end_date=instant))
 
 
-def test_execution_timeout(create_runtime_ti, mock_supervisor_comms):
+def test_execution_timeout(create_runtime_ti, mock_supervisor_comms) -> None:
     def sleep_and_catch_other_exceptions():
         with contextlib.suppress(Exception):
             # Catching Exception should NOT catch AirflowTaskTimeout
@@ -2219,7 +2219,7 @@ def test_iterated_task_with_a_map_index_template_succeeds_unnamed(
     assert ti.rendered_map_index is None
 
 
-def test_basic_templated_dag(mocked_parse, make_ti_context, mock_supervisor_comms, spy_agency):
+def test_basic_templated_dag(mocked_parse, make_ti_context, mock_supervisor_comms, spy_agency) -> None:
     """Test running a Dag with templated task."""
     from airflow.providers.standard.operators.bash import BashOperator
 
@@ -2383,7 +2383,7 @@ def test_startup_and_run_dag_with_rtif(
 
 
 @mock.patch("airflow.sdk.execution_time.task_runner.set_current_team_name", autospec=True)
-def test_startup_sets_the_current_team(mock_set_current_team_name, mocked_parse, make_ti_context):
+def test_startup_sets_the_current_team(mock_set_current_team_name, mocked_parse, make_ti_context) -> None:
     ti_context = make_ti_context()
     ti_context.dag_run.team_name = "team_a"
     what = StartupDetails(
@@ -2410,7 +2410,7 @@ def test_startup_sets_the_current_team(mock_set_current_team_name, mocked_parse,
 
 
 @mock.patch.dict(os.environ)
-def test_reinit_supervisor_comms_restores_the_current_team(monkeypatch, mock_supervisor_comms):
+def test_reinit_supervisor_comms_restores_the_current_team(monkeypatch, mock_supervisor_comms) -> None:
     monkeypatch.setattr(context_module, "_current_team_name", None)
     set_current_team_name("team_a")
     # A child interpreter starts with only the environment it inherited.
@@ -2585,7 +2585,7 @@ def test_startup_and_run_dag_with_templated_fields(
     assert ti.task.bash_command == rendered_command
 
 
-def test_get_context_in_task(create_runtime_ti, time_machine, mock_supervisor_comms):
+def test_get_context_in_task(create_runtime_ti, time_machine, mock_supervisor_comms) -> None:
     """Test that the `get_current_context` & `set_current_context` work correctly."""
 
     class MyContextAssertOperator(BaseOperator):
@@ -2687,7 +2687,7 @@ def test_airflow_fail_exception_does_not_retry(
     )
 
 
-def test_dag_parsing_context(make_ti_context, mock_supervisor_comms, monkeypatch, test_dags_dir):
+def test_dag_parsing_context(make_ti_context, mock_supervisor_comms, monkeypatch, test_dags_dir) -> None:
     """
     Test that the Dag parsing context is correctly set during the startup process.
 
@@ -2833,7 +2833,7 @@ def test_run_with_asset_outlets(
     mock_supervisor_comms.send.assert_any_call(expected_msg)
 
 
-def test_run_with_asset_inlets(create_runtime_ti, mock_supervisor_comms):
+def test_run_with_asset_inlets(create_runtime_ti, mock_supervisor_comms) -> None:
     """Test running a basic task that contains asset inlets."""
     asset_event_resp = AssetEventResult(
         id=1,
@@ -3201,7 +3201,7 @@ def test_execute_success_task_with_numeric_rendered_map_index(
     assert ti.rendered_map_index == expected
 
 
-def test_execute_failed_task_with_rendered_map_index(create_runtime_ti, mock_supervisor_comms):
+def test_execute_failed_task_with_rendered_map_index(create_runtime_ti, mock_supervisor_comms) -> None:
     """Test that the map index is rendered in the task context."""
 
     task = BaseOperator(task_id="test_task", map_index_template="Hello! {{ run_id }}")
@@ -3244,7 +3244,7 @@ class TestIndexedTaskState:
             pytest.param([{"a": 1}, {"b": [1, 2]}], id="plain_json"),
         ],
     )
-    def test_result_survives_the_state_store_message_and_round_trips(self, result):
+    def test_result_survives_the_state_store_message_and_round_trips(self, result) -> None:
         """The checkpoint is sent as a JsonValue, so a result that is not plain JSON has to be
         serialized on the way in and restored on the way out."""
         serialized = IndexedTaskState(status=TaskInstanceState.SUCCESS, result=result).serialize()
@@ -3255,7 +3255,7 @@ class TestIndexedTaskState:
 
         assert IndexedTaskState.deserialize(msg.value["0"]).result == result
 
-    def test_extra_xcoms_survive_the_state_store_message_and_round_trip(self):
+    def test_extra_xcoms_survive_the_state_store_message_and_round_trip(self) -> None:
         """Values an indexed task pushed are serialized like its result, since the checkpoint travels as JSON."""
         xcoms = {
             "when": datetime(2026, 9, 30, 11, 0, tzinfo=UTC),
@@ -3270,7 +3270,7 @@ class TestIndexedTaskState:
 
         assert IndexedTaskState.deserialize(msg.value["0"]).xcoms == xcoms
 
-    def test_a_checkpoint_without_extra_xcoms_leaves_them_out(self):
+    def test_a_checkpoint_without_extra_xcoms_leaves_them_out(self) -> None:
         serialized = IndexedTaskState(status=TaskInstanceState.SUCCESS).serialize()
 
         assert "xcoms" not in serialized
@@ -3292,7 +3292,7 @@ class TestIndexedTaskState:
         )
         return accessors
 
-    def test_record_outlet_events_keeps_a_json_safe_snapshot(self):
+    def test_record_outlet_events_keeps_a_json_safe_snapshot(self) -> None:
         """The snapshot travels with the checkpoint, so it holds plain JSON, partition keys sorted."""
         state = IndexedTaskState(status=TaskInstanceState.SUCCESS)
 
@@ -3316,12 +3316,12 @@ class TestIndexedTaskState:
         ]
         assert IndexedTaskState.deserialize(state.serialize()).outlet_events == state.outlet_events
 
-    def test_record_outlet_events_leaves_the_checkpoint_alone_when_nothing_was_recorded(self):
+    def test_record_outlet_events_leaves_the_checkpoint_alone_when_nothing_was_recorded(self) -> None:
         state = IndexedTaskState(status=TaskInstanceState.SUCCESS)
         state.record_outlet_events(OutletEventAccessors())
         assert state.outlet_events is None
 
-    def test_replay_outlet_events_lands_them_in_the_parents_accessors(self):
+    def test_replay_outlet_events_lands_them_in_the_parents_accessors(self) -> None:
         """A replayed checkpoint ends up as the live merge would leave it: one event per asset."""
         state = IndexedTaskState(status=TaskInstanceState.SUCCESS)
         state.record_outlet_events(self._recorded_accessors())
@@ -3339,7 +3339,7 @@ class TestIndexedTaskState:
         ]
         assert len(list(target.items())) == 2
 
-    def test_replay_outlet_events_without_a_snapshot_does_nothing(self):
+    def test_replay_outlet_events_without_a_snapshot_does_nothing(self) -> None:
         target = OutletEventAccessors()
         IndexedTaskState(status=TaskInstanceState.SUCCESS).replay_outlet_events(target)
         assert list(target.items()) == []
@@ -3371,7 +3371,7 @@ class TestIndexedTaskInstance:
         assert pull.call_args.kwargs["task_ids"] == task_ids
 
     @pytest.mark.asyncio
-    async def test_axcom_pull_adds_the_index_for_its_own_xcoms_only(self, make_indexed_ti):
+    async def test_axcom_pull_adds_the_index_for_its_own_xcoms_only(self, make_indexed_ti) -> None:
         ti = make_indexed_ti(index=2, task_id="the_task", dag_id="the_dag")
 
         with mock.patch.object(RuntimeTaskInstance, "axcom_pull", autospec=True) as pull:
@@ -3389,7 +3389,7 @@ class TestIndexedTaskInstance:
         ],
         ids=["delegates_with_index_suffix", "default_key", "custom_key"],
     )
-    def test_xcom_push_suffix(self, make_indexed_ti, index, key, value, expected_key):
+    def test_xcom_push_suffix(self, make_indexed_ti, index, key, value, expected_key) -> None:
         """xcom_push appends the indexed task's index suffix to the XCom key."""
         ti = make_indexed_ti(index=index)
 
@@ -3398,7 +3398,7 @@ class TestIndexedTaskInstance:
 
         mock_push.assert_called_once_with(ti, expected_key, value)
 
-    def test_properties(self, make_indexed_ti):
+    def test_properties(self, make_indexed_ti) -> None:
         ti = make_indexed_ti(index=7, try_number=4, is_async=True, do_xcom_push=False)
 
         assert ti.is_async is True
@@ -3428,7 +3428,7 @@ class TestIndexedTaskInstance:
         operator.retries = 5
         return context, operator
 
-    def test_create_indexed_task_shares_the_parent_identity(self):
+    def test_create_indexed_task_shares_the_parent_identity(self) -> None:
         context, operator = self._parent_context_and_operator()
 
         ti = IndexedTaskInstance.create_indexed_task(context=context, index=4, operator=operator)
@@ -3441,7 +3441,7 @@ class TestIndexedTaskInstance:
         assert ti.state == TaskInstanceState.SCHEDULED.value
         assert ti.is_mapped is True
 
-    def test_create_indexed_task_carries_the_parents_context_from_the_server(self, create_runtime_ti):
+    def test_create_indexed_task_carries_the_parents_context_from_the_server(self, create_runtime_ti) -> None:
         """
         An iteration sees the dag run the task instance runs in: its logical date, and a template
         context with ``dag_run`` and ``ds``, which ``get_previous_ti()`` and lineage macros read.
@@ -3458,7 +3458,7 @@ class TestIndexedTaskInstance:
         assert template_context["dag_run"] == context["dag_run"]
         assert template_context["ds"] == context["ds"]
 
-    def test_create_indexed_task_takes_the_parents_task_id(self):
+    def test_create_indexed_task_takes_the_parents_task_id(self) -> None:
         """An iteration's XComs and state belong to the task instance running it, whatever the operator says."""
         context, operator = self._parent_context_and_operator()
         operator.task_id = "group.iterated"
@@ -3467,7 +3467,7 @@ class TestIndexedTaskInstance:
 
         assert ti.task_id == context["ti"].task_id == "iterated"
 
-    def test_create_indexed_task_takes_the_parents_region(self):
+    def test_create_indexed_task_takes_the_parents_region(self) -> None:
         """An iteration runs in the region of the task instance running it, inside a loop too."""
         context, operator = self._parent_context_and_operator()
         parent = context["ti"]
@@ -3478,7 +3478,7 @@ class TestIndexedTaskInstance:
 
         assert (ti.region_id, ti.region_index) == (parent.region_id, 1)
 
-    def test_create_indexed_task_takes_every_field_of_the_parent_but_its_own(self, create_runtime_ti):
+    def test_create_indexed_task_takes_every_field_of_the_parent_but_its_own(self, create_runtime_ti) -> None:
         """
         The operator's ``context["ti"]`` is the indexed task, so it holds what the parent holds: the
         virtualenv operators read its bundle. Walks the model's fields, so a field added later is checked too.
@@ -3498,7 +3498,7 @@ class TestIndexedTaskInstance:
         }
         assert ti.bundle_instance is mock.sentinel.bundle
 
-    def test_create_indexed_task_sees_the_parents_state_store_through_its_index(self):
+    def test_create_indexed_task_sees_the_parents_state_store_through_its_index(self) -> None:
         """User code in an iteration gets the parent's store with suffixed keys; the checkpoints do not."""
         context, operator = self._parent_context_and_operator()
         parent_store = context["ti"].task_state_store
@@ -3510,7 +3510,7 @@ class TestIndexedTaskInstance:
         assert ti.task_state_store is ti.task_state_store  # cached, so the context and ti agree
 
     @pytest.mark.asyncio
-    async def test_pushes_other_than_the_return_value_are_recorded_by_their_bare_key(self):
+    async def test_pushes_other_than_the_return_value_are_recorded_by_their_bare_key(self) -> None:
         """Sync and async pushes are recorded in memory, unsuffixed; the return value has its own slot."""
         context, operator = self._parent_context_and_operator()
         ti = IndexedTaskInstance.create_indexed_task(context=context, index=4, operator=operator)
@@ -3532,7 +3532,7 @@ class TestIndexedTaskInstance:
         ]
         assert [call.args[1] for call in apush.call_args_list] == ["async_key_4"]
 
-    def test_each_indexed_task_instance_records_its_own_pushes(self):
+    def test_each_indexed_task_instance_records_its_own_pushes(self) -> None:
         context, operator = self._parent_context_and_operator()
         first = IndexedTaskInstance.create_indexed_task(context=context, index=0, operator=operator)
         second = IndexedTaskInstance.create_indexed_task(context=context, index=1, operator=operator)
@@ -3543,7 +3543,7 @@ class TestIndexedTaskInstance:
         assert first.pushed_xcoms == {"foo": "first"}
         assert second.pushed_xcoms == {}
 
-    def test_create_indexed_task_rejects_negative_index(self):
+    def test_create_indexed_task_rejects_negative_index(self) -> None:
         context, operator = self._parent_context_and_operator()
 
         with pytest.raises(ValueError, match="requires index >= 0, got -1"):
@@ -3551,38 +3551,38 @@ class TestIndexedTaskInstance:
 
 
 class TestIndexedTaskRunner:
-    def test_dag_id_property(self, make_indexed_ti):
+    def test_dag_id_property(self, make_indexed_ti) -> None:
         ti = make_indexed_ti(dag_id="my_dag")
         executor = IndexedTaskRunner(task_instance=ti)
         assert executor.dag_id == "my_dag"
 
-    def test_task_id_property(self, make_indexed_ti):
+    def test_task_id_property(self, make_indexed_ti) -> None:
         ti = make_indexed_ti(task_id="my_task")
         executor = IndexedTaskRunner(task_instance=ti)
         assert executor.task_id == "my_task"
 
-    def test_task_index(self, make_indexed_ti):
+    def test_task_index(self, make_indexed_ti) -> None:
         ti = make_indexed_ti(index=3)
         executor = IndexedTaskRunner(task_instance=ti)
         assert executor.task_index == ti.index
         assert executor.task_index == 3
 
-    def test_operator_property(self, make_indexed_ti):
+    def test_operator_property(self, make_indexed_ti) -> None:
         ti = make_indexed_ti()
         executor = IndexedTaskRunner(task_instance=ti)
         assert executor.operator is ti.task
 
-    def test_is_async_property_sync(self, make_indexed_ti):
+    def test_is_async_property_sync(self, make_indexed_ti) -> None:
         ti = make_indexed_ti(is_async=False)
         executor = IndexedTaskRunner(task_instance=ti)
         assert executor.is_async is False
 
-    def test_is_async_property_async(self, make_indexed_ti):
+    def test_is_async_property_async(self, make_indexed_ti) -> None:
         ti = make_indexed_ti(is_async=True)
         executor = IndexedTaskRunner(task_instance=ti)
         assert executor.is_async is True
 
-    def test_context_for_swaps_the_keys_the_indexed_task_owns(self, make_indexed_ti):
+    def test_context_for_swaps_the_keys_the_indexed_task_owns(self, make_indexed_ti) -> None:
         """
         ``ti``, ``task_instance``, ``task`` and ``task_state_store`` become the indexed task's on a
         copy of the parent's context; the rest, outlet events included, comes over as it is.
@@ -3611,7 +3611,7 @@ class TestIndexedTaskRunner:
         assert context["params"] is not parent["params"]
         assert parent["ti"] is parent_ti
 
-    def test_context_for_swaps_the_outlet_events_when_given(self, make_indexed_ti):
+    def test_context_for_swaps_the_outlet_events_when_given(self, make_indexed_ti) -> None:
         ti = make_indexed_ti(index=3)
         ti.parent_task_state_store = mock.MagicMock(spec=TaskStateStoreAccessor, name="parent_store")
         own_events = OutletEventAccessors()
@@ -3624,7 +3624,7 @@ class TestIndexedTaskRunner:
 
         assert context["outlet_events"] is own_events
 
-    def test_indexed_context_is_the_parents_seen_from_the_indexed_task(self, make_indexed_ti):
+    def test_indexed_context_is_the_parents_seen_from_the_indexed_task(self, make_indexed_ti) -> None:
         """
         Inside the block the indexed task has its own ti, state store view and outlet events on a
         copy of the parent's context, and that copy is the current context.
@@ -3660,12 +3660,12 @@ class TestIndexedTaskRunner:
         assert parent["task"] is parent_ti.task
         assert parent["outlet_events"] is not runner.outlet_events
 
-    def test_outlet_events_can_be_handed_in(self, make_indexed_ti):
+    def test_outlet_events_can_be_handed_in(self, make_indexed_ti) -> None:
         events = mock.MagicMock(spec=OutletEventAccessors, name="events")
         executor = IndexedTaskRunner(task_instance=make_indexed_ti(), outlet_events=events)
         assert executor.outlet_events is events
 
-    def test_merge_outlet_events_into_folds_them_into_one_event_per_asset(self, make_indexed_ti):
+    def test_merge_outlet_events_into_folds_them_into_one_event_per_asset(self, make_indexed_ti) -> None:
         """Siblings emitting to one asset share its event: the last extra wins, the rest accumulates."""
         parent = OutletEventAccessors()
         asset = Asset(name="a", uri="s3://bucket/a")
@@ -3692,20 +3692,20 @@ class TestIndexedTaskRunner:
         assert len(parent[AssetAlias(name="alias")].asset_alias_events) == 1
         assert len(list(parent.items())) == 2
 
-    def test_enter_sets_start_time(self, make_indexed_ti):
+    def test_enter_sets_start_time(self, make_indexed_ti) -> None:
         ti = make_indexed_ti()
         executor = IndexedTaskRunner(task_instance=ti)
         assert executor._start_time is None
         executor.__enter__()
         assert executor._start_time is not None
 
-    def test_enter_returns_self(self, make_indexed_ti):
+    def test_enter_returns_self(self, make_indexed_ti) -> None:
         ti = make_indexed_ti()
         executor = IndexedTaskRunner(task_instance=ti)
         with executor as ctx:
             assert ctx is executor
 
-    def test_in_flight_registers_the_operator_while_its_code_runs(self, make_indexed_ti):
+    def test_in_flight_registers_the_operator_while_its_code_runs(self, make_indexed_ti) -> None:
         """run()/arun() enter in_flight() in the thread or coroutine running the operator, not __enter__."""
         ti = make_indexed_ti()
         state = IterationState(mock.Mock(spec=structlog.typing.FilteringBoundLogger))
@@ -3717,7 +3717,7 @@ class TestIndexedTaskRunner:
                 assert ti.task in state
             assert ti.task not in state
 
-    def test_in_flight_unregisters_on_failure(self, make_indexed_ti):
+    def test_in_flight_unregisters_on_failure(self, make_indexed_ti) -> None:
         """The operator leaves the register even when it raises, so on_kill() never reaches a stopped one."""
         ti = make_indexed_ti()
         state = IterationState(mock.Mock(spec=structlog.typing.FilteringBoundLogger))
@@ -3746,7 +3746,7 @@ class TestIndexedTaskRunner:
         ti.task.on_kill.assert_not_called()
         assert ti.task in state
 
-    def test_in_flight_keeps_operators_that_compare_equal_apart(self, make_indexed_ti):
+    def test_in_flight_keeps_operators_that_compare_equal_apart(self, make_indexed_ti) -> None:
         """Indexed operators of one iterated task compare equal; each is registered on its own."""
         first, second = make_indexed_ti(index=0), make_indexed_ti(index=1)
         first.task, second.task = BaseOperator(task_id="same"), BaseOperator(task_id="same")
@@ -3757,14 +3757,14 @@ class TestIndexedTaskRunner:
             with IndexedTaskRunner(task_instance=second, register=state).in_flight():
                 assert len(state.take_in_flight()) == 2
 
-    def test_the_register_is_optional(self, make_indexed_ti):
+    def test_the_register_is_optional(self, make_indexed_ti) -> None:
         """When no register is supplied (the default), in_flight() must not raise."""
         ti = make_indexed_ti()
         runner = IndexedTaskRunner(task_instance=ti)
         with runner, runner.in_flight():
             pass  # should not raise
 
-    def test_exit_success_leaves_the_state_to_report_success(self, make_indexed_ti):
+    def test_exit_success_leaves_the_state_to_report_success(self, make_indexed_ti) -> None:
         """__exit__ without an exception changes no state; report_success() marks the task instance SUCCESS."""
         ti = make_indexed_ti()
         state_before = ti.state
@@ -3777,7 +3777,7 @@ class TestIndexedTaskRunner:
 
         assert ti.state == TaskInstanceState.SUCCESS
 
-    def test_exit_with_task_deferred_reraises(self, make_indexed_ti):
+    def test_exit_with_task_deferred_reraises(self, make_indexed_ti) -> None:
         """TaskDeferred must propagate unchanged through __exit__."""
         ti = make_indexed_ti()
         trigger = mock.Mock(spec=BaseTrigger)
@@ -3796,7 +3796,7 @@ class TestIndexedTaskRunner:
         context["task_state_store"] = mock.MagicMock(spec=TaskStateStoreAccessor, name="parent_store")
         return context
 
-    def test_run_delegates_to_the_task_runner(self, make_indexed_ti):
+    def test_run_delegates_to_the_task_runner(self, make_indexed_ti) -> None:
         """run() must call _TaskRunner.run with the indexed task's view of the given context."""
         ti = make_indexed_ti()
         ti.parent_task_state_store = mock.MagicMock(spec=TaskStateStoreAccessor, name="parent_store")
@@ -3823,7 +3823,7 @@ class TestIndexedTaskRunner:
         assert result == "result"
 
     @pytest.mark.asyncio
-    async def test_arun_delegates_to_execute_async_task(self, make_indexed_ti):
+    async def test_arun_delegates_to_execute_async_task(self, make_indexed_ti) -> None:
         """arun() must call _execute_async_task with the indexed task's view of the given context."""
         ti = make_indexed_ti(is_async=True)
         ti.parent_task_state_store = mock.MagicMock(spec=TaskStateStoreAccessor, name="parent_store")
@@ -3846,7 +3846,7 @@ class TestIndexedTaskRunner:
         assert indexed_context["task_state_store"] is ti.task_state_store
         assert result == "async_result"
 
-    def test_exit_success_reports_nothing_until_report_success(self, make_indexed_ti):
+    def test_exit_success_reports_nothing_until_report_success(self, make_indexed_ti) -> None:
         """
         A success is reported once its checkpoint is written, by report_success(), not by the exit.
 
@@ -3887,7 +3887,7 @@ class TestIndexedTaskRunner:
         ],
         ids=["error", "fail", "timeout", "system-exit"],
     )
-    def test_exit_notes_a_failure_without_deciding_it(self, make_indexed_ti, exception):
+    def test_exit_notes_a_failure_without_deciding_it(self, make_indexed_ti, exception) -> None:
         """Whether a failure is retried is the task's fate: __exit__ only notes it, no state, no callback."""
         fired: list[str] = []
         ti = make_indexed_ti(try_number=1, max_tries=3)
@@ -3962,7 +3962,7 @@ class TestIndexedTaskRunner:
         """The attempt numbers the parent really has (the first is 1) and ``try_number <= max_tries``."""
         assert make_indexed_ti(try_number=try_number, max_tries=max_tries).is_eligible_to_retry is eligible
 
-    def test_exit_skip_reports_nothing_until_report_skip(self, make_indexed_ti):
+    def test_exit_skip_reports_nothing_until_report_skip(self, make_indexed_ti) -> None:
         """
         A skipped iteration is neither a failure nor a retry, whatever budget is left.
 
@@ -3997,7 +3997,7 @@ class TestIndexedTaskRunner:
         assert ti.state == TaskInstanceState.SKIPPED
         assert ti.end_date is not None
 
-    def test_exit_cancelled_iteration_gets_no_state_and_no_callback(self, make_indexed_ti):
+    def test_exit_cancelled_iteration_gets_no_state_and_no_callback(self, make_indexed_ti) -> None:
         """Cancelled because the task is stopping: the iteration neither failed nor will be retried."""
         fired: list[str] = []
         ti = make_indexed_ti(try_number=1, max_tries=3)
@@ -4019,7 +4019,7 @@ class TestIndexedTaskRunner:
         assert fired == []
         assert ti.state == state_before
 
-    def test_report_without_a_context_skips_callbacks(self, make_indexed_ti):
+    def test_report_without_a_context_skips_callbacks(self, make_indexed_ti) -> None:
         """When _context is not set (the runner never entered its context), callbacks must not fire."""
         fired: list[str] = []
         ti = make_indexed_ti()
@@ -4044,7 +4044,7 @@ class TestIndexedTaskRunner:
 class TestSerializeOutletEvents:
     """Tests for the wire format produced by ``_serialize_outlet_events``."""
 
-    def test_emits_single_event_when_no_partition_keys(self):
+    def test_emits_single_event_when_no_partition_keys(self) -> None:
         accessors = OutletEventAccessors()
         accessors[Asset(name="a")].extra = {"x": 1}
 
@@ -4052,7 +4052,7 @@ class TestSerializeOutletEvents:
 
         assert events == [{"dest_asset_key": {"name": "a", "uri": "a"}, "extra": {"x": 1}}]
 
-    def test_emits_one_event_per_partition_key(self):
+    def test_emits_one_event_per_partition_key(self) -> None:
         accessors = OutletEventAccessors()
         accessors[Asset(name="a")].partition_keys = {"us", "eu"}
 
@@ -4063,7 +4063,7 @@ class TestSerializeOutletEvents:
             {"dest_asset_key": {"name": "a", "uri": "a"}, "extra": {}, "partition_key": "us"},
         ]
 
-    def test_dedupes_partition_keys_at_serialization(self):
+    def test_dedupes_partition_keys_at_serialization(self) -> None:
         accessors = OutletEventAccessors()
         accessor = accessors[Asset(name="a")]
         accessor.add_partitions("us")
@@ -4079,7 +4079,7 @@ class TestSerializeOutletEvents:
 
 
 class TestRuntimeTaskInstance:
-    def test_get_context_without_ti_context_from_server(self, mocked_parse, make_ti_context):
+    def test_get_context_without_ti_context_from_server(self, mocked_parse, make_ti_context) -> None:
         """Test get_template_context without ti_context_from_server."""
 
         task = BaseOperator(task_id="hello")
@@ -4132,14 +4132,14 @@ class TestRuntimeTaskInstance:
             "ti": runtime_ti,
         }
 
-    def test_state_store_accessor_carries_stats_tags(self, create_runtime_ti):
+    def test_state_store_accessor_carries_stats_tags(self, create_runtime_ti) -> None:
         runtime_ti = create_runtime_ti(task=BaseOperator(task_id="hello"))
 
         accessor = runtime_ti.get_template_context()["task_state_store"]
 
         assert accessor._stats_tags == {**runtime_ti.stats_tags, "operator": "BaseOperator"}
 
-    def test_task_state_store_scope_carries_region_coordinates(self, create_runtime_ti):
+    def test_task_state_store_scope_carries_region_coordinates(self, create_runtime_ti) -> None:
         region_id = uuid7()
         runtime_ti = create_runtime_ti(task=BaseOperator(task_id="hello"))
         runtime_ti.region_id = region_id
@@ -4191,7 +4191,7 @@ class TestRuntimeTaskInstance:
             with pytest.raises(AttributeError, match="belong to team 'team-a'"):
                 macros.team_a_macros
 
-    def test_get_context_with_ti_context_from_server(self, create_runtime_ti, mock_supervisor_comms):
+    def test_get_context_with_ti_context_from_server(self, create_runtime_ti, mock_supervisor_comms) -> None:
         """Test the context keys are added when sent from API server (mocked)"""
 
         task = BaseOperator(task_id="hello")
@@ -4254,7 +4254,7 @@ class TestRuntimeTaskInstance:
             "partition_date": dr.partition_date,
         }
 
-    def test_partition_key_in_context(self, create_runtime_ti, mock_supervisor_comms):
+    def test_partition_key_in_context(self, create_runtime_ti, mock_supervisor_comms) -> None:
         """Test that partition_key from dag_run is exposed in the template context."""
         task = BaseOperator(task_id="hello")
         runtime_ti = create_runtime_ti(task=task, dag_id="basic_task")
@@ -4278,7 +4278,7 @@ class TestRuntimeTaskInstance:
         context = runtime_ti.get_template_context()
         assert context["partition_key"] == "some-partition"
 
-    def test_partition_date_in_context(self, create_runtime_ti, mock_supervisor_comms):
+    def test_partition_date_in_context(self, create_runtime_ti, mock_supervisor_comms) -> None:
         """Test that partition_date from dag_run is exposed in the template context."""
         task = BaseOperator(task_id="hello")
         runtime_ti = create_runtime_ti(task=task, dag_id="basic_task")
@@ -4332,7 +4332,7 @@ class TestRuntimeTaskInstance:
         # Now the lazy attribute should trigger the call
         mock_supervisor_comms.send.assert_called_once()
 
-    def test_task_state_store_is_cached(self, create_runtime_ti):
+    def test_task_state_store_is_cached(self, create_runtime_ti) -> None:
         """Repeated access must return the same instance, not rebuild a new accessor each time."""
         task = BaseOperator(task_id="hello")
         runtime_ti = create_runtime_ti(task=task, dag_id="basic_task")
@@ -4375,7 +4375,7 @@ class TestRuntimeTaskInstance:
         assert scope.run_id == runtime_ti.run_id
         assert scope.task_id == runtime_ti.task_id
 
-    def test_get_connection_from_context(self, create_runtime_ti, mock_supervisor_comms):
+    def test_get_connection_from_context(self, create_runtime_ti, mock_supervisor_comms) -> None:
         """Test that the connection is fetched from the API server via the Supervisor lazily when accessed"""
 
         task = BaseOperator(task_id="hello")
@@ -4420,7 +4420,7 @@ class TestRuntimeTaskInstance:
         dejson_from_conn = conn_from_context.extra_dejson
         assert dejson_from_conn == {"extra_key": "extra_value"}
 
-    def test_template_render(self, create_runtime_ti):
+    def test_template_render(self, create_runtime_ti) -> None:
         task = BaseOperator(task_id="test_template_render_task")
 
         runtime_ti = create_runtime_ti(task=task, dag_id="test_template_render")
@@ -5254,7 +5254,7 @@ class TestRuntimeTaskInstance:
         assert runtime_ti.get_first_reschedule_date(context=context) == first_reschedule_date
         mock_supervisor_comms.send.assert_not_called()
 
-    def test_get_ti_count(self, mock_supervisor_comms):
+    def test_get_ti_count(self, mock_supervisor_comms) -> None:
         """Test that get_ti_count sends the correct request and returns the count."""
         mock_supervisor_comms.send.return_value = TICount(count=2)
 
@@ -5279,7 +5279,7 @@ class TestRuntimeTaskInstance:
         )
         assert count == 2
 
-    def test_get_dr_count(self, mock_supervisor_comms):
+    def test_get_dr_count(self, mock_supervisor_comms) -> None:
         """Test that get_dr_count sends the correct request and returns the count."""
         mock_supervisor_comms.send.return_value = DRCount(count=2)
 
@@ -5300,7 +5300,7 @@ class TestRuntimeTaskInstance:
         )
         assert count == 2
 
-    def test_get_dagrun_state(self, mock_supervisor_comms):
+    def test_get_dagrun_state(self, mock_supervisor_comms) -> None:
         """Test that get_dagrun_state sends the correct request and returns the state."""
         mock_supervisor_comms.send.return_value = DagRunStateResult(state="running")
 
@@ -5314,7 +5314,7 @@ class TestRuntimeTaskInstance:
         )
         assert state == "running"
 
-    def test_get_task_states(self, mock_supervisor_comms):
+    def test_get_task_states(self, mock_supervisor_comms) -> None:
         """Test that get_task_states sends the correct request and returns the states."""
         mock_supervisor_comms.send.return_value = TaskStatesResult(task_states={"run1": {"task1": "running"}})
 
@@ -5333,7 +5333,7 @@ class TestRuntimeTaskInstance:
         )
         assert states == {"run1": {"task1": "running"}}
 
-    def test_get_previous_dagrun_basic(self, create_runtime_ti, mock_supervisor_comms):
+    def test_get_previous_dagrun_basic(self, create_runtime_ti, mock_supervisor_comms) -> None:
         """Test that get_previous_dagrun sends the correct request without state filter."""
 
         task = BaseOperator(task_id="hello")
@@ -5366,7 +5366,7 @@ class TestRuntimeTaskInstance:
         assert dr.run_id == "prev_run"
         assert dr.state == "success"
 
-    def test_update_dagrun_note(self, create_runtime_ti, mock_supervisor_comms):
+    def test_update_dagrun_note(self, create_runtime_ti, mock_supervisor_comms) -> None:
         task = BaseOperator(task_id="hello")
         runtime_ti = create_runtime_ti(task=task)
 
@@ -5376,7 +5376,7 @@ class TestRuntimeTaskInstance:
             msg=UpdateDagRunNote(ti_id=runtime_ti.id, note="Updated from task runtime")
         )
 
-    def test_update_dagrun_note_none_skips_request(self, create_runtime_ti, mock_supervisor_comms):
+    def test_update_dagrun_note_none_skips_request(self, create_runtime_ti, mock_supervisor_comms) -> None:
         """A null note is a server-side no-op, so don't spend a round-trip on it."""
         task = BaseOperator(task_id="hello")
         runtime_ti = create_runtime_ti(task=task)
@@ -5385,7 +5385,7 @@ class TestRuntimeTaskInstance:
 
         mock_supervisor_comms.send.assert_not_called()
 
-    def test_get_previous_dagrun_with_state(self, create_runtime_ti, mock_supervisor_comms):
+    def test_get_previous_dagrun_with_state(self, create_runtime_ti, mock_supervisor_comms) -> None:
         """Test that get_previous_dagrun sends the correct request with state filter."""
 
         task = BaseOperator(task_id="hello")
@@ -5420,7 +5420,7 @@ class TestRuntimeTaskInstance:
         assert dr.run_id == "prev_success_run"
         assert dr.state == "success"
 
-    def test_get_previous_ti_basic(self, create_runtime_ti, mock_supervisor_comms):
+    def test_get_previous_ti_basic(self, create_runtime_ti, mock_supervisor_comms) -> None:
         """Test that get_previous_ti sends the correct request without filters."""
 
         task = BaseOperator(task_id="test_task")
@@ -5458,7 +5458,7 @@ class TestRuntimeTaskInstance:
         assert prev_ti.run_id == "prev_run"
         assert prev_ti.state == "success"
 
-    def test_get_previous_ti_with_state(self, create_runtime_ti, mock_supervisor_comms):
+    def test_get_previous_ti_with_state(self, create_runtime_ti, mock_supervisor_comms) -> None:
         """Test get_previous_ti with state filter."""
 
         task = BaseOperator(task_id="test_task")
@@ -5494,7 +5494,7 @@ class TestRuntimeTaskInstance:
         assert prev_ti.state == "success"
         assert prev_ti.run_id == "prev_success_run"
 
-    def test_get_previous_ti_with_map_index(self, create_runtime_ti, mock_supervisor_comms):
+    def test_get_previous_ti_with_map_index(self, create_runtime_ti, mock_supervisor_comms) -> None:
         """Test get_previous_ti with explicit map_index filter."""
 
         task = BaseOperator(task_id="test_task")
@@ -5532,7 +5532,7 @@ class TestRuntimeTaskInstance:
         )
         assert prev_ti.map_index == 1
 
-    def test_get_previous_ti_not_found(self, create_runtime_ti, mock_supervisor_comms):
+    def test_get_previous_ti_not_found(self, create_runtime_ti, mock_supervisor_comms) -> None:
         """Test get_previous_ti when no previous TI exists."""
 
         task = BaseOperator(task_id="test_task")
@@ -5597,7 +5597,7 @@ class TestRuntimeTaskInstance:
             ]
             mock_delete.assert_has_calls(expected_calls)
 
-    def test_xcom_clearing_without_keys_to_clear(self, create_runtime_ti, mock_supervisor_comms):
+    def test_xcom_clearing_without_keys_to_clear(self, create_runtime_ti, mock_supervisor_comms) -> None:
         """Test that no XCom clearing occurs when xcom_keys_to_clear is empty."""
         task = BaseOperator(task_id="test_task")
         runtime_ti = create_runtime_ti(task=task)
@@ -5609,7 +5609,7 @@ class TestRuntimeTaskInstance:
 
             mock_delete.assert_not_called()
 
-    def test_xcom_push_pull_with_slash_in_key(self, create_runtime_ti, mock_supervisor_comms):
+    def test_xcom_push_pull_with_slash_in_key(self, create_runtime_ti, mock_supervisor_comms) -> None:
         """
         Ensure that XCom keys containing slashes are correctly quoted/unquoted
         and do not break API routes (no 400/404).
@@ -5929,7 +5929,7 @@ class TestRuntimeTaskInstance:
             if hasattr(call.kwargs.get("msg"), "rendered_fields")
         )
 
-    def test_get_dag(self, mock_supervisor_comms):
+    def test_get_dag(self, mock_supervisor_comms) -> None:
         """Test that get_dag sends the correct request and returns the dag."""
         mock_supervisor_comms.send.return_value = DagResult(
             dag_id="test_dag",
@@ -6042,7 +6042,7 @@ class TestXComAfterTaskExecution:
             )
 
     @pytest.mark.asyncio
-    async def test_axcom_push_passes_the_task_instance(self, create_runtime_ti):
+    async def test_axcom_push_passes_the_task_instance(self, create_runtime_ti) -> None:
         runtime_ti = create_runtime_ti(task=BaseOperator(task_id="push_task"))
 
         with mock.patch.object(XCom, "_apush", autospec=True) as mock_xcom_apush:
@@ -6415,7 +6415,7 @@ class TestEmailNotifications:
             pytest.param([], False, id="no-email-as-list"),
         ],
     )
-    def test_email_on_retry(self, emails, sent, create_runtime_ti, mock_supervisor_comms):
+    def test_email_on_retry(self, emails, sent, create_runtime_ti, mock_supervisor_comms) -> None:
         """Test email notification on task retry."""
         from airflow.sdk.execution_time.task_runner import finalize, run
 
@@ -6473,7 +6473,7 @@ class TestEmailNotifications:
             pytest.param([], False, id="no-email-as-list"),
         ],
     )
-    def test_email_on_failure(self, emails, sent, create_runtime_ti, mock_supervisor_comms):
+    def test_email_on_failure(self, emails, sent, create_runtime_ti, mock_supervisor_comms) -> None:
         """Test email notification on task failure."""
         from airflow.sdk.exceptions import AirflowFailException
         from airflow.sdk.execution_time.task_runner import finalize, run
@@ -6509,7 +6509,7 @@ class TestEmailNotifications:
                         == 'Try {{try_number}} out of {{max_tries + 1}}<br>Exception:<br>{{exception_html}}<br>Log: <a href="{{ti.log_url}}">Link</a><br>Host: {{ti.hostname}}<br>Mark success: <a href="{{ti.mark_success_url}}">Link</a><br>'
                     )
 
-    def test_email_with_custom_templates(self, create_runtime_ti, mock_supervisor_comms, tmp_path):
+    def test_email_with_custom_templates(self, create_runtime_ti, mock_supervisor_comms, tmp_path) -> None:
         """Test email notification respects custom subject and html_content templates."""
         from airflow.sdk.exceptions import AirflowFailException
 
@@ -6556,7 +6556,7 @@ class TestEmailNotifications:
                 )
                 assert kwargs["from_email"] == self.FROM
 
-    def test_custom_email_backend_is_used(self, create_runtime_ti, mock_supervisor_comms):
+    def test_custom_email_backend_is_used(self, create_runtime_ti, mock_supervisor_comms) -> None:
         """A custom ``[email] email_backend`` is wrapped and invoked with rendered fields."""
         backend = mock.create_autospec(_recording_email_backend)
 
@@ -6597,7 +6597,7 @@ class TestEmailNotifications:
         assert kwargs["conn_id"] == "my_smtp"
         assert kwargs["from_email"] == self.FROM
 
-    def test_unresolvable_email_backend_is_logged(self, create_runtime_ti, mock_supervisor_comms):
+    def test_unresolvable_email_backend_is_logged(self, create_runtime_ti, mock_supervisor_comms) -> None:
         """An unimportable custom backend is logged, and does not silently fall back to SMTP."""
 
         class FailingOperator(BaseOperator):
@@ -6628,7 +6628,7 @@ class TestEmailNotifications:
         log.exception.assert_called()
 
     @pytest.mark.enable_redact
-    def test_rendered_templates_mask_secrets(self, create_runtime_ti, mock_supervisor_comms):
+    def test_rendered_templates_mask_secrets(self, create_runtime_ti, mock_supervisor_comms) -> None:
         """Test that secrets registered with mask_secret() are redacted in rendered template fields."""
         from unittest.mock import call
 
@@ -6710,7 +6710,7 @@ class TestDagParamRuntime:
             SucceedTask(state=TaskInstanceState.SUCCESS, end_date=instant, task_outlets=[], outlet_events=[]),
         )
 
-    def test_dag_param_dag_overwrite(self, create_runtime_ti, mock_supervisor_comms, time_machine):
+    def test_dag_param_dag_overwrite(self, create_runtime_ti, mock_supervisor_comms, time_machine) -> None:
         """Test dag param is overwritten from dagrun config"""
         instant = timezone.datetime(2024, 12, 3, 10, 0)
         time_machine.move_to(instant, tick=False)
@@ -6736,7 +6736,7 @@ class TestDagParamRuntime:
             SucceedTask(state=TaskInstanceState.SUCCESS, end_date=instant, task_outlets=[], outlet_events=[]),
         )
 
-    def test_dag_param_dag_default(self, create_runtime_ti, mock_supervisor_comms, time_machine):
+    def test_dag_param_dag_default(self, create_runtime_ti, mock_supervisor_comms, time_machine) -> None:
         """Test that dag param is correctly resolved by operator"""
         instant = timezone.datetime(2024, 12, 3, 10, 0)
         time_machine.move_to(instant, tick=False)
@@ -6866,7 +6866,7 @@ class TestDagParamRuntime:
 
         assert runtime_ti.task.value == context["params"]["x"] == expected
 
-    def test_dag_argument_matches_mapped_params(self, create_runtime_ti, mock_supervisor_comms):
+    def test_dag_argument_matches_mapped_params(self, create_runtime_ti, mock_supervisor_comms) -> None:
         @dag_decorator(schedule=None, start_date=timezone.datetime(2024, 12, 3))
         def dag_with_argument(x="from-dag"):
             self.ValueOperator.partial(task_id="task_with_argument", value=x).expand(
@@ -7502,7 +7502,7 @@ class TestTaskRunnerCallsCallbacks:
         ],
         ids=["localhost_with_slash", "localhost_no_slash", "domain_with_slash", "domain_no_slash"],
     )
-    def test_runtime_task_instance_log_url_property(self, create_runtime_ti, base_url, expected_url):
+    def test_runtime_task_instance_log_url_property(self, create_runtime_ti, base_url, expected_url) -> None:
         """Test that RuntimeTaskInstance.log_url property correctly handles various base_url formats."""
         task = BaseOperator(task_id="test_task")
         runtime_ti = create_runtime_ti(task=task, dag_id="test_dag", run_id="test_run", try_number=0)
@@ -7527,7 +7527,7 @@ class TestTaskRunnerCallsCallbacks:
                 f"?region_id={runtime_ti.region_id}&region_index=1&try_number=2"
             )
 
-    def test_task_runner_on_failure_callback_context(self, create_runtime_ti):
+    def test_task_runner_on_failure_callback_context(self, create_runtime_ti) -> None:
         """Test that on_failure_callback context has end_date and duration."""
 
         def failure_callback(context):
@@ -7808,7 +7808,7 @@ class TestTriggerDagRunOperator:
     """Tests to verify various aspects of TriggerDagRunOperator"""
 
     @time_machine.travel("2025-01-01 00:00:00", tick=False)
-    def test_handle_trigger_dag_run(self, create_runtime_ti, mock_supervisor_comms):
+    def test_handle_trigger_dag_run(self, create_runtime_ti, mock_supervisor_comms) -> None:
         """Test that TriggerDagRunOperator (with default args) sends the correct message to the Supervisor"""
         from airflow.providers.standard.operators.trigger_dagrun import TriggerDagRunOperator
 
@@ -8348,7 +8348,7 @@ TERMINAL_STATE_CASES = [
 
 
 class TestTaskInstanceMetrics:
-    def test_ti_start_metric_emitted(self, create_runtime_ti, mock_supervisor_comms):
+    def test_ti_start_metric_emitted(self, create_runtime_ti, mock_supervisor_comms) -> None:
         """Test that ti.start metric is emitted at the beginning of task."""
         task = PythonOperator(task_id="test", python_callable=lambda: "success")
         ti = create_runtime_ti(task=task)
@@ -8432,7 +8432,7 @@ class TestTaskInstanceMetrics:
                 f"dag.{ti.dag_id}.{ti.task_id}.duration", 5000.0, tags={"run_type": "manual"}
             )
 
-    def test_operator_successes_metrics_emitted(self, create_runtime_ti, mock_supervisor_comms):
+    def test_operator_successes_metrics_emitted(self, create_runtime_ti, mock_supervisor_comms) -> None:
         """Test that operator_successes and ti_successes metrics are emitted on task success."""
         task = PythonOperator(task_id="test", python_callable=lambda: "success")
         ti = create_runtime_ti(task=task)
@@ -8453,7 +8453,7 @@ class TestTaskInstanceMetrics:
             )
             backend.incr.assert_any_call("ti_successes", tags=stats_tags)
 
-    def test_operator_failures_metrics_emitted(self, create_runtime_ti, mock_supervisor_comms):
+    def test_operator_failures_metrics_emitted(self, create_runtime_ti, mock_supervisor_comms) -> None:
         """Test that operator_failures and ti_failures metrics are emitted on task failure."""
         task = PythonOperator(task_id="test", python_callable=lambda: 1 / 0)
         ti = create_runtime_ti(task=task)
@@ -8582,7 +8582,7 @@ class TestRunExecuteCallable:
         task.on_kill.assert_not_called()
         mock_supervisor_comms.send.assert_not_called()
 
-    def test_applies_execution_timeout(self, mock_supervisor_comms):
+    def test_applies_execution_timeout(self, mock_supervisor_comms) -> None:
         """When a timeout is set and the callable overruns, AirflowTaskTimeout is raised and on_kill is called."""
         task = self._make_task(execution_timeout=timedelta(milliseconds=10))
 
@@ -8595,7 +8595,7 @@ class TestRunExecuteCallable:
         task.on_kill.assert_called_once()
         mock_supervisor_comms.send.assert_called_once_with(SetExecutionTimeout(timeout_seconds=0.01))
 
-    def test_fast_fails_when_timeout_already_elapsed(self, mock_supervisor_comms):
+    def test_fast_fails_when_timeout_already_elapsed(self, mock_supervisor_comms) -> None:
         """A non-positive timeout fast-fails before running the callable and still calls on_kill."""
         task = self._make_task(execution_timeout=timedelta(seconds=-1))
         execute = mock.MagicMock()
@@ -8607,7 +8607,7 @@ class TestRunExecuteCallable:
         task.on_kill.assert_called_once()
         mock_supervisor_comms.send.assert_not_called()
 
-    def test_emits_task_execute_span_at_detail_level_2(self):
+    def test_emits_task_execute_span_at_detail_level_2(self) -> None:
         """At detail level 2, running the callable produces a recorded ``task.execute`` span."""
         exporter = InMemorySpanExporter()
         provider = TracerProvider()
@@ -8654,7 +8654,7 @@ class TestRunExecuteCallable:
         spans = {s.name: s for s in exporter.get_finished_spans()}
         assert spans["operator_child"].parent.span_id == spans["task.execute"].context.span_id
 
-    def test_no_task_execute_span_at_detail_level_1(self):
+    def test_no_task_execute_span_at_detail_level_1(self) -> None:
         """At detail level 1, no ``task.execute`` span is recorded but the callable still runs."""
         exporter = InMemorySpanExporter()
         provider = TracerProvider()
@@ -8674,7 +8674,7 @@ class TestRunExecuteCallable:
         assert "task.execute" not in names
 
 
-def test_dag_add_result(create_runtime_ti, mock_supervisor_comms):
+def test_dag_add_result(create_runtime_ti, mock_supervisor_comms) -> None:
     with DAG(dag_id="test_dag_add_result") as dag:
         task = PythonOperator(task_id="t", python_callable=lambda: 123)
         dag.add_result(task.output)
@@ -8796,7 +8796,7 @@ class TestTaskInstanceStateOperations:
             )
         )
 
-    def test_task_can_delete_state(self, create_runtime_ti, mock_supervisor_comms):
+    def test_task_can_delete_state(self, create_runtime_ti, mock_supervisor_comms) -> None:
         class MyOperator(BaseOperator):
             def execute(self, context):
                 context["task_state_store"].delete("job_id")
@@ -8808,7 +8808,7 @@ class TestTaskInstanceStateOperations:
 
         mock_supervisor_comms.send.assert_any_call(DeleteTaskStateStore(ti_id=runtime_ti.id, key="job_id"))
 
-    def test_task_can_clear_state(self, create_runtime_ti, mock_supervisor_comms):
+    def test_task_can_clear_state(self, create_runtime_ti, mock_supervisor_comms) -> None:
         class MyOperator(BaseOperator):
             def execute(self, context):
                 context["task_state_store"].clear()
@@ -8829,7 +8829,7 @@ class TestTaskInstanceStateOperations:
             return AssetResult(name=actual.uri, uri=actual.uri, group="asset")
         return OKResponse(ok=True)
 
-    def test_asset_state_store_get_and_set(self, create_runtime_ti, mock_supervisor_comms):
+    def test_asset_state_store_get_and_set(self, create_runtime_ti, mock_supervisor_comms) -> None:
         watched = Asset(name="my_asset", uri="s3://bucket/data")
 
         class WatcherOperator(BaseOperator):
@@ -8871,7 +8871,7 @@ class TestTaskInstanceStateOperations:
 
         assert captured["result"] == "2026-01-01T00:00:00+00:00"
 
-    def test_asset_state_store_delete(self, create_runtime_ti, mock_supervisor_comms):
+    def test_asset_state_store_delete(self, create_runtime_ti, mock_supervisor_comms) -> None:
         watched = Asset(name="my_asset", uri="s3://bucket/data")
 
         class WatcherOperator(BaseOperator):
@@ -8888,7 +8888,7 @@ class TestTaskInstanceStateOperations:
             DeleteAssetStateStoreByName(name="my_asset", key="watermark")
         )
 
-    def test_asset_state_store_clear(self, create_runtime_ti, mock_supervisor_comms):
+    def test_asset_state_store_clear(self, create_runtime_ti, mock_supervisor_comms) -> None:
         watched = Asset(name="my_asset", uri="s3://bucket/data")
 
         class WatcherOperator(BaseOperator):
@@ -8903,7 +8903,7 @@ class TestTaskInstanceStateOperations:
 
         mock_supervisor_comms.send.assert_any_call(ClearAssetStateStoreByName(name="my_asset"))
 
-    def test_asset_state_store_uri_ref_inlet(self, create_runtime_ti, mock_supervisor_comms):
+    def test_asset_state_store_uri_ref_inlet(self, create_runtime_ti, mock_supervisor_comms) -> None:
         watched = AssetUriRef(uri="s3://bucket/data")
 
         class WatcherOperator(BaseOperator):
@@ -8986,7 +8986,7 @@ class TestTaskInstanceStateOperations:
             SetAssetStateStoreByName(name="my_asset", key="watermark", value="2026-05-01")
         )
 
-    def test_asset_state_store_multi_inlet(self, create_runtime_ti, mock_supervisor_comms):
+    def test_asset_state_store_multi_inlet(self, create_runtime_ti, mock_supervisor_comms) -> None:
         asset_a = Asset(name="asset_a", uri="s3://bucket/a")
         asset_b = Asset(name="asset_b", uri="s3://bucket/b")
 
@@ -9266,7 +9266,7 @@ class TestRegisterDeserializationAllowedClasses:
     validation is covered by the serde tests.
     """
 
-    def test_registers_real_and_mapped_operators(self):
+    def test_registers_real_and_mapped_operators(self) -> None:
         with DAG("walker_dag") as dag:
             # Non-mapped producer: output_type is a plain attribute.
             _WalkerOperator(task_id="real", output_type=_WalkerModelA)
@@ -9281,7 +9281,7 @@ class TestRegisterDeserializationAllowedClasses:
         assert _WalkerModelA in registered, "real operator output_type not registered"
         assert _WalkerModelB in registered, "mapped operator output_type not registered"
 
-    def test_registers_an_iterated_operator_through_the_operator_it_wraps(self):
+    def test_registers_an_iterated_operator_through_the_operator_it_wraps(self) -> None:
         """An iterated producer declares output_type in partial_kwargs of the operator it iterates."""
         with DAG("walker_dag_iterated") as dag:
             _WalkerOperator.partial(task_id="iterated", output_type=_WalkerModelB).iterate(value=[1, 2])
@@ -9292,7 +9292,7 @@ class TestRegisterDeserializationAllowedClasses:
 
         assert registered == [_WalkerModelB]
 
-    def test_default_operator_registers_nothing(self):
+    def test_default_operator_registers_nothing(self) -> None:
         with DAG("walker_dag_plain") as dag:
             BaseOperator(task_id="plain")
 
@@ -9301,7 +9301,7 @@ class TestRegisterDeserializationAllowedClasses:
             _register_deserialization_allowed_classes(dag, structlog.get_logger())
         assert registered == []
 
-    def test_bad_declaration_is_skipped_not_fatal(self):
+    def test_bad_declaration_is_skipped_not_fatal(self) -> None:
         """A class that fails ``allow_class`` validation is logged and skipped, not raised."""
 
         with DAG("walker_dag_bad") as dag:
@@ -9322,14 +9322,14 @@ def _make_dag_tagged_ti(create_runtime_ti, tags):
     return create_runtime_ti(task=task)
 
 
-def test_stats_tags_dag_tags_disabled_by_default(create_runtime_ti):
+def test_stats_tags_dag_tags_disabled_by_default(create_runtime_ti) -> None:
     """With the flag off (the default), dag tags must not leak into metrics."""
     ti = _make_dag_tagged_ti(create_runtime_ti, ["env:prod", "validation"])
     assert ti.stats_tags == {"dag_id": "tagged_dag", "task_id": "t", "run_type": "manual"}
 
 
 @conf_vars({("metrics", "dag_tags_in_metrics"): "True"})
-def test_stats_tags_without_dag_tags(create_runtime_ti):
+def test_stats_tags_without_dag_tags(create_runtime_ti) -> None:
     tags = _make_dag_tagged_ti(create_runtime_ti, []).stats_tags
     assert tags == {"dag_id": "tagged_dag", "task_id": "t", "run_type": "manual"}
     # run_type must be a plain str, not a DagRunType enum member: DagRunType is a str-enum, so the
@@ -9338,7 +9338,7 @@ def test_stats_tags_without_dag_tags(create_runtime_ti):
 
 
 @conf_vars({("metrics", "dag_tags_in_metrics"): "True"})
-def test_stats_tags_with_standalone_and_key_value_tags(create_runtime_ti):
+def test_stats_tags_with_standalone_and_key_value_tags(create_runtime_ti) -> None:
     ti = _make_dag_tagged_ti(create_runtime_ti, ["env:prod", "validation"])
     assert ti.stats_tags == {
         "env": "prod",

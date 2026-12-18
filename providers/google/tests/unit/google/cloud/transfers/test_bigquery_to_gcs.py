@@ -69,7 +69,7 @@ TEST_EMPTY_TABLE: Table = Table.from_api_repr(TEST_EMPTY_TABLE_API_REPR)
 
 class TestBigQueryToGCSOperator:
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_gcs.BigQueryHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         source_project_dataset_table = f"{PROJECT_ID}:{TEST_DATASET}.{TEST_TABLE_ID}"
         destination_cloud_storage_uris = ["gs://some-bucket/some-file.txt"]
         compression = "NONE"
@@ -130,7 +130,7 @@ class TestBigQueryToGCSOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_gcs.BigQueryHook")
-    def test_execute_deferrable_mode(self, mock_hook):
+    def test_execute_deferrable_mode(self, mock_hook) -> None:
         source_project_dataset_table = f"{PROJECT_ID}:{TEST_DATASET}.{TEST_TABLE_ID}"
         destination_cloud_storage_uris = ["gs://some-bucket/some-file.txt"]
         compression = "NONE"
@@ -193,7 +193,7 @@ class TestBigQueryToGCSOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_gcs.BigQueryHook")
-    def test_execute_deferrable_mode_passes_cancel_on_kill_to_trigger(self, mock_hook):
+    def test_execute_deferrable_mode_passes_cancel_on_kill_to_trigger(self, mock_hook) -> None:
         mock_hook.return_value.split_tablename.return_value = (PROJECT_ID, TEST_DATASET, TEST_TABLE_ID)
         mock_hook.return_value.insert_job.return_value = MagicMock(job_id="real_job_id", error_result=False)
 
@@ -211,7 +211,7 @@ class TestBigQueryToGCSOperator:
         assert exc.value.trigger.cancel_on_kill is False
 
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_gcs.BigQueryHook", autospec=True)
-    def test_execute_deferrable_mode_hands_the_job_location_to_trigger(self, mock_hook):
+    def test_execute_deferrable_mode_hands_the_job_location_to_trigger(self, mock_hook) -> None:
         mock_hook.return_value.split_tablename.return_value = (PROJECT_ID, TEST_DATASET, TEST_TABLE_ID)
         mock_hook.return_value.insert_job.return_value = MagicMock(
             spec=ExtractJob, job_id="real_job_id", error_result=False, location="asia-northeast3"
@@ -231,7 +231,7 @@ class TestBigQueryToGCSOperator:
 
     @pytest.mark.parametrize("cancel_on_kill", [True, False])
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_gcs.BigQueryHook")
-    def test_on_kill(self, mock_hook, cancel_on_kill):
+    def test_on_kill(self, mock_hook, cancel_on_kill) -> None:
         mock_hook.return_value.split_tablename.return_value = (PROJECT_ID, TEST_DATASET, TEST_TABLE_ID)
         mock_hook.return_value.insert_job.return_value = MagicMock(
             spec=ExtractJob, job_id="real_job_id", error_result=False, location="US"
@@ -257,7 +257,7 @@ class TestBigQueryToGCSOperator:
             mock_hook.return_value.cancel_job.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_gcs.BigQueryHook", autospec=True)
-    def test_on_kill_while_waiting_cancels_the_job_at_its_location(self, mock_hook):
+    def test_on_kill_while_waiting_cancels_the_job_at_its_location(self, mock_hook) -> None:
         mock_hook.return_value.split_tablename.return_value = (PROJECT_ID, TEST_DATASET, TEST_TABLE_ID)
         job = MagicMock(spec=ExtractJob, job_id="real_job_id", error_result=False, location="asia-northeast3")
         mock_hook.return_value.insert_job.return_value = job
@@ -275,7 +275,7 @@ class TestBigQueryToGCSOperator:
             job_id="real_job_id", project_id=JOB_PROJECT_ID, location="asia-northeast3"
         )
 
-    def test_on_kill_before_execute(self):
+    def test_on_kill_before_execute(self) -> None:
         operator = BigQueryToGCSOperator(
             task_id=TASK_ID,
             source_project_dataset_table=f"{PROJECT_ID}:{TEST_DATASET}.{TEST_TABLE_ID}",
@@ -285,7 +285,7 @@ class TestBigQueryToGCSOperator:
 
         operator.on_kill()
 
-    def test_execute_complete_reassigns_job_id(self):
+    def test_execute_complete_reassigns_job_id(self) -> None:
         """Assert that we use job_id from event after deferral."""
 
         operator = BigQueryToGCSOperator(
@@ -305,7 +305,7 @@ class TestBigQueryToGCSOperator:
         )
         assert operator.job_id == job_id
 
-    def test_execute_complete_returns_destination_cloud_storage_uris(self):
+    def test_execute_complete_returns_destination_cloud_storage_uris(self) -> None:
         """Assert that self.destination_cloud_storage_uris is returned by execute_complete."""
 
         operator = BigQueryToGCSOperator(
@@ -358,7 +358,7 @@ class TestBigQueryToGCSOperator:
         assert lineage.outputs[0].name == expected_dataset_name
 
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_gcs.BigQueryHook")
-    def test_get_openlineage_facets_on_complete_gcs_multiple_uris(self, mock_hook):
+    def test_get_openlineage_facets_on_complete_gcs_multiple_uris(self, mock_hook) -> None:
         operator = BigQueryToGCSOperator(
             project_id=JOB_PROJECT_ID,
             task_id=TASK_ID,
@@ -382,7 +382,7 @@ class TestBigQueryToGCSOperator:
         assert lineage.outputs[3].name == "/"
 
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_gcs.BigQueryHook")
-    def test_get_openlineage_facets_on_complete_bq_dataset(self, mock_hook):
+    def test_get_openlineage_facets_on_complete_bq_dataset(self, mock_hook) -> None:
         source_project_dataset_table = f"{PROJECT_ID}.{TEST_DATASET}.{TEST_TABLE_ID}"
 
         expected_input_dataset_facets = {
@@ -415,7 +415,7 @@ class TestBigQueryToGCSOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_gcs.BigQueryHook")
-    def test_get_openlineage_facets_on_complete_bq_dataset_empty_table(self, mock_hook):
+    def test_get_openlineage_facets_on_complete_bq_dataset_empty_table(self, mock_hook) -> None:
         source_project_dataset_table = f"{PROJECT_ID}.{TEST_DATASET}.{TEST_TABLE_ID}"
 
         mock_hook.return_value.split_tablename.return_value = (PROJECT_ID, TEST_DATASET, TEST_TABLE_ID)
@@ -438,7 +438,7 @@ class TestBigQueryToGCSOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_gcs.BigQueryHook")
-    def test_get_openlineage_facets_on_complete_gcs_no_wildcard_empty_table(self, mock_hook):
+    def test_get_openlineage_facets_on_complete_gcs_no_wildcard_empty_table(self, mock_hook) -> None:
         source_project_dataset_table = f"{PROJECT_ID}.{TEST_DATASET}.{TEST_TABLE_ID}"
         destination_cloud_storage_uris = [f"gs://{TEST_BUCKET}/{TEST_FOLDER}/{TEST_OBJECT_NO_WILDCARD}"]
         real_job_id = "123456_hash"
@@ -474,7 +474,7 @@ class TestBigQueryToGCSOperator:
         assert lineage.job_facets == {}
 
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_gcs.BigQueryHook")
-    def test_get_openlineage_facets_on_complete_gcs_wildcard_full_table(self, mock_hook):
+    def test_get_openlineage_facets_on_complete_gcs_wildcard_full_table(self, mock_hook) -> None:
         source_project_dataset_table = f"{PROJECT_ID}.{TEST_DATASET}.{TEST_TABLE_ID}"
         destination_cloud_storage_uris = [f"gs://{TEST_BUCKET}/{TEST_FOLDER}/{TEST_OBJECT_WILDCARD}"]
         real_job_id = "123456_hash"

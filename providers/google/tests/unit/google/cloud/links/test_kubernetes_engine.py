@@ -50,7 +50,7 @@ def _mock_context():
 
 
 class TestKubernetesEngineClusterLink:
-    def test_get_link(self):
+    def test_get_link(self) -> None:
         result = KubernetesEngineClusterLink()._format_link(
             location=TEST_LOCATION, cluster_name=TEST_CLUSTER_NAME, project_id=TEST_PROJECT_ID
         )
@@ -58,7 +58,7 @@ class TestKubernetesEngineClusterLink:
             BASE_LINK + "/kubernetes/clusters/details/us-central1/test-cluster/details?project=test-project"
         )
 
-    def test_persist_accepts_a_cluster_dict(self):
+    def test_persist_accepts_a_cluster_dict(self) -> None:
         mock_context = _mock_context()
 
         KubernetesEngineClusterLink.persist(mock_context, cluster={"name": TEST_CLUSTER_NAME})
@@ -68,7 +68,7 @@ class TestKubernetesEngineClusterLink:
             value={"cluster_name": TEST_CLUSTER_NAME},
         )
 
-    def test_persist_accepts_a_cluster_object(self):
+    def test_persist_accepts_a_cluster_object(self) -> None:
         mock_context = _mock_context()
 
         KubernetesEngineClusterLink.persist(mock_context, cluster=Cluster(name=TEST_CLUSTER_NAME))
@@ -78,7 +78,7 @@ class TestKubernetesEngineClusterLink:
             value={"cluster_name": TEST_CLUSTER_NAME},
         )
 
-    def test_persist_without_cluster_raises(self):
+    def test_persist_without_cluster_raises(self) -> None:
         mock_context = _mock_context()
 
         with pytest.raises(ValueError, match="Cluster must be provided for KubernetesEngineClusterLink."):
@@ -86,7 +86,7 @@ class TestKubernetesEngineClusterLink:
 
 
 class TestKubernetesEnginePodLink:
-    def test_get_link(self):
+    def test_get_link(self) -> None:
         result = KubernetesEnginePodLink()._format_link(
             location=TEST_LOCATION,
             cluster_name=TEST_CLUSTER_NAME,
@@ -99,7 +99,7 @@ class TestKubernetesEnginePodLink:
             + "/kubernetes/pod/us-central1/test-cluster/test-namespace/test-pod-1/details?project=test-project"
         )
 
-    def test_persist(self):
+    def test_persist(self) -> None:
         mock_context = _mock_context()
 
         KubernetesEnginePodLink.persist(
@@ -122,7 +122,7 @@ class TestKubernetesEnginePodLink:
 
 
 class TestKubernetesEngineJobLink:
-    def test_get_link(self):
+    def test_get_link(self) -> None:
         result = KubernetesEngineJobLink()._format_link(
             location=TEST_LOCATION,
             cluster_name=TEST_CLUSTER_NAME,
@@ -137,7 +137,7 @@ class TestKubernetesEngineJobLink:
 
 
 class TestKubernetesEngineWorkloadsLink:
-    def test_get_link_builds_the_console_deep_link(self):
+    def test_get_link_builds_the_console_deep_link(self) -> None:
         result = KubernetesEngineWorkloadsLink()._format_link(
             location=TEST_LOCATION,
             cluster_name=TEST_CLUSTER_NAME,

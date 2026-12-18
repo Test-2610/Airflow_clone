@@ -135,7 +135,7 @@ class TestEventDrivenDag:
         response = self.airflow_client.get_task_instances(CONSUMER_DAG_ID, run_id)
         return {ti["task_id"]: ti["state"] for ti in response["task_instances"]}
 
-    def test_producer_triggers_consumer_and_kafka_offsets(self, compose_instance):
+    def test_producer_triggers_consumer_and_kafka_offsets(self, compose_instance) -> None:
         """Trigger the producer once and verify 9 consumer runs and Kafka offsets.
 
         Steps:

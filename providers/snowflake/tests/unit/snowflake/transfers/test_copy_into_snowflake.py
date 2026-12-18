@@ -35,7 +35,7 @@ from airflow.providers.snowflake.transfers.copy_into_snowflake import CopyFromEx
 
 class TestCopyFromExternalStageToSnowflake:
     @mock.patch("airflow.providers.snowflake.transfers.copy_into_snowflake.SnowflakeHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         CopyFromExternalStageToSnowflakeOperator(
             table="table",
             file_format="CSV",
@@ -82,7 +82,7 @@ class TestCopyFromExternalStageToSnowflake:
         assert isinstance(handler, Callable)
 
     @mock.patch("airflow.providers.snowflake.transfers.copy_into_snowflake.SnowflakeHook")
-    def test_get_openlineage_facets_on_complete(self, mock_hook):
+    def test_get_openlineage_facets_on_complete(self, mock_hook) -> None:
         mock_hook().run.return_value = [
             {"file": "s3://aws_bucket_name/dir1/file.csv"},
             {"file": "s3://aws_bucket_name_2"},
@@ -133,7 +133,7 @@ class TestCopyFromExternalStageToSnowflake:
 
     @pytest.mark.parametrize("rows", (None, []))
     @mock.patch("airflow.providers.snowflake.transfers.copy_into_snowflake.SnowflakeHook")
-    def test_get_openlineage_facets_on_complete_with_empty_inputs(self, mock_hook, rows):
+    def test_get_openlineage_facets_on_complete_with_empty_inputs(self, mock_hook, rows) -> None:
         mock_hook().run.return_value = rows
         mock_hook().get_openlineage_database_info.return_value = DatabaseInfo(
             scheme="snowflake_scheme", authority="authority", database="actual_database"
@@ -168,7 +168,7 @@ class TestCopyFromExternalStageToSnowflake:
         )
 
     @mock.patch("airflow.providers.snowflake.transfers.copy_into_snowflake.SnowflakeHook")
-    def test_get_openlineage_facets_on_complete_unsupported_azure_uri(self, mock_hook):
+    def test_get_openlineage_facets_on_complete_unsupported_azure_uri(self, mock_hook) -> None:
         mock_hook().run.return_value = [
             {"file": "s3://aws_bucket_name/dir1/file.csv"},
             {"file": "gs://gcp_bucket_name/dir2/file.csv"},
@@ -280,7 +280,7 @@ class TestCopyFromExternalStageToSnowflake:
         )
 
     @mock.patch("airflow.providers.snowflake.transfers.copy_into_snowflake.SnowflakeHook")
-    def test_extract_openlineage_unique_dataset_paths_directly(self, mock_hook):
+    def test_extract_openlineage_unique_dataset_paths_directly(self, mock_hook) -> None:
         # Direct test of the _extract_openlineage_unique_dataset_paths method
         test_cases = [
             # Multiple files in same directory
@@ -368,7 +368,7 @@ class TestCopyFromExternalStageToSnowflake:
             )
 
     @mock.patch("airflow.providers.snowflake.transfers.copy_into_snowflake.SnowflakeHook")
-    def test_get_openlineage_facets_on_complete_with_actual_snowflake_output(self, mock_hook):
+    def test_get_openlineage_facets_on_complete_with_actual_snowflake_output(self, mock_hook) -> None:
         # Test with actual output format from Snowflake
         mock_hook().run.return_value = [
             {
@@ -420,7 +420,7 @@ class TestCopyFromExternalStageToSnowflake:
         )
 
     @mock.patch("airflow.providers.snowflake.transfers.copy_into_snowflake.SnowflakeHook")
-    def test_get_openlineage_facets_on_complete_with_mixed_valid_and_invalid_uris(self, mock_hook):
+    def test_get_openlineage_facets_on_complete_with_mixed_valid_and_invalid_uris(self, mock_hook) -> None:
         # Test with a mix of valid and invalid URIs from different cloud providers
         mock_hook().run.return_value = [
             # Valid URIs
@@ -502,7 +502,7 @@ class TestCopyFromExternalStageToSnowflake:
         assert result.job_facets["sql"].query == expected_sql
 
     @mock.patch("airflow.providers.snowflake.transfers.copy_into_snowflake.SnowflakeHook")
-    def test_get_openlineage_facets_on_complete_with_empty_directory(self, mock_hook):
+    def test_get_openlineage_facets_on_complete_with_empty_directory(self, mock_hook) -> None:
         # Test with a response indicating no files were processed (empty directory)
         mock_hook().run.return_value = [
             {
@@ -550,7 +550,7 @@ class TestCopyFromExternalStageToSnowflake:
             job_facets={"sql": SQLJobFacet(query=expected_sql)},
         )
 
-    def test_init_with_invalid_parameters(self):
+    def test_init_with_invalid_parameters(self) -> None:
         # Test by passing invalid parameters to the operator
         import re
 

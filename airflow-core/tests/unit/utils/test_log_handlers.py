@@ -123,7 +123,7 @@ class TestFileTaskLogHandler:
     def teardown_method(self):
         self.clean_up()
 
-    def test_default_task_logging_setup(self):
+    def test_default_task_logging_setup(self) -> None:
         # file task handler is used by default.
         logger = logging.getLogger(TASK_LOGGER)
         handlers = logger.handlers
@@ -131,7 +131,7 @@ class TestFileTaskLogHandler:
         handler = handlers[0]
         assert handler.name == FILE_TASK_HANDLER
 
-    def test_file_task_handler_when_ti_value_is_invalid(self, dag_maker):
+    def test_file_task_handler_when_ti_value_is_invalid(self, dag_maker) -> None:
         def task_callable(ti):
             ti.log.info("test")
 
@@ -181,7 +181,7 @@ class TestFileTaskLogHandler:
         os.remove(log_filename)
 
     @pytest.mark.parametrize("ti_state", [TaskInstanceState.SKIPPED, TaskInstanceState.UPSTREAM_FAILED])
-    def test_file_task_handler_when_ti_is_not_run(self, dag_maker, ti_state):
+    def test_file_task_handler_when_ti_is_not_run(self, dag_maker, ti_state) -> None:
         def task_callable(ti):
             ti.log.info("test")
 
@@ -219,7 +219,7 @@ class TestFileTaskLogHandler:
         # Remove the generated tmp log file.
         os.remove(log_filename)
 
-    def test_file_task_handler(self, dag_maker, session):
+    def test_file_task_handler(self, dag_maker, session) -> None:
         def task_callable(ti):
             ti.log.info("test")
 
@@ -382,7 +382,7 @@ class TestFileTaskLogHandler:
         (executor_name,), _ = load_executor.call_args
         assert (executor_name.alias, executor_name.team_name) == expected
 
-    def test_file_task_handler_running(self, dag_maker):
+    def test_file_task_handler_running(self, dag_maker) -> None:
         def task_callable(ti):
             ti.log.info("test")
 
@@ -423,7 +423,7 @@ class TestFileTaskLogHandler:
         # Remove the generated tmp log file.
         os.remove(log_filename)
 
-    def test_file_task_handler_rotate_size_limit(self, dag_maker):
+    def test_file_task_handler_rotate_size_limit(self, dag_maker) -> None:
         def reset_log_config(update_conf):
             import logging.config
 
@@ -500,7 +500,7 @@ class TestFileTaskLogHandler:
         os.remove(log_rotate_1_name)
 
     @patch("airflow.utils.log.file_task_handler.FileTaskHandler._read_from_local")
-    def test__read_when_local(self, mock_read_local, create_task_instance):
+    def test__read_when_local(self, mock_read_local, create_task_instance) -> None:
         """
         Test if local log file exists, then values returned from _read_from_local should be incorporated
         into returned log.
@@ -522,7 +522,7 @@ class TestFileTaskLogHandler:
         assert metadata == {"end_of_log": True}
 
     @patch("airflow.utils.log.file_task_handler.FileTaskHandler._read_from_local")
-    def test__read_when_local_respects_log_pos_metadata(self, mock_read_local, create_task_instance):
+    def test__read_when_local_respects_log_pos_metadata(self, mock_read_local, create_task_instance) -> None:
         path = Path(
             "dag_id=dag_for_testing_local_log_read/run_id=scheduled__2016-01-01T00:00:00+00:00/task_id=task_for_testing_local_log_read/attempt=1.log"
         )
@@ -646,7 +646,7 @@ class TestFileTaskLogHandler:
         assert extract_events(log_handler_output_stream) == ["line 3"]
         assert metadata == expected_metadata
 
-    def test__read_from_local(self, tmp_path):
+    def test__read_from_local(self, tmp_path) -> None:
         """Tests the behavior of method _read_from_local"""
         path1 = tmp_path / "hello1.log"
         path2 = tmp_path / "hello1.log.suffix.log"
@@ -742,7 +742,7 @@ class TestFileTaskLogHandler:
         assert metadata == {"end_of_log": True}
 
     @pytest.mark.parametrize("is_historical", [False, True])
-    def test_read_served_logs(self, is_historical, create_task_instance, session):
+    def test_read_served_logs(self, is_historical, create_task_instance, session) -> None:
         ti = create_task_instance(
             state=TaskInstanceState.SUCCESS,
             hostname="test_hostname",
@@ -754,7 +754,7 @@ class TestFileTaskLogHandler:
         sources, _ = fth._read_from_logs_server(ti, "test.log")
         assert len(sources) > 0
 
-    def test_add_triggerer_suffix(self):
+    def test_add_triggerer_suffix(self) -> None:
         sample = "any/path/to/thing.txt"
         assert FileTaskHandler.add_triggerer_suffix(sample) == sample + ".trigger"
         assert FileTaskHandler.add_triggerer_suffix(sample, job_id=None) == sample + ".trigger"
@@ -762,7 +762,7 @@ class TestFileTaskLogHandler:
         assert FileTaskHandler.add_triggerer_suffix(sample, job_id="123") == sample + ".trigger.123.log"
 
     @pytest.mark.parametrize("is_a_trigger", [True, False])
-    def test_set_context_trigger(self, create_dummy_dag, dag_maker, is_a_trigger, session, tmp_path):
+    def test_set_context_trigger(self, create_dummy_dag, dag_maker, is_a_trigger, session, tmp_path) -> None:
         create_dummy_dag(dag_id="test_fth", task_id="dummy")
         (ti,) = dag_maker.create_dagrun(logical_date=pendulum.datetime(2023, 1, 1, tz="UTC")).task_instances
         assert isinstance(ti, TaskInstance)
@@ -854,7 +854,7 @@ class TestFileTaskLogHandler:
 
 @pytest.mark.parametrize("logical_date", ((None), (DEFAULT_DATE)))
 class TestFilenameRendering:
-    def test_python_formatting(self, create_log_template, create_task_instance, logical_date):
+    def test_python_formatting(self, create_log_template, create_task_instance, logical_date) -> None:
         create_log_template("{dag_id}/{task_id}/{logical_date}/{try_number}.log")
         filename_rendering_ti = create_task_instance(
             dag_id="dag_for_testing_filename_rendering",
@@ -897,7 +897,7 @@ class TestFilenameRendering:
         rendered_filename = fth._render_filename(filename_rendering_ti, 42)
         assert rendered_filename == expected_filename
 
-    def test_jinja_rendering(self, create_log_template, create_task_instance, logical_date):
+    def test_jinja_rendering(self, create_log_template, create_task_instance, logical_date) -> None:
         create_log_template("{{ ti.dag_id }}/{{ ti.task_id }}/{{ ts }}/{{ try_number }}.log")
         filename_rendering_ti = create_task_instance(
             dag_id="dag_for_testing_filename_rendering",
@@ -964,7 +964,7 @@ class TestFilenameRendering:
 
 
 class TestLogUrl:
-    def test_log_retrieval_valid(self, create_task_instance):
+    def test_log_retrieval_valid(self, create_task_instance) -> None:
         log_url_ti = create_task_instance(
             dag_id="dag_for_testing_filename_rendering",
             task_id="task_for_testing_filename_rendering",
@@ -975,7 +975,7 @@ class TestLogUrl:
         actual = FileTaskHandler("")._get_log_retrieval_url(log_url_ti, "DYNAMIC_PATH")
         assert actual == ("http://hostname:8793/log/DYNAMIC_PATH", "DYNAMIC_PATH")
 
-    def test_log_retrieval_valid_trigger(self, create_task_instance):
+    def test_log_retrieval_valid_trigger(self, create_task_instance) -> None:
         ti = create_task_instance(
             dag_id="dag_for_testing_filename_rendering",
             task_id="task_for_testing_filename_rendering",
@@ -995,7 +995,7 @@ class TestLogUrl:
             "DYNAMIC_PATH.trigger.123.log",
         )
 
-    def test_log_retrieval_trigger_uses_trigger_log_server_port(self, create_task_instance):
+    def test_log_retrieval_trigger_uses_trigger_log_server_port(self, create_task_instance) -> None:
         with conf_vars({("logging", "trigger_log_server_port"): "9001"}):
             ti = create_task_instance(
                 dag_id="dag_for_testing_filename_rendering",
@@ -1016,7 +1016,7 @@ class TestLogUrl:
                 "DYNAMIC_PATH.trigger.123.log",
             )
 
-    def test_log_retrieval_trigger_falls_back_to_deprecated_config(self, create_task_instance):
+    def test_log_retrieval_trigger_falls_back_to_deprecated_config(self, create_task_instance) -> None:
         with conf_vars(
             {
                 ("logging", "trigger_log_server_port"): None,
@@ -1042,7 +1042,7 @@ class TestLogUrl:
                 "DYNAMIC_PATH.trigger.123.log",
             )
 
-    def test_log_retrieval_trigger_prefers_new_config_over_deprecated(self, create_task_instance):
+    def test_log_retrieval_trigger_prefers_new_config_over_deprecated(self, create_task_instance) -> None:
         with conf_vars(
             {
                 ("logging", "trigger_log_server_port"): "9001",
@@ -1068,7 +1068,7 @@ class TestLogUrl:
                 "DYNAMIC_PATH.trigger.123.log",
             )
 
-    def test_log_retrieval_trigger_warns_on_deprecated_config(self, create_task_instance):
+    def test_log_retrieval_trigger_warns_on_deprecated_config(self, create_task_instance) -> None:
         with conf_vars(
             {
                 ("logging", "trigger_log_server_port"): None,
@@ -1129,7 +1129,7 @@ AIRFLOW_CTX_DAG_RUN_ID=manual__2022-11-16T08:05:52.324532+00:00
         (100, 2),
     ],
 )
-def test__stream_lines_by_chunk(chunk_size, expected_read_calls):
+def test__stream_lines_by_chunk(chunk_size, expected_read_calls) -> None:
     # Mock CHUNK_SIZE to a smaller value to test
     with mock.patch("airflow.utils.log.file_task_handler.CHUNK_SIZE", chunk_size):
         log_io = io.StringIO("line1\nline2\nline3\nline4\n")
@@ -1172,7 +1172,7 @@ def test__stream_lines_by_chunk(chunk_size, expected_read_calls):
 @mock.patch(
     "airflow.utils.log.file_task_handler.CHUNK_SIZE", 10
 )  # Mock CHUNK_SIZE to a smaller value for testing
-def test__stream_lines_by_chunk_error_handling(seekable, closed, unexpected_exception):
+def test__stream_lines_by_chunk_error_handling(seekable, closed, unexpected_exception) -> None:
     """
     Test that _stream_lines_by_chunk handles errors correctly.
     """
@@ -1218,7 +1218,7 @@ def test__stream_lines_by_chunk_error_handling(seekable, closed, unexpected_exce
         assert result == [], "Expected no lines to be yield from a stream that raised an exception."
 
 
-def test__log_stream_to_parsed_log_stream():
+def test__log_stream_to_parsed_log_stream() -> None:
     parsed_log_stream = log_stream_to_parsed_log_stream(io.StringIO(log_sample))
 
     actual_timestamps = []
@@ -1255,7 +1255,7 @@ def test__log_stream_to_parsed_log_stream():
     ]
 
 
-def test__create_sort_key():
+def test__create_sort_key() -> None:
     # assert _sort_key should return int
     sort_key = _create_sort_key(pendulum.parse("2022-11-16T00:05:54.278000-08:00"), 10)
     assert sort_key == 16685859542780000010
@@ -1284,7 +1284,7 @@ def test__create_sort_key():
         ),
     ],
 )
-def test__is_sort_key_with_default_timestamp(timestamp, line_num, expected):
+def test__is_sort_key_with_default_timestamp(timestamp, line_num, expected) -> None:
     assert _is_sort_key_with_default_timestamp(_create_sort_key(timestamp, line_num)) == expected
 
 
@@ -1341,11 +1341,11 @@ def test__is_sort_key_with_default_timestamp(timestamp, line_num, expected):
         ),
     ],
 )
-def test__is_logs_stream_like(log_stream, expected):
+def test__is_logs_stream_like(log_stream, expected) -> None:
     assert _is_logs_stream_like(log_stream) == expected
 
 
-def test__add_log_from_parsed_log_streams_to_heap():
+def test__add_log_from_parsed_log_streams_to_heap() -> None:
     """
     Test cases:
 
@@ -1454,7 +1454,7 @@ def test__add_log_from_parsed_log_streams_to_heap():
         ),
     ],
 )
-def test__flush_logs_out_of_heap(heap_setup, flush_size, last_log, expected_events):
+def test__flush_logs_out_of_heap(heap_setup, flush_size, last_log, expected_events) -> None:
     """Test the _flush_logs_out_of_heap function with different scenarios."""
 
     # Create structured log messages from the test setup
@@ -1490,7 +1490,7 @@ def test__flush_logs_out_of_heap(heap_setup, flush_size, last_log, expected_even
     assert last_log_obj.event == expected_events[-1]
 
 
-def test_interleave_interleaves():
+def test_interleave_interleaves() -> None:
     log_sample1 = [
         "[2022-11-16T00:05:54.278-0800] {taskinstance.py:1258} INFO - Starting attempt 1 of 1",
     ]
@@ -1599,7 +1599,7 @@ def test_interleave_interleaves():
     assert results == expected
 
 
-def test_interleave_logs_correct_ordering():
+def test_interleave_logs_correct_ordering() -> None:
     """
     Notice there are two messages with timestamp `2023-01-17T12:47:11.883-0800`.
     In this case, these should appear in correct order and be deduped in result.
@@ -1622,7 +1622,7 @@ def test_interleave_logs_correct_ordering():
     assert sample_with_dupe == "\n".join(logs)
 
 
-def test_interleave_logs_correct_dedupe():
+def test_interleave_logs_correct_dedupe() -> None:
     sample_without_dupe = """test,
     test,
     test,
@@ -1643,7 +1643,7 @@ def test_interleave_logs_correct_dedupe():
     assert sample_without_dupe == "\n".join(logs)
 
 
-def test_permissions_for_new_directories(tmp_path):
+def test_permissions_for_new_directories(tmp_path) -> None:
     # Set umask to 0o027: owner rwx, group rx-w, other -rwx
     old_umask = os.umask(0o027)
     try:
@@ -1670,7 +1670,7 @@ log_url = f"{worker_url}/log/{log_location}"
 
 
 @mock.patch("requests.adapters.HTTPAdapter.send")
-def test_fetch_logs_from_service_with_not_matched_no_proxy(mock_send, monkeypatch):
+def test_fetch_logs_from_service_with_not_matched_no_proxy(mock_send, monkeypatch) -> None:
     monkeypatch.setenv("http_proxy", "http://proxy.example.com")
     monkeypatch.setenv("no_proxy", "localhost")
 
@@ -1689,7 +1689,7 @@ def test_fetch_logs_from_service_with_not_matched_no_proxy(mock_send, monkeypatc
 
 
 @mock.patch("requests.adapters.HTTPAdapter.send")
-def test_fetch_logs_from_service_with_cidr_no_proxy(mock_send, monkeypatch):
+def test_fetch_logs_from_service_with_cidr_no_proxy(mock_send, monkeypatch) -> None:
     monkeypatch.setenv("http_proxy", "http://proxy.example.com")
     monkeypatch.setenv("no_proxy", "10.0.0.0/8")
 

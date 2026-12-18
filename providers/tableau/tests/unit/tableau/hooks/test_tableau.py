@@ -124,7 +124,7 @@ class TestTableauHook:
 
     @patch("tableauserverclient.TableauAuth")
     @patch("tableauserverclient.Server")
-    def test_get_conn_auth_via_password_and_site_in_connection(self, mock_server, mock_tableau_auth):
+    def test_get_conn_auth_via_password_and_site_in_connection(self, mock_server, mock_tableau_auth) -> None:
         """
         Test get conn auth via password
         """
@@ -140,7 +140,7 @@ class TestTableauHook:
 
     @patch("tableauserverclient.JWTAuth")
     @patch("tableauserverclient.Server")
-    def test_jwt_auth(self, mock_server, mock_tableau_jwt_auth):
+    def test_jwt_auth(self, mock_server, mock_tableau_jwt_auth) -> None:
         """
         Test get conn using JWT authentication via a token string
         """
@@ -155,7 +155,7 @@ class TestTableauHook:
 
     @patch("tableauserverclient.JWTAuth")
     @patch("tableauserverclient.Server")
-    def test_jwt_auth_with_ssl(self, mock_server, mock_tableau_jwt_auth):
+    def test_jwt_auth_with_ssl(self, mock_server, mock_tableau_jwt_auth) -> None:
         """
         Test get conn using JWT authentication via a token string and ssl
         """
@@ -176,7 +176,7 @@ class TestTableauHook:
             mock_server.return_value.auth.sign_in.assert_called_once_with(mock_tableau_jwt_auth.return_value)
         mock_server.return_value.auth.sign_out.assert_called_once_with()
 
-    def test_jwt_auth_with_no_token_provided(self):
+    def test_jwt_auth_with_no_token_provided(self) -> None:
         """
         Test get conn using JWT authentication without providing a token
         """
@@ -247,7 +247,7 @@ class TestTableauHook:
         mock_server.return_value.auth.sign_out.assert_called_once_with()
 
     @patch("tableauserverclient.TableauAuth")
-    def test_both_auth(self, mock_tableau_auth):
+    def test_both_auth(self, mock_tableau_auth) -> None:
         """
         Test whether an error is thrown if both auth types are set
         """
@@ -260,7 +260,7 @@ class TestTableauHook:
 
     @patch("tableauserverclient.TableauAuth")
     @patch("tableauserverclient.Server")
-    def test_get_conn_ssl_cert_path(self, mock_server, mock_tableau_auth):
+    def test_get_conn_ssl_cert_path(self, mock_server, mock_tableau_auth) -> None:
         """
         Test get conn with SSL parameters, verify as path
         """
@@ -282,7 +282,7 @@ class TestTableauHook:
 
     @patch("tableauserverclient.TableauAuth")
     @patch("tableauserverclient.Server")
-    def test_get_conn_ssl_default(self, mock_server, mock_tableau_auth):
+    def test_get_conn_ssl_default(self, mock_server, mock_tableau_auth) -> None:
         """
         Test get conn with default SSL parameters
         """
@@ -302,7 +302,7 @@ class TestTableauHook:
 
     @patch("tableauserverclient.TableauAuth")
     @patch("tableauserverclient.Server")
-    def test_get_conn_ssl_disabled(self, mock_server, mock_tableau_auth):
+    def test_get_conn_ssl_disabled(self, mock_server, mock_tableau_auth) -> None:
         """
         Test get conn with default SSL disabled parameters
         """
@@ -321,7 +321,7 @@ class TestTableauHook:
 
     @patch("tableauserverclient.TableauAuth")
     @patch("tableauserverclient.Server")
-    def test_get_conn_ssl_bool_param(self, mock_server, mock_tableau_auth):
+    def test_get_conn_ssl_bool_param(self, mock_server, mock_tableau_auth) -> None:
         """
         Test get conn with SSL Verify parameter as bool
         """
@@ -340,7 +340,7 @@ class TestTableauHook:
 
     @patch("tableauserverclient.TableauAuth")
     @patch("tableauserverclient.Server")
-    def test_get_conn_uses_schema_when_configured(self, mock_server, mock_tableau_auth):
+    def test_get_conn_uses_schema_when_configured(self, mock_server, mock_tableau_auth) -> None:
         """
         Test that Server is constructed with the schema prepended to the host when schema is configured.
         """
@@ -350,7 +350,7 @@ class TestTableauHook:
 
     @patch("tableauserverclient.TableauAuth")
     @patch("tableauserverclient.Server")
-    def test_get_conn_uses_host_only_without_schema(self, mock_server, mock_tableau_auth):
+    def test_get_conn_uses_host_only_without_schema(self, mock_server, mock_tableau_auth) -> None:
         """
         Test that Server is constructed with the host only when no schema is configured (backward compatibility).
         """
@@ -361,7 +361,7 @@ class TestTableauHook:
     @patch("tableauserverclient.TableauAuth")
     @patch("tableauserverclient.Server")
     @patch("tableauserverclient.Pager", return_value=[1, 2, 3])
-    def test_get_all(self, mock_pager, mock_server, mock_tableau_auth):
+    def test_get_all(self, mock_pager, mock_server, mock_tableau_auth) -> None:
         """
         Test get all
         """
@@ -380,7 +380,7 @@ class TestTableauHook:
         ],
     )
     @patch("tableauserverclient.Server")
-    def test_get_job_status(self, mock_tableau_server, finish_code, expected_status):
+    def test_get_job_status(self, mock_tableau_server, finish_code, expected_status) -> None:
         """
         Test get job status
         """
@@ -392,7 +392,7 @@ class TestTableauHook:
 
     @patch("time.sleep", return_value=None)
     @patch("tableauserverclient.Server")
-    def test_wait_for_state(self, mock_tableau_server, sleep_mock):
+    def test_wait_for_state(self, mock_tableau_server, sleep_mock) -> None:
         """
         Test wait_for_state
         """
@@ -462,7 +462,7 @@ class TestTableauHook:
             )
 
     @patch("tableauserverclient.Server")
-    def test_wait_for_state_timeout(self, mock_tableau_server):
+    def test_wait_for_state_timeout(self, mock_tableau_server) -> None:
         """A job stuck in PENDING raises TimeoutError once the timeout elapses."""
         clock = {"t": 0.0}
         with TableauHook(tableau_conn_id="tableau_test_password") as tableau_hook:
@@ -528,7 +528,7 @@ class TestTableauHook:
 
     @patch("time.sleep", return_value=None)
     @patch("tableauserverclient.Server")
-    def test_wait_for_state_timeout_success_before_elapsed(self, mock_tableau_server, sleep_mock):
+    def test_wait_for_state_timeout_success_before_elapsed(self, mock_tableau_server, sleep_mock) -> None:
         """timeout does not interfere when the job finishes before it elapses."""
         with TableauHook(tableau_conn_id="tableau_test_password") as tableau_hook:
             tableau_hook.get_job_status = MagicMock(

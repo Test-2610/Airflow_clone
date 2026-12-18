@@ -34,5 +34,5 @@ from airflow.providers.fab.auth_manager.security_manager.passwords import is_emp
         pytest.param("a\x00", False, id="trailing-nul"),
     ],
 )
-def test_is_empty_password(password, expected):
+def test_is_empty_password(password, expected) -> None:
     assert is_empty_password(password) is expected

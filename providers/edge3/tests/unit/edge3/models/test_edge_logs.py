@@ -48,7 +48,7 @@ def _make_log_chunk(
     )
 
 
-def test_constructor_maps_all_fields():
+def test_constructor_maps_all_fields() -> None:
     chunk = _make_log_chunk(map_index=2, try_number=3)
 
     assert chunk.dag_id == "test_dag"
@@ -67,7 +67,7 @@ class TestEdgeLogsModelPersistence:
         session.execute(delete(EdgeLogsModel))
         session.commit()
 
-    def test_round_trip(self, session: Session):
+    def test_round_trip(self, session: Session) -> None:
         session.add(_make_log_chunk())
         session.commit()
         session.expunge_all()
@@ -76,7 +76,7 @@ class TestEdgeLogsModelPersistence:
         assert chunk.log_chunk_time == CHUNK_TIME
         assert chunk.log_chunk_data == "log line 1\n"
 
-    def test_incremental_chunks_of_same_task_are_separate_rows(self, session: Session):
+    def test_incremental_chunks_of_same_task_are_separate_rows(self, session: Session) -> None:
         session.add(_make_log_chunk())
         session.add(
             _make_log_chunk(

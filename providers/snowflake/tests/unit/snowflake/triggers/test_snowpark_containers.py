@@ -48,7 +48,7 @@ class TestSnowparkContainerJobTrigger:
         params.update(kwargs)
         return SnowparkContainerJobTrigger(**params)
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         end_time = time.time() + 3600
         execution_deadline = time.time() + 1800
         class_path, kwargs = self._trigger(
@@ -75,7 +75,7 @@ class TestSnowparkContainerJobTrigger:
         }
 
     @mock.patch(HOOK, autospec=True)
-    def test_get_hook_builds_hook_from_connection_settings(self, mock_hook_cls):
+    def test_get_hook_builds_hook_from_connection_settings(self, mock_hook_cls) -> None:
         self._trigger(database="db", schema="sc", role="r", warehouse="wh")._get_hook()
         mock_hook_cls.assert_called_once_with(
             snowflake_conn_id=CONN_ID,
@@ -87,7 +87,7 @@ class TestSnowparkContainerJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(HOOK, autospec=True)
-    async def test_describe_status_returns_none_when_no_row(self, mock_hook_cls):
+    async def test_describe_status_returns_none_when_no_row(self, mock_hook_cls) -> None:
         mock_hook_cls.return_value.run.return_value = None
         trigger = self._trigger()
         assert await trigger._describe_status(trigger._get_hook()) is None
@@ -95,14 +95,14 @@ class TestSnowparkContainerJobTrigger:
     @pytest.mark.asyncio
     @pytest.mark.parametrize("status", ("DONE", "FAILED", "CANCELLED", "INTERNAL_ERROR"))
     @mock.patch(HOOK, autospec=True)
-    async def test_terminal_status_yields_status_event(self, mock_hook_cls, status):
+    async def test_terminal_status_yields_status_event(self, mock_hook_cls, status) -> None:
         mock_hook_cls.return_value.run.return_value = self._describe(status)
         event = await self._trigger().run().__anext__()
         assert event == TriggerEvent({"status": status, "job_name": JOB_NAME})
 
     @pytest.mark.asyncio
     @mock.patch(HOOK, autospec=True)
-    async def test_unexpected_status_yields_error(self, mock_hook_cls):
+    async def test_unexpected_status_yields_error(self, mock_hook_cls) -> None:
         mock_hook_cls.return_value.run.return_value = self._describe("RANDOM")
         event = await self._trigger().run().__anext__()
         assert event.payload["status"] == "error"
@@ -110,7 +110,7 @@ class TestSnowparkContainerJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(HOOK, autospec=True)
-    async def test_timeout_yields_timeout_event(self, mock_hook_cls):
+    async def test_timeout_yields_timeout_event(self, mock_hook_cls) -> None:
         mock_hook_cls.return_value.run.return_value = self._describe("RUNNING")
         event = await self._trigger(end_time=time.time() - 1).run().__anext__()
         assert event.payload["status"] == "timeout"
@@ -118,7 +118,7 @@ class TestSnowparkContainerJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(HOOK, autospec=True)
-    async def test_execution_deadline_yields_timeout(self, mock_hook_cls):
+    async def test_execution_deadline_yields_timeout(self, mock_hook_cls) -> None:
         mock_hook_cls.return_value.run.return_value = self._describe("RUNNING")
         trigger = self._trigger(end_time=time.time() + 3600, execution_deadline=time.time() - 1)
         event = await trigger.run().__anext__()
@@ -165,7 +165,7 @@ class TestSnowparkContainerJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(HOOK, autospec=True)
-    async def test_future_execution_deadline_does_not_short_circuit(self, mock_hook_cls):
+    async def test_future_execution_deadline_does_not_short_circuit(self, mock_hook_cls) -> None:
         mock_hook_cls.return_value.run.return_value = self._describe("DONE")
         trigger = self._trigger(end_time=time.time() + 3600, execution_deadline=time.time() + 1800)
         event = await trigger.run().__anext__()
@@ -173,7 +173,7 @@ class TestSnowparkContainerJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(HOOK, autospec=True)
-    async def test_poll_exception_yields_error(self, mock_hook_cls):
+    async def test_poll_exception_yields_error(self, mock_hook_cls) -> None:
         mock_hook_cls.return_value.run.side_effect = RuntimeError("boom")
         event = await self._trigger().run().__anext__()
         assert event == TriggerEvent({"status": "error", "job_name": JOB_NAME, "message": "boom"})
@@ -181,7 +181,7 @@ class TestSnowparkContainerJobTrigger:
     @pytest.mark.asyncio
     @mock.patch(f"{TRIGGER_PATH}.asyncio.sleep")
     @mock.patch(HOOK, autospec=True)
-    async def test_polls_through_non_terminal_then_terminal(self, mock_hook_cls, mock_sleep):
+    async def test_polls_through_non_terminal_then_terminal(self, mock_hook_cls, mock_sleep) -> None:
         mock_hook_cls.return_value.run.side_effect = [
             self._describe("PENDING"),
             self._describe("RUNNING"),
@@ -193,19 +193,19 @@ class TestSnowparkContainerJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(HOOK, autospec=True)
-    async def test_on_kill_drops_service(self, mock_hook_cls):
+    async def test_on_kill_drops_service(self, mock_hook_cls) -> None:
         await self._trigger().on_kill()
         mock_hook_cls.return_value.run.assert_called_once_with(f"DROP SERVICE IF EXISTS {JOB_NAME}")
 
     @pytest.mark.asyncio
     @mock.patch(HOOK, autospec=True)
-    async def test_on_kill_skips_drop_when_cancel_on_kill_disabled(self, mock_hook_cls):
+    async def test_on_kill_skips_drop_when_cancel_on_kill_disabled(self, mock_hook_cls) -> None:
         await self._trigger(cancel_on_kill=False).on_kill()
         mock_hook_cls.return_value.run.assert_not_called()
 
     @pytest.mark.asyncio
     @mock.patch(HOOK, autospec=True)
-    async def test_on_kill_logs_error_on_failure(self, mock_hook_cls):
+    async def test_on_kill_logs_error_on_failure(self, mock_hook_cls) -> None:
         mock_hook_cls.return_value.run.side_effect = RuntimeError("drop failed")
         trigger = self._trigger()
         with mock.patch.object(trigger.log, "error") as mock_error:

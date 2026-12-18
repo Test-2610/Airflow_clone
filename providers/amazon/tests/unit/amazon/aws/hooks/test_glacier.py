@@ -36,7 +36,7 @@ class TestAmazonGlacierHook:
             self.hook = GlacierHook(aws_conn_id="aws_default")
 
     @mock.patch("airflow.providers.amazon.aws.hooks.glacier.GlacierHook.get_conn")
-    def test_retrieve_inventory_should_return_job_id(self, mock_conn):
+    def test_retrieve_inventory_should_return_job_id(self, mock_conn) -> None:
         # Given
         job_id = {"jobId": "1234abcd"}
         # when
@@ -47,7 +47,7 @@ class TestAmazonGlacierHook:
         assert job_id == result
 
     @mock.patch("airflow.providers.amazon.aws.hooks.glacier.GlacierHook.get_conn")
-    def test_retrieve_inventory_should_log_mgs(self, mock_conn, caplog):
+    def test_retrieve_inventory_should_log_mgs(self, mock_conn, caplog) -> None:
         # given
         job_id = {"jobId": "1234abcd"}
         # when
@@ -64,7 +64,7 @@ class TestAmazonGlacierHook:
         ]
 
     @mock.patch("airflow.providers.amazon.aws.hooks.glacier.GlacierHook.get_conn")
-    def test_retrieve_inventory_results_should_return_response(self, mock_conn):
+    def test_retrieve_inventory_results_should_return_response(self, mock_conn) -> None:
         # when
         mock_conn.return_value.get_job_output.return_value = RESPONSE_BODY
         response = self.hook.retrieve_inventory_results(VAULT_NAME, JOB_ID)
@@ -73,7 +73,7 @@ class TestAmazonGlacierHook:
         assert response == RESPONSE_BODY
 
     @mock.patch("airflow.providers.amazon.aws.hooks.glacier.GlacierHook.get_conn")
-    def test_retrieve_inventory_results_should_log_mgs(self, mock_conn, caplog):
+    def test_retrieve_inventory_results_should_log_mgs(self, mock_conn, caplog) -> None:
         # when
         with caplog.at_level(logging.INFO, logger=self.hook.log.name):
             caplog.clear()
@@ -83,7 +83,7 @@ class TestAmazonGlacierHook:
         assert caplog.messages == [f"Retrieving the job results for vault: {VAULT_NAME}..."]
 
     @mock.patch("airflow.providers.amazon.aws.hooks.glacier.GlacierHook.get_conn")
-    def test_describe_job_should_return_status_succeeded(self, mock_conn):
+    def test_describe_job_should_return_status_succeeded(self, mock_conn) -> None:
         # when
         mock_conn.return_value.describe_job.return_value = JOB_STATUS
         response = self.hook.describe_job(VAULT_NAME, JOB_ID)
@@ -92,7 +92,7 @@ class TestAmazonGlacierHook:
         assert response == JOB_STATUS
 
     @mock.patch("airflow.providers.amazon.aws.hooks.glacier.GlacierHook.get_conn")
-    def test_describe_job_should_log_mgs(self, mock_conn, caplog):
+    def test_describe_job_should_log_mgs(self, mock_conn, caplog) -> None:
         # when
         with caplog.at_level(logging.INFO, logger=self.hook.log.name):
             caplog.clear()

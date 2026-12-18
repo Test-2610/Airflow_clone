@@ -234,10 +234,10 @@ class TestCredentialResolution:
         modal_client_cls.from_oauth_credentials.assert_not_called()
 
     @pytest.mark.parametrize("credentials", [OAUTH_CREDENTIALS, OAUTH_KEY_CREDENTIALS])
-    def test_oauth_secrets_stay_out_of_the_credentials_repr(self, credentials):
+    def test_oauth_secrets_stay_out_of_the_credentials_repr(self, credentials) -> None:
         assert repr(credentials) == "ModalOAuthCredentials(client_id='oc-test-id')"
 
-    def test_missing_default_connection_falls_back_to_ambient(self, modal_client_cls):
+    def test_missing_default_connection_falls_back_to_ambient(self, modal_client_cls) -> None:
         hook = ModalHook()
 
         with mock.patch.object(ModalHook, "get_connection", new=_missing_connection()):
@@ -245,7 +245,7 @@ class TestCredentialResolution:
 
         modal_client_cls.from_env.assert_called_once_with()
 
-    def test_missing_named_connection_raises(self, modal_client_cls):
+    def test_missing_named_connection_raises(self, modal_client_cls) -> None:
         hook = ModalHook(modal_conn_id="modal_typo")
 
         with (
@@ -256,7 +256,7 @@ class TestCredentialResolution:
 
         modal_client_cls.from_env.assert_not_called()
 
-    def test_none_conn_id_skips_lookup_entirely(self, modal_client_cls):
+    def test_none_conn_id_skips_lookup_entirely(self, modal_client_cls) -> None:
         hook = ModalHook(modal_conn_id=None)
 
         get_connection = mock.Mock(spec=ModalHook.get_connection)
@@ -266,7 +266,7 @@ class TestCredentialResolution:
         get_connection.assert_not_called()
         modal_client_cls.from_env.assert_called_once_with()
 
-    def test_client_is_built_once(self, create_connection_without_db, modal_client_cls):
+    def test_client_is_built_once(self, create_connection_without_db, modal_client_cls) -> None:
         create_connection_without_db(
             Connection(conn_id="modal_full", conn_type="modal", login=TOKEN_ID, password=TOKEN_SECRET)
         )
@@ -277,7 +277,7 @@ class TestCredentialResolution:
         assert first is second
         modal_client_cls.from_credentials.assert_called_once()
 
-    def test_client_is_rebuilt_after_fork(self, create_connection_without_db, modal_client_cls):
+    def test_client_is_rebuilt_after_fork(self, create_connection_without_db, modal_client_cls) -> None:
         create_connection_without_db(
             Connection(conn_id="modal_full", conn_type="modal", login=TOKEN_ID, password=TOKEN_SECRET)
         )
@@ -305,7 +305,7 @@ class TestCredentialResolution:
 
 
 class TestEnvironment:
-    def test_environment_from_extra(self, create_connection_without_db, modal_client_cls):
+    def test_environment_from_extra(self, create_connection_without_db, modal_client_cls) -> None:
         create_connection_without_db(
             Connection(
                 conn_id="modal_env",
@@ -322,7 +322,7 @@ class TestEnvironment:
         assert hook.client_kwargs == {"client": modal_client_cls.from_credentials.return_value}
 
     @pytest.mark.parametrize("extra", [None, {}, {"environment": ""}, {"environment": None}])
-    def test_unset_environment_is_none(self, create_connection_without_db, modal_client_cls, extra):
+    def test_unset_environment_is_none(self, create_connection_without_db, modal_client_cls, extra) -> None:
         create_connection_without_db(
             Connection(
                 conn_id="modal_env", conn_type="modal", login=TOKEN_ID, password=TOKEN_SECRET, extra=extra
@@ -331,12 +331,12 @@ class TestEnvironment:
 
         assert ModalHook(modal_conn_id="modal_env").environment_name is None
 
-    def test_no_connection_means_no_environment(self, modal_client_cls):
+    def test_no_connection_means_no_environment(self, modal_client_cls) -> None:
         assert ModalHook(modal_conn_id=None).environment_name is None
 
 
 class TestLookupApp:
-    def test_threads_client_and_environment(self, create_connection_without_db, modal_client_cls):
+    def test_threads_client_and_environment(self, create_connection_without_db, modal_client_cls) -> None:
         create_connection_without_db(
             Connection(
                 conn_id="modal_env",
@@ -403,7 +403,7 @@ class TestTestConnection:
         # verify() only takes a token pair.
         modal_client_cls.verify.assert_not_called()
 
-    def test_failure_reports_error_text(self, create_connection_without_db, modal_client_cls):
+    def test_failure_reports_error_text(self, create_connection_without_db, modal_client_cls) -> None:
         create_connection_without_db(
             Connection(conn_id="modal_full", conn_type="modal", login=TOKEN_ID, password=TOKEN_SECRET)
         )
@@ -443,11 +443,11 @@ def env_hook(create_connection_without_db, modal_client_cls):
 class TestResourceLookups:
     """Every lookup must carry both the connection's client and its environment."""
 
-    def test_get_conn_returns_the_cached_client(self, env_hook, modal_client_cls):
+    def test_get_conn_returns_the_cached_client(self, env_hook, modal_client_cls) -> None:
         assert env_hook.get_conn() is env_hook.client
         modal_client_cls.from_credentials.assert_called_once()
 
-    def test_get_function(self, env_hook, modal_client_cls):
+    def test_get_function(self, env_hook, modal_client_cls) -> None:
         with mock.patch("airflow.providers.modal.hooks.modal.modal.Function", autospec=True) as function_cls:
             handle = env_hook.get_function("training", "train", version=3)
 
@@ -460,7 +460,7 @@ class TestResourceLookups:
         )
         assert handle is function_cls.from_name.return_value
 
-    def test_get_cls(self, env_hook, modal_client_cls):
+    def test_get_cls(self, env_hook, modal_client_cls) -> None:
         with mock.patch("airflow.providers.modal.hooks.modal.modal.Cls", autospec=True) as cls_cls:
             env_hook.get_cls("training", "Trainer")
 
@@ -472,7 +472,7 @@ class TestResourceLookups:
             client=modal_client_cls.from_credentials.return_value,
         )
 
-    def test_get_secret(self, env_hook, modal_client_cls):
+    def test_get_secret(self, env_hook, modal_client_cls) -> None:
         with mock.patch("airflow.providers.modal.hooks.modal.modal.Secret", autospec=True) as secret_cls:
             env_hook.get_secret("hf-token", required_keys=["HF_TOKEN"])
 
@@ -483,7 +483,7 @@ class TestResourceLookups:
             client=modal_client_cls.from_credentials.return_value,
         )
 
-    def test_get_volume(self, env_hook, modal_client_cls):
+    def test_get_volume(self, env_hook, modal_client_cls) -> None:
         with mock.patch("airflow.providers.modal.hooks.modal.modal.Volume", autospec=True) as volume_cls:
             env_hook.get_volume("datasets", create_if_missing=True)
 
@@ -494,7 +494,7 @@ class TestResourceLookups:
             client=modal_client_cls.from_credentials.return_value,
         )
 
-    def test_create_sandbox_resolves_app_in_environment(self, env_hook, modal_client_cls):
+    def test_create_sandbox_resolves_app_in_environment(self, env_hook, modal_client_cls) -> None:
         with (
             mock.patch("airflow.providers.modal.hooks.modal.modal.App", autospec=True) as app_cls,
             mock.patch("airflow.providers.modal.hooks.modal.modal.Sandbox", autospec=True) as sandbox_cls,
@@ -521,7 +521,7 @@ class TestResourceLookups:
         assert "environment_name" not in sandbox_cls.create.call_args.kwargs
         assert sandbox is sandbox_cls.create.return_value
 
-    def test_get_sandbox(self, env_hook, modal_client_cls):
+    def test_get_sandbox(self, env_hook, modal_client_cls) -> None:
         with mock.patch("airflow.providers.modal.hooks.modal.modal.Sandbox", autospec=True) as sandbox_cls:
             env_hook.get_sandbox("sb-123")
 
@@ -595,7 +595,7 @@ def _async_lookup(*, returns=None, raises=None):
 
 @pytest.mark.asyncio
 class TestGetAsyncClient:
-    async def test_connection_tokens_build_a_client_shared_across_hooks(self, async_client_cls):
+    async def test_connection_tokens_build_a_client_shared_across_hooks(self, async_client_cls) -> None:
         connection = Connection(
             conn_id="modal_full", conn_type="modal", login=TOKEN_ID, password=TOKEN_SECRET
         )
@@ -648,7 +648,7 @@ class TestGetAsyncClient:
 
         assert async_client_cls.from_oauth_credentials.calls == [("refresh-test", SECRET_KWARGS)]
 
-    async def test_token_and_oauth_connections_get_separate_clients(self, async_client_cls):
+    async def test_token_and_oauth_connections_get_separate_clients(self, async_client_cls) -> None:
         token_connection = Connection(
             conn_id="modal_full", conn_type="modal", login=TOKEN_ID, password=TOKEN_SECRET
         )
@@ -663,7 +663,7 @@ class TestGetAsyncClient:
         assert token_client.credentials == (TOKEN_ID, TOKEN_SECRET)
         assert oauth_client.credentials == ("refresh-test", "oc-test-id", "ov-test-secret")
 
-    async def test_closed_shared_client_is_replaced(self, async_client_cls):
+    async def test_closed_shared_client_is_replaced(self, async_client_cls) -> None:
         connection = Connection(
             conn_id="modal_full", conn_type="modal", login=TOKEN_ID, password=TOKEN_SECRET
         )
@@ -676,26 +676,26 @@ class TestGetAsyncClient:
         assert second is not first
         assert len(async_client_cls.from_credentials.calls) == 2
 
-    async def test_connection_without_tokens_uses_ambient_client(self, async_client_cls):
+    async def test_connection_without_tokens_uses_ambient_client(self, async_client_cls) -> None:
         with _async_lookup(returns=Connection(conn_id="modal_ambient", conn_type="modal")):
             await ModalHook(modal_conn_id="modal_ambient").get_async_client()
 
         assert async_client_cls.from_env.calls == [()]
         assert async_client_cls.from_credentials.calls == []
 
-    async def test_missing_default_connection_falls_back_to_ambient(self, async_client_cls):
+    async def test_missing_default_connection_falls_back_to_ambient(self, async_client_cls) -> None:
         with _async_lookup(raises=AirflowNotFoundException("nope")):
             await ModalHook().get_async_client()
 
         assert async_client_cls.from_env.calls == [()]
 
-    async def test_missing_named_connection_raises(self, async_client_cls):
+    async def test_missing_named_connection_raises(self, async_client_cls) -> None:
         with _async_lookup(raises=AirflowNotFoundException("nope")), pytest.raises(AirflowNotFoundException):
             await ModalHook(modal_conn_id="modal_typo").get_async_client()
 
         assert async_client_cls.from_env.calls == []
 
-    async def test_half_filled_connection_raises(self, async_client_cls):
+    async def test_half_filled_connection_raises(self, async_client_cls) -> None:
         connection = Connection(conn_id="modal_half", conn_type="modal", login=TOKEN_ID)
 
         with _async_lookup(returns=connection), pytest.raises(ModalConnectionError):

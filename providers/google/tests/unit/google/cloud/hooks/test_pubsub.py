@@ -80,7 +80,7 @@ class TestPubSubHook:
     @mock.patch("airflow.providers.google.cloud.hooks.pubsub.PubSubHook.get_client_options")
     @mock.patch("airflow.providers.google.cloud.hooks.pubsub.PubSubHook.get_credentials")
     @mock.patch("airflow.providers.google.cloud.hooks.pubsub.PublisherClient")
-    def test_publisher_client_creation(self, mock_client, mock_get_creds, mock_get_client_options):
+    def test_publisher_client_creation(self, mock_client, mock_get_creds, mock_get_client_options) -> None:
         assert self.pubsub_hook._client is None
         result = self.pubsub_hook.get_conn()
 
@@ -152,7 +152,7 @@ class TestPubSubHook:
     @mock.patch("airflow.providers.google.cloud.hooks.pubsub.PubSubHook.get_client_options")
     @mock.patch("airflow.providers.google.cloud.hooks.pubsub.PubSubHook.get_credentials")
     @mock.patch("airflow.providers.google.cloud.hooks.pubsub.SubscriberClient")
-    def test_subscriber_client_creation(self, mock_client, mock_get_creds, mock_get_client_options):
+    def test_subscriber_client_creation(self, mock_client, mock_get_creds, mock_get_client_options) -> None:
         assert self.pubsub_hook._client is None
         result = self.pubsub_hook.subscriber_client
         mock_client.assert_called_once_with(
@@ -163,7 +163,7 @@ class TestPubSubHook:
         assert mock_client.return_value == result
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.get_conn"))
-    def test_create_nonexistent_topic(self, mock_service):
+    def test_create_nonexistent_topic(self, mock_service) -> None:
         create_method = mock_service.return_value.create_topic
         self.pubsub_hook.create_topic(project_id=TEST_PROJECT, topic=TEST_TOPIC)
         create_method.assert_called_once_with(
@@ -181,7 +181,7 @@ class TestPubSubHook:
         )
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.get_conn"))
-    def test_delete_topic(self, mock_service):
+    def test_delete_topic(self, mock_service) -> None:
         delete_method = mock_service.return_value.delete_topic
         self.pubsub_hook.delete_topic(project_id=TEST_PROJECT, topic=TEST_TOPIC)
         delete_method.assert_called_once_with(
@@ -189,7 +189,7 @@ class TestPubSubHook:
         )
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.get_conn"))
-    def test_delete_nonexisting_topic_failifnotexists(self, mock_service):
+    def test_delete_nonexisting_topic_failifnotexists(self, mock_service) -> None:
         mock_service.return_value.delete_topic.side_effect = NotFound(
             f"Topic does not exists: {EXPANDED_TOPIC}"
         )
@@ -199,7 +199,7 @@ class TestPubSubHook:
         assert str(ctx.value) == f"Topic does not exist: {EXPANDED_TOPIC}"
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.get_conn"))
-    def test_delete_topic_api_call_error(self, mock_service):
+    def test_delete_topic_api_call_error(self, mock_service) -> None:
         mock_service.return_value.delete_topic.side_effect = GoogleAPICallError(
             f"Error deleting topic: {EXPANDED_TOPIC}"
         )
@@ -207,7 +207,7 @@ class TestPubSubHook:
             self.pubsub_hook.delete_topic(project_id=TEST_PROJECT, topic=TEST_TOPIC, fail_if_not_exists=True)
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.get_conn"))
-    def test_create_preexisting_topic_failifexists(self, mock_service):
+    def test_create_preexisting_topic_failifexists(self, mock_service) -> None:
         mock_service.return_value.create_topic.side_effect = AlreadyExists(
             f"Topic already exists: {TEST_TOPIC}"
         )
@@ -216,14 +216,14 @@ class TestPubSubHook:
         assert str(ctx.value) == f"Topic already exists: {TEST_TOPIC}"
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.get_conn"))
-    def test_create_preexisting_topic_nofailifexists(self, mock_service):
+    def test_create_preexisting_topic_nofailifexists(self, mock_service) -> None:
         mock_service.return_value.create_topic.side_effect = AlreadyExists(
             f"Topic already exists: {EXPANDED_TOPIC}"
         )
         self.pubsub_hook.create_topic(project_id=TEST_PROJECT, topic=TEST_TOPIC)
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.get_conn"))
-    def test_create_topic_api_call_error(self, mock_service):
+    def test_create_topic_api_call_error(self, mock_service) -> None:
         mock_service.return_value.create_topic.side_effect = GoogleAPICallError(
             f"Error creating topic: {TEST_TOPIC}"
         )
@@ -231,7 +231,7 @@ class TestPubSubHook:
             self.pubsub_hook.create_topic(project_id=TEST_PROJECT, topic=TEST_TOPIC, fail_if_exists=True)
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.subscriber_client"))
-    def test_create_nonexistent_subscription(self, mock_service):
+    def test_create_nonexistent_subscription(self, mock_service) -> None:
         create_method = mock_service.create_subscription
 
         response = self.pubsub_hook.create_subscription(
@@ -259,7 +259,7 @@ class TestPubSubHook:
         assert response == TEST_SUBSCRIPTION
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.subscriber_client"))
-    def test_create_subscription_different_project_topic(self, mock_service):
+    def test_create_subscription_different_project_topic(self, mock_service) -> None:
         create_method = mock_service.create_subscription
         response = self.pubsub_hook.create_subscription(
             project_id=TEST_PROJECT,
@@ -291,7 +291,7 @@ class TestPubSubHook:
         assert response == TEST_SUBSCRIPTION
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.subscriber_client"))
-    def test_delete_subscription(self, mock_service):
+    def test_delete_subscription(self, mock_service) -> None:
         self.pubsub_hook.delete_subscription(project_id=TEST_PROJECT, subscription=TEST_SUBSCRIPTION)
         delete_method = mock_service.delete_subscription
         delete_method.assert_called_once_with(
@@ -299,7 +299,7 @@ class TestPubSubHook:
         )
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.subscriber_client"))
-    def test_delete_nonexisting_subscription_failifnotexists(self, mock_service):
+    def test_delete_nonexisting_subscription_failifnotexists(self, mock_service) -> None:
         mock_service.delete_subscription.side_effect = NotFound(
             f"Subscription does not exists: {EXPANDED_SUBSCRIPTION}"
         )
@@ -310,7 +310,7 @@ class TestPubSubHook:
         assert str(ctx.value) == f"Subscription does not exist: {EXPANDED_SUBSCRIPTION}"
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.subscriber_client"))
-    def test_delete_subscription_api_call_error(self, mock_service):
+    def test_delete_subscription_api_call_error(self, mock_service) -> None:
         mock_service.delete_subscription.side_effect = GoogleAPICallError(
             f"Error deleting subscription {EXPANDED_SUBSCRIPTION}"
         )
@@ -321,7 +321,7 @@ class TestPubSubHook:
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.subscriber_client"))
     @mock.patch(PUBSUB_STRING.format("uuid4"), new_callable=mock.Mock(return_value=lambda: TEST_UUID))
-    def test_create_subscription_without_subscription_name(self, mock_uuid, mock_service):
+    def test_create_subscription_without_subscription_name(self, mock_uuid, mock_service) -> None:
         create_method = mock_service.create_subscription
         expected_name = EXPANDED_SUBSCRIPTION.replace(TEST_SUBSCRIPTION, f"sub-{TEST_UUID}")
 
@@ -348,7 +348,7 @@ class TestPubSubHook:
         assert f"sub-{TEST_UUID}" == response
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.subscriber_client"))
-    def test_create_subscription_with_ack_deadline(self, mock_service):
+    def test_create_subscription_with_ack_deadline(self, mock_service) -> None:
         create_method = mock_service.create_subscription
 
         response = self.pubsub_hook.create_subscription(
@@ -376,7 +376,7 @@ class TestPubSubHook:
         assert response == TEST_SUBSCRIPTION
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.subscriber_client"))
-    def test_create_subscription_with_filter(self, mock_service):
+    def test_create_subscription_with_filter(self, mock_service) -> None:
         create_method = mock_service.create_subscription
 
         response = self.pubsub_hook.create_subscription(
@@ -407,7 +407,7 @@ class TestPubSubHook:
         assert response == TEST_SUBSCRIPTION
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.subscriber_client"))
-    def test_create_subscription_failifexists(self, mock_service):
+    def test_create_subscription_failifexists(self, mock_service) -> None:
         mock_service.create_subscription.side_effect = AlreadyExists(
             f"Subscription already exists: {EXPANDED_SUBSCRIPTION}"
         )
@@ -418,7 +418,7 @@ class TestPubSubHook:
         assert str(ctx.value) == f"Subscription already exists: {EXPANDED_SUBSCRIPTION}"
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.subscriber_client"))
-    def test_create_subscription_api_call_error(self, mock_service):
+    def test_create_subscription_api_call_error(self, mock_service) -> None:
         mock_service.create_subscription.side_effect = GoogleAPICallError(
             f"Error creating subscription {EXPANDED_SUBSCRIPTION}"
         )
@@ -428,7 +428,7 @@ class TestPubSubHook:
             )
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.subscriber_client"))
-    def test_create_subscription_nofailifexists(self, mock_service):
+    def test_create_subscription_nofailifexists(self, mock_service) -> None:
         mock_service.create_subscription.side_effect = AlreadyExists(
             f"Subscription already exists: {EXPANDED_SUBSCRIPTION}"
         )
@@ -438,7 +438,7 @@ class TestPubSubHook:
         assert response == TEST_SUBSCRIPTION
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.get_conn"))
-    def test_publish(self, mock_service):
+    def test_publish(self, mock_service) -> None:
         publish_method = mock_service.return_value.publish
 
         self.pubsub_hook.publish(project_id=TEST_PROJECT, topic=TEST_TOPIC, messages=TEST_MESSAGES)
@@ -451,7 +451,7 @@ class TestPubSubHook:
         assert result_refined == calls
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.get_conn"))
-    def test_publish_api_call_error(self, mock_service):
+    def test_publish_api_call_error(self, mock_service) -> None:
         publish_method = mock_service.return_value.publish
         publish_method.side_effect = GoogleAPICallError(f"Error publishing to topic {EXPANDED_SUBSCRIPTION}")
 
@@ -459,7 +459,7 @@ class TestPubSubHook:
             self.pubsub_hook.publish(project_id=TEST_PROJECT, topic=TEST_TOPIC, messages=TEST_MESSAGES)
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.subscriber_client"))
-    def test_pull(self, mock_service):
+    def test_pull(self, mock_service) -> None:
         pull_method = mock_service.pull
         pulled_messages = []
         for i, msg in enumerate(TEST_MESSAGES):
@@ -482,7 +482,7 @@ class TestPubSubHook:
         assert pulled_messages == response
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.subscriber_client"))
-    def test_pull_no_messages(self, mock_service):
+    def test_pull_no_messages(self, mock_service) -> None:
         pull_method = mock_service.pull
         pull_method.return_value.received_messages = []
 
@@ -511,7 +511,7 @@ class TestPubSubHook:
         ],
     )
     @mock.patch(PUBSUB_STRING.format("PubSubHook.subscriber_client"))
-    def test_pull_fails_on_exception(self, mock_service, exception):
+    def test_pull_fails_on_exception(self, mock_service, exception) -> None:
         pull_method = mock_service.pull
         pull_method.side_effect = exception
 
@@ -529,7 +529,7 @@ class TestPubSubHook:
         )
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.subscriber_client"))
-    def test_acknowledge_by_ack_ids(self, mock_service):
+    def test_acknowledge_by_ack_ids(self, mock_service) -> None:
         ack_method = mock_service.acknowledge
 
         self.pubsub_hook.acknowledge(
@@ -546,7 +546,7 @@ class TestPubSubHook:
         )
 
     @mock.patch(PUBSUB_STRING.format("PubSubHook.subscriber_client"))
-    def test_acknowledge_by_message_objects(self, mock_service):
+    def test_acknowledge_by_message_objects(self, mock_service) -> None:
         ack_method = mock_service.acknowledge
 
         self.pubsub_hook.acknowledge(
@@ -572,7 +572,7 @@ class TestPubSubHook:
         ],
     )
     @mock.patch(PUBSUB_STRING.format("PubSubHook.subscriber_client"))
-    def test_acknowledge_fails_on_method_args_validation(self, mock_service, ack_ids, messages):
+    def test_acknowledge_fails_on_method_args_validation(self, mock_service, ack_ids, messages) -> None:
         ack_method = mock_service.acknowledge
 
         error_message = r"One and only one of 'ack_ids' and 'messages' arguments have to be provided"
@@ -595,7 +595,7 @@ class TestPubSubHook:
         ],
     )
     @mock.patch(PUBSUB_STRING.format("PubSubHook.subscriber_client"))
-    def test_acknowledge_fails_on_exception(self, mock_service, exception):
+    def test_acknowledge_fails_on_exception(self, mock_service, exception) -> None:
         ack_method = mock_service.acknowledge
         ack_method.side_effect = exception
 
@@ -623,7 +623,7 @@ class TestPubSubHook:
             [{"attributes": {"weight": "100kg"}}],
         ],
     )
-    def test_messages_validation_positive(self, messages):
+    def test_messages_validation_positive(self, messages) -> None:
         PubSubHook._validate_messages(messages)
 
     @pytest.mark.parametrize(
@@ -643,7 +643,7 @@ class TestPubSubHook:
             ),
         ],
     )
-    def test_messages_validation_negative(self, messages, error_message):
+    def test_messages_validation_negative(self, messages, error_message) -> None:
         with pytest.raises(PubSubException) as ctx:
             PubSubHook._validate_messages(messages)
         assert str(ctx.value) == error_message
@@ -656,7 +656,7 @@ class TestPubSubAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.pubsub.PubSubAsyncHook._get_subscriber_client")
-    async def test_pull(self, mock_subscriber_client, hook):
+    async def test_pull(self, mock_subscriber_client, hook) -> None:
         client = mock_subscriber_client.return_value
 
         await hook.pull(
@@ -677,7 +677,7 @@ class TestPubSubAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.pubsub.PubSubAsyncHook._get_subscriber_client")
-    async def test_acknowledge(self, mock_subscriber_client, hook):
+    async def test_acknowledge(self, mock_subscriber_client, hook) -> None:
         client = mock_subscriber_client.return_value
 
         await hook.acknowledge(

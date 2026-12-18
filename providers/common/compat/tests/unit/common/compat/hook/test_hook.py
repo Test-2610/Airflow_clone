@@ -40,7 +40,7 @@ class TestGetAsyncHook:
     @pytest.mark.parametrize("hook_params", [None, {"key": "value"}])
     @mock.patch("airflow.providers.common.compat.hook.BaseHook", new_callable=MockAgetBaseHook)
     @pytest.mark.asyncio
-    async def test_get_async_hook_uses_aget_hook_when_available(self, mock_hook_class, hook_params):
+    async def test_get_async_hook_uses_aget_hook_when_available(self, mock_hook_class, hook_params) -> None:
         result = await get_async_hook("test_conn", hook_params=hook_params)
         assert result is _MOCK_HOOK
         mock_hook_class.aget_hook.assert_called_once_with(conn_id="test_conn", hook_params=hook_params)
@@ -48,7 +48,7 @@ class TestGetAsyncHook:
     @pytest.mark.parametrize("hook_params", [None, {"key": "value"}])
     @mock.patch("airflow.providers.common.compat.hook.BaseHook", new_callable=MockBaseHook)
     @pytest.mark.asyncio
-    async def test_get_async_hook_falls_back_to_get_hook(self, mock_hook_class, hook_params):
+    async def test_get_async_hook_falls_back_to_get_hook(self, mock_hook_class, hook_params) -> None:
         result = await get_async_hook("test_conn", hook_params=hook_params)
         assert result is _MOCK_HOOK
         mock_hook_class.get_hook.assert_called_once_with(conn_id="test_conn", hook_params=hook_params)

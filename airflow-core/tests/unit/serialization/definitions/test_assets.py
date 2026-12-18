@@ -51,17 +51,17 @@ asset1 = SerializedAsset(
         (SerializedAssetAll([SerializedAssetAny([SerializedAssetAll([asset1, asset1])])]), True),
     ],
 )
-def test_asset_condition_requires_batching(condition, requires_batching):
+def test_asset_condition_requires_batching(condition, requires_batching) -> None:
     assert condition.requires_batching is requires_batching
 
 
-def test_asset_iter_assets():
+def test_asset_iter_assets() -> None:
     assert list(asset1.iter_assets()) == [
         (SerializedAssetUniqueKey("asset-1", "s3://bucket1/data1/"), asset1)
     ]
 
 
-def test_asset_iter_asset_aliases():
+def test_asset_iter_asset_aliases() -> None:
     base_asset = SerializedAssetAll(
         [
             SerializedAssetAlias(name="example-alias-1", group=""),
@@ -93,24 +93,24 @@ def test_asset_iter_asset_aliases():
     ]
 
 
-def test_asset_alias_as_expression():
+def test_asset_alias_as_expression() -> None:
     alias = SerializedAssetAlias(name="test_name", group="test")
     assert alias.as_expression() == {"alias": {"name": "test_name", "group": "test"}}
 
 
 class TestSerializedAssetUniqueKey:
-    def test_from_asset(self):
+    def test_from_asset(self) -> None:
         key = SerializedAssetUniqueKey.from_asset(asset1)
         assert key == SerializedAssetUniqueKey(name="asset-1", uri="s3://bucket1/data1/")
 
-    def test_from_str(self):
+    def test_from_str(self) -> None:
         key = SerializedAssetUniqueKey.from_str('{"name": "test", "uri": "test://test/"}')
         assert key == SerializedAssetUniqueKey(name="test", uri="test://test/")
 
-    def test_to_str(self):
+    def test_to_str(self) -> None:
         key = SerializedAssetUniqueKey(name="test", uri="test://test/")
         assert key.to_str() == '{"name": "test", "uri": "test://test/"}'
 
-    def test_asprofile(self):
+    def test_asprofile(self) -> None:
         key = SerializedAssetUniqueKey(name="test", uri="test://test/")
         assert key.asprofile() == AssetProfile(name="test", uri="test://test/", type="Asset")

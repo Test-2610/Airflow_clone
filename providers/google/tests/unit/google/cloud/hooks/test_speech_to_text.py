@@ -43,7 +43,7 @@ class TestCloudSpeechToTextHook:
     @patch("airflow.providers.google.cloud.hooks.speech_to_text.CloudSpeechToTextHook.get_client_options")
     @patch("airflow.providers.google.cloud.hooks.speech_to_text.CloudSpeechToTextHook.get_credentials")
     @patch("airflow.providers.google.cloud.hooks.speech_to_text.SpeechClient")
-    def test_speech_client_creation(self, mock_client, mock_get_creds, mock_get_client_options):
+    def test_speech_client_creation(self, mock_client, mock_get_creds, mock_get_client_options) -> None:
         result = self.gcp_speech_to_text_hook.get_conn()
         mock_client.assert_called_once_with(
             credentials=mock_get_creds.return_value,
@@ -54,7 +54,7 @@ class TestCloudSpeechToTextHook:
         assert self.gcp_speech_to_text_hook._client == result
 
     @patch("airflow.providers.google.cloud.hooks.speech_to_text.CloudSpeechToTextHook.get_conn")
-    def test_synthesize_speech(self, get_conn):
+    def test_synthesize_speech(self, get_conn) -> None:
         recognize_method = get_conn.return_value.recognize
         recognize_method.return_value = None
         self.gcp_speech_to_text_hook.recognize_speech(config=CONFIG, audio=AUDIO)

@@ -181,7 +181,7 @@ def _get_union_members(annotated: Any) -> set[type]:
 
 
 class TestDecoders:
-    def test_the_sidecar_decodes_the_calls_of_its_app_and_the_answers_to_its_requests(self):
+    def test_the_sidecar_decodes_the_calls_of_its_app_and_the_answers_to_its_requests(self) -> None:
         decoder = build_decoder(_ECHO_APP)
 
         assert decoder.validate_python({"type": "EchoCall", "value": 2}) == _EchoCall(value=2)
@@ -190,11 +190,11 @@ class TestDecoders:
             {"type": "VariableResult", "key": "k", "value": "v"}
         ) == VariableResult(key="k", value="v")
 
-    def test_the_sidecar_decodes_no_call_its_app_does_not_take(self):
+    def test_the_sidecar_decodes_no_call_its_app_does_not_take(self) -> None:
         with pytest.raises(ValueError, match="OtherCall"):
             build_decoder(_ECHO_APP).validate_python({"type": "OtherCall"})
 
-    def test_the_supervisor_decodes_every_request_of_the_sidecar(self):
+    def test_the_supervisor_decodes_every_request_of_the_sidecar(self) -> None:
         """A request that is added without updating the union would fail to decode."""
         assert _get_union_members(_FromSidecar) == {
             AwaitSidecarCall,
@@ -227,7 +227,7 @@ class TestDecoders:
         ),
     ],
 )
-def test_serve_calls_answers_each_call_until_the_supervisor_sends_exit(calls, expected):
+def test_serve_calls_answers_each_call_until_the_supervisor_sends_exit(calls, expected) -> None:
     comms = create_autospec(CommsDecoder, instance=True)
     comms.send.side_effect = [*calls, SidecarExit()]
 
@@ -251,7 +251,7 @@ def test_serve_calls_hands_each_handler_the_context():
     assert seen == [_CTX]
 
 
-def test_serve_calls_exits_on_a_message_that_is_not_a_call():
+def test_serve_calls_exits_on_a_message_that_is_not_a_call() -> None:
     """A stale result on the socket means the sidecar is out of step with the supervisor."""
     comms = create_autospec(CommsDecoder, instance=True)
     comms.send.side_effect = [VariableResult(key="token", value="secret")]
@@ -263,7 +263,7 @@ def test_serve_calls_exits_on_a_message_that_is_not_a_call():
 
 @patch.object(_SidecarComms, "__init__", autospec=True, return_value=None)
 @patch("airflow.sdk.coordinators._sidecar.process._serve_calls", autospec=True)
-def test_serve_sends_requests_through_its_own_comms(mock_serve_calls, mock_comms_init, monkeypatch):
+def test_serve_sends_requests_through_its_own_comms(mock_serve_calls, mock_comms_init, monkeypatch) -> None:
     """The secrets backends of a task process look up Connections and Variables through SUPERVISOR_COMMS."""
     from airflow.sdk.execution_time import task_runner
 
@@ -276,7 +276,7 @@ def test_serve_sends_requests_through_its_own_comms(mock_serve_calls, mock_comms
     mock_serve_calls.assert_called_once_with(comms, _ECHO_APP, _CTX)
 
 
-def test_failed_call_reports_the_error():
+def test_failed_call_reports_the_error() -> None:
     outcome = answer_call(purge, PurgeXCom(key="return_value", row={}), SidecarContext(xcom=_ConnectionXCom))
 
     assert outcome == SidecarCallFailed(error="PermissionError: purge refused")
@@ -284,23 +284,23 @@ def test_failed_call_reports_the_error():
 
 @pytest.mark.usefixtures("restore_sigalrm")
 class TestCallTimeout:
-    def test_a_call_that_runs_past_its_timeout_fails(self):
+    def test_a_call_that_runs_past_its_timeout_fails(self) -> None:
         outcome = answer_call(_hang, _TimedCall(seconds=0.1), _CTX)
 
         assert outcome == SidecarCallFailed(error="_TimedCall did not finish within its timeout of 0.1s")
 
-    def test_a_timeout_is_logged_as_the_call_s_not_the_process_s(self):
+    def test_a_timeout_is_logged_as_the_call_s_not_the_process_s(self) -> None:
         with structlog.testing.capture_logs() as logs:
             answer_call(_hang, _TimedCall(seconds=0.1), _CTX)
 
         assert [entry["event"] for entry in logs] == ["Python sidecar call timed out"]
 
-    def test_a_call_that_finishes_within_its_timeout_is_answered(self):
+    def test_a_call_that_finishes_within_its_timeout_is_answered(self) -> None:
         outcome = answer_call(lambda call, ctx: _EchoReply(value=7), _TimedCall(seconds=5), _CTX)
 
         assert outcome == SidecarCallDone(reply={"value": 7})
 
-    def test_the_process_serves_the_next_call_after_a_timeout(self):
+    def test_the_process_serves_the_next_call_after_a_timeout(self) -> None:
         comms = create_autospec(CommsDecoder, instance=True)
         comms.send.side_effect = [_TimedCall(seconds=0.1), _EchoCall(value=3), SidecarExit()]
 
@@ -312,7 +312,7 @@ class TestCallTimeout:
             call(SidecarCallDone(reply={"value": 3})),
         ]
 
-    def test_a_timeout_raised_by_the_job_of_a_call_with_no_timeout_is_its_error(self):
+    def test_a_timeout_raised_by_the_job_of_a_call_with_no_timeout_is_its_error(self) -> None:
         def time_out(call: PurgeXCom, ctx: SidecarContext) -> XComValue:
             raise AirflowTaskTimeout("upload timed out")
 
@@ -320,7 +320,7 @@ class TestCallTimeout:
 
         assert outcome == SidecarCallFailed(error="AirflowTaskTimeout: upload timed out")
 
-    def test_a_timeout_raised_by_the_job_of_a_call_with_a_timeout_is_its_error(self):
+    def test_a_timeout_raised_by_the_job_of_a_call_with_a_timeout_is_its_error(self) -> None:
         """The call's own timeout has not run out, so the job's timeout is reported as the job's error."""
 
         def time_out(call: _TimedCall, ctx: SidecarContext) -> _EchoReply:
@@ -332,7 +332,7 @@ class TestCallTimeout:
         assert outcome == SidecarCallFailed(error="AirflowTaskTimeout: upload timed out")
         assert [entry["event"] for entry in logs] == ["Python sidecar call failed"]
 
-    def test_a_timeout_waits_for_the_response_to_a_request_that_the_call_sent(self):
+    def test_a_timeout_waits_for_the_response_to_a_request_that_the_call_sent(self) -> None:
         """A response left on the socket would be read as the next call."""
         sidecar_end, supervisor_end = socket.socketpair()
         comms = _SidecarComms(socket=sidecar_end, body_decoder=build_decoder(_ECHO_APP))
@@ -366,7 +366,7 @@ class TestCallTimeout:
         pytest.param(_Missing(reason="gone"), id="second-member"),
     ],
 )
-def test_a_reply_can_be_either_member_of_a_union(reply):
+def test_a_reply_can_be_either_member_of_a_union(reply) -> None:
     lookup = _LookupCall()
 
     outcome = answer_call(lambda call, ctx: reply, lookup, _CTX)
@@ -375,7 +375,7 @@ def test_a_reply_can_be_either_member_of_a_union(reply):
     assert read_reply(lookup, cast("SidecarCallDone", outcome)) == reply
 
 
-def test_a_union_reply_that_fits_no_member_is_invalid():
+def test_a_union_reply_that_fits_no_member_is_invalid() -> None:
     outcome = read_reply(_LookupCall(), SidecarCallDone(reply={"type": "Found", "value": "two"}))
 
     assert isinstance(outcome, SidecarCallFailed)
@@ -383,13 +383,13 @@ def test_a_union_reply_that_fits_no_member_is_invalid():
     assert "two" not in outcome.error
 
 
-def test_read_reply_reads_the_reply_as_the_calls_reply_type():
+def test_read_reply_reads_the_reply_as_the_calls_reply_type() -> None:
     outcome = read_reply(_EchoCall(value=2), SidecarCallDone(reply={"value": 2}))
 
     assert outcome == _EchoReply(value=2)
 
 
-def test_read_reply_fails_an_invalid_reply_without_its_value():
+def test_read_reply_fails_an_invalid_reply_without_its_value() -> None:
     outcome = read_reply(_EchoCall(value=2), SidecarCallDone(reply={"value": "two"}))
 
     assert isinstance(outcome, SidecarCallFailed)
@@ -399,7 +399,7 @@ def test_read_reply_fails_an_invalid_reply_without_its_value():
 
 @pytest.mark.parametrize("uses_exec", [True, False])
 @patch.object(WatchedSubprocess, "start", autospec=True)
-def test_starts_like_a_task_process(mock_start, uses_exec):
+def test_starts_like_a_task_process(mock_start, uses_exec) -> None:
     task_id = uuid7()
     client = create_autospec(Client, instance=True)
     on_ready, on_exit = _make_callback(), _make_callback()
@@ -495,7 +495,7 @@ class TestPythonSidecarProcess:
         proc.close_now()
         proc.selector.close()
 
-    def test_runs_the_calls_and_exits_when_asked(self, sidecar_process, on_exit):
+    def test_runs_the_calls_and_exits_when_asked(self, sidecar_process, on_exit) -> None:
         coordinate = XComCoordinate("dag", "run", "task", uuid7())
 
         stored = _run_call(sidecar_process, StoreXCom.build(coordinate, -1, "return_value", [12, 3402.0]))
@@ -508,7 +508,7 @@ class TestPythonSidecarProcess:
         assert sidecar_process._exit_code == 0
         on_exit.assert_called_once_with(sidecar_process)
 
-    def test_reports_the_error_of_a_failed_call(self, sidecar_process):
+    def test_reports_the_error_of_a_failed_call(self, sidecar_process) -> None:
         result = _run_call(sidecar_process, PurgeXCom(key="return_value", row={}))
 
         assert result.error == "PermissionError: purge refused"
@@ -583,7 +583,7 @@ class TestPythonSidecar:
     def _ask(sidecar: PythonSidecar, req_id: int = 1) -> None:
         sidecar._handle_await_call(AwaitSidecarCall(), _LOG, req_id=req_id)
 
-    def test_takes_a_call_only_once_it_asks_for_one(self, sidecar, on_ready, on_result):
+    def test_takes_a_call_only_once_it_asks_for_one(self, sidecar, on_ready, on_result) -> None:
         pending = PendingCall(PurgeXCom(key="return_value", row={}), on_result)
 
         assert not sidecar.is_idle
@@ -597,7 +597,7 @@ class TestPythonSidecar:
         assert sidecar.send_call(pending)
         assert [body["type"] for body in self._get_sent_bodies(sidecar)] == ["PurgeXCom"]
 
-    def test_runs_one_call_at_a_time(self, sidecar, on_result):
+    def test_runs_one_call_at_a_time(self, sidecar, on_result) -> None:
         self._ask(sidecar)
         sent = time.monotonic()
 
@@ -609,7 +609,7 @@ class TestPythonSidecar:
         assert sent <= sidecar.running_since <= time.monotonic()
         assert len(self._get_sent_bodies(sidecar)) == 1
 
-    def test_an_answer_finishes_the_call_and_asks_for_the_next(self, sidecar, on_ready, on_result):
+    def test_an_answer_finishes_the_call_and_asks_for_the_next(self, sidecar, on_ready, on_result) -> None:
         self._ask(sidecar)
         sidecar.send_call(PendingCall(LoadXCom(key="first", row={}), on_result))
 
@@ -621,7 +621,7 @@ class TestPythonSidecar:
         assert sidecar.running_call is None
         assert sidecar.running_since is None
 
-    def test_a_failed_call_passes_its_failure_to_the_caller(self, sidecar, on_ready, on_result):
+    def test_a_failed_call_passes_its_failure_to_the_caller(self, sidecar, on_ready, on_result) -> None:
         self._ask(sidecar)
         sidecar.send_call(PendingCall(LoadXCom(key="first", row={}), on_result))
 
@@ -630,7 +630,7 @@ class TestPythonSidecar:
         on_result.assert_called_once_with(SidecarCallFailed(error="ImportError: no module"))
         assert on_ready.call_count == 2
 
-    def test_an_invalid_reply_fails_the_call(self, sidecar, on_result, monkeypatch):
+    def test_an_invalid_reply_fails_the_call(self, sidecar, on_result, monkeypatch) -> None:
         monkeypatch.setattr(LoadXCom, "reply_adapter", TypeAdapter(_EchoReply))
         self._ask(sidecar)
         sidecar.send_call(PendingCall(LoadXCom(key="first", row={}), on_result))
@@ -641,7 +641,7 @@ class TestPythonSidecar:
         assert isinstance(outcome, SidecarCallFailed)
         assert "answered LoadXCom with an invalid reply" in outcome.error
 
-    def test_a_call_that_cannot_be_sent_is_left_to_the_caller(self, sidecar, on_result):
+    def test_a_call_that_cannot_be_sent_is_left_to_the_caller(self, sidecar, on_result) -> None:
         """The process can die between its stdin closing and that close being handled."""
         cast("MagicMock", sidecar.stdin).sendall.side_effect = BrokenPipeError("Broken pipe")
         self._ask(sidecar)
@@ -668,7 +668,7 @@ class TestPythonSidecar:
         on_exit.assert_called_once_with(sidecar)
         assert not sidecar.is_idle
 
-    def test_is_told_to_exit_at_once_when_it_waits(self, sidecar, on_ready):
+    def test_is_told_to_exit_at_once_when_it_waits(self, sidecar, on_ready) -> None:
         self._ask(sidecar)
 
         sidecar.request_exit()
@@ -676,7 +676,7 @@ class TestPythonSidecar:
         assert [body["type"] for body in self._get_sent_bodies(sidecar)] == ["SidecarExit"]
         assert not sidecar.is_idle
 
-    def test_is_told_to_exit_once_it_answers_its_running_call(self, sidecar, on_ready, on_result):
+    def test_is_told_to_exit_once_it_answers_its_running_call(self, sidecar, on_ready, on_result) -> None:
         self._ask(sidecar)
         sidecar.send_call(PendingCall(LoadXCom(key="first", row={}), on_result))
 
@@ -687,7 +687,7 @@ class TestPythonSidecar:
         on_result.assert_called_once_with(XComValue(value=1))
         on_ready.assert_called_once_with(sidecar)
 
-    def test_is_killed_without_waiting_for_it(self, sidecar):
+    def test_is_killed_without_waiting_for_it(self, sidecar) -> None:
         process = cast("MagicMock", sidecar._process)
 
         sidecar.kill_now()
@@ -696,7 +696,7 @@ class TestPythonSidecar:
         process.wait.assert_not_called()
         assert not sidecar.is_idle
 
-    def test_a_process_that_is_already_gone_is_not_killed(self, sidecar):
+    def test_a_process_that_is_already_gone_is_not_killed(self, sidecar) -> None:
         cast("MagicMock", sidecar._process).send_signal.side_effect = psutil.NoSuchProcess(12345)
 
         sidecar.kill_now()
@@ -723,7 +723,7 @@ class TestPythonSidecar:
 
         assert sidecar.reap() is expected
 
-    def test_is_killed_when_it_has_not_exited_by_its_kill_time(self, sidecar, captured_logs):
+    def test_is_killed_when_it_has_not_exited_by_its_kill_time(self, sidecar, captured_logs) -> None:
         sidecar.kill_at = time.monotonic() - 1
 
         assert not sidecar.reap()
@@ -739,7 +739,7 @@ class TestPythonSidecar:
             "loc": ANY,
         } in captured_logs
 
-    def test_is_closed_now_by_killing_and_waiting_for_it(self, sidecar):
+    def test_is_closed_now_by_killing_and_waiting_for_it(self, sidecar) -> None:
         process = cast("MagicMock", sidecar._process)
         process.wait.side_effect = None
         process.wait.return_value = -signal.SIGKILL
@@ -751,7 +751,7 @@ class TestPythonSidecar:
         assert sidecar._exit_code == -signal.SIGKILL
         stdin.close.assert_called_once_with()
 
-    def test_waits_for_the_process_itself_once_its_sockets_are_closed(self, sidecar):
+    def test_waits_for_the_process_itself_once_its_sockets_are_closed(self, sidecar) -> None:
         """With no socket left to wake the selector, servicing it would block for the whole wait."""
         process = cast("MagicMock", sidecar._process)
         process.wait.side_effect = None

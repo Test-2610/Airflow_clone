@@ -20,7 +20,7 @@ import jmespath
 from chart_utils.helm_template_generator import render_chart
 
 
-def test_should_add_airflow_home():
+def test_should_add_airflow_home() -> None:
     exp_path = "/not/even/a/real/path"
     values = {"airflowHome": exp_path}
     docs = render_chart(values=values, show_only=["templates/api-server/api-server-deployment.yaml"])
@@ -30,7 +30,7 @@ def test_should_add_airflow_home():
     )
 
 
-def test_should_add_airflow_home_notset():
+def test_should_add_airflow_home_notset() -> None:
     docs = render_chart(show_only=["templates/api-server/api-server-deployment.yaml"])
     assert {"name": "AIRFLOW_HOME", "value": "/opt/airflow"} in jmespath.search(
         "spec.template.spec.containers[0].env", docs[0]

@@ -38,7 +38,7 @@ def _http_error(status: int) -> HttpError:
 
 class TestCloudSQLNoOperationInProgressSensor:
     @mock.patch(SENSOR_PATH.format("CloudSQLHook"), autospec=True)
-    def test_poke_returns_true_when_no_in_progress_operations(self, mock_hook):
+    def test_poke_returns_true_when_no_in_progress_operations(self, mock_hook) -> None:
         mock_hook.return_value.list_operations.return_value = [
             {"name": "op1", "status": "DONE", "targetId": INSTANCE},
         ]
@@ -51,7 +51,7 @@ class TestCloudSQLNoOperationInProgressSensor:
         )
 
     @mock.patch(SENSOR_PATH.format("CloudSQLHook"), autospec=True)
-    def test_poke_returns_false_when_operation_in_progress(self, mock_hook):
+    def test_poke_returns_false_when_operation_in_progress(self, mock_hook) -> None:
         mock_hook.return_value.list_operations.return_value = [
             {"name": "op1", "status": "RUNNING", "targetId": INSTANCE},
             {"name": "op2", "status": "PENDING", "targetId": INSTANCE},
@@ -63,7 +63,7 @@ class TestCloudSQLNoOperationInProgressSensor:
 
     @pytest.mark.parametrize("status", [403, 404])
     @mock.patch(SENSOR_PATH.format("CloudSQLHook"), autospec=True)
-    def test_poke_fails_fast_on_403_404(self, mock_hook, status):
+    def test_poke_fails_fast_on_403_404(self, mock_hook, status) -> None:
         mock_hook.return_value.list_operations.side_effect = _http_error(status)
         sensor = CloudSQLNoOperationInProgressSensor(
             task_id=TASK_ID, instance=INSTANCE, project_id=PROJECT_ID
@@ -72,7 +72,7 @@ class TestCloudSQLNoOperationInProgressSensor:
             sensor.poke(context={})
 
     @mock.patch(SENSOR_PATH.format("CloudSQLHook"), autospec=True)
-    def test_poke_reraises_other_http_errors(self, mock_hook):
+    def test_poke_reraises_other_http_errors(self, mock_hook) -> None:
         mock_hook.return_value.list_operations.side_effect = _http_error(500)
         sensor = CloudSQLNoOperationInProgressSensor(
             task_id=TASK_ID, instance=INSTANCE, project_id=PROJECT_ID
@@ -81,7 +81,7 @@ class TestCloudSQLNoOperationInProgressSensor:
             sensor.poke(context={})
 
     @mock.patch(SENSOR_PATH.format("CloudSQLHook"), autospec=True)
-    def test_execute_defers_when_deferrable_and_not_idle(self, mock_hook):
+    def test_execute_defers_when_deferrable_and_not_idle(self, mock_hook) -> None:
         mock_hook.return_value.list_operations.return_value = [
             {"name": "op1", "status": "RUNNING", "targetId": INSTANCE},
         ]
@@ -94,7 +94,7 @@ class TestCloudSQLNoOperationInProgressSensor:
         assert exc.value.method_name == "execute_complete"
 
     @mock.patch(SENSOR_PATH.format("CloudSQLHook"), autospec=True)
-    def test_execute_does_not_defer_when_idle(self, mock_hook):
+    def test_execute_does_not_defer_when_idle(self, mock_hook) -> None:
         mock_hook.return_value.list_operations.return_value = [
             {"name": "op1", "status": "DONE", "targetId": INSTANCE},
         ]
@@ -105,21 +105,21 @@ class TestCloudSQLNoOperationInProgressSensor:
 
     @mock.patch(SENSOR_PATH.format("BaseSensorOperator.execute"), autospec=True)
     @mock.patch(SENSOR_PATH.format("CloudSQLHook"), autospec=True)
-    def test_execute_non_deferrable_delegates_to_super(self, mock_hook, mock_super_execute):
+    def test_execute_non_deferrable_delegates_to_super(self, mock_hook, mock_super_execute) -> None:
         sensor = CloudSQLNoOperationInProgressSensor(
             task_id=TASK_ID, instance=INSTANCE, project_id=PROJECT_ID, deferrable=False
         )
         sensor.execute(context={})
         mock_super_execute.assert_called_once()
 
-    def test_execute_complete_success(self):
+    def test_execute_complete_success(self) -> None:
         sensor = CloudSQLNoOperationInProgressSensor(
             task_id=TASK_ID, instance=INSTANCE, project_id=PROJECT_ID
         )
         assert sensor.execute_complete(context={}, event={"instance": INSTANCE, "status": "success"}) is None
 
     @pytest.mark.parametrize("status", ["failed", "error"])
-    def test_execute_complete_failure_raises(self, status):
+    def test_execute_complete_failure_raises(self, status) -> None:
         sensor = CloudSQLNoOperationInProgressSensor(
             task_id=TASK_ID, instance=INSTANCE, project_id=PROJECT_ID
         )

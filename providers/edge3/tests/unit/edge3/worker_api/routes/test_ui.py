@@ -45,7 +45,7 @@ class TestUiApiRoutes:
         session.add(EdgeWorkerModel(worker_name="worker1", queues=["default"], state=EdgeWorkerState.RUNNING))
         session.commit()
 
-    def test_worker(self, session: Session):
+    def test_worker(self, session: Session) -> None:
         from airflow.providers.edge3.worker_api.routes.ui import worker
 
         worker_response = worker(session=session)
@@ -54,7 +54,7 @@ class TestUiApiRoutes:
         assert len(worker_response.workers) == 1
         assert worker_response.workers[0].worker_name == "worker1"
 
-    def test_jobs_preserves_same_coordinate_attempts_and_legacy_identity(self, session: Session):
+    def test_jobs_preserves_same_coordinate_attempts_and_legacy_identity(self, session: Session) -> None:
         attempts = {str(UUID(int=1)): "first", str(UUID(int=2)): "second", "": "legacy"}
         session.add_all(
             EdgeJobModel(
@@ -79,7 +79,7 @@ class TestUiApiRoutes:
         assert response["total_entries"] == 3
         assert {job["task_instance_id"]: job["edge_worker"] for job in response["jobs"]} == attempts
 
-    def test_set_worker_concurrency_limit(self, session: Session):
+    def test_set_worker_concurrency_limit(self, session: Session) -> None:
         from airflow.providers.edge3.worker_api.datamodels_ui import ConcurrencyRequest
         from airflow.providers.edge3.worker_api.routes.ui import set_worker_concurrency_limit
 
@@ -92,7 +92,7 @@ class TestUiApiRoutes:
         assert worker_model is not None
         assert worker_model.concurrency == 4
 
-    def test_set_worker_concurrency_limit_not_found(self, session: Session):
+    def test_set_worker_concurrency_limit_not_found(self, session: Session) -> None:
         from fastapi import HTTPException
 
         from airflow.providers.edge3.worker_api.datamodels_ui import ConcurrencyRequest

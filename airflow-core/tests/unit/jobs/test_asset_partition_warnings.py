@@ -137,7 +137,7 @@ def _capture_statements() -> Iterator[list[str]]:
         pytest.param(timedelta(seconds=3601), True, id="above-threshold"),
     ],
 )
-def test_warns_only_after_pending_wait_exceeds_threshold(age, warned):
+def test_warns_only_after_pending_wait_exceeds_threshold(age, warned) -> None:
     with create_session(scoped=False) as session:
         _add_dag(session)
         _add_pending(session, age=age)
@@ -153,7 +153,7 @@ def test_warns_only_after_pending_wait_exceeds_threshold(age, warned):
 
 @time_machine.travel(NOW, tick=False)
 @conf_vars({TIMEOUT_OPTION: '{"monitored": 3600}'})
-def test_reports_pending_rows_and_oldest_creation_without_distinct_key_deduplication():
+def test_reports_pending_rows_and_oldest_creation_without_distinct_key_deduplication() -> None:
     oldest = NOW - timedelta(hours=2)
     with create_session(scoped=False) as session:
         _add_dag(session)
@@ -174,7 +174,7 @@ def test_reports_pending_rows_and_oldest_creation_without_distinct_key_deduplica
 
 @time_machine.travel(NOW, tick=False)
 @conf_vars({TIMEOUT_OPTION: '{"monitored": 3600, "missing": 3600}'})
-def test_does_not_infer_a_missing_partition_or_monitor_unconfigured_dags():
+def test_does_not_infer_a_missing_partition_or_monitor_unconfigured_dags() -> None:
     with create_session(scoped=False) as session:
         _add_dag(session)
         _add_dag(session, "unconfigured")
@@ -191,7 +191,7 @@ def test_does_not_infer_a_missing_partition_or_monitor_unconfigured_dags():
     "reason",
     ["completed", "deleted", "paused", "draining", "stale", "nonpartitioned"],
 )
-def test_clears_warning_when_pending_wait_no_longer_needs_monitoring(reason):
+def test_clears_warning_when_pending_wait_no_longer_needs_monitoring(reason) -> None:
     with create_session(scoped=False) as session:
         _add_dag(session)
         _add_pending(session)
@@ -233,7 +233,7 @@ def test_clears_warning_when_pending_wait_no_longer_needs_monitoring(reason):
 @time_machine.travel(NOW, tick=False)
 @conf_vars({TIMEOUT_OPTION: '{"monitored": 3600}'})
 @pytest.mark.parametrize("field", ["is_paused", "is_draining", "is_stale"])
-def test_warns_after_reactivation_using_original_pending_creation_time(field):
+def test_warns_after_reactivation_using_original_pending_creation_time(field) -> None:
     with create_session(scoped=False) as session:
         _add_dag(session, **{field: True})
         _add_pending(session)
@@ -249,7 +249,7 @@ def test_warns_after_reactivation_using_original_pending_creation_time(field):
 
 
 @time_machine.travel(NOW, tick=False)
-def test_clears_removed_policy_after_monitor_restart():
+def test_clears_removed_policy_after_monitor_restart() -> None:
     with create_session(scoped=False) as session:
         _add_dag(session)
         _add_pending(session)
@@ -264,7 +264,7 @@ def test_clears_removed_policy_after_monitor_restart():
 
 
 @time_machine.travel(NOW, tick=False)
-def test_updated_threshold_reconciles_existing_warning_without_restarting_monitor():
+def test_updated_threshold_reconciles_existing_warning_without_restarting_monitor() -> None:
     with create_session(scoped=False) as session:
         _add_dag(session)
         _add_pending(session)
@@ -284,7 +284,7 @@ def test_updated_threshold_reconciles_existing_warning_without_restarting_monito
 
 @time_machine.travel(NOW, tick=False)
 @conf_vars({TIMEOUT_OPTION: '{"monitored": 3600}'})
-def test_counts_all_pending_rows_beyond_scheduler_evaluation_window():
+def test_counts_all_pending_rows_beyond_scheduler_evaluation_window() -> None:
     with create_session(scoped=False) as session:
         _add_dag(session, "earlier-unconfigured")
         _add_dag(session)
@@ -302,7 +302,7 @@ def test_counts_all_pending_rows_beyond_scheduler_evaluation_window():
 
 @time_machine.travel(NOW, tick=False)
 @conf_vars({TIMEOUT_OPTION: '{"monitored": 3600}'})
-def test_unchanged_warning_keeps_timestamp_and_does_not_write_or_log_again(caplog):
+def test_unchanged_warning_keeps_timestamp_and_does_not_write_or_log_again(caplog) -> None:
     with create_session(scoped=False) as session:
         _add_dag(session)
         _add_pending(session)
@@ -323,7 +323,7 @@ def test_unchanged_warning_keeps_timestamp_and_does_not_write_or_log_again(caplo
 
 @time_machine.travel(NOW, tick=False)
 @conf_vars({TIMEOUT_OPTION: '{"monitored": 3600}'})
-def test_refreshes_existing_warning_when_pending_rows_change():
+def test_refreshes_existing_warning_when_pending_rows_change() -> None:
     with create_session(scoped=False) as session:
         _add_dag(session)
         _add_pending(session)
@@ -345,7 +345,7 @@ def test_refreshes_existing_warning_when_pending_rows_change():
 
 @time_machine.travel(NOW, tick=False)
 @conf_vars({TIMEOUT_OPTION: '{"first": 3600, "second": 1800}'})
-def test_refreshes_multiple_existing_warnings_with_each_dags_own_observation():
+def test_refreshes_multiple_existing_warnings_with_each_dags_own_observation() -> None:
     with create_session(scoped=False) as session:
         for dag_id, count in (("first", 1), ("second", 3)):
             _add_dag(session, dag_id)
@@ -367,7 +367,7 @@ def test_refreshes_multiple_existing_warnings_with_each_dags_own_observation():
 
 @time_machine.travel(NOW, tick=False)
 @pytest.mark.parametrize("fail_first_batch", [False, True])
-def test_rotates_over_configured_dags_in_bounded_batches(fail_first_batch):
+def test_rotates_over_configured_dags_in_bounded_batches(fail_first_batch) -> None:
     dag_ids = [f"monitored-{index:03d}" for index in range(105)]
     with create_session(scoped=False) as session:
         for dag_id in dag_ids:
@@ -406,7 +406,7 @@ def test_rotates_over_configured_dags_in_bounded_batches(fail_first_batch):
 
 @time_machine.travel(NOW, tick=False)
 @pytest.mark.parametrize("policy", ["{}", ""])
-def test_disabled_policy_clears_existing_warnings_in_bounded_batches(policy, monkeypatch):
+def test_disabled_policy_clears_existing_warnings_in_bounded_batches(policy, monkeypatch) -> None:
     monkeypatch.setenv("AIRFLOW__SCHEDULER__PENDING_PARTITIONED_DAG_RUN_TIMEOUT", policy)
     dag_ids = [f"removed-{index:03d}" for index in range(105)]
     with create_session(scoped=False) as session:
@@ -423,7 +423,7 @@ def test_disabled_policy_clears_existing_warnings_in_bounded_batches(policy, mon
 
 
 @time_machine.travel(NOW, tick=False)
-def test_pending_stats_queries_do_not_scale_with_number_of_configured_dags():
+def test_pending_stats_queries_do_not_scale_with_number_of_configured_dags() -> None:
     with create_session(scoped=False) as session:
         for index in range(50):
             dag_id = f"monitored-{index:03d}"
@@ -462,7 +462,7 @@ def test_pending_stats_queries_do_not_scale_with_number_of_configured_dags():
         pytest.param('{"monitored": 3600, "other": 0}', "other", id="invalid-second-entry"),
     ],
 )
-def test_invalid_policy_preserves_existing_warning(policy, invalid_key):
+def test_invalid_policy_preserves_existing_warning(policy, invalid_key) -> None:
     with create_session(scoped=False) as session:
         _add_dag(session)
         session.add(DagWarning("monitored", WARNING_TYPE, "Previous observation", timestamp=NOW))
@@ -482,7 +482,7 @@ def test_invalid_policy_preserves_existing_warning(policy, invalid_key):
 @time_machine.travel(NOW, tick=False)
 @conf_vars({TIMEOUT_OPTION: '{"monitored": 3600, "missing": 3600}'})
 @pytest.mark.parametrize("fail_first_check", [False, True])
-def test_unknown_dag_diagnostic_does_not_interrupt_monitoring(caplog, mocker, fail_first_check):
+def test_unknown_dag_diagnostic_does_not_interrupt_monitoring(caplog, mocker, fail_first_check) -> None:
     with create_session(scoped=False) as session:
         _add_dag(session)
         _add_pending(session)
@@ -516,7 +516,7 @@ def test_unknown_dag_diagnostic_does_not_interrupt_monitoring(caplog, mocker, fa
     assert set(_get_warnings()) == {("monitored", WARNING_TYPE), ("missing", WARNING_TYPE)}
 
 
-def test_unknown_dag_diagnostics_are_bounded_and_recheck_readded_ids(caplog):
+def test_unknown_dag_diagnostics_are_bounded_and_recheck_readded_ids(caplog) -> None:
     dag_ids = [f"missing-{index:03d}" for index in range(105)]
     policy = json.dumps(dict.fromkeys(dag_ids, 3600))
     monitor = AssetPartitionWaitMonitor()
@@ -544,7 +544,7 @@ def test_unknown_dag_diagnostics_are_bounded_and_recheck_readded_ids(caplog):
 
 @time_machine.travel(NOW, tick=False)
 @conf_vars({TIMEOUT_OPTION: '{"monitored": 3600}'})
-def test_concurrent_monitors_create_one_warning():
+def test_concurrent_monitors_create_one_warning() -> None:
     if settings.engine.dialect.name == "sqlite":
         pytest.skip("SQLite does not support concurrent read-then-write transactions")
     with create_session(scoped=False) as session:

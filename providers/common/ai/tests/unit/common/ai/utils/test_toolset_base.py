@@ -69,10 +69,10 @@ def _call(toolset: AirflowToolset) -> Any:
 
 @pytest.mark.enable_redact
 class TestMasking:
-    def test_masks_a_secret_in_a_text_result(self, registered_secret):
+    def test_masks_a_secret_in_a_text_result(self, registered_secret) -> None:
         assert _call(_ScriptedToolset(f"password is {registered_secret}")) == "password is ***"
 
-    def test_masks_a_secret_nested_deep_in_a_structured_result(self, registered_secret):
+    def test_masks_a_secret_nested_deep_in_a_structured_result(self, registered_secret) -> None:
         deep: Any = registered_secret
         for _ in range(10):
             deep = {"level": [deep]}
@@ -83,7 +83,7 @@ class TestMasking:
             masked = masked["level"][0]
         assert masked == "***"
 
-    def test_masks_the_text_of_a_model_retry_and_drops_its_unmasked_cause(self, registered_secret):
+    def test_masks_the_text_of_a_model_retry_and_drops_its_unmasked_cause(self, registered_secret) -> None:
         """Tracing records a failed call's traceback, cause included."""
         cause = ConnectionError(f"login failed for {registered_secret}")
         retry = ModelRetry(f"query failed: {cause}")
@@ -96,13 +96,13 @@ class TestMasking:
         assert str(caught.value) == "query failed: login failed for ***"
         assert registered_secret not in "".join(traceback.format_exception(caught.value))
 
-    def test_masks_the_text_of_a_tool_failure(self, registered_secret):
+    def test_masks_the_text_of_a_tool_failure(self, registered_secret) -> None:
         with pytest.raises(ToolFailed) as caught:
             _call(_ScriptedToolset(ToolFailed(f"no such bucket for key {registered_secret}")))
 
         assert caught.value.message == "no such bucket for key ***"
 
-    def test_another_exception_keeps_its_type_with_its_message_masked(self, registered_secret):
+    def test_another_exception_keeps_its_type_with_its_message_masked(self, registered_secret) -> None:
         """Retry policies match on the type; tracing records the message."""
         cause = OSError(f"socket closed by {registered_secret}")
         error = PermissionError(f"denied: {registered_secret}")
@@ -114,7 +114,7 @@ class TestMasking:
         assert str(caught.value) == "denied: ***"
         assert registered_secret not in "".join(traceback.format_exception(caught.value))
 
-    def test_masks_an_os_error_whose_message_comes_from_its_attributes(self, registered_secret):
+    def test_masks_an_os_error_whose_message_comes_from_its_attributes(self, registered_secret) -> None:
         """``OSError`` prints ``strerror`` and ``filename``, which masking ``args`` alone leaves as they were."""
         error = PermissionError(13, f"denied for {registered_secret}", f"/keys/{registered_secret}")
 
@@ -148,7 +148,7 @@ class TestMasking:
         assert str(caught.value) == "OpaqueError: handshake failed: ***"
         assert registered_secret not in "".join(traceback.format_exception(caught.value))
 
-    def test_masks_a_tool_return_and_keeps_it_one(self, registered_secret):
+    def test_masks_a_tool_return_and_keeps_it_one(self, registered_secret) -> None:
         result = _call(
             _ScriptedToolset(
                 ToolReturn(
@@ -170,7 +170,7 @@ class TestMasking:
         assert caught.value.metadata == {"reason": "***"}
         assert not any("failed" in m for m in caplog.messages)
 
-    def test_masks_the_exceptions_inside_an_exception_group(self, registered_secret):
+    def test_masks_the_exceptions_inside_an_exception_group(self, registered_secret) -> None:
         cause = ConnectionError(f"socket closed by {registered_secret}")
         inner = ValueError(f"login failed for {registered_secret}")
         inner.__cause__ = cause
@@ -182,7 +182,7 @@ class TestMasking:
         assert [str(e) for e in caught.value.exceptions] == ["login failed for ***"]
         assert registered_secret not in "".join(traceback.format_exception(caught.value))
 
-    def test_an_exception_that_cannot_be_masked_is_withheld(self):
+    def test_an_exception_that_cannot_be_masked_is_withheld(self) -> None:
         class Unprintable(Exception):
             def __str__(self) -> str:
                 raise RuntimeError("cannot render")
@@ -201,7 +201,7 @@ class TestRunBlocking:
 
         assert call_thread != loop_thread
 
-    def test_blocking_calls_from_different_toolsets_never_overlap(self):
+    def test_blocking_calls_from_different_toolsets_never_overlap(self) -> None:
         active = 0
         overlapped = False
 
@@ -301,12 +301,12 @@ class TestWithMasking:
         assert isinstance(masked, MaskingToolset)
         assert _call(masked) == "token ***"
 
-    def test_an_airflow_toolset_that_masks_itself_is_not_wrapped(self):
+    def test_an_airflow_toolset_that_masks_itself_is_not_wrapped(self) -> None:
         toolset = _ScriptedToolset("ok")
 
         assert ensure_masked(toolset) is toolset
 
-    def test_a_failure_masked_by_two_layers_is_logged_once(self, caplog):
+    def test_a_failure_masked_by_two_layers_is_logged_once(self, caplog) -> None:
         with pytest.raises(ValueError, match="boom"):
             _call(MaskingToolset(wrapped=_ScriptedToolset(ValueError("boom"))))
 

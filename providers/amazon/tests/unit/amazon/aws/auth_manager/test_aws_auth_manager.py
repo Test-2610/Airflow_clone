@@ -112,7 +112,7 @@ def test_user():
 
 
 class TestAwsAuthManager:
-    def test_avp_facade(self, auth_manager):
+    def test_avp_facade(self, auth_manager) -> None:
         assert hasattr(auth_manager, "avp_facade")
 
     @pytest.mark.parametrize(
@@ -453,7 +453,7 @@ class TestAwsAuthManager:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="TeamDetails not available before Airflow 3.2.0")
     @patch.object(AwsAuthManager, "avp_facade")
-    def test_is_authorized_dag_with_team_name(self, mock_avp_facade, auth_manager):
+    def test_is_authorized_dag_with_team_name(self, mock_avp_facade, auth_manager) -> None:
         is_authorized = Mock(return_value=True)
         mock_avp_facade.is_authorized = is_authorized
 
@@ -474,7 +474,7 @@ class TestAwsAuthManager:
         assert result
 
     @patch.object(AwsAuthManager, "avp_facade")
-    def test_is_authorized_team(self, mock_avp_facade, auth_manager):
+    def test_is_authorized_team(self, mock_avp_facade, auth_manager) -> None:
         is_authorized = Mock(return_value=True)
         mock_avp_facade.is_authorized = is_authorized
 
@@ -487,7 +487,7 @@ class TestAwsAuthManager:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="TeamDetails not available before Airflow 3.2.0")
     @patch.object(AwsAuthManager, "avp_facade")
-    def test_is_authorized_team_with_details(self, mock_avp_facade, auth_manager):
+    def test_is_authorized_team_with_details(self, mock_avp_facade, auth_manager) -> None:
         is_authorized = Mock(return_value=True)
         mock_avp_facade.is_authorized = is_authorized
         details = TeamDetails(name="team_a")
@@ -518,7 +518,7 @@ class TestAwsAuthManager:
         )
         assert result
 
-    def test_filter_authorized_menu_items(self, auth_manager):
+    def test_filter_authorized_menu_items(self, auth_manager) -> None:
         batch_is_authorized_output = [
             {
                 "request": {
@@ -902,7 +902,7 @@ class TestAwsAuthManager:
     @pytest.mark.skipif(
         not AIRFLOW_V_3_4_PLUS, reason="AssetDetails name and uri not available before Airflow 3.4.0"
     )
-    def test_filter_authorized_assets(self, auth_manager):
+    def test_filter_authorized_assets(self, auth_manager) -> None:
         user = AwsAuthManagerUser(user_id="test_user_id1", groups=[])
         assets = [
             AssetDetails(id="1", name="sales", uri="s3://team-a/sales.csv"),
@@ -939,7 +939,7 @@ class TestAwsAuthManager:
         assert [request["entity_type"] for request in sent] == [AvpEntities.ASSET, AvpEntities.ASSET]
         assert {request["entity_id"] for request in sent} == {"1", "2"}
 
-    def test_filter_authorized_assets_empty(self, auth_manager, test_user):
+    def test_filter_authorized_assets_empty(self, auth_manager, test_user) -> None:
         auth_manager.avp_facade.get_batch_is_authorized_results = Mock(return_value=[])
 
         assert auth_manager.filter_authorized_assets(assets=[], user=test_user, method="GET") == set()
@@ -951,14 +951,14 @@ class TestAwsAuthManager:
             ({"next_url": "/dags/my_dag"}, f"{AUTH_MANAGER_FASTAPI_APP_PREFIX}/login?next=%2Fdags%2Fmy_dag"),
         ],
     )
-    def test_get_url_login(self, auth_manager, kwargs, expected):
+    def test_get_url_login(self, auth_manager, kwargs, expected) -> None:
         result = auth_manager.get_url_login(**kwargs)
         assert result == expected
 
-    def test_get_cli_commands_return_cli_commands(self, auth_manager):
+    def test_get_cli_commands_return_cli_commands(self, auth_manager) -> None:
         assert len(auth_manager.get_cli_commands()) > 0
 
-    def test_deserialize_user(self, auth_manager):
+    def test_deserialize_user(self, auth_manager) -> None:
         token = {
             "sub": "test_user_id",
             "groups": ["group1", "group2"],

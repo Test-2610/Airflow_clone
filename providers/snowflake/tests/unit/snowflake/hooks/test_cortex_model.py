@@ -45,15 +45,15 @@ MODULE_PATH = "airflow.providers.snowflake.hooks.cortex_model"
 
 
 class TestSnowflakeConnIdResolution:
-    def test_hook_argument_wins_over_extra(self):
+    def test_hook_argument_wins_over_extra(self) -> None:
         hook = PydanticAISnowflakeHook(snowflake_conn_id="explicit_conn")
         assert hook._get_snowflake_conn_id({"snowflake_conn_id": "extra_conn"}) == "explicit_conn"
 
-    def test_falls_back_to_extra(self):
+    def test_falls_back_to_extra(self) -> None:
         hook = PydanticAISnowflakeHook()
         assert hook._get_snowflake_conn_id({"snowflake_conn_id": "extra_conn"}) == "extra_conn"
 
-    def test_raises_when_neither_is_set(self):
+    def test_raises_when_neither_is_set(self) -> None:
         hook = PydanticAISnowflakeHook(llm_conn_id="pydanticai_conn")
         with pytest.raises(ValueError, match="Snowflake connection"):
             hook._get_snowflake_conn_id({})
@@ -62,7 +62,7 @@ class TestSnowflakeConnIdResolution:
 class TestGetProviderKwargs:
     @mock.patch(f"{MODULE_PATH}.SnowflakeRestTokenProvider", autospec=True)
     @mock.patch(f"{MODULE_PATH}.SnowflakeHook", autospec=True)
-    def test_ignores_connection_password_and_omits_api_key(self, mock_hook_cls, mock_provider_cls):
+    def test_ignores_connection_password_and_omits_api_key(self, mock_hook_cls, mock_provider_cls) -> None:
         """Regression: a leftover Password on the pydanticai_snowflake connection must not be
         forwarded as api_key -- the base hook's generic handling raises TypeError against
         SnowflakeProvider (which takes `token`, not `api_key`), which fails the connection
@@ -87,7 +87,7 @@ class TestGetProviderKwargs:
 
     @mock.patch(f"{MODULE_PATH}.SnowflakeRestTokenProvider", autospec=True)
     @mock.patch(f"{MODULE_PATH}.SnowflakeHook", autospec=True)
-    def test_base_url_prefers_host_extra(self, mock_hook_cls, mock_provider_cls):
+    def test_base_url_prefers_host_extra(self, mock_hook_cls, mock_provider_cls) -> None:
         mock_hook_cls.return_value._get_static_conn_params = {
             "account": "airflow",
             "host": "custom.example.com",
@@ -100,7 +100,7 @@ class TestGetProviderKwargs:
 
     @mock.patch(f"{MODULE_PATH}.SnowflakeRestTokenProvider", autospec=True)
     @mock.patch(f"{MODULE_PATH}.SnowflakeHook", autospec=True)
-    def test_base_url_appends_region(self, mock_hook_cls, mock_provider_cls):
+    def test_base_url_appends_region(self, mock_hook_cls, mock_provider_cls) -> None:
         mock_hook_cls.return_value._get_static_conn_params = {
             "account": "airflow",
             "region": "us-east-2.aws",
@@ -115,7 +115,7 @@ class TestGetProviderKwargs:
         )
 
     @mock.patch(f"{MODULE_PATH}.SnowflakeHook", autospec=True)
-    def test_base_url_rejects_account_outside_charset(self, mock_hook_cls):
+    def test_base_url_rejects_account_outside_charset(self, mock_hook_cls) -> None:
         mock_hook_cls.return_value._get_static_conn_params = {"account": "acct.example.com/x"}
 
         hook = PydanticAISnowflakeHook(snowflake_conn_id="snowflake_conn")
@@ -124,7 +124,7 @@ class TestGetProviderKwargs:
 
     @mock.patch(f"{MODULE_PATH}.SnowflakeRestTokenProvider", autospec=True)
     @mock.patch(f"{MODULE_PATH}.SnowflakeHook", autospec=True)
-    def test_failed_init_is_not_remembered_by_second_call(self, mock_hook_cls, mock_provider_cls):
+    def test_failed_init_is_not_remembered_by_second_call(self, mock_hook_cls, mock_provider_cls) -> None:
         """A failed first init must not leave a half-built state that the second call silently reuses."""
         mock_hook_cls.return_value._get_static_conn_params = {"account": "acct.example.com/x"}
 
@@ -166,7 +166,7 @@ class TestGetProviderKwargs:
 
     @mock.patch(f"{MODULE_PATH}.SnowflakeRestTokenProvider", autospec=True)
     @mock.patch(f"{MODULE_PATH}.SnowflakeHook", autospec=True)
-    def test_snowflake_hook_and_provider_built_once(self, mock_hook_cls, mock_provider_cls):
+    def test_snowflake_hook_and_provider_built_once(self, mock_hook_cls, mock_provider_cls) -> None:
         """A second call must reuse the same SnowflakeHook/token provider, not rebuild them."""
         mock_hook_cls.return_value._get_static_conn_params = {"account": "airflow"}
 
@@ -179,11 +179,11 @@ class TestGetProviderKwargs:
 
 
 class TestBareModelNameQualification:
-    def test_bare_model_name_gets_snowflake_prefix(self):
+    def test_bare_model_name_gets_snowflake_prefix(self) -> None:
         hook = PydanticAISnowflakeHook(model_id="claude-4-sonnet")
         assert hook._qualify_model_name("claude-4-sonnet") == "snowflake:claude-4-sonnet"
 
-    def test_already_prefixed_model_name_is_unchanged(self):
+    def test_already_prefixed_model_name_is_unchanged(self) -> None:
         hook = PydanticAISnowflakeHook(model_id="snowflake:claude-4-sonnet")
         assert hook._qualify_model_name("snowflake:claude-4-sonnet") == "snowflake:claude-4-sonnet"
 
@@ -276,7 +276,7 @@ class TestGetConn:
 
     @mock.patch(f"{MODULE_PATH}.SnowflakeRestTokenProvider", autospec=True)
     @mock.patch(f"{MODULE_PATH}.SnowflakeHook", autospec=True)
-    def test_fallback_chain_dispatches_to_snowflake_hook(self, mock_hook_cls, mock_provider_cls):
+    def test_fallback_chain_dispatches_to_snowflake_hook(self, mock_hook_cls, mock_provider_cls) -> None:
         """A generic pydanticai primary can fail over to a pydanticai_snowflake connection."""
         mock_hook_cls.return_value._get_static_conn_params = {"account": "airflow"}
 
@@ -333,7 +333,7 @@ class TestTestConnection:
 
     @mock.patch(f"{MODULE_PATH}.SnowflakeRestTokenProvider", autospec=True)
     @mock.patch(f"{MODULE_PATH}.SnowflakeHook", autospec=True)
-    def test_success_fetches_token_once(self, mock_hook_cls, mock_provider_cls):
+    def test_success_fetches_token_once(self, mock_hook_cls, mock_provider_cls) -> None:
         mock_hook_cls.return_value._get_static_conn_params = {"account": "airflow"}
         connection = Connection(conn_type="pydanticai_snowflake", extra=self.CONNECTION_EXTRA)
         with mock.patch.dict("os.environ", AIRFLOW_CONN_TEST_CONN=connection.get_uri()):
@@ -345,7 +345,7 @@ class TestTestConnection:
 
     @mock.patch(f"{MODULE_PATH}.SnowflakeRestTokenProvider", autospec=True)
     @mock.patch(f"{MODULE_PATH}.SnowflakeHook", autospec=True)
-    def test_token_failure_is_reported(self, mock_hook_cls, mock_provider_cls):
+    def test_token_failure_is_reported(self, mock_hook_cls, mock_provider_cls) -> None:
         mock_hook_cls.return_value._get_static_conn_params = {"account": "airflow"}
         mock_provider_cls.return_value.get_token.side_effect = RuntimeError("boom")
         connection = Connection(conn_type="pydanticai_snowflake", extra=self.CONNECTION_EXTRA)
@@ -357,7 +357,7 @@ class TestTestConnection:
 
     @mock.patch(f"{MODULE_PATH}.SnowflakeRestTokenProvider", autospec=True)
     @mock.patch(f"{MODULE_PATH}.SnowflakeHook", autospec=True)
-    def test_resolve_failure_skips_token_fetch(self, mock_hook_cls, mock_provider_cls):
+    def test_resolve_failure_skips_token_fetch(self, mock_hook_cls, mock_provider_cls) -> None:
         connection = Connection(
             conn_type="pydanticai_snowflake", extra={"model": "snowflake:claude-4-sonnet"}
         )
@@ -370,14 +370,14 @@ class TestTestConnection:
 
 
 class TestCommonAiVersionGuard:
-    def test_import_succeeds_with_supported_pydantic_ai_hook(self):
+    def test_import_succeeds_with_supported_pydantic_ai_hook(self) -> None:
         """Positive control: re-importing without the stub must not raise."""
         # patch.dict restores sys.modules only; patch.object restores the parent package attribute.
         with mock.patch.dict(sys.modules), mock.patch.object(snowflake_hooks, "cortex_model"):
             sys.modules.pop(MODULE_PATH, None)
             importlib.import_module(MODULE_PATH)
 
-    def test_import_rejects_pydantic_ai_hook_without_fallback_conn_ids(self):
+    def test_import_rejects_pydantic_ai_hook_without_fallback_conn_ids(self) -> None:
         class _OldPydanticAIHook:
             # Stand-in for common-ai 0.9.0, whose __init__ has no fallback_conn_ids.
             def __init__(self, llm_conn_id=None, model_id=None, **kwargs):

@@ -94,7 +94,7 @@ class TestJdbcHook:
         )
 
     @patch("airflow.providers.jdbc.hooks.jdbc.jaydebeapi.connect", autospec=True, return_value=jdbc_conn_mock)
-    def test_jdbc_conn_connection(self, jdbc_mock):
+    def test_jdbc_conn_connection(self, jdbc_mock) -> None:
         jdbc_hook = JdbcHook()
         jdbc_conn = jdbc_hook.get_conn()
         assert jdbc_mock.called
@@ -102,39 +102,39 @@ class TestJdbcHook:
         assert jdbc_conn.name == jdbc_mock.return_value.name
 
     @patch("airflow.providers.jdbc.hooks.jdbc.jaydebeapi.connect")
-    def test_jdbc_conn_set_autocommit(self, _):
+    def test_jdbc_conn_set_autocommit(self, _) -> None:
         jdbc_hook = JdbcHook()
         jdbc_conn = jdbc_hook.get_conn()
         jdbc_hook.set_autocommit(jdbc_conn, False)
         jdbc_conn.jconn.setAutoCommit.assert_called_once_with(False)
 
     @patch("airflow.providers.jdbc.hooks.jdbc.jaydebeapi.connect")
-    def test_jdbc_conn_set_autocommit_when_not_supported(self, _):
+    def test_jdbc_conn_set_autocommit_when_not_supported(self, _) -> None:
         jdbc_hook = JdbcHook()
         jdbc_conn = jdbc_hook.get_conn()
         jdbc_conn.jconn.setAutoCommit.side_effect = jaydebeapi.Error()
         jdbc_hook.set_autocommit(jdbc_conn, False)
 
     @patch("airflow.providers.jdbc.hooks.jdbc.jaydebeapi.connect")
-    def test_jdbc_conn_get_autocommit(self, _):
+    def test_jdbc_conn_get_autocommit(self, _) -> None:
         jdbc_hook = JdbcHook()
         jdbc_conn = jdbc_hook.get_conn()
         jdbc_hook.get_autocommit(jdbc_conn)
         jdbc_conn.jconn.getAutoCommit.assert_called_once_with()
 
     @patch("airflow.providers.jdbc.hooks.jdbc.jaydebeapi.connect")
-    def test_jdbc_conn_get_autocommit_when_not_supported_then_return_false(self, _):
+    def test_jdbc_conn_get_autocommit_when_not_supported_then_return_false(self, _) -> None:
         jdbc_hook = JdbcHook()
         jdbc_conn = jdbc_hook.get_conn()
         jdbc_conn.jconn.getAutoCommit.side_effect = jaydebeapi.Error()
         assert jdbc_hook.get_autocommit(jdbc_conn) is False
 
-    def test_driver_hook_params(self):
+    def test_driver_hook_params(self) -> None:
         hook = get_hook(hook_params=dict(driver_path="Blah driver path", driver_class="Blah driver class"))
         assert hook.driver_path == "Blah driver path"
         assert hook.driver_class == "Blah driver class"
 
-    def test_driver_in_extra_not_used(self):
+    def test_driver_in_extra_not_used(self) -> None:
         conn_params = dict(
             extra=json.dumps(dict(driver_path="ExtraDriverPath", driver_class="ExtraDriverClass"))
         )
@@ -143,7 +143,7 @@ class TestJdbcHook:
         assert hook.driver_path == "ParamDriverPath"
         assert hook.driver_class == "ParamDriverClass"
 
-    def test_driver_extra_raises_warning_by_default(self, caplog):
+    def test_driver_extra_raises_warning_by_default(self, caplog) -> None:
         with caplog.at_level(logging.WARNING, logger="airflow.providers.jdbc.hooks.test_jdbc"):
             driver_path = get_hook(conn_params=dict(extra='{"driver_path": "Blah driver path"}')).driver_path
             assert (
@@ -161,14 +161,14 @@ class TestJdbcHook:
 
     @mock.patch.dict("os.environ", {"AIRFLOW__PROVIDERS_JDBC__ALLOW_DRIVER_PATH_IN_EXTRA": "TRUE"})
     @mock.patch.dict("os.environ", {"AIRFLOW__PROVIDERS_JDBC__ALLOW_DRIVER_CLASS_IN_EXTRA": "TRUE"})
-    def test_driver_extra_works_when_allow_driver_extra(self):
+    def test_driver_extra_works_when_allow_driver_extra(self) -> None:
         hook = get_hook(
             conn_params=dict(extra='{"driver_path": "Blah driver path", "driver_class": "Blah driver class"}')
         )
         assert hook.driver_path == "Blah driver path"
         assert hook.driver_class == "Blah driver class"
 
-    def test_default_driver_set(self):
+    def test_default_driver_set(self) -> None:
         with (
             patch.object(JdbcHook, "default_driver_path", "Blah driver path") as _,
             patch.object(JdbcHook, "default_driver_class", "Blah driver class") as _,
@@ -177,12 +177,12 @@ class TestJdbcHook:
             assert hook.driver_path == "Blah driver path"
             assert hook.driver_class == "Blah driver class"
 
-    def test_driver_none_by_default(self):
+    def test_driver_none_by_default(self) -> None:
         hook = get_hook()
         assert hook.driver_path is None
         assert hook.driver_class is None
 
-    def test_driver_extra_raises_warning_and_returns_default_driver_by_default(self, caplog):
+    def test_driver_extra_raises_warning_and_returns_default_driver_by_default(self, caplog) -> None:
         with patch.object(JdbcHook, "default_driver_path", "Blah driver path"):
             with caplog.at_level(logging.WARNING, logger="airflow.providers.jdbc.hooks.test_jdbc"):
                 driver_path = get_hook(
@@ -203,24 +203,24 @@ class TestJdbcHook:
                 ) in caplog.text
                 assert driver_class == "Blah driver class"
 
-    def test_suppress_and_warn_when_raised_exception_is_suppressed(self):
+    def test_suppress_and_warn_when_raised_exception_is_suppressed(self) -> None:
         with pytest.warns(UserWarning, match="Exception suppressed: Foo Bar"):
             with suppress_and_warn(RuntimeError):
                 raise RuntimeError("Foo Bar")
 
-    def test_suppress_and_warn_when_raised_exception_is_not_suppressed(self):
+    def test_suppress_and_warn_when_raised_exception_is_not_suppressed(self) -> None:
         with pytest.raises(RuntimeError, match="Spam Egg"):
             with suppress_and_warn(KeyError):
                 raise RuntimeError("Spam Egg")
 
-    def test_sqlalchemy_url_without_sqlalchemy_scheme(self):
+    def test_sqlalchemy_url_without_sqlalchemy_scheme(self) -> None:
         hook_params = {"driver_path": "ParamDriverPath", "driver_class": "ParamDriverClass"}
         hook = get_hook(hook_params=hook_params)
 
         with pytest.raises(ValueError, match="'sqlalchemy_scheme' must be defined"):
             hook.sqlalchemy_url
 
-    def test_sqlalchemy_url_with_sqlalchemy_scheme(self):
+    def test_sqlalchemy_url_with_sqlalchemy_scheme(self) -> None:
         conn_params = dict(extra=json.dumps(dict(sqlalchemy_scheme="mssql")))
         hook_params = {"driver_path": "ParamDriverPath", "driver_class": "ParamDriverClass"}
         hook = get_hook(conn_params=conn_params, hook_params=hook_params)
@@ -228,7 +228,7 @@ class TestJdbcHook:
         expected = "mssql://login:password@host:1234/schema"
         assert hook.sqlalchemy_url.render_as_string(hide_password=False) == expected
 
-    def test_sqlalchemy_url_with_sqlalchemy_scheme_and_query(self):
+    def test_sqlalchemy_url_with_sqlalchemy_scheme_and_query(self) -> None:
         conn_params = dict(
             extra=json.dumps(dict(sqlalchemy_scheme="mssql", sqlalchemy_query={"servicename": "test"}))
         )
@@ -238,7 +238,7 @@ class TestJdbcHook:
         expected = "mssql://login:password@host:1234/schema?servicename=test"
         assert hook.sqlalchemy_url.render_as_string(hide_password=False) == expected
 
-    def test_sqlalchemy_url_with_sqlalchemy_scheme_and_wrong_query_value(self):
+    def test_sqlalchemy_url_with_sqlalchemy_scheme_and_wrong_query_value(self) -> None:
         conn_params = dict(extra=json.dumps(dict(sqlalchemy_scheme="mssql", sqlalchemy_query="wrong type")))
         hook_params = {"driver_path": "ParamDriverPath", "driver_class": "ParamDriverClass"}
         hook = get_hook(conn_params=conn_params, hook_params=hook_params)
@@ -246,7 +246,7 @@ class TestJdbcHook:
         with pytest.raises(TypeError, match="'sqlalchemy_query' must be of type dict"):
             hook.sqlalchemy_url
 
-    def test_sqlalchemy_url_raises_when_sqlalchemy_is_not_installed(self):
+    def test_sqlalchemy_url_raises_when_sqlalchemy_is_not_installed(self) -> None:
         conn_params = dict(extra=json.dumps(dict(sqlalchemy_scheme="mssql")))
         hook = get_hook(conn_params=conn_params)
 
@@ -257,7 +257,7 @@ class TestJdbcHook:
             ):
                 hook.sqlalchemy_url
 
-    def test_get_sqlalchemy_engine_verify_creator_is_being_used(self):
+    def test_get_sqlalchemy_engine_verify_creator_is_being_used(self) -> None:
         jdbc_hook = get_hook(
             conn_params=dict(extra={"sqlalchemy_scheme": "sqlite"}),
             login=None,
@@ -272,7 +272,7 @@ class TestJdbcHook:
             engine = jdbc_hook.get_sqlalchemy_engine()
             assert engine.connect().connection.connection == connection
 
-    def test_dialect_name(self):
+    def test_dialect_name(self) -> None:
         jdbc_hook = get_hook(
             conn_params=dict(extra={"sqlalchemy_scheme": "hana"}),
             conn_type="jdbc",
@@ -285,7 +285,7 @@ class TestJdbcHook:
 
         assert jdbc_hook.dialect_name == "hana"
 
-    def test_dialect_name_when_host_is_jdbc_url(self):
+    def test_dialect_name_when_host_is_jdbc_url(self) -> None:
         jdbc_hook = get_hook(
             conn_params=dict(
                 extra={
@@ -342,7 +342,7 @@ class TestJdbcHook:
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @patch("airflow.providers.jdbc.hooks.jdbc.jaydebeapi.connect", autospec=True, return_value=jdbc_conn_mock)
-    def test_run_hook_lineage(self, jdbc_mock, mock_send_lineage):
+    def test_run_hook_lineage(self, jdbc_mock, mock_send_lineage) -> None:
         hook = get_hook()
         jdbc_conn_mock.cursor.return_value.rowcount = 0
         sql = "SELECT 1"
@@ -356,7 +356,7 @@ class TestJdbcHook:
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @patch("airflow.providers.jdbc.hooks.jdbc.jaydebeapi.connect", autospec=True, return_value=jdbc_conn_mock)
-    def test_insert_rows_hook_lineage(self, jdbc_mock, mock_send_lineage):
+    def test_insert_rows_hook_lineage(self, jdbc_mock, mock_send_lineage) -> None:
         hook = get_hook()
         table = "table"
         rows = [("hello",), ("world",)]
@@ -370,7 +370,7 @@ class TestJdbcHook:
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df")
-    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage):
+    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage) -> None:
         hook = get_hook()
         sql = "SELECT 1"
         hook.get_df(sql, df_type="pandas")
@@ -383,7 +383,7 @@ class TestJdbcHook:
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df_by_chunks")
-    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage):
+    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage) -> None:
         hook = get_hook()
         sql = "SELECT 1"
         parameters = ("x",)
@@ -465,7 +465,7 @@ class TestJdbcHook:
             ),
         ],
     )
-    def test_get_uri(self, params, expected_uri):
+    def test_get_uri(self, params, expected_uri) -> None:
         """Test get_uri with different configurations including JDBC URLs and SQLAlchemy URIs."""
         valid_keys = {"host", "login", "password", "schema", "conn_params"}
         hook_params = {key: params[key] for key in valid_keys & params.keys()}
@@ -545,7 +545,7 @@ class TestJdbcHookOpenLineage:
         assert info.authority == expected["authority"]
         assert info.database == expected["database"]
 
-    def test_get_openlineage_database_info_returns_none_when_scheme_unknown(self):
+    def test_get_openlineage_database_info_returns_none_when_scheme_unknown(self) -> None:
         """No sqlalchemy_scheme extra and host is not a JDBC URL — returns None.
 
         OL then skips dataset event emission rather than emit events with an
@@ -571,7 +571,7 @@ class TestJdbcHookOpenLineage:
             ({"extra": json.dumps({})}, "", "generic"),
         ],
     )
-    def test_get_openlineage_database_dialect(self, conn_params, host, expected_dialect):
+    def test_get_openlineage_database_dialect(self, conn_params, host, expected_dialect) -> None:
         hook = get_hook(host=host, port=None, conn_params=conn_params)
         dialect = hook.get_openlineage_database_dialect(hook.get_connection("jdbc_default"))
         assert dialect == expected_dialect
@@ -584,7 +584,7 @@ class TestJdbcHookOpenLineage:
             ("", None),
         ],
     )
-    def test_get_openlineage_default_schema(self, schema, expected):
+    def test_get_openlineage_default_schema(self, schema, expected) -> None:
         hook = get_hook(schema=schema)
         assert hook.get_openlineage_default_schema() == expected
 
@@ -614,7 +614,7 @@ class TestJdbcHookOpenLineage:
             ("JDBC:postgresql://pg-host:5432/mydb", None, "pg-host:5432"),
         ],
     )
-    def test_get_openlineage_authority_extraction(self, host, port, expected_authority):
+    def test_get_openlineage_authority_extraction(self, host, port, expected_authority) -> None:
         hook = get_hook(
             host=host,
             port=port,

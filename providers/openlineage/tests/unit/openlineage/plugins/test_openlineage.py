@@ -125,7 +125,7 @@ class TestOpenLineageProviderPlugin:
             ),
         ],
     )
-    def test_plugin_disablements(self, mocks, expected):
+    def test_plugin_disablements(self, mocks, expected) -> None:
         with contextlib.ExitStack() as stack:
             for mock in mocks:
                 stack.enter_context(mock)

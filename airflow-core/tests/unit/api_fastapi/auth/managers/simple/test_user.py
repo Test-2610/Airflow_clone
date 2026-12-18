@@ -18,8 +18,8 @@ from __future__ import annotations
 
 
 class TestSimpleAuthManagerUser:
-    def test_get_id(self, test_admin):
+    def test_get_id(self, test_admin) -> None:
         assert test_admin.get_id() == "test"
 
-    def test_get_name(self, test_admin):
+    def test_get_name(self, test_admin) -> None:
         assert test_admin.get_name() == "test"

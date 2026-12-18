@@ -60,7 +60,7 @@ def _task(task_yaml: str):
     return _one("tasks:\n" + textwrap.indent(textwrap.dedent(task_yaml), "  ")).tasks[0]
 
 
-def test_literal_by_default():
+def test_literal_by_default() -> None:
     t = _task("- {id: t, run: {region: 'eu', n: 5, flag: true}}")
     assert isinstance(t.run["region"], Literal)
     assert t.run["region"].root == "eu"
@@ -68,7 +68,7 @@ def test_literal_by_default():
     assert t.run["flag"].root is True
 
 
-def test_date_and_datetime_literals():
+def test_date_and_datetime_literals() -> None:
     # Unquoted YAML dates/datetimes are valid literal values; a quoted one stays a string.
     t = _task("- {id: t, run: {d: 2026-01-01, dt: 2026-01-01T12:30:00, s: '2026-01-01'}}")
     assert t.run["d"].root == datetime.date(2026, 1, 1)
@@ -76,7 +76,7 @@ def test_date_and_datetime_literals():
     assert t.run["s"].root == "2026-01-01"
 
 
-def test_xcom_short_long_and_keyed():
+def test_xcom_short_long_and_keyed() -> None:
     doc = _one(
         "tasks:\n  - {id: up, run: {}}\n"
         "  - {id: t, uses: X, with: {a: {$x: up}, b: {$xcom: up}, c: {$x: up, key: rows}, d: {$xcom: up, key: rows}}}"
@@ -103,7 +103,7 @@ def test_xcom_short_long_and_keyed():
         pytest.param({"$x": "up", "key": "rows"}, "non-return-value XCom", id="custom-key"),
     ],
 )
-def test_xcom_run_binding_by_key(value, error):
+def test_xcom_run_binding_by_key(value, error) -> None:
     result = XComRef.model_validate(value).get_run_binding_error()
     if error is None:
         assert result is None
@@ -120,12 +120,12 @@ def test_xcom_run_binding_by_key(value, error):
         pytest.param("{$f: 1}", r"\$f\.path", id="f"),
     ],
 )
-def test_marker_operand_error_names_the_marker_once(value, loc):
+def test_marker_operand_error_names_the_marker_once(value, loc) -> None:
     with pytest.raises(YamlDagParseError, match=rf"tasks\.0\.with\.a\.{loc}\b"):
         _task(f"- {{id: t, uses: X, with: {{a: {value}}}}}")
 
 
-def test_xcom_null_key_rejected():
+def test_xcom_null_key_rejected() -> None:
     with pytest.raises(YamlDagParseError, match="valid string"):
         _task("- {id: t, uses: X, with: {a: {$x: up, key: null}}}")
 
@@ -138,13 +138,13 @@ def test_xcom_null_key_rejected():
         pytest.param("{$x: {task: up}}", "{$x: up}", id="x-task-only"),
     ],
 )
-def test_xcom_nested_object_form_rejected_at_head(value, fixed):
+def test_xcom_nested_object_form_rejected_at_head(value, fixed) -> None:
     with pytest.raises(YamlDagParseError, match=re.escape(f"write {fixed}")):
         _task(f"- {{id: t, uses: X, with: {{a: {value}}}}}")
 
 
 @pytest.mark.parametrize("version", ["2027-02-28", "2026-10-30"])
-def test_xcom_nested_object_form_with_unknown_key_gets_no_suggestion(version):
+def test_xcom_nested_object_form_with_unknown_key_gets_no_suggestion(version) -> None:
     text = textwrap.dedent(f"""\
         $schema: https://airflow.apache.org/schemas/dag/{version}.json
         dag_id: d
@@ -158,7 +158,7 @@ def test_xcom_nested_object_form_with_unknown_key_gets_no_suggestion(version):
     assert "valid string" in str(ctx.value)
 
 
-def test_xcom_nested_object_form_migrated_from_2026_10_30():
+def test_xcom_nested_object_form_migrated_from_2026_10_30() -> None:
     text = textwrap.dedent("""\
         $schema: https://airflow.apache.org/schemas/dag/2026-10-30.json
         dag_id: d
@@ -188,12 +188,12 @@ def test_xcom_nested_object_form_migrated_from_2026_10_30():
         ),
     ],
 )
-def test_unknown_marker_option_rejected(value, message):
+def test_unknown_marker_option_rejected(value, message) -> None:
     with pytest.raises(YamlDagParseError, match=message):
         _task(f"- {{id: t, uses: X, with: {{a: {value}}}}}")
 
 
-def test_marker_option_error_needs_the_marker_key():
+def test_marker_option_error_needs_the_marker_key() -> None:
     with pytest.raises(YamlDagParseError) as ctx:
         _task("- {id: t, uses: X, with: {a: {$t: {path: q.sql}}}}")
     assert "not an option of" not in str(ctx.value)
@@ -201,19 +201,19 @@ def test_marker_option_error_needs_the_marker_key():
 
 
 @pytest.mark.parametrize("value", ["{$x: up, $xcom: up}", "{$x: up, $t: x}", "{$x: up, $weird: 1}"])
-def test_two_dollar_keys_rejected(value):
+def test_two_dollar_keys_rejected(value) -> None:
     with pytest.raises(YamlDagParseError, match=r"may carry only one '\$' marker"):
         _task(f"- {{id: t, uses: X, with: {{a: {value}}}}}")
 
 
-def test_const_keeps_marker_with_options_literal():
+def test_const_keeps_marker_with_options_literal() -> None:
     t = _task("- {id: t, uses: X, with: {a: {$const: {$x: up, key: rows}}}}")
     assert isinstance(t.with_["a"], ConstRef)
     assert t.with_["a"].value == {"$x": "up", "key": "rows"}
     assert t.get_dependency_ids() == set()
 
 
-def test_template_marker():
+def test_template_marker() -> None:
     t = _task("- {id: t, uses: X, with: {k: {$t: 'v-{{ ds }}'}, k2: {$template: 'x'}}}")
     assert isinstance(t.with_["k"], TemplateRef)
     assert "{{ ds }}" in t.with_["k"].source
@@ -228,12 +228,12 @@ def test_template_marker():
         pytest.param("{$t: {$f: {$t: '{{ ds }}.sql'}}}", id="inside-template"),
     ],
 )
-def test_templated_filename_rejected(value):
+def test_templated_filename_rejected(value) -> None:
     with pytest.raises(YamlDagParseError, match="templated filename"):
         _task(f"- {{id: t, uses: X, with: {{sql: {value}}}}}")
 
 
-def test_const_is_verbatim_not_recursed():
+def test_const_is_verbatim_not_recursed() -> None:
     t = _task("- {id: t, run: {a: {$const: {$x: not-a-ref}}}}")
     assert isinstance(t.run["a"], ConstRef)
     assert t.run["a"].value == {"$x": "not-a-ref"}  # inner marker NOT interpreted
@@ -247,40 +247,40 @@ def test_const_is_verbatim_not_recursed():
         pytest.param("{cfg: {$weird: 1}}", id="dollar-key-nested-in-literal"),
     ],
 )
-def test_reserved_dollar_keys_rejected(value):
+def test_reserved_dollar_keys_rejected(value) -> None:
     # A '$'-prefixed key that is not a recognised sole-key marker is rejected, not silently literal.
     with pytest.raises(YamlDagParseError, match="reserved"):
         _task(f"- {{id: t, run: {{a: {value}}}}}")
 
 
-def test_nested_marker_inside_literal_resolved():
+def test_nested_marker_inside_literal_resolved() -> None:
     t = _task("- {id: t, uses: X, with: {cfg: {url: {$t: '{{ ds }}'}, n: 1}}}")
     inner = t.with_["cfg"].root
     assert isinstance(inner["url"], TemplateRef)
     assert inner["n"].root == 1
 
 
-def test_operator_discrimination():
+def test_operator_discrimination() -> None:
     op = _task("- {id: t, uses: a.b.C, with: {x: 1}}")
     assert isinstance(op, Task)
     assert op.uses == "a.b.C"
     assert op.run is None
 
 
-def test_code_discrimination():
+def test_code_discrimination() -> None:
     code = _task("- {id: t, run: {}}")
     assert isinstance(code, Task)
     assert code.run == {}
     assert code.uses is None
 
 
-def test_no_body_is_allowed():
+def test_no_body_is_allowed() -> None:
     t = _task("- {id: t}")
     assert t.uses is None
     assert t.run is None
 
 
-def test_both_bodies_is_error():
+def test_both_bodies_is_error() -> None:
     with pytest.raises(YamlDagParseError, match="may not set both 'uses' and 'run'"):
         _task("- {id: t, uses: X, run: {}}")
 
@@ -294,13 +294,13 @@ def test_both_bodies_is_error():
         pytest.param("{id: t, uses: X, run: null}", id="uses-with-run-null"),
     ],
 )
-def test_null_body_is_allowed(task):
+def test_null_body_is_allowed(task) -> None:
     # An explicit null body means "no body" (like omission), so a generator may emit it.
     t = _task(f"- {task}")
     assert t.run is None
 
 
-def test_empty_uses_is_rejected():
+def test_empty_uses_is_rejected() -> None:
     # An empty string is not a valid import path; null is the way to say "no body".
     with pytest.raises(YamlDagParseError, match="at least 1 character"):
         _task('- {id: t, uses: ""}')
@@ -314,14 +314,14 @@ def test_empty_uses_is_rejected():
         pytest.param("dag_id: d\nschedule: {uses: '', with: {}}\ntasks: []", id="timetable-uses"),
     ],
 )
-def test_empty_identifiers_rejected(doc):
+def test_empty_identifiers_rejected(doc) -> None:
     # Identifiers must be non-empty here; Airflow's validate_key enforces the full
     # charset/length rules later, when the importer builds the Dag.
     with pytest.raises(YamlDagParseError, match="at least 1 character"):
         list(parse_documents(f"$schema: {HEAD_SCHEMA}\n{doc}"))
 
 
-def test_python_field_names_not_accepted_as_aliases():
+def test_python_field_names_not_accepted_as_aliases() -> None:
     with pytest.raises(YamlDagParseError):
         _one("tasks:\n  - {id_: t, run: {}}")  # 'id_' is not 'id' -> id missing
     t = _task("- {id: t, uses: X, with_: {k: 1}}")
@@ -329,24 +329,24 @@ def test_python_field_names_not_accepted_as_aliases():
     assert t.model_extra.get("with_") == {"k": 1}  # it is just a pass-through extra
 
 
-def test_default_args_rejected():
+def test_default_args_rejected() -> None:
     with pytest.raises(YamlDagParseError, match="default_args"):
         _one("default_args: {retries: 1}\ntasks: []")
 
 
-def test_callbacks_rejected():
+def test_callbacks_rejected() -> None:
     with pytest.raises(YamlDagParseError, match="callback"):
         _one("on_failure_callback: cb\ntasks: []")
     with pytest.raises(YamlDagParseError, match="callback"):
         _task("- {id: t, run: {}, on_success_callback: cb}")
 
 
-def test_inlets_outlets_rejected():
+def test_inlets_outlets_rejected() -> None:
     with pytest.raises(YamlDagParseError, match="not yet implemented"):
         _task("- {id: t, run: {}, outlets: [a]}")
 
 
-def test_extends_merges_shallow_task_wins():
+def test_extends_merges_shallow_task_wins() -> None:
     doc = _one(
         """
         templates:
@@ -370,12 +370,12 @@ def test_extends_merges_shallow_task_wins():
     assert t.with_["conn_id"].root == "override"  # one-level with-merge, task wins
 
 
-def test_unknown_template_errors():
+def test_unknown_template_errors() -> None:
     with pytest.raises(YamlDagParseError, match="unknown template"):
         _one("tasks:\n  - {id: t, extends: [ghost], run: {}}")
 
 
-def test_template_cycle_errors():
+def test_template_cycle_errors() -> None:
     with pytest.raises(YamlDagParseError, match="cycle"):
         _one("templates: {a: {extends: [b]}, b: {extends: [a]}}\ntasks: [{id: t, extends: [a], run: {}}]")
 
@@ -388,20 +388,20 @@ def test_template_cycle_errors():
         pytest.param("tasks:\n  - {id: t, run: {}, extends: 1}", id="task-extends-non-string"),
     ],
 )
-def test_task_extends_must_be_a_name_or_list_of_names(body):
+def test_task_extends_must_be_a_name_or_list_of_names(body) -> None:
     # A non-string entry (or a non-string/non-list value) is a parse error, not a TypeError.
     with pytest.raises(YamlDagParseError, match="extends"):
         _one(body)
 
 
-def test_template_extends_must_be_a_name_or_list_of_names():
+def test_template_extends_must_be_a_name_or_list_of_names() -> None:
     with pytest.raises(YamlDagParseError, match="extends"):
         _one(
             "templates: {base: {retries: 1}, child: {extends: [[base]]}}\ntasks: [{id: t, extends: [child], run: {}}]"
         )
 
 
-def test_extends_accepts_a_bare_string():
+def test_extends_accepts_a_bare_string() -> None:
     # `extends: base` is shorthand for `extends: [base]`, at both task and template level.
     doc = _one(
         "templates:\n  gp: {retries: 3}\n  base: {extends: gp}\ntasks:\n  - {id: t, extends: base, uses: X}"
@@ -409,7 +409,7 @@ def test_extends_accepts_a_bare_string():
     assert doc.tasks[0].model_extra["retries"] == 3  # merged gp -> base -> task
 
 
-def test_unknown_needs_rejected():
+def test_unknown_needs_rejected() -> None:
     with pytest.raises(YamlDagParseError, match="unknown task"):
         _one("tasks:\n  - {id: t, run: {}, needs: [ghost]}")
 
@@ -423,13 +423,13 @@ def test_unknown_needs_rejected():
         pytest.param("{id: t, uses: X, with: {a: {$x: ghost}}}", id="with-on-operator"),
     ],
 )
-def test_unknown_xcom_target_rejected(task):
+def test_unknown_xcom_target_rejected(task) -> None:
     # XCom refs must be found at any depth inside with/run (the list and nested-dict branches too).
     with pytest.raises(YamlDagParseError, match="unknown task"):
         _one(f"tasks:\n  - {task}")
 
 
-def test_duplicate_task_ids_rejected():
+def test_duplicate_task_ids_rejected() -> None:
     with pytest.raises(YamlDagParseError, match="duplicate task id"):
         _one("tasks:\n  - {id: a, run: {}}\n  - {id: a, uses: x.Y}")
 
@@ -441,12 +441,12 @@ def test_duplicate_task_ids_rejected():
         pytest.param("tasks:\n  - {id: a, run: {x: {$x: a}}}", id="self-xcom"),
     ],
 )
-def test_self_dependency_rejected(body):
+def test_self_dependency_rejected(body) -> None:
     with pytest.raises(YamlDagParseError, match="depends on itself"):
         _one(body)
 
 
-def test_schedule_forms():
+def test_schedule_forms() -> None:
     assert _one("schedule: '0 3 * * *'\ntasks: []").schedule == "0 3 * * *"
     assert _one("schedule: null\ntasks: []").schedule is None
     tt = _one("schedule: {uses: a.b.MyTimetable, with: {n: 1}}\ntasks: []").schedule
@@ -454,13 +454,13 @@ def test_schedule_forms():
     assert tt.uses.endswith("MyTimetable")
 
 
-def test_extra_top_level_keys_pass_through():
+def test_extra_top_level_keys_pass_through() -> None:
     # Unknown top-level keys are Dag-level arguments: accepted and surfaced via pydantic extras.
     doc = _one("catchup: false\nmax_active_runs: 3\ntags: [etl]\ntasks: []")
     assert doc.model_extra == {"catchup": False, "max_active_runs": 3, "tags": ["etl"]}
 
 
-def test_schema_required():
+def test_schema_required() -> None:
     with pytest.raises(YamlDagParseError, match=r"\$schema"):
         list(parse_documents("dag_id: d\ntasks: []"))
 
@@ -475,7 +475,7 @@ def test_schema_required():
         pytest.param("[a, b]", id="list"),
     ],
 )
-def test_schema_must_be_a_non_empty_string(schema_value):
+def test_schema_must_be_a_non_empty_string(schema_value) -> None:
     # A present-but-falsy or wrong-typed $schema is reported as such, not as "missing".
     with pytest.raises(YamlDagParseError, match="must be a non-empty string"):
         list(parse_documents(f"$schema: {schema_value}\ndag_id: d\ntasks: []"))
@@ -489,14 +489,14 @@ def test_schema_must_be_a_non_empty_string(schema_value):
         pytest.param("tasks:\n  - {id: a, run: {}, needs: [b], needs: [c]}", id="dup-needs-on-task"),
     ],
 )
-def test_duplicate_keys_rejected(body):
+def test_duplicate_keys_rejected(body) -> None:
     # PyYAML keeps the last value for a repeated key; a hand-edited format should reject it instead
     # of silently dropping the first. The loader raises a ConstructorError (a YAMLError).
     with pytest.raises(YamlDagParseError, match="duplicate key"):
         _one(body)
 
 
-def test_yaml_merge_keys_supported():
+def test_yaml_merge_keys_supported() -> None:
     # ``<<`` merge keys resolve via flatten_mapping; the duplicate-key loader must skip the merge
     # tag rather than choke on it. Explicit keys still win over merged ones, and genuine duplicate
     # explicit keys are still rejected (covered by test_duplicate_keys_rejected).
@@ -519,7 +519,7 @@ def test_yaml_merge_keys_supported():
         pytest.param("2000-01-01", id="older-than-oldest"),
     ],
 )
-def test_unknown_schema_version_is_rejected(date):
+def test_unknown_schema_version_is_rejected(date) -> None:
     url = f"https://airflow.apache.org/schemas/dag/{date}.json"
     with pytest.raises(YamlDagParseError, match="not valid"):
         list(parse_documents(f"$schema: {url}\ndag_id: d\ntasks: []"))
@@ -534,43 +534,43 @@ def test_unknown_schema_version_is_rejected(date):
         pytest.param("'2026-10-30'", id="quoted-date"),
     ],
 )
-def test_non_canonical_schema_url_is_rejected(schema_value):
+def test_non_canonical_schema_url_is_rejected(schema_value) -> None:
     # A non-canonical $schema names the value written and the expected form, not "version None".
     with pytest.raises(YamlDagParseError, match="is not a canonical schema URL"):
         list(parse_documents(f"$schema: {schema_value}\ndag_id: d\ntasks: []"))
 
 
-def test_accepts_a_file_like_stream():
+def test_accepts_a_file_like_stream() -> None:
     stream = io.StringIO(f"$schema: {HEAD_SCHEMA}\ndag_id: d\ntasks: [{{id: t, run: {{}}}}]")
     docs = list(parse_documents(stream))
     assert [d.dag_id for d in docs] == ["d"]
 
 
-def test_parse_is_lazy_errors_surface_on_iteration():
+def test_parse_is_lazy_errors_surface_on_iteration() -> None:
     # Building the iterator does not parse; the error only surfaces when consumed.
     gen = parse_documents("dag_id: d\ntasks: []")  # missing $schema
     with pytest.raises(YamlDagParseError, match=r"\$schema"):
         next(iter(gen))
 
 
-def test_multiple_documents():
+def test_multiple_documents() -> None:
     docs = parse_documents(
         f"$schema: {HEAD_SCHEMA}\ndag_id: a\ntasks: []\n---\n$schema: {HEAD_SCHEMA}\ndag_id: b\ntasks: []\n"
     )
     assert [d.dag_id for d in docs] == ["a", "b"]
 
 
-def test_non_mapping_document_rejected():
+def test_non_mapping_document_rejected() -> None:
     with pytest.raises(YamlDagParseError, match="must be a mapping"):
         list(parse_documents("- a\n- b"))
 
 
-def test_invalid_yaml_rejected():
+def test_invalid_yaml_rejected() -> None:
     with pytest.raises(YamlDagParseError, match="invalid YAML"):
         list(parse_documents("key: [unclosed"))
 
 
-def test_error_label_points_at_offending_document():
+def test_error_label_points_at_offending_document() -> None:
     # A failure in a later document of a multi-doc stream is labelled with its position.
     good = f"$schema: {HEAD_SCHEMA}\ndag_id: a\ntasks: []"
     bad = "dag_id: b\ntasks: []"  # missing $schema -> fails, and it is doc index 1
@@ -578,7 +578,7 @@ def test_error_label_points_at_offending_document():
         list(parse_documents(f"{good}\n---\n{bad}"))
 
 
-def test_model_json_schema_describes_markers():
+def test_model_json_schema_describes_markers() -> None:
     # The models are the schema source of truth (the prek dump script decorates + snapshots
     # them). Assert the generated schema shape here; the snapshot itself is enforced by the
     # generate-yaml-importer-schema-snapshot prek hook.
@@ -587,7 +587,7 @@ def test_model_json_schema_describes_markers():
     assert {"XComRef", "TemplateRef", "ConstRef", "Task"} <= set(sch["$defs"])
 
 
-def test_parses_example_fixture():
+def test_parses_example_fixture() -> None:
     fixture = pathlib.Path(__file__).parent / "example_dag.yaml"
     with fixture.open(encoding="utf-8") as fh:
         docs = list(parse_documents(fh, source=str(fixture)))
@@ -611,7 +611,7 @@ def test_parses_example_fixture():
     assert d2["load"].needs == ["transform"]
 
 
-def test_example_fixture_conforms_to_published_schema():
+def test_example_fixture_conforms_to_published_schema() -> None:
     validator = jsonschema.Draft202012Validator(json.loads(SCHEMA_PATH.read_text()))
     fixture = pathlib.Path(__file__).parent / "example_dag.yaml"
     documents = [d for d in yaml.safe_load_all(fixture.read_text()) if d]
@@ -628,7 +628,7 @@ def test_example_fixture_conforms_to_published_schema():
         pytest.param({"id": "t", "run": {"day": {"$t": "x"}}}, id="template-in-run"),
     ],
 )
-def test_published_schema_rejects_invalid_tasks(bad_task):
+def test_published_schema_rejects_invalid_tasks(bad_task) -> None:
     validator = jsonschema.Draft202012Validator(json.loads(SCHEMA_PATH.read_text()))
     document = {"$schema": HEAD_SCHEMA, "dag_id": "d", "tasks": [bad_task]}
     assert list(validator.iter_errors(document))
@@ -643,7 +643,7 @@ def test_published_schema_rejects_invalid_tasks(bad_task):
         pytest.param({"id": "t", "uses": "a.b.C", "run": None}, id="uses-with-run-null"),
     ],
 )
-def test_published_schema_accepts_null_and_empty_bodies(task):
+def test_published_schema_accepts_null_and_empty_bodies(task) -> None:
     validator = jsonschema.Draft202012Validator(json.loads(SCHEMA_PATH.read_text()))
     document = {"$schema": HEAD_SCHEMA, "dag_id": "d", "tasks": [task]}
     assert list(validator.iter_errors(document)) == []
@@ -725,7 +725,7 @@ def test_published_schema_accepts_null_and_empty_bodies(task):
         ),
     ],
 )
-def test_valid_shapes_round_trip(body):
+def test_valid_shapes_round_trip(body) -> None:
     text = f"$schema: {HEAD_SCHEMA}\ndag_id: d\n{textwrap.dedent(body)}"
     assert list(parse_documents(text))  # the parser accepts it
     validator = jsonschema.Draft202012Validator(json.loads(SCHEMA_PATH.read_text()))
@@ -756,7 +756,7 @@ def test_valid_shapes_round_trip(body):
         pytest.param("[{$: expand}]", id="placeholder-nested"),
     ],
 )
-def test_invalid_shapes_rejected_by_both(value):
+def test_invalid_shapes_rejected_by_both(value) -> None:
     text = f"$schema: {HEAD_SCHEMA}\ndag_id: d\ntasks:\n  - {{id: t, run: {{a: {value}}}}}"
     with pytest.raises(YamlDagParseError):
         list(parse_documents(text))  # the parser rejects it
@@ -764,7 +764,7 @@ def test_invalid_shapes_rejected_by_both(value):
     assert list(validator.iter_errors(yaml.safe_load(text)))  # the published schema agrees
 
 
-def test_expand_sources():
+def test_expand_sources() -> None:
     t = _one(
         """
         tasks:
@@ -798,7 +798,7 @@ def test_expand_sources():
         pytest.param("{b: raw, $expand: [{p: 1}, {$x: up}]}", KwargsListSource, id="literal-list"),
     ],
 )
-def test_expand_key_moves_out_of_arguments(args, kwargs_type):
+def test_expand_key_moves_out_of_arguments(args, kwargs_type) -> None:
     t = _one(f"tasks:\n  - {{id: up, run: {{}}}}\n  - {{id: t, uses: X, with: {args}}}").tasks[1]
     assert isinstance(t.expand_kwargs, kwargs_type)
     assert "$expand" not in t.with_
@@ -806,7 +806,7 @@ def test_expand_key_moves_out_of_arguments(args, kwargs_type):
     assert t.is_mapped()
 
 
-def test_expand_placeholder():
+def test_expand_placeholder() -> None:
     t = _one(
         "tasks:\n  - {id: up, run: {}}\n"
         "  - {id: t, run: {p: {$: expand}, n: {$: expand, default: null}, s: {$: expand, default: 0}, "
@@ -820,7 +820,7 @@ def test_expand_placeholder():
     assert list(t.run) == ["p", "n", "s"]  # Order is the stub's parameter order.
 
 
-def test_unmapped_task_is_not_mapped():
+def test_unmapped_task_is_not_mapped() -> None:
     assert not _task("- {id: t, run: {a: [1, 2]}}").is_mapped()
 
 
@@ -922,7 +922,7 @@ def test_unmapped_task_is_not_mapped():
         pytest.param("- {id: t, run: {p: {$: other}}}", r"unknown keyword 'other'", id="unknown-keyword"),
     ],
 )
-def test_mapping_rejected(body, message):
+def test_mapping_rejected(body, message) -> None:
     with pytest.raises(YamlDagParseError, match=message):
         _one("tasks:\n" + textwrap.indent(textwrap.dedent(body), "  "))
 
@@ -959,7 +959,7 @@ def test_mapping_rejected(body, message):
         ),
     ],
 )
-def test_run_binding_rejected(run, message):
+def test_run_binding_rejected(run, message) -> None:
     with pytest.raises(YamlDagParseError, match=message):
         _one(f"tasks:\n  - {{id: up, run: {{}}}}\n  - {{id: t, run: {run}}}")
 
@@ -971,12 +971,12 @@ def test_run_binding_rejected(run, message):
         pytest.param("{with: {$expand: [{}]}}", id="key"),
     ],
 )
-def test_template_cannot_map(template):
+def test_template_cannot_map(template) -> None:
     with pytest.raises(YamlDagParseError, match=r"only a task can use \$expand, not template 'tp'"):
         _one(f"templates: {{tp: {template}}}\ntasks:\n  - {{id: t, extends: tp}}")
 
 
-def test_inherited_placeholder_without_expand_key_names_template():
+def test_inherited_placeholder_without_expand_key_names_template() -> None:
     with pytest.raises(YamlDagParseError, match=r"inherits \{\$: expand\} from template\(s\) \['sig'\]"):
         _one("templates: {sig: {run: {p: {$: expand}}}}\ntasks:\n  - {id: t, extends: sig, run: {b: 1}}")
 
@@ -995,14 +995,14 @@ def test_inherited_placeholder_without_expand_key_names_template():
         ),
     ],
 )
-def test_own_placeholder_without_expand_key_names_no_template(body):
+def test_own_placeholder_without_expand_key_names_no_template(body) -> None:
     with pytest.raises(
         YamlDagParseError, match=r"\['[pq]'\] are \{\$: expand\}, but 'run:' has no \$expand key"
     ):
         _one(body)
 
 
-def test_placeholder_overridden_by_task_is_not_mapped():
+def test_placeholder_overridden_by_task_is_not_mapped() -> None:
     t = _one(
         "templates: {sig: {run: {p: {$: expand}, b: 1}}}\ntasks:\n  - {id: t, extends: sig, run: {p: x}}"
     ).tasks[0]

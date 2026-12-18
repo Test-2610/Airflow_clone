@@ -40,7 +40,7 @@ class TestAsanaTaskOperators:
         create_connection_without_db(Connection(conn_id="asana_default", conn_type="asana", password="test"))
 
     @patch("airflow.providers.asana.operators.asana_tasks.AsanaHook")
-    def test_asana_create_task_operator_with_default_conn(self, mock_asana_hook):
+    def test_asana_create_task_operator_with_default_conn(self, mock_asana_hook) -> None:
         """
         Tests that the AsanaCreateTaskOperator uses the default connection.
         """
@@ -60,7 +60,7 @@ class TestAsanaTaskOperators:
         assert result == "1"
 
     @patch("airflow.providers.asana.operators.asana_tasks.AsanaHook")
-    def test_asana_create_task_operator(self, mock_asana_hook):
+    def test_asana_create_task_operator(self, mock_asana_hook) -> None:
         """
         Tests that the AsanaCreateTaskOperator makes the expected call to python-asana given valid arguments.
         """
@@ -80,7 +80,7 @@ class TestAsanaTaskOperators:
         assert result == "1"
 
     @patch("airflow.providers.asana.operators.asana_tasks.AsanaHook")
-    def test_asana_find_task_operator_with_default_conn(self, mock_asana_hook):
+    def test_asana_find_task_operator_with_default_conn(self, mock_asana_hook) -> None:
         """
         Tests that the AsanaFindTaskOperator uses the default connection.
         """
@@ -100,7 +100,7 @@ class TestAsanaTaskOperators:
         assert result == {"gid": "1"}
 
     @patch("airflow.providers.asana.operators.asana_tasks.AsanaHook")
-    def test_asana_find_task_operator(self, mock_asana_hook):
+    def test_asana_find_task_operator(self, mock_asana_hook) -> None:
         """
         Tests that the AsanaFindTaskOperator makes the expected call to python-asana given valid arguments.
         """
@@ -119,7 +119,7 @@ class TestAsanaTaskOperators:
         assert result == {"gid": "1"}
 
     @patch("airflow.providers.asana.operators.asana_tasks.AsanaHook")
-    def test_asana_update_task_operator_default_conn(self, mock_asana_hook):
+    def test_asana_update_task_operator_default_conn(self, mock_asana_hook) -> None:
         """
         Tests that the AsanaUpdateTaskOperator uses the default connection.
         """
@@ -136,7 +136,7 @@ class TestAsanaTaskOperators:
         mock_hook_instance.update_task.assert_called_once_with("test", {"completed": True})
 
     @patch("airflow.providers.asana.operators.asana_tasks.AsanaHook")
-    def test_asana_update_task_operator(self, mock_asana_hook):
+    def test_asana_update_task_operator(self, mock_asana_hook) -> None:
         """
         Tests that the AsanaUpdateTaskOperator makes the expected call to python-asana given valid arguments.
         """
@@ -152,7 +152,7 @@ class TestAsanaTaskOperators:
         mock_hook_instance.update_task.assert_called_once_with("test", {"completed": True})
 
     @patch("airflow.providers.asana.operators.asana_tasks.AsanaHook")
-    def test_asana_delete_task_operator_with_default_conn(self, mock_asana_hook):
+    def test_asana_delete_task_operator_with_default_conn(self, mock_asana_hook) -> None:
         """
         Tests that the AsanaDeleteTaskOperator uses the default connection.
         """
@@ -169,7 +169,7 @@ class TestAsanaTaskOperators:
         mock_hook_instance.delete_task.assert_called_once_with("test")
 
     @patch("airflow.providers.asana.operators.asana_tasks.AsanaHook")
-    def test_asana_delete_task_operator(self, mock_asana_hook):
+    def test_asana_delete_task_operator(self, mock_asana_hook) -> None:
         """
         Tests that the AsanaDeleteTaskOperator makes the expected call to python-asana given valid arguments.
         """

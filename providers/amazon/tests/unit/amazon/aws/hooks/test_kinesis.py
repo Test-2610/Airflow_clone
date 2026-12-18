@@ -24,6 +24,6 @@ from airflow.providers.amazon.aws.hooks.kinesis import KinesisHook
 
 class TestKinesisHook:
     @mock_aws
-    def test_get_conn(self):
+    def test_get_conn(self) -> None:
         hook = KinesisHook(aws_conn_id="aws_default")
         assert hook.get_conn() is not None

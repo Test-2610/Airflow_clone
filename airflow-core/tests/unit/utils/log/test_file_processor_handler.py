@@ -34,7 +34,7 @@ class TestFileProcessorHandler:
         self.filename_template = "{{ filename }}.log"
         self.dag_dir = "/dags"
 
-    def test_non_template(self):
+    def test_non_template(self) -> None:
         date = timezone.utcnow().strftime("%Y-%m-%d")
         handler = FileProcessorHandler(base_log_folder=self.base_log_folder, filename_template=self.filename)
         handler.dag_dir = self.dag_dir
@@ -46,7 +46,7 @@ class TestFileProcessorHandler:
         handler.set_context(filename=os.path.join(self.dag_dir, "logfile"))
         assert os.path.exists(os.path.join(path, "logfile"))
 
-    def test_template(self):
+    def test_template(self) -> None:
         date = timezone.utcnow().strftime("%Y-%m-%d")
         handler = FileProcessorHandler(
             base_log_folder=self.base_log_folder, filename_template=self.filename_template
@@ -60,7 +60,7 @@ class TestFileProcessorHandler:
         handler.set_context(filename=os.path.join(self.dag_dir, "logfile"))
         assert os.path.exists(os.path.join(path, "logfile.log"))
 
-    def test_symlink_latest_log_directory(self):
+    def test_symlink_latest_log_directory(self) -> None:
         handler = FileProcessorHandler(base_log_folder=self.base_log_folder, filename_template=self.filename)
         handler.dag_dir = self.dag_dir
 
@@ -89,7 +89,7 @@ class TestFileProcessorHandler:
             assert os.path.basename(os.path.realpath(link)) == date2
             assert os.path.exists(os.path.join(link, "log2"))
 
-    def test_symlink_latest_log_directory_exists(self):
+    def test_symlink_latest_log_directory_exists(self) -> None:
         handler = FileProcessorHandler(base_log_folder=self.base_log_folder, filename_template=self.filename)
         handler.dag_dir = self.dag_dir
 

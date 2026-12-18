@@ -56,11 +56,11 @@ class ParquetFormatHandler(FormatHandler):
         ("", None),
     ],
 )
-def test_get_bucket(path, expected_bucket):
+def test_get_bucket(path, expected_bucket) -> None:
     assert S3ObjectStorageProvider().get_bucket(path) == expected_bucket
 
 
-def test_format_handler_stores_datasource_config():
+def test_format_handler_stores_datasource_config() -> None:
     datasource_config = DataSourceConfig(
         conn_id="aws_default",
         table_name="events",

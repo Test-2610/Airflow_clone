@@ -34,7 +34,7 @@ DEFAULT_CONN_ID = "databricks_default"
 
 class TestDatabricksReposUpdateOperator:
     @mock.patch("airflow.providers.databricks.operators.databricks_repos.DatabricksHook")
-    def test_update_with_id(self, db_mock_class):
+    def test_update_with_id(self, db_mock_class) -> None:
         """
         Test the execute function using Repo ID.
         """
@@ -54,7 +54,7 @@ class TestDatabricksReposUpdateOperator:
         db_mock.update_repo.assert_called_once_with("123", {"branch": "releases"})
 
     @mock.patch("airflow.providers.databricks.operators.databricks_repos.DatabricksHook")
-    def test_update_with_path(self, db_mock_class):
+    def test_update_with_path(self, db_mock_class) -> None:
         """
         Test the execute function using Repo path.
         """
@@ -76,7 +76,7 @@ class TestDatabricksReposUpdateOperator:
 
         db_mock.update_repo.assert_called_once_with("123", {"tag": "v1.0.0"})
 
-    def test_init_exception(self):
+    def test_init_exception(self) -> None:
         """
         Tests handling of incorrect parameters passed to ``__init__``
         """
@@ -99,7 +99,7 @@ class TestDatabricksReposUpdateOperator:
 
 class TestDatabricksReposDeleteOperator:
     @mock.patch("airflow.providers.databricks.operators.databricks_repos.DatabricksHook")
-    def test_delete_with_id(self, db_mock_class):
+    def test_delete_with_id(self, db_mock_class) -> None:
         """
         Test the execute function using Repo ID.
         """
@@ -119,7 +119,7 @@ class TestDatabricksReposDeleteOperator:
         db_mock.delete_repo.assert_called_once_with("123")
 
     @mock.patch("airflow.providers.databricks.operators.databricks_repos.DatabricksHook")
-    def test_delete_with_path(self, db_mock_class):
+    def test_delete_with_path(self, db_mock_class) -> None:
         """
         Test the execute function using Repo path.
         """
@@ -139,7 +139,7 @@ class TestDatabricksReposDeleteOperator:
 
         db_mock.delete_repo.assert_called_once_with("123")
 
-    def test_init_exception(self):
+    def test_init_exception(self) -> None:
         """
         Tests handling of incorrect parameters passed to ``__init__``
         """
@@ -154,7 +154,7 @@ class TestDatabricksReposDeleteOperator:
 
 class TestDatabricksReposCreateOperator:
     @mock.patch("airflow.providers.databricks.operators.databricks_repos.DatabricksHook")
-    def test_create_plus_checkout(self, db_mock_class):
+    def test_create_plus_checkout(self, db_mock_class) -> None:
         """
         Test the execute function creating new Repo.
         """
@@ -181,7 +181,7 @@ class TestDatabricksReposCreateOperator:
         db_mock.update_repo.assert_called_once_with("123", {"branch": "releases"})
 
     @mock.patch("airflow.providers.databricks.operators.databricks_repos.DatabricksHook")
-    def test_create_ignore_existing_plus_checkout(self, db_mock_class):
+    def test_create_ignore_existing_plus_checkout(self, db_mock_class) -> None:
         """
         Test the execute function creating new Repo.
         """
@@ -211,7 +211,7 @@ class TestDatabricksReposCreateOperator:
         db_mock.update_repo.assert_called_once_with("123", {"branch": "releases"})
 
     @mock.patch("airflow.providers.databricks.operators.databricks_repos.DatabricksHook")
-    def test_create_conflict_recovered_when_ignore_flag_set(self, db_mock_class):
+    def test_create_conflict_recovered_when_ignore_flag_set(self, db_mock_class) -> None:
         """
         Test that create-time conflict is recovered when ignore_existing_repo=True.
         """
@@ -247,7 +247,7 @@ class TestDatabricksReposCreateOperator:
         assert result == "123"
 
     @mock.patch("airflow.providers.databricks.operators.databricks_repos.DatabricksHook")
-    def test_create_conflict_not_recovered_when_repo_still_missing(self, db_mock_class):
+    def test_create_conflict_not_recovered_when_repo_still_missing(self, db_mock_class) -> None:
         """
         Test that create failure is re-raised if repo does not exist after failure.
         """
@@ -272,7 +272,7 @@ class TestDatabricksReposCreateOperator:
 
         db_mock.create_repo.assert_called_once()
 
-    def test_init_exception(self):
+    def test_init_exception(self) -> None:
         """
         Tests handling of incorrect parameters passed to ``__init__``
         """

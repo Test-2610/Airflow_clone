@@ -37,7 +37,7 @@ POLLING_PERIOD_SECONDS = 1.0
 
 
 class TestRedshiftClusterTrigger:
-    def test_redshift_cluster_sensor_trigger_serialization(self):
+    def test_redshift_cluster_sensor_trigger_serialization(self) -> None:
         """
         Asserts that the RedshiftClusterTrigger correctly serializes its arguments
         and classpath.
@@ -60,7 +60,7 @@ class TestRedshiftClusterTrigger:
             "botocore_config": None,
         }
 
-    def test_redshift_cluster_trigger_serializes_generic_hook_params(self):
+    def test_redshift_cluster_trigger_serializes_generic_hook_params(self) -> None:
         """Asserts the generic AWS hook params are serialized and used to build the hook."""
         trigger = RedshiftClusterTrigger(
             aws_conn_id="test_redshift_conn_id",
@@ -84,7 +84,7 @@ class TestRedshiftClusterTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_cluster.RedshiftHook.cluster_status_async")
-    async def test_redshift_cluster_sensor_trigger_success(self, mock_cluster_status):
+    async def test_redshift_cluster_sensor_trigger_success(self, mock_cluster_status) -> None:
         """
         Test RedshiftClusterTrigger with the success status
         """
@@ -130,7 +130,7 @@ class TestRedshiftClusterTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_cluster.RedshiftHook.cluster_status_async")
-    async def test_redshift_cluster_sensor_trigger_exception(self, mock_cluster_status):
+    async def test_redshift_cluster_sensor_trigger_exception(self, mock_cluster_status) -> None:
         """Test RedshiftClusterTrigger with exception"""
         mock_cluster_status.side_effect = Exception("Test exception")
         trigger = RedshiftClusterTrigger(
@@ -201,7 +201,7 @@ class TestRedshiftWaiterTriggers:
         ("trigger_cls", "default_delay", "default_max_attempts", "waiter_name"),
         WAITER_TRIGGER_PARAMS,
     )
-    def test_waiter_name(self, trigger_cls, default_delay, default_max_attempts, waiter_name):
+    def test_waiter_name(self, trigger_cls, default_delay, default_max_attempts, waiter_name) -> None:
         trigger = trigger_cls(cluster_identifier="test_cluster")
         assert trigger.waiter_name == waiter_name
         assert trigger.waiter_args == {"ClusterIdentifier": "test_cluster"}
@@ -210,7 +210,7 @@ class TestRedshiftWaiterTriggers:
         ("trigger_cls", "default_delay", "default_max_attempts", "waiter_name"),
         WAITER_TRIGGER_PARAMS,
     )
-    def test_serialization(self, trigger_cls, default_delay, default_max_attempts, waiter_name):
+    def test_serialization(self, trigger_cls, default_delay, default_max_attempts, waiter_name) -> None:
         trigger = trigger_cls(
             cluster_identifier="test_cluster",
             aws_conn_id="aws_default",

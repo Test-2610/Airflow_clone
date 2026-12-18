@@ -45,7 +45,7 @@ JOB.name = JOB_NAME
 
 class TestCloudBatchSubmitJobOperator:
     @mock.patch(CLOUD_BATCH_HOOK_PATH)
-    def test_execute(self, mock):
+    def test_execute(self, mock) -> None:
         mock.return_value.wait_for_job.return_value = JOB
         operator = CloudBatchSubmitJobOperator(
             task_id=TASK_ID, project_id=PROJECT_ID, region=REGION, job_name=JOB_NAME, job=JOB
@@ -61,7 +61,7 @@ class TestCloudBatchSubmitJobOperator:
         mock.return_value.wait_for_job.assert_called()
 
     @mock.patch(CLOUD_BATCH_HOOK_PATH)
-    def test_execute_deferrable(self, mock):
+    def test_execute_deferrable(self, mock) -> None:
         operator = CloudBatchSubmitJobOperator(
             task_id=TASK_ID, project_id=PROJECT_ID, region=REGION, job_name=JOB_NAME, job=JOB, deferrable=True
         )
@@ -70,7 +70,7 @@ class TestCloudBatchSubmitJobOperator:
             operator.execute(context=mock.MagicMock())
 
     @mock.patch(CLOUD_BATCH_HOOK_PATH)
-    def test_execute_complete(self, mock):
+    def test_execute_complete(self, mock) -> None:
         mock.return_value.get_job.return_value = JOB
         operator = CloudBatchSubmitJobOperator(
             task_id=TASK_ID, project_id=PROJECT_ID, region=REGION, job_name=JOB_NAME, job=JOB, deferrable=True
@@ -84,7 +84,7 @@ class TestCloudBatchSubmitJobOperator:
         mock.return_value.get_job.assert_called_once_with(job_name=JOB_NAME)
 
     @mock.patch(CLOUD_BATCH_HOOK_PATH)
-    def test_execute_complete_exception(self, mock):
+    def test_execute_complete_exception(self, mock) -> None:
         operator = CloudBatchSubmitJobOperator(
             task_id=TASK_ID, project_id=PROJECT_ID, region=REGION, job_name=JOB_NAME, job=JOB, deferrable=True
         )
@@ -118,7 +118,7 @@ def _job_dict_with_template() -> dict:
 
 
 class TestCloudBatchSubmitJobOperatorTemplating:
-    def test_template_fields_includes_job(self):
+    def test_template_fields_includes_job(self) -> None:
         assert "job" in CloudBatchSubmitJobOperator.template_fields
 
     @pytest.mark.parametrize(
@@ -128,7 +128,7 @@ class TestCloudBatchSubmitJobOperatorTemplating:
             pytest.param(lambda d: batch_v1.Job.from_json(json.dumps(d)), batch_v1.Job, id="protobuf-Job"),
         ],
     )
-    def test_job_is_unchanged_until_template_preparation(self, job_input_factory, job_input_type):
+    def test_job_is_unchanged_until_template_preparation(self, job_input_factory, job_input_type) -> None:
         job = job_input_factory(_job_dict_with_template())
         operator = CloudBatchSubmitJobOperator(
             task_id=TASK_ID,
@@ -182,7 +182,7 @@ class TestCloudBatchSubmitJobOperatorTemplating:
 
     @pytest.mark.db_test
     @pytest.mark.need_serialized_dag
-    def test_protobuf_job_is_prepared_before_serialization(self, dag_maker):
+    def test_protobuf_job_is_prepared_before_serialization(self, dag_maker) -> None:
         job = batch_v1.Job.from_json(json.dumps(_job_dict_with_template()))
 
         with dag_maker(dag_id="test_cloud_batch_serialization"):
@@ -206,7 +206,7 @@ class TestCloudBatchSubmitJobOperatorTemplating:
 
 class TestCloudBatchDeleteJobOperator:
     @mock.patch(CLOUD_BATCH_HOOK_PATH)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         delete_operation_mock = self._delete_operation_mock()
         hook_mock.return_value.delete_job.return_value = delete_operation_mock
 
@@ -232,7 +232,7 @@ class TestCloudBatchDeleteJobOperator:
 
 class TestCloudBatchListJobsOperator:
     @mock.patch(CLOUD_BATCH_HOOK_PATH)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         filter = "filter_description"
         limit = 2
         operator = CloudBatchListJobsOperator(
@@ -246,7 +246,7 @@ class TestCloudBatchListJobsOperator:
         )
 
     @mock.patch(CLOUD_BATCH_HOOK_PATH)
-    def test_execute_with_invalid_limit(self, hook_mock):
+    def test_execute_with_invalid_limit(self, hook_mock) -> None:
         filter = "filter_description"
         limit = -1
 
@@ -258,7 +258,7 @@ class TestCloudBatchListJobsOperator:
 
 class TestCloudBatchListTasksOperator:
     @mock.patch(CLOUD_BATCH_HOOK_PATH)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         filter = "filter_description"
         limit = 2
         job_name = "test_job"
@@ -284,7 +284,7 @@ class TestCloudBatchListTasksOperator:
         )
 
     @mock.patch(CLOUD_BATCH_HOOK_PATH)
-    def test_execute_with_invalid_limit(self, hook_mock):
+    def test_execute_with_invalid_limit(self, hook_mock) -> None:
         filter = "filter_description"
         limit = -1
         job_name = "test_job"

@@ -55,7 +55,7 @@ def clean_db(session):
     session.execute(delete(TaskInstance))
 
 
-def test_no_parent(session, dag_maker):
+def test_no_parent(session, dag_maker) -> None:
     """
     A simple DAG with a single task. NotPreviouslySkippedDep is met.
     """
@@ -76,7 +76,7 @@ def test_no_parent(session, dag_maker):
     assert ti1.state != State.SKIPPED
 
 
-def test_no_skipmixin_parent(session, dag_maker):
+def test_no_skipmixin_parent(session, dag_maker) -> None:
     """
     A simple DAG with no branching. Both op1 and op2 are EmptyOperator. NotPreviouslySkippedDep is met.
     """
@@ -99,7 +99,7 @@ def test_no_skipmixin_parent(session, dag_maker):
     assert ti2.state != State.SKIPPED
 
 
-def test_parent_follow_branch(session, dag_maker):
+def test_parent_follow_branch(session, dag_maker) -> None:
     """
     A simple DAG with a BranchPythonOperator that follows op2. NotPreviouslySkippedDep is met.
     """
@@ -124,7 +124,7 @@ def test_parent_follow_branch(session, dag_maker):
     assert ti2.state != State.SKIPPED
 
 
-def test_parent_skip_branch(session, dag_maker):
+def test_parent_skip_branch(session, dag_maker) -> None:
     """
     A simple DAG with a BranchPythonOperator that does not follow op2. NotPreviouslySkippedDep is not met.
     """
@@ -152,7 +152,7 @@ def test_parent_skip_branch(session, dag_maker):
     assert tis["op2"].state == State.SKIPPED
 
 
-def test_parent_not_executed(session, dag_maker):
+def test_parent_not_executed(session, dag_maker) -> None:
     """
     A simple DAG with a BranchPythonOperator that does not follow op2. Parent task is not yet
     executed (no xcom data). NotPreviouslySkippedDep is met (no decision).
@@ -177,7 +177,7 @@ def test_parent_not_executed(session, dag_maker):
     assert ti2.state == State.NONE
 
 
-def test_unmapped_parent_skip_mapped_downstream(session, dag_maker):
+def test_unmapped_parent_skip_mapped_downstream(session, dag_maker) -> None:
     """
     When an unmapped SkipMixin parent writes XCom with map_index=-1,
     mapped downstream TIs (map_index >= 0) should still be skipped
@@ -301,7 +301,7 @@ def test_parent_in_mapped_task_group_skips_same_map_index(session, dag_maker):
     assert tis[("group.child", 0)].state != State.SKIPPED
 
 
-def test_short_circuit_in_mapped_task_group_skips_transitive_downstream(session, dag_maker):
+def test_short_circuit_in_mapped_task_group_skips_transitive_downstream(session, dag_maker) -> None:
     """
     ShortCircuitOperator with ignore_downstream_trigger_rules=True lists every downstream task,
     so a task further down the same mapped task group is skipped for that map index even
@@ -355,7 +355,7 @@ def test_mapped_task_group_later_tasks_ignore_decision_of_gate_that_did_not_succ
 
 
 @pytest.mark.parametrize("gate_state", [State.RUNNING, None])
-def test_mapped_task_group_ignores_decision_of_unfinished_gate(session, dag_maker, gate_state):
+def test_mapped_task_group_ignores_decision_of_unfinished_gate(session, dag_maker, gate_state) -> None:
     """A decision only counts once the gate that wrote it has finished."""
     dr, tis = _short_circuit_chain_in_mapped_group(
         dag_maker, session, "test_mapped_group_unfinished_gate_dag"
@@ -438,7 +438,7 @@ def test_short_circuit_does_not_skip_other_mapped_task_group(session, dag_maker)
     assert tis[("second.b", 1)].state != State.SKIPPED
 
 
-def test_mapped_task_group_ignores_decision_of_other_run(session, dag_maker):
+def test_mapped_task_group_ignores_decision_of_other_run(session, dag_maker) -> None:
     """A skip decision recorded in one Dag run must not skip the same map index in another run."""
     dr, tis = _short_circuit_chain_in_mapped_group(dag_maker, session, "test_mapped_group_other_run_dag")
     _finish_with_skip_decisions(
@@ -460,7 +460,7 @@ def test_mapped_task_group_ignores_decision_of_other_run(session, dag_maker):
     assert NotPreviouslySkippedDep().is_met(other_tis[("group.b", 1)], session=session)
 
 
-def test_mapped_task_group_does_not_skip_task_missing_from_decision(session, dag_maker):
+def test_mapped_task_group_does_not_skip_task_missing_from_decision(session, dag_maker) -> None:
     """
     A decision that lists only the direct downstream, as ignore_downstream_trigger_rules=False
     writes it, leaves a task further down the mapped task group to its trigger rule.
@@ -541,7 +541,7 @@ def test_short_circuit_in_mapped_task_group_does_not_skip_task_after_group(sessi
     assert tis[("after", -1)].state != State.SKIPPED
 
 
-def test_mapped_task_group_skip_decisions_read_once_per_pass(session, dag_maker):
+def test_mapped_task_group_skip_decisions_read_once_per_pass(session, dag_maker) -> None:
     """
     The scheduler evaluates every map index of every task in a pass with one DepContext, so the
     group's skip decisions must be read with a single XCom query, not one per task instance.
@@ -575,7 +575,7 @@ def test_mapped_task_group_skip_decisions_read_once_per_pass(session, dag_maker)
     }
 
 
-def test_mapped_task_group_without_skipmixin_reads_no_xcom(session, dag_maker):
+def test_mapped_task_group_without_skipmixin_reads_no_xcom(session, dag_maker) -> None:
     """A mapped task group without SkipMixin tasks must not pay for an XCom query."""
     with dag_maker("test_mapped_group_no_skipmixin_dag", schedule=None, session=session):
 
@@ -658,7 +658,7 @@ def test_branch_skip_decision_bypasses_custom_xcom_backend(session, dag_maker):
     assert tis["op2"].state == State.SKIPPED
 
 
-def test_skipmixin_xcom_with_classname_is_not_reconstructed(session, dag_maker):
+def test_skipmixin_xcom_with_classname_is_not_reconstructed(session, dag_maker) -> None:
     """
     A serde envelope stored under the skipmixin key is read as a plain mapping.
 
@@ -706,7 +706,7 @@ def test_skipmixin_xcom_with_classname_is_not_reconstructed(session, dag_maker):
     assert ti2.state != State.SKIPPED
 
 
-def test_non_mapping_skipmixin_xcom_is_ignored(session, dag_maker):
+def test_non_mapping_skipmixin_xcom_is_ignored(session, dag_maker) -> None:
     """
     A skipmixin XCom that is not a mapping is ignored rather than crashing the scheduler.
 
@@ -861,7 +861,7 @@ def test_skipmixin_xcom_collection_wrapper_is_read_as_task_ids(
         pytest.param({XCOM_SKIPMIXIN_SKIPPED: {"__classname__": {}}}, id="wrapper-classname-dict"),
     ],
 )
-def test_malformed_skipmixin_task_id_collection_is_ignored(session, dag_maker, stored):
+def test_malformed_skipmixin_task_id_collection_is_ignored(session, dag_maker, stored) -> None:
     """A decision whose task id collection has another shape is ignored, so no task is skipped by it."""
     with dag_maker("test_malformed_task_id_collection_dag", schedule=None, session=session):
         op1 = BranchPythonOperator(task_id="op1", python_callable=lambda: "op3")
@@ -938,7 +938,7 @@ def test_wait_for_past_depends_before_skipping_reads_stored_value(session, dag_m
 
 
 @pytest.mark.parametrize(("stored", "serialize", "met"), _PAST_DEPENDS_MET_VALUES)
-def test_is_past_depends_met_for_mapped_task_instance(session, dag_maker, stored, serialize, met):
+def test_is_past_depends_met_for_mapped_task_instance(session, dag_maker, stored, serialize, met) -> None:
     """A mapped task instance's read returns a sequence; it counts only a literal ``True`` in it."""
     with dag_maker("test_past_depends_met_mapped_dag", schedule=None, session=session):
 

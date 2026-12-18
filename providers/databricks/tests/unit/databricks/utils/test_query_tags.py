@@ -36,10 +36,10 @@ def _make_context():
 
 
 class TestGetAirflowQueryTags:
-    def test_returns_empty_dict_without_task_instance(self):
+    def test_returns_empty_dict_without_task_instance(self) -> None:
         assert get_airflow_query_tags({}) == {}
 
-    def test_returns_stringified_context_metadata(self):
+    def test_returns_stringified_context_metadata(self) -> None:
         result = get_airflow_query_tags(_make_context())
         assert result == {
             "airflow_dag_id": "test_dag",
@@ -49,7 +49,7 @@ class TestGetAirflowQueryTags:
             "airflow_map_index": "-1",
         }
 
-    def test_none_valued_attributes_become_none(self):
+    def test_none_valued_attributes_become_none(self) -> None:
         ti = mock.MagicMock(spec=["dag_id", "task_id", "run_id", "try_number", "map_index"])
         ti.dag_id = "test_dag"
         ti.task_id = None
@@ -63,28 +63,28 @@ class TestGetAirflowQueryTags:
 
 
 class TestBuildQueryTags:
-    def test_none_context_returns_user_tags_only(self):
+    def test_none_context_returns_user_tags_only(self) -> None:
         assert build_query_tags(None, {"custom": "value"}, include_airflow_query_tags=True) == {
             "custom": "value"
         }
 
-    def test_none_context_and_no_user_tags_returns_none(self):
+    def test_none_context_and_no_user_tags_returns_none(self) -> None:
         assert build_query_tags(None, {}, include_airflow_query_tags=True) is None
 
-    def test_disabled_airflow_tags_returns_user_tags_only(self):
+    def test_disabled_airflow_tags_returns_user_tags_only(self) -> None:
         result = build_query_tags(_make_context(), {"custom": "value"}, include_airflow_query_tags=False)
         assert result == {"custom": "value"}
 
-    def test_disabled_airflow_tags_and_no_user_tags_returns_none(self):
+    def test_disabled_airflow_tags_and_no_user_tags_returns_none(self) -> None:
         assert build_query_tags(_make_context(), {}, include_airflow_query_tags=False) is None
 
-    def test_merges_airflow_and_user_tags(self):
+    def test_merges_airflow_and_user_tags(self) -> None:
         result = build_query_tags(_make_context(), {"custom": "value"}, include_airflow_query_tags=True)
         assert result is not None
         assert result["airflow_dag_id"] == "test_dag"
         assert result["custom"] == "value"
 
-    def test_user_tags_override_airflow_tags_on_collision(self):
+    def test_user_tags_override_airflow_tags_on_collision(self) -> None:
         result = build_query_tags(
             _make_context(), {"airflow_dag_id": "overridden"}, include_airflow_query_tags=True
         )
@@ -93,14 +93,14 @@ class TestBuildQueryTags:
 
 
 class TestDictToQueryTagList:
-    def test_converts_dict_to_key_value_list(self):
+    def test_converts_dict_to_key_value_list(self) -> None:
         assert dict_to_query_tag_list({"a": "1", "b": "2"}) == [
             {"key": "a", "value": "1"},
             {"key": "b", "value": "2"},
         ]
 
-    def test_omits_none_values(self):
+    def test_omits_none_values(self) -> None:
         assert dict_to_query_tag_list({"a": "1", "b": None}) == [{"key": "a", "value": "1"}]
 
-    def test_empty_dict_returns_empty_list(self):
+    def test_empty_dict_returns_empty_list(self) -> None:
         assert dict_to_query_tag_list({}) == []

@@ -87,7 +87,7 @@ def database_before_revision():
             settings.reconfigure_orm()
 
 
-def test_rename_keeps_what_each_trigger_is_used_by_both_ways(database_before_revision):
+def test_rename_keeps_what_each_trigger_is_used_by_both_ways(database_before_revision) -> None:
     table = _trigger_table(database_before_revision)
     with database_before_revision.begin() as connection:
         for dag_id, owner_ref in ROWS:

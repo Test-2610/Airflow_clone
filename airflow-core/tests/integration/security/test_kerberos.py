@@ -47,7 +47,7 @@ class TestKerberosIntegration:
             pytest.param({("kerberos", "forwardable"): "False"}, id="explicit-not-forwardable"),
         ],
     )
-    def test_renew_from_kt(self, kerberos_config):
+    def test_renew_from_kt(self, kerberos_config) -> None:
         """We expect return 0 (exit code) and successful run."""
         with conf_vars(kerberos_config):
             assert renew_from_kt(principal=None, keytab=self.keytab) == 0
@@ -59,7 +59,7 @@ class TestKerberosIntegration:
             pytest.param(False, nullcontext(), id="return-code-of-fail"),
         ],
     )
-    def test_args_from_cli(self, exit_on_fail, expected_context, caplog):
+    def test_args_from_cli(self, exit_on_fail, expected_context, caplog) -> None:
         """Test exit code if keytab not exist."""
         keytab = "/not/exists/keytab"
         result = None

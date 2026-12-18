@@ -33,7 +33,7 @@ class TestCreateModuleGetattr:
             ("utcnow", {"utcnow": "airflow.utils.timezone"}, False),
         ],
     )
-    def test_single_path_import(self, name, import_map, is_module):
+    def test_single_path_import(self, name, import_map, is_module) -> None:
         """Test basic single-path imports work correctly."""
         if name == "timezone":
             getattr_fn = create_module_getattr(import_map={}, module_map={name: "airflow.utils.timezone"})
@@ -58,7 +58,7 @@ class TestCreateModuleGetattr:
             ("timezone", ("airflow.sdk.timezone", "airflow.utils.timezone"), True),
         ],
     )
-    def test_fallback_import_mechanism(self, name, paths, should_succeed):
+    def test_fallback_import_mechanism(self, name, paths, should_succeed) -> None:
         """Test that fallback paths are tried in order."""
         if name == "timezone":
             getattr_fn = create_module_getattr(import_map={}, module_map={name: paths})
@@ -72,7 +72,7 @@ class TestCreateModuleGetattr:
             with pytest.raises(ImportError, match=f"Could not import {name!r}"):
                 getattr_fn(name)
 
-    def test_rename_map_tries_new_then_old(self):
+    def test_rename_map_tries_new_then_old(self) -> None:
         """Test that renamed classes try new name first, then fall back to old."""
         rename_map = {
             "Asset": ("airflow.sdk", "airflow.datasets", "Dataset"),
@@ -85,7 +85,7 @@ class TestCreateModuleGetattr:
         # In Airflow 3, it's Asset; in Airflow 2, it would be Dataset
         assert result.__name__ in ("Asset", "Dataset")
 
-    def test_module_map_imports_whole_module(self):
+    def test_module_map_imports_whole_module(self) -> None:
         """Test that module_map imports entire modules, not just attributes."""
         module_map = {"timezone": "airflow.utils.timezone"}
         getattr_fn = create_module_getattr(import_map={}, module_map=module_map)
@@ -94,7 +94,7 @@ class TestCreateModuleGetattr:
         assert hasattr(result, "utc")  # Module should have attributes
         assert hasattr(result, "utcnow")
 
-    def test_exception_chaining_preserves_context(self):
+    def test_exception_chaining_preserves_context(self) -> None:
         """Test that exception chaining with 'from' preserves original error context."""
         import_map = {"NonExistent": ("fake.module1", "fake.module2")}
         getattr_fn = create_module_getattr(import_map=import_map)
@@ -125,7 +125,7 @@ class TestCreateModuleGetattr:
             ),
         ],
     )
-    def test_error_messages_include_all_paths(self, error_scenario, map_config, expected_match):
+    def test_error_messages_include_all_paths(self, error_scenario, map_config, expected_match) -> None:
         """Test that error messages include all attempted paths for debugging."""
         getattr_fn = create_module_getattr(
             import_map=map_config.get("import_map", {}),
@@ -143,14 +143,14 @@ class TestCreateModuleGetattr:
         with pytest.raises(ImportError, match=expected_match):
             getattr_fn(name)
 
-    def test_attribute_error_for_unknown_name(self):
+    def test_attribute_error_for_unknown_name(self) -> None:
         """Test that accessing unknown attributes raises AttributeError with correct message."""
         getattr_fn = create_module_getattr(import_map={"BaseHook": "airflow.hooks.base"})
 
         with pytest.raises(AttributeError, match="module has no attribute 'UnknownClass'"):
             getattr_fn("UnknownClass")
 
-    def test_optional_params_default_to_empty(self):
+    def test_optional_params_default_to_empty(self) -> None:
         """Test that module_map and rename_map default to empty dicts when not provided."""
         getattr_fn = create_module_getattr(import_map={"BaseHook": "airflow.hooks.base"})
 
@@ -162,7 +162,7 @@ class TestCreateModuleGetattr:
         with pytest.raises(AttributeError):
             getattr_fn("NonExistent")
 
-    def test_module_not_found_error_is_caught(self):
+    def test_module_not_found_error_is_caught(self) -> None:
         """Test that ModuleNotFoundError (Python 3.6+) is properly caught."""
         import_map = {"Fake": "completely.nonexistent.module.that.does.not.exist"}
         getattr_fn = create_module_getattr(import_map=import_map)
@@ -179,7 +179,7 @@ class TestCreateModuleGetattr:
             ("rename_map", {"Asset": ("airflow.sdk", "airflow.datasets", "Dataset")}),
         ],
     )
-    def test_each_map_type_works_independently(self, map_type, config):
+    def test_each_map_type_works_independently(self, map_type, config) -> None:
         """Test that each map type (import, module, rename) works correctly on its own."""
         kwargs = {"import_map": {}}
         if map_type == "import_map":

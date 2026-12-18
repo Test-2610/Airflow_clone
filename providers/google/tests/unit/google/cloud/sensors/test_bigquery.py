@@ -49,7 +49,7 @@ TEST_IMPERSONATION_CHAIN = ["ACCOUNT_1", "ACCOUNT_2", "ACCOUNT_3"]
 
 class TestBigqueryTableExistenceSensor:
     @mock.patch("airflow.providers.google.cloud.sensors.bigquery.BigQueryHook")
-    def test_passing_arguments_to_hook(self, mock_hook):
+    def test_passing_arguments_to_hook(self, mock_hook) -> None:
         task = BigQueryTableExistenceSensor(
             task_id="task-id",
             project_id=TEST_PROJECT_ID,
@@ -73,7 +73,7 @@ class TestBigqueryTableExistenceSensor:
 
     @mock.patch("airflow.providers.google.cloud.sensors.bigquery.BigQueryHook")
     @mock.patch("airflow.providers.google.cloud.sensors.bigquery.BigQueryTableExistenceSensor.defer")
-    def test_table_existence_sensor_finish_before_deferred(self, mock_defer, mock_hook):
+    def test_table_existence_sensor_finish_before_deferred(self, mock_defer, mock_hook) -> None:
         task = BigQueryTableExistenceSensor(
             task_id="task-id",
             project_id=TEST_PROJECT_ID,
@@ -88,7 +88,7 @@ class TestBigqueryTableExistenceSensor:
         assert not mock_defer.called
 
     @mock.patch("airflow.providers.google.cloud.sensors.bigquery.BigQueryHook")
-    def test_execute_deferred(self, mock_hook):
+    def test_execute_deferred(self, mock_hook) -> None:
         """
         Asserts that a task is deferred and a BigQueryTableExistenceTrigger will be fired
         when the BigQueryTableExistenceSensor is executed.
@@ -108,7 +108,7 @@ class TestBigqueryTableExistenceSensor:
         )
 
     @mock.patch("airflow.providers.google.cloud.sensors.bigquery.BigQueryHook")
-    def test_deferred_trigger_receives_impersonation_chain(self, mock_hook):
+    def test_deferred_trigger_receives_impersonation_chain(self, mock_hook) -> None:
         task = BigQueryTableExistenceSensor(
             task_id="check_table_exists",
             project_id=TEST_PROJECT_ID,
@@ -125,7 +125,7 @@ class TestBigqueryTableExistenceSensor:
 
         assert exc.value.trigger.impersonation_chain == TEST_IMPERSONATION_CHAIN
 
-    def test_execute_deferred_failure(self):
+    def test_execute_deferred_failure(self) -> None:
         """Tests that an expected exception is raised in case of error event"""
         task = BigQueryTableExistenceSensor(
             task_id="task-id",
@@ -137,7 +137,7 @@ class TestBigqueryTableExistenceSensor:
         with pytest.raises(AirflowException):
             task.execute_complete(context={}, event={"status": "error", "message": "test failure message"})
 
-    def test_execute_complete(self):
+    def test_execute_complete(self) -> None:
         """Asserts that logging occurs as expected"""
         task = BigQueryTableExistenceSensor(
             task_id="task-id",
@@ -151,7 +151,7 @@ class TestBigqueryTableExistenceSensor:
             task.execute_complete(context={}, event={"status": "success", "message": "Job completed"})
         mock_log_info.assert_called_with("Sensor checks existence of table: %s", table_uri)
 
-    def test_execute_defered_complete_event_none(self):
+    def test_execute_defered_complete_event_none(self) -> None:
         """Asserts that logging occurs as expected"""
         task = BigQueryTableExistenceSensor(
             task_id="task-id", project_id=TEST_PROJECT_ID, dataset_id=TEST_DATASET_ID, table_id=TEST_TABLE_ID
@@ -162,7 +162,7 @@ class TestBigqueryTableExistenceSensor:
 
 class TestBigqueryTablePartitionExistenceSensor:
     @mock.patch("airflow.providers.google.cloud.sensors.bigquery.BigQueryHook")
-    def test_passing_arguments_to_hook(self, mock_hook):
+    def test_passing_arguments_to_hook(self, mock_hook) -> None:
         task = BigQueryTablePartitionExistenceSensor(
             task_id="task-id",
             project_id=TEST_PROJECT_ID,
@@ -190,7 +190,7 @@ class TestBigqueryTablePartitionExistenceSensor:
 
     @mock.patch("airflow.providers.google.cloud.sensors.bigquery.BigQueryHook")
     @mock.patch("airflow.providers.google.cloud.sensors.bigquery.BigQueryTablePartitionExistenceSensor.defer")
-    def test_table_partition_existence_sensor_finish_before_deferred(self, mock_defer, mock_hook):
+    def test_table_partition_existence_sensor_finish_before_deferred(self, mock_defer, mock_hook) -> None:
         """
         Asserts that a task is deferred and a BigQueryTablePartitionExistenceTrigger will be fired
         when the BigQueryTablePartitionExistenceSensor is executed and deferrable is set to True.
@@ -208,7 +208,7 @@ class TestBigqueryTablePartitionExistenceSensor:
         assert not mock_defer.called
 
     @mock.patch("airflow.providers.google.cloud.sensors.bigquery.BigQueryHook")
-    def test_execute_with_deferrable_mode(self, mock_hook):
+    def test_execute_with_deferrable_mode(self, mock_hook) -> None:
         """
         Asserts that a task is deferred and a BigQueryTablePartitionExistenceTrigger will be fired
         when the BigQueryTablePartitionExistenceSensor is executed and deferrable is set to True.
@@ -229,7 +229,7 @@ class TestBigqueryTablePartitionExistenceSensor:
         )
 
     @mock.patch("airflow.providers.google.cloud.sensors.bigquery.BigQueryHook")
-    def test_deferred_trigger_receives_impersonation_chain(self, mock_hook):
+    def test_deferred_trigger_receives_impersonation_chain(self, mock_hook) -> None:
         task = BigQueryTablePartitionExistenceSensor(
             task_id="test_task_id",
             project_id=TEST_PROJECT_ID,
@@ -247,7 +247,7 @@ class TestBigqueryTablePartitionExistenceSensor:
 
         assert exc.value.trigger.impersonation_chain == TEST_IMPERSONATION_CHAIN
 
-    def test_execute_with_deferrable_mode_execute_failure(self):
+    def test_execute_with_deferrable_mode_execute_failure(self) -> None:
         """Tests that an AirflowException is raised in case of error event"""
         task = BigQueryTablePartitionExistenceSensor(
             task_id="test_task_id",
@@ -260,7 +260,7 @@ class TestBigqueryTablePartitionExistenceSensor:
         with pytest.raises(AirflowException):
             task.execute_complete(context={}, event={"status": "error", "message": "test failure message"})
 
-    def test_execute_complete_event_none(self):
+    def test_execute_complete_event_none(self) -> None:
         """Asserts that logging occurs as expected"""
         task = BigQueryTablePartitionExistenceSensor(
             task_id="task-id",
@@ -273,7 +273,7 @@ class TestBigqueryTablePartitionExistenceSensor:
         with pytest.raises(AirflowException, match="No event received in trigger callback"):
             task.execute_complete(context={}, event=None)
 
-    def test_execute_complete(self):
+    def test_execute_complete(self) -> None:
         """Asserts that logging occurs as expected"""
         task = BigQueryTablePartitionExistenceSensor(
             task_id="task-id",
@@ -295,7 +295,7 @@ class TestBigQueryRoutineExistenceSensor:
     ROUTINE_ID = "test_routine_id"
 
     @mock.patch("airflow.providers.google.cloud.sensors.bigquery.BigQueryHook")
-    def test_poke_returns_true_when_routine_exists(self, mock_hook):
+    def test_poke_returns_true_when_routine_exists(self, mock_hook) -> None:
         task = BigQueryRoutineExistenceSensor(
             task_id="task-id",
             project_id=TEST_PROJECT_ID,
@@ -317,7 +317,7 @@ class TestBigQueryRoutineExistenceSensor:
         )
 
     @mock.patch("airflow.providers.google.cloud.sensors.bigquery.BigQueryHook")
-    def test_poke_returns_false_when_routine_missing(self, mock_hook):
+    def test_poke_returns_false_when_routine_missing(self, mock_hook) -> None:
         mock_hook.return_value.get_routine.side_effect = NotFound("not found")
         task = BigQueryRoutineExistenceSensor(
             task_id="task-id",
@@ -350,7 +350,7 @@ def _make_streaming_sensor(**overrides):
 
 class TestBigQueryStreamingBufferEmptySensor:
     @mock.patch("airflow.providers.google.cloud.sensors.bigquery.BigQueryHook")
-    def test_poke_returns_true_when_buffer_absent(self, mock_hook):
+    def test_poke_returns_true_when_buffer_absent(self, mock_hook) -> None:
         sensor = _make_streaming_sensor(
             gcp_conn_id=TEST_GCP_CONN_ID,
             impersonation_chain=TEST_IMPERSONATION_CHAIN,
@@ -377,7 +377,7 @@ class TestBigQueryStreamingBufferEmptySensor:
         assert table_ref.table_id == TEST_TABLE_ID
 
     @mock.patch("airflow.providers.google.cloud.sensors.bigquery.BigQueryHook")
-    def test_poke_returns_false_when_buffer_present(self, mock_hook):
+    def test_poke_returns_false_when_buffer_present(self, mock_hook) -> None:
         sensor = _make_streaming_sensor()
         mock_hook.return_value.get_client.return_value.get_table.return_value = mock.MagicMock(
             streaming_buffer={"estimatedRows": 10}
@@ -410,7 +410,7 @@ class TestBigQueryStreamingBufferEmptySensor:
             assert sensor.poke(mock.MagicMock()) is expected
 
     @mock.patch("airflow.providers.google.cloud.sensors.bigquery.BigQueryHook")
-    def test_poke_resets_confirmations_when_buffer_reappears(self, mock_hook):
+    def test_poke_resets_confirmations_when_buffer_reappears(self, mock_hook) -> None:
         sensor = _make_streaming_sensor(empty_confirmations=2)
         get_table = mock_hook.return_value.get_client.return_value.get_table
         get_table.side_effect = [
@@ -510,19 +510,19 @@ class TestBigQueryStreamingBufferEmptySensor:
 
         mock_defer.assert_not_called()
 
-    def test_init_rejects_non_positive_empty_confirmations(self):
+    def test_init_rejects_non_positive_empty_confirmations(self) -> None:
         with pytest.raises(ValueError, match="empty_confirmations must be at least 1"):
             _make_streaming_sensor(empty_confirmations=0)
 
     @mock.patch("airflow.providers.google.cloud.sensors.bigquery.BigQueryHook")
-    def test_poke_raises_value_error_when_table_not_found(self, mock_hook):
+    def test_poke_raises_value_error_when_table_not_found(self, mock_hook) -> None:
         mock_hook.return_value.get_client.return_value.get_table.side_effect = NotFound("missing")
 
         with pytest.raises(ValueError, match="not found"):
             _make_streaming_sensor().poke(mock.MagicMock())
 
     @mock.patch("airflow.providers.google.cloud.sensors.bigquery.BigQueryHook")
-    def test_poke_propagates_unexpected_errors(self, mock_hook):
+    def test_poke_propagates_unexpected_errors(self, mock_hook) -> None:
         mock_hook.return_value.get_client.return_value.get_table.side_effect = RuntimeError("boom")
 
         with pytest.raises(RuntimeError, match="boom"):
@@ -530,7 +530,7 @@ class TestBigQueryStreamingBufferEmptySensor:
 
     @mock.patch("airflow.providers.google.cloud.sensors.bigquery.BigQueryHook")
     @mock.patch("airflow.providers.google.cloud.sensors.bigquery.BigQueryStreamingBufferEmptySensor.defer")
-    def test_execute_does_not_defer_when_buffer_already_empty(self, mock_defer, mock_hook):
+    def test_execute_does_not_defer_when_buffer_already_empty(self, mock_defer, mock_hook) -> None:
         mock_hook.return_value.get_client.return_value.get_table.return_value = mock.MagicMock(
             streaming_buffer=None
         )
@@ -540,7 +540,7 @@ class TestBigQueryStreamingBufferEmptySensor:
         mock_defer.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.sensors.bigquery.BigQueryHook")
-    def test_execute_defers_with_trigger_when_buffer_not_empty(self, mock_hook):
+    def test_execute_defers_with_trigger_when_buffer_not_empty(self, mock_hook) -> None:
         sensor = _make_streaming_sensor(
             gcp_conn_id=TEST_GCP_CONN_ID,
             impersonation_chain=TEST_IMPERSONATION_CHAIN,
@@ -565,16 +565,16 @@ class TestBigQueryStreamingBufferEmptySensor:
         assert trigger.table_id == TEST_TABLE_ID
         assert trigger.empty_confirmations == 3
 
-    def test_execute_complete_returns_message_on_success(self):
+    def test_execute_complete_returns_message_on_success(self) -> None:
         sensor = _make_streaming_sensor(deferrable=True)
         assert sensor.execute_complete(context={}, event={"status": "success", "message": "ok"}) == "ok"
 
-    def test_execute_complete_raises_runtime_error_on_error_event(self):
+    def test_execute_complete_raises_runtime_error_on_error_event(self) -> None:
         with pytest.raises(RuntimeError, match="boom"):
             _make_streaming_sensor(deferrable=True).execute_complete(
                 context={}, event={"status": "error", "message": "boom"}
             )
 
-    def test_execute_complete_raises_value_error_when_event_is_none(self):
+    def test_execute_complete_raises_value_error_when_event_is_none(self) -> None:
         with pytest.raises(ValueError, match="No event received in trigger callback"):
             _make_streaming_sensor(deferrable=True).execute_complete(context={}, event=None)

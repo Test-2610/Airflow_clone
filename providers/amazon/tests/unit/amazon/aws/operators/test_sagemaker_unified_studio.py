@@ -32,7 +32,7 @@ from unit.amazon.aws.utils.test_deferral import expect_deferral_warning
 
 
 class TestSageMakerNotebookOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         operator = SageMakerNotebookOperator(
             task_id="test_id",
             input_config={
@@ -47,7 +47,7 @@ class TestSageMakerNotebookOperator:
         }
         assert operator.output_config == {"output_format": "ipynb"}
 
-    def test_init_with_domain_id_project_id_domain_region(self):
+    def test_init_with_domain_id_project_id_domain_region(self) -> None:
         operator = SageMakerNotebookOperator(
             task_id="test_id",
             input_config={"input_path": "path/to/notebook.ipynb"},
@@ -60,7 +60,7 @@ class TestSageMakerNotebookOperator:
         assert operator.project_id == "proj-example123456"
         assert operator.domain_region == "us-east-1"
 
-    def test_init_domain_params_default_to_none(self):
+    def test_init_domain_params_default_to_none(self) -> None:
         operator = SageMakerNotebookOperator(
             task_id="test_id",
             input_config={"input_path": "path/to/notebook.ipynb"},
@@ -70,7 +70,7 @@ class TestSageMakerNotebookOperator:
         assert operator.project_id is None
         assert operator.domain_region is None
 
-    def test_only_required_params_init(self):
+    def test_only_required_params_init(self) -> None:
         operator = SageMakerNotebookOperator(
             task_id="test_id",
             input_config={
@@ -80,7 +80,7 @@ class TestSageMakerNotebookOperator:
         assert isinstance(operator, SageMakerNotebookOperator)
 
     @patch("airflow.providers.amazon.aws.operators.sagemaker_unified_studio.SageMakerNotebookHook")
-    def test_execute_passes_domain_id_project_id_domain_region_to_hook(self, mock_notebook_hook):
+    def test_execute_passes_domain_id_project_id_domain_region_to_hook(self, mock_notebook_hook) -> None:
         mock_hook_instance = mock_notebook_hook.return_value
         mock_hook_instance.start_notebook_execution.return_value = {
             "execution_id": "123456",
@@ -112,7 +112,7 @@ class TestSageMakerNotebookOperator:
         )
 
     @patch("airflow.providers.amazon.aws.operators.sagemaker_unified_studio.SageMakerNotebookHook")
-    def test_execute_passes_none_domain_params_to_hook(self, mock_notebook_hook):
+    def test_execute_passes_none_domain_params_to_hook(self, mock_notebook_hook) -> None:
         """When domain_id/project_id/domain_region are omitted, None is forwarded so the SDK resolves them."""
         mock_hook_instance = mock_notebook_hook.return_value
         mock_hook_instance.start_notebook_execution.return_value = {
@@ -153,7 +153,7 @@ class TestSageMakerNotebookOperator:
         mock_hook_instance.wait_for_execution_completion.assert_called_once_with("123456", {})
 
     @patch("airflow.providers.amazon.aws.operators.sagemaker_unified_studio.SageMakerNotebookHook")
-    def test_execute_failure_missing_input_config(self, mock_notebook_hook):
+    def test_execute_failure_missing_input_config(self, mock_notebook_hook) -> None:
         operator = SageMakerNotebookOperator(
             task_id="test_id",
             input_config={},
@@ -166,7 +166,7 @@ class TestSageMakerNotebookOperator:
         mock_notebook_hook.assert_not_called()
 
     @patch("airflow.providers.amazon.aws.operators.sagemaker_unified_studio.SageMakerNotebookHook")
-    def test_execute_failure_missing_input_path(self, mock_notebook_hook):
+    def test_execute_failure_missing_input_path(self, mock_notebook_hook) -> None:
         operator = SageMakerNotebookOperator(
             task_id="test_id",
             input_config={"invalid_key": "test_input_path"},
@@ -179,7 +179,7 @@ class TestSageMakerNotebookOperator:
         mock_notebook_hook.assert_not_called()
 
     @patch("airflow.providers.amazon.aws.operators.sagemaker_unified_studio.SageMakerNotebookHook")
-    def test_execute_with_wait_for_completion(self, mock_notebook_hook):
+    def test_execute_with_wait_for_completion(self, mock_notebook_hook) -> None:
         # Mock the execute and job_completion methods of NotebookHook
         mock_hook_instance = mock_notebook_hook.return_value
         mock_hook_instance.start_notebook_execution.return_value = {
@@ -205,7 +205,7 @@ class TestSageMakerNotebookOperator:
     @pytest.mark.parametrize("wait_for_completion", [True, False])
     @patch("airflow.providers.amazon.aws.operators.sagemaker_unified_studio.SageMakerNotebookHook")
     @patch.object(SageMakerNotebookOperator, "defer")
-    def test_execute_with_deferrable(self, mock_defer, mock_notebook_hook, wait_for_completion):
+    def test_execute_with_deferrable(self, mock_defer, mock_notebook_hook, wait_for_completion) -> None:
         mock_hook_instance = mock_notebook_hook.return_value
         mock_hook_instance.start_notebook_execution.return_value = {
             "execution_id": "123456",
@@ -233,7 +233,7 @@ class TestSageMakerNotebookOperator:
         mock_hook_instance.wait_for_execution_completion.assert_not_called()
 
     @patch("airflow.providers.amazon.aws.operators.sagemaker_unified_studio.SageMakerNotebookHook")
-    def test_execute_without_wait_for_completion(self, mock_notebook_hook):
+    def test_execute_without_wait_for_completion(self, mock_notebook_hook) -> None:
         # Mock the execute method of NotebookHook
         mock_hook_instance = mock_notebook_hook.return_value
         mock_hook_instance.start_notebook_execution.return_value = {

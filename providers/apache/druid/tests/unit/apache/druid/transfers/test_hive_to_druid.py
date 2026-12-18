@@ -63,7 +63,7 @@ class TestDruidHook:
         adapter = requests_mock.Adapter()
         session.mount("mock", adapter)
 
-    def test_construct_ingest_query(self):
+    def test_construct_ingest_query(self) -> None:
         operator = HiveToDruidOperator(task_id="hive_to_druid", dag=self.dag, **self.hook_config)
 
         provided_index_spec = operator.construct_ingest_query(**self.index_spec_config)

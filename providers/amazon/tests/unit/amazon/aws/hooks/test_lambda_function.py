@@ -46,7 +46,7 @@ def hook():
 
 
 class TestLambdaHook:
-    def test_get_conn_returns_a_boto3_connection(self, hook):
+    def test_get_conn_returns_a_boto3_connection(self, hook) -> None:
         assert hook.conn is not None
 
     @mock.patch(
@@ -56,7 +56,7 @@ class TestLambdaHook:
         ("payload", "invoke_payload"),
         [(PAYLOAD, BYTES_PAYLOAD), (BYTES_PAYLOAD, BYTES_PAYLOAD)],
     )
-    def test_invoke_lambda(self, mock_conn, payload, invoke_payload):
+    def test_invoke_lambda(self, mock_conn, payload, invoke_payload) -> None:
         hook = LambdaHook()
         hook.invoke_lambda(function_name=FUNCTION_NAME, payload=payload)
 
@@ -104,7 +104,7 @@ class TestLambdaHook:
             ),
         ],
     )
-    def test_create_lambda(self, hook_params, boto3_params, hook):
+    def test_create_lambda(self, hook_params, boto3_params, hook) -> None:
         hook.conn.create_function.reset_mock()
         hook.conn.create_function.return_value = {}
         hook.create_lambda(**hook_params)
@@ -128,7 +128,7 @@ class TestLambdaHook:
             ),
         ],
     )
-    def test_create_lambda_with_zip_package_type_and_missing_args(self, params, hook):
+    def test_create_lambda_with_zip_package_type_and_missing_args(self, params, hook) -> None:
         hook.conn.create_function.return_value = {}
 
         with pytest.raises(TypeError):
@@ -140,7 +140,7 @@ class TestLambdaHook:
                 **params,
             )
 
-    def test_encode_log_result(self):
+    def test_encode_log_result(self) -> None:
         assert LambdaHook.encode_log_result(LOG_RESPONSE) == ["FOO", "", "BAR", ""]
         assert LambdaHook.encode_log_result(LOG_RESPONSE, keep_empty_lines=False) == ["FOO", "BAR"]
         assert LambdaHook.encode_log_result("") == []
@@ -152,5 +152,5 @@ class TestLambdaHook:
             pytest.param(None, id="none"),
         ],
     )
-    def test_encode_corrupted_log_result(self, log_result):
+    def test_encode_corrupted_log_result(self, log_result) -> None:
         assert LambdaHook.encode_log_result(log_result) is None

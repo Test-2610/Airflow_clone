@@ -28,17 +28,17 @@ GET_CONNECTION = "airflow.providers.duckdb.hooks.duckdb.DuckDBHook.get_connectio
 
 
 class TestDuckDBExecuteQueryOperator:
-    def test_defaults_to_the_duckdb_connection_id(self):
+    def test_defaults_to_the_duckdb_connection_id(self) -> None:
         operator = DuckDBExecuteQueryOperator(task_id="t", sql="SELECT 1")
         assert operator.conn_id == DuckDBHook.default_conn_name
 
-    def test_get_db_hook_returns_a_duckdb_hook(self):
+    def test_get_db_hook_returns_a_duckdb_hook(self) -> None:
         operator = DuckDBExecuteQueryOperator(task_id="t", sql="SELECT 1")
         hook = operator.get_db_hook()
         assert isinstance(hook, DuckDBHook)
         assert hook.get_conn_id() == DuckDBHook.default_conn_name
 
-    def test_a_missing_connection_falls_back_to_a_plain_hook(self):
+    def test_a_missing_connection_falls_back_to_a_plain_hook(self) -> None:
         """No Airflow connection row is required: DuckDB is useful with no configuration at all."""
         operator = DuckDBExecuteQueryOperator(
             task_id="t", sql="SELECT 1", conn_id=DuckDBHook.default_conn_name
@@ -47,7 +47,7 @@ class TestDuckDBExecuteQueryOperator:
             hook = operator.get_db_hook()
             assert hook.get_database() == ":memory:"
 
-    def test_connection_type_selects_the_hook(self):
+    def test_connection_type_selects_the_hook(self) -> None:
         """
         The connection's type chooses the hook class.
 
@@ -67,7 +67,7 @@ class TestDuckDBExecuteQueryOperator:
         assert isinstance(hook, _CloudDuckDBHook)
         connection.get_hook.assert_called_once_with(hook_params={})
 
-    def test_a_connection_that_is_not_duckdb_raises(self):
+    def test_a_connection_that_is_not_duckdb_raises(self) -> None:
         """Resolving by connection type means a wrong type would otherwise return a foreign hook."""
         connection = mock.Mock(conn_type="postgres")
         connection.get_hook.return_value = object()
@@ -76,7 +76,7 @@ class TestDuckDBExecuteQueryOperator:
             with pytest.raises(ValueError, match="needs a DuckDB connection type"):
                 operator.get_db_hook()
 
-    def test_hook_params_are_forwarded_to_the_hook(self):
+    def test_hook_params_are_forwarded_to_the_hook(self) -> None:
         operator = DuckDBExecuteQueryOperator(
             task_id="t",
             sql="SELECT 1",
@@ -88,18 +88,18 @@ class TestDuckDBExecuteQueryOperator:
         with mock.patch(GET_CONNECTION, side_effect=AirflowNotFoundException("nope")):
             assert hook.get_extensions() == ["json"]
 
-    def test_explicit_missing_connection_raises(self):
+    def test_explicit_missing_connection_raises(self) -> None:
         """An explicitly configured conn_id must exist; only the default falls back to in-memory."""
         operator = DuckDBExecuteQueryOperator(task_id="t", sql="SELECT 1", conn_id="analytics_prod")
         with mock.patch(GET_CONNECTION, side_effect=AirflowNotFoundException("nope")):
             with pytest.raises(AirflowNotFoundException):
                 operator.get_db_hook().get_database()
 
-    def test_hook_params_is_a_template_field(self):
+    def test_hook_params_is_a_template_field(self) -> None:
         """Inherited from BaseSQLOperator, so hook params can be rendered per run."""
         assert "hook_params" in DuckDBExecuteQueryOperator.template_fields
 
-    def test_database_parameter_reaches_the_hook(self):
+    def test_database_parameter_reaches_the_hook(self) -> None:
         """
         ``BaseSQLOperator`` applies ``database`` inside ``_hook``, which ``get_db_hook`` bypasses.
 
@@ -112,7 +112,7 @@ class TestDuckDBExecuteQueryOperator:
         with mock.patch(GET_CONNECTION, side_effect=AirflowNotFoundException("nope")):
             assert operator.get_db_hook().get_database() == "/tmp/explicit.duckdb"
 
-    def test_database_parameter_wins_over_hook_params(self):
+    def test_database_parameter_wins_over_hook_params(self) -> None:
         operator = DuckDBExecuteQueryOperator(
             task_id="t",
             sql="SELECT 1",
@@ -123,7 +123,7 @@ class TestDuckDBExecuteQueryOperator:
         with mock.patch(GET_CONNECTION, side_effect=AirflowNotFoundException("nope")):
             assert operator.get_db_hook().get_database() == "/tmp/explicit.duckdb"
 
-    def test_hook_params_are_not_mutated(self):
+    def test_hook_params_are_not_mutated(self) -> None:
         """The operator must not write back into the dict the Dag author passed in."""
         hook_params: dict = {}
         operator = DuckDBExecuteQueryOperator(
@@ -133,7 +133,7 @@ class TestDuckDBExecuteQueryOperator:
             operator.get_db_hook()
         assert hook_params == {}
 
-    def test_writes_to_the_named_database_file(self, tmp_path):
+    def test_writes_to_the_named_database_file(self, tmp_path) -> None:
         """End to end: the file the author named is the file that ends up on disk with the data."""
         database = tmp_path / "standalone.duckdb"
         operator = DuckDBExecuteQueryOperator(
@@ -148,7 +148,7 @@ class TestDuckDBExecuteQueryOperator:
             assert operator.execute({})[-1] == [(42,)]
         assert database.exists()
 
-    def test_executes_sql_against_an_in_memory_database(self):
+    def test_executes_sql_against_an_in_memory_database(self) -> None:
         operator = DuckDBExecuteQueryOperator(
             task_id="t",
             sql="SELECT 21 * 2 AS answer",

@@ -72,7 +72,7 @@ async def _restore(tool: AirflowTool, count: RetryCount) -> None:
 
 
 class TestSQLToolsetAirflowTools:
-    def test_exposes_the_same_tools_as_the_pydantic_ai_path(self):
+    def test_exposes_the_same_tools_as_the_pydantic_ai_path(self) -> None:
         ts = SQLToolset("pg_default")
         ctx = RunContext(deps=None, model=TestModel(), usage=RunUsage())
         pydantic_tools = asyncio.run(ts.get_tools(ctx))
@@ -84,7 +84,7 @@ class TestSQLToolsetAirflowTools:
             assert tool.parameters == pydantic_tools[name].tool_def.parameters_json_schema
             assert tool.description == pydantic_tools[name].tool_def.description
 
-    def test_query_returns_rows(self):
+    def test_query_returns_rows(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook(records=[(1, "Ada")], last_description=[("id",), ("name",)])
 
@@ -95,7 +95,7 @@ class TestSQLToolsetAirflowTools:
         assert not result.is_error
         assert json.loads(result.content)["rows"] == [[1, "Ada"]]
 
-    def test_a_blocked_statement_is_an_error_the_model_can_read(self):
+    def test_a_blocked_statement_is_an_error_the_model_can_read(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook()
 
@@ -105,7 +105,7 @@ class TestSQLToolsetAirflowTools:
         assert "The query tool failed" in result.content
         ts._hook.run.assert_not_called()
 
-    def test_a_missing_argument_is_an_error_the_model_can_read(self):
+    def test_a_missing_argument_is_an_error_the_model_can_read(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook()
 
@@ -115,7 +115,7 @@ class TestSQLToolsetAirflowTools:
         assert "sql" in result.content
         ts._hook.run.assert_not_called()
 
-    def test_a_database_that_cannot_be_reached_fails_the_first_call(self, tmp_path):
+    def test_a_database_that_cannot_be_reached_fails_the_first_call(self, tmp_path) -> None:
         ts = SQLToolset("warehouse")
 
         with (
@@ -124,7 +124,7 @@ class TestSQLToolsetAirflowTools:
         ):
             asyncio.run(_by_name(ts.airflow_tools())["query"].call({"sql": "SELECT status FROM orders"}))
 
-    def test_a_statement_that_keeps_failing_fails_the_call(self):
+    def test_a_statement_that_keeps_failing_fails_the_call(self) -> None:
         """The tool's retry budget ends a loop the model cannot correct its way out of."""
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook()
@@ -138,7 +138,7 @@ class TestSQLToolsetAirflowTools:
             asyncio.run(query.call({"sql": "SELECT 1"}))
 
     @pytest.mark.enable_redact
-    def test_a_database_error_carrying_a_secret_is_masked(self, registered_secret):
+    def test_a_database_error_carrying_a_secret_is_masked(self, registered_secret) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook()
         ts._hook.run.side_effect = RuntimeError(
@@ -185,7 +185,7 @@ class TestSQLToolsetAirflowTools:
 
 
 class TestRetryBudget:
-    def test_a_success_resets_the_budget(self):
+    def test_a_success_resets_the_budget(self) -> None:
         step = _scripted(ModelRetry("retry 1"), "ok", ModelRetry("retry 2"))
 
         results = [asyncio.run(step.call({})) for _ in range(3)]
@@ -335,7 +335,7 @@ class TestRetryBudget:
 
         assert result.is_error
 
-    def test_each_tool_list_starts_with_a_fresh_budget(self):
+    def test_each_tool_list_starts_with_a_fresh_budget(self) -> None:
         toolset = FunctionToolset([_failing_step], max_retries=0)
 
         for _ in range(2):
@@ -343,14 +343,14 @@ class TestRetryBudget:
             with pytest.raises(ToolCallError):
                 asyncio.run(tool.call({}))
 
-    def test_a_tool_failure_is_reported_without_using_the_budget(self):
+    def test_a_tool_failure_is_reported_without_using_the_budget(self) -> None:
         step = _scripted(ToolFailed("no such file"), ToolFailed("no such file"), max_retries=0)
 
         results = [asyncio.run(step.call({})) for _ in range(2)]
 
         assert results == [ToolResult(content="no such file", is_error=True)] * 2
 
-    def test_a_validation_error_raised_by_the_tool_itself_propagates(self):
+    def test_a_validation_error_raised_by_the_tool_itself_propagates(self) -> None:
         """The call may already have had a side effect, so the model is not invited to retry it."""
         step = _scripted(ValidationError.from_exception_data("Response", []))
 
@@ -424,7 +424,7 @@ class _FakeHook:
 
 
 class TestHookToolsetAirflowTools:
-    def test_calls_the_hook_method(self):
+    def test_calls_the_hook_method(self) -> None:
         ts = HookToolset(_FakeHook(), allowed_methods=["list_keys"], tool_prefix="s3")
 
         tool = _by_name(ts.airflow_tools())["s3_list_keys"]

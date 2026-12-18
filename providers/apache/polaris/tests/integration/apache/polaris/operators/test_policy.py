@@ -27,7 +27,7 @@ from airflow.providers.apache.polaris.operators.policy import PolarisGetApplicab
 pytestmark = pytest.mark.integration("polaris")
 
 
-def test_policies_resolve_per_table(conn, catalog_name):
+def test_policies_resolve_per_table(conn, catalog_name) -> None:
     pyiceberg = pytest.importorskip("pyiceberg")
     from pyiceberg.schema import Schema
     from pyiceberg.types import LongType, NestedField

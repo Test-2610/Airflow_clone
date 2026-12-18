@@ -164,7 +164,7 @@ class TestBigQueryOpenLineageMixin:
         self.operator = BQOperator()
         self.operator._client = self.client
 
-    def test_get_openlineage_facets_on_complete_query_job(self):
+    def test_get_openlineage_facets_on_complete_query_job(self) -> None:
         self.client.get_job.return_value._properties = self.query_job_details
         self.client.get_table.side_effect = [
             Table.from_api_repr(read_common_json_file("table_details.json")),
@@ -222,7 +222,7 @@ class TestBigQueryOpenLineageMixin:
             ),
         ]
 
-    def test_get_openlineage_facets_on_complete_copy_job(self):
+    def test_get_openlineage_facets_on_complete_copy_job(self) -> None:
         self.client.get_job.return_value._properties = self.copy_job_details
         self.client.get_table.return_value = Table.from_api_repr(read_common_json_file("table_details.json"))
         expected_facets = {
@@ -292,7 +292,7 @@ class TestBigQueryOpenLineageMixin:
             ),
         ]
 
-    def test_get_openlineage_facets_on_complete_load_job(self):
+    def test_get_openlineage_facets_on_complete_load_job(self) -> None:
         self.client.get_job.return_value._properties = self.load_job_details
         self.client.get_table.return_value = Table.from_api_repr(
             read_common_json_file("out_table_details.json")
@@ -354,7 +354,7 @@ class TestBigQueryOpenLineageMixin:
             ),
         ]
 
-    def test_get_openlineage_facets_on_complete_extract_job(self):
+    def test_get_openlineage_facets_on_complete_extract_job(self) -> None:
         self.client.get_job.return_value._properties = self.extract_job_details
         self.client.get_table.return_value = Table.from_api_repr(
             read_common_json_file("out_table_details.json")
@@ -424,7 +424,7 @@ class TestBigQueryOpenLineageMixin:
         ]
 
     @patch("airflow.providers.openlineage.api.sql.emit_query_lineage")
-    def test_get_openlineage_facets_on_complete_script_job(self, mock_emit_query_lineage):
+    def test_get_openlineage_facets_on_complete_script_job(self, mock_emit_query_lineage) -> None:
         self.client.get_job.side_effect = [
             MagicMock(_properties=self.script_job_details),
             MagicMock(_properties=self.query_job_details),
@@ -754,7 +754,7 @@ class TestBigQueryOpenLineageMixin:
         assert "errorMessage" not in lineage.run_facets
 
     @patch("airflow.providers.openlineage.api.sql.emit_query_lineage")
-    def test_child_query_lineage_without_query_omits_sql_job_facet(self, mock_emit_query_lineage):
+    def test_child_query_lineage_without_query_omits_sql_job_facet(self, mock_emit_query_lineage) -> None:
         self.operator._emit_child_query_lineage(
             task_instance=make_task_instance(),
             child_index=1,
@@ -776,7 +776,7 @@ class TestBigQueryOpenLineageMixin:
         ],
     )
     @patch("airflow.providers.openlineage.api.sql.emit_query_lineage")
-    def test_child_query_lineage_omits_partial_timestamps(self, mock_emit_query_lineage, statistics):
+    def test_child_query_lineage_omits_partial_timestamps(self, mock_emit_query_lineage, statistics) -> None:
         self.operator._emit_child_query_lineage(
             task_instance=make_task_instance(),
             child_index=1,
@@ -792,7 +792,7 @@ class TestBigQueryOpenLineageMixin:
         assert mock_emit_query_lineage.call_args.kwargs["end_time"] is None
 
     @patch("airflow.providers.openlineage.api.sql.emit_query_lineage")
-    def test_child_query_lineage_marks_failed_child_job(self, mock_emit_query_lineage):
+    def test_child_query_lineage_marks_failed_child_job(self, mock_emit_query_lineage) -> None:
         self.operator._emit_child_query_lineage(
             task_instance=make_task_instance(),
             child_index=1,
@@ -809,7 +809,7 @@ class TestBigQueryOpenLineageMixin:
         assert mock_emit_query_lineage.call_args.kwargs["error_message"] == "Syntax error"
 
     @patch.dict("sys.modules", {"airflow.providers.openlineage.api.sql": None})
-    def test_child_query_lineage_skipped_with_old_openlineage_provider(self):
+    def test_child_query_lineage_skipped_with_old_openlineage_provider(self) -> None:
         self.client.get_job.side_effect = [
             MagicMock(_properties=self.script_job_details),
             MagicMock(_properties=self.query_job_details),
@@ -836,13 +836,13 @@ class TestBigQueryOpenLineageMixin:
             ("not-a-timestamp", None),
         ],
     )
-    def test_get_bigquery_job_datetime(self, value, expected):
+    def test_get_bigquery_job_datetime(self, value, expected) -> None:
         assert (
             self.operator._get_bigquery_job_datetime({"statistics": {"startTime": value}}, "startTime")
             == expected
         )
 
-    def test_deduplicate_outputs(self):
+    def test_deduplicate_outputs(self) -> None:
         outputs = [
             None,
             OutputDataset(
@@ -878,7 +878,7 @@ class TestBigQueryOpenLineageMixin:
         assert second_result.name == "d2"
         assert second_result.facets == {"t20": "t20"}
 
-    def test_deduplicate_outputs_with_cll(self):
+    def test_deduplicate_outputs_with_cll(self) -> None:
         outputs = [
             None,
             OutputDataset(
@@ -973,19 +973,19 @@ class TestBigQueryOpenLineageMixin:
         )
 
     @patch("airflow.providers.google.cloud.openlineage.mixins.get_facets_from_bq_table")
-    def test_get_table_facets_safely(self, mock_get_facets):
+    def test_get_table_facets_safely(self, mock_get_facets) -> None:
         mock_get_facets.return_value = {"some": "facets"}
         result = self.operator._get_table_facets_safely("some_table")
         assert result == {"some": "facets"}
 
     @patch("airflow.providers.google.cloud.openlineage.mixins.get_facets_from_bq_table")
-    def test_get_table_facets_safely_empty_when_error(self, mock_get_facets):
+    def test_get_table_facets_safely_empty_when_error(self, mock_get_facets) -> None:
         mock_get_facets.side_effect = ValueError("Some error")
         result = self.operator._get_table_facets_safely("some_table")
         assert result == {}
 
     @patch("airflow.providers.google.cloud.openlineage.mixins.get_facets_from_bq_table")
-    def test_get_dataset(self, mock_get_facets):
+    def test_get_dataset(self, mock_get_facets) -> None:
         mock_get_facets.return_value = {"some": "facets"}
         table_ref = {"projectId": "p", "datasetId": "d", "tableId": "t"}
         input_result = self.operator._get_dataset(table_ref, "input")
@@ -998,7 +998,7 @@ class TestBigQueryOpenLineageMixin:
             self.operator._get_dataset(table_ref, "wrong")
 
     @patch("airflow.providers.google.cloud.openlineage.mixins.get_facets_from_bq_table")
-    def test_get_input_dataset(self, mock_get_facets):
+    def test_get_input_dataset(self, mock_get_facets) -> None:
         mock_get_facets.return_value = {"some": "facets"}
         table_ref = {"projectId": "p", "datasetId": "d", "tableId": "t"}
         expected_result = self.operator._get_dataset(table_ref, "input")
@@ -1006,7 +1006,7 @@ class TestBigQueryOpenLineageMixin:
         assert result == expected_result
 
     @patch("airflow.providers.google.cloud.openlineage.mixins.get_facets_from_bq_table")
-    def test_get_output_dataset(self, mock_get_facets):
+    def test_get_output_dataset(self, mock_get_facets) -> None:
         mock_get_facets.return_value = {"some": "facets"}
         table_ref = {"projectId": "p", "datasetId": "d", "tableId": "t"}
         expected_result = self.operator._get_dataset(table_ref, "output")
@@ -1014,7 +1014,7 @@ class TestBigQueryOpenLineageMixin:
         assert result == expected_result
 
     @pytest.mark.parametrize("job_type", ("LOAD", "COPY", "EXTRACT"))
-    def test_get_bigquery_job_run_facet_non_query_jobs(self, job_type):
+    def test_get_bigquery_job_run_facet_non_query_jobs(self, job_type) -> None:
         properties = {
             "statistics": {"some": "stats"},
             "configuration": {"jobType": job_type},
@@ -1025,7 +1025,7 @@ class TestBigQueryOpenLineageMixin:
         assert result.properties == json.dumps(properties)
 
     @pytest.mark.parametrize("cache", (None, "false", False, 0))
-    def test_get_bigquery_job_run_facet_query_no_cache_and_with_bytes(self, cache):
+    def test_get_bigquery_job_run_facet_query_no_cache_and_with_bytes(self, cache) -> None:
         properties = {
             "statistics": {"query": {"cacheHit": cache, "totalBytesBilled": 10}},
             "configuration": {"query": {"query": "SELECT ..."}, "jobType": "QUERY"},
@@ -1037,7 +1037,7 @@ class TestBigQueryOpenLineageMixin:
         assert result.properties == json.dumps(properties)
 
     @pytest.mark.parametrize("cache", ("true", True))
-    def test_get_bigquery_job_run_facet_query_with_cache_and_no_bytes(self, cache):
+    def test_get_bigquery_job_run_facet_query_with_cache_and_no_bytes(self, cache) -> None:
         properties = {
             "statistics": {
                 "query": {
@@ -1052,7 +1052,7 @@ class TestBigQueryOpenLineageMixin:
         properties["configuration"]["query"].pop("query")
         assert result.properties == json.dumps(properties)
 
-    def test_get_output_statistics_dataset_facet_query_no_query_plan(self):
+    def test_get_output_statistics_dataset_facet_query_no_query_plan(self) -> None:
         properties = {
             "statistics": {"query": {"totalBytesBilled": 10}},
             "configuration": {"query": {"query": "SELECT ..."}, "jobType": "QUERY"},
@@ -1060,7 +1060,7 @@ class TestBigQueryOpenLineageMixin:
         result = self.operator._get_output_statistics_dataset_facet(properties)
         assert result is None
 
-    def test_get_output_statistics_dataset_facet_query_no_stats(self):
+    def test_get_output_statistics_dataset_facet_query_no_stats(self) -> None:
         properties = {
             "statistics": {"query": {"totalBytesBilled": 10, "queryPlan": [{"test": "test"}]}},
             "configuration": {"query": {"query": "SELECT ..."}, "jobType": "QUERY"},
@@ -1068,7 +1068,7 @@ class TestBigQueryOpenLineageMixin:
         result = self.operator._get_output_statistics_dataset_facet(properties)
         assert result is None
 
-    def test_get_output_statistics_dataset_facet_query(self):
+    def test_get_output_statistics_dataset_facet_query(self) -> None:
         properties = {
             "statistics": {
                 "query": {
@@ -1082,7 +1082,7 @@ class TestBigQueryOpenLineageMixin:
         assert result.rowCount == 123
         assert result.size == 321
 
-    def test_get_output_statistics_dataset_facet_copy(self):
+    def test_get_output_statistics_dataset_facet_copy(self) -> None:
         properties = {
             "statistics": {
                 "copy": {
@@ -1096,7 +1096,7 @@ class TestBigQueryOpenLineageMixin:
         assert result.rowCount == 123
         assert result.size == 321
 
-    def test_get_output_statistics_dataset_facet_load(self):
+    def test_get_output_statistics_dataset_facet_load(self) -> None:
         properties = {
             "statistics": {
                 "load": {
@@ -1110,7 +1110,7 @@ class TestBigQueryOpenLineageMixin:
         assert result.rowCount == 123
         assert result.size == 321
 
-    def test_get_column_level_lineage_facet(self):
+    def test_get_column_level_lineage_facet(self) -> None:
         result = self.operator._get_column_level_lineage_facet_for_query_job(
             QUERY_JOB_PROPERTIES, OUTPUT_DATASET, INPUT_DATASETS
         )
@@ -1128,7 +1128,7 @@ class TestBigQueryOpenLineageMixin:
             }
         )
 
-    def test_get_column_level_lineage_facet_early_exit_empty_cll_from_parser(self):
+    def test_get_column_level_lineage_facet_early_exit_empty_cll_from_parser(self) -> None:
         properties = {"configuration": {"query": {"query": "SELECT 1"}}}
         assert (
             self.operator._get_column_level_lineage_facet_for_query_job(
@@ -1141,7 +1141,7 @@ class TestBigQueryOpenLineageMixin:
             is None
         )
 
-    def test_get_column_level_lineage_facet_early_exit_output_table_id_mismatch(self):
+    def test_get_column_level_lineage_facet_early_exit_output_table_id_mismatch(self) -> None:
         output = copy.deepcopy(OUTPUT_DATASET)
         output.name = "different.name.table"
         assert (
@@ -1151,7 +1151,7 @@ class TestBigQueryOpenLineageMixin:
             is None
         )
 
-    def test_get_column_level_lineage_facet_early_exit_output_columns_mismatch(self):
+    def test_get_column_level_lineage_facet_early_exit_output_columns_mismatch(self) -> None:
         output = copy.deepcopy(OUTPUT_DATASET)
         output.facets["schema"].fields = [
             SchemaDatasetFacetFields("different_col", "STRING"),
@@ -1163,7 +1163,7 @@ class TestBigQueryOpenLineageMixin:
             is None
         )
 
-    def test_get_column_level_lineage_facet_early_exit_wrong_parsed_input_tables(self):
+    def test_get_column_level_lineage_facet_early_exit_wrong_parsed_input_tables(self) -> None:
         properties = {
             "configuration": {
                 "query": {
@@ -1181,7 +1181,7 @@ class TestBigQueryOpenLineageMixin:
             is None
         )
 
-    def test_get_column_level_lineage_facet_early_exit_wrong_parsed_input_columns(self):
+    def test_get_column_level_lineage_facet_early_exit_wrong_parsed_input_columns(self) -> None:
         properties = {
             "configuration": {
                 "query": {
@@ -1199,7 +1199,7 @@ class TestBigQueryOpenLineageMixin:
             is None
         )
 
-    def test_get_qualified_name_from_parse_result(self):
+    def test_get_qualified_name_from_parse_result(self) -> None:
         class _Table:  # Replacement for SQL parser TableMeta
             database = "project"
             schema = "dataset"
@@ -1236,7 +1236,7 @@ class TestBigQueryOpenLineageMixin:
         )
         assert result == "default_project.default_dataset.table"
 
-    def test_extract_default_dataset_and_project(self):
+    def test_extract_default_dataset_and_project(self) -> None:
         properties = {"configuration": {"query": {"defaultDataset": {"datasetId": "default_dataset"}}}}
         result = self.operator._extract_default_dataset_and_project(properties, "default_project")
         assert result == ("default_dataset", "default_project")
@@ -1252,18 +1252,18 @@ class TestBigQueryOpenLineageMixin:
         result = self.operator._extract_default_dataset_and_project({}, "default_project")
         assert result == ("", "default_project")
 
-    def test_validate_output_table_id_no_table(self):
+    def test_validate_output_table_id_no_table(self) -> None:
         parse_result = SQLParser("bigquery").parse(SQLParser.split_sql_string("SELECT 1"))
         assert parse_result.out_tables == []
         assert self.operator._validate_output_table_id(parse_result, None, None, None) is False
 
-    def test_validate_output_table_id_multiple_tables(self):
+    def test_validate_output_table_id_multiple_tables(self) -> None:
         query = "INSERT INTO a.b.c VALUES (1); INSERT INTO d.e.f VALUES (2);"
         parse_result = SQLParser("bigquery").parse(SQLParser.split_sql_string(query))
         assert len(parse_result.out_tables) == 2
         assert self.operator._validate_output_table_id(parse_result, None, None, None) is False
 
-    def test_validate_output_table_id_mismatch(self):
+    def test_validate_output_table_id_mismatch(self) -> None:
         parse_result = SQLParser("bigquery").parse(SQLParser.split_sql_string("INSERT INTO a.b.c VALUES (1)"))
         assert len(parse_result.out_tables) == 1
         assert parse_result.out_tables[0].qualified_name == "a.b.c"
@@ -1272,7 +1272,7 @@ class TestBigQueryOpenLineageMixin:
             is False
         )
 
-    def test_validate_output_table_id(self):
+    def test_validate_output_table_id(self) -> None:
         parse_result = SQLParser("bigquery").parse(SQLParser.split_sql_string("INSERT INTO a.b.c VALUES (1)"))
         assert len(parse_result.out_tables) == 1
         assert parse_result.out_tables[0].qualified_name == "a.b.c"
@@ -1281,7 +1281,7 @@ class TestBigQueryOpenLineageMixin:
             is True
         )
 
-    def test_validate_output_table_id_query_with_table_name_only(self):
+    def test_validate_output_table_id_query_with_table_name_only(self) -> None:
         parse_result = SQLParser("bigquery").parse(SQLParser.split_sql_string("INSERT INTO c VALUES (1)"))
         assert len(parse_result.out_tables) == 1
         assert parse_result.out_tables[0].qualified_name == "c"
@@ -1290,10 +1290,10 @@ class TestBigQueryOpenLineageMixin:
             is True
         )
 
-    def test_extract_column_names_dataset_without_schema(self):
+    def test_extract_column_names_dataset_without_schema(self) -> None:
         assert self.operator._extract_column_names(Dataset("a", "b")) == []
 
-    def test_extract_column_names_dataset_(self):
+    def test_extract_column_names_dataset_(self) -> None:
         ds = Dataset(
             "a",
             "b",
@@ -1308,7 +1308,7 @@ class TestBigQueryOpenLineageMixin:
         )
         assert self.operator._extract_column_names(ds) == ["col1", "col2"]
 
-    def test_validate_output_columns_mismatch(self):
+    def test_validate_output_columns_mismatch(self) -> None:
         ds = OutputDataset(
             "a",
             "b",
@@ -1324,7 +1324,7 @@ class TestBigQueryOpenLineageMixin:
         parse_result = SQLParser("bigquery").parse(SQLParser.split_sql_string("SELECT a , b FROM c"))
         assert self.operator._validate_output_columns(parse_result, ds) is False
 
-    def test_validate_output_columns(self):
+    def test_validate_output_columns(self) -> None:
         ds = OutputDataset(
             "a",
             "b",
@@ -1340,7 +1340,7 @@ class TestBigQueryOpenLineageMixin:
         parse_result = SQLParser("bigquery").parse(SQLParser.split_sql_string("SELECT a , b FROM c"))
         assert self.operator._validate_output_columns(parse_result, ds) is True
 
-    def test_extract_parsed_input_tables(self):
+    def test_extract_parsed_input_tables(self) -> None:
         query = "INSERT INTO x SELECT a, b from project1.ds1.tb1; INSERT INTO y SELECT c, d from tb2;"
         parse_result = SQLParser("bigquery").parse(SQLParser.split_sql_string(query))
         assert self.operator._extract_parsed_input_tables(parse_result, "default_project", "default_ds") == {
@@ -1348,39 +1348,39 @@ class TestBigQueryOpenLineageMixin:
             "default_project.default_ds.tb2": ["c", "d"],
         }
 
-    def test_extract_parsed_input_tables_no_cll(self):
+    def test_extract_parsed_input_tables_no_cll(self) -> None:
         parse_result = SQLParser("bigquery").parse(SQLParser.split_sql_string("SELECT 1"))
         assert self.operator._extract_parsed_input_tables(parse_result, "p", "d") == {}
 
-    def test_validate_input_tables_mismatch(self):
+    def test_validate_input_tables_mismatch(self) -> None:
         result = self.operator._validate_input_tables({"a": None, "b": None}, {"a": None, "c": None})
         assert result is False
 
-    def test_validate_input_tables_bq_has_more_tables(self):
+    def test_validate_input_tables_bq_has_more_tables(self) -> None:
         result = self.operator._validate_input_tables({"a": None}, {"a": None, "c": None})
         assert result is True
 
-    def test_validate_input_tables_empty(self):
+    def test_validate_input_tables_empty(self) -> None:
         result = self.operator._validate_input_tables({}, {"a": None, "c": None})
         assert result is False
 
-    def test_validate_input_columns_mismatch(self):
+    def test_validate_input_columns_mismatch(self) -> None:
         result = self.operator._validate_input_columns(
             {"a": ["1", "2"], "b": ["3", "4"]}, {"a": ["1", "2", "3"], "c": ["4", "5"]}
         )
         assert result is False
 
-    def test_validate_input_columns_bq_has_more_cols(self):
+    def test_validate_input_columns_bq_has_more_cols(self) -> None:
         result = self.operator._validate_input_columns(
             {"a": ["1", "2"]}, {"a": ["1", "2", "3"], "c": ["4", "5"]}
         )
         assert result is True
 
-    def test_validate_input_columns_empty(self):
+    def test_validate_input_columns_empty(self) -> None:
         result = self.operator._validate_input_columns({}, {"a": ["1", "2", "3"], "c": ["4", "5"]})
         assert result is False
 
-    def test_generate_column_lineage_facet(self):
+    def test_generate_column_lineage_facet(self) -> None:
         query = "INSERT INTO b.c SELECT c, d from tb2;"
         parse_result = SQLParser("bigquery").parse(SQLParser.split_sql_string(query))
         result = self.operator._generate_column_lineage_facet(parse_result, "default_project", "default_ds")
@@ -1399,7 +1399,7 @@ class TestBigQueryOpenLineageMixin:
             }
         )
 
-    def test_project_id_selection(self):
+    def test_project_id_selection(self) -> None:
         """
         Check if project_id set via an argument to the operator takes prevalence over project_id set in a
         connection.

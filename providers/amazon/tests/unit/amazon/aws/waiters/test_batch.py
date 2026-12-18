@@ -39,7 +39,7 @@ class TestCustomBatchServiceWaiters:
         with mock.patch.object(self.client, "describe_jobs") as m:
             yield m
 
-    def test_service_waiters(self):
+    def test_service_waiters(self) -> None:
         hook_waiters = BatchClientHook(aws_conn_id=None).list_waiters()
         assert "batch_job_complete" in hook_waiters
 
@@ -57,7 +57,7 @@ class TestCustomBatchServiceWaiters:
             ],
         }
 
-    def test_job_succeeded(self, mock_describe_jobs):
+    def test_job_succeeded(self, mock_describe_jobs) -> None:
         """Test job succeeded"""
         mock_describe_jobs.side_effect = [
             self.describe_jobs(BatchClientHook.RUNNING_STATE),
@@ -66,7 +66,7 @@ class TestCustomBatchServiceWaiters:
         waiter = BatchClientHook(aws_conn_id=None).get_waiter("batch_job_complete")
         waiter.wait(jobs=[self.JOB_ID], WaiterConfig={"Delay": 0.01, "MaxAttempts": 2})
 
-    def test_job_failed(self, mock_describe_jobs):
+    def test_job_failed(self, mock_describe_jobs) -> None:
         """Test job failed"""
         mock_describe_jobs.side_effect = [
             self.describe_jobs(BatchClientHook.RUNNING_STATE),

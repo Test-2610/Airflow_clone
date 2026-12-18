@@ -93,11 +93,11 @@ def importer() -> _NativeImporter:
 
 
 @pytest.mark.parametrize(("path", "expected"), [("dags/main.min.native", True), ("dags/main.native", False)])
-def test_handles_only_its_artifacts(importer, path, expected):
+def test_handles_only_its_artifacts(importer, path, expected) -> None:
     assert importer.can_handle(path) is expected
 
 
-def test_lists_only_its_artifacts(importer, tmp_path):
+def test_lists_only_its_artifacts(importer, tmp_path) -> None:
     for name in ("main.min.native", "helper.native", "skip.min.native"):
         (tmp_path / name).write_text("")
 
@@ -106,7 +106,7 @@ def test_lists_only_its_artifacts(importer, tmp_path):
     assert [d.path.name for d in definitions] == ["main.min.native"]
 
 
-def test_import_definition_reports_that_only_the_dag_processor_parses_it(importer, tmp_path):
+def test_import_definition_reports_that_only_the_dag_processor_parses_it(importer, tmp_path) -> None:
     bundle_file = tmp_path / "main.min.native"
     bundle_file.write_text("")
     definition = FilesystemDagDefinition(bundle_file)
@@ -120,20 +120,20 @@ def test_import_definition_reports_that_only_the_dag_processor_parses_it(importe
 
 
 class TestGetParsingCoordinator:
-    def test_returns_the_only_coordinator_of_the_class(self, importer):
+    def test_returns_the_only_coordinator_of_the_class(self, importer) -> None:
         with conf_vars(_coordinator_config("native")):
             coordinator = importer.get_parsing_coordinator()
 
             assert coordinator is get_coordinator_manager().get_coordinator("native")
         assert isinstance(coordinator, _NativeCoordinator)
 
-    def test_returns_the_coordinator_mapped_to_its_bundle(self, importer):
+    def test_returns_the_coordinator_mapped_to_its_bundle(self, importer) -> None:
         with conf_vars(_coordinator_config("first", "second", mapping={"testing": "second"})):
             coordinator = importer.get_parsing_coordinator()
 
             assert coordinator is get_coordinator_manager().get_coordinator("second")
 
-    def test_raises_when_several_coordinators_and_no_entry_for_its_bundle(self, importer):
+    def test_raises_when_several_coordinators_and_no_entry_for_its_bundle(self, importer) -> None:
         with conf_vars(_coordinator_config("first", "second", mapping={"other": "second"})):
             with pytest.raises(
                 InvalidCoordinatorError, match=r"Dag bundle 'testing' has 2 _NativeCoordinator"
@@ -146,14 +146,14 @@ class TestBuildCoordinatorDagImporters:
     @mock.patch(
         "airflow.sdk.coordinators._dag_importer.import_string", autospec=True, side_effect=import_string
     )
-    def test_builds_nothing_and_imports_nothing_without_coordinators(self, mock_import_string):
+    def test_builds_nothing_and_imports_nothing_without_coordinators(self, mock_import_string) -> None:
         manager = CoordinatorManager(coordinator_specs={}, queue_to_coordinator={})
 
         assert build_coordinator_dag_importers(manager, "testing") == []
         mock_import_string.assert_not_called()
 
     @mock.patch("airflow.sdk.coordinators._dag_importer.COORDINATOR_DAG_IMPORTERS", _IMPORTERS)
-    def test_builds_the_importer_of_each_runtime_that_has_a_coordinator(self):
+    def test_builds_the_importer_of_each_runtime_that_has_a_coordinator(self) -> None:
         manager = CoordinatorManager(
             coordinator_specs={
                 "first": _CoordinatorSpec(classpath=f"{__name__}._NativeCoordinator"),
@@ -179,7 +179,7 @@ class TestFindClaimingImporter:
             yield
 
     @pytest.mark.parametrize("path_type", [str, Path])
-    def test_returns_the_importer_that_claims_the_file(self, path_type):
+    def test_returns_the_importer_that_claims_the_file(self, path_type) -> None:
         with conf_vars(_coordinator_config("native")):
             claiming = find_claiming_importer(path_type("dags/main.min.native"), "testing")
 
@@ -195,18 +195,18 @@ class TestFindClaimingImporter:
             pytest.param("dags/main.txt", id="unknown-suffix"),
         ],
     )
-    def test_returns_none_for_a_file_no_coordinator_importer_claims(self, path):
+    def test_returns_none_for_a_file_no_coordinator_importer_claims(self, path) -> None:
         with conf_vars(_coordinator_config("native")):
             assert find_claiming_importer(path, "testing") is None
 
-    def test_returns_none_without_coordinators(self):
+    def test_returns_none_without_coordinators(self) -> None:
         with conf_vars({("sdk", "coordinators"): "{}"}):
             assert find_claiming_importer("dags/main.min.native", "testing") is None
 
     @mock.patch(
         "airflow.sdk.coordinators._dag_importer.COORDINATOR_DAG_IMPORTERS", ("nonexistent.module.Importer",)
     )
-    def test_raises_when_the_bundles_importers_could_not_be_built(self):
+    def test_raises_when_the_bundles_importers_could_not_be_built(self) -> None:
         with conf_vars(_coordinator_config("native")):
             with pytest.raises(RuntimeError, match="Cannot build the coordinator Dag importers") as exc_info:
                 find_claiming_importer("dags/main.py", "testing")

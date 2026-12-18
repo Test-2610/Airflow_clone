@@ -69,7 +69,7 @@ SINGLE_STMT = "select i from user_test order by i;"
 @pytest.mark.db_test
 class TestSnowflakeOperator:
     @mock.patch("airflow.providers.common.sql.operators.sql.SQLExecuteQueryOperator.get_db_hook")
-    def test_snowflake_operator(self, mock_get_db_hook, dag_maker):
+    def test_snowflake_operator(self, mock_get_db_hook, dag_maker) -> None:
         sql = """
         CREATE TABLE IF NOT EXISTS test_airflow (
             dummy VARCHAR(50)
@@ -86,7 +86,7 @@ class TestSnowflakeOperator:
 
 class TestSnowflakeOperatorForParams:
     @mock.patch("airflow.providers.common.sql.operators.sql.BaseSQLOperator.__init__")
-    def test_overwrite_params(self, mock_base_op):
+    def test_overwrite_params(self, mock_base_op) -> None:
         sql = "Select * from test_table"
         SQLExecuteQueryOperator(
             sql=sql,
@@ -518,7 +518,7 @@ class TestSnowflakeSqlApiOperator:
             value=["uuid1"],
         )
 
-    def test_snowflake_sql_api_execute_complete_failure(self):
+    def test_snowflake_sql_api_execute_complete_failure(self) -> None:
         """Test SnowflakeSqlApiOperator raise RuntimeError of error event"""
 
         operator = SnowflakeSqlApiOperator(
@@ -542,7 +542,7 @@ class TestSnowflakeSqlApiOperator:
         ],
     )
     @mock.patch("airflow.providers.snowflake.hooks.sql_api.SnowflakeSqlApiHook.check_query_output")
-    def test_snowflake_sql_api_execute_complete(self, mock_conn, mock_event):
+    def test_snowflake_sql_api_execute_complete(self, mock_conn, mock_event) -> None:
         """Tests execute_complete assert with successful message"""
 
         operator = SnowflakeSqlApiOperator(
@@ -565,7 +565,7 @@ class TestSnowflakeSqlApiOperator:
         ],
     )
     @mock.patch("airflow.providers.snowflake.hooks.sql_api.SnowflakeSqlApiHook.check_query_output")
-    def test_snowflake_sql_api_execute_complete_reassigns_query_ids(self, mock_conn, mock_event):
+    def test_snowflake_sql_api_execute_complete_reassigns_query_ids(self, mock_conn, mock_event) -> None:
         """Tests execute_complete assert with successful message"""
 
         operator = SnowflakeSqlApiOperator(
@@ -585,7 +585,7 @@ class TestSnowflakeSqlApiOperator:
         assert operator.query_ids == expected_query_ids
         assert operator._hook.query_ids == expected_query_ids
 
-    def test_snowflake_sql_api_caches_hook(self):
+    def test_snowflake_sql_api_caches_hook(self) -> None:
         """Tests execute_complete assert with successful message"""
 
         operator = SnowflakeSqlApiOperator(
@@ -750,7 +750,7 @@ class TestSnowflakeSqlApiOperator:
         context["ti"].xcom_push.assert_called_once_with(key="query_ids", value=["uuid1"])
 
     @mock.patch("airflow.providers.snowflake.hooks.sql_api.SnowflakeSqlApiHook.cancel_queries")
-    def test_snowflake_sql_api_on_kill_cancels_queries(self, mock_cancel_queries):
+    def test_snowflake_sql_api_on_kill_cancels_queries(self, mock_cancel_queries) -> None:
         """Test that on_kill cancels running queries."""
         operator = SnowflakeSqlApiOperator(
             task_id=TASK_ID,
@@ -765,7 +765,7 @@ class TestSnowflakeSqlApiOperator:
         mock_cancel_queries.assert_called_once_with(["uuid1", "uuid2"])
 
     @mock.patch("airflow.providers.snowflake.hooks.sql_api.SnowflakeSqlApiHook.cancel_queries")
-    def test_snowflake_sql_api_on_kill_no_queries(self, mock_cancel_queries):
+    def test_snowflake_sql_api_on_kill_no_queries(self, mock_cancel_queries) -> None:
         """Test that on_kill does nothing when no query ids exist."""
         operator = SnowflakeSqlApiOperator(
             task_id=TASK_ID,
@@ -780,7 +780,7 @@ class TestSnowflakeSqlApiOperator:
         mock_cancel_queries.assert_not_called()
 
     @mock.patch("airflow.providers.snowflake.hooks.sql_api.SnowflakeSqlApiHook.cancel_queries")
-    def test_snowflake_sql_api_on_kill_respects_cancel_on_kill_false(self, mock_cancel_queries):
+    def test_snowflake_sql_api_on_kill_respects_cancel_on_kill_false(self, mock_cancel_queries) -> None:
         """on_kill does not cancel queries when cancel_on_kill is disabled."""
         operator = SnowflakeSqlApiOperator(
             task_id=TASK_ID,
@@ -908,7 +908,7 @@ class TestSnowflakeSqlApiOperatorDurable:
         mock_execute_query.assert_not_called()
         context["ti"].xcom_push.assert_called_once_with(key="query_ids", value=["uuid1"])
 
-    def test_submit_job_rejects_empty_query_ids(self, mock_execute_query):
+    def test_submit_job_rejects_empty_query_ids(self, mock_execute_query) -> None:
         operator = self._make_operator()
         mock_execute_query.return_value = []
 
@@ -977,25 +977,25 @@ class TestSnowflakeSqlApiOperatorDurable:
         task_store.get.assert_not_called()
         assert get_non_reserved_task_state_writes(task_store) == []
 
-    def test_get_job_status_error_takes_priority_over_running(self, mock_get_sql_api_query_status):
+    def test_get_job_status_error_takes_priority_over_running(self, mock_get_sql_api_query_status) -> None:
         operator = self._make_operator()
         mock_get_sql_api_query_status.side_effect = [{"status": "running"}, {"status": "error"}]
 
         assert operator.get_job_status(["uuid1", "uuid2"], context={}) == "error"
 
-    def test_get_job_status_running_when_none_error(self, mock_get_sql_api_query_status):
+    def test_get_job_status_running_when_none_error(self, mock_get_sql_api_query_status) -> None:
         operator = self._make_operator()
         mock_get_sql_api_query_status.side_effect = [{"status": "success"}, {"status": "running"}]
 
         assert operator.get_job_status(["uuid1", "uuid2"], context={}) == "running"
 
-    def test_get_job_status_success_when_all_succeed(self, mock_get_sql_api_query_status):
+    def test_get_job_status_success_when_all_succeed(self, mock_get_sql_api_query_status) -> None:
         operator = self._make_operator()
         mock_get_sql_api_query_status.return_value = {"status": "success"}
 
         assert operator.get_job_status(["uuid1", "uuid2"], context={}) == "success"
 
-    def test_get_job_status_not_found_on_404(self, mock_get_sql_api_query_status):
+    def test_get_job_status_not_found_on_404(self, mock_get_sql_api_query_status) -> None:
         operator = self._make_operator()
         response = MagicMock()
         response.status_code = 404
@@ -1003,7 +1003,7 @@ class TestSnowflakeSqlApiOperatorDurable:
 
         assert operator.get_job_status(["uuid1"], context={}) == "not_found"
 
-    def test_get_job_status_reraises_non_404_http_error(self, mock_get_sql_api_query_status):
+    def test_get_job_status_reraises_non_404_http_error(self, mock_get_sql_api_query_status) -> None:
         operator = self._make_operator()
         response = MagicMock()
         response.status_code = 500
@@ -1033,7 +1033,7 @@ class TestSnowflakeSqlApiOperatorDurable:
                 context={},
             )
 
-    def test_is_job_active_and_is_job_succeeded_predicates(self):
+    def test_is_job_active_and_is_job_succeeded_predicates(self) -> None:
         operator = self._make_operator()
 
         assert operator.is_job_active("running") is True
@@ -1041,7 +1041,7 @@ class TestSnowflakeSqlApiOperatorDurable:
         assert operator.is_job_succeeded("success") is True
         assert operator.is_job_succeeded("running") is False
 
-    def test_default_args_durable_reaches_operator(self):
+    def test_default_args_durable_reaches_operator(self) -> None:
         operator = self._make_operator(default_args={"durable": False})
         assert operator.durable is False
 
@@ -1049,14 +1049,14 @@ class TestSnowflakeSqlApiOperatorDurable:
 class TestSnowflakeNotebookOperatorSQL:
     """Tests for SQL query building."""
 
-    def test_build_sql_no_params(self):
+    def test_build_sql_no_params(self) -> None:
         operator = SnowflakeNotebookOperator(
             task_id=TASK_ID,
             notebook=NOTEBOOK,
         )
         assert operator.sql == "EXECUTE NOTEBOOK MY_DB.MY_SCHEMA.MY_NOTEBOOK()"
 
-    def test_build_sql_with_params(self):
+    def test_build_sql_with_params(self) -> None:
         operator = SnowflakeNotebookOperator(
             task_id=TASK_ID,
             notebook=NOTEBOOK,
@@ -1064,7 +1064,7 @@ class TestSnowflakeNotebookOperatorSQL:
         )
         assert operator.sql == "EXECUTE NOTEBOOK MY_DB.MY_SCHEMA.MY_NOTEBOOK('param1', 'target_db=PROD')"
 
-    def test_build_sql_escapes_single_quotes(self):
+    def test_build_sql_escapes_single_quotes(self) -> None:
         operator = SnowflakeNotebookOperator(
             task_id=TASK_ID,
             notebook=NOTEBOOK,
@@ -1072,7 +1072,7 @@ class TestSnowflakeNotebookOperatorSQL:
         )
         assert operator.sql == "EXECUTE NOTEBOOK MY_DB.MY_SCHEMA.MY_NOTEBOOK('O''Brien', 'it''s')"
 
-    def test_build_sql_escapes_backslashes(self):
+    def test_build_sql_escapes_backslashes(self) -> None:
         operator = SnowflakeNotebookOperator(
             task_id=TASK_ID,
             notebook=NOTEBOOK,
@@ -1080,7 +1080,7 @@ class TestSnowflakeNotebookOperatorSQL:
         )
         assert operator.sql == "EXECUTE NOTEBOOK MY_DB.MY_SCHEMA.MY_NOTEBOOK('C:\\\\data', 'a\\\\''b')"
 
-    def test_notebook_parameters_do_not_collide_with_parent_bind_parameters(self):
+    def test_notebook_parameters_do_not_collide_with_parent_bind_parameters(self) -> None:
         """`notebook_parameters` must stay distinct from the parent's SQL bind `parameters`."""
         operator = SnowflakeNotebookOperator(
             task_id=TASK_ID,
@@ -1090,7 +1090,7 @@ class TestSnowflakeNotebookOperatorSQL:
         assert operator.notebook_parameters == ["a", "b"]
         assert operator.parameters is None
 
-    def test_parameter_ending_in_sql_or_json_is_not_replaced_by_file_contents(self, tmp_path):
+    def test_parameter_ending_in_sql_or_json_is_not_replaced_by_file_contents(self, tmp_path) -> None:
         """A parameter that looks like a filename stays a literal value."""
         (tmp_path / "config.json").write_text('{"secret": "from file"}')
         (tmp_path / "query.sql").write_text("SELECT 1")
@@ -1112,7 +1112,7 @@ class TestSnowflakeNotebookOperatorSQL:
             "EXECUTE NOTEBOOK MY_DB.MY_SCHEMA.MY_NOTEBOOK('config.json', 'query.sql', 'plain')"
         )
 
-    def test_execute_rebuilds_sql_from_rendered_parameters(self):
+    def test_execute_rebuilds_sql_from_rendered_parameters(self) -> None:
         """Simulate template rendering mutating parameters; execute() should rebuild SQL with escaping."""
         operator = SnowflakeNotebookOperator(
             task_id=TASK_ID,
@@ -1124,7 +1124,7 @@ class TestSnowflakeNotebookOperatorSQL:
         operator.sql = operator._build_execute_notebook_query()
         assert operator.sql == "EXECUTE NOTEBOOK MY_DB.MY_SCHEMA.MY_NOTEBOOK('O''Brien')"
 
-    def test_real_template_rendering_escapes_rendered_value(self):
+    def test_real_template_rendering_escapes_rendered_value(self) -> None:
         """Rendering mutates the fields in place, so the rebuild must escape the rendered value."""
         operator = SnowflakeNotebookOperator(
             task_id=TASK_ID,
@@ -1138,7 +1138,7 @@ class TestSnowflakeNotebookOperatorSQL:
             "EXECUTE NOTEBOOK MY_DB.MY_SCHEMA.NB('O''Brien', 'plain')"
         )
 
-    def test_build_sql_empty_params(self):
+    def test_build_sql_empty_params(self) -> None:
         operator = SnowflakeNotebookOperator(
             task_id=TASK_ID,
             notebook=NOTEBOOK,
@@ -1146,23 +1146,23 @@ class TestSnowflakeNotebookOperatorSQL:
         )
         assert operator.sql == "EXECUTE NOTEBOOK MY_DB.MY_SCHEMA.MY_NOTEBOOK()"
 
-    def test_sql_renderer_is_preserved(self):
+    def test_sql_renderer_is_preserved(self) -> None:
         """Dropping the parent's `parameters` renderer must not lose SQL highlighting."""
         assert SnowflakeNotebookOperator.template_fields_renderers == {"sql": "sql"}
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         assert "notebook" in SnowflakeNotebookOperator.template_fields
         assert "notebook_parameters" in SnowflakeNotebookOperator.template_fields
         assert "snowflake_conn_id" in SnowflakeNotebookOperator.template_fields
 
-    def test_statement_count_is_one(self):
+    def test_statement_count_is_one(self) -> None:
         operator = SnowflakeNotebookOperator(
             task_id=TASK_ID,
             notebook=NOTEBOOK,
         )
         assert operator.statement_count == 1
 
-    def test_is_subclass_of_snowflake_sql_api_operator(self):
+    def test_is_subclass_of_snowflake_sql_api_operator(self) -> None:
         assert issubclass(SnowflakeNotebookOperator, SnowflakeSqlApiOperator)
 
 
@@ -1197,7 +1197,7 @@ class TestSnowflakeNotebookOperator:
         mock_get_sql_api_query_status.side_effect = [{"status": "success"}]
         operator.execute(context=None)
 
-    def test_execute_failure_immediate(self, mock_execute_query, mock_get_sql_api_query_status):
+    def test_execute_failure_immediate(self, mock_execute_query, mock_get_sql_api_query_status) -> None:
         """Notebook that fails on the first status check raises."""
         operator = SnowflakeNotebookOperator(
             task_id=TASK_ID,
@@ -1212,7 +1212,7 @@ class TestSnowflakeNotebookOperator:
             operator.execute(context=None)
 
     @mock.patch(f"{HOOK_MODULE}.execute_query")
-    def test_execute_deferred(self, mock_execute_query, mock_get_sql_api_query_status):
+    def test_execute_deferred(self, mock_execute_query, mock_get_sql_api_query_status) -> None:
         """Running notebook with deferrable=True raises TaskDeferred."""
         operator = SnowflakeNotebookOperator(
             task_id=TASK_ID,
@@ -1228,7 +1228,7 @@ class TestSnowflakeNotebookOperator:
 
         assert isinstance(exc.value.trigger, SnowflakeSqlApiTrigger)
 
-    def test_execute_deferrable_rejects_empty_query_ids(self, mock_execute_query):
+    def test_execute_deferrable_rejects_empty_query_ids(self, mock_execute_query) -> None:
         operator = SnowflakeSqlApiOperator(
             task_id="test_snowflake_sql_api",
             sql="SELECT 1",
@@ -1261,7 +1261,7 @@ class TestSnowflakeNotebookOperator:
         with mock.patch("time.sleep"):
             operator.execute(context=None)
 
-    def test_execute_polling_failure(self, mock_execute_query, mock_get_sql_api_query_status):
+    def test_execute_polling_failure(self, mock_execute_query, mock_get_sql_api_query_status) -> None:
         """Non-deferrable mode raises when polling finds error."""
         operator = SnowflakeNotebookOperator(
             task_id=TASK_ID,
@@ -1299,7 +1299,7 @@ class TestSnowflakeNotebookOperator:
         operator.execute(context=context)
         mock_ti.xcom_push.assert_called_once_with(key="query_ids", value=["uuid1"])
 
-    def test_execute_complete_success(self):
+    def test_execute_complete_success(self) -> None:
         """execute_complete handles success event."""
         operator = SnowflakeNotebookOperator(
             task_id=TASK_ID,
@@ -1311,7 +1311,7 @@ class TestSnowflakeNotebookOperator:
         with mock.patch(f"{HOOK_MODULE}.check_query_output"):
             operator.execute_complete(context=None, event=event)
 
-    def test_execute_complete_failure(self):
+    def test_execute_complete_failure(self) -> None:
         """execute_complete raises on an error event."""
         operator = SnowflakeNotebookOperator(
             task_id=TASK_ID,
@@ -1325,7 +1325,7 @@ class TestSnowflakeNotebookOperator:
                 event={"status": "error", "message": "Notebook failed"},
             )
 
-    def test_execute_complete_none_event(self):
+    def test_execute_complete_none_event(self) -> None:
         """execute_complete handles None event gracefully."""
         operator = SnowflakeNotebookOperator(
             task_id=TASK_ID,
@@ -1335,7 +1335,7 @@ class TestSnowflakeNotebookOperator:
         )
         operator.execute_complete(context=None, event=None)
 
-    def test_execute_complete_reassigns_query_ids(self):
+    def test_execute_complete_reassigns_query_ids(self) -> None:
         """execute_complete sets query_ids from event."""
         operator = SnowflakeNotebookOperator(
             task_id=TASK_ID,
@@ -1352,7 +1352,7 @@ class TestSnowflakeNotebookOperator:
         assert operator.query_ids == ["uuid1", "uuid2"]
 
     @mock.patch(f"{HOOK_MODULE}.cancel_queries")
-    def test_on_kill_with_queries(self, mock_cancel_queries):
+    def test_on_kill_with_queries(self, mock_cancel_queries) -> None:
         """on_kill cancels running queries."""
         operator = SnowflakeNotebookOperator(
             task_id=TASK_ID,
@@ -1364,7 +1364,7 @@ class TestSnowflakeNotebookOperator:
         mock_cancel_queries.assert_called_once_with(["uuid1", "uuid2"])
 
     @mock.patch(f"{HOOK_MODULE}.cancel_queries")
-    def test_on_kill_no_queries(self, mock_cancel_queries):
+    def test_on_kill_no_queries(self, mock_cancel_queries) -> None:
         """on_kill does nothing when no query ids exist."""
         operator = SnowflakeNotebookOperator(
             task_id=TASK_ID,
@@ -1375,7 +1375,7 @@ class TestSnowflakeNotebookOperator:
         operator.on_kill()
         mock_cancel_queries.assert_not_called()
 
-    def test_hook_caching(self):
+    def test_hook_caching(self) -> None:
         """_hook property returns the same instance on repeated access."""
         operator = SnowflakeNotebookOperator(
             task_id=TASK_ID,

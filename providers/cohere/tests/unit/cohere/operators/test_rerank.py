@@ -23,7 +23,7 @@ from airflow.providers.cohere.hooks.cohere import CohereHook
 from airflow.providers.cohere.operators.rerank import CohereRerankOperator
 
 
-def test_execute_coerces_templated_limits_and_forwards_model():
+def test_execute_coerces_templated_limits_and_forwards_model() -> None:
     expected = {"id": "rerank-id", "results": [{"index": 1, "relevance_score": 0.9}]}
     mock_hook = mock.create_autospec(CohereHook, instance=True)
     mock_hook.rerank.return_value = expected
@@ -50,7 +50,7 @@ def test_execute_coerces_templated_limits_and_forwards_model():
     assert result == expected
 
 
-def test_execute_omits_unset_optional_arguments():
+def test_execute_omits_unset_optional_arguments() -> None:
     mock_hook = mock.create_autospec(CohereHook, instance=True)
     operator = CohereRerankOperator(
         task_id="rerank",
@@ -65,7 +65,7 @@ def test_execute_omits_unset_optional_arguments():
 
 
 @mock.patch("airflow.providers.cohere.operators.rerank.CohereHook", autospec=True)
-def test_hook_uses_operator_connection_options(mock_hook_class):
+def test_hook_uses_operator_connection_options(mock_hook_class) -> None:
     request_options = {"timeout_in_seconds": 10}
     operator = CohereRerankOperator(
         task_id="rerank",

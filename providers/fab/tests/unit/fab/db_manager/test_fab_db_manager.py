@@ -35,7 +35,7 @@ class TestRunDBManagerWithFab:
     @conf_vars(
         {("database", "external_db_managers"): "airflow.providers.fab.auth_manager.models.db.FABDBManager"}
     )
-    def test_db_manager_uses_config(self):
+    def test_db_manager_uses_config(self) -> None:
         from airflow.providers.fab.auth_manager.models.db import FABDBManager
 
         run_db_manager = RunDBManager()
@@ -44,7 +44,7 @@ class TestRunDBManagerWithFab:
     @conf_vars(
         {("database", "external_db_managers"): "airflow.providers.fab.auth_manager.models.db.FABDBManager"}
     )
-    def test_defining_table_same_name_as_airflow_table_name_raises(self):
+    def test_defining_table_same_name_as_airflow_table_name_raises(self) -> None:
         from sqlalchemy import Column, Integer, String
 
         run_db_manager = RunDBManager()
@@ -60,7 +60,7 @@ class TestRunDBManagerWithFab:
 
     @mock.patch.object(RunDBManager, "upgradedb")
     @mock.patch.object(RunDBManager, "initdb")
-    def test_init_db_calls_rundbmanager(self, mock_initdb, mock_upgrade_db, session):
+    def test_init_db_calls_rundbmanager(self, mock_initdb, mock_upgrade_db, session) -> None:
         initdb(session=session)
         mock_initdb.assert_called()
         if AIRFLOW_V_3_2_PLUS:
@@ -72,7 +72,7 @@ class TestRunDBManagerWithFab:
         {("database", "external_db_managers"): "airflow.providers.fab.auth_manager.models.db.FABDBManager"}
     )
     @mock.patch("airflow.providers.fab.auth_manager.models.db.FABDBManager")
-    def test_rundbmanager_calls_dbmanager_methods(self, mock_fabdb_manager, session):
+    def test_rundbmanager_calls_dbmanager_methods(self, mock_fabdb_manager, session) -> None:
         mock_fabdb_manager.supports_table_dropping = True
         fabdb_manager = mock_fabdb_manager.return_value
         ext_db = RunDBManager()

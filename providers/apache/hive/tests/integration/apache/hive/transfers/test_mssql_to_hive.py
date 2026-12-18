@@ -54,7 +54,7 @@ class TestMsSqlToHiveTransfer:
     @patch("airflow.providers.apache.hive.transfers.mssql_to_hive.csv")
     @patch("airflow.providers.apache.hive.transfers.mssql_to_hive.NamedTemporaryFile")
     @patch("airflow.providers.apache.hive.transfers.mssql_to_hive.HiveCliHook")
-    def test_execute(self, mock_hive_hook, mock_tmp_file, mock_csv):
+    def test_execute(self, mock_hive_hook, mock_tmp_file, mock_csv) -> None:
         type(mock_tmp_file).name = PropertyMock(return_value="tmp_file")
         mock_tmp_file.return_value.__enter__ = Mock(return_value=mock_tmp_file)
         mssql_to_hive_transfer = MsSqlToHiveOperator(**self.kwargs)

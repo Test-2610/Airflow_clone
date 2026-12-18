@@ -33,13 +33,13 @@ CLUSTER_DEAD_PORT = 7009
 
 @pytest.mark.integration("redis")
 class TestRedisHook:
-    def test_real_ping(self):
+    def test_real_ping(self) -> None:
         hook = RedisHook(redis_conn_id="redis_default")
         redis = hook.get_conn()
 
         assert redis.ping(), "Connection to Redis with PING works."
 
-    def test_real_get_and_set(self):
+    def test_real_get_and_set(self) -> None:
         hook = RedisHook(redis_conn_id="redis_default")
         redis = hook.get_conn()
 
@@ -71,7 +71,7 @@ class TestRedisHookClusterMode:
             ),
         )
 
-    def test_cluster_mode_follows_moved_redirect(self):
+    def test_cluster_mode_follows_moved_redirect(self) -> None:
         """Both connections point at the same seed node; only the cluster client can reach the key."""
         cluster = RedisHook(redis_conn_id="redis_cluster_test").get_conn()
         assert isinstance(cluster, RedisCluster)
@@ -94,7 +94,7 @@ class TestRedisHookClusterMode:
         finally:
             cluster.delete(remote_key)
 
-    def test_startup_nodes_connect_when_the_seed_node_is_unreachable(self):
+    def test_startup_nodes_connect_when_the_seed_node_is_unreachable(self) -> None:
         """The connection's own host/port is dead, so only `startup_nodes` can bootstrap it."""
         conn = RedisHook(redis_conn_id="redis_cluster_seeds_test").get_conn()
 

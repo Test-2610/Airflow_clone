@@ -36,7 +36,7 @@ class TestGCSToTrinoOperator:
     @mock.patch("airflow.providers.trino.transfers.gcs_to_trino.TrinoHook")
     @mock.patch("airflow.providers.trino.transfers.gcs_to_trino.GCSHook")
     @mock.patch("airflow.providers.trino.transfers.gcs_to_trino.NamedTemporaryFile")
-    def test_execute_without_schema(self, mock_tempfile, mock_gcs_hook, mock_trino_hook):
+    def test_execute_without_schema(self, mock_tempfile, mock_gcs_hook, mock_trino_hook) -> None:
         filename = "file://97g23r"
         file_handle = mock.MagicMock()
         mock_tempfile.return_value.__enter__.return_value = file_handle
@@ -71,7 +71,7 @@ class TestGCSToTrinoOperator:
     @mock.patch("airflow.providers.trino.transfers.gcs_to_trino.TrinoHook")
     @mock.patch("airflow.providers.trino.transfers.gcs_to_trino.GCSHook")
     @mock.patch("airflow.providers.trino.transfers.gcs_to_trino.NamedTemporaryFile")
-    def test_execute_schema_fields(self, mock_tempfile, mock_gcs_hook, mock_trino_hook):
+    def test_execute_schema_fields(self, mock_tempfile, mock_gcs_hook, mock_trino_hook) -> None:
         filename = "file://97g23r"
         file_handle = mock.MagicMock()
         mock_tempfile.return_value.__enter__.return_value = file_handle

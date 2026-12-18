@@ -61,10 +61,10 @@ class TestCloudFormationHook:
             },
         )
 
-    def test_get_conn_returns_a_boto3_connection(self):
+    def test_get_conn_returns_a_boto3_connection(self) -> None:
         assert self.hook.get_conn().describe_stacks() is not None
 
-    def test_get_stack_status(self):
+    def test_get_stack_status(self) -> None:
         stack_name = "my_test_get_stack_status_stack"
 
         stack_status = self.hook.get_stack_status(stack_name=stack_name)
@@ -74,7 +74,7 @@ class TestCloudFormationHook:
         stack_status = self.hook.get_stack_status(stack_name=stack_name)
         assert stack_status == "CREATE_COMPLETE", "Incorrect stack status returned."
 
-    def test_create_stack(self):
+    def test_create_stack(self) -> None:
         stack_name = "my_test_create_stack_stack"
         self.create_stack(stack_name)
 
@@ -87,7 +87,7 @@ class TestCloudFormationHook:
         stack = matching_stacks[0]
         assert stack["StackStatus"] == "CREATE_COMPLETE", "Stack should be in status CREATE_COMPLETE"
 
-    def test_delete_stack(self):
+    def test_delete_stack(self) -> None:
         stack_name = "my_test_delete_stack_stack"
         self.create_stack(stack_name)
 

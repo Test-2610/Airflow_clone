@@ -45,7 +45,7 @@ class TestDag:
             pytest.param(False, False),
         ],
     )
-    def test_get_dag(self, client, session, dag_maker, state, expected):
+    def test_get_dag(self, client, session, dag_maker, state, expected) -> None:
         """Test getting a DAG."""
 
         dag_id = "test_get_dag"
@@ -84,7 +84,7 @@ class TestDag:
             "next_dagrun": "2026-04-13T00:00:00Z",
         }
 
-    def test_dag_not_found(self, client, session, dag_maker):
+    def test_dag_not_found(self, client, session, dag_maker) -> None:
         """Test Dag not found"""
 
         dag_id = "test_get_dag"
@@ -101,7 +101,7 @@ class TestDag:
             }
         }
 
-    def test_get_dag_defaults(self, client, session, dag_maker):
+    def test_get_dag_defaults(self, client, session, dag_maker) -> None:
         """Test getting a DAG with default model values."""
 
         dag_id = "test_get_dag_defaults"

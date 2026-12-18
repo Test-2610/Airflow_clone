@@ -56,11 +56,11 @@ class TestConsumerHook:
         self.hook = KafkaConsumerHook(["test_1"], kafka_config_id="kafka_d")
 
     @patch("airflow.providers.apache.kafka.hooks.consume.Consumer")
-    def test_get_consumer(self, mock_consumer):
+    def test_get_consumer(self, mock_consumer) -> None:
         assert self.hook.get_consumer() == self.hook.get_conn
 
     @patch("airflow.providers.apache.kafka.hooks.consume.Consumer")
-    def test_default_error_cb(self, mock_consumer):
+    def test_default_error_cb(self, mock_consumer) -> None:
         consumer = self.hook.get_consumer()
         config = mock_consumer.call_args.args[0]
         assert config["error_cb"] is error_callback

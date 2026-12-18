@@ -61,7 +61,7 @@ class TestPokeReturnValue(TestEmrServerlessJobSensor):
             ("SUCCESS", True),
         ],
     )
-    def test_poke_returns_expected_result_for_states(self, state, expected_result):
+    def test_poke_returns_expected_result_for_states(self, state, expected_result) -> None:
         get_job_run_return_value = {"jobRun": {"state": state}}
         self.set_get_job_run_return_value(get_job_run_return_value)
         assert self.sensor.poke(None) == expected_result
@@ -70,7 +70,7 @@ class TestPokeReturnValue(TestEmrServerlessJobSensor):
 
 class TestPokeRaisesAirflowException(TestEmrServerlessJobSensor):
     @pytest.mark.parametrize("state", ["FAILED", "CANCELLING", "CANCELLED"])
-    def test_poke_raises_airflow_exception_with_specified_states(self, state):
+    def test_poke_raises_airflow_exception_with_specified_states(self, state) -> None:
         state_details = f"mock {state}"
         exception_msg = f"EMR Serverless job failed: {state_details}"
         get_job_run_return_value = {"jobRun": {"state": state, "stateDetails": state_details}}
@@ -84,7 +84,7 @@ class TestPokeRaisesAirflowException(TestEmrServerlessJobSensor):
 
 
 class TestEmrServerlessJobSensorDeferrable(TestEmrServerlessJobSensor):
-    def test_sensor_defer_trigger_parameters(self):
+    def test_sensor_defer_trigger_parameters(self) -> None:
         sensor = EmrServerlessJobSensor(
             task_id="test_emr_serverless_job_sensor",
             application_id=self.app_id,
@@ -118,15 +118,15 @@ class TestEmrServerlessJobSensorDeferrable(TestEmrServerlessJobSensor):
         assert exc.value.timeout == timedelta(seconds=300)
 
     @mock.patch("airflow.providers.amazon.aws.sensors.emr.EmrServerlessJobSensor.poke", autospec=True)
-    def test_sensor_defer_skipped_when_poke_succeeds(self, mock_poke):
+    def test_sensor_defer_skipped_when_poke_succeeds(self, mock_poke) -> None:
         self.sensor.deferrable = True
         mock_poke.return_value = True
         self.sensor.execute(context=None)
         mock_poke.assert_called_once()
 
-    def test_execute_complete_success(self):
+    def test_execute_complete_success(self) -> None:
         self.sensor.execute_complete(context={}, event={"status": "success", "value": None})
 
-    def test_execute_complete_failure(self):
+    def test_execute_complete_failure(self) -> None:
         with pytest.raises(RuntimeError, match="Error while running job"):
             self.sensor.execute_complete(context={}, event={"status": "error", "message": "Job failed"})

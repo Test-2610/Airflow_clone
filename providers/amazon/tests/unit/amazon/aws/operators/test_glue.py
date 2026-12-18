@@ -68,7 +68,7 @@ EXPECTED_DEPRECATION_MESSAGE = (
 
 class TestGlueJobOperator:
     @pytest.mark.db_test
-    def test_render_template(self, create_task_instance_of_operator, session):
+    def test_render_template(self, create_task_instance_of_operator, session) -> None:
         ti: TaskInstance = create_task_instance_of_operator(
             GlueJobOperator,
             dag_id=DAG_ID,
@@ -135,7 +135,7 @@ class TestGlueJobOperator:
 
     @mock.patch.object(GlueJobHook, "initialize_job")
     @mock.patch.object(GlueJobHook, "get_conn")
-    def test_role_arn_execute_deferrable(self, _, mock_initialize_job):
+    def test_role_arn_execute_deferrable(self, _, mock_initialize_job) -> None:
         glue = GlueJobOperator(
             durable=False,
             task_id=TASK_ID,
@@ -157,7 +157,7 @@ class TestGlueJobOperator:
 
     @mock.patch.object(GlueJobHook, "initialize_job")
     @mock.patch.object(GlueJobHook, "get_conn")
-    def test_execute_deferrable(self, _, mock_initialize_job):
+    def test_execute_deferrable(self, _, mock_initialize_job) -> None:
         glue = GlueJobOperator(
             durable=False,
             task_id=TASK_ID,
@@ -185,7 +185,7 @@ class TestGlueJobOperator:
     @pytest.mark.parametrize("wait_for_completion", [True, False])
     @mock.patch.object(GlueJobHook, "initialize_job")
     @mock.patch.object(GlueJobHook, "get_conn")
-    def test_execute_deferrable_wait_combinations(self, _, mock_initialize_job, wait_for_completion):
+    def test_execute_deferrable_wait_combinations(self, _, mock_initialize_job, wait_for_completion) -> None:
         glue = GlueJobOperator(
             durable=False,
             task_id=TASK_ID,
@@ -206,7 +206,7 @@ class TestGlueJobOperator:
 
     @mock.patch.object(GlueJobHook, "initialize_job")
     @mock.patch.object(GlueJobHook, "get_conn")
-    def test_execute_deferrable_forwards_hook_config_to_trigger(self, _, mock_initialize_job):
+    def test_execute_deferrable_forwards_hook_config_to_trigger(self, _, mock_initialize_job) -> None:
         """The deferred half must reach AWS with the same hook settings as the synchronous half."""
         botocore_config = {"read_timeout": 42}
         glue = GlueJobOperator(
@@ -284,7 +284,7 @@ class TestGlueJobOperator:
 
     @mock.patch.object(GlueJobHook, "initialize_job")
     @mock.patch.object(GlueJobHook, "get_conn")
-    def test_deferrable_retry_reattaches_via_task_uuid_scan(self, mock_get_conn, mock_initialize_job):
+    def test_deferrable_retry_reattaches_via_task_uuid_scan(self, mock_get_conn, mock_initialize_job) -> None:
         with pytest.warns(
             AirflowProviderDeprecationWarning, match=f"^{re.escape(EXPECTED_DEPRECATION_MESSAGE)}$"
         ):
@@ -320,7 +320,7 @@ class TestGlueJobOperator:
 
         assert defer.value.trigger.run_id == JOB_RUN_ID
 
-    def test_task_uuid_scan_paginates_until_match(self):
+    def test_task_uuid_scan_paginates_until_match(self) -> None:
         glue = GlueJobOperator(task_id=TASK_ID, job_name=JOB_NAME)
         task_uuid = "test-task-uuid"
         glue.hook.conn = mock.MagicMock()
@@ -347,7 +347,7 @@ class TestGlueJobOperator:
             ),
         ]
 
-    def test_task_uuid_scan_stops_after_page_limit(self):
+    def test_task_uuid_scan_stops_after_page_limit(self) -> None:
         glue = GlueJobOperator(task_id=TASK_ID, job_name=JOB_NAME)
         glue.hook.conn = mock.MagicMock()
         glue.hook.conn.get_job_runs.return_value = {"JobRuns": [], "NextToken": "next-page"}
@@ -837,7 +837,7 @@ class TestGlueJobOperator:
         assert glue.s3_script_location is None
         mock_upload.assert_not_called()
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = GlueJobOperator(
             task_id=TASK_ID,
             job_name=JOB_NAME,
@@ -848,7 +848,7 @@ class TestGlueJobOperator:
         )
         validate_template_fields(operator)
 
-    def test_overwritten_conn_passed_to_hook(self):
+    def test_overwritten_conn_passed_to_hook(self) -> None:
         OVERWRITTEN_CONN = "new-conn-id"
         op = GlueJobOperator(
             task_id=TASK_ID,
@@ -858,7 +858,7 @@ class TestGlueJobOperator:
         )
         assert op.hook.aws_conn_id == OVERWRITTEN_CONN
 
-    def test_default_conn_passed_to_hook(self):
+    def test_default_conn_passed_to_hook(self) -> None:
         DEFAULT_CONN = "aws_default"
         op = GlueJobOperator(
             task_id=TASK_ID,
@@ -870,7 +870,7 @@ class TestGlueJobOperator:
     @mock.patch.object(GlueJobHook, "get_conn")
     @mock.patch.object(GlueJobHook, "initialize_job")
     @pytest.mark.parametrize("state", ["RUNNING", "STARTING", "WAITING", "STOPPING"])
-    def test_find_previous_job_run_reuses_from_xcom(self, mock_initialize_job, mock_get_conn, state):
+    def test_find_previous_job_run_reuses_from_xcom(self, mock_initialize_job, mock_get_conn, state) -> None:
         with mock.patch("airflow.providers.amazon.aws.operators.glue.AIRFLOW_V_3_3_PLUS", False):
             with pytest.warns(
                 AirflowProviderDeprecationWarning, match=f"^{re.escape(DEPRECATION_MESSAGE_PRE_3_3)}$"
@@ -944,7 +944,7 @@ class TestGlueJobOperator:
     @mock.patch.object(GlueJobHook, "get_conn")
     @mock.patch.object(GlueJobHook, "initialize_job")
     @pytest.mark.parametrize("state", ["RUNNING", "STARTING", "WAITING", "STOPPING"])
-    def test_find_job_run_by_task_uuid_reconnects(self, mock_initialize_job, mock_get_conn, state):
+    def test_find_job_run_by_task_uuid_reconnects(self, mock_initialize_job, mock_get_conn, state) -> None:
         with mock.patch("airflow.providers.amazon.aws.operators.glue.AIRFLOW_V_3_3_PLUS", False):
             with pytest.warns(
                 AirflowProviderDeprecationWarning, match=f"^{re.escape(DEPRECATION_MESSAGE_PRE_3_3)}$"
@@ -1196,21 +1196,21 @@ class TestGlueJobOperatorOpenLineageInjection:
 
 class TestGlueJobOperatorDeprecation:
     @pytest.mark.parametrize("resume_value", [True, False])
-    def test_warns_and_maps_to_durable_old_flag(self, resume_value):
+    def test_warns_and_maps_to_durable_old_flag(self, resume_value) -> None:
         with pytest.warns(
             AirflowProviderDeprecationWarning, match=f"^{re.escape(EXPECTED_DEPRECATION_MESSAGE)}$"
         ):
             glue = GlueJobOperator(task_id=TASK_ID, job_name=JOB_NAME, resume_glue_job_on_retry=resume_value)
         assert glue.durable is resume_value
 
-    def test_warns_on_every_supported_airflow_version(self):
+    def test_warns_on_every_supported_airflow_version(self) -> None:
         with mock.patch("airflow.providers.amazon.aws.operators.glue.AIRFLOW_V_3_3_PLUS", False):
             with pytest.warns(
                 AirflowProviderDeprecationWarning, match=f"^{re.escape(DEPRECATION_MESSAGE_PRE_3_3)}$"
             ):
                 GlueJobOperator(task_id=TASK_ID, job_name=JOB_NAME, resume_glue_job_on_retry=True)
 
-    def test_default_args_durable_reaches_operator(self):
+    def test_default_args_durable_reaches_operator(self) -> None:
         with DAG(
             dag_id="test_glue_durable_default_args",
             schedule=None,
@@ -1220,7 +1220,7 @@ class TestGlueJobOperatorDeprecation:
             glue = GlueJobOperator(task_id=TASK_ID, job_name=JOB_NAME)
         assert glue.durable is False
 
-    def test_legacy_flag_wins_over_conflicting_durable_below_3_3(self):
+    def test_legacy_flag_wins_over_conflicting_durable_below_3_3(self) -> None:
         with mock.patch("airflow.providers.amazon.aws.operators.glue.AIRFLOW_V_3_3_PLUS", False):
             with pytest.warns(
                 AirflowProviderDeprecationWarning, match=f"^{re.escape(DEPRECATION_MESSAGE_PRE_3_3)}$"
@@ -1559,7 +1559,7 @@ class TestGlueJobOperatorDurableExecution:
             ("SOME_FUTURE_STATE", True),
         ],
     )
-    def test_is_job_active(self, status, expected_active):
+    def test_is_job_active(self, status, expected_active) -> None:
         glue = self._build()
         assert glue.is_job_active(status) is expected_active
 
@@ -1572,7 +1572,7 @@ class TestGlueJobOperatorDurableExecution:
             ("FAILED", False),
         ],
     )
-    def test_is_job_succeeded(self, status, expected_succeeded):
+    def test_is_job_succeeded(self, status, expected_succeeded) -> None:
         glue = self._build()
         assert glue.is_job_succeeded(status) is expected_succeeded
 
@@ -1588,7 +1588,7 @@ class TestGlueDataQualityOperator:
             hook = GlueDataQualityHook(aws_conn_id="aws_default")
             yield hook
 
-    def test_init(self):
+    def test_init(self) -> None:
         self.operator = GlueDataQualityOperator(
             task_id="create_data_quality_ruleset", name=self.RULE_SET_NAME, ruleset=self.RULE_SET
         )
@@ -1598,7 +1598,7 @@ class TestGlueDataQualityOperator:
         assert self.operator.ruleset == self.RULE_SET
 
     @mock.patch.object(GlueDataQualityHook, "conn")
-    def test_execute_create_rule(self, glue_data_quality_mock_conn):
+    def test_execute_create_rule(self, glue_data_quality_mock_conn) -> None:
         self.operator = GlueDataQualityOperator(
             task_id="create_data_quality_ruleset",
             name=self.RULE_SET_NAME,
@@ -1615,7 +1615,7 @@ class TestGlueDataQualityOperator:
         )
 
     @mock.patch.object(GlueDataQualityHook, "conn")
-    def test_execute_strips_rendered_ruleset(self, glue_data_quality_mock_conn):
+    def test_execute_strips_rendered_ruleset(self, glue_data_quality_mock_conn) -> None:
         # ruleset is a template field; execute strips the rendered value (rendering can add whitespace).
         with DAG("glue_dq_strip", schedule=None, start_date=datetime(2020, 1, 1)) as dag:
             self.operator = GlueDataQualityOperator(
@@ -1665,7 +1665,7 @@ class TestGlueDataQualityOperator:
         )
 
     @mock.patch.object(GlueDataQualityHook, "conn")
-    def test_execute_update_rule(self, glue_data_quality_mock_conn):
+    def test_execute_update_rule(self, glue_data_quality_mock_conn) -> None:
         self.operator = GlueDataQualityOperator(
             task_id="update_data_quality_ruleset",
             name=self.RULE_SET_NAME,
@@ -1681,7 +1681,7 @@ class TestGlueDataQualityOperator:
         )
 
     @mock.patch.object(GlueDataQualityHook, "conn")
-    def test_execute_update_rule_should_fail_if_rule_not_exists(self, glue_data_quality_mock_conn):
+    def test_execute_update_rule_should_fail_if_rule_not_exists(self, glue_data_quality_mock_conn) -> None:
         self.operator = GlueDataQualityOperator(
             task_id="update_data_quality_ruleset",
             name=self.RULE_SET_NAME,
@@ -1707,7 +1707,7 @@ class TestGlueDataQualityOperator:
             Description="update ruleset", Name=self.RULE_SET_NAME, Ruleset=self.RULE_SET
         )
 
-    def test_validate_inputs(self):
+    def test_validate_inputs(self) -> None:
         self.operator = GlueDataQualityOperator(
             task_id="create_data_quality_ruleset",
             name=self.RULE_SET_NAME,
@@ -1716,7 +1716,7 @@ class TestGlueDataQualityOperator:
 
         assert self.operator.validate_inputs() is None
 
-    def test_validate_inputs_error(self):
+    def test_validate_inputs_error(self) -> None:
         self.operator = GlueDataQualityOperator(
             task_id="create_data_quality_ruleset",
             name=self.RULE_SET_NAME,
@@ -1726,13 +1726,13 @@ class TestGlueDataQualityOperator:
         with pytest.raises(AttributeError, match="RuleSet must starts with Rules = \\[ and ends with \\]"):
             self.operator.validate_inputs()
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = GlueDataQualityOperator(
             task_id="create_data_quality_ruleset", name=self.RULE_SET_NAME, ruleset=self.RULE_SET
         )
         validate_template_fields(operator)
 
-    def test_overwritten_conn_passed_to_hook(self):
+    def test_overwritten_conn_passed_to_hook(self) -> None:
         OVERWRITTEN_CONN = "new-conn-id"
         op = GlueDataQualityOperator(
             task_id="test_overwritten_conn_passed_to_hook",
@@ -1742,7 +1742,7 @@ class TestGlueDataQualityOperator:
         )
         assert op.hook.aws_conn_id == OVERWRITTEN_CONN
 
-    def test_default_conn_passed_to_hook(self):
+    def test_default_conn_passed_to_hook(self) -> None:
         DEFAULT_CONN = "aws_default"
         op = GlueDataQualityOperator(
             task_id="test_default_conn_passed_to_hook", name=self.RULE_SET_NAME, ruleset=self.RULE_SET
@@ -1778,13 +1778,13 @@ class TestGlueDataQualityRuleSetEvaluationRunOperator:
         )
         self.operator.defer = mock.MagicMock()
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.operator.datasource == self.DATA_SOURCE
         assert self.operator.role == self.ROLE
         assert self.operator.rule_set_names == self.RULE_SET_NAMES
 
     @mock.patch.object(GlueDataQualityHook, "conn")
-    def test_start_data_quality_ruleset_evaluation_run(self, glue_data_quality_mock_conn):
+    def test_start_data_quality_ruleset_evaluation_run(self, glue_data_quality_mock_conn) -> None:
         glue_data_quality_mock_conn.get_data_quality_ruleset.return_value = {"Name": "TestRuleSet"}
 
         self.op = GlueDataQualityRuleSetEvaluationRunOperator(
@@ -1809,11 +1809,11 @@ class TestGlueDataQualityRuleSetEvaluationRunOperator:
             AdditionalRunOptions={"CloudWatchMetricsEnabled": True},
         )
 
-    def test_validate_inputs(self, mock_conn):
+    def test_validate_inputs(self, mock_conn) -> None:
         mock_conn.get_data_quality_ruleset.return_value = {"Name": "TestRuleSet"}
         assert self.operator.validate_inputs() is None
 
-    def test_validate_inputs_error(self, mock_conn):
+    def test_validate_inputs_error(self, mock_conn) -> None:
         class RuleSetNotFoundException(Exception):
             pass
 
@@ -1854,10 +1854,10 @@ class TestGlueDataQualityRuleSetEvaluationRunOperator:
         assert glue_data_quality_hook.get_waiter.call_count == (wait_for_completion and not deferrable)
         assert self.operator.defer.call_count == deferrable
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.operator)
 
-    def test_overwritten_conn_passed_to_hook(self):
+    def test_overwritten_conn_passed_to_hook(self) -> None:
         OVERWRITTEN_CONN = "new-conn-id"
         op = GlueDataQualityRuleSetEvaluationRunOperator(
             task_id="test_overwritten_conn_passed_to_hook",
@@ -1869,7 +1869,7 @@ class TestGlueDataQualityRuleSetEvaluationRunOperator:
         )
         assert op.hook.aws_conn_id == OVERWRITTEN_CONN
 
-    def test_default_conn_passed_to_hook(self):
+    def test_default_conn_passed_to_hook(self) -> None:
         DEFAULT_CONN = "aws_default"
         op = GlueDataQualityRuleSetEvaluationRunOperator(
             task_id="test_default_conn_passed_to_hook",
@@ -1908,14 +1908,14 @@ class TestGlueDataQualityRuleRecommendationRunOperator:
         )
         self.operator.defer = mock.MagicMock()
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.operator.datasource == self.DATA_SOURCE
         assert self.operator.role == self.ROLE
         assert self.operator.show_results is False
         assert self.operator.recommendation_run_kwargs == {"CreatedRulesetName": "test-ruleset"}
 
     @mock.patch.object(GlueDataQualityHook, "conn")
-    def test_start_data_quality_rule_recommendation_run(self, glue_data_quality_mock_conn):
+    def test_start_data_quality_rule_recommendation_run(self, glue_data_quality_mock_conn) -> None:
         self.op = GlueDataQualityRuleRecommendationRunOperator(
             task_id="start_recommendation_run",
             datasource=self.DATA_SOURCE,
@@ -1937,7 +1937,7 @@ class TestGlueDataQualityRuleRecommendationRunOperator:
         )
 
     @mock.patch.object(GlueDataQualityHook, "conn")
-    def test_start_data_quality_rule_recommendation_run_failed(self, glue_data_quality_mock_conn):
+    def test_start_data_quality_rule_recommendation_run_failed(self, glue_data_quality_mock_conn) -> None:
         created_ruleset_name = "test-ruleset"
         error_message = f"Ruleset {created_ruleset_name} already exists"
 
@@ -1988,10 +1988,10 @@ class TestGlueDataQualityRuleRecommendationRunOperator:
         assert glue_data_quality_hook.get_waiter.call_count == (wait_for_completion and not deferrable)
         assert self.operator.defer.call_count == deferrable
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.operator)
 
-    def test_overwritten_conn_passed_to_hook(self):
+    def test_overwritten_conn_passed_to_hook(self) -> None:
         OVERWRITTEN_CONN = "new-conn-id"
         op = GlueDataQualityRuleRecommendationRunOperator(
             task_id="test_overwritten_conn_passed_to_hook",
@@ -2004,7 +2004,7 @@ class TestGlueDataQualityRuleRecommendationRunOperator:
         )
         assert op.hook.aws_conn_id == OVERWRITTEN_CONN
 
-    def test_default_conn_passed_to_hook(self):
+    def test_default_conn_passed_to_hook(self) -> None:
         DEFAULT_CONN = "aws_default"
         op = GlueDataQualityRuleRecommendationRunOperator(
             task_id="test_default_conn_passed_to_hook",

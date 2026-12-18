@@ -129,15 +129,15 @@ def _build_token_errors_by_kind() -> dict[str, tuple[Exception, bool]]:
 
 
 class TestDatabricksConnIdResolution:
-    def test_hook_argument_wins_over_extra(self):
+    def test_hook_argument_wins_over_extra(self) -> None:
         hook = PydanticAIDatabricksHook(databricks_conn_id="explicit_conn")
         assert hook._get_databricks_conn_id({"databricks_conn_id": "extra_conn"}) == "explicit_conn"
 
-    def test_falls_back_to_extra(self):
+    def test_falls_back_to_extra(self) -> None:
         hook = PydanticAIDatabricksHook()
         assert hook._get_databricks_conn_id({"databricks_conn_id": "extra_conn"}) == "extra_conn"
 
-    def test_raises_when_neither_is_set(self):
+    def test_raises_when_neither_is_set(self) -> None:
         hook = PydanticAIDatabricksHook(llm_conn_id="pydanticai_conn")
         with pytest.raises(ValueError, match="Databricks connection"):
             hook._get_databricks_conn_id({})
@@ -145,7 +145,7 @@ class TestDatabricksConnIdResolution:
 
 class TestGetProviderKwargs:
     @mock.patch(f"{MODULE_PATH}.BaseDatabricksHook", autospec=True)
-    def test_ignores_connection_password_and_host(self, mock_hook_cls):
+    def test_ignores_connection_password_and_host(self, mock_hook_cls) -> None:
         """Leftover Password/Host on the pydanticai_databricks connection must not reach the provider."""
         _mock_databricks_hook(mock_hook_cls)
 
@@ -167,7 +167,7 @@ class TestGetProviderKwargs:
 
     @pytest.mark.parametrize("kind", list(_build_token_errors_by_kind()))
     @mock.patch(f"{MODULE_PATH}.BaseDatabricksHook", autospec=True)
-    def test_token_error_fails_unless_transient(self, mock_hook_cls, kind):
+    def test_token_error_fails_unless_transient(self, mock_hook_cls, kind) -> None:
         error, is_transient = _build_token_errors_by_kind()[kind]
         mock_hook = _mock_databricks_hook(mock_hook_cls)
         mock_hook._get_token.side_effect = error
@@ -182,7 +182,7 @@ class TestGetProviderKwargs:
             assert exc_info.value is error
 
     @mock.patch(f"{MODULE_PATH}.BaseDatabricksHook", autospec=True)
-    def test_databricks_hook_built_once(self, mock_hook_cls):
+    def test_databricks_hook_built_once(self, mock_hook_cls) -> None:
         """A second call must reuse the same Databricks hook, not rebuild it."""
         _mock_databricks_hook(mock_hook_cls)
 
@@ -217,7 +217,7 @@ class TestGetProviderKwargs:
         ],
     )
     @mock.patch(f"{MODULE_PATH}.BaseDatabricksHook", autospec=True)
-    def test_raises_when_databricks_connection_has_no_valid_host(self, mock_hook_cls, raw_host):
+    def test_raises_when_databricks_connection_has_no_valid_host(self, mock_hook_cls, raw_host) -> None:
         mock_hook = _mock_databricks_hook(mock_hook_cls)
         # Feed the host through the real normalisation the Databricks hook applies to the connection.
         mock_hook.host = BaseDatabricksHook._parse_host(raw_host) if raw_host else raw_host
@@ -245,7 +245,7 @@ class TestGetProviderKwargs:
         ],
     )
     @mock.patch(f"{MODULE_PATH}.BaseDatabricksHook", autospec=True)
-    def test_accepts_host_shapes_the_databricks_hook_accepts(self, mock_hook_cls, raw_host):
+    def test_accepts_host_shapes_the_databricks_hook_accepts(self, mock_hook_cls, raw_host) -> None:
         mock_hook = _mock_databricks_hook(mock_hook_cls)
         mock_hook.host = BaseDatabricksHook._parse_host(raw_host)
 
@@ -265,7 +265,7 @@ class TestGetProviderKwargs:
         ],
     )
     @mock.patch(f"{MODULE_PATH}.BaseDatabricksHook", autospec=True)
-    def test_raises_when_databricks_connection_sets_proxies(self, mock_hook_cls, proxies):
+    def test_raises_when_databricks_connection_sets_proxies(self, mock_hook_cls, proxies) -> None:
         mock_hook = _mock_databricks_hook(mock_hook_cls)
         mock_hook.proxies = proxies
 
@@ -277,7 +277,7 @@ class TestGetProviderKwargs:
         assert hook._databricks_hook is None
 
     @mock.patch(f"{MODULE_PATH}.BaseDatabricksHook", autospec=True)
-    def test_raises_when_databricks_connection_sets_azure_resource_id(self, mock_hook_cls):
+    def test_raises_when_databricks_connection_sets_azure_resource_id(self, mock_hook_cls) -> None:
         mock_hook = _mock_databricks_hook(mock_hook_cls)
         mock_hook.databricks_conn.extra_dejson = {"azure_resource_id": "/subscriptions/s3cr3t-sub"}
 
@@ -340,7 +340,7 @@ class TestGetProviderKwargs:
             conn_type="databricks", host="https://adb-1.azuredatabricks.net", password="tok"
         ).get_uri(),
     )
-    def test_accepts_a_plain_real_databricks_connection(self):
+    def test_accepts_a_plain_real_databricks_connection(self) -> None:
         hook = PydanticAIDatabricksHook(databricks_conn_id="dbx")
 
         databricks_hook = hook._get_databricks_hook({})
@@ -349,7 +349,7 @@ class TestGetProviderKwargs:
         assert hook._base_url == SERVING_URL
 
     @mock.patch(f"{MODULE_PATH}.BaseDatabricksHook", autospec=True)
-    def test_failed_first_build_is_not_remembered(self, mock_hook_cls):
+    def test_failed_first_build_is_not_remembered(self, mock_hook_cls) -> None:
         """A failed first build must not leave half-built state that the second call silently reuses."""
         _mock_databricks_hook(mock_hook_cls)
         mock_hook_cls.return_value._endpoint_url.side_effect = [RuntimeError("no host"), SERVING_URL]
@@ -364,14 +364,14 @@ class TestGetProviderKwargs:
 
 
 class TestBareModelNameQualification:
-    def test_bare_model_name_gets_openai_chat_prefix(self):
+    def test_bare_model_name_gets_openai_chat_prefix(self) -> None:
         hook = PydanticAIDatabricksHook(model_id="databricks-claude-sonnet-4-5")
         assert (
             hook._qualify_model_name("databricks-claude-sonnet-4-5")
             == "openai-chat:databricks-claude-sonnet-4-5"
         )
 
-    def test_already_prefixed_model_name_is_unchanged(self):
+    def test_already_prefixed_model_name_is_unchanged(self) -> None:
         hook = PydanticAIDatabricksHook(model_id="openai:my-endpoint")
         assert hook._qualify_model_name("openai:my-endpoint") == "openai:my-endpoint"
 
@@ -453,7 +453,7 @@ class TestDatabricksServingAuth:
         assert seen_values == ["from-caller"]
 
     @pytest.mark.parametrize("kind", list(_build_token_errors_by_kind()))
-    def test_token_failure_is_converted_only_when_transient(self, kind):
+    def test_token_failure_is_converted_only_when_transient(self, kind) -> None:
         error, is_transient = _build_token_errors_by_kind()[kind]
         databricks_hook = mock.create_autospec(BaseDatabricksHook, instance=True)
         databricks_hook._get_token.side_effect = error
@@ -531,7 +531,7 @@ class TestGetConn:
     @mock.patch.dict("os.environ", AIRFLOW_CONN_TEST_CONN=DATABRICKS_CONN_URI)
     @mock.patch(f"{MODULE_PATH}.BaseDatabricksHook", autospec=True)
     @pytest.mark.asyncio
-    async def test_get_conn_fetches_token_when_building_the_model(self, mock_hook_cls):
+    async def test_get_conn_fetches_token_when_building_the_model(self, mock_hook_cls) -> None:
         mock_hook = _mock_databricks_hook(mock_hook_cls)
 
         hook = PydanticAIDatabricksHook(llm_conn_id="test_conn")
@@ -549,7 +549,7 @@ class TestGetConn:
 
     @mock.patch.dict("os.environ", AIRFLOW_CONN_TEST_CONN=LEFTOVER_PASSWORD_CONN_URI)
     @mock.patch(f"{MODULE_PATH}.BaseDatabricksHook", autospec=True)
-    def test_get_conn_returns_chat_model_for_endpoint(self, mock_hook_cls):
+    def test_get_conn_returns_chat_model_for_endpoint(self, mock_hook_cls) -> None:
         _mock_databricks_hook(mock_hook_cls)
         model = PydanticAIDatabricksHook(llm_conn_id="test_conn").get_conn()
 
@@ -608,7 +608,7 @@ class TestGetConn:
         AIRFLOW_CONN_FALLBACK_CONN=DATABRICKS_CONN_URI,
     )
     @mock.patch(f"{MODULE_PATH}.BaseDatabricksHook", autospec=True)
-    def test_fallback_chain_dispatches_to_databricks_hook(self, mock_hook_cls):
+    def test_fallback_chain_dispatches_to_databricks_hook(self, mock_hook_cls) -> None:
         """A generic pydanticai primary can fail over to a pydanticai_databricks connection."""
         _mock_databricks_hook(mock_hook_cls)
         model = PydanticAIHook(llm_conn_id="primary_conn").get_conn()
@@ -625,7 +625,7 @@ class TestGetConn:
     )
     @mock.patch(f"{MODULE_PATH}.BaseDatabricksHook", autospec=True)
     @pytest.mark.parametrize("kind", ["retry_exhausted_explicit_cause", "not_configured"])
-    def test_fallback_member_with_unusable_credentials_fails_chain_build(self, mock_hook_cls, kind):
+    def test_fallback_member_with_unusable_credentials_fails_chain_build(self, mock_hook_cls, kind) -> None:
         error, is_transient = _build_token_errors_by_kind()[kind]
         _mock_databricks_hook(mock_hook_cls)._get_token.side_effect = error
         hook = PydanticAIHook(llm_conn_id="primary_conn")
@@ -686,7 +686,7 @@ class TestGetConn:
 class TestTestConnection:
     @mock.patch.dict("os.environ", AIRFLOW_CONN_TEST_CONN=DATABRICKS_CONN_URI)
     @mock.patch(f"{MODULE_PATH}.BaseDatabricksHook", autospec=True)
-    def test_success_fetches_token_when_building_the_model_and_again_explicitly(self, mock_hook_cls):
+    def test_success_fetches_token_when_building_the_model_and_again_explicitly(self, mock_hook_cls) -> None:
         _mock_databricks_hook(mock_hook_cls)
         ok, message = PydanticAIDatabricksHook(llm_conn_id="test_conn").test_connection()
 
@@ -695,7 +695,7 @@ class TestTestConnection:
         assert mock_hook_cls.return_value._get_token.call_count == 2
 
     @mock.patch("requests.adapters.HTTPAdapter.send", autospec=True)
-    def test_personal_access_token_is_accepted_without_a_request(self, mock_send):
+    def test_personal_access_token_is_accepted_without_a_request(self, mock_send) -> None:
         databricks_conn = Connection(
             conn_type="databricks", host="adb-1.azuredatabricks.net", login="token", password="the-pat"
         )
@@ -712,7 +712,7 @@ class TestTestConnection:
 
     @mock.patch.dict("os.environ", AIRFLOW_CONN_TEST_CONN=DATABRICKS_CONN_URI)
     @mock.patch(f"{MODULE_PATH}.BaseDatabricksHook", autospec=True)
-    def test_token_failure_is_reported(self, mock_hook_cls):
+    def test_token_failure_is_reported(self, mock_hook_cls) -> None:
         _mock_databricks_hook(mock_hook_cls)
         mock_hook_cls.return_value._get_token.side_effect = RuntimeError("boom")
         ok, message = PydanticAIDatabricksHook(llm_conn_id="test_conn").test_connection()
@@ -728,7 +728,7 @@ class TestTestConnection:
         ],
     )
     @mock.patch(f"{MODULE_PATH}.BaseDatabricksHook", autospec=True)
-    def test_unresolvable_model_is_reported_without_token_fetch(self, mock_hook_cls, extra):
+    def test_unresolvable_model_is_reported_without_token_fetch(self, mock_hook_cls, extra) -> None:
         _mock_databricks_hook(mock_hook_cls)
         connection = Connection(conn_type="pydanticai_databricks", extra=extra)
         with mock.patch.dict("os.environ", AIRFLOW_CONN_TEST_CONN=connection.get_uri()):
@@ -740,14 +740,14 @@ class TestTestConnection:
 
 
 class TestCommonAiVersionGuard:
-    def test_import_succeeds_with_supported_pydantic_ai_hook(self):
+    def test_import_succeeds_with_supported_pydantic_ai_hook(self) -> None:
         """Positive control: re-importing without the stub must not raise."""
         # patch.dict restores sys.modules only; patch.object restores the parent package attribute.
         with mock.patch.dict(sys.modules), mock.patch.object(databricks_hooks, "model_serving"):
             sys.modules.pop(MODULE_PATH, None)
             importlib.import_module(MODULE_PATH)
 
-    def test_import_rejects_pydantic_ai_hook_without_fallback_conn_ids(self):
+    def test_import_rejects_pydantic_ai_hook_without_fallback_conn_ids(self) -> None:
         class _OldPydanticAIHook:
             # Stand-in for common-ai 0.9.0, whose __init__ has no fallback_conn_ids.
             def __init__(self, llm_conn_id=None, model_id=None, **kwargs):

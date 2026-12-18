@@ -38,7 +38,7 @@ HOOK_DEFAULTS = {
 
 
 class TestSesNotifier:
-    def test_class_and_notifier_are_same(self):
+    def test_class_and_notifier_are_same(self) -> None:
         assert send_ses_notification is SesNotifier
 
     @pytest.mark.parametrize(
@@ -57,7 +57,7 @@ class TestSesNotifier:
             pytest.param(NOTSET, id="default-value"),
         ],
     )
-    def test_parameters_propagate_to_hook(self, aws_conn_id, region_name):
+    def test_parameters_propagate_to_hook(self, aws_conn_id, region_name) -> None:
         """Test notifier attributes propagate to SesHook."""
         notifier_kwargs = {}
         if aws_conn_id is not NOTSET:
@@ -79,7 +79,7 @@ class TestSesNotifier:
             mock_hook.return_value.send_email.assert_called_once_with(**TEST_EMAIL_PARAMS, **HOOK_DEFAULTS)
 
     @pytest.mark.asyncio
-    async def test_async_notify(self):
+    async def test_async_notify(self) -> None:
         """Test async notification sends correctly."""
         notifier = SesNotifier(**TEST_EMAIL_PARAMS)
         with mock.patch("airflow.providers.amazon.aws.notifications.ses.SesHook") as mock_hook:
@@ -89,7 +89,7 @@ class TestSesNotifier:
 
             mock_hook.return_value.asend_email.assert_called_once_with(**TEST_EMAIL_PARAMS, **HOOK_DEFAULTS)
 
-    def test_ses_notifier_with_optional_params(self):
+    def test_ses_notifier_with_optional_params(self) -> None:
         """Test notifier handles all optional parameters correctly."""
         email_params = {
             **TEST_EMAIL_PARAMS,
@@ -109,7 +109,7 @@ class TestSesNotifier:
 
             mock_hook.return_value.send_email.assert_called_once_with(**email_params)
 
-    def test_ses_notifier_templated(self, create_dag_without_db):
+    def test_ses_notifier_templated(self, create_dag_without_db) -> None:
         """Test template fields are properly rendered."""
         templated_params = {
             "aws_conn_id": "{{ dag.dag_id }}",

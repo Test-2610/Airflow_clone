@@ -57,7 +57,7 @@ def _fake_browser(build_callback_query, pages):
     return open_login_page
 
 
-def test_build_pkce_pair():
+def test_build_pkce_pair() -> None:
     code_verifier, code_challenge = build_pkce_pair()
 
     assert 43 <= len(code_verifier) <= 128
@@ -118,7 +118,7 @@ def test_get_authorization_code(mock_open, capsys):
     ],
 )
 @patch("airflowctl.ctl.utils.browser_login.webbrowser.open", autospec=True)
-def test_get_authorization_code_rejects_callback(mock_open, build_callback_query, message):
+def test_get_authorization_code_rejects_callback(mock_open, build_callback_query, message) -> None:
     pages = queue.Queue()
     mock_open.side_effect = _fake_browser(build_callback_query, pages)
 
@@ -198,7 +198,7 @@ def test_get_authorization_code_keeps_browser_output_off_stdout(mock_open, capfd
 
 
 @patch("airflowctl.ctl.utils.browser_login.webbrowser.open", autospec=True)
-def test_get_authorization_code_keeps_endpoint_query(mock_open):
+def test_get_authorization_code_keeps_endpoint_query(mock_open) -> None:
     mock_open.side_effect = _fake_browser(
         lambda params: {"code": "the-code", "state": params["state"]}, queue.Queue()
     )
@@ -216,7 +216,7 @@ def test_get_authorization_code_keeps_endpoint_query(mock_open):
 
 
 @patch("airflowctl.ctl.utils.browser_login.webbrowser.open", autospec=True)
-def test_get_authorization_code_accepts_a_very_long_timeout(mock_open):
+def test_get_authorization_code_accepts_a_very_long_timeout(mock_open) -> None:
     mock_open.side_effect = _fake_browser(
         lambda params: {"code": "the-code", "state": params["state"]}, queue.Queue()
     )
@@ -263,7 +263,7 @@ def test_get_authorization_code_drops_idle_connection(mock_open):
 
 
 @patch("airflowctl.ctl.utils.browser_login.webbrowser.open", autospec=True)
-def test_get_authorization_code_no_browser_times_out(mock_open):
+def test_get_authorization_code_no_browser_times_out(mock_open) -> None:
     with pytest.raises(AirflowCtlBrowserLoginException, match="No login completed within 0.2 seconds"):
         get_authorization_code(
             authorization_url="http://localhost:8080/auth/login/cli",

@@ -67,14 +67,14 @@ class TestJiraOperator:
         self.mock_ti = mock_ti
         self.mock_context = {"task_instance": mock_ti}
 
-    def test_operator_init_with_optional_args(self):
+    def test_operator_init_with_optional_args(self) -> None:
         jira_operator = JiraOperator(task_id="jira_list_issue_types", jira_method="issue_types")
 
         assert jira_operator.jira_method_args == {}
         assert jira_operator.result_processor is None
         assert jira_operator.get_jira_resource_method is None
 
-    def test_project_issue_count(self, mocked_jira_client):
+    def test_project_issue_count(self, mocked_jira_client) -> None:
         mocked_jira_client.return_value.get_project_issues_count.return_value = 10
         op = JiraOperator(
             task_id="get-issue-count",
@@ -88,7 +88,7 @@ class TestJiraOperator:
         assert mocked_jira_client.return_value.get_project_issues_count.called
         self.mock_ti.xcom_push.assert_called_once_with(key="id", value=None)
 
-    def test_issue_search(self, mocked_jira_client):
+    def test_issue_search(self, mocked_jira_client) -> None:
         jql_str = "issuekey=TEST-1226"
         mocked_jira_client.return_value.jql_get_list_of_tickets.return_value = MINIMAL_TEST_TICKET
         op = JiraOperator(
@@ -103,7 +103,7 @@ class TestJiraOperator:
         assert mocked_jira_client.return_value.jql_get_list_of_tickets.called
         self.mock_ti.xcom_push.assert_called_once_with(key="id", value="911539")
 
-    def test_update_issue(self, mocked_jira_client):
+    def test_update_issue(self, mocked_jira_client) -> None:
         mocked_jira_client.return_value.issue_add_comment.return_value = MINIMAL_TEST_TICKET
 
         op = JiraOperator(

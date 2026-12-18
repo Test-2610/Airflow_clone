@@ -67,7 +67,7 @@ class TestDataflowCreatePipelineOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.dataflow.DataflowHook")
-    def test_execute(self, mock_hook, create_operator):
+    def test_execute(self, mock_hook, create_operator) -> None:
         """
         Test that the execute function creates and calls the DataPipeline hook with the correct parameters
         """
@@ -99,7 +99,7 @@ class TestDataflowRunPipelineOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.dataflow.DataflowHook")
-    def test_execute(self, data_pipeline_hook_mock, run_operator):
+    def test_execute(self, data_pipeline_hook_mock, run_operator) -> None:
         """
         Test Run Operator execute with correct parameters
         """

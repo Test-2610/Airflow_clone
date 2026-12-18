@@ -81,12 +81,12 @@ def _call(toolset, name: str, args: dict):
 
 
 class TestRecordToolCall:
-    def test_a_call_outside_any_adapter_is_pydantic_ais(self, stats):
+    def test_a_call_outside_any_adapter_is_pydantic_ais(self, stats) -> None:
         record_tool_call("SQLToolset", "executed")
 
         stats.incr.assert_called_once_with("common_ai.tool_calls", tags=_tags("executed"))
 
-    def test_an_adapter_names_its_framework_for_the_calls_inside(self, stats):
+    def test_an_adapter_names_its_framework_for_the_calls_inside(self, stats) -> None:
         with calling_framework("strands"):
             record_tool_call("SQLToolset", "executed")
         record_tool_call("SQLToolset", "executed")
@@ -98,12 +98,12 @@ class TestRecordToolCall:
 
 
 class TestToolsetsCountTheirCalls:
-    def test_a_call_that_returns_is_executed(self, stats):
+    def test_a_call_that_returns_is_executed(self, stats) -> None:
         _call(_sql_toolset(), "list_tables", {})
 
         stats.incr.assert_called_once_with("common_ai.tool_calls", tags=_tags("executed"))
 
-    def test_a_call_that_raises_is_failed(self, stats):
+    def test_a_call_that_raises_is_failed(self, stats) -> None:
         ts = _sql_toolset()
         ts._hook.run.side_effect = ConnectionError("down")
 
@@ -112,7 +112,7 @@ class TestToolsetsCountTheirCalls:
 
         stats.incr.assert_called_once_with("common_ai.tool_calls", tags=_tags("failed"))
 
-    def test_a_call_through_the_neutral_interface_without_an_adapter_is_none(self, stats):
+    def test_a_call_through_the_neutral_interface_without_an_adapter_is_none(self, stats) -> None:
         tool = {t.name: t for t in _sql_toolset().airflow_tools()}["list_tables"]
 
         asyncio.run(tool.call({}))
@@ -129,7 +129,7 @@ class TestToolsetsCountTheirCalls:
 
         stats.incr.assert_not_called()
 
-    def test_a_durable_replay_is_counted_as_replayed_not_executed(self, stats):
+    def test_a_durable_replay_is_counted_as_replayed_not_executed(self, stats) -> None:
         _run_two_attempts(lambda: ensure_masked(_sql_toolset()), "list_tables")
 
         assert [c.kwargs["tags"]["outcome"] for c in stats.incr.call_args_list] == ["executed", "replayed"]
@@ -145,18 +145,18 @@ class TestOutcomes:
             pytest.param(RuntimeError("boom"), ["failed"], id="error"),
         ],
     )
-    def test_a_paused_call_is_not_counted_and_a_failed_one_is(self, stats, raised, outcomes):
+    def test_a_paused_call_is_not_counted_and_a_failed_one_is(self, stats, raised, outcomes) -> None:
         with pytest.raises(type(raised)):
             _call_scripted(_ScriptedToolset(raised))
 
         assert [c.kwargs["tags"]["outcome"] for c in stats.incr.call_args_list] == outcomes
 
-    def test_a_replay_through_a_wrapper_counts_the_toolset_underneath(self, stats):
+    def test_a_replay_through_a_wrapper_counts_the_toolset_underneath(self, stats) -> None:
         _run_two_attempts(lambda: ensure_masked(_sql_toolset().prefixed("wh")), "wh_list_tables")
 
         assert [c.kwargs["tags"]["outcome"] for c in stats.incr.call_args_list] == ["executed", "replayed"]
 
-    def test_a_replay_inside_a_combined_toolset_counts_the_toolset_it_came_from(self, stats):
+    def test_a_replay_inside_a_combined_toolset_counts_the_toolset_it_came_from(self, stats) -> None:
         _run_two_attempts(
             lambda: CombinedToolset([_sql_toolset(), FunctionToolset([], id="none")]), "list_tables"
         )

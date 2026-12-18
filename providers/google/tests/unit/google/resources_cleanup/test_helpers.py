@@ -34,23 +34,23 @@ from airflow_google_provider_resource_cleanup.helpers import (
 )
 
 
-def test_get_resources_file_uses_override(tmp_path):
+def test_get_resources_file_uses_override(tmp_path) -> None:
     override = tmp_path / "custom.json"
 
     assert get_resources_file("test-project", resource_file_path=override) == override
 
 
-def test_get_resources_file_returns_project_resources_file():
+def test_get_resources_file_returns_project_resources_file() -> None:
     assert get_resources_file("test-project") == c.RESOURCES_FOLDER / "test-project" / "resources.json"
 
 
-def test_get_resources_file_returns_asset_type_resources_file():
+def test_get_resources_file_returns_asset_type_resources_file() -> None:
     assert (
         get_resources_file("test-project", "compute") == c.RESOURCES_FOLDER / "test-project" / "compute.json"
     )
 
 
-def test_load_and_dump_json(tmp_path):
+def test_load_and_dump_json(tmp_path) -> None:
     target = tmp_path / "data.json"
     data = {"items": ["one", "two"]}
 
@@ -59,7 +59,7 @@ def test_load_and_dump_json(tmp_path):
     assert load_json(target) == data
 
 
-def test_check_white_list_rejects_protected_asset_type(capsys, config_mock):
+def test_check_white_list_rejects_protected_asset_type(capsys, config_mock) -> None:
     assert not check_white_list({"assetType": "iam.googleapis.com/ServiceAccount"}, config_mock)
 
     assert (
@@ -68,7 +68,7 @@ def test_check_white_list_rejects_protected_asset_type(capsys, config_mock):
     )
 
 
-def test_check_white_list_rejects_protected_resource(capsys):
+def test_check_white_list_rejects_protected_resource(capsys) -> None:
     config = GCPProjectConfig(
         project_id="test-project",
         protected_resources={"compute.googleapis.com/Instance": ["protected-instance"]},
@@ -89,7 +89,7 @@ def test_check_white_list_rejects_protected_resource(capsys):
         {"purpose": "dont-delete"},
     ],
 )
-def test_check_white_list_rejects_protected_labels(labels, config_mock):
+def test_check_white_list_rejects_protected_labels(labels, config_mock) -> None:
     assert not check_white_list(
         {
             "name": "protected-by-label",
@@ -101,7 +101,7 @@ def test_check_white_list_rejects_protected_labels(labels, config_mock):
     )
 
 
-def test_check_white_list_allows_unprotected_resource(config_mock):
+def test_check_white_list_allows_unprotected_resource(config_mock) -> None:
     assert check_white_list(
         {
             "name": "test-instance",
@@ -112,7 +112,7 @@ def test_check_white_list_allows_unprotected_resource(config_mock):
     )
 
 
-def test_get_resource_path():
+def test_get_resource_path() -> None:
     assert (
         get_resource_path(
             {"name": "//compute.googleapis.com/projects/test-project/zones/us-central1-a/disks/d1"}
@@ -121,12 +121,12 @@ def test_get_resource_path():
     )
 
 
-def test_get_resource_path_rejects_non_string_name():
+def test_get_resource_path_rejects_non_string_name() -> None:
     with pytest.raises(TypeError, match="Resource name must be a string"):
         get_resource_path({"name": None})
 
 
-def test_get_resource_name_for_compute():
+def test_get_resource_name_for_compute() -> None:
     assert (
         get_resource_name_for_compute(
             {"name": "//compute.googleapis.com/projects/test-project/zones/us-central1-a/instances/i1"}
@@ -135,7 +135,7 @@ def test_get_resource_name_for_compute():
     )
 
 
-def test_gcp_project_config_load_from_file_creates_default_config(tmp_path):
+def test_gcp_project_config_load_from_file_creates_default_config(tmp_path) -> None:
     config_file = tmp_path / "config.json"
 
     config = GCPProjectConfig.load_from_file("test-project", config_path=config_file)
@@ -148,7 +148,7 @@ def test_gcp_project_config_load_from_file_creates_default_config(tmp_path):
     }
 
 
-def test_gcp_project_config_load_from_file_overrides_project_id(tmp_path):
+def test_gcp_project_config_load_from_file_overrides_project_id(tmp_path) -> None:
     config_file = tmp_path / "config.json"
     config_content = """
         {
@@ -171,7 +171,7 @@ def test_gcp_project_config_load_from_file_overrides_project_id(tmp_path):
     assert config_file.read_text() == config_content
 
 
-def test_gcp_project_config_load_from_file_rejects_non_object(tmp_path):
+def test_gcp_project_config_load_from_file_rejects_non_object(tmp_path) -> None:
     config_file = tmp_path / "config.json"
     config_file.write_text("[]")
 
@@ -179,7 +179,7 @@ def test_gcp_project_config_load_from_file_rejects_non_object(tmp_path):
         GCPProjectConfig.load_from_file("test-project", config_path=config_file)
 
 
-def test_gcp_project_config_load_from_file_rejects_unknown_keys(tmp_path):
+def test_gcp_project_config_load_from_file_rejects_unknown_keys(tmp_path) -> None:
     config_file = tmp_path / "config.json"
     config_file.write_text('{"unexpected": "value"}')
 
@@ -187,7 +187,7 @@ def test_gcp_project_config_load_from_file_rejects_unknown_keys(tmp_path):
         GCPProjectConfig.load_from_file("test-project", config_path=config_file)
 
 
-def test_get_auxiliary_asset_data_item_uses_project_config_location(tmp_path):
+def test_get_auxiliary_asset_data_item_uses_project_config_location(tmp_path) -> None:
     config_file = tmp_path / "config.json"
     config_file.write_text('{"default_location": "europe-west1"}')
 
@@ -200,7 +200,7 @@ def test_get_auxiliary_asset_data_item_uses_project_config_location(tmp_path):
     }
 
 
-def test_provide_auxiliary_asset_resource_file(tmp_path):
+def test_provide_auxiliary_asset_resource_file(tmp_path) -> None:
     resources_file = tmp_path / "resources.json"
     config_file = tmp_path / "config.json"
     config_file.write_text('{"default_location": "europe-west1"}')
@@ -221,7 +221,7 @@ def test_provide_auxiliary_asset_resource_file(tmp_path):
     ]
 
 
-def test_init_directories():
+def test_init_directories() -> None:
     with patch.object(helpers, "ensure_path") as mock_ensure_path:
         helpers.init_directories()
 
@@ -229,7 +229,7 @@ def test_init_directories():
     mock_ensure_path.assert_any_call(c.OUTPUT_FOLDER)
 
 
-def test_run_command():
+def test_run_command() -> None:
     with patch.object(helpers.os, "system") as mock_system:
         helpers.run_command("echo test", log_prefix="[test] ")
 
@@ -237,7 +237,7 @@ def test_run_command():
 
 
 @pytest.mark.anyio
-async def test_run_command_async():
+async def test_run_command_async() -> None:
     process = MagicMock()
     process.returncode = 0
     process.communicate = AsyncMock(return_value=(b"out", b"err"))

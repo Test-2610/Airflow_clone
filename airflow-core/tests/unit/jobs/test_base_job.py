@@ -41,7 +41,7 @@ pytestmark = pytest.mark.db_test
 
 
 class TestJob:
-    def test_state_success(self):
+    def test_state_success(self) -> None:
         job = Job()
         job_runner = MockJobRunner(job=job)
         run_job(job=job, execute_callable=job_runner._execute)
@@ -49,7 +49,7 @@ class TestJob:
         assert job.state == State.SUCCESS
         assert job.end_date is not None
 
-    def test_state_sysexit(self):
+    def test_state_sysexit(self) -> None:
         import sys
 
         job = Job()
@@ -59,7 +59,7 @@ class TestJob:
         assert job.state == State.SUCCESS
         assert job.end_date is not None
 
-    def test_base_job_respects_plugin_lifecycle(self, dag_maker, listener_manager):
+    def test_base_job_respects_plugin_lifecycle(self, dag_maker, listener_manager) -> None:
         """
         Test if DagRun is successful, and if Success callbacks is defined, it is sent to DagFileProcessor.
         """
@@ -72,7 +72,7 @@ class TestJob:
         assert lifecycle_listener.get_listener_state().started_component is job
         assert lifecycle_listener.get_listener_state().stopped_component is job
 
-    def test_state_failed(self):
+    def test_state_failed(self) -> None:
         def abort():
             raise RuntimeError("fail")
 
@@ -88,7 +88,7 @@ class TestJob:
         ("job_runner", "job_type", "job_heartbeat_sec"),
         [(SchedulerJobRunner, "scheduler", "11"), (TriggererJobRunner, "triggerer", "9")],
     )
-    def test_heart_rate_after_fetched_from_db(self, job_runner, job_type, job_heartbeat_sec):
+    def test_heart_rate_after_fetched_from_db(self, job_runner, job_type, job_heartbeat_sec) -> None:
         """Ensure heartrate is set correctly after jobs are queried from the DB"""
         if job_type == "scheduler":
             config_name = "scheduler_heartbeat_sec"
@@ -110,7 +110,7 @@ class TestJob:
         ("job_runner", "job_type", "job_heartbeat_sec"),
         [(SchedulerJobRunner, "scheduler", "11"), (TriggererJobRunner, "triggerer", "9")],
     )
-    def test_heart_rate_via_constructor_persists(self, job_runner, job_type, job_heartbeat_sec):
+    def test_heart_rate_via_constructor_persists(self, job_runner, job_type, job_heartbeat_sec) -> None:
         """Ensure heartrate passed via constructor is set correctly"""
         with conf_vars({(job_type.lower(), "job_heartbeat_sec"): job_heartbeat_sec}):
             job = Job(heartrate=12)
@@ -131,7 +131,7 @@ class TestJob:
         assert job1.hostname == job2.hostname
         assert job1.unixname == job2.unixname
 
-    def test_most_recent_job(self):
+    def test_most_recent_job(self) -> None:
         with create_session() as session:
             old_job = Job(heartrate=10)
             MockJobRunner(job=old_job)
@@ -147,7 +147,7 @@ class TestJob:
 
             session.rollback()
 
-    def test_most_recent_job_running_precedence(self):
+    def test_most_recent_job_running_precedence(self) -> None:
         with create_session() as session:
             old_running_state_job = Job(heartrate=10)
             MockJobRunner(job=old_running_state_job)
@@ -172,7 +172,7 @@ class TestJob:
 
             session.rollback()
 
-    def test_is_alive(self):
+    def test_is_alive(self) -> None:
         job = Job(heartrate=10, state=State.RUNNING)
         assert job.is_alive() is True
 
@@ -192,7 +192,7 @@ class TestJob:
         assert job.is_alive() is False, "Completed jobs even with recent heartbeat should not be alive"
 
     @pytest.mark.parametrize("job_type", ["SchedulerJob", "TriggererJob", "DagProcessorJob"])
-    def test_is_alive_scheduler(self, job_type):
+    def test_is_alive_scheduler(self, job_type) -> None:
         job = Job(heartrate=10, state=State.RUNNING, job_type=job_type)
         assert job.is_alive() is True
 
@@ -215,7 +215,7 @@ class TestJob:
         job.latest_heartbeat = timezone.utcnow() - datetime.timedelta(seconds=10)
         assert job.is_alive() is False, "Completed jobs even with recent heartbeat should not be alive"
 
-    def test_is_alive_clause_matches_is_alive(self, session):
+    def test_is_alive_clause_matches_is_alive(self, session) -> None:
         clear_db_jobs()
         core_types = ("SchedulerJob", "TriggererJob", "DagProcessorJob")
         now = timezone.utcnow()
@@ -244,7 +244,7 @@ class TestJob:
         clear_db_jobs()
 
     @patch("airflow.jobs.job.create_session")
-    def test_heartbeat_failed(self, mock_create_session, caplog):
+    def test_heartbeat_failed(self, mock_create_session, caplog) -> None:
         when = timezone.utcnow() - datetime.timedelta(seconds=60)
         with create_session() as session:
             mock_session = Mock(spec_set=session, name="MockSession")
@@ -265,7 +265,7 @@ class TestJob:
     )
     @patch("airflow.jobs.job.get_hostname")
     @patch("airflow.jobs.job.getuser")
-    def test_essential_attr(self, mock_getuser, mock_hostname):
+    def test_essential_attr(self, mock_getuser, mock_hostname) -> None:
         mock_hostname.return_value = "test_hostname"
         mock_getuser.return_value = "testuser"
 
@@ -278,7 +278,7 @@ class TestJob:
         assert test_job.unixname == "testuser"
         assert test_job.state == "running"
 
-    def test_heartbeat(self, frozen_sleep, monkeypatch):
+    def test_heartbeat(self, frozen_sleep, monkeypatch) -> None:
         monkeypatch.setattr("airflow.jobs.job.sleep", frozen_sleep)
         with create_session() as session:
             job = Job(heartrate=10)
@@ -303,11 +303,11 @@ class TestJob:
             ("TriggererJob", "triggerer", "triggerer_health_check_threshold", 90),
         ],
     )
-    def test_health_check_threshold(self, job_type, config_section, config_key, threshold_value):
+    def test_health_check_threshold(self, job_type, config_section, config_key, threshold_value) -> None:
         with conf_vars({(config_section, config_key): str(threshold_value)}):
             assert health_check_threshold(job_type, 30) == threshold_value
 
-    def test_health_check_threshold_unknown_job_uses_heartrate_fallback(self):
+    def test_health_check_threshold_unknown_job_uses_heartrate_fallback(self) -> None:
         assert health_check_threshold("UnknownJob", 30) == 30 * 2.1
 
 
@@ -322,14 +322,14 @@ class TestJobTeams:
         session.execute(delete(Team).where(Team.name.in_(names)))
         session.commit()
 
-    def test_no_teams_by_default(self, session):
+    def test_no_teams_by_default(self, session) -> None:
         job = Job()
         session.add(job)
         session.commit()
 
         assert job.team_names == []
 
-    def test_multiple_teams_round_trip_sorted(self, session, teams):
+    def test_multiple_teams_round_trip_sorted(self, session, teams) -> None:
         job = Job(team_names=teams)
         session.add(job)
         session.commit()
@@ -337,7 +337,7 @@ class TestJobTeams:
 
         assert session.get(Job, job.id).team_names == ["team-a", "team-b"]
 
-    def test_repeated_team_name_is_stored_once(self, session, teams):
+    def test_repeated_team_name_is_stored_once(self, session, teams) -> None:
         job = Job(team_names=["team-a", "team-a"])
         session.add(job)
         session.commit()
@@ -345,7 +345,7 @@ class TestJobTeams:
         assert job.team_names == ["team-a"]
         assert session.scalar(select(func.count()).select_from(JobTeam)) == 1
 
-    def test_reassigning_teams_replaces_the_previous_ones(self, session, teams):
+    def test_reassigning_teams_replaces_the_previous_ones(self, session, teams) -> None:
         job = Job(team_names=["team-a"])
         session.add(job)
         session.commit()
@@ -356,7 +356,7 @@ class TestJobTeams:
         assert job.team_names == ["team-b"]
         assert session.scalars(select(JobTeam.team_name)).all() == ["team-b"]
 
-    def test_teams_survive_the_heartbeat_merge(self, session, teams):
+    def test_teams_survive_the_heartbeat_merge(self, session, teams) -> None:
         """``prepare_for_execution`` detaches the Job, so the heartbeat merge must not duplicate links."""
         job = Job(team_names=teams)
         job.prepare_for_execution()
@@ -365,7 +365,7 @@ class TestJobTeams:
         assert session.scalar(select(func.count()).select_from(JobTeam)) == 2
         assert session.get(Job, job.id).team_names == ["team-a", "team-b"]
 
-    def test_deleting_a_job_removes_its_team_links(self, session, teams):
+    def test_deleting_a_job_removes_its_team_links(self, session, teams) -> None:
         job = Job(team_names=teams)
         session.add(job)
         session.commit()

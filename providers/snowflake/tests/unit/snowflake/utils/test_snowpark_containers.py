@@ -23,6 +23,6 @@ from airflow.providers.snowflake.utils.snowpark_containers import (
 )
 
 
-def test_each_status_is_terminal_or_non_terminal():
+def test_each_status_is_terminal_or_non_terminal() -> None:
     assert TERMINAL_STATUSES.isdisjoint(NON_TERMINAL_STATUSES)
     assert set(SnowparkContainerJobStatus) == TERMINAL_STATUSES | NON_TERMINAL_STATUSES

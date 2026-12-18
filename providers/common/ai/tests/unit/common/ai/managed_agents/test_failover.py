@@ -66,21 +66,21 @@ REQUEST = ManagedAgentRequest(prompt="q")
 
 class TestConstruction:
     @pytest.mark.parametrize("count", [0, 1], ids=["none", "one"])
-    def test_needs_at_least_two_members(self, count):
+    def test_needs_at_least_two_members(self, count) -> None:
         with pytest.raises(ValueError, match="at least two members"):
             FailoverManagedAgentClient([FakeClient("a")] * count)
 
-    def test_members_are_copied_so_the_caller_cannot_empty_the_group(self):
+    def test_members_are_copied_so_the_caller_cannot_empty_the_group(self) -> None:
         members = [FakeClient("a"), FakeClient("b")]
         group = FailoverManagedAgentClient(members)
         members.clear()
         assert len(group.members) == 2
 
-    def test_session_capable_members_are_accepted_but_the_group_never_offers_sessions(self):
+    def test_session_capable_members_are_accepted_but_the_group_never_offers_sessions(self) -> None:
         group = FailoverManagedAgentClient([FakeClient("a", sessions=True), FakeClient("b", sessions=True)])
         assert group.capabilities.sessions is False
 
-    def test_is_itself_a_client_so_groups_nest(self):
+    def test_is_itself_a_client_so_groups_nest(self) -> None:
         inner = FailoverManagedAgentClient([FakeClient("a"), FakeClient("b")])
         outer = FailoverManagedAgentClient([inner, FakeClient("c")])
         assert isinstance(inner, ManagedAgentClient)
@@ -88,23 +88,23 @@ class TestConstruction:
 
 
 class TestIdentityAndCapabilities:
-    def test_ref_names_every_member_in_order(self):
+    def test_ref_names_every_member_in_order(self) -> None:
         group = FailoverManagedAgentClient([FakeClient("a"), FakeClient("b", platform="other.cloud")])
         assert group.ref == ManagedAgentRef(platform="failover", name="a on fake.cloud -> b on other.cloud")
 
-    def test_ref_survives_a_member_whose_identity_cannot_be_resolved(self):
+    def test_ref_survives_a_member_whose_identity_cannot_be_resolved(self) -> None:
         group = FailoverManagedAgentClient(
             [FakeClient("a"), FakeClient("b", ref_raises=RuntimeError("Connection 'b' not found"))]
         )
         assert group.ref.name == "a on fake.cloud -> <unresolved: Connection 'b' not found>"
 
-    def test_capabilities_are_the_intersection(self):
+    def test_capabilities_are_the_intersection(self) -> None:
         group = FailoverManagedAgentClient(
             [FakeClient("a", usage=True, trace=True), FakeClient("b", usage=True)],
         )
         assert group.capabilities == ManagedAgentCapabilities(usage=True)
 
-    def test_a_session_bound_request_is_refused_before_any_member_is_tried(self):
+    def test_a_session_bound_request_is_refused_before_any_member_is_tried(self) -> None:
         primary, standby = FakeClient("a", sessions=True), FakeClient("b", sessions=True)
         with pytest.raises(ValueError, match="cannot continue a conversation"):
             FailoverManagedAgentClient([primary, standby]).invoke(
@@ -114,7 +114,7 @@ class TestIdentityAndCapabilities:
 
 
 class TestInvoke:
-    def test_primary_answer_wins_and_standby_is_untouched(self):
+    def test_primary_answer_wins_and_standby_is_untouched(self) -> None:
         primary, standby = FakeClient("a"), FakeClient("b")
         assert FailoverManagedAgentClient([primary, standby]).invoke(REQUEST).text == "a answered"
         assert (primary.calls, standby.calls) == (1, 0)
@@ -124,34 +124,34 @@ class TestInvoke:
         [ManagedAgentInvocationError("down"), RuntimeError("503"), TimeoutError("read timed out")],
         ids=["terminal", "transient", "timeout"],
     )
-    def test_fails_over_when_primary_fails(self, error):
+    def test_fails_over_when_primary_fails(self, error) -> None:
         standby = FakeClient("b")
         group = FailoverManagedAgentClient([FakeClient("a", raises=error), standby])
         assert group.invoke(REQUEST).text == "b answered"
         assert standby.calls == 1
 
-    def test_a_broken_primary_identity_does_not_prevent_failover(self):
+    def test_a_broken_primary_identity_does_not_prevent_failover(self) -> None:
         # Identity is resolved after the call, so a member whose connection is misconfigured
         # cannot fail a tool call another member can serve.
         primary = FakeClient("a", raises=RuntimeError("503"), ref_raises=RuntimeError("no connection"))
         standby = FakeClient("b", ref_raises=RuntimeError("no connection either"))
         assert FailoverManagedAgentClient([primary, standby]).invoke(REQUEST).text == "b answered"
 
-    def test_rejection_does_not_burn_the_standby(self):
+    def test_rejection_does_not_burn_the_standby(self) -> None:
         standby = FakeClient("b")
         group = FailoverManagedAgentClient([FakeClient("a", raises=ManagedAgentRejected("vague")), standby])
         with pytest.raises(ManagedAgentRejected, match="vague"):
             group.invoke(REQUEST)
         assert standby.calls == 0
 
-    def test_last_members_error_propagates_when_all_fail(self):
+    def test_last_members_error_propagates_when_all_fail(self) -> None:
         group = FailoverManagedAgentClient(
             [FakeClient("a", raises=RuntimeError("a down")), FakeClient("b", raises=RuntimeError("b down"))]
         )
         with pytest.raises(RuntimeError, match="b down"):
             group.invoke(REQUEST)
 
-    def test_narrowed_failover_on_lets_other_errors_through(self):
+    def test_narrowed_failover_on_lets_other_errors_through(self) -> None:
         standby = FakeClient("b")
         group = FailoverManagedAgentClient(
             [FakeClient("a", raises=RuntimeError("not covered")), standby], failover_on=(TimeoutError,)
@@ -160,7 +160,7 @@ class TestInvoke:
             group.invoke(REQUEST)
         assert standby.calls == 0
 
-    def test_warns_on_failover_and_names_both_members(self, caplog):
+    def test_warns_on_failover_and_names_both_members(self, caplog) -> None:
         group = FailoverManagedAgentClient([FakeClient("a", raises=RuntimeError("503")), FakeClient("b")])
         with caplog.at_level("INFO"):
             group.invoke(REQUEST)
@@ -175,13 +175,13 @@ class TestMetrics:
     """A failover is a success-shaped event, so the counter is the only signal that a primary is down."""
 
     @mock.patch("airflow.providers.common.ai.managed_agents.failover.Stats.incr", autospec=True)
-    def test_primary_success_emits_nothing_here(self, mock_incr):
+    def test_primary_success_emits_nothing_here(self, mock_incr) -> None:
         # The toolset counts answers; the group counts only transitions.
         FailoverManagedAgentClient([FakeClient("a"), FakeClient("b")]).invoke(REQUEST)
         mock_incr.assert_not_called()
 
     @mock.patch("airflow.providers.common.ai.managed_agents.failover.Stats.incr", autospec=True)
-    def test_failover_is_counted_by_platform_pair(self, mock_incr):
+    def test_failover_is_counted_by_platform_pair(self, mock_incr) -> None:
         group = FailoverManagedAgentClient(
             [FakeClient("a", raises=RuntimeError("503")), FakeClient("b", platform="other.cloud")]
         )
@@ -191,7 +191,7 @@ class TestMetrics:
         )
 
     @mock.patch("airflow.providers.common.ai.managed_agents.failover.Stats.incr", autospec=True)
-    def test_unresolvable_identity_tags_as_unknown(self, mock_incr):
+    def test_unresolvable_identity_tags_as_unknown(self, mock_incr) -> None:
         group = FailoverManagedAgentClient(
             [FakeClient("a", raises=RuntimeError("503"), ref_raises=RuntimeError("x")), FakeClient("b")]
         )
@@ -199,7 +199,7 @@ class TestMetrics:
         assert mock_incr.call_args.kwargs["tags"]["from_platform"] == "unknown"
 
     @mock.patch("airflow.providers.common.ai.managed_agents.failover.Stats.incr", autospec=True)
-    def test_rejection_is_not_a_failover(self, mock_incr):
+    def test_rejection_is_not_a_failover(self, mock_incr) -> None:
         group = FailoverManagedAgentClient(
             [FakeClient("a", raises=ManagedAgentRejected("x")), FakeClient("b")]
         )

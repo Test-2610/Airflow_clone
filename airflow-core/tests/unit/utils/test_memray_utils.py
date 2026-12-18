@@ -49,7 +49,7 @@ class TestEnableMemrayTrackDecorator:
         self.memray_patcher.stop()
 
     @conf_vars({("profiling", "memray_trace_components"): "api,dag_processor,triggerer"})
-    def test_memray_config(self):
+    def test_memray_config(self) -> None:
         _memray_trace_components = conf.getenumlist(
             "profiling", "memray_trace_components", MemrayTraceComponents
         )
@@ -114,7 +114,7 @@ class TestEnableMemrayTrackDecorator:
         assert result == "test_result"
 
     @conf_vars({("profiling", "memray_trace_components"): "scheduler,api,dag_processor"})
-    def test_memray_tracker_activated_when_enabled(self):
+    def test_memray_tracker_activated_when_enabled(self) -> None:
         """
         Verify that memray.Tracker is properly used when tracking is enabled.
         """
@@ -138,7 +138,7 @@ class TestEnableMemrayTrackDecorator:
             ("profiling", "memray_detailed_tracing"): "True",
         }
     )
-    def test_detailed_tracing_enables_native_and_python_allocators(self):
+    def test_detailed_tracing_enables_native_and_python_allocators(self) -> None:
         """
         Verify that memray_detailed_tracing=True turns on native_traces and
         trace_python_allocators on the Tracker.
@@ -159,7 +159,7 @@ class TestEnableMemrayTrackDecorator:
             ("profiling", "memray_detailed_tracing"): "False",
         }
     )
-    def test_detailed_tracing_disabled_keeps_tracker_options_off(self):
+    def test_detailed_tracing_disabled_keeps_tracker_options_off(self) -> None:
         """
         Verify that when memray_detailed_tracing=False both Tracker options stay off
         even though tracing for the component is enabled.
@@ -197,7 +197,7 @@ class TestEnableMemrayTrackErrorHandling:
         self.mock_function.__name__ = "mock_function"
 
     @conf_vars({("profiling", "memray_trace_components"): "scheduler,api,dag_processor,triggerer"})
-    def test_graceful_fallback_on_memray_import_error(self):
+    def test_graceful_fallback_on_memray_import_error(self) -> None:
         """
         Verify graceful degradation when memray module is unavailable.
         """

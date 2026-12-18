@@ -92,12 +92,12 @@ class TestTaskStateEndpoint:
 
 
 class TestListTaskState(TestTaskStateEndpoint):
-    def test_returns_empty_list_when_no_state(self, test_client):
+    def test_returns_empty_list_when_no_state(self, test_client) -> None:
         response = test_client.get(BASE_URL)
         assert response.status_code == 200
         assert response.json() == {"task_state_store": [], "total_entries": 0}
 
-    def test_returns_all_keys(self, test_client):
+    def test_returns_all_keys(self, test_client) -> None:
         _create_task_state_store_row(self._session, "job_id", "spark_001", self.dag_run)
         _create_task_state_store_row(self._session, "checkpoint", "step_3", self.dag_run)
         self._session.commit()
@@ -109,7 +109,7 @@ class TestListTaskState(TestTaskStateEndpoint):
         keys = {item["key"]: item["value"] for item in data["task_state_store"]}
         assert keys == {"job_id": "spark_001", "checkpoint": "step_3"}
 
-    def test_returns_state_metadata_fields(self, test_client):
+    def test_returns_state_metadata_fields(self, test_client) -> None:
         _create_task_state_store_row(self._session, "job_id", "spark_001", self.dag_run)
         self._session.commit()
 
@@ -118,7 +118,7 @@ class TestListTaskState(TestTaskStateEndpoint):
         assert "updated_at" in item
         assert "expires_at" in item
 
-    def test_map_index_isolation(self, test_client):
+    def test_map_index_isolation(self, test_client) -> None:
         """map_index=-1 (default) doesn't return rows for other map indices."""
         row = TaskStateStoreModel(
             dag_run_id=self.dag_run.id,
@@ -135,7 +135,7 @@ class TestListTaskState(TestTaskStateEndpoint):
         response = test_client.get(BASE_URL)
         assert response.json()["total_entries"] == 0
 
-    def test_pagination_limit(self, test_client):
+    def test_pagination_limit(self, test_client) -> None:
         for k in ("a", "b", "c"):
             _create_task_state_store_row(self._session, k, "v", self.dag_run)
         self._session.commit()
@@ -145,7 +145,7 @@ class TestListTaskState(TestTaskStateEndpoint):
         assert data["total_entries"] == 3
         assert len(data["task_state_store"]) == 2
 
-    def test_pagination_offset(self, test_client):
+    def test_pagination_offset(self, test_client) -> None:
         for k in ("a", "b", "c"):
             _create_task_state_store_row(self._session, k, "v", self.dag_run)
         self._session.commit()
@@ -162,7 +162,7 @@ class TestListTaskState(TestTaskStateEndpoint):
             pytest.param("&include_reserved=true", ["__airflow_durable__", "x", "y"], id="included"),
         ],
     )
-    def test_reserved_keys_filtered_before_pagination(self, test_client, query, expected_keys):
+    def test_reserved_keys_filtered_before_pagination(self, test_client, query, expected_keys) -> None:
         # Keys after "a" so the reserved key sorts first under both C and locale collations, which
         # ignore underscores on Postgres.
         for k in ("__airflow_durable__", "x", "y"):
@@ -174,12 +174,12 @@ class TestListTaskState(TestTaskStateEndpoint):
         assert data["total_entries"] == len(expected_keys)
         assert [item["key"] for item in data["task_state_store"]] == expected_keys[:2]
 
-    def test_unauthorized_returns_401(self, unauthenticated_test_client):
+    def test_unauthorized_returns_401(self, unauthenticated_test_client) -> None:
         assert unauthenticated_test_client.get(BASE_URL).status_code == 401
 
 
 class TestGetTaskState(TestTaskStateEndpoint):
-    def test_returns_value(self, test_client):
+    def test_returns_value(self, test_client) -> None:
         _create_task_state_store_row(self._session, "job_id", "spark_001", self.dag_run)
         self._session.commit()
 
@@ -189,15 +189,15 @@ class TestGetTaskState(TestTaskStateEndpoint):
         assert data["key"] == "job_id"
         assert data["value"] == "spark_001"
 
-    def test_missing_key_returns_404(self, test_client):
+    def test_missing_key_returns_404(self, test_client) -> None:
         response = test_client.get(f"{BASE_URL}/nonexistent")
         assert response.status_code == 404
 
-    def test_map_index_below_minus_one_returns_422(self, test_client):
+    def test_map_index_below_minus_one_returns_422(self, test_client) -> None:
         response = test_client.get(f"{BASE_URL}/job_id", params={"map_index": -5})
         assert response.status_code == 422
 
-    def test_key_with_slash_is_supported(self, test_client):
+    def test_key_with_slash_is_supported(self, test_client) -> None:
         """Keys containing slashes must work — route uses {key:path}."""
         _create_task_state_store_row(self._session, "workflow/step_1", "v", self.dag_run)
         self._session.commit()
@@ -206,46 +206,46 @@ class TestGetTaskState(TestTaskStateEndpoint):
         assert response.status_code == 200
         assert response.json()["key"] == "workflow/step_1"
 
-    def test_unauthorized_returns_401(self, unauthenticated_test_client):
+    def test_unauthorized_returns_401(self, unauthenticated_test_client) -> None:
         assert unauthenticated_test_client.get(f"{BASE_URL}/job_id").status_code == 401
 
 
 class TestSetTaskState(TestTaskStateEndpoint):
-    def test_creates_new_key(self, test_client):
+    def test_creates_new_key(self, test_client) -> None:
         response = test_client.put(f"{BASE_URL}/job_id", json={"value": "spark_001"})
         assert response.status_code == 204
 
         get_resp = test_client.get(f"{BASE_URL}/job_id")
         assert get_resp.json()["value"] == "spark_001"
 
-    def test_overwrites_existing_key(self, test_client):
+    def test_overwrites_existing_key(self, test_client) -> None:
         test_client.put(f"{BASE_URL}/job_id", json={"value": "v1"})
         test_client.put(f"{BASE_URL}/job_id", json={"value": "v2"})
 
         assert test_client.get(f"{BASE_URL}/job_id").json()["value"] == "v2"
 
-    def test_empty_body_returns_422(self, test_client):
+    def test_empty_body_returns_422(self, test_client) -> None:
         assert test_client.put(f"{BASE_URL}/job_id", json={}).status_code == 422
 
-    def test_null_value_returns_422(self, test_client):
+    def test_null_value_returns_422(self, test_client) -> None:
         assert test_client.put(f"{BASE_URL}/job_id", json={"value": None}).status_code == 422
 
-    def test_oversized_value_returns_422(self, test_client):
+    def test_oversized_value_returns_422(self, test_client) -> None:
         assert test_client.put(f"{BASE_URL}/job_id", json={"value": "x" * 65536}).status_code == 422
 
     @pytest.mark.parametrize("bad_value", [float("nan"), float("inf"), {"a": float("nan")}, [float("inf")]])
-    def test_non_finite_float_rejected_by_validator(self, bad_value):
+    def test_non_finite_float_rejected_by_validator(self, bad_value) -> None:
         with pytest.raises(ValidationError, match="non-finite"):
             TaskStateStoreBody(value=bad_value)
 
-    def test_set_nonexistent_dag_run_returns_404(self, test_client):
+    def test_set_nonexistent_dag_run_returns_404(self, test_client) -> None:
         """set() raises ValueError when DagRun doesn't exist — should surface as 404."""
         bad_url = f"/dags/{DAG_ID}/dagRuns/nonexistent_run/taskInstances/{TASK_ID}/state-store/job_id"
         response = test_client.put(bad_url, json={"value": "v"})
         assert response.status_code == 404
 
     @pytest.mark.parametrize("method", ["put", "patch"])
-    def test_write_dagrun_deleted_after_scope_lookup_returns_404(self, test_client, method):
+    def test_write_dagrun_deleted_after_scope_lookup_returns_404(self, test_client, method) -> None:
         if method == "patch":
             assert test_client.put(f"{BASE_URL}/job_id", json={"value": "old"}).status_code == 204
 
@@ -274,7 +274,7 @@ class TestSetTaskState(TestTaskStateEndpoint):
         assert response.status_code == 404
         assert response.json()["detail"] == f"No DagRun found for dag_id={DAG_ID!r} run_id={RUN_ID!r}"
 
-    def test_set_nonexistent_task_id_returns_404(self, test_client):
+    def test_set_nonexistent_task_id_returns_404(self, test_client) -> None:
         """set() returns 404 when task_id doesn not match any TaskInstance in the run."""
         bad_url = f"/dags/{DAG_ID}/dagRuns/{RUN_ID}/taskInstances/nonexistent_task/state-store/job_id"
         response = test_client.put(bad_url, json={"value": "v"})
@@ -289,7 +289,7 @@ class TestSetTaskState(TestTaskStateEndpoint):
             ([1, 2], "[1, 2]"),
         ],
     )
-    def test_put_stores_json_encoded_value(self, test_client, value, expected_db):
+    def test_put_stores_json_encoded_value(self, test_client, value, expected_db) -> None:
         test_client.put(f"{BASE_URL}/k", json={"value": value})
         row = self._session.scalar(
             select(TaskStateStoreModel).where(
@@ -303,24 +303,24 @@ class TestSetTaskState(TestTaskStateEndpoint):
         assert row.value == expected_db
 
     @pytest.mark.parametrize("value", [42, True, {"rows": 100}, [1, "two"], "hello"])
-    def test_core_api_write_read_roundtrip(self, test_client, value):
+    def test_core_api_write_read_roundtrip(self, test_client, value) -> None:
         """Core API write then Core API read returns the same native value."""
         test_client.put(f"{BASE_URL}/k", json={"value": value})
         assert test_client.get(f"{BASE_URL}/k").json()["value"] == value
 
     @pytest.mark.parametrize("value", [42, True, {"rows": 100}, [1, "two"], "hello"])
-    def test_worker_write_core_api_read_roundtrip(self, test_client, value):
+    def test_worker_write_core_api_read_roundtrip(self, test_client, value) -> None:
         """Worker write (json.dumps in DB) then Core API read returns native value."""
         _create_task_state_store_row(self._session, "k", value, self.dag_run)
         self._session.commit()
         assert test_client.get(f"{BASE_URL}/k").json()["value"] == value
 
-    def test_key_with_slash_is_supported(self, test_client):
+    def test_key_with_slash_is_supported(self, test_client) -> None:
         response = test_client.put(f"{BASE_URL}/workflow/step_1", json={"value": "v"})
         assert response.status_code == 204
         assert test_client.get(f"{BASE_URL}/workflow/step_1").json()["key"] == "workflow/step_1"
 
-    def test_new_key_default_retention_applies_config(self, test_client, time_machine):
+    def test_new_key_default_retention_applies_config(self, test_client, time_machine) -> None:
         time_machine.move_to("2026-01-01T00:00:00+00:00", tick=False)
         with conf_vars({("state_store", "default_retention_days"): "7"}):
             test_client.put(f"{BASE_URL}/job_id", json={"value": "v", "expires_at": "default"})
@@ -328,32 +328,32 @@ class TestSetTaskState(TestTaskStateEndpoint):
         resp = test_client.get(f"{BASE_URL}/job_id").json()
         assert resp["expires_at"] == "2026-01-08T00:00:00Z"
 
-    def test_new_key_default_retention_zero_never_expires(self, test_client):
+    def test_new_key_default_retention_zero_never_expires(self, test_client) -> None:
         """PUT with expires_at=default and default_retention_days=0 stores a key that never expires."""
         with conf_vars({("state_store", "default_retention_days"): "0"}):
             test_client.put(f"{BASE_URL}/job_id", json={"value": "v", "expires_at": "default"})
         assert test_client.get(f"{BASE_URL}/job_id").json()["expires_at"] is None
 
-    def test_new_key_negative_retention_days_returns_400(self, test_client):
+    def test_new_key_negative_retention_days_returns_400(self, test_client) -> None:
         """PUT with expires_at=default and default_retention_days<0 returns HTTP 400."""
         with conf_vars({("state_store", "default_retention_days"): "-1"}):
             resp = test_client.put(f"{BASE_URL}/job_id", json={"value": "v", "expires_at": "default"})
         assert resp.status_code == 400
         assert "default_retention_days" in resp.json()["detail"]
 
-    def test_new_key_never_expiry(self, test_client):
+    def test_new_key_never_expiry(self, test_client) -> None:
         """PUT with expires_at=null stores a key that never expires."""
         test_client.put(f"{BASE_URL}/job_id", json={"value": "v", "expires_at": None})
         assert test_client.get(f"{BASE_URL}/job_id").json()["expires_at"] is None
 
-    def test_new_key_explicit_expiry(self, test_client, time_machine):
+    def test_new_key_explicit_expiry(self, test_client, time_machine) -> None:
         """PUT with an explicit datetime uses that as expires_at."""
         time_machine.move_to("2026-01-01T00:00:00+00:00", tick=False)
         target = "2026-01-31T00:00:00Z"
         test_client.put(f"{BASE_URL}/job_id", json={"value": "v", "expires_at": target})
         assert test_client.get(f"{BASE_URL}/job_id").json()["expires_at"] == target
 
-    def test_put_overwrites_expiry_on_existing_key(self, test_client, time_machine):
+    def test_put_overwrites_expiry_on_existing_key(self, test_client, time_machine) -> None:
         """PUT on an existing key replaces expires_at with whatever the body specifies."""
         time_machine.move_to("2026-01-01T00:00:00+00:00", tick=False)
         test_client.put(f"{BASE_URL}/job_id", json={"value": "v1", "expires_at": "2026-01-31T00:00:00Z"})
@@ -365,24 +365,24 @@ class TestSetTaskState(TestTaskStateEndpoint):
         assert resp["value"] == "v2"
         assert resp["expires_at"] is None
 
-    def test_put_value_over_limit_returns_422(self, test_client):
+    def test_put_value_over_limit_returns_422(self, test_client) -> None:
         # default is 65535 bytes
         big = "x" * 70000
         resp = test_client.put(f"{BASE_URL}/job_id", json={"value": big})
         assert resp.status_code == 422
 
     @conf_vars({("state_store", "max_value_storage_bytes"): "0"})
-    def test_put_value_over_limit_accepted_when_limit_disabled(self, test_client):
+    def test_put_value_over_limit_accepted_when_limit_disabled(self, test_client) -> None:
         big = "x" * 70000
         resp = test_client.put(f"{BASE_URL}/job_id", json={"value": big})
         assert resp.status_code == 204
 
-    def test_unauthorized_returns_401(self, unauthenticated_test_client):
+    def test_unauthorized_returns_401(self, unauthenticated_test_client) -> None:
         assert unauthenticated_test_client.put(f"{BASE_URL}/job_id", json={"value": "v"}).status_code == 401
 
 
 class TestPatchTaskState(TestTaskStateEndpoint):
-    def test_patch_updates_value(self, test_client):
+    def test_patch_updates_value(self, test_client) -> None:
         _create_task_state_store_row(self._session, "job_id", "v1", self.dag_run)
         self._session.commit()
 
@@ -397,34 +397,34 @@ class TestPatchTaskState(TestTaskStateEndpoint):
         )
         assert row.value == '"v2"'
 
-    def test_patch_missing_key_returns_404(self, test_client):
+    def test_patch_missing_key_returns_404(self, test_client) -> None:
         assert test_client.patch(f"{BASE_URL}/nonexistent", json={"value": "v"}).status_code == 404
 
-    def test_patch_empty_body_returns_422(self, test_client):
+    def test_patch_empty_body_returns_422(self, test_client) -> None:
         _create_task_state_store_row(self._session, "job_id", "v", self.dag_run)
         self._session.commit()
         assert test_client.patch(f"{BASE_URL}/job_id", json={}).status_code == 422
 
-    def test_patch_null_value_returns_422(self, test_client):
+    def test_patch_null_value_returns_422(self, test_client) -> None:
         _create_task_state_store_row(self._session, "job_id", "v", self.dag_run)
         self._session.commit()
         assert test_client.patch(f"{BASE_URL}/job_id", json={"value": None}).status_code == 422
 
-    def test_patch_value_over_limit_returns_422(self, test_client):
+    def test_patch_value_over_limit_returns_422(self, test_client) -> None:
         _create_task_state_store_row(self._session, "job_id", "v", self.dag_run)
         self._session.commit()
         big = "x" * 70000
         assert test_client.patch(f"{BASE_URL}/job_id", json={"value": big}).status_code == 422
 
     @conf_vars({("state_store", "max_value_storage_bytes"): "0"})
-    def test_patch_value_over_limit_accepted_when_limit_disabled(self, test_client):
+    def test_patch_value_over_limit_accepted_when_limit_disabled(self, test_client) -> None:
         _create_task_state_store_row(self._session, "job_id", "v", self.dag_run)
         self._session.commit()
         big = "x" * 70000
         assert test_client.patch(f"{BASE_URL}/job_id", json={"value": big}).status_code == 200
 
     @pytest.mark.parametrize("bad_value", [float("nan"), float("inf"), {"a": float("nan")}, [float("inf")]])
-    def test_patch_non_finite_float_rejected_by_validator(self, bad_value):
+    def test_patch_non_finite_float_rejected_by_validator(self, bad_value) -> None:
         with pytest.raises(ValidationError, match="non-finite"):
             TaskStateStorePatchBody(value=bad_value)
 
@@ -437,7 +437,7 @@ class TestPatchTaskState(TestTaskStateEndpoint):
             ([1, 2], "[1, 2]"),
         ],
     )
-    def test_patch_stores_json_encoded_value(self, test_client, value, expected_db):
+    def test_patch_stores_json_encoded_value(self, test_client, value, expected_db) -> None:
         _create_task_state_store_row(self._session, "job_id", "initial", self.dag_run)
         self._session.commit()
         test_client.patch(f"{BASE_URL}/job_id", json={"value": value})
@@ -452,7 +452,7 @@ class TestPatchTaskState(TestTaskStateEndpoint):
         self._session.refresh(row)
         assert row.value == expected_db
 
-    def test_patch_task_state_store_domain_error_returns_404(self, test_client):
+    def test_patch_task_state_store_domain_error_returns_404(self, test_client) -> None:
         _create_task_state_store_row(self._session, "job_id", "initial", self.dag_run)
         self._session.commit()
 
@@ -466,7 +466,7 @@ class TestPatchTaskState(TestTaskStateEndpoint):
             assert response.json()["detail"] == f"No DagRun found for dag_id={DAG_ID!r} run_id={RUN_ID!r}"
 
     @pytest.mark.parametrize("method", ["put", "patch"])
-    def test_unrelated_backend_value_error_is_not_not_found(self, test_client, method):
+    def test_unrelated_backend_value_error_is_not_not_found(self, test_client, method) -> None:
         _create_task_state_store_row(self._session, "job_id", "initial", self.dag_run)
         self._session.commit()
 
@@ -478,22 +478,22 @@ class TestPatchTaskState(TestTaskStateEndpoint):
             with pytest.raises(ValueError, match="Invalid backend configuration"):
                 getattr(test_client, method)(f"{BASE_URL}/job_id", json={"value": "v2"})
 
-    def test_unauthorized_returns_401(self, unauthenticated_test_client):
+    def test_unauthorized_returns_401(self, unauthenticated_test_client) -> None:
         assert unauthenticated_test_client.patch(f"{BASE_URL}/job_id", json={"value": "v"}).status_code == 401
 
 
 class TestDeleteTaskState(TestTaskStateEndpoint):
-    def test_deletes_key(self, test_client):
+    def test_deletes_key(self, test_client) -> None:
         _create_task_state_store_row(self._session, "job_id", "spark_001", self.dag_run)
         self._session.commit()
 
         assert test_client.delete(f"{BASE_URL}/job_id").status_code == 204
         assert test_client.get(f"{BASE_URL}/job_id").status_code == 404
 
-    def test_delete_noop_for_missing_key(self, test_client):
+    def test_delete_noop_for_missing_key(self, test_client) -> None:
         assert test_client.delete(f"{BASE_URL}/nonexistent").status_code == 204
 
-    def test_only_deletes_target_key(self, test_client):
+    def test_only_deletes_target_key(self, test_client) -> None:
         _create_task_state_store_row(self._session, "job_id", "a", self.dag_run)
         _create_task_state_store_row(self._session, "checkpoint", "b", self.dag_run)
         self._session.commit()
@@ -503,19 +503,19 @@ class TestDeleteTaskState(TestTaskStateEndpoint):
         assert test_client.get(f"{BASE_URL}/job_id").status_code == 404
         assert test_client.get(f"{BASE_URL}/checkpoint").json()["value"] == "b"
 
-    def test_key_with_slash_is_supported(self, test_client):
+    def test_key_with_slash_is_supported(self, test_client) -> None:
         _create_task_state_store_row(self._session, "workflow/step_1", "v", self.dag_run)
         self._session.commit()
 
         assert test_client.delete(f"{BASE_URL}/workflow/step_1").status_code == 204
         assert test_client.get(f"{BASE_URL}/workflow/step_1").status_code == 404
 
-    def test_unauthorized_returns_401(self, unauthenticated_test_client):
+    def test_unauthorized_returns_401(self, unauthenticated_test_client) -> None:
         assert unauthenticated_test_client.delete(f"{BASE_URL}/job_id").status_code == 401
 
 
 class TestClearTaskState(TestTaskStateEndpoint):
-    def test_clears_all_keys(self, test_client):
+    def test_clears_all_keys(self, test_client) -> None:
         for k, v in [("job_id", "a"), ("checkpoint", "b"), ("retry_count", "c")]:
             _create_task_state_store_row(self._session, k, v, self.dag_run)
         self._session.commit()
@@ -523,7 +523,7 @@ class TestClearTaskState(TestTaskStateEndpoint):
         assert test_client.delete(BASE_URL).status_code == 204
         assert test_client.get(BASE_URL).json()["total_entries"] == 0
 
-    def test_all_map_indices_clears_across_mapped_instances(self, test_client):
+    def test_all_map_indices_clears_across_mapped_instances(self, test_client) -> None:
         """all_map_indices=true wipes state for every map index of the task."""
         for map_index in (-1, 0, 1):
             row = TaskStateStoreModel(
@@ -549,14 +549,14 @@ class TestClearTaskState(TestTaskStateEndpoint):
         assert test_client.get(f"{BASE_URL}?map_index=0").json()["total_entries"] == 0
         assert test_client.get(f"{BASE_URL}?map_index=1").json()["total_entries"] == 0
 
-    def test_key_with_slash_is_supported(self, test_client):
+    def test_key_with_slash_is_supported(self, test_client) -> None:
         _create_task_state_store_row(self._session, "workflow/step_1", "v", self.dag_run)
         self._session.commit()
 
         assert test_client.delete(BASE_URL).status_code == 204
         assert test_client.get(BASE_URL).json()["total_entries"] == 0
 
-    def test_unauthorized_returns_401(self, unauthenticated_test_client):
+    def test_unauthorized_returns_401(self, unauthenticated_test_client) -> None:
         assert unauthenticated_test_client.delete(BASE_URL).status_code == 401
 
 
@@ -574,7 +574,7 @@ class TestRoutesNeverCallCustomBackend(TestTaskStateEndpoint):
             ("delete", BASE_URL, {}),
         ],
     )
-    def test_route_never_calls_get_state_backend(self, test_client, method, path, kwargs):
+    def test_route_never_calls_get_state_backend(self, test_client, method, path, kwargs) -> None:
         _create_task_state_store_row(self._session, "job_id", "v1", self.dag_run)
         self._session.commit()
 
@@ -599,7 +599,7 @@ class TestUnknownTaskInstance(TestTaskStateEndpoint):
         ],
     )
     @pytest.mark.parametrize("base", [UNKNOWN_TASK_URL, UNKNOWN_RUN_URL], ids=["task_id", "run_id"])
-    def test_returns_404(self, test_client, base, method, suffix, kwargs):
+    def test_returns_404(self, test_client, base, method, suffix, kwargs) -> None:
         response = getattr(test_client, method)(f"{base}{suffix}", **kwargs)
         assert response.status_code == 404
         assert "Task instance not found" in response.json()["detail"]
@@ -613,36 +613,36 @@ class TestUnknownTaskInstance(TestTaskStateEndpoint):
             ("delete", "", {}),
         ],
     )
-    def test_unknown_map_index_returns_404(self, test_client, method, suffix, kwargs):
+    def test_unknown_map_index_returns_404(self, test_client, method, suffix, kwargs) -> None:
         response = getattr(test_client, method)(f"{BASE_URL}{suffix}?map_index=7", **kwargs)
         assert response.status_code == 404
         assert "map_index=7" in response.json()["detail"]
 
-    def test_clear_all_map_indices_reports_the_indices_it_looked_for(self, test_client):
+    def test_clear_all_map_indices_reports_the_indices_it_looked_for(self, test_client) -> None:
         response = test_client.delete(f"{self.UNKNOWN_TASK_URL}?all_map_indices=true")
         assert response.status_code == 404
         assert response.json()["detail"].endswith("task_id='no_such_task', all_map_indices=True")
 
     @pytest.mark.parametrize("base", [UNKNOWN_TASK_URL, UNKNOWN_RUN_URL], ids=["task_id", "run_id"])
-    def test_list_returns_an_empty_collection(self, test_client, base):
+    def test_list_returns_an_empty_collection(self, test_client, base) -> None:
         response = test_client.get(base)
         assert response.status_code == 200
         assert response.json() == {"task_state_store": [], "total_entries": 0}
 
     @pytest.mark.parametrize("base", [UNKNOWN_TASK_URL, UNKNOWN_RUN_URL], ids=["task_id", "run_id"])
-    def test_get_reports_the_missing_key(self, test_client, base):
+    def test_get_reports_the_missing_key(self, test_client, base) -> None:
         response = test_client.get(f"{base}/job_id")
         assert response.status_code == 404
         assert response.json()["detail"] == "Task state store key 'job_id' not found"
 
-    def test_missing_key_still_reports_the_key_not_the_task_instance(self, test_client):
+    def test_missing_key_still_reports_the_key_not_the_task_instance(self, test_client) -> None:
         response = test_client.get(f"{BASE_URL}/no_such_key")
         assert response.status_code == 404
         assert response.json()["detail"] == "Task state store key 'no_such_key' not found"
 
 
 class TestRegionalTaskState(TestTaskStateEndpoint):
-    def test_writes_and_clears_address_the_region_of_the_instance(self, test_client):
+    def test_writes_and_clears_address_the_region_of_the_instance(self, test_client) -> None:
         ti = self._session.scalar(select(TaskInstance).where(TaskInstance.dag_id == DAG_ID))
         region = DynamicRegion(dag_id=DAG_ID, run_id=RUN_ID, node_id=TASK_ID)
         self._session.add(region)
@@ -705,7 +705,7 @@ class TestRegionalTaskState(TestTaskStateEndpoint):
         self._session.commit()
         return regions
 
-    def test_read_and_update_use_complete_coordinates(self, test_client, regional_scopes):
+    def test_read_and_update_use_complete_coordinates(self, test_client, regional_scopes) -> None:
         selected, sibling = regional_scopes
         params = {"region_id": str(selected), "region_index": 2}
         response = test_client.get(BASE_URL, params=params)
@@ -748,7 +748,7 @@ class TestRegionalTaskState(TestTaskStateEndpoint):
         named = {"selected": selected, "sibling": sibling}
         assert remaining == {(named[name], index) for name, index in survivors}
 
-    def test_index_requires_region(self, test_client):
+    def test_index_requires_region(self, test_client) -> None:
         response = test_client.get(BASE_URL, params={"region_index": 2})
         assert response.status_code == 400
 

@@ -31,13 +31,13 @@ from airflow.providers.standard.exceptions import (
 )
 
 
-def test_external_task_sensor_exception():
+def test_external_task_sensor_exception() -> None:
     """Test if AirflowExternalTaskSensorException can be raised correctly."""
     with pytest.raises(AirflowExternalTaskSensorException, match="Task execution failed"):
         raise AirflowExternalTaskSensorException("Task execution failed")
 
 
-def test_external_dag_not_found_error():
+def test_external_dag_not_found_error() -> None:
     """Test if ExternalDagNotFoundError can be raised correctly."""
     with pytest.raises(ExternalDagNotFoundError, match="External DAG not found"):
         raise ExternalDagNotFoundError("External DAG not found")
@@ -47,7 +47,7 @@ def test_external_dag_not_found_error():
         raise ExternalDagNotFoundError("External DAG not found")
 
 
-def test_external_dag_deleted_error():
+def test_external_dag_deleted_error() -> None:
     """Test if ExternalDagDeletedError can be raised correctly."""
     with pytest.raises(ExternalDagDeletedError, match="External DAG was deleted"):
         raise ExternalDagDeletedError("External DAG was deleted")
@@ -56,7 +56,7 @@ def test_external_dag_deleted_error():
         raise ExternalDagDeletedError("External DAG was deleted")
 
 
-def test_external_task_not_found_error():
+def test_external_task_not_found_error() -> None:
     """Test if ExternalTaskNotFoundError can be raised correctly."""
     with pytest.raises(ExternalTaskNotFoundError, match="External task not found"):
         raise ExternalTaskNotFoundError("External task not found")
@@ -65,7 +65,7 @@ def test_external_task_not_found_error():
         raise ExternalTaskNotFoundError("External task not found")
 
 
-def test_external_task_group_not_found_error():
+def test_external_task_group_not_found_error() -> None:
     """Test if ExternalTaskGroupNotFoundError can be raised correctly."""
     with pytest.raises(ExternalTaskGroupNotFoundError, match="External task group not found"):
         raise ExternalTaskGroupNotFoundError("External task group not found")
@@ -74,7 +74,7 @@ def test_external_task_group_not_found_error():
         raise ExternalTaskGroupNotFoundError("External task group not found")
 
 
-def test_external_task_failed_error():
+def test_external_task_failed_error() -> None:
     """Test if ExternalTaskFailedError can be raised correctly."""
     with pytest.raises(ExternalTaskFailedError, match="External task failed"):
         raise ExternalTaskFailedError("External task failed")
@@ -83,7 +83,7 @@ def test_external_task_failed_error():
         raise ExternalTaskFailedError("External task failed")
 
 
-def test_external_task_group_failed_error():
+def test_external_task_group_failed_error() -> None:
     """Test if ExternalTaskGroupFailedError can be raised correctly."""
     with pytest.raises(ExternalTaskGroupFailedError, match="External task group failed"):
         raise ExternalTaskGroupFailedError("External task group failed")
@@ -92,7 +92,7 @@ def test_external_task_group_failed_error():
         raise ExternalTaskGroupFailedError("External task group failed")
 
 
-def test_external_dag_failed_error():
+def test_external_dag_failed_error() -> None:
     """Test if ExternalDagFailedError can be raised correctly."""
     with pytest.raises(ExternalDagFailedError, match="External DAG failed"):
         raise ExternalDagFailedError("External DAG failed")
@@ -101,7 +101,7 @@ def test_external_dag_failed_error():
         raise ExternalDagFailedError("External DAG failed")
 
 
-def test_duplicate_state_error():
+def test_duplicate_state_error() -> None:
     """Test if DuplicateStateError can be raised correctly."""
     with pytest.raises(DuplicateStateError, match="Duplicate state provided"):
         raise DuplicateStateError("Duplicate state provided")

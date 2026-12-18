@@ -30,7 +30,7 @@ MINIMAL_PARENT_REFS = [{"name": "main-gateway"}]
 class TestHTTPRouteFlower:
     """Tests HTTPRoute Flower (Kubernetes Gateway API)."""
 
-    def test_should_pass_validation_with_minimal_config(self):
+    def test_should_pass_validation_with_minimal_config(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -46,7 +46,7 @@ class TestHTTPRouteFlower:
         assert jmespath.search("kind", docs[0]) == "HTTPRoute"
         assert jmespath.search("metadata.name", docs[0]) == "release-name-flower-httproute"
 
-    def test_should_set_api_version_and_kind(self):
+    def test_should_set_api_version_and_kind(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -61,7 +61,7 @@ class TestHTTPRouteFlower:
         assert jmespath.search("apiVersion", docs[0]) == "gateway.networking.k8s.io/v1"
         assert jmespath.search("kind", docs[0]) == "HTTPRoute"
 
-    def test_should_allow_more_than_one_annotation(self):
+    def test_should_allow_more_than_one_annotation(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -79,7 +79,7 @@ class TestHTTPRouteFlower:
         )
         assert jmespath.search("metadata.annotations", docs[0]) == {"aa": "bb", "cc": "dd"}
 
-    def test_should_add_extra_labels(self):
+    def test_should_add_extra_labels(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -97,7 +97,7 @@ class TestHTTPRouteFlower:
         )
         assert jmespath.search('metadata.labels."custom"', docs[0]) == "value"
 
-    def test_should_pass_parent_refs_through(self):
+    def test_should_pass_parent_refs_through(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -120,7 +120,7 @@ class TestHTTPRouteFlower:
             {"name": "main-gateway", "namespace": "gateway-system", "sectionName": "https"},
         ]
 
-    def test_should_set_hostnames(self):
+    def test_should_set_hostnames(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -141,7 +141,7 @@ class TestHTTPRouteFlower:
             "flower2.example.com",
         ]
 
-    def test_hostnames_should_be_templated(self):
+    def test_hostnames_should_be_templated(self) -> None:
         docs = render_chart(
             name="airflow",
             values={
@@ -160,7 +160,7 @@ class TestHTTPRouteFlower:
         )
         assert jmespath.search("spec.hostnames", docs[0]) == ["airflow.example.com"]
 
-    def test_should_default_to_path_prefix_and_flower_backend(self):
+    def test_should_default_to_path_prefix_and_flower_backend(self) -> None:
         docs = render_chart(
             name="my-release",
             values={
@@ -180,7 +180,7 @@ class TestHTTPRouteFlower:
             },
         ]
 
-    def test_custom_path_and_path_type_should_apply(self):
+    def test_custom_path_and_path_type_should_apply(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -200,7 +200,7 @@ class TestHTTPRouteFlower:
         assert jmespath.search("spec.rules[0].matches[0].path.type", docs[0]) == "Exact"
         assert jmespath.search("spec.rules[0].matches[0].path.value", docs[0]) == "/flower"
 
-    def test_custom_rules_override_default_rule(self):
+    def test_custom_rules_override_default_rule(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -228,7 +228,7 @@ class TestHTTPRouteFlower:
             },
         ]
 
-    def test_should_use_flower_ui_port_for_default_backend(self):
+    def test_should_use_flower_ui_port_for_default_backend(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -243,7 +243,7 @@ class TestHTTPRouteFlower:
         )
         assert jmespath.search("spec.rules[0].backendRefs[0].port", docs[0]) == 9000
 
-    def test_httproute_not_created_when_unset(self):
+    def test_httproute_not_created_when_unset(self) -> None:
         docs = render_chart(
             values={"executor": "CeleryExecutor", "flower": {"enabled": True, "httpRoute": {}}},
             show_only=SHOW_ONLY,
@@ -251,7 +251,7 @@ class TestHTTPRouteFlower:
         )
         assert docs == []
 
-    def test_httproute_not_created_when_disabled(self):
+    def test_httproute_not_created_when_disabled(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -262,7 +262,7 @@ class TestHTTPRouteFlower:
         )
         assert docs == []
 
-    def test_httproute_created_when_enabled(self):
+    def test_httproute_created_when_enabled(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -276,7 +276,7 @@ class TestHTTPRouteFlower:
         )
         assert len(docs) == 1
 
-    def test_should_not_render_when_flower_disabled(self):
+    def test_should_not_render_when_flower_disabled(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -293,7 +293,7 @@ class TestHTTPRouteFlower:
     @pytest.mark.parametrize(
         "executor", ["LocalExecutor", "KubernetesExecutor", "LocalExecutor,KubernetesExecutor"]
     )
-    def test_should_not_render_without_celery_executor(self, executor):
+    def test_should_not_render_without_celery_executor(self, executor) -> None:
         docs = render_chart(
             values={
                 "executor": executor,
@@ -307,7 +307,7 @@ class TestHTTPRouteFlower:
         )
         assert docs == []
 
-    def test_should_fail_when_gateway_api_crd_missing(self):
+    def test_should_fail_when_gateway_api_crd_missing(self) -> None:
         with pytest.raises(HelmFailedError) as exc_info:
             render_chart(
                 values={
@@ -321,7 +321,7 @@ class TestHTTPRouteFlower:
             )
         assert "Gateway API HTTPRoute CRD" in exc_info.value.stderr.decode()
 
-    def test_should_fail_when_parent_refs_empty(self):
+    def test_should_fail_when_parent_refs_empty(self) -> None:
         with pytest.raises(HelmFailedError) as exc_info:
             render_chart(
                 values={
@@ -333,7 +333,7 @@ class TestHTTPRouteFlower:
             )
         assert "parentRefs" in exc_info.value.stderr.decode()
 
-    def test_should_fail_schema_when_parent_refs_explicitly_empty(self):
+    def test_should_fail_schema_when_parent_refs_explicitly_empty(self) -> None:
         with pytest.raises(HelmFailedError) as exc_info:
             render_chart(
                 values={
@@ -345,7 +345,7 @@ class TestHTTPRouteFlower:
             )
         assert "parentRefs" in exc_info.value.stderr.decode()
 
-    def test_should_fail_when_ingress_and_httproute_both_enabled(self):
+    def test_should_fail_when_ingress_and_httproute_both_enabled(self) -> None:
         with pytest.raises(HelmFailedError) as exc_info:
             render_chart(
                 values={
@@ -358,7 +358,7 @@ class TestHTTPRouteFlower:
             )
         assert "enable only one of them" in exc_info.value.stderr.decode()
 
-    def test_should_fail_when_ingress_template_sees_ingress_and_httproute_both_enabled(self):
+    def test_should_fail_when_ingress_template_sees_ingress_and_httproute_both_enabled(self) -> None:
         with pytest.raises(HelmFailedError) as exc_info:
             render_chart(
                 values={
@@ -371,7 +371,7 @@ class TestHTTPRouteFlower:
             )
         assert "enable only one of them" in exc_info.value.stderr.decode()
 
-    def test_backend_service_name_with_fullname_override(self):
+    def test_backend_service_name_with_fullname_override(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -390,7 +390,7 @@ class TestHTTPRouteFlower:
             == "airflow-fullname-override-flower"
         )
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",

@@ -26,6 +26,6 @@ class TestKinesisAnalyticsV2Hook:
         ("test_hook", "service_name"),
         [pytest.param(KinesisAnalyticsV2Hook(), "kinesisanalyticsv2", id="kinesisanalyticsv2")],
     )
-    def test_kinesis_analytics_v2_hook(self, test_hook, service_name):
+    def test_kinesis_analytics_v2_hook(self, test_hook, service_name) -> None:
         kinesis_analytics_hook = KinesisAnalyticsV2Hook()
         assert kinesis_analytics_hook.conn is not None

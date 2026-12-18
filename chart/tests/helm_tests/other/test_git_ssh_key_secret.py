@@ -23,7 +23,7 @@ from chart_utils.helm_template_generator import render_chart
 class TestGitSSHKeySecret:
     """Tests git-ssh secret."""
 
-    def test_create_git_ssh_key_secret(self):
+    def test_create_git_ssh_key_secret(self) -> None:
         docs = render_chart(
             values={
                 "dags": {

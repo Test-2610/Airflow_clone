@@ -43,7 +43,7 @@ class TestFeatureViewSyncSensor:
         return response
 
     @mock.patch("airflow.providers.google.cloud.sensors.vertex_ai.feature_store.FeatureStoreHook")
-    def test_sync_completed(self, mock_hook):
+    def test_sync_completed(self, mock_hook) -> None:
         mock_hook.return_value.get_feature_view_sync.return_value = self.create_sync_response(
             end_time=1234567890, row_synced=1000, total_slot=5
         )
@@ -64,7 +64,7 @@ class TestFeatureViewSyncSensor:
         assert ret
 
     @mock.patch("airflow.providers.google.cloud.sensors.vertex_ai.feature_store.FeatureStoreHook")
-    def test_sync_running(self, mock_hook):
+    def test_sync_running(self, mock_hook) -> None:
         mock_hook.return_value.get_feature_view_sync.return_value = self.create_sync_response(
             end_time=0, row_synced=0, total_slot=5
         )
@@ -85,7 +85,7 @@ class TestFeatureViewSyncSensor:
         assert not ret
 
     @mock.patch("airflow.providers.google.cloud.sensors.vertex_ai.feature_store.FeatureStoreHook")
-    def test_sync_error_with_retry(self, mock_hook):
+    def test_sync_error_with_retry(self, mock_hook) -> None:
         mock_hook.return_value.get_feature_view_sync.side_effect = Exception("API Error")
 
         sensor = FeatureViewSyncSensor(
@@ -104,7 +104,7 @@ class TestFeatureViewSyncSensor:
         assert not ret
 
     @mock.patch("airflow.providers.google.cloud.sensors.vertex_ai.feature_store.FeatureStoreHook")
-    def test_timeout_during_running(self, mock_hook):
+    def test_timeout_during_running(self, mock_hook) -> None:
         mock_hook.return_value.get_feature_view_sync.return_value = self.create_sync_response(
             end_time=0, row_synced=0, total_slot=5
         )
@@ -128,7 +128,7 @@ class TestFeatureViewSyncSensor:
             sensor.poke(context={})
 
     @mock.patch("airflow.providers.google.cloud.sensors.vertex_ai.feature_store.FeatureStoreHook")
-    def test_timeout_during_error(self, mock_hook):
+    def test_timeout_during_error(self, mock_hook) -> None:
         mock_hook.return_value.get_feature_view_sync.side_effect = Exception("API Error")
 
         sensor = FeatureViewSyncSensor(

@@ -27,7 +27,7 @@ class TestSalesforceApexRestOperator:
     """
 
     @patch("airflow.providers.salesforce.operators.salesforce_apex_rest.SalesforceHook.get_conn")
-    def test_execute_salesforce_apex_rest(self, mock_get_conn):
+    def test_execute_salesforce_apex_rest(self, mock_get_conn) -> None:
         """
         Test execute apex rest
         """

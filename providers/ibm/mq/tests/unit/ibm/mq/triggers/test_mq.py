@@ -26,7 +26,7 @@ from airflow.triggers.base import TriggerEvent
 
 class TestMQTrigger:
     @pytest.mark.asyncio
-    async def test_trigger_serialization(self):
+    async def test_trigger_serialization(self) -> None:
         trigger = AwaitMessageTrigger(
             mq_conn_id="mq_default",
             queue_name="QUEUE1",
@@ -44,7 +44,7 @@ class TestMQTrigger:
         }
 
     @pytest.mark.asyncio
-    async def test_trigger_serialization_with_open_options(self):
+    async def test_trigger_serialization_with_open_options(self) -> None:
         trigger = AwaitMessageTrigger(
             mq_conn_id="mq_default",
             queue_name="QUEUE1",
@@ -57,7 +57,7 @@ class TestMQTrigger:
 
     @pytest.mark.asyncio
     @patch("airflow.providers.ibm.mq.triggers.mq.IBMMQHook")
-    async def test_trigger_run_yields_event(self, mock_hook_class):
+    async def test_trigger_run_yields_event(self, mock_hook_class) -> None:
         """run() delegates to consume() and yields the result as a TriggerEvent."""
         mock_hook = mock_hook_class.return_value
         mock_hook.aconsume = AsyncMock(return_value="test message")

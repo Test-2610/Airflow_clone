@@ -102,16 +102,16 @@ def logger(caplog):
 
 
 class TestSecretsMasker:
-    def test_message(self, logger, caplog):
+    def test_message(self, logger, caplog) -> None:
         logger.info("XpasswordY")
         assert caplog.text == "INFO X***Y\n"
 
-    def test_args(self, logger, caplog):
+    def test_args(self, logger, caplog) -> None:
         logger.info("Cannot connect to %s", "user:password")
 
         assert caplog.text == "INFO Cannot connect to user:***\n"
 
-    def test_extra(self, logger, caplog):
+    def test_extra(self, logger, caplog) -> None:
         with patch.object(
             logger.handlers[0], "formatter", ShortExcFormatter("%(levelname)s %(message)s %(conn)s")
         ):
@@ -119,7 +119,7 @@ class TestSecretsMasker:
 
             assert caplog.text == "INFO Cannot connect user:***\n"
 
-    def test_exception(self, logger, caplog):
+    def test_exception(self, logger, caplog) -> None:
         try:
             conn = "user:password"
             raise RuntimeError("Cannot connect to " + conn)
@@ -138,7 +138,7 @@ class TestSecretsMasker:
             """
         )
 
-    def test_exception_not_raised(self, logger, caplog):
+    def test_exception_not_raised(self, logger, caplog) -> None:
         """
         Test that when ``logger.exception`` is called when there is no current exception we still log.
 
@@ -154,7 +154,7 @@ class TestSecretsMasker:
         )
 
     @pytest.mark.xfail(reason="Cannot filter secrets in traceback source")
-    def test_exc_tb(self, logger, caplog):
+    def test_exc_tb(self, logger, caplog) -> None:
         """
         Show it is not possible to filter secrets in the source.
 
@@ -186,7 +186,7 @@ class TestSecretsMasker:
             """
         )
 
-    def test_masking_in_implicit_context_exceptions(self, logger, caplog):
+    def test_masking_in_implicit_context_exceptions(self, logger, caplog) -> None:
         """
         Show that redacting password works in context exceptions.
         """
@@ -204,7 +204,7 @@ class TestSecretsMasker:
         assert "user:password" not in caplog.text
         assert caplog.text.count("user:***") >= 2
 
-    def test_masking_in_explicit_context_exceptions(self, logger, caplog):
+    def test_masking_in_explicit_context_exceptions(self, logger, caplog) -> None:
         """
         Show that redacting password works in context exceptions.
         """
@@ -237,7 +237,7 @@ class TestSecretsMasker:
             """
         )
 
-    def test_redact_exception_with_context_simple(self):
+    def test_redact_exception_with_context_simple(self) -> None:
         """
         Test _redact_exception_with_context_or_cause with a simple exception without context or cause.
         """
@@ -251,7 +251,7 @@ class TestSecretsMasker:
         assert "password" not in str(exc.args[0])
         assert "user:***" in str(exc.args[0])
 
-    def test_redact_exception_with_implicit_context(self):
+    def test_redact_exception_with_implicit_context(self) -> None:
         """
         Test _redact_exception_with_context with exception __context__ (implicit chaining).
         """
@@ -271,7 +271,7 @@ class TestSecretsMasker:
         assert "password" not in str(captured_exc.args[0])
         assert "password" not in str(captured_exc.__context__.args[0])
 
-    def test_redact_exception_with_explicit_cause(self):
+    def test_redact_exception_with_explicit_cause(self) -> None:
         """
         Test _redact_exception_with_context with exception __cause__ (explicit chaining).
         """
@@ -289,7 +289,7 @@ class TestSecretsMasker:
         assert "password" not in str(captured_exc.args[0])
         assert "password" not in str(captured_exc.__cause__.args[0])
 
-    def test_redact_exception_with_circular_context_reference(self):
+    def test_redact_exception_with_circular_context_reference(self) -> None:
         """
         Test _redact_exception_with_context handles circular references without infinite recursion.
         """
@@ -309,7 +309,7 @@ class TestSecretsMasker:
         assert "password" not in str(exc1.args[0])
         assert "password" not in str(exc2.args[0])
 
-    def test_redact_exception_with_max_context_recursion_depth(self):
+    def test_redact_exception_with_max_context_recursion_depth(self) -> None:
         """
         Test _redact_exception_with_context respects MAX_RECURSION_DEPTH.
         Once the depth limit is reached, the remaining exception chain is not traversed;
@@ -350,7 +350,7 @@ class TestSecretsMasker:
                 break
             current = current.__context__
 
-    def test_redact_exception_with_circular_cause_reference(self):
+    def test_redact_exception_with_circular_cause_reference(self) -> None:
         """
         Test _redact_exception_with_context_or_cause handles circular __cause__ references without infinite recursion.
         """
@@ -370,7 +370,7 @@ class TestSecretsMasker:
         assert "password" not in str(exc1.args[0])
         assert "password" not in str(exc2.args[0])
 
-    def test_redact_exception_with_max_cause_recursion_depth(self):
+    def test_redact_exception_with_max_cause_recursion_depth(self) -> None:
         """
         Test _redact_exception_with_context_or_cause respects MAX_RECURSION_DEPTH for __cause__ chains.
         Exceptions beyond the depth limit should be skipped (not redacted).
@@ -407,7 +407,7 @@ class TestSecretsMasker:
                 break
             current = current.__cause__
 
-    def test_redact_exception_with_mixed_cause_and_context_linear(self):
+    def test_redact_exception_with_mixed_cause_and_context_linear(self) -> None:
         """
         Test _redact_exception_with_context_or_cause with mixed __cause__ and __context__ in a linear chain.
         This simulates: exception with cause, which has context, which has cause, etc.
@@ -433,7 +433,7 @@ class TestSecretsMasker:
         assert "password" not in str(exc3.args[0])
         assert "password" not in str(exc4.args[0])
 
-    def test_redact_exception_with_mixed_cause_and_context_branching(self):
+    def test_redact_exception_with_mixed_cause_and_context_branching(self) -> None:
         """
         Test with an exception that has both __cause__ and __context__ pointing to different exceptions.
         This creates a branching structure.
@@ -461,7 +461,7 @@ class TestSecretsMasker:
         assert "password" not in str(exc2.args[0])
         assert "password" not in str(exc3.args[0])
 
-    def test_redact_exception_with_mixed_circular_reference(self):
+    def test_redact_exception_with_mixed_circular_reference(self) -> None:
         """
         Test with circular references involving both __cause__ and __context__.
         """
@@ -481,7 +481,7 @@ class TestSecretsMasker:
         assert "password" not in str(exc1.args[0])
         assert "password" not in str(exc2.args[0])
 
-    def test_redact_exception_with_mixed_deep_chain(self):
+    def test_redact_exception_with_mixed_deep_chain(self) -> None:
         """
         Test with a deep chain alternating between __cause__ and __context__.
         """
@@ -505,7 +505,7 @@ class TestSecretsMasker:
         for i in range(min(len(exceptions), masker.MAX_RECURSION_DEPTH)):
             assert "password" not in str(exceptions[i].args[0]), f"Exception {i} should be redacted"
 
-    def test_redact_exception_with_mixed_diamond_structure(self):
+    def test_redact_exception_with_mixed_diamond_structure(self) -> None:
         """
         Test with diamond structure: top exception has both cause and context that converge to same exception.
                 exc1
@@ -555,7 +555,7 @@ class TestSecretsMasker:
         masker._redact_exception_with_context_or_cause(exc)
         # Note: Since args is immutable, it won't be redacted, but the method shouldn't crash
 
-    def test_redact_exception_with_same_cause_and_context(self):
+    def test_redact_exception_with_same_cause_and_context(self) -> None:
         """
         Test _redact_exception_with_context when __cause__ is same as __context__.
         """
@@ -591,7 +591,7 @@ class TestSecretsMasker:
             (None, "", set()),
         ],
     )
-    def test_mask_secret(self, name, value, expected_mask):
+    def test_mask_secret(self, name, value, expected_mask) -> None:
         filt = SecretsMasker()
         configure_secrets_masker_for_test(filt)
 
@@ -629,7 +629,7 @@ class TestSecretsMasker:
             ),
         ],
     )
-    def test_redact(self, patterns, name, value, expected):
+    def test_redact(self, patterns, name, value, expected) -> None:
         filt = SecretsMasker()
         configure_secrets_masker_for_test(filt)
         for val in patterns:
@@ -637,7 +637,7 @@ class TestSecretsMasker:
 
         assert filt.redact(value, name) == expected
 
-    def test_redact_masks_whole_secret_when_another_secret_is_its_prefix(self):
+    def test_redact_masks_whole_secret_when_another_secret_is_its_prefix(self) -> None:
         secret = "hunter2-production-key"
         filt = SecretsMasker()
         configure_secrets_masker_for_test(filt)
@@ -663,13 +663,13 @@ class TestSecretsMasker:
             ),
         ],
     )
-    def test_redact_replacement(self, name, value, expected):
+    def test_redact_replacement(self, name, value, expected) -> None:
         filt = SecretsMasker()
         configure_secrets_masker_for_test(filt)
 
         assert filt.redact(value, name, replacement="*️⃣*️⃣*️⃣") == expected
 
-    def test_redact_filehandles(self, caplog):
+    def test_redact_filehandles(self, caplog) -> None:
         filt = SecretsMasker()
         configure_secrets_masker_for_test(filt)
         with open("/dev/null", "w") as handle:
@@ -695,7 +695,7 @@ class TestSecretsMasker:
             ),
         ],
     )
-    def test_redact_max_depth(self, val, expected, max_depth):
+    def test_redact_max_depth(self, val, expected, max_depth) -> None:
         secrets_masker = SecretsMasker()
         configure_secrets_masker_for_test(secrets_masker)
         secrets_masker.add_mask("abcdef")
@@ -749,7 +749,7 @@ class TestSecretsMasker:
             ),
         ],
     )
-    def test_redact_sensitive_key_past_max_depth(self, val, expected):
+    def test_redact_sensitive_key_past_max_depth(self, val, expected) -> None:
         secrets_masker = SecretsMasker()
         configure_secrets_masker_for_test(secrets_masker)
         with patch(
@@ -757,7 +757,7 @@ class TestSecretsMasker:
         ):
             assert redact(val) == expected
 
-    def test_redact_with_str_type(self, logger, caplog):
+    def test_redact_with_str_type(self, logger, caplog) -> None:
         """
         SecretsMasker's re replacer has issues handling a redactable item of type
         `str` with required constructor args. This test ensures there is a shim in
@@ -781,7 +781,7 @@ class TestSecretsMasker:
             (MyEnum.testname, "testvalue"),
         ],
     )
-    def test_redact_state_enum(self, logger, caplog, state, expected):
+    def test_redact_state_enum(self, logger, caplog, state, expected) -> None:
         logger.info("State: %s", state)
         assert caplog.text == f"INFO State: {expected}\n"
         assert "TypeError" not in caplog.text
@@ -808,7 +808,7 @@ class TestSecretsMasker:
             got = redact(val)
             assert got == val
 
-    def test_property_for_log_masking(self, monkeypatch):
+    def test_property_for_log_masking(self, monkeypatch) -> None:
         """Test that log masking enable/disable methods."""
 
         # store the original state before any patching
@@ -899,7 +899,7 @@ class TestShouldHideValueForKey:
             ("webhookName", False),
         ],
     )
-    def test_hiding_defaults(self, key, expected_result):
+    def test_hiding_defaults(self, key, expected_result) -> None:
         masker = SecretsMasker()
         configure_secrets_masker_for_test(masker)
         assert expected_result == masker.should_hide_value_for_key(key)
@@ -928,7 +928,7 @@ class TestShouldHideValueForKey:
             ("service_principal_oauth", False),
         ],
     )
-    def test_hiding_whole_field_names(self, key, expected_result):
+    def test_hiding_whole_field_names(self, key, expected_result) -> None:
         masker = SecretsMasker()
         configure_secrets_masker_for_test(masker)
         assert expected_result == masker.should_hide_value_for_key(key)
@@ -949,7 +949,7 @@ class TestShouldHideValueForKey:
             ("token, mysecretword", "TRELLO_KEY", False),
         ],
     )
-    def test_hiding_config(self, sensitive_variable_fields, key, expected_result):
+    def test_hiding_config(self, sensitive_variable_fields, key, expected_result) -> None:
         env_value = str(sensitive_variable_fields) if sensitive_variable_fields is not None else ""
         with env_vars({"AIRFLOW__CORE__SENSITIVE_VAR_CONN_NAMES": env_value}):
             masker = SecretsMasker()
@@ -964,7 +964,7 @@ class TestShouldHideValueForKey:
             assert expected_result == masker.should_hide_value_for_key(key)
 
     @pytest.mark.parametrize("hide_sensitive_var_conn_fields", [True, False])
-    def test_hiding_disabled(self, hide_sensitive_var_conn_fields):
+    def test_hiding_disabled(self, hide_sensitive_var_conn_fields) -> None:
         """Test that hiding can be disabled via hide_sensitive_var_conn_fields."""
         masker = SecretsMasker()
         configure_secrets_masker_for_test(masker)
@@ -994,7 +994,7 @@ class TestRedactedIO:
             mask_secret(PASSWORD)
             yield
 
-    def test_redacts_from_print(self, capsys):
+    def test_redacts_from_print(self, capsys) -> None:
         # Without redacting, password is printed.
         print(PASSWORD)
         stdout = capsys.readouterr().out
@@ -1007,18 +1007,18 @@ class TestRedactedIO:
         stdout = capsys.readouterr().out
         assert stdout == "***\n"
 
-    def test_write(self, capsys):
+    def test_write(self, capsys) -> None:
         RedactedIO().write(PASSWORD)
         stdout = capsys.readouterr().out
         assert stdout == "***"
 
-    def test_writelines(self, capsys):
+    def test_writelines(self, capsys) -> None:
         RedactedIO().writelines([f"{PASSWORD}\n", f"and {PASSWORD}\n"])
         stdout = capsys.readouterr().out
         assert stdout == "***\nand ***\n"
         assert PASSWORD not in stdout
 
-    def test_input_builtin(self, monkeypatch):
+    def test_input_builtin(self, monkeypatch) -> None:
         """
         Test that when redirect is inplace the `input()` builtin works.
 
@@ -1041,7 +1041,7 @@ class TestMaskSecretAdapter:
             with patch("airflow_shared.secrets_masker.secrets_masker.re.escape", lambda x: x):
                 yield
 
-    def test_calling_mask_secret_adds_adaptations_for_returned_str(self):
+    def test_calling_mask_secret_adds_adaptations_for_returned_str(self) -> None:
         import urllib.parse
 
         with env_vars({"AIRFLOW__LOGGING__SECRET_MASK_ADAPTER": "urllib.parse.quote"}):
@@ -1051,7 +1051,7 @@ class TestMaskSecretAdapter:
 
         assert self.secrets_masker.patterns == {"secret%3C%3E%26", "secret<>&"}
 
-    def test_calling_mask_secret_adds_adaptations_for_returned_iterable(self):
+    def test_calling_mask_secret_adds_adaptations_for_returned_iterable(self) -> None:
         import urllib.parse
 
         with env_vars({"AIRFLOW__LOGGING__SECRET_MASK_ADAPTER": "urllib.parse.urlparse"}):
@@ -1066,7 +1066,7 @@ class TestMaskSecretAdapter:
             "https://airflow.apache.org/docs/apache-airflow/stable",
         }
 
-    def test_calling_mask_secret_not_set(self):
+    def test_calling_mask_secret_not_set(self) -> None:
         with env_vars({"AIRFLOW__LOGGING__SECRET_MASK_ADAPTER": ""}):
             # Ensure no adapter is set
             self.secrets_masker.secret_mask_adapter = None
@@ -1116,7 +1116,7 @@ class TestMaskSecretAdapter:
 
 
 class TestStructuredVsUnstructuredMasking:
-    def test_structured_sensitive_fields_always_masked(self):
+    def test_structured_sensitive_fields_always_masked(self) -> None:
         secrets_masker = SecretsMasker()
         configure_secrets_masker_for_test(secrets_masker, min_length=5)
 
@@ -1139,7 +1139,7 @@ class TestStructuredVsUnstructuredMasking:
             assert redacted_data["api_key"] == "***"
             assert redacted_data["connection"]["secret"] == "***"
 
-    def test_unstructured_text_min_length_enforced(self):
+    def test_unstructured_text_min_length_enforced(self) -> None:
         secrets_masker = SecretsMasker()
         min_length = 5
         configure_secrets_masker_for_test(secrets_masker, min_length=min_length)
@@ -1193,7 +1193,7 @@ class TestContainerTypesRedaction:
                 assert redacted_secret["value"] == "***"
                 assert redacted_normal["value"] == "my_app"
 
-    def test_deeply_nested_mixed_structures(self):
+    def test_deeply_nested_mixed_structures(self) -> None:
         nested_data = {
             "level1": {
                 "normal_key": "normal_value",
@@ -1229,7 +1229,7 @@ class TestContainerTypesRedaction:
 
 
 class TestEdgeCases:
-    def test_circular_references(self):
+    def test_circular_references(self) -> None:
         circular_dict: dict[str, any] = {"key": "value", "password": "secret_password"}
         circular_dict["self_ref"] = circular_dict
 
@@ -1246,7 +1246,7 @@ class TestEdgeCases:
 
             assert isinstance(redacted_data["self_ref"], dict)
 
-    def test_regex_special_chars_in_secrets(self):
+    def test_regex_special_chars_in_secrets(self) -> None:
         regex_secrets = ["password+with*chars", "token.with[special]chars", "api_key^that$needs(escaping)"]
 
         secrets_masker = SecretsMasker()
@@ -1266,7 +1266,7 @@ class TestEdgeCases:
         assert redacted.startswith("Contains ")
         assert " and " in redacted
 
-    def test_multiline_secret_masked_when_split_into_adjacent_literals(self):
+    def test_multiline_secret_masked_when_split_into_adjacent_literals(self) -> None:
         secret = "-----BEGIN KEY-----\nabcDEF123\nxyz789\n-----END KEY-----"
         secrets_masker = SecretsMasker()
         configure_secrets_masker_for_test(secrets_masker)
@@ -1294,7 +1294,7 @@ class TestEdgeCases:
         assert secrets_masker.redact(formatted) == expected
 
     @pytest.mark.parametrize("newline", ["\n", "\r\n"])
-    def test_multiline_secret_registers_stripped_lines(self, newline):
+    def test_multiline_secret_registers_stripped_lines(self, newline) -> None:
         secret = newline.join(["  first-line-1  ", "", "second-line-2"])
         secrets_masker = SecretsMasker()
         configure_secrets_masker_for_test(secrets_masker)
@@ -1309,7 +1309,7 @@ class TestEdgeCases:
         assert single_line_masker.patterns == {r"\ \ error\ \ "}
 
     @pytest.mark.parametrize(("newline", "escaped"), [("\n", r"\n"), ("\r\n", r"\r\n")])
-    def test_secret_with_trailing_newline_registers_stripped_value(self, newline, escaped):
+    def test_secret_with_trailing_newline_registers_stripped_value(self, newline, escaped) -> None:
         secrets_masker = SecretsMasker()
         configure_secrets_masker_for_test(secrets_masker)
         secrets_masker.add_mask(f"token-value{newline}")
@@ -1319,7 +1319,7 @@ class TestEdgeCases:
 
 
 class TestDirectMethodCalls:
-    def test_redact_all_directly(self):
+    def test_redact_all_directly(self) -> None:
         secrets_masker = SecretsMasker()
         configure_secrets_masker_for_test(secrets_masker)
 
@@ -1368,29 +1368,29 @@ class TestNonStringRedactionForSensitiveKeys:
             pytest.param("12ab", id="str"),
         ],
     )
-    def test_scalar_redacted_for_sensitive_key(self, masker, value):
+    def test_scalar_redacted_for_sensitive_key(self, masker, value) -> None:
         """Values of any type are masked once the key name is sensitive."""
         assert masker.redact(value, "test-password-a") == "***"
 
-    def test_non_sensitive_key_leaves_scalars_alone(self, masker):
+    def test_non_sensitive_key_leaves_scalars_alone(self, masker) -> None:
         """The fix must not start masking values under harmless key names."""
         assert masker.redact(1234, "some-count") == 1234
         assert masker.redact(True, "some-flag") is True
         assert masker.redact(None, "some-optional") is None
 
-    def test_nested_non_string_values_are_redacted(self, masker):
+    def test_nested_non_string_values_are_redacted(self, masker) -> None:
         """Containers under a sensitive key are walked and every leaf replaced."""
         result = masker.redact({"pin": 1234, "nested": {"attempts": 3, "ok": False}}, "my_token")
 
         assert result == {"pin": "***", "nested": {"attempts": "***", "ok": "***"}}
 
-    def test_non_string_under_nested_sensitive_key(self, masker):
+    def test_non_string_under_nested_sensitive_key(self, masker) -> None:
         """A sensitive key nested inside a non-sensitive structure is still caught."""
         result = masker.redact({"conn": {"password": 12345, "port": 5432}})
 
         assert result == {"conn": {"password": "***", "port": 5432}}
 
-    def test_merge_restores_original_non_string_value(self, masker):
+    def test_merge_restores_original_non_string_value(self, masker) -> None:
         """
         Redacting non-strings must not break the merge() round trip.
 
@@ -1403,13 +1403,13 @@ class TestNonStringRedactionForSensitiveKeys:
         assert redacted == "***"
         assert masker.merge(redacted, original, "test-password-b") == original
 
-    def test_merge_keeps_edited_non_string_value(self, masker):
+    def test_merge_keeps_edited_non_string_value(self, masker) -> None:
         """A genuinely updated value still wins over the original."""
         assert masker.merge(5678, 1234, "test-password-b") == 5678
 
 
 class TestMixedDataScenarios:
-    def test_mixed_structured_unstructured_data(self):
+    def test_mixed_structured_unstructured_data(self) -> None:
         secrets_masker = SecretsMasker()
         configure_secrets_masker_for_test(secrets_masker)
 
@@ -1435,7 +1435,7 @@ class TestMixedDataScenarios:
             assert redacted_data["nested"]["token"] == "***"
             assert redacted_data["nested"]["info"] == "No secrets here"
 
-    def test_nested_camel_case_keys(self):
+    def test_nested_camel_case_keys(self) -> None:
         secrets_masker = SecretsMasker()
         configure_secrets_masker_for_test(secrets_masker)
 
@@ -1469,7 +1469,7 @@ class TestSecretsMaskerMerge:
             ("new_value", "original_value", None, "new_value"),
         ],
     )
-    def test_merge_simple_strings(self, new_value, old_value, name, expected):
+    def test_merge_simple_strings(self, new_value, old_value, name, expected) -> None:
         result = self.masker.merge(new_value, old_value, name)
         assert result == expected
 
@@ -1521,7 +1521,7 @@ class TestSecretsMaskerMerge:
             ),
         ],
     )
-    def test_merge_dictionaries(self, old_data, new_data, expected):
+    def test_merge_dictionaries(self, old_data, new_data, expected) -> None:
         result = self.masker.merge(new_data, old_data)
         assert result == expected
 
@@ -1605,11 +1605,11 @@ class TestSecretsMaskerMerge:
             ),
         ],
     )
-    def test_merge_collections(self, old_data, new_data, name, expected):
+    def test_merge_collections(self, old_data, new_data, name, expected) -> None:
         result = self.masker.merge(new_data, old_data, name)
         assert result == expected
 
-    def test_merge_mismatched_types(self):
+    def test_merge_mismatched_types(self) -> None:
         old_data = {"key": "value"}
         new_data = "some_string"  # Different type
 
@@ -1619,7 +1619,7 @@ class TestSecretsMaskerMerge:
         result = self.masker.merge(new_data, old_data)
         assert result == expected
 
-    def test_merge_with_missing_keys(self):
+    def test_merge_with_missing_keys(self) -> None:
         old_data = {"password": "original_password", "old_only_key": "old_value", "common_key": "old_common"}
 
         new_data = {
@@ -1637,7 +1637,7 @@ class TestSecretsMaskerMerge:
         result = self.masker.merge(new_data, old_data)
         assert result == expected
 
-    def test_merge_complex_redacted_structures(self):
+    def test_merge_complex_redacted_structures(self) -> None:
         old_data = {
             "some_config": {
                 "nested_password": "original_nested_password",
@@ -1661,7 +1661,7 @@ class TestSecretsMaskerMerge:
         }
         assert result == expected
 
-    def test_merge_partially_redacted_structures(self):
+    def test_merge_partially_redacted_structures(self) -> None:
         old_data = {
             "config": {
                 "password": "original_password",
@@ -1695,7 +1695,7 @@ class TestSecretsMaskerMerge:
         result = self.masker.merge(new_data, old_data)
         assert result == expected
 
-    def test_merge_ignores_max_depth_when_walking(self):
+    def test_merge_ignores_max_depth_when_walking(self) -> None:
         """redact() finds sensitive keys at any depth, so merge() has to restore them at any depth."""
         old_data = {"level1": {"level2": {"level3": {"password": "original_password"}}}}
         new_data = {"level1": {"level2": {"level3": {"password": "***"}}}}
@@ -1712,13 +1712,13 @@ class TestSecretsMaskerMerge:
         ],
         ids=["lists-of-dicts", "deeper-than-max-depth", "sensitive-subtree-cut-off-by-redact-all"],
     )
-    def test_merge_round_trip_deeply_nested(self, original):
+    def test_merge_round_trip_deeply_nested(self, original) -> None:
         redacted = self.masker.redact(original)
         assert redacted != original
 
         assert self.masker.merge(redacted, original) == original
 
-    def test_merge_enum_values(self):
+    def test_merge_enum_values(self) -> None:
         old_enum = MyEnum.testname
         new_enum = MyEnum.testname2
 
@@ -1761,7 +1761,7 @@ class TestSecretsMaskerMerge:
         assert merged_updated["value"] == "updated_password"
         assert normal_merged["value"] == "***"
 
-    def test_merge_round_trip(self):
+    def test_merge_round_trip(self) -> None:
         # Original data with sensitive information
         original_config = {
             "database": {"host": "db.example.com", "password": "super_secret_password", "username": "admin"},
@@ -1798,7 +1798,7 @@ class TestSecretsMaskerMerge:
 class TestKubernetesImportAvoidance:
     """Test that secrets masker doesn't import kubernetes unnecessarily."""
 
-    def test_no_k8s_import_when_not_needed(self):
+    def test_no_k8s_import_when_not_needed(self) -> None:
         """Ensure kubernetes is not imported when masking non-k8s secrets."""
         # Ensure kubernetes is not already imported
         k8s_modules = [m for m in sys.modules if m.startswith("kubernetes")]
@@ -1816,7 +1816,7 @@ class TestKubernetesImportAvoidance:
 
         assert "kubernetes.client" not in sys.modules
 
-    def test_k8s_objects_still_detected_when_imported(self):
+    def test_k8s_objects_still_detected_when_imported(self) -> None:
         """Ensure V1EnvVar objects are still properly detected when k8s is imported."""
         pytest.importorskip("kubernetes")
 

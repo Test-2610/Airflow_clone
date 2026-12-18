@@ -57,7 +57,7 @@ class TestAvpCommands:
         [False, True],
     )
     @patch("airflow.providers.amazon.aws.auth_manager.cli.avp_commands._get_client")
-    def test_init_avp_with_no_existing_resources(self, mock_get_client, dry_run):
+    def test_init_avp_with_no_existing_resources(self, mock_get_client, dry_run) -> None:
         mock_get_client.return_value = mock_boto3
 
         policy_store_description = "test-policy-store"
@@ -102,7 +102,7 @@ class TestAvpCommands:
         [False, True],
     )
     @patch("airflow.providers.amazon.aws.auth_manager.cli.avp_commands._get_client")
-    def test_init_avp_with_existing_resources(self, mock_get_client, dry_run):
+    def test_init_avp_with_existing_resources(self, mock_get_client, dry_run) -> None:
         mock_get_client.return_value = mock_boto3
 
         policy_store_description = "test-policy-store"
@@ -135,7 +135,7 @@ class TestAvpCommands:
         [False, True],
     )
     @patch("airflow.providers.amazon.aws.auth_manager.cli.avp_commands._get_client")
-    def test_update_schema(self, mock_get_client, dry_run):
+    def test_update_schema(self, mock_get_client, dry_run) -> None:
         mock_get_client.return_value = mock_boto3
 
         policy_store_id = "test-policy-store-id"

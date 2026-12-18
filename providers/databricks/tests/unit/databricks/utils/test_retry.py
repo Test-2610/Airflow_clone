@@ -32,7 +32,7 @@ UNSUPPORTED_RETRY_ARGS = [
 ]
 
 
-def test_validate_deferrable_databricks_retry_args_accepts_none():
+def test_validate_deferrable_databricks_retry_args_accepts_none() -> None:
     assert validate_deferrable_databricks_retry_args(None, owner="test-owner") is None
 
 
@@ -44,17 +44,17 @@ def test_validate_deferrable_databricks_retry_args_accepts_none():
         {"retry_limit": 3, "retry_delay": 10.5, "retry_enabled": True, "retry_codes": ["429", "500"]},
     ],
 )
-def test_validate_deferrable_databricks_retry_args_accepts_serde_serializable_values(retry_args):
+def test_validate_deferrable_databricks_retry_args_accepts_serde_serializable_values(retry_args) -> None:
     assert validate_deferrable_databricks_retry_args(retry_args, owner="test-owner") is None
 
 
-def test_validate_deferrable_databricks_retry_args_accepts_airflow_serde_serializable_values():
+def test_validate_deferrable_databricks_retry_args_accepts_airflow_serde_serializable_values() -> None:
     retry_args = {"deadline": datetime.datetime(2026, 5, 29, 12, 30, tzinfo=datetime.UTC)}
 
     assert validate_deferrable_databricks_retry_args(retry_args, owner="test-owner") is None
 
 
 @pytest.mark.parametrize("retry_args", UNSUPPORTED_RETRY_ARGS)
-def test_validate_deferrable_databricks_retry_args_rejects_non_serializable_values(retry_args):
+def test_validate_deferrable_databricks_retry_args_rejects_non_serializable_values(retry_args) -> None:
     with pytest.raises(ValueError, match=INVALID_RETRY_ARGS_PATTERN):
         validate_deferrable_databricks_retry_args(retry_args, owner="test-owner")

@@ -53,7 +53,7 @@ class TestSageMakerEndpointConfigOperator:
     @mock.patch.object(SageMakerHook, "get_conn")
     @mock.patch.object(SageMakerHook, "create_endpoint_config")
     @mock.patch.object(sagemaker, "serialize", return_value="")
-    def test_integer_fields(self, serialize, mock_model, mock_client):
+    def test_integer_fields(self, serialize, mock_model, mock_client) -> None:
         mock_model.return_value = {
             "EndpointConfigArn": "test_arn",
             "ResponseMetadata": {"HTTPStatusCode": 200},
@@ -66,7 +66,7 @@ class TestSageMakerEndpointConfigOperator:
     @mock.patch.object(SageMakerHook, "get_conn")
     @mock.patch.object(SageMakerHook, "create_endpoint_config")
     @mock.patch.object(sagemaker, "serialize", return_value="")
-    def test_execute(self, serialize, mock_model, mock_client):
+    def test_execute(self, serialize, mock_model, mock_client) -> None:
         mock_model.return_value = {
             "EndpointConfigArn": "test_arn",
             "ResponseMetadata": {"HTTPStatusCode": 200},
@@ -76,7 +76,7 @@ class TestSageMakerEndpointConfigOperator:
 
     @mock.patch.object(SageMakerHook, "get_conn")
     @mock.patch.object(SageMakerHook, "create_model")
-    def test_execute_with_failure(self, mock_model, mock_client):
+    def test_execute_with_failure(self, mock_model, mock_client) -> None:
         mock_model.return_value = {
             "EndpointConfigArn": "test_arn",
             "ResponseMetadata": {"HTTPStatusCode": 200},
@@ -84,5 +84,5 @@ class TestSageMakerEndpointConfigOperator:
         with pytest.raises(AirflowException):
             self.sagemaker.execute(None)
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.sagemaker)

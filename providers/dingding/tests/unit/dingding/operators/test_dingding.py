@@ -40,7 +40,7 @@ class TestDingdingOperator:
         self.dag = DAG("test_dag_id", schedule=None, default_args=args)
 
     @mock.patch("airflow.providers.dingding.operators.dingding.DingdingHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = DingdingOperator(task_id="dingding_task", dag=self.dag, **self._config)
 
         assert operator is not None

@@ -20,5 +20,5 @@ from airflow.providers.fab.auth_manager.api.auth.backend.kerberos_auth import in
 
 
 class TestKerberosAuth:
-    def test_init_app(self):
+    def test_init_app(self) -> None:
         init_app

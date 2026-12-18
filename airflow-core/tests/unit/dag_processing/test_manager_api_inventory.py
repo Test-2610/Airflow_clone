@@ -212,7 +212,7 @@ def test_rejected_inventory_waits_before_refresh_and_recovers(find_files, clock,
 
 @mock.patch("airflow.dag_processing.manager.time", autospec=True)
 @mock.patch.object(DagFileProcessorManager, "_find_files_in_bundle", autospec=True)
-def test_failed_listing_retries_with_backoff_and_resets_after_success(find_files, clock, tmp_path):
+def test_failed_listing_retries_with_backoff_and_resets_after_success(find_files, clock, tmp_path) -> None:
     bundle = _create_bundle(tmp_path, "testing")
     bundle.refresh_interval = 30
     client = _create_client([bundle])

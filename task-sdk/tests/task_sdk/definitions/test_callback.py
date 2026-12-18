@@ -91,7 +91,7 @@ class TestCallback:
             pytest.param(SyncCallback, empty_sync_callback_for_deadline_tests, id="sync"),
         ],
     )
-    def test_init_error_reserved_kwarg(self, subclass, callable):
+    def test_init_error_reserved_kwarg(self, subclass, callable) -> None:
         with pytest.raises(ValueError, match="context is a reserved kwarg for this class"):
             subclass(callable, {"context": None})
 
@@ -114,7 +114,7 @@ class TestCallback:
             pytest.param(UNIMPORTABLE_DOT_PATH, UNIMPORTABLE_DOT_PATH, id="valid_format_not_importable"),
         ],
     )
-    def test_get_callback_path_happy_cases(self, callback_callable, expected_path):
+    def test_get_callback_path_happy_cases(self, callback_callable, expected_path) -> None:
         path = Callback.get_callback_path(callback_callable)
         if expected_path is None:
             assert path.endswith("<lambda>")
@@ -129,7 +129,7 @@ class TestCallback:
             pytest.param("os.path", AttributeError, id="non_callable_module"),
         ],
     )
-    def test_get_callback_path_error_cases(self, callback_callable, error_type):
+    def test_get_callback_path_error_cases(self, callback_callable, error_type) -> None:
         expected_message = ""
         if error_type is ImportError:
             expected_message = "doesn't look like a valid dot path."
@@ -163,7 +163,7 @@ class TestCallback:
             pytest.param((TEST_CALLBACK_PATH, None), (TEST_CALLBACK_PATH, None), True, id="both_no_kwargs"),
         ],
     )
-    def test_callback_equality(self, callback1_args, callback2_args, should_equal):
+    def test_callback_equality(self, callback1_args, callback2_args, should_equal) -> None:
         callback1 = AsyncCallback(*callback1_args)
         callback2 = AsyncCallback(*callback2_args)
         assert (callback1 == callback2) == should_equal
@@ -208,7 +208,7 @@ class TestCallback:
             ),
         ],
     )
-    def test_callback_hash_and_set_behavior(self, callback_class, args1, args2, should_be_same_hash):
+    def test_callback_hash_and_set_behavior(self, callback_class, args1, args2, should_be_same_hash) -> None:
         callback1 = callback_class(*args1)
         callback2 = callback_class(*args2)
         assert (hash(callback1) == hash(callback2)) == should_be_same_hash
@@ -230,13 +230,13 @@ class TestAsyncCallback:
             ),
         ],
     )
-    def test_init(self, callback_callable, kwargs, expected_path):
+    def test_init(self, callback_callable, kwargs, expected_path) -> None:
         callback = AsyncCallback(callback_callable, kwargs=kwargs)
         assert callback.path == expected_path
         assert callback.kwargs == kwargs
         assert isinstance(callback, Callback)
 
-    def test_init_error(self):
+    def test_init_error(self) -> None:
         with pytest.raises(AttributeError, match="is not awaitable."):
             AsyncCallback(empty_sync_callback_for_deadline_tests)
 
@@ -244,17 +244,17 @@ class TestAsyncCallback:
         "queue",
         [pytest.param("custom-queue", id="with_queue"), pytest.param(None, id="without_queue")],
     )
-    def test_init_queue(self, queue):
+    def test_init_queue(self, queue) -> None:
         callback = AsyncCallback(TEST_CALLBACK_PATH, kwargs=TEST_CALLBACK_KWARGS, queue=queue)
         assert callback.queue == queue
 
-    def test_serialize_deserialize(self):
+    def test_serialize_deserialize(self) -> None:
         callback = AsyncCallback(TEST_CALLBACK_PATH, kwargs=TEST_CALLBACK_KWARGS)
         serialized = serialize(callback)
         deserialized = cast("Callback", deserialize(serialized.copy()))
         assert callback == deserialized
 
-    def test_serialize_deserialize_round_trip_keeps_queue(self):
+    def test_serialize_deserialize_round_trip_keeps_queue(self) -> None:
         callback = AsyncCallback(TEST_CALLBACK_PATH, kwargs=TEST_CALLBACK_KWARGS, queue="custom-queue")
 
         deserialized = cast("AsyncCallback", deserialize(serialize(callback)))
@@ -273,7 +273,7 @@ class TestSyncCallback:
             pytest.param(UNIMPORTABLE_DOT_PATH, None, id="unimportable_path"),
         ],
     )
-    def test_init(self, callback_callable, executor):
+    def test_init(self, callback_callable, executor) -> None:
         callback = SyncCallback(TEST_CALLBACK_PATH, kwargs=TEST_CALLBACK_KWARGS, executor=executor)
 
         assert callback.path == TEST_CALLBACK_PATH
@@ -281,7 +281,7 @@ class TestSyncCallback:
         assert callback.executor == executor
         assert isinstance(callback, Callback)
 
-    def test_serialize_deserialize(self):
+    def test_serialize_deserialize(self) -> None:
         callback = SyncCallback(TEST_CALLBACK_PATH, kwargs=TEST_CALLBACK_KWARGS, executor="local")
         serialized = serialize(callback)
         deserialized = cast("Callback", deserialize(serialized.copy()))
@@ -291,7 +291,7 @@ class TestSyncCallback:
 class TestCallbackPathHandling:
     """Cover how a callback path is treated when it is supplied, versus read back from storage."""
 
-    def test_init_imports_the_module_named_by_the_path(self, callback_module):
+    def test_init_imports_the_module_named_by_the_path(self, callback_module) -> None:
         """A Callback created from a dot path resolves it, so its author gets feedback on it."""
         module_name, marker = callback_module("callback_module_resolved_on_creation")
         path = f"{module_name}.sync_callback"
@@ -301,7 +301,7 @@ class TestCallbackPathHandling:
         assert marker.exists(), "the module named by the path should have been imported"
         assert callback.path == path
 
-    def test_deserialize_does_not_import_the_module_named_by_the_stored_path(self, callback_module):
+    def test_deserialize_does_not_import_the_module_named_by_the_stored_path(self, callback_module) -> None:
         """Rebuilding a Callback keeps the stored path without resolving it again."""
         module_name, marker = callback_module("callback_module_not_resolved_on_deserialize")
         path = f"{module_name}.sync_callback"
@@ -346,12 +346,12 @@ class TestCallbackPathHandling:
             pytest.param(42, id="not_a_string"),
         ],
     )
-    def test_deserialize_rejects_a_path_which_is_not_a_dot_path(self, path):
+    def test_deserialize_rejects_a_path_which_is_not_a_dot_path(self, path) -> None:
         """A stored value which is not shaped like a dot path is still rejected."""
         with pytest.raises(ImportError, match="doesn't look like a valid dot path."):
             SyncCallback.deserialize({"path": path, "kwargs": {}, "executor": None}, 0)
 
-    def test_deserialize_keeps_a_stored_path_which_no_longer_points_at_a_callable(self):
+    def test_deserialize_keeps_a_stored_path_which_no_longer_points_at_a_callable(self) -> None:
         """
         The stored path is taken as it was stored.
 
@@ -362,7 +362,7 @@ class TestCallbackPathHandling:
 
         assert callback.path == "os.path"
 
-    def test_deserialize_round_trip_keeps_kwargs_and_executor(self):
+    def test_deserialize_round_trip_keeps_kwargs_and_executor(self) -> None:
         callback = SyncCallback(TEST_CALLBACK_PATH, kwargs=TEST_CALLBACK_KWARGS, executor="local")
 
         deserialized = cast("SyncCallback", deserialize(serialize(callback)))

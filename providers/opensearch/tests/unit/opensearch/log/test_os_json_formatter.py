@@ -57,7 +57,7 @@ class TestOpensearchJSONFormatter:
             exc_info=None,
         )
 
-    def test_format_log_record(self, os_json_formatter, log_record):
+    def test_format_log_record(self, os_json_formatter, log_record) -> None:
         """Test the log record formatting."""
         os_json_formatter.json_fields = self.JSON_FIELDS
         formatted = os_json_formatter.format(log_record)
@@ -68,7 +68,7 @@ class TestOpensearchJSONFormatter:
         assert data["levelname"] == "INFO"
         assert data["message"] == "Test message"
 
-    def test_formattime_in_iso8601_format(self, os_json_formatter, log_record):
+    def test_formattime_in_iso8601_format(self, os_json_formatter, log_record) -> None:
         os_json_formatter.json_fields = ["asctime"]
         iso8601_format = os_json_formatter.formatTime(log_record)
         try:
@@ -76,7 +76,7 @@ class TestOpensearchJSONFormatter:
         except ValueError:
             raise Exception("Time is not in ISO8601 format")
 
-    def test_extra_fields(self, os_json_formatter, log_record):
+    def test_extra_fields(self, os_json_formatter, log_record) -> None:
         os_json_formatter.json_fields = self.JSON_FIELDS
         os_json_formatter.extras = self.EXTRA_FIELDS
         formatted = os_json_formatter.format(log_record)

@@ -44,7 +44,7 @@ def _make_mock_agent(output: SchemaCompareResult, make_mock_run_result):
 
 
 class TestLLMSchemaCompareDecoratedOperator:
-    def test_custom_operator_name(self):
+    def test_custom_operator_name(self) -> None:
         assert _LLMSchemaCompareDecoratedOperator.custom_operator_name == "@task.llm_schema_compare"
 
     def test_output_type_rejected(self):
@@ -90,7 +90,7 @@ class TestLLMSchemaCompareDecoratedOperator:
         [42, "", "   ", None, b"bytes", bytearray(b"x"), [], ()],
         ids=["non-string", "empty", "whitespace", "none", "bytes", "bytearray", "empty-list", "empty-tuple"],
     )
-    def test_execute_raises_on_invalid_prompt(self, return_value):
+    def test_execute_raises_on_invalid_prompt(self, return_value) -> None:
         """TypeError when the callable returns an unsupported prompt shape."""
         op = _LLMSchemaCompareDecoratedOperator(
             task_id="test",
@@ -157,7 +157,7 @@ class TestLLMSchemaCompareDecoratedOperator:
         "airflow.providers.common.ai.operators.llm_schema_compare.LLMSchemaCompareOperator.execute",
         autospec=True,
     )
-    def test_execute_renders_only_the_returned_prompt(self, mock_execute):
+    def test_execute_renders_only_the_returned_prompt(self, mock_execute) -> None:
         """Fields rendered before execute() are not rendered again; only the returned value is."""
         op = _LLMSchemaCompareDecoratedOperator(
             task_id="test",

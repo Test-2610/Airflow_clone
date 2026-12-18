@@ -45,21 +45,21 @@ class TestFindPathFromDirectory:
             f.write("print('hello world')")
         return tmp_path
 
-    def test_find_path_from_directory_respects_symlinks_regexp_ignore(self, test_dir):
+    def test_find_path_from_directory_respects_symlinks_regexp_ignore(self, test_dir) -> None:
         ignore_list_file = ".airflowignore"
         found = list(find_path_from_directory(test_dir, ignore_list_file, "regexp"))
 
         assert os.path.join(test_dir, "symlink", "hello_world.py") in found
         assert os.path.join(test_dir, "folder", "hello_world.py") not in found
 
-    def test_find_path_from_directory_respects_symlinks_glob_ignore(self, test_dir):
+    def test_find_path_from_directory_respects_symlinks_glob_ignore(self, test_dir) -> None:
         ignore_list_file = ".airflowignore"
         found = list(find_path_from_directory(test_dir, ignore_list_file, ignore_file_syntax="glob"))
 
         assert os.path.join(test_dir, "symlink", "hello_world.py") in found
         assert os.path.join(test_dir, "folder", "hello_world.py") not in found
 
-    def test_find_path_from_directory_fails_on_recursive_link(self, test_dir):
+    def test_find_path_from_directory_fails_on_recursive_link(self, test_dir) -> None:
         # add a recursive link
         recursing_src = os.path.join(test_dir, "folder2", "recursor")
         recursing_tgt = os.path.join(test_dir, "folder2")
@@ -92,7 +92,7 @@ class TestFindPathFromDirectory:
 
         assert found == [str(tmp_path / "plugin.py"), str(tmp_path / "subdir" / "nested.py")]
 
-    def test_find_path_from_directory_keeps_inherited_rules_on_symlink_switch(self, tmp_path):
+    def test_find_path_from_directory_keeps_inherited_rules_on_symlink_switch(self, tmp_path) -> None:
         """Ignore rules inherited by a subdirectory still apply if the Dag folder symlink is switched mid-walk."""
         for revision in ("rev1", "rev2"):
             (tmp_path / revision / "tests").mkdir(parents=True)
@@ -110,7 +110,7 @@ class TestFindPathFromDirectory:
 
         assert found == [os.path.join(dags_folder, "dag.py")]
 
-    def test_airflowignore_negation_unignore_subfolder_file_glob(self, tmp_path):
+    def test_airflowignore_negation_unignore_subfolder_file_glob(self, tmp_path) -> None:
         """Ensure negation rules can unignore a subfolder and a file inside it when using glob syntax.
 
         Patterns:
@@ -143,7 +143,7 @@ class TestFindPathFromDirectory:
 
         assert detected == {"subfolder/keep.py"}
 
-    def test_airflowignore_negation_nested_with_globstar(self, tmp_path):
+    def test_airflowignore_negation_nested_with_globstar(self, tmp_path) -> None:
         """Negation with ** should work for nested subfolders."""
         dags_root = tmp_path / "dags"
         nested = dags_root / "a" / "b" / "subfolder"
@@ -175,7 +175,7 @@ class TestFindPathFromDirectory:
 
         assert detected == {"a/b/subfolder/keep.py"}
 
-    def test_airflowignore_negation_directory_only_patterns_do_not_unignore_files(self, tmp_path):
+    def test_airflowignore_negation_directory_only_patterns_do_not_unignore_files(self, tmp_path) -> None:
         """Directory-only negation patterns should only unignore directories, not files inside them.
 
         Regression test for https://github.com/apache/airflow/issues/62716
@@ -216,7 +216,7 @@ class TestFindPathFromDirectory:
 
         assert detected == {"abc/def/xyz/xyz_dag.py"}
 
-    def test_glob_ignore_does_not_emit_deprecation_warning(self, tmp_path):
+    def test_glob_ignore_does_not_emit_deprecation_warning(self, tmp_path) -> None:
         (tmp_path / "keep.py").write_text("")
         (tmp_path / "skip.py").write_text("")
         (tmp_path / ".airflowignore").write_text("skip.py\n")
@@ -228,7 +228,7 @@ class TestFindPathFromDirectory:
         assert detected == {"keep.py"}
 
     @pytest.mark.parametrize("bad_pattern", ["!", "dags_old\\"])
-    def test_glob_ignore_skips_invalid_pattern_with_warning(self, tmp_path, caplog, bad_pattern):
+    def test_glob_ignore_skips_invalid_pattern_with_warning(self, tmp_path, caplog, bad_pattern) -> None:
         (tmp_path / "keep.py").write_text("")
         (tmp_path / "skip.py").write_text("")
         (tmp_path / ".airflowignore").write_text(f"{bad_pattern}\nskip.py\n")

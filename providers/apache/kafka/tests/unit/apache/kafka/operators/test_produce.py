@@ -65,7 +65,7 @@ class TestProduceToTopic:
             )
         )
 
-    def test_operator_string(self):
+    def test_operator_string(self) -> None:
         operator = ProduceToTopicOperator(
             kafka_config_id="kafka_d",
             topic="test_1",
@@ -77,7 +77,7 @@ class TestProduceToTopic:
 
         operator.execute(context={})
 
-    def test_operator_callable(self):
+    def test_operator_callable(self) -> None:
         operator = ProduceToTopicOperator(
             kafka_config_id="kafka_d",
             topic="test_1",
@@ -89,7 +89,7 @@ class TestProduceToTopic:
 
         operator.execute(context={})
 
-    def test_execute_rejects_empty_rendered_topic(self):
+    def test_execute_rejects_empty_rendered_topic(self) -> None:
         with DAG("kafka_produce", schedule=None, start_date=pendulum.datetime(2020, 1, 1, tz="UTC")):
             operator = ProduceToTopicOperator(
                 kafka_config_id="kafka_d",

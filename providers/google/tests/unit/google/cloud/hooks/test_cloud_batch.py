@@ -46,7 +46,7 @@ class TestCloudBathHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_batch.BatchServiceClient")
-    def test_submit(self, mock_batch_service_client, cloud_batch_hook):
+    def test_submit(self, mock_batch_service_client, cloud_batch_hook) -> None:
         job = Job()
         job_name = "jobname"
         project_id = "test_project_id"
@@ -68,7 +68,7 @@ class TestCloudBathHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_batch.BatchServiceClient")
-    def test_get_job(self, mock_batch_service_client, cloud_batch_hook):
+    def test_get_job(self, mock_batch_service_client, cloud_batch_hook) -> None:
         cloud_batch_hook.get_job("job1")
         cloud_batch_hook._client.get_job.assert_called_once_with(name="job1")
 
@@ -77,7 +77,7 @@ class TestCloudBathHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_batch.BatchServiceClient")
-    def test_delete_job(self, mock_batch_service_client, cloud_batch_hook):
+    def test_delete_job(self, mock_batch_service_client, cloud_batch_hook) -> None:
         job_name = "job1"
         region = "us-east1"
         project_id = "test_project_id"
@@ -92,7 +92,7 @@ class TestCloudBathHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_batch.BatchServiceClient")
-    def test_wait_job_succeeded(self, mock_batch_service_client, state, cloud_batch_hook):
+    def test_wait_job_succeeded(self, mock_batch_service_client, state, cloud_batch_hook) -> None:
         mock_job = self._mock_job_with_status(state)
         mock_batch_service_client.return_value.get_job.return_value = mock_job
         actual_job = cloud_batch_hook.wait_for_job("job1")
@@ -104,7 +104,7 @@ class TestCloudBathHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_batch.BatchServiceClient")
-    def test_wait_job_does_not_succeed(self, mock_batch_service_client, state, cloud_batch_hook):
+    def test_wait_job_does_not_succeed(self, mock_batch_service_client, state, cloud_batch_hook) -> None:
         mock_job = self._mock_job_with_status(state)
         mock_batch_service_client.return_value.get_job.return_value = mock_job
         with pytest.raises(AirflowException, match="job1"):
@@ -115,7 +115,7 @@ class TestCloudBathHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_batch.BatchServiceClient")
-    def test_wait_job_timeout(self, mock_batch_service_client, cloud_batch_hook):
+    def test_wait_job_timeout(self, mock_batch_service_client, cloud_batch_hook) -> None:
         mock_job = self._mock_job_with_status(JobStatus.State.RUNNING)
         mock_batch_service_client.return_value.get_job.return_value = mock_job
 
@@ -132,7 +132,7 @@ class TestCloudBathHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_batch.BatchServiceClient")
-    def test_list_jobs(self, mock_batch_service_client, cloud_batch_hook):
+    def test_list_jobs(self, mock_batch_service_client, cloud_batch_hook) -> None:
         number_of_jobs = 3
         region = "us-central1"
         project_id = "test_project_id"
@@ -158,7 +158,7 @@ class TestCloudBathHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_batch.BatchServiceClient")
-    def test_list_jobs_with_limit(self, mock_batch_service_client, cloud_batch_hook):
+    def test_list_jobs_with_limit(self, mock_batch_service_client, cloud_batch_hook) -> None:
         number_of_jobs = 3
         limit = 2
         region = "us-central1"
@@ -181,7 +181,7 @@ class TestCloudBathHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_batch.BatchServiceClient")
-    def test_list_jobs_with_limit_zero(self, mock_batch_service_client, cloud_batch_hook):
+    def test_list_jobs_with_limit_zero(self, mock_batch_service_client, cloud_batch_hook) -> None:
         number_of_jobs = 3
         limit = 0
         region = "us-central1"
@@ -225,7 +225,7 @@ class TestCloudBathHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_batch.BatchServiceClient")
-    def test_list_jobs_with_limit_less_than_zero(self, mock_batch_service_client, cloud_batch_hook):
+    def test_list_jobs_with_limit_less_than_zero(self, mock_batch_service_client, cloud_batch_hook) -> None:
         number_of_jobs = 3
         limit = -1
         region = "us-central1"
@@ -243,7 +243,7 @@ class TestCloudBathHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_batch.BatchServiceClient")
-    def test_list_tasks_with_limit(self, mock_batch_service_client, cloud_batch_hook):
+    def test_list_tasks_with_limit(self, mock_batch_service_client, cloud_batch_hook) -> None:
         number_of_tasks = 3
         limit = 2
         region = "us-central1"
@@ -291,7 +291,7 @@ class TestCloudBathHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_batch.BatchServiceClient")
-    def test_list_tasks_with_limit_less_than_zero(self, mock_batch_service_client, cloud_batch_hook):
+    def test_list_tasks_with_limit_less_than_zero(self, mock_batch_service_client, cloud_batch_hook) -> None:
         number_of_tasks = 3
         limit = -1
         region = "us-central1"

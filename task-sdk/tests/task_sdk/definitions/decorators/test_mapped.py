@@ -20,7 +20,7 @@ from __future__ import annotations
 from airflow.sdk import DAG, TaskGroup
 
 
-def test_mapped_task_group_id_prefix_task_id():
+def test_mapped_task_group_id_prefix_task_id() -> None:
     def f(z):
         pass
 

@@ -219,7 +219,7 @@ class TestAirbyteTriggerSyncOp:
 
     @mock.patch("airflow.providers.airbyte.hooks.airbyte.AirbyteHook.get_job_status")
     @mock.patch("airflow.providers.airbyte.hooks.airbyte.AirbyteHook.cancel_job")
-    def test_on_kill(self, mock_cancel_job, mock_get_job_status, create_connection_without_db):
+    def test_on_kill(self, mock_cancel_job, mock_get_job_status, create_connection_without_db) -> None:
         conn = Connection(conn_id=self.airbyte_conn_id, conn_type="airbyte", host="airbyte.com")
         create_connection_without_db(conn)
 

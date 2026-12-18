@@ -38,7 +38,7 @@ TEST_PARAMETERS = (
 
 class TestJenkinsOperator:
     @pytest.mark.parametrize("parameters", TEST_PARAMETERS)
-    def test_execute(self, parameters, mocker):
+    def test_execute(self, parameters, mocker) -> None:
         jenkins_mock = Mock(spec=jenkins.Jenkins, auth="secret")
         jenkins_mock.get_build_info.return_value = {
             "result": "SUCCESS",
@@ -86,7 +86,7 @@ class TestJenkinsOperator:
 
     @pytest.mark.parametrize("parameters", TEST_PARAMETERS)
     @mock.patch.object(JenkinsJobTriggerOperator, "log")
-    def test_execute_job_polling_loop(self, mock_log, parameters, mocker):
+    def test_execute_job_polling_loop(self, mock_log, parameters, mocker) -> None:
         jenkins_mock = Mock(spec=jenkins.Jenkins, auth="secret")
         jenkins_mock.get_job_info.return_value = {"nextBuildNumber": "1"}
         jenkins_mock.get_build_info.side_effect = [
@@ -141,7 +141,7 @@ class TestJenkinsOperator:
             ]
 
     @pytest.mark.parametrize("parameters", TEST_PARAMETERS)
-    def test_execute_job_failure(self, parameters, mocker):
+    def test_execute_job_failure(self, parameters, mocker) -> None:
         jenkins_mock = Mock(spec=jenkins.Jenkins, auth="secret")
         jenkins_mock.get_job_info.return_value = {"nextBuildNumber": "1"}
         jenkins_mock.get_build_info.return_value = {
@@ -206,7 +206,7 @@ class TestJenkinsOperator:
             ),
         ],
     )
-    def test_allowed_jenkins_states(self, state, allowed_jenkins_states, mocker):
+    def test_allowed_jenkins_states(self, state, allowed_jenkins_states, mocker) -> None:
         jenkins_mock = Mock(spec=jenkins.Jenkins, auth="secret")
         jenkins_mock.get_job_info.return_value = {"nextBuildNumber": "1"}
         jenkins_mock.get_build_info.return_value = {
@@ -277,7 +277,7 @@ class TestJenkinsOperator:
             ),
         ],
     )
-    def test_allowed_jenkins_states_failure(self, state, allowed_jenkins_states, mocker):
+    def test_allowed_jenkins_states_failure(self, state, allowed_jenkins_states, mocker) -> None:
         jenkins_mock = Mock(spec=jenkins.Jenkins, auth="secret")
         jenkins_mock.get_job_info.return_value = {"nextBuildNumber": "1"}
         jenkins_mock.get_build_info.return_value = {
@@ -321,7 +321,7 @@ class TestJenkinsOperator:
             with pytest.raises(AirflowException):
                 operator.execute(None)
 
-    def test_build_job_request_settings(self):
+    def test_build_job_request_settings(self) -> None:
         jenkins_mock = Mock(spec=jenkins.Jenkins, auth="secret", timeout=2)
         jenkins_mock.build_job_url.return_value = "http://apache.org"
 

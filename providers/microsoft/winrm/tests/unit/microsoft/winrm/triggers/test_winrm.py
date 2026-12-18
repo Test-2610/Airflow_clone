@@ -27,7 +27,7 @@ from airflow.triggers.base import TriggerEvent
 
 
 class TestWinRMCommandOutputTrigger:
-    def test_serialize(self):
+    def test_serialize(self) -> None:
         trigger = WinRMCommandOutputTrigger(
             ssh_conn_id="ssh_conn_id",
             shell_id="043E496C-A9E5-4284-AFCC-78A90E2BCB65",
@@ -52,7 +52,7 @@ class TestWinRMCommandOutputTrigger:
 
     @pytest.mark.asyncio
     @patch("airflow.providers.microsoft.winrm.triggers.winrm.WinRMHook")
-    async def test_run(self, mock_hook):
+    async def test_run(self, mock_hook) -> None:
         trigger = WinRMCommandOutputTrigger(
             ssh_conn_id="ssh_conn_id",
             shell_id="043E496C-A9E5-4284-AFCC-78B5717DF4D73",

@@ -42,19 +42,19 @@ class TestDialect:
         self.test_db_hook.escape_word_format = '"{}"'
         self.test_db_hook.escape_column_names = False
 
-    def test_insert_statement_format(self):
+    def test_insert_statement_format(self) -> None:
         assert Dialect(self.test_db_hook).insert_statement_format == "INSERT INTO {} {} VALUES ({})"
 
-    def test_replace_statement_format(self):
+    def test_replace_statement_format(self) -> None:
         assert Dialect(self.test_db_hook).replace_statement_format == "REPLACE INTO {} {} VALUES ({})"
 
-    def test_escape_word_format(self):
+    def test_escape_word_format(self) -> None:
         assert Dialect(self.test_db_hook).escape_word_format == '"{}"'
 
-    def test_unescape_word(self):
+    def test_unescape_word(self) -> None:
         assert Dialect(self.test_db_hook).unescape_word('"table"') == "table"
 
-    def test_unescape_word_with_different_format(self):
+    def test_unescape_word_with_different_format(self) -> None:
         self.test_db_hook.escape_word_format = "[{}]"
         dialect = Dialect(self.test_db_hook)
         assert dialect.unescape_word("table") == "table"
@@ -66,10 +66,10 @@ class TestDialect:
         assert dialect.unescape_word("[schema].[t@ble]") == "schema.t@ble"
         assert dialect.unescape_word("[schema].table") == "schema.table"
 
-    def test_escape_word(self):
+    def test_escape_word(self) -> None:
         assert Dialect(self.test_db_hook).escape_word('"table"') == '"table"'
 
-    def test_escape_word_with_different_format(self):
+    def test_escape_word_with_different_format(self) -> None:
         self.test_db_hook.escape_word_format = "[{}]"
         dialect = Dialect(self.test_db_hook)
         assert dialect.escape_word("name") == "name"
@@ -79,7 +79,7 @@ class TestDialect:
         assert dialect.escape_word("User") == "[User]"
         assert dialect.escape_word("attributes.id") == "[attributes.id]"
 
-    def test_escape_word_when_all_column_names_must_be_escaped(self):
+    def test_escape_word_when_all_column_names_must_be_escaped(self) -> None:
         self.test_db_hook.escape_word_format = "[{}]"
         self.test_db_hook.escape_column_names = True
         dialect = Dialect(self.test_db_hook)
@@ -90,13 +90,13 @@ class TestDialect:
         assert dialect.escape_word("User") == "[User]"
         assert dialect.escape_word("attributes.id") == "[attributes.id]"
 
-    def test_placeholder(self):
+    def test_placeholder(self) -> None:
         assert Dialect(self.test_db_hook).placeholder == "?"
 
-    def test_extract_schema_from_table(self):
+    def test_extract_schema_from_table(self) -> None:
         assert Dialect.extract_schema_from_table("schema.table") == ("table", "schema")
 
-    def test_get_column_names(self):
+    def test_get_column_names(self) -> None:
         assert Dialect(self.test_db_hook).get_column_names("table", "schema") == [
             "index",
             "name",
@@ -104,17 +104,17 @@ class TestDialect:
             "age",
         ]
 
-    def test_get_target_fields(self):
+    def test_get_target_fields(self) -> None:
         assert Dialect(self.test_db_hook).get_target_fields("table", "schema") == [
             "name",
             "firstname",
             "age",
         ]
 
-    def test_get_primary_keys(self):
+    def test_get_primary_keys(self) -> None:
         assert Dialect(self.test_db_hook).get_primary_keys("table", "schema") == ["id"]
 
-    def test_generate_replace_sql(self):
+    def test_generate_replace_sql(self) -> None:
         values = [
             {"index": 1, "name": "Stallone", "firstname": "Sylvester", "age": "78"},
             {"index": 2, "name": "Statham", "firstname": "Jason", "age": "57"},
@@ -131,7 +131,7 @@ class TestDialect:
         """.strip()
         )
 
-    def test_generate_replace_sql_when_escape_column_names_is_enabled(self):
+    def test_generate_replace_sql_when_escape_column_names_is_enabled(self) -> None:
         values = [
             {"index": 1, "name": "Stallone", "firstname": "Sylvester", "age": "78"},
             {"index": 2, "name": "Statham", "firstname": "Jason", "age": "57"},

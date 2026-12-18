@@ -53,7 +53,7 @@ from tests_common.test_utils.version_compat import AIRFLOW_V_3_0_PLUS, AIRFLOW_V
     ("is_airflow_3_4_plus", "expect_ti_id"),
     [(False, False), (True, True)],
 )
-def test_ti_id_label_is_only_written_from_airflow_3_4(is_airflow_3_4_plus, expect_ti_id):
+def test_ti_id_label_is_only_written_from_airflow_3_4(is_airflow_3_4_plus, expect_ti_id) -> None:
     now = timezone.utcnow()
     ti = SimpleNamespace(
         id="some-ti-id",
@@ -78,7 +78,7 @@ def test_ti_id_label_is_only_written_from_airflow_3_4(is_airflow_3_4_plus, expec
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="CloudLoggingRemoteLogIO only writes on Airflow 3")
 @pytest.mark.parametrize("map_index", [-1, 0, 3])
 @mock.patch("airflow.providers.google.cloud.log.cloud_logging_task_handler.AIRFLOW_V_3_4_PLUS", False)
-def test_read_labels_match_labels_written_for_run_without_logical_date(map_index, tmp_path):
+def test_read_labels_match_labels_written_for_run_without_logical_date(map_index, tmp_path) -> None:
     ti = SimpleNamespace(
         id="some-ti-id",
         task_id="t",
@@ -142,7 +142,7 @@ class TestCloudLoggingRemoteLogIOFromConfig:
             ("logging", "google_key_path"): "/tmp/google-key.json",
         }
     )
-    def test_from_config(self):
+    def test_from_config(self) -> None:
         subject = CloudLoggingRemoteLogIO.from_config()
 
         assert subject.base_log_folder == Path("~/airflow/logs").expanduser()
@@ -158,14 +158,14 @@ class TestCloudLoggingRemoteLogIOFromConfig:
             ("logging", "remote_task_handler_kwargs"): '{"delete_local_copy": true, "max_bytes": 1024}',
         }
     )
-    def test_from_config_applies_io_kwargs_and_filters_file_handler_kwargs(self):
+    def test_from_config_applies_io_kwargs_and_filters_file_handler_kwargs(self) -> None:
         subject = CloudLoggingRemoteLogIO.from_config()
 
         assert subject.delete_local_copy is True
         assert not hasattr(subject, "max_bytes")
 
     @conf_vars({("logging", "remote_task_handler_kwargs"): '["not", "a", "dict"]'})
-    def test_from_config_rejects_non_dict_remote_task_handler_kwargs(self):
+    def test_from_config_rejects_non_dict_remote_task_handler_kwargs(self) -> None:
         with pytest.raises(ValueError, match="remote_task_handler_kwargs"):
             CloudLoggingRemoteLogIO.from_config()
 
@@ -176,12 +176,12 @@ class TestCloudLoggingRemoteLogIOFromConfig:
             pytest.param("stackdriver://host", id="no-path"),
         ],
     )
-    def test_from_config_rejects_remote_base_without_log_name(self, remote_base_log_folder):
+    def test_from_config_rejects_remote_base_without_log_name(self, remote_base_log_folder) -> None:
         with conf_vars({("logging", "remote_base_log_folder"): remote_base_log_folder}):
             with pytest.raises(ValueError, match="Cloud Logging log name"):
                 CloudLoggingRemoteLogIO.from_config()
 
-    def test_provider_registers_stackdriver_scheme(self):
+    def test_provider_registers_stackdriver_scheme(self) -> None:
         from airflow.providers_manager import ProvidersManager
 
         manager = ProvidersManager()
@@ -208,14 +208,14 @@ class TestCloudLoggingRemoteLogIO:
         )
 
     @mock.patch("airflow.providers.google.cloud.log.cloud_logging_task_handler.LoggingServiceV2Client")
-    def test_read_returns_no_logs_when_ti_is_none(self, mock_client):
+    def test_read_returns_no_logs_when_ti_is_none(self, mock_client) -> None:
         assert self.io.read("executor_callbacks/dag/run/cb", None) == ([], None)
         mock_client.assert_not_called()
 
     @mock.patch(
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.LoggingServiceV2Client", autospec=True
     )
-    def test_stream_returns_no_logs_when_ti_is_none(self, mock_client):
+    def test_stream_returns_no_logs_when_ti_is_none(self, mock_client) -> None:
         assert self.io.stream("executor_callbacks/dag/run/cb", None) == ([], [])
         mock_client.assert_not_called()
 
@@ -223,7 +223,7 @@ class TestCloudLoggingRemoteLogIO:
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.get_credentials_and_project_id"
     )
     @mock.patch("airflow.providers.google.cloud.log.cloud_logging_task_handler.LoggingServiceV2Client")
-    def test_read_logs(self, mock_client, mock_get_creds_and_project_id):
+    def test_read_logs(self, mock_client, mock_get_creds_and_project_id) -> None:
         mock_client.return_value.list_log_entries.return_value.pages = iter(
             [_create_list_log_entries_response_mock(["MSG1", "MSG2"], None)]
         )
@@ -281,7 +281,7 @@ class TestCloudLoggingRemoteLogIO:
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.get_credentials_and_project_id"
     )
     @mock.patch("airflow.providers.google.cloud.log.cloud_logging_task_handler.LoggingServiceV2Client")
-    def test_read_logs_empty(self, mock_client, mock_get_creds_and_project_id):
+    def test_read_logs_empty(self, mock_client, mock_get_creds_and_project_id) -> None:
         mock_client.return_value.list_log_entries.return_value.pages = iter(
             [_create_list_log_entries_response_mock([], None)]
         )
@@ -308,7 +308,7 @@ class TestCloudLoggingRemoteLogIO:
     @mock.patch(
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.LoggingServiceV2Client", autospec=True
     )
-    def test_stream_logs(self, mock_client, mock_get_creds_and_project_id):
+    def test_stream_logs(self, mock_client, mock_get_creds_and_project_id) -> None:
         mock_client.return_value.list_log_entries.return_value.pages = iter(
             [_create_list_log_entries_response_mock(["MSG1", "MSG2"], None)]
         )
@@ -341,7 +341,7 @@ class TestCloudLoggingRemoteLogIO:
     @mock.patch(
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.LoggingServiceV2Client", autospec=True
     )
-    def test_stream_logs_empty(self, mock_client, mock_get_creds_and_project_id):
+    def test_stream_logs_empty(self, mock_client, mock_get_creds_and_project_id) -> None:
         mock_client.return_value.list_log_entries.return_value.pages = iter(
             [_create_list_log_entries_response_mock([], None)]
         )
@@ -368,7 +368,7 @@ class TestCloudLoggingRemoteLogIO:
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.get_credentials_and_project_id"
     )
     @mock.patch("airflow.providers.google.cloud.log.cloud_logging_task_handler.gcp_logging.Client")
-    def test_credentials(self, mock_client, mock_get_creds_and_project_id):
+    def test_credentials(self, mock_client, mock_get_creds_and_project_id) -> None:
         mock_get_creds_and_project_id.return_value = ("creds", "project_id")
 
         _ = self.io._client
@@ -389,7 +389,7 @@ class TestCloudLoggingRemoteLogIO:
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.get_credentials_and_project_id"
     )
     @mock.patch("airflow.providers.google.cloud.log.cloud_logging_task_handler.gcp_logging.Client")
-    def test_transport_init(self, mock_client, mock_get_creds_and_project_id):
+    def test_transport_init(self, mock_client, mock_get_creds_and_project_id) -> None:
         mock_get_creds_and_project_id.return_value = ("creds", "project_id")
 
         transport_type = mock.MagicMock()
@@ -406,7 +406,7 @@ class TestCloudLoggingRemoteLogIO:
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.CloudLoggingRemoteLogIO.transport",
         new_callable=PropertyMock,
     )
-    def test_upload_flushes_transport_and_deletes_local(self, mock_transport_prop, mock_rmtree):
+    def test_upload_flushes_transport_and_deletes_local(self, mock_transport_prop, mock_rmtree) -> None:
         io = CloudLoggingRemoteLogIO(
             base_log_folder=self.local_log_location,
             gcp_log_name="airflow",
@@ -432,7 +432,7 @@ class TestCloudLoggingRemoteLogIO:
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.CloudLoggingRemoteLogIO.transport",
         new_callable=PropertyMock,
     )
-    def test_upload_no_delete(self, mock_transport_prop):
+    def test_upload_no_delete(self, mock_transport_prop) -> None:
         io = CloudLoggingRemoteLogIO(
             base_log_folder=self.local_log_location,
             gcp_log_name="airflow",
@@ -451,7 +451,7 @@ class TestCloudLoggingRemoteLogIO:
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.CloudLoggingRemoteLogIO.transport",
         new_callable=PropertyMock,
     )
-    def test_processors_fallback_to_event_labels(self, mock_transport_prop):
+    def test_processors_fallback_to_event_labels(self, mock_transport_prop) -> None:
         mock_transport = mock.MagicMock()
         mock_transport_prop.return_value = mock_transport
 
@@ -497,7 +497,7 @@ class TestCloudLoggingRemoteLogIO:
     @mock.patch(
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.get_credentials_and_project_id"
     )
-    def test_prepare_log_filter(self, mock_get_creds_and_project_id):
+    def test_prepare_log_filter(self, mock_get_creds_and_project_id) -> None:
         mock_get_creds_and_project_id.return_value = ("creds", "project_id")
 
         ti_labels = {
@@ -590,7 +590,7 @@ class TestCloudLoggingRemoteLogIO:
     @mock.patch(
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.get_credentials_and_project_id"
     )
-    def test_prepare_log_filter_escapes_log_path_regex(self, mock_get_creds_and_project_id):
+    def test_prepare_log_filter_escapes_log_path_regex(self, mock_get_creds_and_project_id) -> None:
         mock_get_creds_and_project_id.return_value = ("creds", "project_id")
 
         log_filter = self.io.prepare_log_filter({"task_id": "t"}, log_path='run_id=a"b+c/attempt=1.log')
@@ -680,7 +680,7 @@ class TestCloudLoggingRemoteLogIO:
     @mock.patch(
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.get_credentials_and_project_id"
     )
-    def test_prepare_log_filter_with_custom_resource(self, mock_get_creds_and_project_id):
+    def test_prepare_log_filter_with_custom_resource(self, mock_get_creds_and_project_id) -> None:
         mock_get_creds_and_project_id.return_value = ("creds", "project_id")
 
         io = CloudLoggingRemoteLogIO(
@@ -705,7 +705,7 @@ class TestCloudLoggingRemoteLogIO:
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.get_credentials_and_project_id"
     )
     @mock.patch("airflow.providers.google.cloud.log.cloud_logging_task_handler.gcp_logging.Client")
-    def test_processors_sends_to_transport(self, mock_client, mock_get_creds_and_project_id):
+    def test_processors_sends_to_transport(self, mock_client, mock_get_creds_and_project_id) -> None:
         mock_get_creds_and_project_id.return_value = ("creds", "project_id")
 
         mock_transport_type = mock.MagicMock()
@@ -819,7 +819,7 @@ class TestCloudLoggingRemoteLogIOAssetWatcherLogs:
         )
         self.client.list_log_entries.return_value.pages = self.pages
 
-    def test_a_watchers_line_is_sent_whole(self):
+    def test_a_watchers_line_is_sent_whole(self) -> None:
         event = {
             "timestamp": "2026-12-08T10:00:00.000001Z",
             "level": "info",
@@ -848,13 +848,13 @@ class TestCloudLoggingRemoteLogIOAssetWatcherLogs:
             pytest.param({"event": "a watcher's line", "ratio": float("nan")}, WATCHER_LOG, id="nan"),
         ],
     )
-    def test_other_lines_are_sent_as_their_message(self, event, log_path):
+    def test_other_lines_are_sent_as_their_message(self, event, log_path) -> None:
         message, labels = self._send(event, log_path)
 
         assert message == event["event"]
         assert labels == {"log_path": log_path}
 
-    def test_a_watchers_line_is_read_back_as_written_to_its_file(self):
+    def test_a_watchers_line_is_read_back_as_written_to_its_file(self) -> None:
         written = [
             {
                 "timestamp": f"2026-12-08T10:00:0{i}.000001Z",
@@ -895,7 +895,7 @@ class TestCloudLoggingRemoteLogIOAssetWatcherLogs:
             pytest.param({"seconds": 2.0, "stats": {"ratio": -0.0}}, id="whole-floats"),
         ],
     )
-    def test_a_number_cloud_logging_cannot_store_exactly_is_read_back_as_written(self, fields):
+    def test_a_number_cloud_logging_cannot_store_exactly_is_read_back_as_written(self, fields) -> None:
         event = {
             "timestamp": "2026-12-08T10:00:00.000001Z",
             "level": "info",
@@ -912,7 +912,7 @@ class TestCloudLoggingRemoteLogIOAssetWatcherLogs:
         # Cloud Logging stores numbers as doubles, so the line also carries its exact text.
         assert payload["airflow_exact_line"] == json.dumps(event)
 
-    def test_a_line_with_a_field_named_as_its_exact_text_is_read_back_as_written(self):
+    def test_a_line_with_a_field_named_as_its_exact_text_is_read_back_as_written(self) -> None:
         event = {"event": "Poll", "trigger_id": 5, "airflow_exact_line": "the watcher's own field"}
         payload, _ = self._send(event)
         self._store([_stored_entry(payload)])
@@ -922,7 +922,7 @@ class TestCloudLoggingRemoteLogIOAssetWatcherLogs:
         assert json.loads(logs[0]) == event
         assert payload["airflow_exact_line"] == json.dumps(event)
 
-    def test_a_line_sent_as_its_message_only_is_read_with_its_time_and_level(self):
+    def test_a_line_sent_as_its_message_only_is_read_with_its_time_and_level(self) -> None:
         self._store(
             [
                 _stored_entry(
@@ -942,7 +942,7 @@ class TestCloudLoggingRemoteLogIOAssetWatcherLogs:
             "trigger_id": 5,
         }
 
-    def test_a_watchers_directory_is_read_as_one_log_per_file(self):
+    def test_a_watchers_directory_is_read_as_one_log_per_file(self) -> None:
         jobless = "triggers/trigger_id=5/triggerer_job_id=0b6a51e4-6c8e-4a0d-9a43-4b4e8f3c2d11/trigger.log"
         self._store(
             [
@@ -966,7 +966,7 @@ class TestCloudLoggingRemoteLogIOAssetWatcherLogs:
         # The trailing slash keeps trigger 5's directory from matching trigger 50's.
         assert request.filter.splitlines()[2:] == [r'labels.log_path=~"^triggers/trigger_id=5/"']
 
-    def test_a_watchers_directory_is_streamed_as_one_stream_per_file(self):
+    def test_a_watchers_directory_is_streamed_as_one_stream_per_file(self) -> None:
         jobless = "triggers/trigger_id=5/triggerer_job_id=0b6a51e4-6c8e-4a0d-9a43-4b4e8f3c2d11/trigger.log"
         self._store(
             [
@@ -988,7 +988,7 @@ class TestCloudLoggingRemoteLogIOAssetWatcherLogs:
             ["b"],
         ]
 
-    def test_stream_stops_at_the_newest_tail_lines(self):
+    def test_stream_stops_at_the_newest_tail_lines(self) -> None:
         self._store(
             [_stored_entry({"event": "4", "trigger_id": 5}), _stored_entry({"event": "3", "trigger_id": 5})],
             [_stored_entry({"event": "2", "trigger_id": 5}), _stored_entry({"event": "1", "trigger_id": 5})],
@@ -1004,7 +1004,7 @@ class TestCloudLoggingRemoteLogIOAssetWatcherLogs:
         # The page after the one holding the third line is not asked for.
         assert next(self.pages).entries[0].json_payload["event"] == "0"
 
-    def test_stream_reads_multiple_pages_past_page_size(self):
+    def test_stream_reads_multiple_pages_past_page_size(self) -> None:
         pages = [
             [_stored_entry({"event": str(i), "trigger_id": 5}) for i in range(start, start - 1000, -1)]
             for start in (4000, 3000, 2000, 1000)
@@ -1028,11 +1028,11 @@ class TestCloudLoggingRemoteLogIOAssetWatcherLogs:
             pytest.param(-1, id="negative"),
         ],
     )
-    def test_stream_with_non_positive_tail_lines_reads_nothing(self, tail_lines):
+    def test_stream_with_non_positive_tail_lines_reads_nothing(self, tail_lines) -> None:
         assert self.io.stream(WATCHER_LOG, None, tail_lines=tail_lines) == ([], [])
         self.client.list_log_entries.assert_not_called()
 
-    def test_stream_without_tail_lines_reads_one_page(self):
+    def test_stream_without_tail_lines_reads_one_page(self) -> None:
         newest = [_stored_entry({"event": str(i), "trigger_id": 5}) for i in range(1000, 0, -1)]
         self._store(newest, [_stored_entry({"event": "0", "trigger_id": 5})])
 
@@ -1045,7 +1045,7 @@ class TestCloudLoggingRemoteLogIOAssetWatcherLogs:
         assert self.client.list_log_entries.call_args.kwargs["request"].page_size == 1000
         assert next(self.pages).entries[0].json_payload["event"] == "0"
 
-    def test_read_without_tail_lines_reads_one_page(self):
+    def test_read_without_tail_lines_reads_one_page(self) -> None:
         newest = [_stored_entry({"event": str(i), "trigger_id": 5}) for i in range(1000, 0, -1)]
         self._store(newest, [_stored_entry({"event": "0", "trigger_id": 5})])
 
@@ -1057,7 +1057,7 @@ class TestCloudLoggingRemoteLogIOAssetWatcherLogs:
         assert next(self.pages).entries[0].json_payload["event"] == "0"
 
     @pytest.mark.parametrize("method_name", ["stream", "read"])
-    def test_a_watcher_without_stored_lines_reads_nothing(self, method_name):
+    def test_a_watcher_without_stored_lines_reads_nothing(self, method_name) -> None:
         self._store([])
 
         assert getattr(self.io, method_name)(WATCHER_LOG, None) == ([], [])
@@ -1072,7 +1072,7 @@ class TestCloudLoggingRemoteLogIOAssetWatcherLogs:
             'triggers/trigger_id=5/triggerer_job_id=3"/trigger.log',
         ],
     )
-    def test_read_without_a_task_instance_finds_nothing_but_a_watchers_lines(self, relative_path):
+    def test_read_without_a_task_instance_finds_nothing_but_a_watchers_lines(self, relative_path) -> None:
         assert self.io.read(relative_path, None) == ([], None)
         assert self.io.stream(relative_path, None) == ([], [])
         self.client.list_log_entries.assert_not_called()
@@ -1081,7 +1081,7 @@ class TestCloudLoggingRemoteLogIOAssetWatcherLogs:
 @pytest.mark.usefixtures("clean_cloud_logging_handlers")
 @mock.patch("airflow.providers.google.cloud.log.cloud_logging_task_handler.get_credentials_and_project_id")
 @mock.patch("airflow.providers.google.cloud.log.cloud_logging_task_handler.gcp_logging.Client")
-def test_should_pass_message_to_client(mock_client, mock_get_creds_and_project_id):
+def test_should_pass_message_to_client(mock_client, mock_get_creds_and_project_id) -> None:
     mock_get_creds_and_project_id.return_value = ("creds", "project_id")
 
     transport_type = mock.MagicMock()
@@ -1103,7 +1103,7 @@ def test_should_pass_message_to_client(mock_client, mock_get_creds_and_project_i
 @pytest.mark.usefixtures("clean_cloud_logging_handlers")
 @mock.patch("airflow.providers.google.cloud.log.cloud_logging_task_handler.get_credentials_and_project_id")
 @mock.patch("airflow.providers.google.cloud.log.cloud_logging_task_handler.gcp_logging.Client")
-def test_should_use_configured_log_name(mock_client, mock_get_creds_and_project_id):
+def test_should_use_configured_log_name(mock_client, mock_get_creds_and_project_id) -> None:
     import importlib
 
     from airflow import settings
@@ -1194,7 +1194,7 @@ class TestCloudLoggingHandlerTask:
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.get_credentials_and_project_id"
     )
     @mock.patch("airflow.providers.google.cloud.log.cloud_logging_task_handler.gcp_logging.Client")
-    def test_should_set_labels(self, mock_client, mock_get_creds_and_project_id):
+    def test_should_set_labels(self, mock_client, mock_get_creds_and_project_id) -> None:
         mock_get_creds_and_project_id.return_value = ("creds", "project_id")
 
         cloud_logging_task_handler = self._setup_handler()
@@ -1219,7 +1219,7 @@ class TestCloudLoggingHandlerTask:
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.get_credentials_and_project_id"
     )
     @mock.patch("airflow.providers.google.cloud.log.cloud_logging_task_handler.gcp_logging.Client")
-    def test_should_append_labels(self, mock_client, mock_get_creds_and_project_id):
+    def test_should_append_labels(self, mock_client, mock_get_creds_and_project_id) -> None:
         mock_get_creds_and_project_id.return_value = ("creds", "project_id")
 
         cloud_logging_task_handler = self._setup_handler(
@@ -1247,7 +1247,7 @@ class TestCloudLoggingHandlerTask:
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.get_credentials_and_project_id"
     )
     @mock.patch("airflow.providers.google.cloud.log.cloud_logging_task_handler.LoggingServiceV2Client")
-    def test_should_read_logs_for_all_try(self, mock_client, mock_get_creds_and_project_id):
+    def test_should_read_logs_for_all_try(self, mock_client, mock_get_creds_and_project_id) -> None:
         mock_client.return_value.list_log_entries.return_value.pages = iter(
             [_create_list_log_entries_response_mock(["MSG1", "MSG2"], None)]
         )
@@ -1279,7 +1279,7 @@ class TestCloudLoggingHandlerTask:
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.get_credentials_and_project_id"
     )
     @mock.patch("airflow.providers.google.cloud.log.cloud_logging_task_handler.LoggingServiceV2Client")
-    def test_should_read_logs_for_task_with_quote(self, mock_client, mock_get_creds_and_project_id):
+    def test_should_read_logs_for_task_with_quote(self, mock_client, mock_get_creds_and_project_id) -> None:
         mock_client.return_value.list_log_entries.return_value.pages = iter(
             [_create_list_log_entries_response_mock(["MSG1", "MSG2"], None)]
         )
@@ -1312,7 +1312,7 @@ class TestCloudLoggingHandlerTask:
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.get_credentials_and_project_id"
     )
     @mock.patch("airflow.providers.google.cloud.log.cloud_logging_task_handler.LoggingServiceV2Client")
-    def test_should_read_logs_for_single_try(self, mock_client, mock_get_creds_and_project_id):
+    def test_should_read_logs_for_single_try(self, mock_client, mock_get_creds_and_project_id) -> None:
         mock_client.return_value.list_log_entries.return_value.pages = iter(
             [_create_list_log_entries_response_mock(["MSG1", "MSG2"], None)]
         )
@@ -1346,7 +1346,7 @@ class TestCloudLoggingHandlerTask:
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.get_credentials_and_project_id"
     )
     @mock.patch("airflow.providers.google.cloud.log.cloud_logging_task_handler.LoggingServiceV2Client")
-    def test_should_read_logs_with_pagination(self, mock_client, mock_get_creds_and_project_id):
+    def test_should_read_logs_with_pagination(self, mock_client, mock_get_creds_and_project_id) -> None:
         mock_client.return_value.list_log_entries.side_effect = [
             mock.MagicMock(pages=iter([_create_list_log_entries_response_mock(["MSG1", "MSG2"], "TOKEN1")])),
             mock.MagicMock(pages=iter([_create_list_log_entries_response_mock(["MSG3", "MSG4"], None)])),
@@ -1405,7 +1405,7 @@ class TestCloudLoggingHandlerTask:
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.get_credentials_and_project_id"
     )
     @mock.patch("airflow.providers.google.cloud.log.cloud_logging_task_handler.LoggingServiceV2Client")
-    def test_should_read_logs_with_download(self, mock_client, mock_get_creds_and_project_id):
+    def test_should_read_logs_with_download(self, mock_client, mock_get_creds_and_project_id) -> None:
         mock_client.return_value.list_log_entries.side_effect = [
             mock.MagicMock(pages=iter([_create_list_log_entries_response_mock(["MSG1", "MSG2"], "TOKEN1")])),
             mock.MagicMock(pages=iter([_create_list_log_entries_response_mock(["MSG3", "MSG4"], None)])),
@@ -1422,7 +1422,7 @@ class TestCloudLoggingHandlerTask:
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.get_credentials_and_project_id"
     )
     @mock.patch("airflow.providers.google.cloud.log.cloud_logging_task_handler.LoggingServiceV2Client")
-    def test_should_read_logs_with_custom_resources(self, mock_client, mock_get_creds_and_project_id):
+    def test_should_read_logs_with_custom_resources(self, mock_client, mock_get_creds_and_project_id) -> None:
         mock_get_creds_and_project_id.return_value = ("creds", "project_id")
         resource = Resource(
             type="cloud_composer_environment",
@@ -1465,7 +1465,7 @@ class TestCloudLoggingHandlerTask:
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.get_credentials_and_project_id"
     )
     @mock.patch("airflow.providers.google.cloud.log.cloud_logging_task_handler.gcp_logging.Client")
-    def test_should_use_credentials(self, mock_client, mock_get_creds_and_project_id):
+    def test_should_use_credentials(self, mock_client, mock_get_creds_and_project_id) -> None:
         mock_get_creds_and_project_id.return_value = ("creds", "project_id")
 
         cloud_logging_task_handler = CloudLoggingTaskHandler(gcp_key_path="KEY_PATH")
@@ -1597,7 +1597,7 @@ class TestCloudLoggingTaskHandlerExceptionHandling:
         "airflow.providers.google.cloud.log.cloud_logging_task_handler.get_credentials_and_project_id"
     )
     @mock.patch("airflow.providers.google.cloud.log.cloud_logging_task_handler.gcp_logging.Client")
-    def test_close_does_not_build_unused_transport(self, mock_client, mock_get_creds_and_project_id):
+    def test_close_does_not_build_unused_transport(self, mock_client, mock_get_creds_and_project_id) -> None:
         mock_get_creds_and_project_id.return_value = ("creds", "project_id")
         transport_cls = mock.create_autospec(BackgroundThreadTransport)
         handler = CloudLoggingTaskHandler(transport=transport_cls)
@@ -1606,7 +1606,7 @@ class TestCloudLoggingTaskHandlerExceptionHandling:
 
         transport_cls.assert_not_called()
 
-    def test_close_swallows_transport_flush_errors(self, capsys):
+    def test_close_swallows_transport_flush_errors(self, capsys) -> None:
         """``close()`` must never raise — even when transport ``flush()`` fails."""
         handler = CloudLoggingTaskHandler()
         broken_transport = mock.MagicMock()

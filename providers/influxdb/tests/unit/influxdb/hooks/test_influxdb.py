@@ -38,7 +38,7 @@ class TestInfluxDbHook:
         self.influxdb_hook.get_connection = mock.Mock(return_value=self.connection)
 
     @mock.patch("airflow.providers.influxdb.hooks.influxdb.InfluxDBClient")
-    def test_get_conn(self, influx_db_client):
+    def test_get_conn(self, influx_db_client) -> None:
         self.influxdb_hook.get_conn()
 
         assert self.influxdb_hook.uri == "http://localhost:8086"
@@ -60,34 +60,34 @@ class TestInfluxDbHook:
             pytest.param("http", 9999, "http://localhost:9999", id="explicit-port-wins"),
         ],
     )
-    def test_get_uri(self, schema, port, expected_uri):
+    def test_get_uri(self, schema, port, expected_uri) -> None:
         conn = Connection(schema=schema, host="localhost", port=port)
 
         assert self.influxdb_hook.get_uri(conn) == expected_uri
 
     @mock.patch("airflow.providers.influxdb.hooks.influxdb.InfluxDBClient")
-    def test_write_opens_connection(self, influx_db_client):
+    def test_write_opens_connection(self, influx_db_client) -> None:
         self.influxdb_hook.write("bucket", "point", "location", "Prague", "temperature", 25.3, True)
 
         write_api = influx_db_client.return_value.write_api.return_value
         write_api.write.assert_called_once()
 
     @mock.patch("airflow.providers.influxdb.hooks.influxdb.InfluxDBClient")
-    def test_create_organization_opens_connection(self, influx_db_client):
+    def test_create_organization_opens_connection(self, influx_db_client) -> None:
         self.influxdb_hook.create_organization("my-org")
 
         organizations_api = influx_db_client.return_value.organizations_api.return_value
         organizations_api.create_organization.assert_called_once_with(name="my-org")
 
     @mock.patch("airflow.providers.influxdb.hooks.influxdb.InfluxDBClient")
-    def test_delete_organization_opens_connection(self, influx_db_client):
+    def test_delete_organization_opens_connection(self, influx_db_client) -> None:
         self.influxdb_hook.delete_organization("org-id")
 
         organizations_api = influx_db_client.return_value.organizations_api.return_value
         organizations_api.delete_organization.assert_called_once_with(org_id="org-id")
 
     @mock.patch("airflow.providers.influxdb.hooks.influxdb.InfluxDBClient")
-    def test_create_bucket_forwards_retention_rules(self, influx_db_client):
+    def test_create_bucket_forwards_retention_rules(self, influx_db_client) -> None:
         retention_rules = mock.sentinel.retention_rules
 
         self.influxdb_hook.create_bucket("bucket", "description", "org-id", retention_rules)
@@ -101,14 +101,14 @@ class TestInfluxDbHook:
         )
 
     @mock.patch("airflow.providers.influxdb.hooks.influxdb.InfluxDBClient")
-    def test_find_bucket_id_by_name_opens_connection(self, influx_db_client):
+    def test_find_bucket_id_by_name_opens_connection(self, influx_db_client) -> None:
         buckets_api = influx_db_client.return_value.buckets_api.return_value
         buckets_api.find_bucket_by_name.return_value = mock.Mock(id="bucket-id")
 
         assert self.influxdb_hook.find_bucket_id_by_name("bucket") == "bucket-id"
 
     @mock.patch("airflow.providers.influxdb.hooks.influxdb.InfluxDBClient")
-    def test_delete_bucket_opens_connection(self, influx_db_client):
+    def test_delete_bucket_opens_connection(self, influx_db_client) -> None:
         buckets_api = influx_db_client.return_value.buckets_api.return_value
         buckets_api.find_bucket_by_name.return_value = mock.Mock(id="bucket-id")
 
@@ -117,7 +117,7 @@ class TestInfluxDbHook:
         buckets_api.delete_bucket.assert_called_once_with("bucket-id")
 
     @mock.patch("airflow.providers.influxdb.hooks.influxdb.InfluxDBClient")
-    def test_query(self, influx_db_client):
+    def test_query(self, influx_db_client) -> None:
         influxdb_query = 'SELECT "duration" FROM "pyexample"'
 
         self.influxdb_hook.query(influxdb_query)
@@ -126,7 +126,7 @@ class TestInfluxDbHook:
         query_api.query.assert_called_once_with(influxdb_query)
 
     @mock.patch("airflow.providers.influxdb.hooks.influxdb.InfluxDBClient")
-    def test_query_to_df(self, influx_db_client):
+    def test_query_to_df(self, influx_db_client) -> None:
         influxdb_query = 'SELECT "duration" FROM "pyexample"'
 
         self.influxdb_hook.query_to_df(influxdb_query)

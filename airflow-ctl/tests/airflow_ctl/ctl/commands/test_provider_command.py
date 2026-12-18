@@ -62,7 +62,7 @@ class TestProviderCommands:
         ],
         ids=["summary", "full", "full-short"],
     )
-    def test_get_provider(self, api_client_maker, extra_args, expected):
+    def test_get_provider(self, api_client_maker, extra_args, expected) -> None:
         api_client = api_client_maker(
             path=f"/api/v2/providers/{self.provider_name}",
             response_json=self.provider_response.model_dump(mode="json", by_alias=True),
@@ -86,7 +86,7 @@ class TestProviderCommands:
         "documentation_url": "https://airflow.apache.org/docs/apache-airflow-providers-sendgrid/4.2.5",
     }
 
-    def test_get_provider_full_keeps_all_metadata(self, api_client_maker):
+    def test_get_provider_full_keeps_all_metadata(self, api_client_maker) -> None:
         provider_response = ProviderDetailsResponse(
             package_name=self.sendgrid_name,
             version="4.2.5",

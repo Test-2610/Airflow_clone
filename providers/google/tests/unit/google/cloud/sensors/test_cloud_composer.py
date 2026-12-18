@@ -76,7 +76,7 @@ class TestCloudComposerDAGRunSensor:
     @pytest.mark.parametrize("use_rest_api", [True, False])
     @pytest.mark.parametrize("composer_airflow_version", [2, 3])
     @mock.patch("airflow.providers.google.cloud.sensors.cloud_composer.CloudComposerHook")
-    def test_wait_ready(self, mock_hook, composer_airflow_version, use_rest_api):
+    def test_wait_ready(self, mock_hook, composer_airflow_version, use_rest_api) -> None:
         mock_hook.return_value.wait_command_execution_result.return_value = TEST_EXEC_RESULT(
             "success", "execution_date" if composer_airflow_version < 3 else "logical_date"
         )
@@ -100,7 +100,7 @@ class TestCloudComposerDAGRunSensor:
     @pytest.mark.parametrize("use_rest_api", [True, False])
     @pytest.mark.parametrize("composer_airflow_version", [2, 3])
     @mock.patch("airflow.providers.google.cloud.sensors.cloud_composer.CloudComposerHook")
-    def test_wait_not_ready(self, mock_hook, composer_airflow_version, use_rest_api):
+    def test_wait_not_ready(self, mock_hook, composer_airflow_version, use_rest_api) -> None:
         mock_hook.return_value.wait_command_execution_result.return_value = TEST_EXEC_RESULT(
             "running", "execution_date" if composer_airflow_version < 3 else "logical_date"
         )
@@ -124,7 +124,7 @@ class TestCloudComposerDAGRunSensor:
     @pytest.mark.parametrize("use_rest_api", [True, False])
     @pytest.mark.parametrize("composer_airflow_version", [2, 3])
     @mock.patch("airflow.providers.google.cloud.sensors.cloud_composer.CloudComposerHook")
-    def test_dag_runs_empty(self, mock_hook, composer_airflow_version, use_rest_api):
+    def test_dag_runs_empty(self, mock_hook, composer_airflow_version, use_rest_api) -> None:
         mock_hook.return_value.wait_command_execution_result.return_value = {
             "output": [{"line_number": 1, "content": json.dumps([])}],
             "output_end": True,
@@ -151,7 +151,7 @@ class TestCloudComposerDAGRunSensor:
     @pytest.mark.parametrize("use_rest_api", [True, False])
     @pytest.mark.parametrize("composer_airflow_version", [2, 3])
     @mock.patch("airflow.providers.google.cloud.sensors.cloud_composer.CloudComposerHook")
-    def test_composer_dag_run_id_wait_ready(self, mock_hook, composer_airflow_version, use_rest_api):
+    def test_composer_dag_run_id_wait_ready(self, mock_hook, composer_airflow_version, use_rest_api) -> None:
         mock_hook.return_value.wait_command_execution_result.return_value = TEST_EXEC_RESULT(
             "success", "execution_date" if composer_airflow_version < 3 else "logical_date"
         )
@@ -204,7 +204,7 @@ class TestCloudComposerDAGRunSensor:
 class TestCloudComposerExternalTaskSensor:
     @pytest.mark.parametrize("composer_airflow_version", [2, 3])
     @mock.patch("airflow.providers.google.cloud.sensors.cloud_composer.CloudComposerHook")
-    def test_wait_ready(self, mock_hook, composer_airflow_version):
+    def test_wait_ready(self, mock_hook, composer_airflow_version) -> None:
         mock_hook.return_value.get_task_instances.return_value = TEST_GET_TASK_INSTANCES_RESULT(
             "success",
             "execution_date" if composer_airflow_version < 3 else "logical_date",
@@ -225,7 +225,7 @@ class TestCloudComposerExternalTaskSensor:
 
     @pytest.mark.parametrize("composer_airflow_version", [2, 3])
     @mock.patch("airflow.providers.google.cloud.sensors.cloud_composer.CloudComposerHook")
-    def test_wait_not_ready(self, mock_hook, composer_airflow_version):
+    def test_wait_not_ready(self, mock_hook, composer_airflow_version) -> None:
         mock_hook.return_value.get_task_instances.return_value = TEST_GET_TASK_INSTANCES_RESULT(
             "running",
             "execution_date" if composer_airflow_version < 3 else "logical_date",
@@ -246,7 +246,7 @@ class TestCloudComposerExternalTaskSensor:
 
     @pytest.mark.parametrize("composer_airflow_version", [2, 3])
     @mock.patch("airflow.providers.google.cloud.sensors.cloud_composer.CloudComposerHook")
-    def test_task_instances_empty(self, mock_hook, composer_airflow_version):
+    def test_task_instances_empty(self, mock_hook, composer_airflow_version) -> None:
         mock_hook.return_value.get_task_instances.return_value = {
             "task_instances": [],
             "total_entries": 0,
@@ -266,7 +266,7 @@ class TestCloudComposerExternalTaskSensor:
 
     @pytest.mark.parametrize("composer_airflow_version", [2, 3])
     @mock.patch("airflow.providers.google.cloud.sensors.cloud_composer.CloudComposerHook")
-    def test_composer_external_task_id_wait_ready(self, mock_hook, composer_airflow_version):
+    def test_composer_external_task_id_wait_ready(self, mock_hook, composer_airflow_version) -> None:
         mock_hook.return_value.get_task_instances.return_value = TEST_GET_TASK_INSTANCES_RESULT(
             "success",
             "execution_date" if composer_airflow_version < 3 else "logical_date",
@@ -288,7 +288,7 @@ class TestCloudComposerExternalTaskSensor:
 
     @pytest.mark.parametrize("composer_airflow_version", [2, 3])
     @mock.patch("airflow.providers.google.cloud.sensors.cloud_composer.CloudComposerHook")
-    def test_composer_external_task_id_wait_not_ready(self, mock_hook, composer_airflow_version):
+    def test_composer_external_task_id_wait_not_ready(self, mock_hook, composer_airflow_version) -> None:
         mock_hook.return_value.get_task_instances.return_value = TEST_GET_TASK_INSTANCES_RESULT(
             "running",
             "execution_date" if composer_airflow_version < 3 else "logical_date",
@@ -310,7 +310,7 @@ class TestCloudComposerExternalTaskSensor:
 
     @pytest.mark.parametrize("composer_airflow_version", [2, 3])
     @mock.patch("airflow.providers.google.cloud.sensors.cloud_composer.CloudComposerHook")
-    def test_composer_external_task_group_id_wait_ready(self, mock_hook, composer_airflow_version):
+    def test_composer_external_task_group_id_wait_ready(self, mock_hook, composer_airflow_version) -> None:
         mock_hook.return_value.get_task_instances.return_value = TEST_GET_TASK_INSTANCES_RESULT(
             "success",
             "execution_date" if composer_airflow_version < 3 else "logical_date",
@@ -352,7 +352,7 @@ class TestCloudComposerExternalTaskSensor:
 
         assert not task.poke(context={"logical_date": datetime(2024, 5, 23, 0, 0, 0)})
 
-    def test_init_does_not_wrap_task_id_into_task_ids(self):
+    def test_init_does_not_wrap_task_id_into_task_ids(self) -> None:
         task = CloudComposerExternalTaskSensor(
             task_id="task-id",
             project_id=TEST_PROJECT_ID,
@@ -366,7 +366,7 @@ class TestCloudComposerExternalTaskSensor:
         assert task.composer_external_task_ids is None
 
     @mock.patch("airflow.providers.google.cloud.sensors.cloud_composer.CloudComposerHook")
-    def test_poke_wraps_task_id_into_task_ids(self, mock_hook):
+    def test_poke_wraps_task_id_into_task_ids(self, mock_hook) -> None:
         mock_hook.return_value.get_task_instances.return_value = TEST_GET_TASK_INSTANCES_RESULT(
             "success",
             "logical_date",
@@ -389,7 +389,7 @@ class TestCloudComposerExternalTaskSensor:
         assert task.poke(context=context)
         assert task.composer_external_task_ids == [TEST_COMPOSER_EXTERNAL_TASK_ID]
 
-    def test_init_keeps_empty_task_ids_until_poke(self):
+    def test_init_keeps_empty_task_ids_until_poke(self) -> None:
         task = CloudComposerExternalTaskSensor(
             task_id="task-id",
             project_id=TEST_PROJECT_ID,
@@ -402,7 +402,7 @@ class TestCloudComposerExternalTaskSensor:
         assert task.composer_external_task_ids == []
 
     @mock.patch("airflow.providers.google.cloud.sensors.cloud_composer.CloudComposerHook")
-    def test_poke_treats_empty_task_ids_as_unset(self, mock_hook):
+    def test_poke_treats_empty_task_ids_as_unset(self, mock_hook) -> None:
         mock_hook.return_value.get_task_instances.return_value = TEST_GET_TASK_INSTANCES_RESULT(
             "success",
             "logical_date",
@@ -422,7 +422,7 @@ class TestCloudComposerExternalTaskSensor:
         task.poke(context={"logical_date": datetime(2024, 5, 23, 0, 0, 0)})
         assert task.composer_external_task_ids is None
 
-    def test_task_id_and_task_ids_are_exclusive_after_render(self):
+    def test_task_id_and_task_ids_are_exclusive_after_render(self) -> None:
         task = CloudComposerExternalTaskSensor(
             task_id="task-id",
             project_id=TEST_PROJECT_ID,
@@ -436,7 +436,7 @@ class TestCloudComposerExternalTaskSensor:
         with pytest.raises(ValueError, match="Only one of `composer_external_task_id`"):
             task.poke(context={"logical_date": datetime(2024, 5, 23, 0, 0, 0)})
 
-    def test_empty_task_ids_list_normalizes_before_exclusivity_check(self):
+    def test_empty_task_ids_list_normalizes_before_exclusivity_check(self) -> None:
         task = CloudComposerExternalTaskSensor(
             task_id="task-id",
             project_id=TEST_PROJECT_ID,
@@ -458,7 +458,7 @@ class TestCloudComposerExternalTaskSensor:
         assert task.composer_external_task_ids is None
         assert task.composer_external_task_group_id == TEST_COMPOSER_EXTERNAL_TASK_GROUP_ID
 
-    def test_empty_task_ids_use_dag_state_validation_after_normalize(self):
+    def test_empty_task_ids_use_dag_state_validation_after_normalize(self) -> None:
         task = CloudComposerExternalTaskSensor(
             task_id="task-id",
             project_id=TEST_PROJECT_ID,
@@ -473,7 +473,7 @@ class TestCloudComposerExternalTaskSensor:
         with pytest.raises(ValueError, match="composer_external_task_id.*is `None`"):
             task.poke(context={"logical_date": datetime(2024, 5, 23, 0, 0, 0)})
 
-    def test_templated_task_id_is_normalized_after_rendering(self):
+    def test_templated_task_id_is_normalized_after_rendering(self) -> None:
         task = CloudComposerExternalTaskSensor(
             task_id="task-id",
             project_id=TEST_PROJECT_ID,
@@ -496,7 +496,7 @@ class TestCloudComposerExternalTaskSensor:
 
         assert task.composer_external_task_ids == [TEST_COMPOSER_EXTERNAL_TASK_ID]
 
-    def test_state_validation_uses_rendered_target(self):
+    def test_state_validation_uses_rendered_target(self) -> None:
         task = CloudComposerExternalTaskSensor(
             task_id="task-id",
             project_id=TEST_PROJECT_ID,
@@ -513,7 +513,7 @@ class TestCloudComposerExternalTaskSensor:
         with pytest.raises(ValueError, match="composer_external_task_id.*is `None`"):
             task.execute(context={})
 
-    def test_templated_empty_task_ids_do_not_conflict_with_task_group(self):
+    def test_templated_empty_task_ids_do_not_conflict_with_task_group(self) -> None:
         task = CloudComposerExternalTaskSensor(
             task_id="task-id",
             project_id=TEST_PROJECT_ID,
@@ -536,7 +536,7 @@ class TestCloudComposerExternalTaskSensor:
         assert task.composer_external_task_ids is None
         assert task.composer_external_task_group_id == TEST_COMPOSER_EXTERNAL_TASK_GROUP_ID
 
-    def test_execute_complete_normalizes_single_task_id_for_failed_event(self):
+    def test_execute_complete_normalizes_single_task_id_for_failed_event(self) -> None:
         """Deferrable resume hits execute_complete on a fresh instance; normalize first."""
         task = CloudComposerExternalTaskSensor(
             task_id="task-id",

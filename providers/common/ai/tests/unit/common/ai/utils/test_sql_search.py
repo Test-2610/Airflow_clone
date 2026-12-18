@@ -45,7 +45,7 @@ class TestKeywordTableSearchBackend:
             pytest.param("   ", [], id="blank-query"),
         ],
     )
-    def test_ranking(self, query, expected):
+    def test_ranking(self, query, expected) -> None:
         assert _search(query) == expected
 
     @pytest.mark.parametrize(
@@ -55,7 +55,7 @@ class TestKeywordTableSearchBackend:
             pytest.param("astro", ["MODEL_CRM.SF_ASTRO_ORGS"], id="table-part-still-matches"),
         ],
     )
-    def test_schema_is_not_matched_as_part_of_the_name(self, query, expected):
+    def test_schema_is_not_matched_as_part_of_the_name(self, query, expected) -> None:
         catalog = [
             ("MODEL_CRM.SF_ASTRO_ORGS", "Salesforce organisations"),
             ("MODEL_CRM.CRM_CONTACTS", None),
@@ -64,7 +64,7 @@ class TestKeywordTableSearchBackend:
         result = KeywordTableSearchBackend().search_tables(query, 10, get_catalog=lambda: catalog)
         assert [name for name, _ in result] == expected
 
-    def test_ties_break_by_name_and_limit_applies(self):
+    def test_ties_break_by_name_and_limit_applies(self) -> None:
         catalog = [("b_t", None), ("a_t", None), ("c_t", None)]
         result = KeywordTableSearchBackend().search_tables("t", 2, get_catalog=lambda: catalog)
         assert result == [("a_t", None), ("b_t", None)]

@@ -96,16 +96,16 @@ class TestGlueCrawlerHook:
             f"arn:aws:glue:{self.hook.conn_region_name}:{DEFAULT_ACCOUNT_ID}:crawler/{mock_crawler_name}"
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.hook.aws_conn_id == "aws_default"
 
     @mock.patch.object(GlueCrawlerHook, "get_conn")
-    def test_has_crawler(self, mock_get_conn):
+    def test_has_crawler(self, mock_get_conn) -> None:
         assert self.hook.has_crawler(mock_crawler_name) is True
         mock_get_conn.return_value.get_crawler.assert_called_once_with(Name=mock_crawler_name)
 
     @mock.patch.object(GlueCrawlerHook, "get_conn")
-    def test_has_crawler_crawled_doesnt_exists(self, mock_get_conn):
+    def test_has_crawler_crawled_doesnt_exists(self, mock_get_conn) -> None:
         class MockException(Exception):
             pass
 
@@ -116,7 +116,7 @@ class TestGlueCrawlerHook:
 
     @mock_aws
     @mock.patch.object(GlueCrawlerHook, "get_conn")
-    def test_update_crawler_needed(self, mock_get_conn):
+    def test_update_crawler_needed(self, mock_get_conn) -> None:
         mock_get_conn.return_value.get_crawler.return_value = {"Crawler": mock_config}
 
         mock_config_two = deepcopy(mock_config)
@@ -128,7 +128,7 @@ class TestGlueCrawlerHook:
 
     @mock_aws
     @mock.patch.object(GlueCrawlerHook, "get_conn")
-    def test_update_crawler_missing_keys(self, mock_get_conn):
+    def test_update_crawler_missing_keys(self, mock_get_conn) -> None:
         mock_config_missing_configuration = deepcopy(mock_config)
         mock_config_missing_configuration.pop("Configuration")
         mock_get_conn.return_value.get_crawler.return_value = {"Crawler": mock_config_missing_configuration}
@@ -141,7 +141,7 @@ class TestGlueCrawlerHook:
 
     @mock_aws
     @mock.patch.object(GlueCrawlerHook, "get_conn")
-    def test_update_tags_not_needed(self, mock_get_conn):
+    def test_update_tags_not_needed(self, mock_get_conn) -> None:
         mock_get_conn.return_value.get_crawler.return_value = {"Crawler": mock_config}
         mock_get_conn.return_value.get_tags.return_value = {"Tags": mock_config["Tags"]}
 
@@ -152,7 +152,7 @@ class TestGlueCrawlerHook:
 
     @mock_aws
     @mock.patch.object(GlueCrawlerHook, "get_conn")
-    def test_remove_all_tags(self, mock_get_conn):
+    def test_remove_all_tags(self, mock_get_conn) -> None:
         mock_get_conn.return_value.get_crawler.return_value = {"Crawler": mock_config}
         mock_get_conn.return_value.get_tags.return_value = {"Tags": mock_config["Tags"]}
 
@@ -165,7 +165,7 @@ class TestGlueCrawlerHook:
 
     @mock_aws
     @mock.patch.object(GlueCrawlerHook, "get_conn")
-    def test_update_missing_tags(self, mock_get_conn):
+    def test_update_missing_tags(self, mock_get_conn) -> None:
         mock_config_missing_tags = deepcopy(mock_config)
         mock_config_missing_tags.pop("Tags")
         mock_get_conn.return_value.get_crawler.return_value = {"Crawler": mock_config_missing_tags}
@@ -177,7 +177,7 @@ class TestGlueCrawlerHook:
 
     @mock_aws
     @mock.patch.object(GlueCrawlerHook, "get_conn")
-    def test_replace_tag(self, mock_get_conn):
+    def test_replace_tag(self, mock_get_conn) -> None:
         mock_get_conn.return_value.get_crawler.return_value = {"Crawler": mock_config}
         mock_get_conn.return_value.get_tags.return_value = {"Tags": mock_config["Tags"]}
 
@@ -190,13 +190,13 @@ class TestGlueCrawlerHook:
 
     @mock_aws
     @mock.patch.object(GlueCrawlerHook, "get_conn")
-    def test_update_crawler_not_needed(self, mock_get_conn):
+    def test_update_crawler_not_needed(self, mock_get_conn) -> None:
         mock_get_conn.return_value.get_crawler.return_value = {"Crawler": mock_config}
         assert self.hook.update_crawler(**mock_config) is False
         mock_get_conn.return_value.get_crawler.assert_called_once_with(Name=mock_crawler_name)
 
     @mock.patch.object(GlueCrawlerHook, "get_conn")
-    def test_create_crawler(self, mock_get_conn):
+    def test_create_crawler(self, mock_get_conn) -> None:
         mock_get_conn.return_value.create_crawler.return_value = {"Crawler": {"Name": mock_crawler_name}}
         glue_crawler = self.hook.create_crawler(**mock_config)
         assert "Crawler" in glue_crawler
@@ -204,7 +204,7 @@ class TestGlueCrawlerHook:
         assert glue_crawler["Crawler"]["Name"] == mock_crawler_name
 
     @mock.patch.object(GlueCrawlerHook, "get_conn")
-    def test_start_crawler(self, mock_get_conn):
+    def test_start_crawler(self, mock_get_conn) -> None:
         result = self.hook.start_crawler(mock_crawler_name)
         assert result == mock_get_conn.return_value.start_crawler.return_value
 

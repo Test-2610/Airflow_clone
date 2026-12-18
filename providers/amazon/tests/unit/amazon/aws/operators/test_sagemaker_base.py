@@ -62,7 +62,7 @@ class TestSageMakerBaseOperator:
         self.sagemaker = SageMakerBaseOperator(task_id="test_sagemaker_operator", config=CONFIG)
         self.sagemaker.aws_conn_id = "aws_default"
 
-    def test_parse_integer(self):
+    def test_parse_integer(self) -> None:
         self.sagemaker.integer_fields = [
             ["key1"],
             ["key2", "key3"],
@@ -72,22 +72,22 @@ class TestSageMakerBaseOperator:
         self.sagemaker.parse_config_integers()
         assert self.sagemaker.config == PARSED_CONFIG
 
-    def test_default_integer_fields(self):
+    def test_default_integer_fields(self) -> None:
         self.sagemaker.preprocess_config()
         assert self.sagemaker.integer_fields == EXPECTED_INTEGER_FIELDS
 
-    def test_job_exists(self):
+    def test_job_exists(self) -> None:
         exists = self.sagemaker._check_if_job_exists("the name", lambda _: {})
         assert exists
 
-    def test_job_does_not_exists(self):
+    def test_job_does_not_exists(self) -> None:
         def raiser(_):
             raise self.ERROR_WHEN_RESOURCE_NOT_FOUND
 
         exists = self.sagemaker._check_if_job_exists("the name", raiser)
         assert not exists
 
-    def test_job_renamed(self):
+    def test_job_renamed(self) -> None:
         describe_mock = MagicMock()
         # scenario : name exists, new proposed name exists as well, second proposal is ok
         describe_mock.side_effect = [None, None, self.ERROR_WHEN_RESOURCE_NOT_FOUND]
@@ -98,7 +98,7 @@ class TestSageMakerBaseOperator:
         assert re.match("test-[0-9]+$", name)
 
     @patch("airflow.providers.amazon.aws.operators.sagemaker.time.time_ns", return_value=MOCK_UNIX_TIME)
-    def test_job_name_length(self, _):
+    def test_job_name_length(self, _) -> None:
         describe_mock = MagicMock()
         # scenario: The name is longer than 63 characters so we need the function to truncate the name and add a timestamp
         describe_mock.side_effect = [None, None, self.ERROR_WHEN_RESOURCE_NOT_FOUND]
@@ -108,7 +108,7 @@ class TestSageMakerBaseOperator:
         assert len(name) <= 63
 
     @patch("airflow.providers.amazon.aws.operators.sagemaker.time.time_ns", return_value=MOCK_UNIX_TIME)
-    def test_truncated_job_name(self, _):
+    def test_truncated_job_name(self, _) -> None:
         describe_mock = MagicMock()
 
         describe_mock.side_effect = [None, None, self.ERROR_WHEN_RESOURCE_NOT_FOUND]
@@ -122,11 +122,11 @@ class TestSageMakerBaseOperator:
         assert base_name == full_name[: len(base_name)]
         assert timestamp == str(MOCK_UNIX_TIME)[:10]
 
-    def test_job_not_unique_with_fail(self):
+    def test_job_not_unique_with_fail(self) -> None:
         with pytest.raises(AirflowException):
             self.sagemaker._get_unique_job_name("test", True, lambda _: None)
 
-    def test_check_resource_type_raises_exception_when_resource_type_is_invalid(self):
+    def test_check_resource_type_raises_exception_when_resource_type_is_invalid(self) -> None:
         with pytest.raises(AirflowException) as context:
             self.sagemaker._check_resource_type("invalid_resource")
 
@@ -134,7 +134,7 @@ class TestSageMakerBaseOperator:
             "Argument resource_type accepts only 'model' and 'job'. Provided value: 'invalid_resource'."
         )
 
-    def test_get_unique_name_raises_exception_if_name_exists_when_fail_is_true(self):
+    def test_get_unique_name_raises_exception_if_name_exists_when_fail_is_true(self) -> None:
         with pytest.raises(AirflowException) as context:
             self.sagemaker._get_unique_name(
                 "existing_name",
@@ -147,7 +147,7 @@ class TestSageMakerBaseOperator:
         assert str(context.value) == "A SageMaker model with name existing_name already exists."
 
     @patch("airflow.providers.amazon.aws.operators.sagemaker.time.time_ns", return_value=MOCK_UNIX_TIME)
-    def test_get_unique_name_avoids_name_collision(self, time_mock):
+    def test_get_unique_name_avoids_name_collision(self, time_mock) -> None:
         new_name = self.sagemaker._get_unique_name(
             "existing_name",
             fail_if_exists=False,
@@ -158,7 +158,7 @@ class TestSageMakerBaseOperator:
 
         assert new_name == "existing_name-1234567890"
 
-    def test_get_unique_name_checks_only_once_when_resource_does_not_exist(self):
+    def test_get_unique_name_checks_only_once_when_resource_does_not_exist(self) -> None:
         describe_func = MagicMock(side_effect=ClientError({"Error": {"Code": "ValidationException"}}, "op"))
         new_name = "new_name"
 
@@ -173,16 +173,16 @@ class TestSageMakerBaseOperator:
         describe_func.assert_called_once_with(new_name)
         assert name == new_name
 
-    def test_check_if_resource_exists_returns_true_when_it_finds_existing_resource(self):
+    def test_check_if_resource_exists_returns_true_when_it_finds_existing_resource(self) -> None:
         exists = self.sagemaker._check_if_resource_exists("job_123", "job", lambda name: None)
         assert exists
 
-    def test_check_if_resource_exists_returns_false_when_validation_exception_is_raised(self):
+    def test_check_if_resource_exists_returns_false_when_validation_exception_is_raised(self) -> None:
         describe_func = MagicMock(side_effect=ClientError({"Error": {"Code": "ValidationException"}}, "op"))
         exists = self.sagemaker._check_if_resource_exists("job_123", "job", describe_func)
         assert not exists
 
-    def test_check_if_resource_exists_raises_when_it_is_not_validation_exception(self):
+    def test_check_if_resource_exists_raises_when_it_is_not_validation_exception(self) -> None:
         describe_func = MagicMock(side_effect=ValueError("different exception"))
 
         with pytest.raises(ValueError, match="different exception") as context:
@@ -247,7 +247,7 @@ class TestSageMakerExperimentOperator:
             Tags=[{"Key": "jinja", "Value": "tid"}],
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = SageMakerCreateExperimentOperator(
             name="the name",
             description="the desc",

@@ -28,7 +28,7 @@ from airflow.utils.types import DagRunType
 pytestmark = pytest.mark.db_test
 
 
-def test_runtype_enum_escape(dag_maker, session):
+def test_runtype_enum_escape(dag_maker, session) -> None:
     """
     Make sure DagRunType.SCHEDULE is converted to string 'scheduled' when
     referenced in DB query

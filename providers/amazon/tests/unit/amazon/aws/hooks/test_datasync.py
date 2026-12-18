@@ -29,7 +29,7 @@ from airflow.providers.common.compat.sdk import AirflowException, AirflowTaskTim
 
 @mock_aws
 class TestDataSyncHook:
-    def test_get_conn(self):
+    def test_get_conn(self) -> None:
         hook = DataSyncHook(aws_conn_id="aws_default")
         assert hook.get_conn() is not None
 
@@ -88,7 +88,7 @@ class TestDataSyncHookMocked:
             self.client.delete_location(LocationArn=location["LocationArn"])
         self.client = None
 
-    def test_init(self, mock_get_conn):
+    def test_init(self, mock_get_conn) -> None:
         # ### Configure mock:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -106,7 +106,7 @@ class TestDataSyncHookMocked:
             pytest.param("efs://12345.efs.aws-region.amazonaws.com/path", "create_location_efs", id="efs"),
         ],
     )
-    def test_create_location_method_mapping(self, mock_get_conn, location_uri, expected_method):
+    def test_create_location_method_mapping(self, mock_get_conn, location_uri, expected_method) -> None:
         """Test expected location URI and mapping with DataSync.Client methods."""
         mock_get_conn.return_value = self.client
         assert hasattr(self.client, expected_method), f"{self.client} doesn't have method {expected_method}"
@@ -123,13 +123,13 @@ class TestDataSyncHookMocked:
             pytest.param("lustre://mount/path", id="lustre"),
         ],
     )
-    def test_create_location_unknown_type(self, mock_get_conn, location_uri):
+    def test_create_location_unknown_type(self, mock_get_conn, location_uri) -> None:
         """Test unsupported location URI."""
         mock_get_conn.return_value = mock.MagicMock()
         with pytest.raises(AirflowException, match="Invalid/Unsupported location type: .*"):
             self.hook.create_location(location_uri, foo="bar", spam="egg")
 
-    def test_create_location_smb(self, mock_get_conn):
+    def test_create_location_smb(self, mock_get_conn) -> None:
         # ### Configure mock:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -169,7 +169,7 @@ class TestDataSyncHookMocked:
         assert location_desc["Domain"] == domain
         assert location_desc["MountOptions"] == mount_options
 
-    def test_create_location_s3(self, mock_get_conn):
+    def test_create_location_s3(self, mock_get_conn) -> None:
         # ### Configure mock:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -199,7 +199,7 @@ class TestDataSyncHookMocked:
         assert location_desc["LocationUri"] == location_uri
         assert location_desc["S3Config"] == s3_config
 
-    def test_create_task(self, mock_get_conn):
+    def test_create_task(self, mock_get_conn) -> None:
         # ### Configure mock:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -237,7 +237,7 @@ class TestDataSyncHookMocked:
         assert task["CloudWatchLogGroupArn"] == log_group_arn
         assert task["Options"] == options
 
-    def test_update_task(self, mock_get_conn):
+    def test_update_task(self, mock_get_conn) -> None:
         # ### Configure mock:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -253,7 +253,7 @@ class TestDataSyncHookMocked:
         task = self.client.describe_task(TaskArn=task_arn)
         assert task["Name"] == "xyz"
 
-    def test_delete_task(self, mock_get_conn):
+    def test_delete_task(self, mock_get_conn) -> None:
         # ### Configure mock:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -268,7 +268,7 @@ class TestDataSyncHookMocked:
         tasks = self.client.list_tasks()
         assert len(tasks["Tasks"]) == 0
 
-    def test_get_location_arns(self, mock_get_conn):
+    def test_get_location_arns(self, mock_get_conn) -> None:
         # ### Configure mock:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -286,7 +286,7 @@ class TestDataSyncHookMocked:
         assert len(location_arns) == 1
         assert location_arns[0] == location_arn
 
-    def test_get_location_arns_case_sensitive(self, mock_get_conn):
+    def test_get_location_arns_case_sensitive(self, mock_get_conn) -> None:
         # ### Configure mock:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -305,7 +305,7 @@ class TestDataSyncHookMocked:
         assert len(location_arns) == 1
         assert location_arns[0] == location_arn
 
-    def test_get_location_arns_trailing_slash(self, mock_get_conn):
+    def test_get_location_arns_trailing_slash(self, mock_get_conn) -> None:
         # ### Configure mock:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -324,7 +324,7 @@ class TestDataSyncHookMocked:
         assert len(location_arns) == 1
         assert location_arns[0] == location_arn
 
-    def test_get_task_arns_for_location_arns(self, mock_get_conn):
+    def test_get_task_arns_for_location_arns(self, mock_get_conn) -> None:
         # ### Configure mock:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -338,7 +338,7 @@ class TestDataSyncHookMocked:
         task_arns = self.hook.get_task_arns_for_location_arns(["foo"], ["bar"])
         assert len(task_arns) == 0
 
-    def test_start_task_execution(self, mock_get_conn):
+    def test_start_task_execution(self, mock_get_conn) -> None:
         # ### Configure mock:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -356,7 +356,7 @@ class TestDataSyncHookMocked:
         task_execution = self.client.describe_task_execution(TaskExecutionArn=task_execution_arn)
         assert "Status" in task_execution
 
-    def test_cancel_task_execution(self, mock_get_conn):
+    def test_cancel_task_execution(self, mock_get_conn) -> None:
         # ### Configure mock:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -369,7 +369,7 @@ class TestDataSyncHookMocked:
         task = self.client.describe_task(TaskArn=self.task_arn)
         assert "CurrentTaskExecutionArn" not in task
 
-    def test_get_task_description(self, mock_get_conn):
+    def test_get_task_description(self, mock_get_conn) -> None:
         # ### Configure mock:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -381,7 +381,7 @@ class TestDataSyncHookMocked:
         assert "DestinationLocationArn" in task
         assert "CurrentTaskExecutionArn" not in task
 
-    def test_get_current_task_execution_arn(self, mock_get_conn):
+    def test_get_current_task_execution_arn(self, mock_get_conn) -> None:
         # ### Configure mock:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -391,7 +391,7 @@ class TestDataSyncHookMocked:
         current_task_execution = self.hook.get_current_task_execution_arn(self.task_arn)
         assert current_task_execution == task_execution_arn
 
-    def test_wait_for_task_execution(self, mock_get_conn):
+    def test_wait_for_task_execution(self, mock_get_conn) -> None:
         # ### Configure mock:
         mock_get_conn.return_value = self.client
         # ### Begin tests:
@@ -401,7 +401,7 @@ class TestDataSyncHookMocked:
 
         assert result is not None
 
-    def test_wait_for_task_execution_timeout(self, mock_get_conn):
+    def test_wait_for_task_execution_timeout(self, mock_get_conn) -> None:
         # ### Configure mock:
         mock_get_conn.return_value = self.client
         # ### Begin tests:

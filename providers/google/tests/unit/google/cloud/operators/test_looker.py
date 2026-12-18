@@ -42,7 +42,7 @@ DEFAULT_DATE = timezone.datetime(2020, 1, 1)
 TEST_JOB_ID = "123"
 
 
-def test_data_studio_aliases():
+def test_data_studio_aliases() -> None:
     assert DataStudioStartPdtBuildOperator is LookerStartPdtBuildOperator
 
 
@@ -68,7 +68,7 @@ class LookerTestBase:
 
 class TestLookerStartPdtBuildOperator(LookerTestBase):
     @mock.patch(OPERATOR_PATH.format("LookerHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         # mock return vals from hook
         mock_hook.return_value.start_pdt_build.return_value.materialization_id = TEST_JOB_ID
         mock_hook.return_value.wait_for_job.return_value = None
@@ -102,7 +102,7 @@ class TestLookerStartPdtBuildOperator(LookerTestBase):
         )
 
     @mock.patch(OPERATOR_PATH.format("LookerHook"))
-    def test_execute_async(self, mock_hook):
+    def test_execute_async(self, mock_hook) -> None:
         # mock return vals from hook
         mock_hook.return_value.start_pdt_build.return_value.materialization_id = TEST_JOB_ID
         mock_hook.return_value.wait_for_job.return_value = None
@@ -133,7 +133,7 @@ class TestLookerStartPdtBuildOperator(LookerTestBase):
         mock_hook.return_value.wait_for_job.assert_not_called()
 
     @mock.patch(OPERATOR_PATH.format("LookerHook"))
-    def test_on_kill(self, mock_hook):
+    def test_on_kill(self, mock_hook) -> None:
         # mock return vals from hook
         mock_hook.return_value.start_pdt_build.return_value.materialization_id = TEST_JOB_ID
         mock_hook.return_value.wait_for_job.return_value = None
@@ -158,7 +158,7 @@ class TestLookerStartPdtBuildOperator(LookerTestBase):
         mock_hook.return_value.stop_pdt_build.assert_called_once_with(materialization_id=TEST_JOB_ID)
 
     @mock.patch(OPERATOR_PATH.format("LookerHook"))
-    def test_materialization_id_returned_as_empty_str(self, mock_hook):
+    def test_materialization_id_returned_as_empty_str(self, mock_hook) -> None:
         # mock return vals from hook
         mock_hook.return_value.start_pdt_build.return_value.materialization_id = ""
         mock_hook.return_value.wait_for_job.return_value = None

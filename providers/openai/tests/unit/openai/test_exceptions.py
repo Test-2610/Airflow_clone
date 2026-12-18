@@ -37,7 +37,7 @@ from airflow.providers.openai.hooks.openai import OpenAIHook
         OpenAIBatchCancelled,
     ],
 )
-def test_wait_for_batch_raise_exception(exception_class):
+def test_wait_for_batch_raise_exception(exception_class) -> None:
     mock_hook_instance = Mock(spec=OpenAIHook)
     mock_hook_instance.wait_for_batch.side_effect = exception_class
     hook = mock_hook_instance
@@ -45,7 +45,7 @@ def test_wait_for_batch_raise_exception(exception_class):
         hook.wait_for_batch(batch_id="batch_id")
 
 
-def test_batch_cancelled_is_subclass_of_batch_job_exception():
+def test_batch_cancelled_is_subclass_of_batch_job_exception() -> None:
     """Cancellation is deliberately a subclass, not a sibling, of the generic batch failure
     exception: existing ``except OpenAIBatchJobException`` handlers must keep working
     unchanged after cancellation gets its own exception type.

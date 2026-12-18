@@ -86,7 +86,7 @@ class TestBeamBasePipelineOperator:
     def setup_test_cases(self):
         self.default_op_kwargs = {"task_id": TASK_ID, "runner": DEFAULT_RUNNER}
 
-    def test_init(self, default_options, pipeline_options):
+    def test_init(self, default_options, pipeline_options) -> None:
         op = BeamBasePipelineOperator(
             **self.default_op_kwargs,
             default_pipeline_options=copy.deepcopy(default_options),
@@ -98,7 +98,7 @@ class TestBeamBasePipelineOperator:
         assert op.pipeline_options == pipeline_options
         assert op.dataflow_config == {}
 
-    def test_async_execute_should_throw_exception(self):
+    def test_async_execute_should_throw_exception(self) -> None:
         """Tests that an AirflowException is raised in case of error event"""
         op = BeamBasePipelineOperator(**self.default_op_kwargs)
         with pytest.raises(AirflowException):
@@ -106,7 +106,7 @@ class TestBeamBasePipelineOperator:
                 context=mock.MagicMock(), event={"status": "error", "message": "test failure message"}
             )
 
-    def test_async_execute_logging_should_execute_successfully(self, caplog):
+    def test_async_execute_logging_should_execute_successfully(self, caplog) -> None:
         """Asserts that logging occurs as expected"""
         op = BeamBasePipelineOperator(**self.default_op_kwargs)
         op.execute_complete(
@@ -118,7 +118,7 @@ class TestBeamBasePipelineOperator:
         )
         assert f"{TASK_ID} completed with response Pipeline has finished SUCCESSFULLY" in caplog.text
 
-    def test_early_dataflow_id_xcom_push(self, default_options, pipeline_options):
+    def test_early_dataflow_id_xcom_push(self, default_options, pipeline_options) -> None:
         op = BeamBasePipelineOperator(
             **self.default_op_kwargs,
             default_pipeline_options=copy.deepcopy(default_options),
@@ -140,7 +140,7 @@ class TestBeamBasePipelineOperator:
 
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("DataflowHook"))
-    def test_check_dataflow_job_id_by_name_callback(self, dataflow_hook_mock, beam_hook_mock):
+    def test_check_dataflow_job_id_by_name_callback(self, dataflow_hook_mock, beam_hook_mock) -> None:
         op = BeamBasePipelineOperator(
             task_id=TASK_ID,
             runner="DataflowRunner",
@@ -236,7 +236,7 @@ class TestBeamRunPythonPipelineOperator:
             "pipeline_options": copy.deepcopy(pipeline_options),
         }
 
-    def test_init(self, py_default_options, py_options, pipeline_options):
+    def test_init(self, py_default_options, py_options, pipeline_options) -> None:
         """Test BeamRunPythonPipelineOperator instance is properly initialized."""
         op = BeamRunPythonPipelineOperator(
             **self.default_op_kwargs,
@@ -253,7 +253,7 @@ class TestBeamRunPythonPipelineOperator:
 
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("GCSHook"))
-    def test_exec_direct_runner(self, gcs_hook, beam_hook_mock, py_options):
+    def test_exec_direct_runner(self, gcs_hook, beam_hook_mock, py_options) -> None:
         """Test BeamHook is created and the right args are passed to
         start_python_workflow.
         """
@@ -283,7 +283,7 @@ class TestBeamRunPythonPipelineOperator:
 
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("GCSHook"))
-    def test_direct_runner_no_op_extra_links(self, gcs_hook, beam_hook_mock, py_options):
+    def test_direct_runner_no_op_extra_links(self, gcs_hook, beam_hook_mock, py_options) -> None:
         """Test there is no operator_extra_links when running pipeline with direct runner type."""
         start_python_hook = beam_hook_mock.return_value.start_python_pipeline
         op = BeamRunPythonPipelineOperator(**self.default_op_kwargs)
@@ -378,7 +378,7 @@ class TestBeamRunPythonPipelineOperator:
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("GCSHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("DataflowHook"))
-    def test_on_kill_dataflow_runner(self, dataflow_hook_mock, _, __, ___):
+    def test_on_kill_dataflow_runner(self, dataflow_hook_mock, _, __, ___) -> None:
         op = BeamRunPythonPipelineOperator(runner="DataflowRunner", **self.default_op_kwargs)
         dataflow_cancel_job = dataflow_hook_mock.return_value.cancel_job
 
@@ -393,7 +393,7 @@ class TestBeamRunPythonPipelineOperator:
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("DataflowHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("GCSHook"))
-    def test_on_kill_direct_runner(self, _, dataflow_mock, __):
+    def test_on_kill_direct_runner(self, _, dataflow_mock, __) -> None:
         dataflow_cancel_job = dataflow_mock.return_value.cancel_job
         op = BeamRunPythonPipelineOperator(**self.default_op_kwargs)
 
@@ -403,7 +403,7 @@ class TestBeamRunPythonPipelineOperator:
 
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("GCSHook"))
-    def test_execute_gcs_hook_not_called_without_gs_prefix(self, mock_gcs_hook, _):
+    def test_execute_gcs_hook_not_called_without_gs_prefix(self, mock_gcs_hook, _) -> None:
         """
         Test that execute method does not call GCSHook when neither py_file nor requirements_file
         starts with 'gs://'. (i.e., running pipeline entirely locally)
@@ -427,7 +427,7 @@ class TestBeamRunPythonPipelineOperator:
 
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("GCSHook"))
-    def test_execute_gcs_hook_called_with_gs_prefix_py_file(self, mock_gcs_hook, _):
+    def test_execute_gcs_hook_called_with_gs_prefix_py_file(self, mock_gcs_hook, _) -> None:
         """
         Test that execute method calls GCSHook when only 'py_file' starts with 'gs://'.
         """
@@ -449,7 +449,7 @@ class TestBeamRunPythonPipelineOperator:
 
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("GCSHook"))
-    def test_execute_gcs_hook_called_with_gs_prefix_pipeline_requirements(self, mock_gcs_hook, _):
+    def test_execute_gcs_hook_called_with_gs_prefix_pipeline_requirements(self, mock_gcs_hook, _) -> None:
         """
         Test that execute method calls GCSHook when only pipeline_options 'requirements_file' starts with
         'gs://'.
@@ -486,7 +486,7 @@ class TestBeamRunJavaPipelineOperator:
             "pipeline_options": copy.deepcopy(pipeline_options),
         }
 
-    def test_init(self, default_options, pipeline_options):
+    def test_init(self, default_options, pipeline_options) -> None:
         op = BeamRunJavaPipelineOperator(**self.default_op_kwargs, dataflow_config={})
         # Should not change into the operator constructor, it might define in templated_fields
         assert op.default_pipeline_options == default_options
@@ -497,7 +497,7 @@ class TestBeamRunJavaPipelineOperator:
 
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("GCSHook"))
-    def test_exec_direct_runner(self, gcs_hook, beam_hook_mock, default_options, pipeline_options):
+    def test_exec_direct_runner(self, gcs_hook, beam_hook_mock, default_options, pipeline_options) -> None:
         """Test BeamHook is created and the right args are passed to
         start_java_workflow.
         """
@@ -605,7 +605,7 @@ class TestBeamRunJavaPipelineOperator:
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("GCSHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("DataflowHook"))
-    def test_on_kill_dataflow_runner(self, dataflow_hook_mock, _, __, ___):
+    def test_on_kill_dataflow_runner(self, dataflow_hook_mock, _, __, ___) -> None:
         dataflow_hook_mock.return_value.is_job_dataflow_running.return_value = False
         dataflow_cancel_job = dataflow_hook_mock.return_value.cancel_job
         op = BeamRunJavaPipelineOperator(**self.default_op_kwargs, runner="DataflowRunner")
@@ -621,7 +621,7 @@ class TestBeamRunJavaPipelineOperator:
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("DataflowHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("GCSHook"))
-    def test_on_kill_direct_runner(self, _, dataflow_mock, __):
+    def test_on_kill_direct_runner(self, _, dataflow_mock, __) -> None:
         dataflow_cancel_job = dataflow_mock.return_value.cancel_job
         op = BeamRunJavaPipelineOperator(**self.default_op_kwargs)
 
@@ -663,7 +663,7 @@ class TestBeamRunGoPipelineOperator:
             "pipeline_options": copy.deepcopy(pipeline_options),
         }
 
-    def test_init(self, default_options, pipeline_options):
+    def test_init(self, default_options, pipeline_options) -> None:
         """Test BeamRunGoPipelineOperator instance is properly initialized with go_file."""
         op = BeamRunGoPipelineOperator(**self.default_op_kwargs, go_file=GO_FILE, dataflow_config={})
         assert op.task_id == TASK_ID
@@ -675,7 +675,7 @@ class TestBeamRunGoPipelineOperator:
         assert op.pipeline_options == pipeline_options
         assert op.dataflow_config == {}
 
-    def test_init_with_launcher_binary(self, default_options, pipeline_options):
+    def test_init_with_launcher_binary(self, default_options, pipeline_options) -> None:
         """Test BeamRunGoPipelineOperator instance is properly initialized with launcher_binary."""
         op = BeamRunGoPipelineOperator(
             **self.default_op_kwargs, launcher_binary=LAUNCHER_BINARY, dataflow_config={}
@@ -690,7 +690,7 @@ class TestBeamRunGoPipelineOperator:
         assert op.pipeline_options == pipeline_options
         assert op.dataflow_config == {}
 
-    def test_init_with_launcher_binary_and_worker_binary(self, default_options, pipeline_options):
+    def test_init_with_launcher_binary_and_worker_binary(self, default_options, pipeline_options) -> None:
         """
         Test BeamRunGoPipelineOperator instance is properly initialized with launcher_binary and
         worker_binary.
@@ -719,7 +719,7 @@ class TestBeamRunGoPipelineOperator:
             pytest.param(LAUNCHER_BINARY, GO_FILE, id="both-set"),
         ],
     )
-    def test_init_with_neither_go_file_nor_launcher_binary_raises(self, launcher_binary, go_file):
+    def test_init_with_neither_go_file_nor_launcher_binary_raises(self, launcher_binary, go_file) -> None:
         """
         Test BeamRunGoPipelineOperator initialization raises ValueError when neither
         go_file nor launcher_binary is provided.
@@ -736,7 +736,7 @@ class TestBeamRunGoPipelineOperator:
     )
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("GCSHook"))
-    def test_exec_direct_runner_with_gcs_go_file(self, gcs_hook, beam_hook_mock, _):
+    def test_exec_direct_runner_with_gcs_go_file(self, gcs_hook, beam_hook_mock, _) -> None:
         """Test BeamHook is created and the right args are passed to
         start_go_workflow.
         """
@@ -815,7 +815,7 @@ class TestBeamRunGoPipelineOperator:
 
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch("airflow.providers.google.go_module_utils.init_module")
-    def test_exec_direct_runner_with_local_go_file(self, init_module, beam_hook_mock):
+    def test_exec_direct_runner_with_local_go_file(self, init_module, beam_hook_mock) -> None:
         """
         Check that start_go_pipeline is called without initializing the Go module when source is locale.
         """
@@ -836,7 +836,7 @@ class TestBeamRunGoPipelineOperator:
         )
 
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
-    def test_exec_direct_runner_with_local_launcher_binary(self, mock_beam_hook):
+    def test_exec_direct_runner_with_local_launcher_binary(self, mock_beam_hook) -> None:
         """
         Test start_go_pipeline_with_binary is called with a local launcher binary.
         """
@@ -1012,7 +1012,7 @@ class TestBeamRunGoPipelineOperator:
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("GCSHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("DataflowHook"))
-    def test_on_kill_dataflow_runner(self, dataflow_hook_mock, _, __, ___):
+    def test_on_kill_dataflow_runner(self, dataflow_hook_mock, _, __, ___) -> None:
         dataflow_cancel_job = dataflow_hook_mock.return_value.cancel_job
         op = BeamRunGoPipelineOperator(**self.default_op_kwargs, go_file=GO_FILE, runner="DataflowRunner")
 
@@ -1027,7 +1027,7 @@ class TestBeamRunGoPipelineOperator:
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("DataflowHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("GCSHook"))
-    def test_on_kill_direct_runner(self, _, dataflow_mock, __):
+    def test_on_kill_direct_runner(self, _, dataflow_mock, __) -> None:
         dataflow_cancel_job = dataflow_mock.return_value.cancel_job
         op = BeamRunGoPipelineOperator(**self.default_op_kwargs, go_file=GO_FILE)
 
@@ -1048,7 +1048,7 @@ class TestBeamRunPythonPipelineOperatorAsync:
             "deferrable": True,
         }
 
-    def test_init(self, default_options, pipeline_options, py_options):
+    def test_init(self, default_options, pipeline_options, py_options) -> None:
         """Test BeamRunPythonPipelineOperator instance is properly initialized."""
         op = BeamRunPythonPipelineOperator(**self.default_op_kwargs, dataflow_config={})
 
@@ -1064,7 +1064,7 @@ class TestBeamRunPythonPipelineOperatorAsync:
 
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("GCSHook"))
-    def test_async_execute_should_execute_successfully(self, gcs_hook, beam_hook_mock):
+    def test_async_execute_should_execute_successfully(self, gcs_hook, beam_hook_mock) -> None:
         """
         Asserts that a task is deferred and the BeamPythonPipelineTrigger will be fired
         when the BeamRunPythonPipelineOperator is executed in deferrable mode when deferrable=True.
@@ -1078,7 +1078,7 @@ class TestBeamRunPythonPipelineOperatorAsync:
         )
 
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
-    def test_async_execute_direct_runner(self, beam_hook_mock):
+    def test_async_execute_direct_runner(self, beam_hook_mock) -> None:
         """
         Test BeamHook is created and the right args are passed to
         start_python_workflow when executing direct runner.
@@ -1091,7 +1091,7 @@ class TestBeamRunPythonPipelineOperatorAsync:
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("DataflowHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("GCSHook"))
-    def test_exec_dataflow_runner(self, gcs_hook_mock, dataflow_hook_mock, beam_hook_mock):
+    def test_exec_dataflow_runner(self, gcs_hook_mock, dataflow_hook_mock, beam_hook_mock) -> None:
         """Test the Dataflow hook and the deferral trigger both receive the dataflow_config args."""
         dataflow_config = DataflowConfiguration(
             impersonation_chain=TEST_IMPERSONATION_ACCOUNT, poll_sleep=TEST_POLL_SLEEP
@@ -1154,7 +1154,7 @@ class TestBeamRunPythonPipelineOperatorAsync:
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("GCSHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("DataflowHook"))
-    def test_on_kill_dataflow_runner(self, dataflow_hook_mock, _, __, ___):
+    def test_on_kill_dataflow_runner(self, dataflow_hook_mock, _, __, ___) -> None:
         op = BeamRunPythonPipelineOperator(runner="DataflowRunner", **self.default_op_kwargs)
         op._dataflow_job_id = JOB_ID
         dataflow_cancel_job = dataflow_hook_mock.return_value.cancel_job
@@ -1168,7 +1168,7 @@ class TestBeamRunPythonPipelineOperatorAsync:
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("DataflowHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("GCSHook"))
-    def test_on_kill_direct_runner(self, _, dataflow_mock, __):
+    def test_on_kill_direct_runner(self, _, dataflow_mock, __) -> None:
         dataflow_cancel_job = dataflow_mock.return_value.cancel_job
         op = BeamRunPythonPipelineOperator(runner="DataflowRunner", **self.default_op_kwargs)
         op._dataflow_job_id = JOB_ID
@@ -1203,7 +1203,7 @@ class TestBeamRunJavaPipelineOperatorAsync:
             "deferrable": True,
         }
 
-    def test_init(self, default_options, pipeline_options, py_options):
+    def test_init(self, default_options, pipeline_options, py_options) -> None:
         """Test BeamRunJavaPipelineOperator instance is properly initialized."""
         op = BeamRunJavaPipelineOperator(**self.default_op_kwargs, dataflow_config={})
         assert op.task_id == TASK_ID
@@ -1217,7 +1217,7 @@ class TestBeamRunJavaPipelineOperatorAsync:
 
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("GCSHook"))
-    def test_async_execute_should_execute_successfully(self, gcs_hook, beam_hook_mock):
+    def test_async_execute_should_execute_successfully(self, gcs_hook, beam_hook_mock) -> None:
         """
         Asserts that a task is deferred and the BeamJavaPipelineTrigger will be fired
         when the BeamRunPythonPipelineOperator is executed in deferrable mode when deferrable=True.
@@ -1231,7 +1231,7 @@ class TestBeamRunJavaPipelineOperatorAsync:
         )
 
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
-    def test_async_execute_direct_runner(self, beam_hook_mock):
+    def test_async_execute_direct_runner(self, beam_hook_mock) -> None:
         """
         Test BeamHook is created and the right args are passed to
         start_java_pipeline when executing direct runner.
@@ -1244,7 +1244,7 @@ class TestBeamRunJavaPipelineOperatorAsync:
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("DataflowHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("GCSHook"))
-    def test_exec_dataflow_runner(self, gcs_hook_mock, dataflow_hook_mock, beam_hook_mock):
+    def test_exec_dataflow_runner(self, gcs_hook_mock, dataflow_hook_mock, beam_hook_mock) -> None:
         """Test the Dataflow hook and the deferral trigger both receive the dataflow_config args."""
         dataflow_config = DataflowConfiguration(
             impersonation_chain=TEST_IMPERSONATION_ACCOUNT, poll_sleep=TEST_POLL_SLEEP
@@ -1305,7 +1305,7 @@ class TestBeamRunJavaPipelineOperatorAsync:
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("GCSHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("DataflowHook"))
-    def test_on_kill_dataflow_runner(self, dataflow_hook_mock, _, __, ___):
+    def test_on_kill_dataflow_runner(self, dataflow_hook_mock, _, __, ___) -> None:
         dataflow_hook_mock.return_value.is_job_dataflow_running.return_value = False
         dataflow_cancel_job = dataflow_hook_mock.return_value.cancel_job
         op = BeamRunJavaPipelineOperator(runner="DataflowRunner", **self.default_op_kwargs)
@@ -1320,7 +1320,7 @@ class TestBeamRunJavaPipelineOperatorAsync:
     @mock.patch(BEAM_OPERATOR_PATH.format("BeamHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("DataflowHook"))
     @mock.patch(BEAM_OPERATOR_PATH.format("GCSHook"))
-    def test_on_kill_direct_runner(self, _, dataflow_mock, __):
+    def test_on_kill_direct_runner(self, _, dataflow_mock, __) -> None:
         dataflow_cancel_job = dataflow_mock.return_value.cancel_job
         op = BeamRunJavaPipelineOperator(**self.default_op_kwargs)
         with pytest.raises(TaskDeferred):

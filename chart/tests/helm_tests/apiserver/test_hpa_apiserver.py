@@ -24,12 +24,12 @@ from chart_utils.helm_template_generator import render_chart
 class TestAPIServerHPA:
     """Tests HPA."""
 
-    def test_hpa_disabled_by_default(self):
+    def test_hpa_disabled_by_default(self) -> None:
         """Disabled by default."""
         docs = render_chart(show_only=["templates/api-server/api-server-hpa.yaml"])
         assert docs == []
 
-    def test_replicas_omitted_when_null(self):
+    def test_replicas_omitted_when_null(self) -> None:
         """When apiServer.replicas is null the Deployment must not contain spec.replicas."""
         docs = render_chart(
             values={
@@ -42,7 +42,7 @@ class TestAPIServerHPA:
         )
         assert jmespath.search("spec.replicas", docs[0]) is None
 
-    def test_replicas_present_when_set(self):
+    def test_replicas_present_when_set(self) -> None:
         """When apiServer.replicas is a number the Deployment must contain spec.replicas."""
         docs = render_chart(
             values={
@@ -52,7 +52,7 @@ class TestAPIServerHPA:
         )
         assert jmespath.search("spec.replicas", docs[0]) == 3
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -73,7 +73,7 @@ class TestAPIServerHPA:
             (2, 8),
         ],
     )
-    def test_min_max_replicas(self, min_replicas, max_replicas):
+    def test_min_max_replicas(self, min_replicas, max_replicas) -> None:
         """Verify minimum and maximum replicas."""
         docs = render_chart(
             values={
@@ -90,7 +90,7 @@ class TestAPIServerHPA:
         assert jmespath.search("spec.minReplicas", docs[0]) == 1 if min_replicas is None else min_replicas
         assert jmespath.search("spec.maxReplicas", docs[0]) == 5 if max_replicas is None else max_replicas
 
-    def test_hpa_behavior(self):
+    def test_hpa_behavior(self) -> None:
         """Verify HPA behavior."""
         expected_behavior = {
             "scaleDown": {
@@ -143,7 +143,7 @@ class TestAPIServerHPA:
             ),
         ],
     )
-    def test_should_use_hpa_metrics(self, metrics, expected_metrics):
+    def test_should_use_hpa_metrics(self, metrics, expected_metrics) -> None:
         docs = render_chart(
             values={
                 "apiServer": {

@@ -46,22 +46,22 @@ def pagerduty_connections(create_connection_without_db):
 
 
 class TestPagerdutyHook:
-    def test_get_token_from_password(self, pagerduty_connections):
+    def test_get_token_from_password(self, pagerduty_connections) -> None:
         hook = PagerdutyHook(pagerduty_conn_id=DEFAULT_CONN_ID)
         assert hook.token == "token", "token initialised."
         assert hook.routing_key == "integration_key"
 
-    def test_without_routing_key_extra(self):
+    def test_without_routing_key_extra(self) -> None:
         hook = PagerdutyHook(pagerduty_conn_id="pagerduty_no_extra")
         assert hook.token == "pagerduty_token_without_extra", "token initialised."
         assert hook.routing_key is None, "default routing key skipped."
 
-    def test_token_parameter_override(self):
+    def test_token_parameter_override(self) -> None:
         hook = PagerdutyHook(token="pagerduty_param_token", pagerduty_conn_id=DEFAULT_CONN_ID)
         assert hook.token == "pagerduty_param_token", "token initialised."
 
     @patch.object(pagerduty.RestApiV2Client, "rget")
-    def test_get_service(self, rget):
+    def test_get_service(self, rget) -> None:
         hook = PagerdutyHook(pagerduty_conn_id=DEFAULT_CONN_ID)
         mock_response_body = {
             "id": "PZYX321",

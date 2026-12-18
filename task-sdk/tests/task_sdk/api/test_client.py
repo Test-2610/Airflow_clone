@@ -131,7 +131,7 @@ class TestClient:
             ),
         ],
     )
-    def test_dry_run(self, path, json_response):
+    def test_dry_run(self, path, json_response) -> None:
         client = make_client_w_dry_run()
         assert client.base_url == "dry-run://server"
 
@@ -161,7 +161,7 @@ class TestClient:
         assert isinstance(err.value, FileNotFoundError)
 
     @mock.patch("airflow.sdk.api.client.API_CLIENT_USE_PUBLIC_CERTS", True)
-    def test_use_public_certs(self, ca_file):
+    def test_use_public_certs(self, ca_file) -> None:
         ctx = Client._get_ssl_context_cached(ca_file, None)
 
         assert isinstance(ctx, truststore.SSLContext)
@@ -183,7 +183,7 @@ class TestClient:
         )
         assert client.timeout == httpx2.Timeout(120.0)
 
-    def test_error_parsing(self):
+    def test_error_parsing(self) -> None:
         responses = [
             httpx2.Response(422, json={"detail": [{"loc": ["#0"], "msg": "err", "type": "required"}]})
         ]
@@ -198,7 +198,7 @@ class TestClient:
             RemoteValidationError(loc=["#0"], msg="err", type="required"),
         ]
 
-    def test_error_parsing_plain_text(self):
+    def test_error_parsing_plain_text(self) -> None:
         responses = [httpx2.Response(422, content=b"Internal Server Error")]
         client = make_client_w_responses(responses)
 
@@ -206,7 +206,7 @@ class TestClient:
             client.get("http://error")
         assert not isinstance(err.value, ServerResponseError)
 
-    def test_error_parsing_other_json(self):
+    def test_error_parsing_other_json(self) -> None:
         responses = [httpx2.Response(404, json={"detail": "Not found"})]
         client = make_client_w_responses(responses)
 
@@ -224,7 +224,7 @@ class TestClient:
             pytest.param("application/problem+json", id="problem-json"),
         ],
     )
-    def test_error_parsing_json_media_type_variants(self, content_type):
+    def test_error_parsing_json_media_type_variants(self, content_type) -> None:
         responses = [
             httpx2.Response(404, json={"detail": "Not found"}, headers={"content-type": content_type})
         ]
@@ -234,7 +234,7 @@ class TestClient:
             client.get("http://error")
         assert err.value.args == ("Not found",)
 
-    def test_error_parsing_media_type_merely_prefixed_with_json(self):
+    def test_error_parsing_media_type_merely_prefixed_with_json(self) -> None:
         responses = [
             httpx2.Response(404, json={"detail": "Not found"}, headers={"content-type": "application/jsonp"})
         ]
@@ -244,7 +244,7 @@ class TestClient:
             client.get("http://error")
         assert not isinstance(err.value, ServerResponseError)
 
-    def test_server_response_error_pickling(self):
+    def test_server_response_error_pickling(self) -> None:
         responses = [httpx2.Response(404, json={"detail": {"message": "Invalid input"}})]
         client = make_client_w_responses(responses)
 
@@ -267,7 +267,7 @@ class TestClient:
         assert unpickled.response.status_code == 404
         assert unpickled.request.url == "http://error"
 
-    def test_server_error_detail_added_as_note(self):
+    def test_server_error_detail_added_as_note(self) -> None:
         """Notes survive uncaught propagation, handled sites still log detail directly."""
         responses = [httpx2.Response(404, json={"detail": {"message": "Invalid input"}})]
         client = make_client_w_responses(responses)
@@ -282,7 +282,7 @@ class TestClient:
             for note in getattr(err, "__notes__", [])
         ), err.__notes__
 
-    def test_retry_handling_unrecoverable_error(self):
+    def test_retry_handling_unrecoverable_error(self) -> None:
         with time_machine.travel("2023-01-01T00:00:00Z", tick=False):
             responses: list[httpx2.Response] = [
                 *[httpx2.Response(500, text="Internal Server Error")] * 6,
@@ -296,7 +296,7 @@ class TestClient:
             assert not isinstance(err.value, ServerResponseError)
             assert len(responses) == 3
 
-    def test_retry_handling_recovered(self):
+    def test_retry_handling_recovered(self) -> None:
         with time_machine.travel("2023-01-01T00:00:00Z", tick=False):
             responses: list[httpx2.Response] = [
                 *[httpx2.Response(500, text="Internal Server Error")] * 2,
@@ -309,7 +309,7 @@ class TestClient:
             assert response.status_code == 200
             assert len(responses) == 1
 
-    def test_retry_handling_non_retry_error(self):
+    def test_retry_handling_non_retry_error(self) -> None:
         with time_machine.travel("2023-01-01T00:00:00Z", tick=False):
             responses: list[httpx2.Response] = [
                 httpx2.Response(422, json={"detail": "Somehow this is a bad request"}),
@@ -322,7 +322,7 @@ class TestClient:
             assert len(responses) == 1
             assert err.value.args == ("Somehow this is a bad request",)
 
-    def test_retry_handling_ok(self):
+    def test_retry_handling_ok(self) -> None:
         with time_machine.travel("2023-01-01T00:00:00Z", tick=False):
             responses: list[httpx2.Response] = [
                 httpx2.Response(200, json={"detail": "Recovered from error"}),
@@ -334,7 +334,7 @@ class TestClient:
             assert response.status_code == 200
             assert len(responses) == 1
 
-    def test_token_renewal(self):
+    def test_token_renewal(self) -> None:
         responses: list[httpx2.Response] = [
             httpx2.Response(200, json={"ok": "1"}),
             httpx2.Response(404, json={"var": "not_found"}, headers={"Refreshed-API-Token": "abc"}),
@@ -365,7 +365,7 @@ class TestClient:
             (600, "status code >= 600"),
         ],
     )
-    def test_server_response_error_invalid_status_codes(self, status_code, description):
+    def test_server_response_error_invalid_status_codes(self, status_code, description) -> None:
         """Test that ServerResponseError.from_response returns None for invalid status codes."""
         response = httpx2.Response(status_code, json={"detail": f"Test {description}"})
         assert ServerResponseError.from_response(response) is None
@@ -701,7 +701,7 @@ class TestTaskInstanceOperations:
         client = make_client(transport=httpx2.MockTransport(handle_request))
         client.task_instances.heartbeat(ti_id, 100)
 
-    def test_task_instance_heartbeat_is_not_retried(self):
+    def test_task_instance_heartbeat_is_not_retried(self) -> None:
         """A failing heartbeat surfaces at once so the supervisor's own retry budget governs it."""
         ti_id = uuid6.uuid7()
         responses: list[httpx2.Response] = [
@@ -2454,18 +2454,18 @@ class TestSSLContextCaching:
         yield
         Client._get_ssl_context_cached.cache_clear()
 
-    def test_cache_hit_on_same_parameters(self, ca_file):
+    def test_cache_hit_on_same_parameters(self, ca_file) -> None:
         ctx1 = Client._get_ssl_context_cached(ca_file, None)
         ctx2 = Client._get_ssl_context_cached(ca_file, None)
         assert ctx1 is ctx2
 
-    def test_cache_miss_if_cache_cleared(self, ca_file):
+    def test_cache_miss_if_cache_cleared(self, ca_file) -> None:
         ctx1 = Client._get_ssl_context_cached(ca_file, None)
         Client._get_ssl_context_cached.cache_clear()
         ctx2 = Client._get_ssl_context_cached(ca_file, None)
         assert ctx1 is not ctx2
 
-    def test_cache_miss_on_different_parameters(self, ca_file):
+    def test_cache_miss_on_different_parameters(self, ca_file) -> None:
         ctx1 = Client._get_ssl_context_cached(ca_file, None)
         ctx2 = Client._get_ssl_context_cached(ca_file, ca_file)
 
@@ -2905,7 +2905,7 @@ class TestCallbackOperations:
             pytest.param(API_RETRIES, API_RETRY_WAIT_MAX, True, id="usual-attempts-and-retry-wait-max"),
         ],
     )
-    def test_callback_run_stop(self, attempt_number, seconds_since_start, stops):
+    def test_callback_run_stop(self, attempt_number, seconds_since_start, stops) -> None:
         retry_state = RetryCallState(retry_object=Retrying(), fn=None, args=(), kwargs={})
         retry_state.attempt_number = attempt_number
         # A monotonic start_time can round (start + delay) - start to just below delay.
@@ -2943,7 +2943,7 @@ class TestCallbackOperations:
         ],
     )
     @mock.patch("tenacity.nap.time.sleep")
-    def test_run_retries_when_the_token_was_not_used(self, _sleep, cap_structlog, failure):
+    def test_run_retries_when_the_token_was_not_used(self, _sleep, cap_structlog, failure) -> None:
         handle_request, state = self._make_exchange_server(failure, used_on_failure=False)
 
         client = make_client(transport=httpx2.MockTransport(handle_request))

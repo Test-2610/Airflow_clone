@@ -25,19 +25,19 @@ from tests_common.test_utils.config import conf_vars
 
 
 class TestLocalDagBundle:
-    def test_refresh_does_not_change_source(self):
+    def test_refresh_does_not_change_source(self) -> None:
         assert LocalDagBundle.refresh_changes_source is False
 
-    def test_path(self):
+    def test_path(self) -> None:
         bundle = LocalDagBundle(name="test", path="/hello")
         assert bundle.path == Path("/hello")
 
     @conf_vars({("core", "dags_folder"): "/tmp/somewhere/dags"})
-    def test_path_default(self):
+    def test_path_default(self) -> None:
         bundle = LocalDagBundle(name="test", refresh_interval=300)
         assert bundle.path == Path("/tmp/somewhere/dags")
 
-    def test_none_for_version(self):
+    def test_none_for_version(self) -> None:
         assert LocalDagBundle.supports_versioning is False
 
         bundle = LocalDagBundle(name="test", path="/hello")

@@ -52,7 +52,7 @@ def _legacy_email_backend(
 
 
 class TestLegacyEmailBackendNotifier:
-    def test_notify_calls_configured_backend(self):
+    def test_notify_calls_configured_backend(self) -> None:
         """notify() loads the legacy backend from config and calls it with the standard fields."""
         backend = mock.create_autospec(_legacy_email_backend)
         notifier = _LegacyEmailBackendNotifier(
@@ -78,7 +78,7 @@ class TestLegacyEmailBackendNotifier:
             from_email="from@x.com",
         )
 
-    def test_notify_raises_when_backend_unresolvable(self):
+    def test_notify_raises_when_backend_unresolvable(self) -> None:
         """An empty/unloadable backend raises rather than silently doing nothing."""
         notifier = _LegacyEmailBackendNotifier(to="a@b.com")
         with mock.patch.object(conf, "getimport", autospec=True, return_value=None):

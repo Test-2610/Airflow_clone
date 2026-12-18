@@ -76,7 +76,7 @@ def wire_capture(monkeypatch):
 
 
 @pytest.mark.parametrize("unset_value", ["", None])
-def test_apply_compat_with_unset_does_not_wrap_transport(unset_value):
+def test_apply_compat_with_unset_does_not_wrap_transport(unset_value) -> None:
     """When the option is unset the helper returns the client untouched.
 
     The wrap installs ``perform_request`` as an instance attribute on the
@@ -101,7 +101,7 @@ def test_apply_compat_with_unset_does_not_wrap_transport(unset_value):
     assert "perform_request" not in client.transport.__dict__
 
 
-def test_apply_compat_with_unset_via_missing_conf(monkeypatch):
+def test_apply_compat_with_unset_via_missing_conf(monkeypatch) -> None:
     """Cover the ``conf.get`` returning ``None`` branch directly."""
     from airflow.providers.elasticsearch import _compat
 
@@ -111,7 +111,7 @@ def test_apply_compat_with_unset_via_missing_conf(monkeypatch):
     assert "perform_request" not in client.transport.__dict__
 
 
-def test_apply_compat_with_pins_compatible_with_8(wire_capture):
+def test_apply_compat_with_pins_compatible_with_8(wire_capture) -> None:
     """With ``es_compat_with = "8"`` every outbound call carries ``compatible-with=8``."""
     with conf_vars({("elasticsearch", "es_compat_with"): "8"}):
         client = apply_compat_with(Elasticsearch("http://localhost:9200"))
@@ -133,7 +133,7 @@ def test_apply_compat_with_pins_compatible_with_8(wire_capture):
     assert by_method["PUT"]["headers"]["content-type"] == expected_ndjson
 
 
-def test_apply_compat_with_pins_compatible_with_7(wire_capture):
+def test_apply_compat_with_pins_compatible_with_7(wire_capture) -> None:
     """The helper accepts arbitrary major version strings, not just ``"8"``."""
     with conf_vars({("elasticsearch", "es_compat_with"): "7"}):
         client = apply_compat_with(Elasticsearch("http://localhost:9200"))
@@ -146,7 +146,7 @@ def test_apply_compat_with_pins_compatible_with_7(wire_capture):
     )
 
 
-def test_apply_compat_with_preserves_text_plain_for_cat_apis(wire_capture):
+def test_apply_compat_with_preserves_text_plain_for_cat_apis(wire_capture) -> None:
     """Cat APIs send ``Accept: text/plain[,application/json]``; the wrapper must
     preserve the ``text/plain`` part. Earlier revisions of the helper unconditionally
     rewrote ``accept`` to ``application/vnd.elasticsearch+json; compatible-with=N``,
@@ -175,7 +175,7 @@ def test_apply_compat_with_preserves_text_plain_for_cat_apis(wire_capture):
     ), accepts
 
 
-def test_apply_compat_with_handles_pascal_case_headers(monkeypatch):
+def test_apply_compat_with_handles_pascal_case_headers(monkeypatch) -> None:
     """Defensive: if ``elastic_transport`` ever forwards PascalCase header keys,
     the rewrite must still apply (a lowercase-only ``dict.get`` would silently
     no-op and let ``compatible-with=<client_major>`` ship to the server).
@@ -204,7 +204,7 @@ def test_apply_compat_with_handles_pascal_case_headers(monkeypatch):
     assert seen["headers"]["Content-Type"] == "application/vnd.elasticsearch+json; compatible-with=8"
 
 
-def test_apply_compat_with_strips_whitespace_in_config(wire_capture):
+def test_apply_compat_with_strips_whitespace_in_config(wire_capture) -> None:
     """Operators occasionally write ``es_compat_with = " 8"``; the helper must
     strip whitespace before interpolating into the wire header, otherwise the
     server returns 400 and the helper fails open in a confusing way.
@@ -219,7 +219,7 @@ def test_apply_compat_with_strips_whitespace_in_config(wire_capture):
 
 
 @pytest.mark.parametrize("bad_value", ["v8", "8.0", "abc", "8;9"])
-def test_apply_compat_with_rejects_non_numeric_major(bad_value):
+def test_apply_compat_with_rejects_non_numeric_major(bad_value) -> None:
     """A non-numeric ``es_compat_with`` would otherwise produce malformed wire
     headers (``compatible-with=v8``) and a per-request 400 storm. Fail fast at
     construction time with a config exception so the misconfiguration is
@@ -230,7 +230,7 @@ def test_apply_compat_with_rejects_non_numeric_major(bad_value):
             apply_compat_with(Elasticsearch("http://localhost:9200"))
 
 
-def test_apply_compat_with_is_idempotent():
+def test_apply_compat_with_is_idempotent() -> None:
     """Calling ``apply_compat_with`` twice on the same client only wraps once."""
     with conf_vars({("elasticsearch", "es_compat_with"): "8"}):
         client = apply_compat_with(Elasticsearch("http://localhost:9200"))

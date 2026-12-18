@@ -94,7 +94,7 @@ class TestGoogleDataprepHook:
         self._expected_create_write_settings_hook_data = json.dumps(self._create_write_settings_body_request)
 
     @patch("airflow.providers.google.cloud.hooks.dataprep.requests.get")
-    def test_get_jobs_for_job_group_should_be_called_once_with_params(self, mock_get_request):
+    def test_get_jobs_for_job_group_should_be_called_once_with_params(self, mock_get_request) -> None:
         self.hook.get_jobs_for_job_group(JOB_ID)
         mock_get_request.assert_called_once_with(
             f"{URL_JOB_GROUPS}/{JOB_ID}/jobs",
@@ -105,7 +105,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.get",
         side_effect=[HTTPError(), mock.MagicMock()],
     )
-    def test_get_jobs_for_job_group_should_pass_after_retry(self, mock_get_request):
+    def test_get_jobs_for_job_group_should_pass_after_retry(self, mock_get_request) -> None:
         self.hook.get_jobs_for_job_group(JOB_ID)
         assert mock_get_request.call_count == 2
 
@@ -113,7 +113,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.get",
         side_effect=[mock.MagicMock(), HTTPError()],
     )
-    def test_get_jobs_for_job_group_should_not_retry_after_success(self, mock_get_request):
+    def test_get_jobs_for_job_group_should_not_retry_after_success(self, mock_get_request) -> None:
         self.hook.get_jobs_for_job_group.retry.sleep = mock.Mock()
         self.hook.get_jobs_for_job_group(JOB_ID)
         assert mock_get_request.call_count == 1
@@ -122,7 +122,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.get",
         side_effect=[HTTPError(), HTTPError(), HTTPError(), HTTPError(), mock.MagicMock()],
     )
-    def test_get_jobs_for_job_group_should_retry_after_four_errors(self, mock_get_request):
+    def test_get_jobs_for_job_group_should_retry_after_four_errors(self, mock_get_request) -> None:
         self.hook.get_jobs_for_job_group.retry.sleep = mock.Mock()
         self.hook.get_jobs_for_job_group(JOB_ID)
         assert mock_get_request.call_count == 5
@@ -131,7 +131,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.get",
         side_effect=[HTTPError(), HTTPError(), HTTPError(), HTTPError(), HTTPError()],
     )
-    def test_get_jobs_for_job_group_raise_error_after_five_calls(self, mock_get_request):
+    def test_get_jobs_for_job_group_raise_error_after_five_calls(self, mock_get_request) -> None:
         self.hook.get_jobs_for_job_group.retry.sleep = mock.Mock()
         with pytest.raises(RetryError) as ctx:
             self.hook.get_jobs_for_job_group(JOB_ID)
@@ -139,7 +139,7 @@ class TestGoogleDataprepHook:
         assert mock_get_request.call_count == 5
 
     @patch("airflow.providers.google.cloud.hooks.dataprep.requests.get")
-    def test_get_job_group_should_be_called_once_with_params(self, mock_get_request):
+    def test_get_job_group_should_be_called_once_with_params(self, mock_get_request) -> None:
         self.hook.get_job_group(JOB_ID, EMBED, INCLUDE_DELETED)
         mock_get_request.assert_called_once_with(
             f"{URL_JOB_GROUPS}/{JOB_ID}",
@@ -154,7 +154,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.get",
         side_effect=[HTTPError(), mock.MagicMock()],
     )
-    def test_get_job_group_should_pass_after_retry(self, mock_get_request):
+    def test_get_job_group_should_pass_after_retry(self, mock_get_request) -> None:
         self.hook.get_job_group(JOB_ID, EMBED, INCLUDE_DELETED)
         assert mock_get_request.call_count == 2
 
@@ -162,7 +162,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.get",
         side_effect=[mock.MagicMock(), HTTPError()],
     )
-    def test_get_job_group_should_not_retry_after_success(self, mock_get_request):
+    def test_get_job_group_should_not_retry_after_success(self, mock_get_request) -> None:
         self.hook.get_job_group.retry.sleep = mock.Mock()
         self.hook.get_job_group(JOB_ID, EMBED, INCLUDE_DELETED)
         assert mock_get_request.call_count == 1
@@ -177,7 +177,7 @@ class TestGoogleDataprepHook:
             mock.MagicMock(),
         ],
     )
-    def test_get_job_group_should_retry_after_four_errors(self, mock_get_request):
+    def test_get_job_group_should_retry_after_four_errors(self, mock_get_request) -> None:
         self.hook.get_job_group.retry.sleep = mock.Mock()
         self.hook.get_job_group(JOB_ID, EMBED, INCLUDE_DELETED)
         assert mock_get_request.call_count == 5
@@ -186,7 +186,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.get",
         side_effect=[HTTPError(), HTTPError(), HTTPError(), HTTPError(), HTTPError()],
     )
-    def test_get_job_group_raise_error_after_five_calls(self, mock_get_request):
+    def test_get_job_group_raise_error_after_five_calls(self, mock_get_request) -> None:
         self.hook.get_job_group.retry.sleep = mock.Mock()
         with pytest.raises(RetryError) as ctx:
             self.hook.get_job_group(JOB_ID, EMBED, INCLUDE_DELETED)
@@ -194,7 +194,7 @@ class TestGoogleDataprepHook:
         assert mock_get_request.call_count == 5
 
     @patch("airflow.providers.google.cloud.hooks.dataprep.requests.post")
-    def test_run_job_group_should_be_called_once_with_params(self, mock_get_request):
+    def test_run_job_group_should_be_called_once_with_params(self, mock_get_request) -> None:
         self.hook.run_job_group(body_request=DATA)
         mock_get_request.assert_called_once_with(
             f"{URL_JOB_GROUPS}",
@@ -209,7 +209,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[HTTPError(), mock.MagicMock()],
     )
-    def test_run_job_group_should_pass_after_retry(self, mock_get_request):
+    def test_run_job_group_should_pass_after_retry(self, mock_get_request) -> None:
         self.hook.run_job_group(body_request=DATA)
         assert mock_get_request.call_count == 2
 
@@ -217,7 +217,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[mock.MagicMock(), HTTPError()],
     )
-    def test_run_job_group_should_not_retry_after_success(self, mock_get_request):
+    def test_run_job_group_should_not_retry_after_success(self, mock_get_request) -> None:
         self.hook.run_job_group.retry.sleep = mock.Mock()
         self.hook.run_job_group(body_request=DATA)
         assert mock_get_request.call_count == 1
@@ -232,7 +232,7 @@ class TestGoogleDataprepHook:
             mock.MagicMock(),
         ],
     )
-    def test_run_job_group_should_retry_after_four_errors(self, mock_get_request):
+    def test_run_job_group_should_retry_after_four_errors(self, mock_get_request) -> None:
         self.hook.run_job_group.retry.sleep = mock.Mock()
         self.hook.run_job_group(body_request=DATA)
         assert mock_get_request.call_count == 5
@@ -241,7 +241,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[HTTPError(), HTTPError(), HTTPError(), HTTPError(), HTTPError()],
     )
-    def test_run_job_group_raise_error_after_five_calls(self, mock_get_request):
+    def test_run_job_group_raise_error_after_five_calls(self, mock_get_request) -> None:
         self.hook.run_job_group.retry.sleep = mock.Mock()
         with pytest.raises(RetryError) as ctx:
             self.hook.run_job_group(body_request=DATA)
@@ -249,7 +249,7 @@ class TestGoogleDataprepHook:
         assert mock_get_request.call_count == 5
 
     @patch("airflow.providers.google.cloud.hooks.dataprep.requests.get")
-    def test_get_job_group_status_should_be_called_once_with_params(self, mock_get_request):
+    def test_get_job_group_status_should_be_called_once_with_params(self, mock_get_request) -> None:
         self.hook.get_job_group_status(job_group_id=JOB_ID)
         mock_get_request.assert_called_once_with(
             f"{URL_JOB_GROUPS}/{JOB_ID}/status",
@@ -263,7 +263,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.get",
         side_effect=[HTTPError(), mock.MagicMock()],
     )
-    def test_get_job_group_status_should_pass_after_retry(self, mock_get_request):
+    def test_get_job_group_status_should_pass_after_retry(self, mock_get_request) -> None:
         self.hook.get_job_group_status(job_group_id=JOB_ID)
         assert mock_get_request.call_count == 2
 
@@ -271,7 +271,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.get",
         side_effect=[mock.MagicMock(), HTTPError()],
     )
-    def test_get_job_group_status_retry_after_success(self, mock_get_request):
+    def test_get_job_group_status_retry_after_success(self, mock_get_request) -> None:
         self.hook.get_job_group_status.retry.sleep = mock.Mock()
         self.hook.get_job_group_status(job_group_id=JOB_ID)
         assert mock_get_request.call_count == 1
@@ -286,7 +286,7 @@ class TestGoogleDataprepHook:
             mock.MagicMock(),
         ],
     )
-    def test_get_job_group_status_four_errors(self, mock_get_request):
+    def test_get_job_group_status_four_errors(self, mock_get_request) -> None:
         self.hook.get_job_group_status.retry.sleep = mock.Mock()
         self.hook.get_job_group_status(job_group_id=JOB_ID)
         assert mock_get_request.call_count == 5
@@ -295,7 +295,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.get",
         side_effect=[HTTPError(), HTTPError(), HTTPError(), HTTPError(), HTTPError()],
     )
-    def test_get_job_group_status_five_calls(self, mock_get_request):
+    def test_get_job_group_status_five_calls(self, mock_get_request) -> None:
         self.hook.get_job_group_status.retry.sleep = mock.Mock()
         with pytest.raises(RetryError) as ctx:
             self.hook.get_job_group_status(job_group_id=JOB_ID)
@@ -309,14 +309,14 @@ class TestGoogleDataprepHook:
             pytest.param("a://?token=abc&base_url=abc", id="no-prefix"),
         ],
     )
-    def test_conn_extra_backcompat_prefix(self, uri):
+    def test_conn_extra_backcompat_prefix(self, uri) -> None:
         with patch.dict(os.environ, {"AIRFLOW_CONN_MY_CONN": uri}):
             hook = GoogleDataprepHook("my_conn")
             assert hook._token == "abc"
             assert hook._base_url == "abc"
 
     @patch("airflow.providers.google.cloud.hooks.dataprep.requests.post")
-    def test_create_imported_dataset_should_be_called_once_with_params(self, mock_post_request):
+    def test_create_imported_dataset_should_be_called_once_with_params(self, mock_post_request) -> None:
         self.hook.create_imported_dataset(body_request=self._create_imported_dataset_body_request)
         mock_post_request.assert_called_once_with(
             URL_IMPORTED_DATASETS,
@@ -331,7 +331,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[HTTPError(), mock.MagicMock()],
     )
-    def test_create_imported_dataset_should_pass_after_retry(self, mock_post_request):
+    def test_create_imported_dataset_should_pass_after_retry(self, mock_post_request) -> None:
         self.hook.create_imported_dataset(body_request=self._create_imported_dataset_body_request)
         assert mock_post_request.call_count == 2
 
@@ -339,7 +339,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[mock.MagicMock(), HTTPError()],
     )
-    def test_create_imported_dataset_retry_after_success(self, mock_post_request):
+    def test_create_imported_dataset_retry_after_success(self, mock_post_request) -> None:
         self.hook.create_imported_dataset.retry.sleep = mock.Mock()
         self.hook.create_imported_dataset(body_request=self._create_imported_dataset_body_request)
         assert mock_post_request.call_count == 1
@@ -354,7 +354,7 @@ class TestGoogleDataprepHook:
             mock.MagicMock(),
         ],
     )
-    def test_create_imported_dataset_four_errors(self, mock_post_request):
+    def test_create_imported_dataset_four_errors(self, mock_post_request) -> None:
         self.hook.create_imported_dataset.retry.sleep = mock.Mock()
         self.hook.create_imported_dataset(body_request=self._create_imported_dataset_body_request)
         assert mock_post_request.call_count == 5
@@ -363,7 +363,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[HTTPError(), HTTPError(), HTTPError(), HTTPError(), HTTPError()],
     )
-    def test_create_imported_dataset_five_calls(self, mock_post_request):
+    def test_create_imported_dataset_five_calls(self, mock_post_request) -> None:
         self.hook.create_imported_dataset.retry.sleep = mock.Mock()
         with pytest.raises(RetryError) as ctx:
             self.hook.create_imported_dataset(body_request=self._create_imported_dataset_body_request)
@@ -371,7 +371,7 @@ class TestGoogleDataprepHook:
         assert mock_post_request.call_count == 5
 
     @patch("airflow.providers.google.cloud.hooks.dataprep.requests.post")
-    def test_create_wrangled_dataset_should_be_called_once_with_params(self, mock_post_request):
+    def test_create_wrangled_dataset_should_be_called_once_with_params(self, mock_post_request) -> None:
         self.hook.create_wrangled_dataset(body_request=self._create_wrangled_dataset_body_request)
         mock_post_request.assert_called_once_with(
             URL_WRANGLED_DATASETS,
@@ -386,7 +386,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[HTTPError(), mock.MagicMock()],
     )
-    def test_create_wrangled_dataset_should_pass_after_retry(self, mock_post_request):
+    def test_create_wrangled_dataset_should_pass_after_retry(self, mock_post_request) -> None:
         self.hook.create_wrangled_dataset(body_request=self._create_wrangled_dataset_body_request)
         assert mock_post_request.call_count == 2
 
@@ -394,7 +394,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[mock.MagicMock(), HTTPError()],
     )
-    def test_create_wrangled_dataset_retry_after_success(self, mock_post_request):
+    def test_create_wrangled_dataset_retry_after_success(self, mock_post_request) -> None:
         self.hook.create_wrangled_dataset.retry.sleep = mock.Mock()
         self.hook.create_wrangled_dataset(body_request=self._create_wrangled_dataset_body_request)
         assert mock_post_request.call_count == 1
@@ -409,7 +409,7 @@ class TestGoogleDataprepHook:
             mock.MagicMock(),
         ],
     )
-    def test_create_wrangled_dataset_four_errors(self, mock_post_request):
+    def test_create_wrangled_dataset_four_errors(self, mock_post_request) -> None:
         self.hook.create_wrangled_dataset.retry.sleep = mock.Mock()
         self.hook.create_wrangled_dataset(body_request=self._create_wrangled_dataset_body_request)
         assert mock_post_request.call_count == 5
@@ -418,7 +418,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[HTTPError(), HTTPError(), HTTPError(), HTTPError(), HTTPError()],
     )
-    def test_create_wrangled_dataset_five_calls(self, mock_post_request):
+    def test_create_wrangled_dataset_five_calls(self, mock_post_request) -> None:
         self.hook.create_wrangled_dataset.retry.sleep = mock.Mock()
         with pytest.raises(RetryError) as ctx:
             self.hook.create_wrangled_dataset(body_request=self._create_wrangled_dataset_body_request)
@@ -426,7 +426,7 @@ class TestGoogleDataprepHook:
         assert mock_post_request.call_count == 5
 
     @patch("airflow.providers.google.cloud.hooks.dataprep.requests.post")
-    def test_create_output_object_should_be_called_once_with_params(self, mock_post_request):
+    def test_create_output_object_should_be_called_once_with_params(self, mock_post_request) -> None:
         self.hook.create_output_object(body_request=self._create_output_object_body_request)
         mock_post_request.assert_called_once_with(
             URL_OUTPUT_OBJECTS,
@@ -441,7 +441,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[HTTPError(), mock.MagicMock()],
     )
-    def test_create_output_objects_should_pass_after_retry(self, mock_post_request):
+    def test_create_output_objects_should_pass_after_retry(self, mock_post_request) -> None:
         self.hook.create_output_object(body_request=self._create_output_object_body_request)
         assert mock_post_request.call_count == 2
 
@@ -449,7 +449,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[mock.MagicMock(), HTTPError()],
     )
-    def test_create_output_objects_retry_after_success(self, mock_post_request):
+    def test_create_output_objects_retry_after_success(self, mock_post_request) -> None:
         self.hook.create_output_object.retry.sleep = mock.Mock()
         self.hook.create_output_object(body_request=self._create_output_object_body_request)
         assert mock_post_request.call_count == 1
@@ -464,7 +464,7 @@ class TestGoogleDataprepHook:
             mock.MagicMock(),
         ],
     )
-    def test_create_output_objects_four_errors(self, mock_post_request):
+    def test_create_output_objects_four_errors(self, mock_post_request) -> None:
         self.hook.create_output_object.retry.sleep = mock.Mock()
         self.hook.create_output_object(body_request=self._create_output_object_body_request)
         assert mock_post_request.call_count == 5
@@ -473,7 +473,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[HTTPError(), HTTPError(), HTTPError(), HTTPError(), HTTPError()],
     )
-    def test_create_output_objects_five_calls(self, mock_post_request):
+    def test_create_output_objects_five_calls(self, mock_post_request) -> None:
         self.hook.create_output_object.retry.sleep = mock.Mock()
         with pytest.raises(RetryError) as ctx:
             self.hook.create_output_object(body_request=self._create_output_object_body_request)
@@ -481,7 +481,7 @@ class TestGoogleDataprepHook:
         assert mock_post_request.call_count == 5
 
     @patch("airflow.providers.google.cloud.hooks.dataprep.requests.post")
-    def test_create_write_settings_should_be_called_once_with_params(self, mock_post_request):
+    def test_create_write_settings_should_be_called_once_with_params(self, mock_post_request) -> None:
         self.hook.create_write_settings(body_request=self._create_write_settings_body_request)
         mock_post_request.assert_called_once_with(
             URL_WRITE_SETTINGS,
@@ -496,7 +496,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[HTTPError(), mock.MagicMock()],
     )
-    def test_create_write_settings_should_pass_after_retry(self, mock_post_request):
+    def test_create_write_settings_should_pass_after_retry(self, mock_post_request) -> None:
         self.hook.create_write_settings(body_request=self._create_write_settings_body_request)
         assert mock_post_request.call_count == 2
 
@@ -504,7 +504,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[mock.MagicMock(), HTTPError()],
     )
-    def test_create_write_settings_retry_after_success(self, mock_post_request):
+    def test_create_write_settings_retry_after_success(self, mock_post_request) -> None:
         self.hook.create_write_settings.retry.sleep = mock.Mock()
         self.hook.create_write_settings(body_request=self._create_write_settings_body_request)
         assert mock_post_request.call_count == 1
@@ -519,7 +519,7 @@ class TestGoogleDataprepHook:
             mock.MagicMock(),
         ],
     )
-    def test_create_write_settings_four_errors(self, mock_post_request):
+    def test_create_write_settings_four_errors(self, mock_post_request) -> None:
         self.hook.create_write_settings.retry.sleep = mock.Mock()
         self.hook.create_write_settings(body_request=self._create_write_settings_body_request)
         assert mock_post_request.call_count == 5
@@ -528,7 +528,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[HTTPError(), HTTPError(), HTTPError(), HTTPError(), HTTPError()],
     )
-    def test_create_write_settings_five_calls(self, mock_post_request):
+    def test_create_write_settings_five_calls(self, mock_post_request) -> None:
         self.hook.create_write_settings.retry.sleep = mock.Mock()
         with pytest.raises(RetryError) as ctx:
             self.hook.create_write_settings(body_request=self._create_write_settings_body_request)
@@ -536,7 +536,7 @@ class TestGoogleDataprepHook:
         assert mock_post_request.call_count == 5
 
     @patch("airflow.providers.google.cloud.hooks.dataprep.requests.delete")
-    def test_delete_imported_dataset_should_be_called_once_with_params(self, mock_delete_request):
+    def test_delete_imported_dataset_should_be_called_once_with_params(self, mock_delete_request) -> None:
         self.hook.delete_imported_dataset(dataset_id=self._imported_dataset_id)
         mock_delete_request.assert_called_once_with(
             f"{URL_IMPORTED_DATASETS}/{self._imported_dataset_id}",
@@ -550,7 +550,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.delete",
         side_effect=[HTTPError(), mock.MagicMock()],
     )
-    def test_delete_imported_dataset_should_pass_after_retry(self, mock_delete_request):
+    def test_delete_imported_dataset_should_pass_after_retry(self, mock_delete_request) -> None:
         self.hook.delete_imported_dataset(dataset_id=self._imported_dataset_id)
         assert mock_delete_request.call_count == 2
 
@@ -558,7 +558,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.delete",
         side_effect=[mock.MagicMock(), HTTPError()],
     )
-    def test_delete_imported_dataset_retry_after_success(self, mock_delete_request):
+    def test_delete_imported_dataset_retry_after_success(self, mock_delete_request) -> None:
         self.hook.delete_imported_dataset.retry.sleep = mock.Mock()
         self.hook.delete_imported_dataset(dataset_id=self._imported_dataset_id)
         assert mock_delete_request.call_count == 1
@@ -573,7 +573,7 @@ class TestGoogleDataprepHook:
             mock.MagicMock(),
         ],
     )
-    def test_delete_imported_dataset_four_errors(self, mock_delete_request):
+    def test_delete_imported_dataset_four_errors(self, mock_delete_request) -> None:
         self.hook.delete_imported_dataset.retry.sleep = mock.Mock()
         self.hook.delete_imported_dataset(dataset_id=self._imported_dataset_id)
         assert mock_delete_request.call_count == 5
@@ -582,7 +582,7 @@ class TestGoogleDataprepHook:
         "airflow.providers.google.cloud.hooks.dataprep.requests.delete",
         side_effect=[HTTPError(), HTTPError(), HTTPError(), HTTPError(), HTTPError()],
     )
-    def test_delete_imported_dataset_five_calls(self, mock_delete_request):
+    def test_delete_imported_dataset_five_calls(self, mock_delete_request) -> None:
         self.hook.delete_imported_dataset.retry.sleep = mock.Mock()
         with pytest.raises(RetryError) as ctx:
             self.hook.delete_imported_dataset(dataset_id=self._imported_dataset_id)
@@ -618,7 +618,7 @@ class TestGoogleDataprepFlowPathHooks:
             self.hook = GoogleDataprepHook(dataprep_conn_id="dataprep_default")
 
     @patch("airflow.providers.google.cloud.hooks.dataprep.requests.post")
-    def test_create_flow_should_be_called_once_with_params(self, mock_post_request):
+    def test_create_flow_should_be_called_once_with_params(self, mock_post_request) -> None:
         self.hook.create_flow(body_request=self._create_flow_body_request)
         mock_post_request.assert_called_once_with(
             self._url,
@@ -633,7 +633,7 @@ class TestGoogleDataprepFlowPathHooks:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[HTTPError(), mock.MagicMock()],
     )
-    def test_create_flow_should_pass_after_retry(self, mock_post_request):
+    def test_create_flow_should_pass_after_retry(self, mock_post_request) -> None:
         self.hook.create_flow(body_request=self._create_flow_body_request)
         assert mock_post_request.call_count == 2
 
@@ -641,7 +641,7 @@ class TestGoogleDataprepFlowPathHooks:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[mock.MagicMock(), HTTPError()],
     )
-    def test_create_flow_should_not_retry_after_success(self, mock_post_request):
+    def test_create_flow_should_not_retry_after_success(self, mock_post_request) -> None:
         self.hook.create_flow.retry.sleep = mock.Mock()
         self.hook.create_flow(body_request=self._create_flow_body_request)
         assert mock_post_request.call_count == 1
@@ -656,7 +656,7 @@ class TestGoogleDataprepFlowPathHooks:
             mock.MagicMock(),
         ],
     )
-    def test_create_flow_should_retry_after_four_errors(self, mock_post_request):
+    def test_create_flow_should_retry_after_four_errors(self, mock_post_request) -> None:
         self.hook.create_flow.retry.sleep = mock.Mock()
         self.hook.create_flow(body_request=self._create_flow_body_request)
         assert mock_post_request.call_count == 5
@@ -665,7 +665,7 @@ class TestGoogleDataprepFlowPathHooks:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[HTTPError(), HTTPError(), HTTPError(), HTTPError(), HTTPError()],
     )
-    def test_create_flow_raise_error_after_five_calls(self, mock_post_request):
+    def test_create_flow_raise_error_after_five_calls(self, mock_post_request) -> None:
         self.hook.create_flow.retry.sleep = mock.Mock()
         with pytest.raises(RetryError) as ctx:
             self.hook.create_flow(body_request=self._create_flow_body_request)
@@ -673,7 +673,7 @@ class TestGoogleDataprepFlowPathHooks:
         assert mock_post_request.call_count == 5
 
     @patch("airflow.providers.google.cloud.hooks.dataprep.requests.post")
-    def test_copy_flow_should_be_called_once_with_params(self, mock_get_request):
+    def test_copy_flow_should_be_called_once_with_params(self, mock_get_request) -> None:
         self.hook.copy_flow(
             flow_id=self._flow_id,
         )
@@ -690,7 +690,7 @@ class TestGoogleDataprepFlowPathHooks:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[HTTPError(), mock.MagicMock()],
     )
-    def test_copy_flow_should_pass_after_retry(self, mock_get_request):
+    def test_copy_flow_should_pass_after_retry(self, mock_get_request) -> None:
         self.hook.copy_flow(flow_id=self._flow_id)
         assert mock_get_request.call_count == 2
 
@@ -698,7 +698,7 @@ class TestGoogleDataprepFlowPathHooks:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[mock.MagicMock(), HTTPError()],
     )
-    def test_copy_flow_should_not_retry_after_success(self, mock_get_request):
+    def test_copy_flow_should_not_retry_after_success(self, mock_get_request) -> None:
         self.hook.copy_flow.retry.sleep = mock.Mock()
         self.hook.copy_flow(flow_id=self._flow_id)
         assert mock_get_request.call_count == 1
@@ -713,7 +713,7 @@ class TestGoogleDataprepFlowPathHooks:
             mock.MagicMock(),
         ],
     )
-    def test_copy_flow_should_retry_after_four_errors(self, mock_get_request):
+    def test_copy_flow_should_retry_after_four_errors(self, mock_get_request) -> None:
         self.hook.copy_flow.retry.sleep = mock.Mock()
         self.hook.copy_flow(flow_id=self._flow_id)
         assert mock_get_request.call_count == 5
@@ -722,7 +722,7 @@ class TestGoogleDataprepFlowPathHooks:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[HTTPError(), HTTPError(), HTTPError(), HTTPError(), HTTPError()],
     )
-    def test_copy_flow_raise_error_after_five_calls(self, mock_get_request):
+    def test_copy_flow_raise_error_after_five_calls(self, mock_get_request) -> None:
         self.hook.copy_flow.retry.sleep = mock.Mock()
         with pytest.raises(RetryError) as ctx:
             self.hook.copy_flow(flow_id=self._flow_id)
@@ -730,7 +730,7 @@ class TestGoogleDataprepFlowPathHooks:
         assert mock_get_request.call_count == 5
 
     @patch("airflow.providers.google.cloud.hooks.dataprep.requests.delete")
-    def test_delete_flow_should_be_called_once_with_params(self, mock_get_request):
+    def test_delete_flow_should_be_called_once_with_params(self, mock_get_request) -> None:
         self.hook.delete_flow(
             flow_id=self._flow_id,
         )
@@ -746,7 +746,7 @@ class TestGoogleDataprepFlowPathHooks:
         "airflow.providers.google.cloud.hooks.dataprep.requests.delete",
         side_effect=[HTTPError(), mock.MagicMock()],
     )
-    def test_delete_flow_should_pass_after_retry(self, mock_get_request):
+    def test_delete_flow_should_pass_after_retry(self, mock_get_request) -> None:
         self.hook.delete_flow(flow_id=self._flow_id)
         assert mock_get_request.call_count == 2
 
@@ -754,7 +754,7 @@ class TestGoogleDataprepFlowPathHooks:
         "airflow.providers.google.cloud.hooks.dataprep.requests.delete",
         side_effect=[mock.MagicMock(), HTTPError()],
     )
-    def test_delete_flow_should_not_retry_after_success(self, mock_get_request):
+    def test_delete_flow_should_not_retry_after_success(self, mock_get_request) -> None:
         self.hook.delete_flow.retry.sleep = mock.Mock()
         self.hook.delete_flow(flow_id=self._flow_id)
         assert mock_get_request.call_count == 1
@@ -769,7 +769,7 @@ class TestGoogleDataprepFlowPathHooks:
             mock.MagicMock(),
         ],
     )
-    def test_delete_flow_should_retry_after_four_errors(self, mock_get_request):
+    def test_delete_flow_should_retry_after_four_errors(self, mock_get_request) -> None:
         self.hook.delete_flow.retry.sleep = mock.Mock()
         self.hook.delete_flow(flow_id=self._flow_id)
         assert mock_get_request.call_count == 5
@@ -778,7 +778,7 @@ class TestGoogleDataprepFlowPathHooks:
         "airflow.providers.google.cloud.hooks.dataprep.requests.delete",
         side_effect=[HTTPError(), HTTPError(), HTTPError(), HTTPError(), HTTPError()],
     )
-    def test_delete_flow_raise_error_after_five_calls(self, mock_get_request):
+    def test_delete_flow_raise_error_after_five_calls(self, mock_get_request) -> None:
         self.hook.delete_flow.retry.sleep = mock.Mock()
         with pytest.raises(RetryError) as ctx:
             self.hook.delete_flow(flow_id=self._flow_id)
@@ -786,7 +786,7 @@ class TestGoogleDataprepFlowPathHooks:
         assert mock_get_request.call_count == 5
 
     @patch("airflow.providers.google.cloud.hooks.dataprep.requests.post")
-    def test_run_flow_should_be_called_once_with_params(self, mock_get_request):
+    def test_run_flow_should_be_called_once_with_params(self, mock_get_request) -> None:
         self.hook.run_flow(
             flow_id=self._flow_id,
             body_request={},
@@ -804,7 +804,7 @@ class TestGoogleDataprepFlowPathHooks:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[HTTPError(), mock.MagicMock()],
     )
-    def test_run_flow_should_pass_after_retry(self, mock_get_request):
+    def test_run_flow_should_pass_after_retry(self, mock_get_request) -> None:
         self.hook.run_flow(
             flow_id=self._flow_id,
             body_request={},
@@ -815,7 +815,7 @@ class TestGoogleDataprepFlowPathHooks:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[mock.MagicMock(), HTTPError()],
     )
-    def test_run_flow_should_not_retry_after_success(self, mock_get_request):
+    def test_run_flow_should_not_retry_after_success(self, mock_get_request) -> None:
         self.hook.run_flow.retry.sleep = mock.Mock()
         self.hook.run_flow(
             flow_id=self._flow_id,
@@ -833,7 +833,7 @@ class TestGoogleDataprepFlowPathHooks:
             mock.MagicMock(),
         ],
     )
-    def test_run_flow_should_retry_after_four_errors(self, mock_get_request):
+    def test_run_flow_should_retry_after_four_errors(self, mock_get_request) -> None:
         self.hook.run_flow.retry.sleep = mock.Mock()
         self.hook.run_flow(
             flow_id=self._flow_id,
@@ -845,7 +845,7 @@ class TestGoogleDataprepFlowPathHooks:
         "airflow.providers.google.cloud.hooks.dataprep.requests.post",
         side_effect=[HTTPError(), HTTPError(), HTTPError(), HTTPError(), HTTPError()],
     )
-    def test_run_flow_raise_error_after_five_calls(self, mock_get_request):
+    def test_run_flow_raise_error_after_five_calls(self, mock_get_request) -> None:
         self.hook.run_flow.retry.sleep = mock.Mock()
         with pytest.raises(RetryError) as ctx:
             self.hook.run_flow(
@@ -874,7 +874,7 @@ class TestGoogleDataprepHookRaiseForStatus:
         ],
     )
     @mock.patch.object(GoogleDataprepHook, "log", new_callable=mock.PropertyMock)
-    def test_raises_http_error_and_logs_raw_body(self, mock_log, json_kwargs, text):
+    def test_raises_http_error_and_logs_raw_body(self, mock_log, json_kwargs, text) -> None:
         response = mock.create_autospec(requests.Response, instance=True)
         response.raise_for_status.side_effect = HTTPError()
         response.json.configure_mock(**json_kwargs)
@@ -925,7 +925,7 @@ class TestGoogleDataprepHookCreatingCalls:
         autospec=True,
         side_effect=[ConnectionError(), mock.MagicMock(spec=requests.Response)],
     )
-    def test_connection_error_is_still_retried(self, mock_post):
+    def test_connection_error_is_still_retried(self, mock_post) -> None:
         """A ConnectionError can also follow an accepted POST, so it stays retryable."""
         self.hook.create_flow.retry.sleep = mock.Mock(spec=lambda sleep_time: None)
 

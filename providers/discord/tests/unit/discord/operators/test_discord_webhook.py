@@ -39,7 +39,7 @@ class TestDiscordWebhookOperator:
         args = {"owner": "airflow", "start_date": DEFAULT_DATE}
         self.dag = DAG("test_dag_id", schedule=None, default_args=args)
 
-    def test_execute(self):
+    def test_execute(self) -> None:
         operator = DiscordWebhookOperator(task_id="discord_webhook_task", dag=self.dag, **self._config)
 
         assert self._config["http_conn_id"] == operator.http_conn_id

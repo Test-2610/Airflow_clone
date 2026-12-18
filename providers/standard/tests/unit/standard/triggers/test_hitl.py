@@ -62,7 +62,7 @@ def default_trigger_args() -> dict[str, Any]:
 
 
 class TestHITLTrigger:
-    def test_serialization(self, default_trigger_args):
+    def test_serialization(self, default_trigger_args) -> None:
         trigger = HITLTrigger(
             defaults=["1"],
             timeout_datetime=None,

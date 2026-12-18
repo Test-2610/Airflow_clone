@@ -24,20 +24,20 @@ from airflowctl.utils.helpers import partition
 from airflowctl.utils.module_loading import import_string
 
 
-def test_import_string_returns_attribute():
+def test_import_string_returns_attribute() -> None:
     assert import_string("airflowctl.utils.helpers.partition") is partition
 
 
-def test_import_string_rejects_path_without_dot():
+def test_import_string_rejects_path_without_dot() -> None:
     with pytest.raises(ImportError, match="doesn't look like a module path"):
         import_string("not_a_module")
 
 
-def test_import_string_propagates_missing_module():
+def test_import_string_propagates_missing_module() -> None:
     with pytest.raises(ModuleNotFoundError):
         import_string("definitely_not_a_module.attribute")
 
 
-def test_import_string_reports_missing_attribute():
+def test_import_string_reports_missing_attribute() -> None:
     with pytest.raises(ImportError, match='does not define a "missing" attribute/class'):
         import_string("airflowctl.utils.helpers.missing")

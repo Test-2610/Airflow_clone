@@ -121,7 +121,7 @@ class TestHttpTrigger:
         f.set_result(result_to_mock)
         return f
 
-    def test_serialization(self, trigger):
+    def test_serialization(self, trigger) -> None:
         """
         Asserts that the HttpTrigger correctly serializes its arguments
         and classpath.
@@ -140,7 +140,7 @@ class TestHttpTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(HTTP_PATH.format("HttpAsyncHook"))
-    async def test_trigger_on_success_yield_successfully(self, mock_hook, trigger, client_response):
+    async def test_trigger_on_success_yield_successfully(self, mock_hook, trigger, client_response) -> None:
         """
         Tests the HttpTrigger only fires once the job execution reaches a successful state.
         """
@@ -155,7 +155,7 @@ class TestHttpTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(HTTP_PATH.format("HttpAsyncHook"))
-    async def test_trigger_on_exec_yield_successfully(self, mock_hook, trigger):
+    async def test_trigger_on_exec_yield_successfully(self, mock_hook, trigger) -> None:
         """
         Test that HttpTrigger fires the correct event in case of an error.
         """
@@ -166,7 +166,7 @@ class TestHttpTrigger:
         assert actual == TriggerEvent({"status": "error", "message": "Test exception"})
 
     @pytest.mark.asyncio
-    async def test_trigger_error_event_carries_the_http_status_and_retry_after(self, trigger):
+    async def test_trigger_error_event_carries_the_http_status_and_retry_after(self, trigger) -> None:
         error = HttpErrorException("429:Too Many Requests", http_status_code=429, retry_after=120.0)
 
         with mock.patch.object(HttpTrigger, "_get_response", autospec=True, side_effect=error):
@@ -182,7 +182,7 @@ class TestHttpTrigger:
         )
 
     @pytest.mark.asyncio
-    async def test_convert_response(self, client_response):
+    async def test_convert_response(self, client_response) -> None:
         """
         Assert convert aiohttp.client_reqrep.ClientResponse to requests.Response.
         """
@@ -198,7 +198,7 @@ class TestHttpTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("aiohttp.client.ClientSession.post")
-    async def test_trigger_on_post_with_data(self, mock_http_post, trigger):
+    async def test_trigger_on_post_with_data(self, mock_http_post, trigger) -> None:
         """
         Test that HttpTrigger fires the correct event in case of an error.
         """
@@ -212,7 +212,7 @@ class TestHttpTrigger:
 
 
 class TestHttpSensorTrigger:
-    def test_serialization(self, sensor_trigger):
+    def test_serialization(self, sensor_trigger) -> None:
         """
         Asserts that the HttpSensorTrigger correctly serializes its arguments
         and classpath.
@@ -237,7 +237,7 @@ class TestHttpEventTrigger:
         f.set_result(result_to_mock)
         return f
 
-    def test_serialization(self, event_trigger):
+    def test_serialization(self, event_trigger) -> None:
         """
         Asserts that the HttpEventTrigger correctly serializes its arguments
         and classpath.
@@ -365,12 +365,12 @@ class TestHttpEventTrigger:
         assert mock_hook.return_value.run.call_count == 6
         assert mock_sleep.await_args_list == [mock.call(TEST_POLL_INTERVAL)] * 5
 
-    def test_max_consecutive_failures_must_be_positive(self):
+    def test_max_consecutive_failures_must_be_positive(self) -> None:
         with pytest.raises(ValueError, match="max_consecutive_failures"):
             self.build_trigger_with_failure_cap(0)
 
     @pytest.mark.asyncio
-    async def test_convert_response(self, client_response):
+    async def test_convert_response(self, client_response) -> None:
         """
         Assert convert aiohttp.client_reqrep.ClientResponse to requests.Response.
         """
@@ -448,7 +448,7 @@ class TestHttpEventTriggerResponseCheckCallableShapes:
             pytest.param(_positional_only_asset_state_store, id="positional_only_asset_state_store"),
         ],
     )
-    async def test_run_response_check_callable_shapes(self, event_trigger, check):
+    async def test_run_response_check_callable_shapes(self, event_trigger, check) -> None:
         event_trigger.asset_state_store = "sentinel_store"
         event_trigger._import_from_response_check_path = mock.AsyncMock(return_value=check)
         result = await event_trigger._run_response_check("ok")

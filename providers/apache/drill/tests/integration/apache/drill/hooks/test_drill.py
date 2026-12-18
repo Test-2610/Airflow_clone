@@ -47,7 +47,7 @@ class TestDrillHook:
         self.cursor.execute(f"DROP TABLE {TEST_TABLE_ID}")
         self.conn.close()
 
-    def test_execute(self):
+    def test_execute(self) -> None:
         sql = f"select * from {TEST_TABLE_ID} limit 10"
         self.cursor.execute(sql)
         row = self.cursor.fetchone()

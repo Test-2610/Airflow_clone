@@ -57,7 +57,7 @@ def _make_serialized_dag(dag_id: str):
 
 
 class TestBaseNotifier:
-    def test_render_message_with_message(self):
+    def test_render_message_with_message(self) -> None:
         with DAG("test_render_message_with_message") as dag:
             EmptyOperator(task_id="test_id")
 
@@ -66,7 +66,7 @@ class TestBaseNotifier:
         notifier.render_template_fields(context)
         assert notifier.message == "Hello test_render_message_with_message"
 
-    def test_render_message_with_template(self, caplog):
+    def test_render_message_with_template(self, caplog) -> None:
         with DAG("test_render_message_with_template") as dag:
             EmptyOperator(task_id="test_id")
         notifier = MockNotifier(message="test.txt")
@@ -74,7 +74,7 @@ class TestBaseNotifier:
         with pytest.raises(jinja2.exceptions.TemplateNotFound):
             notifier.render_template_fields(context)
 
-    def test_render_message_with_template_works(self, caplog):
+    def test_render_message_with_template_works(self, caplog) -> None:
         with DAG("test_render_message_with_template_works") as dag:
             EmptyOperator(task_id="test_id")
         notifier = MockNotifier(message="notifier/test_notifier.txt")
@@ -82,7 +82,7 @@ class TestBaseNotifier:
         notifier.render_template_fields(context)
         assert notifier.message == "Hello test_render_message_with_template_works"
 
-    def test_notifier_call_with_passed_context(self, caplog):
+    def test_notifier_call_with_passed_context(self, caplog) -> None:
         with DAG("test_render_message_with_template_works") as dag:
             EmptyOperator(task_id="test_id")
         notifier = MockNotifier(message="Hello {{ dag.dag_id }}")
@@ -92,7 +92,7 @@ class TestBaseNotifier:
         notifier.notify.assert_called_once_with({"dag": dag, "message": "Hello {{ dag.dag_id }}"})
         assert notifier.message == "Hello {{ dag.dag_id }}"
 
-    def test_notifier_call_with_prepared_context(self, caplog):
+    def test_notifier_call_with_prepared_context(self, caplog) -> None:
         with DAG("test_render_message_with_template_works"):
             EmptyOperator(task_id="test_id")
         notifier = MockNotifier(message="task: {{ task_list[0] }}")
@@ -109,14 +109,14 @@ class TestBaseNotifier:
         )
         assert notifier.message == "task: {{ task_list[0] }}"
 
-    def test_render_template_fields_with_serialized_dag(self):
+    def test_render_template_fields_with_serialized_dag(self) -> None:
         serialized_dag = _make_serialized_dag("serialized_dag_id")
         notifier = MockNotifier(message="Dag {{ dag.dag_id }} failed")
         context: Context = {"dag": serialized_dag}
         notifier.render_template_fields(context)
         assert notifier.message == "Dag serialized_dag_id failed"
 
-    def test_notifier_call_with_serialized_dag_and_no_template_fields(self):
+    def test_notifier_call_with_serialized_dag_and_no_template_fields(self) -> None:
         class _BareNotifier(BaseNotifier):
             template_fields = ()
             template_ext = ()
@@ -174,21 +174,21 @@ class _LoggingNotifier(BaseNotifier):
 
 
 class TestBaseNotifierRendersFromCopy:
-    def test_repeated_calls_do_not_render_previous_output(self):
+    def test_repeated_calls_do_not_render_previous_output(self) -> None:
         sent = _SharedLog()
         notifier = _LoggingNotifier("{{ params.x }}", sent)
         for _ in range(2):
             notifier({"params": {"x": "{{ 7 * 7 }}"}})
         assert sent.messages == ["{{ 7 * 7 }}", "{{ 7 * 7 }}"]
 
-    def test_call_leaves_template_fields_as_written(self):
+    def test_call_leaves_template_fields_as_written(self) -> None:
         sent = _SharedLog()
         notifier = _LoggingNotifier("Hello {{ params.x }}", sent)
         notifier({"params": {"x": "world"}})
         assert sent.messages == ["Hello world"]
         assert notifier.message == "Hello {{ params.x }}"
 
-    def test_nested_templated_object_is_not_modified(self):
+    def test_nested_templated_object_is_not_modified(self) -> None:
         payload = _Payload("{{ params.x }}")
         notifier = _PayloadNotifier("{{ params.x }}", payload)
         for _ in range(2):
@@ -197,7 +197,7 @@ class TestBaseNotifierRendersFromCopy:
         assert payload.text == "{{ params.x }}"
         assert notifier.payload is payload
 
-    def test_await_renders_from_copy(self):
+    def test_await_renders_from_copy(self) -> None:
         sent = _SharedLog()
         notifier = _LoggingNotifier("{{ params.x }}", sent, context={"params": {"x": "{{ 7 * 7 }}"}})
 

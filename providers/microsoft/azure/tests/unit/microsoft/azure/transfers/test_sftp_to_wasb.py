@@ -39,7 +39,7 @@ EXPECTED_FILES = [SOURCE_PATH_NO_WILDCARD + EXPECTED_BLOB_NAME]
 
 
 class TestSFTPToWasbOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         operator = SFTPToWasbOperator(
             task_id=TASK_ID,
             sftp_source_path=SOURCE_PATH_NO_WILDCARD,
@@ -57,7 +57,7 @@ class TestSFTPToWasbOperator:
         assert operator.create_container is False
 
     @mock.patch("airflow.providers.microsoft.azure.transfers.sftp_to_wasb.WasbHook", autospec=True)
-    def test_execute_more_than_one_wildcard_exception(self, mock_hook):
+    def test_execute_more_than_one_wildcard_exception(self, mock_hook) -> None:
         operator = SFTPToWasbOperator(
             task_id=TASK_ID,
             sftp_source_path=SOURCE_OBJECT_MULTIPLE_WILDCARDS,
@@ -72,7 +72,7 @@ class TestSFTPToWasbOperator:
 
         assert "Only one wildcard '*' is allowed" in str(err.value)
 
-    def test_get_sftp_tree_behavior(self):
+    def test_get_sftp_tree_behavior(self) -> None:
         operator = SFTPToWasbOperator(
             task_id=TASK_ID,
             sftp_source_path=WILDCARD_PATH,
@@ -87,7 +87,7 @@ class TestSFTPToWasbOperator:
         assert prefix == "main_dir/", "Prefix must be EQUAL TO wildcard"
         assert delimiter == "", "Delimiter must be empty"
 
-    def test_get_sftp_tree_behavior_without_wildcard(self):
+    def test_get_sftp_tree_behavior_without_wildcard(self) -> None:
         operator = SFTPToWasbOperator(
             task_id=TASK_ID,
             sftp_source_path=SOURCE_PATH_NO_WILDCARD,
@@ -102,7 +102,7 @@ class TestSFTPToWasbOperator:
         assert prefix is None, "Prefix must be NONE when no wildcard"
         assert delimiter is None, "Delimiter must be none"
 
-    def test_source_path_contains_wildcard(self):
+    def test_source_path_contains_wildcard(self) -> None:
         operator = SFTPToWasbOperator(
             task_id=TASK_ID,
             sftp_source_path=WILDCARD_PATH,
@@ -114,7 +114,7 @@ class TestSFTPToWasbOperator:
         output = operator.source_path_contains_wildcard
         assert output is True, "This path contains a wildpath"
 
-    def test_source_path_not_contains_wildcard(self):
+    def test_source_path_not_contains_wildcard(self) -> None:
         operator = SFTPToWasbOperator(
             task_id=TASK_ID,
             sftp_source_path=SOURCE_PATH_NO_WILDCARD,
@@ -128,7 +128,7 @@ class TestSFTPToWasbOperator:
 
     @mock.patch("airflow.providers.microsoft.azure.transfers.sftp_to_wasb.WasbHook")
     @mock.patch("airflow.providers.microsoft.azure.transfers.sftp_to_wasb.SFTPHook")
-    def test_get_sftp_files_map_no_wildcard(self, sftp_hook, mock_hook):
+    def test_get_sftp_files_map_no_wildcard(self, sftp_hook, mock_hook) -> None:
         sftp_hook.return_value.get_tree_map.return_value = [
             EXPECTED_FILES,
             [],
@@ -150,7 +150,7 @@ class TestSFTPToWasbOperator:
     @pytest.mark.parametrize(argnames="create_container", argvalues=[True, False])
     @mock.patch("airflow.providers.microsoft.azure.transfers.sftp_to_wasb.WasbHook")
     @mock.patch("airflow.providers.microsoft.azure.transfers.sftp_to_wasb.SFTPHook")
-    def test_copy_files_to_wasb(self, sftp_hook, mock_hook, create_container):
+    def test_copy_files_to_wasb(self, sftp_hook, mock_hook, create_container) -> None:
         operator = SFTPToWasbOperator(
             task_id=TASK_ID,
             sftp_source_path=SOURCE_PATH_NO_WILDCARD,
@@ -173,7 +173,7 @@ class TestSFTPToWasbOperator:
         assert len(files) == 1, "no matched at expected uploaded files"
 
     @mock.patch("airflow.providers.microsoft.azure.transfers.sftp_to_wasb.SFTPHook")
-    def test_delete_files(self, sftp_hook):
+    def test_delete_files(self, sftp_hook) -> None:
         sftp_mock = sftp_hook.return_value
 
         operator = SFTPToWasbOperator(
@@ -193,7 +193,7 @@ class TestSFTPToWasbOperator:
     @pytest.mark.parametrize(argnames="create_container", argvalues=[True, False])
     @mock.patch("airflow.providers.microsoft.azure.transfers.sftp_to_wasb.WasbHook")
     @mock.patch("airflow.providers.microsoft.azure.transfers.sftp_to_wasb.SFTPHook")
-    def test_execute(self, sftp_hook, mock_hook, create_container):
+    def test_execute(self, sftp_hook, mock_hook, create_container) -> None:
         operator = SFTPToWasbOperator(
             task_id=TASK_ID,
             sftp_source_path=WILDCARD_FILE_NAME,
@@ -229,7 +229,7 @@ class TestSFTPToWasbOperator:
     @pytest.mark.parametrize(argnames="create_container", argvalues=[True, False])
     @mock.patch("airflow.providers.microsoft.azure.transfers.sftp_to_wasb.WasbHook")
     @mock.patch("airflow.providers.microsoft.azure.transfers.sftp_to_wasb.SFTPHook")
-    def test_execute_moved_files(self, sftp_hook, mock_hook, create_container):
+    def test_execute_moved_files(self, sftp_hook, mock_hook, create_container) -> None:
         operator = SFTPToWasbOperator(
             task_id=TASK_ID,
             sftp_source_path=WILDCARD_FILE_NAME,

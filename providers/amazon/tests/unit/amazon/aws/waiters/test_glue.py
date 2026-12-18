@@ -30,10 +30,10 @@ from airflow.providers.amazon.aws.sensors.glue import (
 
 
 class TestGlueDataQualityCustomWaiters:
-    def test_evaluation_run_waiters(self):
+    def test_evaluation_run_waiters(self) -> None:
         assert "data_quality_ruleset_evaluation_run_complete" in GlueDataQualityHook().list_waiters()
 
-    def test_recommendation_run_waiters(self):
+    def test_recommendation_run_waiters(self) -> None:
         assert "data_quality_rule_recommendation_run_complete" in GlueDataQualityHook().list_waiters()
 
 
@@ -53,19 +53,19 @@ class TestGlueDataQualityRuleSetEvaluationRunCompleteWaiter(TestGlueDataQualityC
             yield mock_getter
 
     @pytest.mark.parametrize("state", GlueDataQualityRuleSetEvaluationRunSensor.SUCCESS_STATES)
-    def test_data_quality_ruleset_evaluation_run_complete(self, state, mock_get_job):
+    def test_data_quality_ruleset_evaluation_run_complete(self, state, mock_get_job) -> None:
         mock_get_job.return_value = {"Status": state}
 
         GlueDataQualityHook().get_waiter(self.WAITER_NAME).wait(RunId="run_id")
 
     @pytest.mark.parametrize("state", GlueDataQualityRuleSetEvaluationRunSensor.FAILURE_STATES)
-    def test_data_quality_ruleset_evaluation_run_failed(self, state, mock_get_job):
+    def test_data_quality_ruleset_evaluation_run_failed(self, state, mock_get_job) -> None:
         mock_get_job.return_value = {"Status": state}
 
         with pytest.raises(botocore.exceptions.WaiterError):
             GlueDataQualityHook().get_waiter(self.WAITER_NAME).wait(RunId="run_id")
 
-    def test_data_quality_ruleset_evaluation_run_wait(self, mock_get_job):
+    def test_data_quality_ruleset_evaluation_run_wait(self, mock_get_job) -> None:
         wait = {"Status": "RUNNING"}
         success = {"Status": "SUCCEEDED"}
         mock_get_job.side_effect = [wait, wait, success]
@@ -84,19 +84,19 @@ class TestGlueDataQualityRuleRecommendationRunCompleteWaiter(TestGlueDataQuality
             yield mock_getter
 
     @pytest.mark.parametrize("state", GlueDataQualityRuleRecommendationRunSensor.SUCCESS_STATES)
-    def test_data_quality_rule_recommendation_run_complete(self, state, mock_get_job):
+    def test_data_quality_rule_recommendation_run_complete(self, state, mock_get_job) -> None:
         mock_get_job.return_value = {"Status": state}
 
         GlueDataQualityHook().get_waiter(self.WAITER_NAME).wait(RunId="run_id")
 
     @pytest.mark.parametrize("state", GlueDataQualityRuleRecommendationRunSensor.FAILURE_STATES)
-    def test_data_quality_rule_recommendation_run_failed(self, state, mock_get_job):
+    def test_data_quality_rule_recommendation_run_failed(self, state, mock_get_job) -> None:
         mock_get_job.return_value = {"Status": state}
 
         with pytest.raises(botocore.exceptions.WaiterError):
             GlueDataQualityHook().get_waiter(self.WAITER_NAME).wait(RunId="run_id")
 
-    def test_data_quality_rule_recommendation_run_wait(self, mock_get_job):
+    def test_data_quality_rule_recommendation_run_wait(self, mock_get_job) -> None:
         wait = {"Status": "RUNNING"}
         success = {"Status": "SUCCEEDED"}
         mock_get_job.side_effect = [wait, wait, success]
@@ -122,20 +122,20 @@ class TestGlueJobCompleteWaiter(TestGlueJobCompleteCustomWaiterBase):
             yield mock_getter
 
     @pytest.mark.parametrize("state", ["SUCCEEDED"])
-    def test_glue_job_run_success(self, state, mock_get_job):
+    def test_glue_job_run_success(self, state, mock_get_job) -> None:
         mock_get_job.return_value = {"JobRun": {"JobRunState": state}}
 
         GlueJobHook().get_waiter(self.WAITER_NAME).wait(JobName="example", RunId="run_id")
 
     @pytest.mark.parametrize("state", ["STOPPED", "FAILED", "ERROR", "TIMEOUT"])
-    def test_glue_job_run_failure(self, state, mock_get_job):
+    def test_glue_job_run_failure(self, state, mock_get_job) -> None:
         mock_get_job.return_value = {"JobRun": {"JobRunState": state}}
 
         with pytest.raises(botocore.exceptions.WaiterError):
             GlueJobHook().get_waiter(self.WAITER_NAME).wait(JobName="example", RunId="run_id")
 
     @pytest.mark.parametrize("intermediate", ["STARTING", "RUNNING", "STOPPING"])
-    def test_glue_job_run_retry_then_success(self, intermediate, mock_get_job):
+    def test_glue_job_run_retry_then_success(self, intermediate, mock_get_job) -> None:
         mock_get_job.side_effect = [
             {"JobRun": {"JobRunState": intermediate}},
             {"JobRun": {"JobRunState": intermediate}},

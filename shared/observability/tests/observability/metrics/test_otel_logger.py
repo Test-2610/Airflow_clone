@@ -103,15 +103,15 @@ class TestOtelMetrics:
         self.map = self.stats.metrics_map.map
         self.logger = logging.getLogger(__name__)
 
-    def test_is_up_down_counter_positive(self):
+    def test_is_up_down_counter_positive(self) -> None:
         udc = next(iter(UP_DOWN_COUNTERS))
 
         assert _is_up_down_counter(udc)
 
-    def test_is_up_down_counter_negative(self):
+    def test_is_up_down_counter_negative(self) -> None:
         assert not _is_up_down_counter("this_is_not_a_udc")
 
-    def test_exemption_list_has_not_grown(self):
+    def test_exemption_list_has_not_grown(self) -> None:
         assert len(BACK_COMPAT_METRIC_NAMES) <= 25, (
             "This test exists solely to ensure that nobody is adding names to the exemption list. "
             "There are 25 names which are potentially too long for OTel and that number should "
@@ -132,7 +132,7 @@ class TestOtelMetrics:
             ],
         ],
     )
-    def test_invalid_stat_names_are_skipped(self, invalid_stat_combo):
+    def test_invalid_stat_names_are_skipped(self, invalid_stat_combo) -> None:
         prefix = invalid_stat_combo[0]
         name = invalid_stat_combo[1]
         self.stats.prefix = prefix
@@ -150,7 +150,7 @@ class TestOtelMetrics:
             "dag.my_dag.aufgäbe.duration",
         ],
     )
-    def test_non_ascii_stat_names_are_skipped_without_raising(self, stat):
+    def test_non_ascii_stat_names_are_skipped_without_raising(self, stat) -> None:
         result = self.stats.incr(stat)
 
         assert result is None
@@ -163,7 +163,7 @@ class TestOtelMetrics:
             "dag_processing.last_run.seconds_ago.mein_däg_file",  # non-ASCII in filename
         ],
     )
-    def test_gauge_with_invalid_stat_names_skipped_without_raising(self, stat):
+    def test_gauge_with_invalid_stat_names_skipped_without_raising(self, stat) -> None:
         self.stats.gauge(stat, value=1)
 
         self.meter.get_meter().create_gauge.assert_not_called()
@@ -175,13 +175,13 @@ class TestOtelMetrics:
             "dag.my_dag.task copy.duration",  # space
         ],
     )
-    def test_timer_with_invalid_stat_name_does_not_record(self, stat):
+    def test_timer_with_invalid_stat_name_does_not_record(self, stat) -> None:
         with self.stats.timer(stat):
             pass
 
         self.meter.get_meter().create_histogram.assert_not_called()
 
-    def test_old_name_exception_works(self, caplog):
+    def test_old_name_exception_works(self, caplog) -> None:
         name = "task_instance_created_OperatorNameWhichIsSuperLongAndExceedsTheOpenTelemetryCharacterLimit/task_instance_created_OperatorNameWhichIsSuperLongAndExceedsTheOpenTelemetryCharacterLimit/task_instance_created_OperatorNameWhichIsSuperLongAndExceedsTheOpenTelemetryCharacterLimit"
 
         assert len(name) > OTEL_NAME_MAX_LENGTH
@@ -193,12 +193,12 @@ class TestOtelMetrics:
             name=(full_name(name)[:OTEL_NAME_MAX_LENGTH])
         )
 
-    def test_incr_new_metric(self, name):
+    def test_incr_new_metric(self, name) -> None:
         self.stats.incr(name)
 
         self.meter.get_meter().create_counter.assert_called_once_with(name=full_name(name))
 
-    def test_incr_new_metric_with_tags(self, name):
+    def test_incr_new_metric_with_tags(self, name) -> None:
         tags = {"hello": "world"}
         key = _generate_key_name(full_name(name), tags)
 
@@ -207,7 +207,7 @@ class TestOtelMetrics:
         self.meter.get_meter().create_counter.assert_called_once_with(name=full_name(name))
         self.map[key].add.assert_called_once_with(1, attributes=tags)
 
-    def test_incr_existing_metric(self, name):
+    def test_incr_existing_metric(self, name) -> None:
         # Create the metric and set value to 1
         self.stats.incr(name)
         # Increment value to 2
@@ -217,7 +217,7 @@ class TestOtelMetrics:
         self.meter.get_meter().create_counter.assert_called_once_with(name=full_name(name))
 
     @mock.patch("random.random", side_effect=[0.1, 0.9])
-    def test_incr_with_rate_limit_works(self, mock_random, name):
+    def test_incr_with_rate_limit_works(self, mock_random, name) -> None:
         # Create the counter and set the value to 1
         self.stats.incr(name, rate=0.5)
         # This one should not increment because random() will return a value higher than `rate`
@@ -229,7 +229,7 @@ class TestOtelMetrics:
         assert mock_random.call_count == 2
         assert self.map[full_name(name)].add.call_count == 1
 
-    def test_decr_existing_metric(self, name):
+    def test_decr_existing_metric(self, name) -> None:
         expected_calls = [
             mock.call(1, attributes=None),
             mock.call(-1, attributes=None),
@@ -244,7 +244,7 @@ class TestOtelMetrics:
         assert self.map[full_name(name)].add.call_count == len(expected_calls)
 
     @mock.patch("random.random", side_effect=[0.1, 0.9])
-    def test_decr_with_rate_limit_works(self, mock_random, name):
+    def test_decr_with_rate_limit_works(self, mock_random, name) -> None:
         expected_calls = [
             mock.call(1, attributes=None),
             mock.call(-1, attributes=None),
@@ -265,13 +265,13 @@ class TestOtelMetrics:
         self.map[full_name(name)].add.assert_has_calls(expected_calls)
         assert self.map[full_name(name)].add.call_count == 2
 
-    def test_gauge_new_metric(self, name):
+    def test_gauge_new_metric(self, name) -> None:
         self.stats.gauge(name, value=1)
 
         self.meter.get_meter().create_gauge.assert_called_once_with(name=full_name(name))
         assert self.map[full_name(name)].value == 1
 
-    def test_gauge_new_metric_with_tags(self, name):
+    def test_gauge_new_metric_with_tags(self, name) -> None:
         tags = {"hello": "world"}
         key = _generate_key_name(full_name(name), tags)
 
@@ -280,14 +280,14 @@ class TestOtelMetrics:
         self.meter.get_meter().create_gauge.assert_called_once_with(name=full_name(name))
         assert self.map[key].attributes == tags
 
-    def test_gauge_existing_metric(self, name):
+    def test_gauge_existing_metric(self, name) -> None:
         self.stats.gauge(name, value=1)
         self.stats.gauge(name, value=2)
 
         self.meter.get_meter().create_gauge.assert_called_once_with(name=full_name(name))
         assert self.map[full_name(name)].value == 2
 
-    def test_gauge_existing_metric_with_delta(self, name):
+    def test_gauge_existing_metric_with_delta(self, name) -> None:
         self.stats.gauge(name, value=1)
         self.stats.gauge(name, value=2, delta=True)
 
@@ -296,7 +296,7 @@ class TestOtelMetrics:
 
     @mock.patch("random.random", side_effect=[0.1, 0.9])
     @mock.patch.object(MetricsMap, "set_gauge_value")
-    def test_gauge_with_rate_limit_works(self, mock_set_value, mock_random, name):
+    def test_gauge_with_rate_limit_works(self, mock_set_value, mock_random, name) -> None:
         # Create the gauge and set the value to 1
         self.stats.gauge(name, value=1, rate=0.5)
         # This one should not increment because random() will return a value higher than `rate`
@@ -308,12 +308,12 @@ class TestOtelMetrics:
         assert mock_random.call_count == 2
         assert mock_set_value.call_count == 1
 
-    def test_gauge_value_is_correct(self, name):
+    def test_gauge_value_is_correct(self, name) -> None:
         self.stats.gauge(name, value=1)
 
         assert self.map[full_name(name)].value == 1
 
-    def test_timing_new_metric(self, name):
+    def test_timing_new_metric(self, name) -> None:
         import datetime
 
         self.stats.timing(name, dt=datetime.timedelta(seconds=123))
@@ -323,7 +323,7 @@ class TestOtelMetrics:
             123000.0, attributes=None
         )
 
-    def test_timing_new_metric_with_tags(self, name):
+    def test_timing_new_metric_with_tags(self, name) -> None:
         tags = {"hello": "world"}
 
         self.stats.timing(name, dt=1, tags=tags)
@@ -333,7 +333,7 @@ class TestOtelMetrics:
             1.0, attributes=tags
         )
 
-    def test_timing_existing_metric(self, name):
+    def test_timing_existing_metric(self, name) -> None:
         self.stats.timing(name, dt=1)
         self.stats.timing(name, dt=2)
 
@@ -346,7 +346,7 @@ class TestOtelMetrics:
     #   to get the end timestamp.  timer() should return the difference as a float.
 
     @mock.patch.object(time, "perf_counter", side_effect=[0.0, 3.14])
-    def test_timer_with_name_returns_float_and_stores_value(self, mock_time, name):
+    def test_timer_with_name_returns_float_and_stores_value(self, mock_time, name) -> None:
         with self.stats.timer(name) as timer:
             pass
 
@@ -357,7 +357,7 @@ class TestOtelMetrics:
         self.meter.get_meter().create_histogram.assert_called_once_with(name=full_name(name), unit="ms")
 
     @mock.patch.object(time, "perf_counter", side_effect=[0.0, 3.14])
-    def test_timer_no_name_returns_float_but_does_not_store_value(self, mock_time, name):
+    def test_timer_no_name_returns_float_but_does_not_store_value(self, mock_time, name) -> None:
         with self.stats.timer() as timer:
             pass
 
@@ -369,7 +369,7 @@ class TestOtelMetrics:
         self.meter.get_meter().create_histogram.assert_not_called()
 
     @mock.patch.object(time, "perf_counter", side_effect=[0.0, 3.14])
-    def test_timer_start_and_stop_manually_send_false(self, mock_time, name):
+    def test_timer_start_and_stop_manually_send_false(self, mock_time, name) -> None:
         timer = self.stats.timer(name)
         timer.start()
         # Perform some task
@@ -382,7 +382,7 @@ class TestOtelMetrics:
         self.meter.get_meter().create_histogram.assert_not_called()
 
     @mock.patch.object(time, "perf_counter", side_effect=[0.0, 3.14])
-    def test_timer_start_and_stop_manually_send_true(self, mock_time, name):
+    def test_timer_start_and_stop_manually_send_true(self, mock_time, name) -> None:
         timer = self.stats.timer(name)
         timer.start()
         # Perform some task
@@ -527,7 +527,7 @@ class TestOtelMetrics:
 
     @mock.patch("airflow_shared.observability.metrics.otel_logger.metrics")
     @mock.patch("airflow_shared.observability.metrics.otel_logger.MeterProvider")
-    def test_get_otel_logger_uses_exponential_histogram_view(self, mock_provider, mock_metrics):
+    def test_get_otel_logger_uses_exponential_histogram_view(self, mock_provider, mock_metrics) -> None:
         get_otel_logger(host="localhost", port=4318)
 
         call_kwargs = mock_provider.call_args.kwargs
@@ -537,7 +537,7 @@ class TestOtelMetrics:
         assert isinstance(view, View)
         assert isinstance(view._aggregation, ExponentialBucketHistogramAggregation)
 
-    def test_declaratively_configured_provider_is_not_replaced(self, reset_meter_provider):
+    def test_declaratively_configured_provider_is_not_replaced(self, reset_meter_provider) -> None:
         """A MeterProvider built from OTEL_CONFIG_FILE must survive get_otel_logger().
 
         The declarative configuration spec makes that file the sole source of SDK
@@ -559,7 +559,7 @@ class TestOtelMetrics:
         assert metrics.get_meter_provider() is configured_provider
         assert list(configured_provider._sdk_config.views) == [declarative_view]
 
-    def test_provider_is_replaced_without_declarative_config(self, reset_meter_provider):
+    def test_provider_is_replaced_without_declarative_config(self, reset_meter_provider) -> None:
         """Without OTEL_CONFIG_FILE, Airflow still installs its own provider."""
         pre_existing = SDKMeterProvider(shutdown_on_exit=False)
         metrics.set_meter_provider(pre_existing)
@@ -568,7 +568,7 @@ class TestOtelMetrics:
 
         assert logger.otel is not pre_existing
 
-    def test_atexit_flush_on_process_exit(self):
+    def test_atexit_flush_on_process_exit(self) -> None:
         """
         Run a process that initializes a logger, creates a stat and then exits.
 
@@ -598,7 +598,7 @@ class TestOtelMetrics:
             f"stderr:\n{proc.stderr}"
         )
 
-    def test_reinit_after_fork_exports_metrics(self):
+    def test_reinit_after_fork_exports_metrics(self) -> None:
         """Calling get_otel_logger() twice (simulating post-fork re-init) should still export metrics.
 
         Reproduces https://github.com/apache/airflow/issues/64690: the OTel SDK's Once()

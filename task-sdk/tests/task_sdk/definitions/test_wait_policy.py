@@ -22,35 +22,35 @@ from airflow.sdk.definitions.partition_mappers.wait_policy import MinimumCount, 
 
 
 class TestSdkWaitForAll:
-    def test_repr(self):
+    def test_repr(self) -> None:
         assert repr(WaitForAll()) == "WaitForAll()"
 
-    def test_eq(self):
+    def test_eq(self) -> None:
         assert WaitForAll() == WaitForAll()
 
-    def test_neq_other_policy(self):
+    def test_neq_other_policy(self) -> None:
         assert WaitForAll() != MinimumCount(1)
 
-    def test_hash_consistent(self):
+    def test_hash_consistent(self) -> None:
         assert hash(WaitForAll()) == hash(WaitForAll())
 
 
 class TestSdkMinimumCount:
-    def test_stores_n(self):
+    def test_stores_n(self) -> None:
         assert MinimumCount(5).n == 5
 
-    def test_eq_same_n(self):
+    def test_eq_same_n(self) -> None:
         assert MinimumCount(5) == MinimumCount(5)
 
-    def test_neq_different_n(self):
+    def test_neq_different_n(self) -> None:
         assert MinimumCount(5) != MinimumCount(6)
 
-    def test_repr(self):
+    def test_repr(self) -> None:
         assert repr(MinimumCount(5)) == "MinimumCount(n=5)"
 
-    def test_hash_consistent(self):
+    def test_hash_consistent(self) -> None:
         assert hash(MinimumCount(5)) == hash(MinimumCount(5))
 
-    def test_zero_rejected(self):
+    def test_zero_rejected(self) -> None:
         with pytest.raises(ValueError, match="MinimumCount\\(0\\) is degenerate"):
             MinimumCount(0)

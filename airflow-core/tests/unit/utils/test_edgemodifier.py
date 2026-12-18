@@ -347,7 +347,7 @@ class TestEdgeModifierBuilding:
     or set_upstream styles)
     """
 
-    def test_operator_set(self, test_dag):
+    def test_operator_set(self, test_dag) -> None:
         """Tests the set_upstream/downstream style with a plain operator"""
         # Unpack the fixture
         dag, (op1, op2, op3, op4) = test_dag
@@ -360,7 +360,7 @@ class TestEdgeModifierBuilding:
         assert dag.get_edge_info(op2.task_id, op3.task_id) == {"label": "Label 2"}
         assert dag.get_edge_info(op2.task_id, op4.task_id) == {}
 
-    def test_tasklist_set(self, test_dag):
+    def test_tasklist_set(self, test_dag) -> None:
         """Tests the set_upstream/downstream style with a list of operators"""
         # Unpack the fixture
         dag, (op1, op2, op3, op4) = test_dag
@@ -372,7 +372,7 @@ class TestEdgeModifierBuilding:
         assert dag.get_edge_info(op1.task_id, op3.task_id) == {"label": "Label 1"}
         assert dag.get_edge_info(op2.task_id, op4.task_id) == {}
 
-    def test_xcomarg_set(self, test_dag):
+    def test_xcomarg_set(self, test_dag) -> None:
         """Tests the set_upstream/downstream style with an XComArg"""
         # Unpack the fixture
         dag, (op1, op2, op3, op4) = test_dag
@@ -384,7 +384,7 @@ class TestEdgeModifierBuilding:
         assert dag.get_edge_info(op1.task_id, op2.task_id) == {"label": "Label 1"}
         assert dag.get_edge_info(op1.task_id, op4.task_id) == {}
 
-    def test_taskgroup_set(self, test_taskgroup_dag):
+    def test_taskgroup_set(self, test_taskgroup_dag) -> None:
         """Tests the set_upstream/downstream style with a TaskGroup"""
         # Unpack the fixture
         dag, group, (op1, op2, op3, op4) = test_taskgroup_dag
@@ -396,7 +396,7 @@ class TestEdgeModifierBuilding:
         assert dag.get_edge_info(op1.task_id, op3.task_id) == {"label": "Group label"}
         assert dag.get_edge_info(op3.task_id, op4.task_id) == {}
 
-    def test_operator_shift(self, test_dag):
+    def test_operator_shift(self, test_dag) -> None:
         """Tests the >> / << style with a plain operator"""
         # Unpack the fixture
         dag, (op1, op2, op3, op4) = test_dag
@@ -408,7 +408,7 @@ class TestEdgeModifierBuilding:
         assert dag.get_edge_info(op2.task_id, op3.task_id) == {"label": "Label 2"}
         assert dag.get_edge_info(op2.task_id, op4.task_id) == {}
 
-    def test_tasklist_shift(self, test_dag):
+    def test_tasklist_shift(self, test_dag) -> None:
         """Tests the >> / << style with a list of operators"""
         # Unpack the fixture
         dag, (op1, op2, op3, op4) = test_dag
@@ -419,7 +419,7 @@ class TestEdgeModifierBuilding:
         assert dag.get_edge_info(op1.task_id, op3.task_id) == {"label": "Label 1"}
         assert dag.get_edge_info(op4.task_id, op2.task_id) == {"label": "Label 2"}
 
-    def test_xcomarg_shift(self, test_dag):
+    def test_xcomarg_shift(self, test_dag) -> None:
         """Tests the >> / << style with an XComArg"""
         # Unpack the fixture
         dag, (op1, op2, op3, op4) = test_dag
@@ -431,7 +431,7 @@ class TestEdgeModifierBuilding:
         assert dag.get_edge_info(op1.task_id, op2.task_id) == {"label": "Label 1"}
         assert dag.get_edge_info(op1.task_id, op4.task_id) == {}
 
-    def test_taskgroup_shift(self, test_taskgroup_dag):
+    def test_taskgroup_shift(self, test_taskgroup_dag) -> None:
         """Tests the set_upstream/downstream style with a TaskGroup"""
         # Unpack the fixture
         dag, group, (op1, op2, op3, op4) = test_taskgroup_dag
@@ -442,19 +442,19 @@ class TestEdgeModifierBuilding:
         assert dag.get_edge_info(op1.task_id, op3.task_id) == {"label": "Group label"}
         assert dag.get_edge_info(op3.task_id, op4.task_id) == {}
 
-    def test_simple_dag(self, test_taskgroup_dag, simple_dag_expected_edges):
+    def test_simple_dag(self, test_taskgroup_dag, simple_dag_expected_edges) -> None:
         """Tests the simple dag with a TaskGroup and a Label"""
         dag, group, (op1, op2, op3, op4) = test_taskgroup_dag
         op1 >> Label("Label") >> group >> op4
         compare_dag_edges(dag_edges(dag), simple_dag_expected_edges)
 
-    def test_simple_reversed_dag(self, test_taskgroup_dag, simple_dag_expected_edges):
+    def test_simple_reversed_dag(self, test_taskgroup_dag, simple_dag_expected_edges) -> None:
         """Tests the simple reversed dag with a TaskGroup and a Label"""
         dag, group, (op1, op2, op3, op4) = test_taskgroup_dag
         op4 << group << Label("Label") << op1
         compare_dag_edges(dag_edges(dag), simple_dag_expected_edges)
 
-    def test_complex_dag(self, test_complex_taskgroup_dag, complex_dag_expected_edges):
+    def test_complex_dag(self, test_complex_taskgroup_dag, complex_dag_expected_edges) -> None:
         """Tests the complex dag with a TaskGroup and a Label"""
         (
             dag,
@@ -490,7 +490,7 @@ class TestEdgeModifierBuilding:
 
         compare_dag_edges(dag_edges(dag), complex_dag_expected_edges)
 
-    def test_complex_reversed_dag(self, test_complex_taskgroup_dag, complex_dag_expected_edges):
+    def test_complex_reversed_dag(self, test_complex_taskgroup_dag, complex_dag_expected_edges) -> None:
         """Tests the complex reversed dag with a TaskGroup and a Label"""
         (
             dag,

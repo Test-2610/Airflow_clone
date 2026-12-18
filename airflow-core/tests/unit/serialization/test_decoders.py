@@ -45,7 +45,7 @@ def _alert(interval):
 
 
 class TestResolveDeadlineAlertInterval:
-    def test_forwards_session_to_variable_lookup(self, mocker):
+    def test_forwards_session_to_variable_lookup(self, mocker) -> None:
         """Both callers resolve intervals while holding an open transaction, so the session they
         pass has to reach ``Variable.get``. See ``resolve_deadline_alert_interval()``."""
         mock_get = mocker.patch.object(Variable, "get", return_value="42")
@@ -58,7 +58,7 @@ class TestResolveDeadlineAlertInterval:
         assert resolved == datetime.timedelta(seconds=42)
         mock_get.assert_called_once_with("test_interval", session=session)
 
-    def test_fixed_interval_is_returned_without_a_variable_lookup(self, mocker):
+    def test_fixed_interval_is_returned_without_a_variable_lookup(self, mocker) -> None:
         mock_get = mocker.patch.object(Variable, "get")
 
         interval = datetime.timedelta(hours=1)
@@ -68,7 +68,7 @@ class TestResolveDeadlineAlertInterval:
 
 
 class TestDecodeDeadlineAlertModel:
-    def test_row_name_is_carried_into_the_serialized_alert(self):
+    def test_row_name_is_carried_into_the_serialized_alert(self) -> None:
         """The ORM row has a ``name`` column, so a general "decode this row" helper has to read it.
 
         Neither caller looks at ``.name`` today, which is exactly why dropping it here would go

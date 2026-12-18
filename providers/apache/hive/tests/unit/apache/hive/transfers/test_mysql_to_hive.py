@@ -186,7 +186,7 @@ class TestTransfer:
         ],
     )
     @pytest.mark.usefixtures("baby_names_table")
-    def test_mysql_to_hive(self, spy_on_hive, params, expected, csv):
+    def test_mysql_to_hive(self, spy_on_hive, params, expected, csv) -> None:
         sql = "SELECT * FROM baby_names LIMIT 1000;"
         op = MySqlToHiveOperator(
             task_id="test_m2h",
@@ -201,7 +201,7 @@ class TestTransfer:
 
         assert spy_on_hive.csv_contents == csv
 
-    def test_mysql_to_hive_type_conversion(self, spy_on_hive):
+    def test_mysql_to_hive_type_conversion(self, spy_on_hive) -> None:
         mysql_table = "test_mysql_to_hive"
 
         hook = MySqlHook()
@@ -246,7 +246,7 @@ class TestTransfer:
                 with closing(conn.cursor()) as cursor:
                     cursor.execute(f"DROP TABLE IF EXISTS {mysql_table}")
 
-    def test_mysql_to_hive_verify_csv_special_char(self, spy_on_hive):
+    def test_mysql_to_hive_verify_csv_special_char(self, spy_on_hive) -> None:
         mysql_table = "test_mysql_to_hive"
         hive_table = "test_mysql_to_hive"
 

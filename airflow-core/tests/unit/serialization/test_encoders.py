@@ -205,7 +205,7 @@ class TestEncodeTrigger:
     before re-serialization to prevent double-wrapping.
     """
 
-    def test_encode_from_trigger_object(self):
+    def test_encode_from_trigger_object(self) -> None:
         """Non-primitive kwargs are properly serialized from a trigger object."""
         trigger = _CallableKwargsTrigger(topics=())
         result = encode_trigger(trigger)
@@ -216,7 +216,7 @@ class TestEncodeTrigger:
         # Primitives pass through as-is
         assert result["kwargs"]["poll_timeout"] == 1
 
-    def test_encode_file_delete_trigger(self):
+    def test_encode_file_delete_trigger(self) -> None:
         """Primitive-only kwargs pass through without wrapping."""
         trigger = FileDeleteTrigger(filepath="/tmp/test.txt", poke_interval=10.0)
         result = encode_trigger(trigger)
@@ -226,13 +226,13 @@ class TestEncodeTrigger:
         assert result["kwargs"]["poke_interval"] == 10.0
 
     @pytest.mark.parametrize("trigger", _TRIGGER_PARAMS)
-    def test_encoded_kwargs_are_fully_json_serializable(self, trigger):
+    def test_encoded_kwargs_are_fully_json_serializable(self, trigger) -> None:
         """encode_trigger output must satisfy the encrypt_kwargs JSON contract."""
         encoded = encode_trigger(trigger)
         _assert_fully_serialized(encoded["kwargs"])
 
     @pytest.mark.parametrize("trigger", _TRIGGER_PARAMS)
-    def test_re_encode_is_idempotent(self, trigger):
+    def test_re_encode_is_idempotent(self, trigger) -> None:
         """Encoding the output of encode_trigger again must not double-wrap kwargs."""
         first = encode_trigger(trigger)
         second = encode_trigger(first)
@@ -241,7 +241,7 @@ class TestEncodeTrigger:
         _assert_fully_serialized(second["kwargs"])
 
     @pytest.mark.parametrize("trigger", _TRIGGER_PARAMS)
-    def test_multiple_round_trips_are_stable(self, trigger):
+    def test_multiple_round_trips_are_stable(self, trigger) -> None:
         """Encoding the same trigger dict many times remains idempotent."""
         result = encode_trigger(trigger)
         for _ in range(5):
@@ -250,14 +250,14 @@ class TestEncodeTrigger:
         assert result == encode_trigger(trigger)
         _assert_fully_serialized(result["kwargs"])
 
-    def test_encode_omits_queue_when_unset(self):
+    def test_encode_omits_queue_when_unset(self) -> None:
         """No ``queue`` key is added when the trigger was not assigned one."""
         trigger = FileDeleteTrigger(filepath="/tmp/test.txt", poke_interval=10.0)
         result = encode_trigger(trigger)
 
         assert "queue" not in result
 
-    def test_encode_from_trigger_object_with_queue(self):
+    def test_encode_from_trigger_object_with_queue(self) -> None:
         """A trigger's ``queue`` attribute is carried into the encoded dict."""
         trigger = _CallableKwargsTrigger(topics=())
         trigger.queue = "team_a"
@@ -266,7 +266,7 @@ class TestEncodeTrigger:
         assert result["queue"] == "team_a"
         assert "queue" not in result["kwargs"]
 
-    def test_encode_from_dict_with_queue(self):
+    def test_encode_from_dict_with_queue(self) -> None:
         """``queue`` on an already-encoded dict is preserved, not dropped as a kwarg."""
         already_encoded = {
             "classpath": "airflow.providers.standard.triggers.file.FileDeleteTrigger",
@@ -278,7 +278,7 @@ class TestEncodeTrigger:
         assert result["queue"] == "team_a"
         assert "queue" not in result["kwargs"]
 
-    def test_re_encode_preserves_queue(self):
+    def test_re_encode_preserves_queue(self) -> None:
         """Encoding the output of encode_trigger again does not lose ``queue``."""
         trigger = _CallableKwargsTrigger(topics=())
         trigger.queue = "team_a"
@@ -290,13 +290,13 @@ class TestEncodeTrigger:
         assert second["queue"] == "team_a"
 
 
-def test_assert_fully_serialized_rejects_non_json_values():
+def test_assert_fully_serialized_rejects_non_json_values() -> None:
     """The guard rejects non-JSON-safe values left in encode_trigger output."""
     with pytest.raises(TypeError):
         _assert_fully_serialized({"bad": datetime.datetime(2026, 1, 1)})
 
 
-def test_assert_fully_serialized_rejects_double_wrap():
+def test_assert_fully_serialized_rejects_double_wrap() -> None:
     """The guard rejects the re-wrap shape ``_ensure_serialized`` prevents."""
     double_wrapped = {
         "topics": {
@@ -335,7 +335,7 @@ class TestTriggerHashConsistency:
         session.commit()
 
     @pytest.mark.parametrize("trigger", _TRIGGER_PARAMS)
-    def test_hash_matches_after_db_round_trip(self, trigger, session):
+    def test_hash_matches_after_db_round_trip(self, trigger, session) -> None:
         """Hash from DAG-parsed kwargs equals hash from a DB-persisted Trigger."""
         encoded = encode_trigger(trigger)
         classpath = encoded["classpath"]
@@ -362,7 +362,7 @@ class TestTriggerHashConsistency:
         assert dag_hash == db_hash
 
     @pytest.mark.parametrize("trigger", _TRIGGER_PARAMS)
-    def test_hash_matches_after_re_encode_and_db_round_trip(self, trigger, session):
+    def test_hash_matches_after_re_encode_and_db_round_trip(self, trigger, session) -> None:
         """Hash stays consistent when encode_trigger output is re-encoded
         (deserialized-DAG re-serialization path) before DB storage.
         """

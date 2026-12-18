@@ -48,7 +48,7 @@ FAILURE_REASON = "Access denied when calling Bedrock. Check your request permiss
 class TestBaseBedrockTrigger:
     EXPECTED_WAITER_NAME: str | None = None
 
-    def test_setup(self):
+    def test_setup(self) -> None:
         # Ensure that all subclasses have an expected waiter name set.
         if self.__class__.__name__ != "TestBaseBedrockTrigger":
             assert isinstance(self.EXPECTED_WAITER_NAME, str)
@@ -58,7 +58,7 @@ class TestBedrockCustomizeModelCompletedTrigger(TestBaseBedrockTrigger):
     EXPECTED_WAITER_NAME = "model_customization_job_complete"
     JOB_NAME = "test_job"
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """Assert that arguments and classpath are correctly serialized."""
         trigger = BedrockCustomizeModelCompletedTrigger(job_name=self.JOB_NAME)
         classpath, kwargs = trigger.serialize()
@@ -68,7 +68,7 @@ class TestBedrockCustomizeModelCompletedTrigger(TestBaseBedrockTrigger):
     @pytest.mark.asyncio
     @mock.patch.object(BedrockHook, "get_waiter")
     @mock.patch.object(BedrockHook, "get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = BedrockCustomizeModelCompletedTrigger(job_name=self.JOB_NAME)
@@ -85,7 +85,7 @@ class TestBedrockProvisionModelThroughputCompletedTrigger(TestBaseBedrockTrigger
     EXPECTED_WAITER_NAME = "provisioned_model_throughput_complete"
     PROVISIONED_MODEL_ID = "provisioned_model_id"
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """Assert that arguments and classpath are correctly serialized."""
         trigger = BedrockProvisionModelThroughputCompletedTrigger(
             provisioned_model_id=self.PROVISIONED_MODEL_ID
@@ -97,7 +97,7 @@ class TestBedrockProvisionModelThroughputCompletedTrigger(TestBaseBedrockTrigger
     @pytest.mark.asyncio
     @mock.patch.object(BedrockHook, "get_waiter")
     @mock.patch.object(BedrockHook, "get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = BedrockProvisionModelThroughputCompletedTrigger(
@@ -118,7 +118,7 @@ class TestBedrockKnowledgeBaseActiveTrigger(TestBaseBedrockTrigger):
     EXPECTED_WAITER_NAME = "knowledge_base_active"
     KNOWLEDGE_BASE_NAME = "test_kb"
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """Assert that arguments and classpath are correctly serialized."""
         trigger = BedrockKnowledgeBaseActiveTrigger(knowledge_base_id=self.KNOWLEDGE_BASE_NAME)
         classpath, kwargs = trigger.serialize()
@@ -128,7 +128,7 @@ class TestBedrockKnowledgeBaseActiveTrigger(TestBaseBedrockTrigger):
     @pytest.mark.asyncio
     @mock.patch.object(BedrockAgentHook, "get_waiter")
     @mock.patch.object(BedrockAgentHook, "get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = BedrockKnowledgeBaseActiveTrigger(knowledge_base_id=self.KNOWLEDGE_BASE_NAME)
@@ -143,7 +143,7 @@ class TestBedrockKnowledgeBaseActiveTrigger(TestBaseBedrockTrigger):
     @pytest.mark.asyncio
     @mock.patch.object(BedrockAgentHook, "get_waiter")
     @mock.patch.object(BedrockAgentHook, "get_async_conn")
-    async def test_run_failure_message_includes_status(self, mock_async_conn, mock_get_waiter):
+    async def test_run_failure_message_includes_status(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock(
             side_effect=WaiterError(
@@ -176,7 +176,7 @@ class TestBedrockIngestionJobTrigger(TestBaseBedrockTrigger):
     DATA_SOURCE_ID = "test_ds"
     INGESTION_JOB_ID = "test_ingestion_job"
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """Assert that arguments and classpath are correctly serialized."""
         trigger = BedrockIngestionJobTrigger(
             knowledge_base_id=self.KNOWLEDGE_BASE_ID,
@@ -192,7 +192,7 @@ class TestBedrockIngestionJobTrigger(TestBaseBedrockTrigger):
     @pytest.mark.asyncio
     @mock.patch.object(BedrockAgentHook, "get_waiter")
     @mock.patch.object(BedrockAgentHook, "get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = BedrockIngestionJobTrigger(
@@ -211,7 +211,7 @@ class TestBedrockIngestionJobTrigger(TestBaseBedrockTrigger):
     @pytest.mark.asyncio
     @mock.patch.object(BedrockAgentHook, "get_waiter")
     @mock.patch.object(BedrockAgentHook, "get_async_conn")
-    async def test_run_failure_message_includes_status(self, mock_async_conn, mock_get_waiter):
+    async def test_run_failure_message_includes_status(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock(
             side_effect=WaiterError(
@@ -248,7 +248,7 @@ class TestBedrockAgentRuntimeReadyTrigger(TestBaseBedrockTrigger):
     AGENT_RUNTIME_VERSION = "1"
     AGENT_RUNTIME_ARN = "runtime_arn"
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """Assert that arguments and classpath are correctly serialized."""
         trigger = BedrockAgentRuntimeReadyTrigger(
             agent_runtime_id=self.AGENT_RUNTIME_ID,
@@ -264,7 +264,7 @@ class TestBedrockAgentRuntimeReadyTrigger(TestBaseBedrockTrigger):
     @pytest.mark.asyncio
     @mock.patch.object(BedrockAgentCoreControlHook, "get_waiter")
     @mock.patch.object(BedrockAgentCoreControlHook, "get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = BedrockAgentRuntimeReadyTrigger(
@@ -286,7 +286,7 @@ class TestBedrockAgentRuntimeDeletedTrigger(TestBaseBedrockTrigger):
 
     AGENT_RUNTIME_ID = "runtime_id"
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """Assert that arguments and classpath are correctly serialized."""
         trigger = BedrockAgentRuntimeDeletedTrigger(agent_runtime_id=self.AGENT_RUNTIME_ID)
         classpath, kwargs = trigger.serialize()
@@ -296,7 +296,7 @@ class TestBedrockAgentRuntimeDeletedTrigger(TestBaseBedrockTrigger):
     @pytest.mark.asyncio
     @mock.patch.object(BedrockAgentCoreControlHook, "get_waiter")
     @mock.patch.object(BedrockAgentCoreControlHook, "get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = BedrockAgentRuntimeDeletedTrigger(agent_runtime_id=self.AGENT_RUNTIME_ID)
@@ -314,7 +314,7 @@ class TestBedrockBatchInferenceCompletedTrigger(TestBaseBedrockTrigger):
 
     JOB_ARN = "job_arn"
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """Assert that arguments and classpath are correctly serialized."""
         trigger = BedrockBatchInferenceCompletedTrigger(job_arn=self.JOB_ARN)
 
@@ -326,7 +326,7 @@ class TestBedrockBatchInferenceCompletedTrigger(TestBaseBedrockTrigger):
     @pytest.mark.asyncio
     @mock.patch.object(BedrockHook, "get_waiter")
     @mock.patch.object(BedrockHook, "get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = BedrockBatchInferenceCompletedTrigger(job_arn=self.JOB_ARN)
@@ -344,7 +344,7 @@ class TestBedrockBatchInferenceScheduledTrigger(TestBaseBedrockTrigger):
 
     JOB_ARN = "job_arn"
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """Assert that arguments and classpath are correctly serialized."""
         trigger = BedrockBatchInferenceScheduledTrigger(job_arn=self.JOB_ARN)
 
@@ -356,7 +356,7 @@ class TestBedrockBatchInferenceScheduledTrigger(TestBaseBedrockTrigger):
     @pytest.mark.asyncio
     @mock.patch.object(BedrockHook, "get_waiter")
     @mock.patch.object(BedrockHook, "get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = BedrockBatchInferenceScheduledTrigger(job_arn=self.JOB_ARN)

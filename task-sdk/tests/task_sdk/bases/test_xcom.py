@@ -62,7 +62,7 @@ class TestBaseXCom:
             pytest.param(5, id="map_index_positive"),
         ],
     )
-    def test_delete_includes_map_index_in_delete_xcom_message(self, map_index, mock_supervisor_comms):
+    def test_delete_includes_map_index_in_delete_xcom_message(self, map_index, mock_supervisor_comms) -> None:
         """Test that BaseXCom.delete properly passes map_index to the DeleteXCom message."""
         with mock.patch.object(
             BaseXCom, "_get_xcom_db_ref", return_value=XComResult(key="test_key", value="test_value")
@@ -98,7 +98,7 @@ class TestBaseXCom:
             assert sent_message.run_id == "test_run"
             assert sent_message.map_index == map_index
 
-    def test_delete_does_not_purge_when_delete_is_rejected(self, mock_supervisor_comms):
+    def test_delete_does_not_purge_when_delete_is_rejected(self, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.side_effect = [
             XComResult(key="key", value="remote://original"),
             RuntimeError("DELETE rejected: 410"),
@@ -136,7 +136,7 @@ class TestBaseXCom:
         assert result == ["loaded a", "loaded b"]
 
     @pytest.mark.asyncio
-    async def test_aget_one_returns_value(self, mock_supervisor_comms):
+    async def test_aget_one_returns_value(self, mock_supervisor_comms) -> None:
         """aget_one awaits asend and returns the deserialized value."""
         mock_supervisor_comms.asend = mock.AsyncMock(
             return_value=XComResult(key="test_key", value="test_value")
@@ -164,7 +164,7 @@ class TestBaseXCom:
         mock_supervisor_comms.send.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_aget_one_returns_none_when_not_found(self, mock_supervisor_comms):
+    async def test_aget_one_returns_none_when_not_found(self, mock_supervisor_comms) -> None:
         """aget_one returns None when XCom value is not found."""
         mock_supervisor_comms.asend = mock.AsyncMock(return_value=XComResult(key="test_key", value=None))
 
@@ -178,7 +178,7 @@ class TestBaseXCom:
         assert result is None
 
     @pytest.mark.asyncio
-    async def test_aget_one_with_include_prior_dates(self, mock_supervisor_comms):
+    async def test_aget_one_with_include_prior_dates(self, mock_supervisor_comms) -> None:
         """aget_one passes include_prior_dates parameter correctly."""
         mock_supervisor_comms.asend = mock.AsyncMock(
             return_value=XComResult(key="test_key", value="prior_value")
@@ -205,7 +205,7 @@ class TestBaseXCom:
         )
 
     @pytest.mark.asyncio
-    async def test_aget_one_raises_on_invalid_response(self, mock_supervisor_comms):
+    async def test_aget_one_raises_on_invalid_response(self, mock_supervisor_comms) -> None:
         """aget_one raises TypeError when receiving unexpected response type."""
         mock_supervisor_comms.asend = mock.AsyncMock(return_value="invalid_response")
 
@@ -218,7 +218,7 @@ class TestBaseXCom:
             )
 
     @pytest.mark.asyncio
-    async def test_aget_all_returns_values(self, mock_supervisor_comms):
+    async def test_aget_all_returns_values(self, mock_supervisor_comms) -> None:
         """aget_all awaits asend and returns deserialized values from all map indexes."""
         mock_supervisor_comms.asend = mock.AsyncMock(
             return_value=XComSequenceSliceResult(root=["value1", "value2", "value3"])
@@ -247,7 +247,7 @@ class TestBaseXCom:
         mock_supervisor_comms.send.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_aget_all_returns_none_when_empty(self, mock_supervisor_comms):
+    async def test_aget_all_returns_none_when_empty(self, mock_supervisor_comms) -> None:
         """aget_all returns None when no XCom values are found."""
         mock_supervisor_comms.asend = mock.AsyncMock(return_value=XComSequenceSliceResult(root=[]))
 
@@ -261,7 +261,7 @@ class TestBaseXCom:
         assert result is None
 
     @pytest.mark.asyncio
-    async def test_aget_all_with_include_prior_dates(self, mock_supervisor_comms):
+    async def test_aget_all_with_include_prior_dates(self, mock_supervisor_comms) -> None:
         """aget_all passes include_prior_dates parameter correctly."""
         mock_supervisor_comms.asend = mock.AsyncMock(
             return_value=XComSequenceSliceResult(root=["prior_value"])
@@ -290,7 +290,7 @@ class TestBaseXCom:
         )
 
     @pytest.mark.asyncio
-    async def test_aget_all_raises_on_invalid_response(self, mock_supervisor_comms):
+    async def test_aget_all_raises_on_invalid_response(self, mock_supervisor_comms) -> None:
         """aget_all raises TypeError when receiving unexpected response type."""
         mock_supervisor_comms.asend = mock.AsyncMock(return_value="invalid_response")
 
@@ -303,7 +303,7 @@ class TestBaseXCom:
             )
 
     @pytest.mark.asyncio
-    async def test_aget_value_calls_aget_one(self, mock_supervisor_comms):
+    async def test_aget_value_calls_aget_one(self, mock_supervisor_comms) -> None:
         """aget_value delegates to aget_one with ti_key fields."""
         mock_supervisor_comms.asend = mock.AsyncMock(
             return_value=XComResult(key="test_key", value="test_value")
@@ -335,13 +335,13 @@ class TestXComIterable:
     def make_iterable(self, length: int = 0, map_index: int | None = None) -> XComIterable:
         return XComIterable(task_id="task", dag_id="dag", run_id="run", map_index=map_index, length=length)
 
-    def test_has_no_append(self):
+    def test_has_no_append(self) -> None:
         """The consumer-facing Sequence is read-only: nothing on it mutates the underlying XComs."""
         iterable = self.make_iterable(length=1)
         assert not hasattr(iterable, "append")
         assert not hasattr(iterable, "aappend")
 
-    def test_serialize_returns_expected_dict(self):
+    def test_serialize_returns_expected_dict(self) -> None:
         iterable = self.make_iterable(length=3, map_index=1)
         assert iterable.serialize() == {
             "task_id": "task",
@@ -353,7 +353,7 @@ class TestXComIterable:
             "returned_none": [],
         }
 
-    def test_an_iterable_in_a_loop_keeps_the_pass_it_was_pushed_in_through_serialization(self):
+    def test_an_iterable_in_a_loop_keeps_the_pass_it_was_pushed_in_through_serialization(self) -> None:
         """A reader outside the loop, or in a later pass, gets the pointer with the producer's pass."""
         region_id = uuid.UUID(int=3)
         iterable = XComIterable(
@@ -398,21 +398,21 @@ class TestXComIterable:
         }
         assert mock_aget_one.call_args.kwargs == {**mock_get_one.call_args.kwargs, "key": "return_value_1"}
 
-    def test_a_value_written_by_a_newer_version_is_refused_by_name(self):
+    def test_a_value_written_by_a_newer_version_is_refused_by_name(self) -> None:
         """A later release may change what the stored value means: misreading it gives wrong items."""
         data = XComIterable(task_id="t", dag_id="d", run_id="r", length=2).serialize()
 
         with pytest.raises(TypeError, match="XComIterable is newer than this worker's"):
             XComIterable.deserialize(data, version=XComIterable.__version__ + 1)
 
-    def test_a_field_this_version_does_not_know_is_left_out(self):
+    def test_a_field_this_version_does_not_know_is_left_out(self) -> None:
         data = XComIterable(task_id="t", dag_id="d", run_id="r", length=2).serialize()
 
         restored = XComIterable.deserialize({**data, "added_later": True}, version=XComIterable.__version__)
 
         assert (restored.task_id, restored.length) == ("t", 2)
 
-    def test_the_version_travels_with_the_stored_value(self):
+    def test_the_version_travels_with_the_stored_value(self) -> None:
         stored = serialize(XComIterable(task_id="t", dag_id="d", run_id="r", length=2))
 
         assert stored["__version__"] == XComIterable.__version__ == 1
@@ -426,7 +426,7 @@ class TestXComIterable:
             pytest.param({"task_id": "producer", "map_index": 3}, list, id="another-instance-too"),
         ],
     )
-    def test_only_its_producer_pushes_the_iterable_as_a_reference(self, pusher, pushed):
+    def test_only_its_producer_pushes_the_iterable_as_a_reference(self, pusher, pushed) -> None:
         """
         The producer's XComs are deleted before its next attempt: a task that passes the result on
         must store the values, as it does after a mapped task, or its own XCom would read nothing.
@@ -447,7 +447,7 @@ class TestXComIterable:
         assert type(value) is pushed
         assert value == (["a", "b"] if pushed is list else iterable)
 
-    def test_deserialize_restores_fields(self):
+    def test_deserialize_restores_fields(self) -> None:
         data = {"task_id": "task", "dag_id": "dag", "run_id": "run", "map_index": 2, "length": 5}
         iterable = XComIterable.deserialize(data, version=1)
         assert iterable.task_id == "task"
@@ -458,7 +458,7 @@ class TestXComIterable:
         assert list(iterable.skipped) == []
         assert len(iterable) == 5
 
-    def test_skipped_indices_round_trip(self):
+    def test_skipped_indices_round_trip(self) -> None:
         iterable = XComIterable(task_id="task", dag_id="dag", run_id="run", length=4, skipped=[3, 1])
         restored = XComIterable.deserialize(iterable.serialize(), version=1)
         assert list(restored.skipped) == [1, 3]
@@ -466,7 +466,7 @@ class TestXComIterable:
 
     @pytest.mark.asyncio
     @patch.object(XCom, "aget_one", autospec=True, return_value="value-1")
-    async def test_aget_calls_xcom_aget_one_with_indexed_key(self, mock_aget_one):
+    async def test_aget_calls_xcom_aget_one_with_indexed_key(self, mock_aget_one) -> None:
         iterable = self.make_iterable(length=2, map_index=3)
         assert await iterable.aget(1) == "value-1"
         mock_aget_one.assert_awaited_once_with(
@@ -480,7 +480,7 @@ class TestXComIterable:
     @pytest.mark.asyncio
     @pytest.mark.parametrize("index", [-3, 2])
     @patch.object(XCom, "aget_one", autospec=True)
-    async def test_aget_out_of_range_raises_index_error_without_fetching(self, mock_aget_one, index):
+    async def test_aget_out_of_range_raises_index_error_without_fetching(self, mock_aget_one, index) -> None:
         iterable = self.make_iterable(length=2)
         with pytest.raises(IndexError):
             await iterable.aget(index)
@@ -488,7 +488,7 @@ class TestXComIterable:
 
     @pytest.mark.asyncio
     @patch.object(XCom, "aget_one", autospec=True, return_value="last")
-    async def test_aget_negative_index_counts_from_the_end(self, mock_aget_one):
+    async def test_aget_negative_index_counts_from_the_end(self, mock_aget_one) -> None:
         iterable = self.make_iterable(length=3)
         assert await iterable.aget(-1) == "last"
         assert mock_aget_one.await_args.kwargs["key"] == f"{BaseXCom.XCOM_RETURN_KEY}_2"
@@ -510,7 +510,7 @@ class TestXComIterable:
 
     @pytest.mark.asyncio
     @patch.object(XCom, "aget_one", autospec=True)
-    async def test_async_iteration_on_empty_iterable_yields_nothing(self, mock_aget_one):
+    async def test_async_iteration_on_empty_iterable_yields_nothing(self, mock_aget_one) -> None:
         iterable = self.make_iterable(length=0)
         assert [item async for item in iterable] == []
         mock_aget_one.assert_not_awaited()
@@ -533,7 +533,7 @@ class TestXComIterable:
         return _get_one
 
     @patch.object(XCom, "get_one", autospec=True)
-    def test_negative_indices_count_from_the_end(self, mock_get_one):
+    def test_negative_indices_count_from_the_end(self, mock_get_one) -> None:
         """The Sequence contract holds: ``[-1]`` is the last element."""
         mock_get_one.side_effect = self._pages_by_key([["a", "b"], ["c"]])
         iterable = self.make_iterable(length=2)
@@ -542,7 +542,7 @@ class TestXComIterable:
         assert iterable[-2] == ["a", "b"]
 
     @patch.object(XCom, "get_one", autospec=True)
-    def test_negative_indices_out_of_range_raise(self, mock_get_one):
+    def test_negative_indices_out_of_range_raise(self, mock_get_one) -> None:
         mock_get_one.side_effect = self._pages_by_key([["a", "b"], ["c"]])
         iterable = self.make_iterable(length=2)
 
@@ -563,7 +563,7 @@ class TestXComIterable:
         return XComIterable(task_id="task", dag_id="dag", run_id="run", length=5, skipped=[0, 2, 3])
 
     @patch.object(XCom, "get_one", autospec=True)
-    def test_skipped_indices_are_left_out(self, mock_get_one):
+    def test_skipped_indices_are_left_out(self, mock_get_one) -> None:
         mock_get_one.side_effect = self._values_by_index({1: "one", 4: "four"})
         iterable = self.make_skipping_iterable()
 
@@ -585,7 +585,7 @@ class TestXComIterable:
 
     @pytest.mark.asyncio
     @patch.object(XCom, "aget_one", autospec=True)
-    async def test_skipped_indices_are_left_out_when_read_asynchronously(self, mock_aget_one):
+    async def test_skipped_indices_are_left_out_when_read_asynchronously(self, mock_aget_one) -> None:
         mock_aget_one.side_effect = self._values_by_index({1: "one", 4: "four"})
         iterable = self.make_skipping_iterable()
 
@@ -593,7 +593,7 @@ class TestXComIterable:
         assert [item async for item in iterable] == ["one", "four"]
         assert await iterable.aget(-1) == "four"
 
-    def test_every_index_skipped_is_empty(self):
+    def test_every_index_skipped_is_empty(self) -> None:
         iterable = XComIterable(task_id="task", dag_id="dag", run_id="run", length=2, skipped=[0, 1])
         assert len(iterable) == 0
         assert list(iterable) == []
@@ -605,7 +605,7 @@ class TestXComIterable:
         )
 
     @patch.object(XCom, "get_one", autospec=True)
-    def test_an_iteration_that_returned_none_reads_none_without_a_fetch(self, mock_get_one):
+    def test_an_iteration_that_returned_none_reads_none_without_a_fetch(self, mock_get_one) -> None:
         """It keeps its position, as the item is None, and nothing was pushed to read."""
         mock_get_one.side_effect = self._values_by_index({0: "zero", 3: "three"})
         iterable = self.make_iterable_with_a_none()
@@ -633,7 +633,7 @@ class TestXComIterable:
         ]
 
     @patch.object(XCom, "get_one", autospec=True, return_value=None)
-    def test_a_missing_value_of_an_iteration_that_pushed_one_raises(self, mock_get_one):
+    def test_a_missing_value_of_an_iteration_that_pushed_one_raises(self, mock_get_one) -> None:
         """Its iteration pushed a value: reading it as None would hand the reader wrong data."""
         iterable = self.make_iterable_with_a_none()
 
@@ -648,14 +648,14 @@ class TestXComIterable:
         with pytest.raises(XComNotFound, match=f"{BaseXCom.XCOM_RETURN_KEY}_0"):
             await iterable.aget(0)
 
-    def test_the_attempt_that_pushed_the_items_round_trips(self):
+    def test_the_attempt_that_pushed_the_items_round_trips(self) -> None:
         """Only an iterable that records it stores it, so one that does not keeps its stored form."""
         iterable = XComIterable(task_id="task", dag_id="dag", run_id="run", length=2, try_number=3)
 
         assert XComIterable.deserialize(iterable.serialize(), version=1).try_number == 3
         assert "try_number" not in self.make_iterable(length=2).serialize()
 
-    def test_returned_none_indices_round_trip(self):
+    def test_returned_none_indices_round_trip(self) -> None:
         iterable = XComIterable(task_id="task", dag_id="dag", run_id="run", length=4, returned_none=[3, 0])
 
         restored = XComIterable.deserialize(iterable.serialize(), version=1)
@@ -663,7 +663,7 @@ class TestXComIterable:
         assert list(restored.returned_none) == [0, 3]
         assert len(restored) == 4
 
-    def test_indices_that_follow_each_other_are_stored_as_one_range(self):
+    def test_indices_that_follow_each_other_are_stored_as_one_range(self) -> None:
         """100,000 iterations that return nothing store one pair, not 100,000 numbers."""
         iterable = XComIterable(
             task_id="task",
@@ -684,7 +684,7 @@ class TestXComIterable:
 
 
 class TestIndexRanges:
-    def test_indices_in_any_order_and_with_repeats_make_sorted_disjoint_ranges(self):
+    def test_indices_in_any_order_and_with_repeats_make_sorted_disjoint_ranges(self) -> None:
         ranges = IndexRanges.of([7, 3, 4, 3, 0, 5, 9])
 
         assert ranges.serialize() == [[0, 1], [3, 6], [7, 8], [9, 10]]
@@ -705,17 +705,17 @@ class TestIndexRanges:
             (10, False),
         ],
     )
-    def test_membership_at_every_boundary(self, index, expected):
+    def test_membership_at_every_boundary(self, index, expected) -> None:
         assert (index in IndexRanges.of([0, 3, 4, 5, 9])) is expected
 
-    def test_nothing_is_held_by_empty_ranges(self):
+    def test_nothing_is_held_by_empty_ranges(self) -> None:
         ranges = IndexRanges.of([])
 
         assert ranges.serialize() == []
         assert len(ranges) == 0
         assert 0 not in ranges
 
-    def test_ranges_round_trip_through_their_pairs(self):
+    def test_ranges_round_trip_through_their_pairs(self) -> None:
         ranges = IndexRanges.of([1, 2, 5])
 
         restored = IndexRanges.from_pairs(ranges.serialize())
@@ -723,7 +723,7 @@ class TestIndexRanges:
         assert restored == ranges
         assert hash(restored) == hash(ranges)
 
-    def test_ranges_are_taken_as_they_are(self):
+    def test_ranges_are_taken_as_they_are(self) -> None:
         ranges = IndexRanges.of([1])
 
         assert IndexRanges.of(ranges) is ranges
@@ -738,7 +738,7 @@ class TestIndexRanges:
             ([0, 1, 3, 4], [2, 5, 6, 7]),
         ],
     )
-    def test_index_of_steps_over_every_index_left_out(self, left_out, positions):
+    def test_index_of_steps_over_every_index_left_out(self, left_out, positions) -> None:
         """Two ranges with one index between them are the case a single pass over them can get wrong."""
         ranges = IndexRanges.of(left_out)
 
@@ -803,7 +803,7 @@ class StoreMixin:
         pytest.param(type("MixinStore", (StoreMixin, LegacyXCom), {}), False, id="store-from-mixin"),
     ],
 )
-def test_is_legacy_xcom_backend(backend, expected):
+def test_is_legacy_xcom_backend(backend, expected) -> None:
     assert is_legacy_xcom_backend(backend) is expected
 
 
@@ -815,7 +815,7 @@ def test_is_legacy_xcom_backend(backend, expected):
         pytest.param("my_link_key", True, id="link-not-at-the-start"),
     ],
 )
-def test_is_stored_through_backend(key, expected):
+def test_is_stored_through_backend(key, expected) -> None:
     assert is_stored_through_backend(key) is expected
 
 
@@ -937,7 +937,7 @@ class TestStoreAndLoadValue:
         assert threads
         assert threading.get_ident() not in threads
 
-    def test_super_store_value_keeps_the_value_in_the_metadata_database(self):
+    def test_super_store_value_keeps_the_value_in_the_metadata_database(self) -> None:
         coordinate = XComCoordinate("dag", "run", "task")
 
         assert BaseXCom.store_value(coordinate, "key", {"a": 1}) == {"a": 1}
@@ -1057,7 +1057,7 @@ class TestStoreAndLoadValue:
 
 
 class TestXComCoordinate:
-    def test_build_path_for_a_task_instance_reuses_its_path_for_a_key(self):
+    def test_build_path_for_a_task_instance_reuses_its_path_for_a_key(self) -> None:
         ti_id = uuid.uuid4()
         coordinate = XComCoordinate("dag", "run", "task", ti_id)
 
@@ -1066,7 +1066,7 @@ class TestXComCoordinate:
         assert path == f"s3://bucket/xcom/dag/run/task/ti-{ti_id}/key.gz"
         assert coordinate.build_path("s3://bucket/xcom/", "key", suffix=".gz") == path
 
-    def test_build_path_without_a_task_instance_is_unique_per_write(self):
+    def test_build_path_without_a_task_instance_is_unique_per_write(self) -> None:
         coordinate = XComCoordinate("dag", "run", "task")
 
         first = coordinate.build_path("p", "key")
@@ -1089,13 +1089,13 @@ class TestXComCoordinate:
             pytest.param("a" * 201, hashlib.sha256(b"a" * 201).hexdigest(), id="just-over-the-limit"),
         ],
     )
-    def test_build_path_names_the_key_safely(self, key, expected):
+    def test_build_path_names_the_key_safely(self, key, expected) -> None:
         path = XComCoordinate("dag", "run", "task", uuid.uuid4()).build_path("p", key)
 
         assert path.rsplit("/", 1)[1] == expected
 
     @pytest.mark.parametrize("dag_id", ["d" * 100, "é" * 100])
-    def test_build_path_shortens_the_readable_parts_only_when_it_must(self, dag_id):
+    def test_build_path_shortens_the_readable_parts_only_when_it_must(self, dag_id) -> None:
         ti_id = uuid.uuid4()
         coordinate = XComCoordinate(dag_id, "r" * 100, "t" * 100, ti_id)
         whole = coordinate.build_path("prefix", "key")
@@ -1107,7 +1107,7 @@ class TestXComCoordinate:
         assert shortened.endswith(f"/ti-{ti_id}/key")
         assert coordinate.build_path("prefix", "key", max_length=len(whole.encode())) == whole
 
-    def test_build_path_shortens_the_longest_part_first(self):
+    def test_build_path_shortens_the_longest_part_first(self) -> None:
         ti_id = uuid.uuid4()
         coordinate = XComCoordinate("d" * 10, "r" * 100, "t" * 10, ti_id)
         whole = coordinate.build_path("p", "key")
@@ -1116,7 +1116,7 @@ class TestXComCoordinate:
 
         assert shortened == f"p/{'d' * 10}/{'r' * 80}/{'t' * 10}/ti-{ti_id}/key"
 
-    def test_build_path_raises_when_the_fixed_parts_do_not_fit(self):
+    def test_build_path_raises_when_the_fixed_parts_do_not_fit(self) -> None:
         coordinate = XComCoordinate("dag", "run", "task", uuid.uuid4())
 
         with pytest.raises(ValueError, match="Cannot fit"):

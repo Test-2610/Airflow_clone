@@ -193,7 +193,7 @@ class TestSentryHook:
 
         importlib.reload(sentry)
 
-    def test_prepare_to_enrich_errors(self, mock_sentry_sdk, sentry):
+    def test_prepare_to_enrich_errors(self, mock_sentry_sdk, sentry) -> None:
         assert is_configured(sentry)
 
         sentry.prepare_to_enrich_errors(executor_integration="")
@@ -206,7 +206,7 @@ class TestSentryHook:
             ),
         ]
 
-    def test_prepare_to_enrich_errors_with_executor_integration(self, mock_sentry_sdk, sentry):
+    def test_prepare_to_enrich_errors_with_executor_integration(self, mock_sentry_sdk, sentry) -> None:
         assert is_configured(sentry)
 
         executor_integration = "task_sdk.execution_time.test_sentry.CustomIntegration"
@@ -220,7 +220,7 @@ class TestSentryHook:
             ),
         ]
 
-    def test_add_tagging(self, mock_sentry_sdk, sentry, dag_run, task_instance):
+    def test_add_tagging(self, mock_sentry_sdk, sentry, dag_run, task_instance) -> None:
         """
         Test adding tags.
         """
@@ -236,7 +236,7 @@ class TestSentryHook:
             mock.call.__call__().set_tag("operator", OPERATOR),
         ]
 
-    def test_add_breadcrumbs(self, mock_supervisor_comms, mock_sentry_sdk, sentry, task_instance):
+    def test_add_breadcrumbs(self, mock_supervisor_comms, mock_sentry_sdk, sentry, task_instance) -> None:
         """
         Test adding breadcrumbs.
         """
@@ -253,7 +253,7 @@ class TestSentryHook:
             mock.call(GetTaskBreadcrumbs(dag_id=DAG_ID, run_id=RUN_ID)),
         ]
 
-    def test_custom_transport(self, mock_sentry_sdk, sentry_custom_transport):
+    def test_custom_transport(self, mock_sentry_sdk, sentry_custom_transport) -> None:
         """
         Test transport gets passed to the sentry SDK
         """
@@ -269,7 +269,7 @@ class TestSentryHook:
             ),
         ]
 
-    def test_minimum_config(self, mock_sentry_sdk, sentry_minimum):
+    def test_minimum_config(self, mock_sentry_sdk, sentry_minimum) -> None:
         """
         Test before_send doesn't raise an exception when not set
         """

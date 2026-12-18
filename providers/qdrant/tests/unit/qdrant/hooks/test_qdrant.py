@@ -40,14 +40,14 @@ class TestQdrantHook:
             self.collection_name = "test_collection"
 
     @patch("airflow.providers.qdrant.hooks.qdrant.QdrantHook.conn")
-    def test_verify_connection(self, mock_conn):
+    def test_verify_connection(self, mock_conn) -> None:
         """Test the verify_connection of the QdrantHook."""
         self.qdrant_hook.verify_connection()
 
         mock_conn.get_collections.assert_called_once()
 
     @patch("airflow.providers.qdrant.hooks.qdrant.QdrantHook.conn")
-    def test_upsert(self, conn):
+    def test_upsert(self, conn) -> None:
         """Test the upsert method of the QdrantHook with appropriate arguments."""
         vectors = [[0.732, 0.611, 0.289], [0.217, 0.526, 0.416], [0.326, 0.483, 0.376]]
         ids = [32, 21, "b626f6a9-b14d-4af9-b7c3-43d8deb719a6"]
@@ -69,13 +69,13 @@ class TestQdrantHook:
         )
 
     @patch("airflow.providers.qdrant.hooks.qdrant.QdrantHook.conn")
-    def test_list_collections(self, conn):
+    def test_list_collections(self, conn) -> None:
         """Test that the list_collections is called correctly."""
         self.qdrant_hook.conn.list_collections()
         conn.list_collections.assert_called_once()
 
     @patch("airflow.providers.qdrant.hooks.qdrant.QdrantHook.conn")
-    def test_create_collection(self, conn):
+    def test_create_collection(self, conn) -> None:
         """Test that the create_collection is called with correct arguments."""
 
         from qdrant_client.models import Distance, VectorParams
@@ -90,7 +90,7 @@ class TestQdrantHook:
         )
 
     @patch("airflow.providers.qdrant.hooks.qdrant.QdrantHook.conn")
-    def test_delete(self, conn):
+    def test_delete(self, conn) -> None:
         """Test that the delete is called with correct arguments."""
 
         self.qdrant_hook.conn.delete(
@@ -102,7 +102,7 @@ class TestQdrantHook:
         )
 
     @patch("airflow.providers.qdrant.hooks.qdrant.QdrantHook.conn")
-    def test_search(self, conn):
+    def test_search(self, conn) -> None:
         """Test that the search is called with correct arguments."""
 
         self.qdrant_hook.conn.search(
@@ -117,7 +117,7 @@ class TestQdrantHook:
         )
 
     @patch("airflow.providers.qdrant.hooks.qdrant.QdrantHook.conn")
-    def test_get_collection(self, conn):
+    def test_get_collection(self, conn) -> None:
         """Test that the get_collection is called with correct arguments."""
 
         self.qdrant_hook.conn.get_collection(collection_name=self.collection_name)
@@ -125,7 +125,7 @@ class TestQdrantHook:
         conn.get_collection.assert_called_once_with(collection_name=self.collection_name)
 
     @patch("airflow.providers.qdrant.hooks.qdrant.QdrantHook.conn")
-    def test_delete_collection(self, conn):
+    def test_delete_collection(self, conn) -> None:
         """Test that the delete_collection is called with correct arguments."""
 
         self.qdrant_hook.conn.delete_collection(collection_name=self.collection_name)

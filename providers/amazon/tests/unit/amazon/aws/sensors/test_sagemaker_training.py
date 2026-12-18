@@ -51,7 +51,7 @@ class TestSageMakerTrainingSensor:
     @mock.patch.object(SageMakerHook, "get_conn")
     @mock.patch.object(SageMakerHook, "__init__")
     @mock.patch.object(SageMakerHook, "describe_training_job")
-    def test_sensor_with_failure(self, mock_describe_job, hook_init, mock_client):
+    def test_sensor_with_failure(self, mock_describe_job, hook_init, mock_client) -> None:
         hook_init.return_value = None
 
         mock_describe_job.side_effect = [DESCRIBE_TRAINING_FAILED_RESPONSE]
@@ -69,7 +69,7 @@ class TestSageMakerTrainingSensor:
     @mock.patch.object(SageMakerHook, "get_conn")
     @mock.patch.object(SageMakerHook, "__init__")
     @mock.patch.object(SageMakerHook, "describe_training_job")
-    def test_sensor(self, mock_describe_job, hook_init, mock_client):
+    def test_sensor(self, mock_describe_job, hook_init, mock_client) -> None:
         hook_init.return_value = None
 
         mock_describe_job.side_effect = [

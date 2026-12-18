@@ -221,14 +221,14 @@ class TestGetEventLog(TestEventLogsEndpoint):
 
         assert response.json() == expected_json
 
-    def test_get_event_log_selects_only_display_name_columns(self, test_client, setup):
+    def test_get_event_log_selects_only_display_name_columns(self, test_client, setup) -> None:
         with capture_orm_selects("log") as statements:
             response = test_client.get(f"/eventLogs/{setup[TASK_INSTANCE_EVENT].id}")
 
         assert response.status_code == 200
         _assert_selects_only_display_name_columns(statements)
 
-    def test_get_event_log_returns_the_recorded_team(self, test_client, session):
+    def test_get_event_log_returns_the_recorded_team(self, test_client, session) -> None:
         event_log = Log(event="cli_triggerer", team_name=TEAM_NAME)
         session.add(event_log)
         session.commit()
@@ -238,17 +238,17 @@ class TestGetEventLog(TestEventLogsEndpoint):
         assert response.status_code == 200
         assert response.json()["team_name"] == TEAM_NAME
 
-    def test_should_raises_401_unauthenticated(self, unauthenticated_test_client, setup):
+    def test_should_raises_401_unauthenticated(self, unauthenticated_test_client, setup) -> None:
         event_log_id = setup[EVENT_NORMAL].id
         response = unauthenticated_test_client.get(f"/eventLogs/{event_log_id}")
         assert response.status_code == 401
 
-    def test_should_raises_403_forbidden(self, unauthorized_test_client, setup):
+    def test_should_raises_403_forbidden(self, unauthorized_test_client, setup) -> None:
         event_log_id = setup[EVENT_NORMAL].id
         response = unauthorized_test_client.get(f"/eventLogs/{event_log_id}")
         assert response.status_code == 403
 
-    def test_should_respond_403_when_user_lacks_dag_audit_log_permission(self, test_client, setup):
+    def test_should_respond_403_when_user_lacks_dag_audit_log_permission(self, test_client, setup) -> None:
         """The detail endpoint must enforce the per-DAG audit log permission of the event log's dag_id."""
         event_log_id = setup[TASK_INSTANCE_EVENT].id
         with mock.patch(
@@ -265,7 +265,7 @@ class TestGetEventLog(TestEventLogsEndpoint):
             user=mock.ANY,
         )
 
-    def test_should_authorize_with_event_log_dag_id(self, test_client, setup):
+    def test_should_authorize_with_event_log_dag_id(self, test_client, setup) -> None:
         """When the event log is bound to a DAG, authorization must scope to that DAG id."""
         event_log_id = setup[TASK_INSTANCE_EVENT].id
         with mock.patch(
@@ -310,7 +310,7 @@ class TestGetEventLog(TestEventLogsEndpoint):
             access_view=AccessView.AUDIT_LOGS_ALL, user=mock.ANY, team_name=None
         )
 
-    def test_unknown_id_stays_404_and_does_not_consult_audit_logs_all(self, test_client, setup):
+    def test_unknown_id_stays_404_and_does_not_consult_audit_logs_all(self, test_client, setup) -> None:
         """
         An id that matches no row must answer 404, not 403.
 
@@ -467,7 +467,7 @@ class TestGetEventLogs(TestEventLogsEndpoint):
         assert {entry["event"] for entry in response.json()["event_logs"]} == {"first try", "second try"}
         assert response.json()["total_entries"] == 2
 
-    def test_region_index_requires_region_id(self, test_client):
+    def test_region_index_requires_region_id(self, test_client) -> None:
         response = test_client.get("/eventLogs", params={"region_index": 2})
 
         assert response.status_code == 400
@@ -520,7 +520,7 @@ class TestGetEventLogs(TestEventLogsEndpoint):
         assert unattributed["task_instance_id"] is None
 
     @pytest.mark.parametrize("unknown", [False, True])
-    def test_filters_exact_execution_before_pagination(self, test_client, session, unknown):
+    def test_filters_exact_execution_before_pagination(self, test_client, session, unknown) -> None:
         selected = uuid4()
         events = [
             Log(
@@ -666,7 +666,7 @@ class TestGetEventLogs(TestEventLogsEndpoint):
         for event_log, expected_event in zip(resp_json["event_logs"], expected_events):
             assert event_log["event"] == expected_event
 
-    def test_get_event_logs_selects_only_display_name_columns(self, test_client):
+    def test_get_event_logs_selects_only_display_name_columns(self, test_client) -> None:
         with capture_orm_selects("log") as statements:
             response = test_client.get("/eventLogs")
 
@@ -694,7 +694,7 @@ class TestGetEventLogs(TestEventLogsEndpoint):
         assert resp_json["total_entries"] == 4
         assert EVENT_WITHOUT_DTTM not in {event_log["event"] for event_log in resp_json["event_logs"]}
 
-    def test_get_event_logs_includes_owner_display_name(self, test_client):
+    def test_get_event_logs_includes_owner_display_name(self, test_client) -> None:
         response = test_client.get("/eventLogs", params={"event": EVENT_WITH_OWNER})
         assert response.status_code == 200
 
@@ -702,7 +702,7 @@ class TestGetEventLogs(TestEventLogsEndpoint):
         assert event_log["owner"] == OWNER
         assert event_log["owner_display_name"] == OWNER_DISPLAY_NAME
 
-    def test_get_event_logs_falls_back_to_owner_when_display_name_is_unavailable(self, test_client):
+    def test_get_event_logs_falls_back_to_owner_when_display_name_is_unavailable(self, test_client) -> None:
         response = test_client.get("/eventLogs", params={"event": TASK_INSTANCE_EVENT})
 
         assert response.status_code == 200
@@ -710,7 +710,7 @@ class TestGetEventLogs(TestEventLogsEndpoint):
         assert event_log["owner"] == OWNER_AIRFLOW
         assert event_log["owner_display_name"] == OWNER_AIRFLOW
 
-    def test_get_event_logs_returns_the_recorded_team(self, test_client, session):
+    def test_get_event_logs_returns_the_recorded_team(self, test_client, session) -> None:
         session.add(Log(event=TEAM_EVENT, dag_id=DAG_ID, team_name=TEAM_NAME))
         session.commit()
 
@@ -729,7 +729,7 @@ class TestGetEventLogs(TestEventLogsEndpoint):
             TEAM_EVENT: TEAM_NAME,
         }
 
-    def test_get_event_logs_filtered_by_team(self, test_client, session):
+    def test_get_event_logs_filtered_by_team(self, test_client, session) -> None:
         session.add_all(
             [
                 Log(event=TEAM_EVENT, dag_id=DAG_ID, team_name=TEAM_NAME),
@@ -752,14 +752,14 @@ class TestGetEventLogs(TestEventLogsEndpoint):
         assert response.status_code == 200
         assert response.json()["total_entries"] == 0
 
-    def test_get_event_logs_filters_by_owner_display_name_pattern(self, test_client):
+    def test_get_event_logs_filters_by_owner_display_name_pattern(self, test_client) -> None:
         response = test_client.get("/eventLogs", params={"owner_display_name_pattern": "est Own"})
 
         assert response.status_code == 200
         events = {event_log["event"] for event_log in response.json()["event_logs"]}
         assert events == {EVENT_WITH_OWNER, EVENT_WITH_OWNER_AND_TASK_INSTANCE}
 
-    def test_get_event_logs_filters_by_owner_display_name_prefix_pattern(self, test_client):
+    def test_get_event_logs_filters_by_owner_display_name_prefix_pattern(self, test_client) -> None:
         response = test_client.get("/eventLogs", params={"owner_display_name_prefix_pattern": "Test"})
 
         assert response.status_code == 200
@@ -805,11 +805,11 @@ class TestGetEventLogs(TestEventLogsEndpoint):
         for event_log, expected_event in zip(resp_json["event_logs"], expected_events):
             assert event_log["event"] == expected_event
 
-    def test_should_raises_401_unauthenticated(self, unauthenticated_test_client):
+    def test_should_raises_401_unauthenticated(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/eventLogs")
         assert response.status_code == 401
 
-    def test_should_raises_403_forbidden(self, unauthorized_test_client):
+    def test_should_raises_403_forbidden(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/eventLogs")
         assert response.status_code == 403
 
@@ -855,7 +855,7 @@ class TestGetEventLogs(TestEventLogsEndpoint):
         )
 
     @pytest.mark.parametrize("order_by", ["-when", "event", "owner", "-event_log_id"])
-    def test_cursor_pagination_forward_then_previous_page(self, test_client, order_by):
+    def test_cursor_pagination_forward_then_previous_page(self, test_client, order_by) -> None:
         """Every row is reached once going forward, and previous_cursor retraces each page back to the first."""
         params = {"limit": 1, "order_by": order_by}
         forward_pages = []
@@ -883,7 +883,7 @@ class TestGetEventLogs(TestEventLogsEndpoint):
             cursor = body["previous_cursor"]
 
     @pytest.mark.parametrize("order_by", ["extra", "-extra"])
-    def test_cursor_pagination_rejects_sorting_by_extra(self, test_client, order_by):
+    def test_cursor_pagination_rejects_sorting_by_extra(self, test_client, order_by) -> None:
         response = test_client.get("/eventLogs", params={"order_by": order_by, "cursor": ""})
         assert response.status_code == 400
         assert response.json()["detail"] == "Sorting by `extra` is not supported with cursor pagination"
@@ -898,7 +898,7 @@ class TestGetEventLogs(TestEventLogsEndpoint):
         assert body["total_entries"] == expected_total_entries
         assert body["total_entries_limit"] == count_limit
 
-    def test_cursor_pagination_keeps_filters_on_every_page(self, test_client):
+    def test_cursor_pagination_keeps_filters_on_every_page(self, test_client) -> None:
         events = []
         cursor = ""
         while cursor is not None:
@@ -913,7 +913,7 @@ class TestGetEventLogs(TestEventLogsEndpoint):
         assert events == [EVENT_WITH_OWNER_AND_TASK_INSTANCE, TASK_INSTANCE_EVENT]
 
     @pytest.mark.parametrize("order_by", ["owner_display_name", "-owner_display_name"])
-    def test_cursor_pagination_matches_offset_order(self, test_client, order_by):
+    def test_cursor_pagination_matches_offset_order(self, test_client, order_by) -> None:
         expected_ids = [
             log["event_log_id"]
             for log in test_client.get("/eventLogs", params={"order_by": order_by}).json()["event_logs"]

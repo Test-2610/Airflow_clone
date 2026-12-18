@@ -33,7 +33,7 @@ BASEHOOK_PATCH_PATH = "airflow.providers.common.compat.sdk.BaseHook"
 class TestYandexHook:
     @mock.patch(f"{BASEHOOK_PATCH_PATH}.get_connection")
     @mock.patch("airflow.providers.yandex.utils.credentials.get_credentials")
-    def test_client_created_without_exceptions(self, mock_get_credentials, mock_get_connection):
+    def test_client_created_without_exceptions(self, mock_get_credentials, mock_get_connection) -> None:
         """tests `init` method to validate client creation when all parameters are passed"""
 
         default_folder_id = "test_id"
@@ -56,7 +56,7 @@ class TestYandexHook:
 
     @mock.patch(f"{BASEHOOK_PATCH_PATH}.get_connection")
     @mock.patch("airflow.providers.yandex.utils.credentials.get_credentials")
-    def test_sdk_user_agent(self, mock_get_credentials, mock_get_connection):
+    def test_sdk_user_agent(self, mock_get_credentials, mock_get_connection) -> None:
         mock_get_connection.return_value = mock.Mock(yandex_conn_id="yandexcloud_default", extra_dejson="{}")
         mock_get_credentials.return_value = {"token": 122323}
         sdk_prefix = "MyAirflow"
@@ -67,7 +67,7 @@ class TestYandexHook:
 
     @mock.patch(f"{BASEHOOK_PATCH_PATH}.get_connection")
     @mock.patch("airflow.providers.yandex.utils.credentials.get_credentials")
-    def test_get_endpoint_specified(self, mock_get_credentials, mock_get_connection):
+    def test_get_endpoint_specified(self, mock_get_credentials, mock_get_connection) -> None:
         default_folder_id = "test_id"
         default_public_ssh_key = "test_key"
 
@@ -87,7 +87,7 @@ class TestYandexHook:
 
     @mock.patch(f"{BASEHOOK_PATCH_PATH}.get_connection")
     @mock.patch("airflow.providers.yandex.utils.credentials.get_credentials")
-    def test_get_endpoint_unspecified(self, mock_get_credentials, mock_get_connection):
+    def test_get_endpoint_unspecified(self, mock_get_credentials, mock_get_connection) -> None:
         default_folder_id = "test_id"
         default_public_ssh_key = "test_key"
 
@@ -106,7 +106,7 @@ class TestYandexHook:
         assert hook._get_endpoint() == {}
 
     @mock.patch(f"{BASEHOOK_PATCH_PATH}.get_connection")
-    def test__get_field(self, mock_get_connection):
+    def test__get_field(self, mock_get_connection) -> None:
         field_name = "one"
         field_value = "value_one"
         default_folder_id = "test_id"
@@ -131,7 +131,7 @@ class TestYandexHook:
         assert res == field_value
 
     @mock.patch(f"{BASEHOOK_PATCH_PATH}.get_connection")
-    def test__get_field_extras_not_found(self, get_connection_mock):
+    def test__get_field_extras_not_found(self, get_connection_mock) -> None:
         field_name = "some_field"
         default = "some_default"
         extra_dejson = '{"extras": "extra"}'

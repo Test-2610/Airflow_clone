@@ -32,7 +32,7 @@ class TestRedisPubSubMessageQueueProviderIntegration:
         self.provider = RedisPubSubMessageQueueProvider()
         self.channel = "test_pubsub_channel"
 
-    def test_pubsub_send_and_receive(self):
+    def test_pubsub_send_and_receive(self) -> None:
         pubsub = self.redis.pubsub()
         pubsub.subscribe(self.channel)
 
@@ -51,5 +51,5 @@ class TestRedisPubSubMessageQueueProviderIntegration:
 
         pubsub.unsubscribe(self.channel)
 
-    def test_queue_matches(self):
+    def test_queue_matches(self) -> None:
         assert self.provider.scheme_matches("redis+pubsub")

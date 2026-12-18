@@ -36,7 +36,7 @@ DEPRECATED_NAMES = [
 
 
 @pytest.mark.parametrize("name", DEPRECATED_NAMES)
-def test_deprecated_names_resolve_to_provider(name):
+def test_deprecated_names_resolve_to_provider(name) -> None:
     with pytest.warns(
         DeprecatedImportWarning, match=f"airflow.providers.smtp.utils.emailer.{name}"
     ) as record:
@@ -45,7 +45,7 @@ def test_deprecated_names_resolve_to_provider(name):
     assert "BaseHook.get_connection" in str(record[0].message)
 
 
-def test_star_import_exposes_deprecated_names():
+def test_star_import_exposes_deprecated_names() -> None:
     namespace: dict = {}
     with pytest.warns(DeprecatedImportWarning):
         exec("from airflow.utils.email import *", namespace)

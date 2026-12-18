@@ -32,13 +32,13 @@ multi_team_enabled = conf_vars({("core", "multi_team"): "True"})
 
 class TestAzureKeyVaultBackend:
     @mock.patch(f"{KEY_VAULT_MODULE}.AzureKeyVaultBackend.get_conn_value")
-    def test_get_connection(self, mock_get_value):
+    def test_get_connection(self, mock_get_value) -> None:
         mock_get_value.return_value = "scheme://user:pass@host:100"
         conn = AzureKeyVaultBackend().get_connection("fake_conn")
         assert conn.host == "host"
 
     @mock.patch(f"{KEY_VAULT_MODULE}.AzureKeyVaultBackend.client")
-    def test_get_variable(self, mock_client):
+    def test_get_variable(self, mock_client) -> None:
         mock_client.get_secret.return_value = mock.Mock(value="world")
         backend = AzureKeyVaultBackend()
         returned_uri = backend.get_variable("hello")
@@ -46,7 +46,7 @@ class TestAzureKeyVaultBackend:
         assert returned_uri == "world"
 
     @mock.patch(f"{KEY_VAULT_MODULE}.AzureKeyVaultBackend.client")
-    def test_get_variable_non_existent_key(self, mock_client):
+    def test_get_variable_non_existent_key(self, mock_client) -> None:
         """
         Test that if Variable key is not present,
         AzureKeyVaultBackend.get_variables should return None
@@ -56,7 +56,7 @@ class TestAzureKeyVaultBackend:
         assert backend.get_variable("test_mysql") is None
 
     @mock.patch(f"{KEY_VAULT_MODULE}.AzureKeyVaultBackend.client")
-    def test_get_secret_value_not_found(self, mock_client):
+    def test_get_secret_value_not_found(self, mock_client) -> None:
         """
         Test that if a non-existent secret returns None
         """
@@ -67,7 +67,7 @@ class TestAzureKeyVaultBackend:
         )
 
     @mock.patch(f"{KEY_VAULT_MODULE}.AzureKeyVaultBackend.client")
-    def test_get_secret_value(self, mock_client):
+    def test_get_secret_value(self, mock_client) -> None:
         """
         Test that get_secret returns the secret value
         """
@@ -78,7 +78,7 @@ class TestAzureKeyVaultBackend:
         assert secret_val == "super-secret"
 
     @mock.patch(f"{KEY_VAULT_MODULE}.AzureKeyVaultBackend.client")
-    def test_get_conn_value_uses_team_specific_secret_first(self, mock_client):
+    def test_get_conn_value_uses_team_specific_secret_first(self, mock_client) -> None:
         mock_client.get_secret.return_value = mock.Mock(value="team-secret")
 
         backend = AzureKeyVaultBackend()
@@ -88,7 +88,7 @@ class TestAzureKeyVaultBackend:
         mock_client.get_secret.assert_called_once_with(name="airflow-connections-team-a--my-db")
 
     @mock.patch(f"{KEY_VAULT_MODULE}.AzureKeyVaultBackend.client")
-    def test_get_variable_falls_back_to_global_secret_when_team_secret_is_missing(self, mock_client):
+    def test_get_variable_falls_back_to_global_secret_when_team_secret_is_missing(self, mock_client) -> None:
         mock_client.get_secret.side_effect = [ResourceNotFoundError, mock.Mock(value="global-value")]
 
         backend = AzureKeyVaultBackend()
@@ -101,7 +101,7 @@ class TestAzureKeyVaultBackend:
         ]
 
     @mock.patch(f"{KEY_VAULT_MODULE}.AzureKeyVaultBackend.client")
-    def test_get_variable_uses_team_secret_with_custom_prefix(self, mock_client):
+    def test_get_variable_uses_team_secret_with_custom_prefix(self, mock_client) -> None:
         mock_client.get_secret.return_value = mock.Mock(value="team-value")
 
         backend = AzureKeyVaultBackend(variables_prefix="custom-variables")
@@ -112,7 +112,7 @@ class TestAzureKeyVaultBackend:
 
     @multi_team_enabled
     @mock.patch(f"{KEY_VAULT_MODULE}.AzureKeyVaultBackend.client")
-    def test_get_variable_returns_none_for_team_scoped_key_without_team_name(self, mock_client):
+    def test_get_variable_returns_none_for_team_scoped_key_without_team_name(self, mock_client) -> None:
         backend = AzureKeyVaultBackend()
 
         assert backend.get_variable("teama--hello") is None
@@ -203,7 +203,7 @@ class TestAzureKeyVaultBackend:
 
     @multi_team_enabled
     @mock.patch(f"{KEY_VAULT_MODULE}.AzureKeyVaultBackend.client")
-    def test_refusing_an_ambiguous_id_is_logged(self, mock_client, caplog):
+    def test_refusing_an_ambiguous_id_is_logged(self, mock_client, caplog) -> None:
         """A silent ``None`` is indistinguishable from a missing secret, so the refusal is logged."""
         backend = AzureKeyVaultBackend()
 
@@ -225,7 +225,7 @@ class TestAzureKeyVaultBackend:
         mock_client.get_secret.assert_not_called()
 
     @mock.patch(f"{KEY_VAULT_MODULE}.AzureKeyVaultBackend.client")
-    def test_ambiguous_id_resolves_when_multi_team_is_disabled(self, mock_client):
+    def test_ambiguous_id_resolves_when_multi_team_is_disabled(self, mock_client) -> None:
         """No team scoped secret can exist without multi-team mode, so there is no ambiguity
         to refuse -- an ordinary id containing the separator must resolve normally."""
         mock_client.get_secret.return_value = mock.Mock(value="world")
@@ -240,7 +240,7 @@ class TestAzureKeyVaultBackend:
         mock_client.get_secret.assert_any_call(name="airflow-config-prod--sql-alchemy-conn")
 
     @mock.patch(f"{KEY_VAULT_MODULE}.AzureKeyVaultBackend._get_secret")
-    def test_variable_prefix_none_value(self, mock_get_secret):
+    def test_variable_prefix_none_value(self, mock_get_secret) -> None:
         """
         Test that if Variables prefix is None,
         AzureKeyVaultBackend.get_variables should return None
@@ -253,7 +253,7 @@ class TestAzureKeyVaultBackend:
         mock_get_secret.assert_not_called()
 
     @mock.patch(f"{KEY_VAULT_MODULE}.AzureKeyVaultBackend._get_secret")
-    def test_config_prefix_none_value(self, mock_get_secret):
+    def test_config_prefix_none_value(self, mock_get_secret) -> None:
         """
         Test that if Config prefix is None,
         AzureKeyVaultBackend.get_config should return None
@@ -316,7 +316,7 @@ class TestAzureKeyVaultBackend:
         mock_client_secret_credential.assert_called_once()
 
     @mock.patch(f"{KEY_VAULT_MODULE}.AzureKeyVaultBackend.client")
-    def test_get_variable_returns_none_for_invalid_secret_name(self, mock_client):
+    def test_get_variable_returns_none_for_invalid_secret_name(self, mock_client) -> None:
         """
         Test that if the variable key produces an invalid Azure Key Vault secret name
         (e.g. contains dots), the backend returns None without calling the API.

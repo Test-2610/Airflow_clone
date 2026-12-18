@@ -52,7 +52,7 @@ class TestYDBExecuteQueryOperator:
 
         self.mock_context = MagicMock()
 
-    def test_execute_hello(self):
+    def test_execute_hello(self) -> None:
         operator = YDBExecuteQueryOperator(
             task_id="simple_sql", sql="select 987", is_ddl=False, handler=fetch_all_handler
         )
@@ -60,7 +60,7 @@ class TestYDBExecuteQueryOperator:
         results = operator.execute(self.mock_context)
         assert results == [(987,)]
 
-    def test_bulk_upsert(self):
+    def test_bulk_upsert(self) -> None:
         create_table_op = YDBExecuteQueryOperator(
             task_id="create",
             sql="""

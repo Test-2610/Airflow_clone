@@ -52,7 +52,7 @@ class TestDagProcessorJobEndpointsVersioning:
             "/execution/jobs/0/requested-work/priority/id/ack",
         ],
     )
-    def test_old_version_returns_404(self, client, path):
+    def test_old_version_returns_404(self, client, path) -> None:
         client.headers["Airflow-API-Version"] = "2026-10-30"
 
         response = client.post(path)
@@ -60,19 +60,19 @@ class TestDagProcessorJobEndpointsVersioning:
         assert response.status_code == 404
         assert response.json() == {"detail": "Not Found"}
 
-    def test_head_version_routes_to_endpoint(self, client):
+    def test_head_version_routes_to_endpoint(self, client) -> None:
         response = client.post(MISSING_JOB_HEARTBEAT_URL)
 
         assert response.status_code == 404
         assert response.json()["detail"]["reason"] == "not_found"
 
-    def test_old_version_has_no_bundle_catalog(self, client):
+    def test_old_version_has_no_bundle_catalog(self, client) -> None:
         client.headers["Airflow-API-Version"] = "2026-10-30"
         response = client.get("/execution/jobs/0/bundles")
         assert response.status_code == 404
         assert response.json() == {"detail": "Not Found"}
 
-    def test_head_version_routes_to_parse_token_exchange(self, client):
+    def test_head_version_routes_to_parse_token_exchange(self, client) -> None:
         response = client.post(
             "/execution/jobs/0/parse-token",
             json={

@@ -198,7 +198,7 @@ def _tool(result: ToolResult | Exception, ran: list[dict[str, Any]] | None = Non
 
 
 @pytest.mark.parametrize("tools_class", [AirflowTools, AsyncAirflowTools])
-def test_each_toolset_tool_becomes_a_runner_tool_with_its_schema(tools_class):
+def test_each_toolset_tool_becomes_a_runner_tool_with_its_schema(tools_class) -> None:
     tools = tools_class(_tool(ToolResult("ok")), SQLToolset("pg_default"))
 
     definitions = [tool.to_dict() for tool in tools.tools]
@@ -208,7 +208,7 @@ def test_each_toolset_tool_becomes_a_runner_tool_with_its_schema(tools_class):
 
 
 @pytest.mark.parametrize("tools_class", [AirflowTools, AsyncAirflowTools])
-def test_an_mcp_toolset_points_to_the_anthropic_sdks_async_mcp_helper(tools_class):
+def test_an_mcp_toolset_points_to_the_anthropic_sdks_async_mcp_helper(tools_class) -> None:
     """The SDK's sync mcp_tool() needs an AnyIO worker thread, so both runners point at the async one."""
     with pytest.raises(
         MCPToolsetNotSupportedError, match=re.escape("anthropic.lib.tools.mcp.async_mcp_tool()")
@@ -217,7 +217,7 @@ def test_an_mcp_toolset_points_to_the_anthropic_sdks_async_mcp_helper(tools_clas
 
 
 @pytest.mark.parametrize("tools_class", [AirflowTools, AsyncAirflowTools])
-def test_a_runner_tool_does_not_share_the_source_schema(tools_class):
+def test_a_runner_tool_does_not_share_the_source_schema(tools_class) -> None:
     """A toolset's schema can be a module-level constant that the pydantic-ai path also uses."""
     source = _tool(ToolResult("ok"))
     before = copy.deepcopy(source.parameters)
@@ -228,7 +228,7 @@ def test_a_runner_tool_does_not_share_the_source_schema(tools_class):
 
 
 class TestRun:
-    def test_the_model_reads_a_toolset_result(self, run_agent):
+    def test_the_model_reads_a_toolset_result(self, run_agent) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook(records=[(1, "Ada")], last_description=[("id",), ("name",)])
         model = _ScriptedModel("query", {"sql": "SELECT id, name FROM users"})
@@ -238,7 +238,7 @@ class TestRun:
         assert "is_error" not in result
         assert json.loads(result["content"])["rows"] == [[1, "Ada"]]
 
-    def test_a_correctable_failure_reaches_the_model_as_an_error(self, run_agent):
+    def test_a_correctable_failure_reaches_the_model_as_an_error(self, run_agent) -> None:
         model = _ScriptedModel("lookup", {"key": "a"})
 
         result = _answer(run_agent(model, _tool(ToolResult("Unknown column 'nme'", is_error=True))))
@@ -246,7 +246,7 @@ class TestRun:
         assert result["is_error"] is True
         assert "Unknown column 'nme'" in json.dumps(result["content"])
 
-    def test_any_other_failure_fails_the_run_before_the_next_model_request(self, run_agent, caplog):
+    def test_any_other_failure_fails_the_run_before_the_next_model_request(self, run_agent, caplog) -> None:
         """The runner alone would hand the exception to the model and ask it again."""
         model = _ScriptedModel("lookup", {"key": "a"})
 
@@ -257,7 +257,7 @@ class TestRun:
         # The runner logs the exceptions it catches; this one reaches the task log once, as the failure.
         assert "Error occurred while calling tool" not in caplog.text
 
-    def test_a_failure_goes_to_the_model_with_a_warning_when_run_is_not_used(self, caplog):
+    def test_a_failure_goes_to_the_model_with_a_warning_when_run_is_not_used(self, caplog) -> None:
         model = _ScriptedModel("lookup", {"key": "a"})
         runner = _sync_runner(model, AirflowTools(_tool(PermissionError("role cannot read orders"))))
 
@@ -266,7 +266,7 @@ class TestRun:
         assert model.results()[0]["is_error"] is True
         assert "not driven by AirflowTools.run" in caplog.text
 
-    def test_a_tool_that_keeps_failing_fails_the_run_once_its_retries_are_spent(self, run_agent):
+    def test_a_tool_that_keeps_failing_fails_the_run_once_its_retries_are_spent(self, run_agent) -> None:
         model = _ScriptedModel("step", {}, calls=5)
         step = _scripted(ModelRetry("no such key"), ModelRetry("no such key"), max_retries=1)
 
@@ -293,7 +293,7 @@ class TestRun:
         assert ran == []
         assert len(model.requests) == model_requests
 
-    def test_a_run_that_reaches_max_iterations_while_calling_tools_fails(self, run_agent):
+    def test_a_run_that_reaches_max_iterations_while_calling_tools_fails(self, run_agent) -> None:
         """The runner's last message is then a turn asking for tools, with no answer in it."""
         model = _ScriptedModel("lookup", {"key": "a"}, calls=5)
 
@@ -302,14 +302,14 @@ class TestRun:
 
         assert len(model.requests) == 2
 
-    def test_a_run_that_answers_on_its_last_iteration_returns_the_answer(self, run_agent):
+    def test_a_run_that_answers_on_its_last_iteration_returns_the_answer(self, run_agent) -> None:
         model = _ScriptedModel("lookup", {"key": "a"})
 
         result = _answer(run_agent(model, _tool(ToolResult("ran")), max_iterations=2))
 
         assert result["content"] == "ran"
 
-    def test_calls_after_a_failure_in_the_same_turn_do_not_run(self, run_agent):
+    def test_calls_after_a_failure_in_the_same_turn_do_not_run(self, run_agent) -> None:
         """The turn's results are never sent, so a later call's side effects would be for nothing."""
         ran: list[dict[str, Any]] = []
         model = _ScriptedModel("lookup", {"key": "a"}, per_turn=3)
@@ -319,7 +319,7 @@ class TestRun:
 
         assert len(ran) == 1
 
-    def test_the_sync_tools_fail_the_run_when_called_under_a_running_event_loop(self):
+    def test_the_sync_tools_fail_the_run_when_called_under_a_running_event_loop(self) -> None:
         """The sync tools run on a worker thread there, which must still see the run's state."""
         model = _ScriptedModel("lookup", {"key": "a"})
 
@@ -331,21 +331,21 @@ class TestRun:
 
         assert len(model.requests) == 1
 
-    def test_a_structured_result_reaches_the_model_as_json(self, run_agent):
+    def test_a_structured_result_reaches_the_model_as_json(self, run_agent) -> None:
         model = _ScriptedModel("lookup", {"key": "a"})
 
         result = _answer(run_agent(model, _tool(ToolResult({"rows": [[1, None]]}))))
 
         assert json.loads(result["content"]) == {"rows": [[1, None]]}
 
-    def test_failed_calls_in_one_turn_count_once_against_the_retry_limit(self, run_agent):
+    def test_failed_calls_in_one_turn_count_once_against_the_retry_limit(self, run_agent) -> None:
         model = _ScriptedModel("step", {}, calls=2, per_turn=2)
 
         run_agent(model, _scripted(ModelRetry("no such key"), ModelRetry("no such key"), max_retries=1))
 
         assert [r.get("is_error") for r in model.results()] == [True, True]
 
-    def test_each_run_of_a_reused_instance_starts_with_a_fresh_retry_budget(self, flavour):
+    def test_each_run_of_a_reused_instance_starts_with_a_fresh_retry_budget(self, flavour) -> None:
         tools_class, drive = flavour
         tools = tools_class(_scripted(ModelRetry("no such key"), ModelRetry("no such key"), max_retries=1))
 
@@ -356,7 +356,7 @@ class TestRun:
         assert second.results()[0]["is_error"] is True
 
     @pytest.mark.enable_redact
-    def test_a_secret_in_a_result_reaches_the_model_masked(self, run_agent, registered_secret):
+    def test_a_secret_in_a_result_reaches_the_model_masked(self, run_agent, registered_secret) -> None:
         model = _ScriptedModel("lookup", {"key": "a"})
 
         run_agent(model, _tool(ToolResult(f"key={registered_secret}")))
@@ -365,7 +365,7 @@ class TestRun:
         assert registered_secret not in sent
         assert "key=***" in sent
 
-    def test_the_toolsets_calls_are_counted_as_anthropic(self, run_agent):
+    def test_the_toolsets_calls_are_counted_as_anthropic(self, run_agent) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook()
 

@@ -29,7 +29,7 @@ if TYPE_CHECKING:
     from airflow.sdk.definitions.context import Context
 
 
-def test_skip_if(run_task):
+def test_skip_if(run_task) -> None:
     with DAG(dag_id="test_skip_if", schedule=None) as dag:
 
         @task.skip_if(lambda context: context["task_instance"].task_id == "do_skip")
@@ -49,7 +49,7 @@ def test_skip_if(run_task):
     assert run_task.state == TaskInstanceState.SUCCESS
 
 
-def test_run_if(run_task):
+def test_run_if(run_task) -> None:
     with DAG(dag_id="test_run_if", schedule=None) as dag:
 
         @task.run_if(lambda context: context["task_instance"].task_id == "do_run")
@@ -69,21 +69,21 @@ def test_run_if(run_task):
     assert run_task.state == TaskInstanceState.SKIPPED
 
 
-def test_skip_if_with_non_task_error():
+def test_skip_if_with_non_task_error() -> None:
     with pytest.raises(TypeError):
 
         @task.skip_if(lambda _: True)
         def f(): ...
 
 
-def test_run_if_with_non_task_error():
+def test_run_if_with_non_task_error() -> None:
     with pytest.raises(TypeError):
 
         @task.run_if(lambda _: True)
         def f(): ...
 
 
-def test_skip_if_with_other_pre_execute(run_task):
+def test_skip_if_with_other_pre_execute(run_task) -> None:
     def setup_conf(context: Context) -> None:
         if typing.TYPE_CHECKING:
             assert context["dag_run"].conf
@@ -103,7 +103,7 @@ def test_skip_if_with_other_pre_execute(run_task):
     assert run_task.state == TaskInstanceState.SKIPPED
 
 
-def test_run_if_with_other_pre_execute(run_task):
+def test_run_if_with_other_pre_execute(run_task) -> None:
     def setup_conf(context: Context) -> None:
         if typing.TYPE_CHECKING:
             assert context["dag_run"].conf

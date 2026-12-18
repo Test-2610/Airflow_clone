@@ -79,7 +79,7 @@ class TestDdlOperator:
     # ----- DDL Execution Tests -----
 
     @patch("airflow.providers.teradata.operators.tpt.TptHook")
-    def test_ddl_execution(self, mock_tpt_hook):
+    def test_ddl_execution(self, mock_tpt_hook) -> None:
         mock_hook_instance = mock_tpt_hook.return_value
         mock_hook_instance.get_conn.return_value = {
             "host": "mock_host",
@@ -97,7 +97,7 @@ class TestDdlOperator:
         assert result == 0
 
     @patch("airflow.providers.teradata.operators.tpt.TptHook")
-    def test_ddl_execution_with_multiple_statements(self, mock_tpt_hook):
+    def test_ddl_execution_with_multiple_statements(self, mock_tpt_hook) -> None:
         mock_hook_instance = mock_tpt_hook.return_value
         mock_hook_instance.get_conn.return_value = {
             "host": "mock_host",
@@ -126,7 +126,7 @@ class TestDdlOperator:
 
     # ----- Parameter Validation Tests -----
 
-    def test_ddl_parameter_validation(self):
+    def test_ddl_parameter_validation(self) -> None:
         # Test empty DDL list
         with pytest.raises(ValueError, match="ddl parameter must be a non-empty list"):
             DdlOperator(
@@ -168,7 +168,7 @@ class TestDdlOperator:
             ).execute({})
 
     @patch("airflow.providers.teradata.operators.tpt.TptHook")
-    def test_error_list_validation(self, mock_tpt_hook):
+    def test_error_list_validation(self, mock_tpt_hook) -> None:
         mock_hook_instance = mock_tpt_hook.return_value
         mock_hook_instance.get_conn.return_value = {
             "host": "mock_host",
@@ -222,7 +222,7 @@ class TestDdlOperator:
         "airflow.providers.teradata.hooks.tpt.TptHook.get_conn",
         side_effect=RuntimeError("Connection not found"),
     )
-    def test_ddl_execution_with_error_handling(self, mock_get_conn):
+    def test_ddl_execution_with_error_handling(self, mock_get_conn) -> None:
         # Configure operator with error list
         operator = DdlOperator(
             task_id="test_ddl_with_errors",
@@ -242,7 +242,7 @@ class TestDdlOperator:
         "airflow.providers.teradata.hooks.tpt.TptHook.get_conn",
         side_effect=RuntimeError("Connection not found"),
     )
-    def test_ddl_execution_error(self, mock_get_conn):
+    def test_ddl_execution_error(self, mock_get_conn) -> None:
         # This test verifies the normal case since we can't easily simulate real DDL errors
         # In a real environment, DDL errors would be handled by the TPT hooks
 
@@ -260,7 +260,7 @@ class TestDdlOperator:
     # ----- Resource Cleanup Tests -----
 
     @patch("airflow.providers.teradata.hooks.tpt.TptHook")
-    def test_ddl_on_kill(self, mock_tpt_hook):
+    def test_ddl_on_kill(self, mock_tpt_hook) -> None:
         # Set up mocks
         mock_hook_instance = mock_tpt_hook.return_value
 
@@ -281,7 +281,7 @@ class TestDdlOperator:
         mock_hook_instance.on_kill.assert_called_once()
 
     @patch("airflow.providers.teradata.hooks.tpt.TptHook")
-    def test_ddl_on_kill_no_hook(self, mock_tpt_hook):
+    def test_ddl_on_kill_no_hook(self, mock_tpt_hook) -> None:
         # Configure operator
         operator = DdlOperator(
             task_id="test_ddl_on_kill_no_hook",
@@ -298,7 +298,7 @@ class TestDdlOperator:
     # ----- Templating Tests -----
     @patch("airflow.providers.ssh.hooks.ssh.SSHHook")
     @patch("airflow.providers.teradata.operators.tpt.TptHook")
-    def test_template_ext(self, mock_tpt_hook, mock_ssh_hook):
+    def test_template_ext(self, mock_tpt_hook, mock_ssh_hook) -> None:
         mock_hook_instance = mock_tpt_hook.return_value
         mock_hook_instance.get_conn.return_value = {
             "host": "mock_host",
@@ -322,7 +322,7 @@ class TestDdlOperator:
         return_value={"host": "mock_host", "login": "mock_user", "password": "mock_pass"},
     )
     @patch("airflow.models.Connection")
-    def test_ddl_with_ssl_connection(self, mock_conn, mock_get_conn):
+    def test_ddl_with_ssl_connection(self, mock_conn, mock_get_conn) -> None:
         """Test DDL operations with SSL-enabled Teradata connection"""
         operator = DdlOperator(
             task_id="test_ddl_with_ssl_connection",
@@ -362,7 +362,7 @@ class TestTdLoadOperator:
         return_value="dummy job var content",
     )
     @patch("airflow.providers.teradata.hooks.tpt.TptHook.execute_tdload", return_value=0)
-    def test_file_to_table_mode(self, mock_execute_tdload, mock_prepare_job_var, mock_get_conn):
+    def test_file_to_table_mode(self, mock_execute_tdload, mock_prepare_job_var, mock_get_conn) -> None:
         """Test loading data from a file to a Teradata table (with connection and job var patching)"""
         # Create operator
         operator = TdLoadOperator(
@@ -429,7 +429,7 @@ class TestTdLoadOperator:
         return_value="dummy job var content",
     )
     @patch("airflow.providers.teradata.hooks.tpt.TptHook.execute_tdload", return_value=0)
-    def test_table_to_file_mode(self, mock_execute_tdload, mock_prepare_job_var, mock_get_conn):
+    def test_table_to_file_mode(self, mock_execute_tdload, mock_prepare_job_var, mock_get_conn) -> None:
         """Test exporting data from a Teradata table to a file"""
         # Configure the operator
         operator = TdLoadOperator(
@@ -460,7 +460,7 @@ class TestTdLoadOperator:
         return_value="dummy job var content",
     )
     @patch("airflow.providers.teradata.hooks.tpt.TptHook.execute_tdload", return_value=0)
-    def test_select_stmt_to_file_mode(self, mock_execute_tdload, mock_prepare_job_var, mock_get_conn):
+    def test_select_stmt_to_file_mode(self, mock_execute_tdload, mock_prepare_job_var, mock_get_conn) -> None:
         """Test exporting data from a SELECT statement to a file"""
         # Configure the operator
         operator = TdLoadOperator(
@@ -491,7 +491,7 @@ class TestTdLoadOperator:
         return_value="dummy job var content",
     )
     @patch("airflow.providers.teradata.hooks.tpt.TptHook.execute_tdload", return_value=0)
-    def test_table_to_table_mode(self, mock_execute_tdload, mock_prepare_job_var, mock_get_conn):
+    def test_table_to_table_mode(self, mock_execute_tdload, mock_prepare_job_var, mock_get_conn) -> None:
         """Test transferring data between two Teradata tables"""
         # Configure the operator
         operator = TdLoadOperator(
@@ -577,7 +577,7 @@ class TestTdLoadOperator:
 
     # ----- Parameter Validation Tests -----
 
-    def test_invalid_parameter_combinations(self):
+    def test_invalid_parameter_combinations(self) -> None:
         """Test validation of invalid parameter combinations"""
         # Test 1: Missing both source and target parameters
         with pytest.raises(ValueError, match="Invalid parameter combination"):
@@ -639,7 +639,7 @@ class TestTdLoadOperator:
         "airflow.providers.teradata.hooks.ttu.TtuHook.get_conn",
         side_effect=RuntimeError("Connection not found"),
     )
-    def test_error_handling_execute_tdload(self, mock_get_conn):
+    def test_error_handling_execute_tdload(self, mock_get_conn) -> None:
         """Test error handling with invalid connection ID"""
         operator = TdLoadOperator(
             task_id="test_error_handling",
@@ -655,7 +655,7 @@ class TestTdLoadOperator:
         "airflow.providers.teradata.hooks.ttu.TtuHook.get_conn",
         side_effect=RuntimeError("Connection not found"),
     )
-    def test_error_handling_get_conn(self, mock_get_conn):
+    def test_error_handling_get_conn(self, mock_get_conn) -> None:
         """Test error handling with invalid target connection ID"""
         operator = TdLoadOperator(
             task_id="test_error_handling_conn",
@@ -671,7 +671,7 @@ class TestTdLoadOperator:
 
     @patch("airflow.providers.teradata.hooks.tpt.TptHook")
     @patch("airflow.providers.ssh.hooks.ssh.SSHHook")
-    def test_on_kill(self, mock_ssh_hook, mock_tpt_hook):
+    def test_on_kill(self, mock_ssh_hook, mock_tpt_hook) -> None:
         """Test on_kill method cleans up resources properly"""
         # Set up operator
         operator = TdLoadOperator(
@@ -694,7 +694,7 @@ class TestTdLoadOperator:
         operator._dest_hook.on_kill.assert_called_once()
 
     @patch("airflow.providers.teradata.hooks.tpt.TptHook")
-    def test_on_kill_no_hooks(self, mock_tpt_hook):
+    def test_on_kill_no_hooks(self, mock_tpt_hook) -> None:
         """Test on_kill method when no hooks are initialized"""
         # Set up operator
         operator = TdLoadOperator(
@@ -714,7 +714,7 @@ class TestTdLoadOperator:
 
     @patch("airflow.providers.teradata.hooks.tpt.TptHook")
     @patch("airflow.providers.ssh.hooks.ssh.SSHHook")
-    def test_on_kill_with_only_src_hook(self, mock_ssh_hook, mock_tpt_hook):
+    def test_on_kill_with_only_src_hook(self, mock_ssh_hook, mock_tpt_hook) -> None:
         """Test on_kill with only source hook initialized"""
         # Set up operator
         operator = TdLoadOperator(
@@ -738,7 +738,7 @@ class TestTdLoadOperator:
 
     @patch("airflow.providers.teradata.operators.tpt.is_valid_file", return_value=True)
     @patch("airflow.providers.teradata.operators.tpt.read_file", return_value="job var content")
-    def test_with_local_job_var_file(self, mock_read_file, mock_is_valid_file):
+    def test_with_local_job_var_file(self, mock_read_file, mock_is_valid_file) -> None:
         """Test using a local job variable file"""
         # Configure operator with only job var file (no source/target parameters needed)
         operator = TdLoadOperator(
@@ -755,7 +755,7 @@ class TestTdLoadOperator:
 
     @patch("airflow.providers.teradata.operators.tpt.is_valid_file", return_value=True)
     @patch("airflow.providers.teradata.operators.tpt.read_file", return_value="job var content")
-    def test_with_local_job_var_file_and_options(self, mock_read_file, mock_is_valid_file):
+    def test_with_local_job_var_file_and_options(self, mock_read_file, mock_is_valid_file) -> None:
         """Test using a local job variable file with additional tdload options"""
         # Set up mocks
         with patch("airflow.providers.teradata.hooks.tpt.TptHook") as mock_tpt_hook:
@@ -783,7 +783,7 @@ class TestTdLoadOperator:
 
     @patch("airflow.providers.teradata.hooks.tpt.TptHook")
     @patch("airflow.providers.ssh.hooks.ssh.SSHHook")
-    def test_with_invalid_local_job_var_file(self, mock_ssh_hook, mock_tpt_hook):
+    def test_with_invalid_local_job_var_file(self, mock_ssh_hook, mock_tpt_hook) -> None:
         """Test with invalid local job variable file path"""
         # Set up mocks
         with patch("airflow.providers.teradata.operators.tpt.is_valid_file", return_value=False):
@@ -803,7 +803,7 @@ class TestTdLoadOperator:
     @patch("airflow.providers.teradata.hooks.tpt.subprocess.Popen")
     @patch("airflow.providers.teradata.hooks.tpt.shutil.which")
     @patch("airflow.models.Connection")
-    def test_direct_tdload_execution_mocking(self, mock_conn, mock_which, mock_popen):
+    def test_direct_tdload_execution_mocking(self, mock_conn, mock_which, mock_popen) -> None:
         """Test the direct execution of tdload with proper mocking"""
         # Ensure the binary is found
         mock_which.return_value = "/usr/bin/tdload"
@@ -874,7 +874,7 @@ class TestTdLoadOperator:
     @patch.object(TdLoadOperator, "_dest_hook", create=True)
     @patch("airflow.providers.teradata.hooks.tpt.TptHook.__init__", return_value=None)
     @patch("airflow.models.Connection")
-    def test_on_kill_direct_patch(self, mock_conn, mock_hook_init, mock_dest_hook, mock_src_hook):
+    def test_on_kill_direct_patch(self, mock_conn, mock_hook_init, mock_dest_hook, mock_src_hook) -> None:
         """Test on_kill method with direct patching (bteq style)"""
         operator = TdLoadOperator(
             task_id="test_on_kill_direct_patch",

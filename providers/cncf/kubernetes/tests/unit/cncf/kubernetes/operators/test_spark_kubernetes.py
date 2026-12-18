@@ -165,7 +165,7 @@ def _get_expected_application_dict_without_task_context_labels(task_name="defaul
 
 
 @patch("airflow.providers.cncf.kubernetes.operators.spark_kubernetes.KubernetesHook")
-def test_spark_kubernetes_operator(mock_kubernetes_hook, data_file):
+def test_spark_kubernetes_operator(mock_kubernetes_hook, data_file) -> None:
     operator = SparkKubernetesOperator(
         task_id="task_id",
         application_file=data_file("spark/application_test.yaml").as_posix(),
@@ -186,7 +186,7 @@ def test_spark_kubernetes_operator(mock_kubernetes_hook, data_file):
         pytest.param(["sidecar"], ["spark-kubernetes-driver"], id="requested"),
     ],
 )
-def test_init_spark_kubernetes_operator(data_file, container_logs, expected_container_logs):
+def test_init_spark_kubernetes_operator(data_file, container_logs, expected_container_logs) -> None:
     operator = SparkKubernetesOperator(
         task_id="task_id",
         application_file=data_file("spark/application_test.yaml").as_posix(),
@@ -203,7 +203,7 @@ def test_init_spark_kubernetes_operator(data_file, container_logs, expected_cont
 
 
 @patch("airflow.providers.cncf.kubernetes.operators.spark_kubernetes.KubernetesHook")
-def test_spark_kubernetes_operator_hook(mock_kubernetes_hook, data_file):
+def test_spark_kubernetes_operator_hook(mock_kubernetes_hook, data_file) -> None:
     operator = SparkKubernetesOperator(
         task_id="task_id",
         application_file=data_file("spark/application_test.yaml").as_posix(),
@@ -1322,7 +1322,7 @@ class TestSparkKubernetesOperator:
 
 
 @pytest.mark.db_test
-def test_template_body_templating(create_task_instance_of_operator, session):
+def test_template_body_templating(create_task_instance_of_operator, session) -> None:
     ti = create_task_instance_of_operator(
         SparkKubernetesOperator,
         template_spec={"foo": "{{ ds }}", "bar": "{{ dag_run.dag_id }}"},
@@ -1338,7 +1338,7 @@ def test_template_body_templating(create_task_instance_of_operator, session):
 
 
 @pytest.mark.db_test
-def test_resolve_application_file_template_file(create_task_instance_of_operator, tmp_path, session):
+def test_resolve_application_file_template_file(create_task_instance_of_operator, tmp_path, session) -> None:
     filename = "test-application-file.yml"
     (tmp_path / filename).write_text("foo: {{ ds }}\nbar: {{ dag_run.dag_id }}\nspam: egg")
 
@@ -1459,7 +1459,7 @@ def test_resolve_application_file_real_file_not_exists(create_task_instance_of_o
     "random_name_suffix",
     [pytest.param(True, id="use-random_name_suffix"), pytest.param(False, id="skip-random_name_suffix")],
 )
-def test_create_job_name(random_name_suffix: bool):
+def test_create_job_name(random_name_suffix: bool) -> None:
     name = f"x{uuid4()}"
     op = SparkKubernetesOperator(task_id="task_id", name=name, random_name_suffix=random_name_suffix)
     pod_name = op.create_job_name()
@@ -1471,7 +1471,7 @@ def test_create_job_name(random_name_suffix: bool):
         assert pod_name == name
 
 
-def test_create_job_name_should_truncate_long_names():
+def test_create_job_name_should_truncate_long_names() -> None:
     long_name = f"{uuid4()}" + "x" * MAX_LABEL_LEN
     op = SparkKubernetesOperator(task_id="task_id", name=long_name, random_name_suffix=False)
     pod_name = op.create_job_name()
@@ -1482,7 +1482,7 @@ def test_create_job_name_should_truncate_long_names():
 class TestSparkKubernetesLifecycle:
     @mock.patch("airflow.providers.cncf.kubernetes.operators.spark_kubernetes.CustomObjectLauncher")
     @mock.patch("airflow.providers.cncf.kubernetes.operators.spark_kubernetes.KubernetesHook")
-    def test_launcher_access_without_execute(self, mock_hook, mock_launcher_cls):
+    def test_launcher_access_without_execute(self, mock_hook, mock_launcher_cls) -> None:
         """Test that launcher is accessible even if execute is not called (e.g. after deferral)."""
         op = SparkKubernetesOperator(
             task_id="test_task",
@@ -1503,7 +1503,7 @@ class TestSparkKubernetesLifecycle:
 
     @mock.patch("airflow.providers.cncf.kubernetes.operators.spark_kubernetes.CustomObjectLauncher")
     @mock.patch("airflow.providers.cncf.kubernetes.operators.spark_kubernetes.KubernetesHook")
-    def test_on_kill_works_without_execute(self, mock_hook, mock_launcher_cls):
+    def test_on_kill_works_without_execute(self, mock_hook, mock_launcher_cls) -> None:
         """Test that on_kill works without execute being called."""
         op = SparkKubernetesOperator(
             task_id="test_task",
@@ -1529,7 +1529,7 @@ class TestSparkKubernetesLifecycle:
 
     @mock.patch("airflow.providers.cncf.kubernetes.operators.spark_kubernetes.CustomObjectLauncher")
     @mock.patch("airflow.providers.cncf.kubernetes.operators.spark_kubernetes.KubernetesHook")
-    def test_on_kill_keeps_spark_job_when_pod_kept_after_timeout(self, mock_hook, mock_launcher_cls):
+    def test_on_kill_keeps_spark_job_when_pod_kept_after_timeout(self, mock_hook, mock_launcher_cls) -> None:
         op = SparkKubernetesOperator(
             task_id="test_task",
             namespace="default",
@@ -1594,7 +1594,7 @@ class TestSparkKubernetesLifecycle:
             mock_launcher_cls.return_value.delete_spark_job.assert_called()
 
     @patch("airflow.providers.cncf.kubernetes.operators.spark_kubernetes.SparkKubernetesOperator.client")
-    def test_spark_application_name_env_injected(self, mock_client):
+    def test_spark_application_name_env_injected(self, mock_client) -> None:
         op = SparkKubernetesOperator(
             task_id="test_task",
             namespace="default",
@@ -1622,7 +1622,7 @@ class TestSparkKubernetesLifecycle:
             assert value == "my-spark-app-abc123"
 
     @patch("airflow.providers.cncf.kubernetes.operators.spark_kubernetes.SparkKubernetesOperator.client")
-    def test_spark_application_name_env_not_duplicated(self, mock_client):
+    def test_spark_application_name_env_not_duplicated(self, mock_client) -> None:
         op = SparkKubernetesOperator(
             task_id="test_task",
             namespace="default",
@@ -1648,7 +1648,7 @@ class TestSparkKubernetesLifecycle:
             assert len(app_name_envs) == 1  # not duplicated
             assert app_name_envs[0]["value"] == "user-defined"
 
-    def test_success_run_history_limit_deprecated_warning(self):
+    def test_success_run_history_limit_deprecated_warning(self) -> None:
         with pytest.warns(
             AirflowProviderDeprecationWarning,
             match="`success_run_history_limit` is deprecated",
@@ -1659,7 +1659,7 @@ class TestSparkKubernetesLifecycle:
             )
         assert op.success_run_history_limit == 5
 
-    def test_success_run_history_limit_default_no_warning(self, recwarn):
+    def test_success_run_history_limit_default_no_warning(self, recwarn) -> None:
         op = SparkKubernetesOperator(task_id="test_task")
         assert op.success_run_history_limit == 1
         assert not [w for w in recwarn if issubclass(w.category, AirflowProviderDeprecationWarning)]

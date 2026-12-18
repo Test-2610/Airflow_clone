@@ -54,7 +54,7 @@ class TestTaskConcurrencyDep:
             ({"max_active_tis_per_dag": 3}, 2, True),
         ],
     )
-    def test_concurrency(self, kwargs, num_active_tis, is_task_concurrency_dep_met):
+    def test_concurrency(self, kwargs, num_active_tis, is_task_concurrency_dep_met) -> None:
         task = self._get_task(start_date=datetime(2016, 1, 1), **kwargs)
         dep_context = DepContext()
         ti = Mock(task=task, logical_date=datetime(2016, 1, 1))

@@ -30,14 +30,14 @@ INTERNAL_COMMON_MODULE = "airflow.providers.google.common.consts"
 
 class TestSecretManagerClient:
     @mock.patch(INTERNAL_CLIENT_MODULE + ".SecretManagerServiceClient")
-    def test_auth(self, mock_secrets_client):
+    def test_auth(self, mock_secrets_client) -> None:
         mock_secrets_client.return_value = mock.MagicMock()
         secrets_client = _SecretManagerClient(credentials="credentials")
         _ = secrets_client.client
         mock_secrets_client.assert_called_with(credentials="credentials", client_info=CLIENT_INFO)
 
     @mock.patch(INTERNAL_CLIENT_MODULE + ".SecretManagerServiceClient")
-    def test_get_non_existing_key(self, mock_secrets_client):
+    def test_get_non_existing_key(self, mock_secrets_client) -> None:
         mock_client = mock.MagicMock()
         mock_secrets_client.return_value = mock_client
         mock_client.secret_version_path.return_value = "full-path"
@@ -50,7 +50,7 @@ class TestSecretManagerClient:
         mock_client.access_secret_version.assert_called_once_with(request={"name": "full-path"})
 
     @mock.patch(INTERNAL_CLIENT_MODULE + ".SecretManagerServiceClient")
-    def test_get_no_permissions(self, mock_secrets_client):
+    def test_get_no_permissions(self, mock_secrets_client) -> None:
         mock_client = mock.MagicMock()
         mock_secrets_client.return_value = mock_client
         mock_client.secret_version_path.return_value = "full-path"
@@ -63,7 +63,7 @@ class TestSecretManagerClient:
         mock_client.access_secret_version.assert_called_once_with(request={"name": "full-path"})
 
     @mock.patch(INTERNAL_CLIENT_MODULE + ".SecretManagerServiceClient")
-    def test_get_invalid_id(self, mock_secrets_client):
+    def test_get_invalid_id(self, mock_secrets_client) -> None:
         mock_client = mock.MagicMock()
         mock_secrets_client.return_value = mock_client
         mock_client.secret_version_path.return_value = "full-path"
@@ -76,7 +76,7 @@ class TestSecretManagerClient:
         mock_client.access_secret_version.assert_called_once_with(request={"name": "full-path"})
 
     @mock.patch(INTERNAL_CLIENT_MODULE + ".SecretManagerServiceClient")
-    def test_get_existing_key(self, mock_secrets_client):
+    def test_get_existing_key(self, mock_secrets_client) -> None:
         mock_client = mock.MagicMock()
         mock_secrets_client.return_value = mock_client
         mock_client.secret_version_path.return_value = "full-path"
@@ -90,7 +90,7 @@ class TestSecretManagerClient:
         mock_client.access_secret_version.assert_called_once_with(request={"name": "full-path"})
 
     @mock.patch(INTERNAL_CLIENT_MODULE + ".SecretManagerServiceClient")
-    def test_get_existing_key_with_version(self, mock_secrets_client):
+    def test_get_existing_key_with_version(self, mock_secrets_client) -> None:
         mock_client = mock.MagicMock()
         mock_secrets_client.return_value = mock_client
         mock_client.secret_version_path.return_value = "full-path"

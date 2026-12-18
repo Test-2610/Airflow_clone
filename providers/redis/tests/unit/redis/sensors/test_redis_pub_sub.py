@@ -35,7 +35,7 @@ class TestRedisPubSubSensor:
         self.mock_context = MagicMock()
 
     @patch("airflow.providers.redis.hooks.redis.RedisHook.get_conn")
-    def test_poke_mock_true(self, mock_redis_conn):
+    def test_poke_mock_true(self, mock_redis_conn) -> None:
         sensor = RedisPubSubSensor(
             task_id="test_task", dag=self.dag, channels="test", redis_conn_id="redis_default"
         )
@@ -56,7 +56,7 @@ class TestRedisPubSubSensor:
         assert self.mock_context["ti"].method_calls == context_calls, "context call  should be same"
 
     @patch("airflow.providers.redis.hooks.redis.RedisHook.get_conn")
-    def test_poke_mock_false(self, mock_redis_conn):
+    def test_poke_mock_false(self, mock_redis_conn) -> None:
         sensor = RedisPubSubSensor(
             task_id="test_task", dag=self.dag, channels="test", redis_conn_id="redis_default"
         )
@@ -74,7 +74,7 @@ class TestRedisPubSubSensor:
         assert self.mock_context["ti"].method_calls == context_calls, "context calls should be same"
 
     @patch("airflow.providers.redis.hooks.redis.RedisHook.get_conn")
-    def test_poke_subscribe_called_only_once(self, mock_redis_conn):
+    def test_poke_subscribe_called_only_once(self, mock_redis_conn) -> None:
         sensor = RedisPubSubSensor(
             task_id="test_task", dag=self.dag, channels="test", redis_conn_id="redis_default"
         )

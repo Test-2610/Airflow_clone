@@ -135,13 +135,13 @@ def airflow_default_filters() -> Iterator[list[warnings.WarningMessage]]:
 
 
 @pytest.mark.parametrize("enabled", [True, False])
-def test_is_next_major_enabled_reads_the_switch_when_called(monkeypatch, enabled):
+def test_is_next_major_enabled_reads_the_switch_when_called(monkeypatch, enabled) -> None:
     monkeypatch.setattr(deprecation, "_NEXT_MAJOR_ENABLED", enabled)
 
     assert is_next_major_enabled() is enabled
 
 
-def test_warn_deprecated_names_removal_release_and_upgrade_guide():
+def test_warn_deprecated_names_removal_release_and_upgrade_guide() -> None:
     with pytest.warns(AirflowProviderDeprecationWarning) as recorded:
         warn_deprecated("`old` is deprecated. Use `new` instead.", removal_version=NEXT_MAJOR_VERSION)
 
@@ -152,7 +152,7 @@ def test_warn_deprecated_names_removal_release_and_upgrade_guide():
 
 @mock.patch.object(deprecation, "_NEXT_MAJOR_ENABLED", new=True)
 @pytest.mark.parametrize("caught_as", [RemovedFeatureError, AirflowException, TypeError])
-def test_warn_deprecated_raises_for_the_next_major_once_it_is_enabled(caught_as):
+def test_warn_deprecated_raises_for_the_next_major_once_it_is_enabled(caught_as) -> None:
     expected = build_message("`old` is deprecated. Use `new` instead.", removal="was removed")
 
     with pytest.raises(caught_as, match=re.escape(expected)):
@@ -160,7 +160,7 @@ def test_warn_deprecated_raises_for_the_next_major_once_it_is_enabled(caught_as)
 
 
 @mock.patch.object(deprecation, "_NEXT_MAJOR_ENABLED", new=True)
-def test_warn_deprecated_keeps_warning_for_a_later_release_once_next_major_is_enabled():
+def test_warn_deprecated_keeps_warning_for_a_later_release_once_next_major_is_enabled() -> None:
     with pytest.warns(AirflowProviderDeprecationWarning) as recorded:
         warn_deprecated("`old` is deprecated. Use `new` instead.", removal_version="999.0.0")
 
@@ -235,7 +235,7 @@ def test_warning_not_triggered_by_user_code_is_shown_at_the_provider_code(
     ]
 
 
-def test_warning_repeated_from_the_same_line_is_shown_once(tmp_path, provider):
+def test_warning_repeated_from_the_same_line_is_shown_once(tmp_path, provider) -> None:
     user_code = load_module("unusual_prefix_0123_my_dag", tmp_path / "my_dag.py", CALLER_SOURCE)
 
     with airflow_default_filters() as recorded:

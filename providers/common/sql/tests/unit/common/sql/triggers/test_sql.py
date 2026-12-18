@@ -53,7 +53,7 @@ def db_hook(mock_get_connection):
 
 class TestSQLExecuteQueryTrigger:
     @mock.patch(f"{BASEHOOK_PATCH_PATH}.get_connection")
-    def test_run(self, mock_get_connection):
+    def test_run(self, mock_get_connection) -> None:
         data = [(1, "Alice"), (2, "Bob")]
         mock_connection = mock.MagicMock(spec=Connection)
         mock_hook = mock.MagicMock(spec=DbApiHook)
@@ -69,7 +69,7 @@ class TestSQLExecuteQueryTrigger:
         assert actual[0].payload["status"] == "success"
         assert actual[0].payload["results"] == data
 
-    def test_run_passes_parameters(self, db_hook):
+    def test_run_passes_parameters(self, db_hook) -> None:
         db_hook.get_records.return_value = [(1,)]
 
         run_trigger(SQLExecuteQueryTrigger(sql="SELECT %(id)s", conn_id="test_conn_id", parameters={"id": 1}))
@@ -88,7 +88,7 @@ def make_sensor_trigger(**kwargs) -> SqlSensorTrigger:
 
 
 class TestSqlSensorTrigger:
-    def test_serialize_round_trip(self):
+    def test_serialize_round_trip(self) -> None:
         trigger = make_sensor_trigger(hook_params={"schema": "s"}, fail_on_empty=True)
 
         classpath, kwargs = trigger.serialize()
@@ -104,7 +104,7 @@ class TestSqlSensorTrigger:
         }
         assert SqlSensorTrigger(**kwargs).serialize() == (classpath, kwargs)
 
-    def test_polls_in_a_thread_until_first_cell_is_truthy(self, mock_get_connection, db_hook):
+    def test_polls_in_a_thread_until_first_cell_is_truthy(self, mock_get_connection, db_hook) -> None:
         db_hook.get_records.side_effect = [[], [(0,)], [(None,)], [(7,), (8,)]]
         module = "airflow.providers.common.sql.triggers.sql"
         trigger = make_sensor_trigger()
@@ -137,7 +137,7 @@ class TestSqlSensorTrigger:
             ),
         ],
     )
-    def test_yields_failure(self, db_hook, get_records, message):
+    def test_yields_failure(self, db_hook, get_records, message) -> None:
         db_hook.get_records.configure_mock(**get_records)
 
         with mock.patch("airflow.providers.common.sql.triggers.sql.asyncio.sleep"):

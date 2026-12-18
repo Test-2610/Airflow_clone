@@ -128,7 +128,7 @@ def task_instances(session, task_instance):
 
 
 class TestXComModelRelationships:
-    def test_xcom_task_raises_without_joinedload(self, task_instance, session):
+    def test_xcom_task_raises_without_joinedload(self, task_instance, session) -> None:
         """Accessing the read projection's task without joinedload should raise."""
         from sqlalchemy.exc import InvalidRequestError
 
@@ -155,12 +155,12 @@ class TestXComModelRelationships:
 
 class TestXCom:
     @conf_vars({("core", "xcom_backend"): "unit.models.test_xcom.CustomXCom"})
-    def test_resolve_xcom_class(self):
+    def test_resolve_xcom_class(self) -> None:
         cls = resolve_xcom_backend()
         assert issubclass(cls, CustomXCom)
 
     @conf_vars({("core", "xcom_backend"): ""})
-    def test_resolve_xcom_class_fallback_to_basexcom(self):
+    def test_resolve_xcom_class_fallback_to_basexcom(self) -> None:
         cls = resolve_xcom_backend()
         assert issubclass(cls, BaseXCom)
         assert cls.serialize_value([1]) == [1]
@@ -242,7 +242,7 @@ class TestXComGet:
         push_simple_json_xcom(ti=task_instance, key="xcom_1", value={"key": "value"})
 
     @pytest.mark.usefixtures("setup_for_xcom_get_one")
-    def test_xcom_get_one(self, session, task_instance):
+    def test_xcom_get_one(self, session, task_instance) -> None:
         stored_value = read_xcom_value(
             session,
             key="xcom_1",
@@ -287,7 +287,7 @@ class TestXComGet:
 
         return ti1, ti2
 
-    def test_xcom_get_one_from_prior_date(self, session, tis_for_xcom_get_one_from_prior_date):
+    def test_xcom_get_one_from_prior_date(self, session, tis_for_xcom_get_one_from_prior_date) -> None:
         _, ti2 = tis_for_xcom_get_one_from_prior_date
         retrieved_value = read_xcom_value(
             session,
@@ -318,7 +318,7 @@ class TestXComGet:
         push_simple_json_xcom(ti=task_instance, key="xcom_1", value={"key": "value"})
 
     @pytest.mark.usefixtures("setup_for_xcom_get_many_single_argument_value")
-    def test_xcom_get_many_single_argument_value(self, session, task_instance):
+    def test_xcom_get_many_single_argument_value(self, session, task_instance) -> None:
         stored_xcoms = session.scalars(
             XComModel.get_many(
                 key="xcom_1",
@@ -338,7 +338,7 @@ class TestXComGet:
         push_simple_json_xcom(ti=ti2, key="xcom_1", value={"key2": "value2"})
 
     @pytest.mark.usefixtures("setup_for_xcom_get_many_multiple_tasks")
-    def test_xcom_get_many_multiple_tasks(self, session, task_instance):
+    def test_xcom_get_many_multiple_tasks(self, session, task_instance) -> None:
         stored_xcoms = session.scalars(
             XComModel.get_many(
                 key="xcom_1",
@@ -360,7 +360,7 @@ class TestXComGet:
         push_simple_json_xcom(ti=ti2, key="xcom_1", value={"key2": "value2"})
         return ti1, ti2
 
-    def test_xcom_get_many_from_prior_dates(self, session, tis_for_xcom_get_many_from_prior_dates):
+    def test_xcom_get_many_from_prior_dates(self, session, tis_for_xcom_get_many_from_prior_dates) -> None:
         ti1, ti2 = tis_for_xcom_get_many_from_prior_dates
         session.add(ti1)  # for some reason, ti1 goes out of the session scope
         stored_xcoms = session.scalars(
@@ -419,7 +419,7 @@ class TestXComGet:
             json.dumps({"key": "dag_1_earlier"}),
         ]
 
-    def test_xcom_get_invalid_key(self, session, task_instance):
+    def test_xcom_get_invalid_key(self, session, task_instance) -> None:
         """Test that getting an XCom with an invalid key raises a ValueError."""
         with pytest.raises(ValueError, match="XCom key must be a non-empty string. Received: ''"):
             XComModel.get_many(
@@ -442,7 +442,7 @@ class TestXComSet:
             pytest.param("xcom_list", [1, 2, 3], [1, 2, 3], id="list"),
         ],
     )
-    def test_xcom_set(self, session, task_instance, key, value, expected_value):
+    def test_xcom_set(self, session, task_instance, key, value, expected_value) -> None:
         XComModel.set(
             key=key,
             value=value,
@@ -473,7 +473,7 @@ class TestXComSet:
         push_simple_json_xcom(ti=task_instance, key="xcom_1", value={"key1": "value1"})
 
     @pytest.mark.usefixtures("setup_for_xcom_set_again_replace")
-    def test_xcom_set_again_replace(self, session, task_instance):
+    def test_xcom_set_again_replace(self, session, task_instance) -> None:
         assert session.scalar(select(XComModel)).value == json.dumps({"key1": "value1"})
         XComModel.set(
             key="xcom_1",
@@ -485,7 +485,7 @@ class TestXComSet:
         )
         assert session.scalar(select(XComModel)).value == json.dumps({"key2": "value2"})
 
-    def test_xcom_set_invalid_key(self, session, task_instance):
+    def test_xcom_set_invalid_key(self, session, task_instance) -> None:
         """Test that setting an XCom with an invalid key raises a ValueError."""
         with pytest.raises(ValueError, match="XCom key must be a non-empty string. Received: ''"):
             XComModel.set(
@@ -515,7 +515,7 @@ class TestXComClear:
 
     @pytest.mark.usefixtures("setup_for_xcom_clear")
     @mock.patch("airflow.sdk.execution_time.xcom.XCom.purge")
-    def test_xcom_clear(self, mock_purge, session, task_instance):
+    def test_xcom_clear(self, mock_purge, session, task_instance) -> None:
         assert session.scalar(select(func.count()).select_from(XComModel)) == 1
         XComModel.clear(
             dag_id=task_instance.dag_id,
@@ -528,7 +528,7 @@ class TestXComClear:
         assert mock_purge.call_count == 0
 
     @pytest.mark.usefixtures("setup_for_xcom_clear")
-    def test_xcom_clear_different_run(self, session, task_instance):
+    def test_xcom_clear_different_run(self, session, task_instance) -> None:
         XComModel.clear(
             dag_id=task_instance.dag_id,
             task_id=task_instance.task_id,
@@ -580,7 +580,7 @@ class TestXComRoundTrip:
             pytest.param(None, None, id="none"),
         ],
     )
-    def test_xcom_deser_fallback(self, value, expected_value):
+    def test_xcom_deser_fallback(self, value, expected_value) -> None:
         """Test fallback in deserialization."""
 
         mock_xcom = MagicMock(value=value)
@@ -608,7 +608,7 @@ class TestXComPrimitives:
             pytest.param(None, None, id="none"),
         ],
     )
-    def test_deserialize_value_primitives(self, value, expected, no_serde_deserialize):
+    def test_deserialize_value_primitives(self, value, expected, no_serde_deserialize) -> None:
         result = XComModel.deserialize_value_primitives(MagicMock(value=value))
 
         assert result == expected
@@ -643,12 +643,12 @@ class TestXComPrimitives:
             session=session,
         )
 
-    def test_xcom_pull_full_reconstructs(self, session, task_instance):
+    def test_xcom_pull_full_reconstructs(self, session, task_instance) -> None:
         self._set_envelope(session, task_instance)
 
         assert task_instance.xcom_pull(task_ids="task_1", key="xcom_1", session=session) == (1, 2)
 
-    def test_xcom_pull_primitives_single_value(self, session, task_instance, no_serde_deserialize):
+    def test_xcom_pull_primitives_single_value(self, session, task_instance, no_serde_deserialize) -> None:
         self._set_envelope(session, task_instance)
 
         result = task_instance.xcom_pull(task_ids="task_1", key="xcom_1", session=session, full=False)
@@ -656,7 +656,7 @@ class TestXComPrimitives:
         assert result == _TUPLE_ENVELOPE
         no_serde_deserialize.assert_not_called()
 
-    def test_xcom_pull_primitives_multiple_tasks(self, session, task_instances, no_serde_deserialize):
+    def test_xcom_pull_primitives_multiple_tasks(self, session, task_instances, no_serde_deserialize) -> None:
         for ti in task_instances:
             self._set_envelope(session, ti)
 

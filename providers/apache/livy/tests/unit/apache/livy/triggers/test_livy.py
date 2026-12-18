@@ -29,7 +29,7 @@ from airflow.triggers.base import TriggerEvent
 
 
 class TestLivyTrigger:
-    def test_livy_trigger_serialization(self):
+    def test_livy_trigger_serialization(self) -> None:
         """
         Asserts that the TaskStateTrigger correctly serializes its arguments
         and classpath.
@@ -51,7 +51,7 @@ class TestLivyTrigger:
             "endpoint_prefix": None,
         }
 
-    def test_livy_trigger_serialize_round_trip_endpoint_prefix(self):
+    def test_livy_trigger_serialize_round_trip_endpoint_prefix(self) -> None:
         trigger = LivyTrigger(
             batch_id=1,
             spark_params={},
@@ -65,7 +65,7 @@ class TestLivyTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.apache.livy.triggers.livy.LivyTrigger.poll_for_termination")
-    async def test_livy_trigger_run_with_no_poll_interval(self, mock_poll_for_termination):
+    async def test_livy_trigger_run_with_no_poll_interval(self, mock_poll_for_termination) -> None:
         """
         Test if the task ran in the triggerer successfully with poll interval=0.
         In the case when polling_interval=0, it should return the batch_id
@@ -85,7 +85,7 @@ class TestLivyTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.apache.livy.triggers.livy.LivyTrigger.poll_for_termination")
-    async def test_livy_trigger_run_with_poll_interval_success(self, mock_poll_for_termination):
+    async def test_livy_trigger_run_with_poll_interval_success(self, mock_poll_for_termination) -> None:
         """
         Test if the task ran in the triggerer successfully with poll interval>0. In the case when
         polling_interval > 0, it should return a success or failure status.
@@ -101,7 +101,7 @@ class TestLivyTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.apache.livy.triggers.livy.LivyTrigger.poll_for_termination")
-    async def test_livy_trigger_run_with_poll_interval_error(self, mock_poll_for_termination):
+    async def test_livy_trigger_run_with_poll_interval_error(self, mock_poll_for_termination) -> None:
         """Test if the task in the trigger returned an error when poll_for_termination returned error."""
         mock_poll_for_termination.return_value = {"status": "error"}
         trigger = LivyTrigger(
@@ -114,7 +114,7 @@ class TestLivyTrigger:
 
     @pytest.mark.db_test
     @pytest.mark.asyncio
-    async def test_livy_trigger_run_with_exception(self):
+    async def test_livy_trigger_run_with_exception(self) -> None:
         """Test if the task in the trigger failed with a connection error when no connection is mocked."""
         trigger = LivyTrigger(
             batch_id=1, spark_params={}, livy_conn_id=LivyHook.default_conn_name, polling_interval=30
@@ -130,7 +130,7 @@ class TestLivyTrigger:
 
     @pytest.mark.db_test
     @pytest.mark.asyncio
-    async def test_livy_trigger_poll_for_termination_with_client_error(self):
+    async def test_livy_trigger_poll_for_termination_with_client_error(self) -> None:
         """
         Test if the poll_for_termination() in the trigger failed with a ClientConnectionError
         when no connection is mocked.

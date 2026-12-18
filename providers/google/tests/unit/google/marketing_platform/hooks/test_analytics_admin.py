@@ -41,7 +41,7 @@ class TestGoogleAnalyticsAdminHook:
             self.hook = GoogleAnalyticsAdminHook(GCP_CONN_ID)
 
     @mock.patch("airflow.providers.google.common.hooks.base_google.GoogleBaseHook.__init__")
-    def test_init(self, mock_base_init):
+    def test_init(self, mock_base_init) -> None:
         GoogleAnalyticsAdminHook(
             GCP_CONN_ID,
             impersonation_chain=IMPERSONATION_CHAIN,
@@ -55,7 +55,7 @@ class TestGoogleAnalyticsAdminHook:
     @mock.patch(f"{ANALYTICS_HOOK_PATH}.CLIENT_INFO")
     @mock.patch(f"{ANALYTICS_HOOK_PATH}.GoogleAnalyticsAdminHook.get_credentials")
     @mock.patch(f"{ANALYTICS_HOOK_PATH}.AnalyticsAdminServiceClient")
-    def test_get_conn(self, mock_client, get_credentials, mock_client_info, mock_get_client_options):
+    def test_get_conn(self, mock_client, get_credentials, mock_client_info, mock_get_client_options) -> None:
         mock_credentials = mock.MagicMock()
         get_credentials.return_value = mock_credentials
 
@@ -69,7 +69,7 @@ class TestGoogleAnalyticsAdminHook:
         assert self.hook._conn == result
 
     @mock.patch(f"{ANALYTICS_HOOK_PATH}.GoogleAnalyticsAdminHook.get_conn")
-    def test_list_accounts(self, mock_get_conn):
+    def test_list_accounts(self, mock_get_conn) -> None:
         list_accounts_expected = mock.MagicMock()
         mock_list_accounts = mock_get_conn.return_value.list_accounts
         mock_list_accounts.return_value = list_accounts_expected
@@ -97,7 +97,7 @@ class TestGoogleAnalyticsAdminHook:
         assert list_accounts_received == list_accounts_expected
 
     @mock.patch(f"{ANALYTICS_HOOK_PATH}.GoogleAnalyticsAdminHook.get_conn")
-    def test_create_property(self, mock_get_conn):
+    def test_create_property(self, mock_get_conn) -> None:
         property_expected = mock.MagicMock()
 
         mock_create_property = mock_get_conn.return_value.create_property
@@ -115,7 +115,7 @@ class TestGoogleAnalyticsAdminHook:
         assert property_created == property_expected
 
     @mock.patch(f"{ANALYTICS_HOOK_PATH}.GoogleAnalyticsAdminHook.get_conn")
-    def test_delete_property(self, mock_get_conn):
+    def test_delete_property(self, mock_get_conn) -> None:
         property_expected = mock.MagicMock()
         mock_delete_property = mock_get_conn.return_value.delete_property
         mock_delete_property.return_value = property_expected
@@ -137,7 +137,7 @@ class TestGoogleAnalyticsAdminHook:
         assert property_deleted == property_expected
 
     @mock.patch(f"{ANALYTICS_HOOK_PATH}.GoogleAnalyticsAdminHook.get_conn")
-    def test_create_data_stream(self, mock_get_conn):
+    def test_create_data_stream(self, mock_get_conn) -> None:
         data_stream_expected = mock.MagicMock()
         mock_create_data_stream = mock_get_conn.return_value.create_data_stream
         mock_create_data_stream.return_value = data_stream_expected
@@ -158,7 +158,7 @@ class TestGoogleAnalyticsAdminHook:
         assert data_stream_created == data_stream_expected
 
     @mock.patch(f"{ANALYTICS_HOOK_PATH}.GoogleAnalyticsAdminHook.get_conn")
-    def test_delete_data_stream(self, mock_get_conn):
+    def test_delete_data_stream(self, mock_get_conn) -> None:
         mock_retry, mock_timeout, mock_metadata = (mock.MagicMock() for _ in range(3))
 
         self.hook.delete_data_stream(
@@ -178,7 +178,7 @@ class TestGoogleAnalyticsAdminHook:
         )
 
     @mock.patch(f"{ANALYTICS_HOOK_PATH}.GoogleAnalyticsAdminHook.get_conn")
-    def test_list_ads_links(self, mock_get_conn):
+    def test_list_ads_links(self, mock_get_conn) -> None:
         mock_page_size, mock_page_token, mock_retry, mock_timeout, mock_metadata = (
             mock.MagicMock() for _ in range(5)
         )

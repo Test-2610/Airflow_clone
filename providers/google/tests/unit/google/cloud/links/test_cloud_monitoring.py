@@ -36,7 +36,7 @@ from airflow.providers.google.cloud.links.cloud_monitoring import (
         (CloudMonitoringPoliciesLink, "Cloud Monitoring Policies", "stackdriver_policies"),
     ],
 )
-def test_link_keeps_serialized_identity(link_class, expected_name, expected_key):
+def test_link_keeps_serialized_identity(link_class, expected_name, expected_key) -> None:
     """Serialized Dags and stored XComs key extra links on these, so the rename must not change them."""
     assert link_class.name == expected_name
     assert link_class.key == expected_key

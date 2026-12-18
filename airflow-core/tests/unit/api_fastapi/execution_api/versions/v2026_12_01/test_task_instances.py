@@ -74,7 +74,7 @@ def test_old_version_deferral_trigger_kwargs(
 
 
 @pytest.mark.parametrize("version", [PREVIOUS_VERSION, "2026-12-01"])
-def test_trigger_kwargs_schema_by_version(client, version):
+def test_trigger_kwargs_schema_by_version(client, version) -> None:
     response = client.get(f"/execution/openapi.json?version={version}")
 
     assert response.status_code == 200

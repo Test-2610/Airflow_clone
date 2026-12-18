@@ -57,7 +57,7 @@ def dag_runs(session, dag_maker):
 
 
 @pytest.mark.usefixtures("dag_runs")
-def test_get_dag_run_omits_new_fields(old_ver_client):
+def test_get_dag_run_omits_new_fields(old_ver_client) -> None:
     response = old_ver_client.get("/execution/dag-runs/test_dag_run_fields/run1")
 
     assert response.status_code == 200
@@ -65,7 +65,7 @@ def test_get_dag_run_omits_new_fields(old_ver_client):
 
 
 @pytest.mark.usefixtures("dag_runs")
-def test_get_previous_dag_run_omits_new_fields(old_ver_client):
+def test_get_previous_dag_run_omits_new_fields(old_ver_client) -> None:
     response = old_ver_client.get(
         "/execution/dag-runs/previous",
         params={
@@ -80,7 +80,7 @@ def test_get_previous_dag_run_omits_new_fields(old_ver_client):
 
 
 @pytest.mark.usefixtures("dag_runs")
-def test_get_previous_dag_run_without_a_match(old_ver_client):
+def test_get_previous_dag_run_without_a_match(old_ver_client) -> None:
     response = old_ver_client.get(
         "/execution/dag-runs/previous",
         params={
@@ -119,7 +119,7 @@ def dag_run_with_consumed_event(session, dag_maker):
 
 
 @pytest.mark.usefixtures("dag_run_with_consumed_event")
-def test_get_dag_run_strips_partition_key_from_consumed_asset_events(old_ver_client):
+def test_get_dag_run_strips_partition_key_from_consumed_asset_events(old_ver_client) -> None:
     response = old_ver_client.get("/execution/dag-runs/test_dag_run_consumed_event/run1")
 
     assert response.status_code == 200
@@ -130,7 +130,7 @@ def test_get_dag_run_strips_partition_key_from_consumed_asset_events(old_ver_cli
 
 
 @pytest.mark.usefixtures("dag_run_with_consumed_event")
-def test_get_previous_dag_run_returns_no_consumed_asset_events(old_ver_client):
+def test_get_previous_dag_run_returns_no_consumed_asset_events(old_ver_client) -> None:
     """/previous does not load the run's consumed asset events, so it needs no partition_key converter."""
     response = old_ver_client.get(
         "/execution/dag-runs/previous",

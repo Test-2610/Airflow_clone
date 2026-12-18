@@ -30,7 +30,7 @@ from airflow.providers.microsoft.azure.transfers.oracle_to_azure_data_lake impor
 class TestOracleToAzureDataLakeTransfer:
     mock_module_path = "airflow.providers.microsoft.azure.transfers.oracle_to_azure_data_lake"
 
-    def test_write_temp_file(self, tmp_path):
+    def test_write_temp_file(self, tmp_path) -> None:
         csv_path = tmp_path / "testfile.csv"
         task_id = "some_test_id"
         sql = "some_sql"
@@ -75,7 +75,7 @@ class TestOracleToAzureDataLakeTransfer:
 
     @mock.patch(mock_module_path + ".OracleHook", autospec=True)
     @mock.patch(mock_module_path + ".AzureDataLakeHook", autospec=True)
-    def test_execute(self, mock_data_lake_hook, mock_oracle_hook):
+    def test_execute(self, mock_data_lake_hook, mock_oracle_hook) -> None:
         task_id = "some_test_id"
         sql = "some_sql"
         sql_params = {":p_data": "2018-01-01"}

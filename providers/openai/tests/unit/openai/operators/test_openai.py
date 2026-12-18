@@ -78,7 +78,7 @@ def mock_batch():
     )
 
 
-def test_execute_with_input_text():
+def test_execute_with_input_text() -> None:
     operator = OpenAIEmbeddingOperator(
         task_id=TASK_ID, conn_id=CONN_ID, model="test_model", input_text="Test input text"
     )
@@ -93,7 +93,7 @@ def test_execute_with_input_text():
 
 
 @pytest.mark.parametrize("invalid_input", ["", None, 123])
-def test_execute_with_invalid_input(invalid_input):
+def test_execute_with_invalid_input(invalid_input) -> None:
     operator = OpenAIEmbeddingOperator(
         task_id=TASK_ID, conn_id=CONN_ID, model="test_model", input_text=invalid_input
     )
@@ -121,7 +121,7 @@ def _build_execute_context(try_number: int = 1) -> Context:
         pytest.param(False, 0, id="disabled"),
     ],
 )
-def test_openai_response_operator_execute_xcom_push(do_xcom_push, expected_push_count):
+def test_openai_response_operator_execute_xcom_push(do_xcom_push, expected_push_count) -> None:
     operator = OpenAIResponseOperator(
         task_id=TASK_ID,
         conn_id=CONN_ID,
@@ -166,7 +166,7 @@ def test_openai_response_operator_execute_xcom_push(do_xcom_push, expected_push_
         )
 
 
-def test_openai_response_operator_execute_records_try_number():
+def test_openai_response_operator_execute_records_try_number() -> None:
     # Uses a non-default try_number so this test only passes if the "try_number" value in the
     # pushed usage dict is actually read from context["ti"].try_number at execute time, not a
     # value that happens to coincide with _build_execute_context()'s default of 1.
@@ -199,7 +199,7 @@ def test_openai_response_operator_execute_records_try_number():
     )
 
 
-def test_openai_response_operator_execute_without_usage():
+def test_openai_response_operator_execute_without_usage() -> None:
     operator = OpenAIResponseOperator(
         task_id=TASK_ID, conn_id=CONN_ID, input_text="Write a haiku.", model="test_model"
     )
@@ -273,7 +273,7 @@ def _build_completed_response(**overrides):
     return Mock(spec=Response, **{**defaults, **overrides})
 
 
-def test_openai_response_operator_resolves_xcom_arg_nested_in_response_kwargs():
+def test_openai_response_operator_resolves_xcom_arg_nested_in_response_kwargs() -> None:
     with DAG("test_dag", schedule=None) as dag:
         upstream = BaseOperator(task_id="upstream")
 
@@ -321,7 +321,7 @@ class TestOpenAIResponseOperatorTokenCeilings:
             ),
         ],
     )
-    def test_valid_ceiling_forwarded_as_int(self, kwargs, expected_extra):
+    def test_valid_ceiling_forwarded_as_int(self, kwargs, expected_extra) -> None:
         operator = OpenAIResponseOperator(
             task_id=TASK_ID, conn_id=CONN_ID, input_text="Write a haiku.", **kwargs
         )
@@ -346,7 +346,7 @@ class TestOpenAIResponseOperatorTokenCeilings:
         ],
     )
     @pytest.mark.parametrize("param_name", ["max_output_tokens", "max_tool_calls"])
-    def test_invalid_ceiling_raises_before_request(self, param_name, invalid_value):
+    def test_invalid_ceiling_raises_before_request(self, param_name, invalid_value) -> None:
         operator = OpenAIResponseOperator(
             task_id=TASK_ID, conn_id=CONN_ID, input_text="Write a haiku.", **{param_name: invalid_value}
         )
@@ -369,7 +369,7 @@ class TestOpenAIResponseOperatorTokenCeilings:
         ],
     )
     @pytest.mark.parametrize("param_name", ["max_output_tokens", "max_tool_calls"])
-    def test_non_string_invalid_ceiling_raises_at_construction(self, param_name, invalid_value):
+    def test_non_string_invalid_ceiling_raises_at_construction(self, param_name, invalid_value) -> None:
         with pytest.raises(ValueError, match=param_name):
             OpenAIResponseOperator(
                 task_id=TASK_ID,
@@ -386,7 +386,7 @@ class TestOpenAIResponseOperatorTokenCeilings:
         ],
     )
     @pytest.mark.parametrize("param_name", ["max_output_tokens", "max_tool_calls"])
-    def test_ceiling_conflicting_with_response_kwargs_raises(self, param_name, operator_value):
+    def test_ceiling_conflicting_with_response_kwargs_raises(self, param_name, operator_value) -> None:
         # A blank operator_value must still conflict with response_kwargs; that's checked at
         # construction time, before rendering. pytest.raises() itself fails with "DID NOT RAISE"
         # if construction succeeded, so there's no operator instance afterwards to assert
@@ -400,7 +400,7 @@ class TestOpenAIResponseOperatorTokenCeilings:
                 **{param_name: operator_value},
             )
 
-    def test_conflict_error_precedes_literal_type_error(self):
+    def test_conflict_error_precedes_literal_type_error(self) -> None:
         # 0 is both invalid on its own (not positive) and conflicting with response_kwargs; the
         # conflict message must win, since fixing the duplicate is the actionable first step.
         with pytest.raises(ValueError, match="was set both as an operator argument"):
@@ -412,7 +412,7 @@ class TestOpenAIResponseOperatorTokenCeilings:
                 max_output_tokens=0,
             )
 
-    def test_xcom_arg_ceiling_does_not_fail_on_construction(self):
+    def test_xcom_arg_ceiling_does_not_fail_on_construction(self) -> None:
         with DAG("test_dag", schedule=None) as dag:
             upstream = BaseOperator(task_id="upstream")
 
@@ -430,7 +430,7 @@ class TestOpenAIResponseOperatorTokenCeilings:
         "blank_value", [pytest.param("", id="empty"), pytest.param("   ", id="whitespace")]
     )
     @pytest.mark.parametrize("param_name", ["max_output_tokens", "max_tool_calls"])
-    def test_blank_ceiling_is_treated_as_unset(self, param_name, blank_value):
+    def test_blank_ceiling_is_treated_as_unset(self, param_name, blank_value) -> None:
         operator = OpenAIResponseOperator(
             task_id=TASK_ID, conn_id=CONN_ID, input_text="Write a haiku.", **{param_name: blank_value}
         )
@@ -443,7 +443,7 @@ class TestOpenAIResponseOperatorTokenCeilings:
         call_kwargs = mock_hook_instance.create_response.call_args.kwargs
         assert param_name not in call_kwargs
 
-    def test_max_output_tokens_and_max_tool_calls_are_templated(self):
+    def test_max_output_tokens_and_max_tool_calls_are_templated(self) -> None:
         operator = OpenAIResponseOperator(
             task_id=TASK_ID,
             conn_id=CONN_ID,
@@ -476,7 +476,7 @@ class TestOpenAIResponseOperatorTokenCeilings:
             assert not isinstance(call_kwargs[key], bool)
 
     @pytest.mark.parametrize("param_name", ["max_output_tokens", "max_tool_calls"])
-    def test_supplied_xcom_arg_ceiling_resolving_to_none_raises(self, param_name):
+    def test_supplied_xcom_arg_ceiling_resolving_to_none_raises(self, param_name) -> None:
         # An XComArg bound at construction time (e.g. upstream.output) is not "unset" -- if
         # rendering it later resolves to None (no XCom was ever pushed), that must raise instead
         # of silently disabling the ceiling.
@@ -506,7 +506,7 @@ class TestOpenAIResponseOperatorTokenCeilings:
         mock_hook_instance.create_response.assert_not_called()
 
     @pytest.mark.parametrize("param_name", ["max_output_tokens", "max_tool_calls"])
-    def test_native_rendered_none_ceiling_raises(self, param_name):
+    def test_native_rendered_none_ceiling_raises(self, param_name) -> None:
         # render_template_as_native_obj=True can render a Jinja template straight to a real
         # None -- that is also "supplied but resolved to None", not "unset".
         param_key = "tokens" if param_name == "max_output_tokens" else "calls"
@@ -530,7 +530,7 @@ class TestOpenAIResponseOperatorTokenCeilings:
 
         mock_hook_instance.create_response.assert_not_called()
 
-    def test_native_response_kwargs_valid_ceiling_forwarded_as_int(self):
+    def test_native_response_kwargs_valid_ceiling_forwarded_as_int(self) -> None:
         operator = OpenAIResponseOperator(
             task_id=TASK_ID,
             conn_id=CONN_ID,
@@ -575,7 +575,7 @@ class TestOpenAIResponseOperatorTokenCeilings:
         "blank_value", [pytest.param("", id="empty"), pytest.param("   ", id="whitespace")]
     )
     @pytest.mark.parametrize("param_name", ["max_output_tokens", "max_tool_calls"])
-    def test_native_response_kwargs_blank_ceiling_is_popped(self, param_name, blank_value):
+    def test_native_response_kwargs_blank_ceiling_is_popped(self, param_name, blank_value) -> None:
         operator = OpenAIResponseOperator(
             task_id=TASK_ID,
             conn_id=CONN_ID,
@@ -592,7 +592,7 @@ class TestOpenAIResponseOperatorTokenCeilings:
         assert param_name not in call_kwargs
 
     @pytest.mark.parametrize("param_name", ["max_output_tokens", "max_tool_calls"])
-    def test_native_response_kwargs_none_value_raises(self, param_name):
+    def test_native_response_kwargs_none_value_raises(self, param_name) -> None:
         # Unlike the operator-argument path (a literal None argument means "not supplied" --
         # filtered out of _supplied_ceilings by the "is not None" check in __init__), a None
         # value that is a *present key* in response_kwargs must still raise: the dict key's
@@ -611,7 +611,7 @@ class TestOpenAIResponseOperatorTokenCeilings:
 
         mock_hook_instance.create_response.assert_not_called()
 
-    def test_or_fallback_idiom_raises_under_strict_undefined_dag_binding(self):
+    def test_or_fallback_idiom_raises_under_strict_undefined_dag_binding(self) -> None:
         with DAG("test_dag", schedule=None) as dag:
             operator = OpenAIResponseOperator(
                 task_id=TASK_ID,
@@ -624,7 +624,7 @@ class TestOpenAIResponseOperatorTokenCeilings:
         with pytest.raises(jinja2.UndefinedError):
             operator.render_template_fields(Context(params={}))
 
-    def test_default_filter_idiom_renders_blank_under_strict_undefined_dag_binding(self):
+    def test_default_filter_idiom_renders_blank_under_strict_undefined_dag_binding(self) -> None:
         with DAG("test_dag", schedule=None) as dag:
             operator = OpenAIResponseOperator(
                 task_id=TASK_ID,
@@ -702,7 +702,7 @@ class TestOpenAIResponseOperatorTokenCeilings:
         else:
             assert not any("truncated, not empty" in message for message in caplog.messages)
 
-    def test_incomplete_without_details_uses_truncated_or_empty_message(self, caplog):
+    def test_incomplete_without_details_uses_truncated_or_empty_message(self, caplog) -> None:
         operator = OpenAIResponseOperator(task_id=TASK_ID, conn_id=CONN_ID, input_text="Write a haiku.")
         mock_hook_instance = Mock(spec=OpenAIHook)
         mock_hook_instance.create_response.return_value = _build_completed_response(
@@ -718,7 +718,7 @@ class TestOpenAIResponseOperatorTokenCeilings:
         assert not any("truncated, not empty" in message for message in caplog.messages)
         assert not any("may be empty" in message for message in caplog.messages)
 
-    def test_non_completed_without_incomplete_details_keeps_may_be_empty_message(self, caplog):
+    def test_non_completed_without_incomplete_details_keeps_may_be_empty_message(self, caplog) -> None:
         operator = OpenAIResponseOperator(task_id=TASK_ID, conn_id=CONN_ID, input_text="Write a haiku.")
         mock_hook_instance = Mock(spec=OpenAIHook)
         mock_hook_instance.create_response.return_value = _build_completed_response(
@@ -831,7 +831,7 @@ class TestOpenAIResponseOperatorStructuredOutput:
         operator.hook = mock_hook_instance
         return operator, mock_hook_instance
 
-    def test_returns_parsed_model_as_dict(self):
+    def test_returns_parsed_model_as_dict(self) -> None:
         operator, hook = self._operator(response_kwargs={"instructions": "Be precise."})
         hook.parse_response.return_value = _build_parsed_response(_StructuredPerson(name="Alice"))
 
@@ -846,7 +846,7 @@ class TestOpenAIResponseOperatorStructuredOutput:
         )
         hook.create_response.assert_not_called()
 
-    def test_dumps_enum_field_as_json_value(self):
+    def test_dumps_enum_field_as_json_value(self) -> None:
         # A plain Enum, with no str mixin: under model_dump()'s default mode="python" the value
         # would stay the live _Priority.HIGH member, which neither equals "high" nor is a str.
         operator, hook = self._operator(text_format=_StructuredTask)
@@ -860,7 +860,7 @@ class TestOpenAIResponseOperatorStructuredOutput:
         assert isinstance(result, dict)
         assert isinstance(result["priority"], str)
 
-    def test_token_ceilings_apply_to_structured_request(self):
+    def test_token_ceilings_apply_to_structured_request(self) -> None:
         operator, hook = self._operator(max_output_tokens="100", response_kwargs={"max_tool_calls": 5})
         hook.parse_response.return_value = _build_parsed_response(_StructuredPerson(name="Alice"))
 
@@ -874,7 +874,7 @@ class TestOpenAIResponseOperatorStructuredOutput:
             max_tool_calls=5,
         )
 
-    def test_invalid_ceiling_raises_before_structured_request(self):
+    def test_invalid_ceiling_raises_before_structured_request(self) -> None:
         operator, hook = self._operator(max_output_tokens="not-a-number")
 
         with pytest.raises(ValueError, match="max_output_tokens"):
@@ -889,7 +889,7 @@ class TestOpenAIResponseOperatorStructuredOutput:
             pytest.param(False, 0, id="disabled"),
         ],
     )
-    def test_pushes_response_id_and_usage(self, do_xcom_push, expected_push_count):
+    def test_pushes_response_id_and_usage(self, do_xcom_push, expected_push_count) -> None:
         operator, hook = self._operator(do_xcom_push=do_xcom_push)
         usage = _build_usage()
         hook.parse_response.return_value = _build_parsed_response(
@@ -925,7 +925,7 @@ class TestOpenAIResponseOperatorStructuredOutput:
             ),
         ],
     )
-    def test_rejected_response_still_records_id_and_usage(self, response_fields, expected_error):
+    def test_rejected_response_still_records_id_and_usage(self, response_fields, expected_error) -> None:
         # The API call behind a rejected response was still billed, so its id and token usage
         # are pushed before the status and the structured output are checked.
         operator, hook = self._operator()
@@ -943,7 +943,7 @@ class TestOpenAIResponseOperatorStructuredOutput:
             key="usage", value={**usage.model_dump(mode="json"), "try_number": 1}
         )
 
-    def test_refusal_raises_with_refusal_text(self):
+    def test_refusal_raises_with_refusal_text(self) -> None:
         operator, hook = self._operator()
         hook.parse_response.return_value = _build_parsed_response(
             response_id="resp_refused", refusal="I cannot help with that request."
@@ -957,7 +957,7 @@ class TestOpenAIResponseOperatorStructuredOutput:
         assert "status='completed'" in message
         assert "refusal='I cannot help with that request.'" in message
 
-    def test_tools_only_response_raises_with_output_types(self):
+    def test_tools_only_response_raises_with_output_types(self) -> None:
         operator, hook = self._operator()
         hook.parse_response.return_value = _build_parsed_response(
             response_id="resp_tool_call",
@@ -977,7 +977,7 @@ class TestOpenAIResponseOperatorStructuredOutput:
 
         assert "output_types=['function_call']" in str(excinfo.value)
 
-    def test_incomplete_response_raises_even_with_valid_model(self):
+    def test_incomplete_response_raises_even_with_valid_model(self) -> None:
         operator, hook = self._operator()
         hook.parse_response.return_value = _build_parsed_response(
             _StructuredPerson(name="Alice"),
@@ -993,7 +993,7 @@ class TestOpenAIResponseOperatorStructuredOutput:
         assert "status='incomplete'" in message
         assert "reason='max_output_tokens'" in message
 
-    def test_failed_response_raises_with_error(self):
+    def test_failed_response_raises_with_error(self) -> None:
         operator, hook = self._operator()
         hook.parse_response.return_value = _build_parsed_response(
             response_id="resp_failed",
@@ -1009,7 +1009,7 @@ class TestOpenAIResponseOperatorStructuredOutput:
         assert "code='server_error'" in message
         assert "message='The model failed.'" in message
 
-    def test_validation_error_raises_value_error_naming_model(self):
+    def test_validation_error_raises_value_error_naming_model(self) -> None:
         # ``responses.parse`` raises ``pydantic.ValidationError`` when the model's JSON output
         # can't be coerced into ``text_format`` (e.g. truncated mid-JSON on ``max_output_tokens``).
         # The operator converts it to a ``ValueError`` so callers see one exception type across
@@ -1035,7 +1035,7 @@ class TestOpenAIResponseOperatorStructuredOutput:
             pytest.param({"type": "object"}, id="json-schema-dict"),
         ],
     )
-    def test_rejects_non_base_model_text_format(self, text_format):
+    def test_rejects_non_base_model_text_format(self, text_format) -> None:
         with pytest.raises(TypeError, match="Pydantic BaseModel subclass"):
             OpenAIResponseOperator(
                 task_id=TASK_ID,
@@ -1046,7 +1046,7 @@ class TestOpenAIResponseOperatorStructuredOutput:
 
 
 @pytest.mark.parametrize("wait_for_completion", [True, False])
-def test_openai_trigger_batch_operator_not_deferred(mock_batch, wait_for_completion):
+def test_openai_trigger_batch_operator_not_deferred(mock_batch, wait_for_completion) -> None:
     operator = OpenAITriggerBatchOperator(
         task_id=TASK_ID,
         conn_id=CONN_ID,
@@ -1105,7 +1105,7 @@ def test_openai_trigger_batch_operator_create_batch_passthrough(
     )
 
 
-def test_openai_trigger_batch_operator_templates_endpoint_and_metadata():
+def test_openai_trigger_batch_operator_templates_endpoint_and_metadata() -> None:
     operator = OpenAITriggerBatchOperator(
         task_id=TASK_ID,
         conn_id=CONN_ID,
@@ -1161,7 +1161,7 @@ def test_openai_trigger_batch_operator_with_deferred(
 
 
 @mock.patch.object(OpenAITriggerBatchOperator, "log")
-def test_openai_trigger_batch_operator_not_deferred_logs_active_knob(mock_log, mock_batch):
+def test_openai_trigger_batch_operator_not_deferred_logs_active_knob(mock_log, mock_batch) -> None:
     """Non-deferred mode names wait_seconds' value and states poll_interval is unused."""
     operator = OpenAITriggerBatchOperator(
         task_id=TASK_ID,
@@ -1188,7 +1188,7 @@ def test_openai_trigger_batch_operator_not_deferred_logs_active_knob(mock_log, m
 
 
 @mock.patch.object(OpenAITriggerBatchOperator, "log")
-def test_openai_trigger_batch_operator_deferred_logs_active_knob(mock_log, mock_batch):
+def test_openai_trigger_batch_operator_deferred_logs_active_knob(mock_log, mock_batch) -> None:
     """Deferred mode names poll_interval's value and states wait_seconds is unused."""
     operator = OpenAITriggerBatchOperator(
         task_id=TASK_ID,
@@ -1215,7 +1215,7 @@ def test_openai_trigger_batch_operator_deferred_logs_active_knob(mock_log, mock_
     )
 
 
-def test_openai_trigger_batch_operator_on_kill_cancels_batch_quietly(caplog):
+def test_openai_trigger_batch_operator_on_kill_cancels_batch_quietly(caplog) -> None:
     """on_kill()'s cancellation failure is logged, not raised."""
     operator = OpenAITriggerBatchOperator(
         task_id=TASK_ID,
@@ -1247,7 +1247,7 @@ class TestOpenAITriggerBatchOperatorExecuteComplete:
             endpoint=BATCH_ENDPOINT,
         )
 
-    def test_success_returns_batch_id(self):
+    def test_success_returns_batch_id(self) -> None:
         event = {"status": "success", "message": "done", "batch_id": BATCH_ID}
         assert self._operator().execute_complete(Context(), event) == BATCH_ID
 
@@ -1261,7 +1261,7 @@ class TestOpenAITriggerBatchOperatorExecuteComplete:
             ),
         ],
     )
-    def test_failed_event_raises(self, event):
+    def test_failed_event_raises(self, event) -> None:
         with pytest.raises(OpenAIBatchJobException, match=event["message"]):
             self._operator().execute_complete(Context(), event)
 
@@ -1272,7 +1272,7 @@ class TestOpenAITriggerBatchOperatorExecuteComplete:
             pytest.param({"status": "expired", "batch_id": BATCH_ID}, id="unknown-status"),
         ],
     )
-    def test_invalid_event_raises_instead_of_succeeding(self, event):
+    def test_invalid_event_raises_instead_of_succeeding(self, event) -> None:
         with pytest.raises(OpenAITriggerEventError):
             self._operator().execute_complete(Context(), event)
 
@@ -1311,7 +1311,7 @@ class TestOpenAITriggerBatchOperatorExecuteComplete:
             mock_hook_instance.cancel_batch.assert_not_called()
 
     @pytest.mark.parametrize("status", ["error", "cancelled"])
-    def test_execute_complete_missing_termination_reason_falls_back(self, status):
+    def test_execute_complete_missing_termination_reason_falls_back(self, status) -> None:
         """A trigger serialized before ``termination_reason`` existed sends an event without
         that key; ``execute_complete`` must fall back to ``OpenAIBatchJobException`` exactly,
         not raise ``KeyError``.
@@ -1321,7 +1321,7 @@ class TestOpenAITriggerBatchOperatorExecuteComplete:
             self._operator().execute_complete(Context(), event)
         assert type(exc_info.value) is OpenAIBatchJobException
 
-    def test_timeout_requests_cancellation_using_event_batch_id(self):
+    def test_timeout_requests_cancellation_using_event_batch_id(self) -> None:
         """The resumed task is a fresh operator instance, so ``self.batch_id`` is ``None`` here.
         Cancellation must use ``event["batch_id"]``; if this test is made to pass by
         reading ``self.batch_id`` instead, it should fail again as soon as that read returns
@@ -1343,7 +1343,7 @@ class TestOpenAITriggerBatchOperatorExecuteComplete:
 
         mock_hook_instance.cancel_batch.assert_called_once_with(BATCH_ID)
 
-    def test_cancel_failure_does_not_mask_timeout(self):
+    def test_cancel_failure_does_not_mask_timeout(self) -> None:
         operator = self._operator()
         mock_hook_instance = Mock(spec=OpenAIHook)
         mock_hook_instance.cancel_batch.side_effect = RuntimeError("cancel failed")

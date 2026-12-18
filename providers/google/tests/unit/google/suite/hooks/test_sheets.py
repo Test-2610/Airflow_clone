@@ -56,7 +56,7 @@ class TestGSheetsHook:
 
     @mock.patch("airflow.providers.google.suite.hooks.sheets.GSheetsHook._authorize")
     @mock.patch("airflow.providers.google.suite.hooks.sheets.build")
-    def test_gsheets_client_creation(self, mock_build, mock_authorize):
+    def test_gsheets_client_creation(self, mock_build, mock_authorize) -> None:
         result = self.hook.get_conn()
         mock_build.assert_called_once()
         args, kwargs = mock_build.call_args
@@ -66,7 +66,7 @@ class TestGSheetsHook:
 
     @mock.patch("airflow.providers.google.suite.hooks.sheets.GSheetsHook._authorize")
     @mock.patch("airflow.providers.google.suite.hooks.sheets.build")
-    def test_gsheets_hook_custom_endpoint(self, mock_build, mock_authorize):
+    def test_gsheets_hook_custom_endpoint(self, mock_build, mock_authorize) -> None:
         self.hook.api_endpoint = "https://private.googleapis.com"
         self.hook.get_conn()
         mock_build.assert_called_once()
@@ -80,7 +80,7 @@ class TestGSheetsHook:
         assert api_endpoint == "https://private.googleapis.com"
 
     @mock.patch("airflow.providers.google.suite.hooks.sheets.GSheetsHook.get_conn")
-    def test_get_values(self, get_conn):
+    def test_get_values(self, get_conn) -> None:
         get_method = get_conn.return_value.spreadsheets.return_value.values.return_value.get
         execute_method = get_method.return_value.execute
         execute_method.return_value = {"values": VALUES}
@@ -102,7 +102,7 @@ class TestGSheetsHook:
         )
 
     @mock.patch("airflow.providers.google.suite.hooks.sheets.GSheetsHook.get_conn")
-    def test_get_values_empty(self, get_conn):
+    def test_get_values_empty(self, get_conn) -> None:
         get_method = get_conn.return_value.spreadsheets.return_value.values.return_value.get
         execute_method = get_method.return_value.execute
         execute_method.return_value = {}
@@ -124,7 +124,7 @@ class TestGSheetsHook:
         )
 
     @mock.patch("airflow.providers.google.suite.hooks.sheets.GSheetsHook.get_conn")
-    def test_batch_get_values(self, get_conn):
+    def test_batch_get_values(self, get_conn) -> None:
         batch_get_method = get_conn.return_value.spreadsheets.return_value.values.return_value.batchGet
         execute_method = batch_get_method.return_value.execute
         execute_method.return_value = API_RESPONSE
@@ -146,7 +146,7 @@ class TestGSheetsHook:
         )
 
     @mock.patch("airflow.providers.google.suite.hooks.sheets.GSheetsHook.get_conn")
-    def test_update_values(self, get_conn):
+    def test_update_values(self, get_conn) -> None:
         update_method = get_conn.return_value.spreadsheets.return_value.values.return_value.update
         execute_method = update_method.return_value.execute
         execute_method.return_value = API_RESPONSE
@@ -174,7 +174,7 @@ class TestGSheetsHook:
         )
 
     @mock.patch("airflow.providers.google.suite.hooks.sheets.GSheetsHook.get_conn")
-    def test_batch_update_values(self, get_conn):
+    def test_batch_update_values(self, get_conn) -> None:
         batch_update_method = get_conn.return_value.spreadsheets.return_value.values.return_value.batchUpdate
         execute_method = batch_update_method.return_value.execute
         execute_method.return_value = API_RESPONSE
@@ -204,7 +204,7 @@ class TestGSheetsHook:
         batch_update_method.assert_called_once_with(spreadsheetId=SPREADSHEET_ID, body=body)
 
     @mock.patch("airflow.providers.google.suite.hooks.sheets.GSheetsHook.get_conn")
-    def test_batch_update_values_with_bad_data(self, get_conn):
+    def test_batch_update_values_with_bad_data(self, get_conn) -> None:
         batch_update_method = get_conn.return_value.spreadsheets.return_value.values.return_value.batchUpdate
         execute_method = batch_update_method.return_value.execute
         execute_method.return_value = API_RESPONSE
@@ -225,7 +225,7 @@ class TestGSheetsHook:
         assert "must be of equal length." in str(err)
 
     @mock.patch("airflow.providers.google.suite.hooks.sheets.GSheetsHook.get_conn")
-    def test_append_values(self, get_conn):
+    def test_append_values(self, get_conn) -> None:
         append_method = get_conn.return_value.spreadsheets.return_value.values.return_value.append
         execute_method = append_method.return_value.execute
         execute_method.return_value = API_RESPONSE
@@ -255,7 +255,7 @@ class TestGSheetsHook:
         )
 
     @mock.patch("airflow.providers.google.suite.hooks.sheets.GSheetsHook.get_conn")
-    def test_clear_values(self, get_conn):
+    def test_clear_values(self, get_conn) -> None:
         clear_method = get_conn.return_value.spreadsheets.return_value.values.return_value.clear
         execute_method = clear_method.return_value.execute
         execute_method.return_value = API_RESPONSE
@@ -266,7 +266,7 @@ class TestGSheetsHook:
         clear_method.assert_called_once_with(spreadsheetId=SPREADSHEET_ID, range=RANGE_)
 
     @mock.patch("airflow.providers.google.suite.hooks.sheets.GSheetsHook.get_conn")
-    def test_batch_clear_values(self, get_conn):
+    def test_batch_clear_values(self, get_conn) -> None:
         batch_clear_method = get_conn.return_value.spreadsheets.return_value.values.return_value.batchClear
         execute_method = batch_clear_method.return_value.execute
         execute_method.return_value = API_RESPONSE
@@ -277,7 +277,7 @@ class TestGSheetsHook:
         batch_clear_method.assert_called_once_with(spreadsheetId=SPREADSHEET_ID, body=body)
 
     @mock.patch("airflow.providers.google.suite.hooks.sheets.GSheetsHook.get_conn")
-    def test_get_spreadsheet(self, mock_get_conn):
+    def test_get_spreadsheet(self, mock_get_conn) -> None:
         get_mock = mock_get_conn.return_value.spreadsheets.return_value.get
         get_mock.return_value.execute.return_value = API_RESPONSE
 
@@ -287,7 +287,7 @@ class TestGSheetsHook:
         assert result == API_RESPONSE
 
     @mock.patch("airflow.providers.google.suite.hooks.sheets.GSheetsHook.get_spreadsheet")
-    def test_get_sheet_titles(self, mock_get_spreadsheet):
+    def test_get_sheet_titles(self, mock_get_spreadsheet) -> None:
         sheet1 = {"properties": {"title": "title1"}}
         sheet2 = {"properties": {"title": "title2"}}
         mock_get_spreadsheet.return_value = {"sheets": [sheet1, sheet2]}
@@ -300,7 +300,7 @@ class TestGSheetsHook:
         assert result == ["title1"]
 
     @mock.patch("airflow.providers.google.suite.hooks.sheets.GSheetsHook.get_conn")
-    def test_create_spreadsheet(self, mock_get_conn):
+    def test_create_spreadsheet(self, mock_get_conn) -> None:
         spreadsheet = mock.MagicMock()
 
         create_mock = mock_get_conn.return_value.spreadsheets.return_value.create

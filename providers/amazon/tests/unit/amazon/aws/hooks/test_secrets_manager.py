@@ -27,11 +27,11 @@ from airflow.providers.amazon.aws.hooks.secrets_manager import SecretsManagerHoo
 
 @mock_aws
 class TestSecretsManagerHook:
-    def test_get_conn_returns_a_boto3_connection(self):
+    def test_get_conn_returns_a_boto3_connection(self) -> None:
         hook = SecretsManagerHook(aws_conn_id="aws_default")
         assert hook.get_conn() is not None
 
-    def test_get_secret_string(self):
+    def test_get_secret_string(self) -> None:
         secret_name = "arn:aws:secretsmanager:us-east-2:999999999999:secret:db_cluster-YYYYYYY"
         secret_value = "test"
         hook = SecretsManagerHook(aws_conn_id="aws_default")
@@ -46,7 +46,7 @@ class TestSecretsManagerHook:
         secret = hook.get_secret(secret_name)
         assert secret == secret_value
 
-    def test_get_secret_dict(self):
+    def test_get_secret_dict(self) -> None:
         secret_name = "arn:aws:secretsmanager:us-east-2:999999999999:secret:db_cluster-YYYYYYY"
         secret_value = '{"user": "test"}'
         hook = SecretsManagerHook(aws_conn_id="aws_default")
@@ -61,7 +61,7 @@ class TestSecretsManagerHook:
         secret = hook.get_secret_as_dict(secret_name)
         assert secret == json.loads(secret_value)
 
-    def test_get_secret_binary(self):
+    def test_get_secret_binary(self) -> None:
         secret_name = "arn:aws:secretsmanager:us-east-2:999999999999:secret:db_cluster-YYYYYYY"
         secret_value_binary = base64.b64encode(b'{"username": "test"}')
         hook = SecretsManagerHook(aws_conn_id="aws_default")

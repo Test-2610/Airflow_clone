@@ -34,7 +34,7 @@ class TestWasbDeleteBlobOperator:
         args = {"owner": "airflow", "start_date": datetime.datetime(2017, 1, 1)}
         self.dag = DAG("test_dag_id", schedule=None, default_args=args)
 
-    def test_init(self):
+    def test_init(self) -> None:
         operator = WasbDeleteBlobOperator(task_id="wasb_operator_1", dag=self.dag, **self._config)
         assert operator.container_name == self._config["container_name"]
         assert operator.blob_name == self._config["blob_name"]
@@ -48,7 +48,7 @@ class TestWasbDeleteBlobOperator:
         assert operator.ignore_if_missing is True
 
     @mock.patch("airflow.providers.microsoft.azure.operators.wasb_delete_blob.WasbHook", autospec=True)
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         mock_instance = mock_hook.return_value
         operator = WasbDeleteBlobOperator(
             task_id="wasb_operator", dag=self.dag, is_prefix=True, ignore_if_missing=True, **self._config

@@ -36,7 +36,7 @@ from tests_common.test_utils.integration_setup import print_to_terminal, termina
 class TestPerformance(PerformanceHarness):
     """The fan-out Dag under full load."""
 
-    def test_scheduler_load(self, code_under_test: CodeUnderTest):
+    def test_scheduler_load(self, code_under_test: CodeUnderTest) -> None:
         """Run many Dag runs of the fan-out Dag at once, with the base code and then this checkout's."""
         code = code_under_test
         dag_run_count, mapped_task_count, timeout_seconds = self.read_load_settings()

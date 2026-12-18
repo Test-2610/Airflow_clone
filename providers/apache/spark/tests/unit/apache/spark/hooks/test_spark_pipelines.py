@@ -32,20 +32,20 @@ class TestSparkPipelinesHook:
             pipeline_spec="test_pipeline.yml", pipeline_command="run", conn_id="spark_default"
         )
 
-    def test_init_with_valid_command(self):
+    def test_init_with_valid_command(self) -> None:
         hook = SparkPipelinesHook(pipeline_command="run")
         assert hook.pipeline_command == "run"
 
-    def test_init_with_invalid_command(self):
+    def test_init_with_invalid_command(self) -> None:
         with pytest.raises(ValueError, match="Invalid pipeline command"):
             SparkPipelinesHook(pipeline_command="invalid")
 
-    def test_get_spark_binary_path(self):
+    def test_get_spark_binary_path(self) -> None:
         binary_path = self.hook._get_spark_binary_path()
         assert binary_path == ["spark-pipelines"]
 
     @patch("airflow.providers.apache.spark.hooks.spark_pipelines.SparkPipelinesHook._resolve_connection")
-    def test_build_pipelines_command_run(self, mock_resolve_connection):
+    def test_build_pipelines_command_run(self, mock_resolve_connection) -> None:
         mock_resolve_connection.return_value = {
             "master": "yarn",
             "deploy_mode": "client",
@@ -89,7 +89,7 @@ class TestSparkPipelinesHook:
         assert "--verbose" in cmd
 
     @patch("airflow.providers.apache.spark.hooks.spark_pipelines.SparkPipelinesHook._resolve_connection")
-    def test_build_pipelines_command_dry_run(self, mock_resolve_connection):
+    def test_build_pipelines_command_dry_run(self, mock_resolve_connection) -> None:
         mock_resolve_connection.return_value = {
             "master": "local[*]",
             "deploy_mode": None,
@@ -112,7 +112,7 @@ class TestSparkPipelinesHook:
         assert "local[*]" in cmd
 
     @patch("airflow.providers.apache.spark.hooks.spark_pipelines.SparkPipelinesHook._resolve_connection")
-    def test_build_pipelines_command_with_conf(self, mock_resolve_connection):
+    def test_build_pipelines_command_with_conf(self, mock_resolve_connection) -> None:
         mock_resolve_connection.return_value = {
             "master": "yarn",
             "deploy_mode": None,
@@ -139,7 +139,7 @@ class TestSparkPipelinesHook:
 
     @patch("subprocess.Popen")
     @patch("airflow.providers.apache.spark.hooks.spark_pipelines.SparkPipelinesHook._resolve_connection")
-    def test_submit_pipeline_success(self, mock_resolve_connection, mock_popen):
+    def test_submit_pipeline_success(self, mock_resolve_connection, mock_popen) -> None:
         mock_resolve_connection.return_value = {
             "master": "yarn",
             "deploy_mode": None,
@@ -161,7 +161,7 @@ class TestSparkPipelinesHook:
 
     @patch("subprocess.Popen")
     @patch("airflow.providers.apache.spark.hooks.spark_pipelines.SparkPipelinesHook._resolve_connection")
-    def test_submit_pipeline_failure(self, mock_resolve_connection, mock_popen):
+    def test_submit_pipeline_failure(self, mock_resolve_connection, mock_popen) -> None:
         mock_resolve_connection.return_value = {
             "master": "yarn",
             "deploy_mode": None,
@@ -180,7 +180,7 @@ class TestSparkPipelinesHook:
         with pytest.raises(AirflowException, match="Cannot execute"):
             self.hook.submit_pipeline()
 
-    def test_submit_calls_submit_pipeline(self):
+    def test_submit_calls_submit_pipeline(self) -> None:
         with patch.object(self.hook, "submit_pipeline") as mock_submit_pipeline:
             self.hook.submit("dummy_application")
             mock_submit_pipeline.assert_called_once()

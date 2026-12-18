@@ -39,7 +39,7 @@ class TestEmrNotebookExecutionSensor:
         }
 
     @mock.patch("airflow.providers.amazon.aws.hooks.emr.EmrHook.conn")
-    def test_emr_notebook_execution_sensor_success_state(self, mock_conn):
+    def test_emr_notebook_execution_sensor_success_state(self, mock_conn) -> None:
         mock_conn.describe_notebook_execution.return_value = self._generate_response("FINISHED")
         sensor = EmrNotebookExecutionSensor(
             task_id="test_task",
@@ -50,7 +50,7 @@ class TestEmrNotebookExecutionSensor:
         mock_conn.describe_notebook_execution.assert_called_once_with(NotebookExecutionId="test-execution-id")
 
     @mock.patch("airflow.providers.amazon.aws.hooks.emr.EmrHook.conn")
-    def test_emr_notebook_execution_sensor_failed_state(self, mock_conn):
+    def test_emr_notebook_execution_sensor_failed_state(self, mock_conn) -> None:
         error_reason = "Test error"
         mock_conn.describe_notebook_execution.return_value = self._generate_response("FAILED", error_reason)
         sensor = EmrNotebookExecutionSensor(
@@ -63,7 +63,7 @@ class TestEmrNotebookExecutionSensor:
         mock_conn.describe_notebook_execution.assert_called_once_with(NotebookExecutionId="test-execution-id")
 
     @mock.patch("airflow.providers.amazon.aws.hooks.emr.EmrHook.conn")
-    def test_emr_notebook_execution_sensor_success_state_multiple(self, mock_conn):
+    def test_emr_notebook_execution_sensor_success_state_multiple(self, mock_conn) -> None:
         return_values = [self._generate_response("PENDING") for i in range(2)]
         return_values.append(self._generate_response("FINISHED"))
         mock_conn.describe_notebook_execution.side_effect = return_values

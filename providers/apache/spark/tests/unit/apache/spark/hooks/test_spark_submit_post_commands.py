@@ -42,24 +42,24 @@ def _make_hook(post_submit_commands=None):
 
 
 class TestNoPostSubmitCommands:
-    def test_default_is_empty_list(self):
+    def test_default_is_empty_list(self) -> None:
         hook = _make_hook()
         assert hook._post_submit_commands == []
 
     @patch("airflow.providers.apache.spark.hooks.spark_submit.subprocess.run")
-    def test_no_subprocess_call_when_empty(self, mock_run):
+    def test_no_subprocess_call_when_empty(self, mock_run) -> None:
         hook = _make_hook(post_submit_commands=[])
         hook._run_post_submit_commands()
         mock_run.assert_not_called()
 
 
 class TestSingleCommand:
-    def test_command_stored(self):
+    def test_command_stored(self) -> None:
         hook = _make_hook(post_submit_commands=["echo hello"])
         assert hook._post_submit_commands == ["echo hello"]
 
     @patch("airflow.providers.apache.spark.hooks.spark_submit.subprocess.run")
-    def test_command_is_split_and_executed(self, mock_run):
+    def test_command_is_split_and_executed(self, mock_run) -> None:
         mock_result = MagicMock(spec=subprocess.CompletedProcess)
         mock_result.returncode = 0
         mock_result.stdout = ""
@@ -79,7 +79,7 @@ class TestSingleCommand:
         )
 
     @patch("airflow.providers.apache.spark.hooks.spark_submit.subprocess.run")
-    def test_istio_quit_command(self, mock_run):
+    def test_istio_quit_command(self, mock_run) -> None:
         mock_result = MagicMock(spec=subprocess.CompletedProcess)
         mock_result.returncode = 0
         mock_result.stdout = ""
@@ -102,7 +102,7 @@ class TestSingleCommand:
 
 class TestMultipleCommands:
     @patch("airflow.providers.apache.spark.hooks.spark_submit.subprocess.run")
-    def test_multiple_commands_executed_in_order(self, mock_run):
+    def test_multiple_commands_executed_in_order(self, mock_run) -> None:
         mock_result = MagicMock(spec=subprocess.CompletedProcess)
         mock_result.returncode = 0
         mock_result.stdout = ""
@@ -148,7 +148,7 @@ class TestMultipleCommands:
 
 class TestFailureResilience:
     @patch("airflow.providers.apache.spark.hooks.spark_submit.subprocess.run")
-    def test_nonzero_exit_does_not_raise(self, mock_run):
+    def test_nonzero_exit_does_not_raise(self, mock_run) -> None:
         mock_result = MagicMock(spec=subprocess.CompletedProcess)
         mock_result.returncode = 1
         mock_result.stdout = "error output"
@@ -158,19 +158,19 @@ class TestFailureResilience:
         hook._run_post_submit_commands()  # must not raise
 
     @patch("airflow.providers.apache.spark.hooks.spark_submit.subprocess.run")
-    def test_timeout_does_not_raise(self, mock_run):
+    def test_timeout_does_not_raise(self, mock_run) -> None:
         mock_run.side_effect = subprocess.TimeoutExpired(cmd="sleep 100", timeout=30)
         hook = _make_hook(post_submit_commands=["sleep 100"])
         hook._run_post_submit_commands()  # must not raise
 
     @patch("airflow.providers.apache.spark.hooks.spark_submit.subprocess.run")
-    def test_oserror_does_not_raise(self, mock_run):
+    def test_oserror_does_not_raise(self, mock_run) -> None:
         mock_run.side_effect = OSError("No such file")
         hook = _make_hook(post_submit_commands=["nonexistent_cmd"])
         hook._run_post_submit_commands()  # must not raise
 
     @patch("airflow.providers.apache.spark.hooks.spark_submit.subprocess.run")
-    def test_remaining_commands_run_after_failure(self, mock_run):
+    def test_remaining_commands_run_after_failure(self, mock_run) -> None:
         mock_result_ok = MagicMock(spec=subprocess.CompletedProcess)
         mock_result_ok.returncode = 0
         mock_result_ok.stdout = ""
@@ -186,7 +186,7 @@ class TestSubmitIntegration:
     @patch.object(SparkSubmitHook, "_start_driver_status_tracking")
     @patch.object(SparkSubmitHook, "_build_spark_submit_command", return_value=["spark-submit", "app.py"])
     @patch("airflow.providers.apache.spark.hooks.spark_submit.subprocess.Popen")
-    def test_post_commands_called_after_submit(self, mock_popen, _build, _track, mock_post):
+    def test_post_commands_called_after_submit(self, mock_popen, _build, _track, mock_post) -> None:
         proc = MagicMock()
         proc.stdout = iter([])
         proc.wait.return_value = 0
@@ -199,7 +199,7 @@ class TestSubmitIntegration:
     @patch.object(SparkSubmitHook, "_run_post_submit_commands")
     @patch.object(SparkSubmitHook, "_build_spark_submit_command", return_value=["spark-submit", "app.py"])
     @patch("airflow.providers.apache.spark.hooks.spark_submit.subprocess.Popen")
-    def test_post_commands_called_even_when_submit_fails(self, mock_popen, _build, mock_post):
+    def test_post_commands_called_even_when_submit_fails(self, mock_popen, _build, mock_post) -> None:
         """Post-submit commands always run via try/finally, even when submit raises."""
         proc = MagicMock()
         proc.stdout = iter([])
@@ -214,17 +214,17 @@ class TestSubmitIntegration:
 
 class TestOnKillIntegration:
     @patch.object(SparkSubmitHook, "_run_post_submit_commands")
-    def test_post_commands_called_on_kill(self, mock_post):
+    def test_post_commands_called_on_kill(self, mock_post) -> None:
         hook = _make_hook(post_submit_commands=["echo cleanup"])
         hook.on_kill()
         mock_post.assert_called_once()
 
 
 class TestBackwardCompatibility:
-    def test_hook_works_without_parameter(self):
+    def test_hook_works_without_parameter(self) -> None:
         hook = _make_hook()
         assert hook._post_submit_commands == []
 
-    def test_none_becomes_empty_list(self):
+    def test_none_becomes_empty_list(self) -> None:
         hook = _make_hook(post_submit_commands=None)
         assert hook._post_submit_commands == []

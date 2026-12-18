@@ -28,23 +28,23 @@ from airflow.providers.keycloak.auth_manager.constants import (
 
 
 class TestKeycloakAuthManagerConstants:
-    def test_conf_section_name(self):
+    def test_conf_section_name(self) -> None:
         assert CONF_SECTION_NAME == "keycloak_auth_manager"
 
-    def test_conf_cache_ttl_seconds_key(self):
+    def test_conf_cache_ttl_seconds_key(self) -> None:
         assert CONF_CACHE_TTL_SECONDS_KEY == "cache_ttl_seconds"
 
-    def test_conf_cache_timeout_seconds_key(self):
+    def test_conf_cache_timeout_seconds_key(self) -> None:
         assert CONF_CACHE_TIMEOUT_SECONDS_KEY == "cache_timeout_seconds"
 
-    def test_conf_client_id_key(self):
+    def test_conf_client_id_key(self) -> None:
         assert CONF_CLIENT_ID_KEY == "client_id"
 
-    def test_conf_client_secret_key(self):
+    def test_conf_client_secret_key(self) -> None:
         assert CONF_CLIENT_SECRET_KEY == "client_secret"
 
-    def test_conf_realm_key(self):
+    def test_conf_realm_key(self) -> None:
         assert CONF_REALM_KEY == "realm"
 
-    def test_conf_server_url_key(self):
+    def test_conf_server_url_key(self) -> None:
         assert CONF_SERVER_URL_KEY == "server_url"

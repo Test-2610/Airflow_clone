@@ -46,7 +46,7 @@ class TestAzureContainerRegistryHook:
         ],
         indirect=True,
     )
-    def test_get_conn(self, mocked_connection):
+    def test_get_conn(self, mocked_connection) -> None:
         hook = AzureContainerRegistryHook(conn_id=mocked_connection.conn_id)
         assert hook.connection is not None
         assert hook.connection.username == "myuser"

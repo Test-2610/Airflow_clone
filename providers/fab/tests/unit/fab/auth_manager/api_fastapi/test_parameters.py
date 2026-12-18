@@ -28,7 +28,7 @@ from airflow.providers.fab.auth_manager.api_fastapi.parameters import get_effect
 
 class TestParametersDependency:
     @patch("airflow.providers.fab.auth_manager.api_fastapi.parameters.conf")
-    def test_get_effective_limit_uses_fallback_when_zero(self, conf_mock):
+    def test_get_effective_limit_uses_fallback_when_zero(self, conf_mock) -> None:
         conf_mock.getint.side_effect = lambda section, option: {
             "maximum_page_limit": 100,
             "fallback_page_limit": 25,
@@ -59,7 +59,7 @@ class TestParametersDependency:
         assert any("exceeds the configured maximum page limit" in rec.getMessage() for rec in caplog.records)
 
     @patch("airflow.providers.fab.auth_manager.api_fastapi.parameters.conf")
-    def test_get_effective_limit_returns_given_value_when_within_range(self, conf_mock):
+    def test_get_effective_limit_returns_given_value_when_within_range(self, conf_mock) -> None:
         conf_mock.getint.side_effect = lambda section, option: {
             "maximum_page_limit": 200,
             "fallback_page_limit": 10,

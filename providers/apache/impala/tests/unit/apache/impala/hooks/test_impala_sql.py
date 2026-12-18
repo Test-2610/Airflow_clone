@@ -131,7 +131,7 @@ def test_sqlalchemy_url_property(
         ("SELECT 1", [(1,)]),
     ],
 )
-def test_impala_run_query(impala_hook, mock_connection, sql, expected_rows):
+def test_impala_run_query(impala_hook, mock_connection, sql, expected_rows) -> None:
     cursor = MagicMock()
     cursor.fetchall.return_value = expected_rows
     cursor.description = get_cursor_descriptions([f"col{i}" for i in range(len(expected_rows[0]))])
@@ -151,7 +151,7 @@ def test_impala_run_query(impala_hook, mock_connection, sql, expected_rows):
     assert result == expected_rows
 
 
-def test_get_sqlalchemy_engine(impala_hook, mock_connection, mocker):
+def test_get_sqlalchemy_engine(impala_hook, mock_connection, mocker) -> None:
     mock_create_engine = mocker.patch("airflow.providers.common.sql.hooks.sql.create_engine", autospec=True)
     mock_engine = MagicMock()
     mock_create_engine.return_value = mock_engine
@@ -173,7 +173,7 @@ def test_get_sqlalchemy_engine(impala_hook, mock_connection, mocker):
     assert actual_url.query == {}
 
 
-def test_get_url(impala_hook, mock_connection):
+def test_get_url(impala_hook, mock_connection) -> None:
     """Ensure get_uri() returns correct formatted URI for Impala connection"""
 
     mock_connection.host = "impala.company.com"
@@ -192,7 +192,7 @@ def test_get_url(impala_hook, mock_connection):
 
 
 @pytest.mark.parametrize("sql", ["", " ", "\n"])
-def test_run_with_empty_sql(impala_hook, sql):
+def test_run_with_empty_sql(impala_hook, sql) -> None:
     """Test that running an empty SQL string."""
     with pytest.raises(ValueError, match="List of SQL statements is empty"):
         impala_hook.run(sql)
@@ -214,7 +214,7 @@ def impala_hook_with_timeout(create_connection_without_db):
     return ImpalaHook(impala_conn_id="impala_with_timeout")
 
 
-def test_execution_timeout_exceeded(impala_hook_with_timeout):
+def test_execution_timeout_exceeded(impala_hook_with_timeout) -> None:
     test_sql = "SELECT * FROM big_table"
 
     with patch(

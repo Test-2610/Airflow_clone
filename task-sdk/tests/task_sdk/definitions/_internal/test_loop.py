@@ -113,7 +113,7 @@ def test_loop_dependencies_follow_terminal_instead_of_body_return():
     assert dag.get_task("body.terminal").trigger_rule == TriggerRule.ONE_SUCCESS
 
 
-def test_shared_terminal_with_two_teardowns_is_one_terminal_definition():
+def test_shared_terminal_with_two_teardowns_is_one_terminal_definition() -> None:
     @task_group
     def body():
         setup = BaseOperator(task_id="setup")
@@ -155,7 +155,7 @@ def test_conditional_loop_names_gate_after_condition_and_preserves_arguments(ter
 
 
 @pytest.mark.parametrize("condition", [lambda loop: True, partial(bool)])
-def test_condition_without_task_compatible_name_uses_internal_gate_name(condition):
+def test_condition_without_task_compatible_name_uses_internal_gate_name(condition) -> None:
     @task_group
     def body():
         BaseOperator(task_id="terminal")
@@ -168,7 +168,7 @@ def test_condition_without_task_compatible_name_uses_internal_gate_name(conditio
 
 
 @pytest.mark.parametrize("trigger_rule", [TriggerRule.ALL_DONE, TriggerRule.ONE_SUCCESS])
-def test_gate_inherits_body_trigger_rule_default(trigger_rule):
+def test_gate_inherits_body_trigger_rule_default(trigger_rule) -> None:
     @task_group(default_args={"trigger_rule": trigger_rule})
     def body():
         BaseOperator(task_id="terminal")
@@ -181,7 +181,7 @@ def test_gate_inherits_body_trigger_rule_default(trigger_rule):
 
 
 @pytest.mark.parametrize("max_iterations", [0, -1, True, 1.5, "2", None])
-def test_invalid_loop_limit_is_rejected(max_iterations):
+def test_invalid_loop_limit_is_rejected(max_iterations) -> None:
     @task_group
     def body():
         BaseOperator(task_id="task")
@@ -192,7 +192,7 @@ def test_invalid_loop_limit_is_rejected(max_iterations):
 
 
 @pytest.mark.parametrize("until", [False, 3, "condition"])
-def test_noncallable_condition_is_rejected(until):
+def test_noncallable_condition_is_rejected(until) -> None:
     @task_group
     def body():
         BaseOperator(task_id="task")
@@ -222,7 +222,7 @@ def test_async_condition_is_rejected(kind):
 
 
 @pytest.mark.parametrize("terminal_count", [0, 2])
-def test_loop_requires_one_terminal_task_definition(terminal_count):
+def test_loop_requires_one_terminal_task_definition(terminal_count) -> None:
     @task_group
     def body():
         for index in range(terminal_count):
@@ -250,7 +250,7 @@ def test_mapped_terminal_inside_ordinary_nested_group_is_allowed():
     assert dag.get_task(loop.gate_task_id).upstream_task_ids == {"body.nested.terminal"}
 
 
-def test_nested_loop_is_rejected_through_ordinary_groups():
+def test_nested_loop_is_rejected_through_ordinary_groups() -> None:
     @task_group
     def inner():
         BaseOperator(task_id="terminal")
@@ -265,7 +265,7 @@ def test_nested_loop_is_rejected_through_ordinary_groups():
             create_loop(outer, max_iterations=2)
 
 
-def test_mapping_whole_loop_is_rejected():
+def test_mapping_whole_loop_is_rejected() -> None:
     @task_group
     def body():
         BaseOperator(task_id="terminal")
@@ -341,7 +341,7 @@ def link_with_xcom_arg(member, consumer):
         link_with_xcom_arg,
     ],
 )
-def test_outside_task_depends_on_the_gate_not_on_the_loop_task(link):
+def test_outside_task_depends_on_the_gate_not_on_the_loop_task(link) -> None:
     dag, loop = make_edge_dag()
 
     link(dag.get_task("body.first"), dag.get_task("after"))
@@ -351,7 +351,7 @@ def test_outside_task_depends_on_the_gate_not_on_the_loop_task(link):
     assert dag.get_task("body.first").downstream_task_ids == {"body.second"}
 
 
-def test_task_group_edge_to_an_outside_task_uses_the_gate():
+def test_task_group_edge_to_an_outside_task_uses_the_gate() -> None:
     dag, loop = make_edge_dag()
 
     loop >> dag.get_task("after")
@@ -359,7 +359,7 @@ def test_task_group_edge_to_an_outside_task_uses_the_gate():
     assert dag.get_task("after").upstream_task_ids == {loop.gate_task_id}
 
 
-def test_edges_that_stay_inside_or_enter_the_loop_are_unchanged():
+def test_edges_that_stay_inside_or_enter_the_loop_are_unchanged() -> None:
     dag, loop = make_edge_dag()
 
     with dag, loop:
@@ -416,7 +416,7 @@ def test_mapped_consumer_expanded_over_a_loop_task_waits_for_the_gate():
     assert consumer.operator.upstream_task_ids == {loop.gate_task_id}
 
 
-def test_edge_to_an_outside_task_made_while_the_body_is_built_waits_for_the_gate():
+def test_edge_to_an_outside_task_made_while_the_body_is_built_waits_for_the_gate() -> None:
     with DAG("loop_early_edge", schedule=None) as dag:
         outside = BaseOperator(task_id="outside")
 

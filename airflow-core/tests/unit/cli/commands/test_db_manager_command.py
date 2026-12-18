@@ -84,7 +84,7 @@ class TestCliDbManager:
 
     @mock.patch("airflow.cli.commands.db_manager_command.settings.Session", autospec=True)
     @mock.patch("airflow.cli.commands.db_manager_command._get_db_manager")
-    def test_cli_resetdb_yes_calls_reset(self, mock_get_db_manager, mock_session):
+    def test_cli_resetdb_yes_calls_reset(self, mock_get_db_manager, mock_session) -> None:
         manager_name = "path.to.FakeDBManager"
         mock_get_db_manager.return_value = FakeDBManager
 
@@ -99,7 +99,7 @@ class TestCliDbManager:
 
     @mock.patch("airflow.cli.commands.db_manager_command.settings.Session", autospec=True)
     @mock.patch("airflow.cli.commands.db_manager_command._get_db_manager")
-    def test_cli_resetdb_skip_init(self, mock_get_db_manager, mock_session):
+    def test_cli_resetdb_skip_init(self, mock_get_db_manager, mock_session) -> None:
         manager_name = "path.to.FakeDBManager"
         mock_get_db_manager.return_value = FakeDBManager
 
@@ -113,7 +113,7 @@ class TestCliDbManager:
 
     @mock.patch("airflow.cli.commands.db_manager_command.settings.Session", autospec=True)
     @mock.patch("airflow.cli.commands.db_manager_command._get_db_manager")
-    def test_cli_resetdb_use_migration_files(self, mock_get_db_manager, mock_session):
+    def test_cli_resetdb_use_migration_files(self, mock_get_db_manager, mock_session) -> None:
         manager_name = "path.to.FakeDBManager"
         mock_get_db_manager.return_value = FakeDBManager
 
@@ -128,7 +128,7 @@ class TestCliDbManager:
 
     @mock.patch("airflow.cli.commands.db_manager_command.input")
     @mock.patch("airflow.cli.commands.db_manager_command._get_db_manager")
-    def test_cli_resetdb_prompt_yes(self, mock_get_db_manager, mock_input):
+    def test_cli_resetdb_prompt_yes(self, mock_get_db_manager, mock_input) -> None:
         mock_input.return_value = "Y"
         manager_name = "path.to.FakeDBManager"
         mock_get_db_manager.return_value = FakeDBManager
@@ -141,7 +141,7 @@ class TestCliDbManager:
 
     @mock.patch("airflow.cli.commands.db_manager_command.input")
     @mock.patch("airflow.cli.commands.db_manager_command._get_db_manager")
-    def test_cli_resetdb_prompt_cancel(self, mock_get_db_manager, mock_input):
+    def test_cli_resetdb_prompt_cancel(self, mock_get_db_manager, mock_input) -> None:
         mock_input.return_value = "n"
         manager_name = "path.to.FakeDBManager"
         FakeDBManager.raise_on_init = True
@@ -154,7 +154,7 @@ class TestCliDbManager:
     @mock.patch("airflow.cli.commands.db_manager_command.settings.Session", autospec=True)
     @mock.patch("airflow.cli.commands.db_manager_command._get_db_manager")
     @mock.patch("airflow.cli.commands.db_manager_command.run_db_migrate_command")
-    def test_cli_migrate_db(self, mock_run_db_migrate_cmd, mock_get_db_manager, mock_session):
+    def test_cli_migrate_db(self, mock_run_db_migrate_cmd, mock_get_db_manager, mock_session) -> None:
         manager_name = "path.to.FakeDBManager"
         FakeDBManager.revision_heads_map = {"2.10.0": "22ed7efa9da2"}
         mock_get_db_manager.return_value = FakeDBManager
@@ -174,7 +174,7 @@ class TestCliDbManager:
 
     @mock.patch("airflow.cli.commands.db_manager_command.settings.Session", autospec=True)
     @mock.patch("airflow.cli.commands.db_manager_command._get_db_manager")
-    def test_cli_migrate_db_calls_upgradedb_with_args(self, mock_get_db_manager, mock_session):
+    def test_cli_migrate_db_calls_upgradedb_with_args(self, mock_get_db_manager, mock_session) -> None:
         manager_name = "path.to.FakeDBManager"
         mock_get_db_manager.return_value = FakeDBManager
 
@@ -200,7 +200,7 @@ class TestCliDbManager:
 
     @mock.patch("airflow.cli.commands.db_manager_command.settings.Session", autospec=True)
     @mock.patch("airflow.cli.commands.db_manager_command._get_db_manager")
-    def test_cli_downgrade_db_calls_downgrade_with_args(self, mock_get_db_manager, mock_session):
+    def test_cli_downgrade_db_calls_downgrade_with_args(self, mock_get_db_manager, mock_session) -> None:
         manager_name = "path.to.FakeDBManager"
         mock_get_db_manager.return_value = FakeDBManager
 
@@ -226,7 +226,7 @@ class TestCliDbManager:
     @mock.patch("airflow.cli.commands.db_manager_command.settings.Session", autospec=True)
     @mock.patch("airflow.cli.commands.db_manager_command._get_db_manager")
     @mock.patch("airflow.cli.commands.db_manager_command.run_db_downgrade_command")
-    def test_cli_downgrade_db(self, mock_run_db_downgrade_cmd, mock_get_db_manager, mock_session):
+    def test_cli_downgrade_db(self, mock_run_db_downgrade_cmd, mock_get_db_manager, mock_session) -> None:
         manager_name = "path.to.FakeDBManager"
         FakeDBManager.revision_heads_map = {"2.10.0": "22ed7efa9da2"}
         mock_get_db_manager.return_value = FakeDBManager
@@ -245,7 +245,7 @@ class TestCliDbManager:
 
     @conf_vars({("database", "external_db_managers"): "path.to.manager.TestDBManager"})
     @mock.patch("airflow.cli.commands.db_manager_command.import_string")
-    def test_get_db_manager(self, mock_import_string):
+    def test_get_db_manager(self, mock_import_string) -> None:
         manager_name = "path.to.manager.TestDBManager"
         db_manager = db_manager_command._get_db_manager(manager_name)
         mock_import_string.assert_called_once_with("path.to.manager.TestDBManager")
@@ -253,7 +253,7 @@ class TestCliDbManager:
 
     @conf_vars({("database", "external_db_managers"): "path.to.manager.TestDBManager"})
     @mock.patch("airflow.cli.commands.db_manager_command.import_string")
-    def test_get_db_manager_raises(self, mock_import_string):
+    def test_get_db_manager_raises(self, mock_import_string) -> None:
         manager_name = "NonExistentDBManager"
         with pytest.raises(SystemExit):
             db_manager_command._get_db_manager(manager_name)

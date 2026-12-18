@@ -61,7 +61,7 @@ def build_chain(conn_ids: tuple[str | None, str | None] = (None, None)) -> Fallb
 
 
 class TestMemberStamp:
-    async def test_a_response_names_the_member_that_answered(self):
+    async def test_a_response_names_the_member_that_answered(self) -> None:
         chain = build_chain()
 
         result = await Agent(chain).run("go")
@@ -69,7 +69,7 @@ class TestMemberStamp:
         assert result.response.metadata[MEMBER_STAMP_KEY] == {MEMBER_MODEL_ID_KEY: "function:second"}
         assert get_member_model_id(result.response) == "function:second"
 
-    async def test_a_member_built_with_a_conn_id_stamps_it(self):
+    async def test_a_member_built_with_a_conn_id_stamps_it(self) -> None:
         chain = build_chain(conn_ids=("first_conn", "second_conn"))
 
         result = await Agent(chain).run("go")
@@ -88,10 +88,10 @@ class TestMemberStamp:
             pytest.param({MEMBER_STAMP_KEY: {MEMBER_CONN_ID_KEY: 3}}, id="conn id is not a string"),
         ],
     )
-    async def test_get_member_conn_id_without_a_usable_value(self, metadata):
+    async def test_get_member_conn_id_without_a_usable_value(self, metadata) -> None:
         assert get_member_conn_id(ModelResponse(parts=[TextPart("hi")], metadata=metadata)) is None
 
-    async def test_a_streamed_response_names_the_member_that_answered(self):
+    async def test_a_streamed_response_names_the_member_that_answered(self) -> None:
         chain = build_chain()
 
         async with Agent(chain).run_stream("go") as streamed:
@@ -99,7 +99,7 @@ class TestMemberStamp:
 
         assert get_member_model_id(streamed.response) == "function:second"
 
-    async def test_the_chain_keeps_its_own_identity(self):
+    async def test_the_chain_keeps_its_own_identity(self) -> None:
         chain = build_chain()
 
         assert chain.model_id == "fallback:function:first,function:second"

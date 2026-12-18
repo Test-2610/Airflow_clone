@@ -207,7 +207,7 @@ class TestUsersService:
         assert ex.value.status_code == 500
         assert "Failed to add user" in ex.value.detail
 
-    def test_resolve_roles_returns_found_and_missing(self, get_fab_auth_manager, security_manager):
+    def test_resolve_roles_returns_found_and_missing(self, get_fab_auth_manager, security_manager) -> None:
         found, missing = FABAuthManagerUsers._resolve_roles(
             security_manager,
             [Role(name="Admin"), Role(name="NOPE"), Role(name="Admin")],
@@ -215,7 +215,7 @@ class TestUsersService:
         assert [r.name for r in found] == ["Admin"]
         assert missing == ["NOPE"]
 
-    def test_get_user_success(self, get_fab_auth_manager, fab_auth_manager, security_manager):
+    def test_get_user_success(self, get_fab_auth_manager, fab_auth_manager, security_manager) -> None:
         user_obj = _make_user_obj(
             username="alice",
             email="alice@example.com",
@@ -233,7 +233,7 @@ class TestUsersService:
         assert out.email == "alice@example.com"
         security_manager.find_user.assert_called_once_with(username="alice")
 
-    def test_get_user_not_found(self, get_fab_auth_manager, fab_auth_manager, security_manager):
+    def test_get_user_not_found(self, get_fab_auth_manager, fab_auth_manager, security_manager) -> None:
         security_manager.find_user.return_value = None
         fab_auth_manager.security_manager = security_manager
         get_fab_auth_manager.return_value = fab_auth_manager
@@ -287,7 +287,7 @@ class TestUsersService:
         mock_create_session.assert_called_once_with(scoped=False)
         mock_create_session.return_value.__exit__.assert_called_once()
 
-    def test_update_user_success(self, get_fab_auth_manager, fab_auth_manager, security_manager):
+    def test_update_user_success(self, get_fab_auth_manager, fab_auth_manager, security_manager) -> None:
         user_obj = _make_user_obj(
             username="alice",
             email="alice@example.com",
@@ -443,7 +443,7 @@ class TestUsersService:
         assert exc.value.status_code == 500
         security_manager.reset_user_sessions.assert_not_called()
 
-    def test_update_user_not_found(self, get_fab_auth_manager, fab_auth_manager, security_manager):
+    def test_update_user_not_found(self, get_fab_auth_manager, fab_auth_manager, security_manager) -> None:
         security_manager.find_user.return_value = None
         fab_auth_manager.security_manager = security_manager
         get_fab_auth_manager.return_value = fab_auth_manager
@@ -675,7 +675,7 @@ class TestUsersService:
 
     # delete_user tests
 
-    def test_delete_user_success(self, get_fab_auth_manager, fab_auth_manager, security_manager):
+    def test_delete_user_success(self, get_fab_auth_manager, fab_auth_manager, security_manager) -> None:
         user_obj = _make_user_obj(
             username="alice",
             email="alice@example.com",
@@ -713,7 +713,7 @@ class TestUsersService:
 
         assert user_obj.id not in cache
 
-    def test_delete_user_not_found(self, get_fab_auth_manager, fab_auth_manager, security_manager):
+    def test_delete_user_not_found(self, get_fab_auth_manager, fab_auth_manager, security_manager) -> None:
         security_manager.find_user.return_value = None
         fab_auth_manager.security_manager = security_manager
         get_fab_auth_manager.return_value = fab_auth_manager

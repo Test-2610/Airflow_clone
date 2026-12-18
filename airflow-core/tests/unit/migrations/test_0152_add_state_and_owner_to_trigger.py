@@ -148,7 +148,7 @@ def _owners(engine) -> dict[int, tuple[str | None, dict | None]]:
         }
 
 
-def test_upgrade_records_the_owner_of_existing_task_and_callback_triggers(database_before_revision):
+def test_upgrade_records_the_owner_of_existing_task_and_callback_triggers(database_before_revision) -> None:
     ti_id, callback_id = uuid4(), uuid4()
     with database_before_revision.begin() as connection:
         task_trigger, callback_trigger, watcher_trigger = (_add_trigger(connection) for _ in range(3))
@@ -198,7 +198,7 @@ def test_upgrade_records_the_owner_of_existing_task_and_callback_triggers(databa
     }
 
 
-def test_downgrade_drops_the_new_columns(database_before_revision):
+def test_downgrade_drops_the_new_columns(database_before_revision) -> None:
     upgradedb(to_revision=REVISION)
     assert {c["name"] for c in inspect(database_before_revision).get_columns("trigger")} >= NEW_COLUMNS
 

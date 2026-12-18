@@ -47,7 +47,7 @@ TEST_USER3_EMAIL = "test-user3@example.com"
     "airflow.providers.fab.auth_manager.cli_commands.user_command.secrets.choice",
     side_effect=secrets.choice,
 )
-def test_create_password_uses_csprng_without_whitespace(mock_choice):
+def test_create_password_uses_csprng_without_whitespace(mock_choice) -> None:
     args = argparse.Namespace(use_random_password=True, password=None)
     password = user_command._create_password(args)
     assert mock_choice.call_count == 16
@@ -92,7 +92,7 @@ class TestCliUsers:
             session.delete(user)
         session.commit()
 
-    def test_cli_create_user_random_password(self):
+    def test_cli_create_user_random_password(self) -> None:
         args = self.parser.parse_args(
             [
                 "users",
@@ -112,7 +112,7 @@ class TestCliUsers:
         )
         user_command.users_create(args)
 
-    def test_cli_create_user_supplied_password(self):
+    def test_cli_create_user_supplied_password(self) -> None:
         args = self.parser.parse_args(
             [
                 "users",
@@ -133,7 +133,7 @@ class TestCliUsers:
         )
         user_command.users_create(args)
 
-    def test_cli_delete_user(self):
+    def test_cli_delete_user(self) -> None:
         args = self.parser.parse_args(
             [
                 "users",
@@ -164,7 +164,7 @@ class TestCliUsers:
             user_command.users_delete(args)
         assert 'User "test3" deleted' in stdout.getvalue()
 
-    def test_cli_delete_user_by_email(self):
+    def test_cli_delete_user_by_email(self) -> None:
         args = self.parser.parse_args(
             [
                 "users",
@@ -236,7 +236,7 @@ class TestCliUsers:
             ),
         ],
     )
-    def test_find_user_exceptions(self, args, raise_match):
+    def test_find_user_exceptions(self, args, raise_match) -> None:
         args = self.parser.parse_args(args)
         with pytest.raises(
             SystemExit,
@@ -244,7 +244,7 @@ class TestCliUsers:
         ):
             user_command._find_user(args)
 
-    def test_cli_list_users(self):
+    def test_cli_list_users(self) -> None:
         for i in range(3):
             args = self.parser.parse_args(
                 [
@@ -270,10 +270,10 @@ class TestCliUsers:
         for i in range(3):
             assert f"user{i}" in stdout
 
-    def test_cli_list_users_with_args(self):
+    def test_cli_list_users_with_args(self) -> None:
         user_command.users_list(self.parser.parse_args(["users", "list", "--output", "json"]))
 
-    def test_cli_import_users(self):
+    def test_cli_import_users(self) -> None:
         def assert_user_in_roles(email, roles):
             for role in roles:
                 assert _does_user_belong_to_role(self.appbuilder, email, role)
@@ -401,7 +401,7 @@ class TestCliUsers:
         )
         user_command.users_create(args)
 
-    def test_cli_add_user_role(self, create_user_test4):
+    def test_cli_add_user_role(self, create_user_test4) -> None:
         assert not _does_user_belong_to_role(
             appbuilder=self.appbuilder, email=TEST_USER1_EMAIL, rolename="Op"
         ), "User should not yet be a member of role 'Op'"
@@ -415,7 +415,7 @@ class TestCliUsers:
             "User should have been added to role 'Op'"
         )
 
-    def test_cli_remove_user_role(self, create_user_test4):
+    def test_cli_remove_user_role(self, create_user_test4) -> None:
         assert _does_user_belong_to_role(
             appbuilder=self.appbuilder, email=TEST_USER1_EMAIL, rolename="Viewer"
         ), "User should have been created with role 'Viewer'"
@@ -436,7 +436,7 @@ class TestCliUsers:
             ["Foo", '"Foo" is not a valid role. Valid roles are'],
         ],
     )
-    def test_cli_manage_add_role_exceptions(self, create_user_test4, role, message):
+    def test_cli_manage_add_role_exceptions(self, create_user_test4, role, message) -> None:
         args = self.parser.parse_args(["users", "add-role", "--username", "test4", "--role", role])
         with pytest.raises(SystemExit, match=message):
             user_command.add_role(args)
@@ -448,7 +448,7 @@ class TestCliUsers:
             ["Foo", '"Foo" is not a valid role. Valid roles are'],
         ],
     )
-    def test_cli_manage_remove_role_exceptions(self, create_user_test4, role, message):
+    def test_cli_manage_remove_role_exceptions(self, create_user_test4, role, message) -> None:
         args = self.parser.parse_args(["users", "remove-role", "--username", "test4", "--role", role])
         with pytest.raises(SystemExit, match=message):
             user_command.remove_role(args)
@@ -502,11 +502,11 @@ class TestCliUsers:
         ],
         ids=["Incorrect roles", "Empty roles", "Required field is missing", "Wrong input"],
     )
-    def test_cli_import_users_exceptions(self, user, message):
+    def test_cli_import_users_exceptions(self, user, message) -> None:
         with pytest.raises(SystemExit, match=re.escape(message)):
             self._import_users_from_file([user])
 
-    def test_cli_import_users_fails_when_user_cannot_be_created(self):
+    def test_cli_import_users_fails_when_user_cannot_be_created(self) -> None:
         self._import_users_from_file(
             [
                 {
@@ -534,7 +534,7 @@ class TestCliUsers:
                 ]
             )
 
-    def test_cli_reset_user_password(self):
+    def test_cli_reset_user_password(self) -> None:
         args = self.parser.parse_args(
             [
                 "users",
@@ -560,7 +560,7 @@ class TestCliUsers:
             user_command.user_reset_password(args)
         assert 'User "test3" password reset successfully' in stdout.getvalue()
 
-    def test_cli_reset_user_password_with_email(self):
+    def test_cli_reset_user_password_with_email(self) -> None:
         args = self.parser.parse_args(
             [
                 "users",

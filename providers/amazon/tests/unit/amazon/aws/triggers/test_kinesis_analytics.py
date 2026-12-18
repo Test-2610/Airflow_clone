@@ -35,7 +35,7 @@ BASE_TRIGGER_CLASSPATH = "airflow.providers.amazon.aws.triggers.kinesis_analytic
 class TestKinesisAnalyticsV2ApplicationOperationCompleteTrigger:
     APPLICATION_NAME = "demo"
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """Assert that arguments and classpath are correctly serialized."""
         trigger = KinesisAnalyticsV2ApplicationOperationCompleteTrigger(
             application_name=self.APPLICATION_NAME, waiter_name="application_start_complete"

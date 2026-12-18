@@ -97,7 +97,7 @@ class TestSFTPOperator:
         if os.path.exists(self.test_remote_dir):
             os.rmdir(self.test_remote_dir)
 
-    def test_default_args(self):
+    def test_default_args(self) -> None:
         operator = SFTPOperator(
             task_id="test_default_args",
             remote_filepath="/tmp/remote_file",
@@ -114,7 +114,7 @@ class TestSFTPOperator:
 
     @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Pickle support is removed in Airflow 3")
     @conf_vars({("core", "enable_xcom_pickling"): "True"})
-    def test_pickle_file_transfer_put(self, dag_maker):
+    def test_pickle_file_transfer_put(self, dag_maker) -> None:
         test_local_file_content = (
             b"This is local file content \n which is multiline "
             b"continuing....with other character\nanother line here \n this is last line"
@@ -148,7 +148,7 @@ class TestSFTPOperator:
 
     @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Pickle support is removed in Airflow 3")
     @conf_vars({("core", "enable_xcom_pickling"): "True"})
-    def test_file_transfer_no_intermediate_dir_error_put(self, dag_maker):
+    def test_file_transfer_no_intermediate_dir_error_put(self, dag_maker) -> None:
         test_local_file_content = (
             b"This is local file content \n which is multiline "
             b"continuing....with other character\nanother line here \n this is last line"
@@ -174,7 +174,7 @@ class TestSFTPOperator:
 
     @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Pickle support is removed in Airflow 3")
     @conf_vars({("core", "enable_xcom_pickling"): "True"})
-    def test_file_transfer_with_intermediate_dir_put(self, dag_maker):
+    def test_file_transfer_with_intermediate_dir_put(self, dag_maker) -> None:
         test_local_file_content = (
             b"This is local file content \n which is multiline "
             b"continuing....with other character\nanother line here \n this is last line"
@@ -205,7 +205,7 @@ class TestSFTPOperator:
         assert pulled.strip() == test_local_file_content
 
     @conf_vars({("core", "enable_xcom_pickling"): "False"})
-    def test_json_file_transfer_put(self, dag_maker):
+    def test_json_file_transfer_put(self, dag_maker) -> None:
         test_local_file_content = (
             b"This is local file content \n which is multiline "
             b"continuing....with other character\nanother line here \n this is last line"
@@ -244,7 +244,7 @@ class TestSFTPOperator:
 
     @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Pickle support is removed in Airflow 3")
     @conf_vars({("core", "enable_xcom_pickling"): "True"})
-    def test_pickle_file_transfer_get(self, dag_maker, create_remote_file_and_cleanup):
+    def test_pickle_file_transfer_get(self, dag_maker, create_remote_file_and_cleanup) -> None:
         with dag_maker(dag_id="unit_tests_sftp_op_pickle_file_transfer_get"):
             SFTPOperator(  # Get remote file to local.
                 task_id="test_sftp",
@@ -261,7 +261,7 @@ class TestSFTPOperator:
         assert content_received == self.test_remote_file_content
 
     @conf_vars({("core", "enable_xcom_pickling"): "False"})
-    def test_json_file_transfer_get(self, dag_maker, create_remote_file_and_cleanup):
+    def test_json_file_transfer_get(self, dag_maker, create_remote_file_and_cleanup) -> None:
         with dag_maker(dag_id="unit_tests_sftp_op_json_file_transfer_get"):
             SFTPOperator(  # Get remote file to local.
                 task_id="test_sftp",
@@ -376,7 +376,7 @@ class TestSFTPOperator:
             task_3.execute(None)
         assert task_3.sftp_hook.remote_host == "remotehost"
 
-    def test_unequal_local_remote_file_paths(self):
+    def test_unequal_local_remote_file_paths(self) -> None:
         with pytest.raises(ValueError, match="1 paths in local_filepath != 2 paths in remote_filepath"):
             SFTPOperator(
                 task_id="test_sftp_unequal_paths",
@@ -388,7 +388,7 @@ class TestSFTPOperator:
         "operation", ["GET", "Get", "get", "PUT", "Put", "put", "DELETE", "Delete", "delete"]
     )
     @mock.patch("airflow.providers.sftp.operators.sftp.SFTPHook.transfer", autospec=True)
-    def test_operation_is_case_insensitive(self, mock_transfer, operation):
+    def test_operation_is_case_insensitive(self, mock_transfer, operation) -> None:
         """Mixed-case operation values must not raise, matching the pre-refactor behavior."""
         local_filepath = None if operation.lower() == SFTPOperation.DELETE else "/tmp/test"
         SFTPOperator(
@@ -402,7 +402,7 @@ class TestSFTPOperator:
         assert mock_transfer.call_args.kwargs["operation"] == operation
 
     @mock.patch("airflow.providers.sftp.operators.sftp.SFTPHook.retrieve_file")
-    def test_str_filepaths_get(self, mock_get):
+    def test_str_filepaths_get(self, mock_get) -> None:
         local_filepath = "/tmp/test"
         remote_filepath = "/tmp/remotetest"
         SFTPOperator(
@@ -417,7 +417,7 @@ class TestSFTPOperator:
         assert args == (remote_filepath, local_filepath)
 
     @mock.patch("airflow.providers.sftp.operators.sftp.SFTPHook.retrieve_file")
-    def test_multiple_paths_get(self, mock_get):
+    def test_multiple_paths_get(self, mock_get) -> None:
         local_filepath = ["/tmp/ltest1", "/tmp/ltest2"]
         remote_filepath = ["/tmp/rtest1", "/tmp/rtest2"]
         sftp_op = SFTPOperator(
@@ -435,7 +435,7 @@ class TestSFTPOperator:
         assert args1 == (remote_filepath[1], local_filepath[1])
 
     @mock.patch("airflow.providers.sftp.operators.sftp.SFTPHook.retrieve_directory")
-    def test_str_dirpaths_get(self, mock_get):
+    def test_str_dirpaths_get(self, mock_get) -> None:
         local_dirpath = "/tmp_local"
         remote_dirpath = "/tmp"
         SFTPOperator(
@@ -450,7 +450,7 @@ class TestSFTPOperator:
         assert args == (remote_dirpath, local_dirpath)
 
     @mock.patch("airflow.providers.sftp.operators.sftp.SFTPHook.retrieve_directory_concurrently")
-    def test_str_dirpaths_get_concurrently(self, mock_get):
+    def test_str_dirpaths_get_concurrently(self, mock_get) -> None:
         local_dirpath = "/tmp_local"
         remote_dirpath = "/tmp"
         SFTPOperator(
@@ -465,7 +465,7 @@ class TestSFTPOperator:
         assert mock_get.call_args == mock.call(remote_dirpath, local_dirpath, workers=2, prefetch=True)
 
     @mock.patch("airflow.providers.sftp.operators.sftp.SFTPHook.store_file")
-    def test_str_filepaths_put(self, mock_get):
+    def test_str_filepaths_put(self, mock_get) -> None:
         local_filepath = "/tmp/test"
         remote_filepath = "/tmp/remotetest"
         SFTPOperator(
@@ -480,7 +480,7 @@ class TestSFTPOperator:
         assert args == (remote_filepath, local_filepath)
 
     @mock.patch("airflow.providers.sftp.operators.sftp.SFTPHook.store_file")
-    def test_multiple_paths_put(self, mock_put):
+    def test_multiple_paths_put(self, mock_put) -> None:
         local_filepath = ["/tmp/ltest1", "/tmp/ltest2"]
         remote_filepath = ["/tmp/rtest1", "/tmp/rtest2"]
         sftp_op = SFTPOperator(
@@ -498,7 +498,7 @@ class TestSFTPOperator:
         assert args1 == (remote_filepath[1], local_filepath[1])
 
     @mock.patch("airflow.providers.sftp.operators.sftp.SFTPHook.store_directory")
-    def test_str_dirpaths_put(self, mock_get):
+    def test_str_dirpaths_put(self, mock_get) -> None:
         local_dirpath = "/tmp"
         remote_dirpath = "/tmp_remote"
         SFTPOperator(
@@ -513,7 +513,7 @@ class TestSFTPOperator:
         assert args == (remote_dirpath, local_dirpath)
 
     @mock.patch("airflow.providers.sftp.operators.sftp.SFTPHook.store_directory_concurrently")
-    def test_str_dirpaths_put_concurrently(self, mock_get):
+    def test_str_dirpaths_put_concurrently(self, mock_get) -> None:
         local_dirpath = "/tmp"
         remote_dirpath = "/tmp_remote"
         SFTPOperator(
@@ -529,7 +529,7 @@ class TestSFTPOperator:
         assert args == (remote_dirpath, local_dirpath)
 
     @mock.patch("airflow.providers.sftp.operators.sftp.SFTPHook.retrieve_file")
-    def test_return_str_when_local_filepath_was_str(self, mock_get):
+    def test_return_str_when_local_filepath_was_str(self, mock_get) -> None:
         local_filepath = "/tmp/ltest1"
         remote_filepath = "/tmp/rtest1"
         sftp_op = SFTPOperator(
@@ -544,7 +544,7 @@ class TestSFTPOperator:
         assert return_value == local_filepath
 
     @mock.patch("airflow.providers.sftp.operators.sftp.SFTPHook.delete_file")
-    def test_str_filepaths_delete(self, mock_delete):
+    def test_str_filepaths_delete(self, mock_delete) -> None:
         remote_filepath = "/tmp/test"
         SFTPOperator(
             task_id="test_str_filepaths_delete",
@@ -557,7 +557,7 @@ class TestSFTPOperator:
         assert args == (remote_filepath,)
 
     @mock.patch("airflow.providers.sftp.operators.sftp.SFTPHook.delete_file")
-    def test_multiple_filepaths_delete(self, mock_delete):
+    def test_multiple_filepaths_delete(self, mock_delete) -> None:
         remote_filepath = ["/tmp/rtest1", "/tmp/rtest2"]
         SFTPOperator(
             task_id="test_multiple_filepaths_delete",
@@ -572,7 +572,7 @@ class TestSFTPOperator:
         assert args1 == (remote_filepath[1],)
 
     @mock.patch("airflow.providers.sftp.operators.sftp.SFTPHook.delete_directory")
-    def test_str_dirpaths_delete(self, mock_delete):
+    def test_str_dirpaths_delete(self, mock_delete) -> None:
         remote_filepath = "/tmp"
         SFTPOperator(
             task_id="test_str_dirpaths_delete",
@@ -593,7 +593,7 @@ class TestSFTPOperator:
     )
     @mock.patch("airflow.providers.sftp.operators.sftp.SFTPHook.delete_file")
     @mock.patch("airflow.providers.sftp.operators.sftp.SFTPHook.isdir")
-    def test_delete_missing_file_warns(self, mock_isdir, mock_delete, missing_error, caplog):
+    def test_delete_missing_file_warns(self, mock_isdir, mock_delete, missing_error, caplog) -> None:
         mock_isdir.return_value = False
         mock_delete.side_effect = missing_error
         remote_filepath = "/tmp/missing"
@@ -611,7 +611,7 @@ class TestSFTPOperator:
 
     @mock.patch("airflow.providers.sftp.operators.sftp.SFTPHook.delete_file")
     @mock.patch("airflow.providers.sftp.operators.sftp.SFTPHook.isdir")
-    def test_delete_permission_error_raises(self, mock_isdir, mock_delete):
+    def test_delete_permission_error_raises(self, mock_isdir, mock_delete) -> None:
         mock_isdir.return_value = False
         mock_delete.side_effect = PermissionError(errno.EACCES, "denied")
         remote_filepath = "/tmp/protected"
@@ -625,7 +625,7 @@ class TestSFTPOperator:
             ).execute(None)
 
     @mock.patch("airflow.providers.sftp.operators.sftp.SFTPHook.delete_file")
-    def test_local_filepath_exists_error_delete(self, mock_delete):
+    def test_local_filepath_exists_error_delete(self, mock_delete) -> None:
         local_filepath = "/tmp"
         remote_filepath = "/tmp_remote"
         with pytest.raises(ValueError, match="local_filepath should not be provided for delete operation"):
@@ -643,7 +643,7 @@ class TestSFTPOperator:
     )
     @mock.patch("airflow.providers.ssh.hooks.ssh.SSHHook.get_conn", spec=paramiko.SSHClient)
     @mock.patch("airflow.providers.ssh.hooks.ssh.SSHHook.get_connection", spec=Connection)
-    def test_extract_ssh_conn_id(self, get_connection, get_conn, operation, expected):
+    def test_extract_ssh_conn_id(self, get_connection, get_conn, operation, expected) -> None:
         get_connection.return_value = Connection(
             conn_id="sftp_conn_id",
             conn_type="sftp",
@@ -674,7 +674,7 @@ class TestSFTPOperator:
     )
     @mock.patch("airflow.providers.ssh.hooks.ssh.SSHHook.get_conn", spec=paramiko.SSHClient)
     @mock.patch("airflow.providers.ssh.hooks.ssh.SSHHook.get_connection", spec=Connection)
-    def test_extract_sftp_hook(self, get_connection, get_conn, operation, expected):
+    def test_extract_sftp_hook(self, get_connection, get_conn, operation, expected) -> None:
         get_connection.return_value = Connection(
             conn_id="sftp_conn_id",
             conn_type="sftp",
@@ -703,7 +703,7 @@ class TestSFTPOperator:
 class TestSFTPOperatorDeferrable:
     """Tests for SFTPOperator deferrable mode."""
 
-    def test_sftp_operator_defers_when_deferrable_true(self):
+    def test_sftp_operator_defers_when_deferrable_true(self) -> None:
         """Test that SFTPOperator defers when deferrable=True."""
         operator = SFTPOperator(
             task_id="test_sftp_defer",
@@ -719,7 +719,7 @@ class TestSFTPOperatorDeferrable:
         assert exc.value.method_name == "execute_complete"
 
     @mock.patch.dict("os.environ", {"AIRFLOW_CONN_MY_PROD_SFTP": "sftp://user@example.com"})
-    def test_sftp_operator_defer_uses_sftp_hook_conn_id_when_ssh_conn_id_unset(self):
+    def test_sftp_operator_defer_uses_sftp_hook_conn_id_when_ssh_conn_id_unset(self) -> None:
         """
         Assert that deferring honors a supplied sftp_hook's connection id.
 
@@ -765,7 +765,7 @@ class TestSFTPOperatorDeferrable:
         await trigger._get_async_hook()._get_conn()
         assert mock_connect.call_args.kwargs["known_hosts"] is None
 
-    def test_sftp_operator_defer_without_any_conn_id_raises(self):
+    def test_sftp_operator_defer_without_any_conn_id_raises(self) -> None:
         operator = SFTPOperator(
             task_id="test_sftp_defer_no_conn_id",
             sftp_hook=SFTPHook(ssh_conn_id=None, remote_host="example.com"),
@@ -777,7 +777,7 @@ class TestSFTPOperatorDeferrable:
         with pytest.raises(ValueError, match="requires a connection id"):
             operator.execute(context={})
 
-    def test_sftp_operator_execute_complete_success(self):
+    def test_sftp_operator_execute_complete_success(self) -> None:
         """Test execute_complete returns local_filepath on success."""
         operator = SFTPOperator(
             task_id="test_sftp_complete",
@@ -791,7 +791,7 @@ class TestSFTPOperatorDeferrable:
         result = operator.execute_complete(context={}, event=event)
         assert result == "/tmp/test.txt"
 
-    def test_sftp_operator_execute_complete_raises_on_error(self):
+    def test_sftp_operator_execute_complete_raises_on_error(self) -> None:
         """Test execute_complete raises AirflowException on error."""
         operator = SFTPOperator(
             task_id="test_sftp_error",
@@ -809,7 +809,7 @@ class TestSFTPOperatorDeferrable:
 class TestSFTPTransferTrigger:
     """Tests for SFTPTransferTrigger."""
 
-    def test_serialize_roundtrip(self):
+    def test_serialize_roundtrip(self) -> None:
         """Test that serialize() produces correct output for reconstruction."""
         trigger = SFTPTransferTrigger(
             sftp_conn_id="ssh_default",
@@ -834,7 +834,7 @@ class TestSFTPTransferTrigger:
         assert kwargs["prefetch"] is True
 
     @mock.patch("airflow.providers.sftp.triggers.sftp.SFTPHookAsync", autospec=True)
-    def test_get_async_hook_forwards_remote_host(self, mock_hook_async):
+    def test_get_async_hook_forwards_remote_host(self, mock_hook_async) -> None:
         """Test that an explicit remote_host override reaches SFTPHookAsync, not just the conn_id."""
         trigger = SFTPTransferTrigger(
             sftp_conn_id="ssh_default",
@@ -849,7 +849,7 @@ class TestSFTPTransferTrigger:
         )
 
     @mock.patch("airflow.providers.sftp.triggers.sftp.SFTPHookAsync", autospec=True)
-    def test_get_async_hook_defaults_remote_host_to_none(self, mock_hook_async):
+    def test_get_async_hook_defaults_remote_host_to_none(self, mock_hook_async) -> None:
         """Test that omitting remote_host does not force an unexpected host onto the hook."""
         trigger = SFTPTransferTrigger(
             sftp_conn_id="ssh_default",
@@ -860,7 +860,7 @@ class TestSFTPTransferTrigger:
         trigger._get_async_hook()
         mock_hook_async.assert_called_once_with(sftp_conn_id="ssh_default", host=None, no_host_key_check=None)
 
-    def test_run_success(self):
+    def test_run_success(self) -> None:
         """Test run() yields TriggerEvent with status success."""
         import asyncio
 
@@ -881,7 +881,7 @@ class TestSFTPTransferTrigger:
         assert len(events) == 1
         assert events[0].payload["status"] == "success"
 
-    def test_run_error(self):
+    def test_run_error(self) -> None:
         """Test run() yields TriggerEvent with status error on exception."""
         import asyncio
 

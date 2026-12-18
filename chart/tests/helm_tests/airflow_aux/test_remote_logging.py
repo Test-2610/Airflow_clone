@@ -35,7 +35,7 @@ LOGGING_CFG_REGEX = re.compile(r"\[logging]\n.*?\n\[", flags=re.RegexFlag.DOTALL
 class TestElasticsearchConfig:
     """Tests elasticsearch configuration behaviors."""
 
-    def test_should_not_generate_secret_document_if_elasticsearch_disabled(self):
+    def test_should_not_generate_secret_document_if_elasticsearch_disabled(self) -> None:
         docs = render_chart(
             values={"elasticsearch": {"enabled": False}},
             show_only=[ES_SECRET_TEMPLATE],
@@ -43,7 +43,7 @@ class TestElasticsearchConfig:
 
         assert len(docs) == 0
 
-    def test_should_raise_error_when_connection_not_provided(self):
+    def test_should_raise_error_when_connection_not_provided(self) -> None:
         with pytest.raises(CalledProcessError) as ex_ctx:
             render_chart(
                 values={
@@ -58,7 +58,7 @@ class TestElasticsearchConfig:
             "when using a Elasticsearch" in ex_ctx.value.stderr.decode()
         )
 
-    def test_should_raise_error_when_conflicting_options(self):
+    def test_should_raise_error_when_conflicting_options(self) -> None:
         with pytest.raises(CalledProcessError) as ex_ctx:
             render_chart(
                 values={
@@ -79,7 +79,7 @@ class TestElasticsearchConfig:
             in ex_ctx.value.stderr.decode()
         )
 
-    def test_scheduler_should_add_log_port_when_local_executor_and_elasticsearch_disabled(self):
+    def test_scheduler_should_add_log_port_when_local_executor_and_elasticsearch_disabled(self) -> None:
         docs = render_chart(
             values={"executor": "LocalExecutor"},
             show_only=[SCHEDULER_DEPLOYMENT_TEMPLATE],
@@ -89,7 +89,7 @@ class TestElasticsearchConfig:
             {"name": "worker-logs", "containerPort": 8793}
         ]
 
-    def test_scheduler_should_omit_log_port_when_elasticsearch_enabled(self):
+    def test_scheduler_should_omit_log_port_when_elasticsearch_enabled(self) -> None:
         docs = render_chart(
             values={
                 "executor": "LocalExecutor",
@@ -103,13 +103,13 @@ class TestElasticsearchConfig:
 
         assert "ports" not in jmespath.search("spec.template.spec.containers[0]", docs[0])
 
-    def test_env_should_omit_elasticsearch_host_var_if_es_disabled(self):
+    def test_env_should_omit_elasticsearch_host_var_if_es_disabled(self) -> None:
         docs = render_chart(show_only=[SCHEDULER_DEPLOYMENT_TEMPLATE])
 
         scheduler_env_keys = jmespath.search("spec.template.spec.containers[0].env[*].name", docs[0])
         assert "AIRFLOW__ELASTICSEARCH__HOST" not in scheduler_env_keys
 
-    def test_env_should_add_elasticsearch_host_var_if_es_enabled(self):
+    def test_env_should_add_elasticsearch_host_var_if_es_enabled(self) -> None:
         docs = render_chart(
             values={
                 "elasticsearch": {
@@ -127,7 +127,7 @@ class TestElasticsearchConfig:
             "valueFrom": {"secretKeyRef": {"name": "test-elastic-secret", "key": "connection"}},
         } in scheduler_env
 
-    def test_airflow_cfg_should_set_remote_logging_false_if_es_disabled(self):
+    def test_airflow_cfg_should_set_remote_logging_false_if_es_disabled(self) -> None:
         docs = render_chart(show_only=[CONFIGMAP_TEMPLATE])
 
         airflow_cfg_text = jmespath.search('data."airflow.cfg"', docs[0])
@@ -135,7 +135,7 @@ class TestElasticsearchConfig:
         logging_lines = LOGGING_CFG_REGEX.findall(airflow_cfg_text)[0].strip().splitlines()
         assert "remote_logging = False" in logging_lines
 
-    def test_airflow_cfg_should_set_remote_logging_true_if_es_enabled(self):
+    def test_airflow_cfg_should_set_remote_logging_true_if_es_enabled(self) -> None:
         docs = render_chart(
             values={
                 "elasticsearch": {
@@ -155,7 +155,7 @@ class TestElasticsearchConfig:
 class TestOpenSearchConfig:
     """Tests opensearch configuration behaviors."""
 
-    def test_should_not_generate_secret_document_if_opensearch_disabled(self):
+    def test_should_not_generate_secret_document_if_opensearch_disabled(self) -> None:
         docs = render_chart(
             values={"opensearch": {"enabled": False}},
             show_only=[OS_SECRET_TEMPLATE],
@@ -163,7 +163,7 @@ class TestOpenSearchConfig:
 
         assert len(docs) == 0
 
-    def test_should_raise_error_when_connection_not_provided(self):
+    def test_should_raise_error_when_connection_not_provided(self) -> None:
         with pytest.raises(CalledProcessError) as ex_ctx:
             render_chart(
                 values={
@@ -178,7 +178,7 @@ class TestOpenSearchConfig:
             "when using OpenSearch" in ex_ctx.value.stderr.decode()
         )
 
-    def test_should_raise_error_when_conflicting_options(self):
+    def test_should_raise_error_when_conflicting_options(self) -> None:
         with pytest.raises(CalledProcessError) as ex_ctx:
             render_chart(
                 values={
@@ -199,7 +199,7 @@ class TestOpenSearchConfig:
             in ex_ctx.value.stderr.decode()
         )
 
-    def test_scheduler_should_add_log_port_when_local_executor_and_opensearch_disabled(self):
+    def test_scheduler_should_add_log_port_when_local_executor_and_opensearch_disabled(self) -> None:
         docs = render_chart(
             values={"executor": "LocalExecutor"},
             show_only=[SCHEDULER_DEPLOYMENT_TEMPLATE],
@@ -209,7 +209,7 @@ class TestOpenSearchConfig:
             {"name": "worker-logs", "containerPort": 8793}
         ]
 
-    def test_scheduler_should_omit_log_port_when_opensearch_enabled(self):
+    def test_scheduler_should_omit_log_port_when_opensearch_enabled(self) -> None:
         docs = render_chart(
             values={
                 "executor": "LocalExecutor",
@@ -223,13 +223,13 @@ class TestOpenSearchConfig:
 
         assert "ports" not in jmespath.search("spec.template.spec.containers[0]", docs[0])
 
-    def test_env_should_omit_opensearch_host_var_if_os_disabled(self):
+    def test_env_should_omit_opensearch_host_var_if_os_disabled(self) -> None:
         docs = render_chart(show_only=[SCHEDULER_DEPLOYMENT_TEMPLATE])
 
         scheduler_env_keys = jmespath.search("spec.template.spec.containers[0].env[*].name", docs[0])
         assert "AIRFLOW__OPENSEARCH__HOST" not in scheduler_env_keys
 
-    def test_env_should_add_opensearch_host_var_if_os_enabled(self):
+    def test_env_should_add_opensearch_host_var_if_os_enabled(self) -> None:
         docs = render_chart(
             values={
                 "opensearch": {
@@ -246,7 +246,7 @@ class TestOpenSearchConfig:
             "valueFrom": {"secretKeyRef": {"name": "test-opensearch-secret", "key": "connection"}},
         } in scheduler_env
 
-    def test_airflow_cfg_should_set_remote_logging_false_if_os_disabled(self):
+    def test_airflow_cfg_should_set_remote_logging_false_if_os_disabled(self) -> None:
         docs = render_chart(show_only=[CONFIGMAP_TEMPLATE])
 
         airflow_cfg_text = jmespath.search('data."airflow.cfg"', docs[0])
@@ -254,7 +254,7 @@ class TestOpenSearchConfig:
         logging_lines = LOGGING_CFG_REGEX.findall(airflow_cfg_text)[0].strip().splitlines()
         assert "remote_logging = False" in logging_lines
 
-    def test_airflow_cfg_should_set_remote_logging_true_if_os_enabled(self):
+    def test_airflow_cfg_should_set_remote_logging_true_if_os_enabled(self) -> None:
         docs = render_chart(
             values={
                 "opensearch": {
@@ -271,7 +271,7 @@ class TestOpenSearchConfig:
         assert "remote_logging = True" in logging_lines
 
 
-def test_should_raise_error_when_both_elasticsearch_and_opensearch_enabled():
+def test_should_raise_error_when_both_elasticsearch_and_opensearch_enabled() -> None:
     with pytest.raises(CalledProcessError) as ex_ctx:
         render_chart(
             values={

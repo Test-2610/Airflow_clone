@@ -82,7 +82,7 @@ from tests_common.test_utils.db import clear_db_dag_bundles, clear_db_dags
 
 
 @pytest.mark.db_test
-def test_build_dag_run_access_requests_batches_team_lookup():
+def test_build_dag_run_access_requests_batches_team_lookup() -> None:
     """The bulk dag-run team resolution must be a single query regardless of Dag count (no N+1)."""
     entity_methods = [(f"dag_{i}", "GET") for i in range(25)]
     with assert_queries_count(1):
@@ -91,13 +91,13 @@ def test_build_dag_run_access_requests_batches_team_lookup():
 
 
 @pytest.mark.db_test
-def test_build_dag_run_access_requests_empty_skips_query():
+def test_build_dag_run_access_requests_empty_skips_query() -> None:
     with assert_queries_count(0):
         assert _build_dag_run_access_requests([]) == []
 
 
 @pytest.mark.db_test
-def test_build_dag_run_access_requests_includes_team_name(testing_team):
+def test_build_dag_run_access_requests_includes_team_name(testing_team) -> None:
     """A team-owned Dag must surface its team name in the generated access request."""
     session = settings.Session()
     bundle = DagBundleModel(name="team-owned-bundle")
@@ -161,7 +161,7 @@ class TestFastApiSecurity:
             yield lookup_session
 
     @patch("airflow.api_fastapi.core_api.security.get_auth_manager")
-    async def test_resolve_user_from_token(self, mock_get_auth_manager):
+    async def test_resolve_user_from_token(self, mock_get_auth_manager) -> None:
         token_str = "test-token"
         user = SimpleAuthManagerUser(username="username", role="admin")
 
@@ -175,7 +175,7 @@ class TestFastApiSecurity:
         assert result == user
 
     @patch("airflow.api_fastapi.core_api.security.get_auth_manager")
-    async def test_get_user_wrong_token(self, mock_get_auth_manager):
+    async def test_get_user_wrong_token(self, mock_get_auth_manager) -> None:
         token_str = "test-token"
 
         auth_manager = AsyncMock()
@@ -188,7 +188,7 @@ class TestFastApiSecurity:
         auth_manager.get_user_from_token.assert_called_once_with(token_str)
 
     @patch("airflow.api_fastapi.core_api.security.get_auth_manager")
-    async def test_get_user_expired_token(self, mock_get_auth_manager):
+    async def test_get_user_expired_token(self, mock_get_auth_manager) -> None:
         token_str = "test-token"
 
         auth_manager = AsyncMock()
@@ -200,13 +200,13 @@ class TestFastApiSecurity:
 
         auth_manager.get_user_from_token.assert_called_once_with(token_str)
 
-    async def test_resolve_user_from_token_no_token_raises(self):
+    async def test_resolve_user_from_token_no_token_raises(self) -> None:
         """No token always produces 401; public-user fallback is handled by middleware, not here."""
         with pytest.raises(HTTPException, match="Not authenticated"):
             await resolve_user_from_token(None)
 
     @patch("airflow.api_fastapi.core_api.security.resolve_user_from_token")
-    async def test_get_user_with_trusted_request_state(self, mock_resolve_user_from_token):
+    async def test_get_user_with_trusted_request_state(self, mock_resolve_user_from_token) -> None:
         """A `request.state.user` paired with the trust sentinel is honoured."""
         from airflow.api_fastapi.core_api.security import USER_INJECTED_BY_TRUSTED_MIDDLEWARE
 
@@ -244,7 +244,7 @@ class TestFastApiSecurity:
         mock_resolve_user_from_token.assert_called_once_with("cookie_token")
 
     @patch("airflow.api_fastapi.core_api.security.resolve_user_from_token")
-    async def test_get_user_explicit_credential_beats_cookie_user(self, mock_resolve_user_from_token):
+    async def test_get_user_explicit_credential_beats_cookie_user(self, mock_resolve_user_from_token) -> None:
         """An explicitly supplied credential wins over the cookie-derived session user.
 
         `JWTRefreshMiddleware` resolves a user from the `_token` cookie alone and stamps
@@ -309,7 +309,7 @@ class TestFastApiSecurity:
         mock_resolve_user_from_token.assert_called_once_with(expected)
 
     @patch("airflow.api_fastapi.core_api.security.get_user", autospec=True)
-    async def test_get_optional_user_returns_authenticated_user(self, mock_get_user):
+    async def test_get_optional_user_returns_authenticated_user(self, mock_get_user) -> None:
         user = SimpleAuthManagerUser(username="username", role="admin")
         mock_get_user.return_value = user
         request = Mock(spec=Request)
@@ -325,7 +325,7 @@ class TestFastApiSecurity:
         assert await get_optional_user(Mock(spec=Request), None) is None
 
     @patch("airflow.api_fastapi.core_api.security.get_user", autospec=True)
-    async def test_get_optional_user_propagates_other_http_errors(self, mock_get_user):
+    async def test_get_optional_user_propagates_other_http_errors(self, mock_get_user) -> None:
         mock_get_user.side_effect = HTTPException(status_code=500)
 
         with pytest.raises(HTTPException) as error:
@@ -960,7 +960,7 @@ class TestFastApiSecurity:
         ],
     )
     @conf_vars({("api", "base_url"): "https://server_base_url.com/prefix"})
-    def test_is_safe_url(self, url, expected_is_safe):
+    def test_is_safe_url(self, url, expected_is_safe) -> None:
         request = Mock()
         request.base_url = "https://requesting_server_base_url.com/prefix2"
         assert is_safe_url(url, request=request) == expected_is_safe
@@ -991,7 +991,7 @@ class TestFastApiSecurity:
             ("/some_page", True),
         ],
     )
-    def test_is_safe_url_without_prefix(self, url, expected_is_safe):
+    def test_is_safe_url_without_prefix(self, url, expected_is_safe) -> None:
         request = Mock()
         request.base_url = "https://requesting_server_base_url.com/"
         assert is_safe_url(url, request=request) == expected_is_safe
@@ -1008,7 +1008,7 @@ class TestFastApiSecurity:
             ("%2F..%2F..%2F..%2F..%2Fsome_page%3Fwith_param%3D3", False),
         ],
     )
-    def test_is_safe_url_with_base_url_unset(self, url, expected_is_safe):
+    def test_is_safe_url_with_base_url_unset(self, url, expected_is_safe) -> None:
         request = Mock()
         request.base_url = "https://requesting_server_base_url.com/prefix2"
         assert is_safe_url(url, request=request) == expected_is_safe
@@ -1019,7 +1019,7 @@ class TestFastApiSecurity:
         [None, "team1"],
     )
     @patch("airflow.api_fastapi.core_api.security.get_auth_manager")
-    async def test_requires_access_connection(self, mock_get_auth_manager, team_name, lookup_session):
+    async def test_requires_access_connection(self, mock_get_auth_manager, team_name, lookup_session) -> None:
         auth_manager = Mock()
         auth_manager.is_authorized_connection.return_value = True
         mock_get_auth_manager.return_value = auth_manager
@@ -1317,7 +1317,7 @@ class TestFastApiSecurity:
         [None, "team1"],
     )
     @patch("airflow.api_fastapi.core_api.security.get_auth_manager")
-    async def test_requires_access_variable(self, mock_get_auth_manager, team_name, lookup_session):
+    async def test_requires_access_variable(self, mock_get_auth_manager, team_name, lookup_session) -> None:
         auth_manager = Mock()
         auth_manager.is_authorized_variable.return_value = True
         mock_get_auth_manager.return_value = auth_manager
@@ -1483,7 +1483,7 @@ class TestFastApiSecurity:
         [None, "team1"],
     )
     @patch("airflow.api_fastapi.core_api.security.get_auth_manager")
-    async def test_requires_access_pool(self, mock_get_auth_manager, team_name, lookup_session):
+    async def test_requires_access_pool(self, mock_get_auth_manager, team_name, lookup_session) -> None:
         auth_manager = Mock()
         auth_manager.is_authorized_pool.return_value = True
         mock_get_auth_manager.return_value = auth_manager
@@ -1505,7 +1505,7 @@ class TestFastApiSecurity:
 
     @pytest.mark.db_test
     @patch("airflow.api_fastapi.core_api.security.get_auth_manager")
-    async def test_requires_access_pool_team_from_body(self, mock_get_auth_manager, lookup_session):
+    async def test_requires_access_pool_team_from_body(self, mock_get_auth_manager, lookup_session) -> None:
         """When pool doesn't exist yet (POST), team_name is read from request body."""
         auth_manager = Mock()
         auth_manager.is_authorized_pool.return_value = True
@@ -1806,11 +1806,11 @@ class TestFastApiSecurity:
             ),
         ],
     )
-    def test_permitted_asset_filters_scope_on_asset_id(self, filter_class, model, expected_column):
+    def test_permitted_asset_filters_scope_on_asset_id(self, filter_class, model, expected_column) -> None:
         rendered = str(filter_class({1, 2}).to_orm(select(model)))
         assert expected_column in rendered
 
-    def test_permitted_asset_event_filter_keeps_events_of_deleted_assets(self):
+    def test_permitted_asset_event_filter_keeps_events_of_deleted_assets(self) -> None:
         rendered = str(PermittedAssetEventByAssetFilter({1}).to_orm(select(AssetEvent)))
         assert "asset_event.asset_id NOT IN (SELECT asset.id" in rendered
 
@@ -1821,7 +1821,7 @@ class TestFastApiSecurity:
             pytest.param(PermittedAssetEventByAssetFilter, id="events"),
         ],
     )
-    def test_permitted_asset_filter_factory(self, filter_class):
+    def test_permitted_asset_filter_factory(self, filter_class) -> None:
         auth_manager = Mock(spec=BaseAuthManager)
         auth_manager.get_authorized_assets.return_value = {1, 3}
         user = Mock(spec=BaseUser)
@@ -1887,7 +1887,7 @@ class TestFastApiSecurity:
 class TestAuthManagerDependency:
     """Test the auth_manager_from_app dependency function."""
 
-    def test_auth_manager_from_app_returns_instance_from_state(self):
+    def test_auth_manager_from_app_returns_instance_from_state(self) -> None:
         """Test that auth_manager_from_app correctly retrieves auth_manager from app.state."""
         from airflow.api_fastapi.core_api.security import auth_manager_from_app
 
@@ -1904,7 +1904,7 @@ class TestAuthManagerDependency:
         # Assert it returns the correct auth manager
         assert result is mock_auth_manager
 
-    def test_auth_manager_from_app_integration_with_test_client(self, test_client):
+    def test_auth_manager_from_app_integration_with_test_client(self, test_client) -> None:
         """Test that auth_manager_from_app works with the test client setup."""
         from airflow.api_fastapi.core_api.security import auth_manager_from_app
 

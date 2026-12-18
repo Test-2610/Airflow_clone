@@ -28,7 +28,7 @@ ACCESS_VIEW_SHIM_MODULE = "airflow.providers.common.compat.security.access_view"
 
 
 @pytest.mark.parametrize("member_name", ["IMPORT_ERRORS_ALL", "AUDIT_LOGS_ALL", "REPARSE_ALL"])
-def test_resolves_to_the_core_access_view_member_or_none(member_name):
+def test_resolves_to_the_core_access_view_member_or_none(member_name) -> None:
     """The shim mirrors the running Airflow version: the ``AccessView`` member on an Airflow version that
     defines it (>= 3.4.0), otherwise ``None``. Kept version-agnostic so it holds
     across the whole provider compatibility matrix, including Airflow versions that predate the
@@ -46,7 +46,7 @@ def test_resolves_to_the_core_access_view_member_or_none(member_name):
     assert getattr(shim, f"{member_name}_ACCESS_VIEW") is expected
 
 
-def test_is_none_on_older_core_without_the_member():
+def test_is_none_on_older_core_without_the_member() -> None:
     """On an Airflow version that predates the new ``AccessView`` members the shim resolves to ``None``."""
 
     class _AccessViewWithoutNewMembers:

@@ -127,7 +127,7 @@ class TestCloudMonitoringListAlertPoliciesOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_monitoring.CloudMonitoringHook", autospec=True
     )
-    def test_execute_preserves_formatted_result(self, mock_hook, format_, policies):
+    def test_execute_preserves_formatted_result(self, mock_hook, format_, policies) -> None:
         operator = CloudMonitoringListAlertPoliciesOperator(
             task_id=TEST_TASK_ID, filter_=TEST_FILTER, format_=format_
         )
@@ -148,7 +148,7 @@ class TestCloudMonitoringListAlertPoliciesOperator:
         assert result is policies
 
     @mock.patch("airflow.providers.google.cloud.operators.cloud_monitoring.CloudMonitoringHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = CloudMonitoringListAlertPoliciesOperator(task_id=TEST_TASK_ID, filter_=TEST_FILTER)
         mock_hook.return_value.list_alert_policies.return_value = [AlertPolicy(name="test-name")]
         result = operator.execute(context=mock.MagicMock())
@@ -177,7 +177,7 @@ class TestCloudMonitoringListAlertPoliciesOperator:
 
 class TestCloudMonitoringEnableAlertPoliciesOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_monitoring.CloudMonitoringHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = CloudMonitoringEnableAlertPoliciesOperator(task_id=TEST_TASK_ID, filter_=TEST_FILTER)
         operator.execute(context=mock.MagicMock())
         mock_hook.return_value.enable_alert_policies.assert_called_once_with(
@@ -187,7 +187,7 @@ class TestCloudMonitoringEnableAlertPoliciesOperator:
 
 class TestCloudMonitoringDisableAlertPoliciesOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_monitoring.CloudMonitoringHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = CloudMonitoringDisableAlertPoliciesOperator(task_id=TEST_TASK_ID, filter_=TEST_FILTER)
         operator.execute(context=mock.MagicMock())
         mock_hook.return_value.disable_alert_policies.assert_called_once_with(
@@ -197,7 +197,7 @@ class TestCloudMonitoringDisableAlertPoliciesOperator:
 
 class TestCloudMonitoringUpsertAlertsOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_monitoring.CloudMonitoringHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = CloudMonitoringUpsertAlertOperator(
             task_id=TEST_TASK_ID, alerts=json.dumps({"policies": [TEST_ALERT_POLICY_1, TEST_ALERT_POLICY_2]})
         )
@@ -213,7 +213,7 @@ class TestCloudMonitoringUpsertAlertsOperator:
 
 class TestCloudMonitoringDeleteAlertOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_monitoring.CloudMonitoringHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = CloudMonitoringDeleteAlertOperator(
             task_id=TEST_TASK_ID,
             name="test-alert",
@@ -235,7 +235,7 @@ class TestCloudMonitoringListNotificationChannelsOperator:
     @mock.patch(
         "airflow.providers.google.cloud.operators.cloud_monitoring.CloudMonitoringHook", autospec=True
     )
-    def test_execute_preserves_formatted_result(self, mock_hook, format_, channels):
+    def test_execute_preserves_formatted_result(self, mock_hook, format_, channels) -> None:
         operator = CloudMonitoringListNotificationChannelsOperator(
             task_id=TEST_TASK_ID, filter_=TEST_FILTER, format_=format_
         )
@@ -256,7 +256,7 @@ class TestCloudMonitoringListNotificationChannelsOperator:
         assert result is channels
 
     @mock.patch("airflow.providers.google.cloud.operators.cloud_monitoring.CloudMonitoringHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = CloudMonitoringListNotificationChannelsOperator(task_id=TEST_TASK_ID, filter_=TEST_FILTER)
         mock_hook.return_value.list_notification_channels.return_value = [
             NotificationChannel(name="test-123")
@@ -304,7 +304,7 @@ class TestCloudMonitoringListNotificationChannelsOperator:
 
 class TestCloudMonitoringEnableNotificationChannelsOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_monitoring.CloudMonitoringHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = CloudMonitoringEnableNotificationChannelsOperator(
             task_id=TEST_TASK_ID, filter_=TEST_FILTER
         )
@@ -316,7 +316,7 @@ class TestCloudMonitoringEnableNotificationChannelsOperator:
 
 class TestCloudMonitoringDisableNotificationChannelsOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_monitoring.CloudMonitoringHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = CloudMonitoringDisableNotificationChannelsOperator(
             task_id=TEST_TASK_ID, filter_=TEST_FILTER
         )
@@ -328,7 +328,7 @@ class TestCloudMonitoringDisableNotificationChannelsOperator:
 
 class TestCloudMonitoringUpsertChannelOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_monitoring.CloudMonitoringHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = CloudMonitoringUpsertNotificationChannelOperator(
             task_id=TEST_TASK_ID,
             channels=json.dumps({"channels": [TEST_NOTIFICATION_CHANNEL_1, TEST_NOTIFICATION_CHANNEL_2]}),
@@ -345,7 +345,7 @@ class TestCloudMonitoringUpsertChannelOperator:
 
 class TestCloudMonitoringDeleteNotificationChannelOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_monitoring.CloudMonitoringHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = CloudMonitoringDeleteNotificationChannelOperator(
             task_id=TEST_TASK_ID,
             name="test-channel",

@@ -68,7 +68,7 @@ class TestBigQueryDataTransferHook:
             self.hook = BigQueryDataTransferServiceHook()
             self.hook.get_credentials = mock.MagicMock(return_value=CREDENTIALS)
 
-    def test_disable_auto_scheduling(self):
+    def test_disable_auto_scheduling(self) -> None:
         expected = deepcopy(TRANSFER_CONFIG)
         expected.schedule_options.disable_auto_scheduling = True
         assert expected == self.hook._disable_auto_scheduling(TRANSFER_CONFIG)
@@ -76,7 +76,7 @@ class TestBigQueryDataTransferHook:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.bigquery_dts.DataTransferServiceClient.create_transfer_config"
     )
-    def test_create_transfer_config(self, service_mock):
+    def test_create_transfer_config(self, service_mock) -> None:
         self.hook.create_transfer_config(transfer_config=TRANSFER_CONFIG, project_id=PROJECT_ID)
         parent = f"projects/{PROJECT_ID}"
         expected_config = deepcopy(TRANSFER_CONFIG)
@@ -91,7 +91,7 @@ class TestBigQueryDataTransferHook:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.bigquery_dts.DataTransferServiceClient.delete_transfer_config"
     )
-    def test_delete_transfer_config(self, service_mock):
+    def test_delete_transfer_config(self, service_mock) -> None:
         self.hook.delete_transfer_config(transfer_config_id=TRANSFER_CONFIG_ID, project_id=PROJECT_ID)
 
         name = f"projects/{PROJECT_ID}/transferConfigs/{TRANSFER_CONFIG_ID}"
@@ -103,7 +103,7 @@ class TestBigQueryDataTransferHook:
         "airflow.providers.google.cloud.hooks.bigquery_dts."
         "DataTransferServiceClient.start_manual_transfer_runs"
     )
-    def test_start_manual_transfer_runs(self, service_mock):
+    def test_start_manual_transfer_runs(self, service_mock) -> None:
         self.hook.start_manual_transfer_runs(transfer_config_id=TRANSFER_CONFIG_ID, project_id=PROJECT_ID)
 
         parent = f"projects/{PROJECT_ID}/transferConfigs/{TRANSFER_CONFIG_ID}"
@@ -117,7 +117,7 @@ class TestBigQueryDataTransferHook:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.bigquery_dts.DataTransferServiceClient.get_transfer_run"
     )
-    def test_get_transfer_run(self, service_mock):
+    def test_get_transfer_run(self, service_mock) -> None:
         self.hook.get_transfer_run(
             run_id=RUN_ID, transfer_config_id=TRANSFER_CONFIG_ID, project_id=PROJECT_ID
         )
@@ -145,7 +145,7 @@ class TestAsyncBigQueryDataTransferServiceHook:
 
     @pytest.mark.db_test
     @pytest.mark.asyncio
-    async def test_get_transfer_run(self, mock_client, hook):
+    async def test_get_transfer_run(self, mock_client, hook) -> None:
         transfer_result = Future()
         transfer_result.set_result(mock.MagicMock())
         mock_client.return_value.get_transfer_run = mock.MagicMock(return_value=transfer_result)
@@ -165,7 +165,7 @@ class TestAsyncBigQueryDataTransferServiceHook:
         )
 
 
-def test_deprecated_biqquery_hook_warns_and_subclasses_new_hook():
+def test_deprecated_biqquery_hook_warns_and_subclasses_new_hook() -> None:
     with mock.patch(
         "airflow.providers.google.cloud.hooks.bigquery_dts.GoogleBaseHook.__init__",
         new=mock_base_gcp_hook_no_default_project_id,
@@ -175,7 +175,7 @@ def test_deprecated_biqquery_hook_warns_and_subclasses_new_hook():
     assert isinstance(hook, BigQueryDataTransferServiceHook)
 
 
-def test_deprecated_async_biqquery_hook_warns_and_subclasses_new_hook():
+def test_deprecated_async_biqquery_hook_warns_and_subclasses_new_hook() -> None:
     with pytest.warns(AirflowProviderDeprecationWarning, match="AsyncBigQueryDataTransferServiceHook"):
         hook = AsyncBiqQueryDataTransferServiceHook()
     assert isinstance(hook, AsyncBigQueryDataTransferServiceHook)

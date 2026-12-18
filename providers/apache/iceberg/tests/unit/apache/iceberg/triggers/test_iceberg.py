@@ -61,7 +61,7 @@ async def _collect(trigger: IcebergTableSnapshotTrigger, count: int, timeout: fl
     return payloads
 
 
-def test_serialize_round_trip():
+def test_serialize_round_trip() -> None:
     trigger = IcebergTableSnapshotTrigger(
         table="db.tbl", iceberg_conn_id="my_conn", branch="audit", poll_interval=5
     )
@@ -78,7 +78,7 @@ def test_serialize_round_trip():
     assert IcebergTableSnapshotTrigger(**kwargs).serialize() == (classpath, kwargs)
 
 
-def test_rejects_table_without_namespace():
+def test_rejects_table_without_namespace() -> None:
     with pytest.raises(ValueError, match="fully-qualified table name"):
         IcebergTableSnapshotTrigger(table="orders")
 
@@ -101,7 +101,7 @@ def _shared_stream_key(trigger):
         pytest.param({"table": "db.tbl", "poll_interval": 5}, id="interval"),
     ],
 )
-def test_the_triggerer_reaches_run(kwargs):
+def test_the_triggerer_reaches_run(kwargs) -> None:
     """A non-None key sends the triggerer to filter_shared_stream instead of run().
 
     Declaring one without also implementing open_shared_stream and filter_shared_stream
@@ -112,7 +112,7 @@ def test_the_triggerer_reaches_run(kwargs):
 
 
 @pytest.mark.asyncio
-async def test_emits_current_head_on_first_poll():
+async def test_emits_current_head_on_first_poll() -> None:
     """With no watermark the current head is itself the first event."""
     with patch(LOAD_TABLE, return_value=_table_at(111)):
         payloads = await _collect(IcebergTableSnapshotTrigger(table="db.tbl", poll_interval=0.01), 1)
@@ -123,7 +123,7 @@ async def test_emits_current_head_on_first_poll():
 
 
 @pytest.mark.asyncio
-async def test_silent_while_head_is_unchanged():
+async def test_silent_while_head_is_unchanged() -> None:
     """A table that has not committed must not schedule anything."""
     with patch(LOAD_TABLE, return_value=_table_at(111)):
         trigger = IcebergTableSnapshotTrigger(table="db.tbl", poll_interval=0.01, last_seen_snapshot_id=111)
@@ -133,7 +133,7 @@ async def test_silent_while_head_is_unchanged():
 
 
 @pytest.mark.asyncio
-async def test_emits_once_per_new_snapshot():
+async def test_emits_once_per_new_snapshot() -> None:
     """Each commit produces exactly one event carrying the snapshot it replaced."""
     with patch(LOAD_TABLE, side_effect=[_table_at(111), _table_at(222), _table_at(222), _table_at(333)]):
         trigger = IcebergTableSnapshotTrigger(table="db.tbl", poll_interval=0.01, last_seen_snapshot_id=111)
@@ -143,7 +143,7 @@ async def test_emits_once_per_new_snapshot():
 
 
 @pytest.mark.asyncio
-async def test_silent_while_branch_is_absent():
+async def test_silent_while_branch_is_absent() -> None:
     """Watching a branch that does not exist yet waits for it rather than failing."""
     with patch(LOAD_TABLE, return_value=_table_at(None)):
         trigger = IcebergTableSnapshotTrigger(table="db.tbl", branch="audit", poll_interval=0.01)
@@ -153,7 +153,7 @@ async def test_silent_while_branch_is_absent():
 
 
 @pytest.mark.asyncio
-async def test_watches_the_requested_branch():
+async def test_watches_the_requested_branch() -> None:
     """The event reports the branch that was asked for, not main."""
     with patch(LOAD_TABLE, return_value=_table_at(999, branch="audit")):
         trigger = IcebergTableSnapshotTrigger(table="db.tbl", branch="audit", poll_interval=0.01)
@@ -164,7 +164,7 @@ async def test_watches_the_requested_branch():
 
 
 @pytest.mark.asyncio
-async def test_resumes_from_the_stored_watermark():
+async def test_resumes_from_the_stored_watermark() -> None:
     """A restarted triggerer must not re-emit a snapshot it already reported.
 
     ``serialize()`` is captured once, so the kwarg still holds the value from when the trigger
@@ -184,7 +184,7 @@ async def test_resumes_from_the_stored_watermark():
 
 
 @pytest.mark.asyncio
-async def test_persists_the_watermark_on_each_event():
+async def test_persists_the_watermark_on_each_event() -> None:
     store = MagicMock()
     store.get.return_value = None
 
@@ -199,7 +199,7 @@ async def test_persists_the_watermark_on_each_event():
 
 
 @pytest.mark.asyncio
-async def test_runs_without_a_watermark_when_several_assets_watch_it():
+async def test_runs_without_a_watermark_when_several_assets_watch_it() -> None:
     """More than one watched asset leaves no single cursor, so it degrades instead of raising."""
     store = MagicMock()
     store.get.side_effect = ValueError("Task has 2 concrete inlets and outlets")
@@ -215,7 +215,7 @@ async def test_runs_without_a_watermark_when_several_assets_watch_it():
 
 
 @pytest.mark.asyncio
-async def test_a_state_store_failure_is_not_mistaken_for_several_assets():
+async def test_a_state_store_failure_is_not_mistaken_for_several_assets() -> None:
     """A pluggable backend can raise ValueError too, and hiding it would disable the watermark."""
     store = MagicMock()
     store.get.side_effect = ValueError("could not decode the stored reference")
@@ -230,7 +230,7 @@ async def test_a_state_store_failure_is_not_mistaken_for_several_assets():
 
 @pytest.mark.asyncio
 @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="asset_state_store arrived in Airflow 3.3.0")
-async def test_reads_the_watermark_through_the_real_asset_state_store():
+async def test_reads_the_watermark_through_the_real_asset_state_store() -> None:
     """A mocked store invents whatever method the trigger reaches for, so it cannot show that
     the accessor the triggerer really injects offers that method.
     """
@@ -257,7 +257,7 @@ async def test_reads_the_watermark_through_the_real_asset_state_store():
 
 
 @pytest.mark.asyncio
-async def test_runs_on_airflow_without_an_asset_state_store():
+async def test_runs_on_airflow_without_an_asset_state_store() -> None:
     """``asset_state_store`` postdates the oldest Airflow this provider supports."""
     trigger = IcebergTableSnapshotTrigger(table="db.tbl", poll_interval=0.01)
     if hasattr(trigger, "asset_state_store"):
@@ -271,7 +271,7 @@ async def test_runs_on_airflow_without_an_asset_state_store():
 
 
 @pytest.mark.asyncio
-async def test_the_triggerer_dispatch_polls_the_table():
+async def test_the_triggerer_dispatch_polls_the_table() -> None:
     """Drive the branch triggerer_job_runner takes, rather than calling run() directly."""
     trigger = IcebergTableSnapshotTrigger(table="db.tbl", poll_interval=0.01)
 
@@ -286,7 +286,7 @@ async def test_the_triggerer_dispatch_polls_the_table():
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("error", [NoSuchTableError, NoSuchNamespaceError])
-async def test_waits_for_a_table_that_does_not_exist_yet(error):
+async def test_waits_for_a_table_that_does_not_exist_yet(error) -> None:
     """Raising kills the trigger, and the triggerer then restarts it once per second."""
     trigger = IcebergTableSnapshotTrigger(table="db.tbl", poll_interval=0.01)
 
@@ -295,7 +295,7 @@ async def test_waits_for_a_table_that_does_not_exist_yet(error):
 
 
 @pytest.mark.asyncio
-async def test_fires_once_the_table_appears():
+async def test_fires_once_the_table_appears() -> None:
     trigger = IcebergTableSnapshotTrigger(table="db.tbl", poll_interval=0.01)
     absent = NoSuchTableError("Table does not exist: db.tbl")
 
@@ -305,7 +305,7 @@ async def test_fires_once_the_table_appears():
     assert [p["snapshot_id"] for p in payloads] == [111]
 
 
-def test_logs_each_waiting_reason_once():
+def test_logs_each_waiting_reason_once() -> None:
     """A missing table or branch is reported at info, once per change of reason, not every poll."""
     trigger = IcebergTableSnapshotTrigger(table="db.tbl", branch="audit")
     absent = NoSuchTableError("Table does not exist: db.tbl")

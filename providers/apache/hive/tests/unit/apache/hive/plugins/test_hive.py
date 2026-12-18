@@ -23,17 +23,17 @@ from airflow.providers.common.compat.sdk import AirflowPlugin
 
 
 class TestHivePlugin:
-    def test_name_is_hive(self):
+    def test_name_is_hive(self) -> None:
         assert HivePlugin.name == "hive"
 
-    def test_exposed_macros(self):
+    def test_exposed_macros(self) -> None:
         assert max_partition in HivePlugin.macros
         assert closest_ds_partition in HivePlugin.macros
 
-    def test_subclasses_airflow_plugin(self):
+    def test_subclasses_airflow_plugin(self) -> None:
         assert issubclass(HivePlugin, AirflowPlugin)
 
-    def test_hive_plugin_dotted_path(self):
+    def test_hive_plugin_dotted_path(self) -> None:
         path = "airflow.providers.apache.hive.plugins.hive.HivePlugin"
         resolved_class = import_string(path)
 

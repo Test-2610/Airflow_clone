@@ -41,7 +41,7 @@ class TestAlibabaBaseHook:
             mock_get_connection.return_value = mock_conn
             self.hook = AlibabaBaseHook(alibabacloud_conn_id=MOCK_MAXCOMPUTE_CONN_ID)
 
-    def test_get_access_key_credential(self):
+    def test_get_access_key_credential(self) -> None:
         creds = AccessKeyCredentials(
             access_key_id=MOCK_ACCESS_KEY_ID,
             access_key_secret=MOCK_ACCESS_KEY_SECRET,

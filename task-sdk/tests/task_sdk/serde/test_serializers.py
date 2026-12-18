@@ -113,7 +113,7 @@ class TestSerializers:
             ),
         ],
     )
-    def test_datetime(self, input_obj):
+    def test_datetime(self, input_obj) -> None:
         """Test serialization and deserialization of various datetime-related objects."""
         serialized_obj = serialize(input_obj)
         deserialized_obj = deserialize(serialized_obj)
@@ -135,7 +135,7 @@ class TestSerializers:
             pytest.param("PDT", "-07:00", id="pdt_ambiguous"),
         ],
     )
-    def test_deserialize_datetime_v1(self, tz_input, expected_tz_name):
+    def test_deserialize_datetime_v1(self, tz_input, expected_tz_name) -> None:
         """Test deserialization of datetime objects from version 1 format."""
         serialized_data = {
             "__classname__": "pendulum.datetime.DateTime",
@@ -151,7 +151,7 @@ class TestSerializers:
         if tz_input in ["EDT", "CDT", "MDT", "PDT"]:
             assert deserialize(serialize(deserialized_dt)) == deserialized_dt
 
-    def test_deserialize_legacy_datetime_bare_timestamp(self):
+    def test_deserialize_legacy_datetime_bare_timestamp(self) -> None:
         """Legacy BaseSerialization stored datetimes as ``{"__type": "datetime", "__var": <utc ts>}``.
 
         serde must read that form back (used e.g. for trigger kwargs encoded via
@@ -177,7 +177,7 @@ class TestSerializers:
             pytest.param("2700", datetime.timedelta(minutes=45), id="str"),
         ],
     )
-    def test_deserialize_timedelta_numeric_payloads(self, payload, expected):
+    def test_deserialize_timedelta_numeric_payloads(self, payload, expected) -> None:
         """Timedelta payloads may arrive as int (DeadlineAlert interval); see #72319."""
         assert deserialize({CLASSNAME: "datetime.timedelta", VERSION: 2, DATA: payload}) == expected
 
@@ -194,10 +194,10 @@ class TestSerializers:
             ("0.1234567890123456789", "0.1234567890123456789"),
         ],
     )
-    def test_encode_decimal(self, expr, expected):
+    def test_encode_decimal(self, expr, expected) -> None:
         assert deserialize(serialize(decimal.Decimal(expr))) == decimal.Decimal(expected)
 
-    def test_encode_k8s_v1pod(self):
+    def test_encode_k8s_v1pod(self) -> None:
         pod = k8s.V1Pod(
             metadata=k8s.V1ObjectMeta(
                 name="foo",
@@ -217,12 +217,12 @@ class TestSerializers:
             "spec": {"containers": [{"image": "bar", "name": "foo"}]},
         }
 
-    def test_bignum_serialize_non_decimal(self):
+    def test_bignum_serialize_non_decimal(self) -> None:
         from airflow.sdk.serde.serializers.bignum import serialize
 
         assert serialize(12345) == ("", "", 0, False)
 
-    def test_bignum_deserialize_decimal(self):
+    def test_bignum_deserialize_decimal(self) -> None:
         from airflow.sdk.serde.serializers.bignum import deserialize
 
         res = deserialize(decimal.Decimal, 1, decimal.Decimal(12345))
@@ -245,7 +245,7 @@ class TestSerializers:
             ),
         ],
     )
-    def test_bignum_deserialize_errors(self, klass, version, payload, msg):
+    def test_bignum_deserialize_errors(self, klass, version, payload, msg) -> None:
         from airflow.sdk.serde.serializers.bignum import deserialize
 
         with pytest.raises(TypeError, match=msg):
@@ -261,14 +261,14 @@ class TestSerializers:
             np.float64(123.11241231351),
         ],
     )
-    def test_numpy(self, value):
+    def test_numpy(self, value) -> None:
         e = serialize(value)
         assert isinstance(e, dict)
         d = deserialize(e)
         assert value == d
         assert type(value) is type(d)
 
-    def test_numpy_serializers(self):
+    def test_numpy_serializers(self) -> None:
         from airflow.sdk.serde.serializers.numpy import serialize
 
         numpy_version = metadata.version("numpy")
@@ -287,19 +287,19 @@ class TestSerializers:
             (np.int32, 999, 123, r"serialized version is newer"),
         ],
     )
-    def test_numpy_deserialize_errors(self, klass, ver, value, msg):
+    def test_numpy_deserialize_errors(self, klass, ver, value, msg) -> None:
         from airflow.sdk.serde.serializers.numpy import deserialize
 
         with pytest.raises(TypeError, match=msg):
             deserialize(klass, ver, value)
 
-    def test_params(self):
+    def test_params(self) -> None:
         i = ParamsDict({"x": Param(default="value", description="there is a value", key="test")})
         e = serialize(i)
         d = deserialize(e)
         assert i["x"] == d["x"]
 
-    def test_pandas(self):
+    def test_pandas(self) -> None:
         import pandas as pd
 
         i = pd.DataFrame(data={"col1": [1, 2], "col2": [3, 4]})
@@ -311,7 +311,7 @@ class TestSerializers:
         "classname",
         ["pandas.DataFrame", "pandas.core.frame.DataFrame"],
     )
-    def test_pandas_deserializes_regardless_of_writer_qualname(self, classname):
+    def test_pandas_deserializes_regardless_of_writer_qualname(self, classname) -> None:
         """
         A DataFrame XCom must deserialize under either pandas major's registry qualname.
 
@@ -326,7 +326,7 @@ class TestSerializers:
         d = deserialize(e)
         assert i.equals(d)
 
-    def test_pandas_serializers(self):
+    def test_pandas_serializers(self) -> None:
         from airflow.sdk.serde.serializers.pandas import serialize
 
         assert serialize(123) == ("", "", 0, False)
@@ -350,14 +350,14 @@ class TestSerializers:
             (str, 1, "", r"do not know how to deserialize builtins.str"),  # bad class
         ],
     )
-    def test_pandas_deserialize_errors(self, klass, version, data, msg):
+    def test_pandas_deserialize_errors(self, klass, version, data, msg) -> None:
         from airflow.sdk.serde.serializers.pandas import deserialize
 
         with pytest.raises(TypeError, match=msg):
             deserialize(klass, version, data)
 
     @conf_vars({("core", "fernet_key"): Fernet.generate_key().decode()})
-    def test_iceberg(self):
+    def test_iceberg(self) -> None:
         pytest.importorskip("pyiceberg", minversion="2.0.0")
         from pyiceberg.catalog import Catalog
         from pyiceberg.io import FileIO
@@ -384,7 +384,7 @@ class TestSerializers:
         mock_load_table.assert_called_with((identifier[1], identifier[2]))
 
     @conf_vars({("core", "fernet_key"): Fernet.generate_key().decode()})
-    def test_deltalake(self):
+    def test_deltalake(self) -> None:
         deltalake = pytest.importorskip("deltalake")
 
         with (
@@ -411,7 +411,7 @@ class TestSerializers:
             assert i._storage_options == d._storage_options
             assert d._storage_options is None
 
-    def test_deltalake_serialize_deserialize(self):
+    def test_deltalake_serialize_deserialize(self) -> None:
         from airflow.sdk.serde.serializers.deltalake import serialize
 
         assert serialize(object()) == ("", "", 0, False)
@@ -433,14 +433,14 @@ class TestSerializers:
             ),
         ],
     )
-    def test_deltalake_deserialize_errors(self, klass, version, payload, msg):
+    def test_deltalake_deserialize_errors(self, klass, version, payload, msg) -> None:
         from airflow.sdk.serde.serializers.deltalake import deserialize
 
         with pytest.raises(TypeError, match=msg):
             deserialize(klass, version, payload)
 
     @patch("kubernetes.client.ApiClient.sanitize_for_serialization", autospec=True, side_effect=Exception)
-    def test_kubernetes_serializer(self, _):
+    def test_kubernetes_serializer(self, _) -> None:
         from airflow.sdk.serde.serializers.kubernetes import serialize
 
         pod = k8s.V1Pod(metadata=k8s.V1ObjectMeta(name="foo"))
@@ -484,7 +484,7 @@ class TestSerializers:
             ),
         ],
     )
-    def test_kubernetes_deserialize(self, data):
+    def test_kubernetes_deserialize(self, data) -> None:
         from airflow.sdk.serde.serializers.kubernetes import deserialize
 
         pod = deserialize(k8s.V1Pod, 1, data)
@@ -503,7 +503,7 @@ class TestSerializers:
             ),
         )
 
-    def test_kubernetes_deserialize_drops_removed_fields(self):
+    def test_kubernetes_deserialize_drops_removed_fields(self) -> None:
         from airflow.sdk.serde.serializers.kubernetes import deserialize
 
         # kubernetes 36 wrote "resources" here; kubernetes 37 replaced it with "mapping".
@@ -536,7 +536,7 @@ class TestSerializers:
             pytest.param(None, id="no-data"),
         ],
     )
-    def test_kubernetes_deserialize_invalid_data(self, data):
+    def test_kubernetes_deserialize_invalid_data(self, data) -> None:
         from pydantic import ValidationError
 
         from airflow.sdk.serde.serializers.kubernetes import deserialize
@@ -551,13 +551,13 @@ class TestSerializers:
             (str, 1, r"do not know how to deserialize builtins\.str"),
         ],
     )
-    def test_kubernetes_deserialize_errors(self, klass, version, msg):
+    def test_kubernetes_deserialize_errors(self, klass, version, msg) -> None:
         from airflow.sdk.serde.serializers.kubernetes import deserialize
 
         with pytest.raises(TypeError, match=msg):
             deserialize(klass, version, {})
 
-    def test_pydantic(self):
+    def test_pydantic(self) -> None:
         m = FooBarModel(banana=3.14, foo="hello")
         e = serialize(m)
         d = deserialize(e)
@@ -577,13 +577,13 @@ class TestSerializers:
             (str, 1, "", r"No deserializer found for builtins\.str"),
         ],
     )
-    def test_pydantic_deserialize_errors(self, klass, version, data, msg):
+    def test_pydantic_deserialize_errors(self, klass, version, data, msg) -> None:
         from airflow.sdk.serde.serializers.pydantic import deserialize
 
         with pytest.raises(TypeError, match=msg):
             deserialize(klass, version, data)
 
-    def test_pydantic_dataclass(self):
+    def test_pydantic_dataclass(self) -> None:
         orig = PydanticDataclass(a=5, b="SerDe Pydantic Dataclass Test")
         serialized = serialize(orig)
         assert orig.__version__ == serialized[VERSION]
@@ -665,7 +665,7 @@ class TestSerializers:
             ),
         ],
     )
-    def test_pendulum_2_to_3(self, ser_value, expected):
+    def test_pendulum_2_to_3(self, ser_value, expected) -> None:
         """Test deserialize objects in pendulum 3 which serialised in pendulum 2."""
         assert deserialize(ser_value) == expected
 
@@ -739,27 +739,27 @@ class TestSerializers:
             ),
         ],
     )
-    def test_pendulum_3_to_2(self, ser_value, expected):
+    def test_pendulum_3_to_2(self, ser_value, expected) -> None:
         """Test deserialize objects in pendulum 2 which serialised in pendulum 3."""
         assert deserialize(ser_value) == expected
 
-    def test_timezone_serialize_fixed(self):
+    def test_timezone_serialize_fixed(self) -> None:
         from airflow.sdk.serde.serializers.timezone import serialize
 
         assert serialize(FixedTimezone(0)) == ("UTC", "pendulum.tz.timezone.FixedTimezone", 1, True)
 
-    def test_timezone_serialize_fixed_offset(self):
+    def test_timezone_serialize_fixed_offset(self) -> None:
         from airflow.sdk.serde.serializers.timezone import serialize
 
         tz = datetime.timezone(datetime.timedelta(hours=-5))
         assert serialize(tz) == (-18000, "pendulum.tz.timezone.FixedTimezone", 1, True)
 
-    def test_timezone_serialize_no_name(self):
+    def test_timezone_serialize_no_name(self) -> None:
         from airflow.sdk.serde.serializers.timezone import serialize
 
         assert serialize(NoNameTZ()) == ("", "", 0, False)
 
-    def test_timezone_deserialize_zoneinfo(self):
+    def test_timezone_deserialize_zoneinfo(self) -> None:
         from airflow.sdk.serde.serializers.timezone import deserialize
 
         zi = deserialize(ZoneInfo, 1, "Asia/Taipei")
@@ -773,7 +773,7 @@ class TestSerializers:
             (FixedTimezone, 999, "UTC", "serialized 999 .* > 1"),
         ],
     )
-    def test_timezone_deserialize_errors(self, klass, version, data, msg):
+    def test_timezone_deserialize_errors(self, klass, version, data, msg) -> None:
         from airflow.sdk.serde.serializers.timezone import deserialize
 
         with pytest.raises(TypeError, match=msg):
@@ -787,7 +787,7 @@ class TestSerializers:
             (ZoneInfo("Asia/Taipei"), "Asia/Taipei"),
         ],
     )
-    def test_timezone_get_tzinfo_name(self, tz_obj, expected):
+    def test_timezone_get_tzinfo_name(self, tz_obj, expected) -> None:
         from airflow.sdk.serde.serializers.timezone import _get_tzinfo_name
 
         assert _get_tzinfo_name(tz_obj) == expected
@@ -796,7 +796,7 @@ class TestSerializers:
         ("klass", "version", "data"),
         [(tuple, 1, [11, 12]), (set, 1, [11, 12]), (frozenset, 1, [11, 12])],
     )
-    def test_builtin_deserialize(self, klass, version, data):
+    def test_builtin_deserialize(self, klass, version, data) -> None:
         res = builtin.deserialize(klass, version, klass(data))
         assert isinstance(res, klass)
         assert res == klass(data)
@@ -809,7 +809,7 @@ class TestSerializers:
             (frozenset, 13, [11, 12], r"serialized version 13 is newer than class version 1"),
         ],
     )
-    def test_builtin_deserialize_version_too_new(self, klass, version, data, msg):
+    def test_builtin_deserialize_version_too_new(self, klass, version, data, msg) -> None:
         with pytest.raises(TypeError, match=msg):
             builtin.deserialize(klass, version, data)
 
@@ -822,7 +822,7 @@ class TestSerializers:
             (float, 1, 0.999, r"do not know how to deserialize builtins\.float"),
         ],
     )
-    def test_builtin_deserialize_wrong_types(self, klass, version, data, msg):
+    def test_builtin_deserialize_wrong_types(self, klass, version, data, msg) -> None:
         with pytest.raises(TypeError, match=msg):
             builtin.deserialize(klass, version, data)
 
@@ -833,21 +833,21 @@ class TestSerializers:
             (builtin.stringify, r"do not know how to stringify"),
         ],
     )
-    def test_builtin_unknown_type_errors(self, func, msg):
+    def test_builtin_unknown_type_errors(self, func, msg) -> None:
         with pytest.raises(TypeError, match=msg):
             func("builtins.list", 1, [1, 2])
 
-    def test_serde_decode_type_error(self):
+    def test_serde_decode_type_error(self) -> None:
         bad = {CLASSNAME: 123, VERSION: 1, DATA: {}}
         with pytest.raises(ValueError, match="cannot decode"):
             decode(bad)
 
-    def test_serde_deserialize_with_type_hint_stringified(self):
+    def test_serde_deserialize_with_type_hint_stringified(self) -> None:
         fake = {"a": 1, "b": 2, "__version__": 1}
         got = deserialize(fake, type_hint=dict, full=False)
         assert got == "builtins.dict@version=0(a=1,b=2,__version__=1)"
 
-    def test_serde_deserialize_empty_classname(self):
+    def test_serde_deserialize_empty_classname(self) -> None:
         bad = {CLASSNAME: "", VERSION: 1, DATA: {}}
         with pytest.raises(TypeError, match="classname cannot be empty"):
             deserialize(bad)
@@ -859,13 +859,13 @@ class TestSerializers:
             pytest.param(uuid.uuid1(), id="uuid1"),
         ],
     )
-    def test_uuid_roundtrip(self, uuid_value):
+    def test_uuid_roundtrip(self, uuid_value) -> None:
         serialized = serialize(uuid_value)
         deserialized = deserialize(serialized)
         assert isinstance(deserialized, uuid.UUID)
         assert uuid_value == deserialized
 
-    def test_serde_serialize_recursion_limit(self):
+    def test_serde_serialize_recursion_limit(self) -> None:
         depth = MAX_RECURSION_DEPTH
         with pytest.raises(RecursionError, match="maximum recursion depth reached for serialization"):
             serialize(object(), depth=depth)

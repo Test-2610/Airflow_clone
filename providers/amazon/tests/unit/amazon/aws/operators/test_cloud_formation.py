@@ -42,7 +42,7 @@ def mocked_hook_client():
 
 
 class TestCloudFormationCreateStackOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         op = CloudFormationCreateStackOperator(
             task_id="cf_create_stack_init",
             stack_name="fake-stack",
@@ -71,7 +71,7 @@ class TestCloudFormationCreateStackOperator:
         assert op.hook._verify is None
         assert op.hook._config is None
 
-    def test_create_stack(self, mocked_hook_client):
+    def test_create_stack(self, mocked_hook_client) -> None:
         stack_name = "myStack"
         timeout = 15
         template_body = "My stack body"
@@ -89,7 +89,7 @@ class TestCloudFormationCreateStackOperator:
             StackName=stack_name, TemplateBody=template_body, TimeoutInMinutes=timeout
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         op = CloudFormationCreateStackOperator(
             task_id="cf_create_stack_init",
             stack_name="fake-stack",
@@ -103,7 +103,7 @@ class TestCloudFormationCreateStackOperator:
 
         validate_template_fields(op)
 
-    def test_overwritten_conn_passed_to_hook(self):
+    def test_overwritten_conn_passed_to_hook(self) -> None:
         OVERWRITTEN_CONN = "new-conn-id"
         op = CloudFormationCreateStackOperator(
             task_id="cf_create_stack_pass_conn",
@@ -113,7 +113,7 @@ class TestCloudFormationCreateStackOperator:
         )
         assert op.hook.aws_conn_id == OVERWRITTEN_CONN
 
-    def test_default_conn_passed_to_hook(self):
+    def test_default_conn_passed_to_hook(self) -> None:
         DEFAULT_CONN = "aws_default"
         op = CloudFormationCreateStackOperator(
             task_id="cf_create_stack_pass_default_conn", stack_name="fake-stack", cloudformation_parameters={}
@@ -122,7 +122,7 @@ class TestCloudFormationCreateStackOperator:
 
 
 class TestCloudFormationDeleteStackOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         op = CloudFormationDeleteStackOperator(
             task_id="cf_delete_stack_init",
             stack_name="fake-stack",
@@ -146,7 +146,7 @@ class TestCloudFormationDeleteStackOperator:
         assert op.hook._verify is None
         assert op.hook._config is None
 
-    def test_delete_stack(self, mocked_hook_client):
+    def test_delete_stack(self, mocked_hook_client) -> None:
         stack_name = "myStackToBeDeleted"
 
         operator = CloudFormationDeleteStackOperator(
@@ -159,7 +159,7 @@ class TestCloudFormationDeleteStackOperator:
 
         mocked_hook_client.delete_stack.assert_any_call(StackName=stack_name)
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         op = CloudFormationDeleteStackOperator(
             task_id="cf_delete_stack_init",
             stack_name="fake-stack",

@@ -124,7 +124,7 @@ def hook_lineage_collector():
         ("not_an_url", None),
     ),
 )
-def test_convert_to_ol_dataset_from_object_storage_uri(uri, dataset):
+def test_convert_to_ol_dataset_from_object_storage_uri(uri, dataset) -> None:
     result = ExtractorManager.convert_to_ol_dataset_from_object_storage_uri(uri)
     assert result == dataset
 
@@ -176,12 +176,12 @@ def test_convert_to_ol_dataset_from_object_storage_uri(uri, dataset):
         ("not_an_url", None),
     ),
 )
-def test_convert_to_ol_dataset(obj, dataset):
+def test_convert_to_ol_dataset(obj, dataset) -> None:
     result = ExtractorManager.convert_to_ol_dataset(obj)
     assert result == dataset
 
 
-def test_convert_to_ol_dataset_from_table_with_columns_and_owners():
+def test_convert_to_ol_dataset_from_table_with_columns_and_owners() -> None:
     table = Table(
         cluster="c1",
         database="d1",
@@ -229,7 +229,7 @@ def test_convert_to_ol_dataset_from_table_with_columns_and_owners():
     assert result.facets == expected_facets
 
 
-def test_convert_to_ol_dataset_table():
+def test_convert_to_ol_dataset_table() -> None:
     table = Table(
         cluster="c1",
         database="d1",
@@ -277,7 +277,7 @@ def test_convert_to_ol_dataset_table():
 
 
 @skip_if_force_lowest_dependencies_marker
-def test_extractor_manager_uses_hook_level_lineage(hook_lineage_collector):
+def test_extractor_manager_uses_hook_level_lineage(hook_lineage_collector) -> None:
     dagrun = MagicMock()
     task = MagicMock()
     del task.get_openlineage_facets_on_start
@@ -405,7 +405,7 @@ def test_extract_metadata_no_extractor_emits_unknown_source_and_inlets_outlets(
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_5_PLUS, reason=".iterate() is available from Airflow 3.5")
-def test_extract_metadata_of_an_iterated_operator_falls_back_to_its_inlets_and_outlets():
+def test_extract_metadata_of_an_iterated_operator_falls_back_to_its_inlets_and_outlets() -> None:
     """
     An iterated operator is run by an IterableOperator, which has none of the wrapped operator's
     attributes: the wrapped operator's extractor must not be picked for it, so the declared
@@ -472,7 +472,7 @@ def test_get_extractor_supports_legacy_custom_extractor_signature():
     AIRFLOW_V_3_0_PLUS,
     reason="Test for hook level lineage in Airflow < 3.0",
 )
-def test_extractor_manager_gets_data_from_pythonoperator(session, dag_maker, hook_lineage_collector):
+def test_extractor_manager_gets_data_from_pythonoperator(session, dag_maker, hook_lineage_collector) -> None:
     path = None
     with tempfile.NamedTemporaryFile() as f:
         path = f.name
@@ -522,7 +522,7 @@ def test_extractor_manager_gets_data_from_pythonoperator_tasksdk(session, hook_l
     assert datasets.outputs[0].asset == Asset(uri=path)
 
 
-def test_extract_inlets_and_outlets_with_operator():
+def test_extract_inlets_and_outlets_with_operator() -> None:
     inlets = [OpenLineageDataset(namespace="namespace1", name="name1")]
     outlets = [OpenLineageDataset(namespace="namespace2", name="name2")]
 
@@ -534,7 +534,7 @@ def test_extract_inlets_and_outlets_with_operator():
     assert lineage.outputs == outlets
 
 
-def test_extract_inlets_and_outlets_with_sensor():
+def test_extract_inlets_and_outlets_with_sensor() -> None:
     inlets = [OpenLineageDataset(namespace="namespace1", name="name1")]
     outlets = [OpenLineageDataset(namespace="namespace2", name="name2")]
 
@@ -548,7 +548,7 @@ def test_extract_inlets_and_outlets_with_sensor():
     assert lineage.outputs == outlets
 
 
-def test_get_hook_lineage_with_sql_extras_only(hook_lineage_collector):
+def test_get_hook_lineage_with_sql_extras_only(hook_lineage_collector) -> None:
     """When only sql_job extras are present (no assets), get_hook_lineage returns None
     because get_lineage_from_sql_extras only emits events and returns None."""
     hook = MagicMock()
@@ -580,7 +580,7 @@ def test_get_hook_lineage_with_sql_extras_only(hook_lineage_collector):
 
 
 @skip_if_force_lowest_dependencies_marker
-def test_get_hook_lineage_with_assets_and_sql_extras(hook_lineage_collector):
+def test_get_hook_lineage_with_assets_and_sql_extras(hook_lineage_collector) -> None:
     """Asset-based lineage is returned; sql_extras only trigger event emission."""
     hook = MagicMock()
     hook_lineage_collector.add_input_asset(None, uri="s3://bucket/input_key")
@@ -615,7 +615,7 @@ def test_get_hook_lineage_with_assets_and_sql_extras(hook_lineage_collector):
 
 
 @skip_if_force_lowest_dependencies_marker
-def test_get_hook_lineage_sql_extras_multiple_queries(hook_lineage_collector):
+def test_get_hook_lineage_sql_extras_multiple_queries(hook_lineage_collector) -> None:
     hook = MagicMock()
     hook_lineage_collector.add_input_asset(None, uri="s3://bucket/input_key")
     hook_lineage_collector.add_extra(
@@ -649,7 +649,7 @@ def test_get_hook_lineage_sql_extras_multiple_queries(hook_lineage_collector):
     )
 
 
-def test_get_hook_lineage_returns_none_when_nothing_collected(hook_lineage_collector):
+def test_get_hook_lineage_returns_none_when_nothing_collected(hook_lineage_collector) -> None:
     extractor_manager = ExtractorManager()
     with patch(_SQL_FN_PATH) as mock_sql_fn:
         result = extractor_manager.get_hook_lineage(
@@ -667,7 +667,7 @@ def test_get_hook_lineage_returns_none_when_nothing_collected(hook_lineage_colle
     autospec=True,
     return_value=False,
 )
-def test_get_hook_lineage_does_not_create_collector(mock_created, mock_get_collector):
+def test_get_hook_lineage_does_not_create_collector(mock_created, mock_get_collector) -> None:
     """Creating the collector only to read it back empty imports every provider's asset URI handlers."""
     result = ExtractorManager().get_hook_lineage(
         task_instance=MagicMock(spec=TaskInstance), task_instance_state=TaskInstanceState.SUCCESS
@@ -679,12 +679,12 @@ def test_get_hook_lineage_does_not_create_collector(mock_created, mock_get_colle
 
 @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="Airflow 3.2+ caches the collector getter")
 class TestIsHookLineageCollectorCreatedAirflow32:
-    def test_real_getter_is_cached(self):
+    def test_real_getter_is_cached(self) -> None:
         from airflow.sdk import lineage
 
         assert hasattr(lineage.get_hook_lineage_collector, "cache_info")
 
-    def test_tracks_whether_cached_getter_was_called(self):
+    def test_tracks_whether_cached_getter_was_called(self) -> None:
         # A test-local cache instead of clearing the real one: clearing it would let the next caller,
         # possibly under ``mock_plugin_manager`` with no readers, cache a NoOpCollector for later tests.
         getter = functools.cache(lambda: object())
@@ -693,22 +693,22 @@ class TestIsHookLineageCollectorCreatedAirflow32:
             getter()
             assert _is_hook_lineage_collector_created() is True
 
-    def test_true_when_getter_is_not_cached(self):
+    def test_true_when_getter_is_not_cached(self) -> None:
         with patch("airflow.sdk.lineage.get_hook_lineage_collector", new=lambda: None):
             assert _is_hook_lineage_collector_created() is True
 
 
 @pytest.mark.skipif(AIRFLOW_V_3_2_PLUS, reason="Airflow before 3.2 keeps the collector in a module global")
 class TestIsHookLineageCollectorCreatedBeforeAirflow32:
-    def test_false_when_collector_never_created(self):
+    def test_false_when_collector_never_created(self) -> None:
         with patch("airflow.lineage.hook._hook_lineage_collector", None):
             assert _is_hook_lineage_collector_created() is False
 
-    def test_true_when_collector_created(self):
+    def test_true_when_collector_created(self) -> None:
         with patch("airflow.lineage.hook._hook_lineage_collector", object()):
             assert _is_hook_lineage_collector_created() is True
 
-    def test_true_when_getter_is_replaced(self):
+    def test_true_when_getter_is_replaced(self) -> None:
         from airflow.lineage import hook
 
         # On Airflow 3.0 and 3.1 the shared ``hook_lineage_collector`` fixture replaces the getter with a
@@ -724,7 +724,7 @@ class TestIsHookLineageCollectorCreatedBeforeAirflow32:
             assert _is_hook_lineage_collector_created() is True
 
 
-def test_get_hook_lineage_passes_failed_state(hook_lineage_collector):
+def test_get_hook_lineage_passes_failed_state(hook_lineage_collector) -> None:
     hook = MagicMock()
     hook_lineage_collector.add_extra(
         context=hook,
@@ -748,7 +748,7 @@ def test_get_hook_lineage_passes_failed_state(hook_lineage_collector):
     assert sql_extras[0].value[SqlJobHookLineageExtra.VALUE__SQL_STATEMENT.value] == "SELECT 1"
 
 
-def test_extract_inlets_and_outlets_converts_asset_inlet_outlet():
+def test_extract_inlets_and_outlets_converts_asset_inlet_outlet() -> None:
     """An Airflow ``Asset`` entry goes through ``translate_airflow_asset`` into an OL Dataset."""
     extractor_manager = ExtractorManager()
     task = PythonOperator(
@@ -773,7 +773,7 @@ def test_extract_inlets_and_outlets_converts_asset_inlet_outlet():
     assert lineage.outputs == [OpenLineageDataset(namespace="s3://bucket", name="out.txt")]
 
 
-def test_extract_inlets_and_outlets_appends_runtime_outlets():
+def test_extract_inlets_and_outlets_appends_runtime_outlets() -> None:
     """Runtime outlets (alias resolutions + dynamic events) land on outputs."""
     extractor_manager = ExtractorManager()
     task = PythonOperator(task_id="t", python_callable=lambda: 1, outlets=[])
@@ -795,7 +795,7 @@ def test_extract_inlets_and_outlets_appends_runtime_outlets():
     assert lineage.outputs == [OpenLineageDataset(namespace="s3://bucket", name="runtime.txt")]
 
 
-def test_extract_inlets_and_outlets_dedupes_runtime_against_static_outlets():
+def test_extract_inlets_and_outlets_dedupes_runtime_against_static_outlets() -> None:
     """A runtime event on an already-statically-declared Asset must not duplicate the output."""
     extractor_manager = ExtractorManager()
     static = Asset(uri="s3://bucket/shared.txt", extra={})
@@ -820,7 +820,7 @@ def test_extract_inlets_and_outlets_dedupes_runtime_against_static_outlets():
     assert lineage.outputs == [ol_dataset]
 
 
-def test_extract_inlets_and_outlets_dedupes_runtime_outlets_against_each_other():
+def test_extract_inlets_and_outlets_dedupes_runtime_outlets_against_each_other() -> None:
     """Two runtime events for the same asset should appear only once."""
     extractor_manager = ExtractorManager()
     task = PythonOperator(task_id="t", python_callable=lambda: 1, outlets=[])
@@ -908,7 +908,7 @@ def test_extract_inlets_and_outlets_mixed_inlets_outlets_and_runtime_outlets():
     ]
 
 
-def test_extract_inlets_and_outlets_skips_runtime_when_translate_returns_none():
+def test_extract_inlets_and_outlets_skips_runtime_when_translate_returns_none() -> None:
     """If ``translate_airflow_asset`` can't produce a Dataset, the runtime asset is silently dropped."""
     extractor_manager = ExtractorManager()
     task = PythonOperator(task_id="t", python_callable=lambda: 1, outlets=[])
@@ -929,7 +929,7 @@ def test_extract_inlets_and_outlets_skips_runtime_when_translate_returns_none():
     assert lineage.outputs == []
 
 
-def test_convert_to_ol_dataset_handles_asset():
+def test_convert_to_ol_dataset_handles_asset() -> None:
     """The new ``Asset`` branch in ``convert_to_ol_dataset`` delegates to ``translate_airflow_asset``."""
     asset = Asset(uri="s3://bucket/key.txt", extra={"k": "v"})
     translated = OpenLineageDataset(namespace="s3://bucket", name="key.txt")
@@ -941,7 +941,7 @@ def test_convert_to_ol_dataset_handles_asset():
     mock_translate.assert_called_once_with(asset, None)
 
 
-def test_convert_to_ol_dataset_asset_returns_none_when_translation_fails():
+def test_convert_to_ol_dataset_asset_returns_none_when_translation_fails() -> None:
     """If the asset has no registered converter, ``convert_to_ol_dataset`` returns None."""
     asset = Asset(uri="unsupported-scheme://x/y", extra={})
     with patch(
@@ -982,7 +982,7 @@ def _collect_file_parts(collector):
     collector.add_output_asset(context=warehouse_hook, uri="file://host/staging/part_1")
 
 
-def test_get_hook_lineage_excludes_datasets_per_reporting_hook(hook_lineage_collector):
+def test_get_hook_lineage_excludes_datasets_per_reporting_hook(hook_lineage_collector) -> None:
     _collect_file_parts(hook_lineage_collector)
 
     result = ExtractorManager().get_hook_lineage(
@@ -1018,7 +1018,7 @@ def test_get_hook_lineage_excludes_datasets_translated_by_provider_converter(hoo
     )
 
 
-def test_get_hook_lineage_returns_empty_lineage_when_everything_excluded(hook_lineage_collector):
+def test_get_hook_lineage_returns_empty_lineage_when_everything_excluded(hook_lineage_collector) -> None:
     _collect_file_parts(hook_lineage_collector)
 
     result = ExtractorManager().get_hook_lineage(
@@ -1028,7 +1028,7 @@ def test_get_hook_lineage_returns_empty_lineage_when_everything_excluded(hook_li
     assert result == OperatorLineage()
 
 
-def test_get_hook_lineage_passes_dataset_filter_to_sql_extras(hook_lineage_collector):
+def test_get_hook_lineage_passes_dataset_filter_to_sql_extras(hook_lineage_collector) -> None:
     hook_lineage_collector.add_extra(
         context=MagicMock(),
         key=SqlJobHookLineageExtra.KEY.value,
@@ -1046,7 +1046,7 @@ def test_get_hook_lineage_passes_dataset_filter_to_sql_extras(hook_lineage_colle
     assert mock_sql_fn.call_args.kwargs["dataset_filter"] is dataset_filter
 
 
-def test_extract_metadata_excluded_hook_lineage_does_not_fall_back_to_inlets(hook_lineage_collector):
+def test_extract_metadata_excluded_hook_lineage_does_not_fall_back_to_inlets(hook_lineage_collector) -> None:
     class FakeUnsupportedOperator(BaseOperator):
         def execute(self, context: Context) -> Any:
             pass
@@ -1091,7 +1091,7 @@ def test_extract_metadata_excludes_extractor_datasets():
     assert metadata.outputs == []
 
 
-def test_extract_inlets_and_outlets_excludes_static_and_runtime_datasets():
+def test_extract_inlets_and_outlets_excludes_static_and_runtime_datasets() -> None:
     task = PythonOperator(
         task_id="t",
         python_callable=lambda: 1,

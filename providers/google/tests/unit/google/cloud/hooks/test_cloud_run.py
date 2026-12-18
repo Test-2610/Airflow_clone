@@ -71,7 +71,7 @@ class TestCloudRunHook:
         return cloud_run_hook
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_run.JobsClient")
-    def test_get_conn_regional_endpoint(self, mock_jobs_client_cls):
+    def test_get_conn_regional_endpoint(self, mock_jobs_client_cls) -> None:
         hook = CloudRunHook(gcp_conn_id="google_cloud_default")
         hook.get_credentials = mock.MagicMock(return_value=mock.Mock())
 
@@ -90,7 +90,7 @@ class TestCloudRunHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_run.JobsClient")
-    def test_get_job(self, mock_batch_service_client, cloud_run_hook):
+    def test_get_job(self, mock_batch_service_client, cloud_run_hook) -> None:
         get_job_request = GetJobRequest(name=f"projects/{PROJECT_ID}/locations/{REGION}/jobs/{JOB_NAME}")
 
         cloud_run_hook.get_job(
@@ -106,7 +106,7 @@ class TestCloudRunHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_run.JobsClient")
-    def test_update_job(self, mock_batch_service_client, cloud_run_hook):
+    def test_update_job(self, mock_batch_service_client, cloud_run_hook) -> None:
         job = Job()
         job.name = f"projects/{PROJECT_ID}/locations/{REGION}/jobs/{JOB_NAME}"
 
@@ -128,7 +128,7 @@ class TestCloudRunHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_run.JobsClient")
-    def test_create_job(self, mock_batch_service_client, cloud_run_hook):
+    def test_create_job(self, mock_batch_service_client, cloud_run_hook) -> None:
         job = Job()
 
         create_request = CreateJobRequest()
@@ -151,7 +151,7 @@ class TestCloudRunHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_run.JobsClient")
-    def test_execute_job(self, mock_batch_service_client, cloud_run_hook):
+    def test_execute_job(self, mock_batch_service_client, cloud_run_hook) -> None:
         overrides = {
             "container_overrides": [{"args": ["python", "main.py"]}],
             "task_count": 1,
@@ -175,7 +175,7 @@ class TestCloudRunHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_run.JobsClient")
-    def test_list_jobs(self, mock_batch_service_client, cloud_run_hook):
+    def test_list_jobs(self, mock_batch_service_client, cloud_run_hook) -> None:
         number_of_jobs = 3
         region = "us-central1"
         project_id = "test_project_id"
@@ -202,7 +202,7 @@ class TestCloudRunHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_run.JobsClient")
-    def test_list_jobs_show_deleted(self, mock_batch_service_client, cloud_run_hook):
+    def test_list_jobs_show_deleted(self, mock_batch_service_client, cloud_run_hook) -> None:
         number_of_jobs = 3
         region = "us-central1"
         project_id = "test_project_id"
@@ -232,7 +232,7 @@ class TestCloudRunHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_run.JobsClient")
-    def test_list_jobs_with_limit(self, mock_batch_service_client, cloud_run_hook):
+    def test_list_jobs_with_limit(self, mock_batch_service_client, cloud_run_hook) -> None:
         number_of_jobs = 3
         limit = 2
         region = "us-central1"
@@ -250,7 +250,7 @@ class TestCloudRunHook:
             assert jobs_list[i].name == f"name{i}"
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_run.JobsClient")
-    def test_list_jobs_with_limit_zero(self, mock_batch_service_client, cloud_run_hook):
+    def test_list_jobs_with_limit_zero(self, mock_batch_service_client, cloud_run_hook) -> None:
         number_of_jobs = 3
         limit = 0
         region = "us-central1"
@@ -270,7 +270,7 @@ class TestCloudRunHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_run.JobsClient")
-    def test_list_jobs_with_limit_greater_then_range(self, mock_batch_service_client, cloud_run_hook):
+    def test_list_jobs_with_limit_greater_then_range(self, mock_batch_service_client, cloud_run_hook) -> None:
         number_of_jobs = 3
         limit = 5
         region = "us-central1"
@@ -292,7 +292,7 @@ class TestCloudRunHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_run.JobsClient")
-    def test_list_jobs_with_limit_less_than_zero(self, mock_batch_service_client, cloud_run_hook):
+    def test_list_jobs_with_limit_less_than_zero(self, mock_batch_service_client, cloud_run_hook) -> None:
         number_of_jobs = 3
         limit = -1
         region = "us-central1"
@@ -307,7 +307,7 @@ class TestCloudRunHook:
             )
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_run.JobsClient")
-    def test_delete_job(self, mock_batch_service_client, cloud_run_hook):
+    def test_delete_job(self, mock_batch_service_client, cloud_run_hook) -> None:
         delete_request = DeleteJobRequest(name=f"projects/{PROJECT_ID}/locations/{REGION}/jobs/{JOB_NAME}")
 
         cloud_run_hook.delete_job(
@@ -323,7 +323,7 @@ class TestCloudRunHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_run.JobsClient")
-    def test_get_conn_with_transport(self, mock_jobs_client):
+    def test_get_conn_with_transport(self, mock_jobs_client) -> None:
         """Test that transport parameter is passed to JobsClient."""
         hook = CloudRunHook(transport="rest")
         hook.get_credentials = self.dummy_get_credentials
@@ -338,7 +338,7 @@ class TestCloudRunHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_run.JobsClient")
-    def test_get_conn_omits_transport_when_none(self, mock_jobs_client):
+    def test_get_conn_omits_transport_when_none(self, mock_jobs_client) -> None:
         """Test that transport is not passed to JobsClient when None."""
         hook = CloudRunHook(transport=None)
         hook.get_credentials = self.dummy_get_credentials
@@ -358,7 +358,7 @@ class TestCloudRunHook:
 
 class TestCloudRunAsyncHook:
     @pytest.mark.asyncio
-    async def test_get_operation(self):
+    async def test_get_operation(self) -> None:
         region = "us-central1"
         hook = CloudRunAsyncHook()
         hook.get_conn = mock.AsyncMock()
@@ -372,7 +372,7 @@ class TestCloudRunAsyncHook:
     @pytest.mark.asyncio
     @pytest.mark.parametrize("transport", [None, "grpc"])
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_run.JobsAsyncClient")
-    async def test_get_conn_uses_async_client_by_default(self, mock_async_client, transport):
+    async def test_get_conn_uses_async_client_by_default(self, mock_async_client, transport) -> None:
         """Test that get_conn uses JobsAsyncClient (grpc_asyncio) when transport is None or grpc."""
         hook = CloudRunAsyncHook(transport=transport)
         mock_sync_hook = mock.MagicMock(spec=CloudRunHook)
@@ -387,7 +387,7 @@ class TestCloudRunAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_run.JobsClient")
-    async def test_get_conn_uses_sync_client_for_rest(self, mock_sync_client):
+    async def test_get_conn_uses_sync_client_for_rest(self, mock_sync_client) -> None:
         """Test that get_conn uses sync JobsClient with REST transport."""
         hook = CloudRunAsyncHook(transport="rest")
         mock_sync_hook = mock.MagicMock(spec=CloudRunHook)
@@ -402,7 +402,7 @@ class TestCloudRunAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch("asyncio.to_thread")
-    async def test_get_operation_rest_uses_to_thread(self, mock_to_thread):
+    async def test_get_operation_rest_uses_to_thread(self, mock_to_thread) -> None:
         """Test that get_operation uses asyncio.to_thread for REST transport."""
         expected_operation = operations_pb2.Operation(name=OPERATION_NAME)
         mock_to_thread.return_value = expected_operation
@@ -441,7 +441,7 @@ class TestCloudRunServiceHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_run.ServicesClient")
-    def test_get_service(self, mock_batch_service_client, cloud_run_service_hook):
+    def test_get_service(self, mock_batch_service_client, cloud_run_service_hook) -> None:
         get_service_request = GetServiceRequest(
             name=f"projects/{PROJECT_ID}/locations/{REGION}/services/{SERVICE_NAME}"
         )
@@ -459,7 +459,7 @@ class TestCloudRunServiceHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_run.ServicesClient")
-    def test_create_service(self, mock_batch_service_client, cloud_run_service_hook):
+    def test_create_service(self, mock_batch_service_client, cloud_run_service_hook) -> None:
         service = Service()
 
         create_request = CreateServiceRequest()
@@ -481,7 +481,7 @@ class TestCloudRunServiceHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_run.ServicesClient")
-    def test_delete_service(self, mock_batch_service_client, cloud_run_service_hook):
+    def test_delete_service(self, mock_batch_service_client, cloud_run_service_hook) -> None:
         delete_request = DeleteServiceRequest(
             name=f"projects/{PROJECT_ID}/locations/{REGION}/services/{SERVICE_NAME}"
         )
@@ -516,7 +516,7 @@ class TestCloudRunServiceAsyncHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_run.CloudRunServiceAsyncHook.get_conn")
-    async def test_create_service(self, mock_client, cloud_run_service_hook):
+    async def test_create_service(self, mock_client, cloud_run_service_hook) -> None:
         mock_env_client = AsyncMock(ServicesAsyncClient)
         mock_client.return_value = mock_env_client
 
@@ -542,7 +542,7 @@ class TestCloudRunServiceAsyncHook:
         new=mock_base_gcp_hook_default_project_id,
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_run.CloudRunServiceAsyncHook.get_conn")
-    async def test_delete_service(self, mock_client, cloud_run_service_hook):
+    async def test_delete_service(self, mock_client, cloud_run_service_hook) -> None:
         mock_env_client = AsyncMock(ServicesAsyncClient)
         mock_client.return_value = mock_env_client
 

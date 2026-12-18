@@ -63,7 +63,7 @@ class TestGithubOperator:
         self.dag = dag
 
     @pytest.mark.parametrize("conn_id", ["github_default", "github_app_conn"])
-    def test_operator_init_with_optional_args(self, conn_id):
+    def test_operator_init_with_optional_args(self, conn_id) -> None:
         github_operator = GithubOperator(
             task_id="github_list_repos",
             github_method="get_user",
@@ -83,7 +83,7 @@ class TestGithubOperator:
         new_callable=mock_open,
         read_data="FAKE_PRIVATE_KEY_CONTENT",
     )
-    def test_find_repos(self, mock_file, github_mock, dag_maker, conn_id):
+    def test_find_repos(self, mock_file, github_mock, dag_maker, conn_id) -> None:
         class MockRepository:
             pass
 

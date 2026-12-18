@@ -51,7 +51,7 @@ class TestWasbRemoteLogIOFromConfig:
             ("azure_remote_logging", "remote_wasb_log_container"): "my-container",
         }
     )
-    def test_from_config(self):
+    def test_from_config(self) -> None:
         subject = WasbRemoteLogIO.from_config()
 
         assert subject.remote_base == "path/to/logs"
@@ -67,7 +67,7 @@ class TestWasbRemoteLogIOFromConfig:
             ("logging", "remote_task_handler_kwargs"): '{"delete_local_copy": true, "max_bytes": 1024}',
         }
     )
-    def test_from_config_applies_io_kwargs_and_filters_file_handler_kwargs(self):
+    def test_from_config_applies_io_kwargs_and_filters_file_handler_kwargs(self) -> None:
         subject = WasbRemoteLogIO.from_config()
 
         assert subject.delete_local_copy is True
@@ -75,11 +75,11 @@ class TestWasbRemoteLogIOFromConfig:
         assert subject.wasb_container == "airflow-logs"
 
     @conf_vars({("logging", "remote_task_handler_kwargs"): '["not", "a", "dict"]'})
-    def test_from_config_rejects_non_dict_remote_task_handler_kwargs(self):
+    def test_from_config_rejects_non_dict_remote_task_handler_kwargs(self) -> None:
         with pytest.raises(ValueError, match="remote_task_handler_kwargs"):
             WasbRemoteLogIO.from_config()
 
-    def test_provider_registers_wasb_scheme(self):
+    def test_provider_registers_wasb_scheme(self) -> None:
         from airflow.providers_manager import ProvidersManager
 
         manager = ProvidersManager()
@@ -158,11 +158,11 @@ class TestWasbTaskHandler:
 
     @conf_vars({("logging", "remote_log_conn_id"): "wasb_default"})
     @mock.patch("airflow.providers.microsoft.azure.hooks.wasb.BlobServiceClient")
-    def test_hook(self, mock_service):
+    def test_hook(self, mock_service) -> None:
         assert isinstance(self.wasb_task_handler.io.hook, WasbHook)
 
     @conf_vars({("logging", "remote_log_conn_id"): "wasb_default"})
-    def test_hook_warns(self):
+    def test_hook_warns(self) -> None:
         handler = self.wasb_task_handler
         with mock.patch.object(handler.io.log, "exception") as mock_exc:
             with mock.patch("airflow.providers.microsoft.azure.hooks.wasb.WasbHook") as mock_hook:
@@ -172,17 +172,17 @@ class TestWasbTaskHandler:
 
         assert "Could not create a WasbHook with connection id '%s'" in mock_exc.call_args.args[0]
 
-    def test_set_context_raw(self, ti):
+    def test_set_context_raw(self, ti) -> None:
         ti.raw = True
         self.wasb_task_handler.set_context(ti)
         assert self.wasb_task_handler.upload_on_close is False
 
-    def test_set_context_not_raw(self, ti):
+    def test_set_context_not_raw(self, ti) -> None:
         self.wasb_task_handler.set_context(ti)
         assert self.wasb_task_handler.upload_on_close is True
 
     @mock.patch("airflow.providers.microsoft.azure.hooks.wasb.WasbHook")
-    def test_wasb_log_exists(self, mock_hook):
+    def test_wasb_log_exists(self, mock_hook) -> None:
         instance = mock_hook.return_value
         instance.check_for_blob.return_value = True
         self.wasb_task_handler.io.wasb_log_exists(self.remote_log_location)
@@ -191,7 +191,7 @@ class TestWasbTaskHandler:
         )
 
     @mock.patch("airflow.providers.microsoft.azure.hooks.wasb.WasbHook")
-    def test_wasb_read(self, mock_hook_cls, ti):
+    def test_wasb_read(self, mock_hook_cls, ti) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.blob_service_client.primary_endpoint = "https://storage-account.blob.core.windows.net/"
         mock_hook.blob_service_client.account_name = "storage-account"
@@ -258,7 +258,7 @@ class TestWasbTaskHandler:
         assert logs == ["read trigger.000001.log", "read trigger.log"]
         assert not any(message.startswith("Unable to read remote blob") for message in messages)
 
-    def test_log_source_url_keeps_endpoint_path_and_removes_query_string(self):
+    def test_log_source_url_keeps_endpoint_path_and_removes_query_string(self) -> None:
         mock_hook = mock.MagicMock()
         mock_hook.blob_service_client.primary_endpoint = "http://127.0.0.1:10000/devstoreaccount1?sastoken"
         mock_hook.blob_service_client.account_name = "devstoreaccount1"
@@ -269,7 +269,7 @@ class TestWasbTaskHandler:
                 == "http://127.0.0.1:10000/devstoreaccount1/wasb-container/abc/hello.log"
             )
 
-    def test_log_source_url_removes_query_and_fragment_from_primary_endpoint(self):
+    def test_log_source_url_removes_query_and_fragment_from_primary_endpoint(self) -> None:
         mock_hook = mock.MagicMock()
         mock_hook.blob_service_client.primary_endpoint = (
             "https://storage-account.blob.core.windows.net/?sv=2020&sig=secret#fragment"
@@ -282,7 +282,7 @@ class TestWasbTaskHandler:
                 == "https://storage-account.blob.core.windows.net/wasb-container/abc/hello.log"
             )
 
-    def test_log_source_url_removes_sas_token_from_endpoint_path(self):
+    def test_log_source_url_removes_sas_token_from_endpoint_path(self) -> None:
         mock_hook = mock.MagicMock()
         mock_hook.blob_service_client.primary_endpoint = (
             "https://storage-account.blob.core.windows.net/SAStoken/"
@@ -295,7 +295,7 @@ class TestWasbTaskHandler:
                 == "https://storage-account.blob.core.windows.net/wasb-container/abc/hello.log"
             )
 
-    def test_log_source_url_uses_account_name_when_primary_endpoint_is_unavailable(self):
+    def test_log_source_url_uses_account_name_when_primary_endpoint_is_unavailable(self) -> None:
         mock_hook = mock.MagicMock()
         mock_hook.blob_service_client.primary_endpoint = None
         mock_hook.blob_service_client.account_name = "storage-account"
@@ -306,7 +306,7 @@ class TestWasbTaskHandler:
                 == "https://storage-account.blob.core.windows.net/wasb-container/abc/hello.log"
             )
 
-    def test_log_source_url_uses_legacy_url_when_endpoint_and_account_name_are_unavailable(self):
+    def test_log_source_url_uses_legacy_url_when_endpoint_and_account_name_are_unavailable(self) -> None:
         mock_hook = mock.MagicMock()
         mock_hook.blob_service_client.primary_endpoint = None
         mock_hook.blob_service_client.account_name = None
@@ -317,7 +317,7 @@ class TestWasbTaskHandler:
                 == "https://wasb-container.blob.core.windows.net/abc/hello.log"
             )
 
-    def test_log_source_url_uses_legacy_url_when_hook_is_unavailable(self):
+    def test_log_source_url_uses_legacy_url_when_hook_is_unavailable(self) -> None:
         with mock.patch.object(WasbRemoteLogIO, "hook", new=None):
             assert (
                 self.wasb_task_handler.io._build_log_source_url("abc/hello.log")
@@ -328,7 +328,7 @@ class TestWasbTaskHandler:
         "airflow.providers.microsoft.azure.hooks.wasb.WasbHook",
         **{"return_value.read_file.side_effect": AzureHttpError("failed to connect", 404)},
     )
-    def test_wasb_read_raises(self, mock_hook, caplog):
+    def test_wasb_read_raises(self, mock_hook, caplog) -> None:
         handler = self.wasb_task_handler
         with caplog.at_level(logging.ERROR):
             handler.io.wasb_read(self.remote_log_location, return_error=True)
@@ -339,7 +339,7 @@ class TestWasbTaskHandler:
         assert rec.exc_info is not None
 
     @mock.patch("airflow.providers.microsoft.azure.hooks.wasb.WasbHook", autospec=True)
-    def test_write_log(self, mock_hook):
+    def test_write_log(self, mock_hook) -> None:
         mock_hook.return_value.read_file.return_value = ""
         self.wasb_task_handler.io.write("text", self.remote_log_location)
         mock_hook.return_value.load_string.assert_called_once_with(
@@ -347,7 +347,7 @@ class TestWasbTaskHandler:
         )
 
     @mock.patch("airflow.providers.microsoft.azure.hooks.wasb.WasbHook", autospec=True)
-    def test_write_on_existing_log(self, mock_hook):
+    def test_write_on_existing_log(self, mock_hook) -> None:
         mock_hook.return_value.read_file.return_value = "old log"
         self.wasb_task_handler.io.write("text", self.remote_log_location)
         mock_hook.return_value.load_string.assert_called_once_with(
@@ -358,7 +358,7 @@ class TestWasbTaskHandler:
         )
 
     @mock.patch("airflow.providers.microsoft.azure.hooks.wasb.WasbHook", autospec=True)
-    def test_write_on_existing_log_already_newline_terminated(self, mock_hook):
+    def test_write_on_existing_log_already_newline_terminated(self, mock_hook) -> None:
         mock_hook.return_value.read_file.return_value = "old log\n"
         self.wasb_task_handler.io.write("text", self.remote_log_location)
         mock_hook.return_value.load_string.assert_called_once_with(
@@ -369,7 +369,7 @@ class TestWasbTaskHandler:
         )
 
     @mock.patch("airflow.providers.microsoft.azure.hooks.wasb.WasbHook", autospec=True)
-    def test_write_refuses_to_overwrite_when_existing_log_cannot_be_read(self, mock_hook, caplog):
+    def test_write_refuses_to_overwrite_when_existing_log_cannot_be_read(self, mock_hook, caplog) -> None:
         """A failed read of the existing log must not be uploaded over as if the log were empty."""
         mock_hook.return_value.read_file.side_effect = HttpResponseError(
             message="Operation could not be completed within the specified time. ErrorCode:ServerBusy"
@@ -386,7 +386,7 @@ class TestWasbTaskHandler:
         assert "ServerBusy" in caplog.text
 
     @mock.patch("airflow.providers.microsoft.azure.hooks.wasb.WasbHook", autospec=True)
-    def test_write_when_remote_log_does_not_exist(self, mock_hook):
+    def test_write_when_remote_log_does_not_exist(self, mock_hook) -> None:
         mock_hook.return_value.read_file.side_effect = ResourceNotFoundError(
             "The specified blob does not exist."
         )
@@ -490,13 +490,13 @@ class TestWasbTaskHandler:
         assert local_log.read_text() == expected_local_content
 
     @mock.patch("airflow.providers.microsoft.azure.hooks.wasb.WasbHook")
-    def test_write_when_append_is_false(self, mock_hook):
+    def test_write_when_append_is_false(self, mock_hook) -> None:
         self.wasb_task_handler.io.write("text", self.remote_log_location, False)
         mock_hook.return_value.load_string.assert_called_once_with(
             "text", self.container_name, self.remote_log_location, overwrite=True
         )
 
-    def test_write_raises(self, caplog):
+    def test_write_raises(self, caplog) -> None:
         handler = self.wasb_task_handler
         with caplog.at_level(logging.ERROR):
             with mock.patch("airflow.providers.microsoft.azure.hooks.wasb.WasbHook") as mock_hook:
@@ -537,7 +537,7 @@ class TestWasbTaskHandler:
         handler.close()
         assert os.path.exists(handler.handler.baseFilename) == expected_existence_of_local_copy
 
-    def test_filename_template_for_backward_compatibility(self):
+    def test_filename_template_for_backward_compatibility(self) -> None:
         # filename_template arg support for running the latest provider on airflow 2
         WasbTaskHandler(
             base_log_folder=self.local_log_location,
@@ -548,7 +548,7 @@ class TestWasbTaskHandler:
         )
 
 
-def test_upload_skips_path_outside_base_log_folder(tmp_path, caplog):
+def test_upload_skips_path_outside_base_log_folder(tmp_path, caplog) -> None:
     """A traversing log path is refused before the file is read or its parent removed.
 
     ``base_log_folder.joinpath(path)`` is purely lexical, so a ``..``-bearing relative path

@@ -19,5 +19,5 @@ from __future__ import annotations
 from airflow.providers.edge3.worker_api.routes.health import health
 
 
-def test_health():
+def test_health() -> None:
     assert health() == {"status": "healthy"}

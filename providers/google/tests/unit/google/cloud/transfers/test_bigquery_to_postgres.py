@@ -57,7 +57,7 @@ class TestBigQueryToPostgresOperator:
     @mock.patch("airflow.providers.google.cloud.transfers.bigquery_to_postgres.bigquery_get_data")
     @mock.patch.object(BigQueryToPostgresOperator, "bigquery_hook", new_callable=mock.PropertyMock)
     @mock.patch.object(BigQueryToPostgresOperator, "postgres_hook", new_callable=mock.PropertyMock)
-    def test_execute_good_request_to_bq(self, mock_pg_hook, mock_bq_hook, mock_bigquery_get_data):
+    def test_execute_good_request_to_bq(self, mock_pg_hook, mock_bq_hook, mock_bigquery_get_data) -> None:
         operator = BigQueryToPostgresOperator(
             task_id=TASK_ID,
             dataset_table=f"{TEST_DATASET}.{TEST_TABLE_ID}",
@@ -298,7 +298,7 @@ class TestBigQueryToPostgresOperator:
         assert set(col_lineage.fields.keys()) == {"id", "name"}
 
 
-def test_bigquery_to_postgres_module_imports_without_psycopg2(monkeypatch):
+def test_bigquery_to_postgres_module_imports_without_psycopg2(monkeypatch) -> None:
     """The module must import cleanly even when psycopg2 isn't installed."""
     monkeypatch.setitem(sys.modules, "psycopg2", None)
     monkeypatch.setitem(sys.modules, "psycopg2.extensions", None)

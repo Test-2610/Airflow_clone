@@ -81,7 +81,7 @@ except ImportError:
 
 @pytest.mark.backend("mysql")
 class TestMySqlToGoogleCloudStorageOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         """Test MySqlToGoogleCloudStorageOperator instance is properly initialized."""
         op = MySQLToGCSOperator(
             task_id=TASK_ID,
@@ -116,7 +116,7 @@ class TestMySqlToGoogleCloudStorageOperator:
             (None, "BYTES", None),
         ],
     )
-    def test_convert_type(self, value, schema_type, expected):
+    def test_convert_type(self, value, schema_type, expected) -> None:
         op = MySQLToGCSOperator(
             task_id=TASK_ID, mysql_conn_id=MYSQL_CONN_ID, sql=SQL, bucket=BUCKET, filename=JSON_FILENAME
         )
@@ -124,7 +124,7 @@ class TestMySqlToGoogleCloudStorageOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.mysql_to_gcs.MySqlHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_exec_success_json(self, gcs_hook_mock_class, mysql_hook_mock_class):
+    def test_exec_success_json(self, gcs_hook_mock_class, mysql_hook_mock_class) -> None:
         """Test successful run of execute function for JSON"""
         op = MySQLToGCSOperator(
             task_id=TASK_ID, mysql_conn_id=MYSQL_CONN_ID, sql=SQL, bucket=BUCKET, filename=JSON_FILENAME
@@ -153,7 +153,7 @@ class TestMySqlToGoogleCloudStorageOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.mysql_to_gcs.MySqlHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_exec_success_csv(self, gcs_hook_mock_class, mysql_hook_mock_class):
+    def test_exec_success_csv(self, gcs_hook_mock_class, mysql_hook_mock_class) -> None:
         """Test successful run of execute function for CSV"""
         op = MySQLToGCSOperator(
             task_id=TASK_ID,
@@ -187,7 +187,7 @@ class TestMySqlToGoogleCloudStorageOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.mysql_to_gcs.MySqlHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_exec_success_csv_ensure_utc(self, gcs_hook_mock_class, mysql_hook_mock_class):
+    def test_exec_success_csv_ensure_utc(self, gcs_hook_mock_class, mysql_hook_mock_class) -> None:
         """Test successful run of execute function for CSV"""
         op = MySQLToGCSOperator(
             task_id=TASK_ID,
@@ -222,7 +222,7 @@ class TestMySqlToGoogleCloudStorageOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.mysql_to_gcs.MySqlHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_exec_success_csv_with_delimiter(self, gcs_hook_mock_class, mysql_hook_mock_class):
+    def test_exec_success_csv_with_delimiter(self, gcs_hook_mock_class, mysql_hook_mock_class) -> None:
         """Test successful run of execute function for CSV with a field delimiter"""
         op = MySQLToGCSOperator(
             task_id=TASK_ID,
@@ -257,7 +257,7 @@ class TestMySqlToGoogleCloudStorageOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.mysql_to_gcs.MySqlHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_file_splitting(self, gcs_hook_mock_class, mysql_hook_mock_class):
+    def test_file_splitting(self, gcs_hook_mock_class, mysql_hook_mock_class) -> None:
         """Test that ndjson is split by approx_max_file_size_bytes param."""
         mysql_hook_mock = mysql_hook_mock_class.return_value
         mysql_hook_mock.get_conn().cursor().__iter__.return_value = iter(ROWS)
@@ -289,7 +289,7 @@ class TestMySqlToGoogleCloudStorageOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.mysql_to_gcs.MySqlHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_schema_file(self, gcs_hook_mock_class, mysql_hook_mock_class):
+    def test_schema_file(self, gcs_hook_mock_class, mysql_hook_mock_class) -> None:
         """Test writing schema files."""
         mysql_hook_mock = mysql_hook_mock_class.return_value
         mysql_hook_mock.get_conn().cursor().__iter__.return_value = iter(ROWS)
@@ -315,7 +315,7 @@ class TestMySqlToGoogleCloudStorageOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.mysql_to_gcs.MySqlHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_schema_file_with_custom_schema(self, gcs_hook_mock_class, mysql_hook_mock_class):
+    def test_schema_file_with_custom_schema(self, gcs_hook_mock_class, mysql_hook_mock_class) -> None:
         """Test writing schema files with customized schema"""
         mysql_hook_mock = mysql_hook_mock_class.return_value
         mysql_hook_mock.get_conn().cursor().__iter__.return_value = iter(ROWS)
@@ -346,7 +346,7 @@ class TestMySqlToGoogleCloudStorageOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.mysql_to_gcs.MySqlHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_query_with_error(self, mock_gcs_hook, mock_mysql_hook):
+    def test_query_with_error(self, mock_gcs_hook, mock_mysql_hook) -> None:
         mock_mysql_hook.return_value.get_conn.return_value.cursor.return_value.execute.side_effect = (
             ProgrammingError
         )
@@ -358,7 +358,7 @@ class TestMySqlToGoogleCloudStorageOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.mysql_to_gcs.MySqlHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_execute_with_query_error(self, mock_gcs_hook, mock_mysql_hook):
+    def test_execute_with_query_error(self, mock_gcs_hook, mock_mysql_hook) -> None:
         mock_mysql_hook.return_value.get_conn.return_value.cursor.return_value.execute.side_effect = (
             ProgrammingError
         )

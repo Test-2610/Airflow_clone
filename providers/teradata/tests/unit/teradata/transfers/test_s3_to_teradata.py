@@ -36,7 +36,7 @@ TASK_ID = "transfer_file"
 
 
 class TestS3ToTeradataTransfer:
-    def test_init(self):
+    def test_init(self) -> None:
         operator = S3ToTeradataOperator(
             s3_source_key=S3_SOURCE_KEY,
             teradata_table=TERADATA_TABLE,
@@ -56,7 +56,7 @@ class TestS3ToTeradataTransfer:
     @mock.patch("airflow.models.connection.Connection")
     @mock.patch("boto3.session.Session")
     @mock.patch("airflow.providers.teradata.hooks.teradata.TeradataHook.run")
-    def test_execute(self, mock_run, mock_session, mock_connection, mock_hook):
+    def test_execute(self, mock_run, mock_session, mock_connection, mock_hook) -> None:
         access_key = "aws_access_key_id"
         access_secret = "aws_secret_access_key"
         mock_session.return_value = Session(access_key, access_secret)

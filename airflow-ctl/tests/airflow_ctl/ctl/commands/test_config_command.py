@@ -68,7 +68,7 @@ class TestCliConfigCommands:
         )
 
     @patch("rich.print")
-    def test_lint_no_issues(self, mock_rich_print, api_client_maker):
+    def test_lint_no_issues(self, mock_rich_print, api_client_maker) -> None:
         response_config = Config(
             sections=[
                 ConfigSection(
@@ -113,7 +113,7 @@ class TestCliConfigCommands:
             ),
         ],
     )
-    def test_lint_detects_default_changed_configs(self, mock_rich_print, api_client_maker):
+    def test_lint_detects_default_changed_configs(self, mock_rich_print, api_client_maker) -> None:
         response_config = Config(
             sections=[
                 ConfigSection(
@@ -161,7 +161,7 @@ class TestCliConfigCommands:
             ),
         ],
     )
-    def test_lint_detects_removed_configs(self, mock_rich_print, api_client_maker):
+    def test_lint_detects_removed_configs(self, mock_rich_print, api_client_maker) -> None:
         response_config = Config(
             sections=[
                 ConfigSection(
@@ -274,7 +274,7 @@ class TestCliConfigCommands:
             ),
         ],
     )
-    def test_lint_detects_renamed_configs_different_section(self, mock_rich_print, api_client_maker):
+    def test_lint_detects_renamed_configs_different_section(self, mock_rich_print, api_client_maker) -> None:
         response_config = Config(
             sections=[
                 ConfigSection(
@@ -330,7 +330,7 @@ class TestCliConfigCommands:
             ),
         ],
     )
-    def test_lint_detects_renamed_configs_same_section(self, mock_rich_print, api_client_maker):
+    def test_lint_detects_renamed_configs_same_section(self, mock_rich_print, api_client_maker) -> None:
         response_config = Config(
             sections=[
                 ConfigSection(
@@ -384,7 +384,7 @@ class TestCliConfigCommands:
             ),
         ],
     )
-    def test_lint_detects_invalid_values(self, mock_rich_print, api_client_maker):
+    def test_lint_detects_invalid_values(self, mock_rich_print, api_client_maker) -> None:
         response_config = Config(
             sections=[
                 ConfigSection(
@@ -470,7 +470,7 @@ class TestCliConfigCommands:
             ),
         ],
     )
-    def test_lint_detects_configs_with_suggestions(self, mock_rich_print, api_client_maker):
+    def test_lint_detects_configs_with_suggestions(self, mock_rich_print, api_client_maker) -> None:
         response_config = Config(
             sections=[
                 ConfigSection(
@@ -551,7 +551,7 @@ class TestCliConfigCommands:
 
     @patch("rich.print", autospec=True)
     @patch("airflowctl.ctl.commands.config_command.CONFIGS_CHANGES", CONFUSABLE_CONFIGS_CHANGES)
-    def test_lint_verbose_lists_ignored_names(self, mock_rich_print, confusable_api_client):
+    def test_lint_verbose_lists_ignored_names(self, mock_rich_print, confusable_api_client) -> None:
         config_command.lint(
             self.parser.parse_args(
                 ["config", "lint", "--ignore-section", "api", "--ignore-option", "auth_backend", "--verbose"]
@@ -614,7 +614,7 @@ class TestCliConfigCommands:
         assert "sql_alchemy_conn" in output_str
 
 
-def test_lint_prints_failure_containing_markup(capsys):
+def test_lint_prints_failure_containing_markup(capsys) -> None:
     api_client = mock.MagicMock(spec=Client)
     api_client.configs.list.side_effect = RuntimeError("bad [/x]")
 

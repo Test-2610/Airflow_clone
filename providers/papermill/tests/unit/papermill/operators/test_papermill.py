@@ -32,7 +32,7 @@ TEST_OUTPUT_URL = "/spam/egg"
 class TestNoteBook:
     """Test NoteBook object."""
 
-    def test_templated_fields(self):
+    def test_templated_fields(self) -> None:
         from airflow.providers.papermill.operators.papermill import NoteBook
 
         assert hasattr(NoteBook, "template_fields")
@@ -42,14 +42,14 @@ class TestNoteBook:
 class TestPapermillOperator:
     """Test PapermillOperator."""
 
-    def test_init_does_not_validate_notebooks(self):
+    def test_init_does_not_validate_notebooks(self) -> None:
         """__init__ must not validate template fields; input_nb/output_nb are rendered after construction."""
         op = PapermillOperator(task_id="missing_input_nb", output_nb="foo-bar")
         assert op.input_nb is None
         op = PapermillOperator(task_id="missing_output_nb", input_nb="foo-bar")
         assert op.output_nb is None
 
-    def test_mandatory_attributes(self):
+    def test_mandatory_attributes(self) -> None:
         """Test missing Input or Output notebooks are validated at execute() time, after templating."""
         with pytest.raises(ValueError, match="Input notebook is not specified"):
             PapermillOperator(task_id="missing_input_nb", output_nb="foo-bar").execute(context={})
@@ -96,7 +96,7 @@ class TestPapermillOperator:
         assert op.output_nb.url == TEST_OUTPUT_URL  # type: ignore
 
     @patch("airflow.providers.papermill.operators.papermill.pm")
-    def test_execute(self, mock_papermill):
+    def test_execute(self, mock_papermill) -> None:
         in_nb = "/tmp/does_not_exist"
         out_nb = "/tmp/will_not_exist"
         kernel_name = "python3"
@@ -131,7 +131,7 @@ class TestPapermillOperator:
 
     @patch("airflow.providers.papermill.hooks.kernel.KernelHook.get_connection")
     @patch("airflow.providers.papermill.operators.papermill.pm")
-    def test_execute_remote_kernel(self, mock_papermill, kernel_hook):
+    def test_execute_remote_kernel(self, mock_papermill, kernel_hook) -> None:
         in_nb = "/tmp/does_not_exist"
         out_nb = "/tmp/will_not_exist"
         kernel_name = "python3"
@@ -186,7 +186,7 @@ class TestPapermillOperator:
         )
 
     @patch("airflow.providers.papermill.operators.papermill.pm")
-    def test_execute_with_log_output(self, mock_papermill):
+    def test_execute_with_log_output(self, mock_papermill) -> None:
         from airflow.providers.papermill.operators.papermill import PapermillOperator
 
         op = PapermillOperator(
@@ -200,7 +200,7 @@ class TestPapermillOperator:
         assert call_kwargs.kwargs["log_output"] is True
 
     @pytest.mark.db_test
-    def test_render_template(self, create_task_instance_of_operator):
+    def test_render_template(self, create_task_instance_of_operator) -> None:
         """Test rendering fields."""
         from airflow.providers.papermill.operators.papermill import PapermillOperator
 

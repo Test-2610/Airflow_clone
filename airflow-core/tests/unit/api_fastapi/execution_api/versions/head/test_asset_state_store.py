@@ -102,7 +102,7 @@ def inactive_asset(session: Session) -> AssetModel:
 
 
 class TestGetAssetStateByName:
-    def test_get_stored_null_returns_404(self, client: TestClient, asset: AssetModel):
+    def test_get_stored_null_returns_404(self, client: TestClient, asset: AssetModel) -> None:
         _create_asset_store_row(asset.id, "watermark", None)
 
         response = client.get(_BY_NAME_VALUE, params={"name": asset.name, "key": "watermark"})
@@ -110,7 +110,7 @@ class TestGetAssetStateByName:
         assert response.status_code == 404
         assert response.json()["detail"]["reason"] == "not_found"
 
-    def test_get_returns_value(self, client: TestClient, asset: AssetModel):
+    def test_get_returns_value(self, client: TestClient, asset: AssetModel) -> None:
         _create_asset_store_row(asset.id, "watermark", "2026-04-29")
 
         response = client.get(_BY_NAME_VALUE, params={"name": asset.name, "key": "watermark"})
@@ -118,13 +118,13 @@ class TestGetAssetStateByName:
         assert response.status_code == 200
         assert response.json() == {"value": "2026-04-29"}
 
-    def test_get_missing_key_returns_404(self, client: TestClient, asset: AssetModel):
+    def test_get_missing_key_returns_404(self, client: TestClient, asset: AssetModel) -> None:
         response = client.get(_BY_NAME_VALUE, params={"name": asset.name, "key": "never_set"})
 
         assert response.status_code == 404
         assert response.json()["detail"]["reason"] == "not_found"
 
-    def test_get_asset_name_with_slashes(self, client: TestClient, session):
+    def test_get_asset_name_with_slashes(self, client: TestClient, session) -> None:
         slashed = AssetModel(name="team/sales/orders", uri="s3://bucket/team/sales", group="asset")
         session.add(slashed)
         session.flush()
@@ -137,7 +137,7 @@ class TestGetAssetStateByName:
         assert response.status_code == 200
         assert response.json() == {"value": "x"}
 
-    def test_get_unknown_asset_returns_404(self, client: TestClient):
+    def test_get_unknown_asset_returns_404(self, client: TestClient) -> None:
         response = client.get(_BY_NAME_VALUE, params={"name": "nonexistent", "key": "wm"})
 
         assert response.status_code == 404
@@ -158,7 +158,7 @@ class TestPutAssetStateByName:
 
         exec_app.dependency_overrides[require_auth] = _auth
 
-    def test_put_creates_row(self, client: TestClient, asset: AssetModel, session: Session):
+    def test_put_creates_row(self, client: TestClient, asset: AssetModel, session: Session) -> None:
         response = client.put(
             _BY_NAME_VALUE, params={"name": asset.name, "key": "watermark"}, json={"value": "2026-04-29"}
         )
@@ -174,7 +174,7 @@ class TestPutAssetStateByName:
         # DB stores JSON-encoded string
         assert row.value == '"2026-04-29"'
 
-    def test_put_records_writer(self, client: TestClient, asset: AssetModel, session: Session):
+    def test_put_records_writer(self, client: TestClient, asset: AssetModel, session: Session) -> None:
         """PUT writes about writer fields resolved from the JWT token's TI."""
         response = client.put(
             _BY_NAME_VALUE, params={"name": asset.name, "key": "watermark"}, json={"value": "v"}
@@ -194,7 +194,7 @@ class TestPutAssetStateByName:
         assert row.last_updated_by_task_id == self._ti.task_id
         assert row.last_updated_by_map_index == self._ti.map_index
 
-    def test_put_int_value_roundtrip(self, client: TestClient, asset: AssetModel):
+    def test_put_int_value_roundtrip(self, client: TestClient, asset: AssetModel) -> None:
         response = client.put(
             _BY_NAME_VALUE, params={"name": asset.name, "key": "total_runs"}, json={"value": 5}
         )
@@ -204,7 +204,7 @@ class TestPutAssetStateByName:
         }
 
     @pytest.mark.parametrize("mapped", [False, True])
-    def test_loop_writer_uses_public_map_index(self, client, asset, session, dag_maker, mapped):
+    def test_loop_writer_uses_public_map_index(self, client, asset, session, dag_maker, mapped) -> None:
         @task_group
         def body():
             if mapped:
@@ -250,7 +250,7 @@ class TestPutAssetStateByName:
         assert row.last_updated_by_task_instance_id == writer_id
         assert row.last_updated_by_try_number == 1
 
-    def test_put_dict_value_roundtrip(self, client: TestClient, asset: AssetModel):
+    def test_put_dict_value_roundtrip(self, client: TestClient, asset: AssetModel) -> None:
         response = client.put(
             _BY_NAME_VALUE,
             params={"name": asset.name, "key": "last_run"},
@@ -261,7 +261,7 @@ class TestPutAssetStateByName:
             "value": {"rows": 1234, "status": "ok"}
         }
 
-    def test_put_list_value_roundtrip(self, client: TestClient, asset: AssetModel):
+    def test_put_list_value_roundtrip(self, client: TestClient, asset: AssetModel) -> None:
         response = client.put(
             _BY_NAME_VALUE, params={"name": asset.name, "key": "ids"}, json={"value": [1, 2, 3]}
         )
@@ -270,7 +270,7 @@ class TestPutAssetStateByName:
             "value": [1, 2, 3]
         }
 
-    def test_put_overwrites_existing(self, client: TestClient, asset: AssetModel):
+    def test_put_overwrites_existing(self, client: TestClient, asset: AssetModel) -> None:
         client.put(
             _BY_NAME_VALUE, params={"name": asset.name, "key": "watermark"}, json={"value": "2026-04-28"}
         )
@@ -284,12 +284,12 @@ class TestPutAssetStateByName:
             "value": "2026-04-29"
         }
 
-    def test_put_empty_body_returns_422(self, client: TestClient, asset: AssetModel):
+    def test_put_empty_body_returns_422(self, client: TestClient, asset: AssetModel) -> None:
         response = client.put(_BY_NAME_VALUE, params={"name": asset.name, "key": "watermark"}, json={})
 
         assert response.status_code == 422
 
-    def test_put_null_value_returns_422(self, client: TestClient, asset: AssetModel):
+    def test_put_null_value_returns_422(self, client: TestClient, asset: AssetModel) -> None:
         response = client.put(
             _BY_NAME_VALUE, params={"name": asset.name, "key": "watermark"}, json={"value": None}
         )
@@ -305,7 +305,7 @@ class TestPutAssetStateByName:
                 headers={"Content-Type": "application/json"},
             )
 
-    def test_put_unknown_asset_returns_404(self, client: TestClient):
+    def test_put_unknown_asset_returns_404(self, client: TestClient) -> None:
         response = client.put(
             _BY_NAME_VALUE, params={"name": "nonexistent", "key": "watermark"}, json={"value": "x"}
         )
@@ -314,7 +314,7 @@ class TestPutAssetStateByName:
 
 
 class TestDeleteAssetStateByName:
-    def test_delete_removes_key(self, client: TestClient, asset: AssetModel):
+    def test_delete_removes_key(self, client: TestClient, asset: AssetModel) -> None:
         _create_asset_store_row(asset.id, "watermark", "2026-04-29")
 
         response = client.delete(_BY_NAME_VALUE, params={"name": asset.name, "key": "watermark"})
@@ -322,14 +322,14 @@ class TestDeleteAssetStateByName:
         assert response.status_code == 204
         assert client.get(_BY_NAME_VALUE, params={"name": asset.name, "key": "watermark"}).status_code == 404
 
-    def test_delete_missing_key_is_noop(self, client: TestClient, asset: AssetModel):
+    def test_delete_missing_key_is_noop(self, client: TestClient, asset: AssetModel) -> None:
         response = client.delete(_BY_NAME_VALUE, params={"name": asset.name, "key": "never_existed"})
 
         assert response.status_code == 204
 
 
 class TestClearAssetStateByName:
-    def test_clear_removes_all_keys(self, client: TestClient, asset: AssetModel):
+    def test_clear_removes_all_keys(self, client: TestClient, asset: AssetModel) -> None:
         for k, v in [("watermark", "a"), ("last_id", "b"), ("schema_hash", "c")]:
             _create_asset_store_row(asset.id, k, v)
 
@@ -344,7 +344,7 @@ class TestClearAssetStateByName:
 
 
 class TestGetAssetStateByUri:
-    def test_get_stored_null_returns_404(self, client: TestClient, asset: AssetModel):
+    def test_get_stored_null_returns_404(self, client: TestClient, asset: AssetModel) -> None:
         _create_asset_store_row(asset.id, "watermark", None)
 
         response = client.get(_BY_URI_VALUE, params={"uri": asset.uri, "key": "watermark"})
@@ -352,7 +352,7 @@ class TestGetAssetStateByUri:
         assert response.status_code == 404
         assert response.json()["detail"]["reason"] == "not_found"
 
-    def test_get_returns_value(self, client: TestClient, asset: AssetModel):
+    def test_get_returns_value(self, client: TestClient, asset: AssetModel) -> None:
         _create_asset_store_row(asset.id, "watermark", "2026-04-29")
 
         response = client.get(_BY_URI_VALUE, params={"uri": asset.uri, "key": "watermark"})
@@ -360,12 +360,12 @@ class TestGetAssetStateByUri:
         assert response.status_code == 200
         assert response.json() == {"value": "2026-04-29"}
 
-    def test_get_missing_key_returns_404(self, client: TestClient, asset: AssetModel):
+    def test_get_missing_key_returns_404(self, client: TestClient, asset: AssetModel) -> None:
         response = client.get(_BY_URI_VALUE, params={"uri": asset.uri, "key": "never_set"})
 
         assert response.status_code == 404
 
-    def test_get_unknown_uri_returns_404(self, client: TestClient):
+    def test_get_unknown_uri_returns_404(self, client: TestClient) -> None:
         response = client.get(_BY_URI_VALUE, params={"uri": "s3://nonexistent/path", "key": "wm"})
 
         assert response.status_code == 404
@@ -386,7 +386,7 @@ class TestPutAssetStateByUri:
 
         exec_app.dependency_overrides[require_auth] = _auth
 
-    def test_put_creates_row(self, client: TestClient, asset: AssetModel, session: Session):
+    def test_put_creates_row(self, client: TestClient, asset: AssetModel, session: Session) -> None:
         response = client.put(
             _BY_URI_VALUE, params={"uri": asset.uri, "key": "watermark"}, json={"value": "2026-04-29"}
         )
@@ -401,7 +401,7 @@ class TestPutAssetStateByUri:
         assert row is not None
         assert row.value == '"2026-04-29"'
 
-    def test_put_records_writer(self, client: TestClient, asset: AssetModel, session: Session):
+    def test_put_records_writer(self, client: TestClient, asset: AssetModel, session: Session) -> None:
         """PUT writes writer fields resolved from the JWT token's TI."""
         response = client.put(
             _BY_URI_VALUE, params={"uri": asset.uri, "key": "watermark"}, json={"value": "v"}
@@ -421,7 +421,7 @@ class TestPutAssetStateByUri:
         assert row.last_updated_by_task_id == self._ti.task_id
         assert row.last_updated_by_map_index == self._ti.map_index
 
-    def test_put_unknown_uri_returns_404(self, client: TestClient):
+    def test_put_unknown_uri_returns_404(self, client: TestClient) -> None:
         response = client.put(
             _BY_URI_VALUE, params={"uri": "s3://nonexistent/path", "key": "wm"}, json={"value": "x"}
         )
@@ -430,7 +430,7 @@ class TestPutAssetStateByUri:
 
 
 class TestDeleteAssetStateByUri:
-    def test_delete_removes_key(self, client: TestClient, asset: AssetModel):
+    def test_delete_removes_key(self, client: TestClient, asset: AssetModel) -> None:
         _create_asset_store_row(asset.id, "watermark", "2026-04-29")
 
         response = client.delete(_BY_URI_VALUE, params={"uri": asset.uri, "key": "watermark"})
@@ -440,7 +440,7 @@ class TestDeleteAssetStateByUri:
 
 
 class TestClearAssetStateByUri:
-    def test_clear_removes_all_keys(self, client: TestClient, asset: AssetModel):
+    def test_clear_removes_all_keys(self, client: TestClient, asset: AssetModel) -> None:
         for k, v in [("watermark", "a"), ("last_id", "b")]:
             _create_asset_store_row(asset.id, k, v)
 
@@ -473,7 +473,7 @@ class TestAssetStateWatcherWrite:
     def setup_watcher_auth(self, exec_app: FastAPI, monkeypatch):
         _authenticate_as(exec_app, monkeypatch, ASSET_WATCHER_ID)
 
-    def test_put_by_name_creates_row(self, client: TestClient, asset: AssetModel, session):
+    def test_put_by_name_creates_row(self, client: TestClient, asset: AssetModel, session) -> None:
         response = client.put(
             _BY_NAME_VALUE, params={"name": asset.name, "key": "watermark"}, json={"value": "2026-01-01"}
         )
@@ -490,7 +490,7 @@ class TestAssetStateWatcherWrite:
         assert row is not None
         assert row.value == '"2026-01-01"'
 
-    def test_put_by_name_records_watcher_kind(self, client: TestClient, asset: AssetModel, session):
+    def test_put_by_name_records_watcher_kind(self, client: TestClient, asset: AssetModel, session) -> None:
         client.put(
             _BY_NAME_VALUE, params={"name": asset.name, "key": "watermark"}, json={"value": "2026-01-01"}
         )
@@ -509,7 +509,7 @@ class TestAssetStateWatcherWrite:
         assert row.last_updated_by_task_id is None
         assert row.last_updated_by_map_index is None
 
-    def test_put_by_uri_records_watcher_kind(self, client: TestClient, asset: AssetModel, session):
+    def test_put_by_uri_records_watcher_kind(self, client: TestClient, asset: AssetModel, session) -> None:
         response = client.put(
             _BY_URI_VALUE, params={"uri": asset.uri, "key": "watermark"}, json={"value": "2026-06-01"}
         )
@@ -530,7 +530,7 @@ class TestAssetStateWatcherWrite:
         assert row.last_updated_by_task_id is None
         assert row.last_updated_by_map_index is None
 
-    def test_delete_and_clear(self, client: TestClient, asset: AssetModel):
+    def test_delete_and_clear(self, client: TestClient, asset: AssetModel) -> None:
         for k in ("watermark", "last_id"):
             _create_asset_store_row(asset.id, k, "x")
 
@@ -558,7 +558,7 @@ class TestAssetStateUnknownIdentityRejected:
             pytest.param("delete", _BY_URI_CLEAR, "uri", None, id="clear-by-uri"),
         ],
     )
-    def test_mutation_rejected(self, client: TestClient, asset: AssetModel, method, path, by, body):
+    def test_mutation_rejected(self, client: TestClient, asset: AssetModel, method, path, by, body) -> None:
         _create_asset_store_row(asset.id, "watermark", "original")
         params = {by: getattr(asset, by)}
         if path in (_BY_NAME_VALUE, _BY_URI_VALUE):

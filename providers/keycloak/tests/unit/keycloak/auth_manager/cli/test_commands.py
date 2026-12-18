@@ -109,7 +109,7 @@ EXPECTED_TEAM_ADMIN_MENU_RESOURCES = sorted(
         ),
     ],
 )
-def test_get_default_permission_configs(permission_name, resources, scopes, roles):
+def test_get_default_permission_configs(permission_name, resources, scopes, roles) -> None:
     matches = [
         permission
         for permission in _get_default_permission_configs()
@@ -175,7 +175,7 @@ def test_default_permissions_reject_missing_resources_or_scopes(teams, missing_r
     )
 
 
-def test_default_permission_preview_without_existing_resources(capsys):
+def test_default_permission_preview_without_existing_resources(capsys) -> None:
     client = Mock(spec=["get_client_authz_permissions"])
     client.get_client_authz_permissions.return_value = []
 
@@ -195,7 +195,7 @@ def test_default_permission_preview_without_existing_resources(capsys):
     ]
 
 
-def test_default_permissions_exclude_generic_menu_resource():
+def test_default_permissions_exclude_generic_menu_resource() -> None:
     permissions = _get_default_permission_configs()
 
     assert all(KeycloakResource.MENU.value not in permission["resources"] for permission in permissions)
@@ -266,7 +266,7 @@ def test_ensure_resource_server_decision_strategy(
 
 
 @pytest.mark.parametrize("include_global_admin", [True, False])
-def test_team_permission_preview_without_existing_objects(include_global_admin, capsys):
+def test_team_permission_preview_without_existing_objects(include_global_admin, capsys) -> None:
     client = Mock(spec=["get_client_authz_permissions"])
     client.get_client_authz_permissions.return_value = []
 
@@ -289,7 +289,7 @@ def test_team_permission_preview_without_existing_objects(include_global_admin, 
 
 
 @pytest.mark.parametrize("teams", [[], ["team-a"]])
-def test_resource_preview_uses_planned_scopes_without_keycloak_objects(teams, capsys):
+def test_resource_preview_uses_planned_scopes_without_keycloak_objects(teams, capsys) -> None:
     client = Mock(spec=[])
     planned_scopes = [{"name": name} for name in ["GET", "POST", "PUT", "DELETE", "MENU", "LIST"]]
 
@@ -310,7 +310,7 @@ def test_resource_preview_uses_planned_scopes_without_keycloak_objects(teams, ca
 
 
 @pytest.mark.parametrize("all_exist", [False, True])
-def test_permission_preview_separates_existing_permissions(all_exist, capsys):
+def test_permission_preview_separates_existing_permissions(all_exist, capsys) -> None:
     client = Mock(spec=["get_client_authz_permissions"])
 
     if all_exist:
@@ -404,7 +404,7 @@ def test_permission_update_preview_reports_only_changes(changes, config_changes,
     assert capsys.readouterr().out == expected_output
 
 
-def test_permission_update_preview_records_planned_state(capsys):
+def test_permission_update_preview_records_planned_state(capsys) -> None:
     settings = {"policies": []}
 
     for policy_name in ["Allow-Viewer", "Allow-User", "Allow-Viewer"]:
@@ -426,7 +426,7 @@ def test_permission_update_preview_records_planned_state(capsys):
     )
 
 
-def test_team_attachment_dry_run_reports_each_permission_once(capsys):
+def test_team_attachment_dry_run_reports_each_permission_once(capsys) -> None:
     client = Mock(spec=[])
     settings = {"policies": []}
 
@@ -490,7 +490,7 @@ def test_attachment_dry_run_uses_export_without_writes(permission_type, exists, 
     "attach_permissions",
     [_attach_team_permissions, _attach_team_menu_permissions, _attach_superadmin_permissions],
 )
-def test_team_attachment_dry_run_shares_snapshot(attach_permissions):
+def test_team_attachment_dry_run_shares_snapshot(attach_permissions) -> None:
     client = Mock(spec=[])
     settings = {"policies": []}
 
@@ -530,7 +530,7 @@ def test_superadmin_dry_run_previews_only_admin_policy_attachment(admin_exists, 
 
 
 @pytest.mark.parametrize("missing_policy", [None, "Allow-Viewer"])
-def test_default_attachment_preview_reads_one_snapshot(missing_policy, capsys):
+def test_default_attachment_preview_reads_one_snapshot(missing_policy, capsys) -> None:
     client = Mock(spec=["get_client_authz_settings"])
     permissions = []
     for config in _get_default_permission_configs():
@@ -621,7 +621,7 @@ class TestCommands:
         _update_admin_permission_resources=DEFAULT,
         _ensure_resource_server_decision_strategy=DEFAULT,
     )
-    def test_create_team_dry_run_shares_authorization_snapshot(self, **mocked):
+    def test_create_team_dry_run_shares_authorization_snapshot(self, **mocked) -> None:
         client = Mock(spec=["get_clients", "get_client_authz_scopes", "get_client_authz_settings"])
         client.get_clients.return_value = [{"id": "test-id", "clientId": "test_client_id"}]
         client.get_client_authz_scopes.return_value = [
@@ -844,7 +844,7 @@ class TestCommands:
         ]
 
     @patch("airflow.providers.keycloak.auth_manager.cli.commands._get_client")
-    def test_create_scopes(self, mock_get_client):
+    def test_create_scopes(self, mock_get_client) -> None:
         client = Mock()
         mock_get_client.return_value = client
 
@@ -874,7 +874,7 @@ class TestCommands:
         client.create_client_authz_scopes.assert_has_calls(calls)
 
     @patch("airflow.providers.keycloak.auth_manager.cli.commands._get_client")
-    def test_create_scopes_with_client_not_found(self, mock_get_client):
+    def test_create_scopes_with_client_not_found(self, mock_get_client) -> None:
         client = Mock()
         mock_get_client.return_value = client
 
@@ -902,7 +902,7 @@ class TestCommands:
         client.create_client_authz_scopes.assert_not_called()
 
     @patch("airflow.providers.keycloak.auth_manager.cli.commands._get_client")
-    def test_create_resources(self, mock_get_client):
+    def test_create_resources(self, mock_get_client) -> None:
         client = Mock()
         mock_get_client.return_value = client
         scopes = [{"id": "1", "name": "GET"}, {"id": "2", "name": "MENU"}]
@@ -960,7 +960,7 @@ class TestCommands:
         client.create_client_authz_resource.assert_has_calls(calls)
 
     @patch("airflow.providers.keycloak.auth_manager.cli.commands._get_client")
-    def test_create_resources_with_teams(self, mock_get_client):
+    def test_create_resources_with_teams(self, mock_get_client) -> None:
         client = Mock()
         mock_get_client.return_value = client
         scopes = [{"id": "1", "name": "GET"}, {"id": "2", "name": "MENU"}]
@@ -1005,7 +1005,7 @@ class TestCommands:
         ],
     )
     @patch("airflow.providers.keycloak.auth_manager.cli.commands._get_client")
-    def test_create_roles(self, mock_get_client, dry_run, expected_created_roles):
+    def test_create_roles(self, mock_get_client, dry_run, expected_created_roles) -> None:
         client = Mock(spec=KeycloakAdmin)
         mock_get_client.return_value = client
 
@@ -1150,7 +1150,7 @@ class TestCommands:
         "airflow.providers.keycloak.auth_manager.cli.commands._ensure_resource_server_decision_strategy",
         autospec=True,
     )
-    def test_create_permissions_with_teams(self, mock_ensure_strategy, mock_get_client):
+    def test_create_permissions_with_teams(self, mock_ensure_strategy, mock_get_client) -> None:
         client = Mock()
         mock_get_client.return_value = client
         client.get_realm_roles.return_value = EXISTING_ROLES
@@ -1719,7 +1719,7 @@ class TestCommands:
     @patch("airflow.providers.keycloak.auth_manager.cli.commands._add_user_to_group")
     @patch("airflow.providers.keycloak.auth_manager.cli.commands._ensure_group")
     @patch("airflow.providers.keycloak.auth_manager.cli.commands._get_client")
-    def test_add_user_to_team_command(self, mock_get_client, mock_ensure_group, mock_add_user):
+    def test_add_user_to_team_command(self, mock_get_client, mock_ensure_group, mock_add_user) -> None:
         client = Mock()
         mock_get_client.return_value = client
         client.get_clients.return_value = [
@@ -1820,7 +1820,7 @@ class TestCommands:
         assert [c[0] for c in manager.mock_calls] == ["create_roles", "ensure_default_role_policies"]
 
     @patch("airflow.providers.keycloak.auth_manager.cli.commands._get_client")
-    def test_create_scopes_dry_run(self, mock_get_client):
+    def test_create_scopes_dry_run(self, mock_get_client) -> None:
         client = Mock()
         mock_get_client.return_value = client
 
@@ -1850,7 +1850,7 @@ class TestCommands:
         client.create_client_authz_scopes.assert_not_called()
 
     @patch("airflow.providers.keycloak.auth_manager.cli.commands._get_client")
-    def test_create_resources_dry_run(self, mock_get_client):
+    def test_create_resources_dry_run(self, mock_get_client) -> None:
         client = Mock()
         mock_get_client.return_value = client
         scopes = [{"id": "1", "name": "GET"}, {"id": "2", "name": "MENU"}]
@@ -1909,7 +1909,7 @@ class TestCommands:
         mock_create_permissions.assert_not_called()
         client.create_client_authz_role_based_policy.assert_not_called()
 
-    def test_ensure_role_policy_dry_run_does_not_need_the_role(self):
+    def test_ensure_role_policy_dry_run_does_not_need_the_role(self) -> None:
         client = Mock(spec=KeycloakAdmin)
         client.connection.realm_name = "test-realm"
         client.connection.raw_get.return_value = Mock(text="[]")

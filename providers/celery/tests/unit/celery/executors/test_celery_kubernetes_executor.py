@@ -34,25 +34,25 @@ KUBERNETES_QUEUE = "kubernetes"
 
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Airflow 3 does not support this executor anymore")
 class TestCeleryKubernetesExecutor:
-    def test_supports_pickling(self):
+    def test_supports_pickling(self) -> None:
         assert CeleryKubernetesExecutor.supports_pickling
 
-    def test_supports_sentry(self):
+    def test_supports_sentry(self) -> None:
         assert not CeleryKubernetesExecutor.supports_sentry
 
-    def test_is_local_default_value(self):
+    def test_is_local_default_value(self) -> None:
         assert not CeleryKubernetesExecutor.is_local
 
-    def test_is_production_default_value(self):
+    def test_is_production_default_value(self) -> None:
         assert CeleryKubernetesExecutor.is_production
 
-    def test_serve_logs_default_value(self):
+    def test_serve_logs_default_value(self) -> None:
         assert not CeleryKubernetesExecutor.serve_logs
 
-    def test_cli_commands_vended(self):
+    def test_cli_commands_vended(self) -> None:
         assert CeleryKubernetesExecutor.get_cli_commands()
 
-    def test_queued_tasks(self):
+    def test_queued_tasks(self) -> None:
         celery_executor_mock = mock.MagicMock()
         k8s_executor_mock = mock.MagicMock()
         cke = CeleryKubernetesExecutor(celery_executor_mock, k8s_executor_mock)
@@ -66,7 +66,7 @@ class TestCeleryKubernetesExecutor:
         expected_queued_tasks = {**celery_queued_tasks, **k8s_queued_tasks}
         assert cke.queued_tasks == expected_queued_tasks
 
-    def test_running(self):
+    def test_running(self) -> None:
         celery_executor_mock = mock.MagicMock()
         k8s_executor_mock = mock.MagicMock()
         cke = CeleryKubernetesExecutor(celery_executor_mock, k8s_executor_mock)
@@ -79,7 +79,7 @@ class TestCeleryKubernetesExecutor:
 
         assert cke.running == celery_running_tasks.union(k8s_running_tasks)
 
-    def test_start(self):
+    def test_start(self) -> None:
         celery_executor_mock = mock.MagicMock()
         k8s_executor_mock = mock.MagicMock()
         cke = CeleryKubernetesExecutor(celery_executor_mock, k8s_executor_mock)
@@ -92,7 +92,7 @@ class TestCeleryKubernetesExecutor:
     @pytest.mark.parametrize("test_queue", ["any-other-queue", KUBERNETES_QUEUE])
     @mock.patch.object(CeleryExecutor, "queue_command")
     @mock.patch.object(KubernetesExecutor, "queue_command")
-    def test_queue_command(self, k8s_queue_cmd, celery_queue_cmd, test_queue):
+    def test_queue_command(self, k8s_queue_cmd, celery_queue_cmd, test_queue) -> None:
         kwargs = dict(
             command=["airflow", "run", "dag"],
             priority=1,
@@ -114,7 +114,7 @@ class TestCeleryKubernetesExecutor:
             k8s_queue_cmd.assert_not_called()
 
     @pytest.mark.parametrize("test_queue", ["any-other-queue", KUBERNETES_QUEUE])
-    def test_queue_task_instance(self, test_queue):
+    def test_queue_task_instance(self, test_queue) -> None:
         celery_executor_mock = mock.MagicMock()
         k8s_executor_mock = mock.MagicMock()
         cke = CeleryKubernetesExecutor(celery_executor_mock, k8s_executor_mock)
@@ -151,7 +151,7 @@ class TestCeleryKubernetesExecutor:
             (False, False, False),
         ],
     )
-    def test_has_tasks(self, celery_has, k8s_has, cke_has):
+    def test_has_tasks(self, celery_has, k8s_has, cke_has) -> None:
         celery_executor_mock = mock.MagicMock()
         k8s_executor_mock = mock.MagicMock()
         cke = CeleryKubernetesExecutor(celery_executor_mock, k8s_executor_mock)
@@ -182,7 +182,7 @@ class TestCeleryKubernetesExecutor:
         celery_executor_mock.try_adopt_task_instances.assert_called_once_with(celery_tis)
         k8s_executor_mock.try_adopt_task_instances.assert_called_once_with(k8s_tis)
 
-    def test_log_is_fetched_from_k8s_executor_only_for_k8s_queue(self):
+    def test_log_is_fetched_from_k8s_executor_only_for_k8s_queue(self) -> None:
         celery_executor_mock = mock.MagicMock()
         k8s_executor_mock = mock.MagicMock()
         cke = CeleryKubernetesExecutor(celery_executor_mock, k8s_executor_mock)
@@ -198,7 +198,7 @@ class TestCeleryKubernetesExecutor:
         k8s_executor_mock.get_task_log.assert_not_called()
         assert log == ([], [])
 
-    def test_streaming_log_is_fetched_from_k8s_executor_only_for_k8s_queue(self):
+    def test_streaming_log_is_fetched_from_k8s_executor_only_for_k8s_queue(self) -> None:
         celery_executor_mock = mock.MagicMock()
         k8s_executor_mock = mock.MagicMock()
         cke = CeleryKubernetesExecutor(celery_executor_mock, k8s_executor_mock)
@@ -219,7 +219,7 @@ class TestCeleryKubernetesExecutor:
         k8s_executor_mock.get_streaming_task_log.assert_not_called()
         assert log == ([], [])
 
-    def test_get_event_buffer(self):
+    def test_get_event_buffer(self) -> None:
         celery_executor_mock = mock.MagicMock()
         k8s_executor_mock = mock.MagicMock()
         cke = CeleryKubernetesExecutor(celery_executor_mock, k8s_executor_mock)
@@ -239,7 +239,7 @@ class TestCeleryKubernetesExecutor:
         celery_executor_mock.get_event_buffer.assert_called_once_with(dag_ids)
         k8s_executor_mock.get_event_buffer.assert_called_once_with(dag_ids)
 
-    def test_end(self):
+    def test_end(self) -> None:
         celery_executor_mock = mock.MagicMock()
         k8s_executor_mock = mock.MagicMock()
         cke = CeleryKubernetesExecutor(celery_executor_mock, k8s_executor_mock)
@@ -249,7 +249,7 @@ class TestCeleryKubernetesExecutor:
         celery_executor_mock.end.assert_called_once()
         k8s_executor_mock.end.assert_called_once()
 
-    def test_terminate(self):
+    def test_terminate(self) -> None:
         celery_executor_mock = mock.MagicMock()
         k8s_executor_mock = mock.MagicMock()
         cke = CeleryKubernetesExecutor(celery_executor_mock, k8s_executor_mock)
@@ -259,7 +259,7 @@ class TestCeleryKubernetesExecutor:
         celery_executor_mock.terminate.assert_called_once()
         k8s_executor_mock.terminate.assert_called_once()
 
-    def test_job_id_setter(self):
+    def test_job_id_setter(self) -> None:
         cel_exec = CeleryExecutor()
         k8s_exec = KubernetesExecutor()
         cel_k8s_exec = CeleryKubernetesExecutor(cel_exec, k8s_exec)
@@ -267,7 +267,7 @@ class TestCeleryKubernetesExecutor:
         cel_k8s_exec.job_id = job_id
         assert cel_exec.job_id == k8s_exec.job_id == cel_k8s_exec.job_id == job_id
 
-    def test_kubernetes_executor_knows_its_queue(self):
+    def test_kubernetes_executor_knows_its_queue(self) -> None:
         celery_executor_mock = mock.MagicMock()
         k8s_executor_mock = mock.MagicMock()
         CeleryKubernetesExecutor(celery_executor_mock, k8s_executor_mock)
@@ -276,7 +276,7 @@ class TestCeleryKubernetesExecutor:
             "celery_kubernetes_executor", "kubernetes_queue"
         )
 
-    def test_send_callback(self):
+    def test_send_callback(self) -> None:
         cel_exec = CeleryExecutor()
         k8s_exec = KubernetesExecutor()
         cel_k8s_exec = CeleryKubernetesExecutor(cel_exec, k8s_exec)

@@ -401,7 +401,7 @@ def test_validate_failure(timetable: Timetable, error_message: str) -> None:
     assert str(ctx.value) == error_message
 
 
-def test_cron_interval_serialize():
+def test_cron_interval_serialize() -> None:
     data = HOURLY_CRON_TIMETABLE.serialize()
     assert data == {"expression": "0 * * * *", "timezone": "UTC"}
     tt = CronDataIntervalTimetable.deserialize(data)
@@ -417,7 +417,7 @@ def test_cron_interval_serialize():
         (HOURLY_TIMEDELTA_TIMETABLE, {"delta": 3600.0}),
     ],
 )
-def test_delta_interval_serialize(timetable, expected_data):
+def test_delta_interval_serialize(timetable, expected_data) -> None:
     data = timetable.serialize()
     assert data == expected_data
     tt = DeltaDataIntervalTimetable.deserialize(data)
@@ -485,7 +485,7 @@ def test_cron_infer_manual_data_interval_alignment(
         ),
     ],
 )
-def test_cron_next_dagrun_info_alignment(last_data_interval: DataInterval, expected_info: DagRunInfo):
+def test_cron_next_dagrun_info_alignment(last_data_interval: DataInterval, expected_info: DagRunInfo) -> None:
     timetable = CronDataIntervalTimetable("@daily", utc)
     info = timetable.next_dagrun_info(
         last_automated_data_interval=last_data_interval,
@@ -846,7 +846,7 @@ class TestCronIntervalDstNonTrivial:
     DST started on 8th Mar; 10am UTC was turned from 2am UTC-8 to 3am UTC-7.
     """
 
-    def test_7_to_8_entering(self):
+    def test_7_to_8_entering(self) -> None:
         timetable = CronDataIntervalTimetable("0 7-8 * * *", timezone="America/Los_Angeles")
         restriction = TimeRestriction(
             earliest=pendulum.datetime(2020, 3, 7, tz=utc),
@@ -887,7 +887,7 @@ class TestCronIntervalDstNonTrivial:
             pendulum.datetime(2020, 3, 8, 8 + 7, tz=utc),
         )
 
-    def test_7_and_9_entering(self):
+    def test_7_and_9_entering(self) -> None:
         timetable = CronDataIntervalTimetable("0 7,9 * * *", timezone="America/Los_Angeles")
         restriction = TimeRestriction(
             earliest=pendulum.datetime(2020, 3, 7, tz=utc),
@@ -929,7 +929,7 @@ class TestCronIntervalDstNonTrivial:
         )
 
 
-def test_fold_scheduling():
+def test_fold_scheduling() -> None:
     timetable = CronDataIntervalTimetable("*/30 * * * *", timezone="Europe/Zurich")
     restriction = TimeRestriction(
         earliest=pendulum.datetime(2023, 10, 28, 23, 30, tz=utc),  # Locally 1:30 (DST).

@@ -52,7 +52,7 @@ class TestSqlSensor:
         self.dag = DAG(TEST_DAG_ID, schedule=None, default_args=args)
 
     @pytest.mark.db_test
-    def test_unsupported_conn_type(self):
+    def test_unsupported_conn_type(self) -> None:
         op = SqlSensor(
             task_id="sql_sensor_check",
             conn_id="redis_default",
@@ -64,7 +64,7 @@ class TestSqlSensor:
             op.execute({})
 
     @pytest.mark.backend("mysql")
-    def test_sql_sensor_mysql(self):
+    def test_sql_sensor_mysql(self) -> None:
         op1 = SqlSensor(
             task_id="sql_sensor_check_1",
             conn_id="mysql_default",
@@ -83,7 +83,7 @@ class TestSqlSensor:
         op2.execute({})
 
     @pytest.mark.backend("postgres")
-    def test_sql_sensor_postgres(self):
+    def test_sql_sensor_postgres(self) -> None:
         op1 = SqlSensor(
             task_id="sql_sensor_check_1",
             conn_id="postgres_default",
@@ -102,7 +102,7 @@ class TestSqlSensor:
         op2.execute({})
 
     @mock.patch("airflow.providers.common.sql.sensors.sql.BaseHook")
-    def test_sql_sensor_postgres_poke(self, mock_hook):
+    def test_sql_sensor_postgres_poke(self, mock_hook) -> None:
         op = SqlSensor(
             task_id="sql_sensor_check",
             conn_id="postgres_default",
@@ -134,7 +134,7 @@ class TestSqlSensor:
         assert op.poke({})
 
     @mock.patch("airflow.providers.common.sql.sensors.sql.BaseHook")
-    def test_sql_sensor_postgres_poke_fail_on_empty(self, mock_hook):
+    def test_sql_sensor_postgres_poke_fail_on_empty(self, mock_hook) -> None:
         op = SqlSensor(
             task_id="sql_sensor_check",
             conn_id="postgres_default",
@@ -150,7 +150,7 @@ class TestSqlSensor:
             op.poke({})
 
     @mock.patch("airflow.providers.common.sql.sensors.sql.BaseHook")
-    def test_sql_sensor_postgres_poke_success(self, mock_hook):
+    def test_sql_sensor_postgres_poke_success(self, mock_hook) -> None:
         op = SqlSensor(
             task_id="sql_sensor_check", conn_id="postgres_default", sql="SELECT 1", success=lambda x: x in [1]
         )
@@ -216,7 +216,7 @@ class TestSqlSensor:
         assert op.poke({})
 
     @mock.patch("airflow.providers.common.sql.sensors.sql.BaseHook")
-    def test_sql_sensor_postgres_poke_failure_success_same(self, mock_hook):
+    def test_sql_sensor_postgres_poke_failure_success_same(self, mock_hook) -> None:
         op = SqlSensor(
             task_id="sql_sensor_check",
             conn_id="postgres_default",
@@ -236,7 +236,7 @@ class TestSqlSensor:
             op.poke({})
 
     @mock.patch("airflow.providers.common.sql.sensors.sql.BaseHook")
-    def test_sql_sensor_postgres_poke_invalid_failure(self, mock_hook):
+    def test_sql_sensor_postgres_poke_invalid_failure(self, mock_hook) -> None:
         op = SqlSensor(
             task_id="sql_sensor_check",
             conn_id="postgres_default",
@@ -273,7 +273,7 @@ class TestSqlSensor:
         assert str(ctx.value) == "self.success is present, but not callable -> [1]"
 
     @pytest.mark.backend("postgres")
-    def test_sql_sensor_postgres_with_selector(self):
+    def test_sql_sensor_postgres_with_selector(self) -> None:
         op1 = SqlSensor(
             task_id="sql_sensor_check_1",
             conn_id="postgres_default",
@@ -298,7 +298,7 @@ class TestSqlSensor:
             op2.poke({})
 
     @pytest.mark.db_test
-    def test_sql_sensor_hook_params(self):
+    def test_sql_sensor_hook_params(self) -> None:
         op = SqlSensor(
             task_id="sql_sensor_hook_params",
             conn_id="postgres_default",
@@ -311,7 +311,7 @@ class TestSqlSensor:
         assert hook.log_sql == op.hook_params["log_sql"]
 
     @mock.patch("airflow.providers.common.sql.sensors.sql.BaseHook")
-    def test_sql_sensor_templated_parameters(self, mock_base_hook):
+    def test_sql_sensor_templated_parameters(self, mock_base_hook) -> None:
         op = SqlSensor(
             task_id="sql_sensor_templated_parameters",
             conn_id="snowflake_default",
@@ -368,13 +368,13 @@ class TestSqlSensorDeferrable:
         ):
             yield
 
-    def test_returns_without_deferring_when_first_poke_succeeds(self, mock_get_records):
+    def test_returns_without_deferring_when_first_poke_succeeds(self, mock_get_records) -> None:
         mock_get_records.return_value = [(5,)]
 
         assert make_sensor().execute(context={}) is None
         assert mock_get_records.call_count == 1
 
-    def test_defers_to_trigger_when_first_poke_fails(self, mock_get_records):
+    def test_defers_to_trigger_when_first_poke_fails(self, mock_get_records) -> None:
         mock_get_records.side_effect = [[(0,)], [(1,)]]
 
         with pytest.raises(TaskDeferred) as deferred:
@@ -392,7 +392,7 @@ class TestSqlSensorDeferrable:
         assert deferred.value.method_name == "execute_complete"
         assert deferred.value.timeout == timedelta(seconds=600)
 
-    def test_does_not_warn_when_not_deferrable(self, mock_get_records, caplog):
+    def test_does_not_warn_when_not_deferrable(self, mock_get_records, caplog) -> None:
         mock_get_records.side_effect = [[(0,)], [(1,)]]
 
         assert make_sensor(deferrable=False).execute(context={}) is None
@@ -447,7 +447,7 @@ class TestSqlSensorDeferrable:
 
     @mock.patch("airflow.providers.common.sql.sensors.sql.AIRFLOW_V_3_2_2_PLUS", False)
     @mock.patch("airflow.providers.common.sql.sensors.sql.AIRFLOW_V_3_0_PLUS", True)
-    def test_pokes_on_the_worker_on_airflow_3_before_3_2_2(self, mock_get_records, caplog):
+    def test_pokes_on_the_worker_on_airflow_3_before_3_2_2(self, mock_get_records, caplog) -> None:
         mock_get_records.side_effect = [[(0,)], [(1,)]]
 
         assert make_sensor().execute(context={}) is None
@@ -456,7 +456,7 @@ class TestSqlSensorDeferrable:
 
     @mock.patch("airflow.providers.common.sql.sensors.sql.AIRFLOW_V_3_2_2_PLUS", False)
     @mock.patch("airflow.providers.common.sql.sensors.sql.AIRFLOW_V_3_0_PLUS", False)
-    def test_defers_on_airflow_2(self, mock_get_records):
+    def test_defers_on_airflow_2(self, mock_get_records) -> None:
         mock_get_records.side_effect = [[(0,)], [(1,)]]
 
         with pytest.raises(TaskDeferred):
@@ -478,16 +478,16 @@ class TestSqlSensorDeferrable:
         assert mock_get_records.call_count == 2
         assert "Cannot defer because Airflow 2 stores trigger arguments as JSON" in caplog.text
 
-    def test_success_event_completes(self):
+    def test_success_event_completes(self) -> None:
         assert make_sensor().execute_complete(context={}, event={"status": "success"}) is None
 
-    def test_failure_event_raises(self):
+    def test_failure_event_raises(self) -> None:
         with pytest.raises(SqlSensorTriggerError, match="connection refused"):
             make_sensor().resume_execution(
                 "execute_complete", {"event": {"status": "failure", "message": "connection refused"}}, {}
             )
 
-    def test_failure_event_skips_with_soft_fail(self):
+    def test_failure_event_skips_with_soft_fail(self) -> None:
         with pytest.raises(AirflowSkipException):
             make_sensor(soft_fail=True).resume_execution(
                 "execute_complete", {"event": {"status": "failure", "message": "connection refused"}}, {}
@@ -497,7 +497,7 @@ class TestSqlSensorDeferrable:
     @pytest.mark.parametrize(
         ("soft_fail", "expected"), [(False, AirflowSensorTimeout), (True, AirflowSkipException)]
     )
-    def test_trigger_timeout_fails_like_a_sensor_timeout(self, soft_fail, expected):
+    def test_trigger_timeout_fails_like_a_sensor_timeout(self, soft_fail, expected) -> None:
         with pytest.raises(expected) as excinfo:
             make_sensor(soft_fail=soft_fail).resume_execution(
                 "__fail__", {"error": TriggerFailureReason.TRIGGER_TIMEOUT}, {}

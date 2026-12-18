@@ -19,7 +19,7 @@ from __future__ import annotations
 from airflow.providers.amazon.aws.utils.sagemaker import ApprovalStatus
 
 
-def test_approval_status_values():
+def test_approval_status_values() -> None:
     assert {status.name: status.value for status in ApprovalStatus} == {
         "APPROVED": "Approved",
         "REJECTED": "Rejected",

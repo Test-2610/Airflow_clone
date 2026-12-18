@@ -134,7 +134,7 @@ class TestEventProducer:
             terminate_process(apiserver_process)
 
     @pytest.mark.execution_timeout(90)
-    def test_dag_run_produces_event_messages(self, start_components):
+    def test_dag_run_produces_event_messages(self, start_components) -> None:
         consumer = KafkaConsumerHook(
             topics=[self.DAGRUN_TOPIC, self.TASK_INSTANCE_TOPIC], kafka_config_id=self.KAFKA_CONFIG_ID
         ).get_consumer()

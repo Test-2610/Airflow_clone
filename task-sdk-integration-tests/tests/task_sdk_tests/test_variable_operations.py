@@ -31,7 +31,7 @@ from airflow.sdk.execution_time.comms import ErrorResponse, OKResponse
 from task_sdk_tests import console
 
 
-def test_variable_get(sdk_client):
+def test_variable_get(sdk_client) -> None:
     """
     Test getting variable value.
 
@@ -54,7 +54,7 @@ def test_variable_get(sdk_client):
     console.print("[green]✅ Variable get test passed!")
 
 
-def test_variable_get_not_found(sdk_client):
+def test_variable_get_not_found(sdk_client) -> None:
     """
     Test getting non-existent variable.
 
@@ -76,7 +76,7 @@ def test_variable_get_not_found(sdk_client):
     console.print("[green]✅ Variable get (not found) test passed!")
 
 
-def test_variable_set(sdk_client):
+def test_variable_set(sdk_client) -> None:
     """
     Test setting variable value.
 
@@ -96,7 +96,7 @@ def test_variable_set(sdk_client):
     console.print("[green]✅ Variable set test passed!")
 
 
-def test_variable_delete(sdk_client):
+def test_variable_delete(sdk_client) -> None:
     """
     Test deleting variable value.
 

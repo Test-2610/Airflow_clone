@@ -57,7 +57,7 @@ class TestWasbBlobSensorTrigger:
         poke_interval=POKE_INTERVAL,
     )
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """
         Asserts that the WasbBlobSensorTrigger correctly serializes its arguments
         and classpath.
@@ -79,7 +79,7 @@ class TestWasbBlobSensorTrigger:
         [True, False],
     )
     @mock.patch("airflow.providers.microsoft.azure.hooks.wasb.WasbAsyncHook.check_for_blob_async")
-    async def test_running(self, mock_check_for_blob, blob_exists):
+    async def test_running(self, mock_check_for_blob, blob_exists) -> None:
         """
         Test if the task is run in trigger successfully.
         """
@@ -93,7 +93,7 @@ class TestWasbBlobSensorTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.microsoft.azure.hooks.wasb.WasbAsyncHook.check_for_blob_async")
-    async def test_success(self, mock_check_for_blob):
+    async def test_success(self, mock_check_for_blob) -> None:
         """Tests the success state for that the WasbBlobSensorTrigger."""
         mock_check_for_blob.return_value = True
 
@@ -109,7 +109,7 @@ class TestWasbBlobSensorTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.microsoft.azure.hooks.wasb.WasbAsyncHook.check_for_blob_async")
-    async def test_waiting_for_blob(self, mock_check_for_blob, caplog):
+    async def test_waiting_for_blob(self, mock_check_for_blob, caplog) -> None:
         """Tests the WasbBlobSensorTrigger sleeps waiting for the blob to arrive."""
         mock_check_for_blob.side_effect = [False, True]
         caplog.set_level(logging.INFO)
@@ -129,7 +129,7 @@ class TestWasbBlobSensorTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.microsoft.azure.hooks.wasb.WasbAsyncHook.check_for_blob_async")
-    async def test_trigger_exception(self, mock_check_for_blob):
+    async def test_trigger_exception(self, mock_check_for_blob) -> None:
         """Tests the WasbBlobSensorTrigger yields an error event if there is an exception."""
         mock_check_for_blob.side_effect = Exception("Test exception")
 
@@ -147,7 +147,7 @@ class TestWasbPrefixSensorTrigger:
         check_options={"delimiter": "/", "include": None},
     )
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """
         Asserts that the WasbPrefixSensorTrigger correctly serializes its arguments and classpath."""
 
@@ -171,7 +171,7 @@ class TestWasbPrefixSensorTrigger:
         [True, False],
     )
     @mock.patch("airflow.providers.microsoft.azure.hooks.wasb.WasbAsyncHook.check_for_prefix_async")
-    async def test_running(self, mock_check_for_prefix, prefix_exists):
+    async def test_running(self, mock_check_for_prefix, prefix_exists) -> None:
         """Test if the task is run in trigger successfully."""
         mock_check_for_prefix.return_value = prefix_exists
 
@@ -183,7 +183,7 @@ class TestWasbPrefixSensorTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.microsoft.azure.hooks.wasb.WasbAsyncHook.check_for_prefix_async")
-    async def test_success(self, mock_check_for_prefix):
+    async def test_success(self, mock_check_for_prefix) -> None:
         """Tests the success state for that the WasbPrefixSensorTrigger."""
         mock_check_for_prefix.return_value = True
 
@@ -201,7 +201,7 @@ class TestWasbPrefixSensorTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.microsoft.azure.hooks.wasb.WasbAsyncHook.check_for_prefix_async")
-    async def test_waiting_for_blob(self, mock_check_for_prefix):
+    async def test_waiting_for_blob(self, mock_check_for_prefix) -> None:
         """Tests the WasbPrefixSensorTrigger sleeps waiting for the blob to arrive."""
         mock_check_for_prefix.side_effect = [False, True]
 
@@ -220,7 +220,7 @@ class TestWasbPrefixSensorTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.microsoft.azure.hooks.wasb.WasbAsyncHook.check_for_prefix_async")
-    async def test_trigger_exception(self, mock_check_for_prefix):
+    async def test_trigger_exception(self, mock_check_for_prefix) -> None:
         """Tests the WasbPrefixSensorTrigger yields an error event if there is an exception."""
         mock_check_for_prefix.side_effect = Exception("Test exception")
 

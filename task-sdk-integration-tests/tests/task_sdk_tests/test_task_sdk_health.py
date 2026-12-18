@@ -19,7 +19,7 @@ from __future__ import annotations
 from task_sdk_tests import console
 
 
-def test_task_sdk_health(sdk_client, task_sdk_api_version):
+def test_task_sdk_health(sdk_client, task_sdk_api_version) -> None:
     """Test Task SDK health check using session setup."""
     console.print("[yellow]Making health check request...")
     response = sdk_client.get("health/ping")

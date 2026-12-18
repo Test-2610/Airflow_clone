@@ -29,7 +29,7 @@ def _default_requirements() -> list[str]:
 
 
 @pytest.mark.parametrize("package", ["psycopg2-binary", "asyncpg"])
-def test_backcompat_driver_stays_a_default_dependency(package):
+def test_backcompat_driver_stays_a_default_dependency(package) -> None:
     """
     ``psycopg2-binary`` (sync) and ``asyncpg`` (async) must remain default dependencies, not
     optional extras, while the provider supports Airflow cores older than 3.4.0. Those cores

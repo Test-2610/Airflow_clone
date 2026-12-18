@@ -135,7 +135,7 @@ def completed_run() -> _CompletedRun:
     return _CompletedRun(client=client, run_id=run_id, state=state, ti_states=ti_states, ti_attrs=ti_attrs)
 
 
-def test_task_states(completed_run: _CompletedRun):
+def test_task_states(completed_run: _CompletedRun) -> None:
     """Every task ends ``success`` (the Go ``load`` task succeeds on its retry)."""
     expected = {
         "python_task_1": "success",
@@ -150,7 +150,7 @@ def test_task_states(completed_run: _CompletedRun):
         )
 
 
-def test_dag_run_succeeded(completed_run: _CompletedRun):
+def test_dag_run_succeeded(completed_run: _CompletedRun) -> None:
     """The run succeeds once ``load`` recovers on its retry."""
     assert completed_run.state == "success", (
         f"expected the run to succeed because 'load' recovers on retry; got {completed_run.state!r}. "
@@ -158,7 +158,7 @@ def test_dag_run_succeeded(completed_run: _CompletedRun):
     )
 
 
-def test_load_retried_then_succeeded(completed_run: _CompletedRun):
+def test_load_retried_then_succeeded(completed_run: _CompletedRun) -> None:
     """``load`` fails once (UP_FOR_RETRY) then succeeds on the second attempt.
 
     The Go coordinator must emit ``RetryTask`` (not terminal ``FAILED``) when the
@@ -179,12 +179,12 @@ def test_load_retried_then_succeeded(completed_run: _CompletedRun):
     )
 
 
-def test_python_task_1_pushes_xcom(completed_run: _CompletedRun):
+def test_python_task_1_pushes_xcom(completed_run: _CompletedRun) -> None:
     """The upstream Python task's XCom is available (Python -> XCom)."""
     assert completed_run.xcom("python_task_1") == "value_from_python_task_1"
 
 
-def test_extract_xcom_has_go_version_and_int_timestamp(completed_run: _CompletedRun):
+def test_extract_xcom_has_go_version_and_int_timestamp(completed_run: _CompletedRun) -> None:
     """The map returned by the Go 'extract' task round-trips through XCom (Go -> XCom)."""
     value = completed_run.xcom("extract")
     assert isinstance(value, dict), (
@@ -200,12 +200,12 @@ def test_extract_xcom_has_go_version_and_int_timestamp(completed_run: _Completed
     assert timestamp > 0, f"Expected a positive nanosecond timestamp, got {timestamp!r}"
 
 
-def test_xcom_crosses_go_to_python(completed_run: _CompletedRun):
+def test_xcom_crosses_go_to_python(completed_run: _CompletedRun) -> None:
     """python_task_2 pulled the Go 'extract' XCom and re-emitted it unchanged (Go -> Python)."""
     assert completed_run.xcom("python_task_2") == completed_run.xcom("extract")
 
 
-def test_extract_logs_show_beep_loop(completed_run: _CompletedRun):
+def test_extract_logs_show_beep_loop(completed_run: _CompletedRun) -> None:
     """The Go 'extract' task's structured logs reach Airflow's task log."""
     logs = completed_run.logs("extract")
     beeps = logs.count("After the beep the time will be")
@@ -213,7 +213,7 @@ def test_extract_logs_show_beep_loop(completed_run: _CompletedRun):
     assert "Goodbye from task" in logs, "extract task should log 'Goodbye from task'"
 
 
-def test_extract_logs_show_runtime_context(completed_run: _CompletedRun):
+def test_extract_logs_show_runtime_context(completed_run: _CompletedRun) -> None:
     """The Go 'extract' task logs every field surfaced by ``sdk.CurrentContext``.
 
     ``extract`` (main.go) emits one ``task runtime context`` record whose fields
@@ -256,7 +256,7 @@ def test_extract_logs_show_runtime_context(completed_run: _CompletedRun):
         assert iso_prefix.match(str(value)), f"{ts_field} should be an ISO-8601 timestamp, got {value!r}"
 
 
-def test_transform_logs_show_variable_read(completed_run: _CompletedRun):
+def test_transform_logs_show_variable_read(completed_run: _CompletedRun) -> None:
     """The Go 'transform' task logs the variable it read."""
     assert "Obtained variable" in completed_run.logs("transform"), (
         "transform task should log 'Obtained variable'"

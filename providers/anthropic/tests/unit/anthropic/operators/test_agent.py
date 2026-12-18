@@ -53,7 +53,7 @@ def _create_op(**kwargs) -> AnthropicAgentSessionOperator:
     )
 
 
-def test_requires_exactly_one_of_message_or_outcome():
+def test_requires_exactly_one_of_message_or_outcome() -> None:
     op = AnthropicAgentSessionOperator(task_id="a", agent_id="ag", environment_id="env")
     with pytest.raises(ValueError, match="exactly one"):
         op.execute(_create_context())
@@ -65,7 +65,7 @@ def test_requires_exactly_one_of_message_or_outcome():
         op.execute(_create_context())
 
 
-def test_outcome_requires_description_and_rubric():
+def test_outcome_requires_description_and_rubric() -> None:
     # missing rubric
     op = AnthropicAgentSessionOperator(
         task_id="a", agent_id="ag", environment_id="env", outcome={"description": "x"}
@@ -84,7 +84,7 @@ def test_outcome_requires_description_and_rubric():
         op.execute(_create_context())
 
 
-def test_init_does_not_validate_message_or_outcome():
+def test_init_does_not_validate_message_or_outcome() -> None:
     """Regression test: __init__ must not read template-field values (see #70296)."""
     op = AnthropicAgentSessionOperator(task_id="a", agent_id="ag", environment_id="env")
     assert op.message is None
@@ -98,7 +98,7 @@ def test_init_does_not_validate_message_or_outcome():
 
 class TestExecute:
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_message_sends_user_message_and_waits(self, mock_hook_prop):
+    def test_message_sends_user_message_and_waits(self, mock_hook_prop) -> None:
         hook = mock.MagicMock(spec=AnthropicHook)
         hook.create_session.return_value.id = "sess_1"
         mock_hook_prop.return_value = hook
@@ -122,7 +122,7 @@ class TestExecute:
         context["ti"].xcom_push.assert_any_call(key="session_id", value="sess_1")
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_outcome_sends_define_outcome(self, mock_hook_prop):
+    def test_outcome_sends_define_outcome(self, mock_hook_prop) -> None:
         hook = mock.MagicMock(spec=AnthropicHook)
         hook.create_session.return_value.id = "sess_1"
         mock_hook_prop.return_value = hook
@@ -135,7 +135,7 @@ class TestExecute:
         hook.send_event.assert_called_once_with("sess_1", {"type": "user.define_outcome", **outcome})
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_passes_vault_ids_and_resources(self, mock_hook_prop):
+    def test_passes_vault_ids_and_resources(self, mock_hook_prop) -> None:
         hook = mock.MagicMock(spec=AnthropicHook)
         hook.create_session.return_value.id = "sess_1"
         mock_hook_prop.return_value = hook
@@ -158,7 +158,7 @@ class TestExecute:
         )
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_sync_timeout_archives_and_raises(self, mock_hook_prop):
+    def test_sync_timeout_archives_and_raises(self, mock_hook_prop) -> None:
         hook = mock.MagicMock(spec=AnthropicHook)
         hook.create_session.return_value.id = "sess_1"
         hook.wait_for_session.side_effect = AnthropicAgentSessionTimeout("too slow")
@@ -172,7 +172,7 @@ class TestExecute:
         hook.archive_session.assert_called_once_with("sess_1")
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_sync_non_timeout_error_archives_and_raises(self, mock_hook_prop):
+    def test_sync_non_timeout_error_archives_and_raises(self, mock_hook_prop) -> None:
         # A non-timeout failure while waiting (SDK 5xx, auth expiry) also leaves the session
         # container running, so the broadened except archives it best-effort before re-raising.
         hook = mock.MagicMock(spec=AnthropicHook)
@@ -188,7 +188,7 @@ class TestExecute:
         hook.archive_session.assert_called_once_with("sess_1")
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_send_event_failure_archives_session(self, mock_hook_prop):
+    def test_send_event_failure_archives_session(self, mock_hook_prop) -> None:
         # send_event fails after create_session allocated the container; it must be archived.
         hook = mock.MagicMock(spec=AnthropicHook)
         hook.create_session.return_value.id = "sess_1"
@@ -204,7 +204,7 @@ class TestExecute:
         hook.wait_for_session.assert_not_called()
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_deferrable_defers_with_trigger(self, mock_hook_prop):
+    def test_deferrable_defers_with_trigger(self, mock_hook_prop) -> None:
         hook = mock.MagicMock(spec=AnthropicHook)
         hook.create_session.return_value.id = "sess_1"
         mock_hook_prop.return_value = hook
@@ -222,7 +222,7 @@ class TestExecute:
 
 class TestBudgetParam:
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_dollar_amount_is_converted_to_minor_units(self, mock_hook_prop):
+    def test_dollar_amount_is_converted_to_minor_units(self, mock_hook_prop) -> None:
         hook = mock.MagicMock(spec=AnthropicHook)
         mock_hook_prop.return_value = hook
         _create_op(budget=25).execute(_create_context())
@@ -232,7 +232,7 @@ class TestBudgetParam:
         }
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_mapping_passes_through(self, mock_hook_prop):
+    def test_mapping_passes_through(self, mock_hook_prop) -> None:
         hook = mock.MagicMock(spec=AnthropicHook)
         mock_hook_prop.return_value = hook
         raw = {"type": "limit", "max_list_cost": {"amount": "750", "currency": "USD"}}
@@ -240,14 +240,14 @@ class TestBudgetParam:
         assert hook.create_session.call_args.kwargs["budget"] == raw
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_no_budget_key_when_unset(self, mock_hook_prop):
+    def test_no_budget_key_when_unset(self, mock_hook_prop) -> None:
         hook = mock.MagicMock(spec=AnthropicHook)
         mock_hook_prop.return_value = hook
         _create_op().execute(_create_context())
         assert "budget" not in hook.create_session.call_args.kwargs
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_conflicting_budget_sources_rejected(self, mock_hook_prop):
+    def test_conflicting_budget_sources_rejected(self, mock_hook_prop) -> None:
         hook = mock.MagicMock(spec=AnthropicHook)
         mock_hook_prop.return_value = hook
         op = _create_op(budget=25, session_kwargs={"budget": {"type": "limit"}})
@@ -256,7 +256,7 @@ class TestBudgetParam:
         hook.create_session.assert_not_called()
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_invalid_amount_fails_before_allocating_a_session(self, mock_hook_prop):
+    def test_invalid_amount_fails_before_allocating_a_session(self, mock_hook_prop) -> None:
         # A bad amount must not leave a server-side container running.
         hook = mock.MagicMock(spec=AnthropicHook)
         mock_hook_prop.return_value = hook
@@ -264,7 +264,7 @@ class TestBudgetParam:
             _create_op(budget=-1).execute(_create_context())
         hook.create_session.assert_not_called()
 
-    def test_budget_is_templated(self):
+    def test_budget_is_templated(self) -> None:
         assert "budget" in AnthropicAgentSessionOperator.template_fields
 
 
@@ -278,7 +278,7 @@ class TestUsageXCom:
     }
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_usage_pushed_on_success(self, mock_hook_prop):
+    def test_usage_pushed_on_success(self, mock_hook_prop) -> None:
         hook = mock.MagicMock(spec=AnthropicHook)
         hook.create_session.return_value.id = "sess_1"
         hook.get_session_usage.return_value = self.USAGE
@@ -289,7 +289,7 @@ class TestUsageXCom:
         context["ti"].xcom_push.assert_any_call(key="usage", value={**self.USAGE, "try_number": 1})
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_usage_read_from_the_archive_response_after_teardown(self, mock_hook_prop):
+    def test_usage_read_from_the_archive_response_after_teardown(self, mock_hook_prop) -> None:
         # Teardown is the time-critical call on a failure path, so it goes first; its
         # response carries the usage, so recording spend costs no extra request.
         hook = mock.MagicMock(spec=AnthropicHook)
@@ -310,7 +310,7 @@ class TestUsageXCom:
         hook.get_session_usage.assert_not_called()
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_usage_falls_back_to_a_fetch_when_archiving_fails(self, mock_hook_prop):
+    def test_usage_falls_back_to_a_fetch_when_archiving_fails(self, mock_hook_prop) -> None:
         hook = mock.MagicMock(spec=AnthropicHook)
         hook.create_session.return_value.id = "sess_1"
         hook.wait_for_session.side_effect = AnthropicSessionBudgetExceeded("over budget")
@@ -324,7 +324,7 @@ class TestUsageXCom:
         context["ti"].xcom_push.assert_any_call(key="usage", value={**self.USAGE, "try_number": 1})
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_usage_read_failure_does_not_mask_the_real_error(self, mock_hook_prop):
+    def test_usage_read_failure_does_not_mask_the_real_error(self, mock_hook_prop) -> None:
         hook = mock.MagicMock(spec=AnthropicHook)
         hook.create_session.return_value.id = "sess_1"
         hook.wait_for_session.side_effect = AnthropicSessionBudgetExceeded("over budget")
@@ -337,7 +337,7 @@ class TestUsageXCom:
             _create_op().execute(_create_context())
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_usage_read_failure_does_not_break_success(self, mock_hook_prop):
+    def test_usage_read_failure_does_not_break_success(self, mock_hook_prop) -> None:
         hook = mock.MagicMock(spec=AnthropicHook)
         hook.create_session.return_value.id = "sess_1"
         hook.get_session_usage.side_effect = RuntimeError("usage api 500")
@@ -346,7 +346,7 @@ class TestUsageXCom:
         assert _create_op().execute(_create_context()) == "sess_1"
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_missing_list_cost_is_logged_as_unavailable(self, mock_hook_prop):
+    def test_missing_list_cost_is_logged_as_unavailable(self, mock_hook_prop) -> None:
         # list_cost is absent when usage includes a model with no list price.
         hook = mock.MagicMock(spec=AnthropicHook)
         hook.create_session.return_value.id = "sess_1"
@@ -360,7 +360,7 @@ class TestUsageXCom:
         )
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_usage_pushed_on_deferrable_success(self, mock_hook_prop):
+    def test_usage_pushed_on_deferrable_success(self, mock_hook_prop) -> None:
         hook = mock.MagicMock(spec=AnthropicHook)
         hook.get_session_usage.return_value = self.USAGE
         mock_hook_prop.return_value = hook
@@ -371,7 +371,7 @@ class TestUsageXCom:
         context["ti"].xcom_push.assert_any_call(key="usage", value={**self.USAGE, "try_number": 1})
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_usage_pushed_on_deferrable_budget_error(self, mock_hook_prop):
+    def test_usage_pushed_on_deferrable_budget_error(self, mock_hook_prop) -> None:
         hook = mock.MagicMock(spec=AnthropicHook)
         hook.summarize_usage.return_value = self.USAGE
         mock_hook_prop.return_value = hook
@@ -391,14 +391,14 @@ class TestUsageXCom:
 
 
 class TestExecuteComplete:
-    def test_success_returns_session_id(self):
+    def test_success_returns_session_id(self) -> None:
         op = AnthropicAgentSessionOperator(task_id="a", agent_id="ag", environment_id="env", message="hi")
         assert (
             op.execute_complete(_create_context(), {"status": "success", "session_id": "sess_1"}) == "sess_1"
         )
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_error_archives_and_raises(self, mock_hook_prop):
+    def test_error_archives_and_raises(self, mock_hook_prop) -> None:
         # The trigger's "error" event means polling gave up while the session may still be
         # running, so the operator archives it best-effort before failing.
         hook = mock.MagicMock(spec=AnthropicHook)
@@ -409,7 +409,7 @@ class TestExecuteComplete:
         hook.archive_session.assert_called_once_with("s")
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_budget_stop_raises_budget_exception(self, mock_hook_prop):
+    def test_budget_stop_raises_budget_exception(self, mock_hook_prop) -> None:
         # The deferrable path must raise the same class the synchronous path does; the
         # trigger event's stop_reason is the only classification channel across the boundary.
         hook = mock.MagicMock(spec=AnthropicHook)
@@ -428,7 +428,7 @@ class TestExecuteComplete:
         hook.archive_session.assert_called_once_with("s")
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_error_event_without_stop_reason_raises_generic(self, mock_hook_prop):
+    def test_error_event_without_stop_reason_raises_generic(self, mock_hook_prop) -> None:
         # Version skew: a trigger serialized before stop_reason existed omits the key.
         hook = mock.MagicMock(spec=AnthropicHook)
         mock_hook_prop.return_value = hook
@@ -438,7 +438,7 @@ class TestExecuteComplete:
         assert not isinstance(exc.value, AnthropicSessionBudgetExceeded)
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_timeout_archives_and_raises(self, mock_hook_prop):
+    def test_timeout_archives_and_raises(self, mock_hook_prop) -> None:
         hook = mock.MagicMock(spec=AnthropicHook)
         mock_hook_prop.return_value = hook
         op = AnthropicAgentSessionOperator(task_id="a", agent_id="ag", environment_id="env", message="hi")
@@ -459,7 +459,7 @@ class TestExecuteComplete:
             ),
         ],
     )
-    def test_invalid_event_raises(self, event, match):
+    def test_invalid_event_raises(self, event, match) -> None:
         op = AnthropicAgentSessionOperator(task_id="a", agent_id="ag", environment_id="env", message="hi")
         with pytest.raises(AnthropicTriggerEventError, match=match):
             op.execute_complete(_create_context(), event)
@@ -467,7 +467,7 @@ class TestExecuteComplete:
 
 class TestOnKill:
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_on_kill_archives_session(self, mock_hook_prop):
+    def test_on_kill_archives_session(self, mock_hook_prop) -> None:
         hook = mock.MagicMock(spec=AnthropicHook)
         mock_hook_prop.return_value = hook
         op = AnthropicAgentSessionOperator(task_id="a", agent_id="ag", environment_id="env", message="hi")
@@ -476,7 +476,7 @@ class TestOnKill:
         hook.archive_session.assert_called_once_with("sess_1", attempts=2, wait_seconds=1)
 
     @mock.patch.object(AnthropicAgentSessionOperator, "hook", new_callable=mock.PropertyMock)
-    def test_on_kill_noop_without_session(self, mock_hook_prop):
+    def test_on_kill_noop_without_session(self, mock_hook_prop) -> None:
         hook = mock.MagicMock(spec=AnthropicHook)
         mock_hook_prop.return_value = hook
         op = AnthropicAgentSessionOperator(task_id="a", agent_id="ag", environment_id="env", message="hi")

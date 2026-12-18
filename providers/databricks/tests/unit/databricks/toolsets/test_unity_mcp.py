@@ -241,24 +241,24 @@ class TestServiceName:
             "",
         ],
     )
-    def test_rejects_names_that_are_not_three_safe_parts(self, name):
+    def test_rejects_names_that_are_not_three_safe_parts(self, name) -> None:
         with pytest.raises(ValueError, match="catalog.schema.service"):
             DatabricksUnityMCPToolset(name)
 
-    def test_templated_name_is_validated_once_rendered(self, gateway_conn):
+    def test_templated_name_is_validated_once_rendered(self, gateway_conn) -> None:
         toolset = DatabricksUnityMCPToolset("{{ params.service }}", databricks_conn_id=CONN_ID)
         toolset._service_name = "main.tools/../../api"
 
         with pytest.raises(ValueError, match="catalog.schema.service"):
             toolset._get_server()
 
-    def test_id_names_connection_and_service(self):
+    def test_id_names_connection_and_service(self) -> None:
         assert (
             DatabricksUnityMCPToolset(SERVICE, databricks_conn_id=CONN_ID).id
             == f"databricks-unity-mcp-{CONN_ID}-{SERVICE}"
         )
 
-    def test_connection_and_service_are_agent_template_fields(self):
+    def test_connection_and_service_are_agent_template_fields(self) -> None:
         assert set(DatabricksUnityMCPToolset.agent_template_fields) == {
             "_databricks_conn_id",
             "_service_name",
@@ -285,7 +285,7 @@ class TestServiceUrl:
             == f"{expected}/ai-gateway/mcp-services/{SERVICE}"
         )
 
-    def test_connection_without_host_is_rejected(self, create_connection_without_db):
+    def test_connection_without_host_is_rejected(self, create_connection_without_db) -> None:
         create_connection_without_db(Connection(conn_id=CONN_ID, conn_type="databricks", password="t"))
         toolset = DatabricksUnityMCPToolset(SERVICE, databricks_conn_id=CONN_ID)
 
@@ -293,7 +293,7 @@ class TestServiceUrl:
             toolset.get_service_url(DatabricksHook(CONN_ID))
 
     @pytest.mark.parametrize("host", ["127.0.0.1", "localhost", "[::1]"])
-    def test_plain_http_is_allowed_to_loopback_only(self, create_connection_without_db, host):
+    def test_plain_http_is_allowed_to_loopback_only(self, create_connection_without_db, host) -> None:
         create_connection_without_db(
             Connection(conn_id=CONN_ID, conn_type="databricks", host=host, schema="http", password="t")
         )
@@ -301,7 +301,7 @@ class TestServiceUrl:
 
         assert toolset.get_service_url(DatabricksHook(CONN_ID)).startswith(f"http://{host}/")
 
-    def test_plain_http_to_a_workspace_is_rejected(self, create_connection_without_db):
+    def test_plain_http_to_a_workspace_is_rejected(self, create_connection_without_db) -> None:
         create_connection_without_db(
             Connection(
                 conn_id=CONN_ID,
@@ -316,7 +316,7 @@ class TestServiceUrl:
         with pytest.raises(ValueError, match="only sent over HTTPS"):
             toolset.get_service_url(DatabricksHook(CONN_ID))
 
-    def test_requests_go_through_the_connection_proxy(self, gateway, create_connection_without_db):
+    def test_requests_go_through_the_connection_proxy(self, gateway, create_connection_without_db) -> None:
         # The stub gateway doubles as the proxy: a proxied request names the full URL in its path.
         create_connection_without_db(
             Connection(
@@ -339,7 +339,7 @@ class TestServiceUrl:
 
 
 class TestAuthentication:
-    def test_tools_are_discovered_and_called_with_the_connection_token(self, gateway, gateway_conn):
+    def test_tools_are_discovered_and_called_with_the_connection_token(self, gateway, gateway_conn) -> None:
         tools, result = _run(_list_and_call(DatabricksUnityMCPToolset(SERVICE, databricks_conn_id=CONN_ID)))
 
         assert list(tools) == ["echo"]
@@ -412,7 +412,7 @@ class TestAuthentication:
 
         assert mask_secret.call_args_list == [mock.call("oauth-1"), mock.call("oauth-2")]
 
-    def test_username_and_password_connection_is_rejected(self, create_connection_without_db):
+    def test_username_and_password_connection_is_rejected(self, create_connection_without_db) -> None:
         create_connection_without_db(
             Connection(conn_id=CONN_ID, conn_type="databricks", host="h", login="user", password="pass")
         )
@@ -421,7 +421,7 @@ class TestAuthentication:
             DatabricksUnityMCPToolset(SERVICE, databricks_conn_id=CONN_ID)._get_server()
 
     @mock.patch.object(DatabricksHook, "_get_token", autospec=True)
-    def test_token_failure_during_the_run_is_reported(self, get_token, gateway, gateway_conn):
+    def test_token_failure_during_the_run_is_reported(self, get_token, gateway, gateway_conn) -> None:
         # The up-front check and the first request get a token; the next request's fetch fails.
         get_token.side_effect = ["dapi-token", "dapi-token", OSError("token endpoint unreachable")]
 
@@ -431,7 +431,7 @@ class TestAuthentication:
         assert "token endpoint unreachable" in str(err.value)
 
     @mock.patch.object(DatabricksHook, "_get_token", autospec=True)
-    def test_token_failure_before_connecting_is_reported(self, get_token, gateway, gateway_conn):
+    def test_token_failure_before_connecting_is_reported(self, get_token, gateway, gateway_conn) -> None:
         # A hung token endpoint must not be mistaken for a slow MCP handshake.
         get_token.side_effect = TimeoutError("token endpoint timed out")
 
@@ -474,7 +474,7 @@ class TestIsJsonRpcRequest:
             ("GET", None, False),
         ],
     )
-    def test_only_requests_that_expect_an_answer_count(self, method, body, expected):
+    def test_only_requests_that_expect_an_answer_count(self, method, body, expected) -> None:
         request = httpx2.Request(method, "https://h/mcp", json=body)
 
         assert unity_mcp._is_jsonrpc_request(request) is expected
@@ -545,13 +545,13 @@ class TestErrors:
         if expected is DatabricksUnityMCPThrottledError:
             assert err.value.retry_after == retry_after
 
-    def test_missing_service_is_reported_as_access_denied(self, gateway, gateway_conn):
+    def test_missing_service_is_reported_as_access_denied(self, gateway, gateway_conn) -> None:
         _StubGateway.service_reply[SERVICE] = (403, {}, "not_authorized")
 
         with pytest.raises(DatabricksUnityMCPAccessDeniedError, match="no service has that name"):
             _run(_list_and_call(DatabricksUnityMCPToolset(SERVICE, databricks_conn_id=CONN_ID)))
 
-    def test_server_error_during_a_tool_call_says_the_call_may_have_run(self, gateway, gateway_conn):
+    def test_server_error_during_a_tool_call_says_the_call_may_have_run(self, gateway, gateway_conn) -> None:
         with pytest.raises(DatabricksUnityMCPError, match="may or may not have run") as err:
             _run(_list_and_call(DatabricksUnityMCPToolset(SERVICE, databricks_conn_id=CONN_ID), "reply 503"))
 
@@ -560,7 +560,7 @@ class TestErrors:
         # The failed call was sent once and not retried.
         assert [m for _, _, m in _StubGateway.requests].count("tools/call") == 1
 
-    def test_denied_tool_call_is_not_left_to_the_model(self, gateway, gateway_conn):
+    def test_denied_tool_call_is_not_left_to_the_model(self, gateway, gateway_conn) -> None:
         with pytest.raises(DatabricksUnityMCPAccessDeniedError):
             _run(
                 _list_and_call(
@@ -571,13 +571,13 @@ class TestErrors:
     @pytest.mark.parametrize(
         "text", ["reply 200 invalid_params", "reply 400 invalid_params", "reply 500 invalid_params"]
     )
-    def test_json_rpc_error_from_the_server_is_left_to_the_model(self, gateway, gateway_conn, text):
+    def test_json_rpc_error_from_the_server_is_left_to_the_model(self, gateway, gateway_conn, text) -> None:
         # A server may answer bad arguments with a JSON-RPC error at an HTTP error status; it is
         # still the server's answer, so the model can correct the call.
         with pytest.raises(ModelRetry, match="'text' is required"):
             _run(_list_and_call(DatabricksUnityMCPToolset(SERVICE, databricks_conn_id=CONN_ID), text))
 
-    def test_concurrent_calls_are_each_judged_by_their_own_failure(self, gateway, gateway_conn):
+    def test_concurrent_calls_are_each_judged_by_their_own_failure(self, gateway, gateway_conn) -> None:
         # Calls run in parallel, so another call's response must not change how a failure is
         # reported: a server error stays a non-retried failure however the other call ends.
         _StubGateway.tool_call_barrier = threading.Barrier(2, timeout=10)
@@ -702,7 +702,7 @@ class TestErrors:
             ),
         ],
     )
-    def test_error_is_translated_from_its_chain(self, error, during_tool_call, expected, match):
+    def test_error_is_translated_from_its_chain(self, error, during_tool_call, expected, match) -> None:
         toolset = DatabricksUnityMCPToolset(SERVICE, databricks_conn_id=CONN_ID)
 
         translated = toolset._translate_error(
@@ -715,12 +715,12 @@ class TestErrors:
             assert type(translated) is expected
             assert re.search(match, str(translated))
 
-    def test_status_of_the_last_failed_request_is_used(self):
+    def test_status_of_the_last_failed_request_is_used(self) -> None:
         operation = unity_mcp._Operation(errors=[(503, None), (429, 5.0)])
 
         assert operation.http_error == (429, 5.0)
 
-    def test_call_that_finds_the_session_ended_is_a_transport_error(self):
+    def test_call_that_finds_the_session_ended_is_a_transport_error(self) -> None:
         toolset = DatabricksUnityMCPToolset(SERVICE, databricks_conn_id=CONN_ID)
 
         translated = toolset._translate_error(
@@ -730,7 +730,7 @@ class TestErrors:
         assert type(translated) is DatabricksUnityMCPTransportError
         assert "may or may not have run" in str(translated)
 
-    def test_unreachable_gateway_is_a_transport_error(self, create_connection_without_db):
+    def test_unreachable_gateway_is_a_transport_error(self, create_connection_without_db) -> None:
         create_connection_without_db(
             Connection(
                 conn_id=CONN_ID, conn_type="databricks", host="127.0.0.1", port=1, schema="http", password="t"
@@ -747,7 +747,7 @@ class TestErrors:
 )
 class TestRequestTimeout:
     @pytest.mark.parametrize("call", [_list_and_call, _list_and_call_in_an_agent_run])
-    def test_tool_call_without_an_answer_is_not_left_to_the_model(self, gateway, gateway_conn, call):
+    def test_tool_call_without_an_answer_is_not_left_to_the_model(self, gateway, gateway_conn, call) -> None:
         _StubGateway.delays = {"tools/call": 2}
 
         with pytest.raises(DatabricksUnityMCPTransportError, match="may or may not have run"):
@@ -755,7 +755,7 @@ class TestRequestTimeout:
 
         assert [m for _, _, m in _StubGateway.requests].count("tools/call") == 1
 
-    def test_listing_tools_without_an_answer_is_a_transport_error(self, gateway, gateway_conn):
+    def test_listing_tools_without_an_answer_is_a_transport_error(self, gateway, gateway_conn) -> None:
         _StubGateway.delays = {"tools/list": 2}
 
         with pytest.raises(DatabricksUnityMCPTransportError, match="Timed out waiting") as err:
@@ -780,10 +780,10 @@ class TestClientErrorMessages:
     ]
 
     @pytest.mark.parametrize(("module", "code", "message"), MADE_UP_ERRORS)
-    def test_error_is_still_made_up_by_the_client(self, module, code, message):
+    def test_error_is_still_made_up_by_the_client(self, module, code, message) -> None:
         assert f'code={code}, message="{message}"' in inspect.getsource(importlib.import_module(module))
 
-    def test_every_matched_error_is_checked(self):
+    def test_every_matched_error_is_checked(self) -> None:
         expected = {(getattr(jsonrpc, code), message) for _, code, message in self.MADE_UP_ERRORS}
         assert expected == unity_mcp._CLIENT_ERRORS
 
@@ -813,10 +813,10 @@ class TestClientErrorMessages:
         return found
 
     # mcp 2.3.0 adds this one, for an SSE error while reading the answer to a request.
-    def test_failed_sse_stream_is_recognized(self):
+    def test_failed_sse_stream_is_recognized(self) -> None:
         assert unity_mcp._is_client_error(McpError(jsonrpc.CONNECTION_CLOSED, "SSE stream failed: boom"))
 
-    def test_every_error_the_client_makes_up_is_recognized(self):
+    def test_every_error_the_client_makes_up_is_recognized(self) -> None:
         made_up = self._find_made_up_errors()
 
         assert len(made_up) >= 8
@@ -824,20 +824,20 @@ class TestClientErrorMessages:
             assert unity_mcp._is_client_error(McpError(code, message)), message
 
     @pytest.mark.parametrize("prefix", unity_mcp._CLIENT_ERROR_PREFIXES)
-    def test_message_prefix_is_still_made_up_by_the_client(self, prefix):
+    def test_message_prefix_is_still_made_up_by_the_client(self, prefix) -> None:
         assert prefix in inspect.getsource(importlib.import_module("mcp.client.streamable_http"))
 
-    def test_session_ended_message_is_still_raised_by_fastmcp(self):
+    def test_session_ended_message_is_still_raised_by_fastmcp(self) -> None:
         source = inspect.getsource(importlib.import_module("fastmcp.client.client"))
         assert unity_mcp._SESSION_ENDED_MESSAGE in source
 
-    def test_handshake_timeout_message_is_still_raised_by_fastmcp(self):
+    def test_handshake_timeout_message_is_still_raised_by_fastmcp(self) -> None:
         source = inspect.getsource(importlib.import_module("fastmcp.client.client"))
         assert unity_mcp._HANDSHAKE_TIMEOUT_MESSAGE in source
 
 
 class TestHandshakeTimeout:
-    def test_slow_handshake_within_init_timeout_connects(self, gateway, gateway_conn):
+    def test_slow_handshake_within_init_timeout_connects(self, gateway, gateway_conn) -> None:
         _StubGateway.delays = {"initialize": 1}
 
         _, result = _run(
@@ -846,7 +846,7 @@ class TestHandshakeTimeout:
 
         assert result == "echo: hi"
 
-    def test_handshake_beyond_init_timeout_is_a_transport_error(self, gateway, gateway_conn):
+    def test_handshake_beyond_init_timeout_is_a_transport_error(self, gateway, gateway_conn) -> None:
         # Shorter than pydantic-ai's own 5 second default, so this only fails if init_timeout is used.
         _StubGateway.delays = {"initialize": 2}
 
@@ -858,7 +858,7 @@ class TestHandshakeTimeout:
             )
 
     @pytest.mark.parametrize("init_timeout", [0, -1])
-    def test_init_timeout_must_be_positive(self, init_timeout):
+    def test_init_timeout_must_be_positive(self, init_timeout) -> None:
         with pytest.raises(ValueError, match="init_timeout must be a positive number"):
             DatabricksUnityMCPToolset(SERVICE, init_timeout=init_timeout)
 
@@ -888,13 +888,13 @@ class TestClosing:
 
 
 class TestFrameworkNeutralTools:
-    def test_are_not_supported(self):
+    def test_are_not_supported(self) -> None:
         with pytest.raises(NotImplementedError, match="framework-neutral"):
             DatabricksUnityMCPToolset(SERVICE).airflow_tools()
 
 
 class TestOptionalDependency:
-    def test_import_without_common_ai_names_the_extra(self):
+    def test_import_without_common_ai_names_the_extra(self) -> None:
         module = "airflow.providers.databricks.toolsets.unity_mcp"
         with mock.patch.dict(sys.modules, {"airflow.providers.common.ai.utils.toolset_base": None}):
             sys.modules.pop(module)

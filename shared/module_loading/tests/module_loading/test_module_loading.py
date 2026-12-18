@@ -33,7 +33,7 @@ def _sample_function():
 
 
 class TestModuleImport:
-    def test_import_string(self):
+    def test_import_string(self) -> None:
         cls = import_string("module_loading.test_module_loading._import_string")
         assert cls == _import_string
 
@@ -60,17 +60,17 @@ class TestModuleLoading:
             pytest.param(42, False, id="not_a_string"),
         ],
     )
-    def test_is_valid_dotpath(self, path, expected):
+    def test_is_valid_dotpath(self, path, expected) -> None:
         assert is_valid_dotpath(path) == expected
 
 
 class TestQualname:
-    def test_qualname_default_includes_module(self):
+    def test_qualname_default_includes_module(self) -> None:
         """Test that qualname() by default includes the module path."""
         result = qualname(_sample_function)
         assert result == "module_loading.test_module_loading._sample_function"
 
-    def test_qualname_exclude_module_simple_function(self):
+    def test_qualname_exclude_module_simple_function(self) -> None:
         """Test that exclude_module=True returns only the function name."""
         result = qualname(_sample_function, exclude_module=True)
         assert result == "_sample_function"
@@ -91,7 +91,7 @@ class TestQualname:
             == "TestQualname.test_qualname_exclude_module_nested_function.<locals>.outer.<locals>.inner"
         )
 
-    def test_qualname_exclude_module_functools_partial(self):
+    def test_qualname_exclude_module_functools_partial(self) -> None:
         """Test that exclude_module=True handles functools.partial correctly."""
 
         def base_func(x, y):
@@ -101,7 +101,7 @@ class TestQualname:
         result = qualname(partial_func, exclude_module=True)
         assert result == "TestQualname.test_qualname_exclude_module_functools_partial.<locals>.base_func"
 
-    def test_qualname_exclude_module_class(self):
+    def test_qualname_exclude_module_class(self) -> None:
         """Test that exclude_module=True works with classes."""
 
         class MyClass:
@@ -110,7 +110,7 @@ class TestQualname:
         result = qualname(MyClass, exclude_module=True)
         assert result == "TestQualname.test_qualname_exclude_module_class.<locals>.MyClass"
 
-    def test_qualname_exclude_module_instance(self):
+    def test_qualname_exclude_module_instance(self) -> None:
         """Test that exclude_module=True works with class instances."""
 
         class MyClass:
@@ -120,7 +120,7 @@ class TestQualname:
         result = qualname(instance, exclude_module=True)
         assert result == "TestQualname.test_qualname_exclude_module_instance.<locals>.MyClass"
 
-    def test_qualname_use_qualname_still_includes_module(self):
+    def test_qualname_use_qualname_still_includes_module(self) -> None:
         """Test that use_qualname=True still includes module prefix."""
         result = qualname(_sample_function, use_qualname=True)
         assert result == "module_loading.test_module_loading._sample_function"

@@ -28,5 +28,5 @@ class TestDataprocOperationType:
             ("DIAGNOSE", DataprocOperationType.DIAGNOSE.value),
         ],
     )
-    def test_diagnose_operation(self, str_value, expected_item):
+    def test_diagnose_operation(self, str_value, expected_item) -> None:
         assert str_value == expected_item

@@ -75,7 +75,7 @@ def clean_environment(monkeypatch):
 
 @pytest.mark.usefixtures("clean_environment")
 class TestContentSwitches:
-    def test_content_is_off_inside_the_block_and_the_environment_is_restored(self, exporter):
+    def test_content_is_off_inside_the_block_and_the_environment_is_restored(self, exporter) -> None:
         with agent_framework_tracing():
             inside = {name: os.environ.get(name) for name in CONTENT_SWITCHES}
 
@@ -86,7 +86,7 @@ class TestContentSwitches:
         }
         assert all(name not in os.environ for name in CONTENT_SWITCHES)
 
-    def test_keeps_the_deployments_own_switches(self, exporter, monkeypatch):
+    def test_keeps_the_deployments_own_switches(self, exporter, monkeypatch) -> None:
         monkeypatch.setenv("ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS", "true")
         monkeypatch.setenv("OTEL_SEMCONV_STABILITY_OPT_IN", "gen_ai_latest_experimental")
 
@@ -98,7 +98,7 @@ class TestContentSwitches:
 
         assert os.environ["OTEL_SEMCONV_STABILITY_OPT_IN"] == "gen_ai_latest_experimental"
 
-    def test_overlapping_blocks_keep_content_off_until_the_last_one_exits(self, exporter):
+    def test_overlapping_blocks_keep_content_off_until_the_last_one_exits(self, exporter) -> None:
         """Two agents running in threads of one task open blocks that need not close in order."""
         second_open, first_closed = threading.Event(), threading.Event()
         seen_after_first_closed: list[str | None] = []
@@ -124,19 +124,19 @@ class TestContentSwitches:
         assert all(name not in os.environ for name in CONTENT_SWITCHES)
 
     @conf_vars({("common.ai", "otel_export_enabled"): "True", ("common.ai", "capture_content"): "True"})
-    def test_captures_content_when_the_deployment_asks_for_it(self, exporter):
+    def test_captures_content_when_the_deployment_asks_for_it(self, exporter) -> None:
         with agent_framework_tracing():
             assert all(name not in os.environ for name in CONTENT_SWITCHES)
 
     @conf_vars({("common.ai", "otel_export_enabled"): "False", ("common.ai", "capture_content"): "True"})
-    def test_capture_content_alone_leaves_content_out(self, exporter):
+    def test_capture_content_alone_leaves_content_out(self, exporter) -> None:
         """capture_content has no effect unless otel_export_enabled is on, as for AgentOperator."""
         with agent_framework_tracing():
             assert os.environ.get("ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS") == "false"
 
 
 class TestTaskIdentity:
-    def test_spans_started_inside_the_block_carry_the_task(self, exporter):
+    def test_spans_started_inside_the_block_carry_the_task(self, exporter) -> None:
         spans, provider = exporter
         tracer = provider.get_tracer("agent_framework")
 
@@ -150,7 +150,7 @@ class TestTaskIdentity:
         assert by_name["inside"]["airflow.task_instance.id"] == str(TI.id)
         assert "airflow.dag_id" not in by_name["outside"]
 
-    def test_the_processor_is_added_once_per_provider(self, exporter):
+    def test_the_processor_is_added_once_per_provider(self, exporter) -> None:
         _, provider = exporter
 
         with agent_framework_tracing():
@@ -184,7 +184,7 @@ class TestUnsampledParent:
         assert not inside.is_valid
         assert after == UNSAMPLED
 
-    def test_a_task_span_under_the_propagated_context_keeps_the_sampling_decision(self, exporter):
+    def test_a_task_span_under_the_propagated_context_keeps_the_sampling_decision(self, exporter) -> None:
         """Core tracing or auto-instrumentation made the task's span; the Dag run was sampled out."""
         task_span = SpanContext(
             trace_id=UNSAMPLED.trace_id,
@@ -197,7 +197,7 @@ class TestUnsampledParent:
 
         assert inside == task_span
 
-    def test_without_a_propagated_context_nothing_is_detached(self, exporter):
+    def test_without_a_propagated_context_nothing_is_detached(self, exporter) -> None:
         """Airflow 3.0 and 3.1 propagate no trace context to the task."""
         inside, _, _ = _current_inside_block(UNSAMPLED, TI)
 
@@ -205,7 +205,7 @@ class TestUnsampledParent:
 
 
 class TestParentContext:
-    def test_a_sampled_propagated_context_is_kept(self, exporter):
+    def test_a_sampled_propagated_context_is_kept(self, exporter) -> None:
         sampled = SpanContext(
             trace_id=UNSAMPLED.trace_id,
             span_id=UNSAMPLED.span_id,
@@ -221,7 +221,7 @@ class TestParentContext:
 
         assert inside == sampled
 
-    def test_detaching_the_propagated_context_keeps_baggage(self, exporter):
+    def test_detaching_the_propagated_context_keeps_baggage(self, exporter) -> None:
         inside, inside_baggage, _ = _current_inside_block(
             UNSAMPLED, TI_UNSAMPLED, baggage.set_baggage("k", "v")
         )

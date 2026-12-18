@@ -30,7 +30,7 @@ pytestmark = pytest.mark.db_test
 
 
 class TestDagTISlotsAvailableDep:
-    def test_concurrency_reached(self):
+    def test_concurrency_reached(self) -> None:
         """
         Test max_active_tasks reached should fail dep
         """
@@ -42,7 +42,7 @@ class TestDagTISlotsAvailableDep:
 
         assert not DagTISlotsAvailableDep().is_met(ti=ti)
 
-    def test_all_conditions_met(self):
+    def test_all_conditions_met(self) -> None:
         """
         Test all conditions met should pass dep
         """

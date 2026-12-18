@@ -61,7 +61,7 @@ def _init_embeddings(model: str, *, provider: str | None = None, **kwargs):
 
 
 class TestLangChainHookInit:
-    def test_default_params(self):
+    def test_default_params(self) -> None:
         hook = LangChainHook()
         assert hook.llm_conn_id == "langchain_default"
         assert hook.embed_conn_id == "langchain_default"
@@ -69,7 +69,7 @@ class TestLangChainHookInit:
         assert hook.embed_model is None
         assert hook.embedding_kwargs == {}
 
-    def test_embed_conn_falls_back_to_llm_conn(self):
+    def test_embed_conn_falls_back_to_llm_conn(self) -> None:
         hook = LangChainHook(llm_conn_id="my_conn")
         assert hook.llm_conn_id == "my_conn"
         assert hook.embed_conn_id == "my_conn"
@@ -85,7 +85,7 @@ class TestLangChainHookInit:
             ),
         ],
     )
-    def test_positional_model_emits_deprecation_warning(self, positional, expected):
+    def test_positional_model_emits_deprecation_warning(self, positional, expected) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning) as record:
             hook = LangChainHook("c1", "c2", *positional)
         assert len(record) == len(positional)
@@ -95,12 +95,12 @@ class TestLangChainHookInit:
         assert hook.llm_model == expected["llm_model"]
         assert hook.embed_model == expected["embed_model"]
 
-    def test_positional_warning_stacklevel_points_to_caller(self):
+    def test_positional_warning_stacklevel_points_to_caller(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning) as record:
             LangChainHook("c1", "c2", "llm-pos")
         assert record[0].filename == __file__
 
-    def test_one_warning_per_positional_argument(self):
+    def test_one_warning_per_positional_argument(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning) as record:
             LangChainHook("c1", "c2", "llm-pos", "embed-pos")
         messages = [str(w.message) for w in record]
@@ -108,45 +108,45 @@ class TestLangChainHookInit:
         assert "`llm_model`" in messages[0]
         assert "`embed_model`" in messages[1]
 
-    def test_keyword_model_arguments_do_not_warn(self):
+    def test_keyword_model_arguments_do_not_warn(self) -> None:
         with warnings.catch_warnings():
             warnings.simplefilter("error", AirflowProviderDeprecationWarning)
             hook = LangChainHook("c1", "c2", llm_model="llm-pos", embed_model="embed-pos")
         assert hook.llm_model == "llm-pos"
         assert hook.embed_model == "embed-pos"
 
-    def test_connection_positional_arguments_do_not_warn(self):
+    def test_connection_positional_arguments_do_not_warn(self) -> None:
         with warnings.catch_warnings():
             warnings.simplefilter("error", AirflowProviderDeprecationWarning)
             hook = LangChainHook("c1", "c2")
         assert hook.embed_model is None
         assert hook.llm_model is None
 
-    def test_too_many_positional_arguments_raise_type_error(self):
+    def test_too_many_positional_arguments_raise_type_error(self) -> None:
         with warnings.catch_warnings():
             warnings.simplefilter("error", AirflowProviderDeprecationWarning)
             with pytest.raises(TypeError, match="positional argument"):
                 LangChainHook("c1", "c2", "llm-pos", "embed-pos", "extra")
 
-    def test_positional_and_keyword_same_parameter_raise_type_error(self):
+    def test_positional_and_keyword_same_parameter_raise_type_error(self) -> None:
         with pytest.raises(TypeError, match="multiple values for argument 'llm_model'"):
             LangChainHook("c1", "c2", "llm-pos", llm_model="other")
 
-    def test_second_positional_and_keyword_same_parameter_raise_type_error(self):
+    def test_second_positional_and_keyword_same_parameter_raise_type_error(self) -> None:
         with (
             pytest.warns(AirflowProviderDeprecationWarning),
             pytest.raises(TypeError, match="multiple values for argument 'embed_model'"),
         ):
             LangChainHook("c1", "c2", "L", "E", embed_model="X")
 
-    def test_positional_and_keyword_different_parameters_combine(self):
+    def test_positional_and_keyword_different_parameters_combine(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning) as record:
             hook = LangChainHook("c1", "c2", "llm-pos", embed_model="embed-pos")
         assert len(record) == 1
         assert hook.llm_model == "llm-pos"
         assert hook.embed_model == "embed-pos"
 
-    def test_explicit_separate_conns_and_models(self):
+    def test_explicit_separate_conns_and_models(self) -> None:
         hook = LangChainHook(
             llm_conn_id="chat_conn",
             embed_conn_id="embed_conn",
@@ -158,7 +158,7 @@ class TestLangChainHookInit:
         assert hook.llm_model == "openai:gpt-4o"
         assert hook.embed_model == "openai:text-embedding-3-small"
 
-    def test_conn_type_is_langchain(self):
+    def test_conn_type_is_langchain(self) -> None:
         assert LangChainHook.conn_type == "langchain"
         assert LangChainHook.default_conn_name == "langchain_default"
         assert LangChainHook.conn_name_attr == "llm_conn_id"
@@ -166,7 +166,7 @@ class TestLangChainHookInit:
 
 
 class TestGetUiFieldBehaviour:
-    def test_shape(self):
+    def test_shape(self) -> None:
         behaviour = LangChainHook.get_ui_field_behaviour()
         assert behaviour["hidden_fields"] == ["schema", "port", "login"]
         assert behaviour["relabeling"] == {"password": "API Key"}
@@ -178,7 +178,7 @@ class TestGetUiFieldBehaviour:
 
 
 class TestResolveModelId:
-    def test_constructor_wins_over_extra(self):
+    def test_constructor_wins_over_extra(self) -> None:
         result = LangChainHook._resolve_model_id(
             {"model": "anthropic:claude-3-7-sonnet"},
             constructor_value="openai:gpt-4o",
@@ -187,7 +187,7 @@ class TestResolveModelId:
         )
         assert result == "openai:gpt-4o"
 
-    def test_falls_back_to_extra(self):
+    def test_falls_back_to_extra(self) -> None:
         result = LangChainHook._resolve_model_id(
             {"model": "anthropic:claude-3-7-sonnet"},
             constructor_value=None,
@@ -196,7 +196,7 @@ class TestResolveModelId:
         )
         assert result == "anthropic:claude-3-7-sonnet"
 
-    def test_raises_when_neither_set_for_chat(self):
+    def test_raises_when_neither_set_for_chat(self) -> None:
         with pytest.raises(ValueError, match="No chat model identifier set"):
             LangChainHook._resolve_model_id(
                 {},
@@ -205,7 +205,7 @@ class TestResolveModelId:
                 kind="chat",
             )
 
-    def test_raises_when_neither_set_for_embedding(self):
+    def test_raises_when_neither_set_for_embedding(self) -> None:
         with pytest.raises(ValueError, match="No embedding model identifier set"):
             LangChainHook._resolve_model_id(
                 {},
@@ -218,7 +218,7 @@ class TestResolveModelId:
 class TestGetChatModel:
     @patch("langchain.chat_models.init_chat_model")
     @patch.object(LangChainHook, "get_connection")
-    def test_dispatches_via_init_chat_model_with_api_key(self, mock_get_conn, mock_init_chat_model):
+    def test_dispatches_via_init_chat_model_with_api_key(self, mock_get_conn, mock_init_chat_model) -> None:
         mock_get_conn.return_value = _conn(password="sk-test")
 
         hook = LangChainHook(llm_model="openai:gpt-4o")
@@ -230,7 +230,7 @@ class TestGetChatModel:
 
     @patch("langchain.chat_models.init_chat_model")
     @patch.object(LangChainHook, "get_connection")
-    def test_dispatches_with_base_url(self, mock_get_conn, mock_init_chat_model):
+    def test_dispatches_with_base_url(self, mock_get_conn, mock_init_chat_model) -> None:
         mock_get_conn.return_value = _conn(password="sk-test", host="http://localhost:11434/v1")
 
         hook = LangChainHook(llm_model="openai:llama3")
@@ -242,7 +242,7 @@ class TestGetChatModel:
 
     @patch("langchain.chat_models.init_chat_model")
     @patch.object(LangChainHook, "get_connection")
-    def test_resolves_model_from_extra(self, mock_get_conn, mock_init_chat_model):
+    def test_resolves_model_from_extra(self, mock_get_conn, mock_init_chat_model) -> None:
         mock_get_conn.return_value = _conn(password="sk-test", extra={"model": "anthropic:claude-3-7-sonnet"})
 
         hook = LangChainHook()
@@ -252,7 +252,7 @@ class TestGetChatModel:
 
     @patch("langchain.chat_models.init_chat_model")
     @patch.object(LangChainHook, "get_connection")
-    def test_raises_when_no_model(self, mock_get_conn, mock_init_chat_model):
+    def test_raises_when_no_model(self, mock_get_conn, mock_init_chat_model) -> None:
         mock_get_conn.return_value = _conn(password="sk-test")
 
         hook = LangChainHook()
@@ -262,7 +262,7 @@ class TestGetChatModel:
 
     @patch("langchain.chat_models.init_chat_model")
     @patch.object(LangChainHook, "get_connection")
-    def test_no_credentials_passes_empty_kwargs(self, mock_get_conn, mock_init_chat_model):
+    def test_no_credentials_passes_empty_kwargs(self, mock_get_conn, mock_init_chat_model) -> None:
         mock_get_conn.return_value = _conn()
 
         hook = LangChainHook(llm_model="openai:gpt-4o")
@@ -274,7 +274,7 @@ class TestGetChatModel:
 class TestGetEmbeddingModel:
     @patch("langchain.embeddings.init_embeddings")
     @patch.object(LangChainHook, "get_connection")
-    def test_dispatches_via_init_embeddings_with_api_key(self, mock_get_conn, mock_init_embeddings):
+    def test_dispatches_via_init_embeddings_with_api_key(self, mock_get_conn, mock_init_embeddings) -> None:
         mock_get_conn.return_value = _conn(password="sk-test")
 
         hook = LangChainHook(embed_model="openai:text-embedding-3-small")
@@ -286,7 +286,7 @@ class TestGetEmbeddingModel:
 
     @patch("langchain.embeddings.init_embeddings")
     @patch.object(LangChainHook, "get_connection")
-    def test_dispatches_with_base_url(self, mock_get_conn, mock_init_embeddings):
+    def test_dispatches_with_base_url(self, mock_get_conn, mock_init_embeddings) -> None:
         mock_get_conn.return_value = _conn(password="sk-test", host="http://localhost:11434/v1")
 
         hook = LangChainHook(embed_model="openai:nomic-embed-text")
@@ -300,7 +300,7 @@ class TestGetEmbeddingModel:
 
     @patch("langchain.embeddings.init_embeddings")
     @patch.object(LangChainHook, "get_connection")
-    def test_dispatches_with_embedding_kwargs(self, mock_get_conn, mock_init_embeddings, caplog):
+    def test_dispatches_with_embedding_kwargs(self, mock_get_conn, mock_init_embeddings, caplog) -> None:
         mock_get_conn.return_value = _conn(password="sk-test")
 
         hook = LangChainHook(
@@ -348,7 +348,7 @@ class TestGetEmbeddingModel:
 
     @patch("langchain.embeddings.init_embeddings")
     @patch.object(LangChainHook, "get_connection")
-    def test_model_in_embedding_kwargs_raises(self, mock_get_conn, mock_init_embeddings):
+    def test_model_in_embedding_kwargs_raises(self, mock_get_conn, mock_init_embeddings) -> None:
         mock_get_conn.return_value = _conn()
         mock_init_embeddings.side_effect = _init_embeddings
         hook = LangChainHook(
@@ -361,7 +361,7 @@ class TestGetEmbeddingModel:
 
     @patch("langchain.embeddings.init_embeddings")
     @patch.object(LangChainHook, "get_connection")
-    def test_resolves_embed_model_from_extra(self, mock_get_conn, mock_init_embeddings):
+    def test_resolves_embed_model_from_extra(self, mock_get_conn, mock_init_embeddings) -> None:
         mock_get_conn.return_value = _conn(
             password="sk-test", extra={"embed_model": "openai:text-embedding-3-large"}
         )
@@ -373,7 +373,7 @@ class TestGetEmbeddingModel:
 
     @patch("langchain.embeddings.init_embeddings")
     @patch.object(LangChainHook, "get_connection")
-    def test_uses_embed_conn_id_when_set(self, mock_get_conn, mock_init_embeddings):
+    def test_uses_embed_conn_id_when_set(self, mock_get_conn, mock_init_embeddings) -> None:
         # llm_conn_id and embed_conn_id resolve to different connections.
         llm_conn = _conn(password="sk-chat", extra={"model": "openai:gpt-4o"})
         embed_conn = _conn(
@@ -391,7 +391,7 @@ class TestGetEmbeddingModel:
 
     @patch("langchain.embeddings.init_embeddings")
     @patch.object(LangChainHook, "get_connection")
-    def test_raises_when_no_embed_model(self, mock_get_conn, mock_init_embeddings):
+    def test_raises_when_no_embed_model(self, mock_get_conn, mock_init_embeddings) -> None:
         # extra has chat model but no embed_model -- should still raise
         mock_get_conn.return_value = _conn(password="sk-test", extra={"model": "openai:gpt-4o"})
 
@@ -402,7 +402,7 @@ class TestGetEmbeddingModel:
 
     @patch("langchain.embeddings.init_embeddings")
     @patch.object(LangChainHook, "get_connection")
-    def test_no_credentials_passes_empty_kwargs(self, mock_get_conn, mock_init_embeddings):
+    def test_no_credentials_passes_empty_kwargs(self, mock_get_conn, mock_init_embeddings) -> None:
         mock_get_conn.return_value = _conn()
 
         hook = LangChainHook(embed_model="openai:text-embedding-3-small")
@@ -414,7 +414,7 @@ class TestGetEmbeddingModel:
 class TestConnectionTest:
     @patch("langchain.chat_models.init_chat_model")
     @patch.object(LangChainHook, "get_connection")
-    def test_successful_connection(self, mock_get_conn, mock_init_chat_model):
+    def test_successful_connection(self, mock_get_conn, mock_init_chat_model) -> None:
         mock_get_conn.return_value = _conn(password="sk-test", extra={"model": "openai:gpt-4o"})
 
         hook = LangChainHook()
@@ -425,7 +425,7 @@ class TestConnectionTest:
 
     @patch("langchain.chat_models.init_chat_model")
     @patch.object(LangChainHook, "get_connection")
-    def test_failed_connection(self, mock_get_conn, mock_init_chat_model):
+    def test_failed_connection(self, mock_get_conn, mock_init_chat_model) -> None:
         mock_get_conn.return_value = _conn(password="sk-test", extra={"model": "openai:gpt-4o"})
         mock_init_chat_model.side_effect = ValueError("Unknown provider 'badprovider'")
 
@@ -436,7 +436,7 @@ class TestConnectionTest:
         assert "Unknown provider" in message
 
     @patch.object(LangChainHook, "get_connection")
-    def test_failed_connection_no_model(self, mock_get_conn):
+    def test_failed_connection_no_model(self, mock_get_conn) -> None:
         mock_get_conn.return_value = _conn()
 
         hook = LangChainHook()

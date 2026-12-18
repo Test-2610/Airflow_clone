@@ -25,7 +25,7 @@ class TestOtelCollectorService:
 
     TEMPLATE_FILE = "templates/otel-collector/otel-collector-service.yaml"
 
-    def test_should_add_global_labels(self):
+    def test_should_add_global_labels(self) -> None:
         docs = render_chart(
             values={
                 "otelCollector": {"tracesEnabled": True},
@@ -37,7 +37,7 @@ class TestOtelCollectorService:
         assert "test_global_label" in jmespath.search("metadata.labels", docs[0])
         assert jmespath.search("metadata.labels", docs[0])["test_global_label"] == "test_global_label_value"
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "otelCollector": {
@@ -54,7 +54,7 @@ class TestOtelCollectorService:
             == "test_component_label_value"
         )
 
-    def test_should_merge_global_and_component_specific_labels(self):
+    def test_should_merge_global_and_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "otelCollector": {
@@ -74,7 +74,7 @@ class TestOtelCollectorService:
             == "test_component_label_value"
         )
 
-    def test_component_specific_labels_should_override_global_labels(self):
+    def test_component_specific_labels_should_override_global_labels(self) -> None:
         docs = render_chart(
             values={
                 "otelCollector": {

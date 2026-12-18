@@ -30,7 +30,7 @@ _mock_conn.dialect = mock.MagicMock()
 _mock_conn.dialect.name = "postgresql"
 
 
-def test_add_index_on_ab_user_username_postgres():
+def test_add_index_on_ab_user_username_postgres() -> None:
     table = Table("test_table", MetaData(), Column("username", String))
 
     assert len(table.indexes) == 0
@@ -46,7 +46,7 @@ def test_add_index_on_ab_user_username_postgres():
     assert len(table.indexes) == 1
 
 
-def test_add_index_on_ab_register_user_username_postgres():
+def test_add_index_on_ab_register_user_username_postgres() -> None:
     table = Table("test_table", MetaData(), Column("username", String))
 
     assert len(table.indexes) == 0

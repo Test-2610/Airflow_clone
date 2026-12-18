@@ -26,18 +26,18 @@ from airflow.timetables._cron import CronMixin, _localize_all_folds
 SAMPLE_TZ = "UTC"
 
 
-def test_valid_cron_expression():
+def test_valid_cron_expression() -> None:
     cm = CronMixin("* * 1 * *", SAMPLE_TZ)  # every day at midnight
     assert isinstance(cm.description, str)
     assert "Every minute" in cm.description or "month" in cm.description
 
 
-def test_invalid_cron_expression():
+def test_invalid_cron_expression() -> None:
     cm = CronMixin("invalid cron", SAMPLE_TZ)
     assert cm.description == ""
 
 
-def test_dom_and_dow_conflict():
+def test_dom_and_dow_conflict() -> None:
     cm = CronMixin("* * 1 * 1", SAMPLE_TZ)  # 1st of month or Monday
     desc = cm.description
 

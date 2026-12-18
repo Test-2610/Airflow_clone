@@ -53,14 +53,14 @@ class TestDatabricksSQLStatementsSensor:
         db_mock.post_sql_statement.return_value = STATEMENT_ID
         db_mock.get_sql_statement_state.return_value = SQLStatementState("RUNNING")
 
-    def test_init_statement(self):
+    def test_init_statement(self) -> None:
         """Test initialization for traditional use-case (statement)."""
         op = DatabricksSQLStatementsSensor(task_id=TASK_ID, statement=STATEMENT, warehouse_id=WAREHOUSE_ID)
 
         assert op.statement == STATEMENT
         assert op.warehouse_id == WAREHOUSE_ID
 
-    def test_init_statement_id(self):
+    def test_init_statement_id(self) -> None:
         """Test initialization when a statement_id is passed, rather than a statement."""
         op = DatabricksSQLStatementsSensor(
             task_id=TASK_ID, statement_id=STATEMENT_ID, warehouse_id=WAREHOUSE_ID
@@ -77,7 +77,7 @@ class TestDatabricksSQLStatementsSensor:
             ("", ""),
         ],
     )
-    def test_both_statements_included_validated_at_init(self, statement, statement_id):
+    def test_both_statements_included_validated_at_init(self, statement, statement_id) -> None:
         with pytest.raises(ValueError, match="Provide exactly one of"):
             DatabricksSQLStatementsSensor(
                 statement=statement,
@@ -126,7 +126,7 @@ class TestDatabricksSQLStatementsSensor:
             ("", None),
         ],
     )
-    def test_both_statements_missing_validated_at_execute(self, statement, statement_id):
+    def test_both_statements_missing_validated_at_execute(self, statement, statement_id) -> None:
         op = DatabricksSQLStatementsSensor(
             task_id=TASK_ID, warehouse_id=WAREHOUSE_ID, statement=statement, statement_id=statement_id
         )
@@ -140,7 +140,7 @@ class TestDatabricksSQLStatementsSensor:
             ("{{ None }}", None),
         ],
     )
-    def test_both_missing_after_template_rendered_validated_at_execute(self, statement, statement_id):
+    def test_both_missing_after_template_rendered_validated_at_execute(self, statement, statement_id) -> None:
         dag = DAG(
             dag_id="test_native_obj_dag",
             start_date=timezone.datetime(2025, 1, 1),
@@ -160,7 +160,7 @@ class TestDatabricksSQLStatementsSensor:
             op.execute(context)
 
     @mock.patch("airflow.providers.databricks.sensors.databricks.DatabricksHook")
-    def test_exec_success(self, db_mock_class):
+    def test_exec_success(self, db_mock_class) -> None:
         """
         Test the execute function for non-deferrable execution. This same exact behavior is expected when the
         statement itself fails, so no test_exec_failure_statement is implemented.
@@ -194,7 +194,7 @@ class TestDatabricksSQLStatementsSensor:
         assert op.statement_id == STATEMENT_ID
 
     @mock.patch("airflow.providers.databricks.sensors.databricks.DatabricksHook")
-    def test_on_kill(self, db_mock_class):
+    def test_on_kill(self, db_mock_class) -> None:
         """
         Test the on_kill method. This is actually part of the DatabricksSQLStatementMixin, so the
         test logic will match that with the same name for DatabricksSQLStatementOperator.
@@ -208,7 +208,7 @@ class TestDatabricksSQLStatementsSensor:
         op.on_kill()
         db_mock.cancel_sql_statement.assert_called_once_with(STATEMENT_ID)
 
-    def test_wait_for_termination_is_default(self):
+    def test_wait_for_termination_is_default(self) -> None:
         """Validate that the default value for wait_for_termination is True."""
         op = DatabricksSQLStatementsSensor(
             task_id=TASK_ID, statement="select * from test.test;", warehouse_id=WAREHOUSE_ID
@@ -224,7 +224,7 @@ class TestDatabricksSQLStatementsSensor:
         ],
     )
     @mock.patch("airflow.providers.databricks.sensors.databricks.DatabricksHook")
-    def test_poke(self, db_mock_class, statement_state, expected_poke_result):
+    def test_poke(self, db_mock_class, statement_state, expected_poke_result) -> None:
         op = DatabricksSQLStatementsSensor(
             task_id=TASK_ID,
             statement=STATEMENT,
@@ -238,7 +238,7 @@ class TestDatabricksSQLStatementsSensor:
         assert poke_result == expected_poke_result
 
     @mock.patch("airflow.providers.databricks.sensors.databricks.DatabricksHook")
-    def test_poke_failure(self, db_mock_class):
+    def test_poke_failure(self, db_mock_class) -> None:
         op = DatabricksSQLStatementsSensor(
             task_id=TASK_ID,
             statement=STATEMENT,
@@ -251,7 +251,7 @@ class TestDatabricksSQLStatementsSensor:
             op.poke(None)
 
     @mock.patch("airflow.providers.databricks.sensors.databricks.DatabricksHook")
-    def test_execute_task_deferred(self, db_mock_class):
+    def test_execute_task_deferred(self, db_mock_class) -> None:
         """
         Test that the statement is successfully deferred. This behavior will remain the same whether a
         statement or a statement_id is passed.
@@ -287,7 +287,7 @@ class TestDatabricksSQLStatementsSensor:
         with pytest.raises(ValueError, match=INVALID_RETRY_ARGS_PATTERN):
             op.execute(None)
 
-    def test_execute_complete_success(self):
+    def test_execute_complete_success(self) -> None:
         """
         Test the execute_complete function in case the Trigger has returned a successful completion event.
         This method is part of the DatabricksSQLStatementsMixin. Note that this is only being tested when
@@ -308,7 +308,7 @@ class TestDatabricksSQLStatementsSensor:
         assert op.execute_complete(context=None, event=event) is None
 
     @mock.patch("airflow.providers.databricks.sensors.databricks.DatabricksHook")
-    def test_execute_complete_failure(self, db_mock_class):
+    def test_execute_complete_failure(self, db_mock_class) -> None:
         """Test execute_complete function in case the Trigger has returned a failure completion event."""
         event = {
             "statement_id": STATEMENT_ID,
@@ -327,24 +327,24 @@ class TestDatabricksSQLStatementsSensor:
         with pytest.raises(AirflowException, match="^SQL Statement execution failed with terminal state: .*"):
             op.execute_complete(context=None, event=event)
 
-    def test_query_tags_defaults(self):
+    def test_query_tags_defaults(self) -> None:
         sensor = DatabricksSQLStatementsSensor(
             task_id=TASK_ID, statement=STATEMENT, warehouse_id=WAREHOUSE_ID
         )
         assert sensor.query_tags == {}
         assert sensor.include_airflow_query_tags is True
 
-    def test_query_tags_in_template_fields(self):
+    def test_query_tags_in_template_fields(self) -> None:
         assert "query_tags" in DatabricksSQLStatementsSensor.template_fields
 
-    def test_query_tags_stored(self):
+    def test_query_tags_stored(self) -> None:
         sensor = DatabricksSQLStatementsSensor(
             task_id=TASK_ID, statement=STATEMENT, warehouse_id=WAREHOUSE_ID, query_tags={"env": "prod"}
         )
         assert sensor.query_tags == {"env": "prod"}
 
     @mock.patch("airflow.providers.databricks.sensors.databricks.DatabricksHook")
-    def test_execute_passes_query_tags_to_post_sql_statement(self, db_mock_class):
+    def test_execute_passes_query_tags_to_post_sql_statement(self, db_mock_class) -> None:
         db_mock = db_mock_class.return_value
         db_mock.post_sql_statement.return_value = STATEMENT_ID
 
@@ -361,7 +361,7 @@ class TestDatabricksSQLStatementsSensor:
         assert posted_json["query_tags"] == [{"key": "team", "value": "data"}]
 
     @mock.patch("airflow.providers.databricks.sensors.databricks.DatabricksHook")
-    def test_execute_omits_query_tags_when_none(self, db_mock_class):
+    def test_execute_omits_query_tags_when_none(self, db_mock_class) -> None:
         db_mock = db_mock_class.return_value
         db_mock.post_sql_statement.return_value = STATEMENT_ID
 
@@ -377,7 +377,7 @@ class TestDatabricksSQLStatementsSensor:
         assert "query_tags" not in posted_json
 
     @mock.patch("airflow.providers.databricks.sensors.databricks.DatabricksHook")
-    def test_execute_includes_airflow_query_tags(self, db_mock_class):
+    def test_execute_includes_airflow_query_tags(self, db_mock_class) -> None:
         db_mock = db_mock_class.return_value
         db_mock.post_sql_statement.return_value = STATEMENT_ID
 
@@ -402,7 +402,7 @@ class TestDatabricksSQLStatementsSensor:
         assert "custom" in tag_keys
 
     @mock.patch("airflow.providers.databricks.sensors.databricks.DatabricksHook")
-    def test_execute_skips_query_tags_when_statement_id_provided(self, db_mock_class):
+    def test_execute_skips_query_tags_when_statement_id_provided(self, db_mock_class) -> None:
         db_mock = db_mock_class.return_value
 
         sensor = DatabricksSQLStatementsSensor(

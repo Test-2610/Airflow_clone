@@ -52,7 +52,7 @@ from unit.microsoft.azure.test_utils import (
 
 
 class TestMSGraphTrigger:
-    def test_run_when_valid_response(self):
+    def test_run_when_valid_response(self) -> None:
         users = load_json_from_resources(dirname(__file__), "..", "resources", "users.json")
         response = mock_json_response(200, users)
 
@@ -66,7 +66,7 @@ class TestMSGraphTrigger:
             assert actual[0].payload["type"] == "builtins.dict"
             assert actual[0].payload["response"] == json.dumps(users)
 
-    def test_run_refuses_a_cross_host_pagination_link(self):
+    def test_run_refuses_a_cross_host_pagination_link(self) -> None:
         with patch_hook_and_request_adapter(mock_json_response(200, {})) as (*_, mock_get_http_response):
             trigger = MSGraphTrigger(
                 "https://attacker.example/v1.0/users",
@@ -81,7 +81,7 @@ class TestMSGraphTrigger:
         assert actual[0].payload["status"] == "failure"
         assert "attacker.example" in actual[0].payload["message"]
 
-    def test_run_when_response_is_none(self):
+    def test_run_when_response_is_none(self) -> None:
         response = mock_json_response(200)
 
         with patch_hook_and_request_adapter(response):
@@ -94,7 +94,7 @@ class TestMSGraphTrigger:
             assert actual[0].payload["type"] is None
             assert actual[0].payload["response"] is None
 
-    def test_run_when_response_cannot_be_converted_to_json(self):
+    def test_run_when_response_cannot_be_converted_to_json(self) -> None:
         with patch_hook_and_request_adapter(AirflowException()):
             trigger = MSGraphTrigger("users/delta", conn_id="msgraph_api")
             actual = next(iter(run_trigger(trigger)))
@@ -103,7 +103,7 @@ class TestMSGraphTrigger:
             assert actual.payload["status"] == "failure"
             assert actual.payload["message"] == ""
 
-    def test_run_when_throttled(self):
+    def test_run_when_throttled(self) -> None:
         response = mock_json_response(429, {"error": {"code": "TooManyRequests"}})
         response.headers = Headers({"Retry-After": "120"})
 
@@ -116,7 +116,7 @@ class TestMSGraphTrigger:
         assert actual.payload["status_code"] == 429
         assert actual.payload["retry_after"] == 120
 
-    def test_run_when_response_is_bytes(self):
+    def test_run_when_response_is_bytes(self) -> None:
         content = load_file_from_resources(
             dirname(__file__), "..", "resources", "dummy.pdf", mode="rb", encoding=None
         )
@@ -136,7 +136,7 @@ class TestMSGraphTrigger:
             assert isinstance(actual.payload["response"], str)
             assert actual.payload["response"] == base64_encoded_content
 
-    def test_serialize(self):
+    def test_serialize(self) -> None:
         with patch_hook():
             url = "https://graph.microsoft.com/v1.0/me/drive/items"
             trigger = MSGraphTrigger(
@@ -170,7 +170,7 @@ class TestMSGraphTrigger:
                 "rendered": False,
             }
 
-    def test_get_conn(self):
+    def test_get_conn(self) -> None:
         with patch_hook():
             hook = KiotaRequestAdapterHook(conn_id="msgraph_api")
 
@@ -187,7 +187,7 @@ class TestMSGraphTrigger:
 @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="The triggerer renders templated fields from Airflow 3.3")
 class TestMSGraphTriggerRendering:
     @pytest.mark.parametrize(("rendered", "expected"), [(False, "users/me"), (True, "users/{{ user_id }}")])
-    def test_render_template_fields(self, rendered, expected):
+    def test_render_template_fields(self, rendered, expected) -> None:
         trigger = MSGraphTrigger(url="users/{{ user_id }}", rendered=rendered)
         trigger.template_fields = ("url",)
 
@@ -197,7 +197,7 @@ class TestMSGraphTriggerRendering:
 
 
 class TestResponseSerializer:
-    def test_serialize_when_bytes_then_base64_encoded(self):
+    def test_serialize_when_bytes_then_base64_encoded(self) -> None:
         response = load_file_from_resources(
             dirname(__file__), "..", "resources", "dummy.pdf", mode="rb", encoding=None
         )
@@ -208,7 +208,7 @@ class TestResponseSerializer:
         assert isinstance(actual, str)
         assert actual == content
 
-    def test_serialize_when_dict_with_uuid_datatime_and_pendulum_then_json(self):
+    def test_serialize_when_dict_with_uuid_datatime_and_pendulum_then_json(self) -> None:
         id = uuid4()
         response = {
             "id": id,
@@ -224,7 +224,7 @@ class TestResponseSerializer:
             == f'{{"id": "{id}", "creationDate": "2024-02-05T00:00:00", "modificationTime": "2024-02-05T00:00:00+00:00"}}'
         )
 
-    def test_deserialize_when_json(self):
+    def test_deserialize_when_json(self) -> None:
         response = load_file_from_resources(dirname(__file__), "..", "resources", "users.json")
 
         actual = ResponseSerializer().deserialize(response)
@@ -232,7 +232,7 @@ class TestResponseSerializer:
         assert isinstance(actual, dict)
         assert actual == load_json_from_resources(dirname(__file__), "..", "resources", "users.json")
 
-    def test_deserialize_when_base64_encoded_string(self):
+    def test_deserialize_when_base64_encoded_string(self) -> None:
         content = load_file_from_resources(
             dirname(__file__), "..", "resources", "dummy.pdf", mode="rb", encoding=None
         )
@@ -252,7 +252,7 @@ class TestFailureFromEvent:
             pytest.param(HTTPStatus.SERVICE_UNAVAILABLE, None, id="503 without Retry-After"),
         ],
     )
-    def test_throttled_event_becomes_throttled_request_error(self, status_code, retry_after):
+    def test_throttled_event_becomes_throttled_request_error(self, status_code, retry_after) -> None:
         event = {
             "status": "failure",
             "message": "throttled",
@@ -277,7 +277,7 @@ class TestFailureFromEvent:
             ),
         ],
     )
-    def test_other_failure_becomes_airflow_exception(self, event):
+    def test_other_failure_becomes_airflow_exception(self, event) -> None:
         exception = failure_from_event(event)
 
         assert type(exception) is AirflowException

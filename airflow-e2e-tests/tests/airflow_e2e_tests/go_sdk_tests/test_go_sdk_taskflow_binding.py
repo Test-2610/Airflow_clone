@@ -94,7 +94,7 @@ def completed_run() -> _CompletedRun:
     return _CompletedRun(client=client, run_id=run_id, state=state, ti_states=ti_states)
 
 
-def test_all_tasks_succeeded(completed_run: _CompletedRun):
+def test_all_tasks_succeeded(completed_run: _CompletedRun) -> None:
     """The Go ``via_flat_args`` task errors on any mis-bound argument, so success here
     proves every literal, XCom, keyword, and defaulted-None binding was correct."""
     assert completed_run.state == "success", (
@@ -117,7 +117,7 @@ def test_all_tasks_succeeded(completed_run: _CompletedRun):
         assert completed_run.ti_states.get(task_id) == "success", completed_run.ti_states
 
 
-def test_upstream_xcoms_keep_their_shapes(completed_run: _CompletedRun):
+def test_upstream_xcoms_keep_their_shapes(completed_run: _CompletedRun) -> None:
     """The Go struct arrives as an object XCom, the ``[]int`` as an array, the region as a string."""
     assert completed_run.xcom("make_config") == {
         "environment": "production",
@@ -128,7 +128,7 @@ def test_upstream_xcoms_keep_their_shapes(completed_run: _CompletedRun):
     assert completed_run.xcom("make_region") == "eu-west-1"
 
 
-def test_via_flat_args_summary_reflects_bound_arguments(completed_run: _CompletedRun):
+def test_via_flat_args_summary_reflects_bound_arguments(completed_run: _CompletedRun) -> None:
     """``via_flat_args`` re-emits every bound value, confirming types survived the
     Python literal / XCom -> Go parameter -> XCom round trip."""
     assert completed_run.xcom("via_flat_args") == {
@@ -144,7 +144,7 @@ def test_via_flat_args_summary_reflects_bound_arguments(completed_run: _Complete
     }
 
 
-def test_via_struct_no_tags_reflects_bound_arguments(completed_run: _CompletedRun):
+def test_via_struct_no_tags_reflects_bound_arguments(completed_run: _CompletedRun) -> None:
     """``via_struct_no_tags`` demonstrates the Go SDK's name-based struct binding
     with no field tags at all: each field falls back to its own Go name, matched
     case- and underscore-insensitively, so ``RegionCode`` binds the idiomatic
@@ -156,7 +156,7 @@ def test_via_struct_no_tags_reflects_bound_arguments(completed_run: _CompletedRu
     }
 
 
-def test_via_struct_arg_tag_reflects_bound_arguments(completed_run: _CompletedRun):
+def test_via_struct_arg_tag_reflects_bound_arguments(completed_run: _CompletedRun) -> None:
     """``via_struct_arg_tag`` demonstrates explicit ``arg:`` tags: ``Region`` is
     genuinely renamed to ``region_code`` (bound from ``make_region``'s XCom), and
     ``Threshold`` is tagged ``threshold`` to pull the snake_case literal its
@@ -167,14 +167,14 @@ def test_via_struct_arg_tag_reflects_bound_arguments(completed_run: _CompletedRu
     }
 
 
-def test_via_struct_default_arg_tolerates_unclaimed_default(completed_run: _CompletedRun):
+def test_via_struct_default_arg_tolerates_unclaimed_default(completed_run: _CompletedRun) -> None:
     """``via_struct_default_arg`` proves a captured stub default needs no struct field:
     ``sample_rate`` is unpassed, so the spec carries it as ``from_default`` and no Go
     field claims it. The task succeeding at all is the assertion."""
     assert completed_run.xcom("via_struct_default_arg") == {"region": "eu-west-1"}
 
 
-def test_via_struct_more_args_warns_and_runs(completed_run: _CompletedRun):
+def test_via_struct_more_args_warns_and_runs(completed_run: _CompletedRun) -> None:
     """The call passes ``unused_label``, which the Go struct does not declare. Name
     binding cannot shift, so the extra argument is warned about rather than failing
     the task, and everything the struct does declare still binds."""
@@ -185,7 +185,7 @@ def test_via_struct_more_args_warns_and_runs(completed_run: _CompletedRun):
     assert warning.get("passed_not_declared") == ["unused_label"], warning
 
 
-def test_via_struct_fewer_args_warns_and_runs(completed_run: _CompletedRun):
+def test_via_struct_fewer_args_warns_and_runs(completed_run: _CompletedRun) -> None:
     """The Go struct declares ``not_in_dag``, which the stub has no parameter for. The
     field keeps its Go zero value and the mismatch is warned about rather than failing
     the task, so the two sides can drift without breaking the Dag.
@@ -202,13 +202,13 @@ def test_via_struct_fewer_args_warns_and_runs(completed_run: _CompletedRun):
     assert warning.get("declared_not_passed") == ['NotInDag (argument "not_in_dag")'], warning
 
 
-def test_via_flat_map_decodes_single_dict_whole(completed_run: _CompletedRun):
+def test_via_flat_map_decodes_single_dict_whole(completed_run: _CompletedRun) -> None:
     """``via_flat_map`` passes one dict literal whose argument name matches no Go
     struct field, so the whole map is decoded into the struct (flat binding)."""
     assert completed_run.xcom("via_flat_map") == {"region": "eu-west-1", "count": 3}
 
 
-def test_via_struct_map_binds_single_dict_onto_map_field(completed_run: _CompletedRun):
+def test_via_struct_map_binds_single_dict_onto_map_field(completed_run: _CompletedRun) -> None:
     """``via_struct_map`` passes one dict literal whose argument name binds by name
     onto a Go struct's ``map`` field (struct-based binding)."""
     assert completed_run.xcom("via_struct_map") == {
@@ -216,7 +216,7 @@ def test_via_struct_map_binds_single_dict_onto_map_field(completed_run: _Complet
     }
 
 
-def test_via_plain_map_decodes_dict_into_a_typed_map(completed_run: _CompletedRun):
+def test_via_plain_map_decodes_dict_into_a_typed_map(completed_run: _CompletedRun) -> None:
     """``via_plain_map`` passes one dict literal onto a Go ``map[string]string``
     parameter, so it decodes with no struct involved at all."""
     assert completed_run.xcom("via_plain_map") == {"team": "data", "tier": "gold"}

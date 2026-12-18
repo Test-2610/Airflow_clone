@@ -99,14 +99,14 @@ class TestDagCode:
                 sync_dag_to_db(dag, session=session)
         return example_dags
 
-    def test_write_to_db(self, testing_dag_bundle):
+    def test_write_to_db(self, testing_dag_bundle) -> None:
         """Dg code can be written into database."""
         example_dags = self._write_example_dags()
 
         self._compare_example_dags(example_dags)
 
     @patch.object(DagCode, "dag_source_hash")
-    def test_detecting_duplicate_key(self, mock_hash, session):
+    def test_detecting_duplicate_key(self, mock_hash, session) -> None:
         """Dag code detects duplicate key."""
         mock_hash.return_value = 0
 
@@ -129,7 +129,7 @@ class TestDagCode:
                     source_code = source.read()
                 assert result.source_code == source_code
 
-    def test_code_can_be_read_when_no_access_to_file(self, testing_dag_bundle):
+    def test_code_can_be_read_when_no_access_to_file(self, testing_dag_bundle) -> None:
         """
         Test that code can be retrieved from DB when you do not have access to Code file.
         Source Code should at least exist in one of DB or File.
@@ -147,7 +147,7 @@ class TestDagCode:
             for test_string in ["example_bash_operator", "also_run_this", "run_this_last"]:
                 assert test_string in dag_code
 
-    def test_db_code_created_on_serdag_change(self, session, testing_dag_bundle):
+    def test_db_code_created_on_serdag_change(self, session, testing_dag_bundle) -> None:
         """Test new DagCode is created in DB when ser dag is changed"""
         from airflow.providers.standard import example_dags
 
@@ -184,7 +184,7 @@ class TestDagCode:
         assert new_result.last_updated > result.last_updated
         assert session.scalar(select(func.count()).select_from(DagCode)) == 2
 
-    def test_has_dag(self, dag_maker):
+    def test_has_dag(self, dag_maker) -> None:
         """Test has_dag method."""
         with dag_maker("test_has_dag") as dag:
             pass
@@ -196,7 +196,7 @@ class TestDagCode:
 
         assert DagCode.has_dag(dag.dag_id)
 
-    def test_update_source_code(self, dag_maker, session):
+    def test_update_source_code(self, dag_maker, session) -> None:
         """Test that dag code can be updated."""
         with dag_maker("dag1") as dag:
 
@@ -216,7 +216,7 @@ class TestDagCode:
         dag_code3 = DagCode.get_latest_dagcode(dag.dag_id)
         assert dag_code3.source_code_hash != 2
 
-    def test_update_source_code_refreshes_fileloc(self, dag_maker, session):
+    def test_update_source_code_refreshes_fileloc(self, dag_maker, session) -> None:
         """When the source changes, update_source_code also refreshes a stale fileloc."""
         with dag_maker("dag_fileloc") as dag:
 
@@ -240,7 +240,7 @@ class TestDagCode:
         assert refreshed.fileloc == dag.fileloc
         assert refreshed.source_code_hash != "stalehash"
 
-    def test_update_source_code_refreshes_fileloc_when_source_unchanged(self, dag_maker, session):
+    def test_update_source_code_refreshes_fileloc_when_source_unchanged(self, dag_maker, session) -> None:
         """A moved/renamed file with identical contents still refreshes a stale fileloc."""
         with dag_maker("dag_fileloc_moved") as dag:
 
@@ -264,7 +264,7 @@ class TestDagCode:
         assert refreshed.fileloc == dag.fileloc
         assert refreshed.source_code_hash == original_hash
 
-    def test_language_defaults_to_python(self, dag_maker):
+    def test_language_defaults_to_python(self, dag_maker) -> None:
         """Code written without an explicit language is recorded as Python."""
         with dag_maker("dag_language_default") as dag:
             pass
@@ -272,7 +272,7 @@ class TestDagCode:
 
         assert DagCode.get_latest_dagcode(dag.dag_id).language == "python"
 
-    def test_write_code_with_dag_source_code(self, dag_maker, session):
+    def test_write_code_with_dag_source_code(self, dag_maker, session) -> None:
         with dag_maker("dag_source_code_test") as dag:
             pass
         sync_dag_to_db(dag)
@@ -294,7 +294,7 @@ class TestDagCode:
             "yaml",
         )
 
-    def test_update_source_code_with_dag_source_code(self, dag_maker, session):
+    def test_update_source_code_with_dag_source_code(self, dag_maker, session) -> None:
         with dag_maker("dag_source_code_update") as dag:
             pass
         sync_dag_to_db(dag)

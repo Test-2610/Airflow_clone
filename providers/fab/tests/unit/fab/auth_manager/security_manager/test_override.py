@@ -105,7 +105,7 @@ class EmptySecurityManager(FabAirflowSecurityManagerOverride):
 
 class TestFabAirflowSecurityManagerOverride:
     @mock.patch("airflow.providers.fab.auth_manager.security_manager.override.log")
-    def test_delete_role_cleans_up_associations_before_delete(self, mock_log):
+    def test_delete_role_cleans_up_associations_before_delete(self, mock_log) -> None:
         """delete_role must remove association rows before the role row itself."""
         sm = EmptySecurityManager()
         role = Mock(spec=Role, id=42, name="TestRole")
@@ -123,7 +123,7 @@ class TestFabAirflowSecurityManagerOverride:
         mock_session.commit.assert_called_once()
         mock_log.info.assert_called_once_with("Deleting role '%s'", "TestRole")
 
-    def test_delete_role_raises_for_missing_role(self):
+    def test_delete_role_raises_for_missing_role(self) -> None:
         """delete_role must raise FabException when the role does not exist."""
         sm = EmptySecurityManager()
 
@@ -140,7 +140,7 @@ class TestFabAirflowSecurityManagerOverride:
         mock_session.commit.assert_not_called()
 
     @mock.patch("airflow.providers.fab.auth_manager.security_manager.override.log")
-    def test_add_permission_to_role_ignores_duplicate_from_concurrent_worker(self, mock_log):
+    def test_add_permission_to_role_ignores_duplicate_from_concurrent_worker(self, mock_log) -> None:
         sm = EmptySecurityManager()
         role = Mock(spec=Role, id=1, name="test_admin", permissions=[])
         permission = Mock(spec=Permission, id=2)
@@ -158,7 +158,7 @@ class TestFabAirflowSecurityManagerOverride:
         assert mock_log.error.mock_calls == []
 
     @mock.patch("airflow.providers.fab.auth_manager.security_manager.override.log")
-    def test_add_permission_to_role_logs_error_when_duplicate_not_persisted(self, mock_log):
+    def test_add_permission_to_role_logs_error_when_duplicate_not_persisted(self, mock_log) -> None:
         sm = EmptySecurityManager()
         role = Mock(spec=Role, id=1, name="Admin", permissions=[])
         permission = Mock(spec=Permission, id=2)
@@ -180,7 +180,7 @@ class TestFabAirflowSecurityManagerOverride:
         )
 
     @mock.patch("airflow.providers.fab.auth_manager.security_manager.override.log")
-    def test_add_role_returns_existing_on_concurrent_insert(self, mock_log):
+    def test_add_role_returns_existing_on_concurrent_insert(self, mock_log) -> None:
         sm = EmptySecurityManager()
         existing_role = Mock(spec=Role, name="Admin")
 
@@ -196,7 +196,7 @@ class TestFabAirflowSecurityManagerOverride:
         assert mock_log.error.call_count == 0
 
     @mock.patch("airflow.providers.fab.auth_manager.security_manager.override.log")
-    def test_add_user_returns_none_when_commit_fails(self, mock_log):
+    def test_add_user_returns_none_when_commit_fails(self, mock_log) -> None:
         sm = EmptySecurityManager()
         sm._hash_password = Mock(return_value="hashed")
 
@@ -253,7 +253,7 @@ class TestFabAirflowSecurityManagerOverride:
     @mock.patch.object(
         EmptySecurityManager, "auth_user_registration", new_callable=mock.PropertyMock, return_value=True
     )
-    def test_auth_user_oauth_registers_new_user(self, _, mock_register, registered):
+    def test_auth_user_oauth_registers_new_user(self, _, mock_register, registered) -> None:
         user = Mock(spec=User, is_active=True)
         mock_register.return_value = user if registered else None
         sm = EmptySecurityManager()
@@ -281,7 +281,7 @@ class TestFabAirflowSecurityManagerOverride:
     @mock.patch.object(
         EmptySecurityManager, "auth_user_registration", new_callable=mock.PropertyMock, return_value=True
     )
-    def test_auth_user_remote_user_registers_new_user(self, _, __, mock_register, registered):
+    def test_auth_user_remote_user_registers_new_user(self, _, __, mock_register, registered) -> None:
         user = Mock(spec=User, is_active=True)
         mock_register.return_value = user if registered else None
         sm = EmptySecurityManager()
@@ -300,7 +300,7 @@ class TestFabAirflowSecurityManagerOverride:
 
     @pytest.mark.parametrize("registered", [True, False])
     @mock.patch.object(EmptySecurityManager, "_register_user_on_login", autospec=True)
-    def test_auth_user_ldap_registers_new_user(self, mock_register, registered):
+    def test_auth_user_ldap_registers_new_user(self, mock_register, registered) -> None:
         user = Mock(spec=User, is_active=True)
         mock_register.return_value = user if registered else None
         sm = EmptySecurityManager()
@@ -356,7 +356,7 @@ class TestFabAirflowSecurityManagerOverride:
         assert sm.update_user_auth_stat.called is registered
 
     @mock.patch("airflow.providers.fab.auth_manager.security_manager.override.log")
-    def test_create_action_returns_existing_on_concurrent_insert(self, mock_log):
+    def test_create_action_returns_existing_on_concurrent_insert(self, mock_log) -> None:
         sm = EmptySecurityManager()
         existing_action = Mock(spec=Action, name="can_read")
 
@@ -372,7 +372,7 @@ class TestFabAirflowSecurityManagerOverride:
         assert mock_log.error.call_count == 0
 
     @mock.patch("airflow.providers.fab.auth_manager.security_manager.override.log")
-    def test_create_resource_returns_existing_on_concurrent_insert(self, mock_log):
+    def test_create_resource_returns_existing_on_concurrent_insert(self, mock_log) -> None:
         sm = EmptySecurityManager()
         existing_resource = Mock(spec=Resource, name="Connections")
 
@@ -388,7 +388,7 @@ class TestFabAirflowSecurityManagerOverride:
         assert mock_log.error.call_count == 0
 
     @mock.patch("airflow.providers.fab.auth_manager.security_manager.override.log")
-    def test_create_permission_returns_existing_on_concurrent_insert(self, mock_log):
+    def test_create_permission_returns_existing_on_concurrent_insert(self, mock_log) -> None:
         sm = EmptySecurityManager()
         existing_perm = Mock(spec=Permission)
         existing_resource = Mock(spec=Resource, id=10)
@@ -408,7 +408,7 @@ class TestFabAirflowSecurityManagerOverride:
         assert mock_session.rollback.called
         assert mock_log.error.call_count == 0
 
-    def test_load_user(self):
+    def test_load_user(self) -> None:
         sm = EmptySecurityManager()
         sm.get_user_by_id = Mock()
 
@@ -417,7 +417,7 @@ class TestFabAirflowSecurityManagerOverride:
         sm.get_user_by_id.assert_called_once_with(123)
 
     @mock.patch("airflow.providers.fab.auth_manager.security_manager.override.g", spec={})
-    def test_load_user_jwt(self, mock_g):
+    def test_load_user_jwt(self, mock_g) -> None:
         sm = EmptySecurityManager()
         mock_user = Mock()
         sm.load_user = Mock(return_value=mock_user)
@@ -429,7 +429,7 @@ class TestFabAirflowSecurityManagerOverride:
         assert mock_g.user is mock_user
 
     @mock.patch("airflow.providers.fab.auth_manager.security_manager.override.check_password_hash")
-    def test_check_password(self, check_password):
+    def test_check_password(self, check_password) -> None:
         sm = EmptySecurityManager()
         mock_user = Mock()
         sm.find_user = Mock(return_value=mock_user)
@@ -437,14 +437,14 @@ class TestFabAirflowSecurityManagerOverride:
         assert sm.check_password("test_user", "test_password")
 
     @mock.patch("airflow.providers.fab.auth_manager.security_manager.override.check_password_hash")
-    def test_check_password_user_not_found(self, check_password):
+    def test_check_password_user_not_found(self, check_password) -> None:
         sm = EmptySecurityManager()
         sm.find_user = Mock(return_value=None)
         check_password.return_value = False
         assert not sm.check_password("test_user", "test_password")
 
     @mock.patch("airflow.providers.fab.auth_manager.security_manager.override.check_password_hash")
-    def test_check_password_not_match(self, check_password):
+    def test_check_password_not_match(self, check_password) -> None:
         sm = EmptySecurityManager()
         mock_user = Mock()
         sm.find_user = Mock(return_value=mock_user)
@@ -458,7 +458,7 @@ class TestFabAirflowSecurityManagerOverride:
             ("5 per 40 second; 100 per day", [RateLimitItemPerSecond(5, 40), RateLimitItemPerDay(100)]),
         ],
     )
-    def test_parse_auth_rate_limit(self, rate_limit, expected):
+    def test_parse_auth_rate_limit(self, rate_limit, expected) -> None:
         sm = EmptySecurityManager()
         app = Flask(__name__)
         app.config.update(AUTH_RATE_LIMITED=True, AUTH_RATE_LIMIT=rate_limit)
@@ -466,7 +466,7 @@ class TestFabAirflowSecurityManagerOverride:
         with app.app_context():
             assert sm._parse_auth_rate_limit() == expected
 
-    def test_parse_auth_rate_limit_rejects_an_invalid_limit(self):
+    def test_parse_auth_rate_limit_rejects_an_invalid_limit(self) -> None:
         sm = EmptySecurityManager()
         app = Flask(__name__)
         app.config.update(AUTH_RATE_LIMITED=True, AUTH_RATE_LIMIT="5 per 40 secs")
@@ -477,7 +477,7 @@ class TestFabAirflowSecurityManagerOverride:
         ):
             sm._parse_auth_rate_limit()
 
-    def test_parse_auth_rate_limit_ignores_the_limit_when_rate_limiting_is_off(self):
+    def test_parse_auth_rate_limit_ignores_the_limit_when_rate_limiting_is_off(self) -> None:
         sm = EmptySecurityManager()
         app = Flask(__name__)
         app.config.update(AUTH_RATE_LIMITED=False, AUTH_RATE_LIMIT="5 per 40 secs")
@@ -505,7 +505,7 @@ class TestFabAirflowSecurityManagerOverride:
         mock_check_password_hash.assert_called_once_with("fake-hash", "password")
         mock_update_user_auth_stat.assert_not_called()
 
-    def test_update_user_clears_cached_permissions(self):
+    def test_update_user_clears_cached_permissions(self) -> None:
         sm = EmptySecurityManager()
         user = Mock(
             spec=User,
@@ -721,7 +721,7 @@ class TestFabAirflowSecurityManagerOverride:
             ),
         ],
     )
-    def test_get_oauth_user_info(self, provider, resp, user_info):
+    def test_get_oauth_user_info(self, provider, resp, user_info) -> None:
         from flask import Flask
 
         app = Flask(__name__)
@@ -737,7 +737,7 @@ class TestFabAirflowSecurityManagerOverride:
             sm._get_authentik_token_info = Mock(return_value=resp)
             assert sm.get_oauth_user_info(provider, {"id_token": None}) == user_info
 
-    def test_get_oauth_user_info_azure_with_groups_config(self):
+    def test_get_oauth_user_info_azure_with_groups_config(self) -> None:
         from flask import Flask
 
         app = Flask(__name__)
@@ -763,7 +763,7 @@ class TestFabAirflowSecurityManagerOverride:
             assert user_info["email"] == "jane.smith@example.com"
             assert user_info["role_keys"] == ["admin-group", "viewer-group"]
 
-    def test_decode_and_validate_azure_jwt_verifies_signature_by_default(self):
+    def test_decode_and_validate_azure_jwt_verifies_signature_by_default(self) -> None:
         """Azure AD id_token signatures are verified by default (verify_signature defaults to True)."""
         sm = EmptySecurityManager()
         # client_kwargs does not set verify_signature -> it must default to verifying.
@@ -789,7 +789,7 @@ class TestFabAirflowSecurityManagerOverride:
         # entering the verifying branch means the Microsoft JWKS were fetched
         mock_jwks.assert_called_once()
 
-    def test_decode_and_validate_azure_jwt_skips_verification_when_opted_out(self):
+    def test_decode_and_validate_azure_jwt_skips_verification_when_opted_out(self) -> None:
         """With verify_signature explicitly False, the token is decoded without signature verification."""
         import base64
         import json as _json
@@ -850,7 +850,7 @@ class TestFabAirflowSecurityManagerOverride:
             ),
         ],
     )
-    def test_get_azure_tenant_identifier_resolves_configured_tenant(self, remote_kwargs, expected):
+    def test_get_azure_tenant_identifier_resolves_configured_tenant(self, remote_kwargs, expected) -> None:
         """The tenant identifier is taken from client_kwargs when set, otherwise from configured endpoints."""
         sm = EmptySecurityManager()
         sm.oauth_remotes = {"azure": SimpleNamespace(**remote_kwargs)}
@@ -924,7 +924,7 @@ class TestFabAirflowSecurityManagerOverride:
             ),
         ],
     )
-    def test_get_azure_tenant_identifier_endpoint_validation(self, url, expected):
+    def test_get_azure_tenant_identifier_endpoint_validation(self, url, expected) -> None:
         sm = EmptySecurityManager()
         sm.oauth_remotes = {
             "azure": SimpleNamespace(
@@ -953,7 +953,7 @@ class TestFabAirflowSecurityManagerOverride:
             pytest.param({"client_kwargs": {"tenant_id": "consumers"}}, id="consumers-client-kwargs"),
         ],
     )
-    def test_decode_and_validate_azure_jwt_requires_a_resolvable_tenant(self, remote_kwargs):
+    def test_decode_and_validate_azure_jwt_requires_a_resolvable_tenant(self, remote_kwargs) -> None:
         """Without a tenant there is no issuer to check, so the token is not accepted."""
         sm = EmptySecurityManager()
         sm.oauth_remotes = {"azure": SimpleNamespace(**remote_kwargs)}
@@ -971,7 +971,7 @@ class TestFabAirflowSecurityManagerOverride:
             pytest.param(TENANT_GUID.upper(), id="uppercase-guid"),
         ],
     )
-    def test_decode_and_validate_azure_jwt_guid_does_not_call_metadata(self, configured_tenant):
+    def test_decode_and_validate_azure_jwt_guid_does_not_call_metadata(self, configured_tenant) -> None:
         """GUID tenant identifiers (lowercase and uppercase) canonicalize without metadata HTTP calls."""
         key = JsonWebKey.generate_key("RSA", 2048, options={"kid": "test-kid"}, is_private=True)
         public_key = key.as_dict(is_private=False, kid="test-kid")
@@ -1053,7 +1053,7 @@ class TestFabAirflowSecurityManagerOverride:
         )
         assert claims["iss"] == f"https://login.microsoftonline.com/{TENANT_GUID}/v2.0"
 
-    def test_decode_and_validate_azure_jwt_v1_issuer_supported_with_domain(self):
+    def test_decode_and_validate_azure_jwt_v1_issuer_supported_with_domain(self) -> None:
         """v1 STS issuer is accepted when domain is configured and resolves to canonical GUID."""
         key = JsonWebKey.generate_key("RSA", 2048, options={"kid": "test-kid"}, is_private=True)
         public_key = key.as_dict(is_private=False, kid="test-kid")
@@ -1091,7 +1091,7 @@ class TestFabAirflowSecurityManagerOverride:
             pytest.param("login.partner.microsoftonline.cn", id="china-21vianet"),
         ],
     )
-    def test_decode_and_validate_azure_jwt_national_cloud_uses_tenant_metadata(self, authority_host):
+    def test_decode_and_validate_azure_jwt_national_cloud_uses_tenant_metadata(self, authority_host) -> None:
         """National clouds pin the issuer and key set that their own metadata advertises."""
         key = JsonWebKey.generate_key("RSA", 2048, options={"kid": "test-kid"}, is_private=True)
         public_key = key.as_dict(is_private=False, kid="test-kid")
@@ -1128,7 +1128,7 @@ class TestFabAirflowSecurityManagerOverride:
         # the key set comes from the tenant's own metadata, not the commercial cloud
         assert mock_jwks.call_args.args[1] == jwks_uri
 
-    def test_decode_and_validate_azure_jwt_national_cloud_rejects_commercial_issuer(self):
+    def test_decode_and_validate_azure_jwt_national_cloud_rejects_commercial_issuer(self) -> None:
         """A token minted by the commercial cloud is not accepted for a national cloud tenant."""
         key = JsonWebKey.generate_key("RSA", 2048, options={"kid": "test-kid"}, is_private=True)
         public_key = key.as_dict(is_private=False, kid="test-kid")
@@ -1192,7 +1192,7 @@ class TestFabAirflowSecurityManagerOverride:
             ),
         ],
     )
-    def test_resolve_azure_tenant_metadata_fails_closed(self, metadata, expected_message):
+    def test_resolve_azure_tenant_metadata_fails_closed(self, metadata, expected_message) -> None:
         """Metadata that points verification off the configured authority is refused."""
         sm = EmptySecurityManager()
         with mock.patch(
@@ -1201,7 +1201,7 @@ class TestFabAirflowSecurityManagerOverride:
             with pytest.raises(AzureTenantResolutionError, match=expected_message):
                 sm._resolve_azure_tenant_metadata(TENANT_GUID, "login.microsoftonline.us")
 
-    def test_resolve_azure_tenant_metadata_tolerates_missing_v1_document(self):
+    def test_resolve_azure_tenant_metadata_tolerates_missing_v1_document(self) -> None:
         """A v1.0 document that cannot be read narrows the accepted issuers rather than widening them."""
         authority_host = "login.microsoftonline.us"
         issuer = f"https://{authority_host}/{TENANT_GUID}/v2.0"
@@ -1217,7 +1217,7 @@ class TestFabAirflowSecurityManagerOverride:
         assert issuers == (issuer,)
         assert resolved_jwks == jwks_uri
 
-    def test_resolve_azure_tenant_metadata_caches_success(self):
+    def test_resolve_azure_tenant_metadata_caches_success(self) -> None:
         """A resolved tenant is not re-fetched on the next login."""
         authority_host = "login.microsoftonline.us"
         issuer = f"https://{authority_host}/{TENANT_GUID}/v2.0"
@@ -1250,7 +1250,7 @@ class TestFabAirflowSecurityManagerOverride:
             ),
         ],
     )
-    def test_get_azure_authority_host(self, api_base_url, expected):
+    def test_get_azure_authority_host(self, api_base_url, expected) -> None:
         """The authority host is taken from the configured endpoints, defaulting to commercial."""
         sm = EmptySecurityManager()
         sm.oauth_remotes = {
@@ -1264,7 +1264,7 @@ class TestFabAirflowSecurityManagerOverride:
         }
         assert sm._get_azure_authority_host() == expected
 
-    def test_decode_and_validate_azure_jwt_rejects_issuer_mismatch(self):
+    def test_decode_and_validate_azure_jwt_rejects_issuer_mismatch(self) -> None:
         """Tokens issued for a different tenant are rejected with InvalidClaimError."""
         key = JsonWebKey.generate_key("RSA", 2048, options={"kid": "test-kid"}, is_private=True)
         public_key = key.as_dict(is_private=False, kid="test-kid")
@@ -1294,7 +1294,7 @@ class TestFabAirflowSecurityManagerOverride:
             with pytest.raises(InvalidClaimError, match="invalid_claim: Invalid claim 'iss'"):
                 sm._decode_and_validate_azure_jwt(id_token)
 
-    def test_decode_and_validate_azure_jwt_rejects_audience_mismatch(self):
+    def test_decode_and_validate_azure_jwt_rejects_audience_mismatch(self) -> None:
         """Tokens minted for another client/application are rejected."""
         key = JsonWebKey.generate_key("RSA", 2048, options={"kid": "test-kid"}, is_private=True)
         public_key = key.as_dict(is_private=False, kid="test-kid")
@@ -1331,7 +1331,7 @@ class TestFabAirflowSecurityManagerOverride:
         }
         return sm
 
-    def test_get_authentik_token_info_accepts_a_token_for_this_application(self):
+    def test_get_authentik_token_info_accepts_a_token_for_this_application(self) -> None:
         """A correctly-addressed token still authenticates."""
         key = JsonWebKey.generate_key("RSA", 2048, options={"kid": "test-kid"}, is_private=True)
         public_key = key.as_dict(is_private=False, kid="test-kid")
@@ -1349,7 +1349,7 @@ class TestFabAirflowSecurityManagerOverride:
         assert claims["aud"] == CLIENT_ID
         assert claims["iss"] == AUTHENTIK_ISSUER
 
-    def test_get_authentik_token_info_rejects_audience_mismatch(self):
+    def test_get_authentik_token_info_rejects_audience_mismatch(self) -> None:
         """A token the same provider minted for another application is rejected.
 
         The provider signs every application's tokens with one key set, so a valid
@@ -1369,7 +1369,7 @@ class TestFabAirflowSecurityManagerOverride:
             with pytest.raises(InvalidClaimError, match="invalid_claim: Invalid claim 'aud'"):
                 sm._get_authentik_token_info(id_token)
 
-    def test_get_authentik_token_info_rejects_issuer_mismatch(self):
+    def test_get_authentik_token_info_rejects_issuer_mismatch(self) -> None:
         """A token from a different provider is rejected even if its signature verifies."""
         key = JsonWebKey.generate_key("RSA", 2048, options={"kid": "test-kid"}, is_private=True)
         public_key = key.as_dict(is_private=False, kid="test-kid")
@@ -1385,7 +1385,7 @@ class TestFabAirflowSecurityManagerOverride:
             with pytest.raises(InvalidClaimError, match="invalid_claim: Invalid claim 'iss'"):
                 sm._get_authentik_token_info(id_token)
 
-    def test_get_authentik_token_info_fails_closed_without_an_issuer(self):
+    def test_get_authentik_token_info_fails_closed_without_an_issuer(self) -> None:
         """No discoverable issuer is refused outright rather than downgraded.
 
         Falling back to an audience-only check would still accept a token minted by an
@@ -1409,7 +1409,7 @@ class TestFabAirflowSecurityManagerOverride:
             with pytest.raises(FabException, match="no issuer is available"):
                 sm._get_authentik_token_info(id_token)
 
-    def test_get_authentik_token_info_accepts_a_configured_issuer_override(self):
+    def test_get_authentik_token_info_accepts_a_configured_issuer_override(self) -> None:
         """A manually configured issuer restores verification when metadata lacks one."""
         key = JsonWebKey.generate_key("RSA", 2048, options={"kid": "test-kid"}, is_private=True)
         public_key = key.as_dict(is_private=False, kid="test-kid")
@@ -1429,7 +1429,7 @@ class TestFabAirflowSecurityManagerOverride:
 
         assert claims["iss"] == AUTHENTIK_ISSUER
 
-    def test_get_authentik_token_info_override_still_rejects_a_foreign_issuer(self):
+    def test_get_authentik_token_info_override_still_rejects_a_foreign_issuer(self) -> None:
         """The override pins the issuer; it does not merely satisfy the presence check."""
         key = JsonWebKey.generate_key("RSA", 2048, options={"kid": "test-kid"}, is_private=True)
         public_key = key.as_dict(is_private=False, kid="test-kid")
@@ -1523,7 +1523,7 @@ class TestFabAirflowSecurityManagerOverride:
             with pytest.raises(AzureTenantResolutionError, match=error_match):
                 sm._resolve_azure_tenant_guid("contoso.onmicrosoft.com")
 
-    def test_resolve_azure_tenant_guid_encodes_identifier_as_one_path_segment(self):
+    def test_resolve_azure_tenant_guid_encodes_identifier_as_one_path_segment(self) -> None:
         sm = EmptySecurityManager()
         mock_resp = _create_mock_response(
             json_data={"issuer": f"https://login.microsoftonline.com/{TENANT_GUID}/v2.0"}
@@ -1540,7 +1540,7 @@ class TestFabAirflowSecurityManagerOverride:
             allow_redirects=False,
         )
 
-    def test_resolve_azure_tenant_guid_caches_successful_result(self):
+    def test_resolve_azure_tenant_guid_caches_successful_result(self) -> None:
         """Successful domain resolution is cached and does not make repeated HTTP requests."""
         sm = EmptySecurityManager()
         mock_resp = _create_mock_response(
@@ -1555,7 +1555,7 @@ class TestFabAirflowSecurityManagerOverride:
         assert res2 == TENANT_GUID
         mock_requests_get.assert_called_once()
 
-    def test_resolve_azure_tenant_guid_does_not_cache_transient_failures(self):
+    def test_resolve_azure_tenant_guid_does_not_cache_transient_failures(self) -> None:
         """Transient discovery failures are not cached; subsequent calls retry HTTP request."""
         sm = EmptySecurityManager()
         mock_resp_success = _create_mock_response(

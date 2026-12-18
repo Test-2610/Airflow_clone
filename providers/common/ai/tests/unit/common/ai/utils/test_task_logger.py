@@ -51,26 +51,26 @@ def airflow2_task_log():
 
 
 class TestGetTaskLoggerOnAirflow2:
-    def test_applies_the_task_log_level(self, airflow2_task_log):
+    def test_applies_the_task_log_level(self, airflow2_task_log) -> None:
         get_task_logger().debug("Durable: cached model response", step=0)
 
         assert airflow2_task_log == []
 
-    def test_folds_fields_into_the_message(self, airflow2_task_log):
+    def test_folds_fields_into_the_message(self, airflow2_task_log) -> None:
         get_task_logger().warning("Durable: cache miss", step=2, tool="get_weather")
 
         (record,) = airflow2_task_log
         assert record.levelno == logging.WARNING
         assert record.getMessage() == "Durable: cache miss step=2 tool='get_weather'"
 
-    def test_names_the_calling_line_not_structlog(self, airflow2_task_log):
+    def test_names_the_calling_line_not_structlog(self, airflow2_task_log) -> None:
         get_task_logger().warning("from the caller")
 
         (record,) = airflow2_task_log
         assert record.pathname == __file__
         assert record.funcName == "test_names_the_calling_line_not_structlog"
 
-    def test_hands_exc_info_to_stdlib(self, airflow2_task_log):
+    def test_hands_exc_info_to_stdlib(self, airflow2_task_log) -> None:
         try:
             raise ValueError("boom")
         except ValueError:

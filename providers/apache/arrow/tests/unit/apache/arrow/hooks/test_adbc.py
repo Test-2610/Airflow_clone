@@ -81,11 +81,11 @@ class TestAdbcHook:
 
         return AdbcHookMock()
 
-    def test_get_records_fetch_all_handler(self):
+    def test_get_records_fetch_all_handler(self) -> None:
         result = self.hook.get_records("SELECT 1")
         assert result == [(1,), (2,)]
 
-    def test_get_records_duplicate_column_names(self):
+    def test_get_records_duplicate_column_names(self) -> None:
         """Duplicate column names (e.g. a JOIN) must not collapse to fewer columns."""
         import pyarrow as pa
 
@@ -97,7 +97,7 @@ class TestAdbcHook:
 
         assert result == [(10, 30), (20, 40)]
 
-    def test_insert_rows_uses_adbc_ingest_by_default(self):
+    def test_insert_rows_uses_adbc_ingest_by_default(self) -> None:
         """By default insert_rows must hand each RecordBatch to the driver's bulk ingest."""
         rows = [("a",), ("b",)]
         self.hook.insert_rows("table", rows)
@@ -111,7 +111,7 @@ class TestAdbcHook:
         assert kwargs == {"mode": "append", "db_schema_name": None}
         assert self.conn.commit.call_count == 1
 
-    def test_insert_rows_fast_executemany_false_uses_executemany(self):
+    def test_insert_rows_fast_executemany_false_uses_executemany(self) -> None:
         """fast_executemany=False keeps the previous bind path (one INSERT bound to the batch)."""
         rows = [("a",), ("b",)]
         self.hook.insert_rows("table", rows, fast_executemany=False)
@@ -123,7 +123,7 @@ class TestAdbcHook:
         assert batch.num_rows == 2
 
     @mock.patch.object(AdbcHook, "_generate_insert_sql", return_value="REPLACE INTO table (col) VALUES ($1)")
-    def test_insert_rows_replace_binds_even_with_fast_executemany(self, generate_insert_sql):
+    def test_insert_rows_replace_binds_even_with_fast_executemany(self, generate_insert_sql) -> None:
         """replace=True cannot go through bulk ingest, so it must bind to the generated statement."""
         rows = [("a",), ("b",)]
         self.hook.insert_rows("table", rows, replace=True, fast_executemany=True)
@@ -145,7 +145,7 @@ class TestAdbcHook:
         info_messages = [c.args[0] for c in self.hook._log.info.call_args_list]
         assert not any("cannot replace" in m for m in info_messages)
 
-    def test_insert_rows_falls_back_to_executemany_when_ingest_not_supported(self):
+    def test_insert_rows_falls_back_to_executemany_when_ingest_not_supported(self) -> None:
         """A driver without bulk ingest must fall back to binding, once, for every remaining batch."""
         self.cur.adbc_ingest.side_effect = dbapi.NotSupportedError("NOT_IMPLEMENTED: ingest")
         self.hook._log = mock.MagicMock(spec=logging.Logger)
@@ -166,7 +166,7 @@ class TestAdbcHook:
         ]
         assert len(fallback_logs) == 1
 
-    def test_insert_rows_ingest_error_after_first_batch_is_not_swallowed(self):
+    def test_insert_rows_ingest_error_after_first_batch_is_not_swallowed(self) -> None:
         """Only an unsupported first ingest falls back; later NotSupportedErrors propagate."""
         self.cur.adbc_ingest.side_effect = [None, dbapi.NotSupportedError("boom")]
 
@@ -175,7 +175,7 @@ class TestAdbcHook:
 
         self.cur.executemany.assert_not_called()
 
-    def test_insert_rows_ingest_other_errors_propagate(self):
+    def test_insert_rows_ingest_other_errors_propagate(self) -> None:
         """Errors other than NotSupportedError from ingest are not hidden by the fallback."""
         self.cur.adbc_ingest.side_effect = dbapi.ProgrammingError(
             "bad table", status_code=AdbcStatusCode.INVALID_ARGUMENT
@@ -186,7 +186,7 @@ class TestAdbcHook:
 
         self.cur.executemany.assert_not_called()
 
-    def test_insert_rows_schema_qualified_table_uses_db_schema_name(self):
+    def test_insert_rows_schema_qualified_table_uses_db_schema_name(self) -> None:
         """``schema.table`` must be split into the ingest target table and db_schema_name."""
         rows = [("a",)]
         self.hook.insert_rows("my_schema.my_table", rows)
@@ -198,7 +198,7 @@ class TestAdbcHook:
         assert args[0] == "my_table"
         assert kwargs == {"mode": "append", "db_schema_name": "my_schema"}
 
-    def test_insert_rows_commit_every_chunks_ingest(self):
+    def test_insert_rows_commit_every_chunks_ingest(self) -> None:
         """Chunking and per-chunk commits must be the same on the ingest path."""
         rows = [("a",), ("b",), ("c",)]
         self.hook.insert_rows("table", rows, commit_every=2)
@@ -206,7 +206,7 @@ class TestAdbcHook:
         assert [c.args[1].num_rows for c in self.cur.adbc_ingest.call_args_list] == [2, 1]
         assert self.conn.commit.call_count == 2
 
-    def test_insert_rows_autocommit_skips_explicit_commit(self):
+    def test_insert_rows_autocommit_skips_explicit_commit(self) -> None:
         """With autocommit=True the chunk loop must not call conn.commit() — drivers raise on it."""
         rows = [("a",), ("b",)]
         self.hook.insert_rows("table", rows, autocommit=True)
@@ -214,7 +214,7 @@ class TestAdbcHook:
         assert self.cur.adbc_ingest.called
         assert self.conn.commit.call_count == 0
 
-    def test_set_autocommit_applies_adbc_option(self):
+    def test_set_autocommit_applies_adbc_option(self) -> None:
         """set_autocommit must call set_autocommit() on the underlying AdbcConnection."""
         conn = mock.MagicMock()
         self.hook.set_autocommit(conn, True)
@@ -226,7 +226,7 @@ class TestAdbcHook:
         conn.adbc_connection.set_autocommit.assert_called_once_with(False)
         assert conn.autocommit is False
 
-    def test_insert_rows_commit_every_zero_inserts_all_rows(self):
+    def test_insert_rows_commit_every_zero_inserts_all_rows(self) -> None:
         """commit_every=0 must insert all rows in a single transaction, not zero rows."""
         rows = [("a",), ("b",), ("c",)]
         self.hook.insert_rows("table", rows, commit_every=0)
@@ -236,7 +236,7 @@ class TestAdbcHook:
         assert batch.num_rows == 3
         assert self.conn.commit.call_count == 1
 
-    def test_insert_rows_does_not_set_fast_executemany_on_cursor(self):
+    def test_insert_rows_does_not_set_fast_executemany_on_cursor(self) -> None:
         """ADBC cursors have no fast_executemany attribute; the flag selects the path instead."""
         cur = mock.MagicMock(spec=Cursor)
         conn = mock.MagicMock()
@@ -251,7 +251,7 @@ class TestAdbcHook:
         assert cur.adbc_ingest.called
         assert not cur.executemany.called
 
-    def test_insert_rows_target_fields_order_preserved(self):
+    def test_insert_rows_target_fields_order_preserved(self) -> None:
         """Schema must follow target_fields order so SQL and RecordBatch agree."""
         from pyarrow import int64
 
@@ -281,7 +281,7 @@ class TestAdbcHook:
         importlib.util.find_spec("adbc_driver_sqlite") is None,
         reason="adbc_driver_sqlite not installed",
     )
-    def test_dbapi_connection(self, create_connection_without_db):
+    def test_dbapi_connection(self, create_connection_without_db) -> None:
         create_connection_without_db(
             Connection(
                 conn_id="adbc_default",
@@ -347,7 +347,7 @@ class TestAdbcHook:
             ),
         ],
     )
-    def test_conn_kwargs_canonical_names_required(self, conn_kwargs, should_raise):
+    def test_conn_kwargs_canonical_names_required(self, conn_kwargs, should_raise) -> None:
         """Canonical dotted ADBC option names are required; short names raise NotSupportedError.
 
         This test documents and enforces actual driver behaviour so that the hook
@@ -438,11 +438,11 @@ class TestAdbcHook:
             ),
         ],
     )
-    def test_uri(self, connection, expected):
+    def test_uri(self, connection, expected) -> None:
         assert self._make_real_conn_hook(connection).uri == expected
 
     @mock.patch("airflow.providers.apache.arrow.hooks.adbc.connect")
-    def test_get_conn_forwards_db_kwargs(self, mock_connect):
+    def test_get_conn_forwards_db_kwargs(self, mock_connect) -> None:
         conn = Connection(
             conn_id="adbc_default",
             conn_type="adbc",
@@ -467,7 +467,7 @@ class TestAdbcHook:
         assert kw["db_kwargs"]["uri"] == "file::memory:"
 
     @mock.patch("airflow.providers.apache.arrow.hooks.adbc.connect")
-    def test_get_conn_forwards_conn_kwargs(self, mock_connect):
+    def test_get_conn_forwards_conn_kwargs(self, mock_connect) -> None:
         conn = Connection(
             conn_id="adbc_default",
             conn_type="adbc",
@@ -496,7 +496,7 @@ class TestAdbcHook:
         }
 
     @mock.patch("airflow.providers.apache.arrow.hooks.adbc.connect")
-    def test_get_conn_forwards_entrypoint(self, mock_connect):
+    def test_get_conn_forwards_entrypoint(self, mock_connect) -> None:
         conn = Connection(
             conn_id="adbc_default",
             conn_type="adbc",
@@ -517,7 +517,7 @@ class TestAdbcHook:
         kw = mock_connect.call_args.kwargs
         assert kw["entrypoint"] == "adbc_driver_sqlite.dbapi.connect"
 
-    def test_dialect_name_from_extra(self):
+    def test_dialect_name_from_extra(self) -> None:
         conn = Connection(
             conn_id="adbc_default",
             conn_type="adbc",
@@ -527,7 +527,7 @@ class TestAdbcHook:
         hook = self.make_hook_for_conn(conn)
         assert hook.dialect_name == "postgresql"
 
-    def test_dialect_name_defaults_to_default(self):
+    def test_dialect_name_defaults_to_default(self) -> None:
         conn = Connection(
             conn_id="adbc_default",
             conn_type="adbc",
@@ -538,7 +538,7 @@ class TestAdbcHook:
         assert hook.dialect_name == "default"
 
     @mock.patch("airflow.providers.apache.arrow.hooks.adbc.connect")
-    def test_get_conn_empty_extras_defaults(self, mock_connect):
+    def test_get_conn_empty_extras_defaults(self, mock_connect) -> None:
         conn = Connection(
             conn_id="adbc_default",
             conn_type="adbc",

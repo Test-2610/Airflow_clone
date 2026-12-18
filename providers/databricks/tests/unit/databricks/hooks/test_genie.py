@@ -87,7 +87,7 @@ def connection():
 
 
 class TestDatabricksGenieHook:
-    def test_query_result_marks_omitted_chunks_and_columns_as_truncated(self):
+    def test_query_result_marks_omitted_chunks_and_columns_as_truncated(self) -> None:
         partial_rows = _summarize_query_result(
             {
                 "statement_response": {
@@ -148,7 +148,7 @@ class TestDatabricksGenieHook:
         with pytest.raises(AirflowOptionalProviderFeatureException, match="common.ai"):
             hook.agent("space-1")
 
-    def test_standard_managed_agent_toolset_returns_bounded_structured_ids(self, hook, genie_request):
+    def test_standard_managed_agent_toolset_returns_bounded_structured_ids(self, hook, genie_request) -> None:
         genie_request.side_effect = [CREATED, ANSWERED]
         toolset = ManagedAgentToolset(hook.agent("space-1"), tool_name="ask_genie", max_retries=0)
 
@@ -160,7 +160,7 @@ class TestDatabricksGenieHook:
         assert result["answer"] == "Answer."
         assert genie_request.call_count == 2
 
-    def test_invoke_agent_refuses_vendor_options(self, hook, genie_request):
+    def test_invoke_agent_refuses_vendor_options(self, hook, genie_request) -> None:
         request = ManagedAgentRequest(prompt="Question?", vendor_options={"space_id": "other-space"})
 
         with pytest.raises(ValueError, match=r"does not support vendor_options: \['space_id'\]"):
@@ -208,7 +208,7 @@ class TestDatabricksGenieHook:
         assert calls[0].kwargs["retry_read"] is False
         assert all(call.kwargs.get("retry_read") is True for call in calls[1:])
 
-    def test_resumed_consult_posts_into_existing_conversation_once(self, hook, genie_request):
+    def test_resumed_consult_posts_into_existing_conversation_once(self, hook, genie_request) -> None:
         genie_request.side_effect = [{**CREATED, "message_id": "message-2"}, ANSWERED]
 
         hook.consult("space-1", "Another question", conversation_id="conversation-1")
@@ -235,7 +235,7 @@ class TestDatabricksGenieHook:
             ),
         ],
     )
-    def test_consult_raises_for_terminal_status(self, hook, genie_request, message, match):
+    def test_consult_raises_for_terminal_status(self, hook, genie_request, message, match) -> None:
         genie_request.side_effect = [CREATED, message]
 
         with pytest.raises(DatabricksGenieError, match=match) as error:
@@ -245,7 +245,7 @@ class TestDatabricksGenieHook:
         assert error.value.http_status_code is None
         assert genie_request.call_args_list[1].args[1:] == ("GET", MESSAGE_PATH)
 
-    def test_consult_times_out(self, hook, genie_request):
+    def test_consult_times_out(self, hook, genie_request) -> None:
         genie_request.side_effect = [CREATED, {"status": "ASKING_AI"}]
 
         with (
@@ -258,7 +258,7 @@ class TestDatabricksGenieHook:
         sleep.assert_not_called()
         assert [call.args[1] for call in genie_request.call_args_list] == ["POST", "GET"]
 
-    def test_non_idempotent_post_is_never_retried_after_timeout(self, hook, connection):
+    def test_non_idempotent_post_is_never_retried_after_timeout(self, hook, connection) -> None:
         with (
             mock.patch(REQUEST, autospec=True, side_effect=requests.Timeout("timeout")) as request,
             pytest.raises(DatabricksGenieError, match="did not retry") as error,
@@ -270,7 +270,7 @@ class TestDatabricksGenieHook:
         assert request.call_count == 1
         assert "secret-token" not in str(error.value)
 
-    def test_token_request_uses_token_auth_so_netrc_cannot_override_bearer(self, hook, connection):
+    def test_token_request_uses_token_auth_so_netrc_cannot_override_bearer(self, hook, connection) -> None:
         """_TokenAuth keeps requests from applying ~/.netrc over the bearer token."""
         with mock.patch(REQUEST, autospec=True, return_value=build_response()) as request:
             assert hook._request("GET", "message", retry_read=True) == {"status": "COMPLETED"}
@@ -280,7 +280,7 @@ class TestDatabricksGenieHook:
         assert auth.token == "secret-token"
         assert "Authorization" not in request.call_args.kwargs["headers"]
 
-    def test_get_read_is_retried_after_a_server_error(self, hook, connection):
+    def test_get_read_is_retried_after_a_server_error(self, hook, connection) -> None:
         responses = [build_response(503, b'{"error":"temporarily unavailable"}'), build_response()]
         with mock.patch(REQUEST, autospec=True, side_effect=responses) as request:
             result = hook._request("GET", "message", retry_read=True)
@@ -295,7 +295,7 @@ class TestDatabricksGenieHook:
             pytest.param(build_response(200, b"not json"), id="invalid-json"),
         ],
     )
-    def test_ambiguous_post_is_never_retried(self, hook, connection, response):
+    def test_ambiguous_post_is_never_retried(self, hook, connection, response) -> None:
         with (
             mock.patch(REQUEST, autospec=True, return_value=response) as request,
             pytest.raises(DatabricksGenieError, match="outcome is unknown") as error,
@@ -305,7 +305,7 @@ class TestDatabricksGenieHook:
         assert request.call_count == 1
         assert "secret-token" not in str(error.value)
 
-    def test_rejected_request_carries_http_status_code(self, hook, connection):
+    def test_rejected_request_carries_http_status_code(self, hook, connection) -> None:
         with (
             mock.patch(REQUEST, autospec=True, return_value=build_response(404, b"{}")),
             pytest.raises(DatabricksApiError, match="not found") as error,
@@ -315,7 +315,7 @@ class TestDatabricksGenieHook:
         assert isinstance(error.value, DatabricksGenieError)
         assert error.value.http_status_code == 404
 
-    def test_remote_http_endpoint_is_rejected_before_credentials_are_sent(self, hook, connection):
+    def test_remote_http_endpoint_is_rejected_before_credentials_are_sent(self, hook, connection) -> None:
         connection.endpoint_url.return_value = "http://workspace.example/api/2.0/genie/message"
         with (
             mock.patch(REQUEST, autospec=True) as request,
@@ -325,7 +325,7 @@ class TestDatabricksGenieHook:
         request.assert_not_called()
         connection.get_token.assert_not_called()
 
-    def test_credential_failure_is_raised_before_anything_is_sent(self, hook, connection):
+    def test_credential_failure_is_raised_before_anything_is_sent(self, hook, connection) -> None:
         connection.get_token.side_effect = AirflowException("token endpoint unavailable")
         with (
             mock.patch(REQUEST, autospec=True) as request,
@@ -334,7 +334,7 @@ class TestDatabricksGenieHook:
             hook._prepare_request("spaces/id/start-conversation")
         request.assert_not_called()
 
-    def test_prepared_request_is_sent_without_resolving_credentials_again(self, hook, connection):
+    def test_prepared_request_is_sent_without_resolving_credentials_again(self, hook, connection) -> None:
         prepared = hook._prepare_request("spaces/id/start-conversation")
         connection.get_token.reset_mock()
         connection.endpoint_url.reset_mock()
@@ -362,10 +362,10 @@ class TestDatabricksGenieHook:
             (429, "rate-limited"),
         ],
     )
-    def test_clear_errors_for_common_status_codes(self, status, message):
+    def test_clear_errors_for_common_status_codes(self, status, message) -> None:
         assert message in str(DatabricksGenieHook._http_error(status)).lower()
 
-    def test_large_result_keeps_ids_and_valid_bounded_answer(self):
+    def test_large_result_keeps_ids_and_valid_bounded_answer(self) -> None:
         result = _truncate_result(
             {
                 "space_id": "space",

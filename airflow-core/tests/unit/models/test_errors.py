@@ -57,13 +57,13 @@ class TestFullFilePath:
             ),
         ],
     )
-    def test_resolves_reference_against_bundle(self, source_reference, expected):
+    def test_resolves_reference_against_bundle(self, source_reference, expected) -> None:
         error = ParseImportError(bundle_name="my-bundle", source_reference=source_reference)
 
         assert error.full_file_path() == expected
 
     @pytest.mark.usefixtures("bundle_path")
-    def test_resolves_filename_when_source_reference_is_none(self):
+    def test_resolves_filename_when_source_reference_is_none(self) -> None:
         error = ParseImportError(bundle_name="my-bundle", filename="dags/my_dag.py")
 
         assert error.full_file_path() == "/bundle/dags/my_dag.py"
@@ -75,7 +75,7 @@ class TestFullFilePath:
             pytest.param("my-bundle", None, None, id="missing-reference"),
         ],
     )
-    def test_raises_when_reference_is_incomplete(self, bundle_name, source_reference, filename):
+    def test_raises_when_reference_is_incomplete(self, bundle_name, source_reference, filename) -> None:
         error = ParseImportError(
             bundle_name=bundle_name, source_reference=source_reference, filename=filename
         )

@@ -24,13 +24,13 @@ from chart_utils.helm_template_generator import render_chart
 class TestIngressAPIServer:
     """Tests ingress API Server."""
 
-    def test_should_pass_validation_with_just_ingress_enabled(self):
+    def test_should_pass_validation_with_just_ingress_enabled(self) -> None:
         render_chart(
             values={"ingress": {"apiServer": {"enabled": True}}},
             show_only=["templates/api-server/api-server-ingress.yaml"],
         )
 
-    def test_should_allow_more_than_one_annotation(self):
+    def test_should_allow_more_than_one_annotation(self) -> None:
         docs = render_chart(
             values={
                 "ingress": {"apiServer": {"enabled": True, "annotations": {"aa": "bb", "cc": "dd"}}},
@@ -39,7 +39,7 @@ class TestIngressAPIServer:
         )
         assert jmespath.search("metadata.annotations", docs[0]) == {"aa": "bb", "cc": "dd"}
 
-    def test_should_set_ingress_class_name(self):
+    def test_should_set_ingress_class_name(self) -> None:
         docs = render_chart(
             values={
                 "ingress": {"apiServer": {"enabled": True, "ingressClassName": "foo"}},
@@ -48,7 +48,7 @@ class TestIngressAPIServer:
         )
         assert jmespath.search("spec.ingressClassName", docs[0]) == "foo"
 
-    def test_should_ingress_host_entry_not_exist(self):
+    def test_should_ingress_host_entry_not_exist(self) -> None:
         docs = render_chart(
             values={
                 "ingress": {
@@ -69,14 +69,14 @@ class TestIngressAPIServer:
             (True, True),
         ],
     )
-    def test_ingress_created(self, api_server_value, expected):
+    def test_ingress_created(self, api_server_value, expected) -> None:
         values = {}
         if api_server_value is not None:
             values["ingress"] = {"apiServer": {"enabled": api_server_value}}
         docs = render_chart(values=values, show_only=["templates/api-server/api-server-ingress.yaml"])
         assert expected == (len(docs) == 1)
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "ingress": {"apiServer": {"enabled": True}},
@@ -89,7 +89,7 @@ class TestIngressAPIServer:
         assert "test_label" in jmespath.search("metadata.labels", docs[0])
         assert jmespath.search("metadata.labels", docs[0])["test_label"] == "test_label_value"
 
-    def test_can_ingress_hosts_be_templated(self):
+    def test_can_ingress_hosts_be_templated(self) -> None:
         docs = render_chart(
             values={
                 "testValues": {
@@ -132,7 +132,7 @@ class TestIngressAPIServer:
             {"hosts": ["aa.example.com"], "secretName": "secret2"},
         ]
 
-    def test_backend_service_name(self):
+    def test_backend_service_name(self) -> None:
         docs = render_chart(
             values={"ingress": {"apiServer": {"enabled": True}}},
             show_only=["templates/api-server/api-server-ingress.yaml"],
@@ -143,7 +143,7 @@ class TestIngressAPIServer:
             == "release-name-api-server"
         )
 
-    def test_backend_service_name_with_fullname_override(self):
+    def test_backend_service_name_with_fullname_override(self) -> None:
         docs = render_chart(
             values={
                 "fullnameOverride": "test-basic",

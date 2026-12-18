@@ -58,7 +58,7 @@ class TestFileToGcsOperator:
         yield
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
-    def test_init(self):
+    def test_init(self) -> None:
         operator = LocalFilesystemToGCSOperator(
             task_id="file_to_gcs_operator",
             dag=self.dag,
@@ -74,7 +74,7 @@ class TestFileToGcsOperator:
         assert operator.chunk_size == self._config["chunk_size"]
 
     @mock.patch("airflow.providers.google.cloud.transfers.local_to_gcs.GCSHook", autospec=True)
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         mock_instance = mock_hook.return_value
         operator = LocalFilesystemToGCSOperator(
             task_id="file_to_gcs_operator",
@@ -94,7 +94,7 @@ class TestFileToGcsOperator:
         )
 
     @pytest.mark.db_test
-    def test_execute_with_empty_src(self):
+    def test_execute_with_empty_src(self) -> None:
         operator = LocalFilesystemToGCSOperator(
             task_id="file_to_gcs_operator",
             dag=self.dag,
@@ -106,7 +106,7 @@ class TestFileToGcsOperator:
             operator.execute(None)
 
     @mock.patch("airflow.providers.google.cloud.transfers.local_to_gcs.GCSHook", autospec=True)
-    def test_execute_multiple(self, mock_hook):
+    def test_execute_multiple(self, mock_hook) -> None:
         mock_instance = mock_hook.return_value
         operator = LocalFilesystemToGCSOperator(
             task_id="file_to_gcs_operator", dag=self.dag, src=self.testfiles, dst="test/", **self._config
@@ -129,7 +129,7 @@ class TestFileToGcsOperator:
         mock_instance.upload.assert_has_calls(calls)
 
     @mock.patch("airflow.providers.google.cloud.transfers.local_to_gcs.GCSHook", autospec=True)
-    def test_execute_wildcard(self, mock_hook):
+    def test_execute_wildcard(self, mock_hook) -> None:
         mock_instance = mock_hook.return_value
         operator = LocalFilesystemToGCSOperator(
             task_id="file_to_gcs_operator",
@@ -163,7 +163,7 @@ class TestFileToGcsOperator:
         ],
     )
     @mock.patch("airflow.providers.google.cloud.transfers.local_to_gcs.GCSHook", autospec=True)
-    def test_execute_negative(self, mock_hook, src, dst):
+    def test_execute_negative(self, mock_hook, src, dst) -> None:
         mock_instance = mock_hook.return_value
         operator = LocalFilesystemToGCSOperator(
             task_id="file_to_gcs_operator",
@@ -236,7 +236,7 @@ class TestFileToGcsOperator:
         assert all(inp.name in expected_inputs for inp in result.inputs)
         assert all(inp.namespace == "file" for inp in result.inputs)
 
-    def test_get_openlineage_facets_on_start_with_none_and_empty_src_entries(self):
+    def test_get_openlineage_facets_on_start_with_none_and_empty_src_entries(self) -> None:
         operator = LocalFilesystemToGCSOperator(
             task_id="gcs_to_file_sensor",
             dag=self.dag,
@@ -251,7 +251,7 @@ class TestFileToGcsOperator:
             f"{self.tmpdir_posix}/fake2.csv",
         }
 
-    def test_get_openlineage_facets_on_start_no_bucket(self):
+    def test_get_openlineage_facets_on_start_no_bucket(self) -> None:
         operator = LocalFilesystemToGCSOperator(
             task_id="gcs_to_file_sensor",
             dag=self.dag,
@@ -263,7 +263,7 @@ class TestFileToGcsOperator:
         assert result.inputs == []
         assert result.outputs == []
 
-    def test_get_openlineage_facets_on_start_no_dst(self):
+    def test_get_openlineage_facets_on_start_no_dst(self) -> None:
         operator = LocalFilesystemToGCSOperator(
             task_id="gcs_to_file_sensor",
             dag=self.dag,
@@ -277,7 +277,7 @@ class TestFileToGcsOperator:
 
     # Return value tests
     @mock.patch("airflow.providers.google.cloud.transfers.local_to_gcs.GCSHook", autospec=True)
-    def test_execute_returns_list_of_destination_uris_single_file(self, mock_hook):
+    def test_execute_returns_list_of_destination_uris_single_file(self, mock_hook) -> None:
         operator = LocalFilesystemToGCSOperator(
             task_id="file_to_gcs_operator",
             dag=self.dag,
@@ -289,7 +289,7 @@ class TestFileToGcsOperator:
         assert result == [f"gs://{self._config['bucket']}/test/test1.csv"]
 
     @mock.patch("airflow.providers.google.cloud.transfers.local_to_gcs.GCSHook", autospec=True)
-    def test_execute_returns_list_of_destination_uris_multiple_files(self, mock_hook):
+    def test_execute_returns_list_of_destination_uris_multiple_files(self, mock_hook) -> None:
         operator = LocalFilesystemToGCSOperator(
             task_id="file_to_gcs_operator",
             dag=self.dag,
@@ -305,7 +305,7 @@ class TestFileToGcsOperator:
         assert result == expected
 
     @mock.patch("airflow.providers.google.cloud.transfers.local_to_gcs.GCSHook", autospec=True)
-    def test_execute_returns_deduplicated_uris(self, mock_hook):
+    def test_execute_returns_deduplicated_uris(self, mock_hook) -> None:
         operator = LocalFilesystemToGCSOperator(
             task_id="file_to_gcs_operator",
             dag=self.dag,

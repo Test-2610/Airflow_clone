@@ -30,21 +30,21 @@ pytestmark = pytest.mark.db_test
 
 
 class TestValidStateDep:
-    def test_valid_state(self):
+    def test_valid_state(self) -> None:
         """
         Valid state should pass this dep
         """
         ti = Mock(state=State.QUEUED, end_date=datetime(2016, 1, 1))
         assert ValidStateDep({State.QUEUED}).is_met(ti=ti)
 
-    def test_invalid_state(self):
+    def test_invalid_state(self) -> None:
         """
         Invalid state should fail this dep
         """
         ti = Mock(state=State.SUCCESS, end_date=datetime(2016, 1, 1))
         assert not ValidStateDep({State.FAILED}).is_met(ti=ti)
 
-    def test_no_valid_states(self):
+    def test_no_valid_states(self) -> None:
         """
         If there are no valid states the dependency should throw
         """

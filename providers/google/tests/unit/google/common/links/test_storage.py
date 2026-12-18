@@ -20,7 +20,7 @@ from airflow.providers.google.common.links.storage import FileDetailsLink, Stora
 
 
 class TestStorageLink:
-    def test_storage_link(self):
+    def test_storage_link(self) -> None:
         assert StorageLink.name == "GCS Storage"
         assert StorageLink.key == "storage_conf"
         assert (
@@ -28,7 +28,7 @@ class TestStorageLink:
             == "https://console.cloud.google.com/storage/browser/{uri};tab=objects?project={project_id}"
         )
 
-    def test_storage_link_format(self):
+    def test_storage_link_format(self) -> None:
         link = StorageLink()
         url = link._format_link(uri="test-bucket/test-folder", project_id="test-id")
         expected_url = "https://console.cloud.google.com/storage/browser/test-bucket/test-folder;tab=objects?project=test-id"
@@ -36,7 +36,7 @@ class TestStorageLink:
 
 
 class TestFileDetailsLink:
-    def test_file_details_link_name_and_key(self):
+    def test_file_details_link_name_and_key(self) -> None:
         assert FileDetailsLink.name == "GCS File Details"
         assert FileDetailsLink.key == "file_details"
         assert (
@@ -44,7 +44,7 @@ class TestFileDetailsLink:
             == "https://console.cloud.google.com/storage/browser/_details/{uri};tab=live_object?project={project_id}"
         )
 
-    def test_file_details_link_format(self):
+    def test_file_details_link_format(self) -> None:
         link = FileDetailsLink()
         url = link._format_link(uri="test-bucket/test-folder", project_id="test-id")
         expected_url = "https://console.cloud.google.com/storage/browser/_details/test-bucket/test-folder;tab=live_object?project=test-id"

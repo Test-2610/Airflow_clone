@@ -56,7 +56,7 @@ class TestSsmRunCommandCompletedSensor:
 
         self.sensor = self.SENSOR(**self.default_op_kwarg)
 
-    def test_base_aws_op_attributes(self):
+    def test_base_aws_op_attributes(self) -> None:
         op = self.SENSOR(**self.default_op_kwarg)
         assert op.hook.aws_conn_id == "aws_default"
         assert op.hook._region_name is None
@@ -78,27 +78,27 @@ class TestSsmRunCommandCompletedSensor:
 
     @pytest.mark.parametrize("state", SENSOR.SUCCESS_STATES)
     @mock.patch.object(SsmHook, "conn")
-    def test_poke_success_states(self, mock_conn, state, mock_ssm_list_invocations):
+    def test_poke_success_states(self, mock_conn, state, mock_ssm_list_invocations) -> None:
         mock_ssm_list_invocations(mock_conn, state)
         self.sensor.hook.conn = mock_conn
         assert self.sensor.poke({}) is True
 
     @pytest.mark.parametrize("state", SENSOR.INTERMEDIATE_STATES)
     @mock.patch.object(SsmHook, "conn")
-    def test_poke_intermediate_states(self, mock_conn, state, mock_ssm_list_invocations):
+    def test_poke_intermediate_states(self, mock_conn, state, mock_ssm_list_invocations) -> None:
         mock_ssm_list_invocations(mock_conn, state)
         self.sensor.hook.conn = mock_conn
         assert self.sensor.poke({}) is False
 
     @pytest.mark.parametrize("state", SENSOR.FAILURE_STATES)
     @mock.patch.object(SsmHook, "conn")
-    def test_poke_failure_states(self, mock_conn, state, mock_ssm_list_invocations):
+    def test_poke_failure_states(self, mock_conn, state, mock_ssm_list_invocations) -> None:
         mock_ssm_list_invocations(mock_conn, state)
         with pytest.raises(RuntimeError, match=self.SENSOR.FAILURE_MESSAGE):
             self.sensor.poke({})
 
     @mock.patch.object(SsmHook, "conn")
-    def test_sensor_default_fails_on_failed_status(self, mock_conn, mock_ssm_list_invocations):
+    def test_sensor_default_fails_on_failed_status(self, mock_conn, mock_ssm_list_invocations) -> None:
         """Test that sensor fails on Failed status in traditional mode (fail_on_nonzero_exit=True)."""
         mock_ssm_list_invocations(mock_conn, "Failed")
         self.sensor.hook.conn = mock_conn
@@ -106,7 +106,7 @@ class TestSsmRunCommandCompletedSensor:
             self.sensor.poke({})
 
     @mock.patch.object(SsmHook, "conn")
-    def test_sensor_enhanced_mode_tolerates_failed_status(self, mock_conn, mock_ssm_list_invocations):
+    def test_sensor_enhanced_mode_tolerates_failed_status(self, mock_conn, mock_ssm_list_invocations) -> None:
         """Test that sensor tolerates Failed status in enhanced mode (fail_on_nonzero_exit=False)."""
         sensor = self.SENSOR(**self.default_op_kwarg, fail_on_nonzero_exit=False)
         mock_ssm_list_invocations(mock_conn, "Failed")
@@ -114,7 +114,7 @@ class TestSsmRunCommandCompletedSensor:
         assert sensor.poke({}) is True
 
     @mock.patch.object(SsmHook, "conn")
-    def test_sensor_enhanced_mode_fails_on_timeout(self, mock_conn, mock_ssm_list_invocations):
+    def test_sensor_enhanced_mode_fails_on_timeout(self, mock_conn, mock_ssm_list_invocations) -> None:
         """Test that sensor still fails on TimedOut status in enhanced mode."""
         sensor = self.SENSOR(**self.default_op_kwarg, fail_on_nonzero_exit=False)
         mock_ssm_list_invocations(mock_conn, "TimedOut")
@@ -123,7 +123,7 @@ class TestSsmRunCommandCompletedSensor:
             sensor.poke({})
 
     @mock.patch.object(SsmHook, "conn")
-    def test_sensor_enhanced_mode_fails_on_cancelled(self, mock_conn, mock_ssm_list_invocations):
+    def test_sensor_enhanced_mode_fails_on_cancelled(self, mock_conn, mock_ssm_list_invocations) -> None:
         """Test that sensor still fails on Cancelled status in enhanced mode."""
         sensor = self.SENSOR(**self.default_op_kwarg, fail_on_nonzero_exit=False)
         mock_ssm_list_invocations(mock_conn, "Cancelled")
@@ -132,7 +132,7 @@ class TestSsmRunCommandCompletedSensor:
             sensor.poke({})
 
     @mock.patch("airflow.providers.amazon.aws.sensors.ssm.SsmRunCommandTrigger")
-    def test_sensor_passes_parameter_to_trigger(self, mock_trigger_class):
+    def test_sensor_passes_parameter_to_trigger(self, mock_trigger_class) -> None:
         """Test that fail_on_nonzero_exit parameter is passed correctly to trigger in deferrable mode."""
         sensor = self.SENSOR(**self.default_op_kwarg, fail_on_nonzero_exit=False, deferrable=True)
 
@@ -149,7 +149,7 @@ class TestSsmRunCommandCompletedSensor:
             assert call_kwargs["command_id"] == COMMAND_ID
             assert call_kwargs["fail_on_nonzero_exit"] is False
 
-    def test_deferred_trigger_receives_hook_configuration(self):
+    def test_deferred_trigger_receives_hook_configuration(self) -> None:
         sensor = self.SENSOR(
             **self.default_op_kwarg,
             deferrable=True,

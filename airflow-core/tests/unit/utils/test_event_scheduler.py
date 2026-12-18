@@ -25,7 +25,7 @@ from airflow.utils.event_scheduler import EventScheduler
 
 
 class TestEventScheduler:
-    def test_call_regular_interval(self):
+    def test_call_regular_interval(self) -> None:
         somefunction = mock.MagicMock()
 
         timers = EventScheduler()
@@ -41,7 +41,7 @@ class TestEventScheduler:
         somefunction.assert_called_once()
         assert timers.queue[0].time < timers.queue[1].time
 
-    def test_call_regular_interval_propagates_exception_by_default(self):
+    def test_call_regular_interval_propagates_exception_by_default(self) -> None:
         """Without opting in, an action's exception still propagates (unchanged default behavior)."""
         failing_action = mock.MagicMock(side_effect=RuntimeError("boom"))
 
@@ -56,7 +56,7 @@ class TestEventScheduler:
         # The next cycle was never scheduled because the exception propagated.
         assert len(timers.queue) == 1
 
-    def test_call_regular_interval_non_fatal_swallows_action_exception(self):
+    def test_call_regular_interval_non_fatal_swallows_action_exception(self) -> None:
         """With non_fatal=True, a raising action is swallowed and the next cycle is still scheduled."""
         failing_action = mock.MagicMock(side_effect=RuntimeError("boom"))
 

@@ -108,41 +108,41 @@ class TestMongoHook:
     def teardown_method(self):
         self.conn.close()
 
-    def test_mongo_conn_id(self):
+    def test_mongo_conn_id(self) -> None:
         # Use default "mongo_default"
         assert MongoHook().mongo_conn_id == "mongo_default"
         # Positional argument
         assert MongoHook("fake_connection").mongo_conn_id == "fake_connection"
 
-    def test_get_conn(self):
+    def test_get_conn(self) -> None:
         hook = MongoHook(mongo_conn_id="mongo_default")
         conn = hook.get_conn()
         assert hook.connection.port == 27017
         assert isinstance(conn, pymongo.MongoClient)
 
-    def test_srv(self):
+    def test_srv(self) -> None:
         hook = MongoHook(mongo_conn_id="mongo_default_with_srv")
         assert hook.uri.startswith("mongodb+srv://")
 
-    def test_invalid_conn_type(self):
+    def test_invalid_conn_type(self) -> None:
         with pytest.raises(
             AirflowConfigException,
             match="conn_type 'mongodb' not allowed for MongoHook; conn_type must be 'mongo'",
         ):
             MongoHook(mongo_conn_id="mongo_invalid_conn_type")
 
-    def test_invalid_conn_type_srv(self):
+    def test_invalid_conn_type_srv(self) -> None:
         with pytest.raises(
             AirflowConfigException,
             match="Mongo SRV connections should have the conn_type 'mongo' and set 'use_srv=true' in extras",
         ):
             MongoHook(mongo_conn_id="mongo_invalid_conn_type_srv")
 
-    def test_invalid_srv_with_port(self):
+    def test_invalid_srv_with_port(self) -> None:
         with pytest.raises(AirflowConfigException, match="srv URI should not specify a port"):
             MongoHook(mongo_conn_id="mongo_invalid_srv_with_port")
 
-    def test_insert_one(self, mongo_collection):
+    def test_insert_one(self, mongo_collection) -> None:
         obj = {"test_insert_one": "test_value"}
         self.hook.insert_one("test_collection", obj, mongo_db="test")
 
@@ -150,7 +150,7 @@ class TestMongoHook:
 
         assert obj == result_obj
 
-    def test_insert_many(self, mongo_collection):
+    def test_insert_many(self, mongo_collection) -> None:
         objs = [{"test_insert_many_1": "test_value"}, {"test_insert_many_2": "test_value"}]
 
         self.hook.insert_many("test_collection", objs, mongo_db="test")
@@ -158,7 +158,7 @@ class TestMongoHook:
         result_objs = list(mongo_collection.find())
         assert len(result_objs) == 2
 
-    def test_update_one(self, mongo_collection):
+    def test_update_one(self, mongo_collection) -> None:
         obj = {"_id": "1", "field": 0}
         mongo_collection.insert_one(obj)
 
@@ -170,7 +170,7 @@ class TestMongoHook:
         result_obj = mongo_collection.find_one(filter="1")
         assert result_obj["field"] == 123
 
-    def test_update_one_with_upsert(self, mongo_collection):
+    def test_update_one_with_upsert(self, mongo_collection) -> None:
         filter_doc = {"_id": "1", "field": 0}
         update_doc = {"$inc": {"field": 123}}
 
@@ -179,7 +179,7 @@ class TestMongoHook:
         result_obj = mongo_collection.find_one(filter="1")
         assert result_obj["field"] == 123
 
-    def test_update_many(self, mongo_collection):
+    def test_update_many(self, mongo_collection) -> None:
         obj1 = {"_id": "1", "field": 0}
         obj2 = {"_id": "2", "field": 0}
         mongo_collection.insert_many([obj1, obj2])
@@ -195,7 +195,7 @@ class TestMongoHook:
         result_obj = mongo_collection.find_one(filter="2")
         assert result_obj["field"] == 123
 
-    def test_update_many_with_upsert(self, mongo_collection):
+    def test_update_many_with_upsert(self, mongo_collection) -> None:
         filter_doc = {"_id": "1", "field": 0}
         update_doc = {"$inc": {"field": 123}}
 
@@ -204,7 +204,7 @@ class TestMongoHook:
         result_obj = mongo_collection.find_one(filter="1")
         assert result_obj["field"] == 123
 
-    def test_replace_one(self, mongo_collection):
+    def test_replace_one(self, mongo_collection) -> None:
         obj1 = {"_id": "1", "field": "test_value_1"}
         obj2 = {"_id": "2", "field": "test_value_2"}
         mongo_collection.insert_many([obj1, obj2])
@@ -219,7 +219,7 @@ class TestMongoHook:
         result_obj = mongo_collection.find_one(filter="2")
         assert result_obj["field"] == "test_value_2"
 
-    def test_replace_one_with_filter(self, mongo_collection):
+    def test_replace_one_with_filter(self, mongo_collection) -> None:
         obj1 = {"_id": "1", "field": "test_value_1"}
         obj2 = {"_id": "2", "field": "test_value_2"}
         mongo_collection.insert_many([obj1, obj2])
@@ -234,14 +234,14 @@ class TestMongoHook:
         result_obj = mongo_collection.find_one(filter="2")
         assert result_obj["field"] == "test_value_2"
 
-    def test_replace_one_with_upsert(self, mongo_collection):
+    def test_replace_one_with_upsert(self, mongo_collection) -> None:
         obj = {"_id": "1", "field": "test_value_1"}
         self.hook.replace_one("test_collection", obj, upsert=True, mongo_db="test")
 
         result_obj = mongo_collection.find_one(filter="1")
         assert result_obj["field"] == "test_value_1"
 
-    def test_replace_many(self, mongo_collection):
+    def test_replace_many(self, mongo_collection) -> None:
         obj1 = {"_id": "1", "field": "test_value_1"}
         obj2 = {"_id": "2", "field": "test_value_2"}
         mongo_collection.insert_many([obj1, obj2])
@@ -256,7 +256,7 @@ class TestMongoHook:
         result_obj = mongo_collection.find_one(filter="2")
         assert result_obj["field"] == "test_value_2_updated"
 
-    def test_replace_many_with_upsert(self, mongo_collection):
+    def test_replace_many_with_upsert(self, mongo_collection) -> None:
         obj1 = {"_id": "1", "field": "test_value_1"}
         obj2 = {"_id": "2", "field": "test_value_2"}
 
@@ -268,7 +268,7 @@ class TestMongoHook:
         result_obj = mongo_collection.find_one(filter="2")
         assert result_obj["field"] == "test_value_2"
 
-    def test_create_uri_with_all_creds(self):
+    def test_create_uri_with_all_creds(self) -> None:
         self.hook.connection.login = "test_user"
         self.hook.connection.password = "test_password"
         self.hook.connection.host = "test_host"
@@ -276,14 +276,14 @@ class TestMongoHook:
         self.hook.connection.schema = "test_db"
         assert self.hook._create_uri() == "mongodb://test_user:test_password@test_host:1234/test_db"
 
-    def test_create_uri_no_creds(self):
+    def test_create_uri_no_creds(self) -> None:
         self.hook.connection.login = None
         self.hook.connection.password = None
         self.hook.connection.port = None
         self.hook.connection.host = "mongo"
         assert self.hook._create_uri() == "mongodb://mongo"
 
-    def test_create_uri_srv_true(self):
+    def test_create_uri_srv_true(self) -> None:
         self.hook.extras["srv"] = True
         self.hook.connection.login = "test_user"
         self.hook.connection.password = "test_password"
@@ -292,7 +292,7 @@ class TestMongoHook:
         self.hook.connection.schema = "test_db"
         assert self.hook._create_uri() == "mongodb+srv://test_user:test_password@test_host:1234/test_db"
 
-    def test_delete_one(self, mongo_collection):
+    def test_delete_one(self, mongo_collection) -> None:
         obj = {"_id": "1"}
         mongo_collection.insert_one(obj)
 
@@ -300,7 +300,7 @@ class TestMongoHook:
 
         assert mongo_collection.count_documents({}) == 0
 
-    def test_delete_many(self, mongo_collection):
+    def test_delete_many(self, mongo_collection) -> None:
         obj1 = {"_id": "1", "field": "value"}
         obj2 = {"_id": "2", "field": "value"}
         mongo_collection.insert_many([obj1, obj2])
@@ -309,7 +309,7 @@ class TestMongoHook:
 
         assert mongo_collection.count_documents({}) == 0
 
-    def test_find_one(self, mongo_collection):
+    def test_find_one(self, mongo_collection) -> None:
         obj = {"test_find_one": "test_value"}
         mongo_collection.insert_one(obj)
 
@@ -317,7 +317,7 @@ class TestMongoHook:
         result_obj = {result: result_obj[result] for result in result_obj}
         assert obj == result_obj
 
-    def test_find_many(self, mongo_collection):
+    def test_find_many(self, mongo_collection) -> None:
         objs = [{"_id": 1, "test_find_many_1": "test_value"}, {"_id": 2, "test_find_many_2": "test_value"}]
         mongo_collection.insert_many(objs)
 
@@ -327,7 +327,7 @@ class TestMongoHook:
 
         assert len(list(result_objs)) > 1
 
-    def test_find_many_with_projection(self, mongo_collection):
+    def test_find_many_with_projection(self, mongo_collection) -> None:
         objs = [
             {"_id": "1", "test_find_many_1": "test_value", "field_3": "a"},
             {"_id": "2", "test_find_many_2": "test_value", "field_3": "b"},
@@ -344,7 +344,7 @@ class TestMongoHook:
         )
         assert "_id" not in result_objs[0]
 
-    def test_aggregate(self, mongo_collection):
+    def test_aggregate(self, mongo_collection) -> None:
         objs = [
             {"test_id": "1", "test_status": "success"},
             {"test_id": "2", "test_status": "failure"},
@@ -358,7 +358,7 @@ class TestMongoHook:
         results = self.hook.aggregate("test_collection", aggregate_query, mongo_db="test")
         assert len(list(results)) == 2
 
-    def test_distinct(self, mongo_collection):
+    def test_distinct(self, mongo_collection) -> None:
         objs = [
             {"test_id": "1", "test_status": "success"},
             {"test_id": "2", "test_status": "failure"},
@@ -370,7 +370,7 @@ class TestMongoHook:
         results = self.hook.distinct("test_collection", "test_status", mongo_db="test")
         assert len(results) == 2
 
-    def test_distinct_with_filter(self, mongo_collection):
+    def test_distinct_with_filter(self, mongo_collection) -> None:
         objs = [
             {"test_id": "1", "test_status": "success"},
             {"test_id": "2", "test_status": "failure"},
@@ -384,7 +384,7 @@ class TestMongoHook:
         )
         assert len(results) == 1
 
-    def test_create_standard_collection(self, container_mongo_client):
+    def test_create_standard_collection(self, container_mongo_client) -> None:
         self.hook.get_conn = lambda: container_mongo_client
         self.hook.connection.schema = "test_db"
 
@@ -392,7 +392,7 @@ class TestMongoHook:
         assert collection.name == "plain_collection"
         assert "plain_collection" in container_mongo_client["test_db"].list_collection_names()
 
-    def test_return_if_exists_true_returns_existing(self, container_mongo_client):
+    def test_return_if_exists_true_returns_existing(self, container_mongo_client) -> None:
         self.hook.get_conn = lambda: container_mongo_client
         self.hook.connection.schema = "test_db"
 
@@ -402,7 +402,7 @@ class TestMongoHook:
         assert first.full_name == second.full_name
         assert "foo" in container_mongo_client["test_db"].list_collection_names()
 
-    def test_return_if_exists_false_raises(self, container_mongo_client):
+    def test_return_if_exists_false_raises(self, container_mongo_client) -> None:
         self.hook.get_conn = lambda: container_mongo_client
         self.hook.connection.schema = "test_db"
 
@@ -412,7 +412,7 @@ class TestMongoHook:
             self.hook.create_collection(mongo_collection="bar", return_if_exists=False)
 
 
-def test_context_manager():
+def test_context_manager() -> None:
     with MongoHook(mongo_conn_id="mongo_default") as ctx_hook:
         ctx_hook.get_conn()
 
@@ -422,7 +422,7 @@ def test_context_manager():
     assert ctx_hook.client is None
 
 
-def test_allow_insecure_and_ssl_enabled():
+def test_allow_insecure_and_ssl_enabled() -> None:
     hook = MongoHook(mongo_conn_id="mongo_default_with_allow_insecure_ssl_fields")
     assert hook.allow_insecure is False
     assert hook.ssl_enabled is True

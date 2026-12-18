@@ -43,31 +43,31 @@ def response_dict():
     return [{"Body": "message1"}, {"Body": "message2"}, {"Body": "message3"}]
 
 
-def test_process_response_with_empty_response():
+def test_process_response_with_empty_response() -> None:
     response_json = {}
     processed_response = process_response(response_json)
     assert processed_response == []
 
 
-def test_process_response_with_no_messages(response_json):
+def test_process_response_with_no_messages(response_json) -> None:
     response_json["Messages"] = []
     processed_response = process_response(response_json)
     assert processed_response == []
 
 
-def test_process_response_with_messages_and_no_filtering(response_json):
+def test_process_response_with_messages_and_no_filtering(response_json) -> None:
     processed_response = process_response(response_json)
     assert processed_response == response_json["Messages"]
 
 
-def test_process_response_with_messages_and_literal_filtering(response_json):
+def test_process_response_with_messages_and_literal_filtering(response_json) -> None:
     processed_response = process_response(
         response_json, message_filtering="literal", message_filtering_match_values=["message1"]
     )
     assert processed_response == [{"Body": "message1"}]
 
 
-def test_filter_messages_literal():
+def test_filter_messages_literal() -> None:
     messages = [{"Body": "message1"}, {"Body": "message2"}]
     filtered_messages = filter_messages(
         messages,
@@ -78,7 +78,7 @@ def test_filter_messages_literal():
     assert filtered_messages == [{"Body": "message1"}]
 
 
-def test_filter_messages_jsonpath(response_nested_dict):
+def test_filter_messages_jsonpath(response_nested_dict) -> None:
     filtered_messages = filter_messages(
         response_nested_dict,
         message_filtering="jsonpath",
@@ -88,25 +88,25 @@ def test_filter_messages_jsonpath(response_nested_dict):
     assert filtered_messages == [{"Body": '{"key": "value1"}'}]
 
 
-def test_filter_messages_literal_with_matching_values(response_dict):
+def test_filter_messages_literal_with_matching_values(response_dict) -> None:
     filtered_messages = filter_messages_literal(
         response_dict, message_filtering_match_values=["message1", "message3"]
     )
     assert filtered_messages == [{"Body": "message1"}, {"Body": "message3"}]
 
 
-def test_filter_messages_literal_with_no_matching_values(response_dict):
+def test_filter_messages_literal_with_no_matching_values(response_dict) -> None:
     filtered_messages = filter_messages_literal(response_dict, message_filtering_match_values=["message4"])
     assert filtered_messages == []
 
 
-def test_filter_messages_literal_with_empty_messages():
+def test_filter_messages_literal_with_empty_messages() -> None:
     messages = []
     filtered_messages = filter_messages_literal(messages, message_filtering_match_values=["message1"])
     assert filtered_messages == []
 
 
-def test_filter_messages_jsonpath_with_matching_values(response_nested_dict):
+def test_filter_messages_jsonpath_with_matching_values(response_nested_dict) -> None:
     filtered_messages = filter_messages_jsonpath(
         response_nested_dict,
         message_filtering_match_values=["value1"],
@@ -116,7 +116,7 @@ def test_filter_messages_jsonpath_with_matching_values(response_nested_dict):
     assert filtered_messages == [{"Body": '{"key": "value1"}'}]
 
 
-def test_filter_messages_jsonpath_with_no_matching_values(response_nested_dict):
+def test_filter_messages_jsonpath_with_no_matching_values(response_nested_dict) -> None:
     filtered_messages = filter_messages_jsonpath(
         response_nested_dict,
         message_filtering_match_values=["value3"],
@@ -126,7 +126,7 @@ def test_filter_messages_jsonpath_with_no_matching_values(response_nested_dict):
     assert filtered_messages == []
 
 
-def test_filter_messages_jsonpath_with_empty_messages():
+def test_filter_messages_jsonpath_with_empty_messages() -> None:
     messages = []
     filtered_messages = filter_messages_jsonpath(
         messages,

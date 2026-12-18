@@ -373,7 +373,7 @@ class TestWorkerMultiTeam:
     # Airflow. It should be run only on Airflow versions below 3.2 and above or equal to 2.11. We should
     # expect the worker to throw an Airflow configuration exception.
     @pytest.mark.skipif(AIRFLOW_V_3_2_PLUS or not AIRFLOW_V_3_0_PLUS, reason="Test requires Airflow 2.11-3.1")
-    def test_worker_with_team_raises_on_older_airflow_versions(self):
+    def test_worker_with_team_raises_on_older_airflow_versions(self) -> None:
         args = self.parser.parse_args(
             [
                 "celery",
@@ -400,7 +400,7 @@ class TestWorkerFailure:
 
     @mock.patch("airflow.providers.celery.cli.celery_command.Process")
     @mock.patch("airflow.providers.celery.executors.celery_executor.app")
-    def test_worker_failure_gracefull_shutdown(self, mock_celery_app, mock_popen):
+    def test_worker_failure_gracefull_shutdown(self, mock_celery_app, mock_popen) -> None:
         args = self.parser.parse_args(["celery", "worker"])
         mock_celery_app.run.side_effect = Exception("Mock exception to trigger runtime error")
         try:
@@ -422,7 +422,7 @@ class TestWorkerDuplicateHostnameCheck:
     @pytest.mark.db_test
     @mock.patch("airflow.providers.celery.cli.celery_command.kombu.pools.reset")
     @mock.patch("airflow.providers.celery.cli.celery_command.Celery")
-    def test_worker_fails_when_hostname_already_exists(self, mock_celery_cls, mock_pools_reset):
+    def test_worker_fails_when_hostname_already_exists(self, mock_celery_cls, mock_pools_reset) -> None:
         """Test that worker command fails when trying to start a worker with a duplicate hostname."""
         args = self.parser.parse_args(["celery", "worker", "--celery-hostname", "existing_host"])
 
@@ -557,7 +557,7 @@ class TestFlowerCommand:
             cls.parser = cli_parser.get_parser()
 
     @mock.patch("airflow.providers.celery.executors.celery_executor.app")
-    def test_run_command(self, mock_celery_app):
+    def test_run_command(self, mock_celery_app) -> None:
         args = self.parser.parse_args(
             [
                 "celery",
@@ -728,7 +728,7 @@ class TestRemoteCeleryControlCommands:
             cls.parser = cli_parser.get_parser()
 
     @mock.patch("airflow.providers.celery.executors.celery_executor.app.control.inspect")
-    def test_list_celery_workers(self, mock_inspect):
+    def test_list_celery_workers(self, mock_inspect) -> None:
         args = self.parser.parse_args(["celery", "list-workers", "--output", "json"])
         mock_instance = MagicMock()
         mock_instance.active_queues.return_value = {
@@ -745,7 +745,7 @@ class TestRemoteCeleryControlCommands:
         assert any("celery@host_1" in h["worker_name"] for h in celery_workers)
 
     @mock.patch("airflow.providers.celery.executors.celery_executor.app.control.shutdown")
-    def test_shutdown_worker(self, mock_shutdown):
+    def test_shutdown_worker(self, mock_shutdown) -> None:
         args = self.parser.parse_args(["celery", "shutdown-worker", "-H", "celery@host_1"])
         with patch(
             "airflow.providers.celery.cli.celery_command._check_if_active_celery_worker", return_value=None
@@ -754,7 +754,7 @@ class TestRemoteCeleryControlCommands:
             mock_shutdown.assert_called_once_with(destination=["celery@host_1"])
 
     @mock.patch("airflow.providers.celery.executors.celery_executor.app.control.broadcast")
-    def test_shutdown_all_workers(self, mock_broadcast):
+    def test_shutdown_all_workers(self, mock_broadcast) -> None:
         args = self.parser.parse_args(["celery", "shutdown-all-workers", "-y"])
         with patch(
             "airflow.providers.celery.cli.celery_command._check_if_active_celery_worker", return_value=None
@@ -763,7 +763,7 @@ class TestRemoteCeleryControlCommands:
             mock_broadcast.assert_called_once_with("shutdown")
 
     @mock.patch("airflow.providers.celery.executors.celery_executor.app.control.add_consumer")
-    def test_add_queue(self, mock_add_consumer):
+    def test_add_queue(self, mock_add_consumer) -> None:
         args = self.parser.parse_args(["celery", "add-queue", "-q", "test1", "-H", "celery@host_1"])
         with patch(
             "airflow.providers.celery.cli.celery_command._check_if_active_celery_worker", return_value=None
@@ -772,7 +772,7 @@ class TestRemoteCeleryControlCommands:
             mock_add_consumer.assert_called_once_with("test1", destination=["celery@host_1"])
 
     @mock.patch("airflow.providers.celery.executors.celery_executor.app.control.cancel_consumer")
-    def test_remove_queue(self, mock_cancel_consumer):
+    def test_remove_queue(self, mock_cancel_consumer) -> None:
         args = self.parser.parse_args(["celery", "remove-queue", "-q", "test1", "-H", "celery@host_1"])
         with patch(
             "airflow.providers.celery.cli.celery_command._check_if_active_celery_worker", return_value=None
@@ -782,7 +782,7 @@ class TestRemoteCeleryControlCommands:
 
     @mock.patch("airflow.providers.celery.executors.celery_executor.app.control.cancel_consumer")
     @mock.patch("airflow.providers.celery.executors.celery_executor.app.control.inspect")
-    def test_remove_all_queues(self, mock_inspect, mock_cancel_consumer):
+    def test_remove_all_queues(self, mock_inspect, mock_cancel_consumer) -> None:
         args = self.parser.parse_args(["celery", "remove-all-queues", "-H", "celery@host_1"])
         mock_instance = MagicMock()
         mock_instance.active_queues.return_value = {
@@ -805,7 +805,7 @@ class TestRemoteCeleryControlCommands:
 
 @patch("airflow.providers.celery.cli.celery_command.Process")
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Doesn't apply to pre-3.0")
-def test_stale_bundle_cleanup(mock_process):
+def test_stale_bundle_cleanup(mock_process) -> None:
     mock_process.__bool__.return_value = True
     with _run_stale_bundle_cleanup():
         ...
@@ -818,14 +818,14 @@ def test_stale_bundle_cleanup(mock_process):
 @patch("airflow.providers.celery.cli.celery_command.Process")
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Doesn't apply to pre-3.0")
 @conf_vars({("dag_processor", "stale_bundle_cleanup_interval"): "not-an-int"})
-def test_stale_bundle_cleanup_skipped_on_non_integer_interval(mock_process):
+def test_stale_bundle_cleanup_skipped_on_non_integer_interval(mock_process) -> None:
     with _run_stale_bundle_cleanup():
         ...
     mock_process.assert_not_called()
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Doesn't apply to pre-3.0")
-def test_bundle_cleanup_main_is_picklable():
+def test_bundle_cleanup_main_is_picklable() -> None:
     """Regression test: _bundle_cleanup_main must be a module-level function so it can be
     pickled by multiprocessing on macOS (which uses 'spawn' start method)."""
     import pickle
@@ -836,7 +836,7 @@ def test_bundle_cleanup_main_is_picklable():
 class TestLoggerSetupHandler:
     """Tests for logger_setup_handler that configures celery logging."""
 
-    def test_logger_setup_handler_uses_task_formatter_when_separation_enabled(self):
+    def test_logger_setup_handler_uses_task_formatter_when_separation_enabled(self) -> None:
         """When celery_stdout_stderr_separation is True, handlers should use TaskFormatter."""
         from celery.app.log import TaskFormatter
 
@@ -851,7 +851,7 @@ class TestLoggerSetupHandler:
         assert isinstance(stdout_handler.formatter, TaskFormatter)
         assert isinstance(stderr_handler.formatter, TaskFormatter)
 
-    def test_logger_setup_handler_stdout_stderr_split(self):
+    def test_logger_setup_handler_stdout_stderr_split(self) -> None:
         """Verify stdout handler filters errors out, stderr handler only gets errors and above."""
         logger = MagicMock(spec=logging.Logger)
         logger.handlers = []
@@ -871,7 +871,7 @@ class TestLoggerSetupHandler:
         # stderr handler level should be ERROR
         assert stderr_handler.level == logging.ERROR
 
-    def test_logger_setup_handler_noop_when_separation_disabled(self):
+    def test_logger_setup_handler_noop_when_separation_disabled(self) -> None:
         """When celery_stdout_stderr_separation is False, logger handlers should not be modified."""
         logger = MagicMock(spec=logging.Logger)
         original_handlers = [logging.StreamHandler()]

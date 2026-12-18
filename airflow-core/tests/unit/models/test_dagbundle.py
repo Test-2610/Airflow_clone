@@ -39,7 +39,7 @@ class TestDagBundleModel:
         clear_db_dag_bundles()
         clear_db_teams()
 
-    def test_get_team_name(self, testing_team: Team, session: Session):
+    def test_get_team_name(self, testing_team: Team, session: Session) -> None:
         bundle = DagBundleModel(name="test_bundle")
         bundle.teams.append(testing_team)
         session.add(bundle)
@@ -47,17 +47,17 @@ class TestDagBundleModel:
 
         assert DagBundleModel.get_team_name("test_bundle", session=session) == "testing"
 
-    def test_get_team_name_no_team(self, session: Session):
+    def test_get_team_name_no_team(self, session: Session) -> None:
         bundle = DagBundleModel(name="test_bundle")
         session.add(bundle)
         session.flush()
 
         assert DagBundleModel.get_team_name("test_bundle", session=session) is None
 
-    def test_get_team_name_unknown_bundle(self, session: Session):
+    def test_get_team_name_unknown_bundle(self, session: Session) -> None:
         assert DagBundleModel.get_team_name("does_not_exist", session=session) is None
 
-    def test_get_team_names(self, testing_team: Team, session: Session):
+    def test_get_team_names(self, testing_team: Team, session: Session) -> None:
         mapped = DagBundleModel(name="mapped_bundle")
         mapped.teams.append(testing_team)
         unmapped = DagBundleModel(name="unmapped_bundle")
@@ -71,7 +71,7 @@ class TestDagBundleModel:
         # Only bundles actually mapped to a team are returned; callers treat absent keys as None.
         assert result == {"mapped_bundle": "testing"}
 
-    def test_get_team_names_empty(self, session: Session):
+    def test_get_team_names_empty(self, session: Session) -> None:
         assert DagBundleModel.get_team_names([], session=session) == {}
 
 
@@ -134,10 +134,10 @@ class TestRenderUrlWithoutAVersion:
             ),
         ],
     )
-    def test_render_url_without_a_version(self, url_template, template_params, expected):
+    def test_render_url_without_a_version(self, url_template, template_params, expected) -> None:
         assert self._bundle(url_template, template_params).render_url(None) == expected
 
-    def test_render_url_with_a_version_is_unaffected(self):
+    def test_render_url_with_a_version_is_unaffected(self) -> None:
         bundle = self._bundle("https://example.com/tree/{version}/{subdir}", {"subdir": "dags"})
 
         assert bundle.render_url("abc123") == "https://example.com/tree/abc123/dags"

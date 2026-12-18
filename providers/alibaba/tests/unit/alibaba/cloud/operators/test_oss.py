@@ -39,7 +39,7 @@ MOCK_CONTENT = "mock_content"
 
 class TestOSSCreateBucketOperator:
     @mock.patch("airflow.providers.alibaba.cloud.operators.oss.OSSHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = OSSCreateBucketOperator(
             task_id=MOCK_TASK_ID, region=MOCK_REGION, bucket_name=MOCK_BUCKET, oss_conn_id=MOCK_OSS_CONN_ID
         )
@@ -50,7 +50,7 @@ class TestOSSCreateBucketOperator:
 
 class TestOSSDeleteBucketOperator:
     @mock.patch("airflow.providers.alibaba.cloud.operators.oss.OSSHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = OSSDeleteBucketOperator(
             task_id=MOCK_TASK_ID, region=MOCK_REGION, bucket_name=MOCK_BUCKET, oss_conn_id=MOCK_OSS_CONN_ID
         )
@@ -61,7 +61,7 @@ class TestOSSDeleteBucketOperator:
 
 class TestOSSUploadObjectOperator:
     @mock.patch("airflow.providers.alibaba.cloud.operators.oss.OSSHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = OSSUploadObjectOperator(
             task_id=MOCK_TASK_ID,
             region=MOCK_REGION,
@@ -79,7 +79,7 @@ class TestOSSUploadObjectOperator:
 
 class TestOSSDownloadObjectOperator:
     @mock.patch("airflow.providers.alibaba.cloud.operators.oss.OSSHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = OSSDownloadObjectOperator(
             task_id=MOCK_TASK_ID,
             region=MOCK_REGION,
@@ -97,7 +97,7 @@ class TestOSSDownloadObjectOperator:
 
 class TestOSSDeleteBatchObjectOperator:
     @mock.patch("airflow.providers.alibaba.cloud.operators.oss.OSSHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = OSSDeleteBatchObjectOperator(
             task_id=MOCK_TASK_ID,
             region=MOCK_REGION,
@@ -112,7 +112,7 @@ class TestOSSDeleteBatchObjectOperator:
 
 class TestOSSDeleteObjectOperator:
     @mock.patch("airflow.providers.alibaba.cloud.operators.oss.OSSHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = OSSDeleteObjectOperator(
             task_id=MOCK_TASK_ID,
             region=MOCK_REGION,

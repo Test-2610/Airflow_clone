@@ -37,7 +37,7 @@ from airflow.sdk.execution_time import macros
         (lazy_object_proxy.Proxy(lambda: "2015-01-06"), -5, "2015-01-01"),
     ],
 )
-def test_ds_add(ds, days, expected):
+def test_ds_add(ds, days, expected) -> None:
     result = macros.ds_add(ds, days)
     assert result == expected
 
@@ -55,7 +55,7 @@ def test_ds_add(ds, days, expected):
         (lazy_object_proxy.Proxy(lambda: "1/5/2015"), "%m/%d/%Y", "%Y-%m-%d", "2015-01-05"),
     ],
 )
-def test_ds_format(ds, input_format, output_format, expected):
+def test_ds_format(ds, input_format, output_format, expected) -> None:
     result = macros.ds_format(ds, input_format, output_format)
     assert result == expected
 
@@ -70,7 +70,7 @@ def test_ds_format(ds, input_format, output_format, expected):
         ),
     ],
 )
-def test_json_loads(input_value, expected):
+def test_json_loads(input_value, expected) -> None:
     result = macros.json.loads(input_value)
     assert result == expected
 
@@ -90,7 +90,7 @@ def test_json_loads(input_value, expected):
         (lazy_object_proxy.Proxy(lambda: "1/5/2015"), "%m/%d/%Y", "yyyy-MM-dd", None, "2015-01-05"),
     ],
 )
-def test_ds_format_locale(ds, input_format, output_format, locale, expected):
+def test_ds_format_locale(ds, input_format, output_format, locale, expected) -> None:
     result = macros.ds_format_locale(ds, input_format, output_format, locale)
     assert result == expected
 
@@ -122,7 +122,7 @@ def test_ds_format_locale(ds, input_format, output_format, locale, expected):
         ),
     ],
 )
-def test_datetime_diff_for_humans(dt, since, expected):
+def test_datetime_diff_for_humans(dt, since, expected) -> None:
     result = macros.datetime_diff_for_humans(dt, since)
     assert result == expected
 
@@ -138,6 +138,6 @@ def test_datetime_diff_for_humans(dt, since, expected):
         ),
     ],
 )
-def test_yaml_loads(input_value, expected):
+def test_yaml_loads(input_value, expected) -> None:
     result = macros.yaml.safe_load(input_value)
     assert result == expected

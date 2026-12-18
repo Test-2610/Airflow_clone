@@ -50,14 +50,14 @@ SUMMARY = {
 }
 
 
-def test_table_to_dict_leaves_out_storage_config_and_credentials():
+def test_table_to_dict_leaves_out_storage_config_and_credentials() -> None:
     summary = table_to_dict(RESULT_BODY, "sales", "orders")
     assert summary == SUMMARY
     assert "VENDED" not in json.dumps(summary)
 
 
 class TestPolarisCreateTableOperator:
-    def test_execute(self, catalog_hook):
+    def test_execute(self, catalog_hook) -> None:
         catalog_hook.create_table.return_value = RESULT_BODY
         partition_spec = {
             "fields": [{"source-id": 1, "field-id": 1000, "name": "b", "transform": "bucket[4]"}]
@@ -84,7 +84,7 @@ class TestPolarisCreateTableOperator:
         )
         assert result == SUMMARY
 
-    def test_end_to_end_returns_no_vended_credentials(self, fake_polaris, polaris_conn):
+    def test_end_to_end_returns_no_vended_credentials(self, fake_polaris, polaris_conn) -> None:
         fake_polaris.route("POST", "/api/catalog/v1/lake/namespaces/sales/tables", (200, RESULT_BODY))
         result = PolarisCreateTableOperator(
             task_id="t",
@@ -99,7 +99,7 @@ class TestPolarisCreateTableOperator:
 
 class TestPolarisDropTableOperator:
     @pytest.mark.parametrize("purge", [False, True])
-    def test_execute(self, catalog_hook, purge):
+    def test_execute(self, catalog_hook, purge) -> None:
         catalog_hook.drop_table.return_value = True
         kwargs = {"purge": True} if purge else {}
         assert PolarisDropTableOperator(task_id="t", namespace="sales", table="orders", **kwargs).execute({})
@@ -109,7 +109,7 @@ class TestPolarisDropTableOperator:
 
 
 class TestPolarisUpdateTablePropertiesOperator:
-    def test_execute(self, catalog_hook):
+    def test_execute(self, catalog_hook) -> None:
         catalog_hook.update_table_properties.return_value = {
             "updated": ["a"],
             "removed": [],
@@ -123,13 +123,13 @@ class TestPolarisUpdateTablePropertiesOperator:
         )
         assert result["updated"] == ["a"]
 
-    def test_needs_updates_or_removals(self):
+    def test_needs_updates_or_removals(self) -> None:
         with pytest.raises(ValueError, match="updates and/or removals"):
             PolarisUpdateTablePropertiesOperator(task_id="t", namespace="sales", table="orders")
 
 
 class TestPolarisRegisterTableOperator:
-    def test_execute(self, catalog_hook):
+    def test_execute(self, catalog_hook) -> None:
         catalog_hook.register_table.return_value = RESULT_BODY
         result = PolarisRegisterTableOperator(
             task_id="t", namespace="sales", table="orders", metadata_location="s3://lake/m.json"
@@ -141,7 +141,7 @@ class TestPolarisRegisterTableOperator:
 
 
 class TestPolarisRenameTableOperator:
-    def test_execute(self, catalog_hook):
+    def test_execute(self, catalog_hook) -> None:
         catalog_hook.rename_table.return_value = False
         result = PolarisRenameTableOperator(
             task_id="t", namespace="sales", table="orders", new_table="orders_v2", new_namespace="archive"
@@ -152,7 +152,7 @@ class TestPolarisRenameTableOperator:
         )
 
 
-def test_operators_serialize():
+def test_operators_serialize() -> None:
     with DAG("polaris_table_operators", schedule=None, start_date=datetime(2026, 1, 1)) as dag:
         PolarisCreateTableOperator(
             task_id="create",
@@ -175,7 +175,7 @@ def test_operators_serialize():
     assert restored.get_task("create").schema == SCHEMA
 
 
-def test_invalid_properties_fail_without_retry(fake_polaris, polaris_conn):
+def test_invalid_properties_fail_without_retry(fake_polaris, polaris_conn) -> None:
     op = PolarisUpdateTablePropertiesOperator(
         task_id="t",
         namespace="sales",

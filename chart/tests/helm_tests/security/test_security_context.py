@@ -25,7 +25,7 @@ class TestSCBackwardsCompatibility:
     """Tests SC Backward Compatibility."""
 
     @pytest.mark.parametrize("executor", ["CeleryExecutor", "KubernetesExecutor"])
-    def test_uid_gid_set(self, executor):
+    def test_uid_gid_set(self, executor) -> None:
         docs = render_chart(
             values={
                 "uid": 3000,
@@ -49,7 +49,7 @@ class TestSCBackwardsCompatibility:
             assert jmespath.search("spec.template.spec.securityContext.runAsUser", doc) == 3000
             assert jmespath.search("spec.template.spec.securityContext.fsGroup", doc) == 30
 
-    def test_check_statsd_uid(self):
+    def test_check_statsd_uid(self) -> None:
         docs = render_chart(
             values={"statsd": {"enabled": True, "uid": 3000}},
             show_only=["templates/statsd/statsd-deployment.yaml"],
@@ -57,7 +57,7 @@ class TestSCBackwardsCompatibility:
 
         assert jmespath.search("spec.template.spec.securityContext.runAsUser", docs[0]) == 3000
 
-    def test_check_pgbouncer_uid(self):
+    def test_check_pgbouncer_uid(self) -> None:
         docs = render_chart(
             values={"pgbouncer": {"enabled": True, "uid": 3000}},
             show_only=["templates/pgbouncer/pgbouncer-deployment.yaml"],
@@ -66,7 +66,7 @@ class TestSCBackwardsCompatibility:
         assert jmespath.search("spec.template.spec.securityContext.runAsUser", docs[0]) == 3000
 
     @pytest.mark.parametrize("executor", ["CeleryExecutor,KubernetesExecutor", "KubernetesExecutor"])
-    def test_check_cleanup_job(self, executor):
+    def test_check_cleanup_job(self, executor) -> None:
         docs = render_chart(
             values={
                 "uid": 3000,
@@ -82,7 +82,7 @@ class TestSCBackwardsCompatibility:
         )
         assert jmespath.search("spec.jobTemplate.spec.template.spec.securityContext.fsGroup", docs[0]) == 30
 
-    def test_gitsync_sidecar_and_init_container(self):
+    def test_gitsync_sidecar_and_init_container(self) -> None:
         docs = render_chart(
             values={
                 "dags": {"gitSync": {"enabled": True, "uid": 3000}},
@@ -120,7 +120,7 @@ class TestSecurityContext:
 
     # Test priority:
     # <local>.securityContexts > securityContexts > uid + gid
-    def test_check_local_setting_default_version(self):
+    def test_check_local_setting_default_version(self) -> None:
         component_contexts = {"securityContexts": {"pod": {"runAsUser": 9000, "fsGroup": 90}}}
         docs = render_chart(
             values={
@@ -157,7 +157,7 @@ class TestSecurityContext:
             assert jmespath.search("spec.template.spec.securityContext.fsGroup", doc) == 90
 
     # Test securityContexts for main containers
-    def test_global_security_context(self):
+    def test_global_security_context(self) -> None:
         ctx_value_pod = {"runAsUser": 7000}
         ctx_value_container = {"allowPrivilegeEscalation": False}
         docs = render_chart(
@@ -218,7 +218,7 @@ class TestSecurityContext:
         assert default_ctx_value_pod_redis == jmespath.search("spec.template.spec.securityContext", docs[-1])
 
     # Test securityContexts for main containers
-    def test_main_container_setting(self):
+    def test_main_container_setting(self) -> None:
         ctx_value = {"allowPrivilegeEscalation": False}
         security_context = {"securityContexts": {"container": ctx_value}}
         docs = render_chart(
@@ -263,7 +263,7 @@ class TestSecurityContext:
             assert ctx_value == jmespath.search("spec.template.spec.containers[0].securityContext", doc)
 
     # Test securityContexts for log-groomer-sidecar main container
-    def test_log_groomer_sidecar_container_setting(self):
+    def test_log_groomer_sidecar_container_setting(self) -> None:
         ctx_value = {"allowPrivilegeEscalation": False}
         spec = {"logGroomerSidecar": {"securityContexts": {"container": ctx_value}}}
         docs = render_chart(
@@ -285,7 +285,7 @@ class TestSecurityContext:
             assert ctx_value == jmespath.search("spec.template.spec.containers[1].securityContext", doc)
 
     # Test securityContexts for metrics-explorer main container
-    def test_metrics_explorer_container_setting(self):
+    def test_metrics_explorer_container_setting(self) -> None:
         ctx_value = {"allowPrivilegeEscalation": False}
         docs = render_chart(
             values={
@@ -300,7 +300,7 @@ class TestSecurityContext:
         assert ctx_value == jmespath.search("spec.template.spec.containers[1].securityContext", docs[0])
 
     # Test securityContexts for worker-kerberos native sidecar
-    def test_worker_kerberos_container_security_context(self):
+    def test_worker_kerberos_container_security_context(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -319,7 +319,7 @@ class TestSecurityContext:
             "spec.template.spec.initContainers[?name=='worker-kerberos'] | [0].securityContext", docs[0]
         ) == {"allowPrivilegeEscalation": False}
 
-    def test_wait_for_migrations_init_container_setting(self):
+    def test_wait_for_migrations_init_container_setting(self) -> None:
         ctx_value = {"allowPrivilegeEscalation": False}
         spec = {
             "waitForMigrations": {
@@ -348,7 +348,7 @@ class TestSecurityContext:
             assert ctx_value == jmespath.search("spec.template.spec.initContainers[0].securityContext", doc)
 
     # Test securityContexts for volume-permissions init container
-    def test_volume_permissions_init_container_setting(self):
+    def test_volume_permissions_init_container_setting(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -368,7 +368,7 @@ class TestSecurityContext:
             "allowPrivilegeEscalation": False
         }
 
-    def test_main_pod_setting(self):
+    def test_main_pod_setting(self) -> None:
         ctx_value = {"runAsUser": 7000}
         security_context = {"securityContexts": {"pod": ctx_value}}
         docs = render_chart(
@@ -408,7 +408,7 @@ class TestSecurityContext:
         for doc in docs[1:]:
             assert ctx_value == jmespath.search("spec.template.spec.securityContext", doc)
 
-    def test_disable_defaults_pod_and_container(self):
+    def test_disable_defaults_pod_and_container(self) -> None:
         docs = render_chart(
             values={
                 "securityContexts": {"disableDefaults": True},
@@ -439,7 +439,7 @@ class TestSecurityContext:
             v is None for v in jmespath.search("[].spec.template.spec.containers[0].securityContext", docs)
         )
 
-    def test_disable_defaults_pod_and_container_cronjob(self):
+    def test_disable_defaults_pod_and_container_cronjob(self) -> None:
         docs = render_chart(
             values={
                 "securityContexts": {"disableDefaults": True},
@@ -455,7 +455,7 @@ class TestSecurityContext:
             is None
         )
 
-    def test_disable_defaults_gitsync_containers(self):
+    def test_disable_defaults_gitsync_containers(self) -> None:
         docs = render_chart(
             values={
                 "securityContexts": {"disableDefaults": True},
@@ -484,7 +484,7 @@ class TestSecurityContext:
                 is None
             )
 
-    def test_disable_defaults_volume_permissions_init_container_skipped(self):
+    def test_disable_defaults_volume_permissions_init_container_skipped(self) -> None:
         """With no explicit uid/gid override, the volume-permissions init container is omitted entirely."""
         docs = render_chart(
             values={
@@ -502,7 +502,7 @@ class TestSecurityContext:
             jmespath.search("spec.template.spec.initContainers[?name=='volume-permissions']", docs[0]) == []
         )
 
-    def test_disable_defaults_explicit_override_still_applied(self):
+    def test_disable_defaults_explicit_override_still_applied(self) -> None:
         ctx_value = {"runAsUser": 7000}
         docs = render_chart(
             values={
@@ -624,7 +624,7 @@ class TestSecurityContext:
 
         assert jmespath.search(security_context_path, docs[0]) == {"runAsUser": 8000}
 
-    def test_disable_defaults_workers_volume_permissions_init_container_still_added(self):
+    def test_disable_defaults_workers_volume_permissions_init_container_still_added(self) -> None:
         docs = render_chart(
             values={
                 "securityContexts": {"disableDefaults": True},
@@ -642,7 +642,7 @@ class TestSecurityContext:
             jmespath.search("spec.template.spec.initContainers[?name=='volume-permissions']", docs[0]) != []
         )
 
-    def test_workers_overwrite_local(self):
+    def test_workers_overwrite_local(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -661,7 +661,7 @@ class TestSecurityContext:
         assert jmespath.search("spec.template.spec.securityContext.runAsUser", docs[0]) == 9000
         assert jmespath.search("spec.template.spec.securityContext.fsGroup", docs[0]) == 90
 
-    def test_workers_sets_overwrite_local_container(self):
+    def test_workers_sets_overwrite_local_container(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -718,7 +718,7 @@ class TestSecurityContext:
             },
         ],
     )
-    def test_workers_sets_volume_permissions_init_container_setting(self, values):
+    def test_workers_sets_volume_permissions_init_container_setting(self, values) -> None:
         docs = render_chart(
             values={"workers": values},
             show_only=["templates/workers/worker-deployment.yaml"],

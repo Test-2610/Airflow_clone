@@ -137,36 +137,36 @@ DEFAULT_CANCEL_TIMEOUT = 5 * 60
 
 
 class TestFallbackToVariables:
-    def test_support_project_id_parameter(self):
+    def test_support_project_id_parameter(self) -> None:
         mock_instance = mock.MagicMock()
 
         class FixtureFallback:
             @_fallback_to_project_id_from_variables
-            def test_fn(self, *args, **kwargs):
+            def test_fn(self, *args, **kwargs) -> None:
                 mock_instance(*args, **kwargs)
 
         FixtureFallback().test_fn(project_id="TEST")
 
         mock_instance.assert_called_once_with(project_id="TEST")
 
-    def test_support_project_id_from_variable_parameter(self):
+    def test_support_project_id_from_variable_parameter(self) -> None:
         mock_instance = mock.MagicMock()
 
         class FixtureFallback:
             @_fallback_to_project_id_from_variables
-            def test_fn(self, *args, **kwargs):
+            def test_fn(self, *args, **kwargs) -> None:
                 mock_instance(*args, **kwargs)
 
         FixtureFallback().test_fn(variables={"project": "TEST"})
 
         mock_instance.assert_called_once_with(project_id="TEST", variables={})
 
-    def test_raise_exception_on_conflict(self):
+    def test_raise_exception_on_conflict(self) -> None:
         mock_instance = mock.MagicMock()
 
         class FixtureFallback:
             @_fallback_to_project_id_from_variables
-            def test_fn(self, *args, **kwargs):
+            def test_fn(self, *args, **kwargs) -> None:
                 mock_instance(*args, **kwargs)
 
         with pytest.raises(
@@ -176,12 +176,12 @@ class TestFallbackToVariables:
         ):
             FixtureFallback().test_fn(variables={"project": "TEST"}, project_id="TEST2")
 
-    def test_raise_exception_on_positional_argument(self):
+    def test_raise_exception_on_positional_argument(self) -> None:
         mock_instance = mock.MagicMock()
 
         class FixtureFallback:
             @_fallback_to_project_id_from_variables
-            def test_fn(self, *args, **kwargs):
+            def test_fn(self, *args, **kwargs) -> None:
                 mock_instance(*args, **kwargs)
 
         with pytest.raises(
@@ -199,7 +199,7 @@ class TestDataflowHook:
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.DataflowHook.get_client_options")
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.DataflowHook._authorize")
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.build")
-    def test_dataflow_client_creation(self, mock_build, mock_authorize, mock_get_client_options):
+    def test_dataflow_client_creation(self, mock_build, mock_authorize, mock_get_client_options) -> None:
         result = self.dataflow_hook.get_conn()
         mock_build.assert_called_once_with(
             "dataflow",
@@ -224,20 +224,20 @@ class TestDataflowHook:
         ],
     )
     @mock.patch(DATAFLOW_STRING.format("uuid.uuid4"), return_value=MOCK_UUID)
-    def test_valid_dataflow_job_name(self, _, expected_result, job_name, append_job_name):
+    def test_valid_dataflow_job_name(self, _, expected_result, job_name, append_job_name) -> None:
         assert (
             self.dataflow_hook.build_dataflow_job_name(job_name=job_name, append_job_name=append_job_name)
             == expected_result
         )
 
     @pytest.mark.parametrize("job_name", ["1dfjob@", "dfjob@", "df^jo"])
-    def test_build_dataflow_job_name_with_invalid_value(self, job_name):
+    def test_build_dataflow_job_name_with_invalid_value(self, job_name) -> None:
         with pytest.raises(ValueError, match=rf"Invalid job_name \({re.escape(job_name)}\);"):
             self.dataflow_hook.build_dataflow_job_name(job_name=job_name, append_job_name=False)
 
     @mock.patch(DATAFLOW_STRING.format("_DataflowJobsController"))
     @mock.patch(DATAFLOW_STRING.format("DataflowHook.get_conn"))
-    def test_get_job(self, mock_conn, mock_dataflowjob):
+    def test_get_job(self, mock_conn, mock_dataflowjob) -> None:
         method_fetch_job_by_id = mock_dataflowjob.return_value.fetch_job_by_id
 
         self.dataflow_hook.get_job(job_id=TEST_JOB_ID, project_id=TEST_PROJECT_ID, location=TEST_LOCATION)
@@ -252,7 +252,7 @@ class TestDataflowHook:
 
     @mock.patch(DATAFLOW_STRING.format("_DataflowJobsController"))
     @mock.patch(DATAFLOW_STRING.format("DataflowHook.get_conn"))
-    def test_fetch_job_metrics_by_id(self, mock_conn, mock_dataflowjob):
+    def test_fetch_job_metrics_by_id(self, mock_conn, mock_dataflowjob) -> None:
         method_fetch_job_metrics_by_id = mock_dataflowjob.return_value.fetch_job_metrics_by_id
 
         self.dataflow_hook.fetch_job_metrics_by_id(
@@ -267,7 +267,7 @@ class TestDataflowHook:
         method_fetch_job_metrics_by_id.assert_called_once_with(TEST_JOB_ID)
 
     @mock.patch(DATAFLOW_STRING.format("DataflowHook.get_conn"))
-    def test_fetch_job_metrics_by_id_controller(self, mock_conn):
+    def test_fetch_job_metrics_by_id_controller(self, mock_conn) -> None:
         method_get_metrics = (
             mock_conn.return_value.projects.return_value.locations.return_value.jobs.return_value.getMetrics
         )
@@ -283,7 +283,7 @@ class TestDataflowHook:
 
     @mock.patch(DATAFLOW_STRING.format("_DataflowJobsController"))
     @mock.patch(DATAFLOW_STRING.format("DataflowHook.get_conn"))
-    def test_fetch_job_messages_by_id(self, mock_conn, mock_dataflowjob):
+    def test_fetch_job_messages_by_id(self, mock_conn, mock_dataflowjob) -> None:
         method_fetch_job_messages_by_id = mock_dataflowjob.return_value.fetch_job_messages_by_id
 
         self.dataflow_hook.fetch_job_messages_by_id(
@@ -299,7 +299,7 @@ class TestDataflowHook:
 
     @mock.patch(DATAFLOW_STRING.format("_DataflowJobsController"))
     @mock.patch(DATAFLOW_STRING.format("DataflowHook.get_conn"))
-    def test_fetch_job_autoscaling_events_by_id(self, mock_conn, mock_dataflowjob):
+    def test_fetch_job_autoscaling_events_by_id(self, mock_conn, mock_dataflowjob) -> None:
         method_fetch_job_autoscaling_events_by_id = (
             mock_dataflowjob.return_value.fetch_job_autoscaling_events_by_id
         )
@@ -317,7 +317,7 @@ class TestDataflowHook:
 
     @mock.patch(DATAFLOW_STRING.format("_DataflowJobsController"))
     @mock.patch(DATAFLOW_STRING.format("DataflowHook.get_conn"))
-    def test_wait_for_done(self, mock_conn, mock_dataflowjob):
+    def test_wait_for_done(self, mock_conn, mock_dataflowjob) -> None:
         method_wait_for_done = mock_dataflowjob.return_value.wait_for_done
 
         self.dataflow_hook.wait_for_done(
@@ -352,7 +352,7 @@ class TestDataflowTemplateHook:
     @mock.patch(DATAFLOW_STRING.format("uuid.uuid4"), return_value=MOCK_UUID)
     @mock.patch(DATAFLOW_STRING.format("_DataflowJobsController"))
     @mock.patch(DATAFLOW_STRING.format("DataflowHook.get_conn"))
-    def test_start_template_dataflow(self, mock_conn, mock_controller, mock_uuid):
+    def test_start_template_dataflow(self, mock_conn, mock_controller, mock_uuid) -> None:
         launch_method = (
             mock_conn.return_value.projects.return_value.locations.return_value.templates.return_value.launch
         )
@@ -477,7 +477,7 @@ class TestDataflowTemplateHook:
     @mock.patch(DATAFLOW_STRING.format("uuid.uuid4"), return_value=MOCK_UUID)
     @mock.patch(DATAFLOW_STRING.format("_DataflowJobsController"))
     @mock.patch(DATAFLOW_STRING.format("DataflowHook.get_conn"))
-    def test_start_template_dataflow_with_runtime_env(self, mock_conn, mock_dataflowjob, mock_uuid):
+    def test_start_template_dataflow_with_runtime_env(self, mock_conn, mock_dataflowjob, mock_uuid) -> None:
         options_with_runtime_env = copy.deepcopy(RUNTIME_ENV)
 
         dataflowjob_instance = mock_dataflowjob.return_value
@@ -521,7 +521,7 @@ class TestDataflowTemplateHook:
     @mock.patch(DATAFLOW_STRING.format("uuid.uuid4"), return_value=MOCK_UUID)
     @mock.patch(DATAFLOW_STRING.format("_DataflowJobsController"))
     @mock.patch(DATAFLOW_STRING.format("DataflowHook.get_conn"))
-    def test_start_template_dataflow_update_runtime_env(self, mock_conn, mock_dataflowjob, mock_uuid):
+    def test_start_template_dataflow_update_runtime_env(self, mock_conn, mock_dataflowjob, mock_uuid) -> None:
         options_with_runtime_env = copy.deepcopy(RUNTIME_ENV)
         del options_with_runtime_env["numWorkers"]
         runtime_env = {"numWorkers": 17}
@@ -568,7 +568,7 @@ class TestDataflowTemplateHook:
 
     @mock.patch(DATAFLOW_STRING.format("uuid.uuid4"), return_value=MOCK_UUID)
     @mock.patch(DATAFLOW_STRING.format("DataflowHook.get_conn"))
-    def test_launch_job_with_template(self, mock_conn, mock_uuid):
+    def test_launch_job_with_template(self, mock_conn, mock_uuid) -> None:
         launch_method = (
             mock_conn.return_value.projects.return_value.locations.return_value.templates.return_value.launch
         )
@@ -596,7 +596,7 @@ class TestDataflowTemplateHook:
 
     @mock.patch(DATAFLOW_STRING.format("_DataflowJobsController"))
     @mock.patch(DATAFLOW_STRING.format("DataflowHook.get_conn"))
-    def test_start_flex_template(self, mock_conn, mock_controller):
+    def test_start_flex_template(self, mock_conn, mock_controller) -> None:
         expected_job = {"id": TEST_JOB_ID}
 
         mock_locations = mock_conn.return_value.projects.return_value.locations
@@ -631,7 +631,7 @@ class TestDataflowTemplateHook:
         assert result == {"id": TEST_JOB_ID}
 
     @mock.patch(DATAFLOW_STRING.format("DataflowHook.get_conn"))
-    def test_launch_job_with_flex_template(self, mock_conn):
+    def test_launch_job_with_flex_template(self, mock_conn) -> None:
         expected_job = {"id": TEST_JOB_ID}
 
         mock_locations = mock_conn.return_value.projects.return_value.locations
@@ -652,7 +652,7 @@ class TestDataflowTemplateHook:
 
     @mock.patch(DATAFLOW_STRING.format("_DataflowJobsController"))
     @mock.patch(DATAFLOW_STRING.format("DataflowHook.get_conn"))
-    def test_cancel_job(self, mock_get_conn, jobs_controller):
+    def test_cancel_job(self, mock_get_conn, jobs_controller) -> None:
         self.dataflow_hook.cancel_job(
             job_name=UNIQUE_JOB_NAME, job_id=TEST_JOB_ID, project_id=TEST_PROJECT, location=TEST_LOCATION
         )
@@ -669,13 +669,13 @@ class TestDataflowTemplateHook:
         )
         jobs_controller.cancel()
 
-    def test_extract_job_id_raises_exception(self):
+    def test_extract_job_id_raises_exception(self) -> None:
         with pytest.raises(AirflowException):
             self.dataflow_hook.extract_job_id({"not_id": True})
 
     @mock.patch(DATAFLOW_STRING.format("_DataflowJobsController"))
     @mock.patch(DATAFLOW_STRING.format("DataflowHook.get_conn"))
-    def test_get_job_id_of_running_job(self, mock_get_conn, jobs_controller):
+    def test_get_job_id_of_running_job(self, mock_get_conn, jobs_controller) -> None:
         jobs_controller.return_value.fetch_job_id.return_value = TEST_JOB_ID
 
         result = self.dataflow_hook.get_job_id_of_running_job(
@@ -698,7 +698,7 @@ class TestDataflowJob:
     def setup_method(self):
         self.mock_dataflow = MagicMock()
 
-    def test_dataflow_job_init_with_job_id(self):
+    def test_dataflow_job_init_with_job_id(self) -> None:
         mock_jobs = MagicMock()
         self.mock_dataflow.projects.return_value.locations.return_value.jobs.return_value = mock_jobs
         _DataflowJobsController(
@@ -708,7 +708,7 @@ class TestDataflowJob:
             projectId=TEST_PROJECT, location=TEST_LOCATION, jobId=TEST_JOB_ID
         )
 
-    def test_dataflow_job_init_without_job_id(self):
+    def test_dataflow_job_init_without_job_id(self) -> None:
         job = {"id": TEST_JOB_ID, "name": UNIQUE_JOB_NAME, "currentState": DataflowJobStatus.JOB_STATE_DONE}
 
         mock_list = self.mock_dataflow.projects.return_value.locations.return_value.jobs.return_value.list
@@ -724,7 +724,7 @@ class TestDataflowJob:
 
         mock_list.assert_called_once_with(projectId=TEST_PROJECT, location=TEST_LOCATION)
 
-    def test_dataflow_job_wait_for_multiple_jobs(self):
+    def test_dataflow_job_wait_for_multiple_jobs(self) -> None:
         job = {
             "id": TEST_JOB_ID,
             "name": UNIQUE_JOB_NAME,
@@ -810,7 +810,7 @@ class TestDataflowJob:
         with pytest.raises(AirflowException, match=exception_regex):
             dataflow_job.wait_for_done()
 
-    def test_dataflow_job_wait_for_multiple_jobs_and_streaming_jobs(self):
+    def test_dataflow_job_wait_for_multiple_jobs_and_streaming_jobs(self) -> None:
         mock_jobs_list = (
             self.mock_dataflow.projects.return_value.locations.return_value.jobs.return_value.list
         )
@@ -842,7 +842,7 @@ class TestDataflowJob:
 
         assert mock_jobs_list.call_count == 1
 
-    def test_dataflow_job_wait_for_single_jobs(self):
+    def test_dataflow_job_wait_for_single_jobs(self) -> None:
         job = {
             "id": TEST_JOB_ID,
             "name": UNIQUE_JOB_NAME,
@@ -880,7 +880,7 @@ class TestDataflowJob:
 
         assert dataflow_job.get_jobs() == [job]
 
-    def test_dataflow_job_is_job_running_with_no_job(self):
+    def test_dataflow_job_is_job_running_with_no_job(self) -> None:
         mock_jobs_list = (
             self.mock_dataflow.projects.return_value.locations.return_value.jobs.return_value.list
         )
@@ -1100,7 +1100,7 @@ class TestDataflowJob:
             ),
         ],
     )
-    def test_check_dataflow_job_state_terminal_state(self, job_type, job_state, exception_regex):
+    def test_check_dataflow_job_state_terminal_state(self, job_type, job_state, exception_regex) -> None:
         job = {"id": "id-2", "name": "name-2", "type": job_type, "currentState": job_state}
         dataflow_job = _DataflowJobsController(
             dataflow=self.mock_dataflow,
@@ -1156,7 +1156,7 @@ class TestDataflowJob:
         with pytest.raises(AirflowException, match=match):
             dataflow_job.job_reached_terminal_state(job, custom_terminal_state=expected_terminal_state)
 
-    def test_dataflow_job_cancel_job(self):
+    def test_dataflow_job_cancel_job(self) -> None:
         mock_jobs = self.mock_dataflow.projects.return_value.locations.return_value.jobs
         get_method = mock_jobs.return_value.get
         get_method.return_value.execute.side_effect = [
@@ -1196,7 +1196,7 @@ class TestDataflowJob:
 
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.timeout")
     @mock.patch("time.sleep")
-    def test_dataflow_job_cancel_job_cancel_timeout(self, mock_sleep, mock_timeout):
+    def test_dataflow_job_cancel_job_cancel_timeout(self, mock_sleep, mock_timeout) -> None:
         mock_jobs = self.mock_dataflow.projects.return_value.locations.return_value.jobs
         get_method = mock_jobs.return_value.get
         get_method.return_value.execute.side_effect = [
@@ -1247,7 +1247,7 @@ class TestDataflowJob:
             (True, "JOB_TYPE_STREAMING", "JOB_STATE_DRAINED"),
         ],
     )
-    def test_dataflow_job_cancel_or_drain_job(self, drain_pipeline, job_type, requested_state):
+    def test_dataflow_job_cancel_or_drain_job(self, drain_pipeline, job_type, requested_state) -> None:
         job = {
             "id": TEST_JOB_ID,
             "name": UNIQUE_JOB_NAME,
@@ -1289,7 +1289,7 @@ class TestDataflowJob:
         )
         mock_update.return_value.execute.assert_called_once_with(num_retries=20)
 
-    def test_dataflow_job_cancel_job_no_running_jobs(self):
+    def test_dataflow_job_cancel_job_no_running_jobs(self) -> None:
         mock_jobs = self.mock_dataflow.projects.return_value.locations.return_value.jobs
         get_method = mock_jobs.return_value.get
         get_method.return_value.execute.side_effect = [
@@ -1318,7 +1318,7 @@ class TestDataflowJob:
 
         mock_jobs.return_value.update.assert_not_called()
 
-    def test_fetch_list_job_messages_responses(self):
+    def test_fetch_list_job_messages_responses(self) -> None:
         mock_list = self.mock_dataflow.projects.return_value.locations.return_value.jobs.return_value.messages.return_value.list
         mock_list_next = self.mock_dataflow.projects.return_value.locations.return_value.jobs.return_value.messages.return_value.list_next
 
@@ -1339,7 +1339,7 @@ class TestDataflowJob:
         )
         assert result == ["response_1"]
 
-    def test_fetch_all_jobs_when_no_jobs_returned(self):
+    def test_fetch_all_jobs_when_no_jobs_returned(self) -> None:
         (
             self.mock_dataflow.projects.return_value.locations.return_value.jobs.return_value.list.return_value.execute.return_value
         ) = {}
@@ -1354,7 +1354,7 @@ class TestDataflowJob:
         assert result == []
 
     @mock.patch(DATAFLOW_STRING.format("_DataflowJobsController._fetch_list_job_messages_responses"))
-    def test_fetch_job_messages_by_id(self, mock_fetch_responses):
+    def test_fetch_job_messages_by_id(self, mock_fetch_responses) -> None:
         mock_fetch_responses.return_value = iter(
             [
                 {"jobMessages": ["message_1"]},
@@ -1372,7 +1372,7 @@ class TestDataflowJob:
         assert result == ["message_1", "message_2"]
 
     @mock.patch(DATAFLOW_STRING.format("_DataflowJobsController._fetch_list_job_messages_responses"))
-    def test_fetch_job_autoscaling_events_by_id(self, mock_fetch_responses):
+    def test_fetch_job_autoscaling_events_by_id(self, mock_fetch_responses) -> None:
         mock_fetch_responses.return_value = iter(
             [
                 {"autoscalingEvents": ["event_1"]},
@@ -1445,7 +1445,7 @@ class TestDataflowJob:
             ),
         ],
     )
-    def test_fetch_job_id(self, jobs, expected_job_id):
+    def test_fetch_job_id(self, jobs, expected_job_id) -> None:
         mock_jobs = self.mock_dataflow.projects.return_value.locations.return_value.jobs.return_value
         mock_jobs.list.return_value.execute.return_value = {"jobs": jobs}
         mock_jobs.list_next.return_value = None
@@ -1468,7 +1468,7 @@ class TestDataflowJob:
         assert result == expected_job_id
         assert jobs_controller._job_id == expected_job_id
 
-    def test_fetch_job_id_without_job_name_returns_existing_job_id(self):
+    def test_fetch_job_id_without_job_name_returns_existing_job_id(self) -> None:
         jobs_controller = _DataflowJobsController(
             dataflow=self.mock_dataflow,
             project_number=TEST_PROJECT,
@@ -1489,7 +1489,7 @@ class TestDataflowPipelineHook:
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.DataflowHook.get_client_options")
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.DataflowHook._authorize")
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.build")
-    def test_get_conn(self, mock_build, mock_authorize, mock_get_client_options):
+    def test_get_conn(self, mock_build, mock_authorize, mock_get_client_options) -> None:
         """
         Test that get_conn is called with the correct params and
         returns the correct API address
@@ -1505,7 +1505,7 @@ class TestDataflowPipelineHook:
         assert mock_build.return_value == connection
 
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.DataflowHook.build_parent_name")
-    def test_build_parent_name(self, mock_build_parent_name):
+    def test_build_parent_name(self, mock_build_parent_name) -> None:
         """
         Test that build_parent_name is called with the correct params and
         returns the correct parent string
@@ -1521,7 +1521,7 @@ class TestDataflowPipelineHook:
         assert mock_build_parent_name.return_value == result
 
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.DataflowHook.get_pipelines_conn")
-    def test_create_data_pipeline(self, mock_connection):
+    def test_create_data_pipeline(self, mock_connection) -> None:
         """
         Test that request are called with the correct params
         Test that request returns the correct value
@@ -1543,7 +1543,7 @@ class TestDataflowPipelineHook:
         assert result == TEST_PIPELINE_BODY
 
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.DataflowHook.get_pipelines_conn")
-    def test_run_data_pipeline(self, mock_connection):
+    def test_run_data_pipeline(self, mock_connection) -> None:
         """
         Test that run_data_pipeline is called with correct parameters and
         calls Google Data Pipelines API
@@ -1564,7 +1564,7 @@ class TestDataflowPipelineHook:
         assert result == {"job": {"id": TEST_JOB_ID}}
 
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.DataflowHook.get_pipelines_conn")
-    def test_get_data_pipeline(self, mock_connection):
+    def test_get_data_pipeline(self, mock_connection) -> None:
         """
         Test that get_data_pipeline is called with correct parameters and
         calls Google Data Pipelines API
@@ -1585,7 +1585,7 @@ class TestDataflowPipelineHook:
         assert result == TEST_PIPELINE_BODY
 
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.DataflowHook.get_pipelines_conn")
-    def test_delete_data_pipeline(self, mock_connection):
+    def test_delete_data_pipeline(self, mock_connection) -> None:
         """
         Test that delete_data_pipeline is called with correct parameters and
         calls Google Data Pipelines API
@@ -1712,7 +1712,7 @@ class TestDataflow:
             pytest.param(APACHE_BEAM_V_2_22_0_PYTHON_SDK_LOG, id="apache-beam-2.22.0-Python"),
         ],
     )
-    def test_data_flow_valid_job_id(self, log):
+    def test_data_flow_valid_job_id(self, log) -> None:
         echos = ";".join(f"echo {shlex.quote(line)}" for line in log.splitlines())
         cmd = ["bash", "-c", echos]
         found_job_id = None
@@ -1729,7 +1729,7 @@ class TestDataflow:
         )
         assert found_job_id == TEST_JOB_ID
 
-    def test_data_flow_missing_job_id(self):
+    def test_data_flow_missing_job_id(self) -> None:
         cmd = ["echo", "unit testing"]
         found_job_id = None
 
@@ -1747,7 +1747,7 @@ class TestDataflow:
 
     @mock.patch("subprocess.Popen")
     @mock.patch("select.select")
-    def test_dataflow_wait_for_done_logging(self, mock_select, mock_popen, caplog):
+    def test_dataflow_wait_for_done_logging(self, mock_select, mock_popen, caplog) -> None:
         logger_name = "fake-dataflow-wait-for-done-logger"
         fake_logger = logging.getLogger(logger_name)
         fake_logger.setLevel(logging.INFO)
@@ -1815,7 +1815,7 @@ class TestAsyncDataflowHook:
 
     @pytest.mark.asyncio
     @mock.patch(DATAFLOW_STRING.format("AsyncDataflowHook.initialize_client"))
-    async def test_get_job(self, initialize_client_mock, hook, make_mock_awaitable):
+    async def test_get_job(self, initialize_client_mock, hook, make_mock_awaitable) -> None:
         client = initialize_client_mock.return_value
         make_mock_awaitable(client.get_job, None)
 
@@ -1840,7 +1840,7 @@ class TestAsyncDataflowHook:
 
     @pytest.mark.asyncio
     @mock.patch(DATAFLOW_STRING.format("AsyncDataflowHook.initialize_client"))
-    async def test_list_jobs(self, initialize_client_mock, hook, make_mock_awaitable):
+    async def test_list_jobs(self, initialize_client_mock, hook, make_mock_awaitable) -> None:
         client = initialize_client_mock.return_value
         make_mock_awaitable(client.get_job, None)
 
@@ -1864,7 +1864,7 @@ class TestAsyncDataflowHook:
 
     @pytest.mark.asyncio
     @mock.patch(DATAFLOW_STRING.format("AsyncDataflowHook.initialize_client"))
-    async def test_list_job_messages(self, initialize_client_mock, hook):
+    async def test_list_job_messages(self, initialize_client_mock, hook) -> None:
         client = initialize_client_mock.return_value
         await hook.list_job_messages(
             project_id=TEST_PROJECT_ID,
@@ -1888,7 +1888,7 @@ class TestAsyncDataflowHook:
 
     @pytest.mark.asyncio
     @mock.patch(DATAFLOW_STRING.format("AsyncDataflowHook.initialize_client"))
-    async def test_get_job_metrics(self, initialize_client_mock, hook):
+    async def test_get_job_metrics(self, initialize_client_mock, hook) -> None:
         client = initialize_client_mock.return_value
         await hook.get_job_metrics(
             project_id=TEST_PROJECT_ID,

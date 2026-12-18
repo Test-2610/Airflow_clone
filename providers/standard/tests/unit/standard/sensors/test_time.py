@@ -46,13 +46,13 @@ class TestTimeSensor:
         ],
     )
     @time_machine.travel(timezone.datetime(2020, 1, 1, 13, 0).replace(tzinfo=timezone.utc))
-    def test_timezone(self, tzinfo, start_date, target_time, expected, monkeypatch):
+    def test_timezone(self, tzinfo, start_date, target_time, expected, monkeypatch) -> None:
         monkeypatch.setattr("airflow.settings.TIMEZONE", tzinfo)
         dag = DAG("test_timezone", schedule=None, default_args={"start_date": start_date})
         op = TimeSensor(task_id="test", target_time=target_time, dag=dag)
         assert op.poke(None) == expected
 
-    def test_target_time_aware_dag_timezone(self):
+    def test_target_time_aware_dag_timezone(self) -> None:
         # This behavior should be the same for both deferrable and non-deferrable
         with DAG("test_target_time_aware", schedule=None, start_date=datetime(2020, 1, 1, 13, 0)):
             aware_time = time(0, 1).replace(tzinfo=DEFAULT_TIMEZONE)
@@ -66,7 +66,7 @@ class TestTimeSensor:
             ("2025-01-27 07:00:00", "Asia/Seoul"),  # UTC+09:00
         ],
     )
-    def test_target_date_aware_dag_timezone(self, current_datetime, server_timezone):
+    def test_target_date_aware_dag_timezone(self, current_datetime, server_timezone) -> None:
         travel_time = pendulum.parse(current_datetime, tz=pendulum.timezone(server_timezone))
         user_timezone = pendulum.timezone("Asia/Seoul")
         expected_target_datetime = pendulum.datetime(2025, 1, 26, 22, 0, 0, tz="UTC")
@@ -88,7 +88,7 @@ class TestTimeSensor:
                 # When this is converted to UTC by convert_to_utc, it becomes `2025-01-25 22:00:00 UTC`.
                 assert op.target_datetime == expected_target_datetime
 
-    def test_target_time_naive_dag_timezone(self):
+    def test_target_time_naive_dag_timezone(self) -> None:
         # Again, this behavior should be the same for both deferrable and non-deferrable
         with DAG(
             dag_id="test_target_time_naive_dag_timezone",
@@ -102,7 +102,7 @@ class TestTimeSensor:
             assert op.target_datetime.tzinfo == timezone.utc
 
     @time_machine.travel("2020-07-07 00:00:00+00:00", tick=False)
-    def test_task_is_deferred(self):
+    def test_task_is_deferred(self) -> None:
         with DAG(
             dag_id="test_task_is_deferred",
             schedule=None,
@@ -122,7 +122,7 @@ class TestTimeSensor:
         assert exc_info.value.kwargs is None
         assert exc_info.value.method_name == "execute_complete"
 
-    def test_execute_complete_accepts_event(self):
+    def test_execute_complete_accepts_event(self) -> None:
         """Ensure execute_complete supports the 'event' kwarg when deferrable=True."""
         with DAG(
             dag_id="test_execute_complete_accepts_event",
@@ -136,7 +136,7 @@ class TestTimeSensor:
         except TypeError as e:
             pytest.fail(f"TypeError raised: {e}")
 
-    def test_start_trigger_args_are_not_shared_between_tasks(self):
+    def test_start_trigger_args_are_not_shared_between_tasks(self) -> None:
         """Each task must carry its own trigger arguments.
 
         ``start_trigger_args`` is a class attribute, so assigning through it made every task

@@ -77,7 +77,7 @@ class TestExampleDags:
         DAG_IDS,
         ids=[dag_id for dag_id in DAG_IDS],
     )
-    def test_example_dags(self, dag_id):
+    def test_example_dags(self, dag_id) -> None:
         """Test that DAGs can be triggered and complete successfully."""
 
         state = self.airflow_client.trigger_dag_and_wait(dag_id)

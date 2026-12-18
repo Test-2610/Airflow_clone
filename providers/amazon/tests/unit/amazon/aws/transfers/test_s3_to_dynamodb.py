@@ -133,7 +133,7 @@ class TestS3ToDynamoDBOperator:
         ],
     )
     @mock.patch("airflow.providers.amazon.aws.transfers.s3_to_dynamodb.DynamoDBHook")
-    def test_s3_to_dynamodb_new_table_delete_on_error(self, mock_hook, new_table_op, delete_on_error):
+    def test_s3_to_dynamodb_new_table_delete_on_error(self, mock_hook, new_table_op, delete_on_error) -> None:
         mock_wait = mock.Mock()
         mock_wait.side_effect = WaiterError(name="NetworkError", reason="unit test error", last_response={})
         mock_hook.return_value.get_waiter.return_value.wait = mock_wait
@@ -149,7 +149,7 @@ class TestS3ToDynamoDBOperator:
             mock_hook.return_value.client.delete_table.assert_not_called()
 
     @mock.patch("botocore.client.BaseClient._make_api_call")
-    def test_s3_to_dynamodb_new_table_no_wait(self, mock_make_api_call):
+    def test_s3_to_dynamodb_new_table_no_wait(self, mock_make_api_call) -> None:
         mock_make_api_call.return_value = SUCCESS_S3_RESPONSE
         op = S3ToDynamoDBOperator(
             task_id=TASK_ID,
@@ -168,7 +168,7 @@ class TestS3ToDynamoDBOperator:
         assert res == "arn:aws:dynamodb:import"
 
     @mock.patch("botocore.client.BaseClient._make_api_call")
-    def test_s3_to_dynamodb_new_table_client_error(self, mock_make_api_call, new_table_op):
+    def test_s3_to_dynamodb_new_table_client_error(self, mock_make_api_call, new_table_op) -> None:
         mock_make_api_call.side_effect = ClientError(
             error_response={"Error": {"Message": "Error message", "Code": "GeneralException"}},
             operation_name="UnitTest",
@@ -180,7 +180,7 @@ class TestS3ToDynamoDBOperator:
         )
 
     @mock.patch("botocore.client.BaseClient._make_api_call")
-    def test_s3_to_dynamodb_new_table_job_startup_error(self, mock_make_api_call, new_table_op):
+    def test_s3_to_dynamodb_new_table_job_startup_error(self, mock_make_api_call, new_table_op) -> None:
         mock_make_api_call.return_value = FAILURE_S3_RESPONSE
         exp_err_msg = "S3 into Dynamodb job creation failed. Code: 300. Failure: invalid csv format"
         with pytest.raises(AirflowException) as excinfo:
@@ -191,7 +191,7 @@ class TestS3ToDynamoDBOperator:
         "airflow.providers.amazon.aws.transfers.s3_to_dynamodb.S3ToDynamoDBOperator._load_into_new_table"
     )
     @mock.patch.object(DynamoDBHook, "get_conn")
-    def test_s3_to_dynamodb_existing_table(self, mock_get_conn, new_table_load_mock, exist_table_op):
+    def test_s3_to_dynamodb_existing_table(self, mock_get_conn, new_table_load_mock, exist_table_op) -> None:
         response = [
             {
                 "Items": [

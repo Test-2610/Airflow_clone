@@ -42,7 +42,7 @@ def clean_db(session):
 
 class TestListTeams:
     @conf_vars({("core", "multi_team"): "true"})
-    def test_should_response_200(self, test_client, session):
+    def test_should_response_200(self, test_client, session) -> None:
         session.add(Team(name="team1"))
         session.add(Team(name="team2"))
         session.add(Team(name="team3"))
@@ -60,10 +60,10 @@ class TestListTeams:
         }
 
     @conf_vars({("core", "multi_team"): "true"})
-    def test_should_response_401(self, unauthenticated_test_client):
+    def test_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/teams", params={})
         assert response.status_code == 401
 
-    def test_should_response_403_flag_off(self, test_client):
+    def test_should_response_403_flag_off(self, test_client) -> None:
         response = test_client.get("/teams", params={})
         assert response.status_code == 403

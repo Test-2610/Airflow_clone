@@ -46,13 +46,13 @@ else:
     LOGICAL_DATE_KEY = "execution_date"
 
 
-def test_lineage_job_namespace():
+def test_lineage_job_namespace() -> None:
     assert lineage_job_namespace() == _DAG_NAMESPACE
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="Region identity requires Airflow 3.4")
 @pytest.mark.parametrize("map_index", [-1, 2])
-def test_regional_lineage_macro_and_parent_use_exact_execution_uuid(map_index):
+def test_regional_lineage_macro_and_parent_use_exact_execution_uuid(map_index) -> None:
     from airflow.providers.standard.operators.empty import EmptyOperator
     from airflow.sdk import DAG, task_group
     from airflow.sdk.definitions._internal.loop import create_loop
@@ -86,7 +86,7 @@ def test_regional_lineage_macro_and_parent_use_exact_execution_uuid(map_index):
     assert lineage_run_id(ti) != str(previous_id)
 
 
-def test_lineage_job_name():
+def test_lineage_job_name() -> None:
     task_instance = mock.MagicMock(
         dag_id="dag_id",
         task_id="task_id",
@@ -96,7 +96,7 @@ def test_lineage_job_name():
     assert lineage_job_name(task_instance) == "dag_id.task_id"
 
 
-def test_lineage_run_id():
+def test_lineage_run_id() -> None:
     date = datetime(2020, 1, 1, 1, 1, 1, 0, tzinfo=UTC)
     dag_run = mock.MagicMock(run_id="run_id")
     dag_run.logical_date = date
@@ -118,7 +118,7 @@ def test_lineage_run_id():
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Test only for Airflow 3.0+")
-def test_lineage_run_after_airflow_3():
+def test_lineage_run_after_airflow_3() -> None:
     dag_run = mock.MagicMock(run_id="run_id")
     dag_run.run_after = datetime(2020, 1, 1, 1, 1, 1, 0, tzinfo=UTC)
     dag_run.logical_date = None
@@ -139,7 +139,7 @@ def test_lineage_run_after_airflow_3():
 
 
 @mock.patch("airflow.providers.openlineage.plugins.macros.lineage_run_id")
-def test_lineage_parent_id(mock_run_id):
+def test_lineage_parent_id(mock_run_id) -> None:
     mock_run_id.return_value = "run_id"
     task_instance = mock.MagicMock(
         dag_id="dag_id",
@@ -153,7 +153,7 @@ def test_lineage_parent_id(mock_run_id):
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Test only for Airflow 3.0+")
-def test_lineage_root_run_id_with_runtime_task_instance(create_runtime_ti):
+def test_lineage_root_run_id_with_runtime_task_instance(create_runtime_ti) -> None:
     """Test lineage_root_run_id with real RuntimeTaskInstance object doesn't throw AttributeError."""
     from airflow.providers.common.compat.sdk import BaseOperator
 
@@ -196,7 +196,7 @@ def test_lineage_root_run_id_with_runtime_task_instance(create_runtime_ti):
     ),
 )
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Test only for Airflow 3.0+")
-def test_lineage_root_macros_use_root_from_conf_af3(create_runtime_ti, conf):
+def test_lineage_root_macros_use_root_from_conf_af3(create_runtime_ti, conf) -> None:
     from airflow.providers.common.compat.sdk import BaseOperator
 
     task = BaseOperator(task_id="test_task")
@@ -217,7 +217,7 @@ def test_lineage_root_macros_use_root_from_conf_af3(create_runtime_ti, conf):
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Test only for Airflow 3.0+")
-def test_lineage_root_macros_use_parent_from_conf_when_root_missing_af3(create_runtime_ti):
+def test_lineage_root_macros_use_parent_from_conf_when_root_missing_af3(create_runtime_ti) -> None:
     from airflow.providers.common.compat.sdk import BaseOperator
 
     task = BaseOperator(task_id="test_task")
@@ -321,7 +321,7 @@ def test_lineage_root_macros_use_dagrun_info_when_missing_or_invalid_conf_af3(cr
     ),
 )
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Test only for Airflow 2")
-def test_lineage_root_macros_use_root_from_conf_af2(conf):
+def test_lineage_root_macros_use_root_from_conf_af2(conf) -> None:
     task_instance = mock.MagicMock(dag_run=mock.MagicMock(conf=conf))
 
     root_run_id = lineage_root_run_id(task_instance)
@@ -333,7 +333,7 @@ def test_lineage_root_macros_use_root_from_conf_af2(conf):
 
 
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Test only for Airflow 2")
-def test_lineage_root_macros_use_parent_from_conf_when_root_missing_af2():
+def test_lineage_root_macros_use_parent_from_conf_when_root_missing_af2() -> None:
     conf = {
         "openlineage": {
             "parentRunId": "33333333-3333-3333-3333-333333333333",
@@ -386,7 +386,7 @@ def test_lineage_root_macros_use_parent_from_conf_when_root_missing_af2():
     ),
 )
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Test only for Airflow 2")
-def test_lineage_root_macros_use_dagrun_info_when_missing_or_invalid_conf_af2(conf):
+def test_lineage_root_macros_use_dagrun_info_when_missing_or_invalid_conf_af2(conf) -> None:
     date = datetime(2020, 1, 1, 1, 1, 1, 0, tzinfo=UTC)
     conf = {}
     dag_run = mock.MagicMock(run_id="run_id", conf=conf)
@@ -408,7 +408,7 @@ def test_lineage_root_macros_use_dagrun_info_when_missing_or_invalid_conf_af2(co
     assert root_job_namespace == _DAG_NAMESPACE
 
 
-def test_lineage_job_type():
+def test_lineage_job_type() -> None:
     assert lineage_job_type() == {"processingType": "BATCH", "integration": "AIRFLOW", "jobType": "TASK"}
 
 
@@ -486,6 +486,6 @@ _DAG_TYPE = {"processingType": "BATCH", "integration": "AIRFLOW", "jobType": "DA
     ],
 )
 @mock.patch("airflow.providers.openlineage.plugins.macros._get_dag_run_conf", autospec=True)
-def test_lineage_root_job_type(mock_get_conf, dr_conf, expected):
+def test_lineage_root_job_type(mock_get_conf, dr_conf, expected) -> None:
     mock_get_conf.return_value = dr_conf
     assert lineage_root_job_type(mock.MagicMock()) == expected

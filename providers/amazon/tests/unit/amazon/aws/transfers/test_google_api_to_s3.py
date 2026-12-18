@@ -68,7 +68,7 @@ class TestGoogleApiToS3:
     @patch("airflow.providers.amazon.aws.transfers.google_api_to_s3.GoogleDiscoveryApiHook.query")
     @patch("airflow.providers.amazon.aws.transfers.google_api_to_s3.S3Hook.load_string")
     @patch("airflow.providers.amazon.aws.transfers.google_api_to_s3.json.dumps")
-    def test_execute(self, mock_json_dumps, mock_s3_hook_load_string, mock_google_api_hook_query):
+    def test_execute(self, mock_json_dumps, mock_s3_hook_load_string, mock_google_api_hook_query) -> None:
         context = {"task_instance": Mock()}
 
         GoogleApiToS3Operator(**self.kwargs).execute(context)

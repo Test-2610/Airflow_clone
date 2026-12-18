@@ -94,7 +94,7 @@ class TestAzureDataLakeHook:
 
     @mock.patch(f"{MODULE}.core.AzureDLFileSystem", autospec=True)
     @mock.patch(f"{MODULE}.ClientSecretCredential", autospec=True)
-    def test_conn_with_tenant_uses_client_secret_credential(self, mock_credential, mock_filesystem):
+    def test_conn_with_tenant_uses_client_secret_credential(self, mock_credential, mock_filesystem) -> None:
         from airflow.providers.microsoft.azure.hooks.data_lake import AzureDataLakeHook
 
         hook = AzureDataLakeHook(azure_data_lake_conn_id="adl_test_key")
@@ -121,7 +121,7 @@ class TestAzureDataLakeHook:
 
     @pytest.mark.usefixtures("connection")
     @mock.patch(f"{MODULE}.core.AzureDLFileSystem", autospec=True)
-    def test_check_for_blob(self, mock_filesystem):
+    def test_check_for_blob(self, mock_filesystem) -> None:
         from airflow.providers.microsoft.azure.hooks.data_lake import AzureDataLakeHook
 
         mocked_glob = mock_filesystem.return_value.glob
@@ -131,7 +131,7 @@ class TestAzureDataLakeHook:
 
     @pytest.mark.usefixtures("connection")
     @mock.patch(f"{MODULE}.multithread.ADLUploader", autospec=True)
-    def test_upload_file(self, mock_uploader):
+    def test_upload_file(self, mock_uploader) -> None:
         from airflow.providers.microsoft.azure.hooks.data_lake import AzureDataLakeHook
 
         hook = AzureDataLakeHook(azure_data_lake_conn_id="adl_test_key")
@@ -155,7 +155,7 @@ class TestAzureDataLakeHook:
 
     @pytest.mark.usefixtures("connection")
     @mock.patch(f"{MODULE}.multithread.ADLDownloader", autospec=True)
-    def test_download_file(self, mock_downloader):
+    def test_download_file(self, mock_downloader) -> None:
         from airflow.providers.microsoft.azure.hooks.data_lake import AzureDataLakeHook
 
         hook = AzureDataLakeHook(azure_data_lake_conn_id="adl_test_key")
@@ -179,7 +179,7 @@ class TestAzureDataLakeHook:
 
     @pytest.mark.usefixtures("connection")
     @mock.patch(f"{MODULE}.core.AzureDLFileSystem", autospec=True)
-    def test_list_glob(self, mock_fs):
+    def test_list_glob(self, mock_fs) -> None:
         from airflow.providers.microsoft.azure.hooks.data_lake import AzureDataLakeHook
 
         hook = AzureDataLakeHook(azure_data_lake_conn_id="adl_test_key")
@@ -188,7 +188,7 @@ class TestAzureDataLakeHook:
 
     @pytest.mark.usefixtures("connection")
     @mock.patch(f"{MODULE}.core.AzureDLFileSystem", autospec=True)
-    def test_list_walk(self, mock_fs):
+    def test_list_walk(self, mock_fs) -> None:
         from airflow.providers.microsoft.azure.hooks.data_lake import AzureDataLakeHook
 
         hook = AzureDataLakeHook(azure_data_lake_conn_id="adl_test_key")
@@ -197,7 +197,7 @@ class TestAzureDataLakeHook:
 
     @pytest.mark.usefixtures("connection")
     @mock.patch(f"{MODULE}.core.AzureDLFileSystem", autospec=True)
-    def test_remove(self, mock_fs):
+    def test_remove(self, mock_fs) -> None:
         from airflow.providers.microsoft.azure.hooks.data_lake import AzureDataLakeHook
 
         hook = AzureDataLakeHook(azure_data_lake_conn_id="adl_test_key")
@@ -213,7 +213,7 @@ class TestAzureDataLakeStorageV2Hook:
         self.file_name = "test_file_name"
 
     @mock.patch(f"{MODULE}.AzureDataLakeStorageV2Hook.get_conn")
-    def test_create_file_system(self, mock_conn):
+    def test_create_file_system(self, mock_conn) -> None:
         hook = AzureDataLakeStorageV2Hook(adls_conn_id=self.conn_id)
         hook.create_file_system("test_file_system")
         expected_calls = [mock.call().create_file_system(file_system=self.file_system_name)]
@@ -221,7 +221,7 @@ class TestAzureDataLakeStorageV2Hook:
 
     @mock.patch(f"{MODULE}.FileSystemClient")
     @mock.patch(f"{MODULE}.AzureDataLakeStorageV2Hook.get_conn")
-    def test_get_file_system(self, mock_conn, mock_file_system):
+    def test_get_file_system(self, mock_conn, mock_file_system) -> None:
         mock_conn.return_value.get_file_system_client.return_value = mock_file_system
         hook = AzureDataLakeStorageV2Hook(adls_conn_id=self.conn_id)
         result = hook.get_file_system(self.file_system_name)
@@ -230,7 +230,7 @@ class TestAzureDataLakeStorageV2Hook:
     @mock.patch(f"{MODULE}.DataLakeDirectoryClient")
     @mock.patch(f"{MODULE}.AzureDataLakeStorageV2Hook.get_file_system")
     @mock.patch(f"{MODULE}.AzureDataLakeStorageV2Hook.get_conn")
-    def test_create_directory(self, mock_conn, mock_get_file_system, mock_directory_client):
+    def test_create_directory(self, mock_conn, mock_get_file_system, mock_directory_client) -> None:
         mock_get_file_system.return_value.create_directory.return_value = mock_directory_client
         hook = AzureDataLakeStorageV2Hook(adls_conn_id=self.conn_id)
         result = hook.create_directory(self.file_system_name, self.directory_name)
@@ -239,7 +239,7 @@ class TestAzureDataLakeStorageV2Hook:
     @mock.patch(f"{MODULE}.DataLakeDirectoryClient")
     @mock.patch(f"{MODULE}.AzureDataLakeStorageV2Hook.get_file_system")
     @mock.patch(f"{MODULE}.AzureDataLakeStorageV2Hook.get_conn")
-    def test_get_directory(self, mock_conn, mock_get_file_system, mock_directory_client):
+    def test_get_directory(self, mock_conn, mock_get_file_system, mock_directory_client) -> None:
         mock_get_file_system.return_value.get_directory_client.return_value = mock_directory_client
         hook = AzureDataLakeStorageV2Hook(adls_conn_id=self.conn_id)
         result = hook.get_directory_client(self.file_system_name, self.directory_name)
@@ -248,14 +248,14 @@ class TestAzureDataLakeStorageV2Hook:
     @mock.patch(f"{MODULE}.DataLakeFileClient")
     @mock.patch(f"{MODULE}.AzureDataLakeStorageV2Hook.get_file_system")
     @mock.patch(f"{MODULE}.AzureDataLakeStorageV2Hook.get_conn")
-    def test_create_file(self, mock_conn, mock_get_file_system, mock_file_client):
+    def test_create_file(self, mock_conn, mock_get_file_system, mock_file_client) -> None:
         mock_get_file_system.return_value.create_file.return_value = mock_file_client
         hook = AzureDataLakeStorageV2Hook(adls_conn_id=self.conn_id)
         result = hook.create_file(self.file_system_name, self.file_name)
         assert result == mock_file_client
 
     @mock.patch(f"{MODULE}.AzureDataLakeStorageV2Hook.get_conn")
-    def test_delete_file_system(self, mock_conn):
+    def test_delete_file_system(self, mock_conn) -> None:
         hook = AzureDataLakeStorageV2Hook(adls_conn_id=self.conn_id)
         hook.delete_file_system(self.file_system_name)
         expected_calls = [mock.call().delete_file_system(self.file_system_name)]
@@ -263,7 +263,7 @@ class TestAzureDataLakeStorageV2Hook:
 
     @mock.patch(f"{MODULE}.DataLakeDirectoryClient")
     @mock.patch(f"{MODULE}.AzureDataLakeStorageV2Hook.get_conn")
-    def test_delete_directory(self, mock_conn, mock_directory_client):
+    def test_delete_directory(self, mock_conn, mock_directory_client) -> None:
         mock_conn.return_value.get_directory_client.return_value = mock_directory_client
         hook = AzureDataLakeStorageV2Hook(adls_conn_id=self.conn_id)
         hook.delete_directory(self.file_system_name, self.directory_name)
@@ -276,7 +276,7 @@ class TestAzureDataLakeStorageV2Hook:
         mock_conn.assert_has_calls(expected_calls)
 
     @mock.patch(f"{MODULE}.AzureDataLakeStorageV2Hook.get_conn")
-    def test_list_file_system(self, mock_conn):
+    def test_list_file_system(self, mock_conn) -> None:
         hook = AzureDataLakeStorageV2Hook(adls_conn_id=self.conn_id)
         hook.list_file_system(prefix="prefix")
         mock_conn.return_value.list_file_systems.assert_called_once_with(
@@ -285,7 +285,7 @@ class TestAzureDataLakeStorageV2Hook:
 
     @mock.patch(f"{MODULE}.AzureDataLakeStorageV2Hook.get_file_system")
     @mock.patch(f"{MODULE}.AzureDataLakeStorageV2Hook.get_conn")
-    def test_list_files_directory(self, mock_conn, mock_get_file_system):
+    def test_list_files_directory(self, mock_conn, mock_get_file_system) -> None:
         hook = AzureDataLakeStorageV2Hook(adls_conn_id=self.conn_id)
         hook.list_files_directory(self.file_system_name, self.directory_name)
         mock_get_file_system.return_value.get_paths.assert_called_once_with(self.directory_name)
@@ -295,7 +295,7 @@ class TestAzureDataLakeStorageV2Hook:
         argvalues=[iter([FileSystemProperties]), iter([])],
     )
     @mock.patch(f"{MODULE}.AzureDataLakeStorageV2Hook.get_conn")
-    def test_connection_success(self, mock_conn, list_file_systems_result):
+    def test_connection_success(self, mock_conn, list_file_systems_result) -> None:
         hook = AzureDataLakeStorageV2Hook(adls_conn_id=self.conn_id)
         hook.get_conn().list_file_systems.return_value = list_file_systems_result
         status, msg = hook.test_connection()
@@ -304,7 +304,7 @@ class TestAzureDataLakeStorageV2Hook:
         assert msg == "Successfully connected to ADLS Gen2 Storage."
 
     @mock.patch(f"{MODULE}.AzureDataLakeStorageV2Hook.get_conn")
-    def test_connection_failure(self, mock_conn):
+    def test_connection_failure(self, mock_conn) -> None:
         hook = AzureDataLakeStorageV2Hook(adls_conn_id=self.conn_id)
         hook.get_conn().list_file_systems = PropertyMock(side_effect=Exception("Authentication failed."))
         status, msg = hook.test_connection()
@@ -313,7 +313,7 @@ class TestAzureDataLakeStorageV2Hook:
         assert msg == "Authentication failed."
 
     @mock.patch(f"{MODULE}.AzureDataLakeStorageV2Hook.get_connection")
-    def test_proxies_passed_to_credentials(self, mock_conn):
+    def test_proxies_passed_to_credentials(self, mock_conn) -> None:
         hook = AzureDataLakeStorageV2Hook(adls_conn_id=self.conn_id)
         mock_conn.return_value = Connection(
             conn_id=self.conn_id,
@@ -356,14 +356,14 @@ class TestAzureDataLakeStorageV2Hook:
         hook.load_bytes(self.file_system_name, "dir/file.jsonl", data, **kwargs)
 
     @pytest.mark.parametrize("data", [b"data", b""])
-    def test_load_bytes_replaces_the_file(self, file_client, data):
+    def test_load_bytes_replaces_the_file(self, file_client, data) -> None:
         self.load_bytes(data, overwrite=True)
 
         file_client.create_file.assert_called_once_with()
         file_client.upload_data.assert_called_once_with(data, **CREATED_FILE)
 
     @pytest.mark.parametrize("data", [b"data", b""])
-    def test_load_bytes_creates_the_file_when_it_is_absent(self, file_client, data):
+    def test_load_bytes_creates_the_file_when_it_is_absent(self, file_client, data) -> None:
         self.load_bytes(data)
 
         file_client.create_file.assert_called_once_with(match_condition=MatchConditions.IfMissing)
@@ -377,7 +377,7 @@ class TestAzureDataLakeStorageV2Hook:
         ],
     )
     @pytest.mark.parametrize("data", [b"data", b""])
-    def test_load_bytes_leaves_the_file_as_it_is(self, file_client, data, error, kwargs):
+    def test_load_bytes_leaves_the_file_as_it_is(self, file_client, data, error, kwargs) -> None:
         file_client.create_file.side_effect = error("The file is not created.")
 
         with pytest.raises(error):
@@ -387,17 +387,17 @@ class TestAzureDataLakeStorageV2Hook:
         file_client.delete_file.assert_not_called()
 
     @pytest.mark.parametrize("data", [b"data", b""])
-    def test_load_bytes_replaces_the_file_under_the_conditions_of_the_caller(self, file_client, data):
+    def test_load_bytes_replaces_the_file_under_the_conditions_of_the_caller(self, file_client, data) -> None:
         self.load_bytes(data, overwrite=True, lease="lease-id", **STALE_FILE)
 
         file_client.create_file.assert_called_once_with(lease="lease-id", **STALE_FILE)
         file_client.upload_data.assert_called_once_with(data, lease="lease-id", **CREATED_FILE)
 
-    def test_load_bytes_rejects_conditions_without_overwrite(self):
+    def test_load_bytes_rejects_conditions_without_overwrite(self) -> None:
         with pytest.raises(ValueError, match="etag, match_condition can be set only when overwrite"):
             self.load_bytes(**STALE_FILE)
 
-    def test_load_bytes_creates_the_file_with_the_options_of_the_caller(self, file_client):
+    def test_load_bytes_creates_the_file_with_the_options_of_the_caller(self, file_client) -> None:
         self.load_bytes(metadata={"source": "test"}, umask="0027", max_concurrency=2, timeout=30)
 
         file_client.create_file.assert_called_once_with(
@@ -417,7 +417,7 @@ class TestAzureDataLakeStorageV2Hook:
 
         file_client.delete_file.assert_called_once_with(**CREATED_FILE)
 
-    def test_load_bytes_keeps_the_file_it_replaced_when_the_upload_fails(self, file_client):
+    def test_load_bytes_keeps_the_file_it_replaced_when_the_upload_fails(self, file_client) -> None:
         file_client.upload_data.side_effect = ServiceRequestError("The upload failed.")
 
         with pytest.raises(ServiceRequestError, match="The upload failed."):
@@ -478,7 +478,7 @@ class TestAzureDataLakeStorageV2Hook:
         return client_cls, credential_cls, client
 
     @pytest.mark.asyncio
-    async def test_aload_bytes_with_a_service_principal(self):
+    async def test_aload_bytes_with_a_service_principal(self) -> None:
         connection = Connection(
             conn_id=self.conn_id,
             conn_type="adls",
@@ -509,7 +509,7 @@ class TestAzureDataLakeStorageV2Hook:
         credential_cls.return_value.close.assert_awaited_once()
 
     @pytest.mark.asyncio
-    async def test_aload_bytes_with_a_connection_string(self):
+    async def test_aload_bytes_with_a_connection_string(self) -> None:
         connection = Connection(
             conn_id=self.conn_id,
             conn_type="adls",
@@ -525,7 +525,7 @@ class TestAzureDataLakeStorageV2Hook:
         client.__aexit__.assert_awaited_once()
 
     @pytest.mark.asyncio
-    async def test_aload_bytes_with_an_account_key(self):
+    async def test_aload_bytes_with_an_account_key(self) -> None:
         connection = Connection(conn_id=self.conn_id, conn_type="adls", host="account", password="key")
 
         client_cls, credential_cls, client = await self.run_aload_bytes(connection)
@@ -538,7 +538,7 @@ class TestAzureDataLakeStorageV2Hook:
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.get_async_default_azure_credential", autospec=True)
-    async def test_aload_bytes_with_the_default_credential(self, mock_get_credential):
+    async def test_aload_bytes_with_the_default_credential(self, mock_get_credential) -> None:
         credential = mock.create_autospec(AsyncDefaultAzureCredential, instance=True)
         mock_get_credential.return_value = credential
         connection = Connection(
@@ -597,7 +597,7 @@ class TestAzureDataLakeStorageV2Hook:
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("data", [b"data", b""])
-    async def test_aload_bytes_replaces_the_file(self, async_file_client, data):
+    async def test_aload_bytes_replaces_the_file(self, async_file_client, data) -> None:
         await self.aload_bytes(data, overwrite=True)
 
         async_file_client.create_file.assert_awaited_once_with()
@@ -605,7 +605,7 @@ class TestAzureDataLakeStorageV2Hook:
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("data", [b"data", b""])
-    async def test_aload_bytes_creates_the_file_when_it_is_absent(self, async_file_client, data):
+    async def test_aload_bytes_creates_the_file_when_it_is_absent(self, async_file_client, data) -> None:
         await self.aload_bytes(data)
 
         async_file_client.create_file.assert_awaited_once_with(match_condition=MatchConditions.IfMissing)
@@ -620,7 +620,7 @@ class TestAzureDataLakeStorageV2Hook:
         ],
     )
     @pytest.mark.parametrize("data", [b"data", b""])
-    async def test_aload_bytes_leaves_the_file_as_it_is(self, async_file_client, data, error, kwargs):
+    async def test_aload_bytes_leaves_the_file_as_it_is(self, async_file_client, data, error, kwargs) -> None:
         async_file_client.create_file.side_effect = error("The file is not created.")
 
         with pytest.raises(error):
@@ -640,7 +640,7 @@ class TestAzureDataLakeStorageV2Hook:
         async_file_client.upload_data.assert_awaited_once_with(data, lease="lease-id", **CREATED_FILE)
 
     @pytest.mark.asyncio
-    async def test_aload_bytes_rejects_conditions_without_overwrite(self):
+    async def test_aload_bytes_rejects_conditions_without_overwrite(self) -> None:
         with pytest.raises(ValueError, match="etag, match_condition can be set only when overwrite"):
             await self.aload_bytes(**STALE_FILE)
 

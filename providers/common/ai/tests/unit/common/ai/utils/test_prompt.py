@@ -88,5 +88,5 @@ from airflow.providers.common.ai.utils.prompt import describe_prompt
         pytest.param([CachePoint()], "[CachePoint]", id="cache-point"),
     ],
 )
-def test_describe_prompt(prompt, expected):
+def test_describe_prompt(prompt, expected) -> None:
     assert describe_prompt(prompt) == expected

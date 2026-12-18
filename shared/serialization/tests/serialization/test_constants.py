@@ -17,6 +17,6 @@
 from __future__ import annotations
 
 
-def test_placeholder():
+def test_placeholder() -> None:
     """Placeholder test because this module doesn't have any logic, just constants."""
     pass

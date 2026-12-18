@@ -38,12 +38,12 @@ EXPECTED_VERTEX_AI_RAY_CLUSTER_LIST_LINK_FORMAT_STR = "/vertex-ai/ray?project={p
 
 
 class TestVertexAIRayClusterLink:
-    def test_class_attributes(self):
+    def test_class_attributes(self) -> None:
         assert VertexAIRayClusterLink.key == EXPECTED_VERTEX_AI_RAY_CLUSTER_LINK_KEY
         assert VertexAIRayClusterLink.name == EXPECTED_VERTEX_AI_RAY_CLUSTER_LINK_NAME
         assert VertexAIRayClusterLink.format_str == EXPECTED_VERTEX_AI_RAY_CLUSTER_LINK_FORMAT_STR
 
-    def test_persist(self):
+    def test_persist(self) -> None:
         mock_context = mock.MagicMock()
         mock_context["ti"] = mock.MagicMock(location=TEST_LOCATION, project_id=TEST_PROJECT_ID)
         mock_context["task"] = mock.MagicMock()
@@ -66,12 +66,12 @@ class TestVertexAIRayClusterLink:
 
 
 class TestVertexAIRayClusterListLink:
-    def test_class_attributes(self):
+    def test_class_attributes(self) -> None:
         assert VertexAIRayClusterListLink.key == EXPECTED_VERTEX_AI_RAY_CLUSTER_LIST_LINK_KEY
         assert VertexAIRayClusterListLink.name == EXPECTED_VERTEX_AI_RAY_CLUSTER_LIST_LINK_NAME
         assert VertexAIRayClusterListLink.format_str == EXPECTED_VERTEX_AI_RAY_CLUSTER_LIST_LINK_FORMAT_STR
 
-    def test_persist(self):
+    def test_persist(self) -> None:
         mock_context = mock.MagicMock()
         mock_context["ti"] = mock.MagicMock(project_id=TEST_PROJECT_ID)
         mock_context["task"] = mock.MagicMock()

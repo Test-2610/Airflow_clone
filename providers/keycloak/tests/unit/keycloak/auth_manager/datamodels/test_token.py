@@ -31,13 +31,13 @@ from airflow.providers.keycloak.auth_manager.datamodels.token import (
 
 
 class TestTokenResponse:
-    def test_model_validate_and_dump(self):
+    def test_model_validate_and_dump(self) -> None:
         token = TokenResponse.model_validate({"access_token": "token"})
 
         assert token.access_token == "token"
         assert token.model_dump() == {"access_token": "token"}
 
-    def test_requires_access_token(self):
+    def test_requires_access_token(self) -> None:
         with pytest.raises(ValidationError):
             TokenResponse.model_validate({})
 
@@ -82,7 +82,7 @@ class TestTokenBody:
             ),
         ],
     )
-    def test_model_validate_and_dump(self, payload, expected_type, expected_dump):
+    def test_model_validate_and_dump(self, payload, expected_type, expected_dump) -> None:
         token_body = TokenBody.model_validate(payload)
 
         assert isinstance(token_body.root, expected_type)
@@ -100,14 +100,14 @@ class TestTokenBody:
             {"grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer", "assertion": "a", "extra": "x"},
         ],
     )
-    def test_rejects_invalid_payload(self, payload):
+    def test_rejects_invalid_payload(self, payload) -> None:
         with pytest.raises(ValidationError):
             TokenBody.model_validate(payload)
 
 
 class TestTokenPasswordBody:
     @mock.patch("airflow.providers.keycloak.auth_manager.datamodels.token.create_token_for", autospec=True)
-    def test_create_token(self, mock_create_token_for):
+    def test_create_token(self, mock_create_token_for) -> None:
         mock_create_token_for.return_value = "token"
         body = TokenPasswordBody(username="username", password="password")
 
@@ -120,7 +120,7 @@ class TestTokenClientCredentialsBody:
         "airflow.providers.keycloak.auth_manager.datamodels.token.create_client_credentials_token",
         autospec=True,
     )
-    def test_create_token(self, mock_create_client_credentials_token):
+    def test_create_token(self, mock_create_client_credentials_token) -> None:
         mock_create_client_credentials_token.return_value = "token"
         body = TokenClientCredentialsBody(
             grant_type="client_credentials",
@@ -139,7 +139,7 @@ class TestTokenJwtFederatedBody:
         "airflow.providers.keycloak.auth_manager.datamodels.token.create_jwt_federated_token",
         autospec=True,
     )
-    def test_create_token(self, mock_create_jwt_federated_token):
+    def test_create_token(self, mock_create_jwt_federated_token) -> None:
         mock_create_jwt_federated_token.return_value = "token"
         body = TokenJwtFederatedBody(
             grant_type="urn:ietf:params:oauth:grant-type:jwt-bearer",

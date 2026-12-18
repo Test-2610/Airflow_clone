@@ -62,7 +62,7 @@ FACEBOOK_RETURN_VALUE = {
 class TestFacebookAdsReportToGcsOperator:
     @mock.patch("airflow.providers.google.cloud.transfers.facebook_ads_to_gcs.FacebookAdsReportingHook")
     @mock.patch("airflow.providers.google.cloud.transfers.facebook_ads_to_gcs.GCSHook")
-    def test_execute(self, mock_gcs_hook, mock_ads_hook):
+    def test_execute(self, mock_gcs_hook, mock_ads_hook) -> None:
         mock_ads_hook.return_value.bulk_facebook_report.return_value = FACEBOOK_RETURN_VALUE
         op = FacebookAdsReportToGcsOperator(
             facebook_conn_id=FACEBOOK_ADS_CONN_ID,
@@ -93,7 +93,7 @@ class TestFacebookAdsReportToGcsOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.facebook_ads_to_gcs.FacebookAdsReportingHook")
     @mock.patch("airflow.providers.google.cloud.transfers.facebook_ads_to_gcs.GCSHook")
-    def test_execute_with_upload(self, mock_gcs_hook, mock_ads_hook):
+    def test_execute_with_upload(self, mock_gcs_hook, mock_ads_hook) -> None:
         mock_ads_hook.return_value.bulk_facebook_report.return_value = FACEBOOK_RETURN_VALUE
         op = FacebookAdsReportToGcsOperator(
             facebook_conn_id=FACEBOOK_ADS_CONN_ID,
@@ -127,7 +127,7 @@ class TestFacebookAdsReportToGcsOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.facebook_ads_to_gcs.FacebookAdsReportingHook")
     @mock.patch("airflow.providers.google.cloud.transfers.facebook_ads_to_gcs.GCSHook")
-    def test_execute_with_list_response(self, mock_gcs_hook, mock_ads_hook):
+    def test_execute_with_list_response(self, mock_gcs_hook, mock_ads_hook) -> None:
         """Test when Facebook API returns a list instead of dict."""
         facebook_list_response = [
             {

@@ -97,7 +97,7 @@ class TestGlueDataQualityRuleSetEvaluationRunSensor:
         )
         self.sensor = self.SENSOR(**self.default_args, aws_conn_id=None)
 
-    def test_base_aws_op_attributes(self):
+    def test_base_aws_op_attributes(self) -> None:
         op = self.SENSOR(**self.default_args)
         assert op.hook.aws_conn_id == "aws_default"
         assert op.hook._region_name is None
@@ -118,7 +118,7 @@ class TestGlueDataQualityRuleSetEvaluationRunSensor:
         assert op.hook._config.read_timeout == 42
 
     @mock.patch.object(GlueDataQualityHook, "conn")
-    def test_poke_success_state(self, mock_conn):
+    def test_poke_success_state(self, mock_conn) -> None:
         mock_conn.get_data_quality_ruleset_evaluation_run.return_value = (
             SAMPLE_RESPONSE_GET_DATA_QUALITY_EVALUATION_RUN_SUCCEEDED
         )
@@ -126,7 +126,7 @@ class TestGlueDataQualityRuleSetEvaluationRunSensor:
         assert self.sensor.poke({}) is True
 
     @mock.patch.object(GlueDataQualityHook, "conn")
-    def test_poke_intermediate_state(self, mock_conn):
+    def test_poke_intermediate_state(self, mock_conn) -> None:
         mock_conn.get_data_quality_ruleset_evaluation_run.return_value = (
             SAMPLE_RESPONSE_GET_DATA_QUALITY_EVALUATION_RUN_RUNNING
         )
@@ -135,7 +135,7 @@ class TestGlueDataQualityRuleSetEvaluationRunSensor:
 
     @pytest.mark.parametrize("state", SENSOR.FAILURE_STATES)
     @mock.patch.object(GlueDataQualityHook, "conn")
-    def test_poke_failure_states(self, mock_conn, state):
+    def test_poke_failure_states(self, mock_conn, state) -> None:
         mock_conn.get_data_quality_ruleset_evaluation_run.return_value = {
             "RunId": "12345",
             "Status": state,
@@ -152,7 +152,7 @@ class TestGlueDataQualityRuleSetEvaluationRunSensor:
 
         mock_conn.get_data_quality_ruleset_evaluation_run.assert_called_once_with(RunId="12345")
 
-    def test_sensor_defer(self):
+    def test_sensor_defer(self) -> None:
         """Test the execute method raise TaskDeferred if running sensor in deferrable mode"""
         sensor = GlueDataQualityRuleSetEvaluationRunSensor(
             task_id="test_task",
@@ -166,7 +166,7 @@ class TestGlueDataQualityRuleSetEvaluationRunSensor:
             sensor.execute(context=None)
 
     @mock.patch.object(GlueDataQualityHook, "conn")
-    def test_execute_complete_succeeds_if_status_in_succeeded_states(self, mock_conn, caplog):
+    def test_execute_complete_succeeds_if_status_in_succeeded_states(self, mock_conn, caplog) -> None:
         mock_conn.get_evaluation_run_results.return_value = SAMPLE_RESPONSE_GET_DATA_QUALITY_RESULT
 
         op = GlueDataQualityRuleSetEvaluationRunSensor(
@@ -181,7 +181,7 @@ class TestGlueDataQualityRuleSetEvaluationRunSensor:
 
         assert "AWS Glue data quality ruleset evaluation run completed." in caplog.messages
 
-    def test_execute_complete_fails_if_status_in_failure_states(self):
+    def test_execute_complete_fails_if_status_in_failure_states(self) -> None:
         op = GlueDataQualityRuleSetEvaluationRunSensor(
             task_id="test_data_quality_ruleset_evaluation_run_sensor",
             evaluation_run_id="12345",
@@ -206,7 +206,7 @@ class TestGlueDataQualityRuleRecommendationRunSensor:
         )
         self.sensor = self.SENSOR(**self.default_args, aws_conn_id=None)
 
-    def test_base_aws_op_attributes(self):
+    def test_base_aws_op_attributes(self) -> None:
         op = self.SENSOR(**self.default_args)
         assert op.hook.aws_conn_id == "aws_default"
         assert op.hook._region_name is None
@@ -227,14 +227,14 @@ class TestGlueDataQualityRuleRecommendationRunSensor:
         assert op.hook._config.read_timeout == 42
 
     @mock.patch.object(GlueDataQualityHook, "conn")
-    def test_poke_success_state(self, mock_conn):
+    def test_poke_success_state(self, mock_conn) -> None:
         mock_conn.get_data_quality_rule_recommendation_run.return_value = (
             SAMPLE_RESPONSE_GET_DATA_RULE_RECOMMENDATION_RUN_SUCCEEDED
         )
         assert self.sensor.poke({}) is True
 
     @mock.patch.object(GlueDataQualityHook, "conn")
-    def test_poke_intermediate_state(self, mock_conn):
+    def test_poke_intermediate_state(self, mock_conn) -> None:
         mock_conn.get_data_quality_rule_recommendation_run.return_value = (
             SAMPLE_RESPONSE_DATA_RULE_RECOMMENDATION_RUN_RUNNING
         )
@@ -242,7 +242,7 @@ class TestGlueDataQualityRuleRecommendationRunSensor:
 
     @pytest.mark.parametrize("state", SENSOR.FAILURE_STATES)
     @mock.patch.object(GlueDataQualityHook, "conn")
-    def test_poke_failure_states(self, mock_conn, state):
+    def test_poke_failure_states(self, mock_conn, state) -> None:
         mock_conn.get_data_quality_rule_recommendation_run.return_value = {
             "RunId": "12345",
             "Status": state,
@@ -260,7 +260,7 @@ class TestGlueDataQualityRuleRecommendationRunSensor:
 
         mock_conn.get_data_quality_rule_recommendation_run.assert_called_once_with(RunId="12345")
 
-    def test_sensor_defer(self):
+    def test_sensor_defer(self) -> None:
         """Test the execute method raise TaskDeferred if running sensor in deferrable mode"""
         sensor = GlueDataQualityRuleRecommendationRunSensor(
             task_id="test_task",
@@ -274,7 +274,7 @@ class TestGlueDataQualityRuleRecommendationRunSensor:
             sensor.execute(context=None)
 
     @mock.patch.object(GlueDataQualityHook, "conn")
-    def test_execute_complete_succeeds_if_status_in_succeeded_states(self, mock_conn, caplog):
+    def test_execute_complete_succeeds_if_status_in_succeeded_states(self, mock_conn, caplog) -> None:
         mock_conn.get_data_quality_rule_recommendation_run.return_value = (
             SAMPLE_RESPONSE_GET_DATA_RULE_RECOMMENDATION_RUN_SUCCEEDED
         )
@@ -290,7 +290,7 @@ class TestGlueDataQualityRuleRecommendationRunSensor:
         op.execute_complete(context={}, event=event)
         assert "AWS Glue data quality recommendation run completed." in caplog.messages
 
-    def test_execute_complete_fails_if_status_in_failure_states(self):
+    def test_execute_complete_fails_if_status_in_failure_states(self) -> None:
         op = GlueDataQualityRuleRecommendationRunSensor(
             task_id="test_data_quality_rule_recommendation_run_sensor",
             recommendation_run_id="12345",

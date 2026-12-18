@@ -79,7 +79,7 @@ def test_metastore_partition_sensor_uses_documented_constructor_and_parameters(
     "AIRFLOW_RUNALL_TESTS" not in os.environ, reason="Skipped because AIRFLOW_RUNALL_TESTS is not set"
 )
 class TestHivePartitionSensor(TestHiveEnvironment):
-    def test_hive_metastore_sql_sensor(self):
+    def test_hive_metastore_sql_sensor(self) -> None:
         op = MetastorePartitionSensor(
             task_id="hive_partition_check",
             mysql_conn_id="test_connection_id",

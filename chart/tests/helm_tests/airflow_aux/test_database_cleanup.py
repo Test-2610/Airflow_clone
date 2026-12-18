@@ -24,7 +24,7 @@ from chart_utils.helm_template_generator import render_chart
 class TestDatabaseCleanupDeployment:
     """Tests database cleanup deployments."""
 
-    def test_should_have_a_schedule_with_defaults(self):
+    def test_should_have_a_schedule_with_defaults(self) -> None:
         doc = render_chart(
             values={
                 "databaseCleanup": {"enabled": True},
@@ -72,7 +72,7 @@ class TestDatabaseCleanupDeployment:
 class TestDatabaseCleanup:
     """Tests database cleanup."""
 
-    def test_ttl_seconds_after_finished_default_behavior(self):
+    def test_ttl_seconds_after_finished_default_behavior(self) -> None:
         values = {"databaseCleanup": {"enabled": True}}
         docs = render_chart(
             values=values,
@@ -88,7 +88,7 @@ class TestDatabaseCleanup:
             (0, 0),
         ],
     )
-    def test_ttl_seconds_after_finished_rendering(self, ttl_value, expected_rendered):
+    def test_ttl_seconds_after_finished_rendering(self, ttl_value, expected_rendered) -> None:
         values = {"databaseCleanup": {"enabled": True, "ttlSecondsAfterFinished": ttl_value}}
         docs = render_chart(
             values=values,
@@ -98,7 +98,7 @@ class TestDatabaseCleanup:
         actual_ttl = jmespath.search("spec.jobTemplate.spec.ttlSecondsAfterFinished", docs[0])
         assert actual_ttl == expected_rendered
 
-    def test_should_create_cronjob_for_enabled_cleanup(self):
+    def test_should_create_cronjob_for_enabled_cleanup(self) -> None:
         docs = render_chart(
             values={
                 "databaseCleanup": {"enabled": True},
@@ -125,7 +125,7 @@ class TestDatabaseCleanup:
         assert "successfulJobsHistoryLimit" in docs[0]["spec"]
         assert "failedJobsHistoryLimit" in docs[0]["spec"]
 
-    def test_should_change_image_when_set_airflow_image(self):
+    def test_should_change_image_when_set_airflow_image(self) -> None:
         docs = render_chart(
             values={
                 "databaseCleanup": {"enabled": True},
@@ -139,7 +139,7 @@ class TestDatabaseCleanup:
             == "airflow:test"
         )
 
-    def test_should_create_valid_affinity_tolerations_and_node_selector(self):
+    def test_should_create_valid_affinity_tolerations_and_node_selector(self) -> None:
         docs = render_chart(
             values={
                 "databaseCleanup": {
@@ -193,7 +193,7 @@ class TestDatabaseCleanup:
             == "dynamic-pods"
         )
 
-    def test_scheduler_name(self):
+    def test_scheduler_name(self) -> None:
         docs = render_chart(
             values={"databaseCleanup": {"enabled": True}, "schedulerName": "airflow-scheduler"},
             show_only=["templates/database-cleanup/database-cleanup-cronjob.yaml"],
@@ -207,7 +207,7 @@ class TestDatabaseCleanup:
             == "airflow-scheduler"
         )
 
-    def test_retention_days_changed(self):
+    def test_retention_days_changed(self) -> None:
         docs = render_chart(
             values={"databaseCleanup": {"enabled": True, "retentionDays": 10}},
             show_only=["templates/database-cleanup/database-cleanup-cronjob.yaml"],
@@ -219,7 +219,7 @@ class TestDatabaseCleanup:
             'CLEAN_TS=$(date -d "-10 days" +"%Y-%m-%dT%H:%M:%S"); echo "Cleaning up metadata DB entries older than ${CLEAN_TS}"; exec airflow db clean --clean-before-timestamp "${CLEAN_TS}" --yes --verbose',
         ]
 
-    def test_default_command_and_args(self):
+    def test_default_command_and_args(self) -> None:
         docs = render_chart(
             values={"databaseCleanup": {"enabled": True}},
             show_only=["templates/database-cleanup/database-cleanup-cronjob.yaml"],
@@ -277,7 +277,7 @@ class TestDatabaseCleanup:
     @pytest.mark.parametrize("cleanup_envs", [[], [{"name": "TEST_ENV_1", "value": "test_env_1"}]])
     @pytest.mark.parametrize("all_containers_envs", [[], [{"name": "TEST_ENV_2", "value": "test_env_2"}]])
     @pytest.mark.parametrize("custom_envs_enabled", [False, True])
-    def test_should_add_extraEnvs(self, cleanup_envs, all_containers_envs, custom_envs_enabled):
+    def test_should_add_extraEnvs(self, cleanup_envs, all_containers_envs, custom_envs_enabled) -> None:
         docs = render_chart(
             values={
                 "env": all_containers_envs,
@@ -301,7 +301,7 @@ class TestDatabaseCleanup:
 
     @pytest.mark.parametrize("command", [None, ["custom", "command"]])
     @pytest.mark.parametrize("args", [None, ["custom", "args"]])
-    def test_command_and_args_overrides(self, command, args):
+    def test_command_and_args_overrides(self, command, args) -> None:
         docs = render_chart(
             values={"databaseCleanup": {"enabled": True, "command": command, "args": args}},
             show_only=["templates/database-cleanup/database-cleanup-cronjob.yaml"],
@@ -317,7 +317,7 @@ class TestDatabaseCleanup:
             )
             assert args == jmespath.search("spec.jobTemplate.spec.template.spec.containers[0].args", docs[0])
 
-    def test_command_and_args_overrides_are_templated(self):
+    def test_command_and_args_overrides_are_templated(self) -> None:
         docs = render_chart(
             values={
                 "databaseCleanup": {
@@ -334,7 +334,7 @@ class TestDatabaseCleanup:
         ]
         assert jmespath.search("spec.jobTemplate.spec.template.spec.containers[0].args", docs[0]) == ["Helm"]
 
-    def test_should_set_labels_to_jobs_from_cronjob(self):
+    def test_should_set_labels_to_jobs_from_cronjob(self) -> None:
         docs = render_chart(
             values={
                 "databaseCleanup": {"enabled": True},
@@ -350,7 +350,7 @@ class TestDatabaseCleanup:
             "project": "airflow",
         }
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "databaseCleanup": {
@@ -367,7 +367,7 @@ class TestDatabaseCleanup:
             == "test_label_value"
         )
 
-    def test_should_add_component_specific_annotations(self):
+    def test_should_add_component_specific_annotations(self) -> None:
         docs = render_chart(
             values={
                 "databaseCleanup": {
@@ -394,7 +394,7 @@ class TestDatabaseCleanup:
             == "test_pod_annotation_value"
         )
 
-    def test_cleanup_resources_are_configurable(self):
+    def test_cleanup_resources_are_configurable(self) -> None:
         resources = {
             "requests": {
                 "cpu": "128m",
@@ -451,7 +451,7 @@ class TestDatabaseCleanup:
             ),
         ],
     )
-    def test_should_render_container_lifecycle_hooks(self, values):
+    def test_should_render_container_lifecycle_hooks(self, values) -> None:
         docs = render_chart(
             values=values,
             show_only=["templates/database-cleanup/database-cleanup-cronjob.yaml"],
@@ -461,7 +461,7 @@ class TestDatabaseCleanup:
             "preStop": {"exec": {"command": ["echo", "cleanup"]}}
         }
 
-    def test_should_set_job_history_limits(self):
+    def test_should_set_job_history_limits(self) -> None:
         docs = render_chart(
             values={
                 "databaseCleanup": {
@@ -475,7 +475,7 @@ class TestDatabaseCleanup:
         assert jmespath.search("spec.failedJobsHistoryLimit", docs[0]) == 2
         assert jmespath.search("spec.successfulJobsHistoryLimit", docs[0]) == 4
 
-    def test_should_set_zero_job_history_limits(self):
+    def test_should_set_zero_job_history_limits(self) -> None:
         docs = render_chart(
             values={
                 "databaseCleanup": {
@@ -489,7 +489,7 @@ class TestDatabaseCleanup:
         assert jmespath.search("spec.failedJobsHistoryLimit", docs[0]) == 0
         assert jmespath.search("spec.successfulJobsHistoryLimit", docs[0]) == 0
 
-    def test_no_airflow_local_settings(self):
+    def test_no_airflow_local_settings(self) -> None:
         docs = render_chart(
             values={
                 "databaseCleanup": {"enabled": True},
@@ -502,7 +502,7 @@ class TestDatabaseCleanup:
         )
         assert "airflow_local_settings.py" not in str(volume_mounts)
 
-    def test_airflow_local_settings(self):
+    def test_airflow_local_settings(self) -> None:
         docs = render_chart(
             values={
                 "databaseCleanup": {"enabled": True},
@@ -517,7 +517,7 @@ class TestDatabaseCleanup:
             "readOnly": True,
         } in jmespath.search("spec.jobTemplate.spec.template.spec.containers[0].volumeMounts", docs[0])
 
-    def test_global_volumes_and_volume_mounts(self):
+    def test_global_volumes_and_volume_mounts(self) -> None:
         docs = render_chart(
             values={
                 "databaseCleanup": {"enabled": True},
@@ -539,7 +539,7 @@ class TestDatabaseCleanup:
 class TestDatabaseCleanupServiceAccount:
     """Tests cleanup of service accounts."""
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "databaseCleanup": {
@@ -553,7 +553,7 @@ class TestDatabaseCleanupServiceAccount:
         assert "test_label" in jmespath.search("metadata.labels", docs[0])
         assert jmespath.search("metadata.labels", docs[0])["test_label"] == "test_label_value"
 
-    def test_default_automount_service_account_token(self):
+    def test_default_automount_service_account_token(self) -> None:
         docs = render_chart(
             values={
                 "databaseCleanup": {
@@ -564,7 +564,7 @@ class TestDatabaseCleanupServiceAccount:
         )
         assert jmespath.search("automountServiceAccountToken", docs[0]) is True
 
-    def test_overridden_automount_service_account_token(self):
+    def test_overridden_automount_service_account_token(self) -> None:
         docs = render_chart(
             values={
                 "databaseCleanup": {

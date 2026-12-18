@@ -38,7 +38,7 @@ CLI_LOGIN_PARAMS = {
 }
 
 
-def test_build_code_challenge_matches_rfc_7636_example():
+def test_build_code_challenge_matches_rfc_7636_example() -> None:
     # RFC 7636, appendix B.
     assert (
         _build_code_challenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")
@@ -49,7 +49,7 @@ def test_build_code_challenge_matches_rfc_7636_example():
 class TestLoginRouter:
     @conf_vars({("keycloak_auth_manager", "cli_authorization_code_enabled"): "True"})
     @patch("airflow.providers.keycloak.auth_manager.routes.login.KeycloakAuthManager.get_keycloak_client")
-    def test_login_cli(self, mock_get_keycloak_client, client):
+    def test_login_cli(self, mock_get_keycloak_client, client) -> None:
         mock_get_keycloak_client.return_value.auth_url.return_value = "https://keycloak/auth"
 
         response = client.get(
@@ -76,7 +76,7 @@ class TestLoginRouter:
     )
     @conf_vars({("keycloak_auth_manager", "cli_authorization_code_enabled"): "True"})
     @patch("airflow.providers.keycloak.auth_manager.routes.login.KeycloakAuthManager.get_keycloak_client")
-    def test_login_cli_keycloak_down(self, mock_get_keycloak_client, client, error):
+    def test_login_cli_keycloak_down(self, mock_get_keycloak_client, client, error) -> None:
         mock_get_keycloak_client.return_value.auth_url.side_effect = error
 
         response = client.get(
@@ -110,7 +110,7 @@ class TestLoginRouter:
         mock_get_keycloak_client.assert_not_called()
 
     @patch("airflow.providers.keycloak.auth_manager.routes.login.KeycloakAuthManager.get_keycloak_client")
-    def test_login(self, mock_get_keycloak_client, client):
+    def test_login(self, mock_get_keycloak_client, client) -> None:
         redirect_url = "redirect_url"
         mock_keycloak_client = Mock()
         mock_keycloak_client.auth_url.return_value = redirect_url
@@ -131,7 +131,7 @@ class TestLoginRouter:
         "airflow.providers.keycloak.auth_manager.routes.login.KeycloakAuthManager.get_keycloak_client",
         autospec=True,
     )
-    def test_login_keycloak_down(self, mock_get_keycloak_client, client, error):
+    def test_login_keycloak_down(self, mock_get_keycloak_client, client, error) -> None:
         mock_keycloak_client = Mock(spec=KeycloakOpenID)
         mock_keycloak_client.auth_url.side_effect = error
         mock_get_keycloak_client.return_value = mock_keycloak_client
@@ -145,7 +145,7 @@ class TestLoginRouter:
         "airflow.providers.keycloak.auth_manager.routes.login.KeycloakAuthManager.get_keycloak_client",
         autospec=True,
     )
-    def test_login_sends_pkce_challenge_of_stored_verifier(self, mock_get_keycloak_client, client):
+    def test_login_sends_pkce_challenge_of_stored_verifier(self, mock_get_keycloak_client, client) -> None:
         mock_get_keycloak_client.return_value = Mock(spec=KeycloakOpenID)
         mock_get_keycloak_client.return_value.auth_url.return_value = "redirect_url"
 
@@ -168,7 +168,7 @@ class TestLoginRouter:
         "airflow.providers.keycloak.auth_manager.routes.login.KeycloakAuthManager.get_keycloak_client",
         autospec=True,
     )
-    def test_login_callback_without_code_verifier(self, mock_get_keycloak_client, client):
+    def test_login_callback_without_code_verifier(self, mock_get_keycloak_client, client) -> None:
         response = client.get(
             AUTH_MANAGER_FASTAPI_APP_PREFIX + "/login_callback?code=code&state=state",
             follow_redirects=False,
@@ -295,7 +295,7 @@ class TestLoginRouter:
 
     @patch("airflow.providers.keycloak.auth_manager.routes.login.get_auth_manager")
     @patch("airflow.providers.keycloak.auth_manager.routes.login.KeycloakAuthManager.get_keycloak_client")
-    def test_login_callback(self, mock_get_keycloak_client, mock_get_auth_manager, client):
+    def test_login_callback(self, mock_get_keycloak_client, mock_get_auth_manager, client) -> None:
         code = "code"
         token = "token"
         state = "state"
@@ -378,7 +378,7 @@ class TestLoginRouter:
         assert "_refresh_token" not in response.cookies
 
     @patch("airflow.providers.keycloak.auth_manager.routes.login.KeycloakAuthManager.get_keycloak_client")
-    def test_login_sets_secure_state_cookie_behind_tls_proxy(self, mock_get_keycloak_client, client):
+    def test_login_sets_secure_state_cookie_behind_tls_proxy(self, mock_get_keycloak_client, client) -> None:
         mock_keycloak_client = Mock()
         mock_keycloak_client.auth_url.return_value = "redirect_url"
         mock_get_keycloak_client.return_value = mock_keycloak_client
@@ -423,7 +423,7 @@ class TestLoginRouter:
 
     @conf_vars({("api", "base_url"): "https://airflow.example.com"})
     @patch("airflow.providers.keycloak.auth_manager.routes.login.KeycloakAuthManager.get_keycloak_client")
-    def test_login_redirect_uri_uses_configured_base_url(self, mock_get_keycloak_client, client):
+    def test_login_redirect_uri_uses_configured_base_url(self, mock_get_keycloak_client, client) -> None:
         mock_keycloak_client = Mock()
         mock_keycloak_client.auth_url.return_value = "redirect_url"
         mock_get_keycloak_client.return_value = mock_keycloak_client
@@ -480,7 +480,7 @@ class TestLoginRouter:
         ],
     )
     @patch("airflow.providers.keycloak.auth_manager.routes.login.KeycloakAuthManager.get_keycloak_client")
-    def test_login_stores_safe_next_url(self, mock_get_keycloak_client, next_url, client):
+    def test_login_stores_safe_next_url(self, mock_get_keycloak_client, next_url, client) -> None:
         mock_keycloak_client = Mock()
         mock_keycloak_client.auth_url.return_value = "redirect_url"
         mock_get_keycloak_client.return_value = mock_keycloak_client
@@ -506,7 +506,7 @@ class TestLoginRouter:
         ],
     )
     @patch("airflow.providers.keycloak.auth_manager.routes.login.KeycloakAuthManager.get_keycloak_client")
-    def test_login_does_not_store_unsafe_next_url(self, mock_get_keycloak_client, next_url, client):
+    def test_login_does_not_store_unsafe_next_url(self, mock_get_keycloak_client, next_url, client) -> None:
         mock_keycloak_client = Mock()
         mock_keycloak_client.auth_url.return_value = "redirect_url"
         mock_get_keycloak_client.return_value = mock_keycloak_client
@@ -519,7 +519,7 @@ class TestLoginRouter:
         assert "_login_next_url" not in response.cookies
 
     @patch("airflow.providers.keycloak.auth_manager.routes.login.KeycloakAuthManager.get_keycloak_client")
-    def test_login_without_next_url_clears_previous_next_url(self, mock_get_keycloak_client, client):
+    def test_login_without_next_url_clears_previous_next_url(self, mock_get_keycloak_client, client) -> None:
         mock_keycloak_client = Mock()
         mock_keycloak_client.auth_url.return_value = "redirect_url"
         mock_get_keycloak_client.return_value = mock_keycloak_client
@@ -573,7 +573,7 @@ class TestLoginRouter:
         set_cookies = response.headers.get_list("set-cookie")
         assert any(c.startswith('_login_next_url=""') and "Max-Age=0" in c for c in set_cookies)
 
-    def test_login_callback_without_code(self, client):
+    def test_login_callback_without_code(self, client) -> None:
         response = client.get(
             AUTH_MANAGER_FASTAPI_APP_PREFIX + "/login_callback?state=state",
             cookies={"_oauth_state": "state"},
@@ -618,7 +618,7 @@ class TestLoginRouter:
         "airflow.providers.keycloak.auth_manager.routes.login.KeycloakAuthManager.get_keycloak_client",
         autospec=True,
     )
-    def test_logout_keycloak_down(self, mock_get_keycloak_client, client, error):
+    def test_logout_keycloak_down(self, mock_get_keycloak_client, client, error) -> None:
         mock_keycloak_client = Mock(spec=KeycloakOpenID)
         mock_keycloak_client.well_known.side_effect = error
         mock_get_keycloak_client.return_value = mock_keycloak_client

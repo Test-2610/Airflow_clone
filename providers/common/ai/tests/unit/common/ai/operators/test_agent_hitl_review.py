@@ -132,7 +132,7 @@ def ctx(review_context) -> Any:
 
 
 @parks
-def test_review_resumes_in_a_new_operator_and_returns_the_approved_model(park, ctx):
+def test_review_resumes_in_a_new_operator_and_returns_the_approved_model(park, ctx) -> None:
     first = park(lambda: _operator().execute(ctx))
 
     # Each resume is a new process, so a new operator instance with nothing carried in memory.
@@ -182,7 +182,7 @@ def test_regeneration_continues_the_conversation_from_before_the_park(park, ctx)
 
 
 @parks
-def test_approval_pushes_the_reviewed_transcript_after_the_seeded_history(park, ctx):
+def test_approval_pushes_the_reviewed_transcript_after_the_seeded_history(park, ctx) -> None:
     seed = ModelMessagesTypeAdapter.dump_json(
         [
             ModelRequest(parts=[UserPromptPart("Earlier question")]),
@@ -211,7 +211,7 @@ def test_approval_pushes_the_reviewed_transcript_after_the_seeded_history(park, 
         pytest.param({"message_history": [], "emit_message_history": False}, id="seeded"),
     ],
 )
-def test_approval_pushes_no_transcript_when_emit_message_history_is_off(park, ctx, kwargs):
+def test_approval_pushes_no_transcript_when_emit_message_history_is_off(park, ctx, kwargs) -> None:
     first = park(lambda: _operator(**kwargs).execute(ctx))
 
     _operator(**kwargs).resume_hitl_review(ctx, **first.kwargs, event=APPROVE)
@@ -347,7 +347,7 @@ class TestDurable:
         assert [key for key in ctx["task_state_store"].data if key.startswith(DURABLE_KEY_PREFIX)] == []
         assert _HITL_REVIEW_ANSWERS_KEY not in ctx["task_state_store"].data
 
-    def test_a_failed_regeneration_retries_without_asking_about_the_earlier_rounds(self, park, ctx):
+    def test_a_failed_regeneration_retries_without_asking_about_the_earlier_rounds(self, park, ctx) -> None:
         writer = _Writer(fail_on="Add the margin")
         first = park(lambda: self._operator(writer).execute(ctx))
         second = park(
@@ -374,7 +374,7 @@ class TestDurable:
             "Add the margin",
         ]
 
-    def test_the_new_first_output_after_a_reject_replays_on_later_retries(self, park, ctx):
+    def test_the_new_first_output_after_a_reject_replays_on_later_retries(self, park, ctx) -> None:
         """The reject told the journal to ask the model again; the run that did so takes that back."""
         writer = _Writer(fail_on="Shorter")
         first = park(lambda: self._operator(writer).execute(ctx))
@@ -412,7 +412,7 @@ class TestDurable:
         assert [key for key in ctx["task_state_store"].data if key.startswith(DURABLE_KEY_PREFIX)] == []
         assert _HITL_REVIEW_ANSWERS_KEY not in ctx["task_state_store"].data
 
-    def test_a_retry_after_the_review_timed_out_asks_about_the_same_round_again(self, park, ctx):
+    def test_a_retry_after_the_review_timed_out_asks_about_the_same_round_again(self, park, ctx) -> None:
         writer = _Writer()
         first = park(lambda: self._operator(writer).execute(ctx))
         second = park(
@@ -470,7 +470,7 @@ class TestDurable:
         )
         assert _HITL_REVIEW_ANSWERS_KEY not in ctx["task_state_store"].data
 
-    def test_feedback_is_not_applied_to_an_output_the_reviewer_did_not_read(self, park, ctx, caplog):
+    def test_feedback_is_not_applied_to_an_output_the_reviewer_did_not_read(self, park, ctx, caplog) -> None:
         """A tool opted out of the journal returns something new on retry, so the first summary changes."""
         writer = _Writer(fail_on="Shorter")
         first = park(lambda: self._operator(writer, live=True).execute(ctx))
@@ -487,7 +487,7 @@ class TestDurable:
         assert f"{XCOM_HUMAN_FEEDBACK_PREFIX}1" not in ctx["task_instance"].xcoms
         assert "is not the one the reviewer asked to change" in caplog.text
 
-    def test_a_regeneration_keeps_its_run_id_on_retry(self, park, ctx):
+    def test_a_regeneration_keeps_its_run_id_on_retry(self, park, ctx) -> None:
         writer = _Writer(fail_on="Shorter")
         first = park(lambda: self._operator(writer).execute(ctx))
         with pytest.raises(RuntimeError, match="model unavailable"):
@@ -707,7 +707,7 @@ def test_a_journal_that_cannot_be_deleted_does_not_fail_an_approved_review(park,
 
 
 @parks
-def test_a_review_task_pydantic_ai_refuses_once_running_fails_before_the_review(ctx, caplog):
+def test_a_review_task_pydantic_ai_refuses_once_running_fails_before_the_review(ctx, caplog) -> None:
     """Run again without durable execution, it would reach the review, and a resume decides again."""
     op = _operator(
         retries=2, capabilities=[BuiltForRun(SelectModel(lambda selection: FunctionModel(_summarizer)))]
@@ -771,7 +771,7 @@ def test_a_review_ending_unapproved_leaves_nothing_durable_for_a_run_that_record
 
 
 @parks
-def test_an_approval_returns_the_output_without_building_the_agent(park, ctx):
+def test_an_approval_returns_the_output_without_building_the_agent(park, ctx) -> None:
     writer = _Writer()
     first = park(
         lambda: _operator(writer, output_type=str, retries=2, toolsets=[writer.toolset()]).execute(ctx)
@@ -863,20 +863,20 @@ def test_mapped_task_serializes_as_able_to_skip_downstream(form):
         pytest.param({"id": "u1", "name": "alice"}, [{"id": "u1", "name": "alice"}], id="one-user"),
     ],
 )
-def test_the_review_request_names_the_assigned_users(park, ctx, hitl_assigned_users, expected):
+def test_the_review_request_names_the_assigned_users(park, ctx, hitl_assigned_users, expected) -> None:
     with patch(UPSERT, autospec=True) as upsert:
         park(lambda: _operator(hitl_assigned_users=hitl_assigned_users).execute(ctx))
 
     assert upsert.call_args.kwargs["assigned_users"] == expected
 
 
-def test_malformed_hitl_assigned_users_fail_at_parse_time():
+def test_malformed_hitl_assigned_users_fail_at_parse_time() -> None:
     with pytest.raises(TypeError, match="hitl_assigned_users entries must be"):
         AgentOperator(task_id="t", prompt="p", llm_conn_id="llm", hitl_assigned_users=["alice"])
 
 
 @patch("airflow.providers.common.ai.operators.agent.AIRFLOW_V_3_3_PLUS", False)
-def test_hitl_assigned_users_rejected_on_old_core():
+def test_hitl_assigned_users_rejected_on_old_core() -> None:
     with pytest.raises(AirflowOptionalProviderFeatureException, match="needs Airflow 3.3"):
         AgentOperator(
             task_id="t", prompt="p", llm_conn_id="llm", hitl_assigned_users={"id": "u1", "name": "alice"}
@@ -920,7 +920,7 @@ class TestDurablePolling:
 
         ti.xcom_pull.side_effect = pull
 
-    def test_request_changes_then_approve_deletes_the_journal(self, _parks, storage, ctx):
+    def test_request_changes_then_approve_deletes_the_journal(self, _parks, storage, ctx) -> None:
         writer = _Writer()
         self._answer(
             ctx,
@@ -933,7 +933,7 @@ class TestDurablePolling:
         assert result == "summary 3 after ['Shorter']"
         assert storage.entries == {}
 
-    def test_request_changes_then_approve_pushes_the_approved_transcript(self, _parks, storage, ctx):
+    def test_request_changes_then_approve_pushes_the_approved_transcript(self, _parks, storage, ctx) -> None:
         self._answer(
             ctx,
             {"action": "changes_requested", "feedback": "Shorter", "iteration": 1},
@@ -959,7 +959,7 @@ class TestDurablePolling:
         assert result == "summary 3 after []"
         assert writer.fetches == 1
 
-    def test_an_answer_on_a_retry_runs_the_regeneration_again(self, _parks, storage, ctx):
+    def test_an_answer_on_a_retry_runs_the_regeneration_again(self, _parks, storage, ctx) -> None:
         """No feedback is recorded here, so the reviewer may answer differently on the retry."""
         writer = _Writer(fail_on="Add the margin")
         changes = (
@@ -978,7 +978,7 @@ class TestDurablePolling:
         assert result == "summary 6 after ['Shorter', 'Add the margin']"
         assert writer.fetches == 1
 
-    def test_a_reject_that_skips_downstream_deletes_the_journal(self, _parks, storage, ctx):
+    def test_a_reject_that_skips_downstream_deletes_the_journal(self, _parks, storage, ctx) -> None:
         writer = _Writer()
         self._answer(ctx, {"action": "reject", "iteration": 1})
         with DAG("d", schedule=None):

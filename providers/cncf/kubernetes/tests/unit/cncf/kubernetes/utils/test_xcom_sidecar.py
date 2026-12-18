@@ -52,7 +52,7 @@ def _sidecar_of(pod: k8s.V1Pod) -> k8s.V1Container:
         ),
     ],
 )
-def test_add_xcom_sidecar_sets_security_context(security_context):
+def test_add_xcom_sidecar_sets_security_context(security_context) -> None:
     pod = add_xcom_sidecar(_base_pod(), sidecar_container_security_context=security_context)
     assert ApiClient().sanitize_for_serialization(_sidecar_of(pod).security_context) == {
         "allowPrivilegeEscalation": False,
@@ -61,22 +61,22 @@ def test_add_xcom_sidecar_sets_security_context(security_context):
     }
 
 
-def test_add_xcom_sidecar_without_security_context():
+def test_add_xcom_sidecar_without_security_context() -> None:
     pod = add_xcom_sidecar(_base_pod())
     assert _sidecar_of(pod).security_context is None
 
 
-def test_add_xcom_sidecar_empty_security_context():
+def test_add_xcom_sidecar_empty_security_context() -> None:
     pod = add_xcom_sidecar(_base_pod(), sidecar_container_security_context={})
     assert ApiClient().sanitize_for_serialization(_sidecar_of(pod).security_context) == {}
 
 
-def test_add_xcom_sidecar_does_not_mutate_shared_default():
+def test_add_xcom_sidecar_does_not_mutate_shared_default() -> None:
     add_xcom_sidecar(_base_pod(), sidecar_container_security_context={"readOnlyRootFilesystem": True})
     assert PodDefaults.SIDECAR_CONTAINER.security_context is None
 
 
-def test_add_xcom_sidecar_does_not_mutate_input_pod_volumes():
+def test_add_xcom_sidecar_does_not_mutate_input_pod_volumes() -> None:
     pod = _base_pod()
     pod.spec.volumes = [k8s.V1Volume(name="data", empty_dir=k8s.V1EmptyDirVolumeSource())]
 
@@ -86,7 +86,7 @@ def test_add_xcom_sidecar_does_not_mutate_input_pod_volumes():
     assert [v.name for v in result.spec.volumes] == ["xcom", "data"]
 
 
-def test_add_xcom_sidecar_copies_default_volume_and_mount():
+def test_add_xcom_sidecar_copies_default_volume_and_mount() -> None:
     result = add_xcom_sidecar(_base_pod())
 
     assert result.spec.volumes[0] is not PodDefaults.VOLUME

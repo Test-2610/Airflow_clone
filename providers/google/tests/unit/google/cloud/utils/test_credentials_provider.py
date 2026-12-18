@@ -103,17 +103,17 @@ def assert_no_logs(caplog):
 
 
 class TestHelper:
-    def test_build_gcp_conn_path(self):
+    def test_build_gcp_conn_path(self) -> None:
         value = "test"
         conn = build_gcp_conn(key_file_path=value)
         assert conn == "google-cloud-platform://?key_path=test"
 
-    def test_build_gcp_conn_scopes(self):
+    def test_build_gcp_conn_scopes(self) -> None:
         value = ["test", "test2"]
         conn = build_gcp_conn(scopes=value)
         assert conn == "google-cloud-platform://?scope=test%2Ctest2"
 
-    def test_build_gcp_conn_project(self):
+    def test_build_gcp_conn_project(self) -> None:
         value = "test"
         conn = build_gcp_conn(project_id=value)
         assert conn == "google-cloud-platform://?projects=test"
@@ -122,7 +122,7 @@ class TestHelper:
 class TestProvideGcpCredentials:
     @mock.patch.dict(os.environ, {CREDENTIALS: ENV_VALUE})
     @mock.patch("tempfile.NamedTemporaryFile")
-    def test_provide_gcp_credentials_key_content(self, mock_file):
+    def test_provide_gcp_credentials_key_content(self, mock_file) -> None:
         file_dict = {"foo": "bar"}
         string_file = StringIO()
         file_content = json.dumps(file_dict)
@@ -137,7 +137,7 @@ class TestProvideGcpCredentials:
         assert os.environ[CREDENTIALS] == ENV_VALUE
 
     @mock.patch.dict(os.environ, {CREDENTIALS: ENV_VALUE})
-    def test_provide_gcp_credentials_keep_environment(self):
+    def test_provide_gcp_credentials_keep_environment(self) -> None:
         key_path = "/test/key-path"
         with provide_gcp_credentials(key_file_path=key_path):
             assert os.environ[CREDENTIALS] == key_path
@@ -147,7 +147,7 @@ class TestProvideGcpCredentials:
 class TestProvideGcpConnection:
     @mock.patch.dict(os.environ, {AIRFLOW_CONN_GOOGLE_CLOUD_DEFAULT: ENV_VALUE})
     @mock.patch("airflow.providers.google.cloud.utils.credentials_provider.build_gcp_conn")
-    def test_provide_gcp_connection(self, mock_builder):
+    def test_provide_gcp_connection(self, mock_builder) -> None:
         mock_builder.return_value = TEMP_VARIABLE
         path = "path/to/file.json"
         scopes = ["scopes"]
@@ -164,7 +164,7 @@ class TestProvideGcpConnAndCredentials:
         {AIRFLOW_CONN_GOOGLE_CLOUD_DEFAULT: ENV_VALUE, CREDENTIALS: ENV_VALUE},
     )
     @mock.patch("airflow.providers.google.cloud.utils.credentials_provider.build_gcp_conn")
-    def test_provide_gcp_conn_and_credentials(self, mock_builder):
+    def test_provide_gcp_conn_and_credentials(self, mock_builder) -> None:
         mock_builder.return_value = TEMP_VARIABLE
         path = "path/to/file.json"
         scopes = ["scopes"]
@@ -183,7 +183,7 @@ class TestGetGcpCredentialsAndProjectId:
     test_project_id = "project_id"
 
     @mock.patch("google.auth.default", return_value=("CREDENTIALS", "PROJECT_ID"))
-    def test_get_credentials_and_project_id_with_default_auth(self, mock_auth_default, caplog):
+    def test_get_credentials_and_project_id_with_default_auth(self, mock_auth_default, caplog) -> None:
         with caplog.at_level(level=logging.DEBUG, logger=CRED_PROVIDER_LOGGER_NAME):
             caplog.clear()
             result = get_credentials_and_project_id()
@@ -194,7 +194,7 @@ class TestGetGcpCredentialsAndProjectId:
         ) in caplog.messages
 
     @mock.patch("google.auth.default")
-    def test_get_credentials_and_project_id_with_default_auth_and_delegate(self, mock_auth_default):
+    def test_get_credentials_and_project_id_with_default_auth_and_delegate(self, mock_auth_default) -> None:
         mock_credentials = mock.MagicMock()
         mock_auth_default.return_value = (mock_credentials, self.test_project_id)
 
@@ -298,7 +298,7 @@ class TestGetGcpCredentialsAndProjectId:
     @pytest.mark.parametrize(
         "file", [pytest.param("path/to/file.p12", id="p12"), pytest.param("incorrect_file.ext", id="unknown")]
     )
-    def test_get_credentials_and_project_id_with_service_account_file_and_non_valid_key(self, file):
+    def test_get_credentials_and_project_id_with_service_account_file_and_non_valid_key(self, file) -> None:
         with pytest.raises(AirflowException):
             get_credentials_and_project_id(key_path=file)
 
@@ -349,7 +349,7 @@ class TestGetGcpCredentialsAndProjectId:
         assert mock_load_credentials_from_file.return_value == result
         assert "Getting connection using credential configuration string." in caplog.messages
 
-    def test_get_credentials_using_credential_config_invalid_string(self, caplog):
+    def test_get_credentials_using_credential_config_invalid_string(self, caplog) -> None:
         caplog.clear()
         with (
             pytest.raises(DefaultCredentialsError),
@@ -394,12 +394,12 @@ class TestGetGcpCredentialsAndProjectId:
         ):
             get_credentials_and_project_id(key_secret_name="secret name")
 
-    def test_get_credentials_and_project_id_with_mutually_exclusive_configuration(self):
+    def test_get_credentials_and_project_id_with_mutually_exclusive_configuration(self) -> None:
         with pytest.raises(AirflowException, match="mutually exclusive."):
             get_credentials_and_project_id(key_path="KEY.json", keyfile_dict={"private_key": "PRIVATE_KEY"})
 
     @mock.patch("airflow.providers.google.cloud.utils.credentials_provider.AnonymousCredentials")
-    def test_get_credentials_using_anonymous_credentials(self, mock_anonymous_credentials):
+    def test_get_credentials_using_anonymous_credentials(self, mock_anonymous_credentials) -> None:
         result = get_credentials_and_project_id(is_anonymous=True)
         assert result == (mock_anonymous_credentials.return_value, "")
 
@@ -410,7 +410,7 @@ class TestGetGcpCredentialsAndProjectId:
     @mock.patch(
         "google.oauth2.service_account.Credentials.from_service_account_file",
     )
-    def test_disable_logging(self, mock_default, mock_info, mock_file, assert_no_logs):
+    def test_disable_logging(self, mock_default, mock_info, mock_file, assert_no_logs) -> None:
         """Test disable logging in ``get_credentials_and_project_id``"""
 
         # assert no logs
@@ -432,7 +432,7 @@ class TestGetGcpCredentialsAndProjectId:
             )
 
     @mock.patch("google.auth.load_credentials_from_dict", return_value=("CREDENTIALS", "PROJECT_ID"))
-    def test_get_credentials_using_identity_provider(self, mock_load_credentials_from_file, caplog):
+    def test_get_credentials_using_identity_provider(self, mock_load_credentials_from_file, caplog) -> None:
         with caplog.at_level(level=logging.DEBUG, logger=CRED_PROVIDER_LOGGER_NAME):
             caplog.clear()
             result = get_credentials_and_project_id(
@@ -514,7 +514,7 @@ class TestGetGcpCredentialsAndProjectId:
                 in caplog.messages
             )
 
-    def test_get_credentials_using_idp_no_credential_config(self):
+    def test_get_credentials_using_idp_no_credential_config(self) -> None:
         with pytest.raises(
             AirflowException,
             match=re.escape(
@@ -527,7 +527,7 @@ class TestGetGcpCredentialsAndProjectId:
                 client_secret=CLIENT_SECRET,
             )
 
-    def test_get_credentials_using_idp_invalid_json_credential_config(self):
+    def test_get_credentials_using_idp_invalid_json_credential_config(self) -> None:
         with pytest.raises(
             AirflowException,
             match=re.escape("Credential Configuration File is not a valid json string."),
@@ -539,7 +539,7 @@ class TestGetGcpCredentialsAndProjectId:
                 client_secret=CLIENT_SECRET,
             )
 
-    def test_get_credentials_using_idp_invalid_format_credential_config(self):
+    def test_get_credentials_using_idp_invalid_format_credential_config(self) -> None:
         with pytest.raises(
             AirflowException,
             match=re.escape(f"Invalid argument type, expected str or dict, got {bool}."),
@@ -552,7 +552,7 @@ class TestGetGcpCredentialsAndProjectId:
             )
 
     @mock.patch("google.auth.default")
-    def test_get_credentials_and_project_id_with_default_auth_no_project_id(self, mock_auth_default):
+    def test_get_credentials_and_project_id_with_default_auth_no_project_id(self, mock_auth_default) -> None:
         mock_credentials = mock.MagicMock()
         mock_auth_default.return_value = (mock_credentials, None)
 
@@ -561,7 +561,7 @@ class TestGetGcpCredentialsAndProjectId:
         assert result == (mock_credentials, "")
 
     @mock.patch("google.auth.load_credentials_from_dict", autospec=True)
-    def test_get_credentials_using_idp_no_project_id(self, mock_load_credentials_from_dict):
+    def test_get_credentials_using_idp_no_project_id(self, mock_load_credentials_from_dict) -> None:
         mock_credentials = mock.MagicMock()
         mock_load_credentials_from_dict.return_value = (mock_credentials, None)
 
@@ -589,7 +589,7 @@ class TestGetGcpCredentialsAndProjectId:
 
 
 class TestGetScopes:
-    def test_get_scopes_with_default(self):
+    def test_get_scopes_with_default(self) -> None:
         assert _get_scopes() == _DEFAULT_SCOPES
 
     @pytest.mark.parametrize(
@@ -599,12 +599,12 @@ class TestGetScopes:
             pytest.param("scope1,scope2", ["scope1", "scope2"], id="multiple-scopes"),
         ],
     )
-    def test_get_scopes_with_input(self, scopes_str, scopes):
+    def test_get_scopes_with_input(self, scopes_str, scopes) -> None:
         assert _get_scopes(scopes_str) == scopes
 
 
 class TestGetTargetPrincipalAndDelegates:
-    def test_get_target_principal_and_delegates_no_argument(self):
+    def test_get_target_principal_and_delegates_no_argument(self) -> None:
         assert _get_target_principal_and_delegates() == (None, None)
 
     @pytest.mark.parametrize(
@@ -627,9 +627,9 @@ class TestGetTargetPrincipalAndDelegates:
 
 
 class TestGetProjectIdFromServiceAccountEmail:
-    def test_get_project_id_from_service_account_email(self):
+    def test_get_project_id_from_service_account_email(self) -> None:
         assert _get_project_id_from_service_account_email(ACCOUNT_3_ANOTHER_PROJECT) == ANOTHER_PROJECT_ID
 
-    def test_get_project_id_from_service_account_email_wrong_input(self):
+    def test_get_project_id_from_service_account_email_wrong_input(self) -> None:
         with pytest.raises(AirflowException):
             _get_project_id_from_service_account_email("ACCOUNT_1")

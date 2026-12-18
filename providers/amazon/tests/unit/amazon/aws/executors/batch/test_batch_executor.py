@@ -143,23 +143,23 @@ class TestBatchJobCollection:
             attempt_number=1,
         )
 
-    def test_get_and_add(self):
+    def test_get_and_add(self) -> None:
         """Test add_task, task_by_arn, cmd_by_key"""
         assert len(self.collection) == 2
 
-    def test_list(self):
+    def test_list(self) -> None:
         """Test get_all_arns() and get_all_task_keys()"""
         # Check basic list by ARNs & airflow-task-keys
         assert self.collection.get_all_jobs() == [self.first_job_id, self.second_job_id]
 
-    def test_pop(self):
+    def test_pop(self) -> None:
         """Test pop_by_key()"""
         # pop first task & ensure that it's removed
         self.collection.pop_by_id(self.first_job_id)
         assert len(self.collection) == 1
         assert self.collection.get_all_jobs() == [self.second_job_id]
 
-    def test_remove_job(self):
+    def test_remove_job(self) -> None:
         """Test remove_job() clears every mapping and returns the workload key"""
         assert self.collection.remove_job(self.first_job_id) is self.first_airflow_key
         assert self.collection.get_all_jobs() == [self.second_job_id]
@@ -167,7 +167,7 @@ class TestBatchJobCollection:
         assert self.first_job_id not in self.collection.id_to_job_info
         assert self.first_airflow_key not in self.collection.key_to_id
 
-    def test_remove_job_tolerates_partially_cleaned_state(self):
+    def test_remove_job_tolerates_partially_cleaned_state(self) -> None:
         """remove_job() must not raise where pop_by_id() would"""
         del self.collection.key_to_id[self.first_airflow_key]
         assert self.collection.remove_job(self.first_job_id) is self.first_airflow_key
@@ -185,7 +185,7 @@ class TestBatchJob:
         self.success = "SUCCEEDED"
         self.failed = "FAILED"
 
-    def test_queued_jobs(self):
+    def test_queued_jobs(self) -> None:
         """Jobs that are pending launch identified as 'queued'"""
         for status in self.all_statuses:
             if status not in (self.success, self.failed, self.running):
@@ -194,20 +194,20 @@ class TestBatchJob:
                 assert job_state not in (State.RUNNING, State.FAILED, State.SUCCESS)
                 assert job_state == State.QUEUED
 
-    def test_running_jobs(self):
+    def test_running_jobs(self) -> None:
         """Jobs that have been launched are identified as 'running'"""
         assert self.running in self.all_statuses
         running_job = BatchJob("AAA", self.running)
         assert running_job.get_job_state() == State.RUNNING
 
-    def test_success_jobs(self):
+    def test_success_jobs(self) -> None:
         """Jobs that have been launched are identified as 'SUCCEEDED'"""
         assert self.success in self.all_statuses
 
         success_job = BatchJob("BBB", self.success)
         assert success_job.get_job_state() == State.SUCCESS
 
-    def test_failed_jobs(self):
+    def test_failed_jobs(self) -> None:
         """Jobs that have been launched are identified as 'FAILED'"""
         assert self.failed in self.all_statuses
         running_job = BatchJob("CCC", self.failed)
@@ -217,7 +217,7 @@ class TestBatchJob:
 class TestAwsBatchExecutor:
     """Tests the AWS Batch Executor itself"""
 
-    def test_execute(self, mock_executor):
+    def test_execute(self, mock_executor) -> None:
         """Test execution from end-to-end"""
         airflow_key = mock.Mock(spec=TaskInstanceKey)
         airflow_cmd = ["1", "2"]
@@ -232,7 +232,7 @@ class TestAwsBatchExecutor:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Test requires Airflow 3+")
     @mock.patch("airflow.providers.amazon.aws.executors.batch.batch_executor.AwsBatchExecutor.running_state")
-    def test_task_sdk(self, running_state_mock, mock_airflow_key, mock_executor, mock_cmd):
+    def test_task_sdk(self, running_state_mock, mock_airflow_key, mock_executor, mock_cmd) -> None:
         """Test task sdk execution from end-to-end."""
         from airflow.executors.workloads import ExecuteTask
 
@@ -314,7 +314,7 @@ class TestAwsBatchExecutor:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="Test requires Airflow 3.3+")
     @mock.patch("airflow.providers.amazon.aws.executors.batch.batch_executor.AwsBatchExecutor.running_state")
-    def test_task_sdk_callback(self, running_state_mock, mock_airflow_key, mock_executor, mock_cmd):
+    def test_task_sdk_callback(self, running_state_mock, mock_airflow_key, mock_executor, mock_cmd) -> None:
         """Test task sdk execution for callbacks from end-to-end."""
         from airflow.executors.workloads import ExecuteCallback
 
@@ -386,7 +386,7 @@ class TestAwsBatchExecutor:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="Test requires Airflow 3.3+")
     @mock.patch("airflow.providers.amazon.aws.executors.batch.batch_executor.AwsBatchExecutor.running_state")
-    def test_task_sdk_callback_with_queue(self, running_state_mock, mock_airflow_key, mock_executor):
+    def test_task_sdk_callback_with_queue(self, running_state_mock, mock_airflow_key, mock_executor) -> None:
         """Test task sdk execution for callbacks with queue from end-to-end."""
         from airflow.executors.workloads import ExecuteCallback
 
@@ -419,7 +419,7 @@ class TestAwsBatchExecutor:
         "airflow.providers.amazon.aws.executors.batch.batch_executor.AwsBatchExecutor.running_state",
         autospec=True,
     )
-    def test_task_sdk_connection_test(self, running_state_mock, mock_executor):
+    def test_task_sdk_connection_test(self, running_state_mock, mock_executor) -> None:
         from airflow.executors.workloads import TestConnection
 
         workload = TestConnection(
@@ -463,7 +463,7 @@ class TestAwsBatchExecutor:
         running_state_mock.assert_called_once_with(mock_executor, key, ARN1)
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="Test requires Airflow 3.3+")
-    def test_fail_connection_test_drops_pending_job(self, mock_executor):
+    def test_fail_connection_test_drops_pending_job(self, mock_executor) -> None:
         from airflow.executors.workloads import TestConnection
 
         workload = TestConnection(
@@ -486,7 +486,7 @@ class TestAwsBatchExecutor:
         mock_executor.batch.submit_job.assert_not_called()
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="Test requires Airflow 3.3+")
-    def test_fail_connection_test_forgets_submitted_job(self, mock_executor):
+    def test_fail_connection_test_forgets_submitted_job(self, mock_executor) -> None:
         from airflow.executors.workloads import TestConnection
 
         workload = TestConnection(
@@ -510,7 +510,7 @@ class TestAwsBatchExecutor:
         assert key not in mock_executor.running
 
     @mock.patch.object(batch_executor, "calculate_next_attempt_delay", return_value=dt.timedelta(seconds=0))
-    def test_attempt_all_jobs_when_some_jobs_fail(self, _, mock_executor):
+    def test_attempt_all_jobs_when_some_jobs_fail(self, _, mock_executor) -> None:
         """
         Test how jobs are tried when one job fails, but others pass.
 
@@ -578,7 +578,7 @@ class TestAwsBatchExecutor:
             assert log_record.event == "batch job submit failure"
 
     @mock.patch.object(batch_executor, "calculate_next_attempt_delay", return_value=dt.timedelta(seconds=0))
-    def test_attempt_all_jobs_when_jobs_fail(self, _, mock_executor):
+    def test_attempt_all_jobs_when_jobs_fail(self, _, mock_executor) -> None:
         """
         Test job retry behaviour when jobs fail validation.
 
@@ -625,7 +625,7 @@ class TestAwsBatchExecutor:
             events = [(x.event, x.task_id, x.try_number) for x in mock_executor._task_event_logs]
             assert events == [("batch job submit failure", "b", 1)] * 2
 
-    def test_attempt_submit_jobs_failure(self, mock_executor):
+    def test_attempt_submit_jobs_failure(self, mock_executor) -> None:
         mock_executor.batch.submit_job.side_effect = NoCredentialsError()
         mock_executor.execute_async(mock.Mock(spec=TaskInstanceKey), "airflow_cmd")
         assert len(mock_executor.pending_jobs) == 1
@@ -646,7 +646,7 @@ class TestAwsBatchExecutor:
         assert len(mock_executor.pending_jobs) == 1
 
     @mock.patch.object(batch_executor, "calculate_next_attempt_delay", return_value=dt.timedelta(seconds=0))
-    def test_task_retry_on_api_failure(self, _, mock_executor, caplog):
+    def test_task_retry_on_api_failure(self, _, mock_executor, caplog) -> None:
         """Test API failure retries"""
         airflow_keys = [
             TaskInstanceKey("dag", "task1", "run", 1, -1),
@@ -711,20 +711,20 @@ class TestAwsBatchExecutor:
             )
 
     @mock.patch("airflow.providers.amazon.aws.executors.batch.batch_executor.exponential_backoff_retry")
-    def test_sync_unhealthy_boto_connection(self, mock_exponentional_backoff_retry, mock_executor):
+    def test_sync_unhealthy_boto_connection(self, mock_exponentional_backoff_retry, mock_executor) -> None:
         mock_exponentional_backoff_retry.return_value = None
         mock_executor.IS_BOTO_CONNECTION_HEALTHY = False
         mock_executor.sync()
         mock_exponentional_backoff_retry.assert_called_once()
         assert mock_executor.IS_BOTO_CONNECTION_HEALTHY is False
 
-    def test_sync_running_jobs_no_jobs(self, mock_executor, caplog):
+    def test_sync_running_jobs_no_jobs(self, mock_executor, caplog) -> None:
         caplog.set_level("DEBUG")
         assert len(mock_executor.active_workers.get_all_jobs()) == 0
         mock_executor.sync_running_jobs()
         assert "No active Airflow workloads, skipping sync" in caplog.messages[0]
 
-    def test_sync_client_error(self, mock_executor, caplog):
+    def test_sync_client_error(self, mock_executor, caplog) -> None:
         mock_executor.execute_async(mock.Mock(spec=TaskInstanceKey), "airflow_cmd")
         assert len(mock_executor.pending_jobs) == 1
         mock_resp = {
@@ -738,7 +738,7 @@ class TestAwsBatchExecutor:
         mock_executor.sync()
         assert "AWS credentials are either missing or expired" in caplog.messages[0]
 
-    def test_sync_exception(self, mock_executor, caplog):
+    def test_sync_exception(self, mock_executor, caplog) -> None:
         mock_executor.active_workers.add_job(
             job_id="job_id",
             airflow_workload_key="airflow_key",
@@ -755,7 +755,7 @@ class TestAwsBatchExecutor:
 
     @mock.patch.object(BaseExecutor, "fail")
     @mock.patch.object(BaseExecutor, "success")
-    def test_sync(self, success_mock, fail_mock, mock_airflow_key, mock_executor):
+    def test_sync(self, success_mock, fail_mock, mock_airflow_key, mock_executor) -> None:
         """Test sync from end-to-end. Mocks a successful job & makes sure it's removed"""
         self._mock_sync(executor=mock_executor, airflow_key=mock_airflow_key())
         mock_executor.sync()
@@ -771,7 +771,7 @@ class TestAwsBatchExecutor:
     @mock.patch.object(BaseExecutor, "fail")
     @mock.patch.object(BaseExecutor, "success")
     @mock.patch.object(batch_executor, "calculate_next_attempt_delay", return_value=dt.timedelta(seconds=0))
-    def test_failed_sync(self, _, success_mock, fail_mock, mock_airflow_key, mock_executor):
+    def test_failed_sync(self, _, success_mock, fail_mock, mock_airflow_key, mock_executor) -> None:
         """Test failure states"""
         self._mock_sync(
             executor=mock_executor,
@@ -809,7 +809,7 @@ class TestAwsBatchExecutor:
 
     @mock.patch.object(BaseExecutor, "fail")
     @mock.patch.object(BaseExecutor, "success")
-    def test_sync_evicts_job_that_cannot_be_synced(self, success_mock, fail_mock, mock_executor):
+    def test_sync_evicts_job_that_cannot_be_synced(self, success_mock, fail_mock, mock_executor) -> None:
         """
         An error while handling one job must evict that job and fail its workload,
         without blocking the handling of the remaining jobs in the same cycle.
@@ -840,7 +840,7 @@ class TestAwsBatchExecutor:
         assert mock_executor.active_workers.get_all_jobs() == []
 
     @mock.patch.object(BaseExecutor, "fail")
-    def test_sync_eviction_survives_fail_raising(self, fail_mock, mock_executor, mock_airflow_key):
+    def test_sync_eviction_survives_fail_raising(self, fail_mock, mock_executor, mock_airflow_key) -> None:
         """Even fail() blowing up during eviction must not leave the job tracked."""
         airflow_key = mock_airflow_key()
         mock_executor.active_workers.add_job(
@@ -943,7 +943,7 @@ class TestAwsBatchExecutor:
 
         attempt_submit_jobs_mock.assert_called_once()
 
-    def test_start_failure_with_invalid_permissions(self, set_env_vars):
+    def test_start_failure_with_invalid_permissions(self, set_env_vars) -> None:
         executor = AwsBatchExecutor()
 
         # Replace boto3 Batch client with mock.
@@ -964,7 +964,7 @@ class TestAwsBatchExecutor:
         with pytest.raises(AirflowException, match=mock_resp["Error"]["Message"]):
             executor.start()
 
-    def test_start_success(self, set_env_vars, caplog):
+    def test_start_success(self, set_env_vars, caplog) -> None:
         executor = AwsBatchExecutor()
 
         # Replace boto3 Batch client with mock.
@@ -978,7 +978,7 @@ class TestAwsBatchExecutor:
 
         assert "succeeded" in caplog.text
 
-    def test_health_check_failure(self, mock_executor, set_env_vars):
+    def test_health_check_failure(self, mock_executor, set_env_vars) -> None:
         mock_executor.batch.describe_jobs.side_effect = Exception("Test_failure")
         executor = AwsBatchExecutor()
         batch_mock = mock.Mock(spec=executor.batch)
@@ -988,7 +988,7 @@ class TestAwsBatchExecutor:
         with pytest.raises(Exception, match="Test_failure"):
             executor.start()
 
-    def test_start_health_check_config(self, set_env_vars):
+    def test_start_health_check_config(self, set_env_vars) -> None:
         executor = AwsBatchExecutor()
 
         # Replace boto3 Batch client with mock.
@@ -1002,14 +1002,14 @@ class TestAwsBatchExecutor:
 
         batch_mock.describe_jobs.assert_not_called()
 
-    def test_terminate(self, mock_airflow_key, mock_executor):
+    def test_terminate(self, mock_airflow_key, mock_executor) -> None:
         """Test that executor can shut everything down; forcing all tasks to unnaturally exit"""
         self._mock_sync(executor=mock_executor, airflow_key=mock_airflow_key(), status="FAILED")
 
         mock_executor.terminate()
         mock_executor.batch.terminate_job.assert_called_once()
 
-    def test_terminate_failure(self, mock_executor, caplog):
+    def test_terminate_failure(self, mock_executor, caplog) -> None:
         mock_executor.active_workers.add_job(
             job_id="job_id",
             airflow_workload_key="airflow_key",
@@ -1024,7 +1024,7 @@ class TestAwsBatchExecutor:
         mock_executor.terminate()
         assert f"Failed to terminate {mock_executor.__class__.__name__}" in caplog.messages[0]
 
-    def test_end(self, mock_airflow_key, mock_executor):
+    def test_end(self, mock_airflow_key, mock_executor) -> None:
         """The end() function should call sync 3 times, and the task should fail on the 3rd call"""
         self.sync_call_count = 0
         sync_func = mock_executor.sync
@@ -1076,7 +1076,7 @@ class TestAwsBatchExecutor:
         }
         executor.batch.describe_jobs.return_value = {"jobs": [after_batch_job]}
 
-    def test_try_adopt_task_instances(self, mock_executor):
+    def test_try_adopt_task_instances(self, mock_executor) -> None:
         """Test that executor can adopt orphaned task instances from a SchedulerJob shutdown event."""
         mock_executor.batch.describe_jobs.return_value = {
             "jobs": [
@@ -1165,7 +1165,7 @@ class TestAwsBatchExecutor:
         assert len(not_adopted_tasks) == 1
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Test requires Airflow 3+")
-    def test_serialize_workload_to_command(self, mock_executor):
+    def test_serialize_workload_to_command(self, mock_executor) -> None:
         """Test that _serialize_workload_to_command properly serializes a Task SDK workload."""
         from airflow.executors.workloads import ExecuteTask
 
@@ -1186,7 +1186,7 @@ class TestAwsBatchExecutor:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Test requires Airflow 3+")
     @mock.patch("airflow.executors.workloads.ExecuteTask")
-    def test_build_task_command_airflow3(self, mock_execute_task_class, mock_executor):
+    def test_build_task_command_airflow3(self, mock_execute_task_class, mock_executor) -> None:
         """Test _build_task_command for Airflow 3.x+ using Task SDK."""
         mock_ti = mock.Mock(spec=TaskInstance)
         mock_workload = mock.Mock()
@@ -1206,7 +1206,7 @@ class TestAwsBatchExecutor:
         ]
 
     @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Test requires Airflow 2.x")
-    def test_build_task_command_airflow2(self, mock_executor):
+    def test_build_task_command_airflow2(self, mock_executor) -> None:
         """Test _build_task_command for Airflow 2.x using command_as_list."""
         mock_ti = mock.Mock(spec=TaskInstance)
         expected_command = ["airflow", "tasks", "run", "dag_id", "task_id", "execution_date"]
@@ -1218,7 +1218,7 @@ class TestAwsBatchExecutor:
         assert command == expected_command
 
     @pytest.mark.skipif(not AIRFLOW_V_3_1_PLUS, reason="Multi-team support requires Airflow 3.1+")
-    def test_team_config(self):
+    def test_team_config(self) -> None:
         """Test that the executor uses team-specific configuration when provided via self.conf."""
         # Team name to be used throughout
         team_name = "team_a"
@@ -1299,7 +1299,7 @@ class TestBatchExecutorConfig:
         reason="Config defaults are validated against provider.yaml so this test "
         "should only run when tests are run from sources",
     )
-    def test_validate_config_defaults(self):
+    def test_validate_config_defaults(self) -> None:
         """Assert that the defaults stated in the config.yml file match those in utils.CONFIG_DEFAULTS."""
         from airflow.providers.amazon import __file__ as provider_path
 
@@ -1321,11 +1321,11 @@ class TestBatchExecutorConfig:
             pytest.param({"command": "bad_robot"}, id="executor_config_can_not_overwrite_command"),
         ],
     )
-    def test_executor_config_exceptions(self, bad_config, mock_executor):
+    def test_executor_config_exceptions(self, bad_config, mock_executor) -> None:
         with pytest.raises(ValueError, match='Executor Config should never override "command'):
             mock_executor.execute_async(mock_airflow_key, mock_cmd, executor_config=bad_config)
 
-    def test_config_defaults_are_applied(self):
+    def test_config_defaults_are_applied(self) -> None:
         submit_kwargs = batch_executor_config.build_submit_kwargs(conf)
         found_keys = {convert_camel_to_snake(key): key for key in submit_kwargs.keys()}
 
@@ -1344,7 +1344,7 @@ class TestBatchExecutorConfig:
                 assert expected_key in found_keys.keys()
                 assert expected_value == submit_kwargs[found_keys[expected_key]]
 
-    def test_verify_tags_are_used_as_provided(self):
+    def test_verify_tags_are_used_as_provided(self) -> None:
         """Confirm that the ``tags`` provided are not converted to camelCase."""
         templated_tags = {"Apache": "Airflow"}
 
@@ -1368,7 +1368,7 @@ class TestBatchExecutorConfig:
             ({"eksPropertiesOverride": {}}, "Eks jobs are not currently supported."),
         ],
     )
-    def test_rejects_unsupported_submit_job_kwargs(self, submit_job_kwargs, match):
+    def test_rejects_unsupported_submit_job_kwargs(self, submit_job_kwargs, match) -> None:
         submit_job_kwargs_env_key = (
             f"AIRFLOW__{CONFIG_GROUP_NAME}__{AllBatchConfigKeys.SUBMIT_JOB_KWARGS}".upper()
         )
@@ -1520,7 +1520,7 @@ class TestBatchExecutorConfig:
 
         assert final_run_task_kwargs == expected_result
 
-    def test_short_import_path(self):
+    def test_short_import_path(self) -> None:
         from airflow.providers.amazon.aws.executors.batch import AwsBatchExecutor as AwsBatchExecutorShortPath
 
         assert AwsBatchExecutor is AwsBatchExecutorShortPath
@@ -1588,7 +1588,7 @@ class TestTaskIdentity:
         assert mock_executor.running == {expected_key}
 
     @pytest.mark.db_test
-    def test_retry_does_not_adopt_previous_worker(self, mock_executor, create_task_instance, session):
+    def test_retry_does_not_adopt_previous_worker(self, mock_executor, create_task_instance, session) -> None:
         ti = create_task_instance(state=TaskInstanceState.RUNNING, external_executor_id="previous-worker")
         ti.task.retries = 1
         ti.try_number = 1

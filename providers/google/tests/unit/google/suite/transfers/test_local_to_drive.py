@@ -29,7 +29,7 @@ REMOTE_FILE_IDS = ["rtest1", "rtest2"]
 
 class TestLocalFilesystemToGoogleDriveOperator:
     @mock.patch("airflow.providers.google.suite.transfers.local_to_drive.GoogleDriveHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         context = {}
         mock_hook.return_value.upload_file.return_value = REMOTE_FILE_IDS
         op = LocalFilesystemToGoogleDriveOperator(

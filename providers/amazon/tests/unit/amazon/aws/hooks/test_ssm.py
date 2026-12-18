@@ -73,7 +73,7 @@ class TestSsmHook:
             assert self.hook.get_parameter_value(param_name) == expected_result
 
     @mock.patch("airflow.providers.amazon.aws.hooks.ssm.mask_secret")
-    def test_get_parameter_masking(self, mock_masker: mock.MagicMock):
+    def test_get_parameter_masking(self, mock_masker: mock.MagicMock) -> None:
         self.hook.get_parameter_value(EXISTING_PARAM_NAME)
         if self.param_type == "SecureString":
             mock_masker.assert_called_once_with(PARAM_VALUE)
@@ -89,7 +89,7 @@ class TestSsmHook:
         assert BAD_PARAM_NAME in error["Message"]
 
     @mock.patch("airflow.providers.amazon.aws.hooks.ssm.SsmHook.conn", new_callable=mock.PropertyMock)
-    def test_get_command_invocation(self, mock_conn):
+    def test_get_command_invocation(self, mock_conn) -> None:
         command_id = "12345678-1234-1234-1234-123456789012"
         instance_id = "i-1234567890abcdef0"
         expected_response = {
@@ -111,7 +111,7 @@ class TestSsmHook:
         assert result == expected_response
 
     @mock.patch("airflow.providers.amazon.aws.hooks.ssm.SsmHook.conn", new_callable=mock.PropertyMock)
-    def test_list_command_invocations(self, mock_conn):
+    def test_list_command_invocations(self, mock_conn) -> None:
         command_id = "12345678-1234-1234-1234-123456789012"
         expected_invocations = [
             {"InstanceId": "i-111", "Status": "Success"},
@@ -127,7 +127,7 @@ class TestSsmHook:
         assert result == expected_response
 
     @mock.patch("airflow.providers.amazon.aws.hooks.ssm.SsmHook.conn", new_callable=mock.PropertyMock)
-    def test_list_command_invocations_empty_response(self, mock_conn):
+    def test_list_command_invocations_empty_response(self, mock_conn) -> None:
         command_id = "12345678-1234-1234-1234-123456789012"
         expected_response = {}  # No CommandInvocations key
 
@@ -151,7 +151,7 @@ class TestSsmHook:
             pytest.param("Delayed", False, id="delayed_is_not_failure"),
         ],
     )
-    def test_is_aws_level_failure(self, status, expected_result):
+    def test_is_aws_level_failure(self, status, expected_result) -> None:
         """
         Test that is_aws_level_failure correctly identifies AWS-level failures.
 

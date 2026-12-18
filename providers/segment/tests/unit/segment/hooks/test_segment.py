@@ -44,12 +44,12 @@ class TestSegmentHook:
 
         self.test_hook = UnitTestSegmentHook(segment_conn_id=TEST_CONN_ID)
 
-    def test_get_conn(self):
+    def test_get_conn(self) -> None:
         expected_connection = self.test_hook.get_conn()
         assert expected_connection == self.conn
         assert expected_connection.write_key is not None
         assert expected_connection.write_key == self.expected_write_key
 
-    def test_on_error(self):
+    def test_on_error(self) -> None:
         with pytest.raises(AirflowException):
             self.test_hook.on_error("error", ["items"])

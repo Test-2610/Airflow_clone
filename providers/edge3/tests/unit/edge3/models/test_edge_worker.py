@@ -47,7 +47,7 @@ if TYPE_CHECKING:
 stats_reference = f"{Stats.__module__}.Stats"
 
 
-def test_set_metrics():
+def test_set_metrics() -> None:
     worker_name = "test_worker1"
     if AIRFLOW_V_3_3_PLUS:
         with mock.patch("airflow.sdk._shared.observability.metrics.stats._get_backend") as mock_get_backend:
@@ -96,7 +96,7 @@ def test_set_metrics():
         ("back\\slash", "back\\\\slash"),
     ],
 )
-def test_glob_to_like_pattern(glob, expected):
+def test_glob_to_like_pattern(glob, expected) -> None:
     assert _glob_to_like_pattern(glob) == expected
 
 
@@ -114,7 +114,7 @@ class TestGetRegisteredEdgeHosts:
             session.add(EdgeWorkerModel(worker_name=name, queues=queues, state=EdgeWorkerState.RUNNING))
         session.commit()
 
-    def test_no_pattern_returns_all(self, session: Session):
+    def test_no_pattern_returns_all(self, session: Session) -> None:
         hosts = get_registered_edge_hosts(session=session)
         assert {h.worker_name for h in hosts} == {
             "prod-worker-1",
@@ -122,49 +122,49 @@ class TestGetRegisteredEdgeHosts:
             "dev-worker-1",
         }
 
-    def test_star_glob_filters_by_prefix(self, session: Session):
+    def test_star_glob_filters_by_prefix(self, session: Session) -> None:
         hosts = get_registered_edge_hosts(worker_name_pattern="prod-*", session=session)
         assert {h.worker_name for h in hosts} == {"prod-worker-1", "prod-worker-2"}
 
-    def test_question_mark_glob_matches_single_char(self, session: Session):
+    def test_question_mark_glob_matches_single_char(self, session: Session) -> None:
         hosts = get_registered_edge_hosts(worker_name_pattern="prod-worker-?", session=session)
         assert {h.worker_name for h in hosts} == {"prod-worker-1", "prod-worker-2"}
 
-    def test_no_match_returns_empty(self, session: Session):
+    def test_no_match_returns_empty(self, session: Session) -> None:
         hosts = get_registered_edge_hosts(worker_name_pattern="nonexistent-*", session=session)
         assert list(hosts) == []
 
-    def test_queues_filters_by_exact_membership(self, session: Session):
+    def test_queues_filters_by_exact_membership(self, session: Session) -> None:
         hosts = get_registered_edge_hosts(queues=["gpu"], session=session)
         assert {h.worker_name for h in hosts} == {"prod-worker-1", "dev-worker-1"}
 
-    def test_queues_matches_any_of_multiple(self, session: Session):
+    def test_queues_matches_any_of_multiple(self, session: Session) -> None:
         hosts = get_registered_edge_hosts(queues=["gpu", "default"], session=session)
         assert {h.worker_name for h in hosts} == {"prod-worker-1", "prod-worker-2", "dev-worker-1"}
 
-    def test_queues_no_match_returns_empty(self, session: Session):
+    def test_queues_no_match_returns_empty(self, session: Session) -> None:
         hosts = get_registered_edge_hosts(queues=["nonexistent"], session=session)
         assert list(hosts) == []
 
-    def test_queues_combined_with_name_pattern(self, session: Session):
+    def test_queues_combined_with_name_pattern(self, session: Session) -> None:
         hosts = get_registered_edge_hosts(worker_name_pattern="prod-*", queues=["gpu"], session=session)
         assert {h.worker_name for h in hosts} == {"prod-worker-1"}
 
 
 class TestEdgeWorkerModelQueues:
-    def test_queues_default_to_none(self):
+    def test_queues_default_to_none(self) -> None:
         worker = EdgeWorkerModel(worker_name="worker-1", state=EdgeWorkerState.IDLE, queues=None)
 
         assert worker.queues is None
 
-    def test_queues_round_trip_through_string_column(self):
+    def test_queues_round_trip_through_string_column(self) -> None:
         worker = EdgeWorkerModel(
             worker_name="worker-1", state=EdgeWorkerState.IDLE, queues=["default", "gpu"]
         )
 
         assert worker.queues == ["default", "gpu"]
 
-    def test_add_queues_deduplicates(self):
+    def test_add_queues_deduplicates(self) -> None:
         worker = EdgeWorkerModel(worker_name="worker-1", state=EdgeWorkerState.IDLE, queues=["default"])
 
         worker.add_queues(["gpu", "default"])
@@ -172,7 +172,7 @@ class TestEdgeWorkerModelQueues:
         assert worker.queues is not None
         assert sorted(worker.queues) == ["default", "gpu"]
 
-    def test_remove_queues_ignores_absent_queue(self):
+    def test_remove_queues_ignores_absent_queue(self) -> None:
         worker = EdgeWorkerModel(
             worker_name="worker-1", state=EdgeWorkerState.IDLE, queues=["default", "gpu"]
         )
@@ -181,7 +181,7 @@ class TestEdgeWorkerModelQueues:
 
         assert worker.queues == ["default"]
 
-    def test_update_state_coerces_string_to_enum(self):
+    def test_update_state_coerces_string_to_enum(self) -> None:
         worker = EdgeWorkerModel(worker_name="worker-1", state=EdgeWorkerState.IDLE, queues=None)
 
         worker.update_state("maintenance mode")
@@ -210,14 +210,14 @@ class TestWorkerLifecycleOperations:
         assert worker is not None
         return worker
 
-    def test_request_maintenance_sets_state_and_comment(self, session: Session):
+    def test_request_maintenance_sets_state_and_comment(self, session: Session) -> None:
         request_maintenance("running-worker", "planned upgrade", session=session)
 
         worker = self._get_worker(session, "running-worker")
         assert worker.state == EdgeWorkerState.MAINTENANCE_REQUEST
         assert worker.maintenance_comment == "planned upgrade"
 
-    def test_exit_maintenance_sets_state_and_clears_comment(self, session: Session):
+    def test_exit_maintenance_sets_state_and_clears_comment(self, session: Session) -> None:
         request_maintenance("running-worker", "planned upgrade", session=session)
 
         exit_maintenance("running-worker", session=session)
@@ -226,7 +226,7 @@ class TestWorkerLifecycleOperations:
         assert worker.state == EdgeWorkerState.MAINTENANCE_EXIT
         assert worker.maintenance_comment is None
 
-    def test_change_maintenance_comment_in_maintenance_state(self, session: Session):
+    def test_change_maintenance_comment_in_maintenance_state(self, session: Session) -> None:
         request_maintenance("running-worker", "planned upgrade", session=session)
 
         change_maintenance_comment("running-worker", "upgrade extended", session=session)
@@ -234,45 +234,45 @@ class TestWorkerLifecycleOperations:
         worker = self._get_worker(session, "running-worker")
         assert worker.maintenance_comment == "upgrade extended"
 
-    def test_change_maintenance_comment_rejected_outside_maintenance(self, session: Session):
+    def test_change_maintenance_comment_rejected_outside_maintenance(self, session: Session) -> None:
         with pytest.raises(TypeError, match="not in maintenance"):
             change_maintenance_comment("running-worker", "some comment", session=session)
 
-    def test_request_shutdown_sets_state(self, session: Session):
+    def test_request_shutdown_sets_state(self, session: Session) -> None:
         request_shutdown("running-worker", session=session)
 
         worker = self._get_worker(session, "running-worker")
         assert worker.state == EdgeWorkerState.SHUTDOWN_REQUEST
 
-    def test_request_shutdown_keeps_offline_worker_untouched(self, session: Session):
+    def test_request_shutdown_keeps_offline_worker_untouched(self, session: Session) -> None:
         request_shutdown("offline-worker", session=session)
 
         worker = self._get_worker(session, "offline-worker")
         assert worker.state == EdgeWorkerState.OFFLINE
 
-    def test_remove_worker_deletes_offline_worker(self, session: Session):
+    def test_remove_worker_deletes_offline_worker(self, session: Session) -> None:
         remove_worker("offline-worker", session=session)
 
         assert self._find_worker(session, "offline-worker") is None
 
-    def test_remove_worker_rejects_active_worker(self, session: Session):
+    def test_remove_worker_rejects_active_worker(self, session: Session) -> None:
         with pytest.raises(TypeError, match="Cannot remove edge worker"):
             remove_worker("running-worker", session=session)
 
-    def test_add_worker_queues_extends_queues(self, session: Session):
+    def test_add_worker_queues_extends_queues(self, session: Session) -> None:
         add_worker_queues("running-worker", ["gpu"], session=session)
 
         worker = self._get_worker(session, "running-worker")
         assert worker.queues is not None
         assert sorted(worker.queues) == ["default", "gpu"]
 
-    def test_remove_worker_queues_removes_queue(self, session: Session):
+    def test_remove_worker_queues_removes_queue(self, session: Session) -> None:
         remove_worker_queues("running-worker", ["default"], session=session)
 
         worker = self._get_worker(session, "running-worker")
         assert worker.queues is None
 
-    def test_set_worker_concurrency_updates_value(self, session: Session):
+    def test_set_worker_concurrency_updates_value(self, session: Session) -> None:
         set_worker_concurrency("running-worker", 8, session=session)
 
         worker = self._get_worker(session, "running-worker")
@@ -303,6 +303,6 @@ class TestWorkerLifecycleOperations:
             lambda session: set_worker_concurrency("ghost", 8, session=session),
         ],
     )
-    def test_unknown_worker_raises_value_error(self, operation, session: Session):
+    def test_unknown_worker_raises_value_error(self, operation, session: Session) -> None:
         with pytest.raises(ValueError, match="not found in list of registered workers"):
             operation(session)

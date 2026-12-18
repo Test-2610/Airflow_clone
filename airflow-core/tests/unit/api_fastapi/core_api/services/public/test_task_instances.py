@@ -493,7 +493,7 @@ def _make_parent(dag_maker, dag_id: str, logical_date=CLEAR_DATE, task_ids=("mar
     return [dag_run.get_task_instance(task_id) for task_id in task_ids]
 
 
-def test_follows_target_into_downstream_of_target_task(dag_maker, session):
+def test_follows_target_into_downstream_of_target_task(dag_maker, session) -> None:
     (child_run,) = _make_child(dag_maker, "child", CLEAR_DATE)
     (mark,) = _make_parent(dag_maker, "parent")
     _record(mark, _target("child"), session)
@@ -504,7 +504,7 @@ def test_follows_target_into_downstream_of_target_task(dag_maker, session):
     ]
 
 
-def test_uses_recorded_logical_date_not_the_parent_run_date(dag_maker, session):
+def test_uses_recorded_logical_date_not_the_parent_run_date(dag_maker, session) -> None:
     parent_date = CLEAR_DATE + timedelta(hours=5)
     midnight_run, _same_hour_run = _make_child(dag_maker, "child", CLEAR_DATE, parent_date)
     (mark,) = _make_parent(dag_maker, "parent", parent_date)
@@ -513,7 +513,7 @@ def test_uses_recorded_logical_date_not_the_parent_run_date(dag_maker, session):
     assert [clear.run_id for clear in _find([mark], session)] == [midnight_run.run_id]
 
 
-def test_follows_targets_recorded_by_the_target_dag(dag_maker, session):
+def test_follows_targets_recorded_by_the_target_dag(dag_maker, session) -> None:
     (grandchild_run,) = _make_child(dag_maker, "grandchild", CLEAR_DATE)
     (child_run,) = _make_child(dag_maker, "child", CLEAR_DATE)
     _record(child_run.get_task_instance("load"), _target("grandchild"), session)
@@ -526,7 +526,7 @@ def test_follows_targets_recorded_by_the_target_dag(dag_maker, session):
     assert len(keys) == 4
 
 
-def test_merges_targets_into_one_clear_per_run(dag_maker, session):
+def test_merges_targets_into_one_clear_per_run(dag_maker, session) -> None:
     (child_run,) = _make_child(dag_maker, "child", CLEAR_DATE)
     mark_wait, mark_load = _make_parent(dag_maker, "parent", task_ids=("mark_wait", "mark_load"))
     _record(mark_wait, _target("child"), session)
@@ -540,7 +540,7 @@ def test_merges_targets_into_one_clear_per_run(dag_maker, session):
     assert _keys(clears) == [("child", child_run.run_id, "load"), ("child", child_run.run_id, "wait")]
 
 
-def test_raises_when_targets_go_deeper_than_first_recursion_depth(dag_maker, session):
+def test_raises_when_targets_go_deeper_than_first_recursion_depth(dag_maker, session) -> None:
     _make_child(dag_maker, "grandchild", CLEAR_DATE)
     (child_run,) = _make_child(dag_maker, "child", CLEAR_DATE)
     _record(child_run.get_task_instance("load"), _target("grandchild"), session)
@@ -551,7 +551,7 @@ def test_raises_when_targets_go_deeper_than_first_recursion_depth(dag_maker, ses
         _find([mark], session)
 
 
-def test_does_not_follow_targets_in_dags_the_caller_cannot_clear(dag_maker, session):
+def test_does_not_follow_targets_in_dags_the_caller_cannot_clear(dag_maker, session) -> None:
     _make_child(dag_maker, "grandchild", CLEAR_DATE)
     (child_run,) = _make_child(dag_maker, "child", CLEAR_DATE)
     _record(child_run.get_task_instance("load"), _target("grandchild"), session)
@@ -564,7 +564,7 @@ def test_does_not_follow_targets_in_dags_the_caller_cannot_clear(dag_maker, sess
     assert {key[0] for key in _keys(clears)} == {"child"}
 
 
-def test_leaves_tasks_the_source_selection_clears_to_it(dag_maker, session):
+def test_leaves_tasks_the_source_selection_clears_to_it(dag_maker, session) -> None:
     (child_run,) = _make_child(dag_maker, "child", CLEAR_DATE)
     (mark,) = _make_parent(dag_maker, "parent")
     _record(mark, _target("child"), session)
@@ -576,7 +576,7 @@ def test_leaves_tasks_the_source_selection_clears_to_it(dag_maker, session):
     ]
 
 
-def test_task_without_a_recorded_target_pulls_in_nothing(dag_maker, session):
+def test_task_without_a_recorded_target_pulls_in_nothing(dag_maker, session) -> None:
     _make_child(dag_maker, "child", CLEAR_DATE)
     (mark,) = _make_parent(dag_maker, "parent")
 
@@ -605,7 +605,7 @@ def test_task_without_a_recorded_target_pulls_in_nothing(dag_maker, session):
         ),
     ],
 )
-def test_ignores_a_record_that_does_not_validate(dag_maker, session, value):
+def test_ignores_a_record_that_does_not_validate(dag_maker, session, value) -> None:
     _make_child(dag_maker, "child", CLEAR_DATE)
     (mark,) = _make_parent(dag_maker, "parent")
     # Stored as is, since the XCom encoder refuses the envelope's reserved key.
@@ -614,7 +614,7 @@ def test_ignores_a_record_that_does_not_validate(dag_maker, session, value):
     assert _find([mark], session) == []
 
 
-def test_skips_a_target_run_with_no_serialized_dag(dag_maker, session):
+def test_skips_a_target_run_with_no_serialized_dag(dag_maker, session) -> None:
     _make_child(dag_maker, "child", CLEAR_DATE)
     (mark,) = _make_parent(dag_maker, "parent")
     _record(mark, _target("child"), session)
@@ -625,7 +625,7 @@ def test_skips_a_target_run_with_no_serialized_dag(dag_maker, session):
     assert _find([mark], session, dag_bag=dag_bag) == []
 
 
-def test_only_failed_keeps_successful_target_task_instances(dag_maker, session):
+def test_only_failed_keeps_successful_target_task_instances(dag_maker, session) -> None:
     (child_run,) = _make_child(dag_maker, "child", CLEAR_DATE)
     child_run.get_task_instance("wait", session=session).state = TaskInstanceState.SUCCESS
     child_run.get_task_instance("load", session=session).state = TaskInstanceState.FAILED
@@ -663,7 +663,7 @@ def _make_loop_child(dag_maker, session):
     return loop_run
 
 
-def test_clearing_a_target_dag_archives_later_loop_passes(dag_maker, session):
+def test_clearing_a_target_dag_archives_later_loop_passes(dag_maker, session) -> None:
     _make_loop_child(dag_maker, session)
     (mark,) = _make_parent(dag_maker, "parent")
     _record(mark, _target("loop_child"), session)
@@ -685,7 +685,7 @@ def test_clearing_a_target_dag_archives_later_loop_passes(dag_maker, session):
     assert live_later_passes == []
 
 
-def test_clear_returns_only_the_executions_it_cleared(dag_maker, session):
+def test_clear_returns_only_the_executions_it_cleared(dag_maker, session) -> None:
     @task_group
     def body():
         MockOperator.partial(task_id="step").expand(arg1=["a", "b"])
@@ -737,7 +737,7 @@ def test_clear_returns_only_the_executions_it_cleared(dag_maker, session):
     ]
 
 
-def test_cycle_back_into_a_partly_selected_mapped_task_clears_its_other_instances(dag_maker, session):
+def test_cycle_back_into_a_partly_selected_mapped_task_clears_its_other_instances(dag_maker, session) -> None:
     (child_run,) = _make_child(dag_maker, "child", CLEAR_DATE)
     with dag_maker("parent"):
         MockOperator.partial(task_id="mark").expand(arg1=["a", "b"])
@@ -759,7 +759,7 @@ def test_cycle_back_into_a_partly_selected_mapped_task_clears_its_other_instance
     assert ("parent", "mark", mark_0.map_index) not in found
 
 
-def test_follows_a_target_stored_with_the_dag_version_without_a_report(dag_maker, session):
+def test_follows_a_target_stored_with_the_dag_version_without_a_report(dag_maker, session) -> None:
     (child_run,) = _make_child(dag_maker, "child", CLEAR_DATE)
     with dag_maker("parent"):
         ExternalTaskMarker(task_id="mark", external_dag_id="child", external_task_id="wait")
@@ -771,7 +771,7 @@ def test_follows_a_target_stored_with_the_dag_version_without_a_report(dag_maker
     ]
 
 
-def test_a_target_stored_with_the_dag_version_needs_a_logical_date(dag_maker, session):
+def test_a_target_stored_with_the_dag_version_needs_a_logical_date(dag_maker, session) -> None:
     with dag_maker("child"):
         EmptyOperator(task_id="wait")
     # A child run without a logical date either, which a missing date must not match.

@@ -55,7 +55,7 @@ class TestBigQueryCreateDataTransferOperator:
         "airflow.providers.google.cloud.operators.bigquery_dts.BigQueryDataTransferServiceHook",
         **{"return_value.create_transfer_config.return_value": transfer_config},
     )
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = BigQueryCreateDataTransferOperator(
             transfer_config=TRANSFER_CONFIG, project_id=PROJECT_ID, task_id="id"
         )
@@ -79,7 +79,7 @@ class TestBigQueryCreateDataTransferOperator:
 
 class TestBigQueryDeleteDataTransferConfigOperator:
     @mock.patch("airflow.providers.google.cloud.operators.bigquery_dts.BigQueryDataTransferServiceHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = BigQueryDeleteDataTransferConfigOperator(
             transfer_config_id=TRANSFER_CONFIG_ID, task_id="id", project_id=PROJECT_ID
         )
@@ -109,7 +109,7 @@ class TestBigQueryDataTransferServiceStartTransferRunsOperator:
             ),
         },
     )
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = BigQueryDataTransferServiceStartTransferRunsOperator(
             transfer_config_id=TRANSFER_CONFIG_ID, task_id="id", project_id=PROJECT_ID
         )
@@ -137,7 +137,7 @@ class TestBigQueryDataTransferServiceStartTransferRunsOperator:
         },
     )
     @mock.patch(f"{OPERATOR_MODULE_PATH}.BigQueryDataTransferServiceStartTransferRunsOperator.defer")
-    def test_defer_mode(self, _, defer_method):
+    def test_defer_mode(self, _, defer_method) -> None:
         op = BigQueryDataTransferServiceStartTransferRunsOperator(
             transfer_config_id=TRANSFER_CONFIG_ID,
             task_id="id",
@@ -301,7 +301,7 @@ class TestBigQueryDataTransferServiceStartTransferRunsOperator:
         f"._wait_for_transfer_to_be_done"
     )
     @mock.patch(f"{OPERATOR_MODULE_PATH}.BigQueryDataTransferServiceHook")
-    def test_get_openlineage_facets_on_complete_with_scheduled_query(self, mock_hook, mock_wait):
+    def test_get_openlineage_facets_on_complete_with_scheduled_query(self, mock_hook, mock_wait) -> None:
         mock_hook.return_value.start_manual_transfer_runs.return_value = StartManualTransferRunsResponse(
             runs=[TransferRun(name=RUN_NAME)]
         )
@@ -332,7 +332,7 @@ class TestBigQueryDataTransferServiceStartTransferRunsOperator:
         f"._wait_for_transfer_to_be_done"
     )
     @mock.patch(f"{OPERATOR_MODULE_PATH}.BigQueryDataTransferServiceHook")
-    def test_get_openlineage_facets_on_complete_with_error(self, mock_hook, mock_wait):
+    def test_get_openlineage_facets_on_complete_with_error(self, mock_hook, mock_wait) -> None:
         mock_hook.return_value.start_manual_transfer_runs.return_value = StartManualTransferRunsResponse(
             runs=[TransferRun(name=RUN_NAME)]
         )
@@ -371,7 +371,7 @@ class TestBigQueryDataTransferServiceStartTransferRunsOperator:
 
     @mock.patch(f"{OPERATOR_MODULE_PATH}.BigQueryDataTransferServiceHook")
     @mock.patch(f"{OPERATOR_MODULE_PATH}.BigQueryDataTransferServiceStartTransferRunsOperator.defer")
-    def test_get_openlineage_facets_on_complete_deferred(self, mock_defer, mock_hook):
+    def test_get_openlineage_facets_on_complete_deferred(self, mock_defer, mock_hook) -> None:
         mock_hook.return_value.start_manual_transfer_runs.return_value = StartManualTransferRunsResponse(
             runs=[TransferRun(name=RUN_NAME)]
         )

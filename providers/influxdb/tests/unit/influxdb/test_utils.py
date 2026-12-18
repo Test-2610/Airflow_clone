@@ -22,7 +22,7 @@ import pytest
 from airflow.providers.influxdb.utils import _convert_dataframe_to_records, _first_cell_is_truthy
 
 
-def test_convert_dataframe_to_records_serializes_rows_and_timestamps():
+def test_convert_dataframe_to_records_serializes_rows_and_timestamps() -> None:
     dataframe = pd.DataFrame(
         {
             "col1": [1, 2],
@@ -51,11 +51,11 @@ def test_convert_dataframe_to_records_serializes_rows_and_timestamps():
         pytest.param(pd.DataFrame({"first": [0, 1], "second": [1, 1]}), False, id="first-cell-only"),
     ],
 )
-def test_first_cell_is_truthy(dataframe, expected):
+def test_first_cell_is_truthy(dataframe, expected) -> None:
     assert _first_cell_is_truthy(dataframe) is expected
 
 
-def test_first_cell_is_truthy_rejects_non_scalar_value():
+def test_first_cell_is_truthy_rejects_non_scalar_value() -> None:
     dataframe = pd.DataFrame({"value": [[1, 2]]})
 
     with pytest.raises(TypeError, match="must be a scalar"):

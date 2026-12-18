@@ -28,7 +28,7 @@ from airflow.providers.google.cloud.utils.field_validator import (
 
 
 class TestGcpBodyFieldValidator:
-    def test_validate_should_not_raise_exception_if_field_and_body_are_both_empty(self):
+    def test_validate_should_not_raise_exception_if_field_and_body_are_both_empty(self) -> None:
         specification = []
         body = {}
 
@@ -36,7 +36,7 @@ class TestGcpBodyFieldValidator:
 
         assert validator.validate(body) is None
 
-    def test_validate_should_fail_if_body_is_none(self):
+    def test_validate_should_fail_if_body_is_none(self) -> None:
         specification = []
         body = None
 
@@ -47,7 +47,7 @@ class TestGcpBodyFieldValidator:
         ):
             validator.validate(body)
 
-    def test_validate_should_fail_if_specification_is_none(self):
+    def test_validate_should_fail_if_specification_is_none(self) -> None:
         specification = None
         body = {}
 
@@ -56,7 +56,7 @@ class TestGcpBodyFieldValidator:
         with pytest.raises(TypeError):
             validator.validate(body)
 
-    def test_validate_should_raise_exception_name_attribute_is_missing_from_specs(self):
+    def test_validate_should_raise_exception_name_attribute_is_missing_from_specs(self) -> None:
         specification = [dict(allow_empty=False)]
         body = {}
 
@@ -65,7 +65,7 @@ class TestGcpBodyFieldValidator:
         with pytest.raises(KeyError):
             validator.validate(body)
 
-    def test_validate_should_raise_exception_if_field_is_not_present(self):
+    def test_validate_should_raise_exception_if_field_is_not_present(self) -> None:
         specification = [dict(name="name", allow_empty=False)]
         body = {}
 
@@ -74,7 +74,7 @@ class TestGcpBodyFieldValidator:
         with pytest.raises(GcpFieldValidationException):
             validator.validate(body)
 
-    def test_validate_should_validate_a_single_field(self):
+    def test_validate_should_validate_a_single_field(self) -> None:
         specification = [dict(name="name", allow_empty=False)]
         body = {"name": "bigquery"}
 
@@ -82,7 +82,7 @@ class TestGcpBodyFieldValidator:
 
         assert validator.validate(body) is None
 
-    def test_validate_should_fail_if_body_is_not_a_dict(self):
+    def test_validate_should_fail_if_body_is_not_a_dict(self) -> None:
         specification = [dict(name="name", allow_empty=False)]
         body = [{"name": "bigquery"}]
 
@@ -91,7 +91,7 @@ class TestGcpBodyFieldValidator:
         with pytest.raises(AttributeError):
             validator.validate(body)
 
-    def test_validate_should_fail_for_set_allow_empty_when_field_is_none(self):
+    def test_validate_should_fail_for_set_allow_empty_when_field_is_none(self) -> None:
         specification = [dict(name="name", allow_empty=True)]
         body = {"name": None}
 
@@ -100,7 +100,7 @@ class TestGcpBodyFieldValidator:
         with pytest.raises(GcpFieldValidationException):
             validator.validate(body)
 
-    def test_validate_should_interpret_allow_empty_clause(self):
+    def test_validate_should_interpret_allow_empty_clause(self) -> None:
         specification = [dict(name="name", allow_empty=True)]
         body = {"name": ""}
 
@@ -108,7 +108,7 @@ class TestGcpBodyFieldValidator:
 
         assert validator.validate(body) is None
 
-    def test_validate_should_raise_if_empty_clause_is_false(self):
+    def test_validate_should_raise_if_empty_clause_is_false(self) -> None:
         specification = [dict(name="name", allow_empty=False)]
         body = {"name": None}
 
@@ -117,7 +117,7 @@ class TestGcpBodyFieldValidator:
         with pytest.raises(GcpFieldValidationException):
             validator.validate(body)
 
-    def test_validate_should_raise_if_version_mismatch_is_found(self):
+    def test_validate_should_raise_if_version_mismatch_is_found(self) -> None:
         specification = [dict(name="name", allow_empty=False, api_version="v2")]
         body = {"name": "value"}
 
@@ -125,7 +125,7 @@ class TestGcpBodyFieldValidator:
 
         validator.validate(body)
 
-    def test_validate_should_interpret_optional_irrespective_of_allow_empty(self):
+    def test_validate_should_interpret_optional_irrespective_of_allow_empty(self) -> None:
         specification = [dict(name="name", allow_empty=False, optional=True)]
         body = {"name": None}
 
@@ -133,7 +133,7 @@ class TestGcpBodyFieldValidator:
 
         assert validator.validate(body) is None
 
-    def test_validate_should_interpret_optional_clause(self):
+    def test_validate_should_interpret_optional_clause(self) -> None:
         specification = [dict(name="name", allow_empty=False, optional=True)]
         body = {}
 
@@ -141,7 +141,7 @@ class TestGcpBodyFieldValidator:
 
         assert validator.validate(body) is None
 
-    def test_validate_should_raise_exception_if_optional_clause_is_false_and_field_not_present(self):
+    def test_validate_should_raise_exception_if_optional_clause_is_false_and_field_not_present(self) -> None:
         specification = [dict(name="name", allow_empty=False, optional=False)]
         body = {}
 
@@ -150,7 +150,7 @@ class TestGcpBodyFieldValidator:
         with pytest.raises(GcpFieldValidationException):
             validator.validate(body)
 
-    def test_validate_should_interpret_dict_type(self):
+    def test_validate_should_interpret_dict_type(self) -> None:
         specification = [dict(name="labels", optional=True, type="dict")]
         body = {"labels": {"one": "value"}}
 
@@ -158,7 +158,7 @@ class TestGcpBodyFieldValidator:
 
         assert validator.validate(body) is None
 
-    def test_validate_should_fail_if_value_is_not_dict_as_per_specs(self):
+    def test_validate_should_fail_if_value_is_not_dict_as_per_specs(self) -> None:
         specification = [dict(name="labels", optional=True, type="dict")]
         body = {"labels": 1}
 
@@ -167,7 +167,7 @@ class TestGcpBodyFieldValidator:
         with pytest.raises(GcpFieldValidationException):
             validator.validate(body)
 
-    def test_validate_should_not_allow_both_type_and_allow_empty_in_a_spec(self):
+    def test_validate_should_not_allow_both_type_and_allow_empty_in_a_spec(self) -> None:
         specification = [dict(name="labels", optional=True, type="dict", allow_empty=True)]
         body = {"labels": 1}
 
@@ -176,7 +176,7 @@ class TestGcpBodyFieldValidator:
         with pytest.raises(GcpValidationSpecificationException):
             validator.validate(body)
 
-    def test_validate_should_allow_type_and_optional_in_a_spec(self):
+    def test_validate_should_allow_type_and_optional_in_a_spec(self) -> None:
         specification = [dict(name="labels", optional=True, type="dict")]
         body = {"labels": {}}
 
@@ -184,7 +184,7 @@ class TestGcpBodyFieldValidator:
 
         assert validator.validate(body) is None
 
-    def test_validate_should_fail_if_union_field_is_not_found(self):
+    def test_validate_should_fail_if_union_field_is_not_found(self) -> None:
         specification = [
             dict(
                 name="an_union",
@@ -200,7 +200,7 @@ class TestGcpBodyFieldValidator:
         validator = GcpBodyFieldValidator(specification, "v1")
         assert validator.validate(body) is None
 
-    def test_validate_should_fail_if_there_is_no_nested_field_for_union(self):
+    def test_validate_should_fail_if_there_is_no_nested_field_for_union(self) -> None:
         specification = [dict(name="an_union", type="union", optional=False, fields=[])]
         body = {}
 
@@ -209,7 +209,7 @@ class TestGcpBodyFieldValidator:
         with pytest.raises(GcpValidationSpecificationException):
             validator.validate(body)
 
-    def test_validate_should_interpret_union_with_one_field(self):
+    def test_validate_should_interpret_union_with_one_field(self) -> None:
         specification = [
             dict(
                 name="an_union",
@@ -224,7 +224,7 @@ class TestGcpBodyFieldValidator:
         validator = GcpBodyFieldValidator(specification, "v1")
         assert validator.validate(body) is None
 
-    def test_validate_should_fail_if_both_field_of_union_is_present(self):
+    def test_validate_should_fail_if_both_field_of_union_is_present(self) -> None:
         specification = [
             dict(
                 name="an_union",
@@ -241,7 +241,7 @@ class TestGcpBodyFieldValidator:
         with pytest.raises(GcpFieldValidationException):
             validator.validate(body)
 
-    def test_validate_should_validate_when_value_matches_regex(self):
+    def test_validate_should_validate_when_value_matches_regex(self) -> None:
         specification = [
             dict(
                 name="an_union",
@@ -256,7 +256,7 @@ class TestGcpBodyFieldValidator:
         validator = GcpBodyFieldValidator(specification, "v1")
         assert validator.validate(body) is None
 
-    def test_validate_should_fail_when_value_does_not_match_regex(self):
+    def test_validate_should_fail_when_value_does_not_match_regex(self) -> None:
         specification = [
             dict(
                 name="an_union",
@@ -272,7 +272,7 @@ class TestGcpBodyFieldValidator:
         with pytest.raises(GcpFieldValidationException):
             validator.validate(body)
 
-    def test_validate_should_raise_if_custom_validation_is_not_true(self):
+    def test_validate_should_raise_if_custom_validation_is_not_true(self) -> None:
         def _int_equal_to_zero(value):
             if int(value) != 0:
                 raise GcpFieldValidationException("The available memory has to be equal to 0")
@@ -284,7 +284,7 @@ class TestGcpBodyFieldValidator:
         with pytest.raises(GcpFieldValidationException):
             validator.validate(body)
 
-    def test_validate_should_not_raise_if_custom_validation_is_true(self):
+    def test_validate_should_not_raise_if_custom_validation_is_true(self) -> None:
         def _int_equal_to_zero(value):
             if int(value) != 0:
                 raise GcpFieldValidationException("The available memory has to be equal to 0")
@@ -295,7 +295,7 @@ class TestGcpBodyFieldValidator:
         validator = GcpBodyFieldValidator(specification, "v1")
         assert validator.validate(body) is None
 
-    def test_validate_should_validate_group_of_specs(self):
+    def test_validate_should_validate_group_of_specs(self) -> None:
         specification = [
             dict(name="name", allow_empty=False),
             dict(name="description", allow_empty=False, optional=True),

@@ -329,7 +329,7 @@ class TestCommandFactory:
                         assert arg.kwargs.get("default") == test_arg[1].get("default")
                         assert arg.kwargs["type"] == test_arg[1]["type"]
 
-    def test_command_factory_builds_nested_subgroup(self, tmp_path):
+    def test_command_factory_builds_nested_subgroup(self, tmp_path) -> None:
         """Methods matching a declared suffix collapse into a nested GroupCommand."""
         temp_file = self._save_temp_operations_py(
             tmp_path=tmp_path,
@@ -356,7 +356,7 @@ class TestCommandFactory:
         assert sorted(c.name for c in state_store.subcommands) == ["get", "list"]
         assert all(isinstance(c, ActionCommand) for c in state_store.subcommands)
 
-    def test_find_subgroup_suffix(self):
+    def test_find_subgroup_suffix(self) -> None:
         """Suffix match is scoped to the declaring operations class."""
         command_factory = CommandFactory()
 
@@ -367,7 +367,7 @@ class TestCommandFactory:
         assert command_factory._find_subgroup_suffix("TaskInstancesOperations", "list") is None
         assert command_factory._find_subgroup_suffix("DagsOperations", "list_state_store") is None
 
-    def test_command_factory_optional_bool_uses_boolean_optional_action(self, tmp_path):
+    def test_command_factory_optional_bool_uses_boolean_optional_action(self, tmp_path) -> None:
         """Optional bool parameters should support --flag and --no-flag forms."""
         temp_file = self._save_temp_operations_py(
             tmp_path=tmp_path,
@@ -396,7 +396,7 @@ class TestCommandFactory:
         assert is_alive_arg.kwargs["default"] is None
         assert is_alive_arg.kwargs["type"] is bool
 
-    def test_command_factory_parses_json_dict_datamodel_fields(self):
+    def test_command_factory_parses_json_dict_datamodel_fields(self) -> None:
         """Dict datamodel fields should parse JSON object CLI values."""
         command_factory = CommandFactory()
         dags_trigger_args = []
@@ -413,7 +413,7 @@ class TestCommandFactory:
 
         assert parsed_conf == {"my-key": "my-value"}
 
-    def test_group_commands_is_stable_across_repeated_access(self):
+    def test_group_commands_is_stable_across_repeated_access(self) -> None:
         """Reading ``group_commands`` twice must not duplicate groups or subcommands."""
         command_factory = CommandFactory()
 
@@ -426,7 +426,7 @@ class TestCommandFactory:
         assert second == first
         assert len(second) == len({name for name, _ in second})
 
-    def test_command_factory_parses_comma_separated_list_fields(self):
+    def test_command_factory_parses_comma_separated_list_fields(self) -> None:
         """List fields should parse comma-separated CLI values as whole items."""
         command_factory = CommandFactory()
 
@@ -434,17 +434,17 @@ class TestCommandFactory:
 
         assert list_type("dag1, dag2") == ["dag1", "dag2"]
 
-    def test_json_dict_type_returns_dict_input_unchanged(self):
+    def test_json_dict_type_returns_dict_input_unchanged(self) -> None:
         """A dict input is returned as-is without re-parsing."""
         value = {"my-key": "my-value"}
 
         assert json_dict_type(value) is value
 
-    def test_json_dict_type_parses_json_object(self):
+    def test_json_dict_type_parses_json_object(self) -> None:
         """A JSON object string is parsed into a dict."""
         assert json_dict_type('{"my-key": "my-value"}') == {"my-key": "my-value"}
 
-    def test_json_dict_type_rejects_invalid_json(self):
+    def test_json_dict_type_rejects_invalid_json(self) -> None:
         """Invalid JSON raises an ArgumentTypeError."""
         with pytest.raises(argparse.ArgumentTypeError, match="invalid JSON object"):
             json_dict_type("{not valid json}")
@@ -453,12 +453,12 @@ class TestCommandFactory:
         "value",
         ["[]", '"string"', "123", "true", "null"],
     )
-    def test_json_dict_type_rejects_non_object_json(self, value):
+    def test_json_dict_type_rejects_non_object_json(self, value) -> None:
         """Valid JSON that is not an object raises an ArgumentTypeError."""
         with pytest.raises(argparse.ArgumentTypeError, match="expected JSON object"):
             json_dict_type(value)
 
-    def test_is_iso_datetime_type_returns_datetime_input_unchanged(self):
+    def test_is_iso_datetime_type_returns_datetime_input_unchanged(self) -> None:
         """A datetime.datetime input is returned as-is without re-parsing."""
 
         value = datetime.datetime(2026, 7, 1, tzinfo=UTC)
@@ -474,36 +474,36 @@ class TestCommandFactory:
             ("2026-07-01T12:34:56Z", "2026-07-01T12:34:56+00:00"),
         ],
     )
-    def test_is_iso_datetime_type_parses_iso_string(self, value, expected):
+    def test_is_iso_datetime_type_parses_iso_string(self, value, expected) -> None:
         """An ISO-8601 datetime string (date-only or full) is parsed into a datetime."""
         assert is_iso_datetime_type(value).isoformat() == expected
 
-    def test_is_iso_datetime_type_rejects_invalid_value(self):
+    def test_is_iso_datetime_type_rejects_invalid_value(self) -> None:
         """A non-parseable string raises an ArgumentTypeError."""
         with pytest.raises(argparse.ArgumentTypeError, match="invalid datetime value"):
             is_iso_datetime_type("not-a-date")
 
-    def test_is_iso_datetime_type_accepts_trailing_z(self):
+    def test_is_iso_datetime_type_accepts_trailing_z(self) -> None:
         """A trailing Z (as emitted by the API) parses on all supported Python versions."""
         assert is_iso_datetime_type("2026-07-01T12:00:00Z") == datetime.datetime(
             2026, 7, 1, 12, 0, 0, tzinfo=UTC
         )
 
-    def test_is_iso_date_type_parses_iso_date(self):
+    def test_is_iso_date_type_parses_iso_date(self) -> None:
         """An ISO-8601 date string is parsed into a datetime.date."""
         assert is_iso_date_type("2026-07-01") == datetime.date(2026, 7, 1)
 
-    def test_is_iso_date_type_returns_date_input_unchanged(self):
+    def test_is_iso_date_type_returns_date_input_unchanged(self) -> None:
         """A datetime.date input is returned as-is without re-parsing."""
         d = datetime.date(2026, 7, 1)
         assert is_iso_date_type(d) is d
 
-    def test_is_iso_date_type_rejects_invalid_value(self):
+    def test_is_iso_date_type_rejects_invalid_value(self) -> None:
         """A non-parseable string raises an ArgumentTypeError."""
         with pytest.raises(argparse.ArgumentTypeError, match="Invalid ISO-8601 date"):
             is_iso_date_type("not-a-date")
 
-    def test_command_factory_required_primitive_param_is_positional(self, tmp_path):
+    def test_command_factory_required_primitive_param_is_positional(self, tmp_path) -> None:
         """Required primitive parameters (no default, not Optional) become positional arguments.
 
         Following the dev-list lazy consensus on ``airflowctl`` parameter style
@@ -568,7 +568,7 @@ class TestCommandFactory:
         assert note_arg.flags == ("--note",)
         assert note_arg.kwargs["default"] is None
 
-    def test_command_factory_primitive_param_with_default_keeps_flag(self, tmp_path):
+    def test_command_factory_primitive_param_with_default_keeps_flag(self, tmp_path) -> None:
         """Primitive parameters with a default value keep the ``--flag`` form."""
         temp_file = self._save_temp_operations_py(
             tmp_path=tmp_path,
@@ -603,7 +603,7 @@ class TestCommandFactory:
             pytest.param("pools", "create", {"--name", "--slots"}, id="pools-create"),
         ],
     )
-    def test_required_datamodel_fields_become_required_flags(self, group, command, required_flags):
+    def test_required_datamodel_fields_become_required_flags(self, group, command, required_flags) -> None:
         """Required fields of a body model are generated as required ``--flags``."""
         command_factory = CommandFactory()
         group_command = next(g for g in command_factory.group_commands if g.name == group)
@@ -617,7 +617,7 @@ class TestCommandFactory:
             if action is BooleanOptionalAction:
                 assert not arg.kwargs.get("required"), "bool flags always have a default"
 
-    def test_optional_datamodel_fields_default_to_none(self):
+    def test_optional_datamodel_fields_default_to_none(self) -> None:
         """Optional non-bool fields stay ``None`` so Pydantic sees them as not provided."""
         command_factory = CommandFactory()
         group_command = next(g for g in command_factory.group_commands if g.name == "connections")
@@ -659,7 +659,7 @@ class TestCommandFactory:
 
         assert missing == []
 
-    def test_required_but_nullable_datamodel_field_stays_optional(self):
+    def test_required_but_nullable_datamodel_field_stays_optional(self) -> None:
         """A field with no default that accepts None (e.g. ``logical_date``) must not become a required flag."""
         command_factory = CommandFactory()
         dags_group = next(g for g in command_factory.group_commands if g.name == "dags")
@@ -671,11 +671,11 @@ class TestCommandFactory:
 
 class TestCliConfigMethods:
     @pytest.mark.parametrize("value", ["0", "-1", "inf", "nan", "abc"])
-    def test_positive_finite_float_rejects_invalid_values(self, value):
+    def test_positive_finite_float_rejects_invalid_values(self, value) -> None:
         with pytest.raises(argparse.ArgumentTypeError, match="invalid positive number"):
             positive_finite_float(value)
 
-    def test_positive_finite_float_accepts_positive_values(self):
+    def test_positive_finite_float_accepts_positive_values(self) -> None:
         assert positive_finite_float("0.5") == 0.5
 
     @pytest.mark.parametrize("method", ["GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"])
@@ -745,7 +745,7 @@ class TestCliConfigMethods:
             "not-found",
         ],
     )
-    def test_safe_call_command_exits_non_zero_for_airflowctl_exceptions(self, raised_exception):
+    def test_safe_call_command_exits_non_zero_for_airflowctl_exceptions(self, raised_exception) -> None:
         def raise_error(_args):
             raise raised_exception
 
@@ -763,7 +763,7 @@ class TestCliConfigMethods:
         ],
         ids=["remote-protocol-error", "read-error", "write-error"],
     )
-    def test_safe_call_command_exits_non_zero_for_httpx_protocol_errors(self, raised_exception):
+    def test_safe_call_command_exits_non_zero_for_httpx_protocol_errors(self, raised_exception) -> None:
         def raise_error(_args):
             raise raised_exception
 
@@ -782,7 +782,7 @@ class TestCliConfigMethods:
         ],
         ids=["read-timeout", "connect-timeout", "write-timeout", "pool-timeout"],
     )
-    def test_safe_call_command_exits_non_zero_for_httpx_timeouts(self, raised_exception):
+    def test_safe_call_command_exits_non_zero_for_httpx_timeouts(self, raised_exception) -> None:
         def raise_error(_args):
             raise raised_exception
 
@@ -791,7 +791,7 @@ class TestCliConfigMethods:
 
         assert ctx.value.code == 1
 
-    def test_safe_call_command_exits_non_zero_for_server_response_error(self):
+    def test_safe_call_command_exits_non_zero_for_server_response_error(self) -> None:
         request = httpx.Request("GET", "http://localhost:8080/api/v2/dags")
         response = httpx.Response(500, request=request, json={"detail": "boom"})
 
@@ -837,7 +837,7 @@ class TestCliConfigMethods:
             ),
         ],
     )
-    def test_safe_call_command_reports_errors_on_stderr(self, raised_exception, expected, capsys):
+    def test_safe_call_command_reports_errors_on_stderr(self, raised_exception, expected, capsys) -> None:
         def raise_error(_args):
             raise raised_exception
 
@@ -869,7 +869,7 @@ class TestCliConfigMethods:
         ],
         ids=["airflowctl", "protocol", "timeout", "http-status", "server-response"],
     )
-    def test_safe_call_command_prints_error_text_containing_markup(self, raised_exception, capsys):
+    def test_safe_call_command_prints_error_text_containing_markup(self, raised_exception, capsys) -> None:
         def raise_error(_args):
             raise raised_exception
 
@@ -960,7 +960,7 @@ class TestCliConfigMethods:
         for text in unexpected:
             assert text not in err
 
-    def test_safe_call_command_reports_non_json_response(self, capsys):
+    def test_safe_call_command_reports_non_json_response(self, capsys) -> None:
         def raise_validation_error(_args):
             PoolResponse.model_validate_json(b"<html>login</html>")
 
@@ -971,7 +971,7 @@ class TestCliConfigMethods:
         err = " ".join(capsys.readouterr().err.split())
         assert "Server returned a non-JSON response for PoolResponse" in err
 
-    def test_add_to_parser_drops_type_for_boolean_optional_action(self):
+    def test_add_to_parser_drops_type_for_boolean_optional_action(self) -> None:
         """Test add_to_parser removes type for BooleanOptionalAction."""
         parser = argparse.ArgumentParser()
         arg = Arg(
@@ -987,7 +987,7 @@ class TestCliConfigMethods:
         assert parser.parse_args(["--run-backwards"]).run_backwards is True
         assert parser.parse_args(["--no-run-backwards"]).run_backwards is False
 
-    def test_merge_commands(self, no_op_method):
+    def test_merge_commands(self, no_op_method) -> None:
         """Test the merge_commands method."""
         # Create two Command objects with different names and help texts
         action_commands_1 = (
@@ -1063,7 +1063,7 @@ class TestCliConfigMethods:
                 assert "subcommand3" in sub_command_names
                 assert "subcommand4" in sub_command_names
 
-    def test_merge_commands_replaces_duplicate_subcommand(self, no_op_method):
+    def test_merge_commands_replaces_duplicate_subcommand(self, no_op_method) -> None:
         generated = GroupCommand(
             name="providers",
             help="Generated providers commands",
@@ -1084,7 +1084,7 @@ class TestCliConfigMethods:
         assert [command.name for command in subcommands] == ["list", "get"]
         assert subcommands[-1].help == "Custom get"
 
-    def test_add_auth_token_to_all_commands(self, no_op_method):
+    def test_add_auth_token_to_all_commands(self, no_op_method) -> None:
         """Test the add_auth_token_to_all_commands method."""
         ARG_1 = Arg(
             flags=("--arg1",),
@@ -1146,7 +1146,7 @@ class TestCliConfigMethods:
             if command.name == "command2":
                 assert command.args == expected_command_2_args
 
-    def test_trigger_dag_run_defaults_logical_date_to_now(self):
+    def test_trigger_dag_run_defaults_logical_date_to_now(self) -> None:
         """Test that trigger command defaults logical_date to now when not provided."""
         from datetime import datetime
 
@@ -1194,7 +1194,7 @@ class TestCliConfigMethods:
         # Also verify timezone is UTC
         assert trigger_body.logical_date.tzinfo is not None, "logical_date should have timezone info"
 
-    def test_apply_datamodel_defaults_trigger_dag_run_with_none(self):
+    def test_apply_datamodel_defaults_trigger_dag_run_with_none(self) -> None:
         """Test _apply_datamodel_defaults sets logical_date to now when None for TriggerDAGRunPostBody."""
         from datetime import datetime
 
@@ -1216,7 +1216,7 @@ class TestCliConfigMethods:
         # Verify timezone is UTC
         assert result["logical_date"].tzinfo is not None, "logical_date should have timezone info"
 
-    def test_apply_datamodel_defaults_trigger_dag_run_with_value(self):
+    def test_apply_datamodel_defaults_trigger_dag_run_with_value(self) -> None:
         """Test _apply_datamodel_defaults preserves existing logical_date for TriggerDAGRunPostBody."""
         from datetime import datetime
 
@@ -1232,7 +1232,7 @@ class TestCliConfigMethods:
         # Should preserve the provided value, not override it
         assert result["logical_date"] == specific_date, "logical_date should not be changed when already set"
 
-    def test_apply_datamodel_defaults_trigger_dag_run_without_logical_date(self):
+    def test_apply_datamodel_defaults_trigger_dag_run_without_logical_date(self) -> None:
         """Test _apply_datamodel_defaults doesn't add logical_date if not present."""
         from airflowctl.api.datamodels.generated import TriggerDAGRunPostBody
 
@@ -1245,7 +1245,7 @@ class TestCliConfigMethods:
         # Should not add logical_date if it wasn't in params
         assert "logical_date" not in result, "logical_date should not be added if not originally present"
 
-    def test_apply_datamodel_defaults_other_datamodel(self):
+    def test_apply_datamodel_defaults_other_datamodel(self) -> None:
         """Test _apply_datamodel_defaults doesn't modify params for other datamodels."""
         from airflowctl.api.datamodels.generated import BackfillPostBody
 
@@ -1258,7 +1258,7 @@ class TestCliConfigMethods:
         # Should return params unchanged for other datamodels
         assert result == params, "Params should be unchanged for non-TriggerDAGRunPostBody datamodels"
 
-    def test_tasks_clear_args_follow_datamodel_defaults(self):
+    def test_tasks_clear_args_follow_datamodel_defaults(self) -> None:
         """Bool flags of ``tasks clear`` keep the ClearTaskInstancesBody defaults so a bare invocation only dry-runs."""
         command_factory = CommandFactory()
         tasks_group = next(
@@ -1279,7 +1279,7 @@ class TestCliConfigMethods:
         assert args_by_flag["--task-ids"].kwargs["type"] is str
         assert "--output" in args_by_flag
 
-    def test_tasks_get_and_list_args_parse(self):
+    def test_tasks_get_and_list_args_parse(self) -> None:
         """``tasks get`` and ``tasks list`` parse positionals and optional flags, and reject missing required args."""
         command_factory = CommandFactory()
         tasks_group = next(
@@ -1352,7 +1352,7 @@ class TestCliConfigMethods:
         with pytest.raises(SystemExit, match=f"Invalid JSON list for {flag}"):
             command_factory._apply_datamodel_defaults(ClearTaskInstancesBody, {field: '["oops'})
 
-    def test_clear_task_instances_body_accepts_parsed_list_fields(self):
+    def test_clear_task_instances_body_accepts_parsed_list_fields(self) -> None:
         """Test the parsed --task-instance-ids and --whole-expansion-ids values validate."""
         command_factory = CommandFactory()
         params = command_factory._apply_datamodel_defaults(
@@ -1365,7 +1365,7 @@ class TestCliConfigMethods:
         assert [str(ti_id) for ti_id in body.task_instance_ids.root] == [UUID_A, UUID_B]
         assert [str(ti_id) for ti_id in body.whole_expansion_ids] == [UUID_A]
 
-    def test_validate_datamodel_returns_model_for_valid_params(self):
+    def test_validate_datamodel_returns_model_for_valid_params(self) -> None:
         """Test _validate_datamodel returns the validated datamodel when all required fields are given."""
         command_factory = CommandFactory()
         body = command_factory._validate_datamodel(
@@ -1376,7 +1376,7 @@ class TestCliConfigMethods:
         assert body.connection_id == "my_conn"
         assert body.conn_type == "http"
 
-    def test_validate_datamodel_reports_missing_required_fields_as_flags(self):
+    def test_validate_datamodel_reports_missing_required_fields_as_flags(self) -> None:
         """Test missing required fields are reported as CLI flags instead of a pydantic traceback."""
         command_factory = CommandFactory()
         with pytest.raises(SystemExit) as ctx:
@@ -1386,7 +1386,7 @@ class TestCliConfigMethods:
         assert "the following arguments are required: --connection-id, --conn-type" in message
         assert "ValidationError" not in message
 
-    def test_validate_datamodel_does_not_report_optional_fields_as_missing(self):
+    def test_validate_datamodel_does_not_report_optional_fields_as_missing(self) -> None:
         """Test an unset optional field is not reported as a missing argument."""
         command_factory = CommandFactory()
         with pytest.raises(SystemExit) as ctx:
@@ -1399,7 +1399,7 @@ class TestCliConfigMethods:
         assert "--connection-id" not in message
         assert "--host" not in message
 
-    def test_validate_datamodel_reports_invalid_values_with_flag_name(self):
+    def test_validate_datamodel_reports_invalid_values_with_flag_name(self) -> None:
         """Test a value of the wrong type is reported against its flag, not as a missing argument."""
         command_factory = CommandFactory()
         with pytest.raises(SystemExit) as ctx:
@@ -1411,7 +1411,7 @@ class TestCliConfigMethods:
         assert "--port" in message
         assert "required" not in message
 
-    def test_create_command_without_required_option_is_rejected_by_parser(self, capsys):
+    def test_create_command_without_required_option_is_rejected_by_parser(self, capsys) -> None:
         """Test argparse rejects ``connections create`` without --conn-type: exit code 2, message on stderr."""
         parser = cli_parser.get_parser()
 
@@ -1449,7 +1449,7 @@ class TestCliConfigMethods:
                         return
         pytest.fail(f"Auto-generated command not found: {group_name} {subcommand_name}")
 
-    def test_command_factory_wires_iso_parser_to_datetime_params(self):
+    def test_command_factory_wires_iso_parser_to_datetime_params(self) -> None:
         """A generated datetime CLI arg parses an ISO date end to end."""
         command_factory = CommandFactory()
         dagrun_list_args = []
@@ -1509,7 +1509,7 @@ class TestCliConfigMethods:
         if limit_is_forwarded:
             assert call_kwargs["limit"] == parsed_limit
 
-    def test_primitive_param_defaulting_to_none_is_still_forwarded(self, monkeypatch):
+    def test_primitive_param_defaulting_to_none_is_still_forwarded(self, monkeypatch) -> None:
         """Only a non-None signature default is worth protecting, so ``state: str | None = None`` still goes through."""
         call_kwargs = self._call_generated_command(monkeypatch, DagRunOperations, "list")
 
@@ -1517,7 +1517,7 @@ class TestCliConfigMethods:
 
     @mock.patch.object(AirflowConsole, "print_as", autospec=True)
     @mock.patch.object(ConnectionsOperations, "test", autospec=True)
-    def test_connections_test_reaches_the_printer(self, mocked_test, mocked_print_as):
+    def test_connections_test_reaches_the_printer(self, mocked_test, mocked_print_as) -> None:
         """``connections test`` has no CRUD-verb prefix, so argparse used to leave ``args.output`` undefined."""
         mocked_test.return_value = ConnectionTestResponse(status=True, message="ok")
         args = cli_parser.get_parser().parse_args(
@@ -1546,7 +1546,7 @@ class TestCliConfigMethods:
 
     @mock.patch.object(AirflowConsole, "print_as", autospec=True)
     @mock.patch.object(ConnectionsOperations, "create_defaults", autospec=True)
-    def test_operation_returning_none_prints_success(self, mocked_create_defaults, mocked_print_as):
+    def test_operation_returning_none_prints_success(self, mocked_create_defaults, mocked_print_as) -> None:
         """An operation that returns nothing is reported as a successful operation row."""
         mocked_create_defaults.return_value = None
         args = cli_parser.get_parser().parse_args(["connections", "create-defaults"])
@@ -1581,7 +1581,7 @@ class TestCliConfigMethods:
 
         assert parse(capsys.readouterr().out) == expected
 
-    def test_list_of_records_prints_records_unwrapped(self, api_client_maker, capsys):
+    def test_list_of_records_prints_records_unwrapped(self, api_client_maker, capsys) -> None:
         pools: list[dict[str, Any]] = [
             {
                 "name": name,
@@ -1611,7 +1611,7 @@ class TestCliConfigMethods:
         assert [row["name"] for row in rows] == ["default_pool", "etl"]
         assert all(row.keys() == pools[0].keys() for row in rows)
 
-    def test_nested_single_key_list_is_not_split_into_rows(self, api_client_maker, capsys):
+    def test_nested_single_key_list_is_not_split_into_rows(self, api_client_maker, capsys) -> None:
         api_client = api_client_maker(
             path="/api/v2/dags/example/dagRuns/manual_run",
             response_json={
@@ -1682,7 +1682,7 @@ class TestCliConfigMethods:
     )
     @mock.patch.object(AirflowConsole, "print_as", autospec=True)
     @mock.patch.object(DagsOperations, "update", autospec=True)
-    def test_dags_update_requires_exactly_one_state(self, mocked_update, mocked_print_as, extra_argv):
+    def test_dags_update_requires_exactly_one_state(self, mocked_update, mocked_print_as, extra_argv) -> None:
         args = cli_parser.get_parser().parse_args(["dags", "update", "my_dag", *extra_argv])
 
         with pytest.raises(
@@ -1716,7 +1716,7 @@ class TestCliConfigMethods:
 
     @mock.patch.object(AirflowConsole, "print_as", autospec=True)
     @mock.patch.object(PoolsOperations, "update", autospec=True)
-    def test_pools_update_requires_include_deferred(self, mocked_update, mocked_print_as):
+    def test_pools_update_requires_include_deferred(self, mocked_update, mocked_print_as) -> None:
         """Omitting ``--include-deferred`` must neither send ``include_deferred=False`` nor reach the server."""
         args = cli_parser.get_parser().parse_args(["pools", "update", "--pool", "p", "--slots", "10"])
 
@@ -1759,7 +1759,7 @@ class TestCliConfigMethods:
         assert isinstance(backfill, BackfillPostBody)
         assert backfill.run_on_latest_version is expected_run_on_latest_version
 
-    def test_parser_resolves_nested_subcommand(self):
+    def test_parser_resolves_nested_subcommand(self) -> None:
         """The parser descends into the state-store subgroup, binds the func, and keeps the auth token."""
         args = cli_parser.get_parser().parse_args(
             ["taskinstances", "state-store", "list", "my_dag", "my_run", "my_task"]

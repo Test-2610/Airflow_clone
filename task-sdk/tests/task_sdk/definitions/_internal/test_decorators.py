@@ -37,7 +37,7 @@ class TestExternalPythonDecorator:
         ],
         ids=["without_parens", "parens", "with_args", "nested_without_parens", "nested_with_parens"],
     )
-    def test_remove_task_decorator(self, decorators: list[str], expected_decorators: list[str]):
+    def test_remove_task_decorator(self, decorators: list[str], expected_decorators: list[str]) -> None:
         concated_decorators = "\n".join(decorators)
         expected_decorator = "\n".join(expected_decorators)
         SCRIPT = dedent(
@@ -53,7 +53,7 @@ class TestExternalPythonDecorator:
         assert res == expected_source
 
 
-def test_sdk_import_does_not_load_libcst():
+def test_sdk_import_does_not_load_libcst() -> None:
     code = dedent(
         """
         import sys

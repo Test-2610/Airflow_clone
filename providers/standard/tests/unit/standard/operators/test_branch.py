@@ -69,13 +69,13 @@ class ChooseNoneBranch(BaseBranchOperator):
         return None
 
 
-def test_choose_branch_is_abstract():
+def test_choose_branch_is_abstract() -> None:
     with pytest.raises(NotImplementedError):
         BaseBranchOperator(task_id="make_choice").choose_branch({})
 
 
 class TestBranchOperator:
-    def test_without_dag_run(self, dag_maker):
+    def test_without_dag_run(self, dag_maker) -> None:
         """This checks the defensive against non-existent tasks in a dag run"""
         dag_id = "branch_operator_test"
         triggered_by_kwargs = {"triggered_by": DagRunTriggeredByType.TEST} if AIRFLOW_V_3_0_PLUS else {}
@@ -114,7 +114,7 @@ class TestBranchOperator:
                 else:
                     raise Exception
 
-    def test_branch_list_without_dag_run(self, dag_maker):
+    def test_branch_list_without_dag_run(self, dag_maker) -> None:
         """This checks if the BranchOperator supports branching off to a list of tasks."""
         dag_id = "branch_operator_test"
         triggered_by_kwargs = {"triggered_by": DagRunTriggeredByType.TEST} if AIRFLOW_V_3_0_PLUS else {}
@@ -158,7 +158,7 @@ class TestBranchOperator:
                 else:
                     raise Exception
 
-    def test_with_dag_run(self, dag_maker):
+    def test_with_dag_run(self, dag_maker) -> None:
         dag_id = "branch_operator_test"
         triggered_by_kwargs = {"triggered_by": DagRunTriggeredByType.TEST} if AIRFLOW_V_3_0_PLUS else {}
         with dag_maker(
@@ -214,7 +214,7 @@ class TestBranchOperator:
                 else:
                     raise Exception
 
-    def test_none_branch_skips_all_downstream(self, dag_maker):
+    def test_none_branch_skips_all_downstream(self, dag_maker) -> None:
         dag_id = "branch_operator_test"
         triggered_by_kwargs = {"triggered_by": DagRunTriggeredByType.TEST} if AIRFLOW_V_3_0_PLUS else {}
         with dag_maker(
@@ -267,7 +267,7 @@ class TestBranchOperator:
             ):
                 assert ti.state == expected[ti.task_id]
 
-    def test_with_skip_in_branch_downstream_dependencies(self, dag_maker):
+    def test_with_skip_in_branch_downstream_dependencies(self, dag_maker) -> None:
         dag_id = "branch_operator_test"
         triggered_by_kwargs = {"triggered_by": DagRunTriggeredByType.TEST} if AIRFLOW_V_3_0_PLUS else {}
         with dag_maker(
@@ -317,7 +317,7 @@ class TestBranchOperator:
             else:
                 raise Exception
 
-    def test_xcom_push(self, dag_maker):
+    def test_xcom_push(self, dag_maker) -> None:
         dag_id = "branch_operator_test"
 
         triggered_by_kwargs = (
@@ -360,7 +360,7 @@ class TestBranchOperator:
                 XCOM_SKIPMIXIN_FOLLOWED: ["branch_1"]
             }
 
-    def test_with_dag_run_task_groups(self, dag_maker):
+    def test_with_dag_run_task_groups(self, dag_maker) -> None:
         dag_id = "branch_operator_test"
         triggered_by_kwargs = {"triggered_by": DagRunTriggeredByType.TEST} if AIRFLOW_V_3_0_PLUS else {}
         with dag_maker(

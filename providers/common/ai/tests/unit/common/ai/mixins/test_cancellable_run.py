@@ -71,7 +71,7 @@ class TestRunAgentSync:
         # The token is dropped once the run returns so a later on_kill is a no-op.
         assert mixin._cancellation_token is None
 
-    def test_clears_token_when_run_raises(self):
+    def test_clears_token_when_run_raises(self) -> None:
         mixin = CancellableAgentRunMixin()
         agent = MagicMock(spec=["run_sync"])
         agent.run_sync.side_effect = RuntimeError("boom")
@@ -95,7 +95,7 @@ class TestFallbackChainExhausted:
         ):
             yield
 
-    def test_group_is_raised_again_as_chain_error_with_members_in_chain_order(self):
+    def test_group_is_raised_again_as_chain_error_with_members_in_chain_order(self) -> None:
         # Without the ``except FallbackExceptionGroup`` in run_agent_sync the run raises the bare
         # group, and ``pytest.raises(FallbackChainExhaustedError)`` fails.
         chain = FallbackModel(FunctionModel(_failing_member(429)), FunctionModel(_failing_member(400)))
@@ -115,7 +115,7 @@ class TestFallbackChainExhausted:
         assert error.recorded_steps is None
 
     @pytest.mark.usefixtures("task_context")
-    def test_inside_a_task_without_a_journal_reports_no_progress(self):
+    def test_inside_a_task_without_a_journal_reports_no_progress(self) -> None:
         chain = FallbackModel(FunctionModel(_failing_member(429)), FunctionModel(_failing_member(400)))
 
         with pytest.raises(FallbackChainExhaustedError) as caught:
@@ -125,7 +125,7 @@ class TestFallbackChainExhausted:
         assert caught.value.recorded_steps is None
 
     @pytest.mark.usefixtures("task_context")
-    def test_inside_a_task_reports_the_journal_an_attempt_already_kept(self):
+    def test_inside_a_task_reports_the_journal_an_attempt_already_kept(self) -> None:
         journal = journal_module.current_journal()
         assert journal is not None
         journal.stats.recorded["model"] = 1
@@ -177,7 +177,7 @@ class TestFallbackChainExhausted:
         second = run_attempt()
         assert (second.replayed_steps, second.recorded_steps) == (2, 2)
 
-    def test_error_that_is_already_a_chain_error_is_not_wrapped_again(self):
+    def test_error_that_is_already_a_chain_error_is_not_wrapped_again(self) -> None:
         agent = MagicMock(spec=["run_sync"])
         original = FallbackChainExhaustedError("all failed", [RuntimeError("a")])
         agent.run_sync.side_effect = original
@@ -189,13 +189,13 @@ class TestFallbackChainExhausted:
 
 
 class TestOnKill:
-    def test_noop_when_no_run_active(self):
+    def test_noop_when_no_run_active(self) -> None:
         mixin = CancellableAgentRunMixin()
         mixin.log = MagicMock()
         # No run in flight: on_kill must not raise and must not cancel anything.
         mixin.on_kill()
 
-    def test_cancels_active_token_off_the_calling_thread(self):
+    def test_cancels_active_token_off_the_calling_thread(self) -> None:
         """cancel() only interrupts a blocked run_sync when issued from a thread other than
         the one running the run. on_kill runs in the SIGTERM handler on that same thread, so
         it must hand the cancel to a separate thread. An inline cancel would run on the
@@ -218,7 +218,7 @@ class TestOnKill:
 
 class TestOnKillMroBinding:
     @pytest.mark.parametrize("operator_cls", [AgentOperator, LLMOperator])
-    def test_operator_on_kill_resolves_to_mixin(self, operator_cls):
+    def test_operator_on_kill_resolves_to_mixin(self, operator_cls) -> None:
         """The mixin must precede BaseOperator in the bases so its on_kill wins. Reordering it
         after BaseOperator (to match the sibling mixins) would silently restore the no-op and
         disable kill-time cancellation, which the direct on_kill tests above would not catch."""

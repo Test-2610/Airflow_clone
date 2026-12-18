@@ -34,7 +34,7 @@ class TestEC2InstanceLink(BaseAwsLinksTestCase):
 
     INSTANCE_ID = "i-xxxxxxxxxxxx"
 
-    def test_extra_link(self, mock_supervisor_comms):
+    def test_extra_link(self, mock_supervisor_comms) -> None:
         if AIRFLOW_V_3_0_PLUS and mock_supervisor_comms:
             mock_supervisor_comms.send.return_value = XComResult(
                 key=self.link_class.key,
@@ -62,12 +62,12 @@ class TestEC2InstanceDashboardLink(BaseAwsLinksTestCase):
     BASE_URL = "https://console.aws.amazon.com/ec2/home"
     INSTANCE_IDS = ["i-xxxxxxxxxxxx", "i-yyyyyyyyyyyy"]
 
-    def test_instance_id_filter(self):
+    def test_instance_id_filter(self) -> None:
         instance_list = ",:".join(self.INSTANCE_IDS)
         result = EC2InstanceDashboardLink.format_instance_id_filter(self.INSTANCE_IDS)
         assert result == instance_list
 
-    def test_extra_link(self, mock_supervisor_comms):
+    def test_extra_link(self, mock_supervisor_comms) -> None:
         instance_list = ",:".join(self.INSTANCE_IDS)
         if AIRFLOW_V_3_0_PLUS and mock_supervisor_comms:
             mock_supervisor_comms.send.return_value = XComResult(
@@ -92,7 +92,7 @@ class TestVpcEndpointLink(BaseAwsLinksTestCase):
 
     ENDPOINT_ID = "vpce-0123456789abcdef0"
 
-    def test_extra_link(self, mock_supervisor_comms):
+    def test_extra_link(self, mock_supervisor_comms) -> None:
         if AIRFLOW_V_3_0_PLUS and mock_supervisor_comms:
             mock_supervisor_comms.send.return_value = XComResult(
                 key=self.link_class.key,

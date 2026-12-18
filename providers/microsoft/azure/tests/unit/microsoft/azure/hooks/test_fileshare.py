@@ -72,19 +72,19 @@ class TestAzureFileshareHook:
             ),
         )
 
-    def test_key_and_connection(self):
+    def test_key_and_connection(self) -> None:
         hook = AzureFileShareHook(azure_fileshare_conn_id="azure_fileshare_test_key")
         assert hook._conn_id == "azure_fileshare_test_key"
         share_client = hook.share_service_client
         assert isinstance(share_client, ShareServiceClient)
 
-    def test_azure_default_share_service_client(self):
+    def test_azure_default_share_service_client(self) -> None:
         hook = AzureFileShareHook(azure_fileshare_conn_id="azure_default")
         assert hook._conn_id == "azure_default"
         share_client = hook.share_service_client
         assert isinstance(share_client, ShareServiceClient)
 
-    def test_azure_default_share_directory_client(self):
+    def test_azure_default_share_directory_client(self) -> None:
         hook = AzureFileShareHook(
             azure_fileshare_conn_id="azure_default", share_name="share", directory_path="directory"
         )
@@ -92,7 +92,7 @@ class TestAzureFileshareHook:
         share_client = hook.share_directory_client
         assert isinstance(share_client, ShareDirectoryClient)
 
-    def test_azure_default_share_file_client(self):
+    def test_azure_default_share_file_client(self) -> None:
         hook = AzureFileShareHook(
             azure_fileshare_conn_id="azure_default", share_name="share", file_path="file"
         )
@@ -100,14 +100,14 @@ class TestAzureFileshareHook:
         share_client = hook.share_file_client
         assert isinstance(share_client, ShareFileClient)
 
-    def test_sas_token(self):
+    def test_sas_token(self) -> None:
         hook = AzureFileShareHook(azure_fileshare_conn_id="azure_fileshare_extras")
         assert hook._conn_id == "azure_fileshare_extras"
         share_client = hook.share_service_client
         assert isinstance(share_client, ShareServiceClient)
 
     @mock.patch(f"{MODULE}.ShareDirectoryClient", autospec=True)
-    def test_check_for_directory(self, mock_service):
+    def test_check_for_directory(self, mock_service) -> None:
         mock_instance = mock_service.return_value
         mock_instance.exists.return_value = True
         hook = AzureFileShareHook(
@@ -117,7 +117,7 @@ class TestAzureFileshareHook:
         mock_instance.exists.assert_called_once_with()
 
     @mock.patch(f"{MODULE}.ShareFileClient", autospec=True)
-    def test_load_data(self, mock_service):
+    def test_load_data(self, mock_service) -> None:
         mock_instance = mock_service.return_value
         hook = AzureFileShareHook(
             azure_fileshare_conn_id="azure_fileshare_extras", share_name="share", file_path="file"
@@ -126,7 +126,7 @@ class TestAzureFileshareHook:
         mock_instance.upload_file.assert_called_once_with("big string")
 
     @mock.patch(f"{MODULE}.ShareDirectoryClient", autospec=True)
-    def test_list_directories_and_files(self, mock_service):
+    def test_list_directories_and_files(self, mock_service) -> None:
         mock_instance = mock_service.return_value
         hook = AzureFileShareHook(
             azure_fileshare_conn_id="azure_fileshare_extras", share_name="share", directory_path="directory"
@@ -135,7 +135,7 @@ class TestAzureFileshareHook:
         mock_instance.list_directories_and_files.assert_called_once_with()
 
     @mock.patch(f"{MODULE}.ShareDirectoryClient", autospec=True)
-    def test_list_files(self, mock_service):
+    def test_list_files(self, mock_service) -> None:
         mock_instance = mock_service.return_value
         mock_instance.list_directories_and_files.return_value = [
             FileProperties(name="file1"),
@@ -151,7 +151,7 @@ class TestAzureFileshareHook:
         mock_instance.list_directories_and_files.assert_called_once_with()
 
     @mock.patch(f"{MODULE}.ShareDirectoryClient", autospec=True)
-    def test_create_directory(self, mock_service):
+    def test_create_directory(self, mock_service) -> None:
         mock_instance = mock_service.return_value
         hook = AzureFileShareHook(
             azure_fileshare_conn_id="azure_fileshare_extras", share_name="share", directory_path="directory"
@@ -160,7 +160,7 @@ class TestAzureFileshareHook:
         mock_instance.create_directory.assert_called_once_with()
 
     @mock.patch(f"{MODULE}.ShareFileClient", autospec=True)
-    def test_get_file(self, mock_service):
+    def test_get_file(self, mock_service) -> None:
         mock_instance = mock_service.return_value
         hook = AzureFileShareHook(
             azure_fileshare_conn_id="azure_fileshare_extras", share_name="share", file_path="file"
@@ -169,7 +169,7 @@ class TestAzureFileshareHook:
         mock_instance.download_file.assert_called_once_with()
 
     @mock.patch(f"{MODULE}.ShareFileClient", autospec=True)
-    def test_get_file_to_stream(self, mock_service):
+    def test_get_file_to_stream(self, mock_service) -> None:
         mock_instance = mock_service.return_value
         hook = AzureFileShareHook(
             azure_fileshare_conn_id="azure_fileshare_extras", share_name="share", file_path="file"
@@ -179,21 +179,21 @@ class TestAzureFileshareHook:
         mock_instance.download_file.assert_called_once_with()
 
     @mock.patch(f"{MODULE}.ShareServiceClient", autospec=True)
-    def test_create_share(self, mock_service):
+    def test_create_share(self, mock_service) -> None:
         mock_instance = mock_service.return_value
         hook = AzureFileShareHook(azure_fileshare_conn_id="azure_fileshare_extras")
         hook.create_share(share_name="my_share")
         mock_instance.create_share.assert_called_once_with("my_share")
 
     @mock.patch(f"{MODULE}.ShareServiceClient", autospec=True)
-    def test_delete_share(self, mock_service):
+    def test_delete_share(self, mock_service) -> None:
         mock_instance = mock_service.return_value
         hook = AzureFileShareHook(azure_fileshare_conn_id="azure_fileshare_extras")
         hook.delete_share("my_share")
         mock_instance.delete_share.assert_called_once_with("my_share")
 
     @mock.patch(f"{MODULE}.ShareServiceClient", autospec=True)
-    def test_connection_success(self, mock_service):
+    def test_connection_success(self, mock_service) -> None:
         mock_instance = mock_service.return_value
         hook = AzureFileShareHook(azure_fileshare_conn_id="azure_fileshare_extras")
         mock_instance.list_shares.return_value = ["test_container"]
@@ -202,7 +202,7 @@ class TestAzureFileshareHook:
         assert msg == "Successfully connected to Azure File Share."
 
     @mock.patch(f"{MODULE}.ShareServiceClient", autospec=True)
-    def test_connection_failure(self, mock_service):
+    def test_connection_failure(self, mock_service) -> None:
         mock_instance = mock_service.return_value
         hook = AzureFileShareHook(azure_fileshare_conn_id="azure_fileshare_extras")
         mock_instance.list_shares.side_effect = Exception("Test Connection Failure")

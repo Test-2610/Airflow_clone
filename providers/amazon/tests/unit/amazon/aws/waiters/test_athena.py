@@ -26,7 +26,7 @@ from airflow.providers.amazon.aws.hooks.athena import AthenaHook
 
 
 class TestAthenaSparkCustomWaiters:
-    def test_calculation_terminal_waiter(self):
+    def test_calculation_terminal_waiter(self) -> None:
         assert "spark_calculation_terminal" in AthenaHook().list_waiters()
 
 
@@ -45,7 +45,7 @@ class TestAthenaSparkCalculationTerminalWaiter:
             yield mock_getter
 
     @pytest.mark.parametrize("state", ["COMPLETED", "FAILED", "CANCELED"])
-    def test_terminal_state_ends_wait(self, state, mock_get_calculation):
+    def test_terminal_state_ends_wait(self, state, mock_get_calculation) -> None:
         mock_get_calculation.return_value = {"Status": {"State": state}}
 
         AthenaHook().get_waiter(self.WAITER_NAME).wait(
@@ -61,7 +61,7 @@ class TestAthenaSparkCalculationTerminalWaiter:
         "intermediate",
         ["CREATING", "CREATED", "QUEUED", "RUNNING", "CANCELING"],
     )
-    def test_nonterminal_state_retries_then_completes(self, intermediate, mock_get_calculation):
+    def test_nonterminal_state_retries_then_completes(self, intermediate, mock_get_calculation) -> None:
         mock_get_calculation.side_effect = [
             {"Status": {"State": intermediate}},
             {"Status": {"State": intermediate}},
@@ -79,7 +79,7 @@ class TestAthenaSparkCalculationTerminalWaiter:
             mock.call(CalculationExecutionId=self.CALCULATION_EXECUTION_ID),
         ]
 
-    def test_running_state_exhausts_attempts(self, mock_get_calculation):
+    def test_running_state_exhausts_attempts(self, mock_get_calculation) -> None:
         mock_get_calculation.return_value = {"Status": {"State": "RUNNING"}}
 
         with pytest.raises(botocore.exceptions.WaiterError, match="Max attempts exceeded"):

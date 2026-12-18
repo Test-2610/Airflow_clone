@@ -22,13 +22,13 @@ from airflow.sdk.definitions.asset.access_control import AssetAccessControl
 
 
 class TestAssetAccessControl:
-    def test_defaults(self):
+    def test_defaults(self) -> None:
         ac = AssetAccessControl()
         assert ac.producer_teams == []
         assert ac.consumer_teams is None
         assert ac.allow_global is True
 
-    def test_explicit_values(self):
+    def test_explicit_values(self) -> None:
         ac = AssetAccessControl(
             producer_teams=["team_a", "team_b"],
             consumer_teams=["team_c"],
@@ -49,7 +49,7 @@ class TestAssetAccessControl:
             ["team_a", "  ", "team_b"],
         ],
     )
-    def test_rejects_invalid_producer_teams(self, teams):
+    def test_rejects_invalid_producer_teams(self, teams) -> None:
         with pytest.raises(ValueError, match="producer_teams"):
             AssetAccessControl(producer_teams=teams)
 
@@ -64,7 +64,7 @@ class TestAssetAccessControl:
             ["team_a", "  ", "team_b"],
         ],
     )
-    def test_rejects_invalid_consumer_teams(self, teams):
+    def test_rejects_invalid_consumer_teams(self, teams) -> None:
         with pytest.raises(ValueError, match="consumer_teams"):
             AssetAccessControl(consumer_teams=teams)
 
@@ -78,7 +78,7 @@ class TestAssetAccessControl:
             ["team_with_underscores"],
         ],
     )
-    def test_accepts_valid_producer_teams(self, teams):
+    def test_accepts_valid_producer_teams(self, teams) -> None:
         ac = AssetAccessControl(producer_teams=teams)
         assert ac.producer_teams == teams
 
@@ -92,10 +92,10 @@ class TestAssetAccessControl:
             ["team_with_underscores"],
         ],
     )
-    def test_accepts_valid_consumer_teams(self, teams):
+    def test_accepts_valid_consumer_teams(self, teams) -> None:
         ac = AssetAccessControl(consumer_teams=teams)
         assert ac.consumer_teams == teams
 
-    def test_allow_global_must_be_bool(self):
+    def test_allow_global_must_be_bool(self) -> None:
         with pytest.raises(TypeError):
             AssetAccessControl(allow_global="yes")

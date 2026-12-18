@@ -29,11 +29,11 @@ PATH = "executor_callbacks/dag1/run1/cb1"
 
 class TestValidateLogPathComponent:
     @pytest.mark.parametrize("component", ["my_dag", "manual__2024-01-01T00:00:00+00:00", "abc.123~x@y"])
-    def test_valid_components_pass(self, component):
+    def test_valid_components_pass(self, component) -> None:
         assert validate_log_path_component(component) == component
 
     @pytest.mark.parametrize("component", ["..", ".", "a/b", "a\\b", "", "a b", "../etc"])
-    def test_unsafe_components_raise(self, component):
+    def test_unsafe_components_raise(self, component) -> None:
         with pytest.raises(ValueError, match="Invalid log path component"):
             validate_log_path_component(component)
 
@@ -44,17 +44,17 @@ class TestReadLogsAtPath:
         with conf_vars({("logging", "base_log_folder"): str(tmp_path / "logs")}):
             yield tmp_path / "logs"
 
-    def test_no_logs_found_yields_message(self):
+    def test_no_logs_found_yields_message(self) -> None:
         assert [m.event for m in read_logs_at_path(PATH)] == ["No logs found."]
 
-    def test_reads_local_logs(self, log_folder):
+    def test_reads_local_logs(self, log_folder) -> None:
         log_dir = log_folder / "executor_callbacks" / "dag1" / "run1"
         log_dir.mkdir(parents=True)
         (log_dir / "cb1").write_text("local line\n")
 
         assert "local line" in [m.event for m in read_logs_at_path(PATH)]
 
-    def test_symlink_escaping_log_folder_is_skipped(self, log_folder, tmp_path):
+    def test_symlink_escaping_log_folder_is_skipped(self, log_folder, tmp_path) -> None:
         secret = tmp_path / "secret"
         secret.write_text("secret data\n")
         log_dir = log_folder / "executor_callbacks" / "dag1" / "run1"

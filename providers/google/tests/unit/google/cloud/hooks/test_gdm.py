@@ -46,7 +46,7 @@ class TestDeploymentManagerHook:
             self.gdm_hook = GoogleDeploymentManagerHook(gcp_conn_id="test")
 
     @mock.patch("airflow.providers.google.cloud.hooks.gdm.GoogleDeploymentManagerHook.get_conn")
-    def test_list_deployments(self, mock_get_conn):
+    def test_list_deployments(self, mock_get_conn) -> None:
         response1 = {"deployments": [{"id": "deployment1", "name": "test-deploy1"}], "pageToken": None}
         response2 = {"deployments": [{"id": "deployment2", "name": "test-deploy2"}], "pageToken": None}
 
@@ -79,7 +79,7 @@ class TestDeploymentManagerHook:
         ]
 
     @mock.patch("airflow.providers.google.cloud.hooks.gdm.GoogleDeploymentManagerHook.get_conn")
-    def test_delete_deployment(self, mock_get_conn):
+    def test_delete_deployment(self, mock_get_conn) -> None:
         self.gdm_hook.delete_deployment(project_id=TEST_PROJECT, deployment=TEST_DEPLOYMENT)
         mock_get_conn.assert_called_once_with()
         mock_get_conn.return_value.deployments().delete.assert_called_once_with(
@@ -87,7 +87,7 @@ class TestDeploymentManagerHook:
         )
 
     @mock.patch("airflow.providers.google.cloud.hooks.gdm.GoogleDeploymentManagerHook.get_conn")
-    def test_delete_deployment_delete_fails(self, mock_get_conn):
+    def test_delete_deployment_delete_fails(self, mock_get_conn) -> None:
         resp = {"error": {"errors": [{"message": "error deleting things.", "domain": "global"}]}}
 
         mock_get_conn.return_value.deployments.return_value.delete.return_value.execute.return_value = resp

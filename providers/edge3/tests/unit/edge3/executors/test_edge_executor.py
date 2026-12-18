@@ -81,7 +81,7 @@ SCHEDULER_EXECUTOR_LOADER = (
         ),
     ],
 )
-def test_tracking_projects_keys_and_only_needed_commands(session, monkeypatch, uuid_executor):
+def test_tracking_projects_keys_and_only_needed_commands(session, monkeypatch, uuid_executor) -> None:
     monkeypatch.setattr(EdgeExecutor, "supports_task_instance_uuid", uuid_executor)
     executor = EdgeExecutor()
     executor.team_name = "projection"
@@ -262,7 +262,7 @@ class TestEdgeExecutor:
         ],
     )
     @patch(f"{Stats.__module__}.Stats.timer")
-    def test_sync_duration_metric_tags_team_name(self, mock_stats_timer, team_name, expected_tags):
+    def test_sync_duration_metric_tags_team_name(self, mock_stats_timer, team_name, expected_tags) -> None:
         executor = EdgeExecutor(team_name=team_name)
 
         with (
@@ -286,7 +286,7 @@ class TestEdgeExecutor:
         ],
     )
     @patch.object(EdgeExecutor, "_purge_jobs")
-    def test_sync_survives_only_deadlocks(self, mock_purge_jobs, orig_args, orig_attrs, survives):
+    def test_sync_survives_only_deadlocks(self, mock_purge_jobs, orig_args, orig_attrs, survives) -> None:
         """A deadlock while purging is rolled back and left for the next heartbeat; other errors raise."""
         executor = EdgeExecutor()
         orig = Exception(*orig_args)
@@ -307,7 +307,7 @@ class TestEdgeExecutor:
     @patch("airflow.providers.edge3.executors.edge_executor.EdgeExecutor.running_state")
     @patch("airflow.providers.edge3.executors.edge_executor.EdgeExecutor.success")
     @patch("airflow.providers.edge3.executors.edge_executor.EdgeExecutor.fail")
-    def test_sync(self, mock_fail, mock_success, mock_running_state):
+    def test_sync(self, mock_fail, mock_success, mock_running_state) -> None:
         executor = EdgeExecutor()
 
         def remove_from_running(key: TaskInstanceKey):
@@ -404,7 +404,7 @@ class TestEdgeExecutor:
         mock_success.assert_not_called()
         mock_fail.assert_not_called()
 
-    def test_sync_active_worker(self):
+    def test_sync_active_worker(self) -> None:
         executor = EdgeExecutor()
 
         # Prepare some data
@@ -465,7 +465,7 @@ class TestEdgeExecutor:
                     assert worker.sysinfo["status"] == logging.INFO
                     assert "status_text" in worker.sysinfo
 
-    def test_revoke_task(self):
+    def test_revoke_task(self) -> None:
         """Test that revoke_task removes task from executor and database."""
         executor = EdgeExecutor()
         key = TaskInstanceKey(
@@ -521,7 +521,7 @@ class TestEdgeExecutor:
             jobs = session.scalars(select(EdgeJobModel)).all()
             assert len(jobs) == 0
 
-    def test_revoke_task_nonexistent(self):
+    def test_revoke_task_nonexistent(self) -> None:
         """Test that revoke_task handles non-existent tasks gracefully."""
         executor = EdgeExecutor()
         key = TaskInstanceKey(
@@ -548,7 +548,7 @@ class TestEdgeExecutor:
         assert key not in executor.running
         assert key not in executor.queued_tasks
 
-    def test_try_adopt_task_instances_keeps_caller_session_open(self):
+    def test_try_adopt_task_instances_keeps_caller_session_open(self) -> None:
         key = TaskInstanceKey(
             dag_id="test_dag", run_id="test_run", task_id="test_task", map_index=-1, try_number=1
         )
@@ -579,7 +579,7 @@ class TestEdgeExecutor:
         assert executor.running == {key}
 
     @mock.patch(f"{SCHEDULER_EXECUTOR_LOADER}.init_executors", autospec=True)
-    def test_scheduler_restart_adopts_queued_edge_task(self, mock_init_executors, dag_maker, session):
+    def test_scheduler_restart_adopts_queued_edge_task(self, mock_init_executors, dag_maker, session) -> None:
         with dag_maker("test_dag", session=session):
             EmptyOperator(task_id="test_task")
         dag_run = dag_maker.create_dagrun()
@@ -628,7 +628,7 @@ class TestEdgeExecutorMultiTeam:
             session.execute(delete(EdgeWorkerModel))
             session.commit()
 
-    def test_global_executor_without_team_name(self):
+    def test_global_executor_without_team_name(self) -> None:
         """Test that global executor (no team) works correctly."""
         executor = EdgeExecutor()
 
@@ -638,7 +638,7 @@ class TestEdgeExecutorMultiTeam:
             assert executor.conf.team_name is None
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="The tests should be skipped for Airflow < 3.2")
-    def test_executor_with_team_name(self):
+    def test_executor_with_team_name(self) -> None:
         """Test that executor with team_name has correct conf setup."""
         team_name = "test_team"
         executor = EdgeExecutor(team_name=team_name)
@@ -648,7 +648,7 @@ class TestEdgeExecutorMultiTeam:
         assert executor.conf.team_name == team_name
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="The tests should be skipped for Airflow < 3.2")
-    def test_multiple_team_executors_isolation(self):
+    def test_multiple_team_executors_isolation(self) -> None:
         """Test that multiple team executors can coexist with isolated resources."""
         team_a_executor = EdgeExecutor(parallelism=2, team_name="team_a")
         team_b_executor = EdgeExecutor(parallelism=3, team_name="team_b")
@@ -665,7 +665,7 @@ class TestEdgeExecutorMultiTeam:
         assert team_b_executor.parallelism == 3
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="The tests should be skipped for Airflow < 3.2")
-    def test_team_config_used_in_check_worker_liveness(self):
+    def test_team_config_used_in_check_worker_liveness(self) -> None:
         """Test that _check_worker_liveness reads config from self.conf, not global conf."""
         team_name = "test_team"
         executor = EdgeExecutor(team_name=team_name)
@@ -683,7 +683,7 @@ class TestEdgeExecutorMultiTeam:
                 assert value == 100
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="The tests should be skipped for Airflow < 3.2")
-    def test_purge_jobs_filters_by_team_name(self):
+    def test_purge_jobs_filters_by_team_name(self) -> None:
         """Test that _purge_jobs only purges jobs belonging to its team."""
         executor_a = EdgeExecutor(team_name="team_a")
 
@@ -718,7 +718,7 @@ class TestEdgeExecutorMultiTeam:
             assert remaining_jobs[0].team_name == "team_b"
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="The tests should be skipped for Airflow < 3.2")
-    def test_update_orphaned_jobs_filters_by_team_name(self):
+    def test_update_orphaned_jobs_filters_by_team_name(self) -> None:
         """Test that _update_orphaned_jobs only checks jobs belonging to its team."""
         executor_a = EdgeExecutor(team_name="team_a")
 
@@ -755,7 +755,7 @@ class TestEdgeExecutorMultiTeam:
             assert jobs_by_team["team_b"].state == TaskInstanceState.RUNNING
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="The tests should be skipped for Airflow < 3.2")
-    def test_check_worker_liveness_filters_by_team_name(self):
+    def test_check_worker_liveness_filters_by_team_name(self) -> None:
         """Test that _check_worker_liveness only resets workers belonging to its team."""
         executor_a = EdgeExecutor(team_name="team_a")
 
@@ -795,7 +795,7 @@ class TestEdgeExecutorMultiTeam:
             assert workers["worker_team_b"].state == EdgeWorkerState.IDLE
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="The tests should be skipped for Airflow < 3.2")
-    def test_no_team_executor_processes_all_jobs(self):
+    def test_no_team_executor_processes_all_jobs(self) -> None:
         """Test that an executor without team_name processes only job has no team_name."""
         executor = EdgeExecutor()
 
@@ -828,7 +828,7 @@ class TestEdgeExecutorMultiTeam:
             remaining_jobs = session.scalars(select(EdgeJobModel)).all()
             assert len(remaining_jobs) == 2
 
-    def test_purging_all_coordinate_siblings_removes_logs(self):
+    def test_purging_all_coordinate_siblings_removes_logs(self) -> None:
         executor = EdgeExecutor()
         with create_session() as session:
             session.execute(delete(EdgeLogsModel))
@@ -865,7 +865,7 @@ class TestEdgeExecutorMultiTeam:
             assert session.scalars(select(EdgeJobModel)).all() == []
             assert session.scalars(select(EdgeLogsModel)).all() == []
 
-    def test_deleting_job_keeps_edge_job_out_of_the_logs_delete(self):
+    def test_deleting_job_keeps_edge_job_out_of_the_logs_delete(self) -> None:
         """The edge_logs DELETE has no edge_job subquery: its shared locks deadlock concurrent purges."""
         with create_session() as session:
             session.execute(delete(EdgeLogsModel))
@@ -916,7 +916,7 @@ class TestEdgeExecutorMultiTeam:
             assert session.scalars(select(EdgeLogsModel)).all() == []
             session.rollback()
 
-    def test_logs_of_job_with_sibling_are_deleted_after_the_sibling_is_gone(self):
+    def test_logs_of_job_with_sibling_are_deleted_after_the_sibling_is_gone(self) -> None:
         """A sibling still visible when the job is purged defers the logs delete to a recheck."""
         with create_session() as session:
             session.execute(delete(EdgeLogsModel))
@@ -958,7 +958,7 @@ class TestEdgeExecutorMultiTeam:
             EdgeExecutor._delete_unreferenced_logs(session)
             assert session.scalars(select(EdgeLogsModel)).all() == []
 
-    def test_sync_rechecks_deferred_logs_after_its_commit(self):
+    def test_sync_rechecks_deferred_logs_after_its_commit(self) -> None:
         """sync() runs the recheck a purge deferred, and keeps the logs while a sibling remains."""
         executor = EdgeExecutor()
         with create_session() as session:
@@ -1003,7 +1003,7 @@ class TestEdgeExecutorMultiTeam:
             session.execute(delete(EdgeLogsModel))
 
     @patch.object(EdgeExecutor, "_delete_logs", autospec=True)
-    def test_logs_recheck_keeps_its_coordinates_until_committed(self, mock_delete_logs):
+    def test_logs_recheck_keeps_its_coordinates_until_committed(self, mock_delete_logs) -> None:
         """A recheck that fails before its commit leaves the coordinates for the next sync to recheck."""
         coordinates = ("dag", "run", "task", -1, 1)
         mock_delete_logs.side_effect = OperationalError(
@@ -1067,7 +1067,7 @@ class TestQueueWorkload(_WorkloadFactory):
     def legacy_executor(self, monkeypatch):
         monkeypatch.setattr(EdgeExecutor, "supports_task_instance_uuid", False)
 
-    def test_queue_workload_execute_task(self):
+    def test_queue_workload_execute_task(self) -> None:
         executor = EdgeExecutor()
         workload = self._make_execute_task()
 
@@ -1084,7 +1084,7 @@ class TestQueueWorkload(_WorkloadFactory):
             assert '"type":"ExecuteTask"' in job.command or '"type": "ExecuteTask"' in job.command
 
     @pytest.mark.parametrize("make_workload", ["_make_execute_task", "_make_execute_callback"])
-    def test_queue_workload_occupies_an_executor_slot(self, make_workload):
+    def test_queue_workload_occupies_an_executor_slot(self, make_workload) -> None:
         executor = EdgeExecutor()
         workload = getattr(self, make_workload)()
 
@@ -1111,7 +1111,7 @@ class TestQueueWorkload(_WorkloadFactory):
             (TaskInstanceState.UP_FOR_RETRY, "failed"),
         ],
     )
-    def test_sync_reports_state_of_queued_workload(self, make_workload, job_state, reported_state):
+    def test_sync_reports_state_of_queued_workload(self, make_workload, job_state, reported_state) -> None:
         executor = EdgeExecutor()
         workload = getattr(self, make_workload)()
 
@@ -1129,7 +1129,7 @@ class TestQueueWorkload(_WorkloadFactory):
         reported_states = TaskInstanceState if isinstance(workload, ExecuteTask) else CallbackState
         assert executor.get_event_buffer() == {workload.key: (reported_states(reported_state), None)}
 
-    def test_sync_keeps_slot_while_worker_claims_job(self):
+    def test_sync_keeps_slot_while_worker_claims_job(self) -> None:
         executor = EdgeExecutor()
         workload = self._make_execute_task()
 
@@ -1154,7 +1154,7 @@ class TestQueueWorkload(_WorkloadFactory):
 
         assert executor.get_event_buffer() == {workload.ti.key: (TaskInstanceState.RUNNING, None)}
 
-    def test_sync_reports_job_that_finishes_after_being_marked_removed(self):
+    def test_sync_reports_job_that_finishes_after_being_marked_removed(self) -> None:
         executor = EdgeExecutor()
         workload = self._make_execute_callback()
 
@@ -1175,7 +1175,7 @@ class TestQueueWorkload(_WorkloadFactory):
         "unhandled_state",
         [TaskInstanceState.SCHEDULED, TaskInstanceState.DEFERRED, TaskInstanceState.UP_FOR_RESCHEDULE],
     )
-    def test_sync_frees_slot_of_job_in_state_purge_never_handles(self, unhandled_state):
+    def test_sync_frees_slot_of_job_in_state_purge_never_handles(self, unhandled_state) -> None:
         executor = EdgeExecutor()
         workload = self._make_execute_task()
 
@@ -1192,7 +1192,7 @@ class TestQueueWorkload(_WorkloadFactory):
         assert workload.key not in executor.running
         assert executor.slots_available == executor.parallelism
 
-    def test_task_in_dag_named_after_callback_tag_keeps_its_task_key(self):
+    def test_task_in_dag_named_after_callback_tag_keeps_its_task_key(self) -> None:
         executor = EdgeExecutor()
         workload = self._make_execute_task(dag_id=EXECUTE_CALLBACK_TAG)
 
@@ -1213,7 +1213,7 @@ class TestQueueWorkload(_WorkloadFactory):
     @pytest.mark.parametrize(
         "finished_state", [TaskInstanceState.SUCCESS, TaskInstanceState.FAILED, TaskInstanceState.REMOVED]
     )
-    def test_try_adopt_task_instances_restores_slots_from_edge_job(self, finished_state):
+    def test_try_adopt_task_instances_restores_slots_from_edge_job(self, finished_state) -> None:
         executor = EdgeExecutor()
         queued = self._make_execute_task()
         finished = self._make_execute_task(task_id="finished")
@@ -1242,7 +1242,7 @@ class TestQueueWorkload(_WorkloadFactory):
         assert restarted_executor.running == {queued.key}
         assert restarted_executor.slots_available == restarted_executor.parallelism - 1
 
-    def test_queue_workload_execute_task_existing_job(self):
+    def test_queue_workload_execute_task_existing_job(self) -> None:
         executor = EdgeExecutor()
         workload = self._make_execute_task()
 
@@ -1256,7 +1256,7 @@ class TestQueueWorkload(_WorkloadFactory):
             assert len(jobs) == 1
             assert jobs[0].state == TaskInstanceState.QUEUED
 
-    def test_queue_workload_stores_task_priority_weight(self):
+    def test_queue_workload_stores_task_priority_weight(self) -> None:
         executor = EdgeExecutor()
 
         with create_session() as session:
@@ -1269,7 +1269,7 @@ class TestQueueWorkload(_WorkloadFactory):
         with create_session() as session:
             assert session.scalar(select(EdgeJobModel)).priority_weight == 7
 
-    def test_queue_workload_execute_callback(self):
+    def test_queue_workload_execute_callback(self) -> None:
         executor = EdgeExecutor()
         workload = self._make_execute_callback()
 
@@ -1285,7 +1285,7 @@ class TestQueueWorkload(_WorkloadFactory):
             assert job.state == TaskInstanceState.QUEUED
             assert '"type":"ExecuteCallback"' in job.command or '"type": "ExecuteCallback"' in job.command
 
-    def test_queue_workload_stores_command_longer_than_2048_chars(self):
+    def test_queue_workload_stores_command_longer_than_2048_chars(self) -> None:
         executor = EdgeExecutor()
         workload = self._make_execute_callback()
         workload.callback.data["kwargs"]["context"] = {"dag_run": {"conf": {"payload": "x" * 4096}}}
@@ -1298,7 +1298,7 @@ class TestQueueWorkload(_WorkloadFactory):
             assert job is not None
             assert job.command == workload.model_dump_json()
 
-    def test_queue_workload_execute_callback_existing_job(self):
+    def test_queue_workload_execute_callback_existing_job(self) -> None:
         executor = EdgeExecutor()
         workload = self._make_execute_callback()
 
@@ -1312,7 +1312,7 @@ class TestQueueWorkload(_WorkloadFactory):
             assert len(jobs) == 1
             assert jobs[0].state == TaskInstanceState.QUEUED
 
-    def test_queue_workload_unknown_type_raises(self):
+    def test_queue_workload_unknown_type_raises(self) -> None:
         executor = EdgeExecutor()
         with create_session() as session:
             with pytest.raises(TypeError, match="Don't know how to queue workload"):
@@ -1330,7 +1330,7 @@ class TestUUIDTaskIdentity(_WorkloadFactory):
 
     @pytest.mark.parametrize("terminal_state", [TaskInstanceState.SUCCESS, TaskInstanceState.FAILED])
     @pytest.mark.parametrize("selected", [0, 1])
-    def test_same_coordinate_jobs_report_their_own_uuid(self, terminal_state, selected):
+    def test_same_coordinate_jobs_report_their_own_uuid(self, terminal_state, selected) -> None:
         first = self._make_execute_task()
         first.ti.id = UUID(int=1)
         second = first.model_copy(update={"ti": first.ti.model_copy(update={"id": UUID(int=2)})})
@@ -1363,7 +1363,7 @@ class TestUUIDTaskIdentity(_WorkloadFactory):
         assert executor.get_event_buffer(dag_ids={target.ti.dag_id}) == {target_key: (terminal_state, None)}
         assert executor.running == {sibling_key}
 
-    def test_adoption_and_revocation_match_uuid(self):
+    def test_adoption_and_revocation_match_uuid(self) -> None:
         workload = self._make_execute_task()
         replacement = workload.ti.model_copy(update={"id": uuid4()})
         executor = EdgeExecutor()
@@ -1379,7 +1379,7 @@ class TestUUIDTaskIdentity(_WorkloadFactory):
             assert session.scalar(select(EdgeJobModel)) is None
             assert not adopter.running
 
-    def test_legacy_worker_report_cannot_complete_new_uuid_job(self, monkeypatch):
+    def test_legacy_worker_report_cannot_complete_new_uuid_job(self, monkeypatch) -> None:
         first = self._make_execute_task()
         second = first.model_copy(update={"ti": first.ti.model_copy(update={"id": uuid4()})})
         executor = EdgeExecutor()
@@ -1408,7 +1408,7 @@ class TestUUIDTaskIdentity(_WorkloadFactory):
         }
         assert adopter.running == {adopter.get_task_key(second.ti)}
 
-    def test_resuming_legacy_attempt_reuses_its_job_row(self, monkeypatch):
+    def test_resuming_legacy_attempt_reuses_its_job_row(self, monkeypatch) -> None:
         workload = self._make_execute_task()
         with create_session() as session:
             monkeypatch.setattr(EdgeExecutor, "supports_task_instance_uuid", False)
@@ -1429,7 +1429,7 @@ class TestUUIDTaskIdentity(_WorkloadFactory):
             assert executor.get_event_buffer() == {}
 
     @pytest.mark.parametrize("revoke_last", [False, True])
-    def test_purging_retired_job_keeps_logs_while_coordinate_sibling_exists(self, revoke_last):
+    def test_purging_retired_job_keeps_logs_while_coordinate_sibling_exists(self, revoke_last) -> None:
         first = self._make_execute_task()
         second = first.model_copy(update={"ti": first.ti.model_copy(update={"id": uuid4()})})
         executor = EdgeExecutor()

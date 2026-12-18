@@ -62,7 +62,7 @@ FEATURE_VIEW_NAME = (
 
 class TestSyncFeatureViewOperator:
     @mock.patch(VERTEX_AI_PATH.format("feature_store.FeatureStoreHook"))
-    def test_execute(self, mock_hook_class):
+    def test_execute(self, mock_hook_class) -> None:
         # Create the mock hook and set up its return value
         mock_hook = mock.MagicMock()
         mock_hook_class.return_value = mock_hook
@@ -97,7 +97,7 @@ class TestSyncFeatureViewOperator:
 
 class TestGetFeatureViewSyncOperator:
     @mock.patch(VERTEX_AI_PATH.format("feature_store.FeatureStoreHook"))
-    def test_execute(self, mock_hook_class):
+    def test_execute(self, mock_hook_class) -> None:
         # Create the mock hook and set up expected response
         mock_hook = mock.MagicMock()
         mock_hook_class.return_value = mock_hook
@@ -133,7 +133,7 @@ class TestGetFeatureViewSyncOperator:
 
 class TestCreateFeatureOnlineStoreOperator:
     @mock.patch(VERTEX_AI_PATH.format("feature_store.FeatureStoreHook"))
-    def test_execute(self, mock_hook_class):
+    def test_execute(self, mock_hook_class) -> None:
         FEATURE_ONLINE_STORE_CONF = FeatureOnlineStore({"name": FEATURE_ONLINE_STORE_NAME, "optimized": {}})
         sample_result = {
             "etag": "",
@@ -180,7 +180,7 @@ class TestCreateFeatureOnlineStoreOperator:
 
 class TestCreateFeatureViewOperator:
     @mock.patch(VERTEX_AI_PATH.format("feature_store.FeatureStoreHook"))
-    def test_execute(self, mock_hook_class):
+    def test_execute(self, mock_hook_class) -> None:
         feature_view_conf_params = {
             "big_query_source": FeatureView.BigQuerySource(
                 uri="bq://{BQ_TABLE}",
@@ -242,7 +242,7 @@ class TestCreateFeatureViewOperator:
 
 class TestFetchFeatureValuesOperator:
     @mock.patch(VERTEX_AI_PATH.format("feature_store.FeatureStoreHook"))
-    def test_execute(self, mock_hook_class):
+    def test_execute(self, mock_hook_class) -> None:
         ENTITY_ID = "entity-id"
         FEATURE_VIEW_DATA_KEY = {"key": "28098"}
         sample_result = {
@@ -298,7 +298,7 @@ class TestFetchFeatureValuesOperator:
 
 class TestGetFeatureOnlineStoreOperator:
     @mock.patch(VERTEX_AI_PATH.format("feature_store.FeatureStoreHook"))
-    def test_execute(self, mock_hook_class):
+    def test_execute(self, mock_hook_class) -> None:
         # Create the mock hook and set up its return value
         mock_hook = mock.MagicMock()
         mock_hook_class.return_value = mock_hook
@@ -340,7 +340,7 @@ class TestGetFeatureOnlineStoreOperator:
 
 class TestDeleteFeatureOnlineStoreOperator:
     @mock.patch(VERTEX_AI_PATH.format("feature_store.FeatureStoreHook"))
-    def test_execute(self, mock_hook_class):
+    def test_execute(self, mock_hook_class) -> None:
         # Create the mock hook and set up its return value
         mock_hook = mock.MagicMock()
         mock_hook_class.return_value = mock_hook
@@ -376,7 +376,7 @@ class TestDeleteFeatureOnlineStoreOperator:
 
 class TestDeleteFeatureViewOperator:
     @mock.patch(VERTEX_AI_PATH.format("feature_store.FeatureStoreHook"))
-    def test_execute(self, mock_hook_class):
+    def test_execute(self, mock_hook_class) -> None:
         # Create the mock hook and set up its return value
         mock_hook = mock.MagicMock()
         mock_hook_class.return_value = mock_hook

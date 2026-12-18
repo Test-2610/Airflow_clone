@@ -32,21 +32,21 @@ class TestGlueCatalogPartitionSensor:
 
     @mock_aws
     @mock.patch.object(GlueCatalogHook, "check_for_partition")
-    def test_poke(self, mock_check_for_partition):
+    def test_poke(self, mock_check_for_partition) -> None:
         mock_check_for_partition.return_value = True
         op = GlueCatalogPartitionSensor(task_id=self.task_id, table_name="tbl")
         assert op.poke({})
 
     @mock_aws
     @mock.patch.object(GlueCatalogHook, "check_for_partition")
-    def test_poke_false(self, mock_check_for_partition):
+    def test_poke_false(self, mock_check_for_partition) -> None:
         mock_check_for_partition.return_value = False
         op = GlueCatalogPartitionSensor(task_id=self.task_id, table_name="tbl")
         assert not op.poke({})
 
     @mock_aws
     @mock.patch.object(GlueCatalogHook, "check_for_partition")
-    def test_poke_default_args(self, mock_check_for_partition):
+    def test_poke_default_args(self, mock_check_for_partition) -> None:
         table_name = "test_glue_catalog_partition_sensor_tbl"
         op = GlueCatalogPartitionSensor(task_id=self.task_id, table_name=table_name)
         op.poke({})
@@ -57,7 +57,7 @@ class TestGlueCatalogPartitionSensor:
 
     @mock_aws
     @mock.patch.object(GlueCatalogHook, "check_for_partition")
-    def test_poke_nondefault_args(self, mock_check_for_partition):
+    def test_poke_nondefault_args(self, mock_check_for_partition) -> None:
         table_name = "my_table"
         expression = "col=val"
         aws_conn_id = "my_aws_conn_id"
@@ -88,38 +88,38 @@ class TestGlueCatalogPartitionSensor:
 
     @mock_aws
     @mock.patch.object(GlueCatalogHook, "check_for_partition")
-    def test_dot_notation(self, mock_check_for_partition):
+    def test_dot_notation(self, mock_check_for_partition) -> None:
         db_table = "my_db.my_tbl"
         op = GlueCatalogPartitionSensor(task_id=self.task_id, table_name=db_table)
         op.poke({})
 
         mock_check_for_partition.assert_called_once_with("my_db", "my_tbl", "ds='{{ ds }}'")
 
-    def test_deferrable_mode_raises_task_deferred(self):
+    def test_deferrable_mode_raises_task_deferred(self) -> None:
         op = GlueCatalogPartitionSensor(task_id=self.task_id, table_name="tbl", deferrable=True)
         with pytest.raises(TaskDeferred):
             op.execute({})
 
-    def test_execute_complete_fails_if_status_is_not_success(self):
+    def test_execute_complete_fails_if_status_is_not_success(self) -> None:
         op = GlueCatalogPartitionSensor(task_id=self.task_id, table_name="tbl", deferrable=True)
         event = {"status": "FAILED"}
         with pytest.raises(AirflowException):
             op.execute_complete(context={}, event=event)
 
-    def test_execute_complete_succeeds_if_status_is_success(self, caplog):
+    def test_execute_complete_succeeds_if_status_is_success(self, caplog) -> None:
         op = GlueCatalogPartitionSensor(task_id=self.task_id, table_name="tbl", deferrable=True)
         event = {"status": "success"}
         op.execute_complete(context={}, event=event)
         assert "Partition exists in the Glue Catalog" in caplog.messages
 
-    def test_fail_execute_complete(self):
+    def test_fail_execute_complete(self) -> None:
         op = GlueCatalogPartitionSensor(task_id=self.task_id, table_name="tbl", deferrable=True)
         event = {"status": "Failed"}
         message = f"Trigger error: event is {event}"
         with pytest.raises(AirflowException, match=message):
             op.execute_complete(context={}, event=event)
 
-    def test_init(self):
+    def test_init(self) -> None:
         default_op_kwargs = {
             "task_id": "test_task",
             "table_name": "test_table",

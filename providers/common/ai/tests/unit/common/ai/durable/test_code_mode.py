@@ -165,7 +165,7 @@ class TestEarlyExecution:
 
     @pytest.mark.parametrize("durable", [False, True])
     @pytest.mark.asyncio
-    async def test_speculation_is_off_while_durable(self, memory_storage, durable):
+    async def test_speculation_is_off_while_durable(self, memory_storage, durable) -> None:
         calls = Calls()
         speculating = CodeMode(speculate=["fetch"])
         model_fn = run_code_then_answer(calls, ["await fetch(name='a')"], fail_final=[False])

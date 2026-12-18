@@ -231,7 +231,7 @@ class TestPythonOperator(BasePythonTest):
     def is_run(self):
         return self.run
 
-    def test_python_operator_run(self):
+    def test_python_operator_run(self) -> None:
         """Tests that the python callable is invoked on task run."""
         ti = self.create_ti(self.do_run)
         assert not self.is_run()
@@ -239,12 +239,12 @@ class TestPythonOperator(BasePythonTest):
         assert self.is_run()
 
     @pytest.mark.parametrize("not_callable", [{}, None])
-    def test_python_operator_python_callable_is_callable(self, not_callable):
+    def test_python_operator_python_callable_is_callable(self, not_callable) -> None:
         """Tests that PythonOperator will only instantiate if the python_callable argument is callable."""
         with pytest.raises(AirflowException, match="`python_callable` param must be callable"):
             PythonOperator(python_callable=not_callable, task_id="python_operator")
 
-    def test_python_callable_arguments_are_templatized(self):
+    def test_python_callable_arguments_are_templatized(self) -> None:
         """Test PythonOperator op_args are templatized"""
         # Create a named tuple and ensure it is still preserved
         # after the rendering is done
@@ -262,7 +262,7 @@ class TestPythonOperator(BasePythonTest):
         assert rendered_op_args[2] == f"dag {self.dag_id} ran on {self.ds_templated}."
         assert rendered_op_args[3] == Named(self.ds_templated, "unchanged")
 
-    def test_python_callable_keyword_arguments_are_templatized(self):
+    def test_python_callable_keyword_arguments_are_templatized(self) -> None:
         """Test PythonOperator op_kwargs are templatized"""
         task = self.render_templates(
             lambda: 0,
@@ -317,7 +317,7 @@ class TestPythonOperator(BasePythonTest):
         assert task.is_async is use_async
         assert task.execute(context={}) == 3
 
-    def test_python_operator_shallow_copy_attr(self):
+    def test_python_operator_shallow_copy_attr(self) -> None:
         def not_callable(x):
             raise RuntimeError("Should not be triggered")
 
@@ -332,7 +332,7 @@ class TestPythonOperator(BasePythonTest):
         # shallow copy python_callable
         assert id(original_task.python_callable) == id(new_task.python_callable)
 
-    def test_conflicting_kwargs(self):
+    def test_conflicting_kwargs(self) -> None:
         # dag is not allowed since it is a reserved keyword
         def func(dag):
             # An ValueError should be triggered since we're using dag as a reserved keyword
@@ -343,7 +343,7 @@ class TestPythonOperator(BasePythonTest):
         with pytest.raises(ValueError, match=error_message):
             ti.run()
 
-    def test_provide_context_does_not_fail(self):
+    def test_provide_context_does_not_fail(self) -> None:
         """Ensures that provide_context doesn't break dags in 2.0."""
 
         def func(custom, dag):
@@ -355,14 +355,14 @@ class TestPythonOperator(BasePythonTest):
         with pytest.raises((TypeError, AirflowException), match=error_message):
             self.run_as_task(func, op_kwargs={"custom": 1}, provide_context=True)
 
-    def test_context_with_conflicting_op_args(self):
+    def test_context_with_conflicting_op_args(self) -> None:
         def func(custom, dag):
             assert custom == 1, "custom should be 1"
             assert dag is not None, "dag should be set"
 
         self.run_as_task(func, op_kwargs={"custom": 1})
 
-    def test_context_with_kwargs(self):
+    def test_context_with_kwargs(self) -> None:
         def func(**context):
             # check if context is being set
             assert len(context) > 0, "Context has not been injected"
@@ -409,13 +409,13 @@ class TestPythonOperator(BasePythonTest):
 
         assert python_operator.template_ext == ["test_ext"]
 
-    def test_python_operator_has_default_logger_name(self):
+    def test_python_operator_has_default_logger_name(self) -> None:
         python_operator = PythonOperator(task_id="task", python_callable=partial(int, 2))
 
         logger_name: str = "airflow.task.operators.airflow.providers.standard.operators.python.PythonOperator"
         assert python_operator.log.name == logger_name
 
-    def test_custom_logger_name_is_correctly_set(self):
+    def test_custom_logger_name_is_correctly_set(self) -> None:
         """
         Ensure the custom logger name is correctly set when the Operator is created,
         and when its state is resumed via __setstate__.
@@ -430,7 +430,7 @@ class TestPythonOperator(BasePythonTest):
         setstate_operator = pickle.loads(pickle.dumps(python_operator))
         assert setstate_operator.log.name == logger_name
 
-    def test_custom_logger_name_can_be_empty_string(self):
+    def test_custom_logger_name_can_be_empty_string(self) -> None:
         python_operator = PythonOperator(task_id="task", python_callable=partial(int, 2), logger_name="")
         assert python_operator.log.name == "airflow.task.operators"
 
@@ -821,7 +821,7 @@ class TestShortCircuitOperator(BasePythonTest):
             assert self.op2.trigger_rule == test_trigger_rule
             self.assert_expected_task_states(dr, expected_task_states)
 
-    def test_clear_skipped_downstream_task(self):
+    def test_clear_skipped_downstream_task(self) -> None:
         """
         After a downstream task is skipped by ShortCircuitOperator, clearing the skipped task
         should not cause it to be executed.
@@ -876,7 +876,7 @@ class TestShortCircuitOperator(BasePythonTest):
             self.dag_maker.run_ti("op1", dr)
             self.assert_expected_task_states(dr, expected_states)
 
-    def test_xcom_push(self):
+    def test_xcom_push(self) -> None:
         clear_db_runs()
         with self.dag_maker(self.dag_id, template_searchpath=TEMPLATE_SEARCHPATH, serialized=True):
             short_op_push_xcom = ShortCircuitOperator(
@@ -894,7 +894,7 @@ class TestShortCircuitOperator(BasePythonTest):
         assert tis[0].xcom_pull(task_ids=short_op_push_xcom.task_id, key="return_value") == "signature"
         assert tis[0].xcom_pull(task_ids=short_op_no_push_xcom.task_id, key="return_value") is False
 
-    def test_xcom_push_skipped_tasks(self):
+    def test_xcom_push_skipped_tasks(self) -> None:
         with self.dag_maker(self.dag_id, template_searchpath=TEMPLATE_SEARCHPATH, serialized=True):
             short_op_push_xcom = ShortCircuitOperator(
                 task_id="push_xcom_from_shortcircuit", python_callable=lambda: False
@@ -1049,10 +1049,10 @@ class TestDagBundleImportInSubprocess(BasePythonTest):
 
 @pytest.mark.execution_timeout(120)
 class BaseTestPythonVirtualenvOperator(BasePythonTest):
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         assert set(PythonOperator.template_fields).issubset(PythonVirtualenvOperator.template_fields)
 
-    def test_lambda(self):
+    def test_lambda(self) -> None:
         with pytest.raises(
             ValueError, match="PythonVirtualenvOperator only supports functions for python_callable arg"
         ):
@@ -1096,7 +1096,7 @@ class BaseTestPythonVirtualenvOperator(BasePythonTest):
 
     @pytest.mark.db_test
     @pytest.mark.need_serialized_dag
-    def test_virtualenv_serializable_context_fields(self, create_task_instance):
+    def test_virtualenv_serializable_context_fields(self, create_task_instance) -> None:
         """Ensure all template context fields are listed in the operator.
 
         This exists mainly so when a field is added to the context, we remember to
@@ -1163,7 +1163,7 @@ class BaseTestPythonVirtualenvOperator(BasePythonTest):
             pytest.param((100,), (100,), id="tuple"),
         ],
     )
-    def test_skip_on_exit_code_normalization(self, skip_on_exit_code, expected):
+    def test_skip_on_exit_code_normalization(self, skip_on_exit_code, expected) -> None:
         """A bare exit code is wrapped in a list; containers and None are kept as-is (None becomes empty)."""
 
         def f(): ...
@@ -1192,7 +1192,7 @@ class BaseTestPythonVirtualenvOperator(BasePythonTest):
             ),
         ],
     )
-    def test_advanced_serializer_not_installed(self, serializer, caplog):
+    def test_advanced_serializer_not_installed(self, serializer, caplog) -> None:
         """Test case for check raising an error if dill/cloudpickle is not installed."""
 
         def f(a): ...
@@ -1330,7 +1330,7 @@ class TestPythonVirtualenvOperator(_VenvTestBase):
         return kwargs
 
     @CLOUDPICKLE_MARKER
-    def test_add_cloudpickle(self):
+    def test_add_cloudpickle(self) -> None:
         def f():
             """Ensure cloudpickle is correctly installed."""
             import cloudpickle  # noqa: F401
@@ -1338,14 +1338,14 @@ class TestPythonVirtualenvOperator(_VenvTestBase):
         self.run_as_task(f, serializer="cloudpickle", system_site_packages=False)
 
     @DILL_MARKER
-    def test_add_dill(self):
+    def test_add_dill(self) -> None:
         def f():
             """Ensure dill is correctly installed."""
             import dill  # noqa: F401
 
         self.run_as_task(f, serializer="dill", system_site_packages=False)
 
-    def test_invalid_serializer(self):
+    def test_invalid_serializer(self) -> None:
         def f():
             """Ensure dill is correctly installed."""
             import dill  # noqa: F401
@@ -1353,7 +1353,7 @@ class TestPythonVirtualenvOperator(_VenvTestBase):
         with pytest.raises(AirflowException, match="Unsupported serializer 'airflow'"):
             self.run_as_task(f, serializer="airflow")
 
-    def test_no_requirements(self):
+    def test_no_requirements(self) -> None:
         """Tests that the python callable is invoked on task run."""
 
         def f():
@@ -1381,13 +1381,13 @@ class TestPythonVirtualenvOperator(_VenvTestBase):
             f, system_site_packages=False, requirements=extra_requirements, serializer=serializer
         )
 
-    def test_system_site_packages(self):
+    def test_system_site_packages(self) -> None:
         def f():
             import funcsigs  # noqa: F401
 
         self.run_as_task(f, requirements=["funcsigs"], system_site_packages=True)
 
-    def test_with_requirements_pinned(self):
+    def test_with_requirements_pinned(self) -> None:
         def f():
             import funcsigs
 
@@ -1396,7 +1396,7 @@ class TestPythonVirtualenvOperator(_VenvTestBase):
 
         self.run_as_task(f, requirements=["funcsigs==0.4"])
 
-    def test_with_no_caching(self):
+    def test_with_no_caching(self) -> None:
         """
         Most of venv tests use caching to speed up the tests. This test ensures that
         we have test without caching as well.
@@ -1420,7 +1420,7 @@ class TestPythonVirtualenvOperator(_VenvTestBase):
             pytest.param("cloudpickle", ["cloudpickle"], marks=CLOUDPICKLE_MARKER, id="cloudpickle"),
         ],
     )
-    def test_unpinned_requirements(self, serializer, extra_requirements):
+    def test_unpinned_requirements(self, serializer, extra_requirements) -> None:
         def f():
             import funcsigs  # noqa: F401
 
@@ -1439,7 +1439,7 @@ class TestPythonVirtualenvOperator(_VenvTestBase):
             pytest.param("cloudpickle", ["cloudpickle"], marks=CLOUDPICKLE_MARKER, id="cloudpickle"),
         ],
     )
-    def test_range_requirements(self, serializer, extra_requirements):
+    def test_range_requirements(self, serializer, extra_requirements) -> None:
         def f():
             import funcsigs  # noqa: F401
 
@@ -1450,14 +1450,14 @@ class TestPythonVirtualenvOperator(_VenvTestBase):
             serializer=serializer,
         )
 
-    def test_requirements_file(self):
+    def test_requirements_file(self) -> None:
         def f():
             import funcsigs  # noqa: F401
 
         self.run_as_operator(f, requirements="requirements.txt", system_site_packages=False)
 
     @mock.patch("airflow.providers.standard.operators.python.prepare_virtualenv")
-    def test_pip_install_options(self, mocked_prepare_virtualenv):
+    def test_pip_install_options(self, mocked_prepare_virtualenv) -> None:
         def f():
             import funcsigs  # noqa: F401
 
@@ -1486,7 +1486,7 @@ class TestPythonVirtualenvOperator(_VenvTestBase):
             pytest.param("cloudpickle", marks=CLOUDPICKLE_MARKER, id="cloudpickle"),
         ],
     )
-    def test_templated_requirements_file(self, serializer):
+    def test_templated_requirements_file(self, serializer) -> None:
         def f():
             import funcsigs
 
@@ -1508,7 +1508,7 @@ class TestPythonVirtualenvOperator(_VenvTestBase):
             pytest.param("cloudpickle", ["cloudpickle"], marks=CLOUDPICKLE_MARKER, id="cloudpickle"),
         ],
     )
-    def test_python_3_serializers(self, serializer, extra_requirements):
+    def test_python_3_serializers(self, serializer, extra_requirements) -> None:
         def f():
             import sys
 
@@ -1658,7 +1658,7 @@ class TestPythonVirtualenvOperator(_VenvTestBase):
         "AssertRewritingHook including captured stdout and we need to run "
         "it with `--assert=plain` pytest option and PYTEST_PLAIN_ASSERTS=true .",
     )
-    def test_airflow_context(self, serializer):
+    def test_airflow_context(self, serializer) -> None:
         def f(
             # basic
             ds_nodash,
@@ -1694,7 +1694,7 @@ class TestPythonVirtualenvOperator(_VenvTestBase):
             pytest.param("cloudpickle", marks=CLOUDPICKLE_MARKER, id="cloudpickle"),
         ],
     )
-    def test_pendulum_context(self, serializer):
+    def test_pendulum_context(self, serializer) -> None:
         def f(
             # basic
             ds_nodash,
@@ -1724,7 +1724,7 @@ class TestPythonVirtualenvOperator(_VenvTestBase):
             pytest.param("cloudpickle", marks=CLOUDPICKLE_MARKER, id="cloudpickle"),
         ],
     )
-    def test_base_context(self, serializer):
+    def test_base_context(self, serializer) -> None:
         def f(
             # basic
             ds_nodash,
@@ -1862,7 +1862,7 @@ class TestPythonVirtualenvOperator(_VenvTestBase):
         )
         assert op._is_pendulum_version_mismatch() == expected_mismatch
 
-    def test_pendulum_to_native_datetime(self):
+    def test_pendulum_to_native_datetime(self) -> None:
         import pendulum
 
         from airflow.providers.standard.operators.python import _pendulum_to_native_datetime
@@ -1881,7 +1881,7 @@ class TestPythonVirtualenvOperator(_VenvTestBase):
         assert result.tzinfo is not None
         assert str(result.tzinfo) == "America/New_York"
 
-    def test_pendulum_to_native_datetime_nested(self):
+    def test_pendulum_to_native_datetime_nested(self) -> None:
         import pendulum
 
         from airflow.providers.standard.operators.python import _pendulum_to_native_datetime
@@ -2002,21 +2002,21 @@ class _SubprocessBehaviourTests:
     ``ExternalPythonOperator``; the virtualenv-specific classes only test what differs.
     """
 
-    def test_fail(self):
+    def test_fail(self) -> None:
         def f():
             raise RuntimeError
 
         with pytest.raises(CalledProcessError):
             self.run_as_task(f)
 
-    def test_fail_with_message(self):
+    def test_fail_with_message(self) -> None:
         def f():
             raise RuntimeError("Custom error message")
 
         with pytest.raises(AirflowException, match="Custom error message"):
             self.run_as_task(f)
 
-    def test_string_args(self):
+    def test_string_args(self) -> None:
         def f():
             print(virtualenv_string_args)
             if virtualenv_string_args[0] != virtualenv_string_args[2]:
@@ -2070,7 +2070,7 @@ class _SubprocessBehaviourTests:
             ({"skip_on_exit_code": 0}, 0, TaskInstanceState.SKIPPED),
         ],
     )
-    def test_on_skip_exit_code(self, kwargs, actual_exit_code, expected_state):
+    def test_on_skip_exit_code(self, kwargs, actual_exit_code, expected_state) -> None:
         def f(exit_code):
             if exit_code != 0:
                 raise SystemExit(exit_code)
@@ -2445,7 +2445,7 @@ class TestBranchExternalPythonOperator(BaseTestBranchPythonVirtualenvOperator):
 class TestCurrentContext:
     pytestmark = [pytest.mark.db_test, pytest.mark.need_serialized_dag]
 
-    def test_current_context_no_context_raise(self):
+    def test_current_context_no_context_raise(self) -> None:
         if AIRFLOW_V_3_0_PLUS:
             with pytest.warns(AirflowProviderDeprecationWarning):
                 with pytest.raises(RuntimeError):
@@ -2454,7 +2454,7 @@ class TestCurrentContext:
             with pytest.raises(RuntimeError):
                 get_current_context()
 
-    def test_current_context_roundtrip(self):
+    def test_current_context_roundtrip(self) -> None:
         example_context = {"Hello": "World"}
         with set_current_context(example_context):
             if AIRFLOW_V_3_0_PLUS:
@@ -2463,7 +2463,7 @@ class TestCurrentContext:
             else:
                 assert get_current_context() == example_context
 
-    def test_context_removed_after_exit(self):
+    def test_context_removed_after_exit(self) -> None:
         example_context = {"Hello": "World"}
 
         with set_current_context(example_context):
@@ -2476,7 +2476,7 @@ class TestCurrentContext:
             with pytest.raises(RuntimeError):
                 get_current_context()
 
-    def test_nested_context(self):
+    def test_nested_context(self) -> None:
         """
         Nested execution context should be supported in case the user uses multiple context managers.
         Each time the execute method of an operator is called, we set a new 'current' context.
@@ -2536,7 +2536,7 @@ def clear_db():
 class TestCurrentContextRuntime:
     pytestmark = [pytest.mark.db_test, pytest.mark.need_serialized_dag]
 
-    def test_context_in_task(self, dag_maker):
+    def test_context_in_task(self, dag_maker) -> None:
         with dag_maker(dag_id="assert_context_dag", serialized=True):
             op = MyContextAssertOperator(task_id="assert_context")
         dr = dag_maker.create_dagrun()
@@ -2546,7 +2546,7 @@ class TestCurrentContextRuntime:
         else:
             dag_maker.run_ti(op.task_id, dr)
 
-    def test_get_context_in_old_style_context_task(self, dag_maker):
+    def test_get_context_in_old_style_context_task(self, dag_maker) -> None:
         with dag_maker(dag_id="assert_context_dag", serialized=True):
             op = PythonOperator(python_callable=get_all_the_context, task_id="get_all_the_context")
         dr = dag_maker.create_dagrun()
@@ -2602,7 +2602,7 @@ class TestShortCircuitWithTeardown:
             op1.skip.assert_not_called()
 
     @pytest.mark.parametrize("config", ["sequence", "parallel"])
-    def test_short_circuit_with_teardowns_complicated(self, dag_maker, config):
+    def test_short_circuit_with_teardowns_complicated(self, dag_maker, config) -> None:
         with dag_maker(serialized=True):
             s1 = PythonOperator(task_id="s1", python_callable=print).as_setup()
             s2 = PythonOperator(task_id="s2", python_callable=print).as_setup()
@@ -2624,7 +2624,7 @@ class TestShortCircuitWithTeardown:
         actual_skipped = set(mock_skip.call_args.kwargs["tasks"])
         assert actual_skipped == {s2, op2}
 
-    def test_short_circuit_with_teardowns_complicated_2(self, dag_maker):
+    def test_short_circuit_with_teardowns_complicated_2(self, dag_maker) -> None:
         with dag_maker(serialized=True):
             s1 = PythonOperator(task_id="s1", python_callable=print).as_setup()
             s2 = PythonOperator(task_id="s2", python_callable=print).as_setup()
@@ -2649,7 +2649,7 @@ class TestShortCircuitWithTeardown:
         assert actual_skipped == {op3}
 
     @pytest.mark.parametrize("level", [logging.DEBUG, logging.INFO])
-    def test_short_circuit_with_teardowns_debug_level(self, dag_maker, level, clear_db, caplog):
+    def test_short_circuit_with_teardowns_debug_level(self, dag_maker, level, clear_db, caplog) -> None:
         """
         When logging is debug we convert to a list to log the tasks skipped
         before passing them to the skip method.
@@ -2720,7 +2720,7 @@ class TestPythonAsyncOperator(TestPythonOperator):
         pytest.param("\n3.13.0.alpha.3", (3, 13, 0, "alpha", 3), id="py313-alpha"),
     ],
 )
-def test_parse_version_info(text_input, expected_tuple):
+def test_parse_version_info(text_input, expected_tuple) -> None:
     assert _parse_version_info(text_input) == expected_tuple
 
 
@@ -2732,7 +2732,7 @@ def test_parse_version_info(text_input, expected_tuple):
         pytest.param("Apache Airflow 3.0.0", id="garbage-input"),
     ],
 )
-def test_parse_version_invalid_parts(text_input):
+def test_parse_version_invalid_parts(text_input) -> None:
     with pytest.raises(ValueError, match=r"expected 5 components separated by '\.'"):
         _parse_version_info(text_input)
 
@@ -2746,12 +2746,12 @@ def test_parse_version_invalid_parts(text_input):
         pytest.param("3.8.18.alpha.beta", id="serial-non-int"),
     ],
 )
-def test_parse_version_invalid_parts_types(text_input):
+def test_parse_version_invalid_parts_types(text_input) -> None:
     with pytest.raises(ValueError, match="Unable to convert parts.*parsed from.*to"):
         _parse_version_info(text_input)
 
 
-def test_python_version_info_fail_subprocess(mocker):
+def test_python_version_info_fail_subprocess(mocker) -> None:
     mocked_subprocess = mocker.patch("subprocess.check_output")
     mocked_subprocess.side_effect = RuntimeError("some error")
 
@@ -2760,7 +2760,7 @@ def test_python_version_info_fail_subprocess(mocker):
     mocked_subprocess.assert_called_once()
 
 
-def test_python_version_info(mocker):
+def test_python_version_info(mocker) -> None:
     result = _PythonVersionInfo.from_executable(sys.executable)
     assert result.major == sys.version_info.major
     assert result.minor == sys.version_info.minor

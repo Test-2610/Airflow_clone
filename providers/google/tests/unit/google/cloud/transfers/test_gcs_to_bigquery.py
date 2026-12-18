@@ -101,7 +101,7 @@ GCS_TO_BQ_PATH = "airflow.providers.google.cloud.transfers.gcs_to_bigquery.{}"
 
 class TestGCSToBigQueryOperator:
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_max_value_external_table_should_execute_successfully(self, hook):
+    def test_max_value_external_table_should_execute_successfully(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -163,7 +163,7 @@ class TestGCSToBigQueryOperator:
         )
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_external_table_explicitly_passes_dataset_and_table_ids(self, hook):
+    def test_external_table_explicitly_passes_dataset_and_table_ids(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -190,7 +190,7 @@ class TestGCSToBigQueryOperator:
         operator.execute(context=MagicMock())
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"), autospec=True)
-    def test_on_kill_while_waiting_cancels_the_job_at_its_location(self, hook):
+    def test_on_kill_while_waiting_cancels_the_job_at_its_location(self, hook) -> None:
         job = MagicMock(spec=LoadJob, job_id=REAL_JOB_ID, error_result=False, location="asia-northeast3")
         hook.return_value.insert_job.return_value = job
         hook.return_value.generate_job_id.return_value = REAL_JOB_ID
@@ -213,7 +213,7 @@ class TestGCSToBigQueryOperator:
             job_id=REAL_JOB_ID, project_id=JOB_PROJECT_ID, location="asia-northeast3"
         )
 
-    def test_on_kill_before_execute(self):
+    def test_on_kill_before_execute(self) -> None:
         operator = GCSToBigQueryOperator(
             task_id=TASK_ID,
             bucket=TEST_BUCKET,
@@ -225,7 +225,7 @@ class TestGCSToBigQueryOperator:
         operator.on_kill()
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_max_value_without_external_table_should_execute_successfully(self, hook):
+    def test_max_value_without_external_table_should_execute_successfully(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -290,7 +290,7 @@ class TestGCSToBigQueryOperator:
         hook.return_value.insert_job.assert_has_calls(calls)
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_two_partitionings_should_fail(self, hook):
+    def test_two_partitionings_should_fail(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -356,7 +356,7 @@ class TestGCSToBigQueryOperator:
         assert partitioning == expected_partitioning
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_max_value_should_throw_ex_when_query_returns_no_rows(self, hook):
+    def test_max_value_should_throw_ex_when_query_returns_no_rows(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -418,7 +418,7 @@ class TestGCSToBigQueryOperator:
         hook.return_value.insert_job.assert_has_calls(calls)
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_labels_external_table_should_execute_successfully(self, hook):
+    def test_labels_external_table_should_execute_successfully(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -468,7 +468,7 @@ class TestGCSToBigQueryOperator:
         )
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_labels_without_external_table_should_execute_successfully(self, hook):
+    def test_labels_without_external_table_should_execute_successfully(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -521,7 +521,7 @@ class TestGCSToBigQueryOperator:
         hook.return_value.insert_job.assert_has_calls(calls)
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_description_external_table_should_execute_successfully(self, hook):
+    def test_description_external_table_should_execute_successfully(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -572,7 +572,7 @@ class TestGCSToBigQueryOperator:
         )
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_description_without_external_table_should_execute_successfully(self, hook):
+    def test_description_without_external_table_should_execute_successfully(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -626,7 +626,7 @@ class TestGCSToBigQueryOperator:
         hook.return_value.insert_job.assert_has_calls(calls)
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_source_objs_as_list_external_table_should_execute_successfully(self, hook):
+    def test_source_objs_as_list_external_table_should_execute_successfully(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -677,7 +677,7 @@ class TestGCSToBigQueryOperator:
         )
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_source_objs_as_list_without_external_table_should_execute_successfully(self, hook):
+    def test_source_objs_as_list_without_external_table_should_execute_successfully(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -732,7 +732,7 @@ class TestGCSToBigQueryOperator:
         hook.return_value.insert_job.assert_has_calls(calls)
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_source_objs_as_string_external_table_should_execute_successfully(self, hook):
+    def test_source_objs_as_string_external_table_should_execute_successfully(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -781,7 +781,7 @@ class TestGCSToBigQueryOperator:
         )
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_source_objs_as_string_without_external_table_should_execute_successfully(self, hook):
+    def test_source_objs_as_string_without_external_table_should_execute_successfully(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -837,7 +837,7 @@ class TestGCSToBigQueryOperator:
 
     @mock.patch(GCS_TO_BQ_PATH.format("GCSHook"))
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_schema_obj_external_table_should_execute_successfully(self, bq_hook, gcs_hook):
+    def test_schema_obj_external_table_should_execute_successfully(self, bq_hook, gcs_hook) -> None:
         bq_hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -890,7 +890,7 @@ class TestGCSToBigQueryOperator:
 
     @mock.patch(GCS_TO_BQ_PATH.format("GCSHook"))
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_schema_object_bucket_defaults_to_bucket_when_omitted(self, bq_hook, gcs_hook):
+    def test_schema_object_bucket_defaults_to_bucket_when_omitted(self, bq_hook, gcs_hook) -> None:
         # The schema_object_bucket -> bucket fallback now runs in execute() after rendering; when
         # schema_object_bucket is omitted the schema download must still target the bucket.
         bq_hook.return_value.insert_job.side_effect = [
@@ -917,7 +917,7 @@ class TestGCSToBigQueryOperator:
 
     @mock.patch(GCS_TO_BQ_PATH.format("GCSHook"))
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_schema_obj_without_external_table_should_execute_successfully(self, bq_hook, gcs_hook):
+    def test_schema_obj_without_external_table_should_execute_successfully(self, bq_hook, gcs_hook) -> None:
         bq_hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -972,7 +972,7 @@ class TestGCSToBigQueryOperator:
         gcs_hook.return_value.download.assert_called_once_with(SCHEMA_BUCKET, SCHEMA_OBJECT)
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_autodetect_none_external_table_should_execute_successfully(self, hook):
+    def test_autodetect_none_external_table_should_execute_successfully(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -1020,7 +1020,7 @@ class TestGCSToBigQueryOperator:
         )
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_autodetect_none_without_external_table_should_execute_successfully(self, hook):
+    def test_autodetect_none_without_external_table_should_execute_successfully(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -1071,7 +1071,7 @@ class TestGCSToBigQueryOperator:
         hook.return_value.insert_job.assert_has_calls(calls)
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_execute_should_throw_ex_when_no_bucket_specified(self, hook):
+    def test_execute_should_throw_ex_when_no_bucket_specified(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -1091,7 +1091,7 @@ class TestGCSToBigQueryOperator:
             )
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_execute_should_throw_ex_when_no_source_objects_specified(self, hook):
+    def test_execute_should_throw_ex_when_no_source_objects_specified(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -1111,7 +1111,7 @@ class TestGCSToBigQueryOperator:
             )
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_execute_should_throw_ex_when_no_destination_project_dataset_table_specified(self, hook):
+    def test_execute_should_throw_ex_when_no_destination_project_dataset_table_specified(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -1307,7 +1307,7 @@ class TestGCSToBigQueryOperator:
         bq_hook.return_value.insert_job.assert_has_calls(calls)
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_schema_fields_without_external_table_should_execute_successfully(self, hook):
+    def test_schema_fields_without_external_table_should_execute_successfully(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -1360,7 +1360,7 @@ class TestGCSToBigQueryOperator:
         hook.return_value.insert_job.assert_has_calls(calls)
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_schema_fields_external_table_should_execute_successfully(self, hook):
+    def test_schema_fields_external_table_should_execute_successfully(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -1453,7 +1453,7 @@ class TestGCSToBigQueryOperator:
             assert lineage.inputs[0].facets.get("symlink") == expected_symlink
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_get_openlineage_facets_on_complete_gcs_multiple_uris(self, hook):
+    def test_get_openlineage_facets_on_complete_gcs_multiple_uris(self, hook) -> None:
         hook.return_value.insert_job.return_value = MagicMock(job_id=REAL_JOB_ID, error_result=False)
         hook.return_value.split_tablename.return_value = (PROJECT_ID, DATASET, TABLE)
         operator = GCSToBigQueryOperator(
@@ -1497,7 +1497,7 @@ class TestGCSToBigQueryOperator:
         )
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_get_openlineage_facets_on_complete_bq_dataset(self, hook):
+    def test_get_openlineage_facets_on_complete_bq_dataset(self, hook) -> None:
         hook.return_value.insert_job.return_value = MagicMock(job_id=REAL_JOB_ID, error_result=False)
         hook.return_value.split_tablename.return_value = (PROJECT_ID, DATASET, TABLE)
         hook.return_value.get_client.return_value.get_table.return_value = TEST_TABLE
@@ -1553,7 +1553,7 @@ class TestGCSToBigQueryOperator:
         )
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_get_openlineage_facets_on_complete_bq_dataset_multiple_gcs_uris(self, hook):
+    def test_get_openlineage_facets_on_complete_bq_dataset_multiple_gcs_uris(self, hook) -> None:
         hook.return_value.insert_job.return_value = MagicMock(job_id=REAL_JOB_ID, error_result=False)
         hook.return_value.split_tablename.return_value = (PROJECT_ID, DATASET, TABLE)
         hook.return_value.get_client.return_value.get_table.return_value = TEST_TABLE
@@ -1611,7 +1611,7 @@ class TestGCSToBigQueryOperator:
         )
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_get_openlineage_facets_on_complete_empty_table(self, hook):
+    def test_get_openlineage_facets_on_complete_empty_table(self, hook) -> None:
         hook.return_value.insert_job.return_value = MagicMock(job_id=REAL_JOB_ID, error_result=False)
         hook.return_value.split_tablename.return_value = (PROJECT_ID, DATASET, TABLE)
         hook.return_value.get_client.return_value.get_table.return_value = TEST_EMPTY_TABLE
@@ -1656,7 +1656,7 @@ class TestGCSToBigQueryOperator:
         )
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_get_openlineage_facets_on_complete_full_table_multiple_gcs_uris(self, hook):
+    def test_get_openlineage_facets_on_complete_full_table_multiple_gcs_uris(self, hook) -> None:
         hook.return_value.insert_job.return_value = MagicMock(job_id=REAL_JOB_ID, error_result=False)
         hook.return_value.split_tablename.return_value = (PROJECT_ID, DATASET, TABLE)
         hook.return_value.get_client.return_value.get_table.return_value = TEST_TABLE
@@ -1743,7 +1743,7 @@ class TestGCSToBigQueryOperator:
         assert lineage.job_facets == {}
 
         @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-        def test_external_table_should_accept_orc_source_format(self, hook):
+        def test_external_table_should_accept_orc_source_format(self, hook) -> None:
             hook.return_value.insert_job.side_effect = [
                 MagicMock(job_id=REAL_JOB_ID, error_result=False),
                 REAL_JOB_ID,
@@ -1789,7 +1789,7 @@ class TestGCSToBigQueryOperator:
             )
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_external_table_should_accept_parquet_format(self, hook):
+    def test_external_table_should_accept_parquet_format(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -1837,7 +1837,7 @@ class TestGCSToBigQueryOperator:
         )
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_external_table_should_accept_parquet_format_and_options(self, hook):
+    def test_external_table_should_accept_parquet_format_and_options(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -1891,7 +1891,7 @@ class TestGCSToBigQueryOperator:
         )
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_without_external_table_should_accept_parquet_format(self, hook):
+    def test_without_external_table_should_accept_parquet_format(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -1941,7 +1941,7 @@ class TestGCSToBigQueryOperator:
         hook.return_value.insert_job.assert_has_calls(calls)
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_without_external_table_should_accept_parquet_format_and_options(self, hook):
+    def test_without_external_table_should_accept_parquet_format_and_options(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,
@@ -1997,7 +1997,7 @@ class TestGCSToBigQueryOperator:
         hook.return_value.insert_job.assert_has_calls(calls)
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_extra_config_is_merged_into_load_config(self, hook):
+    def test_extra_config_is_merged_into_load_config(self, hook) -> None:
         hook.return_value.insert_job.return_value = MagicMock(job_id=REAL_JOB_ID, error_result=False)
         hook.return_value.generate_job_id.return_value = REAL_JOB_ID
         hook.return_value.split_tablename.return_value = (PROJECT_ID, DATASET, TABLE)
@@ -2018,7 +2018,7 @@ class TestGCSToBigQueryOperator:
         assert config["load"]["columnNameCharacterMap"] == "STRICT"
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_extra_config_takes_precedence_over_top_level_params(self, hook):
+    def test_extra_config_takes_precedence_over_top_level_params(self, hook) -> None:
         hook.return_value.insert_job.return_value = MagicMock(job_id=REAL_JOB_ID, error_result=False)
         hook.return_value.generate_job_id.return_value = REAL_JOB_ID
         hook.return_value.split_tablename.return_value = (PROJECT_ID, DATASET, TABLE)
@@ -2040,7 +2040,7 @@ class TestGCSToBigQueryOperator:
         assert config["load"]["autodetect"] is False
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_extra_config_with_nested_format_options(self, hook):
+    def test_extra_config_with_nested_format_options(self, hook) -> None:
         hook.return_value.insert_job.return_value = MagicMock(job_id=REAL_JOB_ID, error_result=False)
         hook.return_value.generate_job_id.return_value = REAL_JOB_ID
         hook.return_value.split_tablename.return_value = (PROJECT_ID, DATASET, TABLE)
@@ -2062,7 +2062,7 @@ class TestGCSToBigQueryOperator:
         assert config["load"]["parquetOptions"] == {"enableListInference": True}
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_extra_config_is_merged_into_external_config(self, hook):
+    def test_extra_config_is_merged_into_external_config(self, hook) -> None:
         hook.return_value.generate_job_id.return_value = REAL_JOB_ID
         hook.return_value.split_tablename.return_value = (PROJECT_ID, DATASET, TABLE)
 
@@ -2084,7 +2084,7 @@ class TestGCSToBigQueryOperator:
         assert table_resource["externalDataConfiguration"]["maxBadRecords"] == 10
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_max_bad_records_set_from_top_level_param_in_external_table(self, hook):
+    def test_max_bad_records_set_from_top_level_param_in_external_table(self, hook) -> None:
         hook.return_value.generate_job_id.return_value = REAL_JOB_ID
         hook.return_value.split_tablename.return_value = (PROJECT_ID, DATASET, TABLE)
 
@@ -2106,7 +2106,7 @@ class TestGCSToBigQueryOperator:
         assert table_resource["externalDataConfiguration"]["maxBadRecords"] == 5
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_extra_config_takes_precedence_over_max_bad_records_in_external_table(self, hook):
+    def test_extra_config_takes_precedence_over_max_bad_records_in_external_table(self, hook) -> None:
         hook.return_value.generate_job_id.return_value = REAL_JOB_ID
         hook.return_value.split_tablename.return_value = (PROJECT_ID, DATASET, TABLE)
 
@@ -2129,7 +2129,7 @@ class TestGCSToBigQueryOperator:
         assert table_resource["externalDataConfiguration"]["maxBadRecords"] == 10
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_extra_config_takes_precedence_over_schema_fields_in_external_table(self, hook):
+    def test_extra_config_takes_precedence_over_schema_fields_in_external_table(self, hook) -> None:
         hook.return_value.generate_job_id.return_value = REAL_JOB_ID
         hook.return_value.split_tablename.return_value = (PROJECT_ID, DATASET, TABLE)
 
@@ -2152,7 +2152,7 @@ class TestGCSToBigQueryOperator:
         assert table_resource["externalDataConfiguration"]["schema"]["fields"] == override_schema
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_src_fmt_configs_emits_deprecation_warning(self, hook):
+    def test_src_fmt_configs_emits_deprecation_warning(self, hook) -> None:
         hook.return_value.insert_job.return_value = MagicMock(job_id=REAL_JOB_ID, error_result=False)
         hook.return_value.generate_job_id.return_value = REAL_JOB_ID
         hook.return_value.split_tablename.return_value = (PROJECT_ID, DATASET, TABLE)
@@ -2174,7 +2174,7 @@ class TestGCSToBigQueryOperator:
         assert config["load"]["skipLeadingRows"] == 1
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_src_fmt_configs_and_extra_config_both_applied_with_precedence(self, hook):
+    def test_src_fmt_configs_and_extra_config_both_applied_with_precedence(self, hook) -> None:
         hook.return_value.insert_job.return_value = MagicMock(job_id=REAL_JOB_ID, error_result=False)
         hook.return_value.generate_job_id.return_value = REAL_JOB_ID
         hook.return_value.split_tablename.return_value = (PROJECT_ID, DATASET, TABLE)
@@ -2198,7 +2198,7 @@ class TestGCSToBigQueryOperator:
         assert config["load"]["skipLeadingRows"] == 5
         assert config["load"]["columnNameCharacterMap"] == "STRICT"
 
-    def test_schema_fields_is_templated(self):
+    def test_schema_fields_is_templated(self) -> None:
         """Regression test for #31481.
 
         ``schema_fields`` must be a template field so a value supplied at runtime
@@ -2795,7 +2795,7 @@ class TestAsyncGCSToBigQueryOperator:
         assert runtime_ti.task.job_id == generated_job_id
 
     @mock.patch(GCS_TO_BQ_PATH.format("BigQueryHook"))
-    def test_force_delete_should_execute_successfully(self, hook):
+    def test_force_delete_should_execute_successfully(self, hook) -> None:
         hook.return_value.insert_job.side_effect = [
             MagicMock(job_id=REAL_JOB_ID, error_result=False),
             REAL_JOB_ID,

@@ -126,7 +126,7 @@ class TestCloudComposerCreateEnvironmentOperator:
     @mock.patch(COMPOSER_STRING.format("Environment.to_dict"))
     @mock.patch(COMPOSER_STRING.format("CloudComposerHook"))
     @mock.patch(COMPOSER_TRIGGERS_STRING.format("CloudComposerAsyncHook"))
-    def test_execute_deferrable(self, mock_trigger_hook, mock_hook, to_dict_mode):
+    def test_execute_deferrable(self, mock_trigger_hook, mock_hook, to_dict_mode) -> None:
         op = CloudComposerCreateEnvironmentOperator(
             task_id=TASK_ID,
             project_id=TEST_GCP_PROJECT,
@@ -328,7 +328,7 @@ class TestCloudComposerDeleteEnvironmentOperator:
 
     @mock.patch(COMPOSER_STRING.format("CloudComposerHook"))
     @mock.patch(COMPOSER_TRIGGERS_STRING.format("CloudComposerAsyncHook"))
-    def test_execute_deferrable(self, mock_trigger_hook, mock_hook):
+    def test_execute_deferrable(self, mock_trigger_hook, mock_hook) -> None:
         op = CloudComposerDeleteEnvironmentOperator(
             task_id=TASK_ID,
             project_id=TEST_GCP_PROJECT,
@@ -382,7 +382,7 @@ class TestCloudComposerUpdateEnvironmentOperator:
     @mock.patch(COMPOSER_STRING.format("Environment.to_dict"))
     @mock.patch(COMPOSER_STRING.format("CloudComposerHook"))
     @mock.patch(COMPOSER_TRIGGERS_STRING.format("CloudComposerAsyncHook"))
-    def test_execute_deferrable(self, mock_trigger_hook, mock_hook, to_dict_mode):
+    def test_execute_deferrable(self, mock_trigger_hook, mock_hook, to_dict_mode) -> None:
         op = CloudComposerUpdateEnvironmentOperator(
             task_id=TASK_ID,
             project_id=TEST_GCP_PROJECT,
@@ -531,7 +531,7 @@ class TestCloudComposerRunAirflowCLICommandOperator:
     @mock.patch(COMPOSER_STRING.format("ExecuteAirflowCommandResponse.to_dict"))
     @mock.patch(COMPOSER_STRING.format("CloudComposerHook"))
     @mock.patch(COMPOSER_TRIGGERS_STRING.format("CloudComposerAsyncHook"))
-    def test_execute_deferrable(self, mock_trigger_hook, mock_hook, to_dict_mode):
+    def test_execute_deferrable(self, mock_trigger_hook, mock_hook, to_dict_mode) -> None:
         op = CloudComposerRunAirflowCLICommandOperator(
             task_id=TASK_ID,
             project_id=TEST_GCP_PROJECT,

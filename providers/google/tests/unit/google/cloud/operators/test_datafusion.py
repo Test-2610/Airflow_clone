@@ -125,7 +125,7 @@ class TestCloudDataFusionCreateInstanceOperator:
 
 class TestCloudDataFusionDeleteInstanceOperator:
     @mock.patch(HOOK_STR)
-    def test_execute_check_hook_call_should_execute_successfully(self, mock_hook):
+    def test_execute_check_hook_call_should_execute_successfully(self, mock_hook) -> None:
         op = CloudDataFusionDeleteInstanceOperator(
             task_id="test_tasks",
             instance_name=INSTANCE_NAME,
@@ -160,7 +160,7 @@ class TestCloudDataFusionGetInstanceOperator:
 
 class TestCloudDataFusionCreatePipelineOperator:
     @mock.patch(HOOK_STR)
-    def test_execute_check_hook_call_should_execute_successfully(self, mock_hook):
+    def test_execute_check_hook_call_should_execute_successfully(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = {
             "apiEndpoint": INSTANCE_URL,
             "serviceEndpoint": INSTANCE_URL,
@@ -189,7 +189,7 @@ class TestCloudDataFusionCreatePipelineOperator:
 
 class TestCloudDataFusionDeletePipelineOperator:
     @mock.patch(HOOK_STR)
-    def test_execute_check_hook_call_should_execute_successfully(self, mock_hook):
+    def test_execute_check_hook_call_should_execute_successfully(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = {
             "apiEndpoint": INSTANCE_URL,
             "serviceEndpoint": INSTANCE_URL,
@@ -218,7 +218,7 @@ class TestCloudDataFusionDeletePipelineOperator:
 
 class TestCloudDataFusionStartPipelineOperator:
     @mock.patch(HOOK_STR)
-    def test_execute_check_hook_call_should_execute_successfully(self, mock_hook):
+    def test_execute_check_hook_call_should_execute_successfully(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = {
             "apiEndpoint": INSTANCE_URL,
             "serviceEndpoint": INSTANCE_URL,
@@ -260,7 +260,7 @@ class TestCloudDataFusionStartPipelineOperator:
         )
 
     @mock.patch(HOOK_STR)
-    def test_execute_check_hook_call_asynch_param_should_execute_successfully(self, mock_hook):
+    def test_execute_check_hook_call_asynch_param_should_execute_successfully(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = {
             "apiEndpoint": INSTANCE_URL,
             "serviceEndpoint": INSTANCE_URL,
@@ -295,7 +295,7 @@ class TestCloudDataFusionStartPipelineOperator:
 
 class TestCloudDataFusionStartPipelineOperatorAsync:
     @mock.patch(HOOK_STR)
-    def test_asynch_execute_should_execute_successfully(self, mock_hook):
+    def test_asynch_execute_should_execute_successfully(self, mock_hook) -> None:
         """
         Asserts that a task is deferred and a DataFusionStartPipelineTrigger will be fired
         when the CloudDataFusionStartPipelineOperator is executed in deferrable mode when deferrable=True.
@@ -319,7 +319,7 @@ class TestCloudDataFusionStartPipelineOperatorAsync:
             "Trigger is not a DataFusionStartPipelineTrigger"
         )
 
-    def test_asynch_execute_should_should_throw_exception(self):
+    def test_asynch_execute_should_should_throw_exception(self) -> None:
         """Tests that an AirflowException is raised in case of error event"""
 
         op = CloudDataFusionStartPipelineOperator(
@@ -337,7 +337,7 @@ class TestCloudDataFusionStartPipelineOperatorAsync:
                 context=mock.MagicMock(), event={"status": "error", "message": "test failure message"}
             )
 
-    def test_asynch_execute_logging_should_execute_successfully(self):
+    def test_asynch_execute_logging_should_execute_successfully(self) -> None:
         """Asserts that logging occurs as expected"""
 
         op = CloudDataFusionStartPipelineOperator(
@@ -358,7 +358,7 @@ class TestCloudDataFusionStartPipelineOperatorAsync:
         mock_log_info.assert_called_with("%s completed with response %s ", TASK_ID, "Pipeline completed")
 
     @mock.patch(HOOK_STR)
-    def test_asynch_execute_check_hook_call_should_execute_successfully(self, mock_hook):
+    def test_asynch_execute_check_hook_call_should_execute_successfully(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = {
             "apiEndpoint": INSTANCE_URL,
             "serviceEndpoint": INSTANCE_URL,
@@ -389,7 +389,7 @@ class TestCloudDataFusionStartPipelineOperatorAsync:
         )
 
     @mock.patch(HOOK_STR)
-    def test_execute_check_hook_call_asynch_param_should_execute_successfully(self, mock_hook):
+    def test_execute_check_hook_call_asynch_param_should_execute_successfully(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = {
             "apiEndpoint": INSTANCE_URL,
             "serviceEndpoint": INSTANCE_URL,
@@ -475,7 +475,7 @@ class TestCloudDataFusionStartPipelineOperatorAsync:
 
 class TestCloudDataFusionStopPipelineOperator:
     @mock.patch(HOOK_STR)
-    def test_execute_check_hook_call_should_execute_successfully(self, mock_hook):
+    def test_execute_check_hook_call_should_execute_successfully(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = {
             "apiEndpoint": INSTANCE_URL,
             "serviceEndpoint": INSTANCE_URL,
@@ -502,7 +502,7 @@ class TestCloudDataFusionStopPipelineOperator:
         )
 
     @mock.patch(HOOK_STR)
-    def test_execute_check_hook_call_should_execute_successfully_with_runId(self, mock_hook):
+    def test_execute_check_hook_call_should_execute_successfully_with_runId(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = {
             "apiEndpoint": INSTANCE_URL,
             "serviceEndpoint": INSTANCE_URL,
@@ -532,7 +532,7 @@ class TestCloudDataFusionStopPipelineOperator:
 
 class TestCloudDataFusionListPipelinesOperator:
     @mock.patch(HOOK_STR)
-    def test_execute_check_hook_call_should_execute_successfully(self, mock_hook):
+    def test_execute_check_hook_call_should_execute_successfully(self, mock_hook) -> None:
         artifact_version = "artifact_version"
         artifact_name = "artifact_name"
         mock_hook.return_value.get_instance.return_value = {

@@ -122,7 +122,7 @@ class TestBatchAdapterAbstractContract:
         with pytest.raises(TypeError, match="find_orphaned_batch"):
             _MissingOrphanRecovery()
 
-    def test_an_adapter_that_cannot_read_results_cannot_instantiate(self):
+    def test_an_adapter_that_cannot_read_results_cannot_instantiate(self) -> None:
         class _NoExtraction(_FakeAdapter):
             extract_output = BatchAdapter.__dict__["extract_output"]
 
@@ -133,16 +133,16 @@ class TestBatchAdapterAbstractContract:
 class TestResolveRequestModel:
     """The per-request model cross-adapter check lives once, concretely, on the ABC."""
 
-    def test_none_falls_back_to_the_batch_level_default(self):
+    def test_none_falls_back_to_the_batch_level_default(self) -> None:
         adapter = _FakeAdapter()
         assert adapter.resolve_request_model(None, default_bare_model="m-1", request_index=0) == "m-1"
 
-    def test_matching_prefix_resolves_to_bare_model(self):
+    def test_matching_prefix_resolves_to_bare_model(self) -> None:
         adapter = _FakeAdapter()
         result = adapter.resolve_request_model("fake:m-2", default_bare_model="m-1", request_index=0)
         assert result == "m-2"
 
-    def test_alias_prefix_resolves_for_the_adapter_it_selects(self):
+    def test_alias_prefix_resolves_for_the_adapter_it_selects(self) -> None:
         class _OpenAINamedAdapter(_FakeAdapter):
             name = "openai"
 
@@ -150,12 +150,12 @@ class TestResolveRequestModel:
         result = adapter.resolve_request_model("openai-chat:m-2", default_bare_model="m-1", request_index=0)
         assert result == "m-2"
 
-    def test_foreign_provider_prefix_is_rejected(self):
+    def test_foreign_provider_prefix_is_rejected(self) -> None:
         adapter = _FakeAdapter()
         with pytest.raises(LLMBatchModelMismatchError, match="Request 3"):
             adapter.resolve_request_model("other:m-2", default_bare_model="m-1", request_index=3)
 
-    def test_missing_colon_is_rejected(self):
+    def test_missing_colon_is_rejected(self) -> None:
         """A bare model name with no provider prefix is not dispatch-resolvable -- reject it."""
         adapter = _FakeAdapter()
         with pytest.raises(LLMBatchModelMismatchError):
@@ -166,40 +166,40 @@ class TestCheckCustomIdLength:
     """Anthropic documents custom_id as ``^[a-zA-Z0-9_-]{1,64}$`` -- the 64-char cap must be
     enforced pre-submit, not left to fail (or silently truncate) at the provider."""
 
-    def test_zero_requests_is_a_noop(self):
+    def test_zero_requests_is_a_noop(self) -> None:
         _FakeAdapter().check_custom_id_length("k" * 16, 0)
 
-    def test_within_limit_does_not_raise(self):
+    def test_within_limit_does_not_raise(self) -> None:
         # worst case is "<key>-<largest index>"; 16 + 1 + 4 (index 9999) = 21 chars, well under 64.
         _FakeAdapter().check_custom_id_length("k" * 16, 10_000)
 
-    def test_over_limit_is_rejected(self):
+    def test_over_limit_is_rejected(self) -> None:
         """A worst-case custom_id over max_length must raise before any network call."""
         with pytest.raises(LLMBatchLimitExceededError, match="custom_id"):
             _FakeAdapter().check_custom_id_length("k" * 16, 10_000, max_length=20)
 
-    def test_error_message_reports_the_actual_generated_id_and_length(self):
+    def test_error_message_reports_the_actual_generated_id_and_length(self) -> None:
         with pytest.raises(LLMBatchLimitExceededError, match=r"'k{16}-9', 18 characters"):
             _FakeAdapter().check_custom_id_length("k" * 16, 10, max_length=17)
 
 
 class TestEvaluateBatchCounts:
-    def test_all_succeeded_is_succeeded(self):
+    def test_all_succeeded_is_succeeded(self) -> None:
         assert evaluate_batch_counts({"succeeded": 10}) == "succeeded"
 
-    def test_any_non_succeeded_bucket_is_partial(self):
+    def test_any_non_succeeded_bucket_is_partial(self) -> None:
         assert evaluate_batch_counts({"succeeded": 8, "errored": 2}) == "partial"
 
-    def test_all_failed_is_partial(self):
+    def test_all_failed_is_partial(self) -> None:
         assert evaluate_batch_counts({"succeeded": 0, "errored": 10}) == "partial"
 
-    def test_empty_counts_is_partial(self):
+    def test_empty_counts_is_partial(self) -> None:
         """An empty breakdown (e.g. a zero-request batch) must not vacuously read as success."""
         assert evaluate_batch_counts({}) == "partial"
 
 
 class TestAdaptersWrittenBeforeTheHandleExisted:
-    def test_from_connection_reads_the_password_and_host(self):
+    def test_from_connection_reads_the_password_and_host(self) -> None:
         conn = Connection(conn_id="c", conn_type="pydanticai", password="sk-test", host="https://gw")
 
         adapter = LegacyAdapter.from_connection(conn, model_id="acme:m", batch_handle="h", output_spec=None)
@@ -207,7 +207,7 @@ class TestAdaptersWrittenBeforeTheHandleExisted:
         assert (adapter.api_key, adapter.base_url) == ("sk-test", "https://gw")
 
     @pytest.mark.asyncio
-    async def test_the_async_polling_and_cancel_run_the_sync_methods(self):
+    async def test_the_async_polling_and_cancel_run_the_sync_methods(self) -> None:
         adapter = LegacyAdapter()
 
         state = await adapter.aget_batch("b1")
@@ -216,6 +216,6 @@ class TestAdaptersWrittenBeforeTheHandleExisted:
         assert state.status == "completed"
         assert (adapter.polled, adapter.cancelled) == (["b1"], ["b1"])
 
-    def test_the_output_directive_is_optional(self):
+    def test_the_output_directive_is_optional(self) -> None:
         with pytest.raises(NotImplementedError, match="output directive"):
             LegacyAdapter().build_output_directive(None)

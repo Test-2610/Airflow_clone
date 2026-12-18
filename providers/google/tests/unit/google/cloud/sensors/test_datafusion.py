@@ -46,7 +46,7 @@ class TestCloudDataFusionPipelineStateSensor:
         ],
     )
     @mock.patch("airflow.providers.google.cloud.sensors.datafusion.DataFusionHook")
-    def test_poke(self, mock_hook, expected_status, current_status, sensor_return):
+    def test_poke(self, mock_hook, expected_status, current_status, sensor_return) -> None:
         mock_hook.return_value.get_instance.return_value = {"apiEndpoint": INSTANCE_URL}
 
         task = CloudDataFusionPipelineStateSensor(
@@ -76,7 +76,7 @@ class TestCloudDataFusionPipelineStateSensor:
         )
 
     @mock.patch("airflow.providers.google.cloud.sensors.datafusion.DataFusionHook")
-    def test_assertion(self, mock_hook):
+    def test_assertion(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = {"apiEndpoint": INSTANCE_URL}
 
         task = CloudDataFusionPipelineStateSensor(
@@ -100,7 +100,7 @@ class TestCloudDataFusionPipelineStateSensor:
             task.poke(mock.MagicMock())
 
     @mock.patch("airflow.providers.google.cloud.sensors.datafusion.DataFusionHook")
-    def test_pipeline_not_visible_yet(self, mock_hook):
+    def test_pipeline_not_visible_yet(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = {"apiEndpoint": INSTANCE_URL}
         mock_hook.return_value.get_pipeline_workflow.side_effect = HTTPError()
 
@@ -120,7 +120,7 @@ class TestCloudDataFusionPipelineStateSensor:
         assert task.poke(mock.MagicMock()) is False
 
     @mock.patch("airflow.providers.google.cloud.sensors.datafusion.DataFusionHook")
-    def test_other_request_error_is_not_suppressed(self, mock_hook):
+    def test_other_request_error_is_not_suppressed(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = {"apiEndpoint": INSTANCE_URL}
         error = RequestException("Retrieving a pipeline state failed with code 500")
         mock_hook.return_value.get_pipeline_workflow.side_effect = error

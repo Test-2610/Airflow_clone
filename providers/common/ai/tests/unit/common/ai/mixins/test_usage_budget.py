@@ -42,7 +42,7 @@ class _Host(UsageBudgetMixin):
 class TestBuildUsageBudget:
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="usage budget needs Airflow >= 3.3")
     @mock.patch(f"{MIXIN_MODULE}.AIRFLOW_V_3_3_PLUS", True)
-    def test_builds_budget_from_task_state_store_and_max_tries(self, task_state_store_accessor):
+    def test_builds_budget_from_task_state_store_and_max_tries(self, task_state_store_accessor) -> None:
         context = {"task_state_store": task_state_store_accessor}
         ti = MagicMock(max_tries=3)
 
@@ -55,11 +55,11 @@ class TestBuildUsageBudget:
         assert record["max_tries"] == 3
 
     @mock.patch(f"{MIXIN_MODULE}.AIRFLOW_V_3_3_PLUS", False)
-    def test_skipped_before_airflow_3_3(self):
+    def test_skipped_before_airflow_3_3(self) -> None:
         assert _Host()._build_usage_budget({}, UsageLimits(request_limit=5), ti=MagicMock()) is None
 
     @mock.patch(f"{MIXIN_MODULE}.AIRFLOW_V_3_3_PLUS", True)
-    def test_skipped_without_usage_limits(self):
+    def test_skipped_without_usage_limits(self) -> None:
         assert _Host()._build_usage_budget({}, None, ti=None) is None
 
 
@@ -83,7 +83,7 @@ class TestRunTracked:
         host._usage_budget.save.assert_called_once_with(run_usage)
         assert run_usage.requests == 3
 
-    def test_saves_usage_when_run_raises(self):
+    def test_saves_usage_when_run_raises(self) -> None:
         host = _Host()
         host._usage_budget = MagicMock(spec=TaskStateStoreUsageBudget)
         run_usage = RunUsage()
@@ -94,7 +94,7 @@ class TestRunTracked:
 
         host._usage_budget.save.assert_called_once_with(run_usage)
 
-    def test_before_run_credit_is_applied_before_the_run(self):
+    def test_before_run_credit_is_applied_before_the_run(self) -> None:
         host = _Host()
         run_usage = RunUsage()
         seen = {}
@@ -111,7 +111,7 @@ class TestRunTracked:
 
         assert seen["requests"] == 4
 
-    def test_settles_before_persisting(self):
+    def test_settles_before_persisting(self) -> None:
         host = _Host()
         host._usage_budget = MagicMock(spec=TaskStateStoreUsageBudget)
         order = MagicMock()
@@ -122,7 +122,7 @@ class TestRunTracked:
 
         assert [c[0] for c in order.mock_calls] == ["settle", "save"]
 
-    def test_does_not_persist_without_budget(self):
+    def test_does_not_persist_without_budget(self) -> None:
         host = _Host()
 
         result, _ = host._run_tracked(MagicMock(), "prompt", run_usage=RunUsage())
@@ -131,7 +131,7 @@ class TestRunTracked:
 
 
 class TestLogCumulativeUsage:
-    def test_logs_cost_only_when_known(self):
+    def test_logs_cost_only_when_known(self) -> None:
         host = _Host()
         host.log = MagicMock()
 
@@ -146,7 +146,7 @@ class TestLogCumulativeUsage:
 
 
 class TestClearUsageBudget:
-    def test_clears_existing_budget(self):
+    def test_clears_existing_budget(self) -> None:
         host = _Host()
         host._usage_budget = MagicMock(spec=TaskStateStoreUsageBudget)
 
@@ -155,7 +155,7 @@ class TestClearUsageBudget:
         host._usage_budget.clear.assert_called_once_with()
 
     @mock.patch(f"{MIXIN_MODULE}.AIRFLOW_V_3_3_PLUS", True)
-    def test_resumed_instance_deletes_the_record_straight_from_the_store(self):
+    def test_resumed_instance_deletes_the_record_straight_from_the_store(self) -> None:
         host = _Host(usage_limits={"request_limit": 5})
         accessor = MagicMock()
 
@@ -164,7 +164,7 @@ class TestClearUsageBudget:
         accessor.delete.assert_called_once_with(USAGE_BUDGET_KEY)
 
     @mock.patch(f"{MIXIN_MODULE}.AIRFLOW_V_3_3_PLUS", True)
-    def test_resume_does_not_fail_on_unparsable_usage_limits(self):
+    def test_resume_does_not_fail_on_unparsable_usage_limits(self) -> None:
         host = _Host(usage_limits={"request_limit": ""})
         accessor = MagicMock()
 
@@ -173,7 +173,7 @@ class TestClearUsageBudget:
         accessor.delete.assert_called_once_with(USAGE_BUDGET_KEY)
 
     @mock.patch(f"{MIXIN_MODULE}.AIRFLOW_V_3_3_PLUS", False)
-    def test_resume_before_airflow_3_3_does_not_touch_context(self):
+    def test_resume_before_airflow_3_3_does_not_touch_context(self) -> None:
         host = _Host(usage_limits={"request_limit": 5})
         context = MagicMock()
 
@@ -182,7 +182,7 @@ class TestClearUsageBudget:
         assert context.mock_calls == []
 
     @mock.patch(f"{MIXIN_MODULE}.AIRFLOW_V_3_3_PLUS", True)
-    def test_noop_without_usage_limits(self):
+    def test_noop_without_usage_limits(self) -> None:
         context = MagicMock()
 
         _Host()._clear_usage_budget(context)

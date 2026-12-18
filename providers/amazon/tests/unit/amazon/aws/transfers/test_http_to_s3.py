@@ -42,7 +42,7 @@ class TestHttpToS3Operator:
         self.s3_key = "test/test1.csv"
         self.s3_bucket = "dummy"
 
-    def test_init(self):
+    def test_init(self) -> None:
         operator = HttpToS3Operator(
             task_id="http_to_s3_operator",
             http_conn_id=self.http_conn_id,
@@ -57,7 +57,7 @@ class TestHttpToS3Operator:
         assert operator.http_conn_id == self.http_conn_id
 
     @mock_aws
-    def test_execute(self, requests_mock):
+    def test_execute(self, requests_mock) -> None:
         requests_mock.register_uri("GET", EXAMPLE_URL, content=self.response)
         conn = boto3.client("s3")
         conn.create_bucket(Bucket=self.s3_bucket)
@@ -79,7 +79,7 @@ class TestHttpToS3Operator:
 
     @pytest.mark.parametrize("log_response", [True, False])
     @mock_aws
-    def test_execute_logs_response_only_when_requested(self, requests_mock, caplog, log_response):
+    def test_execute_logs_response_only_when_requested(self, requests_mock, caplog, log_response) -> None:
         requests_mock.register_uri("GET", EXAMPLE_URL, content=self.response)
         boto3.client("s3").create_bucket(Bucket=self.s3_bucket)
         operator = HttpToS3Operator(

@@ -57,7 +57,7 @@ class TestTriggererCommand:
     @conf_vars({("triggerer", "queues_enabled"): "True"})
     @mock.patch("airflow.cli.commands.triggerer_command.TriggererJobRunner")
     @mock.patch("airflow.cli.commands.triggerer_command._serve_logs")
-    def test_queues_argument(self, mock_serve, mock_triggerer_job_runner):
+    def test_queues_argument(self, mock_serve, mock_triggerer_job_runner) -> None:
         """Ensure that the queues argument is passed correctly"""
         mock_triggerer_job_runner.return_value.job_type = "TriggererJob"
         args = self.parser.parse_args(["triggerer", "--capacity=4", "--queues=my_queue,other_queue"])
@@ -72,7 +72,7 @@ class TestTriggererCommand:
     @mock.patch("airflow.cli.commands.triggerer_command.TriggererJobRunner")
     @mock.patch("airflow.cli.commands.triggerer_command.run_job")
     @mock.patch("airflow.cli.commands.triggerer_command.Process")
-    def test_trigger_run_serve_logs(self, mock_process, mock_run_job, mock_trigger_job_runner):
+    def test_trigger_run_serve_logs(self, mock_process, mock_run_job, mock_trigger_job_runner) -> None:
         """Ensure that trigger runner and server log functions execute as intended"""
         triggerer_command.triggerer_run(
             skip_serve_logs=False, capacity=1, triggerer_heartrate=10.3, queues=None
@@ -112,7 +112,7 @@ class TestTriggererCommand:
             mock_process.return_value.start.assert_called_once()
 
     @mock.patch("airflow.cli.hot_reload.run_with_reloader")
-    def test_triggerer_with_dev_flag(self, mock_reloader):
+    def test_triggerer_with_dev_flag(self, mock_reloader) -> None:
         """Ensure that triggerer with --dev flag uses hot-reload"""
         args = self.parser.parse_args(["triggerer", "--dev"])
         triggerer_command.triggerer(args)
@@ -123,7 +123,7 @@ class TestTriggererCommand:
         assert callable(mock_reloader.call_args[0][0])
 
     @conf_vars({("core", "multi_team"): "False"})
-    def test_team_name_rejected_when_multi_team_disabled(self):
+    def test_team_name_rejected_when_multi_team_disabled(self) -> None:
         """--team-name should raise when core.multi_team is disabled"""
         from airflow.exceptions import AirflowConfigException
 
@@ -133,7 +133,7 @@ class TestTriggererCommand:
 
     @conf_vars({("core", "multi_team"): "True"})
     @mock.patch("airflow.models.team.Team.get_name_if_exists", return_value=None)
-    def test_team_name_rejected_when_team_does_not_exist(self, mock_get_team):
+    def test_team_name_rejected_when_team_does_not_exist(self, mock_get_team) -> None:
         """--team-name should raise when the specified team doesn't exist in DB"""
         from airflow.exceptions import AirflowConfigException
 
@@ -146,7 +146,7 @@ class TestTriggererCommand:
     @mock.patch("airflow.models.team.Team.get_name_if_exists", return_value="team_a")
     @mock.patch("airflow.cli.commands.triggerer_command.TriggererJobRunner")
     @mock.patch("airflow.cli.commands.triggerer_command._serve_logs")
-    def test_team_name_passed_through(self, mock_serve, mock_triggerer_job_runner, mock_get_team):
+    def test_team_name_passed_through(self, mock_serve, mock_triggerer_job_runner, mock_get_team) -> None:
         """--team-name should be the Job's only team when valid"""
         mock_triggerer_job_runner.return_value.job_type = "TriggererJob"
         args = self.parser.parse_args(["triggerer", "--team-name", "team_a"])
@@ -157,7 +157,7 @@ class TestTriggererCommand:
     @conf_vars({("core", "multi_team"): "False"})
     @mock.patch("airflow.cli.commands.triggerer_command.TriggererJobRunner")
     @mock.patch("airflow.cli.commands.triggerer_command._serve_logs")
-    def test_no_team_name_leaves_job_unscoped(self, mock_serve, mock_triggerer_job_runner):
+    def test_no_team_name_leaves_job_unscoped(self, mock_serve, mock_triggerer_job_runner) -> None:
         """Without --team-name, Job.team_names is empty"""
         mock_triggerer_job_runner.return_value.job_type = "TriggererJob"
         args = self.parser.parse_args(["triggerer"])

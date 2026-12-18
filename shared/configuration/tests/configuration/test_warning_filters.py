@@ -36,7 +36,7 @@ class _FeatureDeprecationWarning(DeprecationWarning):
         pytest.param(["ignore"], [], id="user-set-warning-options"),
     ],
 )
-def test_show_deprecation_warnings_attributed_to_user_code(warnoptions, expected):
+def test_show_deprecation_warnings_attributed_to_user_code(warnoptions, expected) -> None:
     with mock.patch.object(sys, "warnoptions", warnoptions), warnings.catch_warnings(record=True) as shown:
         warnings.resetwarnings()
         # Python's default for code outside ``__main__``.

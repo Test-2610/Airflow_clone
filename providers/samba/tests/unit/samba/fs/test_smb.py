@@ -38,7 +38,7 @@ def smb_connection(monkeypatch):
 
 
 class TestSmbFilesystem:
-    def test_object_storage_path_uses_this_filesystem(self, smb_connection):
+    def test_object_storage_path_uses_this_filesystem(self, smb_connection) -> None:
         smb_connection("samba://testuser:testpass@testhost")
 
         path = ObjectStoragePath(f"smb://{TEST_CONN_ID}@/share/a.csv")
@@ -53,7 +53,7 @@ class TestSmbFilesystem:
         ],
     )
     @mock.patch(FS_CLASS, autospec=True)
-    def test_get_fs_with_connection(self, mock_smb_fs, smb_connection, extra, auth_protocol):
+    def test_get_fs_with_connection(self, mock_smb_fs, smb_connection, extra, auth_protocol) -> None:
         smb_connection(f"samba://testuser:testpass@testhost:1445/share{extra}")
 
         get_fs(conn_id=TEST_CONN_ID)
@@ -67,7 +67,7 @@ class TestSmbFilesystem:
         )
 
     @mock.patch(FS_CLASS, autospec=True)
-    def test_get_fs_defaults_to_port_445(self, mock_smb_fs, smb_connection):
+    def test_get_fs_defaults_to_port_445(self, mock_smb_fs, smb_connection) -> None:
         smb_connection("samba://testuser:testpass@testhost")
 
         get_fs(conn_id=TEST_CONN_ID)
@@ -75,7 +75,7 @@ class TestSmbFilesystem:
         assert mock_smb_fs.call_args.kwargs["port"] == 445
 
     @mock.patch(FS_CLASS, autospec=True)
-    def test_get_fs_storage_options_override_connection(self, mock_smb_fs, smb_connection):
+    def test_get_fs_storage_options_override_connection(self, mock_smb_fs, smb_connection) -> None:
         smb_connection("samba://testuser:testpass@testhost")
 
         get_fs(conn_id=TEST_CONN_ID, storage_options={"port": 1445, "encrypt": True})
@@ -84,7 +84,7 @@ class TestSmbFilesystem:
         assert mock_smb_fs.call_args.kwargs["encrypt"] is True
 
     @mock.patch(FS_CLASS, autospec=True)
-    def test_get_fs_without_connection(self, mock_smb_fs):
+    def test_get_fs_without_connection(self, mock_smb_fs) -> None:
         get_fs(conn_id=None, storage_options={"host": "testhost"})
 
         mock_smb_fs.assert_called_once_with(host="testhost")
@@ -98,7 +98,7 @@ class TestSmbFilesystem:
             ),
         ],
     )
-    def test_get_fs_without_host_raises(self, smb_connection, conn_uri, conn_id, match):
+    def test_get_fs_without_host_raises(self, smb_connection, conn_uri, conn_id, match) -> None:
         if conn_uri:
             smb_connection(conn_uri)
 

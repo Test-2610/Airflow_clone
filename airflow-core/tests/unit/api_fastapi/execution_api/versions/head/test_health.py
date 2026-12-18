@@ -21,14 +21,14 @@ import pytest
 pytestmark = pytest.mark.db_test
 
 
-def test_health(client):
+def test_health(client) -> None:
     response = client.get("/execution/health")
 
     assert response.status_code == 200
     assert response.json() == {"status": "healthy"}
 
 
-def test_ping(client):
+def test_ping(client) -> None:
     """All registered services should report healthy, returning 200 with no failures."""
     response = client.get("/execution/health/ping")
 

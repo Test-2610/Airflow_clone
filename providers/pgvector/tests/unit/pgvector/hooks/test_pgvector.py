@@ -47,7 +47,7 @@ def pgvector_hook_setup():
     return MagicMock(cur=cur, conn=conn, db_hook=db_hook)
 
 
-def test_create_table(pg_vector_hook):
+def test_create_table(pg_vector_hook) -> None:
     pg_vector_hook.run = Mock()
     table_name = "my_table"
     columns = ["id SERIAL PRIMARY KEY", "name VARCHAR(255)", "value INTEGER"]
@@ -57,21 +57,21 @@ def test_create_table(pg_vector_hook):
     )
 
 
-def test_create_extension(pg_vector_hook):
+def test_create_extension(pg_vector_hook) -> None:
     pg_vector_hook.run = Mock()
     extension_name = "timescaledb"
     pg_vector_hook.create_extension(extension_name, if_not_exists=True)
     pg_vector_hook.run.assert_called_with("CREATE EXTENSION IF NOT EXISTS timescaledb")
 
 
-def test_drop_table(pg_vector_hook):
+def test_drop_table(pg_vector_hook) -> None:
     pg_vector_hook.run = Mock()
     table_name = "my_table"
     pg_vector_hook.drop_table(table_name, if_exists=True)
     pg_vector_hook.run.assert_called_with("DROP TABLE IF EXISTS my_table")
 
 
-def test_truncate_table(pg_vector_hook):
+def test_truncate_table(pg_vector_hook) -> None:
     pg_vector_hook.run = Mock()
     table_name = "my_table"
     pg_vector_hook.truncate_table(table_name, restart_identity=True)
@@ -79,7 +79,7 @@ def test_truncate_table(pg_vector_hook):
 
 
 @patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-def test_run_hook_lineage(mock_send_lineage, pgvector_hook_setup):
+def test_run_hook_lineage(mock_send_lineage, pgvector_hook_setup) -> None:
     setup = pgvector_hook_setup
     sql = "SELECT 1"
     setup.db_hook.run(sql)
@@ -94,7 +94,7 @@ def test_run_hook_lineage(mock_send_lineage, pgvector_hook_setup):
 
 @patch("airflow.providers.postgres.hooks.postgres.send_sql_hook_lineage")
 @patch("airflow.providers.postgres.hooks.postgres.PostgresHook._get_polars_df")
-def test_get_df_hook_lineage(mock_get_polars_df, mock_send_lineage, pgvector_hook_setup):
+def test_get_df_hook_lineage(mock_get_polars_df, mock_send_lineage, pgvector_hook_setup) -> None:
     setup = pgvector_hook_setup
     sql = "SELECT 1"
     parameters = ("x",)
@@ -123,7 +123,7 @@ def test_get_df_by_chunks_hook_lineage(mock_get_pandas_df_by_chunks, mock_send_l
 
 
 @patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-def test_insert_rows_hook_lineage(mock_send_lineage, pgvector_hook_setup):
+def test_insert_rows_hook_lineage(mock_send_lineage, pgvector_hook_setup) -> None:
     setup = pgvector_hook_setup
     table = "table"
     rows = [("hello",), ("world",)]

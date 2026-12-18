@@ -28,22 +28,22 @@ class TestMsSqlToHiveTransfer:
     def setup_method(self):
         self.kwargs = dict(sql="sql", hive_table="table", task_id="test_mssql_to_hive", dag=None)
 
-    def test_type_map_binary(self):
+    def test_type_map_binary(self) -> None:
         mapped_type = MsSqlToHiveOperator(**self.kwargs).type_map(pymssql.BINARY.value)
 
         assert mapped_type == "INT"
 
-    def test_type_map_decimal(self):
+    def test_type_map_decimal(self) -> None:
         mapped_type = MsSqlToHiveOperator(**self.kwargs).type_map(pymssql.DECIMAL.value)
 
         assert mapped_type == "FLOAT"
 
-    def test_type_map_number(self):
+    def test_type_map_number(self) -> None:
         mapped_type = MsSqlToHiveOperator(**self.kwargs).type_map(pymssql.NUMBER.value)
 
         assert mapped_type == "INT"
 
-    def test_type_map_string(self):
+    def test_type_map_string(self) -> None:
         mapped_type = MsSqlToHiveOperator(**self.kwargs).type_map(None)
 
         assert mapped_type == "STRING"
@@ -52,7 +52,7 @@ class TestMsSqlToHiveTransfer:
     @patch("airflow.providers.apache.hive.transfers.mssql_to_hive.NamedTemporaryFile")
     @patch("airflow.providers.apache.hive.transfers.mssql_to_hive.MsSqlHook")
     @patch("airflow.providers.apache.hive.transfers.mssql_to_hive.HiveCliHook")
-    def test_execute(self, mock_hive_hook, mock_mssql_hook, mock_tmp_file, mock_csv):
+    def test_execute(self, mock_hive_hook, mock_mssql_hook, mock_tmp_file, mock_csv) -> None:
         type(mock_tmp_file).name = PropertyMock(return_value="tmp_file")
         mock_tmp_file.return_value.__enter__ = Mock(return_value=mock_tmp_file)
         mock_mssql_hook_get_conn = mock_mssql_hook.return_value.get_conn.return_value.__enter__

@@ -82,18 +82,18 @@ def _retryable_test_with_temporary_quota_retry(thing):
 
 
 class TestQuotaRetry:
-    def test_do_nothing_on_non_error(self):
+    def test_do_nothing_on_non_error(self) -> None:
         result = _retryable_test_with_temporary_quota_retry(lambda: 42)
         assert result == 42
 
-    def test_retry_on_exception(self):
+    def test_retry_on_exception(self) -> None:
         message = "POST https://translation.googleapis.com/language/translate/v2: User Rate Limit Exceeded"
         errors = [mock.MagicMock(details=mock.PropertyMock(return_value="userRateLimitExceeded"))]
         custom_fn = NoForbiddenAfterCount(count=5, message=message, errors=errors)
         _retryable_test_with_temporary_quota_retry(custom_fn)
         assert custom_fn.counter == 5
 
-    def test_raise_exception_on_non_quota_exception(self):
+    def test_raise_exception_on_non_quota_exception(self) -> None:
         message = "POST https://translation.googleapis.com/language/translate/v2: Daily Limit Exceeded"
         errors = [mock.MagicMock(details=mock.PropertyMock(return_value="dailyLimitExceeded"))]
         with pytest.raises(Forbidden, match="Daily Limit Exceeded"):
@@ -111,7 +111,7 @@ class TestRefreshCredentialsRetry:
             (ValueError(), False),
         ],
     )
-    def test_is_refresh_credentials_exception(self, exc, retryable):
+    def test_is_refresh_credentials_exception(self, exc, retryable) -> None:
         assert is_refresh_credentials_exception(exc) is retryable
 
     def test_do_nothing_on_non_error(self):
@@ -121,7 +121,7 @@ class TestRefreshCredentialsRetry:
 
         assert func() == 42
 
-    def test_raise_non_refresh_error(self):
+    def test_raise_non_refresh_error(self) -> None:
         @hook.GoogleBaseHook.refresh_credentials_retry()
         def func():
             raise ValueError("This is a test ValueError.")
@@ -157,28 +157,28 @@ class FallbackToDefaultProjectIdFixtureClass:
 
 
 class TestFallbackToDefaultProjectId:
-    def test_no_arguments(self):
+    def test_no_arguments(self) -> None:
         gcp_hook = FallbackToDefaultProjectIdFixtureClass(321)
 
         gcp_hook.method()
 
         gcp_hook.mock.assert_called_once_with(project_id=321)
 
-    def test_default_project_id(self):
+    def test_default_project_id(self) -> None:
         gcp_hook = FallbackToDefaultProjectIdFixtureClass(321)
 
         gcp_hook.method(project_id=None)
 
         gcp_hook.mock.assert_called_once_with(project_id=321)
 
-    def test_provided_project_id(self):
+    def test_provided_project_id(self) -> None:
         gcp_hook = FallbackToDefaultProjectIdFixtureClass(321)
 
         gcp_hook.method(project_id=123)
 
         gcp_hook.mock.assert_called_once_with(project_id=123)
 
-    def test_restrict_positional_arguments(self):
+    def test_restrict_positional_arguments(self) -> None:
         gcp_hook = FallbackToDefaultProjectIdFixtureClass(321)
 
         with pytest.raises(AirflowException) as ctx:
@@ -196,7 +196,7 @@ class TestProvideGcpCredentialFile:
         ):
             self.instance = hook.GoogleBaseHook(gcp_conn_id="google-cloud-default")
 
-    def test_provide_gcp_credential_file_decorator_key_path_and_keyfile_dict(self):
+    def test_provide_gcp_credential_file_decorator_key_path_and_keyfile_dict(self) -> None:
         key_path = "/test/key-path"
         self.instance.extras = {
             "key_path": key_path,
@@ -214,7 +214,7 @@ class TestProvideGcpCredentialFile:
         ):
             assert_gcp_credential_file_in_env(self.instance)
 
-    def test_provide_gcp_credential_keyfile_dict_json(self):
+    def test_provide_gcp_credential_keyfile_dict_json(self) -> None:
         """
         Historically, keyfile_dict had to be str in the conn extra.  Now it
         can be dict and this is verified here.
@@ -245,7 +245,7 @@ class TestProvideGcpCredentialFile:
                     scopes=("https://www.googleapis.com/auth/cloud-platform",),
                 )
 
-    def test_provide_gcp_credential_file_decorator_key_path(self):
+    def test_provide_gcp_credential_file_decorator_key_path(self) -> None:
         key_path = "/test/key-path"
         self.instance.extras = {"key_path": key_path}
 
@@ -256,7 +256,7 @@ class TestProvideGcpCredentialFile:
         assert_gcp_credential_file_in_env(self.instance)
 
     @mock.patch("tempfile.NamedTemporaryFile")
-    def test_provide_gcp_credential_file_decorator_key_content(self, mock_file):
+    def test_provide_gcp_credential_file_decorator_key_content(self, mock_file) -> None:
         string_file = StringIO()
         file_content = '{"foo": "bar"}'
         file_name = "/test/mock-file"
@@ -273,7 +273,7 @@ class TestProvideGcpCredentialFile:
         assert_gcp_credential_file_in_env(self.instance)
 
     @mock.patch.dict(os.environ, {CREDENTIALS: ENV_VALUE})
-    def test_provide_gcp_credential_keep_environment(self):
+    def test_provide_gcp_credential_keep_environment(self) -> None:
         key_path = "/test/key-path"
         self.instance.extras = {"key_path": key_path}
 
@@ -285,7 +285,7 @@ class TestProvideGcpCredentialFile:
         assert os.environ[CREDENTIALS] == ENV_VALUE
 
     @mock.patch.dict(os.environ, {CREDENTIALS: ENV_VALUE})
-    def test_provide_gcp_credential_keep_environment_when_exception(self):
+    def test_provide_gcp_credential_keep_environment_when_exception(self) -> None:
         key_path = "/test/key-path"
         self.instance.extras = {"key_path": key_path}
 
@@ -299,7 +299,7 @@ class TestProvideGcpCredentialFile:
         assert os.environ[CREDENTIALS] == ENV_VALUE
 
     @mock.patch.dict(os.environ, clear=True)
-    def test_provide_gcp_credential_keep_clear_environment(self):
+    def test_provide_gcp_credential_keep_clear_environment(self) -> None:
         key_path = "/test/key-path"
         self.instance.extras = {"key_path": key_path}
 
@@ -311,7 +311,7 @@ class TestProvideGcpCredentialFile:
         assert CREDENTIALS not in os.environ
 
     @mock.patch.dict(os.environ, clear=True)
-    def test_provide_gcp_credential_keep_clear_environment_when_exception(self):
+    def test_provide_gcp_credential_keep_clear_environment_when_exception(self) -> None:
         key_path = "/test/key-path"
         self.instance.extras = {"key_path": key_path}
 
@@ -333,7 +333,7 @@ class TestProvideGcpCredentialFileAsContext:
         ):
             self.instance = hook.GoogleBaseHook(gcp_conn_id="google-cloud-default")
 
-    def test_provide_gcp_credential_file_decorator_key_path(self):
+    def test_provide_gcp_credential_file_decorator_key_path(self) -> None:
         key_path = "/test/key-path"
         self.instance.extras = {"key_path": key_path}
 
@@ -341,7 +341,7 @@ class TestProvideGcpCredentialFileAsContext:
             assert os.environ[CREDENTIALS] == key_path
 
     @mock.patch("tempfile.NamedTemporaryFile")
-    def test_provide_gcp_credential_file_decorator_key_content(self, mock_file):
+    def test_provide_gcp_credential_file_decorator_key_content(self, mock_file) -> None:
         string_file = StringIO()
         file_content = '{"foo": "bar"}'
         file_name = "/test/mock-file"
@@ -355,7 +355,7 @@ class TestProvideGcpCredentialFileAsContext:
             assert file_content == string_file.getvalue()
 
     @mock.patch.dict(os.environ, {CREDENTIALS: ENV_VALUE})
-    def test_provide_gcp_credential_keep_environment(self):
+    def test_provide_gcp_credential_keep_environment(self) -> None:
         key_path = "/test/key-path"
         self.instance.extras = {"key_path": key_path}
 
@@ -365,7 +365,7 @@ class TestProvideGcpCredentialFileAsContext:
         assert os.environ[CREDENTIALS] == ENV_VALUE
 
     @mock.patch.dict(os.environ, {CREDENTIALS: ENV_VALUE})
-    def test_provide_gcp_credential_keep_environment_when_exception(self):
+    def test_provide_gcp_credential_keep_environment_when_exception(self) -> None:
         key_path = "/test/key-path"
         self.instance.extras = {"key_path": key_path}
 
@@ -376,7 +376,7 @@ class TestProvideGcpCredentialFileAsContext:
         assert os.environ[CREDENTIALS] == ENV_VALUE
 
     @mock.patch.dict(os.environ, clear=True)
-    def test_provide_gcp_credential_keep_clear_environment(self):
+    def test_provide_gcp_credential_keep_clear_environment(self) -> None:
         key_path = "/test/key-path"
         self.instance.extras = {"key_path": key_path}
 
@@ -386,7 +386,7 @@ class TestProvideGcpCredentialFileAsContext:
         assert CREDENTIALS not in os.environ
 
     @mock.patch.dict(os.environ, clear=True)
-    def test_provide_gcp_credential_keep_clear_environment_when_exception(self):
+    def test_provide_gcp_credential_keep_clear_environment_when_exception(self) -> None:
         key_path = "/test/key-path"
         self.instance.extras = {"key_path": key_path}
 
@@ -403,7 +403,7 @@ class TestGoogleBaseHook:
         self.instance = hook.GoogleBaseHook()
 
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id", return_value=("CREDENTIALS", "PROJECT_ID"))
-    def test_get_credentials_and_project_id_with_default_auth(self, mock_get_creds_and_proj_id):
+    def test_get_credentials_and_project_id_with_default_auth(self, mock_get_creds_and_proj_id) -> None:
         self.instance.extras = {}
         result = self.instance.get_credentials_and_project_id()
         mock_get_creds_and_proj_id.assert_called_once_with(
@@ -425,7 +425,7 @@ class TestGoogleBaseHook:
 
     @mock.patch("requests.post")
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
-    def test_connection_success(self, mock_get_creds_and_proj_id, requests_post):
+    def test_connection_success(self, mock_get_creds_and_proj_id, requests_post) -> None:
         requests_post.return_value.status_code = 200
         credentials = mock.MagicMock()
         type(credentials).token = mock.PropertyMock(return_value="TOKEN")
@@ -435,7 +435,7 @@ class TestGoogleBaseHook:
         assert result == (True, "Connection successfully tested")
 
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
-    def test_connection_failure(self, mock_get_creds_and_proj_id):
+    def test_connection_failure(self, mock_get_creds_and_proj_id) -> None:
         mock_get_creds_and_proj_id.side_effect = AirflowException("Invalid key JSON.")
         self.instance.extras = {}
         result = self.instance.test_connection()
@@ -464,12 +464,12 @@ class TestGoogleBaseHook:
         )
         assert (mock_credentials, "PROJECT_ID") == result
 
-    def test_get_credentials_and_project_id_with_service_account_file_and_p12_key(self):
+    def test_get_credentials_and_project_id_with_service_account_file_and_p12_key(self) -> None:
         self.instance.extras = {"key_path": "KEY_PATH.p12"}
         with pytest.raises(AirflowException):
             self.instance.get_credentials_and_project_id()
 
-    def test_get_credentials_and_project_id_with_service_account_file_and_unknown_key(self):
+    def test_get_credentials_and_project_id_with_service_account_file_and_unknown_key(self) -> None:
         self.instance.extras = {"key_path": "KEY_PATH.unknown"}
         with pytest.raises(AirflowException):
             self.instance.get_credentials_and_project_id()
@@ -544,13 +544,13 @@ class TestGoogleBaseHook:
         )
         assert result == ("CREDENTIALS", "SECOND_PROJECT_ID")
 
-    def test_quota_project_id_init(self):
+    def test_quota_project_id_init(self) -> None:
         """Test that quota project ID is properly initialized."""
         hook = GoogleBaseHook(gcp_conn_id="google_cloud_default", quota_project_id="test-quota-project")
         assert hook.quota_project_id == "test-quota-project"
 
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
-    def test_quota_project_id_from_connection(self, mock_get_creds_and_proj_id):
+    def test_quota_project_id_from_connection(self, mock_get_creds_and_proj_id) -> None:
         """Test that quota project ID from connection is applied to credentials."""
         mock_creds = mock.MagicMock()
         mock_creds.with_quota_project.return_value = mock_creds
@@ -564,7 +564,7 @@ class TestGoogleBaseHook:
             mock_creds.with_quota_project.assert_called_once_with("test-quota-project")
 
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id")
-    def test_quota_project_id_param_overrides_connection(self, mock_get_creds_and_proj_id):
+    def test_quota_project_id_param_overrides_connection(self, mock_get_creds_and_proj_id) -> None:
         """Test that quota project ID from param overrides connection value."""
         mock_creds = mock.MagicMock()
         mock_creds.with_quota_project.return_value = mock_creds
@@ -592,12 +592,12 @@ class TestGoogleBaseHook:
             "",  # Empty string
         ],
     )
-    def test_quota_project_invalid_format(self, invalid_id):
+    def test_quota_project_invalid_format(self, invalid_id) -> None:
         """Test validation of quota project ID format."""
         with pytest.raises((TypeError, ValueError)):
             GoogleBaseHook(quota_project_id=invalid_id)
 
-    def test_get_credentials_and_project_id_with_mutually_exclusive_configuration(self):
+    def test_get_credentials_and_project_id_with_mutually_exclusive_configuration(self) -> None:
         self.instance.extras = {
             "project": "PROJECT_ID",
             "key_path": "KEY_PATH",
@@ -606,7 +606,7 @@ class TestGoogleBaseHook:
         with pytest.raises(AirflowException, match="mutually exclusive"):
             self.instance.get_credentials_and_project_id()
 
-    def test_get_credentials_and_project_id_with_invalid_keyfile_dict(self):
+    def test_get_credentials_and_project_id_with_invalid_keyfile_dict(self) -> None:
         self.instance.extras = {
             "keyfile_dict": "INVALID_DICT",
         }
@@ -614,7 +614,7 @@ class TestGoogleBaseHook:
             self.instance.get_credentials_and_project_id()
 
     @mock.patch(MODULE_NAME + ".get_credentials_and_project_id", return_value=("CREDENTIALS", ""))
-    def test_get_credentials_and_project_id_with_is_anonymous(self, mock_get_creds_and_proj_id):
+    def test_get_credentials_and_project_id_with_is_anonymous(self, mock_get_creds_and_proj_id) -> None:
         self.instance.extras = {
             "is_anonymous": True,
         }
@@ -713,7 +713,7 @@ class TestGoogleBaseHook:
     @pytest.mark.skipif(
         not default_creds_available, reason="Default Google Cloud credentials not available to run tests"
     )
-    def test_default_creds_with_scopes(self):
+    def test_default_creds_with_scopes(self) -> None:
         self.instance.extras = {
             "project": default_project,
             "scope": (
@@ -735,7 +735,7 @@ class TestGoogleBaseHook:
     @pytest.mark.skipif(
         not default_creds_available, reason="Default Google Cloud credentials not available to run tests"
     )
-    def test_default_creds_no_scopes(self):
+    def test_default_creds_no_scopes(self) -> None:
         self.instance.extras = {"project": default_project}
 
         credentials = self.instance.get_credentials()
@@ -748,7 +748,7 @@ class TestGoogleBaseHook:
         scopes = credentials.scopes
         assert tuple(_DEFAULT_SCOPES) == tuple(scopes)
 
-    def test_provide_gcp_credential_file_decorator_key_path(self):
+    def test_provide_gcp_credential_file_decorator_key_path(self) -> None:
         key_path = "/test/key-path"
         self.instance.extras = {"key_path": key_path}
 
@@ -759,7 +759,7 @@ class TestGoogleBaseHook:
         assert_gcp_credential_file_in_env(self.instance)
 
     @mock.patch("tempfile.NamedTemporaryFile")
-    def test_provide_gcp_credential_file_decorator_key_content(self, mock_file):
+    def test_provide_gcp_credential_file_decorator_key_content(self, mock_file) -> None:
         string_file = StringIO()
         file_content = '{"foo": "bar"}'
         file_name = "/test/mock-file"
@@ -775,7 +775,7 @@ class TestGoogleBaseHook:
 
         assert_gcp_credential_file_in_env(self.instance)
 
-    def test_provided_scopes(self):
+    def test_provided_scopes(self) -> None:
         self.instance.extras = {
             "project": default_project,
             "scope": (
@@ -788,13 +788,13 @@ class TestGoogleBaseHook:
             "https://www.googleapis.com/auth/devstorage.read_only",
         ]
 
-    def test_default_scopes(self):
+    def test_default_scopes(self) -> None:
         self.instance.extras = {"project": default_project}
 
         assert self.instance.scopes == ("https://www.googleapis.com/auth/cloud-platform",)
 
     @mock.patch("airflow.providers.google.common.hooks.base_google.GoogleBaseHook.get_connection")
-    def test_num_retries_is_not_none_by_default(self, get_con_mock):
+    def test_num_retries_is_not_none_by_default(self, get_con_mock) -> None:
         """
         Verify that if 'num_retries' in extras is not set, the default value
         should not be None
@@ -804,7 +804,7 @@ class TestGoogleBaseHook:
 
     @mock.patch("airflow.providers.google.common.hooks.base_google.build_http")
     @mock.patch("airflow.providers.google.common.hooks.base_google.GoogleBaseHook.get_credentials")
-    def test_authorize_assert_user_agent_is_sent(self, mock_get_credentials, mock_http):
+    def test_authorize_assert_user_agent_is_sent(self, mock_get_credentials, mock_http) -> None:
         """
         Verify that if 'num_retires' in extras is not set, the default value
         should not be None
@@ -828,7 +828,7 @@ class TestGoogleBaseHook:
         assert content == new_content
 
     @mock.patch("airflow.providers.google.common.hooks.base_google.GoogleBaseHook.get_credentials")
-    def test_authorize_assert_http_308_is_excluded(self, mock_get_credentials):
+    def test_authorize_assert_http_308_is_excluded(self, mock_get_credentials) -> None:
         """
         Verify that 308 status code is excluded from httplib2's redirect codes
         """
@@ -836,7 +836,7 @@ class TestGoogleBaseHook:
         assert 308 not in http_authorized.redirect_codes
 
     @mock.patch("airflow.providers.google.common.hooks.base_google.GoogleBaseHook.get_credentials")
-    def test_authorize_assert_http_timeout_is_present(self, mock_get_credentials):
+    def test_authorize_assert_http_timeout_is_present(self, mock_get_credentials) -> None:
         """
         Verify that http client has a timeout set
         """
@@ -930,13 +930,13 @@ class TestGoogleBaseHook:
             pytest.param("test_universe_domain", False, id="non_default_value"),
         ],
     )
-    def test_is_default_universe(self, universe_domain_value, expected_result):
+    def test_is_default_universe(self, universe_domain_value, expected_result) -> None:
         with patch.dict(os.environ, {"GOOGLE_CLOUD_UNIVERSE_DOMAIN": universe_domain_value}):
             is_default_universe = self.instance.is_default_universe()
 
             assert is_default_universe == expected_result
 
-    def test_is_default_universe_none(self):
+    def test_is_default_universe_none(self) -> None:
         with patch.dict(os.environ, {}, clear=True):
             is_default_universe = self.instance.is_default_universe()
 
@@ -950,7 +950,7 @@ class TestGoogleBaseHook:
             pytest.param("googleapis.cn", "googleapis.cn", id="custom_value"),
         ],
     )
-    def test_get_high_value_cookie_domain(self, high_value_cookie_domain, expected_result):
+    def test_get_high_value_cookie_domain(self, high_value_cookie_domain, expected_result) -> None:
         env = {}
         if high_value_cookie_domain is not None:
             env["GOOGLE_CLOUD_HIGH_VALUE_COOKIE_DOMAIN"] = high_value_cookie_domain
@@ -958,7 +958,7 @@ class TestGoogleBaseHook:
         with patch.dict(os.environ, env, clear=True):
             assert self.instance.get_high_value_cookie_domain() == expected_result
 
-    def test_get_client_options_default(self):
+    def test_get_client_options_default(self) -> None:
         with patch.dict(os.environ, {}, clear=True):
             client_options = self.instance.get_client_options()
 
@@ -966,7 +966,7 @@ class TestGoogleBaseHook:
             assert client_options.universe_domain is None
             assert client_options.api_endpoint is None
 
-    def test_get_client_options_with_global_universe_domain(self):
+    def test_get_client_options_with_global_universe_domain(self) -> None:
         env_value = "test_universe_domain"
         with patch.dict(os.environ, {"GOOGLE_CLOUD_UNIVERSE_DOMAIN": env_value}):
             client_options = self.instance.get_client_options(api_endpoint_override="ignore_api_endpoint")
@@ -975,7 +975,7 @@ class TestGoogleBaseHook:
             assert client_options.universe_domain == env_value
             assert client_options.api_endpoint is None
 
-    def test_get_client_options_with_api_endpoint_override(self):
+    def test_get_client_options_with_api_endpoint_override(self) -> None:
         api_endpoint_override = "test_api_endpoint"
         with patch.dict(os.environ, {}, clear=True):
             client_options = self.instance.get_client_options(api_endpoint_override=api_endpoint_override)
@@ -1034,7 +1034,7 @@ class TestProvideAuthorizedGcloud:
         return_value="PROJECT_ID",
     )
     @mock.patch(MODULE_NAME + ".check_output")
-    def test_provide_authorized_gcloud_key_path(self, mock_check_output, mock_project_id):
+    def test_provide_authorized_gcloud_key_path(self, mock_check_output, mock_project_id) -> None:
         key_path = "/test/key-path"
         self.instance.extras = {"key_path": key_path}
 
@@ -1112,7 +1112,7 @@ class TestProvideAuthorizedGcloud:
 
 class TestNumRetry:
     @pytest.mark.db_test
-    def test_should_return_int_when_set_int_via_connection(self):
+    def test_should_return_int_when_set_int_via_connection(self) -> None:
         instance = hook.GoogleBaseHook(gcp_conn_id="google_cloud_default")
         instance.extras = {
             "num_retries": 10,
@@ -1125,7 +1125,7 @@ class TestNumRetry:
         "os.environ",
         AIRFLOW_CONN_GOOGLE_CLOUD_DEFAULT=("google-cloud-platform://?num_retries=5"),
     )
-    def test_should_return_int_when_set_via_env_var(self):
+    def test_should_return_int_when_set_via_env_var(self) -> None:
         instance = hook.GoogleBaseHook(gcp_conn_id="google_cloud_default")
         assert isinstance(instance.num_retries, int)
 
@@ -1133,7 +1133,7 @@ class TestNumRetry:
         "os.environ",
         AIRFLOW_CONN_GOOGLE_CLOUD_DEFAULT=("google-cloud-platform://?num_retries=cat"),
     )
-    def test_should_raise_when_invalid_value_via_env_var(self):
+    def test_should_raise_when_invalid_value_via_env_var(self) -> None:
         instance = hook.GoogleBaseHook(gcp_conn_id="google_cloud_default")
         with pytest.raises(AirflowException, match=re.escape("The num_retries field should be a integer.")):
             assert isinstance(instance.num_retries, int)
@@ -1142,7 +1142,7 @@ class TestNumRetry:
         "os.environ",
         AIRFLOW_CONN_GOOGLE_CLOUD_DEFAULT=("google-cloud-platform://?num_retries="),
     )
-    def test_should_fallback_when_empty_string_in_env_var(self):
+    def test_should_fallback_when_empty_string_in_env_var(self) -> None:
         instance = hook.GoogleBaseHook(gcp_conn_id="google_cloud_default")
         assert isinstance(instance.num_retries, int)
         assert instance.num_retries == 5
@@ -1150,13 +1150,13 @@ class TestNumRetry:
 
 class TestCredentialsToken:
     @pytest.mark.asyncio
-    async def test_get_project(self):
+    async def test_get_project(self) -> None:
         mock_credentials = mock.MagicMock(spec=google.auth.compute_engine.Credentials)
         token = hook._CredentialsToken(mock_credentials, project=PROJECT_ID, scopes=SCOPES)
         assert await token.get_project() == PROJECT_ID
 
     @pytest.mark.asyncio
-    async def test_get(self):
+    async def test_get(self) -> None:
         mock_credentials = mock.MagicMock(spec=google.auth.compute_engine.Credentials)
         mock_credentials.token = "ACCESS_TOKEN"
         mock_credentials.expiry = None
@@ -1170,7 +1170,7 @@ class TestCredentialsToken:
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("elapsed", [301, 601])
-    async def test_get_refreshes_short_lived_credentials(self, elapsed):
+    async def test_get_refreshes_short_lived_credentials(self, elapsed) -> None:
         mock_credentials = mock.MagicMock(spec=google.auth.compute_engine.Credentials)
         mock_credentials.token = "FIRST_TOKEN"
         mock_credentials.expiry = datetime(2026, 1, 1, 0, 10)
@@ -1190,7 +1190,7 @@ class TestCredentialsToken:
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize(("remaining", "expected_lifetime"), [(600, 600), (0, 0), (-30, 0)])
-    async def test_refresh_reports_credentials_lifetime(self, remaining, expected_lifetime):
+    async def test_refresh_reports_credentials_lifetime(self, remaining, expected_lifetime) -> None:
         credentials = mock.MagicMock(spec=google.auth.compute_engine.Credentials)
         credentials.token = "ACCESS_TOKEN"
         credentials.expiry = datetime(2026, 1, 1) + timedelta(seconds=remaining)
@@ -1204,7 +1204,7 @@ class TestCredentialsToken:
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE_NAME}.get_credentials_and_project_id", return_value=("CREDENTIALS", "PROJECT_ID"))
-    async def test_from_hook(self, get_creds_and_project, monkeypatch):
+    async def test_from_hook(self, get_creds_and_project, monkeypatch) -> None:
         monkeypatch.setenv(
             "AIRFLOW_CONN_GOOGLE_CLOUD_DEFAULT",
             "google-cloud-platform://",
@@ -1288,20 +1288,20 @@ class TestGoogleBaseAsyncHook:
 class TestGetFieldWithFalseValues:
     """Test get_field function and _get_field method handle False and other falsy values correctly."""
 
-    def test_get_field_returns_false_not_none(self):
+    def test_get_field_returns_false_not_none(self) -> None:
         """Test that get_field correctly returns False instead of None."""
         extras = {"use_legacy_sql": False}
         result = hook.get_field(extras, "use_legacy_sql")
         assert result is False
 
-    def test_get_field_returns_false_with_prefixed_name(self):
+    def test_get_field_returns_false_with_prefixed_name(self) -> None:
         """Test that get_field correctly returns False with prefixed field name."""
         extras = {"extra__google_cloud_platform__use_legacy_sql": False}
         result = hook.get_field(extras, "use_legacy_sql")
         assert result is False
 
     @mock.patch("airflow.providers.common.compat.sdk.BaseHook.get_connection")
-    def test_hook_get_field_returns_false_not_default(self, mock_get_connection):
+    def test_hook_get_field_returns_false_not_default(self, mock_get_connection) -> None:
         """Test that _get_field correctly returns False instead of default value."""
         mock_connection = mock.MagicMock()
         mock_connection.extra_dejson = {"use_legacy_sql": False}

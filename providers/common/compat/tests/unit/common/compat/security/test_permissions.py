@@ -17,7 +17,7 @@
 from __future__ import annotations
 
 
-def test_import():
+def test_import() -> None:
     from airflow.providers.common.compat.security.permissions import RESOURCE_ASSET
 
     assert RESOURCE_ASSET is not None

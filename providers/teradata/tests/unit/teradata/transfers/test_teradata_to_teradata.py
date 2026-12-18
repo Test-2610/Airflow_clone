@@ -49,7 +49,7 @@ class TestTeradataToTeradataTransfer:
     sql = (r"""select DATE where DATE > {{ sql_params.ref_date }}   ;""",)
     sql_params = {"ref_date": "2018-01-01"}
 
-    def test_source_hook(self):
+    def test_source_hook(self) -> None:
         op = TeradataToTeradataOperator(
             task_id="transfer_data",
             dest_teradata_conn_id=self.dest_teradata_conn_id,
@@ -63,7 +63,7 @@ class TestTeradataToTeradataTransfer:
         assert hook is op.src_hook
         assert hook.teradata_conn_id == "source_teradata_conn_id"
 
-    def test_destination_hook(self):
+    def test_destination_hook(self) -> None:
         op = TeradataToTeradataOperator(
             task_id="transfer_data",
             dest_teradata_conn_id=self.dest_teradata_conn_id,
@@ -77,7 +77,7 @@ class TestTeradataToTeradataTransfer:
         assert hook is op.dest_hook
         assert hook.teradata_conn_id == "dest_teradata_conn_id"
 
-    def test_sql_params_default_is_applied_at_execution(self, mocked_src_hook):
+    def test_sql_params_default_is_applied_at_execution(self, mocked_src_hook) -> None:
         op = TeradataToTeradataOperator(
             task_id="transfer_data",
             dest_teradata_conn_id=self.dest_teradata_conn_id,
@@ -96,7 +96,7 @@ class TestTeradataToTeradataTransfer:
 
         mock_cursor.execute.assert_called_once_with(self.sql, {})
 
-    def test_execution(self, mocked_src_hook, mocked_dest_hook):
+    def test_execution(self, mocked_src_hook, mocked_dest_hook) -> None:
         cursor_description = [
             ["user_id", Decimal, None, 8, 10, 0, False],
             ["user_name", str, None, 60, None, None, True],

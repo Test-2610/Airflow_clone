@@ -55,7 +55,7 @@ def _trigger_columns(engine) -> set[str]:
     return {column["name"] for column in sa.inspect(engine).get_columns("trigger")}
 
 
-def test_upgrade_adds_finished_at(database_before_revision):
+def test_upgrade_adds_finished_at(database_before_revision) -> None:
     assert "finished_at" not in _trigger_columns(database_before_revision)
 
     upgradedb()
@@ -63,7 +63,7 @@ def test_upgrade_adds_finished_at(database_before_revision):
     assert "finished_at" in _trigger_columns(database_before_revision)
 
 
-def test_downgrade_removes_finished_at(database_before_revision):
+def test_downgrade_removes_finished_at(database_before_revision) -> None:
     upgradedb()
     assert "finished_at" in _trigger_columns(database_before_revision)
 

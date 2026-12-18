@@ -59,7 +59,7 @@ def _entry(source_path: str, content: bytes, offset: int = 0, **overrides) -> di
 
 
 class TestReadBundleSource:
-    def test_returns_the_file_of_a_mapped_dag(self, tmp_path):
+    def test_returns_the_file_of_a_mapped_dag(self, tmp_path) -> None:
         bundle = write_bundle(
             tmp_path / "b",
             "orders",
@@ -71,33 +71,33 @@ class TestReadBundleSource:
         assert read_bundle_source(bundle, "orders") == ORDERS.decode()
         assert read_bundle_source(bundle, "reports") == REPORTS.decode()
 
-    def test_falls_back_to_the_entrypoint_for_an_unmapped_dag(self, tmp_path):
+    def test_falls_back_to_the_entrypoint_for_an_unmapped_dag(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path / "b", "orders", sources=TWO_FILES, dag_source_paths={})
 
         assert read_bundle_source(bundle, "dynamic") == ORDERS.decode()
 
-    def test_returns_none_without_a_dag_id(self, tmp_path):
+    def test_returns_none_without_a_dag_id(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path / "b", "orders")
 
         assert read_bundle_source(bundle) is None
 
-    def test_returns_none_without_sources(self, tmp_path):
+    def test_returns_none_without_sources(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path / "b", "orders", omit_sources=True)
 
         assert read_bundle_source(bundle, "orders") is None
         assert read_bundle_entrypoint_source(bundle) is None
 
-    def test_returns_none_without_an_entrypoint(self, tmp_path):
+    def test_returns_none_without_an_entrypoint(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path / "b", "orders", sources={}, entrypoint_path=None, dag_source_paths={})
 
         assert read_bundle_source(bundle, "orders") is None
 
-    def test_decodes_utf8(self, tmp_path):
+    def test_decodes_utf8(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path / "b", "orders", sources={ENTRYPOINT_PATH: "// café\n".encode()})
 
         assert read_bundle_entrypoint_source(bundle) == "// café\n"
 
-    def test_rereads_a_replaced_bundle(self, tmp_path):
+    def test_rereads_a_replaced_bundle(self, tmp_path) -> None:
         path = tmp_path / "b"
         write_bundle(path, "orders", sources={ENTRYPOINT_PATH: ORDERS})
         assert read_bundle_entrypoint_source(path) == ORDERS.decode()
@@ -106,7 +106,7 @@ class TestReadBundleSource:
 
         assert read_bundle_entrypoint_source(path) == (REPORTS + b"// more\n").decode()
 
-    def test_only_the_requested_source_is_hashed(self, tmp_path):
+    def test_only_the_requested_source_is_hashed(self, tmp_path) -> None:
         bundle = write_bundle(
             tmp_path / "b",
             "orders",
@@ -121,7 +121,7 @@ class TestReadBundleSource:
 
 
 class TestReadBundleEntrypointSource:
-    def test_returns_the_entrypoint_not_a_dag_file(self, tmp_path):
+    def test_returns_the_entrypoint_not_a_dag_file(self, tmp_path) -> None:
         bundle = write_bundle(
             tmp_path / "b",
             "reports",
@@ -133,13 +133,13 @@ class TestReadBundleEntrypointSource:
 
 
 class TestReadBundleLanguage:
-    def test_returns_the_sdk_language(self, tmp_path):
+    def test_returns_the_sdk_language(self, tmp_path) -> None:
         assert read_bundle_language(write_bundle(tmp_path / "b", "orders", language="rust")) == "rust"
 
-    def test_returns_none_without_one(self, tmp_path):
+    def test_returns_none_without_one(self, tmp_path) -> None:
         assert read_bundle_language(write_bundle(tmp_path / "b", "orders", language=None)) is None
 
-    def test_returns_none_for_a_file_that_is_not_a_bundle(self, tmp_path):
+    def test_returns_none_for_a_file_that_is_not_a_bundle(self, tmp_path) -> None:
         path = tmp_path / "plain"
         path.write_bytes(b"not a bundle")
 
@@ -147,18 +147,18 @@ class TestReadBundleLanguage:
 
 
 class TestInvalidSources:
-    def test_rejects_a_file_that_is_not_a_bundle(self, tmp_path):
+    def test_rejects_a_file_that_is_not_a_bundle(self, tmp_path) -> None:
         path = tmp_path / "plain"
         path.write_bytes(b"not a bundle")
 
         with pytest.raises(ValueError, match="has no bundle trailer"):
             read_bundle_entrypoint_source(path)
 
-    def test_rejects_a_missing_file(self, tmp_path):
+    def test_rejects_a_missing_file(self, tmp_path) -> None:
         with pytest.raises(ValueError, match="Cannot stat bundle file"):
             read_bundle_entrypoint_source(tmp_path / "gone")
 
-    def test_rejects_duplicate_paths(self, tmp_path):
+    def test_rejects_duplicate_paths(self, tmp_path) -> None:
         index = [_entry(ENTRYPOINT_PATH, MAIN), _entry(ENTRYPOINT_PATH, MAIN)]
         bundle = write_bundle(tmp_path / "b", "orders", index=index)
 
@@ -178,13 +178,13 @@ class TestInvalidSources:
             ({"path": ""}, "path must be a non-empty string"),
         ],
     )
-    def test_rejects_a_malformed_region(self, tmp_path, overrides, message):
+    def test_rejects_a_malformed_region(self, tmp_path, overrides, message) -> None:
         bundle = write_bundle(tmp_path / "b", "orders", index=[_entry(ENTRYPOINT_PATH, MAIN, **overrides)])
 
         with pytest.raises(ValueError, match=message):
             read_bundle_entrypoint_source(bundle)
 
-    def test_rejects_a_digest_mismatch(self, tmp_path):
+    def test_rejects_a_digest_mismatch(self, tmp_path) -> None:
         bundle = write_bundle(
             tmp_path / "b", "orders", index=[_entry(ENTRYPOINT_PATH, MAIN, sha256="0" * 64)]
         )
@@ -192,25 +192,25 @@ class TestInvalidSources:
         with pytest.raises(ValueError, match="SHA-256 mismatch"):
             read_bundle_entrypoint_source(bundle)
 
-    def test_rejects_an_entrypoint_missing_from_sources(self, tmp_path):
+    def test_rejects_an_entrypoint_missing_from_sources(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path / "b", "orders", entrypoint_path="other/main.go")
 
         with pytest.raises(ValueError, match="entrypoint_path 'other/main.go' is not one of its sources"):
             read_bundle_entrypoint_source(bundle)
 
-    def test_rejects_a_dag_mapped_to_a_file_missing_from_sources(self, tmp_path):
+    def test_rejects_a_dag_mapped_to_a_file_missing_from_sources(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path / "b", "orders", dag_source_paths={"orders": "missing.go"})
 
         with pytest.raises(ValueError, match="maps 'orders' to 'missing.go', not a source"):
             read_bundle_source(bundle, "orders")
 
-    def test_rejects_invalid_utf8(self, tmp_path):
+    def test_rejects_invalid_utf8(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path / "b", "orders", sources={ENTRYPOINT_PATH: b"\xff\xfe"})
 
         with pytest.raises(ValueError, match="not valid UTF-8"):
             read_bundle_entrypoint_source(bundle)
 
-    def test_rejects_a_non_list_sources(self, tmp_path):
+    def test_rejects_a_non_list_sources(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path / "b", "orders", index={"a": 1})  # type: ignore[arg-type]
 
         with pytest.raises(ValueError, match="sources must be a list"):

@@ -131,7 +131,7 @@ class TestDockerSwarmOperator:
 
     @mock.patch("airflow.providers.docker.operators.docker_swarm.types")
     @pytest.mark.parametrize("auto_remove", ["success", "force"])
-    def test_auto_remove(self, types_mock, docker_api_client_patcher, auto_remove):
+    def test_auto_remove(self, types_mock, docker_api_client_patcher, auto_remove) -> None:
         mock_obj = mock.Mock()
 
         client_mock = mock.Mock(spec=APIClient)
@@ -185,7 +185,7 @@ class TestDockerSwarmOperator:
         assert (client_mock.remove_service.call_count > 0) == expected_remove_call
 
     @mock.patch("airflow.providers.docker.operators.docker_swarm.types")
-    def test_no_auto_remove(self, types_mock, docker_api_client_patcher):
+    def test_no_auto_remove(self, types_mock, docker_api_client_patcher) -> None:
         mock_obj = mock.Mock()
 
         client_mock = mock.Mock(spec=APIClient)
@@ -210,7 +210,7 @@ class TestDockerSwarmOperator:
         )
 
     @mock.patch("airflow.providers.docker.operators.docker_swarm.types")
-    def test_dict_mounts_converted_at_execute(self, types_mock, docker_api_client_patcher):
+    def test_dict_mounts_converted_at_execute(self, types_mock, docker_api_client_patcher) -> None:
         client_mock = mock.Mock(spec=APIClient)
         client_mock.create_service.return_value = {"ID": "some_id"}
         client_mock.images.return_value = []
@@ -230,7 +230,7 @@ class TestDockerSwarmOperator:
 
     @pytest.mark.parametrize("status", ["failed", "shutdown", "rejected", "orphaned", "remove"])
     @mock.patch("airflow.providers.docker.operators.docker_swarm.types")
-    def test_non_complete_service_raises_error(self, types_mock, docker_api_client_patcher, status):
+    def test_non_complete_service_raises_error(self, types_mock, docker_api_client_patcher, status) -> None:
         mock_obj = mock.Mock()
 
         client_mock = mock.Mock(spec=APIClient)
@@ -254,7 +254,7 @@ class TestDockerSwarmOperator:
         assert str(ctx.value) == msg
 
     @pytest.mark.parametrize("service_exists", [True, False])
-    def test_on_kill_client_created(self, docker_api_client_patcher, service_exists):
+    def test_on_kill_client_created(self, docker_api_client_patcher, service_exists) -> None:
         """Test operator on_kill method if APIClient created."""
         op = DockerSwarmOperator(image="", task_id="test_on_kill")
         op.service = {"ID": "some_id"} if service_exists else None
@@ -266,7 +266,7 @@ class TestDockerSwarmOperator:
         else:
             docker_api_client_patcher.return_value.remove_service.assert_not_called()
 
-    def test_on_kill_client_not_created(self, docker_api_client_patcher):
+    def test_on_kill_client_not_created(self, docker_api_client_patcher) -> None:
         """Test operator on_kill method if APIClient not created in case of error."""
         docker_api_client_patcher.side_effect = APIError("Fake Client Error")
         op = DockerSwarmOperator(image="", task_id="test_on_kill")
@@ -280,7 +280,7 @@ class TestDockerSwarmOperator:
         mock_service.assert_not_called()
 
     @mock.patch("airflow.providers.docker.operators.docker_swarm.types")
-    def test_container_resources(self, types_mock, docker_api_client_patcher):
+    def test_container_resources(self, types_mock, docker_api_client_patcher) -> None:
         mock_obj = mock.Mock()
 
         client_mock = mock.Mock(spec=APIClient)
@@ -328,7 +328,7 @@ class TestDockerSwarmOperator:
         types_mock.Resources.assert_not_called()
 
     @mock.patch("airflow.providers.docker.operators.docker_swarm.types")
-    def test_service_args_str(self, types_mock, docker_api_client_patcher):
+    def test_service_args_str(self, types_mock, docker_api_client_patcher) -> None:
         mock_obj = mock.Mock()
 
         client_mock = mock.Mock(spec=APIClient)
@@ -366,7 +366,7 @@ class TestDockerSwarmOperator:
         )
 
     @mock.patch("airflow.providers.docker.operators.docker_swarm.types")
-    def test_service_args_list(self, types_mock, docker_api_client_patcher):
+    def test_service_args_list(self, types_mock, docker_api_client_patcher) -> None:
         mock_obj = mock.Mock()
 
         client_mock = mock.Mock(spec=APIClient)
@@ -404,7 +404,7 @@ class TestDockerSwarmOperator:
         )
 
     @mock.patch("airflow.providers.docker.operators.docker_swarm.types")
-    def test_logging_driver(self, types_mock, docker_api_client_patcher):
+    def test_logging_driver(self, types_mock, docker_api_client_patcher) -> None:
         mock_obj = mock.Mock()
 
         client_mock = mock.Mock(spec=APIClient)
@@ -426,7 +426,7 @@ class TestDockerSwarmOperator:
         assert operator.logging_driver == "json-file"
 
     @mock.patch("airflow.providers.docker.operators.docker_swarm.types")
-    def test_invalid_logging_driver(self, types_mock, docker_api_client_patcher):
+    def test_invalid_logging_driver(self, types_mock, docker_api_client_patcher) -> None:
         mock_obj = mock.Mock()
 
         client_mock = mock.Mock(spec=APIClient)

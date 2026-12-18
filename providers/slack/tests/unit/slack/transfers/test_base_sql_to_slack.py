@@ -35,7 +35,7 @@ class TestBaseSqlToSlackOperator:
             "parameters": None,
         }
 
-    def test_execute_not_implemented(self):
+    def test_execute_not_implemented(self) -> None:
         """Test that no base implementation for ``BaseSqlToSlackOperator.execute()``."""
         op = BaseSqlToSlackOperator(task_id="test_base_not_implements", **self.default_op_kwargs)
         with pytest.raises(NotImplementedError):
@@ -45,7 +45,7 @@ class TestBaseSqlToSlackOperator:
     @mock.patch("airflow.models.connection.Connection.get_hook")
     @pytest.mark.parametrize("conn_type", ["postgres", "snowflake"])
     @pytest.mark.parametrize("sql_hook_params", [None, {"foo": "bar"}])
-    def test_get_hook(self, mock_get_hook, mock_get_conn, conn_type, sql_hook_params):
+    def test_get_hook(self, mock_get_hook, mock_get_conn, conn_type, sql_hook_params) -> None:
         class SomeDummyHook:
             """Hook which implements ``get_df`` method"""
 
@@ -66,7 +66,7 @@ class TestBaseSqlToSlackOperator:
 
     @mock.patch("airflow.providers.common.sql.operators.sql.BaseHook.get_connection")
     @mock.patch("airflow.models.connection.Connection.get_hook")
-    def test_get_not_supported_hook(self, mock_get_hook, mock_get_conn):
+    def test_get_not_supported_hook(self, mock_get_hook, mock_get_conn) -> None:
         class SomeDummyHook:
             """Hook which not implemented ``get_df`` method"""
 
@@ -80,7 +80,7 @@ class TestBaseSqlToSlackOperator:
     @mock.patch("airflow.providers.slack.transfers.sql_to_slack.BaseSqlToSlackOperator._get_hook")
     @pytest.mark.parametrize("sql", ["SELECT 42", "SELECT 1 FROM DUMMY WHERE col = ?"])
     @pytest.mark.parametrize("parameters", [None, {"col": "spam-egg"}])
-    def test_get_query_results(self, mock_op_get_hook, sql, parameters):
+    def test_get_query_results(self, mock_op_get_hook, sql, parameters) -> None:
         test_df = pd.DataFrame({"a": "1", "b": "2"}, index=[0, 1])
         mock_get_df = mock.MagicMock(return_value=test_df)
         mock_hook = mock.MagicMock()

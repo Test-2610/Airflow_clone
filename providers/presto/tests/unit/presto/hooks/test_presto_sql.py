@@ -226,7 +226,7 @@ def test_run_single_query(
     assert [SerializableRow(*row) for row in result] == expected_result
 
 
-def test_get_sqlalchemy_engine(presto_hook, mock_connection, mocker):
+def test_get_sqlalchemy_engine(presto_hook, mock_connection, mocker) -> None:
     """Test that get_sqlalchemy_engine returns a SQLAlchemy engine with the correct URL."""
 
     mock_create_engine = mocker.patch("airflow.providers.common.sql.hooks.sql.create_engine", autospec=True)
@@ -255,7 +255,7 @@ def test_get_sqlalchemy_engine(presto_hook, mock_connection, mocker):
     assert actual_url.query.get("schema") == mock_connection.schema
 
 
-def test_run_with_multiple_statements(presto_hook, mock_cursor, mock_get_conn):
+def test_run_with_multiple_statements(presto_hook, mock_cursor, mock_get_conn) -> None:
     """Test execution of a single string containing multiple queries."""
 
     mock_cursor.fetchall.side_effect = [[(1,)], [(2,)]]
@@ -281,7 +281,7 @@ def test_run_with_multiple_statements(presto_hook, mock_cursor, mock_get_conn):
     assert results == [(2,)]
 
 
-def test_get_uri(presto_hook, mock_connection):
+def test_get_uri(presto_hook, mock_connection) -> None:
     """Test that get_uri returns the correct connection URI with debug prints."""
 
     # Ensure all connection attributes are explicitly set
@@ -312,13 +312,13 @@ def test_get_uri(presto_hook, mock_connection):
 
 
 @pytest.mark.parametrize("sql", ["", "\n", " "])
-def test_run_with_empty_sql(presto_hook, sql):
+def test_run_with_empty_sql(presto_hook, sql) -> None:
     """Test that running with empty SQL raises an ValueError."""
     with pytest.raises(ValueError, match="List of SQL statements is empty"):
         presto_hook.run(sql)
 
 
-def test_with_invalid_names(presto_hook, mock_cursor):
+def test_with_invalid_names(presto_hook, mock_cursor) -> None:
     """Ensure PrestoHook.run handles queries returning reserved/invalid column names without raising errors."""
     invalid_names = ["1_2_3", "select", "from"]
 
@@ -357,7 +357,7 @@ def presto_hook_with_timeout(create_connection_without_db):
     return PrestoHook(presto_conn_id="presto_with_timeout")
 
 
-def test_execution_timeout_exceeded(presto_hook_with_timeout):
+def test_execution_timeout_exceeded(presto_hook_with_timeout) -> None:
     """Test that a query exceeding the execution timeout raises an AirflowException."""
     test_sql = "SELECT large_data FROM slow_table"
 

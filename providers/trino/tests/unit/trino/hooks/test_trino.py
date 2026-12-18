@@ -58,7 +58,7 @@ class TestTrinoHookConn:
     @patch(BASIC_AUTHENTICATION)
     @patch(TRINO_DBAPI_CONNECT)
     @patch(HOOK_GET_CONNECTION)
-    def test_get_conn_basic_auth(self, mock_get_connection, mock_connect, mock_basic_auth):
+    def test_get_conn_basic_auth(self, mock_get_connection, mock_connect, mock_basic_auth) -> None:
         self.set_get_connection_return_value(mock_get_connection, password="password")
         TrinoHook().get_conn()
         self.assert_connection_called_with(mock_connect, auth=mock_basic_auth)
@@ -101,7 +101,7 @@ class TestTrinoHookConn:
         assert mock_connect.return_value == conn
 
     @patch(HOOK_GET_CONNECTION)
-    def test_get_conn_invalid_auth(self, mock_get_connection):
+    def test_get_conn_invalid_auth(self, mock_get_connection) -> None:
         extras = {"auth": "kerberos"}
         self.set_get_connection_return_value(
             mock_get_connection,
@@ -119,7 +119,7 @@ class TestTrinoHookConn:
     @patch(JWT_AUTHENTICATION)
     @patch(TRINO_DBAPI_CONNECT)
     @patch(HOOK_GET_CONNECTION)
-    def test_get_conn_jwt_auth(self, mock_get_connection, mock_connect, mock_jwt_auth):
+    def test_get_conn_jwt_auth(self, mock_get_connection, mock_connect, mock_jwt_auth) -> None:
         extras = {
             "auth": "jwt",
             "jwt__token": "TEST_JWT_TOKEN",
@@ -171,7 +171,7 @@ class TestTrinoHookConn:
     @patch(CERT_AUTHENTICATION)
     @patch(TRINO_DBAPI_CONNECT)
     @patch(HOOK_GET_CONNECTION)
-    def test_get_conn_cert_auth(self, mock_get_connection, mock_connect, mock_cert_auth):
+    def test_get_conn_cert_auth(self, mock_get_connection, mock_connect, mock_cert_auth) -> None:
         extras = {
             "auth": "certs",
             "certs__client_cert_path": "/path/to/client.pem",
@@ -188,7 +188,7 @@ class TestTrinoHookConn:
     @patch(KERBEROS_AUTHENTICATION)
     @patch(TRINO_DBAPI_CONNECT)
     @patch(HOOK_GET_CONNECTION)
-    def test_get_conn_kerberos_auth(self, mock_get_connection, mock_connect, mock_auth):
+    def test_get_conn_kerberos_auth(self, mock_get_connection, mock_connect, mock_auth) -> None:
         extras = {
             "auth": "kerberos",
             "kerberos__config": "TEST_KERBEROS_CONFIG",
@@ -211,7 +211,7 @@ class TestTrinoHookConn:
 
     @patch(HOOK_GET_CONNECTION)
     @patch(TRINO_DBAPI_CONNECT)
-    def test_get_conn_session_properties(self, mock_connect, mock_get_connection):
+    def test_get_conn_session_properties(self, mock_connect, mock_get_connection) -> None:
         extras = {
             "session_properties": {
                 "scale_writers": "true",
@@ -227,7 +227,7 @@ class TestTrinoHookConn:
 
     @patch(HOOK_GET_CONNECTION)
     @patch(TRINO_DBAPI_CONNECT)
-    def test_get_conn_client_tags(self, mock_connect, mock_get_connection):
+    def test_get_conn_client_tags(self, mock_connect, mock_get_connection) -> None:
         extras = {"client_tags": ["abc", "xyz"]}
 
         self.set_get_connection_return_value(mock_get_connection, extra=extras)
@@ -255,7 +255,7 @@ class TestTrinoHookConn:
 
     @patch(HOOK_GET_CONNECTION)
     @patch(TRINO_DBAPI_CONNECT)
-    def test_get_conn_timezone(self, mock_connect, mock_get_connection):
+    def test_get_conn_timezone(self, mock_connect, mock_get_connection) -> None:
         extras = {"timezone": "Asia/Jerusalem"}
         self.set_get_connection_return_value(mock_get_connection, extra=json.dumps(extras))
         TrinoHook().get_conn()
@@ -263,7 +263,7 @@ class TestTrinoHookConn:
 
     @patch(HOOK_GET_CONNECTION)
     @patch(TRINO_DBAPI_CONNECT)
-    def test_get_conn_extra_credential(self, mock_connect, mock_get_connection):
+    def test_get_conn_extra_credential(self, mock_connect, mock_get_connection) -> None:
         extras = {"extra_credential": [["a.username", "bar"], ["a.password", "foo"]]}
         self.set_get_connection_return_value(mock_get_connection, extra=json.dumps(extras))
         TrinoHook().get_conn()
@@ -271,7 +271,7 @@ class TestTrinoHookConn:
 
     @patch(HOOK_GET_CONNECTION)
     @patch(TRINO_DBAPI_CONNECT)
-    def test_get_conn_roles(self, mock_connect, mock_get_connection):
+    def test_get_conn_roles(self, mock_connect, mock_get_connection) -> None:
         extras = {"roles": {"catalog1": "trinoRoleA", "catalog2": "trinoRoleB"}}
         self.set_get_connection_return_value(mock_get_connection, extra=json.dumps(extras))
         TrinoHook().get_conn()
@@ -336,7 +336,7 @@ class TestTrinoHook:
         self.db_hook.get_connection = mock.Mock(return_value=Connection(conn_type="trino"))
 
     @patch("airflow.providers.common.sql.hooks.sql.DbApiHook.insert_rows")
-    def test_insert_rows(self, mock_insert_rows):
+    def test_insert_rows(self, mock_insert_rows) -> None:
         table = "table"
         rows = [("hello",), ("world",)]
         target_fields = None
@@ -345,7 +345,7 @@ class TestTrinoHook:
         self.db_hook.insert_rows(table, rows, target_fields, commit_every, replace)
         mock_insert_rows.assert_called_once_with(table, rows, None, 10, True)
 
-    def test_get_first_record(self):
+    def test_get_first_record(self) -> None:
         statement = "SQL"
         result_sets = [("row1",), ("row2",)]
         self.cur.fetchone.return_value = result_sets[0]
@@ -355,7 +355,7 @@ class TestTrinoHook:
         self.cur.close.assert_called_once_with()
         self.cur.execute.assert_called_once_with(statement)
 
-    def test_get_records(self):
+    def test_get_records(self) -> None:
         statement = "SQL"
         result_sets = [("row1",), ("row2",)]
         self.cur.fetchall.return_value = result_sets
@@ -366,7 +366,7 @@ class TestTrinoHook:
         self.cur.execute.assert_called_once_with(statement)
 
     @pytest.mark.parametrize("df_type", ["pandas", "polars"])
-    def test_df(self, df_type):
+    def test_df(self, df_type) -> None:
         statement = "SQL"
         column = "col"
         result_sets = [("row1",), ("row2",)]
@@ -383,7 +383,7 @@ class TestTrinoHook:
 
         self.cur.execute.assert_called_once_with(statement, None)
 
-    def test_split_sql_string(self):
+    def test_split_sql_string(self) -> None:
         statement = "SELECT 1; SELECT 2"
         result_sets = ["SELECT 1", "SELECT 2"]
         self.cur.fetchall.return_value = result_sets
@@ -394,7 +394,7 @@ class TestTrinoHook:
         )
 
     @patch("airflow.providers.trino.hooks.trino.TrinoHook.run")
-    def test_run(self, mock_run):
+    def test_run(self, mock_run) -> None:
         sql = "SELECT 1"
         autocommit = False
         parameters = ("hello", "world")
@@ -403,7 +403,7 @@ class TestTrinoHook:
         mock_run.assert_called_once_with(sql, autocommit, parameters, handler)
 
     @patch("airflow.providers.common.sql.hooks.sql.DbApiHook.run")
-    def test_run_defaults_no_handler(self, super_run):
+    def test_run_defaults_no_handler(self, super_run) -> None:
         super_run.return_value = None
         sql = "SELECT 1"
         result = self.db_hook.run(sql)
@@ -411,7 +411,7 @@ class TestTrinoHook:
         super_run.assert_called_once_with(sql, False, None, None, True, True)
 
     @patch("airflow.providers.common.sql.hooks.sql.DbApiHook.run")
-    def test_run_with_handler_and_params(self, super_run):
+    def test_run_with_handler_and_params(self, super_run) -> None:
         super_run.return_value = [("ok",)]
         sql = "SELECT 1"
         autocommit = True
@@ -429,13 +429,13 @@ class TestTrinoHook:
         super_run.assert_called_once_with(sql, True, parameters, handler, False, False)
 
     @patch("airflow.providers.common.sql.hooks.sql.DbApiHook.run")
-    def test_run_multistatement_defaults_to_split(self, super_run):
+    def test_run_multistatement_defaults_to_split(self, super_run) -> None:
         sql = "SELECT 1; SELECT 2"
         self.db_hook.run(sql)
         super_run.assert_called_once_with(sql, False, None, None, True, True)
 
     @patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-    def test_run_hook_lineage(self, mock_send_lineage):
+    def test_run_hook_lineage(self, mock_send_lineage) -> None:
         statement = "SELECT 1"
         self.cur.fetchall.return_value = []
 
@@ -449,7 +449,7 @@ class TestTrinoHook:
         assert call_kw["cur"] is self.cur
 
     @patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-    def test_insert_rows_hook_lineage(self, mock_send_lineage):
+    def test_insert_rows_hook_lineage(self, mock_send_lineage) -> None:
         table = "table"
         rows = [("hello",), ("world",)]
 
@@ -463,7 +463,7 @@ class TestTrinoHook:
 
     @patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df")
-    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage):
+    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage) -> None:
         sql = "SELECT 1"
         parameters = ("x",)
         self.db_hook.get_df(sql, parameters=parameters)
@@ -476,7 +476,7 @@ class TestTrinoHook:
 
     @patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df_by_chunks")
-    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage):
+    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage) -> None:
         sql = "SELECT 1"
         parameters = ("x",)
         self.db_hook.get_df_by_chunks(sql, parameters=parameters, chunksize=1)
@@ -487,20 +487,20 @@ class TestTrinoHook:
         assert call_kw["sql"] == sql
         assert call_kw["sql_parameters"] == parameters
 
-    def test_connection_success(self):
+    def test_connection_success(self) -> None:
         status, msg = self.db_hook.test_connection()
         assert status is True
         assert msg == "Connection successfully tested"
 
     @patch("airflow.providers.trino.hooks.trino.TrinoHook.get_conn")
-    def test_connection_failure(self, mock_conn):
+    def test_connection_failure(self, mock_conn) -> None:
         mock_conn.side_effect = Exception("Test")
         self.db_hook.get_conn = mock_conn
         status, msg = self.db_hook.test_connection()
         assert status is False
         assert msg == "Test"
 
-    def test_serialize_cell(self):
+    def test_serialize_cell(self) -> None:
         assert self.db_hook._serialize_cell("foo", None) == "foo"
         assert self.db_hook._serialize_cell(1, None) == 1
 
@@ -559,14 +559,14 @@ def test_execute_openlineage_events():
 
 
 @patch(HOOK_GET_CONNECTION)
-def test_get_openlineage_default_schema(mock_get_connection):
+def test_get_openlineage_default_schema(mock_get_connection) -> None:
     mock_get_connection.return_value = Connection(
         conn_id=TRINO_DEFAULT, conn_type="trino", host="trino", port=8080, schema="sales"
     )
     assert TrinoHook().get_openlineage_default_schema() == "sales"
 
 
-def test_execute_openlineage_events_resolves_unqualified_table_to_connection_schema():
+def test_execute_openlineage_events_resolves_unqualified_table_to_connection_schema() -> None:
     class TrinoHookForTests(TrinoHook):
         get_conn = mock.MagicMock(name="conn")
         get_connection = mock.MagicMock()
@@ -650,7 +650,7 @@ def test_execute_openlineage_events_resolves_unqualified_table_to_connection_sch
         "extra-params",
     ],
 )
-def test_get_uri(conn_params, expected_uri):
+def test_get_uri(conn_params, expected_uri) -> None:
     """Test TrinoHook.get_uri properly formats connection URIs."""
     with patch(HOOK_GET_CONNECTION) as mock_get_connection:
         mock_get_connection.return_value = Connection(**conn_params)

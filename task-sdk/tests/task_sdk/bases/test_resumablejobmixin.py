@@ -102,7 +102,7 @@ class FakeTI:
 
 
 class TestFirstSubmission:
-    def test_submits_and_polls_when_no_prior_state(self):
+    def test_submits_and_polls_when_no_prior_state(self) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         task_state = FakeTaskState()
         ctx = make_context(task_state)
@@ -112,7 +112,7 @@ class TestFirstSubmission:
         assert op.submitted_ids == ["job-001"]
         assert op.polled_ids == ["job-001"]
 
-    def test_persists_external_id_before_polling(self):
+    def test_persists_external_id_before_polling(self) -> None:
         """The ID must be in task_state before poll_until_complete is called."""
         op = ConcreteResumableOperator(task_id="test_task")
         task_state = FakeTaskState()
@@ -133,7 +133,7 @@ class TestFirstSubmission:
 
         assert persisted_at_poll == ["job-001"], "ID must be persisted before polling starts"
 
-    def test_returns_job_result(self):
+    def test_returns_job_result(self) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         result = op.execute_resumable(make_context(FakeTaskState()))
 
@@ -141,7 +141,7 @@ class TestFirstSubmission:
 
 
 class TestDurableRecord:
-    def test_reconnect_records_the_full_job_time_once_the_job_finishes(self):
+    def test_reconnect_records_the_full_job_time_once_the_job_finishes(self) -> None:
         task_state = FakeTaskState()
         ti = FakeTI()
         ti.try_number = 1
@@ -185,7 +185,7 @@ class TestDurableRecord:
             },
         ]
 
-    def test_already_succeeded_records_success_without_saved_time(self):
+    def test_already_succeeded_records_success_without_saved_time(self) -> None:
         task_state = FakeTaskState()
         ti = FakeTI()
         op = ConcreteResumableOperator(task_id="t")
@@ -209,7 +209,7 @@ class TestDurableRecord:
             "saved_seconds": None,
         }
 
-    def test_each_try_keeps_the_submit_time_of_its_own_job(self):
+    def test_each_try_keeps_the_submit_time_of_its_own_job(self) -> None:
         task_state = FakeTaskState()
         ti = FakeTI()
         op = ConcreteResumableOperator(task_id="t")
@@ -250,7 +250,7 @@ class TestDurableRecord:
             pytest.param("STOPPED", "success", id="poll-accepted-other-end-state"),
         ],
     )
-    def test_reconnect_records_job_status_after_poll(self, status_after_poll, expected_status):
+    def test_reconnect_records_job_status_after_poll(self, status_after_poll, expected_status) -> None:
         op = ConcreteResumableOperator(task_id="t")
         op._status_map = {"job-001": "RUNNING"}
         task_state = FakeTaskState({"test_job_id": "job-001"})
@@ -287,7 +287,7 @@ class TestDurableRecord:
 
         assert task_state.get(DURABLE_RECORD_KEY)["tries"][-1]["status"] == expected_status
 
-    def test_reconnect_status_read_failure_does_not_fail_the_task(self):
+    def test_reconnect_status_read_failure_does_not_fail_the_task(self) -> None:
         op = ConcreteResumableOperator(task_id="t")
         op._status_map = {"job-001": "RUNNING"}
         task_state = FakeTaskState({"test_job_id": "job-001"})
@@ -304,7 +304,7 @@ class TestDurableRecord:
 
         assert task_state.get(DURABLE_RECORD_KEY)["tries"][-1]["status"] == "running"
 
-    def test_resubmit_after_failed_job_records_the_failed_job(self):
+    def test_resubmit_after_failed_job_records_the_failed_job(self) -> None:
         op = ConcreteResumableOperator(task_id="t")
         op._status_map = {"job-000": "FAILED"}
         task_state = FakeTaskState({"test_job_id": "job-000"})
@@ -339,7 +339,7 @@ class TestDurableRecord:
 
         assert read_keys.count("test_job_id") == 1
 
-    def test_record_failure_does_not_fail_the_task(self):
+    def test_record_failure_does_not_fail_the_task(self) -> None:
         task_state = FakeTaskState()
         original_set = task_state.set
 
@@ -356,7 +356,7 @@ class TestDurableRecord:
 
 
 class TestRetryWithDifferentJobStatuses:
-    def test_skips_submission_when_job_active(self):
+    def test_skips_submission_when_job_active(self) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         op._status_map["job-001"] = "RUNNING"
         task_state = FakeTaskState({"test_job_id": "job-001"})
@@ -367,7 +367,7 @@ class TestRetryWithDifferentJobStatuses:
         assert op.submitted_ids == [], "should not resubmit when job is active"
         assert op.polled_ids == ["job-001"]
 
-    def test_pending_status_also_skips_submission(self):
+    def test_pending_status_also_skips_submission(self) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         op._status_map["job-001"] = "PENDING"
         task_state = FakeTaskState({"test_job_id": "job-001"})
@@ -377,7 +377,7 @@ class TestRetryWithDifferentJobStatuses:
         assert op.submitted_ids == []
         assert op.polled_ids == ["job-001"]
 
-    def test_reconnects_to_stored_id_zero(self):
+    def test_reconnects_to_stored_id_zero(self) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         op._status_map["0"] = "RUNNING"
         task_state = FakeTaskState({"test_job_id": 0})
@@ -387,7 +387,7 @@ class TestRetryWithDifferentJobStatuses:
         assert op.submitted_ids == []
         assert op.polled_ids == ["0"]
 
-    def test_returns_result_immediately_without_polling(self):
+    def test_returns_result_immediately_without_polling(self) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         op._status_map["job-001"] = "SUCCEEDED"
         task_state = FakeTaskState({"test_job_id": "job-001"})
@@ -399,7 +399,7 @@ class TestRetryWithDifferentJobStatuses:
         assert result == "result-of-job-001"
 
     @pytest.mark.parametrize("status", ["FAILED", "KILLED", "ERROR", "UNKNOWN"])
-    def test_resubmits_when_prior_job_in_terminal_failure(self, status):
+    def test_resubmits_when_prior_job_in_terminal_failure(self, status) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         op._status_map["job-001"] = status
         op._next_id = "job-002"
@@ -435,7 +435,7 @@ class TestResumeFailedJob:
             pytest.param("job-001-repair", "job-001-repair", id="resumed_under_new_id"),
         ],
     )
-    def test_resumes_instead_of_resubmitting(self, resumed_id, expected_stored):
+    def test_resumes_instead_of_resubmitting(self, resumed_id, expected_stored) -> None:
         op = ResumingOperator(task_id="test_task", resumed_id=resumed_id)
         op._status_map["job-001"] = "FAILED"
         task_state = FakeTaskState({"test_job_id": "job-001"})
@@ -452,7 +452,7 @@ class TestResumeFailedJob:
         "error", [None, RuntimeError("repair endpoint down")], ids=["declined", "raised"]
     )
     @patch("airflow.sdk.bases.resumablejobmixin.time.sleep", autospec=True)
-    def test_resubmits_when_resume_declined_or_raises(self, mock_sleep, error):
+    def test_resubmits_when_resume_declined_or_raises(self, mock_sleep, error) -> None:
         op = ResumingOperator(task_id="test_task", resumed_id=None, error=error)
         op._status_map["job-001"] = "FAILED"
         op._next_id = "job-002"
@@ -473,7 +473,7 @@ class TestResumeFailedJob:
             pytest.param("job-001-repair", "job-001", id="resumed_under_new_id"),
         ],
     )
-    def test_resume_records_the_resumed_job(self, resumed_id, previous_id):
+    def test_resume_records_the_resumed_job(self, resumed_id, previous_id) -> None:
         op = ResumingOperator(task_id="test_task", resumed_id=resumed_id)
         op._status_map["job-001"] = "FAILED"
         task_state = FakeTaskState({"test_job_id": "job-001"})
@@ -506,7 +506,7 @@ class TestResumeFailedJob:
             pytest.param("RUNNING", "running", id="wait-timed-out"),
         ],
     )
-    def test_resume_records_failed_only_when_the_job_ended(self, status_after_raise, expected_status):
+    def test_resume_records_failed_only_when_the_job_ended(self, status_after_raise, expected_status) -> None:
         op = ResumingOperator(task_id="test_task", resumed_id="job-001")
         op._status_map["job-001"] = "FAILED"
         task_state = FakeTaskState({"test_job_id": "job-001"})
@@ -524,7 +524,7 @@ class TestResumeFailedJob:
         assert (last_try["decision"], last_try["status"]) == ("resumed", expected_status)
 
     @pytest.mark.parametrize("action", ["submit", "reconnect", "already_succeeded"])
-    def test_resume_stored_job_rejects_other_decisions(self, action):
+    def test_resume_stored_job_rejects_other_decisions(self, action) -> None:
         op = ResumingOperator(task_id="test_task", resumed_id="job-001")
 
         with pytest.raises(ValueError, match=f"got '{action}'"):
@@ -532,7 +532,7 @@ class TestResumeFailedJob:
 
         assert op.resume_calls == []
 
-    def test_resume_stored_job_records_running_for_deferrable_callers(self):
+    def test_resume_stored_job_records_running_for_deferrable_callers(self) -> None:
         op = ResumingOperator(task_id="test_task", resumed_id="job-001")
         op._status_map["job-001"] = "FAILED"
         task_state = FakeTaskState({"test_job_id": "job-001"})
@@ -544,7 +544,7 @@ class TestResumeFailedJob:
         assert (last_try["decision"], last_try["status"]) == ("resumed", "running")
 
     @pytest.mark.parametrize("status", ["RUNNING", "SUCCEEDED"])
-    def test_not_asked_when_job_did_not_fail(self, status):
+    def test_not_asked_when_job_did_not_fail(self, status) -> None:
         op = ResumingOperator(task_id="test_task", resumed_id="job-001")
         op._status_map["job-001"] = status
 
@@ -552,7 +552,7 @@ class TestResumeFailedJob:
 
         assert op.resume_calls == []
 
-    def test_resume_on_retry_false_resubmits_without_asking(self):
+    def test_resume_on_retry_false_resubmits_without_asking(self) -> None:
         op = ResumingOperator(task_id="test_task", resumed_id="job-001", resume_on_retry=False)
         op._status_map["job-001"] = "FAILED"
         op._next_id = "job-002"
@@ -564,7 +564,7 @@ class TestResumeFailedJob:
         assert op.submitted_ids == ["job-002"]
         assert task_state.get("test_job_id") == "job-002"
 
-    def test_decision_returns_resume_without_resuming(self):
+    def test_decision_returns_resume_without_resuming(self) -> None:
         op = ResumingOperator(task_id="test_task", resumed_id="job-001")
         op._status_map["job-001"] = "FAILED"
 
@@ -573,7 +573,7 @@ class TestResumeFailedJob:
         assert decision == ResumeDecision("resume", "job-001", "FAILED")
         assert op.resume_calls == []
 
-    def test_decision_submits_when_operator_cannot_resume(self):
+    def test_decision_submits_when_operator_cannot_resume(self) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         op._status_map["job-001"] = "FAILED"
 
@@ -608,7 +608,7 @@ class TestResumeRaised:
             pytest.param(["FAILED", "PENDING"], 1, id="running_on_second_check"),
         ],
     )
-    def test_watches_job_that_resumed_despite_error(self, mock_sleep, statuses, sleeps):
+    def test_watches_job_that_resumed_despite_error(self, mock_sleep, statuses, sleeps) -> None:
         op = LostReplyOperator(task_id="test_task", statuses_after_error=statuses)
         task_state = FakeTaskState({"test_job_id": "job-001"})
 
@@ -619,7 +619,7 @@ class TestResumeRaised:
         assert result == "result-of-job-001"
         assert mock_sleep.call_count == sleeps
 
-    def test_resubmits_when_job_still_failed_after_every_check(self, mock_sleep):
+    def test_resubmits_when_job_still_failed_after_every_check(self, mock_sleep) -> None:
         op = LostReplyOperator(task_id="test_task", statuses_after_error=["FAILED"] * 3)
         op._next_id = "job-002"
         task_state = FakeTaskState({"test_job_id": "job-001"})
@@ -630,7 +630,7 @@ class TestResumeRaised:
         assert task_state.get("test_job_id") == "job-002"
         assert mock_sleep.call_args_list == [mock.call(10.0)] * 2
 
-    def test_fails_try_when_status_cannot_be_read(self, mock_sleep):
+    def test_fails_try_when_status_cannot_be_read(self, mock_sleep) -> None:
         op = LostReplyOperator(task_id="test_task", statuses_after_error=[ConnectionError("engine down")])
         task_state = FakeTaskState({"test_job_id": "job-001"})
 
@@ -640,7 +640,7 @@ class TestResumeRaised:
         assert op.submitted_ids == []
         assert task_state.get("test_job_id") == "job-001"
 
-    def test_resume_reply_lost_counter_fires(self, mock_sleep):
+    def test_resume_reply_lost_counter_fires(self, mock_sleep) -> None:
         op = LostReplyOperator(task_id="test_task", statuses_after_error=["RUNNING"])
         mock_incr = MagicMock()
         with patch("airflow.sdk._shared.observability.metrics.stats.incr", mock_incr):
@@ -674,7 +674,7 @@ class TestNoneExternalId:
 
 
 class TestResumeOnRetryDisabled:
-    def test_submits_and_polls_without_task_store_interaction(self):
+    def test_submits_and_polls_without_task_store_interaction(self) -> None:
         op = ConcreteResumableOperator(task_id="test_task", durable=False)
         task_store = FakeTaskState()
         op.execute_resumable(make_context(task_store))
@@ -683,7 +683,7 @@ class TestResumeOnRetryDisabled:
         assert op.polled_ids == ["job-001"]
         assert task_store._store == {}, "task_store must not be written when durable=False"
 
-    def test_does_not_reconnect_when_prior_id_exists(self):
+    def test_does_not_reconnect_when_prior_id_exists(self) -> None:
         op = ConcreteResumableOperator(task_id="test_task", durable=False)
         op._status_map["job-001"] = "RUNNING"
         task_store = FakeTaskState({"test_job_id": "job-001"})
@@ -692,18 +692,18 @@ class TestResumeOnRetryDisabled:
 
         assert op.submitted_ids == ["job-001"], "should submit fresh even with a prior ID stored"
 
-    def test_returns_result(self):
+    def test_returns_result(self) -> None:
         op = ConcreteResumableOperator(task_id="test_task", durable=False)
         result = op.execute_resumable(make_context(FakeTaskState()))
         assert result == "result-of-job-001"
 
-    def test_default_is_true(self):
+    def test_default_is_true(self) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         assert op.durable is True
 
 
 class TestExternalIdKey:
-    def test_custom_key_used_for_storage_and_retrieval(self):
+    def test_custom_key_used_for_storage_and_retrieval(self) -> None:
         class CustomKeyOp(ConcreteResumableOperator):
             external_id_key = "my_custom_key"
 
@@ -721,7 +721,7 @@ class TestMetrics:
     _TI_TAGS = {"dag_id": "d", "task_id": "t", "run_type": "scheduled"}
     _FULL_TAGS = {**_TI_TAGS, "team_name": "team_alpha", **_TAG}
 
-    def test_fresh_submit_fires_only_fresh_submit_counter(self):
+    def test_fresh_submit_fires_only_fresh_submit_counter(self) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         mock_incr = MagicMock()
         with patch(self._PATCH, mock_incr):
@@ -730,7 +730,7 @@ class TestMetrics:
         assert called_names == ["resumable_job.fresh_submit"]
         mock_incr.assert_called_once_with("resumable_job.fresh_submit", tags=self._TAG)
 
-    def test_reconnect_fires_attempt_and_success(self):
+    def test_reconnect_fires_attempt_and_success(self) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         op._status_map["job-001"] = "RUNNING"
         mock_incr = MagicMock()
@@ -741,7 +741,7 @@ class TestMetrics:
         assert "resumable_job.reconnect_success" in called_names
         assert "resumable_job.fresh_submit" not in called_names
 
-    def test_already_succeeded_fires_when_job_succeeded(self):
+    def test_already_succeeded_fires_when_job_succeeded(self) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         op._status_map["job-001"] = "SUCCEEDED"
         mock_incr = MagicMock()
@@ -753,7 +753,7 @@ class TestMetrics:
         assert "resumable_job.reconnect_success" not in called_names
         assert "resumable_job.fresh_submit" not in called_names
 
-    def test_resumed_fires_when_failed_job_is_resumed(self):
+    def test_resumed_fires_when_failed_job_is_resumed(self) -> None:
         op = ResumingOperator(task_id="test_task", resumed_id="job-001")
         op._status_map["job-001"] = "FAILED"
         mock_incr = MagicMock()
@@ -762,7 +762,7 @@ class TestMetrics:
         called_names = [call.args[0] for call in mock_incr.call_args_list]
         assert called_names == ["resumable_job.reconnect_attempt", "resumable_job.resumed"]
 
-    def test_terminal_resubmit_fires_when_job_failed(self):
+    def test_terminal_resubmit_fires_when_job_failed(self) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         op._status_map["job-001"] = "FAILED"
         mock_incr = MagicMock()
@@ -795,7 +795,7 @@ class TestMetrics:
             ),
         ],
     )
-    def test_every_counter_carries_task_instance_stats_tags(self, stored_status, expected_names):
+    def test_every_counter_carries_task_instance_stats_tags(self, stored_status, expected_names) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         if stored_status is None:
             task_state = FakeTaskState()
@@ -810,7 +810,7 @@ class TestMetrics:
         assert [call.args[0] for call in mock_incr.call_args_list] == expected_names
         assert all(call.kwargs["tags"] == self._FULL_TAGS for call in mock_incr.call_args_list)
 
-    def test_team_name_omitted_when_task_has_no_team(self):
+    def test_team_name_omitted_when_task_has_no_team(self) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         ctx = make_context(FakeTaskState())
         ctx["ti"] = FakeTI()
@@ -837,7 +837,7 @@ class TestTracing:
         exporter, provider = self._make_tracing_provider()
         return exporter, provider.get_tracer("airflow.sdk.bases.resumablejobmixin")
 
-    def test_fresh_submit_span_attributes(self):
+    def test_fresh_submit_span_attributes(self) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         exporter, module_tracer = self._make_tracer()
         with mock.patch(self._MODULE_TRACER, module_tracer):
@@ -849,7 +849,7 @@ class TestTracing:
         assert span.attributes["resumable.external_id_key"] == "test_job_id"
         assert "resumable.external_id" not in span.attributes
 
-    def test_reconnect_span_attributes(self):
+    def test_reconnect_span_attributes(self) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         op._status_map["job-001"] = "RUNNING"
         exporter, module_tracer = self._make_tracer()
@@ -865,7 +865,7 @@ class TestTracing:
         ("status", "expected_decision"),
         [("SUCCEEDED", "already_succeeded"), ("FAILED", "terminal_resubmit")],
     )
-    def test_non_active_stored_job_span_attributes(self, status, expected_decision):
+    def test_non_active_stored_job_span_attributes(self, status, expected_decision) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         op._status_map["job-001"] = status
         exporter, module_tracer = self._make_tracer()
@@ -877,7 +877,7 @@ class TestTracing:
         assert span.attributes["resumable.external_id"] == "job-001"
         assert span.attributes["resumable.prior_status"] == status
 
-    def test_resume_span_attributes(self):
+    def test_resume_span_attributes(self) -> None:
         op = ResumingOperator(task_id="test_task", resumed_id="job-001")
         op._status_map["job-001"] = "FAILED"
         exporter, module_tracer = self._make_tracer()
@@ -890,7 +890,7 @@ class TestTracing:
 
 
 class TestLogging:
-    def test_warning_when_task_store_unavailable(self):
+    def test_warning_when_task_store_unavailable(self) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         with structlog.testing.capture_logs() as logs:
             op.execute_resumable(make_context(task_store=None))
@@ -905,7 +905,7 @@ class TestLogging:
             ("FAILED", "terminal state", "warning", {"status": "FAILED"}),
         ],
     )
-    def test_log_fields_for_stored_job(self, status, event_fragment, log_level, extra_fields):
+    def test_log_fields_for_stored_job(self, status, event_fragment, log_level, extra_fields) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         op._status_map["job-001"] = status
         with structlog.testing.capture_logs() as logs:
@@ -1025,21 +1025,21 @@ class _MissingEverything(ResumableJobMixin, BaseOperator):
 
 
 class TestAbstractMethodEnforcement:
-    def test_mixin_itself_cannot_be_instantiated(self):
+    def test_mixin_itself_cannot_be_instantiated(self) -> None:
         with pytest.raises(TypeError, match="Can't instantiate abstract class ResumableJobMixin"):
             ResumableJobMixin()
 
-    def test_fully_implemented_subclass_has_no_abstract_methods(self):
+    def test_fully_implemented_subclass_has_no_abstract_methods(self) -> None:
         assert ConcreteResumableOperator.__abstractmethods__ == frozenset()
 
-    def test_fully_implemented_subclass_instantiates_and_behaves_normally(self):
+    def test_fully_implemented_subclass_instantiates_and_behaves_normally(self) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         assert isinstance(op, ResumableJobMixin)
 
         op.execute_resumable(make_context(FakeTaskState()))
         assert op.submitted_ids == ["job-001"]
 
-    def test_missing_all_methods_reports_every_one(self):
+    def test_missing_all_methods_reports_every_one(self) -> None:
         assert _MissingEverything.__abstractmethods__ == frozenset(
             {
                 "submit_job",
@@ -1064,7 +1064,7 @@ class TestAbstractMethodEnforcement:
             pytest.param(_MissingGetJobResult, "get_job_result", id="get_job_result"),
         ],
     )
-    def test_missing_single_method_fails_at_construction(self, partial_cls, missing_method):
+    def test_missing_single_method_fails_at_construction(self, partial_cls, missing_method) -> None:
         assert partial_cls.__abstractmethods__ == frozenset({missing_method})
         with pytest.raises(TypeError):
             partial_cls(task_id="test_task")
@@ -1080,7 +1080,7 @@ class TestGetResumeDecision:
             ("job-001", "FAILED", ResumeDecision("submit", "job-001")),
         ],
     )
-    def test_decides_without_submitting_or_polling(self, stored, status, expected):
+    def test_decides_without_submitting_or_polling(self, stored, status, expected) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         if status:
             op._status_map[stored] = status
@@ -1098,7 +1098,7 @@ class TestGetResumeDecision:
             pytest.param("FAILED", None, id="submit"),
         ],
     )
-    def test_records_the_decision_for_the_banner(self, status, expected_entry):
+    def test_records_the_decision_for_the_banner(self, status, expected_entry) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         op._status_map["job-001"] = status
         task_state = FakeTaskState({"test_job_id": "job-001"})
@@ -1111,7 +1111,7 @@ class TestGetResumeDecision:
         else:
             assert (record["tries"][-1]["decision"], record["tries"][-1]["status"]) == expected_entry
 
-    def test_submit_without_reading_store_when_not_durable(self):
+    def test_submit_without_reading_store_when_not_durable(self) -> None:
         op = ConcreteResumableOperator(task_id="test_task", durable=False)
         task_state = MagicMock(spec=FakeTaskState)
 
@@ -1120,7 +1120,7 @@ class TestGetResumeDecision:
 
 
 class TestPersistJobId:
-    def test_persisted_id_is_reconnected_on_retry(self):
+    def test_persisted_id_is_reconnected_on_retry(self) -> None:
         op = ConcreteResumableOperator(task_id="test_task")
         op._status_map["job-001"] = "RUNNING"
         task_state = FakeTaskState()
@@ -1130,7 +1130,7 @@ class TestPersistJobId:
         assert op.get_resume_decision(make_context(task_state)) == ResumeDecision("reconnect", "job-001")
 
     @pytest.mark.parametrize(("durable", "external_id"), [(False, "job-001"), (True, None)])
-    def test_skips_persist(self, durable, external_id):
+    def test_skips_persist(self, durable, external_id) -> None:
         op = ConcreteResumableOperator(task_id="test_task", durable=durable)
         task_state = FakeTaskState()
 

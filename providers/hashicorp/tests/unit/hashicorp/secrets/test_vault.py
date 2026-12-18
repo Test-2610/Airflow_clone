@@ -84,7 +84,7 @@ class TestVaultSecrets:
         }
 
     @mock.patch("airflow.providers.hashicorp._internal_client.vault_client.hvac")
-    def test_get_conn_value(self, mock_hvac):
+    def test_get_conn_value(self, mock_hvac) -> None:
         mock_client = mock.MagicMock()
         mock_hvac.Client.return_value = mock_client
         mock_client.secrets.kv.v2.read_secret_version.return_value = {
@@ -188,7 +188,7 @@ class TestVaultSecrets:
         assert json.loads(value)["conn_type"] == "postgresql"
 
     @mock.patch("airflow.providers.hashicorp._internal_client.vault_client.hvac")
-    def test_get_connection_value_multipath(self, mock_hvac, secret_not_found, connection_result):
+    def test_get_connection_value_multipath(self, mock_hvac, secret_not_found, connection_result) -> None:
         """Test fetching a connection when two paths are supplied and a secret is found in the 2nd path."""
         mock_client = mock.MagicMock()
         mock_hvac.Client.return_value = mock_client
@@ -218,7 +218,7 @@ class TestVaultSecrets:
         assert connection.get_uri() == "postgres://airflow:airflow@host:5432/airflow?foo=bar&baz=taz"
 
     @mock.patch("airflow.providers.hashicorp._internal_client.vault_client.hvac")
-    def test_get_connection_value_with_list_of_paths_not_found(self, mock_hvac, secret_not_found):
+    def test_get_connection_value_with_list_of_paths_not_found(self, mock_hvac, secret_not_found) -> None:
         """Test fetching a connection when two paths are supplied and a secret is not found in either path."""
         mock_client = mock.MagicMock()
         mock_hvac.Client.return_value = mock_client
@@ -236,7 +236,7 @@ class TestVaultSecrets:
         assert test_client.get_connection(conn_id="test_postgres") is None
 
     @mock.patch("airflow.providers.hashicorp._internal_client.vault_client.hvac")
-    def test_get_connection_without_predefined_mount_point(self, mock_hvac):
+    def test_get_connection_without_predefined_mount_point(self, mock_hvac) -> None:
         mock_client = mock.MagicMock()
         mock_hvac.Client.return_value = mock_client
         mock_client.secrets.kv.v2.read_secret_version.return_value = {
@@ -288,7 +288,7 @@ class TestVaultSecrets:
         mock_client.secrets.kv.v2.read_secret_version.assert_not_called()
 
     @mock.patch("airflow.providers.hashicorp._internal_client.vault_client.hvac")
-    def test_get_variable_value(self, mock_hvac):
+    def test_get_variable_value(self, mock_hvac) -> None:
         mock_client = mock.MagicMock()
         mock_hvac.Client.return_value = mock_client
         mock_client.secrets.kv.v2.read_secret_version.return_value = {
@@ -379,7 +379,7 @@ class TestVaultSecrets:
         assert returned_uri == "world"
 
     @mock.patch("airflow.providers.hashicorp._internal_client.vault_client.hvac")
-    def test_get_variable_value_multipath(self, mock_hvac, secret_not_found, variable_result):
+    def test_get_variable_value_multipath(self, mock_hvac, secret_not_found, variable_result) -> None:
         """Verify fetching a variable and falling back with multiple paths configured."""
         mock_client = mock.MagicMock()
         mock_hvac.Client.return_value = mock_client
@@ -409,7 +409,7 @@ class TestVaultSecrets:
         assert returned_uri == "world"
 
     @mock.patch("airflow.providers.hashicorp._internal_client.vault_client.hvac")
-    def test_get_variable_value_without_predefined_mount_point(self, mock_hvac):
+    def test_get_variable_value_without_predefined_mount_point(self, mock_hvac) -> None:
         mock_client = mock.MagicMock()
         mock_hvac.Client.return_value = mock_client
         mock_client.secrets.kv.v2.read_secret_version.return_value = {
@@ -500,7 +500,7 @@ class TestVaultSecrets:
         },
     )
     @mock.patch("airflow.providers.hashicorp._internal_client.vault_client.hvac")
-    def test_get_variable_value_non_existent_key(self, mock_hvac):
+    def test_get_variable_value_non_existent_key(self, mock_hvac) -> None:
         """
         Test that if the key with connection ID is not present in Vault, _VaultClient.get_connection
         should return None
@@ -527,7 +527,7 @@ class TestVaultSecrets:
 
     @mock.patch("airflow.providers.hashicorp._internal_client.vault_client.hvac")
     @mock.patch("airflow.utils.log.logging_mixin.logging")
-    def test_get_variable_does_not_contain_value_key(self, mock_hvac, mock_get_logger):
+    def test_get_variable_does_not_contain_value_key(self, mock_hvac, mock_get_logger) -> None:
         """
         Test that if the 'value' key is not present in Vault, _VaultClient.get_variable
         should log a warning and return None
@@ -555,7 +555,7 @@ class TestVaultSecrets:
 
     @mock.patch("airflow.providers.hashicorp._internal_client.vault_client.hvac")
     @mock.patch("airflow.utils.log.logging_mixin.logging")
-    def test_get_config_does_not_contain_value_key(self, mock_hvac, mock_get_logger):
+    def test_get_config_does_not_contain_value_key(self, mock_hvac, mock_get_logger) -> None:
         """
         Test that if the 'value' key is not present in Vault, _VaultClient.get_config
         should log a warning and return None
@@ -584,7 +584,7 @@ class TestVaultSecrets:
         )
 
     @mock.patch("airflow.providers.hashicorp._internal_client.vault_client.hvac")
-    def test_auth_failure_raises_error(self, mock_hvac):
+    def test_auth_failure_raises_error(self, mock_hvac) -> None:
         mock_client = mock.MagicMock()
         mock_hvac.Client.return_value = mock_client
         mock_client.secrets.kv.v2.read_secret_version.side_effect = Forbidden("permission denied")
@@ -600,7 +600,7 @@ class TestVaultSecrets:
         with pytest.raises(VaultError, match="Vault Authentication Error!"):
             VaultBackend(**kwargs).get_conn_value(conn_id="test")
 
-    def test_auth_type_kubernetes_with_unreadable_jwt_raises_error(self):
+    def test_auth_type_kubernetes_with_unreadable_jwt_raises_error(self) -> None:
         path = "/var/tmp/this_does_not_exist/334e918ef11987d3ef2f9553458ea09f"
         kwargs = {
             "auth_type": "kubernetes",
@@ -612,7 +612,7 @@ class TestVaultSecrets:
         with pytest.raises(FileNotFoundError, match=path):
             VaultBackend(**kwargs).get_conn_value(conn_id="test")
 
-    def test_auth_type_jwt_with_unreadable_jwt_raises_error(self):
+    def test_auth_type_jwt_with_unreadable_jwt_raises_error(self) -> None:
         path = "/var/tmp/this_does_not_exist/jwt_token_file"
         kwargs = {
             "auth_type": "jwt",
@@ -625,7 +625,7 @@ class TestVaultSecrets:
             VaultBackend(**kwargs).get_conn_value(conn_id="test")
 
     @mock.patch("airflow.providers.hashicorp._internal_client.vault_client.hvac")
-    def test_jwt_auth_type_conn_uri(self, mock_hvac):
+    def test_jwt_auth_type_conn_uri(self, mock_hvac) -> None:
         mock_client = mock.MagicMock()
         mock_hvac.Client.return_value = mock_client
         mock_client.secrets.kv.v2.read_secret_version.return_value = {
@@ -664,7 +664,7 @@ class TestVaultSecrets:
         )
 
     @mock.patch("airflow.providers.hashicorp._internal_client.vault_client.hvac")
-    def test_jwt_auth_type_field_based(self, mock_hvac):
+    def test_jwt_auth_type_field_based(self, mock_hvac) -> None:
         mock_client = mock.MagicMock()
         mock_hvac.Client.return_value = mock_client
         mock_client.secrets.kv.v2.read_secret_version.return_value = {
@@ -711,7 +711,7 @@ class TestVaultSecrets:
         )
 
     @mock.patch("airflow.providers.hashicorp._internal_client.vault_client.hvac")
-    def test_get_config_value(self, mock_hvac):
+    def test_get_config_value(self, mock_hvac) -> None:
         mock_client = mock.MagicMock()
         mock_hvac.Client.return_value = mock_client
         mock_client.secrets.kv.v2.read_secret_version.return_value = {
@@ -746,7 +746,7 @@ class TestVaultSecrets:
         assert returned_uri == "sqlite:////Users/airflow/airflow/airflow.db"
 
     @mock.patch("airflow.providers.hashicorp._internal_client.vault_client.hvac")
-    def test_get_config_value_multipath(self, mock_hvac, secret_not_found):
+    def test_get_config_value_multipath(self, mock_hvac, secret_not_found) -> None:
         """Verify fetching a config value and falling back with multiple paths configured."""
         mock_client = mock.MagicMock()
         mock_hvac.Client.return_value = mock_client
@@ -782,7 +782,7 @@ class TestVaultSecrets:
         assert returned_uri == "sqlite:////Users/airflow/airflow/airflow.db"
 
     @mock.patch("airflow.providers.hashicorp._internal_client.vault_client.hvac")
-    def test_get_config_value_without_predefined_mount_point(self, mock_hvac):
+    def test_get_config_value_without_predefined_mount_point(self, mock_hvac) -> None:
         mock_client = mock.MagicMock()
         mock_hvac.Client.return_value = mock_client
         mock_client.secrets.kv.v2.read_secret_version.return_value = {
@@ -817,7 +817,7 @@ class TestVaultSecrets:
         assert returned_uri == "sqlite:////Users/airflow/airflow/airflow.db"
 
     @mock.patch("airflow.providers.hashicorp._internal_client.vault_client.hvac")
-    def test_connections_path_none_value(self, mock_hvac):
+    def test_connections_path_none_value(self, mock_hvac) -> None:
         mock_client = mock.MagicMock()
         mock_hvac.Client.return_value = mock_client
 
@@ -834,7 +834,7 @@ class TestVaultSecrets:
         mock_hvac.Client.assert_not_called()
 
     @mock.patch("airflow.providers.hashicorp._internal_client.vault_client.hvac")
-    def test_get_connection_with_empty_connections_path(self, mock_hvac):
+    def test_get_connection_with_empty_connections_path(self, mock_hvac) -> None:
         mock_client = mock.MagicMock()
         mock_hvac.Client.return_value = mock_client
 
@@ -879,7 +879,7 @@ class TestVaultSecrets:
         assert parsed["host"] == "host"
 
     @mock.patch("airflow.providers.hashicorp._internal_client.vault_client.hvac")
-    def test_variables_path_none_value(self, mock_hvac):
+    def test_variables_path_none_value(self, mock_hvac) -> None:
         mock_client = mock.MagicMock()
         mock_hvac.Client.return_value = mock_client
 
@@ -896,7 +896,7 @@ class TestVaultSecrets:
         mock_hvac.Client.assert_not_called()
 
     @mock.patch("airflow.providers.hashicorp._internal_client.vault_client.hvac")
-    def test_config_path_none_value(self, mock_hvac):
+    def test_config_path_none_value(self, mock_hvac) -> None:
         mock_client = mock.MagicMock()
         mock_hvac.Client.return_value = mock_client
 
@@ -913,7 +913,7 @@ class TestVaultSecrets:
         mock_hvac.Client.assert_not_called()
 
     @mock.patch("airflow.providers.hashicorp._internal_client.vault_client.hvac")
-    def test_global_secrets_path(self, mock_hvac, secret_not_found, connection_result):
+    def test_global_secrets_path(self, mock_hvac, secret_not_found, connection_result) -> None:
         """
         Verify if the (deprecated) global_secrets_path is appended to connections path.
         """
@@ -956,7 +956,7 @@ class TestVaultSecrets:
     )
     @conf_vars({("core", "multi_team"): "True"})
     @mock.patch("airflow.providers.hashicorp._internal_client.vault_client.hvac")
-    def test_caller_with_no_team_cannot_reach_a_teams_namespace(self, mock_hvac, mount_point, key):
+    def test_caller_with_no_team_cannot_reach_a_teams_namespace(self, mock_hvac, mount_point, key) -> None:
         """With no team, ``{base}/{key}`` is where team paths are built, so a nested key is refused."""
         mock_client = mock.MagicMock()
         mock_hvac.Client.return_value = mock_client

@@ -55,7 +55,7 @@ class TestPokeReturnValue(TestEmrServerlessApplicationSensor):
             ("STARTED", True),
         ],
     )
-    def test_poke_returns_expected_result_for_states(self, state, expected_result):
+    def test_poke_returns_expected_result_for_states(self, state, expected_result) -> None:
         get_application_return_value = {"application": {"state": state}}
         self.set_get_application_return_value(get_application_return_value)
         assert self.sensor.poke(None) == expected_result
@@ -64,7 +64,7 @@ class TestPokeReturnValue(TestEmrServerlessApplicationSensor):
 
 class TestPokeRaisesAirflowException(TestEmrServerlessApplicationSensor):
     @pytest.mark.parametrize("state", ["STOPPED", "TERMINATED"])
-    def test_poke_raises_airflow_exception_with_failure_states(self, state):
+    def test_poke_raises_airflow_exception_with_failure_states(self, state) -> None:
         state_details = f"mock {state}"
         exception_msg = f"EMR Serverless application failed: {state_details}"
         get_job_run_return_value = {"application": {"state": state, "stateDetails": state_details}}

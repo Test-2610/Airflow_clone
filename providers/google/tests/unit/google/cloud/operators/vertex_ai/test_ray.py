@@ -38,7 +38,7 @@ VERTEX_AI_RAY_OP_PATH = "airflow.providers.google.cloud.operators.vertex_ai.ray.
 
 class TestCreateRayClusterOperator:
     @mock.patch(VERTEX_AI_RAY_OP_PATH.format("RayHook"))
-    def test_create_ray_cluster_with_explicit_head_node_type(self, mock_hook_cls):
+    def test_create_ray_cluster_with_explicit_head_node_type(self, mock_hook_cls) -> None:
         explicit_head = Resources()
         op = CreateRayClusterOperator(
             task_id="test-task",
@@ -52,7 +52,7 @@ class TestCreateRayClusterOperator:
         assert op.head_node_type is explicit_head
 
     @mock.patch(VERTEX_AI_RAY_OP_PATH.format("RayHook"))
-    def test_create_ray_cluster_default_head_node_type_is_fresh_resources(self, mock_hook_cls):
+    def test_create_ray_cluster_default_head_node_type_is_fresh_resources(self, mock_hook_cls) -> None:
         op1 = CreateRayClusterOperator(
             task_id="test-task-1",
             project_id=TEST_PROJECT_ID,
@@ -75,7 +75,7 @@ class TestCreateRayClusterOperator:
 
     @mock.patch(VERTEX_AI_RAY_OP_PATH.format("VertexAIRayClusterLink"))
     @mock.patch(VERTEX_AI_RAY_OP_PATH.format("RayHook"))
-    def test_execute_without_head_node_type_passes_default_resources(self, mock_hook_cls, mock_link):
+    def test_execute_without_head_node_type_passes_default_resources(self, mock_hook_cls, mock_link) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.create_ray_cluster.return_value = (
             f"projects/{TEST_PROJECT_ID}/locations/{TEST_LOCATION}/persistentResources/{TEST_CLUSTER_NAME}"

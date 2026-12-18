@@ -34,7 +34,7 @@ pytestmark = pytest.mark.db_test
 
 class TestHookMetaData:
     @skip_if_force_lowest_dependencies_marker
-    def test_hook_meta_data(self, test_client):
+    def test_hook_meta_data(self, test_client) -> None:
         with assert_queries_count(0):
             response = test_client.get("/connections/hook_meta")
         response_data = response.json()
@@ -129,10 +129,10 @@ class TestHookMetaData:
         body = response.json()
         assert body[0]["extra_fields"] == expected_response
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/connections/hook_meta")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/connections/hook_meta")
         assert response.status_code == 403

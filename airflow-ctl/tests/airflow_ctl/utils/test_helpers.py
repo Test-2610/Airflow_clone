@@ -21,21 +21,21 @@ from __future__ import annotations
 from airflowctl.utils.helpers import partition
 
 
-def test_partition_splits_false_and_true_entries():
+def test_partition_splits_false_and_true_entries() -> None:
     false_entries, true_entries = partition(lambda value: value % 2 == 0, [0, 1, 2, 3, 4])
 
     assert list(false_entries) == [1, 3]
     assert list(true_entries) == [0, 2, 4]
 
 
-def test_partition_handles_empty_iterable():
+def test_partition_handles_empty_iterable() -> None:
     false_entries, true_entries = partition(bool, [])
 
     assert list(false_entries) == []
     assert list(true_entries) == []
 
 
-def test_partition_works_with_one_shot_iterators():
+def test_partition_works_with_one_shot_iterators() -> None:
     source = (value for value in range(4))
 
     false_entries, true_entries = partition(lambda value: value >= 2, source)

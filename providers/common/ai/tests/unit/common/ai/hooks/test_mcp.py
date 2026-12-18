@@ -69,18 +69,18 @@ def stalled_server_url():
 
 
 class TestMCPHookInit:
-    def test_default_conn_id(self):
+    def test_default_conn_id(self) -> None:
         hook = MCPHook()
         assert hook.mcp_conn_id == "mcp_default"
 
-    def test_custom_conn_id(self):
+    def test_custom_conn_id(self) -> None:
         hook = MCPHook(mcp_conn_id="my_mcp")
         assert hook.mcp_conn_id == "my_mcp"
 
-    def test_tool_prefix_defaults_to_empty_string(self):
+    def test_tool_prefix_defaults_to_empty_string(self) -> None:
         assert MCPHook(mcp_conn_id="my_mcp").tool_prefix == ""
 
-    def test_tool_prefix(self):
+    def test_tool_prefix(self) -> None:
         hook = MCPHook(mcp_conn_id="my_mcp", tool_prefix="weather")
         assert hook.tool_prefix == "weather"
 
@@ -88,7 +88,7 @@ class TestMCPHookInit:
 class TestMCPHookGetConn:
     @patch(_MCP_TOOLSET, autospec=True)
     @patch(_HTTP_TRANSPORT, autospec=True)
-    def test_http_transport(self, mock_transport_cls, mock_toolset_cls):
+    def test_http_transport(self, mock_transport_cls, mock_toolset_cls) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(
             conn_id="test_conn",
@@ -104,7 +104,7 @@ class TestMCPHookGetConn:
 
     @patch(_MCP_TOOLSET, autospec=True)
     @patch(_HTTP_TRANSPORT, autospec=True)
-    def test_http_is_default_transport(self, mock_transport_cls, mock_toolset_cls):
+    def test_http_is_default_transport(self, mock_transport_cls, mock_toolset_cls) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(
             conn_id="test_conn",
@@ -119,7 +119,7 @@ class TestMCPHookGetConn:
 
     @patch(_MCP_TOOLSET, autospec=True)
     @patch(_HTTP_TRANSPORT, autospec=True)
-    def test_http_with_auth_token(self, mock_transport_cls, mock_toolset_cls):
+    def test_http_with_auth_token(self, mock_transport_cls, mock_toolset_cls) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(
             conn_id="test_conn",
@@ -137,7 +137,7 @@ class TestMCPHookGetConn:
 
     @patch(_MCP_TOOLSET, autospec=True)
     @patch(_HTTP_TRANSPORT, autospec=True)
-    def test_empty_tool_prefix_does_not_wrap(self, mock_transport_cls, mock_toolset_cls):
+    def test_empty_tool_prefix_does_not_wrap(self, mock_transport_cls, mock_toolset_cls) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(
             conn_id="test_conn",
@@ -152,7 +152,7 @@ class TestMCPHookGetConn:
 
     @patch(_MCP_TOOLSET, autospec=True)
     @patch(_HTTP_TRANSPORT, autospec=True)
-    def test_passes_tool_prefix(self, mock_transport_cls, mock_toolset_cls):
+    def test_passes_tool_prefix(self, mock_transport_cls, mock_toolset_cls) -> None:
         hook = MCPHook(mcp_conn_id="test_conn", tool_prefix="weather")
         conn = Connection(
             conn_id="test_conn",
@@ -169,7 +169,7 @@ class TestMCPHookGetConn:
 
     @patch(_MCP_TOOLSET, autospec=True)
     @patch(_SSE_TRANSPORT, autospec=True)
-    def test_sse_transport(self, mock_transport_cls, mock_toolset_cls):
+    def test_sse_transport(self, mock_transport_cls, mock_toolset_cls) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(
             conn_id="test_conn",
@@ -186,7 +186,7 @@ class TestMCPHookGetConn:
 
     @patch(_MCP_TOOLSET, autospec=True)
     @patch(_STDIO_TRANSPORT, autospec=True)
-    def test_stdio_transport(self, mock_transport_cls, mock_toolset_cls):
+    def test_stdio_transport(self, mock_transport_cls, mock_toolset_cls) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(
             conn_id="test_conn",
@@ -204,7 +204,7 @@ class TestMCPHookGetConn:
 
     @patch(_MCP_TOOLSET, autospec=True)
     @patch(_STDIO_TRANSPORT, autospec=True)
-    def test_stdio_custom_timeout(self, mock_transport_cls, mock_toolset_cls):
+    def test_stdio_custom_timeout(self, mock_transport_cls, mock_toolset_cls) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(
             conn_id="test_conn",
@@ -223,7 +223,7 @@ class TestMCPHookGetConn:
 
     @patch(_MCP_TOOLSET, autospec=True)
     @patch(_STDIO_TRANSPORT, autospec=True)
-    def test_args_string_converted_to_list(self, mock_transport_cls, mock_toolset_cls):
+    def test_args_string_converted_to_list(self, mock_transport_cls, mock_toolset_cls) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(
             conn_id="test_conn",
@@ -264,14 +264,14 @@ class TestMCPHookGetConn:
             command="uvx", args=expected_args, env=None, keep_alive=None
         )
 
-    def test_http_without_host_raises(self):
+    def test_http_without_host_raises(self) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(conn_id="test_conn", conn_type="mcp")
         with patch.object(hook, "get_connection", return_value=conn):
             with pytest.raises(ValueError, match="requires a host URL"):
                 hook.get_conn()
 
-    def test_sse_without_host_raises(self):
+    def test_sse_without_host_raises(self) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(
             conn_id="test_conn",
@@ -282,7 +282,7 @@ class TestMCPHookGetConn:
             with pytest.raises(ValueError, match="requires a host URL"):
                 hook.get_conn()
 
-    def test_stdio_without_command_raises(self):
+    def test_stdio_without_command_raises(self) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(
             conn_id="test_conn",
@@ -293,7 +293,7 @@ class TestMCPHookGetConn:
             with pytest.raises(ValueError, match="requires 'command'"):
                 hook.get_conn()
 
-    def test_missing_mcp_dependency_raises_optional_feature_exception(self):
+    def test_missing_mcp_dependency_raises_optional_feature_exception(self) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         with patch.dict(sys.modules, {"fastmcp.client.transports": None}):
             with pytest.raises(AirflowOptionalProviderFeatureException, match="pydantic-ai-slim"):
@@ -304,7 +304,7 @@ class TestMCPHookGetConn:
         [{"a": 1}, ["-m", 1], 5, '["-m", 1]', '["-m"', '["-m"] trailing'],
         ids=["dict", "non_string_item", "int", "json_non_string_item", "malformed_json", "trailing_text"],
     )
-    def test_stdio_invalid_args_raises(self, bad_args):
+    def test_stdio_invalid_args_raises(self, bad_args) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(
             conn_id="test_conn",
@@ -320,7 +320,7 @@ class TestMCPHookGetConn:
         [["--header", "Authorization: Bearer s3cr3t", 1], '["--header", "Bearer s3cr3t", 1]'],
         ids=["list", "json_string"],
     )
-    def test_stdio_non_string_arg_error_reports_type_and_index_not_values(self, bad_args):
+    def test_stdio_non_string_arg_error_reports_type_and_index_not_values(self, bad_args) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(
             conn_id="test_conn",
@@ -332,7 +332,7 @@ class TestMCPHookGetConn:
                 hook.get_conn()
         assert "s3cr3t" not in str(exc_info.value)
 
-    def test_stdio_non_list_args_error_does_not_echo_value(self):
+    def test_stdio_non_list_args_error_does_not_echo_value(self) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(
             conn_id="test_conn",
@@ -344,7 +344,7 @@ class TestMCPHookGetConn:
                 hook.get_conn()
         assert "s3cr3t" not in str(exc_info.value)
 
-    def test_stdio_invalid_json_args_error_does_not_echo_value(self):
+    def test_stdio_invalid_json_args_error_does_not_echo_value(self) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(
             conn_id="test_conn",
@@ -361,7 +361,7 @@ class TestMCPHookGetConn:
         ["30", -5, -0.5, float("nan"), float("inf"), True, [10]],
         ids=["str", "neg", "neg_float", "nan", "inf", "bool", "list"],
     )
-    def test_stdio_invalid_timeout_raises(self, bad_timeout):
+    def test_stdio_invalid_timeout_raises(self, bad_timeout) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(
             conn_id="test_conn",
@@ -394,7 +394,7 @@ class TestMCPHookGetConn:
             mock_transport_cls.return_value, init_timeout=expected_init_timeout
         )
 
-    def test_unknown_transport_raises(self):
+    def test_unknown_transport_raises(self) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(
             conn_id="test_conn",
@@ -407,7 +407,7 @@ class TestMCPHookGetConn:
 
     @patch(_MCP_TOOLSET, autospec=True)
     @patch(_HTTP_TRANSPORT, autospec=True)
-    def test_caches_server(self, mock_transport_cls, mock_toolset_cls):
+    def test_caches_server(self, mock_transport_cls, mock_toolset_cls) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(conn_id="test_conn", conn_type="mcp", host="http://localhost:3001/mcp")
         with patch.object(hook, "get_connection", return_value=conn):
@@ -421,7 +421,7 @@ class TestMCPHookGetConn:
 class TestMCPHookTestConnection:
     @patch(_MCP_TOOLSET, autospec=True)
     @patch(_HTTP_TRANSPORT, autospec=True)
-    def test_successful_config(self, mock_transport_cls, mock_toolset_cls):
+    def test_successful_config(self, mock_transport_cls, mock_toolset_cls) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(conn_id="test_conn", conn_type="mcp", host="http://localhost:3001/mcp")
         with patch.object(hook, "get_connection", return_value=conn):
@@ -430,7 +430,7 @@ class TestMCPHookTestConnection:
         assert success is True
         assert "valid" in message.lower()
 
-    def test_failed_config(self):
+    def test_failed_config(self) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(conn_id="test_conn", conn_type="mcp")
         with patch.object(hook, "get_connection", return_value=conn):
@@ -441,13 +441,13 @@ class TestMCPHookTestConnection:
 
 
 class TestMCPHookUIFieldBehaviour:
-    def test_hidden_fields(self):
+    def test_hidden_fields(self) -> None:
         behaviour = MCPHook.get_ui_field_behaviour()
         assert "schema" in behaviour["hidden_fields"]
         assert "port" in behaviour["hidden_fields"]
         assert "login" in behaviour["hidden_fields"]
 
-    def test_relabeling(self):
+    def test_relabeling(self) -> None:
         behaviour = MCPHook.get_ui_field_behaviour()
         assert behaviour["relabeling"]["password"] == "Auth Token"
 
@@ -455,7 +455,7 @@ class TestMCPHookUIFieldBehaviour:
 class TestMCPHookTokenProvider:
     @patch(_MCP_TOOLSET, autospec=True)
     @patch(_HTTP_TRANSPORT, autospec=True)
-    def test_http_uses_token_provider(self, mock_transport_cls, mock_toolset_cls):
+    def test_http_uses_token_provider(self, mock_transport_cls, mock_toolset_cls) -> None:
         hook = MCPHook(mcp_conn_id="test_conn", token_provider=lambda: "minted-jwt")
         conn = Connection(conn_id="test_conn", conn_type="mcp", host="http://localhost:3001/mcp")
         with patch.object(hook, "get_connection", return_value=conn):
@@ -468,7 +468,7 @@ class TestMCPHookTokenProvider:
 
     @patch(_MCP_TOOLSET, autospec=True)
     @patch(_HTTP_TRANSPORT, autospec=True)
-    def test_token_provider_overrides_static_password(self, mock_transport_cls, mock_toolset_cls):
+    def test_token_provider_overrides_static_password(self, mock_transport_cls, mock_toolset_cls) -> None:
         hook = MCPHook(mcp_conn_id="test_conn", token_provider=lambda: "fresh")
         conn = Connection(
             conn_id="test_conn",
@@ -497,7 +497,7 @@ class TestMCPHookTokenProvider:
 
     @patch(_MCP_TOOLSET, autospec=True)
     @patch(_HTTP_TRANSPORT, autospec=True)
-    def test_masks_minted_token(self, mock_transport_cls, mock_toolset_cls):
+    def test_masks_minted_token(self, mock_transport_cls, mock_toolset_cls) -> None:
         """The minted token must be registered with secret masking, like conn.password."""
         hook = MCPHook(mcp_conn_id="test_conn", token_provider=lambda: "minted-jwt")
         conn = Connection(conn_id="test_conn", conn_type="mcp", host="http://localhost:3001/mcp")
@@ -510,7 +510,7 @@ class TestMCPHookTokenProvider:
         mock_mask.assert_called_once_with("minted-jwt")
 
     @pytest.mark.parametrize("bad_token", ["", None], ids=["empty", "non_string"])
-    def test_invalid_token_raises(self, bad_token):
+    def test_invalid_token_raises(self, bad_token) -> None:
         """A token_provider returning a non-string or empty value fails loud."""
         hook = MCPHook(mcp_conn_id="test_conn", token_provider=lambda: bad_token)
         conn = Connection(conn_id="test_conn", conn_type="mcp", host="http://localhost:3001/mcp")
@@ -520,7 +520,7 @@ class TestMCPHookTokenProvider:
 
     @patch(_MCP_TOOLSET, autospec=True)
     @patch(_SSE_TRANSPORT, autospec=True)
-    def test_sse_uses_token_provider(self, mock_transport_cls, mock_toolset_cls):
+    def test_sse_uses_token_provider(self, mock_transport_cls, mock_toolset_cls) -> None:
         hook = MCPHook(mcp_conn_id="test_conn", token_provider=lambda: "minted")
         conn = Connection(
             conn_id="test_conn",
@@ -538,7 +538,7 @@ class TestMCPHookTokenProvider:
 
     @patch(_MCP_TOOLSET, autospec=True)
     @patch(_STDIO_TRANSPORT, autospec=True)
-    def test_stdio_does_not_invoke_token_provider(self, mock_transport_cls, mock_toolset_cls):
+    def test_stdio_does_not_invoke_token_provider(self, mock_transport_cls, mock_toolset_cls) -> None:
         """stdio has no HTTP headers, so the token provider must not be called."""
         provider = MagicMock(return_value="tok")
         hook = MCPHook(mcp_conn_id="test_conn", token_provider=provider)
@@ -560,7 +560,7 @@ class TestMCPHookTokenProvider:
 class TestMCPHookEnvProvider:
     @patch(_MCP_TOOLSET, autospec=True)
     @patch(_STDIO_TRANSPORT, autospec=True)
-    def test_stdio_uses_env_provider(self, mock_transport_cls, mock_toolset_cls):
+    def test_stdio_uses_env_provider(self, mock_transport_cls, mock_toolset_cls) -> None:
         hook = MCPHook(mcp_conn_id="test_conn", env_provider=lambda: {"SPLUNK_API_KEY": "minted"})
         conn = Connection(
             conn_id="test_conn",
@@ -576,7 +576,7 @@ class TestMCPHookEnvProvider:
 
     @patch(_MCP_TOOLSET, autospec=True)
     @patch(_STDIO_TRANSPORT, autospec=True)
-    def test_static_extra_env_used_when_no_provider(self, mock_transport_cls, mock_toolset_cls):
+    def test_static_extra_env_used_when_no_provider(self, mock_transport_cls, mock_toolset_cls) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(
             conn_id="test_conn",
@@ -599,7 +599,7 @@ class TestMCPHookEnvProvider:
 
     @patch(_MCP_TOOLSET, autospec=True)
     @patch(_STDIO_TRANSPORT, autospec=True)
-    def test_env_provider_merges_over_static_extra_env(self, mock_transport_cls, mock_toolset_cls):
+    def test_env_provider_merges_over_static_extra_env(self, mock_transport_cls, mock_toolset_cls) -> None:
         """env_provider keys win over Extra.env on conflicts; other static keys survive."""
         hook = MCPHook(mcp_conn_id="test_conn", env_provider=lambda: {"SPLUNK_API_KEY": "fresh"})
         conn = Connection(
@@ -641,7 +641,7 @@ class TestMCPHookEnvProvider:
 
     @patch(_MCP_TOOLSET, autospec=True)
     @patch(_STDIO_TRANSPORT, autospec=True)
-    def test_masks_provided_env_values(self, mock_transport_cls, mock_toolset_cls):
+    def test_masks_provided_env_values(self, mock_transport_cls, mock_toolset_cls) -> None:
         """Minted env values must be registered with secret masking, like the minted token."""
         hook = MCPHook(mcp_conn_id="test_conn", env_provider=lambda: {"SPLUNK_API_KEY": "minted"})
         conn = Connection(
@@ -658,7 +658,7 @@ class TestMCPHookEnvProvider:
         mock_mask.assert_called_once_with("minted")
 
     @pytest.mark.parametrize("bad_value", ["", None, 123], ids=["empty", "none", "non_string"])
-    def test_invalid_env_provider_value_raises(self, bad_value):
+    def test_invalid_env_provider_value_raises(self, bad_value) -> None:
         hook = MCPHook(mcp_conn_id="test_conn", env_provider=lambda: {"SPLUNK_API_KEY": bad_value})
         conn = Connection(
             conn_id="test_conn",
@@ -669,7 +669,7 @@ class TestMCPHookEnvProvider:
             with pytest.raises(ValueError, match="must have non-empty string values"):
                 hook.get_conn()
 
-    def test_invalid_env_provider_key_raises(self):
+    def test_invalid_env_provider_key_raises(self) -> None:
         hook = MCPHook(mcp_conn_id="test_conn", env_provider=lambda: {1: "value"})
         conn = Connection(
             conn_id="test_conn",
@@ -680,7 +680,7 @@ class TestMCPHookEnvProvider:
             with pytest.raises(ValueError, match="must have non-empty string keys"):
                 hook.get_conn()
 
-    def test_invalid_env_provider_return_type_raises(self):
+    def test_invalid_env_provider_return_type_raises(self) -> None:
         hook = MCPHook(mcp_conn_id="test_conn", env_provider=lambda: "not-a-dict")
         conn = Connection(
             conn_id="test_conn",
@@ -691,7 +691,7 @@ class TestMCPHookEnvProvider:
             with pytest.raises(ValueError, match="must return a dict\\[str, str\\]"):
                 hook.get_conn()
 
-    def test_invalid_extra_env_type_raises(self):
+    def test_invalid_extra_env_type_raises(self) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(
             conn_id="test_conn",
@@ -705,7 +705,7 @@ class TestMCPHookEnvProvider:
                 hook.get_conn()
 
     @pytest.mark.parametrize("falsy_bad_env", [[], 0, False, ""], ids=["list", "zero", "false", "str"])
-    def test_falsy_invalid_extra_env_type_raises(self, falsy_bad_env):
+    def test_falsy_invalid_extra_env_type_raises(self, falsy_bad_env) -> None:
         """A falsy-but-wrong-type ``env`` (``[]``, ``0``, ...) must not silently become ``{}``."""
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(
@@ -724,7 +724,7 @@ class TestMCPHookEnvProvider:
             with pytest.raises(ValueError, match="must be an object of"):
                 hook.get_conn()
 
-    def test_invalid_extra_env_value_raises(self):
+    def test_invalid_extra_env_value_raises(self) -> None:
         """A non-string value in the static Extra.env must fail with a clear message, not a bare
         TypeError deep inside subprocess.Popen when the transport actually spawns."""
         hook = MCPHook(mcp_conn_id="test_conn")
@@ -746,7 +746,7 @@ class TestMCPHookEnvProvider:
 
     @patch(_MCP_TOOLSET, autospec=True)
     @patch(_HTTP_TRANSPORT, autospec=True)
-    def test_http_does_not_invoke_env_provider(self, mock_transport_cls, mock_toolset_cls):
+    def test_http_does_not_invoke_env_provider(self, mock_transport_cls, mock_toolset_cls) -> None:
         """HTTP/SSE have no subprocess environment, so the env provider must not be called."""
         provider = MagicMock(return_value={"SPLUNK_API_KEY": "minted"})
         hook = MCPHook(mcp_conn_id="test_conn", env_provider=provider)
@@ -759,7 +759,7 @@ class TestMCPHookEnvProvider:
 
 class TestMCPHookGetClient:
     @patch(_STDIO_TRANSPORT, autospec=True)
-    def test_stdio_client_stops_server_on_disconnect(self, mock_transport_cls):
+    def test_stdio_client_stops_server_on_disconnect(self, mock_transport_cls) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(
             conn_id="test_conn",
@@ -803,7 +803,7 @@ class TestMCPHookGetClient:
         )
 
     @patch(_HTTP_TRANSPORT, autospec=True)
-    def test_http_client_ignores_tool_prefix(self, mock_transport_cls):
+    def test_http_client_ignores_tool_prefix(self, mock_transport_cls) -> None:
         hook = MCPHook(mcp_conn_id="test_conn", tool_prefix="weather")
         conn = Connection(conn_id="test_conn", conn_type="mcp", host="http://localhost:3001/mcp")
         with (
@@ -817,7 +817,7 @@ class TestMCPHookGetClient:
         assert client is mock_client_cls.return_value
 
     @patch(_HTTP_TRANSPORT, autospec=True)
-    def test_mints_a_new_token_for_every_client(self, mock_transport_cls):
+    def test_mints_a_new_token_for_every_client(self, mock_transport_cls) -> None:
         tokens = iter(["first", "second"])
         hook = MCPHook(mcp_conn_id="test_conn", token_provider=lambda: next(tokens))
         conn = Connection(conn_id="test_conn", conn_type="mcp", host="http://localhost:3001/mcp")
@@ -847,25 +847,25 @@ class TestMCPHookCallTool:
             yield hook
 
     @pytest.mark.parametrize("timeout", [30, 0])
-    def test_returns_the_result_from_a_real_stdio_server(self, stdio_hook, timeout):
+    def test_returns_the_result_from_a_real_stdio_server(self, stdio_hook, timeout) -> None:
         result = stdio_hook.call_tool("add", {"a": 2, "b": 3}, timeout=timeout)
 
         assert result.is_error is False
         assert result.structured_content == {"result": 5}
 
-    def test_passes_env_provider_values_to_the_server(self, stdio_hook):
+    def test_passes_env_provider_values_to_the_server(self, stdio_hook) -> None:
         result = stdio_hook.call_tool("read_env", {"name": "MINTED"}, timeout=30)
 
         assert result.structured_content == {"result": "from-provider"}
 
-    def test_raises_when_the_tool_reports_an_error(self, stdio_hook):
+    def test_raises_when_the_tool_reports_an_error(self, stdio_hook) -> None:
         with pytest.raises(
             MCPToolCallError,
             match=r"MCP tool 'fail' on connection 'test_conn' returned an error: Error executing tool fail",
         ):
             stdio_hook.call_tool("fail", timeout=30)
 
-    def test_error_without_text_says_so(self):
+    def test_error_without_text_says_so(self) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(conn_id="test_conn", conn_type="mcp", host="http://localhost:3001/mcp")
         result = CallToolResult(content=[], structured_content=None, meta=None, is_error=True)
@@ -901,7 +901,7 @@ class TestMCPHookCallTool:
         with ExitStack() as stack:
             yield make
 
-    def test_connect_limit_ends_once_the_session_is_open(self, make_slow_client_hook):
+    def test_connect_limit_ends_once_the_session_is_open(self, make_slow_client_hook) -> None:
         hook, _, result = make_slow_client_hook({}, connect_seconds=0, call_seconds=0.3)
 
         assert hook.call_tool("add", {"a": 1, "b": 2}, timeout=0.1) is result
@@ -921,14 +921,14 @@ class TestMCPHookCallTool:
             pytest.param({"transport": "stdio", "command": "uvx"}, 0.1, id="stdio"),
         ],
     )
-    def test_does_not_limit_the_connect(self, make_slow_client_hook, extra, timeout):
+    def test_does_not_limit_the_connect(self, make_slow_client_hook, extra, timeout) -> None:
         hook, _, result = make_slow_client_hook(extra, connect_seconds=0.2)
 
         assert hook.call_tool("add", {"a": 1, "b": 2}, timeout=timeout) is result
 
     @pytest.mark.execution_timeout(60)
     @pytest.mark.parametrize("transport", ["sse", "http"])
-    def test_gives_up_on_a_server_that_never_opens_the_session(self, stalled_server_url, transport):
+    def test_gives_up_on_a_server_that_never_opens_the_session(self, stalled_server_url, transport) -> None:
         hook = MCPHook(mcp_conn_id="test_conn")
         conn = Connection(
             conn_id="test_conn",

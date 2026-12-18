@@ -35,7 +35,7 @@ MINIMAL_PARENT_REFS = [{"name": "main-gateway"}]
 class TestHTTPRouteAPIServer:
     """Tests HTTPRoute API Server (Kubernetes Gateway API)."""
 
-    def test_should_pass_validation_with_minimal_config(self):
+    def test_should_pass_validation_with_minimal_config(self) -> None:
         docs = render_chart(
             values={"apiServer": {"httpRoute": {"enabled": True, "parentRefs": MINIMAL_PARENT_REFS}}},
             show_only=SHOW_ONLY,
@@ -45,7 +45,7 @@ class TestHTTPRouteAPIServer:
         assert jmespath.search("kind", docs[0]) == "HTTPRoute"
         assert jmespath.search("metadata.name", docs[0]) == "release-name-api-server-httproute"
 
-    def test_should_set_api_version_and_kind(self):
+    def test_should_set_api_version_and_kind(self) -> None:
         docs = render_chart(
             values={"apiServer": {"httpRoute": {"enabled": True, "parentRefs": MINIMAL_PARENT_REFS}}},
             show_only=SHOW_ONLY,
@@ -54,7 +54,7 @@ class TestHTTPRouteAPIServer:
         assert jmespath.search("apiVersion", docs[0]) == "gateway.networking.k8s.io/v1"
         assert jmespath.search("kind", docs[0]) == "HTTPRoute"
 
-    def test_should_allow_more_than_one_annotation(self):
+    def test_should_allow_more_than_one_annotation(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -70,7 +70,7 @@ class TestHTTPRouteAPIServer:
         )
         assert jmespath.search("metadata.annotations", docs[0]) == {"aa": "bb", "cc": "dd"}
 
-    def test_should_add_extra_labels(self):
+    def test_should_add_extra_labels(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -86,7 +86,7 @@ class TestHTTPRouteAPIServer:
         )
         assert jmespath.search('metadata.labels."custom"', docs[0]) == "value"
 
-    def test_should_pass_parent_refs_through(self):
+    def test_should_pass_parent_refs_through(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -107,7 +107,7 @@ class TestHTTPRouteAPIServer:
             {"name": "main-gateway", "namespace": "gateway-system", "sectionName": "https"},
         ]
 
-    def test_should_set_hostnames(self):
+    def test_should_set_hostnames(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -126,7 +126,7 @@ class TestHTTPRouteAPIServer:
             "airflow2.example.com",
         ]
 
-    def test_hostnames_should_be_templated(self):
+    def test_hostnames_should_be_templated(self) -> None:
         docs = render_chart(
             name="airflow",
             values={
@@ -143,7 +143,7 @@ class TestHTTPRouteAPIServer:
         )
         assert jmespath.search("spec.hostnames", docs[0]) == ["airflow.example.com"]
 
-    def test_should_default_to_path_prefix_and_api_server_backend(self):
+    def test_should_default_to_path_prefix_and_api_server_backend(self) -> None:
         docs = render_chart(
             name="my-release",
             values={"apiServer": {"httpRoute": {"enabled": True, "parentRefs": MINIMAL_PARENT_REFS}}},
@@ -157,7 +157,7 @@ class TestHTTPRouteAPIServer:
             },
         ]
 
-    def test_custom_path_and_path_type_should_apply(self):
+    def test_custom_path_and_path_type_should_apply(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -175,7 +175,7 @@ class TestHTTPRouteAPIServer:
         assert jmespath.search("spec.rules[0].matches[0].path.type", docs[0]) == "Exact"
         assert jmespath.search("spec.rules[0].matches[0].path.value", docs[0]) == "/api"
 
-    def test_custom_rules_override_default_rule(self):
+    def test_custom_rules_override_default_rule(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {
@@ -201,7 +201,7 @@ class TestHTTPRouteAPIServer:
             },
         ]
 
-    def test_httproute_not_created_when_unset(self):
+    def test_httproute_not_created_when_unset(self) -> None:
         docs = render_chart(
             values={"apiServer": {"httpRoute": {}}},
             show_only=SHOW_ONLY,
@@ -209,7 +209,7 @@ class TestHTTPRouteAPIServer:
         )
         assert docs == []
 
-    def test_httproute_not_created_when_disabled(self):
+    def test_httproute_not_created_when_disabled(self) -> None:
         docs = render_chart(
             values={"apiServer": {"httpRoute": {"enabled": False}}},
             show_only=SHOW_ONLY,
@@ -217,7 +217,7 @@ class TestHTTPRouteAPIServer:
         )
         assert docs == []
 
-    def test_httproute_created_when_enabled(self):
+    def test_httproute_created_when_enabled(self) -> None:
         docs = render_chart(
             values={"apiServer": {"httpRoute": {"enabled": True, "parentRefs": MINIMAL_PARENT_REFS}}},
             show_only=SHOW_ONLY,
@@ -225,7 +225,7 @@ class TestHTTPRouteAPIServer:
         )
         assert len(docs) == 1
 
-    def test_should_not_render_when_api_server_disabled(self):
+    def test_should_not_render_when_api_server_disabled(self) -> None:
         docs = render_chart(
             values={
                 "apiServer": {"enabled": False, "httpRoute": {"enabled": True}},
@@ -235,7 +235,7 @@ class TestHTTPRouteAPIServer:
         )
         assert docs == []
 
-    def test_should_fail_when_gateway_api_crd_missing(self):
+    def test_should_fail_when_gateway_api_crd_missing(self) -> None:
         # No api_versions -> the Gateway API CRD is treated as not installed.
         with pytest.raises(HelmFailedError) as exc_info:
             render_chart(
@@ -244,7 +244,7 @@ class TestHTTPRouteAPIServer:
             )
         assert "Gateway API HTTPRoute CRD" in exc_info.value.stderr.decode()
 
-    def test_should_fail_when_parent_refs_empty(self):
+    def test_should_fail_when_parent_refs_empty(self) -> None:
         # Gateway API CRD present, but parentRefs left at its `~` default -> the template
         # guard catches the still-null value while enabled.
         with pytest.raises(HelmFailedError) as exc_info:
@@ -255,7 +255,7 @@ class TestHTTPRouteAPIServer:
             )
         assert "parentRefs" in exc_info.value.stderr.decode()
 
-    def test_should_fail_schema_when_parent_refs_explicitly_empty(self):
+    def test_should_fail_schema_when_parent_refs_explicitly_empty(self) -> None:
         # An explicitly empty `parentRefs: []` violates the schema's `minItems: 1` and
         # fails fast during values validation, before any template guard runs.
         with pytest.raises(HelmFailedError) as exc_info:
@@ -266,7 +266,7 @@ class TestHTTPRouteAPIServer:
             )
         assert "parentRefs" in exc_info.value.stderr.decode()
 
-    def test_should_fail_when_ingress_and_httproute_both_enabled(self):
+    def test_should_fail_when_ingress_and_httproute_both_enabled(self) -> None:
         with pytest.raises(HelmFailedError) as exc_info:
             render_chart(
                 values={
@@ -280,7 +280,7 @@ class TestHTTPRouteAPIServer:
         # both share this closing phrase.
         assert "enable only one of them" in exc_info.value.stderr.decode()
 
-    def test_backend_service_name_with_fullname_override(self):
+    def test_backend_service_name_with_fullname_override(self) -> None:
         docs = render_chart(
             values={
                 "fullnameOverride": "airflow-fullname-override",
@@ -295,7 +295,7 @@ class TestHTTPRouteAPIServer:
             == "airflow-fullname-override-api-server"
         )
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "labels": {"label1": "value1", "label2": "value2"},

@@ -27,14 +27,14 @@ from chart_utils.log_groomer import LogGroomerTestBase
 class TestTriggerer:
     """Tests triggerer."""
 
-    def test_only_exists(self):
+    def test_only_exists(self) -> None:
         """Check that Triggerer was added."""
         docs = render_chart(
             show_only=["templates/triggerer/triggerer-deployment.yaml"],
         )
         assert len(docs) == 1
 
-    def test_can_be_disabled(self):
+    def test_can_be_disabled(self) -> None:
         """
         Triggerer should be able to be disabled if the users desires.
 
@@ -51,7 +51,7 @@ class TestTriggerer:
         ("revision_history_limit", "global_revision_history_limit"),
         [(8, 10), (10, 8), (8, None), (None, 10), (None, None)],
     )
-    def test_revision_history_limit(self, revision_history_limit, global_revision_history_limit):
+    def test_revision_history_limit(self, revision_history_limit, global_revision_history_limit) -> None:
         values = {
             "triggerer": {
                 "enabled": True,
@@ -87,7 +87,7 @@ class TestTriggerer:
         )
         assert jmespath.search("spec.revisionHistoryLimit", docs[0]) == expected
 
-    def test_disable_wait_for_migration(self):
+    def test_disable_wait_for_migration(self) -> None:
         docs = render_chart(
             values={
                 "triggerer": {
@@ -150,7 +150,7 @@ class TestTriggerer:
                 for m in mounts
             )
 
-    def test_should_add_extra_containers(self):
+    def test_should_add_extra_containers(self) -> None:
         docs = render_chart(
             values={
                 "triggerer": {
@@ -167,7 +167,7 @@ class TestTriggerer:
             "image": "test-registry/test-repo:test-tag",
         }
 
-    def test_should_template_extra_containers(self):
+    def test_should_template_extra_containers(self) -> None:
         docs = render_chart(
             values={
                 "triggerer": {
@@ -181,7 +181,7 @@ class TestTriggerer:
             "name": "release-name-test-container"
         }
 
-    def test_should_add_extra_init_containers(self):
+    def test_should_add_extra_init_containers(self) -> None:
         docs = render_chart(
             values={
                 "triggerer": {
@@ -198,7 +198,7 @@ class TestTriggerer:
             "image": "test-registry/test-repo:test-tag",
         }
 
-    def test_should_template_extra_init_containers(self):
+    def test_should_template_extra_init_containers(self) -> None:
         docs = render_chart(
             values={
                 "triggerer": {
@@ -212,7 +212,7 @@ class TestTriggerer:
             "name": "release-name-test-init-container"
         }
 
-    def test_should_add_extra_volume_and_extra_volume_mount(self):
+    def test_should_add_extra_volume_and_extra_volume_mount(self) -> None:
         docs = render_chart(
             values={
                 "triggerer": {
@@ -235,7 +235,7 @@ class TestTriggerer:
             == "test-volume-airflow"
         )
 
-    def test_should_add_global_volume_and_global_volume_mount(self):
+    def test_should_add_global_volume_and_global_volume_mount(self) -> None:
         docs = render_chart(
             values={
                 "volumes": [{"name": "test-volume", "emptyDir": {}}],
@@ -249,7 +249,7 @@ class TestTriggerer:
             jmespath.search("spec.template.spec.containers[0].volumeMounts[0].name", docs[0]) == "test-volume"
         )
 
-    def test_should_add_extraEnvs(self):
+    def test_should_add_extraEnvs(self) -> None:
         docs = render_chart(
             values={
                 "triggerer": {
@@ -281,7 +281,7 @@ class TestTriggerer:
             "valueFrom": {"configMapKeyRef": {"name": "my-config-map", "key": "my-key"}},
         } in jmespath.search("spec.template.spec.containers[0].env", docs[0])
 
-    def test_should_add_extraEnvs_to_wait_for_migration_container(self):
+    def test_should_add_extraEnvs_to_wait_for_migration_container(self) -> None:
         docs = render_chart(
             values={
                 "triggerer": {
@@ -297,7 +297,7 @@ class TestTriggerer:
             "spec.template.spec.initContainers[0].env", docs[0]
         )
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "triggerer": {
@@ -310,7 +310,7 @@ class TestTriggerer:
         assert "test_label" in jmespath.search("spec.template.metadata.labels", docs[0])
         assert jmespath.search("spec.template.metadata.labels", docs[0])["test_label"] == "test_label_value"
 
-    def test_scheduler_name(self):
+    def test_scheduler_name(self) -> None:
         docs = render_chart(
             values={"schedulerName": "airflow-scheduler"},
             show_only=["templates/triggerer/triggerer-deployment.yaml"],
@@ -324,7 +324,7 @@ class TestTriggerer:
             == "airflow-scheduler"
         )
 
-    def test_should_create_valid_affinity_tolerations_and_node_selector(self):
+    def test_should_create_valid_affinity_tolerations_and_node_selector(self) -> None:
         docs = render_chart(
             values={
                 "triggerer": {
@@ -377,7 +377,7 @@ class TestTriggerer:
             == "dynamic-pods"
         )
 
-    def test_affinity_tolerations_topology_spread_constraints_and_node_selector_precedence(self):
+    def test_affinity_tolerations_topology_spread_constraints_and_node_selector_precedence(self) -> None:
         """When given both global and triggerer affinity etc, triggerer affinity etc is used."""
         expected_affinity = {
             "nodeAffinity": {
@@ -453,7 +453,7 @@ class TestTriggerer:
             "spec.template.spec.topologySpreadConstraints[0]", docs[0]
         )
 
-    def test_should_create_default_affinity(self):
+    def test_should_create_default_affinity(self) -> None:
         docs = render_chart(show_only=["templates/scheduler/scheduler-deployment.yaml"])
 
         assert jmespath.search(
@@ -463,7 +463,7 @@ class TestTriggerer:
             docs[0],
         ) == {"component": "scheduler"}
 
-    def test_livenessprobe_values_are_configurable(self):
+    def test_livenessprobe_values_are_configurable(self) -> None:
         docs = render_chart(
             values={
                 "triggerer": {
@@ -498,7 +498,7 @@ class TestTriggerer:
             "wow such test",
         ]
 
-    def test_livenessprobe_command_depends_on_airflow_version(self):
+    def test_livenessprobe_command_depends_on_airflow_version(self) -> None:
         docs = render_chart(
             show_only=["templates/triggerer/triggerer-deployment.yaml"],
         )
@@ -525,7 +525,7 @@ class TestTriggerer:
             ),
         ],
     )
-    def test_logs_persistence_changes_volume(self, log_values, expected_volume):
+    def test_logs_persistence_changes_volume(self, log_values, expected_volume) -> None:
         docs = render_chart(
             values={
                 "triggerer": {"persistence": {"enabled": False}},
@@ -539,7 +539,7 @@ class TestTriggerer:
             **expected_volume,
         }
 
-    def test_resources_are_configurable(self):
+    def test_resources_are_configurable(self) -> None:
         docs = render_chart(
             values={
                 "triggerer": {
@@ -571,7 +571,7 @@ class TestTriggerer:
             jmespath.search("spec.template.spec.initContainers[0].resources.requests.cpu", docs[0]) == "300m"
         )
 
-    def test_resources_are_not_added_by_default(self):
+    def test_resources_are_not_added_by_default(self) -> None:
         docs = render_chart(
             show_only=["templates/triggerer/triggerer-deployment.yaml"],
         )
@@ -585,7 +585,7 @@ class TestTriggerer:
             (True, None, None),
         ],
     )
-    def test_update_strategy(self, persistence, update_strategy, expected_update_strategy):
+    def test_update_strategy(self, persistence, update_strategy, expected_update_strategy) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -611,7 +611,7 @@ class TestTriggerer:
             (False, None, None),
         ],
     )
-    def test_strategy(self, persistence, strategy, expected_strategy):
+    def test_strategy(self, persistence, strategy, expected_strategy) -> None:
         docs = render_chart(
             values={
                 "triggerer": {"persistence": {"enabled": persistence}, "strategy": strategy},
@@ -621,7 +621,7 @@ class TestTriggerer:
 
         assert expected_strategy == jmespath.search("spec.strategy", docs[0])
 
-    def test_default_command_and_args(self):
+    def test_default_command_and_args(self) -> None:
         docs = render_chart(
             show_only=["templates/triggerer/triggerer-deployment.yaml"],
         )
@@ -635,7 +635,7 @@ class TestTriggerer:
 
     @pytest.mark.parametrize("command", [None, ["custom", "command"]])
     @pytest.mark.parametrize("args", [None, ["custom", "args"]])
-    def test_command_and_args_overrides(self, command, args):
+    def test_command_and_args_overrides(self, command, args) -> None:
         docs = render_chart(
             values={"triggerer": {"command": command, "args": args}},
             show_only=["templates/triggerer/triggerer-deployment.yaml"],
@@ -644,7 +644,7 @@ class TestTriggerer:
         assert command == jmespath.search("spec.template.spec.containers[0].command", docs[0])
         assert args == jmespath.search("spec.template.spec.containers[0].args", docs[0])
 
-    def test_command_and_args_overrides_are_templated(self):
+    def test_command_and_args_overrides_are_templated(self) -> None:
         docs = render_chart(
             values={
                 "triggerer": {"command": ["{{ .Release.Name }}"], "args": ["{{ .Release.Service }}"]},
@@ -655,7 +655,7 @@ class TestTriggerer:
         assert jmespath.search("spec.template.spec.containers[0].command", docs[0]) == ["release-name"]
         assert jmespath.search("spec.template.spec.containers[0].args", docs[0]) == ["Helm"]
 
-    def test_dags_gitsync_sidecar_and_init_container(self):
+    def test_dags_gitsync_sidecar_and_init_container(self) -> None:
         docs = render_chart(
             values={"dags": {"gitSync": {"enabled": True}}},
             show_only=["templates/triggerer/triggerer-deployment.yaml"],
@@ -666,7 +666,7 @@ class TestTriggerer:
             c["name"] for c in jmespath.search("spec.template.spec.initContainers", docs[0])
         ]
 
-    def test_dags_gitsync_with_persistence_no_sidecar_or_init_container(self):
+    def test_dags_gitsync_with_persistence_no_sidecar_or_init_container(self) -> None:
         docs = render_chart(
             values={"dags": {"gitSync": {"enabled": True}, "persistence": {"enabled": True}}},
             show_only=["templates/triggerer/triggerer-deployment.yaml"],
@@ -680,7 +680,7 @@ class TestTriggerer:
             c["name"] for c in jmespath.search("spec.template.spec.initContainers", docs[0])
         ]
 
-    def test_no_airflow_local_settings(self):
+    def test_no_airflow_local_settings(self) -> None:
         docs = render_chart(
             values={"airflowLocalSettings": None}, show_only=["templates/triggerer/triggerer-deployment.yaml"]
         )
@@ -689,7 +689,7 @@ class TestTriggerer:
         volume_mounts_init = jmespath.search("spec.template.spec.containers[0].volumeMounts", docs[0])
         assert "airflow_local_settings.py" not in str(volume_mounts_init)
 
-    def test_airflow_local_settings(self):
+    def test_airflow_local_settings(self) -> None:
         docs = render_chart(
             values={"airflowLocalSettings": "# Well hello!"},
             show_only=["templates/triggerer/triggerer-deployment.yaml"],
@@ -703,7 +703,7 @@ class TestTriggerer:
         assert volume_mount in jmespath.search("spec.template.spec.containers[0].volumeMounts", docs[0])
         assert volume_mount in jmespath.search("spec.template.spec.initContainers[0].volumeMounts", docs[0])
 
-    def test_should_add_component_specific_annotations(self):
+    def test_should_add_component_specific_annotations(self) -> None:
         docs = render_chart(
             values={
                 "triggerer": {
@@ -715,7 +715,7 @@ class TestTriggerer:
         assert "annotations" in jmespath.search("metadata", docs[0])
         assert jmespath.search("metadata.annotations", docs[0])["test_annotation"] == "test_annotation_value"
 
-    def test_triggerer_pod_hostaliases(self):
+    def test_triggerer_pod_hostaliases(self) -> None:
         docs = render_chart(
             values={
                 "triggerer": {
@@ -728,7 +728,7 @@ class TestTriggerer:
         assert jmespath.search("spec.template.spec.hostAliases[0].ip", docs[0]) == "127.0.0.1"
         assert jmespath.search("spec.template.spec.hostAliases[0].hostnames[0]", docs[0]) == "foo.local"
 
-    def test_triggerer_template_storage_class_name(self):
+    def test_triggerer_template_storage_class_name(self) -> None:
         docs = render_chart(
             values={"triggerer": {"persistence": {"storageClassName": "{{ .Release.Name }}-storage-class"}}},
             show_only=["templates/triggerer/triggerer-deployment.yaml"],
@@ -738,7 +738,7 @@ class TestTriggerer:
             == "release-name-storage-class"
         )
 
-    def test_persistent_volume_claim_retention_policy(self):
+    def test_persistent_volume_claim_retention_policy(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -760,7 +760,7 @@ class TestTriggerer:
 class TestTriggererService:
     """Tests triggerer service."""
 
-    def test_ip_family_policy(self):
+    def test_ip_family_policy(self) -> None:
         docs = render_chart(
             values={
                 "ipFamilyPolicy": "PreferDualStack",
@@ -772,7 +772,7 @@ class TestTriggererService:
         assert jmespath.search("spec.ipFamilyPolicy", docs[0]) == "PreferDualStack"
         assert jmespath.search("spec.ipFamilies", docs[0]) == ["IPv4", "IPv6"]
 
-    def test_ip_family_policy_not_set_by_default(self):
+    def test_ip_family_policy_not_set_by_default(self) -> None:
         docs = render_chart(
             show_only=["templates/triggerer/triggerer-service.yaml"],
         )
@@ -784,7 +784,7 @@ class TestTriggererService:
 class TestTriggererServiceAccount:
     """Tests triggerer service account."""
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "triggerer": {
@@ -798,7 +798,7 @@ class TestTriggererServiceAccount:
         assert "test_label" in jmespath.search("metadata.labels", docs[0])
         assert jmespath.search("metadata.labels", docs[0])["test_label"] == "test_label_value"
 
-    def test_default_automount_service_account_token(self):
+    def test_default_automount_service_account_token(self) -> None:
         docs = render_chart(
             values={
                 "triggerer": {
@@ -809,7 +809,7 @@ class TestTriggererServiceAccount:
         )
         assert jmespath.search("automountServiceAccountToken", docs[0]) is True
 
-    def test_overridden_automount_service_account_token(self):
+    def test_overridden_automount_service_account_token(self) -> None:
         docs = render_chart(
             values={
                 "triggerer": {
@@ -824,7 +824,7 @@ class TestTriggererServiceAccount:
 class TestTriggererNetworkPolicy:
     """Tests triggerer network policy."""
 
-    def test_should_allow_api_server_to_read_triggerer_logs(self):
+    def test_should_allow_api_server_to_read_triggerer_logs(self) -> None:
         docs = render_chart(
             values={
                 "networkPolicies": {"enabled": True},
@@ -860,7 +860,7 @@ class TestTriggererKedaAutoScaler:
         )
         return prepare_k8s_lookup_dict(docs)
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "triggerer": {
@@ -874,7 +874,7 @@ class TestTriggererKedaAutoScaler:
         assert "test_label" in jmespath.search("metadata.labels", docs[0])
         assert jmespath.search("metadata.labels", docs[0])["test_label"] == "test_label_value"
 
-    def test_should_remove_replicas_field(self):
+    def test_should_remove_replicas_field(self) -> None:
         docs = render_chart(
             values={
                 "triggerer": {
@@ -887,7 +887,7 @@ class TestTriggererKedaAutoScaler:
         assert "replicas" not in jmespath.search("spec", docs[0])
 
     @pytest.mark.parametrize("executor", ["CeleryExecutor", "CeleryExecutor,KubernetesExecutor"])
-    def test_include_event_source_container_name_in_scaled_object_for_triggerer(self, executor):
+    def test_include_event_source_container_name_in_scaled_object_for_triggerer(self, executor) -> None:
         docs = render_chart(
             values={
                 "triggerer": {
@@ -920,7 +920,7 @@ class TestTriggererKedaAutoScaler:
             ),
         ],
     )
-    def test_should_use_keda_query(self, query, expected_query):
+    def test_should_use_keda_query(self, query, expected_query) -> None:
         docs = render_chart(
             values={
                 "triggerer": {
@@ -932,7 +932,7 @@ class TestTriggererKedaAutoScaler:
         )
         assert expected_query == jmespath.search("spec.triggers[0].metadata.query", docs[0])
 
-    def test_mysql_db_backend_keda_default_value(self):
+    def test_mysql_db_backend_keda_default_value(self) -> None:
         docs = render_chart(
             values={
                 "data": {"metadataConnection": {"protocol": "mysql"}},
@@ -946,7 +946,7 @@ class TestTriggererKedaAutoScaler:
 
         assert jmespath.search("spec.triggerers[0].metadata.keda.usePgBouncer", docs[0]) is None
 
-    def test_mysql_db_backend_keda(self):
+    def test_mysql_db_backend_keda(self) -> None:
         docs = render_chart(
             values={
                 "data": {"metadataConnection": {"protocol": "mysql"}},
@@ -963,7 +963,7 @@ class TestTriggererKedaAutoScaler:
         assert jmespath.search("spec.triggers[0].metadata.connectionStringFromEnv", docs[0]) == "KEDA_DB_CONN"
         assert jmespath.search("spec.triggers[0].metadata.connectionFromEnv", docs[0]) is None
 
-    def test_mysql_db_backend_adds_keda_db_conn_to_triggerer(self):
+    def test_mysql_db_backend_adds_keda_db_conn_to_triggerer(self) -> None:
         docs_by_key = self._render_triggerer_keda_db_connection(
             values={
                 "data": {"metadataConnection": {"protocol": "mysql", "port": 3306}},
@@ -991,7 +991,7 @@ class TestTriggererKedaAutoScaler:
         )
         assert jmespath.search("spec.triggers[0].metadata.connectionFromEnv", keda_autoscaler) is None
 
-    def test_pgbouncer_bypass_adds_keda_db_conn_to_triggerer(self):
+    def test_pgbouncer_bypass_adds_keda_db_conn_to_triggerer(self) -> None:
         docs_by_key = self._render_triggerer_keda_db_connection(
             values={
                 "pgbouncer": {"enabled": True},
@@ -1022,7 +1022,7 @@ class TestTriggererKedaAutoScaler:
         )
         assert jmespath.search("spec.triggers[0].metadata.connectionStringFromEnv", keda_autoscaler) is None
 
-    def test_postgresql_default_triggerer_keda_uses_airflow_db_connection(self):
+    def test_postgresql_default_triggerer_keda_uses_airflow_db_connection(self) -> None:
         docs_by_key = self._render_triggerer_keda_db_connection(
             values={"triggerer": {"keda": {"enabled": True}}}
         )

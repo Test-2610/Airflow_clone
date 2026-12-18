@@ -274,7 +274,7 @@ class TestAzureSynapseRunPipelineOperator:
                 mock_get_pipeline_run.assert_called_with(run_id=mock_run_pipeline.return_value.run_id)
 
     @patch.object(AzureSynapsePipelineHook, "run_pipeline", return_value=MagicMock(**PIPELINE_RUN_RESPONSE))
-    def test_execute_no_wait_for_termination(self, mock_run_pipeline):
+    def test_execute_no_wait_for_termination(self, mock_run_pipeline) -> None:
         operator = AzureSynapseRunPipelineOperator(wait_for_termination=False, **self.config)
 
         assert operator.azure_synapse_conn_id == self.config["azure_synapse_conn_id"]
@@ -382,11 +382,11 @@ class TestAzureSynapseRunPipelineOperator:
             )
         )
 
-    def test_pipeline_operator_link_invalid_uri_pattern(self):
+    def test_pipeline_operator_link_invalid_uri_pattern(self) -> None:
         with pytest.raises(ValueError, match="Invalid workspace URL format"):
             AzureSynapsePipelineRunLink().get_fields_from_url(workspace_url="https://example.org/")
 
-    def test_pipeline_operator_link_invalid_uri_workspace_segments(self):
+    def test_pipeline_operator_link_invalid_uri_workspace_segments(self) -> None:
         workspace_url = "https://web.azuresynapse.net?workspace=%2Fsubscriptions%2Fspam-egg"
         with pytest.raises(ValueError, match="Workspace expected at least 5 segments"):
             AzureSynapsePipelineRunLink().get_fields_from_url(workspace_url=workspace_url)
@@ -519,7 +519,7 @@ class TestAzureSynapseRunPipelineOperatorWithDeferrable:
         "airflow.providers.microsoft.azure.hooks.synapse.AzureSynapsePipelineHook.get_pipeline_run_status"
     )
     @mock.patch("airflow.providers.microsoft.azure.hooks.synapse.AzureSynapsePipelineHook.run_pipeline")
-    def test_synapse_run_pipeline_operator_async(self, mock_run_pipeline, mock_get_status, status):
+    def test_synapse_run_pipeline_operator_async(self, mock_run_pipeline, mock_get_status, status) -> None:
         """Assert that AzureSynapseRunPipelineOperator(..., deferrable=True) deferred."""
 
         mock_get_status.return_value = status
@@ -541,7 +541,7 @@ class TestAzureSynapseRunPipelineOperatorWithDeferrable:
         assert trigger.check_interval == self.task.check_interval
 
     @pytest.mark.db_test
-    def test_synapse_run_pipeline_operator_async_execute_complete_success(self):
+    def test_synapse_run_pipeline_operator_async_execute_complete_success(self) -> None:
         """Assert that execute_complete logs success message."""
         with mock.patch.object(self.task.log, "info") as mock_log_info:
             self.task.execute_complete(
@@ -556,7 +556,7 @@ class TestAzureSynapseRunPipelineOperatorWithDeferrable:
         mock_log_info.assert_called_with("success")
 
     @pytest.mark.db_test
-    def test_synapse_run_pipeline_operator_async_execute_complete_fail(self):
+    def test_synapse_run_pipeline_operator_async_execute_complete_fail(self) -> None:
         """Assert that execute_complete raises exception on error."""
         with pytest.raises(AzureSynapsePipelineRunException):
             self.task.execute_complete(
@@ -569,12 +569,12 @@ class TestAzureSynapseRunPipelineOperatorWithDeferrable:
             )
 
     @pytest.mark.db_test
-    def test_execute_complete_no_event(self):
+    def test_execute_complete_no_event(self) -> None:
         with pytest.raises(AzureSynapsePipelineRunException, match="no event"):
             self.task.execute_complete(context={}, event=None)
 
     @pytest.mark.db_test
-    def test_execute_complete_unexpected_event(self):
+    def test_execute_complete_unexpected_event(self) -> None:
         with pytest.raises(AzureSynapsePipelineRunException, match="Unexpected"):
             self.task.execute_complete(
                 context={},
@@ -589,7 +589,7 @@ class TestAzureSynapseRunPipelineOperatorWithDeferrable:
             AzureSynapsePipelineRunStatus.CANCELLED,
         ],
     )
-    def test_failure_states_roundtrip(self, pipeline_state):
+    def test_failure_states_roundtrip(self, pipeline_state) -> None:
         trigger = AzureSynapsePipelineTrigger(
             run_id=PIPELINE_RUN_RESPONSE["run_id"],
             azure_synapse_conn_id=AZURE_SYNAPSE_CONN_ID,

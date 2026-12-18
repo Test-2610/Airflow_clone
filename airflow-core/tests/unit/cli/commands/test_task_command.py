@@ -77,7 +77,7 @@ def reset(dag_id):
         session.execute(delete(SerializedDagModel).where(SerializedDagModel.dag_id == dag_id))
 
 
-def test_task_states_for_dag_run_projects_map_index_and_identifies_regions(dag_maker, session):
+def test_task_states_for_dag_run_projects_map_index_and_identifies_regions(dag_maker, session) -> None:
     with dag_maker() as dag:
         BashOperator(task_id="work", bash_command="echo work")
         BashOperator.partial(task_id="mapped").expand(bash_command=["echo mapped"])
@@ -315,7 +315,7 @@ def test_cli_xcom_mapped_slot_is_created_ad_hoc_beside_placeholder(dag_maker, se
 
 
 @pytest.mark.parametrize("command", ["test", "render"])
-def test_ad_hoc_mapped_task_gets_root_region(dag_maker, session, mocker, command):
+def test_ad_hoc_mapped_task_gets_root_region(dag_maker, session, mocker, command) -> None:
     with dag_maker(dag_id="ad_hoc_mapping", serialized=True):
         PythonOperator.partial(task_id="mapped", python_callable=str).expand(op_args=[[1], [2]])
     run_id = "ad_hoc"
@@ -409,12 +409,12 @@ class TestCliTasks:
 
     @conf_vars({("core", "load_examples"): "true"})
     @pytest.mark.execution_timeout(120)
-    def test_cli_list_tasks(self, session):
+    def test_cli_list_tasks(self, session) -> None:
         for dag in self.dagbag.iter_all_latest_version_dags(session=session):
             args = self.parser.parse_args(["tasks", "list", dag.dag_id])
             task_command.task_list(args)
 
-    def test_test(self):
+    def test_test(self) -> None:
         """Test the `airflow test` command"""
         args = self.parser.parse_args(
             ["tasks", "test", "example_python_operator", "print_the_context", "2018-01-01"]
@@ -426,7 +426,7 @@ class TestCliTasks:
         # Check that prints, and log messages, are shown
         assert "'example_python_operator__print_the_context__20180101'" in stdout.getvalue()
 
-    def test_test_no_logical_date(self):
+    def test_test_no_logical_date(self) -> None:
         """Test the `airflow test` command"""
         args = self.parser.parse_args(["tasks", "test", "example_python_operator", "print_the_context"])
 
@@ -452,7 +452,7 @@ class TestCliTasks:
 
         mock_fetch_dag_run_from_run_id_or_logical_date_string.assert_called_once()
 
-    def test_test_with_existing_dag_run(self, caplog):
+    def test_test_with_existing_dag_run(self, caplog) -> None:
         """Test the `airflow test` command"""
         task_id = "print_the_context"
         args = self.parser.parse_args(["tasks", "test", self.dag_id, task_id, DEFAULT_DATE.isoformat()])
@@ -463,7 +463,7 @@ class TestCliTasks:
         assert ti.state == State.SUCCESS
 
     @pytest.mark.enable_redact
-    def test_test_filters_secrets(self, capsys):
+    def test_test_filters_secrets(self, capsys) -> None:
         """
         Test ``airflow test`` does not print secrets to stdout.
 
@@ -492,7 +492,7 @@ class TestCliTasks:
             task_command.task_test(args)
         assert capsys.readouterr().out.endswith(f"{not_password}\n")
 
-    def test_cli_test_with_params(self):
+    def test_cli_test_with_params(self) -> None:
         task_command.task_test(
             self.parser.parse_args(
                 [
@@ -527,7 +527,7 @@ class TestCliTasks:
             pytest.param(["--env-vars", '{"foo":"bar"}'], "foo=bar", id="with-env-vars"),
         ],
     )
-    def test_cli_test_with_env_vars(self, monkeypatch, env_var_args, expected_foo):
+    def test_cli_test_with_env_vars(self, monkeypatch, env_var_args, expected_foo) -> None:
         # setenv (unlike delenv) always records an undo entry, so task_test's writes to the real
         # process environment cannot leak out; the sentinel proves the command overwrote the key.
         monkeypatch.setenv("AIRFLOW_TEST_MODE", "sentinel")
@@ -553,7 +553,7 @@ class TestCliTasks:
         "airflow.providers.standard.triggers.file.glob", return_value=["/tmp/temporary_file_for_testing"]
     )
     @mock.patch("airflow.providers.standard.sensors.filesystem.FileSensor.poke", return_value=False)
-    def test_cli_test_with_deferrable_operator(self, mock_poke, mock_glob, caplog):
+    def test_cli_test_with_deferrable_operator(self, mock_poke, mock_glob, caplog) -> None:
         mock_stat = mock.MagicMock()
         mock_stat.st_mtime = 0
         mock_path_instance = mock.MagicMock()
@@ -577,7 +577,7 @@ class TestCliTasks:
                 output = caplog.text
         assert "Found File /tmp/temporary_file_for_testing" in output
 
-    def test_task_render(self):
+    def test_task_render(self) -> None:
         """
         tasks render should render and displays templated fields for a given task
         """
@@ -593,7 +593,7 @@ class TestCliTasks:
 
     @pytest.mark.db_test
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_task_render_handles_detached_dagrun(self, dag_maker, session):
+    def test_task_render_handles_detached_dagrun(self, dag_maker, session) -> None:
         """Test that task_render handles DagRun with unloaded consumed_asset_events relationship."""
         from airflow.api_fastapi.execution_api.datamodels.taskinstance import DagRun as DagRunPydantic
 
@@ -616,7 +616,7 @@ class TestCliTasks:
             task_command.task_render(args)
 
     @pytest.mark.db_test
-    def test_task_render_handles_expired_dagrun(self, dag_maker, session):
+    def test_task_render_handles_expired_dagrun(self, dag_maker, session) -> None:
         """Test that model_validate extracts state from an expired DagRun instance."""
         from airflow.api_fastapi.execution_api.datamodels.taskinstance import DagRun as DagRunPydantic
         from airflow.utils.state import DagRunState
@@ -633,7 +633,7 @@ class TestCliTasks:
         assert pydantic_dr.state == DagRunState.RUNNING
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_mapped_task_render(self):
+    def test_mapped_task_render(self) -> None:
         """
         tasks render should render and displays templated fields for a given mapping task
         """
@@ -660,7 +660,7 @@ class TestCliTasks:
         assert "property: op_args" in output
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_mapped_task_render_out_of_range_map_index(self):
+    def test_mapped_task_render_out_of_range_map_index(self) -> None:
         """Raise RuntimeError when map_index exceeds the parse-time mapped count."""
         with pytest.raises(RuntimeError) as exc_info:
             task_command.task_render(
@@ -681,7 +681,7 @@ class TestCliTasks:
         )
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_mapped_task_render_boundary_map_index(self):
+    def test_mapped_task_render_boundary_map_index(self) -> None:
         """Render should succeed for the last valid map_index (count - 1)."""
         with redirect_stdout(io.StringIO()) as stdout:
             task_command.task_render(
@@ -702,7 +702,7 @@ class TestCliTasks:
         assert "property: op_args" in output
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_mapped_task_render_dynamic_skips_validation(self):
+    def test_mapped_task_render_dynamic_skips_validation(self) -> None:
         """Dynamic (XCom-based) mapping should skip map_index validation."""
         # consumer depends on XCom from make_arg_lists, so parse-time count
         # is not available. Validation should be skipped (NotFullyPopulated).
@@ -724,7 +724,7 @@ class TestCliTasks:
             )
         assert "out of range" not in str(exc_info.value)
 
-    def test_mapped_task_render_with_template(self, dag_maker):
+    def test_mapped_task_render_with_template(self, dag_maker) -> None:
         """
         tasks render should render and displays templated fields for a given mapping task
         """
@@ -759,14 +759,14 @@ class TestCliTasks:
         assert 'echo "2022-01-01"' in output
         assert 'echo "2022-01-08"' in output
 
-    def test_task_state(self):
+    def test_task_state(self) -> None:
         task_command.task_state(
             self.parser.parse_args(
                 ["tasks", "state", self.dag_id, "print_the_context", DEFAULT_DATE.isoformat()]
             )
         )
 
-    def test_task_states_for_dag_run(self):
+    def test_task_states_for_dag_run(self) -> None:
         # Build a minimal DAG inline rather than importing one from the
         # standard provider's example_dags. The test only asserts CLI
         # behaviour around a known dag_id/task_id pair, so reproducing the
@@ -867,12 +867,12 @@ class TestCliTasks:
 
         assert capsys.readouterr().out == expected_stdout
 
-    def test_task_clear_task_regex_invalid_pattern_reported_before_dag_lookup(self):
+    def test_task_clear_task_regex_invalid_pattern_reported_before_dag_lookup(self) -> None:
         args = self.parser.parse_args(["tasks", "clear", "no_such_dag", "--task-regex", "runme_[", "--yes"])
         with pytest.raises(SystemExit, match=r"Invalid --task-regex 'runme_\['"):
             task_command.task_clear(args)
 
-    def test_task_states_for_dag_run_when_dag_run_not_exists(self):
+    def test_task_states_for_dag_run_when_dag_run_not_exists(self) -> None:
         """
         task_states_for_dag_run should return an AirflowException when invalid dag id is passed
         """
@@ -890,7 +890,7 @@ class TestCliTasks:
                 )
             )
 
-    def test_task_render_for_multi_line_properties(self, dag_maker):
+    def test_task_render_for_multi_line_properties(self, dag_maker) -> None:
         """
         tasks render should render and displays templated fields for a given task
         """
@@ -906,7 +906,7 @@ class TestCliTasks:
 
 @mock.patch.object(LangSDKDagFileProcessorProcess, "run", autospec=True)
 @mock.patch("airflow.utils.cli.DagBundlesManager", autospec=True)
-def test_cli_list_tasks_of_a_native_dag(mock_manager, mock_run, tmp_path):
+def test_cli_list_tasks_of_a_native_dag(mock_manager, mock_run, tmp_path) -> None:
     native_file = write_native_file(tmp_path / "dags.native")
     with SdkDAG("native_dag", schedule=None) as native_dag:
         BaseOperator(task_id="load")

@@ -148,7 +148,7 @@ class TestVariableEndpoint:
 
 
 class TestDeleteVariable(TestVariableEndpoint):
-    def test_delete_should_respond_204(self, test_client, session):
+    def test_delete_should_respond_204(self, test_client, session) -> None:
         self.create_variables()
         variables = session.scalars(select(Variable)).all()
         assert len(variables) == 7
@@ -160,15 +160,15 @@ class TestDeleteVariable(TestVariableEndpoint):
         assert len(variables) == 5
         check_last_log(session, dag_id=None, event="delete_variable", logical_date=None)
 
-    def test_delete_should_respond_401(self, unauthenticated_test_client):
+    def test_delete_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.delete(f"/variables/{TEST_VARIABLE_KEY}")
         assert response.status_code == 401
 
-    def test_delete_should_respond_403(self, unauthorized_test_client):
+    def test_delete_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.delete(f"/variables/{TEST_VARIABLE_KEY}")
         assert response.status_code == 403
 
-    def test_delete_should_respond_404(self, test_client):
+    def test_delete_should_respond_404(self, test_client) -> None:
         response = test_client.delete(f"/variables/{TEST_VARIABLE_KEY}")
         assert response.status_code == 404
         body = response.json()
@@ -252,27 +252,27 @@ class TestGetVariable(TestVariableEndpoint):
             ),
         ],
     )
-    def test_get_should_respond_200(self, test_client, session, key, expected_response):
+    def test_get_should_respond_200(self, test_client, session, key, expected_response) -> None:
         self.create_variables()
         response = test_client.get(f"/variables/{key}")
         assert response.status_code == 200
         assert response.json() == expected_response
 
-    def test_get_should_respond_401(self, unauthenticated_test_client):
+    def test_get_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(f"/variables/{TEST_VARIABLE_KEY}")
         assert response.status_code == 401
 
-    def test_get_should_respond_403(self, unauthorized_test_client):
+    def test_get_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(f"/variables/{TEST_VARIABLE_KEY}")
         assert response.status_code == 403
 
-    def test_get_should_respond_404(self, test_client):
+    def test_get_should_respond_404(self, test_client) -> None:
         response = test_client.get(f"/variables/{TEST_VARIABLE_KEY}")
         assert response.status_code == 404
         body = response.json()
         assert f"The Variable with key: `{TEST_VARIABLE_KEY}` was not found" == body["detail"]
 
-    def test_get_should_respond_200_with_null_value_when_decryption_fails(self, test_client, session):
+    def test_get_should_respond_200_with_null_value_when_decryption_fails(self, test_client, session) -> None:
         """
         Regression test for https://github.com/apache/airflow/pull/65452.
 
@@ -403,18 +403,18 @@ class TestGetVariables(TestVariableEndpoint):
         assert body["total_entries"] == expected_total_entries
         assert [variable["key"] for variable in body["variables"]] == expected_keys
 
-    def test_get_should_respond_401(self, unauthenticated_test_client):
+    def test_get_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/variables")
         assert response.status_code == 401
 
-    def test_get_should_respond_403(self, unauthorized_test_client):
+    def test_get_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/variables")
         assert response.status_code == 403
 
     @mock.patch(
         "airflow.api_fastapi.auth.managers.base_auth_manager.BaseAuthManager.get_authorized_variables"
     )
-    def test_should_call_get_authorized_variables(self, mock_get_authorized_variables, test_client):
+    def test_should_call_get_authorized_variables(self, mock_get_authorized_variables, test_client) -> None:
         self.create_variables()
         mock_get_authorized_variables.return_value = {TEST_VARIABLE_KEY, TEST_VARIABLE_KEY2}
         response = test_client.get("/variables")
@@ -521,7 +521,7 @@ class TestPatchVariable(TestVariableEndpoint):
         assert response.json() == expected_response
         check_last_log(session, dag_id=None, event="patch_variable", logical_date=None)
 
-    def test_patch_with_team_should_respond_200(self, test_client, session, testing_team):
+    def test_patch_with_team_should_respond_200(self, test_client, session, testing_team) -> None:
         self.create_variables()
         body = {
             "key": TEST_VARIABLE_KEY,
@@ -552,7 +552,7 @@ class TestPatchVariable(TestVariableEndpoint):
         ],
         ids=["list", "dict", "int", "float", "bool", "none"],
     )
-    def test_patch_non_string_json_value_round_trips(self, test_client, value):
+    def test_patch_non_string_json_value_round_trips(self, test_client, value) -> None:
         """Non-string JSON values must be stored as valid JSON, not raise a 500 (issue #71010)."""
         self.create_variables()
         body = {"key": TEST_VARIABLE_KEY, "value": value, "description": TEST_VARIABLE_DESCRIPTION}
@@ -563,7 +563,7 @@ class TestPatchVariable(TestVariableEndpoint):
         assert json.loads(response.json()["value"]) == value
         assert Variable.get(TEST_VARIABLE_KEY, deserialize_json=True) == value
 
-    def test_patch_should_respond_400(self, test_client):
+    def test_patch_should_respond_400(self, test_client) -> None:
         response = test_client.patch(
             f"/variables/{TEST_VARIABLE_KEY}",
             json={"key": "different_key", "value": "some_value", "description": None},
@@ -572,21 +572,21 @@ class TestPatchVariable(TestVariableEndpoint):
         body = response.json()
         assert body["detail"] == "Invalid body, key from request body doesn't match uri parameter"
 
-    def test_patch_should_respond_401(self, unauthenticated_test_client):
+    def test_patch_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.patch(
             f"/variables/{TEST_VARIABLE_KEY}",
             json={"key": TEST_VARIABLE_KEY, "value": "some_value", "description": None},
         )
         assert response.status_code == 401
 
-    def test_patch_should_respond_403(self, unauthorized_test_client):
+    def test_patch_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.patch(
             f"/variables/{TEST_VARIABLE_KEY}",
             json={"key": TEST_VARIABLE_KEY, "value": "some_value", "description": None},
         )
         assert response.status_code == 403
 
-    def test_patch_should_respond_404(self, test_client):
+    def test_patch_should_respond_404(self, test_client) -> None:
         response = test_client.patch(
             f"/variables/{TEST_VARIABLE_KEY}",
             json={"key": TEST_VARIABLE_KEY, "value": "some_value", "description": None},
@@ -596,7 +596,7 @@ class TestPatchVariable(TestVariableEndpoint):
         assert f"The Variable with key: `{TEST_VARIABLE_KEY}` was not found" == body["detail"]
 
     @conf_vars({("core", "multi_team"): "False"})
-    def test_patch_rejects_team_name_when_multi_team_disabled(self, test_client):
+    def test_patch_rejects_team_name_when_multi_team_disabled(self, test_client) -> None:
         body = {
             "key": TEST_VARIABLE_KEY,
             "value": "The new value",
@@ -613,7 +613,7 @@ class TestPatchVariable(TestVariableEndpoint):
     # Only values a uri can carry: the body key has to match the uri parameter to get past the
     # mismatch check, and httpx refuses to put a raw tab or newline in a url.
     @pytest.mark.parametrize("key", ["", " "])
-    def test_patch_variable_rejects_blank_key(self, test_client, session, key):
+    def test_patch_variable_rejects_blank_key(self, test_client, session, key) -> None:
         # PATCH takes the full VariableBody, so it picks up the same constraint as POST. A blank
         # key matched the equally blank `:path` uri parameter, so the update went ahead.
         Variable.set(key=key, value="old value", session=session)
@@ -658,7 +658,7 @@ class TestPatchVariable(TestVariableEndpoint):
 
     @pytest.mark.enable_redact
     @pytest.mark.parametrize("update_mask", [None, ["value"]], ids=["no-mask", "value-mask"])
-    def test_patch_with_redacted_value_applies_other_changes(self, test_client, update_mask):
+    def test_patch_with_redacted_value_applies_other_changes(self, test_client, update_mask) -> None:
         """
         Editing one field of a JSON value in the UI sends ``value`` with ``update_mask=["value"]``.
 
@@ -690,7 +690,7 @@ class TestPatchVariable(TestVariableEndpoint):
         assert Variable.get(TEST_VARIABLE_KEY5) == json.dumps(expected, indent=2)
 
     @pytest.mark.enable_redact
-    def test_patch_restores_secret_nested_deeper_than_max_depth(self, test_client):
+    def test_patch_restores_secret_nested_deeper_than_max_depth(self, test_client) -> None:
         stored = {"a": {"b": {"c": {"d": {"e": {"f": {"token": "some_token"}}}}}}, "schedule": "0 7 * * *"}
         Variable.set(key="deep", value=stored, serialize_json=True)
         edited = json.loads(test_client.get("/variables/deep").json()["value"])
@@ -707,7 +707,7 @@ class TestPatchVariable(TestVariableEndpoint):
         assert Variable.get("deep", deserialize_json=True) == {**stored, "schedule": "0 6 * * *"}
 
     @pytest.mark.enable_redact
-    def test_patch_with_update_mask_description_only(self, test_client, session):
+    def test_patch_with_update_mask_description_only(self, test_client, session) -> None:
         """PATCH with update_mask=['description'] should only update description, keeping value unchanged."""
         self.create_variables()
         response = test_client.patch(
@@ -787,7 +787,7 @@ class TestPostVariable(TestVariableEndpoint):
             ),
         ],
     )
-    def test_post_should_respond_201(self, test_client, session, body, expected_response):
+    def test_post_should_respond_201(self, test_client, session, body, expected_response) -> None:
         self.create_variables()
         response = test_client.post("/variables", json=body)
         assert response.status_code == 201
@@ -806,7 +806,7 @@ class TestPostVariable(TestVariableEndpoint):
         ],
         ids=["list", "dict", "int", "float", "bool", "none"],
     )
-    def test_post_non_string_json_value_round_trips(self, test_client, value):
+    def test_post_non_string_json_value_round_trips(self, test_client, value) -> None:
         """Non-string JSON values must be stored as valid JSON, not a Python repr (issue #71010)."""
         body = {"key": "non_string_value", "value": value, "description": "non-string JSON value"}
 
@@ -818,7 +818,7 @@ class TestPostVariable(TestVariableEndpoint):
         assert json.loads(stored_raw) == value
         assert Variable.get("non_string_value", deserialize_json=True) == value
 
-    def test_post_with_team_should_respond_201(self, test_client, testing_team, session):
+    def test_post_with_team_should_respond_201(self, test_client, testing_team, session) -> None:
         self.create_variables()
         body = {
             "key": "new variable key",
@@ -837,7 +837,7 @@ class TestPostVariable(TestVariableEndpoint):
         }
         check_last_log(session, dag_id=None, event="post_variable", logical_date=None)
 
-    def test_post_should_respond_401(self, unauthenticated_test_client):
+    def test_post_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.post(
             "/variables",
             json={
@@ -848,7 +848,7 @@ class TestPostVariable(TestVariableEndpoint):
         )
         assert response.status_code == 401
 
-    def test_post_should_respond_403(self, unauthorized_test_client):
+    def test_post_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.post(
             "/variables",
             json={
@@ -859,7 +859,7 @@ class TestPostVariable(TestVariableEndpoint):
         )
         assert response.status_code == 403
 
-    def test_post_should_respond_409_when_key_exists(self, test_client, session):
+    def test_post_should_respond_409_when_key_exists(self, test_client, session) -> None:
         self.create_variables()
         # Attempting to post a variable with an existing key
         response = test_client.post(
@@ -874,7 +874,7 @@ class TestPostVariable(TestVariableEndpoint):
         body = response.json()
         assert body["detail"] == f"The Variable with key: `{TEST_VARIABLE_KEY}` already exists"
 
-    def test_post_should_respond_422_when_key_too_large(self, test_client):
+    def test_post_should_respond_422_when_key_too_large(self, test_client) -> None:
         large_key = "a" * 251  # Exceeds the maximum length of 250
         body = {
             "key": large_key,
@@ -900,7 +900,7 @@ class TestPostVariable(TestVariableEndpoint):
         [[{"key": "new variable key", "value": "new variable value"}], '{"key": "a"}', 42],
         ids=["list", "string", "number"],
     )
-    def test_post_should_respond_422_for_non_dict_json_body(self, test_client, session, body):
+    def test_post_should_respond_422_for_non_dict_json_body(self, test_client, session, body) -> None:
         """The audit-log dependency reads the body before validation, so a non-object body still gets a 422."""
         response = test_client.post("/variables", json=body)
         assert response.status_code == 422
@@ -914,7 +914,7 @@ class TestPostVariable(TestVariableEndpoint):
         )
 
     @conf_vars({("core", "multi_team"): "False"})
-    def test_post_rejects_team_name_when_multi_team_disabled(self, test_client):
+    def test_post_rejects_team_name_when_multi_team_disabled(self, test_client) -> None:
         body = {
             "key": "new variable key",
             "value": "new variable value",
@@ -929,7 +929,7 @@ class TestPostVariable(TestVariableEndpoint):
         )
 
     @pytest.mark.parametrize("key", ["", " ", "   ", "\t", "\n"])
-    def test_post_variable_rejects_blank_key(self, test_client, session, key):
+    def test_post_variable_rejects_blank_key(self, test_client, session, key) -> None:
         response = test_client.post("/variables", json={"key": key, "value": "some value"})
         assert response.status_code == 422
         assert session.scalar(select(Variable).filter_by(key=key)) is None
@@ -945,7 +945,7 @@ class TestPostVariable(TestVariableEndpoint):
         ],
     )
     @mock.patch("airflow.api_fastapi.logging.decorators._mask_variable_fields")
-    def test_mask_variable_fields_called(self, mock_mask_variable_fields, test_client, body):
+    def test_mask_variable_fields_called(self, mock_mask_variable_fields, test_client, body) -> None:
         mock_mask_variable_fields.return_value = {**body, "method": "POST"}
         response = test_client.post("/variables", json=body)
         assert response.status_code == 201
@@ -1538,7 +1538,7 @@ class TestBulkVariables(TestVariableEndpoint):
             ),
         ],
     )
-    def test_bulk_variables(self, test_client, actions, expected_results, session):
+    def test_bulk_variables(self, test_client, actions, expected_results, session) -> None:
         self.create_variables()
         response = test_client.patch("/variables", json=actions)
         response_data = response.json()
@@ -1600,7 +1600,7 @@ class TestBulkVariables(TestVariableEndpoint):
 
         check_last_log(session, dag_id=None, event="bulk_variables", logical_date=None)
 
-    def test_bulk_update_non_string_json_value_round_trips(self, test_client):
+    def test_bulk_update_non_string_json_value_round_trips(self, test_client) -> None:
         """A non-string value in bulk update must not 500 the whole request (issue #71010)."""
         self.create_variables()
         actions = {
@@ -1626,7 +1626,7 @@ class TestBulkVariables(TestVariableEndpoint):
         assert Variable.get(TEST_VARIABLE_KEY, deserialize_json=True) == {"nested": [1, 2, True, None]}
 
     @pytest.mark.enable_redact
-    def test_bulk_update_with_redacted_value_keeps_stored_secrets(self, test_client):
+    def test_bulk_update_with_redacted_value_keeps_stored_secrets(self, test_client) -> None:
         self.create_variables()
         redacted = test_client.get(f"/variables/{TEST_VARIABLE_KEY5}").json()["value"]
         actions = {
@@ -1645,11 +1645,11 @@ class TestBulkVariables(TestVariableEndpoint):
         assert response.json()["update"] == {"success": [TEST_VARIABLE_KEY5], "errors": []}
         assert Variable.get(TEST_VARIABLE_KEY5, deserialize_json=True) == json.loads(TEST_VARIABLE_VALUE5)
 
-    def test_bulk_variables_should_respond_401(self, unauthenticated_test_client):
+    def test_bulk_variables_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.patch("/variables", json={})
         assert response.status_code == 401
 
-    def test_bulk_variables_should_respond_403(self, unauthorized_test_client):
+    def test_bulk_variables_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.patch(
             "/variables",
             json={
@@ -1666,7 +1666,7 @@ class TestBulkVariables(TestVariableEndpoint):
         assert response.status_code == 403
 
     @conf_vars({("core", "multi_team"): "False"})
-    def test_bulk_rejects_team_name_when_multi_team_is_disabled(self, test_client):
+    def test_bulk_rejects_team_name_when_multi_team_is_disabled(self, test_client) -> None:
         actions = {
             "actions": [
                 {
@@ -1719,7 +1719,7 @@ class TestBulkVariables(TestVariableEndpoint):
 
     @pytest.mark.parametrize("action", ["create", "update"])
     @pytest.mark.parametrize("key", ["", " ", "\t"])
-    def test_bulk_rejects_blank_key(self, test_client, session, action, key):
+    def test_bulk_rejects_blank_key(self, test_client, session, action, key) -> None:
         # The bulk endpoint validates its entities as VariableBody, so one blank key rejects the
         # whole request before any action runs.
         self.create_variables()
@@ -1742,7 +1742,7 @@ class TestBulkVariables(TestVariableEndpoint):
         assert session.scalar(select(func.count()).select_from(Variable)) == n_variables
 
     @pytest.mark.parametrize("num_variables", [1, 25])
-    def test_bulk_delete_resolves_existence_in_single_query(self, session, num_variables):
+    def test_bulk_delete_resolves_existence_in_single_query(self, session, num_variables) -> None:
         """Bulk delete looks up all targeted variables in one query, not one per key (no N+1)."""
         keys = [f"bulk_delete_var_{i}" for i in range(num_variables)]
         for key in keys:
@@ -1765,7 +1765,7 @@ class TestBulkVariables(TestVariableEndpoint):
         assert session.scalars(select(Variable.key).where(Variable.key.in_(keys))).all() == []
 
     @pytest.mark.parametrize("num_variables", [1, 25])
-    def test_bulk_update_resolves_existence_in_single_query(self, session, num_variables):
+    def test_bulk_update_resolves_existence_in_single_query(self, session, num_variables) -> None:
         """Bulk update looks up all targeted variables in one query, not one per key (no N+1)."""
         keys = [f"bulk_update_var_{i}" for i in range(num_variables)]
         for key in keys:

@@ -23,7 +23,7 @@ from chart_utils.helm_template_generator import render_chart
 class TestResourceQuota:
     """Tests resource quota."""
 
-    def test_resource_quota_template(self):
+    def test_resource_quota_template(self) -> None:
         docs = render_chart(
             values={
                 "quotas": {
@@ -40,7 +40,7 @@ class TestResourceQuota:
         assert jmespath.search("kind", docs[0]) == "ResourceQuota"
         assert jmespath.search("spec.hard.replicationcontrollers", docs[0]) == "20"
 
-    def test_resource_quota_are_not_added_by_default(self):
+    def test_resource_quota_are_not_added_by_default(self) -> None:
         docs = render_chart(
             show_only=["templates/resourcequota.yaml"],
         )

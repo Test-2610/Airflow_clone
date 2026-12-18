@@ -62,7 +62,7 @@ class TestOpenAIBatchTrigger:
             status=status,
         )
 
-    def test_serialization_with_timeout(self):
+    def test_serialization_with_timeout(self) -> None:
         """Trigger constructed with ``timeout`` round-trips through ``serialize``."""
         trigger = OpenAIBatchTrigger(
             conn_id=self.CONN_ID,
@@ -79,7 +79,7 @@ class TestOpenAIBatchTrigger:
             "timeout": self.TIMEOUT,
         }
 
-    def test_serialization_with_legacy_end_time(self):
+    def test_serialization_with_legacy_end_time(self) -> None:
         """A trigger constructed with the legacy ``end_time`` re-serializes with ``end_time``.
 
         This preserves on-disk compatibility with triggers that were serialized by the
@@ -99,7 +99,7 @@ class TestOpenAIBatchTrigger:
             "end_time": self.LEGACY_END_TIME,
         }
 
-    def test_requires_one_of_timeout_or_end_time(self):
+    def test_requires_one_of_timeout_or_end_time(self) -> None:
         with pytest.raises(ValueError, match="requires either 'timeout' or 'end_time'"):
             OpenAIBatchTrigger(
                 conn_id=self.CONN_ID,
@@ -107,7 +107,7 @@ class TestOpenAIBatchTrigger:
                 poll_interval=self.POLL_INTERVAL,
             )
 
-    def test_rejects_both_timeout_and_end_time(self):
+    def test_rejects_both_timeout_and_end_time(self) -> None:
         with pytest.raises(ValueError, match="not both"):
             OpenAIBatchTrigger(
                 conn_id=self.CONN_ID,
@@ -172,7 +172,7 @@ class TestOpenAIBatchTrigger:
     )
     @mock.patch("airflow.providers.openai.hooks.openai.OpenAIHook.get_batch")
     @mock.patch("airflow.providers.openai.triggers.openai.time.monotonic")
-    async def test_openai_batch_for_timeout(self, mock_monotonic, mock_batch, mock_batch_status):
+    async def test_openai_batch_for_timeout(self, mock_monotonic, mock_batch, mock_batch_status) -> None:
         """Trigger reports a timeout error once the monotonic elapsed time exceeds ``timeout``.
 
         ``time.monotonic`` is patched with an ever-increasing counter rather than a
@@ -202,7 +202,7 @@ class TestOpenAIBatchTrigger:
     @mock.patch("airflow.providers.openai.hooks.openai.OpenAIHook.get_batch")
     @mock.patch("airflow.providers.openai.triggers.openai.time.monotonic")
     @mock.patch("airflow.providers.openai.triggers.openai.time.time")
-    async def test_timeout_uses_monotonic_not_wall_clock(self, mock_wall, mock_monotonic, mock_batch):
+    async def test_timeout_uses_monotonic_not_wall_clock(self, mock_wall, mock_monotonic, mock_batch) -> None:
         """Regression: the polling timeout is decided by the monotonic clock only.
 
         The pre-fix trigger compared ``self.end_time`` against ``time.time()`` inside
@@ -229,7 +229,7 @@ class TestOpenAIBatchTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.openai.hooks.openai.OpenAIHook.get_batch")
-    async def test_openai_batch_yields_single_terminal_event(self, mock_batch):
+    async def test_openai_batch_yields_single_terminal_event(self, mock_batch) -> None:
         """A terminal batch must produce exactly one event, not a success followed by an error."""
         mock_batch.return_value = self.mock_get_batch(str(BatchStatus.COMPLETED))
         trigger = OpenAIBatchTrigger(
@@ -252,7 +252,7 @@ class TestOpenAIBatchTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.openai.hooks.openai.OpenAIHook.get_batch")
-    async def test_openai_batch_for_unexpected_error(self, mock_batch):
+    async def test_openai_batch_for_unexpected_error(self, mock_batch) -> None:
         """Assert that run trigger messages in case of unexpected error"""
         mock_batch.return_value = 1.0  # FORCE FAILURE TO TEST EXCEPTION
         trigger = OpenAIBatchTrigger(
@@ -274,7 +274,7 @@ class TestOpenAIBatchTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.openai.hooks.openai.OpenAIHook.get_batch")
-    async def test_openai_batch_for_unexpected_status(self, mock_batch):
+    async def test_openai_batch_for_unexpected_status(self, mock_batch) -> None:
         """A batch status outside the known terminal set falls into the `unexpected_status` branch."""
         mock_batch.return_value = self.mock_get_batch("validating")
         mock_batch.return_value.status = "some_future_status"

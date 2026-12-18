@@ -43,7 +43,7 @@ class TestGremlinHook:
             ("localhost", 8888, "ws://localhost:8888/gremlin"),
         ],
     )
-    def test_get_uri(self, host, port, expected_uri, gremlin_hook):
+    def test_get_uri(self, host, port, expected_uri, gremlin_hook) -> None:
         """
         Test that get_uri builds the expected URI from the connection.
         """
@@ -53,7 +53,7 @@ class TestGremlinHook:
 
             assert uri == expected_uri
 
-    def test_get_conn(self, gremlin_hook):
+    def test_get_conn(self, gremlin_hook) -> None:
         """
         Test that get_conn() retrieves the connection and creates a client correctly.
         """
@@ -87,7 +87,7 @@ class TestGremlinHook:
             ("dummy_serializer", True),
         ],
     )
-    def test_get_client_message_serializer(self, serializer, should_include, gremlin_hook):
+    def test_get_client_message_serializer(self, serializer, should_include, gremlin_hook) -> None:
         """
         Test that get_client() includes message_serializer only when provided.
         """
@@ -118,7 +118,7 @@ class TestGremlinHook:
             (Exception("Test error"), Exception, None),
         ],
     )
-    def test_run(self, side_effect, expected_exception, expected_result, gremlin_hook):
+    def test_run(self, side_effect, expected_exception, expected_result, gremlin_hook) -> None:
         """
         Test that run() returns the expected result or propagates an exception, with proper cleanup.
         """

@@ -48,19 +48,19 @@ def flask_app():
 
 @pytest.mark.db_test
 class TestCliUtils:
-    def test_get_application_builder(self):
+    def test_get_application_builder(self) -> None:
         """Test that get_application_builder returns an AirflowAppBuilder instance."""
         with get_application_builder() as appbuilder:
             assert isinstance(appbuilder, AirflowAppBuilder)
 
-    def test_sqlalchemy_uri_configured(self, flask_app):
+    def test_sqlalchemy_uri_configured(self, flask_app) -> None:
         """Test that the SQLALCHEMY_DATABASE_URI is correctly set in the Flask app."""
         sqlalchemy_uri = conf.get("database", "SQL_ALCHEMY_CONN")
 
         # Assert that the SQLAlchemy URI is correctly set
         assert sqlalchemy_uri == flask_app.config["SQLALCHEMY_DATABASE_URI"]
 
-    def test_relative_path_sqlite_raises_exception(self):
+    def test_relative_path_sqlite_raises_exception(self) -> None:
         """Test that a relative SQLite path raises an AirflowConfigException."""
         # Directly simulate the configuration for relative SQLite path
         with conf_vars({("database", "SQL_ALCHEMY_CONN"): "sqlite://relative/path"}):
@@ -68,12 +68,12 @@ class TestCliUtils:
                 with get_application_builder():
                     pass
 
-    def test_static_folder_exists(self, flask_app):
+    def test_static_folder_exists(self, flask_app) -> None:
         """Test that the static folder is correctly configured in the Flask app."""
         static_folder = os.path.join(os.path.dirname(airflow.__file__), "www", "static")
         assert flask_app.static_folder == static_folder
 
-    def test_database_auth_backend_in_session(self, flask_app):
+    def test_database_auth_backend_in_session(self, flask_app) -> None:
         """Test that the database is used for session management when AUTH_BACKEND is set to 'database'."""
 
         with get_application_builder() as appbuilder:
@@ -81,14 +81,14 @@ class TestCliUtils:
             # Ensure that the correct session interface is set (for 'database' auth backend)
             assert isinstance(flask_app.session_interface, AirflowDatabaseSessionInterface)
 
-    def test_flask_app_binds_to_the_metadata_engine(self):
+    def test_flask_app_binds_to_the_metadata_engine(self) -> None:
         """A second engine would bypass a ``create_metadata_engine`` override in local settings."""
         with get_application_builder() as appbuilder:
             db = appbuilder.app.extensions["sqlalchemy"]
             assert db.engine is settings.engine
 
     @mock.patch("airflow.settings.engine.dispose", autospec=True)
-    def test_metadata_engine_is_not_disposed(self, mock_dispose):
+    def test_metadata_engine_is_not_disposed(self, mock_dispose) -> None:
         with get_application_builder():
             pass
 

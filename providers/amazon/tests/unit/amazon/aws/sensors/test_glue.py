@@ -30,7 +30,7 @@ class TestGlueJobSensor:
     @mock.patch.object(GlueJobHook, "print_job_logs")
     @mock.patch.object(GlueJobHook, "get_conn")
     @mock.patch.object(GlueJobHook, "get_job_state")
-    def test_poke(self, mock_get_job_state, mock_conn, mock_print_job_logs):
+    def test_poke(self, mock_get_job_state, mock_conn, mock_print_job_logs) -> None:
         mock_conn.return_value.get_job_run()
         mock_get_job_state.return_value = "SUCCEEDED"
         op = GlueJobSensor(
@@ -47,7 +47,7 @@ class TestGlueJobSensor:
     @mock.patch.object(GlueJobHook, "print_job_logs")
     @mock.patch.object(GlueJobHook, "get_conn")
     @mock.patch.object(GlueJobHook, "get_job_state")
-    def test_poke_with_verbose_logging(self, mock_get_job_state, mock_conn, mock_print_job_logs):
+    def test_poke_with_verbose_logging(self, mock_get_job_state, mock_conn, mock_print_job_logs) -> None:
         mock_conn.return_value.get_job_run()
         mock_get_job_state.return_value = "SUCCEEDED"
         job_name = "job_name"
@@ -71,7 +71,7 @@ class TestGlueJobSensor:
     @mock.patch.object(GlueJobHook, "print_job_logs")
     @mock.patch.object(GlueJobHook, "get_conn")
     @mock.patch.object(GlueJobHook, "get_job_state")
-    def test_poke_false(self, mock_get_job_state, mock_conn, mock_print_job_logs):
+    def test_poke_false(self, mock_get_job_state, mock_conn, mock_print_job_logs) -> None:
         mock_conn.return_value.get_job_run()
         mock_get_job_state.return_value = "RUNNING"
         op = GlueJobSensor(
@@ -135,7 +135,7 @@ class TestGlueJobSensor:
         )
 
     @mock.patch("airflow.providers.amazon.aws.hooks.glue.GlueJobHook.get_job_state")
-    def test_fail_poke(self, get_job_state):
+    def test_fail_poke(self, get_job_state) -> None:
         job_name = "job_name"
         job_run_id = "job_run_id"
         op = GlueJobSensor(
@@ -153,7 +153,7 @@ class TestGlueJobSensor:
         with pytest.raises(AirflowException, match=job_error_message):
             op.poke(context={})
 
-    def test_deferrable_execute_raises_task_deferred(self):
+    def test_deferrable_execute_raises_task_deferred(self) -> None:
         job_name = "job_name"
         job_run_id = "job_run_id"
         sensor = GlueJobSensor(
@@ -167,7 +167,7 @@ class TestGlueJobSensor:
         with pytest.raises(TaskDeferred):
             sensor.execute({})
 
-    def test_deferrable_execute_forwards_hook_config_to_trigger(self):
+    def test_deferrable_execute_forwards_hook_config_to_trigger(self) -> None:
         """The deferred half must reach AWS with the same hook settings as the synchronous half."""
         botocore_config = {"read_timeout": 42}
         sensor = GlueJobSensor(
@@ -193,7 +193,7 @@ class TestGlueJobSensor:
         assert serialized["botocore_config"] == botocore_config
 
     @mock.patch.object(GlueJobSensor, "defer")
-    def test_default_timeout(self, mock_defer):
+    def test_default_timeout(self, mock_defer) -> None:
         mock_defer.side_effect = TaskDeferred(trigger=mock.Mock(), method_name="execute_complete")
         sensor = GlueJobSensor(
             task_id="test_glue_job_sensor",
@@ -209,7 +209,7 @@ class TestGlueJobSensor:
         assert call_kwargs.attempts == 30
         mock_defer.assert_called_once()
 
-    def test_default_args(self):
+    def test_default_args(self) -> None:
         job_name = "job_name"
         job_run_id = "job_run_id"
         sensor = GlueJobSensor(
@@ -222,7 +222,7 @@ class TestGlueJobSensor:
         assert sensor.deferrable is False or isinstance(sensor.deferrable, bool)
         assert sensor.aws_conn_id == "aws_default"
 
-    def test_custom_args(self):
+    def test_custom_args(self) -> None:
         job_name = "job_name"
         job_run_id = "job_run_id"
         sensor = GlueJobSensor(
@@ -241,7 +241,7 @@ class TestGlueJobSensor:
         assert sensor.aws_conn_id == "custom_conn"
         assert sensor.max_retries == 20
 
-    def test_defferable_params_passed_to_trigger(self):
+    def test_defferable_params_passed_to_trigger(self) -> None:
         job_name = "job_name"
         job_run_id = "job_run_id"
         sensor = GlueJobSensor(

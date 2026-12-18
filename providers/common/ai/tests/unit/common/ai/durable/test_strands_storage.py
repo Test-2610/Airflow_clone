@@ -58,15 +58,15 @@ class TestTaskStateStoreStorage:
             pytest.param(b"", id="empty"),
         ],
     )
-    def test_read_returns_the_bytes_written(self, storage, data):
+    def test_read_returns_the_bytes_written(self, storage, data) -> None:
         asyncio.run(storage.write("session/a/snapshot.json", data))
 
         assert asyncio.run(storage.read("session/a/snapshot.json")) == data
 
-    def test_read_of_a_missing_key_returns_none(self, storage):
+    def test_read_of_a_missing_key_returns_none(self, storage) -> None:
         assert asyncio.run(storage.read("session/missing.json")) is None
 
-    def test_writes_under_the_reserved_prefix_without_expiry(self, storage, accessor):
+    def test_writes_under_the_reserved_prefix_without_expiry(self, storage, accessor) -> None:
         asyncio.run(storage.write("session/a/snapshot.json", b"{}"))
 
         assert set(accessor.store) == {
@@ -75,28 +75,28 @@ class TestTaskStateStoreStorage:
         }
         assert set(accessor.set_retentions.values()) == {NEVER_EXPIRE}
 
-    def test_leaves_user_keys_alone(self, storage, accessor):
+    def test_leaves_user_keys_alone(self, storage, accessor) -> None:
         accessor.set("job_id", "abc")
         asyncio.run(storage.write("job_id", b"agent"))
         asyncio.run(storage.delete("job_id"))
 
         assert accessor.store == {"job_id": "abc"}
 
-    def test_list_returns_matching_keys_sorted(self, storage):
+    def test_list_returns_matching_keys_sorted(self, storage) -> None:
         for key in ("session/b/x.json", "context/a/y.json", "session/a/z.json"):
             asyncio.run(storage.write(key, b"{}"))
 
         assert asyncio.run(storage.list("session/")) == ["session/a/z.json", "session/b/x.json"]
         assert asyncio.run(storage.list("")) == ["context/a/y.json", "session/a/z.json", "session/b/x.json"]
 
-    def test_overwriting_a_key_lists_it_once(self, storage):
+    def test_overwriting_a_key_lists_it_once(self, storage) -> None:
         asyncio.run(storage.write("session/a.json", b"1"))
         asyncio.run(storage.write("session/a.json", b"2"))
 
         assert asyncio.run(storage.list("")) == ["session/a.json"]
         assert asyncio.run(storage.read("session/a.json")) == b"2"
 
-    def test_deleting_every_key_leaves_nothing_in_the_store(self, storage, accessor):
+    def test_deleting_every_key_leaves_nothing_in_the_store(self, storage, accessor) -> None:
         asyncio.run(storage.write("session/a.json", b"1"))
         asyncio.run(storage.write("session/b.json", b"2"))
 
@@ -106,7 +106,7 @@ class TestTaskStateStoreStorage:
 
         assert accessor.store == {}
 
-    def test_deleting_a_missing_key_is_a_no_op(self, storage, accessor):
+    def test_deleting_a_missing_key_is_a_no_op(self, storage, accessor) -> None:
         asyncio.run(storage.delete("session/missing.json"))
 
         assert accessor.store == {}
@@ -132,13 +132,13 @@ class TestTaskStateStoreStorage:
 
         assert asyncio.run(storage.list("")) == keys
 
-    def test_instances_over_one_task_instance_share_their_keys(self, accessor):
+    def test_instances_over_one_task_instance_share_their_keys(self, accessor) -> None:
         asyncio.run(TaskStateStoreStorage(accessor).write("session/a.json", b"1"))
         asyncio.run(TaskStateStoreStorage(accessor).write("session/b.json", b"2"))
 
         assert asyncio.run(TaskStateStoreStorage(accessor).list("")) == ["session/a.json", "session/b.json"]
 
-    def test_backs_a_snapshot_session_manager(self, storage, accessor):
+    def test_backs_a_snapshot_session_manager(self, storage, accessor) -> None:
         session_manager = SnapshotSessionManager("run-1", storage=storage)
         agent = Agent(
             model=_OneToolCallModel("lookup", {}), session_manager=session_manager, callback_handler=None

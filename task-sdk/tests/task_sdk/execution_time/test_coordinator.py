@@ -119,7 +119,7 @@ class TestCoordinatorManager:
         yield
         reset_coordinator_manager()
 
-    def test_from_config_loads_specs_and_resolves_instances(self, sdk_config):
+    def test_from_config_loads_specs_and_resolves_instances(self, sdk_config) -> None:
         sdk_config(
             coordinators=json.dumps(
                 {
@@ -146,7 +146,7 @@ class TestCoordinatorManager:
         assert manager.for_queue("queue-1") is coordinator_for_queue_missing
         assert manager._created_coordinators == {"alpha": coordinator_for_queue_a}
 
-    def test_from_config_empty(self, monkeypatch):
+    def test_from_config_empty(self, monkeypatch) -> None:
         monkeypatch.delenv("AIRFLOW__SDK__COORDINATORS", raising=False)
         monkeypatch.delenv("AIRFLOW__SDK__QUEUE_TO_COORDINATOR", raising=False)
         conf.invalidate_cache()
@@ -155,7 +155,7 @@ class TestCoordinatorManager:
         assert manager._coordinator_specs == {}
         assert manager._queue_to_coordinator == {}
 
-    def test_from_config_rejects_invalid_queue_mapping(self, sdk_config):
+    def test_from_config_rejects_invalid_queue_mapping(self, sdk_config) -> None:
         sdk_config(
             coordinators=json.dumps(
                 {"alpha": {"classpath": f"{_CoordinatorA.__module__}._CoordinatorA", "kwargs": {}}}
@@ -169,7 +169,7 @@ class TestCoordinatorManager:
             CoordinatorManager.from_config()
 
     @pytest.mark.parametrize("bundle_name", ["ghost", ["ghost"]], ids=["unconfigured", "not-a-string"])
-    def test_from_config_rejects_invalid_task_handler_bundle_name(self, sdk_config, bundle_name):
+    def test_from_config_rejects_invalid_task_handler_bundle_name(self, sdk_config, bundle_name) -> None:
         """Validated without importing or constructing the coordinator."""
         sdk_config(
             coordinators=json.dumps(
@@ -185,7 +185,7 @@ class TestCoordinatorManager:
         with pytest.raises(InvalidCoordinatorError, match=r"'boom' sets task_handler_bundle_name="):
             CoordinatorManager.from_config()
 
-    def test_from_config_accepts_configured_task_handler_bundle_name(self, sdk_config):
+    def test_from_config_accepts_configured_task_handler_bundle_name(self, sdk_config) -> None:
         sdk_config(
             coordinators=json.dumps(
                 {
@@ -209,7 +209,7 @@ class TestCoordinatorManager:
         assert manager._queue_to_coordinator == {"queue-boom": "boom"}
         assert manager._created_coordinators == {}
 
-    def test_from_config_ignores_task_handler_bundle_name_of_unrouted_coordinator(self, sdk_config):
+    def test_from_config_ignores_task_handler_bundle_name_of_unrouted_coordinator(self, sdk_config) -> None:
         sdk_config(
             coordinators=json.dumps(
                 {
@@ -265,7 +265,7 @@ class TestCoordinatorManager:
         with pytest.raises(InvalidCoordinatorError, match=expected_match):
             manager.for_queue("queue-bad")
 
-    def test_for_queue_raises_when_spec_missing(self):
+    def test_for_queue_raises_when_spec_missing(self) -> None:
         manager = CoordinatorManager(
             coordinator_specs={},
             queue_to_coordinator={"queue-bad": "missing"},
@@ -276,7 +276,7 @@ class TestCoordinatorManager:
         ):
             manager.for_queue("queue-bad")
 
-    def test_get_coordinator_builds_the_keyed_coordinator_once(self, sdk_config):
+    def test_get_coordinator_builds_the_keyed_coordinator_once(self, sdk_config) -> None:
         sdk_config(
             coordinators=json.dumps(
                 {
@@ -295,7 +295,7 @@ class TestCoordinatorManager:
         assert coordinator.label == "alpha-label"
         assert manager.get_coordinator("alpha") is coordinator
 
-    def test_get_coordinator_raises_when_key_is_not_configured(self, sdk_config):
+    def test_get_coordinator_raises_when_key_is_not_configured(self, sdk_config) -> None:
         sdk_config(coordinators=_coordinators(alpha=_CoordinatorA))
 
         with pytest.raises(
@@ -310,12 +310,12 @@ class TestCoordinatorManager:
             pytest.param({"alpha": {"classpath": "does.not.Exist"}}, True, id="configured"),
         ],
     )
-    def test_has_coordinators(self, sdk_config, coordinators, expected):
+    def test_has_coordinators(self, sdk_config, coordinators, expected) -> None:
         sdk_config(coordinators=json.dumps(coordinators))
 
         assert CoordinatorManager.from_config().has_coordinators() is expected
 
-    def test_get_coordinator_manager_is_cached(self, monkeypatch):
+    def test_get_coordinator_manager_is_cached(self, monkeypatch) -> None:
         monkeypatch.delenv("AIRFLOW__SDK__COORDINATORS", raising=False)
 
         from airflow.sdk.configuration import conf
@@ -338,7 +338,7 @@ class TestCoordinatorManager:
             pytest.param("queue-unmapped", None, id="unmapped-queue"),
         ],
     )
-    def test_extra_for_queue(self, sdk_config, queue, expected):
+    def test_extra_for_queue(self, sdk_config, queue, expected) -> None:
         sdk_config(
             coordinators=json.dumps(
                 {
@@ -356,7 +356,7 @@ class TestCoordinatorManager:
         assert manager.extra_for_queue(queue) == expected
         assert manager._created_coordinators == {}
 
-    def test_extra_not_forwarded_to_constructor(self, sdk_config):
+    def test_extra_not_forwarded_to_constructor(self, sdk_config) -> None:
         """``extra`` is kept separate from ``kwargs`` and never reaches the coordinator constructor."""
         sdk_config(
             coordinators=json.dumps(
@@ -381,7 +381,7 @@ class TestCoordinatorManager:
             "pod_template_file": "/opt/airflow/pod_templates/java.yaml"
         }
 
-    def test_extra_for_queue_does_not_instantiate_coordinator(self, sdk_config):
+    def test_extra_for_queue_does_not_instantiate_coordinator(self, sdk_config) -> None:
         """Reading ``extra`` reads only the spec; a failing constructor must never run."""
         sdk_config(
             coordinators=json.dumps(
@@ -430,7 +430,7 @@ class TestDagParsingCoordinator:
         assert keys == expected
         assert manager._created_coordinators == {}
 
-    def test_get_coordinator_keys_for_class_keeps_config_order(self, sdk_config):
+    def test_get_coordinator_keys_for_class_keeps_config_order(self, sdk_config) -> None:
         sdk_config(
             coordinators=_coordinators(
                 b=_CoordinatorB, third=_CoordinatorA, first=_SubCoordinatorA, second=_CoordinatorA
@@ -508,7 +508,7 @@ class TestDagParsingCoordinator:
         assert manager.get_dag_parsing_coordinator_key(_classpath(_CoordinatorA), "dags") == "a"
 
     @pytest.mark.parametrize("coordinators", [_coordinators(), _coordinators(b=_CoordinatorB)])
-    def test_no_coordinator_of_the_class_cannot_parse(self, sdk_config, coordinators):
+    def test_no_coordinator_of_the_class_cannot_parse(self, sdk_config, coordinators) -> None:
         sdk_config(coordinators=coordinators)
 
         with pytest.raises(InvalidCoordinatorError) as exc_info:
@@ -518,7 +518,7 @@ class TestDagParsingCoordinator:
 
         assert str(exc_info.value) == "[sdk] coordinators has no _CoordinatorA"
 
-    def test_the_mapped_coordinator_of_the_class_parses_the_bundle(self, sdk_config):
+    def test_the_mapped_coordinator_of_the_class_parses_the_bundle(self, sdk_config) -> None:
         sdk_config(
             coordinators=_coordinators(a1=_CoordinatorA, a2=_SubCoordinatorA, b=_CoordinatorB),
             dag_bundle_to_coordinator='{"dags": "a2", "other": "a1", "third": "b"}',
@@ -613,7 +613,7 @@ class TestResetCoordinatorManager:
         yield
         reset_coordinator_manager()
 
-    def test_reset_coordinator_manager_also_resets_importer_registries(self):
+    def test_reset_coordinator_manager_also_resets_importer_registries(self) -> None:
         from airflow.sdk.importers import get_importer_registry
 
         get_importer_registry("dags-folder")
@@ -621,7 +621,7 @@ class TestResetCoordinatorManager:
 
         assert get_importer_registry.cache_info().currsize == 0
 
-    def test_reset_importer_registry_also_resets_coordinator_manager(self):
+    def test_reset_importer_registry_also_resets_coordinator_manager(self) -> None:
         from airflow.sdk.importers import reset_importer_registry
 
         get_coordinator_manager()
@@ -638,7 +638,7 @@ class TestConfigYamlCoordinatorsExample:
     CoordinatorManager and constructing every entry keeps the example honest.
     """
 
-    def test_every_example_coordinator_constructs(self, sdk_config):
+    def test_every_example_coordinator_constructs(self, sdk_config) -> None:
         description = retrieve_configuration_description()
         coordinators_example = description["sdk"]["options"]["coordinators"]["example"]
         specs = json.loads(coordinators_example)
@@ -678,7 +678,7 @@ class TestWarmShutdownSignals:
         signal.signal(signal.SIGTERM, original_term)
         signal.signal(signal.SIGINT, original_int)
 
-    def test_installs_handlers_inside_context(self):
+    def test_installs_handlers_inside_context(self) -> None:
         """While the context is active a warm-shutdown handler is installed for both signals."""
         sentinel_term = signal.getsignal(signal.SIGTERM)
         sentinel_int = signal.getsignal(signal.SIGINT)
@@ -695,7 +695,7 @@ class TestWarmShutdownSignals:
         # Both signals share the same warm-shutdown closure.
         assert inside_term is inside_int
 
-    def test_restores_previous_dispositions_on_exit(self):
+    def test_restores_previous_dispositions_on_exit(self) -> None:
         """The exact previous dispositions are restored when the context exits normally."""
 
         def _prev_term(signum, frame):  # pragma: no cover - never invoked
@@ -713,7 +713,7 @@ class TestWarmShutdownSignals:
         assert signal.getsignal(signal.SIGTERM) is _prev_term
         assert signal.getsignal(signal.SIGINT) is _prev_int
 
-    def test_restores_previous_dispositions_on_exception(self):
+    def test_restores_previous_dispositions_on_exception(self) -> None:
         """Dispositions are restored even if the wrapped body raises."""
 
         def _prev_term(signum, frame):  # pragma: no cover - never invoked
@@ -726,7 +726,7 @@ class TestWarmShutdownSignals:
 
         assert signal.getsignal(signal.SIGTERM) is _prev_term
 
-    def test_sigterm_inside_context_does_not_kill(self):
+    def test_sigterm_inside_context_does_not_kill(self) -> None:
         """
         A SIGTERM delivered while supervising must be swallowed, not kill the process.
 

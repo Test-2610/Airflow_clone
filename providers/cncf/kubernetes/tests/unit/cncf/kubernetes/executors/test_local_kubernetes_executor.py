@@ -33,25 +33,25 @@ from tests_common.test_utils.version_compat import AIRFLOW_V_3_0_PLUS
 
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Airflow 3 does not support this executor anymore")
 class TestLocalKubernetesExecutor:
-    def test_supports_pickling(self):
+    def test_supports_pickling(self) -> None:
         assert not LocalKubernetesExecutor.supports_pickling
 
-    def test_supports_sentry(self):
+    def test_supports_sentry(self) -> None:
         assert not LocalKubernetesExecutor.supports_sentry
 
-    def test_is_local_default_value(self):
+    def test_is_local_default_value(self) -> None:
         assert not LocalKubernetesExecutor.is_local
 
-    def test_is_production_default_value(self):
+    def test_is_production_default_value(self) -> None:
         assert LocalKubernetesExecutor.is_production
 
-    def test_serve_logs_default_value(self):
+    def test_serve_logs_default_value(self) -> None:
         assert LocalKubernetesExecutor.serve_logs
 
-    def test_cli_commands_vended(self):
+    def test_cli_commands_vended(self) -> None:
         assert LocalKubernetesExecutor.get_cli_commands()
 
-    def test_slots_occupied_sums_children_without_deprecation(self):
+    def test_slots_occupied_sums_children_without_deprecation(self) -> None:
         local_executor_mock = mock.MagicMock()
         k8s_executor_mock = mock.MagicMock()
         local_executor_mock.slots_occupied = 3
@@ -64,7 +64,7 @@ class TestLocalKubernetesExecutor:
         assert local_kubernetes_executor.slots_occupied == 5
         assert "queued_tasks" not in {c[0] for c in local_executor_mock.method_calls}
 
-    def test_running(self):
+    def test_running(self) -> None:
         local_executor_mock = mock.MagicMock()
         k8s_executor_mock = mock.MagicMock()
         local_kubernetes_executor = LocalKubernetesExecutor(local_executor_mock, k8s_executor_mock)
@@ -78,7 +78,7 @@ class TestLocalKubernetesExecutor:
         assert local_kubernetes_executor.running == local_running_tasks.union(k8s_running_tasks)
         assert len(local_kubernetes_executor.running) == 1
 
-    def test_slots_available(self):
+    def test_slots_available(self) -> None:
         local_executor = LocalExecutor()
         k8s_executor_mock = mock.MagicMock()
         local_kubernetes_executor = LocalKubernetesExecutor(local_executor, k8s_executor_mock)
@@ -86,14 +86,14 @@ class TestLocalKubernetesExecutor:
         # Should be equal to Local Executor default parallelism.
         assert local_kubernetes_executor.slots_available == conf.getint("core", "PARALLELISM")
 
-    def test_kubernetes_executor_knows_its_queue(self):
+    def test_kubernetes_executor_knows_its_queue(self) -> None:
         local_executor_mock = mock.MagicMock()
         k8s_executor_mock = mock.MagicMock()
         LocalKubernetesExecutor(local_executor_mock, k8s_executor_mock)
 
         assert k8s_executor_mock.kubernetes_queue == conf.get("local_kubernetes_executor", "kubernetes_queue")
 
-    def test_log_is_fetched_from_k8s_executor_only_for_k8s_queue(self):
+    def test_log_is_fetched_from_k8s_executor_only_for_k8s_queue(self) -> None:
         local_executor_mock = mock.MagicMock()
         k8s_executor_mock = mock.MagicMock()
         LocalKubernetesExecutor(local_executor_mock, k8s_executor_mock)
@@ -109,7 +109,7 @@ class TestLocalKubernetesExecutor:
         assert logs == []
         assert messages == []
 
-    def test_streaming_log_is_fetched_from_k8s_executor_only_for_k8s_queue(self):
+    def test_streaming_log_is_fetched_from_k8s_executor_only_for_k8s_queue(self) -> None:
         local_executor_mock = mock.MagicMock()
         k8s_executor_mock = mock.MagicMock()
         local_k8s_exec = LocalKubernetesExecutor(local_executor_mock, k8s_executor_mock)
@@ -130,7 +130,7 @@ class TestLocalKubernetesExecutor:
         assert logs == []
         assert messages == []
 
-    def test_send_callback(self):
+    def test_send_callback(self) -> None:
         local_executor_mock = mock.MagicMock()
         k8s_executor_mock = mock.MagicMock()
         local_k8s_exec = LocalKubernetesExecutor(local_executor_mock, k8s_executor_mock)

@@ -35,7 +35,7 @@ def restore_structlog_config():
 
 @mock.patch("sys.argv", ["airflowctl", "version"])
 @mock.patch.object(__main__, "safe_call_command", autospec=True)
-def test_main_writes_client_logs_to_stderr(mock_safe_call_command, capsys):
+def test_main_writes_client_logs_to_stderr(mock_safe_call_command, capsys) -> None:
     mock_safe_call_command.side_effect = lambda function, args: client.log.warning("Server error ")
 
     __main__.main()

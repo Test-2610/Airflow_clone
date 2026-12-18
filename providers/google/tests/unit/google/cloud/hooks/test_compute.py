@@ -182,7 +182,7 @@ class TestGcpComputeHookApiCall:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH.format("ComputeEngineHook.get_compute_instance_template_client"))
-    def test_get_template_should_execute_successfully(self, mock_client):
+    def test_get_template_should_execute_successfully(self, mock_client) -> None:
         self.hook.get_instance_template(
             project_id=PROJECT_ID,
             resource_id=RESOURCE_ID,
@@ -282,7 +282,7 @@ class TestGcpComputeHookApiCall:
         )
 
     @mock.patch(COMPUTE_ENGINE_HOOK_PATH.format("ComputeEngineHook.get_compute_instance_client"))
-    def test_get_instance_should_execute_successfully(self, mock_client):
+    def test_get_instance_should_execute_successfully(self, mock_client) -> None:
         self.hook.get_instance(
             resource_id=RESOURCE_ID,
             zone=ZONE,
@@ -444,7 +444,7 @@ class TestGcpComputeHookApiCall:
     @mock.patch(
         COMPUTE_ENGINE_HOOK_PATH.format("ComputeEngineHook.get_compute_instance_group_managers_client")
     )
-    def test_get_instance_group_manager_should_execute_successfully(self, mock_client):
+    def test_get_instance_group_manager_should_execute_successfully(self, mock_client) -> None:
         self.hook.get_instance_group_manager(
             resource_id=RESOURCE_ID,
             zone=ZONE,
@@ -565,7 +565,7 @@ class TestGcpComputeHookNoDefaultProjectId:
     @mock.patch("airflow.providers.google.cloud.hooks.compute.ComputeEngineHook.get_client_options")
     @mock.patch("airflow.providers.google.cloud.hooks.compute.ComputeEngineHook._authorize")
     @mock.patch("airflow.providers.google.cloud.hooks.compute.build")
-    def test_gce_client_creation(self, mock_build, mock_authorize, mock_get_client_options):
+    def test_gce_client_creation(self, mock_build, mock_authorize, mock_get_client_options) -> None:
         result = self.gce_hook_no_project_id.get_conn()
         mock_build.assert_called_once_with(
             "compute",
@@ -580,7 +580,7 @@ class TestGcpComputeHookNoDefaultProjectId:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.compute.ComputeEngineHook._wait_for_operation_to_complete"
     )
-    def test_start_instance_overridden_project_id(self, wait_for_operation_to_complete, get_conn):
+    def test_start_instance_overridden_project_id(self, wait_for_operation_to_complete, get_conn) -> None:
         start_method = get_conn.return_value.instances.return_value.start
         execute_method = start_method.return_value.execute
         execute_method.return_value = {"name": "operation_id"}
@@ -599,7 +599,7 @@ class TestGcpComputeHookNoDefaultProjectId:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.compute.ComputeEngineHook._wait_for_operation_to_complete"
     )
-    def test_stop_instance_overridden_project_id(self, wait_for_operation_to_complete, get_conn):
+    def test_stop_instance_overridden_project_id(self, wait_for_operation_to_complete, get_conn) -> None:
         stop_method = get_conn.return_value.instances.return_value.stop
         execute_method = stop_method.return_value.execute
         execute_method.return_value = {"name": "operation_id"}
@@ -618,7 +618,7 @@ class TestGcpComputeHookNoDefaultProjectId:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.compute.ComputeEngineHook._wait_for_operation_to_complete"
     )
-    def test_set_machine_type_overridden_project_id(self, wait_for_operation_to_complete, get_conn):
+    def test_set_machine_type_overridden_project_id(self, wait_for_operation_to_complete, get_conn) -> None:
         set_machine_type_method = get_conn.return_value.instances.return_value.setMachineType
         execute_method = set_machine_type_method.return_value.execute
         execute_method.return_value = {"name": "operation_id"}
@@ -684,7 +684,7 @@ class TestGcpComputeHookDefaultProjectId:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.compute.ComputeEngineHook._wait_for_operation_to_complete"
     )
-    def test_start_instance(self, wait_for_operation_to_complete, get_conn, mock_project_id):
+    def test_start_instance(self, wait_for_operation_to_complete, get_conn, mock_project_id) -> None:
         start_method = get_conn.return_value.instances.return_value.start
         execute_method = start_method.return_value.execute
         execute_method.return_value = {"name": "operation_id"}
@@ -705,7 +705,7 @@ class TestGcpComputeHookDefaultProjectId:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.compute.ComputeEngineHook._wait_for_operation_to_complete"
     )
-    def test_start_instance_overridden_project_id(self, wait_for_operation_to_complete, get_conn):
+    def test_start_instance_overridden_project_id(self, wait_for_operation_to_complete, get_conn) -> None:
         start_method = get_conn.return_value.instances.return_value.start
         execute_method = start_method.return_value.execute
         execute_method.return_value = {"name": "operation_id"}
@@ -727,7 +727,7 @@ class TestGcpComputeHookDefaultProjectId:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.compute.ComputeEngineHook._wait_for_operation_to_complete"
     )
-    def test_stop_instance(self, wait_for_operation_to_complete, get_conn, mock_project_id):
+    def test_stop_instance(self, wait_for_operation_to_complete, get_conn, mock_project_id) -> None:
         stop_method = get_conn.return_value.instances.return_value.stop
         execute_method = stop_method.return_value.execute
         execute_method.return_value = {"name": "operation_id"}
@@ -748,7 +748,7 @@ class TestGcpComputeHookDefaultProjectId:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.compute.ComputeEngineHook._wait_for_operation_to_complete"
     )
-    def test_stop_instance_overridden_project_id(self, wait_for_operation_to_complete, get_conn):
+    def test_stop_instance_overridden_project_id(self, wait_for_operation_to_complete, get_conn) -> None:
         stop_method = get_conn.return_value.instances.return_value.stop
         execute_method = stop_method.return_value.execute
         execute_method.return_value = {"name": "operation_id"}
@@ -872,7 +872,7 @@ class TestGcpComputeHookDefaultProjectId:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.compute.ComputeEngineHook._check_global_operation_status"
     )
-    def test_wait_for_operation_to_complete_no_zone(self, mock_operation_status, mock_get_conn):
+    def test_wait_for_operation_to_complete_no_zone(self, mock_operation_status, mock_get_conn) -> None:
         service = "test-service"
         project_id = "test-project"
         operation_name = "test-operation"
@@ -893,7 +893,7 @@ class TestGcpComputeHookDefaultProjectId:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.compute.ComputeEngineHook._check_global_operation_status"
     )
-    def test_wait_for_operation_to_complete_no_zone_error(self, mock_operation_status, mock_get_conn):
+    def test_wait_for_operation_to_complete_no_zone_error(self, mock_operation_status, mock_get_conn) -> None:
         service = "test-service"
         project_id = "test-project"
         operation_name = "test-operation"
@@ -914,7 +914,7 @@ class TestGcpComputeHookDefaultProjectId:
 
     @mock.patch("airflow.providers.google.cloud.hooks.compute.ComputeEngineHook.get_conn")
     @mock.patch("airflow.providers.google.cloud.hooks.compute.ComputeEngineHook._check_zone_operation_status")
-    def test_wait_for_operation_to_complete_with_zone(self, mock_operation_status, mock_get_conn):
+    def test_wait_for_operation_to_complete_with_zone(self, mock_operation_status, mock_get_conn) -> None:
         service = "test-service"
         project_id = "test-project"
         operation_name = "test-operation"

@@ -58,7 +58,7 @@ MOCK_FILES = ["TEST1.csv", "TEST2.csv", "TEST3.csv"]
 
 @mock_aws
 class TestS3ToAzureBlobStorageOperator:
-    def test__init__(self):
+    def test__init__(self) -> None:
         # Create a mock operator with a single set of parameters that are used to test the __init__()
         # constructor. Not every parameter needs to be provided, as this code will also be used to test the
         # default parameters that are configured
@@ -250,7 +250,7 @@ class TestS3ToAzureBlobStorageOperator:
             (["lonely/", "report.csv"], ["lonely/", "report.csv"], []),
         ],
     )
-    def test_strip_overlapping_folder_markers(self, keys, expected_kept, expected_dropped):
+    def test_strip_overlapping_folder_markers(self, keys, expected_kept, expected_dropped) -> None:
         kept, dropped = S3ToAzureBlobStorageOperator._strip_overlapping_folder_markers(keys)
         assert kept == expected_kept
         assert dropped == expected_dropped
@@ -293,7 +293,7 @@ class TestS3ToAzureBlobStorageOperator:
 
     @mock.patch("airflow.providers.microsoft.azure.transfers.s3_to_wasb.S3Hook")
     @mock.patch("airflow.providers.microsoft.azure.transfers.s3_to_wasb.WasbHook")
-    def test__move_file(self, wasb_mock_hook, s3_mock_hook):
+    def test__move_file(self, wasb_mock_hook, s3_mock_hook) -> None:
         # Only a single S3 key is provided, and there are no blobs in the container. This means that this file
         # should be moved, and the move_file method will be executed
         wasb_mock_hook.return_value.get_blobs_list_recursive.return_value = []
@@ -320,7 +320,7 @@ class TestS3ToAzureBlobStorageOperator:
             create_container=False,
         )
 
-    def test__create_key(self):
+    def test__create_key(self) -> None:
         # There are three tests that will be run:
         # 1. Test will a full path
         # 2. Test with a prefix and a file name

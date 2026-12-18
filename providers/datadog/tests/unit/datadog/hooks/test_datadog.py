@@ -62,24 +62,24 @@ class TestDatadogHook:
 
     @mock.patch("airflow.providers.datadog.hooks.datadog.initialize")
     @mock.patch("airflow.providers.datadog.hooks.datadog.DatadogHook.get_connection")
-    def test_api_key_required(self, mock_get_connection, mock_initialize):
+    def test_api_key_required(self, mock_get_connection, mock_initialize) -> None:
         mock_get_connection.return_value = Connection()
         with pytest.raises(AirflowException) as ctx:
             DatadogHook()
         assert str(ctx.value) == "api_key must be specified in the Datadog connection details"
 
-    def test_validate_response_valid(self):
+    def test_validate_response_valid(self) -> None:
         try:
             self.hook.validate_response({"status": "ok"})
         except AirflowException:
             self.fail("Unexpected AirflowException raised")
 
-    def test_validate_response_invalid(self):
+    def test_validate_response_invalid(self) -> None:
         with pytest.raises(AirflowException):
             self.hook.validate_response({"status": "error"})
 
     @mock.patch("airflow.providers.datadog.hooks.datadog.api.Metric.send")
-    def test_send_metric(self, mock_send):
+    def test_send_metric(self, mock_send) -> None:
         mock_send.return_value = {"status": "ok"}
         self.hook.send_metric(
             METRIC_NAME,
@@ -99,7 +99,7 @@ class TestDatadogHook:
 
     @mock.patch("airflow.providers.datadog.hooks.datadog.api.Metric.query")
     @mock.patch("airflow.providers.datadog.hooks.datadog.time.time")
-    def test_query_metric(self, mock_time, mock_query):
+    def test_query_metric(self, mock_time, mock_query) -> None:
         now = 12345
         mock_time.return_value = now
         mock_query.return_value = {"status": "ok"}
@@ -111,7 +111,7 @@ class TestDatadogHook:
         )
 
     @mock.patch("airflow.providers.datadog.hooks.datadog.api.Event.create")
-    def test_post_event(self, mock_create):
+    def test_post_event(self, mock_create) -> None:
         mock_create.return_value = {"status": "ok"}
         self.hook.post_event(
             TITLE,

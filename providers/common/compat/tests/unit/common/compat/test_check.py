@@ -26,7 +26,7 @@ from airflow.providers.common.compat.check import require_provider_version
 from airflow.providers.common.compat.sdk import AirflowOptionalProviderFeatureException
 
 
-def test_decorator_usage_without_parentheses():
+def test_decorator_usage_without_parentheses() -> None:
     with pytest.raises(TypeError):
 
         @require_provider_version
@@ -34,7 +34,7 @@ def test_decorator_usage_without_parentheses():
             pass
 
 
-def test_empty_provider_name_and_version():
+def test_empty_provider_name_and_version() -> None:
     with pytest.raises(ValueError, match="decorator must be used with two arguments"):
 
         @require_provider_version("", "")
@@ -42,7 +42,7 @@ def test_empty_provider_name_and_version():
             pass
 
 
-def test_invalid_provider_name():
+def test_invalid_provider_name() -> None:
     expected_error = (
         "Full `provider_name` must be provided starting with 'apache-airflow-providers-', "
         "got `invalid-provider-name`."

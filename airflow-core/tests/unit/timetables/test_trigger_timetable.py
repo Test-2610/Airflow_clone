@@ -327,7 +327,7 @@ def test_hourly_delta_trigger_catchup_next_info(
     assert next_info == expected
 
 
-def test_cron_trigger_next_info_with_interval():
+def test_cron_trigger_next_info_with_interval() -> None:
     # Runs every Monday on 16:30, covering the day before the run.
     timetable = CronTriggerTimetable(
         "30 16 * * MON",
@@ -348,7 +348,7 @@ def test_cron_trigger_next_info_with_interval():
     )
 
 
-def test_partition_key_uses_timetable_timezone():
+def test_partition_key_uses_timetable_timezone() -> None:
     """Regression: partition_key reflects the local partition date, not the UTC instant.
 
     For an Asia/Taipei daily timetable the 2026-02-15 partition fires at Taipei
@@ -510,7 +510,7 @@ NEXT = DagRunInfo.exact(pendulum.datetime(year=2024, month=8, day=16, hour=3))
         (datetime.timedelta(minutes=10), WAY_AFTER, NEXT),
     ],
 )
-def test_run_immediately(catchup, run_immediately, current_time, correct_interval):
+def test_run_immediately(catchup, run_immediately, current_time, correct_interval) -> None:
     timetable = CronTriggerTimetable(
         "0 3 * * *",
         timezone=utc,
@@ -525,7 +525,7 @@ def test_run_immediately(catchup, run_immediately, current_time, correct_interva
 
 
 @pytest.mark.parametrize("catchup", [True, False])
-def test_run_immediately_fast_dag(catchup):
+def test_run_immediately_fast_dag(catchup) -> None:
     timetable = CronTriggerTimetable(
         "*/10 3 * * *",  # Runs every 10 minutes, so falls back to 5 min hardcoded limit on buffer time
         timezone=utc,
@@ -547,7 +547,7 @@ def test_run_immediately_fast_dag(catchup):
         (pendulum.datetime(2025, 1, 1, minute=35), pendulum.datetime(2025, 1, 1, hour=1)),
     ],
 )
-def test_multi_run_first(start_date, expected):
+def test_multi_run_first(start_date, expected) -> None:
     timetable = MultipleCronTriggerTimetable("@hourly", "30 * * * *", timezone=utc)
     next_info = timetable.next_dagrun_info(
         last_automated_data_interval=None,
@@ -563,7 +563,7 @@ def test_multi_run_first(start_date, expected):
         (pendulum.datetime(2025, 1, 1, minute=30), pendulum.datetime(2025, 1, 1, hour=1)),
     ],
 )
-def test_multi_run_next_catchup(last, expected):
+def test_multi_run_next_catchup(last, expected) -> None:
     timetable = MultipleCronTriggerTimetable("@hourly", "30 * * * *", timezone=utc)
     next_info = timetable.next_dagrun_info(
         last_automated_data_interval=DataInterval.exact(last),
@@ -595,7 +595,7 @@ def test_multi_run_next_catchup(last, expected):
         ),
     ],
 )
-def test_multi_run_next_no_catchup(last, current_time, expected):
+def test_multi_run_next_no_catchup(last, current_time, expected) -> None:
     timetable = MultipleCronTriggerTimetable("@hourly", "30 * * * *", timezone=utc)
     with time_machine.travel(current_time):
         next_info = timetable.next_dagrun_info(
@@ -605,7 +605,7 @@ def test_multi_run_next_no_catchup(last, current_time, expected):
     assert next_info == DagRunInfo.exact(expected)
 
 
-def test_multi_serialization():
+def test_multi_serialization() -> None:
     timetable = MultipleCronTriggerTimetable(
         "@every 30s",
         "*/2 * * * *",
@@ -632,7 +632,7 @@ def test_multi_serialization():
 
 @pytest.mark.db_test
 @pytest.mark.need_serialized_dag
-def test_latest_run_no_history(dag_maker, session):
+def test_latest_run_no_history(dag_maker, session) -> None:
     start_date = pendulum.datetime(2026, 1, 1)
     with dag_maker(
         "test",
@@ -654,7 +654,7 @@ def test_latest_run_no_history(dag_maker, session):
 
 @pytest.mark.db_test
 @pytest.mark.need_serialized_dag
-def test_latest_run_with_run(dag_maker, session):
+def test_latest_run_with_run(dag_maker, session) -> None:
     """
     This ensures that the dag processor will figure out the next run correctly
     """
@@ -720,7 +720,7 @@ def test_latest_run_with_run(dag_maker, session):
         ),
     ],
 )
-def test_run_info_from_dag_run(schedule, expected, dag_maker, session):
+def test_run_info_from_dag_run(schedule, expected, dag_maker, session) -> None:
     with dag_maker(
         "test",
         start_date=START_DATE,
@@ -774,7 +774,7 @@ def test_run_info_from_dag_run(schedule, expected, dag_maker, session):
         ),
     ],
 )
-def test_next_dagrun_info_v2(schedule, expected, dag_maker, session):
+def test_next_dagrun_info_v2(schedule, expected, dag_maker, session) -> None:
     """
     This ensures that the dag processor will figure out the next run correctly
     """
@@ -869,7 +869,7 @@ def test_cron_partition_next_dagrun_info_v2_branches(
         ),
     ],
 )
-def test_next_run_info_from_dag_model(schedule, partition_key, expected, dag_maker, session):
+def test_next_run_info_from_dag_model(schedule, partition_key, expected, dag_maker, session) -> None:
     with dag_maker(
         "test",
         start_date=START_DATE,
@@ -1198,7 +1198,7 @@ def test_run_immediately_does_not_pick_future_run(get_info: typing.Callable[[], 
     assert info.run_after == pendulum.DateTime(2024, 11, 2, 5, tzinfo=utc)
 
 
-def test_cron_timetables_are_hashable():
+def test_cron_timetables_are_hashable() -> None:
     timetable = CronTriggerTimetable("0 0 * * *", timezone="UTC")
     same = CronTriggerTimetable("0 0 * * *", timezone="UTC")
     assert timetable == same

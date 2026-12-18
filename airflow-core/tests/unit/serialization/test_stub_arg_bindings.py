@@ -141,23 +141,23 @@ from airflow.serialization.stub_arg_bindings import _infer_value_schema
         ),
     ],
 )
-def test_infer_value_schema(annotation, expected):
+def test_infer_value_schema(annotation, expected) -> None:
     assert _infer_value_schema(annotation) == expected
 
 
-def test_infer_value_schema_cache_returns_isolated_copies():
+def test_infer_value_schema_cache_returns_isolated_copies() -> None:
     first = _infer_value_schema(dict)
     second = _infer_value_schema(dict)
     assert first == second
     assert first is not second, "callers embed and serialize the fragment, so it must not alias the cache"
 
 
-def test_infer_value_schema_unhashable_annotation_generates_uncached():
+def test_infer_value_schema_unhashable_annotation_generates_uncached() -> None:
     annotation = typing.Annotated[int, {"unhashable": True}]
     assert _infer_value_schema(annotation) == {"type": "integer", "format": "int64"}
 
 
-def test_infer_value_schema_degrades_on_pydantic_typeerror(monkeypatch):
+def test_infer_value_schema_degrades_on_pydantic_typeerror(monkeypatch) -> None:
     """A bare TypeError from pydantic degrades to no schema rather than crashing Dag serialization."""
     from airflow.serialization import stub_arg_bindings
 

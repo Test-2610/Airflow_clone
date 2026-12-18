@@ -44,7 +44,7 @@ class TestAnalyticsOperator:
             engine=mock_engine,
         )
 
-    def test_execute_success(self, operator, mock_engine):
+    def test_execute_success(self, operator, mock_engine) -> None:
         mock_engine.execute_query.return_value = {
             "col1": [1, 2, 3, 4, 5],
             "col2": ["dave", "bob", "alice", "carol", "eve"],
@@ -57,7 +57,7 @@ class TestAnalyticsOperator:
         assert "col1" in result
         assert "col2" in result
 
-    def test_execute_uses_overridden_max_rows_limit(self, operator, mock_engine):
+    def test_execute_uses_overridden_max_rows_limit(self, operator, mock_engine) -> None:
         operator.max_rows_check = 3
         mock_engine.execute_query.return_value = {"col1": [1, 2, 3]}
 
@@ -67,7 +67,7 @@ class TestAnalyticsOperator:
         assert "Skipped" not in result
         assert "col1" in result
 
-    def test_json_output_format(self, mock_engine):
+    def test_json_output_format(self, mock_engine) -> None:
         datasource_config = DataSourceConfig(
             conn_id="aws_default", table_name="users_data", uri="s3://bucket/path", format="parquet"
         )
@@ -95,7 +95,7 @@ class TestAnalyticsOperator:
         assert json_result[0]["data"][1] == {"id": 2, "name": "B", "value": 20.2}
         assert json_result[0]["data"][2] == {"id": 3, "name": "C", "value": 30.3}
 
-    def test_tabulate_output_format(self, mock_engine):
+    def test_tabulate_output_format(self, mock_engine) -> None:
         datasource_config = DataSourceConfig(
             conn_id="aws_default", table_name="users_data", uri="s3://bucket/path", format="parquet"
         )
@@ -117,7 +117,7 @@ class TestAnalyticsOperator:
         assert "product" in result
         assert "Results: SELECT * FROM users_data" in result
 
-    def test_unsupported_output_format(self, mock_engine):
+    def test_unsupported_output_format(self, mock_engine) -> None:
         datasource_config = DataSourceConfig(
             conn_id="aws_default", table_name="users_data", uri="s3://bucket/path", format="parquet"
         )
@@ -132,7 +132,7 @@ class TestAnalyticsOperator:
         with pytest.raises(ValueError, match="Unsupported output format"):
             operator.execute(context={})
 
-    def test_execute_with_local_csv(self):
+    def test_execute_with_local_csv(self) -> None:
         with tempfile.NamedTemporaryFile(mode="w", suffix=".csv", delete=False) as f:
             f.write("name,age\nAlice,30\nBob,25\n")
             csv_path = f.name

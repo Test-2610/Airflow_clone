@@ -65,7 +65,7 @@ def completed_run() -> _CompletedRun:
     return _CompletedRun(client=client, run_id=run_id, state=state, ti_states=ti_states)
 
 
-def test_task_succeeded(completed_run: _CompletedRun):
+def test_task_succeeded(completed_run: _CompletedRun) -> None:
     """Run and task succeed -- the task errors on any goroutine mismatch, so this
     proves the injected client was used safely."""
     assert completed_run.state == "success", (
@@ -74,7 +74,7 @@ def test_task_succeeded(completed_run: _CompletedRun):
     assert completed_run.ti_states.get(_TASK_ID) == "success", completed_run.ti_states
 
 
-def test_concurrent_faster_than_sequential(completed_run: _CompletedRun):
+def test_concurrent_faster_than_sequential(completed_run: _CompletedRun) -> None:
     """Concurrent pull-and-process beats the sequential loop."""
     value = completed_run.xcom(_TASK_ID)
     assert isinstance(value, dict), (
@@ -92,6 +92,6 @@ def test_concurrent_faster_than_sequential(completed_run: _CompletedRun):
     )
 
 
-def test_num_xcoms(completed_run: _CompletedRun):
+def test_num_xcoms(completed_run: _CompletedRun) -> None:
     """The task reports the batch size it pulled."""
     assert completed_run.xcom(_TASK_ID).get("num_xcoms") == 10

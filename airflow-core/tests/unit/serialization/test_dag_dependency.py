@@ -23,7 +23,7 @@ from airflow.serialization.dag_dependency import DagDependency
 
 class TestDagDependency:
     @pytest.mark.parametrize("dep_type", ("asset", "asset-alias", "asset-name-ref", "asset-uri-ref"))
-    def test_node_id_with_asset(self, dep_type):
+    def test_node_id_with_asset(self, dep_type) -> None:
         dag_dep = DagDependency(
             source=dep_type,
             target="target",
@@ -33,7 +33,7 @@ class TestDagDependency:
         )
         assert dag_dep.node_id == f"{dep_type}:id"
 
-    def test_node_id(self):
+    def test_node_id(self) -> None:
         dag_dep = DagDependency(
             source="source",
             target="target",

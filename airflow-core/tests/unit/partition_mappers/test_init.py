@@ -20,7 +20,7 @@ import airflow.partition_mappers
 import airflow.sdk
 
 
-def test_package_root_exports_match_sdk():
+def test_package_root_exports_match_sdk() -> None:
     """Every partition-mapper symbol exported from airflow.sdk must also be exported from the core package root."""
     sdk_names = {
         name

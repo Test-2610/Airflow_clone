@@ -35,5 +35,5 @@ class TestFormatColumnsForPrompt:
             ),
         ],
     )
-    def test_joins_columns_with_comma(self, columns, expected):
+    def test_joins_columns_with_comma(self, columns, expected) -> None:
         assert format_columns_for_prompt(columns) == expected

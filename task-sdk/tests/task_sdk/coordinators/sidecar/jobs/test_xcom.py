@@ -104,11 +104,11 @@ class _DeserializeOnlyXCom(BaseXCom):
         pytest.param(_PurgeOnlyXCom, True, id="purge"),
     ],
 )
-def test_runs_in_sidecar(xcom, expected):
+def test_runs_in_sidecar(xcom, expected) -> None:
     assert runs_in_sidecar(xcom) is expected
 
 
-def test_store_call_passes_the_coordinate_to_the_backend():
+def test_store_call_passes_the_coordinate_to_the_backend() -> None:
     ti_id = uuid7()
     call = StoreXCom.build(XComCoordinate("dag", "run", "task", ti_id), -1, "return_value", {"orders": 12})
 
@@ -137,7 +137,7 @@ def test_store_call_passes_the_coordinate_to_the_backend():
         pytest.param(_LoadXCom, object(), "s3://bucket/xcom.json", "TypeError: ", id="cannot-encode"),
     ],
 )
-def test_load_call_fails_when_the_value_cannot_be_sent(xcom, loaded, row, expected):
+def test_load_call_fails_when_the_value_cannot_be_sent(xcom, loaded, row, expected) -> None:
     """A row the backend cannot turn into a value fails the read, rather than reaching the runtime raw."""
     _LoadXCom.loaded = loaded
 
@@ -150,7 +150,7 @@ def test_load_call_fails_when_the_value_cannot_be_sent(xcom, loaded, row, expect
 _CALL_TYPES = (StoreXCom, LoadXCom, LoadManyXCom, PurgeXCom)
 
 
-def test_the_job_has_a_handler_for_each_of_its_calls():
+def test_the_job_has_a_handler_for_each_of_its_calls() -> None:
     assert dict(router.handlers) == {
         StoreXCom: store,
         LoadXCom: load,
@@ -160,7 +160,7 @@ def test_the_job_has_a_handler_for_each_of_its_calls():
 
 
 @pytest.mark.parametrize("call_type", _CALL_TYPES)
-def test_an_xcom_call_fails_with_an_xcom_backend_error(call_type):
+def test_an_xcom_call_fails_with_an_xcom_backend_error(call_type) -> None:
     assert call_type.error_type is XComBackendError
     assert call_type.error_code is ErrorType.XCOM_BACKEND_ERROR
 
@@ -174,20 +174,20 @@ _XCOM_CALLS = [
 
 
 @pytest.mark.parametrize("call", _XCOM_CALLS, ids=lambda call: type(call).__name__)
-def test_an_xcom_call_has_no_timeout_and_no_fallback(call):
+def test_an_xcom_call_has_no_timeout_and_no_fallback(call) -> None:
     """An XCom upload can take as long as the task may, so it has no limit of its own."""
     assert call.get_timeout() is None
     assert call.get_fallback("boom") is None
 
 
 @pytest.mark.parametrize("call", _XCOM_CALLS, ids=lambda call: type(call).__name__)
-def test_an_xcom_call_leaves_its_payload_out_of_its_repr(call):
+def test_an_xcom_call_leaves_its_payload_out_of_its_repr(call) -> None:
     """The sidecar logs a failed call by its repr, which must not hold XCom values."""
     assert "secret" not in repr(call)
     assert "summary" in repr(call)
 
 
-def test_store_call_fails_when_the_value_cannot_be_decoded():
+def test_store_call_fails_when_the_value_cannot_be_decoded() -> None:
     """Keeping such a value in the XCom row would put the payload in the database."""
     call = StoreXCom.build(
         XComCoordinate("dag", "run", "task", uuid7()),
@@ -201,14 +201,14 @@ def test_store_call_fails_when_the_value_cannot_be_decoded():
     assert isinstance(outcome, SidecarCallFailed)
 
 
-def test_load_many_call_loads_each_row():
+def test_load_many_call_loads_each_row() -> None:
     result = load_many(LoadManyXCom(key="return_value", rows=["a", "b"]), SidecarContext(xcom=_RowLoadXCom))
 
     assert result == XComValues(values=["loaded a", "loaded b"])
 
 
 @mock.patch.object(_PurgeOnlyXCom, "purge", autospec=True)
-def test_purge_call_purges_the_row(mock_purge):
+def test_purge_call_purges_the_row(mock_purge) -> None:
     call = PurgeXCom(key="return_value", row="s3://bucket/xcom.json")
 
     assert purge(call, SidecarContext(xcom=_PurgeOnlyXCom)) == XComValue()

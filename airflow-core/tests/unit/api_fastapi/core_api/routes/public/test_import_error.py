@@ -262,12 +262,12 @@ class TestGetImportError:
             ),
         }
 
-    def test_should_raises_401_unauthenticated(self, unauthenticated_test_client, import_errors):
+    def test_should_raises_401_unauthenticated(self, unauthenticated_test_client, import_errors) -> None:
         import_error_id = import_errors[0].id
         response = unauthenticated_test_client.get(f"/importErrors/{import_error_id}")
         assert response.status_code == 401
 
-    def test_should_raises_403_unauthorized(self, unauthorized_test_client, import_errors):
+    def test_should_raises_403_unauthorized(self, unauthorized_test_client, import_errors) -> None:
         import_error_id = import_errors[0].id
         response = unauthorized_test_client.get(f"/importErrors/{import_error_id}")
         assert response.status_code == 403
@@ -838,11 +838,11 @@ class TestGetImportErrors:
             (filename, source_references[filename]) for filename in expected_filenames
         ]
 
-    def test_should_raises_401_unauthenticated(self, unauthenticated_test_client):
+    def test_should_raises_401_unauthenticated(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/importErrors")
         assert response.status_code == 401
 
-    def test_should_raises_403_unauthorized(self, unauthorized_test_client):
+    def test_should_raises_403_unauthorized(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/importErrors")
         assert response.status_code == 403
 

@@ -65,7 +65,7 @@ from tests_common.test_utils.config import conf_vars
 
 @pytest.mark.parametrize("batch_asset_events", [False, True])
 @pytest.mark.parametrize("event_count", [0, 1, 3])
-def test_group_asset_events(batch_asset_events, event_count):
+def test_group_asset_events(batch_asset_events, event_count) -> None:
     timetable = AssetTriggeredTimetable(Asset("a"), batch_asset_events=batch_asset_events)
     triggered_date = DateTime(2026, 10, 7, tzinfo=UTC)
     events = [
@@ -533,7 +533,7 @@ def test_run_ordering_inheritance(core_asset_timetable) -> None:
         SdkAssetOrTimeSchedule,
     ],
 )
-def test_batch_asset_events_roundtrip(timetable_type, batch_asset_events):
+def test_batch_asset_events_roundtrip(timetable_type, batch_asset_events) -> None:
     asset = Asset("test")
     kwargs = {}
     if timetable_type is CoreAssetOrTimeSchedule:
@@ -556,7 +556,7 @@ def test_batch_asset_events_roundtrip(timetable_type, batch_asset_events):
 @pytest.mark.parametrize(
     "timetable_type", [AssetTriggeredTimetable, PartitionedAssetTimetable, CoreAssetOrTimeSchedule]
 )
-def test_batching_configuration(configured, explicit, timetable_type):
+def test_batching_configuration(configured, explicit, timetable_type) -> None:
     kwargs = {"timetable": NullTimetable()} if timetable_type is CoreAssetOrTimeSchedule else {}
     if explicit is not None:
         kwargs["batch_asset_events"] = explicit
@@ -570,7 +570,7 @@ def test_batching_configuration(configured, explicit, timetable_type):
 @pytest.mark.parametrize(
     "timetable_type", [AssetTriggeredTimetable, PartitionedAssetTimetable, CoreAssetOrTimeSchedule]
 )
-def test_compound_asset_condition_requires_batching(batch_asset_events, nested, timetable_type):
+def test_compound_asset_condition_requires_batching(batch_asset_events, nested, timetable_type) -> None:
     condition = Asset("a") & Asset("b")
     if nested:
         condition = Asset("c") | condition
@@ -585,7 +585,7 @@ def test_compound_asset_condition_requires_batching(batch_asset_events, nested, 
 @pytest.mark.parametrize(
     "timetable_type", [AssetTriggeredTimetable, PartitionedAssetTimetable, CoreAssetOrTimeSchedule]
 )
-def test_compound_asset_condition_defaults_to_batching(configured, timetable_type):
+def test_compound_asset_condition_defaults_to_batching(configured, timetable_type) -> None:
     kwargs = {"timetable": NullTimetable()} if timetable_type is CoreAssetOrTimeSchedule else {}
     with conf_vars({("scheduler", "batch_asset_events"): str(configured)}):
         timetable = timetable_type(assets=Asset("a") & Asset("b"), **kwargs)
@@ -593,7 +593,7 @@ def test_compound_asset_condition_defaults_to_batching(configured, timetable_typ
     timetable.validate()
 
 
-def test_or_condition_can_disable_batching():
+def test_or_condition_can_disable_batching() -> None:
     AssetTriggeredTimetable(assets=Asset("a") | Asset("b"), batch_asset_events=False).validate()
 
 
@@ -601,7 +601,7 @@ def test_or_condition_can_disable_batching():
 @pytest.mark.parametrize(
     "timetable_type", [AssetTriggeredTimetable, PartitionedAssetTimetable, CoreAssetOrTimeSchedule]
 )
-def test_legacy_asset_timetable_defaults_to_batching(timetable_type, configured):
+def test_legacy_asset_timetable_defaults_to_batching(timetable_type, configured) -> None:
     kwargs = {"timetable": NullTimetable()} if timetable_type is CoreAssetOrTimeSchedule else {}
     serialized = encode_timetable(timetable_type(assets=Asset("test"), **kwargs))
     del serialized["__var"]["batch_asset_events"]
@@ -625,7 +625,7 @@ class TestAssetConditionWithTimetable:
         """Fixture to create test assets and corresponding models."""
         return [Asset(uri=f"test://asset{i}", name=f"hello{i}") for i in range(1, 3)]
 
-    def test_asset_dag_run_queue_processing(self, session, dag_maker, create_test_assets):
+    def test_asset_dag_run_queue_processing(self, session, dag_maker, create_test_assets) -> None:
         from airflow.assets.evaluation import AssetEvaluator
 
         assets = create_test_assets
@@ -659,7 +659,7 @@ class TestAssetConditionWithTimetable:
                 cond = dag.timetable.asset_condition
                 assert evaluator.run(cond, {asset_uri: status}), "DAG trigger evaluation failed"
 
-    def test_dag_with_complex_asset_condition(self, dag_maker):
+    def test_dag_with_complex_asset_condition(self, dag_maker) -> None:
         # Create Asset instances
         asset1 = Asset(uri="test://asset1", name="hello1")
         asset2 = Asset(uri="test://asset2", name="hello2")

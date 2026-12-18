@@ -265,7 +265,7 @@ class TestServiceAccountAnnotations:
             ),
         ],
     )
-    def test_annotations_are_added(self, values, show_only, expected_annotations):
+    def test_annotations_are_added(self, values, show_only, expected_annotations) -> None:
         k8s_objects = render_chart(
             values=values,
             show_only=[show_only],
@@ -282,7 +282,7 @@ class TestServiceAccountAnnotations:
             assert k in obj["metadata"]["annotations"]
             assert v == obj["metadata"]["annotations"][k]
 
-    def test_tpl_rendered_multiple_annotations(self):
+    def test_tpl_rendered_multiple_annotations(self) -> None:
         """Test that multiple annotations render correctly with tpl."""
         k8s_objects = render_chart(
             values={
@@ -319,7 +319,7 @@ class TestServiceAccountAnnotations:
             ("statsd", "templates/statsd/statsd-serviceaccount.yaml"),
         ],
     )
-    def test_tpl_rendered_annotations_airflow_3(self, values_key, show_only):
+    def test_tpl_rendered_annotations_airflow_3(self, values_key, show_only) -> None:
         """Test SA annotations support tpl rendering for Airflow 3.x components."""
         k8s_objects = render_chart(
             values={
@@ -339,7 +339,7 @@ class TestServiceAccountAnnotations:
         annotations = k8s_objects[0]["metadata"]["annotations"]
         assert annotations["iam.gke.io/gcp-service-account"] == "release-name-sa@project.iam"
 
-    def test_tpl_rendered_annotations_celery_worker(self):
+    def test_tpl_rendered_annotations_celery_worker(self) -> None:
         """Test Celery worker SA annotations support tpl rendering."""
         k8s_objects = render_chart(
             values={
@@ -359,7 +359,7 @@ class TestServiceAccountAnnotations:
         annotations = k8s_objects[0]["metadata"]["annotations"]
         assert annotations["iam.gke.io/gcp-service-account"] == "release-name-worker@project.iam"
 
-    def test_tpl_rendered_annotations_kubernetes_worker(self):
+    def test_tpl_rendered_annotations_kubernetes_worker(self) -> None:
         """Test worker-kubernetes-serviceaccount.yaml support tpl rendering."""
         k8s_objects = render_chart(
             values={
@@ -540,7 +540,7 @@ class TestServiceAccountAnnotations:
 class TestPerComponentPodAnnotations:
     """Tests Per Component Pod Annotations."""
 
-    def test_annotations_are_added(self, values, show_only, expected_annotations):
+    def test_annotations_are_added(self, values, show_only, expected_annotations) -> None:
         k8s_objects = render_chart(
             values=values,
             show_only=[show_only],
@@ -558,7 +558,7 @@ class TestPerComponentPodAnnotations:
             assert k in annotations
             assert v == annotations[k]
 
-    def test_precedence(self, values, show_only, expected_annotations):
+    def test_precedence(self, values, show_only, expected_annotations) -> None:
         values_global_annotations = {"airflowPodAnnotations": {k: "GLOBAL" for k in expected_annotations}}
 
         values_merged = {**values, **values_global_annotations}
@@ -580,7 +580,7 @@ class TestPerComponentPodAnnotations:
             assert k in annotations
             assert v == annotations[k]
 
-    def test_pod_annotations_are_templated(self, values, show_only, expected_annotations):
+    def test_pod_annotations_are_templated(self, values, show_only, expected_annotations) -> None:
         k8s_objects = render_chart(
             values=values,
             show_only=[show_only],
@@ -591,7 +591,7 @@ class TestPerComponentPodAnnotations:
         assert annotations["example"] == expected_annotations["example"]
         assert "test" not in annotations
 
-    def test_airflow_pod_annotations_are_templated(self, values, show_only, expected_annotations):
+    def test_airflow_pod_annotations_are_templated(self, values, show_only, expected_annotations) -> None:
         templated_values = copy.deepcopy(values)
         templated_values["airflowPodAnnotations"] = {"global-release": "{{ .Release.Name }}"}
 
@@ -616,7 +616,7 @@ class TestPerComponentPodAnnotations:
 class TestRedisAnnotations:
     """Tests Redis Annotations."""
 
-    def test_redis_annotations_are_added(self):
+    def test_redis_annotations_are_added(self) -> None:
         # Test Case
         values = {"redis": {"annotations": {"example": "redis"}}}
         show_only = "templates/redis/redis-statefulset.yaml"
@@ -655,7 +655,7 @@ class TestJobAnnotationsTemplating:
             ),
         ],
     )
-    def test_job_annotations_are_templated(self, values, show_only):
+    def test_job_annotations_are_templated(self, values, show_only) -> None:
         templated_values = copy.deepcopy(values)
         templated_values["airflowPodAnnotations"] = {"global-ann": "{{ .Release.Name }}"}
         k8s_objects = render_chart(

@@ -162,17 +162,17 @@ class TestCeleryExecutor:
         db.clear_db_jobs()
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="Airflow 3.2+ prefers new configuration")
-    def test_sentry_integration(self):
+    def test_sentry_integration(self) -> None:
         assert CeleryExecutor.sentry_integration == "sentry_sdk.integrations.celery.CeleryIntegration"
 
     @pytest.mark.skipif(AIRFLOW_V_3_2_PLUS, reason="Test only for Airflow < 3.2")
-    def test_supports_sentry(self):
+    def test_supports_sentry(self) -> None:
         assert CeleryExecutor.supports_sentry
 
-    def test_cli_commands_vended(self):
+    def test_cli_commands_vended(self) -> None:
         assert CeleryExecutor.get_cli_commands()
 
-    def test_celery_executor_init_with_args_kwargs(self):
+    def test_celery_executor_init_with_args_kwargs(self) -> None:
         """Test that CeleryExecutor properly passes args and kwargs to BaseExecutor."""
         parallelism = 50
         team_name = "test_team"
@@ -191,7 +191,7 @@ class TestCeleryExecutor:
             assert executor.conf.team_name == team_name
 
     @pytest.mark.backend("mysql", "postgres")
-    def test_exception_propagation(self, caplog):
+    def test_exception_propagation(self, caplog) -> None:
         caplog.set_level(
             logging.ERROR, logger="airflow.providers.celery.executors.celery_executor_utils.BulkStateFetcher"
         )
@@ -208,7 +208,7 @@ class TestCeleryExecutor:
         + ("trigger_workloads" if AIRFLOW_V_3_4_PLUS else "trigger_tasks")
     )
     @mock.patch(f"{stats_reference}.gauge")
-    def test_gauge_executor_metrics(self, mock_stats_gauge, mock_trigger, mock_sync):
+    def test_gauge_executor_metrics(self, mock_stats_gauge, mock_trigger, mock_sync) -> None:
         executor = celery_executor.CeleryExecutor()
         executor.heartbeat()
         calls = [
@@ -297,7 +297,7 @@ class TestCeleryExecutor:
             pytest.param(["airflow", "tasks", "run"], False, id="complete-command"),
         ],
     )
-    def test_command_validation(self, command, raise_exception):
+    def test_command_validation(self, command, raise_exception) -> None:
         """Check that we validate _on the receiving_ side, not just sending side"""
         expected_context = contextlib.nullcontext()
         if raise_exception:
@@ -347,7 +347,7 @@ class TestCeleryExecutor:
 
     @pytest.mark.backend("mysql", "postgres")
     @time_machine.travel("2020-01-01", tick=False)
-    def test_try_adopt_task_instances(self, clean_dags_dagruns_and_dagbundles, testing_dag_bundle):
+    def test_try_adopt_task_instances(self, clean_dags_dagruns_and_dagbundles, testing_dag_bundle) -> None:
         start_date = timezone.utcnow() - timedelta(days=2)
 
         with DAG("test_try_adopt_task_instances_none", schedule=None) as dag:
@@ -423,7 +423,7 @@ class TestCeleryExecutor:
 
     @pytest.mark.backend("mysql", "postgres")
     @mock.patch("airflow.providers.celery.executors.celery_executor.CeleryExecutor.fail")
-    def test_revoke_task(self, mock_fail, clean_dags_dagruns_and_dagbundles, testing_dag_bundle):
+    def test_revoke_task(self, mock_fail, clean_dags_dagruns_and_dagbundles, testing_dag_bundle) -> None:
         start_date = timezone.utcnow() - timedelta(days=2)
 
         with DAG("test_revoke_task", schedule=None) as dag:
@@ -459,11 +459,11 @@ class TestCeleryExecutor:
         mock_fail.assert_not_called()
 
 
-def test_operation_timeout_config():
+def test_operation_timeout_config() -> None:
     assert celery_executor_utils.OPERATION_TIMEOUT == 1
 
 
-def test_bulk_state_fetcher_reads_failed_task_state_from_db_backend(tmp_path):
+def test_bulk_state_fetcher_reads_failed_task_state_from_db_backend(tmp_path) -> None:
     db_app = Celery("test_db_backend", broker="memory://", backend=f"db+sqlite:///{tmp_path}/results.db")
     db_app.backend.mark_as_failure("failed-task", ValueError("fail"))
     db_app.backend.mark_as_done("succeeded-task", None)
@@ -517,7 +517,7 @@ def register_signals():
 
 @pytest.mark.execution_timeout(200)
 @pytest.mark.quarantined
-def test_send_workloads_to_celery_hang(register_signals):
+def test_send_workloads_to_celery_hang(register_signals) -> None:
     """
     Test that celery_executor does not hang after many runs.
     """
@@ -546,7 +546,7 @@ def _has_external_executor_id_field() -> bool:
     not _has_external_executor_id_field(),
     reason="TaskInstanceDTO.external_executor_id not available in this airflow-core version",
 )
-def test_send_workload_uses_external_executor_id_as_celery_task_id():
+def test_send_workload_uses_external_executor_id_as_celery_task_id() -> None:
     """Pre-assigned external_executor_id is passed as task_id to apply_async()."""
     from airflow.executors.workloads.task import TaskInstanceDTO
 
@@ -596,7 +596,7 @@ def test_send_workload_uses_external_executor_id_as_celery_task_id():
 
 
 @pytest.mark.parametrize("team_name", [None, "team-a"])
-def test_get_celery_app_for_workload_reuses_cache_for_same_team(team_name):
+def test_get_celery_app_for_workload_reuses_cache_for_same_team(team_name) -> None:
     first_app = mock.Mock()
     second_app = mock.Mock()
 
@@ -610,7 +610,7 @@ def test_get_celery_app_for_workload_reuses_cache_for_same_team(team_name):
     mock_create_celery_app.assert_called_once()
 
 
-def test_get_celery_app_for_workload_keeps_cache_team_scoped():
+def test_get_celery_app_for_workload_keeps_cache_team_scoped() -> None:
     team_a_app = mock.Mock()
     team_b_app = mock.Mock()
 
@@ -624,7 +624,7 @@ def test_get_celery_app_for_workload_keeps_cache_team_scoped():
     assert mock_create_celery_app.call_count == 2
 
 
-def test_send_workload_reuses_celery_app_for_same_team():
+def test_send_workload_reuses_celery_app_for_same_team() -> None:
     """Publishing multiple workloads for the same team reuses the cached Celery app."""
     key = TaskInstanceKey(
         dag_id="test_dag", task_id="test_task", run_id="test_run", map_index=-1, try_number=1
@@ -654,7 +654,7 @@ def test_send_workload_reuses_celery_app_for_same_team():
     assert mock_celery_task.apply_async.call_count == 2
 
 
-def test_send_workload_keeps_celery_app_cache_team_scoped():
+def test_send_workload_keeps_celery_app_cache_team_scoped() -> None:
     """Different teams get distinct cached Celery app instances in the publisher process."""
     key = TaskInstanceKey(
         dag_id="test_dag", task_id="test_task", run_id="test_run", map_index=-1, try_number=1
@@ -705,7 +705,7 @@ class TestMultiTeamCeleryExecutor:
             ("operators", "default_queue"): "global_queue",
         }
     )
-    def test_multi_team_isolation_and_workload_routing(self, monkeypatch):
+    def test_multi_team_isolation_and_workload_routing(self, monkeypatch) -> None:
         """
         Test multi-team executor isolation and correct workload routing.
 
@@ -755,7 +755,7 @@ class TestMultiTeamCeleryExecutor:
 
     @conf_vars({("celery", "broker_url"): "redis://global:6379/0"})
     @mock.patch("airflow.providers.celery.executors.celery_executor.CeleryExecutor._send_workloads")
-    def test_workload_routing_through_team_specific_app(self, mock_send_workloads, monkeypatch):
+    def test_workload_routing_through_team_specific_app(self, mock_send_workloads, monkeypatch) -> None:
         """
         Test that _process_tasks (v2) and _process_workloads (v3) pass the correct team_name for task routing.
 
@@ -811,7 +811,7 @@ class TestMultiTeamCeleryExecutor:
             assert task_from_call.name == "execute_command"
 
 
-def test_celery_tasks_registered_on_import():
+def test_celery_tasks_registered_on_import() -> None:
     """
     Ensure execute_workload (and execute_command for Airflow 2.x) are registered
     with the Celery app when celery_executor is imported.
@@ -1062,7 +1062,7 @@ def test_execute_workload_runs_base_executor_workload_on_airflow_3_3_plus(
     not hasattr(BaseExecutor, "run_workload"),
     reason="BaseExecutor.run_workload not available in this Airflow version",
 )
-def test_execute_workload_ignores_already_running_task():
+def test_execute_workload_ignores_already_running_task() -> None:
     """Test that execute_workload raises Celery Ignore when task is already running."""
     import importlib
 
@@ -1179,7 +1179,7 @@ class TestCreateCeleryAppTeamIsolation:
             assert celery_app.conf.broker_url == "amqps://team-alpha-rabbit:5671//"
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="ExecutorConf requires Airflow 3.2+")
-    def test_team_app_name_includes_team_name(self):
+    def test_team_app_name_includes_team_name(self) -> None:
         """Each team gets a unique Celery app name for broker isolation."""
         team_conf = ExecutorConf(team_name="team_beta")
         celery_app = celery_executor_utils.create_celery_app(team_conf)
@@ -1525,7 +1525,7 @@ def test_send_workload_does_not_rebuild_stored_exception_after_redis_reconnect(i
     app.close()
 
 
-def test_disable_exception_rebuild_nested_restores_on_outermost_exit():
+def test_disable_exception_rebuild_nested_restores_on_outermost_exit() -> None:
     app = Celery("stored-result-test", broker="memory://")
     backend = BaseBackend(app=app)
     with celery_executor_utils._disable_exception_rebuild(backend):
@@ -1536,7 +1536,7 @@ def test_disable_exception_rebuild_nested_restores_on_outermost_exit():
     app.close()
 
 
-def test_end_synchronous_waits_for_workload_missing_from_fetch(mocker):
+def test_end_synchronous_waits_for_workload_missing_from_fetch(mocker) -> None:
     executor = CeleryExecutor()
     done = mock.MagicMock(spec=AsyncResult, task_id="done")
     running = mock.MagicMock(spec=AsyncResult, task_id="running")

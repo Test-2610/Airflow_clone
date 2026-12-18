@@ -28,7 +28,7 @@ class TestSCCActivation:
         "executor",
         ["LocalExecutor", "CeleryExecutor", "KubernetesExecutor", "CeleryExecutor,KubernetesExecutor"],
     )
-    def test_should_render(self, executor):
+    def test_should_render(self, executor) -> None:
         docs = render_chart(
             values={"rbac": {"create": True, "createSCCRoleBinding": True}, "executor": executor},
             show_only=["templates/rbac/security-context-constraint-rolebinding.yaml"],
@@ -41,7 +41,7 @@ class TestSCCActivation:
         "executor",
         ["LocalExecutor", "CeleryExecutor", "KubernetesExecutor", "CeleryExecutor,KubernetesExecutor"],
     )
-    def test_should_not_render(self, create, role_binding, executor):
+    def test_should_not_render(self, create, role_binding, executor) -> None:
         docs = render_chart(
             values={"rbac": {"create": create, "createSCCRoleBinding": role_binding}, "executor": executor},
             show_only=["templates/rbac/security-context-constraint-rolebinding.yaml"],
@@ -49,7 +49,7 @@ class TestSCCActivation:
 
         assert len(docs) == 0
 
-    def test_multi_namespace_mode_disabled(self):
+    def test_multi_namespace_mode_disabled(self) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -64,7 +64,7 @@ class TestSCCActivation:
         assert metadata["name"] == "prod-scc-rolebinding"
         assert "namespace" not in metadata["labels"]
 
-    def test_multi_namespace_mode_enabled(self):
+    def test_multi_namespace_mode_enabled(self) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -79,7 +79,7 @@ class TestSCCActivation:
         assert metadata["name"] == "airflow-prod-scc-rolebinding"
         assert metadata["labels"]["namespace"] == "airflow"
 
-    def test_role_ref_default(self):
+    def test_role_ref_default(self) -> None:
         docs = render_chart(
             values={"rbac": {"create": True, "createSCCRoleBinding": True}},
             show_only=["templates/rbac/security-context-constraint-rolebinding.yaml"],
@@ -91,7 +91,7 @@ class TestSCCActivation:
             "name": "system:openshift:scc:anyuid",
         }
 
-    def test_no_role_bindings(self):
+    def test_no_role_bindings(self) -> None:
         docs = render_chart(
             values={
                 "rbac": {"create": True, "createSCCRoleBinding": True},
@@ -120,7 +120,7 @@ class TestSCCActivation:
             "LocalExecutor,CeleryExecutor",
         ],
     )
-    def test_worker_role_binding_should_exists(self, executor):
+    def test_worker_role_binding_should_exists(self, executor) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -142,7 +142,7 @@ class TestSCCActivation:
             "LocalExecutor,KubernetesExecutor",
         ],
     )
-    def test_worker_role_binding_should_not_exists(self, executor):
+    def test_worker_role_binding_should_not_exists(self, executor) -> None:
         docs = render_chart(
             name="prod",
             values={"rbac": {"create": True, "createSCCRoleBinding": True}, "executor": executor},
@@ -160,7 +160,7 @@ class TestSCCActivation:
         ],
     )
     @pytest.mark.parametrize("create", [False, True, None])
-    def test_worker_role_binding_should_exists_with_kubernetes(self, executor, create):
+    def test_worker_role_binding_should_exists_with_kubernetes(self, executor, create) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -182,7 +182,7 @@ class TestSCCActivation:
         "executor", ["KubernetesExecutor", "LocalExecutor", "LocalExecutor,KubernetesExecutor"]
     )
     @pytest.mark.parametrize("create", [False, True])
-    def test_worker_role_binding_should_not_exists_with_kubernetes(self, executor, create):
+    def test_worker_role_binding_should_not_exists_with_kubernetes(self, executor, create) -> None:
         docs = render_chart(
             name="prod",
             values={
@@ -211,7 +211,7 @@ class TestSCCActivation:
             {"create": False, "name": "prod-airflow-worker-kubernetes"},
         ],
     )
-    def test_worker_kubernetes_role_binding_should_exists(self, executor, service_account_values):
+    def test_worker_kubernetes_role_binding_should_exists(self, executor, service_account_values) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -234,7 +234,7 @@ class TestSCCActivation:
         "service_account_values",
         [{"create": False}, {"create": False, "name": None}],
     )
-    def test_worker_kubernetes_role_binding_should_not_exists(self, executor, service_account_values):
+    def test_worker_kubernetes_role_binding_should_not_exists(self, executor, service_account_values) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -249,7 +249,7 @@ class TestSCCActivation:
         assert jmespath.search("subjects[?name=='prod-airflow-worker-kubernetes']", docs[0]) == []
 
     @pytest.mark.parametrize("executor", ["LocalExecutor", "CeleryExecutor"])
-    def test_worker_kubernetes_role_binding_should_not_exists_default(self, executor):
+    def test_worker_kubernetes_role_binding_should_not_exists_default(self, executor) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -271,7 +271,7 @@ class TestSCCActivation:
             "LocalExecutor,CeleryExecutor,KubernetesExecutor",
         ],
     )
-    def test_worker_role_binding_should_exists_with_celery(self, executor):
+    def test_worker_role_binding_should_exists_with_celery(self, executor) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -290,7 +290,7 @@ class TestSCCActivation:
         }
 
     @pytest.mark.parametrize("executor", ["CeleryExecutor", "LocalExecutor", "LocalExecutor,CeleryExecutor"])
-    def test_worker_celery_role_binding_should_not_exists(self, executor):
+    def test_worker_celery_role_binding_should_not_exists(self, executor) -> None:
         docs = render_chart(
             name="prod",
             values={
@@ -319,7 +319,7 @@ class TestSCCActivation:
             {"create": False, "name": "prod-airflow-worker"},
         ],
     )
-    def test_worker_celery_role_binding_should_exists(self, executor, service_account_values):
+    def test_worker_celery_role_binding_should_exists(self, executor, service_account_values) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -338,7 +338,7 @@ class TestSCCActivation:
         }
 
     @pytest.mark.parametrize("executor", ["CeleryExecutor", "LocalExecutor,CeleryExecutor"])
-    def test_flower_role_binding_should_exists(self, executor):
+    def test_flower_role_binding_should_exists(self, executor) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -366,7 +366,7 @@ class TestSCCActivation:
             ("CeleryExecutor", False),
         ],
     )
-    def test_flower_role_binding_should_not_exists(self, executor, enabled):
+    def test_flower_role_binding_should_not_exists(self, executor, enabled) -> None:
         docs = render_chart(
             name="prod",
             values={
@@ -388,7 +388,7 @@ class TestSCCActivation:
             "KubernetesExecutor,LocalExecutor,CeleryExecutor",
         ],
     )
-    def test_only_enable_components_role_binding_should_exists(self, executor):
+    def test_only_enable_components_role_binding_should_exists(self, executor) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",

@@ -22,14 +22,14 @@ from airflow._shared.module_loading import qualname
 from airflow.timetables.simple import NullTimetable
 
 
-def test_builtin_timetable_type_name_returns_class_name():
+def test_builtin_timetable_type_name_returns_class_name() -> None:
     """Built-in timetables should return just the class name as type_name."""
 
     tt = NullTimetable()
     assert tt.type_name == "NullTimetable"
 
 
-def test_custom_timetable_type_name_returns_qualname():
+def test_custom_timetable_type_name_returns_qualname() -> None:
     """Custom/user-defined timetables should return the full import path (qualname)."""
     # Define a custom timetable class that inherits from Timetable so it uses
     # the default property implementation. Its module will not start with
@@ -51,14 +51,14 @@ def test_custom_timetable_type_name_returns_qualname():
 # ---------------------------------------------------------------------------
 
 
-def test_compute_rollup_fingerprint_non_partitioned_returns_empty():
+def test_compute_rollup_fingerprint_non_partitioned_returns_empty() -> None:
     """Non-partitioned timetables return an empty dict."""
     from airflow.timetables.base import compute_rollup_fingerprint
 
     assert compute_rollup_fingerprint(NullTimetable()) == {}
 
 
-def test_compute_rollup_fingerprint_stable_across_calls():
+def test_compute_rollup_fingerprint_stable_across_calls() -> None:
     """Same timetable produces identical fingerprints on repeated calls."""
     from airflow.sdk import Asset, HourWindow, RollupMapper, StartOfHourMapper
     from airflow.timetables.base import compute_rollup_fingerprint
@@ -71,7 +71,7 @@ def test_compute_rollup_fingerprint_stable_across_calls():
     assert compute_rollup_fingerprint(tt) == compute_rollup_fingerprint(tt)
 
 
-def test_compute_rollup_fingerprint_keys_sorted():
+def test_compute_rollup_fingerprint_keys_sorted() -> None:
     """Keys are sorted, making the dict stable regardless of asset order."""
     from airflow.sdk import Asset, HourWindow, RollupMapper, StartOfHourMapper
     from airflow.timetables.base import compute_rollup_fingerprint
@@ -94,7 +94,7 @@ def test_compute_rollup_fingerprint_keys_sorted():
     assert list(fp_ab.keys()) == sorted(fp_ab.keys())
 
 
-def test_compute_rollup_fingerprint_window_change_produces_different_fingerprint():
+def test_compute_rollup_fingerprint_window_change_produces_different_fingerprint() -> None:
     """Changing window (Hour → Day) produces a different fingerprint."""
     from airflow.sdk import Asset, DayWindow, HourWindow, RollupMapper, StartOfHourMapper
     from airflow.timetables.base import compute_rollup_fingerprint
@@ -114,7 +114,7 @@ def test_compute_rollup_fingerprint_window_change_produces_different_fingerprint
     assert fp_hour != fp_day
 
 
-def test_compute_rollup_fingerprint_multi_asset_all_keys_present():
+def test_compute_rollup_fingerprint_multi_asset_all_keys_present() -> None:
     """All assets appear as keys in the fingerprint."""
     from airflow.sdk import Asset, HourWindow, RollupMapper, StartOfHourMapper
     from airflow.timetables.base import compute_rollup_fingerprint
@@ -155,7 +155,7 @@ def test_compute_rollup_fingerprint_multi_asset_all_keys_present():
         ),
     ],
 )
-def test_compute_rollup_fingerprint_key_format(asset_or_ref, expected_key):
+def test_compute_rollup_fingerprint_key_format(asset_or_ref, expected_key) -> None:
     """Keys follow the ``{name}|{uri}`` format for full assets and ``{name}|`` / ``|{uri}`` for refs."""
     from airflow.sdk import Asset, HourWindow, RollupMapper, StartOfHourMapper
     from airflow.sdk.definitions.asset import AssetNameRef, AssetUriRef

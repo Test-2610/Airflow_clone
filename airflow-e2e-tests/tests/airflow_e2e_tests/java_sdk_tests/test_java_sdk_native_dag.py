@@ -143,14 +143,14 @@ def completed_runs(parsed_dags: AirflowClient) -> dict[str, _CompletedRun]:
 
 
 @_by_dag_id
-def test_the_graph_is_the_one_java_declared(parsed_dags: AirflowClient, native_dag: _NativeDag):
+def test_the_graph_is_the_one_java_declared(parsed_dags: AirflowClient, native_dag: _NativeDag) -> None:
     tasks = parsed_dags.get_tasks(native_dag.dag_id).get("tasks", [])
 
     assert {task["task_id"]: set(task["downstream_task_ids"]) for task in tasks} == native_dag.downstream
 
 
 @_by_dag_id
-def test_every_task_takes_the_dag_queue(parsed_dags: AirflowClient, native_dag: _NativeDag):
+def test_every_task_takes_the_dag_queue(parsed_dags: AirflowClient, native_dag: _NativeDag) -> None:
     """The Dag sets ``queue`` once, and every task runs on it."""
     tasks = parsed_dags.get_tasks(native_dag.dag_id).get("tasks", [])
 
@@ -158,7 +158,7 @@ def test_every_task_takes_the_dag_queue(parsed_dags: AirflowClient, native_dag: 
 
 
 @_by_dag_id
-def test_the_dag_source_is_the_bundle_main_class(parsed_dags: AirflowClient, native_dag: _NativeDag):
+def test_the_dag_source_is_the_bundle_main_class(parsed_dags: AirflowClient, native_dag: _NativeDag) -> None:
     """
     The Code view shows the Java source the JAR embeds, not the JAR read as text.
 
@@ -171,7 +171,7 @@ def test_the_dag_source_is_the_bundle_main_class(parsed_dags: AirflowClient, nat
 
 
 @_by_dag_id
-def test_dag_run_succeeded(completed_runs: dict[str, _CompletedRun], native_dag: _NativeDag):
+def test_dag_run_succeeded(completed_runs: dict[str, _CompletedRun], native_dag: _NativeDag) -> None:
     run = completed_runs[native_dag.dag_id]
 
     assert run.state == "success", (

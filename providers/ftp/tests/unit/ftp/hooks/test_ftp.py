@@ -47,44 +47,44 @@ class TestFTPHook:
 
         create_connection_without_db(Connection(conn_id="ftp_default", conn_type="ftp", host="localhost"))
 
-    def test_close_conn(self):
+    def test_close_conn(self) -> None:
         ftp_hook = fh.FTPHook()
         ftp_hook.get_conn()
         ftp_hook.close_conn()
 
         self.conn_mock.quit.assert_called_once_with()
 
-    def test_describe_directory(self):
+    def test_describe_directory(self) -> None:
         with fh.FTPHook() as ftp_hook:
             ftp_hook.describe_directory(self.path)
 
         self.conn_mock.mlsd.assert_called_once_with(self.path)
 
-    def test_list_directory(self):
+    def test_list_directory(self) -> None:
         with fh.FTPHook() as ftp_hook:
             ftp_hook.list_directory(self.path)
 
         self.conn_mock.nlst.assert_called_once_with(self.path)
 
-    def test_create_directory(self):
+    def test_create_directory(self) -> None:
         with fh.FTPHook() as ftp_hook:
             ftp_hook.create_directory(self.path)
 
         self.conn_mock.mkd.assert_called_once_with(self.path)
 
-    def test_delete_directory(self):
+    def test_delete_directory(self) -> None:
         with fh.FTPHook() as ftp_hook:
             ftp_hook.delete_directory(self.path)
 
         self.conn_mock.rmd.assert_called_once_with(self.path)
 
-    def test_delete_file(self):
+    def test_delete_file(self) -> None:
         with fh.FTPHook() as ftp_hook:
             ftp_hook.delete_file(self.path)
 
         self.conn_mock.delete.assert_called_once_with(self.path)
 
-    def test_rename(self):
+    def test_rename(self) -> None:
         from_path = "/path/from"
         to_path = "/path/to"
         with fh.FTPHook() as ftp_hook:
@@ -93,7 +93,7 @@ class TestFTPHook:
         self.conn_mock.rename.assert_called_once_with(from_path, to_path)
         self.conn_mock.quit.assert_called_once_with()
 
-    def test_mod_time(self):
+    def test_mod_time(self) -> None:
         self.conn_mock.sendcmd.return_value = "213 20170428010138"
 
         path = "/path/file"
@@ -102,7 +102,7 @@ class TestFTPHook:
 
         self.conn_mock.sendcmd.assert_called_once_with("MDTM " + path)
 
-    def test_mod_time_micro(self):
+    def test_mod_time_micro(self) -> None:
         self.conn_mock.sendcmd.return_value = "213 20170428010138.003"
 
         path = "/path/file"
@@ -112,7 +112,7 @@ class TestFTPHook:
         self.conn_mock.sendcmd.assert_called_once_with("MDTM " + path)
 
     @pytest.mark.parametrize("size", [1942, 0, None], ids=["file", "empty-file", "no-size-reply"])
-    def test_get_size(self, size):
+    def test_get_size(self, size) -> None:
         self.conn_mock.size.return_value = size
 
         path = "/path/file"
@@ -121,20 +121,20 @@ class TestFTPHook:
 
         self.conn_mock.size.assert_called_once_with(path)
 
-    def test_retrieve_file(self):
+    def test_retrieve_file(self) -> None:
         _buffer = StringIO("buffer")
         with fh.FTPHook() as ftp_hook:
             ftp_hook.retrieve_file(self.path, _buffer)
         self.conn_mock.retrbinary.assert_called_once_with("RETR /some/path", _buffer.write, 8192)
 
-    def test_retrieve_file_with_callback(self):
+    def test_retrieve_file_with_callback(self) -> None:
         func = mock.Mock()
         _buffer = StringIO("buffer")
         with fh.FTPHook() as ftp_hook:
             ftp_hook.retrieve_file(self.path, _buffer, callback=func)
         self.conn_mock.retrbinary.assert_called_once_with("RETR /some/path", func, 8192)
 
-    def test_retrieve_file_closes_handle_on_error(self):
+    def test_retrieve_file_closes_handle_on_error(self) -> None:
         self.conn_mock.retrbinary.side_effect = OSError("transfer failed")
         handle = mock.MagicMock(name="output_handle")
         with mock.patch("builtins.open", return_value=handle):
@@ -143,7 +143,7 @@ class TestFTPHook:
                     ftp_hook.retrieve_file(self.path, "/local/path")
         handle.close.assert_called_once_with()
 
-    def test_store_file_closes_handle_on_error(self):
+    def test_store_file_closes_handle_on_error(self) -> None:
         self.conn_mock.storbinary.side_effect = OSError("transfer failed")
         handle = mock.MagicMock(name="input_handle")
         with mock.patch("builtins.open", return_value=handle):
@@ -153,7 +153,7 @@ class TestFTPHook:
         handle.close.assert_called_once_with()
 
     @pytest.mark.usefixtures("ftp_default")
-    def test_connection_success(self):
+    def test_connection_success(self) -> None:
         with fh.FTPHook() as ftp_hook:
             status, msg = ftp_hook.test_connection()
             assert status is True
@@ -161,14 +161,14 @@ class TestFTPHook:
         self.conn_mock.pwd.assert_called_once_with()
 
     @pytest.mark.usefixtures("ftp_default")
-    def test_connection_failure_when_server_rejects_command(self):
+    def test_connection_failure_when_server_rejects_command(self) -> None:
         self.conn_mock.pwd.side_effect = error_perm("530 Log in with USER and PASS first.")
         with fh.FTPHook() as ftp_hook:
             status, msg = ftp_hook.test_connection()
             assert status is False
             assert msg == "530 Log in with USER and PASS first."
 
-    def test_connection_failure_without_host(self, create_connection_without_db):
+    def test_connection_failure_without_host(self, create_connection_without_db) -> None:
         from airflow.models import Connection
 
         create_connection_without_db(Connection(conn_id="ftp_no_host", conn_type="ftp"))
@@ -180,7 +180,7 @@ class TestFTPHook:
         self.conn_mock.pwd.assert_not_called()
 
     @pytest.mark.usefixtures("ftp_default")
-    def test_connection_failure(self):
+    def test_connection_failure(self) -> None:
         self.conn_mock = mock.MagicMock(name="conn_mock", side_effect=Exception("Test"))
         fh.FTPHook.get_conn = self.conn_mock
         with fh.FTPHook() as ftp_hook:
@@ -251,13 +251,13 @@ class TestIntegrationFTPHook:
         conn.set_pasv.assert_called_once_with(expected_mode)
 
     @mock.patch("ftplib.FTP")
-    def test_ftp_passive_mode(self, mock_ftp):
+    def test_ftp_passive_mode(self, mock_ftp) -> None:
         from airflow.providers.ftp.hooks.ftp import FTPHook
 
         self._test_mode(FTPHook, "ftp_passive", True)
 
     @mock.patch("ftplib.FTP")
-    def test_ftp_active_mode(self, mock_ftp):
+    def test_ftp_active_mode(self, mock_ftp) -> None:
         from airflow.providers.ftp.hooks.ftp import FTPHook
 
         self._test_mode(FTPHook, "ftp_active", False)
@@ -267,13 +267,13 @@ class TestIntegrationFTPHook:
         [("ftp_active_str", False), ("ftp_passive_str", True)],
     )
     @mock.patch("ftplib.FTP")
-    def test_ftp_mode_from_string_extra(self, mock_ftp, connection_id, expected_mode):
+    def test_ftp_mode_from_string_extra(self, mock_ftp, connection_id, expected_mode) -> None:
         from airflow.providers.ftp.hooks.ftp import FTPHook
 
         self._test_mode(FTPHook, connection_id, expected_mode)
 
     @mock.patch("ftplib.FTP")
-    def test_ftp_custom_port(self, mock_ftp):
+    def test_ftp_custom_port(self, mock_ftp) -> None:
         from airflow.providers.ftp.hooks.ftp import FTPHook
 
         hook = FTPHook("ftp_custom_port")
@@ -283,7 +283,7 @@ class TestIntegrationFTPHook:
         conn.set_pasv.assert_called_once_with(True)
 
     @mock.patch("ftplib.FTP")
-    def test_ftp_custom_port_and_login(self, mock_ftp):
+    def test_ftp_custom_port_and_login(self, mock_ftp) -> None:
         from airflow.providers.ftp.hooks.ftp import FTPHook
 
         hook = FTPHook("ftp_custom_port_and_login")
@@ -296,7 +296,7 @@ class TestIntegrationFTPHook:
     @pytest.mark.parametrize("failed_step", ["set_pasv", "prot_p"])
     @pytest.mark.parametrize("cleanup_fails", [False, True])
     @mock.patch("ftplib.FTP_TLS", autospec=True)
-    def test_ftps_discards_failed_setup(self, mock_ftp, connection_id, failed_step, cleanup_fails):
+    def test_ftps_discards_failed_setup(self, mock_ftp, connection_id, failed_step, cleanup_fails) -> None:
         failed = mock_ftp.return_value
         healthy = mock.create_autospec(FTP_TLS, instance=True)
         mock_ftp.side_effect = [failed, healthy]
@@ -319,13 +319,13 @@ class TestIntegrationFTPHook:
         assert mock_ftp.call_count == 2
 
     @mock.patch("ftplib.FTP_TLS")
-    def test_ftps_passive_mode(self, mock_ftp):
+    def test_ftps_passive_mode(self, mock_ftp) -> None:
         from airflow.providers.ftp.hooks.ftp import FTPSHook
 
         self._test_mode(FTPSHook, "ftp_passive", True)
 
     @mock.patch("ftplib.FTP_TLS")
-    def test_ftps_active_mode(self, mock_ftp):
+    def test_ftps_active_mode(self, mock_ftp) -> None:
         from airflow.providers.ftp.hooks.ftp import FTPSHook
 
         self._test_mode(FTPSHook, "ftp_active", False)
@@ -335,13 +335,13 @@ class TestIntegrationFTPHook:
         [("ftp_active_str", False), ("ftp_passive_str", True)],
     )
     @mock.patch("ftplib.FTP_TLS")
-    def test_ftps_mode_from_string_extra(self, mock_ftp, connection_id, expected_mode):
+    def test_ftps_mode_from_string_extra(self, mock_ftp, connection_id, expected_mode) -> None:
         from airflow.providers.ftp.hooks.ftp import FTPSHook
 
         self._test_mode(FTPSHook, connection_id, expected_mode)
 
     @mock.patch("ftplib.FTP")
-    def test_ftp_encoding_extra(self, mock_ftp):
+    def test_ftp_encoding_extra(self, mock_ftp) -> None:
         from airflow.providers.ftp.hooks.ftp import FTPHook
 
         hook = FTPHook("ftp_encoding")
@@ -349,7 +349,7 @@ class TestIntegrationFTPHook:
         assert mock_ftp.mock_calls[0] == mock.call(encoding="cp1251")
 
     @mock.patch("ftplib.FTP_TLS")
-    def test_ftps_encoding_extra(self, mock_ftp_tls):
+    def test_ftps_encoding_extra(self, mock_ftp_tls) -> None:
         from airflow.providers.ftp.hooks.ftp import FTPSHook
 
         hook = FTPSHook("ftp_encoding")
@@ -357,7 +357,7 @@ class TestIntegrationFTPHook:
         assert any(call.kwargs.get("encoding") == "cp1251" for call in mock_ftp_tls.mock_calls)
 
     @mock.patch("ftplib.FTP_TLS")
-    def test_ftps_enables_protected_data_channel(self, mock_ftp_tls):
+    def test_ftps_enables_protected_data_channel(self, mock_ftp_tls) -> None:
         from airflow.providers.ftp.hooks.ftp import FTPSHook
 
         hook = FTPSHook("ftp_passive")

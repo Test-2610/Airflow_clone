@@ -92,7 +92,7 @@ class TestSanitizeForStdlibLog:
             ("", ""),
         ],
     )
-    def test_strips_cr_and_lf(self, raw, expected):
+    def test_strips_cr_and_lf(self, raw, expected) -> None:
         assert _sanitize_for_stdlib_log(raw) == expected
 
 
@@ -105,38 +105,38 @@ class TestMaskConnectionFields:
     closed instead: every ``extra`` value is masked and only the key names are kept.
     """
 
-    def test_masks_extra_value_under_non_sensitive_key(self):
+    def test_masks_extra_value_under_non_sensitive_key(self) -> None:
         result = _mask_connection_fields(
             {"extra": json.dumps({"sas_url": "SAS_LEAK_value", "account_name": "prodacct"})}
         )
         assert result["extra"] == {"sas_url": "***", "account_name": "***"}
 
-    def test_masks_extra_value_under_sensitive_key(self):
+    def test_masks_extra_value_under_sensitive_key(self) -> None:
         result = _mask_connection_fields({"extra": json.dumps({"password": "hunter2"})})
         assert result["extra"] == {"password": "***"}
 
-    def test_preserves_extra_key_names(self):
+    def test_preserves_extra_key_names(self) -> None:
         result = _mask_connection_fields({"extra": json.dumps({"host": "h", "login": "l", "endpoint": "e"})})
         assert set(result["extra"]) == {"host", "login", "endpoint"}
         assert all(v == "***" for v in result["extra"].values())
 
     @pytest.mark.enable_redact
-    def test_top_level_password_is_masked_by_key_name(self):
+    def test_top_level_password_is_masked_by_key_name(self) -> None:
         # Top-level connection fields keep the existing key-name redaction path
         # (unchanged by this fix); it only masks when the secrets masker is active.
         result = _mask_connection_fields({"connection_id": "c1", "password": "hunter2"})
         assert result["connection_id"] == "c1"
         assert result["password"] == "***"
 
-    def test_non_dict_json_extra_returns_informational_string(self):
+    def test_non_dict_json_extra_returns_informational_string(self) -> None:
         result = _mask_connection_fields({"extra": json.dumps(["not", "a", "dict"])})
         assert result["extra"] == "Expected JSON object in `extra` field, got non-dict JSON"
 
-    def test_non_json_extra_returns_informational_string(self):
+    def test_non_json_extra_returns_informational_string(self) -> None:
         result = _mask_connection_fields({"extra": "this is not json"})
         assert result["extra"] == "Encountered non-JSON in `extra` field"
 
-    def test_empty_extra_passes_through_key_name_redaction(self):
+    def test_empty_extra_passes_through_key_name_redaction(self) -> None:
         # falsy ``extra`` skips the JSON branch and goes through key-name redaction
         result = _mask_connection_fields({"extra": ""})
         assert result["extra"] == ""
@@ -150,21 +150,21 @@ class TestMaskVariableFields:
     masked regardless of the key name; the key and description are kept.
     """
 
-    def test_masks_value_under_non_sensitive_key(self):
+    def test_masks_value_under_non_sensitive_key(self) -> None:
         result = _mask_variable_fields(
             {"key": "campaign_signing_material", "value": "VARVAL_LEAK_token", "description": "d"}
         )
         assert result == {"key": "campaign_signing_material", "value": "***", "description": "d"}
 
-    def test_masks_value_under_sensitive_key(self):
+    def test_masks_value_under_sensitive_key(self) -> None:
         result = _mask_variable_fields({"key": "api_secret", "value": "topsecret"})
         assert result == {"key": "api_secret", "value": "***"}
 
-    def test_masks_val_alias(self):
+    def test_masks_val_alias(self) -> None:
         result = _mask_variable_fields({"key": "k", "val": "secretval"})
         assert result == {"key": "k", "val": "***"}
 
-    def test_value_without_key_is_still_masked(self):
+    def test_value_without_key_is_still_masked(self) -> None:
         result = _mask_variable_fields({"value": "secretval"})
         assert result == {"value": "***"}
 
@@ -172,21 +172,21 @@ class TestMaskVariableFields:
 class TestMaskXComFields:
     """The XCom value is masked unconditionally in the audit log; the key and map index are kept."""
 
-    def test_masks_value(self):
+    def test_masks_value(self) -> None:
         result = _mask_xcom_fields({"key": "report_rows", "value": "payload", "map_index": -1})
         assert result == {"key": "report_rows", "value": "***", "map_index": -1}
 
-    def test_masks_structured_value(self):
+    def test_masks_structured_value(self) -> None:
         assert _mask_xcom_fields({"value": {"nested": ["payload"]}}) == {"value": "***"}
 
-    def test_body_without_value_is_unchanged(self):
+    def test_body_without_value_is_unchanged(self) -> None:
         assert _mask_xcom_fields({"xcom_key": "k", "map_index": 0}) == {"xcom_key": "k", "map_index": 0}
 
 
 class TestMaskBulkFields:
     """The bulk endpoints nest their entities, and the masking has to reach them."""
 
-    def test_bulk_variable_values_are_masked(self):
+    def test_bulk_variable_values_are_masked(self) -> None:
         result = _mask_variable_fields(
             {
                 "actions": [
@@ -214,7 +214,7 @@ class TestMaskBulkFields:
             ]
         }
 
-    def test_bulk_connection_extra_is_masked(self):
+    def test_bulk_connection_extra_is_masked(self) -> None:
         """``extra`` is the load-bearing case for connections.
 
         Key-name redaction already covered a nested ``password`` -- but only while
@@ -267,11 +267,11 @@ class TestMaskBulkFields:
         ],
         ids=["variables", "connections"],
     )
-    def test_no_secret_survives_in_the_serialized_entry(self, body, masker):
+    def test_no_secret_survives_in_the_serialized_entry(self, body, masker) -> None:
         """The audit entry is serialized whole, so assert on the serialization, not one field."""
         assert "LEAK_v" not in json.dumps(masker(body))
 
-    def test_multiple_actions_and_entities_are_all_masked(self):
+    def test_multiple_actions_and_entities_are_all_masked(self) -> None:
         result = _mask_variable_fields(
             {
                 "actions": [
@@ -286,7 +286,7 @@ class TestMaskBulkFields:
         values = [e["value"] for a in result["actions"] for e in a["entities"]]
         assert values == ["***", "***", "***"]
 
-    def test_delete_by_key_entities_are_left_alone(self):
+    def test_delete_by_key_entities_are_left_alone(self) -> None:
         """``delete`` may list bare keys rather than entity objects; those carry no secret."""
         body = {"actions": [{"action": "delete", "entities": ["key_one", "key_two"]}]}
         assert _mask_variable_fields(body) == body
@@ -302,7 +302,7 @@ class TestMaskBulkFields:
         ],
         ids=["flat-body", "actions-not-list", "no-entities", "entities-not-list", "action-not-dict"],
     )
-    def test_non_bulk_and_malformed_shapes_do_not_raise(self, body):
+    def test_non_bulk_and_malformed_shapes_do_not_raise(self, body) -> None:
         """The masker runs on request bodies before validation, so it must not add a failure mode."""
         _mask_variable_fields(body)
         _mask_connection_fields(body)
@@ -316,7 +316,7 @@ class TestMaskBulkFields:
             pytest.param(True, id="bool"),
         ],
     )
-    def test_non_string_extra_does_not_raise_and_does_not_leak(self, extra):
+    def test_non_string_extra_does_not_raise_and_does_not_leak(self, extra) -> None:
         """``extra`` reaches this before validation, so it need not be a string.
 
         ``json.loads`` raises ``TypeError`` rather than ``JSONDecodeError`` for a non-string, which
@@ -329,7 +329,7 @@ class TestMaskBulkFields:
         assert "CONN_LEAK_token" not in json.dumps(result)
         assert result["actions"][0]["entities"][0]["connection_id"] == "c1"
 
-    def test_flat_body_still_takes_the_single_entity_path(self):
+    def test_flat_body_still_takes_the_single_entity_path(self) -> None:
         assert _mask_variable_fields({"key": "k", "value": "secret"}) == {"key": "k", "value": "***"}
 
 
@@ -359,7 +359,7 @@ class TestActionLoggingUserFields:
 
 
 class TestActionLoggingCommit:
-    def test_the_commit_is_awaited(self):
+    def test_the_commit_is_awaited(self) -> None:
         """A blocking commit waits for a pooled connection on the event loop, stalling every request."""
         request = Request({"type": "http", "method": "POST", "headers": [], "query_string": b""})
         session = MagicMock(spec=AsyncSession)
@@ -380,7 +380,7 @@ class TestActionLoggingTeamName:
             pytest.param(b"", None, id="not-team-scoped"),
         ],
     )
-    def test_team_name_is_taken_from_the_request(self, query_string, expected_team_name):
+    def test_team_name_is_taken_from_the_request(self, query_string, expected_team_name) -> None:
         request = Request({"type": "http", "method": "POST", "headers": [], "query_string": query_string})
         session = MagicMock(spec=AsyncSession)
 
@@ -396,7 +396,7 @@ class TestActionLoggingTeamName:
             pytest.param(b"team_name=Payments", id="not-a-name-a-team-can-have"),
         ],
     )
-    def test_a_name_no_team_can_have_is_not_recorded(self, query_string):
+    def test_a_name_no_team_can_have_is_not_recorded(self, query_string) -> None:
         """The row is committed before the endpoint validates the request, so a name the column
         cannot hold would fail the insert instead of the request."""
         request = Request({"type": "http", "method": "POST", "headers": [], "query_string": query_string})
@@ -455,25 +455,25 @@ class TestActionLoggingResourceTeamName:
         ],
     )
     @conf_vars({("core", "multi_team"): "True"})
-    def test_team_comes_from_the_resource_being_acted_on(self, session, path_params):
+    def test_team_comes_from_the_resource_being_acted_on(self, session, path_params) -> None:
         self._create_resources_owned_by_a_team(session)
 
         assert self._log_action(session, path_params).team_name == "payments"
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_no_team_is_recorded_for_a_resource_owned_by_none(self, session):
+    def test_no_team_is_recorded_for_a_resource_owned_by_none(self, session) -> None:
         session.add(Pool(pool="team_pool", slots=1, include_deferred=False))
         session.commit()
 
         assert self._log_action(session, {"pool_name": "team_pool"}).team_name is None
 
-    def test_the_resource_is_not_read_when_multi_team_is_off(self, session):
+    def test_the_resource_is_not_read_when_multi_team_is_off(self, session) -> None:
         self._create_resources_owned_by_a_team(session)
 
         assert self._log_action(session, {"pool_name": "team_pool"}).team_name is None
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_a_dag_scoped_event_keeps_the_team_of_its_dag(self, session):
+    def test_a_dag_scoped_event_keeps_the_team_of_its_dag(self, session) -> None:
         """The Dag's team is stamped when the row is inserted, so a resource named alongside it
         must not take precedence."""
         self._create_resources_owned_by_a_team(session)
@@ -490,7 +490,7 @@ class TestActionLoggingResourceTeamName:
         assert log.team_name == "infra"
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_a_query_param_dag_id_does_not_hijack_the_resource_team(self, session):
+    def test_a_query_param_dag_id_does_not_hijack_the_resource_team(self, session) -> None:
         """A ``?dag_id=`` query parameter must not scope the row to that Dag, so the team still comes
         from the resource being acted on rather than being deferred to the unrelated Dag."""
         self._create_resources_owned_by_a_team(session)
@@ -531,12 +531,12 @@ class TestActionLoggingDagScope:
         (logged,) = session.add.call_args.args
         return logged
 
-    def test_query_param_dag_id_does_not_scope_the_row(self):
+    def test_query_param_dag_id_does_not_scope_the_row(self) -> None:
         # POST /connections?dag_id=victim_dag must not land the connection write among victim_dag's rows.
         logged = self._logged_row(event="post_connection", query_string=b"dag_id=victim_dag")
         assert logged.dag_id is None
 
-    def test_query_param_task_id_and_run_id_do_not_scope_the_row(self):
+    def test_query_param_task_id_and_run_id_do_not_scope_the_row(self) -> None:
         logged = self._logged_row(event="post_connection", query_string=b"task_id=t1&run_id=r1")
         assert logged.task_id is None
         assert logged.run_id is None
@@ -575,7 +575,7 @@ class TestActionLoggingUnparsableBody:
             pytest.param(b"\xff\xfe\xfd", id="invalid_utf8_bare"),
         ],
     )
-    def test_the_access_is_logged_with_no_body(self, body):
+    def test_the_access_is_logged_with_no_body(self, body) -> None:
         session = MagicMock(spec=AsyncSession)
 
         asyncio.run(
@@ -642,7 +642,7 @@ class TestNoActionLoggingRouteRejectsAnUnparsableBody:
     REJECTED_BEFORE_LOGGING = {("PUT", "/api/v2/parseDagFile/{file_token}")}
 
     @pytest.mark.parametrize("payload_name", list(PAYLOADS))
-    def test_every_bodyless_route_tolerates_it(self, test_client, session, payload_name):
+    def test_every_bodyless_route_tolerates_it(self, test_client, session, payload_name) -> None:
         routes = _bodyless_action_logging_routes(test_client.app)
         assert routes, "found no bodyless action_logging routes, so this would pass vacuously"
 

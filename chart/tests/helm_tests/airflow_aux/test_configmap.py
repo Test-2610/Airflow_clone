@@ -27,7 +27,7 @@ from chart_utils.helm_template_generator import render_chart
 class TestConfigmap:
     """Tests configmaps."""
 
-    def test_single_annotation(self):
+    def test_single_annotation(self) -> None:
         docs = render_chart(
             values={
                 "airflowConfigAnnotations": {"key": "value"},
@@ -38,7 +38,7 @@ class TestConfigmap:
         annotations = jmespath.search("metadata.annotations", docs[0])
         assert annotations.get("key") == "value"
 
-    def test_multiple_annotations(self):
+    def test_multiple_annotations(self) -> None:
         docs = render_chart(
             values={
                 "airflowConfigAnnotations": {"key": "value", "key-two": "value-two"},
@@ -50,7 +50,7 @@ class TestConfigmap:
         assert annotations.get("key") == "value"
         assert annotations.get("key-two") == "value-two"
 
-    def test_airflow_local_settings(self):
+    def test_airflow_local_settings(self) -> None:
         docs = render_chart(
             values={"airflowLocalSettings": "# Well hello {{ .Release.Name }}!"},
             show_only=["templates/configmaps/configmap.yaml"],
@@ -61,7 +61,7 @@ class TestConfigmap:
             == "# Well hello release-name!"
         )
 
-    def test_kerberos_config_available_with_celery_executor(self):
+    def test_kerberos_config_available_with_celery_executor(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -80,7 +80,7 @@ class TestConfigmap:
             ("CeleryExecutor,KubernetesExecutor", True),
         ],
     )
-    def test_pod_template_created(self, executor, should_be_created):
+    def test_pod_template_created(self, executor, should_be_created) -> None:
         docs = render_chart(
             values={
                 "executor": executor,
@@ -94,7 +94,7 @@ class TestConfigmap:
         else:
             assert "pod_template_file.yaml" not in keys
 
-    def test_pod_template_is_templated(self):
+    def test_pod_template_is_templated(self) -> None:
         docs = render_chart(
             values={
                 "executor": "KubernetesExecutor",
@@ -113,7 +113,7 @@ metadata:
         pod_template_file = jmespath.search('data."pod_template_file.yaml"', docs[0])
         assert "mylabel: release-name" in pod_template_file
 
-    def test_default_flower_url_prefix(self):
+    def test_default_flower_url_prefix(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -124,7 +124,7 @@ metadata:
         cfg = jmespath.search('data."airflow.cfg"', docs[0])
         assert expected in cfg.splitlines()
 
-    def test_overridedn_flower_url_prefix(self):
+    def test_overridedn_flower_url_prefix(self) -> None:
         docs = render_chart(
             values={"executor": "CeleryExecutor", "ingress": {"flower": {"path": "/overridden-path"}}},
             show_only=["templates/configmaps/configmap.yaml"],
@@ -163,7 +163,7 @@ metadata:
             ),
         ],
     )
-    def test_expected_default_dag_folder(self, dag_values, expected_default_dag_folder):
+    def test_expected_default_dag_folder(self, dag_values, expected_default_dag_folder) -> None:
         docs = render_chart(
             values={"dags": dag_values},
             show_only=["templates/configmaps/configmap.yaml"],
@@ -290,7 +290,7 @@ metadata:
             (0, 0),
         ],
     )
-    def test_expected_celery_sync_parallelism(self, scheduler_cpu_limit, expected_sync_parallelism):
+    def test_expected_celery_sync_parallelism(self, scheduler_cpu_limit, expected_sync_parallelism) -> None:
         scheduler_resources_cpu_limit = {}
         if scheduler_cpu_limit is not None:
             scheduler_resources_cpu_limit = {
@@ -304,7 +304,7 @@ metadata:
         config = jmespath.search('data."airflow.cfg"', configmap[0])
         assert f"\nsync_parallelism = {expected_sync_parallelism}\n" in config
 
-    def test_dag_bundle_config_list(self):
+    def test_dag_bundle_config_list(self) -> None:
         """Test dag_bundle_config_list is generated from dagProcessor.dagBundleConfigList."""
         docs = render_chart(
             values={

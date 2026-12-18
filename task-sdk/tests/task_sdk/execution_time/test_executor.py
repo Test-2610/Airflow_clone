@@ -41,7 +41,7 @@ _ITEM = contextvars.ContextVar("_ITEM", default=None)
 
 
 class TestAsyncAwareExecutor:
-    def test_submit_sync_function_returns_future(self):
+    def test_submit_sync_function_returns_future(self) -> None:
         """Sync callables are dispatched to the thread pool and return an asyncio.Future."""
         with event_loop() as loop:
             with AsyncAwareExecutor(loop=loop, max_workers=2) as executor:
@@ -76,7 +76,7 @@ class TestAsyncAwareExecutor:
                 result = loop.run_until_complete(task)
                 assert result == "coro_result"
 
-    def test_submit_sync_function_propagates_exception(self):
+    def test_submit_sync_function_propagates_exception(self) -> None:
         """Exceptions raised inside sync callables are propagated when the future is resolved."""
         with event_loop() as loop:
             with AsyncAwareExecutor(loop=loop, max_workers=2) as executor:
@@ -85,7 +85,7 @@ class TestAsyncAwareExecutor:
                 with pytest.raises(ValueError, match="boom"):
                     loop.run_until_complete(future)
 
-    def test_submit_async_function_propagates_exception(self):
+    def test_submit_async_function_propagates_exception(self) -> None:
         """Exceptions raised inside async callables are propagated when the task is awaited."""
         with event_loop() as loop:
             with AsyncAwareExecutor(loop=loop, max_workers=2) as executor:
@@ -97,7 +97,7 @@ class TestAsyncAwareExecutor:
                 with pytest.raises(RuntimeError, match="async boom"):
                     loop.run_until_complete(task)
 
-    def test_semaphore_limits_concurrent_async_tasks(self):
+    def test_semaphore_limits_concurrent_async_tasks(self) -> None:
         """The semaphore prevents more than max_workers coroutines from running simultaneously."""
         concurrency_high_watermark = 0
         running = 0
@@ -117,7 +117,7 @@ class TestAsyncAwareExecutor:
 
         assert concurrency_high_watermark <= max_workers
 
-    def test_exit_shuts_down_thread_pool(self):
+    def test_exit_shuts_down_thread_pool(self) -> None:
         """__exit__ calls shutdown on the thread pool without blocking indefinitely on it."""
         with event_loop() as loop:
             executor = AsyncAwareExecutor(loop=loop, max_workers=2)
@@ -130,14 +130,14 @@ class TestAsyncAwareExecutor:
                 # threads afterwards instead of delegating an unbounded wait to the pool.
                 shutdown_mock.assert_called_once_with(wait=False, cancel_futures=False)
 
-    def test_context_manager_returns_self(self):
+    def test_context_manager_returns_self(self) -> None:
         """__enter__ returns the executor instance itself."""
         with event_loop() as loop:
             executor = AsyncAwareExecutor(loop=loop, max_workers=2)
             with executor as ctx:
                 assert ctx is executor
 
-    def test_does_not_override_executor_map(self):
+    def test_does_not_override_executor_map(self) -> None:
         """Completion-order streaming is imap_unordered; Executor.map keeps its submission-order contract."""
         assert AsyncAwareExecutor.map is Executor.map
 
@@ -244,7 +244,7 @@ class TestAsyncAwareExecutor:
 
         assert timers == []
 
-    def test_shutdown_cancel_futures_cancels_async_tasks(self):
+    def test_shutdown_cancel_futures_cancels_async_tasks(self) -> None:
         """shutdown(cancel_futures=True) cancels submitted async tasks."""
 
         async def long_running():
@@ -333,7 +333,7 @@ class TestAsyncAwareExecutor:
 
         assert unretrieved == []
 
-    def test_shutdown_cancel_futures_cancels_sync_calls_not_started(self):
+    def test_shutdown_cancel_futures_cancels_sync_calls_not_started(self) -> None:
         release = threading.Event()
         ran: list[str] = []
 
@@ -349,7 +349,7 @@ class TestAsyncAwareExecutor:
         assert queued.cancelled()
         assert ran == []
 
-    def test_shutdown_with_a_sync_call_in_flight_joins_its_thread_when_the_loop_is_closed(self):
+    def test_shutdown_with_a_sync_call_in_flight_joins_its_thread_when_the_loop_is_closed(self) -> None:
         release = threading.Event()
 
         with event_loop() as loop:
@@ -361,7 +361,7 @@ class TestAsyncAwareExecutor:
 
         assert all(not thread.is_alive() for thread in executor._thread_pool._threads)
 
-    def test_shutdown_from_the_running_loop_with_a_sync_call_in_flight_joins_its_thread(self):
+    def test_shutdown_from_the_running_loop_with_a_sync_call_in_flight_joins_its_thread(self) -> None:
         release = threading.Event()
 
         async def shut_down_from_the_loop(executor):
@@ -375,7 +375,7 @@ class TestAsyncAwareExecutor:
 
         assert all(not thread.is_alive() for thread in executor._thread_pool._threads)
 
-    def test_shutdown_gives_a_shared_loop_its_default_executor_back(self):
+    def test_shutdown_gives_a_shared_loop_its_default_executor_back(self) -> None:
         """A loop the executor shares with other code keeps offloading to the pool it had."""
         with event_loop() as loop:
             its_own = ThreadPoolExecutor(max_workers=3)
@@ -388,7 +388,7 @@ class TestAsyncAwareExecutor:
             assert while_it_lives is not its_own
             assert loop._default_executor is its_own
 
-    def test_shutdown_leaves_a_loop_without_one_a_default_executor_like_asyncios(self):
+    def test_shutdown_leaves_a_loop_without_one_a_default_executor_like_asyncios(self) -> None:
         """Not one that runs a single call at a time: what the loop offloads afterwards still runs side by side."""
         with event_loop() as loop:
             executor = AsyncAwareExecutor(loop=loop, max_workers=1)
@@ -396,7 +396,7 @@ class TestAsyncAwareExecutor:
 
             assert loop._default_executor._max_workers == ThreadPoolExecutor()._max_workers
 
-    def test_submit_after_shutdown_raises_runtime_error(self):
+    def test_submit_after_shutdown_raises_runtime_error(self) -> None:
         with event_loop() as loop:
             executor = AsyncAwareExecutor(loop=loop, max_workers=2)
             executor.shutdown(wait=False)
@@ -404,7 +404,7 @@ class TestAsyncAwareExecutor:
             with pytest.raises(RuntimeError, match="cannot schedule new futures after shutdown"):
                 executor.submit(lambda: 1)
 
-    def test_imap_unordered_zips_async_iterables_and_stops_at_the_shortest(self):
+    def test_imap_unordered_zips_async_iterables_and_stops_at_the_shortest(self) -> None:
         with event_loop() as loop:
             with AsyncAwareExecutor(loop=loop, max_workers=2) as executor:
                 results = sorted(

@@ -43,7 +43,7 @@ class TestDb2Dialect:
         mock_inspector.get_pk_constraint.return_value = {"constrained_columns": ["ID"]}
         self.test_db_hook.inspector = mock_inspector
 
-    def test_placeholder(self):
+    def test_placeholder(self) -> None:
         """Test placeholder property."""
         assert Db2Dialect(self.test_db_hook).placeholder == "?"
 
@@ -51,7 +51,7 @@ class TestDb2Dialect:
     # get_column_names
     # ------------------------------------------------------------------
 
-    def test_get_column_names_excludes_identity_columns(self):
+    def test_get_column_names_excludes_identity_columns(self) -> None:
         """get_column_names() excludes identity columns (autoincrement=True)."""
         self.test_db_hook.inspector.get_columns.return_value = [
             {"name": "ID", "autoincrement": True},  # identity — must be excluded
@@ -64,7 +64,7 @@ class TestDb2Dialect:
         assert columns == ["NAME", "VALUE"]
         assert "ID" not in columns
 
-    def test_get_column_names_includes_all_when_no_identity(self):
+    def test_get_column_names_includes_all_when_no_identity(self) -> None:
         """get_column_names() returns all columns when none are identity columns."""
         self.test_db_hook.inspector.get_columns.return_value = [
             {"name": "ID", "autoincrement": False},
@@ -76,7 +76,7 @@ class TestDb2Dialect:
 
         assert columns == ["ID", "NAME", "VALUE"]
 
-    def test_get_column_names_with_schema(self):
+    def test_get_column_names_with_schema(self) -> None:
         """get_column_names() passes schema parameter to the inspector."""
         self.test_db_hook.inspector.get_columns.return_value = [
             {"name": "COL1", "autoincrement": False},
@@ -90,7 +90,7 @@ class TestDb2Dialect:
             table_name="TEST_TABLE", schema="MY_SCHEMA"
         )
 
-    def test_get_target_fields_passes_predicate_positionally(self):
+    def test_get_target_fields_passes_predicate_positionally(self) -> None:
         """get_target_fields() passes predicate as a positional arg — must not raise TypeError."""
         self.test_db_hook.inspector.get_columns.return_value = [
             {"name": "ID", "autoincrement": True, "identity": {"always": True}},
@@ -102,7 +102,7 @@ class TestDb2Dialect:
 
         assert fields == ["NAME"]
 
-    def test_get_column_names_schema_prefix_in_table(self):
+    def test_get_column_names_schema_prefix_in_table(self) -> None:
         """get_column_names() splits a 'schema.table' string correctly."""
         self.test_db_hook.inspector.get_columns.return_value = [
             {"name": "COL1", "autoincrement": False},
@@ -119,7 +119,7 @@ class TestDb2Dialect:
     # generate_replace_sql
     # ------------------------------------------------------------------
 
-    def test_generate_replace_sql_with_single_primary_key(self):
+    def test_generate_replace_sql_with_single_primary_key(self) -> None:
         """Test MERGE SQL generation with single primary key."""
         # Default inspector already returns ["ID"]
 
@@ -136,7 +136,7 @@ class TestDb2Dialect:
         assert "WHEN MATCHED THEN UPDATE SET t.NAME = s.NAME, t.VALUE = s.VALUE" in sql
         assert "WHEN NOT MATCHED THEN INSERT (ID, NAME, VALUE) VALUES (s.ID, s.NAME, s.VALUE)" in sql
 
-    def test_generate_replace_sql_with_composite_key(self):
+    def test_generate_replace_sql_with_composite_key(self) -> None:
         """Test MERGE SQL generation with composite primary key."""
         # Override inspector to return composite primary key
         self.test_db_hook.inspector.get_pk_constraint.return_value = {
@@ -161,7 +161,7 @@ class TestDb2Dialect:
         assert "t.DEPT_ID = s.DEPT_ID" not in update_clause  # PK should not be in UPDATE SET
         assert "t.EMP_ID = s.EMP_ID" not in update_clause  # PK should not be in UPDATE SET
 
-    def test_generate_replace_sql_with_replace_index(self):
+    def test_generate_replace_sql_with_replace_index(self) -> None:
         """Test MERGE SQL generation with explicit replace_index."""
         sql = Db2Dialect(self.test_db_hook).generate_replace_sql(
             table="TEST_TABLE",
@@ -176,7 +176,7 @@ class TestDb2Dialect:
         assert "t.ID = s.ID" in sql
         assert "t.VALUE = s.VALUE" in sql
 
-    def test_generate_replace_sql_no_pk_no_replace_index(self):
+    def test_generate_replace_sql_no_pk_no_replace_index(self) -> None:
         """Test that MERGE SQL generation fails without primary key or replace_index."""
         # Override inspector to return no primary key
         self.test_db_hook.inspector.get_pk_constraint.return_value = {"constrained_columns": []}
@@ -188,7 +188,7 @@ class TestDb2Dialect:
                 target_fields=["ID", "NAME", "VALUE"],
             )
 
-    def test_generate_replace_sql_no_target_fields(self):
+    def test_generate_replace_sql_no_target_fields(self) -> None:
         """Test that MERGE SQL generation fails without target_fields."""
         with pytest.raises(ValueError, match="requires column names"):
             Db2Dialect(self.test_db_hook).generate_replace_sql(
@@ -197,7 +197,7 @@ class TestDb2Dialect:
                 target_fields=[],
             )
 
-    def test_generate_replace_sql_all_columns_are_pk(self):
+    def test_generate_replace_sql_all_columns_are_pk(self) -> None:
         """Test MERGE SQL when all columns are part of primary key (no UPDATE needed)."""
         # Override inspector to return both columns as PK
         self.test_db_hook.inspector.get_pk_constraint.return_value = {"constrained_columns": ["ID", "NAME"]}
@@ -213,7 +213,7 @@ class TestDb2Dialect:
         # But INSERT should still be present
         assert "WHEN NOT MATCHED THEN INSERT" in sql
 
-    def test_generate_replace_sql_with_escaped_column_names(self):
+    def test_generate_replace_sql_with_escaped_column_names(self) -> None:
         """Test MERGE SQL generation with escaped column names."""
         self.test_db_hook.escape_column_names = True
         # Default inspector already returns ["ID"]

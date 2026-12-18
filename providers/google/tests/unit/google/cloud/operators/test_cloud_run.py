@@ -68,7 +68,7 @@ SERVICE.name = SERVICE_NAME
 
 class TestCloudRunCreateJobOperator:
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_create(self, hook_mock):
+    def test_create(self, hook_mock) -> None:
         hook_mock.return_value.create_job.return_value = JOB
 
         operator = CloudRunCreateJobOperator(
@@ -88,7 +88,7 @@ class TestCloudRunCreateJobOperator:
 
 class TestCloudRunExecuteJobOperator:
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute_with_transport(self, hook_mock):
+    def test_execute_with_transport(self, hook_mock) -> None:
         """Test that transport parameter is passed to CloudRunHook."""
         hook_mock.return_value.get_job.return_value = JOB
         hook_mock.return_value.execute_job.return_value = self._mock_operation(3, 3, 0)
@@ -109,7 +109,7 @@ class TestCloudRunExecuteJobOperator:
         assert call_kwargs["transport"] == "rest"
 
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute_success(self, hook_mock):
+    def test_execute_success(self, hook_mock) -> None:
         hook_mock.return_value.get_job.return_value = JOB
         hook_mock.return_value.execute_job.return_value = self._mock_operation(3, 3, 0)
 
@@ -135,7 +135,7 @@ class TestCloudRunExecuteJobOperator:
         )
 
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute_fail_one_failed_task(self, hook_mock):
+    def test_execute_fail_one_failed_task(self, hook_mock) -> None:
         hook_mock.return_value.execute_job.return_value = self._mock_operation(3, 2, 1)
 
         operator = CloudRunExecuteJobOperator(
@@ -148,7 +148,7 @@ class TestCloudRunExecuteJobOperator:
         assert "Some tasks failed execution" in str(exception.value)
 
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute_fail_all_failed_tasks(self, hook_mock):
+    def test_execute_fail_all_failed_tasks(self, hook_mock) -> None:
         hook_mock.return_value.execute_job.return_value = self._mock_operation(3, 0, 3)
 
         operator = CloudRunExecuteJobOperator(
@@ -161,7 +161,7 @@ class TestCloudRunExecuteJobOperator:
         assert "Some tasks failed execution" in str(exception.value)
 
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute_fail_incomplete_failed_tasks(self, hook_mock):
+    def test_execute_fail_incomplete_failed_tasks(self, hook_mock) -> None:
         hook_mock.return_value.execute_job.return_value = self._mock_operation(3, 2, 0)
 
         operator = CloudRunExecuteJobOperator(
@@ -174,7 +174,7 @@ class TestCloudRunExecuteJobOperator:
         assert "Not all tasks finished execution" in str(exception.value)
 
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute_fail_incomplete_succeeded_tasks(self, hook_mock):
+    def test_execute_fail_incomplete_succeeded_tasks(self, hook_mock) -> None:
         hook_mock.return_value.execute_job.return_value = self._mock_operation(3, 0, 2)
 
         operator = CloudRunExecuteJobOperator(
@@ -187,7 +187,7 @@ class TestCloudRunExecuteJobOperator:
         assert "Not all tasks finished execution" in str(exception.value)
 
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute_deferrable(self, hook_mock):
+    def test_execute_deferrable(self, hook_mock) -> None:
         operator = CloudRunExecuteJobOperator(
             task_id=TASK_ID, project_id=PROJECT_ID, region=REGION, job_name=JOB_NAME, deferrable=True
         )
@@ -197,7 +197,7 @@ class TestCloudRunExecuteJobOperator:
 
     @mock.patch(f"{CLOUD_RUN_EXECUTION_DETAILS_LINK_PATH}.persist")
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute_persists_job_execution_details_link(self, hook_mock, persist_mock):
+    def test_execute_persists_job_execution_details_link(self, hook_mock, persist_mock) -> None:
         operation = mock.MagicMock()
         operation.metadata.log_uri = None
         hook_mock.return_value.execute_job.return_value = operation
@@ -221,7 +221,7 @@ class TestCloudRunExecuteJobOperator:
         )
 
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute_deferrable_execute_complete_method_timeout(self, hook_mock):
+    def test_execute_deferrable_execute_complete_method_timeout(self, hook_mock) -> None:
         operator = CloudRunExecuteJobOperator(
             task_id=TASK_ID, project_id=PROJECT_ID, region=REGION, job_name=JOB_NAME, deferrable=True
         )
@@ -234,7 +234,7 @@ class TestCloudRunExecuteJobOperator:
         assert "Operation timed out" in str(e.value)
 
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute_deferrable_execute_complete_method_fail(self, hook_mock):
+    def test_execute_deferrable_execute_complete_method_fail(self, hook_mock) -> None:
         operator = CloudRunExecuteJobOperator(
             task_id=TASK_ID, project_id=PROJECT_ID, region=REGION, job_name=JOB_NAME, deferrable=True
         )
@@ -257,7 +257,7 @@ class TestCloudRunExecuteJobOperator:
         )
 
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute_deferrable_execute_complete_method_fail_on_cancellation(self, hook_mock):
+    def test_execute_deferrable_execute_complete_method_fail_on_cancellation(self, hook_mock) -> None:
         """
         Pin the contract that a FAIL event emitted by the trigger when a Cloud Run Job is
         cancelled (no ``operation.error`` but ``cancelled_count > 0``) propagates as an
@@ -283,7 +283,7 @@ class TestCloudRunExecuteJobOperator:
         assert "cancelled_count=2" in str(e.value)
 
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute_deferrable_execute_complete_method_success(self, hook_mock):
+    def test_execute_deferrable_execute_complete_method_success(self, hook_mock) -> None:
         hook_mock.return_value.get_job.return_value = JOB
 
         operator = CloudRunExecuteJobOperator(
@@ -303,7 +303,7 @@ class TestCloudRunExecuteJobOperator:
         assert result["name"] == JOB_NAME
 
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute_overrides(self, hook_mock):
+    def test_execute_overrides(self, hook_mock) -> None:
         hook_mock.return_value.get_job.return_value = JOB
         hook_mock.return_value.execute_job.return_value = self._mock_operation(3, 3, 0)
 
@@ -335,7 +335,7 @@ class TestCloudRunExecuteJobOperator:
         )
 
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute_overrides_with_invalid_task_count(self, hook_mock):
+    def test_execute_overrides_with_invalid_task_count(self, hook_mock) -> None:
         overrides = {
             "container_overrides": [{"args": ["python", "main.py"]}],
             "task_count": -1,
@@ -350,7 +350,7 @@ class TestCloudRunExecuteJobOperator:
             operator.execute(context=mock.MagicMock())
 
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute_overrides_with_invalid_timeout(self, hook_mock):
+    def test_execute_overrides_with_invalid_timeout(self, hook_mock) -> None:
         overrides = {
             "container_overrides": [{"args": ["python", "main.py"]}],
             "task_count": 1,
@@ -365,7 +365,7 @@ class TestCloudRunExecuteJobOperator:
             operator.execute(context=mock.MagicMock())
 
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute_overrides_with_invalid_container_args(self, hook_mock):
+    def test_execute_overrides_with_invalid_container_args(self, hook_mock) -> None:
         overrides = {
             "container_overrides": [{"name": "job", "args": "python main.py"}],
             "task_count": 1,
@@ -381,7 +381,7 @@ class TestCloudRunExecuteJobOperator:
 
     @mock.patch(GCP_LOGGING_PATH)
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute_verbose_false_does_not_call_logging_client(self, hook_mock, gcp_logging_mock):
+    def test_execute_verbose_false_does_not_call_logging_client(self, hook_mock, gcp_logging_mock) -> None:
         """Default behaviour (``verbose=False``) must not touch Cloud Logging."""
         hook_mock.return_value.get_job.return_value = JOB
         hook_mock.return_value.execute_job.return_value = self._mock_operation(3, 3, 0)
@@ -395,7 +395,7 @@ class TestCloudRunExecuteJobOperator:
 
     @mock.patch(GCP_LOGGING_PATH)
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute_verbose_true_forwards_container_logs(self, hook_mock, gcp_logging_mock):
+    def test_execute_verbose_true_forwards_container_logs(self, hook_mock, gcp_logging_mock) -> None:
         """``verbose=True`` fetches Cloud Logging entries for the execution and logs each one."""
         execution = self._mock_execution(3, 3, 0)
         execution.name = EXECUTION_FULL_NAME
@@ -443,7 +443,7 @@ class TestCloudRunExecuteJobOperator:
 
     @mock.patch(GCP_LOGGING_PATH)
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute_verbose_true_forwards_structured_log_payload(self, hook_mock, gcp_logging_mock):
+    def test_execute_verbose_true_forwards_structured_log_payload(self, hook_mock, gcp_logging_mock) -> None:
         """Cloud Logging entries can carry a non-string (JSON / proto) payload. Those must be
         forwarded via ``log.info("%s", payload)`` so the structured value still reaches the
         Airflow task log instead of being passed as a non-string ``msg`` to the stdlib logger.
@@ -511,7 +511,7 @@ class TestCloudRunExecuteJobOperator:
 
     @mock.patch(GCP_LOGGING_PATH)
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute_complete_verbose_true_forwards_container_logs(self, hook_mock, gcp_logging_mock):
+    def test_execute_complete_verbose_true_forwards_container_logs(self, hook_mock, gcp_logging_mock) -> None:
         """Deferrable path: ``execute_complete`` fetches and forwards container logs too."""
         hook_mock.return_value.get_job.return_value = JOB
         gcp_logging_mock.Client.return_value.list_entries.return_value = [
@@ -752,7 +752,7 @@ class TestCloudRunExecuteJobOperator:
 
 class TestCloudRunDeleteJobOperator:
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         hook_mock.return_value.delete_job.return_value = JOB
 
         operator = CloudRunDeleteJobOperator(
@@ -773,7 +773,7 @@ class TestCloudRunDeleteJobOperator:
 
 class TestCloudRunUpdateJobOperator:
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         hook_mock.return_value.update_job.return_value = JOB
 
         operator = CloudRunUpdateJobOperator(
@@ -795,7 +795,7 @@ class TestCloudRunUpdateJobOperator:
 
 class TestCloudRunListJobsOperator:
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         limit = 2
         show_deleted = True
         operator = CloudRunListJobsOperator(
@@ -813,7 +813,7 @@ class TestCloudRunListJobsOperator:
         )
 
     @mock.patch(CLOUD_RUN_HOOK_PATH)
-    def test_execute_with_invalid_limit(self, hook_mock):
+    def test_execute_with_invalid_limit(self, hook_mock) -> None:
         limit = -1
         with pytest.raises(expected_exception=AirflowException):
             CloudRunListJobsOperator(task_id=TASK_ID, project_id=PROJECT_ID, region=REGION, limit=limit)
@@ -821,7 +821,7 @@ class TestCloudRunListJobsOperator:
 
 class TestCloudRunCreateServiceOperator:
     @mock.patch(CLOUD_RUN_SERVICE_HOOK_PATH)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         hook_mock.return_value.create_service.return_value = SERVICE
 
         operator = CloudRunCreateServiceOperator(
@@ -843,7 +843,7 @@ class TestCloudRunCreateServiceOperator:
         )
 
     @mock.patch(CLOUD_RUN_SERVICE_HOOK_PATH)
-    def test_execute_already_exists(self, hook_mock):
+    def test_execute_already_exists(self, hook_mock) -> None:
         hook_mock.return_value.create_service.side_effect = AlreadyExists("Service already exists")
         hook_mock.return_value.get_service.return_value = SERVICE
 
@@ -872,7 +872,7 @@ class TestCloudRunCreateServiceOperator:
         )
 
     @mock.patch(CLOUD_RUN_SERVICE_HOOK_PATH)
-    def test_execute_when_other_error(self, hook_mock):
+    def test_execute_when_other_error(self, hook_mock) -> None:
         error_message = "An error occurred. Exiting."
         hook_mock.return_value.create_service.side_effect = GoogleCloudError(error_message, errors=None)
 
@@ -900,7 +900,7 @@ class TestCloudRunCreateServiceOperator:
 
 class TestCloudRunDeleteServiceOperator:
     @mock.patch(CLOUD_RUN_SERVICE_HOOK_PATH)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         hook_mock.return_value.delete_service.return_value = SERVICE
 
         operator = CloudRunDeleteServiceOperator(

@@ -34,7 +34,7 @@ TEST_JOB_ID = "123"
 
 class TestLookerCheckPdtBuildSensor:
     @mock.patch(SENSOR_PATH.format("LookerHook"))
-    def test_done(self, mock_hook):
+    def test_done(self, mock_hook) -> None:
         mock_hook.return_value.pdt_build_status.return_value = {"status": JobStatus.DONE.value}
 
         # run task in mock context
@@ -52,7 +52,7 @@ class TestLookerCheckPdtBuildSensor:
         assert ret
 
     @mock.patch(SENSOR_PATH.format("LookerHook"))
-    def test_error(self, mock_hook):
+    def test_error(self, mock_hook) -> None:
         mock_hook.return_value.pdt_build_status.return_value = {
             "status": JobStatus.ERROR.value,
             "message": "test",
@@ -72,7 +72,7 @@ class TestLookerCheckPdtBuildSensor:
         mock_hook.return_value.pdt_build_status.assert_called_once_with(materialization_id=TEST_JOB_ID)
 
     @mock.patch(SENSOR_PATH.format("LookerHook"))
-    def test_wait(self, mock_hook):
+    def test_wait(self, mock_hook) -> None:
         mock_hook.return_value.pdt_build_status.return_value = {"status": JobStatus.RUNNING.value}
 
         # run task in mock context
@@ -90,7 +90,7 @@ class TestLookerCheckPdtBuildSensor:
         assert not ret
 
     @mock.patch(SENSOR_PATH.format("LookerHook"))
-    def test_cancelled(self, mock_hook):
+    def test_cancelled(self, mock_hook) -> None:
         mock_hook.return_value.pdt_build_status.return_value = {"status": JobStatus.CANCELLED.value}
 
         # run task in mock context
@@ -106,7 +106,7 @@ class TestLookerCheckPdtBuildSensor:
         # assert hook.pdt_build_status called once
         mock_hook.return_value.pdt_build_status.assert_called_once_with(materialization_id=TEST_JOB_ID)
 
-    def test_empty_materialization_id(self):
+    def test_empty_materialization_id(self) -> None:
         # run task in mock context
         sensor = LookerCheckPdtBuildSensor(
             task_id=TASK_ID, looker_conn_id=LOOKER_CONN_ID, materialization_id=""

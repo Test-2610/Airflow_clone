@@ -62,13 +62,13 @@ def hook():
         yield AppflowHook(aws_conn_id=AWS_CONN_ID, region_name=REGION_NAME)
 
 
-def test_conn_attributes(hook):
+def test_conn_attributes(hook) -> None:
     assert hasattr(hook, "conn")
     conn = hook.conn
     assert conn is hook.conn, "AppflowHook conn property non-cached"
 
 
-def test_run_flow(hook):
+def test_run_flow(hook) -> None:
     with mock.patch("airflow.providers.amazon.aws.waiters.base_waiter.BaseBotoWaiter.waiter"):
         hook.run_flow(flow_name=FLOW_NAME, poll_interval=0)
     hook.conn.describe_flow_execution_records.assert_called_with(flowName=FLOW_NAME)
@@ -76,7 +76,7 @@ def test_run_flow(hook):
     hook.conn.start_flow.assert_called_once_with(flowName=FLOW_NAME)
 
 
-def test_update_flow_filter(hook):
+def test_update_flow_filter(hook) -> None:
     tasks = [
         {
             "taskType": "Filter",

@@ -51,7 +51,7 @@ def context():
 
 
 class TestBashOperator:
-    def test_bash_operator_init(self):
+    def test_bash_operator_init(self) -> None:
         """Test the construction of the operator with its defaults and initially-derived attrs."""
         op = BashOperator(task_id="bash_op", bash_command="echo")
 
@@ -131,43 +131,43 @@ class TestBashOperator:
             ("", ""),
         ],
     )
-    def test_return_value(self, val, expected, context):
+    def test_return_value(self, val, expected, context) -> None:
         op = BashOperator(task_id="abc", bash_command=f'set -e; echo "{val}";')
         line = op.execute(context)
         assert line == expected
 
-    def test_raise_exception_on_non_zero_exit_code(self, context):
+    def test_raise_exception_on_non_zero_exit_code(self, context) -> None:
         bash_operator = BashOperator(bash_command="exit 42", task_id="test_return_value", dag=None)
         with pytest.raises(
             AirflowException, match="Bash command failed\\. The command returned a non-zero exit code 42\\."
         ):
             bash_operator.execute(context)
 
-    def test_task_retries(self):
+    def test_task_retries(self) -> None:
         bash_operator = BashOperator(
             bash_command='echo "stdout"', task_id="test_task_retries", retries=2, dag=None
         )
 
         assert bash_operator.retries == 2
 
-    def test_default_retries(self):
+    def test_default_retries(self) -> None:
         bash_operator = BashOperator(bash_command='echo "stdout"', task_id="test_default_retries", dag=None)
 
         assert bash_operator.retries == 0
 
-    def test_command_not_found(self, context):
+    def test_command_not_found(self, context) -> None:
         with pytest.raises(
             AirflowException, match="Bash command failed\\. The command returned a non-zero exit code 127\\."
         ):
             BashOperator(task_id="abc", bash_command="set -e; something-that-isnt-on-path").execute(context)
 
-    def test_unset_cwd(self, context):
+    def test_unset_cwd(self, context) -> None:
         val = "xxxx"
         op = BashOperator(task_id="abc", bash_command=f'set -e; echo "{val}";')
         line = op.execute(context)
         assert line == val
 
-    def test_cwd_does_not_exist(self, context, tmp_path):
+    def test_cwd_does_not_exist(self, context, tmp_path) -> None:
         test_cmd = 'set -e; echo "xxxx" |tee outputs.txt'
         test_cwd_folder = os.fspath(tmp_path / "test_command_with_cwd")
         # There should be no exceptions when creating the operator even the `cwd` doesn't exist
@@ -175,7 +175,7 @@ class TestBashOperator:
         with pytest.raises(AirflowException, match=f"Can not find the cwd: {test_cwd_folder}"):
             bash_operator.execute(context)
 
-    def test_cwd_is_file(self, tmp_path):
+    def test_cwd_is_file(self, tmp_path) -> None:
         test_cmd = 'set -e; echo "xxxx" |tee outputs.txt'
         tmp_file = tmp_path / "testfile.var.env"
         tmp_file.touch()
@@ -183,7 +183,7 @@ class TestBashOperator:
         with pytest.raises(AirflowException, match=f"The cwd {tmp_file} must be a directory"):
             BashOperator(task_id="abc", bash_command=test_cmd, cwd=os.fspath(tmp_file)).execute({})
 
-    def test_valid_cwd(self, context, tmp_path):
+    def test_valid_cwd(self, context, tmp_path) -> None:
         test_cmd = 'set -e; echo "xxxx" |tee outputs.txt'
         test_cwd_path = tmp_path / "test_command_with_cwd"
         test_cwd_path.mkdir()
@@ -216,7 +216,7 @@ class TestBashOperator:
             ({"skip_on_exit_code": (100,)}, 99, AirflowException),
         ],
     )
-    def test_skip(self, extra_kwargs, actual_exit_code, expected_exc, context):
+    def test_skip(self, extra_kwargs, actual_exit_code, expected_exc, context) -> None:
         kwargs = dict(task_id="abc", bash_command=f'set -e; echo "hello world"; exit {actual_exit_code};')
         if extra_kwargs:
             kwargs.update(**extra_kwargs)
@@ -226,7 +226,7 @@ class TestBashOperator:
             with pytest.raises(expected_exc):
                 BashOperator(**kwargs).execute(context)
 
-    def test_bash_operator_multi_byte_output(self, context):
+    def test_bash_operator_multi_byte_output(self, context) -> None:
         op = BashOperator(
             task_id="test_multi_byte_bash_operator",
             bash_command="echo \u2600",
@@ -234,7 +234,7 @@ class TestBashOperator:
         )
         op.execute(context)
 
-    def test_bash_operator_output_processor(self, context):
+    def test_bash_operator_output_processor(self, context) -> None:
         json_string = '{"AAD_BASIC": "Azure Active Directory Basic"}'
         op = BashOperator(
             task_id="test_bash_operator_output_processor",
@@ -245,7 +245,7 @@ class TestBashOperator:
         assert result == json.loads(json_string)
 
     @pytest.mark.db_test
-    def test_bash_operator_kill(self, dag_maker):
+    def test_bash_operator_kill(self, dag_maker) -> None:
         import psutil
 
         sleep_time = f"100{os.getpid()}"
@@ -265,7 +265,7 @@ class TestBashOperator:
                 pytest.fail("BashOperator's subprocess still running after stopping on timeout!")
 
     @pytest.mark.db_test
-    def test_templated_fields(self, dag_maker, create_task_instance_of_operator):
+    def test_templated_fields(self, dag_maker, create_task_instance_of_operator) -> None:
         ti = create_task_instance_of_operator(
             BashOperator,
             # Templated fields

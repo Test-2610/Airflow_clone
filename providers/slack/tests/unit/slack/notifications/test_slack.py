@@ -69,7 +69,7 @@ class TestSlackNotifier:
         mock_slack_hook.assert_called_once_with(slack_conn_id="test_conn_id", **hook_extra_kwargs)
 
     @mock.patch("airflow.providers.slack.notifications.slack.SlackHook")
-    def test_slack_notifier_with_notifier_class(self, mock_slack_hook, create_dag_without_db):
+    def test_slack_notifier_with_notifier_class(self, mock_slack_hook, create_dag_without_db) -> None:
         notifier = SlackNotifier(text="test")
         notifier({"dag": create_dag_without_db("test_slack_notifier")})
         mock_slack_hook.return_value.call.assert_called_once_with(
@@ -88,7 +88,7 @@ class TestSlackNotifier:
         )
 
     @mock.patch("airflow.providers.slack.notifications.slack.SlackHook")
-    def test_slack_notifier_templated(self, mock_slack_hook, create_dag_without_db):
+    def test_slack_notifier_templated(self, mock_slack_hook, create_dag_without_db) -> None:
         notifier = send_slack_notification(
             text="test {{ username }}",
             channel="#test-{{dag.dag_id}}",
@@ -112,7 +112,7 @@ class TestSlackNotifier:
         )
 
     @mock.patch("airflow.providers.slack.notifications.slack.SlackHook")
-    def test_slack_notifier_unfurl_options(self, mock_slack_hook, create_dag_without_db):
+    def test_slack_notifier_unfurl_options(self, mock_slack_hook, create_dag_without_db) -> None:
         notifier = send_slack_notification(
             text="test",
             unfurl_links=False,
@@ -136,7 +136,7 @@ class TestSlackNotifier:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.slack.notifications.slack.SlackHook")
-    async def test_async_slack_notifier(self, mock_slack_hook):
+    async def test_async_slack_notifier(self, mock_slack_hook) -> None:
         mock_slack_hook.return_value.async_call = mock.AsyncMock()
 
         notifier = send_slack_notification(

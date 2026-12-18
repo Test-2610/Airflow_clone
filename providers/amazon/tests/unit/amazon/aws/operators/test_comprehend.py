@@ -49,7 +49,7 @@ ROLE_ARN = "role_arn"
 class TestComprehendBaseOperator:
     @pytest.mark.parametrize("aws_conn_id", [None, NOTSET, "aws_test_conn"])
     @pytest.mark.parametrize("region_name", [None, NOTSET, "ca-central-1"])
-    def test_initialize_comprehend_base_operator(self, aws_conn_id, region_name):
+    def test_initialize_comprehend_base_operator(self, aws_conn_id, region_name) -> None:
         op_kw = {"aws_conn_id": aws_conn_id, "region_name": region_name}
         op_kw = {k: v for k, v in op_kw.items() if v is not NOTSET}
 
@@ -66,7 +66,7 @@ class TestComprehendBaseOperator:
         assert comprehend_base_op.region_name == (region_name if region_name is not NOTSET else None)
 
     @mock.patch.object(ComprehendBaseOperator, "hook", new_callable=mock.PropertyMock)
-    def test_initialize_comprehend_base_operator_hook(self, comprehend_base_operator_mock_hook):
+    def test_initialize_comprehend_base_operator_hook(self, comprehend_base_operator_mock_hook) -> None:
         comprehend_base_op = ComprehendBaseOperator(
             task_id="comprehend_base_operator",
             input_data_config=INPUT_DATA_CONFIG,
@@ -81,7 +81,7 @@ class TestComprehendBaseOperator:
         assert comprehend_base_op.client == mocked_client
         comprehend_base_operator_mock_hook.assert_called_once()
 
-    def test_overwritten_conn_passed_to_hook(self):
+    def test_overwritten_conn_passed_to_hook(self) -> None:
         OVERWRITTEN_CONN = "new-conn-id"
         op = ComprehendBaseOperator(
             task_id="comprehend_base_operator",
@@ -93,7 +93,7 @@ class TestComprehendBaseOperator:
         )
         assert op.hook.aws_conn_id == OVERWRITTEN_CONN
 
-    def test_default_conn_passed_to_hook(self):
+    def test_default_conn_passed_to_hook(self) -> None:
         DEFAULT_CONN = "aws_default"
         op = ComprehendBaseOperator(
             task_id="comprehend_base_operator",
@@ -136,7 +136,7 @@ class TestComprehendStartPiiEntitiesDetectionJobOperator:
         )
         self.operator.defer = mock.MagicMock()
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.operator.input_data_config == INPUT_DATA_CONFIG
         assert self.operator.output_data_config == OUTPUT_DATA_CONFIG
         assert self.operator.data_access_role_arn == ROLE_ARN
@@ -192,7 +192,7 @@ class TestComprehendStartPiiEntitiesDetectionJobOperator:
         assert comprehend_hook.get_waiter.call_count == (wait_for_completion and not deferrable)
         assert self.operator.defer.call_count == deferrable
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.operator)
 
 
@@ -237,7 +237,7 @@ class TestComprehendCreateDocumentClassifierOperator:
         )
         self.operator.defer = mock.MagicMock()
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.operator.input_data_config == self.INPUT_DATA_CONFIG
         assert self.operator.data_access_role_arn == self.ROLE_ARN
         assert self.operator.document_classifier_name == "custom_test_document_classifier"
@@ -250,7 +250,7 @@ class TestComprehendCreateDocumentClassifierOperator:
         assert self.operator.waiter_max_attempts == 60
 
     @mock.patch.object(ComprehendHook, "conn")
-    def test_create_document_classifier(self, mock_conn):
+    def test_create_document_classifier(self, mock_conn) -> None:
         self.op = ComprehendCreateDocumentClassifierOperator(
             task_id="create_document_classifier",
             data_access_role_arn=self.ROLE_ARN,
@@ -296,5 +296,5 @@ class TestComprehendCreateDocumentClassifierOperator:
         assert comprehend_hook.get_waiter.call_count == (wait_for_completion and not deferrable)
         assert self.operator.defer.call_count == deferrable
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.operator)

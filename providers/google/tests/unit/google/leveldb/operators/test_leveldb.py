@@ -49,7 +49,7 @@ except AirflowOptionalProviderFeatureException:
 class TestLevelDBOperator:
     @mock.patch.dict("os.environ", AIRFLOW_CONN_LEVELDB_DEFAULT="test")
     @mock.patch.object(LevelDBHook, "run")
-    def test_execute(self, mock_run):
+    def test_execute(self, mock_run) -> None:
         operator = LevelDBOperator(
             task_id="test_task",
             leveldb_conn_id="leveldb_default",

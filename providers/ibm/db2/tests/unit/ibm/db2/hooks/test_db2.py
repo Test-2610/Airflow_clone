@@ -60,7 +60,7 @@ class TestDb2Hook:
         return conn
 
     @patch("airflow.providers.ibm.db2.hooks.db2.Db2Hook.get_connection")
-    def test_get_conn(self, mock_get_connection, mock_connection):
+    def test_get_conn(self, mock_get_connection, mock_connection) -> None:
         """Test get_conn method."""
         mock_get_connection.return_value = mock_connection
         mock_ibm_db_dbi = MagicMock()
@@ -82,7 +82,7 @@ class TestDb2Hook:
         assert "PWD=db2pass" in call_args
 
     @patch("airflow.providers.ibm.db2.hooks.db2.Db2Hook.get_connection")
-    def test_get_conn_with_ssl(self, mock_get_connection, mock_connection_with_extras):
+    def test_get_conn_with_ssl(self, mock_get_connection, mock_connection_with_extras) -> None:
         """Test get_conn method with SSL configuration."""
         mock_get_connection.return_value = mock_connection_with_extras
         mock_ibm_db_dbi = MagicMock()
@@ -107,7 +107,7 @@ class TestDb2Hook:
         ],
     )
     @patch("airflow.providers.ibm.db2.hooks.db2.Db2Hook.get_connection")
-    def test_skips_none_extra_values(self, mock_get_connection, extra, expected_absent):
+    def test_skips_none_extra_values(self, mock_get_connection, extra, expected_absent) -> None:
         conn = Connection(
             conn_id="db2_default",
             conn_type="db2",
@@ -133,7 +133,7 @@ class TestDb2Hook:
             assert absent not in uri
 
     @patch("airflow.providers.ibm.db2.hooks.db2.Db2Hook.get_connection")
-    def test_get_uri(self, mock_get_connection, mock_connection):
+    def test_get_uri(self, mock_get_connection, mock_connection) -> None:
         """Test get_uri method."""
         mock_get_connection.return_value = mock_connection
 
@@ -144,7 +144,7 @@ class TestDb2Hook:
         assert uri == "db2+ibm_db://db2user:db2pass@localhost:50000/testdb"
 
     @patch("airflow.providers.ibm.db2.hooks.db2.Db2Hook.get_connection")
-    def test_get_uri_with_special_chars_in_password(self, mock_get_connection):
+    def test_get_uri_with_special_chars_in_password(self, mock_get_connection) -> None:
         """Test get_uri method with special characters in password."""
         conn = Connection(
             conn_id="db2_default",
@@ -164,7 +164,7 @@ class TestDb2Hook:
         assert "p%40ss%3Aword%21" in uri
 
     @patch("airflow.providers.ibm.db2.hooks.db2.Db2Hook.get_connection")
-    def test_get_uri_with_defaults(self, mock_get_connection):
+    def test_get_uri_with_defaults(self, mock_get_connection) -> None:
         """Test get_uri method with default values."""
         conn = Connection(
             conn_id="db2_default",
@@ -183,7 +183,7 @@ class TestDb2Hook:
         # Verify URI uses defaults
         assert uri == "db2+ibm_db://:@localhost:50000/"
 
-    def test_hook_attributes(self):
+    def test_hook_attributes(self) -> None:
         """Test hook class attributes."""
         assert Db2Hook.conn_name_attr == "db2_conn_id"
         assert Db2Hook.default_conn_name == "db2_default"
@@ -193,7 +193,7 @@ class TestDb2Hook:
         assert Db2Hook.supports_executemany is True
 
     @patch("airflow.providers.ibm.db2.hooks.db2.Db2Hook.get_connection")
-    def test_get_column_names_delegates_to_dialect(self, mock_get_conn, mock_connection):
+    def test_get_column_names_delegates_to_dialect(self, mock_get_conn, mock_connection) -> None:
         """get_column_names() on the hook delegates to Db2Dialect.get_column_names."""
         mock_get_conn.return_value = mock_connection
         hook = Db2Hook(db2_conn_id="db2_default")
@@ -207,7 +207,7 @@ class TestDb2Hook:
         assert result == ["NAME", "VALUE"]
 
     @patch("airflow.providers.ibm.db2.hooks.db2.Db2Hook.get_connection")
-    def test_dialect_property(self, mock_get_conn, mock_connection):
+    def test_dialect_property(self, mock_get_conn, mock_connection) -> None:
         """Test that hook has Db2Dialect."""
         from airflow.providers.ibm.db2.dialects.db2 import Db2Dialect
 

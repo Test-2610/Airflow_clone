@@ -37,7 +37,7 @@ TARGET_FILENAME = "target_filename"
 class TestGcpTextToSpeech:
     @patch("airflow.providers.google.cloud.operators.text_to_speech.GCSHook")
     @patch("airflow.providers.google.cloud.operators.text_to_speech.CloudTextToSpeechHook")
-    def test_synthesize_text_green_path(self, mock_text_to_speech_hook, mock_gcp_hook):
+    def test_synthesize_text_green_path(self, mock_text_to_speech_hook, mock_gcp_hook) -> None:
         mocked_response = Mock()
         type(mocked_response).audio_content = PropertyMock(return_value=b"audio")
         mocked_context = MagicMock()

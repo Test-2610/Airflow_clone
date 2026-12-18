@@ -25,7 +25,7 @@ from chart_utils.helm_template_generator import render_chart
 class TestStatsd:
     """Tests statsd."""
 
-    def test_should_create_statsd_default(self):
+    def test_should_create_statsd_default(self) -> None:
         docs = render_chart(
             values={"statsd": {"enabled": True, "cache": {"size": 1000, "type": "lru", "ttl": "0s"}}},
             show_only=["templates/statsd/statsd-deployment.yaml"],
@@ -56,7 +56,7 @@ class TestStatsd:
         ("ttl"),
         [None, "5m"],
     )
-    def test_statsd_configmap_check_ttl(self, ttl):
+    def test_statsd_configmap_check_ttl(self, ttl) -> None:
         docs = render_chart(
             values={"statsd": {"enabled": True, "cache": {"ttl": ttl} if ttl else {}}},
             show_only=["templates/configmaps/statsd-configmap.yaml"],
@@ -74,7 +74,7 @@ class TestStatsd:
 
         assert "mappings" in mappings_yml_obj
 
-    def test_should_add_volume_and_volume_mount_when_exist_extra_mappings(self):
+    def test_should_add_volume_and_volume_mount_when_exist_extra_mappings(self) -> None:
         extra_mapping = {
             "match": "airflow.pool.queued_slots.*",
             "name": "airflow_pool_queued_slots",
@@ -95,7 +95,7 @@ class TestStatsd:
             "readOnly": True,
         } in jmespath.search("spec.template.spec.containers[0].volumeMounts", docs[0])
 
-    def test_should_add_volume_and_volume_mount_when_exist_override_mappings(self):
+    def test_should_add_volume_and_volume_mount_when_exist_override_mappings(self) -> None:
         override_mapping = {
             "match": "airflow.pool.queued_slots.*",
             "name": "airflow_pool_queued_slots",
@@ -120,7 +120,7 @@ class TestStatsd:
         ("revision_history_limit", "global_revision_history_limit"),
         [(8, 10), (10, 8), (8, None), (None, 10), (None, None)],
     )
-    def test_revision_history_limit(self, revision_history_limit, global_revision_history_limit):
+    def test_revision_history_limit(self, revision_history_limit, global_revision_history_limit) -> None:
         values = {"statsd": {"enabled": True}}
         if revision_history_limit:
             values["statsd"]["revisionHistoryLimit"] = revision_history_limit
@@ -152,7 +152,7 @@ class TestStatsd:
         )
         assert jmespath.search("spec.revisionHistoryLimit", docs[0]) == expected
 
-    def test_scheduler_name(self):
+    def test_scheduler_name(self) -> None:
         docs = render_chart(
             values={"schedulerName": "airflow-scheduler"},
             show_only=["templates/statsd/statsd-deployment.yaml"],
@@ -166,7 +166,7 @@ class TestStatsd:
             == "airflow-scheduler"
         )
 
-    def test_should_create_valid_affinity_tolerations_and_node_selector(self):
+    def test_should_create_valid_affinity_tolerations_and_node_selector(self) -> None:
         docs = render_chart(
             values={
                 "statsd": {
@@ -219,7 +219,7 @@ class TestStatsd:
             == "dynamic-pods"
         )
 
-    def test_stastd_resources_are_configurable(self):
+    def test_stastd_resources_are_configurable(self) -> None:
         docs = render_chart(
             values={
                 "statsd": {
@@ -237,7 +237,7 @@ class TestStatsd:
         )
         assert jmespath.search("spec.template.spec.containers[0].resources.requests.cpu", docs[0]) == "300m"
 
-    def test_statsd_security_contexts_are_configurable(self):
+    def test_statsd_security_contexts_are_configurable(self) -> None:
         docs = render_chart(
             values={
                 "statsd": {
@@ -269,13 +269,13 @@ class TestStatsd:
             "runAsNonRoot": True,
         }
 
-    def test_statsd_resources_are_not_added_by_default(self):
+    def test_statsd_resources_are_not_added_by_default(self) -> None:
         docs = render_chart(
             show_only=["templates/statsd/statsd-deployment.yaml"],
         )
         assert jmespath.search("spec.template.spec.containers[0].resources", docs[0]) == {}
 
-    def test_statsd_configmap_by_default(self):
+    def test_statsd_configmap_by_default(self) -> None:
         docs = render_chart(show_only=["templates/configmaps/statsd-configmap.yaml"])
 
         mappings_yml = jmespath.search('data."mappings.yml"', docs[0])
@@ -286,7 +286,7 @@ class TestStatsd:
         assert "airflow_pool_starving_tasks" in names
 
     @pytest.mark.parametrize("default_ttl", ["0s", "10m"])
-    def test_statsd_state_gauge_mappings_expire(self, default_ttl):
+    def test_statsd_state_gauge_mappings_expire(self, default_ttl) -> None:
         docs = render_chart(
             values={"statsd": {"cache": {"ttl": default_ttl}}},
             show_only=["templates/configmaps/statsd-configmap.yaml"],
@@ -308,7 +308,7 @@ class TestStatsd:
             assert sum(candidate["match"] == mapping["match"] for candidate in mappings) == 1
         assert config["defaults"]["ttl"] == default_ttl
 
-    def test_statsd_configmap_when_exist_extra_mappings(self):
+    def test_statsd_configmap_when_exist_extra_mappings(self) -> None:
         extra_mapping = {
             "match": "airflow.pool.queued_slots.*",
             "name": "airflow_pool_queued_slots",
@@ -325,7 +325,7 @@ class TestStatsd:
         assert mappings_yml_obj["mappings"][0]["name"] == "airflow_dagrun_dependency_check"
         assert mappings_yml_obj["mappings"][-1]["name"] == "airflow_pool_queued_slots"
 
-    def test_statsd_configmap_when_exist_override_mappings(self):
+    def test_statsd_configmap_when_exist_override_mappings(self) -> None:
         override_mapping = {
             "match": "airflow.pool.queued_slots.*",
             "name": "airflow_pool_queued_slots",
@@ -342,7 +342,7 @@ class TestStatsd:
         assert len(mappings_yml_obj["mappings"]) == 1
         assert mappings_yml_obj["mappings"][0]["name"] == "airflow_pool_queued_slots"
 
-    def test_statsd_args_can_be_overridden(self):
+    def test_statsd_args_can_be_overridden(self) -> None:
         args = [
             "--statsd.cache-size=",
             "--statsd.cache-type=",
@@ -361,7 +361,7 @@ class TestStatsd:
 
         assert jmespath.search("spec.template.spec.containers[0].args", docs[0]) == expected_args
 
-    def test_should_add_component_specific_annotations(self):
+    def test_should_add_component_specific_annotations(self) -> None:
         docs = render_chart(
             values={
                 "statsd": {
@@ -402,7 +402,7 @@ class TestStatsd:
 
         assert get_checksum(statsd_values) != get_checksum({})
 
-    def test_should_add_custom_env_variables(self):
+    def test_should_add_custom_env_variables(self) -> None:
         env1 = {"name": "TEST_ENV_1", "value": "test_env_1"}
 
         docs = render_chart(
@@ -417,7 +417,7 @@ class TestStatsd:
 
         assert jmespath.search("spec.template.spec.containers[0].env", docs) == [env1]
 
-    def test_should_add_annotations_to_statsd_configmap(self):
+    def test_should_add_annotations_to_statsd_configmap(self) -> None:
         docs = render_chart(
             values={
                 "statsd": {
@@ -438,7 +438,7 @@ class TestStatsd:
             ({"statsd": {"terminationGracePeriodSeconds": 1200}}, 1200),
         ],
     )
-    def test_statsd_termination_grace_period_seconds(self, statsd_values, expected):
+    def test_statsd_termination_grace_period_seconds(self, statsd_values, expected) -> None:
         docs = render_chart(
             values=statsd_values,
             show_only=["templates/statsd/statsd-deployment.yaml"],
@@ -449,7 +449,7 @@ class TestStatsd:
 class TestStatsdService:
     """Tests statsd service."""
 
-    def test_ip_family_policy(self):
+    def test_ip_family_policy(self) -> None:
         docs = render_chart(
             values={
                 "statsd": {"enabled": True},
@@ -462,7 +462,7 @@ class TestStatsdService:
         assert jmespath.search("spec.ipFamilyPolicy", docs[0]) == "PreferDualStack"
         assert jmespath.search("spec.ipFamilies", docs[0]) == ["IPv4", "IPv6"]
 
-    def test_ip_family_policy_not_set_by_default(self):
+    def test_ip_family_policy_not_set_by_default(self) -> None:
         docs = render_chart(
             values={"statsd": {"enabled": True}},
             show_only=["templates/statsd/statsd-service.yaml"],
@@ -475,7 +475,7 @@ class TestStatsdService:
 class TestStatsdServiceAccount:
     """Tests statsd service account."""
 
-    def test_default_automount_service_account_token(self):
+    def test_default_automount_service_account_token(self) -> None:
         docs = render_chart(
             values={
                 "statsd": {
@@ -486,7 +486,7 @@ class TestStatsdServiceAccount:
         )
         assert jmespath.search("automountServiceAccountToken", docs[0]) is True
 
-    def test_overridden_automount_service_account_token(self):
+    def test_overridden_automount_service_account_token(self) -> None:
         docs = render_chart(
             values={
                 "statsd": {
@@ -501,7 +501,7 @@ class TestStatsdServiceAccount:
 class TestStatsdIngress:
     """Tests Statsd Ingress."""
 
-    def test_statsd_ingress(self):
+    def test_statsd_ingress(self) -> None:
         docs = render_chart(
             values={
                 "statsd": {"enabled": True},

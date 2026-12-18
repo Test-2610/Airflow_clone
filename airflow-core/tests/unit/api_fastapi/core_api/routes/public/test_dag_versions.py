@@ -126,7 +126,7 @@ class TestGetDagVersion(TestDagVersionEndpoint):
         ],
     )
     @pytest.mark.usefixtures("make_dag_with_multiple_versions")
-    def test_get_dag_version(self, test_client, dag_id, dag_version, expected_response):
+    def test_get_dag_version(self, test_client, dag_id, dag_version, expected_response) -> None:
         response = test_client.get(f"/dags/{dag_id}/dagVersions/{dag_version}")
         assert response.status_code == 200
         assert response.json() == expected_response
@@ -144,20 +144,20 @@ class TestGetDagVersion(TestDagVersionEndpoint):
         mock_render_url.assert_called_once()
         mock_view_url.assert_not_called()
 
-    def test_get_dag_version_404(self, test_client):
+    def test_get_dag_version_404(self, test_client) -> None:
         response = test_client.get("/dags/dag_with_multiple_versions/dagVersions/99")
         assert response.status_code == 404
         assert response.json() == {
             "detail": "The DagVersion with dag_id: `dag_with_multiple_versions` and version_number: `99` was not found",
         }
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(
             "/dags/dag_with_multiple_versions/dagVersions/99", params={}
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/dags/dag_with_multiple_versions/dagVersions/99", params={})
         assert response.status_code == 403
 
@@ -257,7 +257,7 @@ class TestGetDagVersions(TestDagVersionEndpoint):
         ],
     )
     @pytest.mark.usefixtures("make_dag_with_multiple_versions")
-    def test_get_dag_versions(self, test_client, dag_id, expected_response, expected_query_count):
+    def test_get_dag_versions(self, test_client, dag_id, expected_response, expected_query_count) -> None:
         with assert_queries_count(expected_query_count):
             response = test_client.get(f"/dags/{dag_id}/dagVersions")
         assert response.status_code == 200
@@ -268,7 +268,7 @@ class TestGetDagVersions(TestDagVersionEndpoint):
         "airflow.api_fastapi.auth.managers.base_auth_manager.BaseAuthManager.get_authorized_dag_ids",
         return_value={"dag_with_multiple_versions"},
     )
-    def test_get_dag_versions_permission_filtering(self, _, test_client):
+    def test_get_dag_versions_permission_filtering(self, _, test_client) -> None:
         """Test that listing all DAG versions with ~ only returns versions for permitted DAGs."""
         with assert_queries_count(4):
             response = test_client.get("/dags/~/dagVersions")
@@ -363,18 +363,18 @@ class TestGetDagVersions(TestDagVersionEndpoint):
             for dag_version in response_payload["dag_versions"]
         ] == expected_versions
 
-    def test_get_dag_versions_should_return_404_for_missing_dag(self, test_client):
+    def test_get_dag_versions_should_return_404_for_missing_dag(self, test_client) -> None:
         response = test_client.get("/dags/MISSING_ID/dagVersions")
         assert response.status_code == 404
         assert response.json() == {
             "detail": "The Dag with ID: `MISSING_ID` was not found",
         }
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/dags/~/dagVersions", params={})
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/dags/~/dagVersions", params={})
         assert response.status_code == 403
 
@@ -627,14 +627,14 @@ class TestGetDagVersionDiff(TestDagVersionEndpoint):
         assert body["total_changes"] == 0
         assert mock_get_diff.call_args.kwargs["max_changes"] == DEFAULT_MAX_CHANGES
 
-    def test_requires_authentication(self, unauthenticated_test_client):
+    def test_requires_authentication(self, unauthenticated_test_client) -> None:
         assert unauthenticated_test_client.get(self.PATH).status_code == 401
 
-    def test_requires_authorization(self, unauthorized_test_client):
+    def test_requires_authorization(self, unauthorized_test_client) -> None:
         assert unauthorized_test_client.get(self.PATH).status_code == 403
 
 
-def test_diff_enums_mirror_the_engine_literals():
+def test_diff_enums_mirror_the_engine_literals() -> None:
     """The response enums exist to name the generated client's types; they must not drift."""
     assert {member.value for member in DagVersionDiffCategory} == set(get_args(DiffCategory))
     assert {member.value for member in DagVersionDiffImpact} == set(get_args(DiffImpact))
@@ -642,7 +642,7 @@ def test_diff_enums_mirror_the_engine_literals():
     assert {member.value for member in DagVersionDiffValuesStatus} == set(get_args(ValuesStatus))
 
 
-def test_diff_mode_enum_mirrors_what_the_engine_emits():
+def test_diff_mode_enum_mirrors_what_the_engine_emits() -> None:
     """Mode has no engine literal to mirror, so the builders themselves are the source of truth."""
     payload = {"__version": BaseSerialization.SERIALIZER_VERSION, "dag": {"dag_id": "d"}}
     emitted = {

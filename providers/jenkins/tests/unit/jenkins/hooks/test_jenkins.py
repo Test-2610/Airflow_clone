@@ -36,7 +36,7 @@ except ImportError:
 
 class TestJenkinsHook:
     @mock.patch(f"{BASEHOOK_PATCH_PATH}.get_connection")
-    def test_client_created_default_http(self, get_connection_mock):
+    def test_client_created_default_http(self, get_connection_mock) -> None:
         """tests `init` method to validate http client creation when all parameters are passed"""
         default_connection_id = "jenkins_default"
 
@@ -58,7 +58,7 @@ class TestJenkinsHook:
         assert hook.jenkins_server.server == complete_url
 
     @mock.patch(f"{BASEHOOK_PATCH_PATH}.get_connection")
-    def test_client_created_default_https(self, get_connection_mock):
+    def test_client_created_default_https(self, get_connection_mock) -> None:
         """tests `init` method to validate https client creation when all
         parameters are passed"""
         default_connection_id = "jenkins_default"

@@ -29,31 +29,31 @@ from airflow.providers.teradata.assets.teradata import (
 
 
 class TestSanitizeUri:
-    def test_valid_uri(self):
+    def test_valid_uri(self) -> None:
         result = sanitize_uri(urlsplit("teradata://host:1025/mydb/mytable"))
         assert result.scheme == "teradata"
 
-    def test_missing_host(self):
+    def test_missing_host(self) -> None:
         with pytest.raises(ValueError, match="must contain a host"):
             sanitize_uri(urlsplit("teradata:///db/table"))
 
-    def test_missing_path(self):
+    def test_missing_path(self) -> None:
         with pytest.raises(ValueError, match="must contain a database and table"):
             sanitize_uri(urlsplit("teradata://host:1025"))
 
 
 class TestCreateAsset:
-    def test_basic(self):
+    def test_basic(self) -> None:
         asset = create_asset(host="myhost", database="mydb", table="mytable")
         assert asset.uri == "teradata://myhost:1025/mydb/mytable"
 
-    def test_custom_port(self):
+    def test_custom_port(self) -> None:
         asset = create_asset(host="myhost", port=2025, database="db", table="t")
         assert asset.uri == "teradata://myhost:2025/db/t"
 
 
 class TestConvertAssetToOpenlineage:
-    def test_basic(self):
+    def test_basic(self) -> None:
         asset = create_asset(host="myhost", database="mydb", table="mytable")
         result = convert_asset_to_openlineage(asset, None)
         assert result.namespace == "teradata://myhost:1025"

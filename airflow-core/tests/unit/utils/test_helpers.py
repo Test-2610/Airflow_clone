@@ -53,7 +53,7 @@ def clear_db():
 
 
 class TestHelpers:
-    def test_chunks(self):
+    def test_chunks(self) -> None:
         with pytest.raises(ValueError, match=CHUNK_SIZE_POSITIVE_INT):
             list(helpers.chunks([1, 2, 3], 0))
 
@@ -64,7 +64,7 @@ class TestHelpers:
         assert list(helpers.chunks([1], 1)) == [[1]]
         assert list(helpers.chunks([1, 2, 3], 2)) == [[1, 2], [3]]
 
-    def test_is_container(self):
+    def test_is_container(self) -> None:
         assert not helpers.is_container("a string is not a container")
         assert helpers.is_container(["a", "list", "is", "a", "container"])
 
@@ -73,11 +73,11 @@ class TestHelpers:
         # Pass an object that is not iter nor a string.
         assert not helpers.is_container(10)
 
-    def test_convert_camel_to_snake(self):
+    def test_convert_camel_to_snake(self) -> None:
         assert helpers.convert_camel_to_snake("LocalTaskJob") == "local_task_job"
         assert helpers.convert_camel_to_snake("somethingVeryRandom") == "something_very_random"
 
-    def test_merge_dicts(self):
+    def test_merge_dicts(self) -> None:
         """
         Test _merge method from JSONFormatter
         """
@@ -86,7 +86,7 @@ class TestHelpers:
         merged = merge_dicts(dict1, dict2)
         assert merged == {"a": 1, "b": 3, "c": 3, "d": 42}
 
-    def test_merge_dicts_recursive_overlap_l1(self):
+    def test_merge_dicts_recursive_overlap_l1(self) -> None:
         """
         Test merge_dicts with recursive dict; one level of nesting
         """
@@ -95,7 +95,7 @@ class TestHelpers:
         merged = merge_dicts(dict1, dict2)
         assert merged == {"a": 1, "r": {"a": 1, "b": 0, "c": 3}}
 
-    def test_merge_dicts_recursive_overlap_l2(self):
+    def test_merge_dicts_recursive_overlap_l2(self) -> None:
         """
         Test merge_dicts with recursive dict; two levels of nesting
         """
@@ -104,7 +104,7 @@ class TestHelpers:
         merged = merge_dicts(dict1, dict2)
         assert merged == {"a": 1, "r": {"a": 1, "b": {"a": 1, "b": 1}, "c": 3}}
 
-    def test_merge_dicts_recursive_right_only(self):
+    def test_merge_dicts_recursive_right_only(self) -> None:
         """
         Test merge_dicts with recursive when dict1 doesn't have any nested dict
         """
@@ -114,10 +114,10 @@ class TestHelpers:
         assert merged == {"a": 1, "r": {"b": 0, "c": 3}}
 
     @pytest.mark.parametrize("existing", [1, "x", [1, 2], None])
-    def test_merge_dicts_overwrites_non_dict_with_dict(self, existing):
+    def test_merge_dicts_overwrites_non_dict_with_dict(self, existing) -> None:
         assert merge_dicts({"a": existing}, {"a": {"b": 2}}) == {"a": {"b": 2}}
 
-    def test_build_airflow_dagrun_url(self):
+    def test_build_airflow_dagrun_url(self) -> None:
         expected_url = "/dags/somedag/runs/abc123"
         assert build_airflow_dagrun_url(dag_id="somedag", run_id="abc123") == expected_url
 
@@ -155,14 +155,14 @@ class TestHelpers:
             ),
         ],
     )
-    def test_validate_key(self, key_id, message, exception):
+    def test_validate_key(self, key_id, message, exception) -> None:
         if message:
             with pytest.raises(exception, match=re.escape(message)):
                 validate_key(key_id)
         else:
             validate_key(key_id)
 
-    def test_exactly_one(self):
+    def test_exactly_one(self) -> None:
         """
         Checks that when we set ``true_count`` elements to "truthy", and others to "falsy",
         we get the expected return.
@@ -183,11 +183,11 @@ class TestHelpers:
         for row in itertools.product(range(4), repeat=4):
             assert_exactly_one(*row)
 
-    def test_exactly_one_should_fail(self):
+    def test_exactly_one_should_fail(self) -> None:
         with pytest.raises(ValueError, match="Not supported for iterable args"):
             exactly_one([True, False])
 
-    def test_at_most_one(self):
+    def test_at_most_one(self) -> None:
         """
         Checks that when we set ``true_count`` elements to "truthy", and others to "falsy",
         we get the expected return.
@@ -239,7 +239,7 @@ class TestHelpers:
             ),
         ],
     )
-    def test_prune_dict(self, mode, expected):
+    def test_prune_dict(self, mode, expected) -> None:
         l1 = ["", 0, "1", None]
         d1 = {"a": None, "b": "", "c": "hi", "d": l1}
         d2 = {"a": None, "b": "", "c": d1, "d": l1, "e": [None, "", 0, d1, l1, [""]], "f": {}, "g": [""]}
@@ -253,7 +253,7 @@ class TestHelpers:
             ("prevent_duplicates", "airflow.sdk.definitions.mappedoperator"),
         ],
     )
-    def test_deprecated_imports(self, func_name, target_module):
+    def test_deprecated_imports(self, func_name, target_module) -> None:
         import importlib
 
         with pytest.deprecated_call():
@@ -262,7 +262,7 @@ class TestHelpers:
         expected_func = getattr(target_mod, func_name)
         assert imported_func is expected_func
 
-    def test_deprecated_imports_unknown_attribute(self):
+    def test_deprecated_imports_unknown_attribute(self) -> None:
         with pytest.raises(
             AttributeError, match="module 'airflow.utils.helpers' has no attribute 'non_existent_func'"
         ):

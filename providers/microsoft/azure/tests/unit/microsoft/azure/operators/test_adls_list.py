@@ -35,7 +35,7 @@ MOCK_FILES = [
 
 class TestAzureDataLakeStorageListOperator:
     @mock.patch("airflow.providers.microsoft.azure.operators.adls.AzureDataLakeStorageV2Hook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         mock_hook.return_value.list_files_directory.return_value = MOCK_FILES
 
         operator = ADLSListOperator(task_id=TASK_ID, file_system_name=TEST_FILE_SYSTEM_NAME, path=TEST_PATH)

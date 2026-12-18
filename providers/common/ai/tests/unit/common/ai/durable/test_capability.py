@@ -330,7 +330,7 @@ class TestLazilyValidatedIterableArgument:
         )
 
     @pytest.mark.asyncio
-    async def test_tool_still_receives_every_value(self, memory_storage):
+    async def test_tool_still_receives_every_value(self, memory_storage) -> None:
         seen: list[int] = []
 
         result = await attempt(memory_storage, self.build(Calls(), seen, [False]))
@@ -339,7 +339,7 @@ class TestLazilyValidatedIterableArgument:
         assert result.output == "total=6"
 
     @pytest.mark.asyncio
-    async def test_retry_replays_the_result_of_the_full_input(self, memory_storage):
+    async def test_retry_replays_the_result_of_the_full_input(self, memory_storage) -> None:
         calls = Calls()
         fail_final = [True]
         with pytest.raises(RuntimeError):
@@ -431,7 +431,7 @@ class TestResultsThatCannotBeRecorded:
         assert [kind for kind, _ in journals[0].stats.not_recorded] == ["tool"]
 
     @pytest.mark.asyncio
-    async def test_a_result_that_contains_itself_fails_without_retrying(self, memory_storage):
+    async def test_a_result_that_contains_itself_fails_without_retrying(self, memory_storage) -> None:
         looped: dict[str, Any] = {}
         looped["self"] = looped
         agent = Agent(
@@ -463,7 +463,7 @@ class TestResultsThatCannotBeRecorded:
         assert [kind for kind, _ in journal.stats.not_recorded] == ([] if fail_on_unrecordable else ["model"])
 
     @pytest.mark.asyncio
-    async def test_a_result_of_a_toolset_that_is_not_replayable_is_not_checked(self, memory_storage):
+    async def test_a_result_of_a_toolset_that_is_not_replayable_is_not_checked(self, memory_storage) -> None:
         calls = Calls()
         agent = Agent(
             FunctionModel(tool_then_answer(calls, "query", fail_final=[False])),
@@ -717,7 +717,7 @@ class TestStreaming:
 
 class TestCancellation:
     @pytest.mark.asyncio
-    async def test_a_run_inside_the_task_accepts_a_cancellation_token(self, memory_storage):
+    async def test_a_run_inside_the_task_accepts_a_cancellation_token(self, memory_storage) -> None:
         """AgentOperator.on_kill cancels the run in the task process, which is the durable container."""
         agent = Agent(
             FunctionModel(tool_then_answer(Calls(), "query", fail_final=[False])),
@@ -1107,7 +1107,7 @@ class TestToolOptOut:
         assert (calls["model"], calls["query"]) == (0, 0)
 
     @pytest.mark.asyncio
-    async def test_an_airflow_metadata_value_that_is_not_a_bool_is_ignored_outside_a_task(self):
+    async def test_an_airflow_metadata_value_that_is_not_a_bool_is_ignored_outside_a_task(self) -> None:
         calls = Calls()
         agent = Agent(
             FunctionModel(tool_then_answer(calls, "query", fail_final=[False])),
@@ -1216,7 +1216,7 @@ class TestToolsetIds:
         assert calls["query"] == 2
 
     @pytest.mark.asyncio
-    async def test_an_id_the_author_chose_keeps_its_step_names(self, memory_storage):
+    async def test_an_id_the_author_chose_keeps_its_step_names(self, memory_storage) -> None:
         """The step names journals were recorded under before Airflow gave toolsets ids."""
         calls = Calls()
         toolset = FunctionToolset(tools=list(_query_tools(calls).tools.values()), id="db")
@@ -1232,7 +1232,7 @@ class TestToolsetIds:
 
         assert self.tool_step_names(memory_storage) == ["analyst__function_toolset__db.call_tool:query"]
 
-    def test_gives_ids_to_copies_and_one_copy_to_a_toolset_listed_twice(self):
+    def test_gives_ids_to_copies_and_one_copy_to_a_toolset_listed_twice(self) -> None:
         """
         ``_give_durable_ids`` writes ``FunctionToolset``'s private ``_id``, which only its constructor sets.
 
@@ -1249,7 +1249,7 @@ class TestToolsetIds:
         assert plain.id == "__airflow_function_toolset_0"
         assert shared.id is None
 
-    def test_numbers_the_function_toolsets_it_gives_ids_in_order(self):
+    def test_numbers_the_function_toolsets_it_gives_ids_in_order(self) -> None:
         given: _GivenIds = {}
 
         ids = [_give_durable_ids(FunctionToolset(), given).id for _ in range(2)]
@@ -1264,10 +1264,10 @@ class TestToolsetIds:
             pytest.param(MCPToolset("http://mcp.example.com/mcp"), id="mcp-toolset"),
         ],
     )
-    def test_leaves_a_toolset_it_cannot_or_need_not_give_an_id_as_it_is(self, toolset):
+    def test_leaves_a_toolset_it_cannot_or_need_not_give_an_id_as_it_is(self, toolset) -> None:
         assert _give_durable_ids(toolset, {}) is toolset
 
-    def test_a_dynamic_toolset_without_an_id_gets_its_functions_name(self):
+    def test_a_dynamic_toolset_without_an_id_gets_its_functions_name(self) -> None:
         given = _give_durable_ids(DynamicToolset(_build_tools, per_run_step=False), {})
 
         assert isinstance(given, DynamicToolset)
@@ -1290,7 +1290,7 @@ class TestGetCallableToolsetId:
             pytest.param(_ToolsBuilder(), id="callable-instance"),
         ],
     )
-    def test_none_for_a_callable_without_a_qualified_name(self, function):
+    def test_none_for_a_callable_without_a_qualified_name(self, function) -> None:
         assert _get_callable_toolset_id(function) is None
 
 
@@ -1307,7 +1307,7 @@ class TestSQLToolsetErrors:
         )
 
     @pytest.mark.asyncio
-    async def test_a_query_that_could_not_connect_runs_again_on_retry(self, memory_storage, tmp_path):
+    async def test_a_query_that_could_not_connect_runs_again_on_retry(self, memory_storage, tmp_path) -> None:
         path = tmp_path / "warehouse" / "warehouse.db"  # its directory does not exist yet
         model_fn = _query_then_answer("SELECT count(*) FROM orders", fail_final=[False])
 
@@ -1323,7 +1323,7 @@ class TestSQLToolsetErrors:
         assert '"rows":[[2]]' in result.output
 
     @pytest.mark.asyncio
-    async def test_a_query_naming_a_missing_column_replays_on_retry(self, memory_storage, tmp_path):
+    async def test_a_query_naming_a_missing_column_replays_on_retry(self, memory_storage, tmp_path) -> None:
         path = tmp_path / "warehouse.db"
         create_orders_table(path)
         fail_final = [True]
@@ -1489,7 +1489,7 @@ class TestModelAtFault:
         assert calls["model"] == 3
 
     @pytest.mark.asyncio
-    async def test_an_attempt_after_the_answer_asked_again_succeeded_replays_it(self, memory_storage):
+    async def test_an_attempt_after_the_answer_asked_again_succeeded_replays_it(self, memory_storage) -> None:
         """A task that keeps the journal after the run (AgentOperator, until its post-run work succeeds)."""
         calls = Calls()
         queries: list[str] = []
@@ -1741,7 +1741,7 @@ class TestCapabilityOperations:
         assert calls["accrue"] == 2
 
     @pytest.mark.asyncio
-    async def test_durable_operations_run_directly_outside_a_task(self):
+    async def test_durable_operations_run_directly_outside_a_task(self) -> None:
         calls = Calls()
         agent = Agent(
             FunctionModel(lambda messages, info: ModelResponse(parts=[TextPart("done")])),
@@ -1780,7 +1780,7 @@ class TestNestedOperationsInToolSteps:
     @pytest.mark.parametrize("toolset_kind", ["airflow", "function"])
     @pytest.mark.parametrize("nested", ["durable_operation", "agent"])
     @pytest.mark.asyncio
-    async def test_steps_after_the_tool_replay(self, memory_storage, toolset_kind, nested):
+    async def test_steps_after_the_tool_replay(self, memory_storage, toolset_kind, nested) -> None:
         calls = await self._fail_then_retry(memory_storage, toolset_kind, nested)
 
         assert calls["query"] == 1
@@ -2054,7 +2054,7 @@ class TestReplayUsage:
         return await attempt(storage, agent, usage=usage, usage_limits=limits)
 
     @pytest.mark.asyncio
-    async def test_the_retry_counts_only_its_live_work(self, memory_storage):
+    async def test_the_retry_counts_only_its_live_work(self, memory_storage) -> None:
         calls = Calls()
         fail_final = [True]
         with pytest.raises(RuntimeError):
@@ -2067,7 +2067,7 @@ class TestReplayUsage:
         assert (usage.requests, usage.tool_calls, usage.input_tokens, usage.output_tokens) == (1, 0, 200, 20)
 
     @pytest.mark.asyncio
-    async def test_a_retry_whose_budget_is_spent_can_still_replay(self, memory_storage):
+    async def test_a_retry_whose_budget_is_spent_can_still_replay(self, memory_storage) -> None:
         """The first request replays for free, so a request limit already reached must not stop the run."""
         calls = Calls()
         fail_final = [True]
@@ -2363,7 +2363,7 @@ class TestFallbackChainEdits:
         assert calls["c"] == calls_of_c
 
     @pytest.mark.asyncio
-    async def test_a_stamped_chain_rejects_a_response_without_a_stamp(self, memory_storage):
+    async def test_a_stamped_chain_rejects_a_response_without_a_stamp(self, memory_storage) -> None:
         calls = Calls()
         chain = self.build_chain(calls, [("a", None), ("b", None)], up={"b"})
         await attempt(memory_storage, self.build_agent(chain))

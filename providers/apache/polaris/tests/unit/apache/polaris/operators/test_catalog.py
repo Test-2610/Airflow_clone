@@ -39,7 +39,7 @@ CATALOG = {
 
 
 class TestCatalogOperators:
-    def test_create_defaults_to_skip_and_returns_dict(self, management_hook):
+    def test_create_defaults_to_skip_and_returns_dict(self, management_hook) -> None:
         management_hook.create_catalog.return_value = Catalog.from_dict({**CATALOG, "entityVersion": 1})
         result = PolarisCreateCatalogOperator(task_id="t", catalog=CATALOG).execute({})
         management_hook.create_catalog.assert_called_once_with(CATALOG, if_exists="skip")
@@ -47,7 +47,7 @@ class TestCatalogOperators:
         assert result["entityVersion"] == 1
         json.dumps(result)
 
-    def test_update(self, management_hook):
+    def test_update(self, management_hook) -> None:
         management_hook.update_catalog.return_value = Catalog.from_dict(CATALOG)
         PolarisUpdateCatalogOperator(
             task_id="t", catalog_name="analytics", properties={"a": "1"}, replace_properties=True
@@ -56,17 +56,17 @@ class TestCatalogOperators:
             "analytics", properties={"a": "1"}, storage_config_info=None, replace_properties=True
         )
 
-    def test_delete(self, management_hook):
+    def test_delete(self, management_hook) -> None:
         management_hook.delete_catalog.return_value = False
         assert PolarisDeleteCatalogOperator(task_id="t", catalog_name="analytics").execute({}) is False
         management_hook.delete_catalog.assert_called_once_with("analytics", if_missing="skip")
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         assert set(PolarisCreateCatalogOperator.template_fields) == {"polaris_conn_id", "catalog"}
         assert "storage_config_info" in PolarisUpdateCatalogOperator.template_fields
 
 
-def test_operators_serialize():
+def test_operators_serialize() -> None:
     with DAG("polaris_catalog_operators", schedule=None, start_date=datetime(2026, 1, 1)) as dag:
         PolarisCreateCatalogOperator(task_id="create", catalog={**CATALOG, "name": "{{ ds_nodash }}"})
         PolarisUpdateCatalogOperator(task_id="update", catalog_name="c", properties={"a": "1"})

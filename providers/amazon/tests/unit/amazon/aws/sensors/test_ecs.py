@@ -78,7 +78,7 @@ class EcsBaseTestCase:
 class TestEcsBaseSensor(EcsBaseTestCase):
     @pytest.mark.parametrize("aws_conn_id", [None, NOTSET, "aws_test_conn"])
     @pytest.mark.parametrize("region_name", [None, NOTSET, "ca-central-1"])
-    def test_initialise_operator(self, aws_conn_id, region_name):
+    def test_initialise_operator(self, aws_conn_id, region_name) -> None:
         """Test sensor initialize."""
         op_kw = {"aws_conn_id": aws_conn_id, "region_name": region_name}
         op_kw = {k: v for k, v in op_kw.items() if v is not NOTSET}
@@ -89,7 +89,7 @@ class TestEcsBaseSensor(EcsBaseTestCase):
 
     @pytest.mark.parametrize("aws_conn_id", [None, NOTSET, "aws_test_conn"])
     @pytest.mark.parametrize("region_name", [None, NOTSET, "ca-central-1"])
-    def test_hook_and_client(self, aws_conn_id, region_name):
+    def test_hook_and_client(self, aws_conn_id, region_name) -> None:
         """Test initialize ``EcsHook`` and ``boto3.client``."""
         op_kw = {"aws_conn_id": aws_conn_id, "region_name": region_name}
         op_kw = {k: v for k, v in op_kw.items() if v is not NOTSET}
@@ -108,7 +108,7 @@ class TestEcsClusterStateSensor(EcsBaseTestCase):
     @pytest.mark.parametrize(
         ("return_state", "expected"), [("ACTIVE", True), ("PROVISIONING", False), ("DEPROVISIONING", False)]
     )
-    def test_default_values_poke(self, return_state, expected):
+    def test_default_values_poke(self, return_state, expected) -> None:
         task = self.create_rendered_task(EcsClusterStateSensor, cluster_name=TEST_CLUSTER_NAME)
         with mock.patch.object(task.hook, "get_cluster_state") as m:
             m.return_value = return_state
@@ -116,7 +116,7 @@ class TestEcsClusterStateSensor(EcsBaseTestCase):
             m.assert_called_once_with(cluster_name=TEST_CLUSTER_NAME)
 
     @pytest.mark.parametrize("return_state", ["FAILED", "INACTIVE"])
-    def test_default_values_terminal_state(self, return_state):
+    def test_default_values_terminal_state(self, return_state) -> None:
         task = self.create_rendered_task(EcsClusterStateSensor, cluster_name=TEST_CLUSTER_NAME)
         with mock.patch.object(task.hook, "get_cluster_state") as m:
             m.return_value = return_state
@@ -133,7 +133,7 @@ class TestEcsClusterStateSensor(EcsBaseTestCase):
             (EcsClusterStates.DEPROVISIONING, "DEPROVISIONING", True),
         ],
     )
-    def test_custom_values_poke(self, target_state, return_state, expected):
+    def test_custom_values_poke(self, target_state, return_state, expected) -> None:
         task = self.create_rendered_task(
             EcsClusterStateSensor, cluster_name=TEST_CLUSTER_NAME, target_state=target_state
         )
@@ -150,7 +150,7 @@ class TestEcsClusterStateSensor(EcsBaseTestCase):
             ({EcsClusterStates.PROVISIONING, EcsClusterStates.DEPROVISIONING}, "PROVISIONING"),
         ],
     )
-    def test_custom_values_terminal_state(self, failure_states, return_state):
+    def test_custom_values_terminal_state(self, failure_states, return_state) -> None:
         task = self.create_rendered_task(
             EcsClusterStateSensor,
             cluster_name=TEST_CLUSTER_NAME,
@@ -168,7 +168,7 @@ class TestEcsTaskDefinitionStateSensor(EcsBaseTestCase):
     @pytest.mark.parametrize(
         ("return_state", "expected"), [("ACTIVE", True), ("INACTIVE", False), ("DELETE_IN_PROGRESS", False)]
     )
-    def test_default_values_poke(self, return_state, expected):
+    def test_default_values_poke(self, return_state, expected) -> None:
         task = self.create_rendered_task(
             EcsTaskDefinitionStateSensor, task_definition=TEST_TASK_DEFINITION_ARN
         )
@@ -186,7 +186,7 @@ class TestEcsTaskDefinitionStateSensor(EcsBaseTestCase):
             (EcsTaskDefinitionStates.ACTIVE, "ACTIVE", True),
         ],
     )
-    def test_custom_values_poke(self, create_task_of_operator, target_state, return_state, expected):
+    def test_custom_values_poke(self, create_task_of_operator, target_state, return_state, expected) -> None:
         task = self.create_rendered_task(
             EcsTaskDefinitionStateSensor, task_definition=TEST_TASK_DEFINITION_ARN, target_state=target_state
         )
@@ -210,7 +210,7 @@ class TestEcsTaskStateSensor(EcsBaseTestCase):
             ("NONE", False),
         ],
     )
-    def test_default_values_poke(self, return_state, expected):
+    def test_default_values_poke(self, return_state, expected) -> None:
         task = self.create_rendered_task(EcsTaskStateSensor, cluster=TEST_CLUSTER_NAME, task=TEST_TASK_ARN)
         with mock.patch.object(task.hook, "get_task_state") as m:
             m.return_value = return_state
@@ -218,7 +218,7 @@ class TestEcsTaskStateSensor(EcsBaseTestCase):
             m.assert_called_once_with(cluster=TEST_CLUSTER_NAME, task=TEST_TASK_ARN)
 
     @pytest.mark.parametrize("return_state", ["STOPPED"])
-    def test_default_values_terminal_state(self, return_state):
+    def test_default_values_terminal_state(self, return_state) -> None:
         task = self.create_rendered_task(EcsTaskStateSensor, cluster=TEST_CLUSTER_NAME, task=TEST_TASK_ARN)
         with mock.patch.object(task.hook, "get_task_state") as m:
             m.return_value = return_state
@@ -235,7 +235,7 @@ class TestEcsTaskStateSensor(EcsBaseTestCase):
             (EcsTaskStates.STOPPING, "NONE", False),
         ],
     )
-    def test_custom_values_poke(self, target_state, return_state, expected):
+    def test_custom_values_poke(self, target_state, return_state, expected) -> None:
         task = self.create_rendered_task(
             EcsTaskStateSensor, cluster=TEST_CLUSTER_NAME, task=TEST_TASK_ARN, target_state=target_state
         )
@@ -252,7 +252,7 @@ class TestEcsTaskStateSensor(EcsBaseTestCase):
             ({EcsTaskStates.RUNNING, EcsTaskStates.DEACTIVATING}, "RUNNING"),
         ],
     )
-    def test_custom_values_terminal_state(self, failure_states, return_state):
+    def test_custom_values_terminal_state(self, failure_states, return_state) -> None:
         task = self.create_rendered_task(
             EcsTaskStateSensor,
             cluster=TEST_CLUSTER_NAME,

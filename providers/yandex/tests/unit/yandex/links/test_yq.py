@@ -29,13 +29,13 @@ from tests_common.test_utils.taskinstance import create_task_instance
 yandexcloud = pytest.importorskip("yandexcloud")
 
 
-def test_persist():
+def test_persist() -> None:
     mock_ti = mock.MagicMock()
     YQLink.persist(context={"ti": mock_ti, "task_instance": mock_ti}, web_link="g.com")
     mock_ti.xcom_push.assert_called_once_with(key="web_link", value="g.com")
 
 
-def test_default_link():
+def test_default_link() -> None:
     link = YQLink()
     op = MockOperator(task_id="test_task_id")
     ti = create_task_instance(task=op, run_id="run_id1", dag_version_id=mock.MagicMock())
@@ -43,7 +43,7 @@ def test_default_link():
         assert link.get_link(op, ti_key=ti.key) == "https://yq.cloud.yandex.ru"
 
 
-def test_link():
+def test_link() -> None:
     link = YQLink()
     op = MockOperator(task_id="test_task_id")
     ti = create_task_instance(task=op, run_id="run_id1", dag_version_id=mock.MagicMock())

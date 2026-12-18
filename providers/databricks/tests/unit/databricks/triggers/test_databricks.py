@@ -161,7 +161,7 @@ TRIGGER_INIT_CASES = [
 
 @pytest.mark.parametrize("retry_args", UNSUPPORTED_RETRY_ARGS)
 @pytest.mark.parametrize(("trigger_cls", "trigger_kwargs"), TRIGGER_INIT_CASES)
-def test_trigger_init_rejects_non_serializable_retry_args(trigger_cls, trigger_kwargs, retry_args):
+def test_trigger_init_rejects_non_serializable_retry_args(trigger_cls, trigger_kwargs, retry_args) -> None:
     with pytest.raises(ValueError, match=INVALID_RETRY_ARGS_PATTERN):
         trigger_cls(**trigger_kwargs, retry_args=retry_args)
 
@@ -187,7 +187,7 @@ class TestDatabricksExecutionTrigger:
             run_page_url=RUN_PAGE_URL,
         )
 
-    def test_serialize(self):
+    def test_serialize(self) -> None:
         assert self.trigger.serialize() == (
             "airflow.providers.databricks.triggers.databricks.DatabricksExecutionTrigger",
             {
@@ -206,7 +206,7 @@ class TestDatabricksExecutionTrigger:
             },
         )
 
-    def test_serialize_round_trip_caller(self):
+    def test_serialize_round_trip_caller(self) -> None:
         trigger = DatabricksExecutionTrigger(
             run_id=RUN_ID,
             databricks_conn_id=DEFAULT_CONN_ID,
@@ -497,7 +497,7 @@ class TestDatabricksExecutionTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook.cancel_run")
-    async def test_on_kill_cancels_run(self, mock_cancel_run):
+    async def test_on_kill_cancels_run(self, mock_cancel_run) -> None:
         await self.trigger.on_kill()
         mock_cancel_run.assert_called_once_with(RUN_ID)
 
@@ -547,7 +547,7 @@ class TestDatabricksSQLStatementExecutionTrigger:
             end_time=self.end_time,
         )
 
-    def test_serialize(self):
+    def test_serialize(self) -> None:
         assert self.trigger.serialize() == (
             "airflow.providers.databricks.triggers.databricks.DatabricksSQLStatementExecutionTrigger",
             {
@@ -562,7 +562,7 @@ class TestDatabricksSQLStatementExecutionTrigger:
             },
         )
 
-    def test_serialize_round_trip_caller(self):
+    def test_serialize_round_trip_caller(self) -> None:
         trigger = DatabricksSQLStatementExecutionTrigger(
             statement_id=STATEMENT_ID,
             databricks_conn_id=DEFAULT_CONN_ID,
@@ -575,7 +575,7 @@ class TestDatabricksSQLStatementExecutionTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook.a_get_sql_statement_state")
-    async def test_run_return_success(self, mock_a_get_sql_statement_state):
+    async def test_run_return_success(self, mock_a_get_sql_statement_state) -> None:
         mock_a_get_sql_statement_state.return_value = SQLStatementState(state="SUCCEEDED")
 
         trigger_event = self.trigger.run()
@@ -590,7 +590,7 @@ class TestDatabricksSQLStatementExecutionTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook.a_get_sql_statement_state")
-    async def test_run_return_failure(self, mock_a_get_sql_statement_state):
+    async def test_run_return_failure(self, mock_a_get_sql_statement_state) -> None:
         mock_a_get_sql_statement_state.return_value = SQLStatementState(
             state="FAILED",
             error_code="500",
@@ -617,7 +617,7 @@ class TestDatabricksSQLStatementExecutionTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.triggers.databricks.asyncio.sleep")
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook.a_get_sql_statement_state")
-    async def test_sleep_between_retries(self, mock_a_get_sql_statement_state, mock_sleep):
+    async def test_sleep_between_retries(self, mock_a_get_sql_statement_state, mock_sleep) -> None:
         mock_a_get_sql_statement_state.side_effect = [
             SQLStatementState(
                 state="PENDING",
@@ -641,7 +641,7 @@ class TestDatabricksSQLStatementExecutionTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook.cancel_sql_statement")
-    async def test_on_kill_cancels_statement(self, mock_cancel_sql_statement):
+    async def test_on_kill_cancels_statement(self, mock_cancel_sql_statement) -> None:
         await self.trigger.on_kill()
         mock_cancel_sql_statement.assert_called_once_with(STATEMENT_ID)
 
@@ -673,7 +673,7 @@ class TestDatabricksWarehouseStateTrigger:
             end_time=WAREHOUSE_END_TIME,
         )
 
-    def test_serialize(self):
+    def test_serialize(self) -> None:
         assert self.trigger.serialize() == (
             "airflow.providers.databricks.triggers.databricks.DatabricksWarehouseStateTrigger",
             {
@@ -689,7 +689,7 @@ class TestDatabricksWarehouseStateTrigger:
             },
         )
 
-    def test_serialize_round_trip_preserves_end_time(self):
+    def test_serialize_round_trip_preserves_end_time(self) -> None:
         trigger = DatabricksWarehouseStateTrigger(
             warehouse_id=WAREHOUSE_ID,
             target_state="STOPPED",
@@ -705,7 +705,7 @@ class TestDatabricksWarehouseStateTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook.a_get_warehouse_state")
-    async def test_run_return_success(self, mock_a_get_warehouse_state):
+    async def test_run_return_success(self, mock_a_get_warehouse_state) -> None:
         mock_a_get_warehouse_state.return_value = WarehouseState("RUNNING")
 
         events = [event async for event in self.trigger.run()]
@@ -725,7 +725,7 @@ class TestDatabricksWarehouseStateTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.triggers.databricks.asyncio.sleep")
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook.a_get_warehouse_state")
-    async def test_run_keeps_polling_stale_stopped(self, mock_a_get_warehouse_state, mock_sleep):
+    async def test_run_keeps_polling_stale_stopped(self, mock_a_get_warehouse_state, mock_sleep) -> None:
         mock_a_get_warehouse_state.side_effect = [
             WarehouseState("STOPPED"),
             WarehouseState("RUNNING"),
@@ -748,7 +748,7 @@ class TestDatabricksWarehouseStateTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook.a_get_warehouse_state")
-    async def test_run_return_deleted(self, mock_a_get_warehouse_state):
+    async def test_run_return_deleted(self, mock_a_get_warehouse_state) -> None:
         mock_a_get_warehouse_state.return_value = WarehouseState("DELETING")
 
         events = [event async for event in self.trigger.run()]
@@ -769,7 +769,7 @@ class TestDatabricksWarehouseStateTrigger:
     @mock.patch("airflow.providers.databricks.triggers.databricks.time.time", return_value=0)
     @mock.patch("airflow.providers.databricks.triggers.databricks.asyncio.sleep")
     @mock.patch("airflow.providers.databricks.hooks.databricks.DatabricksHook.a_get_warehouse_state")
-    async def test_run_timeout(self, mock_a_get_warehouse_state, mock_sleep, mock_time):
+    async def test_run_timeout(self, mock_a_get_warehouse_state, mock_sleep, mock_time) -> None:
         mock_a_get_warehouse_state.return_value = WarehouseState("STARTING")
         trigger = DatabricksWarehouseStateTrigger(
             warehouse_id=WAREHOUSE_ID,

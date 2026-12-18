@@ -57,6 +57,6 @@ class TestGetDocsUrl:
         ],
     )
     @mock.patch("airflow.utils.docs.LATEST_PUBLISHED_AIRFLOW_VERSION", "3.4.0")
-    def test_should_return_link(self, version, page, expected_url):
+    def test_should_return_link(self, version, page, expected_url) -> None:
         with mock.patch("airflow.version.version", version):
             assert expected_url == get_docs_url(page)

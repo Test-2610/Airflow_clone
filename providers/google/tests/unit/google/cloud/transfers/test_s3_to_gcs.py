@@ -73,7 +73,7 @@ PARAMETRIZED_OBJECT_PATHS = (
 
 
 class TestS3ToGoogleCloudStorageOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         """Test S3ToGCSOperator instance is properly initialized."""
 
         operator = S3ToGCSOperator(
@@ -104,7 +104,7 @@ class TestS3ToGoogleCloudStorageOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.s3_to_gcs.S3Hook")
     @mock.patch("airflow.providers.google.cloud.transfers.s3_to_gcs.GCSHook")
-    def test_execute(self, gcs_mock_hook, s3_mock_hook):
+    def test_execute(self, gcs_mock_hook, s3_mock_hook) -> None:
         """Test the execute function when the run is successful."""
 
         operator = S3ToGCSOperator(
@@ -143,7 +143,7 @@ class TestS3ToGoogleCloudStorageOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.s3_to_gcs.S3Hook")
     @mock.patch("airflow.providers.google.cloud.transfers.s3_to_gcs.GCSHook")
-    def test_execute_legacy_returns_s3_keys(self, gcs_mock_hook, s3_mock_hook):
+    def test_execute_legacy_returns_s3_keys(self, gcs_mock_hook, s3_mock_hook) -> None:
         """When return_gcs_uris=False, execute returns raw S3 keys for backward compatibility."""
         with pytest.warns(FutureWarning, match="S3ToGCSOperator"):
             operator = S3ToGCSOperator(
@@ -162,7 +162,7 @@ class TestS3ToGoogleCloudStorageOperator:
         uploaded_files = operator.execute(context={})
         assert sorted(uploaded_files) == sorted(MOCK_FILES)
 
-    def test_init_emits_deprecation_warning_when_return_gcs_uris_false_default(self):
+    def test_init_emits_deprecation_warning_when_return_gcs_uris_false_default(self) -> None:
         """``return_gcs_uris`` defaults to ``False`` and emits a deprecation warning at init."""
         with pytest.warns(FutureWarning, match="S3ToGCSOperator"):
             operator = S3ToGCSOperator(
@@ -175,7 +175,7 @@ class TestS3ToGoogleCloudStorageOperator:
             )
         assert operator.return_gcs_uris is False
 
-    def test_init_emits_deprecation_warning_when_return_gcs_uris_false_explicit(self):
+    def test_init_emits_deprecation_warning_when_return_gcs_uris_false_explicit(self) -> None:
         """Explicit ``return_gcs_uris=False`` still emits the deprecation warning."""
         with pytest.warns(FutureWarning, match="S3ToGCSOperator"):
             S3ToGCSOperator(
@@ -188,7 +188,7 @@ class TestS3ToGoogleCloudStorageOperator:
                 return_gcs_uris=False,
             )
 
-    def test_init_no_warning_when_return_gcs_uris_true(self, recwarn):
+    def test_init_no_warning_when_return_gcs_uris_true(self, recwarn) -> None:
         """``return_gcs_uris=True`` opts into the new behavior and silences the warning."""
         S3ToGCSOperator(
             task_id=TASK_ID,
@@ -206,7 +206,7 @@ class TestS3ToGoogleCloudStorageOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.s3_to_gcs.S3Hook")
     @mock.patch("airflow.providers.google.cloud.transfers.s3_to_gcs.GCSHook")
-    def test_execute_with_gzip(self, gcs_mock_hook, s3_mock_hook):
+    def test_execute_with_gzip(self, gcs_mock_hook, s3_mock_hook) -> None:
         """Test the execute function when the run is successful."""
 
         operator = S3ToGCSOperator(
@@ -375,7 +375,7 @@ class TestS3ToGoogleCloudStorageOperatorDeferrable:
     @mock.patch("airflow.providers.google.cloud.transfers.s3_to_gcs.CloudDataTransferServiceHook")
     @mock.patch("airflow.providers.google.cloud.transfers.s3_to_gcs.S3Hook")
     @mock.patch("airflow.providers.google.cloud.transfers.s3_to_gcs.GCSHook")
-    def test_execute_deferrable(self, mock_gcs_hook, mock_s3_hook, mock_transfer_hook):
+    def test_execute_deferrable(self, mock_gcs_hook, mock_s3_hook, mock_transfer_hook) -> None:
         mock_gcs_hook.return_value.project_id = PROJECT_ID
 
         mock_s3_super_hook = mock.MagicMock()
@@ -465,7 +465,7 @@ class TestS3ToGoogleCloudStorageOperatorDeferrable:
         assert exception_info.value.method_name == expected_method_name
 
     @pytest.mark.parametrize("invalid_poll_interval", [-5, 0])
-    def test_init_error_polling_interval(self, invalid_poll_interval):
+    def test_init_error_polling_interval(self, invalid_poll_interval) -> None:
         operator = None
         expected_error_message = "Invalid value for poll_interval. Expected value greater than 0"
         with pytest.raises(ValueError, match=expected_error_message):
@@ -480,7 +480,7 @@ class TestS3ToGoogleCloudStorageOperatorDeferrable:
             )
         assert operator is None
 
-    def test_transfer_files_async_error_no_files(self):
+    def test_transfer_files_async_error_no_files(self) -> None:
         operator = S3ToGCSOperator(
             task_id=TASK_ID,
             bucket=S3_BUCKET,
@@ -573,7 +573,7 @@ class TestS3ToGoogleCloudStorageOperatorDeferrable:
             (["lonely/", "report.csv"], ["lonely/", "report.csv"], []),
         ],
     )
-    def test_strip_overlapping_folder_markers(self, keys, expected_kept, expected_dropped):
+    def test_strip_overlapping_folder_markers(self, keys, expected_kept, expected_dropped) -> None:
         """Folder-marker detection: requires both strict-prefix overlap AND trailing slash."""
         kept, dropped = S3ToGCSOperator._strip_overlapping_folder_markers(keys)
         assert kept == expected_kept
@@ -641,7 +641,7 @@ class TestS3ToGoogleCloudStorageOperatorDeferrable:
 
     @mock.patch("airflow.providers.google.cloud.transfers.s3_to_gcs.S3Hook")
     @mock.patch("airflow.providers.google.cloud.transfers.s3_to_gcs.GCSHook")
-    def test_execute_keeps_real_slash_suffixed_keys(self, mock_gcs_hook, mock_s3_hook):
+    def test_execute_keeps_real_slash_suffixed_keys(self, mock_gcs_hook, mock_s3_hook) -> None:
         """Real S3 objects whose keys end with ``/`` and have no sibling overlap survive.
 
         Regression for the reviewer's concern: S3 permits trailing-slash object names, so a lone
@@ -675,7 +675,7 @@ class TestS3ToGoogleCloudStorageOperatorDeferrable:
 
     @mock.patch("airflow.providers.google.cloud.transfers.s3_to_gcs.S3Hook")
     @mock.patch("airflow.providers.google.cloud.transfers.s3_to_gcs.GCSHook")
-    def test_execute_keeps_non_slash_prefix_overlaps(self, mock_gcs_hook, mock_s3_hook):
+    def test_execute_keeps_non_slash_prefix_overlaps(self, mock_gcs_hook, mock_s3_hook) -> None:
         """Non-slash keys that happen to be a strict prefix of another key are NOT folder markers.
 
         Folder-marker detection requires both a strict-prefix overlap AND a trailing slash. Random
@@ -710,7 +710,7 @@ class TestS3ToGoogleCloudStorageOperatorDeferrable:
     @mock.patch(
         "airflow.providers.google.cloud.transfers.s3_to_gcs.S3ToGCSOperator.log", new_callable=PropertyMock
     )
-    def test_execute_complete_success(self, mock_log):
+    def test_execute_complete_success(self, mock_log) -> None:
         expected_event_message = "Event message (success)"
         event = {
             "status": "success",
@@ -727,7 +727,7 @@ class TestS3ToGoogleCloudStorageOperatorDeferrable:
     @mock.patch(
         "airflow.providers.google.cloud.transfers.s3_to_gcs.S3ToGCSOperator.log", new_callable=PropertyMock
     )
-    def test_execute_complete_success_returns_copied_files(self, mock_log):
+    def test_execute_complete_success_returns_copied_files(self, mock_log) -> None:
         """Deferrable mode returns destination GCS URIs for XCom when return_gcs_uris=True."""
         expected_files = [MOCK_FILE_1, MOCK_FILE_2]
         event = {
@@ -750,7 +750,7 @@ class TestS3ToGoogleCloudStorageOperatorDeferrable:
     @mock.patch(
         "airflow.providers.google.cloud.transfers.s3_to_gcs.S3ToGCSOperator.log", new_callable=PropertyMock
     )
-    def test_execute_complete_legacy_returns_s3_keys(self, mock_log):
+    def test_execute_complete_legacy_returns_s3_keys(self, mock_log) -> None:
         """When return_gcs_uris is False, execute_complete returns raw S3 keys for backward compatibility."""
         expected_files = [MOCK_FILE_1, MOCK_FILE_2]
         event = {
@@ -773,7 +773,7 @@ class TestS3ToGoogleCloudStorageOperatorDeferrable:
     @mock.patch(
         "airflow.providers.google.cloud.transfers.s3_to_gcs.S3ToGCSOperator.log", new_callable=PropertyMock
     )
-    def test_execute_complete_error(self, mock_log):
+    def test_execute_complete_error(self, mock_log) -> None:
         expected_event_message = "Event error message"
         event = {
             "status": "error",
@@ -786,7 +786,7 @@ class TestS3ToGoogleCloudStorageOperatorDeferrable:
         mock_log.return_value.info.assert_not_called()
 
     @pytest.mark.db_test
-    def test_get_transfer_hook(self):
+    def test_get_transfer_hook(self) -> None:
         operator = S3ToGCSOperator(
             task_id=TASK_ID,
             bucket=S3_BUCKET,

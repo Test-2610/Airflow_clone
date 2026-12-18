@@ -65,13 +65,13 @@ def _make_ti(dag_id: str = "test_dag", queue: str = "ts") -> TaskInstance:
 
 
 class TestNodeCoordinatorAttributes:
-    def test_default_kwargs(self):
+    def test_default_kwargs(self) -> None:
         coordinator = NodeCoordinator()
 
         assert coordinator.node_executable == "node"
         assert coordinator.task_startup_timeout == 10.0
 
-    def test_custom_kwargs(self):
+    def test_custom_kwargs(self) -> None:
         coordinator = NodeCoordinator(
             node_executable="/opt/node/bin/node",
             task_handler_bundle_name="ts-task-handlers",
@@ -82,7 +82,7 @@ class TestNodeCoordinatorAttributes:
         assert coordinator.task_handler_bundle_name == "ts-task-handlers"
         assert coordinator.task_startup_timeout == 30.0
 
-    def test_build_command_scans_passed_roots_in_colocated_mode(self, tmp_path):
+    def test_build_command_scans_passed_roots_in_colocated_mode(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "test_dag")
         coordinator = NodeCoordinator()
         with coordinator._set_scan_roots([tmp_path]):
@@ -92,7 +92,7 @@ class TestNodeCoordinatorAttributes:
 
 
 class TestNodeCoordinatorExecuteTaskCommand:
-    def test_selects_bundle_by_dag_id(self, tmp_path):
+    def test_selects_bundle_by_dag_id(self, tmp_path) -> None:
         selected = write_bundle(tmp_path, "sales")
         coordinator = NodeCoordinator(node_executable="/opt/node/bin/node")
 
@@ -102,7 +102,7 @@ class TestNodeCoordinatorExecuteTaskCommand:
         assert command == ["/opt/node/bin/node", str(selected)]
         assert schema_version == SCHEMA_VERSION
 
-    def test_build_execute_task_command_returns_node_bundle_and_schema_version(self, tmp_path):
+    def test_build_execute_task_command_returns_node_bundle_and_schema_version(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "test_dag")
         coordinator = NodeCoordinator(node_executable="/opt/node/bin/node")
 
@@ -174,7 +174,7 @@ class TestNodeCoordinatorExecuteNativeDag:
 
 
 class TestNodeCoordinatorDagFileCommand:
-    def test_runs_the_bundle_the_dag_was_parsed_from(self, tmp_path):
+    def test_runs_the_bundle_the_dag_was_parsed_from(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "sales", schema_version="2026-10-30")
         coordinator = NodeCoordinator(node_executable="/opt/node/bin/node")
 
@@ -185,14 +185,14 @@ class TestNodeCoordinatorDagFileCommand:
         assert command == ["/opt/node/bin/node", str(bundle)]
         assert schema_version == "2026-10-30"
 
-    def test_leaves_it_to_the_runtime_to_report_a_dag_the_bundle_does_not_declare(self, tmp_path):
+    def test_leaves_it_to_the_runtime_to_report_a_dag_the_bundle_does_not_declare(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "inventory")
 
         command, _ = NodeCoordinator()._build_dag_file_command(what=_make_ti(dag_id="sales"), path=bundle)
 
         assert command == ["node", str(bundle)]
 
-    def test_tampered_bundle_raises(self, tmp_path):
+    def test_tampered_bundle_raises(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "sales")
         mutate_section(bundle, "code")
 
@@ -201,7 +201,7 @@ class TestNodeCoordinatorDagFileCommand:
 
 
 class TestNodeCoordinatorParseDagCommand:
-    def test_returns_node_and_bundle_schema_version(self, tmp_path):
+    def test_returns_node_and_bundle_schema_version(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path / "typescript", "native_dag")
         coordinator = NodeCoordinator(node_executable="/opt/node/bin/node")
 
@@ -210,7 +210,7 @@ class TestNodeCoordinatorParseDagCommand:
         assert command == ["/opt/node/bin/node", str(bundle)]
         assert schema_version == SCHEMA_VERSION
 
-    def test_tampered_bundle_raises(self, tmp_path):
+    def test_tampered_bundle_raises(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "native_dag")
         mutate_section(bundle, "code")
 
@@ -224,7 +224,7 @@ class TestBundleFind:
         ["tasks.mjs", "tasks.js", "tasks.min.js", "bundle.min.mjs.bak", "min.mjs.txt"],
         ids=["mjs", "js", "min-js", "suffixed", "embedded"],
     )
-    def test_ignores_files_without_the_bundle_suffix(self, tmp_path, name):
+    def test_ignores_files_without_the_bundle_suffix(self, tmp_path, name) -> None:
         # Written as a real bundle, so only the name can exclude it.
         write_bundle(tmp_path, "sales", name=name)
 
@@ -268,14 +268,14 @@ class TestBundleFind:
 
         assert found.path == expected
 
-    def test_finds_bundle_nested_below_a_root(self, tmp_path):
+    def test_finds_bundle_nested_below_a_root(self, tmp_path) -> None:
         expected = write_bundle(tmp_path / "team" / "sales", "sales")
 
         found = _Bundle.find([tmp_path], "sales")
 
         assert found.path == expected
 
-    def test_selects_bundle_by_dag_id_within_one_root(self, tmp_path):
+    def test_selects_bundle_by_dag_id_within_one_root(self, tmp_path) -> None:
         write_bundle(tmp_path, "inventory", name="inventory.min.mjs")
         expected = write_bundle(tmp_path, "sales", name="sales.min.mjs")
 
@@ -283,7 +283,7 @@ class TestBundleFind:
 
         assert found.path == expected
 
-    def test_orders_candidates_in_one_root_by_path(self, tmp_path):
+    def test_orders_candidates_in_one_root_by_path(self, tmp_path) -> None:
         # Directory iteration order is filesystem-dependent, so sorted name decides the winner.
         expected = write_bundle(tmp_path, "sales", name="a.min.mjs")
         write_bundle(tmp_path, "sales", name="b.min.mjs")
@@ -293,7 +293,7 @@ class TestBundleFind:
 
         assert found.path == expected
 
-    def test_survives_a_directory_symlink_loop(self, tmp_path):
+    def test_survives_a_directory_symlink_loop(self, tmp_path) -> None:
         expected = write_bundle(tmp_path, "sales")
         loop = tmp_path / "loop"
         try:
@@ -305,7 +305,7 @@ class TestBundleFind:
 
         assert found.path == expected
 
-    def test_names_unrelated_min_mjs_file_among_rejected_candidates(self, tmp_path):
+    def test_names_unrelated_min_mjs_file_among_rejected_candidates(self, tmp_path) -> None:
         stray = tmp_path / "vendor.min.mjs"
         stray.write_bytes(b"export {};\n")
 
@@ -316,7 +316,7 @@ class TestBundleFind:
         assert str(stray) in message
         assert "no airflow bundle layout" in message
 
-    def test_selects_later_bundle_containing_requested_dag(self, tmp_path):
+    def test_selects_later_bundle_containing_requested_dag(self, tmp_path) -> None:
         first = tmp_path / "first"
         second = tmp_path / "second"
         first.mkdir()
@@ -328,7 +328,7 @@ class TestBundleFind:
 
         assert found.path == expected
 
-    def test_first_configured_match_wins_for_duplicate_dag(self, tmp_path):
+    def test_first_configured_match_wins_for_duplicate_dag(self, tmp_path) -> None:
         first = tmp_path / "first"
         second = tmp_path / "second"
         first.mkdir()
@@ -341,7 +341,7 @@ class TestBundleFind:
         assert found.path == expected
 
     @mock.patch("airflow.sdk.coordinators.node.coordinator.log.debug", autospec=True)
-    def test_skips_corrupt_candidate_and_selects_later_match(self, log_debug, tmp_path):
+    def test_skips_corrupt_candidate_and_selects_later_match(self, log_debug, tmp_path) -> None:
         first = tmp_path / "first"
         second = tmp_path / "second"
         first.mkdir()
@@ -361,7 +361,7 @@ class TestBundleFind:
         )
         assert rejected_log.kwargs["exc_info"] is True
 
-    def test_skips_deeply_nested_metadata_and_selects_later_match(self, tmp_path):
+    def test_skips_deeply_nested_metadata_and_selects_later_match(self, tmp_path) -> None:
         first = tmp_path / "first"
         second = tmp_path / "second"
         first.mkdir()
@@ -397,7 +397,7 @@ class TestBundleFind:
 
         assert found.path == expected
 
-    def test_skips_matching_bundle_with_invalid_schema_version(self, tmp_path):
+    def test_skips_matching_bundle_with_invalid_schema_version(self, tmp_path) -> None:
         first = tmp_path / "first"
         second = tmp_path / "second"
         first.mkdir()
@@ -409,7 +409,7 @@ class TestBundleFind:
 
         assert found.path == expected
 
-    def test_error_names_dag_roots_and_rejected_candidates(self, tmp_path):
+    def test_error_names_dag_roots_and_rejected_candidates(self, tmp_path) -> None:
         first = tmp_path / "first"
         second = tmp_path / "second"
         first.mkdir()

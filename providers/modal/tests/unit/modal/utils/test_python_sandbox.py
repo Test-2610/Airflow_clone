@@ -44,7 +44,7 @@ def _run(tmp_path, source: str, function_name: str, *args, timeout: int | None =
 
 
 class TestBootstrap:
-    def test_round_trips_arguments_and_return_value(self, tmp_path):
+    def test_round_trips_arguments_and_return_value(self, tmp_path) -> None:
         source = """
         def summarize(values, *, scale):
             import statistics
@@ -57,7 +57,7 @@ class TestBootstrap:
         assert sandbox.returncode == 0
         assert decode_result(sandbox.stdout.read()) == {"mean": 20, "n": 3}
 
-    def test_none_return_value(self, tmp_path):
+    def test_none_return_value(self, tmp_path) -> None:
         sandbox = _run(tmp_path, "def noop():\n    pass\n", "noop")
 
         assert sandbox.returncode == 0
@@ -86,7 +86,7 @@ class TestBootstrap:
         ]
         assert decode_result(sandbox.stdout.read()) == 42
 
-    def test_exception_exits_nonzero_with_traceback_on_stderr_and_no_result(self, tmp_path):
+    def test_exception_exits_nonzero_with_traceback_on_stderr_and_no_result(self, tmp_path) -> None:
         source = """
         def fail():
             print("before the error")
@@ -102,7 +102,7 @@ class TestBootstrap:
         assert '    raise ValueError("boom")' in lines, "traceback should quote the function's source"
         assert sandbox.stdout.read() == ""
 
-    def test_classes_defined_in_the_function_work(self, tmp_path):
+    def test_classes_defined_in_the_function_work(self, tmp_path) -> None:
         source = """
         def records(rows):
             from dataclasses import asdict, dataclass
@@ -120,7 +120,7 @@ class TestBootstrap:
         assert sandbox.returncode == 0, sandbox.stderr.read()
         assert decode_result(sandbox.stdout.read()) == [{"id": 1, "name": "ada"}]
 
-    def test_arguments_larger_than_the_stdin_buffer_arrive_whole(self, tmp_path):
+    def test_arguments_larger_than_the_stdin_buffer_arrive_whole(self, tmp_path) -> None:
         big = "x" * (STDIN_BUFFER_BYTES + 1)
 
         sandbox = _run(tmp_path, "def size(text):\n    return len(text)\n", "size", big)
@@ -128,7 +128,7 @@ class TestBootstrap:
         assert sandbox.returncode == 0
         assert decode_result(sandbox.stdout.read()) == len(big)
 
-    def test_annotations_naming_types_the_sandbox_lacks_are_not_evaluated(self, tmp_path):
+    def test_annotations_naming_types_the_sandbox_lacks_are_not_evaluated(self, tmp_path) -> None:
         source = """
         def identity(frame: pd.DataFrame, rows: Sequence[Row]) -> pd.DataFrame:
             return frame
@@ -140,7 +140,7 @@ class TestBootstrap:
         assert decode_result(sandbox.stdout.read()) == {"a": 1}
 
 
-def test_wait_for_exit_turns_a_timeout_into_its_exit_code(tmp_path):
+def test_wait_for_exit_turns_a_timeout_into_its_exit_code(tmp_path) -> None:
     # Modal's wait raises SandboxTimeoutError here even with raise_on_termination=False.
     sandbox = _run(tmp_path, "def nap():\n    import time\n    time.sleep(30)\n", "nap", timeout=1)
 
@@ -148,12 +148,12 @@ def test_wait_for_exit_turns_a_timeout_into_its_exit_code(tmp_path):
 
 
 class TestDecodeResult:
-    def test_empty_stdout_raises(self):
+    def test_empty_stdout_raises(self) -> None:
         with pytest.raises(ValueError, match="wrote no return value"):
             decode_result("")
 
     @pytest.mark.parametrize("dropped", [1, 2, 3, 4, 5, 6, 7, 1000, 1001, 1002, 1003])
-    def test_a_value_modal_kept_only_the_end_of_raises_a_clear_error(self, tmp_path, dropped):
+    def test_a_value_modal_kept_only_the_end_of_raises_a_clear_error(self, tmp_path, dropped) -> None:
         # Modal drops the start of output it cannot keep. Cuts at every base64 alignment and
         # inside the length header must all be caught, not decoded into a wrong value.
         sandbox = _run(tmp_path, "def big():\n    return list(range(5000))\n", "big")

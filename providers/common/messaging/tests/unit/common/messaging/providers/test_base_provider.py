@@ -46,20 +46,20 @@ class SchemeOnlyProvider(BaseMessageQueueProvider):
 
 
 class TestContractEnforcement:
-    def test_trigger_class_is_the_only_abstract_method(self):
+    def test_trigger_class_is_the_only_abstract_method(self) -> None:
         assert BaseMessageQueueProvider.trigger_class.__isabstractmethod__ is True
         assert getattr(BaseMessageQueueProvider.queue_matches, "__isabstractmethod__", False) is False
         assert getattr(BaseMessageQueueProvider.trigger_kwargs, "__isabstractmethod__", False) is False
         assert getattr(BaseMessageQueueProvider.scheme_matches, "__isabstractmethod__", False) is False
 
-    def test_subclass_without_trigger_class_fails_loudly(self):
+    def test_subclass_without_trigger_class_fails_loudly(self) -> None:
         class IncompleteProvider(BaseMessageQueueProvider):
             scheme = "incomplete"
 
         with pytest.raises(TypeError, match="trigger_class"):
             IncompleteProvider()
 
-    def test_scheme_only_provider_is_instantiable(self):
+    def test_scheme_only_provider_is_instantiable(self) -> None:
         assert SchemeOnlyProvider().scheme == "scheme-only"
 
 
@@ -74,23 +74,23 @@ class TestSchemeMatches:
             (None, False),
         ],
     )
-    def test_subclass_matches_only_its_own_scheme(self, scheme, expected):
+    def test_subclass_matches_only_its_own_scheme(self, scheme, expected) -> None:
         assert KafkaLikeProvider().scheme_matches(scheme) is expected
 
-    def test_base_class_scheme_defaults_to_none_and_matches_nothing(self):
+    def test_base_class_scheme_defaults_to_none_and_matches_nothing(self) -> None:
         assert BaseMessageQueueProvider.scheme is None
         assert SchemeOnlyProvider.scheme_matches(SchemeOnlyProvider(), "kafka") is False
 
 
 class TestQueueDispatchDefaults:
     @pytest.mark.parametrize("queue", ["kafka://topic", "redis+pubsub://channel", ""])
-    def test_default_queue_matches_matches_nothing(self, queue):
+    def test_default_queue_matches_matches_nothing(self, queue) -> None:
         assert SchemeOnlyProvider().queue_matches(queue) is False
 
-    def test_default_trigger_kwargs_is_empty(self):
+    def test_default_trigger_kwargs_is_empty(self) -> None:
         assert SchemeOnlyProvider().trigger_kwargs("kafka://topic") == {}
 
-    def test_overriding_provider_keeps_its_own_dispatch(self):
+    def test_overriding_provider_keeps_its_own_dispatch(self) -> None:
         provider = KafkaLikeProvider()
 
         assert provider.queue_matches("kafka://topic") is True

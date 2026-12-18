@@ -233,10 +233,10 @@ class TestEdgeWorker:
         )
         return test_edgeworker
 
-    def test_worker_with_team_name(self, cli_worker_with_team: EdgeWorker):
+    def test_worker_with_team_name(self, cli_worker_with_team: EdgeWorker) -> None:
         assert cli_worker_with_team.team_name == "team_a"
 
-    def test_worker_without_team_name(self, tmp_path: Path):
+    def test_worker_without_team_name(self, tmp_path: Path) -> None:
         worker = EdgeWorker(str(tmp_path / "mock.pid"), "mock", None, 8)
         assert worker.team_name is None
 
@@ -810,7 +810,7 @@ class TestEdgeWorker:
     @time_machine.travel(datetime.now(), tick=False)
     @patch("airflow.providers.edge3.cli.worker.logs_push")
     @pytest.mark.asyncio
-    async def test_push_logs_in_chunks(self, mock_logs_push, worker_with_job: EdgeWorker):
+    async def test_push_logs_in_chunks(self, mock_logs_push, worker_with_job: EdgeWorker) -> None:
         job = EdgeWorker.jobs[0]
         job.edge_job.task_instance_id = uuid4()
         await anyio.Path(job.logfile).write_text("some log content")
@@ -965,7 +965,7 @@ class TestEdgeWorker:
         assert worker_with_job.concurrency == original_concurrency
 
     @patch("airflow.providers.edge3.cli.worker.worker_set_state")
-    async def test_version_mismatch(self, mock_set_state, worker_with_job):
+    async def test_version_mismatch(self, mock_set_state, worker_with_job) -> None:
         mock_set_state.side_effect = EdgeWorkerVersionException("")
         await worker_with_job.heartbeat()
         assert worker_with_job.drain
@@ -1054,7 +1054,7 @@ class TestEdgeWorker:
             await worker_with_job.start()
 
     @patch("airflow.providers.edge3.cli.worker.worker_register")
-    async def test_start_server_error(self, mock_register_worker, worker_with_job: EdgeWorker):
+    async def test_start_server_error(self, mock_register_worker, worker_with_job: EdgeWorker) -> None:
         mock_register_worker.side_effect = ClientResponseError(
             request_info=RequestInfo(url=URL("mock.com"), method="GET", headers=None),  # type:ignore[arg-type]
             message="Something other error not FourhundretFour",
@@ -1141,7 +1141,7 @@ class TestEdgeWorker:
         worker_with_job._adjust_maintenance_mode_based_on_sysinfo({"status": sysinfo_status})
         assert worker_with_job.maintenance_mode is expected_maintenance_mode
 
-    def test_adjust_maintenance_mode_based_on_sysinfo_no_exit(self, worker_with_job: EdgeWorker):
+    def test_adjust_maintenance_mode_based_on_sysinfo_no_exit(self, worker_with_job: EdgeWorker) -> None:
         """Ensure maintenance is not automatically exited if made manually on, even if sysinfo status improves."""
         # Set initial error status
         worker_with_job.automatic_maintenance_exit = "warning"
@@ -1153,7 +1153,7 @@ class TestEdgeWorker:
         assert worker_with_job.maintenance_comments == "Manually set for testing"
 
     @pytest.mark.asyncio
-    async def test_get_sysinfo(self, worker_with_job: EdgeWorker):
+    async def test_get_sysinfo(self, worker_with_job: EdgeWorker) -> None:
         concurrency = 8
         worker_with_job.concurrency = concurrency
         sysinfo = await worker_with_job._get_sysinfo()
@@ -1169,7 +1169,7 @@ class TestEdgeWorker:
         assert "supports_task_instance_uuid" not in sysinfo
 
     @pytest.mark.asyncio
-    async def test_get_sysinfo_version_mismatch(self, worker_with_job: EdgeWorker):
+    async def test_get_sysinfo_version_mismatch(self, worker_with_job: EdgeWorker) -> None:
         worker_with_job.versions_match = False  # Simulate version mismatch to verify sysinfo
         sysinfo = await worker_with_job._get_sysinfo()
         assert "airflow_version" in sysinfo
@@ -1182,7 +1182,7 @@ class TestEdgeWorker:
         assert "status_text" in sysinfo
 
     @pytest.mark.asyncio
-    async def test_get_sysinfo_extended(self, worker_with_job_and_sysinfo: EdgeWorker):
+    async def test_get_sysinfo_extended(self, worker_with_job_and_sysinfo: EdgeWorker) -> None:
         concurrency = 42
         worker_with_job_and_sysinfo.concurrency = concurrency
         sysinfo = await worker_with_job_and_sysinfo._get_sysinfo()
@@ -1198,7 +1198,7 @@ class TestEdgeWorker:
         assert sysinfo["concurrency"] == concurrency
 
     @pytest.mark.db_test
-    def test_list_edge_workers(self, mock_edgeworker: EdgeWorkerModel):
+    def test_list_edge_workers(self, mock_edgeworker: EdgeWorkerModel) -> None:
         mock_edgeworker.sysinfo = {"concurrency": 8, "free_concurrency": 3}
         args = self.parser.parse_args(["edge", "list-workers", "--output", "json"])
         with contextlib.redirect_stdout(StringIO()) as temp_stdout:
@@ -1230,7 +1230,7 @@ class TestEdgeWorker:
         assert edge_workers[0]["free_concurrency"] == "3"
 
     @pytest.mark.db_test
-    def test_list_edge_workers_passes_name_pattern(self, mock_edgeworker: EdgeWorkerModel):
+    def test_list_edge_workers_passes_name_pattern(self, mock_edgeworker: EdgeWorkerModel) -> None:
         args = self.parser.parse_args(
             ["edge", "list-workers", "--output", "json", "--worker-name-pattern", "prod-*"]
         )
@@ -1248,7 +1248,7 @@ class TestEdgeWorker:
         mock_get_hosts.assert_called_once_with(states=None, worker_name_pattern="prod-*", queues=None)
 
     @pytest.mark.db_test
-    def test_list_edge_workers_passes_queues(self, mock_edgeworker: EdgeWorkerModel):
+    def test_list_edge_workers_passes_queues(self, mock_edgeworker: EdgeWorkerModel) -> None:
         args = self.parser.parse_args(["edge", "list-workers", "--output", "json", "--queues", "gpu,default"])
         with contextlib.redirect_stdout(StringIO()):
             with (
@@ -1320,7 +1320,7 @@ class TestSignalHandling:
             EdgeWorker.jobs = []
             EdgeWorker.drain = False
 
-    def test_reset_parent_signal_state_clears_all_handlers(self):
+    def test_reset_parent_signal_state_clears_all_handlers(self) -> None:
         from airflow.providers.edge3.cli.worker import _reset_parent_signal_state
 
         original = {
@@ -1345,7 +1345,7 @@ class TestSignalHandling:
     @pytest.mark.skipif(
         not AIRFLOW_V_3_3_PLUS, reason="Test is for Airflow >= 3.3.0 where BaseExecutor.run_workload is used"
     )
-    def test_run_job_via_supervisor_resets_signals_before_supervise(self, tmp_path):
+    def test_run_job_via_supervisor_resets_signals_before_supervise(self, tmp_path) -> None:
         """Reset must run first: before ``os.setpgrp`` and before ``supervise``."""
         worker = EdgeWorker(str(tmp_path / "mock.pid"), "mock", None, 8)
         worker.__dict__["_execution_api_server_url"] = "https://mock-server/execution"
@@ -1369,7 +1369,7 @@ class TestSignalHandling:
         assert exc_info.value.code == 0
         assert [c.args[0] for c in order.call_args_list] == ["reset", "setpgrp", "supervise"]
 
-    def test_shutdown_handler_is_idempotent(self, worker_with_one_job):
+    def test_shutdown_handler_is_idempotent(self, worker_with_one_job) -> None:
         with mock.patch("os.kill") as m_kill:
             worker_with_one_job.shutdown_handler()
             worker_with_one_job.shutdown_handler()
@@ -1377,12 +1377,12 @@ class TestSignalHandling:
         assert m_kill.call_count == 1
         assert worker_with_one_job.drain is True
 
-    def test_shutdown_handler_does_not_call_setpgid(self, worker_with_one_job):
+    def test_shutdown_handler_does_not_call_setpgid(self, worker_with_one_job) -> None:
         with mock.patch("os.setpgid") as m_setpgid, mock.patch("os.kill"):
             worker_with_one_job.shutdown_handler()
         m_setpgid.assert_not_called()
 
-    def test_shutdown_handler_tolerates_dead_child(self, worker_with_one_job):
+    def test_shutdown_handler_tolerates_dead_child(self, worker_with_one_job) -> None:
         with mock.patch("os.kill", side_effect=ProcessLookupError):
             worker_with_one_job.shutdown_handler()
         assert worker_with_one_job.drain is True
@@ -1392,7 +1392,7 @@ class TestEdgeJobFetchedSerialization:
     """Test that EdgeJobFetched serializes and deserializes with both ExecuteTask and ExecuteCallback."""
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="The tests should be skipped for Airflow < 3.3")
-    def test_serialize_with_execute_callback(self):
+    def test_serialize_with_execute_callback(self) -> None:
         fetched = EdgeJobFetched(
             dag_id=EXECUTE_CALLBACK_TAG,
             task_id="12345678-1234-5678-1234-567812345678",

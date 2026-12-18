@@ -262,13 +262,13 @@ class TestConstructorValidation:
             ({"on_orphaned_intent": "whatever"}, "on_orphaned_intent must be one of"),
         ],
     )
-    def test_invalid_arguments_fail_at_parse_time(self, kwargs, match):
+    def test_invalid_arguments_fail_at_parse_time(self, kwargs, match) -> None:
         with pytest.raises(ValueError, match=match):
             _make_operator(result_path="file:///tmp/x", **kwargs)
 
 
 class TestTemplateFields:
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         assert set(LLMBatchOperator.template_fields) == {
             "requests",
             "result_path",
@@ -278,7 +278,7 @@ class TestTemplateFields:
             "request_params",
         }
 
-    def test_request_params_values_are_rendered(self):
+    def test_request_params_values_are_rendered(self) -> None:
         """``request_params`` is the batch counterpart of ``LLMOperator.agent_params``, so it is
         templated the same way: the nested walk renders each string leaf and leaves it a string,
         because the keys are provider body parameters whose types the operator does not know."""
@@ -288,28 +288,28 @@ class TestTemplateFields:
 
 
 class TestNormalizeRequests:
-    def test_strings_and_dicts_are_accepted(self):
+    def test_strings_and_dicts_are_accepted(self) -> None:
         assert LLMBatchOperator._normalize_requests(["a", {"prompt": "b", "params": {"x": 1}}]) == [
             {"prompt": "a"},
             {"prompt": "b", "params": {"x": 1}},
         ]
 
-    def test_a_bare_string_is_rejected_instead_of_iterated_per_character(self):
+    def test_a_bare_string_is_rejected_instead_of_iterated_per_character(self) -> None:
         with pytest.raises(LLMBatchInputError, match="must return the whole list"):
             LLMBatchOperator._normalize_requests("summarize this")
 
     @pytest.mark.parametrize("bad_item", [42, None, ["nested"], {"prompt": 42}, {"text": "no prompt key"}])
-    def test_an_item_that_is_not_a_prompt_is_rejected_with_its_index(self, bad_item):
+    def test_an_item_that_is_not_a_prompt_is_rejected_with_its_index(self, bad_item) -> None:
         with pytest.raises(LLMBatchInputError, match="Request 1 must be a string or a dict"):
             LLMBatchOperator._normalize_requests(["ok", bad_item])
 
-    def test_empty_list_is_rejected(self):
+    def test_empty_list_is_rejected(self) -> None:
         with pytest.raises(LLMBatchInputError, match="at least one request"):
             LLMBatchOperator._normalize_requests([])
 
 
 class TestModelFromConnection:
-    def test_model_id_falls_back_to_the_connection_model_field(self, fake_adapter, result_path):
+    def test_model_id_falls_back_to_the_connection_model_field(self, fake_adapter, result_path) -> None:
         ctx = _context()
         conn = _connection(extra={"model": "openai:gpt-5-mini"})
         with _running(fake_adapter, conn=conn):
@@ -365,7 +365,7 @@ class TestModelFromConnection:
         assert record.adapter == "openai"
         assert fake_adapter.submit_calls[0]["model"] == expected_bare_model
 
-    def test_default_provider_qualifies_a_bare_per_request_model(self, fake_adapter, result_path):
+    def test_default_provider_qualifies_a_bare_per_request_model(self, fake_adapter, result_path) -> None:
         requests = [{"prompt": "a", "model": "gpt-5-mini"}, {"prompt": "b"}]
         with _running(fake_adapter, conn=_connection(extra={"model_provider": "openai-chat"})):
             op = _make_operator(
@@ -378,7 +378,7 @@ class TestModelFromConnection:
         assert [r.get("model") for r in submitted] == ["openai-chat:gpt-5-mini", None]
         assert requests[0]["model"] == "gpt-5-mini", "the caller's request dicts are not mutated"
 
-    def test_bare_model_without_default_provider_points_at_it(self, fake_adapter, result_path):
+    def test_bare_model_without_default_provider_points_at_it(self, fake_adapter, result_path) -> None:
         with _running(fake_adapter, conn=_connection(extra={"model": "gpt-5-mini"})):
             op = _make_operator(result_path=result_path, deferrable=True, model_id=None)
             with pytest.raises(
@@ -386,7 +386,7 @@ class TestModelFromConnection:
             ):
                 op.execute(_context())
 
-    def test_vendor_connection_ignores_default_provider(self, fake_adapter, result_path):
+    def test_vendor_connection_ignores_default_provider(self, fake_adapter, result_path) -> None:
         """As on ``PydanticAIHook``, only the generic type reads ``extra["model_provider"]``."""
         conn = _connection(
             conn_type="pydanticai_azure", extra={"model_provider": "openai", "model": "gpt-5-mini"}
@@ -413,7 +413,7 @@ class TestReattachDoesNotResubmit:
                 op2.execute(ctx)
             assert len(fake_adapter.submit_calls) == 1
 
-    def test_adapter_is_closed_after_a_deferral_and_after_a_sync_run(self, fake_adapter, result_path):
+    def test_adapter_is_closed_after_a_deferral_and_after_a_sync_run(self, fake_adapter, result_path) -> None:
         ctx = _context()
         with _running(fake_adapter):
             with pytest.raises(TaskDeferred):
@@ -449,7 +449,7 @@ class TestIntentIsRecordedBeforeSubmit:
 
 
 class TestFingerprintMismatchTriggersCancelAndResubmit:
-    def test_changed_prompt_cancels_old_batch_and_submits_new_one(self, fake_adapter, result_path):
+    def test_changed_prompt_cancels_old_batch_and_submits_new_one(self, fake_adapter, result_path) -> None:
         ctx = _context()
         with _running(fake_adapter):
             with pytest.raises(TaskDeferred):
@@ -461,7 +461,7 @@ class TestFingerprintMismatchTriggersCancelAndResubmit:
             assert len(fake_adapter.submit_calls) == 2
             assert fake_adapter.cancel_calls == ["batch_1"]
 
-    def test_on_stale_state_fail_raises_instead_of_resubmitting(self, fake_adapter, result_path):
+    def test_on_stale_state_fail_raises_instead_of_resubmitting(self, fake_adapter, result_path) -> None:
         ctx = _context()
         with _running(fake_adapter):
             with pytest.raises(TaskDeferred):
@@ -563,7 +563,7 @@ class TestCompletionWindow:
 
         assert not any("completion_window" in r.getMessage() for r in caplog.records)
 
-    def test_the_default_window_is_not_flagged(self, fake_adapter, result_path, caplog):
+    def test_the_default_window_is_not_flagged(self, fake_adapter, result_path, caplog) -> None:
         with _running(fake_adapter), caplog.at_level(logging.WARNING):
             with pytest.raises(TaskDeferred):
                 _make_operator(
@@ -622,7 +622,7 @@ class TestEndToEndStructuredBatch:
         assert {row["status"] for row in rows} == {"success", "invalid_output"}
         assert len(_state_files(result_path)) == 1, "state is kept so a clear re-lands the same results"
 
-    def test_clearing_a_finished_task_relands_without_resubmitting(self, fake_adapter, result_path):
+    def test_clearing_a_finished_task_relands_without_resubmitting(self, fake_adapter, result_path) -> None:
         fake_adapter.get_batch_status = "completed"
         fake_adapter.results = [_success_item(0, "hi")]
         ctx = _context()
@@ -634,7 +634,7 @@ class TestEndToEndStructuredBatch:
         assert second["batch_id"] == first["batch_id"]
         assert second["counts"] == first["counts"]
 
-    def test_loop_iterations_submit_and_land_their_own_batches(self, fake_adapter, result_path):
+    def test_loop_iterations_submit_and_land_their_own_batches(self, fake_adapter, result_path) -> None:
         """Each task loop iteration is its own task instance, even when its prompts repeat."""
         fake_adapter.get_batch_status = "completed"
         fake_adapter.results = [_success_item(0, "hi")]
@@ -691,7 +691,7 @@ class TestEndToEndStructuredBatch:
                 op_retry.execute(ctx)
         assert len(fake_adapter.submit_calls) == 1
 
-    def test_fail_on_partial_error_triggers_on_invalid_output_alone(self, fake_adapter, result_path):
+    def test_fail_on_partial_error_triggers_on_invalid_output_alone(self, fake_adapter, result_path) -> None:
         fake_adapter.get_batch_status = "completed"
         fake_adapter.results = [_success_item(0, '{"age": "not-a-number"}')]
         ctx = _context()
@@ -706,7 +706,7 @@ class TestEndToEndStructuredBatch:
             with pytest.raises(LLMBatchPartialFailureError, match="invalid_output=1"):
                 op.execute(ctx)
 
-    def test_missing_alone_triggers_fail_on_partial_error(self, fake_adapter, result_path):
+    def test_missing_alone_triggers_fail_on_partial_error(self, fake_adapter, result_path) -> None:
         fake_adapter.get_batch_status = "completed"
         fake_adapter.results = []
         ctx = _context()
@@ -719,7 +719,7 @@ class TestEndToEndStructuredBatch:
 
 
 class TestStateReadFailurePropagates:
-    def test_corrupt_state_file_raises_instead_of_resubmitting(self, fake_adapter, result_path):
+    def test_corrupt_state_file_raises_instead_of_resubmitting(self, fake_adapter, result_path) -> None:
         ctx = _context()
         with _running(fake_adapter):
             with pytest.raises(TaskDeferred):
@@ -734,7 +734,7 @@ class TestStateReadFailurePropagates:
 
 
 class TestOrphanRecovery:
-    def test_recovered_orphan_reattaches_without_resubmitting(self, fake_adapter, result_path):
+    def test_recovered_orphan_reattaches_without_resubmitting(self, fake_adapter, result_path) -> None:
         ctx = _context()
         fingerprint = _expected_fingerprint(["hello"])
         _write_intent(result_path, ctx, fingerprint=fingerprint)
@@ -749,7 +749,7 @@ class TestOrphanRecovery:
         assert exc_info.value.trigger.batch_id == "recovered_batch_123"
         assert fake_adapter.find_orphaned_batch_calls[0]["input_fingerprint"] == fingerprint
 
-    def test_recovered_orphan_anchors_end_time_to_intent_at_not_now(self, fake_adapter, result_path):
+    def test_recovered_orphan_anchors_end_time_to_intent_at_not_now(self, fake_adapter, result_path) -> None:
         ctx = _context()
         fingerprint = _expected_fingerprint(["hello"])
         intent_at = "2020-01-01T00:00:00+00:00"
@@ -767,7 +767,7 @@ class TestOrphanRecovery:
 
         assert exc_info.value.trigger.end_time == pytest.approx(intent_epoch + 1000, abs=2)
 
-    def test_no_orphan_found_submits_a_new_batch(self, fake_adapter, result_path):
+    def test_no_orphan_found_submits_a_new_batch(self, fake_adapter, result_path) -> None:
         ctx = _context()
         _write_intent(result_path, ctx, fingerprint=_expected_fingerprint(["hello"]))
         fake_adapter.orphan_recovery_batch_id = None
@@ -777,7 +777,7 @@ class TestOrphanRecovery:
                 _make_operator(result_path=result_path, deferrable=True).execute(ctx)
         assert len(fake_adapter.submit_calls) == 1
 
-    def test_fingerprint_mismatch_falls_back_to_a_fresh_submit(self, fake_adapter, result_path):
+    def test_fingerprint_mismatch_falls_back_to_a_fresh_submit(self, fake_adapter, result_path) -> None:
         ctx = _context()
         _write_intent(result_path, ctx, fingerprint="whatever-was-recorded-before")
         fake_adapter.orphan_recovery_batch_id = "recovered_batch_123"
@@ -790,7 +790,7 @@ class TestOrphanRecovery:
         assert len(fake_adapter.submit_calls) == 1
         assert fake_adapter.submit_calls[0]["input_fingerprint"] == _expected_fingerprint(["hello"])
 
-    def test_on_orphaned_intent_fail_raises_instead_of_resubmitting(self, fake_adapter, result_path):
+    def test_on_orphaned_intent_fail_raises_instead_of_resubmitting(self, fake_adapter, result_path) -> None:
         ctx = _context()
         _write_intent(result_path, ctx, fingerprint=_expected_fingerprint(["hello"]))
         fake_adapter.orphan_recovery_batch_id = None
@@ -866,7 +866,7 @@ class TestCancelledBatch:
                 _make_operator(result_path=result_path, deferrable=True, timeout=60).execute(ctx)
             assert len(fake_adapter.submit_calls) == 2
 
-    def test_cancelled_after_everything_completed_is_a_success(self, fake_adapter, result_path):
+    def test_cancelled_after_everything_completed_is_a_success(self, fake_adapter, result_path) -> None:
         fake_adapter.get_batch_status = "cancelled"
         fake_adapter.get_batch_counts = {"succeeded": 1, "errored": 0, "expired": 0, "cancelled": 0}
         fake_adapter.results = [_success_item(0, "hello", prefix="k")]
@@ -880,7 +880,7 @@ class TestCancelledBatch:
 
 
 class TestFailedBatch:
-    def test_failed_clears_state_so_a_retry_resubmits(self, fake_adapter, result_path):
+    def test_failed_clears_state_so_a_retry_resubmits(self, fake_adapter, result_path) -> None:
         fake_adapter.get_batch_status = "failed"
         ctx = _context()
         with _running(fake_adapter):
@@ -912,7 +912,7 @@ class TestPollingGivesUp:
         assert fake_adapter.cancel_calls == []
         assert _state_files(result_path), "the batch's fate is unknown, so a retry re-attaches"
 
-    def test_timeout_without_cancel_says_the_batch_is_still_running(self, fake_adapter, result_path):
+    def test_timeout_without_cancel_says_the_batch_is_still_running(self, fake_adapter, result_path) -> None:
         ctx = _context()
         with (
             _running(fake_adapter),
@@ -930,7 +930,7 @@ class TestPollingGivesUp:
 
 
 class TestReattachTimeoutBudget:
-    def test_retry_inside_the_budget_keeps_the_original_deadline(self, fake_adapter, result_path):
+    def test_retry_inside_the_budget_keeps_the_original_deadline(self, fake_adapter, result_path) -> None:
         ctx = _context()
         with _running(fake_adapter):
             with pytest.raises(TaskDeferred):
@@ -948,7 +948,7 @@ class TestReattachTimeoutBudget:
 
         assert exc_info.value.trigger.end_time == pytest.approx(submitted_epoch + 1000, abs=2)
 
-    def test_retry_after_the_budget_elapsed_gets_a_fresh_one(self, fake_adapter, result_path):
+    def test_retry_after_the_budget_elapsed_gets_a_fresh_one(self, fake_adapter, result_path) -> None:
         ctx = _context()
         with _running(fake_adapter):
             with pytest.raises(TaskDeferred):
@@ -966,7 +966,7 @@ class TestReattachTimeoutBudget:
 
 
 class TestExpiredRoutesThroughFinalize:
-    def test_expired_status_produces_a_manifest_with_expired_counts(self, fake_adapter, result_path):
+    def test_expired_status_produces_a_manifest_with_expired_counts(self, fake_adapter, result_path) -> None:
         fake_adapter.get_batch_status = "expired"
         fake_adapter.get_batch_counts = {"succeeded": 1, "errored": 0, "expired": 1, "cancelled": 0}
         fake_adapter.results = [_success_item(0, "hello", prefix="k")]
@@ -1006,7 +1006,7 @@ class TestBatchForgottenByProvider:
 
 
 class TestExecuteComplete:
-    def test_trigger_event_round_trips_into_a_landed_manifest(self, fake_adapter, result_path):
+    def test_trigger_event_round_trips_into_a_landed_manifest(self, fake_adapter, result_path) -> None:
         ctx = _context()
         with _running(fake_adapter):
             with pytest.raises(TaskDeferred) as exc_info:
@@ -1020,7 +1020,7 @@ class TestExecuteComplete:
         assert manifest["batch_id"] == "batch_1"
         assert manifest["counts"]["succeeded"] == 1
 
-    def test_timeout_event_raises_the_trigger_message(self, fake_adapter, result_path):
+    def test_timeout_event_raises_the_trigger_message(self, fake_adapter, result_path) -> None:
         ctx = _context()
         with _running(fake_adapter):
             with pytest.raises(TaskDeferred):
@@ -1032,7 +1032,7 @@ class TestExecuteComplete:
 
 
 class TestOnKill:
-    def test_cancels_the_batch_when_one_was_submitted(self, fake_adapter, result_path):
+    def test_cancels_the_batch_when_one_was_submitted(self, fake_adapter, result_path) -> None:
         with _running(fake_adapter):
             op = _make_operator(result_path=result_path)
             op.batch_id = "batch_1"
@@ -1040,7 +1040,7 @@ class TestOnKill:
         assert fake_adapter.cancel_calls == ["batch_1"]
         assert fake_adapter.close_calls == 1
 
-    def test_is_a_no_op_without_a_batch_or_with_cancel_on_kill_false(self, fake_adapter, result_path):
+    def test_is_a_no_op_without_a_batch_or_with_cancel_on_kill_false(self, fake_adapter, result_path) -> None:
         with _running(fake_adapter):
             _make_operator(result_path=result_path).on_kill()
             op = _make_operator(result_path=result_path, cancel_on_kill=False)
@@ -1050,14 +1050,14 @@ class TestOnKill:
 
 
 class TestBatchIdXcom:
-    def test_batch_id_is_pushed_for_observability(self, fake_adapter, result_path):
+    def test_batch_id_is_pushed_for_observability(self, fake_adapter, result_path) -> None:
         pushed: list = []
         with _running(fake_adapter):
             with pytest.raises(TaskDeferred):
                 _make_operator(result_path=result_path, deferrable=True).execute(_context(pushed=pushed))
         assert pushed == [{"key": "batch_id", "value": "batch_1"}]
 
-    def test_do_xcom_push_false_skips_the_push(self, fake_adapter, result_path):
+    def test_do_xcom_push_false_skips_the_push(self, fake_adapter, result_path) -> None:
         pushed: list = []
         with _running(fake_adapter):
             with pytest.raises(TaskDeferred):
@@ -1068,7 +1068,7 @@ class TestBatchIdXcom:
 
 
 class TestProviderHandle:
-    def test_the_submit_handle_is_recorded_and_given_to_the_trigger(self, fake_adapter, result_path):
+    def test_the_submit_handle_is_recorded_and_given_to_the_trigger(self, fake_adapter, result_path) -> None:
         fake_adapter.submit_handle = '{"id": "batch_1"}'
         ctx = _context()
         with _running(fake_adapter):
@@ -1099,7 +1099,7 @@ class TestProviderHandle:
         assert exc_info.value.trigger.batch_handle == '{"id": "batch_1"}'
         assert len(fake_adapter.submit_calls) == 1
 
-    def test_landing_rebuilds_the_adapter_from_the_recorded_handle(self, fake_adapter, result_path):
+    def test_landing_rebuilds_the_adapter_from_the_recorded_handle(self, fake_adapter, result_path) -> None:
         fake_adapter.submit_handle = '{"id": "batch_1"}'
         ctx = _context()
         with _running(fake_adapter) as build_adapter:
@@ -1153,7 +1153,7 @@ class TestLegacyStateRecord:
 
 
 class TestCancelledIsDecidedAfterLanding:
-    def test_an_ended_batch_with_cancelled_results_is_a_cancellation(self, fake_adapter, result_path):
+    def test_an_ended_batch_with_cancelled_results_is_a_cancellation(self, fake_adapter, result_path) -> None:
         """Anthropic reports a cancelled batch as ended, so the cancelled rows are the only evidence."""
         cancelled = RawResultItem(
             custom_id="k-1",
@@ -1187,7 +1187,7 @@ class TestCancelledIsDecidedAfterLanding:
         assert sorted(row["status"] for row in rows) == ["cancelled", "success"]
         assert _state_files(result_path) == []
 
-    def test_a_completed_batch_missing_a_row_is_not_a_cancellation(self, fake_adapter, result_path):
+    def test_a_completed_batch_missing_a_row_is_not_a_cancellation(self, fake_adapter, result_path) -> None:
         fake_adapter.get_batch_status = "completed"
         fake_adapter.results = [_success_item(0, "hello", prefix="k")]
         with _running(fake_adapter):

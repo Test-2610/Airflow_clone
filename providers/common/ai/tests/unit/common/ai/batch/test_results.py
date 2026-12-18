@@ -153,7 +153,7 @@ def _read_jsonl(path: ObjectStoragePath) -> list[dict[str, Any]]:
 
 
 class TestStreamResultsToJsonlMissingRows:
-    def test_missing_index_gets_exactly_one_missing_row(self, destination, str_output_spec):
+    def test_missing_index_gets_exactly_one_missing_row(self, destination, str_output_spec) -> None:
         """The output stream skips index 7 -- it must land as exactly one 'missing' row."""
         items = [_success_item(i, f"text-{i}") for i in range(10) if i != 7]
         adapter = _FakeAdapter(items)
@@ -178,7 +178,7 @@ class TestStreamResultsToJsonlMissingRows:
 class TestStreamResultsToJsonlAnomalies:
     """A duplicate or out-of-range index must never inflate ``counts`` past ``request_count``."""
 
-    def test_duplicate_index_is_written_once_and_counted_once(self, destination, str_output_spec):
+    def test_duplicate_index_is_written_once_and_counted_once(self, destination, str_output_spec) -> None:
         items = [_success_item(0, "first"), _success_item(0, "duplicate-should-be-dropped")]
         adapter = _FakeAdapter(items)
 
@@ -198,7 +198,7 @@ class TestStreamResultsToJsonlAnomalies:
         assert sum(counts.values()) == 1
         assert diagnostics.duplicate_result_count == 1
 
-    def test_out_of_range_index_is_dropped_and_counted_separately(self, destination, str_output_spec):
+    def test_out_of_range_index_is_dropped_and_counted_separately(self, destination, str_output_spec) -> None:
         """An index the adapter yields that is >= request_count cannot be rejoined to any input."""
         items = [_success_item(0, "in range"), _success_item(99, "corrupt/foreign index")]
         adapter = _FakeAdapter(items)
@@ -312,7 +312,7 @@ class TestStreamResultsToJsonlReconciliation:
 
 
 class TestStreamResultsToJsonlRowContent:
-    def test_provider_error_row_has_no_output(self, destination, str_output_spec):
+    def test_provider_error_row_has_no_output(self, destination, str_output_spec) -> None:
         adapter = _FakeAdapter([_errored_item(0)])
         stream_results_to_jsonl(
             adapter=adapter,
@@ -327,7 +327,7 @@ class TestStreamResultsToJsonlRowContent:
         assert row["output"] is None
         assert row["error"]["stage"] == "provider"
 
-    def test_success_row_carries_usage_and_finish_reason(self, destination, str_output_spec):
+    def test_success_row_carries_usage_and_finish_reason(self, destination, str_output_spec) -> None:
         adapter = _FakeAdapter([_success_item(0, "hello")])
         stream_results_to_jsonl(
             adapter=adapter,
@@ -372,7 +372,7 @@ class TestStreamResultsToJsonlRowContent:
         "item_factory",
         [_success_item, _errored_item, _expired_item, _cancelled_item],
     )
-    def test_every_row_status_has_the_same_keys(self, destination, str_output_spec, item_factory):
+    def test_every_row_status_has_the_same_keys(self, destination, str_output_spec, item_factory) -> None:
         """Every row must carry the same key set (in particular ``raw_output``), regardless
         of status -- a downstream reader must not need a status-specific key lookup."""
         item = item_factory(0) if item_factory is not _success_item else item_factory(0, "x")
@@ -405,7 +405,7 @@ class TestCustomIdCharset:
 
     _ALLOWED = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
 
-    def test_missing_row_custom_id_matches_allowed_charset(self, destination, str_output_spec):
+    def test_missing_row_custom_id_matches_allowed_charset(self, destination, str_output_spec) -> None:
         adapter = _FakeAdapter([])  # every index is missing
         stream_results_to_jsonl(
             adapter=adapter,
@@ -418,7 +418,7 @@ class TestCustomIdCharset:
         row = _read_jsonl(destination)[0]
         assert self._ALLOWED.match(row["custom_id"]), row["custom_id"]
 
-    def test_provider_result_custom_id_matches_allowed_charset(self, destination, str_output_spec):
+    def test_provider_result_custom_id_matches_allowed_charset(self, destination, str_output_spec) -> None:
         adapter = _FakeAdapter([_success_item(0, "hello")])
         stream_results_to_jsonl(
             adapter=adapter,
@@ -433,7 +433,7 @@ class TestCustomIdCharset:
 
 
 class TestAssembleManifestInvariant:
-    def test_mismatched_counts_raise_value_error(self, str_output_spec):
+    def test_mismatched_counts_raise_value_error(self, str_output_spec) -> None:
         with pytest.raises(ValueError, match="do not reconcile"):
             assemble_manifest(
                 batch_id="b",
@@ -449,7 +449,7 @@ class TestAssembleManifestInvariant:
                 completed_at="t1",
             )
 
-    def test_extra_counts_default_to_zero(self, str_output_spec):
+    def test_extra_counts_default_to_zero(self, str_output_spec) -> None:
         manifest = assemble_manifest(
             batch_id="b",
             adapter_name="fake",
@@ -476,7 +476,7 @@ class TestAssembleManifestExpiredRelabeling:
     break reconciliation.
     """
 
-    def test_expired_extra_counts_relabels_missing_without_inflating_total(self, str_output_spec):
+    def test_expired_extra_counts_relabels_missing_without_inflating_total(self, str_output_spec) -> None:
         # 2 succeeded, 3 never processed (all counted generically as "missing" by the merge step).
         merge_counts = {"success": 2, "error": 0, "invalid_output": 0, "missing": 3}
         manifest = assemble_manifest(
@@ -504,7 +504,7 @@ class TestAssembleManifestExpiredRelabeling:
         assert manifest["request_count"] == sum(manifest["counts"].values())
         assert manifest["terminal_reason"] == "expired"
 
-    def test_extra_counts_larger_than_missing_does_not_overcount(self, str_output_spec):
+    def test_extra_counts_larger_than_missing_does_not_overcount(self, str_output_spec) -> None:
         """A provider self-report larger than our own gap must not push the total past request_count."""
         merge_counts = {"success": 5, "error": 0, "invalid_output": 0, "missing": 1}
         manifest = assemble_manifest(
@@ -525,7 +525,7 @@ class TestAssembleManifestExpiredRelabeling:
         assert manifest["counts"]["expired"] == 1
         assert manifest["counts"]["missing"] == 0
 
-    def test_cancelled_extra_counts_larger_than_missing_does_not_overcount(self, str_output_spec):
+    def test_cancelled_extra_counts_larger_than_missing_does_not_overcount(self, str_output_spec) -> None:
         """The cancelled-side twin of ``test_extra_counts_larger_than_missing_does_not_overcount``:
         an implausible provider self-report of cancellations must be clamped by our own gap."""
         merge_counts = {"success": 0, "error": 0, "invalid_output": 0, "missing": 4}
@@ -547,7 +547,7 @@ class TestAssembleManifestExpiredRelabeling:
         assert manifest["counts"]["cancelled"] == 4
         assert manifest["counts"]["missing"] == 0
 
-    def test_cancelled_takes_the_remainder_after_expired(self, str_output_spec):
+    def test_cancelled_takes_the_remainder_after_expired(self, str_output_spec) -> None:
         merge_counts = {"success": 0, "error": 0, "invalid_output": 0, "missing": 4}
         manifest = assemble_manifest(
             batch_id="b",
@@ -570,5 +570,5 @@ class TestAssembleManifestExpiredRelabeling:
 
 
 class TestMissingIndexes:
-    def test_returns_sorted_gaps(self):
+    def test_returns_sorted_gaps(self) -> None:
         assert missing_indexes(seen=[0, 2, 4], request_count=5) == [1, 3]

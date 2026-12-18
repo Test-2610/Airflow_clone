@@ -77,7 +77,7 @@ class TestWorkerApiRoutes:
     def setup_test_cases(self, session: Session):
         session.execute(delete(EdgeWorkerModel))
 
-    def test_version(self):
+    def test_version(self) -> None:
         assert _version("1.2.3") == (1, 2, 3)
         assert _version("1.2.3rc1") == (1, 2, 3)
         assert _version("1.2.3.dev0") == (1, 2, 3)
@@ -142,7 +142,7 @@ class TestWorkerApiRoutes:
 
         assert response.status_code == expected_status
 
-    def test_assert_version(self):
+    def test_assert_version(self) -> None:
         from airflow import __version__ as airflow_version
         from airflow.providers.edge3 import __version__ as edge_provider_version
 
@@ -186,7 +186,7 @@ class TestWorkerApiRoutes:
             pytest.param(["default", "default2"], id="with-queues"),
         ],
     )
-    def test_register(self, session: Session, input_queues: list[str] | None, cli_worker: EdgeWorker):
+    def test_register(self, session: Session, input_queues: list[str] | None, cli_worker: EdgeWorker) -> None:
         body = WorkerStateBody(
             state=EdgeWorkerState.STARTING,
             jobs_active=0,
@@ -205,7 +205,7 @@ class TestWorkerApiRoutes:
         else:
             assert worker[0].queues is None
 
-    def test_register_with_team_name(self, session: Session, cli_worker: EdgeWorker):
+    def test_register_with_team_name(self, session: Session, cli_worker: EdgeWorker) -> None:
         body = WorkerStateBody(
             state=EdgeWorkerState.STARTING,
             jobs_active=0,
@@ -403,7 +403,7 @@ class TestWorkerApiRoutes:
 
         assert redefine_state(worker_state, body_state) == expected_state
 
-    def test_set_state(self, session: Session, cli_worker: EdgeWorker):
+    def test_set_state(self, session: Session, cli_worker: EdgeWorker) -> None:
         queues = ["default", "default2"]
         rwm = EdgeWorkerModel(
             worker_name="test2_worker",
@@ -504,7 +504,7 @@ class TestWorkerApiRoutes:
             mock_stats_gauge.assert_any_call("edge_worker.disk_usage.test2_worker", 42.5)
             assert mock_stats_gauge.call_count == 16
 
-    def test_set_state_returns_concurrency(self, session: Session, cli_worker: EdgeWorker):
+    def test_set_state_returns_concurrency(self, session: Session, cli_worker: EdgeWorker) -> None:
         """set_state includes the DB-stored concurrency override in its response."""
         rwm = EdgeWorkerModel(
             worker_name="test2_worker",
@@ -547,7 +547,7 @@ class TestWorkerApiRoutes:
         result = set_state("test2_worker", body, session)
         assert result.concurrency is None
 
-    def test_set_worker_concurrency(self, session: Session):
+    def test_set_worker_concurrency(self, session: Session) -> None:
         rwm = EdgeWorkerModel(
             worker_name="test2_worker",
             state=EdgeWorkerState.IDLE,
@@ -584,7 +584,7 @@ class TestWorkerApiRoutes:
         with pytest.raises(TypeError, match="Cannot set concurrency"):
             set_worker_concurrency("test2_worker", 8, session=session)
 
-    def test_set_worker_concurrency_raises_for_unknown_worker(self, session: Session):
+    def test_set_worker_concurrency_raises_for_unknown_worker(self, session: Session) -> None:
         with pytest.raises(ValueError, match="not found"):
             set_worker_concurrency("nonexistent", 8, session=session)
 

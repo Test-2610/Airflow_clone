@@ -38,7 +38,7 @@ class TestConnectionsFromSecrets:
 
     @mock.patch("airflow.secrets.metastore.MetastoreBackend.get_connection")
     @mock.patch("airflow.secrets.environment_variables.EnvironmentVariablesBackend.get_connection")
-    def test_get_connection_second_try(self, mock_env_get, mock_meta_get):
+    def test_get_connection_second_try(self, mock_env_get, mock_meta_get) -> None:
         mock_env_get.side_effect = [None]  # return None
         Connection.get_connection_from_secrets("fake_conn_id")
         mock_meta_get.assert_called_once_with(conn_id="fake_conn_id", team_name=None)
@@ -46,7 +46,7 @@ class TestConnectionsFromSecrets:
 
     @mock.patch("airflow.secrets.metastore.MetastoreBackend.get_connection")
     @mock.patch("airflow.secrets.environment_variables.EnvironmentVariablesBackend.get_connection")
-    def test_get_connection_first_try(self, mock_env_get, mock_meta_get):
+    def test_get_connection_first_try(self, mock_env_get, mock_meta_get) -> None:
         mock_env_get.return_value = Connection("something")  # returns something
         Connection.get_connection_from_secrets("fake_conn_id")
         mock_env_get.assert_called_once_with(conn_id="fake_conn_id", team_name=None)
@@ -58,7 +58,7 @@ class TestConnectionsFromSecrets:
             ("secrets", "backend_kwargs"): '{"connections_prefix": "/airflow"}',
         }
     )
-    def test_initialize_secrets_backends(self):
+    def test_initialize_secrets_backends(self) -> None:
         backends = initialize_secrets_backends()
         backend_classes = [backend.__class__.__name__ for backend in backends]
 
@@ -71,7 +71,7 @@ class TestConnectionsFromSecrets:
             ("secrets", "backend_kwargs"): '{"use_ssl": false}',
         }
     )
-    def test_backends_kwargs(self):
+    def test_backends_kwargs(self) -> None:
         backends = initialize_secrets_backends()
         fake_backend = next(
             backend for backend in backends if backend.__class__.__name__ == "FakeSecretsBackend"
@@ -92,7 +92,7 @@ class TestConnectionsFromSecrets:
         },
     )
     @mock.patch.object(FakeSecretsBackend, "get_connection")
-    def test_backend_fallback_to_env_var(self, mock_get_connection):
+    def test_backend_fallback_to_env_var(self, mock_get_connection) -> None:
         mock_get_connection.return_value = None
 
         backends = ensure_secrets_loaded()
@@ -113,7 +113,7 @@ class TestConnectionsFromSecrets:
             "AIRFLOW_CONN__TEAM___TEST_MYSQL": "mysql://airflow:airflow@host:5432/airflow",
         },
     )
-    def test_connection_env_var_do_not_access_team_specific(self):
+    def test_connection_env_var_do_not_access_team_specific(self) -> None:
         with pytest.raises(AirflowNotFoundException, match=r"The conn_id `_team___test_mysql` isn't defined"):
             Connection.get_connection_from_secrets(conn_id="_team___test_mysql")
 
@@ -129,7 +129,7 @@ class TestVariableFromSecrets:
 
     @mock.patch("airflow.secrets.metastore.MetastoreBackend.get_variable")
     @mock.patch("airflow.secrets.environment_variables.EnvironmentVariablesBackend.get_variable")
-    def test_get_variable_second_try(self, mock_env_get, mock_meta_get):
+    def test_get_variable_second_try(self, mock_env_get, mock_meta_get) -> None:
         """
         Test if Variable is not present in Environment Variable, it then looks for it in
         Metastore DB
@@ -144,7 +144,7 @@ class TestVariableFromSecrets:
 
     @mock.patch("airflow.secrets.metastore.MetastoreBackend.get_variable")
     @mock.patch("airflow.secrets.environment_variables.EnvironmentVariablesBackend.get_variable")
-    def test_get_variable_first_try(self, mock_env_get, mock_meta_get):
+    def test_get_variable_first_try(self, mock_env_get, mock_meta_get) -> None:
         """
         Test if Variable is present in Environment Variable, it does not look for it in
         Metastore DB
@@ -154,7 +154,7 @@ class TestVariableFromSecrets:
         mock_env_get.assert_called_once_with(key="fake_var_key", team_name=None)
         mock_meta_get.assert_not_called()
 
-    def test_backend_fallback_to_default_var(self):
+    def test_backend_fallback_to_default_var(self) -> None:
         """
         Test if a default_var is defined and no backend has the Variable,
         the value returned is default_var
@@ -176,7 +176,7 @@ class TestVariableFromSecrets:
     )
     @mock.patch("airflow.secrets.metastore.MetastoreBackend.get_variable")
     @mock.patch.object(FakeSecretsBackend, "get_variable")
-    def test_backend_variable_order(self, mock_secret_get, mock_meta_get):
+    def test_backend_variable_order(self, mock_secret_get, mock_meta_get) -> None:
         backends = ensure_secrets_loaded()
         backend_classes = [backend.__class__.__name__ for backend in backends]
         assert "FakeSecretsBackend" in backend_classes
@@ -203,7 +203,7 @@ class TestVariableFromSecrets:
             "AIRFLOW_VAR__TEAM___MYVAR": "value",
         },
     )
-    def test_variable_env_var_do_not_access_team_specific(self):
+    def test_variable_env_var_do_not_access_team_specific(self) -> None:
         assert Variable.get_variable_from_secrets(key="_team___myvar") is None
 
 
@@ -236,7 +236,7 @@ class TestTeamUnawareBackendSignatureCompat:
     @pytest.mark.parametrize("team_name", [None, "team_a"])
     @conf_vars({("core", "multi_team"): "True"})
     @mock.patch.dict("sys.modules", {"airflow.sdk.execution_time.task_runner": None})
-    def test_get_connection_with_team_unaware_override(self, team_name):
+    def test_get_connection_with_team_unaware_override(self, team_name) -> None:
         backend = _TeamUnawareGetConnectionBackend(
             {"team_unaware_conn": Connection(conn_id="team_unaware_conn", conn_type="mysql", host="h")}
         )
@@ -247,7 +247,7 @@ class TestTeamUnawareBackendSignatureCompat:
         assert conn.conn_type == "mysql"
 
     @pytest.mark.parametrize("team_name", [None, "team_a"])
-    def test_get_variable_with_team_unaware_override(self, team_name):
+    def test_get_variable_with_team_unaware_override(self, team_name) -> None:
         backend = _TeamUnawareGetVariableBackend({"team_unaware_var": "secret_value"})
         with mock.patch("airflow.models.variable.ensure_secrets_loaded", return_value=[backend]):
             value = Variable.get_variable_from_secrets("team_unaware_var", team_name=team_name)
@@ -266,7 +266,7 @@ class TestSecretBackendKwargEnvVars:
         "os.environ",
         {"AIRFLOW__SECRETS__BACKEND_KWARG__CONNECTIONS_PREFIX": "/airflow/connections"},
     )
-    def test_backend_kwarg_env_vars_basic(self):
+    def test_backend_kwarg_env_vars_basic(self) -> None:
         """Per-key env var is picked up when no JSON blob is set."""
         backends = initialize_secrets_backends()
         fake_backend = next(b for b in backends if b.__class__.__name__ == "FakeSecretsBackend")
@@ -282,7 +282,7 @@ class TestSecretBackendKwargEnvVars:
         "os.environ",
         {"AIRFLOW__SECRETS__BACKEND_KWARG__CONNECTIONS_PREFIX": "/new"},
     )
-    def test_backend_kwarg_env_vars_override_json(self):
+    def test_backend_kwarg_env_vars_override_json(self) -> None:
         """Per-key env var overrides the same key in the JSON blob."""
         backends = initialize_secrets_backends()
         fake_backend = next(b for b in backends if b.__class__.__name__ == "FakeSecretsBackend")
@@ -298,7 +298,7 @@ class TestSecretBackendKwargEnvVars:
         "os.environ",
         {"AIRFLOW__SECRETS__BACKEND_KWARG__VARIABLES_PREFIX": "/airflow/variables"},
     )
-    def test_backend_kwarg_env_vars_merge_with_json(self):
+    def test_backend_kwarg_env_vars_merge_with_json(self) -> None:
         """Per-key env var is merged with (not replacing) the JSON blob."""
         backends = initialize_secrets_backends()
         fake_backend = next(b for b in backends if b.__class__.__name__ == "FakeSecretsBackend")

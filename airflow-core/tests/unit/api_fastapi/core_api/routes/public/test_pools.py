@@ -86,7 +86,7 @@ class TestPoolsEndpoint:
 
 
 class TestDeletePool(TestPoolsEndpoint):
-    def test_delete_should_respond_204(self, test_client, session):
+    def test_delete_should_respond_204(self, test_client, session) -> None:
         self.create_pools()
         pools = session.scalars(select(Pool)).all()
         assert len(pools) == 4
@@ -96,27 +96,27 @@ class TestDeletePool(TestPoolsEndpoint):
         assert len(pools) == 3
         check_last_log(session, dag_id=None, event="delete_pool", logical_date=None)
 
-    def test_delete_should_respond_401(self, unauthenticated_test_client):
+    def test_delete_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.delete(f"/pools/{POOL1_NAME}")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.delete(f"/pools/{POOL1_NAME}")
         assert response.status_code == 403
 
-    def test_delete_should_respond_400(self, test_client):
+    def test_delete_should_respond_400(self, test_client) -> None:
         response = test_client.delete("/pools/default_pool")
         assert response.status_code == 400
         body = response.json()
         assert body["detail"] == "Default Pool can't be deleted"
 
-    def test_delete_should_respond_404(self, test_client):
+    def test_delete_should_respond_404(self, test_client) -> None:
         response = test_client.delete(f"/pools/{POOL1_NAME}")
         assert response.status_code == 404
         body = response.json()
         assert f"The Pool with name: `{POOL1_NAME}` was not found" == body["detail"]
 
-    def test_delete_pool3_should_respond_204(self, test_client, session):
+    def test_delete_pool3_should_respond_204(self, test_client, session) -> None:
         """Test deleting POOL3 with forward slash in name"""
         self.create_pools()
         pools = session.scalars(select(Pool)).all()
@@ -129,7 +129,7 @@ class TestDeletePool(TestPoolsEndpoint):
 
 
 class TestGetPool(TestPoolsEndpoint):
-    def test_get_should_respond_200(self, test_client, session):
+    def test_get_should_respond_200(self, test_client, session) -> None:
         self.create_pools()
         response = test_client.get(f"/pools/{POOL1_NAME}")
         assert response.status_code == 200
@@ -147,21 +147,21 @@ class TestGetPool(TestPoolsEndpoint):
             "team_name": "test",
         }
 
-    def test_get_should_respond_401(self, unauthenticated_test_client):
+    def test_get_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(f"/pools/{POOL1_NAME}")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(f"/pools/{POOL1_NAME}")
         assert response.status_code == 403
 
-    def test_get_should_respond_404(self, test_client):
+    def test_get_should_respond_404(self, test_client) -> None:
         response = test_client.get(f"/pools/{POOL1_NAME}")
         assert response.status_code == 404
         body = response.json()
         assert f"The Pool with name: `{POOL1_NAME}` was not found" == body["detail"]
 
-    def test_get_pool3_should_respond_200(self, test_client, session):
+    def test_get_pool3_should_respond_200(self, test_client, session) -> None:
         """Test getting POOL3 with forward slash in name"""
         self.create_pools()
         response = test_client.get(f"/pools/{POOL3_NAME}")
@@ -180,7 +180,7 @@ class TestGetPool(TestPoolsEndpoint):
             "team_name": None,
         }
 
-    def test_get_unlimited_pool_should_respond_200(self, test_client, session):
+    def test_get_unlimited_pool_should_respond_200(self, test_client, session) -> None:
         """Regression for #65377: an unlimited (-1 slots) pool has open_slots == inf internally; the
         response must serialize open_slots as -1 and return 200, not 500."""
         # Seed the DB row directly to exercise the GET/read path that #65377 reported.
@@ -242,16 +242,16 @@ class TestGetPools(TestPoolsEndpoint):
         assert body["total_entries"] == expected_total_entries
         assert [pool["name"] for pool in body["pools"]] == expected_ids
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/pools", params={"pool_name_pattern": "~"})
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/pools", params={"pool_name_pattern": "~"})
         assert response.status_code == 403
 
     @mock.patch("airflow.api_fastapi.auth.managers.base_auth_manager.BaseAuthManager.get_authorized_pools")
-    def test_should_call_get_authorized_pools(self, mock_get_authorized_pools, test_client):
+    def test_should_call_get_authorized_pools(self, mock_get_authorized_pools, test_client) -> None:
         self.create_pools()
         mock_get_authorized_pools.return_value = {Pool.DEFAULT_POOL_NAME, POOL1_NAME}
         response = test_client.get("/pools")
@@ -262,7 +262,7 @@ class TestGetPools(TestPoolsEndpoint):
         assert body["total_entries"] == 2
         assert [pool["name"] for pool in body["pools"]] == [Pool.DEFAULT_POOL_NAME, POOL1_NAME]
 
-    def test_get_pools_with_unlimited_pool_should_respond_200(self, test_client, session):
+    def test_get_pools_with_unlimited_pool_should_respond_200(self, test_client, session) -> None:
         """Regression for #65377: listing pools that include an unlimited (-1 slots) pool must serialize
         open_slots as -1 through the collection serializer and return 200, not 500."""
         # Seed the DB row directly to exercise the GET/read path that #65377 reported.
@@ -274,7 +274,7 @@ class TestGetPools(TestPoolsEndpoint):
         assert pools["unlimited_pool"]["slots"] == -1
         assert pools["unlimited_pool"]["open_slots"] == -1
 
-    def test_should_not_query_on_event_loop(self, test_client, event_loop_queries):
+    def test_should_not_query_on_event_loop(self, test_client, event_loop_queries) -> None:
         """Regression for #74239: the slot counts of each pool must not be queried during serialization."""
         self.create_pools()
         response = test_client.get("/pools")
@@ -282,7 +282,7 @@ class TestGetPools(TestPoolsEndpoint):
         assert response.json()["pools"][1]["open_slots"] == POOL1_SLOT
         assert event_loop_queries == []
 
-    def test_should_respond_200_with_slot_counts(self, test_client, dag_maker, session):
+    def test_should_respond_200_with_slot_counts(self, test_client, dag_maker, session) -> None:
         session.add_all(
             [
                 Pool(pool="deferred_pool", slots=20, include_deferred=True),
@@ -408,7 +408,7 @@ class TestGetPools(TestPoolsEndpoint):
         assert {key: pools[0][key] for key in expected_counts} == expected_counts
 
     @pytest.mark.parametrize("pool_count", [5, 10, 20])
-    def test_query_count_is_independent_of_pool_count(self, test_client, session, pool_count):
+    def test_query_count_is_independent_of_pool_count(self, test_client, session, pool_count) -> None:
         """Regression guard: slot counts of all pools must be fetched together, not with queries per pool."""
         # Readable pools, total count, page of pools, and the two slots_stats queries.
         EXPECTED_QUERY_COUNT = 5
@@ -426,7 +426,7 @@ class TestGetPools(TestPoolsEndpoint):
         assert len(response.json()["pools"]) == pool_count + 1
         assert sum(result.values()) == EXPECTED_QUERY_COUNT
 
-    def test_slot_stats_are_scoped_to_returned_page(self, test_client):
+    def test_slot_stats_are_scoped_to_returned_page(self, test_client) -> None:
         self.create_pools()
 
         with capture_orm_selects("task_instance") as statements:
@@ -439,7 +439,7 @@ class TestGetPools(TestPoolsEndpoint):
         assert f"slot_pool.pool IN ('{POOL1_NAME}')" in statements[0]
         assert f"task_instance.pool IN ('{POOL1_NAME}')" in statements[0]
 
-    def test_empty_page_skips_slot_stats(self, test_client):
+    def test_empty_page_skips_slot_stats(self, test_client) -> None:
         self.create_pools()
 
         with capture_orm_selects("task_instance") as statements:
@@ -449,7 +449,7 @@ class TestGetPools(TestPoolsEndpoint):
         assert response.json() == {"pools": [], "total_entries": 4}
         assert statements == []
 
-    def test_should_skip_pool_deleted_during_request(self, test_client, session):
+    def test_should_skip_pool_deleted_during_request(self, test_client, session) -> None:
         self.create_pools()
         pool_stats = Pool.slots_stats(session=session)
         del pool_stats[POOL2_NAME]
@@ -657,11 +657,11 @@ class TestPatchPool(TestPoolsEndpoint):
         if response.status_code == 200:
             check_last_log(session, dag_id=None, event="patch_pool", logical_date=None)
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.patch(f"/pools/{POOL1_NAME}", params={}, json={})
         assert response.status_code == 401
 
-    def test_update_mask_still_validates_masked_fields(self, test_client):
+    def test_update_mask_still_validates_masked_fields(self, test_client) -> None:
         self.create_pools()
         response = test_client.patch(
             f"/pools/{POOL1_NAME}", params={"update_mask": ["slots"]}, json={"slots": None}
@@ -669,11 +669,11 @@ class TestPatchPool(TestPoolsEndpoint):
         assert response.status_code == 422
         assert [error["loc"] for error in response.json()["detail"]] == [["slots"]]
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.patch(f"/pools/{POOL1_NAME}", params={}, json={})
         assert response.status_code == 403
 
-    def test_patch_pool3_should_respond_200(self, test_client, session):
+    def test_patch_pool3_should_respond_200(self, test_client, session) -> None:
         """Test patching POOL3 with forward slash in name"""
         self.create_pools()
         body = {
@@ -701,7 +701,7 @@ class TestPatchPool(TestPoolsEndpoint):
         check_last_log(session, dag_id=None, event="patch_pool", logical_date=None)
 
     @conf_vars({("core", "multi_team"): "False"})
-    def test_patch_pool_rejects_team_name_when_multi_team_disabled(self, test_client):
+    def test_patch_pool_rejects_team_name_when_multi_team_disabled(self, test_client) -> None:
         self.create_pools()
         response = test_client.patch(
             f"/pools/{POOL2_NAME}",
@@ -718,7 +718,7 @@ class TestPatchPool(TestPoolsEndpoint):
             in response.json()["detail"][0]["msg"]
         )
 
-    def test_patch_pool_rejects_blank_name_instead_of_renaming(self, test_client, session):
+    def test_patch_pool_rejects_blank_name_instead_of_renaming(self, test_client, session) -> None:
         # The guard tested the body name for truthiness, so a blank one was read as "no name
         # supplied", skipped the mismatch check and renamed the pool to "" instead.
         self.create_pools()
@@ -808,7 +808,7 @@ class TestPostPool(TestPoolsEndpoint):
         assert session.scalar(select(func.count()).select_from(Pool)) == n_pools + 1
         check_last_log(session, dag_id=None, event="post_pool", logical_date=None)
 
-    def test_post_pool_allows_unlimited_slots(self, test_client, session):
+    def test_post_pool_allows_unlimited_slots(self, test_client, session) -> None:
         self.create_pools()
         n_pools = session.scalar(select(func.count()).select_from(Pool))
 
@@ -830,7 +830,7 @@ class TestPostPool(TestPoolsEndpoint):
         assert session.scalar(select(func.count()).select_from(Pool)) == n_pools + 1
         check_last_log(session, dag_id=None, event="post_pool", logical_date=None)
 
-    def test_post_pool_rejects_infinity_string(self, test_client, session):
+    def test_post_pool_rejects_infinity_string(self, test_client, session) -> None:
         response = test_client.post(
             "/pools",
             json={
@@ -842,7 +842,7 @@ class TestPostPool(TestPoolsEndpoint):
         assert response.status_code == 422
 
     @pytest.mark.parametrize("name", ["", " ", "   ", "\t", "\n"])
-    def test_post_pool_rejects_blank_name(self, test_client, session, name):
+    def test_post_pool_rejects_blank_name(self, test_client, session, name) -> None:
         n_pools = session.scalar(select(func.count()).select_from(Pool))
         response = test_client.post(
             "/pools",
@@ -852,7 +852,7 @@ class TestPostPool(TestPoolsEndpoint):
         assert session.scalar(select(func.count()).select_from(Pool)) == n_pools
 
     @conf_vars({("core", "multi_team"): "False"})
-    def test_post_pool_rejects_team_name_when_multi_team_disabled(self, test_client):
+    def test_post_pool_rejects_team_name_when_multi_team_disabled(self, test_client) -> None:
         response = test_client.post(
             "/pools",
             json={
@@ -867,11 +867,11 @@ class TestPostPool(TestPoolsEndpoint):
             in response.json()["detail"][0]["msg"]
         )
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.post("/pools", json={})
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.post("/pools", json={})
         assert response.status_code == 403
 
@@ -1388,7 +1388,7 @@ class TestBulkPools(TestPoolsEndpoint):
             ),
         ],
     )
-    def test_bulk_pools(self, test_client, actions, expected_results, session):
+    def test_bulk_pools(self, test_client, actions, expected_results, session) -> None:
         self.create_pools()
 
         response = test_client.patch("/pools", json=actions)
@@ -1413,7 +1413,7 @@ class TestBulkPools(TestPoolsEndpoint):
             pytest.param({"name": "pool1", "slots": 50}, id="partial-entity"),
         ],
     )
-    def test_update_mask_preserves_other_fields(self, test_client, session, entity):
+    def test_update_mask_preserves_other_fields(self, test_client, session, entity) -> None:
         # Arrange: create a pool with initial values
         self.create_pools()
 
@@ -1549,11 +1549,11 @@ class TestBulkPools(TestPoolsEndpoint):
             f"A regression that re-queries pools inside the loop would add one SELECT per pool."
         )
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.patch("/pools", json={})
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.patch(
             "/pools",
             json={
@@ -1570,7 +1570,7 @@ class TestBulkPools(TestPoolsEndpoint):
         assert response.status_code == 403
 
     @conf_vars({("core", "multi_team"): "False"})
-    def test_bulk_rejects_team_name_when_multi_team_is_disabled(self, test_client):
+    def test_bulk_rejects_team_name_when_multi_team_is_disabled(self, test_client) -> None:
         actions = {
             "actions": [
                 {
@@ -1622,7 +1622,7 @@ class TestBulkPools(TestPoolsEndpoint):
 
     @pytest.mark.parametrize("action", ["create", "update"])
     @pytest.mark.parametrize("name", ["", " ", "\t"])
-    def test_bulk_rejects_blank_name(self, test_client, session, action, name):
+    def test_bulk_rejects_blank_name(self, test_client, session, action, name) -> None:
         # The bulk endpoint validates its entities as PoolBody, so it picks up the same
         # constraint as POST. One bad entity rejects the whole request before any action runs.
         self.create_pools()
@@ -1645,7 +1645,7 @@ class TestBulkPools(TestPoolsEndpoint):
         assert session.scalar(select(func.count()).select_from(Pool)) == n_pools
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_bulk_create_overwrite_preserves_unset_team_name(self, test_client, session):
+    def test_bulk_create_overwrite_preserves_unset_team_name(self, test_client, session) -> None:
         """A bulk create+overwrite that omits ``team_name`` must NOT reset an existing pool's
         ``team_name`` to ``None``.
 
@@ -1682,7 +1682,7 @@ class TestBulkPools(TestPoolsEndpoint):
         )
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_bulk_create_overwrite_applies_explicit_team_name(self, test_client, session):
+    def test_bulk_create_overwrite_applies_explicit_team_name(self, test_client, session) -> None:
         """An explicitly-provided ``team_name`` on a bulk overwrite is still applied (the fix only
         skips *omitted* fields, it must not skip fields the request actually set)."""
         _create_team()

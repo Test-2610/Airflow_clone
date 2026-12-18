@@ -30,7 +30,7 @@ from airflow.providers.amazon.aws.executors.ecs.utils import EcsExecutorTask
 
 
 class TestBotoSchema:
-    def test_boto_container_schema_load(self):
+    def test_boto_container_schema_load(self) -> None:
         schema = BotoContainerSchema()
         data = {
             "exitCode": 0,
@@ -49,7 +49,7 @@ class TestBotoSchema:
             == "arn:aws:ecs:us-east-1:123456789012:container/test-cluster/1234567890abcdef0"
         )
 
-    def test_boto_container_schema_load_minimal(self):
+    def test_boto_container_schema_load_minimal(self) -> None:
         schema = BotoContainerSchema()
         data = {"name": "minimal_container"}
         result = schema.load(data)
@@ -59,13 +59,13 @@ class TestBotoSchema:
         assert result.get("reason") is None
         assert result.get("container_arn") is None
 
-    def test_boto_container_schema_exclude_unknown(self):
+    def test_boto_container_schema_exclude_unknown(self) -> None:
         schema = BotoContainerSchema()
         data = {"name": "test_container", "unknownField": "should_be_ignored"}
         result = schema.load(data)
         assert "unknownField" not in result
 
-    def test_boto_task_schema_load(self):
+    def test_boto_task_schema_load(self) -> None:
         schema = BotoTaskSchema()
         container_data = {
             "exitCode": 0,
@@ -92,7 +92,7 @@ class TestBotoSchema:
         assert result.started_at == datetime(2023, 1, 1)
         assert result.stopped_reason == "Task failed to start"
 
-    def test_boto_task_schema_load_minimal(self):
+    def test_boto_task_schema_load_minimal(self) -> None:
         schema = BotoTaskSchema()
         container_data = {"name": "minimal_container_in_task"}
         data = {
@@ -111,7 +111,7 @@ class TestBotoSchema:
         assert result.started_at is None
         assert result.stopped_reason is None
 
-    def test_boto_task_schema_exclude_unknown(self):
+    def test_boto_task_schema_exclude_unknown(self) -> None:
         schema = BotoTaskSchema()
         container_data = {"name": "test_container"}
         data = {
@@ -129,7 +129,7 @@ class TestBotoSchema:
         # For now, we just ensure it loads without error and produces the correct type.
         assert isinstance(result, EcsExecutorTask)
 
-    def test_boto_failure_schema_load(self):
+    def test_boto_failure_schema_load(self) -> None:
         schema = BotoFailureSchema()
         data = {
             "arn": "arn:aws:ecs:us-east-1:123456789012:container/test-cluster/1234567890abcdef0",
@@ -139,20 +139,20 @@ class TestBotoSchema:
         assert result["arn"] == "arn:aws:ecs:us-east-1:123456789012:container/test-cluster/1234567890abcdef0"
         assert result["reason"] == "MISSING"
 
-    def test_boto_failure_schema_load_minimal(self):
+    def test_boto_failure_schema_load_minimal(self) -> None:
         schema = BotoFailureSchema()
         data = {}
         result = schema.load(data)
         assert result.get("arn") is None
         assert result.get("reason") is None
 
-    def test_boto_failure_schema_exclude_unknown(self):
+    def test_boto_failure_schema_exclude_unknown(self) -> None:
         schema = BotoFailureSchema()
         data = {"arn": "test_arn", "unknownField": "should_be_ignored"}
         result = schema.load(data)
         assert "unknownField" not in result
 
-    def test_boto_run_task_schema_load(self):
+    def test_boto_run_task_schema_load(self) -> None:
         schema = BotoRunTaskSchema()
         task_data = {
             "taskArn": "arn:aws:ecs:us-east-1:123456789012:task/test-cluster/1234567890abcdef0",
@@ -181,7 +181,7 @@ class TestBotoSchema:
         )
         assert result["failures"][0]["reason"] == "MISSING"
 
-    def test_boto_run_task_schema_exclude_unknown(self):
+    def test_boto_run_task_schema_exclude_unknown(self) -> None:
         schema = BotoRunTaskSchema()
         data = {
             "tasks": [],
@@ -191,7 +191,7 @@ class TestBotoSchema:
         result = schema.load(data)
         assert "unknownRunTaskField" not in result
 
-    def test_boto_describe_tasks_schema_load(self):
+    def test_boto_describe_tasks_schema_load(self) -> None:
         schema = BotoDescribeTasksSchema()
         task_data = {
             "taskArn": "arn:aws:ecs:us-east-1:123456789012:task/test-cluster/1234567890abcdef1",
@@ -221,7 +221,7 @@ class TestBotoSchema:
         )
         assert result["failures"][0]["reason"] == "UNABLE"
 
-    def test_boto_describe_tasks_schema_exclude_unknown(self):
+    def test_boto_describe_tasks_schema_exclude_unknown(self) -> None:
         schema = BotoDescribeTasksSchema()
         data = {
             "tasks": [],

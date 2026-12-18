@@ -201,7 +201,7 @@ class TestFlinkKubernetesOperator:
         self.dag = DAG("test_dag_id", schedule=None, default_args=args)
 
     @patch("kubernetes.client.api.custom_objects_api.CustomObjectsApi.create_namespaced_custom_object")
-    def test_create_application_from_yaml(self, mock_create_namespaced_crd, mock_kubernetes_hook):
+    def test_create_application_from_yaml(self, mock_create_namespaced_crd, mock_kubernetes_hook) -> None:
         op = FlinkKubernetesOperator(
             application_file=TEST_VALID_APPLICATION_YAML,
             dag=self.dag,
@@ -220,7 +220,7 @@ class TestFlinkKubernetesOperator:
         )
 
     @patch("kubernetes.client.api.custom_objects_api.CustomObjectsApi.create_namespaced_custom_object")
-    def test_create_application_from_json(self, mock_create_namespaced_crd, mock_kubernetes_hook):
+    def test_create_application_from_json(self, mock_create_namespaced_crd, mock_kubernetes_hook) -> None:
         op = FlinkKubernetesOperator(
             application_file=TEST_VALID_APPLICATION_JSON,
             dag=self.dag,
@@ -264,7 +264,7 @@ class TestFlinkKubernetesOperator:
         )
 
     @patch("kubernetes.client.api.custom_objects_api.CustomObjectsApi.create_namespaced_custom_object")
-    def test_namespace_from_operator(self, mock_create_namespaced_crd, mock_kubernetes_hook):
+    def test_namespace_from_operator(self, mock_create_namespaced_crd, mock_kubernetes_hook) -> None:
         op = FlinkKubernetesOperator(
             application_file=TEST_VALID_APPLICATION_JSON,
             dag=self.dag,
@@ -284,7 +284,7 @@ class TestFlinkKubernetesOperator:
         )
 
     @patch("kubernetes.client.api.custom_objects_api.CustomObjectsApi.create_namespaced_custom_object")
-    def test_namespace_from_connection(self, mock_create_namespaced_crd, mock_kubernetes_hook):
+    def test_namespace_from_connection(self, mock_create_namespaced_crd, mock_kubernetes_hook) -> None:
         op = FlinkKubernetesOperator(
             application_file=TEST_VALID_APPLICATION_JSON,
             dag=self.dag,

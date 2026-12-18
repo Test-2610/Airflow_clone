@@ -43,7 +43,7 @@ class TestJenkinsBuildSensor:
         ],
     )
     @patch("jenkins.Jenkins")
-    def test_poke_buliding(self, mock_jenkins, build_number, build_state, result):
+    def test_poke_buliding(self, mock_jenkins, build_number, build_state, result) -> None:
         target_build_number = build_number or 10
 
         jenkins_mock = MagicMock()
@@ -85,7 +85,7 @@ class TestJenkinsBuildSensor:
         ],
     )
     @patch("jenkins.Jenkins")
-    def test_poke_finish_building(self, mock_jenkins, build_number, build_state, result):
+    def test_poke_finish_building(self, mock_jenkins, build_number, build_state, result) -> None:
         target_build_number = build_number or 10
 
         jenkins_mock = MagicMock()

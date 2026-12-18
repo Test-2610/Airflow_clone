@@ -86,7 +86,7 @@ class TestBranchDayOfWeekOperator:
         "weekday", TEST_CASE_BRANCH_FOLLOW_TRUE.values(), ids=TEST_CASE_BRANCH_FOLLOW_TRUE.keys()
     )
     @time_machine.travel("2021-01-25")  # Monday
-    def test_branch_follow_true(self, weekday, dag_maker):
+    def test_branch_follow_true(self, weekday, dag_maker) -> None:
         """Checks if BranchDayOfWeekOperator follows true branch"""
         with dag_maker(
             "branch_day_of_week_operator_test", start_date=DEFAULT_DATE, schedule=INTERVAL, serialized=True
@@ -133,7 +133,7 @@ class TestBranchDayOfWeekOperator:
             )
 
     @time_machine.travel("2021-01-25")  # Monday
-    def test_branch_follow_true_with_logical_date(self, dag_maker):
+    def test_branch_follow_true_with_logical_date(self, dag_maker) -> None:
         """Checks if BranchDayOfWeekOperator follows true branch when set use_task_logical_date"""
         with dag_maker(
             "branch_day_of_week_operator_test", start_date=DEFAULT_DATE, schedule=INTERVAL, serialized=True
@@ -178,7 +178,7 @@ class TestBranchDayOfWeekOperator:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Skip on Airflow < 3.0")
     @time_machine.travel("2021-01-25")  # Monday
-    def test_choose_branch_should_use_run_after_when_logical_date_none(self, dag_maker):
+    def test_choose_branch_should_use_run_after_when_logical_date_none(self, dag_maker) -> None:
         with dag_maker(
             "branch_day_of_week_operator_test", start_date=DEFAULT_DATE, schedule=INTERVAL, serialized=True
         ):
@@ -203,7 +203,7 @@ class TestBranchDayOfWeekOperator:
         assert branch_op.choose_branch(context={"dag_run": dr}) == "branch_1"
 
     @time_machine.travel("2021-01-25")  # Monday
-    def test_branch_follow_false(self, dag_maker):
+    def test_branch_follow_false(self, dag_maker) -> None:
         """Checks if BranchDayOfWeekOperator follow false branch"""
         with dag_maker(
             "branch_day_of_week_operator_test", start_date=DEFAULT_DATE, schedule=INTERVAL, serialized=True
@@ -246,7 +246,7 @@ class TestBranchDayOfWeekOperator:
                 },
             )
 
-    def test_branch_with_no_weekday(self, dag_maker):
+    def test_branch_with_no_weekday(self, dag_maker) -> None:
         """Check if BranchDayOfWeekOperator raises exception on missing weekday"""
         with pytest.raises((TypeError, AirflowException), match="missing keyword argument 'week_day'"):
             with dag_maker(
@@ -261,7 +261,7 @@ class TestBranchDayOfWeekOperator:
                     follow_task_ids_if_false="branch_2",
                 )
 
-    def test_branch_with_invalid_type(self, dag_maker):
+    def test_branch_with_invalid_type(self, dag_maker) -> None:
         """Check if BranchDayOfWeekOperator raises exception on unsupported weekday type"""
         invalid_week_day = 5
         with pytest.raises(
@@ -291,7 +291,7 @@ class TestBranchDayOfWeekOperator:
             ("set", {WeekDay.MONDAY, "Thsday"}, "Thsday"),
         ],
     )
-    def test_weekday_branch_invalid_weekday_value(self, _, week_day, fail_msg, dag_maker):
+    def test_weekday_branch_invalid_weekday_value(self, _, week_day, fail_msg, dag_maker) -> None:
         """Check if BranchDayOfWeekOperator raises exception on wrong value of weekday"""
         with pytest.raises(AttributeError, match=f'Invalid Week Day passed: "{fail_msg}"'):
             with dag_maker(
@@ -308,7 +308,7 @@ class TestBranchDayOfWeekOperator:
                 )
 
     @time_machine.travel("2021-01-25")  # Monday
-    def test_branch_xcom_push_true_branch(self, dag_maker):
+    def test_branch_xcom_push_true_branch(self, dag_maker) -> None:
         """Check if BranchDayOfWeekOperator push to xcom value of follow_task_ids_if_true"""
         with dag_maker(
             "branch_day_of_week_operator_test", start_date=DEFAULT_DATE, schedule=INTERVAL, serialized=True

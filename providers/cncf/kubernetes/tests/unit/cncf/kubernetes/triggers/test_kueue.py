@@ -129,7 +129,7 @@ def build_pod(
     ],
     ids=["suspended", "running", "complete", "failed"],
 )
-def test_get_job_state(job, expected_state):
+def test_get_job_state(job, expected_state) -> None:
     assert get_job_state(job) == expected_state
 
 
@@ -156,7 +156,7 @@ def test_get_job_state(job, expected_state):
         ),
     ],
 )
-def test_build_pod_label_selector(selector, expected_label_selector):
+def test_build_pod_label_selector(selector, expected_label_selector) -> None:
     job = k8s.V1Job(spec=k8s.V1JobSpec(template=k8s.V1PodTemplateSpec(), selector=selector))
 
     assert build_pod_label_selector(job) == expected_label_selector
@@ -172,7 +172,7 @@ class TestCollectXcomResults:
         self.client = mock.create_autospec(CoreV1Api, instance=True)
         self.pod_manager = mock.create_autospec(PodManager, instance=True)
 
-    def test_reads_only_new_pods_with_terminated_base_and_running_sidecar(self):
+    def test_reads_only_new_pods_with_terminated_base_and_running_sidecar(self) -> None:
         ready = build_pod("ready", base="terminated", sidecar="running")
         self.client.list_namespaced_pod.return_value = k8s.V1PodList(
             items=[
@@ -214,7 +214,7 @@ class TestCollectXcomResults:
             "partial-xcom-json",
         ],
     )
-    def test_skips_pods_stopped_or_deleted_by_preemption(self, error, read_pod, expectation):
+    def test_skips_pods_stopped_or_deleted_by_preemption(self, error, read_pod, expectation) -> None:
         self.client.list_namespaced_pod.return_value = k8s.V1PodList(
             items=[build_pod("preempted", base="terminated", sidecar="running")]
         )
@@ -228,7 +228,7 @@ class TestCollectXcomResults:
 
 
 @mock.patch.object(list_job_pods.retry, "wait", tenacity.wait_none())
-def test_list_job_pods_retries_transient_api_errors():
+def test_list_job_pods_retries_transient_api_errors() -> None:
     client = mock.create_autospec(CoreV1Api, instance=True)
     pods = [build_pod("pod")]
     client.list_namespaced_pod.side_effect = [ApiException(status=503), k8s.V1PodList(items=pods)]
@@ -237,7 +237,7 @@ def test_list_job_pods_retries_transient_api_errors():
     assert client.list_namespaced_pod.call_count == 2
 
 
-def test_list_job_pods_keeps_only_pods_owned_by_the_job():
+def test_list_job_pods_keeps_only_pods_owned_by_the_job() -> None:
     """
     With manualSelector, a selector that is not unique may also match the pods of other Jobs, or
     orphan pods the Job controller has not adopted yet.
@@ -253,7 +253,7 @@ def test_list_job_pods_keeps_only_pods_owned_by_the_job():
 
 
 class TestKubernetesKueueJobTrigger:
-    def test_serialize(self):
+    def test_serialize(self) -> None:
         assert KubernetesKueueJobTrigger(**TRIGGER_KWARGS).serialize() == (
             "airflow.providers.cncf.kubernetes.triggers.kueue.KubernetesKueueJobTrigger",
             TRIGGER_KWARGS,
@@ -310,7 +310,7 @@ class TestKubernetesKueueJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(TRIGGER_PATH.format("AsyncKubernetesHook.close"), autospec=True)
-    async def test_cleanup_closes_hook(self, mock_close):
+    async def test_cleanup_closes_hook(self, mock_close) -> None:
         trigger = KubernetesKueueJobTrigger(**TRIGGER_KWARGS)
 
         await trigger.cleanup()

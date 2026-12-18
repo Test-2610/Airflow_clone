@@ -54,7 +54,7 @@ class TestCustomDynamoDBServiceWaiters:
         with mock.patch.object(self.client, "describe_import") as m:
             yield m
 
-    def test_service_waiters(self):
+    def test_service_waiters(self) -> None:
         hook_waiters = DynamoDBHook(aws_conn_id=None).list_waiters()
         assert "export_table" in hook_waiters
         assert "import_table" in hook_waiters
@@ -75,7 +75,7 @@ class TestCustomDynamoDBServiceWaiters:
         """
         return {"ImportTableDescription": {"ImportStatus": status}}
 
-    def test_export_table_to_point_in_time_completed(self, mock_describe_export):
+    def test_export_table_to_point_in_time_completed(self, mock_describe_export) -> None:
         """Test state transition from `in progress` to `completed` during init."""
         waiter = DynamoDBHook(aws_conn_id=None).get_waiter("export_table")
         mock_describe_export.side_effect = [
@@ -87,7 +87,7 @@ class TestCustomDynamoDBServiceWaiters:
             WaiterConfig={"Delay": 0.01, "MaxAttempts": 3},
         )
 
-    def test_export_table_to_point_in_time_failed(self, mock_describe_export):
+    def test_export_table_to_point_in_time_failed(self, mock_describe_export) -> None:
         """Test state transition from `in progress` to `failed` during init."""
         with mock.patch("boto3.client") as client:
             client.return_value = self.client
@@ -102,7 +102,7 @@ class TestCustomDynamoDBServiceWaiters:
                     WaiterConfig={"Delay": 0.01, "MaxAttempts": 3},
                 )
 
-    def test_import_table_completed(self, mock_describe_import):
+    def test_import_table_completed(self, mock_describe_import) -> None:
         waiter = DynamoDBHook(aws_conn_id=None).get_waiter("import_table")
         mock_describe_import.side_effect = [
             self.describe_import(self.IMPORT_STATUS_IN_PROGRESS),
@@ -121,7 +121,7 @@ class TestCustomDynamoDBServiceWaiters:
             pytest.param(IMPORT_STATUS_FAILED[2]),
         ],
     )
-    def test_import_table_failed(self, status, mock_describe_import):
+    def test_import_table_failed(self, status, mock_describe_import) -> None:
         waiter = DynamoDBHook(aws_conn_id=None).get_waiter("import_table")
         mock_describe_import.side_effect = [
             self.describe_import(self.EXPORT_STATUS_IN_PROGRESS),

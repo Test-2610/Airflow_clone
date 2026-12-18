@@ -56,7 +56,7 @@ def mock_context():
 
 
 class TestCloudTasksQueueLink:
-    def test_class_attributes(self):
+    def test_class_attributes(self) -> None:
         assert CloudTasksQueueLink.key == "cloud_task_queue"
         assert CloudTasksQueueLink.name == "Cloud Tasks Queue"
         assert CloudTasksQueueLink.format_str == CLOUD_TASKS_QUEUE_LINK
@@ -69,10 +69,10 @@ class TestCloudTasksQueueLink:
             pytest.param("", ("", "", ""), id="empty-string"),
         ],
     )
-    def test_extract_parts(self, queue_name, expected_parts):
+    def test_extract_parts(self, queue_name, expected_parts) -> None:
         assert CloudTasksQueueLink.extract_parts(queue_name) == expected_parts
 
-    def test_persist(self):
+    def test_persist(self) -> None:
         context = mock_context()
 
         CloudTasksQueueLink.persist(context=context, queue_name=FULL_QUEUE_PATH)
@@ -82,7 +82,7 @@ class TestCloudTasksQueueLink:
             value={"project_id": PROJECT_ID, "location": LOCATION, "queue_id": QUEUE_ID},
         )
 
-    def test_persist_without_queue_name(self):
+    def test_persist_without_queue_name(self) -> None:
         context = mock_context()
 
         CloudTasksQueueLink.persist(context=context)
@@ -117,12 +117,12 @@ class TestCloudTasksQueueLink:
 
 
 class TestCloudTasksLink:
-    def test_class_attributes(self):
+    def test_class_attributes(self) -> None:
         assert CloudTasksLink.key == "cloud_task"
         assert CloudTasksLink.name == "Cloud Tasks"
         assert CloudTasksLink.format_str == CLOUD_TASKS_LINK
 
-    def test_persist(self):
+    def test_persist(self) -> None:
         context = mock_context()
 
         CloudTasksLink.persist(context=context, project_id=PROJECT_ID)

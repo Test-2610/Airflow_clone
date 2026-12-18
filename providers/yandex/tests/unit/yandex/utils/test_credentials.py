@@ -26,7 +26,7 @@ from airflow.providers.yandex.utils.credentials import (
 )
 
 
-def test_get_credentials_oauth_token():
+def test_get_credentials_oauth_token() -> None:
     oauth_token = "y3_Vd3eub7w9bIut67GHeL345gfb5GAnd3dZnf08FR1vjeUFve7Yi8hGvc"
     service_account_key = {
         "id": "...",
@@ -47,7 +47,7 @@ def test_get_credentials_oauth_token():
 
 
 @mock.patch("airflow.providers.yandex.utils.credentials.get_service_account_key")
-def test_get_credentials_service_account_key(mock_get_service_account_key):
+def test_get_credentials_service_account_key(mock_get_service_account_key) -> None:
     service_account_key = {
         "id": "...",
         "service_account_id": "...",
@@ -67,7 +67,7 @@ def test_get_credentials_service_account_key(mock_get_service_account_key):
     assert res == expected
 
 
-def test_get_credentials_metadata_service(caplog):
+def test_get_credentials_metadata_service(caplog) -> None:
     expected = {}
 
     res = get_credentials()
@@ -76,7 +76,7 @@ def test_get_credentials_metadata_service(caplog):
     assert "using metadata service as credentials" in caplog.text
 
 
-def test_get_service_account_key():
+def test_get_service_account_key() -> None:
     service_account_key = {
         "id": "...",
         "service_account_id": "...",
@@ -92,7 +92,7 @@ def test_get_service_account_key():
     assert res == expected
 
 
-def test_get_service_account_dict():
+def test_get_service_account_dict() -> None:
     service_account_key = {
         "id": "...",
         "service_account_id": "...",
@@ -107,7 +107,7 @@ def test_get_service_account_dict():
     assert res == expected
 
 
-def test_get_service_account_key_file(tmp_path):
+def test_get_service_account_key_file(tmp_path) -> None:
     service_account_key = {
         "id": "...",
         "service_account_id": "...",
@@ -127,7 +127,7 @@ def test_get_service_account_key_file(tmp_path):
     assert res == expected
 
 
-def test_get_service_account_key_none():
+def test_get_service_account_key_none() -> None:
     expected = None
 
     res = get_service_account_key()
@@ -136,7 +136,7 @@ def test_get_service_account_key_none():
 
 
 @mock.patch("airflow.providers.yandex.utils.credentials.get_service_account_key")
-def test_get_service_account_id(mock_get_service_account_key):
+def test_get_service_account_id(mock_get_service_account_key) -> None:
     service_account_id = "this_is_service_account_id"
     service_account_key = {
         "id": "...",
@@ -158,7 +158,7 @@ def test_get_service_account_id(mock_get_service_account_key):
 
 
 @mock.patch("airflow.providers.yandex.utils.credentials.get_service_account_key")
-def test_get_service_account_id_none(mock_get_service_account_key):
+def test_get_service_account_id_none(mock_get_service_account_key) -> None:
     expected = None
 
     mock_get_service_account_key.return_value = None

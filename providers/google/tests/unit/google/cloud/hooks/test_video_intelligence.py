@@ -63,7 +63,7 @@ class TestCloudVideoIntelligenceHook:
         assert self.hook._conn == result
 
     @mock.patch("airflow.providers.google.cloud.hooks.video_intelligence.CloudVideoIntelligenceHook.get_conn")
-    def test_annotate_video(self, get_conn):
+    def test_annotate_video(self, get_conn) -> None:
         # Given
         annotate_video_method = get_conn.return_value.annotate_video
         get_conn.return_value.annotate_video.return_value = ANNOTATE_VIDEO_RESPONSE
@@ -88,7 +88,7 @@ class TestCloudVideoIntelligenceHook:
         )
 
     @mock.patch("airflow.providers.google.cloud.hooks.video_intelligence.CloudVideoIntelligenceHook.get_conn")
-    def test_annotate_video_with_output_uri(self, get_conn):
+    def test_annotate_video_with_output_uri(self, get_conn) -> None:
         # Given
         annotate_video_method = get_conn.return_value.annotate_video
         get_conn.return_value.annotate_video.return_value = ANNOTATE_VIDEO_RESPONSE

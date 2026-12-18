@@ -44,20 +44,20 @@ def mock_client():
 class TestPoolImportCommand:
     """Test cases for pool import command."""
 
-    def test_import_missing_file(self, mock_client, tmp_path):
+    def test_import_missing_file(self, mock_client, tmp_path) -> None:
         """Test import with missing file."""
         non_existent = tmp_path / "non_existent.json"
         with pytest.raises(SystemExit, match=f"Missing pools file {non_existent}"):
             pool_command.import_(mock.MagicMock(file=non_existent, action_on_existing_key="fail"))
 
-    def test_import_invalid_json(self, mock_client, tmp_path):
+    def test_import_invalid_json(self, mock_client, tmp_path) -> None:
         """Test import with invalid JSON file."""
         invalid_json = tmp_path / "invalid.json"
         invalid_json.write_text("invalid json")
         with pytest.raises(SystemExit, match="Invalid json file"):
             pool_command.import_(mock.MagicMock(file=invalid_json, action_on_existing_key="fail"))
 
-    def test_import_invalid_pool_config(self, mock_client, tmp_path):
+    def test_import_invalid_pool_config(self, mock_client, tmp_path) -> None:
         """Test import with invalid pool configuration."""
         invalid_pool = tmp_path / "invalid_pool.json"
         invalid_pool.write_text(json.dumps([{"invalid": "config"}]))
@@ -91,7 +91,7 @@ class TestPoolImportCommand:
             "null-name",
         ],
     )
-    def test_import_reports_invalid_pool(self, mock_client, tmp_path, pool_config, expected_reason):
+    def test_import_reports_invalid_pool(self, mock_client, tmp_path, pool_config, expected_reason) -> None:
         """Test that an invalid pool value is reported as a readable error instead of a traceback."""
         pools_file = tmp_path / "pools.json"
         pools_file.write_text(json.dumps([pool_config]))
@@ -104,7 +104,7 @@ class TestPoolImportCommand:
         )
         mock_client.pools.bulk.assert_not_called()
 
-    def test_import_reports_invalid_pool_after_valid_one(self, mock_client, tmp_path):
+    def test_import_reports_invalid_pool_after_valid_one(self, mock_client, tmp_path) -> None:
         """Test that an invalid pool stops the whole import, so the valid pool before it is not sent."""
         pools_file = tmp_path / "pools.json"
         pools_file.write_text(
@@ -120,7 +120,7 @@ class TestPoolImportCommand:
         )
         mock_client.pools.bulk.assert_not_called()
 
-    def test_import_success(self, mock_client, tmp_path, capsys):
+    def test_import_success(self, mock_client, tmp_path, capsys) -> None:
         """Test successful pool import."""
         pools_file = tmp_path / "pools.json"
         pools_data = [
@@ -192,7 +192,7 @@ class TestPoolImportCommand:
         action = call_args["pools"].actions[0]
         assert action.action_on_existence == expected_enum
 
-    def test_import_forwards_team_name(self, mock_client, tmp_path):
+    def test_import_forwards_team_name(self, mock_client, tmp_path) -> None:
         """Test that team_name in the file reaches the server instead of being sent as null."""
         pools_file = tmp_path / "pools.json"
         pools_file.write_text(json.dumps([{"name": "test_pool", "slots": 1, "team_name": "data-team"}]))
@@ -213,7 +213,7 @@ class TestPoolImportCommand:
 class TestPoolExportCommand:
     """Test cases for pool export command."""
 
-    def test_export_json_to_file(self, mock_client, tmp_path, capsys):
+    def test_export_json_to_file(self, mock_client, tmp_path, capsys) -> None:
         """Test successful pool export to file with json output."""
         export_file = tmp_path / "export.json"
         # Create a proper pool object with dictionary attributes instead of MagicMock
@@ -252,7 +252,7 @@ class TestPoolExportCommand:
         assert expected_output in captured.out.replace("\n", "")
 
     @pytest.mark.parametrize("output_format", ["table", "yaml", "plain"])
-    def test_export_non_json_uses_airflow_console(self, mock_client, tmp_path, output_format):
+    def test_export_non_json_uses_airflow_console(self, mock_client, tmp_path, output_format) -> None:
         """Test that non-JSON export delegates to AirflowConsole.print_as() with correct data and format."""
         pool_attrs = {
             "name": "test_pool",
@@ -279,7 +279,7 @@ class TestPoolExportCommand:
                 output=output_format,
             )
 
-    def test_export_includes_team_name(self, mock_client, tmp_path):
+    def test_export_includes_team_name(self, mock_client, tmp_path) -> None:
         """Test that export writes team_name so the file can be imported back without losing it."""
         export_file = tmp_path / "export.json"
         pool_attrs = {
@@ -305,7 +305,7 @@ class TestPoolExportCommand:
         exported_data = json.loads(export_file.read_text())
         assert exported_data[0]["team_name"] == "data-team"
 
-    def test_export_failure(self, mock_client, tmp_path):
+    def test_export_failure(self, mock_client, tmp_path) -> None:
         """Test pool export with API failure."""
         export_file = tmp_path / "export.json"
         mock_client.pools.list.side_effect = Exception("API Error")
@@ -313,7 +313,7 @@ class TestPoolExportCommand:
         with pytest.raises(SystemExit, match="Failed to export pools: API Error"):
             pool_command.export(mock.MagicMock(file=export_file, output="json"))
 
-    def test_export_json_file_path_containing_markup(self, mock_client, tmp_path, capsys):
+    def test_export_json_file_path_containing_markup(self, mock_client, tmp_path, capsys) -> None:
         """Test that exporting to a file path containing markup tags does not crash."""
         markup_dir = tmp_path / "dir["
         markup_dir.mkdir()

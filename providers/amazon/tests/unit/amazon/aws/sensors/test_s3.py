@@ -41,7 +41,7 @@ DEFAULT_DATE = datetime(2015, 1, 1)
 
 
 class TestS3KeySensor:
-    def test_bucket_name_none_and_bucket_key_as_relative_path(self):
+    def test_bucket_name_none_and_bucket_key_as_relative_path(self) -> None:
         """
         Test if exception is raised when bucket_name is None
         and bucket_key is provided as relative path rather than s3:// url.
@@ -63,7 +63,7 @@ class TestS3KeySensor:
         with pytest.raises(AirflowException):
             op.poke(None)
 
-    def test_bucket_name_provided_and_bucket_key_is_s3_url(self):
+    def test_bucket_name_provided_and_bucket_key_is_s3_url(self) -> None:
         """
         Test if exception is raised when bucket_name is provided
         while bucket_key is provided as a full s3:// url.
@@ -76,7 +76,7 @@ class TestS3KeySensor:
             op.poke(None)
 
     @mock.patch("airflow.providers.amazon.aws.sensors.s3.S3Hook.head_object")
-    def test_bucket_name_provided_and_bucket_key_is_list_and_contains_s3_url(self, mock_head_object):
+    def test_bucket_name_provided_and_bucket_key_is_list_and_contains_s3_url(self, mock_head_object) -> None:
         """
         Test if exception is raised when bucket_name is provided
         while bucket_key contains a full s3:// url.
@@ -99,7 +99,7 @@ class TestS3KeySensor:
         ],
     )
     @mock.patch("airflow.providers.amazon.aws.sensors.s3.S3Hook.head_object")
-    def test_parse_bucket_key(self, mock_head_object, key, bucket, parsed_key, parsed_bucket):
+    def test_parse_bucket_key(self, mock_head_object, key, bucket, parsed_key, parsed_bucket) -> None:
         print(key, bucket, parsed_key, parsed_bucket)
         mock_head_object.return_value = None
 
@@ -211,7 +211,7 @@ class TestS3KeySensor:
         mock_head_object.assert_any_call("file2", "bucket")
 
     @mock.patch("airflow.providers.amazon.aws.sensors.s3.S3Hook.head_object")
-    def test_poke(self, mock_head_object):
+    def test_poke(self, mock_head_object) -> None:
         op = S3KeySensor(task_id="s3_key_sensor", bucket_key="s3://test_bucket/file")
 
         mock_head_object.return_value = None
@@ -222,7 +222,7 @@ class TestS3KeySensor:
         assert op.poke(None) is True
 
     @mock.patch("airflow.providers.amazon.aws.sensors.s3.S3Hook.head_object")
-    def test_poke_multiple_files(self, mock_head_object):
+    def test_poke_multiple_files(self, mock_head_object) -> None:
         op = S3KeySensor(
             task_id="s3_key_sensor", bucket_key=["s3://test_bucket/file1", "s3://test_bucket/file2"]
         )
@@ -237,7 +237,7 @@ class TestS3KeySensor:
         mock_head_object.assert_any_call("file2", "test_bucket")
 
     @mock.patch("airflow.providers.amazon.aws.sensors.s3.S3Hook.iter_file_metadata")
-    def test_poke_wildcard(self, mock_iter_file_metadata):
+    def test_poke_wildcard(self, mock_iter_file_metadata) -> None:
         op = S3KeySensor(task_id="s3_key_sensor", bucket_key="s3://test_bucket/file*", wildcard_match=True)
 
         mock_iter_file_metadata.return_value = []
@@ -251,7 +251,7 @@ class TestS3KeySensor:
         assert op.poke(None) is True
 
     @mock.patch("airflow.providers.amazon.aws.sensors.s3.S3Hook.iter_file_metadata")
-    def test_poke_wildcard_multiple_files(self, mock_iter_file_metadata):
+    def test_poke_wildcard_multiple_files(self, mock_iter_file_metadata) -> None:
         op = S3KeySensor(
             task_id="s3_key_sensor",
             bucket_key=["s3://test_bucket/file*", "s3://test_bucket/*.zip"],
@@ -295,7 +295,7 @@ class TestS3KeySensor:
         ],
     )
     @mock.patch("airflow.providers.amazon.aws.sensors.s3.S3Hook.iter_file_metadata")
-    def test_poke_with_use_regex(self, mock_iter_file_metadata, key, pattern, expected):
+    def test_poke_with_use_regex(self, mock_iter_file_metadata, key, pattern, expected) -> None:
         op = S3KeySensor(
             task_id="s3_key_sensor_async",
             bucket_key=pattern,
@@ -347,7 +347,7 @@ class TestS3KeySensor:
         sensor.execute_complete(context=context, event={"status": "running", "files": [{"Size": 10}]})
         assert seen == context
 
-    def test_fail_execute_complete(self):
+    def test_fail_execute_complete(self) -> None:
         op = S3KeySensor(
             task_id="s3_key_sensor",
             bucket_key=["s3://test_bucket/file*", "s3://test_bucket/*.zip"],
@@ -505,7 +505,7 @@ class TestS3KeysUnchangedSensor:
             dag=self.dag,
         )
 
-    def test_reschedule_mode_not_allowed(self):
+    def test_reschedule_mode_not_allowed(self) -> None:
         with pytest.raises(ValueError, match="Cannot set mode to 'reschedule'. Only 'poke' is acceptable"):
             S3KeysUnchangedSensor(
                 task_id="sensor_2",
@@ -517,7 +517,7 @@ class TestS3KeysUnchangedSensor:
             )
 
     @pytest.mark.db_test
-    def test_render_template_fields(self, clean_dags_dagruns_and_dagbundles):
+    def test_render_template_fields(self, clean_dags_dagruns_and_dagbundles) -> None:
         S3KeysUnchangedSensor(
             task_id="sensor_3",
             bucket_name="test-bucket",
@@ -530,7 +530,7 @@ class TestS3KeysUnchangedSensor:
         ).render_template_fields({})
 
     @time_machine.travel(DEFAULT_DATE)
-    def test_files_deleted_between_pokes_throw_error(self):
+    def test_files_deleted_between_pokes_throw_error(self) -> None:
         self.sensor.allow_delete = False
         self.sensor.is_keys_unchanged({"a", "b"})
         with pytest.raises(AirflowException):
@@ -559,14 +559,14 @@ class TestS3KeysUnchangedSensor:
             ),
         ],
     )
-    def test_key_changes(self, current_objects, expected_returns, inactivity_periods, time_machine):
+    def test_key_changes(self, current_objects, expected_returns, inactivity_periods, time_machine) -> None:
         time_machine.move_to(DEFAULT_DATE)
         for current, expected, period in zip(current_objects, expected_returns, inactivity_periods):
             assert self.sensor.is_keys_unchanged(current) == expected
             assert self.sensor.inactivity_seconds == period
             time_machine.shift(10)
 
-    def test_poke_succeeds_on_upload_complete(self, time_machine):
+    def test_poke_succeeds_on_upload_complete(self, time_machine) -> None:
         time_machine.move_to(DEFAULT_DATE)
         self.sensor.hook = mock.MagicMock()
         self.sensor.hook.list_keys.return_value = {"a"}
@@ -576,7 +576,7 @@ class TestS3KeysUnchangedSensor:
         time_machine.shift(10)
         assert self.sensor.poke(dict())
 
-    def test_fail_is_keys_unchanged(self):
+    def test_fail_is_keys_unchanged(self) -> None:
         op = S3KeysUnchangedSensor(task_id="sensor", bucket_name="test-bucket", prefix="test-prefix/path")
         op.previous_objects = {"1", "2", "3"}
         current_objects = {"1", "2"}
@@ -585,7 +585,7 @@ class TestS3KeysUnchangedSensor:
         with pytest.raises(AirflowException, match=message):
             op.is_keys_unchanged(current_objects=current_objects)
 
-    def test_fail_execute_complete(self):
+    def test_fail_execute_complete(self) -> None:
         op = S3KeysUnchangedSensor(task_id="sensor", bucket_name="test-bucket", prefix="test-prefix/path")
         message = "test message"
         with pytest.raises(AirflowException, match=message):

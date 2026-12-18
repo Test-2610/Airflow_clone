@@ -248,7 +248,7 @@ def make_operator(**kwargs) -> DatabricksDeltaTableVersionProducerOperator:
 
 
 class TestConstruction:
-    def test_defaults(self):
+    def test_defaults(self) -> None:
         op = make_operator(checkpoint_key=None)
         assert [a.uri for a in op.outlets] == [URI]
         assert [a.uri for a in op.inlets] == [URI]
@@ -256,25 +256,25 @@ class TestConstruction:
         assert op.ignored_operations == ("OPTIMIZE", "VACUUM START", "VACUUM END")
         assert op.table_name == QUOTED
 
-    def test_keeps_user_inlets_and_outlets(self):
+    def test_keeps_user_inlets_and_outlets(self) -> None:
         other = Asset(uri="s3://bucket/other")
         op = make_operator(inlets=[other], outlets=[other, TABLE.to_asset()], max_active_tis_per_dag=4)
         assert [a.uri for a in op.inlets] == ["s3://bucket/other", URI]
         assert [a.uri for a in op.outlets] == ["s3://bucket/other", URI]
         assert op.max_active_tis_per_dag == 4
 
-    def test_accepts_single_inlet_and_outlet(self):
+    def test_accepts_single_inlet_and_outlet(self) -> None:
         other = Asset(uri="s3://bucket/other")
         op = make_operator(inlets=other, outlets=TABLE.to_asset())
         assert [a.uri for a in op.inlets] == ["s3://bucket/other", URI]
         assert [a.uri for a in op.outlets] == [URI]
 
     @pytest.mark.parametrize("outlets", [[], ["s3://bucket/other"]])
-    def test_rejects_outlets_without_the_table_asset(self, outlets):
+    def test_rejects_outlets_without_the_table_asset(self, outlets) -> None:
         with pytest.raises(ValueError, match="outlets must include"):
             make_operator(outlets=[Asset(uri=uri) for uri in outlets])
 
-    def test_does_not_duplicate_inlet(self):
+    def test_does_not_duplicate_inlet(self) -> None:
         op = make_operator(inlets=[TABLE.to_asset()])
         assert [a.uri for a in op.inlets] == [URI]
 
@@ -289,18 +289,18 @@ class TestConstruction:
             ({"checkpoint_key": ""}, "checkpoint_key"),
         ],
     )
-    def test_rejects_invalid_arguments(self, kwargs, message):
+    def test_rejects_invalid_arguments(self, kwargs, message) -> None:
         with pytest.raises(ValueError, match=message):
             make_operator(**kwargs)
 
-    def test_quotes_backticks_in_identifiers(self):
+    def test_quotes_backticks_in_identifiers(self) -> None:
         odd = UnityTableIdentity(host=HOST, catalog="main", schema="sales", table="we`ird")
         op = DatabricksDeltaTableVersionProducerOperator(task_id="t", unity_table=odd)
         assert op.table_name == "`main`.`sales`.`we``ird`"
 
 
 class TestEnrollment:
-    def test_first_run_publishes_enrollment_event(self, hook, table):
+    def test_first_run_publishes_enrollment_event(self, hook, table) -> None:
         context = make_context()
         result = make_operator().execute(context)
 
@@ -319,35 +319,35 @@ class TestEnrollment:
         }
         assert table.statements == [f"DESCRIBE DETAIL {QUOTED}", f"DESCRIBE HISTORY {QUOTED} LIMIT 1"]
 
-    def test_baseline_at_current_version_skips(self, hook):
+    def test_baseline_at_current_version_skips(self, hook) -> None:
         context = make_context()
         with pytest.raises(AirflowSkipException, match="still at version 2"):
             make_operator(baseline_version=2).execute(context)
         assert published(context) is None
 
-    def test_baseline_older_than_current_publishes_new_version(self, hook):
+    def test_baseline_older_than_current_publishes_new_version(self, hook) -> None:
         context = make_context()
         result = make_operator(baseline_version=1).execute(context)
         assert result["change"] == "new_version"
         assert result["previous_version"] == 1
         assert result["version"] == 2
 
-    def test_baseline_newer_than_table_fails(self, hook):
+    def test_baseline_newer_than_table_fails(self, hook) -> None:
         with pytest.raises(DatabricksDeltaTableError, match="older than baseline_version 5"):
             make_operator(baseline_version=5).execute(make_context())
 
-    def test_checkpoint_wins_over_baseline(self, hook):
+    def test_checkpoint_wins_over_baseline(self, hook) -> None:
         context = make_context([checkpoint_event(2)])
         with pytest.raises(AirflowSkipException):
             make_operator(baseline_version=0).execute(context)
 
-    def test_default_checkpoint_key_is_dag_and_task(self, hook):
+    def test_default_checkpoint_key_is_dag_and_task(self, hook) -> None:
         with DAG("producer", schedule=None):
             op = make_operator(checkpoint_key=None)
         result = op.execute(make_context())
         assert result[CHECKPOINT_KEY_EXTRA] == "producer.watch_orders"
 
-    def test_checkpoint_key_only_on_table_asset_outlet(self, hook, table):
+    def test_checkpoint_key_only_on_table_asset_outlet(self, hook, table) -> None:
         other = Asset(uri="s3://bucket/other")
         op = make_operator(outlets=[other, TABLE.to_asset()])
         context = make_context()
@@ -365,13 +365,13 @@ class TestEnrollment:
 
 
 class TestVersionChanges:
-    def test_unchanged_version_skips_without_event(self, hook):
+    def test_unchanged_version_skips_without_event(self, hook) -> None:
         context = make_context([checkpoint_event(2)])
         with pytest.raises(AirflowSkipException, match="still at version 2"):
             make_operator().execute(context)
         assert published(context) is None
 
-    def test_new_versions_are_coalesced_into_one_event_for_the_latest(self, hook, table):
+    def test_new_versions_are_coalesced_into_one_event_for_the_latest(self, hook, table) -> None:
         table.commits += [(3, "WRITE"), (4, "MERGE"), (5, "UPDATE")]
         context = make_context([checkpoint_event(2)])
         result = make_operator().execute(context)
@@ -381,7 +381,7 @@ class TestVersionChanges:
         # The head commit is a data change, so the operator does not scan further history.
         assert table.statements[-1] == f"DESCRIBE HISTORY {QUOTED} LIMIT 1"
 
-    def test_only_maintenance_commits_skip(self, hook, table):
+    def test_only_maintenance_commits_skip(self, hook, table) -> None:
         table.commits += [(3, "OPTIMIZE"), (4, "VACUUM START"), (5, "VACUUM END")]
         context = make_context([checkpoint_event(2)])
         with pytest.raises(AirflowSkipException, match="only has"):
@@ -398,24 +398,24 @@ class TestVersionChanges:
         ],
         ids=["write-behind-optimize-vacuum", "write-merge-optimize"],
     )
-    def test_data_commit_hidden_behind_maintenance_publishes(self, hook, table, commits, operation):
+    def test_data_commit_hidden_behind_maintenance_publishes(self, hook, table, commits, operation) -> None:
         table.commits += commits
         result = make_operator().execute(make_context([checkpoint_event(2)]))
         assert result["version"] == 5
         assert result["operation"] == operation
 
-    def test_ignored_operations_are_case_insensitive(self, hook, table):
+    def test_ignored_operations_are_case_insensitive(self, hook, table) -> None:
         table.commits += [(3, "optimize")]
         with pytest.raises(AirflowSkipException):
             make_operator().execute(make_context([checkpoint_event(2)]))
 
-    def test_empty_ignored_operations_publish_for_every_commit(self, hook, table):
+    def test_empty_ignored_operations_publish_for_every_commit(self, hook, table) -> None:
         table.commits += [(3, "OPTIMIZE")]
         result = make_operator(ignored_operations=()).execute(make_context([checkpoint_event(2)]))
         assert result["version"] == 3
         assert table.statements[-1] == f"DESCRIBE HISTORY {QUOTED} LIMIT 1"
 
-    def test_expired_history_publishes_conservatively(self, hook, table):
+    def test_expired_history_publishes_conservatively(self, hook, table) -> None:
         table.commits += [(3, "WRITE"), (4, "OPTIMIZE"), (5, "OPTIMIZE")]
         table.retained_from = 4  # Versions 3 and earlier were removed from the Delta log.
         result = make_operator().execute(make_context([checkpoint_event(2)]))
@@ -423,7 +423,7 @@ class TestVersionChanges:
         # Incomplete window: operation stays at the head commit.
         assert result["operation"] == "OPTIMIZE"
 
-    def test_history_beyond_scan_window_publishes_conservatively(self, hook, table):
+    def test_history_beyond_scan_window_publishes_conservatively(self, hook, table) -> None:
         table.commits += [(v, "OPTIMIZE") for v in range(3, 13)]
         result = make_operator(max_history_rows=5).execute(make_context([checkpoint_event(2)]))
         assert result["version"] == 12
@@ -433,7 +433,7 @@ class TestVersionChanges:
 
 
 class TestRecreation:
-    def test_new_table_id_publishes_recreated(self, hook, table):
+    def test_new_table_id_publishes_recreated(self, hook, table) -> None:
         table.table_id = OTHER_TABLE_ID
         context = make_context([checkpoint_event(2)])
         result = make_operator().execute(context)
@@ -441,18 +441,18 @@ class TestRecreation:
         assert result["delta_table_id"] == OTHER_TABLE_ID
         assert result["dedup_id"] == f"{URI}@{OTHER_TABLE_ID}:2"
 
-    def test_version_moved_backwards_publishes_recreated(self, hook, table):
+    def test_version_moved_backwards_publishes_recreated(self, hook, table) -> None:
         table.commits = [(0, "CREATE OR REPLACE TABLE")]
         result = make_operator().execute(make_context([checkpoint_event(7, table_id=None)]))
         assert (result["change"], result["previous_version"], result["version"]) == ("recreated", 7, 0)
 
-    def test_recreated_with_only_maintenance_still_publishes(self, hook, table):
+    def test_recreated_with_only_maintenance_still_publishes(self, hook, table) -> None:
         table.table_id = OTHER_TABLE_ID
         table.commits = [(0, "CREATE TABLE"), (1, "OPTIMIZE")]
         result = make_operator().execute(make_context([checkpoint_event(1)]))
         assert result["change"] == "recreated"
 
-    def test_on_recreation_fail_raises_and_publishes_nothing(self, hook, table):
+    def test_on_recreation_fail_raises_and_publishes_nothing(self, hook, table) -> None:
         table.table_id = OTHER_TABLE_ID
         context = make_context([checkpoint_event(2)])
         with pytest.raises(DatabricksDeltaTableError, match="dropped and recreated"):
@@ -461,38 +461,38 @@ class TestRecreation:
 
 
 class TestTableErrors:
-    def test_non_delta_table_fails(self, hook, table):
+    def test_non_delta_table_fails(self, hook, table) -> None:
         table.table_format = "parquet"
         context = make_context()
         with pytest.raises(DatabricksDeltaTableError, match="only Delta tables have versions"):
             make_operator().execute(context)
         assert published(context) is None
 
-    def test_missing_or_inaccessible_table_propagates_and_publishes_nothing(self, hook):
+    def test_missing_or_inaccessible_table_propagates_and_publishes_nothing(self, hook) -> None:
         hook.run.side_effect = DatabricksSqlExecutionError("[TABLE_OR_VIEW_NOT_FOUND]")
         context = make_context([checkpoint_event(2)])
         with pytest.raises(DatabricksSqlExecutionError):
             make_operator().execute(context)
         assert published(context) is None
 
-    def test_empty_history_fails(self, hook, table):
+    def test_empty_history_fails(self, hook, table) -> None:
         table.commits = []
         with pytest.raises(DatabricksDeltaTableError, match="DESCRIBE HISTORY returned no rows"):
             make_operator().execute(make_context())
 
-    def test_host_mismatch_fails_before_any_query(self, hook):
+    def test_host_mismatch_fails_before_any_query(self, hook) -> None:
         type(hook).host = mock.PropertyMock(return_value="other.cloud.databricks.com")
         with pytest.raises(ValueError, match="does not match unity_table host"):
             make_operator().execute(make_context())
         hook.run.assert_not_called()
 
-    def test_host_match_is_case_insensitive(self, hook):
+    def test_host_match_is_case_insensitive(self, hook) -> None:
         type(hook).host = mock.PropertyMock(return_value=HOST.upper())
         assert make_operator().execute(make_context())["version"] == 2
 
 
 class TestCheckpoint:
-    def test_ignores_events_from_other_producers_and_scopes(self, hook):
+    def test_ignores_events_from_other_producers_and_scopes(self, hook) -> None:
         events = [
             checkpoint_event(1),
             checkpoint_event(2, key="another.producer"),
@@ -503,38 +503,38 @@ class TestCheckpoint:
         op = make_operator()
         assert op.read_checkpoint(make_context(events)) == DeltaCheckpoint(version=1, table_id=TABLE_ID)
 
-    def test_uses_newest_matching_event(self, hook):
+    def test_uses_newest_matching_event(self, hook) -> None:
         events = [checkpoint_event(1), checkpoint_event(2), make_event({})]
         assert make_operator().read_checkpoint(make_context(events)).version == 2
 
-    def test_no_matching_event_means_no_checkpoint(self, hook):
+    def test_no_matching_event_means_no_checkpoint(self, hook) -> None:
         assert make_operator().read_checkpoint(make_context([make_event({})])) is None
 
-    def test_uses_server_side_filter_when_available(self, hook):
+    def test_uses_server_side_filter_when_available(self, hook) -> None:
         accessor = FilteringAccessor([checkpoint_event(1), checkpoint_event(5, key="x"), make_event({})])
         assert make_operator().read_checkpoint(make_context(accessor=accessor)).version == 1
         assert accessor.calls == [("extra", CHECKPOINT_KEY_EXTRA, KEY), ("ascending", False), ("limit", 1)]
 
-    def test_pages_newest_first_when_extra_filter_is_unavailable(self, hook):
+    def test_pages_newest_first_when_extra_filter_is_unavailable(self, hook) -> None:
         events = [timed_event(0, {"version": 1, "delta_table_id": TABLE_ID, CHECKPOINT_KEY_EXTRA: KEY})]
         events += [timed_event(i, {}) for i in range(1, 250)]
         accessor = PagingAccessor(events)
         assert make_operator().read_checkpoint(make_context(accessor=accessor)).version == 1
         assert accessor.requests == 3
 
-    def test_paging_stops_at_the_newest_checkpoint(self, hook):
+    def test_paging_stops_at_the_newest_checkpoint(self, hook) -> None:
         events = [timed_event(i, {}) for i in range(250)]
         events.append(timed_event(250, {"version": 7, "delta_table_id": TABLE_ID, CHECKPOINT_KEY_EXTRA: KEY}))
         accessor = PagingAccessor(events)
         assert make_operator().read_checkpoint(make_context(accessor=accessor)).version == 7
         assert accessor.requests == 1
 
-    def test_paging_without_checkpoint_reads_all_pages_once(self, hook):
+    def test_paging_without_checkpoint_reads_all_pages_once(self, hook) -> None:
         accessor = PagingAccessor([timed_event(i, {}) for i in range(150)])
         assert make_operator().read_checkpoint(make_context(accessor=accessor)) is None
         assert accessor.requests == 2
 
-    def test_corrupt_checkpoint_fails(self, hook):
+    def test_corrupt_checkpoint_fails(self, hook) -> None:
         bad = make_event({CHECKPOINT_KEY_EXTRA: KEY, "version": "2"})
         with pytest.raises(DatabricksDeltaTableError, match="no integer version"):
             make_operator().read_checkpoint(make_context([bad]))
@@ -561,7 +561,7 @@ class TestDelivery:
             history.append(make_event(extra))
         return extra
 
-    def test_crash_before_publication_redelivers_same_version(self, hook, table):
+    def test_crash_before_publication_redelivers_same_version(self, hook, table) -> None:
         history: list = [checkpoint_event(2)]
         table.commits.append((3, "WRITE"))
 
@@ -572,7 +572,7 @@ class TestDelivery:
         assert retried == lost
         assert retried["dedup_id"] == f"{URI}@{TABLE_ID}:3"
 
-    def test_crash_before_publication_coalesces_commits_made_meanwhile(self, hook, table):
+    def test_crash_before_publication_coalesces_commits_made_meanwhile(self, hook, table) -> None:
         history: list = [checkpoint_event(2)]
         table.commits.append((3, "WRITE"))
         self.run_once(history, succeed=False)
@@ -581,7 +581,7 @@ class TestDelivery:
         retried = self.run_once(history)
         assert (retried["previous_version"], retried["version"]) == (2, 4)
 
-    def test_after_publication_checkpoint_has_advanced(self, hook, table):
+    def test_after_publication_checkpoint_has_advanced(self, hook, table) -> None:
         history: list = [checkpoint_event(2)]
         table.commits.append((3, "WRITE"))
         assert self.run_once(history)["version"] == 3
@@ -589,7 +589,7 @@ class TestDelivery:
         table.commits.append((4, "WRITE"))
         assert self.run_once(history)["previous_version"] == 3
 
-    def test_concurrent_runs_publish_same_dedup_id(self, hook, table):
+    def test_concurrent_runs_publish_same_dedup_id(self, hook, table) -> None:
         history: list = [checkpoint_event(2)]
         table.commits.append((3, "WRITE"))
         # Both runs read the checkpoint before either publishes.
@@ -616,7 +616,7 @@ class TestProducerDagRuns:
         clear_db_assets()
         clear_db_dags()
 
-    def test_events_and_skips_across_runs(self, hook, table):
+    def test_events_and_skips_across_runs(self, hook, table) -> None:
         with DAG("delta_producer", schedule=None) as dag:
             DatabricksDeltaTableVersionProducerOperator(task_id="watch_orders", unity_table=TABLE)
         sync_dag_to_db(dag)

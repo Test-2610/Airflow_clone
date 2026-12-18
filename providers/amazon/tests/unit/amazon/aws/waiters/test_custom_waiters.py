@@ -32,7 +32,7 @@ def assert_all_match(*args):
 
 
 class TestBaseWaiter:
-    def test_init(self):
+    def test_init(self) -> None:
         waiter_name = "test_waiter"
         client_name = "test_client"
         waiter_model_config = {
@@ -69,7 +69,7 @@ class TestBaseWaiter:
         assert waiter.client == client_name
 
     @pytest.mark.parametrize("boto_type", ["client", "resource"])
-    def test_get_botocore_waiter(self, boto_type, monkeypatch):
+    def test_get_botocore_waiter(self, boto_type, monkeypatch) -> None:
         kw = {f"{boto_type}_type": "s3"}
         if boto_type == "client":
             fake_client = boto3.client("s3", region_name="eu-west-3")

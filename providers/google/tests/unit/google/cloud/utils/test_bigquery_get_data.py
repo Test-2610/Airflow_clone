@@ -28,7 +28,7 @@ from airflow.providers.google.cloud.utils.bigquery_get_data import bigquery_get_
 
 
 class TestBigqueryGetData:
-    def test_yields_successive_batches(self):
+    def test_yields_successive_batches(self) -> None:
         mock_hook = mock.MagicMock(spec=BigQueryHook)
         mock_logger = mock.MagicMock(spec=logging.Logger)
         rows = [mock.MagicMock(spec=Row) for _ in range(3)]
@@ -60,7 +60,7 @@ class TestBigqueryGetData:
         ]
         mock_logger.info.assert_any_call("Job Finished")
 
-    def test_raises_type_error_for_row_iterator(self):
+    def test_raises_type_error_for_row_iterator(self) -> None:
         mock_hook = mock.MagicMock(spec=BigQueryHook)
         mock_hook.list_rows.return_value = mock.MagicMock(spec=RowIterator)
 

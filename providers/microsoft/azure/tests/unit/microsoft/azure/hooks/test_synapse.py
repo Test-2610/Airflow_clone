@@ -90,7 +90,7 @@ def hook():
 
 
 @patch(f"{MODULE}.ClientSecretCredential")
-def test_get_connection_by_credential_client_secret(mock_credential):
+def test_get_connection_by_credential_client_secret(mock_credential) -> None:
     hook = AzureSynapseHook(DEFAULT_CONNECTION_CLIENT_SECRET)
 
     with patch.object(hook, "_create_client") as mock_create_client:
@@ -108,7 +108,7 @@ def test_get_connection_by_credential_client_secret(mock_credential):
 
 
 @patch(f"{MODULE}.get_sync_default_azure_credential")
-def test_get_conn_by_default_azure_credential(mock_credential):
+def test_get_conn_by_default_azure_credential(mock_credential) -> None:
     hook = AzureSynapseHook(DEFAULT_CONNECTION_DEFAULT_CREDENTIAL)
 
     with patch.object(hook, "_create_client") as mock_create_client:
@@ -130,14 +130,14 @@ def test_get_conn_by_default_azure_credential(mock_credential):
         )
 
 
-def test_run_spark_job(hook: AzureSynapseHook):
+def test_run_spark_job(hook: AzureSynapseHook) -> None:
     hook.run_spark_job({})  # type: ignore
 
     if hook._conn is not None and isinstance(hook._conn, SparkClient):
         hook._conn.spark_batch.create_spark_batch_job.assert_called_with({})  # type: ignore[attr-defined]
 
 
-def test_get_job_run_status(hook: AzureSynapseHook):
+def test_get_job_run_status(hook: AzureSynapseHook) -> None:
     hook.get_job_run_status()
     if hook._conn is not None and isinstance(hook._conn, SparkClient):
         hook._conn.spark_batch.get_spark_batch_job.assert_called_with(  # type: ignore[attr-defined]
@@ -168,7 +168,7 @@ _wait_for_job_run_status_test_args = [
         for argval in _wait_for_job_run_status_test_args
     ],
 )
-def test_wait_for_job_run_status(hook, job_run_status, expected_status, expected_output):
+def test_wait_for_job_run_status(hook, job_run_status, expected_status, expected_output) -> None:
     config = {"job_id": ID, "timeout": 3, "check_interval": 1, "expected_statuses": expected_status}
 
     with patch.object(AzureSynapseHook, "get_job_run_status") as mock_job_run:
@@ -181,7 +181,7 @@ def test_wait_for_job_run_status(hook, job_run_status, expected_status, expected
                 hook.wait_for_job_run_status(**config)
 
 
-def test_cancel_job_run(hook: AzureSynapseHook):
+def test_cancel_job_run(hook: AzureSynapseHook) -> None:
     hook.cancel_job_run(JOB_ID)
     if hook._conn is not None and isinstance(hook._conn, SparkClient):
         hook._conn.spark_batch.cancel_spark_batch_job.assert_called_with(JOB_ID)  # type: ignore[attr-defined]

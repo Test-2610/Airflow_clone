@@ -108,7 +108,7 @@ def pod_factory():
     return _make
 
 
-def test_parse_log_line():
+def test_parse_log_line() -> None:
     log_message = "This should return no timestamp"
     timestamp, line = parse_log_line(log_message)
     assert timestamp is None
@@ -140,7 +140,7 @@ def test_parse_log_line():
         ),
     ],
 )
-def test_parse_log_line_handles_empty_container_writes(raw_line, expected_ts):
+def test_parse_log_line_handles_empty_container_writes(raw_line, expected_ts) -> None:
     """
     Regression for #36571: an empty container write (just ``\\n``) is streamed
     back by kubelet as ``"<rfc3339-ts> \\n"`` when ``timestamps=True``. The
@@ -154,7 +154,7 @@ def test_parse_log_line_handles_empty_container_writes(raw_line, expected_ts):
     assert message == ""
 
 
-def test_log_pod_event():
+def test_log_pod_event() -> None:
     """Test logging a pod event."""
     mock_pod_manager = mock.Mock()
     mock_event = mock.Mock()
@@ -172,7 +172,7 @@ def test_log_pod_event():
     )
 
 
-def test_log_pod_event_skips_duplicate():
+def test_log_pod_event_skips_duplicate() -> None:
     """Test that duplicate events are skipped."""
     mock_pod_manager = mock.Mock()
     mock_event = mock.Mock()
@@ -187,7 +187,7 @@ def test_log_pod_event_skips_duplicate():
     mock_pod_manager.log.info.assert_not_called()
 
 
-def test_log_pod_event_multiple_events():
+def test_log_pod_event_multiple_events() -> None:
     """Test logging multiple different events."""
     mock_pod_manager = mock.Mock()
     seen_events = set()
@@ -284,7 +284,7 @@ def _build_pod_with_sidecar_pull_failure(*, initialized: bool) -> V1Pod:
         ("ErrImagePull", "pull QPS exceeded"),
     ],
 )
-def test_detect_pod_terminate_early_issues_returns_none_for_transient_messages(reason, message):
+def test_detect_pod_terminate_early_issues_returns_none_for_transient_messages(reason, message) -> None:
     """Transient registry/network errors should not trigger early termination.
 
     kubelet retries image pulls automatically; `startup_timeout` bounds the
@@ -296,7 +296,7 @@ def test_detect_pod_terminate_early_issues_returns_none_for_transient_messages(r
 
 
 @pytest.mark.parametrize("with_container", [False, True])
-def test_detect_pod_terminate_early_issues_without_state(with_container):
+def test_detect_pod_terminate_early_issues_without_state(with_container) -> None:
     pod = V1Pod()
     if with_container:
         container_status = _build_terminated_container_status("base")
@@ -306,7 +306,7 @@ def test_detect_pod_terminate_early_issues_without_state(with_container):
     assert detect_pod_terminate_early_issues(pod) is None
 
 
-def test_get_init_container_names_without_init_containers():
+def test_get_init_container_names_without_init_containers() -> None:
     manager = PodManager(kube_client=mock.Mock(spec=CoreV1Api))
     pod = V1Pod(spec=V1PodSpec(containers=[]))
 
@@ -328,7 +328,7 @@ def test_get_init_container_names_without_init_containers():
         ("ImagePullBackOff", 'Back-off pulling image "nonexistent:latest"'),
     ],
 )
-def test_detect_pod_terminate_early_issues_returns_error_for_fatal_messages(reason, message, init):
+def test_detect_pod_terminate_early_issues_returns_error_for_fatal_messages(reason, message, init) -> None:
     pod = _build_pod_with_waiting_container(reason, message, init=init)
     error = detect_pod_terminate_early_issues(pod)
     assert error is not None
@@ -383,10 +383,10 @@ class TestPodManager:
             ("", logging.INFO),
         ],
     )
-    def test_parse_log_level(self, message, expected_level):
+    def test_parse_log_level(self, message, expected_level) -> None:
         assert _parse_log_level(message) == expected_level
 
-    def test_log_message_uses_detected_log_level(self):
+    def test_log_message_uses_detected_log_level(self) -> None:
         """_log_message should forward ERROR lines at ERROR level, not INFO."""
         with mock.patch.object(self.pod_manager.log, "log") as mock_log:
             self.pod_manager._log_message(
@@ -398,7 +398,7 @@ class TestPodManager:
         mock_log.assert_called_once()
         assert mock_log.call_args[0][0] == logging.ERROR
 
-    def test_log_message_defaults_to_info_for_plain_lines(self):
+    def test_log_message_defaults_to_info_for_plain_lines(self) -> None:
         """_log_message should use INFO for lines without a known level prefix."""
         with mock.patch.object(self.pod_manager.log, "log") as mock_log:
             self.pod_manager._log_message(
@@ -410,14 +410,14 @@ class TestPodManager:
         mock_log.assert_called_once()
         assert mock_log.call_args[0][0] == logging.INFO
 
-    def test_read_pod_logs_successfully_returns_logs(self):
+    def test_read_pod_logs_successfully_returns_logs(self) -> None:
         mock.sentinel.metadata = mock.MagicMock()
         self.mock_kube_client.read_namespaced_pod_log.return_value = mock.sentinel.logs
         logs = self.pod_manager.read_pod_logs(pod=mock.sentinel, container_name="base")
         assert isinstance(logs, PodLogsConsumer)
         assert logs.response == mock.sentinel.logs
 
-    def test_read_pod_logs_retries_successfully(self):
+    def test_read_pod_logs_retries_successfully(self) -> None:
         mock.sentinel.metadata = mock.MagicMock()
         self.mock_kube_client.read_namespaced_pod_log.side_effect = [
             BaseHTTPError("Boom"),
@@ -462,7 +462,7 @@ class TestPodManager:
             self.pod_manager.fetch_container_logs(mock.MagicMock(), "container-name", follow=True)
             assert "[container-name] None" not in (record.message for record in caplog.records)
 
-    def test_read_pod_logs_retries_fails(self):
+    def test_read_pod_logs_retries_fails(self) -> None:
         mock.sentinel.metadata = mock.MagicMock()
         self.mock_kube_client.read_namespaced_pod_log.side_effect = [
             BaseHTTPError("Boom"),
@@ -475,7 +475,7 @@ class TestPodManager:
         with pytest.raises(BaseHTTPError):
             self.pod_manager.read_pod_logs(pod=mock.sentinel, container_name="base")
 
-    def test_read_pod_logs_successfully_with_tail_lines(self):
+    def test_read_pod_logs_successfully_with_tail_lines(self) -> None:
         mock.sentinel.metadata = mock.MagicMock()
         self.mock_kube_client.read_namespaced_pod_log.side_effect = [mock.sentinel.logs]
         logs = self.pod_manager.read_pod_logs(pod=mock.sentinel, container_name="base", tail_lines=100)
@@ -495,7 +495,7 @@ class TestPodManager:
             ]
         )
 
-    def test_read_pod_logs_successfully_with_since_seconds(self):
+    def test_read_pod_logs_successfully_with_since_seconds(self) -> None:
         mock.sentinel.metadata = mock.MagicMock()
         self.mock_kube_client.read_namespaced_pod_log.side_effect = [mock.sentinel.logs]
         logs = self.pod_manager.read_pod_logs(mock.sentinel, "base", since_seconds=2)
@@ -548,13 +548,13 @@ class TestPodManager:
             )
             mock_time_sleep.assert_called_once_with(startup_check_interval)
 
-    def test_read_pod_events_successfully_returns_events(self):
+    def test_read_pod_events_successfully_returns_events(self) -> None:
         mock.sentinel.metadata = mock.MagicMock()
         self.mock_kube_client.list_namespaced_event.return_value = mock.sentinel.events
         events = self.pod_manager.read_pod_events(mock.sentinel)
         assert mock.sentinel.events == events
 
-    def test_read_pod_events_with_resource_version(self):
+    def test_read_pod_events_with_resource_version(self) -> None:
         """Test reading pod events with resource_version parameter."""
         mock_pod = mock.Mock()
         mock_pod.metadata.namespace = "test-namespace"
@@ -572,7 +572,7 @@ class TestPodManager:
             resource_version_match="NotOlderThan",
         )
 
-    def test_read_pod_events_without_resource_version(self):
+    def test_read_pod_events_without_resource_version(self) -> None:
         """Test reading pod events without resource_version parameter."""
         mock_pod = mock.Mock()
         mock_pod.metadata.namespace = "test-namespace"
@@ -618,7 +618,7 @@ class TestPodManager:
 
     @pytest.mark.asyncio
     @mock.patch("asyncio.sleep", new_callable=mock.AsyncMock)
-    async def test_watch_pod_events_tracks_resource_version(self, mock_sleep):
+    async def test_watch_pod_events_tracks_resource_version(self, mock_sleep) -> None:
         """Test that watch_pod_events tracks resource version."""
         mock_pod = mock.Mock()
         mock_pod.metadata.namespace = "test-namespace"
@@ -712,7 +712,7 @@ class TestPodManager:
 
     @pytest.mark.asyncio
     @mock.patch("asyncio.sleep", new_callable=mock.AsyncMock)
-    async def test_watch_pod_events_deduplicates_events(self, mock_sleep):
+    async def test_watch_pod_events_deduplicates_events(self, mock_sleep) -> None:
         """Test that watch_pod_events deduplicates events."""
         mock_pod = mock.Mock()
         mock_pod.metadata.namespace = "test-namespace"
@@ -749,7 +749,7 @@ class TestPodManager:
             assert mock_log_info.call_count == 1
             mock_log_info.assert_called_with("The Pod has an Event: %s from %s", "Duplicate event", "spec")
 
-    def test_read_pod_events_retries_successfully(self):
+    def test_read_pod_events_retries_successfully(self) -> None:
         mock.sentinel.metadata = mock.MagicMock()
         self.mock_kube_client.list_namespaced_event.side_effect = [
             BaseHTTPError("Boom"),
@@ -774,7 +774,7 @@ class TestPodManager:
             ]
         )
 
-    def test_read_pod_events_retries_fails(self):
+    def test_read_pod_events_retries_fails(self) -> None:
         mock.sentinel.metadata = mock.MagicMock()
         self.mock_kube_client.list_namespaced_event.side_effect = [
             BaseHTTPError("Boom"),
@@ -786,13 +786,13 @@ class TestPodManager:
         with pytest.raises(AirflowException):
             self.pod_manager.read_pod_events(mock.sentinel)
 
-    def test_read_pod_returns_logs(self):
+    def test_read_pod_returns_logs(self) -> None:
         mock.sentinel.metadata = mock.MagicMock()
         self.mock_kube_client.read_namespaced_pod.return_value = mock.sentinel.pod_info
         pod_info = self.pod_manager.read_pod(mock.sentinel)
         assert mock.sentinel.pod_info == pod_info
 
-    def test_read_pod_retries_successfully(self):
+    def test_read_pod_retries_successfully(self) -> None:
         mock.sentinel.metadata = mock.MagicMock()
         self.mock_kube_client.read_namespaced_pod.side_effect = [
             BaseHTTPError("Boom"),
@@ -847,7 +847,7 @@ class TestPodManager:
 
         self.pod_manager.fetch_container_logs(mock.sentinel, "base")
 
-    def test_read_pod_retries_fails(self):
+    def test_read_pod_retries_fails(self) -> None:
         mock.sentinel.metadata = mock.MagicMock()
         self.mock_kube_client.read_namespaced_pod.side_effect = [
             BaseHTTPError("Boom"),
@@ -943,7 +943,7 @@ class TestPodManager:
 
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.PodManager.container_is_running")
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.PodManager.read_pod_logs")
-    def test_parse_multi_line_logs(self, mock_read_pod_logs, mock_container_is_running, caplog):
+    def test_parse_multi_line_logs(self, mock_read_pod_logs, mock_container_is_running, caplog) -> None:
         log = (
             "2020-10-08T14:16:17.793417674Z message1 line1\n"
             "message1 line2\n"
@@ -1108,7 +1108,7 @@ class TestPodManager:
 
     @pytest.mark.parametrize("status", [409, 429])
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.PodManager.run_pod_async")
-    def test_start_pod_retries_on_409_or_429_error(self, mock_run_pod_async, status):
+    def test_start_pod_retries_on_409_or_429_error(self, mock_run_pod_async, status) -> None:
         mock_run_pod_async.side_effect = [
             ApiException(status=status),
             mock.MagicMock(),
@@ -1117,13 +1117,13 @@ class TestPodManager:
         assert mock_run_pod_async.call_count == 2
 
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.PodManager.run_pod_async")
-    def test_start_pod_fails_on_other_exception(self, mock_run_pod_async):
+    def test_start_pod_fails_on_other_exception(self, mock_run_pod_async) -> None:
         mock_run_pod_async.side_effect = [ApiException(status=401)]
         with pytest.raises(ApiException):
             self.pod_manager.create_pod(mock.sentinel)
 
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.PodManager.run_pod_async")
-    def test_start_pod_retries_three_times(self, mock_run_pod_async):
+    def test_start_pod_retries_three_times(self, mock_run_pod_async) -> None:
         mock_run_pod_async.side_effect = [
             ApiException(status=409),
             ApiException(status=409),
@@ -1138,7 +1138,7 @@ class TestPodManager:
         assert mock_run_pod_async.call_count == 5
 
     @pytest.mark.asyncio
-    async def test_start_pod_raises_informative_error_on_scheduled_timeout(self):
+    async def test_start_pod_raises_informative_error_on_scheduled_timeout(self) -> None:
         pod_response = mock.MagicMock()
         pod_response.status.phase = "Pending"
         self.mock_kube_client.read_namespaced_pod.return_value = pod_response
@@ -1152,7 +1152,7 @@ class TestPodManager:
             )
 
     @pytest.mark.asyncio
-    async def test_start_pod_raises_informative_error_on_startup_timeout(self):
+    async def test_start_pod_raises_informative_error_on_startup_timeout(self) -> None:
         pod_response = mock.MagicMock()
         pod_response.status.phase = "Pending"
         condition = mock.MagicMock()
@@ -1172,7 +1172,7 @@ class TestPodManager:
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("fail_reason", ["ErrImagePull", "ImagePullBackOff", "InvalidImageName"])
-    async def test_start_pod_raises_fast_error_on_image_error(self, fail_reason):
+    async def test_start_pod_raises_fast_error_on_image_error(self, fail_reason) -> None:
         pod_response = mock.MagicMock()
         pod_response.status.phase = "Pending"
         container_statuse = mock.MagicMock()
@@ -1238,7 +1238,7 @@ class TestPodManager:
             mock_log_info.assert_any_call("Waiting %ss to get the POD running...", startup_timeout)
 
     @pytest.mark.asyncio
-    async def test_start_pod_preemption_raises_error(self):
+    async def test_start_pod_preemption_raises_error(self) -> None:
         """After a pod is scheduled on a node, it is possible that it gets preempted by another pod, such as a daemonset on a new node, it is possible this happens before
         any containers are created.  In that case airflow needs to recreate the pod.
         """
@@ -1260,7 +1260,7 @@ class TestPodManager:
             )
 
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.container_is_running")
-    def test_container_is_running(self, container_is_running_mock):
+    def test_container_is_running(self, container_is_running_mock) -> None:
         mock_pod = MagicMock()
         self.pod_manager.read_pod = mock.MagicMock(return_value=mock_pod)
         self.pod_manager.container_is_running(None, "base")
@@ -1269,7 +1269,7 @@ class TestPodManager:
     @pytest.mark.parametrize("follow", [True, False])
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.container_is_running")
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.PodLogsConsumer.logs_available")
-    def test_fetch_container_done(self, logs_available, container_running, follow):
+    def test_fetch_container_done(self, logs_available, container_running, follow) -> None:
         """If container done, should exit, no matter setting of follow."""
         mock_pod = MagicMock()
         logs_available.return_value = False
@@ -1282,7 +1282,7 @@ class TestPodManager:
     @pytest.mark.parametrize("follow", [True, False])
     @pytest.mark.parametrize("container_logs", ["base", "alpine", True, ["base", "alpine"]])
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.container_is_running")
-    def test_fetch_requested_container_logs(self, container_is_running, container_logs, follow):
+    def test_fetch_requested_container_logs(self, container_is_running, container_logs, follow) -> None:
         mock_pod = MagicMock()
         self.pod_manager.read_pod = MagicMock()
         self.pod_manager.get_container_names = MagicMock()
@@ -1301,7 +1301,7 @@ class TestPodManager:
     # adds all invalid types for container_logs
     @pytest.mark.parametrize("container_logs", [1, None, 6.8, False])
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.container_is_running")
-    def test_fetch_requested_container_logs_invalid(self, container_running, container_logs):
+    def test_fetch_requested_container_logs_invalid(self, container_running, container_logs) -> None:
         mock_pod = MagicMock()
         self.pod_manager.read_pod = MagicMock()
         self.pod_manager.get_container_names = MagicMock()
@@ -1321,7 +1321,7 @@ class TestPodManager:
     @time_machine.travel("2026-01-01 00:00:00", tick=False)
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.container_is_running")
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.PodLogsConsumer.logs_available")
-    def test_fetch_container_with_valid_since_time(self, logs_available, container_running):
+    def test_fetch_container_with_valid_since_time(self, logs_available, container_running) -> None:
         """Test that since_seconds is calculated correctly when since_time is a valid datetime."""
         mock_pod = MagicMock()
         since_time = datetime(2026, 1, 1, 0, 0, 0, tzinfo=UTC) - timedelta(seconds=30)
@@ -1419,7 +1419,7 @@ class TestPodManager:
         assert mock_exec_xcom_kill.call_count == 1
 
     @mock.patch("kubernetes.stream.ws_client.create_websocket")
-    def test_extract_xcom_json_multibyte_character_split_across_frames(self, mock_create_websocket):
+    def test_extract_xcom_json_multibyte_character_split_across_frames(self, mock_create_websocket) -> None:
         xcom_json = '{"a": "\u00e9t\u00e9"}'
         payload = xcom_json.encode()
         split_at = payload.index("\u00e9".encode()) + 1
@@ -1526,7 +1526,7 @@ class TestPodManager:
         "airflow.providers.cncf.kubernetes.utils.pod_manager.PodManager.container_is_running",
         return_value=False,
     )
-    def test_extract_xcom_sidecar_terminated(self, mock_container_is_running):
+    def test_extract_xcom_sidecar_terminated(self, mock_container_is_running) -> None:
         """test when None is retrieved from xcom sidecar container."""
         mock_pod = MagicMock()
         with pytest.raises(
@@ -1566,14 +1566,14 @@ class TestPodManager:
         mock_container_is_terminated.assert_any_call(mock_pod, "airflow-xcom-sidecar")
 
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.PodManager.container_is_running")
-    def test_await_xcom_sidecar_container_starts(self, mock_container_is_running):
+    def test_await_xcom_sidecar_container_starts(self, mock_container_is_running) -> None:
         mock_pod = MagicMock()
         mock_container_is_running.return_value = True
         self.pod_manager.await_xcom_sidecar_container_start(pod=mock_pod)
         mock_container_is_running.assert_any_call(mock_pod, "airflow-xcom-sidecar")
 
     @mock.patch("time.sleep")
-    def test_await_pod_completion_breaks_on_terminal_phase(self, mock_sleep, pod_factory):
+    def test_await_pod_completion_breaks_on_terminal_phase(self, mock_sleep, pod_factory) -> None:
         pending = pod_factory(pod_phase=PodPhase.PENDING)
         running = pod_factory(pod_phase=PodPhase.RUNNING)
         succeeded = pod_factory(pod_phase=PodPhase.SUCCEEDED)
@@ -1585,7 +1585,7 @@ class TestPodManager:
         assert mock_sleep.call_count == 2
 
     @mock.patch("time.sleep")
-    def test_await_pod_completion_breaks_on_istio_container_completed(self, mock_sleep, pod_factory):
+    def test_await_pod_completion_breaks_on_istio_container_completed(self, mock_sleep, pod_factory) -> None:
         running1 = pod_factory(pod_phase=PodPhase.RUNNING, container_name="base", terminated=False)
         running2 = pod_factory(pod_phase=PodPhase.RUNNING, container_name="base", terminated=True)
 
@@ -1614,7 +1614,7 @@ class TestPodManager:
         assert mock_sleep.call_count == 1
 
     @mock.patch("time.sleep")
-    def test_await_pod_completion_waits_for_pod_phase_without_sidecars(self, mock_sleep, pod_factory):
+    def test_await_pod_completion_waits_for_pod_phase_without_sidecars(self, mock_sleep, pod_factory) -> None:
         """Without istio or xcom sidecar, await_pod_completion waits for terminal pod phase."""
         running1 = pod_factory(pod_phase=PodPhase.RUNNING, container_name="base", terminated=True)
         succeeded = pod_factory(pod_phase=PodPhase.SUCCEEDED, container_name="base", terminated=True)
@@ -1629,7 +1629,7 @@ class TestPodManager:
         assert mock_sleep.call_count == 1
 
     @mock.patch("time.sleep")
-    def test_await_pod_completion_breaks_on_early_termination_issue(self, mock_sleep, pod_factory):
+    def test_await_pod_completion_breaks_on_early_termination_issue(self, mock_sleep, pod_factory) -> None:
         running1 = pod_factory(pod_phase=PodPhase.PENDING, container_name="base")
         running2 = pod_factory(
             pod_phase=PodPhase.PENDING,
@@ -1660,7 +1660,7 @@ class TestAsyncPodManager:
         )
 
     @pytest.mark.asyncio
-    async def test_read_pod_events_with_resource_version(self):
+    async def test_read_pod_events_with_resource_version(self) -> None:
         """Test async read_pod_events with resource_version parameter."""
         mock_pod = mock.Mock()
         mock_pod.metadata.namespace = "test-namespace"
@@ -1677,7 +1677,7 @@ class TestAsyncPodManager:
         )
 
     @pytest.mark.asyncio
-    async def test_read_pod_events_without_resource_version(self):
+    async def test_read_pod_events_without_resource_version(self) -> None:
         """Test async read_pod_events without resource_version parameter."""
         mock_pod = mock.Mock()
         mock_pod.metadata.namespace = "test-namespace"
@@ -1863,7 +1863,7 @@ class TestAsyncPodManager:
             mock_log_info.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_start_pod_raises_informative_error_on_scheduled_timeout(self):
+    async def test_start_pod_raises_informative_error_on_scheduled_timeout(self) -> None:
         pod_response = mock.MagicMock()
         pod_response.status.phase = "Pending"
         self.mock_async_hook.get_pod.return_value = pod_response
@@ -1878,7 +1878,7 @@ class TestAsyncPodManager:
         self.mock_async_hook.get_pod.assert_called()
 
     @pytest.mark.asyncio
-    async def test_start_pod_raises_informative_error_on_startup_timeout(self):
+    async def test_start_pod_raises_informative_error_on_startup_timeout(self) -> None:
         pod_response = mock.MagicMock()
         pod_response.status.phase = "Pending"
         condition = mock.MagicMock()
@@ -1899,7 +1899,7 @@ class TestAsyncPodManager:
     @pytest.mark.asyncio
     @pytest.mark.parametrize("init", [False, True], ids=["main_container", "init_container"])
     @pytest.mark.parametrize("fail_reason", ["ErrImagePull", "ImagePullBackOff", "InvalidImageName"])
-    async def test_start_pod_raises_fast_error_on_image_error(self, fail_reason, init):
+    async def test_start_pod_raises_fast_error_on_image_error(self, fail_reason, init) -> None:
         pod_response = _build_pod_with_waiting_container(fail_reason, "Test error", init=init)
         pod_response.status.phase = PodPhase.PENDING
         self.mock_async_hook.get_pod.return_value = pod_response
@@ -1919,7 +1919,7 @@ class TestAsyncPodManager:
 
     @pytest.mark.asyncio
     @mock.patch("asyncio.sleep", new_callable=mock.AsyncMock)
-    async def test_start_pod_startup_interval_seconds(self, mock_time_sleep, mock_log_info):
+    async def test_start_pod_startup_interval_seconds(self, mock_time_sleep, mock_log_info) -> None:
         condition_scheduled = mock.MagicMock()
         condition_scheduled.type = "PodScheduled"
         condition_scheduled.status = "True"
@@ -2044,7 +2044,7 @@ class TestAsyncPodManager:
                     assert unexpected_call not in mock_log.mock_calls
 
     @pytest.mark.asyncio
-    async def test_fetch_container_logs_before_current_sec_error_handling(self):
+    async def test_fetch_container_logs_before_current_sec_error_handling(self) -> None:
         pod = mock.MagicMock()
         container_name = "base"
         since_time = pendulum.now().subtract(minutes=1)
@@ -2060,7 +2060,7 @@ class TestAsyncPodManager:
 
     @pytest.mark.asyncio
     @mock.patch("asyncio.to_thread", new_callable=mock.AsyncMock)
-    async def test_fetch_container_logs_offloads_parse_off_the_event_loop(self, mock_to_thread):
+    async def test_fetch_container_logs_offloads_parse_off_the_event_loop(self, mock_to_thread) -> None:
         """The CPU-bound per-line parse/emit loop is offloaded to a worker thread, not run on the loop."""
         now = pendulum.datetime(2024, 1, 1, 12, 0, 0)
         pod = mock.MagicMock()
@@ -2092,7 +2092,7 @@ class TestPodLogsConsumer:
             ([b""], [b""]),
         ],
     )
-    def test_chunks(self, chunks, expected_logs):
+    def test_chunks(self, chunks, expected_logs) -> None:
         with mock.patch.object(PodLogsConsumer, "logs_available") as logs_available:
             logs_available.return_value = True
             consumer = PodLogsConsumer(
@@ -2103,7 +2103,7 @@ class TestPodLogsConsumer:
             )
             assert list(consumer) == expected_logs
 
-    def test_container_is_not_running(self):
+    def test_container_is_not_running(self) -> None:
         with mock.patch.object(PodLogsConsumer, "logs_available") as logs_available:
             logs_available.return_value = False
             consumer = PodLogsConsumer(

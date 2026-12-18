@@ -88,7 +88,7 @@ class TestSparkSubmitOperator:
         args = {"owner": "airflow", "start_date": DEFAULT_DATE}
         self.dag = DAG("test_dag_id", schedule=None, default_args=args)
 
-    def test_execute(self):
+    def test_execute(self) -> None:
         # Given / When
         conn_id = "spark_default"
         operator = SparkSubmitOperator(
@@ -174,7 +174,7 @@ class TestSparkSubmitOperator:
         assert expected_dict["yarn_queue"] == operator._yarn_queue
 
     @pytest.mark.db_test
-    def test_spark_submit_cmd_connection_overrides(self):
+    def test_spark_submit_cmd_connection_overrides(self) -> None:
         config = self._config
         # have to add this otherwise we can't run
         # _build_spark_submit_command
@@ -200,7 +200,7 @@ class TestSparkSubmitOperator:
         assert operator2.queue == "default"  # airflow queue
 
     @pytest.mark.db_test
-    def test_render_template(self, session, testing_dag_bundle):
+    def test_render_template(self, session, testing_dag_bundle) -> None:
         # Given
         operator = SparkSubmitOperator(task_id="spark_submit_job", dag=self.dag, **self._config)
 
@@ -523,7 +523,7 @@ class TestSparkSubmitOperatorResumable:
         hook._connection = {"master": "spark://localhost:7077"}
         return hook
 
-    def test_non_cluster_mode_calls_hook_submit_directly(self):
+    def test_non_cluster_mode_calls_hook_submit_directly(self) -> None:
         operator = self._make_operator()
         operator._hook = self._make_hook(should_track=False)
 
@@ -531,7 +531,7 @@ class TestSparkSubmitOperatorResumable:
 
         operator._hook.submit.assert_called_once_with("test.jar")
 
-    def test_cluster_mode_first_run_persists_id_before_polling(self):
+    def test_cluster_mode_first_run_persists_id_before_polling(self) -> None:
         operator = self._make_operator()
         operator._hook = self._make_hook(should_track=True)
         operator._hook.submit.return_value = "driver-001"
@@ -581,7 +581,7 @@ class TestSparkSubmitOperatorResumable:
         else:
             assert polled == []
 
-    def test_submits_fresh_when_task_state_store_unavailable(self):
+    def test_submits_fresh_when_task_state_store_unavailable(self) -> None:
         operator = self._make_operator()
         operator._hook = self._make_hook(should_track=True)
         operator._hook.submit.return_value = "driver-001"
@@ -594,7 +594,7 @@ class TestSparkSubmitOperatorResumable:
         operator._hook.submit.assert_called_once_with("test.jar")
         assert polled == ["driver-001"]
 
-    def test_reconnect_on_retry_deprecated_alias(self):
+    def test_reconnect_on_retry_deprecated_alias(self) -> None:
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")
             operator = self._make_operator(reconnect_on_retry=False)
@@ -606,11 +606,11 @@ class TestSparkSubmitOperatorResumable:
         )
         assert operator.durable is False
 
-    def test_default_args_durable_reaches_operator(self):
+    def test_default_args_durable_reaches_operator(self) -> None:
         operator = self._make_operator(default_args={"durable": False})
         assert operator.durable is False
 
-    def test_durable_false_submits_fresh_and_polls(self):
+    def test_durable_false_submits_fresh_and_polls(self) -> None:
         operator = self._make_operator(durable=False)
         operator._hook = self._make_hook(should_track=True)
         operator._hook.submit.return_value = "driver-new"
@@ -665,7 +665,7 @@ class TestSparkSubmitOperatorResumable:
             ({"driverState": "RUNNING"}, None, "unknown error"),
         ],
     )
-    def test_get_job_status(self, response_json, expected_status, expected_error):
+    def test_get_job_status(self, response_json, expected_status, expected_error) -> None:
         operator = self._make_operator()
         operator._hook = self._make_hook(should_track=True)
         mock_response = MagicMock()
@@ -720,7 +720,7 @@ class TestSparkSubmitOperatorResumable:
         with mock.patch("requests.get", side_effect=side_effect):
             assert operator.get_job_status("driver-001", {}) == "RUNNING"
 
-    def test_get_job_status_ha_raises_when_all_masters_unreachable(self):
+    def test_get_job_status_ha_raises_when_all_masters_unreachable(self) -> None:
         operator = self._make_operator()
         hook = self._make_hook(should_track=True)
         hook._connection = {"master": "spark://m1:7077,m2:7077"}
@@ -750,7 +750,7 @@ class TestSparkSubmitOperatorResumable:
         assert len(captured_urls) == 1
         assert captured_urls[0].startswith("https://")
 
-    def test_yarn_first_run_persists_app_id_before_polling(self):
+    def test_yarn_first_run_persists_app_id_before_polling(self) -> None:
         operator = self._make_operator()
         operator._hook = self._make_hook(is_yarn_cluster=True)
         operator._hook._conf = {}
@@ -768,7 +768,7 @@ class TestSparkSubmitOperatorResumable:
 
         assert persisted_before_poll == ["application_1234_0001"]
 
-    def test_yarn_retry_reconnects_to_running_app(self):
+    def test_yarn_retry_reconnects_to_running_app(self) -> None:
         operator = self._make_operator()
         operator._hook = self._make_hook(is_yarn_cluster=True)
         task_store = FakeTaskStateStore({"spark_job_id": "application_1234_0001"})
@@ -782,7 +782,7 @@ class TestSparkSubmitOperatorResumable:
         operator._hook.submit.assert_not_called()
         assert polled == ["application_1234_0001"]
 
-    def test_yarn_retry_skips_already_succeeded_app(self):
+    def test_yarn_retry_skips_already_succeeded_app(self) -> None:
         operator = self._make_operator()
         operator._hook = self._make_hook(is_yarn_cluster=True)
         task_store = FakeTaskStateStore({"spark_job_id": "application_1234_0001"})
@@ -793,7 +793,7 @@ class TestSparkSubmitOperatorResumable:
 
         operator._hook.submit.assert_not_called()
 
-    def test_yarn_retry_resubmits_after_failed_app(self):
+    def test_yarn_retry_resubmits_after_failed_app(self) -> None:
         operator = self._make_operator()
         operator._hook = self._make_hook(is_yarn_cluster=True)
         operator._hook._conf = {}
@@ -810,7 +810,7 @@ class TestSparkSubmitOperatorResumable:
         operator._hook.submit.assert_called_once_with("test.jar")
         assert polled == ["application_1234_0002"]
 
-    def test_yarn_injects_wait_app_completion_false(self):
+    def test_yarn_injects_wait_app_completion_false(self) -> None:
         operator = self._make_operator()
         hook = self._make_hook(is_yarn_cluster=True)
         hook._conf = {}
@@ -822,7 +822,7 @@ class TestSparkSubmitOperatorResumable:
 
         assert hook._conf.get("spark.yarn.submit.waitAppCompletion") == "false"
 
-    def test_yarn_raises_if_wait_app_completion_true(self):
+    def test_yarn_raises_if_wait_app_completion_true(self) -> None:
         operator = self._make_operator()
         hook = self._make_hook(is_yarn_cluster=True)
         hook._conf = {"spark.yarn.submit.waitAppCompletion": "true"}
@@ -855,7 +855,7 @@ class TestSparkSubmitOperatorResumable:
 
         operator._hook._run_post_submit_commands.assert_called_once()
 
-    def test_poll_until_complete_runs_post_submit_on_failure(self):
+    def test_poll_until_complete_runs_post_submit_on_failure(self) -> None:
         """post_submit_commands must run even when the driver exits with a failure status."""
         operator = self._make_operator()
         hook = self._make_hook(should_track=True)
@@ -873,7 +873,7 @@ class TestSparkSubmitOperatorResumable:
         with pytest.raises(RuntimeError, match="FAILED"):
             operator.poll_until_complete("driver-001", {})
 
-    def test_on_kill_sends_authenticated_kill_to_yarn_rm(self):
+    def test_on_kill_sends_authenticated_kill_to_yarn_rm(self) -> None:
         """operator.on_kill() must call _kill_yarn_application so Kerberos auth is applied."""
         operator = self._make_operator()
         hook = self._make_hook(is_yarn_cluster=True)
@@ -885,7 +885,7 @@ class TestSparkSubmitOperatorResumable:
 
         hook._kill_yarn_application.assert_called_once_with("application_1234_0001")
 
-    def test_yarn_cluster_reconnect_without_rm_api_raises(self):
+    def test_yarn_cluster_reconnect_without_rm_api_raises(self) -> None:
         """durable=True + yarn_track_via_rm_api=False must raise - RM API is required for resume."""
         operator = self._make_operator(durable=True)
         hook = self._make_hook(is_yarn_cluster=True)
@@ -895,7 +895,7 @@ class TestSparkSubmitOperatorResumable:
         with pytest.raises(ValueError, match="yarn_track_via_rm_api=True"):
             operator.execute(context={})
 
-    def test_yarn_cluster_without_rm_api_reconnect_false_falls_through_to_hook_submit(self):
+    def test_yarn_cluster_without_rm_api_reconnect_false_falls_through_to_hook_submit(self) -> None:
         """durable=False + yarn_track_via_rm_api=False falls through to hook.submit() - no RM polling."""
         operator = self._make_operator(durable=False)
         hook = self._make_hook(is_yarn_cluster=True)
@@ -925,17 +925,17 @@ class TestSparkSubmitOperatorK8sTracking:
         hook._conf = {}
         return hook
 
-    def test_get_hook_passes_kubernetes_driver_container_name(self):
+    def test_get_hook_passes_kubernetes_driver_container_name(self) -> None:
         operator = self._make_operator(kubernetes_driver_container_name="custom-driver")
 
         hook = operator._get_hook()
 
         assert hook.kubernetes_driver_container_name == "custom-driver"
 
-    def test_kubernetes_driver_container_name_is_templatable(self):
+    def test_kubernetes_driver_container_name_is_templatable(self) -> None:
         assert "kubernetes_driver_container_name" in SparkSubmitOperator.template_fields
 
-    def test_execute_calls_submit_then_poll_when_flag_set(self):
+    def test_execute_calls_submit_then_poll_when_flag_set(self) -> None:
         operator = self._make_operator(track_driver_via_k8s_api=True)
         hook = self._make_k8s_hook()
         operator._hook = hook
@@ -949,7 +949,7 @@ class TestSparkSubmitOperatorK8sTracking:
         hook._poll_k8s_driver_via_api.assert_called_once()
         assert call_order == ["submit", "poll"]
 
-    def test_execute_falls_through_to_plain_submit_when_flag_off(self):
+    def test_execute_falls_through_to_plain_submit_when_flag_off(self) -> None:
         operator = self._make_operator(track_driver_via_k8s_api=False)
         hook = MagicMock()
         hook._should_track_driver_status = False
@@ -961,7 +961,7 @@ class TestSparkSubmitOperatorK8sTracking:
         hook.submit.assert_called_once_with("test.jar")
         hook._poll_k8s_driver_via_api.assert_not_called()
 
-    def test_k8s_submit_job_returns_encoded_external_id(self):
+    def test_k8s_submit_job_returns_encoded_external_id(self) -> None:
         operator = self._make_operator(track_driver_via_k8s_api=True)
         hook = self._make_k8s_hook()
         hook._kubernetes_driver_pod_name = "spark-abc-driver"
@@ -974,7 +974,7 @@ class TestSparkSubmitOperatorK8sTracking:
         assert hook._conf.get("spark.kubernetes.submission.waitAppCompletion") == "false"
         hook.submit.assert_called_once_with("test.jar")
 
-    def test_k8s_submit_job_raises_when_pod_name_missing(self):
+    def test_k8s_submit_job_raises_when_pod_name_missing(self) -> None:
         operator = self._make_operator(track_driver_via_k8s_api=True)
         hook = self._make_k8s_hook()
         hook._kubernetes_driver_pod_name = None
@@ -984,7 +984,7 @@ class TestSparkSubmitOperatorK8sTracking:
         with pytest.raises(RuntimeError, match="did not capture a K8s driver pod name"):
             operator.submit_job(context={})
 
-    def test_k8s_get_job_status_returns_k8s_driver_status(self):
+    def test_k8s_get_job_status_returns_k8s_driver_status(self) -> None:
         operator = self._make_operator(track_driver_via_k8s_api=True)
         operator._hook = self._make_k8s_hook()
         task_store = FakeTaskStateStore({"k8s_driver_status": "Succeeded"})
@@ -995,7 +995,7 @@ class TestSparkSubmitOperatorK8sTracking:
         assert result == "Succeeded"
         mock_kube.get_kube_client.assert_not_called()
 
-    def test_k8s_get_job_status_queries_k8s_api_when_no_k8s_driver_status(self):
+    def test_k8s_get_job_status_queries_k8s_api_when_no_k8s_driver_status(self) -> None:
         operator = self._make_operator(track_driver_via_k8s_api=True)
         operator._hook = self._make_k8s_hook()
         task_store = FakeTaskStateStore()
@@ -1009,7 +1009,7 @@ class TestSparkSubmitOperatorK8sTracking:
 
         assert result == "Running"
 
-    def test_k8s_get_job_status_returns_pending_when_phase_is_none(self):
+    def test_k8s_get_job_status_returns_pending_when_phase_is_none(self) -> None:
         operator = self._make_operator(track_driver_via_k8s_api=True)
         operator._hook = self._make_k8s_hook()
 
@@ -1022,7 +1022,7 @@ class TestSparkSubmitOperatorK8sTracking:
 
         assert result == "Pending"
 
-    def test_k8s_get_job_status_returns_not_found_on_404(self):
+    def test_k8s_get_job_status_returns_not_found_on_404(self) -> None:
         operator = self._make_operator(track_driver_via_k8s_api=True)
         operator._hook = self._make_k8s_hook()
 
@@ -1037,7 +1037,7 @@ class TestSparkSubmitOperatorK8sTracking:
 
         assert result == "NotFound"
 
-    def test_k8s_get_job_status_reraises_non_404_api_exception(self):
+    def test_k8s_get_job_status_reraises_non_404_api_exception(self) -> None:
         operator = self._make_operator(track_driver_via_k8s_api=True)
         operator._hook = self._make_k8s_hook()
 
@@ -1051,7 +1051,7 @@ class TestSparkSubmitOperatorK8sTracking:
             with pytest.raises(FakeApiException):
                 operator.get_job_status("mynamespace:spark-abc-driver", {})
 
-    def test_k8s_poll_until_complete_sets_pod_name_and_calls_poll_api(self):
+    def test_k8s_poll_until_complete_sets_pod_name_and_calls_poll_api(self) -> None:
         operator = self._make_operator(track_driver_via_k8s_api=True)
         hook = self._make_k8s_hook()
         operator._hook = hook
@@ -1062,7 +1062,7 @@ class TestSparkSubmitOperatorK8sTracking:
         hook._poll_k8s_driver_via_api.assert_called_once()
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="task_state_store requires Airflow 3.3+")
-    def test_k8s_poll_until_complete_writes_succeeded_to_task_store(self):
+    def test_k8s_poll_until_complete_writes_succeeded_to_task_store(self) -> None:
         operator = self._make_operator(track_driver_via_k8s_api=True)
         hook = self._make_k8s_hook()
         hook._poll_k8s_driver_via_api.return_value = "Succeeded"
@@ -1074,7 +1074,7 @@ class TestSparkSubmitOperatorK8sTracking:
         assert task_store.get("k8s_driver_status") == "Succeeded"
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="task_state_store requires Airflow 3.3+")
-    def test_k8s_polling_does_not_write_task_store_when_reconnect_disabled(self):
+    def test_k8s_polling_does_not_write_task_store_when_reconnect_disabled(self) -> None:
         operator = self._make_operator(track_driver_via_k8s_api=True, durable=False)
         hook = self._make_k8s_hook()
         hook._poll_k8s_driver_via_api.return_value = "Succeeded"
@@ -1085,7 +1085,7 @@ class TestSparkSubmitOperatorK8sTracking:
 
         assert task_store.get("k8s_driver_status") is None
 
-    def test_k8s_poll_until_complete_does_not_cache_and_reraises_on_failure(self):
+    def test_k8s_poll_until_complete_does_not_cache_and_reraises_on_failure(self) -> None:
         operator = self._make_operator(track_driver_via_k8s_api=True)
         hook = self._make_k8s_hook()
         hook._poll_k8s_driver_via_api.side_effect = RuntimeError("Spark application failed (phase=Failed)")
@@ -1097,7 +1097,7 @@ class TestSparkSubmitOperatorK8sTracking:
 
         assert task_store.get("k8s_driver_status") is None
 
-    def test_k8s_poll_until_complete_tolerates_absent_task_store(self):
+    def test_k8s_poll_until_complete_tolerates_absent_task_store(self) -> None:
         operator = self._make_operator(track_driver_via_k8s_api=True)
         operator._hook = self._make_k8s_hook()
 
@@ -1107,7 +1107,7 @@ class TestSparkSubmitOperatorK8sTracking:
         not AIRFLOW_V_3_3_PLUS,
         reason="ResumableJobMixin reconnect requires task_state, available in Airflow 3.3+",
     )
-    def test_k8s_execute_persists_pod_id_when_durable(self):
+    def test_k8s_execute_persists_pod_id_when_durable(self) -> None:
         """execute() with durable=True stores the pod ID in task_store before polling."""
         operator = self._make_operator(track_driver_via_k8s_api=True, durable=True)
         hook = self._make_k8s_hook()
@@ -1130,7 +1130,7 @@ class TestSparkSubmitOperatorK8sTracking:
         not AIRFLOW_V_3_3_PLUS,
         reason="ResumableJobMixin reconnect requires task_state, available in Airflow 3.3+",
     )
-    def test_k8s_execute_durable_false_does_not_persist_pod_id(self):
+    def test_k8s_execute_durable_false_does_not_persist_pod_id(self) -> None:
         """execute() with durable=False does not write spark_job_id to task_store."""
         operator = self._make_operator(track_driver_via_k8s_api=True, durable=False)
         hook = self._make_k8s_hook()

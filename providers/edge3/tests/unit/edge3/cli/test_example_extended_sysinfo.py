@@ -54,7 +54,7 @@ def _patch_system(cpu_usage: float, disk_free_gb: float, loadavg: float = 1.55):
     )
 
 
-async def test_reports_system_measurements():
+async def test_reports_system_measurements() -> None:
     patches = _patch_system(cpu_usage=10.0, disk_free_gb=100.0, loadavg=1.554)
     with patches[0], patches[1], patches[2], patches[3]:
         sysinfo = await get_example_extended_sysinfo()
@@ -86,7 +86,7 @@ async def test_status_reflects_cpu_and_disk_thresholds(
     assert sysinfo["status_text"] == expected_text
 
 
-async def test_status_file_overrides_measured_status():
+async def test_status_file_overrides_measured_status() -> None:
     fake_paths = {
         "/tmp/edge_error_status": FakeAsyncPath(exists=True, text="40"),
         "/tmp/edge_error_status_text": FakeAsyncPath(exists=True, text="mocked outage"),
@@ -104,7 +104,7 @@ async def test_status_file_overrides_measured_status():
     assert sysinfo["status_text"] == "mocked outage"
 
 
-async def test_status_file_without_text_file_drops_status_text():
+async def test_status_file_without_text_file_drops_status_text() -> None:
     fake_paths = {
         "/tmp/edge_error_status": FakeAsyncPath(exists=True, text="40"),
         "/tmp/edge_error_status_text": FakeAsyncPath(exists=False),

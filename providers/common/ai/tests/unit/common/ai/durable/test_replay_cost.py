@@ -104,7 +104,7 @@ async def _run_one_attempt(
 
 class TestReplayedCostIsNotCountedAgain:
     @pytest.mark.asyncio
-    async def test_an_attempt_that_only_replays_reports_no_usage(self):
+    async def test_an_attempt_that_only_replays_reports_no_usage(self) -> None:
         """Each attempt starts a fresh ``RunUsage``; the one that only replays counts nothing."""
         result1, journal1 = await _run_one_attempt()
         assert journal1.stats.recorded["model"] == 1
@@ -117,7 +117,7 @@ class TestReplayedCostIsNotCountedAgain:
         assert (result2.usage.requests, result2.usage.input_tokens, result2.usage.cost or 0) == (0, 0, 0)
 
     @pytest.mark.asyncio
-    async def test_a_retry_with_no_new_spend_stays_under_its_cost_limit(self):
+    async def test_a_retry_with_no_new_spend_stays_under_its_cost_limit(self) -> None:
         await _run_one_attempt(cost_limit=PRICED_COST * 2)
 
         # Below the cost the first attempt already paid, which the retry only replays.
@@ -127,7 +127,7 @@ class TestReplayedCostIsNotCountedAgain:
         assert journal.stats.replayed["model"] == 1
 
     @pytest.mark.asyncio
-    async def test_replayed_cost_is_not_recounted_in_shared_run_usage(self):
+    async def test_replayed_cost_is_not_recounted_in_shared_run_usage(self) -> None:
         """
         The ``AgentOperator`` shape: one ``RunUsage`` carried across attempts.
 

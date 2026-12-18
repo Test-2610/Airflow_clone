@@ -75,7 +75,7 @@ def _write_skill(directory, name="demo-skill"):
 
 
 class TestConstruction:
-    def test_is_abstract_toolset_and_lazy(self):
+    def test_is_abstract_toolset_and_lazy(self) -> None:
         from pydantic_ai.toolsets.abstract import AbstractToolset
 
         toolset = AgentSkillsToolset(sources=["./skills", GitSkills(repo_url="https://x/y", conn_id="c")])
@@ -83,14 +83,14 @@ class TestConstruction:
         # Nothing resolved or cloned at construction.
         assert toolset._inner is None
 
-    def test_get_tools_before_enter_raises(self):
+    def test_get_tools_before_enter_raises(self) -> None:
         toolset = AgentSkillsToolset(sources=["./skills"])
         with pytest.raises(RuntimeError, match="must be entered"):
             asyncio.run(toolset.get_tools(MagicMock()))
 
 
 class TestLifecycle:
-    def test_enter_builds_inner_and_exit_tears_down(self, tmp_path):
+    def test_enter_builds_inner_and_exit_tears_down(self, tmp_path) -> None:
         from pydantic_ai_skills import SkillsToolset
 
         _write_skill(tmp_path)
@@ -162,11 +162,11 @@ class TestLifecycle:
         assert "exclude_resources" not in captured
         assert "max_retries" not in captured
 
-    def test_negative_max_retries_is_rejected(self):
+    def test_negative_max_retries_is_rejected(self) -> None:
         with pytest.raises(ValueError, match="max_retries must not be negative"):
             AgentSkillsToolset(sources=["/x"], max_retries=-1)
 
-    def test_for_run_propagates_optional_kwargs(self):
+    def test_for_run_propagates_optional_kwargs(self) -> None:
         # for_run hands each run its own instance; dropping a kwarg here would
         # silently expose excluded files in concurrent runs.
         toolset = AgentSkillsToolset(
@@ -215,7 +215,7 @@ class TestLifecycle:
 
 
 class TestCleanup:
-    def test_cleanup_runs_if_inner_construction_fails(self):
+    def test_cleanup_runs_if_inner_construction_fails(self) -> None:
         cleanup = MagicMock()
 
         def boom(**kwargs):
@@ -234,13 +234,13 @@ class TestCleanup:
 
 
 class TestMissingExtra:
-    def test_helpful_error_when_package_missing(self):
+    def test_helpful_error_when_package_missing(self) -> None:
         toolset = AgentSkillsToolset(sources=["./skills"])
         with patch.dict(sys.modules, {"pydantic_ai_skills": None}):
             with pytest.raises(ValueError, match=r"\[skills\]"):
                 asyncio.run(toolset.__aenter__())
 
-    def test_unsupported_installed_version_names_version_and_range(self, tmp_path):
+    def test_unsupported_installed_version_names_version_and_range(self, tmp_path) -> None:
         """pydantic-ai-skills 2.x imports but has no SkillsToolset; the error must not blame the extra."""
         agent = Agent(
             FunctionModel(lambda messages, info: ModelResponse(parts=[TextPart("done")])),
@@ -310,7 +310,7 @@ def _skill_entry(name, path, calls_by_run):
 
 class TestSkillsXCom:
     @patch(_GET_CONTEXT, autospec=True)
-    def test_pushes_available_skills_and_the_calls_made_for_each(self, mock_get_context, tmp_path):
+    def test_pushes_available_skills_and_the_calls_made_for_each(self, mock_get_context, tmp_path) -> None:
         alpha = _write_skill(tmp_path, "alpha")
         (alpha / "notes.md").write_text("notes")
         beta = _write_skill(tmp_path, "beta")
@@ -331,7 +331,7 @@ class TestSkillsXCom:
         ]
 
     @patch(_GET_CONTEXT, autospec=True)
-    def test_counts_a_skill_call_approved_after_a_pause(self, mock_get_context, tmp_path):
+    def test_counts_a_skill_call_approved_after_a_pause(self, mock_get_context, tmp_path) -> None:
         # The resumed run gets the paused run's transcript as history: the approved call was made
         # there, and only its return is in the resumed run's own messages.
         alpha = _write_skill(tmp_path, "alpha")
@@ -358,7 +358,7 @@ class TestSkillsXCom:
         assert ti.xcoms[SKILLS_XCOM_KEY] == [_skill_entry("alpha", alpha, {"resumed": {"load_skill": 1}})]
 
     @patch(_GET_CONTEXT, autospec=True)
-    def test_history_seeded_from_another_task_is_not_counted(self, mock_get_context, tmp_path):
+    def test_history_seeded_from_another_task_is_not_counted(self, mock_get_context, tmp_path) -> None:
         alpha = _write_skill(tmp_path, "alpha")
         mock_get_context.return_value = {"ti": _FakeTaskInstance()}
         earlier = Agent(
@@ -414,7 +414,7 @@ class TestSkillsXCom:
         ]
 
     @patch(_GET_CONTEXT, autospec=True)
-    def test_toolset_built_per_run_by_a_factory_publishes(self, mock_get_context, tmp_path):
+    def test_toolset_built_per_run_by_a_factory_publishes(self, mock_get_context, tmp_path) -> None:
         # DynamicToolset, which AgentOperator also wraps a toolset factory in, never calls the
         # built toolset's for_run.
         alpha = _write_skill(tmp_path, "alpha")
@@ -429,7 +429,7 @@ class TestSkillsXCom:
         assert ti.xcoms[SKILLS_XCOM_KEY] == [_skill_entry("alpha", alpha, {"run": {"load_skill": 1}})]
 
     @patch(_GET_CONTEXT, autospec=True)
-    def test_entering_the_agent_publishes_only_from_the_run(self, mock_get_context, tmp_path):
+    def test_entering_the_agent_publishes_only_from_the_run(self, mock_get_context, tmp_path) -> None:
         # ``async with agent:`` enters the toolset itself, besides the copy for_run hands the run.
         alpha = _write_skill(tmp_path, "alpha")
         ti = _FakeTaskInstance()
@@ -539,7 +539,7 @@ class TestCountSkillCalls:
             pytest.param("retried", {}, id="retried"),
         ],
     )
-    def test_counts_only_calls_that_succeeded(self, outcome, expected):
+    def test_counts_only_calls_that_succeeded(self, outcome, expected) -> None:
         args = {"skill_name": "alpha", "script_name": "run.py"}
         messages = [
             ModelResponse(
@@ -562,7 +562,7 @@ class TestDescribeSkillSource:
             pytest.param("", "alpha", id="repo_root"),
         ],
     )
-    def test_git_skill_names_repository_path_and_commit(self, tmp_path, repo_path, expected_path):
+    def test_git_skill_names_repository_path_and_commit(self, tmp_path, repo_path, expected_path) -> None:
         skills_dir = tmp_path / "clone" / repo_path
         skill_dir = _write_skill(skills_dir, "alpha")
         source = GitSkills(repo_url="https://github.com/org/repo", path=repo_path, branch="main")
@@ -576,7 +576,7 @@ class TestDescribeSkillSource:
         }
 
     @pytest.mark.parametrize("nested_first", [False, True], ids=["containing_first", "nested_first"])
-    def test_nested_source_wins_over_the_one_containing_it(self, tmp_path, nested_first):
+    def test_nested_source_wins_over_the_one_containing_it(self, tmp_path, nested_first) -> None:
         skill_dir = _write_skill(tmp_path / "clone", "alpha")
         source = GitSkills(repo_url="https://github.com/org/repo")
         locations = [

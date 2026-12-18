@@ -44,7 +44,7 @@ class TestAmazonGlacierSensor:
         )
         self.op = GlacierJobOperationSensor(**self.default_op_kwargs, aws_conn_id=None)
 
-    def test_base_aws_op_attributes(self):
+    def test_base_aws_op_attributes(self) -> None:
         op = GlacierJobOperationSensor(**self.default_op_kwargs)
         assert op.hook.aws_conn_id == "aws_default"
         assert op.hook._region_name is None
@@ -64,20 +64,20 @@ class TestAmazonGlacierSensor:
         assert op.hook._config is not None
         assert op.hook._config.read_timeout == 42
 
-    def test_poke_succeeded(self, mocked_describe_job):
+    def test_poke_succeeded(self, mocked_describe_job) -> None:
         mocked_describe_job.side_effect = [{"Action": "", "StatusCode": JobStatus.SUCCEEDED.value}]
         assert self.op.poke(None)
 
-    def test_poke_in_progress(self, mocked_describe_job):
+    def test_poke_in_progress(self, mocked_describe_job) -> None:
         mocked_describe_job.side_effect = [{"Action": "", "StatusCode": JobStatus.IN_PROGRESS.value}]
         assert not self.op.poke(None)
 
-    def test_poke_fail(self, mocked_describe_job):
+    def test_poke_fail(self, mocked_describe_job) -> None:
         mocked_describe_job.side_effect = [{"Action": "", "StatusCode": ""}]
         with pytest.raises(AirflowException, match="Sensor failed"):
             self.op.poke(None)
 
-    def test_fail_poke(self, mocked_describe_job):
+    def test_fail_poke(self, mocked_describe_job) -> None:
         response = {"Action": "some action", "StatusCode": "Failed"}
         message = f"Sensor failed. Job status: {response['Action']}, code status: {response['StatusCode']}"
         mocked_describe_job.return_value = response
@@ -86,8 +86,8 @@ class TestAmazonGlacierSensor:
 
 
 class TestSensorJobDescription:
-    def test_job_status_success(self):
+    def test_job_status_success(self) -> None:
         assert JobStatus.SUCCEEDED.value == SUCCEEDED
 
-    def test_job_status_in_progress(self):
+    def test_job_status_in_progress(self) -> None:
         assert JobStatus.IN_PROGRESS.value == IN_PROGRESS

@@ -91,7 +91,7 @@ def mocked_client():
 
 
 class TestQuicksight:
-    def test_get_conn_returns_a_boto3_connection(self):
+    def test_get_conn_returns_a_boto3_connection(self) -> None:
         hook = QuickSightHook(aws_conn_id="aws_default", region_name="us-east-1")
         assert hook.conn is not None
 
@@ -135,7 +135,7 @@ class TestQuicksight:
             ),
         ],
     )
-    def test_get_job_status_exception(self, exception, error_match, mocked_client, mocked_account_id):
+    def test_get_job_status_exception(self, exception, error_match, mocked_client, mocked_account_id) -> None:
         mocked_client.describe_ingestion.side_effect = exception
 
         hook = QuickSightHook(aws_conn_id=None, region_name="us-east-1")
@@ -195,7 +195,7 @@ class TestQuicksight:
         mocked_get_error_info.assert_called_with(expected_account_id, "data_set_id", "ingestion_id")
 
     @mock.patch.object(QuickSightHook, "get_status", return_value="CANCELLED")
-    def test_wait_for_state_canceled(self, _):
+    def test_wait_for_state_canceled(self, _) -> None:
         hook = QuickSightHook(aws_conn_id=None, region_name="us-east-1")
         with (
             pytest.warns(AirflowProviderDeprecationWarning, match="wait_for_ingestion"),
@@ -206,7 +206,7 @@ class TestQuicksight:
             )
 
     @mock.patch.object(QuickSightHook, "get_status")
-    def test_wait_for_state_completed(self, mocked_get_status):
+    def test_wait_for_state_completed(self, mocked_get_status) -> None:
         mocked_get_status.side_effect = ["INITIALIZED", "QUEUED", "RUNNING", "COMPLETED"]
         hook = QuickSightHook(aws_conn_id=None, region_name="us-east-1")
         with pytest.warns(AirflowProviderDeprecationWarning, match="wait_for_ingestion"):
@@ -252,7 +252,7 @@ class TestQuicksight:
 
         mocked_client.create_ingestion.assert_called_with(AwsAccountId=expected_account_id, **MOCK_DATA)
 
-    def test_create_ingestion_exception(self, mocked_account_id, mocked_client):
+    def test_create_ingestion_exception(self, mocked_account_id, mocked_client) -> None:
         mocked_client.create_ingestion.side_effect = ValueError("Fake Error")
         hook = QuickSightHook(aws_conn_id=None)
         with pytest.raises(ValueError, match="Fake Error"):
@@ -296,7 +296,7 @@ class TestQuicksight:
         side_effect=AirflowException("Waiter error: max attempts reached"),
     )
     @mock.patch.object(QuickSightHook, "get_waiter")
-    def test_wait_for_ingestion_failure(self, mocked_get_waiter, mocked_wait):
+    def test_wait_for_ingestion_failure(self, mocked_get_waiter, mocked_wait) -> None:
         hook = QuickSightHook(aws_conn_id=None, region_name="us-east-1")
         with pytest.raises(RuntimeError, match="max attempts reached"):
             hook.wait_for_ingestion(

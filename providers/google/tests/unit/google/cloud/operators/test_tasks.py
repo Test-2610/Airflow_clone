@@ -52,7 +52,7 @@ TEST_TASK = Task(app_engine_http_request={})
 
 class TestCloudTasksQueueCreate:
     @mock.patch("airflow.providers.google.cloud.operators.tasks.CloudTasksHook")
-    def test_create_queue(self, mock_hook):
+    def test_create_queue(self, mock_hook) -> None:
         mock_hook.return_value.create_queue.return_value = TEST_QUEUE
         operator = CloudTasksQueueCreateOperator(location=LOCATION, task_queue=TEST_QUEUE, task_id="id")
 
@@ -76,7 +76,7 @@ class TestCloudTasksQueueCreate:
 
 class TestCloudTasksQueueUpdate:
     @mock.patch("airflow.providers.google.cloud.operators.tasks.CloudTasksHook")
-    def test_update_queue(self, mock_hook):
+    def test_update_queue(self, mock_hook) -> None:
         mock_hook.return_value.update_queue.return_value = TEST_QUEUE
         operator = CloudTasksQueueUpdateOperator(task_queue=Queue(name=FULL_QUEUE_PATH), task_id="id")
 
@@ -101,7 +101,7 @@ class TestCloudTasksQueueUpdate:
 
 class TestCloudTasksQueueGet:
     @mock.patch("airflow.providers.google.cloud.operators.tasks.CloudTasksHook")
-    def test_get_queue(self, mock_hook):
+    def test_get_queue(self, mock_hook) -> None:
         mock_hook.return_value.get_queue.return_value = TEST_QUEUE
         operator = CloudTasksQueueGetOperator(location=LOCATION, queue_name=QUEUE_ID, task_id="id")
 
@@ -124,7 +124,7 @@ class TestCloudTasksQueueGet:
 
 class TestCloudTasksQueuesList:
     @mock.patch("airflow.providers.google.cloud.operators.tasks.CloudTasksHook")
-    def test_list_queues(self, mock_hook):
+    def test_list_queues(self, mock_hook) -> None:
         mock_hook.return_value.list_queues.return_value = [TEST_QUEUE]
         operator = CloudTasksQueuesListOperator(location=LOCATION, task_id="id")
 
@@ -148,7 +148,7 @@ class TestCloudTasksQueuesList:
 
 class TestCloudTasksQueueDelete:
     @mock.patch("airflow.providers.google.cloud.operators.tasks.CloudTasksHook")
-    def test_delete_queue(self, mock_hook):
+    def test_delete_queue(self, mock_hook) -> None:
         mock_hook.return_value.delete_queue.return_value = None
         operator = CloudTasksQueueDeleteOperator(location=LOCATION, queue_name=QUEUE_ID, task_id="id")
 
@@ -170,7 +170,7 @@ class TestCloudTasksQueueDelete:
 
 class TestCloudTasksQueuePurge:
     @mock.patch("airflow.providers.google.cloud.operators.tasks.CloudTasksHook")
-    def test_delete_queue(self, mock_hook):
+    def test_delete_queue(self, mock_hook) -> None:
         mock_hook.return_value.purge_queue.return_value = TEST_QUEUE
         operator = CloudTasksQueuePurgeOperator(location=LOCATION, queue_name=QUEUE_ID, task_id="id")
 
@@ -193,7 +193,7 @@ class TestCloudTasksQueuePurge:
 
 class TestCloudTasksQueuePause:
     @mock.patch("airflow.providers.google.cloud.operators.tasks.CloudTasksHook")
-    def test_pause_queue(self, mock_hook):
+    def test_pause_queue(self, mock_hook) -> None:
         mock_hook.return_value.pause_queue.return_value = TEST_QUEUE
         operator = CloudTasksQueuePauseOperator(location=LOCATION, queue_name=QUEUE_ID, task_id="id")
 
@@ -216,7 +216,7 @@ class TestCloudTasksQueuePause:
 
 class TestCloudTasksQueueResume:
     @mock.patch("airflow.providers.google.cloud.operators.tasks.CloudTasksHook")
-    def test_resume_queue(self, mock_hook):
+    def test_resume_queue(self, mock_hook) -> None:
         mock_hook.return_value.resume_queue.return_value = TEST_QUEUE
         operator = CloudTasksQueueResumeOperator(location=LOCATION, queue_name=QUEUE_ID, task_id="id")
 
@@ -239,7 +239,7 @@ class TestCloudTasksQueueResume:
 
 class TestCloudTasksTaskCreate:
     @mock.patch("airflow.providers.google.cloud.operators.tasks.CloudTasksHook")
-    def test_create_task(self, mock_hook):
+    def test_create_task(self, mock_hook) -> None:
         mock_hook.return_value.create_task.return_value = TEST_TASK
         operator = CloudTasksTaskCreateOperator(
             location=LOCATION, queue_name=QUEUE_ID, task=Task(), task_id="id"
@@ -273,7 +273,7 @@ class TestCloudTasksTaskCreate:
 
 class TestCloudTasksTaskGet:
     @mock.patch("airflow.providers.google.cloud.operators.tasks.CloudTasksHook")
-    def test_get_task(self, mock_hook):
+    def test_get_task(self, mock_hook) -> None:
         mock_hook.return_value.get_task.return_value = TEST_TASK
         operator = CloudTasksTaskGetOperator(
             location=LOCATION, queue_name=QUEUE_ID, task_name=TASK_NAME, task_id="id"
@@ -306,7 +306,7 @@ class TestCloudTasksTaskGet:
 
 class TestCloudTasksTasksList:
     @mock.patch("airflow.providers.google.cloud.operators.tasks.CloudTasksHook")
-    def test_list_tasks(self, mock_hook):
+    def test_list_tasks(self, mock_hook) -> None:
         mock_hook.return_value.list_tasks.return_value = [TEST_TASK]
         operator = CloudTasksTasksListOperator(location=LOCATION, queue_name=QUEUE_ID, task_id="id")
 
@@ -344,7 +344,7 @@ class TestCloudTasksTasksList:
 
 class TestCloudTasksTaskDelete:
     @mock.patch("airflow.providers.google.cloud.operators.tasks.CloudTasksHook")
-    def test_delete_task(self, mock_hook):
+    def test_delete_task(self, mock_hook) -> None:
         mock_hook.return_value.delete_task.return_value = None
         operator = CloudTasksTaskDeleteOperator(
             location=LOCATION, queue_name=QUEUE_ID, task_name=TASK_NAME, task_id="id"
@@ -369,7 +369,7 @@ class TestCloudTasksTaskDelete:
 
 class TestCloudTasksTaskRun:
     @mock.patch("airflow.providers.google.cloud.operators.tasks.CloudTasksHook")
-    def test_run_task(self, mock_hook):
+    def test_run_task(self, mock_hook) -> None:
         mock_hook.return_value.run_task.return_value = TEST_TASK
         operator = CloudTasksTaskRunOperator(
             location=LOCATION, queue_name=QUEUE_ID, task_name=TASK_NAME, task_id="id"

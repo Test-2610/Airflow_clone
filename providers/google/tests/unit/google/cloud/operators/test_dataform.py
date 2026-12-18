@@ -74,7 +74,7 @@ WORKFLOW_INVOCATION_ID = "test_workflow_invocation"
 class TestDataformCreateCompilationResult:
     @mock.patch(HOOK_STR)
     @mock.patch(COMPILATION_RESULT_STR)
-    def test_execute(self, compilation_result_mock, hook_mock):
+    def test_execute(self, compilation_result_mock, hook_mock) -> None:
         compilation_result = {
             "git_commitish": "main",
             "workspace": WORKSPACE,
@@ -102,7 +102,7 @@ class TestDataformCreateCompilationResult:
 class TestDataformGetCompilationResultOperator:
     @mock.patch(HOOK_STR)
     @mock.patch(COMPILATION_RESULT_STR)
-    def test_execute(self, compilation_result_mock, hook_mock):
+    def test_execute(self, compilation_result_mock, hook_mock) -> None:
         op = DataformGetCompilationResultOperator(
             task_id="get_compilation_result",
             project_id=PROJECT_ID,
@@ -126,7 +126,7 @@ class TestDataformGetCompilationResultOperator:
 class TestDataformCreateWorkflowInvocationOperator:
     @mock.patch(HOOK_STR)
     @mock.patch(WORKFLOW_INVOCATION_STR)
-    def test_execute(self, workflow_invocation_str, hook_mock):
+    def test_execute(self, workflow_invocation_str, hook_mock) -> None:
         op = DataformCreateWorkflowInvocationOperator(
             task_id="create_workflow_invocation",
             project_id=PROJECT_ID,
@@ -151,7 +151,7 @@ class TestDataformCreateWorkflowInvocationOperator:
 class TestDataformGetWorkflowInvocationOperator:
     @mock.patch(HOOK_STR)
     @mock.patch(WORKFLOW_INVOCATION_STR)
-    def test_execute(self, workflow_invocation_str, hook_mock):
+    def test_execute(self, workflow_invocation_str, hook_mock) -> None:
         op = DataformGetWorkflowInvocationOperator(
             task_id="get_workflow_invocation",
             project_id=PROJECT_ID,
@@ -177,7 +177,7 @@ class TestDataformGetWorkflowInvocationOperator:
 class TestDataformQueryWorkflowInvocationActionsOperator:
     @mock.patch(HOOK_STR)
     @mock.patch(WORKFLOW_INVOCATION_ACTION_STR)
-    def test_execute(self, workflow_invocation_action_str, hook_mock):
+    def test_execute(self, workflow_invocation_action_str, hook_mock) -> None:
         op = DataformQueryWorkflowInvocationActionsOperator(
             task_id="query_workflow_invocation_action",
             project_id=PROJECT_ID,
@@ -202,7 +202,7 @@ class TestDataformQueryWorkflowInvocationActionsOperator:
 
 class TestDataformCancelWorkflowInvocationOperator:
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = DataformCancelWorkflowInvocationOperator(
             task_id="cancel_workflow_invocation",
             project_id=PROJECT_ID,
@@ -225,7 +225,7 @@ class TestDataformCancelWorkflowInvocationOperator:
 class TestDataformCreateRepositoryOperator:
     @mock.patch(HOOK_STR)
     @mock.patch(REPOSITORY_STR)
-    def test_execute(self, _, hook_mock):
+    def test_execute(self, _, hook_mock) -> None:
         op = DataformCreateRepositoryOperator(
             task_id="create-repository",
             project_id=PROJECT_ID,
@@ -245,7 +245,7 @@ class TestDataformCreateRepositoryOperator:
 
 class TestDataformDeleteRepositoryOperator:
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         force = True
         op = DataformDeleteRepositoryOperator(
             task_id="delete-repository",
@@ -270,7 +270,7 @@ class TestDataformDeleteRepositoryOperator:
 class TestDataformCreateWorkspaceOperator:
     @mock.patch(HOOK_STR)
     @mock.patch(WORKSPACE_STR)
-    def test_execute(self, _, hook_mock):
+    def test_execute(self, _, hook_mock) -> None:
         op = DataformCreateWorkspaceOperator(
             task_id="create-workspace",
             project_id=PROJECT_ID,
@@ -293,7 +293,7 @@ class TestDataformCreateWorkspaceOperator:
 
 class TestDataformDeleteWorkspaceOperator:
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = DataformDeleteWorkspaceOperator(
             task_id="delete-workspace",
             project_id=PROJECT_ID,
@@ -317,7 +317,7 @@ class TestDataformDeleteWorkspaceOperator:
 class TestDataformWriteFileOperator:
     @mock.patch(HOOK_STR)
     @mock.patch(WRITE_FILE_RESPONSE_STR)
-    def test_execute(self, _, hook_mock):
+    def test_execute(self, _, hook_mock) -> None:
         op = DataformWriteFileOperator(
             task_id="write-file",
             project_id=PROJECT_ID,
@@ -345,7 +345,7 @@ class TestDataformWriteFileOperator:
 class TestDataformMakeDirectoryOperator:
     @mock.patch(HOOK_STR)
     @mock.patch(MAKE_DIRECTORY_RESPONSE_STR)
-    def test_execute(self, _, hook_mock):
+    def test_execute(self, _, hook_mock) -> None:
         op = DataformMakeDirectoryOperator(
             task_id="write-file",
             project_id=PROJECT_ID,
@@ -370,7 +370,7 @@ class TestDataformMakeDirectoryOperator:
 
 class TestDataformRemoveFileOperator:
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = DataformRemoveFileOperator(
             task_id="remove-file",
             project_id=PROJECT_ID,
@@ -395,7 +395,7 @@ class TestDataformRemoveFileOperator:
 
 class TestDataformRemoveDirectoryOperator:
     @mock.patch(HOOK_STR)
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = DataformRemoveDirectoryOperator(
             task_id="remove-directory",
             project_id=PROJECT_ID,
@@ -421,7 +421,7 @@ class TestDataformRemoveDirectoryOperator:
 class TestDataformInstallNpmPackagesOperator:
     @mock.patch(HOOK_STR)
     @mock.patch(INSTALL_NPM_PACKAGES_RESPONSE_STR)
-    def test_execute(self, _, hook_mock):
+    def test_execute(self, _, hook_mock) -> None:
         op = DataformInstallNpmPackagesOperator(
             task_id="remove-directory",
             project_id=PROJECT_ID,

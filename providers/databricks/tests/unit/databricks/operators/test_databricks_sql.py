@@ -312,14 +312,14 @@ def test_exec_write_file(
         )
 
 
-def test_hook_is_cached():
+def test_hook_is_cached() -> None:
     op = DatabricksSqlOperator(task_id=TASK_ID, sql="SELECT 42")
     hook = op.get_db_hook()
     hook2 = op.get_db_hook()
     assert hook is hook2
 
 
-def test_exec_write_parquet_file(tmp_path):
+def test_exec_write_parquet_file(tmp_path) -> None:
     """Test writing output to Parquet format."""
     with patch("airflow.providers.databricks.operators.databricks_sql.DatabricksSqlHook") as db_mock_class:
         path = tmp_path / "testfile.parquet"
@@ -347,7 +347,7 @@ def test_exec_write_parquet_file(tmp_path):
         assert table.column("value").to_pylist() == ["value1", "value2"]
 
 
-def test_exec_write_avro_file_with_fastavro(tmp_path):
+def test_exec_write_avro_file_with_fastavro(tmp_path) -> None:
     """Test writing output to Avro format using fastavro."""
     pytest.importorskip("fastavro")
     with patch("airflow.providers.databricks.operators.databricks_sql.DatabricksSqlHook") as db_mock_class:
@@ -376,7 +376,7 @@ def test_exec_write_avro_file_with_fastavro(tmp_path):
         assert records[1] == {"id": 2, "value": "value2"}
 
 
-def test_exec_write_gcs_output(tmp_path):
+def test_exec_write_gcs_output(tmp_path) -> None:
     """Test writing output to GCS."""
     with (
         patch("airflow.providers.databricks.operators.databricks_sql.DatabricksSqlHook") as db_mock_class,
@@ -408,7 +408,7 @@ def test_exec_write_gcs_output(tmp_path):
         assert call_kwargs["object_name"] == "path/to/output.csv"
 
 
-def test_exec_write_gcs_parquet_output(tmp_path):
+def test_exec_write_gcs_parquet_output(tmp_path) -> None:
     """Test writing Parquet output to GCS."""
     with (
         patch("airflow.providers.databricks.operators.databricks_sql.DatabricksSqlHook") as db_mock_class,
@@ -435,7 +435,7 @@ def test_exec_write_gcs_parquet_output(tmp_path):
         assert call_kwargs["object_name"] == "data/results.parquet"
 
 
-def test_is_gcs_output():
+def test_is_gcs_output() -> None:
     """Test _is_gcs_output property."""
     op_gcs = DatabricksSqlOperator(task_id=TASK_ID, sql="SELECT 1", output_path="gs://bucket/path")
     assert op_gcs._is_gcs_output is True
@@ -450,7 +450,7 @@ def test_is_gcs_output():
     assert op_none._is_gcs_output is False
 
 
-def test_parse_gcs_path():
+def test_parse_gcs_path() -> None:
     """Test _parse_gcs_path method."""
     op = DatabricksSqlOperator(task_id=TASK_ID, sql="SELECT 1")
     bucket, object_name = op._parse_gcs_path("gs://my-bucket/path/to/file.parquet")
@@ -461,7 +461,7 @@ def test_parse_gcs_path():
 class TestDatabricksSqlOperatorQueryTags:
     """Tests for query tags support in DatabricksSqlOperator."""
 
-    def test_get_query_tags_with_none_context_returns_custom_tags_only(self):
+    def test_get_query_tags_with_none_context_returns_custom_tags_only(self) -> None:
         """When context is None, only custom tags are returned (no Airflow tags)."""
         op = DatabricksSqlOperator(
             task_id=TASK_ID,
@@ -471,13 +471,13 @@ class TestDatabricksSqlOperatorQueryTags:
         result = op._get_query_tags(None)
         assert result == {"custom_tag": "custom_value"}
 
-    def test_get_query_tags_with_none_context_and_no_custom_tags_returns_none(self):
+    def test_get_query_tags_with_none_context_and_no_custom_tags_returns_none(self) -> None:
         """When context is None and no custom tags, None is returned."""
         op = DatabricksSqlOperator(task_id=TASK_ID, sql="SELECT 1")
         result = op._get_query_tags(None)
         assert result is None
 
-    def test_get_query_tags_with_disabled_airflow_tags(self):
+    def test_get_query_tags_with_disabled_airflow_tags(self) -> None:
         """When include_airflow_query_tags=False, only custom tags are returned."""
         op = DatabricksSqlOperator(
             task_id=TASK_ID,
@@ -489,7 +489,7 @@ class TestDatabricksSqlOperatorQueryTags:
         result = op._get_query_tags(mock_context)
         assert result == {"custom_tag": "val"}
 
-    def test_get_query_tags_with_airflow_context(self):
+    def test_get_query_tags_with_airflow_context(self) -> None:
         """When context is provided and include_airflow_query_tags=True, Airflow tags are included."""
         op = DatabricksSqlOperator(
             task_id=TASK_ID,
@@ -514,7 +514,7 @@ class TestDatabricksSqlOperatorQueryTags:
         assert result["airflow_map_index"] == "-1"
         assert result["custom_tag"] == "custom_value"
 
-    def test_execute_sets_query_tags_on_hook(self):
+    def test_execute_sets_query_tags_on_hook(self) -> None:
         """execute() sets query_tags on the hook before delegating to SQLExecuteQueryOperator."""
         with patch("airflow.providers.databricks.operators.databricks_sql.DatabricksSqlHook") as mock_cls:
             mock_hook = mock_cls.return_value
@@ -532,7 +532,7 @@ class TestDatabricksSqlOperatorQueryTags:
 
             assert mock_hook.query_tags == {"env": "test"}
 
-    def test_custom_tags_override_airflow_tags_on_key_collision(self):
+    def test_custom_tags_override_airflow_tags_on_key_collision(self) -> None:
         """Custom query_tags override Airflow tags when the same key is used."""
         op = DatabricksSqlOperator(
             task_id=TASK_ID,
@@ -567,17 +567,17 @@ class TestDatabricksCopyIntoOperatorQueryTags:
             **kwargs,
         )
 
-    def test_get_query_tags_with_none_context_returns_custom_tags_only(self):
+    def test_get_query_tags_with_none_context_returns_custom_tags_only(self) -> None:
         op = self._make_op(query_tags={"custom": "value"})
         result = op._get_query_tags(None)
         assert result == {"custom": "value"}
 
-    def test_get_query_tags_with_none_context_and_no_custom_tags_returns_none(self):
+    def test_get_query_tags_with_none_context_and_no_custom_tags_returns_none(self) -> None:
         op = self._make_op()
         result = op._get_query_tags(None)
         assert result is None
 
-    def test_get_query_tags_with_airflow_context(self):
+    def test_get_query_tags_with_airflow_context(self) -> None:
         op = self._make_op(query_tags={"env": "staging"})
         mock_ti = mock.MagicMock(spec=["dag_id", "task_id", "run_id", "try_number", "map_index"])
         mock_ti.dag_id = "copy_dag"
@@ -594,7 +594,7 @@ class TestDatabricksCopyIntoOperatorQueryTags:
         assert result["airflow_task_id"] == "copy_task"
         assert result["env"] == "staging"
 
-    def test_execute_sets_query_tags_on_hook(self):
+    def test_execute_sets_query_tags_on_hook(self) -> None:
         from airflow.providers.databricks.operators.databricks_sql import DatabricksCopyIntoOperator
 
         with patch("airflow.providers.databricks.operators.databricks_sql.DatabricksSqlHook") as mock_cls:

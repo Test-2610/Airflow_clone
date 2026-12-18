@@ -79,13 +79,13 @@ def importer() -> NodeDagImporter:
     return NodeDagImporter(bundle_name="dags-folder")
 
 
-def test_claims_packed_bundles_only(importer):
+def test_claims_packed_bundles_only(importer) -> None:
     assert importer.supported_extensions == [".mjs"]
     assert importer.can_handle("dags/bundle.min.mjs") is True
     assert importer.can_handle("dags/helper.mjs") is False
 
 
-def test_lists_only_packed_bundles(importer, tmp_path):
+def test_lists_only_packed_bundles(importer, tmp_path) -> None:
     nested = write_bundle(tmp_path / "team", "sales")
     tampered = write_bundle(tmp_path, "inventory", name="tampered.min.mjs")
     mutate_section(tampered, "code")
@@ -110,7 +110,7 @@ class TestMightContainDag:
         ],
         ids=["bundle", "plain-module", "empty", "truncated-prefix"],
     )
-    def test_checks_the_layout_header(self, importer, tmp_path, content, expected, safe_mode):
+    def test_checks_the_layout_header(self, importer, tmp_path, content, expected, safe_mode) -> None:
         path = write_bundle(tmp_path, "sales")
         if content is not None:
             path.write_bytes(content)
@@ -132,7 +132,7 @@ class TestMightContainDag:
 
 
 class TestGetSourceCode:
-    def test_returns_the_entrypoint_source_without_a_dag_id(self, importer, tmp_path):
+    def test_returns_the_entrypoint_source_without_a_dag_id(self, importer, tmp_path) -> None:
         sales = 'export const sales = new Dag({ dagId: "sales" });\n'
         inventory = 'export const inventory = new Dag({ dagId: "inventory" });\n'
         main = '/* the */ import "./sales";\nimport "./inventory";\n'
@@ -151,7 +151,7 @@ class TestGetSourceCode:
 
         assert importer.get_source_code(FilesystemDagDefinition(path)) == DagSourceCode(main, "typescript")
 
-    def test_returns_each_dags_own_source_when_given_its_dag_id(self, importer, tmp_path):
+    def test_returns_each_dags_own_source_when_given_its_dag_id(self, importer, tmp_path) -> None:
         sales = 'export const sales = new Dag({ dagId: "sales" });\n'
         inventory = 'export const inventory = new Dag({ dagId: "inventory" });\n'
         main = '/* the */ import "./sales";\nimport "./inventory";\n'
@@ -172,7 +172,7 @@ class TestGetSourceCode:
         assert importer.get_source_code(definition, "sales") == DagSourceCode(sales, "typescript")
         assert importer.get_source_code(definition, "inventory") == DagSourceCode(inventory, "typescript")
 
-    def test_falls_back_to_the_entrypoint_for_a_dag_id_with_no_mapped_file(self, importer, tmp_path):
+    def test_falls_back_to_the_entrypoint_for_a_dag_id_with_no_mapped_file(self, importer, tmp_path) -> None:
         """A Dag constructed dynamically has no ``dag_source_paths`` entry to look up."""
         main = 'export const sales = new Dag({ dagId: "sales" });\n'
         path = write_bundle(
@@ -183,7 +183,7 @@ class TestGetSourceCode:
 
         assert source_code == DagSourceCode(main, "typescript")
 
-    def test_returns_a_notice_without_an_entrypoint_source(self, importer, tmp_path):
+    def test_returns_a_notice_without_an_entrypoint_source(self, importer, tmp_path) -> None:
         path = write_bundle(tmp_path, "sales", entrypoint_path=None)
 
         source_code = importer.get_source_code(FilesystemDagDefinition(path))
@@ -204,7 +204,7 @@ class TestGetSourceCode:
         ],
         ids=["tampered", "oversize", "missing"],
     )
-    def test_raises_when_the_source_cannot_be_read(self, importer, tmp_path, break_bundle, reason):
+    def test_raises_when_the_source_cannot_be_read(self, importer, tmp_path, break_bundle, reason) -> None:
         path = write_bundle(tmp_path, "sales")
         break_bundle(path)
 
@@ -213,7 +213,7 @@ class TestGetSourceCode:
 
 
 class TestRegistry:
-    def test_a_node_coordinator_registers_the_importer_in_every_bundle(self):
+    def test_a_node_coordinator_registers_the_importer_in_every_bundle(self) -> None:
         bundles = [
             {"name": name, "classpath": "airflow.dag_processing.bundles.local.LocalDagBundle", "kwargs": {}}
             for name in ("dags-folder", "ts-bundles")
@@ -227,14 +227,14 @@ class TestRegistry:
         assert isinstance(in_other, NodeDagImporter)
         assert in_other.bundle_name == "dags-folder"
 
-    def test_a_subclass_of_the_node_coordinator_registers_the_importer(self):
+    def test_a_subclass_of_the_node_coordinator_registers_the_importer(self) -> None:
         subclass = {"ts": {"classpath": f"{__name__}._NodeCoordinatorSubclass"}}
         with conf_vars({("sdk", "coordinators"): json.dumps(subclass)}):
             claiming = find_claiming_importer("dags/bundle.min.mjs", "dags-folder")
 
         assert isinstance(claiming, NodeDagImporter)
 
-    def test_a_bundle_with_java_and_node_coordinators_sends_each_file_to_its_runtime(self):
+    def test_a_bundle_with_java_and_node_coordinators_sends_each_file_to_its_runtime(self) -> None:
         coordinators = {
             "java": {"classpath": "airflow.sdk.coordinators.java.JavaCoordinator"},
             "ts": {"classpath": NODE_COORDINATOR},
@@ -248,7 +248,7 @@ class TestRegistry:
 
 
 class TestGetParsingCoordinator:
-    def test_is_the_only_node_coordinator(self, importer):
+    def test_is_the_only_node_coordinator(self, importer) -> None:
         with conf_vars(_coordinators({"node_executable": "/opt/node/bin/node"})):
             coordinator = importer.get_parsing_coordinator()
 
@@ -267,7 +267,7 @@ class TestGetParsingCoordinator:
 
         assert coordinator.node_executable == executable
 
-    def test_fails_among_several_without_an_entry_for_its_bundle(self, importer):
+    def test_fails_among_several_without_an_entry_for_its_bundle(self, importer) -> None:
         with conf_vars(_coordinators({}, {})):
             with pytest.raises(
                 InvalidCoordinatorError, match="Dag bundle 'dags-folder' has 2 NodeCoordinator"

@@ -30,7 +30,7 @@ pytestmark = pytest.mark.db_test
 
 
 @pytest.mark.parametrize("task_count", [1, 50])
-def test_members_load_notes_without_per_row_queries(dag_maker, session, task_count):
+def test_members_load_notes_without_per_row_queries(dag_maker, session, task_count) -> None:
     with dag_maker(serialized=True):
         for index in range(task_count):
             EmptyOperator(task_id=f"task_{index:02}")
@@ -41,7 +41,7 @@ def test_members_load_notes_without_per_row_queries(dag_maker, session, task_cou
     assert total == task_count
 
 
-def test_members_are_live_unless_a_try_number_is_selected(dag_maker, session):
+def test_members_are_live_unless_a_try_number_is_selected(dag_maker, session) -> None:
     with dag_maker(serialized=True):
         EmptyOperator(task_id="task")
     run = dag_maker.create_dagrun()
@@ -60,7 +60,7 @@ def test_members_are_live_unless_a_try_number_is_selected(dag_maker, session):
     assert (total, [member.id for member, _ in archived]) == (1, [archived_id])
 
 
-def test_members_page_in_a_stable_order(dag_maker, session):
+def test_members_page_in_a_stable_order(dag_maker, session) -> None:
     with dag_maker(serialized=True):
         for index in range(3):
             EmptyOperator(task_id=f"task_{index}")

@@ -28,7 +28,7 @@ from airflow.sdk.exceptions import AirflowException
 from airflow.sdk.execution_time.bundles import initialize_ti_bundle, verify_bundle_access
 
 
-def test_verify_bundle_access_raises_when_not_accessible(tmp_path: Path):
+def test_verify_bundle_access_raises_when_not_accessible(tmp_path: Path) -> None:
     bundle_path = tmp_path / "test_bundle"
     bundle_path.mkdir()
 
@@ -45,7 +45,7 @@ def test_verify_bundle_access_raises_when_not_accessible(tmp_path: Path):
         assert "test-bundle" in str(exc_info.value)
 
 
-def test_verify_bundle_access_succeeds_when_readable(tmp_path: Path):
+def test_verify_bundle_access_succeeds_when_readable(tmp_path: Path) -> None:
     bundle_path = tmp_path / "accessible_bundle"
     bundle_path.mkdir()
 
@@ -56,7 +56,7 @@ def test_verify_bundle_access_succeeds_when_readable(tmp_path: Path):
     verify_bundle_access(mock_bundle)
 
 
-def test_verify_bundle_access_skips_nonexistent_path(tmp_path: Path):
+def test_verify_bundle_access_skips_nonexistent_path(tmp_path: Path) -> None:
     mock_bundle = mock.Mock()
     mock_bundle.path = tmp_path / "nonexistent"
     mock_bundle.name = "test-bundle"
@@ -65,7 +65,7 @@ def test_verify_bundle_access_skips_nonexistent_path(tmp_path: Path):
     verify_bundle_access(mock_bundle)
 
 
-def test_initialize_ti_bundle_resolves_initializes_and_verifies(tmp_path: Path):
+def test_initialize_ti_bundle_resolves_initializes_and_verifies(tmp_path: Path) -> None:
     """initialize_ti_bundle resolves the bundle from BundleInfo, initializes it, and access-checks it."""
     bundle_path = tmp_path / "bundle"
     bundle_path.mkdir()

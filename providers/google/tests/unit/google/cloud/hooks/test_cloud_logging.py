@@ -79,7 +79,7 @@ class TestCloudLoggingHook:
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_logging.ConfigServiceV2Client")
     @mock.patch("airflow.providers.google.common.hooks.base_google.GoogleBaseHook.get_client_options")
     @mock.patch("airflow.providers.google.common.hooks.base_google.GoogleBaseHook.get_credentials")
-    def test_get_conn(self, mock_get_credentials, mock_get_client_options, mock_client_class):
+    def test_get_conn(self, mock_get_credentials, mock_get_client_options, mock_client_class) -> None:
         mock_credentials = mock.Mock()
         mock_get_credentials.return_value = mock_credentials
 
@@ -94,7 +94,7 @@ class TestCloudLoggingHook:
         assert conn == mock_client_class.return_value
 
     @mock.patch(CLOUDLOGGING_HOOK_CLIENT)
-    def test_create_sink(self, mock_config_client):
+    def test_create_sink(self, mock_config_client) -> None:
         sink = LogSink(**sink_config)
         expected_request = CreateSinkRequest(
             parent=f"projects/{PROJECT_ID}", sink=sink, unique_writer_identity=UNIQUE_WRITER_IDENTITY
@@ -109,25 +109,25 @@ class TestCloudLoggingHook:
         mock_config_client.return_value.create_sink.assert_called_once_with(request=expected_request)
 
     @mock.patch(CLOUDLOGGING_HOOK_CLIENT)
-    def test_get_sink(self, mock_config_client):
+    def test_get_sink(self, mock_config_client) -> None:
         expected_request = GetSinkRequest(sink_name=f"projects/{PROJECT_ID}/sinks/{SINK_NAME}")
         self.hook.get_sink(sink_name=SINK_NAME, project_id=PROJECT_ID)
         mock_config_client.return_value.get_sink.assert_called_once_with(request=expected_request)
 
     @mock.patch(CLOUDLOGGING_HOOK_CLIENT)
-    def test_list_sinks(self, mock_config_client):
+    def test_list_sinks(self, mock_config_client) -> None:
         expected_request = ListSinksRequest(parent=f"projects/{PROJECT_ID}")
         self.hook.list_sinks(project_id=PROJECT_ID)
         mock_config_client.return_value.list_sinks.assert_called_once_with(request=expected_request)
 
     @mock.patch(CLOUDLOGGING_HOOK_CLIENT)
-    def test_delete_sink(self, mock_config_client):
+    def test_delete_sink(self, mock_config_client) -> None:
         expected_request = DeleteSinkRequest(sink_name=f"projects/{PROJECT_ID}/sinks/{SINK_NAME}")
         self.hook.delete_sink(sink_name=SINK_NAME, project_id=PROJECT_ID)
         mock_config_client.return_value.delete_sink.assert_called_once_with(request=expected_request)
 
     @mock.patch(CLOUDLOGGING_HOOK_CLIENT)
-    def test_update_sink_success(self, mock_config_client):
+    def test_update_sink_success(self, mock_config_client) -> None:
         sink_config = {
             "destination": f"bigquery.googleapis.com/projects/{PROJECT_ID}/datasets/your_dataset",
             "bigquery_options": {"use_partitioned_tables": True},
@@ -152,7 +152,7 @@ class TestCloudLoggingHook:
         mock_config_client.return_value.update_sink.assert_called_once_with(request=expected_request)
 
     @mock.patch(CLOUDLOGGING_HOOK_CLIENT)
-    def test_create_sink_dict_input(self, mock_config_client):
+    def test_create_sink_dict_input(self, mock_config_client) -> None:
         expected_sink = LogSink(**sink_config)
         expected_request = CreateSinkRequest(
             parent=f"projects/{PROJECT_ID}", sink=expected_sink, unique_writer_identity=UNIQUE_WRITER_IDENTITY
@@ -164,7 +164,7 @@ class TestCloudLoggingHook:
 
         mock_config_client.return_value.create_sink.assert_called_once_with(request=expected_request)
 
-    def test_update_sink_invalid_dict_format(self):
+    def test_update_sink_invalid_dict_format(self) -> None:
         with pytest.raises(ValueError, match="Unknown field for LogSink: invalid_key"):
             self.hook.update_sink(
                 sink_name=SINK_NAME,
@@ -175,7 +175,7 @@ class TestCloudLoggingHook:
             )
 
     @mock.patch(CLOUDLOGGING_HOOK_CLIENT)
-    def test_update_sink_failure(self, mock_config_client):
+    def test_update_sink_failure(self, mock_config_client) -> None:
         updated_sink = LogSink(name=SINK_NAME, destination="storage.googleapis.com/new-bucket")
         updated_mask = {"paths": ["name", "destination"]}
 
@@ -193,7 +193,7 @@ class TestCloudLoggingHook:
         mock_config_client.return_value.update_sink.assert_called_once()
 
     @mock.patch(CLOUDLOGGING_HOOK_CLIENT)
-    def test_list_sinks_empty(self, mock_config_client):
+    def test_list_sinks_empty(self, mock_config_client) -> None:
         mock_config_client.return_value.list_sinks.return_value = []
 
         sinks = self.hook.list_sinks(project_id=PROJECT_ID)

@@ -26,7 +26,7 @@ from airflow.sdk import SecretCache
 from tests_common.test_utils.config import conf_vars
 
 
-def test_cache_disabled_by_default():
+def test_cache_disabled_by_default() -> None:
     SecretCache.init()
     SecretCache.save_variable("test", "not saved")
     with pytest.raises(SecretCache.NotPresentException):
@@ -44,7 +44,7 @@ class TestSecretCache:
     def teardown_method() -> None:
         SecretCache.reset()
 
-    def test_cache_accessible_from_other_process(self):
+    def test_cache_accessible_from_other_process(self) -> None:
         def writer():
             SecretCache.save_variable("key", "secret_val")
 
@@ -71,11 +71,11 @@ class TestSecretCache:
         assert val is not None
         assert val == "secret_val"
 
-    def test_returns_none_when_not_init(self):
+    def test_returns_none_when_not_init(self) -> None:
         with pytest.raises(SecretCache.NotPresentException):
             SecretCache.get_variable("whatever")
 
-    def test_cache_saves_none_as_sentinel(self):
+    def test_cache_saves_none_as_sentinel(self) -> None:
         SecretCache.save_variable("key", None)
 
         res = SecretCache.get_variable("key")
@@ -86,7 +86,7 @@ class TestSecretCache:
         "team",
         [None, "team"],
     )
-    def test_invalidate(self, team):
+    def test_invalidate(self, team) -> None:
         SecretCache.save_variable("key", "some_value", team_name=team)
 
         assert SecretCache.get_variable("key", team_name=team) == "some_value"
@@ -97,10 +97,10 @@ class TestSecretCache:
         with pytest.raises(SecretCache.NotPresentException):
             SecretCache.get_variable("key", team_name=team)
 
-    def test_invalidate_key_not_present(self):
+    def test_invalidate_key_not_present(self) -> None:
         SecretCache.invalidate_variable("not present")  # simply shouldn't raise any exception.
 
-    def test_expiration(self):
+    def test_expiration(self) -> None:
         SecretCache.save_variable("key", "some_value")
 
         assert SecretCache.get_variable("key") == "some_value"
@@ -112,7 +112,7 @@ class TestSecretCache:
             SecretCache.get_variable("key")
 
     @conf_vars({("secrets", "use_cache"): "0"})
-    def test_disabled(self):
+    def test_disabled(self) -> None:
         # do init to have it read config
         SecretCache.reset()
         SecretCache.init()
@@ -123,7 +123,7 @@ class TestSecretCache:
         with pytest.raises(SecretCache.NotPresentException):
             SecretCache.get_variable("key")
 
-    def test_independence_variable_connection(self):
+    def test_independence_variable_connection(self) -> None:
         SecretCache.save_variable("same_key", "some_value")
         SecretCache.save_connection_uri("same_key", "some_other_value")
 
@@ -139,7 +139,7 @@ class TestSecretCache:
         with pytest.raises(SecretCache.NotPresentException):
             SecretCache.get_variable("conn")
 
-    def test_independent_teams(self):
+    def test_independent_teams(self) -> None:
         SecretCache.save_variable("key1", "var_value1", "team1")
         SecretCache.save_connection_uri("conn1", "conn_value1", "team1")
         SecretCache.save_variable("key2", "var_value2", "team2")
@@ -168,14 +168,14 @@ class TestSecretCache:
         with pytest.raises(SecretCache.NotPresentException):
             SecretCache.get_connection_uri("conn2", team_name="team1")
 
-    def test_connections_do_not_save_none(self):
+    def test_connections_do_not_save_none(self) -> None:
         # noinspection PyTypeChecker
         SecretCache.save_connection_uri("key", None)
 
         with pytest.raises(SecretCache.NotPresentException):
             SecretCache.get_connection_uri("key")
 
-    def test_teamless_key_cannot_reach_a_team_entry(self):
+    def test_teamless_key_cannot_reach_a_team_entry(self) -> None:
         """A caller with no team must not be able to compose another team's key.
 
         The key used to be ``prefix + "_{team}_" + key`` when a team was given and
@@ -188,13 +188,13 @@ class TestSecretCache:
         with pytest.raises(SecretCache.NotPresentException):
             SecretCache.get_variable("_analytics_DB_PASSWORD")
 
-    def test_teamless_key_cannot_reach_a_team_connection(self):
+    def test_teamless_key_cannot_reach_a_team_connection(self) -> None:
         SecretCache.save_connection_uri("prod_db", "postgres://victim", team_name="analytics")
 
         with pytest.raises(SecretCache.NotPresentException):
             SecretCache.get_connection_uri("_analytics_prod_db")
 
-    def test_teamless_write_cannot_overwrite_a_team_entry(self):
+    def test_teamless_write_cannot_overwrite_a_team_entry(self) -> None:
         """The same collision must not let a team-less caller clobber a team's value."""
         SecretCache.save_variable("DB_PASSWORD", "victim_secret", team_name="analytics")
         SecretCache.save_variable("_analytics_DB_PASSWORD", "attacker_value")
@@ -202,7 +202,7 @@ class TestSecretCache:
         assert SecretCache.get_variable("DB_PASSWORD", team_name="analytics") == "victim_secret"
         assert SecretCache.get_variable("_analytics_DB_PASSWORD") == "attacker_value"
 
-    def test_team_names_sharing_a_prefix_stay_separate(self):
+    def test_team_names_sharing_a_prefix_stay_separate(self) -> None:
         """Team names are compared as whole values, not as substrings of a joined key."""
         SecretCache.save_variable("k", "a_value", team_name="team")
         SecretCache.save_variable("k", "b_value", team_name="team_x")
@@ -210,7 +210,7 @@ class TestSecretCache:
         assert SecretCache.get_variable("k", team_name="team") == "a_value"
         assert SecretCache.get_variable("k", team_name="team_x") == "b_value"
 
-    def test_invalidate_is_scoped_to_the_team(self):
+    def test_invalidate_is_scoped_to_the_team(self) -> None:
         SecretCache.save_variable("DB_PASSWORD", "victim_secret", team_name="analytics")
         SecretCache.save_variable("_analytics_DB_PASSWORD", "attacker_value")
 

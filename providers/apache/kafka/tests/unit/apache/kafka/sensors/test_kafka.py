@@ -51,7 +51,7 @@ class TestSensors:
             )
         )
 
-    def test_await_message_good(self):
+    def test_await_message_good(self) -> None:
         sensor = AwaitMessageSensor(
             kafka_config_id="kafka_d", topics=["test"], task_id="test", apply_function=_return_true
         )
@@ -60,14 +60,14 @@ class TestSensors:
         with pytest.raises(TaskDeferred):
             sensor.execute(context={})
 
-    def test_await_execute_complete(self):
+    def test_await_execute_complete(self) -> None:
         sensor = AwaitMessageSensor(
             kafka_config_id="kafka_d", topics=["test"], task_id="test", apply_function=_return_true
         )
 
         assert sensor.execute_complete(context={}, event="test") == "test"
 
-    def test_await_message_trigger_event(self):
+    def test_await_message_trigger_event(self) -> None:
         sensor = AwaitMessageTriggerFunctionSensor(
             kafka_config_id="kafka_d",
             topics=["test"],
@@ -80,7 +80,7 @@ class TestSensors:
         with pytest.raises(TaskDeferred):
             sensor.execute(context={})
 
-    def test_await_message_trigger_event_execute_complete(self):
+    def test_await_message_trigger_event_execute_complete(self) -> None:
         sensor = AwaitMessageTriggerFunctionSensor(
             kafka_config_id="kafka_d",
             topics=["test"],
@@ -93,7 +93,7 @@ class TestSensors:
         with pytest.raises(TaskDeferred):
             sensor.execute_complete(context={})
 
-    def test_await_message_with_timeout_parameter(self):
+    def test_await_message_with_timeout_parameter(self) -> None:
         """Test that AwaitMessageSensor accepts timeout parameter."""
         sensor = AwaitMessageSensor(
             kafka_config_id="kafka_d",
@@ -105,7 +105,7 @@ class TestSensors:
 
         assert sensor.timeout == 600
 
-    def test_await_message_with_soft_fail_parameter(self):
+    def test_await_message_with_soft_fail_parameter(self) -> None:
         """Test that AwaitMessageSensor accepts soft_fail parameter."""
         sensor = AwaitMessageSensor(
             kafka_config_id="kafka_d",
@@ -117,7 +117,7 @@ class TestSensors:
 
         assert sensor.soft_fail is True
 
-    def test_await_message_trigger_function_with_timeout_parameter(self):
+    def test_await_message_trigger_function_with_timeout_parameter(self) -> None:
         """Test that AwaitMessageTriggerFunctionSensor accepts timeout parameter."""
         sensor = AwaitMessageTriggerFunctionSensor(
             kafka_config_id="kafka_d",
@@ -130,7 +130,7 @@ class TestSensors:
 
         assert sensor.timeout == 600
 
-    def test_await_message_trigger_function_forwards_timeout_to_deferral(self):
+    def test_await_message_trigger_function_forwards_timeout_to_deferral(self) -> None:
         """The timeout must be forwarded to every deferral, not silently ignored."""
         sensor = AwaitMessageTriggerFunctionSensor(
             kafka_config_id="kafka_d",
@@ -151,7 +151,7 @@ class TestSensors:
             sensor.execute_complete(context={})
         assert exc_info.value.timeout == timedelta(seconds=600)
 
-    def test_await_message_trigger_function_with_soft_fail_parameter(self):
+    def test_await_message_trigger_function_with_soft_fail_parameter(self) -> None:
         """Test that AwaitMessageTriggerFunctionSensor accepts soft_fail parameter."""
         sensor = AwaitMessageTriggerFunctionSensor(
             kafka_config_id="kafka_d",

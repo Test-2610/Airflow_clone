@@ -136,7 +136,7 @@ class TestLLMBatchDecoratedOperator:
             "Template snippet: {% if x %}",
         ]
 
-    def test_other_template_fields_are_still_rendered(self, tmp_path):
+    def test_other_template_fields_are_still_rendered(self, tmp_path) -> None:
         fake_adapter = _FakeAdapter()
         with DAG(dag_id="dag"):
             op = _make(lambda: ["a"], tmp_path, result_path=f"file://{tmp_path.as_posix()}/{{{{ run_id }}}}")
@@ -148,11 +148,11 @@ class TestLLMBatchDecoratedOperator:
             op.execute(_context())
         assert (tmp_path / "run_1" / "_airflow_batch_state").exists()
 
-    def test_requests_is_not_a_template_field(self):
+    def test_requests_is_not_a_template_field(self) -> None:
         assert "requests" not in _LLMBatchDecoratedOperator.template_fields
         assert "result_path" in _LLMBatchDecoratedOperator.template_fields
 
-    def test_a_callable_returning_a_single_string_is_rejected(self, tmp_path):
+    def test_a_callable_returning_a_single_string_is_rejected(self, tmp_path) -> None:
         fake_adapter = _FakeAdapter()
         op = _make(lambda: "just one prompt", tmp_path)
         conn_patch, adapter_patch = _patches(fake_adapter)

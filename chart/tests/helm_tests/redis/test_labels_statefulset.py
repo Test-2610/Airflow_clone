@@ -26,7 +26,7 @@ class TestRedisStatefulSet:
     AIRFLOW_EXECUTOR = "CeleryExecutor"
     TEMPLATE_FILE = "templates/redis/redis-statefulset.yaml"
 
-    def test_should_add_global_labels_to_metadata(self):
+    def test_should_add_global_labels_to_metadata(self) -> None:
         """Test adding only .Values.labels to metadata.labels."""
         docs = render_chart(
             values={
@@ -40,7 +40,7 @@ class TestRedisStatefulSet:
         assert "test_global_label" in jmespath.search("metadata.labels", docs[0])
         assert jmespath.search("metadata.labels", docs[0])["test_global_label"] == "test_global_label_value"
 
-    def test_should_add_global_labels_to_pod_template(self):
+    def test_should_add_global_labels_to_pod_template(self) -> None:
         """Test adding only .Values.labels to spec.template.metadata.labels."""
         docs = render_chart(
             values={
@@ -57,7 +57,7 @@ class TestRedisStatefulSet:
             == "test_global_label_value"
         )
 
-    def test_should_add_component_specific_labels_to_pod_template(self):
+    def test_should_add_component_specific_labels_to_pod_template(self) -> None:
         """Test adding only .Values.redis.labels to spec.template.metadata.labels."""
         docs = render_chart(
             values={
@@ -76,7 +76,7 @@ class TestRedisStatefulSet:
             == "test_component_label_value"
         )
 
-    def test_should_merge_global_and_component_specific_labels_in_pod_template(self):
+    def test_should_merge_global_and_component_specific_labels_in_pod_template(self) -> None:
         """Test adding both .Values.labels and .Values.redis.labels to spec.template.metadata.labels."""
         docs = render_chart(
             values={
@@ -101,7 +101,7 @@ class TestRedisStatefulSet:
             == "test_component_label_value"
         )
 
-    def test_component_specific_labels_should_override_global_labels(self):
+    def test_component_specific_labels_should_override_global_labels(self) -> None:
         """Test that component-specific labels take precedence over global labels with the same key."""
         docs = render_chart(
             values={

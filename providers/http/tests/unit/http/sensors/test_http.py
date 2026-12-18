@@ -61,7 +61,7 @@ class RecordingAuth(AuthBase):
 
 class TestHttpSensor:
     @patch("airflow.providers.http.hooks.http.Session.send")
-    def test_poke_exception(self, mock_session_send, create_task_of_operator):
+    def test_poke_exception(self, mock_session_send, create_task_of_operator) -> None:
         """
         Exception occurs in poke function should not be ignored.
         """
@@ -305,7 +305,7 @@ class TestHttpSensor:
         assert [response.status_code for response in first.responses] == [404]
         assert [response.status_code for response in second.responses] == [200]
 
-    def test_http_conn_id_is_templated(self):
+    def test_http_conn_id_is_templated(self) -> None:
         sensor = HttpSensor(
             task_id="test_http_sensor",
             endpoint="/health",
@@ -343,7 +343,7 @@ class FakeSession:
 
 class TestHttpOpSensor:
     @mock.patch("airflow.providers.http.hooks.http.Session", FakeSession)
-    def test_get(self):
+    def test_get(self) -> None:
         op = HttpOperator(
             task_id="get_op",
             method="GET",
@@ -354,7 +354,7 @@ class TestHttpOpSensor:
         op.execute({})
 
     @mock.patch("airflow.providers.http.hooks.http.Session", FakeSession)
-    def test_get_response_check(self):
+    def test_get_response_check(self) -> None:
         op = HttpOperator(
             task_id="get_op",
             method="GET",
@@ -367,7 +367,7 @@ class TestHttpOpSensor:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Test only for Airflow 3.0+")
     @mock.patch("airflow.providers.http.hooks.http.Session", FakeSession)
-    def test_sensor(self, run_task):
+    def test_sensor(self, run_task) -> None:
         sensor = HttpSensor(
             task_id="http_sensor_check",
             http_conn_id="http_default",
@@ -385,7 +385,7 @@ class TestHttpOpSensor:
 
     @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Test only for Airflow < 3.0")
     @mock.patch("airflow.providers.http.hooks.http.Session", FakeSession)
-    def test_sensor_af2(self):
+    def test_sensor_af2(self) -> None:
         dag = DAG(TEST_DAG_ID, schedule=None)
         sensor = HttpSensor(
             task_id="http_sensor_check",
@@ -425,7 +425,7 @@ class TestHttpSensorAsync:
         "airflow.providers.http.sensors.http.HttpSensor.poke",
         return_value=False,
     )
-    def test_execute_is_deferred(self, mock_poke):
+    def test_execute_is_deferred(self, mock_poke) -> None:
         """
         Asserts that a task is deferred and a HttpTrigger will be fired
         when the HttpSensor is executed in deferrable mode.

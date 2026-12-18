@@ -242,7 +242,7 @@ def test_canonical_region_index_is_persisted_for_new_task_instances(dag_maker, s
 
 
 @pytest.mark.parametrize("bulk", [False, True])
-def test_conflicting_task_instance_index_names_are_rejected(dag_maker, bulk):
+def test_conflicting_task_instance_index_names_are_rejected(dag_maker, bulk) -> None:
     with dag_maker(serialized=True) as dag:
         EmptyOperator(task_id="canonical")
     dr = dag_maker.create_dagrun()
@@ -333,7 +333,7 @@ def test_legacy_whole_clear_archives_pending_execution_in_place(dag_maker, sessi
     assert (archived.start_date, archived.end_date) == (None, None)
 
 
-def test_legacy_whole_clear_on_latest_version_keeps_run_reset(dag_maker, session, legacy_mapped_ti):
+def test_legacy_whole_clear_on_latest_version_keeps_run_reset(dag_maker, session, legacy_mapped_ti) -> None:
     dr, _ = legacy_mapped_ti
     dr.state = DagRunState.SUCCESS
     session.flush()
@@ -348,7 +348,7 @@ def test_legacy_whole_clear_on_latest_version_keeps_run_reset(dag_maker, session
 
 
 @pytest.mark.parametrize("width", [1, 2])
-def test_legacy_whole_clear_continues_try_numbers_of_archived_rows(dag_maker, session, width):
+def test_legacy_whole_clear_continues_try_numbers_of_archived_rows(dag_maker, session, width) -> None:
     with dag_maker("legacy_try_numbers", serialized=True):
         MockOperator.partial(task_id="mapped").expand(arg2=list(range(width)))
     dr = dag_maker.create_dagrun()
@@ -410,7 +410,7 @@ class TestTaskInstance:
             yield
 
     @pytest.mark.need_serialized_dag(False)
-    def test_set_task_dates(self, dag_maker):
+    def test_set_task_dates(self, dag_maker) -> None:
         """
         Test that tasks properly take start/end dates from DAGs
         """
@@ -449,7 +449,7 @@ class TestTaskInstance:
         assert op3.end_date == DEFAULT_DATE + datetime.timedelta(days=9)
 
     @pytest.mark.need_serialized_dag(False)
-    def test_set_dag(self, dag_maker):
+    def test_set_dag(self, dag_maker) -> None:
         """
         Test assigning Operators to Dags, including deferred assignment
         """
@@ -481,7 +481,7 @@ class TestTaskInstance:
         assert op in dag.tasks
 
     @pytest.mark.need_serialized_dag(False)
-    def test_infer_dag(self, create_dummy_dag):
+    def test_infer_dag(self, create_dummy_dag) -> None:
         op1 = EmptyOperator(task_id="test_op_1")
         op2 = EmptyOperator(task_id="test_op_2")
 
@@ -509,7 +509,7 @@ class TestTaskInstance:
         with pytest.raises(RuntimeError):
             op1.set_downstream([op3, op4])
 
-    def test_bitshift_compose_operators(self, dag_maker):
+    def test_bitshift_compose_operators(self, dag_maker) -> None:
         with dag_maker("dag"):
             op1 = EmptyOperator(task_id="test_op_1")
             op2 = EmptyOperator(task_id="test_op_2")
@@ -521,14 +521,14 @@ class TestTaskInstance:
         assert op2 in op1.downstream_list
         assert op2 in op3.downstream_list
 
-    def test_init_on_load(self, create_task_instance):
+    def test_init_on_load(self, create_task_instance) -> None:
         ti = create_task_instance()
         # ensure log is correctly created for ORM ti
         assert ti.log.name == "airflow.task"
         assert not ti.test_mode
 
     @patch.object(SerializedDAG, "get_concurrency_reached")
-    def test_requeue_over_dag_concurrency(self, mock_concurrency_reached, create_task_instance):
+    def test_requeue_over_dag_concurrency(self, mock_concurrency_reached, create_task_instance) -> None:
         mock_concurrency_reached.return_value = True
 
         ti = create_task_instance(
@@ -541,7 +541,7 @@ class TestTaskInstance:
         ti.run()
         assert ti.state == State.NONE
 
-    def test_requeue_over_max_active_tis_per_dag(self, create_task_instance):
+    def test_requeue_over_max_active_tis_per_dag(self, create_task_instance) -> None:
         ti = create_task_instance(
             dag_id="test_requeue_over_max_active_tis_per_dag",
             task_id="test_requeue_over_max_active_tis_per_dag_op",
@@ -555,7 +555,7 @@ class TestTaskInstance:
         ti.run()
         assert ti.state == State.NONE
 
-    def test_requeue_over_max_active_tis_per_dagrun(self, create_task_instance):
+    def test_requeue_over_max_active_tis_per_dagrun(self, create_task_instance) -> None:
         ti = create_task_instance(
             dag_id="test_requeue_over_max_active_tis_per_dagrun",
             task_id="test_requeue_over_max_active_tis_per_dagrun_op",
@@ -569,7 +569,7 @@ class TestTaskInstance:
         ti.run()
         assert ti.state == State.NONE
 
-    def test_requeue_over_pool_concurrency(self, create_task_instance, test_pool):
+    def test_requeue_over_pool_concurrency(self, create_task_instance, test_pool) -> None:
         ti = create_task_instance(
             dag_id="test_requeue_over_pool_concurrency",
             task_id="test_requeue_over_pool_concurrency_op",
@@ -585,7 +585,7 @@ class TestTaskInstance:
             assert ti.state == State.NONE
 
     @pytest.mark.usefixtures("test_pool")
-    def test_not_requeue_non_requeueable_task_instance(self, dag_maker):
+    def test_not_requeue_non_requeueable_task_instance(self, dag_maker) -> None:
         # Use BaseSensorOperator because sensor got
         # one additional DEP in BaseSensorOperator().deps
         with dag_maker(dag_id="test_not_requeue_non_requeueable_task_instance"):
@@ -617,7 +617,7 @@ class TestTaskInstance:
         for dep_patch, _ in patch_dict.values():
             dep_patch.stop()
 
-    def test_mark_non_runnable_task_as_success(self, create_task_instance):
+    def test_mark_non_runnable_task_as_success(self, create_task_instance) -> None:
         """
         test that running task with mark_success param update task state
         as SUCCESS without running task despite it fails dependency checks.
@@ -632,7 +632,7 @@ class TestTaskInstance:
         assert ti.state == State.SUCCESS
 
     @pytest.mark.usefixtures("test_pool")
-    def test_run_pooling_task(self, create_task_instance):
+    def test_run_pooling_task(self, create_task_instance) -> None:
         """
         test that running a task in an existing pool update task state as SUCCESS.
         """
@@ -648,7 +648,7 @@ class TestTaskInstance:
         assert ti.state == State.SUCCESS
 
     @pytest.mark.usefixtures("test_pool")
-    def test_pool_slots_property(self):
+    def test_pool_slots_property(self) -> None:
         """
         test that try to create a task with pool_slots less than 1
         """
@@ -662,7 +662,7 @@ class TestTaskInstance:
             )
 
     @provide_session
-    def test_ti_updates_with_task(self, dag_maker, create_task_instance, *, session: Session):
+    def test_ti_updates_with_task(self, dag_maker, create_task_instance, *, session: Session) -> None:
         """
         test that updating the executor_config propagates to the TaskInstance DB
         """
@@ -696,7 +696,7 @@ class TestTaskInstance:
         assert ti2.executor_config == {"bar": "baz"}
         session.rollback()
 
-    def test_run_pooling_task_with_mark_success(self, create_task_instance):
+    def test_run_pooling_task_with_mark_success(self, create_task_instance) -> None:
         """
         test that running task in an existing pool with mark_success param
         update task state as SUCCESS without running task
@@ -711,7 +711,7 @@ class TestTaskInstance:
         ti.run(mark_success=True)
         assert ti.state == State.SUCCESS
 
-    def test_run_pooling_task_with_skip(self, dag_maker):
+    def test_run_pooling_task_with_skip(self, dag_maker) -> None:
         """
         test that running task which returns AirflowSkipOperator will end
         up in a SKIPPED state.
@@ -876,7 +876,7 @@ class TestTaskInstance:
         assert history.try_number == try_number
 
     @time_machine.travel("2026-10-29 12:00:00+00:00", tick=False)
-    def test_prepare_next_try_for_retry_stores_deadline_and_starts_empty(self, dag_maker, session):
+    def test_prepare_next_try_for_retry_stores_deadline_and_starts_empty(self, dag_maker, session) -> None:
         with dag_maker():
             task = BashOperator(
                 task_id="retry",
@@ -1079,7 +1079,7 @@ class TestTaskInstance:
 
     @time_machine.travel("2026-11-16 12:00:00+00:00", tick=False)
     @mock.patch("airflow.models.taskinstance._RESET_BATCH_SIZE", 2)
-    def test_reset_orphaned_attempts_in_several_batches(self, dag_maker, session):
+    def test_reset_orphaned_attempts_in_several_batches(self, dag_maker, session) -> None:
         with dag_maker("test_reset_orphaned_attempts_in_several_batches", session=session):
             for i in range(4):
                 EmptyOperator(task_id=f"task_{i}")
@@ -1117,7 +1117,7 @@ class TestTaskInstance:
             for task_id, (_, try_number) in archived.items()
         }
 
-    def test_reset_orphaned_attempts_refuses_archived_attempts(self, dag_maker, session):
+    def test_reset_orphaned_attempts_refuses_archived_attempts(self, dag_maker, session) -> None:
         with dag_maker("test_reset_orphaned_attempts_refuses_archived_attempts", session=session):
             EmptyOperator(task_id="task")
         ti = dag_maker.create_dagrun(session=session).get_task_instance("task", session=session)
@@ -1134,7 +1134,7 @@ class TestTaskInstance:
         with pytest.raises(ValueError, match="cannot be archived again"):
             TaskInstance._reset_orphaned_attempts([ti], session=session)
 
-    def test_next_retry_datetime(self, dag_maker):
+    def test_next_retry_datetime(self, dag_maker) -> None:
         delay = datetime.timedelta(seconds=30)
         max_delay = datetime.timedelta(minutes=60)
 
@@ -1176,7 +1176,7 @@ class TestTaskInstance:
         date = ti.next_retry_datetime()
         assert date == ti.end_date + max_delay
 
-    def test_next_retry_datetime_returns_max_for_overflow(self, dag_maker):
+    def test_next_retry_datetime_returns_max_for_overflow(self, dag_maker) -> None:
         delay = datetime.timedelta(seconds=30)
         max_delay = datetime.timedelta(minutes=60)
 
@@ -1202,7 +1202,7 @@ class TestTaskInstance:
         assert date == ti.end_date + max_delay
 
     @pytest.mark.parametrize("seconds", [0, 0.5, 1])
-    def test_next_retry_datetime_short_or_zero_intervals(self, dag_maker, seconds):
+    def test_next_retry_datetime_short_or_zero_intervals(self, dag_maker, seconds) -> None:
         delay = datetime.timedelta(seconds=seconds)
         max_delay = datetime.timedelta(minutes=60)
 
@@ -1222,7 +1222,7 @@ class TestTaskInstance:
         date = ti.next_retry_datetime()
         assert date == ti.end_date + datetime.timedelta(seconds=1)
 
-    def test_next_retry_datetime_with_custom_multiplier(self, dag_maker):
+    def test_next_retry_datetime_with_custom_multiplier(self, dag_maker) -> None:
         delay = datetime.timedelta(minutes=4)
 
         with dag_maker(dag_id="fail_dag"):
@@ -1247,7 +1247,7 @@ class TestTaskInstance:
         period = ti.end_date.add(seconds=6000) - ti.end_date.add(seconds=1200)
         assert date in period
 
-    def test_next_retry_datetime_with_retry_delay_override(self, dag_maker):
+    def test_next_retry_datetime_with_retry_delay_override(self, dag_maker) -> None:
         """When retry_delay_override is set (by a RetryPolicy), it takes precedence over the standard calculation."""
         with dag_maker(dag_id="fail_dag"):
             task = BashOperator(
@@ -1410,7 +1410,7 @@ class TestTaskInstance:
         assert len(task_reschedules_for_ti(archived)) == 1
         assert not task_reschedules_for_ti(ti)
 
-    def test_depends_on_past_catchup_true(self, dag_maker):
+    def test_depends_on_past_catchup_true(self, dag_maker) -> None:
         class CustomOp(BaseOperator):
             def execute(self, context): ...
 
@@ -1438,7 +1438,7 @@ class TestTaskInstance:
         assert ti.state == State.SUCCESS
         assert ti.try_number == 1
 
-    def test_depends_on_past_catchup_false(self, dag_maker):
+    def test_depends_on_past_catchup_false(self, dag_maker) -> None:
         class CustomOp(BaseOperator):
             def execute(self, context): ...
 
@@ -1897,7 +1897,7 @@ class TestTaskInstance:
         assert completed == expect_completed
         assert ti.state == expect_state
 
-    def test_respects_prev_dagrun_dep(self, dag_maker, session):
+    def test_respects_prev_dagrun_dep(self, dag_maker, session) -> None:
         with dag_maker("test_respects_prev_dagrun_dep", serialized=True) as dag:
             EmptyOperator(task_id="t")
 
@@ -1917,7 +1917,7 @@ class TestTaskInstance:
         ):
             assert ti.are_dependencies_met()
 
-    def test_are_dependencies_met_does_not_mutate_shared_dep_context(self, dag_maker, session):
+    def test_are_dependencies_met_does_not_mutate_shared_dep_context(self, dag_maker, session) -> None:
         """Verify that calling are_dependencies_met on an UP_FOR_RESCHEDULE TI does not
         mutate the caller's DepContext.deps set.  The scheduler shares one DepContext across
         all TIs in a loop, so mutation would leak ReadyToRescheduleDep into unrelated TIs."""
@@ -1971,7 +1971,7 @@ class TestTaskInstance:
         ti0 = dr.get_task_instance(task_id="0", session=session)
         assert ti0.are_dependents_done(session=session) == expected_are_dependents_done
 
-    def test_xcom_push_flag(self, dag_maker):
+    def test_xcom_push_flag(self, dag_maker) -> None:
         """
         Tests the option for Operators to push XComs
         """
@@ -1988,7 +1988,7 @@ class TestTaskInstance:
         ti = dag_maker.run_ti(task_id, dag_run_kwargs={"logical_date": timezone.utcnow()})
         assert ti.xcom_pull(task_ids=task_id) is None
 
-    def test_check_and_change_state_before_execution(self, create_task_instance, testing_dag_bundle):
+    def test_check_and_change_state_before_execution(self, create_task_instance, testing_dag_bundle) -> None:
         expected_external_executor_id = "banana"
         ti = create_task_instance(
             dag_id="test_check_and_change_state_before_execution",
@@ -2029,7 +2029,7 @@ class TestTaskInstance:
         assert ti_from_deserialized_task.state == State.RUNNING
         assert ti_from_deserialized_task.try_number == 0
 
-    def test_check_and_change_state_before_execution_with_exec_id(self, create_task_instance):
+    def test_check_and_change_state_before_execution_with_exec_id(self, create_task_instance) -> None:
         expected_external_executor_id = "minions"
         ti = create_task_instance(dag_id="test_check_and_change_state_before_execution")
         assert ti.external_executor_id is None
@@ -2063,7 +2063,7 @@ class TestTaskInstance:
         assert ti.external_executor_id == long_executor_id
         assert len(ti.external_executor_id) == 308
 
-    def test_check_and_change_state_before_execution_dep_not_met(self, dag_maker):
+    def test_check_and_change_state_before_execution_dep_not_met(self, dag_maker) -> None:
         with dag_maker(dag_id="test_check_and_change_state_before_execution") as dag:
             task1 = EmptyOperator(task_id="task1")
             task2 = EmptyOperator(task_id="task2", start_date=DEFAULT_DATE)
@@ -2104,7 +2104,7 @@ class TestTaskInstance:
         assert not ti_from_deserialized_task.check_and_change_state_before_execution()
         assert ti_from_deserialized_task.state == State.FAILED
 
-    def test_try_number(self, create_task_instance):
+    def test_try_number(self, create_task_instance) -> None:
         """
         Test the try_number accessor behaves in various running states
         """
@@ -2118,7 +2118,7 @@ class TestTaskInstance:
         ti.state = State.SUCCESS
         assert ti.try_number == 2  # unaffected by state
 
-    def test_get_num_active_task_instances(self, dag_maker, create_task_instance):
+    def test_get_num_active_task_instances(self, dag_maker, create_task_instance) -> None:
         session = settings.Session()
 
         ti1 = create_task_instance(
@@ -2156,7 +2156,7 @@ class TestTaskInstance:
         assert ti2.get_num_active_task_instances(session=session) == 1
         assert ti3.get_num_active_task_instances(session=session) == 1
 
-    def test_get_num_active_task_instances_per_dagrun(self, create_task_instance, dag_maker):
+    def test_get_num_active_task_instances_per_dagrun(self, create_task_instance, dag_maker) -> None:
         session = settings.Session()
 
         with dag_maker(dag_id="test_dag"):
@@ -2205,7 +2205,7 @@ class TestTaskInstance:
         assert tis2[("task_2", 0)].get_num_active_task_instances(session=session) == 2
         assert tis2[("task_3", 0)].get_num_active_task_instances(session=session, same_dagrun=True) == 1
 
-    def test_get_num_active_task_instances_includes_deferred(self, dag_maker, create_task_instance):
+    def test_get_num_active_task_instances_includes_deferred(self, dag_maker, create_task_instance) -> None:
         """
         get_num_active_task_instances should count DEFERRED TIs.
 
@@ -2239,7 +2239,7 @@ class TestTaskInstance:
         assert ti1.get_num_active_task_instances(session=session) == 2
         assert ti2.get_num_active_task_instances(session=session) == 2
 
-    def test_log_url(self, create_task_instance):
+    def test_log_url(self, create_task_instance) -> None:
         ti = create_task_instance(dag_id="my_dag", task_id="op", logical_date=timezone.datetime(2018, 1, 1))
 
         expected_url = "http://localhost:8080/dags/my_dag/runs/test/tasks/op"
@@ -2287,7 +2287,7 @@ class TestTaskInstance:
             {"on_execute_callback": lambda *args, **kwargs: None},
         ],
     )
-    def test_is_schedulable_task_empty_operator_evaluates_true(self, kwargs, create_task_instance):
+    def test_is_schedulable_task_empty_operator_evaluates_true(self, kwargs, create_task_instance) -> None:
         ti = create_task_instance(
             dag_id="my_dag", task_id="op", logical_date=timezone.datetime(2018, 1, 1), **kwargs
         )
@@ -2302,13 +2302,13 @@ class TestTaskInstance:
             {"on_retry_callback": lambda *args, **kwargs: None},
         ],
     )
-    def test_is_schedulable_task_empty_operator_evaluates_false(self, kwargs, create_task_instance):
+    def test_is_schedulable_task_empty_operator_evaluates_false(self, kwargs, create_task_instance) -> None:
         ti = create_task_instance(
             dag_id="my_dag", task_id="op", logical_date=timezone.datetime(2018, 1, 1), **kwargs
         )
         assert not ti.is_schedulable
 
-    def test_is_schedulable_task_non_empty_operator(self):
+    def test_is_schedulable_task_non_empty_operator(self) -> None:
         dag = DAG(dag_id="test_dag")
 
         regular_task = BashOperator(task_id="regular", bash_command="echo test", dag=dag)
@@ -2320,14 +2320,14 @@ class TestTaskInstance:
         assert regular_ti.is_schedulable
         assert mapped_ti.is_schedulable
 
-    def test_mark_success_url(self, create_task_instance):
+    def test_mark_success_url(self, create_task_instance) -> None:
         now = pendulum.now("Europe/Brussels")
         ti = create_task_instance(dag_id="dag", task_id="op", logical_date=now)
 
         expected_url = "http://localhost:8080/dags/dag/runs/test/tasks/op"
         assert ti.mark_success_url == expected_url
 
-    def test_overwrite_params_with_dag_run_conf(self, create_task_instance):
+    def test_overwrite_params_with_dag_run_conf(self, create_task_instance) -> None:
         ti = create_task_instance()
         dag_run = ti.dag_run
         dag_run.conf = {"override": True}
@@ -2336,14 +2336,14 @@ class TestTaskInstance:
         params = process_params(ti.task.dag, ti.task, dag_run.conf, suppress_exception=False)
         assert params["override"] is True
 
-    def test_overwrite_params_with_dag_run_none(self, create_task_instance):
+    def test_overwrite_params_with_dag_run_none(self, create_task_instance) -> None:
         ti = create_task_instance()
         ti.task.params = {"override": False}
 
         params = process_params(ti.task.dag, ti.task, None, suppress_exception=False)
         assert params["override"] is False
 
-    def test_overwrite_params_with_dag_run_conf_none(self, create_task_instance):
+    def test_overwrite_params_with_dag_run_conf_none(self, create_task_instance) -> None:
         ti = create_task_instance()
         dag_run = ti.dag_run
         ti.task.params = {"override": False}
@@ -2351,7 +2351,7 @@ class TestTaskInstance:
         params = process_params(ti.task.dag, ti.task, dag_run.conf, suppress_exception=False)
         assert params["override"] is False
 
-    def test_set_duration(self):
+    def test_set_duration(self) -> None:
         task = EmptyOperator(task_id="op", email="test@test.test")
         ti = _create_task_instance(task=task, dag_version_id=mock.MagicMock())
         ti.start_date = datetime.datetime(2018, 10, 1, 1)
@@ -2359,7 +2359,7 @@ class TestTaskInstance:
         ti.set_duration()
         assert ti.duration == 3600
 
-    def test_set_duration_empty_dates(self):
+    def test_set_duration_empty_dates(self) -> None:
         task = EmptyOperator(task_id="op", email="test@test.test")
         ti = _create_task_instance(task=task, dag_version_id=mock.MagicMock())
         ti.set_duration()
@@ -2400,7 +2400,7 @@ class TestTaskInstance:
         assert ti.end_date == end_date
         assert ti.duration == expected_duration
 
-    def test_outlet_asset_extra(self, dag_maker: DagMaker, session: Session):
+    def test_outlet_asset_extra(self, dag_maker: DagMaker, session: Session) -> None:
         from airflow.sdk.definitions.asset import Asset
 
         with dag_maker(schedule=None, serialized=True, session=session):
@@ -2447,7 +2447,7 @@ class TestTaskInstance:
         assert events["write2"].asset.uri == "test_outlet_asset_extra_2"
         assert events["write2"].extra == {"x": 1}
 
-    def test_outlet_asset_extra_ignore_different(self, dag_maker, session):
+    def test_outlet_asset_extra_ignore_different(self, dag_maker, session) -> None:
         from airflow.sdk.definitions.asset import Asset
 
         with dag_maker(schedule=None, serialized=True, session=session):
@@ -2467,7 +2467,7 @@ class TestTaskInstance:
         assert event.source_task_id == "write"
         assert event.extra == {"one": 1}
 
-    def test_outlet_asset_alias(self, dag_maker, session):
+    def test_outlet_asset_alias(self, dag_maker, session) -> None:
         from airflow.sdk.definitions.asset import Asset
 
         asset_uri = "test_outlet_asset_alias_test_case_ds"
@@ -2514,7 +2514,7 @@ class TestTaskInstance:
         assert len(asset_alias_obj.assets) == 1
         assert asset_alias_obj.assets[0].uri == asset_uri
 
-    def test_outlet_multiple_asset_alias(self, dag_maker, session):
+    def test_outlet_multiple_asset_alias(self, dag_maker, session) -> None:
         from airflow.sdk.definitions.asset import Asset
 
         asset_uri = "test_outlet_maa_ds"
@@ -2627,7 +2627,7 @@ class TestTaskInstance:
         assert asset_alias_obj.assets[0].uri == asset_uri
 
     @pytest.mark.need_serialized_dag
-    def test_outlet_asset_alias_asset_not_exists(self, dag_maker, session):
+    def test_outlet_asset_alias_asset_not_exists(self, dag_maker, session) -> None:
         asset_alias_name = "test_outlet_asset_alias_asset_not_exists_asset_alias"
         asset_uri = "does_not_exist"
 
@@ -2652,7 +2652,7 @@ class TestTaskInstance:
         assert asset_model.active is None, "dynamically created asset should be inactive"
         assert session.scalars(asset_event_check_stmt).one().uri == asset_uri
 
-    def test_outlet_asset_alias_asset_inactive(self, dag_maker, session):
+    def test_outlet_asset_alias_asset_inactive(self, dag_maker, session) -> None:
         asset1 = SerializedAsset("asset1", "asset1", "", {}, [])
         asset2 = SerializedAsset("asset2", "asset2", "", {}, [])
         asm1 = AssetModel.from_serialized(asset1)
@@ -2715,7 +2715,7 @@ class TestTaskInstance:
         asset_alias_obj = session.scalar(select(AssetAliasModel))
         assert sorted(a.name for a in asset_alias_obj.assets) == ["asset1", "asset2"]
 
-    def test_inlet_asset_extra(self, dag_maker, session, mock_supervisor_comms):
+    def test_inlet_asset_extra(self, dag_maker, session, mock_supervisor_comms) -> None:
         from airflow.sdk.definitions.asset import Asset
 
         mock_supervisor_comms.send.return_value = AssetEventsResult(
@@ -2785,7 +2785,7 @@ class TestTaskInstance:
         assert not dr.task_instance_scheduling_decisions(session=session).schedulable_tis
         assert read_task_evaluated
 
-    def test_inlet_unresolved_asset_alias(self, dag_maker, session, mock_supervisor_comms):
+    def test_inlet_unresolved_asset_alias(self, dag_maker, session, mock_supervisor_comms) -> None:
         asset_alias_name = "test_inlet_asset_extra_asset_alias"
         mock_supervisor_comms.send.return_value = AssetEventsResult(asset_events=[])
 
@@ -2809,7 +2809,7 @@ class TestTaskInstance:
         # Should be done.
         assert not dr.task_instance_scheduling_decisions(session=session).schedulable_tis
 
-    def test_changing_of_asset_when_adrq_is_already_populated(self, dag_maker):
+    def test_changing_of_asset_when_adrq_is_already_populated(self, dag_maker) -> None:
         """
         Test that when a task that produces asset has ran, that changing the consumer
         dag asset will not cause primary key blank-out
@@ -2817,7 +2817,7 @@ class TestTaskInstance:
         with dag_maker(schedule=None, serialized=False) as dag1:
 
             @task(outlets=Asset("test/1"))
-            def test_task1():
+            def test_task1() -> None:
                 print(1)
 
             test_task1()
@@ -2828,7 +2828,7 @@ class TestTaskInstance:
         with dag_maker(dag_id="testdag", schedule=[Asset("test/1")]):
 
             @task
-            def test_task2():
+            def test_task2() -> None:
                 print(1)
 
             test_task2()
@@ -2840,7 +2840,7 @@ class TestTaskInstance:
         with dag_maker(dag_id="testdag", schedule=[Asset("test2/1")]):
 
             @task
-            def test_task2():
+            def test_task2() -> None:
                 print(1)
 
             test_task2()
@@ -2915,7 +2915,7 @@ class TestTaskInstance:
         assert ti_list[3].get_previous_ti(state=State.SUCCESS).run_id != ti_list[2].run_id
 
     @provide_session
-    def test_handle_failure_calls_listener(self, dag_maker, mocker, *, session: Session):
+    def test_handle_failure_calls_listener(self, dag_maker, mocker, *, session: Session) -> None:
         class CustomOp(BaseOperator):
             def execute(self, context): ...
 
@@ -2959,7 +2959,7 @@ class TestTaskInstance:
         assert "error" in callback_args
         assert callback_args["error"] == error_message
 
-    def test_handle_failure_updates_queued_task_updates_state(self, dag_maker):
+    def test_handle_failure_updates_queued_task_updates_state(self, dag_maker) -> None:
         session = settings.Session()
         with dag_maker():
             task = EmptyOperator(task_id="mytask", retries=1)
@@ -2973,7 +2973,7 @@ class TestTaskInstance:
         assert ti.state == State.UP_FOR_RETRY
 
     @mock.patch("airflow.models.taskinstance._log_state", autospec=True)
-    def test_handle_failure_logs_the_attempt_that_continues(self, mock_log_state, dag_maker, session):
+    def test_handle_failure_logs_the_attempt_that_continues(self, mock_log_state, dag_maker, session) -> None:
         with dag_maker():
             task = EmptyOperator(task_id="mytask", retries=1)
         dr = dag_maker.create_dagrun()
@@ -2988,7 +2988,7 @@ class TestTaskInstance:
         assert retried.state == State.UP_FOR_RETRY
 
     @patch("airflow._shared.observability.metrics.stats._get_backend")
-    def test_handle_failure_no_task(self, mock_get_backend, dag_maker):
+    def test_handle_failure_no_task(self, mock_get_backend, dag_maker) -> None:
         """
         When a task instance heartbeat timeout is detected for a DAG with a parse error,
         we need to be able to run handle_failure _without_ ti.task being set
@@ -3023,7 +3023,7 @@ class TestTaskInstance:
             "operator_failures", tags={**expected_stats_tags, "operator_name": "EmptyOperator"}
         )
 
-    def test_handle_failure_task_undefined(self, create_task_instance):
+    def test_handle_failure_task_undefined(self, create_task_instance) -> None:
         """
         When the loaded taskinstance does not use refresh_from_task, the task may be undefined.
         For example:
@@ -3033,7 +3033,7 @@ class TestTaskInstance:
         del ti.task
         ti.handle_failure("test ti.task undefined")
 
-    def test_handle_failure_fail_fast(self, dag_maker, session):
+    def test_handle_failure_fail_fast(self, dag_maker, session) -> None:
         start_date = timezone.datetime(2016, 6, 1)
 
         class CustomOp(BaseOperator):
@@ -3084,7 +3084,7 @@ class TestTaskInstance:
         }
 
     @pytest.mark.parametrize("victim_state", [None, TaskInstanceState.SCHEDULED, TaskInstanceState.RUNNING])
-    def test_stop_remaining_tasks_skips_task_removed_from_dag(self, dag_maker, session, victim_state):
+    def test_stop_remaining_tasks_skips_task_removed_from_dag(self, dag_maker, session, victim_state) -> None:
         dag_id = "test_stop_remaining_tasks_skips_task_removed_from_dag"
         with dag_maker(dag_id=dag_id, fail_fast=True, serialized=True, session=session):
             EmptyOperator(task_id="boom")
@@ -3105,7 +3105,7 @@ class TestTaskInstance:
 
         assert tis["victim"].state == victim_state
 
-    def test_stop_remaining_tasks_leaves_finished_tis_unchanged(self, dag_maker, session):
+    def test_stop_remaining_tasks_leaves_finished_tis_unchanged(self, dag_maker, session) -> None:
         with dag_maker(
             dag_id="test_stop_remaining_tasks_leaves_finished_tis_unchanged",
             fail_fast=True,
@@ -3131,7 +3131,7 @@ class TestTaskInstance:
             "no_state": TaskInstanceState.SKIPPED,
         }
 
-    def test_retries_on_other_exceptions(self, dag_maker):
+    def test_retries_on_other_exceptions(self, dag_maker) -> None:
         def fail():
             raise AirflowException("maybe this will pass?")
 
@@ -3146,7 +3146,7 @@ class TestTaskInstance:
             run_task_instance(ti, task)
         assert ti.state == State.UP_FOR_RETRY
 
-    def test_set_state_up_for_retry(self, create_task_instance):
+    def test_set_state_up_for_retry(self, create_task_instance) -> None:
         ti = create_task_instance(state=State.RUNNING)
 
         start_date = timezone.utcnow()
@@ -3158,7 +3158,7 @@ class TestTaskInstance:
         assert ti.start_date < ti.end_date
         assert ti.duration > 0
 
-    def test_refresh_from_db(self, create_task_instance):
+    def test_refresh_from_db(self, create_task_instance) -> None:
         run_date = timezone.utcnow()
         hybrid_props = ["rendered_map_index", "task_display_name"]
         expected_values = {
@@ -3240,7 +3240,7 @@ class TestTaskInstance:
                     f"Key: {key} had different values. Make sure it loads it in the refresh refresh_from_db()"
                 )
 
-    def test_operator_field_with_serialization(self, create_task_instance):
+    def test_operator_field_with_serialization(self, create_task_instance) -> None:
         ti = create_task_instance()
         assert ti.task.task_type == "EmptyOperator"
         assert ti.task.operator_name == "EmptyOperator"
@@ -3256,7 +3256,7 @@ class TestTaskInstance:
         assert ser_ti.operator == "EmptyOperator"
         assert ser_ti.task.operator_name == "EmptyOperator"
 
-    def test_clear_db_references(self, session, create_task_instance):
+    def test_clear_db_references(self, session, create_task_instance) -> None:
         tables = [RenderedTaskInstanceFields, XComModel]
         ti = create_task_instance()
         ti.note = "sample note"
@@ -3279,7 +3279,7 @@ class TestTaskInstance:
 
         assert session.scalar(select(TaskInstanceNote).where(TaskInstanceNote.ti_id == ti.id)) is None
 
-    def test_skipped_task_call_on_skipped_callback(self, dag_maker):
+    def test_skipped_task_call_on_skipped_callback(self, dag_maker) -> None:
         def raise_skip_exception():
             raise AirflowSkipException
 
@@ -3307,7 +3307,7 @@ class TestTaskInstance:
         on_skipped_callback_function.assert_called_once()
         on_success_callback_function.assert_not_called()
 
-    def test_task_instance_history_is_created_when_ti_goes_for_retry(self, dag_maker, session):
+    def test_task_instance_history_is_created_when_ti_goes_for_retry(self, dag_maker, session) -> None:
         with dag_maker(serialized=True):
             task = BashOperator(
                 task_id="test_history_tab",
@@ -3335,7 +3335,7 @@ class TestTaskInstance:
         # the new try_id should be different from what's recorded in tih
         assert tih[0].id == try_id
 
-    def test_record_ti_stamps_end_date_when_unset_for_non_finished_state(self, dag_maker, session):
+    def test_record_ti_stamps_end_date_when_unset_for_non_finished_state(self, dag_maker, session) -> None:
         """record_ti() must fill in end_date/duration when archiving a non-finished TI with end_date=None."""
         archive_time = pendulum.datetime(2024, 6, 15, 12, 0, 0, tz="UTC")
         start = pendulum.datetime(2024, 6, 15, 11, 50, 0, tz="UTC")
@@ -3483,7 +3483,7 @@ class TestTaskInstance:
         assert result == expected
 
     @pytest.mark.execution_timeout(10)
-    def test_archival_preserves_attempt_and_children_and_returns_successor(self, ownership_session):
+    def test_archival_preserves_attempt_and_children_and_returns_successor(self, ownership_session) -> None:
         session = ownership_session
         attempt = session.get(TaskInstance, CURRENT_ID)
         original_try = attempt.try_number
@@ -3532,7 +3532,7 @@ class TestTaskInstance:
         )
         assert successor.working_set is True
 
-    def test_archival_carries_the_note_to_the_successor(self, ownership_session):
+    def test_archival_carries_the_note_to_the_successor(self, ownership_session) -> None:
         session = ownership_session
         attempt = session.get(TaskInstance, CURRENT_ID)
         attempt.note = "needs a look"
@@ -3545,7 +3545,7 @@ class TestTaskInstance:
         assert session.get(TaskInstance, successor.id).note == "needs a look"
         assert session.get(TaskInstance, CURRENT_ID).note == "needs a look"
 
-    def test_completing_a_restart_carries_the_note_to_the_successor(self, ownership_session):
+    def test_completing_a_restart_carries_the_note_to_the_successor(self, ownership_session) -> None:
         session = ownership_session
         attempt = session.get(TaskInstance, CURRENT_ID)
         attempt.state = TaskInstanceState.RESTARTING
@@ -3593,7 +3593,7 @@ class TestTaskInstance:
         assert set(session.scalars(select(XComModelV2.task_instance_id))) == expected
         assert set(session.scalars(select(RenderedTaskInstanceFields.task_instance_id))) == expected
 
-    def test_orm_statements_ignore_archived_attempts_unless_asked(self, ownership_session):
+    def test_orm_statements_ignore_archived_attempts_unless_asked(self, ownership_session) -> None:
         session = ownership_session
         session.expunge_all()
         include_all_attempts = {"include_all_attempts": True}
@@ -3611,7 +3611,7 @@ class TestTaskInstance:
             .execution_options(**include_all_attempts)
         )
 
-    def test_primary_key_lookups_see_archived_attempts(self, ownership_session):
+    def test_primary_key_lookups_see_archived_attempts(self, ownership_session) -> None:
         session = ownership_session
         session.expunge_all()
 
@@ -3623,7 +3623,7 @@ class TestTaskInstance:
         merged = session.merge(archived)
         assert merged is archived
 
-    def test_bulk_update_ignores_archived_attempts(self, ownership_session):
+    def test_bulk_update_ignores_archived_attempts(self, ownership_session) -> None:
         session = ownership_session
 
         updated = session.execute(update(TaskInstance).values(pid=99)).rowcount
@@ -3638,7 +3638,7 @@ class TestTaskInstance:
         assert pids[CURRENT_ID] == 99
         assert pids[HISTORY_ID] != 99
 
-    def test_archived_attempt_loads_through_relationships_and_refresh(self, ownership_session):
+    def test_archived_attempt_loads_through_relationships_and_refresh(self, ownership_session) -> None:
         session = ownership_session
         archived = session.get(TaskInstance, HISTORY_ID, execution_options={"include_all_attempts": True})
         archived.note = "kept"
@@ -3650,7 +3650,7 @@ class TestTaskInstance:
         archived.refresh_from_db(session=session)
         assert archived.working_set is None
 
-    def test_filter_for_tis_selects_only_the_current_attempt(self, ownership_session):
+    def test_filter_for_tis_selects_only_the_current_attempt(self, ownership_session) -> None:
         session = ownership_session
         historical = session.get(TaskInstance, HISTORY_ID)
 
@@ -3659,7 +3659,7 @@ class TestTaskInstance:
         assert list(selected) == [CURRENT_ID]
 
     @pytest.mark.execution_timeout(10)
-    def test_historical_attempt_keeps_its_identity_and_projectable_shape(self, ownership_session):
+    def test_historical_attempt_keeps_its_identity_and_projectable_shape(self, ownership_session) -> None:
         session = ownership_session
         historical = session.get(TaskInstance, HISTORY_ID)
 
@@ -3673,7 +3673,7 @@ class TestTaskInstance:
         assert historical.dag_version is None
 
     @pytest.mark.execution_timeout(10)
-    def test_running_clear_waits_for_restart_acknowledgement(self, ownership_session):
+    def test_running_clear_waits_for_restart_acknowledgement(self, ownership_session) -> None:
         session = ownership_session
         attempt = session.get(TaskInstance, CURRENT_ID)
         attempt.external_executor_id = "old-executor"
@@ -3839,7 +3839,7 @@ class TestTaskInstance:
 
 @pytest.mark.parametrize("pool_override", [None, "test_pool2"])
 @pytest.mark.parametrize("queue_by_policy", [None, "forced_queue"])
-def test_refresh_from_task(pool_override, queue_by_policy, monkeypatch):
+def test_refresh_from_task(pool_override, queue_by_policy, monkeypatch) -> None:
     default_queue = "test_queue"
     expected_queue = queue_by_policy or default_queue
     if queue_by_policy:
@@ -3892,7 +3892,7 @@ def test_refresh_from_task(pool_override, queue_by_policy, monkeypatch):
         pytest.param("absolute", 10, id="absolute-self-only"),
     ],
 )
-def test_refresh_from_task_with_non_serialized_operator(weight_rule, expected_weight):
+def test_refresh_from_task_with_non_serialized_operator(weight_rule, expected_weight) -> None:
     """Regression: TaskInstance must work with non-serialized operators whose weight_rule is a WeightRule enum."""
     with DAG(dag_id="test_dag"):
         root = EmptyOperator(task_id="root", priority_weight=10, weight_rule=weight_rule)
@@ -3904,7 +3904,7 @@ def test_refresh_from_task_with_non_serialized_operator(weight_rule, expected_we
     assert ti.priority_weight == expected_weight
 
 
-def test_defer_task_returns_false_when_no_start_from_trigger(create_task_instance):
+def test_defer_task_returns_false_when_no_start_from_trigger(create_task_instance) -> None:
     session = mock.MagicMock()
     ti = create_task_instance(
         dag_id="test_defer_task",
@@ -3913,7 +3913,7 @@ def test_defer_task_returns_false_when_no_start_from_trigger(create_task_instanc
     assert not ti.defer_task(session=session)
 
 
-def test_defer_task_returns_false_when_no_start_trigger_args(create_task_instance):
+def test_defer_task_returns_false_when_no_start_trigger_args(create_task_instance) -> None:
     session = mock.MagicMock()
     ti = create_task_instance(
         dag_id="test_defer_task",
@@ -3923,7 +3923,7 @@ def test_defer_task_returns_false_when_no_start_trigger_args(create_task_instanc
     assert not ti.defer_task(session=session)
 
 
-def test_defer_task(create_task_instance):
+def test_defer_task(create_task_instance) -> None:
     from airflow.models.trigger import Trigger
     from airflow.triggers.base import StartTriggerArgs
 
@@ -3961,7 +3961,7 @@ def test_defer_task(create_task_instance):
     assert ti.trigger_timeout is None
 
 
-def test_defer_task_stringifies_non_json_next_kwargs(create_task_instance):
+def test_defer_task_stringifies_non_json_next_kwargs(create_task_instance) -> None:
     from airflow.serialization.enums import stringify_encoding_keys
     from airflow.triggers.base import StartTriggerArgs
 
@@ -3985,7 +3985,7 @@ def test_defer_task_stringifies_non_json_next_kwargs(create_task_instance):
     assert ti.next_kwargs == stringify_encoding_keys(ti.start_trigger_args.next_kwargs)
 
 
-def test_defer_task_with_trigger_timeout(create_task_instance):
+def test_defer_task_with_trigger_timeout(create_task_instance) -> None:
     from airflow.models.trigger import Trigger
     from airflow.triggers.base import StartTriggerArgs
 
@@ -4161,7 +4161,7 @@ class TestTaskInstanceRelationships:
         "attr",
         ["rendered_task_instance_fields", "hitl_detail"],
     )
-    def test_noload_relationships_raise_without_joinedload(self, dag_maker, session, attr):
+    def test_noload_relationships_raise_without_joinedload(self, dag_maker, session, attr) -> None:
         """Accessing lazy='raise' relationships without joinedload should raise."""
         from sqlalchemy.exc import InvalidRequestError
 
@@ -4296,7 +4296,7 @@ class TestMappedTaskInstanceReceiveValue:
             pytest.param({"a": 1, "b": 2}, [("a", 1), ("b", 2)], id="dict"),
         ],
     )
-    def test_map_literal(self, literal, expected_outputs, dag_maker, session):
+    def test_map_literal(self, literal, expected_outputs, dag_maker, session) -> None:
         outputs = []
 
         with dag_maker(dag_id="literal", session=session) as dag:
@@ -4485,7 +4485,7 @@ class TestMappedTaskInstanceReceiveValue:
         ).all()
         assert [ti.map_index for ti in persisted] == [0, 1, 2, 3, 4]
 
-    def test_map_literal_cross_product(self, dag_maker, session):
+    def test_map_literal_cross_product(self, dag_maker, session) -> None:
         """Test a mapped task with literal cross product args expand properly."""
         outputs = []
 
@@ -4519,7 +4519,7 @@ class TestMappedTaskInstanceReceiveValue:
             dag_maker.run_ti(ti.task_id, map_index=ti.map_index, dag_run=dag_run, session=session)
         assert outputs == [(2, 5), (2, 10), (4, 5), (4, 10), (8, 5), (8, 10)]
 
-    def test_iterate_literal_cross_product(self, dag_maker, session):
+    def test_iterate_literal_cross_product(self, dag_maker, session) -> None:
         """Test an iterated task with literal cross product args properly."""
         outputs = []
 
@@ -4912,7 +4912,7 @@ class TestMappedTaskInstanceReceiveValue:
         assert ti.try_number == 1
         assert runs == [(1, 1), (2, 1), (3, 1), (2, 1), (3, 1), (3, 1)]
 
-    def test_iterate_sensor_timeout_fails_without_retry(self, dag_maker, session):
+    def test_iterate_sensor_timeout_fails_without_retry(self, dag_maker, session) -> None:
         """A poke-mode sensor timing out inside .iterate() fails the task, as it does outside."""
         with dag_maker(dag_id="iterate_sensor_timeout", session=session, serialized=True):
 
@@ -5188,7 +5188,7 @@ class TestMappedTaskInstanceReceiveValue:
             out_lines = [line.strip() for line in f]
         assert out_lines == ["hello FOO", "goodbye FOO", "hello BAR", "goodbye BAR"]
 
-    def test_xcom_pull_unmapped_task(self, dag_maker, session):
+    def test_xcom_pull_unmapped_task(self, dag_maker, session) -> None:
         """
         Test that xcom_pull from unmapped task returns single deserialized value.
 
@@ -5221,7 +5221,7 @@ class TestMappedTaskInstanceReceiveValue:
         assert isinstance(result, dict), f"Expected dict for unmapped task, got {type(result)}"
         assert result == {"key": "value"}
 
-    def test_xcom_pull_single_value_query_is_bounded(self, dag_maker, session):
+    def test_xcom_pull_single_value_query_is_bounded(self, dag_maker, session) -> None:
         """Pulling one value from one task must ask the database for one row."""
         with dag_maker(dag_id="test_xcom_pull_bounded", session=session):
             upstream = PythonOperator(task_id="unmapped_task", python_callable=lambda: {"key": "value"})
@@ -5294,7 +5294,7 @@ def test_expand_non_templated_field(dag_maker, session):
     assert "get_extra_env" in echo_task.upstream_task_ids
 
 
-def test_taskinstance_with_note(create_task_instance, session):
+def test_taskinstance_with_note(create_task_instance, session) -> None:
     ti: TaskInstance = create_task_instance(session=session)
     ti.note = "ti with note"
 
@@ -5313,7 +5313,7 @@ def test_taskinstance_with_note(create_task_instance, session):
     assert session.scalar(select(TaskInstanceNote).where(TaskInstanceNote.ti_id == ti.id)) is None
 
 
-def test__refresh_from_db_should_not_increment_try_number(dag_maker, session):
+def test__refresh_from_db_should_not_increment_try_number(dag_maker, session) -> None:
     with dag_maker():
         BashOperator(task_id="hello", bash_command="hi")
     dag_maker.create_dagrun(state="success")
@@ -5327,7 +5327,7 @@ def test__refresh_from_db_should_not_increment_try_number(dag_maker, session):
 
 
 @pytest.mark.parametrize("archived", [False, True], ids=["current", "historical"])
-def test_delete_dagversion_restricted_when_taskinstance_exists(dag_maker, session, archived):
+def test_delete_dagversion_restricted_when_taskinstance_exists(dag_maker, session, archived) -> None:
     """
     Ensure that deleting a DagVersion with existing TaskInstance references is restricted (ON DELETE RESTRICT).
     """
@@ -5368,7 +5368,7 @@ def test_delete_dagversion_restricted_when_taskinstance_exists(dag_maker, sessio
         pytest.param([], [("c", 1)], {"a", ("b", 1)}, id="group-mapped-one"),
     ],
 )
-def test_find_relevant_relatives(dag_maker, session, normal_tasks, mapped_tasks, expected):
+def test_find_relevant_relatives(dag_maker, session, normal_tasks, mapped_tasks, expected) -> None:
     # 1 -> 2[] -> 3[] -> 4
     #
     # a -> " b --> c " -> d
@@ -5404,7 +5404,7 @@ def test_find_relevant_relatives(dag_maker, session, normal_tasks, mapped_tasks,
     assert result == expected
 
 
-def test_find_relevant_relatives_with_non_mapped_task_as_tuple(dag_maker, session):
+def test_find_relevant_relatives_with_non_mapped_task_as_tuple(dag_maker, session) -> None:
     """Test that specifying a non-mapped task as a tuple doesn't raise NotMapped exception."""
     # t1 -> t2 (non-mapped) -> t3
     with dag_maker(session=session) as dag:
@@ -5429,7 +5429,7 @@ def test_find_relevant_relatives_with_non_mapped_task_as_tuple(dag_maker, sessio
     assert result == {"t1"}
 
 
-def test_register_asset_changes_in_db_no_outlets_is_a_noop(dag_maker, session):
+def test_register_asset_changes_in_db_no_outlets_is_a_noop(dag_maker, session) -> None:
     """A task with no outlets and no outlet events must not issue any queries."""
     with dag_maker(dag_id="no_outlets", schedule=None, session=session):
         EmptyOperator(task_id="hi")
@@ -5492,7 +5492,7 @@ def test_register_asset_changes_in_db_alias_asset_created_concurrently(dag_maker
     assert [a.name for a in event.source_aliases] == ["race_alias"]
 
 
-def test_when_dag_run_has_partition_then_asset_does(dag_maker, session):
+def test_when_dag_run_has_partition_then_asset_does(dag_maker, session) -> None:
     asset = Asset(name="hello")
     with dag_maker(dag_id="asset_event_tester", schedule=PartitionedAtRuntime()) as dag:
         EmptyOperator(task_id="hi", outlets=[asset])
@@ -5552,7 +5552,7 @@ def test_when_dag_run_has_partition_and_downstreams_listening_then_tables_popula
     assert pakl.target_dag_id == "asset_event_listener"
 
 
-def test_runtime_partition_key_does_not_backfill_dag_run_when_none(dag_maker, session):
+def test_runtime_partition_key_does_not_backfill_dag_run_when_none(dag_maker, session) -> None:
     """Task-emitted partition_key lands on the AssetEvent but does NOT back-fill DagRun.partition_key.
 
     DagRun.partition_key (provenance) is set by the scheduler / trigger side, not by task
@@ -5581,7 +5581,7 @@ def test_runtime_partition_key_does_not_backfill_dag_run_when_none(dag_maker, se
 
 
 @pytest.mark.backend("sqlite")
-def test_runtime_partition_key_backfill_does_not_deadlock_on_sqlite(dag_maker, session):
+def test_runtime_partition_key_backfill_does_not_deadlock_on_sqlite(dag_maker, session) -> None:
     """Regression test for the SQLite ``database is locked`` deadlock.
 
     This happens when a second connection is used to trigger while
@@ -5614,7 +5614,7 @@ def test_runtime_partition_key_backfill_does_not_deadlock_on_sqlite(dag_maker, s
     assert dr.partition_key is None
 
 
-def test_runtime_partition_key_does_not_overwrite_scheduler_partition(dag_maker, session):
+def test_runtime_partition_key_does_not_overwrite_scheduler_partition(dag_maker, session) -> None:
     """Task-emitted key lands on the AssetEvent but does NOT overwrite a scheduler-set DagRun.partition_key."""
     asset = Asset(name="hello")
     with dag_maker(dag_id="rt_pk_no_overwrite", schedule=PartitionedAtRuntime()) as dag:
@@ -5636,7 +5636,7 @@ def test_runtime_partition_key_does_not_overwrite_scheduler_partition(dag_maker,
     assert dr.partition_key == "scheduler-key"
 
 
-def test_runtime_partition_keys_fan_out_to_one_event_per_key(dag_maker, session):
+def test_runtime_partition_keys_fan_out_to_one_event_per_key(dag_maker, session) -> None:
     """Multiple distinct runtime keys produce one AssetEvent each; DagRun.partition_key stays None."""
     asset = Asset(name="hello")
     with dag_maker(dag_id="rt_pk_fan_out", schedule=None) as dag:
@@ -5660,7 +5660,7 @@ def test_runtime_partition_keys_fan_out_to_one_event_per_key(dag_maker, session)
     assert dr.partition_key is None
 
 
-def test_runtime_partition_key_inherits_dag_run_key_when_event_has_no_key(dag_maker, session):
+def test_runtime_partition_key_inherits_dag_run_key_when_event_has_no_key(dag_maker, session) -> None:
     """An outlet event without partition_key inherits DagRun.partition_key as the routing pointer.
 
     When a task emits an outlet event that carries no explicit partition_key, the resulting
@@ -5685,7 +5685,7 @@ def test_runtime_partition_key_inherits_dag_run_key_when_event_has_no_key(dag_ma
     assert event.partition_key == "from-run"
 
 
-def test_runtime_partition_key_mixed_events_for_same_asset(dag_maker, session):
+def test_runtime_partition_key_mixed_events_for_same_asset(dag_maker, session) -> None:
     """One event with an explicit key + one without produce two AssetEvents (explicit key + inherited run key)."""
     asset = Asset(name="hello")
     with dag_maker(dag_id="rt_pk_mixed", schedule=PartitionedAtRuntime()) as dag:
@@ -5708,7 +5708,7 @@ def test_runtime_partition_key_mixed_events_for_same_asset(dag_maker, session):
     assert dr.partition_key == "from-run"
 
 
-def test_runtime_partition_key_event_stays_none_when_no_key_and_no_run_key(dag_maker, session):
+def test_runtime_partition_key_event_stays_none_when_no_key_and_no_run_key(dag_maker, session) -> None:
     """Task has no partition_key and run has no partition_key -> event.partition_key is None.
 
     Pins the `is not None` guard: both sides are None so effective_pk stays None and no
@@ -5733,7 +5733,7 @@ def test_runtime_partition_key_event_stays_none_when_no_key_and_no_run_key(dag_m
     assert event.partition_key is None
 
 
-def test_runtime_partition_key_does_not_backfill_partitioned_at_runtime_run(dag_maker, session):
+def test_runtime_partition_key_does_not_backfill_partitioned_at_runtime_run(dag_maker, session) -> None:
     """Task-emitted key lands on AssetEvent but does NOT back-fill DagRun.partition_key on a PartitionedAtRuntime run.
 
     Provenance contract: DagRun.partition_key is set only at run-creation/trigger time.
@@ -6131,7 +6131,7 @@ def test_clear_task_instances_replaces_execution_started_deadline_when_cleared_t
     assert session.scalar(select(Callback.id).where(Callback.id == original_callback_id)) is None
 
 
-def test_clear_task_instances_skips_deadline_with_unresolvable_interval(dag_maker, session):
+def test_clear_task_instances_skips_deadline_with_unresolvable_interval(dag_maker, session) -> None:
     """A variable-backed interval that cannot be resolved must not abort the clear.
 
     ``SerializedVariableInterval.resolve()`` raises ``ValueError`` when the Airflow Variable is
@@ -6283,7 +6283,7 @@ def test_clear_task_instances_recalculates_custom_queued_deadlines(
         assert deadline.deadline_time == original_deadline_time
 
 
-def test_clear_task_instances_skips_deadline_whose_reference_raises(dag_maker, session, monkeypatch):
+def test_clear_task_instances_skips_deadline_whose_reference_raises(dag_maker, session, monkeypatch) -> None:
     """A clear must survive a custom reference that raises while it is being re-anchored.
 
     The evaluation is the Dag author's own code and is reached straight from the clear API, so
@@ -6358,7 +6358,7 @@ def test_clear_task_instances_skips_deadline_whose_reference_raises(dag_maker, s
     assert args[0] == deadline.id
 
 
-def test_get_dagrun_loaded_but_none_returns_dagrun(dag_maker, session):
+def test_get_dagrun_loaded_but_none_returns_dagrun(dag_maker, session) -> None:
     """
     Test that `get_dagrun()` fetches `DagRun` from DB when the `dag_run`
     relationship is marked as loaded but unset (`None`).
@@ -6465,12 +6465,12 @@ class TestMakeTaskCarrier:
         ):
             yield
 
-    def test_make_task_carrier_returns_traceparent(self):
+    def test_make_task_carrier_returns_traceparent(self) -> None:
         carrier = new_task_run_carrier(new_dagrun_trace_carrier())
         assert isinstance(carrier, dict)
         assert "traceparent" in carrier
 
-    def test_make_task_carrier_child_of_parent(self):
+    def test_make_task_carrier_child_of_parent(self) -> None:
         parent_carrier = new_dagrun_trace_carrier()
         child_carrier = new_task_run_carrier(parent_carrier)
 
@@ -6484,14 +6484,14 @@ class TestMakeTaskCarrier:
         assert child_trace_id == parent_trace_id
         assert child_trace_id != 0
 
-    def test_make_task_carrier_with_none_carrier(self):
+    def test_make_task_carrier_with_none_carrier(self) -> None:
         carrier = new_task_run_carrier(None)
         assert isinstance(carrier, dict)
         assert "traceparent" in carrier
 
 
 @pytest.mark.parametrize("is_stub", [True, False])
-def test_refresh_from_task_copies_is_stub(is_stub):
+def test_refresh_from_task_copies_is_stub(is_stub) -> None:
     """ti_run gates on the row, so the flag has to travel from the task to the TaskInstance."""
     ser_task = create_scheduler_operator(EmptyOperator(task_id="empty"))
     ser_task.is_stub = is_stub
@@ -6506,7 +6506,7 @@ def test_refresh_from_task_copies_is_stub(is_stub):
     ("decorator", "expected"),
     [pytest.param(task.stub, True, id="stub"), pytest.param(task, False, id="regular")],
 )
-def test_scheduled_task_instances_carry_is_stub(dag_maker, decorator, expected):
+def test_scheduled_task_instances_carry_is_stub(dag_maker, decorator, expected) -> None:
     """A scheduled row carries the flag, whichever of the two write paths filled it in."""
     with dag_maker("test_scheduled_is_stub", serialized=True):
 
@@ -6522,7 +6522,7 @@ def test_scheduled_task_instances_carry_is_stub(dag_maker, decorator, expected):
 
 @pytest.mark.db_test
 @pytest.mark.parametrize("is_stub", [True, False])
-def test_insert_mapping_carries_is_stub(dag_maker, session, is_stub):
+def test_insert_mapping_carries_is_stub(dag_maker, session, is_stub) -> None:
     """The scheduler bulk-inserts rows from this mapping, so the flag has to be in it."""
     with dag_maker("test_insert_mapping_is_stub"):
         EmptyOperator(task_id="t1")
@@ -6545,7 +6545,7 @@ def test_insert_mapping_carries_is_stub(dag_maker, session, is_stub):
 
 
 @pytest.mark.db_test
-def test_insert_mapping_includes_context_carrier(dag_maker, session):
+def test_insert_mapping_includes_context_carrier(dag_maker, session) -> None:
     """insert_mapping should include a context_carrier with a traceparent derived from the dag run."""
     provider = TracerProvider()
     real_tracer = provider.get_tracer("airflow.models.taskinstance")
@@ -6578,7 +6578,7 @@ def test_insert_mapping_includes_context_carrier(dag_maker, session):
 
 
 @pytest.mark.db_test
-def test_clear_task_instances_resets_context_carrier(dag_maker, session):
+def test_clear_task_instances_resets_context_carrier(dag_maker, session) -> None:
     """clear_task_instances should assign fresh context carriers to both the TI and its dag run."""
     provider = TracerProvider()
     real_tracer = provider.get_tracer("airflow.models.taskinstance")
@@ -6609,7 +6609,7 @@ def test_clear_task_instances_resets_context_carrier(dag_maker, session):
 @pytest.mark.parametrize(
     "state", [TaskInstanceState.SUCCESS, TaskInstanceState.FAILED, TaskInstanceState.SKIPPED]
 )
-def test_set_state_clears_retry_policy_columns_when_leaving_up_for_retry(dag_maker, session, state):
+def test_set_state_clears_retry_policy_columns_when_leaving_up_for_retry(dag_maker, session, state) -> None:
     """A retry marked terminal by hand never runs, so it must not keep the previous attempt's values."""
     with dag_maker("test_set_state_retry_policy_columns"):
         EmptyOperator(task_id="t1")
@@ -6627,7 +6627,7 @@ def test_set_state_clears_retry_policy_columns_when_leaving_up_for_retry(dag_mak
 
 
 @pytest.mark.db_test
-def test_set_state_keeps_retry_policy_columns_while_up_for_retry(dag_maker, session):
+def test_set_state_keeps_retry_policy_columns_while_up_for_retry(dag_maker, session) -> None:
     """next_retry_datetime() reads the override while the task waits, so a re-set must not clear it."""
     with dag_maker("test_set_state_keeps_retry_policy_columns"):
         EmptyOperator(task_id="t1")
@@ -6645,7 +6645,7 @@ def test_set_state_keeps_retry_policy_columns_while_up_for_retry(dag_maker, sess
 
 
 @pytest.mark.db_test
-def test_clear_task_instances_clears_retry_policy_columns(dag_maker, session):
+def test_clear_task_instances_clears_retry_policy_columns(dag_maker, session) -> None:
     """Neither column may survive the clear."""
     with dag_maker("test_clear_retry_policy_columns"):
         EmptyOperator(task_id="t1")
@@ -6674,7 +6674,7 @@ def test_clear_task_instances_clears_retry_policy_columns(dag_maker, session):
 
 
 @pytest.mark.db_test
-def test_clear_task_instances_preserves_detail_level(dag_maker, session):
+def test_clear_task_instances_preserves_detail_level(dag_maker, session) -> None:
     """clear_task_instances should produce a new context_carrier that keeps the detail level from dag run conf."""
     from airflow._shared.observability.traces import (
         TASK_SPAN_DETAIL_LEVEL_KEY,
@@ -6697,7 +6697,7 @@ def test_clear_task_instances_preserves_detail_level(dag_maker, session):
 
 @pytest.mark.db_test
 @pytest.mark.parametrize("flag", [True, False])
-def test_clear_task_instances_honors_trace_sampled_conf(dag_maker, session, flag):
+def test_clear_task_instances_honors_trace_sampled_conf(dag_maker, session, flag) -> None:
     """The regenerated carrier honors the airflow/trace_sampled override from dag run conf."""
     with dag_maker("test_clear_trace_sampled"):
         EmptyOperator(task_id="t1")
@@ -6714,7 +6714,7 @@ def test_clear_task_instances_honors_trace_sampled_conf(dag_maker, session, flag
 
 
 @pytest.mark.db_test
-def test_clear_task_instances_keeps_external_parent_trace(dag_maker, session):
+def test_clear_task_instances_keeps_external_parent_trace(dag_maker, session) -> None:
     """The regenerated carrier keeps riding the external trace from airflow/dagrun_parent_trace_context."""
     external_trace_id = "11111111111111111111111111111111"
     with dag_maker("test_clear_parent_trace"):
@@ -6734,7 +6734,7 @@ def test_clear_task_instances_keeps_external_parent_trace(dag_maker, session):
 
 
 @pytest.mark.db_test
-def test_task_instance_repr_does_not_raise_for_deferred_columns(dag_maker, session):
+def test_task_instance_repr_does_not_raise_for_deferred_columns(dag_maker, session) -> None:
     """``TaskInstance.__repr__`` must survive *any* deferred column it reads.
 
     Regression test for issue #67813: the scheduler's orphaned-task adoption loaded
@@ -6816,12 +6816,12 @@ def display_coordinates_tis(dag_maker, session):
         pytest.param(("body.step", 2), False, {"iteration": 2}, id="unmapped loop-body task"),
     ],
 )
-def test_display_coordinates(display_coordinates_tis, key, include_unmapped, expected):
+def test_display_coordinates(display_coordinates_tis, key, include_unmapped, expected) -> None:
     ti = display_coordinates_tis[key]
     assert ti.get_display_coordinates(include_unmapped=include_unmapped) == expected
 
 
-def test_display_coordinates_of_a_mapped_loop_body_task_keep_the_region(display_coordinates_tis):
+def test_display_coordinates_of_a_mapped_loop_body_task_keep_the_region(display_coordinates_tis) -> None:
     ti = display_coordinates_tis["body.inner_mapped", 2]
     assert ti.get_display_coordinates() == {"region_id": str(ti.region_id), "region_index": 1}
 
@@ -6852,7 +6852,7 @@ def test_display_coordinates_without_the_task_definition(
         assert coordinates == {"region_id": str(ti.region_id), "region_index": 1}
 
 
-def test_mapped_task_outside_a_loop_is_described_by_its_map_index(display_coordinates_tis):
+def test_mapped_task_outside_a_loop_is_described_by_its_map_index(display_coordinates_tis) -> None:
     ti = display_coordinates_tis["mapped", 1]
     note = TaskInstanceNote(content="note")
     note.task_instance = ti
@@ -6862,7 +6862,7 @@ def test_mapped_task_outside_a_loop_is_described_by_its_map_index(display_coordi
 
 
 class TestTaskInstanceStatsTagsTeamName:
-    def test_stats_tags_without_team_name(self, dag_maker, session):
+    def test_stats_tags_without_team_name(self, dag_maker, session) -> None:
         """stats_tags should not include team_name when the dag run has no team_name."""
         with dag_maker("test_dag"):
             EmptyOperator(task_id="my_task")
@@ -6872,7 +6872,7 @@ class TestTaskInstanceStatsTagsTeamName:
         assert "team_name" not in tags
         assert tags == {"dag_id": "test_dag", "task_id": "my_task", "run_type": dr.run_type}
 
-    def test_stats_tags_with_team_name(self, dag_maker, session):
+    def test_stats_tags_with_team_name(self, dag_maker, session) -> None:
         """stats_tags takes team_name from the dag run's stats_tags."""
         with dag_maker("test_dag"):
             EmptyOperator(task_id="my_task")
@@ -6888,7 +6888,7 @@ class TestTaskInstanceStatsTagsTeamName:
             "run_type": dr.run_type,
         }
 
-    def test_stats_tags_with_none_team_name(self, dag_maker, session):
+    def test_stats_tags_with_none_team_name(self, dag_maker, session) -> None:
         """stats_tags should not include team_name when the dag run's team_name is None."""
         with dag_maker("test_dag"):
             EmptyOperator(task_id="my_task")
@@ -6899,7 +6899,7 @@ class TestTaskInstanceStatsTagsTeamName:
         assert "team_name" not in tags
 
     @conf_vars({("metrics", "dag_tags_in_metrics"): "True"})
-    def test_stats_tags_match_worker_tag_set(self, dag_maker, session):
+    def test_stats_tags_match_worker_tag_set(self, dag_maker, session) -> None:
         """ti_failures (and other ti.* metrics) are emitted from both the worker
         (RuntimeTaskInstance.stats_tags) and the scheduler (TaskInstance.stats_tags); both must produce
         the same tag set. The worker side is asserted in test_task_runner.py
@@ -6966,7 +6966,7 @@ class TestTaskInstanceStatsTagsTeamName:
             tags=expected_tags,
         )
 
-    def test_emit_state_change_metric_names_unsupported_state(self, dag_maker, session):
+    def test_emit_state_change_metric_names_unsupported_state(self, dag_maker, session) -> None:
         with dag_maker("test_dag"):
             EmptyOperator(task_id="my_task")
         ti = dag_maker.create_dagrun().get_task_instance("my_task", session=session)
@@ -7030,7 +7030,7 @@ def test_failure_listener_receives_failed_try_before_rotation(
         assert ti.external_executor_id == "previous-worker"
 
 
-def test_archive_decides_from_the_state_committed_after_the_lock(completed_loop, session):
+def test_archive_decides_from_the_state_committed_after_the_lock(completed_loop, session) -> None:
     dr, loop, _ = completed_loop
     stale = next(
         ti
@@ -7054,7 +7054,7 @@ def test_archive_decides_from_the_state_committed_after_the_lock(completed_loop,
     assert stale.end_date is not None
 
 
-def test_mapped_archival_ack_uses_fork_facts_when_definition_is_missing(loop_run, session):
+def test_mapped_archival_ack_uses_fork_facts_when_definition_is_missing(loop_run, session) -> None:
     dr, dag, loop, root, tis, iteration = loop_run
     archiving = next(
         ti for ti in tis if ti.task_id == "body.process" and iteration(ti) == 4 and ti.region_index == 0

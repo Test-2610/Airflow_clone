@@ -26,12 +26,12 @@ from airflow.providers.microsoft.winrm.hooks.winrm import WinRMHook
 
 
 class TestWinRMHook:
-    def test_get_conn_missing_remote_host(self):
+    def test_get_conn_missing_remote_host(self) -> None:
         with pytest.raises(AirflowException):
             WinRMHook().get_conn()
 
     @patch("airflow.providers.microsoft.winrm.hooks.winrm.Protocol")
-    def test_get_conn_error(self, mock_protocol):
+    def test_get_conn_error(self, mock_protocol) -> None:
         mock_protocol.side_effect = Exception("Error")
 
         with pytest.raises(AirflowException):
@@ -66,7 +66,7 @@ class TestWinRMHook:
                }""",
         ),
     )
-    def test_get_conn_from_connection(self, mock_get_connection, mock_protocol):
+    def test_get_conn_from_connection(self, mock_get_connection, mock_protocol) -> None:
         connection = mock_get_connection.return_value
         winrm_hook = WinRMHook(ssh_conn_id="conn_id")
 
@@ -95,7 +95,7 @@ class TestWinRMHook:
 
     @patch("airflow.providers.microsoft.winrm.hooks.winrm.getuser", return_value="user")
     @patch("airflow.providers.microsoft.winrm.hooks.winrm.Protocol")
-    def test_get_conn_no_username(self, mock_protocol, mock_getuser):
+    def test_get_conn_no_username(self, mock_protocol, mock_getuser) -> None:
         winrm_hook = WinRMHook(remote_host="host", password="password")
 
         winrm_hook.get_conn()
@@ -103,7 +103,7 @@ class TestWinRMHook:
         assert mock_getuser.return_value == winrm_hook.username
 
     @patch("airflow.providers.microsoft.winrm.hooks.winrm.Protocol")
-    def test_get_conn_no_endpoint(self, mock_protocol):
+    def test_get_conn_no_endpoint(self, mock_protocol) -> None:
         winrm_hook = WinRMHook(remote_host="host", password="password")
 
         winrm_hook.get_conn()
@@ -139,7 +139,7 @@ class TestWinRMHook:
                   }""",
         ),
     )
-    def test_run_with_stdout(self, mock_get_connection, mock_protocol):
+    def test_run_with_stdout(self, mock_get_connection, mock_protocol) -> None:
         winrm_hook = WinRMHook(ssh_conn_id="conn_id")
 
         mock_protocol.return_value.run_command = MagicMock(return_value="command_id")
@@ -182,7 +182,7 @@ class TestWinRMHook:
                   }""",
         ),
     )
-    def test_run_without_stdout_and_working_dir(self, mock_get_connection, mock_protocol):
+    def test_run_without_stdout_and_working_dir(self, mock_get_connection, mock_protocol) -> None:
         winrm_hook = WinRMHook(ssh_conn_id="conn_id")
         working_dir = "c:\\test"
         mock_protocol.return_value.run_command = MagicMock(return_value="command_id")

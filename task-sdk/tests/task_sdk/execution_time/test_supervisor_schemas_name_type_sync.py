@@ -59,7 +59,7 @@ SUPERVISOR_UNIONS = [
 
 
 @pytest.mark.parametrize("union", SUPERVISOR_UNIONS)
-def test_class_name_matches_type_literal(union):
+def test_class_name_matches_type_literal(union) -> None:
     """For every member, ``cls.__name__`` must equal its ``type`` Literal value."""
     mismatches: list[str] = []
     for member in _members_of_union(union):

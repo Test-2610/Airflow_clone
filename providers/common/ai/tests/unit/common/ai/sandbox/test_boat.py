@@ -207,7 +207,7 @@ def test_missing_sdk_error_is_actionable():
         ({"request_timeout": 0}, "request_timeout"),
     ],
 )
-def test_constructor_rejects_invalid_values(kwargs, message):
+def test_constructor_rejects_invalid_values(kwargs, message) -> None:
     with pytest.raises(ValueError, match=message):
         BoatSandboxBackend(**kwargs)
 
@@ -237,7 +237,7 @@ def test_request_timeout_bounds_every_api_call(clock):
     assert sent(api.delete_sandbox) == [12.5]
 
 
-def test_a_stalled_api_call_is_sent_once():
+def test_a_stalled_api_call_is_sent_once() -> None:
     """Each call gets one attempt, so its HTTP timeout bounds it and the deadline it was given holds."""
     with socket.create_server(("127.0.0.1", 0), backlog=8) as server:
         with mock.patch.dict(
@@ -261,7 +261,7 @@ def test_a_stalled_api_call_is_sent_once():
 
 
 @pytest.mark.parametrize("status", [413, 429, 503])
-def test_a_retry_after_answer_is_not_slept_on_and_resent(status):
+def test_a_retry_after_answer_is_not_slept_on_and_resent(status) -> None:
     """A Retry-After answer comes back to the backend at once instead of being slept out and resent."""
     hits = []
 
@@ -300,7 +300,7 @@ def test_a_retry_after_answer_is_not_slept_on_and_resent(status):
 class TestCredentials:
     @mock.patch(_BASE_HOOK, autospec=True)
     @mock.patch("boat_sdk.ApiClient", autospec=True)
-    def test_construction_reads_no_credentials_and_opens_no_client(self, api_client, hook):
+    def test_construction_reads_no_credentials_and_opens_no_client(self, api_client, hook) -> None:
         with mock.patch.dict("os.environ", {}, clear=True):
             BoatSandboxBackend()
             BoatSandboxBackend(boat_conn_id="my_boat")
@@ -312,7 +312,7 @@ class TestCredentials:
     @mock.patch("boat_sdk.api.boat_api.BoatApi", autospec=True)
     @mock.patch("boat_sdk.ApiClient", autospec=True)
     @mock.patch("boat_sdk.Configuration", autospec=True)
-    def test_environment_key_and_base_url_are_read(self, configuration, _client, boat_api, hook):
+    def test_environment_key_and_base_url_are_read(self, configuration, _client, boat_api, hook) -> None:
         with mock.patch.dict(
             "os.environ",
             {"BOAT_API_KEY": " env-key ", "BOAT_BASE_URL": "https://custom.example/api/v1/"},
@@ -353,7 +353,7 @@ class TestCredentials:
 
     @pytest.mark.parametrize("password", [None, ""])
     @mock.patch(_BASE_HOOK, autospec=True)
-    def test_connection_without_password_is_terminal(self, hook, password):
+    def test_connection_without_password_is_terminal(self, hook, password) -> None:
         hook.get_connection.return_value = SimpleNamespace(password=password, host=None)
 
         with pytest.raises(SandboxTerminalError, match="'my_boat' has no password"):
@@ -372,7 +372,7 @@ class TestCredentials:
     )
     @mock.patch(_BASE_HOOK, autospec=True)
     @mock.patch("boat_sdk.ApiClient", autospec=True)
-    def test_connection_host_without_a_scheme_is_terminal(self, api_client, hook, host):
+    def test_connection_host_without_a_scheme_is_terminal(self, api_client, hook, host) -> None:
         hook.get_connection.return_value = SimpleNamespace(password="conn-key", host=host)
 
         with pytest.raises(
@@ -384,7 +384,7 @@ class TestCredentials:
 
     @pytest.mark.parametrize("base_url", ["boat.dev/api/v1", "127.0.0.1:8080/api/v1"])
     @mock.patch("boat_sdk.ApiClient", autospec=True)
-    def test_environment_base_url_without_a_scheme_is_terminal(self, api_client, base_url):
+    def test_environment_base_url_without_a_scheme_is_terminal(self, api_client, base_url) -> None:
         with mock.patch.dict("os.environ", {"BOAT_API_KEY": "env-key", "BOAT_BASE_URL": base_url}):
             with pytest.raises(
                 SandboxTerminalError, match="BOAT_BASE_URL .* has no http:// or https:// scheme"
@@ -396,7 +396,7 @@ class TestCredentials:
     @mock.patch("boat_sdk.api.boat_api.BoatApi", autospec=True)
     @mock.patch("boat_sdk.ApiClient", autospec=True)
     @mock.patch("boat_sdk.Configuration", autospec=True)
-    def test_client_is_resolved_once_and_cached(self, configuration, _client, _boat_api):
+    def test_client_is_resolved_once_and_cached(self, configuration, _client, _boat_api) -> None:
         with mock.patch.dict("os.environ", {"BOAT_API_KEY": "env-key"}, clear=False):
             backend = BoatSandboxBackend()
             backend._get_api()
@@ -406,7 +406,7 @@ class TestCredentials:
             host="https://boat.dev/api/v1", access_token="env-key", retries=mock.ANY
         )
 
-    def test_missing_api_key_is_terminal(self):
+    def test_missing_api_key_is_terminal(self) -> None:
         with mock.patch.dict("os.environ", {"BOAT_API_KEY": ""}, clear=False):
             with pytest.raises(SandboxTerminalError, match="BOAT_API_KEY is not set"):
                 BoatSandboxBackend()._get_api()
@@ -432,7 +432,7 @@ class TestCreate:
             ),
         ],
     )
-    def test_a_spec_it_cannot_carry_is_refused_before_provisioning(self, spec, match):
+    def test_a_spec_it_cannot_carry_is_refused_before_provisioning(self, spec, match) -> None:
         backend, api = _backend_with_api()
 
         with pytest.raises(SandboxTerminalError, match=match):
@@ -440,7 +440,7 @@ class TestCreate:
 
         api.create.assert_not_called()
 
-    def test_spec_and_sizing_are_passed_at_creation(self):
+    def test_spec_and_sizing_are_passed_at_creation(self) -> None:
         backend, api = _backend_with_api(machine_type="small", ttl_seconds=120)
         api.create.return_value = _created("bx_created1")
         api.get_without_preload_content.return_value = _sandbox_info("ready")
@@ -458,7 +458,7 @@ class TestCreate:
         api.get_without_preload_content.assert_called_once_with("bx_created1", _request_timeout=30.0)
         assert api.update.called
 
-    def test_none_spec_is_allowed(self):
+    def test_none_spec_is_allowed(self) -> None:
         backend, api = _backend_with_api()
         api.create.return_value = _created("bx_created1")
         api.get_without_preload_content.return_value = _sandbox_info("ready")
@@ -477,7 +477,7 @@ class TestCreate:
             pytest.param({"org": " acme "}, "acme", id="named"),
         ],
     )
-    def test_the_sandbox_is_billed_to_the_chosen_wallet(self, kwargs, org):
+    def test_the_sandbox_is_billed_to_the_chosen_wallet(self, kwargs, org) -> None:
         backend, api = _backend_with_api(**kwargs)
         api.create.return_value = _created("bx_created1")
         api.get_without_preload_content.return_value = _sandbox_info("ready")
@@ -486,7 +486,7 @@ class TestCreate:
 
         assert api.create.call_args.kwargs["create_sandbox_request"].to_dict()["org"] == org
 
-    def test_an_sdk_that_cannot_turn_monitoring_off_is_refused(self, monkeypatch):
+    def test_an_sdk_that_cannot_turn_monitoring_off_is_refused(self, monkeypatch) -> None:
         # boat-sdk 1.9.2's request model: it has no monitoring field to send.
         old_request = type("CreateSandboxRequest", (), {"model_fields": {"no_env": None, "snapshots": None}})
         monkeypatch.setattr("boat_sdk.models.create_sandbox_request.CreateSandboxRequest", old_request)
@@ -514,7 +514,7 @@ class TestCreate:
             ),
         ],
     )
-    def test_a_sandbox_that_never_becomes_ready_is_destroyed(self, clock, polls, match):
+    def test_a_sandbox_that_never_becomes_ready_is_destroyed(self, clock, polls, match) -> None:
         backend, api = _backend_with_api()
         api.create.return_value = _created("bx_stuck01")
         api.get_without_preload_content.side_effect = polls
@@ -526,7 +526,7 @@ class TestCreate:
         # still tear this sandbox down.
         api.delete_sandbox.assert_called_once_with("bx_stuck01", "bx_stuck01", _request_timeout=mock.ANY)
 
-    def test_each_readiness_poll_is_bounded_by_what_is_left_of_ready_timeout(self, clock):
+    def test_each_readiness_poll_is_bounded_by_what_is_left_of_ready_timeout(self, clock) -> None:
         backend, api = _backend_with_api(ready_timeout=5)
         api.create.return_value = _created("bx_stuck01")
         api.get_without_preload_content.return_value = _sandbox_info("provisioning")
@@ -541,7 +541,7 @@ class TestCreate:
         assert clock[0] == 5.0
         api.delete_sandbox.assert_called_once_with("bx_stuck01", "bx_stuck01", _request_timeout=mock.ANY)
 
-    def test_an_unnameable_sandbox_is_still_created(self):
+    def test_an_unnameable_sandbox_is_still_created(self) -> None:
         backend, api = _backend_with_api()
         api.create.return_value = _created("bx_created1")
         api.get_without_preload_content.return_value = _sandbox_info("ready")
@@ -557,7 +557,7 @@ class TestCreate:
             pytest.param(0, id="never_sent"),
         ],
     )
-    def test_a_refused_create_is_terminal_and_not_retried(self, status):
+    def test_a_refused_create_is_terminal_and_not_retried(self, status) -> None:
         backend, api = _backend_with_api()
         api.create.side_effect = _api_error(status)
 
@@ -566,7 +566,7 @@ class TestCreate:
 
         api.create.assert_called_once()
 
-    def test_each_create_sends_its_own_idempotency_key(self):
+    def test_each_create_sends_its_own_idempotency_key(self) -> None:
         backend, api = _backend_with_api()
         api.create.side_effect = [_created("bx_created1"), _created("bx_created2")]
         api.get_without_preload_content.return_value = _sandbox_info("ready")
@@ -592,7 +592,7 @@ class TestCreate:
             ),
         ],
     )
-    def test_a_lost_create_answer_is_retried_with_the_same_key(self, clock, lost):
+    def test_a_lost_create_answer_is_retried_with_the_same_key(self, clock, lost) -> None:
         backend, api = _backend_with_api()
         # Boat answers a repeated key and body with the sandbox the first request created.
         api.create.side_effect = _answer_creates(clock, lost, _created("bx_created1"))
@@ -615,7 +615,7 @@ class TestCreate:
             ),
         ],
     )
-    def test_a_create_whose_retry_also_fails_is_terminal(self, clock, retry_error):
+    def test_a_create_whose_retry_also_fails_is_terminal(self, clock, retry_error) -> None:
         backend, api = _backend_with_api()
         api.create.side_effect = _answer_creates(clock, _api_error(503), retry_error)
 
@@ -672,7 +672,7 @@ class TestCreate:
         assert sent(api.get_without_preload_content) == [3.0, 1.0]
         assert clock[0] == 10.0
 
-    def test_a_create_lost_at_the_deadline_is_retried_and_its_sandbox_deleted(self, clock):
+    def test_a_create_lost_at_the_deadline_is_retried_and_its_sandbox_deleted(self, clock) -> None:
         backend, api = _backend_with_api(ready_timeout=2, request_timeout=5)
         api.create.side_effect = _answer_creates(clock, _read_timeout(), _created("bx_late01"))
 
@@ -704,7 +704,7 @@ class TestCreate:
         assert backend.create(spec=SandboxSpec(block_network=False)) == "bx_created1"
         assert api.create.call_args.kwargs["_request_timeout"] == 5
 
-    def test_api_error_reason_is_surfaced(self):
+    def test_api_error_reason_is_surfaced(self) -> None:
         backend, api = _backend_with_api()
         api.create.side_effect = _api_error(
             402,
@@ -729,7 +729,7 @@ class TestCreate:
             backend.create(spec=SandboxSpec(block_network=False))
 
     @pytest.mark.parametrize("body", [None, "", "<html>gateway</html>", "[]", '{"error": "not_a_dict"}'])
-    def test_unparseable_error_body_is_ignored(self, body):
+    def test_unparseable_error_body_is_ignored(self, body) -> None:
         backend, api = _backend_with_api()
         api.create.side_effect = _api_error(500, body)
 
@@ -737,14 +737,14 @@ class TestCreate:
             backend.create(spec=SandboxSpec(block_network=False))
 
     @pytest.mark.parametrize("state", ["ready", "idle", "running"])
-    def test_confirm_exists_accepts_a_runnable_state(self, state):
+    def test_confirm_exists_accepts_a_runnable_state(self, state) -> None:
         backend, api = _backend_with_api()
         api.get_without_preload_content.return_value = _sandbox_info(state)
 
         backend._confirm_sandbox_exists("bx_1")
 
     @pytest.mark.parametrize("state", ["archiving", "archived", "error"])
-    def test_confirm_exists_rejects_a_sandbox_that_cannot_run(self, state):
+    def test_confirm_exists_rejects_a_sandbox_that_cannot_run(self, state) -> None:
         backend, api = _backend_with_api()
         api.get_without_preload_content.return_value = _sandbox_info(state)
 
@@ -831,7 +831,7 @@ class TestRunCommand:
             pytest.param('printf "%s" "$SPEC_MARKER"', "kept", id="spec_env_applied_after_it"),
         ],
     )
-    def test_the_command_runs_with_the_guests_login_profile(self, tmp_path, command, expected):
+    def test_the_command_runs_with_the_guests_login_profile(self, tmp_path, command, expected) -> None:
         (tmp_path / ".bash_profile").write_text(
             "PROFILE_ONLY=from-profile\n"
             "profile_function() { printf from-function; }\n"
@@ -890,7 +890,7 @@ class TestRunCommand:
         assert getattr(result, stream) == expected
         assert getattr(result, f"{stream}_truncated") is truncated
 
-    def test_spec_environment_is_exported_into_every_command(self):
+    def test_spec_environment_is_exported_into_every_command(self) -> None:
         backend, api = _backend_with_api()
         api.create.return_value = _created("bx_env01")
         api.get_without_preload_content.return_value = _sandbox_info("ready")
@@ -901,7 +901,7 @@ class TestRunCommand:
 
         assert "export SPEC_MARKER=kept" in api.command.call_args.args[1].command
 
-    def test_a_detached_command_response_is_terminal(self):
+    def test_a_detached_command_response_is_terminal(self) -> None:
         backend, api = _backend_with_api()
         api.command.return_value = SimpleNamespace(actual_instance=SimpleNamespace(id="cmd_1"))
 
@@ -953,7 +953,7 @@ class TestRunCommand:
         assert not result.sandbox_terminated
         api.delete_sandbox.assert_not_called()
 
-    def test_boats_own_deadline_destroys_the_sandbox(self):
+    def test_boats_own_deadline_destroys_the_sandbox(self) -> None:
         backend, api = _backend_with_api()
         api.command.return_value = _command_response(exit_code=None, timed_out=True)
 
@@ -983,7 +983,7 @@ class TestRunCommand:
             ),
         ],
     )
-    def test_a_missing_exit_status_is_explained(self, signal, oom_killed, stderr, expected):
+    def test_a_missing_exit_status_is_explained(self, signal, oom_killed, stderr, expected) -> None:
         backend, api = _backend_with_api()
         api.command.return_value = _command_response(
             exit_code=None, signal=signal, oom_killed=oom_killed, stderr=stderr
@@ -993,7 +993,7 @@ class TestRunCommand:
 
         assert (result.exit_code, result.stderr, result.timed_out) == (-1, expected, False)
 
-    def test_boats_own_deadline_with_a_failed_delete_is_terminal(self):
+    def test_boats_own_deadline_with_a_failed_delete_is_terminal(self) -> None:
         backend, api = _backend_with_api()
         api.command.return_value = _command_response(exit_code=None, timed_out=True)
         api.delete_sandbox.side_effect = _api_error(500)
@@ -1003,7 +1003,7 @@ class TestRunCommand:
 
 
 class TestFiles:
-    def test_read_file_caps_the_transfer_inside_the_guest(self):
+    def test_read_file_caps_the_transfer_inside_the_guest(self) -> None:
         backend, api = _backend_with_api()
         payload = b"hello-world"
         api.command.return_value = _command_response(
@@ -1017,7 +1017,7 @@ class TestFiles:
         assert f"head -c {64 + 1} --" in api.command.call_args.args[1].command
         assert api.read_file.called is False
 
-    def test_read_file_rejects_a_file_over_budget(self):
+    def test_read_file_rejects_a_file_over_budget(self) -> None:
         backend, api = _backend_with_api()
         payload = b"hello-world"
         api.command.return_value = _command_response(
@@ -1027,7 +1027,7 @@ class TestFiles:
         with pytest.raises(SandboxFileTooLargeError):
             backend.read_file("bx_1", "/tmp/a.txt", max_bytes=4)
 
-    def test_missing_file_is_recoverable(self):
+    def test_missing_file_is_recoverable(self) -> None:
         backend, api = _backend_with_api()
         api.command.return_value = _command_response(exit_code=66)
 
@@ -1035,7 +1035,7 @@ class TestFiles:
             backend.read_file("bx_1", "/tmp/missing", max_bytes=10)
 
     @mock.patch(_MONOTONIC, autospec=True, side_effect=[0.0, 120.5])
-    def test_a_read_stopped_at_its_deadline_is_recoverable(self, _monotonic):
+    def test_a_read_stopped_at_its_deadline_is_recoverable(self, _monotonic) -> None:
         # A FIFO passes the stat check and then blocks head -c until the deadline.
         backend, api = _backend_with_api()
         api.command.return_value = _command_response(exit_code=124)
@@ -1085,7 +1085,7 @@ class TestFiles:
 
         assert type(raised.value) is expected
 
-    def test_write_file_uses_base64_and_creates_only_the_parents(self, tmp_path):
+    def test_write_file_uses_base64_and_creates_only_the_parents(self, tmp_path) -> None:
         backend, api = _backend_with_api()
         api.command.return_value = _command_response()
         path = tmp_path / "it's a dir" / "nested" / "file.bin"
@@ -1101,7 +1101,7 @@ class TestFiles:
         assert write_request.encoding == "base64"
         assert base64.b64decode(write_request.content) == b"\x00\x01"
 
-    def test_write_file_stops_when_the_parent_directory_cannot_be_made(self):
+    def test_write_file_stops_when_the_parent_directory_cannot_be_made(self) -> None:
         backend, api = _backend_with_api()
         api.command.return_value = _command_response(
             exit_code=1, stderr="mkdir: cannot create directory '/opt/app': Permission denied\n"
@@ -1113,7 +1113,7 @@ class TestFiles:
         assert not isinstance(raised.value, SandboxTerminalError)
         api.write_file.assert_not_called()
 
-    def test_write_file_is_terminal_when_boats_deadline_ends_the_mkdir(self):
+    def test_write_file_is_terminal_when_boats_deadline_ends_the_mkdir(self) -> None:
         backend, api = _backend_with_api()
         api.command.return_value = _command_response(exit_code=None, timed_out=True)
 
@@ -1145,7 +1145,7 @@ class TestFiles:
             pytest.param(_api_error(500), False, SandboxTerminalError, "HTTP 500", id="server_error"),
         ],
     )
-    def test_write_file_maps_api_errors(self, error, sandbox_gone, expected, match):
+    def test_write_file_maps_api_errors(self, error, sandbox_gone, expected, match) -> None:
         backend, api = _backend_with_api()
         api.command.return_value = _command_response()
         api.write_file.side_effect = error
@@ -1162,7 +1162,7 @@ class TestFiles:
 
 class TestDestroy:
     @pytest.mark.parametrize("error", [None, _api_error(404)], ids=["accepted", "already_gone"])
-    def test_delete_clears_retained_environment(self, error):
+    def test_delete_clears_retained_environment(self, error) -> None:
         backend, api = _backend_with_api()
         backend._sandbox_env["bx_1"] = {"SPEC_MARKER": "kept"}
         api.delete_sandbox.side_effect = error
@@ -1171,14 +1171,14 @@ class TestDestroy:
 
         assert "bx_1" not in backend._sandbox_env
 
-    def test_delete_sends_the_sandbox_id_as_its_own_confirmation(self):
+    def test_delete_sends_the_sandbox_id_as_its_own_confirmation(self) -> None:
         backend, api = _backend_with_api()
 
         backend.destroy("bx_gone01")
 
         api.delete_sandbox.assert_called_once_with("bx_gone01", "bx_gone01", _request_timeout=mock.ANY)
 
-    def test_a_failed_delete_is_terminal(self):
+    def test_a_failed_delete_is_terminal(self) -> None:
         backend, api = _backend_with_api()
         api.delete_sandbox.side_effect = _api_error(500)
 

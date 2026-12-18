@@ -30,7 +30,7 @@ from airflow.providers.amazon.aws.sensors.kinesis_analytics import (
 
 
 class TestKinesisAnalyticsV2CustomWaiters:
-    def test_service_waiters(self):
+    def test_service_waiters(self) -> None:
         assert "application_start_complete" in KinesisAnalyticsV2Hook().list_waiters()
         assert "application_stop_complete" in KinesisAnalyticsV2Hook().list_waiters()
 
@@ -52,18 +52,18 @@ class TestKinesisAnalyticsV2ApplicationStartWaiter(TestKinesisAnalyticsV2CustomW
             yield mock_getter
 
     @pytest.mark.parametrize("state", KinesisAnalyticsV2StartApplicationCompletedSensor.SUCCESS_STATES)
-    def test_start_application_complete(self, state, mock_describe_application):
+    def test_start_application_complete(self, state, mock_describe_application) -> None:
         mock_describe_application.return_value = {"ApplicationDetail": {"ApplicationStatus": state}}
 
         KinesisAnalyticsV2Hook().get_waiter(self.WAITER_NAME).wait(ApplicationName=self.APPLICATION_NAME)
 
     @pytest.mark.parametrize("state", KinesisAnalyticsV2StartApplicationCompletedSensor.FAILURE_STATES)
-    def test_start_application_complete_failed(self, state, mock_describe_application):
+    def test_start_application_complete_failed(self, state, mock_describe_application) -> None:
         mock_describe_application.return_value = {"ApplicationDetail": {"ApplicationStatus": state}}
         with pytest.raises(botocore.exceptions.WaiterError):
             KinesisAnalyticsV2Hook().get_waiter(self.WAITER_NAME).wait(ApplicationName=self.APPLICATION_NAME)
 
-    def test_start_application_complete_wait(self, mock_describe_application):
+    def test_start_application_complete_wait(self, mock_describe_application) -> None:
         wait = {"ApplicationDetail": {"ApplicationStatus": "STARTING"}}
         success = {"ApplicationDetail": {"ApplicationStatus": "RUNNING"}}
 
@@ -84,18 +84,18 @@ class TestKinesisAnalyticsV2ApplicationStopWaiter(TestKinesisAnalyticsV2CustomWa
             yield mock_getter
 
     @pytest.mark.parametrize("state", KinesisAnalyticsV2StopApplicationCompletedSensor.SUCCESS_STATES)
-    def test_stop_application_complete(self, state, mock_describe_application):
+    def test_stop_application_complete(self, state, mock_describe_application) -> None:
         mock_describe_application.return_value = {"ApplicationDetail": {"ApplicationStatus": state}}
 
         KinesisAnalyticsV2Hook().get_waiter(self.WAITER_NAME).wait(ApplicationName=self.APPLICATION_NAME)
 
     @pytest.mark.parametrize("state", KinesisAnalyticsV2StopApplicationCompletedSensor.FAILURE_STATES)
-    def test_stop_application_complete_failed(self, state, mock_describe_application):
+    def test_stop_application_complete_failed(self, state, mock_describe_application) -> None:
         mock_describe_application.return_value = {"ApplicationDetail": {"ApplicationStatus": state}}
         with pytest.raises(botocore.exceptions.WaiterError):
             KinesisAnalyticsV2Hook().get_waiter(self.WAITER_NAME).wait(ApplicationName=self.APPLICATION_NAME)
 
-    def test_stop_application_complete_wait(self, mock_describe_application):
+    def test_stop_application_complete_wait(self, mock_describe_application) -> None:
         wait = {"ApplicationDetail": {"ApplicationStatus": "STOPPING"}}
         success = {"ApplicationDetail": {"ApplicationStatus": "READY"}}
 

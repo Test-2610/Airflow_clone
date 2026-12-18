@@ -138,7 +138,7 @@ def search_service():
 
 
 class TestAzureAISearchHook:
-    def test_connection_form_widgets(self):
+    def test_connection_form_widgets(self) -> None:
         pytest.importorskip("flask_appbuilder")
         widgets = AzureAISearchHook.get_connection_form_widgets()
 
@@ -150,7 +150,7 @@ class TestAzureAISearchHook:
             "workload_identity_tenant_id",
         }
 
-    def test_ui_field_behaviour(self):
+    def test_ui_field_behaviour(self) -> None:
         behaviour = AzureAISearchHook.get_ui_field_behaviour()
 
         assert behaviour["hidden_fields"] == ["schema", "port"]
@@ -161,14 +161,14 @@ class TestAzureAISearchHook:
         }
 
     @pytest.mark.parametrize("batch_size", [0, 1001, -5, True, 2.5, "abc"])
-    def test_batch_size_is_refused_when_the_hook_is_built(self, batch_size):
+    def test_batch_size_is_refused_when_the_hook_is_built(self, batch_size) -> None:
         with pytest.raises(ValueError, match="batch_size must be"):
             AzureAISearchHook(CONN_ID, index="idx", batch_size=batch_size)
 
 
 @pytest.mark.asyncio
 class TestAzureAISearchHookAsync:
-    async def test_client_is_bound_to_the_index_with_an_api_key(self, search_service):
+    async def test_client_is_bound_to_the_index_with_an_api_key(self, search_service) -> None:
         hook = AzureAISearchHook(CONN_ID, index="my-index")
 
         async with hook.get_async_conn() as client:
@@ -181,19 +181,19 @@ class TestAzureAISearchHookAsync:
         assert client.closed
 
     @pytest.mark.parametrize("host", [ENDPOINT, f"{ENDPOINT}/", HOST])
-    async def test_endpoint_from_the_host(self, search_service, host):
+    async def test_endpoint_from_the_host(self, search_service, host) -> None:
         search_service.set_connection(host=host, password="api-key")
 
         await AzureAISearchHook(CONN_ID).count()
 
         assert search_service.clients[0].endpoint == ENDPOINT
 
-    async def test_index_from_the_extra(self, search_service):
+    async def test_index_from_the_extra(self, search_service) -> None:
         await AzureAISearchHook(CONN_ID).count()
 
         assert search_service.clients[0].index_name == "idx"
 
-    async def test_index_from_the_prefixed_extra(self, search_service):
+    async def test_index_from_the_prefixed_extra(self, search_service) -> None:
         search_service.set_connection(password="api-key", extra={"extra__azure_ai_search__index": "legacy"})
 
         await AzureAISearchHook(CONN_ID).count()
@@ -221,13 +221,13 @@ class TestAzureAISearchHookAsync:
             pytest.param(None, {"index": "idx", "tenantId": "tenant"}, id="no-secret"),
         ],
     )
-    async def test_incomplete_service_principal(self, search_service, password, extra):
+    async def test_incomplete_service_principal(self, search_service, password, extra) -> None:
         search_service.set_connection(login="client-id", password=password, extra=extra)
 
         with pytest.raises(ValueError, match="must all be provided"):
             await AzureAISearchHook(CONN_ID).count()
 
-    async def test_password_without_client_id_is_an_api_key(self, search_service):
+    async def test_password_without_client_id_is_an_api_key(self, search_service) -> None:
         search_service.set_connection(password="api-key", extra={"index": "idx", "tenantId": "tenant"})
 
         await AzureAISearchHook(CONN_ID).count()
@@ -235,7 +235,7 @@ class TestAzureAISearchHookAsync:
         assert isinstance(search_service.clients[0].credential, AzureKeyCredential)
 
     @mock.patch(f"{MODULE}.get_async_default_azure_credential", autospec=True)
-    async def test_default_azure_credential_without_secret(self, mock_default, search_service):
+    async def test_default_azure_credential_without_secret(self, mock_default, search_service) -> None:
         mock_default.return_value.close = mock.AsyncMock()
         search_service.set_connection(
             extra={
@@ -253,20 +253,20 @@ class TestAzureAISearchHookAsync:
         assert search_service.clients[0].credential is mock_default.return_value
         mock_default.return_value.close.assert_awaited_once()
 
-    async def test_missing_index(self, search_service):
+    async def test_missing_index(self, search_service) -> None:
         search_service.set_connection(password="api-key", extra={})
 
         with pytest.raises(ValueError, match="No index"):
             await AzureAISearchHook(CONN_ID).count()
 
-    async def test_missing_endpoint(self, search_service):
+    async def test_missing_endpoint(self, search_service) -> None:
         search_service.set_connection(host="", password="api-key")
 
         with pytest.raises(ValueError, match="no search service endpoint"):
             await AzureAISearchHook(CONN_ID).count()
 
     @mock.patch(f"{MODULE}.get_async_extra_dejson", autospec=True)
-    async def test_extra_is_read_through_the_async_helper(self, mock_extra, search_service):
+    async def test_extra_is_read_through_the_async_helper(self, mock_extra, search_service) -> None:
         # Connection.extra_dejson masks through a synchronous call to the Task SDK, which is not
         # safe on the event loop of an async task.
         mock_extra.return_value = {"index": "from-helper"}
@@ -276,7 +276,7 @@ class TestAzureAISearchHookAsync:
         mock_extra.assert_awaited_once()
         assert search_service.clients[0].index_name == "from-helper"
 
-    async def test_search_yields_every_document_without_search_metadata(self, search_service):
+    async def test_search_yields_every_document_without_search_metadata(self, search_service) -> None:
         search_service.documents = docs(2500)
 
         found = [document async for document in AzureAISearchHook(CONN_ID).search(select=["id", "title"])]
@@ -288,7 +288,7 @@ class TestAzureAISearchHookAsync:
         ]
         assert search_service.clients[0].closed
 
-    async def test_search_with_a_filter_and_an_order(self, search_service):
+    async def test_search_with_a_filter_and_an_order(self, search_service) -> None:
         search_service.documents = [{"id": "1", "category": "report"}, {"id": "2", "category": None}]
 
         found = [
@@ -308,13 +308,13 @@ class TestAzureAISearchHookAsync:
             }
         ]
 
-    async def test_count(self, search_service):
+    async def test_count(self, search_service) -> None:
         search_service.documents = docs(42)
 
         assert await AzureAISearchHook(CONN_ID).count() == 42
         assert search_service.clients[0].searches == []
 
-    async def test_count_with_a_filter(self, search_service):
+    async def test_count_with_a_filter(self, search_service) -> None:
         search_service.documents = [{"id": "1", "category": "report"}, {"id": "2", "category": None}]
 
         assert await AzureAISearchHook(CONN_ID).count(filter="category eq 'report'") == 1
@@ -322,14 +322,14 @@ class TestAzureAISearchHookAsync:
             {"search_text": "*", "filter": "category eq 'report'", "include_total_count": True, "top": 0}
         ]
 
-    async def test_get_document(self, search_service):
+    async def test_get_document(self, search_service) -> None:
         search_service.documents = docs(3)
         hook = AzureAISearchHook(CONN_ID)
 
         assert await hook.get_document("2") == {"id": "2", "title": "title 2", "category": None}
         assert await hook.get_document("9") is None
 
-    async def test_get_document_with_select(self, search_service):
+    async def test_get_document_with_select(self, search_service) -> None:
         search_service.documents = docs(3)
 
         document = await AzureAISearchHook(CONN_ID).get_document("2", select=["id", "title"])
@@ -345,7 +345,7 @@ class TestAzureAISearchHookAsync:
             ("delete", "delete_documents"),
         ],
     )
-    async def test_writes_in_batches_of_1000(self, search_service, method, sdk_method):
+    async def test_writes_in_batches_of_1000(self, search_service, method, sdk_method) -> None:
         written = await getattr(AzureAISearchHook(CONN_ID), method)(docs(2001))
 
         assert written == 2001
@@ -356,13 +356,13 @@ class TestAzureAISearchHookAsync:
             (sdk_method, 1),
         ]
 
-    async def test_writes_a_generator(self, search_service):
+    async def test_writes_a_generator(self, search_service) -> None:
         written = await AzureAISearchHook(CONN_ID, batch_size=2).upload(document for document in docs(3))
 
         assert written == 3
         assert [len(batch) for _, batch in search_service.clients[0].writes] == [2, 1]
 
-    async def test_rejected_documents_raise(self, search_service):
+    async def test_rejected_documents_raise(self, search_service) -> None:
         search_service.reject = {"1"}
 
         with pytest.raises(
@@ -371,7 +371,7 @@ class TestAzureAISearchHookAsync:
         ):
             await AzureAISearchHook(CONN_ID).merge(docs(3))
 
-    async def test_batch_size_from_the_hook(self, search_service):
+    async def test_batch_size_from_the_hook(self, search_service) -> None:
         search_service.set_connection(password="api-key", extra={"index": "idx", "batch_size": 3})
 
         await AzureAISearchHook(CONN_ID, batch_size=2).upload(docs(5))
@@ -379,7 +379,7 @@ class TestAzureAISearchHookAsync:
         assert [len(batch) for _, batch in search_service.clients[0].writes] == [2, 2, 1]
 
     @pytest.mark.parametrize("batch_size", [3, "3"])
-    async def test_batch_size_from_the_extra(self, search_service, batch_size):
+    async def test_batch_size_from_the_extra(self, search_service, batch_size) -> None:
         search_service.set_connection(password="api-key", extra={"index": "idx", "batch_size": batch_size})
 
         await AzureAISearchHook(CONN_ID).upload(docs(5))

@@ -40,14 +40,14 @@ def _parse_extra_dict(hook: SSHHookAsync, extra: dict, host: str = "test.host") 
 
 
 class TestSSHHookAsync:
-    def test_init_with_conn_id(self):
+    def test_init_with_conn_id(self) -> None:
         """Test initialization with connection ID."""
         hook = SSHHookAsync(ssh_conn_id="test_ssh_conn")
         assert hook.ssh_conn_id == "test_ssh_conn"
         assert hook.host is None
         assert hook.port is None
 
-    def test_init_with_overrides(self):
+    def test_init_with_overrides(self) -> None:
         """Test initialization with parameter overrides."""
         hook = SSHHookAsync(
             ssh_conn_id="test_ssh_conn",
@@ -61,33 +61,33 @@ class TestSSHHookAsync:
         assert hook.username == "testuser"
         assert hook.password == "testpass"
 
-    def test_init_default_known_hosts(self):
+    def test_init_default_known_hosts(self) -> None:
         """Test default known_hosts path."""
         hook = SSHHookAsync(ssh_conn_id="test_conn")
         assert "known_hosts" in str(hook.known_hosts)
 
-    def test_parse_extras_key_file(self):
+    def test_parse_extras_key_file(self) -> None:
         """Test parsing key_file from connection extras."""
         hook = SSHHookAsync(ssh_conn_id="test_conn")
 
         _parse_extra_dict(hook, {"key_file": "/path/to/key"})
         assert hook.key_file == "/path/to/key"
 
-    def test_parse_extras_no_host_key_check(self):
+    def test_parse_extras_no_host_key_check(self) -> None:
         """Test parsing no_host_key_check from connection extras."""
         hook = SSHHookAsync(ssh_conn_id="test_conn")
 
         _parse_extra_dict(hook, {"no_host_key_check": "true"})
         assert hook.known_hosts == "none"
 
-    def test_parse_extras_no_host_key_check_defaults_to_false(self):
+    def test_parse_extras_no_host_key_check_defaults_to_false(self) -> None:
         """A connection that omits ``no_host_key_check`` keeps host key verification enabled."""
         hook = SSHHookAsync(ssh_conn_id="test_conn")
 
         _parse_extra_dict(hook, {})
         assert hook.known_hosts != "none"
 
-    def test_parse_extras_honours_deprecated_alias(self):
+    def test_parse_extras_honours_deprecated_alias(self) -> None:
         """``ignore_hostkey_verification`` keeps working on the async path too."""
         hook = SSHHookAsync(ssh_conn_id="test_conn")
 
@@ -95,7 +95,7 @@ class TestSSHHookAsync:
             _parse_extra_dict(hook, {"ignore_hostkey_verification": True})
         assert hook.known_hosts == "none"
 
-    def test_parse_extras_canonical_key_wins_over_alias(self):
+    def test_parse_extras_canonical_key_wins_over_alias(self) -> None:
         """``no_host_key_check`` takes precedence and suppresses the deprecation warning."""
         hook = SSHHookAsync(ssh_conn_id="test_conn")
 
@@ -104,42 +104,42 @@ class TestSSHHookAsync:
             _parse_extra_dict(hook, {"no_host_key_check": False, "ignore_hostkey_verification": True})
         assert hook.known_hosts != "none"
 
-    def test_parse_extras_host_key_uses_host_override(self):
+    def test_parse_extras_host_key_uses_host_override(self) -> None:
         """The known_hosts entry names the host actually connected to, not the connection's host."""
         hook = SSHHookAsync(ssh_conn_id="test_conn", host="override.example")
 
         _parse_extra_dict(hook, {"host_key": "ssh-ed25519 AAAAC3..."}, host="connection.example")
         assert hook.known_hosts == b"override.example ssh-ed25519 AAAAC3..."
 
-    def test_parse_extras_bare_host_key_is_rsa(self):
+    def test_parse_extras_bare_host_key_is_rsa(self) -> None:
         """A bare base64 host key is RSA, as on the sync hook, and asyncssh needs the type."""
         hook = SSHHookAsync(ssh_conn_id="test_conn")
 
         _parse_extra_dict(hook, {"host_key": "AAAAB3NzaC1yc2E"})
         assert hook.known_hosts == b"test.host ssh-rsa AAAAB3NzaC1yc2E"
 
-    def test_parse_extras_host_key(self):
+    def test_parse_extras_host_key(self) -> None:
         """Test parsing host_key from connection extras."""
         hook = SSHHookAsync(ssh_conn_id="test_conn")
 
         _parse_extra_dict(hook, {"host_key": " ssh-rsa AAAAB3... user@host ", "no_host_key_check": "false"})
         assert hook.known_hosts == b"test.host ssh-rsa AAAAB3..."
 
-    def test_parse_extras_dss_host_key_raises(self):
+    def test_parse_extras_dss_host_key_raises(self) -> None:
         """Test that ssh-dss host_key is rejected."""
         hook = SSHHookAsync(ssh_conn_id="test_conn")
 
         with pytest.raises(ValueError, match="DSA/DSS host keys"):
             _parse_extra_dict(hook, {"host_key": "ssh-dss\tAAAAB3...", "no_host_key_check": "false"})
 
-    def test_parse_extras_host_key_with_no_check_raises(self):
+    def test_parse_extras_host_key_with_no_check_raises(self) -> None:
         """Test that host_key with no_host_key_check raises error."""
         hook = SSHHookAsync(ssh_conn_id="test_conn")
 
         with pytest.raises(ValueError, match="Host key check was skipped"):
             _parse_extra_dict(hook, {"host_key": "ssh-rsa AAAAB3...", "no_host_key_check": "true"})
 
-    def test_parse_extras_private_key(self):
+    def test_parse_extras_private_key(self) -> None:
         """Test parsing private_key from connection extras."""
         hook = SSHHookAsync(ssh_conn_id="test_conn")
         test_key = "test-private-key-content"
@@ -148,7 +148,7 @@ class TestSSHHookAsync:
         assert hook.private_key == test_key
 
     @pytest.mark.asyncio
-    async def test_get_conn_builds_config(self):
+    async def test_get_conn_builds_config(self) -> None:
         """Test that _get_conn builds correct connection config."""
         hook = SSHHookAsync(
             ssh_conn_id="test_conn",
@@ -224,7 +224,7 @@ class TestSSHHookAsync:
 
         assert mock_connect.call_args.kwargs["compression_algs"] == compression_algs
 
-    def test_asyncssh_offers_no_compression_first_by_default(self):
+    def test_asyncssh_offers_no_compression_first_by_default(self) -> None:
         """
         ``_get_conn`` passes its own list because asyncssh prefers ``none`` from 2.18, the floor.
 
@@ -251,7 +251,7 @@ class TestSSHHookAsync:
         assert "known_hosts" not in mock_connect.call_args.kwargs
 
     @pytest.mark.asyncio
-    async def test_run_command(self):
+    async def test_run_command(self) -> None:
         """Test running a command."""
         hook = SSHHookAsync(ssh_conn_id="test_conn")
 
@@ -274,7 +274,7 @@ class TestSSHHookAsync:
             mock_conn.run.assert_called_once_with("echo test", timeout=None, check=False)
 
     @pytest.mark.asyncio
-    async def test_run_command_output(self):
+    async def test_run_command_output(self) -> None:
         """Test running a command and getting output."""
         hook = SSHHookAsync(ssh_conn_id="test_conn")
 
@@ -283,7 +283,7 @@ class TestSSHHookAsync:
             assert output == "test output"
 
     @pytest.mark.asyncio
-    async def test_get_tunnel(self):
+    async def test_get_tunnel(self) -> None:
         """Test that get_tunnel returns an AsyncSSHTunnel."""
         from airflow.providers.ssh.tunnel import AsyncSSHTunnel
 
@@ -296,7 +296,7 @@ class TestSSHHookAsync:
             assert isinstance(tunnel, AsyncSSHTunnel)
 
     @pytest.mark.asyncio
-    async def test_get_tunnel_async_context_manager(self):
+    async def test_get_tunnel_async_context_manager(self) -> None:
         """Test AsyncSSHTunnel as async context manager with local_bind_port."""
 
         hook = SSHHookAsync(ssh_conn_id="test_conn")
@@ -323,7 +323,7 @@ class TestSSHHookAsync:
         mock_ssh_conn.wait_closed.assert_called_once()
 
     @pytest.mark.asyncio
-    async def test_get_tunnel_with_local_port(self):
+    async def test_get_tunnel_with_local_port(self) -> None:
         """Test AsyncSSHTunnel with explicit local port."""
         hook = SSHHookAsync(ssh_conn_id="test_conn")
 

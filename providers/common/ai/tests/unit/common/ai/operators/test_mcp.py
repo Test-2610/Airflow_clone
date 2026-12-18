@@ -43,20 +43,20 @@ def _result(*content, structured=None):
 
 
 class TestBuildXcomValue:
-    def test_prefers_structured_content(self):
+    def test_prefers_structured_content(self) -> None:
         result = _result(TextContent(type="text", text='{"id": "LIN-1"}'), structured={"id": "LIN-1"})
 
         assert _build_xcom_value(result) == {"id": "LIN-1"}
 
-    def test_joins_text_blocks_without_structured_content(self):
+    def test_joins_text_blocks_without_structured_content(self) -> None:
         result = _result(TextContent(type="text", text="first"), TextContent(type="text", text="second"))
 
         assert _build_xcom_value(result) == "first\nsecond"
 
-    def test_empty_content_is_an_empty_string(self):
+    def test_empty_content_is_an_empty_string(self) -> None:
         assert _build_xcom_value(_result()) == ""
 
-    def test_keeps_every_block_when_one_is_not_text(self):
+    def test_keeps_every_block_when_one_is_not_text(self) -> None:
         result = _result(
             TextContent(type="text", text="chart"),
             ImageContent(type="image", data="aGk=", mimeType="image/png"),
@@ -69,7 +69,7 @@ class TestBuildXcomValue:
 
 
 class TestMCPToolOperator:
-    def test_template_fields_render(self):
+    def test_template_fields_render(self) -> None:
         op = MCPToolOperator(
             task_id="t",
             mcp_conn_id="{{ params.conn }}",
@@ -106,7 +106,7 @@ class TestMCPToolOperator:
         assert op.hook.env_provider is env_provider
         assert op.hook.tool_prefix == ""
 
-    def test_execute_calls_the_tool_once_and_returns_the_default_value(self):
+    def test_execute_calls_the_tool_once_and_returns_the_default_value(self) -> None:
         op = MCPToolOperator(task_id="t", tool_name="add", arguments={"a": 1, "b": 2}, timeout=9)
         with patch.object(MCPHook, "call_tool", return_value=_result(structured={"result": 3})) as call:
             assert op.execute(context={}) == {"result": 3}
@@ -127,7 +127,7 @@ class TestMCPToolOperator:
 
         assert seen == {"result": result, "ds": "2026-12-02"}
 
-    def test_log_response_logs_the_default_value(self):
+    def test_log_response_logs_the_default_value(self) -> None:
         op = MCPToolOperator(task_id="t", tool_name="echo", log_response=True)
         with (
             patch.object(MCPHook, "call_tool", return_value=_result(TextContent(type="text", text="hi"))),
@@ -137,7 +137,7 @@ class TestMCPToolOperator:
 
         log_info.assert_any_call("MCP tool %r returned: %s", "echo", "hi")
 
-    def test_log_response_logs_the_filtered_value(self):
+    def test_log_response_logs_the_filtered_value(self) -> None:
         op = MCPToolOperator(
             task_id="t", tool_name="echo", log_response=True, response_filter=lambda result: "filtered"
         )
@@ -149,7 +149,7 @@ class TestMCPToolOperator:
 
         log_info.assert_any_call("MCP tool %r returned: %s", "echo", "filtered")
 
-    def test_does_not_log_the_response_by_default(self):
+    def test_does_not_log_the_response_by_default(self) -> None:
         op = MCPToolOperator(task_id="t", tool_name="echo")
         with (
             patch.object(MCPHook, "call_tool", return_value=_result(TextContent(type="text", text="hi"))),
@@ -159,7 +159,7 @@ class TestMCPToolOperator:
 
         assert all("returned" not in call.args[0] for call in log_info.call_args_list)
 
-    def test_runs_against_a_real_stdio_server(self):
+    def test_runs_against_a_real_stdio_server(self) -> None:
         pytest.importorskip("mcp.server.mcpserver")
         conn = Connection(
             conn_id="test_mcp",

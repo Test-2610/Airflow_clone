@@ -44,7 +44,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
 
     # --- __init__ tests ---
 
-    def test_inherits_aws_base_hook(self):
+    def test_inherits_aws_base_hook(self) -> None:
         """Hook extends AwsBaseHook with client_type='datazone'."""
         from airflow.providers.amazon.aws.hooks.base_aws import AwsBaseHook
 
@@ -53,7 +53,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
 
     # --- start_notebook_run ---
 
-    def test_start_notebook_run_minimal(self):
+    def test_start_notebook_run_minimal(self) -> None:
         """Start run with only required params."""
         self.mock_client.start_notebook_run.return_value = {"notebookRunId": NOTEBOOK_RUN_ID}
 
@@ -73,7 +73,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
         assert "timeoutConfiguration" not in call_kwargs
         assert "triggerSource" not in call_kwargs
 
-    def test_start_notebook_run_all_params(self):
+    def test_start_notebook_run_all_params(self) -> None:
         """Start run with all optional params provided."""
         self.mock_client.start_notebook_run.return_value = {"notebookRunId": NOTEBOOK_RUN_ID}
 
@@ -96,7 +96,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
         assert call_kwargs["timeoutConfiguration"] == {"runTimeoutInMinutes": 120}
         assert call_kwargs["triggerSource"] == {"type": "WORKFLOW", "name": "my_dag"}
 
-    def test_start_notebook_run_auto_generates_client_token(self):
+    def test_start_notebook_run_auto_generates_client_token(self) -> None:
         """client_token is auto-generated as a UUID when not provided."""
         self.mock_client.start_notebook_run.return_value = {}
 
@@ -112,7 +112,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
 
     # --- get_notebook_run ---
 
-    def test_get_notebook_run(self):
+    def test_get_notebook_run(self) -> None:
         """get_notebook_run passes correct params to the client."""
         expected = {"status": "SUCCEEDED", "notebookRunId": NOTEBOOK_RUN_ID}
         self.mock_client.get_notebook_run.return_value = expected
@@ -127,33 +127,33 @@ class TestSageMakerUnifiedStudioNotebookHook:
 
     # --- _handle_status ---
 
-    def test_handle_status_in_progress(self):
+    def test_handle_status_in_progress(self) -> None:
         """In-progress statuses return None."""
         for status in ("QUEUED", "STARTING", "RUNNING", "STOPPING"):
             result = self.hook._handle_status(NOTEBOOK_RUN_ID, status, "")
             assert result is None
 
-    def test_handle_status_succeeded(self):
+    def test_handle_status_succeeded(self) -> None:
         """SUCCEEDED status returns success dict."""
         result = self.hook._handle_status(NOTEBOOK_RUN_ID, "SUCCEEDED", "")
         assert result == {"Status": "SUCCEEDED", "NotebookRunId": NOTEBOOK_RUN_ID}
 
-    def test_handle_status_stopped(self):
+    def test_handle_status_stopped(self) -> None:
         """STOPPED is a terminal non-success status and raises RuntimeError."""
         with pytest.raises(RuntimeError):
             self.hook._handle_status(NOTEBOOK_RUN_ID, "STOPPED", "")
 
-    def test_handle_status_failed_with_error_message(self):
+    def test_handle_status_failed_with_error_message(self) -> None:
         """FAILED status with error message raises RuntimeError with that message."""
         with pytest.raises(RuntimeError, match="Something went wrong"):
             self.hook._handle_status(NOTEBOOK_RUN_ID, "FAILED", "Something went wrong")
 
-    def test_handle_status_failed_empty_error_message(self):
+    def test_handle_status_failed_empty_error_message(self) -> None:
         """FAILED status with empty error message raises RuntimeError with status info."""
         with pytest.raises(RuntimeError, match=f"Exiting notebook run {NOTEBOOK_RUN_ID}. Status: FAILED"):
             self.hook._handle_status(NOTEBOOK_RUN_ID, "FAILED", "")
 
-    def test_handle_status_unexpected(self):
+    def test_handle_status_unexpected(self) -> None:
         """Unexpected status raises RuntimeError."""
         with pytest.raises(RuntimeError, match=f"Exiting notebook run {NOTEBOOK_RUN_ID}. Status: UNKNOWN"):
             self.hook._handle_status(NOTEBOOK_RUN_ID, "UNKNOWN", "")
@@ -161,7 +161,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
     # --- wait_for_notebook_run ---
 
     @patch(f"{HOOK_MODULE}.time.sleep")
-    def test_wait_for_notebook_run_immediate_success(self, mock_sleep):
+    def test_wait_for_notebook_run_immediate_success(self, mock_sleep) -> None:
         """Run completes on first poll."""
         self.mock_client.get_notebook_run.return_value = {"status": "SUCCEEDED"}
 
@@ -171,7 +171,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
         mock_sleep.assert_not_called()
 
     @patch(f"{HOOK_MODULE}.time.sleep")
-    def test_wait_for_notebook_run_polls_then_succeeds(self, mock_sleep):
+    def test_wait_for_notebook_run_polls_then_succeeds(self, mock_sleep) -> None:
         """Run is in progress for a few polls then completes."""
         self.mock_client.get_notebook_run.side_effect = [
             {"status": "QUEUED"},
@@ -186,7 +186,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
         assert mock_sleep.call_count == 3
 
     @patch(f"{HOOK_MODULE}.time.sleep")
-    def test_wait_for_notebook_run_fails(self, mock_sleep):
+    def test_wait_for_notebook_run_fails(self, mock_sleep) -> None:
         """Run fails with an error message."""
         self.mock_client.get_notebook_run.return_value = {
             "status": "FAILED",
@@ -197,7 +197,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
             self.hook.wait_for_notebook_run(NOTEBOOK_RUN_ID, domain_identifier=DOMAIN_ID, waiter_delay=5)
 
     @patch(f"{HOOK_MODULE}.time.sleep")
-    def test_wait_for_notebook_run_timeout(self, mock_sleep):
+    def test_wait_for_notebook_run_timeout(self, mock_sleep) -> None:
         """Run times out after max attempts."""
         self.mock_client.get_notebook_run.return_value = {"status": "RUNNING"}
 
@@ -212,7 +212,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
         assert self.mock_client.get_notebook_run.call_count == 12
 
     @patch(f"{HOOK_MODULE}.time.sleep")
-    def test_wait_for_notebook_run_default_timeout(self, mock_sleep):
+    def test_wait_for_notebook_run_default_timeout(self, mock_sleep) -> None:
         """Default waiter_max_attempts derived from 12-hour timeout."""
         self.mock_client.get_notebook_run.return_value = {"status": "SUCCEEDED"}
 
@@ -223,7 +223,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
         assert result == {"Status": "SUCCEEDED", "NotebookRunId": NOTEBOOK_RUN_ID}
 
     @patch(f"{HOOK_MODULE}.time.sleep")
-    def test_wait_for_notebook_run_empty_timeout_configuration(self, mock_sleep):
+    def test_wait_for_notebook_run_empty_timeout_configuration(self, mock_sleep) -> None:
         """Empty timeout_configuration falls back to default 12-hour timeout."""
         self.mock_client.get_notebook_run.return_value = {"status": "SUCCEEDED"}
 
@@ -235,7 +235,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
 
     # --- _validate_api_availability ---
 
-    def test_validate_api_availability_missing_start_notebook_run(self):
+    def test_validate_api_availability_missing_start_notebook_run(self) -> None:
         """Raises RuntimeError when start_notebook_run is not available on the client."""
         mock_client = MagicMock(spec=[])  # no APIs available
         with patch.object(SageMakerUnifiedStudioNotebookHook, "conn", new_callable=PropertyMock) as mock_conn:
@@ -244,7 +244,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
             with pytest.raises(RuntimeError, match="start_notebook_run.*not available"):
                 hook._validate_api_availability()
 
-    def test_validate_api_availability_missing_get_notebook_run(self):
+    def test_validate_api_availability_missing_get_notebook_run(self) -> None:
         """Raises RuntimeError when get_notebook_run is not available on the client."""
         mock_client = MagicMock(spec=["start_notebook_run"])
         with patch.object(SageMakerUnifiedStudioNotebookHook, "conn", new_callable=PropertyMock) as mock_conn:
@@ -253,12 +253,12 @@ class TestSageMakerUnifiedStudioNotebookHook:
             with pytest.raises(RuntimeError, match="get_notebook_run.*not available"):
                 hook._validate_api_availability()
 
-    def test_validate_api_availability_passes_when_apis_present(self):
+    def test_validate_api_availability_passes_when_apis_present(self) -> None:
         """No exception when both required APIs are present on the client."""
         # self.mock_client is a MagicMock which has all attributes by default
         self.hook._validate_api_availability()  # Should not raise
 
-    def test_start_notebook_run_raises_when_api_unavailable(self):
+    def test_start_notebook_run_raises_when_api_unavailable(self) -> None:
         """start_notebook_run fails fast when the API is not available on the client."""
         mock_client = MagicMock(spec=[])
         with patch.object(SageMakerUnifiedStudioNotebookHook, "conn", new_callable=PropertyMock) as mock_conn:
@@ -271,7 +271,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
                     owning_project_identifier=PROJECT_ID,
                 )
 
-    def test_get_notebook_run_raises_when_api_unavailable(self):
+    def test_get_notebook_run_raises_when_api_unavailable(self) -> None:
         """get_notebook_run fails fast when the API is not available on the client."""
         mock_client = MagicMock(spec=[])
         with patch.object(SageMakerUnifiedStudioNotebookHook, "conn", new_callable=PropertyMock) as mock_conn:
@@ -314,7 +314,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
         self.mock_client.list_environment_blueprints.side_effect = list_blueprints
         self.mock_client.list_environments.side_effect = list_envs
 
-    def test_get_project_s3_path_uses_default_tooling_environment(self):
+    def test_get_project_s3_path_uses_default_tooling_environment(self) -> None:
         """Resolves bucket name from the default tooling environment's s3BucketPath."""
         env_id = "env-tooling-1"
         bucket = "my-byor-bucket"
@@ -350,7 +350,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
             identifier=env_id,
         )
 
-    def test_get_project_s3_path_picks_lowest_deployment_order(self):
+    def test_get_project_s3_path_picks_lowest_deployment_order(self) -> None:
         """Picks the env with the lowest non-null deploymentOrder, ignoring None."""
         env_id = "env-tooling-default"
         bucket = "default-bucket"
@@ -374,7 +374,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
             identifier=env_id,
         )
 
-    def test_get_project_s3_path_falls_back_to_tooling_lite(self):
+    def test_get_project_s3_path_falls_back_to_tooling_lite(self) -> None:
         """Falls back to ToolingLite when the Tooling blueprint has no envs."""
         env_id = "env-lite-1"
         bucket = "lite-bucket"
@@ -397,7 +397,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
             identifier=env_id,
         )
 
-    def test_get_project_s3_path_falls_back_to_first_when_no_deployment_order(self):
+    def test_get_project_s3_path_falls_back_to_first_when_no_deployment_order(self) -> None:
         """When envs exist but none has deploymentOrder, returns the first env."""
         env_id = "env-tooling-1"
         bucket = "first-bucket"
@@ -420,19 +420,19 @@ class TestSageMakerUnifiedStudioNotebookHook:
             identifier=env_id,
         )
 
-    def test_get_project_s3_path_raises_when_no_environments_for_either_blueprint(self):
+    def test_get_project_s3_path_raises_when_no_environments_for_either_blueprint(self) -> None:
         """Raises RuntimeError when neither Tooling nor ToolingLite has any envs."""
         self._stub_tooling_blueprint_lookup(environments=[], tooling_lite_environments=[])
         with pytest.raises(RuntimeError, match="No default Tooling or ToolingLite environment found"):
             self.hook.get_project_s3_path(DOMAIN_ID, PROJECT_ID)
 
-    def test_get_project_s3_path_raises_when_blueprint_missing(self):
+    def test_get_project_s3_path_raises_when_blueprint_missing(self) -> None:
         """Raises RuntimeError when the Tooling blueprint is not registered in the domain."""
         self.mock_client.list_environment_blueprints.return_value = {"items": []}
         with pytest.raises(RuntimeError, match="Tooling environment blueprint not found"):
             self.hook.get_project_s3_path(DOMAIN_ID, PROJECT_ID)
 
-    def test_get_project_s3_path_raises_when_resource_missing(self):
+    def test_get_project_s3_path_raises_when_resource_missing(self) -> None:
         """Raises RuntimeError when s3BucketPath is not in provisionedResources."""
         self._stub_tooling_blueprint_lookup(
             environments=[{"id": "env-1", "name": "Tooling", "deploymentOrder": 1}]
@@ -444,7 +444,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
         with pytest.raises(RuntimeError, match="s3BucketPath provisioned resource not found"):
             self.hook.get_project_s3_path(DOMAIN_ID, PROJECT_ID)
 
-    def test_get_project_s3_path_raises_when_resource_value_empty(self):
+    def test_get_project_s3_path_raises_when_resource_value_empty(self) -> None:
         """Raises RuntimeError when s3BucketPath is present but empty."""
         self._stub_tooling_blueprint_lookup(
             environments=[{"id": "env-1", "name": "Tooling", "deploymentOrder": 1}]
@@ -456,7 +456,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
         with pytest.raises(RuntimeError, match="s3BucketPath provisioned resource is empty"):
             self.hook.get_project_s3_path(DOMAIN_ID, PROJECT_ID)
 
-    def test_get_project_s3_path_raises_on_malformed_uri(self):
+    def test_get_project_s3_path_raises_on_malformed_uri(self) -> None:
         """Raises RuntimeError when s3BucketPath has an unexpected format."""
         self._stub_tooling_blueprint_lookup(
             environments=[{"id": "env-1", "name": "Tooling", "deploymentOrder": 1}]
@@ -468,7 +468,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
         with pytest.raises(RuntimeError, match="unexpected format"):
             self.hook.get_project_s3_path(DOMAIN_ID, PROJECT_ID)
 
-    def test_get_project_s3_path_wraps_client_error(self):
+    def test_get_project_s3_path_wraps_client_error(self) -> None:
         """Wraps boto ClientError from DataZone APIs in RuntimeError."""
         from botocore.exceptions import ClientError
 
@@ -493,7 +493,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
             ],
         }
 
-    def test_get_notebook_outputs_success(self):
+    def test_get_notebook_outputs_success(self) -> None:
         """Reads and parses JSON outputs from S3."""
         outputs = {"name": "Alice", "age": 42}
         bucket = "test-bucket"
@@ -512,7 +512,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
         expected_key = f"dzd_x/{PROJECT_ID}/dev/.sys/notebooks/{NOTEBOOK_ID}/runs/{NOTEBOOK_RUN_ID}/notebook_outputs.json"
         mock_s3_hook_cls.return_value.read_key.assert_called_once_with(key=expected_key, bucket_name=bucket)
 
-    def test_get_notebook_outputs_iam_mode_no_prefix(self):
+    def test_get_notebook_outputs_iam_mode_no_prefix(self) -> None:
         """IAM-mode projects (s3BucketPath is bucket-only) read from the bucket root."""
         outputs = {"name": "Alice"}
         bucket = "iam-mode-bucket"
@@ -538,7 +538,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
         expected_key = f".sys/notebooks/{NOTEBOOK_ID}/runs/{NOTEBOOK_RUN_ID}/notebook_outputs.json"
         mock_s3_hook_cls.return_value.read_key.assert_called_once_with(key=expected_key, bucket_name=bucket)
 
-    def test_get_notebook_outputs_no_such_key(self):
+    def test_get_notebook_outputs_no_such_key(self) -> None:
         """Returns empty dict when the outputs file does not exist in S3."""
         from botocore.exceptions import ClientError
 
@@ -556,7 +556,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
 
         assert result == {}
 
-    def test_get_notebook_outputs_404_error(self):
+    def test_get_notebook_outputs_404_error(self) -> None:
         """Returns empty dict when S3 returns a 404 HTTP error code."""
         from botocore.exceptions import ClientError
 
@@ -574,7 +574,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
 
         assert result == {}
 
-    def test_get_notebook_outputs_invalid_json(self):
+    def test_get_notebook_outputs_invalid_json(self) -> None:
         """Returns empty dict when S3 file contains invalid JSON."""
         self._stub_project_bucket()
 
@@ -589,7 +589,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
 
         assert result == {}
 
-    def test_get_notebook_outputs_non_dict_json(self):
+    def test_get_notebook_outputs_non_dict_json(self) -> None:
         """Returns empty dict when S3 file contains valid JSON but not a dict."""
         self._stub_project_bucket()
 
@@ -604,7 +604,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
 
         assert result == {}
 
-    def test_get_notebook_outputs_unexpected_exception(self):
+    def test_get_notebook_outputs_unexpected_exception(self) -> None:
         """Returns empty dict on unexpected S3 errors."""
         self._stub_project_bucket()
 
@@ -619,7 +619,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
 
         assert result == {}
 
-    def test_get_notebook_outputs_empty_dict(self):
+    def test_get_notebook_outputs_empty_dict(self) -> None:
         """Returns empty dict when S3 file contains an empty JSON object."""
         self._stub_project_bucket()
 
@@ -634,7 +634,7 @@ class TestSageMakerUnifiedStudioNotebookHook:
 
         assert result == {}
 
-    def test_get_notebook_outputs_returns_empty_when_bucket_resolution_fails(self):
+    def test_get_notebook_outputs_returns_empty_when_bucket_resolution_fails(self) -> None:
         """Returns empty dict when DataZone APIs fail to resolve the project bucket."""
         from botocore.exceptions import ClientError
 

@@ -52,16 +52,16 @@ try:
         def setup_method(self):
             self.providers_dir: str = provider_fab.__path__[0]
 
-        def test_version_table_name_set(self, session):
+        def test_version_table_name_set(self, session) -> None:
             assert FABDBManager(session=session).version_table_name == "alembic_version_fab"
 
-        def test_migration_dir_set(self, session):
+        def test_migration_dir_set(self, session) -> None:
             assert FABDBManager(session=session).migration_dir == f"{self.providers_dir}/migrations"
 
-        def test_alembic_file_set(self, session):
+        def test_alembic_file_set(self, session) -> None:
             assert FABDBManager(session=session).alembic_file == f"{self.providers_dir}/alembic.ini"
 
-        def test_supports_table_dropping_set(self, session):
+        def test_supports_table_dropping_set(self, session) -> None:
             assert FABDBManager(session=session).supports_table_dropping is True
 
         def test_database_schema_and_sqlalchemy_model_are_in_sync(self, session):
@@ -96,13 +96,13 @@ try:
             assert not diff, "Database schema and SQLAlchemy model are not in sync: " + str(diff)
 
         @mock.patch("airflow.providers.fab.auth_manager.models.db._offline_migration")
-        def test_downgrade_sql_no_from(self, mock_om, session, caplog):
+        def test_downgrade_sql_no_from(self, mock_om, session, caplog) -> None:
             FABDBManager(session=session).downgrade(to_revision="abc", show_sql_only=True, from_revision=None)
             actual = mock_om.call_args.kwargs["revision"]
             assert re.match(r"[a-z0-9]+:abc", actual) is not None
 
         @mock.patch("airflow.providers.fab.auth_manager.models.db._offline_migration")
-        def test_downgrade_sql_with_from(self, mock_om, session):
+        def test_downgrade_sql_with_from(self, mock_om, session) -> None:
             FABDBManager(session=session).downgrade(
                 to_revision="abc", show_sql_only=True, from_revision="123"
             )
@@ -110,19 +110,19 @@ try:
             assert actual == "123:abc"
 
         @mock.patch("alembic.command.downgrade")
-        def test_downgrade_invalid_combo(self, mock_om, session):
+        def test_downgrade_invalid_combo(self, mock_om, session) -> None:
             """can't combine `sql=False` and `from_revision`"""
             with pytest.raises(ValueError, match="can't be combined"):
                 FABDBManager(session=session).downgrade(to_revision="abc", from_revision="123")
 
         @mock.patch("alembic.command.downgrade")
-        def test_downgrade_with_from(self, mock_om, session):
+        def test_downgrade_with_from(self, mock_om, session) -> None:
             FABDBManager(session=session).downgrade(to_revision="abc")
             actual = mock_om.call_args.kwargs["revision"]
             assert actual == "abc"
 
         @mock.patch.object(FABDBManager, "get_current_revision")
-        def test_sqlite_offline_upgrade_raises_with_revision(self, mock_gcr, session):
+        def test_sqlite_offline_upgrade_raises_with_revision(self, mock_gcr, session) -> None:
             with mock.patch(
                 "airflow.providers.fab.auth_manager.models.db.settings.SQL_ALCHEMY_CONN",
                 "sqlite:////tmp/fab-test.db",
@@ -243,7 +243,7 @@ try:
         @mock.patch("airflow.utils.db_manager.inspect")
         @mock.patch.object(FABDBManager, "metadata")
         @mock.patch("airflow.providers.fab.auth_manager.models.db._get_flask_db")
-        def test_drop_tables(self, mock__get_flask_db, mock_metadata, mock_inspect, session):
+        def test_drop_tables(self, mock__get_flask_db, mock_metadata, mock_inspect, session) -> None:
             manager = FABDBManager(session)
             connection = mock.MagicMock()
             db = mock.MagicMock()
@@ -256,7 +256,7 @@ try:
         @mock.patch.object(FABDBManager, "drop_tables")
         @mock.patch.object(FABDBManager, "initdb")
         @mock.patch("airflow.utils.db.create_global_lock", new=mock.MagicMock)
-        def test_resetdb(self, mock_initdb, mock_drop_tables, session, skip_init):
+        def test_resetdb(self, mock_initdb, mock_drop_tables, session, skip_init) -> None:
             manager = FABDBManager(session)
             manager.resetdb(skip_init=skip_init)
             mock_drop_tables.assert_called_once()
@@ -286,7 +286,7 @@ try:
                     manager.upgradedb(to_revision=original_revision)
 
         @pytest.mark.backend("mysql")
-        def test_upgradedb_mysql_succeeds_with_implicit_fk_names(self, session):
+        def test_upgradedb_mysql_succeeds_with_implicit_fk_names(self, session) -> None:
             # Legacy MySQL DBs carry FKs auto-named like ``<table>_ibfk_N`` rather than the
             # naming-convention names ``batch_op.f()`` produces. The upgrade must resolve the
             # live FK names via introspection so the drops issue the correct identifiers.
@@ -345,7 +345,7 @@ try:
                     manager.upgradedb(to_revision=original_revision)
 
         @pytest.mark.backend("mysql")
-        def test_upgradedb_and_downgrade_mysql_run_under_pymysql(self, session):
+        def test_upgradedb_and_downgrade_mysql_run_under_pymysql(self, session) -> None:
             # pymysql leaves CLIENT_MULTI_STATEMENTS off (mysqlclient, which CI uses, turns it
             # on), so the server rejects any revision that packs several statements into one
             # op.execute(). Drive the revision over a pymysql connection to keep it split.

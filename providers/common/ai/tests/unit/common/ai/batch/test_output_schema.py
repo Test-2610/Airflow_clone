@@ -50,14 +50,14 @@ class Event(BaseModel):
 
 
 class TestBuildOutputSpecStrIsUnstructured:
-    def test_str_output_type_is_not_structured(self):
+    def test_str_output_type_is_not_structured(self) -> None:
         spec = build_output_spec(str)
         assert spec.is_structured is False
         assert spec.json_schema == {}
 
 
 class TestBuildOutputSpecStructuredTypes:
-    def test_base_model_produces_schema(self):
+    def test_base_model_produces_schema(self) -> None:
         spec = build_output_spec(Diagnosis)
         assert spec.is_structured is True
         assert spec.json_schema["properties"].keys() == {"name", "age"}
@@ -79,7 +79,7 @@ class TestBuildOutputSpecStructuredTypes:
         else:
             assert "anyOf" in inner
 
-    def test_definitions_of_a_wrapped_schema_stay_at_the_root_where_refs_resolve(self):
+    def test_definitions_of_a_wrapped_schema_stay_at_the_root_where_refs_resolve(self) -> None:
         spec = build_output_spec(list[Diagnosis])
 
         assert spec.wrapped is True
@@ -87,7 +87,7 @@ class TestBuildOutputSpecStructuredTypes:
         assert "$defs" not in spec.json_schema["properties"]["response"]
         assert spec.json_schema["properties"]["response"]["items"] == {"$ref": "#/$defs/Diagnosis"}
 
-    def test_object_roots_are_not_wrapped(self):
+    def test_object_roots_are_not_wrapped(self) -> None:
         spec = build_output_spec(Diagnosis)
         assert spec.wrapped is False
         assert spec.json_schema["type"] == "object"
@@ -101,47 +101,47 @@ class TestBuildOutputSpecStructuredTypes:
             (str | None, '{"response": null}', None),
         ],
     )
-    def test_wrapped_output_is_unwrapped_on_validation(self, output_type, payload, expected):
+    def test_wrapped_output_is_unwrapped_on_validation(self, output_type, payload, expected) -> None:
         spec = build_output_spec(output_type)
         outcome = validate_extracted_output(ExtractedOutput(kind="json_text", text=payload), spec)
         assert outcome.ok is True
         assert outcome.value == expected
 
-    def test_wrapped_output_without_the_response_key_is_invalid(self):
+    def test_wrapped_output_without_the_response_key_is_invalid(self) -> None:
         spec = build_output_spec(int)
         outcome = validate_extracted_output(ExtractedOutput(kind="json_value", value={"answer": 1}), spec)
         assert outcome.ok is False
         assert "response" in outcome.error_message
 
-    def test_unstructured_null_text_is_invalid_output_not_success(self):
+    def test_unstructured_null_text_is_invalid_output_not_success(self) -> None:
         outcome = validate_extracted_output(ExtractedOutput(kind="absent"), build_output_spec(str))
         assert outcome.ok is False
         assert "no text content" in outcome.error_message
 
 
 class TestBuildOutputSpecUnrepresentableType:
-    def test_unrepresentable_type_raises_llm_batch_output_type_error(self):
+    def test_unrepresentable_type_raises_llm_batch_output_type_error(self) -> None:
         """Non-Pydantic-compatible types must fail eagerly, before any request is built."""
         with pytest.raises(LLMBatchOutputTypeError, match="cannot produce a JSON Schema"):
             build_output_spec(threading.Lock)
 
 
 class TestValidateExtractedOutputUnstructured:
-    def test_unstructured_passes_through_with_no_validation(self):
+    def test_unstructured_passes_through_with_no_validation(self) -> None:
         spec = build_output_spec(str)
         outcome = validate_extracted_output(ExtractedOutput(kind="text", text="hello"), spec)
         assert outcome == ValidationOutcome(ok=True, value="hello")
 
 
 class TestValidateExtractedOutputStructuredSuccess:
-    def test_json_text_kind_validates_and_dumps_json_native(self):
+    def test_json_text_kind_validates_and_dumps_json_native(self) -> None:
         spec = build_output_spec(Diagnosis)
         extracted = ExtractedOutput(kind="json_text", text='{"name": "Ann", "age": 30}')
         outcome = validate_extracted_output(extracted, spec)
         assert outcome.ok is True
         assert outcome.value == {"name": "Ann", "age": 30}
 
-    def test_json_value_kind_validates_from_a_parsed_dict(self):
+    def test_json_value_kind_validates_from_a_parsed_dict(self) -> None:
         """Anthropic's tool-use ``input`` arrives already parsed -- no dumps/loads round trip needed."""
         spec = build_output_spec(Diagnosis)
         extracted = ExtractedOutput(kind="json_value", value={"name": "Ann", "age": 30})
@@ -149,7 +149,7 @@ class TestValidateExtractedOutputStructuredSuccess:
         assert outcome.ok is True
         assert outcome.value == {"name": "Ann", "age": 30}
 
-    def test_datetime_and_enum_fields_serialize_with_mode_json(self):
+    def test_datetime_and_enum_fields_serialize_with_mode_json(self) -> None:
         """
         Dumping with ``mode="json"`` is not optional -- without it, ``datetime``/``Enum``
         fields are Python objects and a downstream ``json.dumps`` on the JSONL row would raise,
@@ -174,21 +174,21 @@ class TestValidateExtractedOutputFourFailureModes:
     spec-build time, before validation is ever reached.
     """
 
-    def test_absent_kind_fails(self):
+    def test_absent_kind_fails(self) -> None:
         spec = build_output_spec(Diagnosis)
         outcome = validate_extracted_output(ExtractedOutput(kind="absent"), spec)
         assert outcome.ok is False
         assert outcome.value is None
         assert outcome.error_message is not None
 
-    def test_malformed_json_text_fails_and_preserves_raw_text(self):
+    def test_malformed_json_text_fails_and_preserves_raw_text(self) -> None:
         spec = build_output_spec(Diagnosis)
         bad_json = '{"name": "Ann", "age": '  # truncated JSON
         outcome = validate_extracted_output(ExtractedOutput(kind="json_text", text=bad_json), spec)
         assert outcome.ok is False
         assert outcome.raw_text == bad_json
 
-    def test_schema_mismatch_fails_and_preserves_raw_text(self):
+    def test_schema_mismatch_fails_and_preserves_raw_text(self) -> None:
         spec = build_output_spec(Diagnosis)
         bad_json = '{"name": "Ann", "age": "not-a-number"}'
         outcome = validate_extracted_output(ExtractedOutput(kind="json_text", text=bad_json), spec)
@@ -196,7 +196,7 @@ class TestValidateExtractedOutputFourFailureModes:
         assert outcome.raw_text == bad_json
         assert outcome.error_message is not None
 
-    def test_error_message_is_truncated(self):
+    def test_error_message_is_truncated(self) -> None:
         class ManyFields(BaseModel):
             a: int
             b: int
@@ -221,7 +221,7 @@ class TestNotRehydratePydanticOutput:
     ``invalid_output`` and keep going.
     """
 
-    def test_same_bad_input_diverges_between_the_two_functions(self):
+    def test_same_bad_input_diverges_between_the_two_functions(self) -> None:
         bad_json = '{"name": "Ann", "age": "not-a-number"}'
 
         with pytest.raises(ReviewedOutputValidationError):

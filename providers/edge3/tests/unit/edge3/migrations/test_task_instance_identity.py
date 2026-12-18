@@ -77,7 +77,7 @@ def legacy_jobs(monkeypatch):
     engine.dispose()
 
 
-def test_upgrade_preserves_existing_job_and_default_legacy_identity(legacy_jobs):
+def test_upgrade_preserves_existing_job_and_default_legacy_identity(legacy_jobs) -> None:
     connection, original = legacy_jobs
     migration.upgrade()
     jobs = sa.Table("edge_job", sa.MetaData(), autoload_with=connection)
@@ -94,7 +94,7 @@ def test_upgrade_preserves_existing_job_and_default_legacy_identity(legacy_jobs)
     assert "rj_order" in {index["name"] for index in inspector.get_indexes("edge_job")}
 
 
-def test_upgrade_allows_distinct_attempts_at_identical_coordinates(legacy_jobs):
+def test_upgrade_allows_distinct_attempts_at_identical_coordinates(legacy_jobs) -> None:
     connection, original = legacy_jobs
     migration.upgrade()
     jobs = sa.Table("edge_job", sa.MetaData(), autoload_with=connection)
@@ -106,7 +106,7 @@ def test_upgrade_allows_distinct_attempts_at_identical_coordinates(legacy_jobs):
         connection.execute(jobs.insert().values(**original, task_instance_id=""))
 
 
-def test_downgrade_rejects_duplicate_legacy_keys_before_changing_schema(legacy_jobs):
+def test_downgrade_rejects_duplicate_legacy_keys_before_changing_schema(legacy_jobs) -> None:
     connection, original = legacy_jobs
     migration.upgrade()
     jobs = sa.Table("edge_job", sa.MetaData(), autoload_with=connection)
@@ -122,7 +122,7 @@ def test_downgrade_rejects_duplicate_legacy_keys_before_changing_schema(legacy_j
 
 
 @pytest.mark.parametrize("native", [False, True])
-def test_safe_downgrade_restores_original_schema_and_preserves_jobs(legacy_jobs, native):
+def test_safe_downgrade_restores_original_schema_and_preserves_jobs(legacy_jobs, native) -> None:
     connection, original = legacy_jobs
     before_columns = reflected_columns(connection)
     before_pk = sa.inspect(connection).get_pk_constraint("edge_job")
@@ -144,7 +144,7 @@ def test_safe_downgrade_restores_original_schema_and_preserves_jobs(legacy_jobs,
 
 
 @pytest.mark.parametrize("dialect", ["postgresql", "mysql"])
-def test_upgrade_compiles_primary_key_ddl_for_server_databases(dialect):
+def test_upgrade_compiles_primary_key_ddl_for_server_databases(dialect) -> None:
     output = StringIO()
     context = MigrationContext.configure(dialect_name=dialect, opts={"as_sql": True, "output_buffer": output})
     with Operations.context(context):
@@ -162,7 +162,7 @@ def test_upgrade_compiles_primary_key_ddl_for_server_databases(dialect):
 
 
 @pytest.mark.parametrize("dialect", ["postgresql", "mysql"])
-def test_offline_downgrade_refuses_before_emitting_schema_changes(dialect):
+def test_offline_downgrade_refuses_before_emitting_schema_changes(dialect) -> None:
     output = StringIO()
     context = MigrationContext.configure(dialect_name=dialect, opts={"as_sql": True, "output_buffer": output})
     with Operations.context(context), pytest.raises(RuntimeError, match="requires an online check"):

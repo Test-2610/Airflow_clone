@@ -103,7 +103,7 @@ class TestVariable:
         db.clear_db_variables()
 
     @conf_vars({("core", "fernet_key"): "", ("core", "unit_test_mode"): "True"})
-    def test_variable_no_encryption(self, session):
+    def test_variable_no_encryption(self, session) -> None:
         """
         Test variables without encryption
         """
@@ -117,7 +117,7 @@ class TestVariable:
         self.mask_secret.assert_called_once_with("value", "key")
 
     @conf_vars({("core", "fernet_key"): Fernet.generate_key().decode()})
-    def test_variable_with_encryption(self, session):
+    def test_variable_with_encryption(self, session) -> None:
         """
         Test variables with encryption
         """
@@ -128,7 +128,7 @@ class TestVariable:
         assert test_var.val == "value"
 
     @pytest.mark.parametrize("test_value", ["value", ""])
-    def test_var_with_encryption_rotate_fernet_key(self, test_value, session):
+    def test_var_with_encryption_rotate_fernet_key(self, test_value, session) -> None:
         """
         Tests rotating encrypted variables.
         """
@@ -155,33 +155,33 @@ class TestVariable:
             assert Fernet(key2).decrypt(test_var._val.encode()) == test_value.encode()
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_get_variable_with_team(self, testing_team, session):
+    def test_get_variable_with_team(self, testing_team, session) -> None:
         Variable.set(key="key", value="value", team_name=testing_team.name, session=session)
         result = Variable.get(key="key", team_name=testing_team.name, session=session)
         assert result == "value"
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_get_global_variable_with_team(self, testing_team, session):
+    def test_get_global_variable_with_team(self, testing_team, session) -> None:
         Variable.set(key="key", value="value", session=session)
         result = Variable.get(key="key", team_name=testing_team.name, session=session)
         assert result == "value"
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_get_team_variable_without_team(self, testing_team, session):
+    def test_get_team_variable_without_team(self, testing_team, session) -> None:
         Variable.set(key="key", value="value", team_name=testing_team.name, session=session)
         with pytest.raises(KeyError):
             Variable.get(key="key")
 
-    def test_variable_set_get_round_trip(self):
+    def test_variable_set_get_round_trip(self) -> None:
         Variable.set("tested_var_set_id", "Monday morning breakfast")
         assert Variable.get("tested_var_set_id") == "Monday morning breakfast"
 
-    def test_set_val_rejects_non_string_with_clear_error(self):
+    def test_set_val_rejects_non_string_with_clear_error(self) -> None:
         var = Variable(key="a_key")
         with pytest.raises(TypeError, match="Variable value must be a string, got list"):
             var.val = ["a", "b"]
 
-    def test_variable_set_with_env_variable(self, caplog, session):
+    def test_variable_set_with_env_variable(self, caplog, session) -> None:
         caplog.set_level(logging.WARNING, logger=variable.log.name)
         Variable.set(key="key", value="db-value", session=session)
         with mock.patch.dict("os.environ", AIRFLOW_VAR_KEY="env-value"):
@@ -201,7 +201,7 @@ class TestVariable:
             "EnvironmentVariablesBackend"
         )
 
-    def test_variable_set_update_existing(self, session):
+    def test_variable_set_update_existing(self, session) -> None:
         Variable.set(key="test_key", value="initial_value", session=session)
 
         initial_var = session.scalar(select(Variable).where(Variable.key == "test_key"))
@@ -223,7 +223,7 @@ class TestVariable:
         assert updated_var.val == "updated_value", "Variable value should be updated to the new value"
 
     @mock.patch("airflow.models.variable.ensure_secrets_loaded")
-    def test_variable_set_with_extra_secret_backend(self, mock_ensure_secrets, caplog, session):
+    def test_variable_set_with_extra_secret_backend(self, mock_ensure_secrets, caplog, session) -> None:
         caplog.set_level(logging.WARNING, logger=variable.log.name)
         mock_backend = mock.Mock()
         mock_backend.get_variable.return_value = "secret_val"
@@ -242,7 +242,7 @@ class TestVariable:
         Variable.delete(key="key", session=session)
 
     @mock.patch("airflow.models.variable.ensure_secrets_loaded")
-    def test_write_conflict_check_forwards_team_name(self, mock_ensure_secrets):
+    def test_write_conflict_check_forwards_team_name(self, mock_ensure_secrets) -> None:
         """The check must resolve against the scope being written, not the global one."""
         backend = _TeamAwareVariableBackend()
         mock_ensure_secrets.return_value = [backend, MetastoreBackend()]
@@ -252,7 +252,7 @@ class TestVariable:
         assert backend.received_team_name == "team_a"
 
     @mock.patch("airflow.models.variable.ensure_secrets_loaded")
-    def test_write_conflict_check_tolerates_team_unaware_backend(self, mock_ensure_secrets):
+    def test_write_conflict_check_tolerates_team_unaware_backend(self, mock_ensure_secrets) -> None:
         """A backend whose override predates ``team_name`` must still be consulted, not error out."""
         backend = _TeamUnawareVariableBackend()
         mock_ensure_secrets.return_value = [backend, MetastoreBackend()]
@@ -263,7 +263,7 @@ class TestVariable:
 
     @conf_vars({("core", "multi_team"): "True"})
     @mock.patch.object(Variable, "check_for_write_conflict")
-    def test_set_forwards_team_name_to_write_conflict_check(self, mock_check, testing_team, session):
+    def test_set_forwards_team_name_to_write_conflict_check(self, mock_check, testing_team, session) -> None:
         Variable.set(key="key", value="db-value", team_name=testing_team.name, session=session)
 
         assert mock_check.call_args.kwargs["team_name"] == testing_team.name
@@ -289,7 +289,7 @@ class TestVariable:
 
     @mock.patch.object(MetastoreBackend, "get_variable", autospec=True)
     @mock.patch("airflow.models.variable.ensure_secrets_loaded")
-    def test_get_without_session_omits_session_kwarg(self, mock_ensure_secrets, mock_get_variable):
+    def test_get_without_session_omits_session_kwarg(self, mock_ensure_secrets, mock_get_variable) -> None:
         mock_get_variable.return_value = "from_db"
         mock_ensure_secrets.return_value = [MetastoreBackend()]
 
@@ -297,7 +297,7 @@ class TestVariable:
         assert "session" not in mock_get_variable.call_args.kwargs
 
     @mock.patch("airflow.models.variable.ensure_secrets_loaded")
-    def test_get_does_not_forward_session_to_other_backends(self, mock_ensure_secrets, session):
+    def test_get_does_not_forward_session_to_other_backends(self, mock_ensure_secrets, session) -> None:
         """Only the metastore backend reads the metadata database, so only it accepts a session."""
         mock_backend = mock.Mock()
         mock_backend.get_variable.return_value = "from_backend"
@@ -323,7 +323,7 @@ class TestVariable:
         assert Variable.get("some_key", session=session) == "from_subclass"
         assert backend.received_session is session
 
-    def test_get_with_session_does_not_commit_under_prohibit_commit(self, session):
+    def test_get_with_session_does_not_commit_under_prohibit_commit(self, session) -> None:
         """
         A caller holding an open transaction can read a Variable without its session being committed.
 
@@ -337,7 +337,7 @@ class TestVariable:
         with prohibit_commit(session):
             assert Variable.get("interval_key", session=session) == "60"
 
-    def test_update_with_session_does_not_commit_under_prohibit_commit(self, session):
+    def test_update_with_session_does_not_commit_under_prohibit_commit(self, session) -> None:
         """``update`` verifies existence through the secrets chain, which must reuse the session too."""
         Variable.set(key="interval_key", value="60", session=session)
         session.commit()
@@ -346,7 +346,7 @@ class TestVariable:
         with prohibit_commit(session):
             Variable.update(key="interval_key", value="120", session=session)
 
-    def test_setdefault_with_session_does_not_commit_under_prohibit_commit(self, session):
+    def test_setdefault_with_session_does_not_commit_under_prohibit_commit(self, session) -> None:
         """``setdefault`` reads through the secrets chain before deciding whether to write."""
         Variable.set(key="interval_key", value="60", session=session)
         session.commit()
@@ -355,7 +355,7 @@ class TestVariable:
         with prohibit_commit(session):
             assert Variable.setdefault("interval_key", "120", session=session) == "60"
 
-    def test_setdefault_writes_default_with_session_under_prohibit_commit(self, session):
+    def test_setdefault_writes_default_with_session_under_prohibit_commit(self, session) -> None:
         """The write half must reuse the session too, so the miss path stays inside the transaction."""
         with prohibit_commit(session):
             assert Variable.setdefault("absent_key", "30", session=session) == "30"
@@ -363,7 +363,7 @@ class TestVariable:
 
         assert Variable.get("absent_key", session=session) == "30"
 
-    def test_get_rejects_session_in_execution_context(self):
+    def test_get_rejects_session_in_execution_context(self) -> None:
         """Reads from an execution context go via the Execution API, where a session is meaningless."""
         task_runner = mock.Mock(SUPERVISOR_COMMS=mock.Mock())
         with (
@@ -372,23 +372,23 @@ class TestVariable:
         ):
             Variable.get("some_key", session=mock.Mock())
 
-    def test_variable_set_get_round_trip_json(self):
+    def test_variable_set_get_round_trip_json(self) -> None:
         value = {"a": 17, "b": 47}
         Variable.set(key="tested_var_set_id", value=value, serialize_json=True)
         assert value == Variable.get("tested_var_set_id", deserialize_json=True)
 
-    def test_variable_update(self, session):
+    def test_variable_update(self, session) -> None:
         Variable.set(key="test_key", value="value1", session=session)
         assert Variable.get(key="test_key", session=session) == "value1"
         Variable.update(key="test_key", value="value2", session=session)
         assert Variable.get("test_key", session=session) == "value2"
 
-    def test_variable_update_fails_on_non_metastore_variable(self, session):
+    def test_variable_update_fails_on_non_metastore_variable(self, session) -> None:
         with mock.patch.dict("os.environ", AIRFLOW_VAR_KEY="env-value"):
             with pytest.raises(AttributeError):
                 Variable.update(key="key", value="new-value", session=session)
 
-    def test_variable_update_preserves_description(self, session):
+    def test_variable_update_preserves_description(self, session) -> None:
         Variable.set(key="key", value="value", description="a test variable", session=session)
         assert Variable.get("key", session=session) == "value"
         Variable.update("key", "value2")
@@ -397,81 +397,81 @@ class TestVariable:
         assert test_var.description == "a test variable"
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_variable_update_with_team(self, testing_team, session):
+    def test_variable_update_with_team(self, testing_team, session) -> None:
         Variable.set(key="test_key", value="value1", team_name=testing_team.name, session=session)
         Variable.update(key="test_key", value="value2", team_name=testing_team.name, session=session)
         assert Variable.get("test_key", team_name=testing_team.name, session=session) == "value2"
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_variable_update_with_team_global(self, testing_team, session):
+    def test_variable_update_with_team_global(self, testing_team, session) -> None:
         Variable.set(key="test_key", value="value1", session=session)
         Variable.update(key="test_key", value="value2", team_name=testing_team.name, session=session)
         assert Variable.get("test_key", team_name=testing_team.name, session=session) == "value2"
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_variable_update_with_wrong_team(self, testing_team, session):
+    def test_variable_update_with_wrong_team(self, testing_team, session) -> None:
         Variable.set(key="test_key", value="value1", team_name=testing_team.name, session=session)
         with pytest.raises(KeyError):
             Variable.update(key="test_key", value="value2", session=session)
 
-    def test_set_variable_sets_description(self, session):
+    def test_set_variable_sets_description(self, session) -> None:
         Variable.set(key="key", value="value", description="a test variable", session=session)
         test_var = session.scalar(select(Variable).where(Variable.key == "key"))
         assert test_var.description == "a test variable"
         assert test_var.val == "value"
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_set_variable_sets_team(self, testing_team, session):
+    def test_set_variable_sets_team(self, testing_team, session) -> None:
         Variable.set(key="key", value="value", team_name=testing_team.name, session=session)
         test_var = session.scalar(select(Variable).where(Variable.key == "key"))
         assert test_var.team_name == testing_team.name
         assert test_var.val == "value"
 
-    def test_set_variable_sets_team_multi_team_off(self, testing_team, session):
+    def test_set_variable_sets_team_multi_team_off(self, testing_team, session) -> None:
         with pytest.raises(ValueError, match=r"Multi-team mode is not configured in the Airflow environment"):
             Variable.set(key="key", value="value", team_name=testing_team.name, session=session)
 
-    def test_variable_set_existing_value_to_blank(self, session):
+    def test_variable_set_existing_value_to_blank(self, session) -> None:
         test_value = "Some value"
         test_key = "test_key"
         Variable.set(key=test_key, value=test_value, session=session)
         Variable.set(key=test_key, value="", session=session)
         assert Variable.get("test_key", session=session) == ""
 
-    def test_get_non_existing_var_should_return_default(self):
+    def test_get_non_existing_var_should_return_default(self) -> None:
         default_value = "some default val"
         assert default_value == Variable.get("thisIdDoesNotExist", default_var=default_value)
 
-    def test_get_non_existing_var_should_raise_key_error(self):
+    def test_get_non_existing_var_should_raise_key_error(self) -> None:
         with pytest.raises(KeyError):
             Variable.get("thisIdDoesNotExist")
 
-    def test_update_non_existing_var_should_raise_key_error(self, session):
+    def test_update_non_existing_var_should_raise_key_error(self, session) -> None:
         with pytest.raises(KeyError):
             Variable.update(key="thisIdDoesNotExist", value="value", session=session)
 
-    def test_get_non_existing_var_with_none_default_should_return_none(self):
+    def test_get_non_existing_var_with_none_default_should_return_none(self) -> None:
         assert Variable.get("thisIdDoesNotExist", default_var=None) is None
 
-    def test_get_non_existing_var_should_not_deserialize_json_default(self):
+    def test_get_non_existing_var_should_not_deserialize_json_default(self) -> None:
         default_value = "}{ this is a non JSON default }{"
         assert default_value == Variable.get(
             "thisIdDoesNotExist", default_var=default_value, deserialize_json=True
         )
 
-    def test_variable_setdefault_round_trip(self, session):
+    def test_variable_setdefault_round_trip(self, session) -> None:
         key = "tested_var_setdefault_1_id"
         value = "Monday morning breakfast in Paris"
         Variable.setdefault(key=key, default=value)
         assert value == Variable.get(key)
 
-    def test_variable_setdefault_round_trip_json(self, session):
+    def test_variable_setdefault_round_trip_json(self, session) -> None:
         key = "tested_var_setdefault_2_id"
         value = {"city": "Paris", "Happiness": True}
         Variable.setdefault(key=key, default=value, deserialize_json=True)
         assert value == Variable.get(key, deserialize_json=True)
 
-    def test_variable_setdefault_existing_json(self, session):
+    def test_variable_setdefault_existing_json(self, session) -> None:
         key = "tested_var_setdefault_2_id"
         value = {"city": "Paris", "Happiness": True}
         Variable.set(key=key, value=value, serialize_json=True, session=session)
@@ -480,7 +480,7 @@ class TestVariable:
         assert value == val
         assert value == Variable.get(key, deserialize_json=True)
 
-    def test_variable_delete(self, session):
+    def test_variable_delete(self, session) -> None:
         key = "tested_var_delete"
         value = "to be deleted"
 
@@ -499,7 +499,7 @@ class TestVariable:
             Variable.get(key, session=session)
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_variable_delete_with_team(self, testing_team, session):
+    def test_variable_delete_with_team(self, testing_team, session) -> None:
         key = "tested_var_delete"
         value = "to be deleted"
 
@@ -524,7 +524,7 @@ class TestVariable:
         Variable.set(key=key, value=value, team_name=testing_team.name, session=session)
         assert Variable.delete(key=key, session=session) == 0
 
-    def test_masking_from_db(self, session):
+    def test_masking_from_db(self, session) -> None:
         """Test secrets are masked when loaded directly from the DB"""
         # Normally people will use `Variable.get`, but just in case, catch direct DB access too
         try:
@@ -550,7 +550,7 @@ class TestVariable:
             session.rollback()
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_variable_set_does_not_change_team_name_on_update(self, testing_team, session):
+    def test_variable_set_does_not_change_team_name_on_update(self, testing_team, session) -> None:
         Variable.set(key="k", value="v1", session=session)
 
         Variable.set(key="k", value="v2", team_name=testing_team.name, session=session)
@@ -558,7 +558,7 @@ class TestVariable:
         assert Variable.get("k", session=session) == "v2"
 
     @mock.patch("airflow.models.variable.ensure_secrets_loaded")
-    def test_caching_caches(self, mock_ensure_secrets: mock.Mock):
+    def test_caching_caches(self, mock_ensure_secrets: mock.Mock) -> None:
         mock_backend = mock.Mock()
         mock_backend.get_variable.return_value = "secret_val"
         mock_backend.__class__.__name__ = "MockSecretsBackend"
@@ -571,7 +571,7 @@ class TestVariable:
         mock_backend.get_variable.assert_called_once()  # second call was not made because of cache
         assert first == second
 
-    def test_cache_invalidation_on_set(self, session):
+    def test_cache_invalidation_on_set(self, session) -> None:
         with mock.patch.dict("os.environ", AIRFLOW_VAR_KEY="from_env"):
             a = Variable.get("key")  # value is saved in cache
         with mock.patch.dict("os.environ", AIRFLOW_VAR_KEY="from_env_two"):
@@ -585,7 +585,7 @@ class TestVariable:
 
         assert c != b
 
-    def test_get_key_to_team_name_mapping(self, testing_team: Team, session: Session):
+    def test_get_key_to_team_name_mapping(self, testing_team: Team, session: Session) -> None:
         var1 = Variable(key="key1", val="value1", team_name=testing_team.name)
         var2 = Variable(key="key2", val="value2")
         session.add(var1)

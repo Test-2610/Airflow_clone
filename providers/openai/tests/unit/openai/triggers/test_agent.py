@@ -26,7 +26,7 @@ from airflow.providers.openai.triggers.agent import OpenAIAgentSessionTrigger
 
 
 @pytest.mark.asyncio
-async def test_trigger_completes():
+async def test_trigger_completes() -> None:
     trigger = OpenAIAgentSessionTrigger("openai_default", "session", 1, time.time() + 60)
     event = {"status": "success", "session_id": "session", "turn_id": "turn", "usage": None}
     with patch.object(OpenAIHook, "poll_agent_session", autospec=True, return_value=event):
@@ -35,7 +35,7 @@ async def test_trigger_completes():
 
 
 @pytest.mark.asyncio
-async def test_trigger_timeout_survives_serialization():
+async def test_trigger_timeout_survives_serialization() -> None:
     trigger = OpenAIAgentSessionTrigger("openai_default", "session", 1, time.time() - 1)
     _, kwargs = trigger.serialize()
     with patch.object(OpenAIHook, "poll_agent_session", autospec=True) as poll:
@@ -45,7 +45,7 @@ async def test_trigger_timeout_survives_serialization():
 
 
 @pytest.mark.asyncio
-async def test_trigger_gives_up_after_consecutive_poll_errors():
+async def test_trigger_gives_up_after_consecutive_poll_errors() -> None:
     trigger = OpenAIAgentSessionTrigger("openai_default", "session", 0, time.time() + 60)
     with patch.object(
         OpenAIHook, "poll_agent_session", autospec=True, side_effect=RuntimeError("API failed")
@@ -56,7 +56,7 @@ async def test_trigger_gives_up_after_consecutive_poll_errors():
 
 
 @pytest.mark.asyncio
-async def test_trigger_recovers_from_transient_poll_error():
+async def test_trigger_recovers_from_transient_poll_error() -> None:
     trigger = OpenAIAgentSessionTrigger("openai_default", "session", 0, time.time() + 60)
     event = {"status": "success", "session_id": "session", "turn_id": "turn", "usage": None}
     with patch.object(
@@ -70,7 +70,7 @@ async def test_trigger_recovers_from_transient_poll_error():
 
 
 @pytest.mark.asyncio
-async def test_trigger_kill():
+async def test_trigger_kill() -> None:
     trigger = OpenAIAgentSessionTrigger("openai_default", "session", 1, time.time() + 60)
     with patch.object(OpenAIHook, "cancel_agent_session", autospec=True) as cancel:
         await trigger.on_kill()

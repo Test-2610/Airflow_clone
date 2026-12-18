@@ -36,14 +36,14 @@ def _setup_connections():
 
 
 class TestSftpFilesystem:
-    def test_schemes(self):
+    def test_schemes(self) -> None:
         from airflow.providers.sftp.fs.sftp import schemes
 
         assert "sftp" in schemes
         assert "ssh" in schemes
 
     @patch("sshfs.SSHFileSystem", autospec=True)
-    def test_get_fs_with_connection(self, mock_sshfs):
+    def test_get_fs_with_connection(self, mock_sshfs) -> None:
         from airflow.providers.sftp.fs.sftp import get_fs
 
         get_fs(conn_id=TEST_CONN_ID)
@@ -56,7 +56,7 @@ class TestSftpFilesystem:
         assert call_kwargs["password"] == "testpass"
 
     @patch("sshfs.SSHFileSystem", autospec=True)
-    def test_get_fs_without_connection(self, mock_sshfs):
+    def test_get_fs_without_connection(self, mock_sshfs) -> None:
         from airflow.providers.sftp.fs.sftp import get_fs
 
         # When conn_id is None, storage_options are passed directly to SSHFileSystem
@@ -69,7 +69,7 @@ class TestSftpFilesystem:
         assert call_kwargs["username"] == "manual-user"
 
     @patch("sshfs.SSHFileSystem", autospec=True)
-    def test_get_fs_storage_options_merge(self, mock_sshfs):
+    def test_get_fs_storage_options_merge(self, mock_sshfs) -> None:
         from airflow.providers.sftp.fs.sftp import get_fs
 
         storage_options = {"custom_option": "custom_value"}
@@ -81,7 +81,7 @@ class TestSftpFilesystem:
         assert call_kwargs["host"] == "testhost"
 
     @patch("sshfs.SSHFileSystem", autospec=True)
-    def test_get_fs_storage_options_override(self, mock_sshfs):
+    def test_get_fs_storage_options_override(self, mock_sshfs) -> None:
         from airflow.providers.sftp.fs.sftp import get_fs
 
         storage_options = {"port": 3333}
@@ -92,7 +92,7 @@ class TestSftpFilesystem:
         assert call_kwargs["port"] == 3333
 
     @patch("sshfs.SSHFileSystem", autospec=True)
-    def test_get_fs_with_key_file(self, mock_sshfs):
+    def test_get_fs_with_key_file(self, mock_sshfs) -> None:
         from airflow.providers.sftp.fs.sftp import get_fs
 
         with pytest.MonkeyPatch.context() as mp_ctx:
@@ -108,7 +108,7 @@ class TestSftpFilesystem:
             assert call_kwargs["client_keys"] == ["/path/to/key"]
 
     @patch("sshfs.SSHFileSystem", autospec=True)
-    def test_get_fs_with_private_key(self, mock_sshfs):
+    def test_get_fs_with_private_key(self, mock_sshfs) -> None:
         from airflow.providers.sftp.fs.sftp import get_fs
 
         with pytest.MonkeyPatch.context() as mp_ctx:
@@ -125,7 +125,7 @@ class TestSftpFilesystem:
             assert call_kwargs["passphrase"] == "secret"
 
     @patch("sshfs.SSHFileSystem", autospec=True)
-    def test_get_fs_with_private_key_no_passphrase(self, mock_sshfs):
+    def test_get_fs_with_private_key_no_passphrase(self, mock_sshfs) -> None:
         from airflow.providers.sftp.fs.sftp import get_fs
 
         with pytest.MonkeyPatch.context() as mp_ctx:
@@ -142,7 +142,7 @@ class TestSftpFilesystem:
             assert "passphrase" not in call_kwargs
 
     @patch("sshfs.SSHFileSystem", autospec=True)
-    def test_get_fs_with_no_host_key_check(self, mock_sshfs):
+    def test_get_fs_with_no_host_key_check(self, mock_sshfs) -> None:
         from airflow.providers.sftp.fs.sftp import get_fs
 
         with pytest.MonkeyPatch.context() as mp_ctx:
@@ -158,7 +158,7 @@ class TestSftpFilesystem:
             assert call_kwargs["known_hosts"] is None
 
     @patch("sshfs.SSHFileSystem", autospec=True)
-    def test_get_fs_default_port(self, mock_sshfs):
+    def test_get_fs_default_port(self, mock_sshfs) -> None:
         from airflow.providers.sftp.fs.sftp import get_fs
 
         with pytest.MonkeyPatch.context() as mp_ctx:
@@ -174,7 +174,7 @@ class TestSftpFilesystem:
             assert call_kwargs["port"] == 22
 
     @patch("sshfs.SSHFileSystem", autospec=True)
-    def test_get_fs_without_password(self, mock_sshfs):
+    def test_get_fs_without_password(self, mock_sshfs) -> None:
         from airflow.providers.sftp.fs.sftp import get_fs
 
         with pytest.MonkeyPatch.context() as mp_ctx:
@@ -190,7 +190,7 @@ class TestSftpFilesystem:
             assert "password" not in call_kwargs
 
     @patch("sshfs.SSHFileSystem", autospec=True)
-    def test_get_fs_host_key_check_enabled_by_default(self, mock_sshfs):
+    def test_get_fs_host_key_check_enabled_by_default(self, mock_sshfs) -> None:
         from airflow.providers.sftp.fs.sftp import get_fs
 
         with pytest.MonkeyPatch.context() as mp_ctx:
@@ -206,7 +206,7 @@ class TestSftpFilesystem:
             assert "known_hosts" not in call_kwargs
 
     @patch("sshfs.SSHFileSystem", autospec=True)
-    def test_get_fs_host_key_check_explicit_false(self, mock_sshfs):
+    def test_get_fs_host_key_check_explicit_false(self, mock_sshfs) -> None:
         from airflow.providers.sftp.fs.sftp import get_fs
 
         with pytest.MonkeyPatch.context() as mp_ctx:

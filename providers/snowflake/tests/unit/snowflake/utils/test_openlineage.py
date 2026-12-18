@@ -82,7 +82,7 @@ _EXPECTED_TIME_FILTER = (
         ),
     ],
 )
-def test_snowflake_sqlite_account_urls(source, target):
+def test_snowflake_sqlite_account_urls(source, target) -> None:
     assert fix_snowflake_sqlalchemy_uri(source) == target
 
 
@@ -105,7 +105,7 @@ def test_snowflake_sqlite_account_urls(source, target):
         ("my.organization", "my.organization.us-west-1.aws"),  # Dot in name
     ],
 )
-def test_fix_account_name(name, expected):
+def test_fix_account_name(name, expected) -> None:
     assert fix_account_name(name) == expected
     assert (
         fix_snowflake_sqlalchemy_uri(f"snowflake://{name}/database/schema")
@@ -113,7 +113,7 @@ def test_fix_account_name(name, expected):
     )
 
 
-def test_process_data_from_api():
+def test_process_data_from_api() -> None:
     data = [
         {
             "QUERY_ID": "ABC",
@@ -149,7 +149,7 @@ def test_process_data_from_api():
     assert result == expected_details
 
 
-def test_process_data_from_api_error():
+def test_process_data_from_api_error() -> None:
     with pytest.raises(KeyError):
         _process_data_from_api(data=[{"START_TIME": "1750245171.326000"}])
 
@@ -157,7 +157,7 @@ def test_process_data_from_api_error():
 @mock.patch("airflow.providers.snowflake.hooks.snowflake.SnowflakeHook.get_conn")
 @mock.patch("airflow.providers.snowflake.hooks.snowflake.SnowflakeHook.set_autocommit")
 @mock.patch("airflow.providers.snowflake.hooks.snowflake.SnowflakeHook._get_cursor")
-def test_run_single_query_with_hook(mock_get_cursor, mock_set_autocommit, mock_get_conn):
+def test_run_single_query_with_hook(mock_get_cursor, mock_set_autocommit, mock_get_conn) -> None:
     mock_cursor = mock.MagicMock()
     mock_cursor.fetchall.return_value = [{"col1": "value1"}, {"col2": "value2"}]
     mock_get_cursor.return_value.__enter__.return_value = mock_cursor
@@ -224,14 +224,14 @@ def test_run_single_query_exception_restores_query_ids(mock_execute, mock_wait, 
     mock_get_result.assert_not_called()
 
 
-def test_get_queries_details_from_snowflake_empty_query_ids():
+def test_get_queries_details_from_snowflake_empty_query_ids() -> None:
     details = _get_queries_details_from_snowflake(None, [])
     assert details == {}
 
 
 @time_machine.travel(FROZEN_NOW, tick=False)
 @mock.patch("airflow.providers.snowflake.utils.openlineage._run_single_query_with_hook")
-def test_get_queries_details_from_snowflake_single_query(mock_run_single_query):
+def test_get_queries_details_from_snowflake_single_query(mock_run_single_query) -> None:
     hook = SnowflakeHook(snowflake_conn_id="test_conn")
     query_ids = ["ABC"]
     fake_result = [
@@ -259,7 +259,7 @@ def test_get_queries_details_from_snowflake_single_query(mock_run_single_query):
 
 @time_machine.travel(FROZEN_NOW, tick=False)
 @mock.patch("airflow.providers.snowflake.utils.openlineage._run_single_query_with_api_hook")
-def test_get_queries_details_from_snowflake_single_query_api_hook(mock_run_single_query_api):
+def test_get_queries_details_from_snowflake_single_query_api_hook(mock_run_single_query_api) -> None:
     hook = SnowflakeSqlApiHook(snowflake_conn_id="test_conn")
     query_ids = ["ABC"]
     fake_result = [
@@ -297,7 +297,7 @@ def test_get_queries_details_from_snowflake_single_query_api_hook(mock_run_singl
 
 @time_machine.travel(FROZEN_NOW, tick=False)
 @mock.patch("airflow.providers.snowflake.utils.openlineage._run_single_query_with_hook")
-def test_get_queries_details_from_snowflake_multiple_queries(mock_run_single_query):
+def test_get_queries_details_from_snowflake_multiple_queries(mock_run_single_query) -> None:
     hook = SnowflakeHook(snowflake_conn_id="test_conn")
     query_ids = ["ABC", "DEF"]
     fake_result = [
@@ -336,7 +336,7 @@ def test_get_queries_details_from_snowflake_multiple_queries(mock_run_single_que
 
 @time_machine.travel(FROZEN_NOW, tick=False)
 @mock.patch("airflow.providers.snowflake.utils.openlineage._run_single_query_with_api_hook")
-def test_get_queries_details_from_snowflake_multiple_queries_api_hook(mock_run_single_query_api):
+def test_get_queries_details_from_snowflake_multiple_queries_api_hook(mock_run_single_query_api) -> None:
     hook = SnowflakeSqlApiHook(snowflake_conn_id="test_conn")
     query_ids = ["ABC", "DEF"]
     fake_result = [
@@ -395,7 +395,7 @@ def test_get_queries_details_from_snowflake_multiple_queries_api_hook(mock_run_s
 
 @time_machine.travel(FROZEN_NOW, tick=False)
 @mock.patch("airflow.providers.snowflake.utils.openlineage._run_single_query_with_hook")
-def test_get_queries_details_from_snowflake_no_data_found(mock_run_single_query):
+def test_get_queries_details_from_snowflake_no_data_found(mock_run_single_query) -> None:
     hook = SnowflakeHook(snowflake_conn_id="test_conn")
     query_ids = ["ABC", "DEF"]
     mock_run_single_query.return_value = []
@@ -414,7 +414,7 @@ def test_get_queries_details_from_snowflake_no_data_found(mock_run_single_query)
 
 @time_machine.travel(FROZEN_NOW, tick=False)
 @mock.patch("airflow.providers.snowflake.utils.openlineage._run_single_query_with_api_hook")
-def test_get_queries_details_from_snowflake_no_data_found_api_hook(mock_run_single_query_api):
+def test_get_queries_details_from_snowflake_no_data_found_api_hook(mock_run_single_query_api) -> None:
     hook = SnowflakeSqlApiHook(snowflake_conn_id="test_conn")
     query_ids = ["ABC", "DEF"]
     mock_run_single_query_api.return_value = []
@@ -433,7 +433,7 @@ def test_get_queries_details_from_snowflake_no_data_found_api_hook(mock_run_sing
 
 @time_machine.travel(FROZEN_NOW, tick=False)
 @mock.patch("airflow.providers.snowflake.utils.openlineage._run_single_query_with_hook")
-def test_get_queries_details_from_snowflake_error(mock_run_single_query):
+def test_get_queries_details_from_snowflake_error(mock_run_single_query) -> None:
     hook = SnowflakeHook(snowflake_conn_id="test_conn")
     query_ids = ["ABC", "DEF"]
     mock_run_single_query.side_effect = ValueError("Query failure")
@@ -452,7 +452,7 @@ def test_get_queries_details_from_snowflake_error(mock_run_single_query):
 
 @time_machine.travel(FROZEN_NOW, tick=False)
 @mock.patch("airflow.providers.snowflake.utils.openlineage._run_single_query_with_api_hook")
-def test_get_queries_details_from_snowflake_error_api_hook(mock_run_single_query_api):
+def test_get_queries_details_from_snowflake_error_api_hook(mock_run_single_query_api) -> None:
     hook = SnowflakeSqlApiHook(snowflake_conn_id="test_conn")
     query_ids = ["ABC", "DEF"]
     mock_run_single_query_api.side_effect = ValueError("Query failure")
@@ -792,7 +792,7 @@ def test_emit_openlineage_events_for_snowflake_queries_with_query_ids_and_hook_q
 
 
 @mock.patch("importlib.metadata.version", return_value="3.0.0")
-def test_emit_openlineage_events_for_snowflake_queries_missing_query_ids_and_hook(mock_version):
+def test_emit_openlineage_events_for_snowflake_queries_missing_query_ids_and_hook(mock_version) -> None:
     fake_adapter = mock.MagicMock()
     fake_adapter.emit = mock.MagicMock()
     fake_listener = mock.MagicMock()
@@ -811,7 +811,7 @@ def test_emit_openlineage_events_for_snowflake_queries_missing_query_ids_and_hoo
 
 
 @mock.patch("importlib.metadata.version", return_value="3.0.0")
-def test_emit_openlineage_events_for_snowflake_queries_missing_query_namespace_and_hook(mock_version):
+def test_emit_openlineage_events_for_snowflake_queries_missing_query_namespace_and_hook(mock_version) -> None:
     query_ids = ["1", "2"]
     original_query_ids = copy.deepcopy(query_ids)
 
@@ -866,7 +866,7 @@ def test_emit_openlineage_events_for_snowflake_queries_missing_hook_and_query_fo
 
 
 @mock.patch("importlib.metadata.version", return_value="1.99.0")
-def test_emit_openlineage_events_with_old_openlineage_provider(mock_version):
+def test_emit_openlineage_events_with_old_openlineage_provider(mock_version) -> None:
     query_ids = ["q1", "q2"]
     original_query_ids = copy.deepcopy(query_ids)
 

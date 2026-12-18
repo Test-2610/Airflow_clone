@@ -54,26 +54,26 @@ CATALOG = {
 
 
 class TestBase:
-    def test_hook_uses_conn_id_and_class(self):
+    def test_hook_uses_conn_id_and_class(self) -> None:
         op = PolarisCreateCatalogOperator(task_id="t", catalog=CATALOG, polaris_conn_id="my_polaris")
         assert isinstance(op.hook, PolarisManagementHook)
         assert op.hook.polaris_conn_id == "my_polaris"
         assert op.hook is op.hook  # cached
 
-    def test_catalog_operators_use_the_catalog_hook(self):
+    def test_catalog_operators_use_the_catalog_hook(self) -> None:
         op = PolarisDropPolicyOperator(task_id="t", namespace="n", policy_name="p", polaris_conn_id="c")
         assert isinstance(op.hook, PolarisCatalogHook)
 
-    def test_default_conn_id(self):
+    def test_default_conn_id(self) -> None:
         assert PolarisDropPolicyOperator(task_id="t", namespace="n", policy_name="p").polaris_conn_id == (
             "polaris_default"
         )
 
     @pytest.mark.parametrize("operator", OPERATORS, ids=lambda cls: cls.__name__)
-    def test_every_operator_templates_the_connection_id(self, operator):
+    def test_every_operator_templates_the_connection_id(self, operator) -> None:
         assert "polaris_conn_id" in operator.template_fields
 
-    def test_connection_id_is_rendered_before_the_hook_is_created(self):
+    def test_connection_id_is_rendered_before_the_hook_is_created(self) -> None:
         op = PolarisDropPolicyOperator(
             task_id="t", namespace="n", policy_name="p", polaris_conn_id="{{ params.conn_id }}"
         )
@@ -92,7 +92,7 @@ class TestFailWithoutRetry:
             PolarisConnectionError("Host is empty"),
         ],
     )
-    def test_permanent_errors_fail_the_task_without_retry(self, management_hook, error):
+    def test_permanent_errors_fail_the_task_without_retry(self, management_hook, error) -> None:
         management_hook.create_catalog.side_effect = error
         with pytest.raises(AirflowFailException, match="Not retrying") as info:
             PolarisCreateCatalogOperator(task_id="t", catalog=CATALOG).execute({})
@@ -109,20 +109,20 @@ class TestFailWithoutRetry:
             PolarisAuthenticationError("Token endpoint unreachable", retryable=True),
         ],
     )
-    def test_transient_errors_are_raised_for_retries(self, management_hook, error):
+    def test_transient_errors_are_raised_for_retries(self, management_hook, error) -> None:
         management_hook.create_catalog.side_effect = error
         with pytest.raises(type(error)) as info:
             PolarisCreateCatalogOperator(task_id="t", catalog=CATALOG, if_exists="fail").execute({})
         assert info.value is error
 
-    def test_other_errors_are_untouched(self, management_hook):
+    def test_other_errors_are_untouched(self, management_hook) -> None:
         error = RuntimeError("boom")
         management_hook.create_catalog.side_effect = error
         with pytest.raises(RuntimeError) as info:
             PolarisCreateCatalogOperator(task_id="t", catalog=CATALOG).execute({})
         assert info.value is error
 
-    def test_applies_to_every_subclass(self):
+    def test_applies_to_every_subclass(self) -> None:
         class MyOperator(PolarisBaseOperator):
             def execute(self, context):
                 raise PolarisForbiddenError(403, "denied")

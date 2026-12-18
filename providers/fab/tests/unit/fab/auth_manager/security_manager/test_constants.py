@@ -20,7 +20,7 @@ from airflow.providers.fab.auth_manager.security_manager.constants import EXISTI
 
 
 class TestFbSecurityManagerConstants:
-    def test_existing_roles(self):
+    def test_existing_roles(self) -> None:
         assert {
             "Admin",
             "Viewer",

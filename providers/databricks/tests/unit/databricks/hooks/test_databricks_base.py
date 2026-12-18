@@ -84,14 +84,14 @@ _PADDED_TOKEN_PROVIDER_PATH = f"{_padded_token_provider.__module__}.{_padded_tok
 
 
 class TestBaseDatabricksHook:
-    def test_init_exception(self):
+    def test_init_exception(self) -> None:
         """
         Tests handling incorrect parameters passed to ``__init__``
         """
         with pytest.raises(ValueError, match="Retry limit must be greater than or equal to 1"):
             BaseDatabricksHook(databricks_conn_id=DEFAULT_CONN_ID, retry_limit=0)
 
-    def test_init_with_custom_params(self):
+    def test_init_with_custom_params(self) -> None:
         custom_conn_id = "custom_databricks_conn"
         custom_timeout = 300
         custom_retry_limit = 5
@@ -120,7 +120,7 @@ class TestBaseDatabricksHook:
         assert "retry" in hook.retry_args
         assert "after" in hook.retry_args
 
-    def test_init_with_default_params(self):
+    def test_init_with_default_params(self) -> None:
         hook = BaseDatabricksHook()
 
         assert hook.databricks_conn_id == "databricks_default"
@@ -148,14 +148,14 @@ class TestBaseDatabricksHook:
             ("https://xx.cloud.databricks.com/path", "xx.cloud.databricks.com"),
         ],
     )
-    def test_parse_host(self, input_url, expected_host):
+    def test_parse_host(self, input_url, expected_host) -> None:
         assert BaseDatabricksHook._parse_host(input_url) == expected_host
 
     @mock.patch(
         "airflow.providers.databricks.hooks.databricks_base.BaseDatabricksHook.databricks_conn",
         new_callable=mock.PropertyMock,
     )
-    def test_proxies_from_extra(self, mock_conn):
+    def test_proxies_from_extra(self, mock_conn) -> None:
         mock_conn.return_value = Connection(extra={"proxies": PROXIES})
         hook = BaseDatabricksHook()
 
@@ -167,7 +167,7 @@ class TestBaseDatabricksHook:
         "airflow.providers.databricks.hooks.databricks_base.BaseDatabricksHook.databricks_conn",
         new_callable=mock.PropertyMock,
     )
-    def test_aiohttp_proxy_uses_request_scheme(self, mock_conn):
+    def test_aiohttp_proxy_uses_request_scheme(self, mock_conn) -> None:
         mock_conn.return_value = Connection(extra={"proxies": PROXIES})
         hook = BaseDatabricksHook()
 
@@ -178,7 +178,7 @@ class TestBaseDatabricksHook:
         "airflow.providers.databricks.hooks.databricks_base.BaseDatabricksHook.databricks_conn",
         new_callable=mock.PropertyMock,
     )
-    def test_aiohttp_proxy_returns_empty_kwargs_without_matching_scheme(self, mock_conn):
+    def test_aiohttp_proxy_returns_empty_kwargs_without_matching_scheme(self, mock_conn) -> None:
         mock_conn.return_value = Connection(extra={"proxies": {"http": PROXIES["http"]}})
         hook = BaseDatabricksHook()
 
@@ -197,7 +197,7 @@ class TestBaseDatabricksHook:
             ({"https": 8080}, "values must be non-empty strings"),
         ],
     )
-    def test_proxies_invalid_extra_raises(self, mock_conn, proxies, message):
+    def test_proxies_invalid_extra_raises(self, mock_conn, proxies, message) -> None:
         mock_conn.return_value = Connection(extra={"proxies": proxies})
         hook = BaseDatabricksHook()
 
@@ -206,7 +206,7 @@ class TestBaseDatabricksHook:
 
     @mock.patch("requests.post")
     @time_machine.travel("2025-07-12 12:00:00", tick=False)
-    def test_get_sp_token(self, mock_post):
+    def test_get_sp_token(self, mock_post) -> None:
         mock_response = mock.Mock()
         expiry_date = int((datetime(2025, 7, 12, 12, 0, 0) + timedelta(minutes=60)).timestamp())
         mock_response.json.return_value = {
@@ -241,7 +241,7 @@ class TestBaseDatabricksHook:
         )
 
     @mock.patch("requests.post")
-    def test_get_sp_token_cached_valid(self, mock_post):
+    def test_get_sp_token_cached_valid(self, mock_post) -> None:
         hook = BaseDatabricksHook()
         resource = ""
         hook.oauth_tokens[resource] = {"access_token": "cached_token", "expires_on": 10}
@@ -251,7 +251,7 @@ class TestBaseDatabricksHook:
         mock_post.assert_not_called()
 
     @mock.patch("requests.post")
-    def test_get_sp_token_http_error(self, mock_post):
+    def test_get_sp_token_http_error(self, mock_post) -> None:
         mock_response = mock.Mock()
         mock_response.status_code = 401
         mock_response.content.decode.return_value = "Unauthorized"
@@ -268,7 +268,7 @@ class TestBaseDatabricksHook:
             hook._get_sp_token(resource)
 
     @mock.patch("requests.post")
-    def test_get_sp_token_retry_error(self, mock_post):
+    def test_get_sp_token_retry_error(self, mock_post) -> None:
         mock_post.side_effect = requests_exceptions.ConnectionError("Connection failed")
         hook = BaseDatabricksHook(retry_limit=2)
         hook.databricks_conn = mock.Mock()
@@ -372,7 +372,7 @@ class TestBaseDatabricksHook:
 
     @pytest.mark.asyncio
     @mock.patch("aiohttp.ClientSession.post")
-    async def test_a_get_sp_token_cached_valid_token(self, mock_post):
+    async def test_a_get_sp_token_cached_valid_token(self, mock_post) -> None:
         hook = BaseDatabricksHook()
         resource = "https://test.databricks.com/oidc/v1/token"
         hook.oauth_tokens = {resource: {"access_token": "cached_token", "expires_on": 2000}}
@@ -384,21 +384,21 @@ class TestBaseDatabricksHook:
             mock_post.assert_not_called()
 
     @time_machine.travel("2025-07-12 12:00:00", tick=False)
-    def test_valid_token_not_expired(self):
+    def test_valid_token_not_expired(self) -> None:
         expiry_data = int((datetime(2025, 7, 12, 12, 0, 0) + timedelta(minutes=60)).timestamp())
         token = {"access_token": "valid_token", "token_type": "Bearer", "expires_on": expiry_data}
         hook = BaseDatabricksHook()
         assert hook._is_oauth_token_valid(token)
 
     @time_machine.travel("2025-07-12 12:00:00", tick=False)
-    def test_valid_token_expired(self):
+    def test_valid_token_expired(self) -> None:
         expiry_data = int((datetime(2025, 7, 12, 12, 0, 0) - timedelta(minutes=60)).timestamp())
         token = {"access_token": "valid_token", "token_type": "Bearer", "expires_on": expiry_data}
         hook = BaseDatabricksHook()
         assert not hook._is_oauth_token_valid(token)
 
     @time_machine.travel("2025-07-12 12:00:00", tick=False)
-    def test_token_expires_within_lead_time(self):
+    def test_token_expires_within_lead_time(self) -> None:
         expires_on = int((datetime(2025, 7, 12, 12, 0, 0) + timedelta(seconds=60)).timestamp())
         token = {
             "access_token": "valid_token",
@@ -409,7 +409,7 @@ class TestBaseDatabricksHook:
         assert hook._is_oauth_token_valid(token) is False
 
     @time_machine.travel("2025-07-12 12:00:00", tick=False)
-    def test_missing_access_token_raises_exception(self):
+    def test_missing_access_token_raises_exception(self) -> None:
         expiry_date = int((datetime(2025, 7, 12, 12, 0, 0) + timedelta(minutes=60)).timestamp())
         token = {"token_type": "Bearer", "expires_on": expiry_date}
         hook = BaseDatabricksHook()
@@ -417,7 +417,7 @@ class TestBaseDatabricksHook:
             hook._is_oauth_token_valid(token)
 
     @time_machine.travel("2025-07-12 12:00:00", tick=False)
-    def test_wrong_token_type_raises_exception(self):
+    def test_wrong_token_type_raises_exception(self) -> None:
         expiry_date = int((datetime(2025, 7, 12, 12, 0, 0) + timedelta(minutes=60)).timestamp())
         token = {"access_token": "valid_token", "token_type": "Basic", "expires_on": expiry_date}
         hook = BaseDatabricksHook()
@@ -425,41 +425,41 @@ class TestBaseDatabricksHook:
             hook._is_oauth_token_valid(token)
 
     @time_machine.travel("2025-07-12 12:00:00", tick=False)
-    def test_missing_token_type_raises_exception(self):
+    def test_missing_token_type_raises_exception(self) -> None:
         expiry_date = int((datetime(2025, 7, 12, 12, 0, 0) + timedelta(minutes=60)).timestamp())
         token = {"access_token": "valid_token", "expires_on": expiry_date}
         hook = BaseDatabricksHook()
         with pytest.raises(AirflowException, match="Can't get necessary data from OAuth token"):
             hook._is_oauth_token_valid(token)
 
-    def test_missing_expires_on_raises_exception(self):
+    def test_missing_expires_on_raises_exception(self) -> None:
         token = {"access_token": "valid_token", "token_type": "Bearer"}
         hook = BaseDatabricksHook()
         with pytest.raises(AirflowException, match="Can't get necessary data from OAuth token"):
             hook._is_oauth_token_valid(token)
 
     @time_machine.travel("2025-07-12 12:00:00", tick=False)
-    def test_custom_time_key(self):
+    def test_custom_time_key(self) -> None:
         expiry_data = int((datetime(2025, 7, 12, 12, 0, 0) + timedelta(minutes=60)).timestamp())
         token = {"access_token": "valid_token", "token_type": "Bearer", "custom_expires": expiry_data}
         hook = BaseDatabricksHook()
         assert hook._is_oauth_token_valid(token, time_key="custom_expires")
 
-    def test_empty_token_dict_raises_exception(self):
+    def test_empty_token_dict_raises_exception(self) -> None:
         token = {}
         hook = BaseDatabricksHook()
         with pytest.raises(AirflowException, match="Can't get necessary data from OAuth token"):
             hook._is_oauth_token_valid(token)
 
     @time_machine.travel("2025-07-12 12:00:00", tick=False)
-    def test_string_expiration_time(self):
+    def test_string_expiration_time(self) -> None:
         expiry_data = int((datetime(2025, 7, 12, 12, 0, 0) + timedelta(minutes=60)).timestamp())
         token = {"access_token": "valid_token", "token_type": "Bearer", "expires_on": expiry_data}
         hook = BaseDatabricksHook()
         assert hook._is_oauth_token_valid(token)
 
     @time_machine.travel("2025-07-12 12:00:00", tick=False)
-    def test_exact_boundary_conditions(self):
+    def test_exact_boundary_conditions(self) -> None:
         expiry_data = int((datetime(2025, 7, 12, 12, 0, 0)).timestamp())
         hook = BaseDatabricksHook()
         token = {
@@ -476,7 +476,7 @@ class TestBaseDatabricksHook:
         "airflow.providers.databricks.hooks.databricks_base.BaseDatabricksHook.databricks_conn",
         new_callable=mock.PropertyMock,
     )
-    def test_get_token_from_extra_dejson(self, mock_conn):
+    def test_get_token_from_extra_dejson(self, mock_conn) -> None:
         extra = {"token": "test_token"}
         mock_conn.return_value = Connection(extra=extra)
         hook = BaseDatabricksHook()
@@ -491,7 +491,7 @@ class TestBaseDatabricksHook:
         "airflow.providers.databricks.hooks.databricks_base.BaseDatabricksHook.databricks_conn",
         new_callable=mock.PropertyMock,
     )
-    def test_token_from_password_when_login_missing(self, mock_conn):
+    def test_token_from_password_when_login_missing(self, mock_conn) -> None:
         mock_conn.return_value = Connection(login=None, password="pw-token")
         hook = BaseDatabricksHook()
         with mock.patch.object(hook.log, "debug") as mock_log_debug:
@@ -504,7 +504,7 @@ class TestBaseDatabricksHook:
         new_callable=mock.PropertyMock,
     )
     @mock.patch.object(BaseDatabricksHook, "_get_sp_token")
-    def test_get_token_service_principal_oauth_success(self, mock_get_sp_token, mock_conn):
+    def test_get_token_service_principal_oauth_success(self, mock_get_sp_token, mock_conn) -> None:
         mock_conn.return_value = Connection(
             host="example.databricks.com",
             login="spn_user",
@@ -524,7 +524,7 @@ class TestBaseDatabricksHook:
         new_callable=mock.PropertyMock,
     )
     @mock.patch.object(BaseDatabricksHook, "_get_aad_token")
-    def test_get_token_azure_spn_success(self, mock_get_aad_token, mock_conn):
+    def test_get_token_azure_spn_success(self, mock_get_aad_token, mock_conn) -> None:
         extra = {"azure_tenant_id": "tenant_id"}
         mock_conn.return_value = Connection(login="spn_client_id", password="spn_client_secret", extra=extra)
         mock_get_aad_token.return_value = "aad_token"
@@ -539,7 +539,7 @@ class TestBaseDatabricksHook:
         "airflow.providers.databricks.hooks.databricks_base.BaseDatabricksHook.databricks_conn",
         new_callable=mock.PropertyMock,
     )
-    def test_get_token_azure_spn_missing_credentials_raises(self, mock_conn):
+    def test_get_token_azure_spn_missing_credentials_raises(self, mock_conn) -> None:
         extra = {"azure_tenant_id": "tenant_id"}
         mock_conn.return_value = Connection(login="", password="", extra=extra)
         hook = BaseDatabricksHook()
@@ -552,7 +552,7 @@ class TestBaseDatabricksHook:
     )
     @mock.patch.object(BaseDatabricksHook, "_get_aad_token")
     @mock.patch.object(BaseDatabricksHook, "_check_azure_metadata_service")
-    def test_get_token_managed_identity(self, mock_check_metadata, mock_get_aad_token, mock_conn):
+    def test_get_token_managed_identity(self, mock_check_metadata, mock_get_aad_token, mock_conn) -> None:
         extra = {"use_azure_managed_identity": True}
         mock_conn.return_value = Connection(extra=extra)
         mock_get_aad_token.return_value = "mi_token"
@@ -601,7 +601,7 @@ class TestBaseDatabricksHook:
         new_callable=mock.PropertyMock,
     )
     @mock.patch.object(BaseDatabricksHook, "_get_aad_token_for_default_az_credential")
-    def test_get_token_default_azure_credential(self, mock_get_default_cred_token, mock_conn):
+    def test_get_token_default_azure_credential(self, mock_get_default_cred_token, mock_conn) -> None:
         extra = {DEFAULT_AZURE_CREDENTIAL_SETTING_KEY: True}
         mock_conn.return_value = Connection(extra=extra)
         mock_get_default_cred_token.return_value = "default_cred_token"
@@ -616,7 +616,7 @@ class TestBaseDatabricksHook:
         "airflow.providers.databricks.hooks.databricks_base.BaseDatabricksHook.databricks_conn",
         new_callable=mock.PropertyMock,
     )
-    def test_get_token_service_principal_oauth_missing_credentials(self, mock_conn):
+    def test_get_token_service_principal_oauth_missing_credentials(self, mock_conn) -> None:
         mock_conn.return_value = Connection(
             host="adb-host", login="", password="", extra={"service_principal_oauth": True}
         )
@@ -628,7 +628,7 @@ class TestBaseDatabricksHook:
         "airflow.providers.databricks.hooks.databricks_base.BaseDatabricksHook.databricks_conn",
         new_callable=mock.PropertyMock,
     )
-    def test_get_token_not_configured_raises(self, mock_conn):
+    def test_get_token_not_configured_raises(self, mock_conn) -> None:
         mock_conn.return_value = Connection(host="adb-host", login="", password="", extra={})
         hook = BaseDatabricksHook()
         with pytest.raises(AirflowException, match="Token authentication isn't configured"):
@@ -639,7 +639,7 @@ class TestBaseDatabricksHook:
         "airflow.providers.databricks.hooks.databricks_base.BaseDatabricksHook.databricks_conn",
         new_callable=mock.PropertyMock,
     )
-    async def test_a_get_token_from_extra_dejson(self, mock_conn):
+    async def test_a_get_token_from_extra_dejson(self, mock_conn) -> None:
         extra = {"token": "test_token"}
         mock_conn.return_value = Connection(extra=extra)
         hook = BaseDatabricksHook()
@@ -655,7 +655,7 @@ class TestBaseDatabricksHook:
         "airflow.providers.databricks.hooks.databricks_base.BaseDatabricksHook.databricks_conn",
         new_callable=mock.PropertyMock,
     )
-    async def test_a_token_from_password_when_login_missing(self, mock_conn):
+    async def test_a_token_from_password_when_login_missing(self, mock_conn) -> None:
         mock_conn.return_value = Connection(login=None, password="pw-token")
         hook = BaseDatabricksHook()
         with mock.patch.object(hook.log, "debug") as mock_log_debug:
@@ -672,7 +672,7 @@ class TestBaseDatabricksHook:
         "airflow.providers.databricks.hooks.databricks_base.BaseDatabricksHook.databricks_conn",
         new_callable=mock.PropertyMock,
     )
-    async def test_a_get_token_service_principal_oauth_success(self, mock_conn, mock_get_sp_token):
+    async def test_a_get_token_service_principal_oauth_success(self, mock_conn, mock_get_sp_token) -> None:
         mock_conn.return_value = Connection(
             host="example.databricks.com",
             login="spn_user",
@@ -696,7 +696,7 @@ class TestBaseDatabricksHook:
         "airflow.providers.databricks.hooks.databricks_base.BaseDatabricksHook.databricks_conn",
         new_callable=mock.PropertyMock,
     )
-    async def test_a_get_token_azure_spn_success(self, mock_conn, mock_get_aad_token):
+    async def test_a_get_token_azure_spn_success(self, mock_conn, mock_get_aad_token) -> None:
         extra = {"azure_tenant_id": "tenant_id"}
         mock_conn.return_value = Connection(login="spn_client_id", password="spn_client_secret", extra=extra)
         mock_get_aad_token.return_value = "aad_token"
@@ -712,7 +712,7 @@ class TestBaseDatabricksHook:
         "airflow.providers.databricks.hooks.databricks_base.BaseDatabricksHook.databricks_conn",
         new_callable=mock.PropertyMock,
     )
-    async def test_a_get_token_azure_spn_missing_credentials_raises(self, mock_conn):
+    async def test_a_get_token_azure_spn_missing_credentials_raises(self, mock_conn) -> None:
         mock_conn.return_value = Connection(login="", password="", extra={"azure_tenant_id": "tenant_id"})
         hook = BaseDatabricksHook()
         with pytest.raises(AirflowException, match="Azure SPN credentials aren't provided"):
@@ -751,7 +751,7 @@ class TestBaseDatabricksHook:
         "airflow.providers.databricks.hooks.databricks_base.BaseDatabricksHook.databricks_conn",
         new_callable=mock.PropertyMock,
     )
-    async def test_a_get_token_default_azure_credential(self, mock_conn, mock_get_default_cred_token):
+    async def test_a_get_token_default_azure_credential(self, mock_conn, mock_get_default_cred_token) -> None:
         extra = {DEFAULT_AZURE_CREDENTIAL_SETTING_KEY: True}
         mock_conn.return_value = Connection(extra=extra)
         mock_get_default_cred_token.return_value = "default_cred_token"
@@ -767,7 +767,7 @@ class TestBaseDatabricksHook:
         "airflow.providers.databricks.hooks.databricks_base.BaseDatabricksHook.databricks_conn",
         new_callable=mock.PropertyMock,
     )
-    async def test_a_get_token_service_principal_oauth_missing_credentials(self, mock_conn):
+    async def test_a_get_token_service_principal_oauth_missing_credentials(self, mock_conn) -> None:
         mock_conn.return_value = Connection(
             host="host", login="", password="", extra={"service_principal_oauth": True}
         )
@@ -780,7 +780,7 @@ class TestBaseDatabricksHook:
         "airflow.providers.databricks.hooks.databricks_base.BaseDatabricksHook.databricks_conn",
         new_callable=mock.PropertyMock,
     )
-    async def test_a_get_token_not_configured_raises(self, mock_conn):
+    async def test_a_get_token_not_configured_raises(self, mock_conn) -> None:
         mock_conn.return_value = Connection(
             host="host",
             login="",
@@ -804,7 +804,7 @@ class TestBaseDatabricksHook:
             ("https", 443, "host.com", "api", "https://host.com:443/api"),
         ],
     )
-    def test_endpoint_url(self, mock_conn, schema, port, host, endpoint, expected_url):
+    def test_endpoint_url(self, mock_conn, schema, port, host, endpoint, expected_url) -> None:
         mock_conn.return_value = Connection(
             host=host,
             schema=schema,
@@ -813,22 +813,22 @@ class TestBaseDatabricksHook:
         hook = BaseDatabricksHook()
         assert hook._endpoint_url(endpoint) == expected_url
 
-    def test_requests_connection_error_is_retryable(self):
+    def test_requests_connection_error_is_retryable(self) -> None:
         exception = requests_exceptions.ConnectionError()
         assert BaseDatabricksHook._retryable_error(exception)
 
-    def test_requests_timeout_is_retryable(self):
+    def test_requests_timeout_is_retryable(self) -> None:
         exception = requests_exceptions.Timeout()
         assert BaseDatabricksHook._retryable_error(exception)
 
-    def test_requests_exception_with_500_status_is_retryable(self):
+    def test_requests_exception_with_500_status_is_retryable(self) -> None:
         mock_response = mock.Mock()
         mock_response.status_code = 500
         exception = requests_exceptions.HTTPError()
         exception.response = mock_response
         assert BaseDatabricksHook._retryable_error(exception)
 
-    def test_requests_exception_with_400_and_lock_error_is_retryable(self):
+    def test_requests_exception_with_400_and_lock_error_is_retryable(self) -> None:
         mock_response = mock.Mock()
         mock_response.status_code = 400
         mock_response.json.return_value = {"error_code": "COULD_NOT_ACQUIRE_LOCK"}
@@ -836,51 +836,51 @@ class TestBaseDatabricksHook:
         exception.response = mock_response
         assert BaseDatabricksHook._retryable_error(exception)
 
-    def test_requests_exception_with_400_and_other_error_is_not_retryable(self):
+    def test_requests_exception_with_400_and_other_error_is_not_retryable(self) -> None:
         mock_response = mock.Mock()
         mock_response.status_code = 400
         exception = requests_exceptions.HTTPError()
         exception.response = mock_response
         assert not BaseDatabricksHook._retryable_error(exception)
 
-    def test_requests_exception_with_300_status_is_not_retryable(self):
+    def test_requests_exception_with_300_status_is_not_retryable(self) -> None:
         mock_response = mock.Mock()
         mock_response.status_code = 301
         exception = requests_exceptions.HTTPError()
         exception.response = mock_response
         assert not BaseDatabricksHook._retryable_error(exception)
 
-    def test_requests_exception_with_no_response_is_not_retryable(self):
+    def test_requests_exception_with_no_response_is_not_retryable(self) -> None:
         exception = requests_exceptions.HTTPError()
         exception.response = None
         assert not BaseDatabricksHook._retryable_error(exception)
 
-    def test_aiohttp_client_response_error_with_500_is_retryable(self):
+    def test_aiohttp_client_response_error_with_500_is_retryable(self) -> None:
         exception = aiohttp.ClientResponseError(request_info=mock.Mock(), status=500, history=())
         assert BaseDatabricksHook._retryable_error(exception)
 
-    def test_aiohttp_client_response_error_with_429_is_retryable(self):
+    def test_aiohttp_client_response_error_with_429_is_retryable(self) -> None:
         exception = aiohttp.ClientResponseError(request_info=mock.Mock(), status=429, history=())
         assert BaseDatabricksHook._retryable_error(exception)
 
-    def test_aiohttp_client_response_error_with_404_is_not_retryable(self):
+    def test_aiohttp_client_response_error_with_404_is_not_retryable(self) -> None:
         exception = aiohttp.ClientResponseError(request_info=mock.Mock(), status=404, history=())
         assert not BaseDatabricksHook._retryable_error(exception)
 
-    def test_aiohttp_client_connector_error_is_retryable(self):
+    def test_aiohttp_client_connector_error_is_retryable(self) -> None:
         exception = ClientConnectorError(connection_key=mock.Mock(), os_error=OSError())
         assert BaseDatabricksHook._retryable_error(exception)
 
-    def test_generic_exception_is_not_retryable(self):
+    def test_generic_exception_is_not_retryable(self) -> None:
         exception = ValueError()
         assert not BaseDatabricksHook._retryable_error(exception)
 
-    def test_get_error_code_with_airflow_exception_returns_empty_string(self):
+    def test_get_error_code_with_airflow_exception_returns_empty_string(self) -> None:
         exception = AirflowException()
         hook = BaseDatabricksHook()
         assert hook._get_error_code(exception) == ""
 
-    def test_get_error_code_with_http_error_and_empty_json_returns_empty_string(self):
+    def test_get_error_code_with_http_error_and_empty_json_returns_empty_string(self) -> None:
         mock_response = mock.Mock()
         mock_response.json.return_value = {}
         exception = requests_exceptions.HTTPError()
@@ -888,7 +888,7 @@ class TestBaseDatabricksHook:
         hook = BaseDatabricksHook()
         assert hook._get_error_code(exception) == ""
 
-    def test_get_error_code_with_http_error_and_valid_error_code(self):
+    def test_get_error_code_with_http_error_and_valid_error_code(self) -> None:
         mock_response = mock.Mock()
         mock_response.json.return_value = {"error_code": "INVALID_REQUEST"}
         exception = requests_exceptions.HTTPError()
@@ -898,7 +898,7 @@ class TestBaseDatabricksHook:
 
     @mock.patch("requests.get")
     @time_machine.travel("2025-07-12 12:00:00", tick=False)
-    def test_check_azure_metadata_service_normal(self, mock_get):
+    def test_check_azure_metadata_service_normal(self, mock_get) -> None:
         travel_time = int(datetime(2025, 7, 12, 12, 0, 0).timestamp())
         hook = BaseDatabricksHook()
         mock_response = {"compute": {"azEnvironment": "AzurePublicCloud"}}
@@ -911,7 +911,7 @@ class TestBaseDatabricksHook:
 
     @mock.patch("requests.get")
     @time_machine.travel("2025-07-12 12:00:00", tick=False)
-    def test_check_azure_metadata_service_cached(self, mock_get):
+    def test_check_azure_metadata_service_cached(self, mock_get) -> None:
         travel_time = int(datetime(2025, 7, 12, 12, 0, 0).timestamp())
         hook = BaseDatabricksHook()
         mock_response = {"compute": {"azEnvironment": "AzurePublicCloud"}}
@@ -922,7 +922,7 @@ class TestBaseDatabricksHook:
         mock_get.assert_not_called()
 
     @mock.patch("requests.get")
-    def test_check_azure_metadata_service_http_error(self, mock_get):
+    def test_check_azure_metadata_service_http_error(self, mock_get) -> None:
         hook = BaseDatabricksHook()
         mock_get.side_effect = requests_exceptions.RequestException("Fail")
 
@@ -932,7 +932,7 @@ class TestBaseDatabricksHook:
         assert hook._metadata_expiry == 0
 
     @mock.patch("requests.get")
-    def test_check_azure_metadata_service_retry_error(self, mock_get):
+    def test_check_azure_metadata_service_retry_error(self, mock_get) -> None:
         hook = BaseDatabricksHook()
 
         resp_429 = mock.Mock()
@@ -975,7 +975,7 @@ class TestBaseDatabricksHook:
     @pytest.mark.asyncio
     @mock.patch("aiohttp.ClientSession.get")
     @time_machine.travel("2025-07-12 12:00:00", tick=False)
-    async def test_a_check_azure_metadata_service_cached(self, mock_get):
+    async def test_a_check_azure_metadata_service_cached(self, mock_get) -> None:
         travel_time = int(datetime(2025, 7, 12, 12, 0, 0).timestamp())
         hook = BaseDatabricksHook()
         hook._metadata_cache = {"compute": {"azEnvironment": "AzurePublicCloud"}}
@@ -1014,7 +1014,7 @@ class TestBaseDatabricksHook:
 
     @pytest.mark.asyncio
     @mock.patch("aiohttp.ClientSession.get")
-    async def test_a_check_azure_metadata_service_retry_error(self, mock_get):
+    async def test_a_check_azure_metadata_service_retry_error(self, mock_get) -> None:
         hook = BaseDatabricksHook()
 
         mock_get.side_effect = aiohttp.ClientResponseError(
@@ -1049,7 +1049,7 @@ class TestBaseDatabricksHook:
     @time_machine.travel(
         "2025-07-12 12:00:00", tick=False
     )  # mock current timestamp for token expiry calculation
-    def test_get_federated_token(self, mock_post, mock_file):
+    def test_get_federated_token(self, mock_post, mock_file) -> None:
         """Test Kubernetes OIDC token federation flow."""
         # Mock K8s TokenRequest API response
         k8s_response = mock.Mock()
@@ -1119,7 +1119,7 @@ class TestBaseDatabricksHook:
         assert db_call_args[1]["data"]["client_id"] == "test-client-id"
 
     @time_machine.travel("2025-07-12 12:00:00", tick=False)
-    def test_get_federated_token_cached_valid(self):
+    def test_get_federated_token_cached_valid(self) -> None:
         """Test that cached valid token is returned without fetching new one."""
         mock_conn = mock.Mock()
         mock_conn.host = "my-workspace.cloud.databricks.com"
@@ -1144,7 +1144,7 @@ class TestBaseDatabricksHook:
         assert token == "cached_token"
 
     @mock.patch("builtins.open", side_effect=FileNotFoundError())
-    def test_get_federated_token_k8s_not_available(self, mock_file):
+    def test_get_federated_token_k8s_not_available(self, mock_file) -> None:
         """Test error when Kubernetes service account token is not available."""
         mock_conn = mock.Mock()
         mock_conn.host = "my-workspace.cloud.databricks.com"
@@ -1158,7 +1158,7 @@ class TestBaseDatabricksHook:
         with pytest.raises(AirflowException, match="Kubernetes service account token not found"):
             hook._get_federated_databricks_token(resource)
 
-    def test_get_federated_token_missing_client_id(self):
+    def test_get_federated_token_missing_client_id(self) -> None:
         """Test error when client_id is missing from connection extra."""
         mock_conn = mock.Mock()
         mock_conn.host = "my-workspace.cloud.databricks.com"
@@ -1182,7 +1182,7 @@ class TestBaseDatabricksHook:
         ],
     )
     @mock.patch("requests.post")
-    def test_get_federated_token_databricks_error(self, mock_post, mock_file):
+    def test_get_federated_token_databricks_error(self, mock_post, mock_file) -> None:
         """Test error handling when Databricks token exchange fails."""
         # K8s call succeeds
         k8s_response = mock.Mock()
@@ -1221,7 +1221,7 @@ class TestBaseDatabricksHook:
         ],
     )
     @mock.patch("requests.post")
-    def test_get_token_with_supplied_provider(self, mock_post, client_id):
+    def test_get_token_with_supplied_provider(self, mock_post, client_id) -> None:
         """Provider supplies the subject token in-process; client_id is sent only when configured."""
         db_response = mock.Mock(spec=Response)
         db_response.json.return_value = {
@@ -1273,7 +1273,7 @@ class TestBaseDatabricksHook:
             pytest.param(_WHITESPACE_TOKEN_PROVIDER_PATH, id="whitespace-only"),
         ],
     )
-    def test_get_token_supplied_provider_invalid_return(self, provider_path):
+    def test_get_token_supplied_provider_invalid_return(self, provider_path) -> None:
         """A provider returning an empty or whitespace-only token fails clearly, before any exchange."""
         conn = Connection(
             conn_id=DEFAULT_CONN_ID,
@@ -1292,7 +1292,7 @@ class TestBaseDatabricksHook:
             mock_post.assert_not_called()
 
     @mock.patch("requests.post")
-    def test_get_token_supplied_provider_strips_token(self, mock_post):
+    def test_get_token_supplied_provider_strips_token(self, mock_post) -> None:
         """A token returned with surrounding whitespace is stripped before it is exchanged."""
         db_response = mock.Mock(spec=Response)
         db_response.json.return_value = {
@@ -1320,7 +1320,7 @@ class TestBaseDatabricksHook:
         assert mock_post.call_args.kwargs["data"]["subject_token"] == _SUPPLIED_JWT
 
     @mock.patch("requests.post")
-    def test_supplied_provider_takes_precedence_over_federated_k8s(self, mock_post):
+    def test_supplied_provider_takes_precedence_over_federated_k8s(self, mock_post) -> None:
         """With both configured, the supplied provider wins and the Kubernetes disk path is never used."""
         db_response = mock.Mock(spec=Response)
         db_response.json.return_value = {
@@ -1356,7 +1356,7 @@ class TestBaseDatabricksHook:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.sts.StsHook")
     @mock.patch("requests.post")
-    def test_federated_aws_takes_precedence_over_federated_k8s(self, mock_post, mock_sts_hook):
+    def test_federated_aws_takes_precedence_over_federated_k8s(self, mock_post, mock_sts_hook) -> None:
         """With both configured, the AWS path wins and the Kubernetes disk path is never used."""
         mock_sts_hook.return_value.get_conn.return_value.get_web_identity_token.return_value = {
             "WebIdentityToken": "aws_signed_jwt"
@@ -1395,7 +1395,7 @@ class TestBaseDatabricksHook:
 
     @pytest.mark.asyncio
     @mock.patch("aiohttp.ClientSession.post")
-    async def test_a_get_token_with_supplied_provider(self, mock_post):
+    async def test_a_get_token_with_supplied_provider(self, mock_post) -> None:
         """Async _get_token resolves the provider off the event loop and exchanges the token."""
         db_response = mock.AsyncMock(spec=aiohttp.ClientResponse)
         db_response.__aenter__.return_value = db_response
@@ -1434,7 +1434,7 @@ class TestBaseDatabricksHook:
 
     @mock.patch("builtins.open")
     @mock.patch("requests.post")
-    def test_get_k8s_jwt_token_with_custom_extra_settings(self, mock_post, mock_open):
+    def test_get_k8s_jwt_token_with_custom_extra_settings(self, mock_post, mock_open) -> None:
         """Test fetching K8s JWT with custom audience, expiration, and file paths via TokenRequest API."""
         # Mock file reads for custom paths
         mock_token_file = mock.mock_open(read_data="custom_in_cluster_token")
@@ -1489,7 +1489,7 @@ class TestBaseDatabricksHook:
 
     @mock.patch("builtins.open")
     @mock.patch("requests.post")
-    def test_get_k8s_token_request_api_uses_ca_cert_for_tls(self, mock_post, mock_open):
+    def test_get_k8s_token_request_api_uses_ca_cert_for_tls(self, mock_post, mock_open) -> None:
         """Verify TokenRequest API call uses the in-cluster CA bundle for TLS verification."""
         mock_open.side_effect = [
             mock.mock_open(read_data="in_cluster_token").return_value,
@@ -1511,7 +1511,7 @@ class TestBaseDatabricksHook:
         assert call_kwargs["verify"] == K8S_CA_CERT_PATH
 
     @mock.patch("builtins.open", mock.mock_open(read_data="projected_token_content"))
-    def test_get_k8s_projected_volume_token_success(self):
+    def test_get_k8s_projected_volume_token_success(self) -> None:
         """Test successfully reading token from Kubernetes projected volume."""
         mock_conn = mock.Mock()
         mock_conn.extra_dejson = {"k8s_projected_volume_token_path": "/var/run/secrets/databricks/token"}
@@ -1524,7 +1524,7 @@ class TestBaseDatabricksHook:
         assert token == "projected_token_content"
 
     @mock.patch("builtins.open", side_effect=FileNotFoundError())
-    def test_get_k8s_projected_volume_token_file_not_found(self, mock_open):
+    def test_get_k8s_projected_volume_token_file_not_found(self, mock_open) -> None:
         """Test error when projected volume token file is not found."""
         mock_conn = mock.Mock()
         mock_conn.extra_dejson = {"k8s_projected_volume_token_path": "/var/run/secrets/databricks/token"}
@@ -1539,7 +1539,7 @@ class TestBaseDatabricksHook:
             hook._get_k8s_projected_volume_token()
 
     @mock.patch("builtins.open", side_effect=PermissionError())
-    def test_get_k8s_projected_volume_token_permission_denied(self, mock_open):
+    def test_get_k8s_projected_volume_token_permission_denied(self, mock_open) -> None:
         """Test error when permission denied reading projected volume token."""
         mock_conn = mock.Mock()
         mock_conn.extra_dejson = {"k8s_projected_volume_token_path": "/var/run/secrets/databricks/token"}
@@ -1553,7 +1553,7 @@ class TestBaseDatabricksHook:
             hook._get_k8s_projected_volume_token()
 
     @mock.patch("builtins.open", mock.mock_open(read_data=""))
-    def test_get_k8s_projected_volume_token_empty_file(self):
+    def test_get_k8s_projected_volume_token_empty_file(self) -> None:
         """Test error when projected volume token file is empty."""
         mock_conn = mock.Mock()
         mock_conn.extra_dejson = {"k8s_projected_volume_token_path": "/var/run/secrets/databricks/token"}
@@ -1566,7 +1566,7 @@ class TestBaseDatabricksHook:
         ):
             hook._get_k8s_projected_volume_token()
 
-    def test_get_k8s_jwt_token_uses_projected_volume_when_configured(self):
+    def test_get_k8s_jwt_token_uses_projected_volume_when_configured(self) -> None:
         """Test that _get_k8s_jwt_token delegates to projected volume method when configured."""
         mock_conn = mock.Mock()
         mock_conn.extra_dejson = {"k8s_projected_volume_token_path": "/var/run/secrets/databricks/token"}
@@ -1584,7 +1584,7 @@ class TestBaseDatabricksHook:
                 mock_projected.assert_called_once()
                 mock_token_request.assert_not_called()
 
-    def test_get_k8s_jwt_token_uses_token_request_api_when_no_projected_path(self):
+    def test_get_k8s_jwt_token_uses_token_request_api_when_no_projected_path(self) -> None:
         """Test that _get_k8s_jwt_token delegates to TokenRequest API when no projected path configured."""
         mock_conn = mock.Mock()
         mock_conn.extra_dejson = {}  # No projected volume path
@@ -1605,7 +1605,7 @@ class TestBaseDatabricksHook:
     @mock.patch("builtins.open", mock.mock_open(read_data="projected_k8s_jwt_token"))
     @mock.patch("requests.post")
     @time_machine.travel("2025-07-12 12:00:00", tick=False)
-    def test_get_federated_token_with_projected_volume(self, mock_post):
+    def test_get_federated_token_with_projected_volume(self, mock_post) -> None:
         """Test end-to-end federated token flow using projected volume."""
         # Mock Databricks token exchange response
         expiry_date = int((datetime(2025, 7, 12, 12, 0, 0) + timedelta(minutes=60)).timestamp())
@@ -1655,7 +1655,7 @@ class TestBaseDatabricksHook:
             mock.mock_open(read_data="default").return_value,
         ],
     )
-    def test_get_token_with_federated_k8s_login(self, mock_file):
+    def test_get_token_with_federated_k8s_login(self, mock_file) -> None:
         """Test _get_token with login='federated_k8s'."""
         with mock.patch("requests.post") as mock_post:
             # Mock K8s TokenRequest API response
@@ -1695,7 +1695,7 @@ class TestBaseDatabricksHook:
             mock.mock_open(read_data="default").return_value,
         ],
     )
-    def test_get_token_with_federated_k8s_extra(self, mock_file):
+    def test_get_token_with_federated_k8s_extra(self, mock_file) -> None:
         """Test _get_token with federated_k8s in extras."""
         with mock.patch("requests.post") as mock_post:
             # Mock K8s TokenRequest API response
@@ -1730,7 +1730,7 @@ class TestBaseDatabricksHook:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.sts.StsHook")
     @mock.patch("requests.post")
-    def test_get_token_with_federated_aws_login(self, mock_post, mock_sts_hook):
+    def test_get_token_with_federated_aws_login(self, mock_post, mock_sts_hook) -> None:
         """_get_token with login='federated_aws' mints an STS token and exchanges it (service principal)."""
         mock_sts_hook.return_value.get_conn.return_value.get_web_identity_token.return_value = {
             "WebIdentityToken": "aws_signed_jwt"
@@ -1765,7 +1765,7 @@ class TestBaseDatabricksHook:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.sts.StsHook")
     @mock.patch("requests.post")
-    def test_get_token_with_federated_aws_extra_account_wide(self, mock_post, mock_sts_hook):
+    def test_get_token_with_federated_aws_extra_account_wide(self, mock_post, mock_sts_hook) -> None:
         """federated_aws via extra flag: custom settings honored, no client_id (account-wide federation)."""
         mock_client = mock_sts_hook.return_value.get_conn.return_value
         mock_client.get_web_identity_token.return_value = {"WebIdentityToken": "aws_signed_jwt"}
@@ -1807,7 +1807,7 @@ class TestBaseDatabricksHook:
         assert "client_id" not in data
 
     @mock.patch("airflow.providers.amazon.aws.hooks.sts.StsHook")
-    def test_get_aws_subject_token_old_boto3(self, mock_sts_hook):
+    def test_get_aws_subject_token_old_boto3(self, mock_sts_hook) -> None:
         """federated_aws errors clearly when the installed AWS SDK lacks GetWebIdentityToken."""
         mock_sts_hook.return_value.get_conn.return_value = mock.Mock(spec=["get_caller_identity"])
         conn = Connection(
@@ -1826,7 +1826,7 @@ class TestBaseDatabricksHook:
         ):
             hook._get_aws_subject_token()
 
-    def test_get_aws_subject_token_amazon_not_installed(self):
+    def test_get_aws_subject_token_amazon_not_installed(self) -> None:
         """federated_aws errors clearly when the amazon provider is not installed."""
         conn = Connection(
             conn_id=DEFAULT_CONN_ID,
@@ -1849,7 +1849,7 @@ class TestBaseDatabricksHook:
     @mock.patch("airflow.providers.amazon.aws.hooks.sts.StsHook")
     @mock.patch("aiohttp.ClientSession.post")
     @time_machine.travel("2025-07-12 12:00:00", tick=False)
-    async def test_a_get_token_with_federated_aws(self, mock_post, mock_sts_hook):
+    async def test_a_get_token_with_federated_aws(self, mock_post, mock_sts_hook) -> None:
         """Async _a_get_token with federated_aws mints and exchanges the STS token."""
         mock_sts_hook.return_value.get_conn.return_value.get_web_identity_token.return_value = {
             "WebIdentityToken": "aws_signed_jwt"
@@ -1889,7 +1889,7 @@ class TestBaseDatabricksHook:
     @mock.patch("aiohttp.ClientSession.post")
     @time_machine.travel("2025-07-12 12:00:00", tick=False)
     @mock.patch("ssl.create_default_context")
-    async def test_a_get_federated_token(self, _mock_ssl_ctx, mock_post):
+    async def test_a_get_federated_token(self, _mock_ssl_ctx, mock_post) -> None:
         """Test async version of federated token exchange."""
         expiry_date = int((datetime(2025, 7, 12, 12, 0, 0) + timedelta(minutes=60)).timestamp())
 
@@ -1950,7 +1950,7 @@ class TestBaseDatabricksHook:
 
     @pytest.mark.asyncio
     @time_machine.travel("2025-07-12 12:00:00", tick=False)
-    async def test_a_get_federated_token_cached_valid(self):
+    async def test_a_get_federated_token_cached_valid(self) -> None:
         """Test that async version returns cached valid token without fetching new one."""
         mock_conn = mock.Mock()
         mock_conn.host = "my-workspace.cloud.databricks.com"
@@ -1975,7 +1975,7 @@ class TestBaseDatabricksHook:
         assert token == "cached_async_token"
 
     @pytest.mark.asyncio
-    async def test_a_get_federated_token_k8s_not_available(self):
+    async def test_a_get_federated_token_k8s_not_available(self) -> None:
         """Test async error when Kubernetes service account token is not available."""
         mock_conn = mock.Mock()
         mock_conn.host = "my-workspace.cloud.databricks.com"
@@ -1991,7 +1991,7 @@ class TestBaseDatabricksHook:
                 await hook._a_get_federated_databricks_token(resource)
 
     @pytest.mark.asyncio
-    async def test_a_get_federated_token_missing_client_id(self):
+    async def test_a_get_federated_token_missing_client_id(self) -> None:
         """Test async error when client_id is missing from connection extra."""
         mock_conn = mock.Mock()
         mock_conn.host = "my-workspace.cloud.databricks.com"
@@ -2010,7 +2010,7 @@ class TestBaseDatabricksHook:
     @pytest.mark.asyncio
     @mock.patch("aiohttp.ClientSession.post")
     @mock.patch("ssl.create_default_context")
-    async def test_a_get_federated_token_databricks_error(self, _mock_ssl_ctx, mock_post):
+    async def test_a_get_federated_token_databricks_error(self, _mock_ssl_ctx, mock_post) -> None:
         """Test async error handling when Databricks token exchange fails."""
         # Mock aiofiles.open for reading K8s token and namespace
         mock_token_file = mock.AsyncMock()
@@ -2066,7 +2066,7 @@ class TestBaseDatabricksHook:
                     await hook._a_get_federated_databricks_token(resource)
 
     @pytest.mark.asyncio
-    async def test_a_get_k8s_projected_volume_token_success(self):
+    async def test_a_get_k8s_projected_volume_token_success(self) -> None:
         """Test async successfully reading token from Kubernetes projected volume."""
         mock_conn = mock.Mock()
         mock_conn.extra_dejson = {"k8s_projected_volume_token_path": "/var/run/secrets/databricks/token"}
@@ -2086,7 +2086,7 @@ class TestBaseDatabricksHook:
         assert token == "projected_token_content"
 
     @pytest.mark.asyncio
-    async def test_a_get_k8s_projected_volume_token_file_not_found(self):
+    async def test_a_get_k8s_projected_volume_token_file_not_found(self) -> None:
         """Test async error when projected volume token file is not found."""
         mock_conn = mock.Mock()
         mock_conn.extra_dejson = {"k8s_projected_volume_token_path": "/var/run/secrets/databricks/token"}
@@ -2102,7 +2102,7 @@ class TestBaseDatabricksHook:
                 await hook._a_get_k8s_projected_volume_token()
 
     @pytest.mark.asyncio
-    async def test_a_get_k8s_projected_volume_token_permission_denied(self):
+    async def test_a_get_k8s_projected_volume_token_permission_denied(self) -> None:
         """Test async error when permission denied reading projected volume token."""
         mock_conn = mock.Mock()
         mock_conn.extra_dejson = {"k8s_projected_volume_token_path": "/var/run/secrets/databricks/token"}
@@ -2118,7 +2118,7 @@ class TestBaseDatabricksHook:
                 await hook._a_get_k8s_projected_volume_token()
 
     @pytest.mark.asyncio
-    async def test_a_get_k8s_projected_volume_token_empty_file(self):
+    async def test_a_get_k8s_projected_volume_token_empty_file(self) -> None:
         """Test async error when projected volume token file is empty."""
         mock_conn = mock.Mock()
         mock_conn.extra_dejson = {"k8s_projected_volume_token_path": "/var/run/secrets/databricks/token"}
@@ -2139,7 +2139,7 @@ class TestBaseDatabricksHook:
                 await hook._a_get_k8s_projected_volume_token()
 
     @pytest.mark.asyncio
-    async def test_a_get_k8s_jwt_token_uses_projected_volume_when_configured(self):
+    async def test_a_get_k8s_jwt_token_uses_projected_volume_when_configured(self) -> None:
         """Test that async _a_get_k8s_jwt_token delegates to projected volume method when configured."""
         mock_conn = mock.Mock()
         mock_conn.extra_dejson = {"k8s_projected_volume_token_path": "/var/run/secrets/databricks/token"}
@@ -2163,7 +2163,7 @@ class TestBaseDatabricksHook:
                 mock_token_request.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_a_get_k8s_jwt_token_uses_token_request_api_when_no_projected_path(self):
+    async def test_a_get_k8s_jwt_token_uses_token_request_api_when_no_projected_path(self) -> None:
         """Test that async _a_get_k8s_jwt_token delegates to TokenRequest API when no projected path."""
         mock_conn = mock.Mock()
         mock_conn.extra_dejson = {}  # No projected volume path
@@ -2188,7 +2188,7 @@ class TestBaseDatabricksHook:
 
     @pytest.mark.asyncio
     @mock.patch("ssl.create_default_context")
-    async def test_a_get_k8s_token_request_api_uses_ca_cert_for_tls(self, mock_ssl_ctx):
+    async def test_a_get_k8s_token_request_api_uses_ca_cert_for_tls(self, mock_ssl_ctx) -> None:
         """Verify async TokenRequest API call uses the in-cluster CA bundle for TLS verification."""
         import ssl
 
@@ -2228,7 +2228,7 @@ class TestBaseDatabricksHook:
 
     @pytest.mark.asyncio
     @time_machine.travel("2025-07-12 12:00:00", tick=False)
-    async def test_a_get_federated_token_with_projected_volume(self):
+    async def test_a_get_federated_token_with_projected_volume(self) -> None:
         """Test async end-to-end federated token flow using projected volume."""
         # Mock Databricks token exchange response
         expiry_date = int((datetime(2025, 7, 12, 12, 0, 0) + timedelta(minutes=60)).timestamp())
@@ -2290,7 +2290,7 @@ class TestBaseDatabricksHook:
     @pytest.mark.asyncio
     @mock.patch("aiohttp.ClientSession.post")
     @mock.patch("ssl.create_default_context")
-    async def test_a_get_token_with_federated_k8s_login(self, _mock_ssl_ctx, mock_post):
+    async def test_a_get_token_with_federated_k8s_login(self, _mock_ssl_ctx, mock_post) -> None:
         """Test async _a_get_token with login='federated_k8s'."""
         # Mock aiofiles.open for reading K8s token and namespace
         mock_token_file = mock.AsyncMock()
@@ -2344,7 +2344,7 @@ class TestBaseDatabricksHook:
     @pytest.mark.asyncio
     @mock.patch("aiohttp.ClientSession.post")
     @mock.patch("ssl.create_default_context")
-    async def test_a_get_token_with_federated_k8s_extra(self, _mock_ssl_ctx, mock_post):
+    async def test_a_get_token_with_federated_k8s_extra(self, _mock_ssl_ctx, mock_post) -> None:
         """Test async _a_get_token with federated_k8s in extras."""
         # Mock aiofiles.open for reading K8s token and namespace
         mock_token_file = mock.AsyncMock()

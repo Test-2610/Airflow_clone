@@ -27,7 +27,7 @@ JOB_GROUP_ID = 1312
 
 class TestDataprepJobGroupIsFinishedSensor:
     @mock.patch("airflow.providers.google.cloud.sensors.dataprep.GoogleDataprepHook")
-    def test_passing_arguments_to_hook(self, hook_mock):
+    def test_passing_arguments_to_hook(self, hook_mock) -> None:
         sensor = DataprepJobGroupIsFinishedSensor(
             task_id="check_job_group_finished",
             job_group_id=JOB_GROUP_ID,

@@ -32,10 +32,10 @@ class TestMsSqlHook:
         os.environ["AIRFLOW_CONN_MSSQL_DEFAULT"] = AIRFLOW_CONN_MSSQL_DEFAULT
         self.hook = MsSqlHook()
 
-    def test_get_conn(self):
+    def test_get_conn(self) -> None:
         assert isinstance(self.hook.get_conn(), Connection)
 
-    def test_autocommit(self):
+    def test_autocommit(self) -> None:
         conn = self.hook.get_conn()
         self.hook.set_autocommit(conn=conn, autocommit=True)
         assert self.hook.get_autocommit(conn=conn)

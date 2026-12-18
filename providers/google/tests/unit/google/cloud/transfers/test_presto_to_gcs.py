@@ -75,7 +75,7 @@ class TestPrestoToGCSPrestoCursorAdapter:
         cursor.arraysize = 2
         return cursor
 
-    def test_description_peeks_first_row_without_consuming_it(self, cursor):
+    def test_description_peeks_first_row_without_consuming_it(self, cursor) -> None:
         adapter = _PrestoToGCSPrestoCursorAdapter(cursor)
 
         assert adapter.description is cursor.description
@@ -85,7 +85,7 @@ class TestPrestoToGCSPrestoCursorAdapter:
         assert adapter.fetchone() == ROWS[0]
         assert cursor.fetchone.call_count == 1
 
-    def test_description_does_not_peek_twice(self, cursor):
+    def test_description_does_not_peek_twice(self, cursor) -> None:
         adapter = _PrestoToGCSPrestoCursorAdapter(cursor)
 
         adapter.description
@@ -93,33 +93,33 @@ class TestPrestoToGCSPrestoCursorAdapter:
 
         assert cursor.fetchone.call_count == 1
 
-    def test_peekone(self, cursor):
+    def test_peekone(self, cursor) -> None:
         adapter = _PrestoToGCSPrestoCursorAdapter(cursor)
 
         assert adapter.peekone() == ROWS[0]
         assert adapter.fetchone() == ROWS[0]
         assert adapter.fetchone() == ROWS[1]
 
-    def test_fetchmany_uses_arraysize_by_default(self, cursor):
+    def test_fetchmany_uses_arraysize_by_default(self, cursor) -> None:
         adapter = _PrestoToGCSPrestoCursorAdapter(cursor)
 
         assert adapter.fetchmany() == ROWS[:2]
         assert adapter.fetchmany() == ROWS[2:]
         assert adapter.fetchmany() == []
 
-    def test_fetchmany_with_size(self, cursor):
+    def test_fetchmany_with_size(self, cursor) -> None:
         adapter = _PrestoToGCSPrestoCursorAdapter(cursor)
 
         assert adapter.fetchmany(5) == ROWS
 
-    def test_iteration(self, cursor):
+    def test_iteration(self, cursor) -> None:
         adapter = _PrestoToGCSPrestoCursorAdapter(cursor)
 
         assert iter(adapter) is adapter
         assert list(adapter) == ROWS
 
     @pytest.mark.parametrize("method", ["execute", "executemany"])
-    def test_execute_drops_row_peeked_from_previous_query(self, cursor, method):
+    def test_execute_drops_row_peeked_from_previous_query(self, cursor, method) -> None:
         """A row peeked before running a new query must not be returned as a row of the new query."""
         adapter = _PrestoToGCSPrestoCursorAdapter(cursor)
         assert adapter.peekone() == ROWS[0]
@@ -132,7 +132,7 @@ class TestPrestoToGCSPrestoCursorAdapter:
         # The next row comes from the cursor, not from the buffer.
         assert adapter.fetchone() == ROWS[1]
 
-    def test_rowcount_and_close_delegate_to_cursor(self, cursor):
+    def test_rowcount_and_close_delegate_to_cursor(self, cursor) -> None:
         adapter = _PrestoToGCSPrestoCursorAdapter(cursor)
 
         assert adapter.rowcount is cursor.rowcount
@@ -141,7 +141,7 @@ class TestPrestoToGCSPrestoCursorAdapter:
 
 
 class TestPrestoToGCSOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         """Test PrestoToGCSOperator instance is properly initialized."""
         op = PrestoToGCSOperator(
             task_id=TASK_ID,
@@ -170,12 +170,12 @@ class TestPrestoToGCSOperator:
             ("ARRAY(INTEGER)", "STRING"),
         ],
     )
-    def test_field_to_bigquery(self, field_type, expected_type):
+    def test_field_to_bigquery(self, field_type, expected_type) -> None:
         op = PrestoToGCSOperator(task_id=TASK_ID, sql=SQL, bucket=BUCKET, filename=FILENAME)
 
         assert op.field_to_bigquery(("col", field_type)) == {"name": "col", "type": expected_type}
 
-    def test_convert_type_returns_value_unchanged(self):
+    def test_convert_type_returns_value_unchanged(self) -> None:
         """
         The base operator passes every value it writes through ``convert_type``.
 
@@ -289,7 +289,7 @@ class TestPrestoToGCSOperator:
     @pytest.mark.parametrize("export_format", ["json", "csv"])
     @patch("airflow.providers.google.cloud.transfers.presto_to_gcs.PrestoHook", autospec=True)
     @patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook", autospec=True)
-    def test_save_schema_file(self, mock_gcs_hook, mock_presto_hook, export_format):
+    def test_save_schema_file(self, mock_gcs_hook, mock_presto_hook, export_format) -> None:
         """Test writing schema files."""
 
         def _assert_upload(bucket, obj, tmp_filename, mime_type, gzip, metadata=None):

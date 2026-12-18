@@ -49,7 +49,7 @@ def clean_import_errors():
     clear_db_import_errors()
 
 
-def test_delete_dag_does_not_read_back_deleted_row_keys(dag_maker: DagMaker[SerializedDAG], session):
+def test_delete_dag_does_not_read_back_deleted_row_keys(dag_maker: DagMaker[SerializedDAG], session) -> None:
     """
     delete_dag must not ask the database for the keys of the rows it deletes.
 

@@ -82,7 +82,7 @@ def create_mock_operation(status: TransferOperation.Status, name: str) -> mock.M
 
 
 class TestCloudStorageTransferServiceCreateJobsTrigger:
-    def test_serialize(self, trigger):
+    def test_serialize(self, trigger) -> None:
         class_path, serialized = trigger.serialize()
 
         assert class_path == CLASS_PATH
@@ -94,7 +94,7 @@ class TestCloudStorageTransferServiceCreateJobsTrigger:
             "files": None,
         }
 
-    def test_get_async_hook(self, trigger):
+    def test_get_async_hook(self, trigger) -> None:
         hook = trigger.get_async_hook()
 
         assert isinstance(hook, CloudDataTransferServiceAsyncHook)
@@ -103,7 +103,7 @@ class TestCloudStorageTransferServiceCreateJobsTrigger:
     @pytest.mark.asyncio
     @mock.patch(ASYNC_HOOK_CLASS_PATH + ".get_latest_operation")
     @mock.patch(ASYNC_HOOK_CLASS_PATH + ".get_jobs")
-    async def test_run(self, get_jobs, get_latest_operation, trigger):
+    async def test_run(self, get_jobs, get_latest_operation, trigger) -> None:
         get_jobs.return_value = mock_jobs(names=JOB_NAMES, latest_operation_names=LATEST_OPERATION_NAMES)
         get_latest_operation.side_effect = [
             create_mock_operation(status=TransferOperation.Status.SUCCESS, name="operation_" + job_name)
@@ -123,7 +123,7 @@ class TestCloudStorageTransferServiceCreateJobsTrigger:
     @pytest.mark.asyncio
     @mock.patch(ASYNC_HOOK_CLASS_PATH + ".get_latest_operation")
     @mock.patch(ASYNC_HOOK_CLASS_PATH + ".get_jobs")
-    async def test_run_includes_files_in_success_event(self, get_jobs, get_latest_operation):
+    async def test_run_includes_files_in_success_event(self, get_jobs, get_latest_operation) -> None:
         """When trigger has files, success event includes them for operator to return via XCom."""
         TRANSFERRED_FILES = ["path/file1.csv", "path/file2.csv"]
         trigger_with_files = CloudStorageTransferServiceCreateJobsTrigger(
@@ -271,7 +271,7 @@ class TestCloudStorageTransferServiceCreateJobsTrigger:
     @pytest.mark.asyncio
     @mock.patch(ASYNC_HOOK_CLASS_PATH + ".get_latest_operation")
     @mock.patch(ASYNC_HOOK_CLASS_PATH + ".get_jobs")
-    async def test_run_get_jobs_airflow_exception(self, get_jobs, get_latest_operation, trigger):
+    async def test_run_get_jobs_airflow_exception(self, get_jobs, get_latest_operation, trigger) -> None:
         expected_error_message = "Mock error message"
         get_jobs.side_effect = AirflowException(expected_error_message)
 
@@ -346,7 +346,7 @@ class TestCloudStorageTransferServiceCheckJobStatusTrigger:
             impersonation_chain=IMPERSONATION_CHAIN,
         )
 
-    def test_serialize(self, trigger):
+    def test_serialize(self, trigger) -> None:
         class_path, serialized = trigger.serialize()
         assert class_path == (
             "airflow.providers.google.cloud.triggers.cloud_storage_transfer_service"
@@ -368,7 +368,7 @@ class TestCloudStorageTransferServiceCheckJobStatusTrigger:
             ("impersonation_chain", IMPERSONATION_CHAIN),
         ],
     )
-    def test_get_async_hook(self, attr, expected_value, trigger):
+    def test_get_async_hook(self, attr, expected_value, trigger) -> None:
         hook = trigger._get_async_hook()
         actual_value = hook._hook_kwargs.get(attr)
         assert isinstance(hook, CloudDataTransferServiceAsyncHook)
@@ -432,7 +432,7 @@ class TestCloudDataTransferServiceRunJobTrigger:
             impersonation_chain=IMPERSONATION_CHAIN,
         )
 
-    def test_serialize(self, trigger):
+    def test_serialize(self, trigger) -> None:
         class_path, serialized = trigger.serialize()
         assert class_path == (
             "airflow.providers.google.cloud.triggers.cloud_storage_transfer_service"
@@ -453,7 +453,7 @@ class TestCloudDataTransferServiceRunJobTrigger:
             ("impersonation_chain", IMPERSONATION_CHAIN),
         ],
     )
-    def test_get_async_hook(self, attr, expected_value, trigger):
+    def test_get_async_hook(self, attr, expected_value, trigger) -> None:
         hook = trigger._get_async_hook()
         actual_value = hook._hook_kwargs.get(attr)
         assert isinstance(hook, CloudDataTransferServiceAsyncHook)

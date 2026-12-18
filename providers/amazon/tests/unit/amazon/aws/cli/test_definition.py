@@ -27,5 +27,5 @@ from airflow.providers.amazon.aws.cli.definition import AWS_AUTH_MANAGER_COMMAND
 
 
 class TestAwsCliDefinition:
-    def test_aws_auth_manager_cli_commands(self):
+    def test_aws_auth_manager_cli_commands(self) -> None:
         assert len(AWS_AUTH_MANAGER_COMMANDS) == 2

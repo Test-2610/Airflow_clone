@@ -66,7 +66,7 @@ class TestLogStreamAccumulator:
             count += 1
         assert count == 20
 
-    def test__capture(self, structured_logs):
+    def test__capture(self, structured_logs) -> None:
         """Test that temporary file is properly cleaned up during get_stream, not when exiting context."""
 
         accumulator = LogStreamAccumulator(structured_logs, 5)
@@ -76,7 +76,7 @@ class TestLogStreamAccumulator:
             with accumulator:
                 mock_setup.assert_called_once()
 
-    def test__flush_buffer_to_disk(self, structured_logs, tmp_path):
+    def test__flush_buffer_to_disk(self, structured_logs, tmp_path) -> None:
         """Test flush-to-disk behavior with a small threshold."""
         threshold = 6
 
@@ -109,7 +109,7 @@ class TestLogStreamAccumulator:
             pytest.param(5, id="flush_to_disk"),
         ],
     )
-    def test_get_stream(self, structured_logs, threshold):
+    def test_get_stream(self, structured_logs, threshold) -> None:
         """Test that stream property returns all logs regardless of whether they were flushed to disk."""
 
         tmpfile_name = None
@@ -139,7 +139,7 @@ class TestLogStreamAccumulator:
             pytest.param(3, 2, 18, id="multiple_flushes_needed"),
         ],
     )
-    def test_total_lines(self, structured_logs, threshold, expected_buffer_size, expected_disk_lines):
+    def test_total_lines(self, structured_logs, threshold, expected_buffer_size, expected_disk_lines) -> None:
         """Test that LogStreamAccumulator correctly counts lines across buffer and disk."""
 
         with LogStreamAccumulator(structured_logs, threshold) as accumulator:
@@ -149,7 +149,7 @@ class TestLogStreamAccumulator:
             # Validate the log stream and line counts
             self.validate_log_stream(accumulator.stream)
 
-    def test__cleanup(self, structured_logs):
+    def test__cleanup(self, structured_logs) -> None:
         """Test that cleanup happens when stream property is fully consumed, not on context exit."""
 
         accumulator = LogStreamAccumulator(structured_logs, 5)
@@ -169,7 +169,7 @@ class TestLogStreamAccumulator:
                 # After fully consuming the stream, cleanup should be called
                 mock_cleanup.assert_called_once()
 
-    def test_cleanup_when_stream_never_accessed(self, structured_logs):
+    def test_cleanup_when_stream_never_accessed(self, structured_logs) -> None:
         """Temp file is removed on __exit__ when caller never reads .stream (e.g. uses only total_lines)."""
 
         with LogStreamAccumulator(structured_logs, 5) as accumulator:
@@ -181,7 +181,7 @@ class TestLogStreamAccumulator:
         assert accumulator._tmpfile is None
         assert not os.path.exists(tmpfile_name)
 
-    def test_cleanup_on_exception_in_with_block(self, structured_logs):
+    def test_cleanup_on_exception_in_with_block(self, structured_logs) -> None:
         """An exception propagating through __exit__ overrides the deferred-cleanup path."""
 
         accumulator = LogStreamAccumulator(structured_logs, 5)
@@ -196,7 +196,7 @@ class TestLogStreamAccumulator:
         assert not os.path.exists(tmpfile_name)
         assert accumulator._tmpfile is None
 
-    def test_cleanup_deferred_when_stream_returned_then_iterated(self, structured_logs):
+    def test_cleanup_deferred_when_stream_returned_then_iterated(self, structured_logs) -> None:
         """Stream returned from inside the with block must remain readable after __exit__."""
 
         with LogStreamAccumulator(structured_logs, 5) as accumulator:
@@ -233,7 +233,7 @@ class TestLogStreamAccumulator:
         assert acc_ref() is None, "accumulator should have been garbage collected"
         assert not os.path.exists(tmpfile_name), "weakref.finalize backstop should have removed the file"
 
-    def test_cleanup_idempotent(self, structured_logs):
+    def test_cleanup_idempotent(self, structured_logs) -> None:
         """Repeated _cleanup calls do not raise."""
 
         accumulator = LogStreamAccumulator(structured_logs, 5)

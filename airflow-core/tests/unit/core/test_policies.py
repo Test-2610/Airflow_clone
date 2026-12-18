@@ -32,7 +32,7 @@ def plugin_manager():
     return pm
 
 
-def test_local_settings_plain_function(plugin_manager: pluggy.PluginManager):
+def test_local_settings_plain_function(plugin_manager: pluggy.PluginManager) -> None:
     """Test that a "plain" function from airflow_local_settings is registered via a plugin"""
     called = False
 
@@ -49,7 +49,7 @@ def test_local_settings_plain_function(plugin_manager: pluggy.PluginManager):
     assert called
 
 
-def test_local_settings_misnamed_argument(plugin_manager: pluggy.PluginManager):
+def test_local_settings_misnamed_argument(plugin_manager: pluggy.PluginManager) -> None:
     """
     If an function in local_settings doesn't have the "correct" name we can't naively turn it in to a
     plugin.
@@ -71,7 +71,7 @@ def test_local_settings_misnamed_argument(plugin_manager: pluggy.PluginManager):
     assert called_with == "passed_dag_value"
 
 
-def test_local_settings_subset_of_parameters(plugin_manager: pluggy.PluginManager):
+def test_local_settings_subset_of_parameters(plugin_manager: pluggy.PluginManager) -> None:
     """
     A local_settings function may declare a subset of a hookspec's parameters.
 
@@ -94,7 +94,7 @@ def test_local_settings_subset_of_parameters(plugin_manager: pluggy.PluginManage
     assert called_with == "ti"
 
 
-def test_local_settings_receives_all_declared_parameters(plugin_manager: pluggy.PluginManager):
+def test_local_settings_receives_all_declared_parameters(plugin_manager: pluggy.PluginManager) -> None:
     """A hook declaring ``(task_instance, dag_run)`` with no defaults receives both arguments."""
     received = {}
 
@@ -111,7 +111,7 @@ def test_local_settings_receives_all_declared_parameters(plugin_manager: pluggy.
     assert received == {"task_instance": "ti", "dag_run": "dr"}
 
 
-def test_local_settings_defaulted_parameter_is_still_forwarded(plugin_manager: pluggy.PluginManager):
+def test_local_settings_defaulted_parameter_is_still_forwarded(plugin_manager: pluggy.PluginManager) -> None:
     """A hook that gives a hookspec parameter a default still receives the passed value.
 
     Pluggy forwards a hookimpl only the parameters it declares *without* a default, so it would silently
@@ -134,7 +134,7 @@ def test_local_settings_defaulted_parameter_is_still_forwarded(plugin_manager: p
     assert received == {"task_instance": "ti", "dag_run": "dr"}
 
 
-def test_local_settings_unknown_argument_still_raises(plugin_manager: pluggy.PluginManager):
+def test_local_settings_unknown_argument_still_raises(plugin_manager: pluggy.PluginManager) -> None:
     """A local_settings function declaring a name the hookspec does not have is still rejected loudly."""
 
     def dag_policy(not_a_real_parameter, dag): ...

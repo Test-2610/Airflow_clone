@@ -58,7 +58,7 @@ class TestSalesforceToGcsOperator:
     @mock.patch.object(S3Hook, "load_file")
     @mock.patch.object(SalesforceHook, "write_object_to_file")
     @mock.patch.object(SalesforceHook, "make_query")
-    def test_execute(self, mock_make_query, mock_write_object_to_file, mock_load_file):
+    def test_execute(self, mock_make_query, mock_write_object_to_file, mock_load_file) -> None:
         mock_make_query.return_value = SALESFORCE_RESPONSE
 
         operator = SalesforceToS3Operator(

@@ -36,7 +36,7 @@ class TestAzureServiceBusMessageQueueProvider:
 
         self.provider = AzureServiceBusMessageQueueProvider()
 
-    def test_queue_create(self):
+    def test_queue_create(self) -> None:
         """Test the creation of the AzureServiceBusMessageQueueProvider."""
         from airflow.providers.common.messaging.providers.base_provider import BaseMessageQueueProvider
 
@@ -54,11 +54,11 @@ class TestAzureServiceBusMessageQueueProvider:
             pytest.param("unknown", False, id="unknown_scheme"),
         ],
     )
-    def test_scheme_matches(self, scheme, expected_result):
+    def test_scheme_matches(self, scheme, expected_result) -> None:
         """Test the scheme_matches method with various schemes."""
         assert self.provider.scheme_matches(scheme) == expected_result
 
-    def test_trigger_class(self):
+    def test_trigger_class(self) -> None:
         """Test the trigger_class method."""
         assert self.provider.trigger_class() == AzureServiceBusQueueTrigger
 
@@ -68,7 +68,7 @@ class TestMessageQueueTriggerIntegration:
     """Test integration with MessageQueueTrigger framework."""
 
     @pytest.mark.usefixtures("cleanup_providers_manager")
-    def test_provider_integrations_with_scheme_param(self):
+    def test_provider_integrations_with_scheme_param(self) -> None:
         """Test that MessageQueueTrigger correctly resolves to AzureServiceBusQueueTrigger."""
         from airflow.providers.common.messaging.triggers.msg_queue import MessageQueueTrigger
         from airflow.providers.microsoft.azure.triggers.message_bus import AzureServiceBusQueueTrigger

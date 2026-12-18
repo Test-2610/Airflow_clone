@@ -39,7 +39,7 @@ WAREHOUSE_ID = "wh-1"
 
 class TestDatabricksEditWarehouseOperator:
     @mock.patch("airflow.providers.databricks.operators.warehouse.DatabricksHook", autospec=True)
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         payload = {"cluster_size": "Small", "auto_stop_mins": 0, "enable_photon": False}
         retry_args = {"stop": stop_after_attempt(5)}
         operator = DatabricksEditWarehouseOperator(
@@ -64,7 +64,7 @@ class TestDatabricksEditWarehouseOperator:
         assert mock_hook.return_value.mock_calls == [mock.call.edit_warehouse(WAREHOUSE_ID, payload)]
 
     @mock.patch("airflow.providers.databricks.operators.warehouse.DatabricksHook", autospec=True)
-    def test_execute_renders_templates(self, mock_hook):
+    def test_execute_renders_templates(self, mock_hook) -> None:
         with DAG(dag_id="edit_warehouse", render_template_as_native_obj=True):
             operator = DatabricksEditWarehouseOperator(
                 task_id=TASK_ID,
@@ -101,7 +101,7 @@ class TestDatabricksEditWarehouseOperator:
         )
 
     @mock.patch("airflow.providers.databricks.operators.warehouse.DatabricksHook", autospec=True)
-    def test_rejects_empty_rendered_warehouse_id(self, mock_hook):
+    def test_rejects_empty_rendered_warehouse_id(self, mock_hook) -> None:
         operator = DatabricksEditWarehouseOperator(
             task_id=TASK_ID, warehouse_id="{{ params.warehouse_id }}", json={"auto_stop_mins": 10}
         )
@@ -114,7 +114,7 @@ class TestDatabricksEditWarehouseOperator:
 
     @pytest.mark.parametrize("payload", [None, [], '{"auto_stop_mins": 10}'])
     @mock.patch("airflow.providers.databricks.operators.warehouse.DatabricksHook", autospec=True)
-    def test_rejects_non_dictionary_payload(self, mock_hook, payload):
+    def test_rejects_non_dictionary_payload(self, mock_hook, payload) -> None:
         operator = DatabricksEditWarehouseOperator(task_id=TASK_ID, warehouse_id=WAREHOUSE_ID, json=payload)
 
         with pytest.raises(TypeError, match="json must be a dictionary"):
@@ -123,7 +123,7 @@ class TestDatabricksEditWarehouseOperator:
         mock_hook.assert_not_called()
 
     @mock.patch("airflow.providers.databricks.operators.warehouse.DatabricksHook", autospec=True)
-    def test_rejects_empty_payload(self, mock_hook):
+    def test_rejects_empty_payload(self, mock_hook) -> None:
         operator = DatabricksEditWarehouseOperator(task_id=TASK_ID, warehouse_id=WAREHOUSE_ID, json={})
 
         with pytest.raises(ValueError, match="json must contain at least one warehouse setting"):
@@ -161,7 +161,7 @@ class TestDatabricksStartWarehouseOperator:
         mock_sleep.assert_called_once_with(0)
 
     @mock.patch.object(DatabricksStartWarehouseOperator, "_hook", new_callable=mock.PropertyMock)
-    def test_skips_start_when_already_running(self, mock_hook_property):
+    def test_skips_start_when_already_running(self, mock_hook_property) -> None:
         hook = mock.MagicMock(spec=DatabricksHook)
         mock_hook_property.return_value = hook
         hook.get_warehouse_state.return_value = WarehouseState("RUNNING")
@@ -173,7 +173,7 @@ class TestDatabricksStartWarehouseOperator:
         hook.get_warehouse_state.assert_called_once_with(WAREHOUSE_ID)
 
     @mock.patch.object(DatabricksStartWarehouseOperator, "_hook", new_callable=mock.PropertyMock)
-    def test_skips_start_when_starting_without_waiting(self, mock_hook_property):
+    def test_skips_start_when_starting_without_waiting(self, mock_hook_property) -> None:
         hook = mock.MagicMock(spec=DatabricksHook)
         mock_hook_property.return_value = hook
         hook.get_warehouse_state.return_value = WarehouseState("STARTING")
@@ -190,7 +190,7 @@ class TestDatabricksStartWarehouseOperator:
 
     @mock.patch("airflow.providers.databricks.operators.warehouse.time.sleep")
     @mock.patch.object(DatabricksStartWarehouseOperator, "_hook", new_callable=mock.PropertyMock)
-    def test_starts_while_stopping_and_waits_until_running(self, mock_hook_property, mock_sleep):
+    def test_starts_while_stopping_and_waits_until_running(self, mock_hook_property, mock_sleep) -> None:
         hook = mock.MagicMock(spec=DatabricksHook)
         mock_hook_property.return_value = hook
         hook.get_warehouse_state.side_effect = [
@@ -214,7 +214,7 @@ class TestDatabricksStartWarehouseOperator:
 class TestDatabricksStopWarehouseOperator:
     @mock.patch("airflow.providers.databricks.operators.warehouse.time.sleep")
     @mock.patch.object(DatabricksStopWarehouseOperator, "_hook", new_callable=mock.PropertyMock)
-    def test_stops_then_waits_until_stopped(self, mock_hook_property, mock_sleep):
+    def test_stops_then_waits_until_stopped(self, mock_hook_property, mock_sleep) -> None:
         hook = mock.MagicMock(spec=DatabricksHook)
         mock_hook_property.return_value = hook
         hook.get_warehouse_state.side_effect = [
@@ -235,7 +235,7 @@ class TestDatabricksStopWarehouseOperator:
         mock_sleep.assert_called_once_with(0)
 
     @mock.patch.object(DatabricksStopWarehouseOperator, "_hook", new_callable=mock.PropertyMock)
-    def test_skips_stop_when_already_stopped(self, mock_hook_property):
+    def test_skips_stop_when_already_stopped(self, mock_hook_property) -> None:
         hook = mock.MagicMock(spec=DatabricksHook)
         mock_hook_property.return_value = hook
         hook.get_warehouse_state.return_value = WarehouseState("STOPPED")
@@ -247,7 +247,7 @@ class TestDatabricksStopWarehouseOperator:
         hook.get_warehouse_state.assert_called_once_with(WAREHOUSE_ID)
 
     @mock.patch.object(DatabricksStopWarehouseOperator, "_hook", new_callable=mock.PropertyMock)
-    def test_skips_stop_when_stopping_without_waiting(self, mock_hook_property):
+    def test_skips_stop_when_stopping_without_waiting(self, mock_hook_property) -> None:
         hook = mock.MagicMock(spec=DatabricksHook)
         mock_hook_property.return_value = hook
         hook.get_warehouse_state.return_value = WarehouseState("STOPPING")
@@ -465,7 +465,7 @@ class TestDatabricksWarehouseOperatorBase:
         hook.get_warehouse_state.assert_called_once_with(WAREHOUSE_ID)
         mock_sleep.assert_not_called()
 
-    def test_operator_template_fields(self):
+    def test_operator_template_fields(self) -> None:
         expected = ("databricks_conn_id", "warehouse_id")
         assert DatabricksStartWarehouseOperator.template_fields == expected
         assert DatabricksStopWarehouseOperator.template_fields == expected
@@ -479,14 +479,14 @@ class TestDatabricksWarehouseOperatorBase:
             (DatabricksStopWarehouseOperator, None),
         ],
     )
-    def test_invalid_warehouse_id(self, operator_class, warehouse_id):
+    def test_invalid_warehouse_id(self, operator_class, warehouse_id) -> None:
         operator = operator_class(task_id=TASK_ID, warehouse_id=warehouse_id)
 
         with pytest.raises(ValueError, match="warehouse_id must be provided"):
             operator.execute(None)
 
     @mock.patch("airflow.providers.databricks.operators.warehouse.DatabricksHook", autospec=True)
-    def test_operator_builds_hook(self, mock_hook_class):
+    def test_operator_builds_hook(self, mock_hook_class) -> None:
         retry_args = {"reraise": True}
         operator = DatabricksStartWarehouseOperator(
             task_id=TASK_ID,
@@ -662,7 +662,7 @@ class TestDatabricksWarehouseOperatorDeferrable:
         assert exc.value.trigger.target_state == target_state
 
     @mock.patch.object(DatabricksStartWarehouseOperator, "_hook", new_callable=mock.PropertyMock)
-    def test_start_while_stopping_defers_after_start_request(self, mock_hook_property):
+    def test_start_while_stopping_defers_after_start_request(self, mock_hook_property) -> None:
         hook = mock.MagicMock(spec=DatabricksHook)
         mock_hook_property.return_value = hook
         hook.get_warehouse_state.return_value = WarehouseState("STOPPING")
@@ -681,7 +681,7 @@ class TestDatabricksWarehouseOperatorDeferrable:
         "operator_class",
         [DatabricksStartWarehouseOperator, DatabricksStopWarehouseOperator],
     )
-    def test_deferrable_rejects_non_serializable_retry_args(self, operator_class, retry_args):
+    def test_deferrable_rejects_non_serializable_retry_args(self, operator_class, retry_args) -> None:
         with pytest.raises(ValueError, match=INVALID_RETRY_ARGS_PATTERN):
             operator_class(
                 task_id=TASK_ID,
@@ -690,7 +690,7 @@ class TestDatabricksWarehouseOperatorDeferrable:
                 databricks_retry_args=retry_args,
             )
 
-    def test_execute_complete_success(self):
+    def test_execute_complete_success(self) -> None:
         operator = DatabricksStartWarehouseOperator(task_id=TASK_ID, warehouse_id=WAREHOUSE_ID)
         event = {
             "status": "success",
@@ -702,7 +702,7 @@ class TestDatabricksWarehouseOperatorDeferrable:
 
         assert operator.execute_complete(None, event) is None
 
-    def test_execute_complete_deleted_raises(self):
+    def test_execute_complete_deleted_raises(self) -> None:
         operator = DatabricksStartWarehouseOperator(task_id=TASK_ID, warehouse_id=WAREHOUSE_ID)
         event = {
             "status": "deleted",
@@ -718,7 +718,7 @@ class TestDatabricksWarehouseOperatorDeferrable:
         ):
             operator.execute_complete(None, event)
 
-    def test_execute_complete_timeout_raises(self):
+    def test_execute_complete_timeout_raises(self) -> None:
         operator = DatabricksStopWarehouseOperator(task_id=TASK_ID, warehouse_id=WAREHOUSE_ID, timeout=12)
         event = {
             "status": "timeout",
@@ -733,13 +733,13 @@ class TestDatabricksWarehouseOperatorDeferrable:
         ):
             operator.execute_complete(None, event)
 
-    def test_execute_complete_missing_event_raises(self):
+    def test_execute_complete_missing_event_raises(self) -> None:
         operator = DatabricksStartWarehouseOperator(task_id=TASK_ID, warehouse_id=WAREHOUSE_ID)
 
         with pytest.raises(DatabricksWarehouseError, match="completed without an event"):
             operator.execute_complete(None, None)
 
-    def test_execute_complete_unexpected_status_raises(self):
+    def test_execute_complete_unexpected_status_raises(self) -> None:
         operator = DatabricksStartWarehouseOperator(task_id=TASK_ID, warehouse_id=WAREHOUSE_ID)
 
         with pytest.raises(DatabricksWarehouseError, match="unexpected status 'boom'"):

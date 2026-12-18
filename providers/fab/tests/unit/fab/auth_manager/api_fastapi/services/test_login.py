@@ -45,7 +45,7 @@ class TestLogin:
         self.login_body = {"username": "username", "password": "password"}
         self.dummy_token = "DUMMY_TOKEN"
 
-    def test_create_token(self, get_auth_manager, auth_manager, user):
+    def test_create_token(self, get_auth_manager, auth_manager, user) -> None:
         auth_manager.create_token.return_value = user
         auth_manager.generate_jwt.return_value = self.dummy_token
 
@@ -59,7 +59,7 @@ class TestLogin:
         auth_manager.create_token.assert_called_once_with(headers={}, body=self.login_body)
         auth_manager.generate_jwt.assert_called_once_with(user=user, expiration_time_in_seconds=ANY)
 
-    def test_create_token_no_user(self, get_auth_manager, auth_manager):
+    def test_create_token_no_user(self, get_auth_manager, auth_manager) -> None:
         auth_manager.create_token.return_value = None
         get_auth_manager.return_value = auth_manager
 
@@ -70,7 +70,7 @@ class TestLogin:
             )
         assert ex.value.status_code == 401
 
-    def test_create_token_wrong_payload(self, get_auth_manager, auth_manager):
+    def test_create_token_wrong_payload(self, get_auth_manager, auth_manager) -> None:
         auth_manager.create_token.side_effect = ValueError("test")
         get_auth_manager.return_value = auth_manager
 

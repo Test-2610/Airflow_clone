@@ -35,7 +35,7 @@ class TestRedisPublishOperator:
         self.mock_context = MagicMock()
 
     @patch("airflow.providers.redis.hooks.redis.RedisHook.get_conn")
-    def test_execute_operator(self, mock_redis_conn):
+    def test_execute_operator(self, mock_redis_conn) -> None:
         operator = RedisPublishOperator(
             task_id="test_task",
             dag=self.dag,

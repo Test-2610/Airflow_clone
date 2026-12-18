@@ -85,7 +85,7 @@ class TestMessageQueueTrigger:
         )
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Requires Airflow 3.0.+")
-    def test_trigger_serialization(self):
+    def test_trigger_serialization(self) -> None:
         if get_base_airflow_version_tuple() < (3, 0, 1):
             pytest.skip("This test is only for Airflow 3.0.1+")
         trigger = KafkaMessageQueueTrigger(
@@ -117,7 +117,7 @@ class TestMessageQueueTrigger:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Requires Airflow 3.0.+")
     @pytest.mark.asyncio
-    async def test_trigger_run_good(self, mocker):
+    async def test_trigger_run_good(self, mocker) -> None:
         if get_base_airflow_version_tuple() < (3, 0, 1):
             pytest.skip("This test is only for Airflow 3.0.1+")
         mocker.patch.object(KafkaConsumerHook, "get_consumer", return_value=MockedConsumer)
@@ -135,7 +135,7 @@ class TestMessageQueueTrigger:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Requires Airflow 3.0.+")
     @pytest.mark.asyncio
-    async def test_trigger_run_bad(self, mocker):
+    async def test_trigger_run_bad(self, mocker) -> None:
         mocker.patch.object(KafkaConsumerHook, "get_consumer", return_value=MockedConsumer)
 
         trigger = KafkaMessageQueueTrigger(

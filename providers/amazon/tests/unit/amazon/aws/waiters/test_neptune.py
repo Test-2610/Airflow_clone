@@ -34,7 +34,7 @@ class TestCustomNeptuneWaiters:
         self.client = boto3.client("neptune", region_name="eu-west-3")
         monkeypatch.setattr(NeptuneHook, "conn", self.client)
 
-    def test_service_waiters(self):
+    def test_service_waiters(self) -> None:
         hook_waiters = NeptuneHook(aws_conn_id=None).list_waiters()
         assert "cluster_available" in hook_waiters
 
@@ -47,18 +47,18 @@ class TestCustomNeptuneWaiters:
     def get_status_response(status):
         return {"DBClusters": [{"Status": status}]}
 
-    def test_cluster_available(self, mock_describe_clusters):
+    def test_cluster_available(self, mock_describe_clusters) -> None:
         mock_describe_clusters.return_value = {"DBClusters": [{"Status": "available"}]}
         waiter = NeptuneHook(aws_conn_id=None).get_waiter("cluster_available")
         waiter.wait(DBClusterIdentifier="test_cluster")
 
-    def test_cluster_available_failed(self, mock_describe_clusters):
+    def test_cluster_available_failed(self, mock_describe_clusters) -> None:
         mock_describe_clusters.return_value = {"DBClusters": [{"Status": "migration-failed"}]}
         waiter = NeptuneHook(aws_conn_id=None).get_waiter("cluster_available")
         with pytest.raises(botocore.exceptions.WaiterError):
             waiter.wait(DBClusterIdentifier="test_cluster")
 
-    def test_starting_up(self, mock_describe_clusters):
+    def test_starting_up(self, mock_describe_clusters) -> None:
         """Test job succeeded"""
         mock_describe_clusters.side_effect = [
             self.get_status_response("stopped"),
@@ -68,18 +68,18 @@ class TestCustomNeptuneWaiters:
         waiter = NeptuneHook(aws_conn_id=None).get_waiter("cluster_available")
         waiter.wait(cluster_identifier="test_cluster", WaiterConfig={"Delay": 0.2, "MaxAttempts": 4})
 
-    def test_cluster_stopped(self, mock_describe_clusters):
+    def test_cluster_stopped(self, mock_describe_clusters) -> None:
         mock_describe_clusters.return_value = {"DBClusters": [{"Status": "stopped"}]}
         waiter = NeptuneHook(aws_conn_id=None).get_waiter("cluster_stopped")
         waiter.wait(DBClusterIdentifier="test_cluster")
 
-    def test_cluster_stopped_failed(self, mock_describe_clusters):
+    def test_cluster_stopped_failed(self, mock_describe_clusters) -> None:
         mock_describe_clusters.return_value = {"DBClusters": [{"Status": "migration-failed"}]}
         waiter = NeptuneHook(aws_conn_id=None).get_waiter("cluster_stopped")
         with pytest.raises(botocore.exceptions.WaiterError):
             waiter.wait(DBClusterIdentifier="test_cluster")
 
-    def test_stopping(self, mock_describe_clusters):
+    def test_stopping(self, mock_describe_clusters) -> None:
         mock_describe_clusters.side_effect = [
             self.get_status_response("available"),
             self.get_status_response("stopping"),

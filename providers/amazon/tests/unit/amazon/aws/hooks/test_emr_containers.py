@@ -58,11 +58,11 @@ class TestEmrContainerHook:
     def setup_method(self):
         self.emr_containers = EmrContainerHook(virtual_cluster_id="vc1234")
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.emr_containers.aws_conn_id == "aws_default"
         assert self.emr_containers.virtual_cluster_id == "vc1234"
 
-    def test_create_emr_on_eks_cluster(self, mocked_hook_client):
+    def test_create_emr_on_eks_cluster(self, mocked_hook_client) -> None:
         mocked_hook_client.create_virtual_cluster.return_value = CREATE_EMR_ON_EKS_CLUSTER_RETURN
 
         emr_on_eks_create_cluster_response = self.emr_containers.create_emr_on_eks_cluster(
@@ -82,7 +82,7 @@ class TestEmrContainerHook:
             tags={},
         )
 
-    def test_submit_job(self, mocked_hook_client):
+    def test_submit_job(self, mocked_hook_client) -> None:
         # Mock out the emr_client creator
         mocked_hook_client.start_job_run.return_value = SUBMIT_JOB_SUCCESS_RETURN
 
@@ -107,14 +107,14 @@ class TestEmrContainerHook:
             clientToken="uuidtoken",
         )
 
-    def test_query_status_polling_when_terminal(self, mocked_hook_client):
+    def test_query_status_polling_when_terminal(self, mocked_hook_client) -> None:
         mocked_hook_client.describe_job_run.return_value = JOB1_RUN_DESCRIPTION
         query_status = self.emr_containers.poll_query_status(job_id="job123456")
         # should only poll once since query is already in terminal state
         mocked_hook_client.describe_job_run.assert_called_once()
         assert query_status == "COMPLETED"
 
-    def test_query_status_polling_with_timeout(self, mocked_hook_client):
+    def test_query_status_polling_with_timeout(self, mocked_hook_client) -> None:
         mocked_hook_client.describe_job_run.return_value = JOB2_RUN_DESCRIPTION
 
         query_status = self.emr_containers.poll_query_status(

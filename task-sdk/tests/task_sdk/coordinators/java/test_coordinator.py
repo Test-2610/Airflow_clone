@@ -84,32 +84,32 @@ def _make_jar(
 
 
 class TestJarMetadata:
-    def test_reads_a_folded_main_class(self, tmp_path):
+    def test_reads_a_folded_main_class(self, tmp_path) -> None:
         main_class = "org.apache.airflow.example.nativedag.generated.VeryLongNativeDagBundleBuilder"
         jar = make_jar(tmp_path / "app.jar", attributes={"Main-Class": main_class})
 
         assert _JarMetadata.from_jar(jar) == _JarMetadata(main_class, None)
 
-    def test_jar_without_manifest_gives_none(self, tmp_path):
+    def test_jar_without_manifest_gives_none(self, tmp_path) -> None:
         jar = make_jar(tmp_path / "lib.jar", entries={"com/example/Lib.class": b"\xca\xfe"})
 
         assert _JarMetadata.from_jar(jar) is None
 
-    def test_non_zip_gives_none(self, tmp_path):
+    def test_non_zip_gives_none(self, tmp_path) -> None:
         jar = tmp_path / "broken.jar"
         jar.write_bytes(b"not a zip")
 
         assert _JarMetadata.from_jar(jar) is None
 
     @pytest.mark.parametrize("kind", ["missing", "directory"])
-    def test_unreadable_jar_gives_none(self, tmp_path, kind):
+    def test_unreadable_jar_gives_none(self, tmp_path, kind) -> None:
         jar = tmp_path / "gone.jar"
         if kind == "directory":
             jar.mkdir()
 
         assert _JarMetadata.from_jar(jar) is None
 
-    def test_permission_error_propagates(self, tmp_path):
+    def test_permission_error_propagates(self, tmp_path) -> None:
         jar = tmp_path / "locked.jar"
         with (
             patch(
@@ -123,20 +123,20 @@ class TestJarMetadata:
     @pytest.mark.parametrize(
         "error", [zlib.error("incomplete or truncated stream"), NotImplementedError("compression type")]
     )
-    def test_a_corrupt_manifest_entry_gives_none(self, tmp_path, error):
+    def test_a_corrupt_manifest_entry_gives_none(self, tmp_path, error) -> None:
         jar = make_jar(tmp_path / "corrupt.jar", attributes={"Main-Class": "com.example.Main"})
         with patch("airflow.sdk.coordinators.java.coordinator.read_main_attributes", side_effect=error):
             assert _JarMetadata.from_jar(jar) is None
 
 
 class TestCalculateClasspath:
-    def test_single_jar(self, tmp_path):
+    def test_single_jar(self, tmp_path) -> None:
         jar = tmp_path.joinpath("app.jar")
         jar.write_bytes(b"")
         result = _calculate_classpath([tmp_path])
         assert result == jar.as_posix()
 
-    def test_multiple_jars_all_included(self, tmp_path):
+    def test_multiple_jars_all_included(self, tmp_path) -> None:
         tmp_path.joinpath("a.jar").write_bytes(b"")
         tmp_path.joinpath("b.jar").write_bytes(b"")
         tmp_path.joinpath("c.jar").write_bytes(b"")
@@ -148,7 +148,7 @@ class TestCalculateClasspath:
             tmp_path.joinpath("c.jar").as_posix(),
         }
 
-    def test_non_jar_files_excluded(self, tmp_path):
+    def test_non_jar_files_excluded(self, tmp_path) -> None:
         jar = tmp_path.joinpath("app.jar")
         jar.write_bytes(b"")
         tmp_path.joinpath("readme.txt").write_bytes(b"")
@@ -156,11 +156,11 @@ class TestCalculateClasspath:
         result = _calculate_classpath([tmp_path])
         assert result == jar.as_posix()
 
-    def test_empty_directory_returns_empty_string(self, tmp_path):
+    def test_empty_directory_returns_empty_string(self, tmp_path) -> None:
         result = _calculate_classpath([tmp_path])
         assert result == ""
 
-    def test_primary_jar_goes_first(self, tmp_path):
+    def test_primary_jar_goes_first(self, tmp_path) -> None:
         a = tmp_path.joinpath("a.jar")
         a.write_bytes(b"")
         b = tmp_path.joinpath("b.jar")
@@ -196,13 +196,13 @@ def _make_timestamped_bundle(parent: pathlib.Path, name: str = TIMESTAMPED_VERSI
 
 
 class TestClasspathLink:
-    def test_root_without_separator_is_not_linked(self, tmp_path, link_dir):
+    def test_root_without_separator_is_not_linked(self, tmp_path, link_dir) -> None:
         jar = _make_jar(tmp_path / "app.jar")
 
         assert _calculate_classpath([tmp_path]) == jar.as_posix()
         assert not link_dir.exists()
 
-    def test_root_with_separator_is_reached_through_a_link(self, tmp_path, link_dir):
+    def test_root_with_separator_is_reached_through_a_link(self, tmp_path, link_dir) -> None:
         root = _make_timestamped_bundle(tmp_path)
 
         result = _calculate_classpath([root], primary=root / "libs" / "dep.jar")
@@ -212,7 +212,7 @@ class TestClasspathLink:
         assert os.readlink(link) == os.fspath(root)
         assert stat.S_IMODE(link_dir.stat().st_mode) == 0o700
 
-    def test_mixed_roots_link_only_the_root_with_separator(self, tmp_path, link_dir):
+    def test_mixed_roots_link_only_the_root_with_separator(self, tmp_path, link_dir) -> None:
         plain = tmp_path / "plain"
         plain.mkdir()
         lib = _make_jar(plain / "lib.jar", main_class=None)
@@ -232,7 +232,7 @@ class TestClasspathLink:
         ("inner_first", "link_count"),
         [pytest.param(False, 1, id="outer-first"), pytest.param(True, 2, id="inner-first")],
     )
-    def test_nested_roots(self, tmp_path, link_dir, inner_first, link_count):
+    def test_nested_roots(self, tmp_path, link_dir, inner_first, link_count) -> None:
         root = _make_timestamped_bundle(tmp_path)
         roots = [root / "libs", root] if inner_first else [root, root / "libs"]
 
@@ -243,7 +243,7 @@ class TestClasspathLink:
         )
         assert len(list(link_dir.iterdir())) == link_count
 
-    def test_link_is_reused(self, tmp_path, link_dir):
+    def test_link_is_reused(self, tmp_path, link_dir) -> None:
         root = _make_timestamped_bundle(tmp_path)
         link = _get_classpath_link(root)
         inode = link.lstat().st_ino
@@ -256,7 +256,7 @@ class TestClasspathLink:
         autospec=True,
         side_effect=OSError("replace failed"),
     )
-    def test_staging_link_is_removed_when_replacing_fails(self, mock_replace, tmp_path, link_dir):
+    def test_staging_link_is_removed_when_replacing_fails(self, mock_replace, tmp_path, link_dir) -> None:
         root = _make_timestamped_bundle(tmp_path)
 
         with pytest.raises(OSError, match="replace failed"):
@@ -264,7 +264,7 @@ class TestClasspathLink:
 
         assert list(link_dir.iterdir()) == []
 
-    def test_link_to_another_target_is_replaced(self, tmp_path, link_dir):
+    def test_link_to_another_target_is_replaced(self, tmp_path, link_dir) -> None:
         root = _make_timestamped_bundle(tmp_path)
         link = _get_classpath_link(root)
         link.unlink()
@@ -273,7 +273,7 @@ class TestClasspathLink:
         assert _get_classpath_link(root) == link
         assert os.readlink(link) == os.fspath(root)
 
-    def test_dangling_links_are_removed_when_a_link_is_created(self, tmp_path, link_dir):
+    def test_dangling_links_are_removed_when_a_link_is_created(self, tmp_path, link_dir) -> None:
         old = _get_classpath_link(_make_timestamped_bundle(tmp_path / "old"))
         kept = _get_classpath_link(_make_timestamped_bundle(tmp_path / "kept"))
         shutil.rmtree(tmp_path / "old")
@@ -283,7 +283,7 @@ class TestClasspathLink:
         assert sorted(link_dir.iterdir()) == sorted([kept, new])
         assert not old.is_symlink()
 
-    def test_concurrent_callers_share_one_link(self, tmp_path, link_dir):
+    def test_concurrent_callers_share_one_link(self, tmp_path, link_dir) -> None:
         root = _make_timestamped_bundle(tmp_path)
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
@@ -293,7 +293,7 @@ class TestClasspathLink:
         assert list(link_dir.iterdir()) == [*links]
 
     @pytest.mark.parametrize("unsafe", ["writable-by-others", "symlink", "file", "other-owner"])
-    def test_rejects_an_unsafe_link_dir(self, tmp_path, link_dir, unsafe):
+    def test_rejects_an_unsafe_link_dir(self, tmp_path, link_dir, unsafe) -> None:
         root = _make_timestamped_bundle(tmp_path)
         uid = os.getuid()
         if unsafe == "writable-by-others":
@@ -315,7 +315,7 @@ class TestClasspathLink:
 
         assert ctx.value.retryable is False
 
-    def test_rejects_a_link_dir_holding_the_separator(self, tmp_path):
+    def test_rejects_a_link_dir_holding_the_separator(self, tmp_path) -> None:
         root = _make_timestamped_bundle(tmp_path)
         tmp = tmp_path / f"tmp{os.pathsep}dir"
         tmp.mkdir()
@@ -333,7 +333,7 @@ class TestClasspathLink:
         assert ctx.value.retryable is False
         assert list(tmp.iterdir()) == []
 
-    def test_separator_inside_the_bundle_raises_without_linking(self, tmp_path, link_dir):
+    def test_separator_inside_the_bundle_raises_without_linking(self, tmp_path, link_dir) -> None:
         root = _make_timestamped_bundle(tmp_path)
         nested = root / f"a{os.pathsep}b"
         nested.mkdir()
@@ -347,7 +347,7 @@ class TestClasspathLink:
         assert not link_dir.exists()
 
     @pytest.mark.skipif(shutil.which("java") is None or shutil.which("javac") is None, reason="needs a JDK")
-    def test_jvm_loads_jars_through_the_link(self, tmp_path, link_dir):
+    def test_jvm_loads_jars_through_the_link(self, tmp_path, link_dir) -> None:
         src = tmp_path / "src"
         src.mkdir()
         (src / "Dep.java").write_text('public class Dep { public static String hi() { return "loaded"; } }')
@@ -371,37 +371,37 @@ class TestClasspathLink:
 
 
 class TestMainJar:
-    def test_returns_main_class_from_jar(self, tmp_path):
+    def test_returns_main_class_from_jar(self, tmp_path) -> None:
         _make_jar(tmp_path.joinpath("app.jar"), main_class="com.example.Main", schema_version="2026-06-16")
         assert _JarInfo.find([tmp_path], "") == _JarInfo("com.example.Main", "2026-06-16")
 
-    def test_no_jars_raises_file_not_found(self, tmp_path):
+    def test_no_jars_raises_file_not_found(self, tmp_path) -> None:
         with pytest.raises(FileNotFoundError, match=re.escape(str(tmp_path.resolve()))):
             _JarInfo.find([tmp_path], "")
 
-    def test_jar_without_main_class_not_returned(self, tmp_path):
+    def test_jar_without_main_class_not_returned(self, tmp_path) -> None:
         _make_jar(tmp_path.joinpath("app.jar"), main_class=None)
         with pytest.raises(FileNotFoundError):
             _JarInfo.find([tmp_path], "")
 
-    def test_jar_with_main_class_but_no_schema_version_raises(self, tmp_path):
+    def test_jar_with_main_class_but_no_schema_version_raises(self, tmp_path) -> None:
         """A JAR with Main-Class but no Airflow-Supervisor-Schema-Version must raise ValueError."""
         _make_jar(tmp_path.joinpath("app.jar"), main_class="com.example.Main")
         with pytest.raises(FileNotFoundError, match="Airflow-Supervisor-Schema-Version"):
             _JarInfo.find([tmp_path], "")
 
-    def test_non_jar_files_skipped(self, tmp_path):
+    def test_non_jar_files_skipped(self, tmp_path) -> None:
         tmp_path.joinpath("readme.txt").write_bytes(b"not a jar")
         _make_jar(tmp_path.joinpath("app.jar"), main_class="com.example.Main", schema_version="2026-06-16")
         assert _JarInfo.find([tmp_path], "") == _JarInfo("com.example.Main", "2026-06-16")
 
-    def test_first_jar_missing_main_class_falls_through_to_second(self, tmp_path):
+    def test_first_jar_missing_main_class_falls_through_to_second(self, tmp_path) -> None:
         # Alphabetically: a.jar (no Main-Class), b.jar (has Main-Class).
         _make_jar(tmp_path.joinpath("a.jar"), main_class=None)
         _make_jar(tmp_path.joinpath("b.jar"), main_class="com.example.Fallback", schema_version="2026-06-16")
         assert _JarInfo.find([tmp_path], "") == _JarInfo("com.example.Fallback", "2026-06-16")
 
-    def test_fully_qualified_class_name_preserved(self, tmp_path):
+    def test_fully_qualified_class_name_preserved(self, tmp_path) -> None:
         _make_jar(
             tmp_path.joinpath("app.jar"),
             main_class="org.apache.airflow.sdk.java.TaskRunner",
@@ -412,20 +412,20 @@ class TestMainJar:
             schema_version="2026-06-16",
         )
 
-    def test_find_by_explicit_main_class(self, tmp_path):
+    def test_find_by_explicit_main_class(self, tmp_path) -> None:
         """When a main_class filter is given, only the matching JAR is returned."""
         _make_jar(tmp_path.joinpath("a.jar"), main_class="com.example.Alpha", schema_version="2026-06-16")
         _make_jar(tmp_path.joinpath("b.jar"), main_class="com.example.Beta", schema_version="2026-06-16")
         result = _JarInfo.find([tmp_path], "com.example.Beta")
         assert result.main_class == "com.example.Beta"
 
-    def test_find_by_explicit_main_class_not_present_raises(self, tmp_path):
+    def test_find_by_explicit_main_class_not_present_raises(self, tmp_path) -> None:
         """When no JAR matches the main_class filter, FileNotFoundError is raised."""
         _make_jar(tmp_path.joinpath("app.jar"), main_class="com.example.Main", schema_version="2026-06-16")
         with pytest.raises(FileNotFoundError, match="com.example.Missing"):
             _JarInfo.find([tmp_path], "com.example.Missing")
 
-    def test_symlink_cycle_does_not_infinite_recurse(self, tmp_path):
+    def test_symlink_cycle_does_not_infinite_recurse(self, tmp_path) -> None:
         nested = tmp_path / "inner"
         nested.mkdir()
         _make_jar(nested / "app.jar", main_class="com.example.Loop", schema_version="2026-06-16")
@@ -438,7 +438,7 @@ class TestMainJar:
         result = _JarInfo.find([tmp_path], "com.example.Loop")
         assert result == _JarInfo("com.example.Loop", "2026-06-16")
 
-    def test_the_first_executable_jar_wins_even_when_the_schema_version_is_elsewhere(self, tmp_path):
+    def test_the_first_executable_jar_wins_even_when_the_schema_version_is_elsewhere(self, tmp_path) -> None:
         _make_jar(tmp_path.joinpath("a-etl.jar"), main_class="com.example.Etl")
         _make_jar(tmp_path.joinpath("b-tools.jar"), main_class="com.example.Tools")
         _make_jar(tmp_path.joinpath("c-sdk.jar"), main_class=None, schema_version="2026-06-16")
@@ -447,14 +447,14 @@ class TestMainJar:
 
 
 class TestWalkJars:
-    def test_skips_directory_whose_key_is_already_in_seen_dirs(self, tmp_path):
+    def test_skips_directory_whose_key_is_already_in_seen_dirs(self, tmp_path) -> None:
         """A directory whose (st_dev, st_ino) is already in seen_dirs is skipped."""
         _make_jar(tmp_path / "app.jar", main_class="com.example.Main", schema_version="2026-06-16")
         st = tmp_path.stat()
         seen_dirs: set[tuple[int, int]] = {(st.st_dev, st.st_ino)}
         assert list(_walk_jars([tmp_path], seen_dirs)) == []
 
-    def test_records_visited_directories_in_seen_dirs(self, tmp_path):
+    def test_records_visited_directories_in_seen_dirs(self, tmp_path) -> None:
         """Every directory descended into is added to seen_dirs."""
         sub = tmp_path / "sub"
         sub.mkdir()
@@ -464,7 +464,7 @@ class TestWalkJars:
         assert (tmp_path.stat().st_dev, tmp_path.stat().st_ino) in seen_dirs
         assert (sub.stat().st_dev, sub.stat().st_ino) in seen_dirs
 
-    def test_symlink_cycle_yields_each_jar_once(self, tmp_path):
+    def test_symlink_cycle_yields_each_jar_once(self, tmp_path) -> None:
         """A symlink that loops back to an ancestor must not yield the same JAR twice."""
         nested = tmp_path / "inner"
         nested.mkdir()
@@ -479,7 +479,7 @@ class TestWalkJars:
         yielded = list(_walk_jars([tmp_path], seen_dirs))
         assert [p.resolve() for p in yielded] == [jar.resolve()]
 
-    def test_skip_logged_when_directory_revisited(self, tmp_path):
+    def test_skip_logged_when_directory_revisited(self, tmp_path) -> None:
         """A revisited directory triggers the 'Skipping already-visited directory' debug log."""
         sub = tmp_path / "sub"
         sub.mkdir()
@@ -490,7 +490,7 @@ class TestWalkJars:
 
 
 class TestJavaCoordinatorAttributes:
-    def test_default_kwargs(self):
+    def test_default_kwargs(self) -> None:
         coordinator = JavaCoordinator()
         assert coordinator.java_executable == "java"
         assert coordinator.jvm_args == []
@@ -498,7 +498,7 @@ class TestJavaCoordinatorAttributes:
         # main_class stays optional: the entrypoint is auto-detected from the bundle scan.
         assert coordinator.main_class == ""
 
-    def test_custom_kwargs(self):
+    def test_custom_kwargs(self) -> None:
         coordinator = JavaCoordinator(
             java_executable="/opt/java/bin/java",
             jvm_args=["-Xmx512m", "-Xms256m"],
@@ -508,7 +508,7 @@ class TestJavaCoordinatorAttributes:
         assert coordinator.jvm_args == ["-Xmx512m", "-Xms256m"]
         assert coordinator.task_handler_bundle_name == "java-task-handlers"
 
-    def test_build_command_scans_passed_roots_in_colocated_mode(self, tmp_path):
+    def test_build_command_scans_passed_roots_in_colocated_mode(self, tmp_path) -> None:
         _make_jar(tmp_path / "app.jar", main_class="com.example.TaskRunner", schema_version="2026-06-16")
         coordinator = JavaCoordinator(main_class="com.example.TaskRunner")
         with coordinator._set_scan_roots([tmp_path]):
@@ -598,20 +598,20 @@ class TestJavaCoordinatorExecuteTask:
         assert popen_calls, "subprocess.Popen was not called"
         return popen_calls[0]
 
-    def test_java_executable_is_first_arg(self, java_task_handlers, mock_client):
+    def test_java_executable_is_first_arg(self, java_task_handlers, mock_client) -> None:
         cmd = self._captured_popen_cmd(
             java_task_handlers, mock_client, java_executable="/usr/lib/jvm/java-17/bin/java"
         )
         assert cmd[0] == "/usr/lib/jvm/java-17/bin/java"
 
-    def test_classpath_flag_and_value_present(self, jars_dir, java_task_handlers, mock_client):
+    def test_classpath_flag_and_value_present(self, jars_dir, java_task_handlers, mock_client) -> None:
         cmd = self._captured_popen_cmd(java_task_handlers, mock_client)
         assert "-classpath" in cmd
         cp_idx = cmd.index("-classpath")
         classpath = cmd[cp_idx + 1]
         assert jars_dir.joinpath("app.jar").as_posix() in classpath
 
-    def test_timestamped_bundle_path_is_linked(self, tmp_path, link_dir, mock_client):
+    def test_timestamped_bundle_path_is_linked(self, tmp_path, link_dir, mock_client) -> None:
         root = _make_timestamped_bundle(tmp_path)
         bundle = {
             "name": "java-task-handlers",
@@ -628,18 +628,18 @@ class TestJavaCoordinatorExecuteTask:
             f"{link.as_posix()}/libs/dep.jar",
         ]
 
-    def test_main_class_present(self, java_task_handlers, mock_client):
+    def test_main_class_present(self, java_task_handlers, mock_client) -> None:
         cmd = self._captured_popen_cmd(java_task_handlers, mock_client)
         assert "com.example.TaskRunner" in cmd
 
-    def test_comm_and_logs_args_present(self, java_task_handlers, mock_client):
+    def test_comm_and_logs_args_present(self, java_task_handlers, mock_client) -> None:
         cmd = self._captured_popen_cmd(java_task_handlers, mock_client)
         comm_args = [a for a in cmd if a.startswith("--comm=")]
         logs_args = [a for a in cmd if a.startswith("--logs=")]
         assert len(comm_args) == 1
         assert len(logs_args) == 1
 
-    def test_comm_and_logs_contain_port(self, java_task_handlers, mock_client):
+    def test_comm_and_logs_contain_port(self, java_task_handlers, mock_client) -> None:
         cmd = self._captured_popen_cmd(java_task_handlers, mock_client)
         comm_arg = next(a for a in cmd if a.startswith("--comm="))
         logs_arg = next(a for a in cmd if a.startswith("--logs="))
@@ -647,7 +647,7 @@ class TestJavaCoordinatorExecuteTask:
         assert ":" in comm_arg.split("=", 1)[1]
         assert ":" in logs_arg.split("=", 1)[1]
 
-    def test_jvm_args_inserted_before_main_class(self, java_task_handlers, mock_client):
+    def test_jvm_args_inserted_before_main_class(self, java_task_handlers, mock_client) -> None:
         cmd = self._captured_popen_cmd(
             java_task_handlers, mock_client, jvm_args=["-Xmx512m", "-Dsome.prop=value"]
         )
@@ -656,7 +656,7 @@ class TestJavaCoordinatorExecuteTask:
             assert jvm_arg in cmd
             assert cmd.index(jvm_arg) < main_idx
 
-    def test_comm_and_logs_after_main_class(self, java_task_handlers, mock_client):
+    def test_comm_and_logs_after_main_class(self, java_task_handlers, mock_client) -> None:
         cmd = self._captured_popen_cmd(java_task_handlers, mock_client)
         main_idx = cmd.index("com.example.TaskRunner")
         comm_idx = next(i for i, a in enumerate(cmd) if a.startswith("--comm="))
@@ -664,7 +664,7 @@ class TestJavaCoordinatorExecuteTask:
         assert comm_idx > main_idx
         assert logs_idx > main_idx
 
-    def test_returns_execution_result(self, java_task_handlers, mock_client):
+    def test_returns_execution_result(self, java_task_handlers, mock_client) -> None:
         ti = _make_ti()
         coordinator = JavaCoordinator(task_handler_bundle_name=java_task_handlers)
 
@@ -733,13 +733,13 @@ class TestJavaCoordinatorExecuteNativeDag:
             subprocess_logs_to_stdout=False,
         )
 
-    def test_runs_the_jar_of_the_dag_and_not_the_first_jar_by_path(self, mock_start, mock_client):
+    def test_runs_the_jar_of_the_dag_and_not_the_first_jar_by_path(self, mock_start, mock_client) -> None:
         self._execute("b.jar", mock_client)
 
         assert mock_start.call_args.kwargs["command"][-1] == "com.example.B"
         assert mock_start.call_args.kwargs["subprocess_schema_version"] == "2026-10-30"
 
-    def test_a_task_of_a_python_dag_still_scans_the_bundle(self, mock_start, mock_client):
+    def test_a_task_of_a_python_dag_still_scans_the_bundle(self, mock_start, mock_client) -> None:
         self._execute("dag.py", mock_client)
 
         assert mock_start.call_args.kwargs["command"][-1] == "com.example.A"
@@ -761,7 +761,7 @@ class TestBuildDagFileCommand:
             return coordinator._build_dag_file_command(what=_make_ti(), path=jar)
 
     @pytest.mark.parametrize("parsed", ["a.jar", "b.jar"])
-    def test_runs_the_main_class_of_the_jar_the_dag_was_parsed_from(self, tmp_path, parsed):
+    def test_runs_the_main_class_of_the_jar_the_dag_was_parsed_from(self, tmp_path, parsed) -> None:
         _make_jar(tmp_path / "a.jar", main_class="com.example.A", schema_version="2026-10-30")
         _make_jar(tmp_path / "b.jar", main_class="com.example.B", schema_version="2026-10-30")
         coordinator = JavaCoordinator()
@@ -774,20 +774,20 @@ class TestBuildDagFileCommand:
         with coordinator._set_scan_roots([tmp_path]):
             assert coordinator._build_parse_dag_command(path=tmp_path / parsed) == (command, schema_version)
 
-    def test_runs_a_jar_whose_schema_version_is_too_old_to_parse(self, tmp_path):
+    def test_runs_a_jar_whose_schema_version_is_too_old_to_parse(self, tmp_path) -> None:
         jar = _make_jar(tmp_path / "app.jar", main_class="com.example.Dags", schema_version="2026-06-16")
 
         _, schema_version = self._build(JavaCoordinator(), tmp_path, jar)
 
         assert schema_version == "2026-06-16"
 
-    def test_rejects_a_jar_whose_main_class_differs_from_the_pinned_one(self, tmp_path):
+    def test_rejects_a_jar_whose_main_class_differs_from_the_pinned_one(self, tmp_path) -> None:
         jar = _make_jar(tmp_path / "app.jar", main_class="com.example.Other", schema_version="2026-10-30")
 
         with pytest.raises(ValueError, match="main_class is 'com.example.Dags'"):
             self._build(JavaCoordinator(main_class="com.example.Dags"), tmp_path, jar)
 
-    def test_rejects_a_main_class_another_jar_sets(self, tmp_path):
+    def test_rejects_a_main_class_another_jar_sets(self, tmp_path) -> None:
         new = _make_jar(tmp_path / "etl-new.jar", main_class="com.example.A", schema_version="2026-10-30")
         _make_jar(tmp_path / "etl-old.jar", main_class="com.example.A", schema_version="2026-10-30")
 
@@ -800,7 +800,7 @@ class TestBuildParseDagCommand:
         with coordinator._set_scan_roots([root]):
             return coordinator._build_parse_dag_command(path=jar)
 
-    def test_fat_jar(self, tmp_path):
+    def test_fat_jar(self, tmp_path) -> None:
         jar = _make_jar(tmp_path / "app.jar", main_class="com.example.Dags", schema_version="2026-10-30")
         coordinator = JavaCoordinator(java_executable="/opt/java/bin/java", jvm_args=["-Xmx256m"])
 
@@ -809,7 +809,7 @@ class TestBuildParseDagCommand:
         assert command == ["/opt/java/bin/java", "-classpath", jar.as_posix(), "-Xmx256m", "com.example.Dags"]
         assert schema_version == "2026-10-30"
 
-    def test_thin_jar_takes_the_schema_version_from_a_sibling(self, tmp_path):
+    def test_thin_jar_takes_the_schema_version_from_a_sibling(self, tmp_path) -> None:
         jar = _make_jar(tmp_path / "app.jar", main_class="com.example.Dags")
         (tmp_path / "libs").mkdir()
         sdk = _make_jar(tmp_path / "libs" / "airflow-sdk.jar", main_class=None, schema_version="2026-10-30")
@@ -820,7 +820,7 @@ class TestBuildParseDagCommand:
         assert command[-1] == "com.example.Dags"
         assert schema_version == "2026-10-30"
 
-    def test_the_parsed_jar_is_first_on_the_classpath(self, tmp_path):
+    def test_the_parsed_jar_is_first_on_the_classpath(self, tmp_path) -> None:
         """A JAR that shades the same classes as another JAR in the bundle must load its own."""
         sibling = _make_jar(tmp_path / "a-shaded.jar", main_class=None, schema_version="2026-06-16")
         jar = _make_jar(tmp_path / "z-app.jar", main_class="com.example.Dags", schema_version="2026-10-30")
@@ -829,7 +829,7 @@ class TestBuildParseDagCommand:
 
         assert command[2].split(os.pathsep) == [jar.as_posix(), sibling.as_posix()]
 
-    def test_matches_the_execute_command(self, tmp_path):
+    def test_matches_the_execute_command(self, tmp_path) -> None:
         jar = _make_jar(tmp_path / "app.jar", main_class="com.example.Dags", schema_version="2026-10-30")
         _make_jar(tmp_path / "dep.jar", main_class=None)
         coordinator = JavaCoordinator(jvm_args=["-Xmx256m"])
@@ -840,7 +840,7 @@ class TestBuildParseDagCommand:
 
         assert parse == execute
 
-    def test_takes_the_schema_version_of_the_parsed_jar(self, tmp_path):
+    def test_takes_the_schema_version_of_the_parsed_jar(self, tmp_path) -> None:
         _make_jar(tmp_path / "a.jar", main_class="com.example.A", schema_version="2026-06-16")
         jar = _make_jar(tmp_path / "b.jar", main_class="com.example.B", schema_version="2026-10-30")
 
@@ -849,7 +849,7 @@ class TestBuildParseDagCommand:
         assert schema_version == "2026-10-30"
 
     @pytest.mark.parametrize("own", [True, False], ids=["own", "sibling"])
-    def test_rejects_a_schema_version_that_cannot_parse(self, tmp_path, own):
+    def test_rejects_a_schema_version_that_cannot_parse(self, tmp_path, own) -> None:
         jar = _make_jar(
             tmp_path / "app.jar", main_class="com.example.Dags", schema_version="2026-06-16" if own else None
         )
@@ -865,7 +865,7 @@ class TestBuildParseDagCommand:
         ):
             self._build(JavaCoordinator(), tmp_path, jar)
 
-    def test_rejects_a_main_class_another_jar_sets(self, tmp_path):
+    def test_rejects_a_main_class_another_jar_sets(self, tmp_path) -> None:
         new = _make_jar(tmp_path / "etl-new.jar", main_class="com.example.A", schema_version="2026-10-30")
         old = _make_jar(tmp_path / "etl-old.jar", main_class="com.example.A", schema_version="2026-10-30")
 
@@ -884,27 +884,27 @@ class TestBuildParseDagCommand:
             pytest.param({"Main-Class": "com.example.Other"}, "main_class is 'com.example.Dags'", id="pin"),
         ],
     )
-    def test_rejects_a_jar_it_cannot_run(self, tmp_path, attributes, match):
+    def test_rejects_a_jar_it_cannot_run(self, tmp_path, attributes, match) -> None:
         jar = make_jar(tmp_path / "app.jar", attributes=attributes, entries={"a.class": b""})
 
         with pytest.raises(ValueError, match=match):
             self._build(JavaCoordinator(main_class="com.example.Dags"), tmp_path, jar)
 
-    def test_rejects_a_non_zip(self, tmp_path):
+    def test_rejects_a_non_zip(self, tmp_path) -> None:
         jar = tmp_path / "broken.jar"
         jar.write_bytes(b"not a zip")
 
         with pytest.raises(ValueError, match="broken.jar is not a valid JAR: File is not a zip file"):
             self._build(JavaCoordinator(), tmp_path, jar)
 
-    def test_rejects_a_jar_deleted_after_discovery(self, tmp_path):
+    def test_rejects_a_jar_deleted_after_discovery(self, tmp_path) -> None:
         with pytest.raises(FileNotFoundError, match="gone.jar"):
             self._build(JavaCoordinator(), tmp_path, tmp_path / "gone.jar")
 
     @patch("airflow.sdk.coordinators._subprocess._set_close_on_exec_above_stderr", autospec=True)
     @patch("airflow.sdk.coordinators._subprocess.signal.signal", autospec=True)
     @patch("airflow.sdk.coordinators._subprocess.os.execvpe", autospec=True, side_effect=OSError("exec"))
-    def test_parse_dag_execs_the_jvm(self, mock_execvpe, mock_signal, mock_close_on_exec, tmp_path):
+    def test_parse_dag_execs_the_jvm(self, mock_execvpe, mock_signal, mock_close_on_exec, tmp_path) -> None:
         jar = _make_jar(tmp_path / "app.jar", main_class="com.example.Dags", schema_version="2026-10-30")
         reported: list[str | None] = []
 

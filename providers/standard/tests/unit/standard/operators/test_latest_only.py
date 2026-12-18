@@ -84,7 +84,7 @@ class TestLatestOnlyOperator:
         self.freezer.stop()
         self.clean_db()
 
-    def test_run(self, dag_maker):
+    def test_run(self, dag_maker) -> None:
         with dag_maker(
             default_args={"owner": "airflow", "start_date": DEFAULT_DATE}, schedule=INTERVAL, serialized=True
         ):
@@ -92,7 +92,7 @@ class TestLatestOnlyOperator:
         dr = dag_maker.create_dagrun()
         dag_maker.run_ti("latest", dr)
 
-    def test_skipping_non_latest(self, dag_maker):
+    def test_skipping_non_latest(self, dag_maker) -> None:
         with dag_maker(
             default_args={"owner": "airflow", "start_date": DEFAULT_DATE}, schedule=INTERVAL, serialized=True
         ):
@@ -217,7 +217,7 @@ class TestLatestOnlyOperator:
             timezone.datetime(2016, 1, 2): "success",
         }
 
-    def test_not_skipping_manual(self, dag_maker):
+    def test_not_skipping_manual(self, dag_maker) -> None:
         with dag_maker(
             default_args={"owner": "airflow", "start_date": DEFAULT_DATE}, schedule=INTERVAL, serialized=True
         ):
@@ -299,7 +299,7 @@ class TestLatestOnlyOperator:
         }
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Only applicable to Airflow 3.0+")
-    def test_zero_length_interval_treated_as_latest(self, run_task):
+    def test_zero_length_interval_treated_as_latest(self, run_task) -> None:
         """Test that when the data_interval_start and data_interval_end are the same, the task is treated as latest."""
         with DAG(
             "test_dag",
@@ -318,7 +318,7 @@ class TestLatestOnlyOperator:
         # The task will raise DownstreamTasksSkipped exception if it is not the latest run
         assert run_task.state == State.SUCCESS
 
-    def test_regular_latest_only_run(self, dag_maker):
+    def test_regular_latest_only_run(self, dag_maker) -> None:
         """Test latest_only running in normal mode."""
         with dag_maker(
             "test_dag",

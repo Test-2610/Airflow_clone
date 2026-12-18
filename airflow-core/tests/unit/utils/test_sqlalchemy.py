@@ -69,7 +69,7 @@ class _UnserializablePod(k8s.V1Pod):
 
 
 class TestGetDialectName:
-    def test_returns_dialect_name_when_present(self, mocker):
+    def test_returns_dialect_name_when_present(self, mocker) -> None:
         mock_session = mocker.Mock()
         mock_bind = mocker.Mock()
         mock_bind.dialect.name = "postgresql"
@@ -77,14 +77,14 @@ class TestGetDialectName:
 
         assert get_dialect_name(mock_session) == "postgresql"
 
-    def test_raises_when_no_bind(self, mocker):
+    def test_raises_when_no_bind(self, mocker) -> None:
         mock_session = mocker.Mock()
         mock_session.get_bind.return_value = None
 
         with pytest.raises(ValueError, match="No bind/engine is associated"):
             get_dialect_name(mock_session)
 
-    def test_returns_none_when_dialect_has_no_name(self, mocker):
+    def test_returns_none_when_dialect_has_no_name(self, mocker) -> None:
         mock_session = mocker.Mock()
         mock_bind = mocker.Mock()
         # simulate dialect object without `name` attribute
@@ -106,7 +106,7 @@ class TestSqlAlchemyUtils:
 
         self.session = session
 
-    def test_utc_transformations(self, testing_dag_bundle):
+    def test_utc_transformations(self, testing_dag_bundle) -> None:
         """
         Test whether what we are storing is what we are retrieving
         for datetimes
@@ -141,7 +141,7 @@ class TestSqlAlchemyUtils:
 
         dag.clear()
 
-    def test_process_bind_param_naive(self):
+    def test_process_bind_param_naive(self) -> None:
         """
         Check if naive datetimes are prevented from saving to the db
         """
@@ -195,7 +195,7 @@ class TestSqlAlchemyUtils:
             assert returned_value == query
             query.with_for_update.assert_not_called()
 
-    def test_prohibit_commit(self):
+    def test_prohibit_commit(self) -> None:
         with prohibit_commit(self.session) as guard:
             self.session.execute(text("SELECT 1"))
             with pytest.raises(RuntimeError):
@@ -210,7 +210,7 @@ class TestSqlAlchemyUtils:
             with pytest.raises(RuntimeError, match="UNEXPECTED COMMIT"):
                 self.session.commit()
 
-    def test_prohibit_commit_specific_session_only(self):
+    def test_prohibit_commit_specific_session_only(self) -> None:
         """
         Test that "prohibit_commit" applies only to the given session object,
         not any other session objects that may be used
@@ -229,7 +229,7 @@ class TestSqlAlchemyUtils:
             other_session.execute(text("SELECT 1"))
             other_session.commit()
 
-    def test_prohibit_commit_allows_savepoint_release(self):
+    def test_prohibit_commit_allows_savepoint_release(self) -> None:
         """A SAVEPOINT release (session.begin_nested()) dispatches the same before_commit
         event as a real commit, but must not trip the guard: it ends neither the outer
         transaction nor its row locks."""
@@ -270,7 +270,7 @@ class TestExecutorConfigType:
             ),
         ],
     )
-    def test_bind_processor(self, input, expected, mocker):
+    def test_bind_processor(self, input, expected, mocker) -> None:
         """
         The returned bind processor should pickle the object as is, unless it is a dictionary with
         a pod_override node, in which case it should run it through BaseSerialization.
@@ -303,7 +303,7 @@ class TestExecutorConfigType:
             ),
         ],
     )
-    def test_result_processor(self, input, mocker):
+    def test_result_processor(self, input, mocker) -> None:
         """
         The returned bind processor should pickle the object as is, unless it is a dictionary with
         a pod_override node whose value was serialized with BaseSerialization.
@@ -321,7 +321,7 @@ class TestExecutorConfigType:
             expected["pod_override"] = BaseSerialization.deserialize(expected["pod_override"])
         assert result == expected
 
-    def test_compare_values(self):
+    def test_compare_values(self) -> None:
         """
         When comparison raises AttributeError, return False.
         This can happen when executor config contains kubernetes objects pickled
@@ -341,7 +341,7 @@ class TestExecutorConfigType:
         assert instance.compare_values(a, a) is False
         assert instance.compare_values("a", "a") is True
 
-    def test_result_processor_bad_pickled_obj(self, mocker):
+    def test_result_processor_bad_pickled_obj(self, mocker) -> None:
         """Repair executor configs whose Kubernetes models cannot serialize after an upgrade."""
         input = pickle.dumps({"pod_override": _UnserializablePod(spec=TEST_POD.spec)})
         config_type = ExecutorConfigType()
@@ -386,7 +386,7 @@ class TestApplyRegexQueryTimeout:
         session.get_bind.return_value.dialect.name = dialect_name
         return session
 
-    def test_sets_and_restores_statement_timeout_on_postgresql(self):
+    def test_sets_and_restores_statement_timeout_on_postgresql(self) -> None:
         session = self._mock_session("postgresql")
         # Pre-existing (e.g. global) statement_timeout captured before we override it.
         session.execute.return_value.scalar.return_value = "10s"
@@ -402,7 +402,7 @@ class TestApplyRegexQueryTimeout:
         restore_stmt = session.execute.call_args_list[2].args[0]
         assert restore_stmt.compile().params == {"timeout": "10s"}
 
-    def test_sets_and_restores_max_execution_time_on_mysql(self):
+    def test_sets_and_restores_max_execution_time_on_mysql(self) -> None:
         session = self._mock_session("mysql")
         # Pre-existing (e.g. global) max_execution_time captured before we override it.
         session.execute.return_value.scalar.return_value = 1000
@@ -415,7 +415,7 @@ class TestApplyRegexQueryTimeout:
         assert session.execute.call_count == 3
         assert "max_execution_time = 1000" in str(session.execute.call_args.args[0])
 
-    def test_fractional_seconds_are_converted_to_milliseconds(self):
+    def test_fractional_seconds_are_converted_to_milliseconds(self) -> None:
         session = self._mock_session("postgresql")
         session.execute.return_value.scalar.return_value = "0"
         with conf_vars({("api", "regexp_query_timeout"): "0.5"}):
@@ -425,7 +425,7 @@ class TestApplyRegexQueryTimeout:
                 # 0.5 seconds -> 500 ms.
                 assert set_stmt.compile().params == {"timeout": "500"}
 
-    def test_sub_millisecond_timeout_is_not_rounded_down_to_zero(self):
+    def test_sub_millisecond_timeout_is_not_rounded_down_to_zero(self) -> None:
         session = self._mock_session("postgresql")
         session.execute.return_value.scalar.return_value = "0"
         with conf_vars({("api", "regexp_query_timeout"): "0.0004"}):
@@ -444,7 +444,7 @@ class TestApplyRegexQueryTimeout:
         run_failing_query()
 
     @pytest.mark.parametrize("dialect_name", ["postgresql", "mysql"])
-    def test_failed_restore_does_not_hide_the_query_error(self, dialect_name):
+    def test_failed_restore_does_not_hide_the_query_error(self, dialect_name) -> None:
         session = self._mock_session(dialect_name)
         session.execute.return_value.scalar.return_value = "0"
         query_error = OperationalError(
@@ -459,7 +459,7 @@ class TestApplyRegexQueryTimeout:
         assert exc.value is query_error
         assert session.execute.call_count == 3
 
-    def test_mysql_connection_is_invalidated_when_the_restore_fails(self):
+    def test_mysql_connection_is_invalidated_when_the_restore_fails(self) -> None:
         session = self._mock_session("mysql")
         session.execute.return_value.scalar.return_value = 0
         query_error = OperationalError("SELECT ...", {}, Exception("max_execution_time exceeded"))
@@ -470,7 +470,7 @@ class TestApplyRegexQueryTimeout:
         assert exc.value is query_error
         session.connection.return_value.invalidate.assert_called_once_with()
 
-    def test_mysql_connection_is_invalidated_when_the_restore_fails_after_success(self):
+    def test_mysql_connection_is_invalidated_when_the_restore_fails_after_success(self) -> None:
         session = self._mock_session("mysql")
         session.execute.return_value.scalar.return_value = 0
 
@@ -485,7 +485,7 @@ class TestApplyRegexQueryTimeout:
                 run_query()
         session.connection.return_value.invalidate.assert_called_once_with()
 
-    def test_postgresql_connection_is_not_invalidated_when_the_restore_fails(self):
+    def test_postgresql_connection_is_not_invalidated_when_the_restore_fails(self) -> None:
         # The setting is transaction-local there, so the rollback already undid it.
         session = self._mock_session("postgresql")
         session.execute.return_value.scalar.return_value = "0"
@@ -495,7 +495,7 @@ class TestApplyRegexQueryTimeout:
                 self._fail_restore_after_query_error(session, query_error)
         session.connection.assert_not_called()
 
-    def test_failed_invalidation_does_not_hide_the_query_error(self):
+    def test_failed_invalidation_does_not_hide_the_query_error(self) -> None:
         session = self._mock_session("mysql")
         session.execute.return_value.scalar.return_value = 0
         session.connection.side_effect = RuntimeError("no connection")
@@ -507,7 +507,7 @@ class TestApplyRegexQueryTimeout:
 
     @pytest.mark.db_test
     @pytest.mark.backend("mysql")
-    def test_mysql_next_checkout_does_not_inherit_the_timeout_after_a_failed_restore(self):
+    def test_mysql_next_checkout_does_not_inherit_the_timeout_after_a_failed_restore(self) -> None:
         # One pooled connection, so the next checkout would get the same one back if it were kept.
         engine = create_engine(settings.engine.url, pool_size=1, max_overflow=0)
         with engine.connect() as conn:
@@ -540,14 +540,14 @@ class TestApplyRegexQueryTimeout:
         finally:
             engine.dispose()
 
-    def test_noop_on_sqlite(self):
+    def test_noop_on_sqlite(self) -> None:
         session = self._mock_session("sqlite")
         with conf_vars({("api", "regexp_query_timeout"): "5"}):
             with apply_regex_query_timeout(session):
                 pass
         session.execute.assert_not_called()
 
-    def test_noop_when_timeout_disabled(self):
+    def test_noop_when_timeout_disabled(self) -> None:
         session = self._mock_session("postgresql")
         with conf_vars({("api", "regexp_query_timeout"): "0"}):
             with apply_regex_query_timeout(session):
@@ -566,24 +566,24 @@ class TestCompactUUID:
             pytest.param(postgresql.dialect(), "UUID", id="postgresql"),
         ],
     )
-    def test_column_type_per_dialect(self, dialect, expected):
+    def test_column_type_per_dialect(self, dialect, expected) -> None:
         assert CompactUUID().compile(dialect=dialect) == expected
 
     @pytest.mark.parametrize("given", [value, str(value)], ids=["uuid", "str"])
-    def test_mysql_stores_the_sixteen_raw_bytes(self, given):
+    def test_mysql_stores_the_sixteen_raw_bytes(self, given) -> None:
         assert CompactUUID().process_bind_param(given, mysql.dialect()) == self.value.bytes
 
-    def test_mysql_reads_the_bytes_back_as_a_uuid(self):
+    def test_mysql_reads_the_bytes_back_as_a_uuid(self) -> None:
         assert CompactUUID().process_result_value(self.value.bytes, mysql.dialect()) == self.value
 
     @pytest.mark.parametrize(
         "dialect", [sqlite.dialect(), postgresql.dialect()], ids=["sqlite", "postgresql"]
     )
-    def test_other_dialects_leave_the_value_to_the_uuid_type(self, dialect):
+    def test_other_dialects_leave_the_value_to_the_uuid_type(self, dialect) -> None:
         assert CompactUUID().process_bind_param(self.value, dialect) == self.value
         assert CompactUUID().process_result_value(self.value, dialect) == self.value
 
-    def test_none_passes_through(self):
+    def test_none_passes_through(self) -> None:
         assert CompactUUID().process_bind_param(None, mysql.dialect()) is None
         assert CompactUUID().process_result_value(None, mysql.dialect()) is None
 
@@ -595,10 +595,10 @@ class TestCompactUUID:
             pytest.param(postgresql.dialect(), "'0190a1b2c3d47e5f8a9b0c1d2e3f4a5b'", id="postgresql"),
         ],
     )
-    def test_server_default_per_dialect(self, dialect, expected):
+    def test_server_default_per_dialect(self, dialect, expected) -> None:
         assert str(compact_uuid_default(self.value).compile(dialect=dialect)) == expected
 
-    def test_mysql_column_default_is_parenthesized_without_a_server_version(self):
+    def test_mysql_column_default_is_parenthesized_without_a_server_version(self) -> None:
         table = Table(
             "t",
             MetaData(),
@@ -645,7 +645,7 @@ class TestIsDeadlockError:
             ),
         ],
     )
-    def test_is_deadlock_error(self, orig, expected):
+    def test_is_deadlock_error(self, orig, expected) -> None:
         assert is_deadlock_error(self._make_error(orig)) is expected
 
     @pytest.mark.parametrize(
@@ -655,12 +655,12 @@ class TestIsDeadlockError:
             pytest.param("LockNotAvailable", False, id="psycopg3-nowait"),
         ],
     )
-    def test_is_deadlock_error_psycopg3(self, error_name, expected):
+    def test_is_deadlock_error_psycopg3(self, error_name, expected) -> None:
         errors = pytest.importorskip("psycopg.errors", reason="Test only runs when psycopg v3 is installed.")
         orig = getattr(errors, error_name)("db error")
         assert is_deadlock_error(self._make_error(orig)) is expected
 
-    def test_mysql_connector_deadlock(self):
+    def test_mysql_connector_deadlock(self) -> None:
         # mysql-connector-python raises InternalError for 1213, with a generic sqlstate next to the MySQL code.
         orig = mock.Mock(
             spec=["sqlstate", "args"],
@@ -669,10 +669,10 @@ class TestIsDeadlockError:
         )
         assert is_deadlock_error(InternalError("statement", {}, orig)) is True
 
-    def test_dbapi_error_without_orig_is_not_deadlock(self):
+    def test_dbapi_error_without_orig_is_not_deadlock(self) -> None:
         assert is_deadlock_error(OperationalError("statement", {}, None)) is False
 
-    def test_non_dbapi_error_is_not_deadlock(self):
+    def test_non_dbapi_error_is_not_deadlock(self) -> None:
         assert is_deadlock_error(RuntimeError("deadlock")) is False
 
 
@@ -702,7 +702,7 @@ class TestIsLockNotAvailableError:
             pytest.param(RuntimeError("55P03"), id="scheduler-advisory-lock"),
         ],
     )
-    def test_is_lock_not_available_error(self, orig):
+    def test_is_lock_not_available_error(self, orig) -> None:
         assert is_lock_not_available_error(self._make_error(orig)) is True
 
     @pytest.mark.parametrize(
@@ -712,12 +712,12 @@ class TestIsLockNotAvailableError:
             pytest.param("DeadlockDetected", False, id="psycopg3-deadlock"),
         ],
     )
-    def test_is_lock_not_available_error_psycopg3(self, error_name, expected):
+    def test_is_lock_not_available_error_psycopg3(self, error_name, expected) -> None:
         errors = pytest.importorskip("psycopg.errors", reason="Test only runs when psycopg v3 is installed.")
         orig = getattr(errors, error_name)("db error")
         assert is_lock_not_available_error(self._make_error(orig)) is expected
 
-    def test_error_without_orig_is_not_lock_error(self):
+    def test_error_without_orig_is_not_lock_error(self) -> None:
         assert is_lock_not_available_error(OperationalError("statement", {}, None)) is False
 
     @pytest.mark.backend("postgres", "mysql")
@@ -728,7 +728,7 @@ class TestIsLockNotAvailableError:
             pytest.param(_update_default_pool_with_lock_timeout, id="lock-timeout"),
         ],
     )
-    def test_lock_held_by_another_transaction(self, lock_default_pool):
+    def test_lock_held_by_another_transaction(self, lock_default_pool) -> None:
         clear_db_pools()
         with Session.session_factory() as holder, Session.session_factory() as waiter:
             holder.execute(select(Pool.pool).where(Pool.pool == Pool.DEFAULT_POOL_NAME).with_for_update())

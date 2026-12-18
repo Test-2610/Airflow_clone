@@ -310,7 +310,7 @@ class TestDbtCloudRunJobOperator:
             dbt_op.execute({"ti": MagicMock()})
         assert isinstance(exc.value.trigger, DbtCloudRunJobTrigger), "Trigger is not a DbtCloudRunJobTrigger"
 
-    def test_execute_complete_timeout_without_run_id(self):
+    def test_execute_complete_timeout_without_run_id(self) -> None:
         """
         Verify that when a deferrable dbt job emits a timeout event with no run_id,
         the operator cancels the job and fails.
@@ -344,7 +344,7 @@ class TestDbtCloudRunJobOperator:
 
         operator.hook.cancel_job_run.assert_not_called()
 
-    def test_execute_complete_timeout_cancels_job(self):
+    def test_execute_complete_timeout_cancels_job(self) -> None:
         """
         Verify that when a deferrable dbt job emits a timeout event,
         the operator cancels the job and fails.
@@ -380,7 +380,7 @@ class TestDbtCloudRunJobOperator:
             run_id=RUN_ID,
         )
 
-    def test_execute_complete_timeout_cancel_job_does_not_mask_original_error(self):
+    def test_execute_complete_timeout_cancel_job_does_not_mask_original_error(self) -> None:
         """
         Verify that when a deferrable dbt job is cancelled after a timeout event is received,
         the original error is not masked.
@@ -425,7 +425,7 @@ class TestDbtCloudRunJobOperator:
             pytest.param({"status": "ended", "run_id": RUN_ID, "message": "m"}, id="unknown-status"),
         ],
     )
-    def test_execute_complete_invalid_event_raises_instead_of_succeeding(self, event):
+    def test_execute_complete_invalid_event_raises_instead_of_succeeding(self, event) -> None:
         """Verify a missing or unrecognized trigger event fails loudly instead of succeeding."""
         operator = DbtCloudRunJobOperator(
             task_id=TASK_ID,
@@ -644,7 +644,7 @@ class TestDbtCloudRunJobOperator:
     @patch.object(
         DbtCloudHook, "trigger_job_run", return_value=mock_response_json(DEFAULT_ACCOUNT_JOB_RUN_RESPONSE)
     )
-    def test_execute_injects_openlineage_parent_job_info_into_cause(self, mock_run_job, mock_inject):
+    def test_execute_injects_openlineage_parent_job_info_into_cause(self, mock_run_job, mock_inject) -> None:
         operator = DbtCloudRunJobOperator(
             task_id=TASK_ID,
             dbt_cloud_conn_id=ACCOUNT_ID_CONN,
@@ -669,7 +669,7 @@ class TestDbtCloudRunJobOperator:
     @patch.object(
         DbtCloudHook, "trigger_job_run", return_value=mock_response_json(DEFAULT_ACCOUNT_JOB_RUN_RESPONSE)
     )
-    def test_execute_injection_skipped_keeps_original_cause(self, mock_run_job, mock_inject):
+    def test_execute_injection_skipped_keeps_original_cause(self, mock_run_job, mock_inject) -> None:
         # When the identifiers do not fit, the helper returns the cause unchanged.
         operator = DbtCloudRunJobOperator(
             task_id=TASK_ID,
@@ -693,7 +693,7 @@ class TestDbtCloudRunJobOperator:
     @patch.object(
         DbtCloudHook, "trigger_job_run", return_value=mock_response_json(DEFAULT_ACCOUNT_JOB_RUN_RESPONSE)
     )
-    def test_execute_does_not_inject_parent_job_info_by_default(self, mock_run_job, mock_inject):
+    def test_execute_does_not_inject_parent_job_info_by_default(self, mock_run_job, mock_inject) -> None:
         operator = DbtCloudRunJobOperator(
             task_id=TASK_ID,
             dbt_cloud_conn_id=ACCOUNT_ID_CONN,
@@ -717,7 +717,7 @@ class TestDbtCloudRunJobOperator:
         [(ACCOUNT_ID_CONN, None), (NO_ACCOUNT_ID_CONN, ACCOUNT_ID)],
         ids=["default_account", "explicit_account"],
     )
-    def test_execute_no_wait_for_termination(self, mock_run_job, conn_id, account_id):
+    def test_execute_no_wait_for_termination(self, mock_run_job, conn_id, account_id) -> None:
         operator = DbtCloudRunJobOperator(
             task_id=TASK_ID,
             dbt_cloud_conn_id=conn_id,
@@ -822,7 +822,7 @@ class TestDbtCloudRunJobOperator:
         [(ACCOUNT_ID_CONN, None), (NO_ACCOUNT_ID_CONN, ACCOUNT_ID)],
         ids=["default_account", "explicit_account"],
     )
-    def test_execute_retry_from_failure(self, mock_run_job, mock_wait, conn_id, account_id):
+    def test_execute_retry_from_failure(self, mock_run_job, mock_wait, conn_id, account_id) -> None:
         operator = DbtCloudRunJobOperator(
             task_id=TASK_ID,
             dbt_cloud_conn_id=conn_id,
@@ -862,7 +862,7 @@ class TestDbtCloudRunJobOperator:
         [(ACCOUNT_ID_CONN, None), (NO_ACCOUNT_ID_CONN, ACCOUNT_ID)],
         ids=["default_account", "explicit_account"],
     )
-    def test_execute_retry_from_failure_run(self, mock_run_req, mock_wait, conn_id, account_id):
+    def test_execute_retry_from_failure_run(self, mock_run_req, mock_wait, conn_id, account_id) -> None:
         operator = DbtCloudRunJobOperator(
             task_id=TASK_ID,
             dbt_cloud_conn_id=conn_id,
@@ -932,7 +932,7 @@ class TestDbtCloudRunJobOperator:
         [(ACCOUNT_ID_CONN, None), (NO_ACCOUNT_ID_CONN, ACCOUNT_ID)],
         ids=["default_account", "explicit_account"],
     )
-    def test_custom_trigger_reason(self, mock_run_job, conn_id, account_id):
+    def test_custom_trigger_reason(self, mock_run_job, conn_id, account_id) -> None:
         custom_trigger_reason = "Some other trigger reason."
         operator = DbtCloudRunJobOperator(
             task_id=TASK_ID,
@@ -962,7 +962,7 @@ class TestDbtCloudRunJobOperator:
                 additional_run_config=self.config["additional_run_config"],
             )
 
-    def test_on_kill_cancels_job_and_confirms_success(self):
+    def test_on_kill_cancels_job_and_confirms_success(self) -> None:
         operator = DbtCloudRunJobOperator(
             task_id=TASK_ID,
             dbt_cloud_conn_id=ACCOUNT_ID_CONN,
@@ -991,7 +991,7 @@ class TestDbtCloudRunJobOperator:
             timeout=operator.timeout,
         )
 
-    def test_on_kill_best_effort_cancellation_does_not_raise(self):
+    def test_on_kill_best_effort_cancellation_does_not_raise(self) -> None:
         operator = DbtCloudRunJobOperator(
             task_id=TASK_ID,
             dbt_cloud_conn_id=ACCOUNT_ID_CONN,
@@ -1100,7 +1100,7 @@ class TestDbtCloudRunJobOperatorDurable:
             call(key="job_run_id", value=run_id),
         ]
 
-    def test_fresh_submit_persists_run_id(self, mock_trigger, mock_wait):
+    def test_fresh_submit_persists_run_id(self, mock_trigger, mock_wait) -> None:
         assert self._operator().execute(self.context) == RUN_ID
 
         mock_trigger.assert_called_once()
@@ -1117,7 +1117,7 @@ class TestDbtCloudRunJobOperatorDurable:
             (DbtCloudJobRunStatus.SUCCESS, False),
         ],
     )
-    def test_stored_run_is_reused(self, mock_trigger, mock_wait, requests_mock, status, waits):
+    def test_stored_run_is_reused(self, mock_trigger, mock_wait, requests_mock, status, waits) -> None:
         self.task_store.get.return_value = STORED_RUN_ID
         requests_mock.get(
             STORED_RUN_API_URL,
@@ -1168,7 +1168,7 @@ class TestDbtCloudRunJobOperatorDurable:
         assert get_non_reserved_task_state_writes(self.task_store) == [call("dbt_cloud_job_run_id", RUN_ID)]
         self._assert_run_xcoms(RUN_ID, DEFAULT_ACCOUNT_JOB_RUN_RESPONSE["data"]["href"])
 
-    def test_stored_errored_run_retries_from_failure(self, mock_trigger, mock_wait, requests_mock):
+    def test_stored_errored_run_retries_from_failure(self, mock_trigger, mock_wait, requests_mock) -> None:
         self.ti.try_number = 2
         self.task_store.get.return_value = STORED_RUN_ID
         requests_mock.get(
@@ -1262,7 +1262,7 @@ class TestDbtCloudRunJobOperatorDurable:
         assert get_non_reserved_task_state_writes(self.task_store) == []
         assert mock_defer.call_args.kwargs["trigger"].run_id == STORED_RUN_ID
 
-    def test_durable_false_never_touches_task_state_store(self, mock_trigger, mock_wait):
+    def test_durable_false_never_touches_task_state_store(self, mock_trigger, mock_wait) -> None:
         assert self._operator(durable=False).execute(self.context) == RUN_ID
 
         mock_trigger.assert_called_once()
@@ -1280,7 +1280,7 @@ class TestDbtCloudGetJobRunArtifactOperator:
         [(ACCOUNT_ID_CONN, None), (NO_ACCOUNT_ID_CONN, ACCOUNT_ID)],
         ids=["default_account", "explicit_account"],
     )
-    def test_get_json_artifact(self, mock_get_artifact, conn_id, account_id, tmp_path, monkeypatch):
+    def test_get_json_artifact(self, mock_get_artifact, conn_id, account_id, tmp_path, monkeypatch) -> None:
         operator = DbtCloudGetJobRunArtifactOperator(
             task_id=TASK_ID,
             dbt_cloud_conn_id=conn_id,
@@ -1349,7 +1349,7 @@ class TestDbtCloudGetJobRunArtifactOperator:
         [(ACCOUNT_ID_CONN, None), (NO_ACCOUNT_ID_CONN, ACCOUNT_ID)],
         ids=["default_account", "explicit_account"],
     )
-    def test_get_text_artifact(self, mock_get_artifact, conn_id, account_id, tmp_path, monkeypatch):
+    def test_get_text_artifact(self, mock_get_artifact, conn_id, account_id, tmp_path, monkeypatch) -> None:
         operator = DbtCloudGetJobRunArtifactOperator(
             task_id=TASK_ID,
             dbt_cloud_conn_id=conn_id,
@@ -1477,7 +1477,7 @@ class TestDbtCloudListJobsOperator:
         ("conn_id", "account_id"),
         [(ACCOUNT_ID_CONN, None), (NO_ACCOUNT_ID_CONN, ACCOUNT_ID)],
     )
-    def test_execute_list_jobs(self, mock_list_jobs, conn_id, account_id):
+    def test_execute_list_jobs(self, mock_list_jobs, conn_id, account_id) -> None:
         operator = DbtCloudListJobsOperator(
             task_id=TASK_ID,
             dbt_cloud_conn_id=conn_id,
@@ -1500,7 +1500,7 @@ class TestDbtCloudListJobRunsOperator:
             (DbtCloudHook.default_conn_name, None, None),
         ],
     )
-    def test_execute_list_job_runs(self, mock_list_job_runs, conn_id, account_id, job_id):
+    def test_execute_list_job_runs(self, mock_list_job_runs, conn_id, account_id, job_id) -> None:
         operator = DbtCloudListJobRunsOperator(
             task_id=TASK_ID,
             dbt_cloud_conn_id=conn_id,
@@ -1522,7 +1522,7 @@ class TestDbtCloudListJobRunsOperator:
         assert result == [{"id": 1}, {"id": 2}]
 
     @patch("airflow.providers.dbt.cloud.hooks.dbt.DbtCloudHook.list_job_runs")
-    def test_execute_without_job_id(self, mock_list_job_runs):
+    def test_execute_without_job_id(self, mock_list_job_runs) -> None:
         operator = DbtCloudListJobRunsOperator(task_id=TASK_ID)
 
         mock_list_job_runs.return_value = [mock_response_json({"data": [{"id": 1}, {"id": 2}]})]
@@ -1674,7 +1674,7 @@ class TestDbtCloudListJobRunsOperator:
         )
 
     @patch("airflow.providers.dbt.cloud.hooks.dbt.DbtCloudHook.list_job_runs")
-    def test_execute_multiple_pages(self, mock_list_job_runs):
+    def test_execute_multiple_pages(self, mock_list_job_runs) -> None:
         operator = DbtCloudListJobRunsOperator(task_id=TASK_ID)
 
         mock_list_job_runs.return_value = [

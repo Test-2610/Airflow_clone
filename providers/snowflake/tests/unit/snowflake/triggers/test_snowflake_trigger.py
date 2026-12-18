@@ -42,7 +42,7 @@ class TestSnowflakeSqlApiTrigger:
         token_renewal_delta=RENEWAL_DELTA,
     )
 
-    def test_snowflake_sql_trigger_serialization(self):
+    def test_snowflake_sql_trigger_serialization(self) -> None:
         """
         Asserts that the SnowflakeSqlApiTrigger correctly serializes its arguments
         and classpath.
@@ -58,7 +58,7 @@ class TestSnowflakeSqlApiTrigger:
             "cancel_on_kill": True,
         }
 
-    def test_snowflake_sql_trigger_serialization_cancel_on_kill_false(self):
+    def test_snowflake_sql_trigger_serialization_cancel_on_kill_false(self) -> None:
         """cancel_on_kill=False round-trips through serialization."""
         trigger = SnowflakeSqlApiTrigger(
             poll_interval=POLL_INTERVAL,
@@ -73,7 +73,7 @@ class TestSnowflakeSqlApiTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.triggers.snowflake_trigger.SnowflakeSqlApiHook")
-    async def test_on_kill_cancels_the_queries(self, mock_hook):
+    async def test_on_kill_cancels_the_queries(self, mock_hook) -> None:
         """on_kill() cancels the running queries when enabled and query_ids are set."""
         await self.TRIGGER.on_kill()
         mock_hook.assert_called_once_with("test_conn", LIFETIME, RENEWAL_DELTA)
@@ -88,7 +88,7 @@ class TestSnowflakeSqlApiTrigger:
         ],
     )
     @mock.patch(f"{MODULE}.triggers.snowflake_trigger.SnowflakeSqlApiHook")
-    async def test_on_kill_does_not_cancel(self, mock_hook, cancel_on_kill, query_ids):
+    async def test_on_kill_does_not_cancel(self, mock_hook, cancel_on_kill, query_ids) -> None:
         """on_kill() is a no-op (no hook built) when disabled or without query_ids."""
         trigger = SnowflakeSqlApiTrigger(
             poll_interval=POLL_INTERVAL,
@@ -103,7 +103,7 @@ class TestSnowflakeSqlApiTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.triggers.snowflake_trigger.SnowflakeSqlApiHook")
-    async def test_on_kill_swallows_cancel_errors(self, mock_hook):
+    async def test_on_kill_swallows_cancel_errors(self, mock_hook) -> None:
         """on_kill() logs and swallows exceptions raised while cancelling."""
         mock_hook.return_value.cancel_queries.side_effect = Exception("Snowflake API error")
         await self.TRIGGER.on_kill()
@@ -111,7 +111,7 @@ class TestSnowflakeSqlApiTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.triggers.snowflake_trigger.SnowflakeSqlApiHook")
-    async def test_on_kill_cancels_remaining_after_one_fails(self, mock_hook):
+    async def test_on_kill_cancels_remaining_after_one_fails(self, mock_hook) -> None:
         """A failure cancelling one query id does not abort cancelling the remaining ids."""
         trigger = SnowflakeSqlApiTrigger(
             poll_interval=POLL_INTERVAL,
@@ -193,7 +193,7 @@ class TestSnowflakeSqlApiTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(SnowflakeSqlApiTrigger, "get_query_status", autospec=True)
     @mock.patch(f"{MODULE}.triggers.snowflake_trigger.SnowflakeSqlApiHook", autospec=True)
-    async def test_run_stops_at_first_failed_query(self, mock_hook, mock_get_query_status):
+    async def test_run_stops_at_first_failed_query(self, mock_hook, mock_get_query_status) -> None:
         trigger = SnowflakeSqlApiTrigger(
             poll_interval=POLL_INTERVAL,
             query_ids=["q1", "q2", "q3"],
@@ -212,7 +212,7 @@ class TestSnowflakeSqlApiTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(SnowflakeSqlApiTrigger, "get_query_status", autospec=True)
     @mock.patch(f"{MODULE}.triggers.snowflake_trigger.SnowflakeSqlApiHook", autospec=True)
-    async def test_run_rejects_unexpected_status(self, mock_hook, mock_get_query_status):
+    async def test_run_rejects_unexpected_status(self, mock_hook, mock_get_query_status) -> None:
         mock_get_query_status.return_value = {"status": "unknown"}
 
         events = [event async for event in self.TRIGGER.run()]
@@ -229,7 +229,7 @@ class TestSnowflakeSqlApiTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.hooks.sql_api.SnowflakeSqlApiHook.get_sql_api_query_status_async")
-    async def test_snowflake_sql_trigger_failure_status(self, mock_get_sql_api_query_status_async):
+    async def test_snowflake_sql_trigger_failure_status(self, mock_get_sql_api_query_status_async) -> None:
         """Test SnowflakeSqlApiTrigger task is executed and triggered with failure status."""
         mock_response = {
             "status": "error",
@@ -244,7 +244,7 @@ class TestSnowflakeSqlApiTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.hooks.sql_api.SnowflakeSqlApiHook.get_sql_api_query_status_async")
-    async def test_snowflake_sql_trigger_exception(self, mock_get_sql_api_query_status_async):
+    async def test_snowflake_sql_trigger_exception(self, mock_get_sql_api_query_status_async) -> None:
         """Tests the SnowflakeSqlApiTrigger does not fire if there is an exception."""
         mock_get_sql_api_query_status_async.side_effect = Exception("Test exception")
 

@@ -112,17 +112,17 @@ class TestBaseSensor:
             context = {}
         return task.execute(context)
 
-    def test_ok(self, make_sensor):
+    def test_ok(self, make_sensor) -> None:
         sensor = make_sensor(True)
         self._run(sensor)
 
-    def test_fail(self, make_sensor):
+    def test_fail(self, make_sensor) -> None:
         sensor = make_sensor(False)
 
         with pytest.raises(AirflowSensorTimeout):
             self._run(sensor)
 
-    def test_soft_fail(self, make_sensor):
+    def test_soft_fail(self, make_sensor) -> None:
         sensor = make_sensor(False, soft_fail=True)
 
         with pytest.raises(AirflowSkipException):
@@ -132,7 +132,7 @@ class TestBaseSensor:
         "exception_cls",
         (ValueError,),
     )
-    def test_soft_fail_with_exception(self, make_sensor, exception_cls):
+    def test_soft_fail_with_exception(self, make_sensor, exception_cls) -> None:
         sensor = make_sensor(False, soft_fail=True)
         sensor.poke = Mock(side_effect=[exception_cls(None)])
         with pytest.raises(ValueError, match="None"):
@@ -146,7 +146,7 @@ class TestBaseSensor:
             AirflowFailException,
         ),
     )
-    def test_soft_fail_with_skip_exception(self, make_sensor, exception_cls):
+    def test_soft_fail_with_skip_exception(self, make_sensor, exception_cls) -> None:
         sensor = make_sensor(False, soft_fail=True)
         sensor.poke = Mock(side_effect=[exception_cls(None)])
 
@@ -157,14 +157,14 @@ class TestBaseSensor:
         "exception_cls",
         (AirflowSensorTimeout, AirflowTaskTimeout, AirflowFailException, Exception),
     )
-    def test_never_fail_with_skip_exception(self, make_sensor, exception_cls):
+    def test_never_fail_with_skip_exception(self, make_sensor, exception_cls) -> None:
         sensor = make_sensor(False, never_fail=True)
         sensor.poke = Mock(side_effect=[exception_cls(None)])
 
         with pytest.raises(AirflowSkipException):
             self._run(sensor)
 
-    def test_ok_with_reschedule(self, run_task, make_sensor, time_machine):
+    def test_ok_with_reschedule(self, run_task, make_sensor, time_machine) -> None:
         sensor = make_sensor(return_value=None, poke_interval=10, timeout=25, mode="reschedule")
         sensor.poke = Mock(side_effect=[False, False, True])
 
@@ -191,7 +191,7 @@ class TestBaseSensor:
 
         assert state == TaskInstanceState.SUCCESS
 
-    def test_fail_with_reschedule(self, run_task, make_sensor, time_machine, mock_supervisor_comms):
+    def test_fail_with_reschedule(self, run_task, make_sensor, time_machine, mock_supervisor_comms) -> None:
         sensor = make_sensor(return_value=False, poke_interval=10, timeout=5, mode="reschedule")
 
         # first poke returns False and task is re-scheduled
@@ -276,11 +276,11 @@ class TestBaseSensor:
         state, msg, _ = run_task(sensor, context_update={"task_reschedule_count": false_count + 1})
         assert state == TaskInstanceState.SUCCESS
 
-    def test_invalid_mode(self):
+    def test_invalid_mode(self) -> None:
         with pytest.raises(ValueError, match="The mode must be one of"):
             DummySensor(task_id="a", mode="foo")
 
-    def test_ok_with_custom_reschedule_exception(self, make_sensor, run_task):
+    def test_ok_with_custom_reschedule_exception(self, make_sensor, run_task) -> None:
         sensor = make_sensor(return_value=None, mode="reschedule")
         date1 = timezone.utcnow()
         date2 = date1 + timedelta(seconds=60)
@@ -310,7 +310,7 @@ class TestBaseSensor:
             state, _, _ = run_task(sensor)
         assert state == TaskInstanceState.SUCCESS
 
-    def test_sensor_with_invalid_poke_interval(self):
+    def test_sensor_with_invalid_poke_interval(self) -> None:
         negative_poke_interval = -10
         non_number_poke_interval = "abcd"
         positive_poke_interval = 10
@@ -338,7 +338,7 @@ class TestBaseSensor:
             task_id="test_sensor_task_3", return_value=None, poke_interval=positive_poke_interval, timeout=25
         )
 
-    def test_sensor_with_invalid_timeout(self):
+    def test_sensor_with_invalid_timeout(self) -> None:
         negative_timeout = -25
         non_number_timeout = "abcd"
         positive_timeout = 25
@@ -360,7 +360,7 @@ class TestBaseSensor:
             task_id="test_sensor_task_3", return_value=None, poke_interval=10, timeout=positive_timeout
         )
 
-    def test_sensor_timeout_default_read_from_conf_at_instantiation(self):
+    def test_sensor_timeout_default_read_from_conf_at_instantiation(self) -> None:
         """When ``timeout`` is not supplied, it should be read from ``sensors.default_timeout``
         at instantiation time (not at module import time).
         """
@@ -594,20 +594,20 @@ class TestBaseSensor:
         assert isinstance(error, AirflowSensorTimeout)
         assert state == TaskInstanceState.FAILED
 
-    def test_sensor_with_xcom(self, make_sensor):
+    def test_sensor_with_xcom(self, make_sensor) -> None:
         xcom_value = "TestValue"
         sensor = make_sensor(True, xcom_value=xcom_value)
 
         assert self._run(sensor) == xcom_value
 
-    def test_sensor_with_xcom_fails(self, make_sensor):
+    def test_sensor_with_xcom_fails(self, make_sensor) -> None:
         xcom_value = "TestValue"
         sensor = make_sensor(False, xcom_value=xcom_value)
 
         with pytest.raises(AirflowSensorTimeout):
             assert self._run(sensor) == xcom_value is None
 
-    def test_resume_execution(self):
+    def test_resume_execution(self) -> None:
         op = BaseSensorOperator(task_id="hi")
         with pytest.raises(AirflowSensorTimeout):
             op.resume_execution(
@@ -618,7 +618,7 @@ class TestBaseSensor:
 
     @pytest.mark.parametrize("mode", ["poke", "reschedule"])
     @pytest.mark.parametrize("retries", [0, 1])
-    def test_sensor_timeout(self, mode, retries, run_task):
+    def test_sensor_timeout(self, mode, retries, run_task) -> None:
         """
         Test that AirflowSensorTimeout does not cause sensor to retry.
         """
@@ -658,7 +658,7 @@ class DummyPokeOnlySensor(BaseSensorOperator):
 
 
 class TestPokeModeOnly:
-    def test_poke_mode_only_allows_poke_mode(self):
+    def test_poke_mode_only_allows_poke_mode(self) -> None:
         try:
             sensor = DummyPokeOnlySensor(task_id="foo", mode="poke", poke_changes_mode=False)
         except ValueError:
@@ -672,16 +672,16 @@ class TestPokeModeOnly:
         except ValueError:
             self.fail("class method failed without changing mode from 'poke'.")
 
-    def test_poke_mode_only_bad_class_method(self):
+    def test_poke_mode_only_bad_class_method(self) -> None:
         sensor = DummyPokeOnlySensor(task_id="foo", mode="poke", poke_changes_mode=False)
         with pytest.raises(ValueError, match="Cannot set mode to 'reschedule'. Only 'poke' is acceptable"):
             sensor.change_mode("reschedule")
 
-    def test_poke_mode_only_bad_init(self):
+    def test_poke_mode_only_bad_init(self) -> None:
         with pytest.raises(ValueError, match="Cannot set mode to 'reschedule'. Only 'poke' is acceptable"):
             DummyPokeOnlySensor(task_id="foo", mode="reschedule", poke_changes_mode=False)
 
-    def test_poke_mode_only_bad_poke(self):
+    def test_poke_mode_only_bad_poke(self) -> None:
         sensor = DummyPokeOnlySensor(task_id="foo", mode="poke", poke_changes_mode=True)
         with pytest.raises(ValueError, match="Cannot set mode to 'reschedule'. Only 'poke' is acceptable"):
             sensor.poke({})
@@ -695,7 +695,7 @@ class TestAsyncSensor:
             (False, AirflowException),
         ],
     )
-    def test_fail_after_resuming_deferred_sensor(self, soft_fail, expected_exception):
+    def test_fail_after_resuming_deferred_sensor(self, soft_fail, expected_exception) -> None:
         async_sensor = DummyAsyncSensor(task_id="dummy_async_sensor", soft_fail=soft_fail)
         with pytest.raises(expected_exception):
             async_sensor.resume_execution("execute_complete", None, {})
@@ -717,7 +717,7 @@ class TestAsyncSensor:
                 context={},
             )
 
-    def test_timeout_after_resuming_deferred_sensor_with_never_fail(self):
+    def test_timeout_after_resuming_deferred_sensor_with_never_fail(self) -> None:
         """Test that deferrable sensors with never_fail skip on timeout."""
         async_sensor = DummyAsyncSensor(task_id="dummy_async_sensor", never_fail=True)
         with pytest.raises(AirflowSkipException):
@@ -746,7 +746,7 @@ class TestAsyncSensor:
                 context={},
             )
 
-    def test_trigger_failure_after_resuming_deferred_sensor_with_never_fail(self):
+    def test_trigger_failure_after_resuming_deferred_sensor_with_never_fail(self) -> None:
         """Test that deferrable sensors with never_fail skip on trigger failure."""
         async_sensor = DummyAsyncSensor(task_id="dummy_async_sensor", never_fail=True)
         with pytest.raises(AirflowSkipException):

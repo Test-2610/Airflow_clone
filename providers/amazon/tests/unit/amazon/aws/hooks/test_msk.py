@@ -31,13 +31,13 @@ class TestMskHook:
     def setup_method(self):
         self.hook = MskHook(aws_conn_id="aws_msk", region_name="us-east-1")
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.hook.aws_conn_id == "aws_msk"
         assert self.hook.client_type == "kafka"
 
     @mock.patch.dict("sys.modules", {"aws_msk_iam_sasl_signer": MOCK_MSK_SIGNER_MODULE})
     @mock.patch.object(MskHook, "get_session")
-    def test_confluent_token(self, mock_get_session):
+    def test_confluent_token(self, mock_get_session) -> None:
         credentials = mock_get_session.return_value.get_credentials.return_value
         mock_generate_auth_token = (
             MOCK_MSK_SIGNER_MODULE.MSKAuthTokenProvider.generate_auth_token_from_credentials_provider
@@ -56,7 +56,7 @@ class TestMskHook:
         assert expiry == 1_700_000_900.0
 
     @mock.patch.object(MskHook, "region_name", new_callable=mock.PropertyMock)
-    def test_confluent_token_requires_region(self, mock_region_name):
+    def test_confluent_token_requires_region(self, mock_region_name) -> None:
         mock_region_name.return_value = None
 
         with pytest.raises(ValueError, match="AWS region is required"):

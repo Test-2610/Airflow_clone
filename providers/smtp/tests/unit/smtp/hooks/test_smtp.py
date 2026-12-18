@@ -86,7 +86,7 @@ def _create_fake_smtp(mock_smtplib, use_ssl=True):
 class TestSmtpHook:
     @pytest.mark.parametrize("close_fails", [False, True])
     @patch("smtplib.SMTP_SSL", autospec=True)
-    def test_reconnect_after_context_exit(self, mock_smtp_ssl, close_fails):
+    def test_reconnect_after_context_exit(self, mock_smtp_ssl, close_fails) -> None:
         clients = [mock.create_autospec(smtplib.SMTP, instance=True) for _ in range(2)]
         mock_smtp_ssl.side_effect = clients
         if close_fails:
@@ -203,7 +203,7 @@ class TestSmtpHook:
         assert mock_conn.close.call_count == 1
 
     @patch(smtplib_string)
-    def test_get_email_address_single_email(self, mock_smtplib):
+    def test_get_email_address_single_email(self, mock_smtplib) -> None:
         with SmtpHook() as smtp_hook:
             assert smtp_hook._get_email_address_list(FROM_EMAIL) == [FROM_EMAIL]
 
@@ -217,7 +217,7 @@ class TestSmtpHook:
         ],
     )
     @patch(smtplib_string)
-    def test_get_email_address_parsing(self, mock_smtplib, email_input):
+    def test_get_email_address_parsing(self, mock_smtplib, email_input) -> None:
         with SmtpHook() as smtp_hook:
             assert smtp_hook._get_email_address_list(email_input) == TEST_EMAILS
 
@@ -229,13 +229,13 @@ class TestSmtpHook:
         ],
     )
     @patch(smtplib_string)
-    def test_get_email_address_invalid_types(self, mock_smtplib, invalid_input):
+    def test_get_email_address_invalid_types(self, mock_smtplib, invalid_input) -> None:
         with pytest.raises(TypeError):
             with SmtpHook() as smtp_hook:
                 smtp_hook._get_email_address_list(invalid_input)
 
     @patch(smtplib_string)
-    def test_build_mime_message(self, mock_smtplib):
+    def test_build_mime_message(self, mock_smtplib) -> None:
         mail_from = FROM_EMAIL
         mail_to = TO_EMAIL
         subject = TEST_SUBJECT
@@ -258,7 +258,7 @@ class TestSmtpHook:
         assert msg["To"] == ",".join(recipients)
 
     @patch(smtplib_string)
-    def test_build_mime_message_escapes_attachment_filename(self, mock_smtplib, tmp_path):
+    def test_build_mime_message_escapes_attachment_filename(self, mock_smtplib, tmp_path) -> None:
         # A quote in the filename must not break out of the quoted
         # Content-Disposition value and inject extra parameters.
         malicious = 'report.txt"; x-evil="1'
@@ -278,7 +278,7 @@ class TestSmtpHook:
         assert "x-evil" not in dict(part.get_params(header="Content-Disposition"))
 
     @patch(smtplib_string)
-    def test_send_smtp(self, mock_smtplib):
+    def test_send_smtp(self, mock_smtplib) -> None:
         mock_send_mime = mock_smtplib.SMTP_SSL().sendmail
         with SmtpHook() as smtp_hook, tempfile.NamedTemporaryFile() as attachment:
             attachment.write(b"attachment")
@@ -300,7 +300,7 @@ class TestSmtpHook:
 
     @patch("airflow.providers.smtp.hooks.smtp.SmtpHook.get_connection")
     @patch(smtplib_string)
-    def test_hook_conn(self, mock_smtplib, mock_hook_conn):
+    def test_hook_conn(self, mock_smtplib, mock_hook_conn) -> None:
         mock_conn = Mock()
         mock_conn.login = SMTP_LOGIN
         mock_conn.password = SMTP_PASSWORD
@@ -363,7 +363,7 @@ class TestSmtpHook:
     @patch("smtplib.SMTP_SSL")
     @patch("smtplib.SMTP")
     @patch("ssl.create_default_context")
-    def test_send_mime_ssl(self, create_default_context, mock_smtp, mock_smtp_ssl):
+    def test_send_mime_ssl(self, create_default_context, mock_smtp, mock_smtp_ssl) -> None:
         mock_smtp_ssl.return_value = Mock()
 
         with SmtpHook() as smtp_hook:
@@ -385,7 +385,7 @@ class TestSmtpHook:
 
     @patch("smtplib.SMTP_SSL")
     @patch("smtplib.SMTP")
-    def test_send_mime_nossl(self, mock_smtp, mock_smtp_ssl):
+    def test_send_mime_nossl(self, mock_smtp, mock_smtp_ssl) -> None:
         mock_smtp.return_value = Mock()
 
         with SmtpHook(smtp_conn_id=CONN_ID_NONSSL) as smtp_hook:
@@ -397,7 +397,7 @@ class TestSmtpHook:
         mock_smtp.assert_called_once_with(host=SMTP_HOST, port=NONSSL_PORT, timeout=DEFAULT_TIMEOUT)
 
     @patch("smtplib.SMTP")
-    def test_send_mime_noauth(self, mock_smtp, create_connection_without_db):
+    def test_send_mime_noauth(self, mock_smtp, create_connection_without_db) -> None:
         mock_smtp.return_value = Mock()
         conn = Connection(
             conn_id="smtp_noauth",
@@ -421,7 +421,7 @@ class TestSmtpHook:
 
     @patch("smtplib.SMTP_SSL")
     @patch("smtplib.SMTP")
-    def test_send_mime_dryrun(self, mock_smtp, mock_smtp_ssl):
+    def test_send_mime_dryrun(self, mock_smtp, mock_smtp_ssl) -> None:
         with SmtpHook() as smtp_hook:
             smtp_hook.send_email_smtp(
                 to=TO_EMAIL,
@@ -434,7 +434,7 @@ class TestSmtpHook:
         assert not mock_smtp_ssl.sendmail.called
 
     @patch("smtplib.SMTP_SSL")
-    def test_send_mime_ssl_complete_failure(self, mock_smtp_ssl):
+    def test_send_mime_ssl_complete_failure(self, mock_smtp_ssl) -> None:
         mock_smtp_ssl().sendmail.side_effect = smtplib.SMTPServerDisconnected()
 
         with SmtpHook() as smtp_hook:
@@ -449,7 +449,7 @@ class TestSmtpHook:
 
     @patch("email.message.Message.as_string")
     @patch("smtplib.SMTP_SSL")
-    def test_send_mime_partial_failure(self, mock_smtp_ssl, mime_message_mock):
+    def test_send_mime_partial_failure(self, mock_smtp_ssl, mime_message_mock) -> None:
         mime_message_mock.return_value = "msg"
         final_mock = Mock()
         side_effects = [smtplib.SMTPServerDisconnected(), smtplib.SMTPServerDisconnected(), final_mock]
@@ -501,7 +501,7 @@ class TestSmtpHook:
         assert mock_smtp_ssl().sendmail.call_count == custom_retry_limit + 1
 
     @patch(smtplib_string)
-    def test_oauth2_auth_called(self, mock_smtplib):
+    def test_oauth2_auth_called(self, mock_smtplib) -> None:
         mock_conn = _create_fake_smtp(mock_smtplib, use_ssl=False)
 
         with SmtpHook(smtp_conn_id=CONN_ID_OAUTH, auth_type="oauth2") as smtp_hook:
@@ -518,7 +518,7 @@ class TestSmtpHook:
         assert build_xoauth2_string(SMTP_LOGIN, ACCESS_TOKEN) == args[1]()
 
     @patch(smtplib_string)
-    def test_oauth2_missing_token_raises(self, mock_smtplib, create_connection_without_db):
+    def test_oauth2_missing_token_raises(self, mock_smtplib, create_connection_without_db) -> None:
         mock_conn = _create_fake_smtp(mock_smtplib, use_ssl=False)
 
         create_connection_without_db(
@@ -545,7 +545,7 @@ class TestSmtpHook:
         assert not mock_conn.auth.called
 
     @patch(smtplib_string)
-    def test_oauth2_uses_auth_type_property(self, mock_smtplib, create_connection_without_db):
+    def test_oauth2_uses_auth_type_property(self, mock_smtplib, create_connection_without_db) -> None:
         """Test that get_conn reads auth_type from connection extras, not just __init__ arg."""
         mock_conn = _create_fake_smtp(mock_smtplib, use_ssl=False)
 
@@ -582,7 +582,7 @@ class TestSmtpHook:
         assert args[0] == "XOAUTH2"
 
     @patch(smtplib_string)
-    def test_ehlo_called_after_starttls(self, mock_smtplib):
+    def test_ehlo_called_after_starttls(self, mock_smtplib) -> None:
         """Test that ehlo() is called after starttls() to re-establish session state."""
         mock_conn = _create_fake_smtp(mock_smtplib, use_ssl=False)
         manager = Mock()
@@ -630,7 +630,7 @@ class TestSmtpHook:
         assert hook._smtp_client is None
 
     @patch(smtplib_string, autospec=True)
-    def test_test_connection_closes_client_after_noop_error(self, mock_smtplib):
+    def test_test_connection_closes_client_after_noop_error(self, mock_smtplib) -> None:
         mock_conn = _create_fake_smtp(mock_smtplib)
         mock_conn.noop.side_effect = OSError("NOOP failed")
         hook = SmtpHook()
@@ -669,7 +669,7 @@ class TestSmtpHookAsync:
         assert hook._smtp_client is None
 
     @pytest.mark.parametrize("quit_fails", [False, True])
-    async def test_reconnect_after_context_exit(self, mock_get_connection, mocker, quit_fails):
+    async def test_reconnect_after_context_exit(self, mock_get_connection, mocker, quit_fails) -> None:
         clients = [self._create_fake_async_smtp(Mock()) for _ in range(2)]
         mock_smtp = mocker.patch("airflow.providers.smtp.hooks.smtp.aiosmtplib.SMTP", side_effect=clients)
         if quit_fails:
@@ -797,7 +797,7 @@ class TestSmtpHookAsync:
         mock_smtp_client.auth_login.assert_awaited_once_with(SMTP_LOGIN, SMTP_PASSWORD)
 
     @pytest.mark.asyncio
-    async def test_async_send_email(self, mock_smtp, mock_smtp_client, mock_get_connection):
+    async def test_async_send_email(self, mock_smtp, mock_smtp_client, mock_get_connection) -> None:
         """Test async email sending functionality."""
         async with SmtpHook() as hook:
             await hook.asend_email_smtp(
@@ -850,7 +850,7 @@ class TestSmtpHookAsync:
 
         assert mock_smtp_client.sendmail.call_count == expected_calls
 
-    async def test_async_send_email_dryrun(self, mock_smtp, mock_smtp_client, mock_get_connection):
+    async def test_async_send_email_dryrun(self, mock_smtp, mock_smtp_client, mock_get_connection) -> None:
         """Test async email sending in dryrun mode."""
         async with SmtpHook() as hook:
             await hook.asend_email_smtp(

@@ -64,7 +64,7 @@ class EmrBaseSensorSubclass(EmrBaseSensor):
 
 
 class TestEmrBaseSensor:
-    def test_poke_returns_true_when_state_is_in_target_states(self):
+    def test_poke_returns_true_when_state_is_in_target_states(self) -> None:
         operator = EmrBaseSensorSubclass(
             task_id="test_task",
             poke_interval=2,
@@ -76,7 +76,7 @@ class TestEmrBaseSensor:
 
         operator.execute(None)
 
-    def test_poke_returns_false_when_state_is_not_in_target_states(self):
+    def test_poke_returns_false_when_state_is_not_in_target_states(self) -> None:
         operator = EmrBaseSensorSubclass(
             task_id="test_task",
             poke_interval=2,
@@ -88,7 +88,7 @@ class TestEmrBaseSensor:
 
         assert operator.poke(None) is False
 
-    def test_poke_returns_false_when_http_response_is_bad(self):
+    def test_poke_returns_false_when_http_response_is_bad(self) -> None:
         operator = EmrBaseSensorSubclass(
             task_id="test_task",
             poke_interval=2,
@@ -100,7 +100,7 @@ class TestEmrBaseSensor:
 
         assert operator.poke(None) is False
 
-    def test_poke_raises_error_when_state_is_in_failed_states(self):
+    def test_poke_raises_error_when_state_is_in_failed_states(self) -> None:
         operator = EmrBaseSensorSubclass(
             task_id="test_task",
             poke_interval=2,

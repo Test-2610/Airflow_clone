@@ -36,7 +36,7 @@ def _gcp_connection(extra: dict | None = None, conn_type: str = "google_cloud_pl
 
 
 class TestGCSObjectStorageProvider:
-    def test_storage_type_and_scheme(self):
+    def test_storage_type_and_scheme(self) -> None:
         provider = GCSObjectStorageProvider()
 
         assert provider.get_storage_type == StorageType.GCS
@@ -45,7 +45,7 @@ class TestGCSObjectStorageProvider:
 
     @mock.patch(f"{MODULE}.BaseHook.get_connection", autospec=True)
     @mock.patch(f"{MODULE}.GoogleCloud", autospec=True)
-    def test_explicit_key_path_skips_connection_lookup(self, mock_gcs, mock_get_connection, tmp_path):
+    def test_explicit_key_path_skips_connection_lookup(self, mock_gcs, mock_get_connection, tmp_path) -> None:
         key_path = tmp_path / "key.json"
         key_path.write_text("{}")
         config = ConnectionConfig(conn_id="google_cloud_default", credentials={"key_path": str(key_path)})
@@ -57,7 +57,7 @@ class TestGCSObjectStorageProvider:
         assert store == mock_gcs.return_value
 
     @mock.patch(f"{MODULE}.GoogleCloud", autospec=True)
-    def test_keyfile_dict_written_to_temp_file_and_removed(self, mock_gcs):
+    def test_keyfile_dict_written_to_temp_file_and_removed(self, mock_gcs) -> None:
         keyfile_dict = {"type": "service_account", "private_key": "fake"}
         written = {}
 
@@ -114,7 +114,7 @@ class TestGCSObjectStorageProvider:
 
     @mock.patch(f"{MODULE}.BaseHook.get_connection", autospec=True)
     @mock.patch(f"{MODULE}.GoogleCloud", autospec=True)
-    def test_keyfile_dict_resolved_from_connection(self, mock_gcs, mock_get_connection, monkeypatch):
+    def test_keyfile_dict_resolved_from_connection(self, mock_gcs, mock_get_connection, monkeypatch) -> None:
         monkeypatch.delenv("GOOGLE_APPLICATION_CREDENTIALS", raising=False)
         keyfile = '{"type": "service_account"}'
         mock_get_connection.return_value = _gcp_connection({"keyfile_dict": keyfile})
@@ -164,7 +164,7 @@ class TestGCSObjectStorageProvider:
 
     @mock.patch(f"{MODULE}.BaseHook.get_connection", autospec=True)
     @mock.patch(f"{MODULE}.GoogleCloud", autospec=True)
-    def test_non_gcp_connection_raises_unknown_connection_type(self, mock_gcs, mock_get_connection):
+    def test_non_gcp_connection_raises_unknown_connection_type(self, mock_gcs, mock_get_connection) -> None:
         mock_get_connection.return_value = _gcp_connection(conn_type="aws")
 
         with pytest.raises(ValueError, match="Unknown connection type aws"):
@@ -174,7 +174,7 @@ class TestGCSObjectStorageProvider:
 
         mock_gcs.assert_not_called()
 
-    def test_requires_connection_config(self):
+    def test_requires_connection_config(self) -> None:
         with pytest.raises(ValueError, match="connection_config must be provided for gcs"):
             GCSObjectStorageProvider().create_object_store(GCS_PATH)
 
@@ -187,7 +187,7 @@ class TestGCSObjectStorageProvider:
         with pytest.raises(ObjectStoreCreationException, match="Failed to create GCS object store"):
             GCSObjectStorageProvider().create_object_store(GCS_PATH, config)
 
-    def test_missing_key_file_raises_object_store_creation_exception(self):
+    def test_missing_key_file_raises_object_store_creation_exception(self) -> None:
         config = ConnectionConfig(
             conn_id="google_cloud_default", credentials={"key_path": "/nonexistent/key.json"}
         )

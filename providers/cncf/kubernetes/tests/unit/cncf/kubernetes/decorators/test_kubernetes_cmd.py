@@ -400,7 +400,7 @@ class TestKubernetesCmdDecorator(TestKubernetesDecoratorsBase):
         assert containers[0].command == ["echo", "hello"]
         assert [(env.name, env.value) for env in containers[0].env] == [("MESSAGE", "{{ dag.dag_id }}")]
 
-    def test_airflow_skip(self):
+    def test_airflow_skip(self) -> None:
         """Test that the operator is skipped if the task is skipped"""
         with self.dag_maker:
 

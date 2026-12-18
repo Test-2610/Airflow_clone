@@ -49,7 +49,7 @@ class TestDateTimeSensor:
             ("jinja_str_is_accepted", "{{ ds }}"),
         ],
     )
-    def test_target_time_stored_verbatim(self, task_id, target_time):
+    def test_target_time_stored_verbatim(self, task_id, target_time) -> None:
         """target_time is a template field, so __init__ must store it as-is without transformation."""
         op = DateTimeSensor(
             task_id=task_id,
@@ -58,7 +58,7 @@ class TestDateTimeSensor:
         )
         assert op.target_time == target_time
 
-    def test_invalid_input_rejected_after_rendering(self):
+    def test_invalid_input_rejected_after_rendering(self) -> None:
         op = DateTimeSensor(
             task_id="test",
             target_time=timezone.utcnow().time(),
@@ -83,7 +83,7 @@ class TestDateTimeSensor:
         "airflow.providers.standard.sensors.date_time.timezone.utcnow",
         return_value=timezone.datetime(2020, 1, 1, 23, 0, tzinfo=timezone.utc),
     )
-    def test_poke(self, mock_utcnow, task_id, target_time, expected):
+    def test_poke(self, mock_utcnow, task_id, target_time, expected) -> None:
         op = DateTimeSensor(task_id=task_id, target_time=target_time, dag=self.dag)
         assert op.poke(None) == expected
 
@@ -95,7 +95,7 @@ class TestDateTimeSensor:
             (False, pendulum.datetime(2025, 1, 1, tz="UTC"), pendulum.DateTime),
         ],
     )
-    def test_moment(self, native, target_time, expected_type):
+    def test_moment(self, native, target_time, expected_type) -> None:
         dag = DAG(
             dag_id="moment_dag",
             start_date=pendulum.datetime(2025, 1, 1, tz="UTC"),
@@ -122,7 +122,7 @@ class TestDateTimeSensor:
         "airflow.providers.standard.sensors.date_time.timezone.utcnow",
         return_value=pendulum.datetime(2020, 1, 2, tz="UTC"),
     )
-    def test_poke_with_natively_rendered_datetime(self, mock_utcnow):
+    def test_poke_with_natively_rendered_datetime(self, mock_utcnow) -> None:
         """poke handles a target_time that native rendering resolved to a datetime."""
         dag = DAG(
             dag_id="native_poke_dag",
@@ -139,7 +139,7 @@ class TestDateTimeSensor:
 
     @pytest.mark.asyncio
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="Test only for AF >= 3.3")
-    async def test_full_run_triggerer_path_templated_past_target_time(self):
+    async def test_full_run_triggerer_path_templated_past_target_time(self) -> None:
         """Simulates the triggerer path: start_trigger_args carries the raw target_time, which
         the triggerer renders in place (never going through the worker's execute())."""
         dag = DAG(
@@ -166,12 +166,12 @@ class TestDateTimeSensor:
 
         assert op.execute_complete(context=ctx, event=event.payload) is None
 
-    def test_moment_localizes_naive_datetime(self):
+    def test_moment_localizes_naive_datetime(self) -> None:
         """A naive datetime target_time is localized to UTC via _moment (mirrors old isoformat())."""
         op = DateTimeSensor(task_id="naive", target_time=datetime.datetime(2020, 1, 1), dag=self.dag)
         assert op._moment == pendulum.datetime(2020, 1, 1, tz="UTC")
 
-    def test_async_start_from_trigger_sets_trigger_kwargs(self):
+    def test_async_start_from_trigger_sets_trigger_kwargs(self) -> None:
         op = DateTimeSensorAsync(
             task_id="async",
             target_time="2020-01-01T00:00:00+00:00",
@@ -185,7 +185,7 @@ class TestDateTimeSensor:
                 "2020-01-01T00:00:00+00:00"
             )
 
-    def test_async_start_from_trigger_localizes_naive_datetime(self):
+    def test_async_start_from_trigger_localizes_naive_datetime(self) -> None:
         """DateTimeSensorAsync never pokes, so _moment must still localize a naive datetime."""
         op = DateTimeSensorAsync(
             task_id="async_naive",
@@ -200,7 +200,7 @@ class TestDateTimeSensor:
             assert op.start_trigger_args.trigger_kwargs["moment"] == pendulum.datetime(2020, 1, 1, tz="UTC")
 
     @pytest.mark.skipif(AIRFLOW_V_3_3_PLUS, reason="Test only for AF < 3.3")
-    def test_async_start_from_trigger_skips_templated_target_time(self):
+    def test_async_start_from_trigger_skips_templated_target_time(self) -> None:
         with pytest.warns(UserWarning, match="requires Airflow >= 3.3"):
             op = DateTimeSensorAsync(
                 task_id="async_templated",
@@ -214,7 +214,7 @@ class TestDateTimeSensor:
         assert op.start_trigger_args is DateTimeSensorAsync.start_trigger_args
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="Test only for AF >= 3.3")
-    def test_async_start_from_trigger_templated_target_time(self):
+    def test_async_start_from_trigger_templated_target_time(self) -> None:
         op = DateTimeSensorAsync(
             task_id="async_templated",
             target_time="{{ data_interval_end }}",
@@ -225,7 +225,7 @@ class TestDateTimeSensor:
         assert op.start_from_trigger is True
         assert op.start_trigger_args.trigger_kwargs["target_time"] == "{{ data_interval_end }}"
 
-    def test_start_trigger_args_are_not_shared_between_tasks(self):
+    def test_start_trigger_args_are_not_shared_between_tasks(self) -> None:
         """Each task must carry its own trigger arguments.
 
         ``start_trigger_args`` is a class attribute, so assigning through it made every task

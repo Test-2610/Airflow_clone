@@ -157,7 +157,7 @@ class TestJobNames:
     re_suffix = re.compile("^[0-9]{10}$")
 
     @pytest.mark.parametrize("job_name", ["jobNames/new_job", "jobNames/new_job_h", "jobNames/newJob"])
-    def test_new_suffix(self, job_name):
+    def test_new_suffix(self, job_name) -> None:
         assert self.re_suffix.match(gen_job_name(job_name).split("_")[-1]) is not None
 
 
@@ -177,7 +177,7 @@ class TestGCPTransferServiceHookWithPassedProjectId:
         ".CloudDataTransferServiceHook._authorize"
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_storage_transfer_service.build")
-    def test_gct_client_creation(self, mock_build, mock_authorize, mock_get_client_options):
+    def test_gct_client_creation(self, mock_build, mock_authorize, mock_get_client_options) -> None:
         result = self.gct_hook.get_conn()
         mock_build.assert_called_once_with(
             "storagetransfer",
@@ -198,7 +198,7 @@ class TestGCPTransferServiceHookWithPassedProjectId:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_create_transfer_job(self, get_conn, mock_project_id):
+    def test_create_transfer_job(self, get_conn, mock_project_id) -> None:
         create_method = get_conn.return_value.transferJobs.return_value.create
         execute_method = create_method.return_value.execute
         execute_method.return_value = TEST_TRANSFER_JOB
@@ -211,7 +211,7 @@ class TestGCPTransferServiceHookWithPassedProjectId:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_get_transfer_job(self, get_conn):
+    def test_get_transfer_job(self, get_conn) -> None:
         get_method = get_conn.return_value.transferJobs.return_value.get
         execute_method = get_method.return_value.execute
         execute_method.return_value = TEST_TRANSFER_JOB
@@ -230,7 +230,7 @@ class TestGCPTransferServiceHookWithPassedProjectId:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_list_transfer_job(self, get_conn, mock_project_id):
+    def test_list_transfer_job(self, get_conn, mock_project_id) -> None:
         list_method = get_conn.return_value.transferJobs.return_value.list
         list_execute_method = list_method.return_value.execute
         list_execute_method.return_value = {TRANSFER_JOBS: [TEST_TRANSFER_JOB]}
@@ -258,7 +258,7 @@ class TestGCPTransferServiceHookWithPassedProjectId:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_update_transfer_job(self, get_conn, mock_project_id):
+    def test_update_transfer_job(self, get_conn, mock_project_id) -> None:
         update_method = get_conn.return_value.transferJobs.return_value.patch
         execute_method = update_method.return_value.execute
         execute_method.return_value = TEST_TRANSFER_JOB
@@ -275,7 +275,7 @@ class TestGCPTransferServiceHookWithPassedProjectId:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service."
         "CloudDataTransferServiceHook.get_conn"
     )
-    def test_delete_transfer_job(self, get_conn):
+    def test_delete_transfer_job(self, get_conn) -> None:
         update_method = get_conn.return_value.transferJobs.return_value.patch
         execute_method = update_method.return_value.execute
 
@@ -295,7 +295,7 @@ class TestGCPTransferServiceHookWithPassedProjectId:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service."
         "CloudDataTransferServiceHook.get_conn"
     )
-    def test_run_transfer_job(self, get_conn):
+    def test_run_transfer_job(self, get_conn) -> None:
         run_method = get_conn.return_value.transferJobs.return_value.run
         execute_method = run_method.return_value.execute
         execute_method.return_value = TEST_TRANSFER_OPERATION
@@ -314,7 +314,7 @@ class TestGCPTransferServiceHookWithPassedProjectId:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_cancel_transfer_operation(self, get_conn):
+    def test_cancel_transfer_operation(self, get_conn) -> None:
         cancel_method = get_conn.return_value.transferOperations.return_value.cancel
         execute_method = cancel_method.return_value.execute
 
@@ -326,7 +326,7 @@ class TestGCPTransferServiceHookWithPassedProjectId:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_get_transfer_operation(self, get_conn):
+    def test_get_transfer_operation(self, get_conn) -> None:
         get_method = get_conn.return_value.transferOperations.return_value.get
         execute_method = get_method.return_value.execute
         execute_method.return_value = TEST_TRANSFER_OPERATION
@@ -344,7 +344,7 @@ class TestGCPTransferServiceHookWithPassedProjectId:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_list_transfer_operation(self, get_conn, mock_project_id):
+    def test_list_transfer_operation(self, get_conn, mock_project_id) -> None:
         list_method = get_conn.return_value.transferOperations.return_value.list
         list_execute_method = list_method.return_value.execute
         list_execute_method.return_value = {OPERATIONS: [TEST_TRANSFER_OPERATION]}
@@ -367,7 +367,7 @@ class TestGCPTransferServiceHookWithPassedProjectId:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_pause_transfer_operation(self, get_conn):
+    def test_pause_transfer_operation(self, get_conn) -> None:
         pause_method = get_conn.return_value.transferOperations.return_value.pause
         execute_method = pause_method.return_value.execute
 
@@ -379,7 +379,7 @@ class TestGCPTransferServiceHookWithPassedProjectId:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_resume_transfer_operation(self, get_conn):
+    def test_resume_transfer_operation(self, get_conn) -> None:
         resume_method = get_conn.return_value.transferOperations.return_value.resume
         execute_method = resume_method.return_value.execute
 
@@ -397,7 +397,7 @@ class TestGCPTransferServiceHookWithPassedProjectId:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service."
         "CloudDataTransferServiceHook.list_transfer_operations"
     )
-    def test_wait_for_transfer_job(self, mock_list, mock_sleep, mock_project_id):
+    def test_wait_for_transfer_job(self, mock_list, mock_sleep, mock_project_id) -> None:
         mock_list.side_effect = [
             [
                 {
@@ -440,7 +440,7 @@ class TestGCPTransferServiceHookWithPassedProjectId:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_wait_for_transfer_job_failed(self, mock_get_conn, mock_sleep, mock_project_id):
+    def test_wait_for_transfer_job_failed(self, mock_get_conn, mock_sleep, mock_project_id) -> None:
         list_method = mock_get_conn.return_value.transferOperations.return_value.list
         list_execute_method = list_method.return_value.execute
         list_execute_method.return_value = {
@@ -471,7 +471,7 @@ class TestGCPTransferServiceHookWithPassedProjectId:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_wait_for_transfer_job_expect_failed(self, get_conn, mock_sleep, mock_project_id):
+    def test_wait_for_transfer_job_expect_failed(self, get_conn, mock_sleep, mock_project_id) -> None:
         list_method = get_conn.return_value.transferOperations.return_value.list
         list_execute_method = list_method.return_value.execute
         list_execute_method.return_value = {
@@ -509,7 +509,7 @@ class TestGCPTransferServiceHookWithPassedProjectId:
             ),
         ],
     )
-    def test_operations_contain_expected_statuses_red_path(self, statuses, expected_statuses):
+    def test_operations_contain_expected_statuses_red_path(self, statuses, expected_statuses) -> None:
         operations = [{NAME: TEST_TRANSFER_OPERATION_NAME, METADATA: {STATUS: status}} for status in statuses]
 
         with pytest.raises(
@@ -543,7 +543,7 @@ class TestGCPTransferServiceHookWithPassedProjectId:
             ),
         ],
     )
-    def test_operations_contain_expected_statuses_green_path(self, statuses, expected_statuses):
+    def test_operations_contain_expected_statuses_green_path(self, statuses, expected_statuses) -> None:
         operations = [
             {NAME: TEST_TRANSFER_OPERATION_NAME, METADATA: {STATUS: status, COUNTERS: TEST_COUNTERS}}
             for status in statuses
@@ -572,7 +572,7 @@ class TestGCPTransferServiceHookWithProjectIdFromConnection:
         ".CloudDataTransferServiceHook._authorize"
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_storage_transfer_service.build")
-    def test_gct_client_creation(self, mock_build, mock_authorize, mock_get_client_options):
+    def test_gct_client_creation(self, mock_build, mock_authorize, mock_get_client_options) -> None:
         result = self.gct_hook.get_conn()
         mock_build.assert_called_once_with(
             "storagetransfer",
@@ -593,7 +593,7 @@ class TestGCPTransferServiceHookWithProjectIdFromConnection:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_create_transfer_job(self, get_conn, mock_project_id):
+    def test_create_transfer_job(self, get_conn, mock_project_id) -> None:
         create_method = get_conn.return_value.transferJobs.return_value.create
         execute_method = create_method.return_value.execute
         execute_method.return_value = deepcopy(TEST_TRANSFER_JOB)
@@ -611,7 +611,7 @@ class TestGCPTransferServiceHookWithProjectIdFromConnection:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_get_transfer_job(self, get_conn, mock_project_id):
+    def test_get_transfer_job(self, get_conn, mock_project_id) -> None:
         get_method = get_conn.return_value.transferJobs.return_value.get
         execute_method = get_method.return_value.execute
         execute_method.return_value = TEST_TRANSFER_JOB
@@ -630,7 +630,7 @@ class TestGCPTransferServiceHookWithProjectIdFromConnection:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_list_transfer_job(self, get_conn, mock_project_id):
+    def test_list_transfer_job(self, get_conn, mock_project_id) -> None:
         list_method = get_conn.return_value.transferJobs.return_value.list
         list_execute_method = list_method.return_value.execute
         list_execute_method.return_value = {TRANSFER_JOBS: [TEST_TRANSFER_JOB]}
@@ -661,7 +661,7 @@ class TestGCPTransferServiceHookWithProjectIdFromConnection:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_update_transfer_job(self, get_conn, mock_project_id):
+    def test_update_transfer_job(self, get_conn, mock_project_id) -> None:
         update_method = get_conn.return_value.transferJobs.return_value.patch
         execute_method = update_method.return_value.execute
         execute_method.return_value = TEST_TRANSFER_JOB
@@ -679,7 +679,7 @@ class TestGCPTransferServiceHookWithProjectIdFromConnection:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_delete_transfer_job(self, get_conn):
+    def test_delete_transfer_job(self, get_conn) -> None:
         update_method = get_conn.return_value.transferJobs.return_value.patch
         execute_method = update_method.return_value.execute
 
@@ -699,7 +699,7 @@ class TestGCPTransferServiceHookWithProjectIdFromConnection:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_cancel_transfer_operation(self, get_conn):
+    def test_cancel_transfer_operation(self, get_conn) -> None:
         cancel_method = get_conn.return_value.transferOperations.return_value.cancel
         execute_method = cancel_method.return_value.execute
 
@@ -711,7 +711,7 @@ class TestGCPTransferServiceHookWithProjectIdFromConnection:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_get_transfer_operation(self, get_conn):
+    def test_get_transfer_operation(self, get_conn) -> None:
         get_method = get_conn.return_value.transferOperations.return_value.get
         execute_method = get_method.return_value.execute
         execute_method.return_value = TEST_TRANSFER_OPERATION
@@ -729,7 +729,7 @@ class TestGCPTransferServiceHookWithProjectIdFromConnection:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_list_transfer_operation(self, get_conn, mock_project_id):
+    def test_list_transfer_operation(self, get_conn, mock_project_id) -> None:
         list_method = get_conn.return_value.transferOperations.return_value.list
         list_execute_method = list_method.return_value.execute
         list_execute_method.return_value = {OPERATIONS: [TEST_TRANSFER_OPERATION]}
@@ -780,7 +780,7 @@ class TestGCPTransferServiceHookWithoutProjectId:
         ".CloudDataTransferServiceHook._authorize"
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_storage_transfer_service.build")
-    def test_gct_client_creation(self, mock_build, mock_authorize, mock_get_client_options):
+    def test_gct_client_creation(self, mock_build, mock_authorize, mock_get_client_options) -> None:
         result = self.gct_hook.get_conn()
         mock_build.assert_called_once_with(
             "storagetransfer",
@@ -801,7 +801,7 @@ class TestGCPTransferServiceHookWithoutProjectId:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_create_transfer_job(self, get_conn, mock_project_id):
+    def test_create_transfer_job(self, get_conn, mock_project_id) -> None:
         create_method = get_conn.return_value.transferJobs.return_value.create
         execute_method = create_method.return_value.execute
         execute_method.return_value = deepcopy(TEST_TRANSFER_JOB)
@@ -823,7 +823,7 @@ class TestGCPTransferServiceHookWithoutProjectId:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_get_transfer_job(self, get_conn, mock_project_id):
+    def test_get_transfer_job(self, get_conn, mock_project_id) -> None:
         get_method = get_conn.return_value.transferJobs.return_value.get
         execute_method = get_method.return_value.execute
         execute_method.return_value = TEST_TRANSFER_JOB
@@ -844,7 +844,7 @@ class TestGCPTransferServiceHookWithoutProjectId:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_list_transfer_job(self, get_conn, mock_project_id):
+    def test_list_transfer_job(self, get_conn, mock_project_id) -> None:
         list_method = get_conn.return_value.transferJobs.return_value.list
         list_execute_method = list_method.return_value.execute
         list_execute_method.return_value = {"transferJobs": [TEST_TRANSFER_JOB]}
@@ -872,7 +872,7 @@ class TestGCPTransferServiceHookWithoutProjectId:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_list_transfer_operation_multiple_page(self, get_conn, mock_project_id):
+    def test_list_transfer_operation_multiple_page(self, get_conn, mock_project_id) -> None:
         pages_requests = [
             mock.Mock(**{"execute.return_value": {"operations": [TEST_TRANSFER_OPERATION]}}) for _ in range(4)
         ]
@@ -894,7 +894,7 @@ class TestGCPTransferServiceHookWithoutProjectId:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_update_transfer_job(self, get_conn, mock_project_id):
+    def test_update_transfer_job(self, get_conn, mock_project_id) -> None:
         update_method = get_conn.return_value.transferJobs.return_value.patch
         execute_method = update_method.return_value.execute
         execute_method.return_value = TEST_TRANSFER_JOB
@@ -918,7 +918,7 @@ class TestGCPTransferServiceHookWithoutProjectId:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_delete_transfer_job(self, get_conn, mock_project_id):
+    def test_delete_transfer_job(self, get_conn, mock_project_id) -> None:
         with pytest.raises(AirflowException) as ctx:
             self.gct_hook.delete_transfer_job(job_name=TEST_TRANSFER_JOB_NAME)
 
@@ -937,7 +937,7 @@ class TestGCPTransferServiceHookWithoutProjectId:
         "airflow.providers.google.cloud.hooks.cloud_storage_transfer_service"
         ".CloudDataTransferServiceHook.get_conn"
     )
-    def test_list_transfer_operation(self, get_conn, mock_project_id):
+    def test_list_transfer_operation(self, get_conn, mock_project_id) -> None:
         list_method = get_conn.return_value.transferOperations.return_value.list
         list_execute_method = list_method.return_value.execute
         list_execute_method.return_value = {"operations": [TEST_TRANSFER_OPERATION]}

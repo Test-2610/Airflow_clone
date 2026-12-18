@@ -60,7 +60,7 @@ IMPERSONATION_CHAIN = ["ACCOUNT_1", "ACCOUNT_2", "ACCOUNT_3"]
 
 class TestGoogleCloudStorageCreateBucket:
     @mock.patch("airflow.providers.google.cloud.operators.gcs.GCSHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         operator = GCSCreateBucketOperator(
             task_id=TASK_ID,
             bucket_name=TEST_BUCKET,
@@ -84,7 +84,7 @@ class TestGoogleCloudStorageCreateBucket:
 
 class TestGoogleCloudStorageAcl:
     @mock.patch("airflow.providers.google.cloud.operators.gcs.GCSHook")
-    def test_bucket_create_acl(self, mock_hook):
+    def test_bucket_create_acl(self, mock_hook) -> None:
         operator = GCSBucketCreateAclEntryOperator(
             bucket="test-bucket",
             entity="test-entity",
@@ -101,7 +101,7 @@ class TestGoogleCloudStorageAcl:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.gcs.GCSHook")
-    def test_object_create_acl(self, mock_hook):
+    def test_object_create_acl(self, mock_hook) -> None:
         operator = GCSObjectCreateAclEntryOperator(
             bucket="test-bucket",
             object_name="test-object",
@@ -124,7 +124,7 @@ class TestGoogleCloudStorageAcl:
 
 class TestGoogleCloudStorageIam:
     @mock.patch("airflow.providers.google.cloud.operators.gcs.GCSHook")
-    def test_add_bucket_iam_binding(self, mock_hook):
+    def test_add_bucket_iam_binding(self, mock_hook) -> None:
         operator = GCSBucketAddIamBindingOperator(
             bucket="test-bucket",
             role="roles/storage.objectViewer",
@@ -151,7 +151,7 @@ class TestGoogleCloudStorageIam:
         ids=["api-error", "retry-error"],
     )
     @mock.patch("airflow.providers.google.cloud.operators.gcs.GCSHook")
-    def test_add_bucket_iam_binding_reraises_api_error(self, mock_hook, error):
+    def test_add_bucket_iam_binding_reraises_api_error(self, mock_hook, error) -> None:
         mock_hook.return_value.add_bucket_iam_binding.side_effect = error
         operator = GCSBucketAddIamBindingOperator(
             bucket="test-bucket",
@@ -179,7 +179,7 @@ class TestGoogleCloudStorageIam:
 
 class TestGCSDeleteObjectsOperator:
     @mock.patch("airflow.providers.google.cloud.operators.gcs.GCSHook")
-    def test_delete_objects(self, mock_hook):
+    def test_delete_objects(self, mock_hook) -> None:
         operator = GCSDeleteObjectsOperator(task_id=TASK_ID, bucket_name=TEST_BUCKET, objects=MOCK_FILES[0:2])
 
         operator.execute(None)
@@ -193,7 +193,7 @@ class TestGCSDeleteObjectsOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.gcs.GCSHook")
-    def test_delete_objects_with_ignore_error(self, mock_hook):
+    def test_delete_objects_with_ignore_error(self, mock_hook) -> None:
         operator = GCSDeleteObjectsOperator(
             task_id=TASK_ID, bucket_name=TEST_BUCKET, objects=MOCK_FILES[0:2], ignore_error=True
         )
@@ -209,7 +209,7 @@ class TestGCSDeleteObjectsOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.gcs.GCSHook")
-    def test_delete_empty_list_of_objects(self, mock_hook):
+    def test_delete_empty_list_of_objects(self, mock_hook) -> None:
         operator = GCSDeleteObjectsOperator(task_id=TASK_ID, bucket_name=TEST_BUCKET, objects=[])
 
         operator.execute(None)
@@ -217,7 +217,7 @@ class TestGCSDeleteObjectsOperator:
         mock_hook.return_value.delete.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.operators.gcs.GCSHook")
-    def test_delete_prefix(self, mock_hook):
+    def test_delete_prefix(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = MOCK_FILES[1:4]
         operator = GCSDeleteObjectsOperator(task_id=TASK_ID, bucket_name=TEST_BUCKET, prefix=PREFIX)
 
@@ -232,7 +232,7 @@ class TestGCSDeleteObjectsOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.gcs.GCSHook")
-    def test_delete_prefix_as_empty_string(self, mock_hook):
+    def test_delete_prefix_as_empty_string(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = MOCK_FILES[0:4]
         operator = GCSDeleteObjectsOperator(task_id=TASK_ID, bucket_name=TEST_BUCKET, prefix="")
 
@@ -277,7 +277,7 @@ class TestGCSDeleteObjectsOperator:
             "objects with None and empty entries",
         ),
     )
-    def test_get_openlineage_facets_on_start(self, objects, prefix, inputs):
+    def test_get_openlineage_facets_on_start(self, objects, prefix, inputs) -> None:
         bucket_url = f"gs://{TEST_BUCKET}"
         expected_inputs = [
             Dataset(
@@ -307,7 +307,7 @@ class TestGCSDeleteObjectsOperator:
         print("EXPECTED:", expected_inputs)
         print("ACTUAL:", lineage.inputs)
 
-    def test_get_openlineage_facets_on_start_no_bucket_name(self):
+    def test_get_openlineage_facets_on_start_no_bucket_name(self) -> None:
         operator = GCSDeleteObjectsOperator(task_id=TASK_ID, bucket_name=None, objects=["a.txt"])
         lineage = operator.get_openlineage_facets_on_start()
         assert lineage.inputs == []
@@ -316,7 +316,7 @@ class TestGCSDeleteObjectsOperator:
 
 class TestGoogleCloudStorageListOperator:
     @mock.patch("airflow.providers.google.cloud.operators.gcs.GCSHook")
-    def test_execute__delimiter(self, mock_hook):
+    def test_execute__delimiter(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = MOCK_FILES
         operator = GCSListObjectsOperator(
             task_id=TASK_ID, bucket=TEST_BUCKET, prefix=PREFIX, delimiter=DELIMITER
@@ -329,7 +329,7 @@ class TestGoogleCloudStorageListOperator:
         assert sorted(files) == sorted(MOCK_FILES)
 
     @mock.patch("airflow.providers.google.cloud.operators.gcs.GCSHook")
-    def test_execute__match_glob(self, mock_hook):
+    def test_execute__match_glob(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = MOCK_FILES
         operator = GCSListObjectsOperator(
             task_id=TASK_ID, bucket=TEST_BUCKET, prefix=PREFIX, match_glob=f"**/*{DELIMITER}", delimiter=None
@@ -345,7 +345,7 @@ class TestGCSFileTransformOperator:
     @mock.patch("airflow.providers.google.cloud.operators.gcs.NamedTemporaryFile")
     @mock.patch("airflow.providers.google.cloud.operators.gcs.subprocess")
     @mock.patch("airflow.providers.google.cloud.operators.gcs.GCSHook")
-    def test_execute(self, mock_hook, mock_subprocess, mock_tempfile):
+    def test_execute(self, mock_hook, mock_subprocess, mock_tempfile) -> None:
         source_bucket = TEST_BUCKET
         source_object = "test.txt"
         destination_bucket = TEST_BUCKET + "-dest"
@@ -401,7 +401,7 @@ class TestGCSFileTransformOperator:
             filename=destination,
         )
 
-    def test_get_openlineage_facets_on_start(self):
+    def test_get_openlineage_facets_on_start(self) -> None:
         expected_input = Dataset(
             namespace=f"gs://{TEST_BUCKET}",
             name="folder/a.txt",
@@ -465,7 +465,7 @@ class TestGCSFileTransformOperator:
             bucket_name=TEST_BUCKET, object_name="rendered.txt", filename=destination
         )
 
-    def test_get_openlineage_facets_on_start_destination_falls_back_to_rendered_source(self):
+    def test_get_openlineage_facets_on_start_destination_falls_back_to_rendered_source(self) -> None:
         operator = GCSFileTransformOperator(
             task_id=TASK_ID,
             source_bucket="{{ var.value.bucket }}",
@@ -483,7 +483,7 @@ class TestGCSFileTransformOperator:
 
 
 class TestGCSTimeSpanFileTransformOperatorDateInterpolation:
-    def test_execute(self):
+    def test_execute(self) -> None:
         interp_dt = datetime(2015, 2, 1, 15, 16, 17, 345, tzinfo=UTC)
 
         assert GCSTimeSpanFileTransformOperator.interpolate_prefix(None, interp_dt) is None
@@ -534,7 +534,7 @@ class TestGCSTimeSpanFileTransformOperator:
     @mock.patch("airflow.providers.google.cloud.operators.gcs.TemporaryDirectory")
     @mock.patch("airflow.providers.google.cloud.operators.gcs.subprocess")
     @mock.patch("airflow.providers.google.cloud.operators.gcs.GCSHook")
-    def test_execute(self, mock_hook, mock_subprocess, mock_tempdir):
+    def test_execute(self, mock_hook, mock_subprocess, mock_tempdir) -> None:
         source_bucket = TEST_BUCKET
         source_prefix = "source_prefix"
         source_gcp_conn_id = ""
@@ -1125,7 +1125,7 @@ class TestGCSTimeSpanFileTransformOperator:
 
     @mock.patch("airflow.providers.google.cloud.operators.gcs.subprocess")
     @mock.patch("airflow.providers.google.cloud.operators.gcs.GCSHook")
-    def test_execute_rejects_path_traversal_in_blob_name(self, mock_hook, mock_subprocess, tmp_path):
+    def test_execute_rejects_path_traversal_in_blob_name(self, mock_hook, mock_subprocess, tmp_path) -> None:
         """A blob name that resolves outside the temp input dir must be refused.
 
         GCS allows ``..`` segments in object names. Without a containment check,
@@ -1289,7 +1289,7 @@ class TestGCSTimeSpanFileTransformOperator:
 
 class TestGCSDeleteBucketOperator:
     @mock.patch("airflow.providers.google.cloud.operators.gcs.GCSHook")
-    def test_delete_bucket(self, mock_hook):
+    def test_delete_bucket(self, mock_hook) -> None:
         operator = GCSDeleteBucketOperator(task_id=TASK_ID, bucket_name=TEST_BUCKET)
 
         operator.execute(None)
@@ -1300,7 +1300,7 @@ class TestGCSDeleteBucketOperator:
 
 class TestGoogleCloudStorageSync:
     @mock.patch("airflow.providers.google.cloud.operators.gcs.GCSHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         task = GCSSynchronizeBucketsOperator(
             task_id="task-id",
             source_bucket="SOURCE_BUCKET",

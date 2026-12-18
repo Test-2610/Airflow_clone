@@ -29,7 +29,7 @@ from airflow.providers.amazon.aws.assets.s3 import (
 from airflow.providers.amazon.aws.hooks.s3 import S3Hook
 
 
-def test_sanitize_uri():
+def test_sanitize_uri() -> None:
     uri = sanitize_uri(urllib.parse.urlsplit("s3://bucket/dir/file.txt"))
     result = sanitize_uri(uri)
     assert result.scheme == "s3"
@@ -37,12 +37,12 @@ def test_sanitize_uri():
     assert result.path == "/dir/file.txt"
 
 
-def test_sanitize_uri_no_netloc():
+def test_sanitize_uri_no_netloc() -> None:
     with pytest.raises(ValueError, match="URI format s3:// must contain a bucket name"):
         sanitize_uri(urllib.parse.urlsplit("s3://"))
 
 
-def test_sanitize_uri_no_path():
+def test_sanitize_uri_no_path() -> None:
     uri = sanitize_uri(urllib.parse.urlsplit("s3://bucket"))
     result = sanitize_uri(uri)
     assert result.scheme == "s3"
@@ -50,14 +50,14 @@ def test_sanitize_uri_no_path():
     assert result.path == ""
 
 
-def test_create_asset():
+def test_create_asset() -> None:
     assert create_asset(bucket="test-bucket", key="test-path") == Asset(uri="s3://test-bucket/test-path")
     assert create_asset(bucket="test-bucket", key="test-dir/test-path") == Asset(
         uri="s3://test-bucket/test-dir/test-path"
     )
 
 
-def test_sanitize_uri_trailing_slash():
+def test_sanitize_uri_trailing_slash() -> None:
     uri = sanitize_uri(urllib.parse.urlsplit("s3://bucket/"))
     result = sanitize_uri(uri)
     assert result.scheme == "s3"
@@ -65,7 +65,7 @@ def test_sanitize_uri_trailing_slash():
     assert result.path == "/"
 
 
-def test_convert_asset_to_openlineage_valid():
+def test_convert_asset_to_openlineage_valid() -> None:
     uri = "s3://bucket/dir/file.txt"
     ol_dataset = convert_asset_to_openlineage(asset=Asset(uri=uri), lineage_context=S3Hook())
     assert ol_dataset.namespace == "s3://bucket"
@@ -73,7 +73,7 @@ def test_convert_asset_to_openlineage_valid():
 
 
 @pytest.mark.parametrize("uri", ("s3://bucket", "s3://bucket/"))
-def test_convert_asset_to_openlineage_no_path(uri):
+def test_convert_asset_to_openlineage_no_path(uri) -> None:
     ol_dataset = convert_asset_to_openlineage(asset=Asset(uri=uri), lineage_context=S3Hook())
     assert ol_dataset.namespace == "s3://bucket"
     assert ol_dataset.name == "/"

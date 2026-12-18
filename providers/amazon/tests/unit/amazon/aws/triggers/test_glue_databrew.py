@@ -33,7 +33,7 @@ def trigger():
 
 
 class TestGlueDataBrewJobCompleteTrigger:
-    def test_serialize(self, trigger):
+    def test_serialize(self, trigger) -> None:
         class_path, args = trigger.serialize()
 
         class_name = class_path.split(".")[-1]

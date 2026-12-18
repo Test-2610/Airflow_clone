@@ -234,7 +234,7 @@ class TestRequestInputFromTask:
         assert isinstance(err, HITLTimeoutError)
         assert seen == []
 
-    def test_answer_outside_options_fails(self, refund_op, create_runtime_ti, mock_supervisor_comms):
+    def test_answer_outside_options_fails(self, refund_op, create_runtime_ti, mock_supervisor_comms) -> None:
         ti = create_runtime_ti(task=refund_op)
         _, park_msg, _ = _run(ti)
 
@@ -760,7 +760,7 @@ class TestRequestInputRefusals:
 
         assert _hitl_requests(mock_supervisor_comms) == []
 
-    def test_refuses_before_airflow_3_4(self, create_runtime_ti, mock_supervisor_comms, monkeypatch):
+    def test_refuses_before_airflow_3_4(self, create_runtime_ti, mock_supervisor_comms, monkeypatch) -> None:
         monkeypatch.setattr("airflow.providers.standard.operators.hitl.AIRFLOW_V_3_4_PLUS", False)
         ti = create_runtime_ti(task=PythonOperator(task_id="t", python_callable=lambda: None))
 
@@ -785,7 +785,7 @@ class TestRequestInputRefusals:
             ),
         ],
     )
-    def test_refuses_invalid_requests(self, create_runtime_ti, mock_supervisor_comms, kwargs, match):
+    def test_refuses_invalid_requests(self, create_runtime_ti, mock_supervisor_comms, kwargs, match) -> None:
         ti = create_runtime_ti(task=PythonOperator(task_id="t", python_callable=lambda: None))
 
         with set_current_context(ti.get_template_context()):

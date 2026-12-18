@@ -23,7 +23,7 @@ from chart_utils.helm_template_generator import render_chart
 class TestWorkerPdb:
     """Tests Worker PDB."""
 
-    def test_pod_disruption_budget_enabled(self):
+    def test_pod_disruption_budget_enabled(self) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"podDisruptionBudget": {"enabled": True}}}},
             show_only=["templates/workers/worker-poddisruptionbudget.yaml"],
@@ -31,7 +31,7 @@ class TestWorkerPdb:
 
         assert len(docs) == 1
 
-    def test_pod_disruption_budget_name(self):
+    def test_pod_disruption_budget_name(self) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"podDisruptionBudget": {"enabled": True}}}},
             show_only=["templates/workers/worker-poddisruptionbudget.yaml"],
@@ -39,7 +39,7 @@ class TestWorkerPdb:
 
         assert jmespath.search("metadata.name", docs[0]) == "release-name-worker-pdb"
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -56,7 +56,7 @@ class TestWorkerPdb:
         assert labels["test_label"] == "test_label_value"
         assert "key" not in labels
 
-    def test_pod_disruption_budget_config_max_unavailable_default(self):
+    def test_pod_disruption_budget_config_max_unavailable_default(self) -> None:
         docs = render_chart(
             values={"workers": {"celery": {"podDisruptionBudget": {"enabled": True}}}},
             show_only=["templates/workers/worker-poddisruptionbudget.yaml"],
@@ -65,7 +65,7 @@ class TestWorkerPdb:
         assert jmespath.search("spec.maxUnavailable", docs[0]) == 1
         assert jmespath.search("spec.minAvailable", docs[0]) is None
 
-    def test_pod_disruption_budget_config_max_unavailable_overwrite(self):
+    def test_pod_disruption_budget_config_max_unavailable_overwrite(self) -> None:
         docs = render_chart(
             values={
                 "workers": {
@@ -78,7 +78,7 @@ class TestWorkerPdb:
         assert jmespath.search("spec.maxUnavailable", docs[0]) == 2
         assert jmespath.search("spec.minAvailable", docs[0]) is None
 
-    def test_pod_disruption_budget_config_min_available_set(self):
+    def test_pod_disruption_budget_config_min_available_set(self) -> None:
         docs = render_chart(
             values={
                 "workers": {

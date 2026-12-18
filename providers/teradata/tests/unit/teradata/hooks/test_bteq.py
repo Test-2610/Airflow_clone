@@ -52,7 +52,7 @@ def hook_without_ssh():
 
 
 @patch("airflow.providers.teradata.hooks.bteq.SSHHook")
-def test_init_sets_ssh_hook(mock_ssh_hook_class):
+def test_init_sets_ssh_hook(mock_ssh_hook_class) -> None:
     mock_ssh_instance = MagicMock()
     mock_ssh_hook_class.return_value = mock_ssh_instance
 
@@ -278,7 +278,7 @@ def test_execute_bteq_script_at_remote_success(
     assert ret_code == 0
 
 
-def test_on_kill_terminates_process(hook_without_ssh):
+def test_on_kill_terminates_process(hook_without_ssh) -> None:
     process_mock = MagicMock()
     # Patch the hook's get_conn method to return a dict with the mocked process
     with patch.object(hook_without_ssh, "get_conn", return_value={"sp": process_mock}):
@@ -288,7 +288,7 @@ def test_on_kill_terminates_process(hook_without_ssh):
         process_mock.wait.assert_called_once()
 
 
-def test_on_kill_no_process(hook_without_ssh):
+def test_on_kill_no_process(hook_without_ssh) -> None:
     # Mock get_connection to avoid AirflowNotFoundException
     with patch.object(hook_without_ssh, "get_connection", return_value={"host": "dummy_host"}):
         # Provide a dummy conn dict to avoid errors
@@ -298,7 +298,7 @@ def test_on_kill_no_process(hook_without_ssh):
 
 
 @patch("airflow.providers.teradata.hooks.bteq.verify_bteq_installed_remote")
-def test_transfer_to_and_execute_bteq_on_remote_ssh_failure(mock_verify, hook_with_ssh):
+def test_transfer_to_and_execute_bteq_on_remote_ssh_failure(mock_verify, hook_with_ssh) -> None:
     # Patch get_conn to simulate SSH failure by returning None
     hook_with_ssh.ssh_hook.get_conn = MagicMock(return_value=None)
 

@@ -64,28 +64,28 @@ def _parent_context(trace_id, span_id=0x1122334455667788, sampled=True, trace_st
 
 
 class TestBuildTraceStateEntries:
-    def test_with_integer_level(self):
+    def test_with_integer_level(self) -> None:
         entries = build_trace_state_entries(2)
         assert entries == [(TASK_SPAN_DETAIL_LEVEL_KEY, "2")]
 
-    def test_with_string_level(self):
+    def test_with_string_level(self) -> None:
         entries = build_trace_state_entries("3")
         assert entries == [(TASK_SPAN_DETAIL_LEVEL_KEY, "3")]
 
-    def test_with_none(self):
+    def test_with_none(self) -> None:
         assert build_trace_state_entries(None) == []
 
-    def test_with_zero(self):
+    def test_with_zero(self) -> None:
         # 0 is falsy — treated as no detail level
         assert build_trace_state_entries(0) == []
 
-    def test_with_invalid_string(self):
+    def test_with_invalid_string(self) -> None:
         # Non-integer string should not raise; returns empty
         assert build_trace_state_entries("not-a-number") == []
 
 
 class TestNewDagrunTraceCarrier:
-    def test_with_detail_level_embeds_level_in_trace_state(self):
+    def test_with_detail_level_embeds_level_in_trace_state(self) -> None:
         carrier = new_dagrun_trace_carrier(task_span_detail_level=2)
         ctx = TraceContextTextMapPropagator().extract(carrier)
         from opentelemetry import trace
@@ -93,7 +93,7 @@ class TestNewDagrunTraceCarrier:
         span_ctx = trace.get_current_span(ctx).get_span_context()
         assert span_ctx.trace_state.get(TASK_SPAN_DETAIL_LEVEL_KEY) == "2"
 
-    def test_without_detail_level_has_empty_trace_state(self):
+    def test_without_detail_level_has_empty_trace_state(self) -> None:
         carrier = new_dagrun_trace_carrier()
         ctx = TraceContextTextMapPropagator().extract(carrier)
         from opentelemetry import trace
@@ -118,7 +118,7 @@ class TestNewDagrunTraceCarrierSampling:
 
         return _install
 
-    def test_no_sampler_provider_not_sampled(self, monkeypatch):
+    def test_no_sampler_provider_not_sampled(self, monkeypatch) -> None:
         """A proxy/no-op provider (otel off) has no ``sampler`` attribute -> not sampled."""
 
         class _NoSamplerProvider:
@@ -130,7 +130,7 @@ class TestNewDagrunTraceCarrierSampling:
         )
         assert _carrier_is_sampled(new_dagrun_trace_carrier()) is False
 
-    def test_default_provider_is_sampled(self):
+    def test_default_provider_is_sampled(self) -> None:
         """The SDK default provider (parentbased_always_on) samples the root -> backcompat."""
         # No monkeypatching: rely on whatever default provider is configured.
         # A bare TracerProvider() defaults to parentbased_always_on.
@@ -141,15 +141,15 @@ class TestNewDagrunTraceCarrierSampling:
 
         assert result.decision == Decision.RECORD_AND_SAMPLE
 
-    def test_always_on_is_sampled(self, with_sampler):
+    def test_always_on_is_sampled(self, with_sampler) -> None:
         with_sampler(ParentBased(ALWAYS_ON))
         assert _carrier_is_sampled(new_dagrun_trace_carrier()) is True
 
-    def test_always_off_is_not_sampled(self, with_sampler):
+    def test_always_off_is_not_sampled(self, with_sampler) -> None:
         with_sampler(ALWAYS_OFF)
         assert _carrier_is_sampled(new_dagrun_trace_carrier()) is False
 
-    def test_traceidratio_is_deterministic_per_trace_id(self, with_sampler):
+    def test_traceidratio_is_deterministic_per_trace_id(self, with_sampler) -> None:
         """A ratio sampler makes a deterministic decision keyed on trace_id."""
         with_sampler(TraceIdRatioBased(0.5))
         # Generate a batch; with ratio 0.5 we expect a mix, and each individual
@@ -169,11 +169,11 @@ class TestNewDagrunTraceCarrierSampling:
         assert any(decisions)
         assert not all(decisions)
 
-    def test_ratio_zero_never_sampled(self, with_sampler):
+    def test_ratio_zero_never_sampled(self, with_sampler) -> None:
         with_sampler(TraceIdRatioBased(0.0))
         assert all(_carrier_is_sampled(new_dagrun_trace_carrier()) is False for _ in range(20))
 
-    def test_detail_level_roundtrips_when_sampled(self, with_sampler):
+    def test_detail_level_roundtrips_when_sampled(self, with_sampler) -> None:
         with_sampler(ParentBased(ALWAYS_ON))
         carrier = new_dagrun_trace_carrier(task_span_detail_level=3)
         ctx = TraceContextTextMapPropagator().extract(carrier)
@@ -181,7 +181,7 @@ class TestNewDagrunTraceCarrierSampling:
         assert get_task_span_detail_level(span) == 3
         assert _carrier_is_sampled(carrier) is True
 
-    def test_detail_level_roundtrips_when_not_sampled(self, with_sampler):
+    def test_detail_level_roundtrips_when_not_sampled(self, with_sampler) -> None:
         """Detail-level tracestate must survive even for an unsampled carrier."""
         with_sampler(ALWAYS_OFF)
         carrier = new_dagrun_trace_carrier(task_span_detail_level=2)
@@ -230,12 +230,12 @@ class TestNewDagrunTraceCarrierSampling:
         new_dagrun_trace_carrier()
         assert captured["attributes"] == {}
 
-    def test_force_sampled_true_overrides_sampler(self, with_sampler):
+    def test_force_sampled_true_overrides_sampler(self, with_sampler) -> None:
         """force_sampled=True samples the run even when the sampler says no."""
         with_sampler(ALWAYS_OFF)
         assert _carrier_is_sampled(new_dagrun_trace_carrier(force_sampled=True)) is True
 
-    def test_force_sampled_false_overrides_sampler(self, with_sampler):
+    def test_force_sampled_false_overrides_sampler(self, with_sampler) -> None:
         """force_sampled=False drops the run even when the sampler says yes."""
         with_sampler(ParentBased(ALWAYS_ON))
         assert _carrier_is_sampled(new_dagrun_trace_carrier(force_sampled=False)) is False
@@ -260,7 +260,7 @@ class TestNewDagrunTraceCarrierSampling:
         new_dagrun_trace_carrier(force_sampled=True)
         assert called is False
 
-    def test_force_sampled_preserves_detail_level(self, with_sampler):
+    def test_force_sampled_preserves_detail_level(self, with_sampler) -> None:
         """Detail-level tracestate still round-trips when the decision is forced."""
         with_sampler(ALWAYS_OFF)
         carrier = new_dagrun_trace_carrier(task_span_detail_level=2, force_sampled=True)
@@ -284,19 +284,19 @@ class TestNewDagrunTraceCarrierParentContext:
 
         return _install
 
-    def test_embeds_in_parent_trace_with_own_span(self):
+    def test_embeds_in_parent_trace_with_own_span(self) -> None:
         parent = _parent_context(trace_id=0xABC123, span_id=0xDEF456)
         span_ctx = _carrier_span_context(new_dagrun_trace_carrier(parent_context=parent))
         assert span_ctx.trace_id == 0xABC123  # rides the external trace
         assert span_ctx.span_id != 0xDEF456  # but is its own child span
 
-    def test_without_parent_context_mints_fresh_root(self):
+    def test_without_parent_context_mints_fresh_root(self) -> None:
         parent = _parent_context(trace_id=0xABC123)
         embedded = _carrier_span_context(new_dagrun_trace_carrier(parent_context=parent))
         root = _carrier_span_context(new_dagrun_trace_carrier())
         assert root.trace_id != embedded.trace_id
 
-    def test_empty_context_treated_as_no_parent(self):
+    def test_empty_context_treated_as_no_parent(self) -> None:
         # An empty Context carries an invalid span -> root trace, not an embed.
         span_ctx = _carrier_span_context(new_dagrun_trace_carrier(parent_context=context.Context()))
         assert span_ctx.is_valid
@@ -322,7 +322,7 @@ class TestNewDagrunTraceCarrierParentContext:
         carrier = new_dagrun_trace_carrier(parent_context=parent, force_sampled=force_sampled)
         assert _carrier_is_sampled(carrier) is expected_sampled
 
-    def test_embedding_preserves_parent_trace_state_when_forced(self):
+    def test_embedding_preserves_parent_trace_state_when_forced(self) -> None:
         # With force_sampled the sampler is skipped, so the external tracestate is the source.
         parent = _parent_context(trace_id=0xAAA, trace_state=TraceState([("foo", "bar")]))
         carrier = new_dagrun_trace_carrier(parent_context=parent, force_sampled=True)
@@ -343,19 +343,19 @@ class TestGetTaskSpanDetailLevel:
         )
         return NonRecordingSpan(span_ctx)
 
-    def test_returns_default_when_no_trace_state(self):
+    def test_returns_default_when_no_trace_state(self) -> None:
         span = self._make_span_with_trace_state([])
         assert get_task_span_detail_level(span) == DEFAULT_TASK_SPAN_DETAIL_LEVEL
 
-    def test_reads_level_from_trace_state(self):
+    def test_reads_level_from_trace_state(self) -> None:
         span = self._make_span_with_trace_state([(TASK_SPAN_DETAIL_LEVEL_KEY, "2")])
         assert get_task_span_detail_level(span) == 2
 
-    def test_fallback_on_invalid_value(self):
+    def test_fallback_on_invalid_value(self) -> None:
         span = self._make_span_with_trace_state([(TASK_SPAN_DETAIL_LEVEL_KEY, "bad")])
         assert get_task_span_detail_level(span) == DEFAULT_TASK_SPAN_DETAIL_LEVEL
 
-    def test_roundtrip_via_carrier(self):
+    def test_roundtrip_via_carrier(self) -> None:
         """Level set in new_dagrun_trace_carrier is readable by get_task_span_detail_level."""
         carrier = new_dagrun_trace_carrier(task_span_detail_level=3)
         ctx = TraceContextTextMapPropagator().extract(carrier)
@@ -408,7 +408,7 @@ os.waitpid(pid, 0)
 print(trace.get_tracer_provider().resource.attributes["service.name"])
 """
 
-    def test_fork_after_executor_use_does_not_deadlock(self, monkeypatch):
+    def test_fork_after_executor_use_does_not_deadlock(self, monkeypatch) -> None:
         """Runs in a fresh interpreter because pytest has already imported ``concurrent.futures.thread``."""
         monkeypatch.setenv("OTEL_TRACES_EXPORTER", "console")
 

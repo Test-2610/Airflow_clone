@@ -31,7 +31,7 @@ REMOTE_PATH = "TEST-DIR"
 
 class TestADLSUploadOperator:
     @mock.patch("airflow.providers.microsoft.azure.transfers.local_to_adls.AzureDataLakeHook")
-    def test_execute_success(self, mock_hook):
+    def test_execute_success(self, mock_hook) -> None:
         operator = LocalFilesystemToADLSOperator(
             task_id=TASK_ID, local_path=LOCAL_PATH, remote_path=REMOTE_PATH
         )
@@ -46,7 +46,7 @@ class TestADLSUploadOperator:
         )
 
     @mock.patch("airflow.providers.microsoft.azure.transfers.local_to_adls.AzureDataLakeHook")
-    def test_execute_raises_for_bad_glob_val(self, mock_hook):
+    def test_execute_raises_for_bad_glob_val(self, mock_hook) -> None:
         operator = LocalFilesystemToADLSOperator(
             task_id=TASK_ID, local_path=BAD_LOCAL_PATH, remote_path=REMOTE_PATH
         )
@@ -55,7 +55,7 @@ class TestADLSUploadOperator:
         assert str(ctx.value) == "Recursive glob patterns using `**` are not supported"
 
     @mock.patch("airflow.providers.microsoft.azure.transfers.local_to_adls.AzureDataLakeHook")
-    def test_extra_options_is_passed(self, mock_hook):
+    def test_extra_options_is_passed(self, mock_hook) -> None:
         operator = LocalFilesystemToADLSOperator(
             task_id=TASK_ID,
             local_path=LOCAL_PATH,

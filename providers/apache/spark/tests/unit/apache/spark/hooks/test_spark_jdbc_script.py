@@ -99,7 +99,7 @@ class TestSparkJDBCScrip:
         "create_table_column_types": "columnMcColumnFace INTEGER(100), name CHAR(64),comments VARCHAR(1024)",
     }
 
-    def test_parse_arguments(self):
+    def test_parse_arguments(self) -> None:
         # When
         parsed_arguments = _parse_arguments(args=self.jdbc_arguments)
 
@@ -108,7 +108,7 @@ class TestSparkJDBCScrip:
             assert getattr(parsed_arguments, argument_name) == argument_value
 
     @mock.patch("airflow.providers.apache.spark.hooks.spark_jdbc_script.spark_write_to_jdbc")
-    def test_run_spark_write_to_jdbc(self, mock_spark_write_to_jdbc, mock_spark_session):
+    def test_run_spark_write_to_jdbc(self, mock_spark_write_to_jdbc, mock_spark_session) -> None:
         # Given
         arguments = _parse_arguments(["-cmdType", SPARK_WRITE_TO_JDBC] + self.jdbc_arguments[2:])
         spark_session = mock_spark_session.builder.appName(arguments.name).enableHiveSupport().getOrCreate()
@@ -133,7 +133,7 @@ class TestSparkJDBCScrip:
         )
 
     @mock.patch("airflow.providers.apache.spark.hooks.spark_jdbc_script.spark_read_from_jdbc")
-    def test_run_spark_read_from_jdbc(self, mock_spark_read_from_jdbc, mock_spark_session):
+    def test_run_spark_read_from_jdbc(self, mock_spark_read_from_jdbc, mock_spark_session) -> None:
         # Given
         arguments = _parse_arguments(["-cmdType", SPARK_READ_FROM_JDBC] + self.jdbc_arguments[2:])
         spark_session = mock_spark_session.builder.appName(arguments.name).enableHiveSupport().getOrCreate()
@@ -161,7 +161,7 @@ class TestSparkJDBCScrip:
 
     @pytest.mark.system
     @mock.patch.object(DataFrameWriter, "save")
-    def test_spark_write_to_jdbc(self, mock_writer_save):
+    def test_spark_write_to_jdbc(self, mock_writer_save) -> None:
         # Given
         arguments = _parse_arguments(self.jdbc_arguments)
         spark_session = _create_spark_session(arguments)
@@ -189,7 +189,7 @@ class TestSparkJDBCScrip:
 
     @pytest.mark.system
     @mock.patch.object(DataFrameReader, "load")
-    def test_spark_read_from_jdbc(self, mock_reader_load):
+    def test_spark_read_from_jdbc(self, mock_reader_load) -> None:
         # Given
         arguments = _parse_arguments(self.jdbc_arguments)
         spark_session = _create_spark_session(arguments)

@@ -148,7 +148,7 @@ def answered_run(parked_review: _ParkedReview) -> _AnsweredRun:
     return _AnsweredRun(client=client, run_id=run_id, state=state, ti_attrs=ti_attrs)
 
 
-def test_review_parks_without_a_trigger(parked_review: _ParkedReview):
+def test_review_parks_without_a_trigger(parked_review: _ParkedReview) -> None:
     """``review`` is ``awaiting_input`` with no Trigger, though a triggerer is running.
 
     A deferral sets ``trigger_id``; the REST API shows that row as ``trigger``. A parked HITL task has none,
@@ -159,7 +159,7 @@ def test_review_parks_without_a_trigger(parked_review: _ParkedReview):
     assert ti["trigger"] is None, f"'review' parked with a Trigger, so it deferred: {ti['trigger']!r}"
 
 
-def test_hitl_detail_carries_the_draft(parked_review: _ParkedReview):
+def test_hitl_detail_carries_the_draft(parked_review: _ParkedReview) -> None:
     """The request names the tool, shows the drafted input, and offers the amount to edit."""
     detail = parked_review.hitl_detail
     assert detail["subject"] == "Approve issue_refund?"
@@ -177,21 +177,21 @@ def test_hitl_detail_carries_the_draft(parked_review: _ParkedReview):
     assert amount["description"] == "Amount to refund", amount
 
 
-def test_answer_resumes_the_run(answered_run: _AnsweredRun):
+def test_answer_resumes_the_run(answered_run: _AnsweredRun) -> None:
     assert answered_run.state == "success", (
         f"expected the run to succeed; got {answered_run.state!r}. "
         f"task states: {_states(answered_run.ti_attrs)}"
     )
 
 
-def test_review_xcom_holds_the_edited_answer(answered_run: _AnsweredRun):
+def test_review_xcom_holds_the_edited_answer(answered_run: _AnsweredRun) -> None:
     value = answered_run.xcom("review")
     assert value["chosenOptions"] == ["Approve"], value
     assert value["paramsInput"] == {"amount": _EDITED_AMOUNT}, value
     assert value["timedout"] is False, value
 
 
-def test_agent_continue_quotes_the_edited_amount(answered_run: _AnsweredRun):
+def test_agent_continue_quotes_the_edited_amount(answered_run: _AnsweredRun) -> None:
     """The second model call saw the reviewer's figure, not the drafted one."""
     value = answered_run.xcom("agent_continue")
     assert value == {

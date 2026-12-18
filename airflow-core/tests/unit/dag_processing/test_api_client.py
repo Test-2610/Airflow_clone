@@ -130,7 +130,7 @@ def test_registration_and_runtime_use_distinct_credentials(
     assert requests[1].url.path == "/execution/jobs/1/heartbeat"
 
 
-def test_unread_non_json_error_body_is_a_plain_status_error(make_client):
+def test_unread_non_json_error_body_is_a_plain_status_error(make_client) -> None:
     client, _ = make_client(
         httpx2.Response(
             409, headers={"content-type": "text/html"}, stream=httpx2.ByteStream(b"<html>proxy error</html>")
@@ -154,7 +154,7 @@ def test_unread_non_json_error_body_is_a_plain_status_error(make_client):
         (503, True),
     ],
 )
-def test_only_408_429_and_5xx_responses_are_transient(status_code, transient):
+def test_only_408_429_and_5xx_responses_are_transient(status_code, transient) -> None:
     request = httpx2.Request("POST", "http://api/jobs/1/parse-results")
     error = httpx2.HTTPStatusError(
         "Failed", request=request, response=httpx2.Response(status_code, request=request)
@@ -170,7 +170,7 @@ def test_only_408_429_and_5xx_responses_are_transient(status_code, transient):
         (ValueError("Bad"), False),
     ],
 )
-def test_request_errors_without_a_response_are_transient(error, transient):
+def test_request_errors_without_a_response_are_transient(error, transient) -> None:
     assert api_client.is_transient_api_error(error) is transient
 
 
@@ -214,7 +214,7 @@ def test_registration_reloads_a_rotated_credential_after_authentication_failure(
 
 
 @pytest.mark.parametrize("status", [401, 403, 404, 409])
-def test_registration_errors_do_not_start_another_job(make_client, status):
+def test_registration_errors_do_not_start_another_job(make_client, status) -> None:
     client, requests = make_client(httpx2.Response(status))
     registration_id = client.registration_id
 
@@ -286,7 +286,7 @@ def test_job_token_renewal_uses_monotonic_time(make_client, clock, time_machine,
 
 
 @pytest.mark.parametrize("status", [401, 403, 404, 409])
-def test_runtime_errors_do_not_renew_credentials(make_client, status, make_registration_response):
+def test_runtime_errors_do_not_renew_credentials(make_client, status, make_registration_response) -> None:
     client, requests = make_client(make_registration_response(), httpx2.Response(status))
     client.register_job()
 
@@ -333,7 +333,7 @@ def test_unreadable_credentials_fail_closed(
     assert len(requests) == int(registered)
 
 
-def test_renewal_cannot_replace_the_job(make_client, make_job_token, make_registration_response):
+def test_renewal_cannot_replace_the_job(make_client, make_job_token, make_registration_response) -> None:
     client, _ = make_client(make_registration_response(), make_registration_response(job_id=2))
     client.register_job()
 
@@ -363,7 +363,7 @@ def test_invalid_job_token_lifetimes_are_not_adopted(make_client, expires_in, ma
         pytest.param(lambda client: client.complete_job(TerminalJobState.SUCCESS), id="complete"),
     ],
 )
-def test_runtime_operations_require_registration(make_client, operation):
+def test_runtime_operations_require_registration(make_client, operation) -> None:
     client, requests = make_client()
 
     with pytest.raises(RuntimeError, match="Register the Dag processor Job"):
@@ -432,7 +432,7 @@ def test_completion_stops_normal_work_even_when_acknowledgment_is_uncertain(
 
 
 @pytest.mark.parametrize("interval", [-1, float("inf"), float("nan")])
-def test_invalid_reload_interval_is_rejected(make_client, interval):
+def test_invalid_reload_interval_is_rejected(make_client, interval) -> None:
     with pytest.raises(ValueError, match="token_reload_interval"):
         make_client(token_reload_interval=interval)
 
@@ -580,14 +580,14 @@ def test_shutdown_acknowledges_work_after_registration_retirement(
 @pytest.mark.parametrize(
     "payload", [{"detail": "conflict"}, ["unexpected"], {"detail": {"reason": "registration_conflict"}}]
 )
-def test_other_conflicts_are_not_mistaken_for_retirement(make_client, payload):
+def test_other_conflicts_are_not_mistaken_for_retirement(make_client, payload) -> None:
     client, _ = make_client(httpx2.Response(409, json=payload))
     with pytest.raises(httpx2.HTTPStatusError):
         client.register_job()
     assert not client.restart_required
 
 
-def test_closed_job_signals_restart(make_client, make_registration_response):
+def test_closed_job_signals_restart(make_client, make_registration_response) -> None:
     client, _ = make_client(
         make_registration_response(),
         httpx2.Response(403, json={"detail": {"reason": "job_closed", "message": "replaced"}}),
@@ -681,7 +681,7 @@ def test_bundle_context_preserves_headers_and_restores_context_on_error(
     assert requests[1].headers["custom"] == requests[2].headers["custom"] == "value"
 
 
-def test_empty_bundle_context_is_rejected(make_client):
+def test_empty_bundle_context_is_rejected(make_client) -> None:
     client, requests = make_client()
     with pytest.raises(ValueError, match="nonempty bundle"), client.use_bundle(""):
         pytest.fail("Empty bundle was accepted")
@@ -761,7 +761,7 @@ def test_completion_recovers_if_the_token_expires_during_the_request(
     assert requests[1].content == requests[3].content
 
 
-def test_control_contracts_do_not_require_new_sdk_models(monkeypatch, token_file):
+def test_control_contracts_do_not_require_new_sdk_models(monkeypatch, token_file) -> None:
     for name in (
         "JobRegisterBody",
         "JobRegisterResponse",
@@ -795,7 +795,7 @@ def test_secrets_comms_answers_lookups_for_the_selected_bundle(make_client, make
     assert requests[1].headers["Airflow-Dag-Bundle"] == "bundle-a"
 
 
-def test_secrets_comms_ignores_masking_and_rejects_other_messages(make_client):
+def test_secrets_comms_ignores_masking_and_rejects_other_messages(make_client) -> None:
     client, requests = make_client()
     comms = DagProcessorSecretsComms(client)
 
@@ -805,7 +805,7 @@ def test_secrets_comms_ignores_masking_and_rejects_other_messages(make_client):
     assert requests == []
 
 
-def test_secrets_comms_answers_async_lookups(make_client, make_registration_response, monkeypatch):
+def test_secrets_comms_answers_async_lookups(make_client, make_registration_response, monkeypatch) -> None:
     client, _ = make_client(
         make_registration_response(), httpx2.Response(200, json={"key": "my_key", "value": "my_value"})
     )

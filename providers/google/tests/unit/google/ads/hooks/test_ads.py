@@ -101,7 +101,7 @@ def mock_hook_for_authentication_method(request):
 
 class TestGoogleAdsHook:
     @mock.patch("airflow.providers.google.ads.hooks.ads.GoogleAdsClient")
-    def test_get_customer_service(self, mock_client, mock_hook):
+    def test_get_customer_service(self, mock_client, mock_hook) -> None:
         mock_hook._get_customer_service()
         client = mock_client.load_from_dict
         client.assert_called_once_with(mock_hook.google_ads_config)
@@ -114,20 +114,20 @@ class TestGoogleAdsHook:
         mock_client.load_from_dict.return_value.get_service.assert_called_once_with("CustomerService")
 
     @mock.patch("airflow.providers.google.ads.hooks.ads.GoogleAdsClient")
-    def test_get_service(self, mock_client, mock_hook):
+    def test_get_service(self, mock_client, mock_hook) -> None:
         mock_hook._get_service()
         client = mock_client.load_from_dict
         client.assert_called_once_with(mock_hook.google_ads_config)
         client.return_value.get_service.assert_called_once_with("GoogleAdsService", version=API_VERSION)
 
     @mock.patch("airflow.providers.google.ads.hooks.ads.GoogleAdsClient")
-    def test_get_service_uses_client_default_version(self, mock_client, mock_default_version_hook):
+    def test_get_service_uses_client_default_version(self, mock_client, mock_default_version_hook) -> None:
         mock_default_version_hook._get_service
 
         mock_client.load_from_dict.return_value.get_service.assert_called_once_with("GoogleAdsService")
 
     @mock.patch("airflow.providers.google.ads.hooks.ads.GoogleAdsClient")
-    def test_search(self, mock_client, mock_hook):
+    def test_search(self, mock_client, mock_hook) -> None:
         service = mock_client.load_from_dict.return_value.get_service.return_value
         mock_client.load_from_dict.return_value.get_type.side_effect = [PropertyMock(), PropertyMock()]
         client_ids = ["1", "2"]
@@ -145,12 +145,12 @@ class TestGoogleAdsHook:
             assert kwargs["request"]["query"] == query
             assert "page_size" not in kwargs["request"]
 
-    def test_extract_rows(self, mock_hook):
+    def test_extract_rows(self, mock_hook) -> None:
         iterators = [[1, 2, 3], [4, 5, 6]]
         assert mock_hook._extract_rows(iterators) == sum(iterators, [])
 
     @mock.patch("airflow.providers.google.ads.hooks.ads.GoogleAdsClient")
-    def test_list_accessible_customers(self, mock_client, mock_hook):
+    def test_list_accessible_customers(self, mock_client, mock_hook) -> None:
         accounts = ["a", "b", "c"]
         service = mock_client.load_from_dict.return_value.get_service.return_value
         service.list_accessible_customers.return_value = mock.MagicMock(resource_names=accounts)
@@ -159,7 +159,7 @@ class TestGoogleAdsHook:
         service.list_accessible_customers.assert_called_once_with()
         assert accounts == result
 
-    def test_determine_authentication_method(self, mock_hook_for_authentication_method):
+    def test_determine_authentication_method(self, mock_hook_for_authentication_method) -> None:
         mock_hook, expected_method = mock_hook_for_authentication_method
         mock_hook._get_config()
         if isinstance(expected_method, type) and issubclass(expected_method, Exception):

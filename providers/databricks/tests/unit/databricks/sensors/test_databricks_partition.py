@@ -77,7 +77,7 @@ class TestDatabricksPartitionSensor:
             poke_interval=15,
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.partition_sensor.databricks_conn_id == "databricks_default"
         assert self.partition_sensor.task_id == "db-partition-sensor"
         assert self.partition_sensor._sql_warehouse_name == "sql_warehouse_default"
@@ -87,17 +87,17 @@ class TestDatabricksPartitionSensor:
         argnames=("sensor_poke_result", "expected_poke_result"), argvalues=[(True, True), (False, False)]
     )
     @patch.object(DatabricksPartitionSensor, "poke")
-    def test_poke(self, mock_poke, sensor_poke_result, expected_poke_result):
+    def test_poke(self, mock_poke, sensor_poke_result, expected_poke_result) -> None:
         mock_poke.return_value = sensor_poke_result
         assert self.partition_sensor.poke({}) == expected_poke_result
 
     @patch.object(DatabricksPartitionSensor, "poke")
-    def test_partition_sensor(self, patched_poke):
+    def test_partition_sensor(self, patched_poke) -> None:
         patched_poke.return_value = True
         assert self.partition_sensor.poke({})
 
     @patch("airflow.providers.databricks.sensors.databricks_partition.DatabricksPartitionSensor._sql_sensor")
-    def test_fail__generate_partition_query(self, _sql_sensor):
+    def test_fail__generate_partition_query(self, _sql_sensor) -> None:
         table_name = "test"
         _sql_sensor.return_value = [[[], [], [], [], [], [], [], []]]
         with pytest.raises(AirflowException, match=f"Table {table_name} does not have partitions"):
@@ -106,7 +106,7 @@ class TestDatabricksPartitionSensor:
             )
 
     @patch("airflow.providers.databricks.sensors.databricks_partition.DatabricksPartitionSensor._sql_sensor")
-    def test_fail__generate_partition_query_with_partition_col_mismatch(self, _sql_sensor):
+    def test_fail__generate_partition_query_with_partition_col_mismatch(self, _sql_sensor) -> None:
         partition_col = "non_existent_col"
         partition_columns = ["col1", "col2"]
         _sql_sensor.return_value = [[[], [], [], [], [], [], [], partition_columns]]
@@ -130,7 +130,7 @@ class TestDatabricksPartitionSensor:
         "airflow.providers.databricks.sensors.databricks_partition.DatabricksPartitionSensor"
         "._check_table_partitions"
     )
-    def test_fail_poke(self, _check_table_partitions):
+    def test_fail_poke(self, _check_table_partitions) -> None:
         partitions = "test"
         self.partition_sensor.partitions = partitions
         _check_table_partitions.return_value = False
@@ -151,31 +151,31 @@ class TestDatabricksPartitionSensor:
             **kwargs,
         )
 
-    def test_query_tags_defaults(self):
+    def test_query_tags_defaults(self) -> None:
         sensor = self._make_sensor()
         assert sensor.query_tags == {}
         assert sensor.include_airflow_query_tags is True
 
-    def test_query_tags_in_template_fields(self):
+    def test_query_tags_in_template_fields(self) -> None:
         assert "query_tags" in DatabricksPartitionSensor.template_fields
 
-    def test_query_tags_stored(self):
+    def test_query_tags_stored(self) -> None:
         sensor = self._make_sensor(query_tags={"team": "data"})
         assert sensor.query_tags == {"team": "data"}
 
-    def test_poke_sets_query_tags_on_hook(self):
+    def test_poke_sets_query_tags_on_hook(self) -> None:
         sensor = self._make_sensor(query_tags={"env": "test"}, include_airflow_query_tags=False)
         with patch.object(sensor, "_check_table_partitions", return_value=[True]):
             sensor.poke(context=None)
         assert sensor._get_hook.query_tags == {"env": "test"}
 
-    def test_poke_no_tags_when_disabled_and_no_custom(self):
+    def test_poke_no_tags_when_disabled_and_no_custom(self) -> None:
         sensor = self._make_sensor(include_airflow_query_tags=False)
         with patch.object(sensor, "_check_table_partitions", return_value=[True]):
             sensor.poke(context=None)
         assert sensor._get_hook.query_tags is None
 
-    def test_poke_includes_airflow_tags_from_context(self):
+    def test_poke_includes_airflow_tags_from_context(self) -> None:
         sensor = self._make_sensor(query_tags={"custom": "value"})
         mock_ti = mock.MagicMock(spec=["dag_id", "task_id", "run_id", "try_number", "map_index"])
         mock_ti.dag_id = "my_dag"
@@ -193,7 +193,7 @@ class TestDatabricksPartitionSensor:
         assert tags["airflow_dag_id"] == "my_dag"
         assert tags["custom"] == "value"
 
-    def test_custom_tags_override_airflow_tags(self):
+    def test_custom_tags_override_airflow_tags(self) -> None:
         sensor = self._make_sensor(query_tags={"airflow_dag_id": "overridden"})
         mock_ti = mock.MagicMock(spec=["dag_id", "task_id", "run_id", "try_number", "map_index"])
         mock_ti.dag_id = "original"

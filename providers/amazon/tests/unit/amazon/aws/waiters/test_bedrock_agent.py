@@ -30,7 +30,7 @@ from airflow.providers.amazon.aws.sensors.bedrock import (
 
 
 class TestBedrockAgentCustomWaiters:
-    def test_service_waiters(self):
+    def test_service_waiters(self) -> None:
         assert "knowledge_base_active" in BedrockAgentHook().list_waiters()
         assert "ingestion_job_complete" in BedrockAgentHook().list_waiters()
 
@@ -53,20 +53,20 @@ class TestKnowledgeBaseActiveWaiter(TestBedrockAgentCustomWaitersBase):
             yield getter
 
     @pytest.mark.parametrize("state", SENSOR.SUCCESS_STATES)
-    def test_knowledge_base_active_complete(self, state, mock_getter):
+    def test_knowledge_base_active_complete(self, state, mock_getter) -> None:
         mock_getter.return_value = {"knowledgeBase": {"status": state}}
 
         BedrockAgentHook().get_waiter(self.WAITER_NAME).wait(**self.WAITER_ARGS)
 
     @pytest.mark.parametrize("state", SENSOR.FAILURE_STATES)
-    def test_knowledge_base_active_failed(self, state, mock_getter):
+    def test_knowledge_base_active_failed(self, state, mock_getter) -> None:
         mock_getter.return_value = {"knowledgeBase": {"status": state}}
 
         with pytest.raises(botocore.exceptions.WaiterError, match="terminal failure"):
             BedrockAgentHook().get_waiter(self.WAITER_NAME).wait(**self.WAITER_ARGS)
 
     @pytest.mark.parametrize("state", SENSOR.INTERMEDIATE_STATES)
-    def test_knowledge_base_active_wait(self, state, mock_getter):
+    def test_knowledge_base_active_wait(self, state, mock_getter) -> None:
         wait = {"knowledgeBase": {"status": state}}
         success = {"knowledgeBase": {"status": "ACTIVE"}}
         mock_getter.side_effect = [wait, wait, success]
@@ -88,20 +88,20 @@ class TestIngestionJobWaiter(TestBedrockAgentCustomWaitersBase):
             yield getter
 
     @pytest.mark.parametrize("state", SENSOR.SUCCESS_STATES)
-    def test_knowledge_base_active_complete(self, state, mock_getter):
+    def test_knowledge_base_active_complete(self, state, mock_getter) -> None:
         mock_getter.return_value = {"ingestionJob": {"status": state}}
 
         BedrockAgentHook().get_waiter(self.WAITER_NAME).wait(**self.WAITER_ARGS)
 
     @pytest.mark.parametrize("state", SENSOR.FAILURE_STATES)
-    def test_knowledge_base_active_failed(self, state, mock_getter):
+    def test_knowledge_base_active_failed(self, state, mock_getter) -> None:
         mock_getter.return_value = {"ingestionJob": {"status": state}}
 
         with pytest.raises(botocore.exceptions.WaiterError, match="terminal failure"):
             BedrockAgentHook().get_waiter(self.WAITER_NAME).wait(**self.WAITER_ARGS)
 
     @pytest.mark.parametrize("state", SENSOR.INTERMEDIATE_STATES)
-    def test_knowledge_base_active_wait(self, state, mock_getter):
+    def test_knowledge_base_active_wait(self, state, mock_getter) -> None:
         wait = {"ingestionJob": {"status": state}}
         success = {"ingestionJob": {"status": "COMPLETE"}}
         mock_getter.side_effect = [wait, wait, success]

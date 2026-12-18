@@ -117,7 +117,7 @@ class TestSnowparkOperator:
         assert mock_snowflake_hook.return_value.get_snowpark_session.call_count == 3
 
     @mock.patch("airflow.providers.snowflake.operators.snowpark.SnowflakeHook")
-    def test_snowpark_operator_no_return(self, mock_snowflake_hook, dag_maker):
+    def test_snowpark_operator_no_return(self, mock_snowflake_hook, dag_maker) -> None:
         with dag_maker(dag_id=TEST_DAG_ID) as dag:
 
             def func(session: Session):

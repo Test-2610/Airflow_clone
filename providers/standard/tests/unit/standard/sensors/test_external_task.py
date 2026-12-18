@@ -211,7 +211,7 @@ class TestExternalTaskSensorV2:
                 ti.run(ignore_ti_state=True, mark_success=True)
                 ti.set_state(target_state)
 
-    def test_external_task_sensor(self):
+    def test_external_task_sensor(self) -> None:
         self.add_time_sensor()
         op = ExternalTaskSensor(
             task_id="test_external_task_sensor_check",
@@ -221,7 +221,7 @@ class TestExternalTaskSensorV2:
         )
         op.run(start_date=DEFAULT_DATE, end_date=DEFAULT_DATE, ignore_ti_state=True)
 
-    def test_external_task_sensor_multiple_task_ids(self):
+    def test_external_task_sensor_multiple_task_ids(self) -> None:
         self.add_time_sensor(task_id=TEST_TASK_ID)
         self.add_time_sensor(task_id=TEST_TASK_ID_ALTERNATE)
         op = ExternalTaskSensor(
@@ -232,7 +232,7 @@ class TestExternalTaskSensorV2:
         )
         op.run(start_date=DEFAULT_DATE, end_date=DEFAULT_DATE, ignore_ti_state=True)
 
-    def test_external_task_sensor_with_task_group(self):
+    def test_external_task_sensor_with_task_group(self) -> None:
         self.add_time_sensor()
         self.add_fake_task_group()
         op = ExternalTaskSensor(
@@ -243,7 +243,7 @@ class TestExternalTaskSensorV2:
         )
         op.run(start_date=DEFAULT_DATE, end_date=DEFAULT_DATE, ignore_ti_state=True)
 
-    def test_raise_with_external_task_sensor_task_id_and_task_ids(self):
+    def test_raise_with_external_task_sensor_task_id_and_task_ids(self) -> None:
         with pytest.raises(
             ValueError,
             match=EXTERNAL_ID_AND_IDS_PROVIDE_ERROR,
@@ -256,7 +256,7 @@ class TestExternalTaskSensorV2:
                 dag=self.dag,
             )
 
-    def test_raise_with_external_task_sensor_task_group_and_task_id(self):
+    def test_raise_with_external_task_sensor_task_group_and_task_id(self) -> None:
         with pytest.raises(ValueError, match=EXTERNAL_IDS_AND_TASK_GROUP_ID_PROVIDE_ERROR):
             ExternalTaskSensor(
                 task_id="test_external_task_sensor_task_group_with_task_id_failed_status",
@@ -266,7 +266,7 @@ class TestExternalTaskSensorV2:
                 dag=self.dag,
             )
 
-    def test_raise_with_external_task_sensor_task_group_and_task_ids(self):
+    def test_raise_with_external_task_sensor_task_group_and_task_ids(self) -> None:
         with pytest.raises(ValueError, match=EXTERNAL_IDS_AND_TASK_GROUP_ID_PROVIDE_ERROR):
             ExternalTaskSensor(
                 task_id="test_external_task_sensor_task_group_with_task_ids_failed_status",
@@ -278,7 +278,7 @@ class TestExternalTaskSensorV2:
 
     # by default i.e. check_existence=False, if task_group doesn't exist, the sensor will run till timeout,
     # this behaviour is similar to external_task_id doesn't exists
-    def test_external_task_group_not_exists_without_check_existence(self):
+    def test_external_task_group_not_exists_without_check_existence(self) -> None:
         self.add_time_sensor()
         self.add_fake_task_group()
         op = ExternalTaskSensor(
@@ -292,7 +292,7 @@ class TestExternalTaskSensorV2:
         with pytest.raises(AirflowSensorTimeout, match="Sensor has timed out"):
             op.run(start_date=DEFAULT_DATE, end_date=DEFAULT_DATE, ignore_ti_state=True)
 
-    def test_external_task_group_sensor_success(self):
+    def test_external_task_group_sensor_success(self) -> None:
         self.add_time_sensor()
         self.add_fake_task_group()
         op = ExternalTaskSensor(
@@ -304,7 +304,7 @@ class TestExternalTaskSensorV2:
         )
         op.run(start_date=DEFAULT_DATE, end_date=DEFAULT_DATE, ignore_ti_state=True)
 
-    def test_external_task_group_sensor_failed_states(self):
+    def test_external_task_group_sensor_failed_states(self) -> None:
         ti_states = [State.FAILED, State.FAILED]
         self.add_time_sensor()
         self.add_fake_task_group(ti_states)
@@ -321,7 +321,7 @@ class TestExternalTaskSensorV2:
         ):
             op.run(start_date=DEFAULT_DATE, end_date=DEFAULT_DATE, ignore_ti_state=True)
 
-    def test_catch_overlap_allowed_failed_state(self):
+    def test_catch_overlap_allowed_failed_state(self) -> None:
         with pytest.raises(DuplicateStateError):
             ExternalTaskSensor(
                 task_id="test_external_task_sensor_check",
@@ -332,7 +332,7 @@ class TestExternalTaskSensorV2:
                 dag=self.dag,
             )
 
-    def test_external_task_sensor_wrong_failed_states(self):
+    def test_external_task_sensor_wrong_failed_states(self) -> None:
         with pytest.raises(
             ValueError,
             match="Valid values for `allowed_states`, `skipped_states` and `failed_states` when `external_task_id` or `external_task_ids` or `external_task_group_id` is not `None`",
@@ -345,7 +345,7 @@ class TestExternalTaskSensorV2:
                 dag=self.dag,
             )
 
-    def test_external_task_sensor_failed_states(self):
+    def test_external_task_sensor_failed_states(self) -> None:
         self.add_time_sensor()
         op = ExternalTaskSensor(
             task_id="test_external_task_sensor_check",
@@ -356,7 +356,7 @@ class TestExternalTaskSensorV2:
         )
         op.run(start_date=DEFAULT_DATE, end_date=DEFAULT_DATE, ignore_ti_state=True)
 
-    def test_external_task_sensor_failed_states_as_success(self, caplog):
+    def test_external_task_sensor_failed_states_as_success(self, caplog) -> None:
         self.add_time_sensor()
         op = ExternalTaskSensor(
             task_id="test_external_task_sensor_check",
@@ -375,7 +375,7 @@ class TestExternalTaskSensorV2:
             f"Poking for tasks ['{TEST_TASK_ID}'] in dag {TEST_DAG_ID} on {DEFAULT_DATE.isoformat()} ... "
         ) in caplog.messages
 
-    def test_external_task_sensor_soft_fail_failed_states_as_skipped(self):
+    def test_external_task_sensor_soft_fail_failed_states_as_skipped(self) -> None:
         self.add_time_sensor()
         op = ExternalTaskSensor(
             task_id="test_external_task_sensor_check",
@@ -396,7 +396,7 @@ class TestExternalTaskSensorV2:
         assert len(task_instances) == 1, "Unexpected number of task instances"
         assert task_instances[0].state == State.SKIPPED, "Unexpected external task state"
 
-    def test_external_task_sensor_skipped_states_as_skipped(self, session):
+    def test_external_task_sensor_skipped_states_as_skipped(self, session) -> None:
         self.add_time_sensor()
         op = ExternalTaskSensor(
             task_id="test_external_task_sensor_check",
@@ -415,7 +415,7 @@ class TestExternalTaskSensorV2:
         assert len(task_instances) == 1, "Unexpected number of task instances"
         assert task_instances[0].state == State.SKIPPED, "Unexpected external task state"
 
-    def test_external_task_sensor_external_task_id_param(self, caplog):
+    def test_external_task_sensor_external_task_id_param(self, caplog) -> None:
         """Test external_task_ids is set properly when external_task_id is passed as a template"""
         self.add_time_sensor()
         op = ExternalTaskSensor(
@@ -433,7 +433,7 @@ class TestExternalTaskSensorV2:
                 f"Poking for tasks ['{TEST_TASK_ID}'] in dag {TEST_DAG_ID} on {DEFAULT_DATE.isoformat()} ... "
             ) in caplog.messages
 
-    def test_external_task_sensor_external_task_ids_param(self, caplog):
+    def test_external_task_sensor_external_task_ids_param(self, caplog) -> None:
         """Test external_task_ids rendering when a template is passed."""
         self.add_time_sensor()
         op = ExternalTaskSensor(
@@ -451,7 +451,7 @@ class TestExternalTaskSensorV2:
                 f"Poking for tasks ['{TEST_TASK_ID}'] in dag {TEST_DAG_ID} on {DEFAULT_DATE.isoformat()} ... "
             ) in caplog.messages
 
-    def test_external_task_sensor_failed_states_as_success_mulitple_task_ids(self, caplog):
+    def test_external_task_sensor_failed_states_as_success_mulitple_task_ids(self, caplog) -> None:
         self.add_time_sensor(task_id=TEST_TASK_ID)
         self.add_time_sensor(task_id=TEST_TASK_ID_ALTERNATE)
         op = ExternalTaskSensor(
@@ -475,7 +475,7 @@ class TestExternalTaskSensorV2:
             f"in dag unit_test_dag on {DEFAULT_DATE.isoformat()} ... "
         ) in caplog.messages
 
-    def test_external_dag_sensor(self, dag_maker):
+    def test_external_dag_sensor(self, dag_maker) -> None:
         with dag_maker("other_dag", default_args=self.args, end_date=DEFAULT_DATE, schedule="@once"):
             pass
         dag_maker.create_dagrun(state=DagRunState.SUCCESS)
@@ -488,7 +488,7 @@ class TestExternalTaskSensorV2:
         )
         op.run(start_date=DEFAULT_DATE, end_date=DEFAULT_DATE, ignore_ti_state=True)
 
-    def test_external_dag_sensor_log(self, caplog, dag_maker):
+    def test_external_dag_sensor_log(self, caplog, dag_maker) -> None:
         with dag_maker("other_dag", default_args=self.args, end_date=DEFAULT_DATE, schedule="@once"):
             pass
         dag_maker.create_dagrun(state=DagRunState.SUCCESS)
@@ -500,7 +500,7 @@ class TestExternalTaskSensorV2:
         op.run(start_date=DEFAULT_DATE, end_date=DEFAULT_DATE, ignore_ti_state=True)
         assert (f"Poking for DAG 'other_dag' on {DEFAULT_DATE.isoformat()} ... ") in caplog.messages
 
-    def test_external_dag_sensor_soft_fail_as_skipped(self, dag_maker, session):
+    def test_external_dag_sensor_soft_fail_as_skipped(self, dag_maker, session) -> None:
         with dag_maker("other_dag", default_args=self.args, end_date=DEFAULT_DATE, schedule="@once"):
             pass
         dag_maker.create_dagrun(state=DagRunState.SUCCESS)
@@ -522,7 +522,7 @@ class TestExternalTaskSensorV2:
         assert len(task_instances) == 1, "Unexpected number of task instances"
         assert task_instances[0].state == State.SKIPPED, "Unexpected external task state"
 
-    def test_external_task_sensor_fn_multiple_logical_dates(self):
+    def test_external_task_sensor_fn_multiple_logical_dates(self) -> None:
         bash_command_code = """
 {% set s=logical_date.time().second %}
 echo "second is {{ s }}"
@@ -619,7 +619,7 @@ exit 0
             task_chain_with_failure.run(start_date=DEFAULT_DATE, end_date=DEFAULT_DATE, ignore_ti_state=True)
         assert type(ex_ctx.value) is ExternalTaskFailedError
 
-    def test_external_task_sensor_delta(self):
+    def test_external_task_sensor_delta(self) -> None:
         self.add_time_sensor()
         op = ExternalTaskSensor(
             task_id="test_external_task_sensor_check_delta",
@@ -631,7 +631,7 @@ exit 0
         )
         op.run(start_date=DEFAULT_DATE, end_date=DEFAULT_DATE, ignore_ti_state=True)
 
-    def test_external_task_sensor_fn(self):
+    def test_external_task_sensor_fn(self) -> None:
         self.add_time_sensor()
         # check that the execution_fn works
         op1 = ExternalTaskSensor(
@@ -693,7 +693,7 @@ exit 0
         )
         op1.run(start_date=DEFAULT_DATE, end_date=DEFAULT_DATE, ignore_ti_state=True)
 
-    def test_external_task_sensor_error_delta_and_fn(self):
+    def test_external_task_sensor_error_delta_and_fn(self) -> None:
         self.add_time_sensor()
         # Test that providing execution_delta and a function raises an error
         with pytest.raises(
@@ -710,7 +710,7 @@ exit 0
                 dag=self.dag,
             )
 
-    def test_external_task_sensor_error_task_id_and_task_ids(self):
+    def test_external_task_sensor_error_task_id_and_task_ids(self) -> None:
         self.add_time_sensor()
         # Test that providing execution_delta and a function raises an error
         with pytest.raises(
@@ -726,7 +726,7 @@ exit 0
                 dag=self.dag,
             )
 
-    def test_external_task_sensor_with_xcom_arg_does_not_fail_on_init(self):
+    def test_external_task_sensor_with_xcom_arg_does_not_fail_on_init(self) -> None:
         self.add_time_sensor()
         op1 = MockOperator(task_id="op1", dag=self.dag)
         op2 = ExternalTaskSensor(
@@ -738,7 +738,7 @@ exit 0
         )
         assert isinstance(op2.external_task_ids, XComArg)
 
-    def test_catch_duplicate_task_ids(self):
+    def test_catch_duplicate_task_ids(self) -> None:
         self.add_time_sensor()
         op1 = ExternalTaskSensor(
             task_id="test_external_task_duplicate_task_ids",
@@ -750,7 +750,7 @@ exit 0
         with pytest.raises(ValueError, match="Duplicate task_ids"):
             op1.run(start_date=DEFAULT_DATE, end_date=DEFAULT_DATE)
 
-    def test_catch_duplicate_task_ids_with_xcom_arg(self):
+    def test_catch_duplicate_task_ids_with_xcom_arg(self) -> None:
         self.add_time_sensor()
         op1 = PythonOperator(
             python_callable=lambda: ["dupe_value", "dupe_value"],
@@ -770,7 +770,7 @@ exit 0
         with pytest.raises(ValueError, match="Duplicate task_ids"):
             op2.run(start_date=DEFAULT_DATE, end_date=DEFAULT_DATE)
 
-    def test_catch_duplicate_task_ids_with_multiple_xcom_args(self):
+    def test_catch_duplicate_task_ids_with_multiple_xcom_args(self) -> None:
         self.add_time_sensor()
 
         op1 = PythonOperator(
@@ -791,7 +791,7 @@ exit 0
         with pytest.raises(ValueError, match="Duplicate task_ids"):
             op2.run(start_date=DEFAULT_DATE, end_date=DEFAULT_DATE)
 
-    def test_catch_invalid_allowed_states(self):
+    def test_catch_invalid_allowed_states(self) -> None:
         with pytest.raises(
             ValueError,
             match="Valid values for `allowed_states`, `skipped_states` and `failed_states`",
@@ -816,7 +816,7 @@ exit 0
                 dag=self.dag,
             )
 
-    def test_external_task_sensor_waits_for_task_check_existence(self):
+    def test_external_task_sensor_waits_for_task_check_existence(self) -> None:
         self.add_time_sensor()
         op = ExternalTaskSensor(
             task_id="test_external_task_sensor_check",
@@ -829,7 +829,7 @@ exit 0
         with pytest.raises(ExternalDagNotFoundError):
             op.run(start_date=DEFAULT_DATE, end_date=DEFAULT_DATE, ignore_ti_state=True)
 
-    def test_external_task_sensor_waits_for_dag_check_existence(self):
+    def test_external_task_sensor_waits_for_dag_check_existence(self) -> None:
         op = ExternalTaskSensor(
             task_id="test_external_task_sensor_check",
             external_dag_id="non-existing-dag",
@@ -841,7 +841,7 @@ exit 0
         with pytest.raises(ExternalDagNotFoundError):
             op.run(start_date=DEFAULT_DATE, end_date=DEFAULT_DATE, ignore_ti_state=True)
 
-    def test_external_task_group_with_mapped_tasks_sensor_success(self):
+    def test_external_task_group_with_mapped_tasks_sensor_success(self) -> None:
         self.add_time_sensor()
         self.add_fake_task_group_with_dynamic_tasks()
         op = ExternalTaskSensor(
@@ -853,7 +853,7 @@ exit 0
         )
         op.run(start_date=DEFAULT_DATE, end_date=DEFAULT_DATE, ignore_ti_state=True)
 
-    def test_external_task_group_with_mapped_tasks_failed_states(self):
+    def test_external_task_group_with_mapped_tasks_failed_states(self) -> None:
         self.add_time_sensor()
         self.add_fake_task_group_with_dynamic_tasks(State.FAILED)
         op = ExternalTaskSensor(
@@ -869,7 +869,7 @@ exit 0
         ):
             op.run(start_date=DEFAULT_DATE, end_date=DEFAULT_DATE, ignore_ti_state=True)
 
-    def test_external_task_group_when_there_is_no_TIs(self):
+    def test_external_task_group_when_there_is_no_TIs(self) -> None:
         """Test that the sensor does not fail when there are no TIs to check."""
         self.add_time_sensor()
         self.add_fake_task_group_with_dynamic_tasks(State.FAILED)
@@ -1052,7 +1052,7 @@ exit 0
             op.execute(context={})
 
     @pytest.mark.execution_timeout(10)
-    def test_external_task_sensor_deferrable(self, dag_maker):
+    def test_external_task_sensor_deferrable(self, dag_maker) -> None:
         context = {"execution_date": DEFAULT_DATE}
         with dag_maker() as dag:
             op = ExternalTaskSensor(
@@ -1077,7 +1077,7 @@ exit 0
         assert exc.value.trigger.execution_dates == [DEFAULT_DATE]
 
     @pytest.mark.execution_timeout(10)
-    def test_external_task_sensor_deferrable_timeout_only(self, dag_maker):
+    def test_external_task_sensor_deferrable_timeout_only(self, dag_maker) -> None:
         """Test that deferrable mode uses timeout parameter when only timeout is set."""
         context = {"execution_date": DEFAULT_DATE}
         with dag_maker() as dag:
@@ -1100,7 +1100,7 @@ exit 0
         assert exc.value.timeout == timedelta(seconds=60)
 
     @pytest.mark.execution_timeout(10)
-    def test_external_task_sensor_deferrable_execution_timeout_only(self, dag_maker):
+    def test_external_task_sensor_deferrable_execution_timeout_only(self, dag_maker) -> None:
         """Test that deferrable mode falls back to execution_timeout when timeout is not set."""
         context = {"execution_date": DEFAULT_DATE}
         with dag_maker() as dag:
@@ -1124,7 +1124,7 @@ exit 0
         assert exc.value.timeout == timedelta(seconds=120)
 
     @pytest.mark.execution_timeout(10)
-    def test_external_task_sensor_deferrable_timeout_priority(self, dag_maker):
+    def test_external_task_sensor_deferrable_timeout_priority(self, dag_maker) -> None:
         """Test that deferrable mode prioritizes timeout over execution_timeout when both are set."""
         context = {"execution_date": DEFAULT_DATE}
         with dag_maker() as dag:
@@ -1148,7 +1148,7 @@ exit 0
         assert exc.value.timeout == timedelta(seconds=90)
 
     @pytest.mark.execution_timeout(10)
-    def test_external_task_sensor_deferrable_check_existence_dag_not_found(self, dag_maker):
+    def test_external_task_sensor_deferrable_check_existence_dag_not_found(self, dag_maker) -> None:
         """Test that deferrable sensor raises ExternalDagNotFoundError when Dag doesn't exist."""
         context = {"execution_date": DEFAULT_DATE}
         with dag_maker() as dag:
@@ -1169,7 +1169,7 @@ exit 0
         with pytest.raises(ExternalDagNotFoundError):
             op.execute(context=context)
 
-    def test_get_logical_date(self):
+    def test_get_logical_date(self) -> None:
         """For AF 2, we check for execution_date in context."""
         context = {"execution_date": DEFAULT_DATE}
         op = ExternalTaskSensor(
@@ -1212,7 +1212,7 @@ class TestExternalTaskSensorV3:
         }
 
     @pytest.mark.execution_timeout(10)
-    def test_external_task_sensor_success(self, dag_maker):
+    def test_external_task_sensor_success(self, dag_maker) -> None:
         """Test that the sensor succeeds when the external task succeeds."""
         with dag_maker("test_dag_child"):
             op = ExternalTaskSensor(
@@ -1235,7 +1235,7 @@ class TestExternalTaskSensorV3:
         assert op.external_dates_filter == DEFAULT_DATE.isoformat()
 
     @pytest.mark.execution_timeout(10)
-    def test_external_task_sensor_failure(self, dag_maker):
+    def test_external_task_sensor_failure(self, dag_maker) -> None:
         """Test that the sensor fails when the external task fails."""
         with dag_maker("test_dag_child"):
             op = ExternalTaskSensor(
@@ -1260,7 +1260,7 @@ class TestExternalTaskSensorV3:
         assert op.external_dates_filter == DEFAULT_DATE.isoformat()
 
     @pytest.mark.execution_timeout(10)
-    def test_external_task_sensor_soft_fail(self, dag_maker):
+    def test_external_task_sensor_soft_fail(self, dag_maker) -> None:
         """Test that the sensor skips when soft_fail is True and external task fails."""
         with dag_maker("test_dag_child"):
             op = ExternalTaskSensor(
@@ -1286,7 +1286,7 @@ class TestExternalTaskSensorV3:
         assert op.external_dates_filter == DEFAULT_DATE.isoformat()
 
     @pytest.mark.execution_timeout(10)
-    def test_external_task_sensor_multiple_task_ids(self, dag_maker):
+    def test_external_task_sensor_multiple_task_ids(self, dag_maker) -> None:
         with dag_maker("test_dag_child"):
             op = ExternalTaskSensor(
                 task_id="test_external_task_sensor_check",
@@ -1306,7 +1306,7 @@ class TestExternalTaskSensorV3:
         assert op.external_dates_filter == DEFAULT_DATE.isoformat()
 
     @pytest.mark.execution_timeout(10)
-    def test_external_task_sensor_skipped_states(self, dag_maker):
+    def test_external_task_sensor_skipped_states(self, dag_maker) -> None:
         with dag_maker("test_dag_child"):
             op = ExternalTaskSensor(
                 task_id="test_external_task_sensor_check",
@@ -1328,7 +1328,7 @@ class TestExternalTaskSensorV3:
         )
         assert op.external_dates_filter == DEFAULT_DATE.isoformat()
 
-    def test_external_task_sensor_invalid_combination(self, dag_maker):
+    def test_external_task_sensor_invalid_combination(self, dag_maker) -> None:
         """Test that the sensor raises an error with invalid parameter combinations."""
         with pytest.raises(
             ValueError,
@@ -1342,7 +1342,7 @@ class TestExternalTaskSensorV3:
                     external_task_ids=["test_task"],
                 )
 
-    def test_external_task_sensor_invalid_state(self, dag_maker):
+    def test_external_task_sensor_invalid_state(self, dag_maker) -> None:
         with pytest.raises(
             ValueError,
             match="Valid values for `allowed_states`, `skipped_states` and `failed_states` when `external_task_id` or `external_task_ids` or `external_task_group_id` is not `None",
@@ -1356,7 +1356,7 @@ class TestExternalTaskSensorV3:
                 )
 
     @pytest.mark.execution_timeout(10)
-    def test_external_task_sensor_task_group(self, dag_maker):
+    def test_external_task_sensor_task_group(self, dag_maker) -> None:
         with dag_maker("test_dag_child"):
             op = ExternalTaskSensor(
                 task_id="test_external_task_sensor_check",
@@ -1401,7 +1401,7 @@ class TestExternalTaskSensorV3:
         assert op.external_dates_filter == expected_date.isoformat()
 
     @pytest.mark.execution_timeout(10)
-    def test_external_task_sensor_execution_delta(self, dag_maker):
+    def test_external_task_sensor_execution_delta(self, dag_maker) -> None:
         with dag_maker("test_dag_child"):
             op = ExternalTaskSensor(
                 task_id="test_external_task_sensor_check",
@@ -1423,7 +1423,7 @@ class TestExternalTaskSensorV3:
         assert op.external_dates_filter == expected_date.isoformat()
 
     @pytest.mark.execution_timeout(10)
-    def test_external_task_sensor_duplicate_task_ids(self, dag_maker):
+    def test_external_task_sensor_duplicate_task_ids(self, dag_maker) -> None:
         with dag_maker("test_dag_child"):
             op = ExternalTaskSensor(
                 task_id="test_external_task_sensor_check",
@@ -1436,7 +1436,7 @@ class TestExternalTaskSensorV3:
             op.execute(context=self.context)
 
     @pytest.mark.execution_timeout(10)
-    def test_external_task_sensor_deferrable(self, dag_maker):
+    def test_external_task_sensor_deferrable(self, dag_maker) -> None:
         with dag_maker("test_dag_child"):
             op = ExternalTaskSensor(
                 task_id="test_external_task_sensor_check",
@@ -1454,7 +1454,7 @@ class TestExternalTaskSensorV3:
         assert exc.value.trigger.external_task_ids == ["test_task"]
         assert exc.value.trigger.logical_dates == [DEFAULT_DATE]
 
-    def test_poke_interval_set_on_init(self):
+    def test_poke_interval_set_on_init(self) -> None:
         """Test that poke_interval is set on init and the deprecated poll_interval attribute mirrors it."""
         sensor = ExternalTaskSensor(
             task_id=TASK_ID,
@@ -1467,7 +1467,7 @@ class TestExternalTaskSensorV3:
         with pytest.warns(AirflowProviderDeprecationWarning, match="poll_interval"):
             assert sensor.poll_interval == 30
 
-    def test_poll_interval_attribute_get_set_deprecated(self):
+    def test_poll_interval_attribute_get_set_deprecated(self) -> None:
         """Reading or writing the poll_interval attribute is deprecated but still mirrors poke_interval."""
         sensor = ExternalTaskSensor(
             task_id=TASK_ID,
@@ -1481,7 +1481,7 @@ class TestExternalTaskSensorV3:
 
         assert sensor.poke_interval == 15
 
-    def test_poke_interval_default_when_unset(self):
+    def test_poke_interval_default_when_unset(self) -> None:
         """The BaseSensor default of 60.0 must be preserved."""
         sensor = ExternalTaskSensor(
             task_id=TASK_ID,
@@ -1491,7 +1491,7 @@ class TestExternalTaskSensorV3:
 
         assert sensor.poke_interval == 60.0
 
-    def test_poke_interval_accepts_timedelta(self):
+    def test_poke_interval_accepts_timedelta(self) -> None:
         """poke_interval should accept a timedelta, coerced to seconds, same as the base sensor."""
         sensor = ExternalTaskSensor(
             task_id=TASK_ID,
@@ -1502,7 +1502,7 @@ class TestExternalTaskSensorV3:
 
         assert sensor.poke_interval == 5.0
 
-    def test_poke_interval_no_warning_when_poll_interval_unset(self, recwarn):
+    def test_poke_interval_no_warning_when_poll_interval_unset(self, recwarn) -> None:
         """Passing only poke_interval must not emit the poll_interval deprecation warning."""
         sensor = ExternalTaskSensor(
             task_id=TASK_ID,
@@ -1514,7 +1514,7 @@ class TestExternalTaskSensorV3:
         assert sensor.poke_interval == 15
         assert not any(issubclass(w.category, AirflowProviderDeprecationWarning) for w in recwarn.list)
 
-    def test_poll_interval_deprecated_and_sets_poke_interval(self):
+    def test_poll_interval_deprecated_and_sets_poke_interval(self) -> None:
         """poll_interval is deprecated, but its value is still respected as poke_interval."""
         with pytest.warns(AirflowProviderDeprecationWarning, match="poll_interval"):
             sensor = ExternalTaskSensor(
@@ -1526,7 +1526,7 @@ class TestExternalTaskSensorV3:
 
         assert sensor.poke_interval == 45
 
-    def test_poll_interval_zero_still_deprecated(self):
+    def test_poll_interval_zero_still_deprecated(self) -> None:
         """Regression test: a falsy poll_interval (0) must still take the deprecation path."""
         with pytest.warns(AirflowProviderDeprecationWarning, match="poll_interval"):
             sensor = ExternalTaskSensor(
@@ -1538,7 +1538,7 @@ class TestExternalTaskSensorV3:
 
         assert sensor.poke_interval == 0
 
-    def test_poke_interval_overrides_poll_interval_when_both_set(self):
+    def test_poke_interval_overrides_poll_interval_when_both_set(self) -> None:
         """When both are provided, poke_interval takes precedence over the deprecated poll_interval."""
         with pytest.warns(AirflowProviderDeprecationWarning, match="poll_interval"):
             sensor = ExternalTaskSensor(
@@ -1552,7 +1552,7 @@ class TestExternalTaskSensorV3:
         assert sensor.poke_interval == 10
 
     @pytest.mark.execution_timeout(10)
-    def test_deferrable_poke_interval_passed_to_trigger(self, dag_maker):
+    def test_deferrable_poke_interval_passed_to_trigger(self, dag_maker) -> None:
         """Test that poke_interval is correctly forwarded to WorkflowTrigger when deferrable=True."""
         with dag_maker("test_dag_child"):
             op = ExternalTaskSensor(
@@ -1570,7 +1570,7 @@ class TestExternalTaskSensorV3:
         assert exc.value.trigger.poke_interval == 30
 
     @pytest.mark.execution_timeout(10)
-    def test_external_task_sensor_only_dag_id(self, dag_maker):
+    def test_external_task_sensor_only_dag_id(self, dag_maker) -> None:
         """Test that the sensor works correctly when only external_dag_id is provided."""
         with dag_maker("test_dag_child"):
             op = ExternalTaskSensor(
@@ -1591,7 +1591,7 @@ class TestExternalTaskSensorV3:
         assert op.external_dates_filter == DEFAULT_DATE.isoformat()
 
     @pytest.mark.execution_timeout(10)
-    def test_external_task_sensor_task_group_failed_states(self, dag_maker):
+    def test_external_task_sensor_task_group_failed_states(self, dag_maker) -> None:
         with dag_maker("test_dag_child"):
             op = ExternalTaskSensor(
                 task_id="test_external_task_sensor_check",
@@ -1612,7 +1612,7 @@ class TestExternalTaskSensorV3:
         self.context["ti"].xcom_push.assert_called_once_with(key=XCOM_EXTERNAL_RUN_IDS, value=["run_id"])
         assert op.external_dates_filter == DEFAULT_DATE.isoformat()
 
-    def test_poke_does_not_store_external_run_ids_while_waiting(self):
+    def test_poke_does_not_store_external_run_ids_while_waiting(self) -> None:
         op = ExternalTaskSensor(
             task_id=TASK_ID,
             external_dag_id=EXTERNAL_DAG_ID,
@@ -1645,7 +1645,7 @@ class TestExternalTaskSensorV3:
             pytest.param({}, contextlib.nullcontext(), id="success"),
         ],
     )
-    def test_poke_keeps_outcome_when_storing_external_run_ids_fails(self, sensor_kwargs, expectation):
+    def test_poke_keeps_outcome_when_storing_external_run_ids_fails(self, sensor_kwargs, expectation) -> None:
         op = ExternalTaskSensor(
             task_id=TASK_ID,
             external_dag_id=EXTERNAL_DAG_ID,
@@ -1705,7 +1705,7 @@ class TestExternalTaskSensorV3:
             ),
         ],
     )
-    def test_poke_with_mapped_tasks(self, task_ids, task_states, expected):
+    def test_poke_with_mapped_tasks(self, task_ids, task_states, expected) -> None:
         op = ExternalTaskSensor(
             task_id=TASK_ID,
             external_dag_id=EXTERNAL_DAG_ID,
@@ -1752,7 +1752,7 @@ class TestExternalTaskSensorV3:
             pytest.param({}, contextlib.nullcontext(False), id="no-task-instances-yet"),
         ],
     )
-    def test_poke_with_task_group_partial_outcomes(self, task_states, expectation):
+    def test_poke_with_task_group_partial_outcomes(self, task_states, expectation) -> None:
         op = ExternalTaskSensor(
             task_id=TASK_ID,
             external_dag_id=EXTERNAL_DAG_ID,
@@ -1795,7 +1795,7 @@ class TestExternalTaskSensorV3:
             ),
         ],
     )
-    def test_poke_with_task_ids_whose_state_keys_could_be_confused(self, task_instances, expected):
+    def test_poke_with_task_ids_whose_state_keys_could_be_confused(self, task_instances, expected) -> None:
         # get_task_states keys map index 1 of "load" as "load_1", the key of the task "load_1" too: asked for
         # both at once, one key stands for either task. The sensor asks for them in separate calls.
         op = ExternalTaskSensor(
@@ -1834,7 +1834,7 @@ class TestExternalTaskSensorV3:
             ),
         ],
     )
-    def test_poke_fails_or_skips_on_any_task_instance(self, task_states, sensor_kwargs, expectation):
+    def test_poke_fails_or_skips_on_any_task_instance(self, task_states, sensor_kwargs, expectation) -> None:
         op = ExternalTaskSensor(
             task_id=TASK_ID,
             external_dag_id=EXTERNAL_DAG_ID,
@@ -1847,7 +1847,7 @@ class TestExternalTaskSensorV3:
         with expectation:
             op.poke(context={"logical_date": DEFAULT_DATE, "ti": ti})
 
-    def test_get_logical_date(self):
+    def test_get_logical_date(self) -> None:
         """For AF 3, we check for logical date or dag_run.run_after  in context."""
 
         context = {"logical_date": DEFAULT_DATE}
@@ -1858,7 +1858,7 @@ class TestExternalTaskSensorV3:
         )
         assert op._get_logical_date(context) == DEFAULT_DATE
 
-    def test_get_logical_date_with_dag_run_after(self):
+    def test_get_logical_date_with_dag_run_after(self) -> None:
         """For AF 3, we check for logical date or dag_run.run_after  in context."""
         op = ExternalTaskSensor(
             task_id="test_external_task_sensor_check",
@@ -1890,7 +1890,7 @@ class TestExternalTaskAsyncSensor:
     EXTERNAL_DAG_ID = "child_dag"  # DAG the external task sensor is waiting on
     EXTERNAL_TASK_ID = "child_task"  # Task the external task sensor is waiting on
 
-    def test_defer_and_fire_task_state_trigger(self):
+    def test_defer_and_fire_task_state_trigger(self) -> None:
         """
         Asserts that a task is deferred and TaskStateTrigger will be fired
         when the ExternalTaskAsyncSensor is provided with all required arguments
@@ -1909,7 +1909,7 @@ class TestExternalTaskAsyncSensor:
 
         assert isinstance(exc.value.trigger, WorkflowTrigger), "Trigger is not a WorkflowTrigger"
 
-    def test_deferrable_poke_interval_passed_to_trigger(self):
+    def test_deferrable_poke_interval_passed_to_trigger(self) -> None:
         """Test that poke_interval flows through to WorkflowTrigger on both AF2 and AF3 paths."""
         sensor = ExternalTaskSensor(
             task_id=TASK_ID,
@@ -1925,7 +1925,7 @@ class TestExternalTaskAsyncSensor:
         assert isinstance(exc.value.trigger, WorkflowTrigger)
         assert exc.value.trigger.poke_interval == 30
 
-    def test_defer_and_fire_failed_state_trigger(self):
+    def test_defer_and_fire_failed_state_trigger(self) -> None:
         """Tests that an ExternalTaskNotFoundError is raised in case of error event"""
         sensor = ExternalTaskSensor(
             task_id=TASK_ID,
@@ -1940,7 +1940,7 @@ class TestExternalTaskAsyncSensor:
                 context=context, event={"status": "error", "message": "test failure message"}
             )
 
-    def test_defer_and_fire_timeout_state_trigger(self):
+    def test_defer_and_fire_timeout_state_trigger(self) -> None:
         """Tests that an ExternalTaskNotFoundError is raised in case of timeout event"""
         sensor = ExternalTaskSensor(
             task_id=TASK_ID,
@@ -1956,7 +1956,7 @@ class TestExternalTaskAsyncSensor:
                 event={"status": "timeout", "message": "Dag was not started within 1 minute, assuming fail."},
             )
 
-    def test_defer_execute_check_correct_logging(self):
+    def test_defer_execute_check_correct_logging(self) -> None:
         """Asserts that logging occurs as expected"""
         sensor = ExternalTaskSensor(
             task_id=TASK_ID,
@@ -1977,7 +1977,7 @@ class TestExternalTaskAsyncSensor:
             )
         mock_log_info.assert_called_with("External tasks %s has executed successfully.", [EXTERNAL_TASK_ID])
 
-    def test_defer_execute_check_failed_status(self):
+    def test_defer_execute_check_failed_status(self) -> None:
         """Tests that the execute_complete method properly handles the 'failed' status from WorkflowTrigger"""
         sensor = ExternalTaskSensor(
             task_id=TASK_ID,
@@ -1997,7 +1997,7 @@ class TestExternalTaskAsyncSensor:
                 event={"status": "failed"},
             )
 
-    def test_defer_execute_check_failed_status_soft_fail(self):
+    def test_defer_execute_check_failed_status_soft_fail(self) -> None:
         """Tests that the execute_complete method properly handles the 'failed' status with soft_fail=True"""
         sensor = ExternalTaskSensor(
             task_id=TASK_ID,
@@ -2018,7 +2018,7 @@ class TestExternalTaskAsyncSensor:
                 event={"status": "failed"},
             )
 
-    def test_defer_with_failed_states(self):
+    def test_defer_with_failed_states(self) -> None:
         """Tests that failed_states are properly passed to the WorkflowTrigger when the sensor is deferred"""
         failed_states = ["failed", "upstream_failed"]
         sensor = ExternalTaskSensor(
@@ -2040,7 +2040,7 @@ class TestExternalTaskAsyncSensor:
         assert isinstance(trigger, WorkflowTrigger), "Trigger is not a WorkflowTrigger"
         assert trigger.failed_states == failed_states, "failed_states not properly passed to WorkflowTrigger"
 
-    def test_defer_execute_complete_re_sets_external_dates_filter_attr(self):
+    def test_defer_execute_complete_re_sets_external_dates_filter_attr(self) -> None:
         sensor = ExternalTaskSensor(
             task_id=TASK_ID,
             external_task_id=EXTERNAL_TASK_ID,
@@ -2067,7 +2067,7 @@ class TestExternalTaskAsyncSensor:
             pytest.param("skipped", pytest.raises(AirflowSkipException), id="skipped"),
         ],
     )
-    def test_defer_execute_complete_pushes_matched_external_run_ids(self, status, expectation):
+    def test_defer_execute_complete_pushes_matched_external_run_ids(self, status, expectation) -> None:
         sensor = ExternalTaskSensor(
             task_id=TASK_ID,
             external_task_id=EXTERNAL_TASK_ID,
@@ -2117,7 +2117,7 @@ class TestExternalTaskAsyncSensor:
         ti.get_task_states.assert_called_once()
         ti.xcom_push.assert_not_called()
 
-    def test_poke_interval_set_on_init(self):
+    def test_poke_interval_set_on_init(self) -> None:
         """Test that poke_interval is set on init and the deprecated poll_interval attribute mirrors it."""
         sensor = ExternalTaskSensor(
             task_id=TASK_ID,
@@ -2169,10 +2169,10 @@ def test_external_task_sensor_extra_link(
 
 
 class TestExternalTaskMarker:
-    def test_serialized_fields(self):
+    def test_serialized_fields(self) -> None:
         assert {"recursion_depth"}.issubset(ExternalTaskMarker.get_serialized_fields())
 
-    def test_serialized_external_task_marker(self):
+    def test_serialized_external_task_marker(self) -> None:
         dag = DAG("test_serialized_external_task_marker", schedule=None, start_date=DEFAULT_DATE)
         task = ExternalTaskMarker(
             task_id="parent_task",
@@ -2200,7 +2200,7 @@ class TestExternalTaskMarker:
             pytest.param("2026-10-01", pendulum.datetime(2026, 10, 1), id="date-only-is-utc"),
         ],
     )
-    def test_external_clear_target_uses_rendered_fields(self, rendered_logical_date, expected):
+    def test_external_clear_target_uses_rendered_fields(self, rendered_logical_date, expected) -> None:
         marker = ExternalTaskMarker(
             task_id="mark",
             external_dag_id="child",
@@ -2229,7 +2229,7 @@ class TestExternalTaskMarker:
             marker.get_external_clear_target(context={})
 
     @pytest.mark.skipif(ExternalClearTarget is None, reason="Airflow without cross-Dag clear targets")
-    def test_external_clear_target_without_a_date_leaves_it_to_the_run(self):
+    def test_external_clear_target_without_a_date_leaves_it_to_the_run(self) -> None:
         marker = ExternalTaskMarker(task_id="mark", external_dag_id="child", external_task_id="wait")
 
         target = marker.get_external_clear_target(context={"logical_date": pendulum.datetime(2026, 10, 1, 5)})
@@ -2237,7 +2237,7 @@ class TestExternalTaskMarker:
         assert target == ExternalClearTarget(dag_id="child", task_id="wait", logical_date=None)
 
     @pytest.mark.skipif(ExternalClearTarget is None, reason="Airflow without cross-Dag clear targets")
-    def test_default_marker_renders_in_a_run_without_a_logical_date(self):
+    def test_default_marker_renders_in_a_run_without_a_logical_date(self) -> None:
         with DAG("marker_without_logical_date"):
             marker = ExternalTaskMarker(task_id="mark", external_dag_id="child", external_task_id="wait")
         context = {"params": {}}
@@ -2247,7 +2247,7 @@ class TestExternalTaskMarker:
         assert marker.get_external_clear_target(context=context).logical_date is None
 
     @pytest.mark.skipif(ExternalClearTarget is None, reason="Airflow without cross-Dag clear targets")
-    def test_external_clear_target_uses_a_logical_date_rendered_as_a_datetime(self):
+    def test_external_clear_target_uses_a_logical_date_rendered_as_a_datetime(self) -> None:
         marker = ExternalTaskMarker(
             task_id="mark",
             external_dag_id="child",
@@ -2279,7 +2279,7 @@ class TestExternalTaskMarker:
             ),
         ],
     )
-    def test_marker_target_known_at_parse_time_skips_the_worker(self, kwargs, expected_date):
+    def test_marker_target_known_at_parse_time_skips_the_worker(self, kwargs, expected_date) -> None:
         with DAG("marker_targets"):
             marker = ExternalTaskMarker(
                 task_id="mark", external_dag_id="child", external_task_id="wait", **kwargs
@@ -2299,7 +2299,7 @@ class TestExternalTaskMarker:
             pytest.param({"logical_date": "not a date"}, id="bad-literal-date-left-to-the-worker"),
         ],
     )
-    def test_marker_that_needs_rendering_runs_on_a_worker(self, kwargs):
+    def test_marker_that_needs_rendering_runs_on_a_worker(self, kwargs) -> None:
         with DAG("marker_targets"):
             marker = ExternalTaskMarker(
                 task_id="mark", **{"external_dag_id": "child", "external_task_id": "wait", **kwargs}
@@ -2309,7 +2309,7 @@ class TestExternalTaskMarker:
         assert marker.inherits_from_empty_operator is False
 
     @pytest.mark.skipif(ExternalClearTarget is None, reason="Airflow without cross-Dag clear targets")
-    def test_mapped_marker_runs_on_a_worker(self):
+    def test_mapped_marker_runs_on_a_worker(self) -> None:
         with DAG("mapped_marker"):
             marker = ExternalTaskMarker.partial(task_id="mark", external_dag_id="child").expand(
                 external_task_id=["a", "b"]
@@ -2318,7 +2318,7 @@ class TestExternalTaskMarker:
         assert marker.inherits_from_empty_operator is False
 
     @pytest.mark.skipif(ExternalClearTarget is None, reason="Airflow without cross-Dag clear targets")
-    def test_marker_reads_templates_with_the_dag_delimiters(self):
+    def test_marker_reads_templates_with_the_dag_delimiters(self) -> None:
         with DAG(
             "marker_delimiters",
             jinja_environment_kwargs={"variable_start_string": "[[", "variable_end_string": "]]"},
@@ -2334,7 +2334,7 @@ class TestExternalTaskMarker:
         assert templated.external_clear_target is None
 
     @pytest.mark.skipif(ExternalClearTarget is None, reason="Airflow without cross-Dag clear targets")
-    def test_marker_target_known_at_parse_time_is_stored_with_the_dag(self):
+    def test_marker_target_known_at_parse_time_is_stored_with_the_dag(self) -> None:
         with DAG("marker_stored") as dag:
             ExternalTaskMarker(
                 task_id="mark", external_dag_id="child", external_task_id="wait", recursion_depth=3
@@ -2567,7 +2567,7 @@ def clear_tasks(
 
 
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Different test for 3.0+")
-def test_external_task_marker_transitive(dag_bag_ext):
+def test_external_task_marker_transitive(dag_bag_ext) -> None:
     """
     Test clearing tasks across DAGs.
     """
@@ -2582,7 +2582,7 @@ def test_external_task_marker_transitive(dag_bag_ext):
 
 
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Different test for 3.0+")
-def test_external_task_marker_clear_activate(dag_bag_parent_child):
+def test_external_task_marker_clear_activate(dag_bag_parent_child) -> None:
     """
     Test clearing tasks across DAGs and make sure the right DagRuns are activated.
     """
@@ -2618,7 +2618,7 @@ def test_external_task_marker_clear_activate(dag_bag_parent_child):
 
 
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Different test for 3.0+")
-def test_external_task_marker_future(dag_bag_ext):
+def test_external_task_marker_future(dag_bag_ext) -> None:
     """
     Test clearing tasks with no end_date. This is the case when users clear tasks with
     Future, Downstream and Recursive selected.
@@ -2643,7 +2643,7 @@ def test_external_task_marker_future(dag_bag_ext):
 
 
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Different test for 3.0+")
-def test_external_task_marker_exception(dag_bag_ext):
+def test_external_task_marker_exception(dag_bag_ext) -> None:
     """
     Clearing across multiple DAGs should raise AirflowException if more levels are being cleared
     than allowed by the recursion_depth of the first ExternalTaskMarker being cleared.
@@ -2732,7 +2732,7 @@ def dag_bag_cyclic():
 
 
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Different test for 3.0+")
-def test_external_task_marker_cyclic_deep(dag_bag_cyclic):
+def test_external_task_marker_cyclic_deep(dag_bag_cyclic) -> None:
     """
     Tests clearing across multiple DAGs that have cyclic dependencies. AirflowException should be
     raised.
@@ -2746,7 +2746,7 @@ def test_external_task_marker_cyclic_deep(dag_bag_cyclic):
 
 
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Different test for 3.0+")
-def test_external_task_marker_cyclic_shallow(dag_bag_cyclic):
+def test_external_task_marker_cyclic_shallow(dag_bag_cyclic) -> None:
     """
     Tests clearing across multiple DAGs that have cyclic dependencies shallower
     than recursion_depth
@@ -2965,7 +2965,7 @@ class TestExternalDagLink:
         url = dag_maker.serialized_dag.get_task("wait").get_extra_links(ti, ExternalDagLink.name)
         assert url.endswith(f"/dags/external_dag/runs/{external_dr.run_id}")
 
-    def test_sensor_link_points_to_external_dag_runs_when_several_runs_matched(self, dag_maker):
+    def test_sensor_link_points_to_external_dag_runs_when_several_runs_matched(self, dag_maker) -> None:
         external_logical_dates = [DEFAULT_DATE - timedelta(days=1), DEFAULT_DATE]
         with dag_maker(
             "external_dag", schedule=None, start_date=DEFAULT_DATE - timedelta(days=1), serialized=True

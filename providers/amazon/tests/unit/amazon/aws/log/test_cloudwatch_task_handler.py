@@ -97,7 +97,7 @@ class TestCloudWatchRemoteLogIOFromConfig:
             ("logging", "delete_local_logs"): "True",
         }
     )
-    def test_from_config(self):
+    def test_from_config(self) -> None:
         subject = CloudWatchRemoteLogIO.from_config()
 
         assert (
@@ -121,7 +121,7 @@ class TestCloudWatchRemoteLogIOFromConfig:
             ),
         }
     )
-    def test_from_config_applies_io_kwargs_and_filters_file_handler_kwargs(self):
+    def test_from_config_applies_io_kwargs_and_filters_file_handler_kwargs(self) -> None:
         subject = CloudWatchRemoteLogIO.from_config()
 
         assert subject.log_stream_name == "custom-stream"
@@ -129,16 +129,16 @@ class TestCloudWatchRemoteLogIOFromConfig:
         assert not hasattr(subject, "max_bytes")
 
     @conf_vars({("logging", "remote_task_handler_kwargs"): '["not", "a", "dict"]'})
-    def test_from_config_rejects_non_dict_remote_task_handler_kwargs(self):
+    def test_from_config_rejects_non_dict_remote_task_handler_kwargs(self) -> None:
         with pytest.raises(ValueError, match="remote_task_handler_kwargs"):
             CloudWatchRemoteLogIO.from_config()
 
     @conf_vars({("logging", "remote_base_log_folder"): "cloudwatch://"})
-    def test_from_config_rejects_remote_base_without_log_group_arn(self):
+    def test_from_config_rejects_remote_base_without_log_group_arn(self) -> None:
         with pytest.raises(ValueError, match="log group ARN"):
             CloudWatchRemoteLogIO.from_config()
 
-    def test_provider_registers_cloudwatch_scheme(self):
+    def test_provider_registers_cloudwatch_scheme(self) -> None:
         from airflow.providers_manager import ProvidersManager
 
         manager = ProvidersManager()
@@ -303,7 +303,7 @@ class TestCloudRemoteLogIO:
             # Clear @cache to avoid cross-test contamination.
             airflow.sdk.log.logging_processors.cache_clear()
 
-    def test_upload_deletes_local_log_dir_when_delete_local_copy_true(self):
+    def test_upload_deletes_local_log_dir_when_delete_local_copy_true(self) -> None:
         """upload() with delete_local_copy=True deletes the local log parent directory."""
         assert self.subject.delete_local_copy is True  # attrs default
         dag_dir = self.local_log_location / "dag_id=a"
@@ -317,7 +317,7 @@ class TestCloudRemoteLogIO:
         with conf_vars({("logging", "base_log_folder"): self.local_log_location.as_posix()}):
             self.subject.handler.close()
 
-    def test_upload_does_not_delete_when_delete_local_copy_false(self):
+    def test_upload_does_not_delete_when_delete_local_copy_false(self) -> None:
         """upload() with delete_local_copy=False leaves local files untouched."""
         self.subject.delete_local_copy = False
         dag_dir = self.local_log_location / "dag_id=a"
@@ -330,7 +330,7 @@ class TestCloudRemoteLogIO:
         with conf_vars({("logging", "base_log_folder"): self.local_log_location.as_posix()}):
             self.subject.handler.close()
 
-    def test_upload_handles_absolute_path(self):
+    def test_upload_handles_absolute_path(self) -> None:
         """upload() resolves an absolute path to the correct parent directory."""
         dag_dir = self.local_log_location / "dag_id=a"
         assert dag_dir.exists()
@@ -343,7 +343,7 @@ class TestCloudRemoteLogIO:
         with conf_vars({("logging", "base_log_folder"): self.local_log_location.as_posix()}):
             self.subject.handler.close()
 
-    def test_upload_skips_deletion_outside_base_log_folder(self):
+    def test_upload_skips_deletion_outside_base_log_folder(self) -> None:
         """upload() logs a warning and skips deletion for paths outside base_log_folder."""
         outside_path = "/tmp/evil/../../../etc/passwd"
         with conf_vars({("logging", "base_log_folder"): self.local_log_location.as_posix()}):
@@ -354,7 +354,7 @@ class TestCloudRemoteLogIO:
 
     @mock.patch("airflow.sdk.log.relative_path_from_logger")
     @mock.patch.object(CloudWatchRemoteLogIO, "handler", new_callable=mock.PropertyMock)
-    def test_processors_skip_log_file_outside_base_log_folder(self, mock_handler, mock_relative_path):
+    def test_processors_skip_log_file_outside_base_log_folder(self, mock_handler, mock_relative_path) -> None:
         mock_relative_path.side_effect = ValueError("'/elsewhere/x.log' is not in the subpath of '/logs'")
         subject = CloudWatchRemoteLogIO(
             base_log_folder=self.local_log_location,
@@ -368,7 +368,7 @@ class TestCloudRemoteLogIO:
         mock_handler.return_value.handle.assert_not_called()
 
     @time_machine.travel(timezone.datetime(2025, 3, 27, 21, 58, 1, 2345), tick=False)
-    def test_log_message(self):
+    def test_log_message(self) -> None:
         # Use a context instead of a decorator on the test method because we need access to self to
         # get the path from the setup method.
         with conf_vars({("logging", "base_log_folder"): self.local_log_location.as_posix()}):
@@ -397,7 +397,7 @@ class TestCloudRemoteLogIO:
             ]
 
     @time_machine.travel(timezone.datetime(2025, 3, 27, 21, 58, 1, 2345), tick=False)
-    def test_log_message_after_handler_closed_by_dictconfig(self):
+    def test_log_message_after_handler_closed_by_dictconfig(self) -> None:
         # configure_logging() ends in logging.config.dictConfig(), whose
         # _clearExistingHandlers closes every handler in logging._handlerList,
         # including the streaming watchtower handler built moments earlier. The
@@ -425,7 +425,7 @@ class TestCloudRemoteLogIO:
             ]
 
     @time_machine.travel(timezone.datetime(2025, 3, 27, 21, 58, 1, 2345), tick=False)
-    def test_interleave_logs_dedupes_local_and_cloudwatch_lines(self, tmp_path):
+    def test_interleave_logs_dedupes_local_and_cloudwatch_lines(self, tmp_path) -> None:
         import structlog
 
         from airflow.utils.log.file_task_handler import _interleave_logs
@@ -482,7 +482,7 @@ class TestCloudRemoteLogIO:
             ),
         ],
     )
-    def test_parse_log_event_preserves_stored_timestamp(self, raw_message, expected_timestamp):
+    def test_parse_log_event_preserves_stored_timestamp(self, raw_message, expected_timestamp) -> None:
         ts_ms = datetime_to_epoch_utc_ms(timezone.datetime(2025, 3, 27, 21, 58, 1, 2345))
         parsed = json.loads(
             _subject()._parse_log_event_as_dumped_json({"timestamp": ts_ms, "message": raw_message})
@@ -490,7 +490,7 @@ class TestCloudRemoteLogIO:
         assert parsed["timestamp"] == expected_timestamp
 
     @time_machine.travel(timezone.datetime(2025, 3, 27, 22, 0, 0), tick=False)
-    def test_datetime_timestamp_sets_cloudwatch_event_time(self, tmp_path):
+    def test_datetime_timestamp_sets_cloudwatch_event_time(self, tmp_path) -> None:
         import structlog
 
         rel = "dag_id=d/run_id=r/task_id=t/attempt=1.log"
@@ -517,7 +517,7 @@ class TestCloudRemoteLogIO:
         assert len(events) == 1
         assert events[0]["timestamp"] == datetime_to_epoch_utc_ms(event_dt)
 
-    def test_handler_not_rebuilt_after_close(self):
+    def test_handler_not_rebuilt_after_close(self) -> None:
         # Once the IO has been closed, a closed handler must NOT be rebuilt: a record arriving
         # after teardown should be dropped silently rather than spin up an orphan handler and its
         # background queue thread. Only dictConfig closing it mid-task should trigger a rebuild.
@@ -538,7 +538,7 @@ class TestCloudRemoteLogIO:
             pytest.param("triggers/trigger_id=8/", [], id="without-streams"),
         ],
     )
-    def test_stream_of_a_directory_reads_the_streams_under_it(self, path, expected):
+    def test_stream_of_a_directory_reads_the_streams_under_it(self, path, expected) -> None:
         _put_events(
             "tasks",
             {
@@ -555,7 +555,7 @@ class TestCloudRemoteLogIO:
         assert sorted(_events(logs)) == sorted(expected)
 
     @mock.patch.object(CloudWatchRemoteLogIO, "_list_log_stream_names", autospec=True)
-    def test_stream_of_a_directory_raises_when_listing_fails(self, mock_list):
+    def test_stream_of_a_directory_raises_when_listing_fails(self, mock_list) -> None:
         mock_list.side_effect = ClientError({"Error": {"Code": "AccessDenied"}}, "DescribeLogStreams")
 
         with pytest.raises(ClientError, match="AccessDenied"):
@@ -590,14 +590,14 @@ class TestCloudRemoteLogIO:
         assert get_events.call_count == expected_calls
         assert all(c.kwargs["startFromHead"] is False for c in get_events.call_args_list)
 
-    def test_get_cloudwatch_logs_tail_of_a_missing_stream_yields_hint(self):
+    def test_get_cloudwatch_logs_tail_of_a_missing_stream_yields_hint(self) -> None:
         boto3.client("logs", region_name="us-west-2").create_log_group(logGroupName="tasks")
 
         (event,) = _subject().get_cloudwatch_logs_tail("triggers/trigger_id=7/x.log", None, tail_lines=10)
 
         assert event["message"].startswith("No log stream found in CloudWatch (log_group=tasks, ")
 
-    def test_get_cloudwatch_logs_tail_other_client_error_propagates(self):
+    def test_get_cloudwatch_logs_tail_other_client_error_propagates(self) -> None:
         subject = _subject()
         error = ClientError({"Error": {"Code": "AccessDeniedException"}}, "GetLogEvents")
 
@@ -646,7 +646,7 @@ class TestCloudRemoteLogIO:
         assert _events(logs) == expected
 
     @mock.patch.object(CloudWatchRemoteLogIO, "_list_log_stream_names", autospec=True)
-    def test_stream_reads_the_exact_stream_when_listing_fails(self, mock_list):
+    def test_stream_reads_the_exact_stream_when_listing_fails(self, mock_list) -> None:
         mock_list.side_effect = ClientError({"Error": {"Code": "ThrottlingException"}}, "DescribeLogStreams")
         _put_events("tasks", {"dag_id=a/attempt=1.log": ["w"]})
         ti = mock.create_autospec(TaskInstance, instance=True, state=State.SUCCESS, end_date=None)
@@ -678,7 +678,7 @@ class TestCloudRemoteLogIO:
         return names
 
     @_spy_list_log_stream_names
-    def test_stream_lists_a_deferred_task_log_once(self, mock_list):
+    def test_stream_lists_a_deferred_task_log_once(self, mock_list) -> None:
         names = self._put_trigger_streams()
         subject = _subject()
 
@@ -700,7 +700,7 @@ class TestCloudRemoteLogIO:
             pytest.param(JobState.RUNNING, id="stale-heartbeat"),
         ],
     )
-    def test_stream_reads_the_triggerer_stream_when_its_job_is_not_alive(self, job_state):
+    def test_stream_reads_the_triggerer_stream_when_its_job_is_not_alive(self, job_state) -> None:
         names = self._put_trigger_streams()
         subject = _subject()
         job = Job(
@@ -725,7 +725,7 @@ class TestCloudRemoteLogIO:
         ],
     )
     @_spy_list_log_stream_names
-    def test_stream_lists_again_when_the_state_or_triggerer_job_changes(self, mock_list, second_ti):
+    def test_stream_lists_again_when_the_state_or_triggerer_job_changes(self, mock_list, second_ti) -> None:
         names = self._put_trigger_streams()
         subject = _subject()
 
@@ -737,7 +737,7 @@ class TestCloudRemoteLogIO:
 
     @mock.patch("airflow.providers.amazon.aws.log.cloudwatch_task_handler._STREAM_NAMES_TTL", 0)
     @_spy_list_log_stream_names
-    def test_stream_lists_again_once_the_listing_expires(self, mock_list):
+    def test_stream_lists_again_once_the_listing_expires(self, mock_list) -> None:
         self._put_trigger_streams()
         subject = _subject()
 
@@ -747,7 +747,7 @@ class TestCloudRemoteLogIO:
         assert mock_list.call_count == 2
 
     @mock.patch.object(CloudWatchRemoteLogIO, "_list_log_stream_names", autospec=True)
-    def test_stream_does_not_keep_a_failed_listing(self, mock_list):
+    def test_stream_does_not_keep_a_failed_listing(self, mock_list) -> None:
         names = self._put_trigger_streams()
         mock_list.side_effect = [
             ClientError({"Error": {"Code": "ThrottlingException"}}, "DescribeLogStreams"),
@@ -770,7 +770,7 @@ class TestCloudRemoteLogIO:
         ],
     )
     @_spy_list_log_stream_names
-    def test_stream_does_not_keep_a_folder_or_no_ti_listing(self, mock_list, path, expected_calls):
+    def test_stream_does_not_keep_a_folder_or_no_ti_listing(self, mock_list, path, expected_calls) -> None:
         self._put_trigger_streams()
         subject = _subject()
 
@@ -853,14 +853,14 @@ class TestCloudwatchTaskHandler:
 
         self.clear_db()
 
-    def test_hook(self):
+    def test_hook(self) -> None:
         assert isinstance(self.cloudwatch_task_handler.hook, AwsLogsHook)
 
-    def test_handler(self):
+    def test_handler(self) -> None:
         self.cloudwatch_task_handler.set_context(self.ti)
         assert isinstance(self.cloudwatch_task_handler.handler, CloudWatchLogHandler)
 
-    def test_write(self):
+    def test_write(self) -> None:
         handler = self.cloudwatch_task_handler
         handler.set_context(self.ti)
         messages = [str(i) for i in range(10)]
@@ -873,7 +873,7 @@ class TestCloudwatchTaskHandler:
     # TODO: Remove when we stop testing for 2.11 compatibility
     @conf_vars({("core", "use_historical_filename_templates"): "True"})
     @time_machine.travel(timezone.datetime(2025, 3, 27, 21, 58, 1, 2345), tick=False)
-    def test_read(self, monkeypatch):
+    def test_read(self, monkeypatch) -> None:
         # Confirmed via AWS Support call:
         # CloudWatch events must be ordered chronologically otherwise
         # boto3 put_log_event API throws InvalidParameterException
@@ -943,7 +943,7 @@ class TestCloudwatchTaskHandler:
     # TODO: Remove when we stop testing for 2.11 compatibility
     @conf_vars({("core", "use_historical_filename_templates"): "True"})
     @mock.patch.object(CloudWatchRemoteLogIO, "_list_log_stream_names", autospec=True)
-    def test_read_remote_logs_does_not_list_log_streams(self, mock_list):
+    def test_read_remote_logs_does_not_list_log_streams(self, mock_list) -> None:
         generate_log_events(
             self.conn,
             self.remote_log_group,
@@ -968,7 +968,7 @@ class TestCloudwatchTaskHandler:
         ],
     )
     @mock.patch.object(AwsLogsHook, "get_log_events")
-    def test_get_cloudwatch_logs(self, mock_get_log_events, end_date, expected_end_time):
+    def test_get_cloudwatch_logs(self, mock_get_log_events, end_date, expected_end_time) -> None:
         self.ti.end_date = end_date
         self.cloudwatch_task_handler.io.get_cloudwatch_logs(self.remote_log_stream, self.ti)
         mock_get_log_events.assert_called_once_with(
@@ -1057,7 +1057,7 @@ class TestCloudwatchTaskHandler:
                     {"message": expected_serialized_output, "timestamp": ANY}
                 )
 
-    def test_close_prevents_duplicate_calls(self):
+    def test_close_prevents_duplicate_calls(self) -> None:
         with mock.patch("watchtower.CloudWatchLogHandler.close") as mock_log_handler_close:
             with mock.patch("airflow.utils.log.file_task_handler.FileTaskHandler.set_context"):
                 with mock.patch.object(self.cloudwatch_task_handler.io, "upload"):
@@ -1067,7 +1067,7 @@ class TestCloudwatchTaskHandler:
 
                     mock_log_handler_close.assert_called_once()
 
-    def test_set_context_stores_ti_and_log_relative_path(self):
+    def test_set_context_stores_ti_and_log_relative_path(self) -> None:
         """set_context() stores the task instance and rendered log path for use in close()."""
         self.cloudwatch_task_handler.set_context(self.ti)
 
@@ -1077,7 +1077,7 @@ class TestCloudwatchTaskHandler:
             self.cloudwatch_task_handler.log_relative_path == self.cloudwatch_task_handler.io.log_stream_name
         )
 
-    def test_close_calls_upload_once(self):
+    def test_close_calls_upload_once(self) -> None:
         """close() calls io.upload() exactly once, even when called multiple times."""
         with mock.patch("airflow.utils.log.file_task_handler.FileTaskHandler.set_context"):
             with mock.patch.object(self.cloudwatch_task_handler.io, "upload") as mock_upload:
@@ -1090,7 +1090,7 @@ class TestCloudwatchTaskHandler:
                         self.cloudwatch_task_handler.log_relative_path, self.ti
                     )
 
-    def test_close_closes_live_io_handler_after_rebuild(self):
+    def test_close_closes_live_io_handler_after_rebuild(self) -> None:
         """close() closes the handler the IO is currently using, not a stale captured reference."""
         handler = self.cloudwatch_task_handler
         with mock.patch("airflow.utils.log.file_task_handler.FileTaskHandler.set_context"):
@@ -1107,14 +1107,14 @@ class TestCloudwatchTaskHandler:
                 # The live (rebuilt) handler is the one that gets closed, not the stale reference.
                 assert rebuilt.shutting_down is True
 
-    def test_close_skips_upload_without_set_context(self):
+    def test_close_skips_upload_without_set_context(self) -> None:
         """close() without a prior set_context() should not call io.upload()."""
         with mock.patch.object(self.cloudwatch_task_handler.io, "upload") as mock_upload:
             self.cloudwatch_task_handler.close()
             mock_upload.assert_not_called()
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="delete_local_copy only relevant for Airflow 3")
-    def test_close_deletes_local_log_dir(self):
+    def test_close_deletes_local_log_dir(self) -> None:
         """close() after set_context() deletes the local log directory."""
         log_file_path = Path(self.local_log_location) / self.remote_log_stream
         log_file_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1133,7 +1133,7 @@ class TestCloudwatchTaskHandler:
 
         assert not log_file_path.parent.exists()
 
-    def test_filename_template_for_backward_compatibility(self):
+    def test_filename_template_for_backward_compatibility(self) -> None:
         # filename_template arg support for running the latest provider on airflow 2
         CloudwatchTaskHandler(
             self.local_log_location,
@@ -1141,7 +1141,7 @@ class TestCloudwatchTaskHandler:
             filename_template=None,
         )
 
-    def test_event_to_str(self):
+    def test_event_to_str(self) -> None:
         handler = self.cloudwatch_task_handler
         current_time = int(time.time()) * 1000
         events = [

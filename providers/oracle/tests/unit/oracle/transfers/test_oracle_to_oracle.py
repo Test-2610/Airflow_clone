@@ -24,7 +24,7 @@ from airflow.providers.oracle.transfers.oracle_to_oracle import OracleToOracleOp
 
 
 class TestOracleToOracleTransfer:
-    def test_execute(self):
+    def test_execute(self) -> None:
         oracle_destination_conn_id = "oracle_destination_conn_id"
         destination_table = "destination_table"
         oracle_source_conn_id = "oracle_source_conn_id"

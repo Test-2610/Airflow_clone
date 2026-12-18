@@ -31,7 +31,7 @@ from tests_common.test_utils.compat import DagSerialization
 
 
 class TestPolarisCreateNamespaceOperator:
-    def test_execute(self, catalog_hook):
+    def test_execute(self, catalog_hook) -> None:
         catalog_hook.create_namespace.return_value = {"owner": "x", "location": "s3://l"}
         result = PolarisCreateNamespaceOperator(
             task_id="t", namespace="sales.eu", properties={"owner": "x"}, catalog="lake"
@@ -43,7 +43,7 @@ class TestPolarisCreateNamespaceOperator:
 
 
 class TestPolarisUpdateNamespacePropertiesOperator:
-    def test_execute(self, catalog_hook):
+    def test_execute(self, catalog_hook) -> None:
         catalog_hook.update_namespace_properties.return_value = {
             "updated": ["a"],
             "removed": ["b"],
@@ -57,18 +57,18 @@ class TestPolarisUpdateNamespacePropertiesOperator:
         )
         assert result == {"updated": ["a"], "removed": ["b"], "missing": ["c"]}
 
-    def test_needs_updates_or_removals(self):
+    def test_needs_updates_or_removals(self) -> None:
         with pytest.raises(ValueError, match="updates and/or removals"):
             PolarisUpdateNamespacePropertiesOperator(task_id="t", namespace="sales")
 
 
 class TestPolarisDropNamespaceOperator:
-    def test_execute_defaults_to_skip(self, catalog_hook):
+    def test_execute_defaults_to_skip(self, catalog_hook) -> None:
         catalog_hook.drop_namespace.return_value = False
         assert PolarisDropNamespaceOperator(task_id="t", namespace="sales").execute({}) is False
         catalog_hook.drop_namespace.assert_called_once_with("sales", catalog=None, if_missing="skip")
 
-    def test_namespace_with_contents_fails_without_retry(self, fake_polaris, polaris_conn):
+    def test_namespace_with_contents_fails_without_retry(self, fake_polaris, polaris_conn) -> None:
         fake_polaris.route(
             "DELETE",
             "/api/catalog/v1/lake/namespaces/sales",
@@ -90,7 +90,7 @@ class TestPolarisDropNamespaceOperator:
             op.execute({})
 
 
-def test_operators_serialize():
+def test_operators_serialize() -> None:
     with DAG("polaris_namespace_operators", schedule=None, start_date=datetime(2026, 1, 1)) as dag:
         PolarisCreateNamespaceOperator(
             task_id="create", namespace="{{ params.ns }}", properties={"owner": "x"}

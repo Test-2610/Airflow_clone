@@ -29,7 +29,7 @@ pytestmark = pytest.mark.db_test
 
 @pytest.mark.backend("sqlite")
 @pytest.mark.parametrize("model", [DagProcessorCallback, DagPriorityParsingRequest])
-def test_available_work_looks_up_owner_without_scanning_job_history(session, model):
+def test_available_work_looks_up_owner_without_scanning_job_history(session, model) -> None:
     dialect = session.get_bind().dialect
     query = select(model.id).where(get_available_work_filter(model.processor_job_id)).limit(100)
     sql = query.compile(dialect=dialect, compile_kwargs={"literal_binds": True})

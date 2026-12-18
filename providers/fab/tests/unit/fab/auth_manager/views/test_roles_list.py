@@ -69,7 +69,7 @@ def client_roles_reader(fab_app, user_roles_reader):
 
 @pytest.mark.db_test
 class TestRolesListView:
-    def test_role_model_view(self, client_roles_reader, recwarn):
+    def test_role_model_view(self, client_roles_reader, recwarn) -> None:
         resp = client_roles_reader.get("/roles/list/", follow_redirects=True)
 
         _assert_dataset_deprecation_warning(recwarn)

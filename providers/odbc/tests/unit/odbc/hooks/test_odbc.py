@@ -84,7 +84,7 @@ def raise_argument_error():
 
 
 class TestOdbcHook:
-    def test_driver_in_extra_not_used(self):
+    def test_driver_in_extra_not_used(self) -> None:
         conn_params = dict(extra=json.dumps(dict(Driver="Fake Driver", Fake_Param="Fake Param")))
         hook_params = {"driver": "ParamDriver"}
         hook = mock_db_hook(OdbcHook, conn_params=conn_params, hook_params=hook_params)
@@ -99,7 +99,7 @@ class TestOdbcHook:
         )
         assert hook.odbc_connection_string == expected
 
-    def test_driver_in_both(self):
+    def test_driver_in_both(self) -> None:
         conn_params = dict(extra=json.dumps(dict(Driver="Fake Driver", Fake_Param="Fake Param")))
         hook_params = dict(driver="ParamDriver")
         hook = mock_db_hook(OdbcHook, conn_params=conn_params, hook_params=hook_params)
@@ -114,7 +114,7 @@ class TestOdbcHook:
         )
         assert hook.odbc_connection_string == expected
 
-    def test_dsn_in_extra(self):
+    def test_dsn_in_extra(self) -> None:
         conn_params = dict(extra=json.dumps(dict(DSN="MyDSN", Fake_Param="Fake Param")))
         hook = mock_db_hook(OdbcHook, conn_params=conn_params)
         expected = (
@@ -122,7 +122,7 @@ class TestOdbcHook:
         )
         assert hook.odbc_connection_string == expected
 
-    def test_dsn_in_both(self):
+    def test_dsn_in_both(self) -> None:
         conn_params = dict(extra=json.dumps(dict(DSN="MyDSN", Fake_Param="Fake Param")))
         hook_params = dict(driver="ParamDriver", dsn="ParamDSN")
         hook = mock_db_hook(OdbcHook, conn_params=conn_params, hook_params=hook_params)
@@ -138,7 +138,7 @@ class TestOdbcHook:
         )
         assert hook.odbc_connection_string == expected
 
-    def test_get_uri(self):
+    def test_get_uri(self) -> None:
         conn_params = dict(extra=json.dumps(dict(DSN="MyDSN", Fake_Param="Fake Param")))
         hook_params = dict(dsn="ParamDSN")
         hook = mock_db_hook(OdbcHook, conn_params=conn_params, hook_params=hook_params)
@@ -148,7 +148,7 @@ class TestOdbcHook:
         expected = "mssql+pyodbc:///?odbc_connect=" + uri_param
         assert hook.get_uri() == expected
 
-    def test_connect_kwargs_from_hook(self):
+    def test_connect_kwargs_from_hook(self) -> None:
         hook = mock_db_hook(
             OdbcHook,
             hook_params=dict(
@@ -168,7 +168,7 @@ class TestOdbcHook:
             "autocommit": False,
         }
 
-    def test_connect_kwargs_from_conn(self):
+    def test_connect_kwargs_from_conn(self) -> None:
         extra = json.dumps(
             dict(
                 connect_kwargs={
@@ -189,7 +189,7 @@ class TestOdbcHook:
             "autocommit": True,
         }
 
-    def test_connect_kwargs_from_conn_and_hook(self):
+    def test_connect_kwargs_from_conn_and_hook(self) -> None:
         """
         When connect_kwargs in both hook and conn, should be merged properly.
         Hook beats conn.
@@ -205,7 +205,7 @@ class TestOdbcHook:
             "readonly": True,
         }
 
-    def test_connect_kwargs_bool_from_uri(self):
+    def test_connect_kwargs_bool_from_uri(self) -> None:
         """
         Bools will be parsed from uri as strings
         """
@@ -215,20 +215,20 @@ class TestOdbcHook:
             "ansi": True,
         }
 
-    def test_driver(self):
+    def test_driver(self) -> None:
         hook = mock_db_hook(OdbcHook, hook_params=dict(driver="Blah driver"))
         assert hook.driver == "Blah driver"
         hook = mock_db_hook(OdbcHook, hook_params=dict(driver="{Blah driver}"))
         assert hook.driver == "Blah driver"
 
-    def test_driver_extra_raises_warning_by_default(self, caplog):
+    def test_driver_extra_raises_warning_by_default(self, caplog) -> None:
         with caplog.at_level(logging.WARNING, logger="airflow.providers.odbc.hooks.test_odbc"):
             driver = mock_db_hook(OdbcHook, conn_params=dict(extra='{"driver": "Blah driver"}')).driver
             assert "You have supplied 'driver' via connection extra but it will not be used" in caplog.text
             assert driver is None
 
     @mock.patch.dict("os.environ", {"AIRFLOW__PROVIDERS_ODBC__ALLOW_DRIVER_IN_EXTRA": "TRUE"})
-    def test_driver_extra_works_when_allow_driver_extra(self):
+    def test_driver_extra_works_when_allow_driver_extra(self) -> None:
         hook = mock_db_hook(
             OdbcHook,
             conn_params=dict(extra='{"driver": "Blah driver"}'),
@@ -236,7 +236,7 @@ class TestOdbcHook:
         )
         assert hook.driver == "Blah driver"
 
-    def test_allow_driver_in_extra_is_declared_in_provider_config(self):
+    def test_allow_driver_in_extra_is_declared_in_provider_config(self) -> None:
         """
         The hook reads ``[providers.odbc] allow_driver_in_extra``. The option has to be declared in
         ``provider.yaml`` so that ``airflow config list`` and the configuration reference know about it.
@@ -247,12 +247,12 @@ class TestOdbcHook:
         assert option["type"] == "boolean"
         assert option["default"] == "False"
 
-    def test_allow_driver_in_extra_default_is_resolved_without_fallback(self):
+    def test_allow_driver_in_extra_default_is_resolved_without_fallback(self) -> None:
         from airflow.providers.common.compat.sdk import conf
 
         assert conf.getboolean("providers.odbc", "allow_driver_in_extra") is False
 
-    def test_default_driver_set(self, caplog):
+    def test_default_driver_set(self, caplog) -> None:
         with (
             patch.object(OdbcHook, "default_driver", "Blah driver"),
             caplog.at_level(logging.WARNING, logger="airflow.providers.odbc.hooks.odbc"),
@@ -261,44 +261,44 @@ class TestOdbcHook:
             assert hook.driver == "Blah driver"
             assert "You have supplied 'driver' via connection extra" not in caplog.text
 
-    def test_driver_extra_works_when_default_driver_set(self):
+    def test_driver_extra_works_when_default_driver_set(self) -> None:
         with patch.object(OdbcHook, "default_driver", "Blah driver"):
             hook = mock_db_hook(OdbcHook)
             assert hook.driver == "Blah driver"
 
-    def test_driver_none_by_default(self):
+    def test_driver_none_by_default(self) -> None:
         hook = mock_db_hook(OdbcHook)
         assert hook.driver is None
 
-    def test_driver_extra_raises_warning_and_returns_default_driver_by_default(self, caplog):
+    def test_driver_extra_raises_warning_and_returns_default_driver_by_default(self, caplog) -> None:
         with patch.object(OdbcHook, "default_driver", "Blah driver"):
             with caplog.at_level(logging.WARNING, logger="airflow.providers.odbc.hooks.test_odbc"):
                 driver = mock_db_hook(OdbcHook, conn_params=dict(extra='{"driver": "Blah driver2"}')).driver
                 assert "have supplied 'driver' via connection extra but it will not be used" in caplog.text
                 assert driver == "Blah driver"
 
-    def test_database(self):
+    def test_database(self) -> None:
         hook = mock_db_hook(OdbcHook, hook_params=dict(database="abc"))
         assert hook.database == "abc"
         hook = mock_db_hook(OdbcHook)
         assert hook.database == "schema"
 
-    def test_sqlalchemy_scheme_default(self):
+    def test_sqlalchemy_scheme_default(self) -> None:
         hook = mock_db_hook(OdbcHook)
         uri = hook.get_uri()
         assert urlsplit(uri).scheme == "mssql+pyodbc"
 
-    def test_sqlalchemy_scheme_param(self):
+    def test_sqlalchemy_scheme_param(self) -> None:
         hook = mock_db_hook(OdbcHook, hook_params=dict(sqlalchemy_scheme="my-scheme"))
         uri = hook.get_uri()
         assert urlsplit(uri).scheme == "my-scheme"
 
-    def test_sqlalchemy_scheme_extra(self):
+    def test_sqlalchemy_scheme_extra(self) -> None:
         hook = mock_db_hook(OdbcHook, conn_params=dict(extra=json.dumps(dict(sqlalchemy_scheme="my-scheme"))))
         uri = hook.get_uri()
         assert urlsplit(uri).scheme == "my-scheme"
 
-    def test_pyodbc_mock(self):
+    def test_pyodbc_mock(self) -> None:
         """Ensure that pyodbc.Row object has a `cursor_description` method.
 
         In subsequent tests, pyodbc.Row is replaced by the 'pyodbc_row_mock' fixture, which implements the
@@ -362,33 +362,33 @@ class TestOdbcHook:
             result = hook.run("SQL", handler=mock_handler)
         assert hook_result == result
 
-    def test_query_no_handler_return_none(self):
+    def test_query_no_handler_return_none(self) -> None:
         hook = mock_db_hook(OdbcHook)
         result = hook.run("SQL")
         assert result is None
 
-    def test_dialect_name_when_resolved_from_sqlalchemy_uri(self):
+    def test_dialect_name_when_resolved_from_sqlalchemy_uri(self) -> None:
         hook = mock_db_hook(OdbcHook)
         assert hook.dialect_name == "mssql"
 
-    def test_dialect_name_when_resolved_from_conn_type(self):
+    def test_dialect_name_when_resolved_from_conn_type(self) -> None:
         hook = mock_db_hook(OdbcHook)
         hook.get_conn().conn_type = "sqlite"
         hook.get_uri = raise_argument_error
         assert hook.dialect_name == "default"
 
-    def test_dialect_name_when_resolved_from_sqlalchemy_scheme_in_extra(self):
+    def test_dialect_name_when_resolved_from_sqlalchemy_scheme_in_extra(self) -> None:
         hook = mock_db_hook(OdbcHook, conn_params={"extra": {"sqlalchemy_scheme": "mssql+pymssql"}})
         hook.get_uri = raise_argument_error
         assert hook.dialect_name == "mssql"
 
-    def test_dialect_name_when_resolved_from_dialect_in_extra(self):
+    def test_dialect_name_when_resolved_from_dialect_in_extra(self) -> None:
         hook = mock_db_hook(OdbcHook, conn_params={"extra": {"dialect": "oracle"}})
         hook.get_uri = raise_argument_error
         assert hook.dialect_name == "oracle"
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-    def test_run_hook_lineage(self, mock_send_lineage):
+    def test_run_hook_lineage(self, mock_send_lineage) -> None:
         hook = mock_db_hook(OdbcHook)
         sql = "SELECT 1"
         hook.run(sql)
@@ -401,7 +401,7 @@ class TestOdbcHook:
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df")
-    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage):
+    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage) -> None:
         hook = mock_db_hook(OdbcHook)
         sql = "SELECT 1"
         hook.get_df(sql, df_type="pandas")
@@ -414,7 +414,7 @@ class TestOdbcHook:
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df_by_chunks")
-    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage):
+    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage) -> None:
         hook = mock_db_hook(OdbcHook)
         sql = "SELECT 1"
         parameters = ("x",)
@@ -426,7 +426,7 @@ class TestOdbcHook:
         assert call_kw["sql"] == sql
         assert call_kw["sql_parameters"] == parameters
 
-    def test_get_sqlalchemy_engine_verify_creator_is_being_used(self):
+    def test_get_sqlalchemy_engine_verify_creator_is_being_used(self) -> None:
         hook = mock_db_hook(OdbcHook, conn_params={"extra": {"sqlalchemy_scheme": "sqlite"}})
 
         with sqlite3.connect(":memory:") as connection:

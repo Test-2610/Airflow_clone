@@ -36,7 +36,7 @@ def patch_hook(monkeypatch):
 
 @mock_aws
 class TestEcrHook:
-    def test_service_type(self):
+    def test_service_type(self) -> None:
         """Test expected boto3 client type."""
         assert EcrHook().client_type == "ecr"
 
@@ -48,7 +48,7 @@ class TestEcrHook:
             pytest.param([], id="empty-list"),
         ],
     )
-    def test_get_temporary_credentials_default_account_id(self, patch_hook, accounts_ids):
+    def test_get_temporary_credentials_default_account_id(self, patch_hook, accounts_ids) -> None:
         """Test different types of empty account/registry ids."""
         result = EcrHook().get_temporary_credentials(registry_ids=accounts_ids)
         assert len(result) == 1
@@ -79,7 +79,7 @@ class TestEcrHook:
             pytest.param(["999888777666", "333366669999", "777"], id="custom-accounts-ids"),
         ],
     )
-    def test_get_temporary_credentials_multiple_account_ids(self, patch_hook, accounts_ids):
+    def test_get_temporary_credentials_multiple_account_ids(self, patch_hook, accounts_ids) -> None:
         """Test multiple account ids in the single method call."""
         expected_creds = len(accounts_ids)
         result = EcrHook().get_temporary_credentials(registry_ids=accounts_ids)
@@ -96,7 +96,7 @@ class TestEcrHook:
         ],
     )
     @mock.patch("airflow.providers.amazon.aws.hooks.ecr.mask_secret")
-    def test_get_temporary_credentials_mask_secrets(self, mock_masker, patch_hook, accounts_ids):
+    def test_get_temporary_credentials_mask_secrets(self, mock_masker, patch_hook, accounts_ids) -> None:
         """Test masking passwords."""
         result = EcrHook().get_temporary_credentials(registry_ids=accounts_ids)
         assert mock_masker.call_args_list == [mock.call(cr.password) for cr in result]

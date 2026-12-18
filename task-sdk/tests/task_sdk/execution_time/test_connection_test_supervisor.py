@@ -53,7 +53,7 @@ class TestSuperviseConnectionTest:
         ],
         ids=["success", "failure"],
     )
-    def test_reports_state_from_hook_result(self, MockClient, hook_result, expected_final):
+    def test_reports_state_from_hook_result(self, MockClient, hook_result, expected_final) -> None:
         mock_client = MockClient.return_value
         mock_client.connection_tests.get_connection.return_value = ConnectionTestConnectionResponse(
             conn_id="test_conn",
@@ -82,7 +82,7 @@ class TestSuperviseConnectionTest:
         ],
         ids=["generic_exception", "timeout"],
     )
-    def test_reports_failed_on_hook_exception(self, MockClient, exception, msg_substring):
+    def test_reports_failed_on_hook_exception(self, MockClient, exception, msg_substring) -> None:
         mock_client = MockClient.return_value
         mock_client.connection_tests.get_connection.return_value = ConnectionTestConnectionResponse(
             conn_id="test_conn",
@@ -100,7 +100,7 @@ class TestSuperviseConnectionTest:
         assert last.args[1] == ConnectionTestState.FAILED
         assert msg_substring in last.args[2]
 
-    def test_connection_not_found_via_execution_api(self, MockClient):
+    def test_connection_not_found_via_execution_api(self, MockClient) -> None:
         mock_client = MockClient.return_value
         mock_client.connection_tests.get_connection.side_effect = RuntimeError("not found")
 
@@ -110,7 +110,7 @@ class TestSuperviseConnectionTest:
         assert last.args[1] == ConnectionTestState.FAILED
         assert "Connection test failed unexpectedly" in last.args[2]
 
-    def test_connection_fields_passed_correctly(self, MockClient):
+    def test_connection_fields_passed_correctly(self, MockClient) -> None:
         mock_client = MockClient.return_value
         mock_client.connection_tests.get_connection.return_value = ConnectionTestConnectionResponse(
             conn_id="full_conn",
@@ -171,7 +171,7 @@ class TestSuperviseConnectionTest:
             == ConnectionTestState.SUCCESS
         )
 
-    def test_preset_contextvar_is_reset_on_exception(self, MockClient):
+    def test_preset_contextvar_is_reset_on_exception(self, MockClient) -> None:
         from airflow.sdk.execution_time.context import _preset_connections
 
         mock_client = MockClient.return_value
@@ -363,7 +363,7 @@ class TestSuperviseConnectionTest:
         mock_incr.assert_called_once_with("connection_test.failed", tags=expected_tags)
 
     @mock.patch("airflow.sdk.execution_time.connection_test_supervisor.stats.incr")
-    def test_emits_team_name_on_pre_fetch_failure(self, mock_incr, MockClient):
+    def test_emits_team_name_on_pre_fetch_failure(self, mock_incr, MockClient) -> None:
         """Failures before GET /connection still include workload team_name on the failed metric."""
         mock_client = MockClient.return_value
         mock_client.connection_tests.get_connection.side_effect = RuntimeError("not found")

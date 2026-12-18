@@ -85,7 +85,7 @@ class TestEmrContainerOperator:
         "check_query_status",
         side_effect=["PENDING", "PENDING", "SUBMITTED", "RUNNING", "COMPLETED"],
     )
-    def test_execute_with_polling(self, mock_check_query_status, mocked_hook_client):
+    def test_execute_with_polling(self, mock_check_query_status, mocked_hook_client) -> None:
         # Mock out the emr_client creator
         mocked_hook_client.start_job_run.return_value = SUBMIT_JOB_SUCCESS_RETURN
         assert self.emr_container.execute(None) == "job123456"
@@ -112,7 +112,7 @@ class TestEmrContainerOperator:
         "check_query_status",
         side_effect=["PENDING", "PENDING", "SUBMITTED", "RUNNING", "COMPLETED"],
     )
-    def test_execute_with_polling_timeout(self, mock_check_query_status, mocked_hook_client):
+    def test_execute_with_polling_timeout(self, mock_check_query_status, mocked_hook_client) -> None:
         # Mock out the emr_client creator
         mocked_hook_client.start_job_run.return_value = SUBMIT_JOB_SUCCESS_RETURN
 
@@ -139,7 +139,7 @@ class TestEmrContainerOperator:
     @mock.patch.object(
         EmrContainerHook, "check_query_status", return_value=EmrContainerHook.INTERMEDIATE_STATES[0]
     )
-    def test_operator_defer(self, mock_submit_job, mock_check_query_status, wait_for_completion):
+    def test_operator_defer(self, mock_submit_job, mock_check_query_status, wait_for_completion) -> None:
         """Test the execute method raise TaskDeferred if running operator in deferrable mode"""
         self.emr_container.deferrable = True
         self.emr_container.wait_for_completion = wait_for_completion
@@ -156,7 +156,7 @@ class TestEmrContainerOperator:
     @mock.patch.object(
         EmrContainerHook, "check_query_status", return_value=EmrContainerHook.INTERMEDIATE_STATES[0]
     )
-    def test_operator_defer_with_timeout(self, mock_submit_job, mock_check_query_status):
+    def test_operator_defer_with_timeout(self, mock_submit_job, mock_check_query_status) -> None:
         self.emr_container.deferrable = True
         self.emr_container.max_polling_attempts = 1000
 
@@ -168,12 +168,12 @@ class TestEmrContainerOperator:
         assert trigger.waiter_delay == self.emr_container.poll_interval
         assert trigger.attempts == self.emr_container.max_polling_attempts
 
-    def test_execute_complete_returns_job_id_on_success(self):
+    def test_execute_complete_returns_job_id_on_success(self) -> None:
         event = {"status": "success", "job_id": "test_job_id"}
         result = self.emr_container.execute_complete(context=None, event=event)
         assert result == "test_job_id"
 
-    def test_execute_complete_raises_on_error_event(self):
+    def test_execute_complete_raises_on_error_event(self) -> None:
         event = {"status": "error", "message": "Job failed", "job_id": "test_job_id"}
         with pytest.raises(AirflowException, match="Error while running job"):
             self.emr_container.execute_complete(context=None, event=event)
@@ -190,7 +190,7 @@ class TestEmrContainerOperator:
             poll_interval=0,
         )
 
-    def test_default_client_request_token_not_generated_at_construction(self):
+    def test_default_client_request_token_not_generated_at_construction(self) -> None:
         operator = self._make_operator_without_token()
         assert operator.client_request_token is None
 
@@ -216,7 +216,7 @@ class TestEmrContainerOperator:
         tokens = [call.args[5] for call in mock_submit_job.call_args_list]
         assert tokens == [GENERATED_UUID, GENERATED_UUID]
 
-    def test_client_request_token_not_templated(self):
+    def test_client_request_token_not_templated(self) -> None:
         assert "client_request_token" not in EmrContainerOperator.template_fields
 
 
@@ -231,7 +231,7 @@ class TestEmrEksCreateClusterOperator:
         )
 
     @mock.patch.object(EmrContainerHook, "create_emr_on_eks_cluster")
-    def test_emr_on_eks_execute_without_failure(self, mock_create_emr_on_eks_cluster):
+    def test_emr_on_eks_execute_without_failure(self, mock_create_emr_on_eks_cluster) -> None:
         mock_create_emr_on_eks_cluster.return_value = "vc1234"
 
         self.emr_container.execute(None)
@@ -242,7 +242,7 @@ class TestEmrEksCreateClusterOperator:
         assert self.emr_container.virtual_cluster_name == "test_virtual_cluster"
 
     @mock.patch.object(EmrContainerHook, "create_emr_on_eks_cluster")
-    def test_emr_on_eks_execute_with_failure(self, mock_create_emr_on_eks_cluster):
+    def test_emr_on_eks_execute_with_failure(self, mock_create_emr_on_eks_cluster) -> None:
         expected_exception_msg = (
             "An error occurred (ValidationException) when calling the "
             "CreateVirtualCluster "
@@ -254,7 +254,7 @@ class TestEmrEksCreateClusterOperator:
             self.emr_container.execute(None)
         assert expected_exception_msg in str(ctx.value)
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.emr_container)
 
 

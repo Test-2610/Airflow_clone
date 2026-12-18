@@ -225,7 +225,7 @@ def _expected_head_request_for(pinned_version: str, ti_id: str) -> _LangSdkReque
 
 
 @pytest.mark.parametrize("pinned_version", ALL_VERSIONS)
-def test_send_msg_downgrades_to_pinned_wire_shape(mock_version_migrator, pinned_version):
+def test_send_msg_downgrades_to_pinned_wire_shape(mock_version_migrator, pinned_version) -> None:
     """Drive ``send_msg`` and confirm the bytes that hit stdin decode to the expected wire-version dict."""
     ws = _new_supervisor(pinned_version)
     ws.send_msg(_HEAD_SUPERVISOR_RESPONSE, request_id=0)
@@ -235,7 +235,7 @@ def test_send_msg_downgrades_to_pinned_wire_shape(mock_version_migrator, pinned_
 
 
 @pytest.mark.parametrize("pinned_version", ALL_VERSIONS)
-def test_handle_requests_upgrades_wire_to_head_shape(mock_version_migrator, pinned_version):
+def test_handle_requests_upgrades_wire_to_head_shape(mock_version_migrator, pinned_version) -> None:
     """Drive ``handle_requests`` with a wire-shape frame and confirm the upgraded body reaches the decoder."""
     ws = _new_supervisor(pinned_version)
     wire = _wire_request_for(pinned_version, ti_id="ti-up")
@@ -250,7 +250,7 @@ def test_handle_requests_upgrades_wire_to_head_shape(mock_version_migrator, pinn
     assert ws.received_msgs == [_expected_head_request_for(pinned_version, ti_id="ti-up")]
 
 
-def test_round_trip_preserves_state_across_multiple_frames(mock_version_migrator):
+def test_round_trip_preserves_state_across_multiple_frames(mock_version_migrator) -> None:
     """
     Send three responses and two requests at the middle pinned version to confirm neither
     direction drops state between frames.
@@ -289,7 +289,7 @@ def test_round_trip_preserves_state_across_multiple_frames(mock_version_migrator
     assert ws.received_msgs == expected_heads
 
 
-def test_no_migration_when_subprocess_schema_version_unset(monkeypatch):
+def test_no_migration_when_subprocess_schema_version_unset(monkeypatch) -> None:
     """
     When ``_subprocess_schema_version`` is ``None`` (the subprocess has not
     negotiated a schema version), ``send_msg`` must send the head-shape body

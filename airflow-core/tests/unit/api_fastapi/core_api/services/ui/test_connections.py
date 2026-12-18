@@ -95,12 +95,12 @@ def make_widget(field, field_name: str) -> ConnectionFormWidgetInfo:
 
 
 class TestMockOptional:
-    def test_mock_optional_is_callable(self):
+    def test_mock_optional_is_callable(self) -> None:
         """MockOptional instances must be callable to satisfy WTForms validator checks."""
         validator = HookMetaService.MockOptional()
         assert callable(validator)
 
-    def test_mock_optional_call_is_noop(self):
+    def test_mock_optional_call_is_noop(self) -> None:
         """Calling MockOptional should be a no-op (returns None)."""
         validator = HookMetaService.MockOptional()
         result = validator(None, None)
@@ -153,7 +153,7 @@ class TestMockBaseField:
             ),
         ],
     )
-    def test_dumped_param_reflects_the_field_arguments(self, field_kwargs, expected_dump):
+    def test_dumped_param_reflects_the_field_arguments(self, field_kwargs, expected_dump) -> None:
         assert HookMetaService.MockStringField(**field_kwargs).param.dump() == expected_dump
 
     @pytest.mark.parametrize(
@@ -166,7 +166,7 @@ class TestMockBaseField:
             ),
         ],
     )
-    def test_validators_are_reflected_in_the_schema(self, validators):
+    def test_validators_are_reflected_in_the_schema(self, validators) -> None:
         field = HookMetaService.MockStringField(label="Some label", validators=validators)
 
         schema = field.param.dump()["schema"]
@@ -174,7 +174,7 @@ class TestMockBaseField:
         assert schema["type"] == ["string", "null"]
         assert schema["enum"] == ["a", "b"]
 
-    def test_widget_and_field_class_are_recorded(self):
+    def test_widget_and_field_class_are_recorded(self) -> None:
         widget = HookMetaService.MockAnyWidget()
         field = HookMetaService.MockStringField(widget=widget)
 
@@ -184,10 +184,10 @@ class TestMockBaseField:
 
 
 class TestMakeStandardFields:
-    def test_returns_none_without_field_behaviour(self):
+    def test_returns_none_without_field_behaviour(self) -> None:
         assert HookMetaService._make_standard_fields(None) is None
 
-    def test_builds_configured_field_behaviours(self):
+    def test_builds_configured_field_behaviours(self) -> None:
         result = HookMetaService._make_standard_fields(
             {
                 "hidden_fields": ["description"],
@@ -207,7 +207,7 @@ class TestMakeStandardFields:
 
 
 class TestConvertExtraFields:
-    def test_dict_fields_are_passed_through_and_grouped_by_connection_type(self):
+    def test_dict_fields_are_passed_through_and_grouped_by_connection_type(self) -> None:
         mysql_foo = {"value": None, "schema": {"type": ["string", "null"]}, "description": None}
         mysql_bar = {"value": "abc", "schema": {}, "description": None}
         ftp_baz = {"value": None, "schema": {}, "description": "Some description"}
@@ -222,7 +222,7 @@ class TestConvertExtraFields:
 
         assert result == {"mysql": {"foo": mysql_foo, "bar": mysql_bar}, "ftp": {"baz": ftp_baz}}
 
-    def test_mocked_wtforms_field_is_dumped(self):
+    def test_mocked_wtforms_field_is_dumped(self) -> None:
         field = HookMetaService.MockStringField(label="Some label")
 
         result = HookMetaService._convert_extra_fields({"extra__mysql__foo": make_widget(field, "foo")})
@@ -262,7 +262,7 @@ class TestConvertExtraFields:
 
         assert result["mysql"]["foo"]["schema"]["title"] == expected_title
 
-    def test_unbound_field_keeps_description_and_default(self):
+    def test_unbound_field_keeps_description_and_default(self) -> None:
         field = UnboundField(StringField, "Some label", description="Some description", default="abc")
 
         result = HookMetaService._convert_extra_fields({"extra__mysql__foo": make_widget(field, "foo")})
@@ -270,14 +270,14 @@ class TestConvertExtraFields:
         assert result["mysql"]["foo"]["description"] == "Some description"
         assert result["mysql"]["foo"]["value"] == "abc"
 
-    def test_unbound_field_reads_the_enum_from_any_of_validators_only(self):
+    def test_unbound_field_reads_the_enum_from_any_of_validators_only(self) -> None:
         field = UnboundField(StringField, "Some label", validators=[object(), AnyOf(["a", "b"])])
 
         result = HookMetaService._convert_extra_fields({"extra__mysql__foo": make_widget(field, "foo")})
 
         assert result["mysql"]["foo"]["schema"]["enum"] == ["a", "b"]
 
-    def test_unknown_field_is_skipped_without_dropping_the_other_widgets(self):
+    def test_unknown_field_is_skipped_without_dropping_the_other_widgets(self) -> None:
         result = HookMetaService._convert_extra_fields(
             {
                 "extra__mysql__foo": make_widget({"schema": {}}, "foo"),
@@ -317,7 +317,7 @@ class TestGetHooksWithMockedFab:
 
         return result, mocked_modules
 
-    def test_providers_manager_is_used_directly_when_fab_is_importable(self):
+    def test_providers_manager_is_used_directly_when_fab_is_importable(self) -> None:
         providers_manager = mock.MagicMock(spec=ProvidersManager)
 
         result, mocked_modules = self.call_without_fab_modules(find_spec_succeeds, lambda: providers_manager)
@@ -336,7 +336,7 @@ class TestGetHooksWithMockedFab:
             pytest.param(find_spec_returns_none, id="spec-not-found"),
         ],
     )
-    def test_missing_fab_dependencies_are_replaced_by_mock_modules(self, find_spec):
+    def test_missing_fab_dependencies_are_replaced_by_mock_modules(self, find_spec) -> None:
         providers_manager = mock.MagicMock(spec=ProvidersManager)
 
         result, mocked_modules = self.call_without_fab_modules(find_spec, lambda: providers_manager)
@@ -383,7 +383,7 @@ class TestHookMetaData:
         HookMetaService.hook_meta_data.cache_clear()
 
     @mock.patch(f"{CONNECTIONS_MODULE}.ProvidersManager", autospec=True)
-    def test_builds_metadata(self, providers_manager):
+    def test_builds_metadata(self, providers_manager) -> None:
         provider_manager = providers_manager.return_value
         provider_manager._connection_form_widgets_from_metadata = {
             "extra__some__token": make_widget({"schema": {}}, "token")

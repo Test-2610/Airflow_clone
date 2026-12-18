@@ -34,12 +34,12 @@ EXPECTED_RAY_JOB_LINK_FORMAT_STR = "http://{cluster_address}/#/jobs/{job_id}"
 
 
 class TestRayJobLink:
-    def test_class_attributes(self):
+    def test_class_attributes(self) -> None:
         assert RayJobLink.key == EXPECTED_RAY_JOB_LINK_KEY
         assert RayJobLink.name == EXPECTED_RAY_JOB_LINK_NAME
         assert RayJobLink.format_str == EXPECTED_RAY_JOB_LINK_FORMAT_STR
 
-    def test_persist(self):
+    def test_persist(self) -> None:
         mock_context = mock.MagicMock()
         mock_context["ti"] = mock.MagicMock()
         mock_context["task"] = mock.MagicMock()

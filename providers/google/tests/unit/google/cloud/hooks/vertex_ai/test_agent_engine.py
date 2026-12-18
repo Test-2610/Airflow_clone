@@ -71,7 +71,7 @@ class TestAgentEngineHookWithDefaultProjectId:
             self.hook = AgentEngineHook(gcp_conn_id=TEST_GCP_CONN_ID)
 
     @mock.patch(AGENT_ENGINE_STRING.format("Client"), autospec=True)
-    def test_get_agent_engine_client(self, mock_client):
+    def test_get_agent_engine_client(self, mock_client) -> None:
         self.hook.get_credentials = mock.Mock(return_value=mock.sentinel.credentials, spec=())
 
         result = self.hook.get_agent_engine_client(project_id=GCP_PROJECT, location=GCP_LOCATION)
@@ -91,7 +91,7 @@ class TestAgentEngineHookWithDefaultProjectId:
             (GCP_LOCATION, False, None),
         ],
     )
-    def test_get_api_endpoint(self, location, is_default_universe, expected):
+    def test_get_api_endpoint(self, location, is_default_universe, expected) -> None:
         self.hook.is_default_universe = mock.create_autospec(
             AgentEngineHook.is_default_universe, return_value=is_default_universe
         )
@@ -99,7 +99,7 @@ class TestAgentEngineHookWithDefaultProjectId:
         assert self.hook._get_api_endpoint(location=location) == expected
 
     @mock.patch(AGENT_ENGINE_STRING.format("ReasoningEngineExecutionServiceClient"), autospec=True)
-    def test_get_reasoning_engine_execution_service_client(self, mock_client):
+    def test_get_reasoning_engine_execution_service_client(self, mock_client) -> None:
         self.hook.get_credentials = mock.Mock(return_value=mock.sentinel.credentials, spec=())
         self.hook.get_client_options = mock.Mock(return_value=mock.sentinel.client_options, spec=())
 
@@ -116,7 +116,7 @@ class TestAgentEngineHookWithDefaultProjectId:
         assert result == mock_client.return_value
 
     @mock.patch(AGENT_ENGINE_STRING.format("AgentEngineHook.get_agent_engine_client"), autospec=True)
-    def test_create_agent_engine(self, mock_get_client):
+    def test_create_agent_engine(self, mock_get_client) -> None:
         result = self.hook.create_agent_engine(
             project_id=GCP_PROJECT,
             location=GCP_LOCATION,
@@ -131,7 +131,7 @@ class TestAgentEngineHookWithDefaultProjectId:
         assert result == mock_get_client.return_value.create.return_value
 
     @mock.patch(AGENT_ENGINE_STRING.format("AgentEngineHook.get_agent_engine_client"), autospec=True)
-    def test_get_agent_engine(self, mock_get_client):
+    def test_get_agent_engine(self, mock_get_client) -> None:
         result = self.hook.get_agent_engine(
             project_id=GCP_PROJECT,
             location=GCP_LOCATION,
@@ -142,7 +142,7 @@ class TestAgentEngineHookWithDefaultProjectId:
         assert result == mock_get_client.return_value.get.return_value
 
     @mock.patch(AGENT_ENGINE_STRING.format("AgentEngineHook.get_agent_engine_client"), autospec=True)
-    def test_get_agent_engine_with_config(self, mock_get_client):
+    def test_get_agent_engine_with_config(self, mock_get_client) -> None:
         result = self.hook.get_agent_engine(
             project_id=GCP_PROJECT,
             location=GCP_LOCATION,
@@ -157,7 +157,7 @@ class TestAgentEngineHookWithDefaultProjectId:
         AGENT_ENGINE_STRING.format("AgentEngineHook.get_reasoning_engine_execution_service_client"),
         autospec=True,
     )
-    def test_query_reasoning_engine(self, mock_get_client):
+    def test_query_reasoning_engine(self, mock_get_client) -> None:
         result = self.hook.query_reasoning_engine(
             project_id=GCP_PROJECT,
             location=GCP_LOCATION,
@@ -189,7 +189,7 @@ class TestAgentEngineHookWithDefaultProjectId:
         AGENT_ENGINE_STRING.format("AgentEngineHook.get_reasoning_engine_execution_service_client"),
         autospec=True,
     )
-    def test_query_reasoning_engine_without_input_data(self, mock_get_client):
+    def test_query_reasoning_engine_without_input_data(self, mock_get_client) -> None:
         self.hook.query_reasoning_engine(
             project_id=GCP_PROJECT,
             location=GCP_LOCATION,
@@ -207,7 +207,7 @@ class TestAgentEngineHookWithDefaultProjectId:
         )
 
     @mock.patch(AGENT_ENGINE_STRING.format("AgentEngineHook.get_agent_engine_client"), autospec=True)
-    def test_run_query_job(self, mock_get_client):
+    def test_run_query_job(self, mock_get_client) -> None:
         result = self.hook.run_query_job(
             project_id=GCP_PROJECT,
             location=GCP_LOCATION,
@@ -222,7 +222,7 @@ class TestAgentEngineHookWithDefaultProjectId:
         assert result == mock_get_client.return_value.run_query_job.return_value
 
     @mock.patch(AGENT_ENGINE_STRING.format("AgentEngineHook.get_agent_engine_client"), autospec=True)
-    def test_check_query_agent_engine_job(self, mock_get_client):
+    def test_check_query_agent_engine_job(self, mock_get_client) -> None:
         result = self.hook.check_query_agent_engine_job(
             project_id=GCP_PROJECT,
             location=GCP_LOCATION,
@@ -237,7 +237,7 @@ class TestAgentEngineHookWithDefaultProjectId:
         assert result == mock_get_client.return_value.check_query_job.return_value
 
     @mock.patch(AGENT_ENGINE_STRING.format("AgentEngineHook.check_query_agent_engine_job"), autospec=True)
-    def test_wait_for_query_agent_engine_job_returns_when_successful(self, mock_check_query_job):
+    def test_wait_for_query_agent_engine_job_returns_when_successful(self, mock_check_query_job) -> None:
         mock_check_query_job.return_value.status = "SUCCESS"
 
         result = self.hook.wait_for_query_agent_engine_job(
@@ -277,7 +277,7 @@ class TestAgentEngineHookWithDefaultProjectId:
         mock_sleep.assert_called_with(10)
 
     @mock.patch(AGENT_ENGINE_STRING.format("AgentEngineHook.check_query_agent_engine_job"), autospec=True)
-    def test_wait_for_query_agent_engine_job_raises_on_failed_status(self, mock_check_query_job):
+    def test_wait_for_query_agent_engine_job_raises_on_failed_status(self, mock_check_query_job) -> None:
         mock_check_query_job.return_value.status = "FAILED"
 
         with pytest.raises(RuntimeError, match="Agent Engine query job .* failed"):
@@ -329,7 +329,7 @@ class TestAgentEngineHookWithDefaultProjectId:
         mock_sleep.assert_not_called()
 
     @mock.patch(AGENT_ENGINE_STRING.format("AgentEngineHook.get_agent_engine_client"), autospec=True)
-    def test_update_agent_engine(self, mock_get_client):
+    def test_update_agent_engine(self, mock_get_client) -> None:
         result = self.hook.update_agent_engine(
             project_id=GCP_PROJECT,
             location=GCP_LOCATION,
@@ -345,7 +345,7 @@ class TestAgentEngineHookWithDefaultProjectId:
         assert result == mock_get_client.return_value.update.return_value
 
     @mock.patch(AGENT_ENGINE_STRING.format("AgentEngineHook.get_agent_engine_client"), autospec=True)
-    def test_delete_agent_engine(self, mock_get_client):
+    def test_delete_agent_engine(self, mock_get_client) -> None:
         result = self.hook.delete_agent_engine(
             project_id=GCP_PROJECT,
             location=GCP_LOCATION,
@@ -362,7 +362,7 @@ class TestAgentEngineHookWithDefaultProjectId:
         assert result == mock_get_client.return_value.delete.return_value
 
     @mock.patch(AGENT_ENGINE_STRING.format("google.auth.transport.requests.AuthorizedSession"), autospec=True)
-    def test_get_agent_engine_operation(self, mock_session):
+    def test_get_agent_engine_operation(self, mock_session) -> None:
         self.hook.get_credentials = mock.Mock(return_value=mock.sentinel.credentials, spec=())
         mock_session.return_value.get.return_value.json.return_value = {"name": OPERATION_NAME, "done": True}
 
@@ -381,7 +381,7 @@ class TestAgentEngineHookWithDefaultProjectId:
         assert result == {"name": OPERATION_NAME, "done": True}
 
     @mock.patch(AGENT_ENGINE_STRING.format("google.auth.transport.requests.AuthorizedSession"), autospec=True)
-    def test_get_agent_engine_operation_with_request_timeout(self, mock_session):
+    def test_get_agent_engine_operation_with_request_timeout(self, mock_session) -> None:
         self.hook.get_credentials = mock.Mock(return_value=mock.sentinel.credentials, spec=())
         mock_session.return_value.get.return_value.json.return_value = {"name": OPERATION_NAME, "done": True}
 
@@ -398,7 +398,7 @@ class TestAgentEngineHookWithDefaultProjectId:
         )
 
     @mock.patch(AGENT_ENGINE_STRING.format("AgentEngineHook.get_agent_engine_operation"), autospec=True)
-    def test_wait_for_agent_engine_operation_returns_when_done(self, mock_get_operation):
+    def test_wait_for_agent_engine_operation_returns_when_done(self, mock_get_operation) -> None:
         mock_get_operation.return_value = {"name": OPERATION_NAME, "done": True}
 
         self.hook.wait_for_agent_engine_operation(
@@ -416,7 +416,7 @@ class TestAgentEngineHookWithDefaultProjectId:
 
     @mock.patch(AGENT_ENGINE_STRING.format("time.sleep"), autospec=True)
     @mock.patch(AGENT_ENGINE_STRING.format("AgentEngineHook.get_agent_engine_operation"), autospec=True)
-    def test_wait_for_agent_engine_operation_polls_until_done(self, mock_get_operation, mock_sleep):
+    def test_wait_for_agent_engine_operation_polls_until_done(self, mock_get_operation, mock_sleep) -> None:
         running_operation = {"name": OPERATION_NAME, "done": False}
         done_operation = {"name": OPERATION_NAME, "done": True}
         mock_get_operation.side_effect = [running_operation, running_operation, done_operation]
@@ -433,7 +433,7 @@ class TestAgentEngineHookWithDefaultProjectId:
         mock_sleep.assert_called_with(10)
 
     @mock.patch(AGENT_ENGINE_STRING.format("AgentEngineHook.get_agent_engine_operation"), autospec=True)
-    def test_wait_for_agent_engine_operation_raises_on_error(self, mock_get_operation):
+    def test_wait_for_agent_engine_operation_raises_on_error(self, mock_get_operation) -> None:
         mock_get_operation.return_value = {"name": OPERATION_NAME, "done": True, "error": {"message": "boom"}}
 
         with pytest.raises(RuntimeError, match="Agent Engine operation .* failed"):
@@ -470,7 +470,7 @@ class TestAgentEngineAsyncHook:
             self.hook = AgentEngineAsyncHook(gcp_conn_id=TEST_GCP_CONN_ID)
 
     @pytest.mark.asyncio
-    async def test_check_query_agent_engine_job_calls_sync_hook(self):
+    async def test_check_query_agent_engine_job_calls_sync_hook(self) -> None:
         sync_hook = mock.Mock(spec=AgentEngineHook)
         sync_hook.check_query_agent_engine_job.return_value = mock.sentinel.query_job
         self.hook.get_sync_hook = mock.AsyncMock(return_value=sync_hook)
@@ -512,7 +512,7 @@ def hook():
 
 @needs_common_ai
 class TestAgentEngineHookAgent:
-    def test_resolves_a_full_resource_name(self, hook):
+    def test_resolves_a_full_resource_name(self, hook) -> None:
         assert hook.resolve_agent(AGENT_ENGINE_NAME) == ManagedAgentRef(
             platform="gcp.vertex_agent_engine", name=AGENT_ENGINE_NAME
         )
@@ -520,14 +520,14 @@ class TestAgentEngineHookAgent:
     @pytest.mark.parametrize(
         "agent", ["123", "projects/p/locations/l/agents/123", AGENT_ENGINE_NAME + "/operations/1"]
     )
-    def test_rejects_anything_but_a_full_resource_name(self, hook, agent):
+    def test_rejects_anything_but_a_full_resource_name(self, hook, agent) -> None:
         with pytest.raises(ValueError, match="reasoningEngines"):
             hook.resolve_agent(agent)
 
 
 @needs_common_ai
 class TestAgentEngineHookInvokeAgent:
-    def test_prompt_goes_to_the_query_method_and_output_is_unwrapped(self, hook, execution_client):
+    def test_prompt_goes_to_the_query_method_and_output_is_unwrapped(self, hook, execution_client) -> None:
         response = hook.agent(AGENT_ENGINE_NAME).invoke(ManagedAgentRequest(prompt="Sum?", timeout=12.5))
         kwargs = execution_client.query_reasoning_engine.call_args.kwargs
         assert kwargs["request"] == {
@@ -540,35 +540,35 @@ class TestAgentEngineHookInvokeAgent:
         assert response.structured == {"output": "42", "steps": 3.0}
         assert response.raw == {"output": {"output": "42", "steps": 3.0}}
 
-    def test_class_method_and_input_key_are_set_per_request(self, hook, execution_client):
+    def test_class_method_and_input_key_are_set_per_request(self, hook, execution_client) -> None:
         options = {"class_method": "ask", "input_key": "question"}
         hook.agent(AGENT_ENGINE_NAME).invoke(ManagedAgentRequest(prompt="Sum?", vendor_options=options))
         request = execution_client.query_reasoning_engine.call_args.kwargs["request"]
         assert request["class_method"] == "ask"
         assert request["input"] == {"question": "Sum?"}
 
-    def test_messages_are_sent_as_messages(self, hook, execution_client):
+    def test_messages_are_sent_as_messages(self, hook, execution_client) -> None:
         messages = [{"role": "user", "content": "hi"}]
         hook.agent(AGENT_ENGINE_NAME).invoke(ManagedAgentRequest(messages=messages))
         assert execution_client.query_reasoning_engine.call_args.kwargs["request"]["input"] == {
             "messages": messages
         }
 
-    def test_a_plain_string_output_is_the_text(self, hook, execution_client):
+    def test_a_plain_string_output_is_the_text(self, hook, execution_client) -> None:
         execution_client.query_reasoning_engine.return_value = QueryReasoningEngineResponse(output="plain")
         response = hook.agent(AGENT_ENGINE_NAME).invoke(ManagedAgentRequest(prompt="x"))
         assert response.text == "plain"
         assert response.structured is None
 
     @pytest.mark.parametrize("option", ["reasoning_engine_id", "project_id", "output_gcs_uri"])
-    def test_only_the_query_methods_own_options_are_accepted(self, hook, execution_client, option):
+    def test_only_the_query_methods_own_options_are_accepted(self, hook, execution_client, option) -> None:
         with pytest.raises(ValueError, match=option):
             hook.agent(AGENT_ENGINE_NAME).invoke(
                 ManagedAgentRequest(prompt="x", vendor_options={option: "9"})
             )
         execution_client.query_reasoning_engine.assert_not_called()
 
-    def test_a_session_is_refused_rather_than_silently_dropped(self, hook, execution_client):
+    def test_a_session_is_refused_rather_than_silently_dropped(self, hook, execution_client) -> None:
         # The bound client refuses it first; the hook refuses it too for callers on the raw path.
         with pytest.raises(ValueError, match="query path keeps no conversation state"):
             hook.invoke_agent(AGENT_ENGINE_NAME, ManagedAgentRequest(prompt="x", session_id="t"))
@@ -590,7 +590,7 @@ class TestAgentEngineHookInvokeAgent:
             hook.agent(AGENT_ENGINE_NAME).invoke(ManagedAgentRequest(prompt="x"))
         assert AGENT_ENGINE_NAME in str(excinfo.value)
 
-    def test_a_bad_agent_name_fails_before_any_client_is_built(self, hook):
+    def test_a_bad_agent_name_fails_before_any_client_is_built(self, hook) -> None:
         with mock.patch.object(
             AgentEngineHook, "get_reasoning_engine_execution_service_client", autospec=True
         ) as get:
@@ -599,7 +599,7 @@ class TestAgentEngineHookInvokeAgent:
         get.assert_not_called()
 
 
-def test_the_hook_imports_without_common_ai_and_agent_names_the_missing_extra():
+def test_the_hook_imports_without_common_ai_and_agent_names_the_missing_extra() -> None:
     """The contract base is optional: without it the module loads and ``agent()`` says what to install."""
     script = (
         "import sys\n"

@@ -106,7 +106,7 @@ class TestAlloyDBBaseOperator:
             impersonation_chain=TEST_IMPERSONATION_CHAIN,
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.operator.project_id == TEST_GCP_PROJECT
         assert self.operator.location == TEST_GCP_REGION
         assert self.operator.gcp_conn_id == TEST_GCP_CONN_ID
@@ -115,12 +115,12 @@ class TestAlloyDBBaseOperator:
         assert self.operator.timeout == TEST_TIMEOUT
         assert self.operator.metadata == TEST_METADATA
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = {"project_id", "location", "gcp_conn_id"}
         assert set(AlloyDBBaseOperator.template_fields) == expected_template_fields
 
     @mock.patch(ALLOY_DB_HOOK_PATH)
-    def test_hook(self, mock_hook):
+    def test_hook(self, mock_hook) -> None:
         expected_hook = mock_hook.return_value
 
         hook_1 = self.operator.hook
@@ -148,11 +148,11 @@ class TestAlloyDBWriteBaseOperator:
             impersonation_chain=TEST_IMPERSONATION_CHAIN,
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.operator.request_id == TEST_REQUEST_ID
         assert self.operator.validate_request == TEST_VALIDATE_ONLY
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = {"request_id", "validate_request"} | set(
             AlloyDBBaseOperator.template_fields
         )
@@ -160,7 +160,7 @@ class TestAlloyDBWriteBaseOperator:
 
     @mock.patch(BASE_WRITE_CLUSTER_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH)
-    def test_get_operation_result(self, mock_hook, mock_log):
+    def test_get_operation_result(self, mock_hook, mock_log) -> None:
         mock_operation = mock.MagicMock()
         mock_wait_for_operation = mock_hook.return_value.wait_for_operation
         expected_result = mock_wait_for_operation.return_value
@@ -173,7 +173,7 @@ class TestAlloyDBWriteBaseOperator:
 
     @mock.patch(BASE_WRITE_CLUSTER_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH)
-    def test_get_operation_result_validate_result(self, mock_hook, mock_log):
+    def test_get_operation_result_validate_result(self, mock_hook, mock_log) -> None:
         mock_operation = mock.MagicMock()
         mock_wait_for_operation = mock_hook.return_value.wait_for_operation
         self.operator.validate_request = True
@@ -203,12 +203,12 @@ class TestAlloyDBCreateClusterOperator:
             impersonation_chain=TEST_IMPERSONATION_CHAIN,
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.operator.cluster_id == TEST_CLUSTER_ID
         assert self.operator.cluster_configuration == TEST_CLUSTER
         assert self.operator.is_secondary == TEST_IS_SECONDARY
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = {"cluster_id", "is_secondary", "cluster_configuration"} | set(
             AlloyDBWriteBaseOperator.template_fields
         )
@@ -216,7 +216,7 @@ class TestAlloyDBCreateClusterOperator:
 
     @mock.patch(CREATE_CLUSTER_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_get_cluster_not_found(self, mock_hook, mock_log):
+    def test_get_cluster_not_found(self, mock_hook, mock_log) -> None:
         mock_get_cluster = mock_hook.return_value.get_cluster
         mock_get_cluster.side_effect = NotFound("Not found")
 
@@ -237,7 +237,7 @@ class TestAlloyDBCreateClusterOperator:
 
     @mock.patch(CREATE_CLUSTER_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_get_cluster_exception(self, mock_hook, mock_log):
+    def test_get_cluster_exception(self, mock_hook, mock_log) -> None:
         mock_get_cluster = mock_hook.return_value.get_cluster
         mock_get_cluster.side_effect = Exception()
 
@@ -254,7 +254,7 @@ class TestAlloyDBCreateClusterOperator:
     @mock.patch(OPERATOR_MODULE_PATH.format("alloydb_v1.Cluster.to_dict"))
     @mock.patch(CREATE_CLUSTER_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_get_cluster(self, mock_hook, mock_log, mock_to_dict):
+    def test_get_cluster(self, mock_hook, mock_log, mock_to_dict) -> None:
         mock_get_cluster = mock_hook.return_value.get_cluster
         mock_cluster = mock_get_cluster.return_value
         expected_result = mock_to_dict.return_value
@@ -525,13 +525,13 @@ class TestAlloyDBUpdateClusterOperator:
             impersonation_chain=TEST_IMPERSONATION_CHAIN,
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.operator.cluster_id == TEST_CLUSTER_ID
         assert self.operator.cluster_configuration == TEST_CLUSTER
         assert self.operator.update_mask == TEST_UPDATE_MASK
         assert self.operator.allow_missing == TEST_ALLOW_MISSING
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = {"cluster_id", "cluster_configuration", "allow_missing"} | set(
             AlloyDBWriteBaseOperator.template_fields
         )
@@ -541,7 +541,7 @@ class TestAlloyDBUpdateClusterOperator:
     @mock.patch(OPERATOR_MODULE_PATH.format("AlloyDBUpdateClusterOperator.get_operation_result"))
     @mock.patch(OPERATOR_MODULE_PATH.format("AlloyDBUpdateClusterOperator.log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute(self, mock_hook, mock_log, mock_get_operation_result, mock_to_dict):
+    def test_execute(self, mock_hook, mock_log, mock_get_operation_result, mock_to_dict) -> None:
         mock_update_cluster = mock_hook.return_value.update_cluster
         mock_operation = mock_update_cluster.return_value
         mock_operation_result = mock_get_operation_result.return_value
@@ -617,7 +617,7 @@ class TestAlloyDBUpdateClusterOperator:
     @mock.patch(OPERATOR_MODULE_PATH.format("AlloyDBUpdateClusterOperator.get_operation_result"))
     @mock.patch(OPERATOR_MODULE_PATH.format("AlloyDBUpdateClusterOperator.log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute_exception(self, mock_hook, mock_log, mock_get_operation_result, mock_to_dict):
+    def test_execute_exception(self, mock_hook, mock_log, mock_get_operation_result, mock_to_dict) -> None:
         mock_update_cluster = mock_hook.return_value.update_cluster
         mock_update_cluster.side_effect = Exception
 
@@ -662,12 +662,12 @@ class TestAlloyDBDeleteClusterOperator:
             impersonation_chain=TEST_IMPERSONATION_CHAIN,
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.operator.cluster_id == TEST_CLUSTER_ID
         assert self.operator.etag == TEST_ETAG
         assert self.operator.force == TEST_FORCE
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = {"cluster_id", "etag", "force"} | set(
             AlloyDBWriteBaseOperator.template_fields
         )
@@ -676,7 +676,7 @@ class TestAlloyDBDeleteClusterOperator:
     @mock.patch(OPERATOR_MODULE_PATH.format("AlloyDBDeleteClusterOperator.get_operation_result"))
     @mock.patch(OPERATOR_MODULE_PATH.format("AlloyDBDeleteClusterOperator.log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute(self, mock_hook, mock_log, mock_get_operation_result):
+    def test_execute(self, mock_hook, mock_log, mock_get_operation_result) -> None:
         mock_delete_cluster = mock_hook.return_value.delete_cluster
         mock_operation = mock_delete_cluster.return_value
         mock_context = mock.MagicMock()
@@ -707,7 +707,7 @@ class TestAlloyDBDeleteClusterOperator:
     @mock.patch(OPERATOR_MODULE_PATH.format("AlloyDBDeleteClusterOperator.get_operation_result"))
     @mock.patch(OPERATOR_MODULE_PATH.format("AlloyDBDeleteClusterOperator.log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute_validate_request(self, mock_hook, mock_log, mock_get_operation_result):
+    def test_execute_validate_request(self, mock_hook, mock_log, mock_get_operation_result) -> None:
         mock_delete_cluster = mock_hook.return_value.delete_cluster
         mock_operation = mock_delete_cluster.return_value
         mock_context = mock.MagicMock()
@@ -734,7 +734,7 @@ class TestAlloyDBDeleteClusterOperator:
     @mock.patch(OPERATOR_MODULE_PATH.format("AlloyDBDeleteClusterOperator.get_operation_result"))
     @mock.patch(OPERATOR_MODULE_PATH.format("AlloyDBDeleteClusterOperator.log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute_exception(self, mock_hook, mock_log, mock_get_operation_result):
+    def test_execute_exception(self, mock_hook, mock_log, mock_get_operation_result) -> None:
         mock_delete_cluster = mock_hook.return_value.delete_cluster
         mock_delete_cluster.side_effect = Exception
         mock_context = mock.MagicMock()
@@ -777,13 +777,13 @@ class TestAlloyDBCreateInstanceOperator:
             impersonation_chain=TEST_IMPERSONATION_CHAIN,
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.operator.instance_id == TEST_INSTANCE_ID
         assert self.operator.cluster_id == TEST_CLUSTER_ID
         assert self.operator.instance_configuration == TEST_INSTANCE
         assert self.operator.is_secondary == TEST_IS_SECONDARY
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = {
             "cluster_id",
             "instance_id",
@@ -794,7 +794,7 @@ class TestAlloyDBCreateInstanceOperator:
 
     @mock.patch(CREATE_INSTANCE_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_get_instance_not_found(self, mock_hook, mock_log):
+    def test_get_instance_not_found(self, mock_hook, mock_log) -> None:
         mock_get_instance = mock_hook.return_value.get_instance
         mock_get_instance.side_effect = NotFound("Not found")
 
@@ -816,7 +816,7 @@ class TestAlloyDBCreateInstanceOperator:
 
     @mock.patch(CREATE_INSTANCE_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_get_instance_exception(self, mock_hook, mock_log):
+    def test_get_instance_exception(self, mock_hook, mock_log) -> None:
         mock_get_instance = mock_hook.return_value.get_instance
         mock_get_instance.side_effect = Exception("Test exception")
 
@@ -836,7 +836,7 @@ class TestAlloyDBCreateInstanceOperator:
     @mock.patch(OPERATOR_MODULE_PATH.format("alloydb_v1.Instance.to_dict"))
     @mock.patch(CREATE_INSTANCE_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_get_instance(self, mock_hook, mock_log, mock_to_dict):
+    def test_get_instance(self, mock_hook, mock_log, mock_to_dict) -> None:
         mock_get_instance = mock_hook.return_value.get_instance
         mock_instance = mock_get_instance.return_value
         expected_result = mock_to_dict.return_value
@@ -1123,14 +1123,14 @@ class TestAlloyDBUpdateInstanceOperator:
             impersonation_chain=TEST_IMPERSONATION_CHAIN,
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.operator.instance_id == TEST_INSTANCE_ID
         assert self.operator.cluster_id == TEST_CLUSTER_ID
         assert self.operator.instance_configuration == TEST_INSTANCE
         assert self.operator.update_mask == TEST_UPDATE_MASK
         assert self.operator.allow_missing == TEST_ALLOW_MISSING
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = {
             "cluster_id",
             "instance_id",
@@ -1144,7 +1144,7 @@ class TestAlloyDBUpdateInstanceOperator:
     @mock.patch(UPDATE_INSTANCE_OPERATOR_PATH.format("get_operation_result"))
     @mock.patch(UPDATE_INSTANCE_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute(self, mock_hook, mock_log, mock_get_operation_result, mock_to_dict):
+    def test_execute(self, mock_hook, mock_log, mock_get_operation_result, mock_to_dict) -> None:
         mock_update_instance = mock_hook.return_value.update_instance
         mock_operation = mock_update_instance.return_value
         mock_operation_result = mock_get_operation_result.return_value
@@ -1222,7 +1222,7 @@ class TestAlloyDBUpdateInstanceOperator:
     @mock.patch(UPDATE_INSTANCE_OPERATOR_PATH.format("get_operation_result"))
     @mock.patch(UPDATE_INSTANCE_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute_exception(self, mock_hook, mock_log, mock_get_operation_result, mock_to_dict):
+    def test_execute_exception(self, mock_hook, mock_log, mock_get_operation_result, mock_to_dict) -> None:
         mock_update_instance = mock_hook.return_value.update_instance
         mock_update_instance.side_effect = Exception
 
@@ -1268,12 +1268,12 @@ class TestAlloyDBDeleteInstanceOperator:
             impersonation_chain=TEST_IMPERSONATION_CHAIN,
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.operator.cluster_id == TEST_CLUSTER_ID
         assert self.operator.instance_id == TEST_INSTANCE_ID
         assert self.operator.etag == TEST_ETAG
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = {"cluster_id", "instance_id", "etag"} | set(
             AlloyDBWriteBaseOperator.template_fields
         )
@@ -1282,7 +1282,7 @@ class TestAlloyDBDeleteInstanceOperator:
     @mock.patch(DELETE_INSTANCE_OPERATOR_PATH.format("get_operation_result"))
     @mock.patch(DELETE_INSTANCE_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute(self, mock_hook, mock_log, mock_get_operation_result):
+    def test_execute(self, mock_hook, mock_log, mock_get_operation_result) -> None:
         mock_delete_instance = mock_hook.return_value.delete_instance
         mock_operation = mock_delete_instance.return_value
         mock_context = mock.MagicMock()
@@ -1313,7 +1313,7 @@ class TestAlloyDBDeleteInstanceOperator:
     @mock.patch(DELETE_INSTANCE_OPERATOR_PATH.format("get_operation_result"))
     @mock.patch(DELETE_INSTANCE_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute_validate_request(self, mock_hook, mock_log, mock_get_operation_result):
+    def test_execute_validate_request(self, mock_hook, mock_log, mock_get_operation_result) -> None:
         mock_delete_instance = mock_hook.return_value.delete_instance
         mock_operation = mock_delete_instance.return_value
         mock_context = mock.MagicMock()
@@ -1340,7 +1340,7 @@ class TestAlloyDBDeleteInstanceOperator:
     @mock.patch(DELETE_INSTANCE_OPERATOR_PATH.format("get_operation_result"))
     @mock.patch(DELETE_INSTANCE_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute_exception(self, mock_hook, mock_log, mock_get_operation_result):
+    def test_execute_exception(self, mock_hook, mock_log, mock_get_operation_result) -> None:
         mock_delete_instance = mock_hook.return_value.delete_instance
         mock_delete_instance.side_effect = Exception
         mock_context = mock.MagicMock()
@@ -1382,12 +1382,12 @@ class TestAlloyDBCreateUserOperator:
             impersonation_chain=TEST_IMPERSONATION_CHAIN,
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.operator.user_id == TEST_USER_ID
         assert self.operator.user_configuration == TEST_USER
         assert self.operator.cluster_id == TEST_CLUSTER_ID
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = {
             "cluster_id",
             "user_id",
@@ -1397,7 +1397,7 @@ class TestAlloyDBCreateUserOperator:
 
     @mock.patch(CREATE_USER_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_get_user_not_found(self, mock_hook, mock_log):
+    def test_get_user_not_found(self, mock_hook, mock_log) -> None:
         mock_get_user = mock_hook.return_value.get_user
         mock_get_user.side_effect = NotFound("Not found")
 
@@ -1419,7 +1419,7 @@ class TestAlloyDBCreateUserOperator:
 
     @mock.patch(CREATE_USER_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_get_user_exception(self, mock_hook, mock_log):
+    def test_get_user_exception(self, mock_hook, mock_log) -> None:
         mock_get_user = mock_hook.return_value.get_user
         mock_get_user.side_effect = Exception("Test exception")
 
@@ -1437,7 +1437,7 @@ class TestAlloyDBCreateUserOperator:
     @mock.patch(OPERATOR_MODULE_PATH.format("alloydb_v1.User.to_dict"))
     @mock.patch(CREATE_USER_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_get_user(self, mock_hook, mock_log, mock_to_dict):
+    def test_get_user(self, mock_hook, mock_log, mock_to_dict) -> None:
         mock_get_user = mock_hook.return_value.get_user
         mock_user = mock_get_user.return_value
         expected_result = mock_to_dict.return_value
@@ -1463,7 +1463,7 @@ class TestAlloyDBCreateUserOperator:
     @mock.patch(CREATE_USER_OPERATOR_PATH.format("_get_user"))
     @mock.patch(CREATE_USER_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute(self, mock_hook, mock_log, mock_get_user, mock_to_dict):
+    def test_execute(self, mock_hook, mock_log, mock_get_user, mock_to_dict) -> None:
         mock_get_user.return_value = None
         mock_create_user = mock_hook.return_value.create_user
         mock_user = mock_create_user.return_value
@@ -1499,7 +1499,7 @@ class TestAlloyDBCreateUserOperator:
     @mock.patch(CREATE_USER_OPERATOR_PATH.format("_get_user"))
     @mock.patch(CREATE_USER_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute_validate_request(self, mock_hook, mock_log, mock_get_user, mock_to_dict):
+    def test_execute_validate_request(self, mock_hook, mock_log, mock_get_user, mock_to_dict) -> None:
         mock_get_user.return_value = None
         mock_create_user = mock_hook.return_value.create_user
 
@@ -1528,7 +1528,7 @@ class TestAlloyDBCreateUserOperator:
     @mock.patch(CREATE_USER_OPERATOR_PATH.format("_get_user"))
     @mock.patch(CREATE_USER_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute_already_exists(self, mock_hook, mock_log, mock_get_user):
+    def test_execute_already_exists(self, mock_hook, mock_log, mock_get_user) -> None:
         expected_result = mock_get_user.return_value
         mock_create_user = mock_hook.return_value.create_user
         mock_context = mock.MagicMock()
@@ -1544,7 +1544,7 @@ class TestAlloyDBCreateUserOperator:
     @mock.patch(CREATE_USER_OPERATOR_PATH.format("_get_user"))
     @mock.patch(CREATE_USER_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute_exception(self, mock_hook, mock_log, mock_get_user, mock_to_dict):
+    def test_execute_exception(self, mock_hook, mock_log, mock_get_user, mock_to_dict) -> None:
         mock_get_user.return_value = None
         mock_create_user = mock_hook.return_value.create_user
         mock_create_user.side_effect = Exception()
@@ -1590,14 +1590,14 @@ class TestAlloyDBUpdateUserOperator:
             impersonation_chain=TEST_IMPERSONATION_CHAIN,
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.operator.user_id == TEST_USER_ID
         assert self.operator.cluster_id == TEST_CLUSTER_ID
         assert self.operator.user_configuration == TEST_USER
         assert self.operator.update_mask == TEST_UPDATE_MASK
         assert self.operator.allow_missing == TEST_ALLOW_MISSING
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = {
             "cluster_id",
             "user_id",
@@ -1610,7 +1610,7 @@ class TestAlloyDBUpdateUserOperator:
     @mock.patch(OPERATOR_MODULE_PATH.format("alloydb_v1.User.to_dict"))
     @mock.patch(UPDATE_USER_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute(self, mock_hook, mock_log, mock_to_dict):
+    def test_execute(self, mock_hook, mock_log, mock_to_dict) -> None:
         mock_update_user = mock_hook.return_value.update_user
         mock_user = mock_update_user.return_value
         expected_result = mock_to_dict.return_value
@@ -1644,7 +1644,7 @@ class TestAlloyDBUpdateUserOperator:
     @mock.patch(OPERATOR_MODULE_PATH.format("alloydb_v1.User.to_dict"))
     @mock.patch(UPDATE_USER_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute_validate_request(self, mock_hook, mock_log, mock_to_dict):
+    def test_execute_validate_request(self, mock_hook, mock_log, mock_to_dict) -> None:
         mock_update_user = mock_hook.return_value.update_user
 
         expected_message = "Validating an Update AlloyDB user request."
@@ -1674,7 +1674,7 @@ class TestAlloyDBUpdateUserOperator:
     @mock.patch(OPERATOR_MODULE_PATH.format("alloydb_v1.User.to_dict"))
     @mock.patch(UPDATE_USER_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute_exception(self, mock_hook, mock_log, mock_to_dict):
+    def test_execute_exception(self, mock_hook, mock_log, mock_to_dict) -> None:
         mock_update_user = mock_hook.return_value.update_user
         mock_update_user.side_effect = Exception
 
@@ -1718,17 +1718,17 @@ class TestAlloyDBDeleteUserOperator:
             impersonation_chain=TEST_IMPERSONATION_CHAIN,
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.operator.cluster_id == TEST_CLUSTER_ID
         assert self.operator.user_id == TEST_USER_ID
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = {"user_id", "cluster_id"} | set(AlloyDBWriteBaseOperator.template_fields)
         assert set(AlloyDBDeleteUserOperator.template_fields) == expected_template_fields
 
     @mock.patch(DELETE_USER_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute(self, mock_hook, mock_log):
+    def test_execute(self, mock_hook, mock_log) -> None:
         mock_delete_user = mock_hook.return_value.delete_user
         mock_context = mock.MagicMock()
 
@@ -1755,7 +1755,7 @@ class TestAlloyDBDeleteUserOperator:
 
     @mock.patch(DELETE_USER_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute_validate_request(self, mock_hook, mock_log):
+    def test_execute_validate_request(self, mock_hook, mock_log) -> None:
         mock_delete_user = mock_hook.return_value.delete_user
         mock_context = mock.MagicMock()
         self.operator.validate_request = True
@@ -1778,7 +1778,7 @@ class TestAlloyDBDeleteUserOperator:
 
     @mock.patch(DELETE_USER_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute_exception(self, mock_hook, mock_log):
+    def test_execute_exception(self, mock_hook, mock_log) -> None:
         mock_delete_user = mock_hook.return_value.delete_user
         mock_delete_user.side_effect = Exception
         mock_context = mock.MagicMock()
@@ -1817,11 +1817,11 @@ class TestAlloyDBCreateBackupOperator:
             impersonation_chain=TEST_IMPERSONATION_CHAIN,
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.operator.backup_id == TEST_BACKUP_ID
         assert self.operator.backup_configuration == TEST_BACKUP
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = {
             "backup_id",
             "backup_configuration",
@@ -1830,7 +1830,7 @@ class TestAlloyDBCreateBackupOperator:
 
     @mock.patch(CREATE_BACKUP_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_get_backup_not_found(self, mock_hook, mock_log):
+    def test_get_backup_not_found(self, mock_hook, mock_log) -> None:
         mock_get_backup = mock_hook.return_value.get_backup
         mock_get_backup.side_effect = NotFound("Not found")
 
@@ -1851,7 +1851,7 @@ class TestAlloyDBCreateBackupOperator:
 
     @mock.patch(CREATE_BACKUP_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_get_backup_exception(self, mock_hook, mock_log):
+    def test_get_backup_exception(self, mock_hook, mock_log) -> None:
         mock_get_backup = mock_hook.return_value.get_backup
         mock_get_backup.side_effect = Exception("Test exception")
 
@@ -1868,7 +1868,7 @@ class TestAlloyDBCreateBackupOperator:
     @mock.patch(OPERATOR_MODULE_PATH.format("alloydb_v1.Backup.to_dict"))
     @mock.patch(CREATE_BACKUP_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_get_backup(self, mock_hook, mock_log, mock_to_dict):
+    def test_get_backup(self, mock_hook, mock_log, mock_to_dict) -> None:
         mock_get_backup = mock_hook.return_value.get_backup
         mock_instance = mock_get_backup.return_value
         expected_result = mock_to_dict.return_value
@@ -2051,13 +2051,13 @@ class TestAlloyDBUpdateBackupOperator:
             impersonation_chain=TEST_IMPERSONATION_CHAIN,
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.operator.backup_id == TEST_BACKUP_ID
         assert self.operator.backup_configuration == TEST_BACKUP
         assert self.operator.update_mask == TEST_UPDATE_MASK
         assert self.operator.allow_missing == TEST_ALLOW_MISSING
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = {
             "backup_id",
             "backup_configuration",
@@ -2070,7 +2070,7 @@ class TestAlloyDBUpdateBackupOperator:
     @mock.patch(UPDATE_BACKUP_OPERATOR_PATH.format("get_operation_result"))
     @mock.patch(UPDATE_BACKUP_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute(self, mock_hook, mock_log, mock_get_operation_result, mock_to_dict):
+    def test_execute(self, mock_hook, mock_log, mock_get_operation_result, mock_to_dict) -> None:
         mock_update_backup = mock_hook.return_value.update_backup
         mock_operation = mock_update_backup.return_value
         mock_operation_result = mock_get_operation_result.return_value
@@ -2140,7 +2140,7 @@ class TestAlloyDBUpdateBackupOperator:
     @mock.patch(UPDATE_BACKUP_OPERATOR_PATH.format("get_operation_result"))
     @mock.patch(UPDATE_BACKUP_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute_exception(self, mock_hook, mock_log, mock_get_operation_result, mock_to_dict):
+    def test_execute_exception(self, mock_hook, mock_log, mock_get_operation_result, mock_to_dict) -> None:
         mock_update_backup = mock_hook.return_value.update_backup
         mock_update_backup.side_effect = Exception
 
@@ -2183,17 +2183,17 @@ class TestAlloyDBDeleteBackupOperator:
             impersonation_chain=TEST_IMPERSONATION_CHAIN,
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.operator.backup_id == TEST_BACKUP_ID
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_template_fields = {"backup_id"} | set(AlloyDBWriteBaseOperator.template_fields)
         assert set(AlloyDBDeleteBackupOperator.template_fields) == expected_template_fields
 
     @mock.patch(DELETE_BACKUP_OPERATOR_PATH.format("get_operation_result"))
     @mock.patch(DELETE_BACKUP_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute(self, mock_hook, mock_log, mock_get_operation_result):
+    def test_execute(self, mock_hook, mock_log, mock_get_operation_result) -> None:
         mock_delete_backup = mock_hook.return_value.delete_backup
         mock_operation = mock_delete_backup.return_value
         mock_context = mock.MagicMock()
@@ -2222,7 +2222,7 @@ class TestAlloyDBDeleteBackupOperator:
     @mock.patch(DELETE_BACKUP_OPERATOR_PATH.format("get_operation_result"))
     @mock.patch(DELETE_BACKUP_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute_validate_request(self, mock_hook, mock_log, mock_get_operation_result):
+    def test_execute_validate_request(self, mock_hook, mock_log, mock_get_operation_result) -> None:
         mock_delete_backup = mock_hook.return_value.delete_backup
         mock_operation = mock_delete_backup.return_value
         mock_context = mock.MagicMock()
@@ -2247,7 +2247,7 @@ class TestAlloyDBDeleteBackupOperator:
     @mock.patch(DELETE_BACKUP_OPERATOR_PATH.format("get_operation_result"))
     @mock.patch(DELETE_BACKUP_OPERATOR_PATH.format("log"))
     @mock.patch(ALLOY_DB_HOOK_PATH, new_callable=mock.PropertyMock)
-    def test_execute_exception(self, mock_hook, mock_log, mock_get_operation_result):
+    def test_execute_exception(self, mock_hook, mock_log, mock_get_operation_result) -> None:
         mock_delete_backup = mock_hook.return_value.delete_backup
         mock_delete_backup.side_effect = Exception
         mock_context = mock.MagicMock()

@@ -147,7 +147,7 @@ class TestClient:
             pytest.param(500, "Server error message: {'detail': 'boom'}", id="server-error"),
         ],
     )
-    def test_error_parsing_with_unread_body(self, status_code, expected_message):
+    def test_error_parsing_with_unread_body(self, status_code, expected_message) -> None:
         response = make_unread_json_response(
             status_code, {"detail": "boom"}, request=httpx.Request("GET", "http://error")
         )
@@ -166,7 +166,7 @@ class TestClient:
             pytest.param("application/problem+json", id="problem-json"),
         ],
     )
-    def test_error_parsing_json_media_type_variants(self, content_type):
+    def test_error_parsing_json_media_type_variants(self, content_type) -> None:
         response = make_unread_json_response(
             404,
             {"detail": "boom"},
@@ -177,7 +177,7 @@ class TestClient:
         with pytest.raises(ServerResponseError):
             get_json_error(response)
 
-    def test_error_parsing_media_type_merely_prefixed_with_json(self):
+    def test_error_parsing_media_type_merely_prefixed_with_json(self) -> None:
         response = make_unread_json_response(
             404,
             {"detail": "boom"},
@@ -187,7 +187,7 @@ class TestClient:
 
         assert get_json_error(response) is None
 
-    def test_error_parsing_undecodable_json_body(self):
+    def test_error_parsing_undecodable_json_body(self) -> None:
         response = httpx.Response(
             404,
             headers={"content-type": "application/json"},
@@ -205,7 +205,7 @@ class TestClient:
         ],
     )
     @patch("airflowctl.api.client.log.warning", autospec=True)
-    def test_error_log_accepts_non_object_json_body(self, mock_warning, payload, expected_extra):
+    def test_error_log_accepts_non_object_json_body(self, mock_warning, payload, expected_extra) -> None:
         response = make_unread_json_response(404, payload, request=httpx.Request("GET", "http://error"))
 
         with pytest.raises(ServerResponseError):
@@ -221,7 +221,7 @@ class TestClient:
         ],
     )
     @patch("airflowctl.api.client.log.warning")
-    def test_error_log_suppression(self, mock_warning, suppress_error_log, expected_warning_count):
+    def test_error_log_suppression(self, mock_warning, suppress_error_log, expected_warning_count) -> None:
         request = httpx.Request(
             "GET",
             "http://error",
@@ -251,7 +251,7 @@ class TestClient:
             ("https://example.com/", ClientKind.NO_AUTH, "https://example.com/api/v2/"),
         ],
     )
-    def test_refresh_base_url(self, base_url, client_kind, expected_base_url):
+    def test_refresh_base_url(self, base_url, client_kind, expected_base_url) -> None:
         client = Client(base_url="", token="", mounts={})
         client.refresh_base_url(base_url=base_url, kind=client_kind)
         assert client.base_url == URL(expected_base_url)
@@ -319,7 +319,7 @@ class TestRequestRetries:
             (httpx.RemoteProtocolError, False),
         ],
     )
-    def test_transport_errors_only_replay_safe_requests(self, method, error_type, before_send):
+    def test_transport_errors_only_replay_safe_requests(self, method, error_type, before_send) -> None:
         requests = []
 
         def handle_request(request):
@@ -336,7 +336,7 @@ class TestRequestRetries:
         ("method", "error_type"),
         [("GET", httpx.ConnectError), ("POST", httpx.ConnectError), ("GET", httpx.ReadTimeout)],
     )
-    def test_requests_marked_no_retry_are_not_replayed(self, method, error_type):
+    def test_requests_marked_no_retry_are_not_replayed(self, method, error_type) -> None:
         request = httpx.Request(
             method, "http://localhost/operation", extensions={"airflowctl_no_retry": True}
         )
@@ -344,17 +344,17 @@ class TestRequestRetries:
         assert not _should_retry_api_request(error_type("connection failed", request=request))
 
     @pytest.mark.parametrize("error", [httpx.ReadTimeout("timed out"), httpx.ReadError("disconnected")])
-    def test_missing_request_does_not_allow_replay(self, error):
+    def test_missing_request_does_not_allow_replay(self, error) -> None:
         assert not _should_retry_api_request(error)
 
 
 class TestRequestMethod:
-    def test_returns_the_method_of_the_attached_request(self):
+    def test_returns_the_method_of_the_attached_request(self) -> None:
         error = httpx.ReadTimeout("timed out", request=httpx.Request("PATCH", "http://localhost/dags/d"))
 
         assert _request_method(error) == "PATCH"
 
-    def test_returns_none_when_httpx_attached_no_request(self):
+    def test_returns_none_when_httpx_attached_no_request(self) -> None:
         assert _request_method(httpx.ReadTimeout("timed out")) is None
 
 
@@ -362,7 +362,7 @@ class TestCredentials:
     @patch.dict(os.environ, {"AIRFLOW_CLI_TOKEN": "TEST_TOKEN"})
     @patch.dict(os.environ, {"AIRFLOW_CLI_ENVIRONMENT": "TEST_SAVE"})
     @patch("airflowctl.api.client.keyring")
-    def test_save(self, mock_keyring):
+    def test_save(self, mock_keyring) -> None:
         mock_keyring.set_password.return_value = MagicMock()
         env = "TEST_SAVE"
         cli_client = ClientKind.CLI
@@ -381,7 +381,7 @@ class TestCredentials:
 
     @patch.dict(os.environ, {"AIRFLOW_CLI_ENVIRONMENT": "TEST_SAVE_NO_KEYRING"})
     @patch("airflowctl.api.client.keyring")
-    def test_save_no_keyring(self, mock_keyring):
+    def test_save_no_keyring(self, mock_keyring) -> None:
         from keyring.errors import NoKeyringError
 
         cli_client = ClientKind.CLI
@@ -392,7 +392,7 @@ class TestCredentials:
 
     @patch.dict(os.environ, {"AIRFLOW_CLI_ENVIRONMENT": "TEST_SAVE_KEYRING_TYPE_ERROR"})
     @patch("airflowctl.api.client.keyring")
-    def test_save_propagates_unexpected_keyring_error(self, mock_keyring):
+    def test_save_propagates_unexpected_keyring_error(self, mock_keyring) -> None:
         mock_keyring.set_password.side_effect = TypeError("password must be a string")
 
         with pytest.raises(TypeError, match="password must be a string"):
@@ -404,7 +404,7 @@ class TestCredentials:
 
     @patch.dict(os.environ, {"AIRFLOW_CLI_ENVIRONMENT": "TEST_SAVE_NO_TOKEN"})
     @patch("airflowctl.api.client.keyring")
-    def test_save_without_token(self, mock_keyring):
+    def test_save_without_token(self, mock_keyring) -> None:
         with pytest.raises(AirflowCtlCredentialNotFoundException, match="No API token found"):
             Credentials(api_url="http://localhost:8080", client_kind=ClientKind.AUTH).save()
 
@@ -412,7 +412,7 @@ class TestCredentials:
 
     @patch.dict(os.environ, {"AIRFLOW_CLI_ENVIRONMENT": "TEST_SAVE_SKIP_KEYRING"})
     @patch("airflowctl.api.client.keyring")
-    def test_save_no_keyring_backend_skip_keyring(self, mock_keyring):
+    def test_save_no_keyring_backend_skip_keyring(self, mock_keyring) -> None:
 
         env = "TEST_SAVE_SKIP_KEYRING"
         cli_client = ClientKind.CLI
@@ -462,7 +462,7 @@ class TestCredentials:
 
         assert credentials.save(skip_keyring=skip_keyring) is expected
 
-    def test_save_skip_keyring_does_not_reuse_token_of_earlier_login(self, keyring_store):
+    def test_save_skip_keyring_does_not_reuse_token_of_earlier_login(self, keyring_store) -> None:
         Credentials(api_url="http://old:8080", api_token="OLD_TOKEN", api_environment="prod").save()
         Credentials(api_url="http://new:8080", api_token="NEW_TOKEN", api_environment="prod").save(
             skip_keyring=True
@@ -536,7 +536,7 @@ class TestCredentials:
     @patch.dict(os.environ, {"AIRFLOW_CLI_ENVIRONMENT": "TEST_LOAD"})
     @patch.dict(os.environ, {"AIRFLOW_CLI_TOKEN": "TEST_TOKEN"})
     @patch("airflowctl.api.client.keyring")
-    def test_load_cli_kind(self, mock_keyring):
+    def test_load_cli_kind(self, mock_keyring) -> None:
         mock_keyring.set_password.return_value = MagicMock()
         mock_keyring.get_password.return_value = "NO_TOKEN"
         env = "TEST_LOAD"
@@ -555,7 +555,7 @@ class TestCredentials:
     @patch.dict(os.environ, {"AIRFLOW_CLI_ENVIRONMENT": "TEST_LOAD"})
     @patch.dict(os.environ, {"AIRFLOW_CLI_TOKEN": "TEST_TOKEN"})
     @patch("airflowctl.api.client.keyring")
-    def test_load_auth_kind(self, mock_keyring):
+    def test_load_auth_kind(self, mock_keyring) -> None:
         mock_keyring.set_password.return_value = MagicMock()
         mock_keyring.get_password.return_value = "NO_TOKEN"
         auth_client = ClientKind.AUTH
@@ -565,7 +565,7 @@ class TestCredentials:
     @patch.dict(os.environ, {"AIRFLOW_CLI_ENVIRONMENT": "TEST_NO_CREDENTIALS"})
     @patch.dict(os.environ, {"AIRFLOW_CLI_TOKEN": "TEST_TOKEN"})
     @patch("airflowctl.api.client.keyring")
-    def test_load_no_credentials(self, mock_keyring):
+    def test_load_no_credentials(self, mock_keyring) -> None:
         cli_client = ClientKind.CLI
         config_dir = os.environ.get("AIRFLOW_HOME", os.path.expanduser("~/airflow"))
         if os.path.exists(config_dir):
@@ -577,7 +577,7 @@ class TestCredentials:
 
     @patch.dict(os.environ, {"AIRFLOW_CLI_ENVIRONMENT": "TEST_EMPTY_CREDENTIALS"})
     @patch("airflowctl.api.client.keyring")
-    def test_load_empty_or_corrupt_credentials(self, mock_keyring):
+    def test_load_empty_or_corrupt_credentials(self, mock_keyring) -> None:
         cli_client = ClientKind.CLI
         config_dir = os.environ.get("AIRFLOW_HOME", os.path.expanduser("~/airflow"))
         os.makedirs(config_dir, exist_ok=True)
@@ -588,7 +588,7 @@ class TestCredentials:
 
     @patch.dict(os.environ, {"AIRFLOW_CLI_ENVIRONMENT": "TEST_NO_CONFIG_WITH_EXPLICIT_TOKEN"})
     @patch("airflowctl.api.client.keyring")
-    def test_load_no_config_with_explicit_token(self, mock_keyring):
+    def test_load_no_config_with_explicit_token(self, mock_keyring) -> None:
         cli_client = ClientKind.CLI
         credentials = Credentials(client_kind=cli_client, api_token="TEST_TOKEN").load()
 
@@ -598,7 +598,7 @@ class TestCredentials:
 
     @patch.dict(os.environ, {"AIRFLOW_CLI_ENVIRONMENT": "TEST_NO_CONFIG_NO_AUTH"})
     @patch("airflowctl.api.client.keyring")
-    def test_load_no_config_no_auth_kind(self, mock_keyring):
+    def test_load_no_config_no_auth_kind(self, mock_keyring) -> None:
         credentials = Credentials(client_kind=ClientKind.NO_AUTH).load()
 
         assert credentials.api_token is None
@@ -607,7 +607,7 @@ class TestCredentials:
 
     @patch.dict(os.environ, {"AIRFLOW_CLI_ENVIRONMENT": "TEST_KEYRING_VALUE_ERROR"})
     @patch("airflowctl.api.client.keyring")
-    def test_load_incorrect_keyring_password(self, mock_keyring):
+    def test_load_incorrect_keyring_password(self, mock_keyring) -> None:
         cli_client = ClientKind.CLI
         config_dir = os.environ.get("AIRFLOW_HOME", os.path.expanduser("~/airflow"))
         os.makedirs(config_dir, exist_ok=True)
@@ -620,7 +620,7 @@ class TestCredentials:
 
     @patch.dict(os.environ, {"AIRFLOW_CLI_ENVIRONMENT": "TEST_NO_KEYRING_BACKEND"})
     @patch("airflowctl.api.client.keyring")
-    def test_load_no_keyring_backend(self, mock_keyring):
+    def test_load_no_keyring_backend(self, mock_keyring) -> None:
         from keyring.errors import NoKeyringError
 
         cli_client = ClientKind.CLI
@@ -635,7 +635,7 @@ class TestCredentials:
 
     @patch.dict(os.environ, {"AIRFLOW_CLI_ENVIRONMENT": "TEST_NO_KEYRING_BACKEND"})
     @patch("airflowctl.api.client.keyring")
-    def test_load_no_keyring_backend_token_provided(self, mock_keyring):
+    def test_load_no_keyring_backend_token_provided(self, mock_keyring) -> None:
         from keyring.errors import NoKeyringError
 
         cli_client = ClientKind.CLI
@@ -679,7 +679,7 @@ class TestCredentials:
         with pytest.raises(AirflowCtlCredentialInvalidException, match=expected):
             Credentials(client_kind=client_kind).load()
 
-    def test_load_unusable_debug_credentials_file_reports_an_error(self, monkeypatch, tmp_path):
+    def test_load_unusable_debug_credentials_file_reports_an_error(self, monkeypatch, tmp_path) -> None:
         monkeypatch.setenv("AIRFLOW_HOME", str(tmp_path))
         monkeypatch.setenv("AIRFLOW_CLI_ENVIRONMENT", "TEST_BAD_CONFIG")
         monkeypatch.setenv("AIRFLOW_CLI_DEBUG_MODE", "true")
@@ -690,7 +690,7 @@ class TestCredentials:
             Credentials(client_kind=ClientKind.CLI).load()
 
     @patch("airflowctl.api.client.keyring", autospec=True)
-    def test_load_auth_kind_skips_a_locked_keyring(self, mock_keyring, monkeypatch, tmp_path):
+    def test_load_auth_kind_skips_a_locked_keyring(self, mock_keyring, monkeypatch, tmp_path) -> None:
         """`auth login` sends no token, so a locked keyring must not stop it before it starts."""
         monkeypatch.setenv("AIRFLOW_HOME", str(tmp_path))
         monkeypatch.setenv("AIRFLOW_CLI_ENVIRONMENT", "TEST_LOCKED_KEYRING")
@@ -704,7 +704,7 @@ class TestCredentials:
         assert (credentials.api_url, credentials.api_token) == ("http://x", None)
         mock_keyring.get_password.assert_not_called()
 
-    def test_load_tolerates_an_unusable_file_for_auth_login(self, monkeypatch, tmp_path):
+    def test_load_tolerates_an_unusable_file_for_auth_login(self, monkeypatch, tmp_path) -> None:
         """`auth login` is the recovery the error recommends, so it must survive an unusable file."""
         monkeypatch.setenv("AIRFLOW_HOME", str(tmp_path))
         monkeypatch.setenv("AIRFLOW_CLI_ENVIRONMENT", "TEST_BAD_CONFIG")
@@ -715,24 +715,24 @@ class TestCredentials:
 
 class TestBoundedGetNewPassword:
     @patch("airflowctl.api.client.getpass.getpass")
-    def test_success_on_first_attempt(self, mock_getpass):
+    def test_success_on_first_attempt(self, mock_getpass) -> None:
         mock_getpass.side_effect = ["mypassword", "mypassword"]
         assert _bounded_get_new_password() == "mypassword"
 
     @patch("airflowctl.api.client.getpass.getpass")
-    def test_success_after_mismatch(self, mock_getpass, capsys):
+    def test_success_after_mismatch(self, mock_getpass, capsys) -> None:
         mock_getpass.side_effect = ["wrong1", "wrong2", "mypassword", "mypassword"]
         assert _bounded_get_new_password() == "mypassword"
         assert "Your passwords didn't match" in capsys.readouterr().err
 
     @patch("airflowctl.api.client.getpass.getpass")
-    def test_success_after_blank(self, mock_getpass, capsys):
+    def test_success_after_blank(self, mock_getpass, capsys) -> None:
         mock_getpass.side_effect = ["", "", "mypassword", "mypassword"]
         assert _bounded_get_new_password() == "mypassword"
         assert "Blank passwords aren't allowed" in capsys.readouterr().err
 
     @patch("airflowctl.api.client.getpass.getpass")
-    def test_exhausts_attempts_on_mismatch(self, mock_getpass):
+    def test_exhausts_attempts_on_mismatch(self, mock_getpass) -> None:
         mock_getpass.side_effect = ["a", "b", "c", "d", "e", "f"]
         with pytest.raises(
             AirflowCtlKeyringException, match="Failed to set keyring password after 3 attempts"
@@ -740,7 +740,7 @@ class TestBoundedGetNewPassword:
             _bounded_get_new_password()
 
     @patch("airflowctl.api.client.getpass.getpass")
-    def test_exhausts_attempts_on_blank(self, mock_getpass):
+    def test_exhausts_attempts_on_blank(self, mock_getpass) -> None:
         mock_getpass.side_effect = ["", "", "  ", "  ", " ", " "]
         with pytest.raises(
             AirflowCtlKeyringException, match="Failed to set keyring password after 3 attempts"
@@ -750,7 +750,7 @@ class TestBoundedGetNewPassword:
 
 class TestSaveKeyringPatching:
     @patch("airflowctl.api.client.keyring")
-    def test_save_patches_direct_encrypted_keyring_backend(self, mock_keyring):
+    def test_save_patches_direct_encrypted_keyring_backend(self, mock_keyring) -> None:
         mock_backend = MagicMock()
         mock_backend.backends = []  # no chained children
         mock_keyring.get_keyring.return_value = mock_backend
@@ -761,7 +761,7 @@ class TestSaveKeyringPatching:
         assert mock_backend._get_new_password == _bounded_get_new_password
 
     @patch("airflowctl.api.client.keyring")
-    def test_save_patches_encrypted_keyring_inside_chainer(self, mock_keyring):
+    def test_save_patches_encrypted_keyring_inside_chainer(self, mock_keyring) -> None:
         encrypted_backend = MagicMock()  # has _get_new_password (MagicMock default)
         chainer = MagicMock(spec=object)  # no _get_new_password on chainer itself
         chainer.backends = [encrypted_backend]
@@ -774,7 +774,7 @@ class TestSaveKeyringPatching:
         assert encrypted_backend._get_new_password == _bounded_get_new_password
 
     @patch("airflowctl.api.client.keyring")
-    def test_save_skips_patch_for_non_encrypted_backend(self, mock_keyring):
+    def test_save_skips_patch_for_non_encrypted_backend(self, mock_keyring) -> None:
         mock_backend = MagicMock(spec=object)
         mock_keyring.get_keyring.return_value = mock_backend
         mock_keyring.set_password.return_value = None
@@ -784,7 +784,7 @@ class TestSaveKeyringPatching:
         assert not hasattr(mock_backend, "_get_new_password")
         mock_keyring.set_password.assert_called_once_with("airflowctl", "api_token_production", "token")
 
-    def test_retry_handling_unrecoverable_error(self):
+    def test_retry_handling_unrecoverable_error(self) -> None:
         with time_machine.travel("2023-01-01T00:00:00Z", tick=False):
             responses: list[httpx.Response] = [
                 *[httpx.Response(500, text="Internal Server Error")] * 6,
@@ -798,7 +798,7 @@ class TestSaveKeyringPatching:
             assert not isinstance(err.value, ServerResponseError)
             assert len(responses) == 5
 
-    def test_retry_handling_recovered(self):
+    def test_retry_handling_recovered(self) -> None:
         with time_machine.travel("2023-01-01T00:00:00Z", tick=False):
             responses: list[httpx.Response] = [
                 *[httpx.Response(500, text="Internal Server Error")] * 2,
@@ -811,7 +811,7 @@ class TestSaveKeyringPatching:
             assert response.status_code == 200
             assert len(responses) == 1
 
-    def test_retry_handling_server_error_with_unread_body(self):
+    def test_retry_handling_server_error_with_unread_body(self) -> None:
         with time_machine.travel("2023-01-01T00:00:00Z", tick=False):
             responses: list[httpx.Response] = [
                 make_unread_json_response(500, {"detail": "boom"}),
@@ -853,7 +853,7 @@ class TestSaveKeyringPatching:
             )
         ]
 
-    def test_retry_handling_non_retry_error(self):
+    def test_retry_handling_non_retry_error(self) -> None:
         with time_machine.travel("2023-01-01T00:00:00Z", tick=False):
             responses: list[httpx.Response] = [
                 httpx.Response(422, json={"detail": "Somehow this is a bad request"}),
@@ -866,7 +866,7 @@ class TestSaveKeyringPatching:
             assert len(responses) == 1
             assert err.value.args == ("Client error message: {'detail': 'Somehow this is a bad request'}",)
 
-    def test_retry_handling_ok(self):
+    def test_retry_handling_ok(self) -> None:
         with time_machine.travel("2023-01-01T00:00:00Z", tick=False):
             responses: list[httpx.Response] = [
                 httpx.Response(200, json={"detail": "Recovered from error"}),
@@ -878,7 +878,7 @@ class TestSaveKeyringPatching:
             assert response.status_code == 200
             assert len(responses) == 1
 
-    def test_debug_mode_missing_debug_creds_reports_correct_error(self, monkeypatch, tmp_path):
+    def test_debug_mode_missing_debug_creds_reports_correct_error(self, monkeypatch, tmp_path) -> None:
         monkeypatch.setenv("AIRFLOW_HOME", str(tmp_path))
         monkeypatch.setenv("AIRFLOW_CLI_DEBUG_MODE", "true")
         monkeypatch.setenv("AIRFLOW_CLI_ENVIRONMENT", "TEST_DEBUG")
@@ -892,13 +892,13 @@ class TestSaveKeyringPatching:
             creds.load()
 
 
-def test_credentials_accepts_safe_env():
+def test_credentials_accepts_safe_env() -> None:
     creds = Credentials(client_kind=ClientKind.CLI, api_environment="prod-us_1")
     assert creds.api_environment == "prod-us_1"
 
 
 @patch.dict(os.environ, {"AIRFLOW_CLI_ENVIRONMENT": "TEST_GET_CLIENT_WITH_TOKEN_ONLY"})
-def test_get_client_allows_explicit_token_without_config():
+def test_get_client_allows_explicit_token_without_config() -> None:
     with get_client(kind=ClientKind.CLI, api_token="TEST_TOKEN") as client:
         assert str(client.base_url) == "http://localhost:8080/api/v2/"
 
@@ -911,7 +911,7 @@ def test_get_client_allows_explicit_token_without_config():
         ("http://localhost:18080", "http://localhost:18080"),
     ],
 )
-def test_get_default_api_url(monkeypatch, env_value, expected):
+def test_get_default_api_url(monkeypatch, env_value, expected) -> None:
     if env_value is None:
         monkeypatch.delenv("AIRFLOW_CLI_API_URL", raising=False)
     else:
@@ -926,14 +926,14 @@ def test_get_default_api_url(monkeypatch, env_value, expected):
         "AIRFLOW_CLI_API_URL": "http://localhost:18080",
     },
 )
-def test_get_client_falls_back_to_api_url_env_var():
+def test_get_client_falls_back_to_api_url_env_var() -> None:
     with get_client(kind=ClientKind.CLI, api_token="TEST_TOKEN") as client:
         assert str(client.base_url) == "http://localhost:18080/api/v2/"
 
 
 @patch.dict(os.environ, {"AIRFLOW_CLI_ENVIRONMENT": "TEST_GET_CLIENT_NO_AUTH_WITHOUT_CONFIG"})
 @patch("airflowctl.api.client.keyring")
-def test_get_client_no_auth_without_config(mock_keyring):
+def test_get_client_no_auth_without_config(mock_keyring) -> None:
     with get_client(kind=ClientKind.NO_AUTH) as client:
         assert str(client.base_url) == "http://localhost:8080/api/v2/"
 
@@ -941,13 +941,13 @@ def test_get_client_no_auth_without_config(mock_keyring):
 
 
 @pytest.mark.parametrize("api_environment", ["../evil", "..\\evil", "a/b", "a\\b"])
-def test_credentials_rejects_unsafe_env_argument(api_environment):
+def test_credentials_rejects_unsafe_env_argument(api_environment) -> None:
     with pytest.raises(AirflowCtlException, match="environment"):
         Credentials(client_kind=ClientKind.CLI, api_environment=api_environment)
 
 
 @pytest.mark.parametrize("api_environment", ["../evil", "..\\evil", "a/b", "a\\b"])
-def test_credentials_rejects_unsafe_env_from_environment_variable(monkeypatch, api_environment):
+def test_credentials_rejects_unsafe_env_from_environment_variable(monkeypatch, api_environment) -> None:
     monkeypatch.setenv("AIRFLOW_CLI_ENVIRONMENT", api_environment)
     with pytest.raises(AirflowCtlException, match="environment"):
         Credentials(client_kind=ClientKind.CLI)
@@ -995,7 +995,7 @@ class TestRetryConfigurationEnvVars:
             pytest.param("0", "3", True, id="zero-would-disable-retries"),
         ],
     )
-    def test_retries_env_var(self, value, expected, warns):
+    def test_retries_env_var(self, value, expected, warns) -> None:
         result = self._import_with(AIRFLOW_CLI_API_RETRIES=value)
 
         assert result.returncode == 0, result.stderr
@@ -1013,7 +1013,7 @@ class TestRetryConfigurationEnvVars:
             pytest.param("abc", "30", True, id="typo-falls-back"),
         ],
     )
-    def test_timeout_env_var(self, value, expected, warns):
+    def test_timeout_env_var(self, value, expected, warns) -> None:
         result = subprocess.run(
             [sys.executable, "-c", "import airflowctl.api.client as c; print(c.API_TIMEOUT)"],
             env={**os.environ, "AIRFLOW_CLI_API_TIMEOUT": value},
@@ -1026,7 +1026,7 @@ class TestRetryConfigurationEnvVars:
         assert result.stdout.strip() == expected
         assert ("AIRFLOW_CLI_API_TIMEOUT" in result.stderr) is warns
 
-    def test_zero_wait_is_allowed(self):
+    def test_zero_wait_is_allowed(self) -> None:
         """Only the retry count needs a floor of 1; waiting 0 seconds between retries is valid."""
         result = subprocess.run(
             [sys.executable, "-c", "import airflowctl.api.client as c; print(c.API_RETRY_WAIT_MIN)"],
@@ -1050,7 +1050,7 @@ class TestClientTimeout:
         ],
     )
     @patch("airflowctl.api.client.API_TIMEOUT", new=45)
-    def test_timeout(self, kwargs, expected):
+    def test_timeout(self, kwargs, expected) -> None:
         assert Client(base_url="http://localhost:8080", **kwargs).timeout == expected
 
 
@@ -1070,15 +1070,15 @@ class TestGetClientEnvironment:
         yield tmp_path
         del os.environ["AIRFLOW_HOME"]
 
-    def test_uses_the_requested_environment(self):
+    def test_uses_the_requested_environment(self) -> None:
         with get_client(kind=ClientKind.CLI, api_token="TOKEN", api_environment="staging") as client:
             assert urlparse(str(client.base_url)).hostname == "staging.example.com"
 
-    def test_no_auth_uses_the_requested_environment(self):
+    def test_no_auth_uses_the_requested_environment(self) -> None:
         with get_client(kind=ClientKind.NO_AUTH, api_environment="staging") as client:
             assert urlparse(str(client.base_url)).hostname == "staging.example.com"
 
-    def test_environment_variable_beats_the_explicit_argument(self, monkeypatch):
+    def test_environment_variable_beats_the_explicit_argument(self, monkeypatch) -> None:
         """AIRFLOW_CLI_ENVIRONMENT keeps precedence, matching Credentials' own contract."""
         monkeypatch.setenv("AIRFLOW_CLI_ENVIRONMENT", "staging")
         with get_client(kind=ClientKind.CLI, api_token="TOKEN", api_environment="production") as client:

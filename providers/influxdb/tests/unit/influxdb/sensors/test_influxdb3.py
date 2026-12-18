@@ -32,7 +32,7 @@ HOOK_PATH = "airflow.providers.influxdb.sensors.influxdb3.InfluxDB3Hook"
 
 
 class TestInfluxDB3Sensor:
-    def test_init(self):
+    def test_init(self) -> None:
         sensor = InfluxDB3Sensor(task_id="wait", sql=SQL)
 
         assert sensor.sql == SQL
@@ -54,7 +54,7 @@ class TestInfluxDB3Sensor:
         ],
     )
     @mock.patch(HOOK_PATH, autospec=True)
-    def test_poke(self, mock_hook_class, dataframe, expected):
+    def test_poke(self, mock_hook_class, dataframe, expected) -> None:
         mock_hook_class.return_value.query.return_value = dataframe
         sensor = InfluxDB3Sensor(task_id="wait", sql=SQL, influxdb3_conn_id=CONN_ID)
 
@@ -63,7 +63,7 @@ class TestInfluxDB3Sensor:
         mock_hook_class.return_value.query.assert_called_once_with(SQL)
 
     @mock.patch(HOOK_PATH, autospec=True)
-    def test_poke_fail_on_empty(self, mock_hook_class):
+    def test_poke_fail_on_empty(self, mock_hook_class) -> None:
         mock_hook_class.return_value.query.return_value = pd.DataFrame({"literal": []})
         sensor = InfluxDB3Sensor(task_id="wait", sql=SQL, fail_on_empty=True)
 
@@ -72,7 +72,7 @@ class TestInfluxDB3Sensor:
 
     @mock.patch.object(InfluxDB3Sensor, "defer", autospec=True)
     @mock.patch(HOOK_PATH, autospec=True)
-    def test_execute_deferrable_fail_on_empty_before_deferral(self, mock_hook_class, mock_defer):
+    def test_execute_deferrable_fail_on_empty_before_deferral(self, mock_hook_class, mock_defer) -> None:
         mock_hook_class.return_value.query.return_value = pd.DataFrame({"literal": []})
         sensor = InfluxDB3Sensor(
             task_id="wait",
@@ -88,7 +88,7 @@ class TestInfluxDB3Sensor:
         mock_defer.assert_not_called()
 
     @mock.patch(HOOK_PATH, autospec=True)
-    def test_execute_times_out_when_condition_is_never_met(self, mock_hook_class):
+    def test_execute_times_out_when_condition_is_never_met(self, mock_hook_class) -> None:
         mock_hook_class.return_value.query.return_value = pd.DataFrame({"literal": []})
         sensor = InfluxDB3Sensor(task_id="wait", sql=SQL, poke_interval=0, timeout=0)
 
@@ -96,7 +96,7 @@ class TestInfluxDB3Sensor:
             sensor.execute(context={})
 
     @mock.patch(HOOK_PATH, autospec=True)
-    def test_execute_deferrable_completes_after_initial_match(self, mock_hook_class):
+    def test_execute_deferrable_completes_after_initial_match(self, mock_hook_class) -> None:
         mock_hook_class.return_value.query.return_value = pd.DataFrame({"literal": [1]})
         sensor = InfluxDB3Sensor(task_id="wait", sql=SQL, deferrable=True)
 
@@ -104,7 +104,7 @@ class TestInfluxDB3Sensor:
         mock_hook_class.return_value.query.assert_called_once_with(SQL)
 
     @mock.patch(HOOK_PATH, autospec=True)
-    def test_execute_deferrable_defers_with_sensor_settings(self, mock_hook_class):
+    def test_execute_deferrable_defers_with_sensor_settings(self, mock_hook_class) -> None:
         mock_hook_class.return_value.query.return_value = pd.DataFrame({"literal": []})
         sensor = InfluxDB3Sensor(
             task_id="wait",
@@ -128,7 +128,7 @@ class TestInfluxDB3Sensor:
         assert exc.value.method_name == "execute_complete"
         assert exc.value.timeout == timedelta(minutes=10)
 
-    def test_execute_complete_success(self):
+    def test_execute_complete_success(self) -> None:
         sensor = InfluxDB3Sensor(task_id="wait", sql=SQL, deferrable=True)
 
         assert sensor.execute_complete(context={}, event={"status": "success"}) is None
@@ -148,7 +148,7 @@ class TestInfluxDB3Sensor:
             ),
         ],
     )
-    def test_execute_complete_fail_on_empty(self, event, match):
+    def test_execute_complete_fail_on_empty(self, event, match) -> None:
         sensor = InfluxDB3Sensor(task_id="wait", sql=SQL, deferrable=True)
 
         with pytest.raises(AirflowFailException, match=match):
@@ -163,7 +163,7 @@ class TestInfluxDB3Sensor:
             pytest.param({"status": "cancelled"}, "unexpected status", id="unexpected-status"),
         ],
     )
-    def test_execute_complete_failures(self, event, match):
+    def test_execute_complete_failures(self, event, match) -> None:
         sensor = InfluxDB3Sensor(task_id="wait", sql=SQL, deferrable=True)
 
         with pytest.raises(RuntimeError, match=match):

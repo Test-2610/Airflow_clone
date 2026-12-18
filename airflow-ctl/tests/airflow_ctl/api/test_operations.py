@@ -157,7 +157,7 @@ class HelloCollectionResponse(BaseModel):
 
 
 class TestBaseOperations:
-    def test_build_query_params_skips_none_and_serializes_datetime(self):
+    def test_build_query_params_skips_none_and_serializes_datetime(self) -> None:
         logical_date = datetime.datetime(2025, 1, 1, 12, 30, tzinfo=datetime.UTC)
 
         assert _build_query_params(
@@ -189,7 +189,7 @@ class TestBaseOperations:
         client = make_api_client(transport=httpx.MockTransport(handle_request))
         getattr(client, operations).delete(*args)
 
-    def test_server_connection_refused(self):
+    def test_server_connection_refused(self) -> None:
         # A real connect to localhost depends on the machine: a local web server answers, and WSL2
         # mirrored networking turns a closed loopback port into a timeout instead of a refusal.
         def handle_request(request: httpx.Request) -> httpx.Response:
@@ -201,7 +201,7 @@ class TestBaseOperations:
         ):
             client.connections.get("1")
 
-    def test_server_connection_timed_out(self):
+    def test_server_connection_timed_out(self) -> None:
         def handle_request(request: httpx.Request) -> httpx.Response:
             raise httpx.ConnectTimeout("Connection timed out", request=request)
 
@@ -243,7 +243,7 @@ class TestBaseOperations:
             ),
         ],
     )
-    def test_execute_list(self, total_entries, limit, expected_response):
+    def test_execute_list(self, total_entries, limit, expected_response) -> None:
         get_response_mock = []
 
         mock_client = Mock()
@@ -283,7 +283,7 @@ class TestBaseOperations:
 
         assert expected_response == response
 
-    def test_execute_list_sends_limit_to_server(self):
+    def test_execute_list_sends_limit_to_server(self) -> None:
         """``limit`` must be included in request params so the server returns
         the expected page size.  Without it the server uses its own default
         (e.g. 100) which causes duplicate entries when ``limit`` differs."""
@@ -298,7 +298,7 @@ class TestBaseOperations:
         call_params = mock_client.get.call_args_list[0]
         assert call_params.kwargs["params"]["limit"] == 50
 
-    def test_execute_list_sends_limit_on_subsequent_pages(self):
+    def test_execute_list_sends_limit_on_subsequent_pages(self) -> None:
         """Every paginated request must include ``limit`` so that offset
         arithmetic stays consistent with the actual page size returned."""
         mock_client = Mock()
@@ -315,7 +315,7 @@ class TestBaseOperations:
         for call in mock_client.get.call_args_list:
             assert call.kwargs["params"]["limit"] == 2
 
-    def test_execute_list_advances_by_entries_received_when_server_caps_limit(self):
+    def test_execute_list_advances_by_entries_received_when_server_caps_limit(self) -> None:
         """A server with a lower ``api.maximum_page_limit`` returns fewer entries than requested;
         paging must continue from what was received or the entries in between are skipped."""
         mock_client = Mock(spec=Client)
@@ -331,7 +331,7 @@ class TestBaseOperations:
         assert [hello.name for hello in response.hellos] == ["a", "b", "c", "d", "e"]
         assert [call.kwargs["params"]["offset"] for call in mock_client.get.call_args_list] == [0, 2, 4]
 
-    def test_execute_list_stops_when_server_returns_an_empty_page(self):
+    def test_execute_list_stops_when_server_returns_an_empty_page(self) -> None:
         mock_client = Mock()
         mock_client.get.side_effect = [
             Mock(content=json.dumps({"hellos": [{"name": "a"}], "total_entries": 3})),
@@ -344,7 +344,7 @@ class TestBaseOperations:
         assert [hello.name for hello in response.hellos] == ["a"]
         assert mock_client.get.call_count == 2
 
-    def test_execute_list_returns_first_page_when_response_has_no_entries_list(self):
+    def test_execute_list_returns_first_page_when_response_has_no_entries_list(self) -> None:
         class _CountOnlyResponse(BaseModel):
             total_entries: int
 
@@ -381,7 +381,7 @@ class TestBaseOperations:
         assert [hello.name for hello in response.hellos] == ["c", "d", "e", "f"]
 
     @pytest.mark.parametrize("limit", [0, -1])
-    def test_execute_list_rejects_non_positive_limit(self, limit):
+    def test_execute_list_rejects_non_positive_limit(self, limit) -> None:
         mock_client = Mock()
         base_operation = BaseOperations(client=mock_client)
 
@@ -1255,7 +1255,7 @@ class TestConnectionsOperations:
         assert response == connection_test_response
 
     @pytest.mark.parametrize("team_name", [None, TeamName("team_a")], ids=["no-team", "team"])
-    def test_test_rejects_conn_type_without_the_rest_of_the_connection(self, team_name):
+    def test_test_rejects_conn_type_without_the_rest_of_the_connection(self, team_name) -> None:
         def handle_request(request: httpx.Request) -> httpx.Response:
             raise AssertionError("No request should be sent")
 
@@ -2095,7 +2095,7 @@ class TestValidateResponseTolerance:
 
         assert capsys.readouterr().err == ""
 
-    def test_execute_list_reassembly_tolerates_a_later_page_missing_a_field(self):
+    def test_execute_list_reassembly_tolerates_a_later_page_missing_a_field(self) -> None:
         """
         ``BaseOperations.execute_list`` reassembles pages by constructing a fresh
         ``data_model`` and re-validating it. If a later page's item needed the tolerant
@@ -2128,7 +2128,7 @@ class TestValidateResponseTolerance:
         assert response.items[0].is_special is True
         assert response.items[1].is_special is None
 
-    def test_execute_list_returns_the_first_page_when_total_entries_is_omitted(self):
+    def test_execute_list_returns_the_first_page_when_total_entries_is_omitted(self) -> None:
         class _Item(BaseModel):
             name: str
 
@@ -2160,7 +2160,7 @@ class TestTolerantModelBuilderCoversAllGeneratedModels:
     now that a polymorphic union (the only path back into either model) is never rewritten.
     """
 
-    def test_every_generated_model_builds_a_tolerant_twin_that_validates_an_empty_payload(self):
+    def test_every_generated_model_builds_a_tolerant_twin_that_validates_an_empty_payload(self) -> None:
         models = [
             obj
             for obj in vars(generated_datamodels).values()
@@ -2184,7 +2184,7 @@ class TestTolerantModelBuilderCoversAllGeneratedModels:
 
         assert failures == {}
 
-    def test_tolerant_twin_preserves_the_original_field_alias(self):
+    def test_tolerant_twin_preserves_the_original_field_alias(self) -> None:
         """
         ``FieldInfo.merge_field_infos`` is a semi-public pydantic API; if a future pydantic
         release changes how it copies metadata, this must fail loudly here rather than
@@ -2523,7 +2523,7 @@ class TestTaskInstancesOperations:
         return make_api_client(transport=httpx.MockTransport(handle_request))
 
     @pytest.mark.parametrize("map_index", [None, -1])
-    def test_get(self, map_index):
+    def test_get(self, map_index) -> None:
         client = self._make_client_asserting_path(
             "/api/v2/dags/dag_id/dagRuns/dag_run_id/taskInstances/task_id", self.task_instance_response
         )
@@ -2532,7 +2532,7 @@ class TestTaskInstancesOperations:
         )
         assert response == self.task_instance_response
 
-    def test_get_with_map_index(self):
+    def test_get_with_map_index(self) -> None:
         client = self._make_client_asserting_path(
             "/api/v2/dags/dag_id/dagRuns/dag_run_id/taskInstances/task_id/3", self.task_instance_response
         )
@@ -2542,7 +2542,7 @@ class TestTaskInstancesOperations:
         assert response == self.task_instance_response
 
     @pytest.mark.parametrize("map_index", [None, -1])
-    def test_get_dependencies(self, map_index):
+    def test_get_dependencies(self, map_index) -> None:
         client = self._make_client_asserting_path(
             "/api/v2/dags/dag_id/dagRuns/dag_run_id/taskInstances/task_id/dependencies",
             self.task_dependency_collection_response,
@@ -2573,7 +2573,7 @@ class TestTaskInstancesOperations:
         )
         assert response == log_response
 
-    def test_get_dependencies_with_map_index(self):
+    def test_get_dependencies_with_map_index(self) -> None:
         client = self._make_client_asserting_path(
             "/api/v2/dags/dag_id/dagRuns/dag_run_id/taskInstances/task_id/3/dependencies",
             self.task_dependency_collection_response,
@@ -2583,7 +2583,7 @@ class TestTaskInstancesOperations:
         )
         assert response == self.task_dependency_collection_response
 
-    def test_list(self):
+    def test_list(self) -> None:
         client = self._make_client_asserting_path(
             "/api/v2/dags/dag_id/dagRuns/dag_run_id/taskInstances", self.task_instance_collection_response
         )
@@ -3044,7 +3044,7 @@ class TestAuthOperations:
             pytest.param(httpx.Response(404, text="Not Found"), id="text"),
         ],
     )
-    def test_get_cli_login_metadata_without_discovery(self, response):
+    def test_get_cli_login_metadata_without_discovery(self, response) -> None:
         client = make_api_client(
             transport=httpx.MockTransport(lambda request: response), kind=ClientKind.AUTH
         )
@@ -3054,7 +3054,7 @@ class TestAuthOperations:
         assert metadata.grant_types_supported == []
         assert metadata.token_endpoint is None
 
-    def test_get_cli_login_metadata_server_error(self):
+    def test_get_cli_login_metadata_server_error(self) -> None:
         client = make_api_client(
             transport=httpx.MockTransport(lambda request: httpx.Response(403, json={"detail": "Forbidden"})),
             kind=ClientKind.AUTH,
@@ -3157,7 +3157,7 @@ class TestAuthOperations:
 
         assert response.access_token == "TOKEN"
 
-    def test_login_with_device_code_is_not_retried(self):
+    def test_login_with_device_code_is_not_retried(self) -> None:
         requests = []
 
         def handle_request(request: httpx.Request) -> httpx.Response:
@@ -3172,7 +3172,7 @@ class TestAuthOperations:
         assert len(requests) == 1
 
     @patch("airflowctl.api.client.log", spec=structlog.stdlib.BoundLogger)
-    def test_login_with_device_code_pending_is_not_logged(self, mock_log):
+    def test_login_with_device_code_pending_is_not_logged(self, mock_log) -> None:
         client = make_api_client(
             transport=httpx.MockTransport(
                 lambda request: httpx.Response(400, json={"detail": "authorization_pending"})

@@ -68,11 +68,11 @@ def _migrate(m, date, **extra):
         pytest.param("", None, id="empty"),
     ],
 )
-def test_version_from_schema_requires_canonical_url(schema, expected):
+def test_version_from_schema_requires_canonical_url(schema, expected) -> None:
     assert migrator.version_from_schema(schema) == expected
 
 
-def test_exact_version_pin_migrates_from_that_version():
+def test_exact_version_pin_migrates_from_that_version() -> None:
     # Observed through the converter: it runs only when the pinned (exact) version is older than head.
     m = migrator.DagDocumentMigrator(_SYNTH_BUNDLE)
     assert _migrate(m, "2026-10-30", owner_old="t").model_extra["owner"] == "t"  # older version -> migrates
@@ -93,13 +93,13 @@ def test_exact_version_pin_migrates_from_that_version():
         pytest.param("2026-10-30", id="bare-date"),
     ],
 )
-def test_unknown_is_rejected(schema_value):
+def test_unknown_is_rejected(schema_value) -> None:
     m = migrator.DagDocumentMigrator(_SYNTH_BUNDLE)
     with pytest.raises(ValueError, match=r"not valid|is not a canonical schema URL"):
         m.resolve_and_migrate({"$schema": schema_value, "dag_id": "d", "tasks": []})
 
 
-def test_migrator_rejects_converter_for_non_dagdocument_model():
+def test_migrator_rejects_converter_for_non_dagdocument_model() -> None:
     class _ConvertTask(VersionChange):
         "test-only: a converter keyed on a nested model the migrator does not drive."
 
@@ -115,7 +115,7 @@ def test_migrator_rejects_converter_for_non_dagdocument_model():
         migrator.DagDocumentMigrator(bundle)
 
 
-def test_migrator_rejects_non_request_instructions():
+def test_migrator_rejects_non_request_instructions() -> None:
     class _ConvertResponse(VersionChange):
         "test-only: a response converter the migrator does not apply."
 
@@ -131,14 +131,14 @@ def test_migrator_rejects_non_request_instructions():
         migrator.DagDocumentMigrator(bundle)
 
 
-def test_known_version_does_not_warn(recwarn):
+def test_known_version_does_not_warn(recwarn) -> None:
     m = migrator.DagDocumentMigrator(_SYNTH_BUNDLE)
     _migrate(m, "2026-10-30")
     _migrate(m, "2027-06-01")
     assert not recwarn.list, "exact known versions must not warn"
 
 
-def test_head_document_is_validated_without_migration():
+def test_head_document_is_validated_without_migration() -> None:
     body = {"$schema": HEAD_SCHEMA, "dag_id": "d", "tasks": []}
     assert migrator.get_migrator().resolve_and_migrate(body) == DagDocument.model_validate(body)
 
@@ -169,20 +169,20 @@ def _migrate_from_2026_10_30(**extra):
         ),
     ],
 )
-def test_2027_02_28_flattens_keyed_xcom_in_tasks(old, new):
+def test_2027_02_28_flattens_keyed_xcom_in_tasks(old, new) -> None:
     out = _migrate_from_2026_10_30(tasks=[{"id": "a"}, {"id": "t", "with": {"v": old}}])
     assert out["tasks"] == [{"id": "a"}, {"id": "t", "with": {"v": new}}]
 
 
 @pytest.mark.parametrize("old", [{"$x": {"task": "a"}}, {"$x": {"task": "a", "key": None}}])
-def test_2027_02_28_flattens_xcom_in_run(old):
+def test_2027_02_28_flattens_xcom_in_run(old) -> None:
     # A 'run:' task binds only a top-level return-value XCom, so no keyed form survives HEAD's checks.
     out = _migrate_from_2026_10_30(tasks=[{"id": "a"}, {"id": "t", "run": {"v": old}}])
     assert out["tasks"] == [{"id": "a"}, {"id": "t", "run": {"v": {"$x": "a"}}}]
 
 
 @pytest.mark.parametrize("field", ["with", "run"])
-def test_2027_02_28_rejects_invalid_operand_against_its_own_version(field):
+def test_2027_02_28_rejects_invalid_operand_against_its_own_version(field) -> None:
     with pytest.raises(ValidationError, match=rf"tasks\.1\.{field}\.v\.\$x\.target\._KeyedXComOperand"):
         _migrate_from_2026_10_30(
             tasks=[{"id": "a"}, {"id": "t", field: {"v": {"$x": {"task": "a", "nope": 1}}}}]
@@ -198,19 +198,19 @@ def test_2027_02_28_rejects_invalid_operand_against_its_own_version(field):
         pytest.param({"id": "t", "run": {"v": {"$": "expand"}}}, id="placeholder"),
     ],
 )
-def test_2027_02_28_rejects_task_mapping_in_older_versions(task):
+def test_2027_02_28_rejects_task_mapping_in_older_versions(task) -> None:
     with pytest.raises(
         ValidationError, match=r"tasks\.1\n.*task mapping \(\$expand\) needs \$schema version 2027-02-28"
     ):
         _migrate_from_2026_10_30(tasks=[{"id": "a"}, task])
 
 
-def test_2027_02_28_reports_head_failure_after_migration_as_validation_error():
+def test_2027_02_28_reports_head_failure_after_migration_as_validation_error() -> None:
     with pytest.raises(ValidationError, match=r"references unknown task\(s\): \['a'\]"):
         _migrate_from_2026_10_30(tasks=[{"id": "t", "with": {"v": {"$x": {"task": "a", "key": "k"}}}}])
 
 
-def test_2027_02_28_migrates_without_serializer_warnings(recwarn):
+def test_2027_02_28_migrates_without_serializer_warnings(recwarn) -> None:
     values = {
         "x": {"$x": {"task": "a", "key": "k"}},
         "t": {"$t": "{{ ds }}"},
@@ -222,7 +222,7 @@ def test_2027_02_28_migrates_without_serializer_warnings(recwarn):
     assert not recwarn.list
 
 
-def test_2027_02_28_flattens_keyed_xcom_in_templates():
+def test_2027_02_28_flattens_keyed_xcom_in_templates() -> None:
     out = _migrate_from_2026_10_30(
         templates={"base": {"with": {"v": {"$x": {"task": "a", "key": "k"}}}, "retries": 2}},
         tasks=[{"id": "a"}],
@@ -230,7 +230,7 @@ def test_2027_02_28_flattens_keyed_xcom_in_templates():
     assert out["templates"] == {"base": {"with": {"v": {"$x": "a", "key": "k"}}, "retries": 2}}
 
 
-def test_2027_02_28_flattens_keyed_xcom_in_extended_templates():
+def test_2027_02_28_flattens_keyed_xcom_in_extended_templates() -> None:
     out = _migrate_from_2026_10_30(
         templates={"base": {"with": {"v": {"$x": {"task": "a", "key": "k"}}}, "retries": 2}},
         tasks=[{"id": "a"}, {"id": "t", "extends": "base", "with": {"w": 1}}],
@@ -240,13 +240,13 @@ def test_2027_02_28_flattens_keyed_xcom_in_extended_templates():
     assert task["retries"] == 2
 
 
-def test_2027_02_28_leaves_other_task_keys_alone():
+def test_2027_02_28_leaves_other_task_keys_alone() -> None:
     task = {"id": "t", "doc_md": {"$x": {"task": "a", "key": "k"}}, "with": {}}
     out = _migrate_from_2026_10_30(tasks=[{"id": "a"}, task])
     assert out["tasks"] == [{"id": "a"}, task]
 
 
-def test_2027_02_28_does_not_mutate_shared_nodes():
+def test_2027_02_28_does_not_mutate_shared_nodes() -> None:
     ref = {"$x": {"task": "a", "key": "k"}}
     out = _migrate_from_2026_10_30(tasks=[{"id": "a"}, {"id": "t", "with": {"v": ref}, "doc_md": ref}])
     (_, task) = out["tasks"]
@@ -285,7 +285,7 @@ _THREE_VERSIONS = VersionBundle(
 )
 
 
-def test_migration_from_middle_version_skips_its_own_converter():
+def test_migration_from_middle_version_skips_its_own_converter() -> None:
     # Pinning the middle version applies only the newer converter; the pinned
     # version's own converter is skipped.
     m = migrator.DagDocumentMigrator(_THREE_VERSIONS)
@@ -295,7 +295,7 @@ def test_migration_from_middle_version_skips_its_own_converter():
     assert "trail" not in body  # the input body is not mutated
 
 
-def test_migration_from_oldest_runs_every_newer_converter():
+def test_migration_from_oldest_runs_every_newer_converter() -> None:
     m = migrator.DagDocumentMigrator(_THREE_VERSIONS)
     out = m.resolve_and_migrate(
         {"$schema": migrator.schema_from_version("2026-10-30"), "dag_id": "d", "tasks": []}

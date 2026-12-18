@@ -48,7 +48,7 @@ class TestSlackWebhookOperator:
             ),
         ],
     )
-    def test_hook(self, mock_slackwebhook_cls, slack_op_kwargs, hook_extra_kwargs):
+    def test_hook(self, mock_slackwebhook_cls, slack_op_kwargs, hook_extra_kwargs) -> None:
         """Test get cached ``SlackWebhookHook`` hook."""
         op = SlackWebhookOperator(
             task_id="test_hook", slack_webhook_conn_id="test_conn_id", **slack_op_kwargs
@@ -59,7 +59,7 @@ class TestSlackWebhookOperator:
             slack_webhook_conn_id="test_conn_id", **hook_extra_kwargs
         )
 
-    def test_assert_templated_fields(self):
+    def test_assert_templated_fields(self) -> None:
         """Test expected templated fields."""
         operator = SlackWebhookOperator(task_id="test_assert_templated_fields", **self.default_op_kwargs)
         template_fields = (

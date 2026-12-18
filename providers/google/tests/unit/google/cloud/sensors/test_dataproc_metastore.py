@@ -111,7 +111,7 @@ class TestMetastoreHivePartitionSensor:
     @pytest.mark.parametrize("empty_manifest", [dict(), list(), tuple(), None, ""])
     @mock.patch(DATAPROC_METASTORE_SENSOR_PATH.format("DataprocMetastoreHook"))
     @mock.patch(DATAPROC_METASTORE_SENSOR_PATH.format("parse_json_from_gcs"))
-    def test_poke_empty_manifest(self, mock_parse_json_from_gcs, mock_hook, empty_manifest):
+    def test_poke_empty_manifest(self, mock_parse_json_from_gcs, mock_hook, empty_manifest) -> None:
         mock_parse_json_from_gcs.return_value = empty_manifest
 
         sensor = MetastoreHivePartitionSensor(
@@ -128,7 +128,7 @@ class TestMetastoreHivePartitionSensor:
 
     @mock.patch(DATAPROC_METASTORE_SENSOR_PATH.format("DataprocMetastoreHook"))
     @mock.patch(DATAPROC_METASTORE_SENSOR_PATH.format("parse_json_from_gcs"))
-    def test_poke_wrong_status(self, mock_parse_json_from_gcs, mock_hook):
+    def test_poke_wrong_status(self, mock_parse_json_from_gcs, mock_hook) -> None:
         error_message = "Test error message"
         mock_parse_json_from_gcs.return_value = {"code": 1, "message": error_message}
 

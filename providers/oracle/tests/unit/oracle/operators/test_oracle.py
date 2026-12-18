@@ -32,7 +32,7 @@ from tests_common.test_utils.version_compat import AIRFLOW_V_3_0_PLUS
 
 class TestOracleStoredProcedureOperator:
     @mock.patch.object(OracleHook, "run", autospec=OracleHook.run)
-    def test_execute(self, mock_run):
+    def test_execute(self, mock_run) -> None:
         procedure = "test"
         oracle_conn_id = "oracle_default"
         parameters = {"parameter": "value"}
@@ -56,7 +56,7 @@ class TestOracleStoredProcedureOperator:
         )
 
     @mock.patch.object(OracleHook, "callproc", autospec=OracleHook.callproc)
-    def test_push_oracle_exit_to_xcom(self, mock_callproc, request, dag_maker):
+    def test_push_oracle_exit_to_xcom(self, mock_callproc, request, dag_maker) -> None:
         # Test pulls the value previously pushed to xcom and checks if it's the same
         procedure = "test_push"
         oracle_conn_id = "oracle_default"

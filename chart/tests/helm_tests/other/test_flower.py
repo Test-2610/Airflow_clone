@@ -35,7 +35,7 @@ class TestFlowerDeployment:
             ("KubernetesExecutor", True, False),
         ],
     )
-    def test_create_flower(self, executor, flower_enabled, created):
+    def test_create_flower(self, executor, flower_enabled, created) -> None:
         docs = render_chart(
             values={"executor": executor, "flower": {"enabled": flower_enabled}},
             show_only=["templates/flower/flower-deployment.yaml"],
@@ -50,7 +50,7 @@ class TestFlowerDeployment:
         ("revision_history_limit", "global_revision_history_limit"),
         [(8, 10), (10, 8), (8, None), (None, 10), (None, None)],
     )
-    def test_revision_history_limit(self, revision_history_limit, global_revision_history_limit):
+    def test_revision_history_limit(self, revision_history_limit, global_revision_history_limit) -> None:
         values = {
             "flower": {
                 "enabled": True,
@@ -86,7 +86,7 @@ class TestFlowerDeployment:
         )
         assert jmespath.search("spec.revisionHistoryLimit", docs[0]) == expected
 
-    def test_args_with_airflow_version(self):
+    def test_args_with_airflow_version(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -110,7 +110,7 @@ class TestFlowerDeployment:
             (["custom", "command"], ["custom", "args"]),
         ],
     )
-    def test_command_and_args_overrides(self, command, args):
+    def test_command_and_args_overrides(self, command, args) -> None:
         docs = render_chart(
             values={"flower": {"enabled": True, "command": command, "args": args}},
             show_only=["templates/flower/flower-deployment.yaml"],
@@ -119,7 +119,7 @@ class TestFlowerDeployment:
         assert command == jmespath.search("spec.template.spec.containers[0].command", docs[0])
         assert args == jmespath.search("spec.template.spec.containers[0].args", docs[0])
 
-    def test_command_and_args_overrides_are_templated(self):
+    def test_command_and_args_overrides_are_templated(self) -> None:
         docs = render_chart(
             values={
                 "flower": {
@@ -134,7 +134,7 @@ class TestFlowerDeployment:
         assert jmespath.search("spec.template.spec.containers[0].command", docs[0]) == ["release-name"]
         assert jmespath.search("spec.template.spec.containers[0].args", docs[0]) == ["Helm"]
 
-    def test_should_create_flower_deployment_with_authorization(self):
+    def test_should_create_flower_deployment_with_authorization(self) -> None:
         docs = render_chart(
             values={
                 "flower": {"enabled": True, "username": "flower", "password": "fl0w3r"},
@@ -166,7 +166,7 @@ class TestFlowerDeployment:
             "localhost:7777",
         ]
 
-    def test_should_create_flower_deployment_without_authorization(self):
+    def test_should_create_flower_deployment_without_authorization(self) -> None:
         docs = render_chart(
             values={
                 "flower": {"enabled": True},
@@ -192,7 +192,7 @@ class TestFlowerDeployment:
             "localhost:7777",
         ]
 
-    def test_scheduler_name(self):
+    def test_scheduler_name(self) -> None:
         docs = render_chart(
             values={"flower": {"enabled": True}, "schedulerName": "airflow-scheduler"},
             show_only=["templates/flower/flower-deployment.yaml"],
@@ -206,7 +206,7 @@ class TestFlowerDeployment:
             == "airflow-scheduler"
         )
 
-    def test_should_create_valid_affinity_tolerations_and_node_selector(self):
+    def test_should_create_valid_affinity_tolerations_and_node_selector(self) -> None:
         docs = render_chart(
             values={
                 "flower": {
@@ -260,7 +260,7 @@ class TestFlowerDeployment:
             == "dynamic-pods"
         )
 
-    def test_flower_resources_are_configurable(self):
+    def test_flower_resources_are_configurable(self) -> None:
         docs = render_chart(
             values={
                 "flower": {
@@ -279,14 +279,14 @@ class TestFlowerDeployment:
         )
         assert jmespath.search("spec.template.spec.containers[0].resources.requests.cpu", docs[0]) == "300m"
 
-    def test_flower_resources_are_not_added_by_default(self):
+    def test_flower_resources_are_not_added_by_default(self) -> None:
         docs = render_chart(
             values={"flower": {"enabled": True}},
             show_only=["templates/flower/flower-deployment.yaml"],
         )
         assert jmespath.search("spec.template.spec.containers[0].resources", docs[0]) == {}
 
-    def test_should_add_extra_containers(self):
+    def test_should_add_extra_containers(self) -> None:
         docs = render_chart(
             values={
                 "flower": {
@@ -304,7 +304,7 @@ class TestFlowerDeployment:
             "image": "test-registry/test-repo:test-tag",
         }
 
-    def test_should_add_extra_volume_and_extra_volume_mount(self):
+    def test_should_add_extra_volume_and_extra_volume_mount(self) -> None:
         docs = render_chart(
             values={
                 "flower": {
@@ -323,7 +323,7 @@ class TestFlowerDeployment:
             "spec.template.spec.containers[0].volumeMounts", docs[0]
         )
 
-    def test_should_add_global_volume_and_global_volume_mount(self):
+    def test_should_add_global_volume_and_global_volume_mount(self) -> None:
         docs = render_chart(
             values={
                 "flower": {
@@ -340,7 +340,7 @@ class TestFlowerDeployment:
             "spec.template.spec.containers[0].volumeMounts", docs[0]
         )
 
-    def test_should_add_extraEnvs(self):
+    def test_should_add_extraEnvs(self) -> None:
         docs = render_chart(
             values={
                 "flower": {
@@ -373,7 +373,7 @@ class TestFlowerDeployment:
             "valueFrom": {"configMapKeyRef": {"name": "my-config-map", "key": "my-key"}},
         } in jmespath.search("spec.template.spec.containers[0].env", docs[0])
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "flower": {
@@ -387,7 +387,7 @@ class TestFlowerDeployment:
         assert "test_label" in jmespath.search("spec.template.metadata.labels", docs[0])
         assert jmespath.search("spec.template.metadata.labels", docs[0])["test_label"] == "test_label_value"
 
-    def test_no_airflow_local_settings(self):
+    def test_no_airflow_local_settings(self) -> None:
         docs = render_chart(
             values={"flower": {"enabled": True}, "airflowLocalSettings": None},
             show_only=["templates/flower/flower-deployment.yaml"],
@@ -395,7 +395,7 @@ class TestFlowerDeployment:
         volume_mounts = jmespath.search("spec.template.spec.containers[0].volumeMounts", docs[0])
         assert "airflow_local_settings.py" not in str(volume_mounts)
 
-    def test_airflow_local_settings(self):
+    def test_airflow_local_settings(self) -> None:
         docs = render_chart(
             values={"flower": {"enabled": True}, "airflowLocalSettings": "# Well hello!"},
             show_only=["templates/flower/flower-deployment.yaml"],
@@ -408,7 +408,7 @@ class TestFlowerDeployment:
         }
         assert volume_mount in jmespath.search("spec.template.spec.containers[0].volumeMounts", docs[0])
 
-    def test_should_add_component_specific_annotations(self):
+    def test_should_add_component_specific_annotations(self) -> None:
         docs = render_chart(
             values={
                 "flower": {
@@ -422,7 +422,7 @@ class TestFlowerDeployment:
         assert jmespath.search("metadata.annotations", docs[0])["test_annotation"] == "test_annotation_value"
 
     @pytest.mark.parametrize("probe", ["livenessProbe", "readinessProbe"])
-    def test_probe_values_are_configurable(self, probe):
+    def test_probe_values_are_configurable(self, probe) -> None:
         docs = render_chart(
             values={
                 "flower": {
@@ -445,7 +445,7 @@ class TestFlowerDeployment:
         assert jmespath.search(f"spec.template.spec.containers[0].{probe}.failureThreshold", docs[0]) == 333
         assert jmespath.search(f"spec.template.spec.containers[0].{probe}.periodSeconds", docs[0]) == 444
 
-    def test_startup_probe_values_are_configurable(self):
+    def test_startup_probe_values_are_configurable(self) -> None:
         docs = render_chart(
             values={
                 "flower": {
@@ -479,7 +479,7 @@ class TestFlowerService:
             ("KubernetesExecutor", True, False),
         ],
     )
-    def test_create_flower(self, executor, flower_enabled, created):
+    def test_create_flower(self, executor, flower_enabled, created) -> None:
         docs = render_chart(
             values={"executor": executor, "flower": {"enabled": flower_enabled}},
             show_only=["templates/flower/flower-service.yaml"],
@@ -489,7 +489,7 @@ class TestFlowerService:
         if created:
             assert jmespath.search("metadata.name", docs[0]) == "release-name-flower"
 
-    def test_default_service(self):
+    def test_default_service(self) -> None:
         docs = render_chart(
             values={"flower": {"enabled": True}},
             show_only=["templates/flower/flower-service.yaml"],
@@ -505,7 +505,7 @@ class TestFlowerService:
         assert jmespath.search("spec.type", docs[0]) == "ClusterIP"
         assert {"name": "flower-ui", "port": 5555} in jmespath.search("spec.ports", docs[0])
 
-    def test_overrides(self):
+    def test_overrides(self) -> None:
         docs = render_chart(
             values={
                 "ports": {"flowerUI": 9000},
@@ -549,7 +549,7 @@ class TestFlowerService:
             ),
         ],
     )
-    def test_ports_overrides(self, ports, expected_ports):
+    def test_ports_overrides(self, ports, expected_ports) -> None:
         docs = render_chart(
             values={
                 "flower": {"enabled": True, "service": {"ports": ports}},
@@ -559,7 +559,7 @@ class TestFlowerService:
 
         assert expected_ports == jmespath.search("spec.ports", docs[0])
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "flower": {
@@ -573,7 +573,7 @@ class TestFlowerService:
         assert "test_label" in jmespath.search("metadata.labels", docs[0])
         assert jmespath.search("metadata.labels", docs[0])["test_label"] == "test_label_value"
 
-    def test_ip_family_policy(self):
+    def test_ip_family_policy(self) -> None:
         docs = render_chart(
             values={
                 "flower": {"enabled": True},
@@ -586,7 +586,7 @@ class TestFlowerService:
         assert jmespath.search("spec.ipFamilyPolicy", docs[0]) == "PreferDualStack"
         assert jmespath.search("spec.ipFamilies", docs[0]) == ["IPv4", "IPv6"]
 
-    def test_ip_family_policy_not_set_by_default(self):
+    def test_ip_family_policy_not_set_by_default(self) -> None:
         docs = render_chart(
             values={"flower": {"enabled": True}},
             show_only=["templates/flower/flower-service.yaml"],
@@ -599,13 +599,13 @@ class TestFlowerService:
 class TestFlowerNetworkPolicy:
     """Tests flower network policy."""
 
-    def test_off_by_default(self):
+    def test_off_by_default(self) -> None:
         docs = render_chart(
             show_only=["templates/flower/flower-networkpolicy.yaml"],
         )
         assert len(docs) == 0
 
-    def test_defaults(self):
+    def test_defaults(self) -> None:
         docs = render_chart(
             values={
                 "networkPolicies": {"enabled": True},
@@ -644,7 +644,7 @@ class TestFlowerNetworkPolicy:
             ),
         ],
     )
-    def test_ports_overrides(self, ports, expected_ports):
+    def test_ports_overrides(self, ports, expected_ports) -> None:
         docs = render_chart(
             values={
                 "networkPolicies": {"enabled": True},
@@ -663,7 +663,7 @@ class TestFlowerNetworkPolicy:
 
         assert expected_ports == jmespath.search("spec.ingress[0].ports", docs[0])
 
-    def test_deprecated_from_param(self):
+    def test_deprecated_from_param(self) -> None:
         docs = render_chart(
             values={
                 "networkPolicies": {"enabled": True},
@@ -681,7 +681,7 @@ class TestFlowerNetworkPolicy:
             {"namespaceSelector": {"matchLabels": {"release": "myrelease"}}}
         ]
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "networkPolicies": {"enabled": True},
@@ -700,7 +700,7 @@ class TestFlowerNetworkPolicy:
 class TestFlowerServiceAccount:
     """Tests flower service account."""
 
-    def test_should_add_component_specific_labels(self):
+    def test_should_add_component_specific_labels(self) -> None:
         docs = render_chart(
             values={
                 "flower": {
@@ -714,7 +714,7 @@ class TestFlowerServiceAccount:
         assert "test_label" in jmespath.search("metadata.labels", docs[0])
         assert jmespath.search("metadata.labels", docs[0])["test_label"] == "test_label_value"
 
-    def test_default_automount_service_account_token(self):
+    def test_default_automount_service_account_token(self) -> None:
         docs = render_chart(
             values={
                 "flower": {
@@ -728,7 +728,7 @@ class TestFlowerServiceAccount:
         )
         assert jmespath.search("automountServiceAccountToken", docs[0]) is True
 
-    def test_overridden_automount_service_account_token(self):
+    def test_overridden_automount_service_account_token(self) -> None:
         docs = render_chart(
             values={
                 "flower": {
@@ -744,7 +744,7 @@ class TestFlowerServiceAccount:
 class TestFlowerSecret:
     """Tests flower secret."""
 
-    def test_should_add_annotations_to_flower_secret(self):
+    def test_should_add_annotations_to_flower_secret(self) -> None:
         docs = render_chart(
             values={
                 "flower": {
@@ -760,7 +760,7 @@ class TestFlowerSecret:
         assert "annotations" in jmespath.search("metadata", docs)
         assert jmespath.search("metadata.annotations", docs)["test_annotation"] == "test_annotation_value"
 
-    def test_not_render_secret_when_flower_disabled(self):
+    def test_not_render_secret_when_flower_disabled(self) -> None:
         docs = render_chart(
             values={
                 "flower": {

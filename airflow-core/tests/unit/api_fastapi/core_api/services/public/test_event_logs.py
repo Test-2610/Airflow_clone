@@ -33,7 +33,7 @@ def make_event_log(**kwargs) -> Log:
     return event_log
 
 
-def test_event_log_to_response_keeps_stored_owner_display_name():
+def test_event_log_to_response_keeps_stored_owner_display_name() -> None:
     event_log = make_event_log(owner="owner", owner_display_name="Stored Owner")
 
     response = event_log_to_response(event_log=event_log)
@@ -41,7 +41,7 @@ def test_event_log_to_response_keeps_stored_owner_display_name():
     assert response.owner_display_name == "Stored Owner"
 
 
-def test_event_log_to_response_falls_back_to_owner_when_display_name_is_unset():
+def test_event_log_to_response_falls_back_to_owner_when_display_name_is_unset() -> None:
     event_log = make_event_log(owner="owner")
 
     response = event_log_to_response(event_log=event_log)
@@ -49,7 +49,7 @@ def test_event_log_to_response_falls_back_to_owner_when_display_name_is_unset():
     assert response.owner_display_name == "owner"
 
 
-def test_event_log_to_response_keeps_loaded_relationship_display_names():
+def test_event_log_to_response_keeps_loaded_relationship_display_names() -> None:
     event_log = make_event_log(owner="owner", dag_id="my_dag")
     # Mark the relationships as eager-loaded (as the routes do via joinedload) so the unloaded-cleanup
     # leaves them in place instead of nulling them.
@@ -62,7 +62,7 @@ def test_event_log_to_response_keeps_loaded_relationship_display_names():
 
 
 @provide_session
-def test_event_log_to_response_does_not_mark_event_log_dirty(*, session: Session):
+def test_event_log_to_response_does_not_mark_event_log_dirty(*, session: Session) -> None:
     event_log = Log(event="test", owner="owner")
     session.add(event_log)
     session.flush()

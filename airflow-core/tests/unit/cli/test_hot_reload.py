@@ -30,7 +30,7 @@ class TestHotReload:
     """Tests for hot reload utilities."""
 
     @mock.patch("airflow.cli.hot_reload._run_reloader")
-    def test_run_with_reloader_missing_watchfiles(self, mock_run_reloader):
+    def test_run_with_reloader_missing_watchfiles(self, mock_run_reloader) -> None:
         """Test that run_with_reloader handles missing watchfiles by raising ImportError."""
         # Simulate watchfiles not being available when _run_reloader tries to import it
         mock_run_reloader.side_effect = ImportError("No module named 'watchfiles'")
@@ -41,7 +41,7 @@ class TestHotReload:
                 hot_reload.run_with_reloader(lambda: None)
 
     @mock.patch("airflow.cli.hot_reload._run_reloader")
-    def test_run_with_reloader_main_process(self, mock_run_reloader):
+    def test_run_with_reloader_main_process(self, mock_run_reloader) -> None:
         """Test run_with_reloader as the main process."""
         # Clear the reloader PID env var to simulate being the main process
         with mock.patch.dict(os.environ, {}, clear=True):
@@ -53,7 +53,7 @@ class TestHotReload:
             assert "AIRFLOW_DEV_RELOADER_PID" in os.environ
             mock_run_reloader.assert_called_once()
 
-    def test_run_with_reloader_child_process(self):
+    def test_run_with_reloader_child_process(self) -> None:
         """Test run_with_reloader as a child process."""
         # Set the reloader PID env var to simulate being a child process
         with mock.patch.dict(os.environ, {"AIRFLOW_DEV_RELOADER_PID": "12345"}):
@@ -65,7 +65,7 @@ class TestHotReload:
 
     @mock.patch("subprocess.Popen")
     @mock.patch("watchfiles.watch")
-    def test_run_reloader_starts_process(self, mock_watch, mock_popen):
+    def test_run_reloader_starts_process(self, mock_watch, mock_popen) -> None:
         """Test that _run_reloader starts a subprocess."""
         mock_process = mock.Mock()
         mock_popen.return_value = mock_process
@@ -82,7 +82,7 @@ class TestHotReload:
     @mock.patch("airflow.cli.hot_reload._terminate_process_tree")
     @mock.patch("subprocess.Popen")
     @mock.patch("watchfiles.watch")
-    def test_run_reloader_restarts_on_changes(self, mock_watch, mock_popen, mock_terminate):
+    def test_run_reloader_restarts_on_changes(self, mock_watch, mock_popen, mock_terminate) -> None:
         """Test that _run_reloader restarts the process on file changes."""
         mock_process = mock.Mock()
         mock_popen.return_value = mock_process

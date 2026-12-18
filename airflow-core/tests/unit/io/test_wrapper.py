@@ -23,7 +23,7 @@ from airflow.sdk import Asset, ObjectStoragePath
 
 
 @patch("airflow.providers_manager.ProvidersManager")
-def test_wrapper_catches_reads_writes(providers_manager, hook_lineage_collector):
+def test_wrapper_catches_reads_writes(providers_manager, hook_lineage_collector) -> None:
     providers_manager.return_value._asset_factories = lambda x: Asset(uri=x)
     uri = f"file:///tmp/{str(uuid.uuid4())}"
     path = ObjectStoragePath(uri)
@@ -45,7 +45,7 @@ def test_wrapper_catches_reads_writes(providers_manager, hook_lineage_collector)
 
 
 @patch("airflow.providers_manager.ProvidersManager")
-def test_wrapper_works_with_contextmanager(providers_manager, hook_lineage_collector):
+def test_wrapper_works_with_contextmanager(providers_manager, hook_lineage_collector) -> None:
     providers_manager.return_value._asset_factories = lambda x: Asset(uri=x)
     uri = f"file:///tmp/{str(uuid.uuid4())}"
     path = ObjectStoragePath(uri)

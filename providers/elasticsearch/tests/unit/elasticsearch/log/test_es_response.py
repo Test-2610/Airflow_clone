@@ -34,20 +34,20 @@ from airflow.providers.elasticsearch.log.es_task_handler import ElasticsearchTas
 
 
 class TestWrap:
-    def test_wrap_with_dict(self):
+    def test_wrap_with_dict(self) -> None:
         test_dict = {"key1": "value1"}
         result = _wrap(test_dict)
         assert isinstance(result, AttributeDict)
         assert result.key1 == "value1"
 
-    def test_wrap_with_non_dict(self):
+    def test_wrap_with_non_dict(self) -> None:
         test_values = [1, [2, 3], "string", 4.5]
         for value in test_values:
             assert _wrap(value) == value
 
 
 class TestAttributeList:
-    def test_initialization(self):
+    def test_initialization(self) -> None:
         test_list = [1, 2, 3]
         attr_list = AttributeList(test_list)
         assert attr_list._l_ == test_list
@@ -56,7 +56,7 @@ class TestAttributeList:
         attr_list = AttributeList(test_tuple)
         assert attr_list._l_ == list(test_tuple)
 
-    def test_index_access(self):
+    def test_index_access(self) -> None:
         test_list = [1, {"key1": "value1"}, 3]
         attr_list = AttributeList(test_list)
 
@@ -65,13 +65,13 @@ class TestAttributeList:
         assert attr_list[1].key1 == "value1"
         assert attr_list[2] == 3
 
-    def test_slice_access_returns_attribute_list(self):
+    def test_slice_access_returns_attribute_list(self) -> None:
         result = AttributeList([1, 2, 3, 4])[1:3]
 
         assert isinstance(result, AttributeList)
         assert list(result) == [2, 3]
 
-    def test_iteration(self):
+    def test_iteration(self) -> None:
         test_list = [1, {"key": "value"}, 3]
         attr_list = AttributeList(test_list)
 
@@ -81,18 +81,18 @@ class TestAttributeList:
             else:
                 assert item == test_list[i]
 
-    def test_boolean_representation(self):
+    def test_boolean_representation(self) -> None:
         assert AttributeList([1, 2, 3])
         assert not (AttributeList([]))
 
 
 class TestAttributeDict:
-    def test_initialization(self):
+    def test_initialization(self) -> None:
         test_dict = {"key1": "value1", "key2": "value2"}
         attr_dict = AttributeDict(test_dict)
         assert attr_dict._d_ == test_dict
 
-    def test_attribute_access(self):
+    def test_attribute_access(self) -> None:
         test_dict = {"key1": "value1", "key2": {"subkey1": "subvalue1"}}
         attr_dict = AttributeDict(test_dict)
 
@@ -100,21 +100,21 @@ class TestAttributeDict:
         assert isinstance(attr_dict.key2, AttributeDict)
         assert attr_dict.key2.subkey1 == "subvalue1"
 
-    def test_item_access(self):
+    def test_item_access(self) -> None:
         test_dict = {"key1": "value1", "key2": "value2"}
         attr_dict = AttributeDict(test_dict)
 
         assert attr_dict["key1"] == "value1"
         assert attr_dict["key2"] == "value2"
 
-    def test_nonexistent_key(self):
+    def test_nonexistent_key(self) -> None:
         test_dict = {"key1": "value1"}
         attr_dict = AttributeDict(test_dict)
 
         with pytest.raises(AttributeError):
             _ = attr_dict.nonexistent_key
 
-    def test_to_dict(self):
+    def test_to_dict(self) -> None:
         test_dict = {"key1": "value1", "key2": "value2"}
         attr_dict = AttributeDict(test_dict)
         assert attr_dict.to_dict() == test_dict
@@ -165,7 +165,7 @@ class TestHitAndHitMetaAndElasticSearchResponse:
     }
     HIT_DOCUMENT = ES_DOCUMENT["hits"]["hits"][0]
 
-    def test_hit_initialization_and_to_dict(self):
+    def test_hit_initialization_and_to_dict(self) -> None:
         hit = Hit(self.HIT_DOCUMENT)
 
         assert hit.asctime == "2023-07-09T07:47:43.907+0000"
@@ -180,14 +180,14 @@ class TestHitAndHitMetaAndElasticSearchResponse:
         assert isinstance(hit.meta, HitMeta)
         assert hit.to_dict() == self.HIT_DOCUMENT["_source"]
 
-    def test_hit_does_not_mutate_source_when_merging_fields(self):
+    def test_hit_does_not_mutate_source_when_merging_fields(self) -> None:
         source = {"a": 1}
         hit = Hit({"_source": source, "fields": {"b": 2}})
 
         assert hit.to_dict() == {"a": 1, "b": 2}
         assert source == {"a": 1}
 
-    def test_hitmeta_initialization_and_to_dict(self):
+    def test_hitmeta_initialization_and_to_dict(self) -> None:
         hitmeta = HitMeta(self.HIT_DOCUMENT)
 
         assert hitmeta.id == "jdeZT4kBjAZqZnexVUxk"
@@ -201,7 +201,7 @@ class TestHitAndHitMetaAndElasticSearchResponse:
         expected_dict["doc_type"] = expected_dict.pop("type")
         assert hitmeta.to_dict() == expected_dict
 
-    def test_elasticsearchresponse_initialization_and_hits_and_bool(self):
+    def test_elasticsearchresponse_initialization_and_hits_and_bool(self) -> None:
         task_handler = ElasticsearchTaskHandler(
             base_log_folder="local/log/location",
             end_of_log_mark="end_of_log\n",

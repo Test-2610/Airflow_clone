@@ -127,34 +127,34 @@ class TestBaseOperator:
 
     # Since we have a custom metaclass, lets double check the behaviour of
     # passing args in the wrong way (args etc)
-    def test_kwargs_only(self):
+    def test_kwargs_only(self) -> None:
         with pytest.raises(TypeError, match="keyword arguments"):
             BaseOperator("task_id")
 
-    def test_missing_kwarg(self):
+    def test_missing_kwarg(self) -> None:
         with pytest.raises(TypeError, match="missing keyword argument"):
             FakeOperator(task_id="task_id")
 
-    def test_missing_kwargs(self):
+    def test_missing_kwargs(self) -> None:
         with pytest.raises(TypeError, match="missing keyword arguments"):
             FakeSubClass(task_id="task_id")
 
-    def test_baseoperator_raises_exception_when_task_id_plus_taskgroup_id_exceeds_250_chars(self):
+    def test_baseoperator_raises_exception_when_task_id_plus_taskgroup_id_exceeds_250_chars(self) -> None:
         with DAG(dag_id="foo"), TaskGroup("A"):
             with pytest.raises(ValueError, match="The key has to be less than 250 characters"):
                 BaseOperator(task_id="1" * 249)
 
-    def test_baseoperator_with_task_id_and_taskgroup_id_less_than_250_chars(self):
+    def test_baseoperator_with_task_id_and_taskgroup_id_less_than_250_chars(self) -> None:
         with DAG(dag_id="foo", schedule=None), TaskGroup("A" * 10):
             BaseOperator(task_id="1" * 239)
 
-    def test_baseoperator_with_task_id_less_than_250_chars(self):
+    def test_baseoperator_with_task_id_less_than_250_chars(self) -> None:
         """Test exception is not raised when operator task id  < 250 chars."""
         with DAG(dag_id="foo"):
             op = BaseOperator(task_id="1" * 249)
         assert op.task_id == "1" * 249
 
-    def test_task_naive_datetime(self):
+    def test_task_naive_datetime(self) -> None:
         naive_datetime = DEFAULT_DATE.replace(tzinfo=None)
         op_no_dag = BaseOperator(
             task_id="test_task_naive_datetime", start_date=naive_datetime, end_date=naive_datetime
@@ -162,21 +162,21 @@ class TestBaseOperator:
         assert op_no_dag.start_date.tzinfo
         assert op_no_dag.end_date.tzinfo
 
-    def test_hash(self):
+    def test_hash(self) -> None:
         """Two operators created equally should hash equaylly"""
         # Include a "non-hashable" type too
         assert hash(MockOperator(task_id="one", retries=1024 * 1024, arg1="abcef", params={"a": 1})) == hash(
             MockOperator(task_id="one", retries=1024 * 1024, arg1="abcef", params={"a": 2})
         )
 
-    def test_expand(self):
+    def test_expand(self) -> None:
         op = FakeOperator(test_param=True)
         assert op.test_param
 
         with pytest.raises(TypeError, match="missing keyword argument 'test_param'"):
             FakeSubClass(test_sub_param=True)
 
-    def test_default_args(self):
+    def test_default_args(self) -> None:
         default_args = {"test_param": True}
         op = FakeOperator(default_args=default_args)
         assert op.test_param
@@ -194,7 +194,7 @@ class TestBaseOperator:
         with pytest.raises(TypeError, match="missing keyword argument 'test_sub_param'"):
             FakeSubClass(default_args=default_args)
 
-    def test_execution_timeout_type(self):
+    def test_execution_timeout_type(self) -> None:
         with pytest.raises(
             ValueError, match="execution_timeout must be timedelta object but passed as type: <class 'str'>"
         ):
@@ -205,28 +205,28 @@ class TestBaseOperator:
         ):
             BaseOperator(task_id="test", execution_timeout=1)
 
-    def test_default_resources(self):
+    def test_default_resources(self) -> None:
         task = BaseOperator(task_id="default-resources")
         assert task.resources is None
 
-    def test_custom_resources(self):
+    def test_custom_resources(self) -> None:
         task = BaseOperator(task_id="custom-resources", resources={"cpus": 1, "ram": 1024})
         assert task.resources.cpus.qty == 1
         assert task.resources.ram.qty == 1024
 
-    def test_default_email_on_actions(self):
+    def test_default_email_on_actions(self) -> None:
         test_task = BaseOperator(task_id="test_default_email_on_actions")
         assert test_task.email_on_retry is True
         assert test_task.email_on_failure is True
 
-    def test_email_on_actions(self):
+    def test_email_on_actions(self) -> None:
         test_task = BaseOperator(
             task_id="test_default_email_on_actions", email_on_retry=False, email_on_failure=True
         )
         assert test_task.email_on_retry is False
         assert test_task.email_on_failure is True
 
-    def test_incorrect_default_args(self):
+    def test_incorrect_default_args(self) -> None:
         default_args = {"test_param": True, "extra_param": True}
         op = FakeOperator(default_args=default_args)
         assert op.test_param
@@ -235,12 +235,12 @@ class TestBaseOperator:
         with pytest.raises(TypeError, match="missing keyword argument 'test_param'"):
             FakeOperator(default_args=default_args)
 
-    def test_incorrect_priority_weight(self):
+    def test_incorrect_priority_weight(self) -> None:
         error_msg = "'priority_weight' for task 'test_op' expects <class 'int'>, got <class 'str'>"
         with pytest.raises(TypeError, match=error_msg):
             BaseOperator(task_id="test_op", priority_weight="2")
 
-    def test_illegal_args_forbidden(self):
+    def test_illegal_args_forbidden(self) -> None:
         """
         Tests that operators raise exceptions on illegal arguments when
         illegal arguments are not allowed.
@@ -253,7 +253,7 @@ class TestBaseOperator:
             )
 
     @mock.patch("airflow.sdk.bases.operator.redact")
-    def test_illegal_args_with_secrets(self, mock_redact):
+    def test_illegal_args_with_secrets(self, mock_redact) -> None:
         """
         Tests that operators on illegal arguments with secrets are correctly masked.
         """
@@ -269,26 +269,26 @@ class TestBaseOperator:
         assert "***" in str(exc_info.value)
         assert secret not in str(exc_info.value)
 
-    def test_invalid_type_for_default_arg(self):
+    def test_invalid_type_for_default_arg(self) -> None:
         error_msg = "'max_active_tis_per_dag' for task 'test' expects <class 'int'>, got <class 'str'> with value 'not_an_int'"
         with pytest.raises(TypeError, match=error_msg):
             BaseOperator(task_id="test", default_args={"max_active_tis_per_dag": "not_an_int"})
 
-    def test_invalid_type_for_operator_arg(self):
+    def test_invalid_type_for_operator_arg(self) -> None:
         error_msg = "'max_active_tis_per_dag' for task 'test' expects <class 'int'>, got <class 'str'> with value 'not_an_int'"
         with pytest.raises(TypeError, match=error_msg):
             BaseOperator(task_id="test", max_active_tis_per_dag="not_an_int")
 
-    def test_weight_rule_default(self):
+    def test_weight_rule_default(self) -> None:
         op = BaseOperator(task_id="test_task")
         assert op.weight_rule == "downstream"
 
-    def test_weight_rule_override(self):
+    def test_weight_rule_override(self) -> None:
         whatever_value = object()
         op = BaseOperator(task_id="test_task", weight_rule=whatever_value)
         assert op.weight_rule is whatever_value
 
-    def test_db_safe_priority(self):
+    def test_db_safe_priority(self) -> None:
         """Test the db_safe_priority function."""
         from airflow.sdk.bases.operator import DB_SAFE_MAXIMUM, DB_SAFE_MINIMUM, db_safe_priority
 
@@ -297,14 +297,14 @@ class TestBaseOperator:
         assert db_safe_priority(9999999999) == DB_SAFE_MAXIMUM
         assert db_safe_priority(-9999999999) == DB_SAFE_MINIMUM
 
-    def test_db_safe_constants(self):
+    def test_db_safe_constants(self) -> None:
         """Test the database safe constants."""
         from airflow.sdk.bases.operator import DB_SAFE_MAXIMUM, DB_SAFE_MINIMUM
 
         assert DB_SAFE_MINIMUM == -2147483648
         assert DB_SAFE_MAXIMUM == 2147483647
 
-    def test_warnings_are_properly_propagated(self):
+    def test_warnings_are_properly_propagated(self) -> None:
         with pytest.warns(DeprecationWarning, match="deprecated") as warnings:
             DeprecatedOperator(task_id="test")
         assert len(warnings) == 1
@@ -313,7 +313,7 @@ class TestBaseOperator:
         # where the deprecated class was used
         assert warning.filename == __file__
 
-    def test_setattr_performs_no_custom_action_at_execute_time(self, spy_agency):
+    def test_setattr_performs_no_custom_action_at_execute_time(self, spy_agency) -> None:
         op = MockOperator(task_id="test_task")
 
         op_copy = op.prepare_for_execution()
@@ -321,7 +321,7 @@ class TestBaseOperator:
         op_copy.arg1 = "b"
         assert op._set_xcomargs_dependency.called is False
 
-    def test_upstream_is_set_when_template_field_is_xcomarg(self):
+    def test_upstream_is_set_when_template_field_is_xcomarg(self) -> None:
         with DAG("xcomargs_test", schedule=None):
             op1 = BaseOperator(task_id="op1")
             op2 = MockOperator(task_id="op2", arg1=op1.output)
@@ -329,7 +329,7 @@ class TestBaseOperator:
         assert op1.task_id in op2.upstream_task_ids
         assert op2.task_id in op1.downstream_task_ids
 
-    def test_cross_downstream(self):
+    def test_cross_downstream(self) -> None:
         """Test if all dependencies between tasks are all set correctly."""
         dag = DAG(dag_id="test_dag", schedule=None, start_date=datetime.now())
         start_tasks = [BaseOperator(task_id=f"t{i}", dag=dag) for i in range(1, 4)]
@@ -355,7 +355,7 @@ class TestBaseOperator:
                 xend_task.operator for xend_task in xend_tasks
             }
 
-    def test_chain(self):
+    def test_chain(self) -> None:
         dag = DAG(dag_id="test_chain", schedule=None, start_date=datetime.now())
 
         # Begin test for classic operators with `EdgeModifiers`
@@ -412,7 +412,7 @@ class TestBaseOperator:
         assert [op2] == tgop3.get_direct_relatives(upstream=False)
         assert [op2] == tgop4.get_direct_relatives(upstream=False)
 
-    def test_chain_linear(self):
+    def test_chain_linear(self) -> None:
         dag = DAG(dag_id="test_chain_linear", schedule=None, start_date=datetime.now())
 
         t1, t2, t3, t4, t5, t6, t7 = (BaseOperator(task_id=f"t{i}", dag=dag) for i in range(1, 8))
@@ -461,7 +461,7 @@ class TestBaseOperator:
         with pytest.raises(ValueError, match="Did you forget to expand"):
             chain_linear(t1)
 
-    def test_chain_not_support_type(self):
+    def test_chain_not_support_type(self) -> None:
         dag = DAG(dag_id="test_chain", schedule=None, start_date=datetime.now())
         [op1, op2] = [BaseOperator(task_id=f"t{i}", dag=dag) for i in range(1, 3)]
         with pytest.raises(TypeError):
@@ -486,7 +486,7 @@ class TestBaseOperator:
         with pytest.raises(TypeError):
             chain([tg1, tg2], 1)
 
-    def test_chain_different_length_iterable(self):
+    def test_chain_different_length_iterable(self) -> None:
         dag = DAG(dag_id="test_chain", schedule=None, start_date=datetime.now())
         [label1, label2] = [Label(label=f"label{i}") for i in range(1, 3)]
         [op1, op2, op3, op4, op5] = [BaseOperator(task_id=f"t{i}", dag=dag) for i in range(1, 6)]
@@ -518,7 +518,7 @@ class TestBaseOperator:
         with pytest.raises(ValueError, match=CHAIN_NOT_SUPPORTED.format(2, 3)):
             chain([tg1, tg2], [tg3, tg4, tg5])
 
-    def test_set_xcomargs_dependencies_works_recursively(self):
+    def test_set_xcomargs_dependencies_works_recursively(self) -> None:
         with DAG("xcomargs_test", schedule=None):
             op1 = BaseOperator(task_id="op1")
             op2 = BaseOperator(task_id="op2")
@@ -530,7 +530,7 @@ class TestBaseOperator:
         assert op1.task_id in op4.upstream_task_ids
         assert op2.task_id in op4.upstream_task_ids
 
-    def test_set_xcomargs_dependencies_works_when_set_after_init(self):
+    def test_set_xcomargs_dependencies_works_when_set_after_init(self) -> None:
         with DAG(dag_id="xcomargs_test", schedule=None):
             op1 = BaseOperator(task_id="op1")
             op2 = MockOperator(task_id="op2")
@@ -538,7 +538,7 @@ class TestBaseOperator:
 
         assert op1.task_id in op2.upstream_task_ids
 
-    def test_set_xcomargs_dependencies_error_when_outside_dag(self):
+    def test_set_xcomargs_dependencies_error_when_outside_dag(self) -> None:
         op1 = BaseOperator(task_id="op1")
         with pytest.raises(
             ValueError,
@@ -546,20 +546,20 @@ class TestBaseOperator:
         ):
             MockOperator(task_id="op2", arg1=op1.output)
 
-    def test_cannot_change_dag(self):
+    def test_cannot_change_dag(self) -> None:
         with DAG(dag_id="dag1", schedule=None):
             op1 = BaseOperator(task_id="op1")
         with pytest.raises(ValueError, match="can not be changed"):
             op1.dag = DAG(dag_id="dag2")
 
-    def test_invalid_trigger_rule(self):
+    def test_invalid_trigger_rule(self) -> None:
         with pytest.raises(
             ValueError,
             match=(r"The trigger_rule must be one of .*,'\.op1'; received 'some_rule'\."),
         ):
             BaseOperator(task_id="op1", trigger_rule="some_rule")
 
-    def test_trigger_rule_validation(self):
+    def test_trigger_rule_validation(self) -> None:
         from airflow.sdk.definitions._internal.abstractoperator import DEFAULT_TRIGGER_RULE
 
         # An operator with default trigger rule and a fail-stop dag should be allowed.
@@ -650,7 +650,7 @@ class TestBaseOperator:
             (literal(("{{ foo }}_1", "{{ foo }}_2")), {"foo": "bar"}, ("{{ foo }}_1", "{{ foo }}_2")),
         ],
     )
-    def test_render_template(self, content, context, expected_output):
+    def test_render_template(self, content, context, expected_output) -> None:
         """Test render_template given various input types."""
         task = BaseOperator(task_id="op1")
 
@@ -678,7 +678,7 @@ class TestBaseOperator:
             ({}, {}, {}),
         ],
     )
-    def test_render_template_with_native_envs(self, content, context, expected_output):
+    def test_render_template_with_native_envs(self, content, context, expected_output) -> None:
         """Test render_template given various input types with Native Python types"""
         with DAG("test-dag", schedule=None, start_date=DEFAULT_DATE, render_template_as_native_obj=True):
             task = BaseOperator(task_id="op1")
@@ -721,7 +721,7 @@ class TestBaseOperator:
         assert result == expected_result
         assert isinstance(result, expected_type)
 
-    def test_render_template_fields(self):
+    def test_render_template_fields(self) -> None:
         """Verify if operator attributes are correctly templated."""
         task = MockOperator(task_id="op1", arg1="{{ foo }}", arg2="{{ bar }}")
 
@@ -759,14 +759,14 @@ class TestBaseOperator:
         assert task.arg2 == "foo_barbarbar"
 
     @pytest.mark.parametrize("content", [object(), uuid.uuid4()])
-    def test_render_template_fields_no_change(self, content):
+    def test_render_template_fields_no_change(self, content) -> None:
         """Tests if non-templatable types remain unchanged."""
         task = BaseOperator(task_id="op1")
 
         result = task.render_template(content, {"foo": "bar"})
         assert content is result
 
-    def test_nested_template_fields_declared_must_exist(self):
+    def test_nested_template_fields_declared_must_exist(self) -> None:
         """Test render_template when a nested template field is missing."""
         task = BaseOperator(task_id="op1")
 
@@ -782,7 +782,7 @@ class TestBaseOperator:
                 {},
             )
 
-    def test_string_template_field_attr_is_converted_to_list(self):
+    def test_string_template_field_attr_is_converted_to_list(self) -> None:
         """Verify template_fields attribute is converted to a list if declared as a string."""
 
         class StringTemplateFieldsOperator(BaseOperator):
@@ -799,7 +799,7 @@ class TestBaseOperator:
         assert len(warnings) == 1
         assert isinstance(task.template_fields, list)
 
-    def test_jinja_invalid_expression_is_just_propagated(self):
+    def test_jinja_invalid_expression_is_just_propagated(self) -> None:
         """Test render_template propagates Jinja invalid expression errors."""
         task = BaseOperator(task_id="op1")
 
@@ -807,14 +807,14 @@ class TestBaseOperator:
             task.render_template("{{ invalid expression }}", {})
 
     @mock.patch("airflow.sdk.definitions._internal.templater.SandboxedEnvironment", autospec=True)
-    def test_jinja_env_creation(self, mock_jinja_env):
+    def test_jinja_env_creation(self, mock_jinja_env) -> None:
         """Verify if a Jinja environment is created only once when templating."""
         task = MockOperator(task_id="op1", arg1="{{ foo }}", arg2="{{ bar }}")
 
         task.render_template_fields(context={"foo": "whatever", "bar": "whatever"})
         assert mock_jinja_env.call_count == 1
 
-    def test_validate_start_from_trigger_kwargs(self):
+    def test_validate_start_from_trigger_kwargs(self) -> None:
         MockOperator.start_from_trigger = True
 
         with pytest.raises(
@@ -824,7 +824,7 @@ class TestBaseOperator:
         ):
             MockOperator(task_id="one", arg1="{{ foo }}", arg2=lambda context, jinja_env: "bar")
 
-    def test_params_source(self):
+    def test_params_source(self) -> None:
         # Test bug when copying an operator attached to a Dag
         with DAG(
             "dag0",
@@ -854,7 +854,7 @@ class TestBaseOperator:
         ):
             assert op1.params.get_param(key).source == expected_source
 
-    def test_deepcopy(self):
+    def test_deepcopy(self) -> None:
         # Test bug when copying an operator attached to a Dag
         with DAG("dag0", schedule=None, start_date=DEFAULT_DATE) as dag:
 
@@ -866,7 +866,7 @@ class TestBaseOperator:
 
         copy.deepcopy(dag)
 
-    def test_mro(self):
+    def test_mro(self) -> None:
         from airflow.providers.common.sql.operators import sql
 
         class Mixin(sql.BaseSQLOperator):
@@ -888,7 +888,7 @@ class TestBaseOperator:
         assert isinstance(op, Branch)
 
 
-def test_init_subclass_args():
+def test_init_subclass_args() -> None:
     class InitSubclassOp(BaseOperator):
         class_arg = None
 
@@ -918,7 +918,7 @@ class CustomInt(int):
         pytest.param(CustomInt(10), "'retries' type must be int, not CustomInt", id="custom int"),
     ],
 )
-def test_operator_retries_invalid(dag_maker, retries, expected):
+def test_operator_retries_invalid(dag_maker, retries, expected) -> None:
     with pytest.raises(TypeError) as ctx:
         BaseOperator(task_id="test_illegal_args", retries=retries)
     assert str(ctx.value) == expected
@@ -932,7 +932,7 @@ def test_operator_retries_invalid(dag_maker, retries, expected):
         pytest.param(1, 1, id="int"),
     ],
 )
-def test_operator_retries_conversion(retries, expected):
+def test_operator_retries_conversion(retries, expected) -> None:
     op = BaseOperator(
         task_id="test_illegal_args",
         retries=retries,
@@ -940,13 +940,13 @@ def test_operator_retries_conversion(retries, expected):
     assert op.retries == expected
 
 
-def test_default_retry_delay():
+def test_default_retry_delay() -> None:
     task1 = BaseOperator(task_id="test_no_explicit_retry_delay")
 
     assert task1.retry_delay == timedelta(seconds=300)
 
 
-def test_dag_level_retry_delay():
+def test_dag_level_retry_delay() -> None:
     with DAG(dag_id="test_dag_level_retry_delay", default_args={"retry_delay": timedelta(seconds=100)}):
         task1 = BaseOperator(task_id="test_no_explicit_retry_delay")
 
@@ -1011,7 +1011,7 @@ def test_render_template_fields_logging(
 
 
 @pytest.mark.enable_redact
-def test_render_template_fields_secret_masking(caplog):
+def test_render_template_fields_secret_masking(caplog) -> None:
     """Test that sensitive values are masked in Jinja template rendering exceptions."""
     masker = _secrets_masker()
     masker.reset_masker()
@@ -1051,14 +1051,14 @@ class TestExecutorSafeguard:
     def _disable_test_mode(self, monkeypatch):
         monkeypatch.setattr(ExecutorSafeguard, "test_mode", False)
 
-    def test_execute_not_allow_nested_ops(self):
+    def test_execute_not_allow_nested_ops(self) -> None:
         with DAG("d1"):
             op = ExtendedHelloWorldOperator(task_id="hello_operator", allow_nested_operators=False)
 
         with pytest.raises(RuntimeError):
             op.execute(context={})
 
-    def test_execute_subclassed_op_warns_once(self, captured_logs):
+    def test_execute_subclassed_op_warns_once(self, captured_logs) -> None:
         with DAG("d1"):
             op = ExtendedHelloWorldOperator(task_id="hello_operator")
 
@@ -1110,7 +1110,7 @@ class TestExecutorSafeguard:
         } in caplog
 
 
-def test_partial_default_args():
+def test_partial_default_args() -> None:
     class MockOperator(BaseOperator):
         def __init__(self, arg1, arg2, arg3, **kwargs):
             self.arg1 = arg1
@@ -1172,16 +1172,16 @@ class TestBaseAsyncOperator:
             await asyncio.sleep(0)
             return "done"
 
-    def test_is_async(self):
+    def test_is_async(self) -> None:
         assert self.AsyncOperator(task_id="async_op").is_async is True
 
-    def test_execute_requires_aexecute(self):
+    def test_execute_requires_aexecute(self) -> None:
         with pytest.raises(NotImplementedError):
             BaseAsyncOperator(task_id="async_op").execute({})
 
     @pytest.mark.usefixtures("fresh_process_loop_state")
     @pytest.mark.parametrize("execution_timeout", [None, timedelta(seconds=5)], ids=["no-timeout", "timeout"])
-    def test_execute_runs_aexecute_without_deprecation_warning(self, execution_timeout):
+    def test_execute_runs_aexecute_without_deprecation_warning(self, execution_timeout) -> None:
         op = self.AsyncOperator(task_id="async_op", execution_timeout=execution_timeout)
 
         with warnings.catch_warnings(record=True) as caught:
@@ -1193,7 +1193,7 @@ class TestBaseAsyncOperator:
         with pytest.raises(RuntimeError):
             asyncio.get_event_loop()
 
-    def test_execute_enforces_execution_timeout(self):
+    def test_execute_enforces_execution_timeout(self) -> None:
         class SlowOperator(BaseAsyncOperator):
             async def aexecute(self, context):
                 await asyncio.sleep(60)
@@ -1208,7 +1208,7 @@ class TestEventLoop:
     """``event_loop()`` hands synchronous code a loop it owns, through ``asyncio.Runner``."""
 
     @pytest.mark.usefixtures("fresh_process_loop_state")
-    def test_creates_and_closes_own_loop_without_deprecation_warning(self):
+    def test_creates_and_closes_own_loop_without_deprecation_warning(self) -> None:
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
             with event_loop() as loop:
@@ -1222,7 +1222,7 @@ class TestEventLoop:
             asyncio.get_event_loop()
 
     @pytest.mark.usefixtures("fresh_process_loop_state")
-    def test_second_use_after_cleanup_still_works(self):
+    def test_second_use_after_cleanup_still_works(self) -> None:
         with event_loop() as first:
             pass
         with warnings.catch_warnings(record=True) as caught:
@@ -1250,7 +1250,7 @@ class TestEventLoop:
             release.set()
             assert loop.run_until_complete(pending) == "released"
 
-    def test_pending_tasks_are_cancelled_on_exit(self):
+    def test_pending_tasks_are_cancelled_on_exit(self) -> None:
         cleaned_up = False
 
         async def never_finishes():
@@ -1270,7 +1270,7 @@ class TestEventLoop:
         assert cleaned_up
         assert loop.is_closed()
 
-    def test_leaves_loop_already_set_open_but_does_not_reuse_it(self):
+    def test_leaves_loop_already_set_open_but_does_not_reuse_it(self) -> None:
         existing = asyncio.new_event_loop()
         asyncio.set_event_loop(existing)
         try:
@@ -1284,7 +1284,7 @@ class TestEventLoop:
             asyncio.set_event_loop(None)
 
     @pytest.mark.asyncio
-    async def test_refuses_running_loop(self):
+    async def test_refuses_running_loop(self) -> None:
         running = asyncio.get_running_loop()
 
         with pytest.raises(RuntimeError, match="running event loop"):
@@ -1305,28 +1305,28 @@ class TestIterationConcurrency:
     def dag_default_args(self):
         return {"iteration_concurrency": 1}
 
-    def test_direct_instantiation_rejects_it(self):
+    def test_direct_instantiation_rejects_it(self) -> None:
         with DAG("test_dag"):
             with pytest.raises(TypeError, match=r"only accepted by \.iterate\(\)"):
                 MockOperator(task_id="op", iteration_concurrency=2)
 
-    def test_expand_rejects_it(self):
+    def test_expand_rejects_it(self) -> None:
         with DAG("test_dag"):
             with pytest.raises(TypeError, match=r"only accepted by \.iterate\(\)"):
                 MockOperator.partial(task_id="op", iteration_concurrency=2).expand(arg1=["a", "b"])
 
-    def test_expand_kwargs_rejects_it(self):
+    def test_expand_kwargs_rejects_it(self) -> None:
         with DAG("test_dag"):
             with pytest.raises(TypeError, match=r"only accepted by \.iterate\(\)"):
                 MockOperator.partial(task_id="op", iteration_concurrency=2).expand_kwargs([{"arg1": "a"}])
 
-    def test_iterate_reads_it(self):
+    def test_iterate_reads_it(self) -> None:
         with DAG("test_dag"):
             iterated = MockOperator.partial(task_id="op", iteration_concurrency=2).iterate(arg1=["a", "b"])
 
         assert iterated.max_workers == 2
 
-    def test_iterate_kwargs_reads_it(self):
+    def test_iterate_kwargs_reads_it(self) -> None:
         with DAG("test_dag"):
             iterated = MockOperator.partial(task_id="op", iteration_concurrency=2).iterate_kwargs(
                 [{"arg1": "a"}, {"arg1": "b"}]
@@ -1334,13 +1334,13 @@ class TestIterationConcurrency:
 
         assert iterated.max_workers == 2
 
-    def test_dag_default_args_do_not_reject_an_operator(self, dag_default_args):
+    def test_dag_default_args_do_not_reject_an_operator(self, dag_default_args) -> None:
         with DAG("test_dag", default_args=dag_default_args):
             op = MockOperator(task_id="op")
 
         assert "iteration_concurrency" not in op._BaseOperator__init_kwargs
 
-    def test_task_default_args_do_not_reject_an_operator(self, dag_default_args):
+    def test_task_default_args_do_not_reject_an_operator(self, dag_default_args) -> None:
         with DAG("test_dag"):
             MockOperator(task_id="op", default_args=dag_default_args)
 
@@ -1353,25 +1353,25 @@ class TestIterationConcurrency:
 
             add_one(1)
 
-    def test_dag_default_args_do_not_reject_expand(self, dag_default_args):
+    def test_dag_default_args_do_not_reject_expand(self, dag_default_args) -> None:
         with DAG("test_dag", default_args=dag_default_args):
             mapped = MockOperator.partial(task_id="op").expand(arg1=["a", "b"])
 
         assert "iteration_concurrency" not in mapped.partial_kwargs
 
-    def test_dag_default_args_do_not_set_it_for_iterate(self, dag_default_args):
+    def test_dag_default_args_do_not_set_it_for_iterate(self, dag_default_args) -> None:
         with DAG("test_dag", default_args=dag_default_args):
             iterated = MockOperator.partial(task_id="op").iterate(arg1=["a", "b"])
 
         assert iterated.max_workers == (os.cpu_count() or 1)
 
-    def test_iterate_rejects_the_airflow_2_task_concurrency(self):
+    def test_iterate_rejects_the_airflow_2_task_concurrency(self) -> None:
         """``task_concurrency`` stays the removed Airflow 2 option, which ``.partial()`` rejects as before."""
         with DAG("test_dag"):
             with pytest.raises(TypeError, match="unexpected keyword argument 'task_concurrency'"):
                 MockOperator.partial(task_id="op", task_concurrency=2).iterate(arg1=["a", "b"])
 
-    def test_iterate_does_not_take_it_as_an_iterated_argument(self):
+    def test_iterate_does_not_take_it_as_an_iterated_argument(self) -> None:
         with DAG("test_dag"):
             with pytest.raises(TypeError, match="unexpected keyword argument 'iteration_concurrency'"):
                 MockOperator.partial(task_id="op").iterate(arg1=["a"], iteration_concurrency=[1, 2])
@@ -1386,12 +1386,12 @@ class _DeclaringOperator(BaseOperator):
 
 
 class TestDeserializationAllowedValues:
-    def test_returns_the_values_of_the_declared_fields(self):
+    def test_returns_the_values_of_the_declared_fields(self) -> None:
         """A declared field the operator never set reads as None, as on one rebuilt without __init__."""
         assert _DeclaringOperator(task_id="op", output_type=int).deserialization_allowed_values() == [
             int,
             None,
         ]
 
-    def test_an_operator_declaring_nothing_returns_nothing(self):
+    def test_an_operator_declaring_nothing_returns_nothing(self) -> None:
         assert BaseOperator(task_id="op").deserialization_allowed_values() == []

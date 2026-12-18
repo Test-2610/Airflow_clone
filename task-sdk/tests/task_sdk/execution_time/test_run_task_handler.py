@@ -100,7 +100,7 @@ def test_no_arg_bindings_calls_handler_with_nothing(monkeypatch):
     assert _run(ti) == [1, 2]
 
 
-def test_missing_declaration_raises(monkeypatch):
+def test_missing_declaration_raises(monkeypatch) -> None:
     _patch_coordinator(monkeypatch, None)
     ti = _fake_ti(arg_bindings=None)
 
@@ -108,7 +108,7 @@ def test_missing_declaration_raises(monkeypatch):
         _run(ti)
 
 
-def test_run_dispatches_on_is_stub(monkeypatch):
+def test_run_dispatches_on_is_stub(monkeypatch) -> None:
     seen = []
     monkeypatch.setattr(
         _TaskRunner, "_run_handler", classmethod(lambda cls, ti, context, log: seen.append("handler"))

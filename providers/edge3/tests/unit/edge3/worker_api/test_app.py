@@ -42,25 +42,25 @@ def _api_route_paths(app) -> set[str]:
 
 
 class TestCreateEdgeWorkerApiApp:
-    def test_v1_routers_are_mounted_under_the_v1_prefix(self, app):
+    def test_v1_routers_are_mounted_under_the_v1_prefix(self, app) -> None:
         route_paths = _api_route_paths(app)
         assert "/v1/health" in route_paths
         assert "/v1/jobs/fetch/{worker_name}" in route_paths
         assert "/v1/logs/logfile_path/{dag_id}/{task_id}/{run_id}/{try_number}/{map_index}" in route_paths
         assert "/v1/worker/{worker_name}" in route_paths
 
-    def test_ui_router_is_mounted_under_the_ui_prefix(self, app):
+    def test_ui_router_is_mounted_under_the_ui_prefix(self, app) -> None:
         route_paths = _api_route_paths(app)
         assert "/ui/worker" in route_paths
         assert not any(path.startswith("/v1") for path in route_paths if path == "/ui/worker")
 
-    def test_static_and_res_directories_are_mounted(self, app):
+    def test_static_and_res_directories_are_mounted(self, app) -> None:
         mounts = {route.path: route for route in app.routes if isinstance(route, Mount)}
         assert "/static" in mounts
         assert "/res" in mounts
         assert mounts["/static"].name == "react_static_plugin_files"
         assert mounts["/res"].name == "react_res_plugin_files"
 
-    def test_cjs_mimetype_is_registered_as_javascript(self, app):
+    def test_cjs_mimetype_is_registered_as_javascript(self, app) -> None:
         # Serving .cjs with the wrong mimetype breaks the Edge Worker UI in the browser.
         assert mimetypes.guess_type("plugin.cjs")[0] == "application/javascript"

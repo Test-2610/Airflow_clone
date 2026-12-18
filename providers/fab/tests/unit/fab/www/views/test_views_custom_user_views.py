@@ -109,7 +109,7 @@ class TestSecurity:
             delete_user(app, "test_new_user")
 
     @pytest.mark.parametrize(("url", "_", "expected_text"), PERMISSIONS_TESTS_PARAMS)
-    def test_user_model_view_without_access(self, url, expected_text, _, app, client):
+    def test_user_model_view_without_access(self, url, expected_text, _, app, client) -> None:
         user_without_access = create_user(
             app,
             username="no_access",
@@ -128,7 +128,7 @@ class TestSecurity:
         assert response.location.startswith("/login/")
 
     @pytest.mark.parametrize(("url", "permission", "expected_text"), PERMISSIONS_TESTS_PARAMS)
-    def test_user_model_view_with_access(self, url, permission, expected_text, app, client):
+    def test_user_model_view_with_access(self, url, permission, expected_text, app, client) -> None:
         user_with_access = create_user(
             app,
             username="has_access",
@@ -144,7 +144,7 @@ class TestSecurity:
         response = client.get(url.replace("{user.id}", str(user_with_access.id)), follow_redirects=True)
         check_content_in_response(expected_text, response)
 
-    def test_user_edit_view_shows_reset_password_action_with_access(self, app, client):
+    def test_user_edit_view_shows_reset_password_action_with_access(self, app, client) -> None:
         # Visibility of the action link is gated on "read" access to Users (the same
         # rule the Show User view relies on); "read" on Passwords is what's required to
         # actually perform the reset once the link is followed.
@@ -171,7 +171,7 @@ class TestSecurity:
         assert response.status_code == 302
         assert "/resetpassword/form" in response.location
 
-    def test_user_edit_view_hides_reset_password_action_without_access(self, app, client):
+    def test_user_edit_view_hides_reset_password_action_without_access(self, app, client) -> None:
         # No "read" access to Users means the action link is not visible, even though
         # the user can still reach the edit page via "edit" access to Users.
         user_with_access = create_user(
@@ -216,7 +216,7 @@ class TestSecurity:
         assert response.status_code == 302
         assert "resetpassword" not in response.location
 
-    def test_user_model_view_without_delete_access(self, app, client):
+    def test_user_model_view_without_delete_access(self, app, client) -> None:
         user_to_delete = create_user(
             app,
             username="user_to_delete",
@@ -243,7 +243,7 @@ class TestSecurity:
         assert response.location.startswith("/login/")
         assert bool(get_auth_manager().security_manager.get_user_by_id(user_to_delete.id)) is True
 
-    def test_user_model_view_with_delete_access(self, app, client):
+    def test_user_model_view_with_delete_access(self, app, client) -> None:
         user_to_delete = create_user(
             app,
             username="user_to_delete",
@@ -269,7 +269,7 @@ class TestSecurity:
         client.post(f"/users/delete/{user_to_delete.id}", follow_redirects=False)
         assert bool(get_auth_manager().security_manager.get_user_by_id(user_to_delete.id)) is False
 
-    def test_user_creation_without_role_shows_validation_error(self, app, client):
+    def test_user_creation_without_role_shows_validation_error(self, app, client) -> None:
         """Regression test for https://github.com/apache/airflow/issues/59963"""
         create_user(
             app,
@@ -312,7 +312,7 @@ class TestSecurity:
         ],
     )
     @mock.patch.object(FabAuthManager, "cache", new_callable=lambda: TTLCache(maxsize=8, ttl=60))
-    def test_user_change_ends_tokens_cached_before_it(self, cache, action, error, app):
+    def test_user_change_ends_tokens_cached_before_it(self, cache, action, error, app) -> None:
         create_user(
             app,
             username="has_access",
@@ -395,7 +395,7 @@ class TestResetUserSessions:
             pytest.param(timedelta(days=1), True, id="Both future"),
         ],
     )
-    def test_reset_user_sessions_delete(self, time_delta: timedelta, user_sessions_deleted: bool):
+    def test_reset_user_sessions_delete(self, time_delta: timedelta, user_sessions_deleted: bool) -> None:
         self.create_user_db_session("session_id_1", time_delta, self.user_1.get_id())
         self.create_user_db_session("session_id_2", time_delta, self.user_2.get_id())
         self.session.commit()
@@ -415,7 +415,7 @@ class TestResetUserSessions:
             assert self.session.scalar(select(func.count()).select_from(self.model)) == 2
             assert self.get_session_by_id("session_id_1") is not None
 
-    def test_reset_user_sessions_delete_legacy_integer_user_id(self):
+    def test_reset_user_sessions_delete_legacy_integer_user_id(self) -> None:
         """Sessions written before ``get_id()`` returned a string stored an int."""
         self.create_user_db_session("session_id_1", timedelta(days=1), self.user_1.id)
         self.create_user_db_session("session_id_2", timedelta(days=1), self.user_2.id)
@@ -430,7 +430,7 @@ class TestResetUserSessions:
         assert self.get_session_by_id("session_id_1") is None
         assert self.get_session_by_id("session_id_2") is not None
 
-    def test_reset_user_sessions_ignores_sessions_without_user_id(self):
+    def test_reset_user_sessions_ignores_sessions_without_user_id(self) -> None:
         """A session row with no ``_user_id`` must not raise and must not be deleted."""
         self.session.add(
             self.model(
@@ -459,7 +459,7 @@ class TestResetUserSessions:
     @mock.patch(
         "airflow.providers.fab.auth_manager.security_manager.override.MAX_NUM_DATABASE_USER_SESSIONS", 1
     )
-    def test_refuse_delete(self, _mock_has_context, flash_mock):
+    def test_refuse_delete(self, _mock_has_context, flash_mock) -> None:
         self.create_user_db_session("session_id_1", timedelta(days=1), self.user_1.get_id())
         self.create_user_db_session("session_id_2", timedelta(days=1), self.user_2.get_id())
         self.session.commit()
@@ -479,7 +479,7 @@ class TestResetUserSessions:
         assert self.get_session_by_id("session_id_2") is not None
 
     @mock.patch.object(FabAirflowSecurityManagerOverride, "_cli_safe_flash", autospec=True)
-    def test_no_warning_with_securecookie(self, cli_safe_flash):
+    def test_no_warning_with_securecookie(self, cli_safe_flash) -> None:
         """Sessions from before the reset end on their next request, whatever the session backend."""
         self.app.session_interface = SecureCookieSessionInterface()
         with self.app.app_context():
@@ -490,7 +490,7 @@ class TestResetUserSessions:
     @mock.patch(
         "airflow.providers.fab.auth_manager.security_manager.override.MAX_NUM_DATABASE_USER_SESSIONS", 1
     )
-    def test_refuse_delete_cli(self, log_mock):
+    def test_refuse_delete_cli(self, log_mock) -> None:
         self.create_user_db_session("session_id_1", timedelta(days=1), self.user_1.get_id())
         self.create_user_db_session("session_id_2", timedelta(days=1), self.user_2.get_id())
         self.session.commit()

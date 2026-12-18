@@ -41,7 +41,7 @@ class TestConnectionTestEndpointVersioning:
         yield
         clear_db_connection_tests()
 
-    def test_old_version_returns_404(self, old_ver_client, session):
+    def test_old_version_returns_404(self, old_ver_client, session) -> None:
         """PATCH /connection-tests/{id} should not exist in older API versions."""
         ct = ConnectionTestRequest(conn_type="test_type", connection_id="test_conn")
         ct.state = ConnectionTestState.RUNNING
@@ -54,7 +54,7 @@ class TestConnectionTestEndpointVersioning:
         )
         assert response.status_code == 404
 
-    def test_head_version_works(self, client, session):
+    def test_head_version_works(self, client, session) -> None:
         """PATCH /connection-tests/{id} should work in the current API version."""
         ct = ConnectionTestRequest(conn_type="test_type", connection_id="test_conn")
         ct.state = ConnectionTestState.RUNNING

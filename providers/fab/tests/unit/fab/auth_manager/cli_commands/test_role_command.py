@@ -74,7 +74,7 @@ class TestCliRoles:
                 self.appbuilder.sm.delete_role(role_name)
         session.commit()
 
-    def test_cli_create_roles(self):
+    def test_cli_create_roles(self) -> None:
         assert self.appbuilder.sm.find_role("FakeTeamA") is None
         assert self.appbuilder.sm.find_role("FakeTeamB") is None
 
@@ -84,7 +84,7 @@ class TestCliRoles:
         assert self.appbuilder.sm.find_role("FakeTeamA") is not None
         assert self.appbuilder.sm.find_role("FakeTeamB") is not None
 
-    def test_cli_delete_roles(self):
+    def test_cli_delete_roles(self) -> None:
         assert self.appbuilder.sm.find_role("FakeTeamA") is None
         assert self.appbuilder.sm.find_role("FakeTeamB") is None
         assert self.appbuilder.sm.find_role("FakeTeamC") is None
@@ -100,7 +100,7 @@ class TestCliRoles:
         assert self.appbuilder.sm.find_role("FakeTeamB") is not None
         assert self.appbuilder.sm.find_role("FakeTeamC") is None
 
-    def test_cli_create_roles_is_reentrant(self):
+    def test_cli_create_roles_is_reentrant(self) -> None:
         assert self.appbuilder.sm.find_role("FakeTeamA") is None
         assert self.appbuilder.sm.find_role("FakeTeamB") is None
 
@@ -111,7 +111,7 @@ class TestCliRoles:
         assert self.appbuilder.sm.find_role("FakeTeamA") is not None
         assert self.appbuilder.sm.find_role("FakeTeamB") is not None
 
-    def test_cli_list_roles(self):
+    def test_cli_list_roles(self) -> None:
         self.appbuilder.sm.add_role("FakeTeamA")
         self.appbuilder.sm.add_role("FakeTeamB")
 
@@ -122,11 +122,11 @@ class TestCliRoles:
         assert "FakeTeamA" in stdout
         assert "FakeTeamB" in stdout
 
-    def test_cli_list_roles_with_args(self):
+    def test_cli_list_roles_with_args(self) -> None:
         role_command.roles_list(self.parser.parse_args(["roles", "list", "--output", "yaml"]))
         role_command.roles_list(self.parser.parse_args(["roles", "list", "-p", "--output", "yaml"]))
 
-    def test_cli_roles_add_and_del_perms(self):
+    def test_cli_roles_add_and_del_perms(self) -> None:
         assert self.appbuilder.sm.find_role("FakeTeamC") is None
 
         role_command.roles_create(self.parser.parse_args(["roles", "create", "FakeTeamC"]))
@@ -168,7 +168,7 @@ class TestCliRoles:
         role: Role = self.appbuilder.sm.find_role("FakeTeamC")
         assert len(role.permissions) == 0
 
-    def test_cli_export_roles(self, tmp_path):
+    def test_cli_export_roles(self, tmp_path) -> None:
         fn = tmp_path / "export_roles.json"
         fn.touch()
         args = self.parser.parse_args(["roles", "create", "FakeTeamA", "FakeTeamB"])
@@ -193,7 +193,7 @@ class TestCliRoles:
         assert {"name": "FakeTeamA", "resource": "Pools", "action": "can_edit,can_read"} in roles_exported
         assert {"name": "FakeTeamB", "resource": "", "action": ""} in roles_exported
 
-    def test_cli_import_roles(self, tmp_path):
+    def test_cli_import_roles(self, tmp_path) -> None:
         fn = tmp_path / "import_roles.json"
         fn.touch()
         roles_list = [
@@ -227,7 +227,7 @@ class TestCliRoles:
             for permission in fakeTeamA.permissions
         )
 
-    def test_cli_import_roles_when_a_role_without_permissions_comes_first(self, tmp_path):
+    def test_cli_import_roles_when_a_role_without_permissions_comes_first(self, tmp_path) -> None:
         fn = tmp_path / "import_roles.json"
         roles_list = [
             {"name": "FakeTeamB", "resource": "", "action": ""},
@@ -298,7 +298,7 @@ class TestCliRoles:
         assert self.appbuilder.sm.find_role("FakeTeamB") is None
         assert self.appbuilder.sm.find_role("FakeTeamC") is None
 
-    def test_cli_import_roles_skips_entries_of_existing_roles_before_checking_names(self, tmp_path):
+    def test_cli_import_roles_skips_entries_of_existing_roles_before_checking_names(self, tmp_path) -> None:
         self.appbuilder.sm.add_role("FakeTeamA")
         fn = tmp_path / "import_roles.json"
         roles_list = [

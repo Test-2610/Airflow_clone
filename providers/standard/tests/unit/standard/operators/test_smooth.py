@@ -22,7 +22,7 @@ from airflow.providers.standard.operators.smooth import SmoothOperator
 
 
 class TestSmoothOperator:
-    def test_execute(self, caplog):
+    def test_execute(self, caplog) -> None:
         op = SmoothOperator(task_id="test")
         op.execute(None)
         with caplog.at_level(logging.INFO):

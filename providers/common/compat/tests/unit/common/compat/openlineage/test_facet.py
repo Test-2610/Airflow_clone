@@ -17,6 +17,6 @@
 from __future__ import annotations
 
 
-def test_empty():
+def test_empty() -> None:
     """Initially there were tests with import mocks involved. Now they are removed and this is placeholder."""
     pass

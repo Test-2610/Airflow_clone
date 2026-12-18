@@ -45,7 +45,7 @@ def _make_mock_run_result(output):
 
 
 class TestLLMFileAnalysisDecoratedOperator:
-    def test_custom_operator_name(self):
+    def test_custom_operator_name(self) -> None:
         assert _LLMFileAnalysisDecoratedOperator.custom_operator_name == "@task.llm_file_analysis"
 
     @patch("airflow.providers.common.ai.operators.llm.PydanticAIHook", autospec=True)
@@ -84,7 +84,7 @@ class TestLLMFileAnalysisDecoratedOperator:
         [42, "", "   ", None],
         ids=["non-string", "empty", "whitespace", "none"],
     )
-    def test_execute_raises_on_invalid_prompt(self, return_value):
+    def test_execute_raises_on_invalid_prompt(self, return_value) -> None:
         op = _LLMFileAnalysisDecoratedOperator(
             task_id="test",
             python_callable=lambda: return_value,
@@ -129,7 +129,7 @@ class TestLLMFileAnalysisDecoratedOperator:
         "airflow.providers.common.ai.operators.llm_file_analysis.LLMFileAnalysisOperator.execute",
         autospec=True,
     )
-    def test_execute_renders_only_the_returned_prompt(self, mock_execute):
+    def test_execute_renders_only_the_returned_prompt(self, mock_execute) -> None:
         """Fields rendered before execute() are not rendered again; only the returned prompt is."""
         op = _LLMFileAnalysisDecoratedOperator(
             task_id="test",

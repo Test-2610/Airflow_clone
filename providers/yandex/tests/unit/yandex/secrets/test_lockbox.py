@@ -37,7 +37,7 @@ multi_team_enabled = conf_vars({("core", "multi_team"): "True"})
 
 class TestLockboxSecretBackend:
     @patch("airflow.providers.yandex.secrets.lockbox.LockboxSecretBackend._get_secret_value")
-    def test_yandex_lockbox_secret_backend_get_connection(self, mock_get_value):
+    def test_yandex_lockbox_secret_backend_get_connection(self, mock_get_value) -> None:
         conn_id = "fake_conn"
         conn_type = "scheme"
         host = "host"
@@ -60,7 +60,7 @@ class TestLockboxSecretBackend:
         assert conn.get_uri() == uri
 
     @patch("airflow.providers.yandex.secrets.lockbox.LockboxSecretBackend._get_secret_value")
-    def test_yandex_lockbox_secret_backend_get_connection_from_json(self, mock_get_value):
+    def test_yandex_lockbox_secret_backend_get_connection_from_json(self, mock_get_value) -> None:
         conn_id = "airflow_to_yandexcloud"
         conn_type = "yandex_cloud"
         extra = '{"some": "extra values"}'
@@ -79,7 +79,7 @@ class TestLockboxSecretBackend:
         assert conn.conn_type == conn_type
 
     @patch("airflow.providers.yandex.secrets.lockbox.LockboxSecretBackend._get_secret_value")
-    def test_yandex_lockbox_secret_backend_get_variable(self, mock_get_value):
+    def test_yandex_lockbox_secret_backend_get_variable(self, mock_get_value) -> None:
         k = "this-is-key"
         v = "this-is-value"
 
@@ -90,7 +90,7 @@ class TestLockboxSecretBackend:
         assert value == v
 
     @patch("airflow.providers.yandex.secrets.lockbox.LockboxSecretBackend._get_secret_value")
-    def test_yandex_lockbox_secret_backend_get_config(self, mock_get_value):
+    def test_yandex_lockbox_secret_backend_get_config(self, mock_get_value) -> None:
         k = "this-is-key"
         v = "this-is-value"
 
@@ -101,7 +101,7 @@ class TestLockboxSecretBackend:
         assert value == v
 
     @patch("airflow.providers.yandex.secrets.lockbox.LockboxSecretBackend._get_secret_value")
-    def test_yandex_lockbox_secret_backend_get_connection_prefix_is_none(self, mock_get_value):
+    def test_yandex_lockbox_secret_backend_get_connection_prefix_is_none(self, mock_get_value) -> None:
         uri = "scheme://user:pass@host:100"
 
         mock_get_value.return_value = uri
@@ -113,7 +113,7 @@ class TestLockboxSecretBackend:
         assert conn is None
 
     @patch("airflow.providers.yandex.secrets.lockbox.LockboxSecretBackend._get_secret_value")
-    def test_yandex_lockbox_secret_backend_get_connection_with_oauth_token_auth(self, mock_get_value):
+    def test_yandex_lockbox_secret_backend_get_connection_with_oauth_token_auth(self, mock_get_value) -> None:
         conn_id = "yandex_cloud"
         uri = "scheme://user:pass@host:100"
 
@@ -127,7 +127,7 @@ class TestLockboxSecretBackend:
         assert conn.get_uri() == uri
 
     @patch("airflow.providers.yandex.secrets.lockbox.LockboxSecretBackend._get_secret_value")
-    def test_yandex_lockbox_secret_backend_get_connection_conn_id_for_backend(self, mock_get_value):
+    def test_yandex_lockbox_secret_backend_get_connection_conn_id_for_backend(self, mock_get_value) -> None:
         conn_id = "yandex_cloud"
         uri = "scheme://user:pass@host:100"
 
@@ -140,7 +140,7 @@ class TestLockboxSecretBackend:
         assert conn is None
 
     @patch("airflow.providers.yandex.secrets.lockbox.LockboxSecretBackend._get_secret_value")
-    def test_yandex_lockbox_secret_backend_get_connection_default_conn_id(self, mock_get_value):
+    def test_yandex_lockbox_secret_backend_get_connection_default_conn_id(self, mock_get_value) -> None:
         conn_id = default_conn_name
         uri = "scheme://user:pass@host:100"
 
@@ -151,7 +151,7 @@ class TestLockboxSecretBackend:
         assert conn is None
 
     @patch("airflow.providers.yandex.secrets.lockbox.LockboxSecretBackend._get_secret_value")
-    def test_yandex_lockbox_secret_backend_get_variable_prefix_is_none(self, mock_get_value):
+    def test_yandex_lockbox_secret_backend_get_variable_prefix_is_none(self, mock_get_value) -> None:
         k = "this-is-key"
         v = "this-is-value"
 
@@ -164,7 +164,7 @@ class TestLockboxSecretBackend:
         assert value is None
 
     @patch("airflow.providers.yandex.secrets.lockbox.LockboxSecretBackend._get_secret_value")
-    def test_yandex_lockbox_secret_backend_get_config_prefix_is_none(self, mock_get_value):
+    def test_yandex_lockbox_secret_backend_get_config_prefix_is_none(self, mock_get_value) -> None:
         k = "this-is-key"
         v = "this-is-value"
 
@@ -176,7 +176,7 @@ class TestLockboxSecretBackend:
 
         assert value is None
 
-    def test_yandex_lockbox_secret_backend__client_created_without_exceptions(self):
+    def test_yandex_lockbox_secret_backend__client_created_without_exceptions(self) -> None:
         yc_oauth_token = "y3_Vd3eub7w9bIut67GHeL345gfb5GAnd3dZnf08FR1vjeUFve7Yi8hGvc"
 
         sm = LockboxSecretBackend(
@@ -216,7 +216,7 @@ class TestLockboxSecretBackend:
         assert sm.endpoint == endpoint
         assert sm.yc_connection_id == yc_connection_id
 
-    def test_yandex_lockbox_secret_backend__get_endpoint(self):
+    def test_yandex_lockbox_secret_backend__get_endpoint(self) -> None:
         endpoint = "some-custom-api-endpoint.cloud.yandex.net"
         expected = {
             "endpoint": endpoint,
@@ -228,14 +228,14 @@ class TestLockboxSecretBackend:
 
         assert res == expected
 
-    def test_yandex_lockbox_secret_backend__get_endpoint_not_specified(self):
+    def test_yandex_lockbox_secret_backend__get_endpoint_not_specified(self) -> None:
         expected = {}
 
         res = LockboxSecretBackend()._get_endpoint()
 
         assert res == expected
 
-    def test_yandex_lockbox_secret_backend__build_secret_name(self):
+    def test_yandex_lockbox_secret_backend__build_secret_name(self) -> None:
         prefix = "this-is-prefix"
         key = "this-is-key"
         expected = "this-is-prefix/this-is-key"
@@ -244,7 +244,7 @@ class TestLockboxSecretBackend:
 
         assert res == expected
 
-    def test_yandex_lockbox_secret_backend__build_secret_name_no_prefix(self):
+    def test_yandex_lockbox_secret_backend__build_secret_name_no_prefix(self) -> None:
         prefix = ""
         key = "this-is-key"
         expected = "this-is-key"
@@ -253,7 +253,7 @@ class TestLockboxSecretBackend:
 
         assert res == expected
 
-    def test_yandex_lockbox_secret_backend__build_secret_name_custom_sep(self):
+    def test_yandex_lockbox_secret_backend__build_secret_name_custom_sep(self) -> None:
         sep = "_"
         prefix = "this-is-prefix"
         key = "this-is-key"
@@ -267,7 +267,7 @@ class TestLockboxSecretBackend:
 
     @patch("airflow.providers.yandex.secrets.lockbox.LockboxSecretBackend._get_secrets")
     @patch("airflow.providers.yandex.secrets.lockbox.LockboxSecretBackend._get_payload")
-    def test_get_conn_value_uses_team_specific_secret_first(self, mock_get_payload, mock_get_secrets):
+    def test_get_conn_value_uses_team_specific_secret_first(self, mock_get_payload, mock_get_secrets) -> None:
         mock_get_secrets.return_value = [
             secret_pb.Secret(
                 id="123",
@@ -311,7 +311,7 @@ class TestLockboxSecretBackend:
 
     @multi_team_enabled
     @patch("airflow.providers.yandex.secrets.lockbox.LockboxSecretBackend._get_secrets")
-    def test_get_variable_returns_none_for_team_scoped_key_without_team_name(self, mock_get_secrets):
+    def test_get_variable_returns_none_for_team_scoped_key_without_team_name(self, mock_get_secrets) -> None:
         backend = LockboxSecretBackend()
 
         assert backend.get_variable("teama//hello") is None
@@ -319,7 +319,7 @@ class TestLockboxSecretBackend:
 
     @multi_team_enabled
     @patch("airflow.providers.yandex.secrets.lockbox.LockboxSecretBackend._get_secrets")
-    def test_get_conn_value_returns_none_for_team_scoped_id_without_team_name(self, mock_get_secrets):
+    def test_get_conn_value_returns_none_for_team_scoped_id_without_team_name(self, mock_get_secrets) -> None:
         backend = LockboxSecretBackend()
 
         assert backend.get_conn_value("teama//my_db") is None
@@ -328,7 +328,7 @@ class TestLockboxSecretBackend:
     @multi_team_enabled
     @patch("airflow.providers.yandex.secrets.lockbox.LockboxSecretBackend._get_secrets")
     @patch("airflow.providers.yandex.secrets.lockbox.LockboxSecretBackend._get_payload")
-    def test_another_teams_secret_is_not_reachable(self, mock_get_payload, mock_get_secrets):
+    def test_another_teams_secret_is_not_reachable(self, mock_get_payload, mock_get_secrets) -> None:
         """A caller scoped to one team must not reach another team's secret by naming it.
 
         The target secret exists and is resolvable, so a backend that falls through to the
@@ -390,7 +390,7 @@ class TestLockboxSecretBackend:
 
     @multi_team_enabled
     @patch("airflow.providers.yandex.secrets.lockbox.LockboxSecretBackend._get_secrets")
-    def test_refusing_an_ambiguous_id_is_logged(self, mock_get_secrets, caplog):
+    def test_refusing_an_ambiguous_id_is_logged(self, mock_get_secrets, caplog) -> None:
         """A silent ``None`` is indistinguishable from a missing secret, so the refusal is logged."""
         backend = LockboxSecretBackend()
 
@@ -510,7 +510,7 @@ class TestLockboxSecretBackend:
 
     @patch("airflow.providers.yandex.secrets.lockbox.LockboxSecretBackend._client")
     @patch("airflow.providers.yandex.secrets.lockbox.LockboxSecretBackend._list_secrets")
-    def test_yandex_lockbox_secret_backend__get_secrets(self, mock_list_secrets, mock_client):
+    def test_yandex_lockbox_secret_backend__get_secrets(self, mock_list_secrets, mock_client) -> None:
         secrets = secret_service_pb.ListSecretsResponse(
             secrets=[
                 secret_pb.Secret(
@@ -570,7 +570,7 @@ class TestLockboxSecretBackend:
         assert res == [*first_secrets.secrets, *second_secrets.secrets]
 
     @patch("airflow.providers.yandex.secrets.lockbox.LockboxSecretBackend._client")
-    def test_yandex_lockbox_secret_backend__get_payload(self, mock_client):
+    def test_yandex_lockbox_secret_backend__get_payload(self, mock_client) -> None:
         mock_stub = MagicMock()
         mock_response = payload_pb.Payload()
         mock_stub.Get.return_value = mock_response
@@ -586,7 +586,7 @@ class TestLockboxSecretBackend:
         assert result == mock_response
 
     @patch("airflow.providers.yandex.secrets.lockbox.LockboxSecretBackend._client")
-    def test_yandex_lockbox_secret_backend__list_secrets(self, mock_client):
+    def test_yandex_lockbox_secret_backend__list_secrets(self, mock_client) -> None:
         mock_stub = MagicMock()
         mock_response = secret_service_pb.ListSecretsResponse()
         mock_stub.List.return_value = mock_response
@@ -600,7 +600,7 @@ class TestLockboxSecretBackend:
         mock_stub.List.assert_called_once()
         assert result == mock_response
 
-    def test_yandex_lockbox_secret_backend_folder_id(self):
+    def test_yandex_lockbox_secret_backend_folder_id(self) -> None:
         folder_id = "id1"
 
         res = LockboxSecretBackend(
@@ -610,7 +610,7 @@ class TestLockboxSecretBackend:
         assert res == folder_id
 
     @patch("airflow.models.connection.Connection.get_connection_from_secrets")
-    def test_yandex_lockbox_secret_backend_folder_id_from_connection(self, mock_get_connection):
+    def test_yandex_lockbox_secret_backend_folder_id_from_connection(self, mock_get_connection) -> None:
         folder_id = "id1"
 
         mock_get_connection.return_value = Mock(
@@ -624,7 +624,7 @@ class TestLockboxSecretBackend:
 
         assert res == folder_id
 
-    def test_yandex_lockbox_secret_backend__get_field_connection_not_specified(self):
+    def test_yandex_lockbox_secret_backend__get_field_connection_not_specified(self) -> None:
         sm = LockboxSecretBackend()
         sm.yc_connection_id = None
         res = sm._get_field("some-field")

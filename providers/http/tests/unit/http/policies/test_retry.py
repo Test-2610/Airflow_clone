@@ -98,7 +98,7 @@ class TestHttpStatusRetryPolicy:
             pytest.param(302, RetryAction.DEFAULT, id="redirect"),
         ],
     )
-    def test_action_follows_the_status(self, status, expected):
+    def test_action_follows_the_status(self, status, expected) -> None:
         decision = _evaluate(HttpStatusRetryPolicy(), _build_hook_error(status))
 
         assert decision.action is expected
@@ -142,13 +142,13 @@ class TestHttpStatusRetryPolicy:
         assert decision.reason == expected_reason
 
     @pytest.mark.parametrize("status", [403, 413, 503])
-    def test_retry_after_is_followed_on_any_error_status(self, status):
+    def test_retry_after_is_followed_on_any_error_status(self, status) -> None:
         decision = _evaluate(HttpStatusRetryPolicy(), _build_hook_error(status, 60.0))
 
         assert decision.action is RetryAction.RETRY
         assert decision.retry_delay == timedelta(seconds=60)
 
-    def test_redirect_with_retry_after_gets_no_decision(self):
+    def test_redirect_with_retry_after_gets_no_decision(self) -> None:
         assert _evaluate(HttpStatusRetryPolicy(), _build_hook_error(302, 60.0)) == RetryDecision.default()
 
     @pytest.mark.parametrize(
@@ -159,7 +159,7 @@ class TestHttpStatusRetryPolicy:
             pytest.param(_build_aiohttp_error, id="aiohttp"),
         ],
     )
-    def test_status_and_retry_after_are_read_from_client_library_errors(self, make_error):
+    def test_status_and_retry_after_are_read_from_client_library_errors(self, make_error) -> None:
         policy = HttpStatusRetryPolicy()
 
         assert _evaluate(policy, make_error(404)).action is RetryAction.FAIL
@@ -176,10 +176,10 @@ class TestHttpStatusRetryPolicy:
             pytest.param(HttpErrorException("boom"), id="hook-error-without-a-status"),
         ],
     )
-    def test_failure_without_a_status_is_left_to_the_next_policy(self, exception):
+    def test_failure_without_a_status_is_left_to_the_next_policy(self, exception) -> None:
         assert _evaluate(HttpStatusRetryPolicy(), exception) == RetryDecision.default()
 
-    def test_chain_asks_the_next_policy_about_a_failure_it_leaves_alone(self):
+    def test_chain_asks_the_next_policy_about_a_failure_it_leaves_alone(self) -> None:
         chain = ChainRetryPolicy(
             [
                 HttpStatusRetryPolicy(),

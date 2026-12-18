@@ -403,7 +403,7 @@ def _freeze_time_for_dagruns(time_machine):
 
 @pytest.mark.usefixtures("_freeze_time_for_dagruns")
 class TestGetGridDataEndpoint:
-    def test_should_response_200(self, test_client):
+    def test_should_response_200(self, test_client) -> None:
         with assert_queries_count(6):
             response = test_client.get(f"/grid/runs/{DAG_ID}")
         assert response.status_code == 200
@@ -445,7 +445,7 @@ class TestGetGridDataEndpoint:
             ),
         ],
     )
-    def test_should_response_200_order_by(self, test_client, order_by, expected):
+    def test_should_response_200_order_by(self, test_client, order_by, expected) -> None:
         with assert_queries_count(6):
             response = test_client.get(f"/grid/runs/{DAG_ID}", params={"order_by": order_by})
         assert response.status_code == 200
@@ -464,7 +464,7 @@ class TestGetGridDataEndpoint:
             ),
         ],
     )
-    def test_should_response_200_limit(self, test_client, limit, expected):
+    def test_should_response_200_limit(self, test_client, limit, expected) -> None:
         with assert_queries_count(6):
             response = test_client.get(f"/grid/runs/{DAG_ID}", params={"limit": limit})
         assert response.status_code == 200
@@ -489,7 +489,7 @@ class TestGetGridDataEndpoint:
             ),
         ],
     )
-    def test_runs_should_response_200_date_filters(self, test_client, params, expected):
+    def test_runs_should_response_200_date_filters(self, test_client, params, expected) -> None:
         with assert_queries_count(6):
             response = test_client.get(
                 f"/grid/runs/{DAG_ID}",
@@ -531,34 +531,34 @@ class TestGetGridDataEndpoint:
         assert response.json() == expected
 
     @pytest.mark.parametrize("endpoint", ["runs", "structure"])
-    def test_should_response_401(self, unauthenticated_test_client, endpoint):
+    def test_should_response_401(self, unauthenticated_test_client, endpoint) -> None:
         response = unauthenticated_test_client.get(f"/grid/{endpoint}/{DAG_ID_3}")
         assert response.status_code == 401
 
     @pytest.mark.parametrize("endpoint", ["runs", "structure"])
-    def test_should_response_403(self, unauthorized_test_client, endpoint):
+    def test_should_response_403(self, unauthorized_test_client, endpoint) -> None:
         response = unauthorized_test_client.get(f"/grid/{endpoint}/{DAG_ID_3}")
         assert response.status_code == 403
 
     @pytest.mark.parametrize("endpoint", ["runs", "structure"])
-    def test_should_response_404(self, test_client, endpoint):
+    def test_should_response_404(self, test_client, endpoint) -> None:
         response = test_client.get(f"/grid/{endpoint}/invalid_dag")
         assert response.status_code == 404
         assert response.json() == {"detail": "Dag with id invalid_dag was not found"}
 
-    def test_structure_should_response_200_without_dag_run(self, test_client):
+    def test_structure_should_response_200_without_dag_run(self, test_client) -> None:
         with assert_queries_count(5):
             response = test_client.get(f"/grid/structure/{DAG_ID_2}")
         assert response.status_code == 200
         assert response.json() == [{"id": "task2", "label": "task2"}]
 
-    def test_runs_should_response_200_without_dag_run(self, test_client):
+    def test_runs_should_response_200_without_dag_run(self, test_client) -> None:
         with assert_queries_count(5):
             response = test_client.get(f"/grid/runs/{DAG_ID_2}")
         assert response.status_code == 200
         assert response.json() == []
 
-    def test_should_response_200_with_deleted_task_and_taskgroup(self, session, test_client):
+    def test_should_response_200_with_deleted_task_and_taskgroup(self, session, test_client) -> None:
         # Mark one of the TI of the previous runs as "REMOVED" to simulate clearing an older DagRun.
         # https://github.com/apache/airflow/issues/48670
         ti = session.scalar(
@@ -615,7 +615,7 @@ class TestGetGridDataEndpoint:
             "upstream_failed",
         )
 
-    def test_get_dag_structure(self, session, test_client):
+    def test_get_dag_structure(self, session, test_client) -> None:
         session.commit()
 
         with assert_queries_count(7):
@@ -650,14 +650,14 @@ class TestGetGridDataEndpoint:
             {"id": "mapped_task_2", "is_mapped": True, "label": "mapped_task_2"},
         ]
 
-    def test_get_grid_runs(self, session, test_client):
+    def test_get_grid_runs(self, session, test_client) -> None:
         session.commit()
         with assert_queries_count(6):
             response = test_client.get(f"/grid/runs/{DAG_ID}?limit=5")
         assert response.status_code == 200
         assert _strip_dag_version_ids(response.json()) == [GRID_RUN_1, GRID_RUN_2]
 
-    def test_get_grid_runs_has_note(self, session, test_client):
+    def test_get_grid_runs_has_note(self, session, test_client) -> None:
         """has_note is True when a DagRunNote exists for a dag run, False otherwise."""
         run_1 = session.scalar(select(DagRun).where(DagRun.dag_id == DAG_ID, DagRun.run_id == "run_1"))
         run_1.dag_run_note = DagRunNote(content="a note on run_1")
@@ -670,7 +670,7 @@ class TestGetGridDataEndpoint:
         assert by_run_id["run_1"]["has_note"] is True
         assert by_run_id["run_2"]["has_note"] is False
 
-    def test_get_grid_runs_multiple_dag_versions(self, session, test_client):
+    def test_get_grid_runs_multiple_dag_versions(self, session, test_client) -> None:
         # run_5_2 is created after version 2 exists, so its task instances run on version 2.
         # Reassign one of them to version 1 so the run spans two versions.
         first_dag_version = session.scalar(
@@ -704,7 +704,7 @@ class TestGetGridDataEndpoint:
             ("structure", "manual", GRID_NODES),
         ],
     )
-    def test_filter_by_run_type(self, session, test_client, endpoint, run_type, expected):
+    def test_filter_by_run_type(self, session, test_client, endpoint, run_type, expected) -> None:
         session.commit()
         response = test_client.get(f"/grid/{endpoint}/{DAG_ID}?run_type={run_type}")
         assert response.status_code == 200
@@ -724,7 +724,7 @@ class TestGetGridDataEndpoint:
         assert response.status_code == 200
         assert _strip_dag_version_ids(response.json()) == expected
 
-    def test_get_grid_runs_filter_by_run_type_and_triggering_user(self, session, test_client):
+    def test_get_grid_runs_filter_by_run_type_and_triggering_user(self, session, test_client) -> None:
         session.commit()
         with assert_queries_count(6):
             response = test_client.get(f"/grid/runs/{DAG_ID}?run_type=manual&triggering_user=user2")
@@ -741,7 +741,7 @@ class TestGetGridDataEndpoint:
             ("structure", "run_1", GRID_NODES),
         ],
     )
-    def test_filter_by_run_id_pattern(self, session, test_client, endpoint, run_id_pattern, expected):
+    def test_filter_by_run_id_pattern(self, session, test_client, endpoint, run_id_pattern, expected) -> None:
         session.commit()
         response = test_client.get(f"/grid/{endpoint}/{DAG_ID}?run_id_pattern={run_id_pattern}")
         assert response.status_code == 200
@@ -774,13 +774,13 @@ class TestGetGridDataEndpoint:
             ("structure", "failed", GRID_NODES),
         ],
     )
-    def test_filter_by_state(self, session, test_client, endpoint, state, expected):
+    def test_filter_by_state(self, session, test_client, endpoint, state, expected) -> None:
         session.commit()
         response = test_client.get(f"/grid/{endpoint}/{DAG_ID}?state={state}")
         assert response.status_code == 200
         assert _strip_dag_version_ids(response.json()) == expected
 
-    def test_grid_ti_summaries_group(self, session, test_client):
+    def test_grid_ti_summaries_group(self, session, test_client) -> None:
         run_id = "run_4-1"
         session.commit()
 
@@ -1017,7 +1017,7 @@ class TestGetGridDataEndpoint:
         actual = sort_dict(actual)
         assert actual == expected
 
-    def test_structure_includes_historical_removed_task_with_proper_shape(self, session, test_client):
+    def test_structure_includes_historical_removed_task_with_proper_shape(self, session, test_client) -> None:
         # Ensure the structure endpoint returns synthetic node for historical/removed task
 
         with assert_queries_count(7):
@@ -1032,7 +1032,7 @@ class TestGetGridDataEndpoint:
         assert "is_mapped" not in t4
         assert "children" not in t4
 
-    def test_task_converted_to_task_group_doesnt_crash(self, session, dag_maker, test_client):
+    def test_task_converted_to_task_group_doesnt_crash(self, session, dag_maker, test_client) -> None:
         """Test that converting a Task to a TaskGroup with same name doesn't crash grid view.
 
         Regression test for https://github.com/apache/airflow/issues/61208
@@ -1098,7 +1098,7 @@ class TestGetGridDataEndpoint:
             {"id": "task_b", "label": "task_b"},
         ]
 
-    def test_structure_filter_creating_task_group_cycle(self, dag_maker, test_client, session):
+    def test_structure_filter_creating_task_group_cycle(self, dag_maker, test_client, session) -> None:
         """Dropping ``g.guard`` makes ``g.second`` a root of ``g``, so ``g`` and ``bridge`` depend on each other."""
         with dag_maker(dag_id="filtered_task_group_cycle", serialized=True, session=session):
             with TaskGroup(group_id="g"):
@@ -1262,7 +1262,7 @@ class TestGetGridDataEndpoint:
             ),
         ],
     )
-    def test_structure_with_depth(self, test_client, dag_id, params, expected_task_ids, description):
+    def test_structure_with_depth(self, test_client, dag_id, params, expected_task_ids, description) -> None:
         """Test depth parameter limits the number of levels returned in various scenarios."""
         response = test_client.get(f"/grid/structure/{dag_id}?{params}")
         assert response.status_code == 200
@@ -1270,7 +1270,7 @@ class TestGetGridDataEndpoint:
         task_ids = sorted([node["id"] for node in nodes])
         assert task_ids == expected_task_ids, description
 
-    def test_grid_ti_summaries_has_note(self, session, test_client):
+    def test_grid_ti_summaries_has_note(self, session, test_client) -> None:
         """has_note is true when a TaskInstanceNote exists for a TI, false otherwise."""
         ti = session.scalar(
             select(TaskInstance).where(TaskInstance.run_id == "run_1", TaskInstance.task_id == TASK_ID)
@@ -1286,7 +1286,7 @@ class TestGetGridDataEndpoint:
         assert by_task_id[TASK_ID]["has_note"] is True
         assert all(not ti["has_note"] for task_id, ti in by_task_id.items() if task_id != TASK_ID)
 
-    def test_grid_ti_summaries_retry_at_only_for_a_single_task_instance(self, session, test_client):
+    def test_grid_ti_summaries_retry_at_only_for_a_single_task_instance(self, session, test_client) -> None:
         retry_at = pendulum.DateTime(2024, 12, 30, 3, 0, 0, tzinfo=pendulum.UTC)
         waiting = session.scalars(
             select(TaskInstance).where(
@@ -1519,7 +1519,7 @@ class TestGetGridDataEndpoint:
             assert child["state"] == TaskInstanceState.SUCCESS
             assert group["child_states"] == {"success": 1}
 
-    def test_grid_ti_summaries_stream_returns_all_runs(self, session, test_client):
+    def test_grid_ti_summaries_stream_returns_all_runs(self, session, test_client) -> None:
         """Streaming endpoint returns one NDJSON line per requested run_id."""
         session.commit()
 
@@ -1537,7 +1537,7 @@ class TestGetGridDataEndpoint:
             assert summary["dag_id"] == DAG_ID
             assert len(summary["task_instances"]) > 0
 
-    def test_grid_ti_summaries_stream_skips_missing_runs(self, session, test_client):
+    def test_grid_ti_summaries_stream_skips_missing_runs(self, session, test_client) -> None:
         """Streaming endpoint silently skips run_ids that have no task instances."""
         session.commit()
 
@@ -1549,7 +1549,7 @@ class TestGetGridDataEndpoint:
         assert len(summaries) == 1
         assert summaries[0]["run_id"] == "run_1"
 
-    def test_grid_ti_summaries_stream_empty_run_ids(self, session, test_client):
+    def test_grid_ti_summaries_stream_empty_run_ids(self, session, test_client) -> None:
         """Streaming endpoint with no run_ids returns an empty body."""
         session.commit()
 
@@ -1557,7 +1557,7 @@ class TestGetGridDataEndpoint:
         assert response.status_code == 200
         assert self._parse_ndjson(response) == []
 
-    def test_grid_ti_summaries_stream_deduplicates_serdag_loads(self, session, test_client):
+    def test_grid_ti_summaries_stream_deduplicates_serdag_loads(self, session, test_client) -> None:
         """Serialized Dag is loaded once even when multiple runs share the same version."""
         session.commit()
 
@@ -1725,7 +1725,7 @@ class TestGetLoopSummaryEndpoint:
         assert result["status"] == expected
         assert result["reason"] == ("iteration_failed" if gate_state == "failed" else None)
 
-    def test_loop_history_and_structure_use_pinned_contract(self, test_client, executed_fixed_loop):
+    def test_loop_history_and_structure_use_pinned_contract(self, test_client, executed_fixed_loop) -> None:
         run = executed_fixed_loop
         response = test_client.get(f"/grid/loop-history/{run.dag_id}/body")
         assert response.status_code == 200, response.text
@@ -1739,7 +1739,7 @@ class TestGetLoopSummaryEndpoint:
         assert response.json()[0]["loop_max_iterations"] == 3
         assert response.json()[0].get("loop_exit_task_id") is None
 
-    def test_loop_metadata_reads_no_gate_for_a_fixed_count_loop(self, executed_fixed_loop, session):
+    def test_loop_metadata_reads_no_gate_for_a_fixed_count_loop(self, executed_fixed_loop, session) -> None:
         run = executed_fixed_loop
         dag = DBDagBag().get_dag(run.created_dag_version_id, session=session)
         group = dag.task_group.get_task_group_dict()["body"]
@@ -1989,7 +1989,7 @@ class TestGetLoopSummaryEndpoint:
         assert summary["reason"] == "iteration_failed"
         assert summary["reason_task_id"] == "body.work"
 
-    def test_loop_summary_missing_run(self, test_client):
+    def test_loop_summary_missing_run(self, test_client) -> None:
         assert test_client.get("/grid/loop/absent/run/body").status_code == 404
 
     def test_manually_completed_gate_does_not_report_running_forever(self, test_client, dag_maker, session):

@@ -47,11 +47,11 @@ class TestCeleryCliDefinition:
                 cli_parser.get_parser.cache_clear()
                 self.arg_parser = cli_parser.get_parser()
 
-    def test_celery_cli_commands_count(self):
+    def test_celery_cli_commands_count(self) -> None:
         """Test that CELERY_CLI_COMMANDS contains exactly 1 GroupCommand."""
         assert len(CELERY_CLI_COMMANDS) == 1
 
-    def test_celery_commands_count(self):
+    def test_celery_commands_count(self) -> None:
         """Test that CELERY_COMMANDS contains all 9 subcommands."""
         assert len(CELERY_COMMANDS) == 9
 
@@ -69,7 +69,7 @@ class TestCeleryCliDefinition:
             "remove-all-queues",
         ],
     )
-    def test_celery_subcommands_defined(self, command):
+    def test_celery_subcommands_defined(self, command) -> None:
         """Test that all celery subcommands are properly defined."""
         params = ["celery", command, "--help"]
         with pytest.raises(SystemExit) as exc_info:
@@ -77,7 +77,7 @@ class TestCeleryCliDefinition:
         # --help exits with code 0
         assert exc_info.value.code == 0
 
-    def test_worker_command_args(self):
+    def test_worker_command_args(self) -> None:
         """Test worker command with various arguments."""
         params = [
             "celery",
@@ -94,7 +94,7 @@ class TestCeleryCliDefinition:
         assert args.concurrency == 4
         assert args.celery_hostname == "worker1"
 
-    def test_flower_command_args(self):
+    def test_flower_command_args(self) -> None:
         """Test flower command with various arguments."""
         params = [
             "celery",
@@ -111,25 +111,25 @@ class TestCeleryCliDefinition:
         assert args.port == 5555
         assert args.url_prefix == "/flower"
 
-    def test_list_workers_command_args(self):
+    def test_list_workers_command_args(self) -> None:
         """Test list-workers command with output format."""
         params = ["celery", "list-workers", "--output", "json"]
         args = self.arg_parser.parse_args(params)
         assert args.output == "json"
 
-    def test_shutdown_worker_command_args(self):
+    def test_shutdown_worker_command_args(self) -> None:
         """Test shutdown-worker command with celery hostname."""
         params = ["celery", "shutdown-worker", "--celery-hostname", "celery@worker1"]
         args = self.arg_parser.parse_args(params)
         assert args.celery_hostname == "celery@worker1"
 
-    def test_shutdown_all_workers_command_args(self):
+    def test_shutdown_all_workers_command_args(self) -> None:
         """Test shutdown-all-workers command with yes flag."""
         params = ["celery", "shutdown-all-workers", "--yes"]
         args = self.arg_parser.parse_args(params)
         assert args.yes is True
 
-    def test_add_queue_command_args(self):
+    def test_add_queue_command_args(self) -> None:
         """Test add-queue command with required arguments."""
         params = [
             "celery",
@@ -143,7 +143,7 @@ class TestCeleryCliDefinition:
         assert args.queues == "new_queue"
         assert args.celery_hostname == "celery@worker1"
 
-    def test_remove_queue_command_args(self):
+    def test_remove_queue_command_args(self) -> None:
         """Test remove-queue command with required arguments."""
         params = [
             "celery",
@@ -157,13 +157,13 @@ class TestCeleryCliDefinition:
         assert args.queues == "old_queue"
         assert args.celery_hostname == "celery@worker1"
 
-    def test_remove_all_queues_command_args(self):
+    def test_remove_all_queues_command_args(self) -> None:
         """Test remove-all-queues command with celery hostname."""
         params = ["celery", "remove-all-queues", "--celery-hostname", "celery@worker1"]
         args = self.arg_parser.parse_args(params)
         assert args.celery_hostname == "celery@worker1"
 
-    def test_stop_command_args(self):
+    def test_stop_command_args(self) -> None:
         """Test stop command with pid argument."""
         params = ["celery", "stop", "--pid", "/path/to/pid"]
         args = self.arg_parser.parse_args(params)

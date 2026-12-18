@@ -56,7 +56,7 @@ SCHEMA_JSON = [
 
 
 class TestOracleToGoogleCloudStorageOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         """Test OracleToGoogleCloudStorageOperator instance is properly initialized."""
         op = OracleToGCSOperator(task_id=TASK_ID, sql=SQL, bucket=BUCKET, filename=JSON_FILENAME)
         assert op.task_id == TASK_ID
@@ -66,7 +66,7 @@ class TestOracleToGoogleCloudStorageOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.oracle_to_gcs.OracleHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_exec_success_json(self, gcs_hook_mock_class, oracle_hook_mock_class):
+    def test_exec_success_json(self, gcs_hook_mock_class, oracle_hook_mock_class) -> None:
         """Test successful run of execute function for JSON"""
         op = OracleToGCSOperator(
             task_id=TASK_ID, oracle_conn_id=ORACLE_CONN_ID, sql=SQL, bucket=BUCKET, filename=JSON_FILENAME
@@ -95,7 +95,7 @@ class TestOracleToGoogleCloudStorageOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.oracle_to_gcs.OracleHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_file_splitting(self, gcs_hook_mock_class, oracle_hook_mock_class):
+    def test_file_splitting(self, gcs_hook_mock_class, oracle_hook_mock_class) -> None:
         """Test that ndjson is split by approx_max_file_size_bytes param."""
         oracle_hook_mock = oracle_hook_mock_class.return_value
         oracle_hook_mock.get_conn().cursor().__iter__.return_value = iter(ROWS)
@@ -127,7 +127,7 @@ class TestOracleToGoogleCloudStorageOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.oracle_to_gcs.OracleHook")
     @mock.patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_schema_file(self, gcs_hook_mock_class, oracle_hook_mock_class):
+    def test_schema_file(self, gcs_hook_mock_class, oracle_hook_mock_class) -> None:
         """Test writing schema files."""
         oracle_hook_mock = oracle_hook_mock_class.return_value
         oracle_hook_mock.get_conn().cursor().__iter__.return_value = iter(ROWS)

@@ -102,7 +102,7 @@ async def _collect(stream, *, n: int, timeout: float = 1.0) -> list:
 
 
 @pytest.mark.asyncio
-async def test_single_subscriber_receives_broadcast_events():
+async def test_single_subscriber_receives_broadcast_events() -> None:
     cls = _make_trigger_class(
         _events_then_block(
             [
@@ -122,7 +122,7 @@ async def test_single_subscriber_receives_broadcast_events():
 
 
 @pytest.mark.asyncio
-async def test_two_subscribers_share_one_poll_and_filter_independently():
+async def test_two_subscribers_share_one_poll_and_filter_independently() -> None:
     cls = _make_trigger_class(
         _events_then_block(
             [
@@ -156,7 +156,7 @@ async def test_two_subscribers_share_one_poll_and_filter_independently():
 
 
 @pytest.mark.asyncio
-async def test_group_is_torn_down_when_last_subscriber_leaves():
+async def test_group_is_torn_down_when_last_subscriber_leaves() -> None:
     cls = _make_trigger_class(_events_then_block([{"region": "us"}]))
     trigger = cls(region="us")
     manager = SharedStreamManager()
@@ -170,7 +170,7 @@ async def test_group_is_torn_down_when_last_subscriber_leaves():
 
 
 @pytest.mark.asyncio
-async def test_independent_keys_use_independent_groups():
+async def test_independent_keys_use_independent_groups() -> None:
     cls = _make_trigger_class(_events_then_block([{"region": "us"}]))
     a = cls(queue_url="https://a")
     b = cls(queue_url="https://b")
@@ -210,7 +210,7 @@ async def test_poll_failure_propagates_to_subscribers_and_evicts_group():
 
 
 @pytest.mark.asyncio
-async def test_subscribe_rejects_none_key():
+async def test_subscribe_rejects_none_key() -> None:
     cls = _make_trigger_class(_events_then_block([]))
     trigger = cls()
     manager = SharedStreamManager()
@@ -219,7 +219,7 @@ async def test_subscribe_rejects_none_key():
 
 
 @pytest.mark.asyncio
-async def test_double_subscribe_same_id_is_rejected():
+async def test_double_subscribe_same_id_is_rejected() -> None:
     cls = _make_trigger_class(_events_then_block([]))
     trigger = cls()
     manager = SharedStreamManager()
@@ -233,7 +233,7 @@ async def test_double_subscribe_same_id_is_rejected():
 
 
 @pytest.mark.asyncio
-async def test_stop_all_clears_every_group():
+async def test_stop_all_clears_every_group() -> None:
     cls = _make_trigger_class(_events_then_block([]))
     a = cls(queue_url="https://a")
     b = cls(queue_url="https://b")
@@ -480,7 +480,7 @@ async def test_slow_subscriber_overflow_fails_only_that_subscriber():
 
 
 @pytest.mark.asyncio
-async def test_concurrent_unsubscribes_tear_down_group_cleanly():
+async def test_concurrent_unsubscribes_tear_down_group_cleanly() -> None:
     """N subscribers leaving at once via concurrent ``unsubscribe`` must end with the group fully
     torn down and the poll task cancelled — mirrors a triggerer cancelling many deferred tasks in
     the same tick.
@@ -585,7 +585,7 @@ async def test_sibling_non_key_kwargs_diverge_first_subscriber_wins():
 
 
 @pytest.mark.asyncio
-async def test_serialize_failure_in_subscribe_leaves_groups_clean():
+async def test_serialize_failure_in_subscribe_leaves_groups_clean() -> None:
     """If ``trigger.serialize()`` raises while a fresh group is being built, ``subscribe`` must
     propagate the exception without leaving an orphan entry in ``_groups``. A subsequent subscribe
     for the same key must build a clean group.
@@ -650,7 +650,7 @@ async def test_terminal_failure_reaches_every_subscriber_even_with_full_queues()
 
 
 @pytest.mark.asyncio
-async def test_fail_overflowed_subscriber_drains_full_queue_before_putting_sentinel():
+async def test_fail_overflowed_subscriber_drains_full_queue_before_putting_sentinel() -> None:
     """``_fail_overflowed_subscriber`` must drain the backlog *before* placing the
     failure sentinel, not after.
 
@@ -891,7 +891,7 @@ def test_is_ack_required_multi_level_inheritance(override_level, expected):
 
 
 @pytest.mark.asyncio
-async def test_ack_required_producer_advances_after_all_subscribers_resolve():
+async def test_ack_required_producer_advances_after_all_subscribers_resolve() -> None:
     """Producer's advance hook fires exactly once after both subscribers move past the event."""
     cls = _make_ack_required_trigger_class(
         [
@@ -930,7 +930,7 @@ async def test_ack_required_producer_advances_after_all_subscribers_resolve():
 
 
 @pytest.mark.asyncio
-async def test_ack_required_producer_does_not_advance_on_partial_resolution():
+async def test_ack_required_producer_does_not_advance_on_partial_resolution() -> None:
     """Producer does not advance while one of two subscribers is still on the event."""
     cls = _make_ack_required_trigger_class(
         [
@@ -1135,7 +1135,7 @@ async def test_ack_timeout_exactly_at_timeout_force_fails():
     ],
     ids=["floor-clamp", "computed"],
 )
-async def test_ack_timeout_cadence_floor(ack_timeout, expected_cadence):
+async def test_ack_timeout_cadence_floor(ack_timeout, expected_cadence) -> None:
     """Cadence floor: max(0.01, ack_timeout/10) is floored at 0.01 when ack_timeout/10 < 0.01."""
     cls = _make_ack_required_trigger_class([({"msg": "cadence-test"}, "receipt-cadence")])
     cls.advanced.clear()
@@ -1319,7 +1319,7 @@ async def test_cohort_grace_period_zero_starts_poll_immediately():
 
 
 @pytest.mark.asyncio
-async def test_subscriber_unsubscribe_during_outstanding_event():
+async def test_subscriber_unsubscribe_during_outstanding_event() -> None:
     """When a subscriber leaves while still on an event, the group advances without it."""
     cls = _make_ack_required_trigger_class(
         [
@@ -1355,7 +1355,7 @@ async def test_subscriber_unsubscribe_during_outstanding_event():
 
 
 @pytest.mark.asyncio
-async def test_subscriber_unsubscribe_without_pulling_redelivers():
+async def test_subscriber_unsubscribe_without_pulling_redelivers() -> None:
     """When a subscriber leaves without ever pulling an event, the event resolves as failed (redeliverable).
 
     This is the cap-boundary pair for ``test_subscriber_unsubscribe_during_outstanding_event``:
@@ -1400,7 +1400,7 @@ async def test_subscriber_unsubscribe_without_pulling_redelivers():
 
 
 @pytest.mark.asyncio
-async def test_subscriber_unsubscribe_after_pulling_event_a_then_moving_to_event_b():
+async def test_subscriber_unsubscribe_after_pulling_event_a_then_moving_to_event_b() -> None:
     """Guard: a subscriber that pulled event A (emitting a TriggerEvent) and then moved to event B
     must resolve event A as *acked* on unsubscribe — not failed.
 
@@ -1477,7 +1477,7 @@ async def test_subscriber_unsubscribe_after_pulling_event_a_then_moving_to_event
 
 
 @pytest.mark.asyncio
-async def test_ack_mode_queue_full_during_fanout_does_not_break_iteration():
+async def test_ack_mode_queue_full_during_fanout_does_not_break_iteration() -> None:
     """A full queue at fan-out time must not break the iteration of remaining subscribers."""
     cls = _make_ack_required_trigger_class([({"msg": "burst"}, "receipt-burst")])
     cls.advanced.clear()
@@ -1563,7 +1563,7 @@ async def test_ack_mode_queue_full_during_fanout_does_not_break_iteration():
         ),
     ],
 )
-async def test_empty_snapshot_advances_in_fanout_order(lane_for, events, expected_per_lane):
+async def test_empty_snapshot_advances_in_fanout_order(lane_for, events, expected_per_lane) -> None:
     """Events broadcast while no subscribers are online still advance, in fan-out order.
 
     Empty-snapshot entries are born resolved and go through the same ordered
@@ -1800,7 +1800,7 @@ async def test_ack_mode_late_subscriber_during_poll_failure_window_gets_fresh_gr
 
 
 @pytest.mark.asyncio
-async def test_directory_file_delete_trigger_path_unchanged():
+async def test_directory_file_delete_trigger_path_unchanged() -> None:
     """Triggers that do NOT override create_shared_stream_producer use the fast path.
 
     Subscribers receive raw events (not tuples) — identical to pre-ack-mode behavior.
@@ -1827,7 +1827,7 @@ async def test_directory_file_delete_trigger_path_unchanged():
 
 
 @pytest.mark.asyncio
-async def test_out_of_order_resolve_still_advances_in_fanout_order():
+async def test_out_of_order_resolve_still_advances_in_fanout_order() -> None:
     """Events resolved out of order are advanced strictly in fan-out order."""
     cls = _make_ack_required_trigger_class(
         [
@@ -1953,7 +1953,7 @@ async def test_pump_serializes_advance_calls(lane_for, payloads, expected_advanc
 
 
 @pytest.mark.asyncio
-async def test_lanes_advance_independently():
+async def test_lanes_advance_independently() -> None:
     """A lane whose events are resolved does not wait for another lane's unresolved head."""
     cls = _make_ack_required_trigger_class(
         [
@@ -2010,7 +2010,7 @@ async def test_lanes_advance_independently():
 
 
 @pytest.mark.asyncio
-async def test_lane_internal_fifo_with_out_of_order_resolve():
+async def test_lane_internal_fifo_with_out_of_order_resolve() -> None:
     """Out-of-order resolves within a lane still advance in fan-out order, per lane."""
     cls = _make_ack_required_trigger_class(
         [
@@ -2203,7 +2203,7 @@ async def test_stop_drains_all_lanes():
         ),
     ],
 )
-async def test_outcome_classification(second_action, expected, expected_clean):
+async def test_outcome_classification(second_action, expected, expected_clean) -> None:
     """Each subscriber online at broadcast time is counted in exactly one outcome field."""
     cls = _make_ack_required_trigger_class([({"msg": "outcome"}, "receipt-outcome")])
     cls.advanced.clear()
@@ -2279,7 +2279,7 @@ async def test_outcome_counts_timeout_as_failed():
 
 
 @pytest.mark.asyncio
-async def test_reject_counts_as_rejected_not_acked_or_failed():
+async def test_reject_counts_as_rejected_not_acked_or_failed() -> None:
     """A single subscriber rejecting an event resolves it as rejected, not acked or failed."""
     cls = _make_reject_trigger_class([({"reject": True}, "receipt-reject")])
     cls.advanced.clear()
@@ -2382,7 +2382,7 @@ async def test_fan_out_mixed_ack_reject_fail_outcome():
 
 
 @pytest.mark.asyncio
-async def test_reject_does_not_block_later_event_in_same_lane():
+async def test_reject_does_not_block_later_event_in_same_lane() -> None:
     """A rejected event and a fully acked event both advance, in fan-out order."""
     cls = _make_reject_trigger_class(
         [
@@ -2453,7 +2453,7 @@ async def test_reject_on_fast_path_is_no_op_and_event_still_fires():
 
 
 @pytest.mark.asyncio
-async def test_reject_outside_any_window_is_no_op():
+async def test_reject_outside_any_window_is_no_op() -> None:
     """Calling the free function with no open window logs a warning and does not raise."""
     mock_log = MagicMock()
     with mock.patch("airflow.triggers.shared_stream.log", mock_log):
@@ -2472,7 +2472,7 @@ async def test_reject_outside_any_window_is_no_op():
         pytest.param(AdvanceOutcome(acked=0, failed=0, rejected=0), False, id="zero-subscribers-not-clean"),
     ],
 )
-def test_is_clean_requires_no_reject_and_no_fail(outcome, expected_clean):
+def test_is_clean_requires_no_reject_and_no_fail(outcome, expected_clean) -> None:
     """``is_clean`` is True only when both ``failed`` and ``rejected`` are zero and at least one subscriber acked."""
     assert outcome.is_clean is expected_clean
 
@@ -2523,7 +2523,7 @@ async def test_reject_then_yield_real_event_fires_but_does_not_bind():
 
 
 @pytest.mark.asyncio
-async def test_aclose_called_once_on_stop_path():
+async def test_aclose_called_once_on_stop_path() -> None:
     """The producer is closed exactly once when the last subscriber leaves."""
     cls = _make_ack_required_trigger_class([({"msg": "bye"}, "receipt-bye")])
     cls.advanced.clear()
@@ -2837,7 +2837,7 @@ async def _cancel_quietly(task: asyncio.Task | None) -> None:
 
 
 @pytest.mark.asyncio
-async def test_multi_event_binding_gates_advance_on_every_seq():
+async def test_multi_event_binding_gates_advance_on_every_seq() -> None:
     """Two trigger events bound to one raw event both need confirmation before advance."""
     cls = _make_ack_required_trigger_class([({"n": 1}, "p1")])
     cls.advanced.clear()
@@ -2876,7 +2876,7 @@ async def test_multi_event_binding_gates_advance_on_every_seq():
 
 
 @pytest.mark.asyncio
-async def test_filtered_out_event_resolves_on_next_pull_without_confirmation():
+async def test_filtered_out_event_resolves_on_next_pull_without_confirmation() -> None:
     """An event with no bound trigger events resolves as soon as the filter pulls the next raw event."""
     cls = _make_ack_required_trigger_class([({"n": 1}, "p1")])
     cls.advanced.clear()
@@ -2903,7 +2903,7 @@ async def test_filtered_out_event_resolves_on_next_pull_without_confirmation():
 
 
 @pytest.mark.asyncio
-async def test_unsubscribe_with_unconfirmed_seq_waits_for_confirmation():
+async def test_unsubscribe_with_unconfirmed_seq_waits_for_confirmation() -> None:
     """Guard: a subscriber leaving right after producing an event must not bypass the persist gate."""
     cls = _make_ack_required_trigger_class([({"n": 1}, "p1")])
     cls.advanced.clear()
@@ -3065,7 +3065,7 @@ async def test_unconfirmed_persist_at_timeout_fails_subscriber():
 
 
 @pytest.mark.asyncio
-async def test_group_stop_abandons_unconfirmed_advance():
+async def test_group_stop_abandons_unconfirmed_advance() -> None:
     """The last subscriber leaving with an unconfirmed event stops the group without advancing."""
     cls = _make_ack_required_trigger_class([({"n": 1}, "p1")])
     cls.advanced.clear()
@@ -3091,7 +3091,7 @@ async def test_group_stop_abandons_unconfirmed_advance():
 
 
 @pytest.mark.asyncio
-async def test_pump_batches_contiguous_resolved_prefix():
+async def test_pump_batches_contiguous_resolved_prefix() -> None:
     """Events that resolve together are dispatched as one batch, in fan-out order."""
     cls = _make_ack_required_trigger_class([({"n": 1}, "p1"), ({"n": 2}, "p2"), ({"n": 3}, "p3")])
 
@@ -3130,7 +3130,7 @@ async def test_pump_batches_contiguous_resolved_prefix():
 
 
 @pytest.mark.asyncio
-async def test_pump_batches_per_lane_independently():
+async def test_pump_batches_per_lane_independently() -> None:
     """A batch never crosses a lane boundary; each lane's resolved prefix is its own call."""
     cls = _make_ack_required_trigger_class(
         [
@@ -3174,7 +3174,7 @@ async def test_pump_batches_per_lane_independently():
 
 
 @pytest.mark.asyncio
-async def test_partial_prefix_waits_for_lane_head():
+async def test_partial_prefix_waits_for_lane_head() -> None:
     """Resolved events behind an unresolved head wait, then ship in one batch with it."""
     cls = _make_ack_required_trigger_class([({"n": 1}, "p1"), ({"n": 2}, "p2"), ({"n": 3}, "p3")])
 
@@ -3368,7 +3368,7 @@ async def test_advance_failure_idempotent_with_stop():
 
 
 @pytest.mark.asyncio
-async def test_trickle_resolution_yields_singleton_batches():
+async def test_trickle_resolution_yields_singleton_batches() -> None:
     """Events that resolve one at a time degenerate to singleton batches (the old behavior)."""
     cls = _make_ack_required_trigger_class([({"n": 1}, "p1"), ({"n": 2}, "p2"), ({"n": 3}, "p3")])
 

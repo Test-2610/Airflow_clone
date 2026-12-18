@@ -112,7 +112,7 @@ class TestTemporalMappers:
             StartOfYearMapper,
         ],
     )
-    def test_deserialize(self, mapper_cls, timezone_payload, expected_tz_name):
+    def test_deserialize(self, mapper_cls, timezone_payload, expected_tz_name) -> None:
         pm = mapper_cls.deserialize(
             {
                 "timezone": timezone_payload,
@@ -136,7 +136,7 @@ class TestTemporalMappers:
             StartOfYearMapper,
         ],
     )
-    def test_deserialize_legacy_payload_without_timezone(self, mapper_cls):
+    def test_deserialize_legacy_payload_without_timezone(self, mapper_cls) -> None:
         """Payloads written by ``task-sdk`` 1.2.1 omit ``timezone`` from the
         SDK-mapper wire format; the core decoder must default it to UTC so
         those serialized Dags can still be loaded."""
@@ -149,7 +149,7 @@ class TestTemporalMappers:
         assert isinstance(pm, mapper_cls)
         assert pm._timezone.name == "UTC"
 
-    def test_to_downstream_timezone_aware(self):
+    def test_to_downstream_timezone_aware(self) -> None:
         """Input is interpreted as local time in the given timezone."""
         pm = StartOfDayMapper(timezone="America/New_York")
         # 2026-02-10T23:00:00 in New York local time → start-of-day is 2026-02-10
@@ -157,7 +157,7 @@ class TestTemporalMappers:
         # 2026-02-11T01:00:00 in New York local time → start-of-day is 2026-02-11
         assert pm.to_downstream("2026-02-11T01:00:00") == "2026-02-11"
 
-    def test_to_downstream_input_timezone_differs_from_mapper_timezone(self):
+    def test_to_downstream_input_timezone_differs_from_mapper_timezone(self) -> None:
         """When input_format includes %z and the parsed tz differs from the mapper tz,
         the key is converted to the mapper timezone before normalization."""
         pm = StartOfDayMapper(
@@ -171,7 +171,7 @@ class TestTemporalMappers:
         # → start-of-day in New York is 2026-02-11
         assert pm.to_downstream("2026-02-11T06:00:00+0000") == "2026-02-11"
 
-    def test_encode_upstream_accepts_aware_utc_decode(self):
+    def test_encode_upstream_accepts_aware_utc_decode(self) -> None:
         """`encode_upstream` accepts aware datetimes produced by `decode_downstream` with %z."""
         mapper = StartOfDayMapper(
             input_format="%Y-%m-%dT%H:%M:%S",
@@ -182,7 +182,7 @@ class TestTemporalMappers:
         encoded = mapper.encode_upstream(decoded)
         assert encoded == "2024-03-13T00:00:00"
 
-    def test_encode_upstream_normalises_non_utc_aware_decode(self):
+    def test_encode_upstream_normalises_non_utc_aware_decode(self) -> None:
         """%z with non-UTC offset must reflect the same instant in mapper timezone, not the offset's wall-clock."""
         mapper = StartOfDayMapper(
             timezone="UTC",
@@ -195,20 +195,20 @@ class TestTemporalMappers:
         encoded = mapper.encode_upstream(decoded)
         assert encoded == "2024-03-12T18:30:00"
 
-    def test_start_of_week_decode_rejects_trailing_garbage(self):
+    def test_start_of_week_decode_rejects_trailing_garbage(self) -> None:
         """malformed downstream_key with trailing garbage must raise, not silently match a substring."""
         mapper = StartOfWeekMapper()
         # output_format default is "%Y-%m-%d (W%V)"; trailing garbage must not silently parse.
         with pytest.raises(ValueError, match="could not parse"):
             mapper.decode_downstream("2024-03-11 (W11) trailing-garbage")
 
-    def test_start_of_week_decode_rejects_leading_garbage(self):
+    def test_start_of_week_decode_rejects_leading_garbage(self) -> None:
         """malformed downstream_key with leading garbage must raise."""
         mapper = StartOfWeekMapper()
         with pytest.raises(ValueError, match="could not parse"):
             mapper.decode_downstream("garbage-prefix 2024-03-11 (W11)")
 
-    def test_start_of_quarter_decode_rejects_trailing_garbage(self):
+    def test_start_of_quarter_decode_rejects_trailing_garbage(self) -> None:
         """StartOfQuarterMapper.decode_downstream raises on trailing garbage."""
         mapper = StartOfQuarterMapper()
         # output_format default is "%Y-Q{quarter}"
@@ -238,7 +238,7 @@ class TestSdkTemporalMappersTimezoneSerialization:
             "StartOfYearMapper",
         ],
     )
-    def test_sdk_constructor_accepts_timezone(self, sdk_mapper_name, timezone):
+    def test_sdk_constructor_accepts_timezone(self, sdk_mapper_name, timezone) -> None:
         sdk_cls = getattr(sdk, sdk_mapper_name)
         mapper = sdk_cls(timezone=timezone)
         assert mapper._timezone.name == timezone
@@ -255,7 +255,7 @@ class TestSdkTemporalMappersTimezoneSerialization:
             ("StartOfYearMapper", StartOfYearMapper),
         ],
     )
-    def test_encode_decode_round_trip_preserves_timezone(self, sdk_mapper_name, core_cls, timezone):
+    def test_encode_decode_round_trip_preserves_timezone(self, sdk_mapper_name, core_cls, timezone) -> None:
         sdk_cls = getattr(sdk, sdk_mapper_name)
         original = sdk_cls(timezone=timezone)
         restored = decode_partition_mapper(encode_partition_mapper(original))
@@ -275,7 +275,7 @@ class TestSdkTemporalMappersTimezoneSerialization:
             "StartOfYearMapper",
         ],
     )
-    def test_encode_decode_round_trip_accepts_pendulum_tzinfo(self, sdk_mapper_name):
+    def test_encode_decode_round_trip_accepts_pendulum_tzinfo(self, sdk_mapper_name) -> None:
         """The SDK ``timezone`` kwarg is advertised as ``str | Timezone | FixedTimezone``;
         a pendulum tz object must survive the encoder pipeline (encode_timezone handles
         the object branch) and land on the core class with the matching IANA name."""
@@ -296,7 +296,7 @@ class TestSdkTemporalMappersTimezoneSerialization:
             "StartOfYearMapper",
         ],
     )
-    def test_sdk_constructor_invalid_timezone_raises_eagerly(self, sdk_mapper_name):
+    def test_sdk_constructor_invalid_timezone_raises_eagerly(self, sdk_mapper_name) -> None:
         """Passing an unknown timezone string must raise at construction time
         (via ``parse_timezone``), not silently fall back to UTC or fail later."""
         sdk_cls = getattr(sdk, sdk_mapper_name)
@@ -316,7 +316,7 @@ class TestOutputFormatValidation:
             ("%Y-Q{quarter}-{quarter}", "reuses placeholder"),
         ],
     )
-    def test_quarter_mapper_rejects_malformed_format(self, output_format, match):
+    def test_quarter_mapper_rejects_malformed_format(self, output_format, match) -> None:
         with pytest.raises(ValueError, match=match):
             StartOfQuarterMapper(output_format=output_format)
 
@@ -327,11 +327,11 @@ class TestOutputFormatValidation:
             ("%Y-%m-%d-%Y", "reuses directive"),
         ],
     )
-    def test_week_mapper_rejects_malformed_format(self, output_format, match):
+    def test_week_mapper_rejects_malformed_format(self, output_format, match) -> None:
         with pytest.raises(ValueError, match=match):
             StartOfWeekMapper(output_format=output_format)
 
-    def test_rejects_adjacent_default_pattern_placeholders(self):
+    def test_rejects_adjacent_default_pattern_placeholders(self) -> None:
         """``{a}{b}`` with default ``\\w+`` produces an unintuitive greedy split
         (e.g. on "foo123" yields a="foo12", b="3"), so the helper rejects it at
         compile time. Callers must insert a separator or narrow at least one
@@ -339,7 +339,7 @@ class TestOutputFormatValidation:
         with pytest.raises(ValueError, match="adjacent default-pattern placeholders"):
             _compile_output_format_regex("{first}{last}")
 
-    def test_adjacent_placeholders_allowed_when_one_is_narrowed(self):
+    def test_adjacent_placeholders_allowed_when_one_is_narrowed(self) -> None:
         """Adjacent placeholders are fine if at least one has a narrowed pattern
         (the narrow side anchors the boundary, removing the greedy ambiguity)."""
         pattern = _compile_output_format_regex(
@@ -350,7 +350,7 @@ class TestOutputFormatValidation:
         assert match.group("year") == "2024"
         assert match.group("quarter") == "2"
 
-    def test_separator_between_default_placeholders_is_allowed(self):
+    def test_separator_between_default_placeholders_is_allowed(self) -> None:
         """A literal separator between two default-pattern placeholders is enough
         to disambiguate (the literal terminates the greedy first group)."""
         pattern = _compile_output_format_regex("{first}-{last}")
@@ -383,7 +383,7 @@ class TestTemporalMapperDecodeNormalizeRoundTrip:
             StartOfYearMapper(),
         ],
     )
-    def test_round_trip_anchor_is_stable(self, mapper: _BaseTemporalMapper):
+    def test_round_trip_anchor_is_stable(self, mapper: _BaseTemporalMapper) -> None:
         """``normalize(decode_downstream(to_downstream(dt)))`` == ``normalize(dt)``."""
         downstream_key = mapper.to_downstream(self.SAMPLE_DT.strftime(mapper.input_format))
         decoded = mapper.decode_downstream(downstream_key)
@@ -445,20 +445,20 @@ class TestToPartitionDateDelegation:
             (IdentityMapper(), "anything", None),
         ],
     )
-    def test_to_partition_date(self, mapper, downstream_key, expected):
+    def test_to_partition_date(self, mapper, downstream_key, expected) -> None:
         assert mapper.to_partition_date(downstream_key) == expected
 
 
 class TestTemporalMapperMaxDownstreamKeys:
     """Round-trip and zero-bloat tests for max_downstream_keys on temporal mappers."""
 
-    def test_max_downstream_keys_encode_decode_roundtrip(self):
+    def test_max_downstream_keys_encode_decode_roundtrip(self) -> None:
         """max_downstream_keys=5 survives encode_partition_mapper → decode_partition_mapper."""
         mapper = StartOfWeekMapper(max_downstream_keys=5)
         restored = decode_partition_mapper(encode_partition_mapper(mapper))
         assert restored.max_downstream_keys == 5
 
-    def test_max_downstream_keys_absent_from_default_encoded_payload(self):
+    def test_max_downstream_keys_absent_from_default_encoded_payload(self) -> None:
         """max_downstream_keys must NOT appear in the encoded payload when not set (zero-bloat contract)."""
         mapper = StartOfWeekMapper()
         encoded_var = encode_partition_mapper(mapper)[Encoding.VAR]

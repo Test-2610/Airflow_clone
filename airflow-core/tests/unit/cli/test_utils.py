@@ -95,7 +95,7 @@ class TestRedirectStdoutLogHandlersToStderr:
             ),
         ],
     )
-    def test_redirect(self, isolated_root_logger, tmp_path, make_handler, expected_stream):
+    def test_redirect(self, isolated_root_logger, tmp_path, make_handler, expected_stream) -> None:
         handler = make_handler(tmp_path)
         isolated_root_logger.addHandler(handler)
         original_stream = handler.stream
@@ -116,11 +116,11 @@ class TestGetHiddenEntriesWarning:
             if key.startswith(("AIRFLOW_CONN_", "AIRFLOW_VAR_")):
                 monkeypatch.delenv(key, raising=False)
 
-    def test_returns_none_when_nothing_is_hidden(self):
+    def test_returns_none_when_nothing_is_hidden(self) -> None:
         with conf_vars({("secrets", "backend"): "", ("workers", "secrets_backend"): ""}):
             assert get_hidden_entries_warning("connections", "AIRFLOW_CONN_") is None
 
-    def test_warns_about_env_var_defined_entries(self, monkeypatch):
+    def test_warns_about_env_var_defined_entries(self, monkeypatch) -> None:
         monkeypatch.setenv("AIRFLOW_CONN_MY_DB", "postgresql://u:p@host/db")
         with conf_vars({("secrets", "backend"): "", ("workers", "secrets_backend"): ""}):
             warning = get_hidden_entries_warning("connections", "AIRFLOW_CONN_")
@@ -129,7 +129,7 @@ class TestGetHiddenEntriesWarning:
         assert "AIRFLOW_CONN_" in warning
         assert "secrets backend" not in warning
 
-    def test_warns_about_configured_secrets_backend(self):
+    def test_warns_about_configured_secrets_backend(self) -> None:
         with conf_vars({("secrets", "backend"): "airflow.secrets.local_filesystem.LocalFilesystemBackend"}):
             warning = get_hidden_entries_warning("variables", "AIRFLOW_VAR_")
 
@@ -137,7 +137,7 @@ class TestGetHiddenEntriesWarning:
         assert "secrets backend" in warning
         assert "AIRFLOW_VAR_" not in warning
 
-    def test_warns_about_worker_secrets_backend(self):
+    def test_warns_about_worker_secrets_backend(self) -> None:
         with conf_vars(
             {("workers", "secrets_backend"): "airflow.secrets.local_filesystem.LocalFilesystemBackend"}
         ):
@@ -147,7 +147,7 @@ class TestGetHiddenEntriesWarning:
         assert "secrets backend" in warning
         assert "AIRFLOW_VAR_" not in warning
 
-    def test_warns_about_both_sources_when_both_are_present(self, monkeypatch):
+    def test_warns_about_both_sources_when_both_are_present(self, monkeypatch) -> None:
         monkeypatch.setenv("AIRFLOW_VAR_MY_KEY", "value")
         with conf_vars({("secrets", "backend"): "airflow.secrets.local_filesystem.LocalFilesystemBackend"}):
             warning = get_hidden_entries_warning("variables", "AIRFLOW_VAR_")

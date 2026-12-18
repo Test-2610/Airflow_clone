@@ -28,7 +28,7 @@ from airflow.providers.ftp.sensors.ftp import FTPSensor
 
 class TestFTPSensor:
     @mock.patch("airflow.providers.ftp.sensors.ftp.FTPHook", spec=FTPHook)
-    def test_poke(self, mock_hook):
+    def test_poke(self, mock_hook) -> None:
         op = FTPSensor(path="foobar.json", ftp_conn_id="bob_ftp", task_id="test_task")
 
         mock_hook.return_value.__enter__.return_value.get_mod_time.side_effect = [
@@ -44,7 +44,7 @@ class TestFTPSensor:
         assert op.poke(None)
 
     @mock.patch("airflow.providers.ftp.sensors.ftp.FTPHook", spec=FTPHook)
-    def test_poke_fails_due_error(self, mock_hook):
+    def test_poke_fails_due_error(self, mock_hook) -> None:
         op = FTPSensor(path="foobar.json", ftp_conn_id="bob_ftp", task_id="test_task")
 
         mock_hook.return_value.__enter__.return_value.get_mod_time.side_effect = error_perm(
@@ -57,7 +57,7 @@ class TestFTPSensor:
         assert "530" in str(ctx.value)
 
     @mock.patch("airflow.providers.ftp.sensors.ftp.FTPHook", spec=FTPHook)
-    def test_poke_fail_on_transient_error(self, mock_hook):
+    def test_poke_fail_on_transient_error(self, mock_hook) -> None:
         op = FTPSensor(path="foobar.json", ftp_conn_id="bob_ftp", task_id="test_task")
 
         mock_hook.return_value.__enter__.return_value.get_mod_time.side_effect = error_perm(
@@ -70,7 +70,7 @@ class TestFTPSensor:
         assert "434" in str(ctx.value)
 
     @mock.patch("airflow.providers.ftp.sensors.ftp.FTPHook", spec=FTPHook)
-    def test_poke_fail_on_transient_error_and_skip(self, mock_hook):
+    def test_poke_fail_on_transient_error_and_skip(self, mock_hook) -> None:
         op = FTPSensor(path="foobar.json", ftp_conn_id="bob_ftp", task_id="test_task")
 
         mock_hook.return_value.__enter__.return_value.get_mod_time.side_effect = error_perm(
@@ -81,7 +81,7 @@ class TestFTPSensor:
             op.execute(None)
 
     @mock.patch("airflow.providers.ftp.sensors.ftp.FTPHook", spec=FTPHook)
-    def test_poke_ignore_transient_error(self, mock_hook):
+    def test_poke_ignore_transient_error(self, mock_hook) -> None:
         op = FTPSensor(
             path="foobar.json", ftp_conn_id="bob_ftp", task_id="test_task", fail_on_transient_errors=False
         )

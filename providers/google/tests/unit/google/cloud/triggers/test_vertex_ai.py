@@ -178,7 +178,7 @@ class TestBaseVertexAIJobTrigger:
             impersonation_chain=TEST_IMPERSONATION_CHAIN,
         )
 
-    def test_serialize(self):
+    def test_serialize(self) -> None:
         classpath, kwargs = self.trigger.serialize()
         assert classpath == VERTEX_AI_TRIGGER_PATH.format("BaseVertexAIJobTrigger")
         assert kwargs == dict(
@@ -221,7 +221,7 @@ class TestBaseVertexAIJobTrigger:
         ],
     )
     @mock.patch(VERTEX_AI_TRIGGER_PATH.format("BaseVertexAIJobTrigger._serialize_job"))
-    async def test_run(self, mock_serialize_job, job_state, job_name, status, message):
+    async def test_run(self, mock_serialize_job, job_state, job_name, status, message) -> None:
         mock_job = mock.MagicMock()
         mock_job.state = job_state
         mock_job.name = job_name
@@ -249,7 +249,7 @@ class TestBaseVertexAIJobTrigger:
         )
 
     @pytest.mark.asyncio
-    async def test_run_exception(self):
+    async def test_run_exception(self) -> None:
         with mock.patch(
             BASE_STRING.format("GoogleBaseHook.__init__"), new=mock_base_gcp_hook_default_project_id
         ):
@@ -267,12 +267,12 @@ class TestBaseVertexAIJobTrigger:
         )
 
     @pytest.mark.asyncio
-    async def test_wait_job(self):
+    async def test_wait_job(self) -> None:
         with pytest.raises(NotImplementedError):
             await self.trigger._wait_job()
 
     @mock.patch(VERTEX_AI_TRIGGER_PATH.format("BaseVertexAIJobTrigger.job_serializer_class"))
-    def test_serialize_job(self, mock_job_serializer_class):
+    def test_serialize_job(self, mock_job_serializer_class) -> None:
         mock_job = mock.MagicMock()
         mock_job_serialized = mock.MagicMock()
         mock_to_dict = mock.MagicMock(return_value=mock_job_serialized)
@@ -295,7 +295,7 @@ class TestCreateHyperparameterTuningJobTrigger:
             impersonation_chain=TEST_IMPERSONATION_CHAIN,
         )
 
-    def test_class_attributes(self):
+    def test_class_attributes(self) -> None:
         assert self.trigger.trigger_class_path == (
             "airflow.providers.google.cloud.triggers.vertex_ai.CreateHyperparameterTuningJobTrigger"
         )
@@ -303,7 +303,7 @@ class TestCreateHyperparameterTuningJobTrigger:
         assert self.trigger.job_serializer_class == HyperparameterTuningJob
 
     @mock.patch(VERTEX_AI_TRIGGER_PATH.format("HyperparameterTuningJobAsyncHook"))
-    def test_async_hook(self, mock_async_hook):
+    def test_async_hook(self, mock_async_hook) -> None:
         async_hook_actual = self.trigger.async_hook
 
         mock_async_hook.assert_called_once_with(
@@ -316,7 +316,7 @@ class TestCreateHyperparameterTuningJobTrigger:
     @mock.patch(
         VERTEX_AI_TRIGGER_PATH.format("HyperparameterTuningJobAsyncHook.wait_hyperparameter_tuning_job")
     )
-    async def test_wait_job(self, mock_wait_hyperparameter_tuning_job):
+    async def test_wait_job(self, mock_wait_hyperparameter_tuning_job) -> None:
         job_expected = mock.MagicMock()
         async_mock = mock.AsyncMock(return_value=job_expected)
         mock_wait_hyperparameter_tuning_job.side_effect = async_mock
@@ -334,7 +334,7 @@ class TestCreateHyperparameterTuningJobTrigger:
         )
         assert job_actual == job_expected
 
-    def test_serialize(self):
+    def test_serialize(self) -> None:
         classpath, kwargs = self.trigger.serialize()
         assert (
             classpath
@@ -361,7 +361,7 @@ class TestCreateBatchPredictionJobTrigger:
             impersonation_chain=TEST_IMPERSONATION_CHAIN,
         )
 
-    def test_class_attributes(self):
+    def test_class_attributes(self) -> None:
         assert self.trigger.trigger_class_path == (
             "airflow.providers.google.cloud.triggers.vertex_ai.CreateBatchPredictionJobTrigger"
         )
@@ -369,7 +369,7 @@ class TestCreateBatchPredictionJobTrigger:
         assert self.trigger.job_serializer_class == BatchPredictionJob
 
     @mock.patch(VERTEX_AI_TRIGGER_PATH.format("BatchPredictionJobAsyncHook"))
-    def test_async_hook(self, mock_async_hook):
+    def test_async_hook(self, mock_async_hook) -> None:
         async_hook_actual = self.trigger.async_hook
 
         mock_async_hook.assert_called_once_with(
@@ -380,7 +380,7 @@ class TestCreateBatchPredictionJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(VERTEX_AI_TRIGGER_PATH.format("BatchPredictionJobAsyncHook.wait_batch_prediction_job"))
-    async def test_wait_job(self, mock_wait_batch_prediction_job):
+    async def test_wait_job(self, mock_wait_batch_prediction_job) -> None:
         job_expected = mock.MagicMock()
         async_mock = mock.AsyncMock(return_value=job_expected)
         mock_wait_batch_prediction_job.side_effect = async_mock
@@ -398,7 +398,7 @@ class TestCreateBatchPredictionJobTrigger:
         )
         assert job_actual == job_expected
 
-    def test_serialize(self):
+    def test_serialize(self) -> None:
         classpath, kwargs = self.trigger.serialize()
         assert (
             classpath == "airflow.providers.google.cloud.triggers.vertex_ai.CreateBatchPredictionJobTrigger"
@@ -414,7 +414,7 @@ class TestCreateBatchPredictionJobTrigger:
 
 
 class TestRunPipelineJobTrigger:
-    def test_serialize(self, run_pipeline_job_trigger):
+    def test_serialize(self, run_pipeline_job_trigger) -> None:
         actual_data = run_pipeline_job_trigger.serialize()
         expected_data = (
             "airflow.providers.google.cloud.triggers.vertex_ai.RunPipelineJobTrigger",
@@ -430,7 +430,7 @@ class TestRunPipelineJobTrigger:
         assert actual_data == expected_data
 
     @pytest.mark.asyncio
-    async def test_async_hook(self, run_pipeline_job_trigger):
+    async def test_async_hook(self, run_pipeline_job_trigger) -> None:
         hook = run_pipeline_job_trigger.async_hook
         actual_conn_id = hook._hook_kwargs.get("gcp_conn_id")
         actual_imp_chain = hook._hook_kwargs.get("impersonation_chain")
@@ -530,7 +530,7 @@ class TestRunPipelineJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(VERTEX_AI_TRIGGER_PATH.format("PipelineJobAsyncHook.get_pipeline_job"))
-    async def test_run_raises_exception(self, mock_get_pipeline_job, run_pipeline_job_trigger):
+    async def test_run_raises_exception(self, mock_get_pipeline_job, run_pipeline_job_trigger) -> None:
         mock_get_pipeline_job.side_effect = mock.AsyncMock(side_effect=Exception("Test exception"))
         expected_event = TriggerEvent(
             {
@@ -543,7 +543,7 @@ class TestRunPipelineJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(VERTEX_AI_TRIGGER_PATH.format("PipelineJobAsyncHook.wait_for_pipeline_job"))
-    async def test_wait_job(self, mock_wait_for_pipeline_job, run_pipeline_job_trigger):
+    async def test_wait_job(self, mock_wait_for_pipeline_job, run_pipeline_job_trigger) -> None:
         await run_pipeline_job_trigger._wait_job()
         mock_wait_for_pipeline_job.assert_awaited_once_with(
             project_id=run_pipeline_job_trigger.project_id,
@@ -554,7 +554,7 @@ class TestRunPipelineJobTrigger:
 
 
 class TestCustomTrainingJobTrigger:
-    def test_serialize(self, custom_training_job_trigger):
+    def test_serialize(self, custom_training_job_trigger) -> None:
         actual_data = custom_training_job_trigger.serialize()
         expected_data = (
             "airflow.providers.google.cloud.triggers.vertex_ai.CustomTrainingJobTrigger",
@@ -704,7 +704,7 @@ class TestCustomTrainingJobTrigger:
 
 
 class TestCustomContainerTrainingJobTrigger:
-    def test_serialize(self, custom_container_training_job_trigger):
+    def test_serialize(self, custom_container_training_job_trigger) -> None:
         actual_data = custom_container_training_job_trigger.serialize()
         expected_data = (
             "airflow.providers.google.cloud.triggers.vertex_ai.CustomContainerTrainingJobTrigger",
@@ -859,7 +859,7 @@ class TestCustomContainerTrainingJobTrigger:
 
 
 class TestCustomPythonPackageTrainingJobTrigger:
-    def test_serialize(self, custom_python_package_training_job_trigger):
+    def test_serialize(self, custom_python_package_training_job_trigger) -> None:
         actual_data = custom_python_package_training_job_trigger.serialize()
         expected_data = (
             "airflow.providers.google.cloud.triggers.vertex_ai.CustomPythonPackageTrainingJobTrigger",
@@ -1014,7 +1014,7 @@ class TestCustomPythonPackageTrainingJobTrigger:
 
 
 class TestCustomJobTrigger:
-    def test_serialize(self, custom_job_trigger):
+    def test_serialize(self, custom_job_trigger) -> None:
         actual_data = custom_job_trigger.serialize()
         expected_data = (
             "airflow.providers.google.cloud.triggers.vertex_ai.CustomJobTrigger",

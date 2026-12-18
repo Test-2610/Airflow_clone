@@ -39,12 +39,12 @@ class TestDingdingHook:
             )
         )
 
-    def test_get_endpoint_conn_id(self):
+    def test_get_endpoint_conn_id(self) -> None:
         hook = DingdingHook(dingding_conn_id=self.conn_id)
         endpoint = hook._get_endpoint()
         assert endpoint == "robot/send?access_token=you_token_here"
 
-    def test_build_text_message_not_remind(self):
+    def test_build_text_message_not_remind(self) -> None:
         config = {
             "dingding_conn_id": self.conn_id,
             "message_type": "text",
@@ -61,7 +61,7 @@ class TestDingdingHook:
         message = hook._build_message()
         assert json.dumps(expect) == message
 
-    def test_build_text_message_remind_specific(self):
+    def test_build_text_message_remind_specific(self) -> None:
         config = {
             "dingding_conn_id": self.conn_id,
             "message_type": "text",
@@ -78,7 +78,7 @@ class TestDingdingHook:
         message = hook._build_message()
         assert json.dumps(expect) == message
 
-    def test_build_text_message_remind_all(self):
+    def test_build_text_message_remind_all(self) -> None:
         config = {
             "dingding_conn_id": self.conn_id,
             "message_type": "text",
@@ -94,7 +94,7 @@ class TestDingdingHook:
         message = hook._build_message()
         assert json.dumps(expect) == message
 
-    def test_build_markdown_message_remind_specific(self):
+    def test_build_markdown_message_remind_specific(self) -> None:
         msg = {
             "title": "Airflow dingding markdown message",
             "text": "# Markdown message title\ncontent content .. \n### sub-title\n"
@@ -116,7 +116,7 @@ class TestDingdingHook:
         message = hook._build_message()
         assert json.dumps(expect) == message
 
-    def test_build_markdown_message_remind_all(self):
+    def test_build_markdown_message_remind_all(self) -> None:
         msg = {
             "title": "Airflow dingding markdown message",
             "text": "# Markdown message title\ncontent content .. \n### sub-title\n"
@@ -133,7 +133,7 @@ class TestDingdingHook:
         message = hook._build_message()
         assert json.dumps(expect) == message
 
-    def test_build_link_message(self):
+    def test_build_link_message(self) -> None:
         msg = {
             "title": "Airflow dingding link message",
             "text": "Airflow official documentation link",
@@ -146,7 +146,7 @@ class TestDingdingHook:
         message = hook._build_message()
         assert json.dumps(expect) == message
 
-    def test_build_single_action_card_message(self):
+    def test_build_single_action_card_message(self) -> None:
         msg = {
             "title": "Airflow dingding single actionCard message",
             "text": "Airflow dingding single actionCard message\n"
@@ -163,7 +163,7 @@ class TestDingdingHook:
         message = hook._build_message()
         assert json.dumps(expect) == message
 
-    def test_build_multi_action_card_message(self):
+    def test_build_multi_action_card_message(self) -> None:
         msg = {
             "title": "Airflow dingding multi actionCard message",
             "text": "Airflow dingding multi actionCard message\n"
@@ -182,7 +182,7 @@ class TestDingdingHook:
         message = hook._build_message()
         assert json.dumps(expect) == message
 
-    def test_build_feed_card_message(self):
+    def test_build_feed_card_message(self) -> None:
         msg = {
             "links": [
                 {
@@ -208,7 +208,7 @@ class TestDingdingHook:
         message = hook._build_message()
         assert json.dumps(expect) == message
 
-    def test_send_not_support_type(self):
+    def test_send_not_support_type(self) -> None:
         config = {
             "dingding_conn_id": self.conn_id,
             "message_type": "not_support_type",

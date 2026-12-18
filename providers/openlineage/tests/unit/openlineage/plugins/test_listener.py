@@ -154,7 +154,7 @@ def _probe_process_adapter():
 
 
 class TestProcessAdapterReuse:
-    def test_process_adapter_reused_across_pool_submissions(self):
+    def test_process_adapter_reused_across_pool_submissions(self) -> None:
         """
         A pool worker must reuse one adapter (hence one client/transport set) across events.
 
@@ -174,7 +174,7 @@ class TestProcessAdapterReuse:
     @patch("airflow.providers.openlineage.plugins.listener.Stats")
     @patch("airflow.providers.openlineage.plugins.listener.Serde")
     @patch("airflow.providers.openlineage.plugins.listener._get_process_adapter")
-    def test_pool_wrappers_return_nothing(self, mock_get_adapter, mock_serde, mock_stats):
+    def test_pool_wrappers_return_nothing(self, mock_get_adapter, mock_serde, mock_stats) -> None:
         """The emitted event must not be pickled back to the parent.
 
         An event the pickler chokes on would fail the future and be reported as a submission
@@ -196,7 +196,7 @@ class TestExecutorInitializer:
     """Tests for _executor_initializer function."""
 
     @patch("airflow.settings.configure_orm")
-    def test_executor_initializer_calls_configure_orm(self, mock_configure_orm):
+    def test_executor_initializer_calls_configure_orm(self, mock_configure_orm) -> None:
         """Test that _executor_initializer always calls settings.configure_orm().
 
         This test runs on all Airflow versions to ensure ORM initialization always happens.
@@ -210,7 +210,7 @@ class TestExecutorInitializer:
     @pytest.mark.skipif(AIRFLOW_V_3_2_PLUS, reason="Testing older Airflow behavior")
     @patch("airflow.settings.configure_orm")
     @patch("airflow.providers.openlineage.plugins.listener.Stats")
-    def test_executor_initializer_skips_stats_on_older_af(self, mock_stats, mock_configure_orm):
+    def test_executor_initializer_skips_stats_on_older_af(self, mock_stats, mock_configure_orm) -> None:
         """Test that _executor_initializer skips Stats initialization on Airflow < 3.2."""
         from airflow.providers.openlineage.plugins.listener import _executor_initializer
 
@@ -224,7 +224,7 @@ class TestExecutorInitializer:
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="Airflow 3.2+ tests")
     @patch("airflow.settings.configure_orm")
     @patch("airflow.providers.openlineage.plugins.listener.Stats")
-    def test_executor_initializer_initializes_stats_on_af32(self, mock_stats, mock_configure_orm):
+    def test_executor_initializer_initializes_stats_on_af32(self, mock_stats, mock_configure_orm) -> None:
         """Test that _executor_initializer initializes Stats on Airflow 3.2+."""
         from airflow.providers.openlineage.plugins.listener import _executor_initializer
 
@@ -239,7 +239,7 @@ class TestExecutorInitializer:
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="Airflow 3.2+ tests")
     @patch("airflow.settings.configure_orm")
     @patch("airflow.providers.openlineage.plugins.listener.Stats")
-    def test_executor_initializer_stats_fallback_on_type_error(self, mock_stats, mock_configure_orm):
+    def test_executor_initializer_stats_fallback_on_type_error(self, mock_stats, mock_configure_orm) -> None:
         """Test that _executor_initializer falls back to old Stats.initialize signature on TypeError."""
         from airflow.providers.openlineage.plugins.listener import _executor_initializer
 
@@ -261,7 +261,7 @@ class TestExecutorInitializer:
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="Airflow 3.2+ tests")
     @patch("airflow.settings.configure_orm")
     @patch("airflow.providers.openlineage.plugins.listener.Stats")
-    def test_executor_initializer_exception_does_not_break(self, mock_stats, mock_configure_orm):
+    def test_executor_initializer_exception_does_not_break(self, mock_stats, mock_configure_orm) -> None:
         """Test that _executor_initializer doesn't break on exception and logs warning."""
         from airflow.providers.openlineage.plugins.listener import _executor_initializer
 
@@ -277,7 +277,7 @@ class TestExecutorInitializer:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="Airflow 3.2+ tests")
     @patch("airflow.settings.configure_orm")
-    def test_executor_initializer_with_real_stats(self, mock_configure_orm):
+    def test_executor_initializer_with_real_stats(self, mock_configure_orm) -> None:
         """Integration test that calls real stats code to catch API changes.
 
         This test ensures that the stats initialization code remains compatible
@@ -319,7 +319,7 @@ class TestOpenLineageListenerAirflow2:
 
     @patch("airflow.models.TaskInstance.xcom_push")
     @patch("airflow.models.BaseOperator.render_template")
-    def test_listener_does_not_change_task_instance(self, render_mock, xcom_push_mock):
+    def test_listener_does_not_change_task_instance(self, render_mock, xcom_push_mock) -> None:
         render_mock.return_value = render_df()
         date = timezone.datetime(2022, 1, 1)
         dag = DAG(
@@ -933,7 +933,7 @@ class TestOpenLineageListenerAirflow2:
     @mock.patch(
         "airflow.providers.openlineage.plugins.listener.OpenLineageListener._execute", new=regular_call
     )
-    def test_on_task_instance_running_correctly_calls_openlineage_adapter_run_id_method(self):
+    def test_on_task_instance_running_correctly_calls_openlineage_adapter_run_id_method(self) -> None:
         """Tests the OpenLineageListener's response when a task instance is in the running state.
 
         This test ensures that when an Airflow task instance transitions to the running state,
@@ -953,7 +953,7 @@ class TestOpenLineageListenerAirflow2:
     @mock.patch(
         "airflow.providers.openlineage.plugins.listener.OpenLineageListener._execute", new=regular_call
     )
-    def test_on_task_instance_failed_correctly_calls_openlineage_adapter_run_id_method(self):
+    def test_on_task_instance_failed_correctly_calls_openlineage_adapter_run_id_method(self) -> None:
         """Tests the OpenLineageListener's response when a task instance is in the failed state.
 
         This test ensures that when an Airflow task instance transitions to the failed state,
@@ -977,7 +977,7 @@ class TestOpenLineageListenerAirflow2:
     @mock.patch(
         "airflow.providers.openlineage.plugins.listener.OpenLineageListener._execute", new=regular_call
     )
-    def test_on_task_instance_success_correctly_calls_openlineage_adapter_run_id_method(self):
+    def test_on_task_instance_success_correctly_calls_openlineage_adapter_run_id_method(self) -> None:
         """Tests the OpenLineageListener's response when a task instance is in the success state.
 
         This test ensures that when an Airflow task instance transitions to the success state,
@@ -1170,7 +1170,7 @@ class TestOpenLineageListenerAirflow2:
             assert mock_executor.succeeded is True
             mock_emit.assert_called_once()
 
-    def test_listener_logs_failed_serialization(self):
+    def test_listener_logs_failed_serialization(self) -> None:
         listener = OpenLineageListener()
         callback_future = Future()
 
@@ -1209,7 +1209,7 @@ class TestOpenLineageListenerAirflow3:
 
     @pytest.mark.parametrize("state", ["success", "failed", "skipped"])
     @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="Region identity requires Airflow 3.4")
-    def test_manual_regional_event_uses_same_execution_uuid(self, mocker, state):
+    def test_manual_regional_event_uses_same_execution_uuid(self, mocker, state) -> None:
         listener, ti = self._create_listener_and_task_instance(runtime_ti=False)
         listener._executor = mocker.Mock(spec=ProcessPoolExecutor)
         listener.adapter.build_dag_run_id.side_effect = OpenLineageAdapter.build_dag_run_id
@@ -1241,7 +1241,7 @@ class TestOpenLineageListenerAirflow3:
     @mock.patch(
         "airflow.providers.openlineage.plugins.listener.OpenLineageListener._execute", new=regular_call
     )
-    def test_regional_listener_events_share_macro_execution_identity(self, state, map_index):
+    def test_regional_listener_events_share_macro_execution_identity(self, state, map_index) -> None:
         listener, ti = self._create_listener_and_task_instance()
         with DAG("loop_dag") as loop_dag:
 
@@ -1269,7 +1269,7 @@ class TestOpenLineageListenerAirflow3:
     @mock.patch(
         "airflow.providers.openlineage.plugins.listener.OpenLineageListener._execute", new=regular_call
     )
-    def test_worker_event_of_task_in_loop_has_its_iteration(self, state):
+    def test_worker_event_of_task_in_loop_has_its_iteration(self, state) -> None:
         listener, ti = self._create_listener_and_task_instance()
         listener.adapter.build_dag_run_id.side_effect = OpenLineageAdapter.build_dag_run_id
         with DAG("loop_dag") as loop_dag:
@@ -1320,7 +1320,7 @@ class TestOpenLineageListenerAirflow3:
     @mock.patch(
         "airflow.providers.openlineage.plugins.listener.OpenLineageListener._execute", new=regular_call
     )
-    def test_worker_event_of_loop_gate_has_its_decision_once_evaluated(self, state):
+    def test_worker_event_of_loop_gate_has_its_decision_once_evaluated(self, state) -> None:
         listener, ti = self._create_listener_and_task_instance()
         listener.adapter.build_dag_run_id.side_effect = OpenLineageAdapter.build_dag_run_id
         if state != "running":
@@ -1345,7 +1345,7 @@ class TestOpenLineageListenerAirflow3:
     @mock.patch(
         "airflow.providers.openlineage.plugins.listener.OpenLineageListener._execute", new=regular_call
     )
-    def test_worker_event_run_id_of_mapped_task_has_its_map_index(self, state):
+    def test_worker_event_run_id_of_mapped_task_has_its_map_index(self, state) -> None:
         listener, ti = self._create_listener_and_task_instance()
         ti.map_index = 2
         kwargs = {"error": ValueError("test")} if state == "failed" else {}
@@ -2548,7 +2548,7 @@ class TestOpenLineageListenerAirflow3:
     @mock.patch(
         "airflow.providers.openlineage.plugins.listener.OpenLineageListener._execute", new=regular_call
     )
-    def test_on_task_instance_running_correctly_calls_openlineage_adapter_run_id_method(self):
+    def test_on_task_instance_running_correctly_calls_openlineage_adapter_run_id_method(self) -> None:
         """Tests the OpenLineageListener's response when a task instance is in the running state.
 
         This test ensures that when an Airflow task instance transitions to the running state,
@@ -2626,7 +2626,7 @@ class TestOpenLineageListenerAirflow3:
     @mock.patch(
         "airflow.providers.openlineage.plugins.listener.OpenLineageListener._execute", new=regular_call
     )
-    def test_on_task_instance_failed_correctly_calls_openlineage_adapter_run_id_method(self):
+    def test_on_task_instance_failed_correctly_calls_openlineage_adapter_run_id_method(self) -> None:
         """Tests the OpenLineageListener's response when a task instance is in the failed state.
 
         This test ensures that when an Airflow task instance transitions to the failed state,
@@ -2650,7 +2650,7 @@ class TestOpenLineageListenerAirflow3:
     @mock.patch(
         "airflow.providers.openlineage.plugins.listener.OpenLineageListener._execute", new=regular_call
     )
-    def test_on_task_instance_success_correctly_calls_openlineage_adapter_run_id_method(self):
+    def test_on_task_instance_success_correctly_calls_openlineage_adapter_run_id_method(self) -> None:
         """Tests the OpenLineageListener's response when a task instance is in the success state.
 
         This test ensures that when an Airflow task instance transitions to the success state,
@@ -2726,7 +2726,7 @@ class TestOpenLineageListenerAirflow3:
 
     @pytest.mark.parametrize("end_date", [None, "2023-01-02T03:04:05+00:00", MagicMock()])
     @mock.patch("airflow.providers.openlineage.plugins.listener.timezone")
-    def test_get_task_end_date_ignores_values_that_are_not_datetimes(self, mock_timezone, end_date):
+    def test_get_task_end_date_ignores_values_that_are_not_datetimes(self, mock_timezone, end_date) -> None:
         mock_timezone.utcnow.return_value = timezone.datetime(2023, 1, 3, 13, 1, 1)
         task_instance = MagicMock(end_date=end_date)
 
@@ -2807,7 +2807,7 @@ class TestOpenLineageListenerAirflow3:
     @mock.patch(
         "airflow.providers.openlineage.plugins.listener.OpenLineageListener._execute", new=regular_call
     )
-    def test_on_task_instance_skipped_correctly_calls_openlineage_adapter_run_id_method(self):
+    def test_on_task_instance_skipped_correctly_calls_openlineage_adapter_run_id_method(self) -> None:
         """Tests the OpenLineageListener's response when a task instance is skipped.
 
         This test ensures that when an Airflow task instance is skipped via AirflowSkipException,
@@ -3070,7 +3070,7 @@ class TestOpenLineageListenerAirflow3:
             assert mock_executor.succeeded is True
             mock_emit.assert_called_once()
 
-    def test_listener_logs_failed_serialization(self):
+    def test_listener_logs_failed_serialization(self) -> None:
         listener = OpenLineageListener()
         callback_future = Future()
 
@@ -3100,7 +3100,7 @@ class TestOpenLineageListenerAirflow3:
         listener.log.debug.assert_not_called()
         listener.log.warning.assert_called_once()
 
-    def test_submit_callable_recreates_executor_on_broken_pool(self):
+    def test_submit_callable_recreates_executor_on_broken_pool(self) -> None:
         """When a child process dies and BrokenProcessPool is raised, the
         listener should shut down the broken executor, create a fresh one, and
         retry the submission."""
@@ -3132,7 +3132,7 @@ class TestOpenLineageListenerAirflow3:
         listener.log.warning.assert_called_once()
         assert "recreating" in listener.log.warning.call_args[0][0]
 
-    def test_submit_callable_recreates_executor_after_shutdown(self):
+    def test_submit_callable_recreates_executor_after_shutdown(self) -> None:
         """A pool shut down by `before_stopping` must be replaced, not submitted to."""
         listener = OpenLineageListener()
         dead_executor = MagicMock(spec=ProcessPoolExecutor)
@@ -3150,7 +3150,7 @@ class TestOpenLineageListenerAirflow3:
         assert fut is new_executor.submit.return_value
         assert listener._executor is new_executor
 
-    def test_before_stopping_does_not_create_executor(self):
+    def test_before_stopping_does_not_create_executor(self) -> None:
         """On the task runner this hook fires per task; it must not spawn a pool to tear it down."""
         listener = OpenLineageListener()
 
@@ -3162,7 +3162,7 @@ class TestOpenLineageListenerAirflow3:
         mock_pool_cls.assert_not_called()
         assert listener._executor is None
 
-    def test_before_stopping_detaches_executor(self):
+    def test_before_stopping_detaches_executor(self) -> None:
         executor = MagicMock(spec=ProcessPoolExecutor)
         listener = OpenLineageListener()
         listener._executor = executor
@@ -3172,7 +3172,7 @@ class TestOpenLineageListenerAirflow3:
         executor.shutdown.assert_called_once_with(wait=True)
         assert listener._executor is None
 
-    def test_before_stopping_swallows_shutdown_failure(self):
+    def test_before_stopping_swallows_shutdown_failure(self) -> None:
         """A timed-out or off-main-thread shutdown must not escape the hook.
 
         `AirflowTaskTimeout` derives from `BaseException`, so the guard cannot be `except Exception`.
@@ -3212,7 +3212,7 @@ class TestOpenLineageListenerAirflow3:
     @mock.patch("airflow.providers.openlineage.plugins.listener.logging.shutdown")
     @mock.patch("airflow.providers.openlineage.plugins.listener.os._exit")
     @mock.patch("airflow.providers.openlineage.plugins.listener.os.fork", return_value=0)
-    def test_fork_execute_child_exits_when_setup_fails(self, mock_fork, mock_exit, mock_log_shutdown):
+    def test_fork_execute_child_exits_when_setup_fails(self, mock_fork, mock_exit, mock_log_shutdown) -> None:
         """A failure before the emission call must still exit, not unwind into the caller."""
         listener = OpenLineageListener()
         listener.log = MagicMock(spec=logging.Logger)
@@ -3299,7 +3299,7 @@ class TestOpenLineageSelectiveEnableAirflow2:
             ("False", False, 3),
         ],
     )
-    def test_listener_with_dag_enabled(self, selective_enable, enable_dag, expected_call_count):
+    def test_listener_with_dag_enabled(self, selective_enable, enable_dag, expected_call_count) -> None:
         """Tests listener's behaviour with selective-enable on DAG level."""
 
         if enable_dag:
@@ -3422,7 +3422,7 @@ class TestExecuteRouting:
     @conf_vars({("openlineage", "execute_in_thread"): "False"})
     @patch("airflow.providers.openlineage.plugins.listener.OpenLineageListener._thread_execute")
     @patch("airflow.providers.openlineage.plugins.listener.OpenLineageListener._fork_execute")
-    def test_execute_uses_fork_by_default(self, mock_fork, mock_thread):
+    def test_execute_uses_fork_by_default(self, mock_fork, mock_thread) -> None:
         listener = OpenLineageListener()
         callable_ = MagicMock()
 
@@ -3435,7 +3435,7 @@ class TestExecuteRouting:
     @conf_vars({("openlineage", "execute_in_thread"): "True"})
     @patch("airflow.providers.openlineage.plugins.listener.OpenLineageListener._thread_execute")
     @patch("airflow.providers.openlineage.plugins.listener.OpenLineageListener._fork_execute")
-    def test_execute_uses_thread_when_enabled(self, mock_fork, mock_thread):
+    def test_execute_uses_thread_when_enabled(self, mock_fork, mock_thread) -> None:
         listener = OpenLineageListener()
         callable_ = MagicMock()
 
@@ -3448,7 +3448,7 @@ class TestExecuteRouting:
     @conf_vars({("openlineage", "execute_in_thread"): "True"})
     @patch("airflow.providers.openlineage.plugins.listener.OpenLineageListener._thread_execute")
     @patch("airflow.providers.openlineage.plugins.listener.OpenLineageListener._fork_execute")
-    def test_execute_runs_inline_without_fork_flag(self, mock_fork, mock_thread):
+    def test_execute_runs_inline_without_fork_flag(self, mock_fork, mock_thread) -> None:
         # use_fork=False always runs the callable directly, regardless of execute_in_thread.
         listener = OpenLineageListener()
         callable_ = MagicMock()
@@ -3460,7 +3460,7 @@ class TestExecuteRouting:
         mock_thread.assert_not_called()
 
     @conf_vars({("openlineage", "execute_in_thread"): "True", ("openlineage", "execution_timeout"): "5"})
-    def test_thread_execute_runs_callable_to_completion(self):
+    def test_thread_execute_runs_callable_to_completion(self) -> None:
         listener = OpenLineageListener()
         result = {"ran": False}
 
@@ -3472,7 +3472,7 @@ class TestExecuteRouting:
         assert result["ran"] is True
 
     @conf_vars({("openlineage", "execute_in_thread"): "True", ("openlineage", "execution_timeout"): "1"})
-    def test_thread_execute_is_bounded_and_abandons_overrunning_emission(self):
+    def test_thread_execute_is_bounded_and_abandons_overrunning_emission(self) -> None:
         import threading
         import time
 
@@ -3501,7 +3501,7 @@ class TestExecuteRouting:
             release.set()
 
     @conf_vars({("openlineage", "execute_in_thread"): "True", ("openlineage", "execution_timeout"): "5"})
-    def test_thread_execute_swallows_callable_exception(self):
+    def test_thread_execute_swallows_callable_exception(self) -> None:
         listener = OpenLineageListener()
         listener.log = MagicMock()
 

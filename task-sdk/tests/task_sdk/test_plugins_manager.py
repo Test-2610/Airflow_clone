@@ -40,7 +40,7 @@ class TestGetPlugins:
         yield
         _REAL_GET_PLUGINS.cache_clear()
 
-    def test_duplicate_plugin_name_does_not_prevent_loading_subsequent_plugins(self):
+    def test_duplicate_plugin_name_does_not_prevent_loading_subsequent_plugins(self) -> None:
         """
         A duplicate name must skip that one plugin, not abandon the rest of the batch.
 
@@ -85,7 +85,7 @@ class TestGetPlugins:
         assert "plugin_c" in plugin_names
         assert len(plugins) == 3
 
-    def test_duplicate_plugin_name_is_reported_as_import_error(self):
+    def test_duplicate_plugin_name_is_reported_as_import_error(self) -> None:
         """The skipped duplicate is surfaced to the caller rather than dropped silently."""
 
         class PluginA(AirflowPlugin):

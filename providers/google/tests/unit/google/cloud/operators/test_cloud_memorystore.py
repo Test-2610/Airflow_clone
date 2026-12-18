@@ -67,7 +67,7 @@ TEST_UPDATE_INSTANCE_NAME = "projects/{project_id}/locations/{location}/instance
 
 class TestCloudMemorystoreCreateInstanceOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_memorystore.CloudMemorystoreHook")
-    def test_assert_valid_hook_call(self, mock_hook):
+    def test_assert_valid_hook_call(self, mock_hook) -> None:
         task = CloudMemorystoreCreateInstanceOperator(
             task_id=TEST_TASK_ID,
             location=TEST_LOCATION,
@@ -99,7 +99,7 @@ class TestCloudMemorystoreCreateInstanceOperator:
 
 class TestCloudMemorystoreDeleteInstanceOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_memorystore.CloudMemorystoreHook")
-    def test_assert_valid_hook_call(self, mock_hook):
+    def test_assert_valid_hook_call(self, mock_hook) -> None:
         task = CloudMemorystoreDeleteInstanceOperator(
             task_id=TEST_TASK_ID,
             location=TEST_LOCATION,
@@ -128,7 +128,7 @@ class TestCloudMemorystoreDeleteInstanceOperator:
 
 class TestCloudMemorystoreExportInstanceOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_memorystore.CloudMemorystoreHook")
-    def test_assert_valid_hook_call(self, mock_hook):
+    def test_assert_valid_hook_call(self, mock_hook) -> None:
         task = CloudMemorystoreExportInstanceOperator(
             task_id=TEST_TASK_ID,
             location=TEST_LOCATION,
@@ -159,7 +159,7 @@ class TestCloudMemorystoreExportInstanceOperator:
 
 class TestCloudMemorystoreFailoverInstanceOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_memorystore.CloudMemorystoreHook")
-    def test_assert_valid_hook_call(self, mock_hook):
+    def test_assert_valid_hook_call(self, mock_hook) -> None:
         task = CloudMemorystoreFailoverInstanceOperator(
             task_id=TEST_TASK_ID,
             location=TEST_LOCATION,
@@ -190,7 +190,7 @@ class TestCloudMemorystoreFailoverInstanceOperator:
 
 class TestCloudMemorystoreGetInstanceOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_memorystore.CloudMemorystoreHook")
-    def test_assert_valid_hook_call(self, mock_hook):
+    def test_assert_valid_hook_call(self, mock_hook) -> None:
         task = CloudMemorystoreGetInstanceOperator(
             task_id=TEST_TASK_ID,
             location=TEST_LOCATION,
@@ -220,7 +220,7 @@ class TestCloudMemorystoreGetInstanceOperator:
 
 class TestCloudMemorystoreImportOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_memorystore.CloudMemorystoreHook")
-    def test_assert_valid_hook_call(self, mock_hook):
+    def test_assert_valid_hook_call(self, mock_hook) -> None:
         task = CloudMemorystoreImportOperator(
             task_id=TEST_TASK_ID,
             location=TEST_LOCATION,
@@ -251,7 +251,7 @@ class TestCloudMemorystoreImportOperator:
 
 class TestCloudMemorystoreListInstancesOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_memorystore.CloudMemorystoreHook")
-    def test_assert_valid_hook_call(self, mock_hook):
+    def test_assert_valid_hook_call(self, mock_hook) -> None:
         task = CloudMemorystoreListInstancesOperator(
             task_id=TEST_TASK_ID,
             location=TEST_LOCATION,
@@ -280,7 +280,7 @@ class TestCloudMemorystoreListInstancesOperator:
 
 class TestCloudMemorystoreUpdateInstanceOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_memorystore.CloudMemorystoreHook")
-    def test_assert_valid_hook_call(self, mock_hook):
+    def test_assert_valid_hook_call(self, mock_hook) -> None:
         mock_hook.return_value.update_instance.return_value.name = TEST_UPDATE_INSTANCE_NAME.format(
             project_id=TEST_PROJECT_ID,
             location=TEST_LOCATION,
@@ -318,7 +318,7 @@ class TestCloudMemorystoreUpdateInstanceOperator:
 
 class TestCloudMemorystoreScaleInstanceOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_memorystore.CloudMemorystoreHook")
-    def test_assert_valid_hook_call(self, mock_hook):
+    def test_assert_valid_hook_call(self, mock_hook) -> None:
         mock_hook.return_value.update_instance.return_value.name = TEST_UPDATE_INSTANCE_NAME.format(
             project_id=TEST_PROJECT_ID,
             location=TEST_LOCATION,
@@ -355,7 +355,7 @@ class TestCloudMemorystoreScaleInstanceOperator:
 
 class TestCloudMemorystoreCreateInstanceAndImportOperatorOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_memorystore.CloudMemorystoreHook")
-    def test_assert_valid_hook_call(self, mock_hook):
+    def test_assert_valid_hook_call(self, mock_hook) -> None:
         task = CloudMemorystoreCreateInstanceAndImportOperator(
             task_id=TEST_TASK_ID,
             location=TEST_LOCATION,
@@ -400,7 +400,7 @@ class TestCloudMemorystoreCreateInstanceAndImportOperatorOperator:
 
 class TestCloudMemorystoreMemcachedCreateInstanceOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_memorystore.CloudMemorystoreMemcachedHook")
-    def test_assert_valid_hook_call(self, mock_hook):
+    def test_assert_valid_hook_call(self, mock_hook) -> None:
         mock_hook.return_value.create_instance.return_value = cloud_memcache.Instance()
         task = CloudMemorystoreMemcachedCreateInstanceOperator(
             task_id=TEST_TASK_ID,
@@ -428,7 +428,7 @@ class TestCloudMemorystoreMemcachedCreateInstanceOperator:
 
 class TestCloudMemorystoreMemcachedDeleteInstanceOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_memorystore.CloudMemorystoreMemcachedHook")
-    def test_assert_valid_hook_call(self, mock_hook):
+    def test_assert_valid_hook_call(self, mock_hook) -> None:
         task = CloudMemorystoreMemcachedDeleteInstanceOperator(
             task_id=TEST_TASK_ID,
             location=TEST_LOCATION,
@@ -453,7 +453,7 @@ class TestCloudMemorystoreMemcachedDeleteInstanceOperator:
 
 class TestCloudMemorystoreMemcachedGetInstanceOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_memorystore.CloudMemorystoreMemcachedHook")
-    def test_assert_valid_hook_call(self, mock_hook):
+    def test_assert_valid_hook_call(self, mock_hook) -> None:
         mock_hook.return_value.get_instance.return_value = cloud_memcache.Instance()
         task = CloudMemorystoreMemcachedGetInstanceOperator(
             task_id=TEST_TASK_ID,
@@ -483,7 +483,7 @@ class TestCloudMemorystoreMemcachedGetInstanceOperator:
 
 class TestCloudMemorystoreMemcachedListInstancesOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_memorystore.CloudMemorystoreMemcachedHook")
-    def test_assert_valid_hook_call(self, mock_hook):
+    def test_assert_valid_hook_call(self, mock_hook) -> None:
         task = CloudMemorystoreMemcachedListInstancesOperator(
             task_id=TEST_TASK_ID,
             location=TEST_LOCATION,
@@ -510,7 +510,7 @@ class TestCloudMemorystoreMemcachedListInstancesOperator:
 
 class TestCloudMemorystoreMemcachedUpdateInstanceOperator:
     @mock.patch("airflow.providers.google.cloud.operators.cloud_memorystore.CloudMemorystoreMemcachedHook")
-    def test_assert_valid_hook_call(self, mock_hook):
+    def test_assert_valid_hook_call(self, mock_hook) -> None:
         mock_hook.return_value.update_instance.return_value.name = TEST_UPDATE_INSTANCE_NAME.format(
             project_id=TEST_PROJECT_ID,
             location=TEST_LOCATION,

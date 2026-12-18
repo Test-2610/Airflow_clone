@@ -20,6 +20,6 @@ from airflow.providers.amazon.aws.hooks.verified_permissions import VerifiedPerm
 
 
 class TestVerifiedPermissionsHook:
-    def test_conn_attribute(self):
+    def test_conn_attribute(self) -> None:
         hook = VerifiedPermissionsHook()
         assert hasattr(hook, "conn")

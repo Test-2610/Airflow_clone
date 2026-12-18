@@ -82,7 +82,7 @@ def assert_sends_session(call: mock._Call, fs: _IsolatedSMBFileSystem) -> None:
 
 class TestIsolatedSMBFileSystem:
     @mock.patch.object(smbclient, "register_session", autospec=True)
-    def test_does_not_connect_on_construction(self, mock_register_session):
+    def test_does_not_connect_on_construction(self, mock_register_session) -> None:
         make_fs()
 
         mock_register_session.assert_not_called()
@@ -145,7 +145,7 @@ class TestIsolatedSMBFileSystem:
 
         assert record_calls(with_backslashes) == record_calls(args)
 
-    def test_listing_names_keep_the_given_base(self, mock_smbclient):
+    def test_listing_names_keep_the_given_base(self, mock_smbclient) -> None:
         # universal_pathlib cuts the base it passed off each name, so the names must start with it.
         mock_smbclient["listdir"].return_value = ["a.csv"]
 
@@ -166,7 +166,7 @@ class TestIsolatedSMBFileSystem:
         assert isinstance(opener, _SMBFileOpener)
         assert_sends_session(mock_smbclient[smbclient_function].call_args, fs)
 
-    def test_copy_within_the_connection_copies_on_the_server(self, mock_smbclient):
+    def test_copy_within_the_connection_copies_on_the_server(self, mock_smbclient) -> None:
         fs = make_fs()
 
         fs.copy("/share/a.csv", "/share/b.csv", recursive=False)
@@ -177,7 +177,7 @@ class TestIsolatedSMBFileSystem:
         assert "recursive" not in call.kwargs
         assert_sends_session(call, fs)
 
-    def test_copy_creates_folders_instead_of_copying_them(self, mock_smbclient):
+    def test_copy_creates_folders_instead_of_copying_them(self, mock_smbclient) -> None:
         mock_smbclient["stat"].return_value = make_stat(stat.S_IFDIR)
         fs = make_fs()
 
@@ -199,7 +199,7 @@ class TestIsolatedSMBFileSystem:
             pytest.param("mv", ("/share/a.csv", "/share/dir/a.csv"), id="mv"),
         ],
     )
-    def test_writing_creates_missing_folders(self, mock_smbclient, method, args):
+    def test_writing_creates_missing_folders(self, mock_smbclient, method, args) -> None:
         fs = make_fs()
 
         getattr(fs, method)(*args)
@@ -216,7 +216,7 @@ class TestIsolatedSMBFileSystem:
             pytest.param("mv", ("/share/a.csv", "/share/dir/a.csv"), id="mv"),
         ],
     )
-    def test_writing_leaves_folders_alone_when_auto_mkdir_is_off(self, mock_smbclient, method, args):
+    def test_writing_leaves_folders_alone_when_auto_mkdir_is_off(self, mock_smbclient, method, args) -> None:
         fs = make_fs(auto_mkdir=False)
 
         getattr(fs, method)(*args)
@@ -240,10 +240,10 @@ class TestIsolatedSMBFileSystem:
             pytest.param("/share/g/*/", ["/share/g/sub"], id="folders-only"),
         ],
     )
-    def test_glob_matches_folders(self, pattern, expected):
+    def test_glob_matches_folders(self, pattern, expected) -> None:
         assert make_fs().glob(pattern) == expected
 
-    def test_makedirs_creates_missing_parents(self, mock_smbclient):
+    def test_makedirs_creates_missing_parents(self, mock_smbclient) -> None:
         mock_smbclient["mkdir"].side_effect = [
             SMBOSError(NtStatus.STATUS_OBJECT_PATH_NOT_FOUND, r"\\testhost\share\a\b"),
             None,
@@ -265,7 +265,7 @@ class TestIsolatedSMBFileSystem:
             pytest.param(False, pytest.raises(SMBOSError), id="not-exist-ok"),
         ],
     )
-    def test_makedirs_on_an_existing_folder(self, mock_smbclient, exist_ok, expectation):
+    def test_makedirs_on_an_existing_folder(self, mock_smbclient, exist_ok, expectation) -> None:
         mock_smbclient["mkdir"].side_effect = SMBOSError(
             NtStatus.STATUS_OBJECT_NAME_COLLISION, r"\\testhost\share\a"
         )
@@ -293,7 +293,7 @@ class TestIsolatedSMBFileSystem:
             ),
         ],
     )
-    def test_folder_creation_raises_instead_of_retrying(self, mock_smbclient, method, path, errors):
+    def test_folder_creation_raises_instead_of_retrying(self, mock_smbclient, method, path, errors) -> None:
         mock_smbclient["mkdir"].side_effect = errors
 
         with pytest.raises(SMBOSError):
@@ -306,7 +306,7 @@ class TestIsolatedSMBFileSystem:
             pytest.param(stat.S_IFDIR, (True, True, False), id="folder"),
         ],
     )
-    def test_exists_isdir_isfile_for_an_existing_path(self, mock_smbclient, mode, expected):
+    def test_exists_isdir_isfile_for_an_existing_path(self, mock_smbclient, mode, expected) -> None:
         mock_smbclient["stat"].return_value = make_stat(mode)
         fs = make_fs()
 
@@ -320,7 +320,7 @@ class TestIsolatedSMBFileSystem:
             pytest.param(NtStatus.STATUS_BAD_NETWORK_NAME, id="missing-share"),
         ],
     )
-    def test_missing_path_or_share_is_false(self, mock_smbclient, method, status):
+    def test_missing_path_or_share_is_false(self, mock_smbclient, method, status) -> None:
         mock_smbclient["stat"].side_effect = SMBOSError(status, r"\\testhost\share\a")
 
         assert getattr(make_fs(), method)("/share/a") is False
@@ -333,13 +333,13 @@ class TestIsolatedSMBFileSystem:
             pytest.param(NtStatus.STATUS_ACCESS_DENIED, id="access-denied"),
         ],
     )
-    def test_other_errors_are_raised(self, mock_smbclient, method, status):
+    def test_other_errors_are_raised(self, mock_smbclient, method, status) -> None:
         mock_smbclient["stat"].side_effect = SMBOSError(status, r"\\testhost\share\a")
 
         with pytest.raises(SMBOSError):
             getattr(make_fs(), method)("/share/a")
 
-    def test_rm_removes_a_folder_with_rmdir(self, mock_smbclient):
+    def test_rm_removes_a_folder_with_rmdir(self, mock_smbclient) -> None:
         mock_smbclient["stat"].return_value = make_stat(stat.S_IFDIR)
         fs = make_fs()
 
@@ -350,7 +350,7 @@ class TestIsolatedSMBFileSystem:
         assert_sends_session(mock_smbclient["rmdir"].call_args, fs)
 
     @mock.patch.object(smbclient, "reset_connection_cache", autospec=True)
-    def test_logs_its_sessions_off_when_collected(self, mock_reset):
+    def test_logs_its_sessions_off_when_collected(self, mock_reset) -> None:
         fs = make_fs()
         connection_cache = fs._connection_cache
 
@@ -359,7 +359,7 @@ class TestIsolatedSMBFileSystem:
 
         mock_reset.assert_called_once_with(fail_on_error=False, connection_cache=connection_cache)
 
-    def test_created_and_modified_read_their_own_timestamps(self, mock_smbclient):
+    def test_created_and_modified_read_their_own_timestamps(self, mock_smbclient) -> None:
         mock_smbclient["stat"].return_value = make_stat(stat.S_IFREG)._replace(st_ctime=1000, st_mtime=2000)
         fs = make_fs()
 

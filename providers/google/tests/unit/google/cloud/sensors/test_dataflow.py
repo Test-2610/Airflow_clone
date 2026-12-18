@@ -53,7 +53,7 @@ class TestDataflowJobStatusSensor:
         ],
     )
     @mock.patch("airflow.providers.google.cloud.sensors.dataflow.DataflowHook")
-    def test_poke(self, mock_hook, expected_status, current_status, sensor_return):
+    def test_poke(self, mock_hook, expected_status, current_status, sensor_return) -> None:
         mock_get_job = mock_hook.return_value.get_job
         task = DataflowJobStatusSensor(
             task_id=TEST_TASK_ID,
@@ -78,7 +78,7 @@ class TestDataflowJobStatusSensor:
         )
 
     @mock.patch("airflow.providers.google.cloud.sensors.dataflow.DataflowHook")
-    def test_poke_raise_exception(self, mock_hook):
+    def test_poke_raise_exception(self, mock_hook) -> None:
         mock_get_job = mock_hook.return_value.get_job
         task = DataflowJobStatusSensor(
             task_id=TEST_TASK_ID,
@@ -108,7 +108,7 @@ class TestDataflowJobStatusSensor:
 
     @mock.patch("airflow.providers.google.cloud.sensors.dataflow.DataflowJobStatusSensor.poke")
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.AsyncDataflowHook")
-    def test_execute_enters_deferred_state(self, mock_hook, mock_poke):
+    def test_execute_enters_deferred_state(self, mock_hook, mock_poke) -> None:
         """
         Tests that DataflowJobStatusTrigger will be fired when the DataflowJobStatusSensor
         is executed and deferrable is set to True.
@@ -131,7 +131,7 @@ class TestDataflowJobStatusSensor:
             "Trigger is not a DataflowJobStatusTrigger"
         )
 
-    def test_execute_complete_success(self):
+    def test_execute_complete_success(self) -> None:
         """Tests that the trigger event contains expected values if no callback function is provided."""
         expected_result = True
         task = DataflowJobStatusSensor(
@@ -153,7 +153,7 @@ class TestDataflowJobStatusSensor:
         )
         assert actual_message == expected_result
 
-    def test_execute_complete_not_success_status_raises_exception(self):
+    def test_execute_complete_not_success_status_raises_exception(self) -> None:
         """Tests that AirflowException or AirflowSkipException is raised if the trigger event contains an error."""
         task = DataflowJobStatusSensor(
             task_id=TEST_TASK_ID,
@@ -179,7 +179,7 @@ class TestDataflowJobMetricsSensor:
         ],
     )
     @mock.patch("airflow.providers.google.cloud.sensors.dataflow.DataflowHook")
-    def test_poke(self, mock_hook, job_current_state, fail_on_terminal_state):
+    def test_poke(self, mock_hook, job_current_state, fail_on_terminal_state) -> None:
         mock_get_job = mock_hook.return_value.get_job
         mock_fetch_job_metrics_by_id = mock_hook.return_value.fetch_job_metrics_by_id
         callback = mock.MagicMock()
@@ -210,7 +210,7 @@ class TestDataflowJobMetricsSensor:
         callback.assert_called_once_with(mock_fetch_job_metrics_by_id.return_value.__getitem__.return_value)
 
     @mock.patch("airflow.providers.google.cloud.sensors.dataflow.DataflowHook")
-    def test_poke_raise_exception(self, mock_hook):
+    def test_poke_raise_exception(self, mock_hook) -> None:
         mock_get_job = mock_hook.return_value.get_job
         mock_fetch_job_messages_by_id = mock_hook.return_value.fetch_job_messages_by_id
         callback = mock.MagicMock()
@@ -242,7 +242,7 @@ class TestDataflowJobMetricsSensor:
         callback.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.sensors.dataflow.DataflowHook")
-    def test_execute_returns_xcom_value_in_non_deferrable_mode(self, mock_hook):
+    def test_execute_returns_xcom_value_in_non_deferrable_mode(self, mock_hook) -> None:
         """Deferrable mode returns the metrics through execute_complete; poke mode must match it."""
         callback = mock.MagicMock()
         task = DataflowJobMetricsSensor(
@@ -259,7 +259,7 @@ class TestDataflowJobMetricsSensor:
         assert task.execute(mock.MagicMock()) == callback.return_value
 
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.AsyncDataflowHook")
-    def test_execute_enters_deferred_state(self, mock_hook):
+    def test_execute_enters_deferred_state(self, mock_hook) -> None:
         """
         Tests that DataflowJobMetricsTrigger will be fired when the DataflowJobMetricsSensor
         is executed and deferrable is set to True.
@@ -282,7 +282,7 @@ class TestDataflowJobMetricsSensor:
             "Trigger is not a DataflowJobMetricsTrigger"
         )
 
-    def test_execute_complete_success_without_callback_function(self):
+    def test_execute_complete_success_without_callback_function(self) -> None:
         """Tests that the trigger event contains expected values if no callback function is provided."""
         expected_result = []
         task = DataflowJobMetricsSensor(
@@ -306,7 +306,7 @@ class TestDataflowJobMetricsSensor:
         )
         assert actual_message == expected_result
 
-    def test_execute_complete_success_with_callback_function(self):
+    def test_execute_complete_success_with_callback_function(self) -> None:
         """Tests that the trigger event contains expected values if the callback function is provided."""
         expected_result = [
             {
@@ -345,7 +345,7 @@ class TestDataflowJobMetricsSensor:
         )
         assert actual_result == expected_result
 
-    def test_execute_complete_not_success_status_raises_exception(self):
+    def test_execute_complete_not_success_status_raises_exception(self) -> None:
         """Tests that AirflowException or AirflowSkipException is raised if the trigger event contains an error."""
         task = DataflowJobMetricsSensor(
             task_id=TEST_TASK_ID,
@@ -374,7 +374,7 @@ class TestDataflowJobMessagesSensor:
         ],
     )
     @mock.patch("airflow.providers.google.cloud.sensors.dataflow.DataflowHook")
-    def test_poke(self, mock_hook, job_current_state, fail_on_terminal_state):
+    def test_poke(self, mock_hook, job_current_state, fail_on_terminal_state) -> None:
         mock_get_job = mock_hook.return_value.get_job
         mock_fetch_job_messages_by_id = mock_hook.return_value.fetch_job_messages_by_id
         callback = mock.MagicMock()
@@ -405,7 +405,7 @@ class TestDataflowJobMessagesSensor:
         callback.assert_called_once_with(mock_fetch_job_messages_by_id.return_value)
 
     @mock.patch("airflow.providers.google.cloud.sensors.dataflow.DataflowHook")
-    def test_poke_raise_exception(self, mock_hook):
+    def test_poke_raise_exception(self, mock_hook) -> None:
         mock_get_job = mock_hook.return_value.get_job
         mock_fetch_job_messages_by_id = mock_hook.return_value.fetch_job_messages_by_id
         callback = mock.MagicMock()
@@ -437,7 +437,7 @@ class TestDataflowJobMessagesSensor:
         callback.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.sensors.dataflow.DataflowHook")
-    def test_execute_returns_xcom_value_in_non_deferrable_mode(self, mock_hook):
+    def test_execute_returns_xcom_value_in_non_deferrable_mode(self, mock_hook) -> None:
         """Deferrable mode returns the messages through execute_complete; poke mode must match it."""
         callback = mock.MagicMock()
         task = DataflowJobMessagesSensor(
@@ -454,7 +454,7 @@ class TestDataflowJobMessagesSensor:
         assert task.execute(mock.MagicMock()) == callback.return_value
 
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.AsyncDataflowHook")
-    def test_execute_enters_deferred_state(self, mock_hook):
+    def test_execute_enters_deferred_state(self, mock_hook) -> None:
         """
         Tests that DataflowJobMessagesTrigger will be fired when the DataflowJobMessagesSensor
         is executed and deferrable is set to True.
@@ -477,7 +477,7 @@ class TestDataflowJobMessagesSensor:
             "Trigger is not a DataflowJobMessagesTrigger"
         )
 
-    def test_execute_complete_success_without_callback_function(self):
+    def test_execute_complete_success_without_callback_function(self) -> None:
         """Tests that the trigger event contains expected values if no callback function is provided."""
         expected_result = []
         task = DataflowJobMessagesSensor(
@@ -501,7 +501,7 @@ class TestDataflowJobMessagesSensor:
         )
         assert actual_message == expected_result
 
-    def test_execute_complete_success_with_callback_function(self):
+    def test_execute_complete_success_with_callback_function(self) -> None:
         """Tests that the trigger event contains expected values if the callback function is provided."""
         expected_result = [
             {
@@ -538,7 +538,7 @@ class TestDataflowJobMessagesSensor:
         )
         assert actual_result == expected_result
 
-    def test_execute_complete_not_success_status_raises_exception(self):
+    def test_execute_complete_not_success_status_raises_exception(self) -> None:
         """Tests that AirflowException or AirflowSkipException is raised if the trigger event contains an error."""
         task = DataflowJobMessagesSensor(
             task_id=TEST_TASK_ID,
@@ -567,7 +567,7 @@ class TestDataflowJobAutoScalingEventsSensor:
         ],
     )
     @mock.patch("airflow.providers.google.cloud.sensors.dataflow.DataflowHook")
-    def test_poke(self, mock_hook, job_current_state, fail_on_terminal_state):
+    def test_poke(self, mock_hook, job_current_state, fail_on_terminal_state) -> None:
         mock_get_job = mock_hook.return_value.get_job
         mock_fetch_job_autoscaling_events_by_id = mock_hook.return_value.fetch_job_autoscaling_events_by_id
         callback = mock.MagicMock()
@@ -598,7 +598,7 @@ class TestDataflowJobAutoScalingEventsSensor:
         callback.assert_called_once_with(mock_fetch_job_autoscaling_events_by_id.return_value)
 
     @mock.patch("airflow.providers.google.cloud.sensors.dataflow.DataflowHook")
-    def test_poke_raise_exception_on_terminal_state(self, mock_hook):
+    def test_poke_raise_exception_on_terminal_state(self, mock_hook) -> None:
         mock_get_job = mock_hook.return_value.get_job
         mock_fetch_job_autoscaling_events_by_id = mock_hook.return_value.fetch_job_autoscaling_events_by_id
         callback = mock.MagicMock()
@@ -630,7 +630,7 @@ class TestDataflowJobAutoScalingEventsSensor:
         callback.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.sensors.dataflow.DataflowHook")
-    def test_execute_returns_xcom_value_in_non_deferrable_mode(self, mock_hook):
+    def test_execute_returns_xcom_value_in_non_deferrable_mode(self, mock_hook) -> None:
         """Deferrable mode returns the events through execute_complete; poke mode must match it."""
         callback = mock.MagicMock()
         task = DataflowJobAutoScalingEventsSensor(
@@ -647,7 +647,7 @@ class TestDataflowJobAutoScalingEventsSensor:
         assert task.execute(mock.MagicMock()) == callback.return_value
 
     @mock.patch("airflow.providers.google.cloud.hooks.dataflow.AsyncDataflowHook")
-    def test_execute_enters_deferred_state(self, mock_hook):
+    def test_execute_enters_deferred_state(self, mock_hook) -> None:
         """
         Tests that AutoScalingEventTrigger will be fired when the DataflowJobAutoScalingEventSensor
         is executed and deferrable is set to True.
@@ -670,7 +670,7 @@ class TestDataflowJobAutoScalingEventsSensor:
             "Trigger is not a DataflowJobAutoScalingEventTrigger"
         )
 
-    def test_execute_complete_success_without_callback_function(self):
+    def test_execute_complete_success_without_callback_function(self) -> None:
         """Tests that the trigger event contains expected values if no callback function is provided."""
         expected_result = []
         task = DataflowJobAutoScalingEventsSensor(
@@ -694,7 +694,7 @@ class TestDataflowJobAutoScalingEventsSensor:
         )
         assert actual_message == expected_result
 
-    def test_execute_complete_success_with_callback_function(self):
+    def test_execute_complete_success_with_callback_function(self) -> None:
         """Tests that the trigger event contains expected values if the callback function is provided."""
         expected_result = [
             {
@@ -729,7 +729,7 @@ class TestDataflowJobAutoScalingEventsSensor:
         )
         assert actual_result == expected_result
 
-    def test_execute_complete_not_success_status_raises_exception(self):
+    def test_execute_complete_not_success_status_raises_exception(self) -> None:
         """Tests that AirflowException or AirflowSkipException is raised if the trigger event contains an error."""
         task = DataflowJobAutoScalingEventsSensor(
             task_id=TEST_TASK_ID,

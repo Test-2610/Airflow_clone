@@ -56,7 +56,7 @@ class TestWasbBlobSensor:
         args = {"owner": "airflow", "start_date": datetime.datetime(2017, 1, 1)}
         self.dag = DAG("test_dag_id", schedule=None, default_args=args)
 
-    def test_init(self):
+    def test_init(self) -> None:
         sensor = WasbBlobSensor(task_id="wasb_sensor_1", dag=self.dag, **self._config)
         assert sensor.container_name == self._config["container_name"]
         assert sensor.blob_name == self._config["blob_name"]
@@ -70,7 +70,7 @@ class TestWasbBlobSensor:
         assert sensor.check_options == {"timeout": 2}
 
     @mock.patch("airflow.providers.microsoft.azure.sensors.wasb.WasbHook", autospec=True)
-    def test_poke(self, mock_hook):
+    def test_poke(self, mock_hook) -> None:
         mock_instance = mock_hook.return_value
         sensor = WasbBlobSensor(
             task_id="wasb_sensor", dag=self.dag, check_options={"timeout": 2}, **self._config
@@ -80,7 +80,7 @@ class TestWasbBlobSensor:
 
     @pytest.mark.parametrize("public_read", [True, False])
     @mock.patch("airflow.providers.microsoft.azure.sensors.wasb.WasbHook", autospec=True)
-    def test_poke_passes_public_read_to_hook(self, mock_hook, public_read):
+    def test_poke_passes_public_read_to_hook(self, mock_hook, public_read) -> None:
         sensor = WasbBlobSensor(task_id="wasb_sensor", dag=self.dag, public_read=public_read, **self._config)
         sensor.poke(None)
         mock_hook.assert_called_once_with(wasb_conn_id="conn_id", public_read=public_read)
@@ -163,13 +163,13 @@ class TestWasbBlobAsyncSensor:
 
     @mock.patch("airflow.providers.microsoft.azure.sensors.wasb.WasbHook")
     @mock.patch("airflow.providers.microsoft.azure.sensors.wasb.WasbBlobSensor.defer")
-    def test_wasb_blob_sensor_finish_before_deferred(self, mock_defer, mock_hook):
+    def test_wasb_blob_sensor_finish_before_deferred(self, mock_defer, mock_hook) -> None:
         mock_hook.return_value.check_for_blob.return_value = True
         self.SENSOR.execute(mock.MagicMock())
         assert not mock_defer.called
 
     @mock.patch("airflow.providers.microsoft.azure.sensors.wasb.WasbHook")
-    def test_wasb_blob_sensor_async(self, mock_hook):
+    def test_wasb_blob_sensor_async(self, mock_hook) -> None:
         """Assert execute method defer for wasb blob sensor"""
         mock_hook.return_value.check_for_blob.return_value = False
         with pytest.raises(TaskDeferred) as exc:
@@ -181,7 +181,7 @@ class TestWasbBlobAsyncSensor:
         "event",
         [None, {"status": "success", "message": "Job completed"}],
     )
-    def test_wasb_blob_sensor_execute_complete_success(self, event):
+    def test_wasb_blob_sensor_execute_complete_success(self, event) -> None:
         """Assert execute_complete log success message when trigger fire with target status."""
 
         if not event:
@@ -193,7 +193,7 @@ class TestWasbBlobAsyncSensor:
                 self.SENSOR.execute_complete(context={}, event=event)
             mock_log_info.assert_called_with(event["message"])
 
-    def test_wasb_blob_sensor_execute_complete_failure(self):
+    def test_wasb_blob_sensor_execute_complete_failure(self) -> None:
         """Assert execute_complete method raises an exception when the triggerer fires an error event."""
 
         with pytest.raises(AirflowException):
@@ -212,7 +212,7 @@ class TestWasbPrefixSensor:
         args = {"owner": "airflow", "start_date": datetime.datetime(2017, 1, 1)}
         self.dag = DAG("test_dag_id", schedule=None, default_args=args)
 
-    def test_init(self):
+    def test_init(self) -> None:
         sensor = WasbPrefixSensor(task_id="wasb_sensor_1", dag=self.dag, **self._config)
         assert sensor.container_name == self._config["container_name"]
         assert sensor.prefix == self._config["prefix"]
@@ -226,7 +226,7 @@ class TestWasbPrefixSensor:
         assert sensor.check_options == {"timeout": 2}
 
     @mock.patch("airflow.providers.microsoft.azure.sensors.wasb.WasbHook", autospec=True)
-    def test_poke(self, mock_hook):
+    def test_poke(self, mock_hook) -> None:
         mock_instance = mock_hook.return_value
         sensor = WasbPrefixSensor(
             task_id="wasb_sensor", dag=self.dag, check_options={"timeout": 2}, **self._config
@@ -311,13 +311,13 @@ class TestWasbPrefixAsyncSensor:
 
     @mock.patch("airflow.providers.microsoft.azure.sensors.wasb.WasbHook")
     @mock.patch("airflow.providers.microsoft.azure.sensors.wasb.WasbPrefixSensor.defer")
-    def test_wasb_prefix_sensor_finish_before_deferred(self, mock_defer, mock_hook):
+    def test_wasb_prefix_sensor_finish_before_deferred(self, mock_defer, mock_hook) -> None:
         mock_hook.return_value.check_for_prefix.return_value = True
         self.SENSOR.execute(mock.MagicMock())
         assert not mock_defer.called
 
     @mock.patch("airflow.providers.microsoft.azure.sensors.wasb.WasbHook")
-    def test_wasb_prefix_sensor_async(self, mock_hook):
+    def test_wasb_prefix_sensor_async(self, mock_hook) -> None:
         """Assert execute method defer for wasb prefix sensor"""
         mock_hook.return_value.check_for_prefix.return_value = False
         with pytest.raises(TaskDeferred) as exc:
@@ -330,7 +330,7 @@ class TestWasbPrefixAsyncSensor:
         "event",
         [None, {"status": "success", "message": "Job completed"}],
     )
-    def test_wasb_prefix_sensor_execute_complete_success(self, event):
+    def test_wasb_prefix_sensor_execute_complete_success(self, event) -> None:
         """Assert execute_complete log success message when trigger fire with target status."""
 
         if not event:
@@ -342,7 +342,7 @@ class TestWasbPrefixAsyncSensor:
                 self.SENSOR.execute_complete(context={}, event=event)
             mock_log_info.assert_called_with(event["message"])
 
-    def test_wasb_prefix_sensor_execute_complete_failure(self):
+    def test_wasb_prefix_sensor_execute_complete_failure(self) -> None:
         """Assert execute_complete method raises an exception when the triggerer fires an error event."""
 
         with pytest.raises(AirflowException):

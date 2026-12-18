@@ -99,7 +99,7 @@ class TestAzureAnalysisServicesRefreshOperator:
                 request_timeout=request_timeout,
             )
 
-    def test_execute_defers_without_refresh_id(self):
+    def test_execute_defers_without_refresh_id(self) -> None:
         with pytest.raises(TaskDeferred) as deferred:
             build_operator().execute(context=build_context())
 
@@ -115,7 +115,7 @@ class TestAzureAnalysisServicesRefreshOperator:
 
     @mock.patch.object(AzureAnalysisServicesHook, "get_refresh_status", autospec=True)
     @mock.patch.object(AzureAnalysisServicesHook, "trigger_refresh", autospec=True)
-    def test_execute_operator_full_lifecycle(self, trigger_refresh, get_refresh_status):
+    def test_execute_operator_full_lifecycle(self, trigger_refresh, get_refresh_status) -> None:
         trigger_refresh.return_value = REFRESH_ID
         get_refresh_status.return_value = AzureAnalysisServicesRefreshStatus.SUCCEEDED
 
@@ -149,7 +149,7 @@ class TestAzureAnalysisServicesRefreshOperator:
             },
         ]
 
-    def test_handle_refresh_defers_again_with_refresh_id(self):
+    def test_handle_refresh_defers_again_with_refresh_id(self) -> None:
         operator = build_operator()
 
         with pytest.raises(TaskDeferred) as deferred:
@@ -161,13 +161,13 @@ class TestAzureAnalysisServicesRefreshOperator:
         assert trigger.serialize()[1]["refresh_id"] == REFRESH_ID
         assert deferred.value.method_name == "execute_complete"
 
-    def test_handle_refresh_passes_timeout_to_polling_defer(self):
+    def test_handle_refresh_passes_timeout_to_polling_defer(self) -> None:
         with pytest.raises(TaskDeferred) as deferred:
             build_operator().handle_refresh(context=build_context(), event=success_event(None))
 
         assert deferred.value.timeout == timedelta(seconds=TIMEOUT)
 
-    def test_handle_refresh_pushes_refresh_id_to_xcom(self):
+    def test_handle_refresh_pushes_refresh_id_to_xcom(self) -> None:
         operator = build_operator(wait_for_termination=False)
         context = build_context()
 
@@ -175,14 +175,14 @@ class TestAzureAnalysisServicesRefreshOperator:
 
         context["ti"].xcom_push.assert_called_once_with(key="refresh_model.refresh_id", value=REFRESH_ID)
 
-    def test_handle_refresh_returns_without_waiting(self):
+    def test_handle_refresh_returns_without_waiting(self) -> None:
         result = build_operator(wait_for_termination=False).handle_refresh(
             context=build_context(), event=success_event(None)
         )
 
         assert result == REFRESH_ID
 
-    def test_handle_refresh_raises_on_error_event(self):
+    def test_handle_refresh_raises_on_error_event(self) -> None:
         event = {
             "status": "error",
             "refresh_status": None,
@@ -193,7 +193,7 @@ class TestAzureAnalysisServicesRefreshOperator:
         with pytest.raises(AzureAnalysisServicesRefreshException, match="Failed to trigger"):
             build_operator().handle_refresh(context=build_context(), event=event)
 
-    def test_execute_complete_returns_refresh_id(self):
+    def test_execute_complete_returns_refresh_id(self) -> None:
         result = build_operator().execute_complete(
             context=build_context(),
             event=success_event(AzureAnalysisServicesRefreshStatus.SUCCEEDED),
@@ -205,6 +205,6 @@ class TestAzureAnalysisServicesRefreshOperator:
         "event",
         [None, {"status": "success", "refresh_status": AzureAnalysisServicesRefreshStatus.FAILED}],
     )
-    def test_execute_complete_rejects_malformed_event(self, event):
+    def test_execute_complete_rejects_malformed_event(self, event) -> None:
         with pytest.raises(AzureAnalysisServicesRefreshException):
             build_operator().execute_complete(context=build_context(), event=event)

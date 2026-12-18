@@ -77,10 +77,10 @@ def _run_and_capture_settings(
 
 
 class TestPromptCaching:
-    def test_turns_on_every_provider_family_by_default(self):
+    def test_turns_on_every_provider_family_by_default(self) -> None:
         assert _run_and_capture_settings() == ALL_DEFAULTS
 
-    def test_keeps_unrelated_agent_settings(self):
+    def test_keeps_unrelated_agent_settings(self) -> None:
         settings = _run_and_capture_settings(model_settings={"temperature": 0})
 
         assert settings == {"temperature": 0, **ALL_DEFAULTS}
@@ -101,33 +101,33 @@ class TestPromptCaching:
         untouched = {k: v for k, v in ALL_DEFAULTS.items() if not k.startswith(skipped_prefix)}
         assert settings == {**caller_settings, **untouched}
 
-    def test_the_model_own_cache_settings_take_over_that_provider_family(self):
+    def test_the_model_own_cache_settings_take_over_that_provider_family(self) -> None:
         settings = _run_and_capture_settings(model_own_settings={"anthropic_cache": "1h"})
 
         assert settings["anthropic_cache"] == "1h"
         assert "anthropic_cache_messages" not in settings
         assert settings["bedrock_cache_messages"] is True
 
-    def test_callable_agent_settings_are_seen(self):
+    def test_callable_agent_settings_are_seen(self) -> None:
         settings = _run_and_capture_settings(model_settings=lambda ctx: {"anthropic_cache": True})
 
         assert settings["anthropic_cache"] is True
         assert "anthropic_cache_messages" not in settings
 
-    def test_run_settings_still_win(self):
+    def test_run_settings_still_win(self) -> None:
         settings = _run_and_capture_settings(run_model_settings={"anthropic_cache_messages": False})
 
         assert settings["anthropic_cache_messages"] is False
 
-    def test_no_capability_means_no_cache_settings(self):
+    def test_no_capability_means_no_cache_settings(self) -> None:
         assert _run_and_capture_settings(capabilities=[]) == {}
 
-    def test_a_cache_point_in_the_prompt_leaves_caching_to_the_caller(self):
+    def test_a_cache_point_in_the_prompt_leaves_caching_to_the_caller(self) -> None:
         settings = _run_and_capture_settings(prompt=["long document", CachePoint(ttl="1h"), "question"])
 
         assert settings == {}
 
-    def test_a_cache_point_in_the_history_leaves_caching_to_the_caller(self):
+    def test_a_cache_point_in_the_history_leaves_caching_to_the_caller(self) -> None:
         history: list[ModelMessage] = [
             ModelRequest(parts=[UserPromptPart(["long document", CachePoint(ttl="1h")])]),
             ModelResponse(parts=[TextPart("noted")]),
@@ -137,7 +137,7 @@ class TestPromptCaching:
 
         assert settings == {}
 
-    def test_setting_names_are_the_defaults_plus_automatic_anthropic_caching(self):
+    def test_setting_names_are_the_defaults_plus_automatic_anthropic_caching(self) -> None:
         assert {*ALL_DEFAULTS, "anthropic_cache"} == PROMPT_CACHE_SETTING_NAMES
 
 
@@ -217,7 +217,7 @@ class TestPromptCachingOnTheAnthropicWire:
         (body,) = bodies
         return body
 
-    def test_marks_tools_system_prompt_and_last_message(self):
+    def test_marks_tools_system_prompt_and_last_message(self) -> None:
         body = self._send()
 
         assert body["tools"][-1]["cache_control"] == {"type": "ephemeral", "ttl": "5m"}
@@ -225,14 +225,14 @@ class TestPromptCachingOnTheAnthropicWire:
         assert body["messages"][-1]["content"][-1]["cache_control"] == {"type": "ephemeral", "ttl": "5m"}
         assert "cache_control" not in body
 
-    def test_caller_automatic_caching_is_sent_instead_of_rejected(self):
+    def test_caller_automatic_caching_is_sent_instead_of_rejected(self) -> None:
         """``anthropic_cache`` cannot be combined with ``anthropic_cache_messages``, so ours step aside."""
         body = self._send(model_settings={"anthropic_cache": True})
 
         assert body["cache_control"] == {"type": "ephemeral", "ttl": "5m"}
         assert "cache_control" not in body["system"][-1]
 
-    def test_caller_long_lived_cache_point_is_not_preceded_by_shorter_ones(self):
+    def test_caller_long_lived_cache_point_is_not_preceded_by_shorter_ones(self) -> None:
         """Anthropic needs a longer-lived entry ahead of a shorter one, so ours stay out."""
         body = self._send(prompt=["long document", CachePoint(ttl="1h"), "question"])
 

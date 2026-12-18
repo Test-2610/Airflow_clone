@@ -27,7 +27,7 @@ class TestValidatePrompt:
         ["hello", "  hello  "],
         ids=["plain", "with-surrounding-whitespace"],
     )
-    def test_accepts_non_empty_strings(self, value):
+    def test_accepts_non_empty_strings(self, value) -> None:
         validate_prompt(value, decorator_name="@task.agent")
 
     @pytest.mark.parametrize(
@@ -35,7 +35,7 @@ class TestValidatePrompt:
         ["", "   ", "\n\t"],
         ids=["empty", "spaces", "newlines-tabs"],
     )
-    def test_rejects_blank_strings(self, value):
+    def test_rejects_blank_strings(self, value) -> None:
         with pytest.raises(TypeError, match="non-empty string or a non-empty Sequence"):
             validate_prompt(value, decorator_name="@task.agent")
 
@@ -48,7 +48,7 @@ class TestValidatePrompt:
         ],
         ids=["list-multi", "tuple-multi", "list-single"],
     )
-    def test_accepts_non_empty_sequence(self, value):
+    def test_accepts_non_empty_sequence(self, value) -> None:
         validate_prompt(value, decorator_name="@task.agent")
 
     @pytest.mark.parametrize(
@@ -56,7 +56,7 @@ class TestValidatePrompt:
         [[], ()],
         ids=["empty-list", "empty-tuple"],
     )
-    def test_rejects_empty_sequence(self, value):
+    def test_rejects_empty_sequence(self, value) -> None:
         with pytest.raises(TypeError, match="non-empty string or a non-empty Sequence"):
             validate_prompt(value, decorator_name="@task.agent")
 
@@ -69,7 +69,7 @@ class TestValidatePrompt:
         ],
         ids=["none", "int", "dict"],
     )
-    def test_rejects_unsupported_scalar(self, value, match):
+    def test_rejects_unsupported_scalar(self, value, match) -> None:
         with pytest.raises(TypeError, match=match):
             validate_prompt(value, decorator_name="@task.agent")
 
@@ -81,11 +81,11 @@ class TestValidatePrompt:
         ],
         ids=["bytes", "bytearray"],
     )
-    def test_rejects_bytes_like(self, value, name):
+    def test_rejects_bytes_like(self, value, name) -> None:
         with pytest.raises(TypeError, match=f"not {name}"):
             validate_prompt(value, decorator_name="@task.agent")
 
-    def test_decorator_name_appears_in_error(self):
+    def test_decorator_name_appears_in_error(self) -> None:
         with pytest.raises(TypeError, match=r"@task\.llm_sql"):
             validate_prompt(42, decorator_name="@task.llm_sql")
 
@@ -94,6 +94,6 @@ class TestValidatePrompt:
         [[b"x"], ["ok", bytearray(b"y")]],
         ids=["bytes-item", "bytearray-mixed"],
     )
-    def test_rejects_bytes_like_in_sequence(self, value):
+    def test_rejects_bytes_like_in_sequence(self, value) -> None:
         with pytest.raises(TypeError, match="raw bytes are not a valid UserContent"):
             validate_prompt(value, decorator_name="@task.agent")

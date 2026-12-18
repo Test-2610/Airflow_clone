@@ -28,7 +28,7 @@ from integration.apache.polaris import CLIENT_SECRET
 pytestmark = pytest.mark.integration("polaris")
 
 
-def test_create_table_returns_a_summary_without_credentials(conn, catalog_name):
+def test_create_table_returns_a_summary_without_credentials(conn, catalog_name) -> None:
     conn_id = conn(default_catalog=catalog_name)
     PolarisCatalogHook(conn_id).create_namespace("sales")
     result = PolarisCreateTableOperator(

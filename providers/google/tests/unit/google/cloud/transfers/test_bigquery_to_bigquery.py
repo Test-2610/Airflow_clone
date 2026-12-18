@@ -73,7 +73,7 @@ def split_tablename_side_effect(*args, **kwargs):
 
 class TestBigQueryToBigQueryOperator:
     @mock.patch(BQ_HOOK_PATH)
-    def test_execute_without_location_should_execute_successfully(self, mock_hook):
+    def test_execute_without_location_should_execute_successfully(self, mock_hook) -> None:
         operator = BigQueryToBigQueryOperator(
             task_id=TASK_ID,
             source_project_dataset_tables=SOURCE_PROJECT_DATASET_TABLE,
@@ -113,7 +113,7 @@ class TestBigQueryToBigQueryOperator:
         )
 
     @mock.patch(BQ_HOOK_PATH)
-    def test_execute_single_regional_location_should_execute_successfully(self, mock_hook):
+    def test_execute_single_regional_location_should_execute_successfully(self, mock_hook) -> None:
         location = "us-central1"
 
         operator = BigQueryToBigQueryOperator(
@@ -156,7 +156,7 @@ class TestBigQueryToBigQueryOperator:
         )
 
     @mock.patch(BQ_HOOK_PATH)
-    def test_execute_generates_new_job_id_for_each_attempt(self, mock_hook):
+    def test_execute_generates_new_job_id_for_each_attempt(self, mock_hook) -> None:
         operator = BigQueryToBigQueryOperator(
             task_id=TASK_ID,
             source_project_dataset_tables=SOURCE_PROJECT_DATASET_TABLE,
@@ -171,7 +171,7 @@ class TestBigQueryToBigQueryOperator:
 
     @pytest.mark.parametrize("cancel_on_kill", [True, False])
     @mock.patch(BQ_HOOK_PATH)
-    def test_on_kill(self, mock_hook, cancel_on_kill):
+    def test_on_kill(self, mock_hook, cancel_on_kill) -> None:
         operator = BigQueryToBigQueryOperator(
             task_id=TASK_ID,
             source_project_dataset_tables=SOURCE_PROJECT_DATASET_TABLE,
@@ -196,7 +196,7 @@ class TestBigQueryToBigQueryOperator:
             mock_hook.return_value.cancel_job.assert_not_called()
 
     @mock.patch(BQ_HOOK_PATH, autospec=True)
-    def test_on_kill_while_waiting_cancels_the_job_at_its_location(self, mock_hook):
+    def test_on_kill_while_waiting_cancels_the_job_at_its_location(self, mock_hook) -> None:
         operator = BigQueryToBigQueryOperator(
             task_id=TASK_ID,
             source_project_dataset_tables=SOURCE_PROJECT_DATASET_TABLE,
@@ -216,7 +216,7 @@ class TestBigQueryToBigQueryOperator:
         )
 
     @mock.patch(BQ_HOOK_PATH)
-    def test_get_openlineage_facets_on_complete_single_source_table(self, mock_hook):
+    def test_get_openlineage_facets_on_complete_single_source_table(self, mock_hook) -> None:
         location = "us-central1"
 
         operator = BigQueryToBigQueryOperator(
@@ -345,7 +345,7 @@ class TestBigQueryToBigQueryOperator:
         )
 
     @mock.patch(BQ_HOOK_PATH)
-    def test_get_openlineage_facets_on_complete_multiple_source_tables(self, mock_hook):
+    def test_get_openlineage_facets_on_complete_multiple_source_tables(self, mock_hook) -> None:
         location = "us-central1"
 
         operator = BigQueryToBigQueryOperator(

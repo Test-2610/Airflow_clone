@@ -635,7 +635,7 @@ class DataprocClusterTestBase(DataprocTestBase):
 
 @pytest.mark.filterwarnings("ignore::airflow.exceptions.AirflowProviderDeprecationWarning")
 class TestsClusterGenerator:
-    def test_image_version(self):
+    def test_image_version(self) -> None:
         with pytest.raises(ValueError, match="custom_image and image_version"):
             ClusterGenerator(
                 custom_image="custom_image",
@@ -644,7 +644,7 @@ class TestsClusterGenerator:
                 cluster_name=CLUSTER_NAME,
             )
 
-    def test_custom_image_family_error_with_image_version(self):
+    def test_custom_image_family_error_with_image_version(self) -> None:
         with pytest.raises(ValueError, match="image_version and custom_image_family"):
             ClusterGenerator(
                 image_version="image_version",
@@ -653,7 +653,7 @@ class TestsClusterGenerator:
                 cluster_name=CLUSTER_NAME,
             )
 
-    def test_custom_image_family_error_with_custom_image(self):
+    def test_custom_image_family_error_with_custom_image(self) -> None:
         with pytest.raises(ValueError, match="custom_image and custom_image_family"):
             ClusterGenerator(
                 custom_image="custom_image",
@@ -662,13 +662,13 @@ class TestsClusterGenerator:
                 cluster_name=CLUSTER_NAME,
             )
 
-    def test_nodes_number(self):
+    def test_nodes_number(self) -> None:
         with pytest.raises(ValueError, match="Single node cannot have preemptible workers"):
             ClusterGenerator(
                 num_workers=0, num_preemptible_workers=1, project_id=GCP_PROJECT, cluster_name=CLUSTER_NAME
             )
 
-    def test_min_num_workers_less_than_num_workers(self):
+    def test_min_num_workers_less_than_num_workers(self) -> None:
         with pytest.raises(
             ValueError,
             match="The value of min_num_workers must be less than or equal to num_workers. "
@@ -678,11 +678,11 @@ class TestsClusterGenerator:
                 num_workers=3, min_num_workers=4, project_id=GCP_PROJECT, cluster_name=CLUSTER_NAME
             )
 
-    def test_min_num_workers_without_num_workers(self):
+    def test_min_num_workers_without_num_workers(self) -> None:
         with pytest.raises(ValueError, match="Must specify num_workers when min_num_workers are provided."):
             ClusterGenerator(min_num_workers=4, project_id=GCP_PROJECT, cluster_name=CLUSTER_NAME)
 
-    def test_build(self):
+    def test_build(self) -> None:
         generator = ClusterGenerator(
             project_id="project_id",
             num_workers=2,
@@ -726,7 +726,7 @@ class TestsClusterGenerator:
         cluster = generator.make()
         assert cluster == CONFIG
 
-    def test_build_with_custom_image_family(self):
+    def test_build_with_custom_image_family(self) -> None:
         generator = ClusterGenerator(
             project_id="project_id",
             num_workers=2,
@@ -765,7 +765,7 @@ class TestsClusterGenerator:
         cluster = generator.make()
         assert cluster == CONFIG_WITH_CUSTOM_IMAGE_FAMILY
 
-    def test_build_with_flex_migs(self):
+    def test_build_with_flex_migs(self) -> None:
         generator = ClusterGenerator(
             project_id="project_id",
             num_workers=2,
@@ -815,7 +815,7 @@ class TestsClusterGenerator:
         cluster = generator.make()
         assert cluster == CONFIG_WITH_FLEX_MIG
 
-    def test_build_with_master_and_worker_flex_migs(self):
+    def test_build_with_master_and_worker_flex_migs(self) -> None:
         generator = ClusterGenerator(
             project_id="project_id",
             num_workers=3,
@@ -874,7 +874,7 @@ class TestsClusterGenerator:
         cluster = generator.make()
         assert cluster == CONFIG_WITH_MASTER_AND_WORKER_FLEX_MIG
 
-    def test_build_with_stop_ttl(self):
+    def test_build_with_stop_ttl(self) -> None:
         generator = ClusterGenerator(
             project_id="project_id",
             num_workers=2,
@@ -911,7 +911,7 @@ class TestsClusterGenerator:
         cluster = generator.make()
         assert cluster == CONFIG_WITH_STOP_TTL
 
-    def test_build_with_gpu_accelerator(self):
+    def test_build_with_gpu_accelerator(self) -> None:
         generator = ClusterGenerator(
             project_id="project_id",
             num_workers=2,
@@ -956,12 +956,12 @@ class TestsClusterGenerator:
         cluster = generator.make()
         assert cluster == CONFIG_WITH_GPU_ACCELERATOR
 
-    def test_build_with_default_value_for_internal_ip_only(self):
+    def test_build_with_default_value_for_internal_ip_only(self) -> None:
         generator = ClusterGenerator(project_id="project_id")
         cluster = generator.make()
         assert "internal_ip_only" not in cluster["gce_cluster_config"]
 
-    def test_build_sets_provided_value_for_internal_ip_only(self):
+    def test_build_sets_provided_value_for_internal_ip_only(self) -> None:
         for internal_ip_only in [True, False]:
             generator = ClusterGenerator(
                 project_id="project_id", internal_ip_only=internal_ip_only, subnetwork_uri="subnetwork_uri"
@@ -969,28 +969,28 @@ class TestsClusterGenerator:
             cluster = generator.make()
             assert cluster["gce_cluster_config"]["internal_ip_only"] == internal_ip_only
 
-    def test_build_with_cluster_tier(self):
+    def test_build_with_cluster_tier(self) -> None:
         generator = ClusterGenerator(project_id="project_id", cluster_tier="CLUSTER_TIER_STANDARD")
         cluster = generator.make()
         assert cluster["cluster_tier"] == "CLUSTER_TIER_STANDARD"
 
-    def test_build_with_cluster_type(self):
+    def test_build_with_cluster_type(self) -> None:
         generator = ClusterGenerator(project_id="project_id", cluster_type="STANDARD")
         cluster = generator.make()
         assert cluster["cluster_type"] == "STANDARD"
 
-    def test_build_with_engine(self):
+    def test_build_with_engine(self) -> None:
         generator = ClusterGenerator(project_id="project_id", engine="DEFAULT")
         cluster = generator.make()
         assert cluster["engine"] == "DEFAULT"
 
-    def test_deprecation_warning(self):
+    def test_deprecation_warning(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning, match="ClusterGenerator"):
             ClusterGenerator(project_id=GCP_PROJECT)
 
 
 class TestDataprocCreateClusterOperator(DataprocClusterTestBase):
-    def test_deprecation_warning(self):
+    def test_deprecation_warning(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning) as warnings:
             op = DataprocCreateClusterOperator(
                 task_id=TASK_ID,
@@ -1009,7 +1009,7 @@ class TestDataprocCreateClusterOperator(DataprocClusterTestBase):
 
     @mock.patch(DATAPROC_PATH.format("Cluster.to_dict"))
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         self.extra_links_manager_mock.attach_mock(mock_hook, "hook")
         mock_hook.return_value.create_cluster.result.return_value = None
         create_cluster_args = {
@@ -1064,7 +1064,7 @@ class TestDataprocCreateClusterOperator(DataprocClusterTestBase):
 
     @mock.patch(DATAPROC_PATH.format("Cluster.to_dict"))
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute_in_gke(self, mock_hook, to_dict_mock):
+    def test_execute_in_gke(self, mock_hook, to_dict_mock) -> None:
         self.extra_links_manager_mock.attach_mock(mock_hook, "hook")
         mock_hook.return_value.create_cluster.return_value = None
         create_cluster_args = {
@@ -1119,7 +1119,7 @@ class TestDataprocCreateClusterOperator(DataprocClusterTestBase):
 
     @mock.patch(DATAPROC_PATH.format("Cluster.to_dict"))
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute_if_cluster_exists(self, mock_hook, to_dict_mock):
+    def test_execute_if_cluster_exists(self, mock_hook, to_dict_mock) -> None:
         mock_hook.return_value.create_cluster.side_effect = [AlreadyExists("test")]
         mock_hook.return_value.get_cluster.return_value.status.state = 0
         op = DataprocCreateClusterOperator(
@@ -1161,7 +1161,7 @@ class TestDataprocCreateClusterOperator(DataprocClusterTestBase):
         to_dict_mock.assert_called_once_with(mock_hook.return_value.get_cluster.return_value)
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute_if_cluster_exists_do_not_use(self, mock_hook):
+    def test_execute_if_cluster_exists_do_not_use(self, mock_hook) -> None:
         mock_hook.return_value.create_cluster.side_effect = [AlreadyExists("test")]
         mock_hook.return_value.get_cluster.return_value.status.state = 0
         op = DataprocCreateClusterOperator(
@@ -1183,7 +1183,7 @@ class TestDataprocCreateClusterOperator(DataprocClusterTestBase):
 
     @mock.patch(DATAPROC_PATH.format("DataprocCreateClusterOperator._wait_for_cluster_in_deleting_state"))
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute_if_cluster_exists_in_error_state(self, mock_hook, mock_wait_for_deleting):
+    def test_execute_if_cluster_exists_in_error_state(self, mock_hook, mock_wait_for_deleting) -> None:
         mock_hook.return_value.create_cluster.side_effect = [AlreadyExists("test")]
         cluster_status = mock_hook.return_value.get_cluster.return_value.status
         cluster_status.state = 0
@@ -1435,7 +1435,7 @@ class TestDataprocCreateClusterOperator(DataprocClusterTestBase):
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
     @mock.patch(DATAPROC_TRIGGERS_PATH.format("DataprocAsyncHook"))
-    def test_create_execute_call_defer_method(self, mock_trigger_hook, mock_hook):
+    def test_create_execute_call_defer_method(self, mock_trigger_hook, mock_hook) -> None:
         mock_hook.return_value.create_cluster.return_value = None
         operator = DataprocCreateClusterOperator(
             task_id=TASK_ID,
@@ -1572,7 +1572,7 @@ def test_create_cluster_operator_extra_links(
 
 class TestDataprocClusterDeleteOperator:
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = DataprocDeleteClusterOperator(
             task_id=TASK_ID,
             region=GCP_REGION,
@@ -1600,7 +1600,7 @@ class TestDataprocClusterDeleteOperator:
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
     @mock.patch(DATAPROC_TRIGGERS_PATH.format("DataprocAsyncHook"))
-    def test_create_execute_call_defer_method(self, mock_trigger_hook, mock_hook):
+    def test_create_execute_call_defer_method(self, mock_trigger_hook, mock_hook) -> None:
         mock_hook.return_value.create_cluster.return_value = None
         operator = DataprocDeleteClusterOperator(
             task_id=TASK_ID,
@@ -1681,7 +1681,7 @@ class TestDataprocClusterDeleteOperator:
         assert mock_defer.called
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute_cluster_not_found(self, mock_hook):
+    def test_execute_cluster_not_found(self, mock_hook) -> None:
         mock_hook.return_value.create_cluster.return_value = None
         mock_hook.return_value.delete_cluster.side_effect = NotFound("test")
         delete_cluster_op = DataprocDeleteClusterOperator(
@@ -1710,7 +1710,7 @@ class TestDataprocClusterDeleteOperator:
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
     @mock.patch(DATAPROC_TRIGGERS_PATH.format("DataprocAsyncHook"))
-    def test_execute_cluster_not_found_deffered(self, mock_deffer, mock_hook):
+    def test_execute_cluster_not_found_deffered(self, mock_deffer, mock_hook) -> None:
         mock_hook.return_value.create_cluster.return_value = None
         mock_hook.return_value.delete_cluster.side_effect = NotFound("test")
         delete_cluster_op = DataprocDeleteClusterOperator(
@@ -1743,7 +1743,7 @@ class TestDataprocClusterDeleteOperator:
 
 class TestDataprocSubmitJobOperator(DataprocJobTestBase):
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         xcom_push_call = call.ti.xcom_push(key="dataproc_job", value=DATAPROC_JOB_EXPECTED)
         wait_for_job_call = call.hook().wait_for_job(
             job_id=TEST_JOB_ID, region=GCP_REGION, project_id=GCP_PROJECT, timeout=None
@@ -1793,7 +1793,7 @@ class TestDataprocSubmitJobOperator(DataprocJobTestBase):
         self.mock_ti.xcom_push.assert_called_once_with(key="dataproc_job", value=DATAPROC_JOB_EXPECTED)
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute_async(self, mock_hook):
+    def test_execute_async(self, mock_hook) -> None:
         job = {}
         mock_hook.return_value.wait_for_job.return_value = None
         mock_hook.return_value.submit_job.return_value.reference.job_id = TEST_JOB_ID
@@ -1832,7 +1832,7 @@ class TestDataprocSubmitJobOperator(DataprocJobTestBase):
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
     @mock.patch(DATAPROC_TRIGGERS_PATH.format("DataprocAsyncHook"))
-    def test_execute_deferrable(self, mock_trigger_hook, mock_hook):
+    def test_execute_deferrable(self, mock_trigger_hook, mock_hook) -> None:
         job = {}
         mock_hook.return_value.submit_job.return_value.reference.job_id = TEST_JOB_ID
 
@@ -1876,7 +1876,7 @@ class TestDataprocSubmitJobOperator(DataprocJobTestBase):
     @time_machine.travel(dt.datetime(2026, 1, 1, 0, 10, tzinfo=dt.UTC), tick=False)
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
     @mock.patch(DATAPROC_TRIGGERS_PATH.format("DataprocAsyncHook"))
-    def test_execute_deferrable_with_execution_timeout(self, mock_trigger_hook, mock_hook):
+    def test_execute_deferrable_with_execution_timeout(self, mock_trigger_hook, mock_hook) -> None:
         mock_hook.return_value.submit_job.return_value.reference.job_id = TEST_JOB_ID
 
         op = DataprocSubmitJobOperator(
@@ -1900,7 +1900,7 @@ class TestDataprocSubmitJobOperator(DataprocJobTestBase):
         assert exc.value.timeout == dt.timedelta(minutes=50, seconds=60)
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute_complete_timed_out_raises(self, mock_hook):
+    def test_execute_complete_timed_out_raises(self, mock_hook) -> None:
         op = DataprocSubmitJobOperator(
             task_id=TASK_ID,
             region=GCP_REGION,
@@ -2444,7 +2444,7 @@ class TestDataprocSubmitJobOperator(DataprocJobTestBase):
         )
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_on_kill(self, mock_hook):
+    def test_on_kill(self, mock_hook) -> None:
         job = {}
         job_id = "job_id"
         mock_hook.return_value.wait_for_job.return_value = None
@@ -2475,7 +2475,7 @@ class TestDataprocSubmitJobOperator(DataprocJobTestBase):
         )
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_on_kill_after_execution_timeout(self, mock_hook):
+    def test_on_kill_after_execution_timeout(self, mock_hook) -> None:
         job = {}
         job_id = "job_id"
         mock_hook.return_value.wait_for_job.side_effect = AirflowTaskTimeout()
@@ -2502,7 +2502,7 @@ class TestDataprocSubmitJobOperator(DataprocJobTestBase):
             project_id=GCP_PROJECT, region=GCP_REGION, job_id=job_id
         )
 
-    def test_missing_region_parameter(self):
+    def test_missing_region_parameter(self) -> None:
         with pytest.raises((TypeError, AirflowException), match="missing keyword argument 'region'"):
             DataprocSubmitJobOperator(
                 task_id=TASK_ID,
@@ -2516,7 +2516,7 @@ class TestDataprocSubmitJobOperator(DataprocJobTestBase):
                 impersonation_chain=IMPERSONATION_CHAIN,
             )
 
-    def test_start_from_trigger_default_false(self):
+    def test_start_from_trigger_default_false(self) -> None:
         op = DataprocSubmitJobOperator(
             task_id=TASK_ID,
             region=GCP_REGION,
@@ -2526,7 +2526,7 @@ class TestDataprocSubmitJobOperator(DataprocJobTestBase):
         )
         assert op.start_from_trigger is False
 
-    def test_start_from_trigger_sets_start_trigger_args(self):
+    def test_start_from_trigger_sets_start_trigger_args(self) -> None:
         job = {"placement": {"cluster_name": "test-cluster"}}
         op = DataprocSubmitJobOperator(
             task_id=TASK_ID,
@@ -2558,7 +2558,7 @@ class TestDataprocSubmitJobOperator(DataprocJobTestBase):
         }
         assert op.start_trigger_args.next_method == "execute_complete"
 
-    def test_start_from_trigger_without_deferrable_does_not_set_args(self):
+    def test_start_from_trigger_without_deferrable_does_not_set_args(self) -> None:
         op = DataprocSubmitJobOperator(
             task_id=TASK_ID,
             region=GCP_REGION,
@@ -2619,7 +2619,7 @@ def test_submit_job_operator_extra_links(
 
 class TestDataprocUpdateClusterOperator(DataprocClusterTestBase):
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         self.extra_links_manager_mock.attach_mock(mock_hook, "hook")
         mock_hook.return_value.update_cluster.result.return_value = None
         cluster_decommission_timeout = {"graceful_decommission_timeout": "600s"}
@@ -2667,7 +2667,7 @@ class TestDataprocUpdateClusterOperator(DataprocClusterTestBase):
             value=DATAPROC_CLUSTER_EXPECTED,
         )
 
-    def test_missing_region_parameter(self):
+    def test_missing_region_parameter(self) -> None:
         with pytest.raises((TypeError, AirflowException), match="missing keyword argument 'region'"):
             DataprocUpdateClusterOperator(
                 task_id=TASK_ID,
@@ -2686,7 +2686,7 @@ class TestDataprocUpdateClusterOperator(DataprocClusterTestBase):
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
     @mock.patch(DATAPROC_TRIGGERS_PATH.format("DataprocAsyncHook"))
-    def test_create_execute_call_defer_method(self, mock_trigger_hook, mock_hook):
+    def test_create_execute_call_defer_method(self, mock_trigger_hook, mock_hook) -> None:
         mock_hook.return_value.update_cluster.return_value = None
         operator = DataprocUpdateClusterOperator(
             task_id=TASK_ID,
@@ -2827,7 +2827,7 @@ def test_update_cluster_operator_extra_links(
 class TestDataprocStartClusterOperator(DataprocClusterTestBase):
     @mock.patch(DATAPROC_PATH.format("Cluster.to_dict"))
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute(self, mock_hook, mock_to_dict):
+    def test_execute(self, mock_hook, mock_to_dict) -> None:
         cluster = MagicMock()
         cluster.status.State.RUNNING = 3
         cluster.status.state = 0
@@ -2869,7 +2869,7 @@ class TestDataprocStartClusterOperator(DataprocClusterTestBase):
 class TestDataprocStopClusterOperator(DataprocClusterTestBase):
     @mock.patch(DATAPROC_PATH.format("Cluster.to_dict"))
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute(self, mock_hook, mock_to_dict):
+    def test_execute(self, mock_hook, mock_to_dict) -> None:
         cluster = MagicMock()
         cluster.status.State.STOPPED = 4
         cluster.status.state = 0
@@ -2910,7 +2910,7 @@ class TestDataprocStopClusterOperator(DataprocClusterTestBase):
 
 class TestDataprocInstantiateWorkflowTemplateOperator:
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         version = 6
         parameters = {}
 
@@ -2944,7 +2944,7 @@ class TestDataprocInstantiateWorkflowTemplateOperator:
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
     @mock.patch(DATAPROC_TRIGGERS_PATH.format("DataprocAsyncHook"))
-    def test_execute_call_defer_method(self, mock_trigger_hook, mock_hook):
+    def test_execute_call_defer_method(self, mock_trigger_hook, mock_hook) -> None:
         operator = DataprocInstantiateWorkflowTemplateOperator(
             task_id=TASK_ID,
             template_id=TEMPLATE_ID,
@@ -2973,7 +2973,7 @@ class TestDataprocInstantiateWorkflowTemplateOperator:
         assert exc.value.method_name == GOOGLE_DEFAULT_DEFERRABLE_METHOD_NAME
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_on_kill(self, mock_hook):
+    def test_on_kill(self, mock_hook) -> None:
         operation_name = "operation_name"
         mock_hook.return_value.instantiate_workflow_template.return_value.operation.name = operation_name
         op = DataprocInstantiateWorkflowTemplateOperator(
@@ -3050,7 +3050,7 @@ def test_instantiate_workflow_operator_extra_links(
 
 class TestDataprocWorkflowTemplateInstantiateInlineOperator:
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         template = {}
 
         op = DataprocInstantiateInlineWorkflowTemplateOperator(
@@ -3079,7 +3079,7 @@ class TestDataprocWorkflowTemplateInstantiateInlineOperator:
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
     @mock.patch(DATAPROC_TRIGGERS_PATH.format("DataprocAsyncHook"))
-    def test_execute_call_defer_method(self, mock_trigger_hook, mock_hook):
+    def test_execute_call_defer_method(self, mock_trigger_hook, mock_hook) -> None:
         operator = DataprocInstantiateInlineWorkflowTemplateOperator(
             task_id=TASK_ID,
             template={},
@@ -3106,7 +3106,7 @@ class TestDataprocWorkflowTemplateInstantiateInlineOperator:
         assert exc.value.method_name == GOOGLE_DEFAULT_DEFERRABLE_METHOD_NAME
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_on_kill(self, mock_hook):
+    def test_on_kill(self, mock_hook) -> None:
         operation_name = "operation_name"
         mock_hook.return_value.instantiate_inline_workflow_template.return_value.operation.name = (
             operation_name
@@ -3137,7 +3137,7 @@ class TestDataprocWorkflowTemplateInstantiateInlineOperator:
         )
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_wait_for_operation_on_execute(self, mock_hook):
+    def test_wait_for_operation_on_execute(self, mock_hook) -> None:
         template = {}
 
         custom_timeout = 10800
@@ -3749,7 +3749,7 @@ def test_instantiate_inline_workflow_operator_extra_links(
 
 class TestDataprocCreateWorkflowTemplateOperator:
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = DataprocCreateWorkflowTemplateOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -3772,7 +3772,7 @@ class TestDataprocCreateWorkflowTemplateOperator:
             template=WORKFLOW_TEMPLATE,
         )
 
-    def test_missing_region_parameter(self):
+    def test_missing_region_parameter(self) -> None:
         with pytest.raises((TypeError, AirflowException), match="missing keyword argument 'region'"):
             DataprocCreateWorkflowTemplateOperator(
                 task_id=TASK_ID,
@@ -3795,7 +3795,7 @@ class TestDataprocCreateBatchOperator:
         ],
     )
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_batch_id_prefix_mutually_exclusive_params(self, mock_hook, extra_kwargs, match):
+    def test_batch_id_prefix_mutually_exclusive_params(self, mock_hook, extra_kwargs, match) -> None:
         operator = DataprocCreateBatchOperator(
             task_id=TASK_ID,
             region=GCP_REGION,
@@ -3809,7 +3809,7 @@ class TestDataprocCreateBatchOperator:
         mock_hook.return_value.create_batch.assert_not_called()
 
     @mock.patch(DATAPROC_PATH.format("uuid.uuid4"))
-    def test_build_unique_batch_id_from_prefix_preserves_prefix_verbatim(self, mock_uuid):
+    def test_build_unique_batch_id_from_prefix_preserves_prefix_verbatim(self, mock_uuid) -> None:
         mock_uuid.return_value.hex = "abc12345def67890"
         batch_id = DataprocCreateBatchOperator._build_unique_batch_id_from_prefix("Batch_Prefix")
 
@@ -3819,7 +3819,7 @@ class TestDataprocCreateBatchOperator:
     @mock.patch(DATAPROC_PATH.format("uuid.uuid4"))
     @mock.patch(DATAPROC_PATH.format("Batch.to_dict"))
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute_with_batch_id_prefix(self, mock_hook, to_dict_mock, mock_uuid, mock_log):
+    def test_execute_with_batch_id_prefix(self, mock_hook, to_dict_mock, mock_uuid, mock_log) -> None:
         mock_uuid.return_value.hex = "abc12345def67890"
         expected_batch_id = "batch-prefix-abc12345"
         operator = DataprocCreateBatchOperator(
@@ -3930,7 +3930,7 @@ class TestDataprocCreateBatchOperator:
         ]
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_retry_batch_creation_already_exists_attaches_to_batch_id(self, mock_hook):
+    def test_retry_batch_creation_already_exists_attaches_to_batch_id(self, mock_hook) -> None:
         op = DataprocCreateBatchOperator(
             task_id=TASK_ID,
             region=GCP_REGION,
@@ -3960,7 +3960,7 @@ class TestDataprocCreateBatchOperator:
     @mock.patch.object(DataprocCreateBatchOperator, "log", new_callable=mock.MagicMock)
     @mock.patch(DATAPROC_PATH.format("Batch.to_dict"))
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute(self, mock_hook, to_dict_mock, mock_log):
+    def test_execute(self, mock_hook, to_dict_mock, mock_log) -> None:
         op = DataprocCreateBatchOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -4003,7 +4003,7 @@ class TestDataprocCreateBatchOperator:
 
     @mock.patch(DATAPROC_PATH.format("Batch.to_dict"))
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute_with_result_retry(self, mock_hook, to_dict_mock):
+    def test_execute_with_result_retry(self, mock_hook, to_dict_mock) -> None:
         op = DataprocCreateBatchOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -4034,7 +4034,7 @@ class TestDataprocCreateBatchOperator:
 
     @mock.patch(DATAPROC_PATH.format("Batch.to_dict"))
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute_batch_failed(self, mock_hook, to_dict_mock):
+    def test_execute_batch_failed(self, mock_hook, to_dict_mock) -> None:
         op = DataprocCreateBatchOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -4054,7 +4054,7 @@ class TestDataprocCreateBatchOperator:
 
     @mock.patch.object(DataprocCreateBatchOperator, "log", new_callable=mock.MagicMock)
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute_batch_already_exists_succeeds(self, mock_hook, mock_log):
+    def test_execute_batch_already_exists_succeeds(self, mock_hook, mock_log) -> None:
         op = DataprocCreateBatchOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -4097,7 +4097,7 @@ class TestDataprocCreateBatchOperator:
 
     @mock.patch.object(DataprocCreateBatchOperator, "log", new_callable=mock.MagicMock)
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute_batch_already_exists_fails(self, mock_hook, mock_log):
+    def test_execute_batch_already_exists_fails(self, mock_hook, mock_log) -> None:
         op = DataprocCreateBatchOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -4133,7 +4133,7 @@ class TestDataprocCreateBatchOperator:
 
     @mock.patch.object(DataprocCreateBatchOperator, "log", new_callable=mock.MagicMock)
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute_batch_already_exists_cancelled(self, mock_hook, mock_log):
+    def test_execute_batch_already_exists_cancelled(self, mock_hook, mock_log) -> None:
         op = DataprocCreateBatchOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -4624,7 +4624,7 @@ class TestDataprocCreateBatchOperator:
 
     @mock.patch(DATAPROC_PATH.format("Batch.to_dict"))
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_create_batch_asdict_labels_updated(self, mock_hook, to_dict_mock):
+    def test_create_batch_asdict_labels_updated(self, mock_hook, to_dict_mock) -> None:
         expected_batch = {
             **BATCH,
             "labels": EXPECTED_LABELS,
@@ -4640,7 +4640,7 @@ class TestDataprocCreateBatchOperator:
 
     @mock.patch(DATAPROC_PATH.format("Batch.to_dict"))
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_create_batch_asdict_labels_uppercase_transformed(self, mock_hook, to_dict_mock):
+    def test_create_batch_asdict_labels_uppercase_transformed(self, mock_hook, to_dict_mock) -> None:
         expected_batch = {
             **BATCH,
             "labels": EXPECTED_LABELS,
@@ -4656,7 +4656,7 @@ class TestDataprocCreateBatchOperator:
 
     @mock.patch(DATAPROC_PATH.format("Batch.to_dict"))
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_create_batch_asdict_taskid_max_length_labels_updated(self, mock_hook, to_dict_mock):
+    def test_create_batch_asdict_taskid_max_length_labels_updated(self, mock_hook, to_dict_mock) -> None:
         long_task_id = "a" * 63
         expected_batch = {
             **BATCH,
@@ -4677,7 +4677,7 @@ class TestDataprocCreateBatchOperator:
 
     @mock.patch(DATAPROC_PATH.format("Batch.to_dict"))
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_create_batch_invalid_taskid_labels_ignored(self, mock_hook, to_dict_mock):
+    def test_create_batch_invalid_taskid_labels_ignored(self, mock_hook, to_dict_mock) -> None:
         DataprocCreateBatchOperator(
             task_id=".task-id",
             dag=DAG(dag_id=TEST_DAG_ID),
@@ -4689,7 +4689,7 @@ class TestDataprocCreateBatchOperator:
 
     @mock.patch(DATAPROC_PATH.format("Batch.to_dict"))
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_create_batch_long_taskid_labels_ignored(self, mock_hook, to_dict_mock):
+    def test_create_batch_long_taskid_labels_ignored(self, mock_hook, to_dict_mock) -> None:
         DataprocCreateBatchOperator(
             task_id="a" * 64,
             dag=DAG(dag_id=TEST_DAG_ID),
@@ -4701,7 +4701,7 @@ class TestDataprocCreateBatchOperator:
 
     @mock.patch(DATAPROC_PATH.format("Batch.to_dict"))
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_create_batch_asobj_labels_updated(self, mock_hook, to_dict_mock):
+    def test_create_batch_asobj_labels_updated(self, mock_hook, to_dict_mock) -> None:
         batch = Batch(name="test")
         batch.labels["foo"] = "bar"
         expected_batch = deepcopy(batch)
@@ -4715,7 +4715,7 @@ class TestDataprocCreateBatchOperator:
 
     @mock.patch(DATAPROC_PATH.format("Batch.to_dict"))
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_create_batch_labels_sanitize_underscores_and_dots(self, mock_hook, to_dict_mock):
+    def test_create_batch_labels_sanitize_underscores_and_dots(self, mock_hook, to_dict_mock) -> None:
         """Labels with dots and underscores should be replaced with dashes (GCP requirement)."""
         dag_id_with_dots = "my.dag_id.with.dots"
         task_id_with_underscores = "process_data.step_one"
@@ -4739,7 +4739,7 @@ class TestDataprocCreateBatchOperator:
 
 class TestDataprocDeleteBatchOperator:
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = DataprocDeleteBatchOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -4766,7 +4766,7 @@ class TestDataprocDeleteBatchOperator:
 class TestDataprocGetBatchOperator:
     @mock.patch(DATAPROC_PATH.format("Batch.to_dict"))
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute(self, mock_hook, to_dict_mock):
+    def test_execute(self, mock_hook, to_dict_mock) -> None:
         op = DataprocGetBatchOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -4792,7 +4792,7 @@ class TestDataprocGetBatchOperator:
 
 class TestDataprocListBatchesOperator:
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         page_token = "page_token"
         page_size = 42
         filter = 'batch_id=~"a-batch-id*" AND create_time>="2023-07-05T14:25:04.643818Z"'
@@ -4828,7 +4828,7 @@ class TestDataprocListBatchesOperator:
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
     @mock.patch(DATAPROC_TRIGGERS_PATH.format("DataprocAsyncHook"))
-    def test_execute_deferrable(self, mock_trigger_hook, mock_hook):
+    def test_execute_deferrable(self, mock_trigger_hook, mock_hook) -> None:
         mock_hook.return_value.submit_job.return_value.reference.job_id = TEST_JOB_ID
 
         op = DataprocCreateBatchOperator(
@@ -4870,7 +4870,7 @@ class TestDataprocListBatchesOperator:
 
 class TestDataprocDiagnoseClusterOperator:
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         op = DataprocDiagnoseClusterOperator(
             task_id=TASK_ID,
             region=GCP_REGION,
@@ -4899,7 +4899,7 @@ class TestDataprocDiagnoseClusterOperator:
 
     @mock.patch(DATAPROC_PATH.format("DataprocHook"))
     @mock.patch(DATAPROC_TRIGGERS_PATH.format("DataprocAsyncHook"))
-    def test_create_execute_call_defer_method(self, mock_trigger_hook, mock_hook):
+    def test_create_execute_call_defer_method(self, mock_trigger_hook, mock_hook) -> None:
         mock_hook.return_value.create_cluster.return_value = None
         operator = DataprocDiagnoseClusterOperator(
             task_id=TASK_ID,

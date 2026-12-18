@@ -66,12 +66,12 @@ def get_statsd_logger_factory(
 
 
 class TestGetStatsdLogger:
-    def test_passes_ipv6_as_keyword(self):
+    def test_passes_ipv6_as_keyword(self) -> None:
         with mock.patch.object(statsd.StatsClient, "__init__", return_value=None) as mock_init:
             statsd_logger.get_udp_statsd_logger(stats_class=statsd.StatsClient, host="h", port=1, ipv6=True)
         assert mock_init.call_args.kwargs["ipv6"] is True
 
-    def test_socket_path_constructs_stats_class_with_socket_path(self):
+    def test_socket_path_constructs_stats_class_with_socket_path(self) -> None:
         with mock.patch.object(statsd.UnixSocketStatsClient, "__init__", return_value=None) as mock_init:
             statsd_logger.get_socket_statsd_logger(
                 stats_class=statsd.UnixSocketStatsClient,
@@ -80,12 +80,12 @@ class TestGetStatsdLogger:
             )
         mock_init.assert_called_once_with(socket_path="/var/run/datadog/dsd.socket", prefix="airflow")
 
-    def test_no_stats_class_with_socket_path_uses_unix_client(self):
+    def test_no_stats_class_with_socket_path_uses_unix_client(self) -> None:
         with mock.patch.object(statsd.UnixSocketStatsClient, "__init__", return_value=None):
             result = statsd_logger.get_socket_statsd_logger(socket_path="/var/run/datadog/dsd.socket")
         assert isinstance(result.statsd, statsd.UnixSocketStatsClient)
 
-    def test_no_stats_class_without_socket_path_uses_stats_client(self):
+    def test_no_stats_class_without_socket_path_uses_stats_client(self) -> None:
         with mock.patch.object(statsd.StatsClient, "__init__", return_value=None):
             result = statsd_logger.get_udp_statsd_logger(host="localhost", port=8125)
         assert isinstance(result.statsd, statsd.StatsClient)
@@ -96,46 +96,46 @@ class TestStats:
         self.statsd_client = Mock(spec=statsd.StatsClient)
         self.stats = SafeStatsdLogger(self.statsd_client)
 
-    def test_increment_counter_with_valid_name(self):
+    def test_increment_counter_with_valid_name(self) -> None:
         self.stats.incr("test_stats_run")
         self.statsd_client.incr.assert_called_once_with("test_stats_run", 1, 1)
 
-    def test_stat_name_must_be_a_string(self):
+    def test_stat_name_must_be_a_string(self) -> None:
         self.stats.incr([])
         self.statsd_client.assert_not_called()
 
-    def test_stat_name_must_not_exceed_max_length(self):
+    def test_stat_name_must_not_exceed_max_length(self) -> None:
         self.stats.incr("X" * 300)
         self.statsd_client.assert_not_called()
 
-    def test_stat_name_must_only_include_allowed_characters(self):
+    def test_stat_name_must_only_include_allowed_characters(self) -> None:
         self.stats.incr("test/$tats")
         self.statsd_client.assert_not_called()
 
-    def test_timer(self):
+    def test_timer(self) -> None:
         with self.stats.timer("empty_timer") as t:
             pass
         self.statsd_client.timer.assert_called_once_with("empty_timer")
         assert isinstance(t.duration, float)
 
-    def test_empty_timer(self):
+    def test_empty_timer(self) -> None:
         with self.stats.timer():
             pass
         self.statsd_client.timer.assert_not_called()
 
-    def test_timing(self):
+    def test_timing(self) -> None:
         self.stats.timing("empty_timer", 123)
         self.statsd_client.timing.assert_called_once_with("empty_timer", 123)
 
-    def test_gauge(self):
+    def test_gauge(self) -> None:
         self.stats.gauge("empty", 123)
         self.statsd_client.gauge.assert_called_once_with("empty", 123, 1, False)
 
-    def test_decr(self):
+    def test_decr(self) -> None:
         self.stats.decr("empty")
         self.statsd_client.decr.assert_called_once_with("empty", 1, 1)
 
-    def test_enabled_by_config(self):
+    def test_enabled_by_config(self) -> None:
         """Test that enabling this sets the right instance properties"""
         importlib.reload(airflow_shared.observability.metrics.stats)
         stats = airflow_shared.observability.metrics.stats
@@ -148,7 +148,7 @@ class TestStats:
         # Avoid side-effects
         importlib.reload(airflow_shared.observability.metrics.stats)
 
-    def test_load_custom_statsd_client(self):
+    def test_load_custom_statsd_client(self) -> None:
         importlib.reload(airflow_shared.observability.metrics.stats)
         stats = airflow_shared.observability.metrics.stats
         stats.initialize(
@@ -158,7 +158,7 @@ class TestStats:
         # Avoid side-effects
         importlib.reload(airflow_shared.observability.metrics.stats)
 
-    def test_load_allow_list_validator(self):
+    def test_load_allow_list_validator(self) -> None:
         importlib.reload(airflow_shared.observability.metrics.stats)
         stats = airflow_shared.observability.metrics.stats
         stats.initialize(
@@ -174,7 +174,7 @@ class TestStats:
         # Avoid side-effects
         importlib.reload(airflow_shared.observability.metrics.stats)
 
-    def test_load_block_list_validator(self):
+    def test_load_block_list_validator(self) -> None:
         importlib.reload(airflow_shared.observability.metrics.stats)
         stats = airflow_shared.observability.metrics.stats
         stats.initialize(
@@ -190,7 +190,7 @@ class TestStats:
         # Avoid side-effects
         importlib.reload(airflow_shared.observability.metrics.stats)
 
-    def test_load_allow_and_block_list_validator_loads_only_allow_list_validator(self):
+    def test_load_allow_and_block_list_validator_loads_only_allow_list_validator(self) -> None:
         importlib.reload(airflow_shared.observability.metrics.stats)
         stats = airflow_shared.observability.metrics.stats
         stats.initialize(
@@ -216,37 +216,37 @@ class TestDogStats:
         self.dogstatsd_client = Mock(spec=DogStatsd)
         self.dogstatsd = SafeDogStatsdLogger(self.dogstatsd_client)
 
-    def test_increment_counter_with_valid_name_with_dogstatsd(self):
+    def test_increment_counter_with_valid_name_with_dogstatsd(self) -> None:
         self.dogstatsd.incr("test_stats_run")
         self.dogstatsd_client.increment.assert_called_once_with(
             metric="test_stats_run", sample_rate=1, tags=[], value=1
         )
 
-    def test_stat_name_must_be_a_string_with_dogstatsd(self):
+    def test_stat_name_must_be_a_string_with_dogstatsd(self) -> None:
         self.dogstatsd.incr([])
         self.dogstatsd_client.assert_not_called()
 
-    def test_stat_name_must_not_exceed_max_length_with_dogstatsd(self):
+    def test_stat_name_must_not_exceed_max_length_with_dogstatsd(self) -> None:
         self.dogstatsd.incr("X" * 300)
         self.dogstatsd_client.assert_not_called()
 
-    def test_stat_name_must_only_include_allowed_characters_with_dogstatsd(self):
+    def test_stat_name_must_only_include_allowed_characters_with_dogstatsd(self) -> None:
         self.dogstatsd.incr("test/$tats")
         self.dogstatsd_client.assert_not_called()
 
-    def test_does_send_stats_using_dogstatsd_when_dogstatsd_on(self):
+    def test_does_send_stats_using_dogstatsd_when_dogstatsd_on(self) -> None:
         self.dogstatsd.incr("empty_key")
         self.dogstatsd_client.increment.assert_called_once_with(
             metric="empty_key", sample_rate=1, tags=[], value=1
         )
 
-    def test_does_send_stats_using_dogstatsd_with_tags_without_enabled_metrics_tags(self):
+    def test_does_send_stats_using_dogstatsd_with_tags_without_enabled_metrics_tags(self) -> None:
         self.dogstatsd.incr("empty_key", 1, 1, tags={"key1": "value1", "key2": "value2"})
         self.dogstatsd_client.increment.assert_called_once_with(
             metric="empty_key", sample_rate=1, tags=[], value=1
         )
 
-    def test_does_send_stats_using_dogstatsd_when_statsd_and_dogstatsd_both_on(self):
+    def test_does_send_stats_using_dogstatsd_when_statsd_and_dogstatsd_both_on(self) -> None:
         """Test that dogstatsd works when both statsd and dogstatsd are enabled (dogstatsd takes precedence)."""
         self.dogstatsd.incr("empty_key")
         self.dogstatsd_client.increment.assert_called_once_with(
@@ -254,7 +254,7 @@ class TestDogStats:
         )
 
     @mock.patch.object(time, "perf_counter", side_effect=[0.0, 0.0004])
-    def test_timer_sends_duration_in_milliseconds(self, time_mock):
+    def test_timer_sends_duration_in_milliseconds(self, time_mock) -> None:
         with self.dogstatsd.timer("empty_timer") as timer:
             pass
         assert timer.duration == pytest.approx(0.4)
@@ -264,28 +264,28 @@ class TestDogStats:
         self.dogstatsd_client.timed.assert_not_called()
 
     @mock.patch.object(time, "perf_counter", side_effect=[0.0, 1.0])
-    def test_timer_stop_without_send(self, time_mock):
+    def test_timer_stop_without_send(self, time_mock) -> None:
         timer = self.dogstatsd.timer("empty_timer").start()
         timer.stop(send=False)
         assert timer.duration == 1000.0
         self.dogstatsd_client.timing.assert_not_called()
 
-    def test_timer_stop_without_start(self):
+    def test_timer_stop_without_start(self) -> None:
         timer = self.dogstatsd.timer("empty_timer")
         timer.stop()
         assert timer.duration is None
         self.dogstatsd_client.timing.assert_not_called()
 
-    def test_timer_rejects_unsupported_arguments_on_creation(self):
+    def test_timer_rejects_unsupported_arguments_on_creation(self) -> None:
         with pytest.raises(TypeError):
             self.dogstatsd.timer("empty_timer", use_ms=True)
 
-    def test_empty_timer(self):
+    def test_empty_timer(self) -> None:
         with self.dogstatsd.timer():
             pass
         self.dogstatsd_client.timing.assert_not_called()
 
-    def test_timing(self):
+    def test_timing(self) -> None:
         import datetime
 
         self.dogstatsd.timing("empty_timer", 123)
@@ -294,11 +294,11 @@ class TestDogStats:
         self.dogstatsd.timing("empty_timer", datetime.timedelta(seconds=123))
         self.dogstatsd_client.timing.assert_called_with(metric="empty_timer", value=123000.0, tags=[])
 
-    def test_gauge(self):
+    def test_gauge(self) -> None:
         self.dogstatsd.gauge("empty", 123)
         self.dogstatsd_client.gauge.assert_called_once_with(metric="empty", sample_rate=1, value=123, tags=[])
 
-    def test_decr(self):
+    def test_decr(self) -> None:
         self.dogstatsd.decr("empty")
         self.dogstatsd_client.decrement.assert_called_once_with(
             metric="empty", sample_rate=1, value=1, tags=[]
@@ -312,7 +312,7 @@ class TestDogStats:
             ({"production": "", "env": "staging"}, {"production", "env:staging"}),
         ],
     )
-    def test_key_value_and_standalone_tags(self, tags, expected):
+    def test_key_value_and_standalone_tags(self, tags, expected) -> None:
         dogstatsd = SafeDogStatsdLogger(self.dogstatsd_client, metrics_tags=True)
         dogstatsd.incr("my_metric", tags=tags)
         call_kwargs = self.dogstatsd_client.increment.call_args
@@ -336,7 +336,7 @@ class TestStatsAllowAndBlockLists:
             (PatternBlockListValidator, "stats_three", True),
         ],
     )
-    def test_allow_and_block_list(self, validator, stat_name, expect_incr):
+    def test_allow_and_block_list(self, validator, stat_name, expect_incr) -> None:
         statsd_client = Mock(spec=statsd.StatsClient)
         stats = SafeStatsdLogger(statsd_client, validator("stats_one, stats_two, foo"))
 
@@ -357,7 +357,7 @@ class TestStatsAllowAndBlockLists:
             ("^banana", False),  # No match
         ],
     )
-    def test_regex_matches(self, match_pattern, expect_incr):
+    def test_regex_matches(self, match_pattern, expect_incr) -> None:
         stat_name = "stats_foo_one"
         validator = PatternAllowListValidator
 
@@ -406,7 +406,7 @@ class TestPatternValidatorConfigOption:
             ),
         ],
     )
-    def test_pattern_picker(self, allow_list, block_list, expected):
+    def test_pattern_picker(self, allow_list, block_list, expected) -> None:
         importlib.reload(airflow_shared.observability.metrics.stats)
         airflow_shared.observability.metrics.stats.initialize(
             factory=get_statsd_logger_factory(
@@ -421,7 +421,7 @@ class TestPatternValidatorConfigOption:
         assert isinstance(backend.statsd, statsd.StatsClient)
         assert isinstance(backend.metrics_validator, expected)
 
-    def test_setting_allow_and_block_logs_warning(self, caplog):
+    def test_setting_allow_and_block_logs_warning(self, caplog) -> None:
         with caplog.at_level(logging.WARNING):
             importlib.reload(airflow_shared.observability.metrics.stats)
             airflow_shared.observability.metrics.stats.initialize(
@@ -449,19 +449,19 @@ class TestDogStatsWithAllowList:
             self.dogstatsd_client, PatternAllowListValidator("stats_one, stats_two")
         )
 
-    def test_increment_counter_with_allowed_key(self):
+    def test_increment_counter_with_allowed_key(self) -> None:
         self.dogstats.incr("stats_one")
         self.dogstatsd_client.increment.assert_called_once_with(
             metric="stats_one", sample_rate=1, tags=[], value=1
         )
 
-    def test_increment_counter_with_allowed_prefix(self):
+    def test_increment_counter_with_allowed_prefix(self) -> None:
         self.dogstats.incr("stats_two.bla")
         self.dogstatsd_client.increment.assert_called_once_with(
             metric="stats_two.bla", sample_rate=1, tags=[], value=1
         )
 
-    def test_not_increment_counter_if_not_allowed(self):
+    def test_not_increment_counter_if_not_allowed(self) -> None:
         self.dogstats.incr("stats_three")
         self.dogstatsd_client.assert_not_called()
 
@@ -474,7 +474,7 @@ class TestDogStatsWithMetricsTags:
         self.dogstatsd_client = Mock(spec=DogStatsd)
         self.dogstatsd = SafeDogStatsdLogger(self.dogstatsd_client, metrics_tags=True)
 
-    def test_does_send_stats_using_dogstatsd_with_tags(self):
+    def test_does_send_stats_using_dogstatsd_with_tags(self) -> None:
         self.dogstatsd.incr("empty_key", 1, 1, tags={"key1": "value1", "key2": "value2"})
         self.dogstatsd_client.increment.assert_called_once_with(
             metric="empty_key", sample_rate=1, tags=["key1:value1", "key2:value2"], value=1
@@ -493,7 +493,7 @@ class TestDogStatsWithDisabledMetricsTags:
             metric_tags_validator=PatternBlockListValidator("key1"),
         )
 
-    def test_does_send_stats_using_dogstatsd_with_tags(self):
+    def test_does_send_stats_using_dogstatsd_with_tags(self) -> None:
         self.dogstatsd.incr("empty_key", 1, 1, tags={"key1": "value1", "key2": "value2"})
         self.dogstatsd_client.increment.assert_called_once_with(
             metric="empty_key", sample_rate=1, tags=["key2:value2"], value=1
@@ -510,7 +510,7 @@ class TestStatsWithInfluxDBEnabled:
             statsd_influxdb_enabled=True,
         )
 
-    def test_increment_counter(self):
+    def test_increment_counter(self) -> None:
         self.stats.incr(
             "test_stats_run.delay",
         )
@@ -542,11 +542,11 @@ class TestStatsWithInfluxDBEnabled:
             ),
         ],
     )
-    def test_increment_counter_with_tags(self, stat, tags, expected):
+    def test_increment_counter_with_tags(self, stat, tags, expected) -> None:
         self.stats.incr(stat, tags=tags)
         self.statsd_client.incr.assert_called_once_with(expected, 1, 1)
 
-    def test_increment_counter_with_dag_tags(self):
+    def test_increment_counter_with_dag_tags(self) -> None:
         self.stats.incr("test_stats_run.delay", tags=build_dag_metric_tags(["my tag", "env:pro d"]))
         self.statsd_client.incr.assert_called_once_with("test_stats_run.delay,my_tag=true,env=pro_d", 1, 1)
 
@@ -571,7 +571,7 @@ class TestStatsHelpers:
             pytest.param({"x": {}}, {}, id="empty_dict"),
         ],
     )
-    def test_defined_filters_values(self, kwargs, expected):
+    def test_defined_filters_values(self, kwargs, expected) -> None:
         from airflow_shared.observability.metrics.stats import _defined
 
         assert _defined(**kwargs) == expected
@@ -680,7 +680,7 @@ class TestStatsHelpers:
 
         assert _get_legacy_stat_name_and_tags(stat, tags) == expected_result
 
-    def test_get_legacy_stat_name_and_tags_missing_variables_raises(self):
+    def test_get_legacy_stat_name_and_tags_missing_variables_raises(self) -> None:
         from airflow_shared.observability.metrics.stats import _get_legacy_stat_name_and_tags
 
         with pytest.raises(ValueError, match="Missing required variables for metric"):
@@ -703,7 +703,7 @@ class TestLegacyExport:
             m.return_value = backend
             yield backend
 
-    def test_incr_emits_both_when_legacy_name_exists(self, mock_backend):
+    def test_incr_emits_both_when_legacy_name_exists(self, mock_backend) -> None:
         airflow_shared.observability.metrics.stats.incr(
             "operator_failures",
             tags={"operator_name": "EmptyOperator", "dag_id": "test_dag"},
@@ -715,7 +715,7 @@ class TestLegacyExport:
             tags={"operator_name": "EmptyOperator", "dag_id": "test_dag"},
         )
 
-    def test_incr_no_extra_tags_legacy_has_no_tags(self, mock_backend):
+    def test_incr_no_extra_tags_legacy_has_no_tags(self, mock_backend) -> None:
         airflow_shared.observability.metrics.stats.incr(
             "operator_failures",
             tags={"operator_name": "EmptyOperator"},
@@ -727,7 +727,7 @@ class TestLegacyExport:
             tags={"operator_name": "EmptyOperator"},
         )
 
-    def test_incr_legacy_export_disabled_emits_once(self, mock_backend, monkeypatch):
+    def test_incr_legacy_export_disabled_emits_once(self, mock_backend, monkeypatch) -> None:
         monkeypatch.setattr(airflow_shared.observability.metrics.stats, "_export_legacy_names", False)
         airflow_shared.observability.metrics.stats.incr(
             "operator_failures",
@@ -738,7 +738,7 @@ class TestLegacyExport:
             tags={"operator_name": "EmptyOperator", "dag_id": "test_dag"},
         )
 
-    def test_decr_emits_both_when_legacy_name_exists(self, mock_backend):
+    def test_decr_emits_both_when_legacy_name_exists(self, mock_backend) -> None:
         airflow_shared.observability.metrics.stats.decr(
             "operator_failures",
             tags={"operator_name": "EmptyOperator", "dag_id": "test_dag"},
@@ -751,7 +751,7 @@ class TestLegacyExport:
         )
 
     @pytest.mark.parametrize("stat", ["ti.scheduled", "ti.awaiting_input"])
-    def test_gauge_emits_both_when_legacy_name_exists(self, mock_backend, stat):
+    def test_gauge_emits_both_when_legacy_name_exists(self, mock_backend, stat) -> None:
         airflow_shared.observability.metrics.stats.gauge(
             stat,
             42,
@@ -765,7 +765,7 @@ class TestLegacyExport:
             tags={"queue": "default", "dag_id": "test_dag", "task_id": "test_task"},
         )
 
-    def test_timing_emits_both_when_legacy_name_exists(self, mock_backend):
+    def test_timing_emits_both_when_legacy_name_exists(self, mock_backend) -> None:
         airflow_shared.observability.metrics.stats.timing(
             "operator_failures",
             1.5,
@@ -775,7 +775,7 @@ class TestLegacyExport:
         mock_backend.timing.assert_any_call("operator_failures_EmptyOperator", 1.5)
         mock_backend.timing.assert_any_call("operator_failures", 1.5, tags={"operator_name": "EmptyOperator"})
 
-    def test_timer_times_both_when_legacy_name_exists(self, mock_backend):
+    def test_timer_times_both_when_legacy_name_exists(self, mock_backend) -> None:
         with airflow_shared.observability.metrics.stats.timer(
             "operator_failures",
             tags={"operator_name": "EmptyOperator"},
@@ -787,7 +787,7 @@ class TestLegacyExport:
 
 
 class TestCustomStatsName:
-    def test_does_not_send_stats_using_statsd_when_the_name_is_not_valid(self):
+    def test_does_not_send_stats_using_statsd_when_the_name_is_not_valid(self) -> None:
         with (
             mock.patch.object(statsd.StatsClient, "__init__", return_value=None),
             mock.patch.object(statsd.StatsClient, "incr") as mock_incr,
@@ -804,7 +804,7 @@ class TestCustomStatsName:
         mock_incr.assert_not_called()
 
     @skip_if_force_lowest_dependencies_marker
-    def test_does_not_send_stats_using_dogstatsd_when_the_name_is_not_valid(self):
+    def test_does_not_send_stats_using_dogstatsd_when_the_name_is_not_valid(self) -> None:
         with mock.patch("datadog.DogStatsd") as mock_dogstatsd:
             importlib.reload(airflow_shared.observability.metrics.stats)
             airflow_shared.observability.metrics.stats.initialize(
@@ -820,7 +820,7 @@ class TestCustomStatsName:
             mock_dogstatsd.return_value.assert_not_called()
 
     @skip_if_force_lowest_dependencies_marker
-    def test_dogstatsd_socket_path_passed_and_host_port_omitted(self):
+    def test_dogstatsd_socket_path_passed_and_host_port_omitted(self) -> None:
         with mock.patch("datadog.DogStatsd") as mock_dogstatsd:
             datadog_logger.get_dogstatsd_logger(
                 socket_path="unix:///var/run/datadog/dsd.socket",
@@ -831,7 +831,7 @@ class TestCustomStatsName:
             assert "host" not in kwargs
             assert "port" not in kwargs
 
-    def test_does_send_stats_using_statsd_when_the_name_is_valid(self):
+    def test_does_send_stats_using_statsd_when_the_name_is_valid(self) -> None:
         with (
             mock.patch.object(statsd.StatsClient, "__init__", return_value=None),
             mock.patch.object(statsd.StatsClient, "incr") as mock_incr,
@@ -848,7 +848,7 @@ class TestCustomStatsName:
         mock_incr.assert_called_once_with("empty_key", 1, 1)
 
     @skip_if_force_lowest_dependencies_marker
-    def test_does_send_stats_using_dogstatsd_when_the_name_is_valid(self):
+    def test_does_send_stats_using_dogstatsd_when_the_name_is_valid(self) -> None:
         with mock.patch("datadog.DogStatsd") as mock_dogstatsd:
             importlib.reload(airflow_shared.observability.metrics.stats)
             airflow_shared.observability.metrics.stats.initialize(

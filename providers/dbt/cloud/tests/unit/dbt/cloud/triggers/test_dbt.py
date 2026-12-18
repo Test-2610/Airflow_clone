@@ -46,7 +46,7 @@ class TestDbtCloudRunJobTrigger:
     def execution_deadline(self):
         return time.time() + 60 * 60 * 24 * 7
 
-    def test_serialization(self, end_time, execution_deadline):
+    def test_serialization(self, end_time, execution_deadline) -> None:
         """Assert DbtCloudRunJobTrigger correctly serializes its arguments and classpath."""
         trigger = DbtCloudRunJobTrigger(
             conn_id=self.CONN_ID,
@@ -69,7 +69,7 @@ class TestDbtCloudRunJobTrigger:
             "hook_params": {"retry_delay": 10},
         }
 
-    def test_serialization_drops_hook_params_that_cannot_be_serialized(self, end_time, caplog):
+    def test_serialization_drops_hook_params_that_cannot_be_serialized(self, end_time, caplog) -> None:
         trigger = DbtCloudRunJobTrigger(
             conn_id=self.CONN_ID,
             poll_interval=self.POLL_INTERVAL,
@@ -90,7 +90,7 @@ class TestDbtCloudRunJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.dbt.cloud.hooks.dbt.DbtCloudHook.get_job_status")
-    async def test_dbt_run_job_trigger(self, mock_get_job_status, end_time):
+    async def test_dbt_run_job_trigger(self, mock_get_job_status, end_time) -> None:
         """Test DbtCloudRunJobTrigger is triggered with mocked details and run successfully."""
 
         mock_get_job_status.return_value = DbtCloudJobRunStatus.RUNNING.value
@@ -173,7 +173,7 @@ class TestDbtCloudRunJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.dbt.cloud.hooks.dbt.DbtCloudHook.get_job_status")
-    async def test_dbt_job_run_exception(self, mock_get_job_status, end_time):
+    async def test_dbt_job_run_exception(self, mock_get_job_status, end_time) -> None:
         """Assert that run catch exception if dbt cloud job API throw exception."""
 
         mock_get_job_status.side_effect = Exception("Test exception")
@@ -197,7 +197,7 @@ class TestDbtCloudRunJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.dbt.cloud.hooks.dbt.DbtCloudHook.get_job_status")
-    async def test_dbt_job_run_timeout(self, mock_get_job_status):
+    async def test_dbt_job_run_timeout(self, mock_get_job_status) -> None:
         """Assert that run timeout after end_time elapsed."""
 
         mock_get_job_status.return_value = DbtCloudJobRunStatus.RUNNING.value
@@ -224,7 +224,7 @@ class TestDbtCloudRunJobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.dbt.cloud.hooks.dbt.DbtCloudHook.get_job_status")
-    async def test_dbt_job_run_execution_timeout(self, mock_get_job_status, end_time):
+    async def test_dbt_job_run_execution_timeout(self, mock_get_job_status, end_time) -> None:
         """Assert that run emits timeout event after execution_deadline elapsed."""
 
         mock_get_job_status.return_value = DbtCloudJobRunStatus.RUNNING.value

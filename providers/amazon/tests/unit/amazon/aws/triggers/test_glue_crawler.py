@@ -29,7 +29,7 @@ from unit.amazon.aws.utils.test_waiter import assert_expected_waiter_type
 
 
 class TestGlueCrawlerCompleteTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         crawler_name = "test_crawler"
         poll_interval = 10
         aws_conn_id = "aws_default"
@@ -52,7 +52,7 @@ class TestGlueCrawlerCompleteTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(GlueCrawlerHook, "get_waiter")
     @mock.patch.object(GlueCrawlerHook, "get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         crawler_name = "test_crawler"

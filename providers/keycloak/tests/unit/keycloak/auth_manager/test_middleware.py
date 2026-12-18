@@ -257,7 +257,7 @@ def mock_get_cookie_path():
     not AIRFLOW_V_3_3_PLUS, reason="KeycloakJWTMiddleware relies on custom middleware interface."
 )
 class TestKeycloakJWTMiddleware:
-    def test_no_token(self, mock_auth_manager):
+    def test_no_token(self, mock_auth_manager) -> None:
         app, _ = _build_app()
 
         response = TestClient(app, cookies={}).get("/api/v2/dags")
@@ -275,7 +275,7 @@ class TestKeycloakJWTMiddleware:
             ("invalid_token", "invalid_token", "valid_token"),
         ],
     )
-    def test_invalid_token_clears_cookie(self, mock_auth_manager, token, access_token, refresh_token):
+    def test_invalid_token_clears_cookie(self, mock_auth_manager, token, access_token, refresh_token) -> None:
         mock_auth_manager.get_user_from_token.side_effect = HTTPException(
             status_code=403, detail="Invalid JWT token"
         )
@@ -299,7 +299,7 @@ class TestKeycloakJWTMiddleware:
         }
         mock_auth_manager.refresh_user.assert_not_called()
 
-    def test_no_refreshed_user(self, mock_auth_manager, mock_user):
+    def test_no_refreshed_user(self, mock_auth_manager, mock_user) -> None:
         access_token = keycloak_token("user_id")
         mock_auth_manager.refresh_user.return_value = None
         app, seen = _build_app()
@@ -325,7 +325,7 @@ class TestKeycloakJWTMiddleware:
         mock_auth_manager.get_user_from_token.assert_any_call("valid_token", should_return_user=True)
         mock_auth_manager.generate_jwt.assert_not_called()
 
-    def test_refreshed_user(self, mock_auth_manager, mock_user):
+    def test_refreshed_user(self, mock_auth_manager, mock_user) -> None:
         access_token = keycloak_token("user_id")
         refreshed_user = KeycloakAuthManagerUser(
             user_id="user_id", name="name", access_token=access_token, refresh_token="new_refresh_token"
@@ -360,7 +360,7 @@ class TestKeycloakJWTMiddleware:
             (COOKIE_NAME_REFRESH_TOKEN, "/"): "new_refresh_token",
         }
 
-    def test_invalid_token_does_not_clear_token_set_by_route(self, mock_auth_manager):
+    def test_invalid_token_does_not_clear_token_set_by_route(self, mock_auth_manager) -> None:
         mock_auth_manager.get_user_from_token.side_effect = HTTPException(
             status_code=403, detail="Invalid JWT token"
         )
@@ -379,7 +379,7 @@ class TestKeycloakJWTMiddleware:
             (COOKIE_NAME_REFRESH_TOKEN, "/"): "issued_refresh_token",
         }
 
-    def test_refreshed_token_does_not_override_logout(self, mock_auth_manager):
+    def test_refreshed_token_does_not_override_logout(self, mock_auth_manager) -> None:
         access_token = keycloak_token("user_id")
         refreshed_user = KeycloakAuthManagerUser(
             user_id="user_id",
@@ -492,7 +492,7 @@ class TestKeycloakJWTMiddleware:
         }
         assert {"event": expected_event, "log_level": expected_log_level} in caplog
 
-    def test_root_cookie_cleared_when_route_sets_token(self, mock_get_cookie_path, mock_auth_manager):
+    def test_root_cookie_cleared_when_route_sets_token(self, mock_get_cookie_path, mock_auth_manager) -> None:
         mock_auth_manager.get_user_from_token.side_effect = InvalidTokenError
         app, _ = _build_app()
 
@@ -506,7 +506,7 @@ class TestKeycloakJWTMiddleware:
         }
 
     @patch(f"{MODULE}.KeycloakAuthManager._attach_keycloak_tokens")
-    def test_refresh_user_runs_off_the_event_loop(self, _mock_attach_tokens, mock_auth_manager):
+    def test_refresh_user_runs_off_the_event_loop(self, _mock_attach_tokens, mock_auth_manager) -> None:
         """``refresh_user`` is synchronous and may do blocking I/O, so it must not block the loop."""
 
         def get_user_from_token_mock(token, *, should_return_user=False):
@@ -534,7 +534,7 @@ class TestKeycloakJWTMiddleware:
         assert len(refresh_threads) == expected_threads
         assert refresh_threads != loop_threads
 
-    def test_streaming_response_passthrough(self, mock_auth_manager):
+    def test_streaming_response_passthrough(self, mock_auth_manager) -> None:
         mock_auth_manager.refresh_user.side_effect = _refresh_user(
             KeycloakAuthManagerUser(
                 user_id="user_id",
@@ -559,7 +559,7 @@ class TestKeycloakJWTMiddleware:
         assert response.headers["content-type"].startswith("text/plain")
         assert "_token=new_token" in response.headers["set-cookie"]
 
-    def test_http_exception_from_inner_app_returned_as_response(self, mock_get_auth_manager):
+    def test_http_exception_from_inner_app_returned_as_response(self, mock_get_auth_manager) -> None:
         mock_get_auth_manager.return_value = KeycloakAuthManager()
 
         async def raising_app(scope, receive, send):
@@ -582,7 +582,7 @@ class TestKeycloakJWTMiddleware:
 
     @pytest.mark.parametrize("root_path", ["", "/team-a"])
     @pytest.mark.parametrize("path", ["/api/v2/monitor/health", "/api/v2/version", "/static/main.js"])
-    def test_skipped_paths(self, mock_auth_manager, tmp_path, path, root_path):
+    def test_skipped_paths(self, mock_auth_manager, tmp_path, path, root_path) -> None:
         """Static assets and unauthenticated endpoints never decode the JWT or hit the DB."""
         (tmp_path / "main.js").write_text("console.log('hi');")
         app, _ = _build_app(static_dir=tmp_path)
@@ -612,7 +612,7 @@ class TestKeycloakJWTMiddleware:
             pytest.param({"range": "bytes=2-4"}, 206, b"234", id="range"),
         ],
     )
-    def test_static_files_served_unchanged(self, tmp_path, headers, expected_status, expected_body):
+    def test_static_files_served_unchanged(self, tmp_path, headers, expected_status, expected_body) -> None:
         (tmp_path / "main.js").write_bytes(b"0123456789")
         app, _ = _build_app(static_dir=tmp_path)
         client = TestClient(
@@ -642,7 +642,7 @@ class TestKeycloakJWTMiddleware:
             pytest.param("http", "", False, id="http-no-local-ssl-cert"),
         ],
     )
-    def test_cookie_secure_flag(self, mock_auth_manager, scheme, ssl_cert, expected_secure):
+    def test_cookie_secure_flag(self, mock_auth_manager, scheme, ssl_cert, expected_secure) -> None:
         """The cookie Secure flag must follow the request scheme as well as the local ssl_cert."""
         mock_auth_manager.refresh_user.side_effect = _refresh_user(
             KeycloakAuthManagerUser(
@@ -758,7 +758,7 @@ class TestKeycloakJWTMiddleware:
                 (COOKIE_NAME_REFRESH_TOKEN, "/team-a/"): None,
             }
 
-    def test_refresh_user_sets_keycloak_cookies(self, mock_auth_manager, mock_user):
+    def test_refresh_user_sets_keycloak_cookies(self, mock_auth_manager, mock_user) -> None:
         access_token = keycloak_token("user_id")
         refreshed_user = MagicMock(spec=KeycloakAuthManagerUser)
         refreshed_user.user_id = "user_id"
@@ -795,7 +795,7 @@ class TestKeycloakJWTMiddleware:
             (COOKIE_NAME_REFRESH_TOKEN, "/"): "new_refresh_token",
         }
 
-    def test_refresh_user_clears_refresh_token_cookie(self, mock_auth_manager, mock_user):
+    def test_refresh_user_clears_refresh_token_cookie(self, mock_auth_manager, mock_user) -> None:
         access_token = keycloak_token("user_id")
         refreshed_user = KeycloakAuthManagerUser(
             user_id="user_id",
@@ -836,7 +836,7 @@ class TestKeycloakJWTMiddleware:
             (COOKIE_NAME_REFRESH_TOKEN, "/"): refreshed_user.refresh_token,
         }
 
-    def test_invalid_token_does_not_clear_extra_cookie_set_by_route(self, mock_auth_manager):
+    def test_invalid_token_does_not_clear_extra_cookie_set_by_route(self, mock_auth_manager) -> None:
         mock_auth_manager.get_user_from_token.side_effect = HTTPException(
             status_code=403, detail="Invalid JWT token"
         )
@@ -875,7 +875,7 @@ class TestKeycloakJWTMiddleware:
             pytest.param(token_with_payload('{"sub": null}'), id="payload-with-null-sub"),
         ],
     )
-    async def test_refresh_user_rejects_unparsable_token(self, mock_get_auth_manager, jwt_token):
+    async def test_refresh_user_rejects_unparsable_token(self, mock_get_auth_manager, jwt_token) -> None:
         """A token whose subject cannot be read matches no user and is refused."""
         mock_get_auth_manager.return_value = KeycloakAuthManager()
 
@@ -1009,7 +1009,7 @@ class TestKeycloakJWTMiddlewareInTheApiServer:
             and "Max-Age=0" in cookie
         ]
 
-    def test_session_with_keycloak_tokens_keeps_its_cookie(self, client, revoke_token):
+    def test_session_with_keycloak_tokens_keeps_its_cookie(self, client, revoke_token) -> None:
         client.cookies.set(COOKIE_NAME_JWT_TOKEN, "token")
         client.cookies.set(COOKIE_NAME_ACCESS_TOKEN, keycloak_token(subject="user_id", expires_in=300))
         client.cookies.set(COOKIE_NAME_REFRESH_TOKEN, REFRESH_TOKEN)

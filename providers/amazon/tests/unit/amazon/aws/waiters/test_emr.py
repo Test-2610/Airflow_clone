@@ -42,7 +42,7 @@ class TestCustomEmrServiceWaiters:
         with mock.patch.object(self.client, "list_steps") as m:
             yield m
 
-    def test_service_waiters(self):
+    def test_service_waiters(self) -> None:
         hook_waiters = EmrHook(aws_conn_id=None).list_waiters()
         assert "steps_wait_for_terminal" in hook_waiters
 
@@ -64,7 +64,7 @@ class TestCustomEmrServiceWaiters:
             ],
         }
 
-    def test_steps_succeeded(self, mock_list_steps):
+    def test_steps_succeeded(self, mock_list_steps) -> None:
         """Test steps succeeded"""
         mock_list_steps.side_effect = [
             self.list_steps([(self.STEP_ID1, "PENDING"), (self.STEP_ID2, "RUNNING")]),
@@ -78,7 +78,7 @@ class TestCustomEmrServiceWaiters:
             WaiterConfig={"Delay": 0.01, "MaxAttempts": 3},
         )
 
-    def test_steps_failed(self, mock_list_steps):
+    def test_steps_failed(self, mock_list_steps) -> None:
         """Test steps failed"""
         mock_list_steps.side_effect = [
             self.list_steps([(self.STEP_ID1, "PENDING"), (self.STEP_ID2, "RUNNING")]),

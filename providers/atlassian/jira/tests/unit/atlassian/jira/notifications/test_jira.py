@@ -38,7 +38,7 @@ jira_create_issue_payload = dict(
 
 class TestJiraNotifier:
     @mock.patch.object(JiraHook, "get_conn")
-    def test_jira_notifier(self, mock_jira_hook, create_dag_without_db):
+    def test_jira_notifier(self, mock_jira_hook, create_dag_without_db) -> None:
         notifier = send_jira_notification(
             jira_conn_id="jira_default",
             project_id=10000,
@@ -51,7 +51,7 @@ class TestJiraNotifier:
         mock_jira_hook.return_value.create_issue.assert_called_once_with(jira_create_issue_payload)
 
     @mock.patch.object(JiraHook, "get_conn")
-    def test_jira_notifier_with_notifier_class(self, mock_jira_hook, create_dag_without_db):
+    def test_jira_notifier_with_notifier_class(self, mock_jira_hook, create_dag_without_db) -> None:
         notifier = JiraNotifier(
             jira_conn_id="jira_default",
             project_id=10000,
@@ -64,7 +64,7 @@ class TestJiraNotifier:
         mock_jira_hook.return_value.create_issue.assert_called_once_with(jira_create_issue_payload)
 
     @mock.patch.object(JiraHook, "get_conn")
-    def test_jira_notifier_templated(self, mock_jira_hook, create_dag_without_db):
+    def test_jira_notifier_templated(self, mock_jira_hook, create_dag_without_db) -> None:
         notifier = send_jira_notification(
             jira_conn_id="jira_default",
             project_id=10000,
@@ -84,7 +84,7 @@ class TestJiraNotifier:
             )
         )
 
-    def test_jira_notifier_get_fields(self):
+    def test_jira_notifier_get_fields(self) -> None:
         notifier = JiraNotifier(
             jira_conn_id="jira_default",
             project_id=10000,
@@ -100,7 +100,7 @@ class TestJiraNotifier:
         "airflow.providers.atlassian.jira.notifications.jira.JiraAsyncHook.create_issue",
         new_callable=mock.AsyncMock,
     )
-    async def test_jira_async_notifier(self, mock_jira_hook, create_dag_without_db):
+    async def test_jira_async_notifier(self, mock_jira_hook, create_dag_without_db) -> None:
         notifier = send_jira_notification(
             jira_conn_id="jira_default",
             api_root="test/rest",

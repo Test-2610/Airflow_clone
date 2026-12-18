@@ -62,7 +62,7 @@ class TestAwsTaskLogFetcher:
             iter([]),
         ),
     )
-    def test_run(self, get_log_events_mock):
+    def test_run(self, get_log_events_mock) -> None:
         with mock.patch.object(self.log_fetcher._event, "wait", side_effect=(False, False, False, True)):
             self.log_fetcher.run()
 
@@ -81,7 +81,7 @@ class TestAwsTaskLogFetcher:
             iter([{"timestamp": 1617400467789, "message": "Written just before the task ended"}]),
         ),
     )
-    def test_run_forwards_the_events_written_before_it_was_stopped(self, get_log_events_mock):
+    def test_run_forwards_the_events_written_before_it_was_stopped(self, get_log_events_mock) -> None:
         """The callers stop the fetcher once the task ended, after the last events were written."""
         with mock.patch.object(self.log_fetcher._event, "wait", side_effect=(False, True)):
             self.log_fetcher.run()
@@ -95,7 +95,7 @@ class TestAwsTaskLogFetcher:
         )
 
     @mock.patch("airflow.providers.amazon.aws.hooks.logs.AwsLogsHook.get_log_events", return_value=iter([]))
-    def test_stop_ends_the_wait_for_the_next_fetch(self, get_log_events_mock):
+    def test_stop_ends_the_wait_for_the_next_fetch(self, get_log_events_mock) -> None:
         self.log_fetcher.fetch_interval = timedelta(hours=1)
         self.log_fetcher.daemon = True
         self.log_fetcher.start()
@@ -108,18 +108,18 @@ class TestAwsTaskLogFetcher:
         "airflow.providers.amazon.aws.hooks.logs.AwsLogsHook.get_log_events",
         side_effect=ClientError({"Error": {"Code": "ResourceNotFoundException"}}, None),
     )
-    def test_get_log_events_with_expected_error(self, get_log_events_mock):
+    def test_get_log_events_with_expected_error(self, get_log_events_mock) -> None:
         with pytest.raises(StopIteration):
             next(self.log_fetcher._get_log_events())
 
     @mock.patch("airflow.providers.amazon.aws.hooks.logs.AwsLogsHook.get_log_events")
-    def test_get_log_events_with_unexpected_error(self, get_log_events_mock):
+    def test_get_log_events_with_unexpected_error(self, get_log_events_mock) -> None:
         get_log_events_mock.side_effect = ConnectionError("Fake: Failed to connect")
         with pytest.raises(ConnectionError, match="Fake: Failed to connect"):
             next(self.log_fetcher._get_log_events())
 
     @mock.patch.object(AwsLogsHook, "conn", new_callable=PropertyMock)
-    def test_get_log_events_updates_token(self, logs_conn_mock):
+    def test_get_log_events_updates_token(self, logs_conn_mock) -> None:
         logs_conn_mock().get_log_events.return_value = {
             "events": ["my_event"],
             "nextForwardToken": "my_next_token",
@@ -132,7 +132,7 @@ class TestAwsTaskLogFetcher:
         # 2 calls expected, it's only on the second one that the stop condition old_token == next_token is met
         assert logs_conn_mock().get_log_events.call_count == 2
 
-    def test_event_to_str(self):
+    def test_event_to_str(self) -> None:
         events = [
             {"timestamp": 1617400267123, "message": "First"},
             {"timestamp": 1617400367456, "message": "Second"},
@@ -147,11 +147,11 @@ class TestAwsTaskLogFetcher:
         )
 
     @mock.patch.object(AwsLogsHook, "conn")
-    def test_get_last_log_message_with_no_log_events(self, mock_conn):
+    def test_get_last_log_message_with_no_log_events(self, mock_conn) -> None:
         assert self.log_fetcher.get_last_log_message() is None
 
     @mock.patch.object(AwsLogsHook, "conn")
-    def test_get_last_log_message_with_log_events(self, log_conn_mock):
+    def test_get_last_log_message_with_log_events(self, log_conn_mock) -> None:
         log_conn_mock.get_log_events.return_value = {
             "events": [
                 {"timestamp": 1617400267123, "message": "Last"},
@@ -160,7 +160,7 @@ class TestAwsTaskLogFetcher:
         assert self.log_fetcher.get_last_log_message() == "Last"
 
     @mock.patch.object(AwsLogsHook, "conn")
-    def test_get_last_log_messages_with_log_events(self, log_conn_mock):
+    def test_get_last_log_messages_with_log_events(self, log_conn_mock) -> None:
         log_conn_mock.get_log_events.return_value = {
             "events": [
                 {"timestamp": 1617400267123, "message": "First"},
@@ -171,11 +171,11 @@ class TestAwsTaskLogFetcher:
         assert self.log_fetcher.get_last_log_messages(2) == ["First", "Second", "Third"]
 
     @mock.patch.object(AwsLogsHook, "conn")
-    def test_get_last_log_messages_with_no_log_events(self, mock_conn):
+    def test_get_last_log_messages_with_no_log_events(self, mock_conn) -> None:
         assert self.log_fetcher.get_last_log_messages(2) == []
 
     @mock.patch.object(AwsLogsHook, "conn")
-    def test_get_last_log_messages_with_missing_log_stream(self, log_conn_mock):
+    def test_get_last_log_messages_with_missing_log_stream(self, log_conn_mock) -> None:
         log_conn_mock.get_log_events.side_effect = ClientError(
             {"Error": {"Code": "ResourceNotFoundException"}}, "GetLogEvents"
         )
@@ -204,7 +204,7 @@ class TestAwsTaskLogFetcher:
             iter([]),
         ),
     )
-    def test_run_with_log_level_detection(self, get_log_events_mock):
+    def test_run_with_log_level_detection(self, get_log_events_mock) -> None:
         with mock.patch.object(self.log_fetcher._event, "wait", side_effect=(False, True)):
             self.log_fetcher.run()
 
@@ -242,7 +242,7 @@ class TestParseLogLevel:
             "json-level-field-uppercase",
         ],
     )
-    def test_json_structured_logs(self, message, expected_level):
+    def test_json_structured_logs(self, message, expected_level) -> None:
         assert _parse_log_level(message) == expected_level
 
     @pytest.mark.parametrize(
@@ -270,7 +270,7 @@ class TestParseLogLevel:
             "prefix-info-dash",
         ],
     )
-    def test_plain_text_prefix(self, message, expected_level):
+    def test_plain_text_prefix(self, message, expected_level) -> None:
         assert _parse_log_level(message) == expected_level
 
     @pytest.mark.parametrize(
@@ -290,5 +290,5 @@ class TestParseLogLevel:
             "invalid-json",
         ],
     )
-    def test_defaults_to_info(self, message):
+    def test_defaults_to_info(self, message) -> None:
         assert _parse_log_level(message) == logging.INFO

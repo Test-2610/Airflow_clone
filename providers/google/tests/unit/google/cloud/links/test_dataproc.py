@@ -57,7 +57,7 @@ def _legacy_link_instance_with_warning():
 
 
 class TestDataprocLink:
-    def test_persist(self):
+    def test_persist(self) -> None:
         mock_context = mock.MagicMock()
 
         DataprocLink.persist(
@@ -78,7 +78,7 @@ class TestDataprocLink:
             },
         )
 
-    def test_get_link_formats_the_xcom_url(self):
+    def test_get_link_formats_the_xcom_url(self) -> None:
         link = DataprocLink()
         conf = {
             "url": LEGACY_JOB_URL_TEMPLATE,
@@ -95,7 +95,7 @@ class TestDataprocLink:
             == "https://console.cloud.google.com/dataproc/jobs/test-job-1?region=us-central1&project=test-project"
         )
 
-    def test_get_link_returns_empty_string_when_xcom_missing(self):
+    def test_get_link_returns_empty_string_when_xcom_missing(self) -> None:
         link = DataprocLink()
 
         with mock.patch("airflow.providers.google.cloud.links.dataproc.XCom.get_value", return_value=None):
@@ -105,11 +105,11 @@ class TestDataprocLink:
 
 
 class TestDataprocListLink:
-    def test_instantiation_warns_about_deprecation(self):
+    def test_instantiation_warns_about_deprecation(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning):
             DataprocListLink()
 
-    def test_persist(self):
+    def test_persist(self) -> None:
         mock_context = mock.MagicMock()
 
         DataprocListLink.persist(
@@ -123,7 +123,7 @@ class TestDataprocListLink:
             value={"project_id": TEST_PROJECT_ID, "url": LEGACY_BATCHES_URL_TEMPLATE},
         )
 
-    def test_get_link_formats_the_xcom_url(self):
+    def test_get_link_formats_the_xcom_url(self) -> None:
         link = _legacy_link_instance_with_warning()
         conf = {"url": LEGACY_BATCHES_URL_TEMPLATE, "project_id": TEST_PROJECT_ID}
 
@@ -134,7 +134,7 @@ class TestDataprocListLink:
 
 
 class TestDataprocClusterLink:
-    def test_get_link(self):
+    def test_get_link(self) -> None:
         result = DataprocClusterLink()._format_link(
             cluster_id="test-cluster", region=TEST_REGION, project_id=TEST_PROJECT_ID
         )
@@ -144,7 +144,7 @@ class TestDataprocClusterLink:
 
 
 class TestDataprocJobLink:
-    def test_get_link(self):
+    def test_get_link(self) -> None:
         result = DataprocJobLink()._format_link(
             job_id="test-job-1", region=TEST_REGION, project_id=TEST_PROJECT_ID
         )
@@ -152,7 +152,7 @@ class TestDataprocJobLink:
 
 
 class TestDataprocWorkflowLink:
-    def test_get_link(self):
+    def test_get_link(self) -> None:
         result = DataprocWorkflowLink()._format_link(
             region=TEST_REGION, workflow_id="test-workflow-1", project_id=TEST_PROJECT_ID
         )
@@ -162,7 +162,7 @@ class TestDataprocWorkflowLink:
 
 
 class TestDataprocWorkflowTemplateLink:
-    def test_get_link(self):
+    def test_get_link(self) -> None:
         result = DataprocWorkflowTemplateLink()._format_link(
             region=TEST_REGION, workflow_template_id="test-template-1", project_id=TEST_PROJECT_ID
         )
@@ -172,7 +172,7 @@ class TestDataprocWorkflowTemplateLink:
 
 
 class TestDataprocBatchLink:
-    def test_get_link(self):
+    def test_get_link(self) -> None:
         # Note the template orders the path elements as "region, batch", not "batch, region".
         result = DataprocBatchLink()._format_link(
             region=TEST_REGION, batch_id="test-batch-1", project_id=TEST_PROJECT_ID
@@ -183,17 +183,17 @@ class TestDataprocBatchLink:
 
 
 class TestDataprocBatchesListLink:
-    def test_get_link(self):
+    def test_get_link(self) -> None:
         result = DataprocBatchesListLink()._format_link(project_id=TEST_PROJECT_ID)
         assert result == BASE_LINK + "/dataproc/batches?project=test-project"
 
 
 class TestDeprecatedModuleAlias:
-    def test_legacy_alias_warns_and_resolves_to_new_constant(self):
+    def test_legacy_alias_warns_and_resolves_to_new_constant(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning):
             alias = getattr(dataproc, "DATAPROC_JOB_LOG_LINK")
         assert alias == dataproc.DATAPROC_JOB_LINK
 
-    def test_unknown_attribute_raises(self):
+    def test_unknown_attribute_raises(self) -> None:
         with pytest.raises(AttributeError):
             getattr(dataproc, "DATAPROC_UNKNOWN_LINK")

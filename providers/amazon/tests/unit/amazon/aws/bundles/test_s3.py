@@ -117,7 +117,7 @@ def setup_connections(create_connection_without_db):
 
 @pytest.mark.skipif(not airflow.version.version.strip().startswith("3"), reason="Airflow >=3.0.0 test")
 class TestS3DagBundle:
-    def test_view_url_generates_presigned_url(self):
+    def test_view_url_generates_presigned_url(self) -> None:
         bundle = S3DagBundle(
             name="test", aws_conn_id=AWS_CONN_ID_DEFAULT, prefix="project1/dags", bucket_name=S3_BUCKET_NAME
         )
@@ -125,14 +125,14 @@ class TestS3DagBundle:
         url: str = bundle.view_url("test_version")
         assert url.startswith("https://my-airflow-dags-bucket.s3.amazonaws.com/project1/dags")
 
-    def test_view_url_template_generates_presigned_url(self):
+    def test_view_url_template_generates_presigned_url(self) -> None:
         bundle = S3DagBundle(
             name="test", aws_conn_id=AWS_CONN_ID_DEFAULT, prefix="project1/dags", bucket_name=S3_BUCKET_NAME
         )
         url: str = bundle.view_url_template()
         assert url.startswith("https://my-airflow-dags-bucket.s3.amazonaws.com/project1/dags")
 
-    def test_supports_versioning(self):
+    def test_supports_versioning(self) -> None:
         bundle = S3DagBundle(
             name="test", aws_conn_id=AWS_CONN_ID_DEFAULT, prefix="project1/dags", bucket_name=S3_BUCKET_NAME
         )
@@ -146,13 +146,13 @@ class TestS3DagBundle:
         with pytest.raises(AirflowException, match="S3 url with version is not supported"):
             bundle.view_url("test_version")
 
-    def test_correct_bundle_path_used(self):
+    def test_correct_bundle_path_used(self) -> None:
         bundle = S3DagBundle(
             name="test", aws_conn_id=AWS_CONN_ID_DEFAULT, prefix="project1_dags", bucket_name="airflow_dags"
         )
         assert str(bundle.base_dir) == str(bundle.s3_dags_dir)
 
-    def test_s3_bucket_and_prefix_validated(self, s3_bucket):
+    def test_s3_bucket_and_prefix_validated(self, s3_bucket) -> None:
         hook = S3Hook(aws_conn_id=AWS_CONN_ID_DEFAULT)
         assert hook.check_for_bucket(s3_bucket.name) is True
 
@@ -194,7 +194,7 @@ class TestS3DagBundle:
         bundle.initialize()
         assert bundle.s3_hook.region_name == AWS_CONN_ID_REGION
 
-    def test_refresh(self, s3_bucket, s3_client):
+    def test_refresh(self, s3_bucket, s3_client) -> None:
         bundle = S3DagBundle(
             name="test",
             aws_conn_id=AWS_CONN_ID_WITH_REGION,
@@ -216,7 +216,7 @@ class TestS3DagBundle:
         assert bundle._log.debug.call_count == 3
         assert bundle._log.debug.call_args_list == [download_log_call, download_log_call, download_log_call]
 
-    def test_refresh_without_prefix(self, s3_bucket, s3_client):
+    def test_refresh_without_prefix(self, s3_bucket, s3_client) -> None:
         bundle = S3DagBundle(
             name="test",
             aws_conn_id=AWS_CONN_ID_WITH_REGION,
@@ -232,7 +232,7 @@ class TestS3DagBundle:
         assert bundle._log.debug.call_count == 2
         assert bundle._log.debug.call_args_list == [download_log_call, download_log_call]
 
-    def test_refresh_skips_key_mapping_to_bundle_root(self, s3_client):
+    def test_refresh_skips_key_mapping_to_bundle_root(self, s3_client) -> None:
         s3_client.create_bucket(Bucket=S3_BUCKET_NAME)
         s3_client.put_object(Bucket=S3_BUCKET_NAME, Key="dags/old.py", Body=b"old content")
         bundle = S3DagBundle(name="test", bucket_name=S3_BUCKET_NAME, prefix="dags")
@@ -252,7 +252,7 @@ class TestS3DagBundle:
 
     @pytest.mark.parametrize("prefix", ["dags", "dags/", "project/dags", "project/dags/"])
     @pytest.mark.parametrize("extra_suffix", ["_archive/other.py", pytest.param("", id="key_equals_prefix")])
-    def test_refresh_uses_directory_prefix(self, s3_client, prefix, extra_suffix):
+    def test_refresh_uses_directory_prefix(self, s3_client, prefix, extra_suffix) -> None:
         s3_client.create_bucket(Bucket=S3_BUCKET_NAME)
         directory = prefix.rstrip("/")
         old_key = f"{directory}/nested/old.py"
@@ -294,14 +294,14 @@ class TestS3ArchiveDagBundle:
             bucket_name=S3_BUCKET_NAME,
         )
 
-    def test_view_url_template_points_at_archive(self):
+    def test_view_url_template_points_at_archive(self) -> None:
         bundle = self._archive_bundle()
         assert (
             bundle.view_url_template()
             == f"https://{S3_BUCKET_NAME}.s3.{AWS_CONN_ID_REGION}.amazonaws.com/{S3_ARCHIVE_KEY}"
         )
 
-    def test_supports_versioning(self):
+    def test_supports_versioning(self) -> None:
         bundle = self._archive_bundle()
         assert S3ArchiveDagBundle.supports_versioning is False
         bundle.version = "test_version"
@@ -310,7 +310,7 @@ class TestS3ArchiveDagBundle:
         with pytest.raises(AirflowException, match="S3 url with version is not supported"):
             bundle.view_url("test_version")
 
-    def test_refresh_from_archive(self, s3_bucket, s3_client):
+    def test_refresh_from_archive(self, s3_bucket, s3_client) -> None:
         archive = _make_archive({"dag_01.py": b"test data", "subproject1/dag_a.py": b"test data"})
         s3_client.put_object(Bucket=S3_BUCKET_NAME, Key=S3_ARCHIVE_KEY, Body=archive)
 
@@ -334,7 +334,7 @@ class TestS3ArchiveDagBundle:
         assert not (bundle.path / S3_BUCKET_PREFIX / "dag_02.py").exists()
         assert not (bundle.path / "dag_02.py").exists()
 
-    def test_refresh_from_archive_skips_staging_when_etag_unchanged(self, s3_bucket, s3_client):
+    def test_refresh_from_archive_skips_staging_when_etag_unchanged(self, s3_bucket, s3_client) -> None:
         archive = _make_archive({"dag_01.py": b"test data"})
         s3_client.put_object(Bucket=S3_BUCKET_NAME, Key=S3_ARCHIVE_KEY, Body=archive)
 
@@ -404,7 +404,7 @@ class TestS3ArchiveDagBundle:
         assert recorded
         assert (bundle.path / "dag_01.py").read_bytes() == b"test data"
 
-    def test_prefix_refresh_drops_archive_etag_marker(self, s3_bucket, s3_client):
+    def test_prefix_refresh_drops_archive_etag_marker(self, s3_bucket, s3_client) -> None:
         archive = _make_archive({"archive_only.py": b"from archive"})
         s3_client.put_object(Bucket=S3_BUCKET_NAME, Key=S3_ARCHIVE_KEY, Body=archive)
 
@@ -432,7 +432,7 @@ class TestS3ArchiveDagBundle:
         assert not (archive_bundle.path / "dag_01.py").exists()
         assert (archive_bundle.path / ".archive_etag").is_file()
 
-    def test_initialize_fails_when_archive_is_missing(self, s3_bucket, s3_client):
+    def test_initialize_fails_when_archive_is_missing(self, s3_bucket, s3_client) -> None:
         bundle = self._archive_bundle()
         with pytest.raises(ClientError) as exc_info:
             bundle.initialize()
@@ -485,7 +485,7 @@ class TestS3ArchiveDagBundle:
         assert (bundle.path / "dag_01.py").read_text() == "old"
         assert not list(bundle.base_dir.glob("archive-staging-*"))
 
-    def test_refresh_removes_only_this_bundles_stale_staging_dir(self, s3_bucket, s3_client):
+    def test_refresh_removes_only_this_bundles_stale_staging_dir(self, s3_bucket, s3_client) -> None:
         archive = _make_archive({"dag_01.py": b"test data"})
         s3_client.put_object(Bucket=S3_BUCKET_NAME, Key=S3_ARCHIVE_KEY, Body=archive)
         bundle = self._archive_bundle()
@@ -531,7 +531,7 @@ class TestS3ArchiveDagBundle:
         assert recorded[0]["IfMatch"] == etag
         assert (bundle.path / "dag_01.py").is_file()
 
-    def test_refresh_keeps_bundle_when_archive_etag_no_longer_matches(self, s3_bucket, s3_client):
+    def test_refresh_keeps_bundle_when_archive_etag_no_longer_matches(self, s3_bucket, s3_client) -> None:
         s3_client.put_object(
             Bucket=S3_BUCKET_NAME, Key=S3_ARCHIVE_KEY, Body=_make_archive({"dag_01.py": b"test data"})
         )
@@ -550,7 +550,7 @@ class TestS3ArchiveDagBundle:
         assert (bundle.path / "dag_01.py").is_file()
         assert not list(bundle.base_dir.glob("archive-staging-*"))
 
-    def test_refresh_rejects_archive_member_that_escapes_bundle(self, mocked_s3_resource, s3_client):
+    def test_refresh_rejects_archive_member_that_escapes_bundle(self, mocked_s3_resource, s3_client) -> None:
         mocked_s3_resource.create_bucket(Bucket=S3_BUCKET_NAME)
         s3_client.put_object(
             Bucket=S3_BUCKET_NAME, Key=S3_ARCHIVE_KEY, Body=_make_archive({"dag_01.py": b"kept"})
@@ -570,7 +570,7 @@ class TestS3ArchiveDagBundle:
         assert not list(bundle.base_dir.rglob("escape.py"))
         assert not list(bundle.base_dir.glob("archive-staging-*"))
 
-    def test_archive_key_requires_tar_data_filter(self, monkeypatch):
+    def test_archive_key_requires_tar_data_filter(self, monkeypatch) -> None:
         monkeypatch.delattr(tarfile, "data_filter", raising=False)
         with pytest.raises(RuntimeError, match="3.11.4"):
             self._archive_bundle()

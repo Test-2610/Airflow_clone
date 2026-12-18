@@ -38,7 +38,7 @@ class TestMongoSensor:
         self.context = Context()
 
     @patch("airflow.providers.mongo.sensors.mongo.MongoHook", spec=MongoHook)
-    def test_execute_operator(self, mock_mongo_hook_constructor):
+    def test_execute_operator(self, mock_mongo_hook_constructor) -> None:
         test_collection = "coll"
         test_query = {"test_key": "test"}
         test_conn_id = "mongo_default"

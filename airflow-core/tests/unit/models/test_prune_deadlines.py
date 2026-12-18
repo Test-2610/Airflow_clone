@@ -88,7 +88,7 @@ class TestPruneDeadlines:
     def teardown_method():
         _clean_db()
 
-    def test_handle_miss_then_prune_does_not_delete_missed(self, dagrun, session):
+    def test_handle_miss_then_prune_does_not_delete_missed(self, dagrun, session) -> None:
         """
         Inverse race: handle_miss marks the deadline missed and queues the callback
         BEFORE the on-time prune runs. prune must NOT delete a deadline already marked

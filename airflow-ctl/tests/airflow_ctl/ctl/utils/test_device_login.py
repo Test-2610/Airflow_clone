@@ -111,11 +111,11 @@ def _make_request_token(*outcomes: str | httpx.HTTPError) -> mock.Mock:
         pytest.param(_status_error(403, json={"detail": "authorization_pending"}), None, id="not-400"),
     ],
 )
-def test_find_oauth_error(error, expected):
+def test_find_oauth_error(error, expected) -> None:
     assert _find_oauth_error(error) == expected
 
 
-def test_show_device_code(capsys):
+def test_show_device_code(capsys) -> None:
     _show_device_code(AUTHORIZATION.model_copy(update={"user_code": "[bold]X"}))
 
     captured = capsys.readouterr()
@@ -131,7 +131,7 @@ def test_show_device_code(capsys):
         pytest.param(_status_error(429, text="Too Many Requests"), id="rate-limited"),
     ],
 )
-def test_wait_for_device_token(clock, slow_down, capsys):
+def test_wait_for_device_token(clock, slow_down, capsys) -> None:
     request_token = _make_request_token(
         _status_error(400, json={"detail": "authorization_pending"}),
         slow_down,
@@ -156,7 +156,7 @@ def test_wait_for_device_token(clock, slow_down, capsys):
         pytest.param(_status_error(504, text="Gateway Timeout"), id="proxy-gateway-timeout"),
     ],
 )
-def test_wait_for_device_token_polls_less_often_after_transient_error(clock, error):
+def test_wait_for_device_token_polls_less_often_after_transient_error(clock, error) -> None:
     request_token = _make_request_token(
         error,
         error,
@@ -177,7 +177,7 @@ def test_wait_for_device_token_polls_less_often_after_transient_error(clock, err
         pytest.param(90, 1, [90, 90], id="interval-above-cap"),
     ],
 )
-def test_wait_for_device_token_backoff_is_capped(clock, interval, failures, expected_sleeps):
+def test_wait_for_device_token_backoff_is_capped(clock, interval, failures, expected_sleeps) -> None:
     request_token = _make_request_token(*[httpx.ConnectError("connection refused")] * failures, "TOKEN")
 
     token = wait_for_device_token(
@@ -197,7 +197,7 @@ def test_wait_for_device_token_backoff_is_capped(clock, interval, failures, expe
         pytest.param("expired_token", "The code expired", id="expired-token"),
     ],
 )
-def test_wait_for_device_token_stops_on_final_error(clock, error, message):
+def test_wait_for_device_token_stops_on_final_error(clock, error, message) -> None:
     request_token = _make_request_token(_status_error(400, json={"detail": error}))
 
     with pytest.raises(AirflowCtlDeviceCodeLoginException, match=message):
@@ -215,7 +215,7 @@ def test_wait_for_device_token_stops_on_final_error(clock, error, message):
         ),
     ],
 )
-def test_wait_for_device_token_code_used_after_failed_poll(clock, failures):
+def test_wait_for_device_token_code_used_after_failed_poll(clock, failures) -> None:
     request_token = _make_request_token(*failures, _status_error(403, json={"detail": "Invalid device code"}))
 
     with pytest.raises(AirflowCtlDeviceCodeLoginException, match="Run the login again"):
@@ -230,7 +230,7 @@ def test_wait_for_device_token_code_used_after_failed_poll(clock, failures):
         pytest.param(httpx.PoolTimeout("timed out"), id="pool-timeout"),
     ],
 )
-def test_wait_for_device_token_code_rejected_after_unsent_poll(clock, failure):
+def test_wait_for_device_token_code_rejected_after_unsent_poll(clock, failure) -> None:
     rejection = _status_error(403, json={"detail": "Invalid device code"})
     request_token = _make_request_token(failure, rejection)
 
@@ -250,7 +250,7 @@ def test_wait_for_device_token_code_rejected_after_unsent_poll(clock, failure):
         pytest.param(_status_error(400, json={"detail": "slow_down"}), id="slow-down"),
     ],
 )
-def test_wait_for_device_token_code_rejected_after_poll_recovered(clock, answer):
+def test_wait_for_device_token_code_rejected_after_poll_recovered(clock, answer) -> None:
     rejection = _status_error(403, json={"detail": "Invalid device code"})
     request_token = _make_request_token(_status_error(503, text="Service Unavailable"), answer, rejection)
 
@@ -268,7 +268,7 @@ def test_wait_for_device_token_code_rejected_after_poll_recovered(clock, answer)
         pytest.param(_status_error(500, json={"detail": "Keycloak refused the request"}), id="server-error"),
     ],
 )
-def test_wait_for_device_token_raises_other_errors(clock, error):
+def test_wait_for_device_token_raises_other_errors(clock, error) -> None:
     request_token = _make_request_token(error)
 
     with pytest.raises(httpx.HTTPStatusError) as exc_info:
@@ -309,7 +309,7 @@ def test_wait_for_device_token_times_out(clock, timeout, expires_in, expected_re
     assert clock.now <= min(timeout, expires_in)
 
 
-def test_wait_for_device_token_does_not_poll_after_late_sleep(clock):
+def test_wait_for_device_token_does_not_poll_after_late_sleep(clock) -> None:
     clock.oversleep = 8
     request_token = mock.create_autospec(_request_token)
 
@@ -319,7 +319,7 @@ def test_wait_for_device_token_does_not_poll_after_late_sleep(clock):
     request_token.assert_not_called()
 
 
-def test_wait_for_device_token_polls_when_timeout_just_fits_one_poll(clock):
+def test_wait_for_device_token_polls_when_timeout_just_fits_one_poll(clock) -> None:
     clock.tick = 0.001
     request_token = _make_request_token("TOKEN")
 
@@ -348,7 +348,7 @@ def test_wait_for_device_token_polls_once_more_before_deadline_after_backoff(clo
     assert polls[-5:] == [(180, 120), (190, 110), (210, 90), (250, 50), (295, 5)]
 
 
-def test_wait_for_device_token_reports_rate_limiting(clock, capsys):
+def test_wait_for_device_token_reports_rate_limiting(clock, capsys) -> None:
     request_token = mock.create_autospec(
         _request_token, side_effect=_status_error(429, text="Too Many Requests")
     )
@@ -364,7 +364,7 @@ def test_wait_for_device_token_reports_rate_limiting(clock, capsys):
     assert warnings == ["Polling failed (429 Too Many Requests), still waiting..."]
 
 
-def test_wait_for_device_token_reports_failed_polls(clock, capsys):
+def test_wait_for_device_token_reports_failed_polls(clock, capsys) -> None:
     request_token = _make_request_token(
         httpx.ConnectError("connection refused"),
         httpx.ConnectError("connection refused"),

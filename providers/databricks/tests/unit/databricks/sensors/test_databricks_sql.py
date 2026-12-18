@@ -63,7 +63,7 @@ class TestDatabricksSqlSensor:
             poke_interval=15,
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.sensor.databricks_conn_id == "databricks_default"
         assert self.sensor.task_id == "db-sensor"
         assert self.sensor._sql_warehouse_name == "sql_warehouse_default"
@@ -73,11 +73,11 @@ class TestDatabricksSqlSensor:
         argnames=("sensor_poke_result", "expected_poke_result"), argvalues=[(True, True), (False, False)]
     )
     @patch.object(DatabricksSqlSensor, "poke")
-    def test_poke(self, mock_poke, sensor_poke_result, expected_poke_result):
+    def test_poke(self, mock_poke, sensor_poke_result, expected_poke_result) -> None:
         mock_poke.return_value = sensor_poke_result
         assert self.sensor.poke({}) == expected_poke_result
 
-    def test_sql_warehouse_http_path(self):
+    def test_sql_warehouse_http_path(self) -> None:
         """Neither SQL warehouse name not HTTP path has been specified."""
         _sensor_without_sql_warehouse_http = DatabricksSqlSensor(
             task_id="task2",
@@ -92,7 +92,7 @@ class TestDatabricksSqlSensor:
         with pytest.raises(AirflowException):
             _sensor_without_sql_warehouse_http._get_results()
 
-    def test_fail__get_results(self):
+    def test_fail__get_results(self) -> None:
         self.sensor._http_path = None
         self.sensor._sql_warehouse_name = None
         with pytest.raises(
@@ -111,32 +111,32 @@ class TestDatabricksSqlSensor:
             **kwargs,
         )
 
-    def test_query_tags_defaults(self):
+    def test_query_tags_defaults(self) -> None:
         sensor = self._make_sensor()
         assert sensor.query_tags == {}
         assert sensor.include_airflow_query_tags is True
 
-    def test_query_tags_in_template_fields(self):
+    def test_query_tags_in_template_fields(self) -> None:
         assert "query_tags" in DatabricksSqlSensor.template_fields
 
-    def test_query_tags_stored(self):
+    def test_query_tags_stored(self) -> None:
         sensor = self._make_sensor(query_tags={"env": "prod"})
         assert sensor.query_tags == {"env": "prod"}
 
-    def test_poke_sets_query_tags_on_hook(self):
+    def test_poke_sets_query_tags_on_hook(self) -> None:
         sensor = self._make_sensor(query_tags={"env": "test"}, include_airflow_query_tags=False)
         with patch.object(sensor, "_get_results", return_value=True) as mock_results:
             sensor.poke(context=None)
         assert sensor.hook.query_tags == {"env": "test"}
         mock_results.assert_called_once()
 
-    def test_poke_no_tags_when_disabled_and_no_custom(self):
+    def test_poke_no_tags_when_disabled_and_no_custom(self) -> None:
         sensor = self._make_sensor(include_airflow_query_tags=False)
         with patch.object(sensor, "_get_results", return_value=True):
             sensor.poke(context=None)
         assert sensor.hook.query_tags is None
 
-    def test_poke_includes_airflow_tags_from_context(self):
+    def test_poke_includes_airflow_tags_from_context(self) -> None:
         sensor = self._make_sensor(query_tags={"custom": "value"})
         mock_ti = mock.MagicMock(spec=["dag_id", "task_id", "run_id", "try_number", "map_index"])
         mock_ti.dag_id = "my_dag"
@@ -155,7 +155,7 @@ class TestDatabricksSqlSensor:
         assert tags["airflow_task_id"] == "my_task"
         assert tags["custom"] == "value"
 
-    def test_custom_tags_override_airflow_tags(self):
+    def test_custom_tags_override_airflow_tags(self) -> None:
         sensor = self._make_sensor(query_tags={"airflow_dag_id": "overridden"})
         mock_ti = mock.MagicMock(spec=["dag_id", "task_id", "run_id", "try_number", "map_index"])
         mock_ti.dag_id = "original"

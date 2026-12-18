@@ -65,7 +65,7 @@ def fake_conn(monkeypatch):
 
 
 class TestAwsBaseOperator:
-    def test_default_parameters(self):
+    def test_default_parameters(self) -> None:
         op = FakeS3Operator(task_id="fake_task_id")
         msg = "Attention! Changes in default parameters might produce breaking changes in multiple operators"
         assert op.aws_conn_id == "aws_default", msg
@@ -73,7 +73,7 @@ class TestAwsBaseOperator:
         assert op.verify is None, msg
         assert op.botocore_config is None, msg
 
-    def test_parameters(self):
+    def test_parameters(self) -> None:
         op = FakeS3Operator(
             task_id="fake-task-id",
             aws_conn_id=TEST_CONN,
@@ -111,20 +111,20 @@ class TestAwsBaseOperator:
             pytest.param({}, id="default-only"),
         ],
     )
-    def test_execute(self, op_kwargs, dag_maker):
+    def test_execute(self, op_kwargs, dag_maker) -> None:
         with dag_maker("test_aws_base_operator", serialized=True):
             FakeS3Operator(task_id="fake-task-id", **op_kwargs)
 
         dag_maker.run_ti("fake-task-id")
 
-    def test_no_aws_hook_class_attr(self):
+    def test_no_aws_hook_class_attr(self) -> None:
         class NoAwsHookClassOperator(AwsBaseOperator): ...
 
         error_match = r"Class attribute 'NoAwsHookClassOperator\.aws_hook_class' should be set"
         with pytest.raises(AttributeError, match=error_match):
             NoAwsHookClassOperator(task_id="fake-task-id")
 
-    def test_aws_hook_class_wrong_hook_type(self):
+    def test_aws_hook_class_wrong_hook_type(self) -> None:
         class WrongHookOperator(AwsBaseOperator):
             aws_hook_class = BaseHook
 
@@ -134,7 +134,7 @@ class TestAwsBaseOperator:
         with pytest.raises(AttributeError, match=error_match):
             WrongHookOperator(task_id="fake-task-id")
 
-    def test_aws_hook_class_class_instance(self):
+    def test_aws_hook_class_class_instance(self) -> None:
         class SoWrongOperator(AwsBaseOperator):
             aws_hook_class = FakeS3Hook()
 

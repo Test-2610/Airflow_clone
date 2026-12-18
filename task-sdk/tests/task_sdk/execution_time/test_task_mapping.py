@@ -33,7 +33,7 @@ from airflow.sdk.execution_time.task_mapping import (
 class TestFindCommonAncestorMappedGroup:
     """Tests for _find_common_ancestor_mapped_group function."""
 
-    def test_no_common_group_different_dags(self):
+    def test_no_common_group_different_dags(self) -> None:
         """Tasks in different DAGs should return None."""
         with DAG("dag1"):
             op1 = BaseOperator(task_id="op1")
@@ -44,7 +44,7 @@ class TestFindCommonAncestorMappedGroup:
         result = _find_common_ancestor_mapped_group(op1, op2)
         assert result is None
 
-    def test_no_common_group_no_mapped_groups(self):
+    def test_no_common_group_no_mapped_groups(self) -> None:
         """Tasks not in any mapped group should return None."""
         with DAG("dag1"):
             op1 = BaseOperator(task_id="op1")
@@ -53,7 +53,7 @@ class TestFindCommonAncestorMappedGroup:
         result = _find_common_ancestor_mapped_group(op1, op2)
         assert result is None
 
-    def test_no_dag_returns_none(self):
+    def test_no_dag_returns_none(self) -> None:
         """Tasks without DAG should return None."""
         op1 = BaseOperator(task_id="op1")
         op2 = BaseOperator(task_id="op2")
@@ -66,7 +66,7 @@ class TestFindCommonAncestorMappedGroup:
 class TestIsFurtherMappedInside:
     """Tests for _is_further_mapped_inside function."""
 
-    def test_mapped_operator_returns_true(self):
+    def test_mapped_operator_returns_true(self) -> None:
         """A mapped operator should return True."""
         with DAG("dag1"):
             with TaskGroup("tg") as tg:
@@ -78,7 +78,7 @@ class TestIsFurtherMappedInside:
         result = _is_further_mapped_inside(op, tg)
         assert result is True
 
-    def test_non_mapped_operator_returns_false(self):
+    def test_non_mapped_operator_returns_false(self) -> None:
         """A non-mapped operator with no mapped parent groups should return False."""
         with DAG("dag1"):
             with TaskGroup("tg") as tg:
@@ -91,7 +91,7 @@ class TestIsFurtherMappedInside:
 class TestGetTiCountForTask:
     """Tests for get_ti_count_for_task function."""
 
-    def test_queries_supervisor(self, mock_supervisor_comms):
+    def test_queries_supervisor(self, mock_supervisor_comms) -> None:
         """Should send GetTICount message to supervisor with task_ids."""
         from airflow.sdk.execution_time.comms import TICount
 
@@ -110,7 +110,7 @@ class TestGetTiCountForTask:
 class TestGetRelevantMapIndexes:
     """Tests for get_relevant_map_indexes function."""
 
-    def test_returns_none_when_no_ti_count(self):
+    def test_returns_none_when_no_ti_count(self) -> None:
         """Should return None when ti_count is 0 or None."""
         with DAG("dag1"):
             op1 = BaseOperator(task_id="op1")
@@ -126,7 +126,7 @@ class TestGetRelevantMapIndexes:
         )
         assert result is None
 
-    def test_returns_none_when_no_common_ancestor(self):
+    def test_returns_none_when_no_common_ancestor(self) -> None:
         """Should return None when tasks have no common mapped ancestor."""
         with DAG("dag1"):
             op1 = BaseOperator(task_id="op1")
@@ -142,7 +142,7 @@ class TestGetRelevantMapIndexes:
         )
         assert result is None
 
-    def test_same_mapped_group_returns_single_index(self, mock_supervisor_comms):
+    def test_same_mapped_group_returns_single_index(self, mock_supervisor_comms) -> None:
         """Tasks in same mapped group should get single index matching their map_index."""
         with DAG("dag1"):
             with TaskGroup("tg"):
@@ -170,7 +170,7 @@ class TestGetRelevantMapIndexes:
         )
         assert result == 1
 
-    def test_unmapped_task_pulling_from_mapped_returns_none(self):
+    def test_unmapped_task_pulling_from_mapped_returns_none(self) -> None:
         """Unmapped task pulling from mapped upstream should return None (pull all)."""
         with DAG("dag1"):
             op1 = BaseOperator(task_id="op1")

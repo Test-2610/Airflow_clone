@@ -33,7 +33,7 @@ class TestSparkPySparkOperator:
         args = {"owner": "airflow", "start_date": DEFAULT_DATE}
         self.dag = DAG("test_dag_id", schedule=None, default_args=args)
 
-    def test_execute(self):
+    def test_execute(self) -> None:
         def my_spark_fn(spark):
             pass
 

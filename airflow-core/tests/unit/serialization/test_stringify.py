@@ -51,7 +51,7 @@ class Thing:
 
 class TestStringify:
     # Existing ported over tests
-    def test_stringify(self):
+    def test_stringify(self) -> None:
         i = V(W(10), ["l1", "l2"], (1, 2), 10)
         e = serialize(i)
         s = stringify(e)
@@ -67,7 +67,7 @@ class TestStringify:
         s = stringify(e)
         assert "t=(1, 2)" in s
 
-    def test_stringify_quotes_string_fields(self):
+    def test_stringify_quotes_string_fields(self) -> None:
         """String field values are repr-quoted so they read like a Pydantic/dataclass instance."""
         e = {
             CLASSNAME: "mymod.MyClass",
@@ -79,7 +79,7 @@ class TestStringify:
         assert "age=30" in s
         assert "active=True" in s
 
-    def test_stringify_strips_dagbag_module_prefix(self):
+    def test_stringify_strips_dagbag_module_prefix(self) -> None:
         """DagBag's ``unusual_prefix_<sha>_`` is stripped from the displayed classname."""
         e = {
             CLASSNAME: "unusual_prefix_" + "a" * 40 + "_my_dag.MyModel",
@@ -98,12 +98,12 @@ class TestStringify:
             ([1], "dummy@version=1(1)"),
         ],
     )
-    def test_serde_stringify_primitives(self, value, expected):
+    def test_serde_stringify_primitives(self, value, expected) -> None:
         e = {CLASSNAME: "dummy", VERSION: 1, "__data__": value}
         assert stringify(e) == expected
 
     # New tests
-    def test_stringify_none(self):
+    def test_stringify_none(self) -> None:
         assert stringify(None) is None
 
     @pytest.mark.parametrize(
@@ -116,53 +116,53 @@ class TestStringify:
             3.14,
         ],
     )
-    def test_stringify_primitives(self, value):
+    def test_stringify_primitives(self, value) -> None:
         assert stringify(value) == value
 
-    def test_stringify_raw_list(self):
+    def test_stringify_raw_list(self) -> None:
         result = stringify([1, 2, 3])
         assert result == [1, 2, 3]
         assert isinstance(result, list)
 
-    def test_stringify_raw_tuple(self):
+    def test_stringify_raw_tuple(self) -> None:
         result = stringify((1, 2, 3))
         assert result == (1, 2, 3)
         assert isinstance(result, tuple)
 
-    def test_stringify_raw_set(self):
+    def test_stringify_raw_set(self) -> None:
         result = stringify({1, 2, 3})
         assert result == {1, 2, 3}
         assert isinstance(result, set)
 
-    def test_stringify_raw_frozenset(self):
+    def test_stringify_raw_frozenset(self) -> None:
         result = stringify(frozenset({1, 2, 3}))
         assert result == [1, 2, 3]
         assert isinstance(result, list)
 
-    def test_stringify_plain_dict(self):
+    def test_stringify_plain_dict(self) -> None:
         result = stringify({"key": "value", "num": 42})
         assert result == {"key": "value", "num": 42}
         assert isinstance(result, dict)
 
-    def test_stringify_serialized_tuple(self):
+    def test_stringify_serialized_tuple(self) -> None:
         e = {CLASSNAME: "builtins.tuple", VERSION: 1, "__data__": [1, 2, 3]}
         result = stringify(e)
         assert result == "(1,2,3)"
         assert isinstance(result, str)
 
-    def test_stringify_serialized_set(self):
+    def test_stringify_serialized_set(self) -> None:
         e = {CLASSNAME: "builtins.set", VERSION: 1, "__data__": [1, 2, 3]}
         result = stringify(e)
         assert result == "(1,2,3)"
         assert isinstance(result, str)
 
-    def test_stringify_serialized_frozenset(self):
+    def test_stringify_serialized_frozenset(self) -> None:
         e = {CLASSNAME: "builtins.frozenset", VERSION: 1, "__data__": [1, 2, 3]}
         result = stringify(e)
         assert result == "(1,2,3)"
         assert isinstance(result, str)
 
-    def test_stringify_nested_serialized(self):
+    def test_stringify_nested_serialized(self) -> None:
         e = {
             CLASSNAME: "test.Outer",
             VERSION: 1,
@@ -174,50 +174,50 @@ class TestStringify:
         assert "test.Outer@version=1" in result
         assert "inner=(1,2,3)" in result
 
-    def test_stringify_old_style_tuple(self):
+    def test_stringify_old_style_tuple(self) -> None:
         e = {"__type": "builtins.tuple", "__var": [1, 2, 3]}
         result = stringify(e)
         assert result == "(1,2,3)"
 
-    def test_stringify_old_style_dict(self):
+    def test_stringify_old_style_dict(self) -> None:
         e = {"__type": "dict", "__var": {"key": "value"}}
         result = stringify(e)
         assert result == {"key": "value"}
         assert isinstance(result, dict)
 
-    def test_stringify_list_with_serialized_tuple(self):
+    def test_stringify_list_with_serialized_tuple(self) -> None:
         e = [{CLASSNAME: "builtins.tuple", VERSION: 1, "__data__": [1, 2]}]
         result = stringify(e)
         assert result == ["(1,2)"]
         assert isinstance(result, list)
 
-    def test_stringify_dict_with_serialized_tuple(self):
+    def test_stringify_dict_with_serialized_tuple(self) -> None:
         e = {"key": {CLASSNAME: "builtins.tuple", VERSION: 1, "__data__": [1, 2]}}
         result = stringify(e)
         assert result == {"key": "(1,2)"}
         assert isinstance(result, dict)
 
-    def test_stringify_empty_list(self):
+    def test_stringify_empty_list(self) -> None:
         assert stringify([]) == []
 
-    def test_stringify_empty_tuple(self):
+    def test_stringify_empty_tuple(self) -> None:
         assert stringify(()) == ()
 
-    def test_stringify_empty_set(self):
+    def test_stringify_empty_set(self) -> None:
         assert stringify(set()) == set()
 
-    def test_stringify_empty_dict(self):
+    def test_stringify_empty_dict(self) -> None:
         assert stringify({}) == {}
 
-    def test_stringify_dict_with_none_value(self):
+    def test_stringify_dict_with_none_value(self) -> None:
         result = stringify({"key": None})
         assert result == {"key": None}
 
-    def test_stringify_list_with_none(self):
+    def test_stringify_list_with_none(self) -> None:
         result = stringify([None, 1, None])
         assert result == [None, 1, None]
 
-    def test_stringify_custom_object(self):
+    def test_stringify_custom_object(self) -> None:
         e = {
             CLASSNAME: "deltalake.table.DeltaTable",
             VERSION: 1,
@@ -228,12 +228,12 @@ class TestStringify:
         assert "table_uri='s3://bucket/path'" in result
         assert "version=0" in result
 
-    def test_stringify_empty_classname_error(self):
+    def test_stringify_empty_classname_error(self) -> None:
         e = {CLASSNAME: "", VERSION: 1, "__data__": {}}
         with pytest.raises(TypeError, match="classname cannot be empty"):
             stringify(e)
 
-    def test_stringify_already_deserialized_object(self):
+    def test_stringify_already_deserialized_object(self) -> None:
         class CustomObj:
             def __init__(self):
                 self.x = 10
@@ -242,17 +242,17 @@ class TestStringify:
         result = stringify(obj)
         assert result is obj
 
-    def test_stringify_nested_plain_dict(self):
+    def test_stringify_nested_plain_dict(self) -> None:
         e = {"outer": {"inner": "value", "num": 42}}
         result = stringify(e)
         assert result == {"outer": {"inner": "value", "num": 42}}
 
-    def test_stringify_recursive_collection(self):
+    def test_stringify_recursive_collection(self) -> None:
         e = [[1, 2], [3, 4]]
         result = stringify(e)
         assert result == [[1, 2], [3, 4]]
 
-    def test_stringify_dict_with_nested_serialized(self):
+    def test_stringify_dict_with_nested_serialized(self) -> None:
         e = {
             "key1": {CLASSNAME: "builtins.tuple", VERSION: 1, "__data__": [1, 2]},
             "key2": "value",
@@ -270,7 +270,7 @@ class TestStringify:
             ),
         ],
     )
-    def test_stringify_airflow_class_reads_like_repr(self, value):
+    def test_stringify_airflow_class_reads_like_repr(self, value) -> None:
         assert stringify(serialize(value)) == repr(value)
 
     @pytest.mark.parametrize(
@@ -285,7 +285,7 @@ class TestStringify:
             ),
         ],
     )
-    def test_stringify_airflow_class_data_shapes(self, data, expected):
+    def test_stringify_airflow_class_data_shapes(self, data, expected) -> None:
         assert (
             stringify({CLASSNAME: "airflow.sdk.definitions.asset.Thing", VERSION: 0, "__data__": data})
             == expected
@@ -305,7 +305,7 @@ class TestStringify:
             pytest.param([("a",), {"k": ("v", 1)}], id="tuples-in-list-and-dict"),
         ],
     )
-    def test_stringify_airflow_class_collection_fields_read_like_repr(self, field):
+    def test_stringify_airflow_class_collection_fields_read_like_repr(self, field) -> None:
         e = {
             CLASSNAME: "airflow.sdk.definitions.asset.Thing",
             VERSION: 0,
@@ -330,12 +330,12 @@ class TestStringify:
             pytest.param("s3://b", "ObjectStoragePath(...)", id="non-dict"),
         ],
     )
-    def test_stringify_airflow_class_with_custom_serialization_is_compact(self, data, expected):
+    def test_stringify_airflow_class_with_custom_serialization_is_compact(self, data, expected) -> None:
         e = {CLASSNAME: "airflow.sdk.io.path.ObjectStoragePath", VERSION: 1, "__data__": data}
         assert stringify(e) == expected
 
     @mock.patch("importlib.import_module", autospec=True)
-    def test_stringify_airflow_class_does_not_import_nested_class(self, import_module):
+    def test_stringify_airflow_class_does_not_import_nested_class(self, import_module) -> None:
         e = {
             CLASSNAME: "airflow.sdk.definitions.asset.Outer",
             VERSION: 1,

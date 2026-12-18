@@ -71,19 +71,19 @@ def client_permissions_reader(fab_app, user_permissions_reader):
 
 @pytest.mark.db_test
 class TestPermissionsView:
-    def test_action_model_view(self, client_permissions_reader, recwarn):
+    def test_action_model_view(self, client_permissions_reader, recwarn) -> None:
         resp = client_permissions_reader.get("/actions/list/", follow_redirects=True)
 
         _assert_dataset_deprecation_warning(recwarn)
         assert resp.status_code == 200
 
-    def test_permission_pair_model_view(self, client_permissions_reader, recwarn):
+    def test_permission_pair_model_view(self, client_permissions_reader, recwarn) -> None:
         resp = client_permissions_reader.get("/permissions/list/", follow_redirects=True)
 
         _assert_dataset_deprecation_warning(recwarn)
         assert resp.status_code == 200
 
-    def test_resource_model_view(self, client_permissions_reader, recwarn):
+    def test_resource_model_view(self, client_permissions_reader, recwarn) -> None:
         resp = client_permissions_reader.get("/resources/list/", follow_redirects=True)
 
         _assert_dataset_deprecation_warning(recwarn)

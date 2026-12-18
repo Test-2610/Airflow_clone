@@ -33,7 +33,7 @@ class TestGCSToGoogleSheets:
     @mock.patch("airflow.providers.google.suite.transfers.gcs_to_sheets.GSheetsHook")
     @mock.patch("airflow.providers.google.suite.transfers.gcs_to_sheets.NamedTemporaryFile")
     @mock.patch("airflow.providers.google.suite.transfers.gcs_to_sheets.csv.reader")
-    def test_execute(self, mock_reader, mock_tempfile, mock_sheet_hook, mock_gcs_hook):
+    def test_execute(self, mock_reader, mock_tempfile, mock_sheet_hook, mock_gcs_hook) -> None:
         filename = "file://97g23r"
         file_handle = mock.MagicMock()
         mock_tempfile.return_value.__enter__.return_value = file_handle

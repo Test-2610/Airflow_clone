@@ -35,20 +35,20 @@ def get_hostname():
 class TestGetHostname:
     @mock.patch("airflow.utils.net.getfqdn", return_value="first")
     @conf_vars({("core", "hostname_callable"): None})
-    def test_get_hostname_unset(self, mock_getfqdn):
+    def test_get_hostname_unset(self, mock_getfqdn) -> None:
         assert net.get_hostname() == "first"
 
     @conf_vars({("core", "hostname_callable"): "unit.utils.test_net.get_hostname"})
-    def test_get_hostname_set(self):
+    def test_get_hostname_set(self) -> None:
         assert net.get_hostname() == "awesomehostname"
 
     @conf_vars({("core", "hostname_callable"): "unit.utils.test_net"})
-    def test_get_hostname_set_incorrect(self):
+    def test_get_hostname_set_incorrect(self) -> None:
         with pytest.raises(TypeError):
             net.get_hostname()
 
     @conf_vars({("core", "hostname_callable"): "unit.utils.test_net.missing_func"})
-    def test_get_hostname_set_missing(self):
+    def test_get_hostname_set_missing(self) -> None:
         with pytest.raises(
             AirflowConfigException,
             match=re.escape(

@@ -85,21 +85,21 @@ class TestOpsgenieNotifier:
     }
 
     @mock.patch.object(OpsgenieAlertHook, "get_conn")
-    def test_notifier(self, mock_opsgenie_alert_hook):
+    def test_notifier(self, mock_opsgenie_alert_hook) -> None:
         notifier = send_opsgenie_notification(payload=self._config)
         notifier.notify({})
         args, _ = mock_opsgenie_alert_hook.return_value.create_alert.call_args
         assert args[0] == self.expected_payload_dict
 
     @mock.patch.object(OpsgenieAlertHook, "get_conn")
-    def test_notifier_with_notifier_class(self, mock_opsgenie_alert_hook):
+    def test_notifier_with_notifier_class(self, mock_opsgenie_alert_hook) -> None:
         notifier = OpsgenieNotifier(payload=self._config)
         notifier.notify({})
         args, _ = mock_opsgenie_alert_hook.return_value.create_alert.call_args
         assert args[0] == self.expected_payload_dict
 
     @mock.patch.object(OpsgenieAlertHook, "get_conn")
-    def test_notifier_templated(self, mock_opsgenie_alert_hook, create_dag_without_db):
+    def test_notifier_templated(self, mock_opsgenie_alert_hook, create_dag_without_db) -> None:
         dag_id = "test_notifier"
 
         template_fields = ("message", "alias", "description", "entity", "priority", "note")

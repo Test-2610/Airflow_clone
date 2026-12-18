@@ -260,24 +260,24 @@ def op_headers(test_client):
 
 
 class TestGetDagBundles:
-    def test_should_raise_401_unauthenticated(self, unauthenticated_test_client):
+    def test_should_raise_401_unauthenticated(self, unauthenticated_test_client) -> None:
         assert unauthenticated_test_client.get("/dagBundles").status_code == 401
 
-    def test_should_raise_403_unauthorized(self, unauthorized_test_client):
+    def test_should_raise_403_unauthorized(self, unauthorized_test_client) -> None:
         assert unauthorized_test_client.get("/dagBundles").status_code == 403
 
-    def test_should_raise_403_without_the_bundle_view(self, no_bundle_view_client):
+    def test_should_raise_403_without_the_bundle_view(self, no_bundle_view_client) -> None:
         """Reading every Dag does not grant the bundle view."""
         assert no_bundle_view_client.get("/dagBundles").status_code == 403
 
     @pytest.mark.parametrize("role", ["viewer", "user"])
-    def test_should_raise_403_below_op(self, test_client, role):
+    def test_should_raise_403_below_op(self, test_client, role) -> None:
         """Bundles list every deployed file, so SimpleAuthManager keeps them from viewers and users."""
         response = test_client.get("/dagBundles", headers=_headers_for(test_client, role))
 
         assert response.status_code == 403
 
-    def test_lists_every_bundle(self, test_client):
+    def test_lists_every_bundle(self, test_client) -> None:
         response = test_client.get("/dagBundles")
 
         assert response.status_code == 200
@@ -285,13 +285,13 @@ class TestGetDagBundles:
         assert [bundle["name"] for bundle in body["dag_bundles"]] == ALL_BUNDLES
         assert body["total_entries"] == len(ALL_BUNDLES)
 
-    def test_lists_every_bundle_to_a_caller_who_may_read_no_dag(self, no_dag_read_client):
+    def test_lists_every_bundle_to_a_caller_who_may_read_no_dag(self, no_dag_read_client) -> None:
         """Bundles are authorized on their own view, not derived from the Dags inside them."""
         body = no_dag_read_client.get("/dagBundles").json()
 
         assert [bundle["name"] for bundle in body["dag_bundles"]] == ALL_BUNDLES
 
-    def test_import_error_count_covers_the_whole_bundle_for_an_op(self, op_headers, test_client):
+    def test_import_error_count_covers_the_whole_bundle_for_an_op(self, op_headers, test_client) -> None:
         """
         Every error recorded against the bundle is counted, whoever the caller is.
 
@@ -304,7 +304,7 @@ class TestGetDagBundles:
 
         assert bundle["import_error_count"] == 3
 
-    def test_dagless_bundle_reports_its_fields(self, test_client):
+    def test_dagless_bundle_reports_its_fields(self, test_client) -> None:
         """A Dag-less bundle is a real row, not a name-only placeholder."""
         body = test_client.get("/dagBundles").json()
         bundle = next(b for b in body["dag_bundles"] if b["name"] == DAGLESS_BUNDLE)
@@ -314,7 +314,7 @@ class TestGetDagBundles:
         assert bundle["last_refreshed"].startswith("2026-09-10T12:00:00")
         assert bundle["import_error_count"] == 0
 
-    def test_versioned_bundle_fields(self, no_dag_read_client):
+    def test_versioned_bundle_fields(self, no_dag_read_client) -> None:
         """The bundle url is part of the bundle, so it needs no Dag or Dag version read."""
         with mock.patch.object(
             no_dag_read_client.app.state.auth_manager, "is_authorized_dag", autospec=True, return_value=False
@@ -328,7 +328,7 @@ class TestGetDagBundles:
         # Rendered from the signed template with the stored template params filled in.
         assert bundle["bundle_url"] == f"https://github.com/example/repo/tree/{GIT_VERSION}/dags"
 
-    def test_non_versioned_bundle_has_no_version_but_keeps_a_timestamp(self, test_client):
+    def test_non_versioned_bundle_has_no_version_but_keeps_a_timestamp(self, test_client) -> None:
         """A bundle that does not support versioning still reports when it was last refreshed."""
         body = test_client.get("/dagBundles").json()
         bundle = next(b for b in body["dag_bundles"] if b["name"] == LOCAL_BUNDLE)
@@ -338,7 +338,7 @@ class TestGetDagBundles:
         assert bundle["last_refreshed"].startswith("2026-09-10T12:00:00")
         assert bundle["import_error_count"] == 0
 
-    def test_reports_a_refresh_that_did_not_change_the_version(self, test_client, session):
+    def test_reports_a_refresh_that_did_not_change_the_version(self, test_client, session) -> None:
         """
         The behaviour the whole feature rests on, guarded on the read side.
 
@@ -365,7 +365,7 @@ class TestGetDagBundles:
         assert now["last_refreshed"].startswith("2026-09-10T12:05:00")
         assert now["version"] == was["version"] == GIT_VERSION
 
-    def test_deactivated_bundle_is_still_listed(self, test_client):
+    def test_deactivated_bundle_is_still_listed(self, test_client) -> None:
         """A bundle dropped from the config stays visible and flagged, rather than vanishing."""
         body = test_client.get("/dagBundles").json()
         bundle = next(b for b in body["dag_bundles"] if b["name"] == GONE_BUNDLE)
@@ -404,7 +404,7 @@ class TestGetDagBundles:
             pytest.param({"order_by": "last_refreshed", "limit": 1}, [GONE_BUNDLE], id="last-refreshed-asc"),
         ],
     )
-    def test_pagination_and_sorting(self, test_client, params, expected):
+    def test_pagination_and_sorting(self, test_client, params, expected) -> None:
         response = test_client.get("/dagBundles", params=params)
 
         assert response.status_code == 200
@@ -413,12 +413,12 @@ class TestGetDagBundles:
         # total_entries counts the whole permitted set, not the page.
         assert body["total_entries"] == len(ALL_BUNDLES)
 
-    def test_rejects_an_unsupported_sort_column(self, test_client):
+    def test_rejects_an_unsupported_sort_column(self, test_client) -> None:
         response = test_client.get("/dagBundles", params={"order_by": "signed_url_template"})
 
         assert response.status_code == 400
 
-    def test_never_exposes_the_signed_url_template(self, test_client):
+    def test_never_exposes_the_signed_url_template(self, test_client) -> None:
         """The template is signed with the fernet key; only the rendered url may leave."""
         body = test_client.get("/dagBundles").json()
 
@@ -427,7 +427,7 @@ class TestGetDagBundles:
             assert "template_params" not in bundle
 
     @conf_vars({("core", "multi_team"): "False"})
-    def test_team_name_is_null_when_multi_team_is_off(self, test_client):
+    def test_team_name_is_null_when_multi_team_is_off(self, test_client) -> None:
         body = test_client.get("/dagBundles").json()
 
         assert {bundle["team_name"] for bundle in body["dag_bundles"]} == {None}
@@ -453,7 +453,7 @@ class TestDagBundleTeamScoping:
         session.commit()
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_lists_only_the_bundles_of_permitted_teams(self, test_client):
+    def test_lists_only_the_bundles_of_permitted_teams(self, test_client) -> None:
         # ``None`` authorizes the team-less bundles.
         with _patch_dag_bundles_view(test_client, lambda team_name: team_name in (None, TEAM_NAME)):
             body = test_client.get("/dagBundles").json()
@@ -466,7 +466,7 @@ class TestDagBundleTeamScoping:
         assert body["total_entries"] == len(names)
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_authorizes_a_team_less_bundle_without_a_team(self, test_client):
+    def test_authorizes_a_team_less_bundle_without_a_team(self, test_client) -> None:
         with _patch_dag_bundles_view(test_client, lambda team_name: team_name is None):
             body = test_client.get("/dagBundles").json()
 
@@ -477,7 +477,7 @@ class TestDagBundleTeamScoping:
         ]
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_admits_a_caller_granted_the_view_for_only_one_team(self, test_client):
+    def test_admits_a_caller_granted_the_view_for_only_one_team(self, test_client) -> None:
         with _patch_dag_bundles_view(test_client, lambda team_name: team_name == TEAM_NAME):
             response = test_client.get("/dagBundles")
 
@@ -485,11 +485,11 @@ class TestDagBundleTeamScoping:
         assert [bundle["name"] for bundle in response.json()["dag_bundles"]] == [GIT_BUNDLE]
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_should_raise_403_without_the_view_for_any_team(self, no_bundle_view_client):
+    def test_should_raise_403_without_the_view_for_any_team(self, no_bundle_view_client) -> None:
         assert no_bundle_view_client.get("/dagBundles").status_code == 403
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_hides_another_teams_bundles_when_the_view_ignores_the_team(self, test_client):
+    def test_hides_another_teams_bundles_when_the_view_ignores_the_team(self, test_client) -> None:
         """An auth manager may grant the view whatever ``team_name`` is; team membership still applies."""
         with (
             _patch_dag_bundles_view(test_client, lambda team_name: True),
@@ -508,7 +508,7 @@ class TestDagBundleTeamScoping:
 
     @conf_vars({("core", "multi_team"): "True"})
     @pytest.mark.parametrize("path", ["", "/files"])
-    def test_404_for_a_bundle_of_another_team(self, test_client, path):
+    def test_404_for_a_bundle_of_another_team(self, test_client, path) -> None:
         """A 404 rather than a 403, so the response does not confirm the bundle exists."""
         with _patch_dag_bundles_view(test_client, lambda team_name: team_name in (None, TEAM_NAME)):
             response = test_client.get(f"/dagBundles/{OTHER_TEAM_BUNDLE}{path}")
@@ -517,16 +517,16 @@ class TestDagBundleTeamScoping:
 
 
 class TestGetDagBundle:
-    def test_should_raise_401_unauthenticated(self, unauthenticated_test_client):
+    def test_should_raise_401_unauthenticated(self, unauthenticated_test_client) -> None:
         assert unauthenticated_test_client.get(f"/dagBundles/{GIT_BUNDLE}").status_code == 401
 
-    def test_should_raise_403_unauthorized(self, unauthorized_test_client):
+    def test_should_raise_403_unauthorized(self, unauthorized_test_client) -> None:
         assert unauthorized_test_client.get(f"/dagBundles/{GIT_BUNDLE}").status_code == 403
 
-    def test_should_raise_403_without_the_bundle_view(self, no_bundle_view_client):
+    def test_should_raise_403_without_the_bundle_view(self, no_bundle_view_client) -> None:
         assert no_bundle_view_client.get(f"/dagBundles/{GIT_BUNDLE}").status_code == 403
 
-    def test_returns_the_bundle(self, test_client):
+    def test_returns_the_bundle(self, test_client) -> None:
         response = test_client.get(f"/dagBundles/{GIT_BUNDLE}")
 
         assert response.status_code == 200
@@ -538,23 +538,23 @@ class TestGetDagBundle:
         assert body["bundle_url"] == f"https://github.com/example/repo/tree/{GIT_VERSION}/dags"
         assert body["import_error_count"] == 3
 
-    def test_counts_every_live_dag_whatever_the_caller_may_read(self, no_dag_read_client):
+    def test_counts_every_live_dag_whatever_the_caller_may_read(self, no_dag_read_client) -> None:
         """``GIT_BUNDLE`` holds two live Dags and one stale one."""
         body = no_dag_read_client.get(f"/dagBundles/{GIT_BUNDLE}").json()
 
         assert body["dag_count"] == 2
 
-    def test_shows_a_bundle_with_no_dags(self, op_headers, test_client):
+    def test_shows_a_bundle_with_no_dags(self, op_headers, test_client) -> None:
         """The first-deploy-is-broken case: a bundle whose only file fails before defining a Dag."""
         response = test_client.get(f"/dagBundles/{DAGLESS_BUNDLE}", headers=op_headers)
 
         assert response.status_code == 200
         assert response.json()["dag_count"] == 0
 
-    def test_404_for_an_unknown_bundle(self, test_client):
+    def test_404_for_an_unknown_bundle(self, test_client) -> None:
         assert test_client.get("/dagBundles/no_such_bundle").status_code == 404
 
-    def test_dag_count_excludes_stale_dags(self, test_client, session):
+    def test_dag_count_excludes_stale_dags(self, test_client, session) -> None:
         """``GIT_BUNDLE``'s Dags all go stale, so nothing live is left to count."""
         session.execute(update(DagModel).where(DagModel.bundle_name == GIT_BUNDLE).values(is_stale=True))
         session.commit()
@@ -565,16 +565,16 @@ class TestGetDagBundle:
 
 
 class TestGetDagBundleFiles:
-    def test_should_raise_401_unauthenticated(self, unauthenticated_test_client):
+    def test_should_raise_401_unauthenticated(self, unauthenticated_test_client) -> None:
         assert unauthenticated_test_client.get(f"/dagBundles/{GIT_BUNDLE}/files").status_code == 401
 
-    def test_should_raise_403_unauthorized(self, unauthorized_test_client):
+    def test_should_raise_403_unauthorized(self, unauthorized_test_client) -> None:
         assert unauthorized_test_client.get(f"/dagBundles/{GIT_BUNDLE}/files").status_code == 403
 
-    def test_should_raise_403_without_the_bundle_view(self, no_bundle_view_client):
+    def test_should_raise_403_without_the_bundle_view(self, no_bundle_view_client) -> None:
         assert no_bundle_view_client.get(f"/dagBundles/{GIT_BUNDLE}/files").status_code == 403
 
-    def test_lists_files_ordered_by_path(self, test_client):
+    def test_lists_files_ordered_by_path(self, test_client) -> None:
         response = test_client.get(f"/dagBundles/{GIT_BUNDLE}/files")
 
         assert response.status_code == 200
@@ -582,7 +582,7 @@ class TestGetDagBundleFiles:
         assert [file["relative_fileloc"] for file in body["dag_bundle_files"]] == GIT_BUNDLE_FILES
         assert body["total_entries"] == len(GIT_BUNDLE_FILES)
 
-    def test_lists_every_file_to_a_caller_who_may_read_no_dag(self, no_dag_read_client):
+    def test_lists_every_file_to_a_caller_who_may_read_no_dag(self, no_dag_read_client) -> None:
         """The list is the bundle's, so it is not narrowed to the files of readable Dags."""
         body = no_dag_read_client.get(f"/dagBundles/{GIT_BUNDLE}/files").json()
 
@@ -591,7 +591,7 @@ class TestGetDagBundleFiles:
         assert by_path[SECOND_REGISTERED_FILE]["dag_count"] == 1
         assert by_path[SECOND_REGISTERED_FILE]["import_error_count"] == 1
 
-    def test_an_op_sees_a_file_that_registered_no_dag(self, op_headers, test_client):
+    def test_an_op_sees_a_file_that_registered_no_dag(self, op_headers, test_client) -> None:
         """The case the page most needs to show: a file that failed before defining a Dag."""
         body = test_client.get(f"/dagBundles/{GIT_BUNDLE}/files", headers=op_headers).json()
 
@@ -601,7 +601,7 @@ class TestGetDagBundleFiles:
         assert by_path[UNREGISTERED_FILE]["last_parsed_time"] is None
         assert by_path[UNREGISTERED_FILE]["last_parse_duration"] is None
 
-    def test_reports_parse_time_and_duration(self, test_client):
+    def test_reports_parse_time_and_duration(self, test_client) -> None:
         body = test_client.get(f"/dagBundles/{GIT_BUNDLE}/files").json()
 
         by_path = {file["relative_fileloc"]: file for file in body["dag_bundle_files"]}
@@ -624,7 +624,7 @@ class TestGetDagBundleFiles:
         assert by_path[REGISTERED_FILE]["dag_count"] == 0
         assert by_path[REGISTERED_FILE]["import_error_count"] == 1
 
-    def test_parse_duration_ignores_a_stale_dag_from_an_older_parse(self, test_client):
+    def test_parse_duration_ignores_a_stale_dag_from_an_older_parse(self, test_client) -> None:
         """
         A Dag removed from a file keeps its row, frozen at the parse it was last seen in.
 
@@ -637,7 +637,7 @@ class TestGetDagBundleFiles:
         assert by_path[REGISTERED_FILE]["last_parsed_time"] == "2026-09-10T12:01:00Z"
         assert by_path[REGISTERED_FILE]["last_parse_duration"] == PARSE_DURATION
 
-    def test_a_file_with_no_live_dag_and_no_error_is_dropped(self, test_client, session):
+    def test_a_file_with_no_live_dag_and_no_error_is_dropped(self, test_client, session) -> None:
         """A file whose Dags are all stale and which has no error is one the bundle no longer has."""
         session.execute(update(DagModel).where(DagModel.bundle_name == LOCAL_BUNDLE).values(is_stale=True))
         session.commit()
@@ -647,7 +647,7 @@ class TestGetDagBundleFiles:
         assert body["dag_bundle_files"] == []
         assert body["total_entries"] == 0
 
-    def test_a_file_with_no_error_reports_zero(self, test_client):
+    def test_a_file_with_no_error_reports_zero(self, test_client) -> None:
         body = test_client.get(f"/dagBundles/{LOCAL_BUNDLE}/files").json()
 
         assert [file["import_error_count"] for file in body["dag_bundle_files"]] == [0]
@@ -663,17 +663,17 @@ class TestGetDagBundleFiles:
             pytest.param({"limit": 0}, [], id="limit-zero"),
         ],
     )
-    def test_pagination(self, test_client, params, expected):
+    def test_pagination(self, test_client, params, expected) -> None:
         body = test_client.get(f"/dagBundles/{GIT_BUNDLE}/files", params=params).json()
 
         assert [file["relative_fileloc"] for file in body["dag_bundle_files"]] == expected
         # The total is the whole file list, not the page.
         assert body["total_entries"] == len(GIT_BUNDLE_FILES)
 
-    def test_404_for_an_unknown_bundle(self, test_client):
+    def test_404_for_an_unknown_bundle(self, test_client) -> None:
         assert test_client.get("/dagBundles/no_such_bundle/files").status_code == 404
 
-    def test_an_admin_may_read_every_import_error(self, test_client):
+    def test_an_admin_may_read_every_import_error(self, test_client) -> None:
         body = test_client.get(f"/dagBundles/{GIT_BUNDLE}/files").json()
 
         assert {
@@ -684,7 +684,7 @@ class TestGetDagBundleFiles:
             SECOND_REGISTERED_FILE: True,
         }
 
-    def test_a_file_with_no_error_has_nothing_to_read(self, test_client):
+    def test_a_file_with_no_error_has_nothing_to_read(self, test_client) -> None:
         body = test_client.get(f"/dagBundles/{LOCAL_BUNDLE}/files").json()
 
         assert [file["can_read_import_error"] for file in body["dag_bundle_files"]] == [False]
@@ -701,7 +701,7 @@ class TestGetDagBundleFiles:
             SECOND_REGISTERED_FILE: True,
         }
 
-    def test_follows_the_dags_the_caller_may_read(self, test_client):
+    def test_follows_the_dags_the_caller_may_read(self, test_client) -> None:
         """
         One readable Dag is enough, even beside an unreadable one, as the error is then redacted.
 

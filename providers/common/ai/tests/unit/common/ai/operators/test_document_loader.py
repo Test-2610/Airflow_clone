@@ -43,7 +43,7 @@ from airflow.providers.common.compat.sdk import (
 
 
 class TestDocumentLoaderInit:
-    def test_template_fields_render_source_path_and_metadata(self):
+    def test_template_fields_render_source_path_and_metadata(self) -> None:
         """The templated fields are substituted by render_template_fields, not merely listed."""
         op = DocumentLoaderOperator(
             task_id="test",
@@ -63,26 +63,26 @@ class TestDocumentLoaderInit:
         # to their repr, which would break binary parsing.
         assert "source_bytes" not in op.template_fields
 
-    def test_both_sources_raises(self):
+    def test_both_sources_raises(self) -> None:
         # source_path/source_bytes provision is a constructor-time check now.
         with pytest.raises(ValueError, match="not both"):
             DocumentLoaderOperator(task_id="test", source_path="/tmp/file.txt", source_bytes=b"hello")
 
-    def test_neither_source_raises(self):
+    def test_neither_source_raises(self) -> None:
         with pytest.raises(ValueError, match="Provide exactly one"):
             DocumentLoaderOperator(task_id="test")
 
-    def test_source_bytes_without_file_type_raises_at_construction(self):
+    def test_source_bytes_without_file_type_raises_at_construction(self) -> None:
         # Whether file_type was supplied at all is knowable without rendering, so it is a
         # Dag-parse-time error like the source_path/source_bytes pair above it.
         with pytest.raises(ValueError, match="'file_type' is required"):
             DocumentLoaderOperator(task_id="test", source_bytes=b"hello")
 
-    def test_empty_bytes_without_file_type_raises_at_construction(self):
+    def test_empty_bytes_without_file_type_raises_at_construction(self) -> None:
         with pytest.raises(ValueError, match="'file_type' is required"):
             DocumentLoaderOperator(task_id="test", source_bytes=b"")
 
-    def test_source_path_rendering_to_none_raises(self):
+    def test_source_path_rendering_to_none_raises(self) -> None:
         """A supplied source_path that renders to None raises ValueError, not TypeError.
 
         Driven through real templating rather than by assigning the attribute, so the test
@@ -97,7 +97,7 @@ class TestDocumentLoaderInit:
         with pytest.raises(ValueError, match="'source_path' was supplied but rendered to None"):
             op.execute(context={})
 
-    def test_file_type_rendering_to_none_raises(self):
+    def test_file_type_rendering_to_none_raises(self) -> None:
         """file_type passes the __init__ guard when supplied, then renders away to None."""
         with DAG(dag_id="native", schedule=None, render_template_as_native_obj=True):
             op = DocumentLoaderOperator(task_id="test", source_bytes=b"hello", file_type="{{ none }}")
@@ -110,7 +110,7 @@ class TestDocumentLoaderInit:
 
 
 class TestTextParser:
-    def test_txt_file(self, tmp_path):
+    def test_txt_file(self, tmp_path) -> None:
         f = tmp_path / "doc.txt"
         f.write_text("Hello world", encoding="utf-8")
 
@@ -121,7 +121,7 @@ class TestTextParser:
         assert result[0]["text"] == "Hello world"
         assert result[0]["metadata"]["file_name"] == "doc.txt"
 
-    def test_md_file(self, tmp_path):
+    def test_md_file(self, tmp_path) -> None:
         f = tmp_path / "readme.md"
         f.write_text("# Title\n\nSome content", encoding="utf-8")
 
@@ -133,7 +133,7 @@ class TestTextParser:
 
 
 class TestCsvParser:
-    def test_csv_one_doc_per_row(self, tmp_path):
+    def test_csv_one_doc_per_row(self, tmp_path) -> None:
         f = tmp_path / "data.csv"
         f.write_text("name,age\nAlice,30\nBob,25\n", encoding="utf-8")
 
@@ -146,7 +146,7 @@ class TestCsvParser:
         assert result[0]["metadata"]["row_index"] == 0
         assert result[1]["metadata"]["row_index"] == 1
 
-    def test_csv_empty_cells_skipped(self, tmp_path):
+    def test_csv_empty_cells_skipped(self, tmp_path) -> None:
         f = tmp_path / "data.csv"
         # Bob has no age -- "age: " should not appear in his row text.
         f.write_text("name,age\nAlice,30\nBob,\n", encoding="utf-8")
@@ -157,7 +157,7 @@ class TestCsvParser:
         assert "age: " not in result[1]["text"]
         assert "Bob" in result[1]["text"]
 
-    def test_csv_from_bytes(self):
+    def test_csv_from_bytes(self) -> None:
         raw = b"col1,col2\nval1,val2\n"
         op = DocumentLoaderOperator(task_id="test", source_bytes=raw, file_type=".csv")
         result = op.execute(context=MagicMock())
@@ -167,7 +167,7 @@ class TestCsvParser:
 
 
 class TestJsonParser:
-    def test_json_array_flattens_dicts(self, tmp_path):
+    def test_json_array_flattens_dicts(self, tmp_path) -> None:
         f = tmp_path / "items.json"
         data = [{"title": "First", "tag": "alpha"}, {"title": "Second", "tag": "beta"}]
         f.write_text(json.dumps(data), encoding="utf-8")
@@ -183,7 +183,7 @@ class TestJsonParser:
         assert result[0]["text"].startswith("title:")  # no leading "{"
         assert result[0]["metadata"]["item_index"] == 0
 
-    def test_json_single_object_flattens(self, tmp_path):
+    def test_json_single_object_flattens(self, tmp_path) -> None:
         f = tmp_path / "config.json"
         f.write_text('{"key": "value", "other": "thing"}', encoding="utf-8")
 
@@ -194,7 +194,7 @@ class TestJsonParser:
         assert "key: value" in result[0]["text"]
         assert "other: thing" in result[0]["text"]
 
-    def test_json_string_primitives(self, tmp_path):
+    def test_json_string_primitives(self, tmp_path) -> None:
         f = tmp_path / "strings.json"
         f.write_text('["alpha", "beta", "gamma"]', encoding="utf-8")
 
@@ -206,7 +206,7 @@ class TestJsonParser:
         assert result[1]["text"] == "beta"
         assert result[2]["text"] == "gamma"
 
-    def test_json_text_field_pulls_body_keeps_rest_as_metadata(self, tmp_path):
+    def test_json_text_field_pulls_body_keeps_rest_as_metadata(self, tmp_path) -> None:
         f = tmp_path / "articles.json"
         data = [
             {"title": "Hello", "body": "First article body.", "author": "Alice"},
@@ -223,7 +223,7 @@ class TestJsonParser:
         assert result[0]["metadata"]["author"] == "Alice"
         assert "body" not in result[0]["metadata"]
 
-    def test_json_from_bytes(self):
+    def test_json_from_bytes(self) -> None:
         raw = b'[{"a": 1}, {"b": 2}]'
         op = DocumentLoaderOperator(task_id="test", source_bytes=raw, file_type=".json")
         result = op.execute(context=MagicMock())
@@ -232,7 +232,7 @@ class TestJsonParser:
 
 
 class TestJsonLinesParser:
-    def test_one_document_per_non_empty_line(self, tmp_path):
+    def test_one_document_per_non_empty_line(self, tmp_path) -> None:
         f = tmp_path / "items.jsonl"
         f.write_text('{"title": "First"}\n\n[1, 2]\n', encoding="utf-8")
 
@@ -244,7 +244,7 @@ class TestJsonLinesParser:
         assert result[1]["text"] == "[1, 2]"
         assert [doc["metadata"]["item_index"] for doc in result] == [0, 1]
 
-    def test_source_bytes_uses_json_text_field(self):
+    def test_source_bytes_uses_json_text_field(self) -> None:
         raw = b'{"body": "First", "source": "a"}\n{"body": "Second", "source": "b"}\n'
         op = DocumentLoaderOperator(
             task_id="test",
@@ -257,7 +257,7 @@ class TestJsonLinesParser:
         assert [doc["text"] for doc in result] == ["First", "Second"]
         assert [doc["metadata"]["source"] for doc in result] == ["a", "b"]
 
-    def test_invalid_json_line(self):
+    def test_invalid_json_line(self) -> None:
         raw = b'{"valid": true}\n\n{"invalid": }\n'
         op = DocumentLoaderOperator(task_id="test", source_bytes=raw, file_type=".jsonl")
 
@@ -266,7 +266,7 @@ class TestJsonLinesParser:
         ):
             op.execute(context=MagicMock())
 
-    def test_invalid_json_line_in_file_names_source(self, tmp_path):
+    def test_invalid_json_line_in_file_names_source(self, tmp_path) -> None:
         f = tmp_path / "invalid.jsonl"
         f.write_text('{"valid": true}\n{"invalid": }\n', encoding="utf-8")
         op = DocumentLoaderOperator(task_id="test", source_path=str(f))
@@ -276,7 +276,7 @@ class TestJsonLinesParser:
 
         assert str(exc_info.value).count(str(f)) == 1
 
-    def test_line_separator_inside_string_is_not_a_record_break(self):
+    def test_line_separator_inside_string_is_not_a_record_break(self) -> None:
         # U+2028 is a legal unescaped character inside a JSON string, but str.splitlines()
         # breaks on it, which would tear this record in two and shift every later line number.
         raw = '{"a": "x\u2028y"}\n{"b": 1}\n'.encode()
@@ -288,7 +288,7 @@ class TestJsonLinesParser:
         assert result[0]["text"] == "a: x\u2028y"
         assert result[1]["text"] == "b: 1"
 
-    def test_directory_recognizes_jsonl_extension(self, tmp_path):
+    def test_directory_recognizes_jsonl_extension(self, tmp_path) -> None:
         (tmp_path / "items.jsonl").write_text('{"name": "kept"}\n', encoding="utf-8")
 
         op = DocumentLoaderOperator(task_id="test", source_path=str(tmp_path))
@@ -300,7 +300,7 @@ class TestJsonLinesParser:
 
 class TestHtmlParser:
     @pytest.mark.parametrize("name", ["page.html", "filing.htm", "UPPER.HTML"])
-    def test_html_file(self, tmp_path, name):
+    def test_html_file(self, tmp_path, name) -> None:
         f = tmp_path / name
         f.write_text("<html><body><h1>Annual report</h1><p>First paragraph.</p></body></html>")
 
@@ -313,7 +313,7 @@ class TestHtmlParser:
             }
         ]
 
-    def test_html_decoded_with_encoding(self):
+    def test_html_decoded_with_encoding(self) -> None:
         op = DocumentLoaderOperator(
             task_id="test",
             source_bytes="<p>Fa\u00e7ade \u2013 na\u00efve</p>".encode("cp1252"),
@@ -323,7 +323,7 @@ class TestHtmlParser:
 
         assert op.execute(context={})[0]["text"] == "Fa\u00e7ade \u2013 na\u00efve"
 
-    def test_html_file_with_a_byte_order_mark(self, tmp_path):
+    def test_html_file_with_a_byte_order_mark(self, tmp_path) -> None:
         f = tmp_path / "page.html"
         f.write_bytes(b"\xef\xbb\xbf<p>Shown</p>")
 
@@ -332,7 +332,7 @@ class TestHtmlParser:
             == "Shown"
         )
 
-    def test_directory_recognizes_html_extensions(self, tmp_path):
+    def test_directory_recognizes_html_extensions(self, tmp_path) -> None:
         (tmp_path / "a.html").write_text("<p>From html</p>")
         (tmp_path / "b.htm").write_text("<p>From htm</p>")
 
@@ -340,7 +340,7 @@ class TestHtmlParser:
 
         assert sorted(doc["text"] for doc in result) == ["From htm", "From html"]
 
-    def test_directory_of_xhtml_files_needs_file_extensions(self, tmp_path):
+    def test_directory_of_xhtml_files_needs_file_extensions(self, tmp_path) -> None:
         # Directory mode leaves out extensions without a built-in parser, whatever ``parser`` says.
         (tmp_path / "page.xhtml").write_text("<p>From xhtml</p>")
         with pytest.raises(FileNotFoundError):
@@ -422,7 +422,7 @@ def _load_docx_text(raw: bytes) -> str:
 
 
 class TestPdfParser:
-    def test_pdf_parsing(self, tmp_path):
+    def test_pdf_parsing(self, tmp_path) -> None:
         mock_page_1 = MagicMock()
         mock_page_1.extract_text.return_value = "Page one content"
         mock_page_2 = MagicMock()
@@ -443,7 +443,7 @@ class TestPdfParser:
         assert result[0]["metadata"]["page_number"] == 1
         assert result[1]["metadata"]["page_number"] == 2
 
-    def test_pdf_from_bytes_uses_stream_no_tempfile(self, tmp_path):
+    def test_pdf_from_bytes_uses_stream_no_tempfile(self, tmp_path) -> None:
         """Bytes-mode parsing should go through BytesIO, never a temp file."""
         mock_page = MagicMock()
         mock_page.extract_text.return_value = "Streamed content"
@@ -494,7 +494,7 @@ class TestPdfParser:
             ),
         ],
     )
-    def test_pdf_page_without_text(self, tmp_path, caplog, on_empty_page, expected, outcome):
+    def test_pdf_page_without_text(self, tmp_path, caplog, on_empty_page, expected, outcome) -> None:
         f, result = self._load_pages(tmp_path, ["Page one", "   "], on_empty_page=on_empty_page)
 
         assert result == expected
@@ -502,7 +502,7 @@ class TestPdfParser:
             f"{f}: no text layer on 1 of 2 pages (page 2), for example scanned pages; {outcome}."
         ) in caplog.messages
 
-    def test_pdf_page_without_text_fails_without_retry(self, tmp_path, caplog):
+    def test_pdf_page_without_text_fails_without_retry(self, tmp_path, caplog) -> None:
         with pytest.raises(AirflowFailException) as exc_info:
             self._load_pages(tmp_path, ["Page one", "   "], on_empty_page="fail")
 
@@ -512,7 +512,7 @@ class TestPdfParser:
         )
         assert caplog.messages == []
 
-    def test_pdf_page_without_text_fails_even_when_skipping_files(self, tmp_path, caplog):
+    def test_pdf_page_without_text_fails_even_when_skipping_files(self, tmp_path, caplog) -> None:
         # on_file_error="skip" leaves out files that cannot be parsed. A page without text is
         # on_empty_page's to handle, so "fail" still fails the task instead of skipping the file.
         with pytest.raises(AirflowFailException) as exc_info:
@@ -524,7 +524,7 @@ class TestPdfParser:
         )
         assert caplog.messages == []
 
-    def test_pdf_has_text_in_metadata_fields_does_not_override(self, tmp_path):
+    def test_pdf_has_text_in_metadata_fields_does_not_override(self, tmp_path) -> None:
         _, result = self._load_pages(
             tmp_path, ["Page one", ""], on_empty_page="keep", metadata_fields={"has_text": "yes"}
         )
@@ -542,15 +542,15 @@ class TestPdfParser:
             pytest.param([1, 3, 5, 7, 9, 11], "pages 1, 3, 5, 7, 9, ...", id="six-ranges-capped"),
         ],
     )
-    def test_format_page_numbers(self, pages, expected):
+    def test_format_page_numbers(self, pages, expected) -> None:
         assert _format_page_numbers(pages) == expected
 
-    def test_invalid_on_empty_page(self):
+    def test_invalid_on_empty_page(self) -> None:
         kwargs: dict[str, Any] = {"on_empty_page": "ocr"}
         with pytest.raises(ValueError, match="on_empty_page must be"):
             DocumentLoaderOperator(task_id="test", source_path="/x.pdf", **kwargs)
 
-    def test_pdf_missing_raises_optional_feature_exception(self, tmp_path):
+    def test_pdf_missing_raises_optional_feature_exception(self, tmp_path) -> None:
         f = tmp_path / "doc.pdf"
         f.write_bytes(b"fake pdf")
 
@@ -580,7 +580,7 @@ def _build_merged_table_docx_bytes() -> bytes:
 
 
 class TestDocxParser:
-    def test_docx_parsing(self, tmp_path):
+    def test_docx_parsing(self, tmp_path) -> None:
         f = tmp_path / "doc.docx"
         f.write_bytes(_build_docx_bytes("First paragraph", "    ", "Second paragraph"))
 
@@ -591,7 +591,7 @@ class TestDocxParser:
         assert "First paragraph" in result[0]["text"]
         assert "Second paragraph" in result[0]["text"]
 
-    def test_docx_from_bytes_uses_stream_no_tempfile(self):
+    def test_docx_from_bytes_uses_stream_no_tempfile(self) -> None:
         docx = pytest.importorskip("docx", reason="needs the 'docx' extra")
         raw = _build_docx_bytes("Stream paragraph")
 
@@ -604,7 +604,7 @@ class TestDocxParser:
         (call_arg,) = mock_document.call_args.args
         assert isinstance(call_arg, io.BytesIO)
 
-    def test_docx_missing_raises_optional_feature_exception(self, tmp_path):
+    def test_docx_missing_raises_optional_feature_exception(self, tmp_path) -> None:
         f = tmp_path / "doc.docx"
         f.write_bytes(b"fake docx")
 
@@ -644,10 +644,10 @@ class TestDocxParser:
             ),
         ],
     )
-    def test_docx_tables(self, blocks, expected):
+    def test_docx_tables(self, blocks, expected) -> None:
         assert _load_docx_text(_build_docx_bytes(*blocks)) == expected
 
-    def test_docx_merged_cells_horizontal_once_vertical_repeated(self):
+    def test_docx_merged_cells_horizontal_once_vertical_repeated(self) -> None:
         doc = _create_docx()
         table = doc.add_table(rows=3, cols=3)
         _fill_docx_table(table, [["", "", "Note"], ["a", "", "c"], ["d", "", "f"]])
@@ -658,7 +658,7 @@ class TestDocxParser:
             "| Title |  | Note |\n| a | Shared | c |\n| d | Shared | f |"
         )
 
-    def test_docx_long_vertical_merge_read_in_full(self):
+    def test_docx_long_vertical_merge_read_in_full(self) -> None:
         # python-docx's row.cells recurses once per merged row above, so it fails before 1000 rows.
         # The merge starts in an empty row, which is left out, and the rows below still continue it.
         row_count = 1100
@@ -679,7 +679,7 @@ class TestDocxParser:
         autospec=True,
         side_effect=DocumentLoaderOperator._get_docx_cell_text,
     )
-    def test_docx_vertical_merge_text_extracted_once(self, mock_get_cell_text):
+    def test_docx_vertical_merge_text_extracted_once(self, mock_get_cell_text) -> None:
         doc = _create_docx()
         table = doc.add_table(rows=3, cols=2)
         _fill_docx_table(table, [["", "r0"], ["", "r1"], ["", "r2"]])
@@ -688,7 +688,7 @@ class TestDocxParser:
         assert _load_docx_text(_get_docx_bytes(doc)) == "| Dept | r0 |\n| Dept | r1 |\n| Dept | r2 |"
         assert [call.args[1].text for call in mock_get_cell_text.call_args_list] == ["Dept", "r0", "r1", "r2"]
 
-    def test_docx_grid_before_and_after_keep_columns(self):
+    def test_docx_grid_before_and_after_keep_columns(self) -> None:
         doc = _create_docx()
         table = doc.add_table(rows=3, cols=3)
         _fill_docx_table(table, [["Product", "Revenue", "Cost"], ["", "100", "80"], ["Widget", "5", ""]])
@@ -711,7 +711,7 @@ class TestDocxParser:
             pytest.param(-5, 1000, "| x |  |", id="negative-grid-before"),
         ],
     )
-    def test_docx_grid_values_capped_at_column_count(self, grid_before, grid_after, expected_row):
+    def test_docx_grid_values_capped_at_column_count(self, grid_before, grid_after, expected_row) -> None:
         doc = _create_docx()
         table = doc.add_table(rows=2, cols=2)
         _fill_docx_table(table, [["a", "b"], ["x", ""]])
@@ -730,7 +730,7 @@ class TestDocxParser:
             pytest.param(0, 1, "| c | d |  |", id="grid-after"),
         ],
     )
-    def test_docx_table_without_grid_sized_by_widest_row(self, grid_before, grid_after, expected_row):
+    def test_docx_table_without_grid_sized_by_widest_row(self, grid_before, grid_after, expected_row) -> None:
         doc = _create_docx()
         table = doc.add_table(rows=2, cols=2)
         _fill_docx_table(table, [["a", "b"], ["c", "d"]])
@@ -748,7 +748,7 @@ class TestDocxParser:
             pytest.param(0, -1, id="negative-grid-after"),
         ],
     )
-    def test_docx_table_without_grid_ignores_negative_grid_values(self, grid_before, grid_after):
+    def test_docx_table_without_grid_ignores_negative_grid_values(self, grid_before, grid_after) -> None:
         doc = _create_docx()
         table = doc.add_table(rows=1, cols=2)
         _fill_docx_table(table, [["c", "d"]])
@@ -759,7 +759,7 @@ class TestDocxParser:
 
         assert _load_docx_text(_get_docx_bytes(doc)) == "| c | d |"
 
-    def test_docx_table_without_grid_or_rows_left_out_without_warning(self, caplog):
+    def test_docx_table_without_grid_or_rows_left_out_without_warning(self, caplog) -> None:
         doc = _create_docx()
         tbl = doc.add_table(rows=1, cols=2)._tbl
         tbl.remove(tbl.tr_lst[0])
@@ -775,7 +775,7 @@ class TestDocxParser:
             pytest.param(True, id="without-grid"),
         ],
     )
-    def test_docx_table_wider_than_limit_skipped_with_warning(self, remove_grid, caplog):
+    def test_docx_table_wider_than_limit_skipped_with_warning(self, remove_grid, caplog) -> None:
         doc = _create_docx()
         for column_count in (1000, 1001):
             table = doc.add_table(rows=1, cols=column_count)
@@ -790,7 +790,7 @@ class TestDocxParser:
         ) in caplog.messages
 
     @patch("airflow.providers.common.ai.operators.document_loader._DOCX_TABLE_MAX_CHARS", 12)
-    def test_docx_table_text_over_limit_skipped_with_warning(self, caplog):
+    def test_docx_table_text_over_limit_skipped_with_warning(self, caplog) -> None:
         # A row counts its text plus 3 characters per cell, so 6 + 6 fits the limit and 6 + 7 does not.
         raw = _build_docx_bytes([["abc"], ["abc"]], [["abc"], ["abcd"]])
 
@@ -801,7 +801,7 @@ class TestDocxParser:
         ) in caplog.messages
 
     @patch("airflow.providers.common.ai.operators.document_loader._DOCX_TABLE_MAX_CHARS", 12)
-    def test_docx_padding_and_repeated_merge_text_count_toward_text_limit(self, caplog):
+    def test_docx_padding_and_repeated_merge_text_count_toward_text_limit(self, caplog) -> None:
         doc = _create_docx()
         # "x" padded with w:gridAfter to 4 columns counts 1 + 4 * 3.
         padded = doc.add_table(rows=1, cols=4)
@@ -824,7 +824,7 @@ class TestDocxParser:
         )
 
     @patch("airflow.providers.common.ai.operators.document_loader._DOCX_TABLE_MAX_CHARS", 20)
-    def test_docx_nested_table_text_counts_toward_parent_table_limit(self, caplog):
+    def test_docx_nested_table_text_counts_toward_parent_table_limit(self, caplog) -> None:
         doc = _create_docx()
         outer = doc.add_table(rows=1, cols=2)
         outer.cell(0, 0).text = "keep"
@@ -838,7 +838,7 @@ class TestDocxParser:
             "ValueError('the table text exceeds the maximum of 20 characters')"
         ) in caplog.messages
 
-    def test_docx_paragraph_text_read_like_python_docx(self):
+    def test_docx_paragraph_text_read_like_python_docx(self) -> None:
         # The run elements that python-docx turns into text, a hyperlink, and elements it skips,
         # including deleted text and a run inside a tracked insertion.
         raw = _build_docx_bytes_from_xml(
@@ -959,7 +959,7 @@ class TestDocxParser:
             ),
         ],
     )
-    def test_docx_document_over_limit_stops_with_warning(self, build, expected, reason, caplog):
+    def test_docx_document_over_limit_stops_with_warning(self, build, expected, reason, caplog) -> None:
         assert _load_docx(build()) == {"text": expected, "metadata": {"truncated": True}}
         assert f"Stopped reading <bytes:.docx> because {reason}; the rest is left out." in caplog.messages
 
@@ -998,7 +998,7 @@ class TestDocxParser:
             ),
         ],
     )
-    def test_docx_document_at_limit_read_in_full(self, limit, value, build, expected, caplog):
+    def test_docx_document_at_limit_read_in_full(self, limit, value, build, expected, caplog) -> None:
         raw = build()
         with patch(f"airflow.providers.common.ai.operators.document_loader.{limit}", value):
             document = _load_docx(raw)
@@ -1007,7 +1007,7 @@ class TestDocxParser:
         assert not [message for message in caplog.messages if message.startswith("Stopped reading")]
 
     @patch("airflow.providers.common.ai.operators.document_loader._DOCX_MAX_CHARS", 12)
-    def test_docx_repeated_merge_text_counts_toward_document_limit(self):
+    def test_docx_repeated_merge_text_counts_toward_document_limit(self) -> None:
         assert _load_docx_text(_build_merged_table_docx_bytes()) == "keep"
 
     @patch("airflow.providers.common.ai.operators.document_loader._DOCX_MAX_CHARS", 10)
@@ -1017,7 +1017,7 @@ class TestDocxParser:
         autospec=True,
         side_effect=DocumentLoaderOperator._get_docx_table_rows,
     )
-    def test_docx_document_limit_stops_inside_a_cell_before_its_other_tables(self, read_table):
+    def test_docx_document_limit_stops_inside_a_cell_before_its_other_tables(self, read_table) -> None:
         doc = _create_docx()
         cell = doc.add_table(rows=1, cols=1).cell(0, 0)
         for _ in range(5):
@@ -1027,7 +1027,7 @@ class TestDocxParser:
         # The outer table and the first two nested ones: the second nested table goes over 10.
         assert read_table.call_count == 3
 
-    def test_docx_vmerge_continuation_lines_up_after_capped_grid_before(self):
+    def test_docx_vmerge_continuation_lines_up_after_capped_grid_before(self) -> None:
         doc = _create_docx()
         table = doc.add_table(rows=2, cols=2)
         _fill_docx_table(table, [["a", "b"], ["", ""]])
@@ -1072,7 +1072,7 @@ class TestDocxParser:
             ),
         ],
     )
-    def test_docx_unreadable_table_skipped_with_warning(self, break_first_cell, error, caplog):
+    def test_docx_unreadable_table_skipped_with_warning(self, break_first_cell, error, caplog) -> None:
         doc = _create_docx()
         doc.add_paragraph("Before")
         unreadable = doc.add_table(rows=2, cols=2)
@@ -1093,7 +1093,7 @@ class TestDocxParser:
             pytest.param(1, id="continuation-wider-than-cell-above"),
         ],
     )
-    def test_docx_vmerge_continuation_not_lining_up_skipped_with_warning(self, merged_row, caplog):
+    def test_docx_vmerge_continuation_not_lining_up_skipped_with_warning(self, merged_row, caplog) -> None:
         doc = _create_docx()
         doc.add_paragraph("Before")
         unreadable = doc.add_table(rows=2, cols=3)
@@ -1109,7 +1109,7 @@ class TestDocxParser:
             "ValueError('w:vMerge continuation of cell 1 does not line up with a cell above it')"
         ) in caplog.messages
 
-    def test_docx_unreadable_nested_table_skipped_with_warning(self, caplog):
+    def test_docx_unreadable_nested_table_skipped_with_warning(self, caplog) -> None:
         doc = _create_docx()
         doc.add_paragraph("Before")
         outer = doc.add_table(rows=2, cols=2)
@@ -1127,7 +1127,7 @@ class TestDocxParser:
             "ValueError('w:vMerge continuation of cell 1 does not line up with a cell above it')"
         ) in caplog.messages
 
-    def test_docx_nested_table_flattened_into_its_cell(self):
+    def test_docx_nested_table_flattened_into_its_cell(self) -> None:
         doc = _create_docx()
         table = doc.add_table(rows=1, cols=2)
         _fill_docx_table(table, [["Outer", "Right"]])
@@ -1137,7 +1137,7 @@ class TestDocxParser:
 
 
 class TestFileDiscovery:
-    def test_glob_multiple_files(self, tmp_path):
+    def test_glob_multiple_files(self, tmp_path) -> None:
         (tmp_path / "a.txt").write_text("file a", encoding="utf-8")
         (tmp_path / "b.txt").write_text("file b", encoding="utf-8")
         (tmp_path / "c.md").write_text("file c", encoding="utf-8")
@@ -1149,7 +1149,7 @@ class TestFileDiscovery:
         texts = {doc["text"] for doc in result}
         assert texts == {"file a", "file b"}
 
-    def test_recursive_glob(self, tmp_path):
+    def test_recursive_glob(self, tmp_path) -> None:
         nested = tmp_path / "year" / "month"
         nested.mkdir(parents=True)
         (tmp_path / "top.txt").write_text("top", encoding="utf-8")
@@ -1161,7 +1161,7 @@ class TestFileDiscovery:
         texts = {doc["text"] for doc in result}
         assert texts == {"top", "deep"}
 
-    def test_directory_source(self, tmp_path):
+    def test_directory_source(self, tmp_path) -> None:
         (tmp_path / "x.txt").write_text("hello", encoding="utf-8")
         (tmp_path / "y.md").write_text("world", encoding="utf-8")
 
@@ -1170,7 +1170,7 @@ class TestFileDiscovery:
 
         assert len(result) == 2
 
-    def test_directory_mode_skips_dotfiles(self, tmp_path):
+    def test_directory_mode_skips_dotfiles(self, tmp_path) -> None:
         (tmp_path / "keep.txt").write_text("keep", encoding="utf-8")
         (tmp_path / ".DS_Store").write_bytes(b"\x00\x00")
         (tmp_path / ".hidden.txt").write_text("nope", encoding="utf-8")
@@ -1182,7 +1182,7 @@ class TestFileDiscovery:
         assert len(result) == 1
         assert result[0]["text"] == "keep"
 
-    def test_directory_mode_warns_and_skips_unknown_extensions(self, tmp_path, caplog):
+    def test_directory_mode_warns_and_skips_unknown_extensions(self, tmp_path, caplog) -> None:
         (tmp_path / "keep.txt").write_text("keep", encoding="utf-8")
         (tmp_path / "stray.xyz").write_text("ignored", encoding="utf-8")
 
@@ -1194,7 +1194,7 @@ class TestFileDiscovery:
         assert result[0]["text"] == "keep"
         assert any(".xyz" in record.message for record in caplog.records)
 
-    def test_file_extensions_filter(self, tmp_path):
+    def test_file_extensions_filter(self, tmp_path) -> None:
         (tmp_path / "keep.txt").write_text("keep me", encoding="utf-8")
         (tmp_path / "skip.md").write_text("skip me", encoding="utf-8")
 
@@ -1204,12 +1204,12 @@ class TestFileDiscovery:
         assert len(result) == 1
         assert result[0]["text"] == "keep me"
 
-    def test_empty_directory_raises_file_not_found(self, tmp_path):
+    def test_empty_directory_raises_file_not_found(self, tmp_path) -> None:
         op = DocumentLoaderOperator(task_id="test", source_path=str(tmp_path))
         with pytest.raises(FileNotFoundError, match="No files found"):
             op.execute(context=MagicMock())
 
-    def test_unknown_extension_on_single_file_raises(self, tmp_path):
+    def test_unknown_extension_on_single_file_raises(self, tmp_path) -> None:
         f = tmp_path / "data.xyz"
         f.write_text("some data", encoding="utf-8")
 
@@ -1217,17 +1217,17 @@ class TestFileDiscovery:
         with pytest.raises(AirflowFailException, match="No parser registered"):
             op.execute(context=MagicMock())
 
-    def test_unknown_parser_on_source_bytes_raises(self):
+    def test_unknown_parser_on_source_bytes_raises(self) -> None:
         op = DocumentLoaderOperator(task_id="test", source_bytes=b"a,b\n1,2", file_type=".csv", parser="cvs")
         with pytest.raises(AirflowFailException, match="No parser found"):
             op.execute(context=MagicMock())
 
-    def test_nonexistent_glob_raises_file_not_found(self, tmp_path):
+    def test_nonexistent_glob_raises_file_not_found(self, tmp_path) -> None:
         op = DocumentLoaderOperator(task_id="test", source_path=str(tmp_path / "*.nope"))
         with pytest.raises(FileNotFoundError, match="No files found"):
             op.execute(context=MagicMock())
 
-    def test_file_extensions_case_insensitive(self, tmp_path):
+    def test_file_extensions_case_insensitive(self, tmp_path) -> None:
         (tmp_path / "keep.txt").write_text("keep me", encoding="utf-8")
         (tmp_path / "skip.md").write_text("skip me", encoding="utf-8")
 
@@ -1242,7 +1242,7 @@ class TestCloudUriDispatch:
     """``source_path`` containing a URI scheme routes through ObjectStoragePath."""
 
     @patch("airflow.providers.common.compat.sdk.ObjectStoragePath")
-    def test_single_object_uri_returns_one_document(self, mock_osp_cls):
+    def test_single_object_uri_returns_one_document(self, mock_osp_cls) -> None:
         # `str(mock_obj)` returns whatever MagicMock renders; we only assert
         # the file_name field, not file_path, so leaving __str__ default is
         # fine and avoids mypy's method-assign complaint.
@@ -1291,7 +1291,7 @@ class TestCloudUriDispatch:
         assert {doc["text"] for doc in result} == {"alpha", "beta"}
 
     @patch("airflow.providers.common.compat.sdk.ObjectStoragePath")
-    def test_neither_file_nor_dir_uri_raises(self, mock_osp_cls):
+    def test_neither_file_nor_dir_uri_raises(self, mock_osp_cls) -> None:
         bad = MagicMock()
         bad.is_file.return_value = False
         bad.is_dir.return_value = False
@@ -1327,7 +1327,7 @@ class TestCloudUriDispatch:
         assert {doc["text"] for doc in result} == {"alpha", "beta"}
 
     @patch("airflow.providers.common.compat.sdk.ObjectStoragePath")
-    def test_glob_in_bucket_segment_raises(self, mock_osp_cls):
+    def test_glob_in_bucket_segment_raises(self, mock_osp_cls) -> None:
         op = DocumentLoaderOperator(task_id="test", source_path="s3://bucket-*/dir/a.txt")
         with pytest.raises(ValueError, match="scheme or bucket segment"):
             op.execute(context=MagicMock())
@@ -1336,7 +1336,7 @@ class TestCloudUriDispatch:
 
 
 class TestEncoding:
-    def test_strict_utf8_default_raises_with_path_context(self, tmp_path):
+    def test_strict_utf8_default_raises_with_path_context(self, tmp_path) -> None:
         f = tmp_path / "latin1.csv"
         # \xff is invalid in UTF-8; surface the file path in the error.
         f.write_bytes(b"\xff\xfe header\nrow\n")
@@ -1347,7 +1347,7 @@ class TestEncoding:
 
         assert str(exc_info.value).count(str(f)) == 1
 
-    def test_encoding_errors_replace_tolerates_garbage(self, tmp_path):
+    def test_encoding_errors_replace_tolerates_garbage(self, tmp_path) -> None:
         f = tmp_path / "mixed.txt"
         f.write_bytes(b"hello \xff world")
 
@@ -1361,7 +1361,7 @@ class TestEncoding:
         assert "hello" in result[0]["text"]
         assert "world" in result[0]["text"]
 
-    def test_alternative_encoding_succeeds(self, tmp_path):
+    def test_alternative_encoding_succeeds(self, tmp_path) -> None:
         f = tmp_path / "latin1.txt"
         f.write_bytes("café".encode("latin-1"))
 
@@ -1372,7 +1372,7 @@ class TestEncoding:
 
 
 class TestOutputShape:
-    def test_every_item_has_text_and_metadata(self, tmp_path):
+    def test_every_item_has_text_and_metadata(self, tmp_path) -> None:
         (tmp_path / "a.txt").write_text("doc a", encoding="utf-8")
         (tmp_path / "b.txt").write_text("doc b", encoding="utf-8")
 
@@ -1385,7 +1385,7 @@ class TestOutputShape:
             assert isinstance(doc["text"], str)
             assert isinstance(doc["metadata"], dict)
 
-    def test_metadata_fields_appended(self, tmp_path):
+    def test_metadata_fields_appended(self, tmp_path) -> None:
         f = tmp_path / "doc.txt"
         f.write_text("content", encoding="utf-8")
 
@@ -1399,7 +1399,7 @@ class TestOutputShape:
         assert result[0]["metadata"]["source"] == "test_suite"
         assert result[0]["metadata"]["version"] == 2
 
-    def test_metadata_fields_do_not_override_auto_extracted(self, tmp_path):
+    def test_metadata_fields_do_not_override_auto_extracted(self, tmp_path) -> None:
         """Auto-extracted file_name wins over a same-key entry in metadata_fields."""
         f = tmp_path / "report.txt"
         f.write_text("content", encoding="utf-8")
@@ -1414,7 +1414,7 @@ class TestOutputShape:
         assert result[0]["metadata"]["file_name"] == "report.txt"
         assert result[0]["metadata"]["extra"] == "kept"
 
-    def test_file_metadata_included(self, tmp_path):
+    def test_file_metadata_included(self, tmp_path) -> None:
         f = tmp_path / "report.txt"
         f.write_text("content", encoding="utf-8")
 
@@ -1424,7 +1424,7 @@ class TestOutputShape:
         assert result[0]["metadata"]["file_name"] == "report.txt"
         assert "file_path" in result[0]["metadata"]
 
-    def test_source_bytes_no_file_metadata(self):
+    def test_source_bytes_no_file_metadata(self) -> None:
         op = DocumentLoaderOperator(task_id="test", source_bytes=b"hello", file_type=".txt")
         result = op.execute(context=MagicMock())
 
@@ -1432,7 +1432,7 @@ class TestOutputShape:
         assert result[0]["text"] == "hello"
         assert "file_name" not in result[0]["metadata"]
 
-    def test_explicit_parser_override(self, tmp_path):
+    def test_explicit_parser_override(self, tmp_path) -> None:
         f = tmp_path / "data.log"
         f.write_text("log line", encoding="utf-8")
 
@@ -1484,7 +1484,7 @@ class TestOnFileError:
         return patch.dict("sys.modules", modules)
 
     @pytest.mark.parametrize(("file_name", "content", "error"), _CORRUPT_FILES)
-    def test_raise_raises_each_parsers_error(self, tmp_path, file_name, content, error):
+    def test_raise_raises_each_parsers_error(self, tmp_path, file_name, content, error) -> None:
         f = tmp_path / file_name
         f.write_bytes(content)
 
@@ -1495,7 +1495,7 @@ class TestOnFileError:
         assert type(exc_info.value) is error
 
     @pytest.mark.parametrize(("file_name", "content", "error"), _CORRUPT_FILES)
-    def test_fail_fails_without_retrying_for_each_parser(self, tmp_path, file_name, content, error):
+    def test_fail_fails_without_retrying_for_each_parser(self, tmp_path, file_name, content, error) -> None:
         f = tmp_path / file_name
         f.write_bytes(content)
 
@@ -1526,7 +1526,7 @@ class TestOnFileError:
         assert skipped["file_path"] == str(f)
         assert skipped["error"].startswith(f"{error.__name__}(")
 
-    def test_skip_keeps_going_and_reports_the_file(self, files, caplog):
+    def test_skip_keeps_going_and_reports_the_file(self, files, caplog) -> None:
         ti = MagicMock(spec=["xcom_push"])
 
         documents = DocumentLoaderOperator(
@@ -1550,7 +1550,7 @@ class TestOnFileError:
             "Parsed 1 documents from 2 file(s)",
         ]
 
-    def test_the_warning_names_only_the_first_five_skipped_files(self, tmp_path, caplog):
+    def test_the_warning_names_only_the_first_five_skipped_files(self, tmp_path, caplog) -> None:
         for i in range(7):
             (tmp_path / f"bad{i}.json").write_text("{not json")
         (tmp_path / "good.txt").write_text("fine")
@@ -1570,7 +1570,7 @@ class TestOnFileError:
             str(tmp_path / f"bad{i}.json") for i in range(7)
         ]
 
-    def test_without_a_task_instance_the_warning_does_not_point_to_xcom(self, files, caplog):
+    def test_without_a_task_instance_the_warning_does_not_point_to_xcom(self, files, caplog) -> None:
         DocumentLoaderOperator(task_id="test", source_path=str(files), on_file_error="skip").execute({})
 
         assert caplog.messages == [
@@ -1578,14 +1578,14 @@ class TestOnFileError:
             "Parsed 1 documents from 2 file(s)",
         ]
 
-    def test_raise_by_default_raises_the_parsers_error_so_retries_apply(self, files, caplog):
+    def test_raise_by_default_raises_the_parsers_error_so_retries_apply(self, files, caplog) -> None:
         # A file read while its producer is still writing it can parse on a later try.
         with pytest.raises(json.JSONDecodeError):
             DocumentLoaderOperator(task_id="test", source_path=str(files)).execute({})
 
         assert caplog.messages == []
 
-    def test_fail_fails_without_retrying(self, files, caplog):
+    def test_fail_fails_without_retrying(self, files, caplog) -> None:
         with pytest.raises(AirflowFailException) as exc_info:
             DocumentLoaderOperator(task_id="test", source_path=str(files), on_file_error="fail").execute({})
 
@@ -1596,7 +1596,7 @@ class TestOnFileError:
         assert isinstance(exc_info.value.__cause__, json.JSONDecodeError)
         assert caplog.messages == []
 
-    def test_source_bytes_that_cannot_be_parsed_fail_without_retrying(self):
+    def test_source_bytes_that_cannot_be_parsed_fail_without_retrying(self) -> None:
         with pytest.raises(AirflowFailException) as exc_info:
             DocumentLoaderOperator(
                 task_id="test", source_bytes=b"{not json", file_type=".json", on_file_error="fail"
@@ -1607,7 +1607,7 @@ class TestOnFileError:
             "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
         )
 
-    def test_skip_leaves_out_source_bytes_that_cannot_be_parsed(self):
+    def test_skip_leaves_out_source_bytes_that_cannot_be_parsed(self) -> None:
         ti = MagicMock(spec=["xcom_push"])
 
         documents = DocumentLoaderOperator(
@@ -1646,7 +1646,7 @@ class TestOnFileError:
             ),
         ],
     )
-    def test_an_error_that_is_not_about_the_file_raises_as_it_is(self, files, on_file_error, error):
+    def test_an_error_that_is_not_about_the_file_raises_as_it_is(self, files, on_file_error, error) -> None:
         with patch.object(DocumentLoaderOperator, "_parse_json_text", autospec=True, side_effect=error):
             with pytest.raises(type(error)) as exc_info:
                 DocumentLoaderOperator(
@@ -1655,7 +1655,7 @@ class TestOnFileError:
 
         assert exc_info.value is error
 
-    def test_invalid_value(self):
+    def test_invalid_value(self) -> None:
         # Through a dict, as a mistyped value reaches it at run time; mypy rejects the literal.
         kwargs: dict[str, Any] = {"on_file_error": "ignore"}
         with pytest.raises(
@@ -1663,7 +1663,7 @@ class TestOnFileError:
         ):
             DocumentLoaderOperator(task_id="test", source_path="/x", **kwargs)
 
-    def test_skip_pushes_an_empty_list_when_nothing_is_skipped(self, tmp_path):
+    def test_skip_pushes_an_empty_list_when_nothing_is_skipped(self, tmp_path) -> None:
         # So a downstream xcom_pull(key="skipped_files") gets [] on a clean run, not None.
         (tmp_path / "good.txt").write_text("fine")
         ti = MagicMock(spec=["xcom_push"])
@@ -1674,7 +1674,7 @@ class TestOnFileError:
 
         ti.xcom_push.assert_called_once_with(key="skipped_files", value=[])
 
-    def test_skip_fails_when_no_file_of_a_directory_can_be_parsed(self, tmp_path):
+    def test_skip_fails_when_no_file_of_a_directory_can_be_parsed(self, tmp_path) -> None:
         # A folder with no file that parses points to a setting or an export to fix.
         for name in ("a.json", "b.json"):
             (tmp_path / name).write_text("{not json")
@@ -1694,7 +1694,7 @@ class TestOnFileError:
         ]
 
     @pytest.mark.parametrize("pattern", ["", "*.json"], ids=["directory", "glob"])
-    def test_skip_fails_on_a_directory_or_glob_even_when_it_holds_one_file(self, tmp_path, pattern):
+    def test_skip_fails_on_a_directory_or_glob_even_when_it_holds_one_file(self, tmp_path, pattern) -> None:
         # The author asked for whatever the folder or glob holds, not for this file, and
         # nothing in it could be parsed.
         (tmp_path / "bad.json").write_text("{not json")
@@ -1705,7 +1705,7 @@ class TestOnFileError:
         ):
             DocumentLoaderOperator(task_id="test", source_path=source_path, on_file_error="skip").execute({})
 
-    def test_skip_leaves_out_a_single_named_file_that_cannot_be_parsed(self, tmp_path):
+    def test_skip_leaves_out_a_single_named_file_that_cannot_be_parsed(self, tmp_path) -> None:
         # Asking to skip the one file named means no documents rather than a failure, as in a
         # task mapped over files one at a time, whose downstream task sees an empty list.
         f = tmp_path / "bad.json"
@@ -1717,7 +1717,7 @@ class TestOnFileError:
 
         assert documents == []
 
-    def test_files_that_parse_to_no_documents_are_not_skipped(self, tmp_path):
+    def test_files_that_parse_to_no_documents_are_not_skipped(self, tmp_path) -> None:
         (tmp_path / "a.csv").write_text("name,amount\n")
         (tmp_path / "b.csv").write_text("name,amount\n")
         ti = MagicMock(spec=["xcom_push"])
@@ -1772,7 +1772,7 @@ class TestOnFileError:
                     task_id="test", source_path=str(f), on_file_error=on_file_error
                 ).execute({})
 
-    def test_a_file_with_no_parser_fails_before_it_is_read(self, tmp_path):
+    def test_a_file_with_no_parser_fails_before_it_is_read(self, tmp_path) -> None:
         # On object storage, reading the file would download it whole first.
         (tmp_path / "export.xyz").write_text("data")
 
@@ -1782,7 +1782,7 @@ class TestOnFileError:
 
         read_bytes.assert_not_called()
 
-    def test_a_file_that_cannot_be_read_is_not_skipped(self, files):
+    def test_a_file_that_cannot_be_read_is_not_skipped(self, files) -> None:
         # A read error, such as a dropped connection to object storage, is not a problem with
         # the file, so a retry should read it again rather than this attempt leaving it out.
         with patch.object(Path, "read_bytes", autospec=True, side_effect=OSError("connection reset")):
@@ -1793,7 +1793,7 @@ class TestOnFileError:
 
 
 class TestContentHash:
-    def test_adds_hash_and_size_to_every_document_of_a_file(self, tmp_path):
+    def test_adds_hash_and_size_to_every_document_of_a_file(self, tmp_path) -> None:
         f = tmp_path / "rows.csv"
         f.write_bytes(b"name,amount\na,1\nb,2\n")
 
@@ -1810,7 +1810,7 @@ class TestContentHash:
             {"row_index": 1, **file_info},
         ]
 
-    def test_hashes_source_bytes(self):
+    def test_hashes_source_bytes(self) -> None:
         raw = b"some text"
 
         (doc,) = DocumentLoaderOperator(
@@ -1819,7 +1819,7 @@ class TestContentHash:
 
         assert doc["metadata"] == {"content_sha256": hashlib.sha256(raw).hexdigest(), "file_size": 9}
 
-    def test_hashes_the_bytes_that_were_parsed_reading_the_file_once(self, tmp_path):
+    def test_hashes_the_bytes_that_were_parsed_reading_the_file_once(self, tmp_path) -> None:
         f = tmp_path / "rows.csv"
         f.write_bytes(b"name,amount\na,1\n")
 
@@ -1831,7 +1831,7 @@ class TestContentHash:
         assert opened.call_args.args == (f,)
         assert doc["metadata"]["content_sha256"] == hashlib.sha256(b"name,amount\na,1\n").hexdigest()
 
-    def test_off_by_default(self, tmp_path):
+    def test_off_by_default(self, tmp_path) -> None:
         f = tmp_path / "a.txt"
         f.write_text("hello")
 
@@ -1839,7 +1839,7 @@ class TestContentHash:
 
         assert doc["metadata"] == {"file_name": "a.txt", "file_path": str(f)}
 
-    def test_metadata_fields_cannot_override_the_hash_or_the_size(self, tmp_path):
+    def test_metadata_fields_cannot_override_the_hash_or_the_size(self, tmp_path) -> None:
         f = tmp_path / "a.txt"
         f.write_text("hello")
 

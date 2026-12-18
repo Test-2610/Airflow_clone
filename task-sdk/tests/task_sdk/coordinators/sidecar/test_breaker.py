@@ -46,7 +46,7 @@ def _record(breaker: CircuitBreaker, outcomes: str) -> None:
         pytest.param("xxxo", True, id="stays-open-after-a-success"),
     ],
 )
-def test_opens_after_max_failures_in_a_row(outcomes, is_open):
+def test_opens_after_max_failures_in_a_row(outcomes, is_open) -> None:
     breaker = CircuitBreaker(max_failures=3)
 
     _record(breaker, outcomes)
@@ -55,6 +55,6 @@ def test_opens_after_max_failures_in_a_row(outcomes, is_open):
 
 
 @pytest.mark.parametrize("max_failures", [0, -1])
-def test_needs_at_least_one_failure_to_open(max_failures):
+def test_needs_at_least_one_failure_to_open(max_failures) -> None:
     with pytest.raises(ValueError, match=f"max_failures must be at least 1, not {max_failures}"):
         CircuitBreaker(max_failures=max_failures)

@@ -96,7 +96,7 @@ def create_embeddings_batch_job_trigger(mock_conn):
 
 
 class TestGenAIGeminiCreateBatchJobTrigger:
-    def test_serialize(self, create_batch_job_trigger):
+    def test_serialize(self, create_batch_job_trigger) -> None:
         actual_data = create_batch_job_trigger.serialize()
         expected_data = (
             "airflow.providers.google.cloud.triggers.gen_ai.GenAIGeminiCreateBatchJobTrigger",
@@ -118,7 +118,7 @@ class TestGenAIGeminiCreateBatchJobTrigger:
         assert actual_data == expected_data
 
     @mock.patch("airflow.providers.google.cloud.triggers.gen_ai.GenAIGeminiAPIAsyncHook")
-    def test_get_async_hook_with_vertexai(self, mock_async_hook):
+    def test_get_async_hook_with_vertexai(self, mock_async_hook) -> None:
         trigger = GenAIGeminiCreateBatchJobTrigger(
             project_id=GCP_PROJECT,
             location="us",
@@ -201,7 +201,7 @@ class TestGenAIGeminiCreateBatchJobTrigger:
 
 
 class TestGenAIGeminiCreateEmbeddingsBatchJobTrigger:
-    def test_serialize(self, create_embeddings_batch_job_trigger):
+    def test_serialize(self, create_embeddings_batch_job_trigger) -> None:
         actual_data = create_embeddings_batch_job_trigger.serialize()
         expected_data = (
             "airflow.providers.google.cloud.triggers.gen_ai.GenAIGeminiCreateEmbeddingsBatchJobTrigger",

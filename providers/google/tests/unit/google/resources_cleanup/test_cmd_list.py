@@ -37,7 +37,7 @@ from airflow_google_provider_resource_cleanup.commands.cmd_list import (
         ("compute", ' --asset-types="compute.googleapis.com.*"'),
     ],
 )
-def test_sync_resources(asset_type, expected_asset_arg):
+def test_sync_resources(asset_type, expected_asset_arg) -> None:
     with patch.object(cmd_list, "run_command") as mock_run:
         resource_file = Path("/tmp/res.json")
         _sync_resources("test-project", resource_file, asset_type)
@@ -50,7 +50,7 @@ def test_sync_resources(asset_type, expected_asset_arg):
         mock_run.assert_called_once_with(expected_cmd)
 
 
-def test_print_resources(capsys, config_mock):
+def test_print_resources(capsys, config_mock) -> None:
     with (
         patch.object(cmd_list, "load_json") as mock_load,
         patch.object(cmd_list, "check_white_list") as mock_check,
@@ -76,7 +76,7 @@ def test_print_resources(capsys, config_mock):
         assert "Ignored Resource Count : 1" in captured.out
 
 
-def test_handle_list(mock_args):
+def test_handle_list(mock_args) -> None:
     with (
         patch.object(cmd_list, "init_directories") as mock_init,
         patch.object(cmd_list, "get_resources_file") as mock_get_file,

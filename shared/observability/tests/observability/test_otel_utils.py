@@ -832,7 +832,7 @@ From task sub_span3.
     #   |_ emit_metrics
     #   |_ start_new_processes
 
-    def test_extract_spans_from_output(self):
+    def test_extract_spans_from_output(self) -> None:
         output_lines = self.example_output.splitlines()
         root_span_dict, span_dict = extract_spans_from_output(output_lines)
 
@@ -864,7 +864,7 @@ From task sub_span3.
 
         assert sorted(actual_span_names) == sorted(expected_span_names)
 
-    def test_extract_metrics_from_output(self):
+    def test_extract_metrics_from_output(self) -> None:
         output_lines = self.example_output.splitlines()
         metric_dict = extract_metrics_from_output(output_lines)
 
@@ -885,7 +885,7 @@ From task sub_span3.
 
         assert sorted(metric_dict.keys()) == sorted(expected_metric_names)
 
-    def test_get_id_for_a_given_name(self):
+    def test_get_id_for_a_given_name(self) -> None:
         output_lines = self.example_output.splitlines()
         root_span_dict, span_dict = extract_spans_from_output(output_lines)
 
@@ -903,7 +903,7 @@ From task sub_span3.
         assert span_name_to_test == span_from_root_dict["name"]
         assert span_name_to_test == span_from_dict["name"]
 
-    def test_get_parent_child_dict(self):
+    def test_get_parent_child_dict(self) -> None:
         output_lines = self.example_output.splitlines()
         root_span_dict, span_dict = extract_spans_from_output(output_lines)
 
@@ -938,7 +938,7 @@ From task sub_span3.
 
             assert sorted(actual_child_span_names) == sorted(expected_child_span_names)
 
-    def test_get_child_list_for_non_root(self):
+    def test_get_child_list_for_non_root(self) -> None:
         output_lines = self.example_output.splitlines()
         root_span_dict, span_dict = extract_spans_from_output(output_lines)
 
@@ -961,7 +961,7 @@ From task sub_span3.
 
         assert sorted(actual_child_span_names) == sorted(expected_child_span_names)
 
-    def test_clean_task_lines(self):
+    def test_clean_task_lines(self) -> None:
         output_lines = self.example_task_output.splitlines()
         cleaned_lines = clean_task_lines(output_lines)
 

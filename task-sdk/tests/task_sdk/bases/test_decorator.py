@@ -52,7 +52,7 @@ class DummyK8sDecoratedOperator(DecoratedOperator):
 
 
 class TestBaseDecorator:
-    def test_get_python_source_strips_decorator_and_comment(self, tmp_path: Path):
+    def test_get_python_source_strips_decorator_and_comment(self, tmp_path: Path) -> None:
         module_path = tmp_path / "tmp_mod.py"
         module_path.write_text(textwrap.dedent(RAW_CODE))
 
@@ -75,7 +75,7 @@ class TestBaseDecorator:
         ast.parse(cleaned)
         assert cleaned.lstrip().splitlines()[0].startswith("def a_task")
 
-    def test_docstring_used_as_doc_md_is_dedented(self):
+    def test_docstring_used_as_doc_md_is_dedented(self) -> None:
         @task
         def my_task():
             """Summary line.
@@ -88,7 +88,7 @@ class TestBaseDecorator:
         assert op.doc_md == "Summary line.\n\nBody line indented under the function."
 
     @pytest.mark.parametrize("use_task_group", [False, True], ids=["task_id", "task_group"])
-    def test_unique_task_id_escapes_regex_metacharacters(self, use_task_group):
+    def test_unique_task_id_escapes_regex_metacharacters(self, use_task_group) -> None:
         with DAG("test_dag"):
 
             @task(task_id="processXdata__99")
@@ -159,7 +159,7 @@ class TestDefaultFillingLogic:
             ),
         ],
     )
-    def test_construction_succeeds(self, func, kwargs, args):
+    def test_construction_succeeds(self, func, kwargs, args) -> None:
         op = make_op(func, op_kwargs=kwargs, op_args=args)
         assert op is not None
 
@@ -169,12 +169,12 @@ class TestDefaultFillingLogic:
 
         assert make_op(foo, op_args=[None, None]) is not None
 
-    def test_context_key_default_none_does_not_raise(self):
+    def test_context_key_default_none_does_not_raise(self) -> None:
         ctx_key = next(iter(sorted(KNOWN_CONTEXT_KEYS)))
         f = _make_func(f"def dummy_task(x, {ctx_key}=None): return x")
         assert make_op(f, op_kwargs={"x": 1}) is not None
 
-    def test_context_key_with_non_none_default_raises(self):
+    def test_context_key_with_non_none_default_raises(self) -> None:
         ctx_key = next(iter(sorted(KNOWN_CONTEXT_KEYS)))
         f = _make_func(f"def dummy_task(x, {ctx_key}='bad_default'): return x")
         with pytest.raises(ValueError, match="can't have a default other than None"):
@@ -210,7 +210,7 @@ class TestDefaultFillingLogic:
             ),
         ],
     )
-    def test_context_key_construction_succeeds(self, func_src, op_kwargs):
+    def test_context_key_construction_succeeds(self, func_src, op_kwargs) -> None:
         """All context-key signature shapes must construct without raising."""
 
         ctx_keys = sorted(KNOWN_CONTEXT_KEYS)
@@ -222,12 +222,12 @@ class TestDefaultFillingLogic:
         op = make_op(_make_func(src), op_kwargs=op_kwargs)
         assert op is not None
 
-    def test_non_context_param_after_context_key_gets_none_injected(self):
+    def test_non_context_param_after_context_key_gets_none_injected(self) -> None:
         ctx_key = next(iter(sorted(KNOWN_CONTEXT_KEYS)))
         f = _make_func(f"def dummy_task({ctx_key}, a): ...")
         assert make_op(f, op_kwargs={"a": "2024-01-01"}) is not None
 
-    def test_non_context_param_after_context_key_without_value_raises(self):
+    def test_non_context_param_after_context_key_without_value_raises(self) -> None:
         ctx_key = next(iter(sorted(KNOWN_CONTEXT_KEYS)))
         f = _make_func(f"def dummy_task({ctx_key}, a): ...")
         with pytest.raises(TypeError, match="missing required argument"):
@@ -261,7 +261,7 @@ class TestDefaultFillingLogic:
         with pytest.raises(TypeError):
             make_op(dummy_task)
 
-    def test_bind_validation_hints_for_accidental_task_decorator_call(self):
+    def test_bind_validation_hints_for_accidental_task_decorator_call(self) -> None:
         @task
         def sleep():
             sleep(3600)
@@ -418,58 +418,58 @@ class WrappedAsyncCallable:
 
 
 class TestAsyncCallable:
-    def test_plain_async_function(self):
+    def test_plain_async_function(self) -> None:
         assert is_async_callable(async_fn)
 
-    def test_plain_sync_function(self):
+    def test_plain_sync_function(self) -> None:
         assert not is_async_callable(sync_fn)
 
-    def test_wrapped_async_function_with_wraps(self):
+    def test_wrapped_async_function_with_wraps(self) -> None:
         assert is_async_callable(wrapped_async_fn)
 
-    def test_wrapped_sync_function_with_wraps(self):
+    def test_wrapped_sync_function_with_wraps(self) -> None:
         assert not is_async_callable(wrapped_sync_fn)
 
-    def test_wrapped_async_function_without_wraps(self):
+    def test_wrapped_async_function_without_wraps(self) -> None:
         """
         Without functools.wraps, inspect.unwrap cannot recover the coroutine.
         This documents expected behavior.
         """
         assert not is_async_callable(wrapped_async_fn_no_wraps)
 
-    def test_multi_wrapped_async_function(self):
+    def test_multi_wrapped_async_function(self) -> None:
         assert is_async_callable(multi_wrapped_async_fn)
 
-    def test_partial_async_function(self):
+    def test_partial_async_function(self) -> None:
         fn = functools.partial(async_with_args, 1)
         assert is_async_callable(fn)
 
-    def test_partial_sync_function(self):
+    def test_partial_sync_function(self) -> None:
         fn = functools.partial(sync_with_args, 1)
         assert not is_async_callable(fn)
 
-    def test_nested_partial_async_function(self):
+    def test_nested_partial_async_function(self) -> None:
         fn = functools.partial(
             functools.partial(async_with_args, 1),
             2,
         )
         assert is_async_callable(fn)
 
-    def test_async_callable_class(self):
+    def test_async_callable_class(self) -> None:
         assert is_async_callable(AsyncCallable())
 
-    def test_sync_callable_class(self):
+    def test_sync_callable_class(self) -> None:
         assert not is_async_callable(SyncCallable())
 
-    def test_wrapped_async_callable_class(self):
+    def test_wrapped_async_callable_class(self) -> None:
         assert is_async_callable(WrappedAsyncCallable())
 
-    def test_partial_callable_class(self):
+    def test_partial_callable_class(self) -> None:
         fn = functools.partial(AsyncCallable())
         assert is_async_callable(fn)
 
     @pytest.mark.parametrize("value", [None, 42, "string", object()])
-    def test_non_callable(self, value):
+    def test_non_callable(self, value) -> None:
         assert not is_async_callable(value)
 
     def test_task_decorator_async_function(self):

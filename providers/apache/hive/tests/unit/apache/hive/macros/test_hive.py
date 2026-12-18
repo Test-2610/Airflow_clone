@@ -23,7 +23,7 @@ from airflow.providers.apache.hive.macros import hive
 
 
 class TestHive:
-    def test_closest_ds_partition(self):
+    def test_closest_ds_partition(self) -> None:
         date1 = datetime.strptime("2017-04-24", "%Y-%m-%d")
         date2 = datetime.strptime("2017-04-25", "%Y-%m-%d")
         date3 = datetime.strptime("2017-04-26", "%Y-%m-%d")

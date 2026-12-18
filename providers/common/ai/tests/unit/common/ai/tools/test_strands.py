@@ -130,23 +130,23 @@ def _run_agent(plugin: AirflowTools, tool_name: str, tool_input: dict[str, Any])
 
 
 class TestAirflowTools:
-    def test_an_mcp_toolset_points_to_strands_mcp_client(self):
+    def test_an_mcp_toolset_points_to_strands_mcp_client(self) -> None:
         with pytest.raises(MCPToolsetNotSupportedError, match="Strands' MCPClient"):
             AirflowTools(MCPToolset("mcp_default"))
 
-    def test_adds_every_tool_of_a_toolset(self):
+    def test_adds_every_tool_of_a_toolset(self) -> None:
         plugin = AirflowTools(SQLToolset("pg_default"))
 
         assert [t.tool_name for t in plugin.tools] == ["list_tables", "get_schema", "query", "check_query"]
         query = next(t for t in plugin.tools if t.tool_name == "query")
         assert query.tool_spec["inputSchema"]["json"]["required"] == ["sql"]
 
-    def test_accepts_individual_tools_alongside_toolsets(self):
+    def test_accepts_individual_tools_alongside_toolsets(self) -> None:
         plugin = AirflowTools(_tool(ToolResult("ok")), SQLToolset("pg_default"))
 
         assert [t.tool_name for t in plugin.tools][:2] == ["lookup", "list_tables"]
 
-    def test_registering_does_not_mutate_the_source_schema(self):
+    def test_registering_does_not_mutate_the_source_schema(self) -> None:
         """Strands fills in schema gaps in place; the toolset's own schema must stay untouched."""
         source = _tool(ToolResult("ok"))
         before = copy.deepcopy(source.parameters)
@@ -176,7 +176,7 @@ class TestAirflowTools:
 
 
 class TestAgentRun:
-    def test_the_agent_reads_a_toolset_result(self):
+    def test_the_agent_reads_a_toolset_result(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook(records=[(1, "Ada")], last_description=[("id",), ("name",)])
 
@@ -185,7 +185,7 @@ class TestAgentRun:
         assert answer.startswith("success:")
         assert "Ada" in answer
 
-    def test_a_correctable_failure_reaches_the_model_as_an_error(self):
+    def test_a_correctable_failure_reaches_the_model_as_an_error(self) -> None:
         answer = _run_agent(
             AirflowTools(_tool(ToolResult("Unknown column 'nme'", is_error=True))), "lookup", {"key": "a"}
         )
@@ -193,7 +193,7 @@ class TestAgentRun:
         assert answer.startswith("error:")
         assert "Unknown column" in answer
 
-    def test_any_other_failure_fails_the_run(self):
+    def test_any_other_failure_fails_the_run(self) -> None:
         """Strands alone would hand the exception to the model and carry on."""
         plugin = AirflowTools(_tool(PermissionError("role cannot read orders")))
 
@@ -204,7 +204,7 @@ class TestAgentRun:
         assert isinstance(caught.value.original_exception, ToolCallError)
         assert "PermissionError: role cannot read orders" in str(caught.value)
 
-    def test_two_plugins_can_be_attached_to_one_agent(self):
+    def test_two_plugins_can_be_attached_to_one_agent(self) -> None:
         """Strands refuses two plugins with the same name."""
         agent = Agent(
             model=_OneToolCallModel("lookup", {"key": "a"}),
@@ -214,7 +214,7 @@ class TestAgentRun:
 
         assert {"lookup", "query"} <= set(agent.tool_names)
 
-    def test_each_run_of_a_reused_agent_starts_with_a_fresh_retry_budget(self):
+    def test_each_run_of_a_reused_agent_starts_with_a_fresh_retry_budget(self) -> None:
         def lookup(key: str) -> str:
             """Look a key up."""
             raise ModelRetry("no such key")
@@ -228,7 +228,7 @@ class TestAgentRun:
         assert str(agent("go")).startswith("error:")
         assert str(agent("go again")).startswith("error:")
 
-    def test_resuming_from_a_checkpoint_keeps_the_retry_budget(self):
+    def test_resuming_from_a_checkpoint_keeps_the_retry_budget(self) -> None:
         """With checkpointing every cycle is its own invocation; the budget must still span the run."""
 
         def lookup(key: str) -> str:
@@ -247,7 +247,7 @@ class TestAgentRun:
         assert isinstance(caught.value.original_exception, ToolCallError)
 
     @pytest.mark.enable_redact
-    def test_a_secret_in_a_result_reaches_the_model_masked(self, registered_secret):
+    def test_a_secret_in_a_result_reaches_the_model_masked(self, registered_secret) -> None:
         answer = _run_agent(
             AirflowTools(_tool(ToolResult(f"key={registered_secret}"))), "lookup", {"key": "a"}
         )
@@ -255,7 +255,7 @@ class TestAgentRun:
         assert registered_secret not in answer
         assert "key=***" in answer
 
-    def test_the_toolsets_calls_are_counted_as_strands(self):
+    def test_the_toolsets_calls_are_counted_as_strands(self) -> None:
         ts = SQLToolset("pg_default")
         ts._hook = _make_mock_db_hook()
 

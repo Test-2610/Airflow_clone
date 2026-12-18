@@ -25,7 +25,7 @@ from airflow.providers.apache.drill.hooks.drill import DrillHook
 
 
 @pytest.mark.parametrize(("host", "expect_error"), [("host_with?", True), ("good_host", False)])
-def test_get_host(host, expect_error):
+def test_get_host(host, expect_error) -> None:
     with (
         patch("airflow.providers.apache.drill.hooks.drill.DrillHook.get_connection") as mock_get_connection,
         patch("sqlalchemy.engine.base.Engine.raw_connection") as raw_connection,
@@ -120,7 +120,7 @@ class TestDrillHook:
             ),
         ],
     )
-    def test_get_uri(self, host, port, conn_type, extra_dejson, expected_uri):
+    def test_get_uri(self, host, port, conn_type, extra_dejson, expected_uri) -> None:
         self.conn.host = host
         self.conn.port = port
         self.conn.conn_type = conn_type
@@ -129,7 +129,7 @@ class TestDrillHook:
         db_hook = self.db_hook()
         assert db_hook.get_uri() == expected_uri
 
-    def test_get_first_record(self):
+    def test_get_first_record(self) -> None:
         statement = "SQL"
         result_sets = [("row1",), ("row2",)]
         self.cur.fetchone.return_value = result_sets[0]
@@ -139,7 +139,7 @@ class TestDrillHook:
         assert self.cur.close.call_count == 1
         self.cur.execute.assert_called_once_with(statement)
 
-    def test_get_records(self):
+    def test_get_records(self) -> None:
         statement = "SQL"
         result_sets = [("row1",), ("row2",)]
         self.cur.fetchall.return_value = result_sets
@@ -149,7 +149,7 @@ class TestDrillHook:
         assert self.cur.close.call_count == 1
         self.cur.execute.assert_called_once_with(statement)
 
-    def test_get_df_pandas(self):
+    def test_get_df_pandas(self) -> None:
         statement = "SQL"
         column = "col"
         result_sets = [("row1",), ("row2",)]
@@ -164,7 +164,7 @@ class TestDrillHook:
         assert self.cur.close.call_count == 1
         self.cur.execute.assert_called_once_with(statement)
 
-    def test_get_df_polars(self):
+    def test_get_df_polars(self) -> None:
         statement = "SQL"
         column = "col"
         result_sets = [("row1",), ("row2",)]
@@ -180,20 +180,20 @@ class TestDrillHook:
         assert result_sets[0][0] == df.row(0)[0]
         assert result_sets[1][0] == df.row(1)[0]
 
-    def test_set_autocommit_raises_not_implemented(self):
+    def test_set_autocommit_raises_not_implemented(self) -> None:
         db_hook = self.db_hook()
         conn = db_hook.get_conn()
 
         with pytest.raises(NotImplementedError, match=r"There are no transactions in Drill."):
             db_hook.set_autocommit(conn=conn, autocommit=True)
 
-    def test_insert_rows_raises_not_implemented(self):
+    def test_insert_rows_raises_not_implemented(self) -> None:
         db_hook = self.db_hook()
         with pytest.raises(NotImplementedError, match=r"There is no INSERT statement in Drill."):
             db_hook.insert_rows(table="my_table", rows=[("a",)])
 
     @patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-    def test_run_hook_lineage(self, mock_send_lineage):
+    def test_run_hook_lineage(self, mock_send_lineage) -> None:
         sql = "SELECT 1"
         self.db_hook().run(sql)
 
@@ -206,7 +206,7 @@ class TestDrillHook:
 
     @patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df")
-    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage):
+    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage) -> None:
         sql = "SELECT 1"
         self.db_hook().get_df(sql, df_type="pandas")
 
@@ -218,7 +218,7 @@ class TestDrillHook:
 
     @patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df_by_chunks")
-    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage):
+    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage) -> None:
         sql = "SELECT 1"
         parameters = ("x",)
         self.db_hook().get_df_by_chunks(sql, parameters=parameters, chunksize=1)

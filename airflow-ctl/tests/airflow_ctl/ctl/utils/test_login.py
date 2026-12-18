@@ -22,7 +22,7 @@ from airflowctl.ctl.utils.login import resolve_endpoint
 from airflowctl.exceptions import AirflowCtlLoginException
 
 
-def test_resolve_endpoint():
+def test_resolve_endpoint() -> None:
     assert (
         resolve_endpoint("https://airflow.example.com/prefix", "/prefix/auth/token/cli")
         == "https://airflow.example.com/prefix/auth/token/cli"
@@ -36,7 +36,7 @@ def test_resolve_endpoint():
         pytest.param("http://airflow.example.com/auth/token/cli", id="other-scheme"),
     ],
 )
-def test_resolve_endpoint_rejects_other_origin(endpoint):
+def test_resolve_endpoint_rejects_other_origin(endpoint) -> None:
     with pytest.raises(AirflowCtlLoginException, match="is not an endpoint of") as exc_info:
         resolve_endpoint("https://airflow.example.com", endpoint)
 

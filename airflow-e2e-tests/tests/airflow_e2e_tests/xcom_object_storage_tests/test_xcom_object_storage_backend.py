@@ -33,7 +33,7 @@ class TestXComObjectStorageBackend:
     retry_interval_in_seconds = 5
     max_retries = 12
 
-    def test_dag_succeeds_and_xcom_values_stored_in_s3(self):
+    def test_dag_succeeds_and_xcom_values_stored_in_s3(self) -> None:
         """Test that a DAG using XComObjectStorageBackend completes successfully and persists XCom values to S3."""
         self.airflow_client.un_pause_dag(self.dag_id)
 

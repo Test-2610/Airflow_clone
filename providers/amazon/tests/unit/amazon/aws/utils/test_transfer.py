@@ -39,7 +39,7 @@ from airflow.providers.amazon.aws.utils.transfer import strip_overlapping_folder
         (["lonely/", "report.csv"], ["lonely/", "report.csv"], []),
     ],
 )
-def test_strip_overlapping_folder_markers(keys, expected_kept, expected_dropped):
+def test_strip_overlapping_folder_markers(keys, expected_kept, expected_dropped) -> None:
     kept, dropped = strip_overlapping_folder_markers(keys)
     assert kept == expected_kept
     assert dropped == expected_dropped

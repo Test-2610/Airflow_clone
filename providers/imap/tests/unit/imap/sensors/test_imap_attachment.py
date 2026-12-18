@@ -37,7 +37,7 @@ class TestImapAttachmentSensor:
 
     @pytest.mark.parametrize("has_attachment_return_value", [True, False])
     @patch("airflow.providers.imap.sensors.imap_attachment.ImapHook")
-    def test_poke(self, mock_imap_hook, has_attachment_return_value):
+    def test_poke(self, mock_imap_hook, has_attachment_return_value) -> None:
         mock_imap_hook.return_value.__enter__ = Mock(return_value=mock_imap_hook)
         mock_imap_hook.has_mail_attachment.return_value = has_attachment_return_value
 

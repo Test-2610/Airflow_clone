@@ -42,7 +42,7 @@ class TestGcpStorageTransferOperationWaitForJobStatusSensor:
     @mock.patch(
         "airflow.providers.google.cloud.sensors.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_wait_for_status_success(self, mock_tool):
+    def test_wait_for_status_success(self, mock_tool) -> None:
         operations = [
             {
                 "name": TEST_NAME,
@@ -76,7 +76,7 @@ class TestGcpStorageTransferOperationWaitForJobStatusSensor:
     @mock.patch(
         "airflow.providers.google.cloud.sensors.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_wait_for_status_success_without_project_id(self, mock_tool):
+    def test_wait_for_status_success_without_project_id(self, mock_tool) -> None:
         operations = [
             {
                 "name": TEST_NAME,
@@ -110,7 +110,7 @@ class TestGcpStorageTransferOperationWaitForJobStatusSensor:
     @mock.patch(
         "airflow.providers.google.cloud.sensors.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_wait_for_status_success_default_expected_status(self, mock_tool):
+    def test_wait_for_status_success_default_expected_status(self, mock_tool) -> None:
         op = CloudDataTransferServiceJobStatusSensor(
             task_id="task-id",
             job_name=JOB_NAME,
@@ -130,7 +130,7 @@ class TestGcpStorageTransferOperationWaitForJobStatusSensor:
     @mock.patch(
         "airflow.providers.google.cloud.sensors.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_wait_for_status_after_retry(self, mock_tool):
+    def test_wait_for_status_after_retry(self, mock_tool) -> None:
         operations_set = [
             [
                 {
@@ -193,7 +193,7 @@ class TestGcpStorageTransferOperationWaitForJobStatusSensor:
     @mock.patch(
         "airflow.providers.google.cloud.sensors.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_wait_for_status_normalize_status(self, mock_tool, expected_status, received_status):
+    def test_wait_for_status_normalize_status(self, mock_tool, expected_status, received_status) -> None:
         operations = [
             {
                 "name": TEST_NAME,
@@ -230,7 +230,7 @@ class TestGcpStorageTransferOperationWaitForJobStatusSensor:
         "airflow.providers.google.cloud.sensors.cloud_storage_transfer_service"
         ".CloudDataTransferServiceJobStatusSensor.defer"
     )
-    def test_job_status_sensor_finish_before_deferred(self, mock_defer, mock_hook):
+    def test_job_status_sensor_finish_before_deferred(self, mock_defer, mock_hook) -> None:
         op = CloudDataTransferServiceJobStatusSensor(
             task_id="task-id",
             job_name=JOB_NAME,
@@ -248,7 +248,7 @@ class TestGcpStorageTransferOperationWaitForJobStatusSensor:
     @mock.patch(
         "airflow.providers.google.cloud.sensors.cloud_storage_transfer_service.CloudDataTransferServiceHook"
     )
-    def test_execute_deferred(self, mock_hook):
+    def test_execute_deferred(self, mock_hook) -> None:
         op = CloudDataTransferServiceJobStatusSensor(
             task_id="task-id",
             job_name=JOB_NAME,
@@ -264,7 +264,7 @@ class TestGcpStorageTransferOperationWaitForJobStatusSensor:
             op.execute(context)
         assert isinstance(exc.value.trigger, CloudStorageTransferServiceCheckJobStatusTrigger)
 
-    def test_execute_deferred_failure(self):
+    def test_execute_deferred_failure(self) -> None:
         op = CloudDataTransferServiceJobStatusSensor(
             task_id="task-id",
             job_name=JOB_NAME,
@@ -278,7 +278,7 @@ class TestGcpStorageTransferOperationWaitForJobStatusSensor:
         with pytest.raises(AirflowException):
             op.execute_complete(context=context, event={"status": "error", "message": "test failure message"})
 
-    def test_execute_complete(self):
+    def test_execute_complete(self) -> None:
         op = CloudDataTransferServiceJobStatusSensor(
             task_id="task-id",
             job_name=JOB_NAME,

@@ -37,7 +37,7 @@ def pg_vector_ingest_operator():
 
 @patch("airflow.providers.postgres.hooks.postgres.USE_PSYCOPG3", False)
 @patch("airflow.providers.pgvector.operators.pgvector.PgVectorIngestOperator.get_db_hook")
-def test_register_vector_psycopg2(mock_get_db_hook, monkeypatch, pg_vector_ingest_operator):
+def test_register_vector_psycopg2(mock_get_db_hook, monkeypatch, pg_vector_ingest_operator) -> None:
     # psycopg2 is optional (see providers/postgres's [psycopg2] extra), so patch the module
     # via sys.modules instead of `@patch("pgvector.psycopg2...")`, which would import it for real.
     mock_psycopg2 = Mock()
@@ -52,7 +52,7 @@ def test_register_vector_psycopg2(mock_get_db_hook, monkeypatch, pg_vector_inges
 @patch("airflow.providers.postgres.hooks.postgres.USE_PSYCOPG3", True)
 @patch("pgvector.psycopg.register_vector")
 @patch("airflow.providers.pgvector.operators.pgvector.PgVectorIngestOperator.get_db_hook")
-def test_register_vector_psycopg3(mock_get_db_hook, mock_register_vector, pg_vector_ingest_operator):
+def test_register_vector_psycopg3(mock_get_db_hook, mock_register_vector, pg_vector_ingest_operator) -> None:
     mock_db_hook = Mock()
     mock_get_db_hook.return_value = mock_db_hook
 
@@ -77,20 +77,20 @@ def test_execute(
 
 
 @patch("airflow.providers.postgres.hooks.postgres.USE_PSYCOPG3", False)
-def test_register_vector_raises_clear_error_without_psycopg2(monkeypatch, pg_vector_ingest_operator):
+def test_register_vector_raises_clear_error_without_psycopg2(monkeypatch, pg_vector_ingest_operator) -> None:
     monkeypatch.setitem(sys.modules, "pgvector.psycopg2", None)
     with pytest.raises(AirflowOptionalProviderFeatureException, match="psycopg2 is not installed"):
         pg_vector_ingest_operator._register_vector()
 
 
 @patch("airflow.providers.postgres.hooks.postgres.USE_PSYCOPG3", True)
-def test_register_vector_raises_clear_error_without_psycopg3(monkeypatch, pg_vector_ingest_operator):
+def test_register_vector_raises_clear_error_without_psycopg3(monkeypatch, pg_vector_ingest_operator) -> None:
     monkeypatch.setitem(sys.modules, "pgvector.psycopg", None)
     with pytest.raises(AirflowOptionalProviderFeatureException, match=r"psycopg \(v3\) integration"):
         pg_vector_ingest_operator._register_vector()
 
 
-def test_pgvector_module_imports_without_psycopg2(monkeypatch):
+def test_pgvector_module_imports_without_psycopg2(monkeypatch) -> None:
     """The module must import cleanly even when psycopg2/pgvector.psycopg2 isn't installed."""
     monkeypatch.setitem(sys.modules, "psycopg2", None)
     monkeypatch.setitem(sys.modules, "pgvector.psycopg2", None)

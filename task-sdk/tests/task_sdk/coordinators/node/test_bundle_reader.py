@@ -61,14 +61,14 @@ def clear_digest_cache():
 
 
 class TestBundleReader:
-    def test_reads_bundle_produced_by_typescript_encoder(self):
+    def test_reads_bundle_produced_by_typescript_encoder(self) -> None:
         assert "version" not in _read_layout(TYPESCRIPT_V1_FIXTURE)
         metadata = read_bundle(TYPESCRIPT_V1_FIXTURE)
 
         assert metadata.dag_ids == frozenset({"test_dag"})
         assert metadata.supervisor_schema_version == SCHEMA_VERSION
 
-    def test_reads_source_embedded_by_typescript_encoder(self):
+    def test_reads_source_embedded_by_typescript_encoder(self) -> None:
         # Real encoder output, whose source region needs both escape branches. Recovering it
         # exactly is the cross-language agreement on the escape scheme, which the Python helper
         # used by the other tests cannot establish on its own.
@@ -84,7 +84,7 @@ class TestBundleReader:
             "await new Bundle(dag).serve();\n"
         )
 
-    def test_accepts_block_comment_terminator_inside_the_code_region(self):
+    def test_accepts_block_comment_terminator_inside_the_code_region(self) -> None:
         # Rejecting a terminator in the code region would make every real bundle unreadable.
         fixture = TYPESCRIPT_V1_FIXTURE.read_bytes()
         layout = _read_layout(TYPESCRIPT_V1_FIXTURE)
@@ -93,7 +93,7 @@ class TestBundleReader:
 
         assert read_bundle(TYPESCRIPT_V1_FIXTURE).dag_ids == frozenset({"test_dag"})
 
-    def test_rejects_metadata_first_legacy_bundle(self, tmp_path):
+    def test_rejects_metadata_first_legacy_bundle(self, tmp_path) -> None:
         payload = _metadata_json("sales")
         (tmp_path / BUNDLE_NAME).write_bytes(METADATA_PREFIX + payload + b"\nexport {};\n")
 
@@ -104,13 +104,13 @@ class TestBundleReader:
         "metadata_version",
         [None, "banana", "١.٠", "2.0", pytest.param(f"{'9' * 5_000}.0", id="unbounded-major")],
     )
-    def test_rejects_unsupported_metadata_version(self, tmp_path, metadata_version):
+    def test_rejects_unsupported_metadata_version(self, tmp_path, metadata_version) -> None:
         write_bundle(tmp_path, "sales", metadata_version=metadata_version)
 
         with pytest.raises(ValueError, match="unsupported airflow bundle metadata version"):
             read_bundle(tmp_path / BUNDLE_NAME)
 
-    def test_accepts_newer_minor_version_with_unknown_optional_fields(self, tmp_path):
+    def test_accepts_newer_minor_version_with_unknown_optional_fields(self, tmp_path) -> None:
         payload = json.loads(_metadata_json("sales", metadata_version="1.7.3"))
         payload["future_metadata_field"] = {"enabled": True}
         bundle = write_bundle(tmp_path, metadata_payload=json.dumps(payload).encode())
@@ -138,7 +138,7 @@ class TestBundleReader:
             (b"[]", "bundle layout must contain a mapping"),
         ],
     )
-    def test_rejects_malformed_layout(self, tmp_path, payload, message):
+    def test_rejects_malformed_layout(self, tmp_path, payload, message) -> None:
         bundle = write_bundle(tmp_path, "sales")
         _replace_layout_payload(bundle, payload)
 
@@ -146,7 +146,7 @@ class TestBundleReader:
             read_bundle(tmp_path / BUNDLE_NAME)
 
     @pytest.mark.parametrize("encoding", ["utf-16", "utf-32"])
-    def test_rejects_layout_that_is_not_utf8(self, tmp_path, encoding):
+    def test_rejects_layout_that_is_not_utf8(self, tmp_path, encoding) -> None:
         bundle = write_bundle(tmp_path, "sales")
         layout = _read_layout(bundle)
         payload = json.dumps(layout).encode(encoding)
@@ -155,14 +155,14 @@ class TestBundleReader:
         with pytest.raises(ValueError, match="cannot parse embedded airflow bundle layout"):
             read_bundle(bundle)
 
-    def test_rejects_oversized_layout(self, tmp_path):
+    def test_rejects_oversized_layout(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "sales")
         _replace_layout_payload(bundle, b"A" * _reader._MAX_LAYOUT_LINE_BYTES)
 
         with pytest.raises(ValueError, match="bundle layout exceeds"):
             read_bundle(tmp_path / BUNDLE_NAME)
 
-    def test_rejects_unterminated_layout(self, tmp_path):
+    def test_rejects_unterminated_layout(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "sales")
         layout_line = bundle.read_bytes().partition(b"\n")[0]
         bundle.write_bytes(layout_line)
@@ -170,7 +170,7 @@ class TestBundleReader:
         with pytest.raises(ValueError, match="bundle layout is not newline-terminated"):
             read_bundle(tmp_path / BUNDLE_NAME)
 
-    def test_requires_metadata_immediately_after_layout(self, tmp_path):
+    def test_requires_metadata_immediately_after_layout(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "sales")
         contents = bundle.read_bytes().replace(METADATA_PREFIX, b"//# notMetadata=", 1)
         bundle.write_bytes(contents)
@@ -178,7 +178,7 @@ class TestBundleReader:
         with pytest.raises(ValueError, match="no embedded airflow metadata after its layout"):
             read_bundle(tmp_path / BUNDLE_NAME)
 
-    def test_rejects_unterminated_metadata(self, tmp_path):
+    def test_rejects_unterminated_metadata(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "sales")
         layout_line, metadata_line, _ = bundle.read_bytes().split(b"\n", maxsplit=2)
         bundle.write_bytes(layout_line + b"\n" + metadata_line)
@@ -195,14 +195,14 @@ class TestBundleReader:
         ],
         ids=["carriage-return", "line-separator", "paragraph-separator"],
     )
-    def test_rejects_metadata_with_javascript_line_terminator(self, tmp_path, metadata_payload):
+    def test_rejects_metadata_with_javascript_line_terminator(self, tmp_path, metadata_payload) -> None:
         bundle = write_bundle(tmp_path, metadata_payload=metadata_payload)
 
         with pytest.raises(ValueError, match="metadata contains a JavaScript line terminator"):
             read_bundle(bundle)
 
     @pytest.mark.parametrize("section", ["code", "metadata", "sources"])
-    def test_requires_every_layout_section(self, tmp_path, section):
+    def test_requires_every_layout_section(self, tmp_path, section) -> None:
         bundle = write_bundle(tmp_path, "sales")
         layout = _read_layout(bundle)
         del layout[section]
@@ -211,7 +211,7 @@ class TestBundleReader:
         with pytest.raises(ValueError, match=f"missing the {section} section"):
             read_bundle(tmp_path / BUNDLE_NAME)
 
-    def test_rejects_invalid_section_digest(self, tmp_path):
+    def test_rejects_invalid_section_digest(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "sales")
         layout = _read_layout(bundle)
         layout["code"]["sha256"] = "z" * 64  # type: ignore[index]
@@ -220,7 +220,7 @@ class TestBundleReader:
         with pytest.raises(ValueError, match="64 lowercase hexadecimal digits"):
             read_bundle(tmp_path / BUNDLE_NAME)
 
-    def test_rejects_malformed_offset(self, tmp_path):
+    def test_rejects_malformed_offset(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "sales")
         layout = _read_layout(bundle)
         layout["code"]["start"] = "Z" * OFFSET_WIDTH  # type: ignore[index]
@@ -230,7 +230,7 @@ class TestBundleReader:
             read_bundle(tmp_path / BUNDLE_NAME)
 
     @pytest.mark.parametrize(("start", "end"), [(1, 1), (2, 1)])
-    def test_rejects_empty_or_reversed_section(self, tmp_path, start, end):
+    def test_rejects_empty_or_reversed_section(self, tmp_path, start, end) -> None:
         bundle = write_bundle(tmp_path, "sales")
         layout = _read_layout(bundle)
         layout["code"]["start"] = f"{start:0{OFFSET_WIDTH}x}"  # type: ignore[index]
@@ -240,7 +240,7 @@ class TestBundleReader:
         with pytest.raises(ValueError, match="code section must contain at least one byte"):
             read_bundle(tmp_path / BUNDLE_NAME)
 
-    def test_rejects_metadata_offset_mismatch(self, tmp_path):
+    def test_rejects_metadata_offset_mismatch(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "sales")
         layout = _read_layout(bundle)
         metadata_start = int(layout["metadata"]["start"], 16)  # type: ignore[index, call-overload]
@@ -251,7 +251,7 @@ class TestBundleReader:
             read_bundle(tmp_path / BUNDLE_NAME)
 
     @pytest.mark.parametrize("section", [pytest.param("metadata", id="metadata-before-decode"), "code"])
-    def test_rejects_section_digest_mismatch(self, tmp_path, section):
+    def test_rejects_section_digest_mismatch(self, tmp_path, section) -> None:
         bundle = write_bundle(tmp_path, "sales")
         layout = _read_layout(bundle)
         # For metadata, corrupt the opening brace so decoding would also fail if attempted first.
@@ -260,7 +260,7 @@ class TestBundleReader:
         with pytest.raises(ValueError, match=f"{section} SHA-256 mismatch"):
             read_bundle(tmp_path / BUNDLE_NAME)
 
-    def test_rejects_source_region_digest_mismatch(self, tmp_path):
+    def test_rejects_source_region_digest_mismatch(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "sales")
         layout = _read_layout(bundle)
         _mutate_byte(bundle, int(layout["sources"][0]["start"], 16))  # type: ignore[index, call-overload]
@@ -268,7 +268,7 @@ class TestBundleReader:
         with pytest.raises(ValueError, match="source main.ts SHA-256 mismatch"):
             read_bundle(tmp_path / BUNDLE_NAME)
 
-    def test_rejects_source_offset_mismatch(self, tmp_path):
+    def test_rejects_source_offset_mismatch(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "sales")
         layout = _read_layout(bundle)
         source_start = int(layout["sources"][0]["start"], 16)  # type: ignore[index, call-overload]
@@ -278,7 +278,7 @@ class TestBundleReader:
         with pytest.raises(ValueError, match="source offsets do not match"):
             read_bundle(tmp_path / BUNDLE_NAME)
 
-    def test_requires_source_comment_immediately_after_metadata(self, tmp_path):
+    def test_requires_source_comment_immediately_after_metadata(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "sales")
         contents = bundle.read_bytes()
         # Replace the block-comment opener with a line comment of the same length,
@@ -288,7 +288,7 @@ class TestBundleReader:
         with pytest.raises(ValueError, match="no embedded airflow source after its metadata"):
             read_bundle(tmp_path / BUNDLE_NAME)
 
-    def test_rejects_unterminated_source(self, tmp_path):
+    def test_rejects_unterminated_source(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "sales")
         contents = bundle.read_bytes()
         bundle.write_bytes(contents.replace(SOURCE_CLOSE, b"\n#*-\n", 1))
@@ -296,7 +296,7 @@ class TestBundleReader:
         with pytest.raises(ValueError, match="not closed by its block comment"):
             read_bundle(tmp_path / BUNDLE_NAME)
 
-    def test_rejects_source_declared_past_end_of_file(self, tmp_path):
+    def test_rejects_source_declared_past_end_of_file(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "sales")
         layout = _read_layout(bundle)
         source_end = int(layout["sources"][0]["end"], 16)  # type: ignore[index, call-overload]
@@ -306,7 +306,7 @@ class TestBundleReader:
         with pytest.raises(ValueError, match="not closed by its block comment"):
             read_bundle(tmp_path / BUNDLE_NAME)
 
-    def test_rejects_oversized_source(self, tmp_path):
+    def test_rejects_oversized_source(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "sales")
         layout = _read_layout(bundle)
         source_start = int(layout["sources"][0]["start"], 16)  # type: ignore[index, call-overload]
@@ -316,7 +316,7 @@ class TestBundleReader:
         with pytest.raises(ValueError, match="embedded airflow source exceeds"):
             read_bundle(tmp_path / BUNDLE_NAME)
 
-    def test_rejects_unescaped_block_comment_terminator_in_source(self, tmp_path):
+    def test_rejects_unescaped_block_comment_terminator_in_source(self, tmp_path) -> None:
         # Node would end the comment at the terminator and execute what follows, while both
         # digests still match. Reject rather than vouch for such a bundle.
         write_bundle(tmp_path, "sales", source_payload=b'const s = "*/";')
@@ -324,7 +324,7 @@ class TestBundleReader:
         with pytest.raises(ValueError, match="unescaped block comment terminator"):
             read_bundle(tmp_path / BUNDLE_NAME)
 
-    def test_rejects_source_that_is_not_utf8(self, tmp_path):
+    def test_rejects_source_that_is_not_utf8(self, tmp_path) -> None:
         write_bundle(tmp_path, "sales", source_payload=b"const s = '" + bytes([0xFF]) + b"';")
 
         with pytest.raises(ValueError, match="embedded airflow source is not valid UTF-8"):
@@ -342,14 +342,14 @@ class TestBundleReader:
             pytest.param(b"line one\nline two\nline three\n", id="multi-line"),
         ],
     )
-    def test_round_trips_embedded_source_exactly(self, tmp_path, source):
+    def test_round_trips_embedded_source_exactly(self, tmp_path, source) -> None:
         bundle = write_bundle(tmp_path, "sales", source=source)
 
         result = read_bundle_source(bundle, "sales")
         assert result is not None
         assert result.encode() == source
 
-    def test_reads_one_source_region_per_dag(self, tmp_path):
+    def test_reads_one_source_region_per_dag(self, tmp_path) -> None:
         bundle = write_bundle(
             tmp_path,
             "sales",
@@ -368,19 +368,19 @@ class TestBundleReader:
         assert read_bundle_source(bundle, "inventory") == "export const inv = 2;\n"
         assert read_bundle_entrypoint_source(bundle) == 'import "./sales";\n'
 
-    def test_reads_no_entrypoint_source_when_none_is_declared(self, tmp_path):
+    def test_reads_no_entrypoint_source_when_none_is_declared(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "sales", entrypoint_path=None)
 
         assert read_bundle_entrypoint_source(bundle) is None
 
-    def test_returns_none_without_a_dag_id(self, tmp_path):
+    def test_returns_none_without_a_dag_id(self, tmp_path) -> None:
         # A Dag owned by another language (Python) shows its own source; the caller omits dag_id
         # and gets None rather than an unrelated TypeScript file such as the entrypoint.
         bundle = write_bundle(tmp_path, "sales")
 
         assert read_bundle_source(bundle) is None
 
-    def test_falls_back_to_entrypoint_for_unattributed_dag(self, tmp_path):
+    def test_falls_back_to_entrypoint_for_unattributed_dag(self, tmp_path) -> None:
         # A native Dag the packer could not attribute (built dynamically) is absent from
         # dag_source_paths; a source read for it falls back to the always-embedded entrypoint.
         bundle = write_bundle(
@@ -394,14 +394,14 @@ class TestBundleReader:
         assert read_bundle(bundle).dag_ids == frozenset({"sales"})
         assert read_bundle_source(bundle, "dynamic_dag") == "export const entry = 1;\n"
 
-    def test_falls_back_to_entrypoint_when_dag_source_paths_absent(self, tmp_path):
+    def test_falls_back_to_entrypoint_when_dag_source_paths_absent(self, tmp_path) -> None:
         metadata = json.loads(_metadata_json("sales", entrypoint_path="main.ts"))
         del metadata["dag_source_paths"]
         bundle = write_bundle(tmp_path, "sales", metadata_payload=json.dumps(metadata).encode())
 
         assert read_bundle_source(bundle, "sales") == "export {};\n"
 
-    def test_returns_none_for_unmapped_dag_without_entrypoint(self, tmp_path):
+    def test_returns_none_for_unmapped_dag_without_entrypoint(self, tmp_path) -> None:
         # No per-Dag source and no entrypoint to fall back to. read_bundle still verifies and
         # returns metadata from a layout with an empty sources array.
         bundle = write_bundle(tmp_path, "sales", sources=[], dag_source_paths={}, entrypoint_path=None)
@@ -409,13 +409,13 @@ class TestBundleReader:
         assert read_bundle(bundle).dag_ids == frozenset({"sales"})
         assert read_bundle_source(bundle, "sales") is None
 
-    def test_rejects_source_read_when_dag_maps_to_absent_region(self, tmp_path):
+    def test_rejects_source_read_when_dag_maps_to_absent_region(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "sales", dag_source_paths={"sales": "ghost.ts"})
 
         with pytest.raises(ValueError, match="no source region at path 'ghost.ts'"):
             read_bundle_source(bundle, "sales")
 
-    def test_rejects_duplicate_source_paths(self, tmp_path):
+    def test_rejects_duplicate_source_paths(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "sales")
         layout = _read_layout(bundle)
         layout["sources"].append(dict(layout["sources"][0]))  # type: ignore[attr-defined, index]
@@ -424,7 +424,7 @@ class TestBundleReader:
         with pytest.raises(ValueError, match="duplicate source paths"):
             read_bundle(tmp_path / BUNDLE_NAME)
 
-    def test_rejects_source_marker_path_mismatch(self, tmp_path):
+    def test_rejects_source_marker_path_mismatch(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "sales")
         layout = _read_layout(bundle)
         # A same-length path keeps every declared offset valid, so only the marker text disagrees.
@@ -434,18 +434,18 @@ class TestBundleReader:
         with pytest.raises(ValueError, match="marker does not match its declared path"):
             read_bundle(tmp_path / BUNDLE_NAME)
 
-    def test_rejects_truncated_code(self, tmp_path):
+    def test_rejects_truncated_code(self, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "sales")
         bundle.write_bytes(bundle.read_bytes()[:-1])
 
         with pytest.raises(ValueError, match="code offsets do not match"):
             read_bundle(tmp_path / BUNDLE_NAME)
 
-    def test_reports_truncation_while_hashing(self, tmp_path):
+    def test_reports_truncation_while_hashing(self, tmp_path) -> None:
         with pytest.raises(ValueError, match="was truncated while hashing its code region"):
             _hash_region(io.BytesIO(), start=0, end=1, path=tmp_path / BUNDLE_NAME, section="code")
 
-    def test_rejects_invalid_metadata_json_after_verification(self, tmp_path):
+    def test_rejects_invalid_metadata_json_after_verification(self, tmp_path) -> None:
         write_bundle(tmp_path, "sales", metadata_payload=b"not-json")
 
         with pytest.raises(ValueError, match="cannot parse embedded airflow metadata"):
@@ -459,20 +459,20 @@ class TestBundleReader:
         ],
         ids=["invalid-utf8", "utf16"],
     )
-    def test_rejects_metadata_that_is_not_utf8(self, tmp_path, metadata_payload):
+    def test_rejects_metadata_that_is_not_utf8(self, tmp_path, metadata_payload) -> None:
         write_bundle(tmp_path, "sales", metadata_payload=metadata_payload)
 
         with pytest.raises(ValueError, match="cannot parse embedded airflow metadata"):
             read_bundle(tmp_path / BUNDLE_NAME)
 
-    def test_rejects_metadata_that_is_not_a_mapping(self, tmp_path):
+    def test_rejects_metadata_that_is_not_a_mapping(self, tmp_path) -> None:
         write_bundle(tmp_path, "sales", metadata_payload=b"[]")
 
         with pytest.raises(ValueError, match="embedded airflow metadata must contain a mapping"):
             read_bundle(tmp_path / BUNDLE_NAME)
 
     @pytest.mark.parametrize("task_handlers", [None, []], ids=["missing", "not-a-mapping"])
-    def test_rejects_missing_or_malformed_task_handlers(self, tmp_path, task_handlers):
+    def test_rejects_missing_or_malformed_task_handlers(self, tmp_path, task_handlers) -> None:
         metadata = json.loads(_metadata_json("sales"))
         if task_handlers is None:
             del metadata["task_handlers"]
@@ -483,7 +483,7 @@ class TestBundleReader:
         with pytest.raises(ValueError, match="metadata must contain a task_handlers mapping"):
             read_bundle(tmp_path / BUNDLE_NAME)
 
-    def test_rejects_oversized_metadata(self, tmp_path):
+    def test_rejects_oversized_metadata(self, tmp_path) -> None:
         write_bundle(
             tmp_path,
             "sales",
@@ -509,7 +509,7 @@ class TestBundleReader:
         with pytest.raises(ValueError, match="changed while its integrity was being verified"):
             read_bundle(tmp_path / BUNDLE_NAME)
 
-    def test_rejects_change_after_verification_before_metadata_decode(self, tmp_path, monkeypatch):
+    def test_rejects_change_after_verification_before_metadata_decode(self, tmp_path, monkeypatch) -> None:
         bundle = write_bundle(tmp_path, "sales")
         original_put = _digest_cache.put
 
@@ -548,7 +548,7 @@ class TestBundleReader:
         with pytest.raises(OSError, match=message):
             read_bundle(tmp_path / BUNDLE_NAME)
 
-    def test_translates_metadata_read_error(self, tmp_path, monkeypatch):
+    def test_translates_metadata_read_error(self, tmp_path, monkeypatch) -> None:
         bundle = write_bundle(tmp_path, "sales")
         layout_line = bundle.read_bytes().splitlines(keepends=True)[0]
         bundle_file = mock.MagicMock(spec=io.BufferedReader)
@@ -563,7 +563,7 @@ class TestBundleReader:
             read_bundle(tmp_path / BUNDLE_NAME)
 
     @mock.patch.object(_reader, "_hash_region", autospec=True)
-    def test_reuses_cached_digests_for_unchanged_bundle(self, hash_region, tmp_path):
+    def test_reuses_cached_digests_for_unchanged_bundle(self, hash_region, tmp_path) -> None:
         write_bundle(tmp_path, "sales")
         hash_region.side_effect = _hash_region
 
@@ -574,7 +574,7 @@ class TestBundleReader:
         assert hash_region.call_count == 3
 
     @mock.patch.object(_reader.os, "fstat", autospec=True)
-    def test_cache_uses_ctime_to_detect_corruption_with_restored_mtime(self, fstat, tmp_path):
+    def test_cache_uses_ctime_to_detect_corruption_with_restored_mtime(self, fstat, tmp_path) -> None:
         bundle = write_bundle(tmp_path, "sales")
         original_stat = bundle.stat()
         # Control the reported timestamps rather than relying on filesystem clock resolution.

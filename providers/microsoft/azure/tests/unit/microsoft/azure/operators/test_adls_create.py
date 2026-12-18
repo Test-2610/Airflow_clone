@@ -30,7 +30,7 @@ DATA = json.dumps({"name": "David", "surname": "Blain", "gender": "M"}).encode("
 
 class TestADLSUploadOperator:
     @mock.patch("airflow.providers.microsoft.azure.operators.adls.AzureDataLakeStorageV2Hook")
-    def test_execute_success_when_local_data(self, mock_hook):
+    def test_execute_success_when_local_data(self, mock_hook) -> None:
         operator = ADLSCreateObjectOperator(
             task_id=TASK_ID,
             file_system_name=FILE_SYSTEM_NAME,

@@ -23,7 +23,7 @@ from airflow.providers.amazon.aws.triggers.sqs import SqsSensorTrigger
 pytest.importorskip("airflow.providers.common.messaging.providers.base_provider")
 
 
-def test_message_sqs_queue_create():
+def test_message_sqs_queue_create() -> None:
     from airflow.providers.amazon.aws.queues.sqs import SqsMessageQueueProvider
     from airflow.providers.common.messaging.providers.base_provider import BaseMessageQueueProvider
 
@@ -31,7 +31,7 @@ def test_message_sqs_queue_create():
     assert isinstance(provider, BaseMessageQueueProvider)
 
 
-def test_message_sqs_queue_matches():
+def test_message_sqs_queue_matches() -> None:
     from airflow.providers.amazon.aws.queues.sqs import SqsMessageQueueProvider
 
     provider = SqsMessageQueueProvider()
@@ -55,7 +55,7 @@ def test_message_sqs_queue_matches():
         pytest.param("unknown", False, id="unknown_scheme"),
     ],
 )
-def test_message_sqs_scheme_matches(scheme, expected_result):
+def test_message_sqs_scheme_matches(scheme, expected_result) -> None:
     """Test the scheme_matches method with various schemes."""
     from airflow.providers.amazon.aws.queues.sqs import SqsMessageQueueProvider
 
@@ -63,14 +63,14 @@ def test_message_sqs_scheme_matches(scheme, expected_result):
     assert provider.scheme_matches(scheme) == expected_result
 
 
-def test_message_sqs_queue_trigger_class():
+def test_message_sqs_queue_trigger_class() -> None:
     from airflow.providers.amazon.aws.queues.sqs import SqsMessageQueueProvider
 
     provider = SqsMessageQueueProvider()
     assert provider.trigger_class() == SqsSensorTrigger
 
 
-def test_message_sqs_queue_trigger_kwargs():
+def test_message_sqs_queue_trigger_kwargs() -> None:
     from airflow.providers.amazon.aws.queues.sqs import SqsMessageQueueProvider
 
     provider = SqsMessageQueueProvider()

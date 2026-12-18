@@ -62,7 +62,7 @@ def async_get_data_scan_job():
 
 
 class TestDataplexDataQualityJobTrigger:
-    def test_async_dataplex_job_trigger_serialization_should_execute_successfully(self, trigger):
+    def test_async_dataplex_job_trigger_serialization_should_execute_successfully(self, trigger) -> None:
         classpath, kwargs = trigger.serialize()
         assert classpath == "airflow.providers.google.cloud.triggers.dataplex.DataplexDataQualityJobTrigger"
         assert kwargs == {

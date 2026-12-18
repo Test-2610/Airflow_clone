@@ -44,24 +44,24 @@ def http_error(status_code: int) -> requests.exceptions.HTTPError:
 @pytest.mark.parametrize(
     ("host_port", "expected"), [("localhost:8080", "8080"), ("127.0.0.1:18080", "18080")]
 )
-def test_host_port_number_is_derived_from_host_port(monkeypatch, host_port, expected):
+def test_host_port_number_is_derived_from_host_port(monkeypatch, host_port, expected) -> None:
     monkeypatch.setattr(conftest, "DOCKER_COMPOSE_HOST_PORT", host_port)
     assert conftest._get_host_port_number() == expected
 
 
 @pytest.mark.parametrize("host_port", ["localhost", "localhost:abc"])
-def test_host_port_number_rejects_malformed_host_port(monkeypatch, host_port):
+def test_host_port_number_rejects_malformed_host_port(monkeypatch, host_port) -> None:
     monkeypatch.setattr(conftest, "DOCKER_COMPOSE_HOST_PORT", host_port)
     with pytest.raises(ValueError, match="HOST_PORT"):
         conftest._get_host_port_number()
 
 
-def test_poll_delays_grow_and_cap():
+def test_poll_delays_grow_and_cap() -> None:
     assert list(islice(conftest._compute_poll_delays(), 8)) == [0.5, 1.0, 2.0, 4.0, 8.0, 10.0, 10.0, 10.0]
 
 
 @pytest.mark.parametrize("terminal_state", ["success", "failed"])
-def test_wait_returns_as_soon_as_the_dag_run_is_terminal(monkeypatch, terminal_state):
+def test_wait_returns_as_soon_as_the_dag_run_is_terminal(monkeypatch, terminal_state) -> None:
     states = iter(["queued", "running", terminal_state])
     slept: list[float] = []
     monkeypatch.setattr(conftest, "_find_dag_run_state", lambda dag_id, dag_run_id: next(states))
@@ -72,7 +72,7 @@ def test_wait_returns_as_soon_as_the_dag_run_is_terminal(monkeypatch, terminal_s
     assert slept == [0.5, 1.0]
 
 
-def test_wait_spends_its_whole_budget_and_no_more(monkeypatch):
+def test_wait_spends_its_whole_budget_and_no_more(monkeypatch) -> None:
     now = [1000.0]
     slept: list[float] = []
 
@@ -92,7 +92,7 @@ def test_wait_spends_its_whole_budget_and_no_more(monkeypatch):
     assert slept == [0.5, 1.0, 2.0, 1.5]
 
 
-def test_wait_timeout_reports_dag_run_and_task_instance_states(monkeypatch):
+def test_wait_timeout_reports_dag_run_and_task_instance_states(monkeypatch) -> None:
     monkeypatch.setattr(conftest, "_find_dag_run_state", lambda dag_id, dag_run_id: "running")
     monkeypatch.setattr(
         conftest, "_describe_task_instances", lambda dag_id, dag_run_id: "runme_0=queued, runme_1=None"
@@ -118,7 +118,7 @@ def test_wait_timeout_reports_dag_run_and_task_instance_states(monkeypatch):
     ],
     ids=["connection-error", "server-error", "missing-dag-run", "rejected-token"],
 )
-def test_find_dag_run_state_retries_only_transient_failures(monkeypatch, error, retries):
+def test_find_dag_run_state_retries_only_transient_failures(monkeypatch, error, retries) -> None:
     def raise_error(path):
         raise error
 
@@ -131,7 +131,7 @@ def test_find_dag_run_state_retries_only_transient_failures(monkeypatch, error, 
             conftest._find_dag_run_state("example_bash_operator", "manual__1")
 
 
-def test_access_token_is_obtained_once_per_session(monkeypatch):
+def test_access_token_is_obtained_once_per_session(monkeypatch) -> None:
     logins: list[tuple[str, str, str]] = []
     monkeypatch.setattr(conftest._CtlTestState, "access_token", None)
     monkeypatch.setattr(
@@ -145,7 +145,7 @@ def test_access_token_is_obtained_once_per_session(monkeypatch):
     assert logins == [(conftest.API_USERNAME, conftest.API_PASSWORD, conftest.DOCKER_COMPOSE_HOST_PORT)]
 
 
-def test_request_api_targets_the_compose_stack_with_the_session_token(monkeypatch):
+def test_request_api_targets_the_compose_stack_with_the_session_token(monkeypatch) -> None:
     calls: list[tuple[str, dict]] = []
     monkeypatch.setattr(conftest, "_get_access_token", lambda: "token")
     monkeypatch.setattr(
@@ -175,13 +175,13 @@ def test_request_api_targets_the_compose_stack_with_the_session_token(monkeypatc
     ],
     ids=["renders-each-task", "no-task-instances"],
 )
-def test_describe_task_instances_renders_every_task_state(monkeypatch, task_instances, expected):
+def test_describe_task_instances_renders_every_task_state(monkeypatch, task_instances, expected) -> None:
     monkeypatch.setattr(conftest, "_request_api", lambda path: {"task_instances": task_instances})
 
     assert conftest._describe_task_instances("example_bash_operator", "manual__1") == expected
 
 
-def test_describe_task_instances_reports_an_unreachable_api(monkeypatch):
+def test_describe_task_instances_reports_an_unreachable_api(monkeypatch) -> None:
     def raise_connection_error(path):
         raise requests.exceptions.ConnectionError("connection refused")
 
@@ -192,7 +192,7 @@ def test_describe_task_instances_reports_an_unreachable_api(monkeypatch):
     )
 
 
-def test_waiter_spends_the_budget_once_per_dag_run(monkeypatch):
+def test_waiter_spends_the_budget_once_per_dag_run(monkeypatch) -> None:
     waited: list[tuple[str, str]] = []
     monkeypatch.setattr(
         conftest,
@@ -219,7 +219,7 @@ def _build_timed_out_waiter(monkeypatch):
     return wait
 
 
-def test_waiter_skips_later_commands_instead_of_timing_out_again(monkeypatch):
+def test_waiter_skips_later_commands_instead_of_timing_out_again(monkeypatch) -> None:
     wait = _build_timed_out_waiter(monkeypatch)
     monkeypatch.setattr(conftest, "_find_dag_run_state", lambda dag_id, dag_run_id: "running")
 
@@ -227,7 +227,7 @@ def test_waiter_skips_later_commands_instead_of_timing_out_again(monkeypatch):
         wait("example_bash_operator", "manual__1")
 
 
-def test_waiter_lets_later_commands_through_when_the_dag_run_finished_late(monkeypatch):
+def test_waiter_lets_later_commands_through_when_the_dag_run_finished_late(monkeypatch) -> None:
     wait = _build_timed_out_waiter(monkeypatch)
     monkeypatch.setattr(conftest, "_find_dag_run_state", lambda dag_id, dag_run_id: "success")
 

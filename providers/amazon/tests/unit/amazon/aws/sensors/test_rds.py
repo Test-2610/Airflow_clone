@@ -128,7 +128,7 @@ class TestBaseRdsSensor:
         del cls.dag
         del cls.base_sensor
 
-    def test_hook_attribute(self):
+    def test_hook_attribute(self) -> None:
         assert hasattr(self.base_sensor, "hook")
         assert self.base_sensor.hook.__class__.__name__ == "RdsHook"
 
@@ -148,7 +148,7 @@ class TestRdsSnapshotExistenceSensor:
         del cls.dag
         del cls.hook
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         sensor = RdsSnapshotExistenceSensor(
             task_id="test_template_fields",
             db_type="instance",
@@ -159,7 +159,7 @@ class TestRdsSnapshotExistenceSensor:
         validate_template_fields(sensor)
 
     @mock_aws
-    def test_db_instance_snapshot_poke_true(self):
+    def test_db_instance_snapshot_poke_true(self) -> None:
         _create_db_instance_snapshot(self.hook)
         op = RdsSnapshotExistenceSensor(
             task_id="test_instance_snap_true",
@@ -171,7 +171,7 @@ class TestRdsSnapshotExistenceSensor:
         assert op.poke(None)
 
     @mock_aws
-    def test_db_instance_snapshot_poke_false(self):
+    def test_db_instance_snapshot_poke_false(self) -> None:
         _create_db_instance(self.hook)
         op = RdsSnapshotExistenceSensor(
             task_id="test_instance_snap_false",
@@ -183,7 +183,7 @@ class TestRdsSnapshotExistenceSensor:
         assert not op.poke(None)
 
     @mock_aws
-    def test_db_instance_cluster_poke_true(self):
+    def test_db_instance_cluster_poke_true(self) -> None:
         _create_db_cluster_snapshot(self.hook)
         op = RdsSnapshotExistenceSensor(
             task_id="test_cluster_snap_true",
@@ -195,7 +195,7 @@ class TestRdsSnapshotExistenceSensor:
         assert op.poke(None)
 
     @mock_aws
-    def test_db_instance_cluster_poke_false(self):
+    def test_db_instance_cluster_poke_false(self) -> None:
         op = RdsSnapshotExistenceSensor(
             task_id="test_cluster_snap_false",
             db_type="cluster",
@@ -221,7 +221,7 @@ class TestRdsExportTaskExistenceSensor:
         del cls.dag
         del cls.hook
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         sensor = RdsExportTaskExistenceSensor(
             task_id="test_template_fields",
             export_task_identifier=EXPORT_TASK_NAME,
@@ -231,7 +231,7 @@ class TestRdsExportTaskExistenceSensor:
         validate_template_fields(sensor)
 
     @mock_aws
-    def test_export_task_poke_true(self):
+    def test_export_task_poke_true(self) -> None:
         _create_db_instance_snapshot(self.hook)
         _start_export_task(self.hook)
         op = RdsExportTaskExistenceSensor(
@@ -243,7 +243,7 @@ class TestRdsExportTaskExistenceSensor:
         assert op.poke(None)
 
     @mock_aws
-    def test_export_task_poke_false(self):
+    def test_export_task_poke_false(self) -> None:
         _create_db_instance_snapshot(self.hook)
         op = RdsExportTaskExistenceSensor(
             task_id="export_task_false",
@@ -255,7 +255,7 @@ class TestRdsExportTaskExistenceSensor:
 
     @mock_aws
     @patch("airflow.providers.amazon.aws.hooks.rds.RdsHook.get_export_task_state")
-    def test_error_statuses(self, mock_describe_export_tasks):
+    def test_error_statuses(self, mock_describe_export_tasks) -> None:
         # Simulate an error condition
         _start_export_task_with_error(self.hook, mock_describe_export_tasks)
         op = RdsExportTaskExistenceSensor(
@@ -285,7 +285,7 @@ class TestRdsDbSensor:
         del cls.dag
         del cls.hook
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         sensor = RdsDbSensor(
             task_id="test_template_fields",
             db_identifier=DB_INSTANCE_NAME,
@@ -295,7 +295,7 @@ class TestRdsDbSensor:
         validate_template_fields(sensor)
 
     @mock_aws
-    def test_poke_true_instance(self):
+    def test_poke_true_instance(self) -> None:
         """
         By default RdsDbSensor should wait for an instance to enter the 'available' state
         """
@@ -309,7 +309,7 @@ class TestRdsDbSensor:
         assert op.poke(None)
 
     @mock_aws
-    def test_poke_false_instance(self):
+    def test_poke_false_instance(self) -> None:
         _create_db_instance(self.hook)
         op = RdsDbSensor(
             task_id="instance_poke_false",
@@ -321,7 +321,7 @@ class TestRdsDbSensor:
         assert not op.poke(None)
 
     @mock_aws
-    def test_poke_true_cluster(self):
+    def test_poke_true_cluster(self) -> None:
         _create_db_cluster(self.hook)
         op = RdsDbSensor(
             task_id="cluster_poke_true",
@@ -333,7 +333,7 @@ class TestRdsDbSensor:
         assert op.poke(None)
 
     @mock_aws
-    def test_poke_false_cluster(self):
+    def test_poke_false_cluster(self) -> None:
         _create_db_cluster(self.hook)
         op = RdsDbSensor(
             task_id="cluster_poke_false",

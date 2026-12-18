@@ -36,7 +36,7 @@ FAB_AUTH_MANAGER = "airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthM
 
 @pytest.mark.db_test
 class TestCreateApp:
-    def test_flask_app_binds_to_the_metadata_engine(self):
+    def test_flask_app_binds_to_the_metadata_engine(self) -> None:
         """A second engine would bypass a ``create_metadata_engine`` override in local settings."""
         with conf_vars(
             {("core", "auth_manager"): "airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager"}

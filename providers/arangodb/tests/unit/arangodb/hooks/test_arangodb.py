@@ -46,7 +46,7 @@ class TestArangoDBHook:
         autospec=True,
         return_value=arangodb_client_mock,
     )
-    def test_get_conn(self, arango_mock):
+    def test_get_conn(self, arango_mock) -> None:
         arangodb_hook = ArangoDBHook()
 
         assert arangodb_hook.hosts == ["http://127.0.0.1:8529"]
@@ -62,7 +62,7 @@ class TestArangoDBHook:
         autospec=True,
         return_value=arangodb_client_mock,
     )
-    def test_query(self, arango_mock):
+    def test_query(self, arango_mock) -> None:
         arangodb_hook = ArangoDBHook()
         with patch.object(arangodb_hook, "db_conn"):
             mock_cursor = Mock(spec=Cursor)
@@ -80,7 +80,7 @@ class TestArangoDBHook:
         autospec=True,
         return_value=arangodb_client_mock,
     )
-    def test_create_database(self, arango_mock):
+    def test_create_database(self, arango_mock) -> None:
         arangodb_hook = ArangoDBHook()
         arangodb_hook.create_database(name="_system")
 
@@ -96,7 +96,7 @@ class TestArangoDBHook:
         autospec=True,
         return_value=arangodb_client_mock,
     )
-    def test_create_collection(self, arango_mock):
+    def test_create_collection(self, arango_mock) -> None:
         arangodb_hook = ArangoDBHook()
         arangodb_hook.create_collection(name="student")
 
@@ -112,7 +112,7 @@ class TestArangoDBHook:
         autospec=True,
         return_value=arangodb_client_mock,
     )
-    def test_create_graph(self, arango_mock):
+    def test_create_graph(self, arango_mock) -> None:
         arangodb_hook = ArangoDBHook()
         arangodb_hook.create_graph(name="student_network")
 

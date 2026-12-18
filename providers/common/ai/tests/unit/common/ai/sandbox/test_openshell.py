@@ -253,25 +253,25 @@ def test_missing_sdk_error_is_actionable():
         ({"request_timeout": float("inf")}, "request_timeout"),
     ],
 )
-def test_constructor_rejects_invalid_values(kwargs, message):
+def test_constructor_rejects_invalid_values(kwargs, message) -> None:
     with pytest.raises(ValueError, match=message):
         OpenShellSandboxBackend(**kwargs)
 
 
 class TestClient:
     @mock.patch("openshell.SandboxClient.from_active_cluster", autospec=True)
-    def test_construction_reads_no_gateway_registration(self, from_active_cluster):
+    def test_construction_reads_no_gateway_registration(self, from_active_cluster) -> None:
         OpenShellSandboxBackend(gateway="prod")
 
         from_active_cluster.assert_not_called()
 
-    def test_the_backend_can_be_deep_copied(self):
+    def test_the_backend_can_be_deep_copied(self) -> None:
         backend = OpenShellSandboxBackend(gateway="prod")
 
         assert copy.deepcopy(backend)._gateway == "prod"
 
     @mock.patch("openshell.SandboxClient.from_active_cluster", autospec=True)
-    def test_the_cli_gateway_registration_is_loaded_once(self, from_active_cluster):
+    def test_the_cli_gateway_registration_is_loaded_once(self, from_active_cluster) -> None:
         backend = OpenShellSandboxBackend(gateway="prod", request_timeout=12)
 
         assert backend._get_client() is backend._get_client()
@@ -279,7 +279,7 @@ class TestClient:
         from_active_cluster.assert_called_once_with(cluster="prod", timeout=12)
 
     @mock.patch("openshell.SandboxClient.from_active_cluster", autospec=True)
-    def test_a_missing_registration_is_terminal(self, from_active_cluster):
+    def test_a_missing_registration_is_terminal(self, from_active_cluster) -> None:
         from_active_cluster.side_effect = SdkError("gateway 'prod' not found")
 
         with pytest.raises(SandboxTerminalError, match="gateway 'prod' not found"):
@@ -296,7 +296,7 @@ class TestClient:
             ),
         ],
     )
-    def test_an_oidc_token_that_cannot_be_written_back_is_terminal(self, error):
+    def test_an_oidc_token_that_cannot_be_written_back_is_terminal(self, error) -> None:
         backend, client = _backend()
         client._stub.GetSandboxConfig.side_effect = error
 
@@ -321,7 +321,7 @@ class TestClient:
             pytest.param(OSError(errno.EDQUOT, "Disk quota exceeded", _TOKEN_TEMP_FILE), id="quota-used-up"),
         ],
     )
-    def test_other_os_errors_are_not_reported_as_a_read_only_registration(self, error):
+    def test_other_os_errors_are_not_reported_as_a_read_only_registration(self, error) -> None:
         backend, client = _backend()
         client._stub.GetSandboxConfig.side_effect = error
 
@@ -345,7 +345,7 @@ class TestSpecRefusals:
             (SandboxSpec(env={"FOO": 1}), "strings to strings"),  # type: ignore[dict-item]
         ],
     )
-    def test_unenforceable_specs_are_refused_before_the_gateway_is_asked(self, spec, message):
+    def test_unenforceable_specs_are_refused_before_the_gateway_is_asked(self, spec, message) -> None:
         backend, client = _backend()
 
         with pytest.raises(SandboxTerminalError, match=message):
@@ -357,7 +357,7 @@ class TestSpecRefusals:
         "host",
         ["https://pypi.org", "pypi.org:443", "203.0.113.7", "localhost", "*.com", "*", "pypi.org/simple", ""],
     )
-    def test_entries_that_are_not_hostnames_are_refused(self, host):
+    def test_entries_that_are_not_hostnames_are_refused(self, host) -> None:
         backend, client = _backend()
 
         with pytest.raises(SandboxTerminalError, match="bare hostnames"):
@@ -368,7 +368,7 @@ class TestSpecRefusals:
     @pytest.mark.parametrize(
         "key", ["HTTPS_PROXY", "no_proxy", "SSL_CERT_FILE", "REQUESTS_CA_BUNDLE", "OPENSHELL_SANDBOX"]
     )
-    def test_env_the_supervisor_would_silently_change_is_refused(self, key):
+    def test_env_the_supervisor_would_silently_change_is_refused(self, key) -> None:
         backend, client = _backend()
 
         with pytest.raises(SandboxTerminalError, match=f"sets {key}"):
@@ -376,7 +376,7 @@ class TestSpecRefusals:
 
         client.create.assert_not_called()
 
-    def test_every_variable_the_wrapper_sets_has_the_reserved_prefix(self):
+    def test_every_variable_the_wrapper_sets_has_the_reserved_prefix(self) -> None:
         # A wrapper variable outside the prefix could share a name with a spec's env key,
         # and the shell would hand its value to the command. PATH holds no secret, and _
         # is read's throwaway field.
@@ -388,7 +388,7 @@ class TestSpecRefusals:
 
         assert {name for name in assigned if not name.startswith(_WRAPPER_VAR_PREFIX)} == {"PATH", "_"}
 
-    def test_env_named_like_a_wrapper_variable_is_refused(self):
+    def test_env_named_like_a_wrapper_variable_is_refused(self) -> None:
         backend, client = _backend()
 
         with pytest.raises(SandboxTerminalError, match="sets _airflow_q.*reserved for the shell wrapper"):
@@ -398,7 +398,7 @@ class TestSpecRefusals:
 
 
 class TestCreate:
-    def test_default_spec_is_deny_all_under_hard_landlock(self):
+    def test_default_spec_is_deny_all_under_hard_landlock(self) -> None:
         backend, client = _backend(image="python:3.13-slim", cpu="2", memory="4Gi")
 
         with mock.patch(f"{_MODULE}.time.time", return_value=1_700_000_000.4):
@@ -429,7 +429,7 @@ class TestCreate:
         assert list(spec.policy.filesystem.read_write) == ["/tmp", "/dev/null", "/dev/shm"]
         client.delete.assert_not_called()
 
-    def test_none_spec_still_gets_an_explicit_deny_all_policy(self):
+    def test_none_spec_still_gets_an_explicit_deny_all_policy(self) -> None:
         # Without a policy OpenShell falls back to one baked into the image, which may be open.
         backend, client = _backend()
 
@@ -439,7 +439,7 @@ class TestCreate:
         assert spec.HasField("policy")
         assert len(spec.policy.network_policies) == 0
 
-    def test_hostnames_become_one_rule_on_port_443_for_any_binary(self):
+    def test_hostnames_become_one_rule_on_port_443_for_any_binary(self) -> None:
         backend, client = _backend()
         client._stub.GetSandboxConfig.return_value = _config(["files.pythonhosted.org", "pypi.org"])
 
@@ -454,7 +454,7 @@ class TestCreate:
         assert [binary.path for binary in rules["airflow-egress"].binaries] == ["/**"]
         client.delete.assert_not_called()
 
-    def test_waits_for_the_sandbox_to_become_ready(self):
+    def test_waits_for_the_sandbox_to_become_ready(self) -> None:
         backend, client = _backend()
         client._stub.GetSandbox.side_effect = [
             _sandbox(openshell_pb2.SANDBOX_PHASE_PROVISIONING),
@@ -466,7 +466,7 @@ class TestCreate:
 
         assert client._stub.GetSandbox.call_count == 3
 
-    def test_a_sandbox_that_fails_to_start_is_deleted_and_terminal(self):
+    def test_a_sandbox_that_fails_to_start_is_deleted_and_terminal(self) -> None:
         backend, client = _backend()
         client._stub.GetSandbox.return_value = _sandbox(
             openshell_pb2.SANDBOX_PHASE_ERROR, ("IdentityResolutionFailed", "no passwd entry")
@@ -478,7 +478,7 @@ class TestCreate:
         name = client.create.call_args.kwargs["name"]
         client.delete.assert_called_once_with(name, workspace="default", allow_missing=True)
 
-    def test_a_sandbox_not_ready_in_time_is_deleted_and_terminal(self):
+    def test_a_sandbox_not_ready_in_time_is_deleted_and_terminal(self) -> None:
         backend, client = _backend(ready_timeout=5)
         client._stub.GetSandbox.return_value = _sandbox(openshell_pb2.SANDBOX_PHASE_PROVISIONING)
 
@@ -488,7 +488,7 @@ class TestCreate:
 
         client.delete.assert_called_once()
 
-    def test_a_create_the_gateway_rejects_is_terminal_and_cleaned_up(self):
+    def test_a_create_the_gateway_rejects_is_terminal_and_cleaned_up(self) -> None:
         backend, client = _backend()
         client.create.side_effect = _RpcError(grpc.StatusCode.INVALID_ARGUMENT, "name exceeds maximum length")
 
@@ -528,7 +528,7 @@ class TestCreate:
             "unreadable",
         ],
     )
-    def test_a_policy_other_than_the_requested_one_destroys_the_sandbox(self, config, message):
+    def test_a_policy_other_than_the_requested_one_destroys_the_sandbox(self, config, message) -> None:
         backend, client = _backend()
         if isinstance(config, Exception):
             client._stub.GetSandboxConfig.side_effect = config
@@ -541,7 +541,7 @@ class TestCreate:
         client.delete.assert_called_once()
         assert backend._egress == {}
 
-    def test_a_sandbox_that_cannot_be_deleted_after_a_failed_create_is_logged(self, caplog):
+    def test_a_sandbox_that_cannot_be_deleted_after_a_failed_create_is_logged(self, caplog) -> None:
         backend, client = _backend()
         client._stub.GetSandboxConfig.return_value = _config(extra_rule=("www.google.com", 443))
         client.delete.side_effect = _RpcError(grpc.StatusCode.UNAVAILABLE, "down")
@@ -556,7 +556,7 @@ class TestCreate:
         ) in caplog.messages
 
     @pytest.mark.parametrize("code", [grpc.StatusCode.UNAVAILABLE, grpc.StatusCode.DEADLINE_EXCEEDED])
-    def test_a_policy_read_rides_out_a_restarting_gateway(self, code):
+    def test_a_policy_read_rides_out_a_restarting_gateway(self, code) -> None:
         backend, client = _backend()
         client._stub.GetSandboxConfig.side_effect = [_RpcError(code, "restarting"), _config()]
 
@@ -565,7 +565,7 @@ class TestCreate:
         assert client._stub.GetSandboxConfig.call_count == 2
         client.delete.assert_not_called()
 
-    def test_manual_approval_mode_is_accepted(self):
+    def test_manual_approval_mode_is_accepted(self) -> None:
         backend, client = _backend()
         client._stub.GetSandboxConfig.return_value = _config(approval_mode="manual")
 
@@ -575,7 +575,7 @@ class TestCreate:
 
 
 class TestRunCommand:
-    def test_the_command_travels_on_stdin_to_the_guest_wrapper(self):
+    def test_the_command_travels_on_stdin_to_the_guest_wrapper(self) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.return_value = _result(3, b"out\n", b"err\n")
 
@@ -611,7 +611,7 @@ class TestRunCommand:
 
         assert result.timed_out is timed_out
 
-    def test_each_command_carries_a_fresh_nonce(self):
+    def test_each_command_carries_a_fresh_nonce(self) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.side_effect = _reply(0, lambda nonce: b"")
 
@@ -663,7 +663,7 @@ class TestRunCommand:
             ),
         ],
     )
-    def test_a_result_unlike_a_wrapper_failure_is_the_commands_own(self, exit_code, stderr):
+    def test_a_result_unlike_a_wrapper_failure_is_the_commands_own(self, exit_code, stderr) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.side_effect = _reply(exit_code, stderr)
 
@@ -688,7 +688,7 @@ class TestRunCommand:
             ),
         ],
     )
-    def test_the_wrappers_own_staging_failure_is_a_recoverable_error(self, max_output_bytes, message):
+    def test_the_wrappers_own_staging_failure_is_a_recoverable_error(self, max_output_bytes, message) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.side_effect = _reply(
             125,
@@ -703,7 +703,7 @@ class TestRunCommand:
         assert str(error.value) == message
         assert not isinstance(error.value, SandboxTerminalError)
 
-    def test_an_image_without_setsid_is_terminal(self):
+    def test_an_image_without_setsid_is_terminal(self) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.side_effect = _reply(
             _NO_SETSID_STATUS, lambda nonce: _wrapper_line(_NO_SETSID, nonce)
@@ -713,7 +713,7 @@ class TestRunCommand:
         with pytest.raises(SandboxTerminalError, match="no setsid.*util-linux"):
             backend.run_command("box", "true", timeout=5, max_output_bytes=10)
 
-    def test_stderr_stays_capped_below_the_length_of_the_staging_line(self):
+    def test_stderr_stays_capped_below_the_length_of_the_staging_line(self) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.return_value = _result(1, err=b"0123456789" * 3)
 
@@ -721,7 +721,7 @@ class TestRunCommand:
 
         assert (result.stderr, result.stderr_truncated) == ("0123456789" * 2, True)
 
-    def test_each_stream_is_capped_and_flagged_on_its_own(self):
+    def test_each_stream_is_capped_and_flagged_on_its_own(self) -> None:
         backend, client = _backend()
         # The wrapper sends one byte past the cap for a stream it had to cut.
         client._stub.ExecSandbox.return_value = _Stream(
@@ -735,7 +735,7 @@ class TestRunCommand:
         assert result.stderr == "short\n"
         assert not result.stderr_truncated
 
-    def test_one_line_longer_than_the_budget_still_reaches_the_model(self):
+    def test_one_line_longer_than_the_budget_still_reaches_the_model(self) -> None:
         """Dropping the leading partial line must not empty the window: the toolset prints "(no output)" for it."""
         backend, client = _backend()
         client._stub.ExecSandbox.return_value = _Stream([_stdout(b"x" * 60000 + b"\n"), _exit(0)])
@@ -746,7 +746,7 @@ class TestRunCommand:
         assert result.stdout_truncated
         assert len(result.stdout.encode()) <= 51200
 
-    def test_a_long_line_followed_by_a_short_one_keeps_the_window(self):
+    def test_a_long_line_followed_by_a_short_one_keeps_the_window(self) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.return_value = _Stream(
             [_stdout(b"L" * 200_000 + b"\nshort tail\n"), _exit(0)]
@@ -757,14 +757,14 @@ class TestRunCommand:
         assert len(result.stdout.encode()) > 51200 // 2
         assert result.stdout.endswith("short tail\n")
 
-    def test_the_whole_second_deadline_the_command_got_is_reported(self):
+    def test_the_whole_second_deadline_the_command_got_is_reported(self) -> None:
         backend, client = _backend()
 
         result = backend.run_command("box", "true", timeout=2.2, max_output_bytes=100)
 
         assert result.applied_timeout == 3.0
 
-    def test_the_whole_second_deadline_is_reported_for_an_abandoned_command_too(self, clock):
+    def test_the_whole_second_deadline_is_reported_for_an_abandoned_command_too(self, clock) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.side_effect = _deadline_exceeded(clock)
 
@@ -772,7 +772,7 @@ class TestRunCommand:
 
         assert (result.sandbox_terminated, result.applied_timeout) == (True, 3.0)
 
-    def test_output_injected_past_the_wrapper_stays_bounded_in_worker_memory(self):
+    def test_output_injected_past_the_wrapper_stays_bounded_in_worker_memory(self) -> None:
         backend, client = _backend()
         chunk = b"y\n" * 32768
         client._stub.ExecSandbox.return_value = _Stream([_stdout(chunk) for _ in range(200)] + [_exit(0)])
@@ -791,13 +791,13 @@ class TestRunCommand:
         assert len(result.stdout.encode()) <= 1024
         assert result.stdout_truncated
 
-    def test_undecodable_output_is_replaced_not_raised(self):
+    def test_undecodable_output_is_replaced_not_raised(self) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.return_value = _result(0, b"\xff\xfeok\n")
 
         assert backend.run_command("box", "cmd", timeout=5, max_output_bytes=100).stdout == "��ok\n"
 
-    def test_a_command_over_the_request_limit_is_recoverable_and_not_sent(self):
+    def test_a_command_over_the_request_limit_is_recoverable_and_not_sent(self) -> None:
         backend, client = _backend()
 
         with pytest.raises(SandboxError, match="write_file") as error:
@@ -809,7 +809,7 @@ class TestRunCommand:
     @pytest.mark.parametrize(
         "after", [None, 3 + _EXEC_GRACE - 0.5], ids=["at-the-deadline", "just-before-the-deadline"]
     )
-    def test_a_hung_exec_destroys_the_sandbox(self, clock, after):
+    def test_a_hung_exec_destroys_the_sandbox(self, clock, after) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.side_effect = _deadline_exceeded(clock, after=after)
 
@@ -818,7 +818,7 @@ class TestRunCommand:
         assert (result.exit_code, result.timed_out, result.sandbox_terminated) == (-1, True, True)
         client.delete.assert_called_once_with("box", workspace="default", allow_missing=True)
 
-    def test_a_deadline_the_gateway_reports_early_is_a_command_that_did_not_run(self, clock):
+    def test_a_deadline_the_gateway_reports_early_is_a_command_that_did_not_run(self, clock) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.side_effect = _deadline_exceeded(
             clock, after=10.0, details="relay open timed out"
@@ -831,7 +831,7 @@ class TestRunCommand:
         client.delete.assert_not_called()
 
     @pytest.mark.parametrize("details", ["upstream max stream duration reached", ""])
-    def test_any_other_early_deadline_may_have_left_the_command_running(self, clock, details):
+    def test_any_other_early_deadline_may_have_left_the_command_running(self, clock, details) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.side_effect = _deadline_exceeded(clock, after=10.0, details=details)
 
@@ -841,7 +841,7 @@ class TestRunCommand:
         assert not isinstance(error.value, SandboxTerminalError)
         client.delete.assert_not_called()
 
-    def test_a_sandbox_not_ready_after_a_gateway_restart_is_waited_for_and_retried(self):
+    def test_a_sandbox_not_ready_after_a_gateway_restart_is_waited_for_and_retried(self) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.side_effect = [
             _RpcError(grpc.StatusCode.FAILED_PRECONDITION, "sandbox is not ready"),
@@ -857,7 +857,7 @@ class TestRunCommand:
         assert client._stub.GetSandbox.call_count == 2
         assert _exec_request(client, 0).request_id != _exec_request(client, 1).request_id
 
-    def test_a_gateway_drop_during_the_not_ready_retry_is_reported_not_leaked(self):
+    def test_a_gateway_drop_during_the_not_ready_retry_is_reported_not_leaked(self) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.side_effect = [
             _RpcError(grpc.StatusCode.FAILED_PRECONDITION, "sandbox is not ready"),
@@ -870,7 +870,7 @@ class TestRunCommand:
         assert not isinstance(error.value, SandboxTerminalError)
         assert client._stub.ExecSandbox.call_count == 2
 
-    def test_an_exec_the_gateway_drops_is_reported_not_retried(self):
+    def test_an_exec_the_gateway_drops_is_reported_not_retried(self) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.return_value = _Stream(
             [],
@@ -886,7 +886,7 @@ class TestRunCommand:
         assert not isinstance(error.value, SandboxTerminalError)
         client._stub.ExecSandbox.assert_called_once()
 
-    def test_a_dropped_exec_on_a_sandbox_that_does_not_come_back_is_terminal(self):
+    def test_a_dropped_exec_on_a_sandbox_that_does_not_come_back_is_terminal(self) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.return_value = _Stream([_stdout(b"x")])
         client._stub.GetSandbox.return_value = _sandbox(openshell_pb2.SANDBOX_PHASE_ERROR)
@@ -904,7 +904,7 @@ class TestRunCommand:
             (grpc.StatusCode.RESOURCE_EXHAUSTED, False),
         ],
     )
-    def test_gateway_errors_are_classified(self, code, terminal):
+    def test_gateway_errors_are_classified(self, code, terminal) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.side_effect = _RpcError(code, "detail")
 
@@ -914,7 +914,7 @@ class TestRunCommand:
         assert isinstance(error.value, SandboxTerminalError) is terminal
         assert client._stub.ExecSandbox.call_count == 1
 
-    def test_egress_widened_before_the_command_is_terminal_and_nothing_runs(self):
+    def test_egress_widened_before_the_command_is_terminal_and_nothing_runs(self) -> None:
         backend, client = _backend()
         backend.create(spec=SandboxSpec())
         name = client.create.call_args.kwargs["name"]
@@ -942,7 +942,7 @@ class TestRunCommand:
             "it will need manual cleanup"
         ) in caplog.messages
 
-    def test_egress_widened_during_the_command_is_terminal(self):
+    def test_egress_widened_during_the_command_is_terminal(self) -> None:
         backend, client = _backend()
         backend.create(spec=SandboxSpec())
         name = client.create.call_args.kwargs["name"]
@@ -957,7 +957,7 @@ class TestRunCommand:
         client._stub.ExecSandbox.assert_called_once()
 
     @mock.patch(_MONOTONIC_PATH, side_effect=[0.0, 59.0, 61.0])
-    def test_a_gateway_down_past_the_recovery_window_is_terminal_and_nothing_runs(self, _):
+    def test_a_gateway_down_past_the_recovery_window_is_terminal_and_nothing_runs(self, _) -> None:
         backend, client = _backend()
         client._stub.GetSandboxConfig.side_effect = [_RpcError(grpc.StatusCode.UNAVAILABLE, "down")] * 3
 
@@ -967,7 +967,7 @@ class TestRunCommand:
         assert client._stub.GetSandboxConfig.call_count == 2
         client._stub.ExecSandbox.assert_not_called()
 
-    def test_a_handle_created_elsewhere_is_held_to_what_it_admits_when_first_seen(self):
+    def test_a_handle_created_elsewhere_is_held_to_what_it_admits_when_first_seen(self) -> None:
         backend, client = _backend()
         client._stub.GetSandboxConfig.side_effect = [
             _config(["pypi.org"]),
@@ -979,7 +979,7 @@ class TestRunCommand:
         with pytest.raises(SandboxTerminalError, match="evil.example.com"):
             backend.run_command("other", "true", timeout=5, max_output_bytes=100)
 
-    def test_a_stream_without_an_exit_status_is_not_a_success(self):
+    def test_a_stream_without_an_exit_status_is_not_a_success(self) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.return_value = _Stream([_stdout(b"half")])
 
@@ -994,7 +994,7 @@ _PATH_OPERATIONS = [
 
 
 class TestFiles:
-    def test_read_returns_raw_bytes_after_the_size_line(self):
+    def test_read_returns_raw_bytes_after_the_size_line(self) -> None:
         backend, client = _backend()
         payload = bytes(range(256))
         client._stub.ExecSandbox.return_value = _result(0, b"256\n" + payload)
@@ -1005,7 +1005,7 @@ class TestFiles:
         assert list(request.command[-2:]) == ["/tmp/data.bin", "1001"]
         assert "head -c" in request.command[2]
 
-    def test_an_oversized_read_reports_the_real_size(self):
+    def test_an_oversized_read_reports_the_real_size(self) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.return_value = _result(0, b"10000000\n" + b"x" * 11)
 
@@ -1014,7 +1014,7 @@ class TestFiles:
 
         assert (error.value.size_bytes, error.value.max_bytes) == (10_000_000, 10)
 
-    def test_a_stream_reporting_no_size_is_still_over_budget(self):
+    def test_a_stream_reporting_no_size_is_still_over_budget(self) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.return_value = _result(0, b"0\n" + b"z" * 11)
 
@@ -1032,7 +1032,7 @@ class TestFiles:
             (1, b"head: cannot open '/dev/zero' for reading: Permission denied\n", "Permission denied"),
         ],
     )
-    def test_read_failures_are_recoverable(self, exit_code, stderr, message):
+    def test_read_failures_are_recoverable(self, exit_code, stderr, message) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.return_value = _result(exit_code, err=stderr)
 
@@ -1041,7 +1041,7 @@ class TestFiles:
 
         assert not isinstance(error.value, SandboxTerminalError)
 
-    def test_a_hung_file_operation_is_recoverable_and_keeps_the_sandbox(self, clock):
+    def test_a_hung_file_operation_is_recoverable_and_keeps_the_sandbox(self, clock) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.side_effect = _deadline_exceeded(clock)
 
@@ -1051,7 +1051,7 @@ class TestFiles:
         assert not isinstance(error.value, SandboxTerminalError)
         client.delete.assert_not_called()
 
-    def test_write_streams_content_on_stdin_in_chunks(self):
+    def test_write_streams_content_on_stdin_in_chunks(self) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.side_effect = lambda *args, **kwargs: _result(0)
         content = bytes(range(256)) * 5
@@ -1067,7 +1067,7 @@ class TestFiles:
         assert all('cat >>"$1"' in request.command[2] for request in requests[1:])
         assert all(request.command[-1] == "/sandbox/dir/file.bin" for request in requests)
 
-    def test_writing_empty_content_still_creates_the_file(self):
+    def test_writing_empty_content_still_creates_the_file(self) -> None:
         backend, client = _backend()
 
         backend.write_file("box", "/tmp/empty", b"")
@@ -1075,7 +1075,7 @@ class TestFiles:
         client._stub.ExecSandbox.assert_called_once()
         assert _exec_request(client).stdin == b""
 
-    def test_a_failed_write_is_recoverable(self):
+    def test_a_failed_write_is_recoverable(self) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.return_value = _result(1, err=b"cat: /opt/x: Permission denied\n")
 
@@ -1085,7 +1085,7 @@ class TestFiles:
         assert not isinstance(error.value, SandboxTerminalError)
 
     @pytest.mark.parametrize("operation", _PATH_OPERATIONS)
-    def test_file_operations_check_the_policy_before_and_after(self, operation):
+    def test_file_operations_check_the_policy_before_and_after(self, operation) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.return_value = _result(0, b"4\ndata")
 
@@ -1094,7 +1094,7 @@ class TestFiles:
         assert client._stub.GetSandboxConfig.call_count == 2
 
     @pytest.mark.parametrize("operation", _PATH_OPERATIONS)
-    def test_a_policy_widened_during_a_file_operation_is_terminal(self, operation):
+    def test_a_policy_widened_during_a_file_operation_is_terminal(self, operation) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.return_value = _result(0, b"4\ndata")
         client._stub.GetSandboxConfig.side_effect = [
@@ -1128,7 +1128,7 @@ class TestFiles:
         ],
     )
     @pytest.mark.parametrize("operation", _PATH_OPERATIONS)
-    def test_a_path_the_gateway_refuses_is_recoverable_and_not_sent(self, operation, path, message):
+    def test_a_path_the_gateway_refuses_is_recoverable_and_not_sent(self, operation, path, message) -> None:
         backend, client = _backend()
 
         with pytest.raises(SandboxError, match=message) as error:
@@ -1146,7 +1146,7 @@ class TestFiles:
         ],
     )
     @pytest.mark.parametrize("operation", _PATH_OPERATIONS)
-    def test_a_path_the_gateway_accepts_is_sent(self, operation, path):
+    def test_a_path_the_gateway_accepts_is_sent(self, operation, path) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.return_value = _result(0, b"4\ndata")
 
@@ -1155,7 +1155,7 @@ class TestFiles:
         client._stub.ExecSandbox.assert_called_once()
         assert path in _exec_request(client).command
 
-    def test_listing_parses_nul_separated_records(self):
+    def test_listing_parses_nul_separated_records(self) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.return_value = _result(0, b"d sub\0f a file\0f new\nline\0")
 
@@ -1166,14 +1166,14 @@ class TestFiles:
         ]
         assert "find -- /sandbox" in _exec_request(client).stdin.decode()
 
-    def test_a_listing_cut_at_the_cap_is_refused_rather_than_returned_partial(self):
+    def test_a_listing_cut_at_the_cap_is_refused_rather_than_returned_partial(self) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.return_value = _result(0, b"f x\0" * 300_000)
 
         with pytest.raises(SandboxError, match="too many entries"):
             backend.list_directory("box", "/sandbox")
 
-    def test_a_listing_the_gateway_stops_relaying_is_terminal(self, clock, caplog):
+    def test_a_listing_the_gateway_stops_relaying_is_terminal(self, clock, caplog) -> None:
         backend, client = _backend()
         client._stub.ExecSandbox.side_effect = _deadline_exceeded(clock)
 
@@ -1203,7 +1203,7 @@ class TestFiles:
 
 
 class TestDestroy:
-    def test_destroy_deletes_without_waiting_and_forgets_the_policy(self):
+    def test_destroy_deletes_without_waiting_and_forgets_the_policy(self) -> None:
         backend, client = _backend()
         name = backend.create(spec=SandboxSpec())
 
@@ -1213,13 +1213,13 @@ class TestDestroy:
         client.wait_deleted.assert_not_called()
         assert name not in backend._egress
 
-    def test_destroying_a_missing_sandbox_is_not_an_error(self):
+    def test_destroying_a_missing_sandbox_is_not_an_error(self) -> None:
         backend, client = _backend()
         client.delete.side_effect = _RpcError(grpc.StatusCode.NOT_FOUND)
 
         backend.destroy("gone")
 
-    def test_other_destroy_failures_are_raised_for_the_toolset_to_log(self):
+    def test_other_destroy_failures_are_raised_for_the_toolset_to_log(self) -> None:
         backend, client = _backend()
         client.delete.side_effect = _RpcError(grpc.StatusCode.UNAVAILABLE, "gateway down")
 
@@ -1287,12 +1287,12 @@ class TestRunWrapper:
                     continue
         return pids
 
-    def test_status_and_streams_pass_through(self):
+    def test_status_and_streams_pass_through(self) -> None:
         result = self._run("echo out; echo err >&2; exit 7")
 
         assert (result.returncode, result.stdout, result.stderr) == (7, b"out\n", b"err\n")
 
-    def test_the_timeout_kills_the_command_and_everything_it_started(self):
+    def test_the_timeout_kills_the_command_and_everything_it_started(self) -> None:
         started = time.monotonic()
         result = self._run("sleep 301 & (sleep 302; echo x) & sleep 303", seconds=2)
 
@@ -1305,7 +1305,7 @@ class TestRunWrapper:
         assert elapsed < 10
         assert not survivors
 
-    def test_the_timeout_rescans_for_children_forked_during_the_sweep(self):
+    def test_the_timeout_rescans_for_children_forked_during_the_sweep(self) -> None:
         # One pass over /proc misses a child forked after the pass listed it. Each watcher
         # forks one sleep as soon as the canary, started first, is killed, while the pass is
         # still working through the 200 fillers started before the watchers; only a sweep that
@@ -1347,7 +1347,7 @@ class TestRunWrapper:
         assert result.returncode == 124
         assert not survivors
 
-    def test_a_timer_starved_of_cpu_fires_on_elapsed_time(self):
+    def test_a_timer_starved_of_cpu_fires_on_elapsed_time(self) -> None:
         # Stopping the wrapper's process group, which the setsid'd command has left, stands in for
         # CPU contention; a timer counting its own one-second sleeps would fire five seconds late.
         stdin, writer = os.pipe()
@@ -1374,7 +1374,7 @@ class TestRunWrapper:
             assert wrapper.wait(timeout=10) == 124
         assert time.monotonic() - resumed < 3
 
-    def test_a_background_child_does_not_hold_the_call(self):
+    def test_a_background_child_does_not_hold_the_call(self) -> None:
         started = time.monotonic()
         result = self._run("sleep 304 & echo started", seconds=30)
         elapsed = time.monotonic() - started
@@ -1390,7 +1390,7 @@ class TestRunWrapper:
         assert elapsed < 5
         assert survivors
 
-    def test_a_failure_to_stage_the_command_has_its_own_status(self, tmp_path):
+    def test_a_failure_to_stage_the_command_has_its_own_status(self, tmp_path) -> None:
         # A missing directory fails the staging the way a read-only or full /tmp does.
         wrapper = _RUN_WRAPPER.replace("mktemp -d /tmp/", f"mktemp -d {tmp_path}/missing/")
         assert wrapper != _RUN_WRAPPER
@@ -1400,7 +1400,7 @@ class TestRunWrapper:
         assert (result.returncode, result.stdout) == (125, b"")
         assert result.stderr.endswith(_wrapper_line(_STAGING_FAILED, self._NONCE))
 
-    def test_a_missing_setsid_has_its_own_status(self, tmp_path):
+    def test_a_missing_setsid_has_its_own_status(self, tmp_path) -> None:
         wrapper = _RUN_WRAPPER.replace(_SYSTEM_PATH, self._path_without_setsid(tmp_path))
         assert wrapper != _RUN_WRAPPER
 
@@ -1412,14 +1412,14 @@ class TestRunWrapper:
             _wrapper_line(_NO_SETSID, self._NONCE),
         )
 
-    def test_the_command_cannot_read_the_nonce(self):
+    def test_the_command_cannot_read_the_nonce(self) -> None:
         result = self._run('cat /proc/[0-9]*/cmdline /proc/[0-9]*/environ "$0" 2>/dev/null; env', cap=10**7)
 
         # The wrapper's own argv was read, so its nonce would have been too.
         assert _STAGING_FAILED.encode() in result.stdout
         assert self._NONCE.encode() not in result.stdout
 
-    def test_spec_env_named_like_a_shell_variable_does_not_receive_the_nonce(self):
+    def test_spec_env_named_like_a_shell_variable_does_not_receive_the_nonce(self) -> None:
         # A shell keeps an inherited variable exported when it assigns it, so a wrapper
         # variable sharing a name with the spec's env would pass its value to the command.
         env = {**os.environ, **{name: "from-the-spec" for name in "cdefklnopqrstuwxz"}}
@@ -1438,7 +1438,7 @@ class TestRunWrapper:
         assert self._NONCE.encode() not in result.stdout
 
     @pytest.mark.parametrize("operation", _PATH_OPERATIONS)
-    def test_a_named_pipe_is_refused_rather_than_waited_on(self, tmp_path, operation):
+    def test_a_named_pipe_is_refused_rather_than_waited_on(self, tmp_path, operation) -> None:
         fifo = tmp_path / "pipe"
         os.mkfifo(fifo)
         backend = self._backend_on_local_shell()
@@ -1457,7 +1457,7 @@ class TestRunWrapper:
             pytest.param(_NO_SETSID, _NO_SETSID_STATUS, id="setsid"),
         ],
     )
-    def test_a_command_printing_a_wrapper_line_gets_its_own_result(self, line, status):
+    def test_a_command_printing_a_wrapper_line_gets_its_own_result(self, line, status) -> None:
         backend = self._backend_on_local_shell()
 
         result = backend.run_command(
@@ -1466,18 +1466,18 @@ class TestRunWrapper:
 
         assert (result.exit_code, result.stdout, result.stderr) == (status, "", f"{line}\n")
 
-    def test_an_image_without_setsid_fails_the_task(self, tmp_path):
+    def test_an_image_without_setsid_fails_the_task(self, tmp_path) -> None:
         backend = self._backend_on_local_shell(self._path_without_setsid(tmp_path))
 
         with pytest.raises(SandboxTerminalError, match="no setsid"):
             backend.run_command("box", "echo ran", timeout=5, max_output_bytes=1000)
 
-    def test_each_stream_is_cut_to_one_byte_past_the_cap(self):
+    def test_each_stream_is_cut_to_one_byte_past_the_cap(self) -> None:
         result = self._run("head -c 5000 /dev/zero; head -c 10 /dev/zero >&2", cap=100)
 
         assert (len(result.stdout), len(result.stderr)) == (101, 10)
 
-    def test_a_status_of_124_from_the_command_itself_passes_through_fast(self):
+    def test_a_status_of_124_from_the_command_itself_passes_through_fast(self) -> None:
         started = time.monotonic()
 
         assert self._run("exit 124", seconds=30).returncode == 124

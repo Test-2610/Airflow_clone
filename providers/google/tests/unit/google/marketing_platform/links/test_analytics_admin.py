@@ -32,7 +32,7 @@ ANALYTICS_LINKS_PATH = "airflow.providers.google.marketing_platform.links.analyt
 
 class TestGoogleAnalyticsPropertyLink:
     @mock.patch(f"{ANALYTICS_LINKS_PATH}.XCom")
-    def test_get_link(self, mock_xcom):
+    def test_get_link(self, mock_xcom) -> None:
         mock_ti_key = mock.MagicMock()
         mock_xcom.get_value.return_value = TEST_CONF_GOOGLE_ADS_LINK
         url_expected = f"{BASE_LINK}#/p{TEST_PROJECT_ID}/"
@@ -44,7 +44,7 @@ class TestGoogleAnalyticsPropertyLink:
         assert url == url_expected
 
     @mock.patch(f"{ANALYTICS_LINKS_PATH}.XCom")
-    def test_get_link_not_found(self, mock_xcom):
+    def test_get_link_not_found(self, mock_xcom) -> None:
         mock_ti_key = mock.MagicMock()
         mock_xcom.get_value.return_value = None
 
@@ -54,7 +54,7 @@ class TestGoogleAnalyticsPropertyLink:
         mock_xcom.get_value.assert_called_once_with(key=link.key, ti_key=mock_ti_key)
         assert url == ""
 
-    def test_persist(self):
+    def test_persist(self) -> None:
         mock_task_instance = mock.MagicMock()
         mock_context = {"task_instance": mock_task_instance}
 

@@ -86,7 +86,7 @@ def mock_cursor(mock_get_conn):
     return cursor
 
 
-def test_sqlalchemy_url_property(vertica_hook):
+def test_sqlalchemy_url_property(vertica_hook) -> None:
     url = vertica_hook.sqlalchemy_url.render_as_string(hide_password=False)
     expected_url = f"vertica+vertica_python://{USER}:{PASSWORD}@{HOST}:{PORT}/{DATABASE}"
     assert url.startswith(expected_url)
@@ -179,7 +179,7 @@ def test_vertica_run_queries(
     assert [SerializableRow(*row) for row in result] == expected_result
 
 
-def test_run_with_multiple_statements(vertica_hook, mock_cursor):
+def test_run_with_multiple_statements(vertica_hook, mock_cursor) -> None:
     mock_cursor.fetchall.side_effect = [[(1,)], [(2,)]]
     # Statements are split, so each execute() produces a single result set.
     mock_cursor.nextset.side_effect = None
@@ -199,7 +199,7 @@ def test_run_with_multiple_statements(vertica_hook, mock_cursor):
     assert results == [(2,)]
 
 
-def test_get_uri(vertica_hook):
+def test_get_uri(vertica_hook) -> None:
     """
     Test that the get_uri() method returns the correct connection string.
     """
@@ -241,7 +241,7 @@ def vertica_dialect_registered():
         registry.impls[name] = previous
 
 
-def test_get_uri_can_be_parsed_by_sqlalchemy(vertica_hook):
+def test_get_uri_can_be_parsed_by_sqlalchemy(vertica_hook) -> None:
     """Regression: the URI used to have the scheme "vertica-python", which make_url cannot parse."""
     url = make_url(vertica_hook.get_uri())
     assert url.drivername == "vertica+vertica_python"
@@ -250,7 +250,7 @@ def test_get_uri_can_be_parsed_by_sqlalchemy(vertica_hook):
 
 
 @pytest.mark.usefixtures("vertica_dialect_registered")
-def test_get_sqlalchemy_engine_resolves_vertica_dialect(vertica_hook):
+def test_get_sqlalchemy_engine_resolves_vertica_dialect(vertica_hook) -> None:
     """Regression: the engine is created through the registered Vertica dialect, without mocking."""
     engine = vertica_hook.get_sqlalchemy_engine()
     assert isinstance(engine.dialect, StubVerticaDialect)
@@ -263,13 +263,13 @@ def test_get_sqlalchemy_engine_resolves_vertica_dialect(vertica_hook):
 
 
 @pytest.mark.usefixtures("vertica_dialect_registered")
-def test_dialect_name_is_vertica(vertica_hook):
+def test_dialect_name_is_vertica(vertica_hook) -> None:
     """Regression: dialect_name fell back to "default" because get_uri() could not be parsed."""
     assert vertica_hook.dialect_name == "vertica"
 
 
 @pytest.mark.parametrize("sql", ["", "\n", " "])
-def test_run_with_no_query(vertica_hook, sql):
+def test_run_with_no_query(vertica_hook, sql) -> None:
     """
     Test that running with no SQL query raises a ValueError.
     """
@@ -277,7 +277,7 @@ def test_run_with_no_query(vertica_hook, sql):
         vertica_hook.run(sql)
 
 
-def test_run_with_invalid_column_names(vertica_hook, mock_cursor):
+def test_run_with_invalid_column_names(vertica_hook, mock_cursor) -> None:
     invalid_names = [("1_2_3",), ("select",), ("from",)]
     mock_cursor.description = invalid_names
     mock_cursor.fetchall.return_value = [(1, "row1", "bar")]
@@ -305,7 +305,7 @@ def vertica_hook_with_timeout(create_connection_without_db):
     return VerticaHook(vertica_conn_id="vertica_timeout")
 
 
-def test_execution_timeout_exceeded(vertica_hook_with_timeout, mock_cursor):
+def test_execution_timeout_exceeded(vertica_hook_with_timeout, mock_cursor) -> None:
     mock_error_response = MagicMock()
     mock_error_response.error_message.return_value = "Mock error message for test."
 

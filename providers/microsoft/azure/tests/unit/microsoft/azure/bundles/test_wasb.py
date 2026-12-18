@@ -57,7 +57,7 @@ class TestWasbDagBundle:
     @patch(
         "airflow.providers.microsoft.azure.bundles.wasb.WasbDagBundle.wasb_hook", new_callable=PropertyMock
     )
-    def test_view_url_generates_blob_url(self, mock_wasb_hook_property):
+    def test_view_url_generates_blob_url(self, mock_wasb_hook_property) -> None:
         mock_hook = MagicMock()
         mock_hook.blob_service_client.url = ACCOUNT_URL
         mock_wasb_hook_property.return_value = mock_hook
@@ -74,7 +74,7 @@ class TestWasbDagBundle:
     @patch(
         "airflow.providers.microsoft.azure.bundles.wasb.WasbDagBundle.wasb_hook", new_callable=PropertyMock
     )
-    def test_view_url_template_generates_blob_url(self, mock_wasb_hook_property):
+    def test_view_url_template_generates_blob_url(self, mock_wasb_hook_property) -> None:
         mock_hook = MagicMock()
         mock_hook.blob_service_client.url = ACCOUNT_URL
         mock_wasb_hook_property.return_value = mock_hook
@@ -91,7 +91,7 @@ class TestWasbDagBundle:
     @patch(
         "airflow.providers.microsoft.azure.bundles.wasb.WasbDagBundle.wasb_hook", new_callable=PropertyMock
     )
-    def test_view_url_template_strips_sas_token(self, mock_wasb_hook_property):
+    def test_view_url_template_strips_sas_token(self, mock_wasb_hook_property) -> None:
         mock_hook = MagicMock()
         mock_hook.blob_service_client.url = f"{ACCOUNT_URL}/?sv=2021-08-06&sp=r&sig=samplesignature"
         mock_wasb_hook_property.return_value = mock_hook
@@ -104,7 +104,7 @@ class TestWasbDagBundle:
         )
         assert bundle.view_url_template() == f"{ACCOUNT_URL}/{CONTAINER_NAME}/{CONTAINER_PREFIX}"
 
-    def test_supports_versioning(self):
+    def test_supports_versioning(self) -> None:
         bundle = WasbDagBundle(
             name="test",
             wasb_conn_id=WASB_CONN_ID,
@@ -120,7 +120,7 @@ class TestWasbDagBundle:
         with pytest.raises(ValueError, match="WASB url with version is not supported"):
             bundle.view_url("test_version")
 
-    def test_local_dags_path_is_not_a_directory(self, bundle_temp_dir):
+    def test_local_dags_path_is_not_a_directory(self, bundle_temp_dir) -> None:
         bundle_name = "test"
         file_path = bundle_temp_dir / bundle_name
         file_path.touch()
@@ -134,7 +134,7 @@ class TestWasbDagBundle:
         with pytest.raises(NotADirectoryError, match=f"Local Dags path: {file_path} is not a directory."):
             bundle.initialize()
 
-    def test_correct_bundle_path_used(self):
+    def test_correct_bundle_path_used(self) -> None:
         bundle = WasbDagBundle(
             name="test",
             wasb_conn_id=WASB_CONN_ID,
@@ -146,7 +146,7 @@ class TestWasbDagBundle:
     @patch(
         "airflow.providers.microsoft.azure.bundles.wasb.WasbDagBundle.wasb_hook", new_callable=PropertyMock
     )
-    def test_wasb_container_and_prefix_validated(self, mock_wasb_hook_property):
+    def test_wasb_container_and_prefix_validated(self, mock_wasb_hook_property) -> None:
         mock_hook = MagicMock()
         mock_wasb_hook_property.return_value = mock_hook
 
@@ -200,7 +200,7 @@ class TestWasbDagBundle:
     @patch(
         "airflow.providers.microsoft.azure.bundles.wasb.WasbDagBundle.wasb_hook", new_callable=PropertyMock
     )
-    def test_refresh(self, mock_wasb_hook_property):
+    def test_refresh(self, mock_wasb_hook_property) -> None:
         mock_hook = MagicMock()
         mock_hook.check_for_container.return_value = True
         mock_hook.check_for_prefix.return_value = True
@@ -241,7 +241,7 @@ class TestWasbDagBundle:
     @patch(
         "airflow.providers.microsoft.azure.bundles.wasb.WasbDagBundle.wasb_hook", new_callable=PropertyMock
     )
-    def test_refresh_without_prefix(self, mock_wasb_hook_property):
+    def test_refresh_without_prefix(self, mock_wasb_hook_property) -> None:
         mock_hook = MagicMock()
         mock_hook.check_for_container.return_value = True
         mock_wasb_hook_property.return_value = mock_hook

@@ -75,13 +75,13 @@ AIRFLOW_EXCEPTION_SUBCLASSES = [
 
 
 class TestEcsTaskFailToStart:
-    def test_message(self):
+    def test_message(self) -> None:
         exc = EcsTaskFailToStart("The task failed to start due to: OutOfMemoryError")
 
         assert exc.message == "The task failed to start due to: OutOfMemoryError"
         assert str(exc) == "The task failed to start due to: OutOfMemoryError"
 
-    def test_pickle_round_trip(self):
+    def test_pickle_round_trip(self) -> None:
         exc = EcsTaskFailToStart("The task failed to start due to: OutOfMemoryError")
 
         restored = pickle.loads(pickle.dumps(exc))
@@ -92,14 +92,14 @@ class TestEcsTaskFailToStart:
 
 
 class TestEcsOperatorError:
-    def test_failures_and_message(self):
+    def test_failures_and_message(self) -> None:
         exc = EcsOperatorError(ECS_FAILURES, "ECS could not run the task")
 
         assert exc.failures == ECS_FAILURES
         assert exc.message == "ECS could not run the task"
         assert str(exc) == "ECS could not run the task"
 
-    def test_pickle_round_trip(self):
+    def test_pickle_round_trip(self) -> None:
         exc = EcsOperatorError(ECS_FAILURES, "ECS could not run the task")
 
         restored = pickle.loads(pickle.dumps(exc))
@@ -110,14 +110,14 @@ class TestEcsOperatorError:
 
 
 class TestWaiterTerminalFailure:
-    def test_message_and_last_response(self):
+    def test_message_and_last_response(self) -> None:
         exc = WaiterTerminalFailure("Waiter reached a terminal failure state", LAST_RESPONSE)
 
         assert isinstance(exc, AirflowException)
         assert str(exc) == "Waiter reached a terminal failure state"
         assert exc.last_response == LAST_RESPONSE
 
-    def test_pickle_round_trip(self):
+    def test_pickle_round_trip(self) -> None:
         exc = WaiterTerminalFailure("Waiter reached a terminal failure state", LAST_RESPONSE)
 
         restored = pickle.loads(pickle.dumps(exc))
@@ -128,7 +128,7 @@ class TestWaiterTerminalFailure:
 
 
 class TestAthenaQueryNotSucceededError:
-    def test_message_and_query_details(self):
+    def test_message_and_query_details(self) -> None:
         exc = AthenaQueryNotSucceededError("The query failed", "query-id", "FAILED", "TABLE_NOT_FOUND")
 
         assert isinstance(exc, RuntimeError)
@@ -137,7 +137,7 @@ class TestAthenaQueryNotSucceededError:
         assert exc.state == "FAILED"
         assert exc.reason == "TABLE_NOT_FOUND"
 
-    def test_pickle_round_trip(self):
+    def test_pickle_round_trip(self) -> None:
         exc = AthenaQueryNotSucceededError("The query failed", "query-id", "FAILED", "TABLE_NOT_FOUND")
 
         restored = pickle.loads(pickle.dumps(exc))
@@ -150,7 +150,7 @@ class TestAthenaQueryNotSucceededError:
 
 
 @pytest.mark.parametrize("exc_cls", AIRFLOW_EXCEPTION_SUBCLASSES)
-def test_airflow_exception_subclasses_keep_message(exc_cls):
+def test_airflow_exception_subclasses_keep_message(exc_cls) -> None:
     exc = exc_cls("something went wrong")
 
     assert isinstance(exc, AirflowException)

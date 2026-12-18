@@ -70,7 +70,7 @@ class TestGoogleCampaignManagerDeleteReportOperator:
         "airflow.providers.google.marketing_platform.operators.campaign_manager.GoogleCampaignManagerHook"
     )
     @mock.patch("airflow.providers.google.marketing_platform.operators.campaign_manager.BaseOperator")
-    def test_execute(self, mock_base_op, hook_mock):
+    def test_execute(self, mock_base_op, hook_mock) -> None:
         op = GoogleCampaignManagerDeleteReportOperator(
             profile_id=PROFILE_ID,
             report_id=REPORT_ID,
@@ -94,7 +94,7 @@ class TestGoogleCampaignManagerDeleteReportOperator:
             pytest.param(REPORT_NAME, REPORT_ID, id="both-provided"),
         ],
     )
-    def test_missing_or_conflicting_report_params_fail_at_construction(self, report_name, report_id):
+    def test_missing_or_conflicting_report_params_fail_at_construction(self, report_name, report_id) -> None:
         # Provision checks on templated fields stay in `__init__` (rewritten with
         # `is not None` polarity) so static authoring mistakes surface at Dag parse
         # time — see https://github.com/apache/airflow/issues/70296.
@@ -237,7 +237,7 @@ class TestGoogleCampaignManagerInsertReportOperator:
         "airflow.providers.google.marketing_platform.operators.campaign_manager.GoogleCampaignManagerHook"
     )
     @mock.patch("airflow.providers.google.marketing_platform.operators.campaign_manager.BaseOperator")
-    def test_execute(self, mock_base_op, hook_mock):
+    def test_execute(self, mock_base_op, hook_mock) -> None:
         report = {"report": "test"}
 
         mock_context = {"task_instance": mock.Mock()}
@@ -259,7 +259,7 @@ class TestGoogleCampaignManagerInsertReportOperator:
         hook_mock.return_value.insert_report.assert_called_once_with(profile_id=PROFILE_ID, report=report)
         mock_context["task_instance"].xcom_push.assert_called_once_with(key="report_id", value=REPORT_ID)
 
-    def test_prepare_template(self):
+    def test_prepare_template(self) -> None:
         report = {"key": "value"}
         with NamedTemporaryFile("w+", suffix=".json") as f:
             f.write(json.dumps(report))
@@ -281,7 +281,7 @@ class TestGoogleCampaignManagerRunReportOperator:
         "airflow.providers.google.marketing_platform.operators.campaign_manager.GoogleCampaignManagerHook"
     )
     @mock.patch("airflow.providers.google.marketing_platform.operators.campaign_manager.BaseOperator")
-    def test_execute(self, mock_base_op, hook_mock):
+    def test_execute(self, mock_base_op, hook_mock) -> None:
         synchronous = True
 
         mock_context = {"task_instance": mock.Mock()}
@@ -312,7 +312,7 @@ class TestGoogleCampaignManagerBatchInsertConversionsOperator:
         "airflow.providers.google.marketing_platform.operators.campaign_manager.GoogleCampaignManagerHook"
     )
     @mock.patch("airflow.providers.google.marketing_platform.operators.campaign_manager.BaseOperator")
-    def test_execute(self, mock_base_op, hook_mock):
+    def test_execute(self, mock_base_op, hook_mock) -> None:
         op = GoogleCampaignManagerBatchInsertConversionsOperator(
             task_id="insert_conversion",
             profile_id=PROFILE_ID,
@@ -337,7 +337,7 @@ class TestGoogleCampaignManagerBatchUpdateConversionOperator:
         "airflow.providers.google.marketing_platform.operators.campaign_manager.GoogleCampaignManagerHook"
     )
     @mock.patch("airflow.providers.google.marketing_platform.operators.campaign_manager.BaseOperator")
-    def test_execute(self, mock_base_op, hook_mock):
+    def test_execute(self, mock_base_op, hook_mock) -> None:
         op = GoogleCampaignManagerBatchUpdateConversionsOperator(
             task_id="update_conversion",
             profile_id=PROFILE_ID,

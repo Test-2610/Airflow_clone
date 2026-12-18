@@ -889,7 +889,7 @@ class TestFlinkKubernetesSensor:
         "kubernetes.client.api.custom_objects_api.CustomObjectsApi.get_namespaced_custom_object",
         return_value=TEST_READY_CLUSTER,
     )
-    def test_cluster_ready_state(self, mock_get_namespaced_crd, mock_kubernetes_hook):
+    def test_cluster_ready_state(self, mock_get_namespaced_crd, mock_kubernetes_hook) -> None:
         sensor = FlinkKubernetesSensor(
             application_name="flink-stream-example", dag=self.dag, task_id="test_task_id"
         )
@@ -907,7 +907,7 @@ class TestFlinkKubernetesSensor:
         "kubernetes.client.api.custom_objects_api.CustomObjectsApi.get_namespaced_custom_object",
         return_value=TEST_ERROR_CLUSTER,
     )
-    def test_cluster_error_state(self, mock_get_namespaced_crd, mock_kubernetes_hook):
+    def test_cluster_error_state(self, mock_get_namespaced_crd, mock_kubernetes_hook) -> None:
         sensor = FlinkKubernetesSensor(
             application_name="flink-stream-example", dag=self.dag, task_id="test_task_id"
         )
@@ -926,7 +926,7 @@ class TestFlinkKubernetesSensor:
         "kubernetes.client.api.custom_objects_api.CustomObjectsApi.get_namespaced_custom_object",
         return_value=TEST_NO_STATE_CLUSTER,
     )
-    def test_new_application(self, mock_get_namespaced_crd, mock_kubernetes_hook):
+    def test_new_application(self, mock_get_namespaced_crd, mock_kubernetes_hook) -> None:
         sensor = FlinkKubernetesSensor(
             application_name="flink-stream-example", dag=self.dag, task_id="test_task_id"
         )
@@ -946,7 +946,7 @@ class TestFlinkKubernetesSensor:
         "kubernetes.client.api.custom_objects_api.CustomObjectsApi.get_namespaced_custom_object",
         return_value=TEST_DEPLOYED_NOT_READY_CLUSTER,
     )
-    def test_deployed_not_ready_cluster(self, mock_get_namespaced_crd, mock_kubernetes_hook):
+    def test_deployed_not_ready_cluster(self, mock_get_namespaced_crd, mock_kubernetes_hook) -> None:
         sensor = FlinkKubernetesSensor(
             application_name="flink-stream-example", dag=self.dag, task_id="test_task_id"
         )
@@ -964,7 +964,7 @@ class TestFlinkKubernetesSensor:
         "kubernetes.client.api.custom_objects_api.CustomObjectsApi.get_namespaced_custom_object",
         return_value=TEST_DEPLOYING_CLUSTER,
     )
-    def test_deploying_cluster(self, mock_get_namespaced_crd, mock_kubernetes_hook):
+    def test_deploying_cluster(self, mock_get_namespaced_crd, mock_kubernetes_hook) -> None:
         sensor = FlinkKubernetesSensor(
             application_name="flink-stream-example", dag=self.dag, task_id="test_task_id"
         )
@@ -982,7 +982,7 @@ class TestFlinkKubernetesSensor:
         "kubernetes.client.api.custom_objects_api.CustomObjectsApi.get_namespaced_custom_object",
         return_value=TEST_MISSING_CLUSTER,
     )
-    def test_missing_cluster(self, mock_get_namespaced_crd, mock_kubernetes_hook):
+    def test_missing_cluster(self, mock_get_namespaced_crd, mock_kubernetes_hook) -> None:
         sensor = FlinkKubernetesSensor(
             application_name="flink-stream-example", dag=self.dag, task_id="test_task_id"
         )
@@ -1001,7 +1001,7 @@ class TestFlinkKubernetesSensor:
         "kubernetes.client.api.custom_objects_api.CustomObjectsApi.get_namespaced_custom_object",
         return_value=TEST_READY_CLUSTER,
     )
-    def test_namespace_from_sensor(self, mock_get_namespaced_crd, mock_kubernetes_hook):
+    def test_namespace_from_sensor(self, mock_get_namespaced_crd, mock_kubernetes_hook) -> None:
         sensor = FlinkKubernetesSensor(
             application_name="flink-stream-example",
             dag=self.dag,
@@ -1023,7 +1023,7 @@ class TestFlinkKubernetesSensor:
         "kubernetes.client.api.custom_objects_api.CustomObjectsApi.get_namespaced_custom_object",
         return_value=TEST_READY_CLUSTER,
     )
-    def test_api_group_and_version_from_sensor(self, mock_get_namespaced_crd, mock_kubernetes_hook):
+    def test_api_group_and_version_from_sensor(self, mock_get_namespaced_crd, mock_kubernetes_hook) -> None:
         api_group = "flink.apache.org"
         api_version = "v1beta1"
         sensor = FlinkKubernetesSensor(
@@ -1048,7 +1048,7 @@ class TestFlinkKubernetesSensor:
         "kubernetes.client.api.custom_objects_api.CustomObjectsApi.get_namespaced_custom_object",
         return_value=TEST_READY_CLUSTER,
     )
-    def test_namespace_from_connection(self, mock_get_namespaced_crd, mock_kubernetes_hook):
+    def test_namespace_from_connection(self, mock_get_namespaced_crd, mock_kubernetes_hook) -> None:
         sensor = FlinkKubernetesSensor(
             application_name="flink-stream-example",
             dag=self.dag,

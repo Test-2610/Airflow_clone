@@ -53,7 +53,7 @@ def _build_trigger(**kwargs) -> DynamoDBValueSensorTrigger:
 
 
 class TestDynamoDBValueSensorTrigger:
-    def test_serialize(self):
+    def test_serialize(self) -> None:
         trigger = _build_trigger(sort_key_name=TEST_SK_NAME, sort_key_value=TEST_SK_VALUE)
 
         class_path, args = trigger.serialize()
@@ -72,7 +72,7 @@ class TestDynamoDBValueSensorTrigger:
         assert args["verify"] is None
         assert args["botocore_config"] is None
 
-    def test_serialize_generic_hook_params(self):
+    def test_serialize_generic_hook_params(self) -> None:
         trigger = _build_trigger(verify=False, botocore_config={"read_timeout": 99})
         _, args = trigger.serialize()
         assert args["verify"] is False
@@ -85,7 +85,7 @@ class TestDynamoDBValueSensorTrigger:
         assert hook._verify is False
         assert hook._config.read_timeout == 99
 
-    def test_key_with_and_without_sort_key(self):
+    def test_key_with_and_without_sort_key(self) -> None:
         trigger = _build_trigger()
         assert trigger.key == {TEST_PK_NAME: {"S": TEST_PK_VALUE}}
 
@@ -97,7 +97,7 @@ class TestDynamoDBValueSensorTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.base_aws.AwsBaseHook.get_async_conn")
-    async def test_run_success_when_value_matches(self, mock_async_conn):
+    async def test_run_success_when_value_matches(self, mock_async_conn) -> None:
         client = AsyncMock()
         mock_async_conn.return_value.__aenter__.return_value = client
         client.get_item.return_value = {
@@ -119,7 +119,7 @@ class TestDynamoDBValueSensorTrigger:
     @pytest.mark.asyncio
     @mock.patch("asyncio.sleep")
     @mock.patch("airflow.providers.amazon.aws.hooks.base_aws.AwsBaseHook.get_async_conn")
-    async def test_run_keeps_polling_until_value_matches(self, mock_async_conn, mock_sleep):
+    async def test_run_keeps_polling_until_value_matches(self, mock_async_conn, mock_sleep) -> None:
         mock_sleep.return_value = True
         client = AsyncMock()
         mock_async_conn.return_value.__aenter__.return_value = client
@@ -139,7 +139,7 @@ class TestDynamoDBValueSensorTrigger:
     @pytest.mark.asyncio
     @mock.patch("asyncio.sleep")
     @mock.patch("airflow.providers.amazon.aws.hooks.base_aws.AwsBaseHook.get_async_conn")
-    async def test_run_tolerates_client_error(self, mock_async_conn, mock_sleep):
+    async def test_run_tolerates_client_error(self, mock_async_conn, mock_sleep) -> None:
         # Same tolerance as the sensor's poke: a ClientError means "not there yet", not failure.
         mock_sleep.return_value = True
         client = AsyncMock()
@@ -161,7 +161,7 @@ class TestDynamoDBValueSensorTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.base_aws.AwsBaseHook.get_async_conn")
-    async def test_run_success_with_multiple_expected_values(self, mock_async_conn):
+    async def test_run_success_with_multiple_expected_values(self, mock_async_conn) -> None:
         client = AsyncMock()
         mock_async_conn.return_value.__aenter__.return_value = client
         client.get_item.return_value = {

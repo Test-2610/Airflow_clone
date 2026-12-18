@@ -26,7 +26,7 @@ from airflow.providers.amazon.aws.hooks.bedrock import BedrockAgentCoreControlHo
 
 
 class TestBedrockAgentCoreControlCustomWaiters:
-    def test_service_waiters(self):
+    def test_service_waiters(self) -> None:
         assert "agent_runtime_ready" in BedrockAgentCoreControlHook().list_waiters()
         assert "agent_runtime_deleted" in BedrockAgentCoreControlHook().list_waiters()
 
@@ -51,20 +51,20 @@ class TestAgentRuntimeReadyWaiter(TestBedrockAgentCoreControlCustomWaitersBase):
             yield getter
 
     @pytest.mark.parametrize("state", SUCCESS_STATES)
-    def test_agent_runtime_ready_complete(self, state, mock_getter):
+    def test_agent_runtime_ready_complete(self, state, mock_getter) -> None:
         mock_getter.return_value = {"status": state}
 
         BedrockAgentCoreControlHook().get_waiter(self.WAITER_NAME).wait(**self.WAITER_ARGS)
 
     @pytest.mark.parametrize("state", FAILURE_STATES)
-    def test_agent_runtime_ready_failed(self, state, mock_getter):
+    def test_agent_runtime_ready_failed(self, state, mock_getter) -> None:
         mock_getter.return_value = {"status": state}
 
         with pytest.raises(botocore.exceptions.WaiterError):
             BedrockAgentCoreControlHook().get_waiter(self.WAITER_NAME).wait(**self.WAITER_ARGS)
 
     @pytest.mark.parametrize("state", INTERMEDIATE_STATES)
-    def test_agent_runtime_ready_wait(self, state, mock_getter):
+    def test_agent_runtime_ready_wait(self, state, mock_getter) -> None:
         wait = {"status": state}
         success = {"status": "READY"}
         mock_getter.side_effect = [wait, wait, success]
@@ -89,19 +89,19 @@ class TestAgentRuntimeDeletedWaiter(TestBedrockAgentCoreControlCustomWaitersBase
         with mock.patch.object(self.client, "get_agent_runtime") as getter:
             yield getter
 
-    def test_agent_runtime_deleted_complete(self, mock_getter):
+    def test_agent_runtime_deleted_complete(self, mock_getter) -> None:
         mock_getter.side_effect = self.NOT_FOUND_ERROR
 
         BedrockAgentCoreControlHook().get_waiter(self.WAITER_NAME).wait(**self.WAITER_ARGS)
 
     @pytest.mark.parametrize("state", FAILURE_STATES)
-    def test_agent_runtime_deleted_failed(self, state, mock_getter):
+    def test_agent_runtime_deleted_failed(self, state, mock_getter) -> None:
         mock_getter.return_value = {"status": state}
 
         with pytest.raises(botocore.exceptions.WaiterError):
             BedrockAgentCoreControlHook().get_waiter(self.WAITER_NAME).wait(**self.WAITER_ARGS)
 
-    def test_agent_runtime_deleted_wait(self, mock_getter):
+    def test_agent_runtime_deleted_wait(self, mock_getter) -> None:
         wait = {"status": "DELETING"}
         mock_getter.side_effect = [wait, wait, self.NOT_FOUND_ERROR]
 

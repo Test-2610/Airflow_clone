@@ -82,7 +82,7 @@ class TestCloudBuildHook:
         assert self.hook._client["global"] == result
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_build.CloudBuildHook.get_conn")
-    def test_cancel_build(self, get_conn):
+    def test_cancel_build(self, get_conn) -> None:
         self.hook.cancel_build(id_=BUILD_ID, project_id=PROJECT_ID)
 
         get_conn.return_value.cancel_build.assert_called_once_with(
@@ -93,7 +93,7 @@ class TestCloudBuildHook:
         "airflow.providers.google.cloud.hooks.cloud_build.CloudBuildHook._get_build_id_from_operation"
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_build.CloudBuildHook.get_conn")
-    def test_create_build_without_waiting_for_result(self, get_conn, mock_get_id_from_operation):
+    def test_create_build_without_waiting_for_result(self, get_conn, mock_get_id_from_operation) -> None:
         get_conn.return_value.run_build_trigger.return_value = mock.MagicMock()
         mock_get_id_from_operation.return_value = BUILD_ID
 
@@ -113,7 +113,7 @@ class TestCloudBuildHook:
         mock_get_id_from_operation.assert_called_once_with(mock_operation())
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_build.CloudBuildHook.get_conn")
-    def test_create_build_trigger(self, get_conn):
+    def test_create_build_trigger(self, get_conn) -> None:
         self.hook.create_build_trigger(trigger=BUILD_TRIGGER, project_id=PROJECT_ID)
 
         get_conn.return_value.create_build_trigger.assert_called_once_with(
@@ -124,7 +124,7 @@ class TestCloudBuildHook:
         )
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_build.CloudBuildHook.get_conn")
-    def test_delete_build_trigger(self, get_conn):
+    def test_delete_build_trigger(self, get_conn) -> None:
         self.hook.delete_build_trigger(trigger_id=TRIGGER_ID, project_id=PROJECT_ID)
 
         get_conn.return_value.delete_build_trigger.assert_called_once_with(
@@ -135,7 +135,7 @@ class TestCloudBuildHook:
         )
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_build.CloudBuildHook.get_conn")
-    def test_get_build(self, get_conn):
+    def test_get_build(self, get_conn) -> None:
         self.hook.get_build(id_=BUILD_ID, project_id=PROJECT_ID)
 
         get_conn.return_value.get_build.assert_called_once_with(
@@ -143,7 +143,7 @@ class TestCloudBuildHook:
         )
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_build.CloudBuildHook.get_conn")
-    def test_get_build_trigger(self, get_conn):
+    def test_get_build_trigger(self, get_conn) -> None:
         self.hook.get_build_trigger(trigger_id=TRIGGER_ID, project_id=PROJECT_ID)
 
         get_conn.return_value.get_build_trigger.assert_called_once_with(
@@ -154,7 +154,7 @@ class TestCloudBuildHook:
         )
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_build.CloudBuildHook.get_conn")
-    def test_list_build_triggers(self, get_conn):
+    def test_list_build_triggers(self, get_conn) -> None:
         self.hook.list_build_triggers(project_id=PROJECT_ID, location=LOCATION)
 
         get_conn.return_value.list_build_triggers.assert_called_once_with(
@@ -165,7 +165,7 @@ class TestCloudBuildHook:
         )
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_build.CloudBuildHook.get_conn")
-    def test_list_builds(self, get_conn):
+    def test_list_builds(self, get_conn) -> None:
         self.hook.list_builds(project_id=PROJECT_ID, location=LOCATION)
 
         get_conn.return_value.list_builds.assert_called_once_with(
@@ -186,7 +186,7 @@ class TestCloudBuildHook:
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_build.TIME_TO_SLEEP_IN_SECONDS")
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_build.CloudBuildHook.get_conn")
-    def test_retry_build_with_wait(self, get_conn, wait_time, mock_get_id_from_operation):
+    def test_retry_build_with_wait(self, get_conn, wait_time, mock_get_id_from_operation) -> None:
         get_conn.return_value.run_build_trigger.return_value = mock.MagicMock()
         mock_get_id_from_operation.return_value = BUILD_ID
 
@@ -216,7 +216,7 @@ class TestCloudBuildHook:
         "airflow.providers.google.cloud.hooks.cloud_build.CloudBuildHook._get_build_id_from_operation"
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_build.CloudBuildHook.get_conn")
-    def test_retry_build_without_wait(self, get_conn, mock_get_id_from_operation):
+    def test_retry_build_without_wait(self, get_conn, mock_get_id_from_operation) -> None:
         get_conn.return_value.run_build_trigger.return_value = mock.MagicMock()
         mock_get_id_from_operation.return_value = BUILD_ID
 
@@ -235,7 +235,7 @@ class TestCloudBuildHook:
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_build.TIME_TO_SLEEP_IN_SECONDS")
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_build.CloudBuildHook.get_conn")
-    def test_run_build_trigger_with_wait(self, get_conn, wait_time, mock_get_id_from_operation):
+    def test_run_build_trigger_with_wait(self, get_conn, wait_time, mock_get_id_from_operation) -> None:
         get_conn.return_value.run_build_trigger.return_value = mock.MagicMock()
         mock_get_id_from_operation.return_value = BUILD_ID
 
@@ -274,7 +274,7 @@ class TestCloudBuildHook:
         "airflow.providers.google.cloud.hooks.cloud_build.CloudBuildHook._get_build_id_from_operation"
     )
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_build.CloudBuildHook.get_conn")
-    def test_run_build_trigger_without_wait(self, get_conn, mock_get_id_from_operation):
+    def test_run_build_trigger_without_wait(self, get_conn, mock_get_id_from_operation) -> None:
         get_conn.return_value.run_build_trigger.return_value = mock.MagicMock()
         mock_get_id_from_operation.return_value = BUILD_ID
 
@@ -298,7 +298,7 @@ class TestCloudBuildHook:
         )
 
     @mock.patch("airflow.providers.google.cloud.hooks.cloud_build.CloudBuildHook.get_conn")
-    def test_update_build_trigger(self, get_conn):
+    def test_update_build_trigger(self, get_conn) -> None:
         self.hook.update_build_trigger(trigger_id=TRIGGER_ID, trigger=BUILD_TRIGGER, project_id=PROJECT_ID)
 
         get_conn.return_value.update_build_trigger.assert_called_once_with(
@@ -348,6 +348,6 @@ class TestAsyncHook:
         )
 
     @pytest.mark.asyncio
-    async def test_async_get_clod_build_without_build_id_should_throw_exception(self, hook):
+    async def test_async_get_clod_build_without_build_id_should_throw_exception(self, hook) -> None:
         with pytest.raises(AirflowException, match=r"Google Cloud Build id is required."):
             await hook.get_cloud_build(project_id=PROJECT_ID, id_=None)

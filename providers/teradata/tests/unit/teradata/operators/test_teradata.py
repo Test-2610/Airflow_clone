@@ -28,7 +28,7 @@ from airflow.providers.teradata.operators.teradata import TeradataOperator, Tera
 
 class TestTeradataOperator:
     @mock.patch("airflow.providers.common.sql.operators.sql.SQLExecuteQueryOperator.get_db_hook")
-    def test_get_hook_from_conn(self, mock_get_db_hook):
+    def test_get_hook_from_conn(self, mock_get_db_hook) -> None:
         """
         :class:`~.TeradataOperator` should use the hook returned by :meth:`airflow.models.Connection.get_hook`
         if one is returned.
@@ -46,7 +46,7 @@ class TestTeradataOperator:
         "airflow.providers.common.sql.operators.sql.SQLExecuteQueryOperator.get_db_hook",
         autospec=TeradataHook,
     )
-    def test_get_hook_default(self, mock_get_db_hook):
+    def test_get_hook_default(self, mock_get_db_hook) -> None:
         """
         If :meth:`airflow.models.Connection.get_hook` does not return a hook (e.g. because of an invalid
         conn type), then :class:`~.TeradataHook` should be used.
@@ -57,7 +57,7 @@ class TestTeradataOperator:
         assert op.get_db_hook().__class__.__name__ == "TeradataHook"
 
     @mock.patch("airflow.providers.common.sql.operators.sql.SQLExecuteQueryOperator.get_db_hook")
-    def test_execute(self, mock_get_db_hook):
+    def test_execute(self, mock_get_db_hook) -> None:
         sql = "SELECT * FROM test_table"
         teradata_conn_id = "teradata_default"
         parameters = {"parameter": "value"}
@@ -78,7 +78,7 @@ class TestTeradataOperator:
         )
 
     @mock.patch("airflow.providers.common.sql.operators.sql.SQLExecuteQueryOperator.get_db_hook")
-    def test_teradata_operator_test_multi(self, mock_get_db_hook):
+    def test_teradata_operator_test_multi(self, mock_get_db_hook) -> None:
         sql = [
             "CREATE TABLE IF NOT EXISTS test_airflow (dummy VARCHAR(50))",
             "TRUNCATE TABLE test_airflow",
@@ -105,7 +105,7 @@ class TestTeradataOperator:
 
 class TestTeradataStoredProcedureOperator:
     @mock.patch.object(TeradataHook, "run", autospec=TeradataHook.run)
-    def test_execute(self, mock_run):
+    def test_execute(self, mock_run) -> None:
         procedure = "test"
         teradata_conn_id = "teradata_default"
         parameters = {"parameter": "value"}

@@ -61,7 +61,7 @@ IMPERSONATION_CHAIN = None
 class TestWorkflowsCreateWorkflowOperator:
     @mock.patch(BASE_PATH.format("Workflow"))
     @mock.patch(BASE_PATH.format("WorkflowsHook"))
-    def test_execute(self, mock_hook, mock_object):
+    def test_execute(self, mock_hook, mock_object) -> None:
         op = WorkflowsCreateWorkflowOperator(
             task_id="test_task",
             workflow=WORKFLOW,
@@ -94,7 +94,7 @@ class TestWorkflowsCreateWorkflowOperator:
 
         assert result == mock_object.to_dict.return_value
 
-    def test_execute_without_workflow_id(self):
+    def test_execute_without_workflow_id(self) -> None:
         op = WorkflowsCreateWorkflowOperator(
             task_id="test_task",
             workflow=WORKFLOW,
@@ -123,7 +123,7 @@ class TestWorkflowsCreateWorkflowOperator:
 class TestWorkflowsUpdateWorkflowOperator:
     @mock.patch(BASE_PATH.format("Workflow"))
     @mock.patch(BASE_PATH.format("WorkflowsHook"))
-    def test_execute(self, mock_hook, mock_object):
+    def test_execute(self, mock_hook, mock_object) -> None:
         op = WorkflowsUpdateWorkflowOperator(
             task_id="test_task",
             workflow_id=WORKFLOW_ID,
@@ -201,7 +201,7 @@ class TestWorkflowsDeleteWorkflowOperator:
 class TestWorkflowsListWorkflowsOperator:
     @mock.patch(BASE_PATH.format("Workflow"))
     @mock.patch(BASE_PATH.format("WorkflowsHook"))
-    def test_execute(self, mock_hook, mock_object):
+    def test_execute(self, mock_hook, mock_object) -> None:
         timestamp = Timestamp()
         timestamp.FromDatetime(datetime.datetime.now(tz=datetime.UTC) + datetime.timedelta(minutes=5))
         workflow_mock = mock.MagicMock()
@@ -244,7 +244,7 @@ class TestWorkflowsListWorkflowsOperator:
 class TestWorkflowsGetWorkflowOperator:
     @mock.patch(BASE_PATH.format("Workflow"))
     @mock.patch(BASE_PATH.format("WorkflowsHook"))
-    def test_execute(self, mock_hook, mock_object):
+    def test_execute(self, mock_hook, mock_object) -> None:
         op = WorkflowsGetWorkflowOperator(
             task_id="test_task",
             workflow_id=WORKFLOW_ID,
@@ -280,7 +280,7 @@ class TestWorkflowExecutionsCreateExecutionOperator:
     @mock.patch(BASE_PATH.format("Execution"))
     @mock.patch(BASE_PATH.format("WorkflowsHook"))
     @mock.patch(BASE_PATH.format("WorkflowsExecutionLink.persist"))
-    def test_execute(self, mock_link_persist, mock_hook, mock_object):
+    def test_execute(self, mock_link_persist, mock_hook, mock_object) -> None:
         mock_hook.return_value.create_execution.return_value.name = "name/execution_id"
         op = WorkflowsCreateExecutionOperator(
             task_id="test_task",
@@ -324,7 +324,7 @@ class TestWorkflowExecutionsCreateExecutionOperator:
 class TestWorkflowExecutionsCancelExecutionOperator:
     @mock.patch(BASE_PATH.format("Execution"))
     @mock.patch(BASE_PATH.format("WorkflowsHook"))
-    def test_execute(self, mock_hook, mock_object):
+    def test_execute(self, mock_hook, mock_object) -> None:
         op = WorkflowsCancelExecutionOperator(
             task_id="test_task",
             workflow_id=WORKFLOW_ID,
@@ -361,7 +361,7 @@ class TestWorkflowExecutionsCancelExecutionOperator:
 class TestWorkflowExecutionsListExecutionsOperator:
     @mock.patch(BASE_PATH.format("Execution"))
     @mock.patch(BASE_PATH.format("WorkflowsHook"))
-    def test_execute(self, mock_hook, mock_object):
+    def test_execute(self, mock_hook, mock_object) -> None:
         start_date_filter = datetime.datetime.now(tz=datetime.UTC) + datetime.timedelta(minutes=5)
         execution_mock = mock.MagicMock()
         execution_mock.start_time = start_date_filter
@@ -401,7 +401,7 @@ class TestWorkflowExecutionsListExecutionsOperator:
 class TestWorkflowExecutionsGetExecutionOperator:
     @mock.patch(BASE_PATH.format("Execution"))
     @mock.patch(BASE_PATH.format("WorkflowsHook"))
-    def test_execute(self, mock_hook, mock_object):
+    def test_execute(self, mock_hook, mock_object) -> None:
         op = WorkflowsGetExecutionOperator(
             task_id="test_task",
             workflow_id=WORKFLOW_ID,

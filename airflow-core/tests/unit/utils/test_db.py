@@ -95,7 +95,7 @@ def initialized_db():
 
 
 class TestDb:
-    def test_initdb_use_migration_files_uses_alembic_for_empty_db(self, mocker):
+    def test_initdb_use_migration_files_uses_alembic_for_empty_db(self, mocker) -> None:
         session = mocker.MagicMock()
         mock_config = object()
         manager = mocker.MagicMock()
@@ -116,7 +116,7 @@ class TestDb:
         mock_create_from_orm.assert_not_called()
         manager.initdb.assert_called_once_with(session, use_migration_files=True)
 
-    def test_upgradedb_uses_migrations_for_empty_db_when_flag_enabled(self, mocker):
+    def test_upgradedb_uses_migrations_for_empty_db_when_flag_enabled(self, mocker) -> None:
         session = mocker.MagicMock()
         mock_config = object()
 
@@ -132,7 +132,7 @@ class TestDb:
         mock_run_upgradedb.assert_called_once_with(mock_config, None, session, use_migration_files=True)
         mock_initdb.assert_not_called()
 
-    def test_database_schema_and_sqlalchemy_model_are_in_sync(self, initialized_db):
+    def test_database_schema_and_sqlalchemy_model_are_in_sync(self, initialized_db) -> None:
         import airflow.models
 
         # Ensure we have a fresh connection for schema comparison
@@ -212,7 +212,7 @@ class TestDb:
                 print(f"Diff: {single_diff}")
             pytest.fail("Database schema and SQLAlchemy model are not in sync")
 
-    def test_only_single_head_revision_in_migrations(self):
+    def test_only_single_head_revision_in_migrations(self) -> None:
         config = Config()
         config.set_main_option("script_location", "airflow:migrations")
         script = ScriptDirectory.from_config(config)
@@ -229,7 +229,7 @@ class TestDb:
             # To resolve, use the command `alembic merge`
             script.get_current_head()
 
-    def test_has_pending_upgrade_ops(self, initialized_db):
+    def test_has_pending_upgrade_ops(self, initialized_db) -> None:
         config = _get_alembic_config()
         check(config)
 
@@ -249,22 +249,22 @@ class TestDb:
             pytest.param("(0)", "false", id="boolean"),
         ],
     )
-    def test_normalize_mysql_server_default_matches_rendered_default(self, reflected, rendered):
+    def test_normalize_mysql_server_default_matches_rendered_default(self, reflected, rendered) -> None:
         assert _normalize_mysql_server_default(reflected) == _normalize_mysql_server_default(rendered)
 
-    def test_default_connections_sort(self):
+    def test_default_connections_sort(self) -> None:
         conn_ids = [c.conn_id for c in get_default_connections()]
         assert conn_ids
         assert conn_ids == sorted(conn_ids)
 
     @pytest.mark.usefixtures("initialized_db")
-    def test_check_migrations(self):
+    def test_check_migrations(self) -> None:
         # Should run without error. Can't easily test the behaviour, but we can check it works
         check_migrations(0)
         check_migrations(1)
 
     @pytest.mark.usefixtures("initialized_db")
-    def test_check_team_names_can_be_lower_cased_passes_when_no_names_collide(self):
+    def test_check_team_names_can_be_lower_cased_passes_when_no_names_collide(self) -> None:
         with create_session() as session:
             session.add_all([Team(name="data-eng"), Team(name="Platform")])
             session.commit()
@@ -278,7 +278,7 @@ class TestDb:
     # there -- which is also why the collision it guards against cannot arise on MySQL.
     @pytest.mark.backend("postgres", "sqlite")
     @pytest.mark.usefixtures("initialized_db")
-    def test_check_team_names_can_be_lower_cased_reports_a_collision(self):
+    def test_check_team_names_can_be_lower_cased_reports_a_collision(self) -> None:
         """Two names folding onto one row would merge two teams, so migration has to stop."""
         with create_session() as session:
             session.add_all([Team(name="data-eng"), Team(name="Data-Eng")])
@@ -316,7 +316,7 @@ class TestDb:
             ),
         ],
     )
-    def test_upgradedb(self, auth, expected, mocker):
+    def test_upgradedb(self, auth, expected, mocker) -> None:
         mock_upgrade = mocker.patch("alembic.command.upgrade")
 
         with conf_vars(auth):
@@ -348,7 +348,7 @@ class TestDb:
         ("from_revision", "to_revision"),
         [("be2bfac3da23", "e959f08ac86c"), ("ccde3e26fe78", "2e42bb497a22")],
     )
-    def test_offline_upgrade_wrong_order(self, from_revision, to_revision, mocker):
+    def test_offline_upgrade_wrong_order(self, from_revision, to_revision, mocker) -> None:
         mocker.patch("airflow.utils.db.settings.engine.dialect")
         mocker.patch("alembic.command.upgrade")
         with pytest.raises(ValueError, match="Error while checking history for revision range *:*"):
@@ -360,7 +360,7 @@ class TestDb:
             ("e959f08ac86c", "e959f08ac86c"),
         ],
     )
-    def test_offline_upgrade_revision_nothing(self, from_revision, to_revision, mocker):
+    def test_offline_upgrade_revision_nothing(self, from_revision, to_revision, mocker) -> None:
         mocker.patch("airflow.utils.db.settings.engine.dialect")
         mocker.patch("alembic.command.upgrade")
 
@@ -369,7 +369,7 @@ class TestDb:
         stdout = temp_stdout.getvalue()
         assert "nothing to do" in stdout
 
-    def test_offline_upgrade_no_versions(self, mocker):
+    def test_offline_upgrade_no_versions(self, mocker) -> None:
         """Offline upgrade should work with no version / revision options."""
         mock_om = mocker.patch("airflow.utils.db._offline_migration")
         mocker.patch("airflow.utils.db._get_current_revision", return_value="22ed7efa9da2")
@@ -379,14 +379,14 @@ class TestDb:
         actual = mock_om.call_args.args[2]
         assert re.match(r"22ed7efa9da2:[a-z0-9]+", actual) is not None
 
-    def test_sqlite_offline_upgrade_raises_with_revision(self, mocker):
+    def test_sqlite_offline_upgrade_raises_with_revision(self, mocker) -> None:
         mocker.patch("airflow.utils.db._get_current_revision")
         mocker.patch("airflow.utils.db.settings.engine.dialect").name = "sqlite"
         with pytest.raises(SystemExit, match="Offline migration not supported for SQLite"):
             upgradedb(from_revision=None, to_revision=None, show_sql_only=True)
 
     @pytest.mark.usefixtures("initialized_db")
-    def test_downgrade_sql_no_from(self, mocker):
+    def test_downgrade_sql_no_from(self, mocker) -> None:
         mock_om = mocker.patch("airflow.utils.db._offline_migration")
 
         downgrade(to_revision="abc", show_sql_only=True, from_revision=None)
@@ -399,27 +399,27 @@ class TestDb:
             f"Expected revision to match pattern, got: {actual}"
         )
 
-    def test_downgrade_sql_with_from(self, mocker):
+    def test_downgrade_sql_with_from(self, mocker) -> None:
         mock_om = mocker.patch("airflow.utils.db._offline_migration")
 
         downgrade(to_revision="abc", show_sql_only=True, from_revision="123")
         actual = mock_om.call_args.kwargs["revision"]
         assert actual == "123:abc"
 
-    def test_downgrade_invalid_combo(self, mocker):
+    def test_downgrade_invalid_combo(self, mocker) -> None:
         """Can't combine `sql=False` and `from_revision`"""
         mocker.patch("alembic.command.downgrade")
 
         with pytest.raises(ValueError, match="can't be combined"):
             downgrade(to_revision="abc", from_revision="123")
 
-    def test_downgrade_with_from(self, mocker):
+    def test_downgrade_with_from(self, mocker) -> None:
         mock_om = mocker.patch("alembic.command.downgrade")
         downgrade(to_revision="abc")
         actual = mock_om.call_args.kwargs["revision"]
         assert actual == "abc"
 
-    def test_resetdb_logging_level(self):
+    def test_resetdb_logging_level(self) -> None:
         unset_logging_level = logging.root.level
         logging.root.setLevel(logging.DEBUG)
         set_logging_level = logging.root.level
@@ -427,7 +427,7 @@ class TestDb:
         assert logging.root.level == set_logging_level
         assert logging.root.level != unset_logging_level
 
-    def test_alembic_configuration(self, mocker):
+    def test_alembic_configuration(self, mocker) -> None:
         # Test with custom path
         mocker.patch.dict(os.environ, {"AIRFLOW__DATABASE__ALEMBIC_INI_FILE_PATH": "/tmp/alembic.ini"})
         config = _get_alembic_config()
@@ -459,7 +459,7 @@ class TestDb:
 
 
 class TestReflectTablesSchemaQualified:
-    def test_reflect_tables_uses_mapped_class_configured_schema(self, mocker):
+    def test_reflect_tables_uses_mapped_class_configured_schema(self, mocker) -> None:
         metadata = MetaData()
         table = Table(
             "scoped_model", metadata, Column("id", Integer, primary_key=True), schema="custom_schema"
@@ -482,7 +482,7 @@ class TestReflectTablesSchemaQualified:
             resolve_fks=False,
         )
 
-    def test_synchronize_log_template_finds_table_in_configured_schema(self, mocker):
+    def test_synchronize_log_template_finds_table_in_configured_schema(self, mocker) -> None:
         from airflow.models.tasklog import LogTemplate
 
         metadata = MetaData()
@@ -504,7 +504,7 @@ class TestReflectTablesSchemaQualified:
 
 
 @pytest.mark.backend("postgres")
-def test_postgres_migration_lock_does_not_block_create_index_concurrently():
+def test_postgres_migration_lock_does_not_block_create_index_concurrently() -> None:
     """The held migration lock must not block CREATE INDEX CONCURRENTLY run by migrations."""
     engine = settings.get_engine()
     table = "test_migration_lock_cic"
@@ -524,7 +524,7 @@ def test_postgres_migration_lock_does_not_block_create_index_concurrently():
 class TestAutocommitEngineForMySQL:
     """Test the AutocommitEngineForMySQL context manager."""
 
-    def test_non_mysql_database_is_noop(self, mocker):
+    def test_non_mysql_database_is_noop(self, mocker) -> None:
         """Test that non-MySQL databases don't trigger any changes."""
         # Mock settings to use PostgreSQL
         mocker.patch.object(settings, "SQL_ALCHEMY_CONN", "postgresql+psycopg2://user:pass@localhost/db")
@@ -546,7 +546,7 @@ class TestAutocommitEngineForMySQL:
         # After exit, should still be unchanged
         assert settings.prepare_engine_args == original_prepare
 
-    def test_mysql_database_modifies_engine(self, mocker):
+    def test_mysql_database_modifies_engine(self, mocker) -> None:
         """Test that MySQL databases trigger AUTOCOMMIT mode."""
         # Mock settings to use MySQL
         mocker.patch.object(settings, "SQL_ALCHEMY_CONN", "mysql+mysqlconnector://user:pass@localhost/db")
@@ -577,7 +577,7 @@ class TestAutocommitEngineForMySQL:
         assert mock_dispose.call_count == 2
         assert mock_configure.call_count == 2
 
-    def test_mysql_variants_detected(self, mocker):
+    def test_mysql_variants_detected(self, mocker) -> None:
         """Test that different MySQL connection strings are detected."""
         mock_dispose = mocker.patch.object(settings, "dispose_orm")
         mock_configure = mocker.patch.object(settings, "configure_orm")
@@ -604,7 +604,7 @@ class TestAutocommitEngineForMySQL:
             assert mock_dispose.call_count == 2
             assert mock_configure.call_count == 2
 
-    def test_none_sql_alchemy_conn(self, mocker):
+    def test_none_sql_alchemy_conn(self, mocker) -> None:
         """Test behavior when SQL_ALCHEMY_CONN is None."""
         mocker.patch.object(settings, "SQL_ALCHEMY_CONN", None)
         mock_dispose = mocker.patch.object(settings, "dispose_orm")
@@ -615,7 +615,7 @@ class TestAutocommitEngineForMySQL:
             mock_dispose.assert_not_called()
             mock_configure.assert_not_called()
 
-    def test_prepare_engine_args_with_parameters(self, mocker):
+    def test_prepare_engine_args_with_parameters(self, mocker) -> None:
         """Test that prepare_engine_args parameters are properly forwarded."""
         mocker.patch.object(settings, "SQL_ALCHEMY_CONN", "mysql://user:pass@localhost/db")
         mocker.patch.object(settings, "dispose_orm")
@@ -646,7 +646,7 @@ class TestAutocommitEngineForMySQL:
             original_prepare.assert_any_call(disable_connection_pool=True, pool_class=None)
             original_prepare.assert_any_call(disable_connection_pool=False, pool_class="CustomPool")
 
-    def test_exception_during_context(self, mocker):
+    def test_exception_during_context(self, mocker) -> None:
         """Test that cleanup happens even if an exception occurs."""
         mocker.patch.object(settings, "SQL_ALCHEMY_CONN", "mysql://user:pass@localhost/db")
         mock_dispose = mocker.patch.object(settings, "dispose_orm")
@@ -669,7 +669,7 @@ class TestAutocommitEngineForMySQL:
         assert mock_dispose.call_count == 2
         assert mock_configure.call_count == 2
 
-    def test_logging_messages(self, mocker):
+    def test_logging_messages(self, mocker) -> None:
         """Test that appropriate log messages are generated."""
         mocker.patch.object(settings, "SQL_ALCHEMY_CONN", "mysql://user:pass@localhost/db")
         mocker.patch.object(settings, "dispose_orm")
@@ -688,7 +688,7 @@ class TestAutocommitEngineForMySQL:
         assert mocker.call("Entering AUTOCOMMIT mode for MySQL DDL operations") in info_calls
         assert mocker.call("Exiting AUTOCOMMIT mode, restoring normal transaction engine") in info_calls
 
-    def test_integration_with_actual_settings_module(self, mocker):
+    def test_integration_with_actual_settings_module(self, mocker) -> None:
         """Test integration using a fully mocked settings module."""
         # Setup mock settings module
         mock_settings = mocker.Mock()

@@ -37,15 +37,15 @@ class TestValidJson:
 
         return validator(self.form_mock, self.form_field_mock)
 
-    def test_form_field_is_none(self):
+    def test_form_field_is_none(self) -> None:
         self.form_field_mock.data = None
 
         assert self._validate() is None
 
-    def test_validation_pass(self):
+    def test_validation_pass(self) -> None:
         assert self._validate() is None
 
-    def test_validation_raises_default_message(self):
+    def test_validation_raises_default_message(self) -> None:
         from wtforms.validators import ValidationError
 
         self.form_field_mock.data = "2017-05-04"
@@ -53,7 +53,7 @@ class TestValidJson:
         with pytest.raises(ValidationError, match="JSON Validation Error:.*"):
             self._validate()
 
-    def test_validation_raises_custom_message(self):
+    def test_validation_raises_custom_message(self) -> None:
         from wtforms.validators import ValidationError
 
         self.form_field_mock.data = "2017-05-04"

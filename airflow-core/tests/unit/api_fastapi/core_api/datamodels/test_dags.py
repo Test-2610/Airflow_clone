@@ -71,24 +71,24 @@ class TestGetDefaultArgsValidator:
         """Invoke the classmethod validator directly."""
         return DAGDetailsResponse.get_default_args(value)
 
-    def test_none_returns_none(self):
+    def test_none_returns_none(self) -> None:
         assert self._call_validator(None) is None
 
-    def test_plain_dict_is_preserved(self):
+    def test_plain_dict_is_preserved(self) -> None:
         result = self._call_validator({"retries": 3, "depends_on_past": False})
         assert result == {"retries": 3, "depends_on_past": False}
 
-    def test_timedelta_values_are_preserved(self):
+    def test_timedelta_values_are_preserved(self) -> None:
         td = timedelta(minutes=5)
         result = self._call_validator({"retry_delay": td})
         assert result == {"retry_delay": td}
 
-    def test_datetime_values_are_preserved(self):
+    def test_datetime_values_are_preserved(self) -> None:
         start_date = datetime(2024, 1, 1, tzinfo=UTC)
         result = self._call_validator({"start_date": start_date})
         assert result == {"start_date": start_date}
 
-    def test_pod_override_is_replaced_with_type_name(self):
+    def test_pod_override_is_replaced_with_type_name(self) -> None:
         k8s = pytest.importorskip("kubernetes.client.models")
         pod = k8s.V1Pod(metadata=k8s.V1ObjectMeta(name="test-pod"))
         result = self._call_validator({"executor_config": {"pod_override": pod, "namespace": "custom"}})
@@ -103,11 +103,11 @@ class TestGetDefaultArgsValidator:
             pytest.param([{"metadata": {"name": "pod"}}], id="list"),
         ],
     )
-    def test_serialized_pod_override_values_are_preserved(self, pod_override):
+    def test_serialized_pod_override_values_are_preserved(self, pod_override) -> None:
         result = self._call_validator({"executor_config": {"pod_override": pod_override}})
         assert result == {"executor_config": {"pod_override": pod_override}}
 
-    def test_serialized_pod_override_preserves_other_executor_config_keys(self):
+    def test_serialized_pod_override_preserves_other_executor_config_keys(self) -> None:
         executor_config = {
             "pod_override": {"metadata": {"name": "pod"}},
             "KubernetesExecutor": {"image": "custom-image"},
@@ -117,7 +117,7 @@ class TestGetDefaultArgsValidator:
 
         assert result == {"executor_config": executor_config}
 
-    def test_non_serialized_pod_override_object_is_replaced_with_type_name(self):
+    def test_non_serialized_pod_override_object_is_replaced_with_type_name(self) -> None:
         class Opaque:
             pass
 
@@ -142,33 +142,33 @@ class TestIsBackfillable:
             pytest.param(False, id="non-periodic"),
         ],
     )
-    def test_non_periodic_not_backfillable(self, timetable_periodic):
+    def test_non_periodic_not_backfillable(self, timetable_periodic) -> None:
         dag = _make_dag_response(timetable_periodic=timetable_periodic)
         assert dag.is_backfillable is False
 
-    def test_periodic_backfillable(self):
+    def test_periodic_backfillable(self) -> None:
         dag = _make_dag_response(timetable_periodic=True)
         assert dag.is_backfillable is True
 
-    def test_periodic_with_allowed_run_types_none_is_backfillable(self):
+    def test_periodic_with_allowed_run_types_none_is_backfillable(self) -> None:
         dag = _make_dag_response(timetable_periodic=True, allowed_run_types=None)
         assert dag.is_backfillable is True
 
-    def test_periodic_with_backfill_in_allowed_run_types(self):
+    def test_periodic_with_backfill_in_allowed_run_types(self) -> None:
         dag = _make_dag_response(
             timetable_periodic=True,
             allowed_run_types=[DagRunType.BACKFILL_JOB, DagRunType.MANUAL],
         )
         assert dag.is_backfillable is True
 
-    def test_periodic_with_backfill_excluded_from_allowed_run_types(self):
+    def test_periodic_with_backfill_excluded_from_allowed_run_types(self) -> None:
         dag = _make_dag_response(
             timetable_periodic=True,
             allowed_run_types=[DagRunType.MANUAL],
         )
         assert dag.is_backfillable is False
 
-    def test_non_periodic_with_backfill_in_allowed_run_types(self):
+    def test_non_periodic_with_backfill_in_allowed_run_types(self) -> None:
         dag = _make_dag_response(
             timetable_periodic=False,
             allowed_run_types=[DagRunType.BACKFILL_JOB, DagRunType.MANUAL],

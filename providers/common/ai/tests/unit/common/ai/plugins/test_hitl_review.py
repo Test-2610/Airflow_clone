@@ -235,15 +235,15 @@ class TestEndpointAuthorization:
 
     PARAMS = {"dag_id": TEST_DAG_ID, "run_id": TEST_RUN_ID, "task_id": TEST_TASK_ID}
 
-    def test_sessions_find_401_unauthenticated(self, unauthenticated_test_client):
+    def test_sessions_find_401_unauthenticated(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/hitl-review/sessions/find", params=self.PARAMS)
         assert response.status_code == 401
 
-    def test_sessions_find_403_forbidden(self, unauthorized_test_client):
+    def test_sessions_find_403_forbidden(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/hitl-review/sessions/find", params=self.PARAMS)
         assert response.status_code == 403
 
-    def test_sessions_feedback_401_unauthenticated(self, unauthenticated_test_client):
+    def test_sessions_feedback_401_unauthenticated(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.post(
             "/hitl-review/sessions/feedback",
             params=self.PARAMS,
@@ -251,7 +251,7 @@ class TestEndpointAuthorization:
         )
         assert response.status_code == 401
 
-    def test_sessions_feedback_403_forbidden(self, unauthorized_test_client):
+    def test_sessions_feedback_403_forbidden(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.post(
             "/hitl-review/sessions/feedback",
             params=self.PARAMS,
@@ -259,30 +259,30 @@ class TestEndpointAuthorization:
         )
         assert response.status_code == 403
 
-    def test_sessions_approve_401_unauthenticated(self, unauthenticated_test_client):
+    def test_sessions_approve_401_unauthenticated(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.post("/hitl-review/sessions/approve", params=self.PARAMS)
         assert response.status_code == 401
 
-    def test_sessions_approve_403_forbidden(self, unauthorized_test_client):
+    def test_sessions_approve_403_forbidden(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.post("/hitl-review/sessions/approve", params=self.PARAMS)
         assert response.status_code == 403
 
-    def test_sessions_reject_401_unauthenticated(self, unauthenticated_test_client):
+    def test_sessions_reject_401_unauthenticated(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.post("/hitl-review/sessions/reject", params=self.PARAMS)
         assert response.status_code == 401
 
-    def test_sessions_reject_403_forbidden(self, unauthorized_test_client):
+    def test_sessions_reject_403_forbidden(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.post("/hitl-review/sessions/reject", params=self.PARAMS)
         assert response.status_code == 403
 
 
 class TestGetMapIndex:
-    def test_valid_int(self):
+    def test_valid_int(self) -> None:
         assert _get_map_index("0") == 0
         assert _get_map_index("1") == 1
         assert _get_map_index("-1") == -1
 
-    def test_invalid_returns_minus_one(self):
+    def test_invalid_returns_minus_one(self) -> None:
         assert _get_map_index("{MAP_INDEX}") == -1
         assert _get_map_index("") == -1
 
@@ -461,7 +461,7 @@ class TestReadXcomByPrefix:
         assert result == {1: expected}
         _clear_db()
 
-    def test_read_xcom_by_prefix_mixed_formats_across_iterations(self, session, dag_maker):
+    def test_read_xcom_by_prefix_mixed_formats_across_iterations(self, session, dag_maker) -> None:
         """Agent returns different formats per iteration: SQL, JSON, text."""
         _clear_db()
         with dag_maker("d", schedule=None, start_date=logical_date, serialized=True):
@@ -558,7 +558,7 @@ class TestReadXcom:
             "not_found",
         ],
     )
-    def test_read_xcom_key_value_combinations(self, session, dag_maker, key, value, expected):
+    def test_read_xcom_key_value_combinations(self, session, dag_maker, key, value, expected) -> None:
         _clear_db()
         with dag_maker("d", schedule=None, start_date=logical_date, serialized=True):
             EmptyOperator(task_id="t")
@@ -639,7 +639,7 @@ class TestWriteXcom:
             "session_with_json_string",
         ],
     )
-    def test_writes_and_reads_back_combinations(self, session, dag_maker, value, expected):
+    def test_writes_and_reads_back_combinations(self, session, dag_maker, value, expected) -> None:
         _clear_db()
         with dag_maker("d", schedule=None, start_date=logical_date, serialized=True):
             EmptyOperator(task_id="t")
@@ -672,7 +672,7 @@ class TestWriteXcom:
         _clear_db()
 
     @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="Attempt ownership starts in Airflow 3.4")
-    def test_write_uses_current_attempt_after_retry(self, session, dag_maker):
+    def test_write_uses_current_attempt_after_retry(self, session, dag_maker) -> None:
         from airflow.models.xcom import XComModelV2
 
         _clear_db()
@@ -709,14 +709,14 @@ class TestIsTaskCompleted:
         yield
         _clear_db()
 
-    def test_returns_true_when_no_ti(self, session, dag_maker):
+    def test_returns_true_when_no_ti(self, session, dag_maker) -> None:
         result = _is_task_completed(
             session, region_id=NO_REGION, dag_id="x", run_id="y", task_id="z", map_index=-1
         )
         assert result is True
 
     @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="awaiting_input needs Airflow 3.3+")
-    def test_returns_false_when_ti_awaiting_input(self, session, dag_maker):
+    def test_returns_false_when_ti_awaiting_input(self, session, dag_maker) -> None:
         with dag_maker("d", schedule=None, start_date=logical_date, serialized=True):
             EmptyOperator(task_id="t")
         dr = dag_maker.create_dagrun(run_id="r", run_type=DagRunType.MANUAL, logical_date=logical_date)
@@ -726,7 +726,7 @@ class TestIsTaskCompleted:
 
         assert _is_task_completed(session, region_id=NO_REGION, dag_id="d", run_id="r", task_id="t") is False
 
-    def test_returns_false_when_ti_running(self, session, dag_maker):
+    def test_returns_false_when_ti_running(self, session, dag_maker) -> None:
         with dag_maker("d", schedule=None, start_date=logical_date, serialized=True):
             EmptyOperator(task_id="t")
         dr = dag_maker.create_dagrun(run_id="r", run_type=DagRunType.MANUAL, logical_date=logical_date)
@@ -749,7 +749,7 @@ class TestIsTaskCompleted:
             pytest.param("running", "failed", id="archived-failed-retry"),
         ],
     )
-    def test_ignores_historical_attempt_state(self, session, dag_maker, old_state, archived_state):
+    def test_ignores_historical_attempt_state(self, session, dag_maker, old_state, archived_state) -> None:
         with dag_maker("d", schedule=None, start_date=logical_date, serialized=True):
             EmptyOperator(task_id="t")
         run = dag_maker.create_dagrun(run_id="r", run_type=DagRunType.MANUAL, logical_date=logical_date)
@@ -772,7 +772,7 @@ class TestBuildSessionResponse:
         yield
         _clear_db()
 
-    def test_returns_none_when_no_session(self, session, dag_maker):
+    def test_returns_none_when_no_session(self, session, dag_maker) -> None:
         with dag_maker("d", schedule=None, start_date=logical_date, serialized=True):
             EmptyOperator(task_id="t")
         dag_maker.create_dagrun(run_id="r", run_type=DagRunType.MANUAL, logical_date=logical_date)
@@ -873,7 +873,7 @@ class TestBuildSessionResponse:
         assert result.status == expected_status
         assert result.current_output == expected_output
 
-    def test_build_session_response_single_conversation(self, session, dag_maker):
+    def test_build_session_response_single_conversation(self, session, dag_maker) -> None:
         """Response conversation has one assistant entry when only agent output exists."""
         with dag_maker(TEST_DAG_ID, schedule=None, start_date=logical_date, serialized=True):
             EmptyOperator(task_id=TEST_TASK_ID)
@@ -902,7 +902,7 @@ class TestBuildSessionResponse:
         assert result.conversation[0].content == "First output"
         assert result.conversation[0].iteration == 1
 
-    def test_build_session_response_single_conversation_with_human_feedback(self, session, dag_maker):
+    def test_build_session_response_single_conversation_with_human_feedback(self, session, dag_maker) -> None:
         """Response conversation order: assistant then human for one iteration."""
         with dag_maker(TEST_DAG_ID, schedule=None, start_date=logical_date, serialized=True):
             EmptyOperator(task_id=TEST_TASK_ID)
@@ -944,7 +944,7 @@ class TestBuildSessionResponse:
         assert result.conversation[1].content == "Please add more detail"
         assert result.conversation[1].iteration == 1
 
-    def test_build_session_response_multiple_conversation_order(self, session, dag_maker):
+    def test_build_session_response_multiple_conversation_order(self, session, dag_maker) -> None:
         """Response conversation order: assistant 1, human 1, assistant 2, human 2."""
 
         with dag_maker(TEST_DAG_ID, schedule=None, start_date=logical_date, serialized=True):
@@ -1039,7 +1039,7 @@ class TestBuildSessionResponse:
 class TestHealthEndpoint:
     """Health endpoint does not use database."""
 
-    def test_health_returns_ok(self):
+    def test_health_returns_ok(self) -> None:
         client = TestClient(hitl_review_app)
         response = client.get("/health")
         assert response.status_code == 200
@@ -1047,15 +1047,15 @@ class TestHealthEndpoint:
 
 
 class TestHITLReviewPlugin:
-    def test_plugin_name(self):
+    def test_plugin_name(self) -> None:
         assert HITLReviewPlugin.name == "hitl_review"
 
-    def test_fastapi_apps_registered(self):
+    def test_fastapi_apps_registered(self) -> None:
         assert len(HITLReviewPlugin.fastapi_apps) == 1
         assert HITLReviewPlugin.fastapi_apps[0]["name"] == "hitl-review"
         assert "url_prefix" in HITLReviewPlugin.fastapi_apps[0]
 
-    def test_react_apps_registered(self):
+    def test_react_apps_registered(self) -> None:
         assert len(HITLReviewPlugin.react_apps) == 1
         app = HITLReviewPlugin.react_apps[0]
         assert app["name"] == "HITL Review"
@@ -1169,7 +1169,7 @@ class TestRegionalReview:
         assert response.status_code == 400
         assert response.json()["detail"] == "Region selectors require Airflow 3.4 or later"
 
-    def test_loop_scope_is_required(self, regional_review, test_client):
+    def test_loop_scope_is_required(self, regional_review, test_client) -> None:
         ti = regional_review
         response = test_client.get(
             "/hitl-review/sessions/find",
@@ -1477,7 +1477,7 @@ class TestFindSessionEndpoint:
         yield
         _clear_db()
 
-    def test_returns_session_when_found(self, test_client):
+    def test_returns_session_when_found(self, test_client) -> None:
         _create_hitl_session()
         response = test_client.get(
             "/hitl-review/sessions/find",
@@ -1499,7 +1499,7 @@ class TestFindSessionEndpoint:
         assert data["conversation"][0]["content"] == "Initial output"
         assert data["conversation"][0]["iteration"] == 1
 
-    def test_404_when_session_not_found(self, test_client):
+    def test_404_when_session_not_found(self, test_client) -> None:
         response = test_client.get(
             "/hitl-review/sessions/find",
             params={
@@ -1511,7 +1511,7 @@ class TestFindSessionEndpoint:
         assert response.status_code == 404
         assert "task_active" in response.json()["detail"]
 
-    def test_returns_max_iterations_exceeded_status(self, test_client, session, dag_maker):
+    def test_returns_max_iterations_exceeded_status(self, test_client, session, dag_maker) -> None:
         """Find endpoint returns max_iterations_exceeded when session has that status."""
         _create_hitl_session(
             status=SessionStatus.MAX_ITERATIONS_EXCEEDED,
@@ -1537,7 +1537,7 @@ class TestFindSessionEndpoint:
         assert data["conversation"][0]["role"] == "assistant"
         assert data["conversation"][0]["content"] == "output"
 
-    def test_returns_timeout_exceeded_status(self, test_client, session, dag_maker):
+    def test_returns_timeout_exceeded_status(self, test_client, session, dag_maker) -> None:
         """Find endpoint returns timeout_exceeded when session has that status."""
         _create_hitl_session(
             status=SessionStatus.TIMEOUT_EXCEEDED,
@@ -1653,7 +1653,7 @@ class TestSubmitFeedbackEndpoint:
         yield
         _clear_db()
 
-    def test_submit_feedback_returns_updated_session(self, test_client):
+    def test_submit_feedback_returns_updated_session(self, test_client) -> None:
         _create_hitl_session()
         response = test_client.post(
             "/hitl-review/sessions/feedback",
@@ -1673,7 +1673,7 @@ class TestSubmitFeedbackEndpoint:
         assert data["conversation"][1]["content"] == "Add more detail"
         assert data["conversation"][1]["iteration"] == 1
 
-    def test_submit_feedback_404_when_no_session(self, test_client):
+    def test_submit_feedback_404_when_no_session(self, test_client) -> None:
         response = test_client.post(
             "/hitl-review/sessions/feedback",
             params={
@@ -1685,7 +1685,7 @@ class TestSubmitFeedbackEndpoint:
         )
         assert response.status_code == 404
 
-    def test_submit_feedback_400_when_empty_feedback(self, test_client):
+    def test_submit_feedback_400_when_empty_feedback(self, test_client) -> None:
         _create_hitl_session()
         for feedback in ("", "   ", "\t\n"):
             response = test_client.post(
@@ -1714,7 +1714,7 @@ class TestApproveEndpoint:
         yield
         _clear_db()
 
-    def test_approve_returns_session(self, test_client):
+    def test_approve_returns_session(self, test_client) -> None:
         _create_hitl_session()
         response = test_client.post(
             "/hitl-review/sessions/approve",
@@ -1741,7 +1741,7 @@ class TestRejectEndpoint:
         yield
         _clear_db()
 
-    def test_reject_returns_session(self, test_client):
+    def test_reject_returns_session(self, test_client) -> None:
         _create_hitl_session()
         response = test_client.post(
             "/hitl-review/sessions/reject",
@@ -1837,7 +1837,7 @@ class TestReferenceStoringXComBackend:
         _ReferenceXComBackend.stored.clear()
         _clear_db()
 
-    def test_find_resolves_references(self, test_client):
+    def test_find_resolves_references(self, test_client) -> None:
         response = test_client.get("/hitl-review/sessions/find", params=self.PARAMS)
 
         assert response.status_code == 200
@@ -1859,7 +1859,7 @@ class TestReferenceStoringXComBackend:
             ("reject", None, "rejected"),
         ],
     )
-    def test_action_resolves_references(self, test_client, endpoint, body, expected_status):
+    def test_action_resolves_references(self, test_client, endpoint, body, expected_status) -> None:
         response = test_client.post(f"/hitl-review/sessions/{endpoint}", params=self.PARAMS, json=body)
 
         assert response.status_code == 200
@@ -1918,7 +1918,7 @@ class TestReviewTextHoldingAStoragePath:
             cache.cache_clear()
         _clear_db()
 
-    def test_feedback_submitted_as_a_path(self, test_client, session, other_dag_xcom):
+    def test_feedback_submitted_as_a_path(self, test_client, session, other_dag_xcom) -> None:
         response = test_client.post(
             "/hitl-review/sessions/feedback", params=self.PARAMS, json={"feedback": other_dag_xcom}
         )
@@ -1964,7 +1964,7 @@ class TestReviewTextHoldingAStoragePath:
             pytest.param(XCOM_HUMAN_FEEDBACK_PREFIX, "human", id="human_feedback"),
         ],
     )
-    def test_stored_path_is_shown_as_is(self, test_client, session, other_dag_xcom, prefix, role):
+    def test_stored_path_is_shown_as_is(self, test_client, session, other_dag_xcom, prefix, role) -> None:
         """A bare path, as an earlier worker pushed a model output or Required Actions feedback."""
         response = self._find_after_writing(test_client, session, f"{prefix}1", other_dag_xcom)
 
@@ -1980,7 +1980,7 @@ class TestReviewTextHoldingAStoragePath:
             pytest.param(XCOM_HUMAN_FEEDBACK_PREFIX, "human", id="human_feedback"),
         ],
     )
-    def test_wrapped_path_is_shown_as_text(self, test_client, session, other_dag_xcom, prefix, role):
+    def test_wrapped_path_is_shown_as_text(self, test_client, session, other_dag_xcom, prefix, role) -> None:
         """A model output or Required Actions feedback that is a path, as the worker pushes it now."""
         wrapped = wrap_review_text(other_dag_xcom, dag_id=TEST_DAG_ID)
 
@@ -2022,7 +2022,7 @@ class TestConflictOnWrongStatus:
         yield
         _clear_db()
 
-    def test_submit_feedback_409_when_already_approved(self, test_client):
+    def test_submit_feedback_409_when_already_approved(self, test_client) -> None:
         response = test_client.post(
             "/hitl-review/sessions/feedback",
             params={"dag_id": TEST_DAG_ID, "run_id": TEST_RUN_ID, "task_id": TEST_TASK_ID},
@@ -2031,14 +2031,14 @@ class TestConflictOnWrongStatus:
         assert response.status_code == 409
         assert "approved" in response.json()["detail"]
 
-    def test_approve_409_when_already_approved(self, test_client):
+    def test_approve_409_when_already_approved(self, test_client) -> None:
         response = test_client.post(
             "/hitl-review/sessions/approve",
             params={"dag_id": TEST_DAG_ID, "run_id": TEST_RUN_ID, "task_id": TEST_TASK_ID},
         )
         assert response.status_code == 409
 
-    def test_reject_409_when_already_approved(self, test_client):
+    def test_reject_409_when_already_approved(self, test_client) -> None:
         response = test_client.post(
             "/hitl-review/sessions/reject",
             params={"dag_id": TEST_DAG_ID, "run_id": TEST_RUN_ID, "task_id": TEST_TASK_ID},
@@ -2116,7 +2116,7 @@ class TestAnswerParkedReview:
         assert detail.chosen_options == [option]
         assert detail.responded_by == {"id": "test", "name": "test"}
 
-    def test_answer_before_the_task_parks_waits_for_the_park(self, test_client, session, parked_ti):
+    def test_answer_before_the_task_parks_waits_for_the_park(self, test_client, session, parked_ti) -> None:
         session.get(type(parked_ti), parked_ti.id).state = TaskInstanceState.RUNNING
         session.commit()
 
@@ -2128,7 +2128,7 @@ class TestAnswerParkedReview:
         assert detail.response_received
         assert detail.chosen_options == ["Approve"]
 
-    def test_answered_request_is_not_answered_twice(self, test_client, session, parked_ti):
+    def test_answered_request_is_not_answered_twice(self, test_client, session, parked_ti) -> None:
         detail = session.get(HITLDetail, parked_ti.id)
         detail.chosen_options = ["Reject"]
         detail.responded_at = timezone.utcnow()

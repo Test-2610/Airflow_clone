@@ -60,7 +60,7 @@ class CustomQueuedReference(BaseDeadlineReference):
         return {REFERENCE_TYPE_FIELD: self.reference_name}
 
 
-def test_core_timing_constants_match_the_sdk():
+def test_core_timing_constants_match_the_sdk() -> None:
     """Core cannot import these from the SDK, so guard the copies against drift."""
     assert (
         deadline_models.EVALUATION_TIMING_FIELD,
@@ -110,12 +110,12 @@ class TestDeadlineAlert:
     def teardown_method():
         _clean_db()
 
-    def test_deadline_alert_creation(self, deadline_alert_orm):
+    def test_deadline_alert_creation(self, deadline_alert_orm) -> None:
         assert deadline_alert_orm.id is not None
         assert deadline_alert_orm.created_at == DEFAULT_DATE
         assert deadline_alert_orm.name == DEADLINE_NAME
 
-    def test_minimal_deadline_alert_creation(self, dag_maker, session, deadline_reference):
+    def test_minimal_deadline_alert_creation(self, dag_maker, session, deadline_reference) -> None:
         with dag_maker(DAG_ID, session=session):
             pass
 
@@ -137,7 +137,7 @@ class TestDeadlineAlert:
             assert deadline_alert.created_at == DEFAULT_DATE
             assert deadline_alert.name is None
 
-    def test_deadline_alert_repr(self, deadline_alert_orm, deadline_reference):
+    def test_deadline_alert_repr(self, deadline_alert_orm, deadline_reference) -> None:
         repr_str = repr(deadline_alert_orm)
         assert "[DeadlineAlert]" in repr_str
         assert "id=" in repr_str
@@ -177,7 +177,7 @@ class TestDeadlineAlert:
         assert "[DeadlineAlert]" in repr_str
         assert expected in repr_str
 
-    def test_deadline_alert_matches_definition(self, session, deadline_reference):
+    def test_deadline_alert_matches_definition(self, session, deadline_reference) -> None:
         alert1 = DeadlineAlert(
             serialized_dag_id=SERIALIZED_DAG_ID,
             reference=deadline_reference,
@@ -218,15 +218,15 @@ class TestDeadlineAlert:
 
         assert alert1.matches_definition("not a deadline alert") is NotImplemented
 
-    def test_deadline_alert_reference_class_property(self, deadline_alert_orm):
+    def test_deadline_alert_reference_class_property(self, deadline_alert_orm) -> None:
         assert deadline_alert_orm.reference_class == SerializedReferenceModels.DagRunQueuedAtDeadline
 
-    def test_deadline_alert_get_by_id(self, deadline_alert_orm, session):
+    def test_deadline_alert_get_by_id(self, deadline_alert_orm, session) -> None:
         retrieved_alert = DeadlineAlert.get_by_id(deadline_alert_orm.id, session=session)
         assert retrieved_alert.id == deadline_alert_orm.id
         assert retrieved_alert.matches_definition(deadline_alert_orm)
 
-    def test_deadline_alert_get_by_id_not_found(self, session):
+    def test_deadline_alert_get_by_id_not_found(self, session) -> None:
         from sqlalchemy.exc import NoResultFound
 
         nonexistent_uuid = "00000000-0000-7000-8000-000000000000"
@@ -347,10 +347,10 @@ class TestDeadlineAlert:
             ),
         ],
     )
-    def test_encoded_reference_carries_evaluation_timing(self, reference, expected_timing):
+    def test_encoded_reference_carries_evaluation_timing(self, reference, expected_timing) -> None:
         assert encode_deadline_reference(reference)[EVALUATION_TIMING_FIELD] == expected_timing
 
-    def test_core_deadline_reference_treated_as_builtins(self):
+    def test_core_deadline_reference_treated_as_builtins(self) -> None:
         """Test that refs from airflow.models.deadline are still treated as builtins."""
         ref = ReferenceModels.DagRunLogicalDateDeadline()
         serialized = encode_deadline_reference(ref)
@@ -358,7 +358,7 @@ class TestDeadlineAlert:
         assert "__class_path" not in serialized
         assert serialized["reference_type"] == "DagRunLogicalDateDeadline"
 
-    def test_is_builtin_reference(self):
+    def test_is_builtin_reference(self) -> None:
         """Test that is_builtin_reference correctly identifies built-in vs custom references."""
         assert SerializedReferenceModels.is_builtin_reference("DagRunLogicalDateDeadline") is True
         assert SerializedReferenceModels.is_builtin_reference("DagRunQueuedAtDeadline") is True

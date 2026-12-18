@@ -27,7 +27,7 @@ from airflow.triggers.base import TriggerEvent
 
 
 class TestS3KeyTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """
         Asserts that the TaskStateTrigger correctly serializes its arguments
         and classpath.
@@ -57,7 +57,7 @@ class TestS3KeyTrigger:
 
     @pytest.mark.asyncio
     @async_mock.patch("airflow.providers.amazon.aws.triggers.s3.S3Hook.get_async_conn")
-    async def test_run_success(self, mock_client):
+    async def test_run_success(self, mock_client) -> None:
         """
         Test if the task is run is in triggerr successfully.
         """
@@ -74,7 +74,7 @@ class TestS3KeyTrigger:
     @pytest.mark.asyncio
     @async_mock.patch("airflow.providers.amazon.aws.triggers.s3.S3Hook.check_key_async")
     @async_mock.patch("airflow.providers.amazon.aws.triggers.s3.S3Hook.get_async_conn")
-    async def test_run_pending(self, mock_client, mock_check_key_async):
+    async def test_run_pending(self, mock_client, mock_check_key_async) -> None:
         """
         Test if the task is run is in trigger successfully and set check_key to return false.
         """
@@ -179,7 +179,7 @@ class TestS3KeyTrigger:
 
 
 class TestS3KeysUnchangedTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """
         Asserts that the S3KeysUnchangedTrigger correctly serializes its arguments
         and classpath.
@@ -213,7 +213,7 @@ class TestS3KeysUnchangedTrigger:
 
     @pytest.mark.asyncio
     @async_mock.patch("airflow.providers.amazon.aws.triggers.s3.S3Hook.get_async_conn")
-    async def test_run_wait(self, mock_client):
+    async def test_run_wait(self, mock_client) -> None:
         """Test if the task is run in trigger successfully."""
         mock_client.return_value.return_value.check_key.return_value = True
         trigger = S3KeysUnchangedTrigger(bucket_name="test_bucket", prefix="test")
@@ -224,7 +224,7 @@ class TestS3KeysUnchangedTrigger:
             assert task.done() is True
             asyncio.get_event_loop().stop()
 
-    def test_run_raise_value_error(self):
+    def test_run_raise_value_error(self) -> None:
         """
         Test if the S3KeysUnchangedTrigger raises Value error for negative inactivity_period.
         """
@@ -234,7 +234,7 @@ class TestS3KeysUnchangedTrigger:
     @pytest.mark.asyncio
     @async_mock.patch("airflow.providers.amazon.aws.triggers.s3.S3Hook.get_async_conn")
     @async_mock.patch("airflow.providers.amazon.aws.triggers.s3.S3Hook.is_keys_unchanged_async")
-    async def test_run_success(self, mock_is_keys_unchanged, mock_client):
+    async def test_run_success(self, mock_is_keys_unchanged, mock_client) -> None:
         """
         Test if the task is run in triggerer successfully.
         """
@@ -247,7 +247,7 @@ class TestS3KeysUnchangedTrigger:
     @pytest.mark.asyncio
     @async_mock.patch("airflow.providers.amazon.aws.triggers.s3.S3Hook.get_async_conn")
     @async_mock.patch("airflow.providers.amazon.aws.triggers.s3.S3Hook.is_keys_unchanged_async")
-    async def test_run_pending(self, mock_is_keys_unchanged, mock_client):
+    async def test_run_pending(self, mock_is_keys_unchanged, mock_client) -> None:
         """Test if the task is run in triggerer successfully."""
         mock_is_keys_unchanged.return_value = {"status": "pending", "last_activity_time": datetime.now()}
         trigger = S3KeysUnchangedTrigger(bucket_name="test_bucket", prefix="test")

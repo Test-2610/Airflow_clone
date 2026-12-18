@@ -30,22 +30,22 @@ from unit.common.ai.utils.memory_vector_store import MemoryVectorStore
 
 
 class TestCheckVectorStoreFactory:
-    def test_refuses_a_store_built_in_the_dag_file(self):
+    def test_refuses_a_store_built_in_the_dag_file(self) -> None:
         with pytest.raises(TypeError, match="must be a function that returns a LlamaIndex vector store"):
             check_vector_store_factory(MemoryVectorStore())
 
 
 class TestOpenVectorStore:
-    def test_returns_the_store_the_function_builds(self):
+    def test_returns_the_store_the_function_builds(self) -> None:
         store = MemoryVectorStore()
 
         assert open_vector_store(lambda: store) is store
 
-    def test_fails_when_the_function_returns_something_else(self):
+    def test_fails_when_the_function_returns_something_else(self) -> None:
         with pytest.raises(AirflowFailException, match="got NoneType"):
             open_vector_store(lambda: None)
 
-    def test_fails_when_the_store_does_not_keep_the_text(self):
+    def test_fails_when_the_store_does_not_keep_the_text(self) -> None:
         with pytest.raises(AirflowFailException, match="SimpleVectorStore does not keep each chunk's text"):
             open_vector_store(SimpleVectorStore)
 
@@ -68,5 +68,5 @@ class TestQueryTextProblem:
             ("0000320193/10-K/2025-09-27", None),
         ],
     )
-    def test_names_what_a_store_could_misread(self, value, problem):
+    def test_names_what_a_store_could_misread(self, value, problem) -> None:
         assert query_text_problem(value) == problem

@@ -33,7 +33,7 @@ IMPERSONATION_CHAIN = ["ACCOUNT_1", "ACCOUNT_2", "ACCOUNT_3"]
 class TestGoogleDriveToGCSOperator:
     @mock.patch("airflow.providers.google.cloud.transfers.gdrive_to_gcs.GCSHook")
     @mock.patch("airflow.providers.google.cloud.transfers.gdrive_to_gcs.GoogleDriveHook")
-    def test_execute(self, mock_gdrive_hook, mock_gcs_hook):
+    def test_execute(self, mock_gdrive_hook, mock_gcs_hook) -> None:
         context = {}
         op = GoogleDriveToGCSOperator(
             task_id="test_task",

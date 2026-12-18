@@ -37,13 +37,13 @@ from airflow.providers.common.io.assets.file import (
         ("file://C://dir/file", "file://C://dir/file"),
     ),
 )
-def test_sanitize_uri_valid(uri, expected):
+def test_sanitize_uri_valid(uri, expected) -> None:
     result = sanitize_uri(urlsplit(uri))
     assert urlunsplit(result) == expected
 
 
 @pytest.mark.parametrize("uri", ("file://",))
-def test_sanitize_uri_invalid(uri):
+def test_sanitize_uri_invalid(uri) -> None:
     with pytest.raises(ValueError, match="URI format file:// must contain a non-empty path."):
         sanitize_uri(urlsplit(uri))
 
@@ -60,7 +60,7 @@ def test_sanitize_uri_invalid(uri):
         ("file:tmpdir/some-path.csv", "file:///tmpdir/some-path.csv"),
     ),
 )
-def test_file_asset(path, uri):
+def test_file_asset(path, uri) -> None:
     assert create_asset(path=path) == Asset(uri=uri)
 
 
@@ -83,6 +83,6 @@ def test_file_asset(path, uri):
         ("file:tmp/pytest/test.log", OpenLineageDataset(namespace="file", name="/tmp/pytest/test.log")),
     ),
 )
-def test_convert_asset_to_openlineage(path, ol_dataset):
+def test_convert_asset_to_openlineage(path, ol_dataset) -> None:
     result = convert_asset_to_openlineage(create_asset(path=path), None)
     assert result == ol_dataset

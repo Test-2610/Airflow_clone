@@ -47,7 +47,7 @@ class TestFunctionHookNoDefaultProjectId:
     @mock.patch("airflow.providers.google.cloud.hooks.functions.CloudFunctionsHook.get_client_options")
     @mock.patch("airflow.providers.google.cloud.hooks.functions.CloudFunctionsHook._authorize")
     @mock.patch("airflow.providers.google.cloud.hooks.functions.build")
-    def test_gcf_client_creation(self, mock_build, mock_authorize, mock_get_client_options):
+    def test_gcf_client_creation(self, mock_build, mock_authorize, mock_get_client_options) -> None:
         result = self.gcf_function_hook_no_project_id.get_conn()
         mock_build.assert_called_once_with(
             "cloudfunctions",
@@ -80,7 +80,7 @@ class TestFunctionHookNoDefaultProjectId:
 
     @mock.patch("requests.put")
     @mock.patch("airflow.providers.google.cloud.hooks.functions.CloudFunctionsHook.get_conn")
-    def test_upload_function_zip_overridden_project_id(self, get_conn, requests_put):
+    def test_upload_function_zip_overridden_project_id(self, get_conn, requests_put) -> None:
         mck, open_module = get_open_mock()
         with mock.patch(f"{open_module}.open", mck):
             generate_upload_url_method = get_conn.return_value.projects.return_value.locations.return_value.functions.return_value.generateUploadUrl
@@ -114,7 +114,7 @@ class TestFunctionHookDefaultProjectId:
     @mock.patch("airflow.providers.google.cloud.hooks.functions.CloudFunctionsHook.get_client_options")
     @mock.patch("airflow.providers.google.cloud.hooks.functions.CloudFunctionsHook._authorize")
     @mock.patch("airflow.providers.google.cloud.hooks.functions.build")
-    def test_gcf_client_creation(self, mock_build, mock_authorize, mock_get_client_options):
+    def test_gcf_client_creation(self, mock_build, mock_authorize, mock_get_client_options) -> None:
         result = self.gcf_function_hook.get_conn()
         mock_build.assert_called_once_with(
             "cloudfunctions",
@@ -135,7 +135,7 @@ class TestFunctionHookDefaultProjectId:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.functions.CloudFunctionsHook._wait_for_operation_to_complete"
     )
-    def test_create_new_function(self, wait_for_operation_to_complete, get_conn, mock_project_id):
+    def test_create_new_function(self, wait_for_operation_to_complete, get_conn, mock_project_id) -> None:
         create_method = (
             get_conn.return_value.projects.return_value.locations.return_value.functions.return_value.create
         )
@@ -156,7 +156,7 @@ class TestFunctionHookDefaultProjectId:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.functions.CloudFunctionsHook._wait_for_operation_to_complete"
     )
-    def test_create_new_function_override_project_id(self, wait_for_operation_to_complete, get_conn):
+    def test_create_new_function_override_project_id(self, wait_for_operation_to_complete, get_conn) -> None:
         create_method = (
             get_conn.return_value.projects.return_value.locations.return_value.functions.return_value.create
         )
@@ -172,7 +172,7 @@ class TestFunctionHookDefaultProjectId:
         wait_for_operation_to_complete.assert_called_once_with(operation_name="operation_id")
 
     @mock.patch("airflow.providers.google.cloud.hooks.functions.CloudFunctionsHook.get_conn")
-    def test_get_function(self, get_conn):
+    def test_get_function(self, get_conn) -> None:
         get_method = (
             get_conn.return_value.projects.return_value.locations.return_value.functions.return_value.get
         )
@@ -188,7 +188,7 @@ class TestFunctionHookDefaultProjectId:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.functions.CloudFunctionsHook._wait_for_operation_to_complete"
     )
-    def test_delete_function(self, wait_for_operation_to_complete, get_conn):
+    def test_delete_function(self, wait_for_operation_to_complete, get_conn) -> None:
         delete_method = (
             get_conn.return_value.projects.return_value.locations.return_value.functions.return_value.delete
         )
@@ -204,7 +204,7 @@ class TestFunctionHookDefaultProjectId:
     @mock.patch(
         "airflow.providers.google.cloud.hooks.functions.CloudFunctionsHook._wait_for_operation_to_complete"
     )
-    def test_update_function(self, wait_for_operation_to_complete, get_conn):
+    def test_update_function(self, wait_for_operation_to_complete, get_conn) -> None:
         patch_method = (
             get_conn.return_value.projects.return_value.locations.return_value.functions.return_value.patch
         )
@@ -224,7 +224,7 @@ class TestFunctionHookDefaultProjectId:
     )
     @mock.patch("requests.put")
     @mock.patch("airflow.providers.google.cloud.hooks.functions.CloudFunctionsHook.get_conn")
-    def test_upload_function_zip(self, get_conn, requests_put, mock_project_id):
+    def test_upload_function_zip(self, get_conn, requests_put, mock_project_id) -> None:
         mck, open_module = get_open_mock()
         with mock.patch(f"{open_module}.open", mck):
             generate_upload_url_method = get_conn.return_value.projects.return_value.locations.return_value.functions.return_value.generateUploadUrl
@@ -250,7 +250,7 @@ class TestFunctionHookDefaultProjectId:
 
     @mock.patch("requests.put")
     @mock.patch("airflow.providers.google.cloud.hooks.functions.CloudFunctionsHook.get_conn")
-    def test_upload_function_zip_overridden_project_id(self, get_conn, requests_put):
+    def test_upload_function_zip_overridden_project_id(self, get_conn, requests_put) -> None:
         mck, open_module = get_open_mock()
         with mock.patch(f"{open_module}.open", mck):
             generate_upload_url_method = get_conn.return_value.projects.return_value.locations.return_value.functions.return_value.generateUploadUrl
@@ -273,7 +273,7 @@ class TestFunctionHookDefaultProjectId:
             )
 
     @mock.patch("airflow.providers.google.cloud.hooks.functions.CloudFunctionsHook.get_conn")
-    def test_call_function(self, mock_get_conn):
+    def test_call_function(self, mock_get_conn) -> None:
         payload = {"executionId": "wh41ppcyoa6l", "result": "Hello World!"}
 
         call = mock_get_conn.return_value.projects.return_value.locations.return_value.functions.return_value.call
@@ -295,7 +295,7 @@ class TestFunctionHookDefaultProjectId:
         assert result == payload
 
     @mock.patch("airflow.providers.google.cloud.hooks.functions.CloudFunctionsHook.get_conn")
-    def test_call_function_error(self, mock_get_conn):
+    def test_call_function_error(self, mock_get_conn) -> None:
         payload = {"error": "Something very bad"}
 
         call = mock_get_conn.return_value.projects.return_value.locations.return_value.functions.return_value.call

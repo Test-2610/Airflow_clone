@@ -36,7 +36,7 @@ class TestResultBackendConnectionSecret:
         "sslmode": "allow",
     }
 
-    def test_should_not_generate_a_document_if_using_existing_secret(self):
+    def test_should_not_generate_a_document_if_using_existing_secret(self) -> None:
         docs = render_chart(
             values={"data": {"resultBackendSecretName": "foo"}},
             show_only=["templates/secrets/result-backend-connection-secret.yaml"],
@@ -51,7 +51,7 @@ class TestResultBackendConnectionSecret:
             ("LocalExecutor", 0),
         ],
     )
-    def test_should_a_document_be_generated_for_executor(self, executor, expected_doc_count):
+    def test_should_a_document_be_generated_for_executor(self, executor, expected_doc_count) -> None:
         docs = render_chart(
             values={
                 "executor": executor,
@@ -69,7 +69,7 @@ class TestResultBackendConnectionSecret:
 
         assert expected_doc_count == len(docs)
 
-    def test_should_add_annotations_to_result_backend_connection_secret(self):
+    def test_should_add_annotations_to_result_backend_connection_secret(self) -> None:
         docs = render_chart(
             values={
                 "executor": "CeleryExecutor",
@@ -99,11 +99,11 @@ class TestResultBackendConnectionSecret:
         encoded_connection = jmespath.search("data.connection", docs[0])
         return base64.b64decode(encoded_connection).decode()
 
-    def test_default_connection_old_version(self):
+    def test_default_connection_old_version(self) -> None:
         connection = self._get_connection({})
         assert connection is None
 
-    def test_should_default_to_custom_metadata_db_connection_with_pgbouncer_overrides(self):
+    def test_should_default_to_custom_metadata_db_connection_with_pgbouncer_overrides(self) -> None:
         values = {
             "pgbouncer": {"enabled": True},
             "data": {"metadataConnection": {**self.non_chart_database_values}},
@@ -112,13 +112,13 @@ class TestResultBackendConnectionSecret:
 
         assert connection is None
 
-    def test_should_set_pgbouncer_overrides_when_enabled(self):
+    def test_should_set_pgbouncer_overrides_when_enabled(self) -> None:
         values = {"pgbouncer": {"enabled": True}}
         connection = self._get_connection(values)
 
         assert connection is None
 
-    def test_should_set_pgbouncer_overrides_with_non_chart_database_when_enabled(self):
+    def test_should_set_pgbouncer_overrides_with_non_chart_database_when_enabled(self) -> None:
         values = {
             "pgbouncer": {"enabled": True},
             "data": {"resultBackendConnection": {**self.non_chart_database_values}},
@@ -131,7 +131,7 @@ class TestResultBackendConnectionSecret:
             "/release-name-result-backend?sslmode=allow"
         )
 
-    def test_should_set_pgbouncer_overrides_with_use_standard_naming(self):
+    def test_should_set_pgbouncer_overrides_with_use_standard_naming(self) -> None:
         values = {
             "useStandardNaming": True,
             "pgbouncer": {"enabled": True},
@@ -144,20 +144,20 @@ class TestResultBackendConnectionSecret:
             "/release-name-result-backend?sslmode=allow"
         )
 
-    def test_should_default_to_custom_metadata_db_connection_in_old_version(self):
+    def test_should_default_to_custom_metadata_db_connection_in_old_version(self) -> None:
         values = {
             "data": {"metadataConnection": {**self.non_chart_database_values}},
         }
         connection = self._get_connection(values)
         assert connection is None
 
-    def test_should_correctly_use_non_chart_database(self):
+    def test_should_correctly_use_non_chart_database(self) -> None:
         values = {"data": {"resultBackendConnection": {**self.non_chart_database_values}}}
         connection = self._get_connection(values)
 
         assert connection == "db+postgresql://someuser:somepass@somehost:7777/somedb?sslmode=allow"
 
-    def test_should_support_non_postgres_db(self):
+    def test_should_support_non_postgres_db(self) -> None:
         values = {
             "data": {
                 "resultBackendConnection": {
@@ -171,7 +171,7 @@ class TestResultBackendConnectionSecret:
         # sslmode is only added for postgresql
         assert connection == "db+mysql://someuser:somepass@somehost:7777/somedb"
 
-    def test_should_correctly_use_non_chart_database_when_both_db_are_external(self):
+    def test_should_correctly_use_non_chart_database_when_both_db_are_external(self) -> None:
         values = {
             "data": {
                 "metadataConnection": {**self.non_chart_database_values},
@@ -186,7 +186,7 @@ class TestResultBackendConnectionSecret:
 
         assert connection == "db+postgresql://anotheruser:anotherpass@somehost:7777/somedb?sslmode=allow"
 
-    def test_should_correctly_handle_password_with_special_characters(self):
+    def test_should_correctly_handle_password_with_special_characters(self) -> None:
         values = {
             "data": {
                 "resultBackendConnection": {

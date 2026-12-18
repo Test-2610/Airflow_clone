@@ -141,21 +141,21 @@ def mock_conn(request):
 
 class TestSessionFactory:
     @conf_vars({("aws", "session_factory"): "unit.amazon.aws.hooks.test_base_aws.CustomSessionFactory"})
-    def test_resolve_session_factory_class(self):
+    def test_resolve_session_factory_class(self) -> None:
         cls = resolve_session_factory()
         assert issubclass(cls, CustomSessionFactory)
 
     @conf_vars({("aws", "session_factory"): ""})
-    def test_resolve_session_factory_class_fallback_to_base_session_factory(self):
+    def test_resolve_session_factory_class_fallback_to_base_session_factory(self) -> None:
         cls = resolve_session_factory()
         assert issubclass(cls, BaseSessionFactory)
 
-    def test_resolve_session_factory_class_fallback_to_base_session_factory_no_config(self):
+    def test_resolve_session_factory_class_fallback_to_base_session_factory_no_config(self) -> None:
         cls = resolve_session_factory()
         assert issubclass(cls, BaseSessionFactory)
 
     @pytest.mark.parametrize("mock_conn", ["unwrapped", "wrapped"], indirect=True)
-    def test_conn_property(self, mock_conn):
+    def test_conn_property(self, mock_conn) -> None:
         sf = BaseSessionFactory(conn=mock_conn, region_name=None, config=None)
         session_factory_conn = sf.conn
         assert isinstance(session_factory_conn, AwsConnectionWrapper)
@@ -163,7 +163,7 @@ class TestSessionFactory:
         assert session_factory_conn.conn_type == MOCK_CONN_TYPE
         assert sf.conn is session_factory_conn
 
-    def test_empty_conn_property(self):
+    def test_empty_conn_property(self) -> None:
         sf = BaseSessionFactory(conn=None, region_name=None, config=None)
         assert isinstance(sf.conn, AwsConnectionWrapper)
 
@@ -176,7 +176,7 @@ class TestSessionFactory:
             (None, None),
         ],
     )
-    def test_resolve_region_name(self, region_name, conn_region_name):
+    def test_resolve_region_name(self, region_name, conn_region_name) -> None:
         conn = AwsConnectionWrapper(
             conn=Connection(conn_type=MOCK_CONN_TYPE, conn_id=MOCK_AWS_CONN_ID),
             region_name=conn_region_name,
@@ -194,7 +194,7 @@ class TestSessionFactory:
             (None, None),
         ],
     )
-    def test_resolve_botocore_config(self, botocore_config, conn_botocore_config):
+    def test_resolve_botocore_config(self, botocore_config, conn_botocore_config) -> None:
         conn = AwsConnectionWrapper(
             conn=Connection(conn_type=MOCK_CONN_TYPE, conn_id=MOCK_AWS_CONN_ID),
             botocore_config=conn_botocore_config,
@@ -205,7 +205,7 @@ class TestSessionFactory:
 
     @pytest.mark.parametrize("region_name", ["eu-central-1", None])
     @mock.patch("boto3.session.Session", new_callable=mock.PropertyMock, return_value=MOCK_BOTO3_SESSION)
-    def test_create_session_boto3_credential_strategy(self, mock_boto3_session, region_name):
+    def test_create_session_boto3_credential_strategy(self, mock_boto3_session, region_name) -> None:
         sf = BaseSessionFactory(conn=AwsConnectionWrapper(conn=None), region_name=region_name, config=None)
         session = sf.create_session()
         mock_boto3_session.assert_called_once_with(region_name=region_name)
@@ -214,7 +214,7 @@ class TestSessionFactory:
     @pytest.mark.parametrize("region_name", ["eu-central-1", None])
     @pytest.mark.parametrize("profile_name", ["default", None])
     @mock.patch("boto3.session.Session", new_callable=mock.PropertyMock, return_value=MOCK_BOTO3_SESSION)
-    def test_create_session_from_credentials(self, mock_boto3_session, region_name, profile_name):
+    def test_create_session_from_credentials(self, mock_boto3_session, region_name, profile_name) -> None:
         mock_conn = Connection(
             conn_type=MOCK_CONN_TYPE, conn_id=MOCK_AWS_CONN_ID, extra={"profile_name": profile_name}
         )
@@ -230,7 +230,7 @@ class TestSessionFactory:
 
     @pytest.mark.parametrize("region_name", ["eu-central-1", None])
     @pytest.mark.parametrize("profile_name", ["default", None])
-    def test_async_create_session_from_credentials(self, region_name, profile_name):
+    def test_async_create_session_from_credentials(self, region_name, profile_name) -> None:
         mock_conn = Connection(
             conn_type=MOCK_CONN_TYPE, conn_id=MOCK_AWS_CONN_ID, extra={"profile_name": profile_name}
         )
@@ -249,7 +249,7 @@ class TestSessionFactory:
         assert isinstance(async_session, aiobotocore.session.AioSession)
 
     @pytest.mark.asyncio
-    async def test_async_create_a_session_from_credentials_without_token(self):
+    async def test_async_create_a_session_from_credentials_without_token(self) -> None:
         mock_conn = Connection(
             conn_type=MOCK_CONN_TYPE,
             conn_id=MOCK_AWS_CONN_ID,
@@ -288,7 +288,7 @@ class TestSessionFactory:
         config_for_credentials_test,
     )
     @pytest.mark.parametrize("region_name", ["ap-southeast-2", "sa-east-1"])
-    def test_get_credentials_from_role_arn(self, conn_id, conn_extra, region_name):
+    def test_get_credentials_from_role_arn(self, conn_id, conn_extra, region_name) -> None:
         """Test creation session which set role_arn extra in connection."""
         extra = {
             **conn_extra,
@@ -390,11 +390,11 @@ class TestSessionFactory:
 
 class TestAwsBaseHook:
     @pytest.mark.filterwarnings("error:ProvidersManager.hooks is deprecated")
-    def test_get_provider_version_without_deprecated_hooks(self):
+    def test_get_provider_version_without_deprecated_hooks(self) -> None:
         assert AwsBaseHook._get_provider_version() == amazon_provider_version
 
     @mock_aws
-    def test_get_client_type_set_in_class_attribute(self):
+    def test_get_client_type_set_in_class_attribute(self) -> None:
         client = boto3.client("emr", region_name="us-east-1")
         if client.list_clusters()["Clusters"]:
             raise ValueError("AWS not properly mocked")
@@ -404,7 +404,7 @@ class TestAwsBaseHook:
         assert client_from_hook.list_clusters()["Clusters"] == []
 
     @mock_aws
-    def test_get_resource_type_set_in_class_attribute(self):
+    def test_get_resource_type_set_in_class_attribute(self) -> None:
         hook = AwsBaseHook(aws_conn_id="aws_default", resource_type="dynamodb")
         resource_from_hook = hook.get_resource_type()
 
@@ -423,7 +423,7 @@ class TestAwsBaseHook:
         assert table.item_count == 0
 
     @mock_aws
-    def test_get_session_returns_a_boto3_session(self):
+    def test_get_session_returns_a_boto3_session(self) -> None:
         hook = AwsBaseHook(aws_conn_id="aws_default", resource_type="dynamodb")
         session_from_hook = hook.get_session()
         resource_from_session = session_from_hook.resource("dynamodb")
@@ -447,7 +447,7 @@ class TestAwsBaseHook:
             pytest.param({"resource_type": "dynamodb"}, id="resource-type"),
         ],
     )
-    def test_user_agent_extra_update(self, hook_params):
+    def test_user_agent_extra_update(self, hook_params) -> None:
         """
         We are only looking for the keys appended by the AwsBaseHook. A user_agent string
         is a number of key/value pairs such as: `BOTO3/1.25.4 AIRFLOW/2.5.0.DEV0 AMPP/6.0.0`.
@@ -471,7 +471,7 @@ class TestAwsBaseHook:
 
     @pytest.mark.parametrize("found_classes", [["RandomOperator"], ["BaseSensorOperator", "TestSensor"]])
     @mock.patch.object(AwsBaseHook, "_find_operator_class_name")
-    def test_user_agent_caller_target_function_found(self, mock_class_name, found_classes):
+    def test_user_agent_caller_target_function_found(self, mock_class_name, found_classes) -> None:
         mock_class_name.side_effect = found_classes
 
         user_agent_tags = self.fetch_tags()
@@ -494,7 +494,7 @@ class TestAwsBaseHook:
         user_agent_dict = dict(tag.split("/") for tag in executor.ecs.meta.config.user_agent.split(" "))
         assert user_agent_dict["Caller"] == "AwsEcsExecutor"
 
-    def test_user_agent_caller_target_function_not_found(self):
+    def test_user_agent_caller_target_function_not_found(self) -> None:
         default_caller_name = "Unknown"
 
         user_agent_tags = self.fetch_tags()
@@ -534,7 +534,7 @@ class TestAwsBaseHook:
             pytest.param({}, "False", id="multi-team-disabled"),
         ],
     )
-    def test_user_agent_multi_team(self, env_var, expected):
+    def test_user_agent_multi_team(self, env_var, expected) -> None:
         with mock.patch.dict(os.environ, env_var, clear=True):
             assert AwsBaseHook._is_multi_team() == (expected == "True")
 
@@ -545,7 +545,7 @@ class TestAwsBaseHook:
             pytest.param({}, None, id="team-not-set"),
         ],
     )
-    def test_user_agent_team_name_key_is_hashed_correctly(self, env_var, expected_version):
+    def test_user_agent_team_name_key_is_hashed_correctly(self, env_var, expected_version) -> None:
         with mock.patch.dict(os.environ, env_var, clear=True):
             team_name_key = AwsBaseHook._generate_team_name_key()
             assert UUID(team_name_key).version == expected_version
@@ -683,7 +683,7 @@ class TestAwsBaseHook:
         "airflow.providers.amazon.aws.hooks.base_aws.botocore.credentials.AssumeRoleWithWebIdentityCredentialFetcher"
     )
     @mock.patch("airflow.providers.amazon.aws.hooks.base_aws.botocore.session.Session")
-    def test_get_credentials_from_token_file(self, mock_session, mock_credentials_fetcher):
+    def test_get_credentials_from_token_file(self, mock_session, mock_credentials_fetcher) -> None:
         with mock.patch.object(
             AwsBaseHook,
             "get_connection",
@@ -863,7 +863,7 @@ class TestAwsBaseHook:
         )
 
     @mock_aws
-    def test_expand_role(self):
+    def test_expand_role(self) -> None:
         conn = boto3.client("iam", region_name="us-east-1")
         conn.create_role(RoleName="test-role", AssumeRolePolicyDocument="some policy")
         hook = AwsBaseHook(aws_conn_id="aws_default", client_type="airflow_test")
@@ -871,7 +871,7 @@ class TestAwsBaseHook:
         expect_arn = conn.get_role(RoleName="test-role").get("Role").get("Arn")
         assert arn == expect_arn
 
-    def test_use_default_boto3_behaviour_without_conn_id(self):
+    def test_use_default_boto3_behaviour_without_conn_id(self) -> None:
         for conn_id in (None, ""):
             hook = AwsBaseHook(aws_conn_id=conn_id, client_type="s3")
             # should cause no exception
@@ -968,7 +968,7 @@ class TestAwsBaseHook:
             ("aws://?region_name=us-gov-east-1", "aws-us-gov"),
         ],
     )
-    def test_connection_aws_partition(self, conn_type, connection_uri, expected_partition):
+    def test_connection_aws_partition(self, conn_type, connection_uri, expected_partition) -> None:
         with mock.patch.dict("os.environ", AIRFLOW_CONN_TEST_CONN=connection_uri):
             if conn_type == "client":
                 hook = AwsBaseHook(aws_conn_id="test_conn", client_type="dynamodb")
@@ -980,7 +980,7 @@ class TestAwsBaseHook:
             assert hook.conn_partition == expected_partition
 
     @mock_aws
-    def test_service_name(self):
+    def test_service_name(self) -> None:
         client_hook = AwsBaseHook(aws_conn_id=None, client_type="dynamodb")
         resource_hook = AwsBaseHook(aws_conn_id=None, resource_type="dynamodb")
         # Should not raise any error here
@@ -1006,7 +1006,7 @@ class TestAwsBaseHook:
             ("", ""),
         ],
     )
-    def test_connection_client_resource_types_check(self, client_type, resource_type):
+    def test_connection_client_resource_types_check(self, client_type, resource_type) -> None:
         # Should not raise any error during Hook initialisation.
         hook = AwsBaseHook(aws_conn_id=None, client_type=client_type, resource_type=resource_type)
 
@@ -1014,14 +1014,14 @@ class TestAwsBaseHook:
             hook.get_conn()
 
     @mock_aws
-    def test_hook_connection_test(self):
+    def test_hook_connection_test(self) -> None:
         hook = AwsBaseHook(client_type="s3")
         result, message = hook.test_connection()
         assert result
         assert hook.client_type == "s3"  # Same client_type which defined during initialisation
 
     @mock.patch("boto3.session.Session")
-    def test_hook_connection_test_failed(self, mock_boto3_session):
+    def test_hook_connection_test_failed(self, mock_boto3_session) -> None:
         """Test ``test_connection`` failure."""
         hook = AwsBaseHook(client_type="ec2")
 
@@ -1080,7 +1080,7 @@ class TestAwsBaseHook:
         mock_sts_client.assert_called_once_with(service_name="sts", endpoint_url=result_url)
 
     @mock.patch.dict(os.environ, {f"AIRFLOW_CONN_{MOCK_AWS_CONN_ID.upper()}": "aws://"})
-    def test_conn_config_conn_id_exists(self):
+    def test_conn_config_conn_id_exists(self) -> None:
         """Test retrieve connection config if aws_conn_id exists."""
         hook = AwsBaseHook(aws_conn_id=MOCK_AWS_CONN_ID)
         conn_config_exist = hook.conn_config
@@ -1089,7 +1089,7 @@ class TestAwsBaseHook:
         assert conn_config_exist
 
     @pytest.mark.parametrize("aws_conn_id", ["", None], ids=["empty", "None"])
-    def test_conn_config_conn_id_empty(self, aws_conn_id):
+    def test_conn_config_conn_id_empty(self, aws_conn_id) -> None:
         """Test retrieve connection config if aws_conn_id empty or None."""
         conn_config_empty = AwsBaseHook(aws_conn_id=aws_conn_id).conn_config
         assert isinstance(conn_config_empty, AwsConnectionWrapper)
@@ -1125,7 +1125,7 @@ class TestAwsBaseHook:
 
     @pytest.mark.parametrize("verify", [None, "path/to/cert/hook-bundle.pem", False])
     @pytest.mark.parametrize("conn_verify", [None, "path/to/cert/conn-bundle.pem", False])
-    def test_resolve_verify(self, verify, conn_verify):
+    def test_resolve_verify(self, verify, conn_verify) -> None:
         mock_conn = Connection(
             conn_id="test_conn",
             conn_type="aws",
@@ -1158,7 +1158,7 @@ class TestAwsBaseHook:
         assert credentials == expected_credentials
 
     @mock_aws
-    def test_account_id(self):
+    def test_account_id(self) -> None:
         assert AwsBaseHook(aws_conn_id=None).account_id == DEFAULT_ACCOUNT_ID
 
 
@@ -1202,12 +1202,12 @@ def _non_retryable_test(thing):
 
 
 class TestRetryDecorator:  # ptlint: disable=invalid-name
-    def test_do_nothing_on_non_exception(self):
+    def test_do_nothing_on_non_exception(self) -> None:
         result = _retryable_test(lambda: 42)
         assert result == 42
 
     @mock.patch("time.sleep", return_value=0)
-    def test_retry_on_exception(self, _):
+    def test_retry_on_exception(self, _) -> None:
         quota_retry = {
             "stop_after_delay": 2,
             "multiplier": 1,
@@ -1222,7 +1222,7 @@ class TestRetryDecorator:  # ptlint: disable=invalid-name
         assert custom_fn.counter == 2
         assert result
 
-    def test_no_retry_on_exception(self):
+    def test_no_retry_on_exception(self) -> None:
         quota_retry = {
             "stop_after_delay": 2,
             "multiplier": 1,
@@ -1236,13 +1236,13 @@ class TestRetryDecorator:  # ptlint: disable=invalid-name
         with pytest.raises(RuntimeError, match="Fake Unexpected Error"):
             _non_retryable_test(custom_fn)
 
-    def test_raise_exception_when_no_retry_args(self):
+    def test_raise_exception_when_no_retry_args(self) -> None:
         custom_fn = ThrowErrorUntilCount(count=2, quota_retry=None)
         with pytest.raises(RuntimeError, match="Fake Unexpected Error"):
             _retryable_test(custom_fn)
 
 
-def test_raise_no_creds_default_credentials_strategy(tmp_path_factory, monkeypatch):
+def test_raise_no_creds_default_credentials_strategy(tmp_path_factory, monkeypatch) -> None:
     """Test raise an error if no credentials provided and default boto3 strategy unable to get creds."""
     for env_key in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN", "AWS_SECURITY_TOKEN"):
         # Delete aws credentials environment variables
@@ -1262,7 +1262,7 @@ TEST_WAITER_CONFIG_LOCATION = Path(__file__).parents[1].joinpath("waiters/test.j
 
 
 @mock.patch.object(AwsGenericHook, "waiter_path", new_callable=PropertyMock)
-def test_waiter_config_params_not_provided(waiter_path_mock: MagicMock, caplog):
+def test_waiter_config_params_not_provided(waiter_path_mock: MagicMock, caplog) -> None:
     waiter_path_mock.return_value = TEST_WAITER_CONFIG_LOCATION
     hook = AwsBaseHook(client_type="mwaa")  # needs to be a real client type
 
@@ -1274,7 +1274,7 @@ def test_waiter_config_params_not_provided(waiter_path_mock: MagicMock, caplog):
 
 
 @mock.patch.object(AwsGenericHook, "waiter_path", new_callable=PropertyMock)
-def test_waiter_config_no_params_needed(waiter_path_mock: MagicMock, caplog):
+def test_waiter_config_no_params_needed(waiter_path_mock: MagicMock, caplog) -> None:
     waiter_path_mock.return_value = TEST_WAITER_CONFIG_LOCATION
     hook = AwsBaseHook(client_type="mwaa")  # needs to be a real client type
 
@@ -1286,7 +1286,7 @@ def test_waiter_config_no_params_needed(waiter_path_mock: MagicMock, caplog):
 
 
 @mock.patch.object(AwsGenericHook, "waiter_path", new_callable=PropertyMock)
-def test_waiter_config_with_parameters_specified(waiter_path_mock: MagicMock):
+def test_waiter_config_with_parameters_specified(waiter_path_mock: MagicMock) -> None:
     waiter_path_mock.return_value = TEST_WAITER_CONFIG_LOCATION
     hook = AwsBaseHook(client_type="mwaa")  # needs to be a real client type
 
@@ -1296,7 +1296,7 @@ def test_waiter_config_with_parameters_specified(waiter_path_mock: MagicMock):
 
 
 @mock.patch.object(AwsGenericHook, "waiter_path", new_callable=PropertyMock)
-def test_waiter_config_param_wrong_format(waiter_path_mock: MagicMock):
+def test_waiter_config_param_wrong_format(waiter_path_mock: MagicMock) -> None:
     waiter_path_mock.return_value = TEST_WAITER_CONFIG_LOCATION
     hook = AwsBaseHook(client_type="mwaa")  # needs to be a real client type
 
@@ -1305,7 +1305,7 @@ def test_waiter_config_param_wrong_format(waiter_path_mock: MagicMock):
 
 
 @mock.patch.object(AwsGenericHook, "waiter_path", new_callable=PropertyMock)
-def test_custom_waiter_with_resource_type(waiter_path_mock: MagicMock):
+def test_custom_waiter_with_resource_type(waiter_path_mock: MagicMock) -> None:
     waiter_path_mock.return_value = TEST_WAITER_CONFIG_LOCATION
     hook = AwsBaseHook(resource_type="dynamodb")  # needs to be a real client type
 

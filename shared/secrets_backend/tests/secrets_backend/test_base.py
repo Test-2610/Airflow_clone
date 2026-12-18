@@ -62,40 +62,40 @@ class TestBaseSecretsBackend:
             ("prefix", "secret_id", ":", "prefix:secret_id"),
         ],
     )
-    def test_build_path_with_separator(self, prefix, secret_id, sep, expected):
+    def test_build_path_with_separator(self, prefix, secret_id, sep, expected) -> None:
         path = BaseSecretsBackend.build_path(prefix, secret_id, sep=sep)
         assert path == expected
 
-    def test_get_conn_value_not_implemented(self):
+    def test_get_conn_value_not_implemented(self) -> None:
         backend = BaseSecretsBackend()
         with pytest.raises(NotImplementedError):
             backend.get_conn_value("test_conn")
 
-    def test_get_variable_not_implemented(self):
+    def test_get_variable_not_implemented(self) -> None:
         backend = BaseSecretsBackend()
         with pytest.raises(NotImplementedError):
             backend.get_variable("test_var")
 
-    def test_get_config_returns_none_by_default(self):
+    def test_get_config_returns_none_by_default(self) -> None:
         backend = BaseSecretsBackend()
         assert backend.get_config("test_key") is None
 
-    def test_implementation_get_conn_value(self, sample_conn_uri):
+    def test_implementation_get_conn_value(self, sample_conn_uri) -> None:
         backend = _TestBackend(conn_values={"test_conn": sample_conn_uri})
         conn_value = backend.get_conn_value("test_conn")
         assert conn_value == sample_conn_uri
 
-    def test_concrete_implementation_get_conn_value_missing(self):
+    def test_concrete_implementation_get_conn_value_missing(self) -> None:
         backend = _TestBackend(conn_values={})
         conn_value = backend.get_conn_value("missing_conn")
         assert conn_value is None
 
-    def test_concrete_implementation_get_variable(self):
+    def test_concrete_implementation_get_variable(self) -> None:
         backend = _TestBackend(variables={"test_var": "test_value"})
         var_value = backend.get_variable("test_var")
         assert var_value == "test_value"
 
-    def test_concrete_implementation_get_variable_missing(self):
+    def test_concrete_implementation_get_variable_missing(self) -> None:
         backend = _TestBackend(variables={})
         var_value = backend.get_variable("missing_var")
         assert var_value is None
@@ -109,12 +109,12 @@ class TestBaseSecretsBackend:
             ("with.dot", "with.dot"),
         ],
     )
-    def test_get_conn_value_with_various_conn_ids(self, conn_id, expected):
+    def test_get_conn_value_with_various_conn_ids(self, conn_id, expected) -> None:
         backend = _TestBackend(conn_values={conn_id: f"uri_{expected}"})
         conn_value = backend.get_conn_value(conn_id)
         assert conn_value == f"uri_{expected}"
 
-    def test_deserialize_connection_json(self, sample_conn_json):
+    def test_deserialize_connection_json(self, sample_conn_json) -> None:
         """Test deserialize_connection with JSON format through _TestBackend."""
         backend = _TestBackend()
         backend._set_connection_class(MockConnection)
@@ -124,7 +124,7 @@ class TestBaseSecretsBackend:
         assert conn.conn_id == "test_conn"
         assert conn._kwargs["conn_type"] == "mysql"
 
-    def test_deserialize_connection_json_without_conn_type(self):
+    def test_deserialize_connection_json_without_conn_type(self) -> None:
         """
         Guards the Airflow 2 -> 3 migration compatibility established in
         https://github.com/apache/airflow/pull/61728.
@@ -139,7 +139,7 @@ class TestBaseSecretsBackend:
         assert conn.conn_id == "test_conn"
         assert conn._kwargs == {"host": "example.com", "login": "admin", "password": "secret"}
 
-    def test_deserialize_connection_uri(self, sample_conn_uri):
+    def test_deserialize_connection_uri(self, sample_conn_uri) -> None:
         """Test deserialize_connection with URI format through _TestBackend."""
         backend = _TestBackend()
         backend._set_connection_class(MockConnection)
@@ -203,7 +203,7 @@ class TestTeamNameBackwardCompat:
     """``get_connection`` must not forward ``team_name`` to overrides that predate it (issue #1333)."""
 
     @pytest.mark.parametrize("team_name", [None, "team_a"])
-    def test_team_unaware_get_conn_value_signature_does_not_break(self, sample_conn_uri, team_name):
+    def test_team_unaware_get_conn_value_signature_does_not_break(self, sample_conn_uri, team_name) -> None:
         backend = _TeamUnawareConnValueBackend(conn_values={"test_conn": sample_conn_uri})
 
         conn = backend.get_connection(conn_id="test_conn", team_name=team_name)
@@ -211,7 +211,7 @@ class TestTeamNameBackwardCompat:
         assert isinstance(conn, MockConnection)
         assert conn.conn_id == "test_conn"
 
-    def test_team_name_forwarded_when_override_accepts_it(self, sample_conn_uri):
+    def test_team_name_forwarded_when_override_accepts_it(self, sample_conn_uri) -> None:
         backend = _TeamAwareConnValueBackend(conn_values={"test_conn": sample_conn_uri})
 
         conn = backend.get_connection(conn_id="test_conn", team_name="team_a")
@@ -219,7 +219,7 @@ class TestTeamNameBackwardCompat:
         assert isinstance(conn, MockConnection)
         assert backend.received_team_name == "team_a"
 
-    def test_team_name_forwarded_to_kwargs_override(self, sample_conn_uri):
+    def test_team_name_forwarded_to_kwargs_override(self, sample_conn_uri) -> None:
         backend = _KwargsConnValueBackend(conn_values={"test_conn": sample_conn_uri})
 
         conn = backend.get_connection(conn_id="test_conn", team_name="team_a")
@@ -227,7 +227,7 @@ class TestTeamNameBackwardCompat:
         assert isinstance(conn, MockConnection)
         assert backend.received_kwargs == {"team_name": "team_a"}
 
-    def test_team_aware_backend_typeerror_not_masked(self):
+    def test_team_aware_backend_typeerror_not_masked(self) -> None:
         # A TypeError from inside a team_name-aware backend must propagate, not be
         # retried without team_name (which would hide the error and could resolve the
         # lookup against the global scope instead of the requested team).
@@ -239,7 +239,7 @@ class TestTeamNameBackwardCompat:
         assert backend.call_count == 1
 
     @pytest.mark.parametrize("team_name", [None, "team_a"])
-    def test_team_unaware_backend_missing_conn_returns_none(self, team_name):
+    def test_team_unaware_backend_missing_conn_returns_none(self, team_name) -> None:
         backend = _TeamUnawareConnValueBackend(conn_values={})
 
         assert backend.get_connection(conn_id="missing", team_name=team_name) is None
@@ -257,7 +257,7 @@ class TestAcceptsKwarg:
             (lambda conn_id, **kwargs: None, "team_name", True),
         ],
     )
-    def test_declared_parameter_or_kwargs_catch_all(self, method, name, expected):
+    def test_declared_parameter_or_kwargs_catch_all(self, method, name, expected) -> None:
         assert accepts_kwarg(method, name) is expected
 
     def test_each_keyword_judged_independently(self):

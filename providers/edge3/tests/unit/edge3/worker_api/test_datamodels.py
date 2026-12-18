@@ -65,14 +65,14 @@ def _make_job_base(*, map_index: int = -1, try_number: int = 1) -> EdgeJobBase:
     )
 
 
-def test_edge_job_base_key_builds_task_instance_key():
+def test_edge_job_base_key_builds_task_instance_key() -> None:
     job = _make_job_base(map_index=3, try_number=2)
 
     assert job.key == TaskInstanceKey("test_dag", "test_task", "test_run", 2, 3)
 
 
 class TestEdgeJobFetched:
-    def test_command_dict_is_coerced_to_workload(self):
+    def test_command_dict_is_coerced_to_workload(self) -> None:
         job = EdgeJobFetched(
             dag_id="test_dag",
             task_id="test_task",
@@ -85,7 +85,7 @@ class TestEdgeJobFetched:
 
         assert job.command.ti.dag_id == "mock"
 
-    def test_identifier_names_all_key_components(self):
+    def test_identifier_names_all_key_components(self) -> None:
         job = EdgeJobFetched(
             dag_id="test_dag",
             task_id="test_task",
@@ -101,7 +101,7 @@ class TestEdgeJobFetched:
         )
 
 
-def test_worker_queues_base_defaults():
+def test_worker_queues_base_defaults() -> None:
     body = WorkerQueuesBase()
 
     assert body.queues is None
@@ -109,24 +109,24 @@ def test_worker_queues_base_defaults():
 
 
 class TestWorkerStateBody:
-    def test_defaults(self):
+    def test_defaults(self) -> None:
         body = WorkerStateBody(state=EdgeWorkerState.IDLE, sysinfo={"status": 20})
 
         assert body.jobs_active == 0
         assert body.queues is None
         assert body.maintenance_comments is None
 
-    def test_state_string_is_coerced_to_enum(self):
+    def test_state_string_is_coerced_to_enum(self) -> None:
         body = WorkerStateBody(state="maintenance mode", sysinfo={})  # type: ignore[arg-type]
 
         assert body.state == EdgeWorkerState.MAINTENANCE_MODE
 
-    def test_sysinfo_is_required(self):
+    def test_sysinfo_is_required(self) -> None:
         with pytest.raises(ValidationError):
             WorkerStateBody(state=EdgeWorkerState.IDLE)  # type: ignore[call-arg]
 
 
-def test_push_logs_body_parses_iso_timestamp():
+def test_push_logs_body_parses_iso_timestamp() -> None:
     body = PushLogsBody(
         log_chunk_time="2026-01-01T12:00:00+00:00",  # type: ignore[arg-type]
         log_chunk_data="log line",
@@ -135,13 +135,13 @@ def test_push_logs_body_parses_iso_timestamp():
     assert body.log_chunk_time == datetime(2026, 1, 1, 12, 0, 0, tzinfo=UTC)
 
 
-def test_worker_registration_return_assumes_version_mismatch():
+def test_worker_registration_return_assumes_version_mismatch() -> None:
     result = WorkerRegistrationReturn(last_update=datetime(2026, 1, 1, tzinfo=UTC))
 
     assert result.versions_match is False
 
 
-def test_worker_set_state_return_defaults():
+def test_worker_set_state_return_defaults() -> None:
     result = WorkerSetStateReturn(state=EdgeWorkerState.IDLE, queues=None)
 
     assert result.versions_match is False

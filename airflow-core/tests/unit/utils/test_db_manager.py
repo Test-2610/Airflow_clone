@@ -111,7 +111,7 @@ def _create_run_db_manager(*managers):
 
 
 class TestBaseDBManager:
-    def test_importing_db_manager_does_not_eagerly_import_alembic(self):
+    def test_importing_db_manager_does_not_eagerly_import_alembic(self) -> None:
         result = subprocess.run(
             [
                 sys.executable,
@@ -213,11 +213,11 @@ class TestBaseDBManager:
 
     @mock.patch.object(BaseDBManager, "get_script_object")
     @mock.patch.object(BaseDBManager, "get_current_revision")
-    def test_check_migration(self, mock_script_obj, mock_current_revision, session):
+    def test_check_migration(self, mock_script_obj, mock_current_revision, session) -> None:
         manager = MockDBManager(session)
         manager.check_migration()  # just ensure this can be called
 
-    def test_custom_db_manager_downgrade_uses_revision_kwarg(self, session):
+    def test_custom_db_manager_downgrade_uses_revision_kwarg(self, session) -> None:
         manager = CustomDBManager(session)
         with (
             mock.patch.object(BaseDBManager, "get_alembic_config") as mock_config,
@@ -228,7 +228,7 @@ class TestBaseDBManager:
             manager.downgrade(to_revision="abc123", show_sql_only=True)
             mock_alembic_downgrade.assert_called_once_with(cfg, revision="abc123", sql=True)
 
-    def test_custom_db_manager_downgrade_rejects_to_version_kwarg(self, session):
+    def test_custom_db_manager_downgrade_rejects_to_version_kwarg(self, session) -> None:
         manager = CustomDBManager(session)
         with pytest.raises(TypeError):
             # Ensure the old kwarg name is not accepted anymore
@@ -277,7 +277,7 @@ class TestBaseDBManager:
 
 
 class TestRunDBManager:
-    def test_get_required_table_names(self):
+    def test_get_required_table_names(self) -> None:
         run_db_manager = _create_run_db_manager(LegacyTablesDBManager)
 
         assert run_db_manager.get_required_table_names() == {
@@ -285,7 +285,7 @@ class TestRunDBManager:
             "legacy_alembic_version",
         }
 
-    def test_initdb_and_upgradedb_support_legacy_manager_signatures(self, session):
+    def test_initdb_and_upgradedb_support_legacy_manager_signatures(self, session) -> None:
         LegacySignatureExternalManager.initdb_calls = 0
         LegacySignatureExternalManager.upgradedb_calls = 0
 
@@ -296,7 +296,7 @@ class TestRunDBManager:
         assert LegacySignatureExternalManager.initdb_calls == 1
         assert LegacySignatureExternalManager.upgradedb_calls == 1
 
-    def test_initdb_and_upgradedb_pass_use_migration_files_to_explicit_kwarg_manager(self, session):
+    def test_initdb_and_upgradedb_pass_use_migration_files_to_explicit_kwarg_manager(self, session) -> None:
         ExplicitKwargExternalManager.initdb_kwargs = []
         ExplicitKwargExternalManager.upgradedb_kwargs = []
 
@@ -307,7 +307,7 @@ class TestRunDBManager:
         assert ExplicitKwargExternalManager.initdb_kwargs == [True]
         assert ExplicitKwargExternalManager.upgradedb_kwargs == [False]
 
-    def test_initdb_and_upgradedb_pass_use_migration_files_to_var_kwarg_manager(self, session):
+    def test_initdb_and_upgradedb_pass_use_migration_files_to_var_kwarg_manager(self, session) -> None:
         VarKwargExternalManager.initdb_kwargs = []
         VarKwargExternalManager.upgradedb_kwargs = []
         run_db_manager = _create_run_db_manager(VarKwargExternalManager)
@@ -318,7 +318,7 @@ class TestRunDBManager:
         assert VarKwargExternalManager.upgradedb_kwargs == [{"use_migration_files": False}]
 
     @mock.patch("airflow.utils.db_manager.import_string")
-    def test_run_db_manager_uses_providers_manager_when_auth_manager_fails(self, mock_import):
+    def test_run_db_manager_uses_providers_manager_when_auth_manager_fails(self, mock_import) -> None:
         """
         When create_auth_manager() raises in a migration-only context (e.g. the Helm
         migrateDatabaseJob), RunDBManager must still load managers discovered via

@@ -32,7 +32,7 @@ class TestIBMMQMessageQueueProvider:
 
         self.provider = IBMMQMessageQueueProvider()
 
-    def test_queue_create(self):
+    def test_queue_create(self) -> None:
         """Test the creation of the provider."""
         from airflow.providers.common.messaging.providers.base_provider import BaseMessageQueueProvider
 
@@ -47,7 +47,7 @@ class TestIBMMQMessageQueueProvider:
             pytest.param("not-a-url", False, id="invalid_url"),
         ],
     )
-    def test_queue_matches(self, queue_uri, expected_result):
+    def test_queue_matches(self, queue_uri, expected_result) -> None:
         """Test the queue_matches method with various URLs."""
         assert self.provider.queue_matches(queue_uri) == expected_result
 
@@ -61,11 +61,11 @@ class TestIBMMQMessageQueueProvider:
             pytest.param("unknown", False, id="unknown_scheme"),
         ],
     )
-    def test_scheme_matches(self, scheme, expected_result):
+    def test_scheme_matches(self, scheme, expected_result) -> None:
         """Test the scheme_matches method with various schemes."""
         assert self.provider.scheme_matches(scheme) == expected_result
 
-    def test_trigger_class(self):
+    def test_trigger_class(self) -> None:
         """Test the trigger_class method."""
         assert self.provider.trigger_class() == AwaitMessageTrigger
 
@@ -135,7 +135,7 @@ class TestIBMMQMessageQueueProvider:
             ),
         ],
     )
-    def test_trigger_kwargs_valid_cases(self, queue_uri, extra_kwargs, expected_result):
+    def test_trigger_kwargs_valid_cases(self, queue_uri, extra_kwargs, expected_result) -> None:
         """Test the trigger_kwargs method with valid parameters."""
         kwargs = self.provider.trigger_kwargs(queue_uri, **extra_kwargs)
         assert kwargs == expected_result
@@ -175,7 +175,7 @@ class TestIBMMQMessageQueueProvider:
             ),
         ],
     )
-    def test_trigger_kwargs_error_cases(self, queue_uri, expected_error, error_match):
+    def test_trigger_kwargs_error_cases(self, queue_uri, expected_error, error_match) -> None:
         """Test that trigger_kwargs raises appropriate errors with invalid parameters."""
         with pytest.raises(expected_error, match=error_match):
             self.provider.trigger_kwargs(queue_uri)
@@ -210,7 +210,7 @@ class TestIBMMQMessageQueueProvider:
             ),
         ],
     )
-    def test_trigger_kwargs_parses_open_options_formats(self, queue_uri, expected_open_options):
+    def test_trigger_kwargs_parses_open_options_formats(self, queue_uri, expected_open_options) -> None:
         import ibmmq
 
         expected = 0
@@ -220,7 +220,7 @@ class TestIBMMQMessageQueueProvider:
         kwargs = self.provider.trigger_kwargs(queue_uri)
         assert kwargs["open_options"] == expected
 
-    def test_message_queue_trigger_with_scheme(self):
+    def test_message_queue_trigger_with_scheme(self) -> None:
         from airflow.providers.common.messaging.triggers.msg_queue import MessageQueueTrigger
 
         trigger = MessageQueueTrigger(
@@ -236,7 +236,7 @@ class TestIBMMQMessageQueueProvider:
         assert trigger.trigger.poll_interval == 5
 
     @pytest.mark.filterwarnings("ignore::airflow.exceptions.AirflowProviderDeprecationWarning")
-    def test_message_queue_trigger_with_deprecated_queue(self):
+    def test_message_queue_trigger_with_deprecated_queue(self) -> None:
         from airflow.providers.common.messaging.triggers.msg_queue import MessageQueueTrigger
 
         trigger = MessageQueueTrigger(queue="ibmmq://mq_default/MY.QUEUE.NAME", open_options=32)

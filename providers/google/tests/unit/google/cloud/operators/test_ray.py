@@ -46,7 +46,7 @@ RAY_OP_PATH = "airflow.providers.google.cloud.operators.ray.{}"
 
 class TestRaySubmitJobOperator:
     @mock.patch(RAY_OP_PATH.format("RayJobHook"))
-    def test_execute_submits_job_and_persists_link(self, mock_hook_cls):
+    def test_execute_submits_job_and_persists_link(self, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.submit_job.return_value = JOB_ID
 
@@ -98,7 +98,7 @@ class TestRaySubmitJobOperator:
         mock_hook.get_job_status.assert_not_called()
         mock_hook.get_job_logs.assert_not_called()
 
-    def test_execute_raises_if_logs_without_wait(self):
+    def test_execute_raises_if_logs_without_wait(self) -> None:
         op = RaySubmitJobOperator(
             task_id=TASK_ID,
             gcp_conn_id=GCP_CONN_ID,
@@ -116,7 +116,7 @@ class TestRaySubmitJobOperator:
             op.execute(context=context)
 
     @mock.patch(RAY_OP_PATH.format("RayJobHook"))
-    def test_execute_waits_for_job_and_gets_logs(self, mock_hook_cls):
+    def test_execute_waits_for_job_and_gets_logs(self, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.submit_job.return_value = JOB_ID
         mock_hook.get_job_status.return_value = JobStatus.SUCCEEDED
@@ -171,7 +171,7 @@ class TestRaySubmitJobOperator:
     )
     @mock.patch(RAY_OP_PATH.format("time.sleep"))
     @mock.patch(RAY_OP_PATH.format("RayJobHook"))
-    def test_check_job_status_reaches_terminal(self, mock_hook_cls, mock_sleep, terminal_status):
+    def test_check_job_status_reaches_terminal(self, mock_hook_cls, mock_sleep, terminal_status) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.stop_job.return_value = True
 
@@ -195,7 +195,7 @@ class TestRaySubmitJobOperator:
     @mock.patch(RAY_OP_PATH.format("time.sleep"))
     @mock.patch(RAY_OP_PATH.format("time.monotonic"))
     @mock.patch(RAY_OP_PATH.format("RayJobHook"))
-    def test_check_job_status_timeout(self, mock_hook_cls, mock_monotonic, mock_sleep):
+    def test_check_job_status_timeout(self, mock_hook_cls, mock_monotonic, mock_sleep) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.stop_job.return_value = True
         mock_monotonic.side_effect = [0, 10, 20, 1000]
@@ -218,7 +218,7 @@ class TestRaySubmitJobOperator:
 
 class TestRayStopJobOperator:
     @mock.patch(RAY_OP_PATH.format("RayJobHook"))
-    def test_execute_stops_job_successfully(self, mock_hook_cls):
+    def test_execute_stops_job_successfully(self, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.stop_job.return_value = True
 
@@ -246,7 +246,7 @@ class TestRayStopJobOperator:
 
 class TestRayDeleteJobOperator:
     @mock.patch(RAY_OP_PATH.format("RayJobHook"))
-    def test_execute_deletes_job_successfully(self, mock_hook_cls):
+    def test_execute_deletes_job_successfully(self, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         mock_hook.delete_job.return_value = True
 
@@ -274,7 +274,7 @@ class TestRayDeleteJobOperator:
 
 class TestRayGetJobInfoOperator:
     @mock.patch(RAY_OP_PATH.format("RayJobHook"))
-    def test_execute_returns_serialized_job_info(self, mock_hook_cls):
+    def test_execute_returns_serialized_job_info(self, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         fake_job_obj = object()
         fake_serialized = {"job_id": JOB_ID, "status": "SUCCEEDED"}
@@ -307,7 +307,7 @@ class TestRayGetJobInfoOperator:
 
 class TestRayListJobsOperator:
     @mock.patch(RAY_OP_PATH.format("RayJobHook"))
-    def test_execute_lists_and_serializes_jobs(self, mock_hook_cls):
+    def test_execute_lists_and_serializes_jobs(self, mock_hook_cls) -> None:
         mock_hook = mock_hook_cls.return_value
         job1 = object()
         job2 = object()

@@ -135,7 +135,7 @@ class TestRdsHook:
     # and max_attempts to 1 so that we don't retry unless required.
     waiter_args = {"check_interval": 0, "max_attempts": 1}
 
-    def test_conn_attribute(self):
+    def test_conn_attribute(self) -> None:
         hook = RdsHook(aws_conn_id="aws_default", region_name="us-east-1")
         assert hasattr(hook, "conn")
         assert hook.conn.__class__.__name__ == "RDS"
@@ -143,13 +143,13 @@ class TestRdsHook:
         assert conn is hook.conn  # Cached property
         assert conn is hook.get_conn()  # Same object as returned by `conn` property
 
-    def test_get_db_instance_state(self, rds_hook: RdsHook, db_instance_id: str):
+    def test_get_db_instance_state(self, rds_hook: RdsHook, db_instance_id: str) -> None:
         response = rds_hook.conn.describe_db_instances(DBInstanceIdentifier=db_instance_id)
         state_expected = response["DBInstances"][0]["DBInstanceStatus"]
         state_actual = rds_hook.get_db_instance_state(db_instance_id)
         assert state_actual == state_expected
 
-    def test_wait_for_db_instance_state_boto_waiters(self, rds_hook: RdsHook, db_instance_id: str):
+    def test_wait_for_db_instance_state_boto_waiters(self, rds_hook: RdsHook, db_instance_id: str) -> None:
         """Checks that the DB instance waiter uses AWS boto waiters where possible"""
         for state in ("available", "deleted", "stopped"):
             with patch.object(rds_hook.conn, "get_waiter") as mock:
@@ -162,13 +162,13 @@ class TestRdsHook:
                     },
                 )
 
-    def test_get_db_cluster_state(self, rds_hook: RdsHook, db_cluster_id: str):
+    def test_get_db_cluster_state(self, rds_hook: RdsHook, db_cluster_id: str) -> None:
         response = rds_hook.conn.describe_db_clusters(DBClusterIdentifier=db_cluster_id)
         state_expected = response["DBClusters"][0]["Status"]
         state_actual = rds_hook.get_db_cluster_state(db_cluster_id)
         assert state_actual == state_expected
 
-    def test_wait_for_db_cluster_state_boto_waiters(self, rds_hook: RdsHook, db_cluster_id: str):
+    def test_wait_for_db_cluster_state_boto_waiters(self, rds_hook: RdsHook, db_cluster_id: str) -> None:
         """Checks that the DB cluster waiter uses AWS boto waiters where possible"""
         for state in ("available", "deleted", "stopped"):
             with patch.object(rds_hook.conn, "get_waiter") as mock:
@@ -182,17 +182,17 @@ class TestRdsHook:
                     },
                 )
 
-    def test_get_db_snapshot_state(self, rds_hook: RdsHook, db_snapshot_id: str):
+    def test_get_db_snapshot_state(self, rds_hook: RdsHook, db_snapshot_id: str) -> None:
         response = rds_hook.conn.describe_db_snapshots(DBSnapshotIdentifier=db_snapshot_id)
         state_expected = response["DBSnapshots"][0]["Status"]
         state_actual = rds_hook.get_db_snapshot_state(db_snapshot_id)
         assert state_actual == state_expected
 
-    def test_get_db_snapshot_state_not_found(self, rds_hook: RdsHook):
+    def test_get_db_snapshot_state_not_found(self, rds_hook: RdsHook) -> None:
         with pytest.raises(AirflowNotFoundException):
             rds_hook.get_db_snapshot_state("does_not_exist")
 
-    def test_wait_for_db_snapshot_state_boto_waiters(self, rds_hook: RdsHook, db_snapshot_id: str):
+    def test_wait_for_db_snapshot_state_boto_waiters(self, rds_hook: RdsHook, db_snapshot_id: str) -> None:
         """Checks that the DB snapshot waiter uses AWS boto waiters where possible"""
         for state in ("available", "deleted", "completed"):
             with patch.object(rds_hook.conn, "get_waiter") as mock:
@@ -206,7 +206,7 @@ class TestRdsHook:
                     },
                 )
 
-    def test_wait_for_db_snapshot_state_custom_waiter(self, rds_hook: RdsHook, db_snapshot_id: str):
+    def test_wait_for_db_snapshot_state_custom_waiter(self, rds_hook: RdsHook, db_snapshot_id: str) -> None:
         """Checks that the DB snapshot waiter uses custom wait logic when AWS boto waiters aren't available"""
         with patch.object(rds_hook, "_wait_for_state") as mock:
             rds_hook.wait_for_db_snapshot_state(db_snapshot_id, target_state="canceled", **self.waiter_args)
@@ -216,7 +216,7 @@ class TestRdsHook:
             rds_hook.wait_for_db_snapshot_state(db_snapshot_id, target_state="canceled", **self.waiter_args)
             mock.assert_called_once_with(db_snapshot_id)
 
-    def test_get_db_cluster_snapshot_state(self, rds_hook: RdsHook, db_cluster_snapshot_id: str):
+    def test_get_db_cluster_snapshot_state(self, rds_hook: RdsHook, db_cluster_snapshot_id: str) -> None:
         response = rds_hook.conn.describe_db_cluster_snapshots(
             DBClusterSnapshotIdentifier=db_cluster_snapshot_id
         )
@@ -224,7 +224,7 @@ class TestRdsHook:
         state_actual = rds_hook.get_db_cluster_snapshot_state(db_cluster_snapshot_id)
         assert state_actual == state_expected
 
-    def test_get_db_cluster_snapshot_state_not_found(self, rds_hook: RdsHook):
+    def test_get_db_cluster_snapshot_state_not_found(self, rds_hook: RdsHook) -> None:
         with pytest.raises(AirflowNotFoundException):
             rds_hook.get_db_cluster_snapshot_state("does_not_exist")
 
@@ -265,17 +265,17 @@ class TestRdsHook:
             )
             mock.assert_called_once_with(db_cluster_snapshot_id)
 
-    def test_get_export_task_state(self, rds_hook: RdsHook, export_task_id: str):
+    def test_get_export_task_state(self, rds_hook: RdsHook, export_task_id: str) -> None:
         response = rds_hook.conn.describe_export_tasks(ExportTaskIdentifier=export_task_id)
         state_expected = response["ExportTasks"][0]["Status"]
         state_actual = rds_hook.get_export_task_state(export_task_id)
         assert state_actual == state_expected
 
-    def test_get_export_task_state_not_found(self, rds_hook: RdsHook):
+    def test_get_export_task_state_not_found(self, rds_hook: RdsHook) -> None:
         with pytest.raises(AirflowNotFoundException):
             rds_hook.get_export_task_state("does_not_exist")
 
-    def test_wait_for_export_task_state(self, rds_hook: RdsHook, export_task_id: str):
+    def test_wait_for_export_task_state(self, rds_hook: RdsHook, export_task_id: str) -> None:
         """
         Checks that the export task waiter uses custom wait logic (no boto waiters exist for this resource)
         """
@@ -287,17 +287,17 @@ class TestRdsHook:
             rds_hook.wait_for_export_task_state(export_task_id, target_state="complete", **self.waiter_args)
             mock.assert_called_once_with(export_task_id)
 
-    def test_get_event_subscription_state(self, rds_hook: RdsHook, event_subscription_name: str):
+    def test_get_event_subscription_state(self, rds_hook: RdsHook, event_subscription_name: str) -> None:
         response = rds_hook.conn.describe_event_subscriptions(SubscriptionName=event_subscription_name)
         state_expected = response["EventSubscriptionsList"][0]["Status"]
         state_actual = rds_hook.get_event_subscription_state(event_subscription_name)
         assert state_actual == state_expected
 
-    def test_get_event_subscription_state_not_found(self, rds_hook: RdsHook):
+    def test_get_event_subscription_state_not_found(self, rds_hook: RdsHook) -> None:
         with pytest.raises(AirflowNotFoundException):
             rds_hook.get_event_subscription_state("does_not_exist")
 
-    def test_wait_for_event_subscription_state(self, rds_hook: RdsHook, event_subscription_name: str):
+    def test_wait_for_event_subscription_state(self, rds_hook: RdsHook, event_subscription_name: str) -> None:
         """
         Checks that the event subscription waiter uses custom wait logic (no boto waiters
         exist for this resource)

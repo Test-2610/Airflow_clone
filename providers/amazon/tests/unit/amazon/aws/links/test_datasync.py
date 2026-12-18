@@ -36,7 +36,7 @@ EXECUTION_ID = "exec-00000000000000004"
 class TestDataSyncTaskLink(BaseAwsLinksTestCase):
     link_class = DataSyncTaskLink
 
-    def test_extra_link(self, mock_supervisor_comms):
+    def test_extra_link(self, mock_supervisor_comms) -> None:
         task_id = TASK_ID
         if AIRFLOW_V_3_0_PLUS and mock_supervisor_comms:
             mock_supervisor_comms.send.return_value = XComResult(
@@ -59,7 +59,7 @@ class TestDataSyncTaskLink(BaseAwsLinksTestCase):
 class TestDataSyncTaskExecutionLink(BaseAwsLinksTestCase):
     link_class = DataSyncTaskExecutionLink
 
-    def test_extra_link(self, mock_supervisor_comms):
+    def test_extra_link(self, mock_supervisor_comms) -> None:
         if AIRFLOW_V_3_0_PLUS and mock_supervisor_comms:
             mock_supervisor_comms.send.return_value = XComResult(
                 key=self.link_class.key,

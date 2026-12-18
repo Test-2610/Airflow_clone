@@ -21,7 +21,7 @@ import pytest
 from airflow.providers.yandex.utils.fields import get_field_from_extras
 
 
-def test_get_field_from_extras():
+def test_get_field_from_extras() -> None:
     field_name = "some-field"
     default = None
     expected = "some-value"
@@ -38,7 +38,7 @@ def test_get_field_from_extras():
     assert res == expected
 
 
-def test_get_field_from_extras_not_found():
+def test_get_field_from_extras_not_found() -> None:
     field_name = "some-field"
     default = "default"
     expected = default
@@ -53,7 +53,7 @@ def test_get_field_from_extras_not_found():
     assert res == expected
 
 
-def test_get_field_from_extras_prefixed_in_extra():
+def test_get_field_from_extras_prefixed_in_extra() -> None:
     field_name = "some-field"
     default = None
     expected = "some-value"
@@ -70,7 +70,7 @@ def test_get_field_from_extras_prefixed_in_extra():
     assert res == expected
 
 
-def test_get_field_from_extras_field_name_with_extra_raise_exception():
+def test_get_field_from_extras_field_name_with_extra_raise_exception() -> None:
     field_name = "extra__yandexcloud__field"
     default = None
     extras = {}

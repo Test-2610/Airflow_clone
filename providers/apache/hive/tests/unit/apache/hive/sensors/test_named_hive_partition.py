@@ -59,7 +59,7 @@ class TestNamedHivePartitionSensor:
                 """
         self.hook = MockHiveMetastoreHook()
 
-    def test_parse_partition_name_correct(self):
+    def test_parse_partition_name_correct(self) -> None:
         schema = "default"
         table = "users"
         partition = "ds=2016-01-01/state=IT"
@@ -69,12 +69,12 @@ class TestNamedHivePartitionSensor:
         assert table == parsed_table
         assert partition == parsed_partition
 
-    def test_parse_partition_name_incorrect(self):
+    def test_parse_partition_name_incorrect(self) -> None:
         name = "incorrect.name"
         with pytest.raises(ValueError, match="Could not parse incorrect.nameinto table, partition"):
             NamedHivePartitionSensor.parse_partition_name(name)
 
-    def test_parse_partition_name_default(self):
+    def test_parse_partition_name_default(self) -> None:
         table = "users"
         partition = "ds=2016-01-01/state=IT"
         name = f"{table}/{partition}"
@@ -83,7 +83,7 @@ class TestNamedHivePartitionSensor:
         assert table == parsed_table
         assert partition == parsed_partition
 
-    def test_poke_existing(self):
+    def test_poke_existing(self) -> None:
         self.hook.metastore.__enter__().check_for_named_partition.return_value = True
         partitions = [f"{self.database}.{self.table}/{self.partition_by}={DEFAULT_DATE_DS}"]
         sensor = NamedHivePartitionSensor(
@@ -98,7 +98,7 @@ class TestNamedHivePartitionSensor:
             self.database, self.table, f"{self.partition_by}={DEFAULT_DATE_DS}"
         )
 
-    def test_poke_non_existing(self):
+    def test_poke_non_existing(self) -> None:
         self.hook.metastore.__enter__().check_for_named_partition.return_value = False
         partitions = [f"{self.database}.{self.table}/{self.partition_by}={self.next_day}"]
         sensor = NamedHivePartitionSensor(
@@ -113,7 +113,7 @@ class TestNamedHivePartitionSensor:
             self.database, self.table, f"{self.partition_by}={self.next_day}"
         )
 
-    def test_native_templated_partition_names(self):
+    def test_native_templated_partition_names(self) -> None:
         self.hook.metastore.__enter__().check_for_named_partition.return_value = True
         partitions = [f"{self.database}.{self.table}/{self.partition_by}={DEFAULT_DATE_DS}"]
         dag = DAG(
@@ -134,7 +134,7 @@ class TestNamedHivePartitionSensor:
         assert sensor.partition_names == partitions
         assert sensor.poke(None)
 
-    def test_poke_rejects_str_partition_names(self):
+    def test_poke_rejects_str_partition_names(self) -> None:
         """partition_names is validated at poke now, so a rendered str raises there, not in __init__."""
         sensor = NamedHivePartitionSensor(
             partition_names="not-a-list",
@@ -150,7 +150,7 @@ class TestNamedHivePartitionSensor:
     "AIRFLOW_RUNALL_TESTS" not in os.environ, reason="Skipped because AIRFLOW_RUNALL_TESTS is not set"
 )
 class TestPartitions(TestHiveEnvironment):
-    def test_succeeds_on_one_partition(self):
+    def test_succeeds_on_one_partition(self) -> None:
         mock_hive_metastore_hook = MockHiveMetastoreHook()
         mock_hive_metastore_hook.check_for_named_partition = mock.MagicMock(return_value=True)
 
@@ -167,7 +167,7 @@ class TestPartitions(TestHiveEnvironment):
             "airflow", "static_babynames_partitioned", "ds=2015-01-01"
         )
 
-    def test_succeeds_on_multiple_partitions(self):
+    def test_succeeds_on_multiple_partitions(self) -> None:
         mock_hive_metastore_hook = MockHiveMetastoreHook()
         mock_hive_metastore_hook.check_for_named_partition = mock.MagicMock(return_value=True)
 
@@ -188,7 +188,7 @@ class TestPartitions(TestHiveEnvironment):
             "airflow", "static_babynames_partitioned2", "ds=2015-01-01"
         )
 
-    def test_parses_partitions_with_periods(self):
+    def test_parses_partitions_with_periods(self) -> None:
         name = NamedHivePartitionSensor.parse_partition_name(
             partition="schema.table/part1=this.can.be.an.issue/part2=ok"
         )
@@ -196,7 +196,7 @@ class TestPartitions(TestHiveEnvironment):
         assert name[1] == "table"
         assert name[2] == "part1=this.can.be.an.issue/part2=ok"
 
-    def test_times_out_on_nonexistent_partition(self):
+    def test_times_out_on_nonexistent_partition(self) -> None:
         mock_hive_metastore_hook = MockHiveMetastoreHook()
         mock_hive_metastore_hook.check_for_named_partition = mock.MagicMock(return_value=False)
 

@@ -90,7 +90,7 @@ class TestSageMakerEndpointOperator:
     @mock.patch.object(SageMakerHook, "create_endpoint_config")
     @mock.patch.object(SageMakerHook, "create_endpoint")
     @mock.patch.object(sagemaker, "serialize", return_value="")
-    def test_execute(self, serialize, mock_endpoint, mock_endpoint_config, mock_model, mock_client):
+    def test_execute(self, serialize, mock_endpoint, mock_endpoint_config, mock_model, mock_client) -> None:
         mock_endpoint.return_value = {"EndpointArn": "test_arn", "ResponseMetadata": {"HTTPStatusCode": 200}}
 
         self.sagemaker.execute(None)
@@ -106,7 +106,7 @@ class TestSageMakerEndpointOperator:
     @mock.patch.object(SageMakerHook, "create_model")
     @mock.patch.object(SageMakerHook, "create_endpoint_config")
     @mock.patch.object(SageMakerHook, "create_endpoint")
-    def test_execute_with_failure(self, mock_endpoint, mock_endpoint_config, mock_model, mock_client):
+    def test_execute_with_failure(self, mock_endpoint, mock_endpoint_config, mock_model, mock_client) -> None:
         mock_endpoint.return_value = {"EndpointArn": "test_arn", "ResponseMetadata": {"HTTPStatusCode": 404}}
         with pytest.raises(AirflowException):
             self.sagemaker.execute(None)
@@ -171,7 +171,7 @@ class TestSageMakerEndpointOperator:
     @mock.patch.object(SageMakerHook, "create_model")
     @mock.patch.object(SageMakerHook, "create_endpoint_config")
     @mock.patch.object(SageMakerHook, "create_endpoint")
-    def test_deferred(self, mock_create_endpoint, _, __, wait_for_completion):
+    def test_deferred(self, mock_create_endpoint, _, __, wait_for_completion) -> None:
         self.sagemaker.deferrable = True
         self.sagemaker.wait_for_completion = wait_for_completion
 
@@ -190,7 +190,7 @@ class TestSageMakerEndpointOperator:
     @mock.patch.object(SageMakerHook, "create_model")
     @mock.patch.object(SageMakerHook, "create_endpoint_config")
     @mock.patch.object(SageMakerHook, "create_endpoint")
-    def test_deferred_trigger_receives_hook_configuration(self, mock_create_endpoint, _, __):
+    def test_deferred_trigger_receives_hook_configuration(self, mock_create_endpoint, _, __) -> None:
         mock_create_endpoint.return_value = {"ResponseMetadata": {"HTTPStatusCode": 200}}
         self.sagemaker.deferrable = True
         self.sagemaker.wait_for_completion = True
@@ -205,5 +205,5 @@ class TestSageMakerEndpointOperator:
         assert exc.value.trigger.verify == VERIFY
         assert exc.value.trigger.botocore_config == BOTOCORE_CONFIG
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.sagemaker)

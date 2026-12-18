@@ -121,7 +121,7 @@ def asset_committed() -> AssetModel:
 
 class TestMetastoreBackendTaskScope:
     @pytest.mark.parametrize("operation", ["update", "delete", "clear_index", "clear_region"])
-    def test_operations_isolate_colliding_regions(self, session, backend, dag_run, operation):
+    def test_operations_isolate_colliding_regions(self, session, backend, dag_run, operation) -> None:
         regions = [UUID(int=0), uuid4(), uuid4()]
         expected = {
             (
@@ -193,7 +193,7 @@ class TestMetastoreBackendTaskScope:
         assert row is not None
         assert row.dag_run_id == dag_run.id
 
-    def test_delete_removes_key(self, session: Session, backend: MetastoreBackend, dag_run: DagRun):
+    def test_delete_removes_key(self, session: Session, backend: MetastoreBackend, dag_run: DagRun) -> None:
         scope = TaskScope(dag_id=DAG_ID, run_id=RUN_ID, task_id=TASK_ID)
         backend.set(scope, "job_id", "app_1234", session=session)
         backend.set(scope, "checkpoint", "step_3", session=session)
@@ -224,7 +224,7 @@ class TestMetastoreBackendTaskScope:
         for key in ("job_id", "checkpoint", "watermark"):
             assert backend.get(scope, key, session=session) is None
 
-    def test_map_index_isolation(self, session: Session, backend: MetastoreBackend, dag_run: DagRun):
+    def test_map_index_isolation(self, session: Session, backend: MetastoreBackend, dag_run: DagRun) -> None:
         """Mapped task instances with different map_index values have isolated namespaces."""
         scope0 = TaskScope(dag_id=DAG_ID, run_id=RUN_ID, task_id=TASK_ID, map_index=0)
         scope1 = TaskScope(dag_id=DAG_ID, run_id=RUN_ID, task_id=TASK_ID, map_index=1)
@@ -236,7 +236,7 @@ class TestMetastoreBackendTaskScope:
         assert backend.get(scope0, "job_id", session=session) == "app_0"
         assert backend.get(scope1, "job_id", session=session) == "app_1"
 
-    def test_set_raises_for_missing_dag_run(self, session: Session, backend: MetastoreBackend):
+    def test_set_raises_for_missing_dag_run(self, session: Session, backend: MetastoreBackend) -> None:
         scope = TaskScope(dag_id="nonexistent_dag", run_id="nonexistent_run", task_id=TASK_ID)
         with pytest.raises(DagRunNotFound, match="No DagRun found"):
             backend.set(scope, "job_id", "app_1234", session=session)
@@ -401,7 +401,7 @@ class TestMetastoreBackendTaskScope:
 
 
 class TestMetastoreBackendAssetScope:
-    def test_get_value_without_session(self, backend: MetastoreBackend, asset_committed: AssetModel):
+    def test_get_value_without_session(self, backend: MetastoreBackend, asset_committed: AssetModel) -> None:
         scope = AssetScope(asset_id=asset_committed.id)
         backend.set(scope, "watermark", '"2026-04-29"')
 
@@ -431,7 +431,7 @@ class TestMetastoreBackendAssetScope:
         session.flush()
         assert backend.get(scope, "watermark", session=session) == "2026-04-24T00:00:00Z"
 
-    def test_delete_removes_key(self, session: Session, backend: MetastoreBackend, asset: AssetModel):
+    def test_delete_removes_key(self, session: Session, backend: MetastoreBackend, asset: AssetModel) -> None:
         scope = AssetScope(asset_id=asset.id)
         backend.set(scope, "watermark", "2026-04-24T00:00:00Z", session=session)
         backend.set(scope, "file_count", "42", session=session)
@@ -698,7 +698,7 @@ class TestMetastoreBackendAsync:
             assert all(getattr(row, f"last_updated_by_{name}") is None for name in identity)
 
     @pytest.mark.parametrize("operation", ["update", "delete", "clear_index", "clear_region"])
-    async def test_operations_isolate_colliding_regions(self, backend, dag_run_committed, operation):
+    async def test_operations_isolate_colliding_regions(self, backend, dag_run_committed, operation) -> None:
         regions = [UUID(int=0), uuid4(), uuid4()]
         expected = {
             (
@@ -814,7 +814,7 @@ class TestMetastoreBackendAsync:
         assert row.last_updated_by_dag_id == ti.dag_id
         assert row.last_updated_by_task_id == ti.task_id
 
-    async def test_aset_task_raises_for_missing_dag_run(self, backend: MetastoreBackend):
+    async def test_aset_task_raises_for_missing_dag_run(self, backend: MetastoreBackend) -> None:
         scope = TaskScope(dag_id="nonexistent_dag", run_id="nonexistent_run", task_id=TASK_ID)
         with pytest.raises(DagRunNotFound, match="No DagRun found"):
             await backend.aset(scope, "job_id", "app_async")
@@ -831,32 +831,32 @@ class TestMetastoreBackendAsync:
 
 
 class TestStateStoreConfig:
-    def test_defaults(self):
+    def test_defaults(self) -> None:
         assert conf.getint("state_store", "default_retention_days") == 30
         assert conf.getint("state_store", "state_cleanup_batch_size") == 0
 
     @conf_vars(
         {("state_store", "default_retention_days"): "7", ("state_store", "state_cleanup_batch_size"): "50"}
     )
-    def test_overrides(self):
+    def test_overrides(self) -> None:
         assert conf.getint("state_store", "default_retention_days") == 7
         assert conf.getint("state_store", "state_cleanup_batch_size") == 50
 
 
 class TestResolveStoreBackend:
     @conf_vars({("state_store", "backend"): "airflow.state.metastore.MetastoreBackend"})
-    def test_resolve_returns_configured_backend(self):
+    def test_resolve_returns_configured_backend(self) -> None:
         """resolve_state_backend() imports and returns the explicitly configured backend class."""
         assert resolve_state_backend() is MetastoreBackend
 
     @conf_vars({("state_store", "backend"): ""})
-    def test_empty_backend_raises_value_error(self):
+    def test_empty_backend_raises_value_error(self) -> None:
         """resolve_state_backend() raises ValueError when backend is explicitly set to empty string."""
         with pytest.raises(ValueError, match="state_store.backend is not configured"):
             resolve_state_backend()
 
     @conf_vars({("state_store", "backend"): "airflow.models.dagrun.DagRun"})
-    def test_invalid_backend_raises_type_error(self):
+    def test_invalid_backend_raises_type_error(self) -> None:
         """resolve_state_backend() raises TypeError when the configured class is not a BaseStoreBackend subclass."""
         with pytest.raises(TypeError, match="not a subclass of `BaseStoreBackend`"):
             resolve_state_backend()

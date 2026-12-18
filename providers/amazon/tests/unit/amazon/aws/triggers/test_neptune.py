@@ -45,7 +45,7 @@ WAITER_MAX_ATTEMPTS = 34
         NeptuneClusterInstancesAvailableTrigger,
     ],
 )
-def test_hook_configuration_survives_serialization(trigger_class):
+def test_hook_configuration_survives_serialization(trigger_class) -> None:
     trigger = trigger_class(
         db_cluster_id=CLUSTER_ID,
         aws_conn_id="aws_default",
@@ -71,7 +71,7 @@ def test_hook_configuration_survives_serialization(trigger_class):
 
 
 class TestNeptuneClusterAvailableTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """
         Asserts that the TaskStateTrigger correctly serializes its arguments
         and classpath.
@@ -85,7 +85,7 @@ class TestNeptuneClusterAvailableTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune.NeptuneHook.get_waiter")
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune.NeptuneHook.get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.return_value.__aenter__.return_value = "available"
         mock_get_waiter().wait = AsyncMock()
         trigger = NeptuneClusterAvailableTrigger(db_cluster_id=CLUSTER_ID)
@@ -97,7 +97,7 @@ class TestNeptuneClusterAvailableTrigger:
 
 
 class TestNeptuneClusterStoppedTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """
         Asserts that the TaskStateTrigger correctly serializes its arguments
         and classpath.
@@ -111,7 +111,7 @@ class TestNeptuneClusterStoppedTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune.NeptuneHook.get_waiter")
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune.NeptuneHook.get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.return_value.__aenter__.return_value = "stopped"
         mock_get_waiter().wait = AsyncMock()
         trigger = NeptuneClusterStoppedTrigger(db_cluster_id=CLUSTER_ID)
@@ -123,7 +123,7 @@ class TestNeptuneClusterStoppedTrigger:
 
 
 class TestNeptuneClusterInstancesAvailableTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """
         Asserts that the TaskStateTrigger correctly serializes its arguments
         and classpath.
@@ -140,7 +140,7 @@ class TestNeptuneClusterInstancesAvailableTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune.NeptuneHook.get_waiter")
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune.NeptuneHook.get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.return_value.__aenter__.return_value = "available"
         mock_get_waiter().wait = AsyncMock()
         trigger = NeptuneClusterInstancesAvailableTrigger(db_cluster_id=CLUSTER_ID)
@@ -152,7 +152,7 @@ class TestNeptuneClusterInstancesAvailableTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune.NeptuneHook.get_async_conn")
-    async def test_run_fail(self, mock_async_conn):
+    async def test_run_fail(self, mock_async_conn) -> None:
         a_mock = mock.MagicMock()
         mock_async_conn.return_value.__aenter__.return_value = a_mock
         wait_mock = AsyncMock()

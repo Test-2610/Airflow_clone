@@ -49,7 +49,7 @@ def mock_connect():
 
 
 class TestFtpFilesystem:
-    def test_object_storage_path_uses_this_filesystem(self, mock_connect, ftp_connection):
+    def test_object_storage_path_uses_this_filesystem(self, mock_connect, ftp_connection) -> None:
         ftp_connection("ftp://testuser:testpass@testhost")
 
         path = ObjectStoragePath(f"ftp://{TEST_CONN_ID}@/data/file.csv")
@@ -57,7 +57,7 @@ class TestFtpFilesystem:
         assert isinstance(path.fs, _LongLivedFTPFileSystem)
 
     @mock.patch(FS_CLASS, autospec=True)
-    def test_get_fs_with_connection(self, mock_ftp_fs, ftp_connection):
+    def test_get_fs_with_connection(self, mock_ftp_fs, ftp_connection) -> None:
         ftp_connection("ftp://testuser:testpass@testhost:2121?encoding=cp1251")
 
         get_fs(conn_id=TEST_CONN_ID)
@@ -72,7 +72,7 @@ class TestFtpFilesystem:
         )
 
     @mock.patch(FS_CLASS, autospec=True)
-    def test_get_fs_defaults_to_port_21(self, mock_ftp_fs, ftp_connection):
+    def test_get_fs_defaults_to_port_21(self, mock_ftp_fs, ftp_connection) -> None:
         ftp_connection("ftp://testuser:testpass@testhost")
 
         get_fs(conn_id=TEST_CONN_ID)
@@ -82,7 +82,7 @@ class TestFtpFilesystem:
         )
 
     @mock.patch(FS_CLASS, autospec=True)
-    def test_get_fs_without_connection(self, mock_ftp_fs):
+    def test_get_fs_without_connection(self, mock_ftp_fs) -> None:
         get_fs(conn_id=None, storage_options={"host": "manual-host", "username": "manual-user"})
 
         mock_ftp_fs.assert_called_once_with(host="manual-host", username="manual-user")
@@ -119,7 +119,7 @@ class TestFtpFilesystem:
         )
 
     @mock.patch(FS_CLASS, autospec=True)
-    def test_get_fs_storage_options_override_connection(self, mock_ftp_fs, ftp_connection):
+    def test_get_fs_storage_options_override_connection(self, mock_ftp_fs, ftp_connection) -> None:
         ftp_connection("ftp://testuser:testpass@testhost")
 
         get_fs(conn_id=TEST_CONN_ID, storage_options={"port": 2121, "timeout": 5})
@@ -161,7 +161,7 @@ class TestFtpFilesystem:
             pytest.param("mv", ("/data/a.csv", "/data/b.csv"), id="mv"),
         ],
     )
-    def test_reconnects_when_the_server_dropped_the_connection(self, mock_connect, method, args):
+    def test_reconnects_when_the_server_dropped_the_connection(self, mock_connect, method, args) -> None:
         fs = _LongLivedFTPFileSystem(host="testhost")
         fs.ftp.voidcmd.side_effect = ftplib.error_temp("421 Timeout.")
 
@@ -180,7 +180,7 @@ class TestFtpFilesystem:
         ],
     )
     @mock.patch.object(FTPFileSystem, "ls", autospec=True)
-    def test_reconnects_on_any_dropped_connection_error(self, _mock_parent_ls, mock_connect, error):
+    def test_reconnects_on_any_dropped_connection_error(self, _mock_parent_ls, mock_connect, error) -> None:
         fs = _LongLivedFTPFileSystem(host="testhost")
         fs.ftp.voidcmd.side_effect = error
 
@@ -189,7 +189,7 @@ class TestFtpFilesystem:
         assert mock_connect.call_count == 2
 
     @mock.patch.object(FTPFileSystem, "ls", autospec=True)
-    def test_reconnects_after_a_failed_reconnect(self, _mock_parent_ls, mock_connect):
+    def test_reconnects_after_a_failed_reconnect(self, _mock_parent_ls, mock_connect) -> None:
         """A reconnect that failed leaves an unconnected ``ftplib.FTP`` with no socket behind."""
         fs = _LongLivedFTPFileSystem(host="testhost")
         fs.ftp.sock = None
@@ -200,7 +200,7 @@ class TestFtpFilesystem:
         assert mock_connect.call_count == 2
 
     @pytest.mark.parametrize("method", ["ls", "_open"])
-    def test_keeps_a_live_connection(self, mock_connect, method):
+    def test_keeps_a_live_connection(self, mock_connect, method) -> None:
         fs = _LongLivedFTPFileSystem(host="testhost")
 
         with mock.patch.object(FTPFileSystem, method, autospec=True):
@@ -209,7 +209,7 @@ class TestFtpFilesystem:
         fs.ftp.voidcmd.assert_called_once_with("NOOP")
         assert mock_connect.call_count == 1
 
-    def test_ls_does_not_check_the_connection_on_a_cache_hit(self, mock_connect):
+    def test_ls_does_not_check_the_connection_on_a_cache_hit(self, mock_connect) -> None:
         fs = _LongLivedFTPFileSystem(host="testhost")
         fs.dircache["/data"] = [("file.csv", {"name": "/data/file.csv", "size": 1, "type": "file"})]
 
@@ -235,7 +235,7 @@ class TestFtpFilesystem:
             pytest.param({"listings_expiry_time": 60}, 60, id="storage-option"),
         ],
     )
-    def test_listings_expire(self, mock_connect, ftp_connection, storage_options, expiry):
+    def test_listings_expire(self, mock_connect, ftp_connection, storage_options, expiry) -> None:
         ftp_connection("ftp://testuser:testpass@testhost")
 
         fs = get_fs(conn_id=TEST_CONN_ID, storage_options=storage_options)

@@ -150,7 +150,7 @@ def assert_warning(msg: str, warnings):
         ),
     ],
 )
-def test_get_vertex_ai_http_options(universe_domain, location, expected_base_url):
+def test_get_vertex_ai_http_options(universe_domain, location, expected_base_url) -> None:
     env = {"GOOGLE_CLOUD_UNIVERSE_DOMAIN": universe_domain} if universe_domain else {}
     with mock.patch.dict("os.environ", env, clear=False):
         if universe_domain is None:
@@ -287,7 +287,7 @@ class TestGenAIGeminiAPIHook:
             self.hook = GenAIGeminiAPIHook(gemini_api_key=TEST_API_KEY)
 
     @mock.patch("google.genai.Client")
-    def test_get_genai_client(self, mock_client):
+    def test_get_genai_client(self, mock_client) -> None:
         """Test client initialization with correct parameters."""
         self.hook.get_genai_client()
 
@@ -298,7 +298,7 @@ class TestGenAIGeminiAPIHook:
 
     @mock.patch.dict("os.environ", {"GOOGLE_CLOUD_UNIVERSE_DOMAIN": "googleapis.com"})
     @mock.patch("google.genai.Client")
-    def test_get_genai_client_with_vertexai(self, mock_client):
+    def test_get_genai_client_with_vertexai(self, mock_client) -> None:
         mock_credentials = mock.Mock()
         self.hook.use_vertex_ai = True
         self.hook._project_id = GCP_PROJECT
@@ -330,14 +330,14 @@ class TestGenAIGeminiAPIHook:
 
     @mock.patch.dict("os.environ", {"GOOGLE_CLOUD_UNIVERSE_DOMAIN": TEST_UNIVERSE_DOMAIN})
     @mock.patch("google.genai.Client", autospec=True)
-    def test_get_genai_client_with_api_key_ignores_universe(self, mock_client):
+    def test_get_genai_client_with_api_key_ignores_universe(self, mock_client) -> None:
         """The Gemini Developer API has no universes; the API-key client must not get a Vertex AI base URL."""
         self.hook.get_genai_client()
 
         mock_client.assert_called_once_with(api_key=TEST_API_KEY, vertexai=False)
 
     @mock.patch(GENERATIVE_MODEL_STRING.format("GenAIGeminiAPIHook.get_genai_client"))
-    def test_get_batch_job(self, mock_get_client):
+    def test_get_batch_job(self, mock_get_client) -> None:
         client_mock = mock_get_client.return_value
         client_mock.batches = mock.Mock()
 
@@ -346,7 +346,7 @@ class TestGenAIGeminiAPIHook:
         client_mock.batches.get.assert_called_once_with(name=TEST_JOB_NAME)
 
     @mock.patch(GENERATIVE_MODEL_STRING.format("GenAIGeminiAPIHook.get_genai_client"))
-    def test_list_batch_jobs(self, mock_get_client):
+    def test_list_batch_jobs(self, mock_get_client) -> None:
         client_mock = mock_get_client.return_value
         client_mock.batches = mock.Mock()
 
@@ -355,7 +355,7 @@ class TestGenAIGeminiAPIHook:
         client_mock.batches.list.assert_called_once_with(config=TEST_LIST_BATCH_JOBS_CONFIG)
 
     @mock.patch(GENERATIVE_MODEL_STRING.format("GenAIGeminiAPIHook.get_genai_client"))
-    def test_create_batch_job(self, mock_get_client):
+    def test_create_batch_job(self, mock_get_client) -> None:
         client_mock = mock_get_client.return_value
         client_mock.batches = mock.Mock()
 
@@ -370,7 +370,7 @@ class TestGenAIGeminiAPIHook:
         )
 
     @mock.patch(GENERATIVE_MODEL_STRING.format("GenAIGeminiAPIHook.get_genai_client"))
-    def test_delete_batch_job(self, mock_get_client):
+    def test_delete_batch_job(self, mock_get_client) -> None:
         client_mock = mock_get_client.return_value
         client_mock.batches = mock.Mock()
 
@@ -379,7 +379,7 @@ class TestGenAIGeminiAPIHook:
         client_mock.batches.delete.assert_called_once_with(name=TEST_JOB_NAME)
 
     @mock.patch(GENERATIVE_MODEL_STRING.format("GenAIGeminiAPIHook.get_genai_client"))
-    def test_cancel_batch_job(self, mock_get_client):
+    def test_cancel_batch_job(self, mock_get_client) -> None:
         client_mock = mock_get_client.return_value
         client_mock.batches = mock.Mock()
 
@@ -388,7 +388,7 @@ class TestGenAIGeminiAPIHook:
         client_mock.batches.cancel.assert_called_once_with(name=TEST_JOB_NAME)
 
     @mock.patch(GENERATIVE_MODEL_STRING.format("GenAIGeminiAPIHook.get_genai_client"))
-    def test_create_embeddings_with_inline_source(self, mock_get_client):
+    def test_create_embeddings_with_inline_source(self, mock_get_client) -> None:
         """Test create_embeddings when source is a dict (inline)."""
         client_mock = mock_get_client.return_value
         client_mock.batches = mock.Mock()
@@ -406,7 +406,7 @@ class TestGenAIGeminiAPIHook:
         )
 
     @mock.patch(GENERATIVE_MODEL_STRING.format("GenAIGeminiAPIHook.get_genai_client"))
-    def test_create_embeddings_with_file_source(self, mock_get_client):
+    def test_create_embeddings_with_file_source(self, mock_get_client) -> None:
         """Test create_embeddings when source is a string (file name)."""
         client_mock = mock_get_client.return_value
         client_mock.batches = mock.Mock()
@@ -422,7 +422,7 @@ class TestGenAIGeminiAPIHook:
         )
 
     @mock.patch(GENERATIVE_MODEL_STRING.format("GenAIGeminiAPIHook.get_genai_client"))
-    def test_upload_file_with_provided_config(self, mock_get_client):
+    def test_upload_file_with_provided_config(self, mock_get_client) -> None:
         """Test upload_file when explicit config is provided."""
         client_mock = mock_get_client.return_value
         client_mock.files = mock.Mock()
@@ -434,7 +434,7 @@ class TestGenAIGeminiAPIHook:
         )
 
     @mock.patch(GENERATIVE_MODEL_STRING.format("GenAIGeminiAPIHook.get_genai_client"))
-    def test_upload_file_default_config_generation(self, mock_get_client):
+    def test_upload_file_default_config_generation(self, mock_get_client) -> None:
         """Test that upload_file generates correct config from filename if config is None."""
         client_mock = mock_get_client.return_value
         client_mock.files = mock.Mock()
@@ -447,7 +447,7 @@ class TestGenAIGeminiAPIHook:
         client_mock.files.upload.assert_called_once_with(file=TEST_LOCAL_FILE_PATH, config=expected_config)
 
     @mock.patch(GENERATIVE_MODEL_STRING.format("GenAIGeminiAPIHook.get_genai_client"))
-    def test_get_file(self, mock_get_client):
+    def test_get_file(self, mock_get_client) -> None:
         client_mock = mock_get_client.return_value
         client_mock.files = mock.Mock()
 
@@ -456,7 +456,7 @@ class TestGenAIGeminiAPIHook:
         client_mock.files.get.assert_called_once_with(name=TEST_FILE_NAME)
 
     @mock.patch(GENERATIVE_MODEL_STRING.format("GenAIGeminiAPIHook.get_genai_client"))
-    def test_download_file(self, mock_get_client):
+    def test_download_file(self, mock_get_client) -> None:
         client_mock = mock_get_client.return_value
         client_mock.files = mock.Mock()
 
@@ -465,7 +465,7 @@ class TestGenAIGeminiAPIHook:
         client_mock.files.download.assert_called_once_with(file=TEST_FILE_NAME)
 
     @mock.patch(GENERATIVE_MODEL_STRING.format("GenAIGeminiAPIHook.get_genai_client"))
-    def test_list_files(self, mock_get_client):
+    def test_list_files(self, mock_get_client) -> None:
         client_mock = mock_get_client.return_value
         client_mock.files = mock.Mock()
 
@@ -474,7 +474,7 @@ class TestGenAIGeminiAPIHook:
         client_mock.files.list.assert_called_once()
 
     @mock.patch(GENERATIVE_MODEL_STRING.format("GenAIGeminiAPIHook.get_genai_client"))
-    def test_delete_file(self, mock_get_client):
+    def test_delete_file(self, mock_get_client) -> None:
         client_mock = mock_get_client.return_value
         client_mock.files = mock.Mock()
 
@@ -495,7 +495,7 @@ class TestGenAIGeminiAPIAsyncHook:
     @mock.patch.dict("os.environ", {"GOOGLE_CLOUD_UNIVERSE_DOMAIN": "googleapis.com"})
     @pytest.mark.asyncio
     @mock.patch("google.genai.Client")
-    async def test_get_async_client_with_vertexai(self, mock_client):
+    async def test_get_async_client_with_vertexai(self, mock_client) -> None:
         mock_credentials = mock.Mock()
         mock_sync_hook = mock.Mock()
         mock_sync_hook.get_credentials.return_value = mock_credentials
@@ -533,7 +533,7 @@ class TestGenAIGeminiAPIAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch(GENERATIVE_MODEL_STRING.format("GenAIGeminiAPIAsyncHook.get_async_client"))
-    async def test_get_job(self, mock_client):
+    async def test_get_job(self, mock_client) -> None:
         mock_async_client = AsyncMock()
         mock_client.return_value = mock_async_client
 
@@ -548,7 +548,7 @@ class TestGenAIGeminiAPIAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch(GENERATIVE_MODEL_STRING.format("GenAIGeminiAPIAsyncHook.get_async_client"))
-    async def test_create_batch_job(self, mock_client):
+    async def test_create_batch_job(self, mock_client) -> None:
         mock_async_client = AsyncMock()
         mock_client.return_value = mock_async_client
 
@@ -567,7 +567,7 @@ class TestGenAIGeminiAPIAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch(GENERATIVE_MODEL_STRING.format("GenAIGeminiAPIAsyncHook.get_async_client"))
-    async def test_create_embeddings_job(self, mock_client):
+    async def test_create_embeddings_job(self, mock_client) -> None:
         mock_async_client = AsyncMock()
         mock_client.return_value = mock_async_client
 

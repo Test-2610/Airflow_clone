@@ -53,7 +53,7 @@ def hook_with_mocked_client():
 
 
 class TestAzureAIAgentsHook:
-    def test_connection_form_widgets(self):
+    def test_connection_form_widgets(self) -> None:
         pytest.importorskip("flask_appbuilder")
         widgets = AzureAIAgentsHook.get_connection_form_widgets()
 
@@ -63,7 +63,7 @@ class TestAzureAIAgentsHook:
         assert "managed_identity_client_id" in widgets
         assert "workload_identity_tenant_id" in widgets
 
-    def test_ui_field_behaviour(self):
+    def test_ui_field_behaviour(self) -> None:
         behaviour = AzureAIAgentsHook.get_ui_field_behaviour()
 
         assert behaviour["hidden_fields"] == ["schema", "port"]
@@ -106,7 +106,7 @@ class TestAzureAIAgentsHook:
             (None, "client-secret", "tenant-id"),
         ],
     )
-    def test_get_credential_rejects_partial_service_principal(self, login, password, tenant):
+    def test_get_credential_rejects_partial_service_principal(self, login, password, tenant) -> None:
         conn = Connection(
             conn_id=CONN_ID,
             conn_type="azure_ai_agents",
@@ -174,7 +174,7 @@ class TestAzureAIAgentsHook:
 
     @mock.patch(f"{MODULE}.get_sync_default_azure_credential", autospec=True)
     @mock.patch(f"{MODULE}.AIProjectClient", autospec=True)
-    def test_client_is_cached(self, mock_client_cls, mock_default_credential, create_mock_connection):
+    def test_client_is_cached(self, mock_client_cls, mock_default_credential, create_mock_connection) -> None:
         create_mock_connection(Connection(conn_id=CONN_ID, conn_type="azure_ai_agents", host=ENDPOINT))
         hook = AzureAIAgentsHook(azure_ai_agents_conn_id=CONN_ID)
 
@@ -182,21 +182,21 @@ class TestAzureAIAgentsHook:
         mock_client_cls.assert_called_once()
         mock_default_credential.assert_called_once()
 
-    def test_get_endpoint_hook_endpoint_overrides_connection_endpoint(self, create_mock_connection):
+    def test_get_endpoint_hook_endpoint_overrides_connection_endpoint(self, create_mock_connection) -> None:
         create_mock_connection(Connection(conn_id=CONN_ID, conn_type="azure_ai_agents", host=ENDPOINT))
         endpoint_override = "https://override.services.ai.azure.com/api/projects/project"
         hook = AzureAIAgentsHook(azure_ai_agents_conn_id=CONN_ID, endpoint=endpoint_override)
 
         assert hook._get_endpoint(hook.get_connection(CONN_ID)) == endpoint_override
 
-    def test_get_endpoint_raises_when_endpoint_missing(self, create_mock_connection):
+    def test_get_endpoint_raises_when_endpoint_missing(self, create_mock_connection) -> None:
         create_mock_connection(Connection(conn_id=CONN_ID, conn_type="azure_ai_agents"))
         hook = AzureAIAgentsHook(azure_ai_agents_conn_id=CONN_ID)
 
         with pytest.raises(ValueError, match="Azure AI Foundry project endpoint must be provided"):
             hook._get_endpoint(hook.get_connection(CONN_ID))
 
-    def test_create_agent_version(self, hook_with_mocked_client):
+    def test_create_agent_version(self, hook_with_mocked_client) -> None:
         hook = hook_with_mocked_client
 
         result = hook.create_agent_version(
@@ -216,7 +216,7 @@ class TestAzureAIAgentsHook:
         )
         assert result == hook.get_conn().agents.create_version.return_value
 
-    def test_get_agent_version(self, hook_with_mocked_client):
+    def test_get_agent_version(self, hook_with_mocked_client) -> None:
         hook = hook_with_mocked_client
 
         result = hook.get_agent_version(agent_name=AGENT_NAME, agent_version="1")
@@ -224,7 +224,7 @@ class TestAzureAIAgentsHook:
         hook.get_conn().agents.get_version.assert_called_once_with(agent_name=AGENT_NAME, agent_version="1")
         assert result == hook.get_conn().agents.get_version.return_value
 
-    def test_get_agent(self, hook_with_mocked_client):
+    def test_get_agent(self, hook_with_mocked_client) -> None:
         hook = hook_with_mocked_client
 
         result = hook.get_agent(agent_name=AGENT_NAME)
@@ -233,7 +233,7 @@ class TestAzureAIAgentsHook:
         assert result == hook.get_conn().agents.get.return_value
 
     @pytest.mark.parametrize("force", [False, True])
-    def test_delete_agent(self, hook_with_mocked_client, force):
+    def test_delete_agent(self, hook_with_mocked_client, force) -> None:
         hook = hook_with_mocked_client
 
         result = hook.delete_agent(agent_name=AGENT_NAME, force=force)
@@ -242,7 +242,7 @@ class TestAzureAIAgentsHook:
         assert result == hook.get_conn().agents.delete.return_value
 
     @pytest.mark.parametrize("force", [False, True])
-    def test_delete_agent_version(self, hook_with_mocked_client, force):
+    def test_delete_agent_version(self, hook_with_mocked_client, force) -> None:
         hook = hook_with_mocked_client
 
         result = hook.delete_agent_version(agent_name=AGENT_NAME, agent_version="2", force=force)
@@ -252,37 +252,37 @@ class TestAzureAIAgentsHook:
         )
         assert result == hook.get_conn().agents.delete_version.return_value
 
-    def test_is_agent_version_deleted_when_resource_does_not_exist(self, hook_with_mocked_client):
+    def test_is_agent_version_deleted_when_resource_does_not_exist(self, hook_with_mocked_client) -> None:
         hook = hook_with_mocked_client
         hook.get_conn().agents.get_version.side_effect = ResourceNotFoundError("not found")
 
         assert hook.is_agent_version_deleted(agent_name=AGENT_NAME, agent_version="1") is True
 
-    def test_is_agent_version_deleted_when_status_is_deleted(self, hook_with_mocked_client):
+    def test_is_agent_version_deleted_when_status_is_deleted(self, hook_with_mocked_client) -> None:
         hook = hook_with_mocked_client
         hook.get_conn().agents.get_version.return_value = {"status": "deleted"}
 
         assert hook.is_agent_version_deleted(agent_name=AGENT_NAME, agent_version="1") is True
 
-    def test_is_agent_version_deleted_when_resource_exists(self, hook_with_mocked_client):
+    def test_is_agent_version_deleted_when_resource_exists(self, hook_with_mocked_client) -> None:
         hook = hook_with_mocked_client
         hook.get_conn().agents.get_version.return_value = {"status": "active"}
 
         assert hook.is_agent_version_deleted(agent_name=AGENT_NAME, agent_version="1") is False
 
-    def test_is_agent_deleted_when_resource_does_not_exist(self, hook_with_mocked_client):
+    def test_is_agent_deleted_when_resource_does_not_exist(self, hook_with_mocked_client) -> None:
         hook = hook_with_mocked_client
         hook.get_conn().agents.get.side_effect = ResourceNotFoundError("not found")
 
         assert hook.is_agent_deleted(agent_name=AGENT_NAME) is True
 
-    def test_is_agent_deleted_when_resource_exists(self, hook_with_mocked_client):
+    def test_is_agent_deleted_when_resource_exists(self, hook_with_mocked_client) -> None:
         hook = hook_with_mocked_client
         hook.get_conn().agents.get.return_value = {"name": AGENT_NAME}
 
         assert hook.is_agent_deleted(agent_name=AGENT_NAME) is False
 
-    def test_invoke_agent_responses(self, hook_with_mocked_client):
+    def test_invoke_agent_responses(self, hook_with_mocked_client) -> None:
         hook = hook_with_mocked_client
         openai_client_manager = hook.get_conn().get_openai_client.return_value
         openai_client = openai_client_manager.__enter__.return_value
@@ -302,7 +302,7 @@ class TestAzureAIAgentsHook:
         )
         openai_client_manager.__exit__.assert_called_once_with(None, None, None)
 
-    def test_invoke_agent_responses_without_isolation_key(self, hook_with_mocked_client):
+    def test_invoke_agent_responses_without_isolation_key(self, hook_with_mocked_client) -> None:
         hook = hook_with_mocked_client
         openai_client_manager = hook.get_conn().get_openai_client.return_value
         openai_client = openai_client_manager.__enter__.return_value
@@ -313,7 +313,7 @@ class TestAzureAIAgentsHook:
         openai_client_manager.__exit__.assert_called_once_with(None, None, None)
 
     @mock.patch(f"{MODULE}.HttpRequest", autospec=True)
-    def test_invoke_agent_invocations(self, mock_request_cls, hook_with_mocked_client):
+    def test_invoke_agent_invocations(self, mock_request_cls, hook_with_mocked_client) -> None:
         hook = hook_with_mocked_client
         response = hook.get_conn().send_request.return_value
         response.content = b'{"result": "done"}'
@@ -420,7 +420,7 @@ class TestAzureAIAgentsAsyncHook:
             authority="login.microsoftonline.com",
         )
 
-    async def test_get_async_credential_rejects_partial_service_principal(self):
+    async def test_get_async_credential_rejects_partial_service_principal(self) -> None:
         conn = Connection(
             conn_id=CONN_ID,
             conn_type="azure_ai_agents",
@@ -431,7 +431,7 @@ class TestAzureAIAgentsAsyncHook:
         with pytest.raises(ValueError, match="must all be provided"):
             hook._get_async_credential(conn)
 
-    async def test_async_get_agent_version(self):
+    async def test_async_get_agent_version(self) -> None:
         hook = AzureAIAgentsAsyncHook(azure_ai_agents_conn_id=CONN_ID)
         client = mock.MagicMock()
         client.agents.get_version = mock.AsyncMock(return_value={"version": "1"})
@@ -442,7 +442,7 @@ class TestAzureAIAgentsAsyncHook:
         assert result == {"version": "1"}
         client.agents.get_version.assert_awaited_once_with(agent_name=AGENT_NAME, agent_version="1")
 
-    async def test_close(self):
+    async def test_close(self) -> None:
         hook = AzureAIAgentsAsyncHook(azure_ai_agents_conn_id=CONN_ID)
         client = mock.MagicMock(spec=["close"])
         client.close = mock.AsyncMock()
@@ -458,7 +458,7 @@ class TestAzureAIAgentsAsyncHook:
         assert hook._async_client is None
         assert hook._async_credential is None
 
-    async def test_close_closes_credential_when_client_close_fails(self):
+    async def test_close_closes_credential_when_client_close_fails(self) -> None:
         hook = AzureAIAgentsAsyncHook(azure_ai_agents_conn_id=CONN_ID)
         client = mock.MagicMock(spec=["close"])
         client.close = mock.AsyncMock(side_effect=RuntimeError("client close failed"))

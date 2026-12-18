@@ -40,7 +40,7 @@ class TestQdrantIngestOperator:
         self.mock_context = MagicMock()
         self.channel = "test"
 
-    def test_execute_hello(self):
+    def test_execute_hello(self) -> None:
         collection_name = "test-operator-collection"
         dimensions = 384
         points_count = 100

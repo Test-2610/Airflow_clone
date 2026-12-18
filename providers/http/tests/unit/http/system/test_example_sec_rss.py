@@ -60,7 +60,7 @@ def _build_store(seen_guids: list[str]) -> mock.Mock:
         pytest.param(["one"], [FILING_TWO, FILING_ONE], [FILING_TWO], id="new-filing"),
     ],
 )
-async def test_check_sec_feed_stores_new_filings(seen_guids, filings, expected_new):
+async def test_check_sec_feed_stores_new_filings(seen_guids, filings, expected_new) -> None:
     store = _build_store(seen_guids)
 
     assert await check_sec_feed(_build_response(*filings), store)
@@ -80,7 +80,7 @@ async def test_check_sec_feed_stores_new_filings(seen_guids, filings, expected_n
         pytest.param([], [], id="empty-feed"),
     ],
 )
-async def test_check_sec_feed_ignores_known_filings(seen_guids, filings):
+async def test_check_sec_feed_ignores_known_filings(seen_guids, filings) -> None:
     store = _build_store(seen_guids)
 
     assert not await check_sec_feed(_build_response(*filings), store)
@@ -89,7 +89,7 @@ async def test_check_sec_feed_ignores_known_filings(seen_guids, filings):
 
 
 @pytest.mark.asyncio
-async def test_check_sec_feed_rejects_item_without_guid():
+async def test_check_sec_feed_rejects_item_without_guid() -> None:
     response = mock.Mock(spec=requests.Response)
     response.content = b"<rss><channel><item><title>No GUID</title></item></channel></rss>"
 
@@ -98,6 +98,6 @@ async def test_check_sec_feed_rejects_item_without_guid():
 
 
 @pytest.mark.asyncio
-async def test_check_sec_feed_requires_state_store():
+async def test_check_sec_feed_requires_state_store() -> None:
     with pytest.raises(ValueError, match="requires an asset state store"):
         await check_sec_feed(_build_response(FILING_ONE), None)

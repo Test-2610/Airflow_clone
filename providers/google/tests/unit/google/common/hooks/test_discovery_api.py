@@ -42,7 +42,7 @@ class TestGoogleDiscoveryApiHook:
     @patch("airflow.providers.google.common.hooks.discovery_api.GoogleDiscoveryApiHook.get_client_options")
     @patch("airflow.providers.google.common.hooks.discovery_api.build")
     @patch("airflow.providers.google.common.hooks.discovery_api.GoogleDiscoveryApiHook._authorize")
-    def test_get_conn(self, mock_authorize, mock_build, mock_get_client_options):
+    def test_get_conn(self, mock_authorize, mock_build, mock_get_client_options) -> None:
         google_discovery_api_hook = GoogleDiscoveryApiHook(
             gcp_conn_id="google_test", api_service_name="youtube", api_version="v2"
         )
@@ -59,7 +59,7 @@ class TestGoogleDiscoveryApiHook:
 
     @patch("airflow.providers.google.common.hooks.discovery_api.getattr")
     @patch("airflow.providers.google.common.hooks.discovery_api.GoogleDiscoveryApiHook.get_conn")
-    def test_query(self, mock_get_conn, mock_getattr):
+    def test_query(self, mock_get_conn, mock_getattr) -> None:
         google_discovery_api_hook = GoogleDiscoveryApiHook(
             gcp_conn_id="google_test", api_service_name="analyticsreporting", api_version="v4"
         )
@@ -93,7 +93,7 @@ class TestGoogleDiscoveryApiHook:
 
     @patch("airflow.providers.google.common.hooks.discovery_api.getattr")
     @patch("airflow.providers.google.common.hooks.discovery_api.GoogleDiscoveryApiHook.get_conn")
-    def test_query_with_pagination(self, mock_get_conn, mock_getattr):
+    def test_query_with_pagination(self, mock_get_conn, mock_getattr) -> None:
         google_api_conn_client_sub_call = mock_getattr.return_value.return_value
         mock_getattr.return_value.side_effect = [
             google_api_conn_client_sub_call,

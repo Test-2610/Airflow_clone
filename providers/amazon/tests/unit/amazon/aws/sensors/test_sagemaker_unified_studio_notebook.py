@@ -38,7 +38,7 @@ HOOK_PATH = (
 
 
 class TestSageMakerUnifiedStudioNotebookSensor:
-    def test_init(self):
+    def test_init(self) -> None:
         sensor = SageMakerUnifiedStudioNotebookSensor(
             task_id="test_task",
             domain_identifier=DOMAIN_ID,
@@ -52,7 +52,7 @@ class TestSageMakerUnifiedStudioNotebookSensor:
         assert sensor.notebook_identifier == NOTEBOOK_ID
         assert sensor.endpoint_url is None
 
-    def test_init_with_endpoint_url(self):
+    def test_init_with_endpoint_url(self) -> None:
         sensor = SageMakerUnifiedStudioNotebookSensor(
             task_id="test_task",
             domain_identifier=DOMAIN_ID,
@@ -63,7 +63,7 @@ class TestSageMakerUnifiedStudioNotebookSensor:
         )
         assert sensor.endpoint_url == "https://custom.endpoint.example.com"
 
-    def test_hook_property(self):
+    def test_hook_property(self) -> None:
         from airflow.providers.amazon.aws.hooks.sagemaker_unified_studio_notebook import (
             SageMakerUnifiedStudioNotebookHook,
         )
@@ -80,7 +80,7 @@ class TestSageMakerUnifiedStudioNotebookSensor:
         assert sensor.hook.client_type == "datazone"
 
     @patch(HOOK_PATH, new_callable=PropertyMock)
-    def test_poke_success_state(self, mock_hook_prop):
+    def test_poke_success_state(self, mock_hook_prop) -> None:
         mock_hook_instance = MagicMock()
         mock_hook_prop.return_value = mock_hook_instance
         mock_hook_instance.get_notebook_run.return_value = {"status": "SUCCEEDED"}
@@ -101,7 +101,7 @@ class TestSageMakerUnifiedStudioNotebookSensor:
 
     @pytest.mark.parametrize("status", ["QUEUED", "STARTING", "RUNNING", "STOPPING"])
     @patch(HOOK_PATH, new_callable=PropertyMock)
-    def test_poke_in_progress_states(self, mock_hook_prop, status):
+    def test_poke_in_progress_states(self, mock_hook_prop, status) -> None:
         mock_hook_instance = MagicMock()
         mock_hook_prop.return_value = mock_hook_instance
         mock_hook_instance.get_notebook_run.return_value = {"status": status}
@@ -121,7 +121,7 @@ class TestSageMakerUnifiedStudioNotebookSensor:
         )
 
     @patch(HOOK_PATH, new_callable=PropertyMock)
-    def test_poke_failed_state(self, mock_hook_prop):
+    def test_poke_failed_state(self, mock_hook_prop) -> None:
         mock_hook_instance = MagicMock()
         mock_hook_prop.return_value = mock_hook_instance
         mock_hook_instance.get_notebook_run.return_value = {"status": "FAILED"}
@@ -142,7 +142,7 @@ class TestSageMakerUnifiedStudioNotebookSensor:
         )
 
     @patch(HOOK_PATH, new_callable=PropertyMock)
-    def test_poke_stopped_state(self, mock_hook_prop):
+    def test_poke_stopped_state(self, mock_hook_prop) -> None:
         mock_hook_instance = MagicMock()
         mock_hook_prop.return_value = mock_hook_instance
         mock_hook_instance.get_notebook_run.return_value = {"status": "STOPPED"}
@@ -159,7 +159,7 @@ class TestSageMakerUnifiedStudioNotebookSensor:
             sensor.poke(context=MagicMock(spec=Context))
 
     @patch(HOOK_PATH, new_callable=PropertyMock)
-    def test_poke_unexpected_state(self, mock_hook_prop):
+    def test_poke_unexpected_state(self, mock_hook_prop) -> None:
         mock_hook_instance = MagicMock()
         mock_hook_prop.return_value = mock_hook_instance
         mock_hook_instance.get_notebook_run.return_value = {"status": "UNKNOWN_STATE"}
@@ -178,7 +178,7 @@ class TestSageMakerUnifiedStudioNotebookSensor:
             sensor.poke(context=MagicMock(spec=Context))
 
     @patch(HOOK_PATH, new_callable=PropertyMock)
-    def test_poke_empty_status(self, mock_hook_prop):
+    def test_poke_empty_status(self, mock_hook_prop) -> None:
         mock_hook_instance = MagicMock()
         mock_hook_prop.return_value = mock_hook_instance
         mock_hook_instance.get_notebook_run.return_value = {}
@@ -198,7 +198,7 @@ class TestSageMakerUnifiedStudioNotebookSensor:
 
     @patch(HOOK_PATH, new_callable=PropertyMock)
     @patch.object(SageMakerUnifiedStudioNotebookSensor, "poke", return_value=True)
-    def test_execute_calls_poke_and_reads_outputs(self, mock_poke, mock_hook_prop):
+    def test_execute_calls_poke_and_reads_outputs(self, mock_poke, mock_hook_prop) -> None:
         mock_hook = MagicMock()
         mock_hook_prop.return_value = mock_hook
         mock_hook.get_notebook_outputs.return_value = {"name": "Alice"}
@@ -226,7 +226,7 @@ class TestSageMakerUnifiedStudioNotebookSensor:
 
     @patch(HOOK_PATH, new_callable=PropertyMock)
     @patch.object(SageMakerUnifiedStudioNotebookSensor, "poke", return_value=True)
-    def test_execute_no_outputs_does_not_push_xcom(self, mock_poke, mock_hook_prop):
+    def test_execute_no_outputs_does_not_push_xcom(self, mock_poke, mock_hook_prop) -> None:
         mock_hook = MagicMock()
         mock_hook_prop.return_value = mock_hook
         mock_hook.get_notebook_outputs.return_value = {}
@@ -248,7 +248,7 @@ class TestSageMakerUnifiedStudioNotebookSensor:
 
     @patch(HOOK_PATH, new_callable=PropertyMock)
     @patch.object(SageMakerUnifiedStudioNotebookSensor, "poke", return_value=True)
-    def test_execute_multiple_outputs_pushed_to_xcom(self, mock_poke, mock_hook_prop):
+    def test_execute_multiple_outputs_pushed_to_xcom(self, mock_poke, mock_hook_prop) -> None:
         mock_hook = MagicMock()
         mock_hook_prop.return_value = mock_hook
         mock_hook.get_notebook_outputs.return_value = {"name": "Alice", "age": 42, "dept": "Engineering"}

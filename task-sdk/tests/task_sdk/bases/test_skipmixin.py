@@ -36,7 +36,7 @@ from airflow.sdk.types import RuntimeTaskInstanceProtocol
 
 
 class TestEnsureTasks:
-    def test_filters_non_operators(self):
+    def test_filters_non_operators(self) -> None:
         """Only BaseOperator and MappedOperator instances should be returned."""
         op = MagicMock(spec=BaseOperator)
         mapped = MagicMock(spec=MappedOperator)
@@ -45,12 +45,12 @@ class TestEnsureTasks:
         result = _ensure_tasks([op, mapped, other])
         assert result == [op, mapped]
 
-    def test_empty_input(self):
+    def test_empty_input(self) -> None:
         assert _ensure_tasks([]) == []
 
 
 class TestSkipMixin:
-    def test_skip_pushes_xcom_and_raises(self):
+    def test_skip_pushes_xcom_and_raises(self) -> None:
         """skip() should push skipped task IDs to XCom and raise DownstreamTasksSkipped."""
         mixin = SkipMixin()
         mixin.task_id = "branch_task"
@@ -67,12 +67,12 @@ class TestSkipMixin:
         )
         assert exc_info.value.tasks == ["task1"]
 
-    def test_skip_none_tasks(self):
+    def test_skip_none_tasks(self) -> None:
         """skip() should return None when no tasks are provided."""
         ti = Mock(spec=RuntimeTaskInstanceProtocol)
         assert SkipMixin().skip(ti=ti, tasks=[]) is None
 
-    def test_skip_mapped_task_does_not_raise(self):
+    def test_skip_mapped_task_does_not_raise(self) -> None:
         """skip() should not raise when map_index != -1 (mapped tasks)."""
         mixin = SkipMixin()
         mixin.task_id = "branch_task"
@@ -83,7 +83,7 @@ class TestSkipMixin:
         # Should not raise — mapped tasks are handled by NotPreviouslySkippedDep
         mixin.skip(ti=ti, tasks=[task1])
 
-    def test_skip_without_task_id_does_not_push_xcom(self):
+    def test_skip_without_task_id_does_not_push_xcom(self) -> None:
         """skip() should not push XCom when the mixin has no task_id."""
         mixin = SkipMixin()
         # No task_id attribute set
@@ -96,7 +96,7 @@ class TestSkipMixin:
 
         ti.xcom_push.assert_not_called()
 
-    def test_skip_all_except_with_none_skips_all(self):
+    def test_skip_all_except_with_none_skips_all(self) -> None:
         """skip_all_except(None) should skip all downstream tasks."""
         mixin = SkipMixin()
 
@@ -116,7 +116,7 @@ class TestSkipMixin:
 
         assert set(exc_info.value.tasks) == {("down1", -1), ("down2", -1)}
 
-    def test_skip_all_except_with_string_branch(self):
+    def test_skip_all_except_with_string_branch(self) -> None:
         """skip_all_except('down1') should skip down2 but not down1."""
         mixin = SkipMixin()
 
@@ -142,7 +142,7 @@ class TestSkipMixin:
             value={XCOM_SKIPMIXIN_FOLLOWED: ["down1"]},
         )
 
-    def test_skip_all_except_invalid_type_raises(self):
+    def test_skip_all_except_invalid_type_raises(self) -> None:
         """skip_all_except() should raise when branch_task_ids is an invalid type."""
         mixin = SkipMixin()
         mock_task = MagicMock(spec=BaseOperator)
@@ -152,7 +152,7 @@ class TestSkipMixin:
         with pytest.raises(AirflowException, match="must be either None, a task ID, or an Iterable"):
             mixin.skip_all_except(ti=ti, branch_task_ids=42)
 
-    def test_skip_all_except_invalid_iterable_element_raises(self):
+    def test_skip_all_except_invalid_iterable_element_raises(self) -> None:
         """skip_all_except() should raise when branch_task_ids contains non-string elements."""
         mixin = SkipMixin()
         mock_task = MagicMock(spec=BaseOperator)
@@ -162,7 +162,7 @@ class TestSkipMixin:
         with pytest.raises(AirflowException, match="invalid 'branch_task_ids'"):
             mixin.skip_all_except(ti=ti, branch_task_ids=["task1", 42])
 
-    def test_skip_all_except_invalid_task_id_raises(self):
+    def test_skip_all_except_invalid_task_id_raises(self) -> None:
         """skip_all_except() should raise when branch_task_ids contains non-existent task IDs."""
         mixin = SkipMixin()
 

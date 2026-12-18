@@ -109,7 +109,7 @@ class TestLivyOperator:
     )
     @patch("airflow.providers.apache.livy.operators.livy.LivyHook.post_batch", return_value=BATCH_ID)
     @patch("airflow.providers.apache.livy.operators.livy.LivyHook.get_batch", return_value=GET_BATCH)
-    def test_execution(self, mock_get_batch, mock_post, mock_get, mock_dump_logs):
+    def test_execution(self, mock_get_batch, mock_post, mock_get, mock_dump_logs) -> None:
         task = LivyOperator(
             livy_conn_id="livyunittest",
             file="sparkapp",
@@ -128,7 +128,7 @@ class TestLivyOperator:
 
     @patch("airflow.providers.apache.livy.operators.livy.LivyHook.post_batch")
     @patch("airflow.providers.apache.livy.operators.livy.LivyHook.get_batch", return_value=GET_BATCH)
-    def test_execution_with_extra_options(self, mock_get_batch, mock_post):
+    def test_execution_with_extra_options(self, mock_get_batch, mock_post) -> None:
         extra_options = {"check_response": True}
         task = LivyOperator(
             file="sparkapp", dag=self.dag, task_id="livy_example", extra_options=extra_options
@@ -141,7 +141,7 @@ class TestLivyOperator:
     @patch("airflow.providers.apache.livy.operators.livy.LivyHook.delete_batch")
     @patch("airflow.providers.apache.livy.operators.livy.LivyHook.post_batch", return_value=BATCH_ID)
     @patch("airflow.providers.apache.livy.operators.livy.LivyHook.get_batch", return_value=GET_BATCH)
-    def test_deletion(self, mock_get_batch, mock_post, mock_delete):
+    def test_deletion(self, mock_get_batch, mock_post, mock_delete) -> None:
         task = LivyOperator(
             livy_conn_id="livyunittest", file="sparkapp", dag=self.dag, task_id="livy_example"
         )
@@ -324,7 +324,7 @@ class TestLivyOperator:
 
     @patch("airflow.providers.apache.livy.operators.livy.LivyHook.get_batch", return_value={"appId": APP_ID})
     @patch("airflow.providers.apache.livy.operators.livy.LivyHook.post_batch", return_value=BATCH_ID)
-    def test_execute_complete_success(self, mock_post, mock_get):
+    def test_execute_complete_success(self, mock_post, mock_get) -> None:
         task = LivyOperator(
             livy_conn_id="livyunittest",
             file="sparkapp",
@@ -347,7 +347,7 @@ class TestLivyOperator:
         self.mock_context["ti"].xcom_push.assert_called_once_with(key="app_id", value=APP_ID)
 
     @patch("airflow.providers.apache.livy.operators.livy.LivyHook.post_batch", return_value=BATCH_ID)
-    def test_execute_complete_error(self, mock_post):
+    def test_execute_complete_error(self, mock_post) -> None:
         task = LivyOperator(
             livy_conn_id="livyunittest",
             file="sparkapp",
@@ -370,7 +370,7 @@ class TestLivyOperator:
 
     @patch("airflow.providers.apache.livy.operators.livy.LivyHook.post_batch", return_value=BATCH_ID)
     @patch("airflow.providers.apache.livy.operators.livy.LivyHook.delete_batch")
-    def test_execute_complete_timeout(self, mock_delete, mock_post):
+    def test_execute_complete_timeout(self, mock_delete, mock_post) -> None:
         task = LivyOperator(
             livy_conn_id="livyunittest",
             file="sparkapp",
@@ -593,7 +593,7 @@ class TestLivyOperator:
 
 
 @pytest.mark.db_test
-def test_spark_params_templating(create_task_instance_of_operator, session):
+def test_spark_params_templating(create_task_instance_of_operator, session) -> None:
     ti = create_task_instance_of_operator(
         LivyOperator,
         # Templated fields
@@ -670,7 +670,7 @@ class TestLivyOperatorResumable:
         hook.TERMINAL_STATES = LivyHook.TERMINAL_STATES
         return hook
 
-    def test_first_run_persists_batch_id_before_polling(self):
+    def test_first_run_persists_batch_id_before_polling(self) -> None:
         operator = self._make_operator()
         operator.hook = self._make_hook(batch_id=42)
         task_store = FakeTaskStateStore()
@@ -711,7 +711,7 @@ class TestLivyOperatorResumable:
             operator.hook.post_batch.assert_not_called()
         assert polled == ([] if expect_poll_id is None else [expect_poll_id])
 
-    def test_submits_fresh_when_task_state_store_unavailable(self):
+    def test_submits_fresh_when_task_state_store_unavailable(self) -> None:
         operator = self._make_operator()
         operator.hook = self._make_hook(batch_id=7)
         polled = []
@@ -722,7 +722,7 @@ class TestLivyOperatorResumable:
         operator.hook.post_batch.assert_called_once()
         assert polled == [7]
 
-    def test_durable_false_submits_fresh_and_polls(self):
+    def test_durable_false_submits_fresh_and_polls(self) -> None:
         operator = self._make_operator(durable=False)
         operator.hook = self._make_hook(batch_id=7)
         task_store = FakeTaskStateStore({"livy_batch_id": 1})
@@ -742,7 +742,7 @@ class TestLivyOperatorResumable:
             pytest.param({"livy_batch_id": 7}, "running", 7, id="reconnect"),
         ],
     )
-    def test_returns_batch_id_and_pushes_app_id_once(self, stored, prior_status, expected_batch_id):
+    def test_returns_batch_id_and_pushes_app_id_once(self, stored, prior_status, expected_batch_id) -> None:
         """On reconnect the mixin never calls get_job_result, so the result must not depend on it."""
         operator = self._make_operator()
         operator.hook = self._make_hook()
@@ -756,7 +756,7 @@ class TestLivyOperatorResumable:
         operator.hook.get_batch.assert_called_once_with(expected_batch_id)
         ti.xcom_push.assert_called_once_with(key="app_id", value=APP_ID)
 
-    def test_status_helpers_classify_real_batch_states(self):
+    def test_status_helpers_classify_real_batch_states(self) -> None:
         operator = self._make_operator()
         operator.hook = self._make_hook()
         assert operator.is_job_active("running") is True
@@ -765,13 +765,13 @@ class TestLivyOperatorResumable:
         assert operator.is_job_succeeded("success") is True
         assert operator.is_job_succeeded("dead") is False
 
-    def test_default_args_durable_reaches_operator(self):
+    def test_default_args_durable_reaches_operator(self) -> None:
         operator = LivyOperator(
             task_id="livy_default_args", file="sparkapp.jar", default_args={"durable": False}
         )
         assert operator.durable is False
 
-    def test_get_job_status_reads_batch_state_value(self):
+    def test_get_job_status_reads_batch_state_value(self) -> None:
         operator = self._make_operator()
         hook = self._make_hook()
         hook.get_batch_state.return_value = BatchState.RUNNING
@@ -779,7 +779,7 @@ class TestLivyOperatorResumable:
 
         assert operator.get_job_status(BATCH_ID, {}) == "running"
 
-    def test_poll_until_complete_sets_batch_id_for_on_kill(self):
+    def test_poll_until_complete_sets_batch_id_for_on_kill(self) -> None:
         operator = self._make_operator()
         hook = self._make_hook()
         hook.get_batch_state.return_value = BatchState.SUCCESS

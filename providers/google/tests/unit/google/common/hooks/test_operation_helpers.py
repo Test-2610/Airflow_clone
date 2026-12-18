@@ -33,10 +33,10 @@ def operation():
 
 
 class TestWaitForOperationResult:
-    def test_returns_operation_result(self, operation):
+    def test_returns_operation_result(self, operation) -> None:
         assert OperationHelper.wait_for_operation_result(operation=operation) is operation.result.return_value
 
-    def test_forwards_polling_arguments(self, operation):
+    def test_forwards_polling_arguments(self, operation) -> None:
         polling = mock.MagicMock()
         retry = mock.MagicMock()
 
@@ -46,7 +46,7 @@ class TestWaitForOperationResult:
 
         operation.result.assert_called_once_with(timeout=30, polling=polling, retry=retry)
 
-    def test_wraps_google_api_call_error(self, operation):
+    def test_wraps_google_api_call_error(self, operation) -> None:
         api_error = GoogleAPICallError("boom")
         operation.result.side_effect = api_error
 
@@ -56,7 +56,7 @@ class TestWaitForOperationResult:
         assert exc_info.value.__cause__ is api_error
         operation.exception.assert_not_called()
 
-    def test_raises_operation_exception_for_other_errors(self, operation):
+    def test_raises_operation_exception_for_other_errors(self, operation) -> None:
         operation.result.side_effect = ValueError("unexpected")
         operation.exception.return_value = RuntimeError("operation failed")
 
@@ -75,12 +75,12 @@ class TestWaitForOperation:
             pytest.param(None, None, id="none-preserved"),
         ],
     )
-    def test_normalises_timeout(self, operation, timeout, expected_timeout):
+    def test_normalises_timeout(self, operation, timeout, expected_timeout) -> None:
         OperationHelper().wait_for_operation(operation=operation, timeout=timeout)
 
         operation.result.assert_called_once_with(timeout=expected_timeout, polling=None, retry=None)
 
-    def test_returns_operation_result(self, operation):
+    def test_returns_operation_result(self, operation) -> None:
         result = OperationHelper().wait_for_operation(operation=operation)
 
         assert result is operation.result.return_value

@@ -99,7 +99,7 @@ class TestDataprocHook:
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_client_options"))
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_credentials"))
     @mock.patch(DATAPROC_STRING.format("ClusterControllerClient"))
-    def test_get_cluster_client(self, mock_client, mock_get_credentials, mock_get_client_options):
+    def test_get_cluster_client(self, mock_client, mock_get_credentials, mock_get_client_options) -> None:
         self.hook.get_cluster_client(region=GCP_LOCATION)
         mock_client.assert_called_once_with(
             credentials=mock_get_credentials.return_value,
@@ -143,7 +143,7 @@ class TestDataprocHook:
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_client_options"))
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_credentials"))
     @mock.patch(DATAPROC_STRING.format("JobControllerClient"))
-    def test_get_job_client(self, mock_client, mock_get_credentials, mock_get_client_options):
+    def test_get_job_client(self, mock_client, mock_get_credentials, mock_get_client_options) -> None:
         self.hook.get_job_client(region=GCP_LOCATION)
         mock_client.assert_called_once_with(
             credentials=mock_get_credentials.return_value,
@@ -154,7 +154,7 @@ class TestDataprocHook:
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_client_options"))
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_credentials"))
     @mock.patch(DATAPROC_STRING.format("JobControllerClient"))
-    def test_get_job_client_region(self, mock_client, mock_get_credentials, mock_get_client_options):
+    def test_get_job_client_region(self, mock_client, mock_get_credentials, mock_get_client_options) -> None:
         self.hook.get_job_client(region="region1")
         mock_client.assert_called_once_with(
             credentials=mock_get_credentials.return_value,
@@ -165,7 +165,7 @@ class TestDataprocHook:
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_client_options"))
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_credentials"))
     @mock.patch(DATAPROC_STRING.format("BatchControllerClient"))
-    def test_get_batch_client(self, mock_client, mock_get_credentials, mock_get_client_options):
+    def test_get_batch_client(self, mock_client, mock_get_credentials, mock_get_client_options) -> None:
         self.hook.get_batch_client(region=GCP_LOCATION)
         mock_client.assert_called_once_with(
             credentials=mock_get_credentials.return_value,
@@ -185,7 +185,7 @@ class TestDataprocHook:
         )
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_cluster_client"))
-    def test_create_cluster(self, mock_client):
+    def test_create_cluster(self, mock_client) -> None:
         self.hook.create_cluster(
             project_id=GCP_PROJECT,
             region=GCP_LOCATION,
@@ -237,7 +237,7 @@ class TestDataprocHook:
         )
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_cluster_client"))
-    def test_delete_cluster(self, mock_client):
+    def test_delete_cluster(self, mock_client) -> None:
         self.hook.delete_cluster(project_id=GCP_PROJECT, region=GCP_LOCATION, cluster_name=CLUSTER_NAME)
         mock_client.assert_called_once_with(region=GCP_LOCATION)
         mock_client.return_value.delete_cluster.assert_called_once_with(
@@ -254,7 +254,7 @@ class TestDataprocHook:
         )
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_cluster_client"))
-    def test_diagnose_cluster(self, mock_client):
+    def test_diagnose_cluster(self, mock_client) -> None:
         self.hook.diagnose_cluster(
             project_id=GCP_PROJECT,
             region=GCP_LOCATION,
@@ -277,7 +277,7 @@ class TestDataprocHook:
         )
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_cluster_client"))
-    def test_get_cluster(self, mock_client):
+    def test_get_cluster(self, mock_client) -> None:
         self.hook.get_cluster(project_id=GCP_PROJECT, region=GCP_LOCATION, cluster_name=CLUSTER_NAME)
         mock_client.assert_called_once_with(region=GCP_LOCATION)
         mock_client.return_value.get_cluster.assert_called_once_with(
@@ -292,7 +292,7 @@ class TestDataprocHook:
         )
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_cluster_client"))
-    def test_list_clusters(self, mock_client):
+    def test_list_clusters(self, mock_client) -> None:
         filter_ = "filter"
 
         self.hook.list_clusters(project_id=GCP_PROJECT, region=GCP_LOCATION, filter_=filter_)
@@ -310,7 +310,7 @@ class TestDataprocHook:
         )
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_cluster_client"))
-    def test_update_cluster(self, mock_client):
+    def test_update_cluster(self, mock_client) -> None:
         update_mask = "update-mask"
         self.hook.update_cluster(
             project_id=GCP_PROJECT,
@@ -336,7 +336,7 @@ class TestDataprocHook:
         )
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_cluster_client"))
-    def test_update_cluster_missing_region(self, mock_client):
+    def test_update_cluster_missing_region(self, mock_client) -> None:
         with pytest.raises(TypeError):
             self.hook.update_cluster(
                 project_id=GCP_PROJECT,
@@ -346,7 +346,7 @@ class TestDataprocHook:
             )
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_cluster_client"))
-    def test_start_cluster(self, mock_client):
+    def test_start_cluster(self, mock_client) -> None:
         self.hook.start_cluster(
             region=GCP_LOCATION,
             project_id=GCP_PROJECT,
@@ -367,7 +367,7 @@ class TestDataprocHook:
         )
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_cluster_client"))
-    def test_stop_cluster(self, mock_client):
+    def test_stop_cluster(self, mock_client) -> None:
         self.hook.stop_cluster(
             region=GCP_LOCATION,
             project_id=GCP_PROJECT,
@@ -388,7 +388,7 @@ class TestDataprocHook:
         )
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_template_client"))
-    def test_create_workflow_template(self, mock_client):
+    def test_create_workflow_template(self, mock_client) -> None:
         template = {"test": "test"}
         parent = f"projects/{GCP_PROJECT}/regions/{GCP_LOCATION}"
         self.hook.create_workflow_template(region=GCP_LOCATION, template=template, project_id=GCP_PROJECT)
@@ -397,7 +397,7 @@ class TestDataprocHook:
         )
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_template_client"))
-    def test_instantiate_workflow_template(self, mock_client):
+    def test_instantiate_workflow_template(self, mock_client) -> None:
         template_name = "template_name"
         name = f"projects/{GCP_PROJECT}/regions/{GCP_LOCATION}/workflowTemplates/{template_name}"
         self.hook.instantiate_workflow_template(
@@ -411,12 +411,12 @@ class TestDataprocHook:
         )
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_template_client"))
-    def test_instantiate_workflow_template_missing_region(self, mock_client):
+    def test_instantiate_workflow_template_missing_region(self, mock_client) -> None:
         with pytest.raises(TypeError):
             self.hook.instantiate_workflow_template(template_name="template_name", project_id=GCP_PROJECT)
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_template_client"))
-    def test_instantiate_inline_workflow_template(self, mock_client):
+    def test_instantiate_inline_workflow_template(self, mock_client) -> None:
         template = {"test": "test"}
         parent = f"projects/{GCP_PROJECT}/regions/{GCP_LOCATION}"
         self.hook.instantiate_inline_workflow_template(
@@ -430,12 +430,12 @@ class TestDataprocHook:
         )
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_template_client"))
-    def test_instantiate_inline_workflow_template_missing_region(self, mock_client):
+    def test_instantiate_inline_workflow_template_missing_region(self, mock_client) -> None:
         with pytest.raises(TypeError):
             self.hook.instantiate_inline_workflow_template(template={"test": "test"}, project_id=GCP_PROJECT)
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_job"))
-    def test_wait_for_job(self, mock_get_job):
+    def test_wait_for_job(self, mock_get_job) -> None:
         mock_get_job.side_effect = [
             mock.MagicMock(status=mock.MagicMock(state=JobStatus.State.RUNNING)),
             mock.MagicMock(status=mock.MagicMock(state=JobStatus.State.ERROR)),
@@ -449,12 +449,12 @@ class TestDataprocHook:
         mock_get_job.assert_has_calls(calls)
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_job"))
-    def test_wait_for_job_missing_region(self, mock_get_job):
+    def test_wait_for_job_missing_region(self, mock_get_job) -> None:
         with pytest.raises(TypeError):
             self.hook.wait_for_job(job_id=JOB_ID, project_id=GCP_PROJECT, wait_time=0)
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_job_client"))
-    def test_get_job(self, mock_client):
+    def test_get_job(self, mock_client) -> None:
         self.hook.get_job(region=GCP_LOCATION, job_id=JOB_ID, project_id=GCP_PROJECT)
         mock_client.assert_called_once_with(region=GCP_LOCATION)
         mock_client.return_value.get_job.assert_called_once_with(
@@ -469,12 +469,12 @@ class TestDataprocHook:
         )
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_job_client"))
-    def test_get_job_missing_region(self, mock_client):
+    def test_get_job_missing_region(self, mock_client) -> None:
         with pytest.raises(TypeError):
             self.hook.get_job(job_id=JOB_ID, project_id=GCP_PROJECT)
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_job_client"))
-    def test_submit_job(self, mock_client):
+    def test_submit_job(self, mock_client) -> None:
         self.hook.submit_job(region=GCP_LOCATION, job=JOB, project_id=GCP_PROJECT)
         mock_client.assert_called_once_with(region=GCP_LOCATION)
         mock_client.return_value.submit_job.assert_called_once_with(
@@ -490,12 +490,12 @@ class TestDataprocHook:
         )
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_job_client"))
-    def test_submit_job_missing_region(self, mock_client):
+    def test_submit_job_missing_region(self, mock_client) -> None:
         with pytest.raises(TypeError):
             self.hook.submit_job(job=JOB, project_id=GCP_PROJECT)
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_job_client"))
-    def test_cancel_job(self, mock_client):
+    def test_cancel_job(self, mock_client) -> None:
         self.hook.cancel_job(region=GCP_LOCATION, job_id=JOB_ID, project_id=GCP_PROJECT)
         mock_client.assert_called_once_with(region=GCP_LOCATION)
         mock_client.return_value.cancel_job.assert_called_once_with(
@@ -510,7 +510,7 @@ class TestDataprocHook:
         )
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_batch_client"))
-    def test_create_batch(self, mock_client):
+    def test_create_batch(self, mock_client) -> None:
         self.hook.create_batch(
             project_id=GCP_PROJECT,
             region=GCP_LOCATION,
@@ -531,7 +531,7 @@ class TestDataprocHook:
         )
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_batch"))
-    def test_wait_for_batch(self, mock_batch):
+    def test_wait_for_batch(self, mock_batch) -> None:
         mock_batch.return_value = Batch(state=Batch.State.SUCCEEDED)
         result: Batch = self.hook.wait_for_batch(
             batch_id=BATCH_ID,
@@ -553,7 +553,7 @@ class TestDataprocHook:
         assert result.state == Batch.State.SUCCEEDED
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_batch_client"))
-    def test_delete_batch(self, mock_client):
+    def test_delete_batch(self, mock_client) -> None:
         self.hook.delete_batch(
             batch_id=BATCH_ID,
             region=GCP_LOCATION,
@@ -570,7 +570,7 @@ class TestDataprocHook:
         )
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_batch_client"))
-    def test_get_batch(self, mock_client):
+    def test_get_batch(self, mock_client) -> None:
         self.hook.get_batch(
             batch_id=BATCH_ID,
             region=GCP_LOCATION,
@@ -587,7 +587,7 @@ class TestDataprocHook:
         )
 
     @mock.patch(DATAPROC_STRING.format("DataprocHook.get_batch_client"))
-    def test_list_batches(self, mock_client):
+    def test_list_batches(self, mock_client) -> None:
         self.hook.list_batches(
             project_id=GCP_PROJECT,
             region=GCP_LOCATION,
@@ -615,7 +615,7 @@ class TestDataprocAsyncHook:
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_sync_hook"))
     @mock.patch(DATAPROC_STRING.format("ClusterControllerAsyncClient"))
-    async def test_get_cluster_client(self, mock_client, mock_get_sync_hook):
+    async def test_get_cluster_client(self, mock_client, mock_get_sync_hook) -> None:
         mock_sync_hook = mock.MagicMock()
         mock_get_sync_hook.return_value = mock_sync_hook
         mock_sync_hook.get_credentials.return_value = mock.MagicMock()
@@ -630,7 +630,7 @@ class TestDataprocAsyncHook:
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_sync_hook"))
     @mock.patch(DATAPROC_STRING.format("ClusterControllerAsyncClient"))
-    async def test_get_cluster_client_region(self, mock_client, mock_get_sync_hook):
+    async def test_get_cluster_client_region(self, mock_client, mock_get_sync_hook) -> None:
         mock_sync_hook = mock.MagicMock()
         mock_get_sync_hook.return_value = mock_sync_hook
         mock_sync_hook.get_credentials.return_value = mock.MagicMock()
@@ -645,7 +645,7 @@ class TestDataprocAsyncHook:
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_sync_hook"))
     @mock.patch(DATAPROC_STRING.format("WorkflowTemplateServiceAsyncClient"))
-    async def test_get_template_client_global(self, mock_client, mock_get_sync_hook):
+    async def test_get_template_client_global(self, mock_client, mock_get_sync_hook) -> None:
         mock_sync_hook = mock.MagicMock()
         mock_get_sync_hook.return_value = mock_sync_hook
         mock_sync_hook.get_credentials.return_value = mock.MagicMock()
@@ -660,7 +660,7 @@ class TestDataprocAsyncHook:
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_sync_hook"))
     @mock.patch(DATAPROC_STRING.format("WorkflowTemplateServiceAsyncClient"))
-    async def test_get_template_client_region(self, mock_client, mock_get_sync_hook):
+    async def test_get_template_client_region(self, mock_client, mock_get_sync_hook) -> None:
         mock_sync_hook = mock.MagicMock()
         mock_get_sync_hook.return_value = mock_sync_hook
         mock_sync_hook.get_credentials.return_value = mock.MagicMock()
@@ -675,7 +675,7 @@ class TestDataprocAsyncHook:
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_sync_hook"))
     @mock.patch(DATAPROC_STRING.format("JobControllerAsyncClient"))
-    async def test_get_job_client(self, mock_client, mock_get_sync_hook):
+    async def test_get_job_client(self, mock_client, mock_get_sync_hook) -> None:
         mock_sync_hook = mock.MagicMock()
         mock_get_sync_hook.return_value = mock_sync_hook
         mock_sync_hook.get_credentials.return_value = mock.MagicMock()
@@ -690,7 +690,7 @@ class TestDataprocAsyncHook:
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_sync_hook"))
     @mock.patch(DATAPROC_STRING.format("JobControllerAsyncClient"))
-    async def test_get_job_client_region(self, mock_client, mock_get_sync_hook):
+    async def test_get_job_client_region(self, mock_client, mock_get_sync_hook) -> None:
         mock_sync_hook = mock.MagicMock()
         mock_get_sync_hook.return_value = mock_sync_hook
         mock_sync_hook.get_credentials.return_value = mock.MagicMock()
@@ -705,7 +705,7 @@ class TestDataprocAsyncHook:
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_sync_hook"))
     @mock.patch(DATAPROC_STRING.format("BatchControllerAsyncClient"))
-    async def test_get_batch_client(self, mock_client, mock_get_sync_hook):
+    async def test_get_batch_client(self, mock_client, mock_get_sync_hook) -> None:
         mock_sync_hook = mock.MagicMock()
         mock_get_sync_hook.return_value = mock_sync_hook
         mock_sync_hook.get_credentials.return_value = mock.MagicMock()
@@ -720,7 +720,7 @@ class TestDataprocAsyncHook:
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_sync_hook"))
     @mock.patch(DATAPROC_STRING.format("BatchControllerAsyncClient"))
-    async def test_get_batch_client_region(self, mock_client, mock_get_sync_hook):
+    async def test_get_batch_client_region(self, mock_client, mock_get_sync_hook) -> None:
         mock_sync_hook = mock.MagicMock()
         mock_get_sync_hook.return_value = mock_sync_hook
         mock_sync_hook.get_credentials.return_value = mock.MagicMock()
@@ -734,7 +734,7 @@ class TestDataprocAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_cluster_client"))
-    async def test_create_cluster(self, mock_client):
+    async def test_create_cluster(self, mock_client) -> None:
         mock_cluster_client = AsyncMock(ClusterControllerAsyncClient)
         mock_client.return_value = mock_cluster_client
         await self.hook.create_cluster(
@@ -759,7 +759,7 @@ class TestDataprocAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_cluster_client"))
-    async def test_delete_cluster(self, mock_client):
+    async def test_delete_cluster(self, mock_client) -> None:
         mock_cluster_client = AsyncMock(ClusterControllerAsyncClient)
         mock_client.return_value = mock_cluster_client
         await self.hook.delete_cluster(project_id=GCP_PROJECT, region=GCP_LOCATION, cluster_name=CLUSTER_NAME)
@@ -779,7 +779,7 @@ class TestDataprocAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_cluster_client"))
-    async def test_diagnose_cluster(self, mock_client):
+    async def test_diagnose_cluster(self, mock_client) -> None:
         mock_cluster_client = AsyncMock(ClusterControllerAsyncClient)
         mock_client.return_value = mock_cluster_client
         await self.hook.diagnose_cluster(
@@ -803,7 +803,7 @@ class TestDataprocAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_cluster_client"))
-    async def test_get_cluster(self, mock_client):
+    async def test_get_cluster(self, mock_client) -> None:
         mock_cluster_client = AsyncMock(ClusterControllerAsyncClient)
         mock_client.return_value = mock_cluster_client
         await self.hook.get_cluster(project_id=GCP_PROJECT, region=GCP_LOCATION, cluster_name=CLUSTER_NAME)
@@ -821,7 +821,7 @@ class TestDataprocAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_cluster_client"))
-    async def test_list_clusters(self, mock_client):
+    async def test_list_clusters(self, mock_client) -> None:
         filter_ = "filter"
         mock_cluster_client = AsyncMock(ClusterControllerAsyncClient)
         mock_client.return_value = mock_cluster_client
@@ -841,7 +841,7 @@ class TestDataprocAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_cluster_client"))
-    async def test_update_cluster(self, mock_client):
+    async def test_update_cluster(self, mock_client) -> None:
         update_mask = "update-mask"
         mock_cluster_client = AsyncMock(ClusterControllerAsyncClient)
         mock_client.return_value = mock_cluster_client
@@ -869,7 +869,7 @@ class TestDataprocAsyncHook:
         )
 
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_cluster_client"))
-    def test_update_cluster_missing_region(self, mock_client):
+    def test_update_cluster_missing_region(self, mock_client) -> None:
         with pytest.raises(TypeError):
             self.hook.update_cluster(
                 project_id=GCP_PROJECT,
@@ -880,7 +880,7 @@ class TestDataprocAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_template_client"))
-    async def test_create_workflow_template(self, mock_client):
+    async def test_create_workflow_template(self, mock_client) -> None:
         template = {"test": "test"}
         parent = f"projects/{GCP_PROJECT}/regions/{GCP_LOCATION}"
         mock_template_client = AsyncMock(WorkflowTemplateServiceAsyncClient)
@@ -894,7 +894,7 @@ class TestDataprocAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_template_client"))
-    async def test_instantiate_workflow_template(self, mock_client):
+    async def test_instantiate_workflow_template(self, mock_client) -> None:
         template_name = "template_name"
         name = f"projects/{GCP_PROJECT}/regions/{GCP_LOCATION}/workflowTemplates/{template_name}"
         mock_template_client = AsyncMock(WorkflowTemplateServiceAsyncClient)
@@ -912,7 +912,7 @@ class TestDataprocAsyncHook:
     @pytest.mark.db_test
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_operation"))
-    async def test_get_operation(self, mock_client):
+    async def test_get_operation(self, mock_client) -> None:
         mock_client.return_value = None
         hook = DataprocAsyncHook(gcp_conn_id="google_cloud_default", impersonation_chain=None)
         await hook.get_operation(region=GCP_LOCATION, operation_name="operation_name")
@@ -920,13 +920,13 @@ class TestDataprocAsyncHook:
         mock_client.assert_called_with(region=GCP_LOCATION, operation_name="operation_name")
 
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_template_client"))
-    def test_instantiate_workflow_template_missing_region(self, mock_client):
+    def test_instantiate_workflow_template_missing_region(self, mock_client) -> None:
         with pytest.raises(TypeError):
             self.hook.instantiate_workflow_template(template_name="template_name", project_id=GCP_PROJECT)
 
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_template_client"))
-    async def test_instantiate_inline_workflow_template(self, mock_client):
+    async def test_instantiate_inline_workflow_template(self, mock_client) -> None:
         template = {"test": "test"}
         parent = f"projects/{GCP_PROJECT}/regions/{GCP_LOCATION}"
         mock_template_client = AsyncMock(WorkflowTemplateServiceAsyncClient)
@@ -942,13 +942,13 @@ class TestDataprocAsyncHook:
         )
 
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_template_client"))
-    def test_instantiate_inline_workflow_template_missing_region(self, mock_client):
+    def test_instantiate_inline_workflow_template_missing_region(self, mock_client) -> None:
         with pytest.raises(TypeError):
             self.hook.instantiate_inline_workflow_template(template={"test": "test"}, project_id=GCP_PROJECT)
 
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_job_client"))
-    async def test_get_job(self, mock_client):
+    async def test_get_job(self, mock_client) -> None:
         mock_job_client = AsyncMock(JobControllerAsyncClient)
         mock_client.return_value = mock_job_client
         await self.hook.get_job(region=GCP_LOCATION, job_id=JOB_ID, project_id=GCP_PROJECT)
@@ -965,13 +965,13 @@ class TestDataprocAsyncHook:
         )
 
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_job_client"))
-    def test_get_job_missing_region(self, mock_client):
+    def test_get_job_missing_region(self, mock_client) -> None:
         with pytest.raises(TypeError):
             self.hook.get_job(job_id=JOB_ID, project_id=GCP_PROJECT)
 
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_job_client"))
-    async def test_submit_job(self, mock_client):
+    async def test_submit_job(self, mock_client) -> None:
         mock_job_client = AsyncMock(JobControllerAsyncClient)
         mock_client.return_value = mock_job_client
         await self.hook.submit_job(region=GCP_LOCATION, job=JOB, project_id=GCP_PROJECT)
@@ -989,13 +989,13 @@ class TestDataprocAsyncHook:
         )
 
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_job_client"))
-    def test_submit_job_missing_region(self, mock_client):
+    def test_submit_job_missing_region(self, mock_client) -> None:
         with pytest.raises(TypeError):
             self.hook.submit_job(job=JOB, project_id=GCP_PROJECT)
 
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_job_client"))
-    async def test_cancel_job(self, mock_client):
+    async def test_cancel_job(self, mock_client) -> None:
         mock_job_client = AsyncMock(JobControllerAsyncClient)
         mock_client.return_value = mock_job_client
         await self.hook.cancel_job(region=GCP_LOCATION, job_id=JOB_ID, project_id=GCP_PROJECT)
@@ -1013,7 +1013,7 @@ class TestDataprocAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_batch_client"))
-    async def test_create_batch(self, mock_client):
+    async def test_create_batch(self, mock_client) -> None:
         mock_batch_client = AsyncMock(BatchControllerAsyncClient)
         mock_client.return_value = mock_batch_client
         await self.hook.create_batch(
@@ -1037,7 +1037,7 @@ class TestDataprocAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_batch_client"))
-    async def test_delete_batch(self, mock_client):
+    async def test_delete_batch(self, mock_client) -> None:
         mock_batch_client = AsyncMock(BatchControllerAsyncClient)
         mock_client.return_value = mock_batch_client
         await self.hook.delete_batch(
@@ -1057,7 +1057,7 @@ class TestDataprocAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_batch_client"))
-    async def test_get_batch(self, mock_client):
+    async def test_get_batch(self, mock_client) -> None:
         mock_batch_client = AsyncMock(BatchControllerAsyncClient)
         mock_client.return_value = mock_batch_client
         await self.hook.get_batch(
@@ -1078,7 +1078,7 @@ class TestDataprocAsyncHook:
     @pytest.mark.asyncio
     @mock.patch("asyncio.sleep", new_callable=AsyncMock, spec=True)
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_batch_client"), autospec=True)
-    async def test_get_batch_retries_on_service_unavailable(self, mock_client, mock_sleep):
+    async def test_get_batch_retries_on_service_unavailable(self, mock_client, mock_sleep) -> None:
         mock_batch_client = AsyncMock(BatchControllerAsyncClient)
         mock_client.return_value = mock_batch_client
         expected_batch = mock.MagicMock(spec=Batch)
@@ -1092,7 +1092,7 @@ class TestDataprocAsyncHook:
     @pytest.mark.asyncio
     @mock.patch("asyncio.sleep", new_callable=AsyncMock, spec=True)
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_batch_client"), autospec=True)
-    async def test_get_batch_does_not_retry_permission_denied(self, mock_client, mock_sleep):
+    async def test_get_batch_does_not_retry_permission_denied(self, mock_client, mock_sleep) -> None:
         mock_batch_client = AsyncMock(BatchControllerAsyncClient)
         mock_client.return_value = mock_batch_client
         mock_batch_client.get_batch.side_effect = PermissionDenied("denied")
@@ -1104,7 +1104,7 @@ class TestDataprocAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch(DATAPROC_STRING.format("DataprocAsyncHook.get_batch_client"))
-    async def test_list_batches(self, mock_client):
+    async def test_list_batches(self, mock_client) -> None:
         mock_batch_client = AsyncMock(BatchControllerAsyncClient)
         mock_client.return_value = mock_batch_client
         await self.hook.list_batches(
@@ -1139,7 +1139,7 @@ class TestDataProcJobBuilder:
 
     @pytest.mark.parametrize("job_name", [TASK_ID, f"group.{TASK_ID}"])
     @mock.patch(DATAPROC_STRING.format("uuid.uuid4"))
-    def test_init(self, mock_uuid, job_name):
+    def test_init(self, mock_uuid, job_name) -> None:
         mock_uuid.return_value = "uuid"
         properties = {"test": "test"}
         expected_job_id = f"{job_name}_{mock_uuid.return_value}".replace(".", "_")
@@ -1160,23 +1160,23 @@ class TestDataProcJobBuilder:
         )
         assert expected_job == builder.job
 
-    def test_add_labels(self):
+    def test_add_labels(self) -> None:
         labels = {"key": "value"}
         self.builder.add_labels(labels)
         assert "key" in self.builder.job["job"]["labels"]
         assert self.builder.job["job"]["labels"]["key"] == "value"
 
-    def test_add_variables(self):
+    def test_add_variables(self) -> None:
         variables = ["variable"]
         self.builder.add_variables(variables)
         assert variables == self.builder.job["job"][self.job_type]["script_variables"]
 
-    def test_add_args(self):
+    def test_add_args(self) -> None:
         args = ["args"]
         self.builder.add_args(args)
         assert args == self.builder.job["job"][self.job_type]["args"]
 
-    def test_add_query(self):
+    def test_add_query(self) -> None:
         query1 = "query1"
         self.builder.add_query(query1)
         query2 = "query2"
@@ -1188,46 +1188,46 @@ class TestDataProcJobBuilder:
             "queries": [query1, query2] + new_queries
         }
 
-    def test_add_query_uri(self):
+    def test_add_query_uri(self) -> None:
         query_uri = "query_uri"
         self.builder.add_query_uri(query_uri)
         assert query_uri == self.builder.job["job"][self.job_type]["query_file_uri"]
 
-    def test_add_jar_file_uris(self):
+    def test_add_jar_file_uris(self) -> None:
         jar_file_uris = ["jar_file_uris"]
         self.builder.add_jar_file_uris(jar_file_uris)
         assert jar_file_uris == self.builder.job["job"][self.job_type]["jar_file_uris"]
 
-    def test_add_archive_uris(self):
+    def test_add_archive_uris(self) -> None:
         archive_uris = ["archive_uris"]
         self.builder.add_archive_uris(archive_uris)
         assert archive_uris == self.builder.job["job"][self.job_type]["archive_uris"]
 
-    def test_add_file_uris(self):
+    def test_add_file_uris(self) -> None:
         file_uris = ["file_uris"]
         self.builder.add_file_uris(file_uris)
         assert file_uris == self.builder.job["job"][self.job_type]["file_uris"]
 
-    def test_add_python_file_uris(self):
+    def test_add_python_file_uris(self) -> None:
         python_file_uris = ["python_file_uris"]
         self.builder.add_python_file_uris(python_file_uris)
         assert python_file_uris == self.builder.job["job"][self.job_type]["python_file_uris"]
 
-    def test_set_main_error(self):
+    def test_set_main_error(self) -> None:
         with pytest.raises(ValueError, match="Set either main_jar or main_class"):
             self.builder.set_main("test", "test")
 
-    def test_set_main_class(self):
+    def test_set_main_class(self) -> None:
         main = "main"
         self.builder.set_main(main_class=main, main_jar=None)
         assert main == self.builder.job["job"][self.job_type]["main_class"]
 
-    def test_set_main_jar(self):
+    def test_set_main_jar(self) -> None:
         main = "main"
         self.builder.set_main(main_class=None, main_jar=main)
         assert main == self.builder.job["job"][self.job_type]["main_jar_file_uri"]
 
-    def test_set_python_main(self):
+    def test_set_python_main(self) -> None:
         main = "main"
         self.builder.set_python_main(main)
         assert main == self.builder.job["job"][self.job_type]["main_python_file_uri"]
@@ -1242,7 +1242,7 @@ class TestDataProcJobBuilder:
         ],
     )
     @mock.patch(DATAPROC_STRING.format("uuid.uuid4"))
-    def test_set_job_name(self, mock_uuid, job_name):
+    def test_set_job_name(self, mock_uuid, job_name) -> None:
         uuid = "test_uuid"
         expected_job_name = f"{job_name}_{uuid[:8]}".replace(".", "_")
         mock_uuid.return_value = uuid
@@ -1250,5 +1250,5 @@ class TestDataProcJobBuilder:
         assert expected_job_name == self.builder.job["job"]["reference"]["job_id"]
         assert len(self.builder.job["job"]["reference"]["job_id"]) == len(job_name) + 9
 
-    def test_build(self):
+    def test_build(self) -> None:
         assert self.builder.job == self.builder.build()

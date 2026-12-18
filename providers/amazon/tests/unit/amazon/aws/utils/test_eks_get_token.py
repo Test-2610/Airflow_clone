@@ -71,7 +71,7 @@ class TestGetEksToken:
             ],
         ],
     )
-    def test_run(self, args, expected_region_name):
+    def test_run(self, args, expected_region_name) -> None:
         # Instead of trying to mock deep into the CLI execution context, mock the main function itself
         with mock.patch(
             "airflow.providers.amazon.aws.utils.eks_get_token.fetch_access_token_for_cluster"
@@ -111,7 +111,7 @@ class TestGetEksToken:
 
     @mock.patch("airflow.providers.amazon.aws.utils.eks_get_token.RequestSigner")
     @mock.patch("boto3.Session")
-    def test_fetch_access_token_for_cluster(self, mock_session, mock_signer):
+    def test_fetch_access_token_for_cluster(self, mock_session, mock_signer) -> None:
         """Test the standalone fetch_access_token_for_cluster function."""
         from airflow.providers.amazon.aws.utils.eks_get_token import fetch_access_token_for_cluster
 
@@ -163,7 +163,7 @@ class TestGetEksToken:
 
     @mock.patch("airflow.providers.amazon.aws.utils.eks_get_token.RequestSigner")
     @mock.patch("boto3.Session")
-    def test_fetch_access_token_for_cluster_uses_provided_session(self, mock_session, mock_signer):
+    def test_fetch_access_token_for_cluster_uses_provided_session(self, mock_session, mock_signer) -> None:
         from airflow.providers.amazon.aws.utils.eks_get_token import fetch_access_token_for_cluster
 
         mock_signer.return_value.generate_presigned_url.return_value = "http://example.com"
@@ -178,7 +178,7 @@ class TestGetEksToken:
         session.client.assert_called_once_with("eks")
 
 
-def test_fetch_access_token_for_cluster_never_writes_env(monkeypatch):
+def test_fetch_access_token_for_cluster_never_writes_env(monkeypatch) -> None:
     from airflow.providers.amazon.aws.utils.eks_get_token import fetch_access_token_for_cluster
 
     monkeypatch.setenv("AWS_STS_REGIONAL_ENDPOINTS", "legacy")

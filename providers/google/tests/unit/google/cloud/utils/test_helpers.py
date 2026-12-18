@@ -22,22 +22,22 @@ from airflow.providers.google.cloud.utils.helpers import normalize_directory_pat
 
 
 class TestHelpers:
-    def test_normalize_directory_path(self):
+    def test_normalize_directory_path(self) -> None:
         assert normalize_directory_path("dir_path") == "dir_path/"
         assert normalize_directory_path("dir_path/") == "dir_path/"
         assert normalize_directory_path(None) is None
 
-    def test_resource_path_to_dict(self):
+    def test_resource_path_to_dict(self) -> None:
         resource_name = "key1/value1/key2/value2"
         expected_dict = {"key1": "value1", "key2": "value2"}
         actual_dict = resource_path_to_dict(resource_name=resource_name)
         assert set(actual_dict.items()) == set(expected_dict.items())
 
-    def test_resource_path_to_dict_empty(self):
+    def test_resource_path_to_dict_empty(self) -> None:
         resource_name = ""
         expected_dict = {}
         assert resource_path_to_dict(resource_name=resource_name) == expected_dict
 
-    def test_resource_path_to_dict_fail(self):
+    def test_resource_path_to_dict_fail(self) -> None:
         with pytest.raises(ValueError, match="Invalid resource_name."):
             resource_path_to_dict(resource_name="key/value/key")

@@ -33,7 +33,7 @@ class TestMetadataConnectionSecret:
         "db": "somedb",
     }
 
-    def test_should_not_generate_a_document_if_using_existing_secret(self):
+    def test_should_not_generate_a_document_if_using_existing_secret(self) -> None:
         docs = render_chart(
             values={"data": {"metadataSecretName": "foo"}},
             show_only=["templates/secrets/metadata-connection-secret.yaml"],
@@ -49,7 +49,7 @@ class TestMetadataConnectionSecret:
         encoded_connection = jmespath.search("data.connection", docs[0])
         return base64.b64decode(encoded_connection).decode()
 
-    def test_default_connection(self):
+    def test_default_connection(self) -> None:
         connection = self._get_connection({})
 
         assert (
@@ -57,7 +57,7 @@ class TestMetadataConnectionSecret:
             == "postgresql://postgres:postgres@release-name-postgresql.default:5432/postgres?sslmode=disable"
         )
 
-    def test_should_set_pgbouncer_overrides_when_enabled(self):
+    def test_should_set_pgbouncer_overrides_when_enabled(self) -> None:
         values = {"pgbouncer": {"enabled": True}}
         connection = self._get_connection(values)
 
@@ -67,7 +67,7 @@ class TestMetadataConnectionSecret:
             "/release-name-metadata?sslmode=disable"
         )
 
-    def test_should_set_pgbouncer_overrides_with_non_chart_database_when_enabled(self):
+    def test_should_set_pgbouncer_overrides_with_non_chart_database_when_enabled(self) -> None:
         values = {
             "pgbouncer": {"enabled": True},
             "data": {"metadataConnection": {**self.non_chart_database_values}},
@@ -80,7 +80,7 @@ class TestMetadataConnectionSecret:
             "/release-name-metadata?sslmode=disable"
         )
 
-    def test_should_correctly_use_non_chart_database(self):
+    def test_should_correctly_use_non_chart_database(self) -> None:
         values = {
             "data": {
                 "metadataConnection": {
@@ -93,7 +93,7 @@ class TestMetadataConnectionSecret:
 
         assert connection == "postgresql://someuser:somepass@somehost:7777/somedb?sslmode=require"
 
-    def test_should_support_non_postgres_db(self):
+    def test_should_support_non_postgres_db(self) -> None:
         values = {
             "data": {
                 "metadataConnection": {
@@ -107,7 +107,7 @@ class TestMetadataConnectionSecret:
         # sslmode is only added for postgresql
         assert connection == "mysql://someuser:somepass@somehost:7777/somedb"
 
-    def test_should_correctly_handle_password_with_special_characters(self):
+    def test_should_correctly_handle_password_with_special_characters(self) -> None:
         values = {
             "data": {
                 "metadataConnection": {
@@ -125,7 +125,7 @@ class TestMetadataConnectionSecret:
             "somedb?sslmode=disable"
         )
 
-    def test_tpl_rendered_user_and_db(self):
+    def test_tpl_rendered_user_and_db(self) -> None:
         """Test that metadataConnection.user and .db support tpl rendering."""
         connection = self._get_connection(
             {
@@ -145,7 +145,7 @@ class TestMetadataConnectionSecret:
         assert "release-name-dbuser" in connection
         assert "release-name-mydb" in connection
 
-    def test_tpl_rendered_user_and_db_plain_values(self):
+    def test_tpl_rendered_user_and_db_plain_values(self) -> None:
         """Test that plain (non-template) user and db still work after tpl rendering."""
         connection = self._get_connection(
             {
@@ -165,7 +165,7 @@ class TestMetadataConnectionSecret:
         assert "plainuser" in connection
         assert "plaindb" in connection
 
-    def test_should_add_annotations_to_metadata_connection_secret(self):
+    def test_should_add_annotations_to_metadata_connection_secret(self) -> None:
         docs = render_chart(
             values={
                 "data": {

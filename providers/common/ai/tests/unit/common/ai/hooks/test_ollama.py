@@ -40,24 +40,24 @@ class TestBuildNativeRoot:
             "http://h:11434/",
         ],
     )
-    def test_returns_server_root(self, base_url):
+    def test_returns_server_root(self, base_url) -> None:
         assert build_ollama_native_root(base_url) == "http://h:11434"
 
 
 class TestOllamaBackendBaseUrl:
-    def test_none_base_url_falls_back_to_ollama_base_url_env(self, monkeypatch):
+    def test_none_base_url_falls_back_to_ollama_base_url_env(self, monkeypatch) -> None:
         monkeypatch.setenv("OLLAMA_BASE_URL", "http://env-ollama:11434/v1")
 
         assert OllamaBackend(base_url=None, model_name="llama3").root == "http://env-ollama:11434"
 
-    def test_explicit_base_url_wins_over_ollama_base_url_env(self, monkeypatch):
+    def test_explicit_base_url_wins_over_ollama_base_url_env(self, monkeypatch) -> None:
         monkeypatch.setenv("OLLAMA_BASE_URL", "http://env-ollama:11434/v1")
 
         assert OllamaBackend(base_url="http://h:11434", model_name="llama3").root == "http://h:11434"
 
     @pytest.mark.parametrize("base_url", [None, ""], ids=["base-url-none", "base-url-empty"])
     @pytest.mark.parametrize("env_value", [None, ""], ids=["env-unset", "env-empty"])
-    def test_missing_base_url_and_env_raises_value_error(self, monkeypatch, base_url, env_value):
+    def test_missing_base_url_and_env_raises_value_error(self, monkeypatch, base_url, env_value) -> None:
         monkeypatch.delenv("OLLAMA_BASE_URL", raising=False)
         if env_value is not None:
             monkeypatch.setenv("OLLAMA_BASE_URL", env_value)
@@ -81,7 +81,7 @@ class TestOllamaBackendLoad:
         assert json.loads(request.content) == {"model": "llama3", "stream": False}
         assert request.extensions["timeout"]["read"] == 12.0
 
-    def test_http_error_names_model_and_server_error_field(self):
+    def test_http_error_names_model_and_server_error_field(self) -> None:
         response = httpx2.Response(404, json={"error": "model 'llama3' not found"})
         backend = _build_backend(lambda request: response)
 
@@ -108,7 +108,7 @@ class TestOllamaBackendLoad:
             pytest.param(httpx2.Response(500, text="\n"), "Internal Server Error", id="whitespace-body"),
         ],
     )
-    def test_http_error_falls_back_to_body_text(self, response, expected_detail):
+    def test_http_error_falls_back_to_body_text(self, response, expected_detail) -> None:
         backend = _build_backend(lambda request: response)
 
         with pytest.raises(httpx2.HTTPStatusError) as exc_info:
@@ -118,7 +118,7 @@ class TestOllamaBackendLoad:
             f"Ollama could not load model 'llama3' ({response.status_code}): {expected_detail}"
         )
 
-    def test_timeout_is_raised_as_timeout_error_naming_model_and_seconds(self):
+    def test_timeout_is_raised_as_timeout_error_naming_model_and_seconds(self) -> None:
         def handler(request: httpx2.Request) -> httpx2.Response:
             raise httpx2.ReadTimeout("slow", request=request)
 
@@ -127,7 +127,7 @@ class TestOllamaBackendLoad:
 
         assert isinstance(exc_info.value.__cause__, httpx2.ReadTimeout)
 
-    def test_connect_timeout_says_server_was_not_reached(self):
+    def test_connect_timeout_says_server_was_not_reached(self) -> None:
         def handler(request: httpx2.Request) -> httpx2.Response:
             raise httpx2.ConnectTimeout("no route", request=request)
 

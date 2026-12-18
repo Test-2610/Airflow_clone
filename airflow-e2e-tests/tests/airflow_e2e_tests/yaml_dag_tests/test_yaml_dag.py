@@ -135,7 +135,7 @@ def completed_run() -> _CompletedRun:
     )
 
 
-def test_every_task_succeeded(completed_run: _CompletedRun):
+def test_every_task_succeeded(completed_run: _CompletedRun) -> None:
     """The importer built all eight tasks and the run drove each of them to success."""
     expected = {
         "create_bucket": "success",
@@ -150,13 +150,13 @@ def test_every_task_succeeded(completed_run: _CompletedRun):
     assert completed_run.ti_states == expected
 
 
-def test_dag_run_succeeded(completed_run: _CompletedRun):
+def test_dag_run_succeeded(completed_run: _CompletedRun) -> None:
     assert completed_run.state == "success", (
         f"expected the run to succeed; got {completed_run.state!r}. task states: {completed_run.ti_states}"
     )
 
 
-def test_each_task_body_became_the_operator_it_names(completed_run: _CompletedRun):
+def test_each_task_body_became_the_operator_it_names(completed_run: _CompletedRun) -> None:
     """``uses`` resolves the import path, ``run`` becomes a stub, and no body at all is an EmptyOperator."""
     tasks = {task["task_id"]: task for task in completed_run.client.get_tasks(_DAG_ID).get("tasks", [])}
     operators = {task_id: task["operator_name"] for task_id, task in tasks.items()}
@@ -177,7 +177,7 @@ def test_each_task_body_became_the_operator_it_names(completed_run: _CompletedRu
     assert {task_id for task_id, task in tasks.items() if task["queue"] != "default"} == {"summarize"}
 
 
-def test_extends_merged_both_task_level_and_operator_arguments(completed_run: _CompletedRun):
+def test_extends_merged_both_task_level_and_operator_arguments(completed_run: _CompletedRun) -> None:
     """``extends: [retryable, s3]`` reached the task model, and the tasks that skip it keep the defaults."""
     tasks = {task["task_id"]: task for task in completed_run.client.get_tasks(_DAG_ID).get("tasks", [])}
 
@@ -188,7 +188,7 @@ def test_extends_merged_both_task_level_and_operator_arguments(completed_run: _C
     # aws_conn_id the s3 template contributes, every S3 task would fail.
 
 
-def test_the_code_view_shows_the_yaml_file(completed_run: _CompletedRun):
+def test_the_code_view_shows_the_yaml_file(completed_run: _CompletedRun) -> None:
     """The Code tab serves the YAML document that declares the Dag."""
     content = completed_run.client.get_dag_source(_DAG_ID)["content"]
 
@@ -196,7 +196,7 @@ def test_the_code_view_shows_the_yaml_file(completed_run: _CompletedRun):
     assert "$schema: https://airflow.apache.org/schemas/dag/" in content
 
 
-def test_the_object_round_tripped_through_s3(completed_run: _CompletedRun):
+def test_the_object_round_tripped_through_s3(completed_run: _CompletedRun) -> None:
     """The templated write really happened: the key and its body carry this run's values."""
     body = (
         get_s3_client()
@@ -208,7 +208,7 @@ def test_the_object_round_tripped_through_s3(completed_run: _CompletedRun):
     assert json.loads(body) == {"run_id": completed_run.run_id}
 
 
-def test_the_listing_reached_the_code_task(completed_run: _CompletedRun):
+def test_the_listing_reached_the_code_task(completed_run: _CompletedRun) -> None:
     """``{$x: list_objects}`` bound the upstream XCom as the Go handler's argument."""
     assert completed_run.xcom("list_objects") == [completed_run.object_key]
     assert completed_run.xcom("summarize") == {
@@ -218,12 +218,12 @@ def test_the_listing_reached_the_code_task(completed_run: _CompletedRun):
     }
 
 
-def test_the_code_task_ran_on_the_go_runtime(completed_run: _CompletedRun):
+def test_the_code_task_ran_on_the_go_runtime(completed_run: _CompletedRun) -> None:
     """The handler's own log line reaches Airflow, so the task body ran outside Python."""
     assert "Summarizing the YAML Dag's listing" in completed_run.logs("summarize")
 
 
-def test_mapped_tasks_expanded_into_one_instance_per_element(completed_run: _CompletedRun):
+def test_mapped_tasks_expanded_into_one_instance_per_element(completed_run: _CompletedRun) -> None:
     """``$expand`` over the one listed key gives one sensor; the two literal rows give two writes."""
     assert completed_run.map_indexes["check_listed"] == [0]
     assert completed_run.map_indexes["write_rows"] == [0, 1]

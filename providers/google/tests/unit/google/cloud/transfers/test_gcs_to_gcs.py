@@ -96,7 +96,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_execute_wildcard_with_replace_flag_false(self, mock_hook):
+    def test_execute_wildcard_with_replace_flag_false(self, mock_hook) -> None:
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
             source_bucket=TEST_BUCKET,
@@ -113,7 +113,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         mock_hook.return_value.list.assert_has_calls(mock_calls)
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_execute_no_wildcard_with_replace_flag_false(self, mock_hook):
+    def test_execute_no_wildcard_with_replace_flag_false(self, mock_hook) -> None:
         mock_hook.return_value.list.side_effect = [[], [SOURCE_OBJECT_NO_WILDCARD]]
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
@@ -131,7 +131,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         mock_hook.return_value.list.assert_has_calls(mock_calls)
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_copy_file_with_exact_match(self, mock_hook):
+    def test_copy_file_with_exact_match(self, mock_hook) -> None:
         SOURCE_FILES = [
             "test_object.txt",
             "test_object.txt.abc",
@@ -159,7 +159,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_copy_file_with_exact_match_destination(self, mock_hook):
+    def test_copy_file_with_exact_match_destination(self, mock_hook) -> None:
         SOURCE_FILES = [
             "test_object.txt",
             "test_object.txt.abc",
@@ -191,7 +191,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
 
     # copy with wildcard
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_execute_wildcard_with_destination_object(self, mock_hook):
+    def test_execute_wildcard_with_destination_object(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = SOURCE_OBJECTS_LIST[:-1]
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
@@ -209,7 +209,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         mock_hook.return_value.rewrite.assert_has_calls(mock_calls)
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_execute_wildcard_with_destination_object_retained_prefix(self, mock_hook):
+    def test_execute_wildcard_with_destination_object_retained_prefix(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = SOURCE_OBJECTS_LIST[:-1]
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
@@ -231,7 +231,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         mock_hook.return_value.rewrite.assert_has_calls(mock_calls_retained)
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_execute_wildcard_without_destination_object(self, mock_hook):
+    def test_execute_wildcard_without_destination_object(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = SOURCE_OBJECTS_LIST[:-1]
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
@@ -248,7 +248,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         mock_hook.return_value.rewrite.assert_has_calls(mock_calls_none)
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_execute_wildcard_empty_destination_object(self, mock_hook):
+    def test_execute_wildcard_empty_destination_object(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = SOURCE_OBJECTS_LIST[:-1]
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
@@ -266,7 +266,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         mock_hook.return_value.rewrite.assert_has_calls(mock_calls_empty)
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_execute_wildcard_with_destination_object_rename(self, mock_hook):
+    def test_execute_wildcard_with_destination_object_rename(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = SOURCE_OBJECTS_SINGLE_FILE
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
@@ -283,7 +283,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         mock_hook.return_value.rewrite.assert_has_calls(mock_calls)
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_wc_with_last_modified_time_with_all_true_cond(self, mock_hook):
+    def test_wc_with_last_modified_time_with_all_true_cond(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = SOURCE_OBJECTS_LIST[:-1]
         mock_hook.return_value.is_updated_after.side_effect = [True, True, True]
         operator = GCSToGCSOperator(
@@ -302,7 +302,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         mock_hook.return_value.rewrite.assert_has_calls(mock_calls_none)
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_wc_with_last_modified_time_with_one_true_cond(self, mock_hook):
+    def test_wc_with_last_modified_time_with_one_true_cond(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = SOURCE_OBJECTS_LIST[:-1]
         mock_hook.return_value.is_updated_after.side_effect = [True, False, False]
         operator = GCSToGCSOperator(
@@ -319,7 +319,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_wc_with_no_last_modified_time(self, mock_hook):
+    def test_wc_with_no_last_modified_time(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = SOURCE_OBJECTS_LIST[:-1]
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
@@ -337,7 +337,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         mock_hook.return_value.rewrite.assert_has_calls(mock_calls_none)
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_no_prefix_with_last_modified_time_with_true_cond(self, mock_hook):
+    def test_no_prefix_with_last_modified_time_with_true_cond(self, mock_hook) -> None:
         mock_hook.return_value.is_updated_after.return_value = True
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
@@ -354,7 +354,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_no_prefix_with_maximum_modified_time_with_true_cond(self, mock_hook):
+    def test_no_prefix_with_maximum_modified_time_with_true_cond(self, mock_hook) -> None:
         mock_hook.return_value.is_updated_before.return_value = True
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
@@ -371,7 +371,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_exe_last_modified_time_and_maximum_modified_time_with_true_cond(self, mock_hook):
+    def test_exe_last_modified_time_and_maximum_modified_time_with_true_cond(self, mock_hook) -> None:
         mock_hook.return_value.is_updated_between.return_value = True
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
@@ -389,7 +389,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_execute_no_prefix_with_no_last_modified_time(self, mock_hook):
+    def test_execute_no_prefix_with_no_last_modified_time(self, mock_hook) -> None:
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
             source_bucket=TEST_BUCKET,
@@ -405,7 +405,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_no_prefix_with_last_modified_time_with_false_cond(self, mock_hook):
+    def test_no_prefix_with_last_modified_time_with_false_cond(self, mock_hook) -> None:
         mock_hook.return_value.is_updated_after.return_value = False
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
@@ -420,7 +420,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         mock_hook.return_value.rewrite.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_executes_with_is_older_than_with_true_cond(self, mock_hook):
+    def test_executes_with_is_older_than_with_true_cond(self, mock_hook) -> None:
         mock_hook.return_value.is_older_than.return_value = True
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
@@ -439,7 +439,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_execute_more_than_1_wildcard(self, mock_hook):
+    def test_execute_more_than_1_wildcard(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = SOURCE_OBJECTS_LIST
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
@@ -457,7 +457,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
             operator.execute(None)
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_execute_with_empty_destination_bucket(self, mock_hook):
+    def test_execute_with_empty_destination_bucket(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = SOURCE_OBJECTS_LIST
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
@@ -476,7 +476,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
 
     # Tests the use of delimiter and source object as list
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_executes_with_empty_source_objects(self, mock_hook):
+    def test_executes_with_empty_source_objects(self, mock_hook) -> None:
         operator = GCSToGCSOperator(
             task_id=TASK_ID, source_bucket=TEST_BUCKET, source_objects=SOURCE_OBJECTS_NO_FILE
         )
@@ -487,7 +487,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_raises_exception_with_two_empty_list_inside_source_objects(self, mock_hook):
+    def test_raises_exception_with_two_empty_list_inside_source_objects(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = SOURCE_OBJECTS_LIST
         operator = GCSToGCSOperator(
             task_id=TASK_ID, source_bucket=TEST_BUCKET, source_objects=SOURCE_OBJECTS_TWO_EMPTY_STRING
@@ -497,7 +497,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
             operator.execute(None)
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_executes_with_single_item_in_source_objects(self, mock_hook):
+    def test_executes_with_single_item_in_source_objects(self, mock_hook) -> None:
         operator = GCSToGCSOperator(
             task_id=TASK_ID, source_bucket=TEST_BUCKET, source_objects=SOURCE_OBJECTS_SINGLE_FILE
         )
@@ -507,7 +507,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_executes_with_multiple_items_in_source_objects(self, mock_hook):
+    def test_executes_with_multiple_items_in_source_objects(self, mock_hook) -> None:
         operator = GCSToGCSOperator(
             task_id=TASK_ID, source_bucket=TEST_BUCKET, source_objects=SOURCE_OBJECTS_MULTIPLE_FILES
         )
@@ -521,7 +521,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_executes_with_source_objects_not_found(self, mock_hook, caplog):
+    def test_executes_with_source_objects_not_found(self, mock_hook, caplog) -> None:
         """Handle a file NotFound exception when attempting to delete source object."""
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
@@ -539,7 +539,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         assert any(expected_message in record.getMessage() for record in caplog.records)
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_executes_with_source_objects_failed_delete(self, mock_hook):
+    def test_executes_with_source_objects_failed_delete(self, mock_hook) -> None:
         """Handle a non-NotFound exception when attempting to delete a non-existent object."""
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
@@ -554,7 +554,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
             operator.execute(None)
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_executes_with_a_delimiter(self, mock_hook):
+    def test_executes_with_a_delimiter(self, mock_hook) -> None:
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
             source_bucket=TEST_BUCKET,
@@ -568,7 +568,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
 
     # COPY
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_executes_with_delimiter_and_destination_object(self, mock_hook):
+    def test_executes_with_delimiter_and_destination_object(self, mock_hook) -> None:
         mock_hook.return_value.list.side_effect = [[], [], [SOURCE_OBJECTS_LIST[2]]]
         mock_hook.return_value.exists.return_value = False
 
@@ -590,7 +590,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         mock_hook.return_value.rewrite.assert_has_calls(mock_calls)
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_executes_with_different_delimiter_and_destination_object(self, mock_hook):
+    def test_executes_with_different_delimiter_and_destination_object(self, mock_hook) -> None:
         mock_hook.return_value.list.side_effect = [[SOURCE_OBJECTS_LIST[0]], [SOURCE_OBJECTS_LIST[1]], []]
         mock_hook.return_value.exists.return_value = False
 
@@ -615,7 +615,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         mock_hook.return_value.rewrite.assert_has_calls(mock_calls)
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_executes_with_no_destination_bucket_and_no_destination_object(self, mock_hook):
+    def test_executes_with_no_destination_bucket_and_no_destination_object(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = SOURCE_OBJECTS_LIST
         operator = GCSToGCSOperator(
             task_id=TASK_ID, source_bucket=TEST_BUCKET, source_objects=SOURCE_OBJECTS_LIST
@@ -629,7 +629,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         mock_hook.return_value.rewrite.assert_has_calls(mock_calls)
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_wc_with_last_modified_time_with_all_true_cond_no_file(self, mock_hook):
+    def test_wc_with_last_modified_time_with_all_true_cond_no_file(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = SOURCE_OBJECTS_LIST
         mock_hook.return_value.is_updated_after.side_effect = [True, True, True]
         operator = GCSToGCSOperator(
@@ -649,7 +649,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         mock_hook.return_value.rewrite.assert_has_calls(mock_calls_none)
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_execute_wildcard_with_replace_flag_false_with_destination_object(self, mock_hook):
+    def test_execute_wildcard_with_replace_flag_false_with_destination_object(self, mock_hook) -> None:
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
             source_bucket=TEST_BUCKET,
@@ -667,7 +667,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         mock_hook.return_value.list.assert_has_calls(mock_calls)
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_execute_source_object_required_flag_true(self, mock_hook):
+    def test_execute_source_object_required_flag_true(self, mock_hook) -> None:
         mock_hook.return_value.exists.return_value = False
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
@@ -684,7 +684,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
             operator.execute(None)
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_execute_replace_false_skips_single_file_when_destination_exists(self, mock_hook):
+    def test_execute_replace_false_skips_single_file_when_destination_exists(self, mock_hook) -> None:
         mock_hook.return_value.list.side_effect = [
             [SOURCE_OBJECT_NO_WILDCARD],
             [SOURCE_OBJECT_NO_WILDCARD],
@@ -706,7 +706,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         mock_hook.return_value.rewrite.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_execute_replace_false_copies_single_file_when_destination_missing(self, mock_hook):
+    def test_execute_replace_false_copies_single_file_when_destination_missing(self, mock_hook) -> None:
         mock_hook.return_value.list.side_effect = [[], []]
         mock_hook.return_value.exists.side_effect = lambda bucket, _obj: bucket == TEST_BUCKET
 
@@ -726,7 +726,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         )
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_execute_replace_true_copies_single_file_even_when_destination_exists(self, mock_hook):
+    def test_execute_replace_true_copies_single_file_even_when_destination_exists(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = []
         mock_hook.return_value.exists.return_value = True
 
@@ -1065,7 +1065,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
 
     # Return value tests
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_execute_returns_list_of_destination_uris_single_file(self, mock_hook):
+    def test_execute_returns_list_of_destination_uris_single_file(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = [SOURCE_OBJECT_NO_WILDCARD]
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
@@ -1080,7 +1080,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         assert result == [expected_uri]
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_execute_returns_list_of_destination_uris_multiple_files(self, mock_hook):
+    def test_execute_returns_list_of_destination_uris_multiple_files(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = SOURCE_OBJECTS_LIST
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
@@ -1099,7 +1099,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         assert sorted(result) == sorted(expected)
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_wildcard_deprecation_warning_uses_rendered_source_object(self, mock_hook):
+    def test_wildcard_deprecation_warning_uses_rendered_source_object(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = SOURCE_OBJECTS_LIST
         with DAG(dag_id="test_gcs_to_gcs_wildcard_templating", start_date=datetime(2024, 1, 1)) as dag:
             operator = GCSToGCSOperator(
@@ -1118,7 +1118,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
             operator.execute(mock.MagicMock())
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_execute_returns_empty_list_when_no_files_copied(self, mock_hook):
+    def test_execute_returns_empty_list_when_no_files_copied(self, mock_hook) -> None:
         mock_hook.return_value.is_updated_after.return_value = False
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
@@ -1132,7 +1132,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         assert result == []
 
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_execute_excludes_directory_uri_from_return(self, mock_hook):
+    def test_execute_excludes_directory_uri_from_return(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = ["prefix/file.txt", "prefix/"]
         operator = GCSToGCSOperator(
             task_id=TASK_ID,
@@ -1162,7 +1162,7 @@ class TestGoogleCloudStorageToCloudStorageOperator:
         ],
     )
     @mock.patch("airflow.providers.google.cloud.transfers.gcs_to_gcs.GCSHook")
-    def test_copy_single_file_retention(self, mock_hook, retention_kwargs):
+    def test_copy_single_file_retention(self, mock_hook, retention_kwargs) -> None:
         mock_hook.return_value.list.return_value = [SOURCE_OBJECT_NO_WILDCARD]
         operator = GCSToGCSOperator(
             task_id=TASK_ID,

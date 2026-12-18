@@ -46,7 +46,7 @@ class TestAzureSynapsePipelineTrigger:
         end_time=AZ_PIPELINE_END_TIME,
     )
 
-    def test_synapse_trigger_serialization(self):
+    def test_synapse_trigger_serialization(self) -> None:
         classpath, kwargs = self.TRIGGER.serialize()
 
         assert classpath == f"{MODULE}.triggers.synapse.AzureSynapsePipelineTrigger"
@@ -67,7 +67,7 @@ class TestAzureSynapsePipelineTrigger:
             ("Cancelled", "error"),
         ],
     )
-    def test_build_trigger_event_terminal_states(self, status, expected):
+    def test_build_trigger_event_terminal_states(self, status, expected) -> None:
         event = self.TRIGGER._build_trigger_event(status)
 
         assert event is not None
@@ -78,13 +78,13 @@ class TestAzureSynapsePipelineTrigger:
         "status",
         ["Queued", "InProgress", "Canceling"],
     )
-    def test_build_trigger_event_non_terminal_states(self, status):
+    def test_build_trigger_event_non_terminal_states(self, status) -> None:
         event = self.TRIGGER._build_trigger_event(status)
         assert event is None
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.hooks.synapse.AzureSynapsePipelineAsyncHook.get_pipeline_run_status")
-    async def test_trigger_run_success(self, mock_status):
+    async def test_trigger_run_success(self, mock_status) -> None:
         mock_status.return_value = AzureSynapsePipelineRunStatus.SUCCEEDED
 
         generator = self.TRIGGER.run()
@@ -100,7 +100,7 @@ class TestAzureSynapsePipelineTrigger:
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.hooks.synapse.AzureSynapsePipelineAsyncHook.get_pipeline_run_status")
-    async def test_trigger_run_failed(self, mock_status):
+    async def test_trigger_run_failed(self, mock_status) -> None:
         mock_status.return_value = AzureSynapsePipelineRunStatus.FAILED
 
         generator = self.TRIGGER.run()
@@ -117,7 +117,7 @@ class TestAzureSynapsePipelineTrigger:
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.hooks.synapse.AzureSynapsePipelineAsyncHook.cancel_pipeline_run")
     @mock.patch(f"{MODULE}.hooks.synapse.AzureSynapsePipelineAsyncHook.get_pipeline_run_status")
-    async def test_trigger_exception(self, mock_status, mock_cancel):
+    async def test_trigger_exception(self, mock_status, mock_cancel) -> None:
         mock_status.side_effect = Exception("API failure")
 
         events = [event async for event in self.TRIGGER.run()]
@@ -185,7 +185,7 @@ class TestAzureSynapsePipelineTrigger:
     @mock.patch(f"{MODULE}.triggers.synapse.time")
     @mock.patch(f"{MODULE}.hooks.synapse.AzureSynapsePipelineAsyncHook.cancel_pipeline_run")
     @mock.patch(f"{MODULE}.hooks.synapse.AzureSynapsePipelineAsyncHook.get_pipeline_run_status")
-    async def test_trigger_timeout_cancellation(self, mock_status, mock_cancel, mock_time):
+    async def test_trigger_timeout_cancellation(self, mock_status, mock_cancel, mock_time) -> None:
 
         mock_status.return_value = AzureSynapsePipelineRunStatus.IN_PROGRESS
 

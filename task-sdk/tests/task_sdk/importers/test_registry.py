@@ -125,13 +125,13 @@ class TestDagImporterRegistry:
         yield
         reset_importer_registry()
 
-    def test_singleton_pattern(self):
+    def test_singleton_pattern(self) -> None:
         """Registry should return the same instance."""
         registry1 = get_importer_registry()
         registry2 = get_importer_registry()
         assert registry1 is registry2
 
-    def test_default_importers_registered(self):
+    def test_default_importers_registered(self) -> None:
         """Registry should have Python importer by default."""
         registry = get_importer_registry()
         extensions = registry.supported_extensions()
@@ -139,7 +139,7 @@ class TestDagImporterRegistry:
         assert ".py" in extensions
         assert ".zip" in extensions
 
-    def test_get_importer_for_python(self):
+    def test_get_importer_for_python(self) -> None:
         """Should return PythonDagImporter for .py files."""
         registry = get_importer_registry()
         importer = registry.get_importer("test.py")
@@ -147,7 +147,7 @@ class TestDagImporterRegistry:
         assert importer is not None
         assert isinstance(importer, PythonDagImporter)
 
-    def test_get_importer_for_zip(self):
+    def test_get_importer_for_zip(self) -> None:
         """Should return ZipImporter for .zip files."""
         registry = get_importer_registry()
         importer = registry.get_importer("test.zip")
@@ -155,21 +155,21 @@ class TestDagImporterRegistry:
         assert importer is not None
         assert isinstance(importer, ZipImporter)
 
-    def test_get_importer_for_unknown(self):
+    def test_get_importer_for_unknown(self) -> None:
         """Should return None for unknown file types."""
         registry = get_importer_registry()
         importer = registry.get_importer("test.txt")
 
         assert importer is None
 
-    def test_can_handle_supported_files(self):
+    def test_can_handle_supported_files(self) -> None:
         """can_handle should return True for supported file types."""
         registry = get_importer_registry()
 
         assert registry.can_handle("dag.py")
         assert registry.can_handle(Path("subdir/dag.py"))
 
-    def test_can_handle_unsupported_files(self):
+    def test_can_handle_unsupported_files(self) -> None:
         """can_handle should return False for unsupported file types."""
         registry = get_importer_registry()
 
@@ -177,7 +177,7 @@ class TestDagImporterRegistry:
         assert not registry.can_handle("config.json")
         assert not registry.can_handle("script.sh")
 
-    def test_case_insensitive_extension_matching(self):
+    def test_case_insensitive_extension_matching(self) -> None:
         """Extension matching should be case-insensitive."""
         registry = get_importer_registry()
 
@@ -185,7 +185,7 @@ class TestDagImporterRegistry:
         assert registry.can_handle("dag.PY")
         assert registry.can_handle("dag.Py")
 
-    def test_reset_clears_singleton(self):
+    def test_reset_clears_singleton(self) -> None:
         """reset() should clear the singleton instance."""
         registry1 = get_importer_registry()
         DagImporterRegistry.reset()
@@ -194,7 +194,7 @@ class TestDagImporterRegistry:
         # Should be different instances after reset
         assert registry1 is not registry2
 
-    def test_custom_importer_without_extensions(self):
+    def test_custom_importer_without_extensions(self) -> None:
         """Registry should resolve non-file-based importers via can_handle."""
         registry = get_importer_registry()
         importer = CustomBundleNonExtensionImporter()
@@ -204,7 +204,7 @@ class TestDagImporterRegistry:
         assert registry.get_importer("custom://dags/sample") is importer
         assert not registry.can_handle("other://dags/sample")
 
-    def test_abstract_dag_importer_has_no_extension_attributes(self):
+    def test_abstract_dag_importer_has_no_extension_attributes(self) -> None:
         """AbstractDagImporter must not define file-extension attributes."""
         assert not hasattr(AbstractDagImporter, "supported_extensions")
 
@@ -242,7 +242,7 @@ class TestDagImporterRegistry:
         assert not registry.can_handle("normal_dag.json")
         assert registry.get_importer("normal_dag.json") is None
 
-    def test_override_importer_for_extension(self, caplog):
+    def test_override_importer_for_extension(self, caplog) -> None:
         """Registering an importer for an existing extension logs a warning and evicts the previous importer."""
         registry = DagImporterRegistry(register_defaults=True)
         custom_importer = GlobalDagImporter()
@@ -256,7 +256,7 @@ class TestDagImporterRegistry:
             for record in caplog.records
         )
 
-    def test_list_dag_definitions_with_configured_extensions(self, tmp_path):
+    def test_list_dag_definitions_with_configured_extensions(self, tmp_path) -> None:
         """Discovery only yields files matching the explicitly configured extensions."""
         dag_file = tmp_path / "valid_dag.custom"
         dag_file.write_text("from airflow.sdk import DAG\n")
@@ -268,7 +268,7 @@ class TestDagImporterRegistry:
 
         assert [str(d.path) for _, d in registry.list_dag_definitions(_bundle(tmp_path))] == [str(dag_file)]
 
-    def test_list_dag_definitions_routes_to_overriding_importer(self, tmp_path):
+    def test_list_dag_definitions_routes_to_overriding_importer(self, tmp_path) -> None:
         """A discovered file is routed to the importer that overrode its extension."""
         py_file = tmp_path / "dag.py"
         py_file.write_text("from airflow.sdk import DAG\n")
@@ -281,7 +281,7 @@ class TestDagImporterRegistry:
             (overriding_importer, FilesystemDagDefinition(path=py_file))
         ]
 
-    def test_list_dag_definitions_partial_override_is_listed_once(self, tmp_path):
+    def test_list_dag_definitions_partial_override_is_listed_once(self, tmp_path) -> None:
         """An importer overriding only some of another importer's extensions takes just those files."""
         py_file = tmp_path / "dag.py"
         pyc_file = tmp_path / "compiled.pyc"
@@ -299,7 +299,7 @@ class TestDagImporterRegistry:
             for importer, d in registry.list_dag_definitions(_bundle(tmp_path), safe_mode=False)
         ) == [("GlobalDagImporter", "compiled.pyc"), ("PythonDagImporter", "dag.py")]
 
-    def test_list_dag_definitions_yields_members_of_a_composite_importer(self, tmp_path):
+    def test_list_dag_definitions_yields_members_of_a_composite_importer(self, tmp_path) -> None:
         """A member discovered by ZipImporter is yielded even though it imports via PythonDagImporter."""
         archive = tmp_path / "archive.zip"
         with zipfile.ZipFile(archive, "w") as zf:
@@ -312,7 +312,7 @@ class TestDagImporterRegistry:
         assert repr(definition) == str(archive / "member_dag.py")
         assert isinstance(importer, ZipImporter)
 
-    def test_list_dag_definitions_materialises_a_multi_extension_spec_once(self, tmp_path):
+    def test_list_dag_definitions_materialises_a_multi_extension_spec_once(self, tmp_path) -> None:
         archive = tmp_path / "archive.zip"
         with zipfile.ZipFile(archive, "w") as zf:
             zf.writestr("member_dag.py", "from airflow.sdk import DAG\n")
@@ -327,7 +327,7 @@ class TestDagImporterRegistry:
         assert repr(definition) == str(archive / "member_dag.py")
         assert registry.get_importer("dags.zipx") is importer
 
-    def test_warm_importers_instantiates_pending_specs(self):
+    def test_warm_importers_instantiates_pending_specs(self) -> None:
         LazyTestImporter.instances = 0
         reg = DagImporterRegistry(register_defaults=False)
         reg.register_specs(
@@ -341,7 +341,7 @@ class TestDagImporterRegistry:
         assert reg.get_importer("file.lazy") is reg.get_importer("file.lazy2")
         assert LazyTestImporter.instances == 1
 
-    def test_lazy_importer_instantiation(self):
+    def test_lazy_importer_instantiation(self) -> None:
         """Importer classes are not imported or instantiated until get_importer is called."""
         LazyTestImporter.instances = 0
         reg = DagImporterRegistry(register_defaults=False)
@@ -372,7 +372,7 @@ class TestDagImporterRegistry:
         assert importer2 is importer1
         assert LazyTestImporter.instances == 1
 
-    def test_from_config_three_tier_precedence(self):
+    def test_from_config_three_tier_precedence(self) -> None:
         """Bundle config overrides global config, which overrides defaults."""
         global_config = [
             {
@@ -420,7 +420,7 @@ class TestDagImporterRegistry:
             )
         }
     )
-    def test_from_config_bundle_override_of_zip_lists_members_once(self, tmp_path):
+    def test_from_config_bundle_override_of_zip_lists_members_once(self, tmp_path) -> None:
         with zipfile.ZipFile(tmp_path / "dags.zip", "w") as zf:
             zf.writestr("member.py", "from airflow.sdk import DAG\n")
         registry = DagImporterRegistry.from_config("test_bundle")
@@ -431,7 +431,7 @@ class TestDagImporterRegistry:
         assert importer is registry.get_importer("dags.zip")
 
     @conf_vars({("dag_processor", "dag_importer_configs"): json.dumps([f"{__name__}.GlobalDagImporter"])})
-    def test_from_config_accepts_a_bare_classpath_string(self):
+    def test_from_config_accepts_a_bare_classpath_string(self) -> None:
         """An importer that needs no extensions or kwargs can be configured as a plain string."""
         registry = DagImporterRegistry.from_config()
 
@@ -455,7 +455,7 @@ class TestDagImporterRegistry:
             ),
         ],
     )
-    def test_from_config_invalid_configs(self, global_cfg, bundle_cfg, match):
+    def test_from_config_invalid_configs(self, global_cfg, bundle_cfg, match) -> None:
         """Invalid configurations raise AirflowConfigException."""
         overrides = {}
         if global_cfg:
@@ -473,7 +473,7 @@ class TestDagImporterRegistry:
         with conf_vars(overrides), pytest.raises(AirflowConfigException, match=match):
             DagImporterRegistry.from_config("test_bundle" if bundle_cfg else None)
 
-    def test_get_importer_registry_caching_and_isolation(self):
+    def test_get_importer_registry_caching_and_isolation(self) -> None:
         """get_importer_registry caches instances per bundle name and clears on reset."""
         reg1 = get_importer_registry()
         reg2 = get_importer_registry()
@@ -493,7 +493,7 @@ class TestDagImporterRegistry:
         assert new_reg is not reg1
         assert new_bundle_a is not bundle_a
 
-    def test_bundle_config_with_extensions_and_non_extension_importers(self):
+    def test_bundle_config_with_extensions_and_non_extension_importers(self) -> None:
         """Verify bundle config with extensions, non-extension importers, and archive importer."""
         bundle_config_list = [
             {
@@ -555,7 +555,7 @@ class TestDagImporterRegistry:
             (None, None),
         ],
     )
-    def test_get_file_suffix(self, input_val, expected):
+    def test_get_file_suffix(self, input_val, expected) -> None:
         assert get_file_suffix(input_val) == expected
 
     @pytest.mark.parametrize(
@@ -583,10 +583,10 @@ class TestDagImporterRegistry:
             ),
         ],
     )
-    def test_dag_import_error_format_message(self, error, expected):
+    def test_dag_import_error_format_message(self, error, expected) -> None:
         assert error.format_message() == expected
 
-    def test_find_file_dag_definitions_is_identity_only(self, tmp_path):
+    def test_find_file_dag_definitions_is_identity_only(self, tmp_path) -> None:
         # Discovery matches on extension alone and never reads file contents, so a .py with no
         # DAG (script.py) is returned just like a real DAG file; only the .csv is filtered out
         # (wrong extension). Content-based filtering happens later at import_definition.
@@ -597,7 +597,7 @@ class TestDagImporterRegistry:
         definitions = list(find_file_dag_definitions(tmp_path, [".py"]))
         assert {d.path.name for d in definitions} == {"workflow.py", "script.py"}
 
-    def test_find_file_dag_definitions_pyc_dedup_over_discovered_set(self, tmp_path):
+    def test_find_file_dag_definitions_pyc_dedup_over_discovered_set(self, tmp_path) -> None:
         # The .py-over-.pyc preference is decided over what discovery yields, not a raw
         # filesystem stat. Here the .py is not a supported extension, so it is never a
         # discovery candidate and must not suppress the sourceless .pyc beside it.
@@ -607,7 +607,7 @@ class TestDagImporterRegistry:
         definitions = list(find_file_dag_definitions(tmp_path, [".pyc"]))
         assert {d.path.name for d in definitions} == {"sourceless.pyc"}
 
-    def test_find_file_dag_definitions_pyc_dedup_case_insensitive_extension(self, tmp_path):
+    def test_find_file_dag_definitions_pyc_dedup_case_insensitive_extension(self, tmp_path) -> None:
         # The source file's extension may be any case; the .pyc beside it is still deduped.
         (tmp_path / "workflow.PY").write_text("from airflow.sdk import DAG\n")
         (tmp_path / "workflow.pyc").write_bytes(b"compiled")
@@ -627,7 +627,7 @@ class TestDagImporterRegistry:
         assert [d.path.name for d in definitions] == expected
 
     @pytest.mark.parametrize(("safe_mode", "expected"), [(True, []), (False, ["no_markers.py"])])
-    def test_list_dag_definitions_forwards_safe_mode(self, tmp_path, safe_mode, expected):
+    def test_list_dag_definitions_forwards_safe_mode(self, tmp_path, safe_mode, expected) -> None:
         (tmp_path / "no_markers.py").write_text("print('hello')\n")
 
         registry = DagImporterRegistry(register_defaults=False)
@@ -636,7 +636,7 @@ class TestDagImporterRegistry:
         definitions = registry.list_dag_definitions(_bundle(tmp_path), safe_mode=safe_mode)
         assert [d.path.name for _, d in definitions] == expected
 
-    def test_list_dag_definitions_passes_discovery_errors_through(self, tmp_path):
+    def test_list_dag_definitions_passes_discovery_errors_through(self, tmp_path) -> None:
         (tmp_path / "corrupt.zip").write_bytes(b"not a zip")
 
         registry = DagImporterRegistry(register_defaults=False)
@@ -658,7 +658,7 @@ class TestCoordinatorDagImporters:
             yield
         reset_importer_registry()
 
-    def test_registers_the_importer_of_a_runtime_with_a_coordinator(self):
+    def test_registers_the_importer_of_a_runtime_with_a_coordinator(self) -> None:
         with conf_vars(_coordinators(native="NativeCoordinator")):
             registry = DagImporterRegistry.from_config("test_bundle")
             importer = registry.get_importer("dag.native")
@@ -675,27 +675,27 @@ class TestCoordinatorDagImporters:
             pytest.param({"other": "OtherCoordinator"}, id="coordinator-of-another-runtime"),
         ],
     )
-    def test_skips_a_runtime_without_a_coordinator(self, coordinators):
+    def test_skips_a_runtime_without_a_coordinator(self, coordinators) -> None:
         with conf_vars(_coordinators(**coordinators)):
             registry = DagImporterRegistry.from_config("test_bundle")
 
         assert registry.get_importer("dag.native") is None
         assert registry.coordinator_importer_error is None
 
-    def test_registers_no_coordinator_importer_without_a_bundle(self):
+    def test_registers_no_coordinator_importer_without_a_bundle(self) -> None:
         with conf_vars(_coordinators(native="NativeCoordinator")):
             registry = DagImporterRegistry.from_config(None)
 
         assert registry.get_importer("dag.native") is None
 
-    def test_registers_one_importer_for_several_coordinators_of_a_runtime(self):
+    def test_registers_one_importer_for_several_coordinators_of_a_runtime(self) -> None:
         with conf_vars(_coordinators(jdk11="NativeCoordinator", jdk17="NativeCoordinator")):
             registry = DagImporterRegistry.from_config("test_bundle")
 
         assert isinstance(registry.get_importer("dag.native"), NativeDagImporter)
         assert registry.coordinator_importer_error is None
 
-    def test_importer_configs_override_a_coordinator_importer(self):
+    def test_importer_configs_override_a_coordinator_importer(self) -> None:
         with conf_vars(
             {
                 **_coordinators(native="NativeCoordinator"),
@@ -708,7 +708,7 @@ class TestCoordinatorDagImporters:
 
         assert isinstance(importer, GlobalDagImporter)
 
-    def test_a_broken_coordinator_configuration_keeps_the_other_importers(self, caplog):
+    def test_a_broken_coordinator_configuration_keeps_the_other_importers(self, caplog) -> None:
         config = {
             **_coordinators(native="NativeCoordinator"),
             ("sdk", "queue_to_coordinator"): json.dumps({"java": "missing"}),
@@ -730,7 +730,7 @@ class TestCoordinatorDagImporters:
     @mock.patch(
         "airflow.sdk.coordinators._dag_importer.COORDINATOR_DAG_IMPORTERS", ("nonexistent.module.Importer",)
     )
-    def test_an_error_building_the_importers_is_kept_and_the_other_importers_stay(self):
+    def test_an_error_building_the_importers_is_kept_and_the_other_importers_stay(self) -> None:
         config = {
             **_coordinators(native="NativeCoordinator"),
             ("dag_processor", "dag_importer_configs"): json.dumps(
@@ -747,7 +747,7 @@ class TestCoordinatorDagImporters:
     @mock.patch(
         "airflow.sdk.coordinators._dag_importer.import_string", autospec=True, side_effect=import_string
     )
-    def test_imports_no_importer_without_coordinators(self, mock_import_string):
+    def test_imports_no_importer_without_coordinators(self, mock_import_string) -> None:
         with conf_vars(_coordinators()):
             DagImporterRegistry.from_config("test_bundle")
 

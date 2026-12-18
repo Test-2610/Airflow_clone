@@ -30,18 +30,18 @@ class TestFormatSize:
         ("num_bytes", "expected"),
         [(0, "0B"), (512, "512B"), (1024, "1.0KB"), (1536, "1.5KB"), (5 * 1024 * 1024, "5.0MB")],
     )
-    def test_renders_human_units(self, num_bytes, expected):
+    def test_renders_human_units(self, num_bytes, expected) -> None:
         assert format_size(num_bytes) == expected
 
 
 class TestTruncateOutput:
-    def test_short_output_is_untouched(self):
+    def test_short_output_is_untouched(self) -> None:
         assert truncate_output("a\nb", max_lines=10, max_bytes=100) == "a\nb"
 
-    def test_empty_output_is_untouched(self):
+    def test_empty_output_is_untouched(self) -> None:
         assert truncate_output("", max_lines=10, max_bytes=100) == ""
 
-    def test_keeps_the_tail_not_the_head(self):
+    def test_keeps_the_tail_not_the_head(self) -> None:
         # Arrange: the interesting part of command output is the end.
         text = "\n".join(f"line{i}" for i in range(10))
 
@@ -53,7 +53,7 @@ class TestTruncateOutput:
         assert "line0" not in result
         assert result.startswith("[... earlier output truncated]")
 
-    def test_byte_cap_applies_before_line_cap_when_it_bites_first(self):
+    def test_byte_cap_applies_before_line_cap_when_it_bites_first(self) -> None:
         text = "\n".join(["x" * 20] * 10)
 
         result = truncate_output(text, max_lines=100, max_bytes=45)
@@ -62,7 +62,7 @@ class TestTruncateOutput:
         assert len(result.splitlines()) == 3  # marker + 2 kept lines
         assert result.startswith("[... earlier output truncated]")
 
-    def test_never_emits_a_partial_line(self):
+    def test_never_emits_a_partial_line(self) -> None:
         # Budget fits the 50-byte tail line but not the 5-byte head line plus its
         # separator, so the head is dropped whole rather than sliced.
         text = "short\n" + "y" * 50
@@ -72,13 +72,13 @@ class TestTruncateOutput:
         assert "short" not in result
         assert result.splitlines()[-1] == "y" * 50
 
-    def test_single_line_wider_than_the_cap_keeps_its_tail(self):
+    def test_single_line_wider_than_the_cap_keeps_its_tail(self) -> None:
         # A giant final log record should still show its end, where the error is.
         result = truncate_output("A" * 10 + "B" * 10, max_lines=10, max_bytes=10)
 
         assert result.endswith("B" * 10)
 
-    def test_backend_truncation_is_marked_even_when_the_remainder_fits(self):
+    def test_backend_truncation_is_marked_even_when_the_remainder_fits(self) -> None:
         # The backend already dropped bytes, so the model must not be told this
         # is the whole output just because what survived fits under the cap.
         result = truncate_output("tail", max_lines=10, max_bytes=1000, already_truncated=True)
@@ -87,12 +87,12 @@ class TestTruncateOutput:
 
 
 class TestRenderFileWindow:
-    def test_small_file_is_returned_whole(self):
+    def test_small_file_is_returned_whole(self) -> None:
         result = render_file_window(b"a\nb\nc", offset=None, limit=None, max_lines=10, max_bytes=100)
 
         assert result == "a\nb\nc"
 
-    def test_keeps_the_head_and_reports_a_continuation_offset(self):
+    def test_keeps_the_head_and_reports_a_continuation_offset(self) -> None:
         data = "\n".join(f"line{i}" for i in range(10)).encode()
 
         result = render_file_window(data, offset=None, limit=None, max_lines=3, max_bytes=1000)
@@ -101,26 +101,26 @@ class TestRenderFileWindow:
         assert "read on with offset=4" in result
         assert "7 more lines" in result
 
-    def test_offset_and_limit_select_a_window(self):
+    def test_offset_and_limit_select_a_window(self) -> None:
         data = "\n".join(f"line{i}" for i in range(10)).encode()
 
         result = render_file_window(data, offset=3, limit=2, max_lines=100, max_bytes=1000)
 
         assert result.splitlines()[:2] == ["line2", "line3"]
 
-    def test_offset_past_the_end_says_so(self):
+    def test_offset_past_the_end_says_so(self) -> None:
         result = render_file_window(b"a\nb", offset=99, limit=None, max_lines=10, max_bytes=100)
 
         assert "no lines at offset 99" in result
         assert "file has 2 lines" in result
 
-    def test_first_line_wider_than_the_cap_points_at_the_shell(self):
+    def test_first_line_wider_than_the_cap_points_at_the_shell(self) -> None:
         result = render_file_window(b"z" * 200, offset=None, limit=None, max_lines=10, max_bytes=50)
 
         assert "longer than the" in result
         assert "shell command" in result
 
-    def test_invalid_utf8_is_replaced_not_raised(self):
+    def test_invalid_utf8_is_replaced_not_raised(self) -> None:
         result = render_file_window(b"ok\n\xff\xfe", offset=None, limit=None, max_lines=10, max_bytes=100)
 
         assert result.startswith("ok")

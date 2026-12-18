@@ -38,13 +38,13 @@ class ConcreteGoogleLink(BaseGoogleLink):
 
 
 class TestBaseGoogleLinkXcomKey:
-    def test_xcom_key_equals_key(self):
+    def test_xcom_key_equals_key(self) -> None:
         link = ConcreteGoogleLink()
         assert link.xcom_key == TEST_KEY
 
 
 class TestBaseGoogleLinkPersist:
-    def test_persist_pushes_to_xcom(self):
+    def test_persist_pushes_to_xcom(self) -> None:
         mock_context = mock.MagicMock()
         mock_context["ti"] = mock.MagicMock()
         mock_context["task"] = mock.MagicMock(spec=[])  # no extra_links_params
@@ -62,7 +62,7 @@ class TestBaseGoogleLinkPersist:
 
 
 class TestBaseGoogleLinkGetConfig:
-    def test_returns_none_when_no_config(self):
+    def test_returns_none_when_no_config(self) -> None:
         link = ConcreteGoogleLink()
         operator = mock.MagicMock(spec=[])  # no extra_links_params
         ti_key = mock.MagicMock()
@@ -72,7 +72,7 @@ class TestBaseGoogleLinkGetConfig:
 
         assert result is None
 
-    def test_returns_merged_config(self):
+    def test_returns_merged_config(self) -> None:
         link = ConcreteGoogleLink()
         operator = mock.MagicMock(extra_links_params={"project_id": "from-operator"})
         ti_key = mock.MagicMock()
@@ -89,7 +89,7 @@ class TestBaseGoogleLinkGetConfig:
             "namespace": "default",  # default injected for datafusion back-compat
         }
 
-    def test_xcom_overrides_operator_params(self):
+    def test_xcom_overrides_operator_params(self) -> None:
         link = ConcreteGoogleLink()
         operator = mock.MagicMock(extra_links_params={"project_id": "from-operator"})
         ti_key = mock.MagicMock()
@@ -104,17 +104,17 @@ class TestBaseGoogleLinkGetConfig:
 
 
 class TestBaseGoogleLinkFormatLink:
-    def test_formats_relative_path_with_base_link(self):
+    def test_formats_relative_path_with_base_link(self) -> None:
         link = ConcreteGoogleLink()
         result = link._format_link(project_id=TEST_PROJECT_ID, resource_id=TEST_RESOURCE_ID)
         assert result == BASE_LINK + f"/test/{TEST_PROJECT_ID}/{TEST_RESOURCE_ID}"
 
-    def test_returns_empty_string_on_missing_key(self):
+    def test_returns_empty_string_on_missing_key(self) -> None:
         link = ConcreteGoogleLink()
         result = link._format_link(project_id=TEST_PROJECT_ID)  # missing resource_id
         assert result == ""
 
-    def test_returns_absolute_url_unchanged(self):
+    def test_returns_absolute_url_unchanged(self) -> None:
         class AbsoluteLink(BaseGoogleLink):
             key = "abs_link"
             name = "Abs Link"
@@ -126,7 +126,7 @@ class TestBaseGoogleLinkFormatLink:
 
 
 class TestBaseGoogleLinkGetLink:
-    def test_returns_empty_string_when_no_config(self):
+    def test_returns_empty_string_when_no_config(self) -> None:
         link = ConcreteGoogleLink()
         operator = mock.MagicMock(spec=[], extra_links_params={})
         ti_key = mock.MagicMock()
@@ -136,7 +136,7 @@ class TestBaseGoogleLinkGetLink:
 
         assert result == ""
 
-    def test_returns_http_string_directly_without_formatting(self):
+    def test_returns_http_string_directly_without_formatting(self) -> None:
         """If XCom already holds a full http URL it should be returned as-is."""
         link = ConcreteGoogleLink()
         operator = mock.MagicMock(spec=[])
@@ -151,7 +151,7 @@ class TestBaseGoogleLinkGetLink:
 
         assert result == stored_url
 
-    def test_formats_link_from_config(self):
+    def test_formats_link_from_config(self) -> None:
         link = ConcreteGoogleLink()
         operator = mock.MagicMock(spec=[], extra_links_params={})
         ti_key = mock.MagicMock()

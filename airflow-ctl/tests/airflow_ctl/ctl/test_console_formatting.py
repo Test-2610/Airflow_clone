@@ -36,32 +36,32 @@ class _StdoutWithoutIsAtty:
     pass
 
 
-def test_is_tty_returns_false_without_isatty(monkeypatch):
+def test_is_tty_returns_false_without_isatty(monkeypatch) -> None:
     monkeypatch.setattr(console_formatting.sys, "stdout", _StdoutWithoutIsAtty())
     assert console_formatting.is_tty() is False
 
 
 @pytest.mark.parametrize("is_tty_value", [True, False])
-def test_is_tty_returns_stdout_isatty_value(monkeypatch, is_tty_value):
+def test_is_tty_returns_stdout_isatty_value(monkeypatch, is_tty_value) -> None:
     monkeypatch.setattr(console_formatting.sys, "stdout", _StdoutWithIsAtty(is_tty_value))
     assert console_formatting.is_tty() is is_tty_value
 
 
-def test_is_data_sequence_returns_true_for_dict_sequence():
+def test_is_data_sequence_returns_true_for_dict_sequence() -> None:
     assert console_formatting.is_data_sequence([{"a": 1}, {"b": 2}])
 
 
-def test_is_data_sequence_returns_false_for_mixed_sequence():
+def test_is_data_sequence_returns_false_for_mixed_sequence() -> None:
     assert not console_formatting.is_data_sequence([{"a": 1}, 2])
 
 
-def test_console_width_is_forced_when_not_tty(monkeypatch):
+def test_console_width_is_forced_when_not_tty(monkeypatch) -> None:
     monkeypatch.setattr(console_formatting, "is_tty", lambda: False)
     console = console_formatting.AirflowConsole(record=True)
     assert console._width == 200
 
 
-def test_console_width_is_not_forced_when_tty(monkeypatch):
+def test_console_width_is_not_forced_when_tty(monkeypatch) -> None:
     monkeypatch.setattr(console_formatting, "is_tty", lambda: True)
     console = console_formatting.AirflowConsole(width=123, record=True)
     assert console._width == 123
@@ -77,24 +77,24 @@ def test_console_width_is_not_forced_when_tty(monkeypatch):
         (None, "json", None),
     ],
 )
-def test_normalize_data(value, output, expected):
+def test_normalize_data(value, output, expected) -> None:
     console = console_formatting.AirflowConsole(record=True)
     assert console._normalize_data(value, output) == expected
 
 
-def test_print_as_raises_for_unknown_output():
+def test_print_as_raises_for_unknown_output() -> None:
     console = console_formatting.AirflowConsole(record=True)
     with pytest.raises(ValueError, match="Unknown formatter"):
         console.print_as([{"a": 1}], output="xml")
 
 
-def test_print_as_raises_for_non_dict_without_mapper():
+def test_print_as_raises_for_non_dict_without_mapper() -> None:
     console = console_formatting.AirflowConsole(record=True)
     with pytest.raises(ValueError, match="mapper"):
         console.print_as([1, 2], output="json")
 
 
-def test_print_as_uses_mapper(monkeypatch):
+def test_print_as_uses_mapper(monkeypatch) -> None:
     console = console_formatting.AirflowConsole(record=True)
     renderer_mock = Mock()
     monkeypatch.setattr(console, "print_as_json", renderer_mock)
@@ -104,7 +104,7 @@ def test_print_as_uses_mapper(monkeypatch):
     renderer_mock.assert_called_once_with([{"value": "1"}, {"value": "2"}])
 
 
-def test_print_as_normalizes_dict_data(monkeypatch):
+def test_print_as_normalizes_dict_data(monkeypatch) -> None:
     console = console_formatting.AirflowConsole(record=True)
     renderer_mock = Mock()
     monkeypatch.setattr(console, "print_as_json", renderer_mock)
@@ -114,7 +114,7 @@ def test_print_as_normalizes_dict_data(monkeypatch):
     renderer_mock.assert_called_once_with([{"a": "1", "b": None}])
 
 
-def test_print_as_table_prints_no_data_for_empty_input(monkeypatch):
+def test_print_as_table_prints_no_data_for_empty_input(monkeypatch) -> None:
     console = console_formatting.AirflowConsole(record=True)
     print_mock = Mock()
     monkeypatch.setattr(console, "print", print_mock)
@@ -124,7 +124,7 @@ def test_print_as_table_prints_no_data_for_empty_input(monkeypatch):
     print_mock.assert_called_once_with("No data found")
 
 
-def test_print_as_plain_table_prints_no_data_for_empty_input(monkeypatch):
+def test_print_as_plain_table_prints_no_data_for_empty_input(monkeypatch) -> None:
     console = console_formatting.AirflowConsole(record=True)
     print_mock = Mock()
     monkeypatch.setattr(console, "print", print_mock)
@@ -134,7 +134,7 @@ def test_print_as_plain_table_prints_no_data_for_empty_input(monkeypatch):
     print_mock.assert_called_once_with("No data found")
 
 
-def test_print_as_plain_table_prints_headers_and_values():
+def test_print_as_plain_table_prints_headers_and_values() -> None:
     console = console_formatting.AirflowConsole(record=True)
     console.print_as_plain_table([{"name": "alpha", "state": "ok"}])
 
@@ -145,7 +145,7 @@ def test_print_as_plain_table_prints_headers_and_values():
     assert "ok" in output
 
 
-def test_simple_table_has_expected_defaults():
+def test_simple_table_has_expected_defaults() -> None:
     table = console_formatting.SimpleTable()
 
     assert table.show_edge is False
@@ -157,7 +157,7 @@ def test_simple_table_has_expected_defaults():
     assert table.caption == " "
 
 
-def test_simple_table_add_column_smoke():
+def test_simple_table_add_column_smoke() -> None:
     table = console_formatting.SimpleTable()
     table.add_column("column_1")
 
@@ -173,7 +173,7 @@ MARKUP_LIKE_TEXT = pytest.mark.parametrize(
 
 @pytest.mark.parametrize("output", ["table", "plain"])
 @MARKUP_LIKE_TEXT
-def test_print_as_keeps_square_brackets_in_values(output, text):
+def test_print_as_keeps_square_brackets_in_values(output, text) -> None:
     """Values that look like Rich markup are shown as-is instead of being dropped or raising."""
     console = console_formatting.AirflowConsole(record=True)
 
@@ -184,7 +184,7 @@ def test_print_as_keeps_square_brackets_in_values(output, text):
 
 @pytest.mark.parametrize("output", ["table", "plain"])
 @MARKUP_LIKE_TEXT
-def test_print_as_keeps_square_brackets_in_headers(output, text):
+def test_print_as_keeps_square_brackets_in_headers(output, text) -> None:
     """Column headers that look like Rich markup are shown as-is instead of being dropped or raising."""
     console = console_formatting.AirflowConsole(record=True)
 

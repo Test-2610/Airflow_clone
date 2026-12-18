@@ -24,7 +24,7 @@ from airflow_shared.template_rendering import (
 )
 
 
-def test_truncate_rendered_value_prioritizes_message():
+def test_truncate_rendered_value_prioritizes_message() -> None:
     """Test that truncation message is always shown first, content only if space allows."""
     trunc_only = f"{TRUNCATE_PREFIX}{TRUNCATE_SUFFIX}"
     trunc_only_len = len(trunc_only)
@@ -75,7 +75,7 @@ def test_truncate_rendered_value_prioritizes_message():
             )
 
 
-def test_truncate_rendered_value_exact_expected_output():
+def test_truncate_rendered_value_exact_expected_output() -> None:
     """Test that truncation produces exact expected output: message first, then content when space allows."""
     trunc_only = TRUNCATE_PREFIX + TRUNCATE_SUFFIX
     overhead = len(TRUNCATE_PREFIX) + len(TRUNCATE_SUFFIX)

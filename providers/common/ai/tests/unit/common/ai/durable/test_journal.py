@@ -56,7 +56,7 @@ async def raise_(error: BaseException):
 
 class TestReplay:
     @pytest.mark.asyncio
-    async def test_a_matching_step_replays_and_its_body_does_not_run(self, memory_storage):
+    async def test_a_matching_step_replays_and_its_body_does_not_run(self, memory_storage) -> None:
         first = DurableJournal(memory_storage).start_run()
         await first.run(
             "agent__model.request", kind="model", fingerprint="fp", body=lambda: ok({"text": "hi"})
@@ -95,7 +95,7 @@ class TestReplay:
         assert memory_storage.steps()[1]["payload"] == "live too"
 
     @pytest.mark.asyncio
-    async def test_a_step_without_a_fingerprint_replays_on_its_name(self, memory_storage):
+    async def test_a_step_without_a_fingerprint_replays_on_its_name(self, memory_storage) -> None:
         first = DurableJournal(memory_storage).start_run()
         await first.run(
             "agent__capability__ledger.accrue", kind="other", fingerprint=None, body=lambda: ok(5)
@@ -141,7 +141,7 @@ class TestReplay:
         assert [step["name"] for step in memory_storage.steps()] == ["after"]
 
     @pytest.mark.asyncio
-    async def test_to_record_transforms_only_what_is_recorded(self, memory_storage):
+    async def test_to_record_transforms_only_what_is_recorded(self, memory_storage) -> None:
         durable_run = DurableJournal(memory_storage).start_run()
 
         payload = await durable_run.run(
@@ -154,7 +154,7 @@ class TestReplay:
 
 class TestFailures:
     @pytest.mark.asyncio
-    async def test_error_handling_of_a_failed_run_is_not_replayed(self, memory_storage):
+    async def test_error_handling_of_a_failed_run_is_not_replayed(self, memory_storage) -> None:
         """What error handling recorded after the step that failed the run must not replay into the retry."""
         first = DurableJournal(memory_storage).start_run()
         error = RuntimeError("tool failed")
@@ -170,7 +170,7 @@ class TestFailures:
         assert (flaky, effect) == ("ok", "completed")
 
     @pytest.mark.asyncio
-    async def test_steps_started_before_the_failure_still_replay(self, memory_storage):
+    async def test_steps_started_before_the_failure_still_replay(self, memory_storage) -> None:
         """A tool call running alongside the one that failed had already started, so it replays."""
         first = DurableJournal(memory_storage).start_run()
         error = RuntimeError("tool failed")
@@ -189,7 +189,7 @@ class TestFailures:
         assert (replayed, after) == ("sibling result", "live")
 
     @pytest.mark.asyncio
-    async def test_a_failure_the_run_recovered_from_does_not_stop_replay(self, memory_storage):
+    async def test_a_failure_the_run_recovered_from_does_not_stop_replay(self, memory_storage) -> None:
         first = DurableJournal(memory_storage).start_run()
         with pytest.raises(RuntimeError):
             await first.run("flaky", kind="tool", fingerprint="f", body=boom)
@@ -202,7 +202,7 @@ class TestFailures:
         assert (flaky, after) == ("ok", "recorded")
 
     @pytest.mark.asyncio
-    async def test_a_run_failure_no_step_raised_keeps_everything_recorded(self, memory_storage):
+    async def test_a_run_failure_no_step_raised_keeps_everything_recorded(self, memory_storage) -> None:
         first = DurableJournal(memory_storage).start_run()
         await first.run("a", kind="tool", fingerprint="a", body=lambda: ok("recorded"))
         first.fail(RuntimeError("usage limit"))
@@ -212,7 +212,7 @@ class TestFailures:
         assert await retry.run("a", kind="tool", fingerprint="a", body=lambda: ok("live")) == "recorded"
 
     @pytest.mark.asyncio
-    async def test_a_failure_the_model_caused_reruns_its_last_request(self, memory_storage):
+    async def test_a_failure_the_model_caused_reruns_its_last_request(self, memory_storage) -> None:
         """The model's recorded answers would replay into the same failure, so it is asked again."""
         first = DurableJournal(memory_storage).start_run()
         await first.run("model", kind="model", fingerprint="m1", body=lambda: ok("bad query"))
@@ -232,7 +232,7 @@ class TestFailures:
         assert results == ["bad query", "retry: no column", "good query", "3 rows"]
         assert dict(retry.journal.stats.replayed) == {"model": 1, "tool": 1}
 
-    def test_a_failure_the_model_caused_is_noted_for_the_retrys_log(self, memory_storage):
+    def test_a_failure_the_model_caused_is_noted_for_the_retrys_log(self, memory_storage) -> None:
         first = DurableJournal(memory_storage).start_run()
         first.claim("model", kind="model", fingerprint="m1").record("bad query")
 
@@ -317,7 +317,7 @@ class TestFailures:
         assert summary == "summary of v2"
 
     @pytest.mark.asyncio
-    async def test_an_entry_a_completed_run_could_not_delete_is_not_trusted(self, memory_storage):
+    async def test_an_entry_a_completed_run_could_not_delete_is_not_trusted(self, memory_storage) -> None:
         first = DurableJournal(memory_storage).start_run()
         await first.run("model", kind="model", fingerprint="m", body=lambda: ok("old answer"))
         await first.run("tool", kind="tool", fingerprint="t", body=lambda: ok("old rows"))
@@ -391,7 +391,7 @@ class TestRepeatedToolFailures:
         assert collect_ask_model_again_attempts(log) == [2, 2]
 
     @pytest.mark.asyncio
-    async def test_an_attempt_that_fails_before_the_tool_starts_the_count_over(self, memory_storage):
+    async def test_an_attempt_that_fails_before_the_tool_starts_the_count_over(self, memory_storage) -> None:
         await run_attempt_failing_in_tool(memory_storage, "call 1")
         killed = DurableJournal(memory_storage).start_run()
         await killed.run("model", kind="model", fingerprint="m", body=lambda: ok("replayed, never asked"))
@@ -525,7 +525,7 @@ class TestRepeatedToolFailures:
 
 class TestReject:
     @pytest.mark.asyncio
-    async def test_a_rejected_step_and_every_step_after_it_run_live(self, memory_storage):
+    async def test_a_rejected_step_and_every_step_after_it_run_live(self, memory_storage) -> None:
         first = DurableJournal(memory_storage).start_run()
         await first.run("a", kind="model", fingerprint="a", body=lambda: ok("old a"))
         await first.run("b", kind="tool", fingerprint="b", body=lambda: ok("old b"))
@@ -547,7 +547,7 @@ class TestReserve:
             await first.run(name, kind="tool", fingerprint=name, body=lambda: ok("old"))
 
     @pytest.mark.asyncio
-    async def test_a_reserved_step_counts_as_replayed_only_once_taken(self, memory_storage):
+    async def test_a_reserved_step_counts_as_replayed_only_once_taken(self, memory_storage) -> None:
         await self.record_tool(memory_storage, "t")
 
         retry = DurableJournal(memory_storage).start_run()
@@ -561,7 +561,7 @@ class TestReserve:
         assert dict(retry.journal.stats.replayed) == {"tool": 1}
 
     @pytest.mark.asyncio
-    async def test_a_reserved_id_is_claimed_once(self, memory_storage):
+    async def test_a_reserved_id_is_claimed_once(self, memory_storage) -> None:
         await self.record_tool(memory_storage, "t")
 
         retry = DurableJournal(memory_storage).start_run()
@@ -573,7 +573,7 @@ class TestReserve:
         assert dict(retry.journal.stats.replayed) == {"tool": 1}
 
     @pytest.mark.asyncio
-    async def test_a_later_reserve_drops_the_steps_nothing_took(self, memory_storage):
+    async def test_a_later_reserve_drops_the_steps_nothing_took(self, memory_storage) -> None:
         await self.record_tool(memory_storage, "t")
 
         retry = DurableJournal(memory_storage).start_run()
@@ -584,7 +584,7 @@ class TestReserve:
         assert (stale.position, stale.replayed) == (2, False)
 
     @pytest.mark.asyncio
-    async def test_a_reserve_without_calls_drops_the_steps_nothing_took(self, memory_storage):
+    async def test_a_reserve_without_calls_drops_the_steps_nothing_took(self, memory_storage) -> None:
         await self.record_tool(memory_storage, "t")
 
         retry = DurableJournal(memory_storage).start_run()
@@ -606,7 +606,7 @@ class TestReserve:
         assert (other.position, other.replayed) == (1, False)
         assert (own.position, own.replayed) == (0, True)
 
-    def test_duplicate_ids_in_one_reserve_take_one_position(self, memory_storage):
+    def test_duplicate_ids_in_one_reserve_take_one_position(self, memory_storage) -> None:
         run = DurableJournal(memory_storage).start_run()
         run.reserve([("c", "t", "a"), ("c", "t", "b"), ("d", "t", "d")], kind="tool")
 
@@ -750,7 +750,7 @@ class TestPause:
         assert memory_storage.entries[build_run_meta_key(retry.key)]["diverge_from"] == 6
 
     @pytest.mark.asyncio
-    async def test_an_entry_that_could_not_be_deleted_is_not_trusted(self, memory_storage):
+    async def test_an_entry_that_could_not_be_deleted_is_not_trusted(self, memory_storage) -> None:
         retry = await _failed_attempt_then_retry_that_diverges_at_once(memory_storage)
 
         with mock.patch.object(memory_storage, "delete_steps", autospec=True):
@@ -760,7 +760,7 @@ class TestPause:
         assert memory_storage.entries[build_run_meta_key(retry.key)]["diverge_from"] == 1
 
     @pytest.mark.asyncio
-    async def test_a_resume_still_replaying_leaves_the_boundary_where_it_is(self, memory_storage):
+    async def test_a_resume_still_replaying_leaves_the_boundary_where_it_is(self, memory_storage) -> None:
         retry = await _failed_attempt_then_retry_that_diverges_at_once(memory_storage)
         retry.pause()
         meta = dict(memory_storage.entries[build_run_meta_key(retry.key)])
@@ -1039,7 +1039,7 @@ class TestCompletedRuns:
         assert build_step_key(0, 3) not in memory_storage.entries
 
     @pytest.mark.asyncio
-    async def test_a_run_that_replayed_in_full_writes_nothing_on_completion(self, memory_storage):
+    async def test_a_run_that_replayed_in_full_writes_nothing_on_completion(self, memory_storage) -> None:
         first = DurableJournal(memory_storage).start_run()
         await first.run("model", kind="model", fingerprint="m", body=lambda: ok("answer"))
         first.complete()
@@ -1100,7 +1100,7 @@ class TestCompletedRuns:
 
         assert (sent, final) == (["sent"], "a new answer")
 
-    def test_ask_model_again_leaves_a_run_that_recorded_nothing_alone(self, memory_storage):
+    def test_ask_model_again_leaves_a_run_that_recorded_nothing_alone(self, memory_storage) -> None:
         """Its note would be on no run list, so nothing would delete it."""
         DurableJournal(memory_storage).ask_model_again(0)
 
@@ -1220,7 +1220,7 @@ class TestCompletedRuns:
         assert (rejected, answer) == ("it costs $10", "a new answer")
 
     @pytest.mark.asyncio
-    async def test_ask_model_again_skips_steps_after_the_last_model_request(self, memory_storage):
+    async def test_ask_model_again_skips_steps_after_the_last_model_request(self, memory_storage) -> None:
         first = DurableJournal(memory_storage).start_run()
         await first.run("model", kind="model", fingerprint="m1", body=lambda: ok("look it up"))
         await first.run("lookup", kind="tool", fingerprint="l", body=lambda: ok("$10"))
@@ -1266,7 +1266,7 @@ class TestCompletedRuns:
         assert await retry.run("lookup", kind="tool", fingerprint="l", body=lambda: ok("live")) == "live"
 
     @pytest.mark.asyncio
-    async def test_ask_model_again_starts_the_later_runs_over(self, memory_storage):
+    async def test_ask_model_again_starts_the_later_runs_over(self, memory_storage) -> None:
         """A later run (a regeneration after a review round) followed from the answer turned down."""
         journal = DurableJournal(memory_storage)
         for _ in range(2):
@@ -1317,7 +1317,7 @@ class TestCleanup:
         assert memory_storage.entries == {}
 
     @pytest.mark.asyncio
-    async def test_cleanup_finds_steps_of_an_attempt_that_was_killed(self, memory_storage):
+    async def test_cleanup_finds_steps_of_an_attempt_that_was_killed(self, memory_storage) -> None:
         """A killed attempt never records how far it got."""
         first = DurableJournal(memory_storage).start_run()
         for name in ("a", "b", "c"):
@@ -1346,7 +1346,7 @@ class TestHoldsSteps:
         assert journal.holds_steps() is holds
 
     @pytest.mark.asyncio
-    async def test_a_step_that_is_never_recorded_counts(self, memory_storage):
+    async def test_a_step_that_is_never_recorded_counts(self, memory_storage) -> None:
         journal = DurableJournal(memory_storage)
         await journal.start_run().run(
             "tool", kind="tool", fingerprint="t", body=lambda: ok(1), replayable=False
@@ -1355,7 +1355,7 @@ class TestHoldsSteps:
         assert journal.holds_steps() is True
 
     @pytest.mark.asyncio
-    async def test_a_recorded_model_request_counts(self, memory_storage):
+    async def test_a_recorded_model_request_counts(self, memory_storage) -> None:
         """Running live would send it again, and its answer may lead elsewhere."""
         journal = DurableJournal(memory_storage)
         await journal.start_run().run("model", kind="model", fingerprint="m", body=lambda: ok(1))
@@ -1363,7 +1363,7 @@ class TestHoldsSteps:
         assert journal.holds_steps() is True
 
     @pytest.mark.asyncio
-    async def test_a_step_that_ran_without_being_recorded_counts(self, memory_storage):
+    async def test_a_step_that_ran_without_being_recorded_counts(self, memory_storage) -> None:
         journal = DurableJournal(memory_storage, fail_on_unrecordable=False)
         await journal.start_run().run(
             "tool",
@@ -1374,7 +1374,7 @@ class TestHoldsSteps:
 
         assert journal.holds_steps() is True
 
-    def test_a_run_an_earlier_attempt_started_counts(self, memory_storage):
+    def test_a_run_an_earlier_attempt_started_counts(self, memory_storage) -> None:
         """Even one that recorded nothing: a retry cannot tell without reading every position."""
         DurableJournal(memory_storage).start_run().fail(RuntimeError("worker died"))
         retry_journal = DurableJournal(memory_storage)
@@ -1385,7 +1385,7 @@ class TestHoldsSteps:
 
 class TestStoreCalls:
     @pytest.mark.asyncio
-    async def test_a_first_attempt_reads_back_only_the_run_id_and_the_run_list(self, memory_storage):
+    async def test_a_first_attempt_reads_back_only_the_run_id_and_the_run_list(self, memory_storage) -> None:
         """No earlier attempt started the run, so every lookup of a step or of the run's entry would miss."""
         journal = DurableJournal(memory_storage)
         journal.get_run_id(default="ti-try-1")
@@ -1405,7 +1405,7 @@ class TestStoreCalls:
         ]
 
     @pytest.mark.asyncio
-    async def test_a_retry_reads_back_only_the_runs_an_earlier_attempt_started(self, memory_storage):
+    async def test_a_retry_reads_back_only_the_runs_an_earlier_attempt_started(self, memory_storage) -> None:
         first = DurableJournal(memory_storage).start_run()
         await first.run("a", kind="tool", fingerprint="a", body=lambda: ok("recorded"))
         first.fail(RuntimeError("worker died"))
@@ -1483,7 +1483,7 @@ class TestStoreCalls:
         assert memory_storage.entries == {RUNS_KEY: {"runs": ["0"]}}
 
     @pytest.mark.asyncio
-    async def test_a_run_the_run_list_never_listed_records_nothing(self, memory_storage):
+    async def test_a_run_the_run_list_never_listed_records_nothing(self, memory_storage) -> None:
         """A retry looks up only listed runs, so steps of an unlisted run would never replay or be deleted."""
         memory_storage.refuse.add(RUNS_KEY)
         durable_run = DurableJournal(memory_storage).start_run()
@@ -1508,7 +1508,7 @@ class TestStoreCalls:
         assert await retry.run("a", kind="tool", fingerprint="a", body=lambda: ok("live")) == "recorded"
 
     @pytest.mark.asyncio
-    async def test_a_first_attempt_cleanup_deletes_every_write_it_sent(self, memory_storage):
+    async def test_a_first_attempt_cleanup_deletes_every_write_it_sent(self, memory_storage) -> None:
         """
         A write reported as failed may still have landed, so it is deleted.
 
@@ -1541,7 +1541,7 @@ class TestStoreCalls:
 
     @pytest.mark.parametrize("key", [build_step_key(0, 0), build_run_meta_key(0)], ids=["step", "run entry"])
     @pytest.mark.asyncio
-    async def test_a_write_that_raised_after_landing_is_still_deleted(self, memory_storage, key):
+    async def test_a_write_that_raised_after_landing_is_still_deleted(self, memory_storage, key) -> None:
         memory_storage.raise_after_storing.add(key)
         durable_run = DurableJournal(memory_storage, clean_up_after_run=True).start_run()
 
@@ -1572,7 +1572,7 @@ class TestStoreCalls:
 
 class TestRuns:
     @pytest.mark.asyncio
-    async def test_runs_number_their_steps_separately(self, memory_storage):
+    async def test_runs_number_their_steps_separately(self, memory_storage) -> None:
         journal = DurableJournal(memory_storage)
         await journal.start_run().run("a", kind="other", fingerprint=None, body=lambda: ok(1))
         await journal.start_run().run("b", kind="other", fingerprint=None, body=lambda: ok(2))
@@ -1616,14 +1616,14 @@ class TestRuns:
         assert [step.name for step in seen["tool"]] == ["tool"]
         assert journal.find_executing_tool_steps() == []
 
-    def test_the_run_id_is_the_first_attempts_on_every_retry(self, memory_storage):
+    def test_the_run_id_is_the_first_attempts_on_every_retry(self, memory_storage) -> None:
         first = DurableJournal(memory_storage).get_run_id(default="ti-try-1")
         retry = DurableJournal(memory_storage).get_run_id(default="ti-try-2")
 
         assert (first, retry) == ("ti-try-1", "ti-try-1")
 
     @pytest.mark.asyncio
-    async def test_cleanup_deletes_the_steps_and_the_run_id(self, memory_storage):
+    async def test_cleanup_deletes_the_steps_and_the_run_id(self, memory_storage) -> None:
         journal = DurableJournal(memory_storage)
         journal.get_run_id(default="ti-try-1")
         await journal.start_run().run("a", kind="other", fingerprint=None, body=lambda: ok(1))
@@ -1634,7 +1634,7 @@ class TestRuns:
         assert DurableJournal(memory_storage).get_run_id(default="ti-try-2") == "ti-try-2"
 
     @pytest.mark.asyncio
-    async def test_cleanup_deletes_replayed_steps_too(self, memory_storage):
+    async def test_cleanup_deletes_replayed_steps_too(self, memory_storage) -> None:
         await (
             DurableJournal(memory_storage)
             .start_run()
@@ -1650,7 +1650,7 @@ class TestRuns:
 
 class TestSummary:
     @pytest.mark.asyncio
-    async def test_summary_names_the_tools_a_retry_runs_again(self, memory_storage, caplog):
+    async def test_summary_names_the_tools_a_retry_runs_again(self, memory_storage, caplog) -> None:
         memory_storage.refuse.update({"__commonai_durable__run_0_step_1", "__commonai_durable__run_0_step_2"})
         journal = DurableJournal(memory_storage)
         durable_run = journal.start_run()
@@ -1668,13 +1668,13 @@ class TestSummary:
 
 
 class TestCurrentJournal:
-    def test_a_scoped_journal_wins(self, memory_storage):
+    def test_a_scoped_journal_wins(self, memory_storage) -> None:
         journal = DurableJournal(memory_storage)
 
         with journal_scope(journal):
             assert current_journal() is journal
 
-    def test_outside_a_task_there_is_no_journal(self):
+    def test_outside_a_task_there_is_no_journal(self) -> None:
         assert current_journal() is None
 
     def test_inside_a_task_the_attempt_gets_one_journal_that_cleans_up_after_each_run(
@@ -1694,7 +1694,7 @@ class TestCurrentJournal:
             assert journal.clean_up_after_run
             assert current_journal() is journal
 
-    def test_a_new_attempt_in_the_same_process_gets_a_new_journal(self, memory_storage, monkeypatch):
+    def test_a_new_attempt_in_the_same_process_gets_a_new_journal(self, memory_storage, monkeypatch) -> None:
         monkeypatch.setattr(journal_module, "_task_journal", None)
         ti = SimpleNamespace(id="ti-1")
         with (
@@ -1712,14 +1712,14 @@ class TestCurrentJournal:
 
 
 class TestFindActiveJournal:
-    def test_a_scoped_journal_is_returned(self, memory_storage):
+    def test_a_scoped_journal_is_returned(self, memory_storage) -> None:
         journal = DurableJournal(memory_storage)
 
         with journal_scope(journal):
             assert find_active_journal() is journal
         assert find_active_journal() is None
 
-    def test_inside_a_task_it_does_not_create_the_journal(self, memory_storage, monkeypatch):
+    def test_inside_a_task_it_does_not_create_the_journal(self, memory_storage, monkeypatch) -> None:
         monkeypatch.setattr(journal_module, "_task_journal", None)
         context = {"task_instance": SimpleNamespace(id="ti-1")}
         with (
@@ -1733,7 +1733,7 @@ class TestFindActiveJournal:
         build_storage.assert_not_called()
         assert journal_module._task_journal is None
 
-    def test_it_returns_the_journal_the_attempt_already_created(self, memory_storage, monkeypatch):
+    def test_it_returns_the_journal_the_attempt_already_created(self, memory_storage, monkeypatch) -> None:
         monkeypatch.setattr(journal_module, "_task_journal", None)
         ti = SimpleNamespace(id="ti-1")
         with (

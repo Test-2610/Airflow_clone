@@ -49,7 +49,7 @@ EXPECTED_INTEGER_FIELDS: list[list[str]] = []
 class TestSageMakerModelOperator:
     @patch.object(SageMakerHook, "describe_model", return_value="")
     @patch.object(SageMakerHook, "create_model")
-    def test_execute(self, mock_create_model, _):
+    def test_execute(self, mock_create_model, _) -> None:
         sagemaker = SageMakerModelOperator(task_id="test_sagemaker_operator", config=CREATE_MODEL_PARAMS)
         mock_create_model.return_value = {"ModelArn": "test_arn", "ResponseMetadata": {"HTTPStatusCode": 200}}
 
@@ -59,7 +59,7 @@ class TestSageMakerModelOperator:
         assert sagemaker.integer_fields == EXPECTED_INTEGER_FIELDS
 
     @patch.object(SageMakerHook, "create_model")
-    def test_execute_with_failure(self, mock_create_model):
+    def test_execute_with_failure(self, mock_create_model) -> None:
         sagemaker = SageMakerModelOperator(task_id="test_sagemaker_operator", config=CREATE_MODEL_PARAMS)
         mock_create_model.return_value = {"ModelArn": "test_arn", "ResponseMetadata": {"HTTPStatusCode": 404}}
 
@@ -69,14 +69,14 @@ class TestSageMakerModelOperator:
 
 class TestSageMakerDeleteModelOperator:
     @patch.object(SageMakerHook, "delete_model")
-    def test_execute(self, delete_model):
+    def test_execute(self, delete_model) -> None:
         op = SageMakerDeleteModelOperator(
             task_id="test_sagemaker_operator", config={"ModelName": "model_name"}
         )
         op.execute(None)
         delete_model.assert_called_once_with(model_name="model_name")
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         op = SageMakerDeleteModelOperator(
             task_id="test_sagemaker_operator", config={"ModelName": "model_name"}
         )
@@ -86,7 +86,7 @@ class TestSageMakerDeleteModelOperator:
 class TestSageMakerRegisterModelVersionOperator:
     @patch.object(SageMakerHook, "create_model_package_group")
     @patch("airflow.providers.amazon.aws.hooks.sagemaker.SageMakerHook.conn", new_callable=mock.PropertyMock)
-    def test_execute(self, conn_mock, create_group_mock):
+    def test_execute(self, conn_mock, create_group_mock) -> None:
         image = "257758044811.dkr.ecr.us-east-2.amazonaws.com/sagemaker-xgboost:1.2-1"
         model = "s3://your-bucket-name/model.tar.gz"
         group = "group-name"
@@ -137,7 +137,7 @@ class TestSageMakerRegisterModelVersionOperator:
 
     @patch.object(SageMakerHook, "create_model_package_group")
     @patch("airflow.providers.amazon.aws.hooks.sagemaker.SageMakerHook.conn", new_callable=mock.PropertyMock)
-    def test_can_override_parameters_using_extras(self, conn_mock, _):
+    def test_can_override_parameters_using_extras(self, conn_mock, _) -> None:
         response_type = ["test/test"]
         op = SageMakerRegisterModelVersionOperator(
             task_id="test",
@@ -153,7 +153,7 @@ class TestSageMakerRegisterModelVersionOperator:
         args_dict = conn_mock().create_model_package.call_args.kwargs
         assert args_dict["InferenceSpecification"]["SupportedResponseMIMETypes"] == response_type
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         response_type = ["test/test"]
         op = SageMakerRegisterModelVersionOperator(
             task_id="test",

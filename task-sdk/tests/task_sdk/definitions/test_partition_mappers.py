@@ -45,18 +45,18 @@ class TestSdkRollupMapperInit:
     is swallowed by the bare ``except`` in ``_create_dagruns_for_partitioned_asset_dags``.
     """
 
-    def test_rejects_identity_mapper_with_temporal_window(self):
+    def test_rejects_identity_mapper_with_temporal_window(self) -> None:
         class _StringOnlyMapper(PartitionMapper):
             pass
 
         with pytest.raises(TypeError, match="DayWindow expects decoded values of type 'datetime'"):
             RollupMapper(upstream_mapper=_StringOnlyMapper(), window=DayWindow())
 
-    def test_accepts_temporal_mapper_with_temporal_window(self):
+    def test_accepts_temporal_mapper_with_temporal_window(self) -> None:
         # Should not raise.
         RollupMapper(upstream_mapper=StartOfDayMapper(), window=DayWindow())
 
-    def test_accepts_string_only_window_with_identity_mapper(self):
+    def test_accepts_string_only_window_with_identity_mapper(self) -> None:
         class _StringOnlyMapper(PartitionMapper):
             pass
 
@@ -79,7 +79,7 @@ class TestSdkDirectionValidation:
             pytest.param("backward", Window.Direction.BACKWARD, id="str_backward"),
         ],
     )
-    def test_valid_direction_coerced_to_enum(self, direction_input, expected_member):
+    def test_valid_direction_coerced_to_enum(self, direction_input, expected_member) -> None:
         window = WeekWindow(direction=direction_input)
         assert window.direction is expected_member
 
@@ -92,7 +92,7 @@ class TestSdkDirectionValidation:
             pytest.param("", id="empty_string"),
         ],
     )
-    def test_invalid_direction_raises_value_error(self, bad_value):
+    def test_invalid_direction_raises_value_error(self, bad_value) -> None:
         with pytest.raises(ValueError, match=r"is not a valid Window\.Direction"):
             WeekWindow(direction=bad_value)
 
@@ -105,12 +105,12 @@ class TestSdkPartitionMapperMaxDownstreamKeysValidator:
     Mirrors core's TestPartitionMapperMaxDownstreamKeysValidator (6 cases).
     """
 
-    def test_max_downstream_keys_none_is_accepted(self):
+    def test_max_downstream_keys_none_is_accepted(self) -> None:
         """Default (None) leaves max_downstream_keys as None."""
         mapper = IdentityMapper()
         assert mapper.max_downstream_keys is None
 
-    def test_max_downstream_keys_one_is_accepted(self):
+    def test_max_downstream_keys_one_is_accepted(self) -> None:
         """Minimum positive integer value is accepted."""
         mapper = IdentityMapper(max_downstream_keys=1)
         assert mapper.max_downstream_keys == 1
@@ -124,7 +124,7 @@ class TestSdkPartitionMapperMaxDownstreamKeysValidator:
             pytest.param("5", id="string"),
         ],
     )
-    def test_max_downstream_keys_invalid_raises(self, bad_value):
+    def test_max_downstream_keys_invalid_raises(self, bad_value) -> None:
         """0, negative integers, floats, and strings are all rejected."""
         with pytest.raises(ValueError, match="max_downstream_keys"):
             IdentityMapper(max_downstream_keys=bad_value)  # type: ignore[arg-type]
@@ -137,7 +137,7 @@ class TestSdkWindowExpectedDecodedType:
         "window_cls",
         [HourWindow, DayWindow, WeekWindow, MonthWindow, QuarterWindow, YearWindow],
     )
-    def test_temporal_windows_declare_datetime(self, window_cls):
+    def test_temporal_windows_declare_datetime(self, window_cls) -> None:
         assert window_cls.expected_decoded_type is datetime
 
 
@@ -145,10 +145,10 @@ class TestSdkFixedKeyMapper:
     """SDK-side FixedKeyMapper construction and validation."""
 
     @pytest.mark.parametrize("key", ["us", "eu", "apac"])
-    def test_to_downstream_returns_constant_for_any_key(self, key):
+    def test_to_downstream_returns_constant_for_any_key(self, key) -> None:
         assert FixedKeyMapper("all_regions").to_downstream(key) == "all_regions"
 
-    def test_is_rollup_false(self):
+    def test_is_rollup_false(self) -> None:
         assert FixedKeyMapper("all").is_rollup is False
 
     @pytest.mark.parametrize(
@@ -159,11 +159,11 @@ class TestSdkFixedKeyMapper:
             pytest.param(1, "non-empty str", id="int"),
         ],
     )
-    def test_rejects_invalid_downstream_key(self, downstream_key, match):
+    def test_rejects_invalid_downstream_key(self, downstream_key, match) -> None:
         with pytest.raises(ValueError, match=match):
             FixedKeyMapper(downstream_key)
 
-    def test_requires_downstream_key(self):
+    def test_requires_downstream_key(self) -> None:
         with pytest.raises(TypeError):
             FixedKeyMapper()
 
@@ -171,10 +171,10 @@ class TestSdkFixedKeyMapper:
 class TestSdkSegmentWindow:
     """SDK-side SegmentWindow construction and validation mirrors the core implementation."""
 
-    def test_expected_decoded_type_is_str(self):
+    def test_expected_decoded_type_is_str(self) -> None:
         assert SegmentWindow.expected_decoded_type is str
 
-    def test_deduplication(self):
+    def test_deduplication(self) -> None:
         w = SegmentWindow(["a", "b", "a"])
         assert w._segments == frozenset({"a", "b"})
 
@@ -186,7 +186,7 @@ class TestSdkSegmentWindow:
             pytest.param(["", "b"], "non-empty", id="empty-string"),
         ],
     )
-    def test_rejects_invalid_segments(self, segments, match):
+    def test_rejects_invalid_segments(self, segments, match) -> None:
         with pytest.raises(ValueError, match=match):
             SegmentWindow(segments)
 

@@ -35,7 +35,7 @@ def _setup_connections():
 class TestGCSFilesystem:
     @patch("airflow.providers.google.cloud.fs.gcs.GoogleBaseHook")
     @patch("gcsfs.GCSFileSystem")
-    def test_get_fs_passes_credentials_object(self, mock_gcsfs, mock_hook):
+    def test_get_fs_passes_credentials_object(self, mock_gcsfs, mock_hook) -> None:
         """Test that get_fs passes a Credentials object to GCSFileSystem."""
         from airflow.providers.google.cloud.fs.gcs import get_fs
 
@@ -53,7 +53,7 @@ class TestGCSFilesystem:
         assert call_kwargs["token"] is mock_credentials
 
     @patch("gcsfs.GCSFileSystem")
-    def test_get_fs_no_conn_id(self, mock_gcsfs):
+    def test_get_fs_no_conn_id(self, mock_gcsfs) -> None:
         """Test that get_fs works without conn_id."""
         from airflow.providers.google.cloud.fs.gcs import get_fs
 
@@ -63,7 +63,7 @@ class TestGCSFilesystem:
 
     @patch("airflow.providers.google.cloud.fs.gcs.GoogleBaseHook")
     @patch("gcsfs.GCSFileSystem")
-    def test_get_fs_with_anonymous_credentials(self, mock_gcsfs, mock_hook):
+    def test_get_fs_with_anonymous_credentials(self, mock_gcsfs, mock_hook) -> None:
         """Test that get_fs works with anonymous credentials."""
         from google.auth.credentials import AnonymousCredentials
 

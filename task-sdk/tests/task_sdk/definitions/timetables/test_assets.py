@@ -38,7 +38,7 @@ from tests_common.test_utils.config import conf_vars
 
 
 @pytest.mark.parametrize("batch_asset_events", [True, False])
-def test_partitioned_timetable_preserves_positional_mapper_arguments(batch_asset_events):
+def test_partitioned_timetable_preserves_positional_mapper_arguments(batch_asset_events) -> None:
     asset = Asset("test")
     mapper = IdentityMapper()
     mapping = {asset: mapper}
@@ -55,7 +55,7 @@ def test_partitioned_timetable_preserves_positional_mapper_arguments(batch_asset
 @pytest.mark.parametrize(
     "timetable_type", [AssetTriggeredTimetable, PartitionedAssetTimetable, AssetOrTimeSchedule]
 )
-def test_batching_configuration(configured, explicit, timetable_type):
+def test_batching_configuration(configured, explicit, timetable_type) -> None:
     kwargs = {"timetable": NullTimetable()} if timetable_type is AssetOrTimeSchedule else {}
     if explicit is not None:
         kwargs["batch_asset_events"] = explicit
@@ -64,7 +64,7 @@ def test_batching_configuration(configured, explicit, timetable_type):
     assert timetable.batch_asset_events is (configured if explicit is None else explicit)
 
 
-def test_asset_schedules_do_not_batch_by_default():
+def test_asset_schedules_do_not_batch_by_default() -> None:
     dag = DAG("default-asset-batching", schedule=Asset("test"))
     assert dag.timetable.batch_asset_events is False
 
@@ -74,7 +74,7 @@ def test_asset_schedules_do_not_batch_by_default():
     "timetable_type", [AssetTriggeredTimetable, PartitionedAssetTimetable, AssetOrTimeSchedule]
 )
 @pytest.mark.parametrize("nested", [False, True])
-def test_compound_asset_condition_requires_batching(batch_asset_events, timetable_type, nested):
+def test_compound_asset_condition_requires_batching(batch_asset_events, timetable_type, nested) -> None:
     condition = Asset("a") & Asset("b")
     if nested:
         condition = Asset("c") | condition
@@ -90,7 +90,7 @@ def test_compound_asset_condition_requires_batching(batch_asset_events, timetabl
 
 @pytest.mark.parametrize("batch_asset_events", [False, True])
 @pytest.mark.parametrize("use_default_mapper", [False, True])
-def test_rollup_requires_batching(batch_asset_events, use_default_mapper):
+def test_rollup_requires_batching(batch_asset_events, use_default_mapper) -> None:
     asset = Asset("test")
     mapper = RollupMapper(upstream_mapper=StartOfDayMapper(), window=DayWindow())
     kwargs = (
@@ -110,7 +110,7 @@ def test_rollup_requires_batching(batch_asset_events, use_default_mapper):
 @pytest.mark.parametrize(
     "timetable_type", [AssetTriggeredTimetable, PartitionedAssetTimetable, AssetOrTimeSchedule]
 )
-def test_compound_asset_condition_defaults_to_batching(configured, timetable_type):
+def test_compound_asset_condition_defaults_to_batching(configured, timetable_type) -> None:
     kwargs = {"timetable": NullTimetable()} if timetable_type is AssetOrTimeSchedule else {}
     with conf_vars({("scheduler", "batch_asset_events"): str(configured)}):
         timetable = timetable_type(assets=Asset("a") & Asset("b"), **kwargs)
@@ -118,14 +118,14 @@ def test_compound_asset_condition_defaults_to_batching(configured, timetable_typ
     timetable.validate()
 
 
-def test_asset_list_schedule_defaults_to_batching():
+def test_asset_list_schedule_defaults_to_batching() -> None:
     dag = DAG("asset-list-schedule", schedule=[Asset("a"), Asset("b")])
     assert dag.timetable.batch_asset_events is True
     dag.validate()
 
 
 @pytest.mark.parametrize("use_default_mapper", [False, True])
-def test_rollup_defaults_to_batching(use_default_mapper):
+def test_rollup_defaults_to_batching(use_default_mapper) -> None:
     asset = Asset("test")
     mapper = RollupMapper(upstream_mapper=StartOfDayMapper(), window=DayWindow())
     kwargs = (
@@ -139,12 +139,12 @@ def test_rollup_defaults_to_batching(use_default_mapper):
     timetable.validate()
 
 
-def test_or_condition_can_disable_batching():
+def test_or_condition_can_disable_batching() -> None:
     timetable = AssetTriggeredTimetable(assets=Asset("a") | Asset("b"), batch_asset_events=False)
     timetable.validate()
 
 
-def test_asset_or_time_schedule_list_defaults_to_batching():
+def test_asset_or_time_schedule_list_defaults_to_batching() -> None:
     timetable = AssetOrTimeSchedule(assets=[Asset("a"), Asset("b")], timetable=NullTimetable())
     assert timetable.batch_asset_events is True
     timetable.validate()

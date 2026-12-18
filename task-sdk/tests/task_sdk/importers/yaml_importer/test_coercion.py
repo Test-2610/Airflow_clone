@@ -40,16 +40,16 @@ def _variadic(*delays: datetime.timedelta, **named: datetime.timedelta): ...
         pytest.param(("1h", "5"), {"third": "1h"}, ((HOUR, "5"), {"third": HOUR}), id="keyword-only"),
     ],
 )
-def test_coerce_call_binds_arguments_to_parameters(args, kwargs, expected):
+def test_coerce_call_binds_arguments_to_parameters(args, kwargs, expected) -> None:
     assert FieldCoercer.for_target(_delay).coerce_call(args, kwargs) == expected
 
 
-def test_coerce_call_coerces_each_variadic_item():
+def test_coerce_call_coerces_each_variadic_item() -> None:
     coercer = FieldCoercer.for_target(_variadic)
     assert coercer.coerce_call(("1h", "1h"), {"a": "1h"}) == ((HOUR, HOUR), {"a": HOUR})
 
 
-def test_coerce_call_falls_back_to_names_when_the_call_does_not_bind():
+def test_coerce_call_falls_back_to_names_when_the_call_does_not_bind() -> None:
     # Too many positional arguments: the call itself will report it.
     coercer = FieldCoercer.for_target(_delay)
     assert coercer.coerce_call(("1h", "5", "6"), {"third": "1h"}) == (("1h", "5", "6"), {"third": HOUR})
@@ -63,6 +63,6 @@ class _NoSignature:
     def __call__(self, *args, **kwargs): ...
 
 
-def test_coerce_call_leaves_a_target_without_a_signature_alone():
+def test_coerce_call_leaves_a_target_without_a_signature_alone() -> None:
     coercer = FieldCoercer.for_target(_NoSignature())
     assert coercer.coerce_call(("1h",), {"first": "1h"}) == (("1h",), {"first": "1h"})

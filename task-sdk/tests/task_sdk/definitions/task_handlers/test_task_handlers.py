@@ -61,7 +61,7 @@ class TestRegistry:
 
         assert get_handler("d", "extract") is extract
 
-    def test_unknown_lookup_returns_none(self):
+    def test_unknown_lookup_returns_none(self) -> None:
         assert get_handler("nope", "nope") is None
 
     @staticmethod
@@ -71,12 +71,12 @@ class TestRegistry:
         exec(compile(src, filename, "exec"), ns := {})
         return ns["h"]
 
-    def test_same_file_reregistration_overwrites(self):
+    def test_same_file_reregistration_overwrites(self) -> None:
         self._register_from("/bundle/handlers.py")
         second = self._register_from("/bundle/handlers.py")
         assert get_handler("d", "t") is second
 
-    def test_cross_file_duplicate_rejected(self):
+    def test_cross_file_duplicate_rejected(self) -> None:
         self._register_from("/bundle_a/handlers.py")
         with pytest.raises(
             ValueError,
@@ -88,14 +88,14 @@ class TestRegistry:
 
 
 class TestDeclaration:
-    def test_params_ordered_with_required_flag(self):
+    def test_params_ordered_with_required_flag(self) -> None:
         def transform(region: str, events: list, limit: int = 10): ...
 
         decl = TaskHandlerDeclaration.from_handler(transform)
         assert [p.name for p in decl.params] == ["region", "events", "limit"]
         assert [p.required for p in decl.params] == [True, True, False]
 
-    def test_varargs_rejected(self):
+    def test_varargs_rejected(self) -> None:
         def f(*args): ...
 
         with pytest.raises(
@@ -104,7 +104,7 @@ class TestDeclaration:
         ):
             TaskHandlerDeclaration.from_handler(f)
 
-    def test_positional_only_rejected(self):
+    def test_positional_only_rejected(self) -> None:
         def f(region, /): ...
 
         with pytest.raises(
@@ -113,7 +113,7 @@ class TestDeclaration:
         ):
             TaskHandlerDeclaration.from_handler(f)
 
-    def test_context_key_rejected(self):
+    def test_context_key_rejected(self) -> None:
         def f(ti, region: str): ...
 
         with pytest.raises(
@@ -135,9 +135,9 @@ class TestBinding:
         assert kwargs == {"region": "eu", "events": [{"row": 1}]}
         assert pulled == [("extract", "return_value")]
 
-    def test_from_default_literal_is_skipped(self):
+    def test_from_default_literal_is_skipped(self) -> None:
         bindings = [_lit("region", "eu"), _lit("limit", 10, from_default=True)]
         assert _bound(bindings) == {"region": "eu"}
 
-    def test_none_bindings_is_empty(self):
+    def test_none_bindings_is_empty(self) -> None:
         assert _bound(None) == {}

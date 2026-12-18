@@ -72,7 +72,7 @@ def testdata_file(request, tmp_path_factory, testdata_bytes):
 
 
 class TestGCSHookHelperFunctions:
-    def test_parse_gcs_url(self):
+    def test_parse_gcs_url(self) -> None:
         """
         Test GCS url parsing
         """
@@ -101,19 +101,19 @@ class TestGCSHookHelperFunctions:
     )
     @mock.patch(GCS_STRING.format("GCSHook"))
     @mock.patch(GCS_STRING.format("NamedTemporaryFile"))
-    def test_parse_json_from_gcs(self, temp_file, gcs_hook, json_value, parsed_value):
+    def test_parse_json_from_gcs(self, temp_file, gcs_hook, json_value, parsed_value) -> None:
         temp_file.return_value.__enter__.return_value.read.return_value = json_value
         assert gcs.parse_json_from_gcs(gcp_conn_id=GCP_CONN_ID, file_uri=GCS_FILE_URI) == parsed_value
 
     @mock.patch(GCS_STRING.format("GCSHook"))
-    def test_parse_json_from_gcs_fail_download(self, gsc_hook):
+    def test_parse_json_from_gcs_fail_download(self, gsc_hook) -> None:
         gsc_hook.return_value.download.return_value.side_effect = GoogleAPICallError
         with pytest.raises(AirflowException):
             gcs.parse_json_from_gcs(gcp_conn_id=GCP_CONN_ID, file_uri=GCS_FILE_URI)
 
     @mock.patch(GCS_STRING.format("GCSHook"))
     @mock.patch(GCS_STRING.format("NamedTemporaryFile"))
-    def test_parse_json_from_gcs_fail_read_file(self, temp_file, gcs_hook):
+    def test_parse_json_from_gcs_fail_read_file(self, temp_file, gcs_hook) -> None:
         for exception_class in (ValueError, OSError, RuntimeError):
             temp_file.return_value.__enter__.return_value.read.side_effect = exception_class
             with pytest.raises(AirflowException):
@@ -121,7 +121,7 @@ class TestGCSHookHelperFunctions:
 
     @mock.patch(GCS_STRING.format("GCSHook"))
     @mock.patch(GCS_STRING.format("NamedTemporaryFile"))
-    def test_parse_json_from_gcs_fail_json_loads(self, temp_file, gcs_hook):
+    def test_parse_json_from_gcs_fail_json_loads(self, temp_file, gcs_hook) -> None:
         temp_file.return_value.__enter__.return_value.read.return_value = "Invalid json"
         with pytest.raises(AirflowException):
             gcs.parse_json_from_gcs(gcp_conn_id=GCP_CONN_ID, file_uri=GCS_FILE_URI)
@@ -132,7 +132,7 @@ class TestFallbackObjectUrlToObjectNameAndBucketName:
         self.assertion_on_body = mock.MagicMock()
 
         @_fallback_object_url_to_object_name_and_bucket_name()
-        def test_method(_, bucket_name=None, object_name=None, object_url=None):
+        def test_method(_, bucket_name=None, object_name=None, object_url=None) -> None:
             assert object_name == "OBJECT_NAME"
             assert bucket_name == "BUCKET_NAME"
             assert object_url is None
@@ -140,15 +140,15 @@ class TestFallbackObjectUrlToObjectNameAndBucketName:
 
         self.test_method = test_method
 
-    def test_should_url(self):
+    def test_should_url(self) -> None:
         self.test_method(None, object_url="gs://BUCKET_NAME/OBJECT_NAME")
         self.assertion_on_body.assert_called_once()
 
-    def test_should_support_bucket_and_object(self):
+    def test_should_support_bucket_and_object(self) -> None:
         self.test_method(None, bucket_name="BUCKET_NAME", object_name="OBJECT_NAME")
         self.assertion_on_body.assert_called_once()
 
-    def test_should_raise_exception_on_missing(self):
+    def test_should_raise_exception_on_missing(self) -> None:
         with pytest.raises(
             TypeError,
             match=re.escape(
@@ -158,7 +158,7 @@ class TestFallbackObjectUrlToObjectNameAndBucketName:
             self.test_method(None)
         self.assertion_on_body.assert_not_called()
 
-    def test_should_raise_exception_on_mutually_exclusive(self):
+    def test_should_raise_exception_on_mutually_exclusive(self) -> None:
         with pytest.raises(AirflowException, match=re.escape("The mutually exclusive parameters.")):
             self.test_method(
                 None,
@@ -199,7 +199,7 @@ class TestGCSHook:
         assert mock_client.return_value == result
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_exists(self, mock_service):
+    def test_exists(self, mock_service) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
 
@@ -219,7 +219,7 @@ class TestGCSHook:
         exists_method.assert_called_once_with(retry=DEFAULT_RETRY)
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_exists_nonexisting_object(self, mock_service):
+    def test_exists_nonexisting_object(self, mock_service) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
 
@@ -236,7 +236,7 @@ class TestGCSHook:
         assert not response
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_is_updated_after(self, mock_service):
+    def test_is_updated_after(self, mock_service) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
 
@@ -254,7 +254,7 @@ class TestGCSHook:
         assert response
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_is_updated_before(self, mock_service):
+    def test_is_updated_before(self, mock_service) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
 
@@ -272,7 +272,7 @@ class TestGCSHook:
         assert response
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_is_updated_between(self, mock_service):
+    def test_is_updated_between(self, mock_service) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
 
@@ -293,7 +293,7 @@ class TestGCSHook:
         assert response
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_is_older_than_with_true_cond(self, mock_service):
+    def test_is_older_than_with_true_cond(self, mock_service) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
 
@@ -313,7 +313,7 @@ class TestGCSHook:
         assert response
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_is_older_than_with_false_cond(self, mock_service):
+    def test_is_older_than_with_false_cond(self, mock_service) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
 
@@ -334,7 +334,7 @@ class TestGCSHook:
 
     @mock.patch("google.cloud.storage.Bucket")
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_copy(self, mock_service, mock_bucket):
+    def test_copy(self, mock_service, mock_bucket) -> None:
         source_bucket = "test-source-bucket"
         source_object = "test-source-object"
         destination_bucket = "test-dest-bucket"
@@ -364,7 +364,7 @@ class TestGCSHook:
             blob=source_blob, destination_bucket=destination_bucket_instance, new_name=destination_object
         )
 
-    def test_copy_fail_same_source_and_destination(self):
+    def test_copy_fail_same_source_and_destination(self) -> None:
         source_bucket = "test-source-bucket"
         source_object = "test-source-object"
         destination_bucket = "test-source-bucket"
@@ -382,7 +382,7 @@ class TestGCSHook:
                 destination_object=destination_object,
             )
 
-    def test_copy_empty_source_bucket(self):
+    def test_copy_empty_source_bucket(self) -> None:
         source_bucket = None
         source_object = "test-source-object"
         destination_bucket = "test-dest-bucket"
@@ -396,7 +396,7 @@ class TestGCSHook:
                 destination_object=destination_object,
             )
 
-    def test_copy_empty_source_object(self):
+    def test_copy_empty_source_object(self) -> None:
         source_bucket = "test-source-object"
         source_object = None
         destination_bucket = "test-dest-bucket"
@@ -412,7 +412,7 @@ class TestGCSHook:
 
     @mock.patch("google.cloud.storage.Bucket.copy_blob")
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_copy_exposes_lineage(self, mock_service, mock_copy, hook_lineage_collector):
+    def test_copy_exposes_lineage(self, mock_service, mock_copy, hook_lineage_collector) -> None:
         source_bucket_name = "test-source-bucket"
         source_object_name = "test-source-object"
         destination_bucket_name = "test-dest-bucket"
@@ -446,7 +446,7 @@ class TestGCSHook:
 
     @mock.patch("google.cloud.storage.Bucket")
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_rewrite(self, mock_service, mock_bucket):
+    def test_rewrite(self, mock_service, mock_bucket) -> None:
         source_bucket = "test-source-bucket"
         source_object = "test-source-object"
         destination_bucket = "test-dest-bucket"
@@ -473,7 +473,7 @@ class TestGCSHook:
         assert response is None
         rewrite_method.assert_called_once_with(source=source_blob)
 
-    def test_rewrite_empty_source_bucket(self):
+    def test_rewrite_empty_source_bucket(self) -> None:
         source_bucket = None
         source_object = "test-source-object"
         destination_bucket = "test-dest-bucket"
@@ -487,7 +487,7 @@ class TestGCSHook:
                 destination_object=destination_object,
             )
 
-    def test_rewrite_empty_source_object(self):
+    def test_rewrite_empty_source_object(self) -> None:
         source_bucket = "test-source-object"
         source_object = None
         destination_bucket = "test-dest-bucket"
@@ -530,7 +530,7 @@ class TestGCSHook:
             )
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_rewrite_exposes_lineage(self, mock_service, hook_lineage_collector):
+    def test_rewrite_exposes_lineage(self, mock_service, hook_lineage_collector) -> None:
         source_bucket_name = "test-source-bucket"
         source_object_name = "test-source-object"
         destination_bucket_name = "test-dest-bucket"
@@ -562,7 +562,7 @@ class TestGCSHook:
 
     @mock.patch("google.cloud.storage.Bucket")
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_rewrite_with_retention(self, mock_service, mock_bucket):
+    def test_rewrite_with_retention(self, mock_service, mock_bucket) -> None:
         source_bucket = "test-source-bucket"
         source_object = "test-source-object"
         destination_bucket = "test-dest-bucket"
@@ -597,7 +597,7 @@ class TestGCSHook:
 
     @mock.patch("google.cloud.storage.Bucket")
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_rewrite_without_retention_does_not_patch(self, mock_service, mock_bucket):
+    def test_rewrite_without_retention_does_not_patch(self, mock_service, mock_bucket) -> None:
         source_bucket = "test-source-bucket"
         source_object = "test-source-object"
         destination_bucket = "test-dest-bucket"
@@ -626,7 +626,7 @@ class TestGCSHook:
 
     @mock.patch("google.cloud.storage.Bucket")
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_rewrite_with_retention_defaults_to_unlocked(self, mock_service, mock_bucket):
+    def test_rewrite_with_retention_defaults_to_unlocked(self, mock_service, mock_bucket) -> None:
         source_bucket = "test-source-bucket"
         source_object = "test-source-object"
         destination_bucket = "test-dest-bucket"
@@ -660,7 +660,7 @@ class TestGCSHook:
 
     @mock.patch("google.cloud.storage.Bucket")
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_delete(self, mock_service, mock_bucket, caplog):
+    def test_delete(self, mock_service, mock_bucket, caplog) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
         blob_to_be_deleted = storage.Blob(name=test_object, bucket=mock_bucket)
@@ -679,7 +679,7 @@ class TestGCSHook:
         assert "Blob test_object deleted" in caplog.text
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_delete_nonexisting_object(self, mock_service, caplog):
+    def test_delete_nonexisting_object(self, mock_service, caplog) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
 
@@ -697,7 +697,7 @@ class TestGCSHook:
         assert "does not exist" in caplog.text
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_delete_nonexisting_object_ignore_error(self, mock_service, caplog):
+    def test_delete_nonexisting_object_ignore_error(self, mock_service, caplog) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
 
@@ -715,7 +715,7 @@ class TestGCSHook:
         assert "does not exist" in caplog.text
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_delete_exposes_lineage(self, mock_service, hook_lineage_collector):
+    def test_delete_exposes_lineage(self, mock_service, hook_lineage_collector) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
 
@@ -730,7 +730,7 @@ class TestGCSHook:
         )
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_get_bucket(self, mock_service):
+    def test_get_bucket(self, mock_service) -> None:
         test_bucket = "test bucket"
 
         self.gcs_hook.get_bucket(bucket_name=test_bucket)
@@ -738,7 +738,7 @@ class TestGCSHook:
         mock_service.return_value.bucket.assert_called_once_with(test_bucket)
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_delete_bucket(self, mock_service):
+    def test_delete_bucket(self, mock_service) -> None:
         test_bucket = "test bucket"
 
         self.gcs_hook.delete_bucket(bucket_name=test_bucket)
@@ -747,7 +747,7 @@ class TestGCSHook:
         mock_service.return_value.bucket.return_value.delete.assert_called_once()
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_delete_nonexisting_bucket(self, mock_service, caplog):
+    def test_delete_nonexisting_bucket(self, mock_service, caplog) -> None:
         mock_service.return_value.bucket.return_value.delete.side_effect = NotFound(message="Not Found")
         test_bucket = "test bucket"
         with caplog.at_level(logging.INFO):
@@ -757,7 +757,7 @@ class TestGCSHook:
         assert "Bucket test bucket not exist" in caplog.text
 
     @mock.patch(GCS_STRING.format("GCSHook._get_blob"))
-    def test_object_get_size(self, mock_service):
+    def test_object_get_size(self, mock_service) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
         returned_file_size = 1200
@@ -771,7 +771,7 @@ class TestGCSHook:
         assert response == returned_file_size
 
     @mock.patch(GCS_STRING.format("GCSHook._get_blob"))
-    def test_object_get_crc32c(self, mock_service):
+    def test_object_get_crc32c(self, mock_service) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
         returned_file_crc32c = "xgdNfQ=="
@@ -785,7 +785,7 @@ class TestGCSHook:
         assert response == returned_file_crc32c
 
     @mock.patch(GCS_STRING.format("GCSHook._get_blob"))
-    def test_object_get_md5hash(self, mock_service):
+    def test_object_get_md5hash(self, mock_service) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
         returned_file_md5hash = "leYUJBUWrRtks1UeUFONJQ=="
@@ -799,7 +799,7 @@ class TestGCSHook:
         assert response == returned_file_md5hash
 
     @mock.patch(GCS_STRING.format("GCSHook._get_blob"))
-    def test_object_get_metadata(self, mock_service):
+    def test_object_get_metadata(self, mock_service) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
         returned_file_metadata = {"test_metadata_key": "test_metadata_val"}
@@ -813,7 +813,7 @@ class TestGCSHook:
         assert response == returned_file_metadata
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_nonexisting_object_get_metadata(self, mock_service):
+    def test_nonexisting_object_get_metadata(self, mock_service) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
 
@@ -826,7 +826,7 @@ class TestGCSHook:
 
     @mock.patch("google.cloud.storage.Bucket")
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_create_bucket(self, mock_service, mock_bucket):
+    def test_create_bucket(self, mock_service, mock_bucket) -> None:
         test_bucket = "test_bucket"
         test_project = "test-project"
         test_location = "EU"
@@ -861,7 +861,7 @@ class TestGCSHook:
 
     @mock.patch("google.cloud.storage.Bucket")
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_create_bucket_with_resource(self, mock_service, mock_bucket):
+    def test_create_bucket_with_resource(self, mock_service, mock_bucket) -> None:
         test_bucket = "test_bucket"
         test_project = "test-project"
         test_location = "EU"
@@ -938,7 +938,7 @@ class TestGCSHook:
         ],
     )
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_add_bucket_iam_binding(self, mock_service, bindings, expected_bindings):
+    def test_add_bucket_iam_binding(self, mock_service, bindings, expected_bindings) -> None:
         bucket = mock_service.return_value.bucket.return_value
         policy = mock.MagicMock(bindings=copy.deepcopy(bindings))
         bucket.get_iam_policy.return_value = policy
@@ -959,7 +959,7 @@ class TestGCSHook:
 
     @mock.patch("google.cloud.storage.Bucket.blob")
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_compose(self, mock_service, mock_blob):
+    def test_compose(self, mock_service, mock_blob) -> None:
         test_bucket = "test_bucket"
         test_source_objects = ["test_object_1", "test_object_2", "test_object_3"]
         test_destination_object = "test_object_composed"
@@ -978,7 +978,7 @@ class TestGCSHook:
         )
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_compose_with_empty_source_objects(self, mock_service):
+    def test_compose_with_empty_source_objects(self, mock_service) -> None:
         test_bucket = "test_bucket"
         test_source_objects = []
         test_destination_object = "test_object_composed"
@@ -991,7 +991,7 @@ class TestGCSHook:
             )
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_compose_without_bucket(self, mock_service):
+    def test_compose_without_bucket(self, mock_service) -> None:
         test_bucket = None
         test_source_objects = ["test_object_1", "test_object_2", "test_object_3"]
         test_destination_object = "test_object_composed"
@@ -1004,7 +1004,7 @@ class TestGCSHook:
             )
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_compose_without_destination_object(self, mock_service):
+    def test_compose_without_destination_object(self, mock_service) -> None:
         test_bucket = "test_bucket"
         test_source_objects = ["test_object_1", "test_object_2", "test_object_3"]
         test_destination_object = None
@@ -1017,7 +1017,7 @@ class TestGCSHook:
             )
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_compose_exposes_lineage(self, mock_service, hook_lineage_collector):
+    def test_compose_exposes_lineage(self, mock_service, hook_lineage_collector) -> None:
         test_bucket = "test_bucket"
         source_object_names = ["test-source-object1", "test-source-object2"]
         destination_object_name = "test-dest-object"
@@ -1043,7 +1043,7 @@ class TestGCSHook:
         )
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_download_as_bytes(self, mock_service):
+    def test_download_as_bytes(self, mock_service) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
         test_object_bytes = BytesIO(b"input")
@@ -1073,7 +1073,7 @@ class TestGCSHook:
         )
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_download_to_file(self, mock_service):
+    def test_download_to_file(self, mock_service) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
         test_object_bytes = BytesIO(b"input")
@@ -1117,7 +1117,7 @@ class TestGCSHook:
 
     @mock.patch(GCS_STRING.format("NamedTemporaryFile"))
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_provide_file(self, mock_service, mock_temp_file):
+    def test_provide_file(self, mock_service, mock_temp_file) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
         test_object_bytes = BytesIO(b"input")
@@ -1149,7 +1149,7 @@ class TestGCSHook:
 
     @mock.patch(GCS_STRING.format("NamedTemporaryFile"))
     @mock.patch(GCS_STRING.format("GCSHook.upload"))
-    def test_provide_file_upload(self, mock_upload, mock_temp_file):
+    def test_provide_file_upload(self, mock_upload, mock_temp_file) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
         test_file = "test_file"
@@ -1268,7 +1268,7 @@ class TestGCSHook:
         )
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_list__error_match_glob_and_invalid_delimiter(self, _):
+    def test_list__error_match_glob_and_invalid_delimiter(self, _) -> None:
         with pytest.raises(AirflowException):
             self.gcs_hook.list(
                 bucket_name="test_bucket",
@@ -1280,7 +1280,7 @@ class TestGCSHook:
     @pytest.mark.parametrize("delimiter", [None, "", "/"])
     @mock.patch("google.api_core.page_iterator.HTTPIterator")
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_list__error_match_glob_and_valid_delimiter(self, mock_service, http_iterator, delimiter):
+    def test_list__error_match_glob_and_valid_delimiter(self, mock_service, http_iterator, delimiter) -> None:
         http_iterator.return_value.next_page_token = None
         self.gcs_hook.list(
             bucket_name="test_bucket",
@@ -1290,7 +1290,7 @@ class TestGCSHook:
         )
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_list_by_timespans(self, mock_service):
+    def test_list_by_timespans(self, mock_service) -> None:
         test_bucket = "test_bucket"
 
         # Given
@@ -1331,7 +1331,7 @@ class TestGCSHookUpload:
             self.gcs_hook = gcs.GCSHook(gcp_conn_id="test")
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_upload_file(self, mock_service, testdata_file):
+    def test_upload_file(self, mock_service, testdata_file) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
         metadata = {"key1": "val1", "key2": "key2"}
@@ -1351,7 +1351,7 @@ class TestGCSHookUpload:
 
     @mock.patch("google.cloud.storage.Blob.upload_from_filename")
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_upload_file_exposes_lineage(self, mock_service, mock_upload, hook_lineage_collector):
+    def test_upload_file_exposes_lineage(self, mock_service, mock_upload, hook_lineage_collector) -> None:
         source_bucket_name = "test-source-bucket"
         source_object_name = "test-source-object"
         file_name = "test.txt"
@@ -1370,7 +1370,7 @@ class TestGCSHookUpload:
         assert hook_lineage_collector.collected_assets.inputs[0].asset == Asset(uri=f"file://{file_name}")
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_upload_cache_control(self, mock_service, testdata_file):
+    def test_upload_cache_control(self, mock_service, testdata_file) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
         cache_control = "public, max-age=3600"
@@ -1383,7 +1383,7 @@ class TestGCSHookUpload:
         assert cache_control == blob_object.return_value.cache_control
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_upload_file_gzip(self, mock_service, testdata_file):
+    def test_upload_file_gzip(self, mock_service, testdata_file) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
 
@@ -1391,7 +1391,7 @@ class TestGCSHookUpload:
         assert not os.path.exists(testdata_file + ".gz")
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_upload_data_str(self, mock_service, testdata_string):
+    def test_upload_data_str(self, mock_service, testdata_string) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
 
@@ -1402,7 +1402,7 @@ class TestGCSHookUpload:
         upload_method.assert_called_once_with(testdata_string, content_type="text/plain", timeout=60)
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_upload_empty_filename(self, mock_service):
+    def test_upload_empty_filename(self, mock_service) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
 
@@ -1415,7 +1415,7 @@ class TestGCSHookUpload:
         )
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_upload_empty_data(self, mock_service):
+    def test_upload_empty_data(self, mock_service) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
 
@@ -1426,7 +1426,7 @@ class TestGCSHookUpload:
         upload_method.assert_called_once_with("", content_type="text/plain", timeout=60)
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_upload_data_bytes(self, mock_service, testdata_bytes):
+    def test_upload_data_bytes(self, mock_service, testdata_bytes) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
 
@@ -1438,7 +1438,7 @@ class TestGCSHookUpload:
 
     @mock.patch("google.cloud.storage.Blob.upload_from_string")
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_upload_data_exposes_lineage(self, mock_service, mock_upload, hook_lineage_collector):
+    def test_upload_data_exposes_lineage(self, mock_service, mock_upload, hook_lineage_collector) -> None:
         source_bucket_name = "test-source-bucket"
         source_object_name = "test-source-object"
 
@@ -1455,7 +1455,7 @@ class TestGCSHookUpload:
     @mock.patch(GCS_STRING.format("BytesIO"))
     @mock.patch(GCS_STRING.format("gz.GzipFile"))
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_upload_data_str_gzip(self, mock_service, mock_gzip, mock_bytes_io, testdata_string):
+    def test_upload_data_str_gzip(self, mock_service, mock_gzip, mock_bytes_io, testdata_string) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
         encoding = "utf-8"
@@ -1474,7 +1474,7 @@ class TestGCSHookUpload:
     @mock.patch(GCS_STRING.format("BytesIO"))
     @mock.patch(GCS_STRING.format("gz.GzipFile"))
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_upload_data_bytes_gzip(self, mock_service, mock_gzip, mock_bytes_io, testdata_bytes):
+    def test_upload_data_bytes_gzip(self, mock_service, mock_gzip, mock_bytes_io, testdata_bytes) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
 
@@ -1489,7 +1489,7 @@ class TestGCSHookUpload:
         upload_method.assert_called_once_with(data, content_type="text/plain", timeout=60)
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_upload_exceptions(self, mock_service, testdata_file, testdata_string):
+    def test_upload_exceptions(self, mock_service, testdata_file, testdata_string) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
         both_params_except = (
@@ -1560,7 +1560,7 @@ class TestSyncGcsHook:
     @mock.patch(GCS_STRING.format("GCSHook.rewrite"))
     @mock.patch(GCS_STRING.format("GCSHook.delete"))
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_should_copy_files(self, mock_get_conn, mock_delete, mock_rewrite, mock_copy):
+    def test_should_copy_files(self, mock_get_conn, mock_delete, mock_rewrite, mock_copy) -> None:
         source_bucket = self._create_bucket(name="SOURCE_BUCKET")
         source_bucket.list_blobs.return_value = [
             self._create_blob("FILE_A", "C1"),
@@ -1683,7 +1683,7 @@ class TestSyncGcsHook:
     @mock.patch(GCS_STRING.format("GCSHook.rewrite"))
     @mock.patch(GCS_STRING.format("GCSHook.delete"))
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_should_overwrite_files(self, mock_get_conn, mock_delete, mock_rewrite, mock_copy):
+    def test_should_overwrite_files(self, mock_get_conn, mock_delete, mock_rewrite, mock_copy) -> None:
         source_bucket = self._create_bucket(name="SOURCE_BUCKET")
         source_bucket.list_blobs.return_value = [
             self._create_blob("FILE_A", "C1"),
@@ -1722,7 +1722,7 @@ class TestSyncGcsHook:
     @mock.patch(GCS_STRING.format("GCSHook.rewrite"))
     @mock.patch(GCS_STRING.format("GCSHook.delete"))
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_should_overwrite_cmek_files(self, mock_get_conn, mock_delete, mock_rewrite, mock_copy):
+    def test_should_overwrite_cmek_files(self, mock_get_conn, mock_delete, mock_rewrite, mock_copy) -> None:
         source_bucket = self._create_bucket(name="SOURCE_BUCKET")
         source_bucket.list_blobs.return_value = [
             self._create_blob("FILE_A", "C1", kms_key_name="KMS_KEY_1", generation=1),
@@ -1851,7 +1851,7 @@ class TestSyncGcsHook:
     @mock.patch(GCS_STRING.format("GCSHook.rewrite"))
     @mock.patch(GCS_STRING.format("GCSHook.delete"))
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_should_delete_extra_files(self, mock_get_conn, mock_delete, mock_rewrite, mock_copy):
+    def test_should_delete_extra_files(self, mock_get_conn, mock_delete, mock_rewrite, mock_copy) -> None:
         source_bucket = self._create_bucket(name="SOURCE_BUCKET")
         source_bucket.list_blobs.return_value = []
         destination_bucket = self._create_bucket(name="DEST_BUCKET")
@@ -1921,7 +1921,7 @@ class TestSyncGcsHook:
         mock_copy.assert_not_called()
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_object_get_blob(self, mock_service):
+    def test_object_get_blob(self, mock_service) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
         mock_blob = mock.MagicMock()
@@ -1935,7 +1935,7 @@ class TestSyncGcsHook:
         assert response == mock_blob
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_nonexisting_object_get_blob(self, mock_service):
+    def test_nonexisting_object_get_blob(self, mock_service) -> None:
         test_bucket = "test_bucket"
         test_object = "test_object"
 
@@ -2066,7 +2066,7 @@ class TestSyncGcsHook:
         self.gcs_hook.download.assert_called_once()
 
     @mock.patch(GCS_STRING.format("GCSHook.get_conn"))
-    def test_sync_to_local_dir_rejects_path_traversal(self, mock_get_conn, tmp_path):
+    def test_sync_to_local_dir_rejects_path_traversal(self, mock_get_conn, tmp_path) -> None:
         """A blob name that resolves outside ``local_dir`` must be refused.
 
         GCS allows ``..`` segments in object names. Without a containment check,

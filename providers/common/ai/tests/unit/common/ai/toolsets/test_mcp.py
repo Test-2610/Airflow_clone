@@ -28,21 +28,21 @@ _HOOK_PATH = "airflow.providers.common.ai.hooks.mcp.MCPHook"
 
 
 class TestMCPToolsetInit:
-    def test_id_includes_conn_id(self):
+    def test_id_includes_conn_id(self) -> None:
         ts = MCPToolset("my_mcp_server")
         assert ts.id == "mcp-my_mcp_server"
 
-    def test_stores_tool_prefix(self):
+    def test_stores_tool_prefix(self) -> None:
         ts = MCPToolset("my_mcp_server", tool_prefix="weather")
         assert ts._tool_prefix == "weather"
 
-    def test_tool_prefix_defaults_to_empty_string(self):
+    def test_tool_prefix_defaults_to_empty_string(self) -> None:
         assert MCPToolset("my_mcp_server")._tool_prefix == ""
 
 
 class TestMCPToolsetGetServer:
     @patch(_HOOK_PATH, autospec=True)
-    def test_delegates_to_hook(self, mock_hook_cls):
+    def test_delegates_to_hook(self, mock_hook_cls) -> None:
         mock_server = MagicMock()
         mock_hook_cls.return_value.get_conn.return_value = mock_server
 
@@ -56,7 +56,7 @@ class TestMCPToolsetGetServer:
         assert server is mock_server
 
     @patch(_HOOK_PATH, autospec=True)
-    def test_passes_tool_prefix_to_hook(self, mock_hook_cls):
+    def test_passes_tool_prefix_to_hook(self, mock_hook_cls) -> None:
         mock_hook_cls.return_value.get_conn.return_value = MagicMock()
 
         ts = MCPToolset("mcp_conn", tool_prefix="weather")
@@ -95,7 +95,7 @@ class TestMCPToolsetGetServer:
         )
 
     @patch(_HOOK_PATH, autospec=True)
-    def test_caches_server(self, mock_hook_cls):
+    def test_caches_server(self, mock_hook_cls) -> None:
         mock_server = MagicMock()
         mock_hook_cls.return_value.get_conn.return_value = mock_server
 
@@ -110,7 +110,7 @@ class TestMCPToolsetGetServer:
 
 class TestMCPToolsetDelegation:
     @patch(_HOOK_PATH, autospec=True)
-    def test_get_tools_delegates(self, mock_hook_cls):
+    def test_get_tools_delegates(self, mock_hook_cls) -> None:
         mock_server = MagicMock()
         expected_tools = {"tool1": MagicMock()}
         mock_server.get_tools = AsyncMock(return_value=expected_tools)
@@ -124,7 +124,7 @@ class TestMCPToolsetDelegation:
         mock_server.get_tools.assert_awaited_once_with(ctx)
 
     @patch(_HOOK_PATH, autospec=True)
-    def test_call_tool_delegates(self, mock_hook_cls):
+    def test_call_tool_delegates(self, mock_hook_cls) -> None:
         mock_server = MagicMock()
         mock_server.call_tool = AsyncMock(return_value="tool result")
         mock_hook_cls.return_value.get_conn.return_value = mock_server
@@ -139,7 +139,7 @@ class TestMCPToolsetDelegation:
 
 
 class TestMCPToolsetOutsidePydanticAI:
-    def test_points_other_frameworks_to_their_own_mcp_client(self):
+    def test_points_other_frameworks_to_their_own_mcp_client(self) -> None:
         with pytest.raises(MCPToolsetNotSupportedError) as exc_info:
             MCPToolset(mcp_conn_id="mcp_default").airflow_tools()
 

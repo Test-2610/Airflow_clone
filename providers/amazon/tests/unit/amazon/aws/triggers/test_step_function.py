@@ -36,7 +36,7 @@ class TestStepFunctionsExecutionCompleteTrigger:
         "pseudo-state-machine:020f5b16-b1a1-4149-946f-92dd32d97934"
     )
 
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         trigger = StepFunctionsExecutionCompleteTrigger(
             execution_arn=self.EXECUTION_ARN,
             waiter_delay=10,
@@ -54,7 +54,7 @@ class TestStepFunctionsExecutionCompleteTrigger:
         assert kwargs.get("aws_conn_id") == "aws_step_function_conn"
         assert kwargs.get("region_name") == "eu-central-1"
 
-    def test_hook_forwards_connection_config(self):
+    def test_hook_forwards_connection_config(self) -> None:
         trigger = StepFunctionsExecutionCompleteTrigger(
             execution_arn=self.EXECUTION_ARN,
             aws_conn_id="aws_step_function_conn",
@@ -74,7 +74,7 @@ class TestStepFunctionsExecutionCompleteTrigger:
     @pytest.mark.asyncio
     @mock.patch.object(StepFunctionHook, "get_waiter")
     @mock.patch.object(StepFunctionHook, "get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.return_value.__aenter__.return_value = mock.MagicMock()
         mock_get_waiter().wait = AsyncMock()
         trigger = StepFunctionsExecutionCompleteTrigger(execution_arn=self.EXECUTION_ARN)
@@ -89,7 +89,7 @@ class TestStepFunctionsExecutionCompleteTrigger:
         )
         assert mock_get_waiter().wait.call_args.kwargs["executionArn"] == self.EXECUTION_ARN
 
-    def test_serialization_with_verify_and_botocore_config(self):
+    def test_serialization_with_verify_and_botocore_config(self) -> None:
         trigger = StepFunctionsExecutionCompleteTrigger(
             execution_arn=self.EXECUTION_ARN,
             aws_conn_id="aws_step_function_conn",
@@ -104,7 +104,7 @@ class TestStepFunctionsExecutionCompleteTrigger:
         assert kwargs["verify"] is False
         assert kwargs["botocore_config"] == {"connect_timeout": 30}
 
-    def test_serialization_omits_unset_hook_params(self):
+    def test_serialization_omits_unset_hook_params(self) -> None:
         trigger = StepFunctionsExecutionCompleteTrigger(execution_arn=self.EXECUTION_ARN)
 
         _, kwargs = trigger.serialize()
@@ -117,7 +117,7 @@ class TestStepFunctionsExecutionCompleteTrigger:
     @mock.patch("airflow.providers.amazon.aws.triggers.base.async_wait")
     @mock.patch.object(StepFunctionHook, "get_waiter")
     @mock.patch.object(StepFunctionHook, "get_async_conn")
-    async def test_run_failure(self, mock_async_conn, mock_get_waiter, mock_async_wait):
+    async def test_run_failure(self, mock_async_conn, mock_get_waiter, mock_async_wait) -> None:
         mock_async_conn.return_value.__aenter__.return_value = mock.MagicMock()
         mock_async_wait.side_effect = AirflowException("Step function failed")
         trigger = StepFunctionsExecutionCompleteTrigger(execution_arn=self.EXECUTION_ARN)

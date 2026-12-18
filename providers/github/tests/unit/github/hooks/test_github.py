@@ -71,7 +71,7 @@ class TestGithubHook:
     @patch(
         "airflow.providers.github.hooks.github.GithubClient", autospec=True, return_value=github_client_mock
     )
-    def test_github_client_connection(self, github_mock):
+    def test_github_client_connection(self, github_mock) -> None:
         github_hook = GithubHook()
 
         assert github_mock.called
@@ -84,7 +84,7 @@ class TestGithubHook:
         new_callable=mock_open,
         read_data="FAKE_PRIVATE_KEY_CONTENT",
     )
-    def test_connection_success(self, mock_file, conn_id):
+    def test_connection_success(self, mock_file, conn_id) -> None:
         hook = GithubHook(github_conn_id=conn_id)
         hook.client = Mock(spec=Github)
         hook.client.get_user.return_value = NamedUser.NamedUser
@@ -100,7 +100,7 @@ class TestGithubHook:
         new_callable=mock_open,
         read_data="FAKE_PRIVATE_KEY_CONTENT",
     )
-    def test_connection_failure(self, mock_file, conn_id):
+    def test_connection_failure(self, mock_file, conn_id) -> None:
         hook = GithubHook(github_conn_id=conn_id)
         hook.client.get_user = Mock(
             side_effect=BadCredentialsException(

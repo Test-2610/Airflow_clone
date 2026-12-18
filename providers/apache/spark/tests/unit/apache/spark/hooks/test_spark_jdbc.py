@@ -121,7 +121,7 @@ class TestSparkJDBCHook:
         )
 
     @pytest.mark.db_test
-    def test_resolve_jdbc_connection(self):
+    def test_resolve_jdbc_connection(self) -> None:
         # Given
         hook = SparkJDBCHook(jdbc_conn_id="jdbc-default")
         expected_connection = {
@@ -139,7 +139,7 @@ class TestSparkJDBCHook:
         assert connection == expected_connection
 
     @pytest.mark.db_test
-    def test_build_jdbc_arguments(self):
+    def test_build_jdbc_arguments(self) -> None:
         # Given
         hook = SparkJDBCHook(**self._config)
 
@@ -184,7 +184,7 @@ class TestSparkJDBCHook:
         assert expected_jdbc_arguments == cmd
 
     @pytest.mark.db_test
-    def test_build_jdbc_arguments_invalid(self):
+    def test_build_jdbc_arguments_invalid(self) -> None:
         # Given
         hook = SparkJDBCHook(**self._invalid_config)
 
@@ -192,18 +192,18 @@ class TestSparkJDBCHook:
         hook._build_jdbc_application_arguments(hook._resolve_jdbc_connection())
 
     @pytest.mark.db_test
-    def test_invalid_host(self):
+    def test_invalid_host(self) -> None:
         with pytest.raises(ValueError, match="host should not contain a"):
             SparkJDBCHook(jdbc_conn_id="jdbc-invalid-host", **self._config)
 
     @pytest.mark.db_test
-    def test_invalid_schema(self):
+    def test_invalid_schema(self) -> None:
         with pytest.raises(ValueError, match="schema should not contain a"):
             SparkJDBCHook(jdbc_conn_id="jdbc-invalid-schema", **self._config)
 
     @pytest.mark.db_test
     @patch("airflow.providers.apache.spark.hooks.spark_submit.SparkSubmitHook.submit")
-    def test_invalid_extra_conn_prefix(self, mock_submit):
+    def test_invalid_extra_conn_prefix(self, mock_submit) -> None:
         hook = SparkJDBCHook(jdbc_conn_id="jdbc-invalid-extra-conn-prefix", **self._config)
         with pytest.raises(ValueError, match="extra conn_prefix should not contain a"):
             hook.submit_jdbc_job()

@@ -188,7 +188,7 @@ def test_provide_targeted_factory():
 
 
 @mock.patch(f"{MODULE}.ClientSecretCredential")
-def test_get_conn_by_credential_client_secret(mock_credential):
+def test_get_conn_by_credential_client_secret(mock_credential) -> None:
     hook = AzureDataFactoryHook(DEFAULT_CONNECTION_CLIENT_SECRET)
 
     with patch.object(hook, "_create_client") as mock_create_client:
@@ -201,7 +201,7 @@ def test_get_conn_by_credential_client_secret(mock_credential):
 
 
 @mock.patch(f"{MODULE}.get_sync_default_azure_credential")
-def test_get_conn_by_default_azure_credential(mock_credential):
+def test_get_conn_by_default_azure_credential(mock_credential) -> None:
     hook = AzureDataFactoryHook(DEFAULT_CONNECTION_DEFAULT_CREDENTIAL)
 
     with patch.object(hook, "_create_client") as mock_create_client:
@@ -218,7 +218,7 @@ def test_get_conn_by_default_azure_credential(mock_credential):
 
 
 @mock.patch(f"{MODULE}.get_sync_default_azure_credential")
-def test_get_conn_with_workload_identity(mock_credential):
+def test_get_conn_with_workload_identity(mock_credential) -> None:
     hook = AzureDataFactoryHook("azure_data_factory_workload_identity")
     with patch.object(hook, "_create_client") as mock_create_client:
         mock_create_client.return_value = MagicMock()
@@ -232,13 +232,13 @@ def test_get_conn_with_workload_identity(mock_credential):
         mock_create_client.assert_called_with(mock_credential(), "subscriptionId")
 
 
-def test_get_factory(hook: AzureDataFactoryHook):
+def test_get_factory(hook: AzureDataFactoryHook) -> None:
     hook.get_factory(RESOURCE_GROUP, FACTORY)
 
     hook._conn.factories.get.assert_called_with(RESOURCE_GROUP, FACTORY)
 
 
-def test_create_factory(hook: AzureDataFactoryHook):
+def test_create_factory(hook: AzureDataFactoryHook) -> None:
     hook.create_factory(MODEL, RESOURCE_GROUP, FACTORY)
 
     hook._conn.factories.create_or_update.assert_called_with(RESOURCE_GROUP, FACTORY, MODEL)
@@ -248,7 +248,7 @@ def test_create_factory(hook: AzureDataFactoryHook):
     ("if_match", "expected_match_condition"),
     [(None, None), ("etag-value", MatchConditions.IfNotModified)],
 )
-def test_update_factory(hook: AzureDataFactoryHook, if_match, expected_match_condition):
+def test_update_factory(hook: AzureDataFactoryHook, if_match, expected_match_condition) -> None:
     with patch.object(hook, "_factory_exists") as mock_factory_exists:
         mock_factory_exists.return_value = True
         hook.update_factory(MODEL, RESOURCE_GROUP, FACTORY, if_match)
@@ -258,7 +258,7 @@ def test_update_factory(hook: AzureDataFactoryHook, if_match, expected_match_con
     )
 
 
-def test_update_factory_non_existent(hook: AzureDataFactoryHook):
+def test_update_factory_non_existent(hook: AzureDataFactoryHook) -> None:
     with patch.object(hook, "_factory_exists") as mock_factory_exists:
         mock_factory_exists.return_value = False
 
@@ -266,7 +266,7 @@ def test_update_factory_non_existent(hook: AzureDataFactoryHook):
         hook.update_factory(MODEL, RESOURCE_GROUP, FACTORY)
 
 
-def test_delete_factory(hook: AzureDataFactoryHook):
+def test_delete_factory(hook: AzureDataFactoryHook) -> None:
     hook.delete_factory(RESOURCE_GROUP, FACTORY)
 
     hook._conn.factories.delete.assert_called_with(RESOURCE_GROUP, FACTORY)
@@ -276,7 +276,7 @@ def test_delete_factory(hook: AzureDataFactoryHook):
     ("if_none_match", "expected_match_condition"),
     [(None, None), ("etag-value", MatchConditions.IfModified)],
 )
-def test_get_linked_service(hook: AzureDataFactoryHook, if_none_match, expected_match_condition):
+def test_get_linked_service(hook: AzureDataFactoryHook, if_none_match, expected_match_condition) -> None:
     hook.get_linked_service(NAME, RESOURCE_GROUP, FACTORY, if_none_match)
 
     hook._conn.linked_services.get.assert_called_with(
@@ -284,13 +284,13 @@ def test_get_linked_service(hook: AzureDataFactoryHook, if_none_match, expected_
     )
 
 
-def test_create_linked_service(hook: AzureDataFactoryHook):
+def test_create_linked_service(hook: AzureDataFactoryHook) -> None:
     hook.create_linked_service(NAME, MODEL, RESOURCE_GROUP, FACTORY)
 
     hook._conn.linked_services.create_or_update(RESOURCE_GROUP, FACTORY, NAME, MODEL)
 
 
-def test_update_linked_service(hook: AzureDataFactoryHook):
+def test_update_linked_service(hook: AzureDataFactoryHook) -> None:
     with patch.object(hook, "_linked_service_exists") as mock_linked_service_exists:
         mock_linked_service_exists.return_value = True
         hook.update_linked_service(NAME, MODEL, RESOURCE_GROUP, FACTORY)
@@ -298,7 +298,7 @@ def test_update_linked_service(hook: AzureDataFactoryHook):
     hook._conn.linked_services.create_or_update(RESOURCE_GROUP, FACTORY, NAME, MODEL)
 
 
-def test_update_linked_service_non_existent(hook: AzureDataFactoryHook):
+def test_update_linked_service_non_existent(hook: AzureDataFactoryHook) -> None:
     with patch.object(hook, "_linked_service_exists") as mock_linked_service_exists:
         mock_linked_service_exists.return_value = False
 
@@ -306,25 +306,25 @@ def test_update_linked_service_non_existent(hook: AzureDataFactoryHook):
         hook.update_linked_service(NAME, MODEL, RESOURCE_GROUP, FACTORY)
 
 
-def test_delete_linked_service(hook: AzureDataFactoryHook):
+def test_delete_linked_service(hook: AzureDataFactoryHook) -> None:
     hook.delete_linked_service(NAME, RESOURCE_GROUP, FACTORY)
 
     hook._conn.linked_services.delete.assert_called_with(RESOURCE_GROUP, FACTORY, NAME)
 
 
-def test_get_dataset(hook: AzureDataFactoryHook):
+def test_get_dataset(hook: AzureDataFactoryHook) -> None:
     hook.get_dataset(NAME, RESOURCE_GROUP, FACTORY)
 
     hook._conn.datasets.get.assert_called_with(RESOURCE_GROUP, FACTORY, NAME)
 
 
-def test_create_dataset(hook: AzureDataFactoryHook):
+def test_create_dataset(hook: AzureDataFactoryHook) -> None:
     hook.create_dataset(NAME, MODEL, RESOURCE_GROUP, FACTORY)
 
     hook._conn.datasets.create_or_update.assert_called_with(RESOURCE_GROUP, FACTORY, NAME, MODEL)
 
 
-def test_update_dataset(hook: AzureDataFactoryHook):
+def test_update_dataset(hook: AzureDataFactoryHook) -> None:
     with patch.object(hook, "_dataset_exists") as mock_dataset_exists:
         mock_dataset_exists.return_value = True
         hook.update_dataset(NAME, MODEL, RESOURCE_GROUP, FACTORY)
@@ -332,7 +332,7 @@ def test_update_dataset(hook: AzureDataFactoryHook):
     hook._conn.datasets.create_or_update.assert_called_with(RESOURCE_GROUP, FACTORY, NAME, MODEL)
 
 
-def test_update_dataset_non_existent(hook: AzureDataFactoryHook):
+def test_update_dataset_non_existent(hook: AzureDataFactoryHook) -> None:
     with patch.object(hook, "_dataset_exists") as mock_dataset_exists:
         mock_dataset_exists.return_value = False
 
@@ -340,7 +340,7 @@ def test_update_dataset_non_existent(hook: AzureDataFactoryHook):
         hook.update_dataset(NAME, MODEL, RESOURCE_GROUP, FACTORY)
 
 
-def test_delete_dataset(hook: AzureDataFactoryHook):
+def test_delete_dataset(hook: AzureDataFactoryHook) -> None:
     hook.delete_dataset(NAME, RESOURCE_GROUP, FACTORY)
 
     hook._conn.datasets.delete.assert_called_with(RESOURCE_GROUP, FACTORY, NAME)
@@ -350,7 +350,7 @@ def test_delete_dataset(hook: AzureDataFactoryHook):
     ("if_none_match", "expected_match_condition"),
     [(None, None), ("etag-value", MatchConditions.IfModified)],
 )
-def test_get_dataflow(hook: AzureDataFactoryHook, if_none_match, expected_match_condition):
+def test_get_dataflow(hook: AzureDataFactoryHook, if_none_match, expected_match_condition) -> None:
     hook.get_dataflow(NAME, RESOURCE_GROUP, FACTORY, if_none_match)
 
     hook._conn.data_flows.get.assert_called_with(
@@ -362,7 +362,7 @@ def test_get_dataflow(hook: AzureDataFactoryHook, if_none_match, expected_match_
     ("if_match", "expected_match_condition"),
     [(None, None), ("etag-value", MatchConditions.IfNotModified)],
 )
-def test_create_dataflow(hook: AzureDataFactoryHook, if_match, expected_match_condition):
+def test_create_dataflow(hook: AzureDataFactoryHook, if_match, expected_match_condition) -> None:
     hook.create_dataflow(NAME, MODEL, RESOURCE_GROUP, FACTORY, if_match)
 
     hook._conn.data_flows.create_or_update.assert_called_with(
@@ -374,7 +374,7 @@ def test_create_dataflow(hook: AzureDataFactoryHook, if_match, expected_match_co
     ("if_match", "expected_match_condition"),
     [(None, None), ("etag-value", MatchConditions.IfNotModified)],
 )
-def test_update_dataflow(hook: AzureDataFactoryHook, if_match, expected_match_condition):
+def test_update_dataflow(hook: AzureDataFactoryHook, if_match, expected_match_condition) -> None:
     with patch.object(hook, "_dataflow_exists") as mock_dataflow_exists:
         mock_dataflow_exists.return_value = True
         hook.update_dataflow(NAME, MODEL, RESOURCE_GROUP, FACTORY, if_match)
@@ -384,7 +384,7 @@ def test_update_dataflow(hook: AzureDataFactoryHook, if_match, expected_match_co
     )
 
 
-def test_update_dataflow_non_existent(hook: AzureDataFactoryHook):
+def test_update_dataflow_non_existent(hook: AzureDataFactoryHook) -> None:
     with patch.object(hook, "_dataflow_exists") as mock_dataflow_exists:
         mock_dataflow_exists.return_value = False
 
@@ -392,25 +392,25 @@ def test_update_dataflow_non_existent(hook: AzureDataFactoryHook):
         hook.update_dataflow(NAME, MODEL, RESOURCE_GROUP, FACTORY)
 
 
-def test_delete_dataflow(hook: AzureDataFactoryHook):
+def test_delete_dataflow(hook: AzureDataFactoryHook) -> None:
     hook.delete_dataflow(NAME, RESOURCE_GROUP, FACTORY)
 
     hook._conn.data_flows.delete.assert_called_with(RESOURCE_GROUP, FACTORY, NAME)
 
 
-def test_get_pipeline(hook: AzureDataFactoryHook):
+def test_get_pipeline(hook: AzureDataFactoryHook) -> None:
     hook.get_pipeline(NAME, RESOURCE_GROUP, FACTORY)
 
     hook._conn.pipelines.get.assert_called_with(RESOURCE_GROUP, FACTORY, NAME)
 
 
-def test_create_pipeline(hook: AzureDataFactoryHook):
+def test_create_pipeline(hook: AzureDataFactoryHook) -> None:
     hook.create_pipeline(NAME, MODEL, RESOURCE_GROUP, FACTORY)
 
     hook._conn.pipelines.create_or_update.assert_called_with(RESOURCE_GROUP, FACTORY, NAME, MODEL)
 
 
-def test_update_pipeline(hook: AzureDataFactoryHook):
+def test_update_pipeline(hook: AzureDataFactoryHook) -> None:
     with patch.object(hook, "_pipeline_exists") as mock_pipeline_exists:
         mock_pipeline_exists.return_value = True
         hook.update_pipeline(NAME, MODEL, RESOURCE_GROUP, FACTORY)
@@ -418,7 +418,7 @@ def test_update_pipeline(hook: AzureDataFactoryHook):
     hook._conn.pipelines.create_or_update.assert_called_with(RESOURCE_GROUP, FACTORY, NAME, MODEL)
 
 
-def test_update_pipeline_non_existent(hook: AzureDataFactoryHook):
+def test_update_pipeline_non_existent(hook: AzureDataFactoryHook) -> None:
     with patch.object(hook, "_pipeline_exists") as mock_pipeline_exists:
         mock_pipeline_exists.return_value = False
 
@@ -426,19 +426,19 @@ def test_update_pipeline_non_existent(hook: AzureDataFactoryHook):
         hook.update_pipeline(NAME, MODEL, RESOURCE_GROUP, FACTORY)
 
 
-def test_delete_pipeline(hook: AzureDataFactoryHook):
+def test_delete_pipeline(hook: AzureDataFactoryHook) -> None:
     hook.delete_pipeline(NAME, RESOURCE_GROUP, FACTORY)
 
     hook._conn.pipelines.delete.assert_called_with(RESOURCE_GROUP, FACTORY, NAME)
 
 
-def test_run_pipeline(hook: AzureDataFactoryHook):
+def test_run_pipeline(hook: AzureDataFactoryHook) -> None:
     hook.run_pipeline(NAME, RESOURCE_GROUP, FACTORY)
 
     hook._conn.pipelines.create_run.assert_called_with(RESOURCE_GROUP, FACTORY, NAME)
 
 
-def test_get_pipeline_run(hook: AzureDataFactoryHook):
+def test_get_pipeline_run(hook: AzureDataFactoryHook) -> None:
     hook.get_pipeline_run(ID, RESOURCE_GROUP, FACTORY)
 
     hook._conn.pipeline_runs.get.assert_called_with(RESOURCE_GROUP, FACTORY, ID)
@@ -467,7 +467,7 @@ _wait_for_pipeline_run_status_test_args = [
         for argval in _wait_for_pipeline_run_status_test_args
     ],
 )
-def test_wait_for_pipeline_run_status(hook, pipeline_run_status, expected_status, expected_output):
+def test_wait_for_pipeline_run_status(hook, pipeline_run_status, expected_status, expected_output) -> None:
     config = {
         "resource_group_name": RESOURCE_GROUP,
         "factory_name": FACTORY,
@@ -487,19 +487,19 @@ def test_wait_for_pipeline_run_status(hook, pipeline_run_status, expected_status
                 hook.wait_for_pipeline_run_status(**config)
 
 
-def test_cancel_pipeline_run(hook: AzureDataFactoryHook):
+def test_cancel_pipeline_run(hook: AzureDataFactoryHook) -> None:
     hook.cancel_pipeline_run(ID, RESOURCE_GROUP, FACTORY)
 
     hook._conn.pipeline_runs.cancel.assert_called_with(RESOURCE_GROUP, FACTORY, ID)
 
 
-def test_get_trigger(hook: AzureDataFactoryHook):
+def test_get_trigger(hook: AzureDataFactoryHook) -> None:
     hook.get_trigger(NAME, RESOURCE_GROUP, FACTORY)
 
     hook._conn.triggers.get.assert_called_with(RESOURCE_GROUP, FACTORY, NAME)
 
 
-def test_create_trigger(hook: AzureDataFactoryHook):
+def test_create_trigger(hook: AzureDataFactoryHook) -> None:
     hook.create_trigger(NAME, MODEL, RESOURCE_GROUP, FACTORY)
 
     hook._conn.triggers.create_or_update.assert_called_with(RESOURCE_GROUP, FACTORY, NAME, MODEL)
@@ -509,7 +509,7 @@ def test_create_trigger(hook: AzureDataFactoryHook):
     ("if_match", "expected_match_condition"),
     [(None, None), ("etag-value", MatchConditions.IfNotModified)],
 )
-def test_update_trigger(hook: AzureDataFactoryHook, if_match, expected_match_condition):
+def test_update_trigger(hook: AzureDataFactoryHook, if_match, expected_match_condition) -> None:
     with patch.object(hook, "_trigger_exists") as mock_trigger_exists:
         mock_trigger_exists.return_value = True
         hook.update_trigger(NAME, MODEL, RESOURCE_GROUP, FACTORY, if_match)
@@ -519,7 +519,7 @@ def test_update_trigger(hook: AzureDataFactoryHook, if_match, expected_match_con
     )
 
 
-def test_update_trigger_non_existent(hook: AzureDataFactoryHook):
+def test_update_trigger_non_existent(hook: AzureDataFactoryHook) -> None:
     with patch.object(hook, "_trigger_exists") as mock_trigger_exists:
         mock_trigger_exists.return_value = False
 
@@ -527,31 +527,31 @@ def test_update_trigger_non_existent(hook: AzureDataFactoryHook):
         hook.update_trigger(NAME, MODEL, RESOURCE_GROUP, FACTORY)
 
 
-def test_delete_trigger(hook: AzureDataFactoryHook):
+def test_delete_trigger(hook: AzureDataFactoryHook) -> None:
     hook.delete_trigger(NAME, RESOURCE_GROUP, FACTORY)
 
     hook._conn.triggers.delete.assert_called_with(RESOURCE_GROUP, FACTORY, NAME)
 
 
-def test_start_trigger(hook: AzureDataFactoryHook):
+def test_start_trigger(hook: AzureDataFactoryHook) -> None:
     hook.start_trigger(NAME, RESOURCE_GROUP, FACTORY)
 
     hook._conn.triggers.begin_start.assert_called_with(RESOURCE_GROUP, FACTORY, NAME)
 
 
-def test_stop_trigger(hook: AzureDataFactoryHook):
+def test_stop_trigger(hook: AzureDataFactoryHook) -> None:
     hook.stop_trigger(NAME, RESOURCE_GROUP, FACTORY)
 
     hook._conn.triggers.begin_stop.assert_called_with(RESOURCE_GROUP, FACTORY, NAME)
 
 
-def test_rerun_trigger(hook: AzureDataFactoryHook):
+def test_rerun_trigger(hook: AzureDataFactoryHook) -> None:
     hook.rerun_trigger(NAME, ID, RESOURCE_GROUP, FACTORY)
 
     hook._conn.trigger_runs.rerun.assert_called_with(RESOURCE_GROUP, FACTORY, NAME, ID)
 
 
-def test_cancel_trigger(hook: AzureDataFactoryHook):
+def test_cancel_trigger(hook: AzureDataFactoryHook) -> None:
     hook.cancel_trigger(NAME, ID, RESOURCE_GROUP, FACTORY)
 
     hook._conn.trigger_runs.cancel.assert_called_with(RESOURCE_GROUP, FACTORY, NAME, ID)
@@ -562,7 +562,7 @@ def test_cancel_trigger(hook: AzureDataFactoryHook):
     argvalues=[iter([object()]), iter([])],
     ids=["factory_exists", "factory_does_not_exist"],
 )
-def test_connection_success(hook, factory_list_result):
+def test_connection_success(hook, factory_list_result) -> None:
     hook.get_conn().factories.list.return_value = factory_list_result
     status, msg = hook.test_connection()
 
@@ -570,7 +570,7 @@ def test_connection_success(hook, factory_list_result):
     assert msg == "Successfully connected to Azure Data Factory."
 
 
-def test_connection_failure(hook):
+def test_connection_failure(hook) -> None:
     hook.get_conn().factories.list = PropertyMock(side_effect=Exception("Authentication failed."))
     status, msg = hook.test_connection()
 
@@ -578,7 +578,7 @@ def test_connection_failure(hook):
     assert msg == "Authentication failed."
 
 
-def test_connection_failure_missing_subscription_id():
+def test_connection_failure_missing_subscription_id() -> None:
     hook = AzureDataFactoryHook("azure_data_factory_missing_subscription_id")
     status, msg = hook.test_connection()
 
@@ -586,7 +586,7 @@ def test_connection_failure_missing_subscription_id():
     assert msg == "A Subscription ID is required to connect to Azure Data Factory."
 
 
-def test_connection_failure_missing_tenant_id():
+def test_connection_failure_missing_tenant_id() -> None:
     hook = AzureDataFactoryHook("azure_data_factory_missing_tenant_id")
     status, msg = hook.test_connection()
 
@@ -606,7 +606,7 @@ def test_connection_failure_missing_tenant_id():
     ],
 )
 @patch(f"{MODULE}.AzureDataFactoryHook.get_conn")
-def test_provide_targeted_factory_backcompat_prefix_works(mock_connect, uri):
+def test_provide_targeted_factory_backcompat_prefix_works(mock_connect, uri) -> None:
     with patch.dict(os.environ, {"AIRFLOW_CONN_MY_CONN": uri}):
         hook = AzureDataFactoryHook("my_conn")
         hook.delete_factory(RESOURCE_GROUP, FACTORY)
@@ -626,7 +626,7 @@ def test_provide_targeted_factory_backcompat_prefix_works(mock_connect, uri):
 )
 @patch(f"{MODULE}.ClientSecretCredential")
 @patch(f"{MODULE}.AzureDataFactoryHook._create_client")
-def test_get_conn_backcompat_prefix_works(mock_create, mock_cred, uri):
+def test_get_conn_backcompat_prefix_works(mock_create, mock_cred, uri) -> None:
     with patch.dict(os.environ, {"AIRFLOW_CONN_MY_CONN": uri}):
         hook = AzureDataFactoryHook("my_conn")
         hook.get_conn()
@@ -635,7 +635,7 @@ def test_get_conn_backcompat_prefix_works(mock_create, mock_cred, uri):
 
 
 @patch(f"{MODULE}.AzureDataFactoryHook.get_conn")
-def test_backcompat_prefix_both_prefers_short(mock_connect):
+def test_backcompat_prefix_both_prefers_short(mock_connect) -> None:
     with patch.dict(
         os.environ,
         {
@@ -648,7 +648,7 @@ def test_backcompat_prefix_both_prefers_short(mock_connect):
         mock_connect.return_value.factories.delete.assert_called_with(RESOURCE_GROUP, FACTORY)
 
 
-def test_refresh_conn(hook):
+def test_refresh_conn(hook) -> None:
     """Test refresh_conn method _conn is reset and get_conn is called"""
     with patch.object(hook, "get_conn") as mock_get_conn:
         hook.refresh_conn()
@@ -660,7 +660,7 @@ class TestAzureDataFactoryAsyncHook:
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.AzureDataFactoryAsyncHook.get_async_conn")
     @mock.patch(f"{MODULE}.AzureDataFactoryAsyncHook.get_pipeline_run")
-    async def test_get_adf_pipeline_run_status_queued(self, mock_get_pipeline_run, mock_conn):
+    async def test_get_adf_pipeline_run_status_queued(self, mock_get_pipeline_run, mock_conn) -> None:
         """Test get_adf_pipeline_run_status function with mocked status"""
         mock_status = "Queued"
         mock_get_pipeline_run.return_value.status = mock_status
@@ -686,7 +686,7 @@ class TestAzureDataFactoryAsyncHook:
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.AzureDataFactoryAsyncHook.get_async_conn")
     @mock.patch(f"{MODULE}.AzureDataFactoryAsyncHook.get_pipeline_run")
-    async def test_get_adf_pipeline_run_status_success(self, mock_get_pipeline_run, mock_conn):
+    async def test_get_adf_pipeline_run_status_success(self, mock_get_pipeline_run, mock_conn) -> None:
         """Test get_adf_pipeline_run_status function with mocked status"""
         mock_status = "Succeeded"
         mock_get_pipeline_run.return_value.status = mock_status
@@ -697,7 +697,7 @@ class TestAzureDataFactoryAsyncHook:
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.AzureDataFactoryAsyncHook.get_async_conn")
     @mock.patch(f"{MODULE}.AzureDataFactoryAsyncHook.get_pipeline_run")
-    async def test_get_adf_pipeline_run_status_failed(self, mock_get_pipeline_run, mock_conn):
+    async def test_get_adf_pipeline_run_status_failed(self, mock_get_pipeline_run, mock_conn) -> None:
         """Test get_adf_pipeline_run_status function with mocked status"""
         mock_status = "Failed"
         mock_get_pipeline_run.return_value.status = mock_status
@@ -708,7 +708,7 @@ class TestAzureDataFactoryAsyncHook:
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.AzureDataFactoryAsyncHook.get_async_conn")
     @mock.patch(f"{MODULE}.AzureDataFactoryAsyncHook.get_pipeline_run")
-    async def test_get_adf_pipeline_run_status_cancelled(self, mock_get_pipeline_run, mock_conn):
+    async def test_get_adf_pipeline_run_status_cancelled(self, mock_get_pipeline_run, mock_conn) -> None:
         """Test get_adf_pipeline_run_status function with mocked status"""
         mock_status = "Cancelled"
         mock_get_pipeline_run.return_value.status = mock_status
@@ -792,14 +792,14 @@ class TestAzureDataFactoryAsyncHook:
         ],
         indirect=True,
     )
-    async def test_get_async_conn(self, mocked_connection):
+    async def test_get_async_conn(self, mocked_connection) -> None:
         """"""
         hook = AzureDataFactoryAsyncHook(mocked_connection.conn_id)
         response = await hook.get_async_conn()
         assert isinstance(response, DataFactoryManagementClient)
 
     @pytest.mark.asyncio
-    async def test_get_async_conn_does_not_touch_extra_dejson(self):
+    async def test_get_async_conn_does_not_touch_extra_dejson(self) -> None:
         conn = self._conn_with_raising_extra_dejson(
             {"tenantId": "tenantId", "subscriptionId": "subscriptionId"}
         )
@@ -813,7 +813,7 @@ class TestAzureDataFactoryAsyncHook:
         assert response is mock_client.return_value
 
     @pytest.mark.asyncio
-    async def test_get_async_conn_uses_get_async_connection(self):
+    async def test_get_async_conn_uses_get_async_connection(self) -> None:
         conn = self._conn_with_raising_extra_dejson(
             {"tenantId": "tenantId", "subscriptionId": "subscriptionId"}
         )
@@ -859,7 +859,7 @@ class TestAzureDataFactoryAsyncHook:
         ],
         indirect=True,
     )
-    async def test_get_async_conn_without_login_id(self, mocked_connection):
+    async def test_get_async_conn_without_login_id(self, mocked_connection) -> None:
         """Test get_async_conn function without login id"""
         hook = AzureDataFactoryAsyncHook(mocked_connection.conn_id)
         response = await hook.get_async_conn()
@@ -883,7 +883,7 @@ class TestAzureDataFactoryAsyncHook:
         ],
         indirect=True,
     )
-    async def test_get_async_conn_key_error_subscription_id(self, mocked_connection):
+    async def test_get_async_conn_key_error_subscription_id(self, mocked_connection) -> None:
         """Test get_async_conn function when subscription_id is missing in the connection"""
         hook = AzureDataFactoryAsyncHook(mocked_connection.conn_id)
         with pytest.raises(
@@ -909,7 +909,7 @@ class TestAzureDataFactoryAsyncHook:
         ],
         indirect=True,
     )
-    async def test_get_async_conn_key_error_tenant_id(self, mocked_connection):
+    async def test_get_async_conn_key_error_tenant_id(self, mocked_connection) -> None:
         """Test get_async_conn function when tenant id is missing in the connection"""
         hook = AzureDataFactoryAsyncHook(mocked_connection.conn_id)
         with pytest.raises(
@@ -917,7 +917,7 @@ class TestAzureDataFactoryAsyncHook:
         ):
             await hook.get_async_conn()
 
-    def test_get_field_prefixed_extras(self):
+    def test_get_field_prefixed_extras(self) -> None:
         """Test get_field function for retrieving prefixed extra fields"""
         mock_conn = Connection(
             conn_id=DEFAULT_CONNECTION_CLIENT_SECRET,
@@ -937,7 +937,7 @@ class TestAzureDataFactoryAsyncHook:
         with pytest.raises(KeyError):
             get_field(extras, "non-existent-field", strict=True)
 
-    def test_get_field_non_prefixed_extras(self):
+    def test_get_field_non_prefixed_extras(self) -> None:
         """Test get_field function for retrieving non-prefixed extra fields"""
         mock_conn = Connection(
             conn_id=DEFAULT_CONNECTION_CLIENT_SECRET,
@@ -959,7 +959,7 @@ class TestAzureDataFactoryAsyncHook:
 
     @pytest.mark.asyncio
     @mock.patch(f"{MODULE}.AzureDataFactoryAsyncHook.get_async_conn")
-    async def test_refresh_conn(self, mock_get_async_conn):
+    async def test_refresh_conn(self, mock_get_async_conn) -> None:
         """Test refresh_conn closes the async client before recreating it."""
         hook = AzureDataFactoryAsyncHook(AZURE_DATA_FACTORY_CONN_ID)
         mock_async_conn = mock.AsyncMock()
@@ -971,7 +971,7 @@ class TestAzureDataFactoryAsyncHook:
         assert mock_get_async_conn.called
 
     @pytest.mark.asyncio
-    async def test_close_method(self):
+    async def test_close_method(self) -> None:
         """Test close method properly closes the async connection"""
         hook = AzureDataFactoryAsyncHook(AZURE_DATA_FACTORY_CONN_ID)
         mock_conn = mock.AsyncMock()
@@ -983,7 +983,7 @@ class TestAzureDataFactoryAsyncHook:
         assert hook._async_conn is None
 
     @pytest.mark.asyncio
-    async def test_close_method_when_conn_is_none(self):
+    async def test_close_method_when_conn_is_none(self) -> None:
         """Test close method does nothing when connection is None"""
         hook = AzureDataFactoryAsyncHook(AZURE_DATA_FACTORY_CONN_ID)
         hook._async_conn = None
@@ -993,7 +993,7 @@ class TestAzureDataFactoryAsyncHook:
         assert hook._async_conn is None
 
     @pytest.mark.asyncio
-    async def test_context_manager_calls_close(self):
+    async def test_context_manager_calls_close(self) -> None:
         """Test async context manager calls close on exit"""
         hook = AzureDataFactoryAsyncHook(AZURE_DATA_FACTORY_CONN_ID)
         mock_conn = mock.AsyncMock()

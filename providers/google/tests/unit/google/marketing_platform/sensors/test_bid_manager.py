@@ -41,7 +41,7 @@ class TestGoogleBidManagerRunQuerySensor:
         ],
     )
     @mock.patch(f"{MODULE_NAME}.GoogleBidManagerHook")
-    def test_poke(self, hook_mock, state, expected_result, expected_exception):
+    def test_poke(self, hook_mock, state, expected_result, expected_exception) -> None:
         query_id = "QUERY_ID"
         report_id = "REPORT_ID"
         hook_mock.return_value.get_report.return_value = {"metadata": {"status": {"state": state}}}

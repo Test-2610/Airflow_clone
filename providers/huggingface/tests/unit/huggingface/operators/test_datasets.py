@@ -78,7 +78,7 @@ def hub_dependencies(monkeypatch):
         yield hf_api, push_to_hub
 
 
-def test_load_pins_and_records_resolved_revision_and_honors_download_mode(tmp_path, monkeypatch):
+def test_load_pins_and_records_resolved_revision_and_honors_download_mode(tmp_path, monkeypatch) -> None:
     output = (tmp_path / "loaded.json").as_uri()
     dataset = Dataset.from_dict({"value": [1, 2]})
     monkeypatch.setenv(
@@ -112,7 +112,7 @@ def test_load_pins_and_records_resolved_revision_and_honors_download_mode(tmp_pa
     assert _load_artifact(reference).num_rows == 2
 
 
-def test_non_hub_load_does_not_resolve_hub_revision(tmp_path):
+def test_non_hub_load_does_not_resolve_hub_revision(tmp_path) -> None:
     with patch("datasets.load_dataset", autospec=True) as load_dataset:
         load_dataset.return_value = Dataset.from_dict({"x": [1]})
         operator = LoadDatasetOperator(
@@ -183,7 +183,7 @@ def test_stream_operator_lazily_transforms_filters_and_publishes_with_asset_even
     assert event.extra["source_revision"] == "pinned-stream-sha"
 
 
-def test_stream_operator_recovers_prior_commit_without_reloading_stream():
+def test_stream_operator_recovers_prior_commit_without_reloading_stream() -> None:
     commit = commit_info("org/streamed")
     with patch(
         "airflow.providers.huggingface.operators.datasets.HuggingFaceHook", autospec=True
@@ -243,7 +243,7 @@ def test_stream_operator_embeds_external_files_of_hub_source_only_on_request(
     assert push_to_hub.call_args.kwargs.get("embed_external_files") is expected
 
 
-def test_parquet_manifest_preserves_order_features_and_dataset_splits(tmp_path):
+def test_parquet_manifest_preserves_order_features_and_dataset_splits(tmp_path) -> None:
     features = Features(
         {
             "z_first": Value("int64"),
@@ -270,7 +270,7 @@ def test_parquet_manifest_preserves_order_features_and_dataset_splits(tmp_path):
     assert reference["splits"]["train"]["rows"] == 1
 
 
-def test_parquet_accepts_large_list_features(tmp_path):
+def test_parquet_accepts_large_list_features(tmp_path) -> None:
     feature = LargeList(Value("int64"))
     source = Dataset.from_dict({"values": [[1, 2], [3]]}, features=Features({"values": feature}))
     reference = _save(source, (tmp_path / "large-list.json").as_uri())
@@ -279,7 +279,7 @@ def test_parquet_accepts_large_list_features(tmp_path):
 
 
 @pytest.mark.parametrize("values", [[1], []], ids=["rows", "empty"])
-def test_single_dataset_split_name_survives_artifact_round_trip(tmp_path, values):
+def test_single_dataset_split_name_survives_artifact_round_trip(tmp_path, values) -> None:
     source = Dataset.from_dict(
         {"value": values}, features=Features({"value": Value("int64")}), split="validation"
     )
@@ -288,7 +288,7 @@ def test_single_dataset_split_name_survives_artifact_round_trip(tmp_path, values
     assert restored.split == "validation"
 
 
-def test_split_expressions_remain_manifest_metadata(tmp_path):
+def test_split_expressions_remain_manifest_metadata(tmp_path) -> None:
     source = Dataset.from_dict({"value": [1]}, split="train+test")
     reference = _save(source, (tmp_path / "split-expression.json").as_uri())
     restored_dataset = Dataset.from_dict({"value": [1]})
@@ -298,13 +298,13 @@ def test_split_expressions_remain_manifest_metadata(tmp_path):
     assert "split" not in from_parquet.call_args.kwargs
 
 
-def test_parquet_rejects_media_feature_types(tmp_path):
+def test_parquet_rejects_media_feature_types(tmp_path) -> None:
     dataset = Dataset.from_dict({"image": [None]}, features=Features({"image": Image()}))
     with pytest.raises(ValueError, match="unsupported Parquet feature type"):
         _save(dataset, (tmp_path / "image.json").as_uri())
 
 
-def test_map_uses_parse_time_callable_and_persists_reference(tmp_path):
+def test_map_uses_parse_time_callable_and_persists_reference(tmp_path) -> None:
     source = _save(
         Dataset.from_dict({"value": [1, 2]}),
         (tmp_path / "input.json").as_uri(),
@@ -324,7 +324,7 @@ def test_map_uses_parse_time_callable_and_persists_reference(tmp_path):
         )
 
 
-def test_map_transform_exception_propagates(tmp_path):
+def test_map_transform_exception_propagates(tmp_path) -> None:
     source = _save(Dataset.from_dict({"value": [1]}), (tmp_path / "input.json").as_uri())
     error = LookupError("transform failed")
 
@@ -339,7 +339,7 @@ def test_map_transform_exception_propagates(tmp_path):
     assert raised.value is error
 
 
-def test_fingerprint_and_split_checksum_mismatches_are_rejected(tmp_path):
+def test_fingerprint_and_split_checksum_mismatches_are_rejected(tmp_path) -> None:
     reference = _save(Dataset.from_dict({"value": [1]}), (tmp_path / "input.json").as_uri())
     changed_reference = dict(reference, fingerprint="wrong")
     with pytest.raises(ValueError, match="artifact fingerprint"):
@@ -391,7 +391,7 @@ def test_push_returns_commit_info_and_emits_matching_asset_event(tmp_path, hub_d
     assert event.extra["source_config_name"] == "en"
 
 
-def test_push_kwargs_can_enable_embedding_external_files(tmp_path, hub_dependencies):
+def test_push_kwargs_can_enable_embedding_external_files(tmp_path, hub_dependencies) -> None:
     _, push_to_hub = hub_dependencies
     push_to_hub.return_value = commit_info()
     reference = _save(Dataset.from_dict({"value": [1]}), (tmp_path / "input.json").as_uri())
@@ -428,7 +428,7 @@ def test_push_failure_propagates_and_emits_no_event(tmp_path, hub_dependencies):
     assert event.extra is None
 
 
-def test_push_requires_reference_and_validates_fingerprint(tmp_path):
+def test_push_requires_reference_and_validates_fingerprint(tmp_path) -> None:
     reference = _save(Dataset.from_dict({"value": [1]}), (tmp_path / "input.json").as_uri())
     operator = PushToHubOperator(task_id="publish", input_uri=reference["uri"], repo_id="org/data")
     with pytest.raises(ValueError, match="requires an artifact reference"):
@@ -479,7 +479,7 @@ def test_airflow_30_path_without_state_store_and_retry_with_store(tmp_path, hub_
     assert event.extra["commit_sha"] == result["commit_sha"]
 
 
-def test_push_reuses_hub_commit_before_loading_missing_artifact(tmp_path, hub_dependencies):
+def test_push_reuses_hub_commit_before_loading_missing_artifact(tmp_path, hub_dependencies) -> None:
     hf_api, push_to_hub = hub_dependencies
     reference = {
         "uri": (tmp_path / "deleted.json").as_uri(),
@@ -574,7 +574,7 @@ def test_state_store_write_failure_retry_does_not_push_twice(tmp_path, hub_depen
     assert retry_result["commit_sha"] == "a" * 40
 
 
-def test_push_does_not_treat_intermediate_upload_part_as_published(tmp_path, hub_dependencies):
+def test_push_does_not_treat_intermediate_upload_part_as_published(tmp_path, hub_dependencies) -> None:
     hf_api, push_to_hub = hub_dependencies
     reference = _save(Dataset.from_dict({"value": [1]}), (tmp_path / "partial.json").as_uri())
     target_marker = _publication_marker(
@@ -614,7 +614,7 @@ def test_push_does_not_treat_intermediate_upload_part_as_published(tmp_path, hub
     assert result["commit_sha"] == pushed_commit.oid
 
 
-def test_push_idempotency_marker_is_scoped_to_config_revision_and_pr_target(tmp_path):
+def test_push_idempotency_marker_is_scoped_to_config_revision_and_pr_target(tmp_path) -> None:
     reference = _save(Dataset.from_dict({"value": [1]}), (tmp_path / "targets.json").as_uri())
     commits = [commit_info(oid=f"{index:040x}") for index in range(1, 7)]
     with patch(
@@ -694,7 +694,7 @@ def test_load_retry_reuses_resolved_revision_from_task_state_store(tmp_path, mon
     ]
 
 
-def test_load_durable_false_does_not_read_or_write_task_state(tmp_path, monkeypatch):
+def test_load_durable_false_does_not_read_or_write_task_state(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv(
         "AIRFLOW_CONN_HUGGINGFACE_TEST", '{"conn_type":"huggingface","password":"operator-test-token"}'
     )
@@ -788,12 +788,12 @@ def test_mapped_publication_outlets_follow_expanded_push_kwargs(
     assert (unmapped.published_asset is not None) is emits_repo_asset
 
 
-def test_push_rejects_templated_repo_id():
+def test_push_rejects_templated_repo_id() -> None:
     with pytest.raises(ValueError, match="repo_id cannot be templated"):
         PushToHubOperator(task_id="publish", input_uri={}, repo_id="org/{{ params.repo }}")
 
 
-def test_existing_local_path_is_not_treated_as_hub_repo(tmp_path):
+def test_existing_local_path_is_not_treated_as_hub_repo(tmp_path) -> None:
     local_path = tmp_path / "datasets" / "local"
     local_path.mkdir(parents=True)
     assert _is_hub_repo(str(local_path)) is False
@@ -816,7 +816,7 @@ def test_existing_local_path_is_not_treated_as_hub_repo(tmp_path):
 
 
 @pytest.mark.parametrize("builder", ["xml", "pandas", "hdf5"])
-def test_installed_single_segment_builder_is_not_treated_as_hub_repo(builder):
+def test_installed_single_segment_builder_is_not_treated_as_hub_repo(builder) -> None:
     with patch(
         "airflow.providers.huggingface.operators.datasets.find_spec", autospec=True, return_value=object()
     ) as find_spec:
@@ -824,12 +824,12 @@ def test_installed_single_segment_builder_is_not_treated_as_hub_repo(builder):
     find_spec.assert_called_once_with(f"datasets.packaged_modules.{builder}")
 
 
-def test_single_segment_source_does_not_create_parse_time_inlet():
+def test_single_segment_source_does_not_create_parse_time_inlet() -> None:
     assert _get_dataset_source_inlets("xml", None) == []
 
 
 @skip_if_not_installed("openlineage.client")
-def test_load_lineage_methods_use_real_facets():
+def test_load_lineage_methods_use_real_facets() -> None:
     from airflow.providers.huggingface.assets.huggingface import convert_asset_to_openlineage
 
     operator = LoadDatasetOperator(
@@ -864,7 +864,7 @@ def test_load_lineage_methods_use_real_facets():
 
 
 @skip_if_not_installed("openlineage.client")
-def test_stream_lineage_preserves_source_config_when_publishing_another_config():
+def test_stream_lineage_preserves_source_config_when_publishing_another_config() -> None:
     operator = StreamDatasetOperator(
         task_id="stream",
         path="org/source",
@@ -890,7 +890,7 @@ def test_stream_lineage_preserves_source_config_when_publishing_another_config()
 
 
 @skip_if_not_installed("openlineage.client")
-def test_push_lineage_strips_conn_id_from_storage_uri():
+def test_push_lineage_strips_conn_id_from_storage_uri() -> None:
     operator = PushToHubOperator(
         task_id="publish",
         input_uri={"uri": "s3://storage_conn@bucket/path", "fingerprint": "f" * 64},
@@ -932,7 +932,7 @@ def attached_memory_filesystem(monkeypatch):
     _STORE_CACHE.pop("memory", None)
 
 
-def test_object_storage_memory_scheme_handoff(attached_memory_filesystem):
+def test_object_storage_memory_scheme_handoff(attached_memory_filesystem) -> None:
     """Exercise non-local ObjectStoragePath open semantics without cloud credentials."""
     assert attached_memory_filesystem.fs is not None
     uri = "memory://hf-provider-tests/round-trip.json"

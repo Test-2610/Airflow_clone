@@ -57,7 +57,7 @@ class TestAwsBaseWaiterTrigger:
             aws_conn_id="",
         )
 
-    def test_region_serialized(self):
+    def test_region_serialized(self) -> None:
         self.trigger.region_name = "my_region"
         _, args = self.trigger.serialize()
 
@@ -65,7 +65,7 @@ class TestAwsBaseWaiterTrigger:
         assert args["region_name"] == "my_region"
 
     @pytest.mark.parametrize("verify", [True, False, pytest.param("/foo/bar.pem", id="path")])
-    def test_verify_serialized(self, verify):
+    def test_verify_serialized(self, verify) -> None:
         self.trigger.verify = verify
         _, args = self.trigger.serialize()
 
@@ -79,7 +79,7 @@ class TestAwsBaseWaiterTrigger:
             pytest.param({}, id="empty-dict"),
         ],
     )
-    def test_botocore_config_serialized(self, botocore_config):
+    def test_botocore_config_serialized(self, botocore_config) -> None:
         self.trigger.botocore_config = botocore_config
         _, args = self.trigger.serialize()
 
@@ -87,12 +87,12 @@ class TestAwsBaseWaiterTrigger:
         assert args["botocore_config"] == botocore_config
 
     @pytest.mark.parametrize("param_name", ["region_name", "verify", "botocore_config"])
-    def test_hooks_args_not_serialized_if_omitted(self, param_name):
+    def test_hooks_args_not_serialized_if_omitted(self, param_name) -> None:
         _, args = self.trigger.serialize()
 
         assert param_name not in args
 
-    def test_region_name_not_serialized_if_empty_string(self):
+    def test_region_name_not_serialized_if_empty_string(self) -> None:
         """
         Compatibility with previous behaviour when empty string region name not serialised.
 
@@ -103,7 +103,7 @@ class TestAwsBaseWaiterTrigger:
 
         assert "region_name" not in args
 
-    def test_serialize_extra_fields(self):
+    def test_serialize_extra_fields(self) -> None:
         self.trigger.serialized_fields = {"foo": "bar", "foz": "baz"}
 
         _, args = self.trigger.serialize()
@@ -115,7 +115,7 @@ class TestAwsBaseWaiterTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.triggers.base.async_wait")
-    async def test_run(self, wait_mock: MagicMock):
+    async def test_run(self, wait_mock: MagicMock) -> None:
         self.trigger.return_key = "hello"
         self.trigger.return_value = "world"
 
@@ -132,7 +132,7 @@ class TestAwsBaseWaiterTrigger:
         "airflow.providers.amazon.aws.triggers.base.async_wait",
         side_effect=AirflowException("AWS Glue job failed.\nTerminal failure"),
     )
-    async def test_run_error_yields_event(self, wait_mock: MagicMock):
+    async def test_run_error_yields_event(self, wait_mock: MagicMock) -> None:
         self.trigger.return_key = "hello"
         self.trigger.return_value = "world"
 
@@ -145,7 +145,7 @@ class TestAwsBaseWaiterTrigger:
         assert "AWS Glue job failed." in res.payload["message"]
         assert res.payload["hello"] == "world"
 
-    def test_event_from_exception(self):
+    def test_event_from_exception(self) -> None:
         self.trigger.return_key = "hello"
         self.trigger.return_value = "world"
 
@@ -161,19 +161,19 @@ class TestAwsBaseWaiterTrigger:
 class TestAwsBaseWaiterTriggerSubclassValidation:
     """``hook()`` runs in the triggerer, so a subclass that cannot build one must fail on import."""
 
-    def test_subclass_with_neither_hook_class_nor_hook_is_rejected(self):
+    def test_subclass_with_neither_hook_class_nor_hook_is_rejected(self) -> None:
         with pytest.raises(AttributeError, match="aws_hook_class' should be set"):
 
             class MissingBoth(AwsBaseWaiterTrigger):
                 pass
 
-    def test_subclass_whose_hook_class_is_not_a_hook_is_rejected(self):
+    def test_subclass_whose_hook_class_is_not_a_hook_is_rejected(self) -> None:
         with pytest.raises(AttributeError, match="not a subclass of AwsGenericHook"):
 
             class NotAHook(AwsBaseWaiterTrigger):
                 aws_hook_class = str
 
-    def test_subclass_declaring_a_hook_class_is_accepted(self):
+    def test_subclass_declaring_a_hook_class_is_accepted(self) -> None:
         class Declared(AwsBaseWaiterTrigger):
             aws_hook_class = AwsGenericHook
 

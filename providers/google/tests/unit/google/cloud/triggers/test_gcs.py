@@ -75,7 +75,7 @@ def trigger_using_glob():
 
 
 class TestGCSBlobTrigger:
-    def test_gcs_blob_trigger_serialization(self, trigger):
+    def test_gcs_blob_trigger_serialization(self, trigger) -> None:
         """
         Asserts that the GCSBlobTrigger correctly serializes its arguments
         and classpath.
@@ -94,7 +94,7 @@ class TestGCSBlobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.gcs.GCSBlobTrigger._object_exists")
-    async def test_gcs_blob_trigger_success(self, mock_object_exists, trigger):
+    async def test_gcs_blob_trigger_success(self, mock_object_exists, trigger) -> None:
         """
         Tests that the GCSBlobTrigger is success case
         """
@@ -106,7 +106,7 @@ class TestGCSBlobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.gcs.GCSBlobTrigger._object_exists")
-    async def test_gcs_blob_trigger_pending(self, mock_object_exists, trigger):
+    async def test_gcs_blob_trigger_pending(self, mock_object_exists, trigger) -> None:
         """
         Test that GCSBlobTrigger is in loop if file isn't found.
         """
@@ -121,7 +121,7 @@ class TestGCSBlobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.gcs.GCSBlobTrigger._object_exists")
-    async def test_gcs_blob_trigger_exception(self, mock_object_exists, trigger):
+    async def test_gcs_blob_trigger_exception(self, mock_object_exists, trigger) -> None:
         """
         Tests the GCSBlobTrigger does fire if there is an exception.
         """
@@ -139,7 +139,7 @@ class TestGCSBlobTrigger:
             (False, "pending"),
         ],
     )
-    async def test_object_exists(self, exists, response, trigger):
+    async def test_object_exists(self, exists, response, trigger) -> None:
         """
         Tests to check if a particular object in Google Cloud Storage
         is found or not
@@ -163,7 +163,7 @@ class TestGCSBlobTrigger:
             ([], "pending"),
         ],
     )
-    async def test_object_exists_using_glob(self, blob_list, response, trigger_using_glob):
+    async def test_object_exists_using_glob(self, blob_list, response, trigger_using_glob) -> None:
         """
         Tests to check if a particular object in Google Cloud Storage
         is found or not
@@ -189,7 +189,7 @@ class TestGCSPrefixBlobTrigger:
         hook_params=TEST_HOOK_PARAMS,
     )
 
-    def test_gcs_prefix_blob_trigger_serialization(self):
+    def test_gcs_prefix_blob_trigger_serialization(self) -> None:
         """
         Asserts that the GCSPrefixBlobTrigger correctly serializes its arguments
         and classpath.
@@ -207,7 +207,7 @@ class TestGCSPrefixBlobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.gcs.GCSPrefixBlobTrigger._list_blobs_with_prefix")
-    async def test_gcs_prefix_blob_trigger_success(self, mock_list_blobs_with_prefixs):
+    async def test_gcs_prefix_blob_trigger_success(self, mock_list_blobs_with_prefixs) -> None:
         """
         Tests that the GCSPrefixBlobTrigger is success case
         """
@@ -222,7 +222,7 @@ class TestGCSPrefixBlobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.gcs.GCSPrefixBlobTrigger._list_blobs_with_prefix")
-    async def test_gcs_prefix_blob_trigger_exception(self, mock_list_blobs_with_prefixs):
+    async def test_gcs_prefix_blob_trigger_exception(self, mock_list_blobs_with_prefixs) -> None:
         """
         Tests the GCSPrefixBlobTrigger does fire if there is an exception.
         """
@@ -234,7 +234,7 @@ class TestGCSPrefixBlobTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.gcs.GCSPrefixBlobTrigger._list_blobs_with_prefix")
-    async def test_gcs_prefix_blob_trigger_pending(self, mock_list_blobs_with_prefixs):
+    async def test_gcs_prefix_blob_trigger_pending(self, mock_list_blobs_with_prefixs) -> None:
         """
         Test that GCSPrefixBlobTrigger is in loop if file isn't found.
         """
@@ -248,7 +248,7 @@ class TestGCSPrefixBlobTrigger:
         asyncio.get_event_loop().stop()
 
     @pytest.mark.asyncio
-    async def test_list_blobs_with_prefix(self):
+    async def test_list_blobs_with_prefix(self) -> None:
         """
         Tests to check if a particular object in Google Cloud Storage
         is found or not
@@ -275,7 +275,7 @@ class TestGCSCheckBlobUpdateTimeTrigger:
         hook_params=TEST_HOOK_PARAMS,
     )
 
-    def test_gcs_blob_update_trigger_serialization(self):
+    def test_gcs_blob_update_trigger_serialization(self) -> None:
         """
         Asserts that the GCSCheckBlobUpdateTimeTrigger correctly serializes its arguments
         and classpath.
@@ -296,7 +296,7 @@ class TestGCSCheckBlobUpdateTimeTrigger:
     @mock.patch(
         "airflow.providers.google.cloud.triggers.gcs.GCSCheckBlobUpdateTimeTrigger._is_blob_updated_after"
     )
-    async def test_gcs_blob_update_trigger_success(self, mock_blob_updated):
+    async def test_gcs_blob_update_trigger_success(self, mock_blob_updated) -> None:
         """
         Tests success case GCSCheckBlobUpdateTimeTrigger
         """
@@ -310,7 +310,7 @@ class TestGCSCheckBlobUpdateTimeTrigger:
     @mock.patch(
         "airflow.providers.google.cloud.triggers.gcs.GCSCheckBlobUpdateTimeTrigger._is_blob_updated_after"
     )
-    async def test_gcs_blob_update_trigger_pending(self, mock_blob_updated):
+    async def test_gcs_blob_update_trigger_pending(self, mock_blob_updated) -> None:
         """
         Test that GCSCheckBlobUpdateTimeTrigger is in loop till file isn't updated.
         """
@@ -327,7 +327,7 @@ class TestGCSCheckBlobUpdateTimeTrigger:
     @mock.patch(
         "airflow.providers.google.cloud.triggers.gcs.GCSCheckBlobUpdateTimeTrigger._is_blob_updated_after"
     )
-    async def test_gcs_blob_update_trigger_exception(self, mock_object_exists):
+    async def test_gcs_blob_update_trigger_exception(self, mock_object_exists) -> None:
         """
         Tests the GCSCheckBlobUpdateTimeTrigger does fire if there is an exception.
         """
@@ -388,7 +388,7 @@ class TestGCSCheckBlobUpdateTimeTrigger:
             ),
         ],
     )
-    async def test_is_blob_updated_after_with_none(self, blob_object, expected_response):
+    async def test_is_blob_updated_after_with_none(self, blob_object, expected_response) -> None:
         """
         Tests to check if a particular object in Google Cloud Storage
         is found or not
@@ -417,7 +417,7 @@ class TestGCSUploadSessionTrigger:
         allow_delete=TEST_ALLOW_DELETE,
     )
 
-    def test_gcs_upload_session_trigger_serialization(self):
+    def test_gcs_upload_session_trigger_serialization(self) -> None:
         """
         Asserts that the GCSUploadSessionTrigger correctly serializes its arguments
         and classpath.
@@ -440,7 +440,7 @@ class TestGCSUploadSessionTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.gcs.GCSUploadSessionTrigger._list_blobs_with_prefix")
     @mock.patch("airflow.providers.google.cloud.triggers.gcs.GCSUploadSessionTrigger._is_bucket_updated")
-    async def test_gcs_upload_session_trigger_pending(self, mock_is_bucket_updated, mock_list_blobs):
+    async def test_gcs_upload_session_trigger_pending(self, mock_is_bucket_updated, mock_list_blobs) -> None:
         """
         Test that GCSUploadSessionTrigger is in loop if Upload is still in progress till inactivity period.
         """
@@ -500,7 +500,7 @@ class TestGCSUploadSessionTrigger:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.triggers.gcs.GCSUploadSessionTrigger._list_blobs_with_prefix")
-    async def test_gcs_upload_session_trigger_exception(self, mock_list_blobs):
+    async def test_gcs_upload_session_trigger_exception(self, mock_list_blobs) -> None:
         """
         Tests the GCSUploadSessionTrigger does fire if there is an exception.
         """
@@ -517,7 +517,7 @@ class TestGCSUploadSessionTrigger:
             (True, {"a", "aa", "ab"}, {"status": "pending"}),
         ],
     )
-    async def test_is_bucket_updated_pending_status(self, allow_delete, current_objects, response):
+    async def test_is_bucket_updated_pending_status(self, allow_delete, current_objects, response) -> None:
         """
         Tests to check if there is less items or more items than expected and reset the inactivity period
         along with the proper status

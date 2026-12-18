@@ -39,7 +39,7 @@ class TestKafkaAdminClientHook:
             )
         )
 
-    def test_hook(self):
+    def test_hook(self) -> None:
         """test the creation of topics"""
 
         # Standard Init

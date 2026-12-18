@@ -81,7 +81,7 @@ def clock():
 )
 @mock.patch.object(Job, "prepare_for_execution", autospec=True)
 @mock.patch.object(Job, "complete_execution", autospec=True)
-def test_api_lifecycle_cleans_up_before_completion(complete, prepare, runner, client, error, outcome):
+def test_api_lifecycle_cleans_up_before_completion(complete, prepare, runner, client, error, outcome) -> None:
     events = []
     runner.processor.run.side_effect = error
     runner.processor.terminate.side_effect = lambda: events.append("terminate")
@@ -107,7 +107,7 @@ def test_api_lifecycle_cleans_up_before_completion(complete, prepare, runner, cl
 @mock.patch.object(DagFileProcessorManager, "end", autospec=True)
 @mock.patch.object(DagFileProcessorManager, "terminate", autospec=True)
 @mock.patch.object(DagFileProcessorManager, "run", autospec=True)
-def test_api_lifecycle_preserves_the_injected_work_source(run, terminate, end, runner, client):
+def test_api_lifecycle_preserves_the_injected_work_source(run, terminate, end, runner, client) -> None:
     source = ExecutionAPIWorkSource(client)
     manager = DagFileProcessorManager(max_runs=1, api_client=client, work_source=source)
     work = make_work(bundle_name="testing")
@@ -132,7 +132,7 @@ def test_api_lifecycle_preserves_the_injected_work_source(run, terminate, end, r
 
 
 @mock.patch.object(DagFileProcessorManager, "run", autospec=True)
-def test_exit_signal_during_a_parse_request_acknowledges_with_the_job_credential(run, runner, client):
+def test_exit_signal_during_a_parse_request_acknowledges_with_the_job_credential(run, runner, client) -> None:
     client._parse_context = ContextVar("dag_parse", default=None)
     client.use_parse.side_effect = functools.partial(DagProcessorAPIClient.use_parse, client)
     parse_contexts = []
@@ -156,7 +156,7 @@ def test_exit_signal_during_a_parse_request_acknowledges_with_the_job_credential
     assert parse_contexts == [None]
 
 
-def test_second_signal_during_terminate_still_ends_the_processor(runner):
+def test_second_signal_during_terminate_still_ends_the_processor(runner) -> None:
     runner.processor.terminate.side_effect = SystemExit(0)
 
     with pytest.raises(SystemExit):
@@ -166,7 +166,7 @@ def test_second_signal_during_terminate_still_ends_the_processor(runner):
 
 
 @pytest.mark.parametrize("timeout", [29, 30, 31])
-def test_api_lifecycle_validates_timeouts_before_registration(runner, client, timeout):
+def test_api_lifecycle_validates_timeouts_before_registration(runner, client, timeout) -> None:
     with conf_vars(
         {
             ("dag_processor", "health_check_threshold"): "30",
@@ -200,7 +200,7 @@ def test_api_lifecycle_validates_timeouts_before_registration(runner, client, ti
     ],
 )
 @mock.patch("airflow.jobs.dag_processor_job_runner.sleep", autospec=True)
-def test_failed_registration_never_starts_parsing(sleep, runner, client, error):
+def test_failed_registration_never_starts_parsing(sleep, runner, client, error) -> None:
     client.register_job.side_effect = error
 
     with pytest.raises(type(error)):
@@ -248,7 +248,7 @@ def test_registration_waits_for_a_crashed_job_with_a_bounded_backoff(
 
 
 @mock.patch("airflow.jobs.dag_processor_job_runner.get_listener_manager", autospec=True)
-def test_shutdown_listener_failure_does_not_prevent_completion(listeners, runner, client):
+def test_shutdown_listener_failure_does_not_prevent_completion(listeners, runner, client) -> None:
     listeners.return_value.hook.before_stopping.side_effect = ValueError("listener failed")
     runner.run_with_api(client)
     listeners.return_value.hook.before_stopping.assert_called_once_with(component=runner.job)
@@ -298,7 +298,7 @@ def test_shutdown_listener_observes_terminal_state_before_end_date(
         pytest.param(ValueError("original error"), False, id="failure"),
     ],
 )
-def test_completion_failure_preserves_the_original_error(runner, client, parse_error, retired):
+def test_completion_failure_preserves_the_original_error(runner, client, parse_error, retired) -> None:
     runner.processor.run.side_effect = parse_error
     completion_error = httpx2.ConnectError("completion unavailable")
 
@@ -314,7 +314,7 @@ def test_completion_failure_preserves_the_original_error(runner, client, parse_e
     assert raised.value is (parse_error or completion_error)
 
 
-def test_heartbeats_are_throttled_and_use_the_api(runner, client, clock):
+def test_heartbeats_are_throttled_and_use_the_api(runner, client, clock) -> None:
     def run():
         runner.processor.heartbeat()
         client.heartbeat.assert_not_called()
@@ -403,7 +403,7 @@ def test_retired_registration_completion_failure_keeps_the_restart_error(
     {("dag_processor", "job_heartbeat_timeout"): "10", ("dag_processor", "health_check_threshold"): "10"}
 )
 @mock.patch("airflow.jobs.dag_processor_job_runner.stats.incr", autospec=True)
-def test_heartbeat_failure_is_bounded(incr, runner, client, clock, failure, caplog):
+def test_heartbeat_failure_is_bounded(incr, runner, client, clock, failure, caplog) -> None:
     error = (
         httpx2.ConnectError("unavailable")
         if failure == "transport"
@@ -453,7 +453,7 @@ def test_heartbeat_failure_is_bounded(incr, runner, client, clock, failure, capl
 @conf_vars(
     {("dag_processor", "job_heartbeat_timeout"): "10", ("dag_processor", "health_check_threshold"): "10"}
 )
-def test_recovered_heartbeat_resets_the_lease(runner, client, clock, failure):
+def test_recovered_heartbeat_resets_the_lease(runner, client, clock, failure) -> None:
     error = (
         httpx2.ConnectError("offline")
         if failure == "transport"
@@ -487,7 +487,7 @@ def test_recovered_heartbeat_resets_the_lease(runner, client, clock, failure):
     }
 )
 @mock.patch("airflow.dag_processing.health.monotonic", autospec=True)
-def test_api_outage_fails_readiness_until_heartbeat_recovers(health_clock, runner, client, clock):
+def test_api_outage_fails_readiness_until_heartbeat_recovers(health_clock, runner, client, clock) -> None:
     client.heartbeat.side_effect = [httpx2.ConnectError("offline"), JobState.RUNNING]
     health_clock.side_effect = lambda: clock.return_value
 
@@ -508,7 +508,7 @@ def test_api_outage_fails_readiness_until_heartbeat_recovers(health_clock, runne
     check_processor_health(readiness=True)
 
 
-def test_runner_does_not_import_api_client(monkeypatch):
+def test_runner_does_not_import_api_client(monkeypatch) -> None:
     monkeypatch.setitem(sys.modules, "airflow.dag_processing.api_client", None)
     # A cached module would hide an import made through it.
     monkeypatch.delitem(sys.modules, "airflow.dag_processing.api_requested_work")

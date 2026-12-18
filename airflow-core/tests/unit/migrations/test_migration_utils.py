@@ -218,7 +218,7 @@ def test_migration_stairway(stairway_db) -> None:
 class TestDisableSqliteFkeys:
     """Tests for :func:`disable_sqlite_fkeys`."""
 
-    def test_yields_op(self):
+    def test_yields_op(self) -> None:
         """The context manager yields the *op* object on every backend."""
         with settings.engine.connect() as conn:
             ctx = MigrationContext.configure(conn)
@@ -227,7 +227,7 @@ class TestDisableSqliteFkeys:
                 assert yielded is op
 
     @pytest.mark.backend("sqlite")
-    def test_sqlite_turns_off_fkeys(self):
+    def test_sqlite_turns_off_fkeys(self) -> None:
         """On SQLite, ``PRAGMA foreign_keys`` is OFF inside the context."""
 
         with settings.engine.connect() as conn:
@@ -246,7 +246,7 @@ class TestDisableSqliteFkeys:
             assert result == 1, "foreign_keys should be restored to ON after disable_sqlite_fkeys"
 
     @pytest.mark.backend("postgres", "mysql")
-    def test_non_sqlite_is_noop(self):
+    def test_non_sqlite_is_noop(self) -> None:
         """On non-SQLite backends, the context manager simply yields."""
 
         with settings.engine.connect() as conn:
@@ -260,7 +260,7 @@ class TestMysqlDropForeignkeyIfExists:
     """Tests for :func:`mysql_drop_foreignkey_if_exists`."""
 
     @pytest.mark.backend("mysql")
-    def test_drops_existing_fk(self):
+    def test_drops_existing_fk(self) -> None:
         """On MySQL, an existing foreign key is dropped."""
 
         with settings.engine.connect() as conn:
@@ -303,7 +303,7 @@ class TestMysqlDropForeignkeyIfExists:
                 conn.commit()
 
     @pytest.mark.backend("mysql")
-    def test_noop_for_nonexistent_fk(self):
+    def test_noop_for_nonexistent_fk(self) -> None:
         """On MySQL, dropping a non-existent FK does not raise."""
 
         with settings.engine.connect() as conn:
@@ -324,7 +324,7 @@ class TestIgnoreSqliteValueError:
     """Tests for :func:`ignore_sqlite_value_error`."""
 
     @pytest.mark.backend("sqlite")
-    def test_sqlite_suppresses_value_error(self):
+    def test_sqlite_suppresses_value_error(self) -> None:
         """On SQLite, ``ValueError`` is suppressed."""
 
         with settings.engine.connect() as conn:
@@ -333,7 +333,7 @@ class TestIgnoreSqliteValueError:
                 raise ValueError("should be suppressed on SQLite")
 
     @pytest.mark.backend("postgres", "mysql")
-    def test_non_sqlite_does_not_suppress(self):
+    def test_non_sqlite_does_not_suppress(self) -> None:
         """On non-SQLite backends, ``ValueError`` propagates."""
 
         with settings.engine.connect() as conn:
@@ -342,7 +342,7 @@ class TestIgnoreSqliteValueError:
                 with ignore_sqlite_value_error():
                     raise ValueError("should propagate")
 
-    def test_does_not_suppress_other_exceptions(self):
+    def test_does_not_suppress_other_exceptions(self) -> None:
         """Even on SQLite, only ``ValueError`` is suppressed — other exceptions propagate."""
         with settings.engine.connect() as conn:
             ctx = MigrationContext.configure(conn)

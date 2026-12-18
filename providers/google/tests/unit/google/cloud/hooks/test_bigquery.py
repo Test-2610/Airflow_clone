@@ -117,19 +117,19 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
         )
         assert mock_bigquery_connection.return_value == result
 
-    def test_bigquery_insert_rows_not_implemented(self):
+    def test_bigquery_insert_rows_not_implemented(self) -> None:
         with pytest.raises(NotImplementedError):
             self.hook.insert_rows(table="table", rows=[1, 2])
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_bigquery_table_exists_true(self, mock_client):
+    def test_bigquery_table_exists_true(self, mock_client) -> None:
         result = self.hook.table_exists(project_id=PROJECT_ID, dataset_id=DATASET_ID, table_id=TABLE_ID)
         mock_client.return_value.get_table.assert_called_once_with(TABLE_REFERENCE)
         mock_client.assert_called_once_with(project_id=PROJECT_ID)
         assert result is True
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_bigquery_table_exists_false(self, mock_client):
+    def test_bigquery_table_exists_false(self, mock_client) -> None:
         mock_client.return_value.get_table.side_effect = NotFound("Dataset not found")
         result = self.hook.table_exists(project_id=PROJECT_ID, dataset_id=DATASET_ID, table_id=TABLE_ID)
         mock_client.return_value.get_table.assert_called_once_with(TABLE_REFERENCE)
@@ -137,7 +137,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
         assert result is False
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_bigquery_table_partition_exists_true(self, mock_client):
+    def test_bigquery_table_partition_exists_true(self, mock_client) -> None:
         mock_client.return_value.list_partitions.return_value = [PARTITION_ID]
         result = self.hook.table_partition_exists(
             project_id=PROJECT_ID, dataset_id=DATASET_ID, table_id=TABLE_ID, partition_id=PARTITION_ID
@@ -147,7 +147,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
         assert result is True
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_bigquery_table_partition_exists_false_no_table(self, mock_client):
+    def test_bigquery_table_partition_exists_false_no_table(self, mock_client) -> None:
         mock_client.return_value.get_table.side_effect = NotFound("Dataset not found")
         result = self.hook.table_partition_exists(
             project_id=PROJECT_ID, dataset_id=DATASET_ID, table_id=TABLE_ID, partition_id=PARTITION_ID
@@ -157,7 +157,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
         assert result is False
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_bigquery_table_partition_exists_false_no_partition(self, mock_client):
+    def test_bigquery_table_partition_exists_false_no_partition(self, mock_client) -> None:
         mock_client.return_value.list_partitions.return_value = []
         result = self.hook.table_partition_exists(
             project_id=PROJECT_ID, dataset_id=DATASET_ID, table_id=TABLE_ID, partition_id=PARTITION_ID
@@ -168,7 +168,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.read_gbq")
     @pytest.mark.parametrize("df_type", ["pandas", "polars"])
-    def test_get_df(self, mock_read_gbq, df_type):
+    def test_get_df(self, mock_read_gbq, df_type) -> None:
         import pandas as pd
         import polars as pl
 
@@ -187,14 +187,14 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
             "select 1", credentials=CREDENTIALS, dialect="legacy", project_id=PROJECT_ID
         )
 
-    def test_validate_value(self):
+    def test_validate_value(self) -> None:
         with pytest.raises(
             TypeError, match="case_1 argument must have a type <class 'dict'> not <class 'str'>"
         ):
             _validate_value("case_1", "a", dict)
         assert _validate_value("case_2", 0, int) is None
 
-    def test_duplication_check(self):
+    def test_duplication_check(self) -> None:
         key_one = True
         with pytest.raises(
             ValueError,
@@ -205,7 +205,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
             _api_resource_configs_duplication_check("key_one", key_one, {"key_one": False})
         assert _api_resource_configs_duplication_check("key_one", key_one, {"key_one": True}) is None
 
-    def test_validate_src_fmt_configs(self):
+    def test_validate_src_fmt_configs(self) -> None:
         source_format = "test_format"
         valid_configs = ["test_config_known", "compatibility_val"]
         backward_compatibility_configs = {"compatibility_val": "val"}
@@ -234,7 +234,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Table")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.SchemaField")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_list_rows(self, mock_client, mock_schema, mock_table):
+    def test_list_rows(self, mock_client, mock_schema, mock_table) -> None:
         mock_row_iterator = _EmptyRowIterator()
         mock_client.return_value.list_rows.return_value = mock_row_iterator
 
@@ -265,7 +265,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Table")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_list_rows_with_empty_selected_fields(self, mock_client, mock_table):
+    def test_list_rows_with_empty_selected_fields(self, mock_client, mock_table) -> None:
         mock_row_iterator = _EmptyRowIterator()
         mock_client.return_value.list_rows.return_value = mock_row_iterator
 
@@ -295,7 +295,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.create_table")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_dataset_tables")
-    def test_table_upsert_create_new_table(self, mock_get, mock_create):
+    def test_table_upsert_create_new_table(self, mock_get, mock_create) -> None:
         table_resource = {"tableReference": {"tableId": TABLE_ID}}
         mock_get.return_value = []
 
@@ -308,7 +308,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.update_table")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_dataset_tables")
-    def test_table_upsert_already_exists(self, mock_get, mock_update):
+    def test_table_upsert_already_exists(self, mock_get, mock_update) -> None:
         table_resource = {"tableReference": {"tableId": TABLE_ID}}
         mock_get.return_value = [{"tableId": TABLE_ID}]
 
@@ -319,7 +319,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_dataset")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.update_dataset")
-    def test_run_grant_dataset_view_access_granting(self, mock_update, mock_get):
+    def test_run_grant_dataset_view_access_granting(self, mock_update, mock_get) -> None:
         view_table = f"{TABLE_ID}_view"
         view_dataset = f"{DATASET_ID}_view"
         view_access = AccessEntry(
@@ -351,7 +351,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_dataset")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.update_dataset")
-    def test_run_grant_dataset_view_access_already_granted(self, mock_update, mock_get):
+    def test_run_grant_dataset_view_access_already_granted(self, mock_update, mock_get) -> None:
         view_table = f"{TABLE_ID}_view"
         view_dataset = f"{DATASET_ID}_view"
         view_access = AccessEntry(
@@ -372,7 +372,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
         assert len(mock_update.calls) == 0
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_poll_job_complete(self, mock_client):
+    def test_poll_job_complete(self, mock_client) -> None:
         self.hook.poll_job_complete(job_id=JOB_ID, location=LOCATION, project_id=PROJECT_ID)
         mock_client.assert_called_once_with(location=LOCATION, project_id=PROJECT_ID)
         mock_client.return_value.get_job.assert_called_once_with(job_id=JOB_ID)
@@ -380,7 +380,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
 
     @mock.patch("tenacity.nap.time.sleep", mock.MagicMock())
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_get_job_credentials_refresh_error(self, mock_client):
+    def test_get_job_credentials_refresh_error(self, mock_client) -> None:
         error = "Unable to acquire impersonated credentials"
         response_body = "<!DOCTYPE html>\n<html lang=en>\n  <meta charset=utf-8>\n"
         mock_job = mock.MagicMock(
@@ -404,13 +404,13 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
         ],
     )
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_get_job_credentials_error(self, mock_client, error):
+    def test_get_job_credentials_error(self, mock_client, error) -> None:
         mock_client.return_value.get_job.side_effect = error
         with pytest.raises(type(error)):
             self.hook.get_job(job_id=JOB_ID, location=LOCATION, project_id=PROJECT_ID)
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_get_schema(self, mock_client):
+    def test_get_schema(self, mock_client) -> None:
         table = {
             "tableReference": TABLE_REFERENCE_REPR,
             "schema": {
@@ -430,7 +430,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_schema")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.update_table")
-    def test_update_table_schema_with_policy_tags(self, mock_update, mock_get_schema):
+    def test_update_table_schema_with_policy_tags(self, mock_update, mock_get_schema) -> None:
         mock_get_schema.return_value = {
             "fields": [
                 {"name": "emp_name", "type": "STRING", "mode": "REQUIRED"},
@@ -525,7 +525,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_schema")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.update_table")
-    def test_update_table_schema_without_policy_tags(self, mock_update, mock_get_schema):
+    def test_update_table_schema_without_policy_tags(self, mock_update, mock_get_schema) -> None:
         mock_get_schema.return_value = {
             "fields": [
                 {"name": "emp_name", "type": "STRING", "mode": "REQUIRED"},
@@ -601,7 +601,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
         )
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_insert_all_succeed(self, mock_client):
+    def test_insert_all_succeed(self, mock_client) -> None:
         rows = [{"a_key": "a_value_0"}]
 
         self.hook.insert_all(
@@ -621,7 +621,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
         )
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_insert_all_fail(self, mock_client):
+    def test_insert_all_fail(self, mock_client) -> None:
         rows = [{"a_key": "a_value_0"}]
 
         mock_client.return_value.insert_rows.return_value = ["some", "errors"]
@@ -633,7 +633,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
     @pytest.mark.parametrize("nowait", [True, False])
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.QueryJob")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_insert_job(self, mock_client, mock_query_job, nowait):
+    def test_insert_job(self, mock_client, mock_query_job, nowait) -> None:
         job_conf = {
             "query": {
                 "query": "SELECT * FROM test",
@@ -665,7 +665,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
             mock_query_job.from_api_repr.return_value._begin.assert_not_called()
             mock_query_job.from_api_repr.return_value.result.assert_called_once()
 
-    def test_dbapi_get_uri(self):
+    def test_dbapi_get_uri(self) -> None:
         assert self.hook.get_uri().startswith("bigquery://")
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.md5")
@@ -674,7 +674,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
         [("test-dag-id-1.1", "airflow_test_dag_id_1_1_test_job_id_2020_01_23T00_00_00_hash")],
         ids=["test-dag-id-1.1"],
     )
-    def test_job_id_validity(self, mock_md5, test_dag_id, expected_job_id):
+    def test_job_id_validity(self, mock_md5, test_dag_id, expected_job_id) -> None:
         hash_ = "hash"
         mock_md5.return_value.hexdigest.return_value = hash_
         configuration = {
@@ -725,7 +725,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
         )
         assert job_id == expected_job_id
 
-    def test_get_run_after_or_logical_date(self):
+    def test_get_run_after_or_logical_date(self) -> None:
         """Test get_run_after_or_logical_date for both Airflow 3.x and pre-3.0 behavior."""
         if AIRFLOW_V_3_0_PLUS:
             ctx = Context(
@@ -769,7 +769,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
         "airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_job",
         return_value=mock.MagicMock(spec=CopyJob),
     )
-    def test_query_results__not_query_job_exception(self, _):
+    def test_query_results__not_query_job_exception(self, _) -> None:
         with pytest.raises(AirflowException, match="query job"):
             self.hook.get_query_results(job_id=JOB_ID, location=LOCATION)
 
@@ -777,7 +777,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
         "airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_job",
         return_value=mock.MagicMock(spec=QueryJob, state="RUNNING"),
     )
-    def test_query_results__job_not_done_exception(self, _):
+    def test_query_results__job_not_done_exception(self, _) -> None:
         with pytest.raises(AirflowException, match="DONE state"):
             self.hook.get_query_results(job_id=JOB_ID, location=LOCATION)
 
@@ -798,13 +798,13 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
             result=mock.MagicMock(return_value=[{"a": 1, "b": 2}, {"a": 3, "b": 4}]),
         ),
     )
-    def test_query_results(self, _, selected_fields, result):
+    def test_query_results(self, _, selected_fields, result) -> None:
         assert (
             self.hook.get_query_results(job_id=JOB_ID, location=LOCATION, selected_fields=selected_fields)
             == result
         )
 
-    def test_split_tablename_internal_need_default_project(self):
+    def test_split_tablename_internal_need_default_project(self) -> None:
         with pytest.raises(ValueError, match="INTERNAL: No default project is specified"):
             self.hook.split_tablename("dataset.table", None)
 
@@ -818,7 +818,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
             ("alt1:alt", "dataset", "table", "alt1:alt:dataset.table"),
         ],
     )
-    def test_split_tablename(self, project_expected, dataset_expected, table_expected, table_input):
+    def test_split_tablename(self, project_expected, dataset_expected, table_expected, table_input) -> None:
         default_project_id = "project"
         project, dataset, table = self.hook.split_tablename(table_input, default_project_id)
         assert project_expected == project
@@ -852,7 +852,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
             ),
         ],
     )
-    def test_split_tablename_invalid_syntax(self, table_input, var_name, exception_message):
+    def test_split_tablename_invalid_syntax(self, table_input, var_name, exception_message) -> None:
         default_project_id = "project"
         with pytest.raises(ValueError, match=exception_message.format(table_input)):
             self.hook.split_tablename(table_input, default_project_id, var_name)
@@ -862,7 +862,7 @@ class TestBigQueryHookMethods(_BigQueryBaseTestClass):
 class TestTableOperations(_BigQueryBaseTestClass):
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Table.from_api_repr")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_create_table_view(self, mock_bq_client, mock_table):
+    def test_create_table_view(self, mock_bq_client, mock_table) -> None:
         table_resource = {
             "view": {
                 "query": "SELECT * FROM `test-project-id.test_dataset_id.test_table_prefix*`",
@@ -886,7 +886,7 @@ class TestTableOperations(_BigQueryBaseTestClass):
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Table.from_api_repr")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_create_table_succeed(self, mock_bq_client, mock_table):
+    def test_create_table_succeed(self, mock_bq_client, mock_table) -> None:
         body = {
             "tableReference": {
                 "tableId": TABLE_ID,
@@ -913,7 +913,7 @@ class TestTableOperations(_BigQueryBaseTestClass):
             {"rangePartitioning": {"field": "grade", "range": {"start": 0, "end": 100, "interval": 20}}},
         ],
     )
-    def test_create_table_with_extras_succeed(self, mock_bq_client, mock_table, partitioning):
+    def test_create_table_with_extras_succeed(self, mock_bq_client, mock_table, partitioning) -> None:
         schema_fields = [
             {"name": "id", "type": "STRING", "mode": "REQUIRED"},
             {"name": "name", "type": "STRING", "mode": "NULLABLE"},
@@ -946,7 +946,7 @@ class TestTableOperations(_BigQueryBaseTestClass):
         )
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_create_table_with_table_object(self, mock_bq_client):
+    def test_create_table_with_table_object(self, mock_bq_client) -> None:
         table_resource = Table.from_api_repr({"tableReference": TABLE_REFERENCE_REPR})
         self.hook.create_table(
             project_id=PROJECT_ID,
@@ -958,7 +958,7 @@ class TestTableOperations(_BigQueryBaseTestClass):
         assert created_table.reference.to_api_repr() == TABLE_REFERENCE_REPR
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_create_table_with_table_reference_object(self, mock_bq_client):
+    def test_create_table_with_table_reference_object(self, mock_bq_client) -> None:
         self.hook.create_table(
             project_id=PROJECT_ID,
             dataset_id=DATASET_ID,
@@ -969,7 +969,7 @@ class TestTableOperations(_BigQueryBaseTestClass):
         assert created_table.reference.to_api_repr() == TABLE_REFERENCE_REPR
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_create_table_with_table_list_item(self, mock_bq_client):
+    def test_create_table_with_table_list_item(self, mock_bq_client) -> None:
         table_resource = TableListItem({"tableReference": TABLE_REFERENCE_REPR, "type": "TABLE"})
         self.hook.create_table(
             project_id=PROJECT_ID,
@@ -981,7 +981,7 @@ class TestTableOperations(_BigQueryBaseTestClass):
         assert created_table.reference.to_api_repr() == TABLE_REFERENCE_REPR
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_create_table_with_table_object_and_schema_fields(self, mock_bq_client):
+    def test_create_table_with_table_object_and_schema_fields(self, mock_bq_client) -> None:
         table_resource = Table.from_api_repr({"tableReference": TABLE_REFERENCE_REPR})
         schema_fields = [
             {"name": "id", "type": "STRING", "mode": "REQUIRED"},
@@ -999,7 +999,7 @@ class TestTableOperations(_BigQueryBaseTestClass):
         assert created_table.to_api_repr()["schema"]["fields"] == schema_fields
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_get_tables_list(self, mock_client):
+    def test_get_tables_list(self, mock_client) -> None:
         table_list = [
             {
                 "kind": "bigquery#table",
@@ -1040,7 +1040,7 @@ class TestTableOperations(_BigQueryBaseTestClass):
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Table.from_api_repr")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_create_materialized_view(self, mock_bq_client, mock_table):
+    def test_create_materialized_view(self, mock_bq_client, mock_table) -> None:
         query = """
             SELECT product, SUM(amount)
             FROM `test-project-id.test_dataset_id.test_table_prefix*`
@@ -1086,7 +1086,7 @@ class TestRoutineOperations(_BigQueryBaseTestClass):
     }
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_create_routine_fail_mode(self, mock_client):
+    def test_create_routine_fail_mode(self, mock_client) -> None:
         self.hook.create_routine(
             routine=dict(self.ROUTINE_RESOURCE),
             project_id=PROJECT_ID,
@@ -1097,7 +1097,7 @@ class TestRoutineOperations(_BigQueryBaseTestClass):
         mock_client.return_value.delete_routine.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_create_routine_skip_mode(self, mock_client):
+    def test_create_routine_skip_mode(self, mock_client) -> None:
         self.hook.create_routine(
             routine=dict(self.ROUTINE_RESOURCE),
             project_id=PROJECT_ID,
@@ -1107,7 +1107,7 @@ class TestRoutineOperations(_BigQueryBaseTestClass):
         mock_client.return_value.delete_routine.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_create_routine_replace_mode_deletes_first(self, mock_client):
+    def test_create_routine_replace_mode_deletes_first(self, mock_client) -> None:
         self.hook.create_routine(
             routine=dict(self.ROUTINE_RESOURCE),
             project_id=PROJECT_ID,
@@ -1118,7 +1118,7 @@ class TestRoutineOperations(_BigQueryBaseTestClass):
         assert create_call.kwargs["exists_ok"] is False
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_create_routine_replace_ignores_not_found_on_delete(self, mock_client):
+    def test_create_routine_replace_ignores_not_found_on_delete(self, mock_client) -> None:
         mock_client.return_value.delete_routine.side_effect = NotFound("nope")
         self.hook.create_routine(
             routine=dict(self.ROUTINE_RESOURCE),
@@ -1127,7 +1127,7 @@ class TestRoutineOperations(_BigQueryBaseTestClass):
         )
         mock_client.return_value.create_routine.assert_called_once()
 
-    def test_create_routine_invalid_if_exists(self):
+    def test_create_routine_invalid_if_exists(self) -> None:
         with pytest.raises(ValueError, match="must be one of"):
             self.hook.create_routine(
                 routine=dict(self.ROUTINE_RESOURCE),
@@ -1136,7 +1136,7 @@ class TestRoutineOperations(_BigQueryBaseTestClass):
             )
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_create_routine_fills_missing_reference(self, mock_client):
+    def test_create_routine_fills_missing_reference(self, mock_client) -> None:
         body = {
             "routineType": "SCALAR_FUNCTION",
             "language": "SQL",
@@ -1157,7 +1157,7 @@ class TestRoutineOperations(_BigQueryBaseTestClass):
         assert ref.dataset_id == DATASET_ID
         assert ref.routine_id == self.ROUTINE_ID
 
-    def test_create_routine_missing_reference_raises(self):
+    def test_create_routine_missing_reference_raises(self) -> None:
         with pytest.raises(ValueError, match="missing required fields"):
             self.hook.create_routine(
                 routine={"routineType": "SCALAR_FUNCTION", "language": "SQL", "definitionBody": "1"},
@@ -1165,7 +1165,7 @@ class TestRoutineOperations(_BigQueryBaseTestClass):
             )
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_update_routine(self, mock_client):
+    def test_update_routine(self, mock_client) -> None:
         existing_repr = dict(self.ROUTINE_RESOURCE)
         existing_repr["description"] = "original"
         mock_client.return_value.get_routine.return_value = Routine.from_api_repr(existing_repr)
@@ -1192,7 +1192,7 @@ class TestRoutineOperations(_BigQueryBaseTestClass):
         assert "type_" in sent_fields
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_delete_routine(self, mock_client):
+    def test_delete_routine(self, mock_client) -> None:
         self.hook.delete_routine(
             dataset_id=DATASET_ID,
             routine_id=self.ROUTINE_ID,
@@ -1201,7 +1201,7 @@ class TestRoutineOperations(_BigQueryBaseTestClass):
         mock_client.return_value.delete_routine.assert_called_once()
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_delete_routine_not_found_ok(self, mock_client):
+    def test_delete_routine_not_found_ok(self, mock_client) -> None:
         mock_client.return_value.delete_routine.side_effect = NotFound("nope")
         # default not_found_ok=True — should not raise
         self.hook.delete_routine(
@@ -1211,7 +1211,7 @@ class TestRoutineOperations(_BigQueryBaseTestClass):
         )
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_delete_routine_raises_when_not_found_ok_false(self, mock_client):
+    def test_delete_routine_raises_when_not_found_ok_false(self, mock_client) -> None:
         mock_client.return_value.delete_routine.side_effect = NotFound("nope")
         with pytest.raises(NotFound):
             self.hook.delete_routine(
@@ -1222,7 +1222,7 @@ class TestRoutineOperations(_BigQueryBaseTestClass):
             )
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_get_routine(self, mock_client):
+    def test_get_routine(self, mock_client) -> None:
         self.hook.get_routine(
             dataset_id=DATASET_ID,
             routine_id=self.ROUTINE_ID,
@@ -1231,7 +1231,7 @@ class TestRoutineOperations(_BigQueryBaseTestClass):
         mock_client.return_value.get_routine.assert_called_once()
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_list_routines(self, mock_client):
+    def test_list_routines(self, mock_client) -> None:
         mock_client.return_value.list_routines.return_value = iter([mock.MagicMock(), mock.MagicMock()])
         result = self.hook.list_routines(dataset_id=DATASET_ID, project_id=PROJECT_ID)
         assert len(result) == 2
@@ -1243,7 +1243,7 @@ class TestRoutineOperations(_BigQueryBaseTestClass):
 class TestBigQueryCursor(_BigQueryBaseTestClass):
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.build")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.insert_job")
-    def test_execute_with_parameters(self, mock_insert, _):
+    def test_execute_with_parameters(self, mock_insert, _) -> None:
         bq_cursor = self.hook.get_cursor()
         bq_cursor.execute("SELECT %(foo)s", {"foo": "bar"})
         conf = {
@@ -1258,7 +1258,7 @@ class TestBigQueryCursor(_BigQueryBaseTestClass):
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.build")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.insert_job")
-    def test_execute_many(self, mock_insert, _):
+    def test_execute_many(self, mock_insert, _) -> None:
         bq_cursor = self.hook.get_cursor()
         bq_cursor.executemany("SELECT %(foo)s", [{"foo": "bar"}, {"foo": "baz"}])
         assert mock_insert.call_count == 2
@@ -1291,7 +1291,7 @@ class TestBigQueryCursor(_BigQueryBaseTestClass):
             ]
         )
 
-    def test_format_schema_for_description(self):
+    def test_format_schema_for_description(self) -> None:
         test_query_result = {
             "schema": {
                 "fields": [
@@ -1308,14 +1308,14 @@ class TestBigQueryCursor(_BigQueryBaseTestClass):
             ("field_3", "STRING", None, None, None, None, False),
         ]
 
-    def test_format_schema_for_description_no_fields_key(self):
+    def test_format_schema_for_description_no_fields_key(self) -> None:
         test_query_result = {"schema": {}}
         description = _format_schema_for_description(test_query_result["schema"])
         assert description == []
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.build")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.insert_job")
-    def test_description(self, mock_insert, mock_build):
+    def test_description(self, mock_insert, mock_build) -> None:
         mock_get_query_results = mock_build.return_value.jobs.return_value.getQueryResults
         mock_execute = mock_get_query_results.return_value.execute
         mock_execute.return_value = {
@@ -1332,7 +1332,7 @@ class TestBigQueryCursor(_BigQueryBaseTestClass):
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.build")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.insert_job")
-    def test_description_no_schema(self, mock_insert, mock_build):
+    def test_description_no_schema(self, mock_insert, mock_build) -> None:
         mock_get_query_results = mock_build.return_value.jobs.return_value.getQueryResults
         mock_execute = mock_get_query_results.return_value.execute
         mock_execute.return_value = {}
@@ -1342,20 +1342,20 @@ class TestBigQueryCursor(_BigQueryBaseTestClass):
         assert bq_cursor.description == []
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_close(self, mock_get_client):
+    def test_close(self, mock_get_client) -> None:
         bq_cursor = self.hook.get_cursor()
         result = bq_cursor.close()
         assert result is None
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_rowcount(self, mock_get_client):
+    def test_rowcount(self, mock_get_client) -> None:
         bq_cursor = self.hook.get_cursor()
         result = bq_cursor.rowcount
         assert result == -1
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryCursor.next")
-    def test_fetchone(self, mock_next, mock_get_client):
+    def test_fetchone(self, mock_next, mock_get_client) -> None:
         bq_cursor = self.hook.get_cursor()
         result = bq_cursor.fetchone()
         assert mock_next.call_count == 1
@@ -1365,14 +1365,14 @@ class TestBigQueryCursor(_BigQueryBaseTestClass):
     @mock.patch(
         "airflow.providers.google.cloud.hooks.bigquery.BigQueryCursor.fetchone", side_effect=[1, 2, 3, None]
     )
-    def test_fetchall(self, mock_fetchone, mock_get_client):
+    def test_fetchall(self, mock_fetchone, mock_get_client) -> None:
         bq_cursor = self.hook.get_cursor()
         result = bq_cursor.fetchall()
         assert result == [1, 2, 3]
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryCursor.fetchone")
-    def test_fetchmany(self, mock_fetchone, mock_get_client):
+    def test_fetchmany(self, mock_fetchone, mock_get_client) -> None:
         side_effect_values = [1, 2, 3, None]
         bq_cursor = self.hook.get_cursor()
         mock_fetchone.side_effect = side_effect_values
@@ -1388,14 +1388,14 @@ class TestBigQueryCursor(_BigQueryBaseTestClass):
         assert result == [1, 2, 3]
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_next_no_jobid(self, mock_get_client):
+    def test_next_no_jobid(self, mock_get_client) -> None:
         bq_cursor = self.hook.get_cursor()
         bq_cursor.job_id = None
         result = bq_cursor.next()
         assert result is None
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_next_buffer(self, mock_get_client):
+    def test_next_buffer(self, mock_get_client) -> None:
         bq_cursor = self.hook.get_cursor()
         bq_cursor.job_id = JOB_ID
         bq_cursor.buffer = [1, 2]
@@ -1408,7 +1408,7 @@ class TestBigQueryCursor(_BigQueryBaseTestClass):
         assert result is None
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.build")
-    def test_next(self, mock_build):
+    def test_next(self, mock_build) -> None:
         mock_get_query_results = mock_build.return_value.jobs.return_value.getQueryResults
         mock_execute = mock_get_query_results.return_value.execute
         mock_execute.return_value = {
@@ -1442,7 +1442,7 @@ class TestBigQueryCursor(_BigQueryBaseTestClass):
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.build")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryCursor.flush_results")
-    def test_next_no_rows(self, mock_flush_results, mock_build):
+    def test_next_no_rows(self, mock_flush_results, mock_build) -> None:
         mock_get_query_results = mock_build.return_value.jobs.return_value.getQueryResults
         mock_execute = mock_get_query_results.return_value.execute
         mock_execute.return_value = {}
@@ -1462,13 +1462,13 @@ class TestBigQueryCursor(_BigQueryBaseTestClass):
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.build")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.insert_job")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryCursor.flush_results")
-    def test_flush_cursor_in_execute(self, _, mock_insert, mock_build):
+    def test_flush_cursor_in_execute(self, _, mock_insert, mock_build) -> None:
         bq_cursor = self.hook.get_cursor()
         bq_cursor.execute("SELECT %(foo)s", {"foo": "bar"})
         assert mock_insert.call_count == 1
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_flush_cursor(self, mock_get_client):
+    def test_flush_cursor(self, mock_get_client) -> None:
         bq_cursor = self.hook.get_cursor()
         bq_cursor.page_token = "456dcea9-fcbf-4f02-b570-83f5297c685e"
         bq_cursor.job_id = "c0a79ae4-0e72-4593-a0d0-7dbbf726f193"
@@ -1481,7 +1481,7 @@ class TestBigQueryCursor(_BigQueryBaseTestClass):
         assert bq_cursor.buffer == []
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_arraysize(self, mock_get_client):
+    def test_arraysize(self, mock_get_client) -> None:
         bq_cursor = self.hook.get_cursor()
         assert bq_cursor.buffersize is None
         assert bq_cursor.arraysize == 1
@@ -1492,13 +1492,13 @@ class TestBigQueryCursor(_BigQueryBaseTestClass):
 
 @pytest.mark.db_test
 class TestDatasetsOperations(_BigQueryBaseTestClass):
-    def test_create_empty_dataset_no_dataset_id_err(self):
+    def test_create_empty_dataset_no_dataset_id_err(self) -> None:
         with pytest.raises(ValueError, match=r"Please specify `datasetId`"):
             self.hook.create_empty_dataset(dataset_id=None, project_id=None)
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Dataset")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_create_empty_dataset_with_params(self, mock_client, mock_dataset):
+    def test_create_empty_dataset_with_params(self, mock_client, mock_dataset) -> None:
         self.hook.create_empty_dataset(project_id=PROJECT_ID, dataset_id=DATASET_ID, location=LOCATION)
         expected_body = {
             "location": LOCATION,
@@ -1513,7 +1513,7 @@ class TestDatasetsOperations(_BigQueryBaseTestClass):
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Dataset")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_create_empty_dataset_with_object(self, mock_client, mock_dataset):
+    def test_create_empty_dataset_with_object(self, mock_client, mock_dataset) -> None:
         dataset = {
             "location": "LOCATION",
             "datasetReference": {"datasetId": "DATASET_ID", "projectId": "PROJECT_ID"},
@@ -1528,7 +1528,7 @@ class TestDatasetsOperations(_BigQueryBaseTestClass):
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Dataset")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_create_empty_dataset_use_values_from_object(self, mock_client, mock_dataset):
+    def test_create_empty_dataset_use_values_from_object(self, mock_client, mock_dataset) -> None:
         dataset = {
             "location": "LOCATION",
             "datasetReference": {"datasetId": "DATASET_ID", "projectId": "PROJECT_ID"},
@@ -1548,7 +1548,7 @@ class TestDatasetsOperations(_BigQueryBaseTestClass):
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Dataset")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_create_empty_dataset_without_datasetreference_key(self, mock_client, mock_dataset):
+    def test_create_empty_dataset_without_datasetreference_key(self, mock_client, mock_dataset) -> None:
         dataset = {"defaultTableExpirationMs": str(1000 * 60 * 60 * 24 * 30)}
         dataset_copy = dataset.copy()
         self.hook.create_empty_dataset(
@@ -1563,7 +1563,7 @@ class TestDatasetsOperations(_BigQueryBaseTestClass):
         )
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_get_dataset(self, mock_client):
+    def test_get_dataset(self, mock_client) -> None:
         _expected_result = {
             "kind": "bigquery#dataset",
             "location": "US",
@@ -1581,7 +1581,7 @@ class TestDatasetsOperations(_BigQueryBaseTestClass):
         assert result == expected_result
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_get_datasets_list(self, mock_client):
+    def test_get_datasets_list(self, mock_client) -> None:
         datasets = [
             {
                 "kind": "bigquery#dataset",
@@ -1613,7 +1613,7 @@ class TestDatasetsOperations(_BigQueryBaseTestClass):
             assert res.full_dataset_id == exp["id"]
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_get_datasets_list_returns_iterator(self, mock_client):
+    def test_get_datasets_list_returns_iterator(self, mock_client) -> None:
         client = mock.sentinel.client
         mock_iterator = page_iterator.HTTPIterator(
             client, mock.sentinel.api_request, "/foo", mock.sentinel.item_to_value
@@ -1632,7 +1632,7 @@ class TestDatasetsOperations(_BigQueryBaseTestClass):
         assert actual == mock_iterator
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_delete_dataset(self, mock_client):
+    def test_delete_dataset(self, mock_client) -> None:
         delete_contents = True
         self.hook.delete_dataset(
             project_id=PROJECT_ID, dataset_id=DATASET_ID, delete_contents=delete_contents
@@ -1647,7 +1647,7 @@ class TestDatasetsOperations(_BigQueryBaseTestClass):
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Dataset")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_update_dataset(self, mock_client, mock_dataset):
+    def test_update_dataset(self, mock_client, mock_dataset) -> None:
         dataset_resource = {
             "kind": "bigquery#dataset",
             "location": "US",
@@ -1684,7 +1684,7 @@ class TestBigQueryHookLegacySql(_BigQueryBaseTestClass):
         "airflow.providers.google.common.hooks.base_google.GoogleBaseHook.get_credentials_and_project_id",
         return_value=(CREDENTIALS, PROJECT_ID),
     )
-    def test_implicit_legacy_sql_default_warns(self, _mock_get_creds_and_proj_id):
+    def test_implicit_legacy_sql_default_warns(self, _mock_get_creds_and_proj_id) -> None:
         with pytest.warns(
             AirflowProviderDeprecationWarning,
             match="The default value of `use_legacy_sql` is deprecated",
@@ -1711,7 +1711,7 @@ class TestBigQueryHookLegacySql(_BigQueryBaseTestClass):
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.build")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.insert_job")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryCursor._get_query_result")
-    def test_hook_uses_legacy_sql_by_default(self, mock_get_query_result, mock_insert, _):
+    def test_hook_uses_legacy_sql_by_default(self, mock_get_query_result, mock_insert, _) -> None:
         mock_get_query_result.return_value = {}
         self.hook.get_first("query")
         _, kwargs = mock_insert.call_args
@@ -1754,7 +1754,7 @@ class TestBigQueryHookLegacySql(_BigQueryBaseTestClass):
 class TestBigQueryWithKMS(_BigQueryBaseTestClass):
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Table")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_update_table(self, mock_client, mock_table):
+    def test_update_table(self, mock_client, mock_table) -> None:
         description_patched = "Test description."
         expiration_time_patched = 2524608000000
         friendly_name_patched = "Test friendly name."
@@ -1817,7 +1817,7 @@ class TestBigQueryAsyncHookMethods:
     @pytest.mark.asyncio
     @mock.patch("google.auth.default")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.ClientSession")
-    async def test_get_job_instance(self, mock_session, mock_auth_default):
+    async def test_get_job_instance(self, mock_session, mock_auth_default) -> None:
         mock_credentials = mock.MagicMock(spec=google.auth.compute_engine.Credentials)
         mock_credentials.token = "ACCESS_TOKEN"
         mock_auth_default.return_value = (mock_credentials, PROJECT_ID)
@@ -1828,7 +1828,7 @@ class TestBigQueryAsyncHookMethods:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.sync_to_async")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryAsyncHook.get_sync_hook")
-    async def test_get_job_runs_via_sync_to_async(self, mock_get_sync_hook, mock_sync_to_async):
+    async def test_get_job_runs_via_sync_to_async(self, mock_get_sync_hook, mock_sync_to_async) -> None:
         """Verify _get_job wraps the sync get_job call with sync_to_async (#63182)."""
         mock_sync_hook = mock.MagicMock()
         mock_get_sync_hook.return_value = mock_sync_hook
@@ -1852,7 +1852,7 @@ class TestBigQueryAsyncHookMethods:
     )
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryAsyncHook._get_job")
-    async def test_get_job_status(self, mock_get_job, job_state, error_result, expected):
+    async def test_get_job_status(self, mock_get_job, job_state, error_result, expected) -> None:
         hook = BigQueryAsyncHook(use_legacy_sql=True)
         mock_get_job.return_value = mock.MagicMock(state=job_state, error_result=error_result)
         resp = await hook.get_job_status(job_id=JOB_ID, project_id=PROJECT_ID)
@@ -1860,7 +1860,7 @@ class TestBigQueryAsyncHookMethods:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryAsyncHook.get_job_instance")
-    async def test_get_job_output_assert_once_with(self, mock_job_instance):
+    async def test_get_job_output_assert_once_with(self, mock_job_instance) -> None:
         hook = BigQueryAsyncHook(use_legacy_sql=True)
         mock_job_client = AsyncMock(Job)
         mock_job_instance.return_value = mock_job_client
@@ -1873,7 +1873,7 @@ class TestBigQueryAsyncHookMethods:
     @pytest.mark.db_test
     @mock.patch("google.auth.default")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Job")
-    async def test_cancel_job_success(self, mock_job, mock_auth_default):
+    async def test_cancel_job_success(self, mock_job, mock_auth_default) -> None:
         mock_credentials = mock.MagicMock(spec=google.auth.compute_engine.Credentials)
         mock_credentials.token = "ACCESS_TOKEN"
         mock_auth_default.return_value = (mock_credentials, PROJECT_ID)
@@ -1893,7 +1893,7 @@ class TestBigQueryAsyncHookMethods:
     @pytest.mark.db_test
     @mock.patch("google.auth.default")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Job")
-    async def test_cancel_job_failure(self, mock_job, mock_auth_default):
+    async def test_cancel_job_failure(self, mock_job, mock_auth_default) -> None:
         """
         Test that BigQueryAsyncHook handles exceptions during job cancellation correctly.
         """
@@ -1939,7 +1939,7 @@ class TestBigQueryAsyncHookMethods:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.ClientSession")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryAsyncHook.get_job_instance")
-    async def test_create_job_for_partition_get(self, mock_job_instance, mock_client_session):
+    async def test_create_job_for_partition_get(self, mock_job_instance, mock_client_session) -> None:
         hook = BigQueryAsyncHook(use_legacy_sql=True)
         mock_job_client = AsyncMock(Job)
         mock_job_instance.return_value = mock_job_client
@@ -1952,7 +1952,7 @@ class TestBigQueryAsyncHookMethods:
         await hook.create_job_for_partition_get(dataset_id=DATASET_ID, project_id=PROJECT_ID)
         mock_job_client.query.assert_called_once_with(expected_query_request, mock_session)
 
-    def test_interval_check_for_airflow_exception(self):
+    def test_interval_check_for_airflow_exception(self) -> None:
         """
         Assert that check return AirflowException
         """
@@ -1988,7 +1988,7 @@ class TestBigQueryAsyncHookMethods:
         with pytest.raises(AirflowException):
             hook.interval_check(row1, row2, metrics_thresholds, ignore_zero, ratio_formula)
 
-    def test_interval_check_for_success(self):
+    def test_interval_check_for_success(self) -> None:
         """
         Assert that check return None
         """
@@ -2006,7 +2006,7 @@ class TestBigQueryAsyncHookMethods:
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryAsyncHook.get_job_instance")
-    async def test_get_job_output(self, mock_job_instance):
+    async def test_get_job_output(self, mock_job_instance) -> None:
         """
         Tests to check if a particular object in Google Cloud Storage
         is found or not
@@ -2037,7 +2037,7 @@ class TestBigQueryAsyncHookMethods:
         ("records", "pass_value", "tolerance"),
         [(["str"], "str", None), ([2], 2, None), ([0], 2, 1), ([4], 2, 1)],
     )
-    def test_value_check_success(self, records, pass_value, tolerance):
+    def test_value_check_success(self, records, pass_value, tolerance) -> None:
         """
         Assert that value_check method execution succeed
         """
@@ -2050,7 +2050,7 @@ class TestBigQueryAsyncHookMethods:
         ("records", "pass_value", "tolerance"),
         [([], "", None), (["str"], "str1", None), ([2], 21, None), ([5], 2, 1), (["str"], 2, None)],
     )
-    def test_value_check_fail(self, records, pass_value, tolerance):
+    def test_value_check_fail(self, records, pass_value, tolerance) -> None:
         """Assert that check raise AirflowException"""
         hook = BigQueryAsyncHook(use_legacy_sql=True)
         query = "SELECT COUNT(*) from Any"
@@ -2071,13 +2071,13 @@ class TestBigQueryAsyncHookMethods:
             ([3.1], 2.0, 0.5, [False]),
         ],
     )
-    def test_get_numeric_matches(self, records, pass_value, tolerance, expected):
+    def test_get_numeric_matches(self, records, pass_value, tolerance, expected) -> None:
         """Assert the if response list have all element match with pass_value with tolerance"""
 
         assert BigQueryAsyncHook._get_numeric_matches(records, pass_value, tolerance) == expected
 
     @pytest.mark.parametrize(("test_input", "expected"), [(5.0, 5.0), (5, 5.0), ("5", 5), ("str", "str")])
-    def test_convert_to_float_if_possible(self, test_input, expected):
+    def test_convert_to_float_if_possible(self, test_input, expected) -> None:
         """
         Assert that type casting succeed for the possible value
         Otherwise return the same value
@@ -2089,7 +2089,7 @@ class TestBigQueryAsyncHookMethods:
     @pytest.mark.asyncio
     @mock.patch("google.auth.default")
     @mock.patch("aiohttp.client.ClientSession")
-    async def test_get_table_client(self, mock_session, mock_auth_default):
+    async def test_get_table_client(self, mock_session, mock_auth_default) -> None:
         """Test get_table_client async function and check whether the return value is a
         Table instance object"""
         mock_credentials = mock.MagicMock(spec=google.auth.compute_engine.Credentials)
@@ -2100,7 +2100,7 @@ class TestBigQueryAsyncHookMethods:
         )
         assert isinstance(result, Table_async)
 
-    def test_get_records_return_type(self):
+    def test_get_records_return_type(self) -> None:
         query_result = {
             "kind": "bigquery#getQueryResultsResponse",
             "etag": "test_etag",
@@ -2129,7 +2129,7 @@ class TestBigQueryAsyncHookMethods:
         assert isinstance(result[0][1], float)
         assert isinstance(result[0][2], str)
 
-    def test_get_records_as_dict(self):
+    def test_get_records_as_dict(self) -> None:
         query_result = {
             "kind": "bigquery#getQueryResultsResponse",
             "etag": "test_etag",
@@ -2157,7 +2157,7 @@ class TestBigQueryAsyncHookMethods:
         assert result == [{"f0_": 22, "f1_": 3.14, "f2_": "PI"}]
 
     @pytest.mark.asyncio
-    async def test_aget_records_return_type(self):
+    async def test_aget_records_return_type(self) -> None:
         query_result = {
             "kind": "bigquery#getQueryResultsResponse",
             "etag": "test_etag",
@@ -2186,7 +2186,7 @@ class TestBigQueryAsyncHookMethods:
         assert isinstance(result[0][2], str)
 
     @pytest.mark.asyncio
-    async def test_aget_records_as_dict(self):
+    async def test_aget_records_as_dict(self) -> None:
         query_result = {
             "kind": "bigquery#getQueryResultsResponse",
             "etag": "test_etag",
@@ -2214,7 +2214,7 @@ class TestBigQueryAsyncHookMethods:
 
     @pytest.mark.asyncio
     @mock.patch("asyncio.sleep", new_callable=mock.AsyncMock)
-    async def test_aget_records_yields_control(self, mock_sleep):
+    async def test_aget_records_yields_control(self, mock_sleep) -> None:
         rows = [{"f": [{"v": str(i)}]} for i in range(2500)]
         query_result = {
             "schema": {"fields": [{"name": "col", "type": "INTEGER"}]},
@@ -2228,7 +2228,7 @@ class TestBigQueryAsyncHookMethods:
 
     @pytest.mark.asyncio
     @mock.patch("asyncio.sleep", new_callable=mock.AsyncMock)
-    async def test_aget_records_no_yield_when_disabled(self, mock_sleep):
+    async def test_aget_records_no_yield_when_disabled(self, mock_sleep) -> None:
         rows = [{"f": [{"v": str(i)}]} for i in range(500)]
         query_result = {
             "schema": {"fields": [{"name": "col", "type": "INTEGER"}]},
@@ -2243,7 +2243,7 @@ class TestBigQueryAsyncHookMethods:
 @pytest.mark.db_test
 class TestHookLevelLineage(_BigQueryBaseTestClass):
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_update_table_collects_assets(self, mock_bq_client, hook_lineage_collector):
+    def test_update_table_collects_assets(self, mock_bq_client, hook_lineage_collector) -> None:
         mock_bq_client.return_value.update_table.return_value = Table(TABLE_REFERENCE)
 
         self.hook.update_table(table_resource={"tableReference": TABLE_REFERENCE_REPR})
@@ -2284,7 +2284,7 @@ class TestHookLevelLineage(_BigQueryBaseTestClass):
         )
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_update_table_schema_collects_assets(self, mock_bq_client, hook_lineage_collector):
+    def test_update_table_schema_collects_assets(self, mock_bq_client, hook_lineage_collector) -> None:
         mock_bq_client.return_value.update_table.return_value = Table(TABLE_REFERENCE)
         table = Table.from_api_repr(
             {
@@ -2332,7 +2332,7 @@ class TestHookLevelLineage(_BigQueryBaseTestClass):
         )
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_create_table_collects_assets(self, mock_bq_client, hook_lineage_collector):
+    def test_create_table_collects_assets(self, mock_bq_client, hook_lineage_collector) -> None:
         mock_bq_client.return_value.create_table.return_value = Table(TABLE_REFERENCE)
 
         self.hook.create_table(
@@ -2348,7 +2348,7 @@ class TestHookLevelLineage(_BigQueryBaseTestClass):
         )
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_insert_all_collects_assets(self, mock_bq_client, hook_lineage_collector):
+    def test_insert_all_collects_assets(self, mock_bq_client, hook_lineage_collector) -> None:
         mock_bq_client.return_value.get_table.return_value = Table(TABLE_REFERENCE)
         mock_bq_client.return_value.insert_rows.return_value = []
 
@@ -2366,7 +2366,7 @@ class TestHookLevelLineage(_BigQueryBaseTestClass):
         )
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.Client")
-    def test_list_rows_collects_assets(self, mock_bq_client, hook_lineage_collector):
+    def test_list_rows_collects_assets(self, mock_bq_client, hook_lineage_collector) -> None:
         mock_bq_client.return_value.list_rows.return_value = _EmptyRowIterator()
 
         self.hook.list_rows(
@@ -2382,7 +2382,7 @@ class TestHookLevelLineage(_BigQueryBaseTestClass):
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_conn")
-    def test_run_hook_lineage(self, mock_get_conn, mock_send_lineage):
+    def test_run_hook_lineage(self, mock_get_conn, mock_send_lineage) -> None:
         mock_cur = mock.MagicMock()
         mock_cur.rowcount = 0
         mock_conn = mock.MagicMock()
@@ -2402,7 +2402,7 @@ class TestHookLevelLineage(_BigQueryBaseTestClass):
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_conn")
-    def test_run_hook_lineage_with_parameters(self, mock_get_conn, mock_send_lineage):
+    def test_run_hook_lineage_with_parameters(self, mock_get_conn, mock_send_lineage) -> None:
         mock_cur = mock.MagicMock()
         mock_cur.rowcount = 0
         mock_conn = mock.MagicMock()
@@ -2423,7 +2423,7 @@ class TestHookLevelLineage(_BigQueryBaseTestClass):
 
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.send_sql_hook_lineage")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.read_gbq")
-    def test_get_df_hook_lineage(self, mock_read_gbq, mock_send_lineage):
+    def test_get_df_hook_lineage(self, mock_read_gbq, mock_send_lineage) -> None:
         mock_read_gbq.return_value = mock.MagicMock()
         sql = "select 1"
         parameters = {"x": 1}
@@ -2436,7 +2436,7 @@ class TestHookLevelLineage(_BigQueryBaseTestClass):
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df_by_chunks")
-    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage):
+    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage) -> None:
         sql = "SELECT 1"
         parameters = ("x",)
         self.hook.get_df_by_chunks(sql, parameters=parameters, chunksize=1)
@@ -2450,7 +2450,7 @@ class TestHookLevelLineage(_BigQueryBaseTestClass):
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.send_hook_lineage_for_bq_job")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.QueryJob")
     @mock.patch("airflow.providers.google.cloud.hooks.bigquery.BigQueryHook.get_client")
-    def test_insert_job_hook_lineage(self, mock_client, mock_query_job, mock_send_lineage):
+    def test_insert_job_hook_lineage(self, mock_client, mock_query_job, mock_send_lineage) -> None:
         job_conf = {"query": {"query": "SELECT * FROM test", "useLegacySql": "False"}}
         mock_query_job._JOB_TYPE = "query"
         mock_job_instance = mock.MagicMock()

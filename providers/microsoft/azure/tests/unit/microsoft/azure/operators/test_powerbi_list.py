@@ -68,7 +68,7 @@ DEFAULT_DATE = timezone.datetime(2021, 1, 1)
 
 class TestPowerBIDatasetListOperator:
     @mock.patch.object(BaseHook, "get_connection", side_effect=get_airflow_connection)
-    def test_powerbi_operator_async_get_dataset_list_success(self, connection):
+    def test_powerbi_operator_async_get_dataset_list_success(self, connection) -> None:
         """Assert that get_dataset_list log success message"""
         operator = PowerBIDatasetListOperator(
             **CONFIG_DATASETS,
@@ -85,7 +85,7 @@ class TestPowerBIDatasetListOperator:
         assert exc.value.trigger.dataset_ids is None
         assert str(exc.value.trigger.group_id) == GROUP_ID
 
-    def test_powerbi_operator_async_execute_complete_success(self):
+    def test_powerbi_operator_async_execute_complete_success(self) -> None:
         """Assert that execute_complete log success message"""
         operator = PowerBIDatasetListOperator(
             **CONFIG_DATASETS,
@@ -97,7 +97,7 @@ class TestPowerBIDatasetListOperator:
         )
         assert context["ti"].xcom_push.call_count == 1
 
-    def test_powerbi_operator_async_execute_complete_fail(self):
+    def test_powerbi_operator_async_execute_complete_fail(self) -> None:
         """Assert that execute_complete raise exception on error"""
         operator = PowerBIDatasetListOperator(
             **CONFIG_DATASETS,
@@ -115,7 +115,7 @@ class TestPowerBIDatasetListOperator:
         assert context["ti"].xcom_push.call_count == 1
         assert str(exc.value) == "error"
 
-    def test_powerbi_operator_dataset_list_fail(self):
+    def test_powerbi_operator_dataset_list_fail(self) -> None:
         """Assert that execute_complete raise exception on dataset list fail"""
         operator = PowerBIDatasetListOperator(
             **CONFIG_DATASETS,
@@ -133,7 +133,7 @@ class TestPowerBIDatasetListOperator:
         assert context["ti"].xcom_push.call_count == 1
         assert str(exc.value) == "error message"
 
-    def test_execute_complete_no_event(self):
+    def test_execute_complete_no_event(self) -> None:
         """Test execute_complete when event is None or empty."""
         operator = PowerBIDatasetListOperator(
             **CONFIG_DATASETS,
@@ -148,7 +148,7 @@ class TestPowerBIDatasetListOperator:
 
 class TestPowerBIWorkspaceListOperator:
     @mock.patch.object(BaseHook, "get_connection", side_effect=get_airflow_connection)
-    def test_powerbi_operator_async_get_workspace_list_success(self, connection):
+    def test_powerbi_operator_async_get_workspace_list_success(self, connection) -> None:
         """Assert that get_workspace_list log success message"""
         operator = PowerBIWorkspaceListOperator(
             **CONFIG_WORKSPACES,
@@ -164,7 +164,7 @@ class TestPowerBIWorkspaceListOperator:
         assert isinstance(exc.value.trigger, PowerBIWorkspaceListTrigger)
         assert exc.value.trigger.workspace_ids is None
 
-    def test_powerbi_operator_async_execute_complete_success(self):
+    def test_powerbi_operator_async_execute_complete_success(self) -> None:
         """Assert that execute_complete log success message"""
         operator = PowerBIWorkspaceListOperator(
             **CONFIG_WORKSPACES,
@@ -176,7 +176,7 @@ class TestPowerBIWorkspaceListOperator:
         )
         assert context["ti"].xcom_push.call_count == 1
 
-    def test_powerbi_operator_async_execute_complete_fail(self):
+    def test_powerbi_operator_async_execute_complete_fail(self) -> None:
         """Assert that execute_complete raise exception on error"""
         operator = PowerBIWorkspaceListOperator(
             **CONFIG_WORKSPACES,
@@ -194,7 +194,7 @@ class TestPowerBIWorkspaceListOperator:
         assert context["ti"].xcom_push.call_count == 1
         assert str(exc.value) == "error"
 
-    def test_powerbi_operator_workspace_list_fail(self):
+    def test_powerbi_operator_workspace_list_fail(self) -> None:
         """Assert that execute_complete raise exception on workspace list fail"""
         operator = PowerBIWorkspaceListOperator(
             **CONFIG_WORKSPACES,
@@ -212,7 +212,7 @@ class TestPowerBIWorkspaceListOperator:
         assert context["ti"].xcom_push.call_count == 1
         assert str(exc.value) == "error message"
 
-    def test_execute_complete_no_event(self):
+    def test_execute_complete_no_event(self) -> None:
         """Test execute_complete when event is None or empty."""
         operator = PowerBIWorkspaceListOperator(
             **CONFIG_WORKSPACES,

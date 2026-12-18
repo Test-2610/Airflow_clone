@@ -26,7 +26,7 @@ class TestBasicDagFunctionality:
 
     airflow_client = AirflowClient()
 
-    def test_xcom_value(self):
+    def test_xcom_value(self) -> None:
         resp = self.airflow_client.trigger_dag(
             "example_xcom_test", json={"logical_date": datetime.now(UTC).isoformat()}
         )

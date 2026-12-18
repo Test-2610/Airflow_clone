@@ -96,7 +96,7 @@ def clear_db(session):
     session.commit()
 
 
-def test_trigger_team_name_stored(session, testing_team):
+def test_trigger_team_name_stored(session, testing_team) -> None:
     trigger = Trigger(
         classpath="airflow.triggers.testing.SuccessTrigger", kwargs={}, team_name=testing_team.name
     )
@@ -107,7 +107,7 @@ def test_trigger_team_name_stored(session, testing_team):
     assert loaded.team_name == "testing"
 
 
-def test_fetch_trigger_ids_with_non_task_associations(session):
+def test_fetch_trigger_ids_with_non_task_associations(session) -> None:
     # Create triggers
     asset_trigger = Trigger(classpath="airflow.triggers.testing.SuccessTrigger1", kwargs={})
     callback_trigger = Trigger(classpath="airflow.triggers.testing.SuccessTrigger2", kwargs={})
@@ -131,7 +131,7 @@ def test_fetch_trigger_ids_with_non_task_associations(session):
 
 
 @pytest.mark.backend("sqlite")
-def test_clean_unused_callback_lookup_uses_callback_trigger_index(session):
+def test_clean_unused_callback_lookup_uses_callback_trigger_index(session) -> None:
     with capture_orm_selects("trigger") as statements:
         Trigger._delete_unused_batch(500, session=session)
     plan = [
@@ -144,7 +144,7 @@ def test_clean_unused_callback_lookup_uses_callback_trigger_index(session):
     assert any("callback" in row and "idx_callback_trigger_id" in row for row in plan), plan
 
 
-def test_fetch_assignments_maps_surviving_rows_to_their_triggerer(session):
+def test_fetch_assignments_maps_surviving_rows_to_their_triggerer(session) -> None:
     owned = Trigger(classpath="airflow.triggers.testing.SuccessTrigger1", kwargs={})
     owned.triggerer_id = 42
     unassigned = Trigger(classpath="airflow.triggers.testing.SuccessTrigger2", kwargs={})
@@ -166,7 +166,7 @@ def test_fetch_assignments_maps_surviving_rows_to_their_triggerer(session):
     assert Trigger.fetch_assignments(set()) == {}
 
 
-def test_clean_unused(session, dag_maker):
+def test_clean_unused(session, dag_maker) -> None:
     """
     Tests that unused triggers (those with no task instances referencing them)
     are cleaned out automatically.
@@ -226,7 +226,7 @@ def test_clean_unused(session, dag_maker):
     assert {result.id for result in results} == expected_trigger_ids
 
 
-def test_clean_unused_releases_trigger_held_by_task_instance_without_state(session, dag_maker):
+def test_clean_unused_releases_trigger_held_by_task_instance_without_state(session, dag_maker) -> None:
     """A task instance with a NULL state is not waiting on its trigger, so the trigger must be cleaned."""
     trigger = Trigger(classpath="airflow.triggers.testing.SuccessTrigger", kwargs={})
     session.add(trigger)
@@ -249,7 +249,7 @@ def test_clean_unused_releases_trigger_held_by_task_instance_without_state(sessi
 
 
 @pytest.mark.parametrize("reference_type", ["task-instance", "asset-watcher", "callback"])
-def test_delete_unused_batch_rechecks_new_references(session, create_task_instance, reference_type):
+def test_delete_unused_batch_rechecks_new_references(session, create_task_instance, reference_type) -> None:
     trigger = Trigger(classpath="airflow.triggers.testing.SuccessTrigger", kwargs={})
     session.add(trigger)
     session.commit()
@@ -307,7 +307,7 @@ def test_delete_unused_batch_rechecks_new_references(session, create_task_instan
 
 
 @conf_vars({("triggerer", "unreferenced_triggers_cleanup_batch_size"): "2"})
-def test_clean_unused_deletes_one_batch_per_call(session):
+def test_clean_unused_deletes_one_batch_per_call(session) -> None:
     session.add_all(
         [
             Trigger(classpath=f"airflow.triggers.testing.SuccessTrigger{index}", kwargs={})
@@ -370,7 +370,7 @@ def test_clean_unused_deletes_at_most_one_batch(
 
 
 @pytest.mark.parametrize("batch_size", [0, -1])
-def test_clean_unused_rejects_non_positive_batch_size_before_transaction(session, batch_size):
+def test_clean_unused_rejects_non_positive_batch_size_before_transaction(session, batch_size) -> None:
     commit_count = 0
 
     def count_commit(committed_session):
@@ -391,7 +391,7 @@ def test_clean_unused_rejects_non_positive_batch_size_before_transaction(session
     assert commit_count == 0
 
 
-def test_clean_unused_runs_in_the_caller_transaction(session):
+def test_clean_unused_runs_in_the_caller_transaction(session) -> None:
     session.add(Trigger(classpath="airflow.triggers.testing.SuccessTrigger", kwargs={}))
     session.commit()
 
@@ -402,7 +402,7 @@ def test_clean_unused_runs_in_the_caller_transaction(session):
     assert session.scalar(select(func.count()).select_from(Trigger)) == 1
 
 
-def test_clean_unused_raises_database_errors_to_the_caller_without_retrying(session):
+def test_clean_unused_raises_database_errors_to_the_caller_without_retrying(session) -> None:
     session.add(Trigger(classpath="airflow.triggers.testing.SuccessTrigger", kwargs={}))
     session.commit()
     # The caller's own pending write must survive the cleanup failing.
@@ -431,7 +431,7 @@ def test_clean_unused_raises_database_errors_to_the_caller_without_retrying(sess
 
 
 @patch.object(TriggererCallback, "handle_event")
-def test_submit_event(mock_callback_handle_event, session, create_task_instance):
+def test_submit_event(mock_callback_handle_event, session, create_task_instance) -> None:
     """
     Tests that events submitted to a trigger re-wake their dependent
     task instances and notify associated assets and callbacks.
@@ -487,7 +487,7 @@ def test_submit_event(mock_callback_handle_event, session, create_task_instance)
     mock_callback_handle_event.assert_called_once_with(event, session)
 
 
-def test_submit_asset_event_to_shared_task_and_asset_watcher(session, create_task_instance):
+def test_submit_asset_event_to_shared_task_and_asset_watcher(session, create_task_instance) -> None:
     trigger = Trigger(classpath="airflow.triggers.testing.SuccessTrigger", kwargs={})
     session.add(trigger)
     session.flush()
@@ -514,7 +514,7 @@ def test_submit_asset_event_to_shared_task_and_asset_watcher(session, create_tas
 
 
 @pytest.mark.parametrize("used_by", ["task", "asset_watcher", "callback", "none"])
-def test_submit_event_records_the_event_time_for_every_kind(session, create_task_instance, used_by):
+def test_submit_event_records_the_event_time_for_every_kind(session, create_task_instance, used_by) -> None:
     t0 = timezone.datetime(2026, 10, 21, 12, 0, 0)
     trigger = Trigger(classpath="airflow.triggers.testing.SuccessTrigger", kwargs={})
     session.add(trigger)
@@ -541,7 +541,7 @@ def test_submit_event_records_the_event_time_for_every_kind(session, create_task
 
 
 @pytest.mark.parametrize("partition_key", [None, "2026-10-16", " region-west ", "x" * 250])
-def test_submit_event_preserves_native_asset_partition(session, partition_key):
+def test_submit_event_preserves_native_asset_partition(session, partition_key) -> None:
     trigger = Trigger(classpath="airflow.triggers.testing.SuccessTrigger", kwargs={})
     session.add(trigger)
     session.flush()
@@ -566,7 +566,7 @@ def test_submit_event_preserves_native_asset_partition(session, partition_key):
         assert asset_event.extra == {"from_trigger": True, "payload": payload}
 
 
-def test_submit_event_passes_watcher_info_to_asset_listener(session, listener_manager):
+def test_submit_event_passes_watcher_info_to_asset_listener(session, listener_manager) -> None:
     listener_manager(asset_listener)
     trigger = Trigger(classpath="airflow.triggers.testing.SuccessTrigger", kwargs={})
     other_trigger = Trigger(classpath="airflow.triggers.testing.FailureTrigger", kwargs={})
@@ -600,7 +600,7 @@ def test_submit_event_passes_watcher_info_to_asset_listener(session, listener_ma
 
 @pytest.mark.parametrize(("asset_count", "expected_query_count"), [(1, 6), (5, 6)])
 @patch("airflow.models.trigger.AssetManager.register_asset_change")
-def test_submit_event_no_n_plus_one_for_assets(_, session, asset_count, expected_query_count):
+def test_submit_event_no_n_plus_one_for_assets(_, session, asset_count, expected_query_count) -> None:
     """Ensure asset notifications do not trigger per-asset lazy-load queries."""
     trigger = Trigger(classpath="airflow.triggers.testing.SuccessTrigger", kwargs={})
     session.add(trigger)
@@ -659,7 +659,7 @@ def test_handle_event_submit_fails_task_with_unusable_next_kwargs(
     assert isinstance(task_instance.next_kwargs["traceback"], list)
 
 
-def test_handle_event_submit_keeps_stored_values_encoded(session, create_task_instance, monkeypatch):
+def test_handle_event_submit_keeps_stored_values_encoded(session, create_task_instance, monkeypatch) -> None:
     """
     Stored values are carried over as encoded, never reconstructed: only the worker resuming the
     task needs them as objects, so submitting the event must not run their constructors.
@@ -694,7 +694,7 @@ def test_handle_event_submit_keeps_stored_values_encoded(session, create_task_in
     assert task_instance.next_kwargs == {**stored, "event": "payload"}
 
 
-def test_handle_event_submit_keeps_legacy_encoding(session, create_task_instance):
+def test_handle_event_submit_keeps_legacy_encoding(session, create_task_instance) -> None:
     """Rows still in the legacy ``{"__type": "dict", "__var": ...}`` form get the event in that form."""
     task_instance = create_task_instance(
         session=session, logical_date=timezone.utcnow(), state=State.DEFERRED
@@ -817,7 +817,7 @@ def _failure_state(session, trigger_id):
         pytest.param(2, False, id="previous-owner"),
     ],
 )
-def test_submit_failure_records_the_failure_on_the_row(session, caller_triggerer_id, recorded):
+def test_submit_failure_records_the_failure_on_the_row(session, caller_triggerer_id, recorded) -> None:
     t0 = timezone.datetime(2026, 10, 21, 12, 0, 0)
     trigger = _watcher_trigger(session)
 
@@ -846,7 +846,7 @@ def test_submit_failure_records_the_failure_on_the_row(session, caller_triggerer
     assert _failure_state(session, trigger.id) == (expected if recorded else (None,) * 4)
 
 
-def test_a_trigger_without_a_used_by_ref_stores_sql_null(session):
+def test_a_trigger_without_a_used_by_ref_stores_sql_null(session) -> None:
     # An asset watcher's trigger: it is used by the asset_watcher rows, and rows the migration did not fill
     # in are NULL too.
     session.add(Trigger(classpath="airflow.triggers.testing.SuccessTrigger", kwargs={}))
@@ -855,7 +855,7 @@ def test_a_trigger_without_a_used_by_ref_stores_sql_null(session):
     assert session.scalar(select(func.count()).select_from(Trigger).where(Trigger.used_by_ref.is_(None))) == 1
 
 
-def test_submit_failure_starts_a_new_streak_at_the_first_failure(session):
+def test_submit_failure_starts_a_new_streak_at_the_first_failure(session) -> None:
     t0 = timezone.datetime(2026, 10, 21, 12, 0, 0)
     trigger = _watcher_trigger(session, first_failed_at=t0)
 
@@ -870,7 +870,7 @@ def test_submit_failure_starts_a_new_streak_at_the_first_failure(session):
     ("caller_triggerer_id", "cleared"),
     [pytest.param(1, True, id="owning-triggerer"), pytest.param(2, False, id="previous-owner")],
 )
-def test_clear_recorded_failures_keeps_the_last_error(session, caller_triggerer_id, cleared):
+def test_clear_recorded_failures_keeps_the_last_error(session, caller_triggerer_id, cleared) -> None:
     t0 = timezone.datetime(2026, 10, 21, 12, 0, 0)
     failing = {
         "consecutive_failures": 3,
@@ -984,7 +984,7 @@ def test_submit_event_task_end_success_sends_callback_request_only_for_a_success
 
 
 @patch("airflow.callbacks.database_callback_sink.DatabaseCallbackSink.send")
-def test_submit_event_task_end_success_loads_the_dag_once_per_event(mock_send, session, dag_maker):
+def test_submit_event_task_end_success_loads_the_dag_once_per_event(mock_send, session, dag_maker) -> None:
     """A trigger that ends several tasks of one Dag deserializes that Dag once, not once per task."""
     from airflow.models.dagbag import DBDagBag
 
@@ -1027,7 +1027,7 @@ def test_submit_event_task_end_success_sends_callback_request_when_task_cannot_b
     mock_send.assert_called_once()
 
 
-def test_submit_event_task_end_pushes_xcoms_in_the_caller_transaction(session, create_task_instance):
+def test_submit_event_task_end_pushes_xcoms_in_the_caller_transaction(session, create_task_instance) -> None:
     """The caller can roll back task completion, its callback request, and its XComs together."""
     trigger = Trigger(classpath="does.not.matter", kwargs={})
     session.add(trigger)
@@ -1282,7 +1282,7 @@ def create_trigger(create_task_instance):
 
 @pytest.mark.need_serialized_dag
 @pytest.mark.parametrize("use_queues", [False, True])
-def test_assign_unassigned(session, create_triggerer, create_trigger, use_queues: bool):
+def test_assign_unassigned(session, create_triggerer, create_trigger, use_queues: bool) -> None:
     """Tests that unassigned triggers of all appropriate states are assigned."""
     time_now = timezone.utcnow()
     queue = "custom_q_name" if use_queues else None
@@ -1519,7 +1519,7 @@ def test_queue_column_max_len_matches_ti_column_max_len() -> None:
 
 
 @pytest.mark.need_serialized_dag
-def test_get_sorted_triggers_ignores_archived_task_instance(session, create_task_instance):
+def test_get_sorted_triggers_ignores_archived_task_instance(session, create_task_instance) -> None:
     trigger = Trigger(classpath="airflow.triggers.testing.SuccessTrigger", kwargs={})
     session.add(trigger)
     session.flush()
@@ -1583,7 +1583,7 @@ def test_get_sorted_triggers_locks_only_trigger_rows(mock_with_row_locks, sessio
 
 @pytest.mark.need_serialized_dag
 @pytest.mark.parametrize("use_queues", [False, True])
-def test_get_sorted_triggers_same_priority_weight(session, create_task_instance, use_queues: bool):
+def test_get_sorted_triggers_same_priority_weight(session, create_task_instance, use_queues: bool) -> None:
     """
     Tests that triggers are sorted by the creation_date if they have the same priority.
     """
@@ -1764,7 +1764,7 @@ def test_get_sorted_triggers_different_priority_weights(session, create_task_ins
 
 
 @pytest.mark.need_serialized_dag
-def test_get_sorted_triggers_dont_starve_for_ha(session, create_task_instance):
+def test_get_sorted_triggers_dont_starve_for_ha(session, create_task_instance) -> None:
     """
     Tests that get_sorted_triggers respects max_trigger_to_select_per_loop to prevent
     starvation in HA setups. When capacity is large, it should limit triggers per loop
@@ -1857,7 +1857,7 @@ def test_get_sorted_triggers_dont_starve_for_ha(session, create_task_instance):
 
 @pytest.mark.need_serialized_dag
 @conf_vars({("triggerer", "queues_enabled"): "True"})
-def test_get_sorted_triggers_dont_starve_for_ha_with_queues(session, create_task_instance):
+def test_get_sorted_triggers_dont_starve_for_ha_with_queues(session, create_task_instance) -> None:
     """
     Tests that get_sorted_triggers respects max_trigger_to_select_per_loop when trigger queue assignment
     is enabled. When capacity is large, it should limit triggers per loop to avoid one triggerer picking
@@ -1937,7 +1937,7 @@ class SensitiveKwargsTrigger(BaseTrigger):
 
 
 @conf_vars({("core", "fernet_key"): Fernet.generate_key().decode()})
-def test_serialize_sensitive_kwargs():
+def test_serialize_sensitive_kwargs() -> None:
     """
     Tests that sensitive kwargs are encrypted.
     """
@@ -1951,7 +1951,7 @@ def test_serialize_sensitive_kwargs():
     assert "value2" not in trigger_row.encrypted_kwargs
 
 
-def test_from_object_reads_queue_from_trigger():
+def test_from_object_reads_queue_from_trigger() -> None:
     """A ``queue`` attribute on the trigger object is carried onto the persisted row."""
     trigger_instance = SensitiveKwargsTrigger(param1="value1", param2="value2")
     trigger_instance.queue = "custom-queue"
@@ -1961,7 +1961,7 @@ def test_from_object_reads_queue_from_trigger():
     assert trigger_row.queue == "custom-queue"
 
 
-def test_from_object_defaults_queue_to_none_when_not_set_on_trigger():
+def test_from_object_defaults_queue_to_none_when_not_set_on_trigger() -> None:
     trigger_instance = SensitiveKwargsTrigger(param1="value1", param2="value2")
 
     trigger_row: Trigger = Trigger.from_object(trigger_instance)
@@ -1969,7 +1969,7 @@ def test_from_object_defaults_queue_to_none_when_not_set_on_trigger():
     assert trigger_row.queue is None
 
 
-def test_kwargs_not_encrypted():
+def test_kwargs_not_encrypted() -> None:
     """
     Tests that we don't decrypt kwargs if they aren't encrypted.
     We weren't able to encrypt the kwargs in all migration paths.
@@ -1984,7 +1984,7 @@ def test_kwargs_not_encrypted():
     assert trigger.kwargs["param2"] == "value2"
 
 
-def test_decrypt_kwargs_roundtrips_datetime():
+def test_decrypt_kwargs_roundtrips_datetime() -> None:
     """
     A datetime kwarg encoded via BaseSerialization (the asset-watcher path) must survive
     the encrypt/decrypt round-trip through serde without crashing, and the DAG-side and
@@ -2003,7 +2003,7 @@ def test_decrypt_kwargs_roundtrips_datetime():
     assert BaseEventTrigger.hash(classpath, dag_kwargs) == BaseEventTrigger.hash(classpath, decrypted)
 
 
-def test_asset_trigger_unassigned_included(session):
+def test_asset_trigger_unassigned_included(session) -> None:
     """Asset triggers with triggerer_id=None are returned."""
     asset = AssetModel("test_asset")
     trigger = Trigger(classpath="some.trigger", kwargs={})
@@ -2025,7 +2025,7 @@ def test_asset_trigger_unassigned_included(session):
     assert trigger.id in ids
 
 
-def test_asset_trigger_dead_triggerer_included(session):
+def test_asset_trigger_dead_triggerer_included(session) -> None:
     """Asset triggers assigned to a dead triggerer are returned."""
     asset = AssetModel("test_asset")
     trigger = Trigger(classpath="some.trigger", kwargs={})
@@ -2048,7 +2048,7 @@ def test_asset_trigger_dead_triggerer_included(session):
     assert trigger.id in ids
 
 
-def test_asset_trigger_alive_triggerer_excluded(session):
+def test_asset_trigger_alive_triggerer_excluded(session) -> None:
     """Asset triggers assigned to a living triggerer are not returned."""
     asset = AssetModel("test_asset")
     trigger = Trigger(classpath="some.trigger", kwargs={})
@@ -2071,7 +2071,7 @@ def test_asset_trigger_alive_triggerer_excluded(session):
     assert trigger.id not in ids
 
 
-def test_asset_trigger_ordering_and_capacity(session):
+def test_asset_trigger_ordering_and_capacity(session) -> None:
     """Asset triggers are ordered by created_date (oldest first) and respect capacity."""
     now = datetime.datetime(2025, 1, 1, tzinfo=timezone.utc)
     asset = AssetModel("test_asset")
@@ -2143,7 +2143,7 @@ def test_get_sorted_triggers_multi_team_enabled(
 
 @pytest.mark.need_serialized_dag
 @conf_vars({("core", "multi_team"): "False"})
-def test_get_sorted_triggers_multi_team_disabled(session, create_task_instance, testing_team):
+def test_get_sorted_triggers_multi_team_disabled(session, create_task_instance, testing_team) -> None:
     """When multi_team=False, all triggers are returned regardless of team_name."""
     time_now = timezone.utcnow()
     trigger_team = Trigger(
@@ -2213,7 +2213,7 @@ def test_ids_for_triggerer_multi_team_enabled(
 
 @pytest.mark.need_serialized_dag
 @conf_vars({("core", "multi_team"): "False"})
-def test_ids_for_triggerer_multi_team_disabled(session, create_task_instance, testing_team):
+def test_ids_for_triggerer_multi_team_disabled(session, create_task_instance, testing_team) -> None:
     """When multi_team=False, ids_for_triggerer returns all triggers for the triggerer."""
     time_now = timezone.utcnow()
     job = Job(heartrate=10, state=State.RUNNING, latest_heartbeat=time_now)
@@ -2292,7 +2292,7 @@ def test_assign_unassigned_multi_team(
 
 @pytest.mark.need_serialized_dag
 @conf_vars({("core", "multi_team"): "True"})
-def test_team_and_queue_combined(session, create_task_instance, testing_team):
+def test_team_and_queue_combined(session, create_task_instance, testing_team) -> None:
     """Team and queue filters combine as AND conditions."""
     time_now = timezone.utcnow()
 
@@ -2356,7 +2356,7 @@ def test_team_and_queue_combined(session, create_task_instance, testing_team):
         pytest.param("no-heartbeat", None, "orphaned", id="never-heartbeated"),
     ],
 )
-def test_status_is_the_same_in_sql_and_python(session, owner, consecutive_failures, expected):
+def test_status_is_the_same_in_sql_and_python(session, owner, consecutive_failures, expected) -> None:
     now = timezone.utcnow()
     trigger = Trigger(classpath="airflow.triggers.testing.SuccessTrigger", kwargs={})
     trigger.consecutive_failures = consecutive_failures
@@ -2398,7 +2398,7 @@ def test_status_is_the_same_in_sql_and_python(session, owner, consecutive_failur
         pytest.param(None, False, None, id="not-used"),
     ],
 )
-def test_kind_is_the_same_in_sql_and_python(session, used_by_ref, watched, expected):
+def test_kind_is_the_same_in_sql_and_python(session, used_by_ref, watched, expected) -> None:
     trigger = Trigger(classpath="airflow.triggers.testing.SuccessTrigger", kwargs={}, used_by_ref=used_by_ref)
     session.add(trigger)
     session.flush()
@@ -2427,7 +2427,7 @@ def _failed_watcher_trigger(session, asset_name="watched", **columns):
     return trigger
 
 
-def test_failed_unreferenced_trigger_is_marked_finished_not_deleted(session):
+def test_failed_unreferenced_trigger_is_marked_finished_not_deleted(session) -> None:
     trigger = _failed_watcher_trigger(session)
     session.execute(delete(AssetWatcherModel).where(AssetWatcherModel.trigger_id == trigger.id))
     session.commit()
@@ -2448,7 +2448,7 @@ def test_failed_unreferenced_trigger_is_marked_finished_not_deleted(session):
     assert sql_status == "finished"
 
 
-def test_never_failed_trigger_is_deleted_right_away(session):
+def test_never_failed_trigger_is_deleted_right_away(session) -> None:
     trigger = Trigger(classpath="airflow.triggers.testing.SuccessTrigger", kwargs={})
     session.add(trigger)
     session.commit()
@@ -2458,7 +2458,7 @@ def test_never_failed_trigger_is_deleted_right_away(session):
     assert session.get(Trigger, trigger.id) is None
 
 
-def test_trigger_that_recovered_before_being_released_is_deleted_right_away(session):
+def test_trigger_that_recovered_before_being_released_is_deleted_right_away(session) -> None:
     trigger = _failed_watcher_trigger(session)
     Trigger.clear_recorded_failures([trigger.id], session=session)
     session.execute(delete(AssetWatcherModel).where(AssetWatcherModel.trigger_id == trigger.id))
@@ -2469,7 +2469,7 @@ def test_trigger_that_recovered_before_being_released_is_deleted_right_away(sess
     assert session.get(Trigger, trigger.id) is None
 
 
-def test_failed_trigger_is_deleted_after_retention(session):
+def test_failed_trigger_is_deleted_after_retention(session) -> None:
     past = timezone.utcnow() - datetime.timedelta(days=30)
     trigger = _failed_watcher_trigger(session, finished_at=past)
     session.execute(delete(AssetWatcherModel).where(AssetWatcherModel.trigger_id == trigger.id))
@@ -2481,7 +2481,7 @@ def test_failed_trigger_is_deleted_after_retention(session):
 
 
 @pytest.mark.parametrize("retention", ["0"])
-def test_failed_trigger_retention_zero_deletes_failed_trigger(session, retention):
+def test_failed_trigger_retention_zero_deletes_failed_trigger(session, retention) -> None:
     trigger = _failed_watcher_trigger(session)
     session.execute(delete(AssetWatcherModel).where(AssetWatcherModel.trigger_id == trigger.id))
     session.commit()
@@ -2493,7 +2493,7 @@ def test_failed_trigger_retention_zero_deletes_failed_trigger(session, retention
     assert session.get(Trigger, trigger.id) is None
 
 
-def test_get_triggers_lists_finished_trigger_with_finished_status(session):
+def test_get_triggers_lists_finished_trigger_with_finished_status(session) -> None:
     trigger = _failed_watcher_trigger(session)
     session.execute(delete(AssetWatcherModel).where(AssetWatcherModel.trigger_id == trigger.id))
     session.commit()
@@ -2506,7 +2506,7 @@ def test_get_triggers_lists_finished_trigger_with_finished_status(session):
     assert [row.id for row in rows] == [trigger.id]
 
 
-def test_remove_unreferenced_triggers_marks_failed_trigger_finished(session):
+def test_remove_unreferenced_triggers_marks_failed_trigger_finished(session) -> None:
     from airflow.jobs.job import Job
     from airflow.jobs.scheduler_job_runner import SchedulerJobRunner
 
@@ -2521,7 +2521,7 @@ def test_remove_unreferenced_triggers_marks_failed_trigger_finished(session):
     assert finished.status().value == "finished"
 
 
-def test_finished_trigger_is_not_assigned(session, create_task_instance):
+def test_finished_trigger_is_not_assigned(session, create_task_instance) -> None:
     trigger = _failed_watcher_trigger(session, finished_at=timezone.utcnow())
     session.execute(delete(AssetWatcherModel).where(AssetWatcherModel.trigger_id == trigger.id))
     session.commit()

@@ -22,7 +22,7 @@ import sys
 import textwrap
 
 
-def test_airflow_sdk_exports_exist():
+def test_airflow_sdk_exports_exist() -> None:
     """
     Ensure every name in airflow.sdk.__all__ resolves through the lazy ``__getattr__``.
 
@@ -42,7 +42,7 @@ def test_airflow_sdk_exports_exist():
     assert result.returncode == 0, result.stderr
 
 
-def test_airflow_sdk_no_unexpected_exports():
+def test_airflow_sdk_no_unexpected_exports() -> None:
     """
     Ensure that no unexpected public attributes are present in airflow.sdk besides those in __all__.
     """
@@ -83,7 +83,7 @@ def test_airflow_sdk_no_unexpected_exports():
     assert not unexpected, f"Unexpected exports in airflow.sdk: {sorted(unexpected)}"
 
 
-def test_lazy_imports_match_public_api():
+def test_lazy_imports_match_public_api() -> None:
     """
     Ensure that the dynamic lazy-imports mapping matches the public names in __all__,
     except for the version string.

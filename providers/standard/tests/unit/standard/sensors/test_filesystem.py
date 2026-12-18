@@ -52,7 +52,7 @@ class TestFileSensor:
         self.hook = hook
         self.dag = dag
 
-    def test_simple(self):
+    def test_simple(self) -> None:
         with tempfile.NamedTemporaryFile() as tmp:
             task = FileSensor(
                 task_id="test",
@@ -64,7 +64,7 @@ class TestFileSensor:
             task._hook = self.hook
             task.execute({})
 
-    def test_file_in_nonexistent_dir(self):
+    def test_file_in_nonexistent_dir(self) -> None:
         temp_dir = tempfile.mkdtemp()
         task = FileSensor(
             task_id="test",
@@ -81,7 +81,7 @@ class TestFileSensor:
         finally:
             shutil.rmtree(temp_dir)
 
-    def test_empty_dir(self):
+    def test_empty_dir(self) -> None:
         temp_dir = tempfile.mkdtemp()
         task = FileSensor(
             task_id="test",
@@ -98,7 +98,7 @@ class TestFileSensor:
         finally:
             shutil.rmtree(temp_dir)
 
-    def test_file_in_dir(self):
+    def test_file_in_dir(self) -> None:
         temp_dir = tempfile.mkdtemp()
         task = FileSensor(
             task_id="test",
@@ -115,7 +115,7 @@ class TestFileSensor:
         finally:
             shutil.rmtree(temp_dir)
 
-    def test_default_fs_conn_id(self):
+    def test_default_fs_conn_id(self) -> None:
         with tempfile.NamedTemporaryFile() as tmp:
             task = FileSensor(
                 task_id="test",
@@ -126,7 +126,7 @@ class TestFileSensor:
             task._hook = self.hook
             task.execute({})
 
-    def test_wildcard_file(self):
+    def test_wildcard_file(self) -> None:
         suffix = ".txt"
         with tempfile.NamedTemporaryFile(suffix=suffix) as tmp:
             fileglob = os.path.join(os.path.dirname(tmp.name), "*" + suffix)
@@ -140,7 +140,7 @@ class TestFileSensor:
             task._hook = self.hook
             task.execute({})
 
-    def test_wildcard_empty_directory(self):
+    def test_wildcard_empty_directory(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             with tempfile.TemporaryDirectory(suffix="subdir", dir=temp_dir):
                 task = FileSensor(
@@ -156,7 +156,7 @@ class TestFileSensor:
                 with pytest.raises(AirflowSensorTimeout):
                     task.execute({})
 
-    def test_wildcard_directory_with_files(self):
+    def test_wildcard_directory_with_files(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             with tempfile.TemporaryDirectory(suffix="subdir", dir=temp_dir) as subdir:
                 task = FileSensor(
@@ -172,7 +172,7 @@ class TestFileSensor:
                 open(os.path.join(subdir, "file"), "a").close()
                 task.execute({})
 
-    def test_wildcared_directory(self):
+    def test_wildcared_directory(self) -> None:
         temp_dir = tempfile.mkdtemp()
         subdir = tempfile.mkdtemp(dir=temp_dir)
         task = FileSensor(
@@ -193,7 +193,7 @@ class TestFileSensor:
         finally:
             shutil.rmtree(temp_dir)
 
-    def test_subdirectory_not_empty(self):
+    def test_subdirectory_not_empty(self) -> None:
         suffix = ".txt"
         temp_dir = tempfile.mkdtemp()
         subdir = tempfile.mkdtemp(dir=temp_dir)
@@ -210,7 +210,7 @@ class TestFileSensor:
             task.execute({})
         shutil.rmtree(temp_dir)
 
-    def test_subdirectory_empty(self, tmp_path):
+    def test_subdirectory_empty(self, tmp_path) -> None:
         (tmp_path / "subdir").mkdir()
 
         task = FileSensor(
@@ -226,7 +226,7 @@ class TestFileSensor:
         with pytest.raises(AirflowSensorTimeout):
             task.execute({})
 
-    def test_task_defer(self):
+    def test_task_defer(self) -> None:
         task = FileSensor(
             task_id="test",
             filepath="temp_dir",
@@ -240,7 +240,7 @@ class TestFileSensor:
 
         assert isinstance(exc.value.trigger, FileTrigger), "Trigger is not a FileTrigger"
 
-    def test_start_trigger_args_are_not_shared_between_tasks(self):
+    def test_start_trigger_args_are_not_shared_between_tasks(self) -> None:
         """Each task must carry its own trigger arguments.
 
         ``start_trigger_args`` is a class attribute, so assigning through it made every task
@@ -265,7 +265,7 @@ class TestFileSensor:
         assert first.start_trigger_args.timeout == timedelta(seconds=60)
         assert second.start_trigger_args.timeout == timedelta(seconds=999)
 
-    def test_non_deferrable_sensor_does_not_defer_after_the_sync_path(self):
+    def test_non_deferrable_sensor_does_not_defer_after_the_sync_path(self) -> None:
         """
         A sensor the caller did not make deferrable must never defer.
 
@@ -287,7 +287,7 @@ class TestFileSensor:
 
         assert mock_poke.call_count == 1, "the sensor poked again after the sync path completed"
 
-    def test_execute_complete_failure_names_the_task_and_path(self):
+    def test_execute_complete_failure_names_the_task_and_path(self) -> None:
         """The message interpolates the task and path rather than rendering as a tuple of format args."""
         sensor = FileSensor(task_id="waiting_for_drop", filepath="incoming_data.csv")
 

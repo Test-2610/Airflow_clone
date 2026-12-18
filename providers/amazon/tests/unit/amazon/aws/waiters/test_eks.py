@@ -28,7 +28,7 @@ from unit.amazon.aws.waiters.test_custom_waiters import assert_all_match
 
 
 class TestCustomEKSServiceWaiters:
-    def test_service_waiters(self):
+    def test_service_waiters(self) -> None:
         hook = EksHook()
         with open(hook.waiter_path) as config_file:
             expected_waiters = json.load(config_file)["waiters"]
@@ -39,7 +39,7 @@ class TestCustomEKSServiceWaiters:
 
     @pytest.mark.db_test
     @mock_aws
-    def test_existing_waiter_inherited(self):
+    def test_existing_waiter_inherited(self) -> None:
         """
         AwsBaseHook::get_waiter will first check if there is a custom waiter with the
         provided name and pass that through is it exists, otherwise it will check the

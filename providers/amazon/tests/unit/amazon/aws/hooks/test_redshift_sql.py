@@ -49,7 +49,7 @@ class TestRedshiftSQLHookConn:
         self.db_hook.get_connection = mock.Mock()
         self.db_hook.get_connection.return_value = self.connection
 
-    def test_get_uri(self):
+    def test_get_uri(self) -> None:
         db_uri = self.db_hook.get_uri()
         expected = "postgresql://login:password@host:5439/dev"
         assert db_uri == expected
@@ -67,7 +67,7 @@ class TestRedshiftSQLHookConn:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_sql.create_engine")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_sql.find_spec")
-    def test_get_sqlalchemy_engine_falls_back_to_psycopg2(self, mock_find_spec, mock_create_engine):
+    def test_get_sqlalchemy_engine_falls_back_to_psycopg2(self, mock_find_spec, mock_create_engine) -> None:
         # psycopg2 is optional (see providers/postgres's [psycopg2] extra) and may not be
         # installed here, so mock create_engine instead of letting it actually import the driver.
         mock_find_spec.side_effect = lambda name: None if name == "psycopg" else object()
@@ -91,19 +91,19 @@ class TestRedshiftSQLHookConn:
         assert engine_url.drivername == "postgresql+psycopg2"
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_sql.find_spec", return_value=None)
-    def test_get_sqlalchemy_engine_raises_clear_error_without_a_driver(self, mock_find_spec):
+    def test_get_sqlalchemy_engine_raises_clear_error_without_a_driver(self, mock_find_spec) -> None:
         with pytest.raises(AirflowOptionalProviderFeatureException, match="Postgres DB-API driver"):
             self.db_hook.get_sqlalchemy_engine()
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_sql.redshift_connector.connect")
-    def test_get_conn(self, mock_connect):
+    def test_get_conn(self, mock_connect) -> None:
         self.db_hook.get_conn()
         mock_connect.assert_called_once_with(
             user="login", password="password", host="host", port=5439, database="dev"
         )
 
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_sql.redshift_connector.connect")
-    def test_get_conn_extra(self, mock_connect):
+    def test_get_conn_extra(self, mock_connect) -> None:
         self.connection.extra = json.dumps(
             {
                 "iam": False,
@@ -126,7 +126,7 @@ class TestRedshiftSQLHookConn:
     @mock.patch("airflow.providers.amazon.aws.hooks.base_aws.AwsBaseHook.conn")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_sql.redshift_connector.connect")
     @pytest.mark.parametrize("aws_conn_id", [NOTSET, None, "mock_aws_conn"])
-    def test_get_conn_iam(self, mock_connect, mock_aws_hook_conn, aws_conn_id):
+    def test_get_conn_iam(self, mock_connect, mock_aws_hook_conn, aws_conn_id) -> None:
         mock_conn_extra = {"iam": True, "profile": "default", "cluster_identifier": "my-test-cluster"}
         if aws_conn_id is not NOTSET:
             self.db_hook.aws_conn_id = aws_conn_id
@@ -165,7 +165,7 @@ class TestRedshiftSQLHookConn:
     @mock.patch("airflow.providers.amazon.aws.hooks.base_aws.AwsBaseHook.conn")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_sql.redshift_connector.connect")
     @pytest.mark.parametrize("aws_conn_id", [NOTSET, None, "mock_aws_conn"])
-    def test_get_conn_iam_serverless_redshift(self, mock_connect, mock_aws_hook_conn, aws_conn_id):
+    def test_get_conn_iam_serverless_redshift(self, mock_connect, mock_aws_hook_conn, aws_conn_id) -> None:
         mock_work_group = "my-test-workgroup"
         mock_conn_extra = {
             "iam": True,
@@ -285,7 +285,7 @@ class TestRedshiftSQLHookConn:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.base_aws.AwsBaseHook.conn")
     @mock.patch("airflow.providers.amazon.aws.hooks.redshift_sql.redshift_connector.connect")
-    def test_get_conn_iam_does_not_mutate_connection(self, mock_connect, mock_aws_hook_conn):
+    def test_get_conn_iam_does_not_mutate_connection(self, mock_connect, mock_aws_hook_conn) -> None:
         self.connection.extra = json.dumps(
             {"iam": True, "profile": "default", "cluster_identifier": "my-test-cluster"}
         )
@@ -392,7 +392,7 @@ class TestRedshiftSQLHookLineage:
         )
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-    def test_run_hook_lineage(self, mock_send_lineage):
+    def test_run_hook_lineage(self, mock_send_lineage) -> None:
         statement = "SELECT 1"
 
         self.db_hook.run(statement)
@@ -405,7 +405,7 @@ class TestRedshiftSQLHookLineage:
         assert call_kw["cur"] is self.cur
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-    def test_insert_rows_hook_lineage(self, mock_send_lineage):
+    def test_insert_rows_hook_lineage(self, mock_send_lineage) -> None:
         table = "table"
         rows = [("hello",), ("world",)]
 
@@ -419,7 +419,7 @@ class TestRedshiftSQLHookLineage:
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df")
-    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage):
+    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage) -> None:
         sql = "SELECT 1"
         parameters = ("x",)
         self.db_hook.get_df(sql, parameters=parameters)
@@ -432,7 +432,7 @@ class TestRedshiftSQLHookLineage:
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df_by_chunks")
-    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage):
+    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage) -> None:
         sql = "SELECT 1"
         parameters = ("x",)
         self.db_hook.get_df_by_chunks(sql, parameters=parameters, chunksize=1)

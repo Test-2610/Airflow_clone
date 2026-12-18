@@ -114,7 +114,7 @@ class TestLLMSchemaCompareOperator:
             ),
         ],
     )
-    def test_init_validation(self, kwargs, expected_error):
+    def test_init_validation(self, kwargs, expected_error) -> None:
         with pytest.raises(ValueError, match=expected_error):
             LLMSchemaCompareOperator(**_BASE_KWARGS, **kwargs)
 
@@ -151,17 +151,17 @@ class TestLLMSchemaCompareOperator:
             ),
         ],
     )
-    def test_init_succeeds(self, kwargs):
+    def test_init_succeeds(self, kwargs) -> None:
         op = LLMSchemaCompareOperator(**_BASE_KWARGS, **kwargs)
         assert op.context_strategy == "full"
 
-    def test_output_type_rejected(self):
+    def test_output_type_rejected(self) -> None:
         with pytest.raises(TypeError, match="LLMSchemaCompareOperator does not accept 'output_type'"):
             LLMSchemaCompareOperator(
                 **_BASE_KWARGS, db_conn_ids=["conn_a", "conn_b"], table_names=["t"], output_type=int
             )
 
-    def test_init_succeeds_with_all_parameters(self):
+    def test_init_succeeds_with_all_parameters(self) -> None:
         ds = _make_ds_config(conn_id="ds")
         op = LLMSchemaCompareOperator(
             **_BASE_KWARGS,
@@ -175,7 +175,7 @@ class TestLLMSchemaCompareOperator:
         assert op.model_settings == {"temperature": 0.5}
 
     @mock.patch("airflow.providers.common.ai.operators.llm_schema_compare.BaseHook")
-    def test_get_db_hook_success(self, mock_base_hook):
+    def test_get_db_hook_success(self, mock_base_hook) -> None:
         mock_hook = MagicMock(spec=DbApiHook)
         mock_base_hook.get_connection.return_value.get_hook.return_value = mock_hook
         op = LLMSchemaCompareOperator(**_BASE_KWARGS, db_conn_ids=["conn_a", "conn_b"], table_names=["t"])
@@ -184,7 +184,7 @@ class TestLLMSchemaCompareOperator:
         mock_base_hook.get_connection.assert_called_once_with("conn_a")
 
     @mock.patch("airflow.providers.common.ai.operators.llm_schema_compare.BaseHook")
-    def test_get_db_hook_raises_value_error_for_non_dbapi_hook(self, mock_base_hook):
+    def test_get_db_hook_raises_value_error_for_non_dbapi_hook(self, mock_base_hook) -> None:
         mock_non_dbapi_hook = mock.Mock()
         mock_non_dbapi_hook.__class__.__name__ = "NonDbApiHook"
         mock_base_hook.get_connection.return_value.get_hook.return_value = mock_non_dbapi_hook
@@ -193,20 +193,20 @@ class TestLLMSchemaCompareOperator:
             op._get_db_hook("conn_a")
 
     @mock.patch("airflow.providers.common.ai.operators.llm_schema_compare.BaseHook")
-    def test_is_dbapi_connection_returns_true(self, mock_base_hook):
+    def test_is_dbapi_connection_returns_true(self, mock_base_hook) -> None:
         mock_hook = MagicMock(spec=DbApiHook)
         mock_base_hook.get_connection.return_value.get_hook.return_value = mock_hook
         op = LLMSchemaCompareOperator(**_BASE_KWARGS, db_conn_ids=["conn_a", "conn_b"], table_names=["t"])
         assert op._is_dbapi_connection("conn_a") is True
 
     @mock.patch("airflow.providers.common.ai.operators.llm_schema_compare.BaseHook")
-    def test_is_dbapi_connection_returns_false_for_non_dbapi_hook(self, mock_base_hook):
+    def test_is_dbapi_connection_returns_false_for_non_dbapi_hook(self, mock_base_hook) -> None:
         mock_base_hook.get_connection.return_value.get_hook.return_value = mock.Mock()
         op = LLMSchemaCompareOperator(**_BASE_KWARGS, db_conn_ids=["conn_a", "conn_b"], table_names=["t"])
         assert op._is_dbapi_connection("conn_a") is False
 
     @mock.patch("airflow.providers.common.ai.operators.llm_schema_compare.BaseHook")
-    def test_is_dbapi_connection_returns_exception_on_connection_errors(self, mock_base_hook):
+    def test_is_dbapi_connection_returns_exception_on_connection_errors(self, mock_base_hook) -> None:
         mock_base_hook.get_connection.side_effect = Exception("Connection error")
         op = LLMSchemaCompareOperator(**_BASE_KWARGS, db_conn_ids=["conn_a", "conn_b"], table_names=["t"])
         with pytest.raises(Exception, match="Connection error"):
@@ -221,7 +221,7 @@ class TestLLMSchemaCompareOperator:
     @mock.patch(
         "airflow.providers.common.ai.operators.llm_schema_compare.LLMSchemaCompareOperator._get_db_hook"
     )
-    def test_build_schema_context(self, mock_get_db_hook, mock_introspect_ds, mock_introspect_db):
+    def test_build_schema_context(self, mock_get_db_hook, mock_introspect_ds, mock_introspect_db) -> None:
         mock_introspect_db.return_value = "db_schema"
         mock_introspect_ds.return_value = "ds_schema"
 
@@ -245,7 +245,7 @@ class TestLLMSchemaCompareOperator:
         mock_introspect_db.assert_called_once_with(mock_hook, "db_table")
         mock_introspect_ds.assert_called_once_with(ds)
 
-    def test_build_system_prompt(self):
+    def test_build_system_prompt(self) -> None:
         op = LLMSchemaCompareOperator(
             **_BASE_KWARGS,
             db_conn_ids=["pg", "sf"],
@@ -264,7 +264,7 @@ class TestLLMSchemaCompareOperator:
     @mock.patch(
         "airflow.providers.common.ai.operators.llm_schema_compare.LLMSchemaCompareOperator._build_system_prompt"
     )
-    def test_execute(self, mock_build_system_prompt, mock_build_schema_context, make_mock_run_result):
+    def test_execute(self, mock_build_system_prompt, mock_build_schema_context, make_mock_run_result) -> None:
         mock_build_schema_context.return_value = "schema_context"
         mock_build_system_prompt.return_value = "system_prompt"
 
@@ -448,7 +448,7 @@ class TestLLMSchemaCompareOperator:
     @mock.patch(
         "airflow.providers.common.ai.operators.llm_schema_compare.LLMSchemaCompareOperator._get_db_hook"
     )
-    def test_execute_schema_comparison_db_conn_ids_only(self, mock_get_db_hook, make_mock_run_result):
+    def test_execute_schema_comparison_db_conn_ids_only(self, mock_get_db_hook, make_mock_run_result) -> None:
         """End-to-end execute using only db_conn_ids (no data_sources).
 
         Simulates comparing the same table across two database systems
@@ -515,7 +515,7 @@ class TestLLMSchemaCompareOperator:
         assert "snowflake" in instructions
         assert result["compatible"] is True
 
-    def test_execute_schema_comparison_datasources_only(self, make_mock_run_result):
+    def test_execute_schema_comparison_datasources_only(self, make_mock_run_result) -> None:
         """End-to-end execute using only data_sources (no db_conn_ids).
 
         Simulates comparing two object-storage sources, e.g. two S3 buckets
@@ -568,7 +568,7 @@ class TestLLMSchemaCompareOperator:
         assert "aws_staging" in instructions
         assert result["compatible"] is False
 
-    def test_introspect_full_schema(self, db_hook):
+    def test_introspect_full_schema(self, db_hook) -> None:
         op = LLMSchemaCompareOperator(**_BASE_KWARGS, db_conn_ids=["pg", "sf"], table_names=["orders"])
         result = op._introspect_db_schema(db_hook, "orders")
 
@@ -577,7 +577,7 @@ class TestLLMSchemaCompareOperator:
         assert "Foreign Key: (customer_id) -> customers(id)" in result
         assert "Index: idx_orders_status (status)" in result
 
-    def test_introspect_empty_table_returns_empty_string(self, db_hook):
+    def test_introspect_empty_table_returns_empty_string(self, db_hook) -> None:
         op = LLMSchemaCompareOperator(**_BASE_KWARGS, db_conn_ids=["pg", "sf"], table_names=["t"])
         db_hook.get_table_schema.return_value = []
 
@@ -585,7 +585,7 @@ class TestLLMSchemaCompareOperator:
 
         assert result == ""
 
-    def test_introspect_basic_strategy_omits_constraints(self, db_hook):
+    def test_introspect_basic_strategy_omits_constraints(self, db_hook) -> None:
         op = LLMSchemaCompareOperator(
             **_BASE_KWARGS,
             db_conn_ids=["pg", "sf"],
@@ -600,7 +600,7 @@ class TestLLMSchemaCompareOperator:
         assert "Foreign Key" not in result
         assert "Index" not in result
 
-    def test_introspect_schema_from_datafusion_success(self):
+    def test_introspect_schema_from_datafusion_success(self) -> None:
         """When a DataFusion engine is available, it should register the datasource and return schema text."""
         df_mock_engine = MagicMock(spec=DataFusionEngine)
         mock_schema = [{"name": "id", "type": "int"}, {"name": "name", "type": "varchar"}]
@@ -624,7 +624,7 @@ class TestLLMSchemaCompareOperator:
         assert "Table: test_table" in result
         assert "Columns: id int, name varchar" in result
 
-    def test_introspect_schema_from_datafusion_missing_provider_raises(self, monkeypatch):
+    def test_introspect_schema_from_datafusion_missing_provider_raises(self, monkeypatch) -> None:
         """If the DataFusion provider is not installed, accessing the engine should raise."""
 
         def _raise(self):
@@ -771,7 +771,7 @@ class TestLLMSchemaCompareOperatorApproval:
         require_approval=True,
     )
 
-    def test_require_approval_accepted(self):
+    def test_require_approval_accepted(self) -> None:
         op = LLMSchemaCompareOperator(**_BASE_KWARGS, **self._APPROVAL_KWARGS)
         assert op.require_approval is True
         assert op.output_type is SchemaCompareResult
@@ -827,7 +827,7 @@ class TestLLMSchemaCompareOperatorApproval:
         assert "Precision loss" in body
         assert f"Schema comparison result: \n {json.dumps(result.model_dump(), indent=2)}" in caplog
 
-    def test_execute_complete_approved_returns_dict(self):
+    def test_execute_complete_approved_returns_dict(self) -> None:
         result = SchemaCompareResult(compatible=True, mismatches=[], summary="All good")
         op = LLMSchemaCompareOperator(**_BASE_KWARGS, **self._APPROVAL_KWARGS)
         event = {"chosen_options": ["Approve"], "responded_by_user": {"id": "u1", "name": "admin"}}
@@ -841,7 +841,7 @@ class TestLLMSchemaCompareOperatorApproval:
         ['{"compatible": true, "mismatches": []}', "looks fine to me"],
         ids=["missing-summary", "not-json"],
     )
-    def test_execute_complete_rejects_invalid_modified_output(self, modified):
+    def test_execute_complete_rejects_invalid_modified_output(self, modified) -> None:
         result = SchemaCompareResult(compatible=True, mismatches=[], summary="All good")
         op = LLMSchemaCompareOperator(**_BASE_KWARGS, **self._APPROVAL_KWARGS, allow_modifications=True)
         event = {

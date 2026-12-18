@@ -74,11 +74,11 @@ def _make_execute_callback() -> ExecuteCallback:
 
 @pytest.mark.skipif(not AIRFLOW_V_3_3_PLUS, reason="ExecuteTypeBody union requires Airflow 3.3+")
 class TestIsCallbackExecute:
-    def test_returns_false_for_execute_task(self):
+    def test_returns_false_for_execute_task(self) -> None:
         workload = _make_execute_task()
         assert is_callback_execute(workload) is False
 
-    def test_returns_true_for_execute_callback(self):
+    def test_returns_true_for_execute_callback(self) -> None:
         workload = _make_execute_callback()
         assert is_callback_execute(workload) is True
 
@@ -88,7 +88,7 @@ class TestExecuteTypeBody:
     def setup_method(self):
         self.adapter: TypeAdapter = TypeAdapter(ExecuteTypeBody)
 
-    def test_validate_execute_task_json(self):
+    def test_validate_execute_task_json(self) -> None:
         workload = _make_execute_task()
         json_str = workload.model_dump_json()
 
@@ -97,7 +97,7 @@ class TestExecuteTypeBody:
         assert isinstance(result, ExecuteTask)
         assert result.ti.dag_id == "test_dag"
 
-    def test_validate_execute_callback_json(self):
+    def test_validate_execute_callback_json(self) -> None:
         workload = _make_execute_callback()
         json_str = workload.model_dump_json()
 
@@ -106,7 +106,7 @@ class TestExecuteTypeBody:
         assert isinstance(result, ExecuteCallback)
         assert result.callback.fetch_method == CallbackFetchMethod.IMPORT_PATH
 
-    def test_validate_execute_task_dict(self):
+    def test_validate_execute_task_dict(self) -> None:
         workload = _make_execute_task()
         data = workload.model_dump()
 
@@ -114,7 +114,7 @@ class TestExecuteTypeBody:
 
         assert isinstance(result, ExecuteTask)
 
-    def test_validate_execute_callback_dict(self):
+    def test_validate_execute_callback_dict(self) -> None:
         workload = _make_execute_callback()
         data = workload.model_dump()
 
@@ -122,7 +122,7 @@ class TestExecuteTypeBody:
 
         assert isinstance(result, ExecuteCallback)
 
-    def test_roundtrip_execute_task(self):
+    def test_roundtrip_execute_task(self) -> None:
         original = _make_execute_task()
         json_str = self.adapter.dump_json(original)
         restored = self.adapter.validate_json(json_str)
@@ -131,7 +131,7 @@ class TestExecuteTypeBody:
         assert restored.ti.task_id == original.ti.task_id
         assert restored.ti.dag_id == original.ti.dag_id
 
-    def test_roundtrip_execute_callback(self):
+    def test_roundtrip_execute_callback(self) -> None:
         original = _make_execute_callback()
         json_str = self.adapter.dump_json(original)
         restored = self.adapter.validate_json(json_str)

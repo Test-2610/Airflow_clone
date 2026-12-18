@@ -59,10 +59,10 @@ class TestMongoSensor:
             query={"bar": "baz"},
         )
 
-    def test_poke(self):
+    def test_poke(self) -> None:
         assert self.sensor.poke(None)
 
-    def test_sensor_with_db(self):
+    def test_sensor_with_db(self) -> None:
         hook = MongoHook(mongo_conn_id="mongo_test")
         hook.insert_one("nontest", {"1": "2"}, mongo_db="nontest")
 

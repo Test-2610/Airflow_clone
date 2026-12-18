@@ -53,7 +53,7 @@ class TestGoogleDisplayVideo360SDFtoGCSOperator:
         "airflow.providers.google.marketing_platform.operators.display_video.open",
         new_callable=mock.mock_open,
     )
-    def test_execute(self, mock_open, mock_hook, gcs_hook_mock, temp_dir_mock, os_mock, zipfile_mock):
+    def test_execute(self, mock_open, mock_hook, gcs_hook_mock, temp_dir_mock, os_mock, zipfile_mock) -> None:
         operation = {"response": {"resourceName": RESOURCE_NAME}}
         media = mock.Mock()
 
@@ -185,7 +185,7 @@ class TestGoogleDisplayVideo360CreateSDFDownloadTaskOperator:
     @mock.patch(
         "airflow.providers.google.marketing_platform.operators.display_video.GoogleDisplayVideo360Hook"
     )
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         body_request = {
             "version": "1",
             "id": "id",

@@ -49,7 +49,7 @@ class TestGoogleCampaignManagerHook:
         "campaign_manager.GoogleCampaignManagerHook._authorize"
     )
     @mock.patch("airflow.providers.google.marketing_platform.hooks.campaign_manager.build")
-    def test_gen_conn(self, mock_build, mock_authorize, mock_get_client_options):
+    def test_gen_conn(self, mock_build, mock_authorize, mock_get_client_options) -> None:
         result = self.hook.get_conn()
         mock_build.assert_called_once_with(
             "dfareporting",
@@ -64,7 +64,7 @@ class TestGoogleCampaignManagerHook:
         "airflow.providers.google.marketing_platform.hooks."
         "campaign_manager.GoogleCampaignManagerHook.get_conn"
     )
-    def test_delete_report(self, get_conn_mock):
+    def test_delete_report(self, get_conn_mock) -> None:
         return_value = "TEST"
         get_conn_mock.return_value.reports.return_value.delete.return_value.execute.return_value = (
             return_value
@@ -82,7 +82,7 @@ class TestGoogleCampaignManagerHook:
         "airflow.providers.google.marketing_platform.hooks."
         "campaign_manager.GoogleCampaignManagerHook.get_conn"
     )
-    def test_get_report(self, get_conn_mock):
+    def test_get_report(self, get_conn_mock) -> None:
         file_id = "FILE_ID"
 
         return_value = "TEST"
@@ -103,7 +103,7 @@ class TestGoogleCampaignManagerHook:
         "airflow.providers.google.marketing_platform.hooks."
         "campaign_manager.GoogleCampaignManagerHook.get_conn"
     )
-    def test_get_report_file(self, get_conn_mock):
+    def test_get_report_file(self, get_conn_mock) -> None:
         file_id = "FILE_ID"
 
         return_value = "TEST"
@@ -123,7 +123,7 @@ class TestGoogleCampaignManagerHook:
         "airflow.providers.google.marketing_platform.hooks."
         "campaign_manager.GoogleCampaignManagerHook.get_conn"
     )
-    def test_insert_report(self, get_conn_mock):
+    def test_insert_report(self, get_conn_mock) -> None:
         report = {"body": "test"}
 
         return_value = "TEST"
@@ -143,7 +143,7 @@ class TestGoogleCampaignManagerHook:
         "airflow.providers.google.marketing_platform.hooks."
         "campaign_manager.GoogleCampaignManagerHook.get_conn"
     )
-    def test_list_reports(self, get_conn_mock):
+    def test_list_reports(self, get_conn_mock) -> None:
         max_results = 42
         scope = "SCOPE"
         sort_field = "SORT_FIELD"
@@ -184,7 +184,7 @@ class TestGoogleCampaignManagerHook:
         "airflow.providers.google.marketing_platform.hooks."
         "campaign_manager.GoogleCampaignManagerHook.get_conn"
     )
-    def test_patch_report(self, get_conn_mock):
+    def test_patch_report(self, get_conn_mock) -> None:
         update_mask = {"test": "test"}
 
         return_value = "TEST"
@@ -202,7 +202,7 @@ class TestGoogleCampaignManagerHook:
         "airflow.providers.google.marketing_platform.hooks."
         "campaign_manager.GoogleCampaignManagerHook.get_conn"
     )
-    def test_run_report(self, get_conn_mock):
+    def test_run_report(self, get_conn_mock) -> None:
         synchronous = True
 
         return_value = "TEST"
@@ -220,7 +220,7 @@ class TestGoogleCampaignManagerHook:
         "airflow.providers.google.marketing_platform.hooks."
         "campaign_manager.GoogleCampaignManagerHook.get_conn"
     )
-    def test_update_report(self, get_conn_mock):
+    def test_update_report(self, get_conn_mock) -> None:
         return_value = "TEST"
         get_conn_mock.return_value.reports.return_value.update.return_value.execute.return_value = (
             return_value
@@ -242,7 +242,7 @@ class TestGoogleCampaignManagerHook:
         "airflow.providers.google.marketing_platform.hooks.campaign_manager.GoogleCampaignManagerHook"
         "._conversions_batch_request"
     )
-    def test_conversion_batch_insert(self, batch_request_mock, get_conn_mock):
+    def test_conversion_batch_insert(self, batch_request_mock, get_conn_mock) -> None:
         conversions = [{"conversions1": "value"}, {"conversions2": "value"}]
 
         return_value = {"hasFailures": False}
@@ -281,7 +281,7 @@ class TestGoogleCampaignManagerHook:
         "airflow.providers.google.marketing_platform.hooks.campaign_manager.GoogleCampaignManagerHook"
         "._conversions_batch_request"
     )
-    def test_conversions_batch_update(self, batch_request_mock, get_conn_mock):
+    def test_conversions_batch_update(self, batch_request_mock, get_conn_mock) -> None:
         conversions = [{"conversions1": "value"}, {"conversions2": "value"}]
 
         return_value = {"hasFailures": False}

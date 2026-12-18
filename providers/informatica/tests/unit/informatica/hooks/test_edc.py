@@ -33,7 +33,7 @@ def hook():
 
 
 @patch("airflow.providers.informatica.hooks.edc.HttpHook.get_connection")
-def test_config_property_and_build_connection_config(mock_get_connection, hook):
+def test_config_property_and_build_connection_config(mock_get_connection, hook) -> None:
     """Test config property and _build_connection_config method."""
     mock_conn = MagicMock(spec=Connection)
     mock_conn.host = "testhost"
@@ -62,7 +62,7 @@ def test_config_property_and_build_connection_config(mock_get_connection, hook):
 
 @patch("airflow.providers.informatica.hooks.edc.HttpHook.get_connection")
 @patch("airflow.providers.informatica.hooks.edc.HttpHook.get_conn")
-def test_get_conn_headers_and_verify(mock_get_conn, mock_get_connection, hook):
+def test_get_conn_headers_and_verify(mock_get_conn, mock_get_connection, hook) -> None:
     """Test get_conn sets headers and verify."""
     mock_conn = MagicMock(spec=Connection)
     mock_conn.host = "testhost"
@@ -82,7 +82,7 @@ def test_get_conn_headers_and_verify(mock_get_conn, mock_get_connection, hook):
     assert session.verify is True
 
 
-def test_build_url(hook):
+def test_build_url(hook) -> None:
     """Test _build_url method."""
     hook._config = MagicMock(base_url="http://test")
     url = hook._build_url("endpoint")
@@ -92,7 +92,7 @@ def test_build_url(hook):
 
 
 @patch("airflow.providers.informatica.hooks.edc.InformaticaEDCHook.get_conn")
-def test_request_success_and_error(mock_get_conn, hook):
+def test_request_success_and_error(mock_get_conn, hook) -> None:
     """Test _request method for success and error cases."""
     mock_session = MagicMock(spec=Session)
     mock_response = MagicMock(spec=Response)
@@ -118,7 +118,7 @@ def test_request_success_and_error(mock_get_conn, hook):
 
 
 @patch("airflow.providers.informatica.hooks.edc.InformaticaEDCHook.get_conn")
-def test_request_ssl_error_raises_without_http_fallback(mock_get_conn, hook):
+def test_request_ssl_error_raises_without_http_fallback(mock_get_conn, hook) -> None:
     """Test _request raises on SSL errors and does not retry over HTTP."""
     mock_session = MagicMock(spec=Session)
     mock_session.request.side_effect = SSLError("[SSL: WRONG_VERSION_NUMBER] wrong version number")
@@ -131,7 +131,7 @@ def test_request_ssl_error_raises_without_http_fallback(mock_get_conn, hook):
     assert mock_session.request.call_count == 1
 
 
-def test_encode_id(hook):
+def test_encode_id(hook) -> None:
     """Test _encode_id method for tilde and percent encoding."""
     # ID with unsafe chars
     unsafe_id = "table:___name/unsafe"
@@ -142,7 +142,7 @@ def test_encode_id(hook):
 
 
 @patch("airflow.providers.informatica.hooks.edc.InformaticaEDCHook._request")
-def test_get_object(mock_request, hook):
+def test_get_object(mock_request, hook) -> None:
     """Test get_object method."""
     mock_request.return_value.json.return_value = {"id": "table://database/schema/safe", "name": "test"}
     hook._config = MagicMock(base_url="http://test", request_timeout=10)
@@ -152,7 +152,7 @@ def test_get_object(mock_request, hook):
 
 
 @patch("airflow.providers.informatica.hooks.edc.InformaticaEDCHook._request")
-def test_create_lineage_link(mock_request, hook):
+def test_create_lineage_link(mock_request, hook) -> None:
     """Test create_lineage_link method and error for same source/target."""
     hook._config = MagicMock(
         base_url="http://test", provider_id="prov", modified_by="mod", request_timeout=10
@@ -168,13 +168,13 @@ def test_create_lineage_link(mock_request, hook):
         hook.create_lineage_link("same_id", "same_id")
 
 
-def test_close_session(hook):
+def test_close_session(hook) -> None:
     """Test close_session does nothing (no-op)."""
     assert hook.close_session() is None
 
 
 @patch("airflow.providers.informatica.hooks.edc.InformaticaEDCHook._search")
-def test_search_database_prefers_database_hits(mock_search, hook):
+def test_search_database_prefers_database_hits(mock_search, hook) -> None:
     """Database hit should be returned without fallback search."""
     mock_search.return_value = {"hits": [{"id": "db_1"}]}
 
@@ -187,7 +187,7 @@ def test_search_database_prefers_database_hits(mock_search, hook):
 
 
 @patch("airflow.providers.informatica.hooks.edc.InformaticaEDCHook._search")
-def test_search_database_falls_back_to_database_server(mock_search, hook):
+def test_search_database_falls_back_to_database_server(mock_search, hook) -> None:
     """DatabaseServer fallback should be used when Database search has no hits."""
     mock_search.side_effect = [{"hits": []}, {"hits": [{"id": "db_server_1"}]}]
 
@@ -198,7 +198,7 @@ def test_search_database_falls_back_to_database_server(mock_search, hook):
 
 
 @patch("airflow.providers.informatica.hooks.edc.InformaticaEDCHook._search")
-def test_search_schema_prefers_schema_hits(mock_search, hook):
+def test_search_schema_prefers_schema_hits(mock_search, hook) -> None:
     """Schema hit should be returned without fallback search."""
     mock_search.return_value = {"hits": [{"id": "schema_1"}]}
 
@@ -211,7 +211,7 @@ def test_search_schema_prefers_schema_hits(mock_search, hook):
 
 
 @patch("airflow.providers.informatica.hooks.edc.InformaticaEDCHook._search")
-def test_search_schema_falls_back_to_database_schema(mock_search, hook):
+def test_search_schema_falls_back_to_database_schema(mock_search, hook) -> None:
     """DatabaseSchema fallback should be used when Schema search has no hits."""
     mock_search.side_effect = [{"hits": []}, {"hits": [{"id": "db_schema_1"}]}]
 
@@ -222,7 +222,7 @@ def test_search_schema_falls_back_to_database_schema(mock_search, hook):
 
 
 @patch("airflow.providers.informatica.hooks.edc.InformaticaEDCHook._search")
-def test_search_table_queries_table_and_view(mock_search, hook):
+def test_search_table_queries_table_and_view(mock_search, hook) -> None:
     """Table search should query both Table and View class types."""
     mock_search.return_value = {"hits": [{"id": "table_or_view_1"}]}
 

@@ -26,7 +26,7 @@ class TestPodLauncher:
         "executor",
         ["LocalExecutor", "CeleryExecutor", "KubernetesExecutor", "CeleryExecutor,KubernetesExecutor"],
     )
-    def test_should_render(self, executor):
+    def test_should_render(self, executor) -> None:
         docs = render_chart(
             values={"rbac": {"create": True}, "allowPodLaunching": True, "executor": executor},
             show_only=["templates/rbac/pod-launcher-rolebinding.yaml"],
@@ -39,7 +39,7 @@ class TestPodLauncher:
         "executor",
         ["LocalExecutor", "CeleryExecutor", "KubernetesExecutor", "CeleryExecutor,KubernetesExecutor"],
     )
-    def test_should_not_render(self, rbac, allow, executor):
+    def test_should_not_render(self, rbac, allow, executor) -> None:
         docs = render_chart(
             values={"rbac": {"create": rbac}, "allowPodLaunching": allow, "executor": executor},
             show_only=["templates/rbac/pod-launcher-rolebinding.yaml"],
@@ -47,7 +47,7 @@ class TestPodLauncher:
 
         assert len(docs) == 0
 
-    def test_multi_namespace_mode_disabled(self):
+    def test_multi_namespace_mode_disabled(self) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -66,7 +66,7 @@ class TestPodLauncher:
         assert metadata["name"] == "prod-pod-launcher-rolebinding"
         assert "namespace" not in metadata["labels"]
 
-    def test_multi_namespace_mode_enabled(self):
+    def test_multi_namespace_mode_enabled(self) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -88,7 +88,7 @@ class TestPodLauncher:
     @pytest.mark.parametrize(
         "executor", ["LocalExecutor", "KubernetesExecutor", "KubernetesExecutor,LocalExecutor,CeleryExecutor"]
     )
-    def test_scheduler_role_binding_should_exists(self, executor):
+    def test_scheduler_role_binding_should_exists(self, executor) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -117,7 +117,7 @@ class TestPodLauncher:
             ("LocalExecutor,CeleryExecutor", False),
         ],
     )
-    def test_scheduler_role_binding_should_not_exists(self, executor, enabled):
+    def test_scheduler_role_binding_should_not_exists(self, executor, enabled) -> None:
         docs = render_chart(
             name="prod",
             values={
@@ -138,7 +138,7 @@ class TestPodLauncher:
             "LocalExecutor,CeleryExecutor",
         ],
     )
-    def test_worker_role_binding_should_exists(self, executor):
+    def test_worker_role_binding_should_exists(self, executor) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -160,7 +160,7 @@ class TestPodLauncher:
             "LocalExecutor,KubernetesExecutor",
         ],
     )
-    def test_worker_role_binding_should_not_exists(self, executor):
+    def test_worker_role_binding_should_not_exists(self, executor) -> None:
         docs = render_chart(
             name="prod",
             values={"rbac": {"create": True}, "allowPodLaunching": True, "executor": executor},
@@ -185,7 +185,7 @@ class TestPodLauncher:
             {"create": False, "name": "prod-airflow-worker-kubernetes"},
         ],
     )
-    def test_worker_kubernetes_role_binding_should_exists(self, executor, service_account_values):
+    def test_worker_kubernetes_role_binding_should_exists(self, executor, service_account_values) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -209,7 +209,7 @@ class TestPodLauncher:
         "service_account_values",
         [{"create": False}, {"create": False, "name": None}],
     )
-    def test_worker_kubernetes_role_binding_should_not_exists(self, executor, service_account_values):
+    def test_worker_kubernetes_role_binding_should_not_exists(self, executor, service_account_values) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -225,7 +225,7 @@ class TestPodLauncher:
         assert jmespath.search("subjects[?name=='prod-airflow-worker-kubernetes']", docs[0]) == []
 
     @pytest.mark.parametrize("executor", ["LocalExecutor", "CeleryExecutor"])
-    def test_worker_kubernetes_role_binding_should_not_exists_default(self, executor):
+    def test_worker_kubernetes_role_binding_should_not_exists_default(self, executor) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -243,7 +243,7 @@ class TestPodLauncher:
         "executor",
         ["LocalExecutor", "CeleryExecutor", "KubernetesExecutor", "CeleryExecutor,KubernetesExecutor"],
     )
-    def test_triggerer_role_binding_should_exists(self, executor):
+    def test_triggerer_role_binding_should_exists(self, executor) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -266,7 +266,7 @@ class TestPodLauncher:
         "executor",
         ["LocalExecutor", "CeleryExecutor", "KubernetesExecutor", "CeleryExecutor,KubernetesExecutor"],
     )
-    def test_triggerer_role_binding_should_not_exists(self, executor):
+    def test_triggerer_role_binding_should_not_exists(self, executor) -> None:
         docs = render_chart(
             name="prod",
             values={
@@ -288,7 +288,7 @@ class TestPodLauncher:
             "LocalExecutor,CeleryExecutor,KubernetesExecutor",
         ],
     )
-    def test_worker_role_binding_should_exists_with_celery(self, executor):
+    def test_worker_role_binding_should_exists_with_celery(self, executor) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -308,7 +308,7 @@ class TestPodLauncher:
         }
 
     @pytest.mark.parametrize("executor", ["CeleryExecutor", "LocalExecutor", "LocalExecutor,CeleryExecutor"])
-    def test_worker_celery_role_binding_should_not_exists(self, executor):
+    def test_worker_celery_role_binding_should_not_exists(self, executor) -> None:
         docs = render_chart(
             name="prod",
             values={
@@ -338,7 +338,7 @@ class TestPodLauncher:
             {"create": False, "name": "prod-airflow-worker"},
         ],
     )
-    def test_worker_celery_role_binding_should_exists(self, executor, service_account_values):
+    def test_worker_celery_role_binding_should_exists(self, executor, service_account_values) -> None:
         docs = render_chart(
             name="prod",
             namespace="airflow",
@@ -357,7 +357,7 @@ class TestPodLauncher:
             "namespace": "airflow",
         }
 
-    def test_no_role_bindings(self):
+    def test_no_role_bindings(self) -> None:
         docs = render_chart(
             name="prod",
             values={

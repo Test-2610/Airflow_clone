@@ -59,7 +59,7 @@ def _byo_embedding():
 
 class TestRetrievalOperatorOutput:
     @patch("airflow.providers.common.ai.hooks.llamaindex.LlamaIndexHook.get_embedding_model")
-    def test_chunk_shape(self, mock_get_embed, _li, tmp_path):
+    def test_chunk_shape(self, mock_get_embed, _li, tmp_path) -> None:
         # Make the persist_dir existence check pass.
         (tmp_path / "idx").mkdir()
 
@@ -92,7 +92,7 @@ class TestRetrievalOperatorOutput:
         index.as_retriever.assert_called_once_with(similarity_top_k=5)
 
     @patch("airflow.providers.common.ai.hooks.llamaindex.LlamaIndexHook.get_embedding_model")
-    def test_top_k_forwarded(self, mock_get_embed, _li, tmp_path):
+    def test_top_k_forwarded(self, mock_get_embed, _li, tmp_path) -> None:
         (tmp_path / "idx").mkdir()
         index = _li["load_index_from_storage"].return_value
         index.as_retriever.return_value.retrieve.return_value = []
@@ -109,7 +109,7 @@ class TestRetrievalOperatorOutput:
         index.as_retriever.assert_called_once_with(similarity_top_k=12)
 
     @patch("airflow.providers.common.ai.hooks.llamaindex.LlamaIndexHook")
-    def test_string_embed_model_forwards_embed_conn_id(self, mock_hook_cls, _li, tmp_path):
+    def test_string_embed_model_forwards_embed_conn_id(self, mock_hook_cls, _li, tmp_path) -> None:
         # ``embed_conn_id`` overrides ``llm_conn_id`` for the embedding API.
         (tmp_path / "idx").mkdir()
         index = _li["load_index_from_storage"].return_value
@@ -160,7 +160,7 @@ class TestRetrievalOperatorOutput:
         warning = "embedding_kwargs is ignored when embed_model is a pre-built embedding model"
         assert any(warning in record.message for record in caplog.records) is expect_warning
 
-    def test_invalid_embed_model_raises_typeerror(self, _li, tmp_path):
+    def test_invalid_embed_model_raises_typeerror(self, _li, tmp_path) -> None:
         # An object that's neither None/str nor duck-types as BaseEmbedding
         # raises TypeError with a clear pointer.
         (tmp_path / "idx").mkdir()
@@ -177,7 +177,7 @@ class TestRetrievalOperatorOutput:
 
 class TestRetrievalOperatorMissingIndex:
     @patch("airflow.providers.common.ai.hooks.llamaindex.LlamaIndexHook.get_embedding_model")
-    def test_local_missing_dir_raises_with_hint(self, mock_get_embed, _li, tmp_path):
+    def test_local_missing_dir_raises_with_hint(self, mock_get_embed, _li, tmp_path) -> None:
         op = LlamaIndexRetrievalOperator(
             task_id="test",
             query="q",
@@ -189,7 +189,7 @@ class TestRetrievalOperatorMissingIndex:
 
     @patch("airflow.providers.common.compat.sdk.ObjectStoragePath")
     @patch("airflow.providers.common.ai.hooks.llamaindex.LlamaIndexHook.get_embedding_model")
-    def test_cloud_missing_uri_raises_with_hint(self, mock_get_embed, mock_osp_cls, _li):
+    def test_cloud_missing_uri_raises_with_hint(self, mock_get_embed, mock_osp_cls, _li) -> None:
         missing = MagicMock()
         missing.is_dir.return_value = False
         mock_osp_cls.return_value = missing
@@ -207,7 +207,7 @@ class TestRetrievalOperatorMissingIndex:
 class TestRetrievalOperatorCloudURI:
     @patch("airflow.providers.common.compat.sdk.ObjectStoragePath")
     @patch("airflow.providers.common.ai.hooks.llamaindex.LlamaIndexHook.get_embedding_model")
-    def test_cloud_uri_opens_storage_with_fs(self, mock_get_embed, mock_osp_cls, _li):
+    def test_cloud_uri_opens_storage_with_fs(self, mock_get_embed, mock_osp_cls, _li) -> None:
         # ``ObjectStoragePath.__str__`` returns ``<scheme>://<conn_id>@<bucket>/...``
         # when ``conn_id`` is set, which fsspec misinterprets. The operator must
         # pass the **raw** user URI to ``persist_dir=`` and supply
@@ -255,7 +255,7 @@ class _WordCountEmbedding(MockEmbedding):
 
 
 class TestRetrievalOperatorVectorStore:
-    def test_finds_what_the_embedding_operator_added_to_the_store(self):
+    def test_finds_what_the_embedding_operator_added_to_the_store(self) -> None:
         store = MemoryVectorStore()
         LlamaIndexEmbeddingOperator(
             task_id="embed",
@@ -293,15 +293,15 @@ class TestRetrievalOperatorVectorStore:
             pytest.param({"index_persist_dir": "/tmp/index", "vector_store": MemoryVectorStore}, id="both"),
         ],
     )
-    def test_an_index_persist_dir_or_a_vector_store_is_required(self, kwargs):
+    def test_an_index_persist_dir_or_a_vector_store_is_required(self, kwargs) -> None:
         with pytest.raises(ValueError, match="Pass either index_persist_dir or vector_store"):
             LlamaIndexRetrievalOperator(task_id="test", query="q", **kwargs)
 
-    def test_a_store_instead_of_a_function_is_refused(self):
+    def test_a_store_instead_of_a_function_is_refused(self) -> None:
         with pytest.raises(TypeError, match="must be a function"):
             LlamaIndexRetrievalOperator(task_id="test", query="q", vector_store=MemoryVectorStore())
 
-    def test_a_function_that_returns_no_store_fails_without_retrying(self):
+    def test_a_function_that_returns_no_store_fails_without_retrying(self) -> None:
         op = LlamaIndexRetrievalOperator(
             task_id="test", query="q", vector_store=lambda: None, embed_model=_WordCountEmbedding(embed_dim=3)
         )

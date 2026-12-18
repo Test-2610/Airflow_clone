@@ -40,5 +40,5 @@ from airflow.providers.keycloak.auth_manager.exceptions import is_keycloak_outag
         pytest.param(KeycloakPostError("No code"), False, id="no-response-code"),
     ],
 )
-def test_is_keycloak_outage(error, expected):
+def test_is_keycloak_outage(error, expected) -> None:
     assert is_keycloak_outage(error) is expected

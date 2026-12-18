@@ -44,28 +44,28 @@ class EnumTest(_StringCompareEnum):
     FOO = "FOO"
 
 
-def test_datetime_to_epoch():
+def test_datetime_to_epoch() -> None:
     assert datetime_to_epoch(DT) == EPOCH
 
 
-def test_datetime_to_epoch_ms():
+def test_datetime_to_epoch_ms() -> None:
     assert datetime_to_epoch_ms(DT) == EPOCH * 1000
 
 
-def test_datetime_to_epoch_us():
+def test_datetime_to_epoch_us() -> None:
     assert datetime_to_epoch_us(DT) == EPOCH * 1_000_000
 
 
-def test_get_airflow_version():
+def test_get_airflow_version() -> None:
     assert len(get_airflow_version()) == 3
 
 
-def test_str_enum():
+def test_str_enum() -> None:
     assert EnumTest.FOO == "FOO"
     assert EnumTest.FOO.value == "FOO"
 
 
-def test_botocore_version():
+def test_botocore_version() -> None:
     pytest.importorskip("botocore", reason="`botocore` not installed")
 
     botocore_version = get_botocore_version()
@@ -98,12 +98,12 @@ def _run_with_retry(call, **overrides):
         pytest.param(ValueError("boom"), False, id="non_client_error"),
     ],
 )
-def test_is_resource_in_use_error(exception, expected):
+def test_is_resource_in_use_error(exception, expected) -> None:
     assert is_resource_in_use_error(exception) is expected
 
 
 @mock.patch("time.sleep", return_value=None)
-def test_build_resource_in_use_retry_args_retries_then_succeeds(mock_sleep):
+def test_build_resource_in_use_retry_args_retries_then_succeeds(mock_sleep) -> None:
     in_use = ClientError({"Error": {"Code": "ResourceInUseException"}}, "DeleteCluster")
     call = mock.Mock(side_effect=[in_use, in_use, "ok"])
 
@@ -112,7 +112,7 @@ def test_build_resource_in_use_retry_args_retries_then_succeeds(mock_sleep):
 
 
 @mock.patch("time.sleep", return_value=None)
-def test_build_resource_in_use_retry_args_reraises_when_stop_reached(mock_sleep):
+def test_build_resource_in_use_retry_args_reraises_when_stop_reached(mock_sleep) -> None:
     in_use = ClientError({"Error": {"Code": "ResourceInUseException"}}, "DeleteCluster")
     call = mock.Mock(side_effect=in_use)
 
@@ -125,7 +125,7 @@ def test_build_resource_in_use_retry_args_reraises_when_stop_reached(mock_sleep)
 
 
 @mock.patch("time.sleep", return_value=None)
-def test_build_resource_in_use_retry_args_does_not_retry_other_errors(mock_sleep):
+def test_build_resource_in_use_retry_args_does_not_retry_other_errors(mock_sleep) -> None:
     other = ClientError({"Error": {"Code": "ResourceNotFoundException"}}, "DeleteCluster")
     call = mock.Mock(side_effect=other)
 
@@ -181,5 +181,5 @@ def test_build_resource_in_use_retry_args_does_not_retry_other_errors(mock_sleep
         pytest.param(ValueError("update in progress"), False, id="non_client_error"),
     ],
 )
-def test_is_update_in_progress_error(exception, expected):
+def test_is_update_in_progress_error(exception, expected) -> None:
     assert is_update_in_progress_error(exception) is expected

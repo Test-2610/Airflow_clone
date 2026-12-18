@@ -60,7 +60,7 @@ class TestChimeWebhookHook:
             )
         )
 
-    def test_get_webhook_endpoint_invalid_url(self):
+    def test_get_webhook_endpoint_invalid_url(self) -> None:
         # Given
 
         # When/Then
@@ -69,7 +69,7 @@ class TestChimeWebhookHook:
         with pytest.raises(AirflowException, match=expected_message):
             assert not hook.webhook_endpoint
 
-    def test_get_webhook_endpoint_conn_id(self):
+    def test_get_webhook_endpoint_conn_id(self) -> None:
         # Given
         conn_id = "default-chime-webhook"
         hook = ChimeWebhookHook(chime_conn_id=conn_id)
@@ -83,7 +83,7 @@ class TestChimeWebhookHook:
         # Then
         assert webhook_endpoint == expected_webhook_endpoint
 
-    def test_build_chime_payload(self):
+    def test_build_chime_payload(self) -> None:
         # Given
         hook = ChimeWebhookHook(self._config["chime_conn_id"])
         message = self._config["message"]
@@ -92,7 +92,7 @@ class TestChimeWebhookHook:
         # Then
         assert self.expected_payload == payload
 
-    def test_build_chime_payload_message_length(self):
+    def test_build_chime_payload_message_length(self) -> None:
         # Given
         self._config.copy()
         # create message over the character limit

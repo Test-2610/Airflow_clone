@@ -63,7 +63,7 @@ def dag_run(session: Session) -> DagRun:
 
 
 class TestTaskStateStoreModel:
-    def test_insert_and_read(self, session: Session, dag_run: DagRun):
+    def test_insert_and_read(self, session: Session, dag_run: DagRun) -> None:
         row = TaskStateStoreModel(
             dag_run_id=dag_run.id,
             task_id=TASK_ID,
@@ -89,7 +89,7 @@ class TestTaskStateStoreModel:
         assert result.dag_id == DAG_ID
         assert result.run_id == RUN_ID
 
-    def test_duplicate_pk_raises(self, session: Session, dag_run: DagRun):
+    def test_duplicate_pk_raises(self, session: Session, dag_run: DagRun) -> None:
         """Inserting a second row with the same (dag_run_id, task_id, map_index, key) raises IntegrityError."""
         session.add(
             TaskStateStoreModel(
@@ -118,7 +118,7 @@ class TestTaskStateStoreModel:
         with pytest.raises(IntegrityError):
             session.flush()
 
-    def test_retries_share_state(self, session: Session, dag_run: DagRun):
+    def test_retries_share_state(self, session: Session, dag_run: DagRun) -> None:
         """Retries of the same task share the same row — updates are visible across retries."""
         row = TaskStateStoreModel(
             dag_run_id=dag_run.id,
@@ -145,7 +145,7 @@ class TestTaskStateStoreModel:
         assert result is not None
         assert result.value == "application_try2"
 
-    def test_map_index_isolation(self, session: Session, dag_run: DagRun):
+    def test_map_index_isolation(self, session: Session, dag_run: DagRun) -> None:
         """Each mapped task instance gets its own independent state namespace."""
         for idx in (0, 1, 2):
             session.add(
@@ -173,7 +173,7 @@ class TestTaskStateStoreModel:
             assert result is not None
             assert result.value == f"value_{idx}"
 
-    def test_cascade_delete_on_dag_run(self, session: Session, dag_run: DagRun):
+    def test_cascade_delete_on_dag_run(self, session: Session, dag_run: DagRun) -> None:
         """Deleting a DagRun cascades to its task_state_store rows — no orphans remain."""
         session.add(
             TaskStateStoreModel(
@@ -196,7 +196,7 @@ class TestTaskStateStoreModel:
         ).all()
         assert remaining == []
 
-    def test_different_dag_runs_are_isolated(self, session: Session, dag_run: DagRun):
+    def test_different_dag_runs_are_isolated(self, session: Session, dag_run: DagRun) -> None:
         """State written for one DagRun is not visible when querying a different DagRun."""
         run2 = DagRun(
             dag_id=DAG_ID,

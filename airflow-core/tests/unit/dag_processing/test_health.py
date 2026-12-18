@@ -44,7 +44,7 @@ def reset_health_write_warnings(monkeypatch):
     ],
 )
 @mock.patch("airflow.dag_processing.health.monotonic", autospec=True)
-def test_local_health_requires_a_fresh_loop(clock, tmp_path, loop_age, api_age, readiness, healthy):
+def test_local_health_requires_a_fresh_loop(clock, tmp_path, loop_age, api_age, readiness, healthy) -> None:
     with conf_vars(
         {
             ("dag_processor", "health_check_file"): str(tmp_path / "health.json"),
@@ -118,7 +118,7 @@ def test_health_write_warnings_are_throttled_per_path_without_delaying_writes(
 
 @mock.patch("airflow.dag_processing.health.monotonic", autospec=True)
 @mock.patch("airflow.dag_processing.health.Path.mkdir", autospec=True)
-def test_health_write_recovery_resets_the_warning_interval(mkdir, clock, tmp_path, caplog):
+def test_health_write_recovery_resets_the_warning_interval(mkdir, clock, tmp_path, caplog) -> None:
     path = tmp_path / "health.json"
     error = PermissionError("Health file is not writable")
     mkdir.side_effect = [error, None, error]
@@ -148,7 +148,7 @@ def test_health_write_recovery_resets_the_warning_interval(mkdir, clock, tmp_pat
         ("{}", KeyError, "pid"),
     ],
 )
-def test_missing_or_invalid_health_file_fails_closed(tmp_path, contents, cause, detail):
+def test_missing_or_invalid_health_file_fails_closed(tmp_path, contents, cause, detail) -> None:
     path = tmp_path / "health.json"
     if contents is not None:
         path.write_text(contents)
@@ -161,7 +161,7 @@ def test_missing_or_invalid_health_file_fails_closed(tmp_path, contents, cause, 
 
 
 @mock.patch("airflow.dag_processing.health.os.kill", autospec=True)
-def test_inaccessible_processor_reports_the_probe_error(kill, tmp_path):
+def test_inaccessible_processor_reports_the_probe_error(kill, tmp_path) -> None:
     kill.side_effect = PermissionError("Operation not permitted")
     with conf_vars({("dag_processor", "health_check_file"): str(tmp_path / "health.json")}):
         write_processor_health(0)

@@ -85,7 +85,7 @@ def _make_runner():
 
 
 @time_machine.travel(START_DATE, tick=False)
-def test_coarser_schedule_change_does_not_stall_dagrun_creation(dag_maker, session):
+def test_coarser_schedule_change_does_not_stall_dagrun_creation(dag_maker, session) -> None:
     # 1. First Dag scheduling: hourly, catchup=True.
     with dag_maker(
         dag_id=DAG_ID,

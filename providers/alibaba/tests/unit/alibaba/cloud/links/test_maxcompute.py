@@ -38,7 +38,7 @@ class TestMaxComputeLogViewLink:
         ],
     )
     @mock.patch(MAXCOMPUTE_LINK_MODULE.format("XCom"))
-    def test_get_link(self, mock_xcom, xcom_value, expected_link):
+    def test_get_link(self, mock_xcom, xcom_value, expected_link) -> None:
         mock_xcom.get_value.return_value = xcom_value
 
         link = MaxComputeLogViewLink().get_link(
@@ -48,7 +48,7 @@ class TestMaxComputeLogViewLink:
 
         assert link == expected_link
 
-    def test_persist(self):
+    def test_persist(self) -> None:
         mock_task_instance = mock.MagicMock()
         mock_context = {"task_instance": mock_task_instance}
         mock_url = "mock_url"

@@ -77,7 +77,7 @@ class TestS3ToSqlTransfer:
     @patch("airflow.providers.amazon.aws.transfers.s3_to_sql.NamedTemporaryFile")
     @patch("airflow.providers.amazon.aws.transfers.s3_to_sql.BaseHook.get_connection")
     @patch("airflow.providers.amazon.aws.transfers.s3_to_sql.S3Hook.get_key")
-    def test_execute(self, mock_get_key, mock_get_connection, mock_tempfile, mock_parser):
+    def test_execute(self, mock_get_key, mock_get_connection, mock_tempfile, mock_parser) -> None:
         mock_conn = MagicMock()
         mock_hook = MagicMock()
         mock_conn.get_hook.return_value = mock_hook
@@ -118,7 +118,7 @@ class TestS3ToSqlTransfer:
             S3ToSqlOperator(parser=mock_parser, **self.s3_to_sql_transfer_kwargs).execute({})
 
     @patch("airflow.providers.amazon.aws.transfers.s3_to_sql.BaseHook.get_connection")
-    def test_hook_params(self, mock_get_connection, mock_parser):
+    def test_hook_params(self, mock_get_connection, mock_parser) -> None:
         mock_conn = MagicMock()
         mock_hook = MagicMock()
         mock_hook.log_sql = False

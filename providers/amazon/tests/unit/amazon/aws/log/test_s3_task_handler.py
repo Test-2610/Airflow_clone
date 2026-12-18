@@ -57,7 +57,7 @@ class TestS3RemoteLogIOFromConfig:
             ("logging", "delete_local_logs"): "True",
         }
     )
-    def test_from_config(self):
+    def test_from_config(self) -> None:
         subject = S3RemoteLogIO.from_config()
 
         assert subject.remote_base == "s3://bucket/remote/log/location"
@@ -72,18 +72,18 @@ class TestS3RemoteLogIOFromConfig:
             ("logging", "remote_task_handler_kwargs"): '{"delete_local_copy": true, "max_bytes": 1024}',
         }
     )
-    def test_from_config_applies_io_kwargs_and_filters_file_handler_kwargs(self):
+    def test_from_config_applies_io_kwargs_and_filters_file_handler_kwargs(self) -> None:
         subject = S3RemoteLogIO.from_config()
 
         assert subject.delete_local_copy is True
         assert not hasattr(subject, "max_bytes")
 
     @conf_vars({("logging", "remote_task_handler_kwargs"): '["not", "a", "dict"]'})
-    def test_from_config_rejects_non_dict_remote_task_handler_kwargs(self):
+    def test_from_config_rejects_non_dict_remote_task_handler_kwargs(self) -> None:
         with pytest.raises(ValueError, match="remote_task_handler_kwargs"):
             S3RemoteLogIO.from_config()
 
-    def test_provider_registers_s3_scheme(self):
+    def test_provider_registers_s3_scheme(self) -> None:
         from airflow.providers_manager import ProvidersManager
 
         manager = ProvidersManager()
@@ -134,13 +134,13 @@ class TestS3RemoteLogIOFromConfig:
             ("aws", "s3_task_handler_acl_policy"): "bucket-owner-full-control",
         }
     )
-    def test_from_config_reads_acl_policy(self):
+    def test_from_config_reads_acl_policy(self) -> None:
         subject = S3RemoteLogIO.from_config()
 
         assert subject.acl_policy == "bucket-owner-full-control"
 
     @conf_vars({("logging", "remote_base_log_folder"): "s3://bucket/remote/log/location"})
-    def test_from_config_acl_policy_defaults_to_none(self):
+    def test_from_config_acl_policy_defaults_to_none(self) -> None:
         subject = S3RemoteLogIO.from_config()
 
         assert subject.acl_policy is None
@@ -151,7 +151,7 @@ class TestS3RemoteLogIOFromConfig:
             ("logging", "remote_task_handler_kwargs"): '{"acl_policy": "bucket-owner-full-control"}',
         }
     )
-    def test_from_config_acl_policy_via_remote_task_handler_kwargs(self):
+    def test_from_config_acl_policy_via_remote_task_handler_kwargs(self) -> None:
         subject = S3RemoteLogIO.from_config()
 
         assert subject.acl_policy == "bucket-owner-full-control"
@@ -159,13 +159,13 @@ class TestS3RemoteLogIOFromConfig:
 
 class TestS3TaskHandlerInit:
     @conf_vars({("aws", "s3_task_handler_acl_policy"): "bucket-owner-full-control"})
-    def test_init_reads_acl_policy_from_conf(self):
+    def test_init_reads_acl_policy_from_conf(self) -> None:
         handler = S3TaskHandler("/tmp/local", "s3://bucket/remote/log/location")
 
         assert handler.io.acl_policy == "bucket-owner-full-control"
 
     @conf_vars({("aws", "s3_task_handler_acl_policy"): "bucket-owner-full-control"})
-    def test_init_acl_policy_kwarg_overrides_conf(self):
+    def test_init_acl_policy_kwarg_overrides_conf(self) -> None:
         handler = S3TaskHandler(
             "/tmp/local", "s3://bucket/remote/log/location", acl_policy="bucket-owner-read"
         )
@@ -240,28 +240,28 @@ class TestS3RemoteLogIO:
             with contextlib.suppress(Exception):
                 os.remove(self.s3_task_handler.handler.baseFilename)
 
-    def test_hook(self):
+    def test_hook(self) -> None:
         assert isinstance(self.subject.hook, S3Hook)
         assert self.subject.hook.transfer_config.use_threads is False
 
-    def test_log_exists(self):
+    def test_log_exists(self) -> None:
         self.conn.put_object(Bucket="bucket", Key=self.remote_log_key, Body=b"")
         assert self.subject.s3_log_exists(self.remote_log_location)
 
-    def test_log_exists_none(self):
+    def test_log_exists_none(self) -> None:
         assert not self.subject.s3_log_exists(self.remote_log_location)
 
-    def test_log_exists_raises(self):
+    def test_log_exists_raises(self) -> None:
         assert not self.subject.s3_log_exists("s3://nonexistentbucket/foo")
 
-    def test_log_exists_no_hook(self):
+    def test_log_exists_no_hook(self) -> None:
         subject = S3TaskHandler(self.local_log_location, self.remote_log_base).io
         with mock.patch.object(S3Hook, "__init__", spec=S3Hook) as mock_hook:
             mock_hook.side_effect = ConnectionError("Fake: Failed to connect")
             with pytest.raises(ConnectionError, match="Fake: Failed to connect"):
                 subject.s3_log_exists(self.remote_log_location)
 
-    def test_s3_read_when_log_missing(self, caplog):
+    def test_s3_read_when_log_missing(self, caplog) -> None:
         url = "s3://bucket/foo"
         with caplog.at_level(logging.ERROR):
             result = self.subject.s3_read(url, return_error=True)
@@ -275,7 +275,7 @@ class TestS3RemoteLogIO:
         assert rec.levelno == logging.ERROR
         assert rec.exc_info is not None
 
-    def test_read_raises_return_error(self, caplog):
+    def test_read_raises_return_error(self, caplog) -> None:
         url = "s3://nonexistentbucket/foo"
         with caplog.at_level(logging.ERROR):
             result = self.subject.s3_read(url, return_error=True)
@@ -296,19 +296,19 @@ class TestS3RemoteLogIO:
             return list(locations)
         return ["Found logs in s3:", *(f"  * {location}" for location in locations)]
 
-    def test_stream_returns_no_streams_when_there_are_no_logs(self):
+    def test_stream_returns_no_streams_when_there_are_no_logs(self) -> None:
         messages, log_streams = self.subject.stream("1.log", self.ti)
 
         assert messages == []
         assert log_streams == []
 
-    def test_read_returns_none_when_there_are_no_logs(self):
+    def test_read_returns_none_when_there_are_no_logs(self) -> None:
         messages, logs = self.subject.read("1.log", self.ti)
 
         assert messages == []
         assert logs is None
 
-    def test_stream_yields_lines_without_the_trailing_newline(self):
+    def test_stream_yields_lines_without_the_trailing_newline(self) -> None:
         self.conn.put_object(Bucket="bucket", Key=self.remote_log_key, Body=b"Log line\nLine 2\n")
 
         messages, log_streams = self.subject.stream("1.log", self.ti)
@@ -316,7 +316,7 @@ class TestS3RemoteLogIO:
         assert messages == self._expected_messages(self.remote_log_location)
         assert list(log_streams[0]) == ["Log line", "Line 2"]
 
-    def test_stream_sorts_the_keys_of_the_task_instance(self):
+    def test_stream_sorts_the_keys_of_the_task_instance(self) -> None:
         self.conn.put_object(Bucket="bucket", Key=self.remote_log_key + ".trigger.log", Body=b"Line 3\n")
         self.conn.put_object(Bucket="bucket", Key=self.remote_log_key, Body=b"Line 1\n")
 
@@ -327,7 +327,7 @@ class TestS3RemoteLogIO:
         )
         assert [list(log_stream) for log_stream in log_streams] == [["Line 1"], ["Line 3"]]
 
-    def test_stream_does_not_fetch_the_object_until_it_is_consumed(self):
+    def test_stream_does_not_fetch_the_object_until_it_is_consumed(self) -> None:
         self.conn.put_object(Bucket="bucket", Key=self.remote_log_key, Body=b"Log line\n")
 
         with mock.patch.object(S3Hook, "get_key", wraps=self.subject.hook.get_key) as get_key:
@@ -337,7 +337,7 @@ class TestS3RemoteLogIO:
             assert list(log_streams[0]) == ["Log line"]
             get_key.assert_called_once()
 
-    def test_read_does_not_load_the_object_as_a_single_string(self):
+    def test_read_does_not_load_the_object_as_a_single_string(self) -> None:
         self.conn.put_object(Bucket="bucket", Key=self.remote_log_key, Body=b"Log line\nLine 2\n")
 
         with mock.patch.object(S3RemoteLogIO, "s3_read") as s3_read:
@@ -347,7 +347,7 @@ class TestS3RemoteLogIO:
         assert messages == self._expected_messages(self.remote_log_location)
         assert logs == ["Log line\nLine 2\n"]
 
-    def test_stream_keeps_multibyte_characters_intact_across_chunks(self):
+    def test_stream_keeps_multibyte_characters_intact_across_chunks(self) -> None:
         self.conn.put_object(
             Bucket="bucket", Key=self.remote_log_key, Body="첫 번째 줄\n두 번째 줄\n".encode()
         )
@@ -358,7 +358,7 @@ class TestS3RemoteLogIO:
 
             assert list(log_streams[0]) == ["첫 번째 줄", "두 번째 줄"]
 
-    def test_stream_yields_an_error_line_when_the_object_cannot_be_read(self, caplog):
+    def test_stream_yields_an_error_line_when_the_object_cannot_be_read(self, caplog) -> None:
         self.conn.put_object(Bucket="bucket", Key=self.remote_log_key, Body=b"Log line\n")
         error = ClientError({"Error": {"Code": "403", "Message": "Forbidden"}}, "GetObject")
 
@@ -373,7 +373,7 @@ class TestS3RemoteLogIO:
         assert len(errors) == 1
         assert errors[0].exc_info is not None
 
-    def test_write(self):
+    def test_write(self) -> None:
         with mock.patch.object(self.subject.log, "error") as mock_error:
             self.subject.write("text", self.remote_log_location)
             # We shouldn't expect any error logs in the default working case.
@@ -382,14 +382,14 @@ class TestS3RemoteLogIO:
 
         assert body == b"text"
 
-    def test_write_existing(self):
+    def test_write_existing(self) -> None:
         self.conn.put_object(Bucket="bucket", Key=self.remote_log_key, Body=b"previous ")
         self.subject.write("text", self.remote_log_location)
         body = boto3.resource("s3").Object("bucket", self.remote_log_key).get()["Body"].read()
 
         assert body == b"previous \ntext"
 
-    def test_write_does_not_expose_lineage(self, hook_lineage_collector):
+    def test_write_does_not_expose_lineage(self, hook_lineage_collector) -> None:
         # Remote task logs are not task data assets, so uploading them must not add the S3 object
         # as a task output in OpenLineage events.
         self.subject.write("text", self.remote_log_location)
@@ -397,14 +397,14 @@ class TestS3RemoteLogIO:
         assert hook_lineage_collector.collected_assets.inputs == []
 
     @conf_vars({("logging", "encrypt_s3_logs"): "True"})
-    def test_write_with_encryption(self):
+    def test_write_with_encryption(self) -> None:
         self.subject.write("text", self.remote_log_location)
         resp = self.conn.head_object(Bucket="bucket", Key=self.remote_log_key)
         assert resp["ServerSideEncryption"] == "AES256"
         body = boto3.resource("s3").Object("bucket", self.remote_log_key).get()["Body"].read()
         assert body == b"text"
 
-    def test_write_with_acl_policy(self):
+    def test_write_with_acl_policy(self) -> None:
         self.subject.acl_policy = "bucket-owner-full-control"
         conn = self.subject.hook.get_conn()
         with mock.patch.object(conn, "put_object", wraps=conn.put_object) as mock_put_object:
@@ -413,7 +413,7 @@ class TestS3RemoteLogIO:
         body = boto3.resource("s3").Object("bucket", self.remote_log_key).get()["Body"].read()
         assert body == b"text"
 
-    def test_upload_repeated_appends_no_duplication(self):
+    def test_upload_repeated_appends_no_duplication(self) -> None:
         """Simulate reschedule-mode sensor: each cycle appends to the local log, then uploads.
 
         Without truncation after upload, the S3 object accumulates duplicate
@@ -431,7 +431,7 @@ class TestS3RemoteLogIO:
         body = boto3.resource("s3").Object("bucket", self.remote_log_key).get()["Body"].read()
         assert body == b"cycle 1\ncycle 2\ncycle 3\n"
 
-    def test_write_raises(self, caplog):
+    def test_write_raises(self, caplog) -> None:
         url = "s3://nonexistentbucket/foo"
         with caplog.at_level(logging.ERROR):
             self.subject.write("text", url)
@@ -508,7 +508,7 @@ class TestS3TaskHandler:
             with contextlib.suppress(Exception):
                 os.remove(self.s3_task_handler.handler.baseFilename)
 
-    def test_set_context_raw(self):
+    def test_set_context_raw(self) -> None:
         self.ti.raw = True
         mock_open = mock.mock_open()
         with mock.patch("airflow.providers.amazon.aws.log.s3_task_handler.open", mock_open):
@@ -519,7 +519,7 @@ class TestS3TaskHandler:
 
     # TODO: Remove when we stop testing for 2.11 compatibility
     @conf_vars({("core", "use_historical_filename_templates"): "True"})
-    def test_set_context_not_raw(self):
+    def test_set_context_not_raw(self) -> None:
         mock_open = mock.mock_open()
         with mock.patch("airflow.providers.amazon.aws.log.s3_task_handler.open", mock_open):
             self.s3_task_handler.set_context(self.ti)
@@ -530,7 +530,7 @@ class TestS3TaskHandler:
 
     # TODO: Remove when we stop testing for 2.11 compatibility
     @conf_vars({("core", "use_historical_filename_templates"): "True"})
-    def test_read(self):
+    def test_read(self) -> None:
         # Test what happens when we have two log files to read
         self.conn.put_object(Bucket="bucket", Key=self.remote_log_key, Body=b"Log line\nLine 2\n")
         self.conn.put_object(
@@ -568,7 +568,7 @@ class TestS3TaskHandler:
             assert actual.endswith("Line 4")
             assert metadata == [{"end_of_log": True, "log_pos": 33}]
 
-    def test_read_when_s3_log_missing(self):
+    def test_read_when_s3_log_missing(self) -> None:
         ti = copy.copy(self.ti)
         ti.state = TaskInstanceState.SUCCESS
         self.s3_task_handler._read_from_logs_server = mock.Mock(return_value=([], []))
@@ -587,7 +587,7 @@ class TestS3TaskHandler:
 
     # TODO: Remove when we stop testing for 2.11 compatibility
     @conf_vars({("core", "use_historical_filename_templates"): "True"})
-    def test_close(self):
+    def test_close(self) -> None:
         self.s3_task_handler.set_context(self.ti)
         assert self.s3_task_handler.upload_on_close
 
@@ -595,7 +595,7 @@ class TestS3TaskHandler:
         # Should not raise
         boto3.resource("s3").Object("bucket", self.remote_log_key).get()
 
-    def test_close_no_upload(self):
+    def test_close_no_upload(self) -> None:
         self.ti.raw = True
         self.s3_task_handler.set_context(self.ti)
         assert not self.s3_task_handler.upload_on_close
@@ -619,12 +619,12 @@ class TestS3TaskHandler:
         handler.close()
         assert os.path.exists(handler.handler.baseFilename) == expected_existence_of_local_copy
 
-    def test_filename_template_for_backward_compatibility(self):
+    def test_filename_template_for_backward_compatibility(self) -> None:
         # filename_template arg support for running the latest provider on airflow 2
         S3TaskHandler(self.local_log_location, self.remote_log_base, filename_template=None)
 
 
-def test_upload_skips_path_outside_base_log_folder(tmp_path, caplog):
+def test_upload_skips_path_outside_base_log_folder(tmp_path, caplog) -> None:
     """A traversing log path is refused before the file is read or its parent removed.
 
     ``base_log_folder.joinpath(path)`` is purely lexical, so a ``..``-bearing relative path

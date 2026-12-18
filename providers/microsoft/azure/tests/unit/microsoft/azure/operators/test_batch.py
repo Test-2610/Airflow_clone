@@ -219,7 +219,7 @@ class TestAzureBatchOperator:
         )
 
     @mock.patch.object(AzureBatchHook, "wait_for_all_node_state")
-    def test_execute_without_failures(self, wait_mock):
+    def test_execute_without_failures(self, wait_mock) -> None:
         wait_mock.return_value = True
         self.operator.execute(None)
         self.batch_client.create_pool.assert_called()
@@ -227,7 +227,7 @@ class TestAzureBatchOperator:
         self.batch_client.create_task.assert_called()
 
     @mock.patch.object(AzureBatchHook, "wait_for_all_node_state")
-    def test_execute_auto_scale(self, wait_mock):
+    def test_execute_auto_scale(self, wait_mock) -> None:
         wait_mock.return_value = True
         self.operator_auto_scale.execute(None)
         self.batch_client.create_pool.assert_called()
@@ -235,7 +235,7 @@ class TestAzureBatchOperator:
         self.batch_client.create_task.assert_called()
 
     @mock.patch.object(AzureBatchHook, "wait_for_all_node_state")
-    def test_execute_with_failures(self, wait_mock):
+    def test_execute_with_failures(self, wait_mock) -> None:
         wait_mock.return_value = True
         self.operator.batch_pool_id = None
         with pytest.raises(AzureBatchRequiredParametersMissingError):
@@ -243,7 +243,7 @@ class TestAzureBatchOperator:
 
     @mock.patch.object(AzureBatchHook, "wait_for_all_node_state")
     @mock.patch.object(AzureBatchOperator, "clean_up")
-    def test_execute_with_cleaning(self, mock_clean, wait_mock):
+    def test_execute_with_cleaning(self, mock_clean, wait_mock) -> None:
         wait_mock.return_value = True
         self.operator.should_delete_job = True
         self.operator.execute(None)
@@ -251,7 +251,7 @@ class TestAzureBatchOperator:
         mock_clean.assert_called_once_with(job_id=BATCH_JOB_ID)
 
     @mock.patch.object(AzureBatchHook, "wait_for_all_node_state")
-    def test_operator_fails_no_dedicated_nodes_or_autoscale(self, wait_mock):
+    def test_operator_fails_no_dedicated_nodes_or_autoscale(self, wait_mock) -> None:
         wait_mock.return_value = True
         with pytest.raises(AzureBatchPoolSizingMissingError) as ctx:
             self.operator_fail.execute(None)
@@ -260,48 +260,48 @@ class TestAzureBatchOperator:
         )
 
     @mock.patch.object(AzureBatchHook, "wait_for_all_node_state")
-    def test_operator_fails_no_formula(self, wait_mock):
+    def test_operator_fails_no_formula(self, wait_mock) -> None:
         wait_mock.return_value = True
         with pytest.raises(AzureBatchAutoScaleFormulaMissingError) as ctx:
             self.operator_no_formula.execute(None)
         assert str(ctx.value) == "The auto_scale_formula is required when enable_auto_scale is set"
 
     @mock.patch.object(AzureBatchHook, "wait_for_all_node_state")
-    def test_operator_fails_invalid_args(self, wait_mock):
+    def test_operator_fails_invalid_args(self, wait_mock) -> None:
         wait_mock.return_value = True
         with pytest.raises(AzureBatchVmPublisherMissingError) as ctx:
             self.operator_invalid.execute(None)
         assert str(ctx.value) == "You must specify vm_publisher"
 
     @mock.patch.object(AzureBatchHook, "wait_for_all_node_state")
-    def test_operator_fails_latest_image_without_vm_offer(self, wait_mock):
+    def test_operator_fails_latest_image_without_vm_offer(self, wait_mock) -> None:
         wait_mock.return_value = True
         with pytest.raises(AzureBatchLatestImageSpecIncompleteError) as ctx:
             self.operator_latest_image_incomplete.execute(None)
         assert "use_latest_image_and_sku" in str(ctx.value)
 
     @mock.patch.object(AzureBatchHook, "wait_for_all_node_state")
-    def test_operator_fails_vm_publisher_without_vm_sku(self, wait_mock):
+    def test_operator_fails_vm_publisher_without_vm_sku(self, wait_mock) -> None:
         wait_mock.return_value = True
         with pytest.raises(AzureBatchVmImageSpecIncompleteError) as ctx:
             self.operator_vm_image_incomplete.execute(None)
         assert "vm_sku" in str(ctx.value)
 
     @mock.patch.object(AzureBatchHook, "wait_for_all_node_state")
-    def test_operator_fails_auto_scale_with_dedicated_nodes(self, wait_mock):
+    def test_operator_fails_auto_scale_with_dedicated_nodes(self, wait_mock) -> None:
         wait_mock.return_value = True
         with pytest.raises(AzureBatchPoolSizingConflictError) as ctx:
             self.operator_sizing_conflict.execute(None)
         assert "must not be set" in str(ctx.value)
 
     @mock.patch.object(AzureBatchHook, "wait_for_all_node_state")
-    def test_operator_fails_release_task_without_preparation_task(self, wait_mock):
+    def test_operator_fails_release_task_without_preparation_task(self, wait_mock) -> None:
         wait_mock.return_value = True
         with pytest.raises(AzureBatchJobPreparationTaskMissingError) as ctx:
             self.operator_release_without_preparation.execute(None)
         assert "batch_job_preparation_task" in str(ctx.value)
 
-    def test_cleaning_works(self):
+    def test_cleaning_works(self) -> None:
         self.operator.clean_up(job_id="myjob")
         self.batch_client.begin_delete_job.assert_called_once_with("myjob")
         self.operator.clean_up("mypool")
@@ -345,7 +345,7 @@ class TestAzureBatchOperatorDeferrable:
         )
 
     @mock.patch.object(AzureBatchHook, "wait_for_all_node_state")
-    def test_execute_defers(self, wait_mock):
+    def test_execute_defers(self, wait_mock) -> None:
 
         wait_mock.return_value = True
         self.batch_client.get_pool.return_value.resize_errors = None
@@ -364,7 +364,7 @@ class TestAzureBatchOperatorDeferrable:
         self.batch_client.create_job.assert_called()
         self.batch_client.create_task.assert_called()
 
-    def test_execute_complete_success(self):
+    def test_execute_complete_success(self) -> None:
         with mock.patch.object(self.operator.log, "info") as mock_log:
             self.operator.execute_complete(
                 context={},
@@ -377,7 +377,7 @@ class TestAzureBatchOperatorDeferrable:
 
         mock_log.assert_called_once_with("success")
 
-    def test_execute_complete_error(self):
+    def test_execute_complete_error(self) -> None:
         with pytest.raises(RuntimeError, match="error"):
             self.operator.execute_complete(
                 context={},
@@ -388,7 +388,7 @@ class TestAzureBatchOperatorDeferrable:
                 },
             )
 
-    def test_execute_complete_timeout(self):
+    def test_execute_complete_timeout(self) -> None:
         with pytest.raises(RuntimeError, match="timeout"):
             self.operator.execute_complete(
                 context={},
@@ -399,14 +399,14 @@ class TestAzureBatchOperatorDeferrable:
                 },
             )
 
-    def test_execute_complete_no_event(self):
+    def test_execute_complete_no_event(self) -> None:
         with pytest.raises(RuntimeError, match="no event"):
             self.operator.execute_complete(
                 context={},
                 event=None,
             )
 
-    def test_execute_complete_unexpected_event(self):
+    def test_execute_complete_unexpected_event(self) -> None:
         with pytest.raises(RuntimeError, match="Unexpected"):
             self.operator.execute_complete(
                 context={},
@@ -416,7 +416,7 @@ class TestAzureBatchOperatorDeferrable:
                 },
             )
 
-    def test_execute_complete_failed_tasks(self):
+    def test_execute_complete_failed_tasks(self) -> None:
         with pytest.raises(RuntimeError, match="task1"):
             self.operator.execute_complete(
                 context={},

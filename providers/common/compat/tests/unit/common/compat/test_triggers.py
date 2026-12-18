@@ -26,7 +26,7 @@ from tests_common.test_utils.version_compat import AIRFLOW_V_3_0_PLUS
 
 
 class TestBaseEventTrigger:
-    def test_falls_back_to_base_trigger_without_base_event_trigger(self, monkeypatch):
+    def test_falls_back_to_base_trigger_without_base_event_trigger(self, monkeypatch) -> None:
         """On Airflow 2.x, where the class does not exist, the alias resolves to BaseTrigger."""
         # Already absent when the tests run against Airflow 2.x, which is the case being simulated.
         monkeypatch.delattr(airflow.triggers.base, "BaseEventTrigger", raising=False)
@@ -34,9 +34,9 @@ class TestBaseEventTrigger:
         assert triggers.BaseEventTrigger is airflow.triggers.base.BaseTrigger
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="BaseEventTrigger only exists on Airflow 3+")
-    def test_resolves_to_base_event_trigger_on_airflow_3(self):
+    def test_resolves_to_base_event_trigger_on_airflow_3(self) -> None:
         assert triggers.BaseEventTrigger is airflow.triggers.base.BaseEventTrigger
 
-    def test_unknown_attribute_raises(self):
+    def test_unknown_attribute_raises(self) -> None:
         with pytest.raises(AttributeError, match="module has no attribute 'NotATrigger'"):
             triggers.NotATrigger

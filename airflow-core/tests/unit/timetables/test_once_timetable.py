@@ -45,7 +45,7 @@ PREVIOUS_INFO = DagRunInfo.exact(FROZEN_NOW - datetime.timedelta(days=1))
 )
 @pytest.mark.parametrize("catchup", [True, False])  # Irrelevant for @once.
 @time_machine.travel(FROZEN_NOW)
-def test_no_start_date_means_now(catchup, prev_info, end_date, expected_next_info):
+def test_no_start_date_means_now(catchup, prev_info, end_date, expected_next_info) -> None:
     timetable = OnceTimetable()
     next_info = timetable.next_dagrun_info(
         last_automated_data_interval=prev_info,

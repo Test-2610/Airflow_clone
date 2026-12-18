@@ -55,7 +55,7 @@ def mock_file_system(adls_mock_hook, paths):
 
 
 class TestAdlsToGoogleCloudStorageOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         """Test AdlsToGoogleCloudStorageOperator instance is properly initialized."""
 
         operator = ADLSToGCSOperator(
@@ -80,7 +80,7 @@ class TestAdlsToGoogleCloudStorageOperator:
         "airflow.providers.google.cloud.transfers.adls_to_gcs.AzureDataLakeStorageV2Hook", autospec=True
     )
     @mock.patch("airflow.providers.google.cloud.transfers.adls_to_gcs.GCSHook")
-    def test_execute(self, gcs_mock_hook, adls_mock_hook):
+    def test_execute(self, gcs_mock_hook, adls_mock_hook) -> None:
         """Test the execute function when the run is successful."""
 
         operator = ADLSToGCSOperator(
@@ -136,7 +136,7 @@ class TestAdlsToGoogleCloudStorageOperator:
         "airflow.providers.google.cloud.transfers.adls_to_gcs.AzureDataLakeStorageV2Hook", autospec=True
     )
     @mock.patch("airflow.providers.google.cloud.transfers.adls_to_gcs.GCSHook")
-    def test_execute_with_gzip(self, gcs_mock_hook, adls_mock_hook):
+    def test_execute_with_gzip(self, gcs_mock_hook, adls_mock_hook) -> None:
         """Test the execute function when the run is successful."""
 
         operator = ADLSToGCSOperator(
@@ -181,7 +181,7 @@ class TestAdlsToGoogleCloudStorageOperator:
         "airflow.providers.google.cloud.transfers.adls_to_gcs.AzureDataLakeStorageV2Hook", autospec=True
     )
     @mock.patch("airflow.providers.google.cloud.transfers.adls_to_gcs.GCSHook")
-    def test_execute_return_gcs_uris_false(self, gcs_mock_hook, adls_mock_hook):
+    def test_execute_return_gcs_uris_false(self, gcs_mock_hook, adls_mock_hook) -> None:
         """Test that return_gcs_uris=False returns legacy ADLS file paths."""
 
         operator = ADLSToGCSOperator(
@@ -207,7 +207,7 @@ class TestAdlsToGoogleCloudStorageOperator:
         "airflow.providers.google.cloud.transfers.adls_to_gcs.AzureDataLakeStorageV2Hook", autospec=True
     )
     @mock.patch("airflow.providers.google.cloud.transfers.adls_to_gcs.GCSHook")
-    def test_execute_return_gcs_uris_default_warns(self, gcs_mock_hook, adls_mock_hook):
+    def test_execute_return_gcs_uris_default_warns(self, gcs_mock_hook, adls_mock_hook) -> None:
         """Test that omitting return_gcs_uris emits FutureWarning and returns legacy file paths."""
 
         mock_file_system(adls_mock_hook, MOCK_PATHS)
@@ -263,7 +263,7 @@ class TestAdlsToGoogleCloudStorageOperator:
         "airflow.providers.google.cloud.transfers.adls_to_gcs.AzureDataLakeStorageV2Hook", autospec=True
     )
     @mock.patch("airflow.providers.google.cloud.transfers.adls_to_gcs.GCSHook")
-    def test_execute_uploads_the_downloaded_content(self, gcs_mock_hook, adls_mock_hook):
+    def test_execute_uploads_the_downloaded_content(self, gcs_mock_hook, adls_mock_hook) -> None:
         file_system = mock_file_system(adls_mock_hook, MOCK_PATHS)
         download = file_system.get_file_client.return_value.download_file.return_value
         download.readinto.side_effect = lambda f: f.write(b"payload")
@@ -291,7 +291,7 @@ class TestAdlsToGoogleCloudStorageOperator:
         "airflow.providers.google.cloud.transfers.adls_to_gcs.AzureDataLakeStorageV2Hook", autospec=True
     )
     @mock.patch("airflow.providers.google.cloud.transfers.adls_to_gcs.GCSHook")
-    def test_execute_lists_the_rendered_source_path(self, gcs_mock_hook, adls_mock_hook):
+    def test_execute_lists_the_rendered_source_path(self, gcs_mock_hook, adls_mock_hook) -> None:
         file_system = mock_file_system(adls_mock_hook, [])
         operator = ADLSToGCSOperator(
             task_id=TASK_ID,

@@ -49,7 +49,7 @@ def _create_test_bucket():
 @mock_aws
 class TestGCSToS3Operator:
     @mock.patch("airflow.providers.amazon.aws.transfers.gcs_to_s3.GCSHook")
-    def test_execute__match_glob(self, mock_hook):
+    def test_execute__match_glob(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = MOCK_FILES
         with NamedTemporaryFile() as f:
             gcs_provide_file = mock_hook.return_value.provide_file
@@ -83,7 +83,7 @@ class TestGCSToS3Operator:
         ],
     )
     @mock.patch("airflow.providers.google.__version__", "10.2.0")
-    def test_init__match_glob_rejected_on_older_google_provider(self, match_glob):
+    def test_init__match_glob_rejected_on_older_google_provider(self, match_glob) -> None:
         """Supplying match_glob requires apache-airflow-providers-google>=10.3.0.
 
         The check asks whether the argument was supplied, not whether its value is truthy,
@@ -98,7 +98,7 @@ class TestGCSToS3Operator:
             )
 
     @mock.patch("airflow.providers.google.__version__", "10.2.0")
-    def test_init__match_glob_omitted_is_accepted_on_older_google_provider(self):
+    def test_init__match_glob_omitted_is_accepted_on_older_google_provider(self) -> None:
         """Omitting match_glob leaves nothing to reject, whatever the google provider version."""
         operator = GCSToS3Operator(
             task_id=TASK_ID,
@@ -109,7 +109,7 @@ class TestGCSToS3Operator:
         assert operator.match_glob is None
 
     @mock.patch("airflow.providers.amazon.aws.transfers.gcs_to_s3.GCSHook")
-    def test_execute_incremental(self, mock_hook):
+    def test_execute_incremental(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = MOCK_FILES
         with NamedTemporaryFile() as f:
             gcs_provide_file = mock_hook.return_value.provide_file
@@ -133,7 +133,7 @@ class TestGCSToS3Operator:
             assert sorted(MOCK_FILES) == sorted(hook.list_keys("bucket", delimiter="/"))
 
     @mock.patch("airflow.providers.amazon.aws.transfers.gcs_to_s3.GCSHook")
-    def test_execute_without_replace(self, mock_hook):
+    def test_execute_without_replace(self, mock_hook) -> None:
         """
         Tests scenario where all the files are already in origin and destination without replace
         """
@@ -165,7 +165,7 @@ class TestGCSToS3Operator:
         argvalues=[f"{S3_BUCKET}/test/", f"{S3_BUCKET}/test"],
     )
     @mock.patch("airflow.providers.amazon.aws.transfers.gcs_to_s3.GCSHook")
-    def test_execute_without_replace_with_folder_structure(self, mock_hook, dest_s3_url):
+    def test_execute_without_replace_with_folder_structure(self, mock_hook, dest_s3_url) -> None:
         mock_files_gcs = [f"test{idx}/{mock_file}" for idx, mock_file in enumerate(MOCK_FILES)]
         mock_files_s3 = [f"test/test{idx}/{mock_file}" for idx, mock_file in enumerate(MOCK_FILES)]
         mock_hook.return_value.list.return_value = mock_files_gcs
@@ -195,7 +195,7 @@ class TestGCSToS3Operator:
             assert sorted(mock_files_s3) == sorted(hook.list_keys("bucket", prefix="test/"))
 
     @mock.patch("airflow.providers.amazon.aws.transfers.gcs_to_s3.GCSHook")
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         """
         Tests the scenario where there are no files in destination bucket
         """
@@ -221,7 +221,7 @@ class TestGCSToS3Operator:
             assert sorted(MOCK_FILES) == sorted(hook.list_keys("bucket", delimiter="/"))
 
     @mock.patch("airflow.providers.amazon.aws.transfers.gcs_to_s3.GCSHook")
-    def test_execute_skips_overlapping_folder_markers(self, mock_hook):
+    def test_execute_skips_overlapping_folder_markers(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = ["src/", "src/airflow.png", "lonely/"]
         with NamedTemporaryFile() as f:
             gcs_provide_file = mock_hook.return_value.provide_file
@@ -241,7 +241,7 @@ class TestGCSToS3Operator:
             assert hook.list_keys("bucket") == ["lonely/", "src/airflow.png"]
 
     @mock.patch("airflow.providers.amazon.aws.transfers.gcs_to_s3.GCSHook")
-    def test_execute_skips_markers_without_a_basename_when_flattening(self, mock_hook):
+    def test_execute_skips_markers_without_a_basename_when_flattening(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = ["src/", "src/airflow.png", "lonely/"]
         with NamedTemporaryFile() as f:
             gcs_provide_file = mock_hook.return_value.provide_file
@@ -262,7 +262,7 @@ class TestGCSToS3Operator:
             assert hook.list_keys("bucket") == ["dest/airflow.png"]
 
     @mock.patch("airflow.providers.amazon.aws.transfers.gcs_to_s3.GCSHook")
-    def test_execute_with_replace(self, mock_hook):
+    def test_execute_with_replace(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = MOCK_FILES
         with NamedTemporaryFile() as f:
             gcs_provide_file = mock_hook.return_value.provide_file
@@ -287,7 +287,7 @@ class TestGCSToS3Operator:
             assert sorted(MOCK_FILES) == sorted(hook.list_keys("bucket", delimiter="/"))
 
     @mock.patch("airflow.providers.amazon.aws.transfers.gcs_to_s3.GCSHook")
-    def test_execute_incremental_with_replace(self, mock_hook):
+    def test_execute_incremental_with_replace(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = MOCK_FILES
         with NamedTemporaryFile() as f:
             gcs_provide_file = mock_hook.return_value.provide_file
@@ -313,7 +313,7 @@ class TestGCSToS3Operator:
 
     @mock.patch("airflow.providers.amazon.aws.transfers.gcs_to_s3.GCSHook")
     @mock.patch("airflow.providers.amazon.aws.transfers.gcs_to_s3.S3Hook")
-    def test_execute_should_handle_with_default_dest_s3_extra_args(self, s3_mock_hook, mock_hook):
+    def test_execute_should_handle_with_default_dest_s3_extra_args(self, s3_mock_hook, mock_hook) -> None:
         mock_hook.return_value.list.return_value = MOCK_FILES
         mock_hook.return_value.download.return_value = b"testing"
         s3_mock_hook.return_value = mock.Mock()
@@ -332,7 +332,7 @@ class TestGCSToS3Operator:
 
     @mock.patch("airflow.providers.amazon.aws.transfers.gcs_to_s3.GCSHook")
     @mock.patch("airflow.providers.amazon.aws.transfers.gcs_to_s3.S3Hook")
-    def test_execute_should_pass_dest_s3_extra_args_to_s3_hook(self, s3_mock_hook, mock_hook):
+    def test_execute_should_pass_dest_s3_extra_args_to_s3_hook(self, s3_mock_hook, mock_hook) -> None:
         mock_hook.return_value.list.return_value = MOCK_FILES
         with NamedTemporaryFile() as f:
             gcs_provide_file = mock_hook.return_value.provide_file
@@ -358,7 +358,7 @@ class TestGCSToS3Operator:
 
     @mock.patch("airflow.providers.amazon.aws.transfers.gcs_to_s3.GCSHook")
     @mock.patch("airflow.providers.amazon.aws.hooks.s3.S3Hook.load_file")
-    def test_execute_with_s3_acl_policy(self, mock_load_file, mock_gcs_hook):
+    def test_execute_with_s3_acl_policy(self, mock_load_file, mock_gcs_hook) -> None:
         mock_gcs_hook.return_value.list.return_value = MOCK_FILES
         with NamedTemporaryFile() as f:
             gcs_provide_file = mock_gcs_hook.return_value.provide_file
@@ -381,7 +381,7 @@ class TestGCSToS3Operator:
             assert kwargs["acl_policy"] == S3_ACL_POLICY
 
     @mock.patch("airflow.providers.amazon.aws.transfers.gcs_to_s3.GCSHook")
-    def test_execute_without_keep_director_structure(self, mock_hook):
+    def test_execute_without_keep_director_structure(self, mock_hook) -> None:
         mock_hook.return_value.list.return_value = MOCK_FILES
         with NamedTemporaryFile() as f:
             gcs_provide_file = mock_hook.return_value.provide_file
@@ -405,7 +405,7 @@ class TestGCSToS3Operator:
             assert hook.check_for_prefix(bucket_name="bucket", prefix=PREFIX + "/", delimiter="/") is True
 
     @mock.patch("airflow.providers.amazon.aws.transfers.gcs_to_s3.GCSHook")
-    def test_execute_with_flatten_structure(self, mock_hook):
+    def test_execute_with_flatten_structure(self, mock_hook) -> None:
         """Test that flatten_structure parameter flattens directory structure."""
         mock_files_with_paths = ["dir1/subdir1/file1.csv", "dir2/subdir2/file2.csv", "dir3/file3.csv"]
         mock_hook.return_value.list.return_value = mock_files_with_paths
@@ -436,7 +436,7 @@ class TestGCSToS3Operator:
             assert sorted(expected_s3_keys) == sorted(actual_keys)
 
     @mock.patch("airflow.providers.amazon.aws.transfers.gcs_to_s3.GCSHook")
-    def test_execute_with_flatten_structure_duplicate_filenames(self, mock_hook):
+    def test_execute_with_flatten_structure_duplicate_filenames(self, mock_hook) -> None:
         """Test that flatten_structure handles duplicate filenames correctly."""
         mock_files_with_duplicates = [
             "dir1/file.csv",
@@ -474,7 +474,7 @@ class TestGCSToS3Operator:
                 # Verify warning was logged for duplicate
                 mock_log.warning.assert_called()
 
-    def test_execute_with_flatten_structure_and_keep_directory_structure_warning(self):
+    def test_execute_with_flatten_structure_and_keep_directory_structure_warning(self) -> None:
         """Test warning when both flatten_structure and keep_directory_structure are True."""
         mock_path = "airflow.providers.amazon.aws.transfers.gcs_to_s3.GCSToS3Operator.log"
         with mock.patch(mock_path) as mock_log:
@@ -507,7 +507,7 @@ class TestGCSToS3Operator:
             (False, "", ""),
         ],
     )
-    def test_transform_file_path(self, flatten_structure, input_path, expected_output):
+    def test_transform_file_path(self, flatten_structure, input_path, expected_output) -> None:
         """Test _transform_file_path method with various flatten_structure settings."""
         operator = GCSToS3Operator(
             task_id=TASK_ID,

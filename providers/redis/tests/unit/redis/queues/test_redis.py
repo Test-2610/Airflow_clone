@@ -34,7 +34,7 @@ class TestRedisPubSubMessageQueueProvider:
 
         self.provider = RedisPubSubMessageQueueProvider()
 
-    def test_queue_create(self):
+    def test_queue_create(self) -> None:
         """Test the creation of the RedisPubSubMessageQueueProvider."""
         from airflow.providers.common.messaging.providers.base_provider import BaseMessageQueueProvider
 
@@ -49,11 +49,11 @@ class TestRedisPubSubMessageQueueProvider:
             pytest.param("unknown", False, id="unknown_scheme"),
         ],
     )
-    def test_scheme_matches(self, scheme, expected_result):
+    def test_scheme_matches(self, scheme, expected_result) -> None:
         """Test the scheme_matches method with various schemes."""
         assert self.provider.scheme_matches(scheme) == expected_result
 
-    def test_trigger_class(self):
+    def test_trigger_class(self) -> None:
         """Test the trigger_class method."""
         assert self.provider.trigger_class() == AwaitMessageTrigger
 
@@ -61,7 +61,7 @@ class TestRedisPubSubMessageQueueProvider:
 @mark_common_msg_queue_test
 class TestMessageQueueTrigger:
     @pytest.mark.usefixtures("cleanup_providers_manager")
-    def test_provider_integrations_with_scheme_param(self):
+    def test_provider_integrations_with_scheme_param(self) -> None:
         from airflow.providers.common.messaging.triggers.msg_queue import MessageQueueTrigger
         from airflow.providers.redis.triggers.redis_await_message import AwaitMessageTrigger
 

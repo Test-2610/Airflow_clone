@@ -95,7 +95,7 @@ class _MockBody(BaseModel):
 
 
 @pytest.mark.parametrize("version", ["2026-06-16", "2026-10-30"])
-def test_previous_ti_response_coordinates_follow_supervisor_version(version):
+def test_previous_ti_response_coordinates_follow_supervisor_version(version) -> None:
     message = PreviousTIResult(
         task_instance=PreviousTIResponse(
             dag_id="dag",
@@ -126,7 +126,7 @@ def test_previous_ti_response_coordinates_follow_supervisor_version(version):
         (GetXComSequenceSlice, {"start": None, "stop": None, "step": None}, "previous_iteration"),
     ],
 )
-def test_loop_selectors_follow_supervisor_version(model, extra, field):
+def test_loop_selectors_follow_supervisor_version(model, extra, field) -> None:
     message = model(dag_id="dag", run_id="run", task_id="task", key="key", **extra, **{field: True})
     migrator = get_schema_version_migrator()
 
@@ -134,7 +134,7 @@ def test_loop_selectors_follow_supervisor_version(model, extra, field):
     assert migrator.downgrade(message, "2026-10-30").model_dump()[field] is True
 
 
-def test_xcom_region_follows_supervisor_version():
+def test_xcom_region_follows_supervisor_version() -> None:
     message = GetXCom(
         dag_id="dag", run_id="run", task_id="task", key="key", region_id=UUID(int=1), region_index=3
     )
@@ -148,7 +148,7 @@ def test_xcom_region_follows_supervisor_version():
     assert current["region_index"] == 3
 
 
-def test_put_variable_null_from_older_runtime_is_stored_as_none_string():
+def test_put_variable_null_from_older_runtime_is_stored_as_none_string() -> None:
     body = {"type": "PutVariable", "key": "key", "value": None, "description": None}
 
     upgraded = get_schema_version_migrator().upgrade(body, PutVariable, "2026-10-30")
@@ -156,21 +156,21 @@ def test_put_variable_null_from_older_runtime_is_stored_as_none_string():
     assert upgraded["value"] == "None"
 
 
-def test_put_variable_without_value_from_older_runtime_is_rejected():
+def test_put_variable_without_value_from_older_runtime_is_rejected() -> None:
     body = {"type": "PutVariable", "key": "key", "description": None}
 
     with pytest.raises(ValidationError):
         get_schema_version_migrator().upgrade(body, PutVariable, "2026-10-30")
 
 
-def test_put_variable_null_from_current_runtime_is_rejected():
+def test_put_variable_null_from_current_runtime_is_rejected() -> None:
     body = {"type": "PutVariable", "key": "key", "value": None, "description": None}
 
     with pytest.raises(ValidationError):
         get_schema_version_migrator().upgrade(body, PutVariable, "2027-02-28")
 
 
-def test_put_variable_value_from_older_runtime_is_kept():
+def test_put_variable_value_from_older_runtime_is_kept() -> None:
     body = {"type": "PutVariable", "key": "key", "value": "x", "description": None}
 
     upgraded = get_schema_version_migrator().upgrade(body, PutVariable, "2026-10-30")
@@ -185,7 +185,7 @@ def test_put_variable_value_from_older_runtime_is_kept():
         pytest.param('{"key": "value"}', False, id="string"),
     ],
 )
-def test_defer_task_trigger_kwargs_from_older_runtime(trigger_kwargs, accepted):
+def test_defer_task_trigger_kwargs_from_older_runtime(trigger_kwargs, accepted) -> None:
     body = {
         "type": "DeferTask",
         "classpath": "my-classpath",
@@ -201,7 +201,7 @@ def test_defer_task_trigger_kwargs_from_older_runtime(trigger_kwargs, accepted):
             get_schema_version_migrator().upgrade(body, DeferTask, "2026-10-30")
 
 
-def test_defer_task_trigger_kwargs_is_string_only_before_2026_12_01():
+def test_defer_task_trigger_kwargs_is_string_only_before_2026_12_01() -> None:
     from airflow.sdk.execution_time.schema.versions import bundle
 
     versioned = generate_versioned_models(bundle)
@@ -219,7 +219,7 @@ def test_defer_task_trigger_kwargs_is_string_only_before_2026_12_01():
         pytest.param(VariableResult, {}, id="VariableResult"),
     ],
 )
-def test_variable_value_is_nullable_only_before_2027_02_28(model, extra):
+def test_variable_value_is_nullable_only_before_2027_02_28(model, extra) -> None:
     from airflow.sdk.execution_time.schema.versions import bundle
 
     versioned = generate_versioned_models(bundle)
@@ -289,31 +289,31 @@ class TestSchemaVersionMigratorDowngrade:
             sentry_trace_id="00-trace-span-00",
         )
 
-    def test_supervisor_version_is_latest_dated_entry(self, migrator):
+    def test_supervisor_version_is_latest_dated_entry(self, migrator) -> None:
         # ``_supervisor_version`` is the private attrs attribute; the
         # reimplementation does not expose a public ``supervisor_version``
         # property.
         assert migrator._supervisor_version == _LATEST_VERSION
 
-    def test_head_version_returns_every_field(self, migrator):
+    def test_head_version_returns_every_field(self, migrator) -> None:
         out = migrator.downgrade(self._body(), _LATEST_VERSION).model_dump()
         assert out["ti_id"] == "t1"
         assert out["queue_capacity"] == 8
         assert out["sentry_trace_id"] == "00-trace-span-00"
 
-    def test_middle_version_strips_only_later_fields(self, migrator):
+    def test_middle_version_strips_only_later_fields(self, migrator) -> None:
         # 3026-04-17 predates sentry_trace_id but knows about queue_capacity.
         out = migrator.downgrade(self._body(), "3026-04-17").model_dump()
         assert out["queue_capacity"] == 8
         assert "sentry_trace_id" not in out
 
-    def test_baseline_strips_every_later_field(self, migrator):
+    def test_baseline_strips_every_later_field(self, migrator) -> None:
         out = migrator.downgrade(self._body(), "3025-01-01").model_dump()
         assert out["ti_id"] == "t1"
         assert "queue_capacity" not in out
         assert "sentry_trace_id" not in out
 
-    def test_downgrade_returns_pydantic_model_instance(self, migrator):
+    def test_downgrade_returns_pydantic_model_instance(self, migrator) -> None:
         # The reimplementation returns the Cadwyn-versioned Pydantic
         # model, not a plain dict.  Callers (e.g. _serialize_response)
         # call ``.model_dump()`` on the result themselves.
@@ -336,7 +336,7 @@ class TestSchemaVersionMigratorUpgrade:
     def migrator(self) -> SchemaVersionMigrator:
         return SchemaVersionMigrator(bundle=_BUNDLE, supervisor_version=_LATEST_VERSION)
 
-    def test_baseline_client_payload_is_filled_up_to_head(self, migrator):
+    def test_baseline_client_payload_is_filled_up_to_head(self, migrator) -> None:
         # A client on the very first defined version sends only the
         # always-present field. Both 04-17 and 06-16 must run, each
         # backfilling its own newly-introduced field.
@@ -345,7 +345,7 @@ class TestSchemaVersionMigratorUpgrade:
         assert out["queue_capacity"] == 0
         assert out["sentry_trace_id"] == ""
 
-    def test_middle_client_payload_only_runs_later_versions(self, migrator):
+    def test_middle_client_payload_only_runs_later_versions(self, migrator) -> None:
         # Client built against 04-17 already provides queue_capacity;
         # only the 06-16 backfill should run on top.
         out = migrator.upgrade(
@@ -356,7 +356,7 @@ class TestSchemaVersionMigratorUpgrade:
         assert out["queue_capacity"] == 8  # the existing value is preserved
         assert out["sentry_trace_id"] == ""  # backfilled by 06-16
 
-    def test_head_client_payload_is_returned_verbatim(self, migrator):
+    def test_head_client_payload_is_returned_verbatim(self, migrator) -> None:
         # A client already on head needs no upgrade; the only diff from
         # *original* is the discriminator filled in by the final
         # ``model_validate`` round-trip (mirroring ``downgrade``).
@@ -364,7 +364,7 @@ class TestSchemaVersionMigratorUpgrade:
         out = migrator.upgrade(dict(original), _MockBody, _LATEST_VERSION)
         assert out == {**original, "type": "MockBody"}
 
-    def test_upgrade_returns_dict(self, migrator):
+    def test_upgrade_returns_dict(self, migrator) -> None:
         # Unlike ``downgrade``, ``upgrade`` returns a plain dict (the
         # head shape ready for ``model_validate`` by the real decoder).
         out = migrator.upgrade({"ti_id": "t1"}, _MockBody, "3025-01-01")
@@ -388,18 +388,18 @@ class TestSchemaVersionMigratorVersionStringValidation:
             pytest.param("", id="empty-string"),
         ],
     )
-    def test_rejects_versions_not_in_bundle(self, migrator, bad_version):
+    def test_rejects_versions_not_in_bundle(self, migrator, bad_version) -> None:
         # The reimplementation validates only bundle membership; there is
         # no regex format check.  Any string absent from the bundle raises
         # ValueError with "not found in supervisor schema bundle".
         with pytest.raises(ValueError, match="not found in supervisor schema bundle"):
             migrator.downgrade(_MockBody(ti_id="t1"), bad_version)
 
-    def test_rejects_well_formed_date_not_in_bundle(self, migrator):
+    def test_rejects_well_formed_date_not_in_bundle(self, migrator) -> None:
         with pytest.raises(ValueError, match="not found in supervisor schema bundle"):
             migrator.downgrade(_MockBody(ti_id="t1"), "2999-01-01")
 
-    def test_rejects_version_not_in_bundle_for_upgrade(self, migrator):
+    def test_rejects_version_not_in_bundle_for_upgrade(self, migrator) -> None:
         with pytest.raises(ValueError, match="not found in supervisor schema bundle"):
             migrator.upgrade({"ti_id": "t1"}, _MockBody, "2999-01-01")
 
@@ -407,11 +407,11 @@ class TestSchemaVersionMigratorVersionStringValidation:
 class TestSchemaVersionMigratorConstructorValidation:
     """The ``supervisor_version`` constructor arg must be present in the bundle."""
 
-    def test_rejects_supervisor_version_not_in_bundle(self):
+    def test_rejects_supervisor_version_not_in_bundle(self) -> None:
         with pytest.raises(ValueError, match="not found in supervisor schema bundle"):
             SchemaVersionMigrator(bundle=_BUNDLE, supervisor_version="2999-01-01")
 
-    def test_accepts_any_dated_version_in_bundle(self):
+    def test_accepts_any_dated_version_in_bundle(self) -> None:
         for version in ("3025-01-01", "3026-04-17", _LATEST_VERSION):
             migrator = SchemaVersionMigrator(bundle=_BUNDLE, supervisor_version=version)
             assert migrator._supervisor_version == version
@@ -431,7 +431,7 @@ class TestSchemaVersionMigratorRespectsExplicitSupervisorVersion:
     inbound body is already shaped for *supervisor_version*.
     """
 
-    def test_upgrade_does_not_apply_changes_above_supervisor_anchor(self):
+    def test_upgrade_does_not_apply_changes_above_supervisor_anchor(self) -> None:
         migrator = SchemaVersionMigrator(bundle=_BUNDLE, supervisor_version="3026-04-17")
         out = migrator.upgrade({"ti_id": "t1"}, _MockBody, "3025-01-01")
         # The 04-17 backfill ran; the 06-16 backfill did not.
@@ -440,12 +440,12 @@ class TestSchemaVersionMigratorRespectsExplicitSupervisorVersion:
 
 
 class TestGetSchemaVersionMigrator:
-    def test_returns_singleton(self):
+    def test_returns_singleton(self) -> None:
         # The cached factory must return the same instance across calls
         # so callers can share state-free migrator instances cheaply.
         assert get_schema_version_migrator() is get_schema_version_migrator()
 
-    def test_is_bound_to_supervisor_bundle(self):
+    def test_is_bound_to_supervisor_bundle(self) -> None:
         # Sanity check: the singleton uses the real supervisor schema
         # bundle, not a mock one and not the execution-API HTTP bundle.
         # A regression here would silently detach the supervisor from
@@ -454,7 +454,7 @@ class TestGetSchemaVersionMigrator:
 
         assert get_schema_version_migrator()._bundle is bundle
 
-    def test_supervisor_version_defaults_to_real_bundle_head(self):
+    def test_supervisor_version_defaults_to_real_bundle_head(self) -> None:
         # The supervisor anchor must be the latest dated entry in the
         # real bundle -- never the head sentinel, never silently older.
         from airflow.sdk.execution_time.schema.versions import bundle
@@ -473,29 +473,29 @@ class TestResolveBodyClass:
             lambda: MOCK_REGISTRY,
         )
 
-    def test_non_dict_returns_none(self, mock_registry):
+    def test_non_dict_returns_none(self, mock_registry) -> None:
         assert resolve_body_class("not a dict") is None
         assert resolve_body_class(42) is None
         assert resolve_body_class(None) is None
         assert resolve_body_class(["type", "Foo"]) is None
 
-    def test_missing_type_key_returns_none(self, mock_registry):
+    def test_missing_type_key_returns_none(self, mock_registry) -> None:
         assert resolve_body_class({}) is None
         assert resolve_body_class({"ti_id": "x"}) is None
 
-    def test_non_string_type_value_returns_none(self, mock_registry):
+    def test_non_string_type_value_returns_none(self, mock_registry) -> None:
         assert resolve_body_class({"type": 123}) is None
         assert resolve_body_class({"type": None}) is None
         assert resolve_body_class({"type": ["_LangSdkRequest"]}) is None
 
-    def test_unknown_discriminator_returns_none(self, mock_registry):
+    def test_unknown_discriminator_returns_none(self, mock_registry) -> None:
         assert resolve_body_class({"type": "NoSuchModel"}) is None
 
-    def test_known_discriminator_returns_head_class(self, mock_registry):
+    def test_known_discriminator_returns_head_class(self, mock_registry) -> None:
         assert resolve_body_class({"type": "_LangSdkRequest"}) is _LangSdkRequest
         assert resolve_body_class({"type": "_SupervisorResponse"}) is _SupervisorResponse
 
-    def test_extra_fields_in_body_do_not_affect_resolution(self, mock_registry):
+    def test_extra_fields_in_body_do_not_affect_resolution(self, mock_registry) -> None:
         body = {"type": "_LangSdkRequest", "ti_id": "t1", "field_a": 7}
         assert resolve_body_class(body) is _LangSdkRequest
 
@@ -515,7 +515,7 @@ class TestLazyCadwynImport:
             "airflow.sdk.execution_time.supervisor",
         ],
     )
-    def test_importing_worker_path_does_not_load_cadwyn(self, module):
+    def test_importing_worker_path_does_not_load_cadwyn(self, module) -> None:
         code = (
             f"import sys; import {module}; "
             "loaded = sorted(m for m in sys.modules if m.partition('.')[0] in ('cadwyn', 'cadwyn_core')); "
@@ -524,7 +524,7 @@ class TestLazyCadwynImport:
         )
         subprocess.run([sys.executable, "-c", code], check=True, capture_output=True, text=True)
 
-    def test_accessing_bundle_loads_cadwyn_core_only(self):
+    def test_accessing_bundle_loads_cadwyn_core_only(self) -> None:
         # The foreign-SDK migration path does need cadwyn_core; accessing the bundle is where it loads.
         code = (
             "import sys; from airflow.sdk.execution_time.schema import bundle; "
@@ -619,12 +619,12 @@ class TestRealBundleArgBindingsDowngrade:
     def real_migrator(self) -> SchemaVersionMigrator:
         return get_schema_version_migrator()
 
-    def test_downgrade_strips_arg_bindings_for_previous_version(self, real_migrator, startup_details):
+    def test_downgrade_strips_arg_bindings_for_previous_version(self, real_migrator, startup_details) -> None:
         out = real_migrator.downgrade(startup_details, "2026-06-16").model_dump()
         assert "arg_bindings" not in out["ti_context"]
 
     @pytest.mark.parametrize("version", ["2026-06-16", "2026-10-30"])
-    def test_loop_context_follows_supervisor_version(self, real_migrator, startup_details, version):
+    def test_loop_context_follows_supervisor_version(self, real_migrator, startup_details, version) -> None:
         startup_details.ti_context.loop = LoopContext(
             node_id="body",
             index=2,
@@ -697,17 +697,17 @@ class TestRealBundleRetryReason:
     def real_migrator(self) -> SchemaVersionMigrator:
         return get_schema_version_migrator()
 
-    def test_downgrade_strips_retry_reason_for_previous_version(self, real_migrator):
+    def test_downgrade_strips_retry_reason_for_previous_version(self, real_migrator) -> None:
         msg = TaskState(state=TaskInstanceState.FAILED, retry_reason="auth error, do not retry")
         out = real_migrator.downgrade(msg, "2026-06-16").model_dump()
         assert "retry_reason" not in out
 
-    def test_downgrade_keeps_retry_reason_at_head(self, real_migrator):
+    def test_downgrade_keeps_retry_reason_at_head(self, real_migrator) -> None:
         msg = TaskState(state=TaskInstanceState.FAILED, retry_reason="auth error, do not retry")
         out = real_migrator.downgrade(msg, "2026-10-30").model_dump()
         assert out["retry_reason"] == "auth error, do not retry"
 
-    def test_upgrade_fills_missing_retry_reason_with_none(self, real_migrator):
+    def test_upgrade_fills_missing_retry_reason_with_none(self, real_migrator) -> None:
         body = {"type": "TaskState", "state": "failed", "end_date": None, "rendered_map_index": None}
         out = real_migrator.upgrade(body, TaskState, "2026-06-16")
         assert out["retry_reason"] is None
@@ -720,7 +720,7 @@ class TestRealBundleAssetDescription:
         ("version", "expected"),
         [("2026-12-01", {}), ("2027-02-28", {"description": "One row per order"})],
     )
-    def test_description_follows_supervisor_version(self, version, expected):
+    def test_description_follows_supervisor_version(self, version, expected) -> None:
         msg = AssetResult(
             name="orders", uri="s3://bucket/orders", group="asset", description="One row per order"
         )
@@ -745,7 +745,7 @@ class TestRealBundleXComBackendError:
             pytest.param("2026-06-16", ErrorType.GENERIC_ERROR, id="oldest"),
         ],
     )
-    def test_downgrade_reports_the_error_the_version_knows(self, real_migrator, version, expected):
+    def test_downgrade_reports_the_error_the_version_knows(self, real_migrator, version, expected) -> None:
         msg = ErrorResponse(error=ErrorType.XCOM_BACKEND_ERROR, detail={"message": "backend refused"})
 
         out = real_migrator.downgrade(msg, version)
@@ -805,10 +805,10 @@ class TestRealBundleFirstTaskRescheduleStartDate:
     def real_migrator(self) -> SchemaVersionMigrator:
         return get_schema_version_migrator()
 
-    def test_downgrade_strips_field_for_previous_version(self, real_migrator, startup_details):
+    def test_downgrade_strips_field_for_previous_version(self, real_migrator, startup_details) -> None:
         out = real_migrator.downgrade(startup_details, "2026-06-16").model_dump()
         assert "first_task_reschedule_start_date" not in out["ti_context"]
 
-    def test_head_version_keeps_field(self, real_migrator, startup_details):
+    def test_head_version_keeps_field(self, real_migrator, startup_details) -> None:
         out = real_migrator.downgrade(startup_details, "2026-10-30")
         assert out.ti_context.first_task_reschedule_start_date == self.FIRST_RESCHEDULE

@@ -23,20 +23,20 @@ from airflow.providers.apache.spark.operators.spark_pipelines import SparkPipeli
 
 
 class TestSparkPipelinesOperator:
-    def test_init_with_run_command(self):
+    def test_init_with_run_command(self) -> None:
         operator = SparkPipelinesOperator(
             task_id="test_task", pipeline_spec="test_pipeline.yml", pipeline_command="run"
         )
         assert operator.pipeline_spec == "test_pipeline.yml"
         assert operator.pipeline_command == "run"
 
-    def test_init_with_dry_run_command(self):
+    def test_init_with_dry_run_command(self) -> None:
         operator = SparkPipelinesOperator(
             task_id="test_task", pipeline_spec="test_pipeline.yml", pipeline_command="dry-run"
         )
         assert operator.pipeline_command == "dry-run"
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         expected_fields = (
             "pipeline_spec",
             "conf",
@@ -47,7 +47,7 @@ class TestSparkPipelinesOperator:
         operator = SparkPipelinesOperator(task_id="test_task")
         assert operator.template_fields == expected_fields
 
-    def test_execute(self):
+    def test_execute(self) -> None:
         mock_hook = MagicMock()
 
         with patch.object(SparkPipelinesOperator, "hook", mock_hook):
@@ -60,7 +60,7 @@ class TestSparkPipelinesOperator:
 
             mock_hook.submit_pipeline.assert_called_once()
 
-    def test_on_kill(self):
+    def test_on_kill(self) -> None:
         mock_hook = MagicMock()
 
         with patch.object(SparkPipelinesOperator, "hook", mock_hook):
@@ -70,7 +70,7 @@ class TestSparkPipelinesOperator:
 
             mock_hook.on_kill.assert_called_once()
 
-    def test_get_hook(self):
+    def test_get_hook(self) -> None:
         operator = SparkPipelinesOperator(
             task_id="test_task",
             pipeline_spec="test_pipeline.yml",
@@ -107,7 +107,7 @@ class TestSparkPipelinesOperator:
     @patch(
         "airflow.providers.apache.spark.operators.spark_pipelines.inject_parent_job_information_into_spark_properties"
     )
-    def test_execute_with_openlineage_parent_job_info(self, mock_inject_parent):
+    def test_execute_with_openlineage_parent_job_info(self, mock_inject_parent) -> None:
         mock_hook = MagicMock()
 
         with patch.object(SparkPipelinesOperator, "hook", mock_hook):
@@ -132,7 +132,7 @@ class TestSparkPipelinesOperator:
     @patch(
         "airflow.providers.apache.spark.operators.spark_pipelines.inject_transport_information_into_spark_properties"
     )
-    def test_execute_with_openlineage_transport_info(self, mock_inject_transport):
+    def test_execute_with_openlineage_transport_info(self, mock_inject_transport) -> None:
         mock_hook = MagicMock()
 
         with patch.object(SparkPipelinesOperator, "hook", mock_hook):

@@ -56,7 +56,7 @@ def build_trigger(refresh_id: str | None = REFRESH_ID) -> AzureAnalysisServicesR
 
 
 class TestAzureAnalysisServicesRefreshTrigger:
-    def test_serializes_all_arguments(self):
+    def test_serializes_all_arguments(self) -> None:
         trigger = build_trigger()
 
         classpath, arguments = trigger.serialize()
@@ -75,7 +75,7 @@ class TestAzureAnalysisServicesRefreshTrigger:
             "request_timeout": REQUEST_TIMEOUT,
         }
 
-    def test_rejects_invalid_poke_interval(self):
+    def test_rejects_invalid_poke_interval(self) -> None:
         with pytest.raises(ValueError, match="poke_interval must be greater than zero"):
             AzureAnalysisServicesRefreshTrigger(
                 conn_id=CONN_ID,
@@ -85,7 +85,7 @@ class TestAzureAnalysisServicesRefreshTrigger:
                 poke_interval=0,
             )
 
-    def test_rejects_invalid_request_timeout(self):
+    def test_rejects_invalid_request_timeout(self) -> None:
         with pytest.raises(ValueError, match="request_timeout must be greater than zero"):
             AzureAnalysisServicesRefreshTrigger(
                 conn_id=CONN_ID,
@@ -97,7 +97,7 @@ class TestAzureAnalysisServicesRefreshTrigger:
 
     @mock.patch(f"{MODULE}.AzureAnalysisServicesHook", autospec=True)
     @pytest.mark.asyncio
-    async def test_emits_success_event(self, hook_class):
+    async def test_emits_success_event(self, hook_class) -> None:
         hook = hook_class.return_value
         hook.wait_for_refresh.return_value = AzureAnalysisServicesRefreshStatus.SUCCEEDED
 
@@ -127,7 +127,7 @@ class TestAzureAnalysisServicesRefreshTrigger:
     @pytest.mark.parametrize("status", sorted(AzureAnalysisServicesRefreshStatus.FAILURE_STATUSES))
     @mock.patch(f"{MODULE}.AzureAnalysisServicesHook", autospec=True)
     @pytest.mark.asyncio
-    async def test_emits_error_event_for_failure_status(self, hook_class, status):
+    async def test_emits_error_event_for_failure_status(self, hook_class, status) -> None:
         hook_class.return_value.wait_for_refresh.return_value = status
 
         events = [event async for event in build_trigger().run()]
@@ -145,7 +145,7 @@ class TestAzureAnalysisServicesRefreshTrigger:
 
     @mock.patch(f"{MODULE}.AzureAnalysisServicesHook", autospec=True)
     @pytest.mark.asyncio
-    async def test_triggers_refresh_and_yields_without_polling(self, hook_class):
+    async def test_triggers_refresh_and_yields_without_polling(self, hook_class) -> None:
         hook = hook_class.return_value
         hook.trigger_refresh.return_value = REFRESH_ID
 
@@ -170,7 +170,7 @@ class TestAzureAnalysisServicesRefreshTrigger:
 
     @mock.patch(f"{MODULE}.AzureAnalysisServicesHook", autospec=True)
     @pytest.mark.asyncio
-    async def test_skips_trigger_when_refresh_id_provided(self, hook_class):
+    async def test_skips_trigger_when_refresh_id_provided(self, hook_class) -> None:
         hook = hook_class.return_value
         hook.wait_for_refresh.return_value = AzureAnalysisServicesRefreshStatus.SUCCEEDED
 
@@ -180,7 +180,7 @@ class TestAzureAnalysisServicesRefreshTrigger:
 
     @mock.patch(f"{MODULE}.AzureAnalysisServicesHook", autospec=True)
     @pytest.mark.asyncio
-    async def test_emits_error_event_when_trigger_refresh_fails(self, hook_class):
+    async def test_emits_error_event_when_trigger_refresh_fails(self, hook_class) -> None:
         hook_class.return_value.trigger_refresh.side_effect = AzureAnalysisServicesRefreshException(
             "Failed to authenticate with Azure Analysis Services"
         )
@@ -201,7 +201,7 @@ class TestAzureAnalysisServicesRefreshTrigger:
     @pytest.mark.parametrize("fails", [False, True])
     @mock.patch(f"{MODULE}.AzureAnalysisServicesHook", autospec=True)
     @pytest.mark.asyncio
-    async def test_closes_hook_on_exit(self, hook_class, fails):
+    async def test_closes_hook_on_exit(self, hook_class, fails) -> None:
         hook = hook_class.return_value
         if fails:
             hook.wait_for_refresh.side_effect = AzureAnalysisServicesRefreshException("boom")
@@ -214,7 +214,7 @@ class TestAzureAnalysisServicesRefreshTrigger:
 
     @mock.patch(f"{MODULE}.AzureAnalysisServicesHook", autospec=True)
     @pytest.mark.asyncio
-    async def test_converts_hook_exception_to_error_event(self, hook_class):
+    async def test_converts_hook_exception_to_error_event(self, hook_class) -> None:
         hook_class.return_value.wait_for_refresh.side_effect = AzureAnalysisServicesRefreshException(
             "API unavailable"
         )
@@ -234,7 +234,7 @@ class TestAzureAnalysisServicesRefreshTrigger:
 
     @mock.patch(f"{MODULE}.AzureAnalysisServicesHook", autospec=True)
     @pytest.mark.asyncio
-    async def test_uses_exception_class_name_when_message_is_empty(self, hook_class):
+    async def test_uses_exception_class_name_when_message_is_empty(self, hook_class) -> None:
         hook_class.return_value.wait_for_refresh.side_effect = RuntimeError()
 
         events = [event async for event in build_trigger().run()]
@@ -243,7 +243,7 @@ class TestAzureAnalysisServicesRefreshTrigger:
 
 
 class TestValidateRefreshEvent:
-    def test_returns_refresh_id_for_success(self):
+    def test_returns_refresh_id_for_success(self) -> None:
         event = {
             "status": "success",
             "refresh_status": AzureAnalysisServicesRefreshStatus.SUCCEEDED,
@@ -254,16 +254,16 @@ class TestValidateRefreshEvent:
         assert validate_refresh_event(event) == REFRESH_ID
 
     @pytest.mark.parametrize("event", [None, [], "event"])
-    def test_rejects_non_dictionary_event(self, event):
+    def test_rejects_non_dictionary_event(self, event) -> None:
         with pytest.raises(AzureAnalysisServicesRefreshException, match="valid event"):
             validate_refresh_event(event)
 
     @pytest.mark.parametrize("refresh_id", [None, "", 1])
-    def test_rejects_invalid_refresh_id(self, refresh_id):
+    def test_rejects_invalid_refresh_id(self, refresh_id) -> None:
         with pytest.raises(AzureAnalysisServicesRefreshException, match="valid refresh ID"):
             validate_refresh_event({"status": "success", "refresh_id": refresh_id})
 
-    def test_raises_error_event_message(self):
+    def test_raises_error_event_message(self) -> None:
         with pytest.raises(AzureAnalysisServicesRefreshException, match="refresh failed"):
             validate_refresh_event(
                 {
@@ -275,7 +275,7 @@ class TestValidateRefreshEvent:
             )
 
     @pytest.mark.parametrize("message", [None, "", 1])
-    def test_raises_fallback_for_error_without_message(self, message):
+    def test_raises_fallback_for_error_without_message(self, message) -> None:
         with pytest.raises(AzureAnalysisServicesRefreshException, match="refresh failed"):
             validate_refresh_event(
                 {
@@ -286,7 +286,7 @@ class TestValidateRefreshEvent:
                 }
             )
 
-    def test_raises_error_message_when_refresh_id_absent(self):
+    def test_raises_error_message_when_refresh_id_absent(self) -> None:
         # A POST that fails before a refresh exists yields no ID; the message is the only diagnostic.
         with pytest.raises(AzureAnalysisServicesRefreshException, match="Failed to authenticate"):
             validate_refresh_event(
@@ -298,18 +298,18 @@ class TestValidateRefreshEvent:
                 }
             )
 
-    def test_rejects_unknown_event_status(self):
+    def test_rejects_unknown_event_status(self) -> None:
         with pytest.raises(AzureAnalysisServicesRefreshException, match="unknown event status"):
             validate_refresh_event({"status": "unknown", "refresh_id": REFRESH_ID})
 
-    def test_base_validator_accepts_null_refresh_status(self):
+    def test_base_validator_accepts_null_refresh_status(self) -> None:
         event = {"status": "success", "refresh_status": None, "refresh_id": REFRESH_ID}
 
         assert validate_refresh_event(event) == REFRESH_ID
         with pytest.raises(AzureAnalysisServicesRefreshException, match="unexpected refresh status"):
             validate_completed_refresh_event(event)
 
-    def test_completed_validator_returns_refresh_id(self):
+    def test_completed_validator_returns_refresh_id(self) -> None:
         assert (
             validate_completed_refresh_event(
                 {
@@ -325,7 +325,7 @@ class TestValidateRefreshEvent:
         "refresh_status",
         [None, AzureAnalysisServicesRefreshStatus.IN_PROGRESS, AzureAnalysisServicesRefreshStatus.FAILED],
     )
-    def test_completed_validator_rejects_non_success_refresh_status(self, refresh_status):
+    def test_completed_validator_rejects_non_success_refresh_status(self, refresh_status) -> None:
         with pytest.raises(AzureAnalysisServicesRefreshException, match="unexpected refresh status"):
             validate_completed_refresh_event(
                 {

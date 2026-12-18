@@ -30,7 +30,7 @@ RELEASE_NAME = "test-extra-configmaps-secrets"
 class TestExtraConfigMapsSecrets:
     """Tests extra configmaps and secrets."""
 
-    def test_extra_configmaps(self):
+    def test_extra_configmaps(self) -> None:
         values_str = textwrap.dedent(
             """
             extraConfigMaps:
@@ -63,7 +63,7 @@ class TestExtraConfigMapsSecrets:
             configmap_obj = k8s_objects_by_key[expected_key]
             assert configmap_obj["data"] == expected_data
 
-    def test_extra_secrets(self):
+    def test_extra_secrets(self) -> None:
         values_str = textwrap.dedent(
             """
             extraSecrets:
@@ -131,7 +131,7 @@ class TestExtraConfigMapsSecrets:
             assert configmap_obj["data"] == expected_data
             assert configmap_obj["stringData"] == expected_string_data
 
-    def test_extra_configmaps_secrets_labels(self):
+    def test_extra_configmaps_secrets_labels(self) -> None:
         k8s_objects = render_chart(
             name=RELEASE_NAME,
             values={
@@ -160,7 +160,7 @@ class TestExtraConfigMapsSecrets:
             ({"label1": "value1", "label2": "value2"}, {"label3": "value3", "label4": "value4"}),
         ],
     )
-    def test_extra_configmaps_secrets_additional_labels(self, chart_labels, local_labels):
+    def test_extra_configmaps_secrets_additional_labels(self, chart_labels, local_labels) -> None:
         k8s_objects = render_chart(
             name=RELEASE_NAME,
             values={
@@ -189,7 +189,7 @@ class TestExtraConfigMapsSecrets:
         for k8s_object in k8s_objects:
             assert k8s_object["metadata"]["labels"] == {**common_labels, **chart_labels, **local_labels}
 
-    def test_extra_configmaps_secrets_additional_annotations(self):
+    def test_extra_configmaps_secrets_additional_annotations(self) -> None:
         k8s_objects = render_chart(
             name=RELEASE_NAME,
             values={
@@ -219,7 +219,7 @@ class TestExtraConfigMapsSecrets:
         for k8s_object in k8s_objects:
             assert k8s_object["metadata"]["annotations"] == expected_annotations
 
-    def test_extra_configmaps_secrets_disable_helm_hooks(self):
+    def test_extra_configmaps_secrets_disable_helm_hooks(self) -> None:
         k8s_objects = render_chart(
             name=RELEASE_NAME,
             values={

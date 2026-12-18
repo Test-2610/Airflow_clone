@@ -148,7 +148,7 @@ def test_callback_delivery_uses_the_real_child_outcome(api_manager, body, confir
         assert manager.work_source.has_outstanding_work()
 
 
-def test_shutdown_acknowledges_only_the_started_callback_it_interrupts(api_manager):
+def test_shutdown_acknowledges_only_the_started_callback_it_interrupts(api_manager) -> None:
     manager, client, bundle = api_manager
     path = bundle.path / "callback.py"
     path.write_text(
@@ -668,7 +668,7 @@ def test_failed_bundle_claims_allow_healthy_priority_work_then_resume(
 @mock.patch.object(
     DagFileProcessorManager, "_find_files_in_bundle", autospec=True, side_effect=OSError("unavailable")
 )
-def test_failed_listings_keep_claims_while_the_listing_backs_off(find_files, clock, api_manager):
+def test_failed_listings_keep_claims_while_the_listing_backs_off(find_files, clock, api_manager) -> None:
     manager, client, bundle = api_manager
     manager.bundle_refresh_check_interval = 5
     bundle.refresh_interval = 3600
@@ -839,7 +839,7 @@ def test_priority_claims_on_an_archive_with_a_dropped_member_are_settled(
 
 
 @pytest.mark.parametrize("stage", ["running", "publishing", "acknowledging", "stale"])
-def test_failed_bundle_only_suspends_priority_claims_without_active_attempts(api_manager, stage):
+def test_failed_bundle_only_suspends_priority_claims_without_active_attempts(api_manager, stage) -> None:
     manager, client, bundle = api_manager
     manager._parallelism = 1
     manager._bundles_needing_refresh.add(bundle.name)
@@ -932,7 +932,7 @@ def test_callback_preparation_logs_retry_and_identifies_expired_work(
     autospec=True,
     side_effect=ValidationError.from_exception_data("DagParseResultBody", []),
 )
-def test_unreportable_failed_parse_releases_its_priority_claim(build_report, api_manager):
+def test_unreportable_failed_parse_releases_its_priority_claim(build_report, api_manager) -> None:
     manager, client, bundle = api_manager
     work = make_work(bundle.name)
     client.claim_work.return_value = [work]
@@ -952,7 +952,7 @@ def test_unreportable_failed_parse_releases_its_priority_claim(build_report, api
     assert not get_api_work_source(manager)._priority_claims
 
 
-def test_shutdown_keeps_pinned_callback_blocked_before_invocation(api_manager, bundle_storage):
+def test_shutdown_keeps_pinned_callback_blocked_before_invocation(api_manager, bundle_storage) -> None:
     manager, client, bundle = api_manager
     dag_path = bundle.path / "locked.py"
     dag_path.write_text(

@@ -69,7 +69,7 @@ TASK_MAP = {
 logger = logging.getLogger(__name__)
 
 
-def test_get_databricks_task_ids():
+def test_get_databricks_task_ids() -> None:
     result = get_databricks_task_ids(GROUP_ID, TASK_MAP, LOG)
 
     expected_ids = ["task_key1", "task_key2"]
@@ -77,7 +77,7 @@ def test_get_databricks_task_ids():
 
 
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Test only for Airflow < 3.0")
-def test_get_dagrun_airflow2():
+def test_get_dagrun_airflow2() -> None:
     from airflow.providers.databricks.plugins.databricks_workflow import _get_dagrun
 
     session = MagicMock()
@@ -90,7 +90,7 @@ def test_get_dagrun_airflow2():
 
 
 @patch("airflow.providers.databricks.plugins.databricks_workflow.DatabricksHook")
-def test_repair_task(mock_databricks_hook):
+def test_repair_task(mock_databricks_hook) -> None:
     mock_hook_instance = mock_databricks_hook.return_value
     mock_hook_instance.get_latest_repair_id.return_value = 100
     mock_hook_instance.repair_run.return_value = 200
@@ -106,7 +106,7 @@ def test_repair_task(mock_databricks_hook):
 
 
 @patch("airflow.providers.databricks.plugins.databricks_workflow.DatabricksHook")
-def test_repair_task_with_params(mock_databricks_hook):
+def test_repair_task_with_params(mock_databricks_hook) -> None:
     mock_hook_instance = mock_databricks_hook.return_value
     mock_hook_instance.get_latest_repair_id.return_value = 100
     mock_hook_instance.repair_run.return_value = 200
@@ -136,7 +136,7 @@ def test_repair_task_with_params(mock_databricks_hook):
     mock_hook_instance.repair_run.assert_called_once_with(expected_payload)
 
 
-def test_get_launch_task_id_no_launch_task():
+def test_get_launch_task_id_no_launch_task() -> None:
     task_group = MagicMock(get_child_by_label=MagicMock(side_effect=KeyError))
     task_group.parent_group = None
 
@@ -144,7 +144,7 @@ def test_get_launch_task_id_no_launch_task():
         get_launch_task_id(task_group)
 
 
-def test_get_launch_task_key():
+def test_get_launch_task_key() -> None:
     result = _get_launch_task_key(TASK_INSTANCE_KEY, "launch_task")
 
     assert isinstance(result, TaskInstanceKey)
@@ -155,7 +155,7 @@ def test_get_launch_task_key():
 
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Test only for Airflow < 3.0")
 @pytest.mark.db_test
-def test_get_task_instance_airflow2():
+def test_get_task_instance_airflow2() -> None:
     from airflow.providers.databricks.plugins.databricks_workflow import get_task_instance
     from airflow.www.app import create_app
 
@@ -180,7 +180,7 @@ def test_get_task_instance_airflow2():
 
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Test only for Airflow < 3.0")
 @pytest.mark.db_test
-def test_get_return_url_dag_id_run_id_airflow2():
+def test_get_return_url_dag_id_run_id_airflow2() -> None:
     from airflow.www.app import create_app
 
     dag_id = "example_dag"
@@ -196,7 +196,7 @@ def test_get_return_url_dag_id_run_id_airflow2():
 
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Test only for Airflow < 3.0")
 @pytest.mark.db_test
-def test_workflow_job_run_link_airflow2():
+def test_workflow_job_run_link_airflow2() -> None:
     from airflow.www.app import create_app
 
     app = create_app(testing=True)
@@ -240,7 +240,7 @@ def test_workflow_job_run_link_airflow2():
     RUNNING_TESTS_AGAINST_AIRFLOW_PACKAGES, reason="Web plugin test doesn't work when not against sources"
 )
 @pytest.mark.db_test
-def test_workflow_job_repair_single_failed_link_airflow2():
+def test_workflow_job_repair_single_failed_link_airflow2() -> None:
     from airflow.www.app import create_app
 
     app = create_app(testing=True)
@@ -279,17 +279,17 @@ def plugin():
     return DatabricksWorkflowPlugin()
 
 
-def test_plugin_is_airflow_plugin(plugin):
+def test_plugin_is_airflow_plugin(plugin) -> None:
     assert isinstance(plugin, AirflowPlugin)
 
 
-def test_operator_extra_links(plugin):
+def test_operator_extra_links(plugin) -> None:
     for link in plugin.operator_extra_links:
         assert hasattr(link, "get_link")
 
 
 @pytest.mark.skipif(AIRFLOW_V_3_0_PLUS, reason="Test only for Airflow < 3.0")
-def test_appbuilder_views_airflow2(plugin):
+def test_appbuilder_views_airflow2(plugin) -> None:
     assert plugin.appbuilder_views is not None
     assert len(plugin.appbuilder_views) == 1
 
@@ -321,7 +321,7 @@ def _patched_create_session(dag_run, run_task_ids=("grp.nb",)):
 class TestDatabricksWorkflowPluginAirflow3:
     """Test Databricks Workflow Plugin functionality specific to Airflow 3.1+."""
 
-    def test_plugin_operator_extra_links_include_repair(self):
+    def test_plugin_operator_extra_links_include_repair(self) -> None:
         """All three extra links (incl. repair) are registered in Airflow 3.x."""
         plugin = DatabricksWorkflowPlugin()
 
@@ -332,7 +332,7 @@ class TestDatabricksWorkflowPluginAirflow3:
             "WorkflowJobRepairSingleTaskLink",
         }
 
-    def test_plugin_registers_fastapi_repair_app(self):
+    def test_plugin_registers_fastapi_repair_app(self) -> None:
         """Repair is served by a FastAPI app (not Flask-AppBuilder) in Airflow 3.1+."""
         plugin = DatabricksWorkflowPlugin()
 
@@ -342,7 +342,7 @@ class TestDatabricksWorkflowPluginAirflow3:
         assert app["url_prefix"] == REPAIR_URL_PREFIX
         assert app["app"] is not None
 
-    def test_build_repair_url_single_task(self):
+    def test_build_repair_url_single_task(self) -> None:
         """The URL carries only Airflow identifiers — never the Databricks conn/run/task keys."""
         url = _build_repair_url("my_dag", "run 1", "grp.launch", task_id="grp.nb")
         assert url.startswith(f"{REPAIR_URL_PREFIX}/my_dag/run%201")
@@ -353,7 +353,7 @@ class TestDatabricksWorkflowPluginAirflow3:
         assert "databricks_conn_id" not in url
         assert "databricks_run_id" not in url
 
-    def test_build_repair_url_repair_all(self):
+    def test_build_repair_url_repair_all(self) -> None:
         url = _build_repair_url("my_dag", "run1", "grp.launch", repair_all=True)
         assert url.startswith(f"{REPAIR_URL_PREFIX}/my_dag/run1")
         assert "://" not in url
@@ -361,7 +361,7 @@ class TestDatabricksWorkflowPluginAirflow3:
         assert "launch_task_id=grp.launch" in url
         assert "&task_id=" not in url
 
-    def test_build_repair_url_uses_base_url_path_only(self):
+    def test_build_repair_url_uses_base_url_path_only(self) -> None:
         from tests_common.test_utils.config import conf_vars
 
         with conf_vars({("api", "base_url"): "https://host.example/airflow"}):
@@ -370,14 +370,14 @@ class TestDatabricksWorkflowPluginAirflow3:
         assert "https://" not in url
         assert "host.example" not in url
 
-    def test_repair_all_link_points_at_own_launch_task(self):
+    def test_repair_all_link_points_at_own_launch_task(self) -> None:
         ti_key = TaskInstanceKey(dag_id="my_dag", task_id="grp.launch", run_id="run 1", try_number=1)
         url = WorkflowJobRepairAllFailedLink().get_link(Mock(spec=BaseOperator), ti_key=ti_key)
         assert url.startswith(f"{REPAIR_URL_PREFIX}/my_dag/run%201?")
         assert "repair_all=true" in url
         assert "launch_task_id=grp.launch" in url
 
-    def test_single_task_link_points_at_group_launch_task(self):
+    def test_single_task_link_points_at_group_launch_task(self) -> None:
         operator = Mock(spec=BaseOperator)
         operator.task_group = Mock(spec=TaskGroup)
         operator.task_group.get_child_by_label.return_value = Mock(spec=BaseOperator, task_id="grp.launch")
@@ -390,10 +390,10 @@ class TestDatabricksWorkflowPluginAirflow3:
         assert "repair_all" not in url
 
     @pytest.mark.parametrize("link", [WorkflowJobRepairAllFailedLink(), WorkflowJobRepairSingleTaskLink()])
-    def test_repair_link_empty_without_ti_key(self, link):
+    def test_repair_link_empty_without_ti_key(self, link) -> None:
         assert link.get_link(Mock(spec=BaseOperator), ti_key=None) == ""
 
-    def test_get_confirmation_page_does_not_mutate(self):
+    def test_get_confirmation_page_does_not_mutate(self) -> None:
         """GET renders a read-only confirmation form and never repairs or clears."""
         from fastapi.testclient import TestClient
 
@@ -422,7 +422,7 @@ class TestDatabricksWorkflowPluginAirflow3:
         finally:
             m.repair_app.dependency_overrides.clear()
 
-    def test_confirmation_page_escapes_identifiers(self):
+    def test_confirmation_page_escapes_identifiers(self) -> None:
         """Untrusted path/query identifiers are HTML-escaped on the confirmation page."""
         from fastapi.testclient import TestClient
 
@@ -442,7 +442,7 @@ class TestDatabricksWorkflowPluginAirflow3:
         finally:
             m.repair_app.dependency_overrides.clear()
 
-    def test_post_repairs_clears_and_redirects(self):
+    def test_post_repairs_clears_and_redirects(self) -> None:
         """POST resolves failed tasks from live Databricks state, repairs, clears, and redirects."""
         from fastapi.testclient import TestClient
 
@@ -483,7 +483,7 @@ class TestDatabricksWorkflowPluginAirflow3:
         finally:
             m.repair_app.dependency_overrides.clear()
 
-    def test_post_returns_502_on_databricks_error_without_leaking_detail(self):
+    def test_post_returns_502_on_databricks_error_without_leaking_detail(self) -> None:
         """A Databricks/hook failure surfaces as a clean 502 that does not echo the exception."""
         from fastapi.testclient import TestClient
 
@@ -518,7 +518,7 @@ class TestDatabricksWorkflowPluginAirflow3:
         finally:
             m.repair_app.dependency_overrides.clear()
 
-    def test_post_single_task_uses_explicit_key_from_map(self):
+    def test_post_single_task_uses_explicit_key_from_map(self) -> None:
         """Single-task repair resolves the task's real Databricks key from the launch task_key_map."""
         from fastapi.testclient import TestClient
 
@@ -550,7 +550,7 @@ class TestDatabricksWorkflowPluginAirflow3:
         finally:
             m.repair_app.dependency_overrides.clear()
 
-    def test_post_single_task_falls_back_to_md5_for_legacy_runs(self):
+    def test_post_single_task_falls_back_to_md5_for_legacy_runs(self) -> None:
         """A run launched before task_key_map existed (empty map) falls back to md5(dag_id__task_id)."""
         import hashlib
 
@@ -582,7 +582,7 @@ class TestDatabricksWorkflowPluginAirflow3:
         finally:
             m.repair_app.dependency_overrides.clear()
 
-    def test_post_single_task_404_when_task_not_in_run(self):
+    def test_post_single_task_404_when_task_not_in_run(self) -> None:
         """The target task is checked against the run's TaskInstance rows, before touching Databricks."""
         from fastapi.testclient import TestClient
 
@@ -616,7 +616,7 @@ class TestDatabricksWorkflowPluginAirflow3:
         finally:
             m.repair_app.dependency_overrides.clear()
 
-    def test_store_databricks_job_run_link_function_works(self):
+    def test_store_databricks_job_run_link_function_works(self) -> None:
         """Test that store_databricks_job_run_link works correctly in Airflow 3.x."""
         ti_mock = Mock()
         ti_mock.xcom_push = Mock()
@@ -646,7 +646,7 @@ class TestDatabricksWorkflowPluginAirflow3:
             assert "67890" in call_args[1]["value"]
             assert ti_mock.xcom_push.call_count == 1
 
-    def test_workflow_job_run_link_uses_xcom(self):
+    def test_workflow_job_run_link_uses_xcom(self) -> None:
         """Test that WorkflowJobRunLink.get_link uses XCom in Airflow 3.x."""
         link = WorkflowJobRunLink()
         operator = Mock()
@@ -663,7 +663,7 @@ class TestDatabricksWorkflowPluginAirflow3:
 
             assert result == expected_link
 
-    def test_store_databricks_job_run_link_exception_handling(self):
+    def test_store_databricks_job_run_link_exception_handling(self) -> None:
         """Test that exceptions are properly handled in store_databricks_job_run_link."""
         ti_mock = Mock()
         ti_mock.xcom_push = Mock()
@@ -687,7 +687,7 @@ class TestDatabricksWorkflowPluginAirflow3:
             # Verify no XCom was pushed due to the exception
             ti_mock.xcom_push.assert_not_called()
 
-    def test_post_repair_all_warns_on_unmapped_keys(self):
+    def test_post_repair_all_warns_on_unmapped_keys(self) -> None:
         from fastapi.testclient import TestClient
 
         from airflow.providers.databricks.plugins import databricks_workflow as m
@@ -724,7 +724,7 @@ class TestDatabricksWorkflowPluginAirflow3:
         finally:
             m.repair_app.dependency_overrides.clear()
 
-    def test_post_redirect_includes_api_root_path(self):
+    def test_post_redirect_includes_api_root_path(self) -> None:
         from fastapi.testclient import TestClient
 
         from airflow.providers.databricks.plugins import databricks_workflow as m
@@ -790,7 +790,7 @@ class TestDatabricksWorkflowPluginAirflow3:
         assert after["repaired"] is None
         assert after["downstream"] is None
 
-    def test_clear_repaired_and_downstream_noop_without_tasks(self):
+    def test_clear_repaired_and_downstream_noop_without_tasks(self) -> None:
         from airflow.providers.databricks.plugins import databricks_workflow as m
 
         dag = Mock(spec=["partial_subset", "clear"])
@@ -799,7 +799,7 @@ class TestDatabricksWorkflowPluginAirflow3:
         dag.clear.assert_not_called()
 
     @pytest.mark.db_test
-    def test_repair_links_survive_serialized_dag_round_trip(self, dag_maker, session):
+    def test_repair_links_survive_serialized_dag_round_trip(self, dag_maker, session) -> None:
         """After serialization the API server renders the repair URLs the worker pushed to XCom."""
         from airflow.models.serialized_dag import SerializedDagModel
         from airflow.models.xcom import XComModel
@@ -845,7 +845,7 @@ class TestDatabricksWorkflowPluginAirflow3:
 class TestDatabricksWorkflowPluginAirflow2:
     """Test Databricks Workflow Plugin functionality specific to Airflow 2.x."""
 
-    def test_plugin_operator_extra_links_full_functionality(self):
+    def test_plugin_operator_extra_links_full_functionality(self) -> None:
         """Test that all operator_extra_links are present in Airflow 2.x."""
         plugin = DatabricksWorkflowPlugin()
 
@@ -856,7 +856,7 @@ class TestDatabricksWorkflowPluginAirflow2:
         # Should have repair links in 2.x
         assert any("Repair" in link_type for link_type in link_types)
 
-    def test_plugin_has_appbuilder_views(self):
+    def test_plugin_has_appbuilder_views(self) -> None:
         """Test that appbuilder_views are configured for repair functionality in Airflow 2.x."""
         plugin = DatabricksWorkflowPlugin()
 
@@ -864,7 +864,7 @@ class TestDatabricksWorkflowPluginAirflow2:
         assert hasattr(plugin, "appbuilder_views")
         assert plugin.appbuilder_views is not None
 
-    def test_store_databricks_job_run_link_returns_early(self):
+    def test_store_databricks_job_run_link_returns_early(self) -> None:
         """Test that store_databricks_job_run_link returns early in Airflow 2.x."""
         ti_mock = Mock()
         ti_mock.xcom_push = Mock()
@@ -882,7 +882,7 @@ class TestDatabricksWorkflowPluginAirflow2:
 
         ti_mock.xcom_push.assert_not_called()
 
-    def test_workflow_job_run_link_uses_legacy_method(self):
+    def test_workflow_job_run_link_uses_legacy_method(self) -> None:
         """Test that WorkflowJobRunLink.get_link uses legacy method in Airflow 2.x."""
         link = WorkflowJobRunLink()
         operator = Mock()

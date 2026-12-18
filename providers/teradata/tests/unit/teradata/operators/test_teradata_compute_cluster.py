@@ -87,36 +87,36 @@ def compute_cluster_suspend_instance(compute_profile_name):
 
 
 class TestTeradataComputeClusterOperator:
-    def test_compute_cluster_execute_invalid_profile(self, compute_cluster_provision_instance):
+    def test_compute_cluster_execute_invalid_profile(self, compute_cluster_provision_instance) -> None:
         compute_cluster_provision_instance.compute_profile_name = None
         with pytest.raises(AirflowException):
             compute_cluster_provision_instance._compute_cluster_execute()
 
-    def test_compute_cluster_execute_empty_profile(self, compute_cluster_provision_instance):
+    def test_compute_cluster_execute_empty_profile(self, compute_cluster_provision_instance) -> None:
         compute_cluster_provision_instance.compute_profile_name = ""
         with pytest.raises(AirflowException):
             compute_cluster_provision_instance._compute_cluster_execute()
 
-    def test_compute_cluster_execute_none_profile(self, compute_cluster_provision_instance):
+    def test_compute_cluster_execute_none_profile(self, compute_cluster_provision_instance) -> None:
         compute_cluster_provision_instance.compute_profile_name = "None"
         with pytest.raises(AirflowException):
             compute_cluster_provision_instance._compute_cluster_execute()
 
-    def test_compute_cluster_execute_not_lake(self, compute_cluster_provision_instance):
+    def test_compute_cluster_execute_not_lake(self, compute_cluster_provision_instance) -> None:
         with patch.object(compute_cluster_provision_instance, "hook") as mock_hook:
             # Set up mock return values
             mock_hook.run.side_effect = [None]
             with pytest.raises(AirflowException):
                 compute_cluster_provision_instance._compute_cluster_execute()
 
-    def test_compute_cluster_execute_not_lake_version_check(self, compute_cluster_provision_instance):
+    def test_compute_cluster_execute_not_lake_version_check(self, compute_cluster_provision_instance) -> None:
         with patch.object(compute_cluster_provision_instance, "hook") as mock_hook:
             # Set up mock return values
             mock_hook.run.side_effect = ["1", "19"]
             with pytest.raises(AirflowException):
                 compute_cluster_provision_instance._compute_cluster_execute()
 
-    def test_compute_cluster_execute_not_lake_version_none(self, compute_cluster_provision_instance):
+    def test_compute_cluster_execute_not_lake_version_none(self, compute_cluster_provision_instance) -> None:
         with patch.object(compute_cluster_provision_instance, "hook") as mock_hook:
             # Set up mock return values
             mock_hook.run.side_effect = ["1", None]
@@ -130,18 +130,18 @@ class TestTeradataComputeClusterOperator:
             with pytest.raises(AirflowException):
                 compute_cluster_provision_instance._compute_cluster_execute()
 
-    def test_compute_cluster_execute_complete_success(self, compute_cluster_provision_instance):
+    def test_compute_cluster_execute_complete_success(self, compute_cluster_provision_instance) -> None:
         event = {"status": "success", "message": "Success message"}
         # Call the method under test
         result = compute_cluster_provision_instance._compute_cluster_execute_complete(event)
         assert result == "Success message"
 
-    def test_compute_cluster_execute_complete_error(self, compute_cluster_provision_instance):
+    def test_compute_cluster_execute_complete_error(self, compute_cluster_provision_instance) -> None:
         event = {"status": "error", "message": "Error message"}
         with pytest.raises(AirflowException):
             compute_cluster_provision_instance._compute_cluster_execute_complete(event)
 
-    def test_cc_execute_provision_new_cp(self, compute_cluster_provision_instance):
+    def test_cc_execute_provision_new_cp(self, compute_cluster_provision_instance) -> None:
         with patch.object(compute_cluster_provision_instance, "hook") as mock_hook:
             # Set up mock return values
             mock_hook.run.side_effect = ["1", "20.00", None, "Success"]
@@ -179,7 +179,7 @@ class TestTeradataComputeClusterOperator:
                     ]
                 )
 
-    def test_cc_execute_provision_exists_cp(self, compute_cluster_provision_instance):
+    def test_cc_execute_provision_exists_cp(self, compute_cluster_provision_instance) -> None:
         with patch.object(compute_cluster_provision_instance, "hook") as mock_hook:
             # Set up mock return values
             mock_hook.run.side_effect = ["1", "20.00", "RUNNING", "Success"]
@@ -406,7 +406,7 @@ class TestTeradataComputeClusterOperator:
                     ]
                 )
 
-    def test_compute_cluster_execute_drop_cp(self, compute_cluster_decommission_instance):
+    def test_compute_cluster_execute_drop_cp(self, compute_cluster_decommission_instance) -> None:
         with patch.object(compute_cluster_decommission_instance, "hook") as mock_hook:
             # Set up mock return values
             mock_hook.run.side_effect = ["1", "20.00", None]
@@ -454,7 +454,7 @@ class TestTeradataComputeClusterOperator:
                 ]
             )
 
-    def test_compute_cluster_execute_resume_success(self, compute_cluster_resume_instance):
+    def test_compute_cluster_execute_resume_success(self, compute_cluster_resume_instance) -> None:
         with patch.object(compute_cluster_resume_instance, "hook") as mock_hook:
             # Set up mock return values
             mock_hook.run.side_effect = ["1", "20.00", "Suspended", "Success"]
@@ -559,7 +559,7 @@ class TestTeradataComputeClusterOperator:
                 ]
             )
 
-    def test_compute_cluster_execute_resume_same_state(self, compute_cluster_resume_instance):
+    def test_compute_cluster_execute_resume_same_state(self, compute_cluster_resume_instance) -> None:
         with patch.object(compute_cluster_resume_instance, "hook") as mock_hook:
             # Set up mock return values
             mock_hook.run.side_effect = ["1", "20.00", "Running"]
@@ -583,7 +583,7 @@ class TestTeradataComputeClusterOperator:
                 ]
             )
 
-    def test_compute_cluster_execute_suspend_success(self, compute_cluster_suspend_instance):
+    def test_compute_cluster_execute_suspend_success(self, compute_cluster_suspend_instance) -> None:
         with patch.object(compute_cluster_suspend_instance, "hook") as mock_hook:
             # Set up mock return values
             mock_hook.run.side_effect = ["1", "20.00", "Running", "Success"]
@@ -688,7 +688,7 @@ class TestTeradataComputeClusterOperator:
                 ]
             )
 
-    def test_compute_cluster_execute_suspend_same_state(self, compute_cluster_suspend_instance):
+    def test_compute_cluster_execute_suspend_same_state(self, compute_cluster_suspend_instance) -> None:
         with patch.object(compute_cluster_suspend_instance, "hook") as mock_hook:
             # Set up mock return values
             mock_hook.run.side_effect = ["1", "20.00", "Suspended"]

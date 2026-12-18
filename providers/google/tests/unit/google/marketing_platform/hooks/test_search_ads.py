@@ -49,7 +49,7 @@ class TestGoogleSearchAdsReportingHook:
         "airflow.providers.google.marketing_platform.hooks.search_ads.GoogleSearchAdsReportingHook.get_credentials"
     )
     @mock.patch("airflow.providers.google.marketing_platform.hooks.search_ads.build")
-    def test_gen_conn(self, mock_build, mock_get_credentials, mock_get_client_options):
+    def test_gen_conn(self, mock_build, mock_get_credentials, mock_get_client_options) -> None:
         result = self.hook.get_conn()
         mock_build.assert_called_once_with(
             "searchads360",
@@ -72,7 +72,7 @@ class TestGoogleSearchAdsReportingHook:
             ({"page_size": 10, "validate_only": True}, {"pageSize": 10, "validateOnly": True}),
         ],
     )
-    def test_search(self, customer_service_mock, given_args, expected_args_extras):
+    def test_search(self, customer_service_mock, given_args, expected_args_extras) -> None:
         return_value = {"results": [{"x": 1}]}
         (
             customer_service_mock.searchAds360.return_value.search.return_value.execute
@@ -97,7 +97,7 @@ class TestGoogleSearchAdsReportingHook:
     @mock.patch(
         "airflow.providers.google.marketing_platform.hooks.search_ads.GoogleSearchAdsReportingHook.customer_service"
     )
-    def test_get_custom_column(self, customer_service_mock):
+    def test_get_custom_column(self, customer_service_mock) -> None:
         custom_column_id = "custom_column_id"
         return_value = {"resourceName": 1}
         (
@@ -115,7 +115,7 @@ class TestGoogleSearchAdsReportingHook:
     @mock.patch(
         "airflow.providers.google.marketing_platform.hooks.search_ads.GoogleSearchAdsReportingHook.customer_service"
     )
-    def test_list_custom_columns(self, customer_service_mock):
+    def test_list_custom_columns(self, customer_service_mock) -> None:
         return_value = {
             "results": [
                 {"resourceName": f"customers/{CUSTOMER_ID}/customColumns/col1"},
@@ -135,7 +135,7 @@ class TestGoogleSearchAdsReportingHook:
     @mock.patch(
         "airflow.providers.google.marketing_platform.hooks.search_ads.GoogleSearchAdsReportingHook.fields_service"
     )
-    def test_get_field(self, fields_service_mock):
+    def test_get_field(self, fields_service_mock) -> None:
         field_name = "field_name"
         return_value = {
             "name": "Field 1",
@@ -160,7 +160,7 @@ class TestGoogleSearchAdsReportingHook:
             ({"page_size": 10}, {"pageSize": 10}),
         ],
     )
-    def test_search_fields(self, fields_service_mock, given_args, expected_args_extras):
+    def test_search_fields(self, fields_service_mock, given_args, expected_args_extras) -> None:
         query = "SELECT field1, field2 FROM campaigns;"
         return_value = {
             "results": [
@@ -191,7 +191,7 @@ class TestSearchAdsHook:
     )
     @mock.patch("airflow.providers.google.marketing_platform.hooks.search_ads.GoogleSearchAdsHook._authorize")
     @mock.patch("airflow.providers.google.marketing_platform.hooks.search_ads.build")
-    def test_gen_conn(self, mock_build, mock_authorize, mock_get_client_options):
+    def test_gen_conn(self, mock_build, mock_authorize, mock_get_client_options) -> None:
         result = self.hook.get_conn()
         mock_build.assert_called_once_with(
             "doubleclicksearch",

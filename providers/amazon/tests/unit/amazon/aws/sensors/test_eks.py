@@ -79,13 +79,13 @@ class TestEksClusterStateSensor:
         )
 
     @mock.patch.object(EksHook, "get_cluster_state", return_value=ClusterStates.ACTIVE)
-    def test_poke_reached_target_state(self, mock_get_cluster_state):
+    def test_poke_reached_target_state(self, mock_get_cluster_state) -> None:
         assert self.sensor.poke({}) is True
         mock_get_cluster_state.assert_called_once_with(clusterName=CLUSTER_NAME)
 
     @mock.patch("airflow.providers.amazon.aws.hooks.eks.EksHook.get_cluster_state")
     @pytest.mark.parametrize("pending_state", CLUSTER_PENDING_STATES)
-    def test_poke_reached_pending_state(self, mock_get_cluster_state, pending_state):
+    def test_poke_reached_pending_state(self, mock_get_cluster_state, pending_state) -> None:
         mock_get_cluster_state.return_value = pending_state
 
         assert self.sensor.poke({}) is False
@@ -107,7 +107,7 @@ class TestEksClusterStateSensor:
         mock_get_cluster_state.assert_called_once_with(clusterName=CLUSTER_NAME)
 
     @pytest.mark.db_test
-    def test_region_argument(self, sdk_connection_not_found):
+    def test_region_argument(self, sdk_connection_not_found) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning) as w:
             w.sensor = EksClusterStateSensor(
                 task_id=TASK_ID,
@@ -131,7 +131,7 @@ class TestEksFargateProfileStateSensor:
         )
 
     @pytest.mark.db_test
-    def test_region_argument(self):
+    def test_region_argument(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning) as w:
             w.sensor = EksFargateProfileStateSensor(
                 task_id=TASK_ID,
@@ -143,7 +143,7 @@ class TestEksFargateProfileStateSensor:
         assert w.sensor.region_name == "us-east-2"
 
     @mock.patch.object(EksHook, "get_fargate_profile_state", return_value=FargateProfileStates.ACTIVE)
-    def test_poke_reached_target_state(self, mock_get_fargate_profile_state):
+    def test_poke_reached_target_state(self, mock_get_fargate_profile_state) -> None:
         assert self.sensor.poke({}) is True
         mock_get_fargate_profile_state.assert_called_once_with(
             clusterName=CLUSTER_NAME, fargateProfileName=FARGATE_PROFILE_NAME
@@ -151,7 +151,7 @@ class TestEksFargateProfileStateSensor:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.eks.EksHook.get_fargate_profile_state")
     @pytest.mark.parametrize("pending_state", FARGATE_PENDING_STATES)
-    def test_poke_reached_pending_state(self, mock_get_fargate_profile_state, pending_state):
+    def test_poke_reached_pending_state(self, mock_get_fargate_profile_state, pending_state) -> None:
         mock_get_fargate_profile_state.return_value = pending_state
 
         assert self.sensor.poke({}) is False
@@ -191,7 +191,7 @@ class TestEksNodegroupStateSensor:
         )
 
     @pytest.mark.db_test
-    def test_region_argument(self):
+    def test_region_argument(self) -> None:
         with pytest.warns(AirflowProviderDeprecationWarning) as w:
             w.sensor = EksNodegroupStateSensor(
                 task_id=TASK_ID,
@@ -203,7 +203,7 @@ class TestEksNodegroupStateSensor:
         assert w.sensor.region_name == "us-east-2"
 
     @mock.patch.object(EksHook, "get_nodegroup_state", return_value=NodegroupStates.ACTIVE)
-    def test_poke_reached_target_state(self, mock_get_nodegroup_state):
+    def test_poke_reached_target_state(self, mock_get_nodegroup_state) -> None:
         assert self.sensor.poke({}) is True
         mock_get_nodegroup_state.assert_called_once_with(
             clusterName=CLUSTER_NAME, nodegroupName=NODEGROUP_NAME
@@ -211,7 +211,7 @@ class TestEksNodegroupStateSensor:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.eks.EksHook.get_nodegroup_state")
     @pytest.mark.parametrize("pending_state", NODEGROUP_PENDING_STATES)
-    def test_poke_reached_pending_state(self, mock_get_nodegroup_state, pending_state):
+    def test_poke_reached_pending_state(self, mock_get_nodegroup_state, pending_state) -> None:
         mock_get_nodegroup_state.return_value = pending_state
 
         assert self.sensor.poke({}) is False

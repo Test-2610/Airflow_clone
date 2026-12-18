@@ -106,7 +106,7 @@ def completed_run(parsed_dag: AirflowClient) -> _CompletedRun:
     )
 
 
-def test_the_dag_the_bundle_parsed_is_registered(parsed_dag: AirflowClient):
+def test_the_dag_the_bundle_parsed_is_registered(parsed_dag: AirflowClient) -> None:
     """The Dag exists without any Python file declaring it."""
     dag = parsed_dag.get_dag(_DAG_ID)
 
@@ -117,7 +117,7 @@ def test_the_dag_the_bundle_parsed_is_registered(parsed_dag: AirflowClient):
     assert {tag["name"] for tag in dag.get("tags") or []} >= {"typescript", "native"}
 
 
-def test_the_dag_source_is_the_file_that_declares_it(parsed_dag: AirflowClient):
+def test_the_dag_source_is_the_file_that_declares_it(parsed_dag: AirflowClient) -> None:
     """The Code view shows native.ts, the file that declares this Dag, not the bundle itself."""
     content = parsed_dag.get_dag_source(_DAG_ID)["content"]
 
@@ -125,7 +125,7 @@ def test_the_dag_source_is_the_file_that_declares_it(parsed_dag: AirflowClient):
     assert "airflow-ts-pack" not in content
 
 
-def test_the_graph_carries_every_construct(parsed_dag: AirflowClient):
+def test_the_graph_carries_every_construct(parsed_dag: AirflowClient) -> None:
     """Group prefixes, the fan-in, the branches and the trigger all survive parsing."""
     tasks = parsed_dag.get_tasks(_DAG_ID).get("tasks", [])
     downstream = {task["task_id"]: set(task["downstream_task_ids"]) for task in tasks}
@@ -153,13 +153,13 @@ def test_the_graph_carries_every_construct(parsed_dag: AirflowClient):
     assert by_id["trigger_downstream"]["operator_name"] == "TriggerDagRunOperator"
 
 
-def test_dag_run_succeeded(completed_run: _CompletedRun):
+def test_dag_run_succeeded(completed_run: _CompletedRun) -> None:
     assert completed_run.state == "success", (
         f"expected the run to succeed; got {completed_run.state!r}. task states: {completed_run.ti_states}"
     )
 
 
-def test_the_taken_branches_ran_and_the_others_skipped(completed_run: _CompletedRun):
+def test_the_taken_branches_ran_and_the_others_skipped(completed_run: _CompletedRun) -> None:
     """A branch is a run-time skip, so the states are what prove it worked."""
     states = completed_run.ti_states
 
@@ -172,7 +172,7 @@ def test_the_taken_branches_ran_and_the_others_skipped(completed_run: _Completed
     assert states.get("publish_daily") == "skipped"
 
 
-def test_every_other_task_succeeded(completed_run: _CompletedRun):
+def test_every_other_task_succeeded(completed_run: _CompletedRun) -> None:
     always_run = [
         "extract.north",
         "extract.south",
@@ -188,7 +188,7 @@ def test_every_other_task_succeeded(completed_run: _CompletedRun):
         )
 
 
-def test_the_trigger_started_the_downstream_run(completed_run: _CompletedRun):
+def test_the_trigger_started_the_downstream_run(completed_run: _CompletedRun) -> None:
     """The TypeScript runtime ran ``trigger_downstream``, and it triggered the Dag."""
     run_id = completed_run.xcom("trigger_downstream", key="trigger_run_id")
     client = completed_run.client
@@ -205,7 +205,7 @@ def test_the_trigger_started_the_downstream_run(completed_run: _CompletedRun):
     assert links["extra_links"]["Triggered DAG"].endswith(f"/dags/{_DOWNSTREAM_DAG_ID}/runs/{run_id}")
 
 
-def test_xcoms_flow_between_typescript_tasks(completed_run: _CompletedRun):
+def test_xcoms_flow_between_typescript_tasks(completed_run: _CompletedRun) -> None:
     """The fan-in's arguments reached the handler, and its own push came back."""
     assert completed_run.xcom("extract.north") == {"region": "north", "rows": 3}
     assert completed_run.xcom("extract.south") == {"region": "south", "rows": 2}
@@ -215,19 +215,19 @@ def test_xcoms_flow_between_typescript_tasks(completed_run: _CompletedRun):
     assert completed_run.xcom("load_rows") == {"loaded": 5}
 
 
-def test_the_decisions_are_recorded(completed_run: _CompletedRun):
+def test_the_decisions_are_recorded(completed_run: _CompletedRun) -> None:
     """A condition returns its boolean, and a branch the task id it chose."""
     assert completed_run.xcom("has_rows") is True
     assert completed_run.xcom("pick_cadence") == "publish_weekly"
 
 
-def test_the_skipped_branches_are_recorded_in_xcom(completed_run: _CompletedRun):
+def test_the_skipped_branches_are_recorded_in_xcom(completed_run: _CompletedRun) -> None:
     """The skipmixin XCom a later clear reads to keep these branches skipped."""
     assert completed_run.xcom("has_rows", key="skipmixin_key") == {"skipped": ["report_empty"]}
     assert completed_run.xcom("pick_cadence", key="skipmixin_key") == {"skipped": ["publish_daily"]}
 
 
-def test_the_trigger_deferred_until_the_downstream_run_finished(completed_run: _CompletedRun):
+def test_the_trigger_deferred_until_the_downstream_run_finished(completed_run: _CompletedRun) -> None:
     """It deferred to ``DagStateTrigger``, which the Python triggerer runs, and resumed in TypeScript."""
     client = completed_run.client
     events = client.get_event_logs(dag_id=_DAG_ID, run_id=completed_run.run_id, task_id="trigger_downstream")

@@ -59,7 +59,7 @@ class TestHive2SambaOperator(TestHiveEnvironment):
     @patch("airflow.providers.apache.hive.transfers.hive_to_samba.SambaHook")
     @patch("airflow.providers.apache.hive.transfers.hive_to_samba.HiveServer2Hook")
     @patch("airflow.providers.apache.hive.transfers.hive_to_samba.NamedTemporaryFile")
-    def test_execute(self, mock_tmp_file, mock_hive_hook, mock_samba_hook):
+    def test_execute(self, mock_tmp_file, mock_hive_hook, mock_samba_hook) -> None:
         type(mock_tmp_file).name = PropertyMock(return_value="tmp_file")
         mock_tmp_file.return_value.__enter__ = Mock(return_value=mock_tmp_file)
         context = {}
@@ -86,7 +86,7 @@ class TestHive2SambaOperator(TestHiveEnvironment):
         "airflow.providers.apache.hive.transfers.hive_to_samba.HiveServer2Hook",
         side_effect=MockHiveServer2Hook,
     )
-    def test_hive2samba(self, mock_hive_server_hook, mock_temp_dir):
+    def test_hive2samba(self, mock_hive_server_hook, mock_temp_dir) -> None:
         mock_temp_dir.return_value = "tst"
 
         samba_hook = MockSambaHook(self.kwargs["samba_conn_id"])

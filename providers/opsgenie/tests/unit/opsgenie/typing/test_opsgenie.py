@@ -21,5 +21,5 @@ from airflow.providers.opsgenie.typing.opsgenie import CreateAlertPayload
 
 
 class TestCreateAlertPayload:
-    def test_create_alert_payload_required_keys(self):
+    def test_create_alert_payload_required_keys(self) -> None:
         CreateAlertPayload.__required_keys__ = frozenset({"message"})

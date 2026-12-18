@@ -27,11 +27,11 @@ from performance_dags.performance_dag.performance_dag_utils import (
 )
 
 
-def test_parse_time_delta():
+def test_parse_time_delta() -> None:
     assert parse_time_delta("1h") == timedelta(hours=1)
 
 
-def test_parse_start_date_from_date():
+def test_parse_start_date_from_date() -> None:
     now = datetime.now()
     formatted_time = now.strftime("%Y-%m-%d %H:%M:%S.%f")
     date, dag_id_component = parse_start_date(formatted_time, "1h")
@@ -39,7 +39,7 @@ def test_parse_start_date_from_date():
     assert dag_id_component == str(int(now.timestamp()))
 
 
-def test_parse_start_date_from_offset():
+def test_parse_start_date_from_offset() -> None:
     now = datetime.now()
     one_hour_ago = now - timedelta(hours=1)
     date, dag_id_component = parse_start_date(None, "1h")

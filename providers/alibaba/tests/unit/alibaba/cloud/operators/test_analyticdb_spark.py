@@ -49,13 +49,13 @@ class TestAnalyticDBSparkBaseOperator:
         )
 
     @mock.patch(ADB_SPARK_OPERATOR_STRING.format("AnalyticDBSparkHook"))
-    def test_get_hook(self, mock_hook):
+    def test_get_hook(self, mock_hook) -> None:
         """Test get_hook function works as expected."""
         self.operator.hook
         mock_hook.assert_called_once_with(adb_spark_conn_id=MOCK_ADB_SPARK_CONN_ID, region=MOCK_REGION)
 
     @mock.patch(ADB_SPARK_OPERATOR_STRING.format("AnalyticDBSparkBaseOperator.hook"))
-    def test_poll_for_termination(self, mock_hook):
+    def test_poll_for_termination(self, mock_hook) -> None:
         """Test poll_for_termination works as expected with COMPLETED application."""
         # Given
         mock_hook.get_spark_state.return_value = "COMPLETED"
@@ -64,7 +64,7 @@ class TestAnalyticDBSparkBaseOperator:
         self.operator.poll_for_termination(MOCK_APP_ID)
 
     @mock.patch(ADB_SPARK_OPERATOR_STRING.format("AnalyticDBSparkBaseOperator.hook"))
-    def test_poll_for_termination_with_exception(self, mock_hook):
+    def test_poll_for_termination_with_exception(self, mock_hook) -> None:
         """Test poll_for_termination raises AirflowException with FATAL application."""
         # Given
         mock_hook.get_spark_state.return_value = "FATAL"
@@ -76,7 +76,7 @@ class TestAnalyticDBSparkBaseOperator:
 
 class TestAnalyticDBSparkBatchOperator:
     @mock.patch(ADB_SPARK_OPERATOR_STRING.format("AnalyticDBSparkHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         """Test submit AnalyticDB Spark Batch Application works as expected."""
         operator = AnalyticDBSparkBatchOperator(
             file=MOCK_FILE,
@@ -108,7 +108,7 @@ class TestAnalyticDBSparkBatchOperator:
         )
 
     @mock.patch(ADB_SPARK_OPERATOR_STRING.format("AnalyticDBSparkBaseOperator.hook"))
-    def test_execute_with_exception(self, mock_hook):
+    def test_execute_with_exception(self, mock_hook) -> None:
         """Test submit AnalyticDB Spark Batch Application raises ValueError with invalid parameter."""
         # Given
         mock_hook.submit_spark_app.side_effect = ValueError("List of strings expected")
@@ -130,7 +130,7 @@ class TestAnalyticDBSparkBatchOperator:
 
 class TestAnalyticDBSparklSQLOperator:
     @mock.patch(ADB_SPARK_OPERATOR_STRING.format("AnalyticDBSparkHook"))
-    def test_execute(self, mock_hook):
+    def test_execute(self, mock_hook) -> None:
         """Test submit AnalyticDB Spark SQL Application works as expected."""
         operator = AnalyticDBSparkSQLOperator(
             sql=MOCK_SQL,
@@ -156,7 +156,7 @@ class TestAnalyticDBSparklSQLOperator:
         )
 
     @mock.patch(ADB_SPARK_OPERATOR_STRING.format("AnalyticDBSparkBaseOperator.hook"))
-    def test_execute_with_exception(self, mock_hook):
+    def test_execute_with_exception(self, mock_hook) -> None:
         """Test submit AnalyticDB Spark SQL Application raises ValueError with invalid parameter."""
         # Given
         mock_hook.submit_spark_sql.side_effect = ValueError("List of strings expected")

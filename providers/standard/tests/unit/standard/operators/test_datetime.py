@@ -104,7 +104,7 @@ class TestBranchDateTimeOperator:
                     f"Task {ti.task_id} has state {ti.state} instead of expected {expected_state}"
                 )
 
-    def test_no_target_time(self):
+    def test_no_target_time(self) -> None:
         """Check if BranchDateTimeOperator raises exception on missing target"""
         with pytest.raises(AirflowException):
             BranchDateTimeOperator(
@@ -121,7 +121,7 @@ class TestBranchDateTimeOperator:
         targets,
     )
     @time_machine.travel("2020-07-07 10:54:05")
-    def test_branch_datetime_operator_falls_within_range(self, target_lower, target_upper):
+    def test_branch_datetime_operator_falls_within_range(self, target_lower, target_upper) -> None:
         """Check BranchDateTimeOperator branch operation"""
         self.branch_op.target_lower = target_lower
         self.branch_op.target_upper = target_upper
@@ -153,7 +153,7 @@ class TestBranchDateTimeOperator:
             datetime.datetime(2020, 6, 7, 9, 0, 0, tzinfo=datetime.UTC),
         ),
     )
-    def test_branch_datetime_operator_falls_outside_range(self, date, target_lower, target_upper):
+    def test_branch_datetime_operator_falls_outside_range(self, date, target_lower, target_upper) -> None:
         """Check BranchDateTimeOperator branch operation"""
         self.branch_op.target_lower = target_lower
         self.branch_op.target_upper = target_upper
@@ -179,7 +179,7 @@ class TestBranchDateTimeOperator:
 
     @pytest.mark.parametrize("target_upper", [target_upper for (_, target_upper) in targets])
     @time_machine.travel("2020-07-07 10:54:05")
-    def test_branch_datetime_operator_upper_comparison_within_range(self, target_upper):
+    def test_branch_datetime_operator_upper_comparison_within_range(self, target_upper) -> None:
         """Check BranchDateTimeOperator branch operation"""
         self.branch_op.target_upper = target_upper
         self.branch_op.target_lower = None
@@ -204,7 +204,7 @@ class TestBranchDateTimeOperator:
 
     @pytest.mark.parametrize("target_lower", [target_lower for (target_lower, _) in targets])
     @time_machine.travel("2020-07-07 10:54:05")
-    def test_branch_datetime_operator_lower_comparison_within_range(self, target_lower):
+    def test_branch_datetime_operator_lower_comparison_within_range(self, target_lower) -> None:
         """Check BranchDateTimeOperator branch operation"""
         self.branch_op.target_lower = target_lower
         self.branch_op.target_upper = None
@@ -229,7 +229,7 @@ class TestBranchDateTimeOperator:
 
     @pytest.mark.parametrize("target_upper", [target_upper for (_, target_upper) in targets])
     @time_machine.travel("2020-07-07 12:00:00")
-    def test_branch_datetime_operator_upper_comparison_outside_range(self, target_upper):
+    def test_branch_datetime_operator_upper_comparison_outside_range(self, target_upper) -> None:
         """Check BranchDateTimeOperator branch operation"""
         self.branch_op.target_upper = target_upper
         self.branch_op.target_lower = None
@@ -254,7 +254,7 @@ class TestBranchDateTimeOperator:
 
     @pytest.mark.parametrize("target_lower", [target_lower for (target_lower, _) in targets])
     @time_machine.travel("2020-07-07 09:00:00")
-    def test_branch_datetime_operator_lower_comparison_outside_range(self, target_lower):
+    def test_branch_datetime_operator_lower_comparison_outside_range(self, target_lower) -> None:
         """Check BranchDateTimeOperator branch operation"""
         self.branch_op.target_lower = target_lower
         self.branch_op.target_upper = None
@@ -316,7 +316,7 @@ class TestBranchDateTimeOperator:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Skip on Airflow < 3.0")
     @time_machine.travel("2020-12-01 09:00:00")
-    def test_choose_branch_should_use_run_after_when_logical_date_none(self, dag_maker):
+    def test_choose_branch_should_use_run_after_when_logical_date_none(self, dag_maker) -> None:
         with dag_maker(
             "branch_datetime_operator_uses_run_after",
             default_args={"owner": "airflow", "start_date": DEFAULT_DATE},

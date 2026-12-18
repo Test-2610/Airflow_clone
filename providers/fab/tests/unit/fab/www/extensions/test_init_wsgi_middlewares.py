@@ -41,7 +41,7 @@ def build_client(enable_proxy_fix: bool):
     return app.test_client()
 
 
-def test_get_auth_mount_path():
+def test_get_auth_mount_path() -> None:
     assert get_auth_mount_path() == "/auth"
 
 
@@ -67,7 +67,7 @@ def test_get_auth_mount_path():
         pytest.param("", None, "/roles/add", id="not-mounted-no-proxy"),
     ],
 )
-def test_proxy_fix_keeps_auth_mount_path(script_name, forwarded_prefix, expected):
+def test_proxy_fix_keeps_auth_mount_path(script_name, forwarded_prefix, expected) -> None:
     client = build_client(enable_proxy_fix=True)
     headers = {"X-Forwarded-Prefix": forwarded_prefix} if forwarded_prefix else {}
 
@@ -77,7 +77,7 @@ def test_proxy_fix_keeps_auth_mount_path(script_name, forwarded_prefix, expected
     assert response.get_data(as_text=True) == expected
 
 
-def test_proxy_fix_disabled_ignores_forwarded_prefix():
+def test_proxy_fix_disabled_ignores_forwarded_prefix() -> None:
     client = build_client(enable_proxy_fix=False)
 
     response = client.get(

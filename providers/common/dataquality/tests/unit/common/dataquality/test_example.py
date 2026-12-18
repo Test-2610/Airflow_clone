@@ -20,7 +20,7 @@ from __future__ import annotations
 from airflow.providers.common.dataquality.get_provider_info import get_provider_info
 
 
-def test_get_provider_info():
+def test_get_provider_info() -> None:
     provider_info = get_provider_info()
 
     assert provider_info["package-name"] == "apache-airflow-providers-common-dataquality"

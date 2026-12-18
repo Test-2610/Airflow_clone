@@ -55,7 +55,7 @@ _Invalid = Any
 @pytest.mark.execution_timeout(120)
 class TestPythonVirtualenvDecorator:
     @CLOUDPICKLE_MARKER
-    def test_add_cloudpickle(self, dag_maker):
+    def test_add_cloudpickle(self, dag_maker) -> None:
         @task.virtualenv(serializer="cloudpickle", system_site_packages=False)
         def f():
             """Ensure cloudpickle is correctly installed."""
@@ -68,7 +68,7 @@ class TestPythonVirtualenvDecorator:
         dag_maker.run_ti("f", dr)
 
     @DILL_MARKER
-    def test_add_dill(self, dag_maker):
+    def test_add_dill(self, dag_maker) -> None:
         @task.virtualenv(serializer="dill", system_site_packages=False)
         def f():
             """Ensure dill is correctly installed."""
@@ -80,7 +80,7 @@ class TestPythonVirtualenvDecorator:
 
         dag_maker.run_ti("f", dr)
 
-    def test_no_requirements(self, dag_maker):
+    def test_no_requirements(self, dag_maker) -> None:
         """Tests that the python callable is invoked on task run."""
 
         @task.virtualenv()
@@ -122,7 +122,7 @@ class TestPythonVirtualenvDecorator:
             pytest.param("cloudpickle", marks=CLOUDPICKLE_MARKER, id="cloudpickle"),
         ],
     )
-    def test_system_site_packages(self, serializer, dag_maker):
+    def test_system_site_packages(self, serializer, dag_maker) -> None:
         @task.virtualenv(
             system_site_packages=False,
             requirements=["funcsigs"],
@@ -147,7 +147,7 @@ class TestPythonVirtualenvDecorator:
             pytest.param(None, id="default"),
         ],
     )
-    def test_with_requirements_pinned(self, serializer, dag_maker):
+    def test_with_requirements_pinned(self, serializer, dag_maker) -> None:
         @task.virtualenv(
             system_site_packages=False,
             requirements=["funcsigs==0.4"],
@@ -175,7 +175,7 @@ class TestPythonVirtualenvDecorator:
             pytest.param(None, id="default"),
         ],
     )
-    def test_with_requirements_file(self, serializer, dag_maker, tmp_path):
+    def test_with_requirements_file(self, serializer, dag_maker, tmp_path) -> None:
         requirements_file = tmp_path / "requirements.txt"
         requirements_file.write_text("funcsigs==0.4\nattrs==23.1.0")
 
@@ -211,7 +211,7 @@ class TestPythonVirtualenvDecorator:
             pytest.param(None, [], id="default"),
         ],
     )
-    def test_unpinned_requirements(self, serializer, extra_requirements, dag_maker):
+    def test_unpinned_requirements(self, serializer, extra_requirements, dag_maker) -> None:
         @task.virtualenv(
             system_site_packages=False,
             requirements=["funcsigs", *extra_requirements],
@@ -236,7 +236,7 @@ class TestPythonVirtualenvDecorator:
             pytest.param(None, id="default"),
         ],
     )
-    def test_fail(self, serializer, dag_maker):
+    def test_fail(self, serializer, dag_maker) -> None:
         @task.virtualenv(serializer=serializer)
         def f():
             raise Exception
@@ -257,7 +257,7 @@ class TestPythonVirtualenvDecorator:
             pytest.param(None, [], id="default"),
         ],
     )
-    def test_python_3(self, serializer, extra_requirements, dag_maker):
+    def test_python_3(self, serializer, extra_requirements, dag_maker) -> None:
         @task.virtualenv(python_version="3", serializer=serializer, requirements=extra_requirements)
         def f():
             import sys

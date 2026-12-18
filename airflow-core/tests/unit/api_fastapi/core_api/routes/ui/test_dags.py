@@ -209,7 +209,7 @@ class TestGetDagRuns(TestPublicDagEndpoint):
         assert dags_by_id[DAG2_ID]["has_unfinished_runs"] is False
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_recent_dag_runs_returns_exactly_n_newest_in_order(self, test_client, session):
+    def test_recent_dag_runs_returns_exactly_n_newest_in_order(self, test_client, session) -> None:
         """A Dag with more runs than dag_runs_limit returns exactly the N newest, newest first."""
         response = test_client.get(
             "/dags",
@@ -223,7 +223,7 @@ class TestGetDagRuns(TestPublicDagEndpoint):
         assert run_afters == sorted(run_afters, reverse=True)
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_recent_dag_runs_tie_breaks_on_id_desc(self, test_client, session):
+    def test_recent_dag_runs_tie_breaks_on_id_desc(self, test_client, session) -> None:
         """Two runs tied on run_after: the later-inserted one (higher id) wins, deterministically."""
         tie_run_after = pendulum.datetime(2030, 6, 1, tz="UTC")
         session.add_all(
@@ -267,7 +267,7 @@ class TestGetDagRuns(TestPublicDagEndpoint):
             ({"timetable_type": ["NullTimetable"], "exclude_stale": False}, [DAG1_ID, DAG2_ID]),
         ],
     )
-    def test_timetable_type_filter(self, test_client: TestClient, query_params, expected_ids):
+    def test_timetable_type_filter(self, test_client: TestClient, query_params, expected_ids) -> None:
         response = test_client.get("/dags", params=query_params)
 
         assert response.status_code == 200
@@ -275,7 +275,7 @@ class TestGetDagRuns(TestPublicDagEndpoint):
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
     @pytest.mark.parametrize("state", ["queued", "running", "failed", "success"])
-    def test_dag_run_state_matches_any_run_not_only_latest(self, test_client, session, state):
+    def test_dag_run_state_matches_any_run_not_only_latest(self, test_client, session, state) -> None:
         # Give DAG1 an older run in the probed state while its latest run ends in a
         # different state, so a latest-run filter misses it but an any-run filter finds it
         # (e.g. failure history hidden behind a green latest run).
@@ -300,7 +300,7 @@ class TestGetDagRuns(TestPublicDagEndpoint):
         assert [dag["dag_id"] for dag in any_state.json()["dags"]] == [DAG1_ID]
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_dag_run_state_within_hours_filters_out_older_runs(self, test_client, session):
+    def test_dag_run_state_within_hours_filters_out_older_runs(self, test_client, session) -> None:
         # Give DAG1 a recent failed run while DAG2 keeps only its original (years-old) failed
         # runs, so a time-bounded any-run filter can separate the two.
         recent_run = session.scalar(
@@ -343,7 +343,7 @@ class TestGetDagRuns(TestPublicDagEndpoint):
         assert overflowing.status_code == 422
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_last_and_any_run_state_filters_combined(self, test_client, session):
+    def test_last_and_any_run_state_filters_combined(self, test_client, session) -> None:
         # Regression: combining the last-run and any-run state filters must return the
         # intersection, not raise. The any-run EXISTS subquery must not correlate to the
         # DagRun the last-run filter joins into the outer query.
@@ -505,11 +505,11 @@ class TestGetDagRuns(TestPublicDagEndpoint):
             "This is subject 2",
         ]
 
-    def test_should_response_401(self, unauthenticated_test_client):
+    def test_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/dags", params={})
         assert response.status_code == 401
 
-    def test_should_response_403(self, unauthorized_test_client):
+    def test_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/dags", params={})
         assert response.status_code == 403
 
@@ -537,7 +537,7 @@ class TestGetDagRuns(TestPublicDagEndpoint):
         assert response.status_code == 403
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_orders_latest_runs_by_run_after(self, test_client, session):
+    def test_orders_latest_runs_by_run_after(self, test_client, session) -> None:
         running_run_after = pendulum.datetime(2026, 1, 1, tz="UTC")
         queued_run_after = pendulum.datetime(2026, 1, 2, tz="UTC")
         session.add_all(
@@ -578,7 +578,7 @@ class TestGetDagRuns(TestPublicDagEndpoint):
         assert [dag["dag_id"] for dag in response.json()["dags"]] == [DAG2_ID, DAG1_ID]
 
     @pytest.mark.parametrize("order_by", ["state", "start_date", "-state"])
-    def test_rejects_sort_by_dag_run_column_names(self, test_client, order_by):
+    def test_rejects_sort_by_dag_run_column_names(self, test_client, order_by) -> None:
         # #44345 moved these two behind `last_run_state` and `last_run_start_date` in `to_replace`
         # but left the DagRun column names in the allowed list, so the spec advertised them and
         # sorting by either raised AttributeError on DagModel.
@@ -625,7 +625,7 @@ class TestGetDagRuns(TestPublicDagEndpoint):
         }
         assert "s3://bucket/secret" not in response.text
 
-    def test_get_dags_no_n_plus_one_queries(self, session, test_client):
+    def test_get_dags_no_n_plus_one_queries(self, session, test_client) -> None:
         """Test that fetching DAGs with tags doesn't trigger n+1 queries."""
         num_dags = 5
         for i in range(num_dags):
@@ -691,7 +691,7 @@ class TestGetDagRuns(TestPublicDagEndpoint):
         )
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_latest_run_should_return_200(self, test_client):
+    def test_latest_run_should_return_200(self, test_client) -> None:
         response = test_client.get(f"/dags/{DAG1_ID}/latest_run")
         assert response.status_code == 200
         body = response.json()
@@ -707,15 +707,15 @@ class TestGetDagRuns(TestPublicDagEndpoint):
             "duration": 3600.0,
         }
 
-    def test_latest_run_should_response_401(self, unauthenticated_test_client):
+    def test_latest_run_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(f"/dags/{DAG1_ID}/latest_run")
         assert response.status_code == 401
 
-    def test_latest_run_should_response_403(self, unauthorized_test_client):
+    def test_latest_run_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(f"/dags/{DAG1_ID}/latest_run")
         assert response.status_code == 403
 
-    def test_latest_run_should_response_400_when_dag_id_is_tilde(self, test_client):
+    def test_latest_run_should_response_400_when_dag_id_is_tilde(self, test_client) -> None:
         response = test_client.get("/dags/~/latest_run")
         assert response.status_code == 400
         assert response.json() == {
@@ -736,7 +736,7 @@ class TestGetDagRuns(TestPublicDagEndpoint):
             ({"has_asset_schedule": False, "asset_dependency": "test_asset"}, 0),  # No match
         ],
     )
-    def test_asset_filtering(self, test_client, query_params, expected_dag_count, session):
+    def test_asset_filtering(self, test_client, query_params, expected_dag_count, session) -> None:
         """Test asset-based filtering on the UI DAGs endpoint."""
 
         self._create_asset_test_data(session)
@@ -747,7 +747,7 @@ class TestGetDagRuns(TestPublicDagEndpoint):
         assert body["total_entries"] == expected_dag_count
         assert len(body["dags"]) == expected_dag_count
 
-    def test_is_favorite_field_with_multiple_favorites(self, test_client, session):
+    def test_is_favorite_field_with_multiple_favorites(self, test_client, session) -> None:
         """Test is_favorite field with multiple DAGs marked as favorites."""
         # Mark both DAG1 and DAG2 as favorites
         session.add(DagFavorite(user_id="test", dag_id=DAG1_ID))
@@ -767,7 +767,7 @@ class TestGetDagRuns(TestPublicDagEndpoint):
         assert dag_favorites[DAG1_ID] is True
         assert dag_favorites[DAG2_ID] is True
 
-    def test_is_favorite_field_user_specific(self, test_client, session):
+    def test_is_favorite_field_user_specific(self, test_client, session) -> None:
         """Test that is_favorite field is user-specific."""
         # Mark DAG1 as favorite for a different user
         session.add(DagFavorite(user_id="other_user", dag_id=DAG1_ID))
@@ -844,7 +844,7 @@ class TestGetDagTimetableTypes(TestPublicDagEndpoint):
             "total_entries": 1,
         }
 
-    def test_excludes_blank_timetable_types(self, test_client, session):
+    def test_excludes_blank_timetable_types(self, test_client, session) -> None:
         session.get(DagModel, DAG1_ID).timetable_type = ""
         session.commit()
 
@@ -856,7 +856,7 @@ class TestGetDagTimetableTypes(TestPublicDagEndpoint):
             "total_entries": 1,
         }
 
-    def test_returns_distinct_timetable_types(self, test_client, session):
+    def test_returns_distinct_timetable_types(self, test_client, session) -> None:
         session.get(DagModel, DAG2_ID).timetable_type = "CronTriggerTimetable"
         session.commit()
 
@@ -910,7 +910,7 @@ class TestGetDagRunStateCounts(TestPublicDagEndpoint):
         session.commit()
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_returns_zero_filled_counts_per_requested_dag(self, test_client):
+    def test_returns_zero_filled_counts_per_requested_dag(self, test_client) -> None:
         response = test_client.get(
             "/dags/run_state_counts",
             params={"dag_ids": [DAG1_ID, DAG3_ID]},
@@ -932,7 +932,7 @@ class TestGetDagRunStateCounts(TestPublicDagEndpoint):
             "queued": 0,
         }
 
-    def test_deduplicates_dag_ids(self, test_client):
+    def test_deduplicates_dag_ids(self, test_client) -> None:
         response = test_client.get(
             "/dags/run_state_counts",
             params={"dag_ids": [DAG1_ID, DAG1_ID]},
@@ -941,7 +941,7 @@ class TestGetDagRunStateCounts(TestPublicDagEndpoint):
         dag_ids = [entry["dag_id"] for entry in response.json()["dags"]]
         assert dag_ids == [DAG1_ID]
 
-    def test_rejects_too_many_dag_ids(self, test_client):
+    def test_rejects_too_many_dag_ids(self, test_client) -> None:
         # The page never sends more than maximum_page_limit dag_ids; a direct call with a
         # larger list is rejected so the per-Dag UNION ALL width stays bounded.
         too_many = [f"dag_{idx}" for idx in range(conf.getint("api", "maximum_page_limit") + 1)]
@@ -949,7 +949,7 @@ class TestGetDagRunStateCounts(TestPublicDagEndpoint):
         assert response.status_code == 422
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_permission_filter_hides_disallowed_dags(self, test_client, session):
+    def test_permission_filter_hides_disallowed_dags(self, test_client, session) -> None:
         # The test user is granted read on DAG1, DAG2, DAG4, DAG5 (DAG3 is paused/stale in
         # the parent fixture). Asking for a dag that exists but the caller cannot read
         # should silently drop it from the result.
@@ -968,7 +968,7 @@ class TestGetDagRunStateCounts(TestPublicDagEndpoint):
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
     @mock.patch("airflow.api_fastapi.core_api.routes.ui.dags.STATE_COUNT_CAP", 3)
-    def test_caps_counts_at_state_count_cap(self, test_client, session):
+    def test_caps_counts_at_state_count_cap(self, test_client, session) -> None:
         # Push SUCCESS over the (patched) cap while FAILED stays under it: states cap independently.
         base = utcnow() - pendulum.duration(days=5)
         for idx in range(5):
@@ -995,11 +995,11 @@ class TestGetDagRunStateCounts(TestPublicDagEndpoint):
         assert counts[DAG2_ID]["success"] == 3
         assert counts[DAG2_ID]["failed"] == 1
 
-    def test_should_response_401(self, unauthenticated_test_client):
+    def test_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/dags/run_state_counts", params={"dag_ids": [DAG1_ID]})
         assert response.status_code == 401
 
-    def test_should_response_403(self, unauthorized_test_client):
+    def test_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/dags/run_state_counts", params={"dag_ids": [DAG1_ID]})
         assert response.status_code == 403
 
@@ -1057,7 +1057,7 @@ class TestGetRecentTaskInstanceStateCounts(TestPublicDagEndpoint):
         session.commit()
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_counts_the_running_run(self, test_client):
+    def test_counts_the_running_run(self, test_client) -> None:
         response = test_client.get(RECENT_TI_COUNTS_ENDPOINT, params={"dag_run_ids": [self.latest_run_id]})
         assert response.status_code == 200
         # Only the running run's states may appear: the older all-success run must not
@@ -1071,7 +1071,7 @@ class TestGetRecentTaskInstanceStateCounts(TestPublicDagEndpoint):
         ]
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_sums_every_running_run(self, test_client, session):
+    def test_sums_every_running_run(self, test_client, session) -> None:
         self._set_run_state(session, self.older_run_id, DagRunState.RUNNING)
 
         response = test_client.get(RECENT_TI_COUNTS_ENDPOINT, params={"dag_run_ids": [self.latest_run_id]})
@@ -1085,7 +1085,7 @@ class TestGetRecentTaskInstanceStateCounts(TestPublicDagEndpoint):
         ]
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_running_runs_win_over_the_requested_run(self, test_client):
+    def test_running_runs_win_over_the_requested_run(self, test_client) -> None:
         # The requested run only stands in when its Dag has nothing running, so asking for
         # the finished older run still returns the running latest run's counts.
         response = test_client.get(RECENT_TI_COUNTS_ENDPOINT, params={"dag_run_ids": [self.older_run_id]})
@@ -1099,7 +1099,7 @@ class TestGetRecentTaskInstanceStateCounts(TestPublicDagEndpoint):
         ]
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_falls_back_to_the_requested_run_when_none_is_running(self, test_client, session):
+    def test_falls_back_to_the_requested_run_when_none_is_running(self, test_client, session) -> None:
         self._set_run_state(session, self.latest_run_id, DagRunState.FAILED)
 
         response = test_client.get(RECENT_TI_COUNTS_ENDPOINT, params={"dag_run_ids": [self.latest_run_id]})
@@ -1113,7 +1113,7 @@ class TestGetRecentTaskInstanceStateCounts(TestPublicDagEndpoint):
         ]
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_lists_a_counted_run_without_task_instances(self, test_client, session):
+    def test_lists_a_counted_run_without_task_instances(self, test_client, session) -> None:
         session.execute(delete(TI).where(TI.run_id == "latest_run"))
         session.commit()
 
@@ -1124,7 +1124,7 @@ class TestGetRecentTaskInstanceStateCounts(TestPublicDagEndpoint):
         ]
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_omits_unknown_run_ids(self, test_client):
+    def test_omits_unknown_run_ids(self, test_client) -> None:
         response = test_client.get(
             RECENT_TI_COUNTS_ENDPOINT, params={"dag_run_ids": [self.latest_run_id, 999999]}
         )
@@ -1133,7 +1133,7 @@ class TestGetRecentTaskInstanceStateCounts(TestPublicDagEndpoint):
         assert dag_ids == [TI_COUNTS_DAG_ID]
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_counts_multiple_dags_independently(self, test_client, session):
+    def test_counts_multiple_dags_independently(self, test_client, session) -> None:
         dag1_run_id = self._run_id_for(session, DAG1_ID)
         response = test_client.get(
             RECENT_TI_COUNTS_ENDPOINT, params={"dag_run_ids": [self.latest_run_id, dag1_run_id]}
@@ -1151,7 +1151,7 @@ class TestGetRecentTaskInstanceStateCounts(TestPublicDagEndpoint):
             "no_status": 1,
         }
 
-    def test_deduplicates_run_ids(self, test_client):
+    def test_deduplicates_run_ids(self, test_client) -> None:
         response = test_client.get(
             RECENT_TI_COUNTS_ENDPOINT,
             params={"dag_run_ids": [self.latest_run_id, self.latest_run_id]},
@@ -1160,7 +1160,7 @@ class TestGetRecentTaskInstanceStateCounts(TestPublicDagEndpoint):
         dag_ids = [entry["dag_id"] for entry in response.json()["dags"]]
         assert dag_ids == [TI_COUNTS_DAG_ID]
 
-    def test_rejects_too_many_run_ids(self, test_client):
+    def test_rejects_too_many_run_ids(self, test_client) -> None:
         # The page never sends more than maximum_page_limit runs; a direct call with a
         # larger list is rejected so the per-run UNION ALL width stays bounded.
         too_many = list(range(conf.getint("api", "maximum_page_limit") + 1))
@@ -1168,7 +1168,7 @@ class TestGetRecentTaskInstanceStateCounts(TestPublicDagEndpoint):
         assert response.status_code == 422
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_permission_filter_hides_disallowed_dags(self, test_client, session):
+    def test_permission_filter_hides_disallowed_dags(self, test_client, session) -> None:
         dag1_run_id = self._run_id_for(session, DAG1_ID)
         with mock.patch.object(
             SimpleAuthManager,
@@ -1183,13 +1183,13 @@ class TestGetRecentTaskInstanceStateCounts(TestPublicDagEndpoint):
         dag_ids = [entry["dag_id"] for entry in response.json()["dags"]]
         assert dag_ids == [TI_COUNTS_DAG_ID]
 
-    def test_should_response_401(self, unauthenticated_test_client):
+    def test_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(
             RECENT_TI_COUNTS_ENDPOINT, params={"dag_run_ids": [self.latest_run_id]}
         )
         assert response.status_code == 401
 
-    def test_should_response_403(self, unauthorized_test_client):
+    def test_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(
             RECENT_TI_COUNTS_ENDPOINT, params={"dag_run_ids": [self.latest_run_id]}
         )
@@ -1232,7 +1232,7 @@ class TestDagFolders(TestPublicDagEndpoint):
             )
         session.commit()
 
-    def test_get_dag_folders(self, test_client):
+    def test_get_dag_folders(self, test_client) -> None:
         response = test_client.get("/dags/folders")
         assert response.status_code == 200
         body = response.json()
@@ -1249,7 +1249,7 @@ class TestDagFolders(TestPublicDagEndpoint):
         ]
         assert body["total_entries"] == 6
 
-    def test_get_dag_folders_query_count_does_not_scale_with_dags(self, session, test_client):
+    def test_get_dag_folders_query_count_does_not_scale_with_dags(self, session, test_client) -> None:
         """The folders endpoint must run a finite number of queries regardless of how many Dags exist."""
         with count_queries() as result:
             response = test_client.get("/dags/folders")
@@ -1277,7 +1277,7 @@ class TestDagFolders(TestPublicDagEndpoint):
         assert response.status_code == 200
         assert sum(result_after.values()) == baseline
 
-    def test_get_dag_folders_excludes_stale_dags(self, session, test_client):
+    def test_get_dag_folders_excludes_stale_dags(self, session, test_client) -> None:
         # A bundle that stops being parsed leaves its Dags stale; the Dag list hides them by
         # default, so their folders must not linger in the tree and select down to nothing.
         session.merge(DagBundleModel(name="retired_bundle"))
@@ -1301,7 +1301,7 @@ class TestDagFolders(TestPublicDagEndpoint):
         # The live folders are still returned.
         assert {"bundle_name": OTHER_BUNDLE, "folder": "team_a/etl"} in folders
 
-    def test_get_dag_folders_includes_root_only_bundles(self, session, test_client):
+    def test_get_dag_folders_includes_root_only_bundles(self, session, test_client) -> None:
         session.merge(DagBundleModel(name="root_only_bundle"))
         session.merge(DagBundleModel(name="stale_root_bundle"))
         session.flush()
@@ -1337,11 +1337,11 @@ class TestDagFolders(TestPublicDagEndpoint):
         assert {"bundle_name": OTHER_BUNDLE, "folder": ""} not in folders
         assert {"bundle_name": "stale_root_bundle", "folder": ""} not in folders
 
-    def test_get_dag_folders_should_response_401(self, unauthenticated_test_client):
+    def test_get_dag_folders_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/dags/folders")
         assert response.status_code == 401
 
-    def test_get_dag_folders_should_response_403(self, unauthorized_test_client):
+    def test_get_dag_folders_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/dags/folders")
         assert response.status_code == 403
 
@@ -1374,7 +1374,7 @@ class TestDagFolders(TestPublicDagEndpoint):
             pytest.param("does/not/exist", set(), id="no-match"),
         ],
     )
-    def test_folder_filter(self, test_client, prefix, expected_dag_ids):
+    def test_folder_filter(self, test_client, prefix, expected_dag_ids) -> None:
         # The folder filter matches on path only; bundle scoping is layered on via the
         # existing ``bundle_name`` filter (see test_folder_filter_scoped_by_bundle).
         response = test_client.get("/dags", params={"relative_fileloc_prefix": prefix})
@@ -1397,7 +1397,7 @@ class TestDagFolders(TestPublicDagEndpoint):
             pytest.param(OTHER_BUNDLE, {"folder_dag_other_etl"}, id="other-bundle"),
         ],
     )
-    def test_folder_filter_scoped_by_bundle(self, test_client, bundle_name, expected_dag_ids):
+    def test_folder_filter_scoped_by_bundle(self, test_client, bundle_name, expected_dag_ids) -> None:
         # Selecting a folder in the UI combines the folder path with its bundle, so the
         # same ``team_a/etl`` path resolves to different Dags in different bundles.
         response = test_client.get(
@@ -1411,7 +1411,7 @@ class TestDagFolders(TestPublicDagEndpoint):
     # MySQL compares ``relative_fileloc`` with the database's (usually case-insensitive)
     # default collation, so there ``team_a`` and ``TEAM_A`` are the same folder.
     @pytest.mark.backend("sqlite", "postgres")
-    def test_folder_filter_is_case_sensitive(self, session, test_client):
+    def test_folder_filter_is_case_sensitive(self, session, test_client) -> None:
         session.add(
             DagModel(
                 dag_id="folder_dag_upper_team_a",
@@ -1431,7 +1431,7 @@ class TestDagFolders(TestPublicDagEndpoint):
         assert response.status_code == 200
         assert "folder_dag_upper_team_a" not in {dag["dag_id"] for dag in response.json()["dags"]}
 
-    def test_no_folder_filter_returns_all_folder_dags(self, test_client):
+    def test_no_folder_filter_returns_all_folder_dags(self, test_client) -> None:
         response = test_client.get("/dags", params={"limit": 100})
         assert response.status_code == 200
         returned = {dag["dag_id"] for dag in response.json()["dags"]}

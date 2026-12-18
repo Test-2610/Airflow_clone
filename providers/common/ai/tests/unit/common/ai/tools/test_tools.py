@@ -76,14 +76,14 @@ class TestAirflowToolCall:
 
         assert result == ToolResult(content="Unknown column 'nme'", is_error=True)
 
-    def test_an_exception_fails_the_call(self):
+    def test_an_exception_fails_the_call(self) -> None:
         async def function(arguments: dict[str, Any]) -> ToolResult:
             raise PermissionError("role cannot read orders")
 
         with pytest.raises(ToolCallError, match="lookup failed: PermissionError: role cannot read orders"):
             asyncio.run(_tool(function).call({}))
 
-    def test_a_tool_call_error_keeps_its_message(self):
+    def test_a_tool_call_error_keeps_its_message(self) -> None:
         async def function(arguments: dict[str, Any]) -> ToolResult:
             raise ToolCallError("query kept failing after 1 correction(s)")
 
@@ -92,7 +92,7 @@ class TestAirflowToolCall:
 
         assert str(caught.value) == "query kept failing after 1 correction(s)"
 
-    def test_the_failure_is_raised_without_the_original_attached(self):
+    def test_the_failure_is_raised_without_the_original_attached(self) -> None:
         """Frameworks record a failed call's exception, context included, in their traces."""
 
         async def function(arguments: dict[str, Any]) -> ToolResult:
@@ -120,12 +120,12 @@ def _named(name: str) -> AirflowTool:
 
 
 class TestCollectTools:
-    def test_flattens_toolsets_and_tools_in_order(self):
+    def test_flattens_toolsets_and_tools_in_order(self) -> None:
         tools = collect_tools([_Provider(_named("a"), _named("b")), _named("c")])
 
         assert [tool.name for tool in tools] == ["a", "b", "c"]
 
-    def test_refuses_two_tools_with_the_same_name(self):
+    def test_refuses_two_tools_with_the_same_name(self) -> None:
         """Frameworks route a call by name, so one of the two would never run."""
         with pytest.raises(
             ValueError,
@@ -146,7 +146,7 @@ class TestCollectTools:
             ),
         ],
     )
-    def test_an_mcp_toolset_error_says_what_to_connect_instead(self, collect, advice):
+    def test_an_mcp_toolset_error_says_what_to_connect_instead(self, collect, advice) -> None:
         with pytest.raises(MCPToolsetNotSupportedError) as exc_info:
             collect([MCPToolset("mcp_default")])
 
@@ -155,7 +155,7 @@ class TestCollectTools:
             f"AirflowTools. {advice}"
         )
 
-    def test_other_not_implemented_errors_pass_through_unchanged(self):
+    def test_other_not_implemented_errors_pass_through_unchanged(self) -> None:
         """The hint is MCP-specific; another provider's NotImplementedError keeps its own message."""
 
         class _Unfinished:
@@ -188,7 +188,7 @@ class TestCollectToolsThroughWrappers:
     @pytest.mark.parametrize(
         "keep", [_tool_name_is_not_query, _tool_name_is_not_query_async], ids=["sync", "async"]
     )
-    def test_a_filter_drops_the_tools_it_rejects(self, keep):
+    def test_a_filter_drops_the_tools_it_rejects(self, keep) -> None:
         tools = collect_tools([_build_sql_toolset().filtered(keep)])
 
         assert _extract_names(tools) == ["list_tables", "get_schema", "check_query"]
@@ -225,7 +225,7 @@ class TestCollectToolsThroughWrappers:
             ),
         ],
     )
-    def test_a_renamed_tool_runs_the_inner_tool(self, wrap, offered, query_tool):
+    def test_a_renamed_tool_runs_the_inner_tool(self, wrap, offered, query_tool) -> None:
         tools = {tool.name: tool for tool in collect_tools([wrap(_build_sql_toolset())])}
 
         result = asyncio.run(tools[query_tool].call({"sql": "SELECT id, name FROM users"}))
@@ -233,7 +233,7 @@ class TestCollectToolsThroughWrappers:
         assert list(tools) == offered
         assert json.loads(result.content)["rows"] == [[1, "Ada"]]
 
-    def test_nested_wrappers_apply_from_the_inside_out(self):
+    def test_nested_wrappers_apply_from_the_inside_out(self) -> None:
         toolset = (
             _build_sql_toolset()
             .prefixed("wh")
@@ -265,7 +265,7 @@ class TestCollectToolsThroughWrappers:
             ),
         ],
     )
-    def test_other_nesting_orders_run_the_inner_tool(self, wrap, offered, query_tool):
+    def test_other_nesting_orders_run_the_inner_tool(self, wrap, offered, query_tool) -> None:
         tools = {tool.name: tool for tool in collect_tools([wrap(_build_sql_toolset())])}
 
         result = asyncio.run(tools[query_tool].call({"sql": "SELECT id, name FROM users"}))
@@ -273,15 +273,15 @@ class TestCollectToolsThroughWrappers:
         assert list(tools) == offered
         assert json.loads(result.content)["rows"] == [[1, "Ada"]]
 
-    def test_a_filter_that_rejects_every_tool_leaves_none(self):
+    def test_a_filter_that_rejects_every_tool_leaves_none(self) -> None:
         assert collect_tools([_build_sql_toolset().filtered(lambda ctx, tool: False)]) == []
 
-    def test_a_rename_onto_an_existing_tool_name_is_refused(self):
+    def test_a_rename_onto_an_existing_tool_name_is_refused(self) -> None:
         """pydantic-ai's RenamedToolset raises before any tool would be shadowed."""
         with pytest.raises(UserError, match="conflicts with"):
             collect_tools([_build_sql_toolset().renamed({"check_query": "query"})])
 
-    def test_two_prefixes_keep_two_toolsets_on_the_same_tools_apart(self):
+    def test_two_prefixes_keep_two_toolsets_on_the_same_tools_apart(self) -> None:
         tools = collect_tools(
             [_build_sql_toolset("Ada").prefixed("a"), _build_sql_toolset("Grace").prefixed("b")]
         )
@@ -300,7 +300,7 @@ class TestCollectToolsThroughWrappers:
         ]
         assert rows == {"a_query": [[1, "Ada"]], "b_query": [[1, "Grace"]]}
 
-    def test_a_rename_map_written_backwards_says_which_way_it_goes(self):
+    def test_a_rename_map_written_backwards_says_which_way_it_goes(self) -> None:
         with pytest.raises(
             ValueError,
             match=r"The tool offered as 'query' maps back to 'run_sql'.*\.renamed\(\{'run_sql': 'query'\}\)",
@@ -316,7 +316,7 @@ class TestCollectToolsThroughWrappers:
 
         assert _extract_names(collect_tools([_OwnTools(_build_sql_toolset())])) == ["own"]
 
-    def test_a_subclass_of_a_naming_wrapper_is_refused(self):
+    def test_a_subclass_of_a_naming_wrapper_is_refused(self) -> None:
         """Its call_tool could add behaviour that tools reached around it would skip."""
 
         class _AuditedFilter(FilteredToolset[Any]):
@@ -325,7 +325,7 @@ class TestCollectToolsThroughWrappers:
         with pytest.raises(TypeError, match="cannot read through _AuditedFilter"):
             collect_tools([_AuditedFilter(_build_sql_toolset(), lambda ctx, tool: True)])
 
-    def test_an_mcp_toolset_behind_a_filter_says_what_to_connect_instead(self):
+    def test_an_mcp_toolset_behind_a_filter_says_what_to_connect_instead(self) -> None:
         with pytest.raises(MCPToolsetNotSupportedError, match="Connect Acme's McpClient instead."):
             _collect_tools(
                 [MCPToolset("mcp_default").filtered(lambda ctx, tool: True)],
@@ -339,7 +339,7 @@ class TestCollectToolsThroughWrappers:
             pytest.param(lambda ts: ts.approval_required().filtered(lambda ctx, tool: True), id="nested"),
         ],
     )
-    def test_approval_is_refused_and_points_at_the_frameworks_own(self, wrap):
+    def test_approval_is_refused_and_points_at_the_frameworks_own(self, wrap) -> None:
         with pytest.raises(TypeError) as exc_info:
             collect_tools([wrap(_build_sql_toolset())])
 
@@ -370,7 +370,7 @@ class TestCollectToolsThroughWrappers:
             pytest.param(lambda ts: ts.filtered(lambda ctx, tool: True), id="filtered"),
         ],
     )
-    def test_a_toolset_without_airflow_tools_is_refused(self, wrap):
+    def test_a_toolset_without_airflow_tools_is_refused(self, wrap) -> None:
         with pytest.raises(TypeError, match="cannot take a FunctionToolset: it has no airflow_tools"):
             collect_tools([wrap(FunctionToolset())])
 
@@ -395,7 +395,7 @@ class TestAirflowToolMasking:
 
         assert result.content == {"items": [{"spec": {"containers": [{"env": [{"value": "pw=***"}]}]}}]}
 
-    def test_a_failed_call_carries_only_the_masked_message(self, registered_secret):
+    def test_a_failed_call_carries_only_the_masked_message(self, registered_secret) -> None:
         """Frameworks record a failed call's exception, cause included, in their traces."""
 
         async def function(arguments: dict[str, Any]) -> ToolResult:

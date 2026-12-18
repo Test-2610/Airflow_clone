@@ -77,7 +77,7 @@ class TestSparkSqlHook:
         clear_test_connections(add_default_connections_back=True)
 
     @pytest.mark.db_test
-    def test_build_command(self):
+    def test_build_command(self) -> None:
         hook = SparkSqlHook(**self._config)
 
         # The subprocess requires an array but we build the cmd by joining on a space
@@ -100,7 +100,7 @@ class TestSparkSqlHook:
             assert "--verbose" in cmd
 
     @pytest.mark.db_test
-    def test_build_command_with_str_conf(self):
+    def test_build_command_with_str_conf(self) -> None:
         hook = SparkSqlHook(**self._config_str)
 
         # The subprocess requires an array but we build the cmd by joining on a space
@@ -125,7 +125,7 @@ class TestSparkSqlHook:
 
     @pytest.mark.db_test
     @patch("airflow.providers.apache.spark.hooks.spark_sql.subprocess.Popen")
-    def test_spark_process_runcmd(self, mock_popen):
+    def test_spark_process_runcmd(self, mock_popen) -> None:
         # Given
         mock_popen.return_value.stdout = StringIO("Spark-sql communicates using stdout")
         mock_popen.return_value.stderr = StringIO("stderr")
@@ -174,7 +174,7 @@ class TestSparkSqlHook:
 
     @pytest.mark.db_test
     @patch("airflow.providers.apache.spark.hooks.spark_sql.subprocess.Popen")
-    def test_spark_process_runcmd_with_str(self, mock_popen):
+    def test_spark_process_runcmd_with_str(self, mock_popen) -> None:
         # Given
         mock_popen.return_value.wait.return_value = 0
 
@@ -205,7 +205,7 @@ class TestSparkSqlHook:
 
     @pytest.mark.db_test
     @patch("airflow.providers.apache.spark.hooks.spark_sql.subprocess.Popen")
-    def test_spark_process_runcmd_with_list(self, mock_popen):
+    def test_spark_process_runcmd_with_list(self, mock_popen) -> None:
         # Given
         mock_popen.return_value.wait.return_value = 0
 
@@ -236,7 +236,7 @@ class TestSparkSqlHook:
 
     @pytest.mark.db_test
     @patch("airflow.providers.apache.spark.hooks.spark_sql.subprocess.Popen")
-    def test_spark_process_runcmd_and_fail(self, mock_popen):
+    def test_spark_process_runcmd_and_fail(self, mock_popen) -> None:
         # Given
         sql = "SELECT 1"
         master = "local"

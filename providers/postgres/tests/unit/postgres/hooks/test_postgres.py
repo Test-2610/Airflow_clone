@@ -58,7 +58,7 @@ else:
     import psycopg2.extras
 
 
-def test_hooks_postgres_raises_clear_error_without_psycopg2(monkeypatch):
+def test_hooks_postgres_raises_clear_error_without_psycopg2(monkeypatch) -> None:
     """PostgresHook must fail loudly (not with a bare ImportError or a real connection attempt)
     when psycopg2-specific functionality is used but psycopg2 isn't installed."""
     import airflow.providers.postgres.hooks.postgres as postgres_module
@@ -100,10 +100,10 @@ class TestPostgresHookConn:
         self.db_hook.get_connection = mock.Mock()
         self.db_hook.get_connection.return_value = self.connection
 
-    def test_dialect_is_cached_per_hook(self):
+    def test_dialect_is_cached_per_hook(self) -> None:
         assert self.db_hook.dialect is self.db_hook.dialect
 
-    def test_generate_insert_sql_looks_the_columns_up_once_per_hook(self):
+    def test_generate_insert_sql_looks_the_columns_up_once_per_hook(self) -> None:
         columns = [
             ("id", "integer", "NO", None, "NEVER", "NO"),
             ("value", "text", "YES", None, "NEVER", "NO"),
@@ -116,7 +116,7 @@ class TestPostgresHookConn:
         assert first == second
         get_records.assert_called_once()
 
-    def test_sqlalchemy_url_with_wrong_sqlalchemy_query_value(self):
+    def test_sqlalchemy_url_with_wrong_sqlalchemy_query_value(self) -> None:
         conn = Connection(
             login="login-conn",
             password="password-conn",
@@ -187,7 +187,7 @@ class TestPostgresHookConn:
                 == f"{expected_host}:{port or 5439}"
             )
 
-    def test_get_conn_non_default_id(self, mock_connect):
+    def test_get_conn_non_default_id(self, mock_connect) -> None:
         self.db_hook.test_conn_id = "non_default"
         self.db_hook.get_conn()
         mock_connect.assert_called_once_with(
@@ -199,7 +199,7 @@ class TestPostgresHookConn:
         )
         self.db_hook.get_connection.assert_called_once_with("non_default")
 
-    def test_get_conn(self, mock_connect):
+    def test_get_conn(self, mock_connect) -> None:
         self.db_hook.get_conn()
         mock_connect.assert_called_once_with(
             user="login",
@@ -209,7 +209,7 @@ class TestPostgresHookConn:
             port=None,
         )
 
-    def test_get_uri(self, mock_connect):
+    def test_get_uri(self, mock_connect) -> None:
         self.connection.conn_type = "postgres"
         self.connection.port = 5432
         self.db_hook.get_conn()
@@ -220,12 +220,12 @@ class TestPostgresHookConn:
         )
 
     @pytest.mark.usefixtures("mock_connect")
-    def test_get_conn_with_invalid_cursor(self):
+    def test_get_conn_with_invalid_cursor(self) -> None:
         self.connection.extra = '{"cursor": "mycursor"}'
         with pytest.raises(ValueError, match="Invalid cursor passed mycursor."):
             self.db_hook.get_conn()
 
-    def test_get_conn_from_connection(self, mock_connect):
+    def test_get_conn_from_connection(self, mock_connect) -> None:
         conn = Connection(login="login-conn", password="password-conn", host="host", schema="database")
         hook = PostgresHook(connection=conn)
         hook.get_conn()
@@ -237,7 +237,7 @@ class TestPostgresHookConn:
             port=None,
         )
 
-    def test_get_conn_from_connection_with_database(self, mock_connect):
+    def test_get_conn_from_connection_with_database(self, mock_connect) -> None:
         conn = Connection(login="login-conn", password="password-conn", host="host", schema="database")
         hook = PostgresHook(connection=conn, database="database-override")
         hook.get_conn()
@@ -249,7 +249,7 @@ class TestPostgresHookConn:
             port=None,
         )
 
-    def test_get_conn_from_connection_with_options(self, mock_connect):
+    def test_get_conn_from_connection_with_options(self, mock_connect) -> None:
         conn = Connection(login="login-conn", password="password-conn", host="host", schema="database")
         hook = PostgresHook(connection=conn, options="-c statement_timeout=3000ms")
         hook.get_conn()
@@ -264,7 +264,7 @@ class TestPostgresHookConn:
 
     @pytest.mark.parametrize("aws_conn_id", [NOTSET, None, "mock_aws_conn"])
     @pytest.mark.parametrize("port", [65432, 5432, None])
-    def test_get_conn_rds_iam_postgres(self, mocker, mock_connect, aws_conn_id, port):
+    def test_get_conn_rds_iam_postgres(self, mocker, mock_connect, aws_conn_id, port) -> None:
         mock_aws_hook_class = mocker.patch("airflow.providers.amazon.aws.hooks.base_aws.AwsBaseHook")
 
         mock_conn_extra = {"iam": True}
@@ -300,7 +300,7 @@ class TestPostgresHookConn:
             port=(port or 5432),
         )
 
-    def test_get_conn_extra(self, mock_connect):
+    def test_get_conn_extra(self, mock_connect) -> None:
         self.connection.extra = '{"connect_timeout": 3}'
         self.db_hook.get_conn()
         mock_connect.assert_called_once_with(
@@ -473,7 +473,7 @@ class TestPostgresHookConn:
                 port=(port or 5439),
             )
 
-    def test_get_conn_azure_iam(self, mocker, mock_connect):
+    def test_get_conn_azure_iam(self, mocker, mock_connect) -> None:
         mock_azure_conn_id = "azure_conn1"
         mock_db_token = "azure_token1"
         mock_conn_extra = {"iam": True, "azure_conn_id": mock_azure_conn_id}
@@ -500,7 +500,7 @@ class TestPostgresHookConn:
 
         assert mock_db_token in self.db_hook.sqlalchemy_url
 
-    def test_get_azure_iam_token_expect_failure_on_older_azure_provider_package(self, mocker):
+    def test_get_azure_iam_token_expect_failure_on_older_azure_provider_package(self, mocker) -> None:
         class MockAzureBaseHookOldVersion:
             """Simulate an old version of AzureBaseHook where sdk_client is required."""
 
@@ -524,7 +524,7 @@ class TestPostgresHookConn:
         # Check AzureBaseHook initialization
         mock_connection_class.get.assert_called_once_with(azure_conn_id)
 
-    def test_get_uri_from_connection_without_database_override(self, mocker):
+    def test_get_uri_from_connection_without_database_override(self, mocker) -> None:
         expected: str = f"postgresql{'+psycopg' if USE_PSYCOPG3 else ''}://login:password@host:1/database"
         self.db_hook.get_connection = mocker.MagicMock(
             return_value=Connection(
@@ -538,7 +538,7 @@ class TestPostgresHookConn:
         )
         assert self.db_hook.get_uri() == expected
 
-    def test_get_uri_from_connection_with_database_override(self, mocker):
+    def test_get_uri_from_connection_with_database_override(self, mocker) -> None:
         expected: str = (
             f"postgresql{'+psycopg' if USE_PSYCOPG3 else ''}://login:password@host:1/database-override"
         )
@@ -570,13 +570,13 @@ class TestPostgresHookConnPPG2:
         self.db_hook.get_connection = mock.Mock()
         self.db_hook.get_connection.return_value = self.connection
 
-    def test_sqlalchemy_url(self):
+    def test_sqlalchemy_url(self) -> None:
         conn = Connection(login="login-conn", password="password-conn", host="host", schema="database")
         hook = PostgresHook(connection=conn)
         expected = "postgresql://login-conn:password-conn@host/database"
         assert hook.sqlalchemy_url.render_as_string(hide_password=False) == expected
 
-    def test_sqlalchemy_url_with_sqlalchemy_query(self):
+    def test_sqlalchemy_url_with_sqlalchemy_query(self) -> None:
         conn = Connection(
             login="login-conn",
             password="password-conn",
@@ -589,7 +589,7 @@ class TestPostgresHookConnPPG2:
         expected = "postgresql://login-conn:password-conn@host/database?gssencmode=disable"
         assert hook.sqlalchemy_url.render_as_string(hide_password=False) == expected
 
-    def test_get_conn_cursor(self, mock_connect):
+    def test_get_conn_cursor(self, mock_connect) -> None:
         self.connection.extra = '{"cursor": "dictcursor", "sqlalchemy_query": {"gssencmode": "disable"}}'
         self.db_hook.get_conn()
         mock_connect.assert_called_once_with(
@@ -616,13 +616,13 @@ class TestPostgresHookConnPPG3:
         self.db_hook.get_connection = mock.Mock()
         self.db_hook.get_connection.return_value = self.connection
 
-    def test_sqlalchemy_url(self):
+    def test_sqlalchemy_url(self) -> None:
         conn = Connection(login="login-conn", password="password-conn", host="host", schema="database")
         hook = PostgresHook(connection=conn)
         expected = "postgresql+psycopg://login-conn:password-conn@host/database"
         assert hook.sqlalchemy_url.render_as_string(hide_password=False) == expected
 
-    def test_sqlalchemy_url_with_sqlalchemy_query(self):
+    def test_sqlalchemy_url_with_sqlalchemy_query(self) -> None:
         conn = Connection(
             login="login-conn",
             password="password-conn",
@@ -635,7 +635,7 @@ class TestPostgresHookConnPPG3:
         expected = "postgresql+psycopg://login-conn:password-conn@host/database?gssencmode=disable"
         assert hook.sqlalchemy_url.render_as_string(hide_password=False) == expected
 
-    def test_get_conn_cursor(self, mocker):
+    def test_get_conn_cursor(self, mocker) -> None:
         mock_connect = mocker.patch("psycopg.connection.Connection.connect")
         self.connection.extra = '{"cursor": "dictcursor", "sqlalchemy_query": {"gssencmode": "disable"}}'
         self.db_hook.get_conn()
@@ -660,24 +660,24 @@ class TestPostgresHookSqlalchemyScheme:
         return PostgresHook(connection=conn, **hook_kwargs)
 
     @pytest.mark.parametrize("scheme", ["postgresql", "postgresql+psycopg2", "postgresql+psycopg"])
-    def test_sqlalchemy_scheme_from_extra(self, scheme):
+    def test_sqlalchemy_scheme_from_extra(self, scheme) -> None:
         hook = self.get_hook(extra=dict(sqlalchemy_scheme=scheme))
         expected = f"{scheme}://login-conn:password-conn@host/database"
         assert hook.sqlalchemy_url.render_as_string(hide_password=False) == expected
 
-    def test_sqlalchemy_scheme_parameter_takes_precedence_over_extra(self):
+    def test_sqlalchemy_scheme_parameter_takes_precedence_over_extra(self) -> None:
         hook = self.get_hook(
             extra=dict(sqlalchemy_scheme="postgresql"), sqlalchemy_scheme="postgresql+psycopg2"
         )
         expected = "postgresql+psycopg2://login-conn:password-conn@host/database"
         assert hook.sqlalchemy_url.render_as_string(hide_password=False) == expected
 
-    def test_get_uri_with_sqlalchemy_scheme(self):
+    def test_get_uri_with_sqlalchemy_scheme(self) -> None:
         hook = self.get_hook(extra=dict(sqlalchemy_scheme="postgresql+psycopg2"))
         assert hook.get_uri() == "postgresql+psycopg2://login-conn:password-conn@host/database"
 
     @pytest.mark.parametrize("scheme", ["mysql", "mysql+pymysql", "postgres+psycopg2"])
-    def test_sqlalchemy_scheme_with_wrong_dialect(self, scheme):
+    def test_sqlalchemy_scheme_with_wrong_dialect(self, scheme) -> None:
         hook = self.get_hook(extra=dict(sqlalchemy_scheme=scheme))
         with pytest.raises(
             ValueError, match="'sqlalchemy_scheme' must be 'postgresql' or 'postgresql\\+<driver>'"
@@ -685,7 +685,7 @@ class TestPostgresHookSqlalchemyScheme:
             hook.sqlalchemy_url
 
     @pytest.mark.parametrize("scheme", ["postgresql+psycopg2://malicious", "postgresql+psycopg2/malicious"])
-    def test_sqlalchemy_scheme_with_forbidden_characters(self, scheme):
+    def test_sqlalchemy_scheme_with_forbidden_characters(self, scheme) -> None:
         hook = self.get_hook(extra=dict(sqlalchemy_scheme=scheme))
         with pytest.raises(ValueError, match="must not contain ':' or '/' characters"):
             hook.sqlalchemy_url
@@ -726,10 +726,10 @@ class TestPostgresHookPandasToSqlUuid:
         strict=True,
         reason=PSYCOPG3_XFAIL_REASON,
     )
-    def test_to_sql_string_uuid_fails_on_psycopg3(self):
+    def test_to_sql_string_uuid_fails_on_psycopg3(self) -> None:
         self.insert_string_uuid_df(PostgresHook())
 
-    def test_to_sql_string_uuid_works_with_psycopg2_scheme(self):
+    def test_to_sql_string_uuid_works_with_psycopg2_scheme(self) -> None:
         hook = PostgresHook(sqlalchemy_scheme="postgresql+psycopg2")
         self.insert_string_uuid_df(hook)
         with hook.get_sqlalchemy_engine().connect() as conn:
@@ -760,7 +760,7 @@ class TestPostgresHook:
             with conn.cursor() as cur:
                 cur.execute(f"DROP TABLE IF EXISTS {self.table}")
 
-    def test_bulk_load(self, tmp_path):
+    def test_bulk_load(self, tmp_path) -> None:
         hook = PostgresHook()
         input_data = ["foo", "bar", "baz"]
 
@@ -777,7 +777,7 @@ class TestPostgresHook:
 
         assert sorted(input_data) == sorted(results)
 
-    def test_bulk_dump(self, tmp_path):
+    def test_bulk_dump(self, tmp_path) -> None:
         hook = PostgresHook()
         input_data = ["foo", "bar", "baz"]
 
@@ -800,7 +800,7 @@ class TestPostgresHook:
             ("polars", pl.DataFrame),
         ],
     )
-    def test_get_df_with_df_type(self, mocker, df_type, expected_type):
+    def test_get_df_with_df_type(self, mocker, df_type, expected_type) -> None:
         mock_polars_df = mocker.patch("airflow.providers.postgres.hooks.postgres.PostgresHook._get_polars_df")
         mock_read_sql = mocker.patch("pandas.io.sql.read_sql")
         mock_get_engine = mocker.patch(
@@ -824,7 +824,7 @@ class TestPostgresHook:
             mock_polars_df.assert_called_once_with(sql, None)
             assert isinstance(df, expected_type)
 
-    def test_rowcount(self):
+    def test_rowcount(self) -> None:
         hook = PostgresHook()
         input_data = ["foo", "bar", "baz"]
 
@@ -836,11 +836,11 @@ class TestPostgresHook:
                 conn.commit()
                 assert cur.rowcount == len(input_data)
 
-    def test_reserved_words(self):
+    def test_reserved_words(self) -> None:
         hook = PostgresHook()
         assert hook.reserved_words == sqlalchemy.dialects.postgresql.base.RESERVED_WORDS
 
-    def test_generate_insert_sql_without_already_escaped_column_name(self):
+    def test_generate_insert_sql_without_already_escaped_column_name(self) -> None:
         values = [
             "1",
             "mssql_conn",
@@ -874,7 +874,7 @@ class TestPostgresHook:
             table="connection", values=values, target_fields=target_fields
         ) == INSERT_SQL_STATEMENT.format("schema")
 
-    def test_generate_insert_sql_with_already_escaped_column_name(self):
+    def test_generate_insert_sql_with_already_escaped_column_name(self) -> None:
         values = [
             "1",
             "mssql_conn",
@@ -932,7 +932,7 @@ class _BasePostgresHookRuntimeTests:
             with conn.cursor() as cur:
                 cur.execute(f"DROP TABLE IF EXISTS {self.table}")
 
-    def test_insert_rows(self):
+    def test_insert_rows(self) -> None:
         table = "table"
         rows = [("hello",), ("world",)]
 
@@ -945,7 +945,7 @@ class _BasePostgresHookRuntimeTests:
         sql = f"INSERT INTO {table}  VALUES (%s)"
         self.cur.executemany.assert_any_call(sql, rows)
 
-    def test_insert_rows_replace(self):
+    def test_insert_rows_replace(self) -> None:
         table = "table"
         rows = [
             (1, "hello"),
@@ -971,7 +971,7 @@ class _BasePostgresHookRuntimeTests:
         )
         self.cur.executemany.assert_any_call(sql, rows)
 
-    def test_insert_rows_replace_missing_target_field_arg(self):
+    def test_insert_rows_replace_missing_target_field_arg(self) -> None:
         table = "table"
         rows = [
             (1, "hello"),
@@ -990,7 +990,7 @@ class _BasePostgresHookRuntimeTests:
                 replace_index=fields[0],
             )
 
-    def test_insert_rows_replace_missing_replace_index_arg(self):
+    def test_insert_rows_replace_missing_replace_index_arg(self) -> None:
         table = "table"
         rows = [
             (1, "hello"),
@@ -1009,7 +1009,7 @@ class _BasePostgresHookRuntimeTests:
                 replace=True,
             )
 
-    def test_insert_rows_replace_all_index(self):
+    def test_insert_rows_replace_all_index(self) -> None:
         table = "table"
         rows = [
             (1, "hello"),
@@ -1036,7 +1036,7 @@ class _BasePostgresHookRuntimeTests:
         self.cur.executemany.assert_any_call(sql, rows)
 
     @mock.patch("airflow.providers.postgres.hooks.postgres.PostgresHook.insert_rows")
-    def test_upsert_rows(self, mock_insert_rows):
+    def test_upsert_rows(self, mock_insert_rows) -> None:
 
         rows = [(1, "hello")]
         table = "table"
@@ -1064,10 +1064,10 @@ class _BasePostgresHookRuntimeTests:
             autocommit=True,
         )
 
-    def test_dialect_name(self):
+    def test_dialect_name(self) -> None:
         assert self.db_hook.dialect_name == "postgresql"
 
-    def test_dialect(self):
+    def test_dialect(self) -> None:
         assert isinstance(self.db_hook.dialect, PostgresDialect)
 
 
@@ -1076,7 +1076,7 @@ class _BasePostgresHookRuntimeTests:
 class TestPostgresHookPPG2(_BasePostgresHookRuntimeTests):
     """PostgresHook tests that are specific to psycopg2."""
 
-    def test_copy_expert(self, mocker):
+    def test_copy_expert(self, mocker) -> None:
         open_mock = mocker.mock_open(read_data='{"some": "json"}')
         mocker.patch("airflow.providers.postgres.hooks.postgres.open", open_mock)
 
@@ -1094,7 +1094,7 @@ class TestPostgresHookPPG2(_BasePostgresHookRuntimeTests):
         assert open_mock.call_args.args == (filename, "r+")
 
     @mock.patch("airflow.providers.postgres.hooks.postgres.send_sql_hook_lineage")
-    def test_copy_expert_hook_lineage(self, mock_send_lineage, mocker):
+    def test_copy_expert_hook_lineage(self, mock_send_lineage, mocker) -> None:
         open_mock = mocker.mock_open(read_data='{"some": "json"}')
         mocker.patch("airflow.providers.postgres.hooks.postgres.open", open_mock)
         statement = "COPY t FROM STDIN"
@@ -1110,7 +1110,7 @@ class TestPostgresHookPPG2(_BasePostgresHookRuntimeTests):
         assert call_kw["cur"] is self.cur
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-    def test_run_hook_lineage(self, mock_send_lineage):
+    def test_run_hook_lineage(self, mock_send_lineage) -> None:
         statement = "SELECT 1"
         self.cur.fetchall.return_value = []
 
@@ -1126,7 +1126,7 @@ class TestPostgresHookPPG2(_BasePostgresHookRuntimeTests):
     @mock.patch("airflow.providers.postgres.hooks.postgres.send_sql_hook_lineage")
     @mock.patch("pandas.io.sql.read_sql", return_value=pd.DataFrame({"a": [1]}))
     @mock.patch("airflow.providers.postgres.hooks.postgres.PostgresHook.get_sqlalchemy_engine")
-    def test_get_df_hook_lineage(self, mock_engine, mock_read_sql, mock_send_lineage):
+    def test_get_df_hook_lineage(self, mock_engine, mock_read_sql, mock_send_lineage) -> None:
         sql = "SELECT 1"
         parameters = ("x",)
         self.db_hook.get_df(sql, parameters=parameters)
@@ -1139,7 +1139,7 @@ class TestPostgresHookPPG2(_BasePostgresHookRuntimeTests):
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df_by_chunks")
-    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage):
+    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage) -> None:
         sql = "SELECT 1"
         parameters = ("x",)
         self.db_hook.get_df_by_chunks(sql, parameters=parameters, chunksize=1)
@@ -1151,7 +1151,7 @@ class TestPostgresHookPPG2(_BasePostgresHookRuntimeTests):
         assert call_kw["sql_parameters"] == parameters
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-    def test_insert_rows_hook_lineage(self, mock_send_lineage):
+    def test_insert_rows_hook_lineage(self, mock_send_lineage) -> None:
         table = "table"
         rows = [("hello",), ("world",)]
 
@@ -1166,7 +1166,7 @@ class TestPostgresHookPPG2(_BasePostgresHookRuntimeTests):
         assert call_kw["row_count"] == 2
 
     @mock.patch("airflow.providers.postgres.hooks.postgres.execute_values")
-    def test_insert_rows_fast_executemany(self, mock_execute_values):
+    def test_insert_rows_fast_executemany(self, mock_execute_values) -> None:
         table = "table"
         rows = [("hello",), ("world",)]
 
@@ -1190,7 +1190,7 @@ class TestPostgresHookPPG2(_BasePostgresHookRuntimeTests):
 
     @mock.patch("airflow.providers.postgres.hooks.postgres.send_sql_hook_lineage")
     @mock.patch("airflow.providers.postgres.hooks.postgres.execute_values")
-    def test_insert_rows_fast_executemany_hook_lineage(self, mock_execute_values, mock_send_lineage):
+    def test_insert_rows_fast_executemany_hook_lineage(self, mock_execute_values, mock_send_lineage) -> None:
         table = "table"
         rows = [("hello",), ("world",)]
 
@@ -1204,7 +1204,7 @@ class TestPostgresHookPPG2(_BasePostgresHookRuntimeTests):
 
     @mock.patch("airflow.providers.postgres.hooks.postgres.USE_PSYCOPG3", True)
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook.insert_rows")
-    def test_insert_rows_fast_executemany_psycopg3_fallback(self, mock_super_insert_rows):
+    def test_insert_rows_fast_executemany_psycopg3_fallback(self, mock_super_insert_rows) -> None:
         """Verify psycopg3 falls back to default implementation even with fast_executemany=True."""
         table = "table"
         rows = [("hello",), ("world",)]
@@ -1222,7 +1222,7 @@ class TestPostgresHookPPG2(_BasePostgresHookRuntimeTests):
         )
 
     @pytest.mark.usefixtures("reset_logging_config")
-    def test_get_all_db_log_messages(self, mocker):
+    def test_get_all_db_log_messages(self, mocker) -> None:
         messages = ["a", "b", "c"]
 
         class FakeLogger:
@@ -1239,7 +1239,7 @@ class TestPostgresHookPPG2(_BasePostgresHookRuntimeTests):
             assert mocker.call(msg) in mock_logger.info.mock_calls
 
     @pytest.mark.usefixtures("reset_logging_config")
-    def test_log_db_messages_by_db_proc(self, mocker):
+    def test_log_db_messages_by_db_proc(self, mocker) -> None:
         proc_name = "raise_notice"
         notice_proc = f"""
         CREATE PROCEDURE {proc_name} (s text) LANGUAGE PLPGSQL AS
@@ -1269,7 +1269,7 @@ class TestPostgresHookPPG2(_BasePostgresHookRuntimeTests):
 class TestPostgresHookPPG3(_BasePostgresHookRuntimeTests):
     """PostgresHook tests that are specific to psycopg3."""
 
-    def test_copy_expert_from(self, mocker):
+    def test_copy_expert_from(self, mocker) -> None:
         """Tests copy_expert with a 'COPY FROM STDIN' operation."""
         statement = "COPY test_table FROM STDIN"
         filename = "filename"
@@ -1308,7 +1308,7 @@ class TestPostgresHookPPG3(_BasePostgresHookRuntimeTests):
         mock_copy.write.assert_called_once_with(b'{"some": "json"}')
         self.conn.commit.assert_called_once()
 
-    def test_copy_expert_to(self, mocker):
+    def test_copy_expert_to(self, mocker) -> None:
         """Tests copy_expert with a 'COPY TO STDOUT' operation."""
         statement = "COPY test_table TO STDOUT"
         filename = "filename"
@@ -1351,7 +1351,7 @@ class TestPostgresHookPPG3(_BasePostgresHookRuntimeTests):
         self.conn.commit.assert_called_once()
 
     @pytest.mark.usefixtures("reset_logging_config")
-    def test_log_db_messages_by_db_proc(self, mocker):
+    def test_log_db_messages_by_db_proc(self, mocker) -> None:
         proc_name = "raise_notice"
         notice_proc = f"""
         CREATE PROCEDURE {proc_name} (s text) LANGUAGE PLPGSQL AS
@@ -1376,7 +1376,7 @@ class TestPostgresHookPPG3(_BasePostgresHookRuntimeTests):
             hook.run(sql=f"DROP PROCEDURE {proc_name} (s text)")
 
     @pytest.mark.usefixtures("reset_logging_config")
-    def test_insert_rows_fast_executemany_psycopg3_logs_warning(self, mocker):
+    def test_insert_rows_fast_executemany_psycopg3_logs_warning(self, mocker) -> None:
         mock_logger = mocker.patch("airflow.providers.postgres.hooks.postgres.PostgresHook.log")
 
         table = "table"
@@ -1409,7 +1409,7 @@ class TestPostgresHookBulkTableName:
         ],
     )
     @pytest.mark.parametrize(("method", "suffix"), [("bulk_load", "FROM STDIN"), ("bulk_dump", "TO STDOUT")])
-    def test_table_name_in_copy_statement(self, table, expected, method, suffix):
+    def test_table_name_in_copy_statement(self, table, expected, method, suffix) -> None:
         hook = PostgresHook()
         with mock.patch.object(hook, "copy_expert", autospec=True) as copy_expert:
             getattr(hook, method)(table, "/tmp/file")
@@ -1426,7 +1426,7 @@ class TestPostgresHookBulkTableName:
         ],
     )
     @pytest.mark.parametrize(("method", "suffix"), [("bulk_load", "FROM STDIN"), ("bulk_dump", "TO STDOUT")])
-    def test_table_with_column_list_in_copy_statement(self, table, expected, method, suffix):
+    def test_table_with_column_list_in_copy_statement(self, table, expected, method, suffix) -> None:
         hook = PostgresHook()
         with mock.patch.object(hook, "copy_expert", autospec=True) as copy_expert:
             getattr(hook, method)(table, "/tmp/file")
@@ -1440,7 +1440,7 @@ class TestPostgresHookBulkTableName:
             '(SELECT "a)b" FROM t)',
         ],
     )
-    def test_bulk_dump_accepts_query(self, query):
+    def test_bulk_dump_accepts_query(self, query) -> None:
         hook = PostgresHook()
         with mock.patch.object(hook, "copy_expert", autospec=True) as copy_expert:
             hook.bulk_dump(query, "/tmp/file")
@@ -1457,7 +1457,7 @@ class TestPostgresHookBulkTableName:
             "(SELECT 1",
         ],
     )
-    def test_bulk_dump_does_not_pass_other_values_as_query(self, value):
+    def test_bulk_dump_does_not_pass_other_values_as_query(self, value) -> None:
         hook = PostgresHook()
         with mock.patch.object(hook, "copy_expert", autospec=True) as copy_expert:
             try:
@@ -1468,7 +1468,7 @@ class TestPostgresHookBulkTableName:
         assert statement.startswith('COPY "')
         assert statement.endswith('" TO STDOUT')
 
-    def test_bulk_load_does_not_accept_query(self):
+    def test_bulk_load_does_not_accept_query(self) -> None:
         hook = PostgresHook()
         with mock.patch.object(hook, "copy_expert", autospec=True) as copy_expert:
             hook.bulk_load("(SELECT * FROM t)", "/tmp/file")
@@ -1479,7 +1479,7 @@ class TestPostgresHookBulkTableName:
         ["t\" TO PROGRAM 'cat' --", "\"t\" TO PROGRAM 'cat'", "", "public.", '""', 'a"b'],
     )
     @pytest.mark.parametrize("method", ["bulk_load", "bulk_dump"])
-    def test_invalid_table_name_rejected(self, table, method):
+    def test_invalid_table_name_rejected(self, table, method) -> None:
         hook = PostgresHook()
         with mock.patch.object(hook, "copy_expert", autospec=True) as copy_expert:
             with pytest.raises(ValueError, match="Invalid table name"):

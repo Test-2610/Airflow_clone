@@ -69,7 +69,7 @@ class TestS3ToMySqlTransfer:
     @patch("airflow.providers.mysql.transfers.s3_to_mysql.S3Hook.download_file")
     @patch("airflow.providers.mysql.transfers.s3_to_mysql.MySqlHook.bulk_load_custom")
     @patch("airflow.providers.mysql.transfers.s3_to_mysql.os.remove")
-    def test_execute(self, mock_remove, mock_bulk_load_custom, mock_download_file):
+    def test_execute(self, mock_remove, mock_bulk_load_custom, mock_download_file) -> None:
         S3ToMySqlOperator(**self.s3_to_mysql_transfer_kwargs).execute({})
 
         mock_download_file.assert_called_once_with(key=self.s3_to_mysql_transfer_kwargs["s3_source_key"])
@@ -84,7 +84,7 @@ class TestS3ToMySqlTransfer:
     @patch("airflow.providers.mysql.transfers.s3_to_mysql.S3Hook.download_file")
     @patch("airflow.providers.mysql.transfers.s3_to_mysql.MySqlHook.bulk_load_custom")
     @patch("airflow.providers.mysql.transfers.s3_to_mysql.os.remove")
-    def test_execute_exception(self, mock_remove, mock_bulk_load_custom, mock_download_file):
+    def test_execute_exception(self, mock_remove, mock_bulk_load_custom, mock_download_file) -> None:
         mock_bulk_load_custom.side_effect = RuntimeError("Some exception occurred")
 
         with pytest.raises(RuntimeError, match="Some exception occurred"):

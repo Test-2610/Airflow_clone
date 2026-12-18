@@ -27,7 +27,7 @@ from airflow.providers.common.sql.hooks.handlers import (
 
 
 class TestHandlers:
-    def test_return_single_query_results(self):
+    def test_return_single_query_results(self) -> None:
         assert return_single_query_results("SELECT 1", return_last=True, split_statements=False)
         assert return_single_query_results("SELECT 1", return_last=False, split_statements=False)
         assert return_single_query_results("SELECT 1", return_last=False, split_statements=None) is False
@@ -37,7 +37,7 @@ class TestHandlers:
         assert return_single_query_results(["SELECT 1"], return_last=False, split_statements=True) is False
         assert return_single_query_results(["SELECT 1"], return_last=True, split_statements=True) is False
 
-    def test_fetch_all_handler(self):
+    def test_fetch_all_handler(self) -> None:
         cursor = MagicMock()
         cursor.description = [("col1", "int"), ("col2", "string")]
         cursor.fetchall.return_value = [(1, "hello")]
@@ -47,7 +47,7 @@ class TestHandlers:
         cursor.description = None
         assert fetch_all_handler(cursor) is None
 
-    def test_fetch_one_handler(self):
+    def test_fetch_one_handler(self) -> None:
         cursor = MagicMock()
         cursor.description = [("col1", "int")]
         cursor.fetchone.return_value = (1,)

@@ -66,7 +66,7 @@ class TestCloudKMSHook:
     @mock.patch("airflow.providers.google.cloud.hooks.kms.CloudKMSHook.get_client_options")
     @mock.patch("airflow.providers.google.cloud.hooks.kms.CloudKMSHook.get_credentials")
     @mock.patch("airflow.providers.google.cloud.hooks.kms.KeyManagementServiceClient")
-    def test_kms_client_creation(self, mock_client, mock_get_creds, mock_get_client_options):
+    def test_kms_client_creation(self, mock_client, mock_get_creds, mock_get_client_options) -> None:
         result = self.kms_hook.get_conn()
         mock_client.assert_called_once_with(
             credentials=mock_get_creds.return_value,
@@ -77,7 +77,7 @@ class TestCloudKMSHook:
         assert self.kms_hook._conn == result
 
     @mock.patch("airflow.providers.google.cloud.hooks.kms.CloudKMSHook.get_conn")
-    def test_encrypt(self, mock_get_conn):
+    def test_encrypt(self, mock_get_conn) -> None:
         mock_get_conn.return_value.encrypt.return_value = RESPONSE
         result = self.kms_hook.encrypt(TEST_KEY_ID, PLAINTEXT)
         mock_get_conn.assert_called_once_with()
@@ -94,7 +94,7 @@ class TestCloudKMSHook:
         assert PLAINTEXT_b64 == result
 
     @mock.patch("airflow.providers.google.cloud.hooks.kms.CloudKMSHook.get_conn")
-    def test_encrypt_with_auth_data(self, mock_get_conn):
+    def test_encrypt_with_auth_data(self, mock_get_conn) -> None:
         mock_get_conn.return_value.encrypt.return_value = RESPONSE
         result = self.kms_hook.encrypt(TEST_KEY_ID, PLAINTEXT, AUTH_DATA)
         mock_get_conn.assert_called_once_with()
@@ -111,7 +111,7 @@ class TestCloudKMSHook:
         assert PLAINTEXT_b64 == result
 
     @mock.patch("airflow.providers.google.cloud.hooks.kms.CloudKMSHook.get_conn")
-    def test_decrypt(self, mock_get_conn):
+    def test_decrypt(self, mock_get_conn) -> None:
         mock_get_conn.return_value.decrypt.return_value = RESPONSE
         result = self.kms_hook.decrypt(TEST_KEY_ID, CIPHERTEXT_b64)
         mock_get_conn.assert_called_once_with()
@@ -128,7 +128,7 @@ class TestCloudKMSHook:
         assert result == PLAINTEXT
 
     @mock.patch("airflow.providers.google.cloud.hooks.kms.CloudKMSHook.get_conn")
-    def test_decrypt_with_auth_data(self, mock_get_conn):
+    def test_decrypt_with_auth_data(self, mock_get_conn) -> None:
         mock_get_conn.return_value.decrypt.return_value = RESPONSE
         result = self.kms_hook.decrypt(TEST_KEY_ID, CIPHERTEXT_b64, AUTH_DATA)
         mock_get_conn.assert_called_once_with()

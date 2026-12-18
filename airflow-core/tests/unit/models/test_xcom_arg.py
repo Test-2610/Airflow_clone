@@ -73,7 +73,7 @@ def clear_db():
 
 
 class TestXComArgBuild:
-    def test_xcom_ctor(self, dag_maker):
+    def test_xcom_ctor(self, dag_maker) -> None:
         python_op = build_python_op(dag_maker)
         actual = XComArg(python_op, "test_key")
         assert actual
@@ -90,7 +90,7 @@ class TestXComArgBuild:
             "dag_id='test_xcom_dag', key='test_key') }}"
         )
 
-    def test_xcom_key_is_empty_str(self, dag_maker):
+    def test_xcom_key_is_empty_str(self, dag_maker) -> None:
         python_op = build_python_op(dag_maker)
         actual = XComArg(python_op, key="")
         assert actual.key == ""
@@ -99,7 +99,7 @@ class TestXComArgBuild:
             "dag_id='test_xcom_dag', key='') }}"
         )
 
-    def test_set_downstream(self, dag_maker):
+    def test_set_downstream(self, dag_maker) -> None:
         with dag_maker("test_set_downstream"):
             op_a = BashOperator(task_id="a", bash_command="echo a")
             op_b = BashOperator(task_id="b", bash_command="echo b")
@@ -114,7 +114,7 @@ class TestXComArgBuild:
         assert op_b in op_a.downstream_list
         assert bash_op2 in op_b.downstream_list
 
-    def test_set_upstream(self, dag_maker):
+    def test_set_upstream(self, dag_maker) -> None:
         with dag_maker("test_set_upstream"):
             op_a = BashOperator(task_id="a", bash_command="echo a")
             op_b = BashOperator(task_id="b", bash_command="echo b")
@@ -129,27 +129,27 @@ class TestXComArgBuild:
         assert op_b in op_a.upstream_list
         assert bash_op2 in op_b.upstream_list
 
-    def test_xcom_arg_property_of_base_operator(self, dag_maker):
+    def test_xcom_arg_property_of_base_operator(self, dag_maker) -> None:
         with dag_maker("test_xcom_arg_property_of_base_operator"):
             op_a = BashOperator(task_id="a", bash_command="echo a")
         dag_maker.create_dagrun()
 
         assert op_a.output == XComArg(op_a)
 
-    def test_xcom_key_getitem_not_str(self, dag_maker):
+    def test_xcom_key_getitem_not_str(self, dag_maker) -> None:
         python_op = build_python_op(dag_maker)
         actual = XComArg(python_op)
         with pytest.raises(ValueError, match="XComArg only supports str lookup, received int"):
             actual[1]
 
-    def test_xcom_key_getitem(self, dag_maker):
+    def test_xcom_key_getitem(self, dag_maker) -> None:
         python_op = build_python_op(dag_maker)
         actual = XComArg(python_op, key="another_key")
         assert actual.key == "another_key"
         actual_new_key = actual["another_key_2"]
         assert actual_new_key.key == "another_key_2"
 
-    def test_xcom_not_iterable(self, dag_maker):
+    def test_xcom_not_iterable(self, dag_maker) -> None:
         python_op = build_python_op(dag_maker)
         actual = XComArg(python_op)
         with pytest.raises(TypeError) as ctx:
@@ -159,7 +159,7 @@ class TestXComArgBuild:
 
 @pytest.mark.system
 class TestXComArgRuntime:
-    def test_xcom_pass_to_op(self, dag_maker):
+    def test_xcom_pass_to_op(self, dag_maker) -> None:
         with dag_maker(dag_id="test_xcom_pass_to_op") as dag:
             operator = PythonOperator(
                 python_callable=lambda: VALUE,
@@ -175,7 +175,7 @@ class TestXComArgRuntime:
             operator >> operator2
         dag.test()
 
-    def test_xcom_push_and_pass(self, dag_maker):
+    def test_xcom_push_and_pass(self, dag_maker) -> None:
         def push_xcom_value(key, value, **context):
             ti = context["task_instance"]
             ti.xcom_push(key, value)
@@ -422,7 +422,7 @@ def test_mapped_producer_length_ignores_other_iterations(
     )
 
 
-def test_member_of_mapped_task_group_has_no_map_length(dag_maker, session):
+def test_member_of_mapped_task_group_has_no_map_length(dag_maker, session) -> None:
 
     with dag_maker(session=session, serialized=True):
 

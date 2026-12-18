@@ -44,7 +44,7 @@ class TestSnsPublishOperator:
             "message_attributes": MESSAGE_ATTRIBUTES,
         }
 
-    def test_init(self):
+    def test_init(self) -> None:
         op = SnsPublishOperator(**self.default_op_kwargs)
         assert op.hook.aws_conn_id == "aws_default"
         assert op.hook._region_name is None
@@ -76,7 +76,7 @@ class TestSnsPublishOperator:
             (None, "a"),
         ],
     )
-    def test_execute(self, mocked_hook, message_deduplication_id_, message_group_id_):
+    def test_execute(self, mocked_hook, message_deduplication_id_, message_group_id_) -> None:
         hook_response = {"MessageId": "foobar"}
         mocked_hook.publish_to_target.return_value = hook_response
 
@@ -96,7 +96,7 @@ class TestSnsPublishOperator:
             message_group_id=message_group_id_,
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         operator = SnsPublishOperator(
             **self.default_op_kwargs, message_deduplication_id="abc", message_group_id="a"
         )

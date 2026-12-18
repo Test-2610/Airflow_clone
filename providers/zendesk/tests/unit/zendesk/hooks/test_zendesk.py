@@ -43,7 +43,7 @@ class TestZendeskHook:
         )
         self.hook = ZendeskHook(zendesk_conn_id=self.conn_id)
 
-    def test_hook_init_and_get_conn(self):
+    def test_hook_init_and_get_conn(self) -> None:
         # Verify config of zenpy APIs
         zenpy_client = self.hook.get_conn()
         assert zenpy_client.users.subdomain == "yoursubdomain"
@@ -52,7 +52,7 @@ class TestZendeskHook:
         assert not zenpy_client.cache.disabled
         assert self.hook._url == "https://yoursubdomain.zendesk.com"
 
-    def test_get_conn_is_lazy_and_cached(self):
+    def test_get_conn_is_lazy_and_cached(self) -> None:
         """get_conn() should return the same client instance on repeated calls."""
         client1 = self.hook.get_conn()
         client2 = self.hook.get_conn()
@@ -86,7 +86,7 @@ class TestZendeskHook:
         assert client.users.subdomain == expected_subdomain
         assert client.users.domain == expected_domain
 
-    def test_invalid_host_no_dot_raises_value_error(self, create_connection_without_db):
+    def test_invalid_host_no_dot_raises_value_error(self, create_connection_without_db) -> None:
         """A host with no dot (e.g. just 'zendesk') must raise ValueError."""
         conn_id = "zendesk_bad_host"
         create_connection_without_db(
@@ -102,7 +102,7 @@ class TestZendeskHook:
         with pytest.raises(ValueError, match="Invalid host format"):
             hook.get_conn()
 
-    def test_missing_host_raises_value_error(self, create_connection_without_db):
+    def test_missing_host_raises_value_error(self, create_connection_without_db) -> None:
         """A connection with no host must raise ValueError."""
         conn_id = "zendesk_no_host"
         create_connection_without_db(
@@ -118,7 +118,7 @@ class TestZendeskHook:
         with pytest.raises(ValueError, match="No host provided"):
             hook.get_conn()
 
-    def test_auth_use_token_flag(self, create_connection_without_db):
+    def test_auth_use_token_flag(self, create_connection_without_db) -> None:
         """use_token=true in extras should pass conn.password as the API token."""
         conn_id = "zendesk_use_token"
         create_connection_without_db(
@@ -136,7 +136,7 @@ class TestZendeskHook:
         # Zenpy encodes token auth as "<email>/token:<token>"
         assert client.users.session.auth == ("user@gmail.com/token", "my-api-token")
 
-    def test_auth_token_in_extra(self, create_connection_without_db):
+    def test_auth_token_in_extra(self, create_connection_without_db) -> None:
         """A 'token' key in extras should be used as the API token directly."""
         conn_id = "zendesk_token_extra"
         create_connection_without_db(
@@ -152,7 +152,7 @@ class TestZendeskHook:
         client = hook.get_conn()
         assert client.users.session.auth == ("user@gmail.com/token", "extra-api-token")
 
-    def test_auth_oauth_token_in_extra(self, create_connection_without_db):
+    def test_auth_oauth_token_in_extra(self, create_connection_without_db) -> None:
         """An 'oauth_token' key in extras should configure OAuth authentication."""
         conn_id = "zendesk_oauth"
         create_connection_without_db(
@@ -170,7 +170,7 @@ class TestZendeskHook:
         assert "Authorization" in client.users.session.headers
         assert client.users.session.headers["Authorization"] == "Bearer my-oauth-token"
 
-    def test_auth_precedence_use_token_over_token_extra(self, create_connection_without_db):
+    def test_auth_precedence_use_token_over_token_extra(self, create_connection_without_db) -> None:
         """use_token flag takes precedence over a token key in extras."""
         conn_id = "zendesk_precedence"
         create_connection_without_db(
@@ -192,40 +192,40 @@ class TestZendeskHook:
     # Ticket operation tests
     # ------------------------------------------------------------------
 
-    def test_get_ticket(self):
+    def test_get_ticket(self) -> None:
         zenpy_client = self.hook.get_conn()
         with patch.object(zenpy_client, "tickets") as tickets_mock:
             self.hook.get_ticket(ticket_id=1)
             tickets_mock.assert_called_once_with(id=1)
 
-    def test_search_tickets(self):
+    def test_search_tickets(self) -> None:
         zenpy_client = self.hook.get_conn()
         with patch.object(zenpy_client, "search") as search_mock:
             self.hook.search_tickets(status="open", sort_order="desc")
             search_mock.assert_called_once_with(type="ticket", status="open", sort_order="desc")
 
-    def test_create_tickets(self):
+    def test_create_tickets(self) -> None:
         zenpy_client = self.hook.get_conn()
         ticket = Ticket(subject="This is a test ticket to create")
         with patch.object(zenpy_client.tickets, "create") as search_mock:
             self.hook.create_tickets(ticket, extra_parameter="extra_parameter")
             search_mock.assert_called_once_with(ticket, extra_parameter="extra_parameter")
 
-    def test_update_tickets(self):
+    def test_update_tickets(self) -> None:
         zenpy_client = self.hook.get_conn()
         ticket = Ticket(subject="This is a test ticket to update")
         with patch.object(zenpy_client.tickets, "update") as search_mock:
             self.hook.update_tickets(ticket, extra_parameter="extra_parameter")
             search_mock.assert_called_once_with(ticket, extra_parameter="extra_parameter")
 
-    def test_delete_tickets(self):
+    def test_delete_tickets(self) -> None:
         zenpy_client = self.hook.get_conn()
         ticket = Ticket(subject="This is a test ticket to delete")
         with patch.object(zenpy_client.tickets, "delete") as search_mock:
             self.hook.delete_tickets(ticket, extra_parameter="extra_parameter")
             search_mock.assert_called_once_with(ticket, extra_parameter="extra_parameter")
 
-    def test_auth_oauth_token_no_login(self, create_connection_without_db):
+    def test_auth_oauth_token_no_login(self, create_connection_without_db) -> None:
         """OAuth authentication should not require a login/email."""
         conn_id = "zendesk_oauth_no_login"
         create_connection_without_db(

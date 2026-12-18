@@ -72,7 +72,7 @@ class TestCassandraHook:
         session.shutdown()
         hook.shutdown_cluster()
 
-    def test_get_conn(self):
+    def test_get_conn(self) -> None:
         with mock.patch.object(Cluster, "__init__") as mock_cluster_ctor:
             mock_cluster_ctor.return_value = None
             CassandraHook(cassandra_conn_id="cassandra_test")
@@ -85,7 +85,7 @@ class TestCassandraHook:
 
             assert isinstance(mock_cluster_ctor.call_args.kwargs["load_balancing_policy"], TokenAwarePolicy)
 
-    def test_get_lb_policy_with_no_args(self):
+    def test_get_lb_policy_with_no_args(self) -> None:
         # test LB policies with no args
         self._assert_get_lb_policy("RoundRobinPolicy", {}, RoundRobinPolicy)
         self._assert_get_lb_policy("DCAwareRoundRobinPolicy", {}, DCAwareRoundRobinPolicy)
@@ -93,7 +93,7 @@ class TestCassandraHook:
             "TokenAwarePolicy", {}, TokenAwarePolicy, expected_child_policy_type=RoundRobinPolicy
         )
 
-    def test_get_lb_policy_with_args(self):
+    def test_get_lb_policy_with_args(self) -> None:
         # test DCAwareRoundRobinPolicy with args
         self._assert_get_lb_policy(
             "DCAwareRoundRobinPolicy",
@@ -122,7 +122,7 @@ class TestCassandraHook:
                 expected_child_policy_type=WhiteListRoundRobinPolicy,
             )
 
-    def test_get_lb_policy_invalid_policy(self):
+    def test_get_lb_policy_invalid_policy(self) -> None:
         # test invalid policy name should default to RoundRobinPolicy
         self._assert_get_lb_policy("DoesNotExistPolicy", {}, RoundRobinPolicy)
 
@@ -137,7 +137,7 @@ class TestCassandraHook:
             expected_child_policy_type=RoundRobinPolicy,
         )
 
-    def test_get_lb_policy_no_host_for_allow_list(self):
+    def test_get_lb_policy_no_host_for_allow_list(self) -> None:
         # test host not specified for WhiteListRoundRobinPolicy should throw exception
         self._assert_get_lb_policy(
             "WhiteListRoundRobinPolicy", {}, WhiteListRoundRobinPolicy, should_throw=True
@@ -168,7 +168,7 @@ class TestCassandraHook:
             thrown = True
         assert should_throw == thrown
 
-    def test_record_exists_with_keyspace_from_cql(self):
+    def test_record_exists_with_keyspace_from_cql(self) -> None:
         hook = CassandraHook("cassandra_default")
         session = hook.get_conn()
         cqls = [
@@ -185,7 +185,7 @@ class TestCassandraHook:
         session.shutdown()
         hook.shutdown_cluster()
 
-    def test_record_exists_with_keyspace_from_session(self):
+    def test_record_exists_with_keyspace_from_session(self) -> None:
         hook = CassandraHook("cassandra_default_with_schema")
         session = hook.get_conn()
         cqls = [
@@ -202,7 +202,7 @@ class TestCassandraHook:
         session.shutdown()
         hook.shutdown_cluster()
 
-    def test_table_exists_with_keyspace_from_cql(self):
+    def test_table_exists_with_keyspace_from_cql(self) -> None:
         hook = CassandraHook("cassandra_default")
         session = hook.get_conn()
         cqls = [
@@ -218,7 +218,7 @@ class TestCassandraHook:
         session.shutdown()
         hook.shutdown_cluster()
 
-    def test_table_exists_with_keyspace_from_session(self):
+    def test_table_exists_with_keyspace_from_session(self) -> None:
         hook = CassandraHook("cassandra_default_with_schema")
         session = hook.get_conn()
         cqls = [
@@ -234,7 +234,7 @@ class TestCassandraHook:
         session.shutdown()
         hook.shutdown_cluster()
 
-    def test_possible_sql_injection(self):
+    def test_possible_sql_injection(self) -> None:
         hook = CassandraHook("cassandra_default_with_schema")
         session = hook.get_conn()
         cqls = [

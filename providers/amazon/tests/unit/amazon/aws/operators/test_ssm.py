@@ -74,10 +74,10 @@ class TestSsmRunCommandOperator:
         assert mock_get_waiter.call_count == wait_for_completion
         assert self.operator.defer.call_count == deferrable
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.operator)
 
-    def test_deferrable_with_region(self, mock_conn):
+    def test_deferrable_with_region(self, mock_conn) -> None:
         """Test that deferrable mode properly passes region and other AWS parameters to trigger."""
         self.operator.deferrable = True
         self.operator.region_name = "us-west-2"
@@ -101,7 +101,7 @@ class TestSsmRunCommandOperator:
         assert trigger.botocore_config == {"retries": {"max_attempts": 5}}
         assert trigger.aws_conn_id == self.operator.aws_conn_id
 
-    def test_operator_default_fails_on_nonzero_exit(self, mock_conn):
+    def test_operator_default_fails_on_nonzero_exit(self, mock_conn) -> None:
         """
         Test traditional mode where fail_on_nonzero_exit=True (default).
 
@@ -123,7 +123,7 @@ class TestSsmRunCommandOperator:
             with pytest.raises(WaiterError):
                 self.operator.execute({})
 
-    def test_operator_enhanced_mode_tolerates_failed_status(self, mock_conn):
+    def test_operator_enhanced_mode_tolerates_failed_status(self, mock_conn) -> None:
         """
         Test enhanced mode where fail_on_nonzero_exit=False tolerates Failed status.
 
@@ -152,7 +152,7 @@ class TestSsmRunCommandOperator:
             command_id = self.operator.execute({})
             assert command_id == COMMAND_ID
 
-    def test_operator_enhanced_mode_fails_on_timeout(self, mock_conn):
+    def test_operator_enhanced_mode_fails_on_timeout(self, mock_conn) -> None:
         """
         Test enhanced mode still fails on TimedOut status.
 
@@ -181,7 +181,7 @@ class TestSsmRunCommandOperator:
             with pytest.raises(WaiterError):
                 self.operator.execute({})
 
-    def test_operator_enhanced_mode_fails_on_cancelled(self, mock_conn):
+    def test_operator_enhanced_mode_fails_on_cancelled(self, mock_conn) -> None:
         """
         Test enhanced mode still fails on Cancelled status.
 
@@ -211,7 +211,7 @@ class TestSsmRunCommandOperator:
                 self.operator.execute({})
 
     @mock.patch("airflow.providers.amazon.aws.operators.ssm.SsmRunCommandTrigger")
-    def test_operator_passes_parameter_to_trigger(self, mock_trigger_class, mock_conn):
+    def test_operator_passes_parameter_to_trigger(self, mock_trigger_class, mock_conn) -> None:
         """
         Test that fail_on_nonzero_exit parameter is passed to trigger in deferrable mode.
 
@@ -239,7 +239,7 @@ class TestSsmRunCommandOperator:
             assert call_kwargs["command_id"] == COMMAND_ID
             assert call_kwargs["fail_on_nonzero_exit"] is False
 
-    def test_execute_complete_success(self):
+    def test_execute_complete_success(self) -> None:
         """Test execute_complete with successful event."""
         event = {"status": "success", "command_id": COMMAND_ID}
 
@@ -247,7 +247,7 @@ class TestSsmRunCommandOperator:
 
         assert result == COMMAND_ID
 
-    def test_execute_complete_failure_event(self):
+    def test_execute_complete_failure_event(self) -> None:
         """Test execute_complete with failure event from trigger."""
         event = {
             "status": "failed",
@@ -267,7 +267,7 @@ class TestSsmRunCommandOperator:
         assert "exit code: 1" in error_msg
         assert "i-123456" in error_msg
 
-    def test_execute_complete_failure_event_with_different_exit_codes(self):
+    def test_execute_complete_failure_event_with_different_exit_codes(self) -> None:
         """Test execute_complete properly reports different exit codes in error messages."""
         event = {
             "status": "failed",
@@ -285,7 +285,7 @@ class TestSsmRunCommandOperator:
         assert "exit code: 42" in error_msg
         assert "i-789012" in error_msg
 
-    def test_execute_complete_unknown_status(self):
+    def test_execute_complete_unknown_status(self) -> None:
         """Test execute_complete with unknown status."""
         event = {"status": "unknown", "command_id": COMMAND_ID}
 
@@ -310,7 +310,7 @@ class TestSsmGetCommandInvocationOperator:
             instance_id=self.instance_id,
         )
 
-    def test_execute_with_specific_instance(self, mock_hook):
+    def test_execute_with_specific_instance(self, mock_hook) -> None:
         # Mock response for specific instance
         mock_invocation_details = {
             "Status": "Success",
@@ -348,7 +348,7 @@ class TestSsmGetCommandInvocationOperator:
         }
         assert result == expected_result
 
-    def test_execute_all_instances(self, mock_hook):
+    def test_execute_all_instances(self, mock_hook) -> None:
         # Setup operator without instance_id to get all instances
         operator = SsmGetCommandInvocationOperator(
             task_id="test_get_all_invocations",
@@ -427,7 +427,7 @@ class TestSsmGetCommandInvocationOperator:
         }
         assert result == expected_result
 
-    def test_execute_all_instances_with_error(self, mock_hook):
+    def test_execute_all_instances_with_error(self, mock_hook) -> None:
         # Setup operator without instance_id
         operator = SsmGetCommandInvocationOperator(
             task_id="test_get_all_with_error",
@@ -450,10 +450,10 @@ class TestSsmGetCommandInvocationOperator:
         }
         assert result == expected_result
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.operator)
 
-    def test_exit_code_routing_use_case(self, mock_hook):
+    def test_exit_code_routing_use_case(self, mock_hook) -> None:
         """
         Test that demonstrates the exit code routing use case.
 
@@ -489,7 +489,7 @@ class TestSsmGetCommandInvocationOperator:
         # for downstream tasks to make routing decisions based on exit codes,
         # which is the key use case for the enhanced mode feature.
 
-    def test_multiple_exit_codes_for_routing(self, mock_hook):
+    def test_multiple_exit_codes_for_routing(self, mock_hook) -> None:
         """
         Test retrieving multiple instances with different exit codes for routing.
 

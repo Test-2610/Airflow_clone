@@ -173,7 +173,7 @@ class TestCloudSql:
         ".CloudSQLCreateInstanceOperator._check_if_instance_exists"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_instance_create(self, mock_hook, _check_if_instance_exists):
+    def test_instance_create(self, mock_hook, _check_if_instance_exists) -> None:
         _check_if_instance_exists.return_value = False
         mock_hook.return_value.create_instance.return_value = True
         op = CloudSQLCreateInstanceOperator(
@@ -194,7 +194,7 @@ class TestCloudSql:
         ".CloudSQLCreateInstanceOperator._check_if_instance_exists"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_instance_create_missing_project_id(self, mock_hook, _check_if_instance_exists):
+    def test_instance_create_missing_project_id(self, mock_hook, _check_if_instance_exists) -> None:
         _check_if_instance_exists.return_value = False
         mock_hook.return_value.create_instance.return_value = True
         op = CloudSQLCreateInstanceOperator(instance=INSTANCE_NAME, body=CREATE_BODY, task_id="id")
@@ -211,7 +211,7 @@ class TestCloudSql:
         ".CloudSQLCreateInstanceOperator._check_if_instance_exists"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_instance_create_idempotent(self, mock_hook, _check_if_instance_exists):
+    def test_instance_create_idempotent(self, mock_hook, _check_if_instance_exists) -> None:
         _check_if_instance_exists.return_value = True
         mock_hook.return_value.create_instance.return_value = True
         op = CloudSQLCreateInstanceOperator(
@@ -226,26 +226,26 @@ class TestCloudSql:
         mock_hook.return_value.create_instance.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_create_should_throw_ex_when_empty_project_id(self, mock_hook):
+    def test_create_should_throw_ex_when_empty_project_id(self, mock_hook) -> None:
         with pytest.raises(AirflowException, match="The required parameter 'project_id' is empty"):
             CloudSQLCreateInstanceOperator(
                 project_id="", body=CREATE_BODY, instance=INSTANCE_NAME, task_id="id"
             )
 
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_create_should_throw_ex_when_empty_body(self, mock_hook):
+    def test_create_should_throw_ex_when_empty_body(self, mock_hook) -> None:
         with pytest.raises(AirflowException, match="The required parameter 'body' is empty"):
             CloudSQLCreateInstanceOperator(
                 project_id=PROJECT_ID, body={}, instance=INSTANCE_NAME, task_id="id"
             )
 
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_create_should_throw_ex_when_empty_instance(self, mock_hook):
+    def test_create_should_throw_ex_when_empty_instance(self, mock_hook) -> None:
         with pytest.raises(AirflowException, match="The required parameter 'instance' is empty"):
             CloudSQLCreateInstanceOperator(project_id=PROJECT_ID, body=CREATE_BODY, instance="", task_id="id")
 
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_create_should_validate_list_type(self, mock_hook):
+    def test_create_should_validate_list_type(self, mock_hook) -> None:
         wrong_list_type_body = {
             "name": INSTANCE_NAME,
             "settings": {
@@ -273,7 +273,7 @@ class TestCloudSql:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_create_should_validate_non_empty_fields(self, mock_hook):
+    def test_create_should_validate_non_empty_fields(self, mock_hook) -> None:
         empty_tier_body = {
             "name": INSTANCE_NAME,
             "settings": {
@@ -295,7 +295,7 @@ class TestCloudSql:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_instance_patch(self, mock_hook):
+    def test_instance_patch(self, mock_hook) -> None:
         mock_hook.return_value.patch_instance.return_value = True
         op = CloudSQLInstancePatchOperator(
             project_id=PROJECT_ID, body=PATCH_BODY, instance=INSTANCE_NAME, task_id="id"
@@ -312,7 +312,7 @@ class TestCloudSql:
         assert result
 
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_instance_patch_missing_project_id(self, mock_hook):
+    def test_instance_patch_missing_project_id(self, mock_hook) -> None:
         mock_hook.return_value.patch_instance.return_value = True
         op = CloudSQLInstancePatchOperator(body=PATCH_BODY, instance=INSTANCE_NAME, task_id="id")
         result = op.execute(context=mock.MagicMock())
@@ -352,7 +352,7 @@ class TestCloudSql:
         ".CloudSQLDeleteInstanceOperator._check_if_instance_exists"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_instance_delete(self, mock_hook, _check_if_instance_exists):
+    def test_instance_delete(self, mock_hook, _check_if_instance_exists) -> None:
         _check_if_instance_exists.return_value = True
         op = CloudSQLDeleteInstanceOperator(project_id=PROJECT_ID, instance=INSTANCE_NAME, task_id="id")
         result = op.execute(None)
@@ -370,7 +370,7 @@ class TestCloudSql:
         "airflow.providers.google.cloud.operators.cloud_sql.CloudSQLCloneInstanceOperator._check_if_instance_exists"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_instance_clone(self, mock_hook, _check_if_instance_exists):
+    def test_instance_clone(self, mock_hook, _check_if_instance_exists) -> None:
         destination_instance_name = "clone-test-name"
         _check_if_instance_exists.return_value = True
         op = CloudSQLCloneInstanceOperator(
@@ -401,7 +401,7 @@ class TestCloudSql:
         ".CloudSQLDeleteInstanceOperator._check_if_instance_exists"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_instance_delete_missing_project_id(self, mock_hook, _check_if_instance_exists):
+    def test_instance_delete_missing_project_id(self, mock_hook, _check_if_instance_exists) -> None:
         _check_if_instance_exists.return_value = True
         op = CloudSQLDeleteInstanceOperator(instance=INSTANCE_NAME, task_id="id")
         result = op.execute(None)
@@ -439,7 +439,7 @@ class TestCloudSql:
         ".CloudSQLCreateInstanceDatabaseOperator._check_if_db_exists"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_instance_db_create(self, mock_hook, _check_if_db_exists):
+    def test_instance_db_create(self, mock_hook, _check_if_db_exists) -> None:
         _check_if_db_exists.return_value = False
         op = CloudSQLCreateInstanceDatabaseOperator(
             project_id=PROJECT_ID, instance=INSTANCE_NAME, body=DATABASE_INSERT_BODY, task_id="id"
@@ -460,7 +460,7 @@ class TestCloudSql:
         ".CloudSQLCreateInstanceDatabaseOperator._check_if_db_exists"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_instance_db_create_missing_project_id(self, mock_hook, _check_if_db_exists):
+    def test_instance_db_create_missing_project_id(self, mock_hook, _check_if_db_exists) -> None:
         _check_if_db_exists.return_value = False
         op = CloudSQLCreateInstanceDatabaseOperator(
             instance=INSTANCE_NAME, body=DATABASE_INSERT_BODY, task_id="id"
@@ -500,7 +500,7 @@ class TestCloudSql:
         ".CloudSQLPatchInstanceDatabaseOperator._check_if_db_exists"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_instance_db_patch(self, mock_hook, _check_if_db_exists):
+    def test_instance_db_patch(self, mock_hook, _check_if_db_exists) -> None:
         _check_if_db_exists.return_value = True
         op = CloudSQLPatchInstanceDatabaseOperator(
             project_id=PROJECT_ID,
@@ -525,7 +525,7 @@ class TestCloudSql:
         ".CloudSQLPatchInstanceDatabaseOperator._check_if_db_exists"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_instance_db_patch_missing_project_id(self, mock_hook, _check_if_db_exists):
+    def test_instance_db_patch_missing_project_id(self, mock_hook, _check_if_db_exists) -> None:
         _check_if_db_exists.return_value = True
         op = CloudSQLPatchInstanceDatabaseOperator(
             instance=INSTANCE_NAME, database=DB_NAME, body=DATABASE_PATCH_BODY, task_id="id"
@@ -546,7 +546,7 @@ class TestCloudSql:
         ".CloudSQLPatchInstanceDatabaseOperator._check_if_db_exists"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_instance_db_patch_should_throw_ex_if_not_exists(self, mock_hook, _check_if_db_exists):
+    def test_instance_db_patch_should_throw_ex_if_not_exists(self, mock_hook, _check_if_db_exists) -> None:
         _check_if_db_exists.return_value = False
         op = CloudSQLPatchInstanceDatabaseOperator(
             project_id=PROJECT_ID,
@@ -567,7 +567,7 @@ class TestCloudSql:
         )
         mock_hook.return_value.patch_database.assert_not_called()
 
-    def test_instance_db_patch_should_throw_ex_when_empty_database(self):
+    def test_instance_db_patch_should_throw_ex_when_empty_database(self) -> None:
         with pytest.raises(AirflowException, match="The required parameter 'database' is empty"):
             CloudSQLPatchInstanceDatabaseOperator(
                 project_id=PROJECT_ID,
@@ -582,7 +582,7 @@ class TestCloudSql:
         ".CloudSQLDeleteInstanceDatabaseOperator._check_if_db_exists"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_instance_db_delete(self, mock_hook, _check_if_db_exists):
+    def test_instance_db_delete(self, mock_hook, _check_if_db_exists) -> None:
         _check_if_db_exists.return_value = True
         op = CloudSQLDeleteInstanceDatabaseOperator(
             project_id=PROJECT_ID, instance=INSTANCE_NAME, database=DB_NAME, task_id="id"
@@ -603,7 +603,7 @@ class TestCloudSql:
         ".CloudSQLDeleteInstanceDatabaseOperator._check_if_db_exists"
     )
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_instance_db_delete_missing_project_id(self, mock_hook, _check_if_db_exists):
+    def test_instance_db_delete_missing_project_id(self, mock_hook, _check_if_db_exists) -> None:
         _check_if_db_exists.return_value = True
         op = CloudSQLDeleteInstanceDatabaseOperator(instance=INSTANCE_NAME, database=DB_NAME, task_id="id")
         result = op.execute(None)
@@ -637,7 +637,7 @@ class TestCloudSql:
         mock_hook.return_value.delete_database.assert_not_called()
 
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_instance_export(self, mock_hook):
+    def test_instance_export(self, mock_hook) -> None:
         mock_hook.return_value.export_instance.return_value = True
         op = CloudSQLExportInstanceOperator(
             project_id=PROJECT_ID, instance=INSTANCE_NAME, body=EXPORT_BODY, task_id="id"
@@ -654,7 +654,7 @@ class TestCloudSql:
         assert result
 
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_instance_export_missing_project_id(self, mock_hook):
+    def test_instance_export_missing_project_id(self, mock_hook) -> None:
         mock_hook.return_value.export_instance.return_value = True
         op = CloudSQLExportInstanceOperator(instance=INSTANCE_NAME, body=EXPORT_BODY, task_id="id")
         result = op.execute(context=mock.MagicMock())
@@ -670,7 +670,7 @@ class TestCloudSql:
 
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
     @mock.patch("airflow.providers.google.cloud.triggers.cloud_sql.CloudSQLAsyncHook")
-    def test_execute_call_defer_method(self, mock_trigger_hook, mock_hook):
+    def test_execute_call_defer_method(self, mock_trigger_hook, mock_hook) -> None:
         operator = CloudSQLExportInstanceOperator(
             task_id="test_task",
             instance=INSTANCE_NAME,
@@ -687,7 +687,7 @@ class TestCloudSql:
         assert isinstance(exc.value.trigger, CloudSQLExportTrigger)
         assert exc.value.method_name == GOOGLE_DEFAULT_DEFERRABLE_METHOD_NAME
 
-    def test_async_execute_should_should_throw_exception(self):
+    def test_async_execute_should_should_throw_exception(self) -> None:
         """Tests that an AirflowException is raised in case of error event"""
 
         op = CloudSQLExportInstanceOperator(
@@ -702,7 +702,7 @@ class TestCloudSql:
             )
 
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_instance_import(self, mock_hook):
+    def test_instance_import(self, mock_hook) -> None:
         mock_hook.return_value.export_instance.return_value = True
         op = CloudSQLImportInstanceOperator(
             project_id=PROJECT_ID, instance=INSTANCE_NAME, body=IMPORT_BODY, task_id="id"
@@ -719,7 +719,7 @@ class TestCloudSql:
         assert result
 
     @mock.patch("airflow.providers.google.cloud.operators.cloud_sql.CloudSQLHook")
-    def test_instance_import_missing_project_id(self, mock_hook):
+    def test_instance_import_missing_project_id(self, mock_hook) -> None:
         mock_hook.return_value.export_instance.return_value = True
         op = CloudSQLImportInstanceOperator(instance=INSTANCE_NAME, body=IMPORT_BODY, task_id="id")
         result = op.execute(context=mock.MagicMock())
@@ -835,7 +835,7 @@ class TestCloudSqlQueryValidation:
         assert message in str(err)
 
     @mock.patch(f"{BASEHOOK_PATCH_PATH}.get_connection")
-    def test_create_operator_with_too_long_unix_socket_path(self, get_connection):
+    def test_create_operator_with_too_long_unix_socket_path(self, get_connection) -> None:
         uri = (
             "gcpcloudsql://user:password@127.0.0.1:3200/testdb?database_type=postgres&"
             "project_id=example-project&location=europe-west1&"

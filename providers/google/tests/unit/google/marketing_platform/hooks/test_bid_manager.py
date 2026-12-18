@@ -44,7 +44,7 @@ class TestGoogleBidManagerHook:
         "airflow.providers.google.marketing_platform.hooks.bid_manager.GoogleBidManagerHook._authorize"
     )
     @mock.patch("airflow.providers.google.marketing_platform.hooks.bid_manager.build")
-    def test_gen_conn(self, mock_build, mock_authorize, mock_get_client_options):
+    def test_gen_conn(self, mock_build, mock_authorize, mock_get_client_options) -> None:
         result = self.hook.get_conn()
         mock_build.assert_called_once_with(
             "doubleclickbidmanager",
@@ -56,7 +56,7 @@ class TestGoogleBidManagerHook:
         assert mock_build.return_value == result
 
     @mock.patch("airflow.providers.google.marketing_platform.hooks.bid_manager.GoogleBidManagerHook.get_conn")
-    def test_create_query(self, get_conn_mock):
+    def test_create_query(self, get_conn_mock) -> None:
         body = {"body": "test"}
 
         return_value = "TEST"
@@ -70,7 +70,7 @@ class TestGoogleBidManagerHook:
         assert return_value == result
 
     @mock.patch("airflow.providers.google.marketing_platform.hooks.bid_manager.GoogleBidManagerHook.get_conn")
-    def test_delete_query(self, get_conn_mock):
+    def test_delete_query(self, get_conn_mock) -> None:
         query_id = "QUERY_ID"
 
         return_value = "TEST"
@@ -82,7 +82,7 @@ class TestGoogleBidManagerHook:
         get_conn_mock.return_value.queries.return_value.delete.assert_called_once_with(queryId=query_id)
 
     @mock.patch("airflow.providers.google.marketing_platform.hooks.bid_manager.GoogleBidManagerHook.get_conn")
-    def test_get_query(self, get_conn_mock):
+    def test_get_query(self, get_conn_mock) -> None:
         query_id = "QUERY_ID"
 
         return_value = "TEST"
@@ -94,7 +94,7 @@ class TestGoogleBidManagerHook:
         assert return_value == result
 
     @mock.patch("airflow.providers.google.marketing_platform.hooks.bid_manager.GoogleBidManagerHook.get_conn")
-    def test_list_queries(self, get_conn_mock):
+    def test_list_queries(self, get_conn_mock) -> None:
         queries_page1 = [{"queryId": "q1"}]
         queries_page2 = [{"queryId": "q2"}]
         mock_request = mock.MagicMock(spec=HttpRequest)
@@ -111,7 +111,7 @@ class TestGoogleBidManagerHook:
         assert result == queries_page1 + queries_page2
 
     @mock.patch("airflow.providers.google.marketing_platform.hooks.bid_manager.GoogleBidManagerHook.get_conn")
-    def test_run_query(self, get_conn_mock):
+    def test_run_query(self, get_conn_mock) -> None:
         query_id = "QUERY_ID"
         params = {"params": "test"}
         return_value = "TEST"
@@ -125,7 +125,7 @@ class TestGoogleBidManagerHook:
         assert return_value == result
 
     @mock.patch("airflow.providers.google.marketing_platform.hooks.bid_manager.GoogleBidManagerHook.get_conn")
-    def test_get_report(self, get_conn_mock):
+    def test_get_report(self, get_conn_mock) -> None:
         query_id = "QUERY_ID"
         report_id = "REPORT_ID"
         return_value = "TEST_REPORT"
@@ -141,7 +141,7 @@ class TestGoogleBidManagerHook:
         assert return_value == result
 
     @mock.patch("airflow.providers.google.marketing_platform.hooks.bid_manager.GoogleBidManagerHook.get_conn")
-    def test_list_reports(self, get_conn_mock):
+    def test_list_reports(self, get_conn_mock) -> None:
         query_id = "QUERY_ID"
         reports_page1 = [{"key": {"reportId": "r1"}}]
         reports_page2 = [{"key": {"reportId": "r2"}}]

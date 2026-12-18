@@ -23,7 +23,7 @@ from chart_utils.helm_template_generator import render_chart
 class TestLimitRanges:
     """Tests limit ranges."""
 
-    def test_limit_ranges_template(self):
+    def test_limit_ranges_template(self) -> None:
         docs = render_chart(
             values={"limits": [{"max": {"cpu": "500m"}, "min": {"min": "200m"}, "type": "Container"}]},
             show_only=["templates/limitrange.yaml"],
@@ -31,6 +31,6 @@ class TestLimitRanges:
         assert jmespath.search("kind", docs[0]) == "LimitRange"
         assert jmespath.search("spec.limits[0].max.cpu", docs[0]) == "500m"
 
-    def test_limit_ranges_are_not_added_by_default(self):
+    def test_limit_ranges_are_not_added_by_default(self) -> None:
         docs = render_chart(show_only=["templates/limitrange.yaml"])
         assert docs == []

@@ -27,7 +27,7 @@ APP_URL = "https://agent.databricksapps.com"
 INVOCATION_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 
-def test_serialization():
+def test_serialization() -> None:
     trigger = DatabricksAgentInvocationTrigger(
         app_url=APP_URL,
         invocation_id=INVOCATION_ID,
@@ -48,7 +48,7 @@ def test_serialization():
 
 
 @pytest.mark.parametrize("period", [0, -1])
-def test_invalid_polling_period(period):
+def test_invalid_polling_period(period) -> None:
     with pytest.raises(ValueError, match="must be positive"):
         DatabricksAgentInvocationTrigger(
             app_url=APP_URL, invocation_id=INVOCATION_ID, polling_period_seconds=period
@@ -66,7 +66,7 @@ def test_invalid_polling_period(period):
     ],
 )
 @pytest.mark.asyncio
-async def test_run(hook_class, sleep, result):
+async def test_run(hook_class, sleep, result) -> None:
     hook = hook_class.return_value
     hook.__aenter__.return_value = hook
     hook.a_get_invocation.side_effect = [
@@ -104,7 +104,7 @@ async def test_run(hook_class, sleep, result):
     ],
 )
 @pytest.mark.asyncio
-async def test_polling_failure(hook_class, failure, error_type):
+async def test_polling_failure(hook_class, failure, error_type) -> None:
     hook = hook_class.return_value
     hook.__aenter__.return_value = hook
     hook.a_get_invocation.side_effect = [failure]

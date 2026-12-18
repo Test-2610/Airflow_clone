@@ -65,7 +65,7 @@ class TestBaseAwsLink:
             ),
         ],
     )
-    def test_persist(self, region_name, aws_partition, keywords, expected_value):
+    def test_persist(self, region_name, aws_partition, keywords, expected_value) -> None:
         mock_context = mock.MagicMock()
 
         SimpleBaseAwsLink.persist(
@@ -82,7 +82,7 @@ class TestBaseAwsLink:
             value=expected_value,
         )
 
-    def test_disable_xcom_push(self):
+    def test_disable_xcom_push(self) -> None:
         mock_context = mock.MagicMock()
         SimpleBaseAwsLink.persist(
             context=mock_context,
@@ -93,7 +93,7 @@ class TestBaseAwsLink:
         ti = mock_context["ti"]
         ti.xcom_push.assert_not_called()
 
-    def test_suppress_error_on_xcom_push(self):
+    def test_suppress_error_on_xcom_push(self) -> None:
         mock_context = mock.MagicMock()
         mock_context["ti"].xcom_push.side_effect = PermissionError("FakeError")
 
@@ -193,7 +193,7 @@ class BaseAwsLinksTestCase:
         error_msg = f"{self.full_qualname!r} should be preserved after execution"
         assert task.operator_extra_links[0].get_link(operator=task, ti_key=ti.key) == expected_url, error_msg
 
-    def test_link_serialize(self):
+    def test_link_serialize(self) -> None:
         """Test: Operator links should exist for serialized Dag."""
         self.create_op_and_ti(self.link_class, dag_id="test_link_serialize", task_id=self.task_id)
         serialized_dag = self.dag_maker.get_serialized_data()
@@ -202,7 +202,7 @@ class BaseAwsLinksTestCase:
         error_message = "Operator links should exist for serialized Dag"
         assert operator_extra_link.name == self.link_class.name, error_message
 
-    def test_empty_xcom(self):
+    def test_empty_xcom(self) -> None:
         """Test: Operator links should return empty string if no XCom value."""
         ti = self.create_op_and_ti(
             self.link_class, dag_id="test_empty_xcom", task_id=self.task_id
@@ -220,7 +220,7 @@ class BaseAwsLinksTestCase:
             "Operator link should be empty for deserialized task with no XCom push"
         )
 
-    def test_suppress_error_on_xcom_pull(self):
+    def test_suppress_error_on_xcom_pull(self) -> None:
         """Test ignore any error on XCom pull"""
         with mock.patch.object(XCom, "get_value", side_effect=OSError("FakeError")) as m:
             op, ti = self.create_op_and_ti(
@@ -230,6 +230,6 @@ class BaseAwsLinksTestCase:
             m.assert_called_once()
 
     @abstractmethod
-    def test_extra_link(self, **kwargs):
+    def test_extra_link(self, **kwargs) -> None:
         """Test: Expected URL Link."""
         raise NotImplementedError(f"{type(self).__name__!r} should implement `test_extra_link` test")

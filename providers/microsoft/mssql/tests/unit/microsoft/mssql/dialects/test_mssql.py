@@ -40,7 +40,7 @@ class TestMsSqlDialect:
         ],
         indirect=True,
     )
-    def test_placeholder(self, create_db_api_hook):
+    def test_placeholder(self, create_db_api_hook) -> None:
         assert MsSqlDialect(create_db_api_hook).placeholder == "?"
 
     @pytest.mark.parametrize(
@@ -60,7 +60,7 @@ class TestMsSqlDialect:
         ],
         indirect=True,
     )
-    def test_get_column_names(self, create_db_api_hook):
+    def test_get_column_names(self, create_db_api_hook) -> None:
         assert MsSqlDialect(create_db_api_hook).get_column_names("hollywood.actors") == [
             "index",
             "name",
@@ -85,7 +85,7 @@ class TestMsSqlDialect:
         ],
         indirect=True,
     )
-    def test_get_target_fields(self, create_db_api_hook):
+    def test_get_target_fields(self, create_db_api_hook) -> None:
         assert MsSqlDialect(create_db_api_hook).get_target_fields("hollywood.actors") == [
             "name",
             "firstname",
@@ -109,7 +109,7 @@ class TestMsSqlDialect:
         ],
         indirect=True,
     )
-    def test_get_primary_keys(self, create_db_api_hook):
+    def test_get_primary_keys(self, create_db_api_hook) -> None:
         assert MsSqlDialect(create_db_api_hook).get_primary_keys("hollywood.actors") == ["index"]
 
     @pytest.mark.parametrize(
@@ -129,7 +129,7 @@ class TestMsSqlDialect:
         ],
         indirect=True,
     )
-    def test_generate_replace_sql(self, create_db_api_hook):
+    def test_generate_replace_sql(self, create_db_api_hook) -> None:
         values = [
             {"index": 1, "name": "Stallone", "firstname": "Sylvester", "age": "78"},
             {"index": 2, "name": "Statham", "firstname": "Jason", "age": "57"},
@@ -169,7 +169,7 @@ class TestMsSqlDialect:
         ],
         indirect=True,
     )
-    def test_generate_replace_sql_when_all_columns_are_part_of_primary_key(self, create_db_api_hook):
+    def test_generate_replace_sql_when_all_columns_are_part_of_primary_key(self, create_db_api_hook) -> None:
         values = [
             {"index": 1, "name": "Stallone", "firstname": "Sylvester", "age": "78"},
             {"index": 2, "name": "Statham", "firstname": "Jason", "age": "57"},
@@ -207,7 +207,7 @@ class TestMsSqlDialect:
         ],
         indirect=True,
     )
-    def test_generate_replace_sql_when_escape_column_names_is_enabled(self, create_db_api_hook):
+    def test_generate_replace_sql_when_escape_column_names_is_enabled(self, create_db_api_hook) -> None:
         values = [
             {"index": 1, "name": "Stallone", "firstname": "Sylvester", "age": "78"},
             {"index": 2, "name": "Statham", "firstname": "Jason", "age": "57"},

@@ -76,7 +76,7 @@ def mock_workflow_run_metadata():
     return MagicMock(spec=WorkflowRunMetadata)
 
 
-def test_flatten_node():
+def test_flatten_node() -> None:
     """Test that _flatten_node returns a flat list of operators."""
     task_group = MagicMock(spec=DatabricksWorkflowTaskGroup)
     base_operator = MagicMock(spec=BaseOperator)
@@ -86,7 +86,7 @@ def test_flatten_node():
     assert result == [base_operator, base_operator]
 
 
-def test_create_workflow_json(mock_databricks_hook, context, mock_task_group):
+def test_create_workflow_json(mock_databricks_hook, context, mock_task_group) -> None:
     """Test that _CreateDatabricksWorkflowOperator.create_workflow_json returns the expected JSON."""
     operator = _CreateDatabricksWorkflowOperator(
         task_id="test_task",
@@ -152,7 +152,7 @@ def test_create_or_reset_job_empty_access_control_list(mock_databricks_hook, con
     assert job_spec["access_control_list"] == []
 
 
-def test_create_or_reset_job_existing(mock_databricks_hook, context, mock_task_group):
+def test_create_or_reset_job_existing(mock_databricks_hook, context, mock_task_group) -> None:
     """Test that _CreateDatabricksWorkflowOperator._create_or_reset_job resets the job if it already exists."""
     operator = _CreateDatabricksWorkflowOperator(task_id="test_task", databricks_conn_id="databricks_default")
     operator.task_group = mock_task_group
@@ -163,7 +163,7 @@ def test_create_or_reset_job_existing(mock_databricks_hook, context, mock_task_g
     operator._hook.reset_job.assert_called_once()
 
 
-def test_create_or_reset_job_new(mock_databricks_hook, context, mock_task_group):
+def test_create_or_reset_job_new(mock_databricks_hook, context, mock_task_group) -> None:
     """Test that _CreateDatabricksWorkflowOperator._create_or_reset_job creates a new job if it does not exist."""
     operator = _CreateDatabricksWorkflowOperator(task_id="test_task", databricks_conn_id="databricks_default")
     operator.task_group = mock_task_group
@@ -175,7 +175,7 @@ def test_create_or_reset_job_new(mock_databricks_hook, context, mock_task_group)
     operator._hook.create_job.assert_called_once()
 
 
-def test_wait_for_job_to_start(mock_databricks_hook):
+def test_wait_for_job_to_start(mock_databricks_hook) -> None:
     """Test that _CreateDatabricksWorkflowOperator._wait_for_job_to_start waits for the job to start."""
     operator = _CreateDatabricksWorkflowOperator(task_id="test_task", databricks_conn_id="databricks_default")
     mock_hook_instance = mock_databricks_hook.return_value
@@ -189,7 +189,7 @@ def test_wait_for_job_to_start(mock_databricks_hook):
 
 
 @pytest.mark.db_test
-def test_execute(mock_databricks_hook, context, mock_task_group):
+def test_execute(mock_databricks_hook, context, mock_task_group) -> None:
     """Test that _CreateDatabricksWorkflowOperator.execute runs the task group."""
     operator = _CreateDatabricksWorkflowOperator(task_id="test_task", databricks_conn_id="databricks_default")
     operator.task_group = mock_task_group
@@ -217,7 +217,7 @@ def test_execute(mock_databricks_hook, context, mock_task_group):
     mock_hook_instance.run_now.assert_called_once()
 
 
-def test_execute_invalid_task_group(context):
+def test_execute_invalid_task_group(context) -> None:
     """Test that _CreateDatabricksWorkflowOperator.execute raises an exception if the task group is invalid."""
     operator = _CreateDatabricksWorkflowOperator(task_id="test_task", databricks_conn_id="databricks_default")
     operator.task_group = MagicMock()  # Not a DatabricksWorkflowTaskGroup
@@ -234,7 +234,7 @@ def mock_databricks_workflow_operator():
         yield mock_operator
 
 
-def test_task_group_initialization():
+def test_task_group_initialization() -> None:
     """Test that DatabricksWorkflowTaskGroup initializes correctly."""
     with DAG(dag_id="example_databricks_workflow_dag", schedule=None, start_date=DEFAULT_DATE) as example_dag:
         with DatabricksWorkflowTaskGroup(
@@ -247,7 +247,7 @@ def test_task_group_initialization():
         assert task_group.dag == example_dag
 
 
-def test_task_group_exit_creates_operator(mock_databricks_workflow_operator):
+def test_task_group_exit_creates_operator(mock_databricks_workflow_operator) -> None:
     """Test that DatabricksWorkflowTaskGroup creates a _CreateDatabricksWorkflowOperator on exit."""
     with DAG(dag_id="example_databricks_workflow_dag", schedule=None, start_date=DEFAULT_DATE) as example_dag:
         with DatabricksWorkflowTaskGroup(
@@ -282,7 +282,7 @@ def test_task_group_exit_creates_operator(mock_databricks_workflow_operator):
 
 
 @pytest.mark.skipif(not AIRFLOW_V_3_0_PLUS, reason="Uses Airflow 3 task SDK TaskGroupContext layout")
-def test_task_group_context_cleaned_up_on_internal_exception():
+def test_task_group_context_cleaned_up_on_internal_exception() -> None:
     """
     Regression test for GH-42164.
 
@@ -307,7 +307,7 @@ def test_task_group_context_cleaned_up_on_internal_exception():
     assert not TaskGroupContext._context, "TaskGroupContext leaked the workflow task group"
 
 
-def test_task_group_root_tasks_set_upstream_to_operator(mock_databricks_workflow_operator):
+def test_task_group_root_tasks_set_upstream_to_operator(mock_databricks_workflow_operator) -> None:
     """Test that tasks added to a DatabricksWorkflowTaskGroup are set upstream to the operator."""
     with DAG(dag_id="example_databricks_workflow_dag", schedule=None, start_date=DEFAULT_DATE):
         with DatabricksWorkflowTaskGroup(
@@ -322,7 +322,7 @@ def test_task_group_root_tasks_set_upstream_to_operator(mock_databricks_workflow
     task1.set_upstream.assert_called_once_with(create_operator_instance)
 
 
-def test_on_kill(mock_databricks_hook, context, mock_workflow_run_metadata):
+def test_on_kill(mock_databricks_hook, context, mock_workflow_run_metadata) -> None:
     """Test that _CreateDatabricksWorkflowOperator.execute runs the task group."""
     operator = _CreateDatabricksWorkflowOperator(task_id="test_task", databricks_conn_id="databricks_default")
     operator.workflow_run_metadata = mock_workflow_run_metadata
@@ -374,7 +374,7 @@ class TestWorkflowDependsOn:
     def _tasks_by_key(workflow_json: dict) -> dict:
         return {t["task_key"]: t for t in workflow_json["tasks"]}
 
-    def test_depends_on_uses_parent_key_default_keys(self):
+    def test_depends_on_uses_parent_key_default_keys(self) -> None:
         """``task_A >> task_B`` — ``task_B.depends_on`` references ``task_A``'s key."""
         with DAG(dag_id=self.DAG_ID, schedule=None, start_date=DEFAULT_DATE) as dag:
             with DatabricksWorkflowTaskGroup(group_id=self.GROUP_ID, databricks_conn_id=self.CONN_ID):
@@ -390,7 +390,7 @@ class TestWorkflowDependsOn:
         assert tasks_by_key[a_key]["depends_on"] == []
         assert tasks_by_key[b_key]["depends_on"] == [{"task_key": a_key}]
 
-    def test_depends_on_uses_parent_key_custom_parent_key(self):
+    def test_depends_on_uses_parent_key_custom_parent_key(self) -> None:
         """An explicit ``databricks_task_key`` on the parent flows into ``depends_on``."""
         with DAG(dag_id=self.DAG_ID, schedule=None, start_date=DEFAULT_DATE) as dag:
             with DatabricksWorkflowTaskGroup(group_id=self.GROUP_ID, databricks_conn_id=self.CONN_ID):
@@ -404,7 +404,7 @@ class TestWorkflowDependsOn:
         assert "custom_a" in tasks_by_key
         assert tasks_by_key[b_key]["depends_on"] == [{"task_key": "custom_a"}]
 
-    def test_depends_on_falls_back_to_hash_when_parent_key_too_long(self):
+    def test_depends_on_falls_back_to_hash_when_parent_key_too_long(self) -> None:
         """A >100-char explicit key is rejected; both task and ``depends_on`` use the hash."""
         too_long_key = "x" * 101
         with DAG(dag_id=self.DAG_ID, schedule=None, start_date=DEFAULT_DATE) as dag:
@@ -421,7 +421,7 @@ class TestWorkflowDependsOn:
         assert a_key in tasks_by_key
         assert tasks_by_key[b_key]["depends_on"] == [{"task_key": a_key}]
 
-    def test_depends_on_diamond_dependency(self):
+    def test_depends_on_diamond_dependency(self) -> None:
         """``A >> [B, C] >> D`` — D depends on both B and C; B and C each depend only on A."""
         with DAG(dag_id=self.DAG_ID, schedule=None, start_date=DEFAULT_DATE) as dag:
             with DatabricksWorkflowTaskGroup(group_id=self.GROUP_ID, databricks_conn_id=self.CONN_ID):
@@ -443,7 +443,7 @@ class TestWorkflowDependsOn:
         d_parent_keys = {entry["task_key"] for entry in tasks_by_key[d_key]["depends_on"]}
         assert d_parent_keys == {b_key, c_key}
 
-    def test_depends_on_fan_out_dependency(self):
+    def test_depends_on_fan_out_dependency(self) -> None:
         """``A >> [B, C]`` — both downstreams reference A's key only."""
         with DAG(dag_id=self.DAG_ID, schedule=None, start_date=DEFAULT_DATE) as dag:
             with DatabricksWorkflowTaskGroup(group_id=self.GROUP_ID, databricks_conn_id=self.CONN_ID):
@@ -461,7 +461,7 @@ class TestWorkflowDependsOn:
         assert tasks_by_key[b_key]["depends_on"] == [{"task_key": a_key}]
         assert tasks_by_key[c_key]["depends_on"] == [{"task_key": a_key}]
 
-    def test_root_tasks_have_empty_depends_on(self):
+    def test_root_tasks_have_empty_depends_on(self) -> None:
         """Root tasks' Airflow upstream is the launch task; that must never appear in ``depends_on``."""
         with DAG(dag_id=self.DAG_ID, schedule=None, start_date=DEFAULT_DATE) as dag:
             with DatabricksWorkflowTaskGroup(group_id=self.GROUP_ID, databricks_conn_id=self.CONN_ID):
@@ -481,7 +481,7 @@ class TestWorkflowDependsOn:
         assert tasks_by_key[root_a_key]["depends_on"] == []
         assert tasks_by_key[root_b_key]["depends_on"] == []
 
-    def test_depends_on_filters_out_external_upstream(self):
+    def test_depends_on_filters_out_external_upstream(self) -> None:
         """An Airflow upstream outside the workflow group must not appear in ``depends_on``."""
         with DAG(dag_id=self.DAG_ID, schedule=None, start_date=DEFAULT_DATE) as dag:
             external_op = EmptyOperator(task_id="external_op")
@@ -548,7 +548,7 @@ class TestWorkflowDependsOnWirePayload:
         assert tasks_by_key[a_key]["depends_on"] == []
         assert tasks_by_key[b_key]["depends_on"] == [{"task_key": a_key}]
 
-    def test_create_job_payload_carries_parent_depends_on(self, mock_databricks_hook):
+    def test_create_job_payload_carries_parent_depends_on(self, mock_databricks_hook) -> None:
         """No existing job → ``create_job`` receives a spec whose ``depends_on`` references the parent key."""
         launch_task = self._launch_task(self._build_two_task_dag())
         launch_task._hook.list_jobs.return_value = []
@@ -561,7 +561,7 @@ class TestWorkflowDependsOnWirePayload:
         (job_spec,) = launch_task._hook.create_job.call_args.args
         self._assert_parent_depends_on(job_spec)
 
-    def test_reset_job_payload_carries_parent_depends_on(self, mock_databricks_hook):
+    def test_reset_job_payload_carries_parent_depends_on(self, mock_databricks_hook) -> None:
         """Existing job → ``reset_job`` receives a spec whose ``depends_on`` references the parent key."""
         launch_task = self._launch_task(self._build_two_task_dag())
         launch_task._hook.list_jobs.return_value = [{"job_id": 42}]
@@ -594,7 +594,7 @@ class TestTaskGroupExternalDependencyTransfer:
         }
     ]
 
-    def test_upstream_set_before_with_block(self):
+    def test_upstream_set_before_with_block(self) -> None:
         with DAG(dag_id="test_up_before", start_date=DEFAULT_DATE, schedule=None) as dag:
             start = EmptyOperator(task_id="start")
             tg = DatabricksWorkflowTaskGroup(
@@ -608,7 +608,7 @@ class TestTaskGroupExternalDependencyTransfer:
         launch = dag.get_task("tg.launch")
         assert "start" in launch.upstream_task_ids
 
-    def test_upstream_set_after_with_block(self):
+    def test_upstream_set_after_with_block(self) -> None:
         with DAG(dag_id="test_up_after", start_date=DEFAULT_DATE, schedule=None) as dag:
             start = EmptyOperator(task_id="start")
             tg = DatabricksWorkflowTaskGroup(
@@ -622,7 +622,7 @@ class TestTaskGroupExternalDependencyTransfer:
         launch = dag.get_task("tg.launch")
         assert "start" in launch.upstream_task_ids
 
-    def test_downstream_set_before_with_block(self):
+    def test_downstream_set_before_with_block(self) -> None:
         with DAG(dag_id="test_down_before", start_date=DEFAULT_DATE, schedule=None) as dag:
             tg = DatabricksWorkflowTaskGroup(
                 group_id="tg", databricks_conn_id="databricks_conn", job_clusters=self.JOB_CLUSTERS
@@ -636,7 +636,7 @@ class TestTaskGroupExternalDependencyTransfer:
         nb = dag.get_task("tg.nb")
         assert "end" in nb.downstream_task_ids
 
-    def test_downstream_set_after_with_block(self):
+    def test_downstream_set_after_with_block(self) -> None:
         with DAG(dag_id="test_down_after", start_date=DEFAULT_DATE, schedule=None) as dag:
             tg = DatabricksWorkflowTaskGroup(
                 group_id="tg", databricks_conn_id="databricks_conn", job_clusters=self.JOB_CLUSTERS

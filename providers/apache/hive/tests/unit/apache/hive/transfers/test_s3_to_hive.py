@@ -153,13 +153,13 @@ class TestS3ToHiveTransfer:
         check = TestS3ToHiveTransfer._check_file_equality(args[0], op_fn, ext)
         assert check, f"{ext} output file not as expected"
 
-    def test_bad_parameters(self):
+    def test_bad_parameters(self) -> None:
         self.kwargs["check_headers"] = True
         self.kwargs["headers"] = False
         with pytest.raises(AirflowException, match="To check_headers.*"):
             S3ToHiveOperator(**self.kwargs)
 
-    def test__get_top_row_as_list(self):
+    def test__get_top_row_as_list(self) -> None:
         self.kwargs["delimiter"] = "\t"
         fn_txt = self._get_fn(".txt", True)
         header_list = S3ToHiveOperator(**self.kwargs)._get_top_row_as_list(fn_txt)
@@ -169,7 +169,7 @@ class TestS3ToHiveTransfer:
         header_list = S3ToHiveOperator(**self.kwargs)._get_top_row_as_list(fn_txt)
         assert header_list == ["Sno\tSome", "Text"], "Top row from file doesn't matched expected value"
 
-    def test__match_headers(self):
+    def test__match_headers(self) -> None:
         self.kwargs["field_dict"] = {"Sno": "BIGINT", "Some,Text": "STRING"}
         assert S3ToHiveOperator(**self.kwargs)._match_headers(["Sno", "Some,Text"]), (
             "Header row doesn't match expected value"
@@ -183,7 +183,7 @@ class TestS3ToHiveTransfer:
             "Header row doesn't match expected value"
         )
 
-    def test__delete_top_row_and_compress(self):
+    def test__delete_top_row_and_compress(self) -> None:
         s32hive = S3ToHiveOperator(**self.kwargs)
         # Testing gz file type
         fn_txt = self._get_fn(".txt", True)
@@ -198,7 +198,7 @@ class TestS3ToHiveTransfer:
     @pytest.mark.db_test
     @mock.patch("airflow.providers.apache.hive.transfers.s3_to_hive.HiveCliHook")
     @moto.mock_aws
-    def test_execute(self, mock_hiveclihook):
+    def test_execute(self, mock_hiveclihook) -> None:
         conn = boto3.client("s3")
         if conn.meta.region_name == "us-east-1":
             conn.create_bucket(Bucket="bucket")
@@ -234,7 +234,7 @@ class TestS3ToHiveTransfer:
     @pytest.mark.db_test
     @mock.patch("airflow.providers.apache.hive.transfers.s3_to_hive.HiveCliHook")
     @moto.mock_aws
-    def test_execute_with_select_expression(self, mock_hiveclihook):
+    def test_execute_with_select_expression(self, mock_hiveclihook) -> None:
         conn = boto3.client("s3")
         if conn.meta.region_name == "us-east-1":
             conn.create_bucket(Bucket="bucket")
@@ -285,7 +285,7 @@ class TestS3ToHiveTransfer:
                     input_serialization=input_serialization,
                 )
 
-    def test_uncompress_file(self):
+    def test_uncompress_file(self) -> None:
         # Testing txt file type
         with pytest.raises(NotImplementedError, match="^Received .txt format. Only gz and bz2.*"):
             uncompress_file(

@@ -47,7 +47,7 @@ def mock_connection_factory(
 
 class TestsConnectionMetadata:
     @pytest.mark.parametrize("extra", [{"foo": "bar", "spam": "egg"}, '{"foo": "bar", "spam": "egg"}', None])
-    def test_compat_with_connection(self, extra):
+    def test_compat_with_connection(self, extra) -> None:
         """Simple compatibility test with `airflow.models.connection.Connection`."""
         conn_kwargs = {
             "conn_id": MOCK_AWS_CONN_ID,
@@ -76,7 +76,7 @@ class TestsConnectionMetadata:
 
 class TestAwsConnectionWrapper:
     @pytest.mark.parametrize("extra", [{"foo": "bar", "spam": "egg"}, '{"foo": "bar", "spam": "egg"}', None])
-    def test_values_from_connection(self, extra):
+    def test_values_from_connection(self, extra) -> None:
         mock_conn = mock_connection_factory(
             login="mock-login",
             password="mock-password",
@@ -107,16 +107,16 @@ class TestAwsConnectionWrapper:
         # Check that Wrapper is True if assign connection
         assert wrap_conn
 
-    def test_no_connection(self):
+    def test_no_connection(self) -> None:
         assert not AwsConnectionWrapper(conn=None)
 
     @pytest.mark.parametrize("conn_type", ["aws", None])
-    def test_expected_aws_connection_type(self, conn_type):
+    def test_expected_aws_connection_type(self, conn_type) -> None:
         wrap_conn = AwsConnectionWrapper(conn=mock_connection_factory(conn_type=conn_type))
         assert wrap_conn.conn_type == "aws"
 
     @pytest.mark.parametrize("conn_type", ["AWS", "boto3", "emr", "google", "google-cloud-platform"])
-    def test_unexpected_aws_connection_type(self, conn_type):
+    def test_unexpected_aws_connection_type(self, conn_type) -> None:
         warning_message = f"expected connection type 'aws', got '{conn_type}'"
         with pytest.warns(UserWarning, match=warning_message):
             wrap_conn = AwsConnectionWrapper(conn=mock_connection_factory(conn_type=conn_type))
@@ -201,7 +201,7 @@ class TestAwsConnectionWrapper:
             (None, None),
         ],
     )
-    def test_get_region_name(self, region_name, conn_region_name):
+    def test_get_region_name(self, region_name, conn_region_name) -> None:
         mock_conn = mock_connection_factory(
             extra={"region_name": conn_region_name} if conn_region_name else None
         )
@@ -211,7 +211,7 @@ class TestAwsConnectionWrapper:
         else:
             assert wrap_conn.region_name == conn_region_name, "Expected connection region_name"
 
-    def test_warn_wrong_profile_param_used(self):
+    def test_warn_wrong_profile_param_used(self) -> None:
         mock_conn = mock_connection_factory(extra={"profile": "mock-profile"})
         warning_message = "Found 'profile' without specifying 's3_config_file' in .* set 'profile_name' in"
         with pytest.warns(UserWarning, match=warning_message):
@@ -229,7 +229,7 @@ class TestAwsConnectionWrapper:
             (None, None),
         ],
     )
-    def test_get_botocore_config(self, mock_botocore_config, botocore_config, botocore_config_kwargs):
+    def test_get_botocore_config(self, mock_botocore_config, botocore_config, botocore_config_kwargs) -> None:
         mock_conn = mock_connection_factory(
             extra={"config_kwargs": botocore_config_kwargs} if botocore_config_kwargs else None
         )
@@ -250,7 +250,7 @@ class TestAwsConnectionWrapper:
     @pytest.mark.parametrize(
         ("aws_account_id", "aws_iam_role"), [(None, None), ("111111111111", "another-role")]
     )
-    def test_get_role_arn(self, aws_account_id, aws_iam_role):
+    def test_get_role_arn(self, aws_account_id, aws_iam_role) -> None:
         mock_conn = mock_connection_factory(
             extra={
                 "role_arn": MOCK_ROLE_ARN,
@@ -261,7 +261,7 @@ class TestAwsConnectionWrapper:
         wrap_conn = AwsConnectionWrapper(conn=mock_conn)
         assert wrap_conn.role_arn == MOCK_ROLE_ARN
 
-    def test_empty_role_arn(self):
+    def test_empty_role_arn(self) -> None:
         wrap_conn = AwsConnectionWrapper(conn=mock_connection_factory())
         assert wrap_conn.role_arn is None
         assert wrap_conn.assume_role_method is None
@@ -270,14 +270,14 @@ class TestAwsConnectionWrapper:
     @pytest.mark.parametrize(
         "assume_role_method", ["assume_role", "assume_role_with_saml", "assume_role_with_web_identity"]
     )
-    def test_get_assume_role_method(self, assume_role_method):
+    def test_get_assume_role_method(self, assume_role_method) -> None:
         mock_conn = mock_connection_factory(
             extra={"role_arn": MOCK_ROLE_ARN, "assume_role_method": assume_role_method}
         )
         wrap_conn = AwsConnectionWrapper(conn=mock_conn)
         assert wrap_conn.assume_role_method == assume_role_method
 
-    def test_default_assume_role_method(self):
+    def test_default_assume_role_method(self) -> None:
         mock_conn = mock_connection_factory(
             extra={
                 "role_arn": MOCK_ROLE_ARN,
@@ -286,7 +286,7 @@ class TestAwsConnectionWrapper:
         wrap_conn = AwsConnectionWrapper(conn=mock_conn)
         assert wrap_conn.assume_role_method == "assume_role"
 
-    def test_unsupported_assume_role_method(self):
+    def test_unsupported_assume_role_method(self) -> None:
         mock_conn = mock_connection_factory(
             extra={"role_arn": MOCK_ROLE_ARN, "assume_role_method": "dummy_method"}
         )
@@ -294,7 +294,7 @@ class TestAwsConnectionWrapper:
             AwsConnectionWrapper(conn=mock_conn)
 
     @pytest.mark.parametrize("assume_role_kwargs", [None, {"DurationSeconds": 42}])
-    def test_get_assume_role_kwargs(self, assume_role_kwargs):
+    def test_get_assume_role_kwargs(self, assume_role_kwargs) -> None:
         mock_conn_extra = {"role_arn": MOCK_ROLE_ARN}
         if assume_role_kwargs:
             mock_conn_extra["assume_role_kwargs"] = assume_role_kwargs
@@ -305,7 +305,7 @@ class TestAwsConnectionWrapper:
         assert wrap_conn.assume_role_kwargs == expected
 
     @pytest.mark.parametrize("external_id_in_extra", [None, "mock-external-id-in-extra"])
-    def test_get_assume_role_kwargs_external_id_in_kwargs(self, external_id_in_extra):
+    def test_get_assume_role_kwargs_external_id_in_kwargs(self, external_id_in_extra) -> None:
         mock_external_id_in_kwargs = "mock-external-id-in-kwargs"
         mock_conn_extra = {
             "role_arn": MOCK_ROLE_ARN,
@@ -346,7 +346,7 @@ class TestAwsConnectionWrapper:
     )
     @pytest.mark.parametrize("region_name", [None, "ca-central-1"])
     @pytest.mark.parametrize("botocore_config", [None, Config(region_name="ap-southeast-1")])
-    def test_wrap_wrapper(self, orig_wrapper, region_name, botocore_config):
+    def test_wrap_wrapper(self, orig_wrapper, region_name, botocore_config) -> None:
         wrap_kwargs = {}
         if region_name:
             wrap_kwargs["region_name"] = region_name
@@ -368,7 +368,7 @@ class TestAwsConnectionWrapper:
     @pytest.mark.parametrize("conn_id", [None, "mock-conn-id"])
     @pytest.mark.parametrize("profile_name", [None, "mock-profile"])
     @pytest.mark.parametrize("role_arn", [None, MOCK_ROLE_ARN])
-    def test_get_wrapper_from_metadata(self, conn_id, profile_name, role_arn):
+    def test_get_wrapper_from_metadata(self, conn_id, profile_name, role_arn) -> None:
         mock_conn = mock_connection_factory(
             conn_id=conn_id,
             extra={
@@ -382,7 +382,7 @@ class TestAwsConnectionWrapper:
         assert wrap_conn.role_arn == role_arn
         assert wrap_conn.profile_name == profile_name
 
-    def test_get_service_config(self):
+    def test_get_service_config(self) -> None:
         mock_conn = mock_connection_factory(
             conn_id="foo-bar",
             extra={
@@ -399,7 +399,7 @@ class TestAwsConnectionWrapper:
         assert wrap_conn.get_service_config("ec2") == {}
         assert wrap_conn.get_service_config("dynamodb") is None
 
-    def test_get_service_endpoint_url(self):
+    def test_get_service_endpoint_url(self) -> None:
         fake_conn = mock_connection_factory(
             conn_id="foo-bar",
             extra={
@@ -440,7 +440,7 @@ class TestAwsConnectionWrapper:
         assert wrap_conn.get_service_endpoint_url("sts", sts_connection_assume=True) == expected_endpoint_url
         assert wrap_conn.get_service_endpoint_url("sts", sts_test_connection=True) == expected_endpoint_url
 
-    def test_get_service_endpoint_url_sts_unsupported(self):
+    def test_get_service_endpoint_url_sts_unsupported(self) -> None:
         wrap_conn = AwsConnectionWrapper(conn=mock_connection_factory())
         with pytest.raises(AirflowException, match=r"Can't resolve STS endpoint when both"):
             wrap_conn.get_service_endpoint_url("sts", sts_test_connection=True, sts_connection_assume=True)

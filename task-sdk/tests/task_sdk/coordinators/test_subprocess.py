@@ -113,7 +113,7 @@ def _make_ti(dag_id: str = "tutorial_dag", queue: str = "socket", map_index: int
 
 
 class TestStartServer:
-    def test_returns_listening_socket(self):
+    def test_returns_listening_socket(self) -> None:
         server = _start_server()
         try:
             host, port = server.getsockname()
@@ -122,7 +122,7 @@ class TestStartServer:
         assert host == "127.0.0.1"
         assert port > 0
 
-    def test_two_calls_return_different_ports(self):
+    def test_two_calls_return_different_ports(self) -> None:
         s1 = _start_server()
         s2 = _start_server()
         try:
@@ -133,7 +133,7 @@ class TestStartServer:
             s2.close()
         assert port1 != port2
 
-    def test_accepts_connection(self):
+    def test_accepts_connection(self) -> None:
         conn = client = None
         server = _start_server()
         try:
@@ -170,7 +170,7 @@ class TestAcceptConnections:
 
         threading.Thread(target=_connect, daemon=True).start()
 
-    def test_accepts_single_server(self):
+    def test_accepts_single_server(self) -> None:
         server = _start_server()
         _, port = server.getsockname()
         self._connect_after_delay(("127.0.0.1", port))
@@ -185,7 +185,7 @@ class TestAcceptConnections:
         finally:
             server.close()
 
-    def test_accepts_multiple_servers_keyed_by_server_socket(self):
+    def test_accepts_multiple_servers_keyed_by_server_socket(self) -> None:
         comm_server = _start_server()
         logs_server = _start_server()
         _, comm_port = comm_server.getsockname()
@@ -209,7 +209,7 @@ class TestAcceptConnections:
             comm_server.close()
             logs_server.close()
 
-    def test_empty_drains_returns_empty_drained_dict(self):
+    def test_empty_drains_returns_empty_drained_dict(self) -> None:
         server = _start_server()
         _, port = server.getsockname()
         self._connect_after_delay(("127.0.0.1", port))
@@ -222,7 +222,7 @@ class TestAcceptConnections:
         finally:
             server.close()
 
-    def test_drain_socket_present_in_drained_dict(self):
+    def test_drain_socket_present_in_drained_dict(self) -> None:
         server = _start_server()
         drain_r, drain_w = socket.socketpair()
         _, port = server.getsockname()
@@ -240,7 +240,7 @@ class TestAcceptConnections:
             drain_w.close()
             server.close()
 
-    def test_drain_captures_early_output(self):
+    def test_drain_captures_early_output(self) -> None:
         """Bytes written to the drain socket before the comm server accepts
         must be captured and returned in the drained dict."""
         server = _start_server()
@@ -263,7 +263,7 @@ class TestAcceptConnections:
             drain_w.close()
             server.close()
 
-    def test_raises_timeout_when_no_connection(self):
+    def test_raises_timeout_when_no_connection(self) -> None:
         server = _start_server()
         mock_proc = MagicMock(spec=subprocess.Popen)
         mock_proc.poll.return_value = None
@@ -273,7 +273,7 @@ class TestAcceptConnections:
         finally:
             server.close()
 
-    def test_raises_launch_error_if_process_exits_before_connecting(self):
+    def test_raises_launch_error_if_process_exits_before_connecting(self) -> None:
         server = _start_server()
         mock_proc = MagicMock(spec=subprocess.Popen)
         mock_proc.poll.return_value = 1
@@ -284,7 +284,7 @@ class TestAcceptConnections:
         finally:
             server.close()
 
-    def test_returned_sockets_are_connected(self):
+    def test_returned_sockets_are_connected(self) -> None:
         """Accepted sockets should be real, usable connections."""
         server = _start_server()
         _, port = server.getsockname()
@@ -304,7 +304,7 @@ class TestAcceptConnections:
         finally:
             server.close()
 
-    def test_accepted_dict_keyed_by_server_socket_object(self):
+    def test_accepted_dict_keyed_by_server_socket_object(self) -> None:
         """The returned accepted mapping must use server socket objects as keys,
         not the string names passed in the servers dict."""
         server = _start_server()
@@ -321,7 +321,7 @@ class TestAcceptConnections:
         finally:
             server.close()
 
-    def test_rejects_connections_not_owned_by_child_process(self, mock_child_connection_check):
+    def test_rejects_connections_not_owned_by_child_process(self, mock_child_connection_check) -> None:
         server = _start_server()
         _, port = server.getsockname()
         mock_child_connection_check.side_effect = [False, True]
@@ -355,7 +355,7 @@ sock.recv(1)
 """
         return subprocess.Popen([sys.executable, "-c", script, addr[0], str(addr[1]), str(delay)])
 
-    def test_rejects_racing_connection_from_other_process(self):
+    def test_rejects_racing_connection_from_other_process(self) -> None:
         server = _start_server()
         addr = server.getsockname()
         attacker = socket.socket()
@@ -377,7 +377,7 @@ sock.recv(1)
 
 
 class TestConnectionFromProcess:
-    def test_matches_child_process_tcp_connection(self):
+    def test_matches_child_process_tcp_connection(self) -> None:
         server = _start_server()
         _, port = server.getsockname()
         client = socket.socket()
@@ -393,7 +393,7 @@ class TestConnectionFromProcess:
             client.close()
             server.close()
 
-    def test_matches_dual_stack_ipv4_mapped_connection(self):
+    def test_matches_dual_stack_ipv4_mapped_connection(self) -> None:
         """A dual-stack (AF_INET6) client connecting to the IPv4 server is accepted.
 
         Regression test for the Java coordinator (#67781 / #68147): on an
@@ -425,7 +425,7 @@ class TestConnectionFromProcess:
             client.close()
             server.close()
 
-    def test_matches_dual_stack_ipv4_compatible_connection(self):
+    def test_matches_dual_stack_ipv4_compatible_connection(self) -> None:
         """A dual-stack child whose loopback is rendered in IPv4-compatible form is accepted.
 
         Companion to :meth:`test_matches_dual_stack_ipv4_mapped_connection` for macOS
@@ -460,7 +460,7 @@ class TestConnectionFromProcess:
             client.close()
             server.close()
 
-    def test_rejects_tcp_connection_not_owned_by_child_process(self):
+    def test_rejects_tcp_connection_not_owned_by_child_process(self) -> None:
         server = _start_server()
         _, port = server.getsockname()
         client = socket.socket()
@@ -479,7 +479,7 @@ class TestConnectionFromProcess:
             client.close()
             server.close()
 
-    def test_matches_descendant_process_tcp_connection(self):
+    def test_matches_descendant_process_tcp_connection(self) -> None:
         """A connection owned by a *descendant* of the child process is accepted.
 
         Regression test for the Java coordinator (#67781): the launched process
@@ -513,7 +513,7 @@ class TestConnectionFromProcess:
             connector.wait(timeout=5)
             server.close()
 
-    def test_retries_until_ownership_is_confirmed(self):
+    def test_retries_until_ownership_is_confirmed(self) -> None:
         """The lookup is retried while the connection is not yet visible in /proc."""
         conn = MagicMock()
         conn.getpeername.return_value = ("127.0.0.1", 5000)
@@ -528,7 +528,7 @@ class TestConnectionFromProcess:
             assert _is_connection_from_process(conn, mock_proc, poll_interval=0.0) is True
         assert mock_owned.call_count == 3
 
-    def test_rejects_when_ownership_never_confirmed(self):
+    def test_rejects_when_ownership_never_confirmed(self) -> None:
         conn = MagicMock()
         conn.getpeername.return_value = ("127.0.0.1", 5000)
         conn.getsockname.return_value = ("127.0.0.1", 6000)
@@ -543,7 +543,7 @@ class TestConnectionFromProcess:
                 _is_connection_from_process(conn, mock_proc, verify_timeout=0.0, poll_interval=0.0) is False
             )
 
-    def test_owned_by_tree_returns_false_when_process_gone(self):
+    def test_owned_by_tree_returns_false_when_process_gone(self) -> None:
         with patch(
             "airflow.sdk.coordinators._subprocess.psutil.Process",
             side_effect=psutil.NoSuchProcess(999999),
@@ -552,7 +552,7 @@ class TestConnectionFromProcess:
 
     @pytest.mark.parametrize("owned", [True, False])
     @patch("airflow.sdk.coordinators._subprocess._connection_owned_by_process_tree", autospec=True)
-    def test_is_connection_from_pid_checks_once(self, mock_owned, owned):
+    def test_is_connection_from_pid_checks_once(self, mock_owned, owned) -> None:
         conn = MagicMock(spec=socket.socket)
         conn.getpeername.return_value = ("127.0.0.1", 5000)
         conn.getsockname.return_value = ("127.0.0.1", 6000)
@@ -590,33 +590,33 @@ class TestResourceTracker:
     beforehand.
     """
 
-    def test_track_returns_passed_objects_as_tuple(self):
+    def test_track_returns_passed_objects_as_tuple(self) -> None:
         tracker = _ResourceTracker(timeout=0.1)
         sock = MagicMock(spec=socket.socket)
         result = tracker.track(sock)
         assert result == (sock,)
 
-    def test_track_multiple_objects_returns_all(self):
+    def test_track_multiple_objects_returns_all(self) -> None:
         tracker = _ResourceTracker(timeout=0.1)
         sock1 = MagicMock(spec=socket.socket)
         sock2 = MagicMock(spec=socket.socket)
         result = tracker.track(sock1, sock2)
         assert set(result) == {sock1, sock2}
 
-    def test_untrack_returns_objects(self):
+    def test_untrack_returns_objects(self) -> None:
         tracker = _ResourceTracker(timeout=0.1)
         sock = MagicMock(spec=socket.socket)
         tracker.track(sock)
         result = tracker.untrack(sock)
         assert result == (sock,)
 
-    def test_context_manager_closes_tracked_socket_on_exit(self):
+    def test_context_manager_closes_tracked_socket_on_exit(self) -> None:
         sock = MagicMock(spec=socket.socket)
         with _ResourceTracker(timeout=0.1) as tracker:
             tracker.track(sock)
         sock.close.assert_called_once()
 
-    def test_context_manager_terminates_tracked_popen_on_exit(self, runtime_process_group):
+    def test_context_manager_terminates_tracked_popen_on_exit(self, runtime_process_group) -> None:
         """A failed startup signals the runtime's whole process group, not just its pid."""
         proc = MagicMock(spec=subprocess.Popen)
         proc.pid = _RUNTIME_PID
@@ -625,7 +625,7 @@ class TestResourceTracker:
         runtime_process_group.assert_called_once_with(_RUNTIME_PID, signal.SIGTERM)
         proc.send_signal.assert_not_called()
 
-    def test_context_manager_kills_tracked_popen_group_on_timeout(self, runtime_process_group):
+    def test_context_manager_kills_tracked_popen_group_on_timeout(self, runtime_process_group) -> None:
         """A runtime that ignores SIGTERM during startup has its group SIGKILLed."""
         proc = MagicMock(spec=subprocess.Popen)
         proc.pid = _RUNTIME_PID
@@ -637,14 +637,14 @@ class TestResourceTracker:
             call(_RUNTIME_PID, signal.SIGKILL),
         ]
 
-    def test_untracked_socket_not_closed_on_exit(self):
+    def test_untracked_socket_not_closed_on_exit(self) -> None:
         sock = MagicMock(spec=socket.socket)
         with _ResourceTracker(timeout=0.1) as tracker:
             tracker.track(sock)
             tracker.untrack(sock)
         sock.close.assert_not_called()
 
-    def test_only_remaining_tracked_objects_cleaned_up(self):
+    def test_only_remaining_tracked_objects_cleaned_up(self) -> None:
         """After untracking one socket the other must still be closed."""
         sock_keep = MagicMock(spec=socket.socket)
         sock_release = MagicMock(spec=socket.socket)
@@ -654,7 +654,7 @@ class TestResourceTracker:
         sock_keep.close.assert_called_once()
         sock_release.close.assert_not_called()
 
-    def test_untrack_unknown_object_does_not_raise(self):
+    def test_untrack_unknown_object_does_not_raise(self) -> None:
         sock = MagicMock(spec=socket.socket)
         tracker = _ResourceTracker(timeout=0.1)
         # Untracking something never tracked must be a no-op, not an error
@@ -705,22 +705,22 @@ def mock_client(make_ti_context):
 
 
 class TestSubprocessCoordinatorAttributes:
-    def test_default_startup_timeout(self):
+    def test_default_startup_timeout(self) -> None:
         coordinator = _StubSubprocessCoordinator(command=["/bin/true"])
         assert coordinator.task_startup_timeout == 10.0
 
-    def test_custom_startup_timeout(self):
+    def test_custom_startup_timeout(self) -> None:
         coordinator = _StubSubprocessCoordinator(command=["/bin/true"], task_startup_timeout=2.5)
         assert coordinator.task_startup_timeout == 2.5
 
-    def test_build_execute_task_command_default_raises(self):
+    def test_build_execute_task_command_default_raises(self) -> None:
         class _Plain(SubprocessCoordinator):
             pass
 
         with pytest.raises(NotImplementedError):
             _Plain()._build_execute_task_command(what=_make_ti())
 
-    def test_build_dag_file_command_default_raises(self, tmp_path):
+    def test_build_dag_file_command_default_raises(self, tmp_path) -> None:
         class _Plain(SubprocessCoordinator):
             pass
 
@@ -814,18 +814,18 @@ class TestSubprocessCoordinatorExecuteTask:
 
         assert mock_start.call_args.kwargs["default_execution_timeout"] == expected
 
-    def test_command_prefix_preserved(self, mock_client):
+    def test_command_prefix_preserved(self, mock_client) -> None:
         cmd, _ = self._captured_popen_cmd(mock_client, command=["/path/to/runtime", "arg1"])
         assert cmd[:2] == ["/path/to/runtime", "arg1"]
 
-    def test_comm_and_logs_flags_appended(self, mock_client):
+    def test_comm_and_logs_flags_appended(self, mock_client) -> None:
         cmd, _ = self._captured_popen_cmd(mock_client, command=["/path/to/runtime"])
         comm_args = [a for a in cmd if a.startswith("--comm=")]
         logs_args = [a for a in cmd if a.startswith("--logs=")]
         assert len(comm_args) == 1
         assert len(logs_args) == 1
 
-    def test_comm_and_logs_contain_port(self, mock_client):
+    def test_comm_and_logs_contain_port(self, mock_client) -> None:
         cmd, _ = self._captured_popen_cmd(mock_client, command=["/path/to/runtime"])
         comm_arg = next(a for a in cmd if a.startswith("--comm="))
         logs_arg = next(a for a in cmd if a.startswith("--logs="))
@@ -833,7 +833,7 @@ class TestSubprocessCoordinatorExecuteTask:
         assert ":" in comm_arg.split("=", 1)[1]
         assert ":" in logs_arg.split("=", 1)[1]
 
-    def test_comm_and_logs_after_user_command(self, mock_client):
+    def test_comm_and_logs_after_user_command(self, mock_client) -> None:
         cmd, _ = self._captured_popen_cmd(mock_client, command=["/path/to/runtime", "user-arg"])
         user_idx = cmd.index("user-arg")
         comm_idx = next(i for i, a in enumerate(cmd) if a.startswith("--comm="))
@@ -841,13 +841,13 @@ class TestSubprocessCoordinatorExecuteTask:
         assert user_idx < comm_idx
         assert user_idx < logs_idx
 
-    def test_schema_version_forwarded(self, mock_client):
+    def test_schema_version_forwarded(self, mock_client) -> None:
         _, schema = self._captured_popen_cmd(
             mock_client, command=["/path/to/runtime"], schema_version="2026-06-16"
         )
         assert schema == "2026-06-16"
 
-    def test_returns_execution_result(self, mock_client):
+    def test_returns_execution_result(self, mock_client) -> None:
         ti = _make_ti()
         coordinator = _StubSubprocessCoordinator(command=["/bin/true"])
 
@@ -915,15 +915,15 @@ class TestPopenActivitySubprocessStart:
             )
         return proc, popen_mock, comm_sock
 
-    def test_stdin_is_comm_socket(self, mock_client):
+    def test_stdin_is_comm_socket(self, mock_client) -> None:
         proc, _, comm_sock = self._start_with_mocks(mock_client, command=["/bin/true"])
         assert proc.stdin is comm_sock
 
-    def test_pid_taken_from_popen(self, mock_client):
+    def test_pid_taken_from_popen(self, mock_client) -> None:
         proc, _, _ = self._start_with_mocks(mock_client, command=["/bin/true"])
         assert proc.pid == 12345
 
-    def test_on_child_started_called(self, mock_client):
+    def test_on_child_started_called(self, mock_client) -> None:
         ti = _make_ti()
         with (
             patch("airflow.sdk.coordinators._subprocess.subprocess.Popen") as popen_mock,
@@ -953,21 +953,21 @@ class TestPopenActivitySubprocessStart:
         assert kwargs["dag_rel_path"] == "bundle"
 
     @conf_vars({("logging", "logging_level"): "DEBUG"})
-    def test_resolved_log_level_passed_to_subprocess_env(self, mock_client):
+    def test_resolved_log_level_passed_to_subprocess_env(self, mock_client) -> None:
         """A language SDK runtime gets the resolved task log level via the environment at launch."""
         _, popen_mock, _ = self._start_with_mocks(mock_client, command=["/bin/true"])
         env = popen_mock.call_args.kwargs["env"]
         assert env["AIRFLOW__LOGGING__LOGGING_LEVEL"] == "DEBUG"
 
     @conf_vars({("logging", "namespace_levels"): "sqlalchemy=INFO, botocore=WARNING"})
-    def test_namespace_levels_passed_to_subprocess_env(self, mock_client):
+    def test_namespace_levels_passed_to_subprocess_env(self, mock_client) -> None:
         """Per-logger levels are propagated verbatim for the runtime to parse."""
         _, popen_mock, _ = self._start_with_mocks(mock_client, command=["/bin/true"])
         env = popen_mock.call_args.kwargs["env"]
         assert env["AIRFLOW__LOGGING__NAMESPACE_LEVELS"] == "sqlalchemy=INFO, botocore=WARNING"
 
     @conf_vars({("logging", "namespace_levels"): ""})
-    def test_namespace_levels_omitted_when_unset(self, mock_client):
+    def test_namespace_levels_omitted_when_unset(self, mock_client) -> None:
         """An empty value has no pairs to parse, so the variable is left out."""
         _, popen_mock, _ = self._start_with_mocks(mock_client, command=["/bin/true"])
         env = popen_mock.call_args.kwargs["env"]
@@ -1003,14 +1003,14 @@ class TestPopenActivitySubprocessStart:
             ),
         ],
     )
-    def test_resolved_options_passed_to_subprocess_env(self, mock_client, config, expected):
+    def test_resolved_options_passed_to_subprocess_env(self, mock_client, config, expected) -> None:
         """The runtime gets the options as Python reads them, and each boolean as True or False."""
         with conf_vars(config):
             _, popen_mock, _ = self._start_with_mocks(mock_client, command=["/bin/true"])
         env = popen_mock.call_args.kwargs["env"]
         assert {key: env[key] for key in expected} == expected
 
-    def test_register_pipe_readers_called_with_four_sockets(self, mock_client):
+    def test_register_pipe_readers_called_with_four_sockets(self, mock_client) -> None:
         """Both socketpair read-ends and both TCP sockets must be registered, with a data kwarg."""
         with (
             patch("airflow.sdk.coordinators._subprocess.subprocess.Popen") as popen_mock,
@@ -1046,7 +1046,7 @@ class TestPopenActivitySubprocessSetTaskStateStore:
             pytest.param("0", {"a": "é"}, False, id="limit-disabled"),
         ],
     )
-    def test_warns_when_value_exceeds_max_value_storage_bytes(self, limit, value, warns):
+    def test_warns_when_value_exceeds_max_value_storage_bytes(self, limit, value, warns) -> None:
         client = MagicMock(spec=Client)
         process_log = MagicMock()
         proc = _PopenActivitySubprocess(
@@ -1296,7 +1296,7 @@ def _wait_until_gone(pid: int, timeout: float = 10.0) -> bool:
 class TestPopenActivitySubprocessProcessGroup:
     """A language SDK runtime runs in its own process group so a stop reaches what it spawned."""
 
-    def test_popen_asks_for_a_new_process_group(self, mock_client):
+    def test_popen_asks_for_a_new_process_group(self, mock_client) -> None:
         mock_proc = MagicMock(spec=subprocess.Popen)
         mock_proc.pid = 12345
         with (
@@ -1325,7 +1325,7 @@ class TestPopenActivitySubprocessProcessGroup:
         assert popen_mock.call_args.kwargs["process_group"] == 0
         assert proc._new_process_group is True
 
-    def test_a_runtime_that_dies_before_connecting_does_not_leave_its_child(self, tmp_path):
+    def test_a_runtime_that_dies_before_connecting_does_not_leave_its_child(self, tmp_path) -> None:
         """The runtime is reaped before start() fails, so its group is swept by the leader's pid."""
         pid_file = tmp_path / "child.pid"
         with pytest.raises(TaskLaunchError, match="before connecting"):
@@ -1350,7 +1350,7 @@ class TestPopenActivitySubprocessProcessGroup:
             with contextlib.suppress(OSError):
                 os.kill(spawned_pid, signal.SIGKILL)
 
-    def test_stopping_the_task_also_stops_what_the_runtime_spawned(self, tmp_path):
+    def test_stopping_the_task_also_stops_what_the_runtime_spawned(self, tmp_path) -> None:
         """Regression for #75533: SIGTERM reaches the CLI the task started, not only the runtime."""
         pid_file = tmp_path / "child.pid"
         with patch.object(ActivitySubprocess, "_on_child_started"):
@@ -1693,7 +1693,7 @@ class TestPopenActivitySubprocessXComBackend:
             pytest.param(_RefXCom, "_link_TriggerDagRunLink", id="extra-link-key"),
         ],
     )
-    def test_set_xcom_sends_the_value_as_it_is(self, make_proc, xcom, key):
+    def test_set_xcom_sends_the_value_as_it_is(self, make_proc, xcom, key) -> None:
         api = _FakeApi()
         proc = make_proc(xcom, api)
         value = {"skipped": ["load"]}
@@ -1705,7 +1705,7 @@ class TestPopenActivitySubprocessXComBackend:
         assert api.requests == [("POST", f"/xcoms/tutorial_dag/run_1/task_1/{key}", value)]
         assert proc._sidecar_client.calls == []
 
-    def test_set_xcom_fails_when_the_backend_cannot_be_given_the_value(self, make_proc):
+    def test_set_xcom_fails_when_the_backend_cannot_be_given_the_value(self, make_proc) -> None:
         """Sending it to the API server instead would put the payload in the database."""
         api = _FakeApi()
         proc = make_proc(_RefXCom, api)
@@ -1724,7 +1724,7 @@ class TestPopenActivitySubprocessXComBackend:
         assert error["detail"]["exception_type"] == "XComBackendError"
         assert "not.importable.Thing" in error["detail"]["message"]
 
-    def test_set_xcom_reports_an_api_rejection_as_an_api_server_error(self, make_proc):
+    def test_set_xcom_reports_an_api_rejection_as_an_api_server_error(self, make_proc) -> None:
         """The backend has stored the value, so the failure is the API server's."""
         api = _FakeApi({("POST", _XCOM_PATH): (422, {"detail": "rejected"})})
         proc = make_proc(_RefXCom, api)
@@ -1792,7 +1792,7 @@ class TestPopenActivitySubprocessXComBackend:
             ),
         ],
     )
-    def test_get_xcom_loads_the_value_through_the_backend(self, make_proc, xcom, response, expected):
+    def test_get_xcom_loads_the_value_through_the_backend(self, make_proc, xcom, response, expected) -> None:
         _RefXCom.stored["ref://task_1/None/summary"] = (12, 3402.0)
         proc = make_proc(xcom, _FakeApi({("GET", _XCOM_PATH): response}))
 
@@ -1802,7 +1802,7 @@ class TestPopenActivitySubprocessXComBackend:
 
         assert _sent_body(proc).get("value") == expected
 
-    def test_get_xcom_missing_reads_the_slice_and_sends_none(self, make_proc):
+    def test_get_xcom_missing_reads_the_slice_and_sends_none(self, make_proc) -> None:
         """With no map index, a missing value is looked for in the slice too, as a mapped task's values."""
         api = _FakeApi(
             {("GET", _XCOM_PATH): (404, {"detail": "not found"}), ("GET", f"{_XCOM_PATH}/slice"): (200, [])},
@@ -1865,7 +1865,7 @@ class TestPopenActivitySubprocessXComBackend:
         assert _sent_body(proc)["root"] == expected
         assert proc._sidecar_client.calls == [LoadXCom(key="summary", row=item)]
 
-    def test_requests_that_overlap_each_get_their_own_response(self, make_proc):
+    def test_requests_that_overlap_each_get_their_own_response(self, make_proc) -> None:
         """A runtime can send several XCom requests at once, so a request may start while another runs."""
         _RefXCom.stored["ref://task_1/None/summary"] = "first"
         _RefXCom.stored["ref://task_1/None/other"] = "second"
@@ -1903,7 +1903,7 @@ class TestPopenActivitySubprocessXComBackend:
         assert [request_id for request_id, _, _ in sent] == [0, 1]
         assert [body["value"] for _, body, _ in sent] == [serialize("first"), serialize("second")]
 
-    def test_get_xcom_sequence_slice_loads_the_values_through_the_backend(self, make_proc):
+    def test_get_xcom_sequence_slice_loads_the_values_through_the_backend(self, make_proc) -> None:
         _RefXCom.stored["ref://task_1/None/summary"] = (12, 3402.0)
         proc = make_proc(
             _RefXCom, _FakeApi({("GET", f"{_XCOM_PATH}/slice"): (200, ["ref://task_1/None/summary", 5])})
@@ -1937,7 +1937,7 @@ class TestPopenActivitySubprocessXComBackend:
             ),
         ],
     )
-    def test_delete_xcom_purges_it_from_the_backend(self, make_proc, xcom, requests, purged):
+    def test_delete_xcom_purges_it_from_the_backend(self, make_proc, xcom, requests, purged) -> None:
         api = _FakeApi(_STORED_SUMMARY)
         proc = make_proc(xcom, api)
 
@@ -1948,7 +1948,7 @@ class TestPopenActivitySubprocessXComBackend:
         assert api.requests == requests
         assert _RefXCom.purged == purged
 
-    def test_clearing_purges_the_xcoms_from_the_backend(self, make_proc, make_ti_context):
+    def test_clearing_purges_the_xcoms_from_the_backend(self, make_proc, make_ti_context) -> None:
         api = _FakeApi(_STORED_SUMMARY)
         proc = make_proc(_RefXCom, api)
         ti_context = make_ti_context().model_copy(update={"xcom_keys_to_clear": ["summary"]})
@@ -2086,7 +2086,7 @@ class TestPopenActivitySubprocessXComBackend:
             "The task process exited with code 1 before the task started"
         )
 
-    def test_delete_request_fails_when_the_xcom_cannot_be_purged(self, make_proc):
+    def test_delete_request_fails_when_the_xcom_cannot_be_purged(self, make_proc) -> None:
         # Same reason: a Python task that calls XCom.delete fails when purge raises.
         api = _FakeApi(_STORED_SUMMARY)
         proc = make_proc(_FailingPurgeXCom, api)
@@ -2147,7 +2147,7 @@ class TestPopenActivitySubprocessXComBackend:
             "loc": ANY,
         } in captured_logs
 
-    def test_a_failed_call_tells_the_runtime_its_error_code(self, make_proc):
+    def test_a_failed_call_tells_the_runtime_its_error_code(self, make_proc) -> None:
         """A call that is not an XCom call fails its request with its own code."""
         proc = make_proc(_RefXCom, _FakeApi())
         backend = proc._sidecar_client = _DeferredXComBackend(_RefXCom)  # type: ignore[assignment]
@@ -2181,7 +2181,7 @@ class TestPopenActivitySubprocessXComBackend:
 
         assert len(checks) == 2
 
-    def test_cancels_a_waited_call_that_is_not_answered_in_time(self, make_proc, monkeypatch):
+    def test_cancels_a_waited_call_that_is_not_answered_in_time(self, make_proc, monkeypatch) -> None:
         """The process is still running the call, so what it does next is unknown."""
         monkeypatch.setattr("airflow.sdk.coordinators._subprocess._SIDECAR_CALL_TIMEOUT", 0.0)
         proc = make_proc(_RefXCom, _FakeApi())
@@ -2227,7 +2227,7 @@ class TestPopenActivitySubprocessXComBackend:
         client.check_deadlines.assert_not_called()
 
     @patch.object(_PopenActivitySubprocess, "_send_heartbeat_if_needed", autospec=True)
-    def test_heartbeats_while_it_waits_for_a_call(self, mock_heartbeat, make_proc):
+    def test_heartbeats_while_it_waits_for_a_call(self, mock_heartbeat, make_proc) -> None:
         """The server already runs the task, so a slow call must not let its heartbeat lapse."""
         proc = make_proc(_RefXCom, _FakeApi())
         backend = proc._sidecar_client = _DeferredXComBackend(_RefXCom)  # type: ignore[assignment]
@@ -2269,7 +2269,7 @@ class TestPopenActivitySubprocessXComBackend:
         "error", [pytest.param(None, id="exited"), pytest.param(RuntimeError("boom"), id="raised")]
     )
     @patch.object(ActivitySubprocess, "_monitor_subprocess", autospec=True)
-    def test_closes_the_sidecar_once_its_process_is_monitored(self, mock_monitor, make_proc, error):
+    def test_closes_the_sidecar_once_its_process_is_monitored(self, mock_monitor, make_proc, error) -> None:
         """``wait()`` closes the selector next, which the sidecar shares."""
         proc = make_proc(_RefXCom, _FakeApi())
         client = proc._sidecar_client = create_autospec(SidecarClient, instance=True)
@@ -2295,7 +2295,7 @@ class TestPopenActivitySubprocessXComBackend:
 
         assert proc._run_sidecar_call(_ProbeCall(seconds=100.0)) == _ProbeReply(value=7)
 
-    def test_creates_a_client_that_runs_the_task_sidecar(self, make_proc):
+    def test_creates_a_client_that_runs_the_task_sidecar(self, make_proc) -> None:
         proc = make_proc(_RefXCom, _FakeApi())
 
         client = _create_sidecar_client(proc)
@@ -2338,7 +2338,7 @@ class TestResolveArtifactBundle:
     """Execute-time resolution of the Dag bundle holding the artifacts."""
 
     @patch("airflow.sdk.execution_time.bundles.initialize_ti_bundle", autospec=True)
-    def test_unset_name_uses_the_task_bundle(self, mock_initialize, tmp_path):
+    def test_unset_name_uses_the_task_bundle(self, mock_initialize, tmp_path) -> None:
         resolved = _make_bundle(tmp_path, version="v3")
         mock_initialize.return_value = resolved
         coordinator = _StubSubprocessCoordinator(command=["x"])
@@ -2373,7 +2373,7 @@ class TestResolveArtifactBundle:
         ]
 
     @patch("airflow.sdk.execution_time.bundles.initialize_ti_bundle", autospec=True)
-    def test_unversioned_bundle_keeps_its_single_path(self, mock_initialize, tmp_path):
+    def test_unversioned_bundle_keeps_its_single_path(self, mock_initialize, tmp_path) -> None:
         resolved = _make_bundle(tmp_path)
         resolved.get_current_version.return_value = None
         mock_initialize.return_value = resolved
@@ -2384,7 +2384,7 @@ class TestResolveArtifactBundle:
         mock_initialize.assert_called_once_with(BundleInfo(name="artifacts"))
 
     @patch("airflow.sdk.execution_time.bundles.initialize_ti_bundle", autospec=True)
-    def test_missing_resolved_path_raises(self, mock_initialize, tmp_path):
+    def test_missing_resolved_path_raises(self, mock_initialize, tmp_path) -> None:
         mock_initialize.return_value = _make_bundle(tmp_path / "nope", version="v1")
         coordinator = _StubSubprocessCoordinator(command=["x"], task_handler_bundle_name="artifacts")
 
@@ -2412,7 +2412,7 @@ class TestExecuteTaskLaunchFailure:
     """A task whose runtime cannot be launched fails with TaskLaunchError, so the supervisor reports it."""
 
     @pytest.mark.usefixtures("artifact_bundle")
-    def test_fails_with_a_retry_when_the_artifact_cannot_be_found(self, mock_client):
+    def test_fails_with_a_retry_when_the_artifact_cannot_be_found(self, mock_client) -> None:
         coordinator = _MissingArtifactCoordinator(command=["/runtime"])
 
         with pytest.raises(TaskLaunchError, match="cannot find a JAR with Main-Class metadata") as raised:
@@ -2428,7 +2428,7 @@ class TestExecuteTaskLaunchFailure:
         assert isinstance(raised.value.__cause__, FileNotFoundError)
 
     @pytest.mark.usefixtures("artifact_bundle")
-    def test_fails_without_a_retry_for_a_coordinator_bug(self, mock_client):
+    def test_fails_without_a_retry_for_a_coordinator_bug(self, mock_client) -> None:
         coordinator = _BrokenCoordinator(command=["/runtime"])
 
         with pytest.raises(TaskLaunchError, match="coordinator bug") as raised:
@@ -2448,7 +2448,7 @@ class TestExecuteTaskLaunchFailure:
         autospec=True,
         side_effect=RuntimeError("Error cloning repository"),
     )
-    def test_fails_with_a_retry_when_the_artifact_bundle_cannot_be_read(self, _, mock_client):
+    def test_fails_with_a_retry_when_the_artifact_bundle_cannot_be_read(self, _, mock_client) -> None:
         coordinator = _StubSubprocessCoordinator(command=["/runtime"], task_handler_bundle_name="artifacts")
 
         with pytest.raises(
@@ -2842,7 +2842,7 @@ class TestExecuteTaskNativeDagFile:
         assert result.exit_code == 0
 
     @pytest.mark.usefixtures("mock_start", "mock_lock")
-    def test_does_not_read_the_artifact_bundle_of_the_coordinator(self, mock_initialize, mock_client):
+    def test_does_not_read_the_artifact_bundle_of_the_coordinator(self, mock_initialize, mock_client) -> None:
         coordinator = _NativeStubCoordinator(command=["/runtime"], task_handler_bundle_name="artifacts")
 
         with _native_dag_files("native"):
@@ -2956,7 +2956,7 @@ class TestExecuteTaskNativeDagFile:
     @pytest.mark.parametrize(
         "rel_path", ["sub/gone.native", "dir.native", "/sub/dag.native", "../dag.native"]
     )
-    def test_fails_with_a_retry_for_a_file_that_is_not_in_the_bundle(self, mock_client, rel_path):
+    def test_fails_with_a_retry_for_a_file_that_is_not_in_the_bundle(self, mock_client, rel_path) -> None:
         coordinator = _NativeStubCoordinator(command=["/runtime"])
 
         with _native_dag_files("native"), pytest.raises(TaskLaunchError) as raised:
@@ -2970,7 +2970,7 @@ class TestExecuteTaskNativeDagFile:
 
     @pytest.mark.usefixtures("mock_start", "mock_lock", "mock_initialize")
     @patch("airflow.sdk.coordinators._subprocess._is_file_in_bundle", side_effect=PermissionError("denied"))
-    def test_fails_with_a_retry_when_the_dag_file_cannot_be_read(self, _, mock_client):
+    def test_fails_with_a_retry_when_the_dag_file_cannot_be_read(self, _, mock_client) -> None:
         coordinator = _NativeStubCoordinator(command=["/runtime"])
 
         with _native_dag_files("native"), pytest.raises(TaskLaunchError) as raised:
@@ -2990,7 +2990,7 @@ class TestExecuteTaskNativeDagFile:
             pytest.param(RuntimeError("no Main-Class"), False, id="coordinator-bug"),
         ],
     )
-    def test_fails_when_the_dag_file_cannot_run(self, mock_client, error, retryable):
+    def test_fails_when_the_dag_file_cannot_run(self, mock_client, error, retryable) -> None:
         coordinator = _BrokenNativeCoordinator(command=["/runtime"], error=error)
 
         with _native_dag_files("native"), pytest.raises(TaskLaunchError) as raised:
@@ -3003,7 +3003,7 @@ class TestExecuteTaskNativeDagFile:
         assert raised.value.__cause__ is error
 
     @pytest.mark.usefixtures("mock_start", "mock_lock", "mock_initialize")
-    def test_keeps_the_launch_error_of_the_dag_file_command(self, mock_client):
+    def test_keeps_the_launch_error_of_the_dag_file_command(self, mock_client) -> None:
         error = TaskLaunchError("wrong runtime", retryable=False)
         coordinator = _BrokenNativeCoordinator(command=["/runtime"], error=error)
 
@@ -3068,7 +3068,7 @@ class TestExecuteTaskNativeDagFile:
 
     @pytest.mark.usefixtures("mock_lock", "artifact_bundle")
     @pytest.mark.parametrize("rel_path", ["dag.py", "sub/dag.native.py", "sub/dag"])
-    def test_a_file_that_is_not_native_scans_the_bundle(self, mock_start, mock_client, rel_path):
+    def test_a_file_that_is_not_native_scans_the_bundle(self, mock_start, mock_client, rel_path) -> None:
         coordinator = _NativeStubCoordinator(command=["/runtime"])
 
         with _native_dag_files("native"):
@@ -3099,12 +3099,12 @@ class TestIsFileInBundle:
             pytest.param("sub/../sub/dag.native", False, id="parent-part"),
         ],
     )
-    def test_names_a_file_inside_the_bundle(self, bundle, rel_path, expected):
+    def test_names_a_file_inside_the_bundle(self, bundle, rel_path, expected) -> None:
         assert _is_file_in_bundle(bundle, rel_path) is expected
 
 
 class TestGetScanRoots:
-    def test_returns_bound_roots_and_clears_them_on_exit(self, tmp_path):
+    def test_returns_bound_roots_and_clears_them_on_exit(self, tmp_path) -> None:
         coordinator = _StubSubprocessCoordinator(command=["x"])
 
         with coordinator._set_scan_roots([tmp_path]):
@@ -3113,7 +3113,7 @@ class TestGetScanRoots:
         with pytest.raises(RuntimeError, match="requires an active task"):
             coordinator._get_scan_roots()
 
-    def test_rejects_nested_reentry(self, tmp_path):
+    def test_rejects_nested_reentry(self, tmp_path) -> None:
         coordinator = _StubSubprocessCoordinator(command=["/bin/true"])
         with coordinator._set_scan_roots([tmp_path]):
             with pytest.raises(RuntimeError, match="not re-entrant"):
@@ -3121,7 +3121,7 @@ class TestGetScanRoots:
                     pass
 
     @pytest.mark.usefixtures("artifact_bundle")
-    def test_execute_task_is_not_reentrant(self, mock_client, tmp_path):
+    def test_execute_task_is_not_reentrant(self, mock_client, tmp_path) -> None:
         coordinator = _StubSubprocessCoordinator(command=["/bin/true"])
         with coordinator._set_scan_roots([tmp_path]):
             with pytest.raises(TaskLaunchError, match="not re-entrant") as raised:
@@ -3143,7 +3143,7 @@ class _ParsingCoordinator(_StubSubprocessCoordinator):
 
 
 class TestParseDag:
-    def test_build_parse_dag_command_default_raises(self, tmp_path):
+    def test_build_parse_dag_command_default_raises(self, tmp_path) -> None:
         with pytest.raises(NotImplementedError):
             _StubSubprocessCoordinator(command=["x"])._build_parse_dag_command(path=tmp_path / "dag.native")
 

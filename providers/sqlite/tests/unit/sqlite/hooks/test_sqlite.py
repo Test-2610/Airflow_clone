@@ -65,13 +65,13 @@ class TestSqliteHookConn:
         ],
     )
     @patch("airflow.providers.sqlite.hooks.sqlite.sqlite3.connect")
-    def test_get_conn(self, mock_connect, connection, uri):
+    def test_get_conn(self, mock_connect, connection, uri) -> None:
         self.db_hook.get_connection = mock.Mock(return_value=connection)
         self.db_hook.get_conn()
         mock_connect.assert_called_once_with(uri, uri=True)
 
     @patch("airflow.providers.sqlite.hooks.sqlite.sqlite3.connect")
-    def test_get_conn_non_default_id(self, mock_connect):
+    def test_get_conn_non_default_id(self, mock_connect) -> None:
         self.db_hook.get_connection = mock.Mock(
             return_value=mock_connection(host="host", uri="sqlite:///host")
         )
@@ -98,7 +98,7 @@ class TestSqliteHook:
         self.db_hook = UnitTestSqliteHook()
         self.db_hook.get_connection = mock.Mock(return_value=Connection(conn_type="sqlite"))
 
-    def test_get_first_record(self):
+    def test_get_first_record(self) -> None:
         statement = "SQL"
         result_sets = [("row1",), ("row2",)]
         self.cur.fetchone.return_value = result_sets[0]
@@ -108,7 +108,7 @@ class TestSqliteHook:
         self.cur.close.assert_called_once_with()
         self.cur.execute.assert_called_once_with(statement)
 
-    def test_get_records(self):
+    def test_get_records(self) -> None:
         statement = "SQL"
         result_sets = [("row1",), ("row2",)]
         self.cur.fetchall.return_value = result_sets
@@ -118,7 +118,7 @@ class TestSqliteHook:
         self.cur.close.assert_called_once_with()
         self.cur.execute.assert_called_once_with(statement)
 
-    def test_get_df_pandas(self):
+    def test_get_df_pandas(self) -> None:
         statement = "SQL"
         column = "col"
         result_sets = [("row1",), ("row2",)]
@@ -133,7 +133,7 @@ class TestSqliteHook:
 
         self.cur.execute.assert_called_once_with(statement)
 
-    def test_get_df_polars(self):
+    def test_get_df_polars(self) -> None:
         statement = "SQL"
         column = "col"
         result_sets = [("row1",), ("row2",)]
@@ -149,13 +149,13 @@ class TestSqliteHook:
         assert result_sets[0][0] == df.row(0)[0]
         assert result_sets[1][0] == df.row(1)[0]
 
-    def test_run_log(self):
+    def test_run_log(self) -> None:
         statement = "SQL"
         self.db_hook.run(statement)
         assert self.db_hook.log.info.call_count == 2
 
     @pytest.mark.db_test
-    def test_generate_insert_sql_replace_false(self):
+    def test_generate_insert_sql_replace_false(self) -> None:
         expected_sql = "INSERT INTO Customer (first_name, last_name) VALUES (?,?)"
         rows = ("James", "1")
         target_fields = ["first_name", "last_name"]
@@ -166,7 +166,7 @@ class TestSqliteHook:
         assert sql == expected_sql
 
     @pytest.mark.db_test
-    def test_generate_insert_sql_replace_true(self):
+    def test_generate_insert_sql_replace_true(self) -> None:
         expected_sql = "REPLACE INTO Customer (first_name, last_name) VALUES (?,?)"
         rows = ("James", "1")
         target_fields = ["first_name", "last_name"]
@@ -177,7 +177,7 @@ class TestSqliteHook:
         assert sql == expected_sql
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-    def test_run_hook_lineage(self, mock_send_lineage):
+    def test_run_hook_lineage(self, mock_send_lineage) -> None:
         sql = "SELECT 1"
         self.db_hook.run(sql)
 
@@ -189,7 +189,7 @@ class TestSqliteHook:
         assert call_kw["cur"] is self.cur
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-    def test_insert_rows_hook_lineage(self, mock_send_lineage):
+    def test_insert_rows_hook_lineage(self, mock_send_lineage) -> None:
         table = "table"
         rows = [("hello",), ("world",)]
         self.db_hook.insert_rows(table, rows)
@@ -202,7 +202,7 @@ class TestSqliteHook:
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df")
-    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage):
+    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage) -> None:
         sql = "SELECT 1"
         self.db_hook.get_df(sql, df_type="pandas")
 
@@ -214,7 +214,7 @@ class TestSqliteHook:
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df_by_chunks")
-    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage):
+    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage) -> None:
         sql = "SELECT 1"
         parameters = ("x",)
         self.db_hook.get_df_by_chunks(sql, parameters=parameters, chunksize=1)
@@ -226,7 +226,7 @@ class TestSqliteHook:
         assert call_kw["sql_parameters"] == parameters
 
     @pytest.mark.db_test
-    def test_sqlalchemy_engine(self):
+    def test_sqlalchemy_engine(self) -> None:
         """Test that the sqlalchemy engine is initialized"""
         conn_id = "sqlite_default"
         hook = SqliteHook(sqlite_conn_id=conn_id)

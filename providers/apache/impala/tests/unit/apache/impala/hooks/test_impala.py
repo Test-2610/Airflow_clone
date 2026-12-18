@@ -37,7 +37,7 @@ def impala_hook_fixture() -> ImpalaHook:
 
 
 @patch("airflow.providers.apache.impala.hooks.impala.connect", autospec=True)
-def test_get_conn(mock_connect):
+def test_get_conn(mock_connect) -> None:
     hook = ImpalaHook()
     hook.get_connection = MagicMock(
         return_value=Connection(
@@ -56,7 +56,7 @@ def test_get_conn(mock_connect):
 
 
 @patch("airflow.providers.apache.impala.hooks.impala.connect", autospec=True)
-def test_get_conn_kerberos(mock_connect):
+def test_get_conn_kerberos(mock_connect) -> None:
     hook = ImpalaHook()
     hook.get_connection = MagicMock(
         return_value=Connection(
@@ -81,7 +81,7 @@ def test_get_conn_kerberos(mock_connect):
 
 
 @patch("airflow.providers.common.sql.hooks.sql.DbApiHook.insert_rows")
-def test_insert_rows(mock_insert_rows, impala_hook_fixture):
+def test_insert_rows(mock_insert_rows, impala_hook_fixture) -> None:
     table = "table"
     rows = [("hello",), ("world",)]
     target_fields = None
@@ -90,7 +90,7 @@ def test_insert_rows(mock_insert_rows, impala_hook_fixture):
     mock_insert_rows.assert_called_once_with(table, rows, None, 10)
 
 
-def test_get_first_record(impala_hook_fixture):
+def test_get_first_record(impala_hook_fixture) -> None:
     statement = "SQL"
     result_sets = [("row1",), ("row2",)]
     impala_hook_fixture.get_conn.return_value.cursor.return_value.fetchone.return_value = result_sets[0]
@@ -99,7 +99,7 @@ def test_get_first_record(impala_hook_fixture):
     impala_hook_fixture.get_conn.return_value.cursor.return_value.execute.assert_called_once_with(statement)
 
 
-def test_get_records(impala_hook_fixture):
+def test_get_records(impala_hook_fixture) -> None:
     statement = "SQL"
     result_sets = [("row1",), ("row2",)]
     impala_hook_fixture.get_conn.return_value.cursor.return_value.fetchall.return_value = result_sets
@@ -108,7 +108,7 @@ def test_get_records(impala_hook_fixture):
     impala_hook_fixture.get_conn.return_value.cursor.return_value.execute.assert_called_once_with(statement)
 
 
-def test_get_df(impala_hook_fixture):
+def test_get_df(impala_hook_fixture) -> None:
     statement = "SQL"
     column = "col"
     result_sets = [("row1",), ("row2",)]
@@ -124,7 +124,7 @@ def test_get_df(impala_hook_fixture):
     impala_hook_fixture.get_conn.return_value.cursor.return_value.execute.assert_called_once_with(statement)
 
 
-def test_get_df_polars(impala_hook_fixture):
+def test_get_df_polars(impala_hook_fixture) -> None:
     statement = "SQL"
     column = "col"
     result_sets = [("row1",), ("row2",)]
@@ -140,7 +140,7 @@ def test_get_df_polars(impala_hook_fixture):
 
 
 @patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-def test_run_hook_lineage(mock_send_lineage, impala_hook_fixture):
+def test_run_hook_lineage(mock_send_lineage, impala_hook_fixture) -> None:
     sql = "SELECT 1"
     impala_hook_fixture.run(sql)
 
@@ -153,7 +153,7 @@ def test_run_hook_lineage(mock_send_lineage, impala_hook_fixture):
 
 
 @patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-def test_insert_rows_hook_lineage(mock_send_lineage, impala_hook_fixture):
+def test_insert_rows_hook_lineage(mock_send_lineage, impala_hook_fixture) -> None:
     table = "table"
     rows = [("hello",), ("world",)]
     impala_hook_fixture.insert_rows(table, rows)
@@ -167,7 +167,7 @@ def test_insert_rows_hook_lineage(mock_send_lineage, impala_hook_fixture):
 
 @patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
 @patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df")
-def test_get_df_hook_lineage(mock_get_pandas_df, mock_send_lineage, impala_hook_fixture):
+def test_get_df_hook_lineage(mock_get_pandas_df, mock_send_lineage, impala_hook_fixture) -> None:
     sql = "SELECT 1"
     impala_hook_fixture.get_df(sql, df_type="pandas")
 

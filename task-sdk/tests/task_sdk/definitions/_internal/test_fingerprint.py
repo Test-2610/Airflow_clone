@@ -54,13 +54,13 @@ def build_fingerprint(partial_kwargs: dict[str, Any] | None = None, **kwargs) ->
 
 
 class TestInputFingerprint:
-    def test_fingerprint(self):
+    def test_fingerprint(self) -> None:
         """The digest follows the content, not the key order, and gives up on what serde cannot serialize."""
         assert fingerprint_of({"a": 1, "b": [1, 2]}) == fingerprint_of({"b": [1, 2], "a": 1})
         assert fingerprint_of({"a": 1}) != fingerprint_of({"a": 2})
         assert fingerprint_of({"a": object()}) is None
 
-    def test_fingerprint_of_a_set_is_the_same_in_every_process(self):
+    def test_fingerprint_of_a_set_is_the_same_in_every_process(self) -> None:
         """
         serde writes a set's members in iteration order, which for strings follows the hash seed: a
         retry on a restarted worker must still digest the same input to the same fingerprint.
@@ -87,7 +87,7 @@ class TestInputFingerprint:
             {"tags": {"delta", "gamma", "beta", "alpha"}, "nested": [frozenset({"z", "y", "x"})]}
         )
 
-    def test_canonical_json_of_a_value_without_a_set_is_serdes_own(self):
+    def test_canonical_json_of_a_value_without_a_set_is_serdes_own(self) -> None:
         """Only sets are reordered, so a checkpoint written before keeps its fingerprint."""
         value = {"b": [3, 1, 2], "a": ("x", {"k": None}), "c": "text"}
 
@@ -146,7 +146,7 @@ class TestInputFingerprint:
         assert with_upstream([1]) != with_upstream([2])
         assert with_upstream(object()) is None
 
-    def test_an_upstream_input_serde_cannot_serialize_leaves_no_fingerprint(self):
+    def test_an_upstream_input_serde_cannot_serialize_leaves_no_fingerprint(self) -> None:
         """Like an input of its own serde refuses, its checkpoint can then not be matched to it."""
         rendered = SimpleNamespace(arg2=object())
         fingerprint = build_fingerprint()
@@ -165,7 +165,7 @@ class TestUpstreamInputs:
             "arg2"
         ]
 
-    def test_partial_inputs_from_upstream_are_read_from_the_rendered_operator(self):
+    def test_partial_inputs_from_upstream_are_read_from_the_rendered_operator(self) -> None:
         upstream = make_xcom_arg(None)
         rendered = SimpleNamespace(
             arg2="rendered-arg2",
@@ -282,7 +282,7 @@ class TestUpstreamInputs:
         assert recorded is None
         assert reads == expected_reads
 
-    def test_an_unreadable_item_count_is_asked_once_per_run_and_matches_no_other_run(self):
+    def test_an_unreadable_item_count_is_asked_once_per_run_and_matches_no_other_run(self) -> None:
         """
         The count of a lazy upstream that cannot be read fails no indexed task. Nothing of that upstream
         is known, so its digest is the run's own: every index of the run gets the same one, the count
@@ -339,7 +339,7 @@ class TestUpstreamInputs:
         )
 
     @pytest.mark.parametrize("compose", [None, *COMPOSITIONS.values()], ids=["alone", *COMPOSITIONS.keys()])
-    def test_an_iterated_upstream_is_digested_by_its_handle_without_a_read(self, compose):
+    def test_an_iterated_upstream_is_digested_by_its_handle_without_a_read(self, compose) -> None:
         """
         The attempt that pushed the items is in the handle: a cleared upstream pushes other items in
         another attempt, which changes the digest, and nothing of the 100k items is read.
@@ -360,7 +360,7 @@ class TestUpstreamInputs:
         assert retried_downstream == first
         assert cleared_upstream != first
 
-    def test_an_iterated_upstream_without_its_attempt_is_digested_by_its_items(self):
+    def test_an_iterated_upstream_without_its_attempt_is_digested_by_its_items(self) -> None:
         """One that does not record the attempt that pushed it cannot be told apart by its handle."""
         with patch.object(XComIterable, "__getitem__", autospec=True, side_effect=lambda self, i: i) as read:
             self._recorded_for(self._iterated(try_number=None, skipped=range(99_990)))
@@ -375,7 +375,7 @@ class TestUpstreamInputs:
         upstream._len = len(items)
         return upstream
 
-    def test_a_mapped_upstream_is_read_a_slice_at_a_time_with_the_digest_of_its_items(self):
+    def test_a_mapped_upstream_is_read_a_slice_at_a_time_with_the_digest_of_its_items(self) -> None:
         """
         The worker cannot tell which attempts pushed a mapped upstream's items, so they are read, one
         request per slice, and digested as one item at a time was, so earlier checkpoints still match.

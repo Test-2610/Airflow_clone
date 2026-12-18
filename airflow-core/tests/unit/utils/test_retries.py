@@ -28,14 +28,14 @@ from airflow.utils.retries import retry_db_transaction
 
 
 class TestRetries:
-    def test_retry_db_transaction_with_passing_retries(self):
+    def test_retry_db_transaction_with_passing_retries(self) -> None:
         """Test that retries can be passed to decorator"""
         mock_obj = mock.MagicMock()
         mock_session = mock.MagicMock()
         op_error = OperationalError(statement=mock.ANY, params=mock.ANY, orig=mock.ANY)
 
         @retry_db_transaction(retries=2)
-        def test_function(session):
+        def test_function(session) -> None:
             session.execute("select 1")
             mock_obj(2)
             raise op_error
@@ -70,7 +70,7 @@ class TestRetries:
         db_error = exception_type(**exception_kwargs)
 
         @retry_db_transaction
-        def test_function(session):
+        def test_function(session) -> None:
             session.execute("select 1")
             mock_obj(2)
             raise db_error
@@ -89,20 +89,20 @@ class TestRetries:
         assert mock_rollback.call_count == 3
         mock_rollback.assert_has_calls([mock.call(), mock.call(), mock.call()])
 
-    def test_retry_db_transaction_fails_when_used_in_function_without_retry(self):
+    def test_retry_db_transaction_fails_when_used_in_function_without_retry(self) -> None:
         """Test that an error is raised when the decorator is used on a function without session arg"""
         with pytest.raises(ValueError, match=r"has no `session` argument"):
 
             @retry_db_transaction
-            def test_function():
+            def test_function() -> None:
                 print("hi")
                 raise OperationalError(statement=mock.ANY, params=mock.ANY, orig=mock.ANY)
 
-    def test_retry_db_transaction_fails_when_session_not_passed(self):
+    def test_retry_db_transaction_fails_when_session_not_passed(self) -> None:
         """Test that an error is raised when session is not passed to the function"""
 
         @retry_db_transaction
-        def test_function(session):
+        def test_function(session) -> None:
             session.execute("select 1;")
             raise OperationalError(statement=mock.ANY, params=mock.ANY, orig=mock.ANY)
 

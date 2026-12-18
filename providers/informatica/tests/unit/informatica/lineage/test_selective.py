@@ -32,7 +32,7 @@ class _TaskWithPlainParams:
         self.params = {}
 
 
-def test_disable_and_enable_for_plain_dict_params():
+def test_disable_and_enable_for_plain_dict_params() -> None:
     task = _TaskWithPlainParams()
 
     disable_informatica_lineage(task)
@@ -42,7 +42,7 @@ def test_disable_and_enable_for_plain_dict_params():
     assert is_task_auto_lineage_disabled(task) is False
 
 
-def test_is_task_auto_lineage_disabled_returns_false_when_params_missing_or_none():
+def test_is_task_auto_lineage_disabled_returns_false_when_params_missing_or_none() -> None:
     class _NoParamsTask:
         pass
 
@@ -53,7 +53,7 @@ def test_is_task_auto_lineage_disabled_returns_false_when_params_missing_or_none
     assert is_task_auto_lineage_disabled(_NoneParamsTask()) is False
 
 
-def test_disable_and_enable_work_for_dag_tasks():
+def test_disable_and_enable_work_for_dag_tasks() -> None:
     dag = DAG(dag_id="test_selective_dag", start_date=datetime(2024, 1, 1), schedule=None)
     task_a = EmptyOperator(task_id="task_a", dag=dag)
     task_b = EmptyOperator(task_id="task_b", dag=dag)
@@ -67,7 +67,7 @@ def test_disable_and_enable_work_for_dag_tasks():
     assert is_task_auto_lineage_disabled(task_b) is False
 
 
-def test_disable_with_xcomarg_returns_same_xcomarg_and_marks_underlying_task():
+def test_disable_with_xcomarg_returns_same_xcomarg_and_marks_underlying_task() -> None:
     dag = DAG(dag_id="test_selective_xcomarg", start_date=datetime(2024, 1, 1), schedule=None)
     task = EmptyOperator(task_id="task", dag=dag)
 

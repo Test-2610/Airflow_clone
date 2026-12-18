@@ -32,7 +32,7 @@ class TestBashSensor:
         dag = DAG("test_dag_id", schedule=None, default_args=args)
         self.dag = dag
 
-    def test_true_condition(self):
+    def test_true_condition(self) -> None:
         op = BashSensor(
             task_id="test_true_condition",
             bash_command='freturn() { return "$1"; }; freturn 0',
@@ -43,7 +43,7 @@ class TestBashSensor:
         )
         op.execute(None)
 
-    def test_false_condition(self):
+    def test_false_condition(self) -> None:
         op = BashSensor(
             task_id="test_false_condition",
             bash_command='freturn() { return "$1"; }; freturn 1',
@@ -55,7 +55,7 @@ class TestBashSensor:
         with pytest.raises(AirflowSensorTimeout):
             op.execute(None)
 
-    def test_retry_code_retries(self):
+    def test_retry_code_retries(self) -> None:
         op = BashSensor(
             task_id="test_false_condition",
             bash_command='freturn() { return "$1"; }; freturn 99',
@@ -68,7 +68,7 @@ class TestBashSensor:
         with pytest.raises(AirflowSensorTimeout):
             op.execute(None)
 
-    def test_retry_code_fails(self):
+    def test_retry_code_fails(self) -> None:
         op = BashSensor(
             task_id="test_false_condition",
             bash_command='freturn() { return "$1"; }; freturn 1',

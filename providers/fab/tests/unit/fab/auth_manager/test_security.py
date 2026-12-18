@@ -302,7 +302,7 @@ class TestDeclarativeCustomRoles:
             assert role is None
 
     @conf_vars({("fab", "update_fab_perms"): "False", ("fab", "custom_roles"): '{"ConfigAnalyst": []}'})
-    def test_explicit_sync_creates_role_and_adds_homepage_permission(self, security_manager):
+    def test_explicit_sync_creates_role_and_adds_homepage_permission(self, security_manager) -> None:
         security_manager.sync_roles()
         role = security_manager.find_role("ConfigAnalyst")
         assert {(perm.action.name, perm.resource.name) for perm in role.permissions} == {
@@ -394,7 +394,7 @@ def assert_user_does_not_have_dag_perms(has_dag_perm):
     [{"name": "MyRole3", "permissions": [("can_some_action", "SomeBaseView")]}],
     indirect=True,
 )
-def test_bulk_sync_roles_baseview(app, security_manager, role):
+def test_bulk_sync_roles_baseview(app, security_manager, role) -> None:
     _role, params = role
     assert _role is not None
     assert len(_role.permissions) == len(params["permissions"])
@@ -416,7 +416,7 @@ def test_bulk_sync_roles_baseview(app, security_manager, role):
     ],
     indirect=True,
 )
-def test_bulk_sync_roles_modelview(app, security_manager, role):
+def test_bulk_sync_roles_modelview(app, security_manager, role) -> None:
     _role, params = role
     assert role is not None
     assert len(_role.permissions) == len(params["permissions"])
@@ -431,7 +431,7 @@ def test_bulk_sync_roles_modelview(app, security_manager, role):
     [{"name": "Test_Role", "permissions": []}],
     indirect=True,
 )
-def test_update_and_verify_permission_role(app, security_manager, role):
+def test_update_and_verify_permission_role(app, security_manager, role) -> None:
     _role, params = role
     perm = security_manager.get_permission(permissions.ACTION_CAN_EDIT, permissions.RESOURCE_ROLE)
     security_manager.add_permission_to_role(_role, perm)
@@ -444,7 +444,7 @@ def test_update_and_verify_permission_role(app, security_manager, role):
     assert new_role_perms_len == 1
 
 
-def test_verify_public_role_has_no_permissions(security_manager):
+def test_verify_public_role_has_no_permissions(security_manager) -> None:
     public = security_manager.find_role("Public")
     assert public.permissions == []
 
@@ -526,14 +526,14 @@ def test_verify_anon_user_with_admin_role_has_access_to_each_dag(
                 assert has_dag_perm("PUT", dag_id, user) is True
 
 
-def test_get_user_roles(app_builder, security_manager):
+def test_get_user_roles(app_builder, security_manager) -> None:
     user = mock.MagicMock()
     roles = app_builder.sm.find_role("Admin")
     user.roles = [roles]
     assert security_manager.get_user_roles(user) == [roles]
 
 
-def test_get_user_roles_for_anonymous_user(app, security_manager):
+def test_get_user_roles_for_anonymous_user(app, security_manager) -> None:
     viewer_role_perms = {
         (permissions.ACTION_CAN_READ, permissions.RESOURCE_DAG),
         (permissions.ACTION_CAN_READ, permissions.RESOURCE_DAG_DEPENDENCIES),
@@ -581,7 +581,7 @@ def test_get_user_roles_for_anonymous_user(app, security_manager):
         assert perms_views == viewer_role_perms
 
 
-def test_get_current_user_permissions(app):
+def test_get_current_user_permissions(app) -> None:
     action = "can_some_action"
     resource = "SomeBaseView"
 
@@ -684,7 +684,7 @@ def test_dont_get_inaccessible_dag_ids_for_dag_resource_permission(
             assert get_auth_manager().get_authorized_dag_ids(user=user) == set()
 
 
-def test_has_access(security_manager):
+def test_has_access(security_manager) -> None:
     user = mock.MagicMock()
     action_name = ACTION_CAN_READ
     resource_name = "resource"
@@ -692,7 +692,7 @@ def test_has_access(security_manager):
     assert security_manager.has_access(action_name, resource_name, user)
 
 
-def test_sync_perm_for_dag_creates_permissions_on_resources(security_manager):
+def test_sync_perm_for_dag_creates_permissions_on_resources(security_manager) -> None:
     test_dag_id = "TEST_DAG"
     prefixed_test_dag_id = f"DAG:{test_dag_id}"
     security_manager.sync_perm_for_dag(test_dag_id, access_control=None)
@@ -723,7 +723,7 @@ def test_sync_perm_for_dag_only_creates_missing_permissions(
         assert security_manager.get_permission(action_name, resource_name) is not None
 
 
-def test_sync_perm_for_dag_creates_permissions_for_specified_roles(app, security_manager):
+def test_sync_perm_for_dag_creates_permissions_for_specified_roles(app, security_manager) -> None:
     test_dag_id = "TEST_DAG"
     test_role = "limited-role"
     security_manager.bulk_sync_roles([{"role": test_role, "perms": []}])
@@ -742,7 +742,7 @@ def test_sync_perm_for_dag_creates_permissions_for_specified_roles(app, security
             assert not _can_delete_dag(test_dag_id, user)
 
 
-def test_sync_perm_for_dag_removes_existing_permissions_if_empty(app, security_manager):
+def test_sync_perm_for_dag_removes_existing_permissions_if_empty(app, security_manager) -> None:
     test_dag_id = "TEST_DAG"
     test_role = "limited-role"
 
@@ -780,7 +780,7 @@ def test_sync_perm_for_dag_removes_existing_permissions_if_empty(app, security_m
             assert not _can_delete_dag(test_dag_id, user)
 
 
-def test_sync_perm_for_dag_removes_permissions_from_other_roles(app, security_manager):
+def test_sync_perm_for_dag_removes_permissions_from_other_roles(app, security_manager) -> None:
     test_dag_id = "TEST_DAG"
     test_role = "limited-role"
 
@@ -819,7 +819,7 @@ def test_sync_perm_for_dag_removes_permissions_from_other_roles(app, security_ma
             assert not _can_delete_dag(test_dag_id, user)
 
 
-def test_sync_perm_for_dag_does_not_prune_roles_when_access_control_unset(app, security_manager):
+def test_sync_perm_for_dag_does_not_prune_roles_when_access_control_unset(app, security_manager) -> None:
     test_dag_id = "TEST_DAG"
     test_role = "limited-role"
 
@@ -854,7 +854,7 @@ def test_sync_perm_for_dag_does_not_prune_roles_when_access_control_unset(app, s
             assert _can_edit_dag(test_dag_id, user)
 
 
-def test_has_all_dag_access(app, security_manager):
+def test_has_all_dag_access(app, security_manager) -> None:
     for role_name in ["Admin", "Viewer", "Op", "User"]:
         with app.app_context():
             with create_user_scope(
@@ -892,7 +892,7 @@ def test_has_all_dag_access(app, security_manager):
             assert not _has_all_dags_access(user)
 
 
-def test_access_control_with_non_existent_role(security_manager):
+def test_access_control_with_non_existent_role(security_manager) -> None:
     with pytest.raises(DagAccessControlValidationError) as ctx:
         security_manager._sync_dag_view_permissions(
             dag_id="access-control-test",
@@ -905,7 +905,7 @@ def test_access_control_with_non_existent_role(security_manager):
     assert isinstance(ctx.value, ValueError)
 
 
-def test_access_control_with_non_allowed_resource(security_manager):
+def test_access_control_with_non_allowed_resource(security_manager) -> None:
     with pytest.raises(DagAccessControlValidationError) as ctx:
         security_manager._sync_dag_view_permissions(
             dag_id="access-control-test",
@@ -918,7 +918,7 @@ def test_access_control_with_non_allowed_resource(security_manager):
     assert "invalid resource name" in str(ctx.value)
 
 
-def test_all_dag_access_doesnt_give_non_dag_access(app, security_manager):
+def test_all_dag_access_doesnt_give_non_dag_access(app, security_manager) -> None:
     username = "dag_access_user"
     role_name = "dag_access_role"
     with app.app_context():
@@ -944,7 +944,7 @@ def test_all_dag_access_doesnt_give_non_dag_access(app, security_manager):
         "can_eat_pudding",  # clearly not a real action
     ],
 )
-def test_access_control_with_invalid_permission(app, security_manager, action):
+def test_access_control_with_invalid_permission(app, security_manager, action) -> None:
     username = "LaUser"
     rolename = "team-a"
     with create_user_scope(
@@ -1041,14 +1041,14 @@ def test_access_control_stale_perms_are_revoked(
             assert_user_does_not_have_dag_perms(perms=["PUT"], dag_id="access_control_test", user=user)
 
 
-def test_override_role_vm(app_builder):
+def test_override_role_vm(app_builder) -> None:
     test_security_manager = MockSecurityManager(appbuilder=app_builder)
     assert len(test_security_manager.VIEWER_VMS) == 1
     assert {"Airflow"} == test_security_manager.VIEWER_VMS
 
 
 @pytest.mark.skipif(AIRFLOW_V_3_1_PLUS, reason="Different dag bag setup")
-def test_create_dag_specific_permissions_airflow2(security_manager, monkeypatch, sample_dags):
+def test_create_dag_specific_permissions_airflow2(security_manager, monkeypatch, sample_dags) -> None:
     access_control = (
         {"Public": {"DAGs": {permissions.ACTION_CAN_READ}}}
         if hasattr(permissions, "resource_name")
@@ -1163,7 +1163,7 @@ def test_create_dag_specific_permissions_skips_dag_with_bad_access_control(secur
         _delete_dag_permissions(good_dag.dag_id, security_manager)
 
 
-def test_get_all_permissions(security_manager):
+def test_get_all_permissions(security_manager) -> None:
     with assert_queries_count(1):
         perms = security_manager.get_all_permissions()
 
@@ -1173,7 +1173,7 @@ def test_get_all_permissions(security_manager):
     assert ("can_read", "Connections") in perms
 
 
-def test_get_all_non_dag_permissions(security_manager):
+def test_get_all_non_dag_permissions(security_manager) -> None:
     with assert_queries_count(1):
         pvs = security_manager._get_all_non_dag_permissions()
 
@@ -1186,7 +1186,7 @@ def test_get_all_non_dag_permissions(security_manager):
     assert ("can_read", "Connections") in pvs
 
 
-def test_get_all_roles_with_permissions(security_manager):
+def test_get_all_roles_with_permissions(security_manager) -> None:
     with assert_queries_count(1):
         roles = security_manager._get_all_roles_with_permissions()
 
@@ -1267,7 +1267,7 @@ def old_user():
 
 
 @time_machine.travel(datetime.datetime(1985, 11, 5, 1, 24, 0), tick=False)
-def test_update_user_auth_stat_first_successful_auth(mock_security_manager, new_user):
+def test_update_user_auth_stat_first_successful_auth(mock_security_manager, new_user) -> None:
     mock_security_manager.update_user_auth_stat(new_user, success=True)
 
     assert new_user.login_count == 1
@@ -1276,7 +1276,7 @@ def test_update_user_auth_stat_first_successful_auth(mock_security_manager, new_
 
 
 @time_machine.travel(datetime.datetime(1985, 11, 5, 1, 24, 0), tick=False)
-def test_update_user_auth_stat_subsequent_successful_auth(mock_security_manager, old_user):
+def test_update_user_auth_stat_subsequent_successful_auth(mock_security_manager, old_user) -> None:
     mock_security_manager.update_user_auth_stat(old_user, success=True)
 
     assert old_user.login_count == 43
@@ -1285,7 +1285,7 @@ def test_update_user_auth_stat_subsequent_successful_auth(mock_security_manager,
 
 
 @time_machine.travel(datetime.datetime(1985, 11, 5, 1, 24, 0), tick=False)
-def test_update_user_auth_stat_first_unsuccessful_auth(mock_security_manager, new_user):
+def test_update_user_auth_stat_first_unsuccessful_auth(mock_security_manager, new_user) -> None:
     mock_security_manager.update_user_auth_stat(new_user, success=False)
 
     assert new_user.login_count == 0
@@ -1295,7 +1295,7 @@ def test_update_user_auth_stat_first_unsuccessful_auth(mock_security_manager, ne
 
 
 @time_machine.travel(datetime.datetime(1985, 11, 5, 1, 24, 0), tick=False)
-def test_update_user_auth_stat_subsequent_unsuccessful_auth(mock_security_manager, old_user):
+def test_update_user_auth_stat_subsequent_unsuccessful_auth(mock_security_manager, old_user) -> None:
     mock_security_manager.update_user_auth_stat(old_user, success=False)
 
     assert old_user.login_count == 42
@@ -1304,7 +1304,7 @@ def test_update_user_auth_stat_subsequent_unsuccessful_auth(mock_security_manage
     mock_security_manager.update_user.assert_called_once_with(old_user)
 
 
-def test_users_can_be_found(app, security_manager, session, caplog):
+def test_users_can_be_found(app, security_manager, session, caplog) -> None:
     """Test that usernames are case insensitive"""
     # Check no user before test
     users = security_manager.get_all_users()
@@ -1326,7 +1326,7 @@ OVERRIDE_STRING = "airflow.providers.fab.auth_manager.security_manager.override.
 
 
 @mock.patch(OVERRIDE_STRING.format("generate_password_hash"))
-def test_hash_password_uses_fab_password_hash_method(mock_hash, app, security_manager):
+def test_hash_password_uses_fab_password_hash_method(mock_hash, app, security_manager) -> None:
     """_hash_password must forward FAB_PASSWORD_HASH_METHOD from app config to generate_password_hash."""
     with app.test_request_context():
         with mock.patch.dict(app.config, {"FAB_PASSWORD_HASH_METHOD": "pbkdf2:sha256"}):
@@ -1335,7 +1335,7 @@ def test_hash_password_uses_fab_password_hash_method(mock_hash, app, security_ma
 
 
 @mock.patch(OVERRIDE_STRING.format("generate_password_hash"))
-def test_hash_password_defaults_to_scrypt_when_config_absent(mock_hash, app, security_manager):
+def test_hash_password_defaults_to_scrypt_when_config_absent(mock_hash, app, security_manager) -> None:
     """_hash_password falls back to scrypt when FAB_PASSWORD_HASH_METHOD is not in config."""
     with app.test_request_context():
         with mock.patch.dict(app.config, {}, clear=False) as cfg:
@@ -1344,7 +1344,7 @@ def test_hash_password_defaults_to_scrypt_when_config_absent(mock_hash, app, sec
             mock_hash.assert_called_once_with("mypassword", method="scrypt")
 
 
-def test_reset_password_uses_configured_hash_method(app, security_manager):
+def test_reset_password_uses_configured_hash_method(app, security_manager) -> None:
     """reset_password must use FAB_PASSWORD_HASH_METHOD, not werkzeug's default."""
     try:
         user = create_user(app, "hash_method_reset_test")
@@ -1360,7 +1360,7 @@ def test_reset_password_uses_configured_hash_method(app, security_manager):
 
 
 @mock.patch(OVERRIDE_STRING.format("generate_password_hash"))
-def test_add_user_uses_configured_hash_method(mock_hash, app, security_manager):
+def test_add_user_uses_configured_hash_method(mock_hash, app, security_manager) -> None:
     """add_user must use FAB_PASSWORD_HASH_METHOD, not werkzeug's default."""
     mock_hash.return_value = "hashed_pw"
     with app.test_request_context():
@@ -1384,7 +1384,7 @@ USERNAME_WITHOUT_PASSWORD = "user_without_password"
 
 
 @pytest.mark.parametrize("password", ["", "\x00"])
-def test_reset_password_to_blank_stores_no_password_hash(password, app, security_manager):
+def test_reset_password_to_blank_stores_no_password_hash(password, app, security_manager) -> None:
     try:
         user = create_user(app, USERNAME_WITHOUT_PASSWORD)
         with app.test_request_context():
@@ -1428,7 +1428,7 @@ def test_blank_password_does_not_match_hash_of_empty_password(password, hash_met
 
 
 @pytest.mark.parametrize("password", ["", "\x00"])
-def test_add_user_without_password_stores_no_password_hash(password, app, security_manager):
+def test_add_user_without_password_stores_no_password_hash(password, app, security_manager) -> None:
     with app.test_request_context():
         delete_user(app, USERNAME_WITHOUT_PASSWORD)
         try:
@@ -1445,7 +1445,7 @@ def test_add_user_without_password_stores_no_password_hash(password, app, securi
 
 
 @pytest.mark.parametrize("password", ["", "\x00"])
-def test_add_register_user_without_password_stores_no_password_hash(password, app, security_manager):
+def test_add_register_user_without_password_stores_no_password_hash(password, app, security_manager) -> None:
     with app.test_request_context():
         register_user = security_manager.add_register_user(
             USERNAME_WITHOUT_PASSWORD,
@@ -1460,7 +1460,7 @@ def test_add_register_user_without_password_stores_no_password_hash(password, ap
             security_manager.del_register_user(register_user)
 
 
-def test_resource_name_does_not_collide_with_reserved_resource_names():
+def test_resource_name_does_not_collide_with_reserved_resource_names() -> None:
     # Regression: a Dag literally named "DAGs" (the global resource name, and a valid
     # dag_id) must resolve to its own per-DAG resource, never the global one.
     assert permissions.resource_name(permissions.RESOURCE_DAG, permissions.RESOURCE_DAG) == "DAG:DAGs"

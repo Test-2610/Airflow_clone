@@ -71,7 +71,7 @@ class TestSendEmailSendGrid:
     # Test the right email is constructed.
     @mock.patch.dict("os.environ", SENDGRID_MAIL_FROM="foo@bar.com")
     @mock.patch("airflow.providers.sendgrid.utils.emailer._post_sendgrid_mail")
-    def test_send_email_sendgrid_correct_email(self, mock_post):
+    def test_send_email_sendgrid_correct_email(self, mock_post) -> None:
         with tempfile.NamedTemporaryFile(mode="wt", suffix=".txt") as f:
             f.write("this is some test data")
             f.flush()
@@ -103,7 +103,7 @@ class TestSendEmailSendGrid:
     # Test the right email is constructed.
     @mock.patch.dict("os.environ", SENDGRID_MAIL_FROM="foo@bar.com", SENDGRID_MAIL_SENDER="Foo")
     @mock.patch("airflow.providers.sendgrid.utils.emailer._post_sendgrid_mail")
-    def test_send_email_sendgrid_correct_email_extras(self, mock_post):
+    def test_send_email_sendgrid_correct_email_extras(self, mock_post) -> None:
         send_email(
             self.recipients,
             self.subject,
@@ -117,7 +117,7 @@ class TestSendEmailSendGrid:
 
     @mock.patch.dict("os.environ", clear=True)
     @mock.patch("airflow.providers.sendgrid.utils.emailer._post_sendgrid_mail")
-    def test_send_email_sendgrid_sender(self, mock_post):
+    def test_send_email_sendgrid_sender(self, mock_post) -> None:
         send_email(
             self.recipients,
             self.subject,
@@ -134,7 +134,7 @@ class TestGetEmailAddressList:
     @pytest.mark.parametrize(
         "addresses", ["foo@foo.com, bar@bar.com", "foo@foo.com;bar@bar.com"], ids=["comma", "semicolon"]
     )
-    def test_splits_string(self, addresses):
+    def test_splits_string(self, addresses) -> None:
         assert _get_email_address_list(addresses) == ["foo@foo.com", "bar@bar.com"]
 
     @pytest.mark.parametrize(
@@ -144,12 +144,12 @@ class TestGetEmailAddressList:
             pytest.param(["foo@foo.com", 2], "The items in your iterable must be strings", id="not_string"),
         ],
     )
-    def test_rejects_non_strings(self, addresses, match):
+    def test_rejects_non_strings(self, addresses, match) -> None:
         with pytest.raises(TypeError, match=match):
             _get_email_address_list(addresses)
 
 
-def test_emailer_imports_without_core_email_utils():
+def test_emailer_imports_without_core_email_utils() -> None:
     """``airflow.utils.email`` is moving to the SMTP provider, so the emailer must not import it."""
     script = (
         "import sys\n"

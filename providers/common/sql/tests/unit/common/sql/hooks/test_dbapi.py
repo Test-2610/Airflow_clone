@@ -77,7 +77,7 @@ class TestDbApiHook:
         self.db_hook.supports_executemany = False
         # self.db_hook.log.setLevel(logging.DEBUG)
 
-    def test_get_records(self):
+    def test_get_records(self) -> None:
         statement = "SQL"
         rows = [("hello",), ("world",)]
 
@@ -89,7 +89,7 @@ class TestDbApiHook:
         assert self.cur.close.call_count == 1
         self.cur.execute.assert_called_once_with(statement)
 
-    def test_get_records_parameters(self):
+    def test_get_records_parameters(self) -> None:
         statement = "SQL"
         parameters = ["X", "Y", "Z"]
         rows = [("hello",), ("world",)]
@@ -102,7 +102,7 @@ class TestDbApiHook:
         assert self.cur.close.call_count == 1
         self.cur.execute.assert_called_once_with(statement, parameters)
 
-    def test_get_records_exception(self):
+    def test_get_records_exception(self) -> None:
         statement = "SQL"
         self.cur.fetchall.side_effect = RuntimeError("Great Problems")
 
@@ -113,7 +113,7 @@ class TestDbApiHook:
         assert self.cur.close.call_count == 1
         self.cur.execute.assert_called_once_with(statement)
 
-    def test_insert_rows(self):
+    def test_insert_rows(self) -> None:
         table = "table"
         rows = [("hello",), ("world",)]
 
@@ -129,7 +129,7 @@ class TestDbApiHook:
         for row in rows:
             self.cur.execute.assert_any_call(sql, row)
 
-    def test_insert_rows_replace(self):
+    def test_insert_rows_replace(self) -> None:
         table = "table"
         rows = [("hello",), ("world",)]
 
@@ -145,7 +145,7 @@ class TestDbApiHook:
         for row in rows:
             self.cur.execute.assert_any_call(sql, row)
 
-    def test_insert_rows_target_fields(self):
+    def test_insert_rows_target_fields(self) -> None:
         table = "table"
         rows = [("hello",), ("world",)]
         target_fields = ["field"]
@@ -162,7 +162,7 @@ class TestDbApiHook:
         for row in rows:
             self.cur.execute.assert_any_call(sql, row)
 
-    def test_insert_rows_commit_every(self):
+    def test_insert_rows_commit_every(self) -> None:
         table = "table"
         rows = [("hello",), ("world",)]
         commit_every = 1
@@ -179,7 +179,7 @@ class TestDbApiHook:
         for row in rows:
             self.cur.execute.assert_any_call(sql, row)
 
-    def test_insert_rows_executemany(self):
+    def test_insert_rows_executemany(self) -> None:
         table = "table"
         rows = [("hello",), ("world",)]
 
@@ -193,7 +193,7 @@ class TestDbApiHook:
         sql = f"INSERT INTO {table}  VALUES (%s)"
         self.cur.executemany.assert_any_call(sql, rows)
 
-    def test_insert_rows_fast_executemany(self):
+    def test_insert_rows_fast_executemany(self) -> None:
         table = "table"
         rows = [("hello",), ("world",)]
 
@@ -207,7 +207,7 @@ class TestDbApiHook:
         sql = f"INSERT INTO {table}  VALUES (%s)"
         self.cur.executemany.assert_any_call(sql, rows)
 
-    def test_insert_rows_replace_executemany_hana_dialect(self):
+    def test_insert_rows_replace_executemany_hana_dialect(self) -> None:
         self.setup_method(replace_statement_format="UPSERT {} {} VALUES ({}) WITH PRIMARY KEY")
         table = "table"
         rows = [("hello",), ("world",)]
@@ -221,7 +221,7 @@ class TestDbApiHook:
         sql = f"UPSERT {table}  VALUES (%s) WITH PRIMARY KEY"
         self.cur.executemany.assert_any_call(sql, rows)
 
-    def test_insert_rows_as_generator(self, caplog):
+    def test_insert_rows_as_generator(self, caplog) -> None:
         table = "table"
         rows = [("What's",), ("up",), ("world",)]
 
@@ -242,7 +242,7 @@ class TestDbApiHook:
         for row in rows:
             self.cur.execute.assert_any_call(sql, row)
 
-    def test_insert_rows_as_generator_supports_executemany(self, caplog):
+    def test_insert_rows_as_generator_supports_executemany(self, caplog) -> None:
         table = "table"
         rows = [("What's",), ("up",), ("world",)]
 
@@ -264,7 +264,7 @@ class TestDbApiHook:
 
         self.cur.executemany.assert_any_call(sql, rows)
 
-    def test_insert_rows_logs_generated_sql_on_exception(self, caplog):
+    def test_insert_rows_logs_generated_sql_on_exception(self, caplog) -> None:
         table = "table"
         rows = [("What's",), ("up",), ("world",)]
 
@@ -287,7 +287,7 @@ class TestDbApiHook:
 
         self.cur.executemany.assert_any_call(sql, rows)
 
-    def test_get_uri_schema_not_none(self):
+    def test_get_uri_schema_not_none(self) -> None:
         self.db_hook.get_connection = mock.MagicMock(
             return_value=Connection(
                 conn_type="conn-type",
@@ -300,7 +300,7 @@ class TestDbApiHook:
         )
         assert self.db_hook.get_uri() == "conn-type://login:password@host:1/schema"
 
-    def test_get_uri_schema_override(self):
+    def test_get_uri_schema_override(self) -> None:
         self.db_hook_schema_override.get_connection = mock.MagicMock(
             return_value=Connection(
                 conn_type="conn-type",
@@ -313,7 +313,7 @@ class TestDbApiHook:
         )
         assert self.db_hook_schema_override.get_uri() == "conn-type://login:password@host:1/schema-override"
 
-    def test_get_uri_schema_none(self):
+    def test_get_uri_schema_none(self) -> None:
         self.db_hook.get_connection = mock.MagicMock(
             return_value=Connection(
                 conn_type="conn-type", host="host", login="login", password="password", schema=None, port=1
@@ -321,7 +321,7 @@ class TestDbApiHook:
         )
         assert self.db_hook.get_uri() == "conn-type://login:password@host:1"
 
-    def test_get_uri_special_characters(self):
+    def test_get_uri_special_characters(self) -> None:
         self.db_hook.get_connection = mock.MagicMock(
             return_value=Connection(
                 conn_type="conn-type",
@@ -336,7 +336,7 @@ class TestDbApiHook:
             self.db_hook.get_uri() == "conn-type://lo%2Fgi%23%21%20n:pass%2A%21%20word%2F@host%2F:1/schema%2F"
         )
 
-    def test_get_uri_login_none(self):
+    def test_get_uri_login_none(self) -> None:
         self.db_hook.get_connection = mock.MagicMock(
             return_value=Connection(
                 conn_type="conn-type",
@@ -349,7 +349,7 @@ class TestDbApiHook:
         )
         assert self.db_hook.get_uri() == "conn-type://:password@host:1/schema"
 
-    def test_get_uri_password_none(self):
+    def test_get_uri_password_none(self) -> None:
         self.db_hook.get_connection = mock.MagicMock(
             return_value=Connection(
                 conn_type="conn-type",
@@ -362,7 +362,7 @@ class TestDbApiHook:
         )
         assert self.db_hook.get_uri() == "conn-type://login@host:1/schema"
 
-    def test_get_uri_authority_none(self):
+    def test_get_uri_authority_none(self) -> None:
         self.db_hook.get_connection = mock.MagicMock(
             return_value=Connection(
                 conn_type="conn-type",
@@ -375,7 +375,7 @@ class TestDbApiHook:
         )
         assert self.db_hook.get_uri() == "conn-type://host:1/schema"
 
-    def test_get_uri_extra(self):
+    def test_get_uri_extra(self) -> None:
         self.db_hook.get_connection = mock.MagicMock(
             return_value=Connection(
                 conn_type="conn-type",
@@ -387,7 +387,7 @@ class TestDbApiHook:
         )
         assert self.db_hook.get_uri() == "conn-type://login:password@host/?charset=utf-8"
 
-    def test_get_uri_extra_with_schema(self):
+    def test_get_uri_extra_with_schema(self) -> None:
         self.db_hook.get_connection = mock.MagicMock(
             return_value=Connection(
                 conn_type="conn-type",
@@ -400,7 +400,7 @@ class TestDbApiHook:
         )
         assert self.db_hook.get_uri() == "conn-type://login:password@host/schema?charset=utf-8"
 
-    def test_get_uri_extra_with_port(self):
+    def test_get_uri_extra_with_port(self) -> None:
         self.db_hook.get_connection = mock.MagicMock(
             return_value=Connection(
                 conn_type="conn-type",
@@ -413,7 +413,7 @@ class TestDbApiHook:
         )
         assert self.db_hook.get_uri() == "conn-type://login:password@host:3306/?charset=utf-8"
 
-    def test_get_uri_extra_with_port_and_empty_host(self):
+    def test_get_uri_extra_with_port_and_empty_host(self) -> None:
         self.db_hook.get_connection = mock.MagicMock(
             return_value=Connection(
                 conn_type="conn-type",
@@ -425,7 +425,7 @@ class TestDbApiHook:
         )
         assert self.db_hook.get_uri() == "conn-type://login:password@:3306/?charset=utf-8"
 
-    def test_get_uri_extra_with_port_and_schema(self):
+    def test_get_uri_extra_with_port_and_schema(self) -> None:
         self.db_hook.get_connection = mock.MagicMock(
             return_value=Connection(
                 conn_type="conn-type",
@@ -439,7 +439,7 @@ class TestDbApiHook:
         )
         assert self.db_hook.get_uri() == "conn-type://login:password@host:3306/schema?charset=utf-8"
 
-    def test_get_uri_without_password(self):
+    def test_get_uri_without_password(self) -> None:
         self.db_hook.get_connection = mock.MagicMock(
             return_value=Connection(
                 conn_type="conn-type",
@@ -453,7 +453,7 @@ class TestDbApiHook:
         )
         assert self.db_hook.get_uri() == "conn-type://login@host:3306/schema?charset=utf-8"
 
-    def test_get_uri_without_auth(self):
+    def test_get_uri_without_auth(self) -> None:
         self.db_hook.get_connection = mock.MagicMock(
             return_value=Connection(
                 conn_type="conn-type",
@@ -467,7 +467,7 @@ class TestDbApiHook:
         )
         assert self.db_hook.get_uri() == "conn-type://host:3306/schema?charset=utf-8"
 
-    def test_get_uri_without_auth_and_empty_host(self):
+    def test_get_uri_without_auth_and_empty_host(self) -> None:
         self.db_hook.get_connection = mock.MagicMock(
             return_value=Connection(
                 conn_type="conn-type",
@@ -480,7 +480,7 @@ class TestDbApiHook:
         )
         assert self.db_hook.get_uri() == "conn-type://@:3306/schema?charset=utf-8"
 
-    def test_placeholder(self, caplog):
+    def test_placeholder(self, caplog) -> None:
         self.db_hook.get_connection = mock.MagicMock(
             return_value=Connection(
                 conn_type="conn-type",
@@ -493,7 +493,7 @@ class TestDbApiHook:
         assert self.db_hook.placeholder == "%s"
         assert not caplog.messages
 
-    def test_placeholder_with_valid_placeholder_in_extra(self, caplog):
+    def test_placeholder_with_valid_placeholder_in_extra(self, caplog) -> None:
         self.db_hook.get_connection = mock.MagicMock(
             return_value=Connection(
                 conn_type="conn-type",
@@ -510,7 +510,7 @@ class TestDbApiHook:
         ]
         assert not filtered_messages
 
-    def test_placeholder_with_invalid_placeholder_in_extra(self, caplog):
+    def test_placeholder_with_invalid_placeholder_in_extra(self, caplog) -> None:
         self.db_hook.get_connection = mock.MagicMock(
             return_value=Connection(
                 conn_type="conn-type",
@@ -529,13 +529,13 @@ class TestDbApiHook:
             for message in caplog.messages
         )
 
-    def test_run_log(self, caplog):
+    def test_run_log(self, caplog) -> None:
         statement = "SQL"
         caplog.clear()
         self.db_hook.run(statement)
         assert len(caplog.messages) in [2, 3]
 
-    def test_run_no_log(self, caplog):
+    def test_run_no_log(self, caplog) -> None:
         statement = "SQL"
         caplog.clear()
         self.db_hook_no_log_sql.run(statement)
@@ -575,22 +575,22 @@ class TestDbApiHook:
         assert self.conn.commit.called
         assert result == [obj, obj]
 
-    def test_run_no_queries(self):
+    def test_run_no_queries(self) -> None:
         with pytest.raises(ValueError, match="List of SQL statements is empty"):
             self.db_hook.run(sql=[])
 
-    def test_run_and_log_db_messages(self):
+    def test_run_and_log_db_messages(self) -> None:
         statement = "SQL"
         self.db_hook.run(statement)
         self.conn.get_messages.assert_called()
 
-    def test_instance_check_works_for_provider_derived_hook(self):
+    def test_instance_check_works_for_provider_derived_hook(self) -> None:
         assert isinstance(DbApiHookInProvider(), DbApiHook)
 
-    def test_instance_check_works_for_non_db_api_hook(self):
+    def test_instance_check_works_for_non_db_api_hook(self) -> None:
         assert not isinstance(NonDbApiHook(), DbApiHook)
 
-    def test_run_fetch_all_handler_select_1(self):
+    def test_run_fetch_all_handler_select_1(self) -> None:
         self.cur.rowcount = -1  # can be -1 according to pep249
         self.cur.description = (tuple([None] * 7),)
         query = "SELECT 1"
@@ -599,7 +599,7 @@ class TestDbApiHook:
         self.cur.fetchall.return_value = rows
         assert rows == self.db_hook.run(sql=query, handler=fetch_all_handler)
 
-    def test_run_fetch_all_handler_print(self):
+    def test_run_fetch_all_handler_print(self) -> None:
         self.cur.rowcount = -1
         self.cur.description = None
         query = "PRINT('Hello World !')"
@@ -608,7 +608,7 @@ class TestDbApiHook:
         self.cur.fetchall.side_effect = Exception("Should not get called !")
         assert rows == self.db_hook.run(sql=query, handler=fetch_all_handler)
 
-    def test_run_fetch_one_handler_select_1(self):
+    def test_run_fetch_one_handler_select_1(self) -> None:
         self.cur.rowcount = -1  # can be -1 according to pep249
         self.cur.description = (tuple([None] * 7),)
         query = "SELECT 1"
@@ -617,7 +617,7 @@ class TestDbApiHook:
         self.cur.fetchone.return_value = rows
         assert rows == self.db_hook.run(sql=query, handler=fetch_one_handler)
 
-    def test_run_fetch_one_handler_print(self):
+    def test_run_fetch_one_handler_print(self) -> None:
         self.cur.rowcount = -1
         self.cur.description = None
         query = "PRINT('Hello World !')"
@@ -626,7 +626,7 @@ class TestDbApiHook:
         self.cur.fetchone.side_effect = Exception("Should not get called !")
         assert rows == self.db_hook.run(sql=query, handler=fetch_one_handler)
 
-    def test_insert_rows_with_executemany_correctly_logs_amount_of_commited_rows(self, caplog):
+    def test_insert_rows_with_executemany_correctly_logs_amount_of_commited_rows(self, caplog) -> None:
         table = "table"
         rows = [("test",) for _ in range(9)]
 
@@ -639,7 +639,7 @@ class TestDbApiHook:
         assert any(f"Loaded 9 rows into {table} so far" in message for message in caplog.messages)
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-    def test_run_calls_send_sql_hook_lineage(self, mock_send_lineage):
+    def test_run_calls_send_sql_hook_lineage(self, mock_send_lineage) -> None:
         statement = "SQL"
         self.cur.fetchall.return_value = []
 
@@ -653,7 +653,7 @@ class TestDbApiHook:
         assert call_kw["cur"] is self.cur
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-    def test_insert_rows_calls_send_sql_hook_lineage(self, mock_send_lineage):
+    def test_insert_rows_calls_send_sql_hook_lineage(self, mock_send_lineage) -> None:
         table = "table"
         rows = [("hello",), ("world",)]
 
@@ -667,7 +667,7 @@ class TestDbApiHook:
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df")
-    def test_get_df_calls_send_sql_hook_lineage(self, mock_get_pandas_df, mock_send_lineage):
+    def test_get_df_calls_send_sql_hook_lineage(self, mock_get_pandas_df, mock_send_lineage) -> None:
         sql = "SELECT 1"
         params = ("x",)
 

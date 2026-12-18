@@ -170,11 +170,11 @@ class TestAthenaHook:
     def setup_method(self, _):
         self.athena = AthenaHook()
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.athena.aws_conn_id == "aws_default"
 
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_hook_run_query_without_token(self, mock_conn):
+    def test_hook_run_query_without_token(self, mock_conn) -> None:
         mock_conn.return_value.start_query_execution.return_value = MOCK_QUERY_EXECUTION
         result = self.athena.run_query(
             query=MOCK_DATA["query"],
@@ -191,7 +191,7 @@ class TestAthenaHook:
         assert result == MOCK_DATA["query_execution_id"]
 
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_hook_run_query_with_token(self, mock_conn):
+    def test_hook_run_query_with_token(self, mock_conn) -> None:
         mock_conn.return_value.start_query_execution.return_value = MOCK_QUERY_EXECUTION
         result = self.athena.run_query(
             query=MOCK_DATA["query"],
@@ -217,7 +217,7 @@ class TestAthenaHook:
         ],
     )
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_hook_run_query_omits_unset_result_configuration(self, mock_conn, extra_kwargs):
+    def test_hook_run_query_omits_unset_result_configuration(self, mock_conn, extra_kwargs) -> None:
         mock_conn.return_value.start_query_execution.return_value = MOCK_QUERY_EXECUTION
         self.athena.run_query(
             query=MOCK_DATA["query"],
@@ -231,7 +231,7 @@ class TestAthenaHook:
         )
 
     @pytest.mark.parametrize("engine_version", ["DuckDB", " \tDuckDB\n"], ids=["plain", "padded"])
-    def test_hook_run_query_with_engine_version(self, athena_client, engine_version):
+    def test_hook_run_query_with_engine_version(self, athena_client, engine_version) -> None:
         athena_client.start_query_execution.return_value = MOCK_QUERY_EXECUTION
         self.athena.run_query(
             query=MOCK_DATA["query"],
@@ -248,7 +248,7 @@ class TestAthenaHook:
         )
         athena_client.meta.service_model.operation_model.assert_called_once_with("StartQueryExecution")
 
-    def test_hook_run_query_rejects_override_without_engine_version_in_model(self, athena_client):
+    def test_hook_run_query_rejects_override_without_engine_version_in_model(self, athena_client) -> None:
         athena_client.meta.service_model.operation_model.return_value.input_shape.members = {}
 
         with pytest.raises(
@@ -262,7 +262,7 @@ class TestAthenaHook:
 
     @pytest.mark.parametrize("engine_version", ["", " \t"], ids=["empty", "whitespace"])
     @mock.patch.object(AthenaHook, "get_conn", autospec=True)
-    def test_hook_run_query_rejects_blank_engine_version(self, mock_conn, engine_version):
+    def test_hook_run_query_rejects_blank_engine_version(self, mock_conn, engine_version) -> None:
         with pytest.raises(ValueError, match="engine_version cannot be blank"):
             self.athena.run_query(
                 query=MOCK_DATA["query"], query_context=mock_query_context, engine_version=engine_version
@@ -270,7 +270,7 @@ class TestAthenaHook:
         mock_conn.assert_not_called()
 
     @mock.patch.object(AthenaHook, "get_conn", autospec=True)
-    def test_hook_run_query_rejects_non_string_engine_version(self, mock_conn):
+    def test_hook_run_query_rejects_non_string_engine_version(self, mock_conn) -> None:
         with pytest.raises(TypeError, match="engine_version must be a string or None"):
             self.athena.run_query(
                 query=MOCK_DATA["query"], query_context=mock_query_context, engine_version=4
@@ -278,7 +278,7 @@ class TestAthenaHook:
         mock_conn.assert_not_called()
 
     @pytest.mark.parametrize("end_marker", [True, False], ids=["end-marker", "eof"])
-    def test_get_query_results_arrow(self, athena_client, pyarrow, end_marker):
+    def test_get_query_results_arrow(self, athena_client, pyarrow, end_marker) -> None:
         table = pyarrow.table(
             {"id": pyarrow.array([1, 2], pyarrow.int64()), "name": pyarrow.array(["a", None])}
         )
@@ -302,7 +302,7 @@ class TestAthenaHook:
             QueryExecutionId=MOCK_DATA["query_execution_id"]
         )
 
-    def test_get_query_results_arrow_reader(self, athena_client, pyarrow):
+    def test_get_query_results_arrow_reader(self, athena_client, pyarrow) -> None:
         table = pyarrow.table({"id": pyarrow.array(range(5), pyarrow.int64())})
         data = _arrow_ipc_bytes(table, max_chunksize=2)
         body, raw = _streaming_body(data)
@@ -417,7 +417,7 @@ class TestAthenaHook:
     @pytest.mark.parametrize("method", ARROW_READ_METHODS)
     @pytest.mark.parametrize("content_type", ["text/csv", None])
     @pytest.mark.usefixtures("pyarrow")
-    def test_get_query_results_arrow_other_content_type(self, athena_client, content_type, method):
+    def test_get_query_results_arrow_other_content_type(self, athena_client, content_type, method) -> None:
         body, raw = _streaming_body(b"id,name\n1,a\n")
         response = {"Body": body}
         if content_type:
@@ -430,7 +430,7 @@ class TestAthenaHook:
         assert raw.closed
 
     @pytest.mark.parametrize("method", ARROW_READ_METHODS)
-    def test_get_query_results_arrow_invalid_stream(self, athena_client, method, pyarrow):
+    def test_get_query_results_arrow_invalid_stream(self, athena_client, method, pyarrow) -> None:
         body, raw = _streaming_body(b"id,name\n1,a\n")
         athena_client.get_query_execution.return_value = MOCK_SUCCEEDED_QUERY_EXECUTION
         athena_client.get_query_result_stream.return_value = {
@@ -444,7 +444,7 @@ class TestAthenaHook:
 
     @pytest.mark.parametrize("method", ARROW_READ_METHODS)
     @pytest.mark.usefixtures("pyarrow")
-    def test_get_query_results_arrow_without_stream_operation_in_model(self, athena_client, method):
+    def test_get_query_results_arrow_without_stream_operation_in_model(self, athena_client, method) -> None:
         athena_client.meta.service_model.operation_names = ["StartQueryExecution"]
 
         with pytest.raises(RuntimeError, match="does not support GetQueryResultStream") as error:
@@ -455,14 +455,14 @@ class TestAthenaHook:
 
     @pytest.mark.parametrize("method", ARROW_READ_METHODS)
     @mock.patch.dict("sys.modules", {"pyarrow": None})
-    def test_get_query_results_arrow_without_pyarrow(self, athena_client, method):
+    def test_get_query_results_arrow_without_pyarrow(self, athena_client, method) -> None:
         with pytest.raises(AirflowOptionalProviderFeatureException, match="pyarrow is required"):
             self._read_arrow_results(method)
         athena_client.get_query_result_stream.assert_not_called()
 
     @mock.patch.object(AthenaHook, "log")
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_hook_run_query_log_query(self, mock_conn, log):
+    def test_hook_run_query_log_query(self, mock_conn, log) -> None:
         self.athena.run_query(
             query=MOCK_DATA["query"],
             query_context=mock_query_context,
@@ -472,7 +472,7 @@ class TestAthenaHook:
 
     @mock.patch.object(AthenaHook, "log")
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_hook_run_query_no_log_query(self, mock_conn, log):
+    def test_hook_run_query_no_log_query(self, mock_conn, log) -> None:
         athena_hook_no_log_query = AthenaHook(log_query=False)
         athena_hook_no_log_query.run_query(
             query=MOCK_DATA["query"],
@@ -483,7 +483,7 @@ class TestAthenaHook:
 
     @mock.patch("airflow.providers.amazon.aws.hooks.athena.send_sql_hook_lineage")
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_run_query_hook_lineage(self, mock_conn, mock_send_lineage):
+    def test_run_query_hook_lineage(self, mock_conn, mock_send_lineage) -> None:
         mock_conn.return_value.start_query_execution.return_value = MOCK_QUERY_EXECUTION
         self.athena.run_query(
             query=MOCK_DATA["query"],
@@ -497,20 +497,20 @@ class TestAthenaHook:
         assert call_kw["job_id"] == MOCK_DATA["query_execution_id"]
 
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_hook_get_query_results_with_non_succeeded_query(self, mock_conn):
+    def test_hook_get_query_results_with_non_succeeded_query(self, mock_conn) -> None:
         mock_conn.return_value.get_query_execution.return_value = MOCK_RUNNING_QUERY_EXECUTION
         result = self.athena.get_query_results(query_execution_id=MOCK_DATA["query_execution_id"])
         assert result is None
 
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_hook_get_query_results_with_default_params(self, mock_conn):
+    def test_hook_get_query_results_with_default_params(self, mock_conn) -> None:
         mock_conn.return_value.get_query_execution.return_value = MOCK_SUCCEEDED_QUERY_EXECUTION
         self.athena.get_query_results(query_execution_id=MOCK_DATA["query_execution_id"])
         expected_call_params = {"QueryExecutionId": MOCK_DATA["query_execution_id"], "MaxResults": 1000}
         mock_conn.return_value.get_query_results.assert_called_with(**expected_call_params)
 
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_hook_get_query_results_with_next_token(self, mock_conn):
+    def test_hook_get_query_results_with_next_token(self, mock_conn) -> None:
         mock_conn.return_value.get_query_execution.return_value = MOCK_SUCCEEDED_QUERY_EXECUTION
         self.athena.get_query_results(
             query_execution_id=MOCK_DATA["query_execution_id"], next_token_id=MOCK_DATA["next_token_id"]
@@ -523,13 +523,13 @@ class TestAthenaHook:
         mock_conn.return_value.get_query_results.assert_called_with(**expected_call_params)
 
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_hook_get_paginator_with_non_succeeded_query(self, mock_conn):
+    def test_hook_get_paginator_with_non_succeeded_query(self, mock_conn) -> None:
         mock_conn.return_value.get_query_execution.return_value = MOCK_RUNNING_QUERY_EXECUTION
         result = self.athena.get_query_results_paginator(query_execution_id=MOCK_DATA["query_execution_id"])
         assert result is None
 
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_hook_get_paginator_with_default_params(self, mock_conn):
+    def test_hook_get_paginator_with_default_params(self, mock_conn) -> None:
         mock_conn.return_value.get_query_execution.return_value = MOCK_SUCCEEDED_QUERY_EXECUTION
         self.athena.get_query_results_paginator(query_execution_id=MOCK_DATA["query_execution_id"])
         expected_call_params = {
@@ -539,7 +539,7 @@ class TestAthenaHook:
         mock_conn.return_value.get_paginator.return_value.paginate.assert_called_with(**expected_call_params)
 
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_hook_get_paginator_with_pagination_config(self, mock_conn):
+    def test_hook_get_paginator_with_pagination_config(self, mock_conn) -> None:
         mock_conn.return_value.get_query_execution.return_value = MOCK_SUCCEEDED_QUERY_EXECUTION
         self.athena.get_query_results_paginator(
             query_execution_id=MOCK_DATA["query_execution_id"],
@@ -558,7 +558,7 @@ class TestAthenaHook:
         mock_conn.return_value.get_paginator.return_value.paginate.assert_called_with(**expected_call_params)
 
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_hook_poll_query_when_final(self, mock_conn):
+    def test_hook_poll_query_when_final(self, mock_conn) -> None:
         mock_conn.return_value.get_query_execution.return_value = MOCK_SUCCEEDED_QUERY_EXECUTION
         result = self.athena.poll_query_status(
             query_execution_id=MOCK_DATA["query_execution_id"], sleep_time=0
@@ -567,7 +567,7 @@ class TestAthenaHook:
         assert result == "SUCCEEDED"
 
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_hook_poll_query_with_timeout(self, mock_conn):
+    def test_hook_poll_query_with_timeout(self, mock_conn) -> None:
         mock_conn.return_value.get_query_execution.return_value = MOCK_RUNNING_QUERY_EXECUTION
         result = self.athena.poll_query_status(
             query_execution_id=MOCK_DATA["query_execution_id"], max_polling_attempts=1, sleep_time=0
@@ -576,7 +576,7 @@ class TestAthenaHook:
         assert result == "RUNNING"
 
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_hook_poll_query_with_exception(self, mock_conn):
+    def test_hook_poll_query_with_exception(self, mock_conn) -> None:
         mock_conn.return_value.get_query_execution.return_value = MOCK_QUERY_EXECUTION_OUTPUT
         result = self.athena.poll_query_status(
             query_execution_id=MOCK_DATA["query_execution_id"], max_polling_attempts=1, sleep_time=0
@@ -585,13 +585,13 @@ class TestAthenaHook:
         assert not result
 
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_hook_get_output_location(self, mock_conn):
+    def test_hook_get_output_location(self, mock_conn) -> None:
         mock_conn.return_value.get_query_execution.return_value = MOCK_QUERY_EXECUTION_OUTPUT
         result = self.athena.get_output_location(query_execution_id=MOCK_DATA["query_execution_id"])
         assert result == "s3://test_bucket/test.csv"
 
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_hook_get_output_location_managed_query_results(self, mock_conn):
+    def test_hook_get_output_location_managed_query_results(self, mock_conn) -> None:
         mock_conn.return_value.get_query_execution.return_value = {
             "QueryExecution": {
                 "QueryExecutionId": MOCK_DATA["query_execution_id"],
@@ -623,18 +623,18 @@ class TestAthenaHook:
     @pytest.mark.parametrize(
         "query_execution_id", [pytest.param("", id="empty-string"), pytest.param(None, id="none")]
     )
-    def test_hook_get_output_location_empty_execution_id(self, query_execution_id):
+    def test_hook_get_output_location_empty_execution_id(self, query_execution_id) -> None:
         with pytest.raises(ValueError, match="Invalid Query execution id"):
             self.athena.get_output_location(query_execution_id=query_execution_id)
 
     @pytest.mark.parametrize("response", [pytest.param({}, id="empty-dict"), pytest.param(None, id="none")])
-    def test_hook_get_output_location_no_response(self, response):
+    def test_hook_get_output_location_no_response(self, response) -> None:
         with mock.patch.object(AthenaHook, "get_query_info", return_value=response) as m:
             with pytest.raises(ValueError, match="Unable to get query information"):
                 self.athena.get_output_location(query_execution_id="PLACEHOLDER")
             m.assert_called_once_with(query_execution_id="PLACEHOLDER", use_cache=True)
 
-    def test_hook_get_output_location_invalid_response(self, caplog):
+    def test_hook_get_output_location_invalid_response(self, caplog) -> None:
         with mock.patch.object(AthenaHook, "get_query_info") as m:
             m.return_value = {"foo": "bar"}
             caplog.clear()
@@ -644,19 +644,19 @@ class TestAthenaHook:
             assert "Error retrieving OutputLocation" in caplog.text
 
     @mock.patch.object(AthenaHook, "get_query_info")
-    def test_check_query_status_normal(self, mock_get_query_info):
+    def test_check_query_status_normal(self, mock_get_query_info) -> None:
         mock_get_query_info.return_value = MOCK_SUCCEEDED_QUERY_EXECUTION
         state = self.athena.check_query_status(query_execution_id=MOCK_DATA["query_execution_id"])
         assert state == "SUCCEEDED"
 
     @mock.patch.object(AthenaHook, "get_query_info")
-    def test_check_query_status_exception(self, mock_get_query_info):
+    def test_check_query_status_exception(self, mock_get_query_info) -> None:
         mock_get_query_info.return_value = MOCK_QUERY_EXECUTION_OUTPUT
         state = self.athena.check_query_status(query_execution_id=MOCK_DATA["query_execution_id"])
         assert not state
 
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_hook_get_query_info_caching(self, mock_conn):
+    def test_hook_get_query_info_caching(self, mock_conn) -> None:
         mock_conn.return_value.get_query_execution.return_value = MOCK_QUERY_EXECUTION_OUTPUT
         self.athena.get_state_change_reason(query_execution_id=MOCK_DATA["query_execution_id"])
         assert not self.athena._AthenaHook__query_results
@@ -673,7 +673,7 @@ class TestAthenaHook:
             QueryExecutionId=MOCK_DATA["query_execution_id"]
         )
 
-    def test_single_line_query_log_formatting(self):
+    def test_single_line_query_log_formatting(self) -> None:
         params = {
             "QueryString": MOCK_DATA["query"],
             "QueryExecutionContext": {"Database": MOCK_DATA["database"]},
@@ -686,7 +686,7 @@ class TestAthenaHook:
         assert isinstance(result, str)
         assert result.count("\n") == len(params.keys())
 
-    def test_multi_line_query_log_formatting(self):
+    def test_multi_line_query_log_formatting(self) -> None:
         params = {
             "QueryString": MULTILINE_QUERY,
             "QueryExecutionContext": {"Database": MOCK_DATA["database"]},
@@ -719,7 +719,7 @@ class TestAthenaHook:
             ),
         ],
     )
-    def test_hook_start_spark_calculation(self, mock_conn, optional_kwargs, expected_optional_params):
+    def test_hook_start_spark_calculation(self, mock_conn, optional_kwargs, expected_optional_params) -> None:
         mock_conn.return_value.start_calculation_execution.return_value = MOCK_CALCULATION_EXECUTION
 
         result = self.athena.start_spark_calculation(
@@ -736,7 +736,7 @@ class TestAthenaHook:
         assert result == MOCK_DATA["calculation_execution_id"]
 
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_hook_get_spark_calculation_info(self, mock_conn):
+    def test_hook_get_spark_calculation_info(self, mock_conn) -> None:
         mock_conn.return_value.get_calculation_execution.return_value = MOCK_SUCCEEDED_CALC_EXECUTION
 
         result = self.athena.get_spark_calculation_info(
@@ -749,7 +749,7 @@ class TestAthenaHook:
         assert result == MOCK_SUCCEEDED_CALC_EXECUTION
 
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_hook_get_spark_calculation_info_uses_cache(self, mock_conn):
+    def test_hook_get_spark_calculation_info_uses_cache(self, mock_conn) -> None:
         mock_conn.return_value.get_calculation_execution.return_value = MOCK_SUCCEEDED_CALC_EXECUTION
 
         self.athena.get_spark_calculation_info(
@@ -778,7 +778,7 @@ class TestAthenaHook:
             ({"Status": {}}, None),
         ],
     )
-    def test_hook_check_spark_calculation_status(self, mock_conn, response, expected_state):
+    def test_hook_check_spark_calculation_status(self, mock_conn, response, expected_state) -> None:
         mock_conn.return_value.get_calculation_execution.return_value = response
 
         state = self.athena.check_spark_calculation_status(
@@ -907,7 +907,7 @@ class TestAthenaHook:
         mock_check_status.assert_not_called()
 
     @mock.patch.object(AthenaHook, "get_conn")
-    def test_hook_stop_spark_calculation(self, mock_conn):
+    def test_hook_stop_spark_calculation(self, mock_conn) -> None:
         self.athena.stop_spark_calculation(calculation_execution_id=MOCK_DATA["calculation_execution_id"])
 
         mock_conn.return_value.stop_calculation_execution.assert_called_once_with(

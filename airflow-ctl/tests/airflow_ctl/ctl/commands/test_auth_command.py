@@ -117,7 +117,7 @@ class TestCliAuthCommands:
     )
     @patch.dict(os.environ, {"AIRFLOW_CLI_ENVIRONMENT": "TEST_AUTH_LOGIN_API_URL"})
     @patch("airflowctl.api.client.keyring")
-    def test_login_api_url_resolution(self, mock_keyring, cli_args, expected_api_url, monkeypatch):
+    def test_login_api_url_resolution(self, mock_keyring, cli_args, expected_api_url, monkeypatch) -> None:
         with tempfile.TemporaryDirectory() as temp_airflow_home:
             monkeypatch.setenv("AIRFLOW_HOME", temp_airflow_home)
             mock_keyring.get_password.return_value = None
@@ -137,7 +137,7 @@ class TestCliAuthCommands:
         ],
     )
     @patch.dict(os.environ, {"AIRFLOW_CLI_API_URL": "http://localhost:18080"})
-    def test_get_token_api_url_resolution(self, cli_args, expected_api_url):
+    def test_get_token_api_url_resolution(self, cli_args, expected_api_url) -> None:
         api_client = mock.MagicMock()
         api_client.login.login_with_username_and_password.return_value = self.login_response
 
@@ -152,7 +152,7 @@ class TestCliAuthCommands:
     @patch.dict(os.environ, {"AIRFLOW_CLI_ENVIRONMENT": "TEST_AUTH_LOGIN"})
     @patch("airflowctl.api.client.keyring")
     @pytest.mark.flaky(reruns=3, reruns_delay=10)
-    def test_login(self, mock_keyring, api_client_maker, monkeypatch):
+    def test_login(self, mock_keyring, api_client_maker, monkeypatch) -> None:
         with tempfile.TemporaryDirectory() as temp_airflow_home:
             monkeypatch.setenv("AIRFLOW_HOME", temp_airflow_home)
 
@@ -183,7 +183,7 @@ class TestCliAuthCommands:
 
     @patch.dict(os.environ, {"AIRFLOW_CLI_TOKEN": "TEST_TOKEN"})
     @patch("airflowctl.api.client.keyring")
-    def test_login_with_skip_keyring(self, mock_keyring, api_client_maker):
+    def test_login_with_skip_keyring(self, mock_keyring, api_client_maker) -> None:
         from keyring.errors import NoKeyringError
 
         api_client = api_client_maker(
@@ -200,7 +200,7 @@ class TestCliAuthCommands:
         )
 
     @patch("airflowctl.api.client.keyring")
-    def test_login_without_skip_keyring_raises_on_no_keyring(self, mock_keyring, api_client_maker):
+    def test_login_without_skip_keyring_raises_on_no_keyring(self, mock_keyring, api_client_maker) -> None:
         from keyring.errors import NoKeyringError
 
         api_client = api_client_maker(
@@ -224,7 +224,7 @@ class TestCliAuthCommands:
 
     # Test auth login with username and password
     @patch("airflowctl.api.client.keyring")
-    def test_login_with_username_and_password(self, mock_keyring, api_client_maker):
+    def test_login_with_username_and_password(self, mock_keyring, api_client_maker) -> None:
         api_client = api_client_maker(
             path="/auth/token/cli",
             response_json=self.login_response.model_dump(),
@@ -256,7 +256,7 @@ class TestCliAuthCommands:
         )
 
     @patch("airflowctl.api.client.keyring")
-    def test_login_prompts_for_credentials_interactively(self, mock_keyring, api_client_maker):
+    def test_login_prompts_for_credentials_interactively(self, mock_keyring, api_client_maker) -> None:
         """Test that login prompts for username and password when no credentials are supplied on a TTY."""
         api_client = api_client_maker(
             path="/auth/token/cli",
@@ -286,7 +286,7 @@ class TestCliAuthCommands:
         mock_keyring.set_password.assert_called_once_with("airflowctl", "api_token_staging", "TEST_TOKEN")
 
     @patch("airflowctl.api.client.keyring")
-    def test_login_prompts_for_password_when_username_provided(self, mock_keyring, api_client_maker):
+    def test_login_prompts_for_password_when_username_provided(self, mock_keyring, api_client_maker) -> None:
         """Test that login prompts only for password when --username is supplied but --password is not."""
         api_client = api_client_maker(
             path="/auth/token/cli",
@@ -316,7 +316,7 @@ class TestCliAuthCommands:
 
         mock_keyring.set_password.assert_called_once_with("airflowctl", "api_token_production", "TEST_TOKEN")
 
-    def test_login_no_credentials_non_interactive_exits(self, api_client_maker):
+    def test_login_no_credentials_non_interactive_exits(self, api_client_maker) -> None:
         """Test that login exits with an error when no credentials are supplied in a non-interactive context."""
         api_client = api_client_maker(
             path="/auth/token/cli",
@@ -369,7 +369,7 @@ class TestCliAuthCommands:
 
     @patch("airflowctl.ctl.commands.auth_command.get_authorization_code", autospec=True)
     @patch("airflowctl.api.client.keyring")
-    def test_login_with_sso(self, mock_keyring, mock_get_authorization_code, monkeypatch, tmp_path):
+    def test_login_with_sso(self, mock_keyring, mock_get_authorization_code, monkeypatch, tmp_path) -> None:
         monkeypatch.setenv("AIRFLOW_HOME", str(tmp_path))
         mock_get_authorization_code.return_value = AUTHORIZATION_CODE
         mock_keyring.get_password.return_value = None
@@ -549,7 +549,7 @@ class TestCliAuthCommands:
         ],
     )
     @patch("airflowctl.ctl.commands.auth_command.get_authorization_code", autospec=True)
-    def test_login_with_sso_not_offered(self, mock_get_authorization_code, metadata):
+    def test_login_with_sso_not_offered(self, mock_get_authorization_code, metadata) -> None:
         with pytest.raises(SystemExit):
             auth_command.login(
                 self.parser.parse_args(["auth", "login", "--api-url", "http://localhost:8080", "--sso"]),
@@ -618,7 +618,7 @@ class TestCliAuthCommands:
         assert "refused [/oops]" in captured.err
 
     @patch("airflowctl.ctl.commands.auth_command.get_authorization_code", autospec=True)
-    def test_get_token_with_sso(self, mock_get_authorization_code, capsys):
+    def test_get_token_with_sso(self, mock_get_authorization_code, capsys) -> None:
         mock_get_authorization_code.return_value = AUTHORIZATION_CODE
 
         auth_command.get_token(
@@ -667,7 +667,7 @@ class TestCliAuthCommands:
 
     @patch("airflowctl.ctl.utils.device_login.time", autospec=True)
     @patch("airflowctl.api.client.keyring", autospec=True)
-    def test_login_with_device_code(self, mock_keyring, mock_time, monkeypatch, tmp_path, capsys):
+    def test_login_with_device_code(self, mock_keyring, mock_time, monkeypatch, tmp_path, capsys) -> None:
         monkeypatch.setenv("AIRFLOW_HOME", str(tmp_path))
         mock_keyring.get_password.return_value = None
         mock_time.monotonic.return_value = 0.0
@@ -698,7 +698,7 @@ class TestCliAuthCommands:
         ],
     )
     @patch("airflowctl.ctl.utils.device_login.time", autospec=True)
-    def test_get_token_with_device_code(self, mock_time, sso_flags, capsys):
+    def test_get_token_with_device_code(self, mock_time, sso_flags, capsys) -> None:
         mock_time.monotonic.return_value = 0.0
         auth_command.get_token(
             self.parser.parse_args(["auth", "token", "--api-url", "http://localhost:8080", *sso_flags]),
@@ -714,7 +714,7 @@ class TestCliAuthCommands:
         [([], auth_command.DEFAULT_LOGIN_TIMEOUT), (["--timeout", "30"], 30)],
     )
     @patch("airflowctl.ctl.commands.auth_command.wait_for_device_token", autospec=True)
-    def test_device_code_timeout(self, mock_wait_for_device_token, extra_args, expected_timeout):
+    def test_device_code_timeout(self, mock_wait_for_device_token, extra_args, expected_timeout) -> None:
         mock_wait_for_device_token.return_value = "DEVICE_TOKEN"
 
         auth_command.get_token(
@@ -751,7 +751,7 @@ class TestCliAuthCommands:
             ),
         ],
     )
-    def test_device_code_not_offered(self, metadata, message, capsys):
+    def test_device_code_not_offered(self, metadata, message, capsys) -> None:
         token_requests: list[dict] = []
 
         with pytest.raises(SystemExit):
@@ -798,7 +798,7 @@ class TestCliAuthCommands:
         ("command", "subcommand"),
         [pytest.param(auth_command.login, "login", id="login"), (auth_command.get_token, "token")],
     )
-    def test_device_code_with_no_browser(self, command, subcommand, capsys):
+    def test_device_code_with_no_browser(self, command, subcommand, capsys) -> None:
         token_requests: list[dict] = []
 
         with pytest.raises(SystemExit):
@@ -884,7 +884,7 @@ class TestCliAuthToken:
         assert "--username" in captured.err
 
     @patch("airflowctl.ctl.commands.auth_command.getpass.getpass", return_value="piped_pass")
-    def test_token_reads_piped_password_non_interactive(self, mock_getpass, api_client_maker, capsys):
+    def test_token_reads_piped_password_non_interactive(self, mock_getpass, api_client_maker, capsys) -> None:
         with patch("sys.stdin", self._stdin(is_tty=False)):
             auth_command.get_token(
                 self.parser.parse_args([*self.token_args, "--username", "user"]),
@@ -908,7 +908,7 @@ class TestCliAuthToken:
         assert "No password provided." in captured.err
         assert "--password" in captured.err
 
-    def test_token_failure_reported_on_stderr(self, api_client_maker, capsys):
+    def test_token_failure_reported_on_stderr(self, api_client_maker, capsys) -> None:
         with (
             patch("sys.stdin", self._stdin(is_tty=False)),
             pytest.raises(SystemExit) as exc_info,
@@ -929,7 +929,7 @@ class TestCliAuthToken:
 class TestListEnvs:
     parser = cli_parser.get_parser()
 
-    def test_list_envs_empty_airflow_home(self, monkeypatch):
+    def test_list_envs_empty_airflow_home(self, monkeypatch) -> None:
         """Test list-envs with no AIRFLOW_HOME directory."""
         with (
             tempfile.TemporaryDirectory() as temp_dir,
@@ -941,7 +941,7 @@ class TestListEnvs:
             args = self.parser.parse_args(["auth", "list-envs"])
             auth_command.list_envs(args)
 
-    def test_list_envs_no_environments(self, monkeypatch):
+    def test_list_envs_no_environments(self, monkeypatch) -> None:
         """Test list-envs with empty AIRFLOW_HOME."""
         with (
             tempfile.TemporaryDirectory() as temp_airflow_home,
@@ -952,7 +952,7 @@ class TestListEnvs:
             args = self.parser.parse_args(["auth", "list-envs"])
             auth_command.list_envs(args)
 
-    def test_list_envs_single_authenticated(self, monkeypatch):
+    def test_list_envs_single_authenticated(self, monkeypatch) -> None:
         """Test list-envs with a single authenticated environment."""
         with (
             tempfile.TemporaryDirectory() as temp_airflow_home,
@@ -1001,7 +1001,7 @@ class TestListEnvs:
             auth_command.list_envs(args)
 
     @pytest.mark.parametrize("output_format", ["json", "yaml", "plain"])
-    def test_list_envs_output_format(self, monkeypatch, output_format):
+    def test_list_envs_output_format(self, monkeypatch, output_format) -> None:
         with (
             tempfile.TemporaryDirectory() as temp_airflow_home,
             patch("keyring.get_password") as mock_get_password,
@@ -1017,7 +1017,7 @@ class TestListEnvs:
             args = self.parser.parse_args(["auth", "list-envs", "--output", output_format])
             auth_command.list_envs(args)
 
-    def test_list_envs_keyring_unavailable(self, monkeypatch):
+    def test_list_envs_keyring_unavailable(self, monkeypatch) -> None:
         """Test list-envs when keyring is unavailable."""
         from keyring.errors import NoKeyringError
 
@@ -1036,7 +1036,7 @@ class TestListEnvs:
             args = self.parser.parse_args(["auth", "list-envs"])
             auth_command.list_envs(args)
 
-    def test_list_envs_keyring_error(self, monkeypatch):
+    def test_list_envs_keyring_error(self, monkeypatch) -> None:
         """Test list-envs when keyring has an error."""
         with (
             tempfile.TemporaryDirectory() as temp_airflow_home,
@@ -1053,7 +1053,7 @@ class TestListEnvs:
             args = self.parser.parse_args(["auth", "list-envs"])
             auth_command.list_envs(args)
 
-    def test_list_envs_corrupted_config(self, monkeypatch):
+    def test_list_envs_corrupted_config(self, monkeypatch) -> None:
         """Test list-envs with corrupted config file."""
         with (
             tempfile.TemporaryDirectory() as temp_airflow_home,
@@ -1108,7 +1108,7 @@ class TestListEnvs:
         ]
         mock_get_password.assert_not_called()
 
-    def test_list_envs_debug_mode(self, monkeypatch):
+    def test_list_envs_debug_mode(self, monkeypatch) -> None:
         """Test list-envs in debug mode."""
         with tempfile.TemporaryDirectory() as temp_airflow_home:
             monkeypatch.setenv("AIRFLOW_HOME", temp_airflow_home)
@@ -1126,7 +1126,7 @@ class TestListEnvs:
             args = self.parser.parse_args(["auth", "list-envs"])
             auth_command.list_envs(args)
 
-    def test_list_envs_filters_special_files(self, monkeypatch):
+    def test_list_envs_filters_special_files(self, monkeypatch) -> None:
         """Test list-envs filters out special files."""
         with (
             tempfile.TemporaryDirectory() as temp_airflow_home,
@@ -1153,7 +1153,7 @@ class TestListEnvs:
             # Only production environment should be checked, not the special files
             mock_get_password.assert_called_once_with("airflowctl", "api_token_production")
 
-    def test_list_envs_environment_name_with_json_substring(self, monkeypatch):
+    def test_list_envs_environment_name_with_json_substring(self, monkeypatch) -> None:
         """Test list-envs keeps '.json' substrings in environment name for key lookup."""
         with (
             tempfile.TemporaryDirectory() as temp_airflow_home,
@@ -1172,7 +1172,7 @@ class TestListEnvs:
             mock_get_password.assert_called_once_with("airflowctl", "api_token_prod.json.region")
 
 
-def test_login_prints_failure_containing_markup(capsys):
+def test_login_prints_failure_containing_markup(capsys) -> None:
     api_client = mock.MagicMock(spec=Client)
     api_client.login.login_with_username_and_password.side_effect = RuntimeError("bad [/x]")
 
@@ -1197,7 +1197,7 @@ def test_login_prints_failure_containing_markup(capsys):
     assert "bad [/x]" in capsys.readouterr().out
 
 
-def test_token_prints_failure_containing_markup(capsys):
+def test_token_prints_failure_containing_markup(capsys) -> None:
     api_client = mock.MagicMock(spec=Client)
     api_client.login.login_with_username_and_password.side_effect = RuntimeError("bad [/x]")
 

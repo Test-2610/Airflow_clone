@@ -42,7 +42,7 @@ class TestGoogleDisplayVideo360Hook:
         "airflow.providers.google.marketing_platform.hooks.display_video.GoogleDisplayVideo360Hook._authorize"
     )
     @mock.patch("airflow.providers.google.marketing_platform.hooks.display_video.build")
-    def test_get_conn_to_display_video(self, mock_build, mock_authorize, mock_get_client_options):
+    def test_get_conn_to_display_video(self, mock_build, mock_authorize, mock_get_client_options) -> None:
         result = self.hook.get_conn_to_display_video()
         mock_build.assert_called_once_with(
             "displayvideo",
@@ -57,7 +57,7 @@ class TestGoogleDisplayVideo360Hook:
         "airflow.providers.google.marketing_platform.hooks."
         "display_video.GoogleDisplayVideo360Hook.get_conn_to_display_video"
     )
-    def test_create_sdf_download_tasks_called_with_params(self, get_conn_to_display_video):
+    def test_create_sdf_download_tasks_called_with_params(self, get_conn_to_display_video) -> None:
         body_request = {
             "version": "version",
             "partnerId": "partner_id",
@@ -77,7 +77,7 @@ class TestGoogleDisplayVideo360Hook:
         "airflow.providers.google.marketing_platform.hooks."
         "display_video.GoogleDisplayVideo360Hook.get_conn_to_display_video"
     )
-    def test_create_sdf_download_tasks_called_once(self, get_conn_to_display_video):
+    def test_create_sdf_download_tasks_called_once(self, get_conn_to_display_video) -> None:
         body_request = {
             "version": "version",
             "partnerId": "partner_id",
@@ -95,7 +95,7 @@ class TestGoogleDisplayVideo360Hook:
         "airflow.providers.google.marketing_platform.hooks."
         "display_video.GoogleDisplayVideo360Hook.get_conn_to_display_video"
     )
-    def test_create_sdf_download_tasks_return_equal_values(self, get_conn_to_display_video):
+    def test_create_sdf_download_tasks_return_equal_values(self, get_conn_to_display_video) -> None:
         response = ["name"]
         body_request = {
             "version": "version",
@@ -120,7 +120,7 @@ class TestGoogleDisplayVideo360Hook:
         "airflow.providers.google.marketing_platform.hooks."
         "display_video.GoogleDisplayVideo360Hook.get_conn_to_display_video"
     )
-    def test_get_sdf_download_tasks_called_with_params(self, get_conn_to_display_video):
+    def test_get_sdf_download_tasks_called_with_params(self, get_conn_to_display_video) -> None:
         operation_name = "operation_name"
         self.hook.get_sdf_download_operation(operation_name=operation_name)
         # fmt: off
@@ -134,7 +134,7 @@ class TestGoogleDisplayVideo360Hook:
         "airflow.providers.google.marketing_platform.hooks."
         "display_video.GoogleDisplayVideo360Hook.get_conn_to_display_video"
     )
-    def test_get_sdf_download_tasks_called_once(self, get_conn_to_display_video):
+    def test_get_sdf_download_tasks_called_once(self, get_conn_to_display_video) -> None:
         operation_name = "name"
         self.hook.get_sdf_download_operation(operation_name=operation_name)
         # fmt: off
@@ -164,7 +164,7 @@ class TestGoogleDisplayVideo360Hook:
         "airflow.providers.google.marketing_platform.hooks."
         "display_video.GoogleDisplayVideo360Hook.get_conn_to_display_video"
     )
-    def test_download_media_called_once(self, get_conn_to_display_video):
+    def test_download_media_called_once(self, get_conn_to_display_video) -> None:
         resource_name = "resource_name"
 
         self.hook.download_media(resource_name=resource_name)
@@ -174,7 +174,7 @@ class TestGoogleDisplayVideo360Hook:
         "airflow.providers.google.marketing_platform.hooks."
         "display_video.GoogleDisplayVideo360Hook.get_conn_to_display_video"
     )
-    def test_download_media_called_once_with_params(self, get_conn_to_display_video):
+    def test_download_media_called_once_with_params(self, get_conn_to_display_video) -> None:
         resource_name = "resource_name"
 
         self.hook.download_media(resource_name=resource_name)
@@ -199,7 +199,7 @@ class TestGoogleDisplayVideo360v2Hook:
         "airflow.providers.google.marketing_platform.hooks.display_video.GoogleDisplayVideo360Hook._authorize"
     )
     @mock.patch("airflow.providers.google.marketing_platform.hooks.display_video.build")
-    def test_get_conn_to_display_video(self, mock_build, mock_authorize, mock_get_client_options):
+    def test_get_conn_to_display_video(self, mock_build, mock_authorize, mock_get_client_options) -> None:
         result = self.hook.get_conn_to_display_video()
         mock_build.assert_called_once_with(
             "displayvideo",

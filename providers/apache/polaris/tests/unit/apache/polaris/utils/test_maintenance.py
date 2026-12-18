@@ -46,7 +46,7 @@ def _frozen_clock():
 
 
 class TestSnapshotExpiry:
-    def test_maps_age_and_snapshots_to_keep(self):
+    def test_maps_age_and_snapshots_to_keep(self) -> None:
         item = _item(
             "system.snapshot-expiry",
             {
@@ -60,7 +60,7 @@ class TestSnapshotExpiry:
             "older_than => TIMESTAMP '2026-10-20 12:00:00+00:00', retain_last => 3)"
         )
 
-    def test_fractional_days_and_pass_through_arguments(self):
+    def test_fractional_days_and_pass_through_arguments(self) -> None:
         config = {"max_snapshot_age_days": 0.5, "clean_expired_metadata": True, "max_concurrent_deletes": 4}
         assert to_spark_sql(_item("system.snapshot-expiry", {"enable": True, "config": config})) == (
             f"{CALL}.expire_snapshots(table => 'analytics.sales.orders', "
@@ -68,14 +68,14 @@ class TestSnapshotExpiry:
             "clean_expired_metadata => true, max_concurrent_deletes => 4)"
         )
 
-    def test_keeps_sub_second_precision(self):
+    def test_keeps_sub_second_precision(self) -> None:
         with time_machine.travel("2026-10-27 12:00:00.250000+00:00", tick=False):
             sql = to_spark_sql(
                 _item("system.snapshot-expiry", {"enable": True, "config": {"max_snapshot_age_days": 1}})
             )
         assert "older_than => TIMESTAMP '2026-10-26 12:00:00.250000+00:00'" in sql
 
-    def test_without_config_uses_the_table_properties(self):
+    def test_without_config_uses_the_table_properties(self) -> None:
         # Iceberg then applies the table's history.expire.* properties.
         assert to_spark_sql(_item("system.snapshot-expiry", {"enable": True})) == (
             f"{CALL}.expire_snapshots(table => 'analytics.sales.orders')"
@@ -91,13 +91,13 @@ class TestSnapshotExpiry:
             ({"min_snapshot_to_keep": 1.5}, "min_snapshot_to_keep must be a whole number"),
         ],
     )
-    def test_invalid_values(self, config, match):
+    def test_invalid_values(self, config, match) -> None:
         with pytest.raises(PolarisInvalidArgumentError, match=match):
             to_spark_sql(_item("system.snapshot-expiry", {"enable": True, "config": config}))
 
 
 class TestDataCompaction:
-    def test_maps_strategy_size_and_hyphenated_options(self):
+    def test_maps_strategy_size_and_hyphenated_options(self) -> None:
         config = {
             "compaction_strategy": "bin-pack",
             "target_file_size_bytes": 134217728,
@@ -111,20 +111,20 @@ class TestDataCompaction:
             "'target-file-size-bytes', '134217728'), where => 'day >= \\'2026-10-01\\'')"
         )
 
-    def test_iceberg_spelling_of_the_file_size_wins(self):
+    def test_iceberg_spelling_of_the_file_size_wins(self) -> None:
         config = {"target_file_size_bytes": 1, "target-file-size-bytes": 2}
         assert "options => map('target-file-size-bytes', '2')" in to_spark_sql(
             _item("system.data-compaction", {"enable": True, "config": config})
         )
 
-    def test_sort_strategy_with_sort_order(self):
+    def test_sort_strategy_with_sort_order(self) -> None:
         config = {"compaction_strategy": "sort", "sort_order": "zorder(a, b)"}
         assert to_spark_sql(_item("system.data-compaction", {"enable": True, "config": config})) == (
             f"{CALL}.rewrite_data_files(table => 'analytics.sales.orders', strategy => 'sort', "
             "sort_order => 'zorder(a, b)')"
         )
 
-    def test_unknown_strategy(self):
+    def test_unknown_strategy(self) -> None:
         with pytest.raises(PolarisInvalidArgumentError, match="Unknown compaction_strategy 'z-order'"):
             to_spark_sql(
                 _item(
@@ -134,7 +134,7 @@ class TestDataCompaction:
 
 
 class TestMetadataCompaction:
-    def test_passes_spec_id_and_use_caching(self):
+    def test_passes_spec_id_and_use_caching(self) -> None:
         config = {"spec_id": 1, "use_caching": False}
         assert to_spark_sql(_item("system.metadata-compaction", {"enable": True, "config": config})) == (
             f"{CALL}.rewrite_manifests(table => 'analytics.sales.orders', spec_id => 1, use_caching => false)"
@@ -144,7 +144,7 @@ class TestMetadataCompaction:
 class TestOrphanFileRemoval:
     LOCATION = "s3://lake/sales/orders"
 
-    def test_maps_age_and_config(self):
+    def test_maps_age_and_config(self) -> None:
         content = {
             "enable": True,
             "max_orphan_file_age_in_days": 30,
@@ -155,12 +155,12 @@ class TestOrphanFileRemoval:
             "older_than => TIMESTAMP '2026-09-27 12:00:00+00:00', prefix_mismatch_mode => 'IGNORE')"
         )
 
-    def test_dry_run(self):
+    def test_dry_run(self) -> None:
         assert to_spark_sql(_item("system.orphan-file-removal", {"enable": True}), dry_run=True) == (
             f"{CALL}.remove_orphan_files(table => 'analytics.sales.orders', dry_run => true)"
         )
 
-    def test_one_statement_per_location_inside_the_table(self):
+    def test_one_statement_per_location_inside_the_table(self) -> None:
         content = {"enable": True, "locations": [f"{self.LOCATION}/data", f"{self.LOCATION}/metadata/"]}
         item = _item("system.orphan-file-removal", content, table_location=f"{self.LOCATION}/")
         assert to_spark_sql(item).split(";\n") == [
@@ -177,7 +177,7 @@ class TestOrphanFileRemoval:
             (f"{LOCATION}/data", None),  # nothing to check against
         ],
     )
-    def test_refuses_locations_outside_the_table(self, location, table_location):
+    def test_refuses_locations_outside_the_table(self, location, table_location) -> None:
         item = _item(
             "system.orphan-file-removal",
             {"enable": True, "locations": [location]},
@@ -186,7 +186,7 @@ class TestOrphanFileRemoval:
         with pytest.raises(PolarisInvalidArgumentError, match="is not inside the table location"):
             to_spark_sql(item)
 
-    def test_age_below_one_day_is_refused(self):
+    def test_age_below_one_day_is_refused(self) -> None:
         # Iceberg refuses older_than less than 24 hours ago.
         with pytest.raises(PolarisInvalidArgumentError, match="at least 1"):
             to_spark_sql(
@@ -198,18 +198,18 @@ class TestUnknownKeys:
     ITEM = _item("system.snapshot-expiry", {"enable": True, "config": {"max_ref_age_days": 3, "key1": "v"}})
 
     @pytest.mark.parametrize("key", ["key1", "max_ref_age_days"])
-    def test_dropped_with_a_warning(self, caplog, key):
+    def test_dropped_with_a_warning(self, caplog, key) -> None:
         assert to_spark_sql(self.ITEM) == f"{CALL}.expire_snapshots(table => 'analytics.sales.orders')"
         assert {
             "event": f"Policy 'p': ignoring config key {key!r}, which expire_snapshots does not support.",
             "log_level": "warning",
         } in caplog
 
-    def test_strict_raises(self):
+    def test_strict_raises(self) -> None:
         with pytest.raises(PolarisInvalidArgumentError, match="expire_snapshots has no setting 'key1'"):
             to_spark_sql(self.ITEM, strict=True)
 
-    def test_a_key_other_types_pass_through_is_unknown_here(self):
+    def test_a_key_other_types_pass_through_is_unknown_here(self) -> None:
         item = _item("system.metadata-compaction", {"enable": True, "config": {"where": "x = 1"}})
         with pytest.raises(PolarisInvalidArgumentError, match="rewrite_manifests has no setting 'where'"):
             to_spark_sql(item, strict=True)
@@ -235,22 +235,22 @@ class TestPolicies:
             ),
         ],
     )
-    def test_refused(self, policy_type, content, kwargs, match):
+    def test_refused(self, policy_type, content, kwargs, match) -> None:
         with pytest.raises(PolarisInvalidArgumentError, match=match):
             to_spark_sql(_item(policy_type, content), **kwargs)
 
-    def test_spark_catalog_names_the_call_and_qualifies_the_table(self):
+    def test_spark_catalog_names_the_call_and_qualifies_the_table(self) -> None:
         assert to_spark_sql(_item("system.snapshot-expiry", {"enable": True}), spark_catalog="polaris") == (
             "CALL polaris.system.expire_snapshots(table => 'polaris.sales.orders')"
         )
 
-    def test_quotes_identifiers_and_qualifies_with_the_spark_catalog(self):
+    def test_quotes_identifiers_and_qualifies_with_the_spark_catalog(self) -> None:
         item = _item("system.data-compaction", {"enable": True})
         item.update(namespace=["sales.eu", "raw"], table="order`s")
         assert to_spark_sql(item, spark_catalog="my-polaris") == (
             "CALL `my-polaris`.system.rewrite_data_files(table => '`my-polaris`.`sales.eu`.raw.`order``s`')"
         )
 
-    def test_escapes_quotes_in_string_values(self):
+    def test_escapes_quotes_in_string_values(self) -> None:
         item = _item("system.data-compaction", {"enable": True, "config": {"where": r"name = 'O\'Hara'"}})
         assert "where => 'name = \\'O\\\\\\'Hara\\''" in to_spark_sql(item)

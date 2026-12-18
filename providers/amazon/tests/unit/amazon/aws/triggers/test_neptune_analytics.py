@@ -39,7 +39,7 @@ TASK_ID = "test-task-id"
 
 
 class TestNeptuneGraphAvailableTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """
         Asserts that the NeptuneGraphAvailableTrigger correctly serializes its arguments
         and classpath.
@@ -56,7 +56,7 @@ class TestNeptuneGraphAvailableTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_waiter")
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.return_value.__aenter__.return_value = "AVAILABLE"
         mock_get_waiter().wait = AsyncMock()
         trigger = NeptuneGraphAvailableTrigger(graph_id=GRAPH_ID)
@@ -69,7 +69,7 @@ class TestNeptuneGraphAvailableTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_waiter")
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_async_conn")
-    async def test_run_failure(self, mock_async_conn, mock_get_waiter):
+    async def test_run_failure(self, mock_async_conn, mock_get_waiter) -> None:
         wait_mock = AsyncMock()
         wait_mock.side_effect = WaiterError(
             name="graph_available",
@@ -88,7 +88,7 @@ class TestNeptuneGraphAvailableTrigger:
 
 
 class TestNeptuneGraphPrivateEndpointAvailableTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """
         Asserts that the NeptuneGraphPrivateEndpointAvailableTrigger correctly serializes its arguments
         and classpath.
@@ -107,7 +107,7 @@ class TestNeptuneGraphPrivateEndpointAvailableTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_waiter")
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.return_value.__aenter__.return_value = "AVAILABLE"
         mock_get_waiter().wait = AsyncMock()
         trigger = NeptuneGraphPrivateEndpointAvailableTrigger(graph_id=GRAPH_ID, vpc_id=VPC_ID)
@@ -120,7 +120,7 @@ class TestNeptuneGraphPrivateEndpointAvailableTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_waiter")
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_async_conn")
-    async def test_run_failure(self, mock_async_conn, mock_get_waiter):
+    async def test_run_failure(self, mock_async_conn, mock_get_waiter) -> None:
         wait_mock = AsyncMock()
         wait_mock.side_effect = WaiterError(
             name="private_graph_endpoint_available",
@@ -139,7 +139,7 @@ class TestNeptuneGraphPrivateEndpointAvailableTrigger:
 
 
 class TestNeptuneGraphPrivateEndpointDeletedTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """
         Asserts that the NeptuneGraphPrivateEndpointDeletedTrigger correctly serializes its arguments
         and classpath.
@@ -162,7 +162,7 @@ class TestNeptuneGraphPrivateEndpointDeletedTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_waiter")
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.return_value.__aenter__.return_value = "DELETED"
         mock_get_waiter().wait = AsyncMock()
         trigger = NeptuneGraphPrivateEndpointDeletedTrigger(
@@ -177,7 +177,7 @@ class TestNeptuneGraphPrivateEndpointDeletedTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_waiter")
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_async_conn")
-    async def test_run_failure(self, mock_async_conn, mock_get_waiter):
+    async def test_run_failure(self, mock_async_conn, mock_get_waiter) -> None:
         wait_mock = AsyncMock()
         wait_mock.side_effect = WaiterError(
             name="private_graph_endpoint_deleted",
@@ -198,7 +198,7 @@ class TestNeptuneGraphPrivateEndpointDeletedTrigger:
 
 
 class TestNeptuneImportTaskCompleteTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """
         Asserts that the NeptuneImportTaskCompleteTrigger correctly serializes its arguments
         and classpath.
@@ -215,7 +215,7 @@ class TestNeptuneImportTaskCompleteTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_waiter")
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.return_value.__aenter__.return_value = "COMPLETED"
         mock_get_waiter().wait = AsyncMock()
         trigger = NeptuneImportTaskCompleteTrigger(import_task_id=TASK_ID)
@@ -228,7 +228,7 @@ class TestNeptuneImportTaskCompleteTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_waiter")
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_async_conn")
-    async def test_run_failure(self, mock_async_conn, mock_get_waiter):
+    async def test_run_failure(self, mock_async_conn, mock_get_waiter) -> None:
         wait_mock = AsyncMock()
         wait_mock.side_effect = WaiterError(
             name="import_task_successful",
@@ -247,7 +247,7 @@ class TestNeptuneImportTaskCompleteTrigger:
 
 
 class TestNeptuneImportTaskCancelledTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """
         Asserts that the NeptuneImportTaskCancelledTrigger correctly serializes its arguments
         and classpath.
@@ -264,7 +264,7 @@ class TestNeptuneImportTaskCancelledTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_waiter")
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.return_value.__aenter__.return_value = "CANCELLED"
         mock_get_waiter().wait = AsyncMock()
         trigger = NeptuneImportTaskCancelledTrigger(task_identifier=TASK_ID)
@@ -277,7 +277,7 @@ class TestNeptuneImportTaskCancelledTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_waiter")
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_async_conn")
-    async def test_run_failure(self, mock_async_conn, mock_get_waiter):
+    async def test_run_failure(self, mock_async_conn, mock_get_waiter) -> None:
         wait_mock = AsyncMock()
         wait_mock.side_effect = WaiterError(
             name="import_task_cancelled",
@@ -296,7 +296,7 @@ class TestNeptuneImportTaskCancelledTrigger:
 
 
 class TestNeptuneGraphDeletedTrigger:
-    def test_serialization(self):
+    def test_serialization(self) -> None:
         """
         Asserts that the NeptuneGraphDeletedTrigger correctly serializes its arguments
         and classpath.
@@ -312,7 +312,7 @@ class TestNeptuneGraphDeletedTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_waiter")
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_async_conn")
-    async def test_run_success(self, mock_async_conn, mock_get_waiter):
+    async def test_run_success(self, mock_async_conn, mock_get_waiter) -> None:
         mock_async_conn.return_value.__aenter__.return_value = "DELETED"
         mock_get_waiter().wait = AsyncMock()
         trigger = NeptuneGraphDeletedTrigger(graph_id=GRAPH_ID)
@@ -325,7 +325,7 @@ class TestNeptuneGraphDeletedTrigger:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_waiter")
     @mock.patch("airflow.providers.amazon.aws.hooks.neptune_analytics.NeptuneAnalyticsHook.get_async_conn")
-    async def test_run_failure(self, mock_async_conn, mock_get_waiter):
+    async def test_run_failure(self, mock_async_conn, mock_get_waiter) -> None:
         wait_mock = AsyncMock()
         wait_mock.side_effect = WaiterError(
             name="graph_deleted",

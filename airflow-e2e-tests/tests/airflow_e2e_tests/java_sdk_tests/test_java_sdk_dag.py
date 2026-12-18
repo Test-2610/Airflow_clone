@@ -235,7 +235,7 @@ def task_state_run() -> _CompletedRun:
 class TestJavaSDKAnnotationExample:
     """Verify the annotation-based Java SDK example executes correctly."""
 
-    def test_java_tasks_execute_successfully(self, annotation_example_run: _CompletedRun):
+    def test_java_tasks_execute_successfully(self, annotation_example_run: _CompletedRun) -> None:
         """Both Java stubs in the annotation example must succeed."""
         for task_id in ("extract", "transform"):
             task_instance = annotation_example_run.get_task_instance(task_id)
@@ -246,7 +246,7 @@ class TestJavaSDKAnnotationExample:
                 f"  all tasks  : {annotation_example_run.ti_states}"
             )
 
-    def test_transform_xcom_is_numeric_timestamp(self, annotation_example_run: _CompletedRun):
+    def test_transform_xcom_is_numeric_timestamp(self, annotation_example_run: _CompletedRun) -> None:
         """The value returned by the Java 'transform' task must be a positive integer."""
         value = annotation_example_run.get_xcom("transform")
         assert isinstance(value, int), (
@@ -269,7 +269,7 @@ class TestJavaSDKAnnotationExample:
             f"  all tasks  : {annotation_example_run.ti_states}"
         )
 
-    def test_concurrent_client_calls_succeed(self, annotation_example_run: _CompletedRun):
+    def test_concurrent_client_calls_succeed(self, annotation_example_run: _CompletedRun) -> None:
         """A Java task calling the client from many threads must succeed."""
         concurrent_ti = annotation_example_run.get_task_instance("concurrent")
 
@@ -280,7 +280,7 @@ class TestJavaSDKAnnotationExample:
             f"  all tasks  : {annotation_example_run.ti_states}"
         )
 
-    def test_load_retried_then_succeeded(self, annotation_example_run: _CompletedRun):
+    def test_load_retried_then_succeeded(self, annotation_example_run: _CompletedRun) -> None:
         """``load`` fails once (UP_FOR_RETRY) then succeeds on the second attempt.
 
         The Java coordinator must return ``RetryTask`` (not terminal ``FAILED``)
@@ -300,7 +300,7 @@ class TestJavaSDKAnnotationExample:
             f"try_number={load_ti.get('try_number')!r}, ti: {load_ti}"
         )
 
-    def test_application_logs_preserve_their_level(self, annotation_example_run: _CompletedRun):
+    def test_application_logs_preserve_their_level(self, annotation_example_run: _CompletedRun) -> None:
         """A Java task's SLF4J ``logger.info`` must reach the UI as INFO, not ERROR.
 
         Without the SDK's SLF4J binding the application's logs fall through to
@@ -397,7 +397,7 @@ class TestJavaSDKVariableWrite:
     so both paths go through the supervisor and the Task Execution API.
     """
 
-    def test_variable_written_by_java_task_is_readable(self, variable_write_run: _CompletedRun):
+    def test_variable_written_by_java_task_is_readable(self, variable_write_run: _CompletedRun) -> None:
         """The value and description set from Java are visible through the REST API."""
         ti = variable_write_run.get_task_instance("write_and_delete")
         assert ti.get("state") == "success", (
@@ -415,7 +415,7 @@ class TestJavaSDKVariableWrite:
             f"java_e2e_variable should carry the description set from Java, got {variable!r}"
         )
 
-    def test_scratch_variable_deleted_by_java_task_is_gone(self, variable_write_run: _CompletedRun):
+    def test_scratch_variable_deleted_by_java_task_is_gone(self, variable_write_run: _CompletedRun) -> None:
         """A Variable written and then deleted from Java no longer exists."""
         ti = variable_write_run.get_task_instance("write_and_delete")
         assert ti.get("state") == "success", (
@@ -450,7 +450,7 @@ class TestJavaSDKStopRequest:
             pytest.param(_ON_KILL_DAG_ID, _ON_KILL_TASK_ID, [_ON_KILL_EVENT, _STOPPING_EVENT], id="on-kill"),
         ],
     )
-    def test_running_task_stops_at_airflows_request(self, dag_id, task_id, expected_events):
+    def test_running_task_stops_at_airflows_request(self, dag_id, task_id, expected_events) -> None:
         client = AirflowClient()
         run_id = client.trigger_dag(dag_id, json={"logical_date": datetime.now(UTC).isoformat()})[
             "dag_run_id"
@@ -495,7 +495,7 @@ def _get_task_state(client: AirflowClient, dag_id: str, run_id: str, task_id: st
 class TestJavaSDKInterfaceExample:
     """Verify tasks written against ``InputTask`` receive their bound arguments."""
 
-    def test_input_tasks_receive_their_bound_arguments(self, interface_example_run: _CompletedRun):
+    def test_input_tasks_receive_their_bound_arguments(self, interface_example_run: _CompletedRun) -> None:
         """``transform`` and ``summarize`` implement ``InputTask``, so reaching ``success``
         proves the supervisor's bindings arrived: ``transform`` binds the ``extract`` XCom
         onto its bundle's ``extracted`` field, and ``summarize`` throws unless its bundle
@@ -513,7 +513,7 @@ class TestJavaSDKInterfaceExample:
 class TestJavaSDKXComCastingExample:
     """Verify numeric XCom values are cast across declared Java types."""
 
-    def test_numeric_xcom_casting(self, xcom_casting_example_run: _CompletedRun):
+    def test_numeric_xcom_casting(self, xcom_casting_example_run: _CompletedRun) -> None:
         """Numeric XComs are read across declared types (int -> long -> double, and a wire
         double back as a float), a boxed param stays null when its XCom is absent, and a
         ``List<Double>`` param keeps its element type over a literal list of integers."""
@@ -537,7 +537,7 @@ _SPARK_EXPECTED_TOTAL_REVENUE = 1000
 class TestJavaSDKScalaSparkExample:
     """Verify the Scala + Apache Spark ETL example bundle executes correctly."""
 
-    def test_spark_etl_pipeline(self, scala_spark_example_run: _CompletedRun):
+    def test_spark_etl_pipeline(self, scala_spark_example_run: _CompletedRun) -> None:
         """The three Scala Spark stubs run in order and pass scalar results via XCom.
 
         Each runs in its own JVM through ``JavaCoordinator`` with real Spark.
@@ -587,24 +587,24 @@ class TestJavaSDKTaskStateStore:
             f"  all tasks  : {run.ti_states}"
         )
 
-    def test_never_expire_key_holds_run_id(self, task_state_run: _CompletedRun):
+    def test_never_expire_key_holds_run_id(self, task_state_run: _CompletedRun) -> None:
         self._assert_task_succeeded(task_state_run)
         entry = task_state_run.get_task_state_store(_TASK_STATE_TASK_ID, "java_e2e_run_id")
         assert entry.get("value") == task_state_run.run_id, entry
         assert entry.get("expires_at") is None, entry
 
-    def test_structured_value_roundtrips(self, task_state_run: _CompletedRun):
+    def test_structured_value_roundtrips(self, task_state_run: _CompletedRun) -> None:
         self._assert_task_succeeded(task_state_run)
         entry = task_state_run.get_task_state_store(_TASK_STATE_TASK_ID, "java_e2e_counter")
         assert entry.get("value") == {"processed": 3, "cursor": "abc-123"}, entry
 
-    def test_deleted_key_is_gone(self, task_state_run: _CompletedRun):
+    def test_deleted_key_is_gone(self, task_state_run: _CompletedRun) -> None:
         self._assert_task_succeeded(task_state_run)
         with pytest.raises(requests.HTTPError) as excinfo:
             task_state_run.get_task_state_store(_TASK_STATE_TASK_ID, "java_e2e_scratch")
         assert excinfo.value.response.status_code == HTTPStatus.NOT_FOUND
 
-    def test_default_retention_applied(self, task_state_run: _CompletedRun):
+    def test_default_retention_applied(self, task_state_run: _CompletedRun) -> None:
         self._assert_task_succeeded(task_state_run)
         entry = task_state_run.get_task_state_store(_TASK_STATE_TASK_ID, "java_e2e_retained")
         assert entry.get("expires_at") is not None, entry

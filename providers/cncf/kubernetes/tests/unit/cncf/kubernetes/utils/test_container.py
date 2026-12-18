@@ -41,7 +41,7 @@ from airflow.providers.cncf.kubernetes.utils.container import (
         container_is_wait,
     ],
 )
-def test_container_without_state_does_not_match(check_state):
+def test_container_without_state_does_not_match(check_state) -> None:
     pod = k8s.V1Pod(
         status=k8s.V1PodStatus(
             container_statuses=[
@@ -59,7 +59,7 @@ def test_container_without_state_does_not_match(check_state):
     ("container_state", "expected_is_terminated"),
     [("waiting", False), ("running", False), ("terminated", True)],
 )
-def test_container_is_terminated_with_waiting_state(container_state, expected_is_terminated):
+def test_container_is_terminated_with_waiting_state(container_state, expected_is_terminated) -> None:
     container_status = MagicMock()
     container_status.configure_mock(
         **{
@@ -126,7 +126,7 @@ def params_for_test_container_is_running():
 
 
 @pytest.mark.parametrize(("remote_pod", "result"), params_for_test_container_is_running())
-def test_container_is_running(remote_pod, result):
+def test_container_is_running(remote_pod, result) -> None:
     """The `container_is_running` function is designed to handle an assortment of bad objects
     returned from `read_pod`.  E.g. a None object, an object `e` such that `e.status` is None,
     an object `e` such that `e.status.container_statuses` is None, and so on.  This test
@@ -191,7 +191,7 @@ def params_for_test_container_is_succeeded():
 
 
 @pytest.mark.parametrize(("remote_pod", "result"), params_for_test_container_is_succeeded())
-def test_container_is_succeeded(remote_pod, result):
+def test_container_is_succeeded(remote_pod, result) -> None:
     """The `container_is_succeeded` function is designed to handle an assortment of bad objects
     returned from `read_pod`.  E.g. a None object, an object `e` such that `e.status` is None,
     an object `e` such that `e.status.container_statuses` is None, and so on.  This test

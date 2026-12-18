@@ -61,7 +61,7 @@ def build_client_from_kwargs(**kwargs):
 
 class TestGetExecutorKubeClient:
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.get_kube_client", autospec=True)
-    def test_without_factory_uses_default_client(self, mock_get_kube_client):
+    def test_without_factory_uses_default_client(self, mock_get_kube_client) -> None:
         client = _get_executor_kube_client()
 
         assert client is mock_get_kube_client.return_value
@@ -69,7 +69,7 @@ class TestGetExecutorKubeClient:
 
     @conf_vars({("kubernetes_executor", "client_factory"): f"{__name__}.build_fake_client"})
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.get_kube_client", autospec=True)
-    def test_factory_replaces_default_client(self, mock_get_kube_client):
+    def test_factory_replaces_default_client(self, mock_get_kube_client) -> None:
         client = _get_executor_kube_client()
 
         assert client == FACTORY_MARKER
@@ -77,7 +77,7 @@ class TestGetExecutorKubeClient:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="team config requires Airflow 3.2+")
     @conf_vars({("kubernetes_executor", "client_factory"): f"{__name__}.build_other_client"})
-    def test_team_factory_takes_precedence_over_the_global_one(self, monkeypatch):
+    def test_team_factory_takes_precedence_over_the_global_one(self, monkeypatch) -> None:
         monkeypatch.setenv(
             "AIRFLOW__TEAM_A___KUBERNETES_EXECUTOR__CLIENT_FACTORY", f"{__name__}.build_fake_client"
         )
@@ -108,7 +108,7 @@ class TestGetExecutorKubeClient:
             ),
         ],
     )
-    def test_factory_is_told_the_team(self, factory, team_name, expected, monkeypatch):
+    def test_factory_is_told_the_team(self, factory, team_name, expected, monkeypatch) -> None:
         if team_name and not AIRFLOW_V_3_2_PLUS:
             pytest.skip("team config requires Airflow 3.2+")
         team_prefix = f"{team_name.upper()}___" if team_name else ""
@@ -119,7 +119,7 @@ class TestGetExecutorKubeClient:
         assert _get_executor_kube_client(team_name=team_name) == expected
 
     @conf_vars({("kubernetes_executor", "client_factory"): f"{__name__}.build_other_client"})
-    def test_executor_factory_takes_precedence_over_the_config(self):
+    def test_executor_factory_takes_precedence_over_the_config(self) -> None:
         client = _get_executor_kube_client(
             team_name="team_a", executor_client_factory=f"{__name__}.build_team_client"
         )
@@ -127,7 +127,7 @@ class TestGetExecutorKubeClient:
         assert client == (FACTORY_MARKER, "team_a")
 
     @conf_vars({("kubernetes_executor", "client_factory"): "no.such.module.build_client"})
-    def test_unimportable_factory_raises(self):
+    def test_unimportable_factory_raises(self) -> None:
         with pytest.raises(AirflowConfigException):
             _get_executor_kube_client()
 
@@ -135,7 +135,7 @@ class TestGetExecutorKubeClient:
 class TestGetExecutorAsyncKubeClient:
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.get_async_kube_client", autospec=True)
-    async def test_without_factory_uses_default_client(self, mock_get_async_kube_client):
+    async def test_without_factory_uses_default_client(self, mock_get_async_kube_client) -> None:
         client = await _get_executor_async_kube_client()
 
         assert client is mock_get_async_kube_client.return_value
@@ -144,14 +144,14 @@ class TestGetExecutorAsyncKubeClient:
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="team config requires Airflow 3.2+")
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.get_async_kube_client", autospec=True)
-    async def test_team_without_factory_gets_its_own_default_client(self, mock_get_async_kube_client):
+    async def test_team_without_factory_gets_its_own_default_client(self, mock_get_async_kube_client) -> None:
         await _get_executor_async_kube_client(team_name="team_b")
 
         mock_get_async_kube_client.assert_awaited_once_with(team_name="team_b")
 
     @pytest.mark.asyncio
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.get_async_kube_client", autospec=True)
-    async def test_async_factory_replaces_default_client(self, mock_get_async_kube_client):
+    async def test_async_factory_replaces_default_client(self, mock_get_async_kube_client) -> None:
         with conf_vars({("kubernetes_executor", "async_client_factory"): f"{__name__}.build_fake_client"}):
             client = await _get_executor_async_kube_client()
 
@@ -160,7 +160,7 @@ class TestGetExecutorAsyncKubeClient:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="team config requires Airflow 3.2+")
     @pytest.mark.asyncio
-    async def test_team_async_factory_takes_precedence_over_the_global_one(self, monkeypatch):
+    async def test_team_async_factory_takes_precedence_over_the_global_one(self, monkeypatch) -> None:
         monkeypatch.setenv(
             "AIRFLOW__TEAM_A___KUBERNETES_EXECUTOR__ASYNC_CLIENT_FACTORY",
             f"{__name__}.build_fake_client",
@@ -172,7 +172,7 @@ class TestGetExecutorAsyncKubeClient:
 
     @pytest.mark.skipif(not AIRFLOW_V_3_2_PLUS, reason="team config requires Airflow 3.2+")
     @pytest.mark.asyncio
-    async def test_async_factory_is_told_the_team(self, monkeypatch):
+    async def test_async_factory_is_told_the_team(self, monkeypatch) -> None:
         monkeypatch.setenv(
             "AIRFLOW__TEAM_A___KUBERNETES_EXECUTOR__ASYNC_CLIENT_FACTORY", f"{__name__}.build_team_client"
         )
@@ -180,7 +180,7 @@ class TestGetExecutorAsyncKubeClient:
         assert await _get_executor_async_kube_client(team_name="team_a") == (FACTORY_MARKER, "team_a")
 
     @pytest.mark.asyncio
-    async def test_executor_async_factory_takes_precedence_over_the_config(self):
+    async def test_executor_async_factory_takes_precedence_over_the_config(self) -> None:
         with conf_vars({("kubernetes_executor", "async_client_factory"): f"{__name__}.build_other_client"}):
             client = await _get_executor_async_kube_client(
                 team_name="team_a", executor_client_factory=f"{__name__}.build_team_client"
@@ -192,7 +192,7 @@ class TestGetExecutorAsyncKubeClient:
 class TestGetAsyncKubeClient:
     @pytest.mark.asyncio
     @mock.patch("kubernetes_asyncio.config.load_incluster_config")
-    async def test_wraps_client_with_request_timeout(self, mock_load_incluster):
+    async def test_wraps_client_with_request_timeout(self, mock_load_incluster) -> None:
         """The async client carries the shared client-side request-timeout wrapper."""
         with conf_vars(
             {("kubernetes_executor", "verify_ssl"): "True", ("kubernetes_executor", "ssl_ca_cert"): ""}
@@ -270,11 +270,11 @@ class TestGetRequestTimeout:
             (600, 600 + API_TIMEOUT_OFFSET_SERVER_SIDE),
         ],
     )
-    def test_client_side_timeout_stays_above_server_side_timeout(self, timeout_seconds, expected):
+    def test_client_side_timeout_stays_above_server_side_timeout(self, timeout_seconds, expected) -> None:
         assert _get_request_timeout(timeout_seconds) == expected
 
 
-def test_get_default_configuration_returns_fresh_copy():
+def test_get_default_configuration_returns_fresh_copy() -> None:
     configuration = _get_default_configuration()
 
     assert isinstance(configuration, Configuration)
@@ -282,7 +282,7 @@ def test_get_default_configuration_returns_fresh_copy():
 
 
 class TestTimeoutK8sApiClient:
-    def test_disable_verify_ssl_turns_off_tls_check_on_given_configuration(self):
+    def test_disable_verify_ssl_turns_off_tls_check_on_given_configuration(self) -> None:
         configuration = Configuration()
         configuration.verify_ssl = True
 
@@ -290,7 +290,7 @@ class TestTimeoutK8sApiClient:
 
         assert client.configuration.verify_ssl is False
 
-    def test_verify_ssl_kept_by_default(self):
+    def test_verify_ssl_kept_by_default(self) -> None:
         configuration = Configuration()
         configuration.verify_ssl = True
 
@@ -299,13 +299,13 @@ class TestTimeoutK8sApiClient:
         assert client.configuration.verify_ssl is True
 
     @mock.patch("kubernetes.client.ApiClient.call_api", autospec=True)
-    def test_call_api_replaces_explicit_none_request_timeout(self, mock_call_api):
+    def test_call_api_replaces_explicit_none_request_timeout(self, mock_call_api) -> None:
         _TimeoutK8sApiClient(Configuration()).call_api("/api", "GET", _request_timeout=None)
 
         assert mock_call_api.call_args.kwargs["_request_timeout"] == API_TIMEOUT
 
     @mock.patch("kubernetes.client.ApiClient.call_api", autospec=True)
-    def test_call_api_keeps_explicit_request_timeout(self, mock_call_api):
+    def test_call_api_keeps_explicit_request_timeout(self, mock_call_api) -> None:
         _TimeoutK8sApiClient(Configuration()).call_api("/api", "GET", _request_timeout=42)
 
         assert mock_call_api.call_args.kwargs["_request_timeout"] == 42

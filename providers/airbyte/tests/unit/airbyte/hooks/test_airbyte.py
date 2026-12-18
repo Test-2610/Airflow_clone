@@ -97,7 +97,7 @@ class TestAirbyteHook:
         return response
 
     @mock.patch("airbyte_api.jobs.Jobs.create_job")
-    def test_submit_sync_connection(self, create_job_mock):
+    def test_submit_sync_connection(self, create_job_mock) -> None:
         mock_response = mock.Mock()
         mock_response.job_response = self._mock_sync_conn_success_response_body
         create_job_mock.return_value = mock_response
@@ -106,7 +106,7 @@ class TestAirbyteHook:
         assert resp == self._mock_sync_conn_success_response_body
 
     @mock.patch("airbyte_api.jobs.Jobs.create_job")
-    def test_submit_reset_connection(self, create_job_mock):
+    def test_submit_reset_connection(self, create_job_mock) -> None:
         mock_response = mock.Mock()
         mock_response.job_response = self._mock_reset_conn_success_response_body
         create_job_mock.return_value = mock_response
@@ -115,7 +115,7 @@ class TestAirbyteHook:
         assert resp == self._mock_reset_conn_success_response_body
 
     @mock.patch("airbyte_api.jobs.Jobs.get_job")
-    def test_get_job_status(self, get_job_mock):
+    def test_get_job_status(self, get_job_mock) -> None:
         mock_response = mock.AsyncMock()
         mock_response.job_response = JobResponse(
             connection_id="connection-mock",
@@ -129,7 +129,7 @@ class TestAirbyteHook:
         assert resp == JobStatusEnum.RUNNING
 
     @mock.patch("airbyte_api.jobs.Jobs.cancel_job")
-    def test_cancel_job(self, cancel_job_mock):
+    def test_cancel_job(self, cancel_job_mock) -> None:
         mock_response = mock.Mock()
         mock_response.job_response = JobResponse(
             connection_id="connection-mock",
@@ -144,13 +144,13 @@ class TestAirbyteHook:
         assert resp.status == JobStatusEnum.CANCELLED
 
     @mock.patch("airbyte_api.jobs.Jobs.get_job")
-    def test_wait_for_job_succeeded(self, mock_get_job):
+    def test_wait_for_job_succeeded(self, mock_get_job) -> None:
         mock_get_job.side_effect = [self.return_value_get_job(JobStatusEnum.SUCCEEDED)]
         self.hook.wait_for_job(job_id=self.job_id, wait_seconds=0)
         mock_get_job.assert_called_once_with(request=GetJobRequest(job_id=self.job_id))
 
     @mock.patch("airbyte_api.jobs.Jobs.get_job")
-    def test_wait_for_job_error(self, mock_get_job):
+    def test_wait_for_job_error(self, mock_get_job) -> None:
         mock_get_job.side_effect = [
             self.return_value_get_job(JobStatusEnum.RUNNING),
             self.return_value_get_job(JobStatusEnum.FAILED),
@@ -165,7 +165,7 @@ class TestAirbyteHook:
         mock_get_job.assert_has_calls(calls)
 
     @mock.patch("airbyte_api.jobs.Jobs.get_job")
-    def test_wait_for_job_incomplete_succeeded(self, mock_get_job):
+    def test_wait_for_job_incomplete_succeeded(self, mock_get_job) -> None:
         mock_get_job.side_effect = [
             self.return_value_get_job(JobStatusEnum.INCOMPLETE),
             self.return_value_get_job(JobStatusEnum.SUCCEEDED),
@@ -180,7 +180,7 @@ class TestAirbyteHook:
 
     @mock.patch("airbyte_api.jobs.Jobs.get_job")
     @mock.patch("airbyte_api.jobs.Jobs.cancel_job")
-    def test_wait_for_job_timeout(self, mock_cancel_job, mock_get_job):
+    def test_wait_for_job_timeout(self, mock_cancel_job, mock_get_job) -> None:
         mock_get_job.side_effect = [
             self.return_value_get_job(JobStatusEnum.PENDING),
             self.return_value_get_job(JobStatusEnum.RUNNING),
@@ -198,7 +198,7 @@ class TestAirbyteHook:
         assert mock_cancel_job.mock_calls == cancel_calls
 
     @mock.patch("airbyte_api.jobs.Jobs.get_job")
-    def test_wait_for_job_state_unrecognized(self, mock_get_job):
+    def test_wait_for_job_state_unrecognized(self, mock_get_job) -> None:
         mock_get_job.side_effect = [
             self.return_value_get_job(JobStatusEnum.RUNNING),
             self.return_value_get_job("UNRECOGNIZED"),
@@ -213,7 +213,7 @@ class TestAirbyteHook:
         mock_get_job.assert_has_calls(calls)
 
     @mock.patch("airbyte_api.jobs.Jobs.get_job")
-    def test_wait_for_job_cancelled(self, mock_get_job):
+    def test_wait_for_job_cancelled(self, mock_get_job) -> None:
         mock_get_job.side_effect = [
             self.return_value_get_job(JobStatusEnum.RUNNING),
             self.return_value_get_job(JobStatusEnum.CANCELLED),
@@ -228,7 +228,7 @@ class TestAirbyteHook:
         mock_get_job.assert_has_calls(calls)
 
     @mock.patch("airbyte_api.health.Health.get_health_check")
-    def test_connection_success(self, mock_get_health_check):
+    def test_connection_success(self, mock_get_health_check) -> None:
         mock_response = mock.Mock()
         mock_response.status_code = 200
         mock_get_health_check.return_value = mock_response
@@ -238,7 +238,7 @@ class TestAirbyteHook:
         assert msg == "Connection successfully tested"
 
     @mock.patch("airbyte_api.health.Health.get_health_check")
-    def test_connection_failure(self, mock_get_health_check):
+    def test_connection_failure(self, mock_get_health_check) -> None:
         mock_response = mock.Mock()
         mock_response.status_code = 502
         mock_response.raw_response = '{"message": "internal server error"}'
@@ -248,7 +248,7 @@ class TestAirbyteHook:
         assert status is False
         assert msg == '{"message": "internal server error"}'
 
-    def test_create_api_session_with_proxy(self):
+    def test_create_api_session_with_proxy(self) -> None:
         """Test that proxy settings produce an httpx.Client with per-scheme transport mounts."""
         hook = AirbyteHook(airbyte_conn_id=self.airbyte_conn_id_with_proxy)
 
@@ -291,7 +291,7 @@ class TestAirbyteHook:
         assert client.timeout == httpx.Timeout(expected_timeout)
         assert client.follow_redirects is True
 
-    def test_create_api_session_timeout_with_proxy(self, create_connection_without_db):
+    def test_create_api_session_timeout_with_proxy(self, create_connection_without_db) -> None:
         create_connection_without_db(
             Connection(
                 conn_id="airbyte_conn_id_test_timeout_proxy",
@@ -323,7 +323,7 @@ class TestAirbyteHook:
         with pytest.raises(ValueError, match="Invalid Airbyte API request timeout"):
             AirbyteHook(airbyte_conn_id="airbyte_conn_id_test_bad_timeout")
 
-    def test_create_api_session_without_credentials(self):
+    def test_create_api_session_without_credentials(self) -> None:
         """Test that a session without OAuth credentials creates an unauthenticated client."""
         # The default connection (self.airbyte_conn_id) has no login/password
         hook = AirbyteHook(airbyte_conn_id=self.airbyte_conn_id)
@@ -331,7 +331,7 @@ class TestAirbyteHook:
         # SDK should have been created with security=None
         assert hook.airbyte_api.sdk_configuration.security is None
 
-    def test_create_api_session_with_credentials(self):
+    def test_create_api_session_with_credentials(self) -> None:
         """Test that a session with OAuth credentials uses client_credentials auth."""
         hook = AirbyteHook(airbyte_conn_id=self.airbyte_conn_id_with_credentials)
         assert hook.airbyte_api is not None
@@ -342,7 +342,7 @@ class TestAirbyteHook:
         assert security.client_credentials.client_secret == "test-client-secret"
 
     @mock.patch("airbyte_api.jobs.Jobs.create_job")
-    def test_submit_sync_connection_without_credentials(self, create_job_mock):
+    def test_submit_sync_connection_without_credentials(self, create_job_mock) -> None:
         """Test that sync submission works without OAuth credentials."""
         mock_response = mock.Mock()
         mock_response.job_response = self._mock_sync_conn_success_response_body
@@ -352,7 +352,7 @@ class TestAirbyteHook:
         resp = self.hook.submit_sync_connection(connection_id=self.connection_id)
         assert resp == self._mock_sync_conn_success_response_body
 
-    def test_get_ui_field_behaviour(self):
+    def test_get_ui_field_behaviour(self) -> None:
         """
         Test the UI field behavior configuration for Airbyte connections.
         """

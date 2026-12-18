@@ -96,7 +96,7 @@ class TestDataplexHook:
             )
 
     @mock.patch(DATAPLEX_HOOK_CLIENT)
-    def test_create_task(self, mock_client):
+    def test_create_task(self, mock_client) -> None:
         self.hook.create_task(
             project_id=PROJECT_ID,
             region=REGION,
@@ -119,7 +119,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_HOOK_CLIENT)
-    def test_delete_task(self, mock_client):
+    def test_delete_task(self, mock_client) -> None:
         self.hook.delete_task(
             project_id=PROJECT_ID, region=REGION, lake_id=LAKE_ID, dataplex_task_id=DATAPLEX_TASK_ID
         )
@@ -135,7 +135,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_HOOK_CLIENT)
-    def test_list_tasks(self, mock_client):
+    def test_list_tasks(self, mock_client) -> None:
         self.hook.list_tasks(project_id=PROJECT_ID, region=REGION, lake_id=LAKE_ID)
 
         parent = f"projects/{PROJECT_ID}/locations/{REGION}/lakes/{LAKE_ID}"
@@ -153,7 +153,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_HOOK_CLIENT)
-    def test_get_task(self, mock_client):
+    def test_get_task(self, mock_client) -> None:
         self.hook.get_task(
             project_id=PROJECT_ID, region=REGION, lake_id=LAKE_ID, dataplex_task_id=DATAPLEX_TASK_ID
         )
@@ -169,7 +169,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_HOOK_CLIENT)
-    def test_create_lake(self, mock_client):
+    def test_create_lake(self, mock_client) -> None:
         self.hook.create_lake(
             project_id=PROJECT_ID,
             region=REGION,
@@ -191,7 +191,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_HOOK_CLIENT)
-    def test_delete_lake(self, mock_client):
+    def test_delete_lake(self, mock_client) -> None:
         self.hook.delete_lake(project_id=PROJECT_ID, region=REGION, lake_id=LAKE_ID)
 
         name = f"projects/{PROJECT_ID}/locations/{REGION}/lakes/{LAKE_ID}"
@@ -205,7 +205,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_HOOK_CLIENT)
-    def test_get_lake(self, mock_client):
+    def test_get_lake(self, mock_client) -> None:
         self.hook.get_lake(project_id=PROJECT_ID, region=REGION, lake_id=LAKE_ID)
 
         name = f"projects/{PROJECT_ID}/locations/{REGION}/lakes/{LAKE_ID}/"
@@ -219,7 +219,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_HOOK_CLIENT)
-    def test_create_zone(self, mock_client):
+    def test_create_zone(self, mock_client) -> None:
         self.hook.create_zone(project_id=PROJECT_ID, region=REGION, lake_id=LAKE_ID, zone_id=ZONE_ID, body={})
 
         mock_client.return_value.create_zone.assert_called_once_with(
@@ -234,7 +234,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_HOOK_CLIENT)
-    def test_delete_zone(self, mock_client):
+    def test_delete_zone(self, mock_client) -> None:
         self.hook.delete_zone(project_id=PROJECT_ID, region=REGION, lake_id=LAKE_ID, zone_id=ZONE_ID)
 
         mock_client.return_value.delete_zone.assert_called_once_with(
@@ -247,7 +247,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_HOOK_CLIENT)
-    def test_create_asset(self, mock_client):
+    def test_create_asset(self, mock_client) -> None:
         self.hook.create_asset(
             project_id=PROJECT_ID,
             region=REGION,
@@ -269,7 +269,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_HOOK_CLIENT)
-    def test_delete_asset(self, mock_client):
+    def test_delete_asset(self, mock_client) -> None:
         self.hook.delete_asset(
             project_id=PROJECT_ID, region=REGION, lake_id=LAKE_ID, zone_id=ZONE_ID, asset_id=ASSET_ID
         )
@@ -284,7 +284,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_HOOK_DS_CLIENT)
-    def test_create_data_scan(self, mock_client):
+    def test_create_data_scan(self, mock_client) -> None:
         self.hook.create_data_scan(project_id=PROJECT_ID, region=REGION, data_scan_id=DATA_SCAN_ID, body={})
 
         mock_client.return_value.create_data_scan.assert_called_once_with(
@@ -295,7 +295,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_HOOK_DS_CLIENT)
-    def test_run_data_scan(self, mock_client):
+    def test_run_data_scan(self, mock_client) -> None:
         self.hook.run_data_scan(project_id=PROJECT_ID, region=REGION, data_scan_id=DATA_SCAN_ID)
 
         mock_client.return_value.run_data_scan.assert_called_once_with(
@@ -308,7 +308,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_HOOK_DS_CLIENT)
-    def test_get_data_scan_job(self, mock_client):
+    def test_get_data_scan_job(self, mock_client) -> None:
         self.hook.get_data_scan_job(
             project_id=PROJECT_ID, region=REGION, job_id=JOB_ID, data_scan_id=DATA_SCAN_ID
         )
@@ -321,7 +321,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_HOOK_DS_CLIENT)
-    def test_delete_data_scan(self, mock_client):
+    def test_delete_data_scan(self, mock_client) -> None:
         self.hook.delete_data_scan(project_id=PROJECT_ID, region=REGION, data_scan_id=DATA_SCAN_ID)
 
         mock_client.return_value.delete_data_scan.assert_called_once_with(
@@ -334,7 +334,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_HOOK_DS_CLIENT)
-    def test_get_data_scan(self, mock_client):
+    def test_get_data_scan(self, mock_client) -> None:
         self.hook.get_data_scan(project_id=PROJECT_ID, region=REGION, data_scan_id=DATA_SCAN_ID)
 
         mock_client.return_value.get_data_scan.assert_called_once_with(
@@ -345,7 +345,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_CATALOG_HOOK_CLIENT)
-    def test_create_entry_group(self, mock_client):
+    def test_create_entry_group(self, mock_client) -> None:
         mock_common_location_path = mock_client.return_value.common_location_path
         mock_common_location_path.return_value = COMMON_PARENT
         self.hook.create_entry_group(
@@ -368,7 +368,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_CATALOG_HOOK_CLIENT)
-    def test_delete_entry_group(self, mock_client):
+    def test_delete_entry_group(self, mock_client) -> None:
         mock_common_location_path = mock_client.return_value.entry_group_path
         mock_common_location_path.return_value = ENTRY_GROUP_PARENT
         self.hook.delete_entry_group(project_id=PROJECT_ID, location=LOCATION, entry_group_id=ENTRY_GROUP_ID)
@@ -383,7 +383,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_CATALOG_HOOK_CLIENT)
-    def test_list_entry_groups(self, mock_client):
+    def test_list_entry_groups(self, mock_client) -> None:
         mock_common_location_path = mock_client.return_value.common_location_path
         mock_common_location_path.return_value = COMMON_PARENT
         self.hook.list_entry_groups(
@@ -407,7 +407,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_CATALOG_HOOK_CLIENT)
-    def test_get_entry_group(self, mock_client):
+    def test_get_entry_group(self, mock_client) -> None:
         mock_common_location_path = mock_client.return_value.entry_group_path
         mock_common_location_path.return_value = ENTRY_GROUP_PARENT
         self.hook.get_entry_group(project_id=PROJECT_ID, location=LOCATION, entry_group_id=ENTRY_GROUP_ID)
@@ -422,7 +422,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_CATALOG_HOOK_CLIENT)
-    def test_update_entry_group(self, mock_client):
+    def test_update_entry_group(self, mock_client) -> None:
         mock_common_location_path = mock_client.return_value.entry_group_path
         mock_common_location_path.return_value = ENTRY_GROUP_PARENT
         self.hook.update_entry_group(
@@ -446,7 +446,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_CATALOG_HOOK_CLIENT)
-    def test_create_entry_type(self, mock_client):
+    def test_create_entry_type(self, mock_client) -> None:
         mock_common_location_path = mock_client.return_value.common_location_path
         mock_common_location_path.return_value = COMMON_PARENT
         self.hook.create_entry_type(
@@ -469,7 +469,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_CATALOG_HOOK_CLIENT)
-    def test_delete_entry_type(self, mock_client):
+    def test_delete_entry_type(self, mock_client) -> None:
         mock_common_location_path = mock_client.return_value.entry_type_path
         mock_common_location_path.return_value = ENTRY_TYPE_PARENT
         self.hook.delete_entry_type(project_id=PROJECT_ID, location=LOCATION, entry_type_id=ENTRY_TYPE_ID)
@@ -484,7 +484,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_CATALOG_HOOK_CLIENT)
-    def test_list_entry_types(self, mock_client):
+    def test_list_entry_types(self, mock_client) -> None:
         mock_common_location_path = mock_client.return_value.common_location_path
         mock_common_location_path.return_value = COMMON_PARENT
         self.hook.list_entry_types(
@@ -508,7 +508,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_CATALOG_HOOK_CLIENT)
-    def test_get_entry_type(self, mock_client):
+    def test_get_entry_type(self, mock_client) -> None:
         mock_common_location_path = mock_client.return_value.entry_type_path
         mock_common_location_path.return_value = ENTRY_TYPE_PARENT
         self.hook.get_entry_type(project_id=PROJECT_ID, location=LOCATION, entry_type_id=ENTRY_TYPE_ID)
@@ -523,7 +523,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_CATALOG_HOOK_CLIENT)
-    def test_update_entry_type(self, mock_client):
+    def test_update_entry_type(self, mock_client) -> None:
         mock_common_location_path = mock_client.return_value.entry_type_path
         mock_common_location_path.return_value = ENTRY_TYPE_PARENT
         self.hook.update_entry_type(
@@ -547,7 +547,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_CATALOG_HOOK_CLIENT)
-    def test_create_aspect_type(self, mock_client):
+    def test_create_aspect_type(self, mock_client) -> None:
         mock_common_location_path = mock_client.return_value.common_location_path
         mock_common_location_path.return_value = COMMON_PARENT
         self.hook.create_aspect_type(
@@ -570,7 +570,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_CATALOG_HOOK_CLIENT)
-    def test_delete_aspect_type(self, mock_client):
+    def test_delete_aspect_type(self, mock_client) -> None:
         mock_common_location_path = mock_client.return_value.aspect_type_path
         mock_common_location_path.return_value = ASPECT_TYPE_PARENT
         self.hook.delete_aspect_type(project_id=PROJECT_ID, location=LOCATION, aspect_type_id=ASPECT_TYPE_ID)
@@ -585,7 +585,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_CATALOG_HOOK_CLIENT)
-    def test_list_aspect_types(self, mock_client):
+    def test_list_aspect_types(self, mock_client) -> None:
         mock_common_location_path = mock_client.return_value.common_location_path
         mock_common_location_path.return_value = COMMON_PARENT
         self.hook.list_aspect_types(
@@ -609,7 +609,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_CATALOG_HOOK_CLIENT)
-    def test_get_aspect_type(self, mock_client):
+    def test_get_aspect_type(self, mock_client) -> None:
         mock_common_location_path = mock_client.return_value.aspect_type_path
         mock_common_location_path.return_value = ASPECT_TYPE_PARENT
         self.hook.get_aspect_type(project_id=PROJECT_ID, location=LOCATION, aspect_type_id=ASPECT_TYPE_ID)
@@ -624,7 +624,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_CATALOG_HOOK_CLIENT)
-    def test_update_aspect_type(self, mock_client):
+    def test_update_aspect_type(self, mock_client) -> None:
         mock_common_location_path = mock_client.return_value.entry_type_path
         mock_common_location_path.return_value = ENTRY_TYPE_PARENT
         self.hook.update_entry_type(
@@ -648,7 +648,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_CATALOG_HOOK_CLIENT)
-    def test_create_entry(self, mock_client):
+    def test_create_entry(self, mock_client) -> None:
         mock_common_location_path = mock_client.return_value.entry_group_path
         mock_common_location_path.return_value = ENTRY_GROUP_PARENT
         self.hook.create_entry(
@@ -670,7 +670,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_CATALOG_HOOK_CLIENT)
-    def test_delete_entry(self, mock_client):
+    def test_delete_entry(self, mock_client) -> None:
         mock_common_location_path = mock_client.return_value.entry_path
         mock_common_location_path.return_value = ENTRY_PARENT
         self.hook.delete_entry(
@@ -690,7 +690,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_CATALOG_HOOK_CLIENT)
-    def test_list_entries(self, mock_client):
+    def test_list_entries(self, mock_client) -> None:
         mock_common_location_path = mock_client.return_value.entry_group_path
         mock_common_location_path.return_value = ENTRY_GROUP_PARENT
         self.hook.list_entries(
@@ -713,7 +713,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_CATALOG_HOOK_CLIENT)
-    def test_search_entries(self, mock_client):
+    def test_search_entries(self, mock_client) -> None:
         mock_common_location_path = mock_client.return_value.common_location_path
         mock_common_location_path.return_value = COMMON_PARENT
         self.hook.search_entries(
@@ -736,7 +736,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_CATALOG_HOOK_CLIENT)
-    def test_get_entry(self, mock_client):
+    def test_get_entry(self, mock_client) -> None:
         mock_common_location_path = mock_client.return_value.entry_path
         mock_common_location_path.return_value = ENTRY_PARENT
         self.hook.get_entry(
@@ -759,7 +759,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_CATALOG_HOOK_CLIENT)
-    def test_lookup_entry(self, mock_client):
+    def test_lookup_entry(self, mock_client) -> None:
         mock_common_location_path = mock_client.return_value.common_location_path
         mock_entry_location_path = mock_client.return_value.entry_path
         mock_common_location_path.return_value = COMMON_PARENT
@@ -785,7 +785,7 @@ class TestDataplexHook:
         )
 
     @mock.patch(DATAPLEX_CATALOG_HOOK_CLIENT)
-    def test_update_entry(self, mock_client):
+    def test_update_entry(self, mock_client) -> None:
         mock_common_location_path = mock_client.return_value.entry_path
         mock_common_location_path.return_value = ENTRY_PARENT
         self.hook.update_entry(

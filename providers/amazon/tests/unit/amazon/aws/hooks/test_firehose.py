@@ -27,13 +27,13 @@ from airflow.providers.amazon.aws.hooks.firehose import FirehoseHook
 
 @mock_aws
 class TestFirehoseHook:
-    def test_get_conn_returns_a_boto3_connection(self):
+    def test_get_conn_returns_a_boto3_connection(self) -> None:
         hook = FirehoseHook(
             aws_conn_id="aws_default", delivery_stream="test_airflow", region_name="us-east-1"
         )
         assert hook.get_conn() is not None
 
-    def test_insert_batch_records_kinesis_firehose(self):
+    def test_insert_batch_records_kinesis_firehose(self) -> None:
         boto3.client("s3").create_bucket(Bucket="kinesis-test")
         hook = FirehoseHook(
             aws_conn_id="aws_default", delivery_stream="test_airflow", region_name="us-east-1"

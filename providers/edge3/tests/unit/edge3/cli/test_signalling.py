@@ -25,7 +25,7 @@ import pytest
 from airflow.providers.edge3.cli.signalling import write_pid_to_pidfile
 
 
-def test_write_pid_to_pidfile_success(caplog, tmp_path):
+def test_write_pid_to_pidfile_success(caplog, tmp_path) -> None:
     with caplog.at_level(logging.DEBUG):
         pid_file_path = tmp_path / "file.pid"
         write_pid_to_pidfile(pid_file_path)
@@ -33,7 +33,7 @@ def test_write_pid_to_pidfile_success(caplog, tmp_path):
         assert "An existing PID file has been found" not in caplog.text
 
 
-def test_write_pid_to_pidfile_called_twice(tmp_path):
+def test_write_pid_to_pidfile_called_twice(tmp_path) -> None:
     pid_file_path = tmp_path / "file.pid"
     write_pid_to_pidfile(pid_file_path)
     with pytest.raises(SystemExit, match=r"A PID file has already been written"):
@@ -41,7 +41,7 @@ def test_write_pid_to_pidfile_called_twice(tmp_path):
     assert pid_file_path.exists()
 
 
-def test_write_pid_to_pidfile_created_by_other_instance(tmp_path):
+def test_write_pid_to_pidfile_created_by_other_instance(tmp_path) -> None:
     # write a PID file with the PID of this process
     pid_file_path = tmp_path / "file.pid"
     write_pid_to_pidfile(pid_file_path)
@@ -51,7 +51,7 @@ def test_write_pid_to_pidfile_created_by_other_instance(tmp_path):
             write_pid_to_pidfile(pid_file_path)
 
 
-def test_write_pid_to_pidfile_created_by_crashed_instance(tmp_path):
+def test_write_pid_to_pidfile_created_by_crashed_instance(tmp_path) -> None:
     # write a PID file with process ID 0
     with patch("os.getpid", return_value=0):
         pid_file_path = tmp_path / "file.pid"

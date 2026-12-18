@@ -180,7 +180,7 @@ def _pause(op: AgentOperator, ctx: Any) -> TaskAwaitingInput:
 
 
 class TestPause:
-    def test_pauses_before_the_gated_tool_and_runs_the_ungated_one(self):
+    def test_pauses_before_the_gated_tool_and_runs_the_ungated_one(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         op = _operator(
             _lookup_and_refund,
@@ -248,7 +248,7 @@ class TestPause:
         assert "s3cr3t" not in upsert.call_args.kwargs["body"]
 
     @patch(REPEAT_SUPPORTED, False)
-    def test_before_airflow_3_4_a_later_try_fails_closed_once_an_approval_was_requested(self):
+    def test_before_airflow_3_4_a_later_try_fails_closed_once_an_approval_was_requested(self) -> None:
         """Before 3.4, core keeps one approval request per task instance across retries and clears,
         with the first request's subject and body, so a retry's request would show the earlier call."""
         shop, store = _Shop(), _FakeTaskStateStore()
@@ -262,13 +262,13 @@ class TestPause:
         upsert.assert_not_called()
 
     @patch(REPEAT_SUPPORTED, True)
-    def test_from_airflow_3_4_no_once_per_run_marker_is_written(self):
+    def test_from_airflow_3_4_no_once_per_run_marker_is_written(self) -> None:
         store = _FakeTaskStateStore()
         _pause(_operator(_lookup_and_refund, [_Shop().toolset()]), _context(store))
         assert _TOOL_APPROVAL_REQUESTED_KEY not in store.data
 
     @pytest.mark.skipif(AIRFLOW_V_3_4_PLUS, reason="The once-per-run rule applies before Airflow 3.4.")
-    def test_on_the_installed_airflow_before_3_4_a_second_request_fails(self):
+    def test_on_the_installed_airflow_before_3_4_a_second_request_fails(self) -> None:
         """No patch: checks the real version gate on the Airflow this suite runs against."""
         shop, store = _Shop(), _FakeTaskStateStore()
         _pause(_operator(_lookup_and_refund, [shop.toolset()]), _context(store))
@@ -277,7 +277,7 @@ class TestPause:
                 _operator(_lookup_and_refund, [shop.toolset()]).execute(_context(store, try_number=2))
 
     @pytest.mark.skipif(not AIRFLOW_V_3_4_PLUS, reason="Repeat requests need Airflow 3.4.")
-    def test_on_the_installed_airflow_3_4_a_second_request_pauses(self):
+    def test_on_the_installed_airflow_3_4_a_second_request_pauses(self) -> None:
         """No patch: checks the real version gate on the Airflow this suite runs against."""
         shop, store = _Shop(), _FakeTaskStateStore()
         _pause(_operator(_lookup_and_refund, [shop.toolset()]), _context(store))
@@ -286,7 +286,7 @@ class TestPause:
                 _operator(_lookup_and_refund, [shop.toolset()]).execute(_context(store, try_number=2))
 
     @patch(REPEAT_SUPPORTED, True)
-    def test_a_later_try_asks_again(self):
+    def test_a_later_try_asks_again(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         _pause(_operator(_lookup_and_refund, [shop.toolset()]), _context(store))
 
@@ -298,7 +298,7 @@ class TestPause:
         assert '"order_id": 1' in upsert.call_args.kwargs["body"]
 
     @patch(REPEAT_SUPPORTED, False)
-    def test_a_failed_request_does_not_block_the_retry(self):
+    def test_a_failed_request_does_not_block_the_retry(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         with patch(UPSERT, autospec=True, side_effect=RuntimeError("api down")):
             with pytest.raises(RuntimeError, match="api down"):
@@ -318,7 +318,7 @@ class TestPause:
         assert _operator(answer, [_Shop().toolset()], **kwargs).execute(_context(store)) == "done"
         assert _TOOL_APPROVAL_TRANSCRIPT_KEY not in store.data
 
-    def test_deny_on_timeout_sets_reject_as_the_timeout_default(self):
+    def test_deny_on_timeout_sets_reject_as_the_timeout_default(self) -> None:
         with patch(UPSERT, autospec=True) as upsert:
             with pytest.raises(TaskAwaitingInput):
                 _operator(
@@ -330,7 +330,7 @@ class TestPause:
 
         assert upsert.call_args.kwargs["defaults"] == ["Reject"]
 
-    def test_a_user_set_deferred_output_type_fails_where_approval_is_unsupported(self):
+    def test_a_user_set_deferred_output_type_fails_where_approval_is_unsupported(self) -> None:
         """Adding DeferredToolRequests by hand must not open a pause that HITL review, code mode
         or a sandbox cannot survive."""
         op = _operator(
@@ -359,7 +359,7 @@ class TestPause:
 
 
 class TestResume:
-    def test_approve_runs_the_call_once_and_finishes(self):
+    def test_approve_runs_the_call_once_and_finishes(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         paused = _pause(_operator(_lookup_and_refund, [shop.toolset()]), _context(store))
 
@@ -373,7 +373,7 @@ class TestResume:
         assert "order 1 costs $10" in output
         assert _TOOL_APPROVAL_TRANSCRIPT_KEY not in store.data
 
-    def test_a_pause_from_before_the_durable_default_resumes_without_a_journal(self):
+    def test_a_pause_from_before_the_durable_default_resumes_without_a_journal(self) -> None:
         """A task that paused before an upgrade turned durable execution on by default still finishes."""
         shop, store = _Shop(), _FakeTaskStateStore()
         paused = _pause(
@@ -404,7 +404,7 @@ class TestResume:
         assert all(token is not None for token in tokens)
         assert resumed._cancellation_token is None
 
-    def test_reject_tells_the_agent_why_and_skips_the_call(self):
+    def test_reject_tells_the_agent_why_and_skips_the_call(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         paused = _pause(_operator(_lookup_and_refund, [shop.toolset()]), _context(store))
 
@@ -423,7 +423,7 @@ class TestResume:
             pytest.param({"value": None, "schema": {"type": ["string", "null"]}}, id="param-spec"),
         ],
     )
-    def test_reject_without_a_typed_reason_sends_a_default_message(self, untouched):
+    def test_reject_without_a_typed_reason_sends_a_default_message(self, untouched) -> None:
         """An untouched reason field comes back as "", None, or (from some UI versions) the spec."""
         shop, store = _Shop(), _FakeTaskStateStore()
         paused = _pause(_operator(_lookup_and_refund, [shop.toolset()]), _context(store))
@@ -440,7 +440,7 @@ class TestResume:
         assert "A reviewer denied this tool call." in output
         assert "schema" not in output
 
-    def test_timeout_fails_the_task_by_default(self):
+    def test_timeout_fails_the_task_by_default(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         paused = _pause(_operator(_lookup_and_refund, [shop.toolset()]), _context(store))
 
@@ -450,7 +450,7 @@ class TestResume:
             )
         assert shop.calls == [("lookup", 1)]
 
-    def test_a_timed_out_deny_does_not_claim_a_reviewer_refused(self):
+    def test_a_timed_out_deny_does_not_claim_a_reviewer_refused(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         paused = _pause(_operator(_lookup_and_refund, [shop.toolset()]), _context(store))
         timed_out = {
@@ -468,7 +468,7 @@ class TestResume:
         assert shop.calls == [("lookup", 1)]
 
     @patch(REPEAT_SUPPORTED, False)
-    def test_before_airflow_3_4_a_second_approval_in_the_same_try_fails_closed(self):
+    def test_before_airflow_3_4_a_second_approval_in_the_same_try_fails_closed(self) -> None:
         """Before 3.4, a second request would show the first one's details, so the reviewer would
         approve refund 2 while reading refund 1."""
         shop, store = _Shop(), _FakeTaskStateStore()
@@ -485,7 +485,7 @@ class TestResume:
         assert _TOOL_APPROVAL_TRANSCRIPT_KEY not in store.data
 
     @patch(REPEAT_SUPPORTED, True)
-    def test_a_later_step_pauses_again_with_its_own_call(self):
+    def test_a_later_step_pauses_again_with_its_own_call(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         first = _pause(_operator(_two_refunds, [shop.toolset()]), _context(store))
 
@@ -507,7 +507,7 @@ class TestResume:
         assert _TOOL_APPROVAL_TRANSCRIPT_KEY in store.data
 
     @patch(REPEAT_SUPPORTED, True)
-    def test_an_agent_that_needs_ten_approvals_pauses_ten_times_and_finishes(self):
+    def test_an_agent_that_needs_ten_approvals_pauses_ten_times_and_finishes(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         model = _refunds_one_per_step(10)
         paused = _pause(_operator(model, [shop.toolset()]), _context(store))
@@ -531,7 +531,7 @@ class TestResume:
         assert _TOOL_APPROVAL_TRANSCRIPT_KEY not in store.data
 
     @patch(REPEAT_SUPPORTED, True)
-    def test_a_rejected_later_step_carries_on_without_that_call(self):
+    def test_a_rejected_later_step_carries_on_without_that_call(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         first = _pause(_operator(_two_refunds, [shop.toolset()]), _context(store))
         with patch(UPSERT, autospec=True):
@@ -558,7 +558,7 @@ class TestResume:
         ],
     )
     @patch(REPEAT_SUPPORTED, True)
-    def test_an_answer_from_a_form_left_open_on_an_earlier_pause_asks_again(self, stale_value):
+    def test_an_answer_from_a_form_left_open_on_an_earlier_pause_asks_again(self, stale_value) -> None:
         """Reviewer B still has request 1's form open; their Approve must not run refund 2."""
         shop, store = _Shop(), _FakeTaskStateStore()
         first = _pause(_operator(_two_refunds, [shop.toolset()]), _context(store))
@@ -589,7 +589,7 @@ class TestResume:
         assert output == "refunded order 1 | refunded order 2"
 
     @patch(REPEAT_SUPPORTED, True)
-    def test_an_answer_for_the_waiting_request_is_applied(self):
+    def test_an_answer_for_the_waiting_request_is_applied(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         first = _pause(_operator(_two_refunds, [shop.toolset()]), _context(store))
         with patch(UPSERT, autospec=True):
@@ -605,7 +605,7 @@ class TestResume:
         assert output == "refunded order 1 | refunded order 2"
 
     @patch(REPEAT_SUPPORTED, True)
-    def test_a_continuation_without_pause_number_resumes_as_the_first_pause(self):
+    def test_a_continuation_without_pause_number_resumes_as_the_first_pause(self) -> None:
         """A task paused by an earlier provider version has no ``pause_number`` in its kwargs; it
         resumes as pause 1, so a later pause is numbered 2 and its resume gets a fresh run_id."""
         shop, store = _Shop(), _FakeTaskStateStore()
@@ -631,7 +631,7 @@ class TestResume:
             pytest.param({"toolset_ids": ["sql-other"]}, APPROVE, ToolApprovalError, id="toolsets-changed"),
         ],
     )
-    def test_the_transcript_is_deleted_when_the_resume_fails(self, kwargs_override, event, error):
+    def test_the_transcript_is_deleted_when_the_resume_fails(self, kwargs_override, event, error) -> None:
         """The transcript holds tool results, so it must not outlive a failed resume."""
         shop, store = _Shop(), _FakeTaskStateStore()
         paused = _pause(_operator(_lookup_and_refund, [shop.toolset()]), _context(store))
@@ -643,7 +643,7 @@ class TestResume:
 
         assert _TOOL_APPROVAL_TRANSCRIPT_KEY not in store.data
 
-    def test_usage_limits_span_the_pause(self):
+    def test_usage_limits_span_the_pause(self) -> None:
         """Each side of the pause makes one model request; a limit of one must stop the second."""
         shop, store = _Shop(), _FakeTaskStateStore()
         limits = {"request_limit": 1}
@@ -654,7 +654,7 @@ class TestResume:
                 _context(store), **paused.kwargs, event=APPROVE
             )
 
-    def test_changed_toolsets_refuse_to_run_the_approved_call(self):
+    def test_changed_toolsets_refuse_to_run_the_approved_call(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         paused = _pause(_operator(_lookup_and_refund, [shop.toolset()]), _context(store))
         kwargs = {**paused.kwargs, "toolset_ids": ["sql-tenant_acme"]}
@@ -683,7 +683,7 @@ class TestResume:
             after.resume_after_tool_approval(_context(store), **paused.kwargs, event=APPROVE)
         assert shop.calls == [("lookup", 1)]
 
-    def test_modified_transcript_is_refused(self):
+    def test_modified_transcript_is_refused(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         paused = _pause(_operator(_lookup_and_refund, [shop.toolset()]), _context(store))
         store.data[_TOOL_APPROVAL_TRANSCRIPT_KEY] += " "
@@ -693,7 +693,7 @@ class TestResume:
                 _context(store), **paused.kwargs, event=APPROVE
             )
 
-    def test_message_history_output_holds_the_whole_run(self):
+    def test_message_history_output_holds_the_whole_run(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         paused = _pause(_operator(_lookup_and_refund, [shop.toolset()], message_history=[]), _context(store))
         ctx = _context(store)
@@ -714,7 +714,7 @@ class TestResume:
             "usage": dump_run_usage(RunUsage(requests=requests)),
         }
 
-    def test_usage_output_covers_this_attempt_on_both_sides_of_the_pause(self):
+    def test_usage_output_covers_this_attempt_on_both_sides_of_the_pause(self) -> None:
         """Earlier attempts' spend stays out of ``usage``; this attempt's pre-pause request stays in."""
         shop, store = _Shop(), _FakeTaskStateStore()
         self._seed_earlier_attempts_spend(store, requests=5)
@@ -729,7 +729,7 @@ class TestResume:
         pushed = {c.kwargs["key"]: c.kwargs["value"] for c in ctx["task_instance"].xcom_push.call_args_list}
         assert pushed["usage"]["requests"] == 2
 
-    def test_a_continuation_without_attempt_usage_reports_only_the_resumed_side(self):
+    def test_a_continuation_without_attempt_usage_reports_only_the_resumed_side(self) -> None:
         """A task paused by a provider version that did not save ``attempt_usage`` still resumes."""
         shop, store = _Shop(), _FakeTaskStateStore()
         self._seed_earlier_attempts_spend(store, requests=5)
@@ -762,13 +762,13 @@ class _NoopBackend(SandboxBackend):
 
 
 class TestWhenApprovalApplies:
-    def test_output_type_gains_deferred_requests_without_changing_the_attribute(self):
+    def test_output_type_gains_deferred_requests_without_changing_the_attribute(self) -> None:
         op = AgentOperator(task_id="t", prompt="p", llm_conn_id="llm")
 
         assert op._agent_output_type() == [str, DeferredToolRequests]
         assert op.output_type is str
 
-    def test_a_list_output_type_is_extended_not_nested(self):
+    def test_a_list_output_type_is_extended_not_nested(self) -> None:
         op = AgentOperator(task_id="t", prompt="p", llm_conn_id="llm", output_type=[str, int])
 
         assert op._agent_output_type() == [str, int, DeferredToolRequests]
@@ -783,36 +783,36 @@ class TestWhenApprovalApplies:
             ),
         ],
     )
-    def test_features_that_assume_one_uninterrupted_run_keep_the_output_type(self, kwargs):
+    def test_features_that_assume_one_uninterrupted_run_keep_the_output_type(self, kwargs) -> None:
         op = AgentOperator(task_id="t", prompt="p", llm_conn_id="llm", **kwargs)
 
         assert op._agent_output_type() is str
 
-    def test_on_tool_approval_timeout_rejects_unknown_values(self):
+    def test_on_tool_approval_timeout_rejects_unknown_values(self) -> None:
         with pytest.raises(ValueError, match="on_tool_approval_timeout"):
             AgentOperator(task_id="t", prompt="p", llm_conn_id="llm", on_tool_approval_timeout="approve")
 
     @pytest.mark.parametrize("timeout", [timedelta(0), timedelta(seconds=-1)])
-    def test_tool_approval_timeout_must_be_positive(self, timeout):
+    def test_tool_approval_timeout_must_be_positive(self, timeout) -> None:
         with pytest.raises(ValueError, match="must be positive"):
             AgentOperator(task_id="t", prompt="p", llm_conn_id="llm", tool_approval_timeout=timeout)
 
-    def test_deny_needs_a_timeout_to_fire(self):
+    def test_deny_needs_a_timeout_to_fire(self) -> None:
         with pytest.raises(ValueError, match="needs a tool_approval_timeout"):
             AgentOperator(task_id="t", prompt="p", llm_conn_id="llm", on_tool_approval_timeout="deny")
 
-    def test_a_single_assigned_user_is_accepted(self):
+    def test_a_single_assigned_user_is_accepted(self) -> None:
         op = AgentOperator(
             task_id="t", prompt="p", llm_conn_id="llm", tool_approval_assigned_users={"id": "u1", "name": "a"}
         )
 
         assert op.tool_approval_assigned_users == [{"id": "u1", "name": "a"}]
 
-    def test_malformed_assigned_users_fail_at_parse_time(self):
+    def test_malformed_assigned_users_fail_at_parse_time(self) -> None:
         with pytest.raises(TypeError, match="tool_approval_assigned_users entries must be"):
             AgentOperator(task_id="t", prompt="p", llm_conn_id="llm", tool_approval_assigned_users=["alice"])
 
-    def test_a_sandbox_passed_through_agent_params_is_refused_with_durable(self):
+    def test_a_sandbox_passed_through_agent_params_is_refused_with_durable(self) -> None:
         with pytest.raises(ValueError, match="SandboxToolset"):
             AgentOperator(
                 task_id="t",
@@ -871,7 +871,7 @@ class TestDurable:
     def durable_kwargs(self, request, monkeypatch) -> None:
         monkeypatch.setattr(f"{__name__}._DURABLE_ON", request.param)
 
-    def test_pauses_without_saving_a_transcript_or_reporting_a_failed_run(self):
+    def test_pauses_without_saving_a_transcript_or_reporting_a_failed_run(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         ctx = _context(store)
 
@@ -889,7 +889,7 @@ class TestDurable:
         assert '"order_id": 1' in upsert.call_args.kwargs["body"]
         assert _TOOL_APPROVAL_TRANSCRIPT_KEY not in store.data
 
-    def test_approve_replays_the_steps_before_the_pause_and_runs_the_call_once(self):
+    def test_approve_replays_the_steps_before_the_pause_and_runs_the_call_once(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         model = _Counted(_lookup_and_refund)
         paused = _durable_pause(_durable(model, [shop.toolset()]), _context(store))
@@ -905,7 +905,7 @@ class TestDurable:
         # Success deletes the journal and the saved answers; before 3.4 the note that it asked stays.
         assert set(store.data) <= {_TOOL_APPROVAL_REQUESTED_KEY}
 
-    def test_reject_tells_the_agent_why_and_skips_the_call(self):
+    def test_reject_tells_the_agent_why_and_skips_the_call(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         paused = _durable_pause(_durable(_lookup_and_refund, [shop.toolset()]), _context(store))
 
@@ -968,7 +968,7 @@ class TestDurable:
         assert output == "refunded order 1"
 
     @patch(REPEAT_SUPPORTED, True)
-    def test_a_later_step_pauses_again_and_the_last_resume_replays_both_approvals(self):
+    def test_a_later_step_pauses_again_and_the_last_resume_replays_both_approvals(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         model = _Counted(_two_refunds)
         first = _durable_pause(_durable(model, [shop.toolset()]), _context(store))
@@ -990,7 +990,7 @@ class TestDurable:
         assert model.calls == 3
 
     @patch(REPEAT_SUPPORTED, False)
-    def test_before_airflow_3_4_a_second_approval_in_the_same_try_fails_closed(self):
+    def test_before_airflow_3_4_a_second_approval_in_the_same_try_fails_closed(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         first = _durable_pause(_durable(_two_refunds, [shop.toolset()]), _context(store))
 
@@ -1001,7 +1001,7 @@ class TestDurable:
         assert shop.calls == [("refund", 1)]
 
     @patch(REPEAT_SUPPORTED, True)
-    def test_an_answer_from_a_form_left_open_on_an_earlier_pause_asks_again(self):
+    def test_an_answer_from_a_form_left_open_on_an_earlier_pause_asks_again(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         first = _durable_pause(_durable(_two_refunds, [shop.toolset()]), _context(store))
         with patch(UPSERT, autospec=True):
@@ -1021,7 +1021,7 @@ class TestDurable:
         assert [name for name, _ in asked_again.value.kwargs["calls"]] == ["refund"]
         assert '"order_id": 2' in upsert.call_args.kwargs["body"]
 
-    def test_changed_toolsets_refuse_to_run_the_approved_call(self):
+    def test_changed_toolsets_refuse_to_run_the_approved_call(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         paused = _durable_pause(_durable(_lookup_and_refund, [shop.toolset()]), _context(store))
 
@@ -1031,7 +1031,7 @@ class TestDurable:
             )
         assert shop.calls == [("lookup", 1)]
 
-    def test_usage_output_covers_both_sides_of_the_pause(self):
+    def test_usage_output_covers_both_sides_of_the_pause(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         paused = _durable_pause(_durable(_lookup_and_refund, [shop.toolset()]), _context(store))
         ctx = _context(store)
@@ -1043,7 +1043,7 @@ class TestDurable:
         pushed = {c.kwargs["key"]: c.kwargs["value"] for c in ctx["task_instance"].xcom_push.call_args_list}
         assert pushed["usage"]["requests"] == 2
 
-    def test_usage_limits_span_the_pause(self):
+    def test_usage_limits_span_the_pause(self) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         limits = {"request_limit": 1}
         paused = _durable_pause(
@@ -1055,7 +1055,7 @@ class TestDurable:
                 _lookup_and_refund, [shop.toolset()], usage_limits=limits
             ).resume_after_durable_tool_approval(_context(store), **paused.kwargs, event=APPROVE)
 
-    def test_the_journal_run_is_paused_not_failed(self):
+    def test_the_journal_run_is_paused_not_failed(self) -> None:
         """A failure can hand the next try back to an earlier try's boundary; a pause must not."""
         with (
             patch.object(DurableRun, "pause", autospec=True, side_effect=DurableRun.pause) as pause,
@@ -1078,7 +1078,7 @@ class TestDurable:
                 _durable(model, [FunctionToolset(tools=[slow_job])]).execute(_context(_FakeTaskStateStore()))
         upsert.assert_not_called()
 
-    def test_a_retry_replays_the_answer_after_a_tool_opted_out_of_the_journal(self):
+    def test_a_retry_replays_the_answer_after_a_tool_opted_out_of_the_journal(self) -> None:
         """The live call is claimed just before the answer, so the answer replays by its calls alone."""
         shop, store = _Shop(), _FakeTaskStateStore()
 
@@ -1437,7 +1437,7 @@ class TestDurableAnswersStayWithTheirRequest:
         ],
     )
     @patch(REPEAT_SUPPORTED, True)
-    def test_two_requests_for_the_same_call_each_get_their_own_answer(self, answers, refunds):
+    def test_two_requests_for_the_same_call_each_get_their_own_answer(self, answers, refunds) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         model = _refunds_order_1_twice()
         paused = _durable_pause(_durable(model, [shop.toolset()]), _context(store))
@@ -1453,7 +1453,7 @@ class TestDurableAnswersStayWithTheirRequest:
         assert [order for name, order in shop.calls if name == "refund"] == refunds
 
     @pytest.mark.parametrize("repeat_supported", [False, True], ids=["airflow-3.3", "airflow-3.4"])
-    def test_a_retry_asks_about_a_later_call_like_one_already_approved(self, repeat_supported):
+    def test_a_retry_asks_about_a_later_call_like_one_already_approved(self, repeat_supported) -> None:
         shop, store = _Shop(), _FakeTaskStateStore()
         model = _refunds_order_1_twice(fail_once_after_first=True)
         with patch(REPEAT_SUPPORTED, repeat_supported):
@@ -1489,7 +1489,7 @@ class TestDurableAnswersStayWithTheirRequest:
         upsert.assert_called_once()
         assert shop.calls.count(("refund", 1)) == 1
 
-    def test_a_handler_the_model_has_not_loaded_is_not_asked(self):
+    def test_a_handler_the_model_has_not_loaded_is_not_asked(self) -> None:
         shop = _Shop()
         judge = HandleDeferredToolCalls(
             handler=lambda ctx, requests: requests.build_results(approve_all=True),

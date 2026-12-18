@@ -50,11 +50,11 @@ class TestSplitModelId:
             ("openai:org/model:tag", ("openai", "org/model:tag")),
         ],
     )
-    def test_splits_prefix_and_model(self, model_id, expected):
+    def test_splits_prefix_and_model(self, model_id, expected) -> None:
         assert dispatch.split_model_id(model_id) == expected
 
     @pytest.mark.parametrize("model_id", [None, "", "gpt-5", "openai:", ":gpt-5", ":"])
-    def test_rejects_missing_or_empty_halves(self, model_id):
+    def test_rejects_missing_or_empty_halves(self, model_id) -> None:
         with pytest.raises(
             UnsupportedBatchProviderError, match="provider prefix and a model name|<provider>:<model>"
         ):
@@ -70,7 +70,7 @@ class TestGetAdapterClass:
             ("google:gemini-2.5-flash", GoogleBatchAdapter),
         ],
     )
-    def test_built_in_adapters_resolve_for_pydanticai_connections(self, model_id, expected_cls):
+    def test_built_in_adapters_resolve_for_pydanticai_connections(self, model_id, expected_cls) -> None:
         adapter_cls = dispatch.get_adapter_class("pydanticai", model_id)
 
         assert adapter_cls is expected_cls
@@ -80,28 +80,28 @@ class TestGetAdapterClass:
     @pytest.mark.parametrize(
         "conn_type", ["pydanticai_azure", "pydanticai_bedrock", "pydanticai_vertex", "openai"]
     )
-    def test_connection_type_the_adapter_cannot_authenticate_is_rejected(self, conn_type):
+    def test_connection_type_the_adapter_cannot_authenticate_is_rejected(self, conn_type) -> None:
         with pytest.raises(
             BatchProviderNotYetSupportedError, match=f"does not support connection type '{conn_type}'"
         ):
             dispatch.get_adapter_class(conn_type, "openai:gpt-5")
 
-    def test_unknown_prefix_is_rejected(self):
+    def test_unknown_prefix_is_rejected(self) -> None:
         with pytest.raises(UnsupportedBatchProviderError, match="'groq' has no batch adapter"):
             dispatch.get_adapter_class("pydanticai", "groq:llama")
 
     @pytest.mark.parametrize("prefix", ["openai-chat", "openai-responses"])
-    def test_pydantic_ais_other_openai_prefixes_select_the_openai_adapter(self, prefix):
+    def test_pydantic_ais_other_openai_prefixes_select_the_openai_adapter(self, prefix) -> None:
         """Both are served by the OpenAI adapter, which runs the batch on the Responses API."""
         assert dispatch.get_adapter_class("pydanticai", f"{prefix}:gpt-5") is OpenAIBatchAdapter
         assert dispatch.resolve_adapter_name("pydanticai", f"{prefix}:gpt-5") == "openai"
 
     @pytest.mark.parametrize("model_id", ["google-cloud:gemini-2.5-flash", "google-vertex:gemini-2.5-flash"])
-    def test_vertex_is_refused_with_the_fix(self, model_id):
+    def test_vertex_is_refused_with_the_fix(self, model_id) -> None:
         with pytest.raises(BatchProviderNotYetSupportedError, match="google:<model>"):
             dispatch.get_adapter_class("pydanticai", model_id)
 
-    def test_resolve_adapter_name_returns_the_prefix(self):
+    def test_resolve_adapter_name_returns_the_prefix(self) -> None:
         assert dispatch.resolve_adapter_name("pydanticai", "openai:gpt-5") == "openai"
 
 
@@ -118,12 +118,12 @@ class TestRegistration:
         dispatch._REGISTERED_ADAPTERS.clear()
         dispatch._REGISTERED_ADAPTERS.update(saved)
 
-    def test_register_adapter_makes_a_new_prefix_dispatchable(self):
+    def test_register_adapter_makes_a_new_prefix_dispatchable(self) -> None:
         dispatch.register_adapter(_RegisteredAdapter)
 
         assert dispatch.get_adapter_class("acme", "acme:model-1") is _RegisteredAdapter
 
-    def test_entry_point_adapter_is_loaded_by_prefix(self):
+    def test_entry_point_adapter_is_loaded_by_prefix(self) -> None:
         ep = mock.Mock(spec=EntryPoint)
         ep.name = "acme"
         ep.load.return_value = _RegisteredAdapter
@@ -142,7 +142,7 @@ class TestBuildAdapter:
             ("google", "google:gemini-2.5-flash", GoogleBatchAdapter),
         ],
     )
-    def test_a_built_in_adapter_is_built_from_the_connection_hook(self, name, model_id, adapter_cls):
+    def test_a_built_in_adapter_is_built_from_the_connection_hook(self, name, model_id, adapter_cls) -> None:
         conn = Connection(conn_id="my_llm", conn_type="pydanticai", password="sk-test")
         hook = mock.create_autospec(PydanticAIHook, instance=True)
         hook._get_fallback_conn_ids.return_value = []
@@ -158,7 +158,7 @@ class TestBuildAdapter:
         assert adapter._hook is hook
         assert adapter._handle == '{"id": "b"}'
 
-    def test_build_adapter_fetches_the_connection_by_id(self):
+    def test_build_adapter_fetches_the_connection_by_id(self) -> None:
         conn = Connection(conn_id="c", conn_type="pydanticai", password="sk-test", host=None)
         hook = mock.create_autospec(PydanticAIHook, instance=True)
         hook._get_fallback_conn_ids.return_value = []
@@ -175,7 +175,7 @@ class TestBuildAdapter:
 
 
 class TestNoSdkImportAtDispatchTime:
-    def test_importing_dispatch_and_trigger_does_not_import_a_provider_sdk(self):
+    def test_importing_dispatch_and_trigger_does_not_import_a_provider_sdk(self) -> None:
         code = (
             "import sys\n"
             "import airflow.providers.common.ai.batch.dispatch\n"
@@ -199,7 +199,7 @@ class TestThirdPartyAdaptersStillDispatch:
         dispatch._REGISTERED_ADAPTERS.clear()
         dispatch._REGISTERED_ADAPTERS.update(saved)
 
-    def test_an_entry_point_adapter_is_built_the_same_way(self):
+    def test_an_entry_point_adapter_is_built_the_same_way(self) -> None:
         ep = mock.Mock(spec=EntryPoint)
         ep.name = "acme"
         ep.load.return_value = LegacyAdapter
@@ -209,7 +209,7 @@ class TestThirdPartyAdaptersStillDispatch:
 
         assert isinstance(adapter, LegacyAdapter)
 
-    def test_an_entry_point_adapter_overrides_a_refused_prefix(self):
+    def test_an_entry_point_adapter_overrides_a_refused_prefix(self) -> None:
         class _VertexAdapter(LegacyAdapter):
             name = "google-vertex"
 
@@ -219,7 +219,7 @@ class TestThirdPartyAdaptersStillDispatch:
         with mock.patch.object(dispatch, "entry_points", autospec=True, return_value=[ep]):
             assert dispatch.get_adapter_class("pydanticai", "google-vertex:gemini") is _VertexAdapter
 
-    def test_a_registered_adapter_overrides_a_refused_prefix(self):
+    def test_a_registered_adapter_overrides_a_refused_prefix(self) -> None:
         class _VertexAdapter(LegacyAdapter):
             name = "google-cloud"
 

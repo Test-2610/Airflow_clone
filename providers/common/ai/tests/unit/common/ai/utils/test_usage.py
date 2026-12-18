@@ -34,10 +34,10 @@ from airflow.providers.common.ai.utils.usage import (
 
 
 class TestCoerceUsageLimitsIdentity:
-    def test_none_returns_none(self):
+    def test_none_returns_none(self) -> None:
         assert coerce_usage_limits(None) is None
 
-    def test_usage_limits_instance_returned_unchanged(self):
+    def test_usage_limits_instance_returned_unchanged(self) -> None:
         """An author-built UsageLimits is returned by identity -- its field
         values are never inspected or copied."""
         limits = UsageLimits(request_limit=3)
@@ -53,18 +53,18 @@ class TestCoerceUsageLimitsNativeDict:
             ("count_tokens_before_request", True),
         ],
     )
-    def test_native_value_matches_direct_construction(self, field, value):
+    def test_native_value_matches_direct_construction(self, field, value) -> None:
         result = coerce_usage_limits({field: value})
         assert result == UsageLimits(**{field: value})
 
 
 class TestCoerceUsageLimitsTemplatedDict:
-    def test_cost_limit_string_coerced_to_decimal(self):
+    def test_cost_limit_string_coerced_to_decimal(self) -> None:
         result = coerce_usage_limits({"cost_limit": "0.5"})
         assert result.cost_limit == Decimal("0.5")
 
     @pytest.mark.parametrize("value", ["0.1", 0.1], ids=["templated-str", "native-float"])
-    def test_cost_limit_uses_decimal_str_not_decimal_float(self, value):
+    def test_cost_limit_uses_decimal_str_not_decimal_float(self, value) -> None:
         """Decimal(str(x)) semantics apply whether the value is templated (a str)
         or written literally (a native float): neither must pick up the
         binary-float noise that Decimal(0.1) would."""
@@ -72,7 +72,7 @@ class TestCoerceUsageLimitsTemplatedDict:
         assert result.cost_limit == Decimal("0.1")
         assert result.cost_limit != Decimal(0.1)
 
-    def test_int_field_string_coerced_to_int(self):
+    def test_int_field_string_coerced_to_int(self) -> None:
         result = coerce_usage_limits({"request_limit": "5"})
         assert result.request_limit == 5
         assert isinstance(result.request_limit, int)
@@ -86,7 +86,7 @@ class TestCoerceUsageLimitsTemplatedDict:
             ("off", False),
         ],
     )
-    def test_bool_field_string_coerced(self, value, expected):
+    def test_bool_field_string_coerced(self, value, expected) -> None:
         result = coerce_usage_limits({"count_tokens_before_request": value})
         assert result.count_tokens_before_request is expected
 
@@ -98,7 +98,7 @@ class TestCoerceUsageLimitsTemplatedDict:
         ],
         ids=["request_limit-2.0-float", "total_tokens_limit-100.0-float"],
     )
-    def test_integral_float_on_int_field_is_coerced_to_int(self, field, value):
+    def test_integral_float_on_int_field_is_coerced_to_int(self, field, value) -> None:
         """``2.0`` is mathematically an integer with none of the ambiguity of
         ``2.5`` -- e.g. Jinja can render an integer literal as a float under
         ``render_template_as_native_obj=True``, and rejecting it would punish a
@@ -115,7 +115,7 @@ class TestCoerceUsageLimitsTemplatedDict:
         ],
         ids=["request_limit-3-decimal", "tool_calls_limit-1-decimal"],
     )
-    def test_integral_decimal_on_int_field_is_coerced_to_int(self, field, value):
+    def test_integral_decimal_on_int_field_is_coerced_to_int(self, field, value) -> None:
         """Mirrors ``test_integral_float_on_int_field_is_coerced_to_int`` above,
         but for a native ``Decimal`` landing on an ``int`` field (e.g. under
         ``render_template_as_native_obj=True``): an integral value like
@@ -126,7 +126,7 @@ class TestCoerceUsageLimitsTemplatedDict:
         assert coerced == int(value)
         assert isinstance(coerced, int)
 
-    def test_explicit_none_disables_the_limit(self):
+    def test_explicit_none_disables_the_limit(self) -> None:
         """None is the author's deliberate choice under the default (string)
         rendering, where Jinja never produces None from a string template --
         so it must pass through untouched. (Under
@@ -152,19 +152,19 @@ class TestCoerceUsageLimitsIntegralStrings:
             pytest.param(Decimal("5.0"), "5.000", 5, id="decimal"),
         ],
     )
-    def test_integral_string_matches_native(self, native, templated, expected):
+    def test_integral_string_matches_native(self, native, templated, expected) -> None:
         from_native = coerce_usage_limits({"request_limit": native}).request_limit
         from_string = coerce_usage_limits({"request_limit": templated}).request_limit
         assert from_native == from_string == expected
         assert isinstance(from_string, int)
 
     @pytest.mark.parametrize("value", [2.5, "2.5"], ids=["native", "templated"])
-    def test_non_integral_rejected_on_both_paths(self, value):
+    def test_non_integral_rejected_on_both_paths(self, value) -> None:
         with pytest.raises(ValueError, match="must be an integer"):
             coerce_usage_limits({"request_limit": value})
 
     @pytest.mark.parametrize("value", ["inf", "-inf", "nan"], ids=["inf", "-inf", "nan"])
-    def test_non_finite_string_reports_as_non_finite(self, value):
+    def test_non_finite_string_reports_as_non_finite(self, value) -> None:
         """``Decimal`` parses these, so they must be reported the way the native
         ``float("inf")`` path reports them, not as "not an integer"."""
         with pytest.raises(ValueError, match="finite"):
@@ -175,7 +175,7 @@ class TestCoerceUsageLimitsIntegralStrings:
         ["1E+100000", "-1E+100000", Decimal("1E+100000")],
         ids=["string", "negative-string", "native-decimal"],
     )
-    def test_absurd_magnitude_reports_instead_of_converting(self, value):
+    def test_absurd_magnitude_reports_instead_of_converting(self, value) -> None:
         """``int(Decimal)`` skips the digit ceiling CPython applies to ``int(str)``.
 
         Without an explicit bound this spends unbounded CPU building the integer
@@ -185,7 +185,7 @@ class TestCoerceUsageLimitsIntegralStrings:
         with pytest.raises(ValueError, match="too many digits"):
             coerce_usage_limits({"request_limit": value})
 
-    def test_unparsable_string_still_reports_as_non_integer(self):
+    def test_unparsable_string_still_reports_as_non_integer(self) -> None:
         with pytest.raises(ValueError, match="must be an integer"):
             coerce_usage_limits({"request_limit": "abc"})
 
@@ -202,7 +202,7 @@ class TestCoerceUsageLimitsInvalidValues:
             ("cost_limit", False),
         ],
     )
-    def test_unparsable_value_raises_naming_field_and_value(self, field, value):
+    def test_unparsable_value_raises_naming_field_and_value(self, field, value) -> None:
         """The error must name the field and the offending value -- a bare
         ``decimal.InvalidOperation``/``ValueError`` traceback gives a Dag author
         no clue which key (often a mistyped Variable name, or a Variable that
@@ -248,7 +248,7 @@ class TestCoerceUsageLimitsInvalidValues:
             "tool_calls_limit--inf-float",
         ],
     )
-    def test_non_finite_value_raises_for_any_numeric_field(self, field, value):
+    def test_non_finite_value_raises_for_any_numeric_field(self, field, value) -> None:
         """A non-finite value would compare as never-exceeded, silently disabling
         the cap the Dag author thinks they configured -- for every numeric field,
         not just ``cost_limit``. The finite check in ``_validate_range`` applies to
@@ -275,7 +275,7 @@ class TestCoerceUsageLimitsInvalidValues:
             "tool_calls_limit-False-bool",
         ],
     )
-    def test_bool_value_on_int_field_raises(self, field, value):
+    def test_bool_value_on_int_field_raises(self, field, value) -> None:
         """``bool`` is a subclass of ``int``, so an unguarded ``isinstance(value,
         int)`` check would silently build e.g. ``UsageLimits(request_limit=False)``,
         which only fails deep inside pydantic-ai with a confusing message."""
@@ -296,7 +296,7 @@ class TestCoerceUsageLimitsInvalidValues:
             "tool_calls_limit-1.1-float",
         ],
     )
-    def test_non_integral_float_on_int_field_raises(self, field, value):
+    def test_non_integral_float_on_int_field_raises(self, field, value) -> None:
         """A non-integral float has no single unambiguous truncation/rounding --
         silently picking one would hide the ambiguity from the Dag author."""
         with pytest.raises(ValueError, match=r"usage_limits\[") as exc_info:
@@ -316,7 +316,7 @@ class TestCoerceUsageLimitsInvalidValues:
             "tool_calls_limit-1.1-decimal",
         ],
     )
-    def test_non_integral_decimal_on_int_field_raises(self, field, value):
+    def test_non_integral_decimal_on_int_field_raises(self, field, value) -> None:
         """A native ``Decimal`` can land on an ``int`` field the same way a native
         ``float`` can (e.g. under ``render_template_as_native_obj=True``), and a
         non-integral one has the same truncation/rounding ambiguity as
@@ -330,7 +330,7 @@ class TestCoerceUsageLimitsInvalidValues:
         assert f"usage_limits[{field!r}]" in message
         assert repr(value) in message
 
-    def test_signaling_nan_raises_naming_the_field(self):
+    def test_signaling_nan_raises_naming_the_field(self) -> None:
         """``Decimal('sNaN')`` traps on unguarded comparison (``InvalidOperation``,
         not ``ValueError``) and ``math.isfinite`` raises outright on it rather than
         returning ``False`` -- the finite check must use ``Decimal.is_finite()`` for
@@ -341,7 +341,7 @@ class TestCoerceUsageLimitsInvalidValues:
             with pytest.raises(ValueError, match="finite"):
                 coerce_usage_limits({"cost_limit": value})
 
-    def test_huge_but_finite_value_is_accepted(self):
+    def test_huge_but_finite_value_is_accepted(self) -> None:
         """A value too large for ``float`` is still finite -- ``Decimal`` has no
         float-sized exponent limit, and neither does Python's arbitrary-precision
         ``int``. ``math.isfinite`` would overflow converting either to a ``float``;
@@ -360,23 +360,23 @@ class TestCoerceUsageLimitsInvalidValues:
             ("request_limit", -1),
         ],
     )
-    def test_negative_value_raises_for_field(self, field, value):
+    def test_negative_value_raises_for_field(self, field, value) -> None:
         with pytest.raises(ValueError, match="must not be negative"):
             coerce_usage_limits({field: value})
 
-    def test_zero_cost_limit_is_accepted(self):
+    def test_zero_cost_limit_is_accepted(self) -> None:
         """0 is a valid (if unusual) cap and must not be rejected as falsy or negative."""
         result = coerce_usage_limits({"cost_limit": "0"})
         assert result.cost_limit == Decimal("0")
 
-    def test_unknown_key_raises_naming_key_and_valid_fields(self):
+    def test_unknown_key_raises_naming_key_and_valid_fields(self) -> None:
         with pytest.raises(ValueError, match="cost_limitt") as exc_info:
             coerce_usage_limits({"cost_limitt": "1"})
         message = str(exc_info.value)
         assert "cost_limit" in message
         assert "request_limit" in message
 
-    def test_unrecognized_bool_string_raises(self):
+    def test_unrecognized_bool_string_raises(self) -> None:
         with pytest.raises(ValueError, match="count_tokens_before_request"):
             coerce_usage_limits({"count_tokens_before_request": "maybe"})
 
@@ -395,7 +395,7 @@ class TestCoerceUsageLimitsInvalidValues:
             "request_limit-list",
         ],
     )
-    def test_non_numeric_container_raises_value_error_not_type_error(self, field, value):
+    def test_non_numeric_container_raises_value_error_not_type_error(self, field, value) -> None:
         """A templated field can render to any type -- a list or dict must be
         rejected with this module's documented ``ValueError`` naming the field,
         not an undocumented ``TypeError`` raised deep inside ``math.isfinite``
@@ -410,7 +410,7 @@ class TestCoerceUsageLimitsInvalidValues:
         [[], {}, 0, 1, 1.5, Decimal("0")],
         ids=["list", "dict", "0-int", "1-int", "1.5-float", "0-decimal"],
     )
-    def test_non_bool_value_on_bool_field_raises_value_error_not_type_error(self, value):
+    def test_non_bool_value_on_bool_field_raises_value_error_not_type_error(self, value) -> None:
         """``count_tokens_before_request`` is the one ``bool`` field and sits
         outside the ``field_type in (Decimal, int)`` container-shape gate above --
         without its own shape check, any of these values would reach
@@ -425,7 +425,7 @@ class TestCoerceUsageLimitsInvalidValues:
 
 
 class TestCoercersCompleteness:
-    def test_every_field_type_has_a_coercer(self):
+    def test_every_field_type_has_a_coercer(self) -> None:
         """
         Guards against pydantic-ai adding a UsageLimits field whose type this
         module doesn't know how to coerce from a templated string.
@@ -457,7 +457,7 @@ class TestResolveFieldType:
     unambiguously resolve, rather than silently picking a member -- see
     ``coerce_usage_limits``'s "loud, not silent" drift-detection design."""
 
-    def test_ambiguous_union_raises(self):
+    def test_ambiguous_union_raises(self) -> None:
         """A Union of two real types (not ``X | None``) has no single coercion
         target; silently picking the first member would hide the ambiguity."""
         with pytest.raises(TypeError, match="unsupported annotation"):
@@ -473,7 +473,7 @@ class TestResolveFieldType:
             pytest.param(Literal["a"], id="literal"),
         ],
     )
-    def test_parameterized_generic_raises(self, hint):
+    def test_parameterized_generic_raises(self, hint) -> None:
         """Rejected for *being* a subscripted generic, not for its arity.
 
         ``dict[str, int]`` would be caught by the two-argument check alone, but
@@ -493,7 +493,7 @@ class TestResolveFieldType:
             pytest.param(Optional[list[int]], id="typing-optional"),  # noqa: UP045
         ],
     )
-    def test_optional_generic_raises(self, hint):
+    def test_optional_generic_raises(self, hint) -> None:
         """A generic wrapped in ``| None`` must be rejected as an unsupported annotation.
 
         The union passes the top-level origin check and reduces to ``list[int]``,
@@ -506,11 +506,11 @@ class TestResolveFieldType:
         "hint",
         [pytest.param(int | None, id="union-none"), pytest.param(int, id="bare")],
     )
-    def test_supported_shapes_still_resolve(self, hint):
+    def test_supported_shapes_still_resolve(self, hint) -> None:
         """The origin check must not reject the two shapes the module supports."""
         assert _resolve_field_type("some_field", hint) is int
 
-    def test_non_type_resolution_raises(self):
+    def test_non_type_resolution_raises(self) -> None:
         """An unsubscripted annotation that is not a type still raises -- e.g. an
         unresolved string forward reference, which has no origin and no args."""
         with pytest.raises(TypeError, match="resolved to a non-type"):
@@ -532,7 +532,7 @@ class TestLazyFieldTypeResolution:
         _get_field_type.cache_clear()
         _field_hints.cache_clear()
 
-    def test_unsupported_field_does_not_break_import_or_unrelated_fields(self, monkeypatch):
+    def test_unsupported_field_does_not_break_import_or_unrelated_fields(self, monkeypatch) -> None:
         @dataclasses.dataclass
         class FakeUsageLimits:
             request_limit: int | None = None

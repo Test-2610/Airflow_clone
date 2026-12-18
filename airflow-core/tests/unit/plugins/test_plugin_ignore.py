@@ -58,7 +58,7 @@ class TestIgnorePluginFile:
     Test that the .airflowignore work and whether the file is properly ignored.
     """
 
-    def test_find_not_should_ignore_path_regexp(self, tmp_path):
+    def test_find_not_should_ignore_path_regexp(self, tmp_path) -> None:
         """
         Test that the .airflowignore regexp works and whether the files are properly ignored.
         """
@@ -84,7 +84,7 @@ class TestIgnorePluginFile:
         assert detected_files == should_not_ignore_files
         assert detected_files.isdisjoint(should_ignore_files)
 
-    def test_find_not_should_ignore_path_glob(self, tmp_path):
+    def test_find_not_should_ignore_path_glob(self, tmp_path) -> None:
         """
         Test that the .airflowignore glob syntax works and whether the files are properly ignored.
         """

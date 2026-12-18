@@ -80,7 +80,7 @@ def assert_hook_created(mock_hook):
 
 class TestCreateAgentEngineOperator:
     @mock.patch(AGENT_ENGINE_PATH.format("AgentEngineHook"), autospec=True)
-    def test_execute(self, mock_hook, context):
+    def test_execute(self, mock_hook, context) -> None:
         mock_hook.return_value.create_agent_engine.return_value = FakeAgentEngine(
             {"name": AGENT_ENGINE_NAME, "display_name": "test-agent-engine"}
         )
@@ -107,7 +107,7 @@ class TestCreateAgentEngineOperator:
 
 class TestGetAgentEngineOperator:
     @mock.patch(AGENT_ENGINE_PATH.format("AgentEngineHook"), autospec=True)
-    def test_execute(self, mock_hook, context):
+    def test_execute(self, mock_hook, context) -> None:
         mock_hook.return_value.get_agent_engine.return_value = FakeAgentEngine({"name": AGENT_ENGINE_NAME})
         op = GetAgentEngineOperator(
             task_id=TASK_ID,
@@ -129,7 +129,7 @@ class TestGetAgentEngineOperator:
         assert result == {"name": AGENT_ENGINE_NAME}
 
     @mock.patch(AGENT_ENGINE_PATH.format("AgentEngineHook"), autospec=True)
-    def test_execute_with_config(self, mock_hook, context):
+    def test_execute_with_config(self, mock_hook, context) -> None:
         mock_hook.return_value.get_agent_engine.return_value = FakeAgentEngine({"name": AGENT_ENGINE_NAME})
         op = GetAgentEngineOperator(
             task_id=TASK_ID,
@@ -153,7 +153,7 @@ class TestGetAgentEngineOperator:
 
 class TestRunReasoningEngineQueryOperator:
     @mock.patch(AGENT_ENGINE_PATH.format("AgentEngineHook"), autospec=True)
-    def test_execute(self, mock_hook, context):
+    def test_execute(self, mock_hook, context) -> None:
         query_output = {"message": "Hello from Agent Engine"}
         mock_hook.return_value.query_reasoning_engine.return_value = QueryReasoningEngineResponse(
             output=query_output
@@ -188,7 +188,7 @@ class TestRunReasoningEngineQueryOperator:
         assert result == {"output": query_output}
 
     @mock.patch(AGENT_ENGINE_PATH.format("AgentEngineHook"), autospec=True)
-    def test_execute_uses_no_retry_by_default(self, mock_hook, context):
+    def test_execute_uses_no_retry_by_default(self, mock_hook, context) -> None:
         mock_hook.return_value.query_reasoning_engine.return_value = QueryReasoningEngineResponse()
         op = RunReasoningEngineQueryOperator(
             task_id=TASK_ID,
@@ -213,7 +213,7 @@ class TestRunReasoningEngineQueryOperator:
 
 class TestRunQueryJobOperator:
     @mock.patch(AGENT_ENGINE_PATH.format("AgentEngineHook"), autospec=True)
-    def test_execute(self, mock_hook, context):
+    def test_execute(self, mock_hook, context) -> None:
         run_result_payload = {
             "job_name": "operations/query-123",
             "input_gcs_uri": "gs://test-bucket/query-output/input.json",
@@ -259,7 +259,7 @@ class TestRunQueryJobOperator:
         assert result == query_result_payload
 
     @mock.patch(AGENT_ENGINE_PATH.format("AgentEngineHook"), autospec=True)
-    def test_execute_without_wait(self, mock_hook, context):
+    def test_execute_without_wait(self, mock_hook, context) -> None:
         result_payload = {
             "job_name": "operations/query-123",
             "input_gcs_uri": "gs://test-bucket/query-output/input.json",
@@ -284,7 +284,7 @@ class TestRunQueryJobOperator:
 
     @mock.patch(AGENT_ENGINE_PATH.format("AgentEngineQueryJobTrigger"), autospec=True)
     @mock.patch(AGENT_ENGINE_PATH.format("AgentEngineHook"), autospec=True)
-    def test_execute_deferrable(self, mock_hook, mock_trigger, context):
+    def test_execute_deferrable(self, mock_hook, mock_trigger, context) -> None:
         mock_hook.return_value.run_query_job.return_value = FakeModel({"job_name": QUERY_OPERATION_NAME})
         op = RunQueryJobOperator(
             task_id=TASK_ID,
@@ -316,7 +316,7 @@ class TestRunQueryJobOperator:
         )
 
     @mock.patch(AGENT_ENGINE_PATH.format("AgentEngineHook"), autospec=True)
-    def test_execute_raises_when_query_job_has_no_name(self, mock_hook, context):
+    def test_execute_raises_when_query_job_has_no_name(self, mock_hook, context) -> None:
         mock_hook.return_value.run_query_job.return_value = FakeModel({})
         op = RunQueryJobOperator(
             task_id=TASK_ID,
@@ -330,7 +330,7 @@ class TestRunQueryJobOperator:
 
         mock_hook.return_value.wait_for_query_agent_engine_job.assert_not_called()
 
-    def test_execute_complete_success(self, context):
+    def test_execute_complete_success(self, context) -> None:
         op = RunQueryJobOperator(
             task_id=TASK_ID,
             project_id=GCP_PROJECT,
@@ -346,7 +346,7 @@ class TestRunQueryJobOperator:
 
         assert result == query_job
 
-    def test_execute_complete_error(self, context):
+    def test_execute_complete_error(self, context) -> None:
         op = RunQueryJobOperator(
             task_id=TASK_ID,
             project_id=GCP_PROJECT,
@@ -357,7 +357,7 @@ class TestRunQueryJobOperator:
         with pytest.raises(RuntimeError, match="boom"):
             op.execute_complete(context=context, event={"status": "error", "message": "boom"})
 
-    def test_execute_complete_timeout(self, context):
+    def test_execute_complete_timeout(self, context) -> None:
         op = RunQueryJobOperator(
             task_id=TASK_ID,
             project_id=GCP_PROJECT,
@@ -368,7 +368,7 @@ class TestRunQueryJobOperator:
         with pytest.raises(TimeoutError, match="timed out"):
             op.execute_complete(context=context, event={"status": "timeout", "message": "timed out"})
 
-    def test_execute_complete_without_event(self, context):
+    def test_execute_complete_without_event(self, context) -> None:
         op = RunQueryJobOperator(
             task_id=TASK_ID,
             project_id=GCP_PROJECT,
@@ -382,7 +382,7 @@ class TestRunQueryJobOperator:
 
 class TestUpdateAgentEngineOperator:
     @mock.patch(AGENT_ENGINE_PATH.format("AgentEngineHook"), autospec=True)
-    def test_execute(self, mock_hook, context):
+    def test_execute(self, mock_hook, context) -> None:
         mock_hook.return_value.update_agent_engine.return_value = FakeAgentEngine(
             {"name": AGENT_ENGINE_NAME, "display_name": "updated-agent-engine"}
         )
@@ -410,7 +410,7 @@ class TestUpdateAgentEngineOperator:
 
 class TestDeleteAgentEngineOperator:
     @mock.patch(AGENT_ENGINE_PATH.format("AgentEngineHook"), autospec=True)
-    def test_execute_without_wait(self, mock_hook, context):
+    def test_execute_without_wait(self, mock_hook, context) -> None:
         mock_hook.return_value.delete_agent_engine.return_value = FakeModel(OPERATION)
         op = DeleteAgentEngineOperator(
             task_id=TASK_ID,
@@ -437,7 +437,7 @@ class TestDeleteAgentEngineOperator:
         assert result == OPERATION
 
     @mock.patch(AGENT_ENGINE_PATH.format("AgentEngineHook"), autospec=True)
-    def test_execute_waits_until_deleted(self, mock_hook, context):
+    def test_execute_waits_until_deleted(self, mock_hook, context) -> None:
         mock_hook.return_value.delete_agent_engine.return_value = FakeModel(OPERATION)
         op = DeleteAgentEngineOperator(
             task_id=TASK_ID,
@@ -463,7 +463,7 @@ class TestDeleteAgentEngineOperator:
         assert result == OPERATION
 
     @mock.patch(AGENT_ENGINE_PATH.format("AgentEngineHook"), autospec=True)
-    def test_execute_does_not_wait_when_delete_operation_is_done(self, mock_hook, context):
+    def test_execute_does_not_wait_when_delete_operation_is_done(self, mock_hook, context) -> None:
         operation = {"name": "operations/delete-123", "done": True}
         mock_hook.return_value.delete_agent_engine.return_value = FakeModel(operation)
         op = DeleteAgentEngineOperator(
@@ -482,7 +482,7 @@ class TestDeleteAgentEngineOperator:
         assert result == operation
 
     @mock.patch(AGENT_ENGINE_PATH.format("AgentEngineHook"), autospec=True)
-    def test_execute_raises_when_completed_delete_operation_has_error(self, mock_hook, context):
+    def test_execute_raises_when_completed_delete_operation_has_error(self, mock_hook, context) -> None:
         operation = {
             "name": "operations/delete-123",
             "done": True,
@@ -508,7 +508,7 @@ class TestDeleteAgentEngineOperator:
         mock_hook.return_value.wait_for_agent_engine_operation.assert_not_called()
 
     @mock.patch(AGENT_ENGINE_PATH.format("AgentEngineHook"), autospec=True)
-    def test_execute_raises_when_delete_operation_has_no_name(self, mock_hook, context):
+    def test_execute_raises_when_delete_operation_has_no_name(self, mock_hook, context) -> None:
         mock_hook.return_value.delete_agent_engine.return_value = FakeModel({"done": False})
         op = DeleteAgentEngineOperator(
             task_id=TASK_ID,

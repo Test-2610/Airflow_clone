@@ -37,18 +37,18 @@ from airflow.sdk.definitions.context import (
 from airflow.sdk.execution_time.context import InletEventsAccessors, set_indexed_context
 
 
-def test_context_merge_updates_empty_dict_in_place():
+def test_context_merge_updates_empty_dict_in_place() -> None:
     context: dict = {}
     context_merge(context, {"a": 1}, templates_dict={"b": 2})
     assert context == {"a": 1, "templates_dict": {"b": 2}}
 
 
 class TestCurrentContext:
-    def test_current_context_no_context_raise(self):
+    def test_current_context_no_context_raise(self) -> None:
         with pytest.raises(RuntimeError):
             get_current_context()
 
-    def test_get_current_context_with_context(self, monkeypatch):
+    def test_get_current_context_with_context(self, monkeypatch) -> None:
         mock_context = {"ti": "task_instance", "key": "value"}
         monkeypatch.setattr(
             "airflow.sdk.definitions._internal.contextmanager._CURRENT_CONTEXT", [mock_context]
@@ -56,12 +56,12 @@ class TestCurrentContext:
         result = get_current_context()
         assert result == mock_context
 
-    def test_get_current_context_without_context(self, monkeypatch):
+    def test_get_current_context_without_context(self, monkeypatch) -> None:
         monkeypatch.setattr("airflow.sdk.definitions._internal.contextmanager._CURRENT_CONTEXT", [])
         with pytest.raises(RuntimeError, match="Current context was requested but no context was found!"):
             get_current_context()
 
-    def test_get_current_context_prefers_an_indexed_context_until_it_is_reset(self, monkeypatch):
+    def test_get_current_context_prefers_an_indexed_context_until_it_is_reset(self, monkeypatch) -> None:
         """Inside ``set_indexed_context`` the iteration's context wins; once reset, the task's own is back."""
         task_context = {"ti": "task_instance"}
         indexed_context = {"ti": "indexed_task_instance"}
@@ -77,7 +77,7 @@ class TestCurrentContext:
         with pytest.raises(RuntimeError, match="Current context was requested but no context was found!"):
             get_current_context()
 
-    def test_clone_context_deep_and_shallow_copy_semantics(self):
+    def test_clone_context_deep_and_shallow_copy_semantics(self) -> None:
         outlet_events = [Asset(name="dummy")]
         inlet_events = InletEventsAccessors(inlets=[])
 
@@ -131,7 +131,7 @@ class TestCurrentContext:
         actual["dag_run"].dag_id = "changed"
         assert cloned["dag_run"].dag_id == "changed"
 
-    def test_clone_context_without_inlet_events_or_dag_run(self):
+    def test_clone_context_without_inlet_events_or_dag_run(self) -> None:
         """Context is total=False: a context built outside the runner may lack both keys and still clones."""
         actual = Context()
         actual.update({"params": {"p": 1}, "outlet_events": [Asset(name="a")]})
@@ -146,7 +146,7 @@ class TestCurrentContext:
 
 class TestParsingContext:
     @pytest.mark.parametrize("bundle_name", ["my-bundle", None])
-    def test_bundle_name_is_read_without_changing_tuple_shape(self, bundle_name):
+    def test_bundle_name_is_read_without_changing_tuple_shape(self, bundle_name) -> None:
         env = {_AIRFLOW_PARSING_CONTEXT_DAG_ID: "my_dag", _AIRFLOW_PARSING_CONTEXT_TASK_ID: "my_task"}
         with mock.patch.dict(os.environ, env):
             os.environ.pop(_AIRFLOW_PARSING_CONTEXT_BUNDLE_NAME, None)

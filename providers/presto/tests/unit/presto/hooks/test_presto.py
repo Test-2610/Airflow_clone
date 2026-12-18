@@ -32,7 +32,7 @@ from airflow.providers.presto.hooks.presto import PrestoHook, generate_presto_cl
 from tests_common.test_utils.version_compat import AIRFLOW_V_3_0_PLUS
 
 
-def test_generate_airflow_presto_client_info_header():
+def test_generate_airflow_presto_client_info_header() -> None:
     date_key = "logical_date" if AIRFLOW_V_3_0_PLUS else "execution_date"
     environ_date_key = "AIRFLOW_CTX_LOGICAL_DATE" if AIRFLOW_V_3_0_PLUS else "AIRFLOW_CTX_EXECUTION_DATE"
     env_vars = {
@@ -62,7 +62,7 @@ class TestPrestoHookConn:
     @patch("airflow.providers.presto.hooks.presto.prestodb.auth.BasicAuthentication")
     @patch("airflow.providers.presto.hooks.presto.prestodb.dbapi.connect")
     @patch("airflow.providers.presto.hooks.presto.PrestoHook.get_connection")
-    def test_get_conn_basic_auth(self, mock_get_connection, mock_connect, mock_basic_auth):
+    def test_get_conn_basic_auth(self, mock_get_connection, mock_connect, mock_basic_auth) -> None:
         mock_get_connection.return_value = Connection(
             login="login", password="password", host="host", schema="hive"
         )
@@ -84,7 +84,7 @@ class TestPrestoHookConn:
         assert mock_connect.return_value == conn
 
     @patch("airflow.providers.presto.hooks.presto.PrestoHook.get_connection")
-    def test_get_conn_invalid_auth(self, mock_get_connection):
+    def test_get_conn_invalid_auth(self, mock_get_connection) -> None:
         mock_get_connection.return_value = Connection(
             login="login",
             password="password",
@@ -100,7 +100,7 @@ class TestPrestoHookConn:
     @patch("airflow.providers.presto.hooks.presto.prestodb.auth.KerberosAuthentication")
     @patch("airflow.providers.presto.hooks.presto.prestodb.dbapi.connect")
     @patch("airflow.providers.presto.hooks.presto.PrestoHook.get_connection")
-    def test_get_conn_kerberos_auth(self, mock_get_connection, mock_connect, mock_auth):
+    def test_get_conn_kerberos_auth(self, mock_get_connection, mock_connect, mock_auth) -> None:
         mock_get_connection.return_value = Connection(
             login="login",
             host="host",
@@ -203,7 +203,7 @@ class TestPrestoHookConn:
             ("/tmp/cert.crt", "/tmp/cert.crt"),
         ],
     )
-    def test_get_conn_verify(self, current_verify, expected_verify):
+    def test_get_conn_verify(self, current_verify, expected_verify) -> None:
         patcher_connect = patch("airflow.providers.presto.hooks.presto.prestodb.dbapi.connect")
         patcher_get_connections = patch("airflow.providers.presto.hooks.presto.PrestoHook.get_connection")
 
@@ -239,7 +239,7 @@ class TestPrestoHook:
         self.db_hook.get_connection = mock.Mock(return_value=Connection(conn_type="presto"))
 
     @patch("airflow.providers.common.sql.hooks.sql.DbApiHook.insert_rows")
-    def test_insert_rows(self, mock_insert_rows):
+    def test_insert_rows(self, mock_insert_rows) -> None:
         table = "table"
         rows = [("hello",), ("world",)]
         target_fields = None
@@ -247,7 +247,7 @@ class TestPrestoHook:
         self.db_hook.insert_rows(table, rows, target_fields, commit_every)
         mock_insert_rows.assert_called_once_with(table, rows, None, 10)
 
-    def test_get_first_record(self):
+    def test_get_first_record(self) -> None:
         statement = "SQL"
         result_sets = [("row1",), ("row2",)]
         self.cur.fetchone.return_value = result_sets[0]
@@ -257,7 +257,7 @@ class TestPrestoHook:
         self.cur.close.assert_called_once_with()
         self.cur.execute.assert_called_once_with(statement)
 
-    def test_get_records(self):
+    def test_get_records(self) -> None:
         statement = "SQL"
         result_sets = [("row1",), ("row2",)]
         self.cur.fetchall.return_value = result_sets
@@ -268,7 +268,7 @@ class TestPrestoHook:
         self.cur.execute.assert_called_once_with(statement)
 
     @pytest.mark.parametrize("df_type", ["pandas", "polars"])
-    def test_df(self, df_type):
+    def test_df(self, df_type) -> None:
         statement = "SQL"
         column = "col"
         result_sets = [("row1",), ("row2",)]
@@ -285,7 +285,7 @@ class TestPrestoHook:
 
         self.cur.execute.assert_called_once_with(statement, None)
 
-    def test_split_sql_string(self):
+    def test_split_sql_string(self) -> None:
         statement = "SELECT 1; SELECT 2"
         result_sets = ["SELECT 1", "SELECT 2"]
         self.cur.fetchall.return_value = result_sets
@@ -295,12 +295,12 @@ class TestPrestoHook:
             strip_semicolon=self.db_hook.strip_semicolon,
         )
 
-    def test_serialize_cell(self):
+    def test_serialize_cell(self) -> None:
         assert self.db_hook._serialize_cell("foo", None) == "foo"
         assert self.db_hook._serialize_cell(1, None) == 1
 
     @patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-    def test_run_hook_lineage(self, mock_send_lineage):
+    def test_run_hook_lineage(self, mock_send_lineage) -> None:
         statement = "SELECT 1"
         self.cur.fetchall.return_value = []
 
@@ -314,7 +314,7 @@ class TestPrestoHook:
         assert call_kw["cur"] is self.cur
 
     @patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-    def test_insert_rows_hook_lineage(self, mock_send_lineage):
+    def test_insert_rows_hook_lineage(self, mock_send_lineage) -> None:
         table = "table"
         rows = [("hello",), ("world",)]
 
@@ -328,7 +328,7 @@ class TestPrestoHook:
 
     @patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df")
-    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage):
+    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage) -> None:
         sql = "SELECT 1"
         parameters = ("x",)
         self.db_hook.get_df(sql, parameters=parameters)
@@ -341,7 +341,7 @@ class TestPrestoHook:
 
     @patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df_by_chunks")
-    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage):
+    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage) -> None:
         sql = "SELECT 1"
         parameters = ("x",)
         self.db_hook.get_df_by_chunks(sql, parameters=parameters, chunksize=1)

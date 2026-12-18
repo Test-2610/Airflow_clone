@@ -26,7 +26,7 @@ from airflow.utils.db import timeout_with_traceback
 
 
 class TestTimeoutWithTraceback:
-    def test_timeout_supported_unix(self):
+    def test_timeout_supported_unix(self) -> None:
         """Test that it works normally on Unix-like systems where SIGALRM is supported."""
         if not hasattr(signal, "SIGALRM"):
             pytest.skip("SIGALRM not supported on this platform")
@@ -50,7 +50,7 @@ class TestTimeoutWithTraceback:
             pytest.param(ValueError("signal only works in main thread"), id="non_main_thread_value_error"),
         ],
     )
-    def test_timeout_unsupported_platforms_or_threads(self, exception):
+    def test_timeout_unsupported_platforms_or_threads(self, exception) -> None:
         """Test that it handles unsupported platforms (Windows) or non-main threads gracefully."""
         # We need to patch signal.signal to raise the exception
         # Even if SIGALRM exists, we force it to fail to test the catch block
@@ -68,7 +68,7 @@ class TestTimeoutWithTraceback:
                 "Proceeding without a timeout."
             )
 
-    def test_timeout_happens(self):
+    def test_timeout_happens(self) -> None:
         """Test that it actually raises TimeoutException when time is up."""
         if not hasattr(signal, "SIGALRM"):
             pytest.skip("SIGALRM not supported on this platform")

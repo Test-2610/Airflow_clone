@@ -206,7 +206,7 @@ class TestAwsAuthManager:
         for policy_store_id in policy_store_ids:
             client.delete_policy_store(policyStoreId=policy_store_id)
 
-    def test_login_admin_redirect(self, base_app, client_admin_permissions):
+    def test_login_admin_redirect(self, base_app, client_admin_permissions) -> None:
         response = _complete_login(client_admin_permissions, base_app.return_value, "/login")
         token = response.cookies.get(COOKIE_NAME_JWT_TOKEN)
         assert response.status_code == 303
@@ -214,7 +214,7 @@ class TestAwsAuthManager:
         assert response.headers["location"] == "/"
         assert token is not None
 
-    def test_login_admin_token(self, base_app, client_admin_permissions):
+    def test_login_admin_token(self, base_app, client_admin_permissions) -> None:
         response = _complete_login(client_admin_permissions, base_app.return_value, "/login/token")
         assert response.status_code == 200
         assert response.json()["access_token"]

@@ -48,7 +48,7 @@ ANALYTICS_PATH = "airflow.providers.google.marketing_platform.operators.analytic
 class TestGoogleAnalyticsAdminListAccountsOperator:
     @mock.patch(f"{ANALYTICS_PATH}.GoogleAnalyticsAdminHook")
     @mock.patch(f"{ANALYTICS_PATH}.Account.to_dict")
-    def test_execute(self, account_to_dict_mock, hook_mock):
+    def test_execute(self, account_to_dict_mock, hook_mock) -> None:
         list_accounts_returned = (mock.MagicMock(), mock.MagicMock(), mock.MagicMock())
         hook_mock.return_value.list_accounts.return_value = list_accounts_returned
 
@@ -88,7 +88,7 @@ class TestGoogleAnalyticsAdminCreatePropertyOperator:
     @mock.patch(f"{ANALYTICS_PATH}.GoogleAnalyticsPropertyLink")
     @mock.patch(f"{ANALYTICS_PATH}.GoogleAnalyticsAdminHook")
     @mock.patch(f"{ANALYTICS_PATH}.Property.to_dict")
-    def test_execute(self, property_to_dict_mock, hook_mock, _):
+    def test_execute(self, property_to_dict_mock, hook_mock, _) -> None:
         property_returned = mock.MagicMock()
         hook_mock.return_value.create_property.return_value = property_returned
 
@@ -146,7 +146,7 @@ class TestGoogleAnalyticsAdminCreatePropertyOperator:
 class TestGoogleAnalyticsAdminDeletePropertyOperator:
     @mock.patch(f"{ANALYTICS_PATH}.GoogleAnalyticsAdminHook")
     @mock.patch(f"{ANALYTICS_PATH}.Property.to_dict")
-    def test_execute(self, property_to_dict_mock, hook_mock):
+    def test_execute(self, property_to_dict_mock, hook_mock) -> None:
         property_returned = mock.MagicMock()
         hook_mock.return_value.delete_property.return_value = property_returned
 
@@ -179,7 +179,7 @@ class TestGoogleAnalyticsAdminDeletePropertyOperator:
 class TestGoogleAnalyticsAdminCreateDataStreamOperator:
     @mock.patch(f"{ANALYTICS_PATH}.GoogleAnalyticsAdminHook")
     @mock.patch(f"{ANALYTICS_PATH}.DataStream.to_dict")
-    def test_execute(self, data_stream_to_dict_mock, hook_mock):
+    def test_execute(self, data_stream_to_dict_mock, hook_mock) -> None:
         data_stream_returned = mock.MagicMock()
         hook_mock.return_value.create_data_stream.return_value = data_stream_returned
 
@@ -215,7 +215,7 @@ class TestGoogleAnalyticsAdminCreateDataStreamOperator:
 
 class TestGoogleAnalyticsAdminDeleteDataStreamOperator:
     @mock.patch(f"{ANALYTICS_PATH}.GoogleAnalyticsAdminHook")
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         mock_retry, mock_timeout, mock_metadata = (mock.MagicMock() for _ in range(3))
 
         GoogleAnalyticsAdminDeleteDataStreamOperator(
@@ -242,7 +242,7 @@ class TestGoogleAnalyticsAdminDeleteDataStreamOperator:
 class TestGoogleAnalyticsAdminListGoogleAdsLinksOperator:
     @mock.patch(f"{ANALYTICS_PATH}.GoogleAnalyticsAdminHook")
     @mock.patch(f"{ANALYTICS_PATH}.GoogleAdsLink.to_dict")
-    def test_execute(self, ads_link_to_dict_mock, hook_mock):
+    def test_execute(self, ads_link_to_dict_mock, hook_mock) -> None:
         list_ads_links_returned = (mock.MagicMock(), mock.MagicMock(), mock.MagicMock())
         hook_mock.return_value.list_google_ads_links.return_value = list_ads_links_returned
 
@@ -281,7 +281,7 @@ class TestGoogleAnalyticsAdminListGoogleAdsLinksOperator:
 class TestGoogleAnalyticsAdminGetGoogleAdsLinkOperator:
     @mock.patch(f"{ANALYTICS_PATH}.GoogleAnalyticsAdminHook")
     @mock.patch(f"{ANALYTICS_PATH}.GoogleAdsLink")
-    def test_execute(self, mock_google_ads_link, hook_mock):
+    def test_execute(self, mock_google_ads_link, hook_mock) -> None:
         mock_ad_link = mock.MagicMock()
         mock_ad_link.name = TEST_GA_GOOGLE_ADS_LINK_NAME
         list_ads_links = hook_mock.return_value.list_google_ads_links
@@ -309,7 +309,7 @@ class TestGoogleAnalyticsAdminGetGoogleAdsLinkOperator:
         mock_google_ads_link.to_dict.assert_called_once_with(mock_ad_link)
 
     @mock.patch(f"{ANALYTICS_PATH}.GoogleAnalyticsAdminHook")
-    def test_execute_not_found(self, hook_mock):
+    def test_execute_not_found(self, hook_mock) -> None:
         list_ads_links = hook_mock.return_value.list_google_ads_links
         list_ads_links.return_value = []
         mock_retry, mock_timeout, mock_metadata = (mock.MagicMock() for _ in range(3))

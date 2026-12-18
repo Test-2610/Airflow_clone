@@ -66,7 +66,7 @@ class TestSchedulerCommand:
     @mock.patch("airflow.cli.commands.scheduler_command.SchedulerJobRunner")
     @mock.patch("airflow.cli.commands.scheduler_command.Process")
     @pytest.mark.parametrize("executor", ["LocalExecutor"])
-    def test_skip_serve_logs(self, mock_process, mock_scheduler_job, executor):
+    def test_skip_serve_logs(self, mock_process, mock_scheduler_job, executor) -> None:
         mock_scheduler_job.return_value.job_type = "SchedulerJob"
         args = self.parser.parse_args(["scheduler", "--skip-serve-logs"])
         with conf_vars({("core", "executor"): executor}):
@@ -101,7 +101,7 @@ class TestSchedulerCommand:
     @mock.patch("airflow.cli.commands.scheduler_command.SchedulerJobRunner")
     @mock.patch("airflow.cli.commands.scheduler_command.Process")
     @pytest.mark.parametrize("executor", ["LocalExecutor"])
-    def test_graceful_shutdown(self, mock_process, mock_scheduler_job, executor):
+    def test_graceful_shutdown(self, mock_process, mock_scheduler_job, executor) -> None:
         mock_scheduler_job.return_value.job_type = "SchedulerJob"
         args = self.parser.parse_args(["scheduler"])
         with conf_vars({("core", "executor"): executor}):
@@ -114,7 +114,7 @@ class TestSchedulerCommand:
 
     @mock.patch("airflow.cli.commands.scheduler_command.SchedulerJobRunner")
     @mock.patch("airflow.cli.commands.scheduler_command.Process")
-    def test_enable_scheduler_health(self, mock_process, mock_scheduler_job):
+    def test_enable_scheduler_health(self, mock_process, mock_scheduler_job) -> None:
         with conf_vars({("scheduler", "enable_health_check"): "True"}):
             mock_scheduler_job.return_value.job_type = "SchedulerJob"
             args = self.parser.parse_args(["scheduler"])
@@ -123,7 +123,7 @@ class TestSchedulerCommand:
 
     @mock.patch("airflow.cli.commands.scheduler_command.SchedulerJobRunner")
     @mock.patch("airflow.cli.commands.scheduler_command.Process")
-    def test_disable_scheduler_health(self, mock_process, mock_scheduler_job):
+    def test_disable_scheduler_health(self, mock_process, mock_scheduler_job) -> None:
         mock_scheduler_job.return_value.job_type = "SchedulerJob"
         args = self.parser.parse_args(["scheduler"])
         scheduler_command.scheduler(args)
@@ -152,7 +152,7 @@ class TestSchedulerCommand:
         "airflow.cli.commands.scheduler_command.run_job",
         side_effect=Exception("run_job failed"),
     )
-    def test_run_job_exception_handling(self, mock_run_job, mock_process, mock_scheduler_job):
+    def test_run_job_exception_handling(self, mock_run_job, mock_process, mock_scheduler_job) -> None:
         args = self.parser.parse_args(["scheduler"])
         with pytest.raises(Exception, match="run_job failed"):
             scheduler_command.scheduler(args)
@@ -167,7 +167,7 @@ class TestSchedulerCommand:
         mock_process().terminate.assert_called_once_with()
 
     @mock.patch("airflow.cli.hot_reload.run_with_reloader")
-    def test_scheduler_with_dev_flag(self, mock_reloader):
+    def test_scheduler_with_dev_flag(self, mock_reloader) -> None:
         args = self.parser.parse_args(["scheduler", "--dev"])
         scheduler_command.scheduler(args)
 
@@ -176,7 +176,7 @@ class TestSchedulerCommand:
         # The callback function should be callable
         assert callable(mock_reloader.call_args[0][0])
 
-    def test_only_idle_requires_positive_num_runs(self):
+    def test_only_idle_requires_positive_num_runs(self) -> None:
         """--only-idle with -n 0 or negative must raise SystemExit."""
         for n in ("0", "-1"):
             args = self.parser.parse_args(["scheduler", "--only-idle", "-n", n])
@@ -185,7 +185,7 @@ class TestSchedulerCommand:
 
     @mock.patch("airflow.cli.commands.scheduler_command.SchedulerJobRunner")
     @mock.patch("airflow.cli.commands.scheduler_command.Process")
-    def test_only_idle_passes_to_job_runner(self, mock_process, mock_scheduler_job):
+    def test_only_idle_passes_to_job_runner(self, mock_process, mock_scheduler_job) -> None:
         """SchedulerJobRunner must be called with only_idle=True when --only-idle is used."""
         mock_scheduler_job.return_value.job_type = "SchedulerJob"
         args = self.parser.parse_args(["scheduler", "--only-idle", "-n", "5"])
@@ -214,7 +214,7 @@ class TestSchedulerCommand:
     @conf_vars({("scheduler", "only_idle"): "True"})
     @mock.patch("airflow.cli.commands.scheduler_command.SchedulerJobRunner")
     @mock.patch("airflow.cli.commands.scheduler_command.Process")
-    def test_no_only_idle_overrides_config(self, mock_process, mock_scheduler_job):
+    def test_no_only_idle_overrides_config(self, mock_process, mock_scheduler_job) -> None:
         mock_scheduler_job.return_value.job_type = "SchedulerJob"
         args = self.parser.parse_args(["scheduler", "--no-only-idle"])
 
@@ -225,7 +225,7 @@ class TestSchedulerCommand:
     @conf_vars({("scheduler", "only_idle"): "True"})
     @mock.patch("airflow.cli.commands.scheduler_command.SchedulerJobRunner")
     @mock.patch("airflow.cli.commands.scheduler_command.Process")
-    def test_only_idle_from_config_reaches_job_runner(self, mock_process, mock_scheduler_job):
+    def test_only_idle_from_config_reaches_job_runner(self, mock_process, mock_scheduler_job) -> None:
         mock_scheduler_job.return_value.job_type = "SchedulerJob"
         args = self.parser.parse_args(["scheduler", "-n", "5"])
 

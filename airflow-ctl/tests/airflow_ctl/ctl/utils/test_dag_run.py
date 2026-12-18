@@ -39,7 +39,7 @@ def make_args(**kwargs) -> argparse.Namespace:
     return argparse.Namespace(**defaults)
 
 
-def test_requires_one_selector(capsys):
+def test_requires_one_selector(capsys) -> None:
     with pytest.raises(SystemExit) as exc:
         _validate_selectors(make_args())
 
@@ -47,7 +47,7 @@ def test_requires_one_selector(capsys):
     assert "Provide either" in capsys.readouterr().out
 
 
-def test_rejects_both_selectors(capsys):
+def test_rejects_both_selectors(capsys) -> None:
     with pytest.raises(SystemExit) as exc:
         _validate_selectors(make_args(run_id="run_1", logical_date="2026-01-01T00:00:00Z"))
 
@@ -55,11 +55,11 @@ def test_rejects_both_selectors(capsys):
     assert "Provide either" in capsys.readouterr().out
 
 
-def test_accepts_run_id_only():
+def test_accepts_run_id_only() -> None:
     _validate_selectors(make_args(run_id="run_1"))
 
 
-def test_accepts_logical_date_only():
+def test_accepts_logical_date_only() -> None:
     _validate_selectors(make_args(logical_date="2026-01-01T00:00:00Z"))
 
 
@@ -69,7 +69,7 @@ def server_error(status_code: int) -> ServerResponseError:
     return ServerResponseError(f"error {status_code}", request=request, response=response)
 
 
-def test_get_by_run_id_forwards_response_and_flags():
+def test_get_by_run_id_forwards_response_and_flags() -> None:
     client = Mock(spec=Client)
     client.dag_runs.get.return_value = sentinel.dag_run
 
@@ -83,7 +83,7 @@ def test_get_by_run_id_forwards_response_and_flags():
     )
 
 
-def test_get_by_run_id_404_exits(capsys):
+def test_get_by_run_id_404_exits(capsys) -> None:
     client = Mock(spec=Client)
     client.dag_runs.get.side_effect = server_error(404)
 
@@ -94,7 +94,7 @@ def test_get_by_run_id_404_exits(capsys):
     assert "not found" in capsys.readouterr().out
 
 
-def test_get_by_run_id_404_prints_run_id_containing_markup(capsys):
+def test_get_by_run_id_404_prints_run_id_containing_markup(capsys) -> None:
     client = Mock(spec=Client)
     client.dag_runs.get.side_effect = server_error(404)
 
@@ -106,14 +106,14 @@ def test_get_by_run_id_404_prints_run_id_containing_markup(capsys):
     assert "my_dag[/y]" in output
 
 
-def test_get_by_logical_date_prints_invalid_value_containing_markup(capsys):
+def test_get_by_logical_date_prints_invalid_value_containing_markup(capsys) -> None:
     with pytest.raises(SystemExit):
         _get_dag_run_by_logical_date(Mock(spec=Client), "my_dag", "[/x]")
 
     assert "[/x]" in capsys.readouterr().out
 
 
-def test_get_by_run_id_other_error_propagates():
+def test_get_by_run_id_other_error_propagates() -> None:
     client = Mock(spec=Client)
     client.dag_runs.get.side_effect = server_error(500)
 
@@ -121,7 +121,7 @@ def test_get_by_run_id_other_error_propagates():
         _get_dag_run_by_run_id(client, "my_dag", "run_1")
 
 
-def test_get_by_logical_date_queries_exact_timestamp():
+def test_get_by_logical_date_queries_exact_timestamp() -> None:
     client = Mock(spec=Client)
     client.dag_runs.list.return_value = Mock(dag_runs=[sentinel.dag_run])
 
@@ -142,7 +142,7 @@ def test_get_by_logical_date_queries_exact_timestamp():
         pytest.param("not-a-date", "Invalid --logical-date", id="invalid"),
     ],
 )
-def test_get_by_logical_date_rejects_bad_input(value, expected_message, capsys):
+def test_get_by_logical_date_rejects_bad_input(value, expected_message, capsys) -> None:
     client = Mock(spec=Client)
 
     with pytest.raises(SystemExit) as exc:
@@ -153,7 +153,7 @@ def test_get_by_logical_date_rejects_bad_input(value, expected_message, capsys):
     client.dag_runs.list.assert_not_called()
 
 
-def test_get_by_logical_date_not_found_exits(capsys):
+def test_get_by_logical_date_not_found_exits(capsys) -> None:
     client = Mock(spec=Client)
     client.dag_runs.list.return_value = Mock(dag_runs=[])
 
@@ -164,7 +164,7 @@ def test_get_by_logical_date_not_found_exits(capsys):
     assert "not found" in capsys.readouterr().out
 
 
-def test_get_by_logical_date_not_found_prints_dag_id_containing_markup(capsys):
+def test_get_by_logical_date_not_found_prints_dag_id_containing_markup(capsys) -> None:
     client = Mock(spec=Client)
     client.dag_runs.list.return_value = Mock(dag_runs=[])
 
@@ -174,7 +174,7 @@ def test_get_by_logical_date_not_found_prints_dag_id_containing_markup(capsys):
     assert "my_dag[/y]" in capsys.readouterr().out
 
 
-def test_resolve_dag_run_id_skips_api_for_run_id():
+def test_resolve_dag_run_id_skips_api_for_run_id() -> None:
     client = Mock(spec=Client)
 
     result = resolve_dag_run_id(client, make_args(run_id="run_1"))
@@ -184,7 +184,7 @@ def test_resolve_dag_run_id_skips_api_for_run_id():
     client.dag_runs.list.assert_not_called()
 
 
-def test_get_by_logical_date_404_is_treated_as_not_found(capsys):
+def test_get_by_logical_date_404_is_treated_as_not_found(capsys) -> None:
     client = Mock(spec=Client)
     client.dag_runs.list.side_effect = server_error(404)
 
@@ -195,7 +195,7 @@ def test_get_by_logical_date_404_is_treated_as_not_found(capsys):
     assert "not found" in capsys.readouterr().out
 
 
-def test_get_by_logical_date_other_error_propagates():
+def test_get_by_logical_date_other_error_propagates() -> None:
     client = Mock(spec=Client)
     client.dag_runs.list.side_effect = server_error(500)
 
@@ -203,7 +203,7 @@ def test_get_by_logical_date_other_error_propagates():
         _get_dag_run_by_logical_date(client, "my_dag", "2026-01-01T00:00:00Z")
 
 
-def test_resolve_dag_run_by_run_id():
+def test_resolve_dag_run_by_run_id() -> None:
     client = Mock(spec=Client)
     client.dag_runs.get.return_value = sentinel.dag_run
 
@@ -217,7 +217,7 @@ def test_resolve_dag_run_by_run_id():
     )
 
 
-def test_resolve_dag_run_by_logical_date():
+def test_resolve_dag_run_by_logical_date() -> None:
     client = Mock(spec=Client)
     client.dag_runs.list.return_value = Mock(dag_runs=[sentinel.dag_run])
 
@@ -226,7 +226,7 @@ def test_resolve_dag_run_by_logical_date():
     assert result is sentinel.dag_run
 
 
-def test_resolve_dag_run_id_by_logical_date():
+def test_resolve_dag_run_id_by_logical_date() -> None:
     client = Mock(spec=Client)
     run = Mock(dag_run_id="run_42")
     client.dag_runs.list.return_value = Mock(dag_runs=[run])

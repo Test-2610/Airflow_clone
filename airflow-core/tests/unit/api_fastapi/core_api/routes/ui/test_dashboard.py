@@ -248,7 +248,7 @@ def make_multiple_dags(dag_maker, session):
 
 class TestHistoricalMetricsDataEndpoint:
     @pytest.mark.usefixtures("freeze_time_for_dagruns", "make_dag_runs")
-    def test_archived_task_instance_is_excluded_from_state_counts(self, test_client, session):
+    def test_archived_task_instance_is_excluded_from_state_counts(self, test_client, session) -> None:
         ti = session.scalar(select(TaskInstance).where(TaskInstance.state == TaskInstanceState.SUCCESS))
         successor = ti.prepare_db_for_next_try(session)
         successor.state = TaskInstanceState.RUNNING
@@ -343,7 +343,7 @@ class TestHistoricalMetricsDataEndpoint:
         ],
     )
     @pytest.mark.usefixtures("freeze_time_for_dagruns", "make_dag_runs")
-    def test_should_response_200(self, test_client, params, expected):
+    def test_should_response_200(self, test_client, params, expected) -> None:
         with assert_queries_count(4):
             response = test_client.get("/dashboard/historical_metrics_data", params=params)
         assert response.status_code == 200
@@ -374,13 +374,13 @@ class TestHistoricalMetricsDataEndpoint:
         if not dag_runs_bounded:
             assert data["dag_run_states"] == {"failed": 1, "queued": 1, "running": 1, "success": 1}
 
-    def test_should_response_401(self, unauthenticated_test_client):
+    def test_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(
             "/dashboard/historical_metrics_data", params={"start_date": "2023-02-02T00:00"}
         )
         assert response.status_code == 401
 
-    def test_should_response_403(self, unauthorized_test_client):
+    def test_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(
             "/dashboard/historical_metrics_data", params={"start_date": "2023-02-02T00:00"}
         )
@@ -389,7 +389,7 @@ class TestHistoricalMetricsDataEndpoint:
 
 class TestDagStatsEndpoint:
     @pytest.mark.usefixtures("freeze_time_for_dagruns", "make_multiple_dags")
-    def test_should_response_200_multiple_dags(self, test_client):
+    def test_should_response_200_multiple_dags(self, test_client) -> None:
         with assert_queries_count(3):
             response = test_client.get("/dashboard/dag_stats")
         assert response.status_code == 200
@@ -401,7 +401,7 @@ class TestDagStatsEndpoint:
         }
 
     @pytest.mark.usefixtures("freeze_time_for_dagruns", "make_dag_runs")
-    def test_should_response_200_single_dag(self, test_client):
+    def test_should_response_200_single_dag(self, test_client) -> None:
         with assert_queries_count(3):
             response = test_client.get("/dashboard/dag_stats")
         assert response.status_code == 200
@@ -413,7 +413,7 @@ class TestDagStatsEndpoint:
         }
 
     @pytest.mark.usefixtures("freeze_time_for_dagruns", "make_failed_dag_runs")
-    def test_should_response_200_failed_dag(self, test_client):
+    def test_should_response_200_failed_dag(self, test_client) -> None:
         with assert_queries_count(3):
             response = test_client.get("/dashboard/dag_stats")
         assert response.status_code == 200
@@ -425,7 +425,7 @@ class TestDagStatsEndpoint:
         }
 
     @pytest.mark.usefixtures("freeze_time_for_dagruns", "make_queued_dag_runs")
-    def test_should_response_200_queued_dag(self, test_client):
+    def test_should_response_200_queued_dag(self, test_client) -> None:
         with assert_queries_count(3):
             response = test_client.get("/dashboard/dag_stats")
         assert response.status_code == 200
@@ -437,7 +437,7 @@ class TestDagStatsEndpoint:
         }
 
     @pytest.mark.usefixtures("freeze_time_for_dagruns", "make_dag_runs")
-    def test_active_dag_count_excludes_draining_dag(self, test_client, session):
+    def test_active_dag_count_excludes_draining_dag(self, test_client, session) -> None:
         dag_model = session.get(DagModel, "test_dag_id")
         dag_model.is_draining = True
         session.commit()
@@ -448,7 +448,7 @@ class TestDagStatsEndpoint:
         assert response.json()["active_dag_count"] == 0
 
     @pytest.mark.usefixtures("freeze_time_for_dagruns")
-    def test_should_response_200_no_dag_runs(self, test_client):
+    def test_should_response_200_no_dag_runs(self, test_client) -> None:
         with assert_queries_count(3):
             response = test_client.get("/dashboard/dag_stats")
         assert response.status_code == 200
@@ -459,11 +459,11 @@ class TestDagStatsEndpoint:
             "queued_dag_count": 0,
         }
 
-    def test_should_response_401(self, unauthenticated_test_client):
+    def test_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/dashboard/dag_stats")
         assert response.status_code == 401
 
-    def test_should_response_403(self, unauthorized_test_client):
+    def test_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/dashboard/dag_stats")
         assert response.status_code == 403
 
@@ -475,7 +475,7 @@ class TestDagStatsEndpoint:
         pytest.param(50_000, {"success": 4_250, "failed": 137}, False, id="exact-counts-left-alone"),
     ],
 )
-def test_compute_state_counts_rounds_only_lower_bounds(limit, expected_counts, expected_bounded):
+def test_compute_state_counts_rounds_only_lower_bounds(limit, expected_counts, expected_bounded) -> None:
     """Rounding applies to lower bounds and nothing else."""
     session = mock.MagicMock()
     session.execute.return_value.all.return_value = [

@@ -60,7 +60,7 @@ class TestPermissionsCommand:
 
     @patch("airflow.providers.fab.auth_manager.cli_commands.permissions_command.cleanup_dag_permissions")
     @patch("airflow.providers.fab.auth_manager.models.Resource")
-    def test_permissions_cleanup_success(self, mock_resource, mock_cleanup_dag_permissions):
+    def test_permissions_cleanup_success(self, mock_resource, mock_cleanup_dag_permissions) -> None:
         """Test successful cleanup of DAG permissions."""
         # Mock args
         args = argparse.Namespace()
@@ -100,7 +100,7 @@ class TestPermissionsCommand:
 
     @patch("airflow.providers.fab.auth_manager.cli_commands.permissions_command.cleanup_dag_permissions")
     @patch("airflow.providers.fab.auth_manager.models.Resource")
-    def test_permissions_cleanup_dry_run(self, mock_resource, mock_cleanup_dag_permissions):
+    def test_permissions_cleanup_dry_run(self, mock_resource, mock_cleanup_dag_permissions) -> None:
         """Test dry run mode for permissions cleanup."""
         # Mock args
         args = argparse.Namespace()
@@ -141,7 +141,7 @@ class TestPermissionsCommand:
 
     @patch("airflow.providers.fab.auth_manager.cli_commands.permissions_command.cleanup_dag_permissions")
     @patch("airflow.providers.fab.auth_manager.models.Resource")
-    def test_permissions_cleanup_specific_dag(self, mock_resource, mock_cleanup_dag_permissions):
+    def test_permissions_cleanup_specific_dag(self, mock_resource, mock_cleanup_dag_permissions) -> None:
         """Test cleanup for a specific DAG."""
         # Mock args
         args = argparse.Namespace()
@@ -248,7 +248,7 @@ class TestDagPermissions:
             with get_application_builder():
                 yield
 
-    def test_cleanup_dag_permissions_removes_specific_dag_resources(self):
+    def test_cleanup_dag_permissions_removes_specific_dag_resources(self) -> None:
         """Test that cleanup_dag_permissions removes only the specified DAG resources."""
         from sqlalchemy import select
 
@@ -288,7 +288,7 @@ class TestDagPermissions:
             assert not session.get(Permission, target_perm.id)
             assert session.get(Permission, keep_perm.id)
 
-    def test_cleanup_dag_permissions_handles_no_matching_resources(self):
+    def test_cleanup_dag_permissions_handles_no_matching_resources(self) -> None:
         """Test that cleanup_dag_permissions handles DAGs with no matching resources gracefully."""
         from sqlalchemy import func, select
 
@@ -303,7 +303,7 @@ class TestDagPermissions:
             cleanup_dag_permissions("non_existent_dag", session=session)
             assert session.scalar(select(func.count(Resource.id))) == initial_count
 
-    def test_cleanup_dag_permissions_handles_resources_without_permissions(self):
+    def test_cleanup_dag_permissions_handles_resources_without_permissions(self) -> None:
         """Test cleanup when resources exist but have no permissions."""
         from airflow.providers.fab.auth_manager.cli_commands.permissions_command import (
             cleanup_dag_permissions,
@@ -322,7 +322,7 @@ class TestDagPermissions:
             cleanup_dag_permissions("test_dag", session=session)
             assert not session.get(Resource, resource_id)
 
-    def test_cleanup_dag_permissions_with_default_session(self):
+    def test_cleanup_dag_permissions_with_default_session(self) -> None:
         """Test cleanup_dag_permissions when no session is provided (uses default)."""
         from sqlalchemy import func, select
 

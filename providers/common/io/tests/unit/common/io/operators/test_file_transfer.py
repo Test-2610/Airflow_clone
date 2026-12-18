@@ -23,7 +23,7 @@ from airflow.providers.common.compat.openlineage.facet import Dataset
 from airflow.providers.common.io.operators.file_transfer import FileTransferOperator
 
 
-def test_file_transfer_copy():
+def test_file_transfer_copy() -> None:
     with mock.patch(
         "airflow.providers.common.io.operators.file_transfer.ObjectStoragePath"
     ) as mock_object_storage_path:
@@ -48,7 +48,7 @@ def test_file_transfer_copy():
         target_path.copy.assert_not_called()
 
 
-def test_get_openlineage_facets_on_start():
+def test_get_openlineage_facets_on_start() -> None:
     src_bucket = "src-bucket"
     src_key = "src-key"
     dst_bucket = "dst-bucket"
@@ -69,7 +69,7 @@ def test_get_openlineage_facets_on_start():
     assert lineage.outputs[0] == expected_output
 
 
-def test_get_openlineage_facets_on_start_without_namespace():
+def test_get_openlineage_facets_on_start_without_namespace() -> None:
     mock_src = mock.MagicMock(key="/src_key", protocol="s3", bucket="src_bucket", sep="/")
     mock_dst = mock.MagicMock(key="dst_key", protocol="gcs", bucket="", sep="/")
 

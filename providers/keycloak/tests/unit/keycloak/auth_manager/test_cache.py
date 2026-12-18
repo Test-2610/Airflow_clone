@@ -53,19 +53,19 @@ def _set_cache_ttl():
 
 
 class TestSingleFlight:
-    def test_configure_ttl(self):
+    def test_configure_ttl(self) -> None:
         assert cache_module._CACHE_TTL_SECONDS is None
         with conf_vars({(CONF_SECTION_NAME, CONF_CACHE_TTL_SECONDS_KEY): "120"}):
             cache_module._cache_ttl_seconds()
             assert cache_module._CACHE_TTL_SECONDS == 120
 
-    def test_configure_timeout(self):
+    def test_configure_timeout(self) -> None:
         assert cache_module._SINGLE_FLIGHT_TIMEOUT_SECONDS is None
         with conf_vars({(CONF_SECTION_NAME, CONF_CACHE_TIMEOUT_SECONDS_KEY): "120"}):
             cache_module._cache_timeout_seconds()
             assert cache_module._SINGLE_FLIGHT_TIMEOUT_SECONDS == 120
 
-    def test_returns_query_result(self):
+    def test_returns_query_result(self) -> None:
         result = single_flight(("key",), lambda: {"a", "b"})
         assert result == {"a", "b"}
 

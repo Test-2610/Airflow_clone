@@ -72,7 +72,7 @@ class TestDatabricksHookAadTokenWorkloadIdentityAsync:
         "azure.identity.aio.DefaultAzureCredential.get_token", return_value=create_aad_token_for_resource()
     )
     @mock.patch("airflow.providers.databricks.hooks.databricks_base.aiohttp.ClientSession.get")
-    async def test_one(self, requests_mock, get_token_mock: mock.MagicMock):
+    async def test_one(self, requests_mock, get_token_mock: mock.MagicMock) -> None:
         with mock.patch.dict(
             os.environ,
             {

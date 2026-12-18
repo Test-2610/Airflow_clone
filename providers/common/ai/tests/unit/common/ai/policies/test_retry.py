@@ -112,7 +112,7 @@ def _options(output_type):
 
 
 @pytest.mark.enable_redact
-def test_redact_registered_secrets_masks_only_registered_values():
+def test_redact_registered_secrets_masks_only_registered_values() -> None:
     """Docs tell Dag authors to import and wrap this, so both the name and its narrow scope are contracts."""
     reset_secrets_masker()
     mask_secret("super-secret-conn-password")
@@ -123,7 +123,7 @@ def test_redact_registered_secrets_masks_only_registered_values():
     )
 
 
-def test_import_without_retry_policy_support_raises_optional_feature_exception():
+def test_import_without_retry_policy_support_raises_optional_feature_exception() -> None:
     """A fresh copy of the module is executed so the real one in ``sys.modules`` stays intact."""
     spec = importlib.util.spec_from_file_location("_retry_without_support", retry_module.__file__)
     module = importlib.util.module_from_spec(spec)
@@ -134,30 +134,30 @@ def test_import_without_retry_policy_support_raises_optional_feature_exception()
 
 class TestErrorCategory:
     @pytest.mark.parametrize("description", ["", "   ", None, 3])
-    def test_description_must_be_a_non_empty_string(self, description):
+    def test_description_must_be_a_non_empty_string(self, description) -> None:
         with pytest.raises(ValueError, match="description must be a non-empty string"):
             ErrorCategory(description)
 
-    def test_int_seconds_delay_is_rejected(self):
+    def test_int_seconds_delay_is_rejected(self) -> None:
         """Int seconds was the shape of the removed ``suggested_delay_seconds`` field."""
         with pytest.raises(TypeError, match="must be a timedelta or None, got 60"):
             ErrorCategory("x", delay=60)
 
     @pytest.mark.parametrize("retry", ["false", None, 0])
-    def test_retry_must_be_a_bool(self, retry):
+    def test_retry_must_be_a_bool(self, retry) -> None:
         """A truthy string here would retry a category the author meant to fail."""
         with pytest.raises(TypeError, match="retry must be True or False"):
             ErrorCategory("x", retry=retry)
 
-    def test_negative_delay_is_rejected(self):
+    def test_negative_delay_is_rejected(self) -> None:
         with pytest.raises(ValueError, match="must not be negative"):
             ErrorCategory("x", delay=timedelta(seconds=-1))
 
-    def test_delay_without_retry_is_a_contradiction(self):
+    def test_delay_without_retry_is_a_contradiction(self) -> None:
         with pytest.raises(ValueError, match="retry=False; a failed task has no retry to delay"):
             ErrorCategory("x", retry=False, delay=timedelta(seconds=5))
 
-    def test_bar_is_normalized_and_validated(self):
+    def test_bar_is_normalized_and_validated(self) -> None:
         assert ErrorCategory("x", min_confidence=1).min_confidence == 1.0
         with pytest.raises(ValueError, match="ErrorCategory.min_confidence must be between 0 and 1"):
             ErrorCategory("x", min_confidence=1.5)
@@ -166,12 +166,12 @@ class TestErrorCategory:
 
 
 class TestDefaultCategories:
-    def test_cannot_be_mutated(self):
+    def test_cannot_be_mutated(self) -> None:
         """The default table is shared by every policy instance, so it must be read-only."""
         with pytest.raises(TypeError):
             DEFAULT_CATEGORIES["auth"] = ErrorCategory("x")
 
-    def test_documented_split(self):
+    def test_documented_split(self) -> None:
         """Spelled out here on purpose: the docs list this table, so a drift shows up as a test failure."""
         assert {name: (c.retry, c.delay, c.min_confidence) for name, c in DEFAULT_CATEGORIES.items()} == {
             "rate_limit": (True, timedelta(seconds=60), None),
@@ -183,7 +183,7 @@ class TestDefaultCategories:
             "permanent": (False, None, None),
         }
 
-    def test_category_instructions_do_not_recite_the_taxonomy(self):
+    def test_category_instructions_do_not_recite_the_taxonomy(self) -> None:
         """With categories the taxonomy travels in the schema, so the categories prompt must not pin it."""
         for name in DEFAULT_CATEGORIES:
             assert f"- {name}:" not in CLASSIFIER_INSTRUCTIONS
@@ -192,7 +192,7 @@ class TestDefaultCategories:
 
 class TestClassifierRetryPolicyConstruction:
     @patch(HOOK, autospec=True)
-    def test_construction_makes_no_connection_or_network_call(self, mock_hook_cls):
+    def test_construction_makes_no_connection_or_network_call(self, mock_hook_cls) -> None:
         """The policy is instantiated at Dag parse time, so everything is validated without a hook."""
         ClassifierRetryPolicy(
             llm_conn_id="test",
@@ -202,7 +202,7 @@ class TestClassifierRetryPolicyConstruction:
 
         mock_hook_cls.get_hook.assert_not_called()
 
-    def test_hook_resolves_to_the_connection_types_subclass(self):
+    def test_hook_resolves_to_the_connection_types_subclass(self) -> None:
         """An Azure connection must get ``PydanticAIAzureHook``, not the base hook's ``base_url`` kwargs."""
         policy = ClassifierRetryPolicy(
             llm_conn_id="azure_conn", model_id="azure:gpt-5", categories=DEFAULT_CATEGORIES
@@ -215,28 +215,28 @@ class TestClassifierRetryPolicyConstruction:
         assert isinstance(hook, PydanticAIAzureHook)
         assert hook.model_id == "azure:gpt-5"
 
-    def test_categories_must_be_a_mapping(self):
+    def test_categories_must_be_a_mapping(self) -> None:
         with pytest.raises(TypeError, match="categories must be a mapping"):
             ClassifierRetryPolicy(llm_conn_id="test", categories=[ErrorCategory("x")])
 
     @pytest.mark.parametrize("categories", [{}, {"only": ErrorCategory("x")}])
-    def test_fewer_than_two_categories_is_rejected(self, categories):
+    def test_fewer_than_two_categories_is_rejected(self, categories) -> None:
         with pytest.raises(ValueError, match="at least two entries"):
             ClassifierRetryPolicy(llm_conn_id="test", categories=categories)
 
     @pytest.mark.parametrize("name", ["", 3])
-    def test_category_names_must_be_non_empty_strings(self, name):
+    def test_category_names_must_be_non_empty_strings(self, name) -> None:
         with pytest.raises(ValueError, match="keys must be non-empty strings"):
             ClassifierRetryPolicy(
                 llm_conn_id="test", categories={name: ErrorCategory("x"), "b": ErrorCategory("y")}
             )
 
-    def test_category_values_must_be_error_categories(self):
+    def test_category_values_must_be_error_categories(self) -> None:
         """A bare string is not a description here: retry and delay would have nowhere to live."""
         with pytest.raises(TypeError, match=r"categories\['a'\] must be an ErrorCategory, got str"):
             ClassifierRetryPolicy(llm_conn_id="test", categories={"a": "flaky", "b": ErrorCategory("y")})
 
-    def test_category_bar_needs_a_policy_bar_to_inherit(self):
+    def test_category_bar_needs_a_policy_bar_to_inherit(self) -> None:
         with pytest.raises(
             ValueError, match=r"categories \['a', 'b'\] set min_confidence but the policy has none"
         ):
@@ -249,7 +249,7 @@ class TestClassifierRetryPolicyConstruction:
                 },
             )
 
-    def test_policy_bar_is_validated(self):
+    def test_policy_bar_is_validated(self) -> None:
         with pytest.raises(ValueError, match="min_confidence must be between 0 and 1"):
             ClassifierRetryPolicy(llm_conn_id="test", min_confidence=2)
 
@@ -262,7 +262,7 @@ class TestClassifierRetryPolicyConstruction:
             ),
         ],
     )
-    def test_policy_can_be_deep_copied(self, categories):
+    def test_policy_can_be_deep_copied(self, categories) -> None:
         """``TaskGroup(default_args={"retry_policy": ...})`` deep-copies the policy.
 
         The default table is a mappingproxy, which cannot be pickled, so holding it by
@@ -272,7 +272,7 @@ class TestClassifierRetryPolicyConstruction:
 
         assert copy.deepcopy(policy).categories == policy.categories
 
-    def test_chained_policy_can_be_deep_copied(self):
+    def test_chained_policy_can_be_deep_copied(self) -> None:
         """The example Dag ships a classifier with an LLMRetryPolicy behind it."""
         policy = ClassifierRetryPolicy(
             llm_conn_id="jev",
@@ -287,7 +287,7 @@ class TestClassifierRetryPolicyConstruction:
         assert copied.fallback_policy.timeout == 7.0
 
     @patch(HOOK, autospec=True)
-    def test_caller_mapping_is_copied(self, mock_hook_cls):
+    def test_caller_mapping_is_copied(self, mock_hook_cls) -> None:
         """Mutating the caller's mapping after construction must not change the policy."""
         _install(mock_hook_cls, _agent("a"))
         categories = {"a": ErrorCategory("A", delay=timedelta(seconds=7)), "b": ErrorCategory("B")}
@@ -299,13 +299,13 @@ class TestClassifierRetryPolicyConstruction:
         assert decision.retry_delay == timedelta(seconds=7)
 
     @pytest.mark.parametrize("max_exception_length", [0, -1])
-    def test_non_positive_max_exception_length_raises(self, max_exception_length):
+    def test_non_positive_max_exception_length_raises(self, max_exception_length) -> None:
         with pytest.raises(ValueError, match="max_exception_length must be a positive integer"):
             ClassifierRetryPolicy(
                 llm_conn_id="test", max_exception_length=max_exception_length, categories=DEFAULT_CATEGORIES
             )
 
-    def test_redact_exception_false_with_explicit_redactor_raises(self):
+    def test_redact_exception_false_with_explicit_redactor_raises(self) -> None:
         with pytest.raises(ValueError, match="redactor must not be set when redact_exception=False"):
             ClassifierRetryPolicy(
                 llm_conn_id="test",
@@ -343,7 +343,7 @@ class TestClassification:
         assert decision.retry_delay == expected_delay
 
     @patch(HOOK, autospec=True)
-    def test_default_categories_reach_the_model_with_descriptions(self, mock_hook_cls):
+    def test_default_categories_reach_the_model_with_descriptions(self, mock_hook_cls) -> None:
         _install(mock_hook_cls, _agent("auth"))
         ClassifierRetryPolicy(llm_conn_id="test", categories=DEFAULT_CATEGORIES).evaluate(
             RuntimeError("boom"), try_number=1, max_tries=3
@@ -354,7 +354,7 @@ class TestClassification:
         ]
 
     @patch(HOOK, autospec=True)
-    def test_custom_categories_build_the_schema_in_the_authors_order(self, mock_hook_cls):
+    def test_custom_categories_build_the_schema_in_the_authors_order(self, mock_hook_cls) -> None:
         """The author's names and descriptions are the whole taxonomy; the prompt no longer carries one."""
         _install(mock_hook_cls, _agent("warehouse_suspended"))
         policy = ClassifierRetryPolicy(
@@ -377,7 +377,7 @@ class TestClassification:
         assert decision.retry_delay == timedelta(seconds=30)
 
     @patch(HOOK, autospec=True)
-    def test_answer_outside_the_categories_is_rejected_by_the_output_type(self, mock_hook_cls):
+    def test_answer_outside_the_categories_is_rejected_by_the_output_type(self, mock_hook_cls) -> None:
         """A near-miss spelling or a sentence never reaches the table: pydantic-ai re-prompts, then gives up."""
         _install(mock_hook_cls, _agent("auth"))
         ClassifierRetryPolicy(llm_conn_id="test", categories=DEFAULT_CATEGORIES).evaluate(
@@ -456,7 +456,7 @@ class TestClassification:
         ],
     )
     @patch(HOOK, autospec=True)
-    def test_reason_is_the_generated_summary(self, mock_hook_cls, category, confidence, expected):
+    def test_reason_is_the_generated_summary(self, mock_hook_cls, category, confidence, expected) -> None:
         """No ``reasoning`` field: the reason a person reads is derived from the decision itself."""
         _install(mock_hook_cls, _agent(category, confidence=confidence))
         policy = ClassifierRetryPolicy(llm_conn_id="test", categories=DEFAULT_CATEGORIES)
@@ -466,7 +466,7 @@ class TestClassification:
         assert decision.reason == expected
 
     @patch(HOOK, autospec=True)
-    def test_none_delay_leaves_the_task_backoff_in_charge(self, mock_hook_cls):
+    def test_none_delay_leaves_the_task_backoff_in_charge(self, mock_hook_cls) -> None:
         _install(mock_hook_cls, _agent("flaky"))
         policy = ClassifierRetryPolicy(
             llm_conn_id="test",
@@ -480,7 +480,7 @@ class TestClassification:
         assert decision.reason.endswith("action=retry delay=task default")
 
     @patch(HOOK, autospec=True)
-    def test_zero_delay_retries_without_waiting(self, mock_hook_cls):
+    def test_zero_delay_retries_without_waiting(self, mock_hook_cls) -> None:
         """timedelta(0) is an override to retry at once, distinct from None."""
         _install(mock_hook_cls, _agent("flaky"))
         policy = ClassifierRetryPolicy(
@@ -497,7 +497,7 @@ class TestClassification:
         assert decision.reason.endswith("delay=0s")
 
     @patch(HOOK, autospec=True)
-    def test_each_failure_is_classified_afresh(self, mock_hook_cls):
+    def test_each_failure_is_classified_afresh(self, mock_hook_cls) -> None:
         """Consecutive attempts with different exceptions each go to the model; nothing is replayed."""
         agent = _install(mock_hook_cls, MagicMock(spec=Agent))
         agent.run_sync.side_effect = [_run_result("network"), _run_result("auth")]
@@ -514,7 +514,7 @@ class TestClassification:
         assert "attempt 2 of 4" in prompts[1]
 
     @patch(HOOK, autospec=True)
-    def test_custom_instructions_forwarded_to_agent(self, mock_hook_cls):
+    def test_custom_instructions_forwarded_to_agent(self, mock_hook_cls) -> None:
         _install(mock_hook_cls, _agent("auth"))
         policy = ClassifierRetryPolicy(
             llm_conn_id="test",
@@ -530,7 +530,7 @@ class TestClassification:
         )
 
     @patch(HOOK, autospec=True)
-    def test_model_id_and_connection_reach_the_hook(self, mock_hook_cls):
+    def test_model_id_and_connection_reach_the_hook(self, mock_hook_cls) -> None:
         _install(mock_hook_cls, _agent("auth"))
         policy = ClassifierRetryPolicy(
             llm_conn_id="jev_default", model_id="typesafe:jev-1.13.0", categories=DEFAULT_CATEGORIES
@@ -543,7 +543,7 @@ class TestClassification:
         )
 
     @patch(HOOK, autospec=True)
-    def test_timeout_passed_via_model_settings(self, mock_hook_cls):
+    def test_timeout_passed_via_model_settings(self, mock_hook_cls) -> None:
         agent = _install(mock_hook_cls, _agent("auth"))
         policy = ClassifierRetryPolicy(llm_conn_id="test", timeout=7.5, categories=DEFAULT_CATEGORIES)
 
@@ -575,7 +575,7 @@ class TestConfidenceGate:
         ],
     )
     @patch(HOOK, autospec=True)
-    def test_bar_boundary(self, mock_hook_cls, confidence, expected_action, expected_reason):
+    def test_bar_boundary(self, mock_hook_cls, confidence, expected_action, expected_reason) -> None:
         _install(mock_hook_cls, _agent("network", confidence=confidence))
         policy = ClassifierRetryPolicy(llm_conn_id="test", min_confidence=0.6, fallback_rules=self.RULES)
 
@@ -585,7 +585,7 @@ class TestConfidenceGate:
         assert decision.reason == expected_reason
 
     @patch(HOOK, autospec=True)
-    def test_under_the_bar_with_no_rules_keeps_the_task_behaviour(self, mock_hook_cls, caplog):
+    def test_under_the_bar_with_no_rules_keeps_the_task_behaviour(self, mock_hook_cls, caplog) -> None:
         """An unsure answer is an ordinary outcome: one INFO line with the distribution, no ERROR traceback."""
         _install(mock_hook_cls, _agent("auth", confidence=0.3, probabilities={"auth": 0.3, "network": 0.28}))
         policy = ClassifierRetryPolicy(llm_conn_id="test", min_confidence=0.6)
@@ -604,7 +604,7 @@ class TestConfidenceGate:
         assert "probabilities={'auth': 0.3, 'network': 0.28}" in record.getMessage()
 
     @patch(HOOK, autospec=True)
-    def test_under_the_bar_takes_fallback_rules_before_default(self, mock_hook_cls):
+    def test_under_the_bar_takes_fallback_rules_before_default(self, mock_hook_cls) -> None:
         """An unsure ``auth`` does not fail the task on the model's say-so; the matching rule decides."""
         _install(mock_hook_cls, _agent("auth", confidence=0.3))
         policy = ClassifierRetryPolicy(
@@ -659,7 +659,7 @@ class TestConfidenceGate:
         assert policy.evaluate(RuntimeError("x"), try_number=1, max_tries=3).action == expected_action
 
     @patch(HOOK, autospec=True)
-    def test_missing_confidence_with_a_bar_falls_back(self, mock_hook_cls):
+    def test_missing_confidence_with_a_bar_falls_back(self, mock_hook_cls) -> None:
         """A text model reports no confidence; a model swap must not switch off a bar the author set."""
         _install(mock_hook_cls, _agent("network"))
         policy = ClassifierRetryPolicy(llm_conn_id="test", min_confidence=0.6, fallback_rules=self.RULES)
@@ -670,7 +670,7 @@ class TestConfidenceGate:
         assert decision.reason == "classifier answer not applied (missing_confidence); rule"
 
     @patch(HOOK, autospec=True)
-    def test_missing_confidence_without_a_bar_acts_as_before(self, mock_hook_cls):
+    def test_missing_confidence_without_a_bar_acts_as_before(self, mock_hook_cls) -> None:
         _install(mock_hook_cls, _agent("network"))
         policy = ClassifierRetryPolicy(
             llm_conn_id="test", fallback_rules=self.RULES, categories=DEFAULT_CATEGORIES
@@ -682,14 +682,14 @@ class TestConfidenceGate:
         assert decision.retry_delay == timedelta(seconds=10)
 
     @patch(HOOK, autospec=True)
-    def test_nan_confidence_counts_as_missing(self, mock_hook_cls):
+    def test_nan_confidence_counts_as_missing(self, mock_hook_cls) -> None:
         _install(mock_hook_cls, _agent("network", confidence=math.nan))
         policy = ClassifierRetryPolicy(llm_conn_id="test", min_confidence=0.6)
 
         assert policy.evaluate(RuntimeError("reset"), try_number=1, max_tries=3).action == RetryAction.DEFAULT
 
     @patch(HOOK, autospec=True)
-    def test_confidence_without_a_bar_is_recorded_but_not_gated(self, mock_hook_cls):
+    def test_confidence_without_a_bar_is_recorded_but_not_gated(self, mock_hook_cls) -> None:
         _install(mock_hook_cls, _agent("auth", confidence=0.05))
         policy = ClassifierRetryPolicy(llm_conn_id="test", categories=DEFAULT_CATEGORIES)
 
@@ -744,7 +744,7 @@ def _prompt_for(
 
 class TestPrompt:
     @patch(HOOK, autospec=True)
-    def test_prompt_includes_exception_type_and_message(self, mock_hook_cls):
+    def test_prompt_includes_exception_type_and_message(self, mock_hook_cls) -> None:
         agent = _install(mock_hook_cls, _agent("data"))
         policy = ClassifierRetryPolicy(llm_conn_id="test", categories=DEFAULT_CATEGORIES)
 
@@ -785,7 +785,7 @@ class TestPrompt:
 
     @pytest.mark.enable_redact
     @patch(HOOK, autospec=True)
-    def test_prompt_redacts_known_secrets(self, mock_hook_cls):
+    def test_prompt_redacts_known_secrets(self, mock_hook_cls) -> None:
         reset_secrets_masker()
         secret_value = "super-secret-conn-password"
         mask_secret(secret_value)
@@ -803,7 +803,7 @@ class TestPrompt:
 
     @pytest.mark.enable_redact
     @patch(HOOK, autospec=True)
-    def test_prompt_keeps_raw_message_when_redaction_disabled(self, mock_hook_cls):
+    def test_prompt_keeps_raw_message_when_redaction_disabled(self, mock_hook_cls) -> None:
         reset_secrets_masker()
         secret_value = "super-secret-conn-password"
         mask_secret(secret_value)
@@ -818,7 +818,7 @@ class TestPrompt:
 
     @pytest.mark.enable_redact
     @patch(HOOK, autospec=True)
-    def test_explicit_redactor_none_still_applies_default_masking(self, mock_hook_cls):
+    def test_explicit_redactor_none_still_applies_default_masking(self, mock_hook_cls) -> None:
         reset_secrets_masker()
         secret_value = "super-secret-conn-password"
         mask_secret(secret_value)
@@ -831,7 +831,7 @@ class TestPrompt:
 
     @pytest.mark.enable_redact
     @patch(HOOK, autospec=True)
-    def test_custom_redactor_replaces_masker_instead_of_stacking(self, mock_hook_cls):
+    def test_custom_redactor_replaces_masker_instead_of_stacking(self, mock_hook_cls) -> None:
         reset_secrets_masker()
         secret_value = "super-secret-conn-password"
         mask_secret(secret_value)
@@ -870,7 +870,7 @@ class TestPrompt:
 
     @pytest.mark.enable_redact
     @patch(HOOK, autospec=True)
-    def test_truncation_happens_after_redaction(self, mock_hook_cls):
+    def test_truncation_happens_after_redaction(self, mock_hook_cls) -> None:
         """Truncating first could cut a registered secret in half and leak the head of it."""
         reset_secrets_masker()
         secret_value = "super-secret-conn-password"
@@ -886,7 +886,7 @@ class TestPrompt:
 
     @pytest.mark.parametrize("policy_cls", POLICY_CLASSES)
     @patch(HOOK, autospec=True)
-    def test_traceback_is_off_by_default(self, mock_hook_cls, policy_cls):
+    def test_traceback_is_off_by_default(self, mock_hook_cls, policy_cls) -> None:
         error = _truncated_read()
 
         prompt = _prompt_for(mock_hook_cls, policy_cls, error)
@@ -914,7 +914,7 @@ class TestPrompt:
         assert prompt.endswith(f"json.decoder.JSONDecodeError: {error}")
 
     @patch(HOOK, autospec=True)
-    def test_traceback_of_an_exception_never_raised_is_its_last_line(self, mock_hook_cls):
+    def test_traceback_of_an_exception_never_raised_is_its_last_line(self, mock_hook_cls) -> None:
         prompt = _prompt_for(
             mock_hook_cls, ClassifierRetryPolicy, ValueError("bad column type"), include_traceback=True
         )
@@ -922,7 +922,7 @@ class TestPrompt:
         assert prompt == f"{PROMPT_HEADER}ValueError: bad column type"
 
     @patch(HOOK, autospec=True)
-    def test_redactor_gets_the_whole_traceback(self, mock_hook_cls):
+    def test_redactor_gets_the_whole_traceback(self, mock_hook_cls) -> None:
         secret = "s3cr3t-token"
         redactor = create_autospec(
             redact_registered_secrets, side_effect=lambda text: text.replace(secret, "***")
@@ -942,7 +942,7 @@ class TestPrompt:
         "truncated", [pytest.param(True, id="over"), pytest.param(False, id="exact-fit")]
     )
     @patch(HOOK, autospec=True)
-    def test_long_traceback_keeps_its_tail(self, mock_hook_cls, truncated):
+    def test_long_traceback_keeps_its_tail(self, mock_hook_cls, truncated) -> None:
         error = _truncated_read()
         full_text = "".join(traceback.format_exception(error)).rstrip("\n")
         final_line = f"json.decoder.JSONDecodeError: {error}"
@@ -977,7 +977,7 @@ class TestFallbackChain:
 
     @pytest.mark.parametrize("policy_cls", POLICY_CLASSES)
     @patch(HOOK, autospec=True)
-    def test_prompt_names_every_member_error_in_chain_order(self, mock_hook_cls, policy_cls):
+    def test_prompt_names_every_member_error_in_chain_order(self, mock_hook_cls, policy_cls) -> None:
         # Without the member lines in ``_prompt`` the model sees only the group's message.
         error = _exhausted_chain(_RateLimited("primary throttled"), _BadRequest("secondary rejected"))
 
@@ -990,7 +990,7 @@ class TestFallbackChain:
     @pytest.mark.enable_redact
     @pytest.mark.parametrize("policy_cls", POLICY_CLASSES)
     @patch(HOOK, autospec=True)
-    def test_prompt_redacts_a_secret_in_a_member_error(self, mock_hook_cls, policy_cls):
+    def test_prompt_redacts_a_secret_in_a_member_error(self, mock_hook_cls, policy_cls) -> None:
         # Dropping the member lines from the redacted ``text`` leaks the secret into the prompt.
         reset_secrets_masker()
         secret_value = "member-secret-token"
@@ -1017,7 +1017,7 @@ class TestFallbackChain:
 
     @pytest.mark.parametrize("policy_cls", POLICY_CLASSES)
     @patch(HOOK, autospec=True)
-    def test_prompt_says_how_far_the_durable_attempt_got(self, mock_hook_cls, policy_cls):
+    def test_prompt_says_how_far_the_durable_attempt_got(self, mock_hook_cls, policy_cls) -> None:
         error = _exhausted_chain(_RateLimited("a"), _RateLimited("b"), replayed=2, recorded=1)
 
         prompt = _prompt_for(mock_hook_cls, policy_cls, error)
@@ -1026,7 +1026,7 @@ class TestFallbackChain:
 
     @pytest.mark.parametrize("policy_cls", POLICY_CLASSES)
     @patch(HOOK, autospec=True)
-    def test_prompt_has_no_progress_line_without_a_journal(self, mock_hook_cls, policy_cls):
+    def test_prompt_has_no_progress_line_without_a_journal(self, mock_hook_cls, policy_cls) -> None:
         error = _exhausted_chain(_RateLimited("a"), _RateLimited("b"))
 
         prompt = _prompt_for(mock_hook_cls, policy_cls, error)
@@ -1034,7 +1034,7 @@ class TestFallbackChain:
         assert "journal" not in prompt
 
     @patch(HOOK, autospec=True)
-    def test_traceback_prompt_is_left_to_the_exception_group_formatter(self, mock_hook_cls):
+    def test_traceback_prompt_is_left_to_the_exception_group_formatter(self, mock_hook_cls) -> None:
         error = _exhausted_chain(_RateLimited("a"), _BadRequest("b"))
 
         prompt = _prompt_for(mock_hook_cls, ClassifierRetryPolicy, error, include_traceback=True)
@@ -1050,7 +1050,7 @@ class TestFallbackChain:
         ]
 
     @pytest.mark.parametrize("policy_cls", POLICY_CLASSES)
-    def test_rules_match_the_members_when_all_are_rate_limited(self, rules, policy_cls):
+    def test_rules_match_the_members_when_all_are_rate_limited(self, rules, policy_cls) -> None:
         # Without the last-member target, only the group is compared and no rule matches.
         policy = policy_cls(llm_conn_id="nonexistent", fallback_rules=rules)
 
@@ -1068,14 +1068,14 @@ class TestFallbackChain:
             pytest.param((_BadRequest("a"), _RateLimited("b")), RetryAction.RETRY, id="last-is-429"),
         ],
     )
-    def test_the_last_member_decides_when_the_members_disagree(self, rules, members, expected):
+    def test_the_last_member_decides_when_the_members_disagree(self, rules, members, expected) -> None:
         policy = LLMRetryPolicy(llm_conn_id="nonexistent", fallback_rules=rules)
 
         decision = policy.evaluate(_exhausted_chain(*members), try_number=1, max_tries=3)
 
         assert decision.action == expected
 
-    def test_a_rule_on_the_chain_error_itself_keeps_matching(self):
+    def test_a_rule_on_the_chain_error_itself_keeps_matching(self) -> None:
         policy = LLMRetryPolicy(
             llm_conn_id="nonexistent",
             fallback_rules=[RetryRule(exception=FallbackExceptionGroup, action=RetryAction.FAIL)],
@@ -1086,7 +1086,7 @@ class TestFallbackChain:
         assert decision.action == RetryAction.FAIL
         assert not decision.reason.endswith("(last chain member)")
 
-    def test_rules_apply_in_the_order_they_are_listed_across_both_targets(self):
+    def test_rules_apply_in_the_order_they_are_listed_across_both_targets(self) -> None:
         # The member rule listed first wins over a group catch-all listed after it. Going target by
         # target would reach the group catch-all first and fail.
         policy = LLMRetryPolicy(
@@ -1102,7 +1102,7 @@ class TestFallbackChain:
         assert decision.action == RetryAction.RETRY
         assert decision.reason.endswith("(last chain member)")
 
-    def test_a_chain_with_no_matching_rule_keeps_the_task_default(self, rules):
+    def test_a_chain_with_no_matching_rule_keeps_the_task_default(self, rules) -> None:
         policy = LLMRetryPolicy(llm_conn_id="nonexistent", fallback_rules=rules)
 
         decision = policy.evaluate(_exhausted_chain(ValueError("a")), try_number=1, max_tries=3)
@@ -1113,7 +1113,7 @@ class TestFallbackChain:
 class TestFallbackBehaviour:
     """When the LLM call itself fails the deterministic path decides, unchanged."""
 
-    def test_falls_back_to_rules_when_connection_missing(self):
+    def test_falls_back_to_rules_when_connection_missing(self) -> None:
         policy = ClassifierRetryPolicy(
             llm_conn_id="nonexistent",
             fallback_rules=[
@@ -1131,12 +1131,12 @@ class TestFallbackBehaviour:
         assert (retry.action, retry.retry_delay) == (RetryAction.RETRY, timedelta(seconds=10))
         assert fail.action == RetryAction.FAIL
 
-    def test_falls_back_to_default_when_no_rules(self):
+    def test_falls_back_to_default_when_no_rules(self) -> None:
         policy = ClassifierRetryPolicy(llm_conn_id="nonexistent", categories=DEFAULT_CATEGORIES)
 
         assert policy.evaluate(ValueError("bad"), try_number=1, max_tries=3).action == RetryAction.DEFAULT
 
-    def test_fallback_rules_no_match_returns_default(self):
+    def test_fallback_rules_no_match_returns_default(self) -> None:
         policy = ClassifierRetryPolicy(
             llm_conn_id="nonexistent",
             fallback_rules=[RetryRule(exception=PermissionError, action=RetryAction.FAIL)],
@@ -1146,7 +1146,7 @@ class TestFallbackBehaviour:
         assert policy.evaluate(ValueError("bad"), try_number=1, max_tries=3).action == RetryAction.DEFAULT
 
     @patch(HOOK, autospec=True)
-    def test_agent_run_sync_failure_triggers_fallback(self, mock_hook_cls):
+    def test_agent_run_sync_failure_triggers_fallback(self, mock_hook_cls) -> None:
         """A model timeout or API failure surfaces here, as an exception from run_sync."""
         agent = _install(mock_hook_cls, MagicMock(spec=Agent))
         agent.run_sync.side_effect = TimeoutError("model did not answer in time")
@@ -1162,7 +1162,7 @@ class TestFallbackBehaviour:
         assert decision.reason == "classifier answer not applied (model_error); fallback"
 
     @patch(HOOK, autospec=True)
-    def test_hook_creation_failure_triggers_fallback(self, mock_hook_cls):
+    def test_hook_creation_failure_triggers_fallback(self, mock_hook_cls) -> None:
         _stub_hook(mock_hook_cls).create_agent.side_effect = RuntimeError("unexpected")
         policy = ClassifierRetryPolicy(
             llm_conn_id="test",
@@ -1176,7 +1176,7 @@ class TestFallbackBehaviour:
         )
 
     @patch(HOOK, autospec=True)
-    def test_answer_the_type_rejected_triggers_fallback(self, mock_hook_cls):
+    def test_answer_the_type_rejected_triggers_fallback(self, mock_hook_cls) -> None:
         """pydantic-ai raises once its re-prompts are exhausted; that is a failed call like any other."""
         agent = _install(mock_hook_cls, MagicMock(spec=Agent))
         agent.run_sync.side_effect = UnexpectedModelBehavior(
@@ -1186,7 +1186,7 @@ class TestFallbackBehaviour:
 
         assert policy.evaluate(ValueError("x"), try_number=1, max_tries=3).action == RetryAction.DEFAULT
 
-    def test_matched_default_rule_keeps_its_delay_and_reason(self):
+    def test_matched_default_rule_keeps_its_delay_and_reason(self) -> None:
         """A rule the author wrote with action=DEFAULT is a match like any other; 0.9.0 returned it verbatim."""
         policy = ClassifierRetryPolicy(
             llm_conn_id="nonexistent",
@@ -1208,7 +1208,7 @@ class TestFallbackBehaviour:
         assert decision.reason == "classifier answer not applied (model_error); my rule reason"
 
     @patch(HOOK, autospec=True)
-    def test_answer_missing_from_the_table_falls_back_with_an_error_log(self, mock_hook_cls, caplog):
+    def test_answer_missing_from_the_table_falls_back_with_an_error_log(self, mock_hook_cls, caplog) -> None:
         """Reachable only if the schema and the table disagree; it must not surface as a KeyError traceback."""
         _install(mock_hook_cls, _agent("not_a_category"))
         policy = ClassifierRetryPolicy(llm_conn_id="test", categories=DEFAULT_CATEGORIES)
@@ -1272,12 +1272,12 @@ class TestOnUncertain:
         assert decision.action == RetryAction.FAIL
         assert decision.reason == "escalated (model_error); auth: expired key"
 
-    def test_fallback_policy_must_be_a_retry_policy(self):
+    def test_fallback_policy_must_be_a_retry_policy(self) -> None:
         with pytest.raises(TypeError, match="fallback_policy must be a RetryPolicy"):
             ClassifierRetryPolicy(llm_conn_id="jev", min_confidence=0.5, fallback_policy="llm")
 
     @patch(HOOK, autospec=True)
-    def test_confident_classifier_answer_never_consults_the_llm(self, mock_hook_cls):
+    def test_confident_classifier_answer_never_consults_the_llm(self, mock_hook_cls) -> None:
         policy = self._chain(
             mock_hook_cls,
             "network",
@@ -1292,7 +1292,7 @@ class TestOnUncertain:
         assert mock_hook_cls.get_hook.return_value.create_agent.call_count == 1
 
     @patch(HOOK, autospec=True)
-    def test_unsure_classifier_escalates_to_the_llm(self, mock_hook_cls):
+    def test_unsure_classifier_escalates_to_the_llm(self, mock_hook_cls) -> None:
         llm_answer = ErrorClassification(
             category="rate_limit",
             should_retry=True,
@@ -1308,7 +1308,7 @@ class TestOnUncertain:
         assert decision.reason == "escalated (below_threshold); rate_limit: 429 with Retry-After"
 
     @patch(HOOK, autospec=True)
-    def test_unreachable_classifier_escalates_to_the_llm(self, mock_hook_cls):
+    def test_unreachable_classifier_escalates_to_the_llm(self, mock_hook_cls) -> None:
         llm_answer = ErrorClassification(category="auth", should_retry=False, reasoning="expired key")
         policy = self._chain(mock_hook_cls, None, None, llm_answer)
 
@@ -1318,7 +1318,7 @@ class TestOnUncertain:
         assert decision.reason == "escalated (model_error); auth: expired key"
 
     @patch(HOOK, autospec=True)
-    def test_unreachable_llm_falls_to_the_rules(self, mock_hook_cls):
+    def test_unreachable_llm_falls_to_the_rules(self, mock_hook_cls) -> None:
         policy = self._chain(mock_hook_cls, "auth", 0.45, None)
 
         decision = policy.evaluate(RuntimeError("?"), try_number=1, max_tries=3)
@@ -1328,7 +1328,7 @@ class TestOnUncertain:
         assert decision.reason == "classifier answer not applied (below_threshold); rule"
 
     @patch(HOOK, autospec=True)
-    def test_nothing_decides_means_the_task_default(self, mock_hook_cls):
+    def test_nothing_decides_means_the_task_default(self, mock_hook_cls) -> None:
         policy = self._chain(mock_hook_cls, "auth", 0.45, None, rules=None)
 
         decision = policy.evaluate(ValueError("?"), try_number=1, max_tries=3)
@@ -1336,7 +1336,7 @@ class TestOnUncertain:
         assert decision.action == RetryAction.DEFAULT
         assert decision.reason == "classifier answer not applied (below_threshold); task retry settings apply"
 
-    def test_inner_policy_with_its_own_rules_is_used_as_is(self):
+    def test_inner_policy_with_its_own_rules_is_used_as_is(self) -> None:
         """The LLM policy's own fallback_rules count as its decision, so the outer rules are not reached."""
         inner = MagicMock(spec=LLMRetryPolicy)
         inner.evaluate.return_value = RetryDecision.fail(reason="inner rule")
@@ -1350,7 +1350,7 @@ class TestOnUncertain:
         assert decision.reason == "escalated (model_error); inner rule"
         inner.evaluate.assert_called_once()
 
-    def test_inner_decision_without_a_reason_is_prefixed_without_a_none_suffix(self):
+    def test_inner_decision_without_a_reason_is_prefixed_without_a_none_suffix(self) -> None:
         """An ExceptionRetryPolicy with default=RETRY returns RETRY and no reason when nothing matches."""
         inner = MagicMock(spec=LLMRetryPolicy)
         inner.evaluate.return_value = RetryDecision.retry(delay=timedelta(seconds=9))
@@ -1363,7 +1363,7 @@ class TestOnUncertain:
         assert decision.reason == "escalated (model_error)"
 
     @requires_reschedule
-    def test_reschedule_from_fallback_policy_keeps_its_bounds(self):
+    def test_reschedule_from_fallback_policy_keeps_its_bounds(self) -> None:
         inner = MagicMock(spec=LLMRetryPolicy)
         inner.evaluate.return_value = RetryDecision.reschedule(
             timedelta(minutes=10), max_reschedules=6, reason="quota full"
@@ -1377,7 +1377,7 @@ class TestOnUncertain:
         )
 
     @requires_reschedule
-    def test_reschedule_from_fallback_rules_keeps_its_bounds(self):
+    def test_reschedule_from_fallback_rules_keeps_its_bounds(self) -> None:
         rule = RetryRule(
             exception=RuntimeError,
             action=RetryAction.RESCHEDULE,
@@ -1407,7 +1407,7 @@ class TestOnUncertain:
             ),
         ],
     )
-    def test_any_default_from_fallback_policy_lets_the_outer_rules_run(self, inner_decision, caplog):
+    def test_any_default_from_fallback_policy_lets_the_outer_rules_run(self, inner_decision, caplog) -> None:
         """Only a decision other than DEFAULT ends the chain; the reason text on a DEFAULT does not make it one."""
         inner = MagicMock(spec=LLMRetryPolicy)
         inner.evaluate.return_value = inner_decision
@@ -1427,7 +1427,7 @@ class TestOnUncertain:
             for r in caplog.records
         )
 
-    def test_fallback_policy_raising_falls_to_the_outer_rules(self, caplog):
+    def test_fallback_policy_raising_falls_to_the_outer_rules(self, caplog) -> None:
         """A third-party policy that blows up must not take the classifier's rules floor with it."""
 
         class Boom(RetryPolicy):
@@ -1446,7 +1446,7 @@ class TestOnUncertain:
         assert "fallback_policy failed, using fallback rules" in caplog.messages
 
     @patch(HOOK, autospec=True)
-    def test_nested_classifiers_both_down_still_reach_the_outer_fail_rule(self, mock_hook_cls):
+    def test_nested_classifiers_both_down_still_reach_the_outer_fail_rule(self, mock_hook_cls) -> None:
         """A ClassifierRetryPolicy as fallback_policy falls back with a DEFAULT of its own; the outer rules must still run."""
         _stub_hook(mock_hook_cls).create_agent.return_value.run_sync.side_effect = TimeoutError("down")
         inner = ClassifierRetryPolicy(llm_conn_id="jev_b", min_confidence=0.5)
@@ -1478,7 +1478,7 @@ def _open_agent(category, should_retry, delay=0, reasoning="test"):
 class TestLLMRetryPolicy:
     """The LLM layer is the 0.9.0 policy: the text model decides retry and delay, and nothing classifier-shaped is on it."""
 
-    def test_positional_arguments_keep_the_0_9_0_order(self):
+    def test_positional_arguments_keep_the_0_9_0_order(self) -> None:
         rules = [RetryRule(exception=ValueError, action=RetryAction.FAIL)]
 
         policy = LLMRetryPolicy("conn", "openai:gpt-4o", "be brief", rules, 12.0)
@@ -1498,13 +1498,13 @@ class TestLLMRetryPolicy:
         )
 
     @pytest.mark.parametrize("kwarg", ["categories", "min_confidence", "fallback_policy"])
-    def test_has_no_classifier_arguments(self, kwarg):
+    def test_has_no_classifier_arguments(self, kwarg) -> None:
         """Those belong to ClassifierRetryPolicy; a text-model user never sees them."""
         with pytest.raises(TypeError, match="unexpected keyword argument"):
             LLMRetryPolicy(llm_conn_id="test", **{kwarg: None})
 
     @patch(HOOK, autospec=True)
-    def test_model_output_type_is_error_classification(self, mock_hook_cls):
+    def test_model_output_type_is_error_classification(self, mock_hook_cls) -> None:
         _install(mock_hook_cls, _open_agent("auth", should_retry=False))
         LLMRetryPolicy(llm_conn_id="test").evaluate(PermissionError("403"), try_number=1, max_tries=3)
 
@@ -1513,7 +1513,7 @@ class TestLLMRetryPolicy:
         assert kwargs["instructions"] == DEFAULT_INSTRUCTIONS
 
     @patch(HOOK, autospec=True)
-    def test_auth_error_returns_fail_with_the_models_reasoning(self, mock_hook_cls):
+    def test_auth_error_returns_fail_with_the_models_reasoning(self, mock_hook_cls) -> None:
         _install(mock_hook_cls, _open_agent("auth", should_retry=False, reasoning="API key expired"))
         policy = LLMRetryPolicy(llm_conn_id="test")
 
@@ -1523,7 +1523,7 @@ class TestLLMRetryPolicy:
         assert decision.reason == "auth: API key expired"
 
     @patch(HOOK, autospec=True)
-    def test_model_chosen_delay_is_used(self, mock_hook_cls):
+    def test_model_chosen_delay_is_used(self, mock_hook_cls) -> None:
         _install(mock_hook_cls, _open_agent("rate_limit", should_retry=True, delay=120, reasoning="429"))
         policy = LLMRetryPolicy(llm_conn_id="test")
 
@@ -1535,7 +1535,7 @@ class TestLLMRetryPolicy:
 
     @pytest.mark.parametrize("delay", [0, -5])
     @patch(HOOK, autospec=True)
-    def test_zero_or_negative_delay_leaves_the_task_backoff_in_charge(self, mock_hook_cls, delay):
+    def test_zero_or_negative_delay_leaves_the_task_backoff_in_charge(self, mock_hook_cls, delay) -> None:
         _install(mock_hook_cls, _open_agent("transient", should_retry=True, delay=delay))
         policy = LLMRetryPolicy(llm_conn_id="test")
 
@@ -1545,7 +1545,7 @@ class TestLLMRetryPolicy:
         assert decision.retry_delay is None
 
     @patch(HOOK, autospec=True)
-    def test_custom_taxonomy_in_instructions_keeps_working(self, mock_hook_cls):
+    def test_custom_taxonomy_in_instructions_keeps_working(self, mock_hook_cls) -> None:
         """The 0.9.0 guide taught this: a category the prompt invents, with the model choosing the action."""
         _install(
             mock_hook_cls,
@@ -1564,7 +1564,7 @@ class TestLLMRetryPolicy:
             "'Warehouse suspended'"
         )
 
-    def test_fallback_decisions_are_the_rules_verbatim(self):
+    def test_fallback_decisions_are_the_rules_verbatim(self) -> None:
         """No prefix on this path: the decision is what ExceptionRetryPolicy returns, as in 0.9.0."""
         policy = LLMRetryPolicy(
             llm_conn_id="nonexistent",
@@ -1588,7 +1588,7 @@ class TestLLMRetryPolicy:
         assert (fail.action, fail.reason) == (RetryAction.FAIL, "auth fallback")
         assert (unmatched.action, unmatched.reason) == (RetryAction.DEFAULT, None)
 
-    def test_no_rules_falls_back_to_default_with_no_reason(self):
+    def test_no_rules_falls_back_to_default_with_no_reason(self) -> None:
         decision = LLMRetryPolicy(llm_conn_id="nonexistent").evaluate(
             ValueError("x"), try_number=1, max_tries=3
         )
@@ -1596,7 +1596,7 @@ class TestLLMRetryPolicy:
         assert decision == RetryDecision.default()
 
     @patch(HOOK, autospec=True)
-    def test_classifier_refusal_logs_the_categories_hint(self, mock_hook_cls, caplog):
+    def test_classifier_refusal_logs_the_categories_hint(self, mock_hook_cls, caplog) -> None:
         """A decision model refuses ErrorClassification's text fields; the log says what to do."""
         agent = _install(mock_hook_cls, MagicMock(spec=Agent))
         agent.run_sync.side_effect = RuntimeError("Output field 'reasoning' is not supported by this model")
@@ -1611,7 +1611,7 @@ class TestLLMRetryPolicy:
             "use ClassifierRetryPolicy, which asks it a typed question."
         ) in caplog.messages
 
-    def test_no_warning_for_any_instructions(self):
+    def test_no_warning_for_any_instructions(self) -> None:
         with warnings.catch_warnings():
             warnings.simplefilter("error")
             LLMRetryPolicy(

@@ -59,7 +59,7 @@ class TestDynamoDBValueSensor:
         )
 
     @mock_aws
-    def test_sensor_with_pk(self):
+    def test_sensor_with_pk(self) -> None:
         hook = DynamoDBHook(table_name=self.table_name, table_keys=[self.pk_name])
 
         hook.conn.create_table(
@@ -77,7 +77,7 @@ class TestDynamoDBValueSensor:
         assert self.sensor_pk.poke(None)
 
     @mock_aws
-    def test_sensor_with_pk_and_sk(self):
+    def test_sensor_with_pk_and_sk(self) -> None:
         hook = DynamoDBHook(table_name=self.table_name, table_keys=[self.pk_name, self.sk_name])
 
         hook.conn.create_table(
@@ -107,7 +107,7 @@ class TestDynamoDBValueSensor:
         assert self.sensor_pk_sk.poke(None)
 
     @mock_aws
-    def test_sensor_with_client_error(self):
+    def test_sensor_with_client_error(self) -> None:
         hook = DynamoDBHook(table_name=self.table_name, table_keys=[self.pk_name])
 
         hook.conn.create_table(
@@ -123,7 +123,7 @@ class TestDynamoDBValueSensor:
         self.sensor_pk.partition_key_name = "no such key"
         assert self.sensor_pk.poke(None) is False
 
-    def test_sensor_deferrable(self):
+    def test_sensor_deferrable(self) -> None:
         sensor = DynamoDBValueSensor(
             task_id="dynamodb_value_sensor_deferrable",
             table_name=self.table_name,
@@ -147,7 +147,7 @@ class TestDynamoDBValueSensor:
         assert trigger.sort_key_name == self.sk_name
         assert trigger.sort_key_value == self.sk_value
 
-    def test_execute_complete(self):
+    def test_execute_complete(self) -> None:
         sensor = DynamoDBValueSensor(
             task_id="dynamodb_value_sensor_deferrable",
             table_name=self.table_name,
@@ -159,7 +159,7 @@ class TestDynamoDBValueSensor:
         )
         sensor.execute_complete(context={}, event={"status": "success"})
 
-    def test_fail_execute_complete(self):
+    def test_fail_execute_complete(self) -> None:
         sensor = DynamoDBValueSensor(
             task_id="dynamodb_value_sensor_deferrable",
             table_name=self.table_name,
@@ -204,7 +204,7 @@ class TestDynamoDBMultipleValuesSensor:
             attribute_value=self.attribute_value,
         )
 
-    def test_init(self):
+    def test_init(self) -> None:
         sensor = DynamoDBValueSensor(
             task_id="dynamodb_value_sensor_init",
             table_name=self.table_name,
@@ -245,7 +245,7 @@ class TestDynamoDBMultipleValuesSensor:
 
     @mock.patch.object(DynamoDBValueSensor, "log")
     @mock_aws
-    def test_sensor_with_pk(self, mock_log):
+    def test_sensor_with_pk(self, mock_log) -> None:
         hook = DynamoDBHook(table_name=self.table_name, table_keys=[self.pk_name])
 
         hook.conn.create_table(
@@ -264,7 +264,7 @@ class TestDynamoDBMultipleValuesSensor:
         mock_log.info.assert_any_call("Got: %s = %s", self.attribute_name, self.attribute_value[1])
 
     @mock_aws
-    def test_sensor_with_pk_and_sk(self):
+    def test_sensor_with_pk_and_sk(self) -> None:
         hook = DynamoDBHook(table_name=self.table_name, table_keys=[self.pk_name, self.sk_name])
 
         hook.conn.create_table(

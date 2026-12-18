@@ -45,7 +45,7 @@ def _trigger(end_time=None, expect_outcome=False):
     )
 
 
-def test_serialization():
+def test_serialization() -> None:
     end_time = time.time() + 3600
     path, kwargs = _trigger(end_time).serialize()
     assert path == "airflow.providers.anthropic.triggers.agent.AnthropicAgentSessionTrigger"
@@ -61,7 +61,7 @@ def test_serialization():
 
 @pytest.mark.asyncio
 @mock.patch(f"{TRIGGER_PATH}.AnthropicHook", autospec=True)
-async def test_on_kill_archives_session(mock_hook_cls):
+async def test_on_kill_archives_session(mock_hook_cls) -> None:
     # A user killing the deferred task archives the still-running session (Airflow 3.3+).
     await _trigger().on_kill()
     mock_hook_cls.return_value.archive_session.assert_called_once_with("sess_1")
@@ -69,7 +69,7 @@ async def test_on_kill_archives_session(mock_hook_cls):
 
 @pytest.mark.asyncio
 @mock.patch(POLL)
-async def test_done_success_yields_success(mock_poll):
+async def test_done_success_yields_success(mock_poll) -> None:
     mock_poll.return_value = COMPLETED
     event = await _trigger().run().__anext__()
     assert event.payload["status"] == "success"
@@ -78,7 +78,7 @@ async def test_done_success_yields_success(mock_poll):
 
 @pytest.mark.asyncio
 @mock.patch(POLL)
-async def test_done_error_yields_error(mock_poll):
+async def test_done_error_yields_error(mock_poll) -> None:
     mock_poll.return_value = SessionPollResult(
         done=True, error_message="Session sess_1 terminated.", stop_reason=None
     )
@@ -89,7 +89,7 @@ async def test_done_error_yields_error(mock_poll):
 
 @pytest.mark.asyncio
 @mock.patch(POLL)
-async def test_timeout_yields_timeout(mock_poll):
+async def test_timeout_yields_timeout(mock_poll) -> None:
     mock_poll.return_value = STILL_RUNNING
     event = await _trigger(end_time=time.time() - 1).run().__anext__()
     assert event.payload["status"] == "timeout"
@@ -98,7 +98,7 @@ async def test_timeout_yields_timeout(mock_poll):
 @pytest.mark.asyncio
 @mock.patch(f"{TRIGGER_PATH}.asyncio.sleep")
 @mock.patch(POLL)
-async def test_polls_until_done(mock_poll, mock_sleep):
+async def test_polls_until_done(mock_poll, mock_sleep) -> None:
     mock_poll.side_effect = [STILL_RUNNING, STILL_RUNNING, COMPLETED]
     event = await _trigger().run().__anext__()
     assert event.payload["status"] == "success"
@@ -109,7 +109,7 @@ async def test_polls_until_done(mock_poll, mock_sleep):
 @pytest.mark.asyncio
 @mock.patch(f"{TRIGGER_PATH}.asyncio.sleep")
 @mock.patch(POLL)
-async def test_persistent_error_yields_error_after_retries(mock_poll, mock_sleep):
+async def test_persistent_error_yields_error_after_retries(mock_poll, mock_sleep) -> None:
     mock_poll.side_effect = RuntimeError("kaboom")
     event = await _trigger().run().__anext__()
     assert event == TriggerEvent({"status": "error", "session_id": "sess_1", "message": "kaboom"})
@@ -119,7 +119,7 @@ async def test_persistent_error_yields_error_after_retries(mock_poll, mock_sleep
 @pytest.mark.asyncio
 @mock.patch(f"{TRIGGER_PATH}.asyncio.sleep")
 @mock.patch(POLL)
-async def test_transient_error_then_success(mock_poll, mock_sleep):
+async def test_transient_error_then_success(mock_poll, mock_sleep) -> None:
     mock_poll.side_effect = [RuntimeError("blip"), COMPLETED]
     event = await _trigger().run().__anext__()
     assert event.payload["status"] == "success"
@@ -127,7 +127,7 @@ async def test_transient_error_then_success(mock_poll, mock_sleep):
 
 @pytest.mark.asyncio
 @mock.patch(POLL, autospec=True)
-async def test_budget_stop_carries_stop_reason(mock_poll):
+async def test_budget_stop_carries_stop_reason(mock_poll) -> None:
     # The resuming worker needs the reason to raise AnthropicSessionBudgetExceeded rather
     # than the generic session error; the message text is not a classification channel.
     mock_poll.return_value = SessionPollResult(
@@ -142,7 +142,7 @@ async def test_budget_stop_carries_stop_reason(mock_poll):
 
 @pytest.mark.asyncio
 @mock.patch(POLL)
-async def test_outcome_failure_yields_error(mock_poll):
+async def test_outcome_failure_yields_error(mock_poll) -> None:
     mock_poll.return_value = SessionPollResult(
         done=True,
         error_message="Outcome not satisfied for session sess_1: max_iterations_reached.",

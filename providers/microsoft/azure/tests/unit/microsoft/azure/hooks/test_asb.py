@@ -64,7 +64,7 @@ class TestAdminClientHook:
             extra={"fully_qualified_namespace": "fully_qualified_namespace"},
         )
 
-    def test_get_conn(self):
+    def test_get_conn(self) -> None:
         hook = AdminClientHook(azure_service_bus_conn_id=self.conn_id)
         assert isinstance(hook.get_conn(), ServiceBusAdministrationClient)
 
@@ -106,7 +106,7 @@ class TestAdminClientHook:
 
     @mock.patch("azure.servicebus.management.QueueProperties")
     @mock.patch(f"{MODULE}.AdminClientHook.get_conn")
-    def test_create_queue(self, mock_sb_admin_client, mock_queue_properties):
+    def test_create_queue(self, mock_sb_admin_client, mock_queue_properties) -> None:
         """
         Test `create_queue` hook function with mocking connection, queue properties value and
         the azure service bus `create_queue` function
@@ -120,14 +120,14 @@ class TestAdminClientHook:
         assert response == mock_queue_properties
 
     @mock.patch(f"{MODULE}.ServiceBusAdministrationClient")
-    def test_create_queue_exception(self, mock_sb_admin_client):
+    def test_create_queue_exception(self, mock_sb_admin_client) -> None:
         """Test `create_queue` functionality to raise ValueError by passing queue name as None"""
         hook = AdminClientHook(azure_service_bus_conn_id=self.conn_id)
         with pytest.raises(TypeError):
             hook.create_queue(None)
 
     @mock.patch(f"{MODULE}.AdminClientHook.get_conn")
-    def test_delete_queue(self, mock_sb_admin_client):
+    def test_delete_queue(self, mock_sb_admin_client) -> None:
         """
         Test Delete queue functionality by passing queue name, assert the function with values,
         mock the azure service bus function  `delete_queue`
@@ -138,7 +138,7 @@ class TestAdminClientHook:
         mock_sb_admin_client.assert_has_calls(expected_calls)
 
     @mock.patch(f"{MODULE}.ServiceBusAdministrationClient")
-    def test_delete_queue_exception(self, mock_sb_admin_client):
+    def test_delete_queue_exception(self, mock_sb_admin_client) -> None:
         """Test `delete_queue` functionality to raise ValueError, by passing queue name as None"""
         hook = AdminClientHook(azure_service_bus_conn_id=self.conn_id)
         with pytest.raises(TypeError):
@@ -147,7 +147,7 @@ class TestAdminClientHook:
     # Test creating a topic using hook method `create_topic`
     @mock.patch("azure.servicebus.management.TopicProperties")
     @mock.patch(f"{MODULE}.AdminClientHook.get_conn")
-    def test_create_topic(self, mock_sb_admin_client, mock_topic_properties):
+    def test_create_topic(self, mock_sb_admin_client, mock_topic_properties) -> None:
         """
         Test `create_topic` hook function with mocking connection, topic properties value and
         the azure service bus `create_topic` function
@@ -167,7 +167,7 @@ class TestAdminClientHook:
     # Test creating subscription with topic name and subscription name using hook method `create_subscription`
     @mock.patch("azure.servicebus.management.SubscriptionProperties")
     @mock.patch(f"{MODULE}.AdminClientHook.get_conn")
-    def test_create_subscription(self, mock_sb_admin_client, mock_subscription_properties):
+    def test_create_subscription(self, mock_sb_admin_client, mock_subscription_properties) -> None:
         """
         Test `create_subscription` hook function with mocking connection, subscription properties value and
         the azure service bus `create_subscription` function
@@ -227,7 +227,7 @@ class TestAdminClientHook:
 
     @mock.patch("azure.servicebus.management.SubscriptionProperties")
     @mock.patch(f"{MODULE}.AdminClientHook.get_conn")
-    def test_modify_subscription(self, mock_sb_admin_client, mock_subscription_properties):
+    def test_modify_subscription(self, mock_sb_admin_client, mock_subscription_properties) -> None:
         """
         Test modify subscription functionality by ensuring correct data is copied into properties
         and passed to update_subscription method of connection mocking the azure service bus function
@@ -257,7 +257,7 @@ class TestAdminClientHook:
         mock_sb_admin_client.assert_has_calls(expected_calls)
 
     @mock.patch(f"{MODULE}.AdminClientHook.get_conn")
-    def test_delete_subscription(self, mock_sb_admin_client):
+    def test_delete_subscription(self, mock_sb_admin_client) -> None:
         """
         Test Delete subscription functionality by passing subscription name and topic name,
         assert the function with values, mock the azure service bus function  `delete_subscription`
@@ -309,7 +309,7 @@ class TestMessageHook:
             extra={"fully_qualified_namespace": "fully_qualified_namespace"},
         )
 
-    def test_get_service_bus_message_conn(self):
+    def test_get_service_bus_message_conn(self) -> None:
         """
         Test get_conn() function and check whether the get_conn() function returns value
         is instance of ServiceBusClient
@@ -385,7 +385,7 @@ class TestMessageHook:
 
     @mock.patch(f"{MODULE}.MessageHook.get_conn", autospec=True)
     @mock.patch("azure.servicebus.ServiceBusSender", autospec=True)
-    def test_send_message_with_id_reply_to_and_headers(self, mock_q_sender, mock_sb_client):
+    def test_send_message_with_id_reply_to_and_headers(self, mock_q_sender, mock_sb_client) -> None:
         """
         Test `send_message` hook function with batch flag and message passed as mocked params,
         which can be string or list of string, mock the azure service bus `send_messages` function
@@ -421,7 +421,7 @@ class TestMessageHook:
         assert sent_messages[0].application_properties == HEADERS
 
     @mock.patch(f"{MODULE}.MessageHook.get_conn")
-    def test_send_message_exception(self, mock_sb_client):
+    def test_send_message_exception(self, mock_sb_client) -> None:
         """
         Test `send_message` functionality to raise AirflowException in Azure MessageHook
         by passing queue name as None
@@ -432,7 +432,7 @@ class TestMessageHook:
 
     @mock.patch("azure.servicebus.ServiceBusMessage")
     @mock.patch(f"{MODULE}.MessageHook.get_conn")
-    def test_receive_message(self, mock_sb_client, mock_service_bus_message):
+    def test_receive_message(self, mock_sb_client, mock_service_bus_message) -> None:
         """
         Test `receive_message` hook function and assert the function with mock value,
         mock the azure service bus `receive_messages` function
@@ -457,7 +457,7 @@ class TestMessageHook:
 
     @mock.patch("azure.servicebus.ServiceBusReceivedMessage")
     @mock.patch(f"{MODULE}.MessageHook.get_conn", autospec=True)
-    def test_receive_message_callback(self, mock_sb_client, mock_service_bus_message):
+    def test_receive_message_callback(self, mock_sb_client, mock_service_bus_message) -> None:
         """
         Test `receive_message` hook function and assert the function with mock value,
         mock the azure service bus `receive_messages` function
@@ -482,7 +482,7 @@ class TestMessageHook:
         assert received_messages[0] == mock_service_bus_message
 
     @mock.patch(f"{MODULE}.MessageHook.get_conn")
-    def test_receive_message_exception(self, mock_sb_client):
+    def test_receive_message_exception(self, mock_sb_client) -> None:
         """
         Test `receive_message` functionality to raise AirflowException in Azure MessageHook
         by passing queue name as None
@@ -492,7 +492,7 @@ class TestMessageHook:
             hook.receive_message(None)
 
     @mock.patch(f"{MODULE}.MessageHook.get_conn")
-    def test_receive_subscription_message(self, mock_sb_client):
+    def test_receive_subscription_message(self, mock_sb_client) -> None:
         """
         Test `receive_subscription_message` hook function and assert the function with mock value,
         mock the azure service bus `receive_message` function of subscription
@@ -520,7 +520,7 @@ class TestMessageHook:
 
     @mock.patch("azure.servicebus.ServiceBusReceivedMessage")
     @mock.patch(f"{MODULE}.MessageHook.get_conn")
-    def test_receive_subscription_message_callback(self, mock_sb_client, mock_sb_message):
+    def test_receive_subscription_message_callback(self, mock_sb_client, mock_sb_message) -> None:
         """
         Test `receive_subscription_message` hook function and assert the function with mock value,
         mock the azure service bus `receive_message` function of subscription

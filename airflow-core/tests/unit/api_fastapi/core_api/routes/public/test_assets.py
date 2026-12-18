@@ -409,7 +409,7 @@ class TestAssets:
 
 
 class TestGetAssets(TestAssets):
-    def test_should_respond_200(self, test_client, session):
+    def test_should_respond_200(self, test_client, session) -> None:
         assets1, asset2 = self.create_assets(session=session)
         session.add(AssetModel("inactive", "inactive"))
         session.commit()
@@ -517,7 +517,7 @@ class TestGetAssets(TestAssets):
         assert body["total_entries"] == 1
         _assert_references_scoped_to_dag_a(body["assets"][0])
 
-    def test_should_return_all_references_when_all_dags_are_readable(self, test_client, session):
+    def test_should_return_all_references_when_all_dags_are_readable(self, test_client, session) -> None:
         _create_asset_referenced_by_two_dags(session)
 
         response = test_client.get("/assets")
@@ -528,7 +528,7 @@ class TestGetAssets(TestAssets):
         assert {ref["dag_id"] for ref in asset["producing_tasks"]} == {"dag_a", "dag_b"}
         assert {ref["dag_id"] for ref in asset["consuming_tasks"]} == {"dag_a", "dag_b"}
 
-    def test_should_respond_200_with_watchers(self, test_client, session):
+    def test_should_respond_200_with_watchers(self, test_client, session) -> None:
         """Test that assets with watchers return the watcher information in the API response."""
         asset1, asset2 = self.create_assets_with_watchers(session=session, num=2)
 
@@ -589,7 +589,7 @@ class TestGetAssets(TestAssets):
             "total_entries": 2,
         }
 
-    def test_should_show_inactive(self, test_client, session):
+    def test_should_show_inactive(self, test_client, session) -> None:
         asset1, asset2 = self.create_assets(session=session)
         session.add(
             asset3 := AssetModel(
@@ -664,22 +664,22 @@ class TestGetAssets(TestAssets):
             "total_entries": 3,
         }
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/assets")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/assets")
         assert response.status_code == 403
 
-    def test_order_by_raises_400_for_invalid_attr(self, test_client, session):
+    def test_order_by_raises_400_for_invalid_attr(self, test_client, session) -> None:
         response = test_client.get("/assets?order_by=fake")
 
         assert response.status_code == 400
         msg = "Ordering with 'fake' is disallowed or the attribute does not exist on the model"
         assert response.json()["detail"] == msg
 
-    def test_assets_references_team_name_none_without_multi_team(self, test_client, session):
+    def test_assets_references_team_name_none_without_multi_team(self, test_client, session) -> None:
         """Without multi-team enabled, references keep ``team_name`` of ``None`` and no lookup happens."""
         _create_assets_with_team_references(session)
 
@@ -690,7 +690,7 @@ class TestGetAssets(TestAssets):
         assert assets["asset0"]["producing_tasks"][0]["team_name"] is None
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_assets_references_include_team_name(self, test_client, session):
+    def test_assets_references_include_team_name(self, test_client, session) -> None:
         """With multi-team enabled, the owning team is attached to scheduled Dags and producing tasks."""
         _create_assets_with_team_references(session)
 
@@ -701,7 +701,7 @@ class TestGetAssets(TestAssets):
         assert assets["asset0"]["producing_tasks"][0]["team_name"] == "team-assets"
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_query_count_with_multi_team(self, test_client, session):
+    def test_query_count_with_multi_team(self, test_client, session) -> None:
         """Resolving reference ``team_name`` must not add a query per referencing Dag.
 
         A missing loader option does not raise: :attr:`DagModel.team_name` falls back to the
@@ -971,7 +971,7 @@ class TestGetAssetsEndpointPagination(TestAssets):
             ("/assets?offset=3&limit=3", [f"s3://bucket/key/{i}" for i in [4, 5, 6]]),
         ],
     )
-    def test_limit_and_offset(self, test_client, url, expected_asset_uris):
+    def test_limit_and_offset(self, test_client, url, expected_asset_uris) -> None:
         self.create_assets(num=110)
 
         response = test_client.get(url)
@@ -980,7 +980,7 @@ class TestGetAssetsEndpointPagination(TestAssets):
         asset_uris = [asset["uri"] for asset in response.json()["assets"]]
         assert asset_uris == expected_asset_uris
 
-    def test_should_respect_page_size_limit_default(self, test_client):
+    def test_should_respect_page_size_limit_default(self, test_client) -> None:
         self.create_assets(num=110)
 
         response = test_client.get("/assets")
@@ -1012,7 +1012,7 @@ class TestAssetAliases:
 
 
 class TestGetAssetAliases(TestAssetAliases):
-    def test_should_respond_200(self, test_client, *, session):
+    def test_should_respond_200(self, test_client, *, session) -> None:
         self.create_asset_aliases()
         asset_aliases = session.scalars(select(AssetAliasModel)).all()
         assert len(asset_aliases) == 2
@@ -1030,7 +1030,7 @@ class TestGetAssetAliases(TestAssetAliases):
             "total_entries": 2,
         }
 
-    def test_order_by_raises_400_for_invalid_attr(self, test_client, session):
+    def test_order_by_raises_400_for_invalid_attr(self, test_client, session) -> None:
         response = test_client.get("/assets/aliases?order_by=fake")
 
         assert response.status_code == 400
@@ -1082,7 +1082,7 @@ class TestGetAssetAliasesEndpointPagination(TestAssetAliases):
             ("/assets/aliases?offset=3&limit=3", ["simple4", "simple5", "simple6"]),
         ],
     )
-    def test_limit_and_offset(self, test_client, url, expected_asset_aliases):
+    def test_limit_and_offset(self, test_client, url, expected_asset_aliases) -> None:
         self.create_asset_aliases(num=110)
 
         response = test_client.get(url)
@@ -1091,7 +1091,7 @@ class TestGetAssetAliasesEndpointPagination(TestAssetAliases):
         alias_names = [asset["name"] for asset in response.json()["asset_aliases"]]
         assert alias_names == expected_asset_aliases
 
-    def test_should_respect_page_size_limit_default(self, test_client):
+    def test_should_respect_page_size_limit_default(self, test_client) -> None:
         self.create_asset_aliases(num=110)
         response = test_client.get("/assets/aliases")
         assert response.status_code == 200
@@ -1106,14 +1106,14 @@ class TestGetAssetEventsPerDagScoping(TestAssets):
     authorize on and stays visible.
     """
 
-    def test_filter_scopes_to_source_dag_and_keeps_dagless_events(self):
+    def test_filter_scopes_to_source_dag_and_keeps_dagless_events(self) -> None:
         """The clause admits the readable Dags and rows with no source Dag."""
         rendered = str(PermittedAssetEventFilter({"readable_dag"}).to_orm(select(AssetEvent)))
 
         assert "source_dag_id IN" in rendered
         assert "source_dag_id IS NULL" in rendered
 
-    def test_filter_with_no_readable_dags_still_admits_dagless_events(self, session):
+    def test_filter_with_no_readable_dags_still_admits_dagless_events(self, session) -> None:
         """A caller who may read no Dag at all still sees events that belong to no Dag."""
         self.create_assets(session=session, num=1)
         session.add(AssetEvent(id=1, asset_id=1, extra={}, timestamp=DEFAULT_DATE))
@@ -1127,7 +1127,7 @@ class TestGetAssetEventsPerDagScoping(TestAssets):
 
         assert [event.id for event in visible] == [1]
 
-    def test_filter_admits_only_events_from_readable_dags(self, session):
+    def test_filter_admits_only_events_from_readable_dags(self, session) -> None:
         """An event produced by a Dag the caller cannot read is not returned."""
         self.create_assets(session=session, num=1)
         session.add(
@@ -1251,7 +1251,7 @@ class TestGetAssetEventsPerDagScoping(TestAssets):
 
 class TestGetAssetEvents(TestAssets):
     @pytest.mark.parametrize("unknown", [False, True])
-    def test_filters_exact_execution_before_pagination(self, test_client, session, unknown):
+    def test_filters_exact_execution_before_pagination(self, test_client, session, unknown) -> None:
         assets = _create_assets(session)
         selected = uuid4()
         events = [
@@ -1284,7 +1284,7 @@ class TestGetAssetEvents(TestAssets):
             [] if unknown else [str(selected)]
         )
 
-    def test_unattributed_event_has_no_source_task_instance_id(self, test_client, session):
+    def test_unattributed_event_has_no_source_task_instance_id(self, test_client, session) -> None:
         assets = _create_assets(session)
         session.add(
             AssetEvent(
@@ -1304,7 +1304,7 @@ class TestGetAssetEvents(TestAssets):
         assert [row["source_task_instance_id"] for row in response.json()["asset_events"]] == [None]
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_reports_the_source_task_instance_region(self, test_client, dag_maker, session):
+    def test_reports_the_source_task_instance_region(self, test_client, dag_maker, session) -> None:
         """An event emitted inside a task loop carries the region the UI needs to link to its iteration."""
 
         @task_group
@@ -1346,7 +1346,7 @@ class TestGetAssetEvents(TestAssets):
         assert event["source_region_id"] == str(region.id)
         assert event["source_region_index"] == 2
 
-    def test_should_respond_200(self, test_client, session):
+    def test_should_respond_200(self, test_client, session) -> None:
         asset1, asset2 = self.create_assets(session=session)
         self.create_assets_events(session=session)
         self.create_dag_run(session=session)
@@ -1432,7 +1432,7 @@ class TestGetAssetEvents(TestAssets):
             "total_entries": 2,
         }
 
-    def test_only_most_recent_consumed_event_is_flagged_as_triggering(self, test_client, session):
+    def test_only_most_recent_consumed_event_is_flagged_as_triggering(self, test_client, session) -> None:
         """A run consuming several events marks only its most recent consumed event as triggering it."""
         self.create_assets(num=1)
         older_event = AssetEvent(id=1, asset_id=1, extra={}, timestamp=DEFAULT_DATE)
@@ -1460,7 +1460,7 @@ class TestGetAssetEvents(TestAssets):
         assert events[1]["created_dagruns"][0]["triggering"] is False
         assert events[2]["created_dagruns"][0]["triggering"] is True
 
-    def test_should_return_created_dag_run_without_start_date(self, test_client, session):
+    def test_should_return_created_dag_run_without_start_date(self, test_client, session) -> None:
         self.create_assets(num=1, session=session)
         _ensure_dags(session, "producer_dag", "consumer_dag")
         asset_event = AssetEvent(
@@ -1487,11 +1487,11 @@ class TestGetAssetEvents(TestAssets):
         assert response.status_code == 200
         assert response.json()["asset_events"][0]["created_dagruns"][0]["start_date"] is None
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/assets/events")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/assets/events")
         assert response.status_code == 403
 
@@ -1514,7 +1514,7 @@ class TestGetAssetEvents(TestAssets):
         ],
     )
     @provide_session
-    def test_filtering(self, test_client, params, total_entries, *, session):
+    def test_filtering(self, test_client, params, total_entries, *, session) -> None:
         self.create_assets()
         self.create_assets_events()
         self.create_dag_run()
@@ -1581,7 +1581,7 @@ class TestGetAssetEvents(TestAssets):
             ),
         ],
     )
-    def test_filter_by_timestamp_gte_and_lte(self, test_client, params, expected_ids, session):
+    def test_filter_by_timestamp_gte_and_lte(self, test_client, params, expected_ids, session) -> None:
         # Create sample assets and asset events with specified timestamps
         self.create_assets()
         self.create_assets_events(num=3, varying_timestamps=True)
@@ -1596,7 +1596,7 @@ class TestGetAssetEvents(TestAssets):
 
         assert asset_event_ids == expected_ids
 
-    def test_order_by_raises_400_for_invalid_attr(self, test_client, session):
+    def test_order_by_raises_400_for_invalid_attr(self, test_client, session) -> None:
         response = test_client.get("/assets/events?order_by=fake")
 
         assert response.status_code == 400
@@ -1614,7 +1614,7 @@ class TestGetAssetEvents(TestAssets):
             ({"offset": "3"}, list(range(4, 54))),
         ],
     )
-    def test_limit_and_offset(self, test_client, params, expected_asset_ids):
+    def test_limit_and_offset(self, test_client, params, expected_asset_ids) -> None:
         self.create_assets(num=110)
         self.create_assets_events(num=110)
         self.create_dag_run(num=110)
@@ -1628,7 +1628,7 @@ class TestGetAssetEvents(TestAssets):
 
     @pytest.mark.usefixtures("time_freezer")
     @pytest.mark.enable_redact
-    def test_should_mask_sensitive_extra(self, test_client, session):
+    def test_should_mask_sensitive_extra(self, test_client, session) -> None:
         self.create_assets_with_sensitive_extra()
         self.create_assets_events_with_sensitive_extra()
         self.create_dag_run()
@@ -1811,31 +1811,31 @@ class TestGetAssetEventsPartitionKeyRegex(TestAssets):
             ({"partition_key_regexp_pattern": ".*\\|2024-01-01$", "source_dag_id": "other"}, 0),
         ],
     )
-    def test_partition_key_regexp_pattern_combined_filters(self, test_client, params, expected_count):
+    def test_partition_key_regexp_pattern_combined_filters(self, test_client, params, expected_count) -> None:
         response = test_client.get("/assets/events", params=params)
         assert response.status_code == 200
         assert response.json()["total_entries"] == expected_count
 
-    def test_partition_key_regexp_pattern_invalid_regex_returns_400(self, test_client):
+    def test_partition_key_regexp_pattern_invalid_regex_returns_400(self, test_client) -> None:
         response = test_client.get(
             "/assets/events", params={"partition_key_regexp_pattern": "[invalid(regex"}
         )
         assert response.status_code == 400
         assert "Invalid regular expression" in response.json()["detail"]
 
-    def test_partition_key_regexp_pattern_disabled_returns_400(self, test_client):
+    def test_partition_key_regexp_pattern_disabled_returns_400(self, test_client) -> None:
         with conf_vars({("api", "regexp_query_timeout"): "0"}):
             response = test_client.get("/assets/events", params={"partition_key_regexp_pattern": "^2024-"})
         assert response.status_code == 400
         assert "disabled" in response.json()["detail"]
 
-    def test_exact_match_works_when_regex_disabled(self, test_client):
+    def test_exact_match_works_when_regex_disabled(self, test_client) -> None:
         with conf_vars({("api", "regexp_query_timeout"): "0"}):
             response = test_client.get("/assets/events", params={"partition_key": "2024-01-01"})
         assert response.status_code == 200
         assert response.json()["total_entries"] == 1
 
-    def test_partition_key_exact_match_via_regex(self, test_client):
+    def test_partition_key_exact_match_via_regex(self, test_client) -> None:
         response = test_client.get("/assets/events", params={"partition_key_regexp_pattern": "^2024-01-01$"})
         assert response.status_code == 200
         assert response.json()["total_entries"] == 1
@@ -1848,12 +1848,12 @@ class TestGetAssetEventsPartitionKeyRegex(TestAssets):
             ("nonexistent", 0),
         ],
     )
-    def test_partition_key_exact_match(self, test_client, partition_key, expected_count):
+    def test_partition_key_exact_match(self, test_client, partition_key, expected_count) -> None:
         response = test_client.get("/assets/events", params={"partition_key": partition_key})
         assert response.status_code == 200
         assert response.json()["total_entries"] == expected_count
 
-    def test_partition_key_and_pattern_combined(self, test_client):
+    def test_partition_key_and_pattern_combined(self, test_client) -> None:
         # Both filters are allowed and combine with AND: a disjoint pair yields no results.
         response = test_client.get(
             "/assets/events",
@@ -1917,13 +1917,13 @@ class TestGetAssetEventsExtraFilter(TestAssets):
             ({}, 4),
         ],
     )
-    def test_extra_filter(self, test_client, params, expected_count):
+    def test_extra_filter(self, test_client, params, expected_count) -> None:
         response = test_client.get("/assets/events", params=params)
         assert response.status_code == 200
         assert response.json()["total_entries"] == expected_count
 
     @pytest.mark.usefixtures("_setup")
-    def test_extra_filter_combined_with_asset_id(self, test_client):
+    def test_extra_filter_combined_with_asset_id(self, test_client) -> None:
         response = test_client.get("/assets/events", params={"extra": "region=us", "asset_id": "1"})
         assert response.status_code == 200
         assert response.json()["total_entries"] == 1
@@ -1938,7 +1938,7 @@ class TestGetAssetEventsExtraFilter(TestAssets):
             ([("extra", "region=eu"), ("extra", "env=staging")], 0),
         ],
     )
-    def test_extra_filter_multiple_keys(self, test_client, params, expected_count):
+    def test_extra_filter_multiple_keys(self, test_client, params, expected_count) -> None:
         response = test_client.get("/assets/events", params=params)
         assert response.status_code == 200
         assert response.json()["total_entries"] == expected_count
@@ -2003,7 +2003,7 @@ class TestGetAssetEventsExtraFilterSpecialKeys(TestAssets):
         assert response.json()["total_entries"] == expected_count
 
     @pytest.mark.usefixtures("_setup")
-    def test_extra_filter_dotted_key_matches_the_literal_key_event(self, test_client):
+    def test_extra_filter_dotted_key_matches_the_literal_key_event(self, test_client) -> None:
         response = test_client.get("/assets/events", params={"extra": "spark.executor.memory=4g"})
         assert response.status_code == 200
         assert [e["source_run_id"] for e in response.json()["asset_events"]] == ["r1"]
@@ -2011,7 +2011,7 @@ class TestGetAssetEventsExtraFilterSpecialKeys(TestAssets):
 
 class TestGetAssetEndpoint(TestAssets):
     @provide_session
-    def test_should_respond_200(self, test_client, *, session):
+    def test_should_respond_200(self, test_client, *, session) -> None:
         self.create_assets(num=1)
         assert session.scalars(select(func.count(AssetModel.id))).one() == 1
         tz_datetime_format = from_datetime_to_zulu_without_ms(DEFAULT_DATE)
@@ -2037,7 +2037,7 @@ class TestGetAssetEndpoint(TestAssets):
             "last_asset_event": {"id": None, "timestamp": None},
         }
 
-    def test_should_return_description(self, test_client):
+    def test_should_return_description(self, test_client) -> None:
         self.create_provided_asset(
             AssetModel(id=1, name="orders", uri="s3://bucket/orders", description="One row per order")
         )
@@ -2050,7 +2050,7 @@ class TestGetAssetEndpoint(TestAssets):
     @mock.patch(
         "airflow.api_fastapi.auth.managers.simple.simple_auth_manager.SimpleAuthManager.is_authorized_asset"
     )
-    def test_should_authorize_with_asset_name_and_uri(self, mock_is_authorized_asset, test_client):
+    def test_should_authorize_with_asset_name_and_uri(self, mock_is_authorized_asset, test_client) -> None:
         """The auth manager receives the name and uri so it can authorize on more than the id."""
         self.create_assets(num=1)
         mock_is_authorized_asset.return_value = True
@@ -2092,7 +2092,7 @@ class TestGetAssetEndpoint(TestAssets):
         assert body["consuming_tasks"] == []
 
     @provide_session
-    def test_should_respond_200_with_watchers(self, test_client, *, session):
+    def test_should_respond_200_with_watchers(self, test_client, *, session) -> None:
         """Test that single asset endpoint returns watcher information."""
         assets = self.create_assets_with_watchers(num=1, session=session)
         asset = assets[0]
@@ -2127,7 +2127,7 @@ class TestGetAssetEndpoint(TestAssets):
         }
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_query_count_with_multi_team(self, test_client, session):
+    def test_query_count_with_multi_team(self, test_client, session) -> None:
         """Resolving reference ``team_name`` must not add a query per referencing Dag.
 
         A missing loader option does not raise: :attr:`DagModel.team_name` falls back to the
@@ -2144,22 +2144,22 @@ class TestGetAssetEndpoint(TestAssets):
         assert {ref["team_name"] for ref in body["scheduled_dags"]} == {"team-assets"}
         assert {ref["team_name"] for ref in body["producing_tasks"]} == {"team-assets"}
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/assets/1")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/assets/1")
         assert response.status_code == 403
 
-    def test_should_respond_404(self, test_client):
+    def test_should_respond_404(self, test_client) -> None:
         response = test_client.get("/assets/1")
         assert response.status_code == 404
         assert response.json()["detail"] == "The Asset with ID: `1` was not found"
 
     @pytest.mark.usefixtures("time_freezer")
     @pytest.mark.enable_redact
-    def test_should_mask_sensitive_extra(self, test_client, session):
+    def test_should_mask_sensitive_extra(self, test_client, session) -> None:
         self.create_assets_with_sensitive_extra()
         tz_datetime_format = from_datetime_to_zulu_without_ms(DEFAULT_DATE)
         response = test_client.get("/assets/1")
@@ -2182,7 +2182,7 @@ class TestGetAssetEndpoint(TestAssets):
         }
 
     @pytest.mark.enable_redact
-    def test_should_return_extra_values_of_non_sensitive_keys_as_written(self, test_client, session):
+    def test_should_return_extra_values_of_non_sensitive_keys_as_written(self, test_client, session) -> None:
         session.add(
             AssetModel(
                 id=1,
@@ -2206,7 +2206,7 @@ class TestGetAssetEndpoint(TestAssets):
 
 class TestGetAssetAliasEndpoint(TestAssetAliases):
     @provide_session
-    def test_should_respond_200(self, test_client, *, session):
+    def test_should_respond_200(self, test_client, *, session) -> None:
         self.create_asset_aliases(num=1)
         assert session.scalars(select(func.count(AssetAliasModel.id))).one() == 1
         with assert_queries_count(6):
@@ -2214,7 +2214,7 @@ class TestGetAssetAliasEndpoint(TestAssetAliases):
         assert response.status_code == 200
         assert response.json() == {"id": 1, "name": "simple1", "group": "alias"}
 
-    def test_should_respond_404(self, test_client):
+    def test_should_respond_404(self, test_client) -> None:
         response = test_client.get("/assets/aliases/1")
         assert response.status_code == 404
         assert response.json()["detail"] == "The Asset Alias with ID: `1` was not found"
@@ -2242,7 +2242,7 @@ class TestQueuedEventEndpoint(TestAssets):
 
 class TestGetDagAssetQueuedEvents(TestQueuedEventEndpoint):
     @pytest.mark.usefixtures("time_freezer")
-    def test_should_respond_200(self, test_client, session, create_dummy_dag):
+    def test_should_respond_200(self, test_client, session, create_dummy_dag) -> None:
         dag, _ = create_dummy_dag()
         dag_id = dag.dag_id
         (asset,) = self.create_assets(session=session, num=1)
@@ -2266,15 +2266,15 @@ class TestGetDagAssetQueuedEvents(TestQueuedEventEndpoint):
             "total_entries": 1,
         }
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/dags/random/assets/queuedEvents")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/dags/random/assets/queuedEvents")
         assert response.status_code == 403
 
-    def test_should_respond_200_empty(self, test_client):
+    def test_should_respond_200_empty(self, test_client) -> None:
         dag_id = "not_exists"
 
         response = test_client.get(
@@ -2329,7 +2329,7 @@ class TestQueuedEventsDagAxisAuthorization:
             "/dags/{dag_id}/assets/{asset_id}/queuedEvents",
         ],
     )
-    def test_delete_queued_events_requires_dag_edit(self, routes_by_path, path):
+    def test_delete_queued_events_requires_dag_edit(self, routes_by_path, path) -> None:
         matches = [
             r for (p, methods), r in routes_by_path.items() if p.endswith(path) and "DELETE" in methods
         ]
@@ -2346,14 +2346,14 @@ class TestQueuedEventsDagAxisAuthorization:
             "/dags/{dag_id}/assets/{asset_id}/queuedEvents",
         ],
     )
-    def test_get_queued_events_requires_only_dag_read(self, routes_by_path, path):
+    def test_get_queued_events_requires_only_dag_read(self, routes_by_path, path) -> None:
         matches = [r for (p, methods), r in routes_by_path.items() if p.endswith(path) and "GET" in methods]
         assert matches, f"no GET route registered for {path}"
         for route in matches:
             assert self._dag_axis_methods(route) == ["GET"]
 
     @pytest.mark.parametrize("method", ["GET", "DELETE"])
-    def test_asset_wide_queued_events_do_not_gate_on_a_request_dag_id(self, routes_by_path, method):
+    def test_asset_wide_queued_events_do_not_gate_on_a_request_dag_id(self, routes_by_path, method) -> None:
         """The asset-wide routes have no Dag in the path; they scope rows to permitted Dags instead.
 
         A Dag check there would be made against whatever ``?dag_id=`` the caller sends, which says
@@ -2373,7 +2373,7 @@ class TestQueuedEventsDagAxisAuthorization:
 
 class TestDeleteDagDatasetQueuedEvents(TestQueuedEventEndpoint):
     @pytest.mark.usefixtures("time_freezer")
-    def test_should_respond_204(self, test_client, session, create_dummy_dag):
+    def test_should_respond_204(self, test_client, session, create_dummy_dag) -> None:
         dag, _ = create_dummy_dag()
         dag_id = dag.dag_id
         self.create_assets(session=session, num=1)
@@ -2391,15 +2391,15 @@ class TestDeleteDagDatasetQueuedEvents(TestQueuedEventEndpoint):
         assert len(adrqs) == 0
         check_last_log(session, dag_id=dag_id, event="delete_dag_asset_queued_events", logical_date=None)
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.delete("/dags/random/assets/queuedEvents")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/dags/random/assets/queuedEvents")
         assert response.status_code == 403
 
-    def test_should_respond_404_invalid_dag(self, test_client):
+    def test_should_respond_404_invalid_dag(self, test_client) -> None:
         dag_id = "not_exists"
 
         response = test_client.delete(
@@ -2409,7 +2409,7 @@ class TestDeleteDagDatasetQueuedEvents(TestQueuedEventEndpoint):
         assert response.status_code == 404
         assert response.json()["detail"] == "Queue event with dag_id: `not_exists` was not found"
 
-    def test_should_respond_404_valid_dag_no_adrq(self, test_client, session, create_dummy_dag):
+    def test_should_respond_404_valid_dag_no_adrq(self, test_client, session, create_dummy_dag) -> None:
         dag, _ = create_dummy_dag()
         dag_id = dag.dag_id
         self.create_assets(session=session, num=1)
@@ -2710,7 +2710,7 @@ class TestDeletePartitionedQueuedEvents(TestQueuedEventEndpoint):
             set(session.scalars(select(PartitionedAssetKeyLog.target_dag_id))) == expected_remaining_dag_ids
         )
 
-    def test_before_only_deletes_older_events(self, test_client, session, create_dummy_dag):
+    def test_before_only_deletes_older_events(self, test_client, session, create_dummy_dag) -> None:
         dag, _ = create_dummy_dag()
         (asset,) = self.create_assets(session=session, num=1)
         with time_machine.travel(DEFAULT_DATE, tick=False):
@@ -2818,7 +2818,7 @@ class TestDeletePartitionedQueuedEvents(TestQueuedEventEndpoint):
         assert response.status_code == 404
         assert len(self._remaining(session)[1]) == 1
 
-    def test_delete_does_not_read_back_deleted_row_keys(self, test_client, session, create_dummy_dag):
+    def test_delete_does_not_read_back_deleted_row_keys(self, test_client, session, create_dummy_dag) -> None:
         from sqlalchemy import event
 
         import airflow.settings
@@ -2866,7 +2866,7 @@ class TestDeletePartitionedQueuedEvents(TestQueuedEventEndpoint):
 
 class TestPostAssetEvents(TestAssets):
     @pytest.mark.usefixtures("time_freezer")
-    def test_should_respond_200(self, test_client, session):
+    def test_should_respond_200(self, test_client, session) -> None:
         (asset,) = self.create_assets(num=1, session=session)
         event_payload = {"asset_id": asset.id, "extra": {"foo": "bar"}}
         response = test_client.post("/assets/events", json=event_payload)
@@ -2927,16 +2927,16 @@ class TestPostAssetEvents(TestAssets):
         assert response.status_code == 403
         assert session.scalar(select(func.count()).select_from(AssetEvent)) == 0
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.post("/assets/events", json={"asset_uri": "s3://bucket/key/1"})
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client, session):
+    def test_should_respond_403(self, unauthorized_test_client, session) -> None:
         (asset,) = self.create_assets(num=1, session=session)
         response = unauthorized_test_client.post("/assets/events", json={"asset_id": asset.id})
         assert response.status_code == 403
 
-    def test_invalid_attr_not_allowed(self, test_client, session):
+    def test_invalid_attr_not_allowed(self, test_client, session) -> None:
         self.create_assets(session=session)
         event_invalid_payload = {"asset_uri": "s3://bucket/key/1", "extra": {"foo": "bar"}, "fake": {}}
         response = test_client.post("/assets/events", json=event_invalid_payload)
@@ -2959,7 +2959,7 @@ class TestPostAssetEvents(TestAssets):
         response = test_client.post("/assets/events", json=event_payload)
         assert response.status_code == expected_status_code
 
-    def test_partition_key_preserves_surrounding_whitespace(self, test_client, session):
+    def test_partition_key_preserves_surrounding_whitespace(self, test_client, session) -> None:
         (asset,) = self.create_assets(num=1, session=session)
         event_payload = {"asset_id": asset.id, "partition_key": "  2026-03-23  "}
         response = test_client.post("/assets/events", json=event_payload)
@@ -2968,7 +2968,7 @@ class TestPostAssetEvents(TestAssets):
 
     @pytest.mark.usefixtures("time_freezer")
     @pytest.mark.enable_redact
-    def test_should_mask_sensitive_extra(self, test_client, session):
+    def test_should_mask_sensitive_extra(self, test_client, session) -> None:
         (asset,) = self.create_assets(num=1, session=session)
         event_payload = {"asset_id": asset.id, "extra": {"password": "bar"}}
         response = test_client.post("/assets/events", json=event_payload)
@@ -2993,7 +2993,7 @@ class TestPostAssetEvents(TestAssets):
         }
 
     @pytest.mark.enable_redact
-    def test_should_return_extra_values_of_non_sensitive_keys_as_written(self, test_client, session):
+    def test_should_return_extra_values_of_non_sensitive_keys_as_written(self, test_client, session) -> None:
         (asset,) = self.create_assets(num=1, session=session)
         masker = _secrets_masker()
         patterns, replacer = set(masker.patterns), masker.replacer
@@ -3014,7 +3014,7 @@ class TestPostAssetEvents(TestAssets):
             "from_rest_api": True,
         }
 
-    def test_should_update_asset_endpoint(self, test_client, session):
+    def test_should_update_asset_endpoint(self, test_client, session) -> None:
         """Test for a single Asset."""
         (asset,) = self.create_assets(num=1, session=session)
         event_payload = {"asset_id": asset.id, "extra": {"foo": "bar"}}
@@ -3026,7 +3026,7 @@ class TestPostAssetEvents(TestAssets):
             asset_response.json()["last_asset_event"]["timestamp"] == asset_event_response.json()["timestamp"]
         )
 
-    def test_should_update_assets_endpoint(self, test_client, session):
+    def test_should_update_assets_endpoint(self, test_client, session) -> None:
         """Test for multiple Assets."""
         asset1, asset2 = self.create_assets(num=2, session=session)
 
@@ -3189,7 +3189,7 @@ class TestPostAssetMaterialize(TestAssets):
         session.commit()
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_materialize_masks_password_param_in_conf(self, test_client, session, dag_maker):
+    def test_materialize_masks_password_param_in_conf(self, test_client, session, dag_maker) -> None:
         from airflow.sdk.definitions.param import Param
 
         asset = session.get(AssetModel, 1).to_serialized()
@@ -3212,13 +3212,13 @@ class TestPostAssetMaterialize(TestAssets):
         "airflow.api_fastapi.auth.managers.simple.user.SimpleAuthManagerUser.get_display_name",
         return_value="Jane Doe",
     )
-    def test_materialize_records_triggering_user_display_name(self, mock_display_name, test_client):
+    def test_materialize_records_triggering_user_display_name(self, mock_display_name, test_client) -> None:
         response = test_client.post("/assets/1/materialize", json={})
         assert response.status_code == 200
         assert response.json()["triggering_user_name"] == "Jane Doe"
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_should_respond_200(self, test_client):
+    def test_should_respond_200(self, test_client) -> None:
         response = test_client.post("/assets/1/materialize", json={})
         assert response.status_code == 200
         assert response.json() == {
@@ -3264,7 +3264,7 @@ class TestPostAssetMaterialize(TestAssets):
             pytest.param({"content-type": "text/plain"}, b"", id="empty-text-plain"),
         ],
     )
-    def test_should_reject_missing_or_non_json_body(self, test_client, session, headers, content):
+    def test_should_reject_missing_or_non_json_body(self, test_client, session, headers, content) -> None:
         # The request body is required and must be JSON, like the other mutating endpoints. A bodyless
         # request and a browser HTML form submission (url-encoded/multipart/text, which is all a plain
         # cross-origin <form> can send) are both rejected without queuing a Dag run.
@@ -3319,14 +3319,14 @@ class TestPostAssetMaterialize(TestAssets):
             assert session.scalar(select(func.count()).select_from(DagRun)) == 1
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_should_respond_200_with_partition_key(self, test_client):
+    def test_should_respond_200_with_partition_key(self, test_client) -> None:
         partition_key = "2026-03-23"
         response = test_client.post("/assets/1/materialize", json={"partition_key": partition_key})
         assert response.status_code == 200
         assert response.json()["partition_key"] == partition_key
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_should_respond_200_with_trigger_fields(self, test_client):
+    def test_should_respond_200_with_trigger_fields(self, test_client) -> None:
         payload = {
             "conf": {"foo": "bar"},
             "dag_run_id": "asset_materialization_run_1",
@@ -3355,7 +3355,7 @@ class TestPostAssetMaterialize(TestAssets):
             ("__type", {"nested": {"__type": "datetime", "__var": 0.0}}),
         ],
     )
-    def test_should_respond_422_for_reserved_conf_keys(self, test_client, session, key, conf):
+    def test_should_respond_422_for_reserved_conf_keys(self, test_client, session, key, conf) -> None:
         response = test_client.post("/assets/1/materialize", json={"conf": conf})
         assert response.status_code == 422
         detail = str(response.json()["detail"])
@@ -3364,7 +3364,7 @@ class TestPostAssetMaterialize(TestAssets):
         assert session.scalar(select(func.count()).select_from(DagRun)) == 0
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_should_respond_200_with_trigger_fields_without_dag_run_id(self, test_client):
+    def test_should_respond_200_with_trigger_fields_without_dag_run_id(self, test_client) -> None:
         payload = {
             "conf": {"foo": "bar"},
             # "dag_run_id": "asset_materialization_run_1",
@@ -3386,25 +3386,25 @@ class TestPostAssetMaterialize(TestAssets):
         assert response.json()["partition_key"] == "2026-03-23"
         assert response.json()["run_type"] == "asset_materialization"
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.post("/assets/2/materialize")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.post("/assets/2/materialize")
         assert response.status_code == 403
 
-    def test_should_respond_409_on_multiple_dags(self, test_client):
+    def test_should_respond_409_on_multiple_dags(self, test_client) -> None:
         response = test_client.post("/assets/2/materialize", json={})
         assert response.status_code == 409
         assert response.json()["detail"] == "More than one Dag materializes asset with ID: 2"
 
-    def test_should_respond_404_on_multiple_dags(self, test_client):
+    def test_should_respond_404_on_multiple_dags(self, test_client) -> None:
         response = test_client.post("/assets/3/materialize", json={})
         assert response.status_code == 404
         assert response.json()["detail"] == "No Dag materializes asset with ID: 3"
 
-    def test_should_respond_400_if_materialization_runs_denied(self, test_client, session):
+    def test_should_respond_400_if_materialization_runs_denied(self, test_client, session) -> None:
         sdm = session.scalar(
             select(SerializedDagModel).where(SerializedDagModel.dag_id == self.DAG_ASSET1_ID)
         )
@@ -3461,7 +3461,7 @@ class TestPostAssetMaterialize(TestAssets):
         )
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_should_respond_403_when_user_cannot_trigger_dag(self, test_client):
+    def test_should_respond_403_when_user_cannot_trigger_dag(self, test_client) -> None:
         with mock.patch(
             "airflow.api_fastapi.core_api.routes.public.assets.get_auth_manager",
             autospec=True,
@@ -3481,7 +3481,7 @@ class TestPostAssetMaterialize(TestAssets):
                 user=mock.ANY,
             )
 
-    def test_should_respond_with_bundle_version(self, test_client, session, dag_maker):
+    def test_should_respond_with_bundle_version(self, test_client, session, dag_maker) -> None:
         """Test that asset materialization respects bundle_version parameter."""
         bundle_name = "testing_bundle"
         asset = session.get(AssetModel, 1).to_serialized()
@@ -3533,7 +3533,7 @@ class TestPostAssetMaterialize(TestAssets):
         )
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_should_respond_400_on_invalid_dag_run_id(self, test_client):
+    def test_should_respond_400_on_invalid_dag_run_id(self, test_client) -> None:
         """A dag_run_id containing '..' triggers ValueError in DagRun.validate_run_id.
 
         It must surface as 400 BAD_REQUEST, not 500 INTERNAL_SERVER_ERROR.
@@ -3580,7 +3580,7 @@ class TestPostAssetMaterialize(TestAssets):
         assert dag_run.partition_date == timezone.datetime(2025, 6, 1)
 
     @pytest.mark.parametrize("team_name", ["team_b", None])
-    def test_authorizes_against_the_dags_team(self, test_client, session, team_name):
+    def test_authorizes_against_the_dags_team(self, test_client, session, team_name) -> None:
         """The Dag is resolved from the asset, so its team must be resolved and passed too — see the
         call site's comment for why an unresolved team asks about the wrong resource."""
         recorded = []
@@ -3609,7 +3609,7 @@ class TestPostAssetMaterialize(TestAssets):
 
 class TestGetAssetQueuedEvents(TestQueuedEventEndpoint):
     @pytest.mark.usefixtures("time_freezer")
-    def test_should_respond_200(self, test_client, session, create_dummy_dag):
+    def test_should_respond_200(self, test_client, session, create_dummy_dag) -> None:
         dag, _ = create_dummy_dag()
         dag_id = dag.dag_id
         (asset,) = self.create_assets(session=session, num=1)
@@ -3633,15 +3633,15 @@ class TestGetAssetQueuedEvents(TestQueuedEventEndpoint):
             "total_entries": 1,
         }
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/assets/1/queuedEvents")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/assets/1/queuedEvents")
         assert response.status_code == 403
 
-    def test_should_respond_200_empty(self, test_client):
+    def test_should_respond_200_empty(self, test_client) -> None:
         response = test_client.get("/assets/1/queuedEvents")
         assert response.status_code == 200
         assert response.json() == {"queued_events": [], "total_entries": 0}
@@ -3649,7 +3649,7 @@ class TestGetAssetQueuedEvents(TestQueuedEventEndpoint):
 
 class TestDeleteAssetQueuedEvents(TestQueuedEventEndpoint):
     @pytest.mark.usefixtures("time_freezer")
-    def test_should_respond_204(self, test_client, session, create_dummy_dag):
+    def test_should_respond_204(self, test_client, session, create_dummy_dag) -> None:
         dag, _ = create_dummy_dag()
         dag_id = dag.dag_id
         (asset,) = self.create_assets(session=session, num=1)
@@ -3661,15 +3661,15 @@ class TestDeleteAssetQueuedEvents(TestQueuedEventEndpoint):
         assert session.scalars(select(AssetDagRunQueue)).all() == []
         check_last_log(session, dag_id=None, event="delete_asset_queued_events", logical_date=None)
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.delete("/assets/1/queuedEvents")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.delete("/assets/1/queuedEvents")
         assert response.status_code == 403
 
-    def test_should_respond_404(self, test_client):
+    def test_should_respond_404(self, test_client) -> None:
         response = test_client.delete("/assets/1/queuedEvents")
         assert response.status_code == 404
         assert response.json()["detail"] == "Queue event with asset_id: `1` was not found"
@@ -3686,7 +3686,7 @@ class TestDeleteAssetQueuedEvents(TestQueuedEventEndpoint):
         return asset
 
     @pytest.mark.parametrize("query_string", ["", "?dag_id=dag_a"], ids=["no-dag-id", "editable-dag-id"])
-    def test_deletes_only_queued_events_of_editable_dags(self, test_client, session, query_string):
+    def test_deletes_only_queued_events_of_editable_dags(self, test_client, session, query_string) -> None:
         """A user who may edit dag_a but only read dag_b must leave dag_b's queued events in place."""
         asset = self._create_queued_events_for_dags(session, ["dag_a", "dag_b"])
 
@@ -3702,7 +3702,7 @@ class TestDeleteAssetQueuedEvents(TestQueuedEventEndpoint):
         remaining = session.scalars(select(AssetDagRunQueue.target_dag_id)).all()
         assert remaining == ["dag_b"]
 
-    def test_responds_404_when_only_readable_dags_have_queued_events(self, test_client, session):
+    def test_responds_404_when_only_readable_dags_have_queued_events(self, test_client, session) -> None:
         """Naming an editable Dag in the query string does not widen the delete to readable Dags."""
         asset = self._create_queued_events_for_dags(session, ["dag_b"])
 
@@ -3717,7 +3717,7 @@ class TestDeleteAssetQueuedEvents(TestQueuedEventEndpoint):
         session.expire_all()
         assert session.scalars(select(AssetDagRunQueue.target_dag_id)).all() == ["dag_b"]
 
-    def test_delete_does_not_read_back_deleted_row_keys(self, test_client, session, create_dummy_dag):
+    def test_delete_does_not_read_back_deleted_row_keys(self, test_client, session, create_dummy_dag) -> None:
         from sqlalchemy import event
 
         import airflow.settings
@@ -3749,7 +3749,7 @@ class TestDeleteAssetQueuedEvents(TestQueuedEventEndpoint):
 
 
 class TestDeleteDagAssetQueuedEvent(TestQueuedEventEndpoint):
-    def test_delete_should_respond_204(self, test_client, session, create_dummy_dag):
+    def test_delete_should_respond_204(self, test_client, session, create_dummy_dag) -> None:
         dag, _ = create_dummy_dag()
         dag_id = dag.dag_id
         (asset,) = self.create_assets(session=session, num=1)
@@ -3767,15 +3767,15 @@ class TestDeleteDagAssetQueuedEvent(TestQueuedEventEndpoint):
         assert len(adrq) == 0
         check_last_log(session, dag_id=dag_id, event="delete_dag_asset_queued_event", logical_date=None)
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.delete("/dags/random/assets/random/queuedEvents")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.delete("/dags/random/assets/random/queuedEvents")
         assert response.status_code == 403
 
-    def test_delete_does_not_read_back_deleted_row_keys(self, test_client, session, create_dummy_dag):
+    def test_delete_does_not_read_back_deleted_row_keys(self, test_client, session, create_dummy_dag) -> None:
         from sqlalchemy import event
 
         import airflow.settings
@@ -3805,7 +3805,7 @@ class TestDeleteDagAssetQueuedEvent(TestQueuedEventEndpoint):
             "No SELECT may precede a DELETE to collect the keys it is about to remove"
         )
 
-    def test_should_respond_404(self, test_client):
+    def test_should_respond_404(self, test_client) -> None:
         dag_id = "not_exists"
         asset_id = 1
 

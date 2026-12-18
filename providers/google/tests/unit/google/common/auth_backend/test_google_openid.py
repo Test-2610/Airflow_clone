@@ -112,7 +112,7 @@ class TestGoogleOpenID:
         self.admin_user = admin_user
 
     @mock.patch("google.oauth2.id_token.verify_token")
-    def test_success(self, mock_verify_token):
+    def test_success(self, mock_verify_token) -> None:
         mock_verify_token.return_value = {
             "iss": "accounts.google.com",
             "email_verified": True,
@@ -126,7 +126,7 @@ class TestGoogleOpenID:
 
     @pytest.mark.parametrize("auth_header", ["bearer", "JWT_TOKEN", "bearer "])
     @mock.patch("google.oauth2.id_token.verify_token")
-    def test_malformed_headers(self, mock_verify_token, auth_header):
+    def test_malformed_headers(self, mock_verify_token, auth_header) -> None:
         mock_verify_token.return_value = {
             "iss": "accounts.google.com",
             "email_verified": True,
@@ -139,7 +139,7 @@ class TestGoogleOpenID:
         assert response.status_code == 401
 
     @mock.patch("google.oauth2.id_token.verify_token")
-    def test_invalid_iss_in_jwt_token(self, mock_verify_token):
+    def test_invalid_iss_in_jwt_token(self, mock_verify_token) -> None:
         mock_verify_token.return_value = {
             "iss": "INVALID",
             "email_verified": True,
@@ -152,7 +152,7 @@ class TestGoogleOpenID:
         assert response.status_code == 401
 
     @mock.patch("google.oauth2.id_token.verify_token")
-    def test_user_not_exists(self, mock_verify_token):
+    def test_user_not_exists(self, mock_verify_token) -> None:
         mock_verify_token.return_value = {
             "iss": "accounts.google.com",
             "email_verified": True,
@@ -165,7 +165,7 @@ class TestGoogleOpenID:
         assert response.status_code == 403
 
     @conf_vars({("fab", "auth_backends"): "airflow.providers.google.common.auth_backend.google_openid"})
-    def test_missing_id_token(self):
+    def test_missing_id_token(self) -> None:
         with self.app.test_client() as test_client:
             response = test_client.get("/fab/v1/users")
 
@@ -173,7 +173,7 @@ class TestGoogleOpenID:
 
     @conf_vars({("fab", "auth_backends"): "airflow.providers.google.common.auth_backend.google_openid"})
     @mock.patch("google.oauth2.id_token.verify_token")
-    def test_invalid_id_token(self, mock_verify_token):
+    def test_invalid_id_token(self, mock_verify_token) -> None:
         mock_verify_token.side_effect = GoogleAuthError("Invalid token")
 
         with self.app.test_client() as test_client:

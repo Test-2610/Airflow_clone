@@ -38,7 +38,7 @@ class TestGoogleCalendarToGCSOperator:
     @mock.patch("airflow.providers.google.cloud.transfers.calendar_to_gcs.json")
     @mock.patch("airflow.providers.google.cloud.transfers.calendar_to_gcs.GCSHook")
     @mock.patch("airflow.providers.google.cloud.transfers.calendar_to_gcs.GoogleCalendarHook")
-    def test_upload_data(self, mock_calendar_hook, mock_gcs_hook, mock_json, mock_temp_file):
+    def test_upload_data(self, mock_calendar_hook, mock_gcs_hook, mock_json, mock_temp_file) -> None:
         expected_dest_file = f"{CALENDAR_ID}.json".replace(" ", "_")
         expected_dest_file = f"{PATH.strip('/')}/{expected_dest_file}"
         expected_gcs_uri = f"gs://{BUCKET}/{expected_dest_file}"
@@ -78,7 +78,7 @@ class TestGoogleCalendarToGCSOperator:
     @mock.patch(
         "airflow.providers.google.cloud.transfers.calendar_to_gcs.GoogleCalendarToGCSOperator._upload_data"
     )
-    def test_execute_with_unwrap_single_true(self, mock_upload_data, mock_calendar_hook):
+    def test_execute_with_unwrap_single_true(self, mock_upload_data, mock_calendar_hook) -> None:
         context = {}
         data = [EVENT]
         expected_dest_file_name = f"{PATH.strip('/')}/{CALENDAR_ID}.json"
@@ -182,7 +182,7 @@ class TestGoogleCalendarToGCSOperator:
         # Assert list of GCS URIs is returned when return_gcs_uri=True
         assert result == [expected_gcs_uri]
 
-    def test_execute_with_return_gcs_uri_false_and_unwrap_single_false_raises_error(self):
+    def test_execute_with_return_gcs_uri_false_and_unwrap_single_false_raises_error(self) -> None:
         """Test that return_gcs_uri=False together with unwrap_single=False raises ValueError."""
         with pytest.raises(
             ValueError, match="return_gcs_uri cannot be False together with unwrap_single=False"
@@ -199,7 +199,7 @@ class TestGoogleCalendarToGCSOperator:
                 return_gcs_uri=False,
             )
 
-    def test_unwrap_single_none_emits_warning(self):
+    def test_unwrap_single_none_emits_warning(self) -> None:
         """Test that unwrap_single=None emits a deprecation warning."""
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")
@@ -218,7 +218,7 @@ class TestGoogleCalendarToGCSOperator:
             assert issubclass(w[0].category, FutureWarning)
             assert "unwrap_single will change from True to False" in str(w[0].message)
 
-    def test_return_gcs_uri_none_emits_warning(self):
+    def test_return_gcs_uri_none_emits_warning(self) -> None:
         """Test that return_gcs_uri=None emits a deprecation warning."""
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")
@@ -237,7 +237,7 @@ class TestGoogleCalendarToGCSOperator:
             assert issubclass(w[0].category, FutureWarning)
             assert "return_gcs_uri parameter is deprecated" in str(w[0].message)
 
-    def test_both_none_emits_both_warnings(self):
+    def test_both_none_emits_both_warnings(self) -> None:
         """Test that both None values emit both deprecation warnings."""
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")
@@ -258,7 +258,7 @@ class TestGoogleCalendarToGCSOperator:
             assert len(w) == 2
             assert all(issubclass(warning.category, FutureWarning) for warning in w)
 
-    def test_return_gcs_uri_true_with_unwrap_single_true_is_valid(self):
+    def test_return_gcs_uri_true_with_unwrap_single_true_is_valid(self) -> None:
         """Test that return_gcs_uri=True with unwrap_single=True is valid (opposite of old logic)."""
         # This should NOT raise an error (the old test was checking the wrong condition)
         op = GoogleCalendarToGCSOperator(

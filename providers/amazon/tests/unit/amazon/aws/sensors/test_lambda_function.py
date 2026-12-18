@@ -28,7 +28,7 @@ FUNCTION_NAME = "function_name"
 
 
 class TestLambdaFunctionStateSensor:
-    def test_init(self):
+    def test_init(self) -> None:
         op = LambdaFunctionStateSensor(
             task_id="task_test",
             function_name=FUNCTION_NAME,
@@ -68,7 +68,7 @@ class TestLambdaFunctionStateSensor:
             ),
         ],
     )
-    def test_poke(self, get_function_output, expect_failure, expected):
+    def test_poke(self, get_function_output, expect_failure, expected) -> None:
         with mock.patch.object(LambdaHook, "conn") as mock_conn:
             mock_conn.get_function.return_value = get_function_output
             sensor = LambdaFunctionStateSensor(
@@ -87,7 +87,7 @@ class TestLambdaFunctionStateSensor:
                 FunctionName=FUNCTION_NAME,
             )
 
-    def test_fail_poke(self):
+    def test_fail_poke(self) -> None:
         sensor = LambdaFunctionStateSensor(
             task_id="test_sensor",
             function_name=FUNCTION_NAME,

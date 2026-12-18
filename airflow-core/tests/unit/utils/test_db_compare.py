@@ -48,7 +48,7 @@ def test_compare_server_default_ignores_equivalent_mysql_defaults(
     assert result is False
 
 
-def test_compare_server_default_preserves_non_equivalent_mysql_defaults():
+def test_compare_server_default_preserves_non_equivalent_mysql_defaults() -> None:
     context = SimpleNamespace(connection=SimpleNamespace(dialect=SimpleNamespace(name="mysql")))
     metadata_column = SimpleNamespace(name="has_import_errors", table=SimpleNamespace(name="dag"))
 

@@ -95,7 +95,7 @@ class TestBatchOperator:
 
         self.mock_context = {"ti": mock.MagicMock()}
 
-    def test_init(self):
+    def test_init(self) -> None:
         assert self.batch.job_id == JOB_ID
         assert self.batch.job_name == JOB_NAME
         assert self.batch.job_queue == "queue"
@@ -119,7 +119,7 @@ class TestBatchOperator:
 
         self.get_client_type_mock.assert_called_once_with(region_name="eu-west-1")
 
-    def test_init_defaults(self):
+    def test_init_defaults(self) -> None:
         """Test constructor default values"""
         batch_job = BatchOperator(
             task_id="task",
@@ -149,7 +149,7 @@ class TestBatchOperator:
         assert batch_job.wait_for_completion is True
         assert batch_job.submit_job_timeout is None
 
-    def test_template_fields_overrides(self):
+    def test_template_fields_overrides(self) -> None:
         validate_template_fields(self.batch)
 
     @mock.patch.object(BatchClientHook, "get_job_all_awslogs_info")
@@ -189,7 +189,7 @@ class TestBatchOperator:
         # get_job_all_awslogs_info called once in _persist_cloudwatch_link
         get_job_all_awslogs_info_mock.assert_called_once_with(JOB_ID)
 
-    def test_execute_with_failures(self):
+    def test_execute_with_failures(self) -> None:
         self.client_mock.submit_job.side_effect = Exception()
 
         with pytest.raises(AirflowException):
@@ -209,7 +209,7 @@ class TestBatchOperator:
     @mock.patch.object(BatchClientHook, "get_job_description")
     @mock.patch.object(BatchClientHook, "wait_for_job")
     @mock.patch.object(BatchClientHook, "check_job_success")
-    def test_execute_with_ecs_overrides(self, check_mock, wait_mock, job_description_mock):
+    def test_execute_with_ecs_overrides(self, check_mock, wait_mock, job_description_mock) -> None:
         self.batch.container_overrides = None
         self.batch.ecs_properties_override = {
             "taskProperties": [
@@ -266,7 +266,7 @@ class TestBatchOperator:
     @mock.patch.object(BatchClientHook, "get_job_description")
     @mock.patch.object(BatchClientHook, "wait_for_job")
     @mock.patch.object(BatchClientHook, "check_job_success")
-    def test_execute_with_eks_overrides(self, check_mock, wait_mock, job_description_mock):
+    def test_execute_with_eks_overrides(self, check_mock, wait_mock, job_description_mock) -> None:
         self.batch.container_overrides = None
         self.batch.eks_properties_override = {
             "podProperties": [
@@ -363,7 +363,7 @@ class TestBatchOperator:
         )
 
     @mock.patch.object(BatchClientHook, "check_job_success")
-    def test_wait_job_complete_using_waiters(self, check_mock):
+    def test_wait_job_complete_using_waiters(self, check_mock) -> None:
         mock_waiters = mock.Mock()
         self.batch.waiters = mock_waiters
 
@@ -383,7 +383,7 @@ class TestBatchOperator:
         check_mock.assert_called_once_with(JOB_ID)
 
     @mock.patch.object(BatchClientHook, "check_job_success")
-    def test_do_not_wait_job_complete(self, check_mock):
+    def test_do_not_wait_job_complete(self, check_mock) -> None:
         self.batch.wait_for_completion = False
 
         self.client_mock.submit_job.return_value = RESPONSE_WITHOUT_FAILURES
@@ -391,7 +391,7 @@ class TestBatchOperator:
 
         check_mock.assert_not_called()
 
-    def test_kill_job(self):
+    def test_kill_job(self) -> None:
         self.client_mock.terminate_job.return_value = {}
         self.batch.on_kill()
         self.client_mock.terminate_job.assert_called_once_with(jobId=JOB_ID, reason="Task killed by the user")
@@ -403,7 +403,7 @@ class TestBatchOperator:
         "airflow.providers.amazon.aws.hooks.batch_client.BatchClientHook.client",
         new_callable=mock.PropertyMock,
     )
-    def test_override_not_sent_if_not_set(self, client_mock, override):
+    def test_override_not_sent_if_not_set(self, client_mock, override) -> None:
         """
         check that when setting container override or node override, the other key is not sent
         in the API call (which would create a validation error from boto)
@@ -441,7 +441,7 @@ class TestBatchOperator:
 
         client_mock().submit_job.assert_called_once_with(**expected_args)
 
-    def test_cant_set_old_and_new_override_param(self):
+    def test_cant_set_old_and_new_override_param(self) -> None:
         with pytest.raises((TypeError, AirflowException), match="Invalid arguments were passed"):
             _ = BatchOperator(
                 task_id="task",
@@ -477,7 +477,7 @@ class TestBatchOperator:
         assert isinstance(exc.value.trigger, BatchJobTrigger)
 
     @mock.patch("airflow.providers.amazon.aws.hooks.batch_client.AwsBaseHook.get_client_type")
-    def test_defer_but_failed_due_to_job_id_not_found(self, mock_client):
+    def test_defer_but_failed_due_to_job_id_not_found(self, mock_client) -> None:
         """Test that a ValueError is raised if job_id is not set before deferral."""
         mock_client.return_value.submit_job.return_value = {
             "jobName": JOB_NAME,
@@ -497,7 +497,7 @@ class TestBatchOperator:
 
     @mock.patch.object(BatchClientHook, "get_job_description")
     @mock.patch("airflow.providers.amazon.aws.hooks.batch_client.AwsBaseHook.get_client_type")
-    def test_defer_but_success_before_deferred(self, mock_client, mock_get_job_description):
+    def test_defer_but_success_before_deferred(self, mock_client, mock_get_job_description) -> None:
         """Test that an AirflowException is raised if job_id is not set before deferral."""
         mock_client.return_value.submit_job.return_value = RESPONSE_WITHOUT_FAILURES
         mock_get_job_description.return_value = {"status": "SUCCEEDED"}
@@ -514,7 +514,7 @@ class TestBatchOperator:
 
     @mock.patch.object(BatchClientHook, "get_job_description")
     @mock.patch("airflow.providers.amazon.aws.hooks.batch_client.AwsBaseHook.get_client_type")
-    def test_defer_but_fail_before_deferred(self, mock_client, mock_get_job_description):
+    def test_defer_but_fail_before_deferred(self, mock_client, mock_get_job_description) -> None:
         """Test that an AirflowException is raised if job_id is not set before deferral."""
         mock_client.return_value.submit_job.return_value = RESPONSE_WITHOUT_FAILURES
         mock_get_job_description.return_value = {"status": "FAILED"}
@@ -765,7 +765,7 @@ class TestBatchOperatorDurable:
 
     @mock.patch("airflow.providers.amazon.aws.links.batch.BatchJobDetailsLink.persist")
     @mock.patch.object(BatchOperator, "monitor_job", autospec=True)
-    def test_fresh_submit_persists_job_id(self, monitor_mock, link_mock, client, task_store):
+    def test_fresh_submit_persists_job_id(self, monitor_mock, link_mock, client, task_store) -> None:
         result = self._make_operator().execute(self._context(task_store))
 
         client.submit_job.assert_called_once()
@@ -777,7 +777,7 @@ class TestBatchOperatorDurable:
     @pytest.mark.parametrize("status", ["SUBMITTED", "PENDING", "RUNNABLE", "STARTING", "RUNNING"])
     @mock.patch("airflow.providers.amazon.aws.links.batch.BatchJobDetailsLink.persist")
     @mock.patch.object(BatchOperator, "monitor_job", autospec=True)
-    def test_reconnects_to_active_job(self, monitor_mock, link_mock, client, task_store, status):
+    def test_reconnects_to_active_job(self, monitor_mock, link_mock, client, task_store, status) -> None:
         task_store.get.return_value = JOB_ID
         client.describe_jobs.return_value = {"jobs": [{"jobId": JOB_ID, "status": status}]}
         operator = self._make_operator()
@@ -830,7 +830,7 @@ class TestBatchOperatorDurable:
         assert result == self.NEW_JOB_ID
 
     @mock.patch.object(BatchOperator, "monitor_job", autospec=True)
-    def test_durable_false_does_not_use_task_state_store(self, monitor_mock, client, task_store):
+    def test_durable_false_does_not_use_task_state_store(self, monitor_mock, client, task_store) -> None:
         self._make_operator(durable=False).execute(self._context(task_store))
 
         client.submit_job.assert_called_once()
@@ -859,7 +859,7 @@ class TestBatchOperatorDurable:
 class TestBatchCreateComputeEnvironmentOperator:
     warn_message = "The `status_retries` parameter is unused and should be removed"
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         environment_name = "environment_name"
         compute_resources = {}
         service_role = "test_role"
@@ -878,7 +878,7 @@ class TestBatchCreateComputeEnvironmentOperator:
         validate_template_fields(operator)
 
     @mock.patch.object(BatchClientHook, "client")
-    def test_execute(self, mock_conn):
+    def test_execute(self, mock_conn) -> None:
         environment_name = "environment_name"
         environment_type = "environment_type"
         environment_state = "environment_state"
@@ -902,7 +902,7 @@ class TestBatchCreateComputeEnvironmentOperator:
         )
 
     @mock.patch.object(BatchClientHook, "client")
-    def test_defer(self, client_mock):
+    def test_defer(self, client_mock) -> None:
         client_mock.create_compute_environment.return_value = {"computeEnvironmentArn": "my_arn"}
 
         operator = BatchCreateComputeEnvironmentOperator(

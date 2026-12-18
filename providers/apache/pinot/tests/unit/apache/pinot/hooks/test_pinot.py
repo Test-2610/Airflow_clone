@@ -44,7 +44,7 @@ class TestPinotAdminHook:
         self.db_hook = PinotAdminHookTest()
 
     @mock.patch("airflow.providers.apache.pinot.hooks.pinot.PinotAdminHook.run_cli")
-    def test_add_schema(self, mock_run_cli):
+    def test_add_schema(self, mock_run_cli) -> None:
         params = ["schema_file", False]
         self.db_hook.add_schema(*params)
         mock_run_cli.assert_called_once_with(
@@ -60,7 +60,7 @@ class TestPinotAdminHook:
         )
 
     @mock.patch("airflow.providers.apache.pinot.hooks.pinot.PinotAdminHook.run_cli")
-    def test_add_table(self, mock_run_cli):
+    def test_add_table(self, mock_run_cli) -> None:
         params = ["config_file", False]
         self.db_hook.add_table(*params)
         mock_run_cli.assert_called_once_with(
@@ -76,7 +76,7 @@ class TestPinotAdminHook:
         )
 
     @mock.patch("airflow.providers.apache.pinot.hooks.pinot.PinotAdminHook.run_cli")
-    def test_create_segment(self, mock_run_cli):
+    def test_create_segment(self, mock_run_cli) -> None:
         params = {
             "generator_config_file": "a",
             "data_dir": "b",
@@ -141,7 +141,7 @@ class TestPinotAdminHook:
         )
 
     @mock.patch("airflow.providers.apache.pinot.hooks.pinot.PinotAdminHook.run_cli")
-    def test_upload_segment(self, mock_run_cli):
+    def test_upload_segment(self, mock_run_cli) -> None:
         params = ["segment_dir", False]
         self.db_hook.upload_segment(*params)
         mock_run_cli.assert_called_once_with(
@@ -157,7 +157,7 @@ class TestPinotAdminHook:
         )
 
     @mock.patch("subprocess.Popen")
-    def test_run_cli_success(self, mock_popen):
+    def test_run_cli_success(self, mock_popen) -> None:
         mock_proc = mock.MagicMock()
         mock_proc.returncode = 0
         mock_proc.stdout = BytesIO(b"")
@@ -171,7 +171,7 @@ class TestPinotAdminHook:
         )
 
     @mock.patch("subprocess.Popen")
-    def test_run_cli_failure_error_message(self, mock_popen):
+    def test_run_cli_failure_error_message(self, mock_popen) -> None:
         msg = b"Exception caught"
         mock_proc = mock.MagicMock()
         mock_proc.returncode = 0
@@ -186,7 +186,7 @@ class TestPinotAdminHook:
         )
 
     @mock.patch("subprocess.Popen")
-    def test_run_cli_failure_status_code(self, mock_popen):
+    def test_run_cli_failure_status_code(self, mock_popen) -> None:
         mock_proc = mock.MagicMock()
         mock_proc.returncode = 1
         mock_proc.stdout = BytesIO(b"")
@@ -206,11 +206,11 @@ class TestPinotAdminHook:
 
 @pytest.mark.db_test
 class TestPinotAdminHookCreation:
-    def test_exception_when_overriding_cmd_path(self):
+    def test_exception_when_overriding_cmd_path(self) -> None:
         with pytest.raises(RuntimeError):
             PinotAdminHook(cmd_path="some_path.sh")
 
-    def test_exception_when_keeping_cmd_path(self):
+    def test_exception_when_keeping_cmd_path(self) -> None:
         PinotAdminHook(cmd_path="pinot-admin.sh")
 
 
@@ -237,14 +237,14 @@ class TestPinotDbApiHook:
 
         self.db_hook = TestPinotDBApiHook
 
-    def test_get_uri(self):
+    def test_get_uri(self) -> None:
         """
         Test on getting a pinot connection uri
         """
         db_hook = self.db_hook()
         assert db_hook.get_uri() == "http://host:1000/query/sql"
 
-    def test_get_conn(self):
+    def test_get_conn(self) -> None:
         """
         Test on getting a pinot connection
         """
@@ -254,14 +254,14 @@ class TestPinotDbApiHook:
         assert conn.conn_type == "http"
         assert conn.extra_dejson.get("endpoint") == "query/sql"
 
-    def test_get_records(self):
+    def test_get_records(self) -> None:
         statement = "SQL"
         result_sets = [("row1",), ("row2",)]
         self.cur.fetchall.return_value = result_sets
         assert result_sets == self.db_hook().get_records(statement)
 
     @mock.patch("airflow.providers.apache.pinot.hooks.pinot.send_sql_hook_lineage")
-    def test_get_records_hook_lineage(self, mock_send_lineage):
+    def test_get_records_hook_lineage(self, mock_send_lineage) -> None:
         statement = "SQL"
         hook = self.db_hook()
         hook.get_records(statement)
@@ -273,14 +273,14 @@ class TestPinotDbApiHook:
         assert call_kw["sql_parameters"] is None
         assert call_kw["cur"] is self.cur
 
-    def test_get_first(self):
+    def test_get_first(self) -> None:
         statement = "SQL"
         result_sets = [("row1",), ("row2",)]
         self.cur.fetchone.return_value = result_sets[0]
         assert result_sets[0] == self.db_hook().get_first(statement)
 
     @mock.patch("airflow.providers.apache.pinot.hooks.pinot.send_sql_hook_lineage")
-    def test_get_first_hook_lineage(self, mock_send_lineage):
+    def test_get_first_hook_lineage(self, mock_send_lineage) -> None:
         statement = "SQL"
         hook = self.db_hook()
         hook.get_first(statement)
@@ -293,7 +293,7 @@ class TestPinotDbApiHook:
         assert call_kw["cur"] is self.cur
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
-    def test_run_hook_lineage(self, mock_send_lineage):
+    def test_run_hook_lineage(self, mock_send_lineage) -> None:
         statement = "SELECT 1"
         hook = self.db_hook()
         self.cur.fetchall.return_value = []
@@ -309,7 +309,7 @@ class TestPinotDbApiHook:
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df")
-    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage):
+    def test_get_df_hook_lineage(self, mock_get_pandas_df, mock_send_lineage) -> None:
         statement = "SELECT 1"
         parameters = ("x",)
         hook = self.db_hook()
@@ -323,7 +323,7 @@ class TestPinotDbApiHook:
 
     @mock.patch("airflow.providers.common.sql.hooks.sql.send_sql_hook_lineage")
     @mock.patch("airflow.providers.common.sql.hooks.sql.DbApiHook._get_pandas_df_by_chunks")
-    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage):
+    def test_get_df_by_chunks_hook_lineage(self, mock_get_pandas_df_by_chunks, mock_send_lineage) -> None:
         statement = "SELECT 1"
         parameters = ("x",)
         hook = self.db_hook()
@@ -335,7 +335,7 @@ class TestPinotDbApiHook:
         assert call_kw["sql"] == statement
         assert call_kw["sql_parameters"] == parameters
 
-    def test_get_df_pandas(self):
+    def test_get_df_pandas(self) -> None:
         statement = "SQL"
         column = "col"
         result_sets = [("row1",), ("row2",)]
@@ -346,7 +346,7 @@ class TestPinotDbApiHook:
         for i, item in enumerate(result_sets):
             assert item[0] == df.values.tolist()[i][0]
 
-    def test_get_df_polars(self):
+    def test_get_df_polars(self) -> None:
         statement = "SQL"
         column = "col"
         result_sets = [("row1",), ("row2",)]
@@ -376,7 +376,7 @@ class TestPinotAdminHookWithAuth:
         self.db_hook = PinotAdminHookTest()
 
     @mock.patch("airflow.providers.apache.pinot.hooks.pinot.PinotAdminHook.run_cli")
-    def test_add_schema_with_auth(self, mock_run_cli):
+    def test_add_schema_with_auth(self, mock_run_cli) -> None:
         params = ["schema_file", False]
         self.db_hook.add_schema(*params)
         mock_run_cli.assert_called_once_with(
@@ -396,7 +396,7 @@ class TestPinotAdminHookWithAuth:
         )
 
     @mock.patch("airflow.providers.apache.pinot.hooks.pinot.PinotAdminHook.run_cli")
-    def test_add_table_with_auth(self, mock_run_cli):
+    def test_add_table_with_auth(self, mock_run_cli) -> None:
         params = ["config_file", False]
         self.db_hook.add_table(*params)
         mock_run_cli.assert_called_once_with(
@@ -416,7 +416,7 @@ class TestPinotAdminHookWithAuth:
         )
 
     @mock.patch("airflow.providers.apache.pinot.hooks.pinot.PinotAdminHook.run_cli")
-    def test_create_segment_with_auth(self, mock_run_cli):
+    def test_create_segment_with_auth(self, mock_run_cli) -> None:
         params = {
             "generator_config_file": "a",
             "data_dir": "b",
@@ -485,7 +485,7 @@ class TestPinotAdminHookWithAuth:
         )
 
     @mock.patch("airflow.providers.apache.pinot.hooks.pinot.PinotAdminHook.run_cli")
-    def test_upload_segment_with_auth(self, mock_run_cli):
+    def test_upload_segment_with_auth(self, mock_run_cli) -> None:
         params = ["segment_dir", False]
         self.db_hook.upload_segment(*params)
         mock_run_cli.assert_called_once_with(
@@ -528,14 +528,14 @@ class TestPinotDbApiHookWithAuth:
 
         self.db_hook = TestPinotDBApiHook
 
-    def test_get_uri_with_auth(self):
+    def test_get_uri_with_auth(self) -> None:
         """
         Test on getting a pinot connection uri
         """
         db_hook = self.db_hook()
         assert db_hook.get_uri() == "http://user:pwd@host:1000/query/sql"
 
-    def test_get_conn_with_auth(self):
+    def test_get_conn_with_auth(self) -> None:
         """
         Test on getting a pinot connection
         """

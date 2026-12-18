@@ -37,22 +37,22 @@ class TestCliDb:
         cls.parser = cli_parser.get_parser()
 
     @mock.patch("airflow.cli.commands.db_command.db.resetdb")
-    def test_cli_resetdb(self, mock_resetdb):
+    def test_cli_resetdb(self, mock_resetdb) -> None:
         db_command.resetdb(self.parser.parse_args(["db", "reset", "--yes"]))
 
         mock_resetdb.assert_called_once_with(skip_init=False, use_migration_files=False)
 
     @mock.patch("airflow.cli.commands.db_command.db.resetdb")
-    def test_cli_resetdb_skip_init(self, mock_resetdb):
+    def test_cli_resetdb_skip_init(self, mock_resetdb) -> None:
         db_command.resetdb(self.parser.parse_args(["db", "reset", "--yes", "--skip-init"]))
         mock_resetdb.assert_called_once_with(skip_init=True, use_migration_files=False)
 
     @mock.patch("airflow.cli.commands.db_command.db.resetdb")
-    def test_cli_resetdb_use_migration_files(self, mock_resetdb):
+    def test_cli_resetdb_use_migration_files(self, mock_resetdb) -> None:
         db_command.resetdb(self.parser.parse_args(["db", "reset", "--yes", "--use-migration-files"]))
         mock_resetdb.assert_called_once_with(skip_init=False, use_migration_files=True)
 
-    def test_run_db_migrate_command_success_and_messages(self, capsys):
+    def test_run_db_migrate_command_success_and_messages(self, capsys) -> None:
         class Args:
             to_revision = None
             to_version = None
@@ -78,7 +78,7 @@ class TestCliDb:
             "use_migration_files": False,
         }
 
-    def test_run_db_migrate_command_offline_generation(self, capsys):
+    def test_run_db_migrate_command_offline_generation(self, capsys) -> None:
         class Args:
             to_revision = None
             to_version = None
@@ -158,7 +158,7 @@ class TestCliDb:
             ),
         ],
     )
-    def test_run_db_migrate_command_validation_errors(self, args, match):
+    def test_run_db_migrate_command_validation_errors(self, args, match) -> None:
         class Args:
             to_revision = args["to_revision"]
             to_version = args["to_version"]
@@ -175,7 +175,7 @@ class TestCliDb:
             db_command.run_db_migrate_command(Args(), fake_command, heads)
 
     @mock.patch("airflow.cli.commands.db_command.db.check_migrations")
-    def test_cli_check_migrations(self, mock_wait_for_migrations):
+    def test_cli_check_migrations(self, mock_wait_for_migrations) -> None:
         db_command.check_migrations(self.parser.parse_args(["db", "check-migrations"]))
 
         mock_wait_for_migrations.assert_called_once_with(timeout=60)
@@ -271,7 +271,7 @@ class TestCliDb:
         ],
     )
     @mock.patch("airflow.cli.commands.db_command.db.upgradedb", autospec=True)
-    def test_cli_upgrade_success(self, mock_upgradedb, args, called_with):
+    def test_cli_upgrade_success(self, mock_upgradedb, args, called_with) -> None:
         # TODO(ephraimbuddy): Revisit this when we add more migration files and use other versions/revisions other than 2.10.0/22ed7efa9da2
         db_command.migratedb(self.parser.parse_args(["db", "migrate", *args]))
         mock_upgradedb.assert_called_once_with(**{"use_migration_files": False, **called_with})
@@ -314,7 +314,7 @@ class TestCliDb:
         ],
     )
     @mock.patch("airflow.cli.commands.db_command.db.upgradedb")
-    def test_cli_sync_failure(self, mock_upgradedb, args, pattern):
+    def test_cli_sync_failure(self, mock_upgradedb, args, pattern) -> None:
         with pytest.raises(SystemExit, match=pattern):
             db_command.migratedb(self.parser.parse_args(["db", "migrate", *args]))
 
@@ -324,7 +324,7 @@ class TestCliDb:
         "airflow.cli.commands.db_command.settings.engine.url",
         make_url("mysql://root@mysql:3306/airflow"),
     )
-    def test_cli_shell_mysql(self, mock_tmp_file, mock_execute_interactive):
+    def test_cli_shell_mysql(self, mock_tmp_file, mock_execute_interactive) -> None:
         mock_tmp_file.return_value.__enter__.return_value.name = "/tmp/name"
         db_command.shell(self.parser.parse_args(["db", "shell"]))
         mock_execute_interactive.assert_called_once_with(["mysql", "--defaults-extra-file=/tmp/name"])
@@ -338,7 +338,7 @@ class TestCliDb:
         "airflow.cli.commands.db_command.settings.engine.url",
         make_url("mysql://root@mysql/airflow"),
     )
-    def test_cli_shell_mysql_without_port(self, mock_tmp_file, mock_execute_interactive):
+    def test_cli_shell_mysql_without_port(self, mock_tmp_file, mock_execute_interactive) -> None:
         mock_tmp_file.return_value.__enter__.return_value.name = "/tmp/name"
         db_command.shell(self.parser.parse_args(["db", "shell"]))
         mock_execute_interactive.assert_called_once_with(["mysql", "--defaults-extra-file=/tmp/name"])
@@ -416,7 +416,7 @@ class TestCliDb:
             ),
         ],
     )
-    def test_build_mysql_cnf(self, sql_alchemy_conn, expected_cnf):
+    def test_build_mysql_cnf(self, sql_alchemy_conn, expected_cnf) -> None:
         """
         Pure-function test of the my.cnf builder — no mocking of ``shell()`` needed.
 
@@ -432,7 +432,7 @@ class TestCliDb:
         "airflow.cli.commands.db_command.settings.engine.url",
         make_url("sqlite:////root/airflow/airflow.db"),
     )
-    def test_cli_shell_sqlite(self, mock_execute_interactive):
+    def test_cli_shell_sqlite(self, mock_execute_interactive) -> None:
         db_command.shell(self.parser.parse_args(["db", "shell"]))
         mock_execute_interactive.assert_called_once_with(["sqlite3", "/root/airflow/airflow.db"])
 
@@ -441,7 +441,7 @@ class TestCliDb:
         "airflow.cli.commands.db_command.settings.engine.url",
         make_url("postgresql+psycopg2://postgres:airflow@postgres:5432/airflow"),
     )
-    def test_cli_shell_postgres(self, mock_execute_interactive):
+    def test_cli_shell_postgres(self, mock_execute_interactive) -> None:
         db_command.shell(self.parser.parse_args(["db", "shell"]))
         mock_execute_interactive.assert_called_once_with(["psql"], env=mock.ANY)
         _, kwargs = mock_execute_interactive.call_args
@@ -460,7 +460,7 @@ class TestCliDb:
         "airflow.cli.commands.db_command.settings.engine.url",
         make_url("postgresql+psycopg://postgres:airflow@postgres:5432/airflow"),
     )
-    def test_cli_shell_postgres_ppg3(self, mock_execute_interactive):
+    def test_cli_shell_postgres_ppg3(self, mock_execute_interactive) -> None:
         pytest.importorskip("psycopg", reason="Test only runs when psycopg v3 is installed.")
 
         db_command.shell(self.parser.parse_args(["db", "shell"]))
@@ -481,7 +481,7 @@ class TestCliDb:
         "airflow.cli.commands.db_command.settings.engine.url",
         make_url("postgresql+psycopg2://postgres:airflow@postgres/airflow"),
     )
-    def test_cli_shell_postgres_without_port(self, mock_execute_interactive):
+    def test_cli_shell_postgres_without_port(self, mock_execute_interactive) -> None:
         db_command.shell(self.parser.parse_args(["db", "shell"]))
         mock_execute_interactive.assert_called_once_with(["psql"], env=mock.ANY)
         _, kwargs = mock_execute_interactive.call_args
@@ -500,7 +500,7 @@ class TestCliDb:
         "airflow.cli.commands.db_command.settings.engine.url",
         make_url("postgresql+psycopg://postgres:airflow@postgres/airflow"),
     )
-    def test_cli_shell_postgres_without_port_ppg3(self, mock_execute_interactive):
+    def test_cli_shell_postgres_without_port_ppg3(self, mock_execute_interactive) -> None:
         pytest.importorskip("psycopg", reason="Test only runs when psycopg v3 is installed.")
 
         db_command.shell(self.parser.parse_args(["db", "shell"]))
@@ -520,7 +520,7 @@ class TestCliDb:
         "airflow.cli.commands.db_command.settings.engine.url",
         make_url("invalid+psycopg2://postgres:airflow@postgres/airflow"),
     )
-    def test_cli_shell_invalid(self):
+    def test_cli_shell_invalid(self) -> None:
         with pytest.raises(AirflowException, match=r"Unknown driver: invalid\+psycopg2"):
             db_command.shell(self.parser.parse_args(["db", "shell"]))
 
@@ -528,7 +528,7 @@ class TestCliDb:
         "airflow.cli.commands.db_command.settings.engine.url",
         make_url("invalid+psycopg://postgres:airflow@postgres/airflow"),
     )
-    def test_cli_shell_invalid_ppg3(self):
+    def test_cli_shell_invalid_ppg3(self) -> None:
         pytest.importorskip("psycopg", reason="Test only runs when psycopg v3 is installed.")
 
         with pytest.raises(AirflowException, match=r"Unknown driver: invalid\+psycopg"):
@@ -545,13 +545,13 @@ class TestCliDb:
             pytest.param("postgresql://postgres:postgres@postgres:5432/", id="db-name-empty"),
         ],
     )
-    def test_db_shell_missing_database_name(self, conn_uri):
+    def test_db_shell_missing_database_name(self, conn_uri) -> None:
         """Assert that an explicit ValueError is raised when the database name is missing."""
         with mock.patch("airflow.cli.commands.db_command.settings.engine.url", make_url(conn_uri)):
             with pytest.raises(ValueError, match="The metadata database name is missing"):
                 db_command.shell(self.parser.parse_args(["db", "shell"]))
 
-    def test_run_db_downgrade_command_success_and_messages(self, capsys):
+    def test_run_db_downgrade_command_success_and_messages(self, capsys) -> None:
         class Args:
             to_revision = "abc"
             to_version = None
@@ -573,7 +573,7 @@ class TestCliDb:
         assert "Downgrade complete" in out
         assert called == {"to_revision": "abc", "from_revision": None, "show_sql_only": False}
 
-    def test_run_db_downgrade_command_offline_generation(self, capsys):
+    def test_run_db_downgrade_command_offline_generation(self, capsys) -> None:
         class Args:
             to_revision = None
             to_version = "2.10.0"
@@ -676,7 +676,7 @@ class TestCliDb:
             ),
         ],
     )
-    def test_run_db_downgrade_command_validation_errors(self, args, match):
+    def test_run_db_downgrade_command_validation_errors(self, args, match) -> None:
         class Args:
             to_revision = args["to_revision"]
             to_version = args["to_version"]
@@ -694,7 +694,7 @@ class TestCliDb:
             db_command.run_db_downgrade_command(Args(), fake_command, heads)
 
     @mock.patch("airflow.cli.commands.db_command.input")
-    def test_run_db_downgrade_command_confirmation_yes_calls_command(self, mock_input, capsys):
+    def test_run_db_downgrade_command_confirmation_yes_calls_command(self, mock_input, capsys) -> None:
         mock_input.return_value = "Y"
 
         class Args:
@@ -718,7 +718,7 @@ class TestCliDb:
         assert called == {"to_revision": "abc", "from_revision": None, "show_sql_only": False}
 
     @mock.patch("airflow.cli.commands.db_command.input")
-    def test_run_db_downgrade_command_confirmation_no_cancels(self, mock_input):
+    def test_run_db_downgrade_command_confirmation_no_cancels(self, mock_input) -> None:
         mock_input.return_value = "n"
 
         class Args:
@@ -758,7 +758,7 @@ class TestCliDb:
         ],
     )
     @mock.patch("airflow.utils.db.downgrade")
-    def test_cli_downgrade_invalid(self, mock_dg, args, match):
+    def test_cli_downgrade_invalid(self, mock_dg, args, match) -> None:
         """We test some options that should produce an error"""
         with pytest.raises(SystemExit, match=match):
             db_command.downgrade(self.parser.parse_args(["db", "downgrade", *args]))
@@ -783,7 +783,7 @@ class TestCliDb:
         ],
     )
     @mock.patch("airflow.utils.db.downgrade")
-    def test_cli_downgrade_good(self, mock_dg, args, expected):
+    def test_cli_downgrade_good(self, mock_dg, args, expected) -> None:
         defaults = dict(from_revision=None, show_sql_only=False)
         db_command.downgrade(self.parser.parse_args(["db", "downgrade", *args]))
         mock_dg.assert_called_with(**{**defaults, **expected})
@@ -799,7 +799,7 @@ class TestCliDb:
     )
     @mock.patch("airflow.utils.db.downgrade")
     @mock.patch("airflow.cli.commands.db_command.input")
-    def test_cli_downgrade_confirm(self, mock_input, mock_dg, resp, raise_):
+    def test_cli_downgrade_confirm(self, mock_input, mock_dg, resp, raise_) -> None:
         mock_input.return_value = resp
         if raise_:
             with pytest.raises(SystemExit):
@@ -808,7 +808,7 @@ class TestCliDb:
             db_command.downgrade(self.parser.parse_args(["db", "downgrade", "--to-revision", "abc"]))
             mock_dg.assert_called_with(to_revision="abc", from_revision=None, show_sql_only=False)
 
-    def test_check(self):
+    def test_check(self) -> None:
         retry, retry_delay = 6, 9  # arbitrary but distinct number
         args = self.parser.parse_args(
             ["db", "check", "--retry", str(retry), "--retry-delay", str(retry_delay)]
@@ -829,7 +829,7 @@ class TestCliDb:
             always_fail.assert_has_calls([call()] * (retry + 1))
             sleep.assert_has_calls([call(retry_delay)] * retry)
 
-    def test_check_warns_about_the_retries_that_are_actually_left(self, caplog):
+    def test_check_warns_about_the_retries_that_are_actually_left(self, caplog) -> None:
         args = self.parser.parse_args(["db", "check", "--retry", "3", "--retry-delay", "9"])
         always_fail = Mock(side_effect=OperationalError("", None, None))
 
@@ -850,7 +850,7 @@ class TestCLIDBClean:
 
     @pytest.mark.parametrize("timezone", ["UTC", "Europe/Berlin", "America/Los_Angeles"])
     @patch("airflow.cli.commands.db_command.run_cleanup")
-    def test_date_timezone_omitted(self, run_cleanup_mock, timezone):
+    def test_date_timezone_omitted(self, run_cleanup_mock, timezone) -> None:
         """
         When timezone omitted we should always expect that the timestamp is
         coerced to tz-aware with default timezone
@@ -877,7 +877,7 @@ class TestCLIDBClean:
 
     @pytest.mark.parametrize("timezone", ["UTC", "Europe/Berlin", "America/Los_Angeles"])
     @patch("airflow.cli.commands.db_command.run_cleanup")
-    def test_date_timezone_supplied(self, run_cleanup_mock, timezone):
+    def test_date_timezone_supplied(self, run_cleanup_mock, timezone) -> None:
         """
         When tz included in the string then default timezone should not be used.
         """
@@ -902,7 +902,7 @@ class TestCLIDBClean:
 
     @pytest.mark.parametrize(("confirm_arg", "expected"), [(["-y"], False), ([], True)])
     @patch("airflow.cli.commands.db_command.run_cleanup")
-    def test_confirm(self, run_cleanup_mock, confirm_arg, expected):
+    def test_confirm(self, run_cleanup_mock, confirm_arg, expected) -> None:
         """
         When ``-y`` provided, ``confirm`` should be false.
         """
@@ -933,7 +933,7 @@ class TestCLIDBClean:
 
     @pytest.mark.parametrize(("extra_arg", "expected"), [(["--skip-archive"], True), ([], False)])
     @patch("airflow.cli.commands.db_command.run_cleanup")
-    def test_skip_archive(self, run_cleanup_mock, extra_arg, expected):
+    def test_skip_archive(self, run_cleanup_mock, extra_arg, expected) -> None:
         """
         When ``--skip-archive`` provided, ``skip_archive`` should be True (False otherwise).
         """
@@ -964,7 +964,7 @@ class TestCLIDBClean:
 
     @pytest.mark.parametrize(("dry_run_arg", "expected"), [(["--dry-run"], True), ([], False)])
     @patch("airflow.cli.commands.db_command.run_cleanup")
-    def test_dry_run(self, run_cleanup_mock, dry_run_arg, expected):
+    def test_dry_run(self, run_cleanup_mock, dry_run_arg, expected) -> None:
         """
         When tz included in the string then default timezone should not be used.
         """
@@ -997,7 +997,7 @@ class TestCLIDBClean:
         ("extra_args", "expected"), [(["--tables", "hello, goodbye"], ["hello", "goodbye"]), ([], None)]
     )
     @patch("airflow.cli.commands.db_command.run_cleanup")
-    def test_tables(self, run_cleanup_mock, extra_args, expected):
+    def test_tables(self, run_cleanup_mock, extra_args, expected) -> None:
         """
         When tz included in the string then default timezone should not be used.
         """
@@ -1028,7 +1028,7 @@ class TestCLIDBClean:
 
     @pytest.mark.parametrize(("extra_args", "expected"), [(["--verbose"], True), ([], False)])
     @patch("airflow.cli.commands.db_command.run_cleanup")
-    def test_verbose(self, run_cleanup_mock, extra_args, expected):
+    def test_verbose(self, run_cleanup_mock, extra_args, expected) -> None:
         """
         When tz included in the string then default timezone should not be used.
         """
@@ -1059,7 +1059,7 @@ class TestCLIDBClean:
 
     @pytest.mark.parametrize(("extra_args", "expected"), [(["--batch-size", "1234"], 1234), ([], None)])
     @patch("airflow.cli.commands.db_command.run_cleanup")
-    def test_batch_size(self, run_cleanup_mock, extra_args, expected):
+    def test_batch_size(self, run_cleanup_mock, extra_args, expected) -> None:
         """
         batch_size should be forwarded to run_cleanup with correct type.
         """
@@ -1092,7 +1092,7 @@ class TestCLIDBClean:
         ("extra_args", "expected"), [(["--dag-ids", "dag1, dag2"], ["dag1", "dag2"]), ([], None)]
     )
     @patch("airflow.cli.commands.db_command.run_cleanup")
-    def test_dag_ids(self, run_cleanup_mock, extra_args, expected):
+    def test_dag_ids(self, run_cleanup_mock, extra_args, expected) -> None:
         """
         When dag_ids are included in the args then dag_ids should be passed in, or None otherwise
         """
@@ -1122,7 +1122,7 @@ class TestCLIDBClean:
         )
 
     @patch("airflow.cli.commands.db_command.run_cleanup", autospec=True)
-    def test_asset_ids(self, run_cleanup_mock):
+    def test_asset_ids(self, run_cleanup_mock) -> None:
         args = self.parser.parse_args(
             [
                 "db",
@@ -1156,7 +1156,7 @@ class TestCLIDBClean:
 
     @pytest.mark.parametrize("asset_ids", ["", " ", ",", "1,", ",1", "1,,2", "0", "-1", "1.5", "abc", "1, 0"])
     @patch("airflow.cli.commands.db_command.run_cleanup", autospec=True)
-    def test_invalid_asset_ids(self, run_cleanup_mock, asset_ids, capsys):
+    def test_invalid_asset_ids(self, run_cleanup_mock, asset_ids, capsys) -> None:
         with pytest.raises(SystemExit) as exc_info:
             db_command.cleanup_tables(
                 self.parser.parse_args(
@@ -1198,7 +1198,7 @@ class TestCLIDBClean:
         ("extra_args", "expected"), [(["--exclude-dag-ids", "dag1, dag2"], ["dag1", "dag2"]), ([], None)]
     )
     @patch("airflow.cli.commands.db_command.run_cleanup")
-    def test_exclude_dag_ids(self, run_cleanup_mock, extra_args, expected):
+    def test_exclude_dag_ids(self, run_cleanup_mock, extra_args, expected) -> None:
         """
         When exclude_dag_ids are included in the args then exclude_dag_ids should be passed in, or None otherwise
         """
@@ -1231,7 +1231,7 @@ class TestCLIDBClean:
         ("extra_args", "expected"), [(["--error-on-cleanup-failure"], True), ([], False)]
     )
     @patch("airflow.cli.commands.db_command.run_cleanup")
-    def test_error_on_cleanup_failure(self, run_cleanup_mock, extra_args, expected):
+    def test_error_on_cleanup_failure(self, run_cleanup_mock, extra_args, expected) -> None:
         """When --error-on-cleanup-failure is passed, error_on_cleanup_failure should be True."""
         args = self.parser.parse_args(
             [
@@ -1260,7 +1260,7 @@ class TestCLIDBClean:
 
     @patch("airflow.cli.commands.db_command.export_archived_records")
     @patch("airflow.cli.commands.db_command.os.path.isdir", return_value=True)
-    def test_export_archived_records(self, os_mock, export_archived_mock):
+    def test_export_archived_records(self, os_mock, export_archived_mock) -> None:
         args = self.parser.parse_args(
             [
                 "db",
@@ -1354,7 +1354,7 @@ class TestCLIDBClean:
         mock_drop_archived_records.assert_called_once_with(table_names=None, needs_confirm=expected)
 
 
-def test_get_version_revision():
+def test_get_version_revision() -> None:
     heads: dict[str, str] = {
         "2.10.0": "22ed7efa9da2",
         "2.10.3": "5f2621c13b39",
@@ -1379,6 +1379,6 @@ def test_get_version_revision():
         (None, ""),
     ],
 )
-def test_quote_mysql_password_for_cnf(raw, expected):
+def test_quote_mysql_password_for_cnf(raw, expected) -> None:
     password = db_command._quote_mysql_password_for_cnf(raw)
     assert password == expected

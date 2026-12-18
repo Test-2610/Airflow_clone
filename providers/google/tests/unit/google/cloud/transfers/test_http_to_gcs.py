@@ -42,7 +42,7 @@ TCP_KEEP_ALIVE_INTERVAL = 30
 
 
 class TestHttpToGCSOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         operator = HttpToGCSOperator(
             task_id="http_to_gcs_operator",
             http_conn_id=HTTP_CONN_ID,
@@ -57,7 +57,7 @@ class TestHttpToGCSOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.http_to_gcs.GCSHook")
     @mock.patch("airflow.providers.google.cloud.transfers.http_to_gcs.HttpHook")
-    def test_execute_copy_single_file(self, http_hook, gcs_hook):
+    def test_execute_copy_single_file(self, http_hook, gcs_hook) -> None:
         task = HttpToGCSOperator(
             task_id="http_to_gcs_operator",
             http_conn_id=HTTP_CONN_ID,
@@ -109,7 +109,7 @@ class TestHttpToGCSOperator:
 
     @mock.patch("airflow.providers.google.cloud.transfers.http_to_gcs.GCSHook")
     @mock.patch("airflow.providers.google.cloud.transfers.http_to_gcs.HttpHook")
-    def test_execute_returns_destination_uris(self, http_hook, gcs_hook):
+    def test_execute_returns_destination_uris(self, http_hook, gcs_hook) -> None:
         """Test that execute() returns a list of destination GCS URIs (gs://bucket/object)."""
         task = HttpToGCSOperator(
             task_id="http_to_gcs_operator",
@@ -131,7 +131,7 @@ class TestHttpToGCSOperator:
     @pytest.mark.parametrize("log_response", [True, False])
     @mock.patch("airflow.providers.google.cloud.transfers.http_to_gcs.GCSHook")
     @mock.patch("airflow.providers.google.cloud.transfers.http_to_gcs.HttpHook")
-    def test_execute_logs_response_only_when_requested(self, http_hook, gcs_hook, log_response):
+    def test_execute_logs_response_only_when_requested(self, http_hook, gcs_hook, log_response) -> None:
         http_hook.return_value.run.return_value.text = "response body"
         task = HttpToGCSOperator(
             task_id=TASK_ID,

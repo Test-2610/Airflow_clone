@@ -61,7 +61,7 @@ DATA = {
 
 class TestDataprepGetJobsForJobGroupOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dataprep.GoogleDataprepHook")
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = DataprepGetJobsForJobGroupOperator(
             dataprep_conn_id=DATAPREP_CONN_ID, job_group_id=JOB_ID, task_id=TASK_ID
         )
@@ -72,7 +72,7 @@ class TestDataprepGetJobsForJobGroupOperator:
 
 class TestDataprepGetJobGroupOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dataprep.GoogleDataprepHook")
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = DataprepGetJobGroupOperator(
             dataprep_conn_id=DATAPREP_CONN_ID,
             project_id=None,
@@ -127,7 +127,7 @@ class TestDataprepGetJobGroupOperator:
 
 class TestDataprepRunJobGroupOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dataprep.GoogleDataprepHook")
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = DataprepRunJobGroupOperator(
             dataprep_conn_id=DATAPREP_CONN_ID,
             body_request=DATA,
@@ -140,7 +140,7 @@ class TestDataprepRunJobGroupOperator:
 
 class TestDataprepCopyFlowOperatorTest:
     @mock.patch("airflow.providers.google.cloud.operators.dataprep.GoogleDataprepHook")
-    def test_execute_with_default_params(self, hook_mock):
+    def test_execute_with_default_params(self, hook_mock) -> None:
         op = DataprepCopyFlowOperator(
             task_id=TASK_ID,
             dataprep_conn_id=DATAPREP_CONN_ID,
@@ -156,7 +156,7 @@ class TestDataprepCopyFlowOperatorTest:
         )
 
     @mock.patch("airflow.providers.google.cloud.operators.dataprep.GoogleDataprepHook")
-    def test_execute_with_specified_params(self, hook_mock):
+    def test_execute_with_specified_params(self, hook_mock) -> None:
         op = DataprepCopyFlowOperator(
             task_id=TASK_ID,
             dataprep_conn_id=DATAPREP_CONN_ID,
@@ -173,7 +173,7 @@ class TestDataprepCopyFlowOperatorTest:
 
     @pytest.mark.db_test
     @mock.patch("airflow.providers.google.cloud.operators.dataprep.GoogleDataprepHook")
-    def test_execute_with_templated_params(self, _, create_task_instance_of_operator, session):
+    def test_execute_with_templated_params(self, _, create_task_instance_of_operator, session) -> None:
         dag_id = "test_execute_with_templated_params"
         ti = create_task_instance_of_operator(
             DataprepCopyFlowOperator,
@@ -232,7 +232,7 @@ class TestDataprepCopyFlowOperatorTest:
 
 class TestDataprepDeleteFlowOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dataprep.GoogleDataprepHook")
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = DataprepDeleteFlowOperator(
             task_id=TASK_ID,
             dataprep_conn_id=DATAPREP_CONN_ID,
@@ -246,7 +246,7 @@ class TestDataprepDeleteFlowOperator:
 
     @pytest.mark.db_test
     @mock.patch("airflow.providers.google.cloud.operators.dataprep.GoogleDataprepHook")
-    def test_execute_with_template_params(self, _, create_task_instance_of_operator, session):
+    def test_execute_with_template_params(self, _, create_task_instance_of_operator, session) -> None:
         dag_id = "test_execute_delete_flow_with_template"
         ti = create_task_instance_of_operator(
             DataprepDeleteFlowOperator,
@@ -260,7 +260,7 @@ class TestDataprepDeleteFlowOperator:
 
 class TestDataprepRunFlowOperator:
     @mock.patch("airflow.providers.google.cloud.operators.dataprep.GoogleDataprepHook")
-    def test_execute(self, hook_mock):
+    def test_execute(self, hook_mock) -> None:
         op = DataprepRunFlowOperator(
             task_id=TASK_ID,
             project_id=GCP_PROJECT_ID,
@@ -277,7 +277,7 @@ class TestDataprepRunFlowOperator:
 
     @pytest.mark.db_test
     @mock.patch("airflow.providers.google.cloud.operators.dataprep.GoogleDataprepHook")
-    def test_execute_with_template_params(self, _, create_task_instance_of_operator, session):
+    def test_execute_with_template_params(self, _, create_task_instance_of_operator, session) -> None:
         dag_id = "test_execute_run_flow_with_template"
         ti = create_task_instance_of_operator(
             DataprepRunFlowOperator,

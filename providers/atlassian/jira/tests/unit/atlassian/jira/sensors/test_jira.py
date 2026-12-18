@@ -64,7 +64,7 @@ class TestJiraSensor:
             ),
         )
 
-    def test_issue_label_set(self, mocked_jira_client):
+    def test_issue_label_set(self, mocked_jira_client) -> None:
         mocked_jira_client.return_value.issue.return_value = MINIMAL_TEST_TICKET
         sensor = JiraTicketSensor(
             task_id="search-ticket-test",

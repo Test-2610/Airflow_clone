@@ -47,12 +47,12 @@ from airflow.providers.apache.polaris.exceptions import (
         (503, True),
     ],
 )
-def test_is_retryable_status(status, retryable):
+def test_is_retryable_status(status, retryable) -> None:
     assert is_retryable_status(status) is retryable
 
 
 class TestPolarisApiError:
-    def test_message_and_attributes(self):
+    def test_message_and_attributes(self) -> None:
         error = PolarisForbiddenError(403, "not authorized for op CREATE_CATALOG", "ForbiddenException")
         assert str(error) == "Polaris API returned HTTP 403: not authorized for op CREATE_CATALOG"
         assert (error.status, error.message, error.error_type) == (
@@ -74,7 +74,7 @@ class TestPolarisApiError:
             (PolarisApiError(503, "busy"), True),
         ],
     )
-    def test_retryable_by_status_and_type(self, error, retryable):
+    def test_retryable_by_status_and_type(self, error, retryable) -> None:
         assert error.retryable is retryable
 
     @pytest.mark.parametrize(
@@ -87,23 +87,23 @@ class TestPolarisApiError:
             (None, False, False),
         ],
     )
-    def test_conflict_kinds(self, error_type, already_exists, stale_version):
+    def test_conflict_kinds(self, error_type, already_exists, stale_version) -> None:
         error = PolarisConflictError(409, "conflict", error_type)
         assert (error.already_exists, error.stale_version) == (already_exists, stale_version)
 
 
 class TestRetryable:
-    def test_connection_errors_are_not_retryable(self):
+    def test_connection_errors_are_not_retryable(self) -> None:
         assert PolarisConnectionError("Host is empty").retryable is False
 
-    def test_invalid_arguments_are_value_errors_and_not_retryable(self):
+    def test_invalid_arguments_are_value_errors_and_not_retryable(self) -> None:
         error = PolarisInvalidArgumentError("Invalid namespace: 'a..b'")
         assert isinstance(error, ValueError)
         assert error.retryable is False
 
-    def test_request_errors_are_retryable(self):
+    def test_request_errors_are_retryable(self) -> None:
         assert PolarisRequestError("Connection refused").retryable is True
 
-    def test_authentication_errors_default_to_not_retryable(self):
+    def test_authentication_errors_default_to_not_retryable(self) -> None:
         assert PolarisAuthenticationError("invalid_client").retryable is False
         assert PolarisAuthenticationError("endpoint unreachable", retryable=True).retryable is True

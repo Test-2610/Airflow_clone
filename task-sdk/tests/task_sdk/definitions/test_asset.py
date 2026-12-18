@@ -58,7 +58,7 @@ ASSET_MODULE_PATH = "airflow.sdk.definitions.asset"
         (AssetAll(Asset("a") | (Asset("b") & Asset("c"))), True),
     ],
 )
-def test_asset_condition_requires_batching(condition, requires_batching):
+def test_asset_condition_requires_batching(condition, requires_batching) -> None:
     assert condition.requires_batching is requires_batching
 
 
@@ -79,7 +79,7 @@ def test_asset_condition_requires_batching(condition, requires_batching):
         pytest.param("postgresql+psycopg2://localhost/db", "😊", False, id="postgres-non-ascii"),
     ],
 )
-def test_invalid_names(sql_conn_value, name, should_raise, monkeypatch):
+def test_invalid_names(sql_conn_value, name, should_raise, monkeypatch) -> None:
     monkeypatch.setattr("airflow.sdk.definitions.asset.SQL_ALCHEMY_CONN", sql_conn_value)
     if should_raise:
         with pytest.raises(ValueError, match="Asset name"):
@@ -113,7 +113,7 @@ def test_invalid_names(sql_conn_value, name, should_raise, monkeypatch):
         pytest.param("postgresql+psycopg2://localhost/db", "😊", False, id="postgres-non-ascii"),
     ],
 )
-def test_invalid_uris(sql_conn_value, uri, should_raise, monkeypatch):
+def test_invalid_uris(sql_conn_value, uri, should_raise, monkeypatch) -> None:
     monkeypatch.setattr("airflow.sdk.definitions.asset.SQL_ALCHEMY_CONN", sql_conn_value)
     if should_raise:
         with pytest.raises(ValueError, match="Asset"):
@@ -122,26 +122,26 @@ def test_invalid_uris(sql_conn_value, uri, should_raise, monkeypatch):
         Asset(uri=uri)
 
 
-def test_only_name():
+def test_only_name() -> None:
     asset = Asset(name="foobar")
     assert asset.name == "foobar"
     assert asset.uri == "foobar"
 
 
-def test_only_uri():
+def test_only_uri() -> None:
     asset = Asset(uri="s3://bucket/key/path")
     assert asset.name == "s3://bucket/key/path"
     assert asset.uri == "s3://bucket/key/path"
 
 
 @pytest.mark.parametrize("arg", ["foobar", "s3://bucket/key/path"])
-def test_only_posarg(arg):
+def test_only_posarg(arg) -> None:
     asset = Asset(arg)
     assert asset.name == arg
     assert asset.uri == arg
 
 
-def test_both_name_and_uri():
+def test_both_name_and_uri() -> None:
     asset = Asset("foobar", "s3://bucket/key/path")
     assert asset.name == "foobar"
     assert asset.uri == "s3://bucket/key/path"
@@ -182,44 +182,44 @@ def test_uri_without_password() -> None:
     assert asset.uri == uri
 
 
-def test_uri_without_scheme():
+def test_uri_without_scheme() -> None:
     asset = Asset(uri="example_asset")
     EmptyOperator(task_id="task1", outlets=[asset])
 
 
-def test_objectstoragepath():
+def test_objectstoragepath() -> None:
     o = ObjectStoragePath("file:///123/456")
     a = Asset(name="o", uri=o)
     assert a.uri == "file:///123/456"
 
 
-def test_fspath():
+def test_fspath() -> None:
     uri = "s3://example/asset"
     asset = Asset(uri=uri)
     assert os.fspath(asset) == uri
 
 
-def test_equal_when_same_uri():
+def test_equal_when_same_uri() -> None:
     uri = "s3://example/asset"
     asset1 = Asset(uri=uri)
     asset2 = Asset(uri=uri)
     assert asset1 == asset2
 
 
-def test_not_equal_when_different_uri():
+def test_not_equal_when_different_uri() -> None:
     asset1 = Asset(uri="s3://example/asset")
     asset2 = Asset(uri="s3://other/asset")
     assert asset1 != asset2
 
 
-def test_hash_for_same_uri():
+def test_hash_for_same_uri() -> None:
     asset1 = Asset(uri="s3://example/asset")
     asset2 = Asset(uri="s3://example/asset")
 
     assert hash(asset1) == hash(asset2)
 
 
-def test_hash_for_different_uri():
+def test_hash_for_different_uri() -> None:
     asset1 = Asset(uri="s3://bucket1/data1")
     asset2 = Asset(uri="s3://bucket2/data2")
     assert hash(asset1) != hash(asset2)
@@ -232,14 +232,14 @@ asset4 = Asset(uri="s3://bucket4/data4", name="asset-4")
 asset5 = Asset(uri="s3://bucket5/data5", name="asset-5")
 
 
-def test_asset_logic_operations():
+def test_asset_logic_operations() -> None:
     result_or = asset1 | asset2
     assert isinstance(result_or, AssetAny)
     result_and = asset1 & asset2
     assert isinstance(result_and, AssetAll)
 
 
-def test_asset_any_operations():
+def test_asset_any_operations() -> None:
     result_or = (asset1 | asset2) | asset3
     assert isinstance(result_or, AssetAny)
     assert len(result_or.objects) == 3
@@ -247,7 +247,7 @@ def test_asset_any_operations():
     assert isinstance(result_and, AssetAll)
 
 
-def test_asset_all_operations():
+def test_asset_all_operations() -> None:
     result_or = (asset1 & asset2) | asset3
     assert isinstance(result_or, AssetAny)
     result_and = (asset1 & asset2) & asset3
@@ -260,7 +260,7 @@ def create_test_assets():
     return [Asset(uri=f"test://asset{i}", name=f"hello{i}") for i in range(1, 3)]
 
 
-def test_asset_trigger_setup_and_serialization(create_test_assets):
+def test_asset_trigger_setup_and_serialization(create_test_assets) -> None:
     assets = create_test_assets
 
     # Create Dag with asset triggers
@@ -337,7 +337,7 @@ test_cases = [
 
 
 @pytest.mark.parametrize(("expression", "expected"), test_cases)
-def test_evaluate_assets_expression(expression, expected):
+def test_evaluate_assets_expression(expression, expected) -> None:
     expr = expression()
     assert assets_equal(expr, expected)
 
@@ -373,7 +373,7 @@ def test_assets_expression_error(expression: Callable[[], None], error: str) -> 
     assert str(info.value) == error
 
 
-def test_get_normalized_scheme():
+def test_get_normalized_scheme() -> None:
     assert _get_normalized_scheme("http://example.com") == "http"
     assert _get_normalized_scheme("HTTPS://example.com") == "https"
     assert _get_normalized_scheme("ftp://example.com") == "ftp"
@@ -402,13 +402,13 @@ def _mock_get_uri_normalizer_noop(normalized_scheme):
     "airflow.sdk.definitions.asset._get_uri_normalizer",
     _mock_get_uri_normalizer_raising_error,
 )
-def test_sanitize_uri_raises_exception():
+def test_sanitize_uri_raises_exception() -> None:
     with pytest.raises(ValueError, match="Incorrect URI format"):
         _sanitize_uri("postgres://localhost:5432/database.schema.table")
 
 
 @mock.patch("airflow.sdk.definitions.asset._get_uri_normalizer", return_value=None)
-def test_normalize_uri_no_normalizer_found(mock_get_uri_normalizer):
+def test_normalize_uri_no_normalizer_found(mock_get_uri_normalizer) -> None:
     asset = Asset(uri="any_uri_without_normalizer_defined")
     assert asset.normalized_uri is None
 
@@ -417,20 +417,20 @@ def test_normalize_uri_no_normalizer_found(mock_get_uri_normalizer):
     "airflow.sdk.definitions.asset._get_uri_normalizer",
     _mock_get_uri_normalizer_raising_error,
 )
-def test_normalize_uri_invalid_uri():
+def test_normalize_uri_invalid_uri() -> None:
     asset = Asset(uri="any_uri_not_aip60_compliant")
     assert asset.normalized_uri is None
 
 
 @mock.patch("airflow.sdk.definitions.asset._get_uri_normalizer", _mock_get_uri_normalizer_noop)
 @mock.patch("airflow.sdk.definitions.asset._get_normalized_scheme", return_value="valid_scheme")
-def test_normalize_uri_valid_uri(mock_get_normalized_scheme):
+def test_normalize_uri_valid_uri(mock_get_normalized_scheme) -> None:
     asset = Asset(uri="valid_aip60_uri")
     assert asset.normalized_uri == "valid_aip60_uri"
 
 
 class TestAssetUniqueKey:
-    def test_to_asset(self):
+    def test_to_asset(self) -> None:
         assert AssetUniqueKey(name="test", uri="test://test/").to_asset() == Asset(
             name="test", uri="test://test/"
         )
@@ -443,7 +443,7 @@ class TestAssetUniqueKey:
             ("test", "test://test/", AssetUniqueKey(name="test", uri="test://test/")),
         ],
     )
-    def test_from_profile(self, name, uri, expected_asset_unique_key):
+    def test_from_profile(self, name, uri, expected_asset_unique_key) -> None:
         profile = AssetProfile(name=name, uri=uri, type="Asset")
         assert AssetUniqueKey.from_profile(profile) == expected_asset_unique_key
 
@@ -457,40 +457,40 @@ class TestAssetDescription:
             pytest.param({"name": "orders", "uri": "s3://bucket/orders"}, id="name-and-uri"),
         ],
     )
-    def test_is_kept_for_every_way_of_naming_an_asset(self, kwargs):
+    def test_is_kept_for_every_way_of_naming_an_asset(self, kwargs) -> None:
         assert Asset(**kwargs, description="One row per order").description == "One row per order"
 
-    def test_unset_description_is_left_out_of_serialized_data(self):
+    def test_unset_description_is_left_out_of_serialized_data(self) -> None:
         """Task SDK versions without the field build an asset from every serialized key."""
         assert "description" not in serialize(Asset("orders"))[DATA]
 
-    def test_description_survives_serialization(self):
+    def test_description_survives_serialization(self) -> None:
         restored = deserialize(serialize(Asset("orders", description="One row per order")))
 
         assert restored == Asset("orders", description="One row per order")
 
-    def test_rejects_a_value_that_is_not_a_string(self):
+    def test_rejects_a_value_that_is_not_a_string(self) -> None:
         with pytest.raises(TypeError):
             Asset("orders", description=["One row per order"])
 
 
 class TestAssetSubclasses:
     @pytest.mark.parametrize(("subcls", "group"), ((Model, "model"), (Dataset, "dataset")))
-    def test_only_name(self, subcls, group):
+    def test_only_name(self, subcls, group) -> None:
         obj = subcls(name="foobar")
         assert obj.name == "foobar"
         assert obj.uri == "foobar"
         assert obj.group == group
 
     @pytest.mark.parametrize(("subcls", "group"), ((Model, "model"), (Dataset, "dataset")))
-    def test_only_uri(self, subcls, group):
+    def test_only_uri(self, subcls, group) -> None:
         obj = subcls(uri="s3://bucket/key/path")
         assert obj.name == "s3://bucket/key/path"
         assert obj.uri == "s3://bucket/key/path"
         assert obj.group == group
 
     @pytest.mark.parametrize(("subcls", "group"), ((Model, "model"), (Dataset, "dataset")))
-    def test_both_name_and_uri(self, subcls, group):
+    def test_both_name_and_uri(self, subcls, group) -> None:
         obj = subcls("foobar", "s3://bucket/key/path")
         assert obj.name == "foobar"
         assert obj.uri == "s3://bucket/key/path"
@@ -498,7 +498,7 @@ class TestAssetSubclasses:
 
     @pytest.mark.parametrize("arg", ["foobar", "s3://bucket/key/path"])
     @pytest.mark.parametrize(("subcls", "group"), ((Model, "model"), (Dataset, "dataset")))
-    def test_only_posarg(self, subcls, group, arg):
+    def test_only_posarg(self, subcls, group, arg) -> None:
         obj = subcls(arg)
         assert obj.name == arg
         assert obj.uri == arg
@@ -506,7 +506,7 @@ class TestAssetSubclasses:
 
 
 class TestAssetAccessControl:
-    def test_sets_access_control_correctly(self):
+    def test_sets_access_control_correctly(self) -> None:
         from airflow.sdk.definitions.asset.access_control import AssetAccessControl
 
         ac = AssetAccessControl(producer_teams=["team_a"], allow_global=False)
@@ -514,12 +514,12 @@ class TestAssetAccessControl:
         assert asset.access_control.producer_teams == ["team_a"]
         assert asset.access_control.allow_global is False
 
-    def test_defaults_to_default_access_control(self):
+    def test_defaults_to_default_access_control(self) -> None:
         asset = Asset(name="x")
         assert asset.access_control.producer_teams == []
         assert asset.access_control.allow_global is True
 
-    def test_explicit_none_uses_default(self):
+    def test_explicit_none_uses_default(self) -> None:
         asset = Asset(name="x", access_control=None)
         assert asset.access_control.producer_teams == []
         assert asset.access_control.allow_global is True

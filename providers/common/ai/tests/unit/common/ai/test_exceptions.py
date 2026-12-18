@@ -43,7 +43,7 @@ EXCEPTION_CASES = [
 
 
 @pytest.mark.parametrize(("exc_cls", "expected_base"), EXCEPTION_CASES)
-def test_exception_bases_and_message(exc_cls, expected_base):
+def test_exception_bases_and_message(exc_cls, expected_base) -> None:
     message = "test-message"
     exc = exc_cls(message)
 
@@ -51,7 +51,7 @@ def test_exception_bases_and_message(exc_cls, expected_base):
     assert str(exc) == message
 
 
-def test_llm_file_analysis_exception_chain():
+def test_llm_file_analysis_exception_chain() -> None:
     exc = LLMFileAnalysisMultimodalRequiredError("need multimodal")
 
     assert isinstance(exc, LLMFileAnalysisUnsupportedFormatError)

@@ -21,7 +21,7 @@ import pytest
 from airflow.providers.alibaba.cloud.hooks.maxcompute import MaxComputeConfigurationException
 
 
-def test_maxcompute_configuration_exception_message():
+def test_maxcompute_configuration_exception_message() -> None:
     message = "Project or endpoint missing"
     with pytest.raises(MaxComputeConfigurationException) as e:
         raise MaxComputeConfigurationException(message)

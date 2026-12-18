@@ -30,7 +30,7 @@ TASK_ID = "transfer_file"
 
 
 class TestAzureBlobStorageToTeradataOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         operator = AzureBlobStorageToTeradataOperator(
             azure_conn_id=AZURE_CONN_ID,
             teradata_conn_id=TERADATA_CONN_ID,
@@ -47,7 +47,7 @@ class TestAzureBlobStorageToTeradataOperator:
 
     @mock.patch("airflow.providers.teradata.transfers.azure_blob_to_teradata.TeradataHook")
     @mock.patch("airflow.providers.teradata.transfers.azure_blob_to_teradata.WasbHook")
-    def test_execute(self, mock_hook_wasb, mock_hook_teradata):
+    def test_execute(self, mock_hook_wasb, mock_hook_teradata) -> None:
         op = AzureBlobStorageToTeradataOperator(
             azure_conn_id=AZURE_CONN_ID,
             teradata_conn_id=TERADATA_CONN_ID,

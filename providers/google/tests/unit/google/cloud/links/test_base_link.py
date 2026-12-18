@@ -50,12 +50,12 @@ class GoogleLink(BaseGoogleLink):
 
 
 class TestBaseGoogleLink:
-    def test_class_attributes(self):
+    def test_class_attributes(self) -> None:
         assert GoogleLink.key == EXPECTED_GOOGLE_LINK_KEY
         assert GoogleLink.name == EXPECTED_GOOGLE_LINK_NAME
         assert GoogleLink.format_str == EXPECTED_GOOGLE_LINK_FORMAT
 
-    def test_persist(self):
+    def test_persist(self) -> None:
         mock_context = mock.MagicMock()
 
         if AIRFLOW_V_3_0_PLUS:

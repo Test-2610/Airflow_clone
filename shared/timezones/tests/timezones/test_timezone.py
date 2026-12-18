@@ -33,20 +33,20 @@ UTC = timezone.utc
 
 
 class TestTimezone:
-    def test_is_aware(self):
+    def test_is_aware(self) -> None:
         assert timezone.is_localized(datetime.datetime(2011, 9, 1, 13, 20, 30, tzinfo=EAT))
         assert not timezone.is_localized(datetime.datetime(2011, 9, 1, 13, 20, 30))
 
-    def test_is_naive(self):
+    def test_is_naive(self) -> None:
         assert not timezone.is_naive(datetime.datetime(2011, 9, 1, 13, 20, 30, tzinfo=EAT))
         assert timezone.is_naive(datetime.datetime(2011, 9, 1, 13, 20, 30))
 
-    def test_utcnow(self):
+    def test_utcnow(self) -> None:
         now = timezone.utcnow()
         assert timezone.is_localized(now)
         assert now.replace(tzinfo=None) == now.astimezone(UTC).replace(tzinfo=None)
 
-    def test_convert_to_utc(self):
+    def test_convert_to_utc(self) -> None:
         naive = datetime.datetime(2011, 9, 1, 13, 20, 30)
         utc = datetime.datetime(2011, 9, 1, 13, 20, 30, tzinfo=UTC)
         assert utc == timezone.convert_to_utc(naive)
@@ -55,7 +55,7 @@ class TestTimezone:
         utc = datetime.datetime(2011, 9, 1, 10, 20, 30, tzinfo=UTC)
         assert utc == timezone.convert_to_utc(eat)
 
-    def test_make_naive(self):
+    def test_make_naive(self) -> None:
         assert timezone.make_naive(
             datetime.datetime(2011, 9, 1, 13, 20, 30, tzinfo=EAT), EAT
         ) == datetime.datetime(2011, 9, 1, 13, 20, 30)
@@ -66,7 +66,7 @@ class TestTimezone:
         with pytest.raises(ValueError, match=r"make_naive\(\) cannot be applied to a naive datetime"):
             timezone.make_naive(datetime.datetime(2011, 9, 1, 13, 20, 30), EAT)
 
-    def test_make_aware(self):
+    def test_make_aware(self) -> None:
         assert timezone.make_aware(datetime.datetime(2011, 9, 1, 13, 20, 30), EAT) == datetime.datetime(
             2011, 9, 1, 13, 20, 30, tzinfo=EAT
         )
@@ -75,7 +75,7 @@ class TestTimezone:
         ):
             timezone.make_aware(datetime.datetime(2011, 9, 1, 13, 20, 30, tzinfo=EAT), EAT)
 
-    def test_td_format(self):
+    def test_td_format(self) -> None:
         td = datetime.timedelta(seconds=3752)
         assert timezone.td_format(td) == "1h:2M:32s"
         td = 3200.0
@@ -135,7 +135,7 @@ class TestTimezone:
         ),
     ],
 )
-def test_coerce_datetime(input_datetime, output_datetime):
+def test_coerce_datetime(input_datetime, output_datetime) -> None:
     assert output_datetime == coerce_datetime(input_datetime)
 
 
@@ -147,14 +147,14 @@ def test_coerce_datetime(input_datetime, output_datetime):
         pytest.param("Asia/Bangkok", id="ICT"),
     ],
 )
-def test_parse_timezone_iana(tz_name: str):
+def test_parse_timezone_iana(tz_name: str) -> None:
     tz = parse_timezone(tz_name)
     assert tz.name == tz_name
     assert parse_timezone(tz_name) is tz
 
 
 @pytest.mark.parametrize("tz_name", ["utc", "UTC", "uTc"])
-def test_parse_timezone_utc(tz_name):
+def test_parse_timezone_utc(tz_name) -> None:
     tz = parse_timezone(tz_name)
     assert tz.name == "UTC"
     assert parse_timezone(tz_name) is tz
@@ -169,7 +169,7 @@ def test_parse_timezone_utc(tz_name):
         pytest.param(19800, 19800, "+05:30", id="5.5-hours-ahead"),
     ],
 )
-def test_parse_timezone_offset(tz_offset: int, expected_offset, expected_name):
+def test_parse_timezone_offset(tz_offset: int, expected_offset, expected_name) -> None:
     tz = parse_timezone(tz_offset)
     assert hasattr(tz, "offset")
     assert tz.offset == expected_offset
@@ -185,14 +185,14 @@ def test_parse_timezone_offset(tz_offset: int, expected_offset, expected_name):
         pytest.param("UTC", id="utc-literal"),
     ],
 )
-def test_from_timestamp_utc(tz):
+def test_from_timestamp_utc(tz) -> None:
     from_ts = timezone.from_timestamp(0) if tz is None else timezone.from_timestamp(0, tz=tz)
     assert from_ts == pendulum.DateTime(1970, 1, 1, tzinfo=timezone.utc)
     assert from_ts.tzinfo == timezone.utc
 
 
 @pytest.mark.parametrize("tz", ["local", "LOCAL"])
-def test_from_timestamp_local(tz):
+def test_from_timestamp_local(tz) -> None:
     local_tz = timezone.local_timezone()
     from_ts = timezone.from_timestamp(0, tz=tz)
     assert from_ts == pendulum.DateTime(1970, 1, 1, tzinfo=timezone.utc)
@@ -206,7 +206,7 @@ def test_from_timestamp_local(tz):
         pytest.param("America/New_York", "America/New_York", id="IANA-timezone"),
     ],
 )
-def test_from_timestamp_iana_timezones(tz, iana_timezone):
+def test_from_timestamp_iana_timezones(tz, iana_timezone) -> None:
     from_ts = timezone.from_timestamp(0, tz=tz)
     assert from_ts == pendulum.DateTime(1970, 1, 1, tzinfo=timezone.utc)
     # In pendulum 2 there is a problem with compare tzinfo object (caching?), so we check the name
@@ -215,7 +215,7 @@ def test_from_timestamp_iana_timezones(tz, iana_timezone):
 
 
 @pytest.mark.parametrize("utc_offset", [3600, -7200])
-def test_from_timestamp_fixed_timezone(utc_offset):
+def test_from_timestamp_fixed_timezone(utc_offset) -> None:
     from_ts = timezone.from_timestamp(0, tz=FixedTimezone(utc_offset))
     assert from_ts == pendulum.DateTime(1970, 1, 1, tzinfo=timezone.utc)
     assert from_ts.utcoffset() == datetime.timedelta(seconds=utc_offset)

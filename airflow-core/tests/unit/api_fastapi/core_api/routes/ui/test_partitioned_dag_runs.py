@@ -51,11 +51,11 @@ def cleanup():
 
 
 class TestGetPartitionedDagRuns:
-    def test_should_response_401(self, unauthenticated_test_client):
+    def test_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/partitioned_dag_runs?dag_id=any")
         assert response.status_code == 401
 
-    def test_should_response_403(self, unauthorized_test_client):
+    def test_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/partitioned_dag_runs?dag_id=any")
         assert response.status_code == 403
 
@@ -104,10 +104,10 @@ class TestGetPartitionedDagRuns:
             ]
         }
 
-    def test_should_response_404(self, test_client):
+    def test_should_response_404(self, test_client) -> None:
         assert test_client.get("/partitioned_dag_runs?dag_id=no_such_dag").status_code == 404
 
-    def test_should_response_200_non_partitioned_dag_returns_empty(self, test_client, dag_maker):
+    def test_should_response_200_non_partitioned_dag_returns_empty(self, test_client, dag_maker) -> None:
         with dag_maker(dag_id="normal", schedule=[Asset(uri="s3://bucket/a", name="a")], serialized=True):
             EmptyOperator(task_id="t")
         dag_maker.create_dagrun()
@@ -225,7 +225,7 @@ class TestGetPartitionedDagRuns:
             assert pdr_resp["total_received"] == received_count
             assert pdr_resp["total_required"] == num_assets
 
-    def test_should_paginate_partitioned_dag_runs(self, test_client, dag_maker, session):
+    def test_should_paginate_partitioned_dag_runs(self, test_client, dag_maker, session) -> None:
         with dag_maker(
             dag_id="paginated_dag",
             schedule=PartitionedAssetTimetable(assets=Asset(uri="s3://bucket/page", name="page")),
@@ -333,7 +333,7 @@ class TestGetPartitionedDagRuns:
         "airflow.api_fastapi.auth.managers.base_auth_manager.BaseAuthManager.get_authorized_dag_ids",
         return_value={"other_dag"},
     )
-    def test_partitioned_dag_runs_filters_unreadable_dags(self, _, test_client, dag_maker, session):
+    def test_partitioned_dag_runs_filters_unreadable_dags(self, _, test_client, dag_maker, session) -> None:
         schedule = PartitionedAssetTimetable(assets=Asset(uri="s3://bucket/a", name="a"))
         with dag_maker(dag_id="restricted_dag", schedule=schedule, serialized=True):
             EmptyOperator(task_id="t")
@@ -374,7 +374,7 @@ class TestGetPartitionedDagRuns:
         nonexistent = test_client.get("/partitioned_dag_runs?dag_id=no_such_dag")
         assert existing_unreadable.status_code == nonexistent.status_code == 404
 
-    def test_duplicate_events_count_as_one(self, test_client, dag_maker, session):
+    def test_duplicate_events_count_as_one(self, test_client, dag_maker, session) -> None:
         """Multiple log entries for the same asset count as 1 received, not N."""
         asset_def = Asset(uri="s3://bucket/dup0", name="dup0")
         with dag_maker(
@@ -414,7 +414,7 @@ class TestGetPartitionedDagRuns:
         assert pdr_resp["total_required"] == 1
         assert pdr_resp["total_received"] == 1
 
-    def test_non_rollup_any_event_counts_as_one(self, test_client, dag_maker, session):
+    def test_non_rollup_any_event_counts_as_one(self, test_client, dag_maker, session) -> None:
         """For non-rollup, an event with a different source_partition_key still counts as 1."""
         asset_def = Asset(uri="s3://bucket/nr0", name="nr0")
         with dag_maker(
@@ -453,7 +453,7 @@ class TestGetPartitionedDagRuns:
         assert pdr_resp["total_required"] == 1
         assert pdr_resp["total_received"] == 1
 
-    def test_rollup_mapper_counts_received_upstream_keys(self, test_client, dag_maker, session):
+    def test_rollup_mapper_counts_received_upstream_keys(self, test_client, dag_maker, session) -> None:
         """For a rollup mapper, only upstream keys in to_upstream() are counted."""
         asset_def = Asset(uri="s3://bucket/daily", name="daily")
         mapper = RollupMapper(
@@ -582,7 +582,7 @@ class TestGetPartitionedDagRuns:
             for call in mock_log.warning.mock_calls
         )
 
-    def test_list_route_resolves_each_asset_once_per_row(self, test_client, dag_maker, session):
+    def test_list_route_resolves_each_asset_once_per_row(self, test_client, dag_maker, session) -> None:
         """
         ``total_required`` and ``total_received`` share a per-row resolution cache
         so each ``(asset, partition_key)`` resolves once per row instead of twice.
@@ -618,7 +618,7 @@ class TestGetPartitionedDagRuns:
         assert resp.status_code == 200
         assert wrapped.call_count == 2
 
-    def test_list_route_total_required_includes_inactive_asset(self, test_client, dag_maker, session):
+    def test_list_route_total_required_includes_inactive_asset(self, test_client, dag_maker, session) -> None:
         """list route's total_required must include inactive assets to stay symmetric with detail route."""
         asset = Asset(uri="s3://bucket/lr_inactive", name="lr_inactive")
         with dag_maker(
@@ -661,13 +661,13 @@ class TestGetPartitionedDagRuns:
 
 
 class TestGetPendingPartitionedDagRun:
-    def test_should_response_401(self, unauthenticated_test_client):
+    def test_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(
             "/pending_partitioned_dag_run/any_dag?partition_key=any_key"
         )
         assert response.status_code == 401
 
-    def test_should_response_403(self, unauthorized_test_client):
+    def test_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/pending_partitioned_dag_run/any_dag?partition_key=any_key")
         assert response.status_code == 403
 
@@ -706,11 +706,11 @@ class TestGetPendingPartitionedDagRun:
         resp = test_client.get(f"/pending_partitioned_dag_run/{dag_id}?partition_key={partition_key}")
         assert resp.status_code == 404
 
-    def test_missing_partition_key_query_param_returns_422(self, test_client):
+    def test_missing_partition_key_query_param_returns_422(self, test_client) -> None:
         resp = test_client.get("/pending_partitioned_dag_run/any_dag")
         assert resp.status_code == 422
 
-    def test_empty_partition_key_query_param_returns_404(self, test_client):
+    def test_empty_partition_key_query_param_returns_404(self, test_client) -> None:
         resp = test_client.get("/pending_partitioned_dag_run/any_dag?partition_key=")
         assert resp.status_code == 404
 
@@ -731,7 +731,7 @@ class TestGetPendingPartitionedDagRun:
             "2-assets-none-received-pending",
         ],
     )
-    def test_should_response_200(self, test_client, dag_maker, session, num_assets, received_count):
+    def test_should_response_200(self, test_client, dag_maker, session, num_assets, received_count) -> None:
         uris = [f"s3://bucket/dt{i}" for i in range(num_assets)]
         asset_defs = [Asset(uri=uri, name=f"dt{i}") for i, uri in enumerate(uris)]
         schedule = asset_defs[0] if num_assets == 1 else asset_defs[0] & asset_defs[1]
@@ -854,7 +854,7 @@ class TestGetPendingPartitionedDagRun:
             ]
         }
 
-    def test_is_rollup_false_for_non_rollup_asset(self, test_client, dag_maker, session):
+    def test_is_rollup_false_for_non_rollup_asset(self, test_client, dag_maker, session) -> None:
         """is_rollup is False for every asset when the schedule uses identity (non-rollup) mappers."""
         asset_defs = [
             Asset(uri="s3://bucket/nr1", name="nr1"),
@@ -879,7 +879,7 @@ class TestGetPendingPartitionedDagRun:
         assert len(assets) == 2
         assert [a["is_rollup"] for a in assets] == [False, False]
 
-    def test_is_rollup_true_for_default_rollup_mapper(self, test_client, dag_maker, session):
+    def test_is_rollup_true_for_default_rollup_mapper(self, test_client, dag_maker, session) -> None:
         """
         End-to-end coverage for the primary documented rollup pattern: a Dag
         configured with ``default_partition_mapper=RollupMapper(...)`` and no
@@ -920,7 +920,7 @@ class TestGetPendingPartitionedDagRun:
         assert [a["required_count"] for a in assets] == [7, 7]
         assert [a["received_count"] for a in assets] == [0, 0]
 
-    def test_is_rollup_true_for_rollup_asset(self, test_client, dag_maker, session):
+    def test_is_rollup_true_for_rollup_asset(self, test_client, dag_maker, session) -> None:
         """is_rollup is True for assets that use a RollupMapper, and keys are populated."""
         asset_def = Asset(uri="s3://bucket/weekly", name="weekly")
         mapper = RollupMapper(
@@ -1100,7 +1100,7 @@ class TestGetPendingPartitionedDagRun:
         assert len(assets) == 1
         assert assets[0]["asset_inactive"] is False
 
-    def test_partition_key_containing_slash_round_trips(self, test_client, dag_maker, session):
+    def test_partition_key_containing_slash_round_trips(self, test_client, dag_maker, session) -> None:
         """
         A partition key containing ``/`` must survive as a query parameter.
 
@@ -1132,7 +1132,7 @@ class TestGetPendingPartitionedDagRun:
     @pytest.mark.parametrize(
         "selection", [None, "oldest", "newest", "missing", "other-dag", "other-partition", "created"]
     )
-    def test_pending_partition_details_select_run(self, test_client, dag_maker, session, selection):
+    def test_pending_partition_details_select_run(self, test_client, dag_maker, session, selection) -> None:
         asset = Asset(uri="s3://bucket/dup_apdr", name="dup_apdr")
         with dag_maker(
             dag_id="dup_apdr_dag",
@@ -1187,7 +1187,7 @@ class TestGetPendingPartitionedDagRun:
         assert body["id"] == (next_pdr.id if selection == "oldest" else later_pdr.id)
         assert body["total_received"] == (1 if selection == "oldest" else 0)
 
-    def test_non_rollup_many_to_one_received_capped_at_one(self, test_client, dag_maker, session):
+    def test_non_rollup_many_to_one_received_capped_at_one(self, test_client, dag_maker, session) -> None:
         """
         Detail route must cap non-rollup received credit at 1, matching the list route.
 

@@ -35,7 +35,7 @@ GCP_CONN_ID = "google_cloud_default"
 class TestGoogleDisplayVideo360Sensor:
     @mock.patch(f"{MODULE_NAME}.GoogleDisplayVideo360Hook")
     @mock.patch(f"{MODULE_NAME}.BaseSensorOperator")
-    def test_poke(self, mock_base_op, hook_mock):
+    def test_poke(self, mock_base_op, hook_mock) -> None:
         operation_name = "operation_name"
         op = GoogleDisplayVideo360GetSDFDownloadOperationSensor(
             operation_name=operation_name,

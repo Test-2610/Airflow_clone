@@ -59,7 +59,7 @@ class TestDockerContainerExceptions:
 
         docker_api_client_patcher.return_value = self.client_mock
 
-    def test_docker_failed_exception(self, failed_msg, log_line, expected_message, skip_on_exit_code):
+    def test_docker_failed_exception(self, failed_msg, log_line, expected_message, skip_on_exit_code) -> None:
         self.client_mock.attach.return_value = log_line
         self.client_mock.wait.return_value = failed_msg
 

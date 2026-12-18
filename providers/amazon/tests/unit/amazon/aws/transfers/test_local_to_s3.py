@@ -43,7 +43,7 @@ class TestFileToS3Operator:
     def teardown_method(self):
         os.remove(self.testfile1)
 
-    def test_init(self):
+    def test_init(self) -> None:
         operator = LocalFilesystemToS3Operator(
             task_id="file_to_s3_operator",
             dag=self.dag,
@@ -60,7 +60,7 @@ class TestFileToS3Operator:
         assert operator.encrypt == CONFIG["encrypt"]
         assert operator.gzip == CONFIG["gzip"]
 
-    def test_execute_exception(self):
+    def test_execute_exception(self) -> None:
         operator = LocalFilesystemToS3Operator(
             task_id="file_to_s3_operatro_exception",
             dag=self.dag,
@@ -73,7 +73,7 @@ class TestFileToS3Operator:
             operator.execute(None)
 
     @mock_aws
-    def test_execute_forwards_dest_s3_extra_args(self):
+    def test_execute_forwards_dest_s3_extra_args(self) -> None:
         conn = boto3.client("s3")
         conn.create_bucket(Bucket=self.dest_bucket)
         operator = LocalFilesystemToS3Operator(
@@ -91,7 +91,7 @@ class TestFileToS3Operator:
         assert content_type == "application/pdf"
 
     @mock_aws
-    def test_execute(self):
+    def test_execute(self) -> None:
         conn = boto3.client("s3")
         conn.create_bucket(Bucket=self.dest_bucket)
         operator = LocalFilesystemToS3Operator(
@@ -111,7 +111,7 @@ class TestFileToS3Operator:
         assert objects_in_dest_bucket["Contents"][0]["Key"] == self.dest_key
 
     @mock_aws
-    def test_execute_with_only_key(self):
+    def test_execute_with_only_key(self) -> None:
         conn = boto3.client("s3")
         conn.create_bucket(Bucket=self.dest_bucket)
         operator = LocalFilesystemToS3Operator(

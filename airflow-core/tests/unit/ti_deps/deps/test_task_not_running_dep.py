@@ -29,10 +29,10 @@ pytestmark = pytest.mark.db_test
 
 
 class TestTaskNotRunningDep:
-    def test_not_running_state(self):
+    def test_not_running_state(self) -> None:
         ti = Mock(state=State.QUEUED, end_date=datetime(2016, 1, 1))
         assert TaskNotRunningDep().is_met(ti=ti)
 
-    def test_running_state(self):
+    def test_running_state(self) -> None:
         ti = Mock(state=State.RUNNING, end_date=datetime(2016, 1, 1))
         assert not TaskNotRunningDep().is_met(ti=ti)

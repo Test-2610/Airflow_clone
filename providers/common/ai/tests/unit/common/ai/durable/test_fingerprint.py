@@ -90,7 +90,7 @@ def make_messages(system: str = "You are a bot.", user: str = "hello", **part_kw
 
 
 class TestModelRequestFingerprint:
-    def test_stable_across_part_timestamps(self):
+    def test_stable_across_part_timestamps(self) -> None:
         """Part timestamps regenerate on every attempt and must not affect the fingerprint."""
         t1 = datetime.datetime(2026, 1, 1, tzinfo=datetime.UTC)
         t2 = datetime.datetime(2026, 1, 2, tzinfo=datetime.UTC)
@@ -99,38 +99,38 @@ class TestModelRequestFingerprint:
 
         assert fp1 == fp2
 
-    def test_stable_across_separate_message_constructions(self):
+    def test_stable_across_separate_message_constructions(self) -> None:
         """run_id/conversation_id and other per-run fields must not affect the fingerprint."""
         fp1 = fingerprint_model_request("m", make_messages(), None, ModelRequestParameters())
         fp2 = fingerprint_model_request("m", make_messages(), None, ModelRequestParameters())
 
         assert fp1 == fp2
 
-    def test_changes_with_system_prompt(self):
+    def test_changes_with_system_prompt(self) -> None:
         fp1 = fingerprint_model_request("m", make_messages(system="a"), None, ModelRequestParameters())
         fp2 = fingerprint_model_request("m", make_messages(system="b"), None, ModelRequestParameters())
 
         assert fp1 != fp2
 
-    def test_changes_with_user_prompt(self):
+    def test_changes_with_user_prompt(self) -> None:
         fp1 = fingerprint_model_request("m", make_messages(user="a"), None, ModelRequestParameters())
         fp2 = fingerprint_model_request("m", make_messages(user="b"), None, ModelRequestParameters())
 
         assert fp1 != fp2
 
-    def test_changes_with_model_identifier(self):
+    def test_changes_with_model_identifier(self) -> None:
         fp1 = fingerprint_model_request("openai:gpt-5", make_messages(), None, ModelRequestParameters())
         fp2 = fingerprint_model_request("openai:gpt-5-mini", make_messages(), None, ModelRequestParameters())
 
         assert fp1 != fp2
 
-    def test_changes_with_model_settings(self):
+    def test_changes_with_model_settings(self) -> None:
         fp1 = fingerprint_model_request("m", make_messages(), None, ModelRequestParameters())
         fp2 = fingerprint_model_request("m", make_messages(), {"temperature": 0.5}, ModelRequestParameters())
 
         assert fp1 != fp2
 
-    def test_changes_with_toolset(self):
+    def test_changes_with_toolset(self) -> None:
         tool = ToolDefinition(name="search", parameters_json_schema={"type": "object"})
         fp1 = fingerprint_model_request("m", make_messages(), None, ModelRequestParameters())
         fp2 = fingerprint_model_request(
@@ -139,7 +139,7 @@ class TestModelRequestFingerprint:
 
         assert fp1 != fp2
 
-    def test_changes_with_output_mode(self):
+    def test_changes_with_output_mode(self) -> None:
         """The full request parameters are hashed, not just the tool list."""
         fp1 = fingerprint_model_request("m", make_messages(), None, ModelRequestParameters())
         fp2 = fingerprint_model_request(
@@ -148,7 +148,7 @@ class TestModelRequestFingerprint:
 
         assert fp1 != fp2
 
-    def test_changes_with_tool_definition_fields(self):
+    def test_changes_with_tool_definition_fields(self) -> None:
         """Changes inside a tool definition (e.g. strict mode) affect the fingerprint."""
         strict = ToolDefinition(name="t", parameters_json_schema={"type": "object"}, strict=True)
         lax = ToolDefinition(name="t", parameters_json_schema={"type": "object"}, strict=False)
@@ -176,7 +176,7 @@ class TestModelRequestFingerprint:
         assert fp1 is not None
         assert fp1 == fp2
 
-    def test_stable_across_deferred_capability_ids(self):
+    def test_stable_across_deferred_capability_ids(self) -> None:
         """
         ``deferred_capability_ids`` is a set, which dumps in a different order in each process, and
         a retry runs in a new one. The ids reach the model through the instructions instead.
@@ -204,7 +204,7 @@ class TestModelRequestFingerprint:
             pytest.param({"metadata": {"scopes": ["read"]}}, id="metadata"),
         ],
     )
-    def test_changes_with_tool_content_next_to_the_capability_id(self, tools_param, change):
+    def test_changes_with_tool_content_next_to_the_capability_id(self, tools_param, change) -> None:
         """Only ``capability_id`` and the ``airflow`` metadata key are dropped from a tool definition."""
         base = {"name": "t", "parameters_json_schema": {"type": "object"}, "capability_id": "lookup"}
         fp1 = fingerprint_model_request(
@@ -234,7 +234,7 @@ class TestModelRequestFingerprint:
 
         assert fingerprint({**(other_metadata or {}), "airflow": False}) == fingerprint(other_metadata)
 
-    def test_changes_with_revealed_tool_names(self):
+    def test_changes_with_revealed_tool_names(self) -> None:
         fp1 = fingerprint_model_request(
             "m", make_messages(), None, ModelRequestParameters(revealed_tool_names={"search"})
         )
@@ -244,7 +244,7 @@ class TestModelRequestFingerprint:
 
         assert fp1 != fp2
 
-    def test_revealed_tool_names_hash_in_any_order(self):
+    def test_revealed_tool_names_hash_in_any_order(self) -> None:
         """A set dumps in iteration order, which differs between processes, and a retry is a new one."""
         names = ["search", "fetch", "summarize", "rank"]
         dumps = [
@@ -304,7 +304,7 @@ class TestModelRequestFingerprint:
         ]
 
     @pytest.mark.parametrize("code_mode", [True, False])
-    def test_nested_call_timestamps_count_only_outside_code_mode(self, code_mode):
+    def test_nested_call_timestamps_count_only_outside_code_mode(self, code_mode) -> None:
         """
         A retry runs a code mode snippet again, and its replayed nested calls get new
         timestamps. Without code mode's marker, the metadata is someone else's and is
@@ -324,7 +324,7 @@ class TestModelRequestFingerprint:
 
         assert (fp1 == fp2) is code_mode
 
-    def test_changes_with_code_mode_nested_call_content(self):
+    def test_changes_with_code_mode_nested_call_content(self) -> None:
         """Only the nested calls' timestamps are dropped; what they returned still counts."""
         t = datetime.datetime(2026, 1, 1, tzinfo=datetime.UTC)
         fp1 = fingerprint_model_request("m", self.code_mode_history(t), None, ModelRequestParameters())
@@ -354,7 +354,7 @@ class TestModelRequestFingerprint:
         assert fp1 != fp2
 
     @pytest.mark.enable_redact
-    def test_stable_when_a_registered_secret_in_the_history_is_masked(self, registered_secret):
+    def test_stable_when_a_registered_secret_in_the_history_is_masked(self, registered_secret) -> None:
         """The journal records tool results masked, so a replayed history holds ``***``."""
         live = fingerprint_model_request(
             "m", make_messages(user=f"password={registered_secret}"), None, ModelRequestParameters()
@@ -365,12 +365,12 @@ class TestModelRequestFingerprint:
 
         assert live == replayed
 
-    def test_unserializable_request_returns_none(self):
+    def test_unserializable_request_returns_none(self) -> None:
         fp = fingerprint_model_request("m", [object()], None, ModelRequestParameters())
 
         assert fp is None
 
-    def test_unserializable_settings_returns_none(self):
+    def test_unserializable_settings_returns_none(self) -> None:
         """Non-JSON settings values force live execution instead of hashing
         process-local reprs that would never match on retry."""
         fp = fingerprint_model_request(
@@ -379,7 +379,7 @@ class TestModelRequestFingerprint:
 
         assert fp is None
 
-    def test_httpx_timeout_does_not_disable_fingerprint(self):
+    def test_httpx_timeout_does_not_disable_fingerprint(self) -> None:
         """``timeout`` may be an ``httpx.Timeout`` (a supported, non-JSON shape).
         It must not force the fingerprint to None, which would stop every model step
         of the run from being cached or replayed."""
@@ -389,7 +389,7 @@ class TestModelRequestFingerprint:
 
         assert fp is not None
 
-    def test_timeout_excluded_from_fingerprint(self):
+    def test_timeout_excluded_from_fingerprint(self) -> None:
         """timeout is transport-only -- changing it (or its type) must not invalidate
         the cached response, so it is the same fingerprint as no timeout at all."""
         no_timeout = fingerprint_model_request("m", make_messages(), None, ModelRequestParameters())
@@ -402,7 +402,7 @@ class TestModelRequestFingerprint:
 
         assert no_timeout == float_timeout == httpx_timeout
 
-    def test_prompt_cache_settings_excluded_from_fingerprint(self):
+    def test_prompt_cache_settings_excluded_from_fingerprint(self) -> None:
         """Turning ``cache_prompt`` on or off between attempts must not re-run cached steps."""
         uncached = fingerprint_model_request(
             "m", make_messages(), {"temperature": 0.2}, ModelRequestParameters()
@@ -422,7 +422,7 @@ class TestModelRequestFingerprint:
 
         assert uncached == cached
 
-    def test_content_settings_still_count_when_timeout_present(self):
+    def test_content_settings_still_count_when_timeout_present(self) -> None:
         """Stripping timeout must not drop content settings sharing the dict."""
         low = fingerprint_model_request(
             "m",
@@ -465,19 +465,19 @@ class TestModelRequestFingerprint:
 
 
 class TestToolCallFingerprint:
-    def test_stable_for_identical_call(self):
+    def test_stable_for_identical_call(self) -> None:
         assert fingerprint_tool_call("t", {"a": 1}, "id1") == fingerprint_tool_call("t", {"a": 1}, "id1")
 
-    def test_changes_with_name(self):
+    def test_changes_with_name(self) -> None:
         assert fingerprint_tool_call("a", {}, "id1") != fingerprint_tool_call("b", {}, "id1")
 
-    def test_changes_with_args(self):
+    def test_changes_with_args(self) -> None:
         assert fingerprint_tool_call("t", {"a": 1}, "id1") != fingerprint_tool_call("t", {"a": 2}, "id1")
 
-    def test_changes_with_tool_call_id(self):
+    def test_changes_with_tool_call_id(self) -> None:
         assert fingerprint_tool_call("t", {}, "id1") != fingerprint_tool_call("t", {}, "id2")
 
-    def test_arg_order_does_not_matter(self):
+    def test_arg_order_does_not_matter(self) -> None:
         assert fingerprint_tool_call("t", {"a": 1, "b": 2}, "id1") == fingerprint_tool_call(
             "t", {"b": 2, "a": 1}, "id1"
         )
@@ -493,15 +493,15 @@ class TestPydanticNativeValues:
     from ever being cached.
     """
 
-    def test_datetime_tool_argument_fingerprints(self):
+    def test_datetime_tool_argument_fingerprints(self) -> None:
         when = datetime.datetime(2026, 1, 1, tzinfo=datetime.UTC)
 
         assert fingerprint_tool_call("t", {"when": when}, "id1") is not None
 
-    def test_decimal_tool_argument_fingerprints(self):
+    def test_decimal_tool_argument_fingerprints(self) -> None:
         assert fingerprint_tool_call("t", {"amount": Decimal("10.5")}, "id1") is not None
 
-    def test_datetime_tool_argument_is_stable_and_distinguishing(self):
+    def test_datetime_tool_argument_is_stable_and_distinguishing(self) -> None:
         early = datetime.datetime(2026, 1, 1, tzinfo=datetime.UTC)
         late = datetime.datetime(2026, 6, 1, tzinfo=datetime.UTC)
 
@@ -512,7 +512,7 @@ class TestPydanticNativeValues:
             "t", {"when": late}, "id1"
         )
 
-    def test_tool_choice_dataclass_fingerprints(self):
+    def test_tool_choice_dataclass_fingerprints(self) -> None:
         fp = fingerprint_model_request(
             "m",
             make_messages(),
@@ -522,7 +522,7 @@ class TestPydanticNativeValues:
 
         assert fp is not None
 
-    def test_tool_choice_dataclass_still_affects_the_fingerprint(self):
+    def test_tool_choice_dataclass_still_affects_the_fingerprint(self) -> None:
         one = fingerprint_model_request(
             "m",
             make_messages(),
@@ -539,28 +539,28 @@ class TestPydanticNativeValues:
         assert one is not None
         assert one != other
 
-    def test_value_pydantic_cannot_serialize_still_returns_none(self):
+    def test_value_pydantic_cannot_serialize_still_returns_none(self) -> None:
         """Normalization must not turn a genuinely unserializable value into a hash."""
         assert fingerprint_tool_call("t", {"v": object()}, "id1") is None
 
-    def test_plain_payload_digest_is_unchanged_by_normalization(self):
+    def test_plain_payload_digest_is_unchanged_by_normalization(self) -> None:
         """Fingerprints recorded before normalization must still match, so cached entries survive."""
         payload = {"model": "m", "args": {"b": [1, True, None, "x", 2.5]}, "settings": None}
         pre_normalization = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
         assert _digest(_render(payload)) == pre_normalization
 
-    def test_dict_keys_render_as_a_json_mode_dump_renders_them(self):
+    def test_dict_keys_render_as_a_json_mode_dump_renders_them(self) -> None:
         by_day = {datetime.date(2026, 1, 1): 1.5, datetime.date(2026, 1, 2): 2.5}
 
         assert _render({"series": by_day}) == {"series": {"2026-01-01": 1.5, "2026-01-02": 2.5}}
         assert _render({1: "a", "b": 2}) == {"1": "a", "b": 2}
 
-    def test_keys_that_collide_once_rendered_are_refused(self):
+    def test_keys_that_collide_once_rendered_are_refused(self) -> None:
         """``1`` and ``"1"`` render alike, so hashing either payload could replay the other."""
         assert fingerprint_tool_call("t", {"d": {1: "a", "1": "b"}}, "id1") is None
 
-    def test_keys_that_collide_only_in_the_message_dump_are_refused(self):
+    def test_keys_that_collide_only_in_the_message_dump_are_refused(self) -> None:
         """The message dump renders ``inf`` and ``nan`` keys alike, where pydantic's defaults do not."""
         fp = fingerprint_model_request(
             "m", _with_tool_return({math.inf: 100, math.nan: "unpriced"}), None, ModelRequestParameters()
@@ -568,12 +568,12 @@ class TestPydanticNativeValues:
 
         assert fp is None
 
-    def test_bytes_that_are_not_utf8_render_as_base64(self):
+    def test_bytes_that_are_not_utf8_render_as_base64(self) -> None:
         """Decoding bytes as text would raise on an image and stop the tool from being cached."""
         assert _render({"image": _PNG}) == {"image": base64.urlsafe_b64encode(_PNG).decode()}
         assert fingerprint_tool_call("t", {"image": _PNG}, "id1") is not None
 
-    def test_bytes_dict_keys_render_as_base64_with_the_sets_under_them_ordered(self):
+    def test_bytes_dict_keys_render_as_base64_with_the_sets_under_them_ordered(self) -> None:
         key = base64.urlsafe_b64encode(_PNG).decode()
 
         assert _render({"d": {_PNG: _MANY}}) == {"d": {key: sorted(_MANY)}}
@@ -648,7 +648,7 @@ class TestMessageHistoryMatchesJsonModeDump:
             pytest.param(_with_tool_return({"pair": ("a", 1)}), id="tuple-tool-return"),
         ],
     )
-    def test_fingerprint_equals_the_json_mode_digest(self, messages):
+    def test_fingerprint_equals_the_json_mode_digest(self, messages) -> None:
         fp = fingerprint_model_request("m", messages, None, ModelRequestParameters())
 
         assert fp is not None
@@ -687,7 +687,7 @@ class TestMessageHistoryMatchesJsonModeDump:
             "m", history(t1), None, ModelRequestParameters()
         ) == fingerprint_model_request("m", history(t2), None, ModelRequestParameters())
 
-    def test_set_in_a_tool_return_hashes_as_its_ordered_members(self):
+    def test_set_in_a_tool_return_hashes_as_its_ordered_members(self) -> None:
         assert fingerprint_model_request(
             "m", _with_tool_return({"tags": {"b", "c", "a"}}), None, ModelRequestParameters()
         ) == fingerprint_model_request(
@@ -704,29 +704,29 @@ class TestSetMemberOrdering:
     -- worse than declining to cache it, which at least costs nothing extra.
     """
 
-    def test_set_hashes_as_its_ordered_members(self):
+    def test_set_hashes_as_its_ordered_members(self) -> None:
         assert _render({"tags": {"beta", "alpha"}}) == {"tags": ["alpha", "beta"]}
 
-    def test_set_matches_the_equivalent_list(self):
+    def test_set_matches_the_equivalent_list(self) -> None:
         assert _render({"tags": {"alpha", "beta", "gamma"}}) == _render({"tags": ["alpha", "beta", "gamma"]})
 
-    def test_frozenset_matches_set(self):
+    def test_frozenset_matches_set(self) -> None:
         assert _render({"tags": frozenset({"a", "b"})}) == _render({"tags": {"b", "a"}})
 
-    def test_different_members_still_produce_different_digests(self):
+    def test_different_members_still_produce_different_digests(self) -> None:
         assert _render({"tags": {"a", "b"}}) != _render({"tags": {"a", "c"}})
 
-    def test_set_nested_inside_a_list(self):
+    def test_set_nested_inside_a_list(self) -> None:
         assert _render({"filters": [{"z", "y"}]}) == {"filters": [["y", "z"]]}
 
-    def test_set_inside_a_dataclass_field(self):
+    def test_set_inside_a_dataclass_field(self) -> None:
         @dataclasses.dataclass
         class Filter:
             tags: set
 
         assert _render(Filter(tags={"b", "a"})) == {"tags": ["a", "b"]}
 
-    def test_set_inside_a_basemodel_field(self):
+    def test_set_inside_a_basemodel_field(self) -> None:
         class Filter(pydantic.BaseModel):
             tags: set[str]
 
@@ -742,22 +742,22 @@ class TestLazilyValidatedIterable:
     full input. Declining to fingerprint leaves the step uncached instead.
     """
 
-    def test_validator_iterator_argument_is_not_fingerprinted(self):
+    def test_validator_iterator_argument_is_not_fingerprinted(self) -> None:
         values = pydantic.TypeAdapter(Iterable[int]).validate_python([1, 2, 3])
 
         assert fingerprint_tool_call("total", {"values": values}, "id1") is None
 
-    def test_the_iterator_is_left_unread(self):
+    def test_the_iterator_is_left_unread(self) -> None:
         values = pydantic.TypeAdapter(Iterable[int]).validate_python([1, 2, 3])
 
         fingerprint_tool_call("total", {"values": values}, "id1")
 
         assert list(values) == [1, 2, 3]
 
-    def test_a_generator_is_refused_too(self):
+    def test_a_generator_is_refused_too(self) -> None:
         assert fingerprint_tool_call("total", {"values": (n for n in (1, 2))}, "id1") is None
 
-    def test_an_ordinary_list_argument_still_fingerprints(self):
+    def test_an_ordinary_list_argument_still_fingerprints(self) -> None:
         assert fingerprint_tool_call("total", {"values": [1, 2, 3]}, "id1") is not None
 
 
@@ -803,14 +803,14 @@ class TestUnwalkablePayloadsDegradeRatherThanRaise:
     task outright, which durable execution must never do on its own account.
     """
 
-    def test_circular_reference_returns_none(self):
+    def test_circular_reference_returns_none(self) -> None:
         """The iterator and set walks recurse before pydantic can apply its own cycle check."""
         cycle: dict = {}
         cycle["self"] = cycle
 
         assert fingerprint_tool_call("t", {"v": cycle}, "id1") is None
 
-    def test_circular_reference_in_model_settings_returns_none(self):
+    def test_circular_reference_in_model_settings_returns_none(self) -> None:
         cycle: dict = {}
         cycle["self"] = cycle
 
@@ -831,18 +831,18 @@ class TestUnwalkablePayloadsDegradeRatherThanRaise:
             pytest.param(_UnreadableMapping(), id="mapping-raises"),
         ],
     )
-    def test_error_raised_by_user_code_returns_none(self, value):
+    def test_error_raised_by_user_code_returns_none(self, value) -> None:
         """Rendering runs computed fields, reads dataclass fields and iterates mappings."""
         assert fingerprint_tool_call("t", {"v": value}, "id1") is None
 
-    def test_error_raised_by_user_code_in_a_tool_return_returns_none(self):
+    def test_error_raised_by_user_code_in_a_tool_return_returns_none(self) -> None:
         fp = fingerprint_model_request(
             "m", _with_tool_return(_RowsWithFirst(rows=[])), None, ModelRequestParameters()
         )
 
         assert fp is None
 
-    def test_warning_names_the_type_of_the_error(self):
+    def test_warning_names_the_type_of_the_error(self) -> None:
         # Patched rather than captured: on Airflow 2 the task logger wraps the stdlib logger,
         # which structlog's test capture does not see.
         with patch("airflow.providers.common.ai.durable.fingerprint.log") as fingerprint_log:
@@ -851,7 +851,7 @@ class TestUnwalkablePayloadsDegradeRatherThanRaise:
         fingerprint_log.warning.assert_called_once()
         assert fingerprint_log.warning.call_args.kwargs["error_type"] == "IndexError"
 
-    def test_extra_named_like_a_property_does_not_run_the_property(self):
+    def test_extra_named_like_a_property_does_not_run_the_property(self) -> None:
         """The property is no part of the rendering, so running it could only raise."""
         ticket = _TicketWithHeadline.model_validate({"tags": [], "headline": "n/a"})
 
@@ -900,7 +900,7 @@ class TestNestedIterators:
     @pytest.mark.parametrize(
         "shape", ["list", "tuple", "dict", "model-field", "dataclass-field", "model-extra"]
     )
-    def test_nested_iterator_is_refused_and_left_unread(self, shape):
+    def test_nested_iterator_is_refused_and_left_unread(self, shape) -> None:
         if shape == "model-field":
             holder = _QueryWithIterableField(ids=[1, 2, 3])
             args, values = {"query": holder}, holder.ids
@@ -919,7 +919,7 @@ class TestNestedIterators:
         assert fingerprint_tool_call("total", args, "id1") is None
         assert list(values) == [1, 2, 3]
 
-    def test_generator_in_a_tool_return_is_refused_and_left_unread(self):
+    def test_generator_in_a_tool_return_is_refused_and_left_unread(self) -> None:
         """The model still receives every value, where rendering it first would hand it []."""
         returned = (n for n in (1, 2, 3))
 
@@ -944,14 +944,14 @@ class TestNestedIterators:
         assert fp == fingerprint_tool_call("total", {"query": query()}, "id1")
         assert list(original._ids) == [1, 2, 3]
 
-    def test_iterator_a_computed_field_caches_is_refused_and_left_unread(self):
+    def test_iterator_a_computed_field_caches_is_refused_and_left_unread(self) -> None:
         """Rendering would evaluate the cached property and drain what it caches."""
         batch = _BatchWithPendingIds(ids=[1, 2, 3])
 
         assert fingerprint_tool_call("total", {"batch": batch}, "id1") is None
         assert list(batch.pending) == [1, 2, 3]
 
-    def test_iterator_a_computed_field_caches_in_a_tool_return_is_left_unread(self):
+    def test_iterator_a_computed_field_caches_in_a_tool_return_is_left_unread(self) -> None:
         batch = _BatchWithPendingIds(ids=[1, 2, 3])
 
         fp = fingerprint_model_request("m", _with_tool_return(batch), None, ModelRequestParameters())
@@ -1021,7 +1021,7 @@ class _SizesByPath(pydantic.BaseModel):
 class TestSerializersThatChangeKeys:
     """A serializer that drops or reorders keys is left as pydantic rendered it."""
 
-    def test_dropped_key_is_not_mistaken_for_a_collision(self):
+    def test_dropped_key_is_not_mistaken_for_a_collision(self) -> None:
         messages = _with_tool_return(
             _HeadersWithoutAuth(headers={"authorization": "secret", "accept": "json"})
         )
@@ -1031,7 +1031,7 @@ class TestSerializersThatChangeKeys:
         assert fp is not None
         assert fp == _json_mode_reference("m", messages, ModelRequestParameters())
 
-    def test_key_dropped_by_a_nested_serializer_is_not_mistaken_for_a_collision(self):
+    def test_key_dropped_by_a_nested_serializer_is_not_mistaken_for_a_collision(self) -> None:
         """The set makes the rendering worth checking, so the collision check does run here."""
         request = _RequestWithNestedRedaction(
             headers={"authorization": "secret", "accept": "json"}, tags=set(_MANY)
@@ -1046,7 +1046,7 @@ class TestSerializersThatChangeKeys:
     @pytest.mark.parametrize(
         "model", [_QueryWithSortedFilters, _QueryWithNestedSortedFilters], ids=["field", "nested"]
     )
-    def test_reordered_keys_do_not_pair_a_value_with_the_wrong_rendering(self, model):
+    def test_reordered_keys_do_not_pair_a_value_with_the_wrong_rendering(self, model) -> None:
         """Pairing by position would sort ``order`` as if it were the set, so both orders hash alike."""
         one = model(filters={"status": {3, 7}, "order": ["created", "id"]})
         other = model(filters={"status": {3, 7}, "order": ["id", "created"]})
@@ -1056,7 +1056,7 @@ class TestSerializersThatChangeKeys:
         )
 
     @pytest.mark.parametrize("model", [_CsvGroupList, _CsvGroupSet], ids=["list", "set"])
-    def test_serializer_that_changes_a_length_is_not_truncated(self, model):
+    def test_serializer_that_changes_a_length_is_not_truncated(self, model) -> None:
         """Pairing by position would stop at the shorter side, so ``a,b`` and ``a,c`` would hash alike."""
         one = model(groups=["a,b"], tags={"x"})
         other = model(groups=["a,c"], tags={"x"})
@@ -1065,10 +1065,10 @@ class TestSerializersThatChangeKeys:
             "t", {"q": other}, "id1"
         )
 
-    def test_colliding_keys_are_still_refused(self):
+    def test_colliding_keys_are_still_refused(self) -> None:
         assert fingerprint_tool_call("t", {"d": {1: "a", "1": "b"}}, "id1") is None
 
-    def test_keys_only_the_enclosing_schema_can_render_still_fingerprint(self):
+    def test_keys_only_the_enclosing_schema_can_render_still_fingerprint(self) -> None:
         """pydantic renders a ``PurePosixPath`` key through the model's schema, but not on its own."""
         value = _SizesByPath(sizes={PurePosixPath("a/b"): 1}, tags={"x"})
 
@@ -1085,13 +1085,13 @@ _MANY = {f"tag-{n}" for n in range(12)}
 class TestAliasedAndRootModelSets:
     """Sets under an alias or in a ``RootModel`` are ordered too."""
 
-    def test_set_under_an_alias_is_ordered(self):
+    def test_set_under_an_alias_is_ordered(self) -> None:
         class Aliased(pydantic.BaseModel):
             tags: set[str] = pydantic.Field(alias="labels")
 
         assert _render(Aliased(labels=_MANY)) == {"labels": sorted(_MANY)}
 
-    def test_set_under_a_generated_alias_is_ordered(self):
+    def test_set_under_a_generated_alias_is_ordered(self) -> None:
         class Camel(pydantic.BaseModel):
             model_config = pydantic.ConfigDict(
                 alias_generator=pydantic.alias_generators.to_camel, serialize_by_alias=True
@@ -1100,16 +1100,16 @@ class TestAliasedAndRootModelSets:
 
         assert _render(Camel(myTags=_MANY)) == {"myTags": sorted(_MANY)}
 
-    def test_root_model_set_is_ordered(self):
+    def test_root_model_set_is_ordered(self) -> None:
         assert _render(pydantic.RootModel[set[str]](_MANY)) == sorted(_MANY)
 
-    def test_set_under_a_serialization_alias_is_ordered(self):
+    def test_set_under_a_serialization_alias_is_ordered(self) -> None:
         class SerializationAlias(pydantic.BaseModel):
             tags: set[str] = pydantic.Field(serialization_alias="labels")
 
         assert _render(SerializationAlias(tags=_MANY)) == {"labels": sorted(_MANY)}
 
-    def test_set_under_an_alias_in_a_pydantic_dataclass_is_ordered(self):
+    def test_set_under_an_alias_in_a_pydantic_dataclass_is_ordered(self) -> None:
         @pydantic.dataclasses.dataclass
         class Aliased:
             tags: set[str] = pydantic.Field(alias="labels")
@@ -1142,12 +1142,12 @@ class TestPlainJsonHashesAsBefore:
             pytest.param({"d": {math.inf: 1}}, id="inf-key"),
         ],
     )
-    def test_tool_arguments_hash_as_before(self, tool_args):
+    def test_tool_arguments_hash_as_before(self, tool_args) -> None:
         assert fingerprint_tool_call("t", tool_args, "id1") == _earlier_tool_fingerprint(
             "t", tool_args, "id1"
         )
 
-    def test_settings_hash_as_before(self):
+    def test_settings_hash_as_before(self) -> None:
         settings: Any = {"extra_body": {"logit_bias": {9: 1, 10: -1}}}
         messages = make_messages()
 
@@ -1155,7 +1155,7 @@ class TestPlainJsonHashesAsBefore:
 
         assert fp == _json_mode_reference("m", messages, ModelRequestParameters(), settings=settings)
 
-    def test_deeply_nested_arguments_hash_as_before(self):
+    def test_deeply_nested_arguments_hash_as_before(self) -> None:
         tree: dict[str, Any] = {"leaf": 1}
         for _ in range(200):
             tree = {"child": tree}
@@ -1228,7 +1228,7 @@ class TestRenderedKeysPairWithTheirOwnValues:
             "t", {"q": query(["y", "x"])}, "id1"
         )
 
-    def test_extra_that_overwrites_a_field_is_hashed_as_rendered(self):
+    def test_extra_that_overwrites_a_field_is_hashed_as_rendered(self) -> None:
         """By name the extra's list renders under the field's key, and is not sorted as the field's set."""
         query = _ColumnsWithExtras.model_validate({"Columns": ["x", "y"], "columns": ["b", "a"]})
         messages = _with_tool_return(query)
@@ -1239,7 +1239,7 @@ class TestRenderedKeysPairWithTheirOwnValues:
         # By alias the two keys differ, and only the field's set is sorted.
         assert _render({"q": query}) == {"q": {"Columns": ["x", "y"], "columns": ["b", "a"]}}
 
-    def test_extra_that_a_computed_field_overwrites_is_hashed_as_rendered(self):
+    def test_extra_that_a_computed_field_overwrites_is_hashed_as_rendered(self) -> None:
         messages = _with_tool_return(_RowsWithTotal.model_validate({"rows": [1], "total": 99}))
 
         assert fingerprint_model_request("m", messages, None, ModelRequestParameters()) == (
@@ -1309,7 +1309,7 @@ class TestCustomSerializersKeepTheirOrder:
             pytest.param(_SortedInList(groups=[_ACCENTED]), id="serializer-nested-in-list"),
         ],
     )
-    def test_serializer_output_is_not_resorted(self, content):
+    def test_serializer_output_is_not_resorted(self, content) -> None:
         messages = _with_tool_return(content)
 
         assert fingerprint_model_request("m", messages, None, ModelRequestParameters()) == (
@@ -1377,7 +1377,7 @@ class TestRenderedKeysWithoutAField:
             ),
         ],
     )
-    def test_sets_are_ordered_and_the_other_keys_kept(self, build, expected):
+    def test_sets_are_ordered_and_the_other_keys_kept(self, build, expected) -> None:
         assert _render({"f": build()}) == {"f": expected}
         assert (
             fingerprint_model_request("m", _with_tool_return(build()), None, ModelRequestParameters())
@@ -1392,7 +1392,7 @@ class _Scope(enum.Enum):
 class TestSetsElsewhereAreOrdered:
     """Sets reached through an ``Enum``, model settings or another set are ordered too."""
 
-    def test_set_that_is_an_enum_value_is_ordered(self):
+    def test_set_that_is_an_enum_value_is_ordered(self) -> None:
         assert _render({"scope": _Scope.READ}) == {"scope": sorted(_MANY)}
         assert fingerprint_model_request(
             "m", _with_tool_return(_Scope.READ), None, ModelRequestParameters()
@@ -1405,7 +1405,7 @@ class TestSetsElsewhereAreOrdered:
 
         assert fingerprint(set(_MANY)) == fingerprint(sorted(_MANY))
 
-    def test_sets_inside_a_set_are_ordered(self):
+    def test_sets_inside_a_set_are_ordered(self) -> None:
         groups = {frozenset(_MANY), frozenset({"epsilon", "delta"})}
 
         assert _render({"groups": groups}) == {"groups": [["delta", "epsilon"], sorted(_MANY)]}
@@ -1518,7 +1518,7 @@ class TestShapesPydanticGivesTheRendering:
     way in both modes, so a set is sorted where it rendered and nothing else moves.
     """
 
-    def test_iterator_in_a_deque_is_refused_and_left_unread(self):
+    def test_iterator_in_a_deque_is_refused_and_left_unread(self) -> None:
         windows = _Windows.model_validate({"windows": [[1, 2, 3]]})
 
         assert fingerprint_tool_call("total", {"w": windows}, "id1") is None
@@ -1527,17 +1527,17 @@ class TestShapesPydanticGivesTheRendering:
         )
         assert list(windows.windows[0]) == [1, 2, 3]
 
-    def test_set_in_a_deque_is_ordered(self):
+    def test_set_in_a_deque_is_ordered(self) -> None:
         assert _render({"r": _RecentTags(recent=deque([frozenset(_MANY)]))}) == {
             "r": {"recent": [sorted(_MANY)]}
         }
 
-    def test_set_in_a_dataclass_a_model_config_renames_is_ordered(self):
+    def test_set_in_a_dataclass_a_model_config_renames_is_ordered(self) -> None:
         value = _HoldsCamelTags(tags=_CamelTags(user_tags=set(_MANY)))
 
         assert _render({"h": value}) == {"h": {"tags": {"userTags": sorted(_MANY)}}}
 
-    def test_none_and_nan_keys_that_collide_in_the_message_dump_are_refused(self):
+    def test_none_and_nan_keys_that_collide_in_the_message_dump_are_refused(self) -> None:
         messages = _with_tool_return({None: 4, math.nan: 2, 1.5: 3})
 
         assert fingerprint_model_request("m", messages, None, ModelRequestParameters()) is None
@@ -1552,7 +1552,7 @@ class TestShapesPydanticGivesTheRendering:
 
         assert fingerprint(["x", "y"]) != fingerprint(["y", "x"])
 
-    def test_back_link_in_private_state_does_not_cost_the_fingerprint(self):
+    def test_back_link_in_private_state_does_not_cost_the_fingerprint(self) -> None:
         """Rendering never reads private state, so a parent pointer there is no cycle."""
         root = _Folder(name="root", children=[_Folder(name="child")])
         root.children[0]._parent = root
@@ -1562,7 +1562,7 @@ class TestShapesPydanticGivesTheRendering:
             _json_mode_reference("m", messages, ModelRequestParameters())
         )
 
-    def test_cached_computed_field_is_not_left_on_the_tool_argument(self):
+    def test_cached_computed_field_is_not_left_on_the_tool_argument(self) -> None:
         """A tool that derives an updated copy must not inherit a total computed while fingerprinting."""
         cart = _Cart(prices=[10.0, 2.5])
 
@@ -1570,13 +1570,13 @@ class TestShapesPydanticGivesTheRendering:
         assert "total" not in cart.__dict__
         assert cart.model_copy(update={"prices": [10.0, 2.5, 5.0]}).total == 17.5
 
-    def test_getter_that_reads_an_iterator_field_leaves_it_unread(self):
+    def test_getter_that_reads_an_iterator_field_leaves_it_unread(self) -> None:
         upload = _Upload(rows=[1, 2, 3, 4])
 
         assert fingerprint_tool_call("load", {"upload": upload}, "id1") is None
         assert list(upload.rows) == [1, 2, 3, 4]
 
-    def test_iterator_a_dataclass_computed_field_caches_is_refused_and_left_unread(self):
+    def test_iterator_a_dataclass_computed_field_caches_is_refused_and_left_unread(self) -> None:
         tool_arg = _PendingBatch(ids=[1, 2, 3])
         returned = _PendingBatch(ids=[1, 2, 3])
 
@@ -1595,20 +1595,20 @@ class TestShapesPydanticGivesTheRendering:
             pytest.param(_JsonOnlyRenamed(tags=set(_MANY)), id="json-only-renamed"),
         ],
     )
-    def test_set_a_json_only_serializer_reshapes_is_refused(self, value):
+    def test_set_a_json_only_serializer_reshapes_is_refused(self, value) -> None:
         """Python mode skips a json-only serializer, so the set is not found where it rendered."""
         with pytest.raises(TypeError, match="cannot be found in its JSON rendering"):
             _render({"q": value})
 
         assert fingerprint_tool_call("t", {"q": value}, "id1") is None
 
-    def test_key_a_json_only_serializer_drops_is_not_a_collision(self):
+    def test_key_a_json_only_serializer_drops_is_not_a_collision(self) -> None:
         """Python mode keeps the key, so only a key that is not a string can mean a collision."""
         value = _JsonOnlyRedacted(headers={"authorization": "secret", "accept": "json"}, tags=set(_MANY))
 
         assert _render({"q": value}) == {"q": {"headers": {"accept": "json"}, "tags": sorted(_MANY)}}
 
-    def test_nested_serializer_that_renames_and_drops_keys_is_not_a_collision(self):
+    def test_nested_serializer_that_renames_and_drops_keys_is_not_a_collision(self) -> None:
         """An int-keyed dict elsewhere turns the check on, and the renamed dict must still pass it."""
         job = _Job(options={"max_retries": 3, "retry_delay": None})
         messages = _with_tool_return({"job": job, "counts": {2025: 3}})
@@ -1655,7 +1655,7 @@ class TestValuesPythonModeCannotDump:
             ),
         ],
     )
-    def test_tool_return_hashes_as_before(self, content):
+    def test_tool_return_hashes_as_before(self, content) -> None:
         messages = _with_tool_return(content)
 
         fingerprint = fingerprint_model_request("m", messages, None, ModelRequestParameters())
@@ -1663,7 +1663,7 @@ class TestValuesPythonModeCannotDump:
         assert fingerprint is not None
         assert fingerprint == _json_mode_reference("m", messages, ModelRequestParameters())
 
-    def test_tool_argument_is_still_refused(self):
+    def test_tool_argument_is_still_refused(self) -> None:
         """Tool arguments never fingerprinted with one of these, so there is nothing stored to match."""
         assert fingerprint_tool_call("t", {"points": frozenset({_Point(1), _Point(2)})}, "id1") is None
 
@@ -1760,7 +1760,7 @@ class TestListsThatDidNotComeFromTheSet:
         assert tool != tool_reordered
         assert model != model_reordered
 
-    def test_moved_set_whose_order_follows_the_hash_seed_is_refused(self):
+    def test_moved_set_whose_order_follows_the_hash_seed_is_refused(self) -> None:
         value = _SwappedFields(tags=set(_MANY), rows=["x", "y"])
 
         assert fingerprint_tool_call("t", {"q": value}, "id1") is None
@@ -1768,18 +1768,18 @@ class TestListsThatDidNotComeFromTheSet:
             fingerprint_model_request("m", _with_tool_return(value), None, ModelRequestParameters()) is None
         )
 
-    def test_moved_set_of_integers_hashes_as_before(self):
+    def test_moved_set_of_integers_hashes_as_before(self) -> None:
         messages = _with_tool_return(_SwappedFields(tags={7, 8, 9}, rows=[3, 1, 2]))
 
         assert fingerprint_model_request("m", messages, None, ModelRequestParameters()) == (
             _json_mode_reference("m", messages, ModelRequestParameters())
         )
 
-    def test_json_only_serializer_that_returns_the_members_is_sorted_like_the_set(self):
+    def test_json_only_serializer_that_returns_the_members_is_sorted_like_the_set(self) -> None:
         """Its list cannot be told from the set's own rendering, so its order does not count."""
         assert _render({"q": _ReversedTags(tags={"z-first", "a"})}) == {"q": {"tags": ["a", "z-first"]}}
 
-    def test_members_of_different_shapes_are_refused(self):
+    def test_members_of_different_shapes_are_refused(self) -> None:
         mixed = {"a", "b", frozenset({"x", "y"})}
 
         assert _member_template(mixed) is None
@@ -1788,7 +1788,7 @@ class TestListsThatDidNotComeFromTheSet:
             fingerprint_model_request("m", _with_tool_return(mixed), None, ModelRequestParameters()) is None
         )
 
-    def test_integer_members_of_different_shapes_hash_as_before(self):
+    def test_integer_members_of_different_shapes_hash_as_before(self) -> None:
         mixed = {1, 2, frozenset({3, 4})}
         messages = _with_tool_return(mixed)
 
@@ -1797,7 +1797,7 @@ class TestListsThatDidNotComeFromTheSet:
             _json_mode_reference("m", messages, ModelRequestParameters())
         )
 
-    def test_member_rendered_longer_than_its_template_is_left_alone(self):
+    def test_member_rendered_longer_than_its_template_is_left_alone(self) -> None:
         rendered = ["a", ["c", "b"], "extra"]
 
         assert _apply_template(("sequence", (_LEAF, ("set", _LEAF))), rendered) is rendered
@@ -1810,13 +1810,13 @@ class TestListsThatDidNotComeFromTheSet:
         assert fingerprint("DROP TABLE a") is not None
         assert fingerprint("DROP TABLE a") != fingerprint("DROP TABLE b")
 
-    def test_set_of_bytes_in_a_model_is_ordered(self):
+    def test_set_of_bytes_in_a_model_is_ordered(self) -> None:
         """Bytes in a model render as UTF-8 text by default, and outside one as base64."""
         assert _render({"q": _Blobs(blobs={b"b", b"c", b"a"})}) == {"q": {"blobs": ["a", "b", "c"]}}
         assert _render({"blobs": {b"b", b"\xff", b"a"}}) == {"blobs": ["YQ==", "Yg==", "_w=="]}
         assert _render({"q": _HexBlobs(blobs={b"b", b"\xff", b"a"})}) == {"q": {"blobs": ["61", "62", "ff"]}}
 
-    def test_dict_a_json_only_serializer_renders_as_a_list_is_not_paired(self):
+    def test_dict_a_json_only_serializer_renders_as_a_list_is_not_paired(self) -> None:
         assert fingerprint_tool_call("t", {"q": _OptionsAsPairs(options={"tags": set(_MANY)})}, "id1") is None
         assert (
             fingerprint_tool_call("t", {"q": _OptionsAsPairs(options={"ids": {3, 1, 2}})}, "id1") is not None
@@ -1831,7 +1831,7 @@ class TestListsThatDidNotComeFromTheSet:
         assert fingerprint(set(_MANY)) is not None
         assert fingerprint(set(_MANY)) == fingerprint(sorted(_MANY))
 
-    def test_list_a_json_only_serializer_lengthens_is_not_paired_by_position(self):
+    def test_list_a_json_only_serializer_lengthens_is_not_paired_by_position(self) -> None:
         """The extra item means no item is known to be the rendering of the set next to it."""
         assert fingerprint_tool_call("t", {"q": _GroupsWithTotal(groups=[set(_MANY)])}, "id1") is None
         assert _render({"q": _GroupsWithTotal(groups=[{3, 1, 2}])}) == to_jsonable_python(
@@ -1852,20 +1852,20 @@ class TestListsThatDidNotComeFromTheSet:
             pytest.param({(1, "a"), (2, "b")}, _LEAF, id="tuples-of-leaves"),
         ],
     )
-    def test_member_template_says_where_the_sets_in_a_member_are(self, value, template):
+    def test_member_template_says_where_the_sets_in_a_member_are(self, value, template) -> None:
         assert _member_template(value) == template
 
-    def test_member_that_dumps_to_a_dict_has_no_template(self):
+    def test_member_that_dumps_to_a_dict_has_no_template(self) -> None:
         """Python mode refuses a set of models, so nothing is known about a dict member."""
         assert _template({"a": 1}) is None
         assert _template((1, {"a": 1})) is None
 
-    def test_sets_inside_tuple_members_are_ordered(self):
+    def test_sets_inside_tuple_members_are_ordered(self) -> None:
         groups = {(1, frozenset({"b", "a", "c"})), (2, frozenset({"e", "d"}))}
 
         assert _render({"groups": groups}) == {"groups": [[1, ["a", "b", "c"]], [2, ["d", "e"]]]}
 
-    def test_set_holding_nan_is_ordered_in_the_history(self):
+    def test_set_holding_nan_is_ordered_in_the_history(self) -> None:
         """A NaN hashes by identity, so a set holding one iterates differently in every run."""
         assert _seed_free(1.5)
         assert not _seed_free(math.nan)
@@ -1887,7 +1887,7 @@ class TestListsThatDidNotComeFromTheSet:
             pytest.param({"rows": ["b", "a"]}, False, id="no-set"),
         ],
     )
-    def test_unpaired_refuses_only_a_set_ordered_by_the_hash_seed(self, guide, refused):
+    def test_unpaired_refuses_only_a_set_ordered_by_the_hash_seed(self, guide, refused) -> None:
         rendered = object()
 
         if refused:
@@ -1904,7 +1904,7 @@ class _CountsByKey(pydantic.BaseModel):
 class TestJsonOnlySerializersOnDictsWithOtherKeys:
     """Keys that are not strings are rendered on their own, to see what a serializer did to the dict."""
 
-    def test_entries_a_json_only_serializer_drops_are_not_a_collision(self):
+    def test_entries_a_json_only_serializer_drops_are_not_a_collision(self) -> None:
         messages = _with_tool_return(_NonZeroCounts(counts={1: 0, 2: 5, 3: 0, 4: 1}))
 
         fingerprint = fingerprint_model_request("m", messages, None, ModelRequestParameters())
@@ -1920,14 +1920,14 @@ class TestJsonOnlySerializersOnDictsWithOtherKeys:
         assert fingerprint(["y", "x", "w"]) is not None
         assert fingerprint(["y", "x", "w"]) != fingerprint(["w", "x", "y"])
 
-    def test_reordered_entries_next_to_a_set_of_strings_are_refused(self):
+    def test_reordered_entries_next_to_a_set_of_strings_are_refused(self) -> None:
         value = _SortedIntKeys(data={2: set(_MANY), 1: ["y", "x"]})
 
         assert (
             fingerprint_model_request("m", _with_tool_return(value), None, ModelRequestParameters()) is None
         )
 
-    def test_keys_that_render_alike_are_still_refused(self):
+    def test_keys_that_render_alike_are_still_refused(self) -> None:
         assert fingerprint_tool_call("t", {"d": {1: "a", "1": "b"}}, "id1") is None
         assert (
             fingerprint_model_request(
@@ -1936,7 +1936,7 @@ class TestJsonOnlySerializersOnDictsWithOtherKeys:
             is None
         )
 
-    def test_bytes_and_str_keys_that_render_alike_in_a_model_are_refused(self):
+    def test_bytes_and_str_keys_that_render_alike_in_a_model_are_refused(self) -> None:
         """A model renders bytes as UTF-8, so ``b"a"`` and ``"a"`` become one key there."""
         value = _CountsByKey(counts={b"a": 1, "a": 2})
 
@@ -2039,7 +2039,7 @@ class TestDigestsAcrossHashSeeds:
     one seed.
     """
 
-    def test_the_seeds_iterate_a_set_in_different_orders(self):
+    def test_the_seeds_iterate_a_set_in_different_orders(self) -> None:
         """Otherwise the cases below would pass with nothing ordered."""
         first, second = (_digests_under_hash_seed(seed)["order"] for seed in _HASH_SEEDS)
 
@@ -2061,7 +2061,7 @@ class TestDigestsAcrossHashSeeds:
             "set of frozen dataclasses",
         ],
     )
-    def test_digest_does_not_depend_on_the_hash_seed(self, case):
+    def test_digest_does_not_depend_on_the_hash_seed(self, case) -> None:
         first, second = (_digests_under_hash_seed(seed)[case] for seed in _HASH_SEEDS)
 
         assert first is not None
@@ -2077,7 +2077,7 @@ class TestDeferredToolRequests:
             approvals=[ToolCallPart(name, args, tool_call_id=i) for name, args, i in calls]
         )
 
-    def test_the_same_calls_hash_the_same(self):
+    def test_the_same_calls_hash_the_same(self) -> None:
         calls = ("refund", {"order_id": 1}, "c-1"), ("refund", {"order_id": 2}, "c-2")
         assert fingerprint_deferred_tool_requests(
             self._approvals(*calls)
@@ -2091,16 +2091,16 @@ class TestDeferredToolRequests:
             pytest.param(("cancel", {"order_id": 1}, "c-1"), id="tool"),
         ],
     )
-    def test_a_different_call_hashes_differently(self, changed):
+    def test_a_different_call_hashes_differently(self, changed) -> None:
         before = fingerprint_deferred_tool_requests(self._approvals(("refund", {"order_id": 1}, "c-1")))
         assert fingerprint_deferred_tool_requests(self._approvals(changed)) != before
 
-    def test_an_approval_and_an_external_call_hash_differently(self):
+    def test_an_approval_and_an_external_call_hash_differently(self) -> None:
         call = ToolCallPart("refund", {"order_id": 1}, tool_call_id="c-1")
         assert fingerprint_deferred_tool_requests(
             DeferredToolRequests(approvals=[call])
         ) != fingerprint_deferred_tool_requests(DeferredToolRequests(calls=[call]))
 
-    def test_a_call_that_cannot_be_fingerprinted_leaves_none(self):
+    def test_a_call_that_cannot_be_fingerprinted_leaves_none(self) -> None:
         with patch.object(fingerprint_module, "fingerprint_tool_call", autospec=True, return_value=None):
             assert fingerprint_deferred_tool_requests(self._approvals(("refund", {}, "c-1"))) is None

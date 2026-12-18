@@ -32,7 +32,7 @@ PUBLISH_KWARGS = {
 
 
 class TestSnsNotifier:
-    def test_class_and_notifier_are_same(self):
+    def test_class_and_notifier_are_same(self) -> None:
         assert send_sns_notification is SnsNotifier
 
     @pytest.mark.parametrize(
@@ -51,7 +51,7 @@ class TestSnsNotifier:
             pytest.param(NOTSET, id="default-value"),
         ],
     )
-    def test_parameters_propagate_to_hook(self, aws_conn_id, region_name):
+    def test_parameters_propagate_to_hook(self, aws_conn_id, region_name) -> None:
         """Test notifier attributes propagate to SnsHook."""
 
         notifier_kwargs = {}
@@ -74,7 +74,7 @@ class TestSnsNotifier:
             mock_hook.return_value.publish_to_target.assert_called_once_with(**PUBLISH_KWARGS)
 
     @pytest.mark.asyncio
-    async def test_async_notify(self):
+    async def test_async_notify(self) -> None:
         notifier = SnsNotifier(**PUBLISH_KWARGS)
         with mock.patch("airflow.providers.amazon.aws.notifications.sns.SnsHook") as mock_hook:
             mock_hook.return_value.apublish_to_target = mock.AsyncMock()
@@ -83,7 +83,7 @@ class TestSnsNotifier:
 
             mock_hook.return_value.apublish_to_target.assert_called_once_with(**PUBLISH_KWARGS)
 
-    def test_sns_notifier_templated(self, create_dag_without_db):
+    def test_sns_notifier_templated(self, create_dag_without_db) -> None:
         notifier = SnsNotifier(
             aws_conn_id="{{ dag.dag_id }}",
             target_arn="arn:aws:sns:{{ var_region }}:{{ var_account }}:{{ var_topic }}",

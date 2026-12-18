@@ -46,7 +46,7 @@ HOOK_MODULE = "airflow.providers.akeyless.hooks.akeyless"
 class TestAkeylessHook:
     @patch(f"{HOOK_MODULE}.AkeylessHook.get_connection", return_value=_make_connection())
     @patch(f"{HOOK_MODULE}.akeyless")
-    def test_test_connection_success(self, mock_sdk, mock_conn):
+    def test_test_connection_success(self, mock_sdk, mock_conn) -> None:
         mock_sdk.V2Api.return_value.auth.return_value = MagicMock(token="mock-token")
         from airflow.providers.akeyless.hooks.akeyless import AkeylessHook
 
@@ -57,7 +57,7 @@ class TestAkeylessHook:
 
     @patch(f"{HOOK_MODULE}.AkeylessHook.get_connection", return_value=_make_connection())
     @patch(f"{HOOK_MODULE}.akeyless")
-    def test_test_connection_failure(self, mock_sdk, mock_conn):
+    def test_test_connection_failure(self, mock_sdk, mock_conn) -> None:
         mock_sdk.V2Api.return_value.auth.side_effect = Exception("Auth failed")
         from airflow.providers.akeyless.hooks.akeyless import AkeylessHook
 
@@ -68,7 +68,7 @@ class TestAkeylessHook:
 
     @patch(f"{HOOK_MODULE}.AkeylessHook.get_connection", return_value=_make_connection())
     @patch(f"{HOOK_MODULE}.akeyless")
-    def test_get_secret_value(self, mock_sdk, mock_conn):
+    def test_get_secret_value(self, mock_sdk, mock_conn) -> None:
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
         api.get_secret_value.return_value = {"/path/to/secret": "s3cr3t"}
@@ -80,7 +80,7 @@ class TestAkeylessHook:
 
     @patch(f"{HOOK_MODULE}.AkeylessHook.get_connection", return_value=_make_connection())
     @patch(f"{HOOK_MODULE}.akeyless")
-    def test_get_secret_value_not_found(self, mock_sdk, mock_conn):
+    def test_get_secret_value_not_found(self, mock_sdk, mock_conn) -> None:
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
         api.get_secret_value.return_value = {}
@@ -92,7 +92,7 @@ class TestAkeylessHook:
 
     @patch(f"{HOOK_MODULE}.AkeylessHook.get_connection", return_value=_make_connection())
     @patch(f"{HOOK_MODULE}.akeyless")
-    def test_create_secret(self, mock_sdk, mock_conn):
+    def test_create_secret(self, mock_sdk, mock_conn) -> None:
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
         from airflow.providers.akeyless.hooks.akeyless import AkeylessHook
@@ -103,7 +103,7 @@ class TestAkeylessHook:
 
     @patch(f"{HOOK_MODULE}.AkeylessHook.get_connection", return_value=_make_connection())
     @patch(f"{HOOK_MODULE}.akeyless")
-    def test_list_items(self, mock_sdk, mock_conn):
+    def test_list_items(self, mock_sdk, mock_conn) -> None:
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
         item_a = MagicMock()
@@ -123,7 +123,7 @@ class TestAkeylessHook:
         return_value=_make_connection(extra='{"access_type": "uid", "uid_token": "uid-tok-123"}'),
     )
     @patch(f"{HOOK_MODULE}.akeyless")
-    def test_uid_auth_type(self, mock_sdk, mock_conn):
+    def test_uid_auth_type(self, mock_sdk, mock_conn) -> None:
         from airflow.providers.akeyless.hooks.akeyless import AkeylessHook
 
         hook = AkeylessHook()
@@ -133,7 +133,7 @@ class TestAkeylessHook:
 
     @patch(f"{HOOK_MODULE}.AkeylessHook.get_connection", return_value=_make_connection())
     @patch(f"{HOOK_MODULE}.akeyless")
-    def test_get_dynamic_secret(self, mock_sdk, mock_conn):
+    def test_get_dynamic_secret(self, mock_sdk, mock_conn) -> None:
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
         api.get_dynamic_secret_value.return_value = {"username": "admin", "password": "pw"}
@@ -145,7 +145,7 @@ class TestAkeylessHook:
 
     @patch(f"{HOOK_MODULE}.AkeylessHook.get_connection", return_value=_make_connection())
     @patch(f"{HOOK_MODULE}.akeyless")
-    def test_get_rotated_secret(self, mock_sdk, mock_conn):
+    def test_get_rotated_secret(self, mock_sdk, mock_conn) -> None:
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
         res = MagicMock()
@@ -159,7 +159,7 @@ class TestAkeylessHook:
 
     @patch(f"{HOOK_MODULE}.AkeylessHook.get_connection", return_value=_make_connection())
     @patch(f"{HOOK_MODULE}.akeyless")
-    def test_get_conn_returns_v2api(self, mock_sdk, mock_conn):
+    def test_get_conn_returns_v2api(self, mock_sdk, mock_conn) -> None:
         from airflow.providers.akeyless.hooks.akeyless import AkeylessHook
 
         hook = AkeylessHook()
@@ -168,7 +168,7 @@ class TestAkeylessHook:
 
     @patch(f"{HOOK_MODULE}.AkeylessHook.get_connection", return_value=_make_connection())
     @patch(f"{HOOK_MODULE}.akeyless")
-    def test_delete_item(self, mock_sdk, mock_conn):
+    def test_delete_item(self, mock_sdk, mock_conn) -> None:
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
         from airflow.providers.akeyless.hooks.akeyless import AkeylessHook
@@ -182,7 +182,7 @@ class TestAkeylessHook:
         return_value=_make_connection(extra='{"access_type": "invalid_type"}'),
     )
     @patch(f"{HOOK_MODULE}.akeyless")
-    def test_invalid_access_type_raises(self, mock_sdk, mock_conn):
+    def test_invalid_access_type_raises(self, mock_sdk, mock_conn) -> None:
         import pytest
 
         from airflow.providers.akeyless.hooks.akeyless import AkeylessHook
@@ -196,7 +196,7 @@ class TestAkeylessHook:
         return_value=_make_connection(extra='{"access_type": "jwt", "jwt_token": "jwt-token-value"}'),
     )
     @patch(f"{HOOK_MODULE}.akeyless")
-    def test_jwt_auth_uses_jwt_token_extra(self, mock_sdk, mock_conn):
+    def test_jwt_auth_uses_jwt_token_extra(self, mock_sdk, mock_conn) -> None:
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
         from airflow.providers.akeyless.hooks.akeyless import AkeylessHook
@@ -208,7 +208,7 @@ class TestAkeylessHook:
 
     @patch(f"{HOOK_MODULE}.AkeylessHook.get_connection", return_value=_make_connection())
     @patch(f"{HOOK_MODULE}.akeyless")
-    def test_get_rotated_secret_passes_list(self, mock_sdk, mock_conn):
+    def test_get_rotated_secret_passes_list(self, mock_sdk, mock_conn) -> None:
         api = mock_sdk.V2Api.return_value
         api.auth.return_value = MagicMock(token="t")
         res = MagicMock()

@@ -54,7 +54,7 @@ from airflow_shared.timezones.rfc3339 import is_iso8601_datetime, is_rfc3339_dat
         ([], True),
     ],
 )
-def test_is_rfc3339_datetime(value, expected):
+def test_is_rfc3339_datetime(value, expected) -> None:
     assert is_rfc3339_datetime(value) is expected
 
 
@@ -72,5 +72,5 @@ def test_is_rfc3339_datetime(value, expected):
         ("{{ ds }}", False),
     ],
 )
-def test_is_iso8601_datetime(value, expected):
+def test_is_iso8601_datetime(value, expected) -> None:
     assert is_iso8601_datetime(value) is expected

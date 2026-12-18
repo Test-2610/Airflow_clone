@@ -483,20 +483,20 @@ class TestGetDagRun:
 
     @conf_vars({("core", "multi_team"): "True"})
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_get_dag_run_includes_team_name(self, test_client, session):
+    def test_get_dag_run_includes_team_name(self, test_client, session) -> None:
         with attach_dag_to_team(session, DAG1_ID, bundle_name="team-bundle-run", team_name="team-run"):
             response = test_client.get(f"/dags/{DAG1_ID}/dagRuns/{DAG1_RUN1_ID}")
             assert response.status_code == 200
             assert response.json()["team_name"] == "team-run"
 
-    def test_get_dag_run_not_found(self, test_client):
+    def test_get_dag_run_not_found(self, test_client) -> None:
         response = test_client.get(f"/dags/{DAG1_ID}/dagRuns/invalid")
         assert response.status_code == 404
         body = response.json()
         assert body["detail"] == "The DagRun with dag_id: `test_dag1` and run_id: `invalid` was not found"
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_get_dag_run_includes_archived_attempt_versions(self, test_client, dag_maker, session):
+    def test_get_dag_run_includes_archived_attempt_versions(self, test_client, dag_maker, session) -> None:
         dag_id = "test_get_dag_run_prefetch_history"
         run_id, old_dag_version, new_dag_version = _create_bundled_run_with_history(
             dag_id, dag_maker, session
@@ -509,15 +509,15 @@ class TestGetDagRun:
             str(new_dag_version.id),
         }
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(f"/dags/{DAG1_ID}/dagRuns/invalid")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(f"/dags/{DAG1_ID}/dagRuns/invalid")
         assert response.status_code == 403
 
-    def test_masks_conf_value_for_password_format_param(self, test_client, dag_maker, session):
+    def test_masks_conf_value_for_password_format_param(self, test_client, dag_maker, session) -> None:
         with dag_maker(
             "test_dag_password_param",
             schedule=None,
@@ -544,7 +544,7 @@ class TestGetDagRun:
         assert body["conf"]["one_time_code"] == "***"
         assert body["conf"]["note"] == "not-a-secret"
 
-    def test_does_not_mask_conf_without_declared_password_param(self, test_client):
+    def test_does_not_mask_conf_without_declared_password_param(self, test_client) -> None:
         # DAG2_ID's params (DAG2_PARAM) declare no password-format param, so conf stays as-is.
         response = test_client.get(f"/dags/{DAG2_ID}/dagRuns/{DAG2_RUN1_ID}")
         assert response.status_code == 200
@@ -558,7 +558,7 @@ class TestGetDagRuns:
         [(DAG1_ID, 2), (DAG2_ID, 2), ("~", 4)],
     )
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_get_dag_runs(self, test_client, session, dag_id, total_entries):
+    def test_get_dag_runs(self, test_client, session, dag_id, total_entries) -> None:
         response = test_client.get(f"/dags/{dag_id}/dagRuns")
         assert response.status_code == 200
         body = response.json()
@@ -570,20 +570,20 @@ class TestGetDagRuns:
             assert each == get_dag_run_dict(run)
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_get_dag_runs_not_found(self, test_client):
+    def test_get_dag_runs_not_found(self, test_client) -> None:
         response = test_client.get("/dags/invalid/dagRuns")
         assert response.status_code == 404
         body = response.json()
         assert body["detail"] == "The Dag with ID: `invalid` was not found"
 
-    def test_partition_date_day_filters_reject_all_dags_selector(self, test_client):
+    def test_partition_date_day_filters_reject_all_dags_selector(self, test_client) -> None:
         response = test_client.get("/dags/~/dagRuns", params={"partition_date_gte": "2025-01-01"})
         assert response.status_code == 400
         assert response.json()["detail"] == (
             "partition_date_gte and partition_date_lte require a specific dag_id."
         )
 
-    def test_partition_date_day_filters_reject_non_partitioned_dag(self, test_client):
+    def test_partition_date_day_filters_reject_non_partitioned_dag(self, test_client) -> None:
         response = test_client.get(f"/dags/{DAG1_ID}/dagRuns", params={"partition_date_gte": "2025-01-01"})
         assert response.status_code == 400
         assert response.json()["detail"] == (
@@ -593,7 +593,7 @@ class TestGetDagRuns:
 
     @conf_vars({("core", "multi_team"): "True"})
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_get_dag_runs_includes_team_name(self, test_client, session):
+    def test_get_dag_runs_includes_team_name(self, test_client, session) -> None:
         with attach_dag_to_team(session, DAG1_ID, bundle_name="team-bundle-runs", team_name="team-runs"):
             response = test_client.get(f"/dags/{DAG1_ID}/dagRuns")
             assert response.status_code == 200
@@ -603,7 +603,7 @@ class TestGetDagRuns:
 
     @conf_vars({("core", "multi_team"): "True"})
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_get_dag_runs_filtered_by_team(self, test_client, session):
+    def test_get_dag_runs_filtered_by_team(self, test_client, session) -> None:
         with attach_dag_to_team(session, DAG1_ID, bundle_name="team-bundle-filter", team_name="team-filter"):
             response = test_client.get("/dags/~/dagRuns", params={"teams": ["team-filter"]})
             assert response.status_code == 200
@@ -616,7 +616,7 @@ class TestGetDagRuns:
             assert response.status_code == 200
             assert response.json()["total_entries"] == 0
 
-    def test_get_dag_runs_filtered_by_tag(self, test_client, session):
+    def test_get_dag_runs_filtered_by_tag(self, test_client, session) -> None:
         _attach_tags_to_dag(session, DAG1_ID, ["tag-filter-only"])
         try:
             response = test_client.get("/dags/~/dagRuns", params={"tags": ["tag-filter-only"]})
@@ -632,7 +632,7 @@ class TestGetDagRuns:
         finally:
             _detach_tags_from_dag(session, DAG1_ID)
 
-    def test_get_dag_runs_filtered_by_tags_match_mode(self, test_client, session):
+    def test_get_dag_runs_filtered_by_tags_match_mode(self, test_client, session) -> None:
         _attach_tags_to_dag(session, DAG1_ID, ["tag-filter-a"])
         _attach_tags_to_dag(session, DAG2_ID, ["tag-filter-a", "tag-filter-b"])
         try:
@@ -655,7 +655,7 @@ class TestGetDagRuns:
             _detach_tags_from_dag(session, DAG1_ID)
             _detach_tags_from_dag(session, DAG2_ID)
 
-    def test_invalid_order_by_raises_400(self, test_client):
+    def test_invalid_order_by_raises_400(self, test_client) -> None:
         response = test_client.get("/dags/test_dag1/dagRuns?order_by=invalid")
         assert response.status_code == 400
         body = response.json()
@@ -664,11 +664,11 @@ class TestGetDagRuns:
             == "Ordering with 'invalid' is disallowed or the attribute does not exist on the model"
         )
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/dags/test_dag1/dagRuns?order_by=invalid")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/dags/test_dag1/dagRuns?order_by=invalid")
         assert response.status_code == 403
 
@@ -689,7 +689,7 @@ class TestGetDagRuns:
         ],
     )
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_return_correct_results_with_order_by(self, test_client, order_by, expected_order):
+    def test_return_correct_results_with_order_by(self, test_client, order_by, expected_order) -> None:
         # Test ascending order
 
         # +1 vs. the pre-masking baseline: resolving the Dag version for runs that carry conf,
@@ -722,7 +722,7 @@ class TestGetDagRuns:
         ],
     )
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_limit_and_offset(self, test_client, query_params, expected_dag_id_order):
+    def test_limit_and_offset(self, test_client, query_params, expected_dag_id_order) -> None:
         response = test_client.get("/dags/test_dag1/dagRuns", params=query_params)
         assert response.status_code == 200
         body = response.json()
@@ -777,7 +777,7 @@ class TestGetDagRuns:
             ),
         ],
     )
-    def test_bad_limit_and_offset(self, test_client, query_params, expected_detail):
+    def test_bad_limit_and_offset(self, test_client, query_params, expected_detail) -> None:
         response = test_client.get("/dags/test_dag1/dagRuns", params=query_params)
         assert response.status_code == 422
         assert response.json()["detail"] == expected_detail
@@ -792,7 +792,7 @@ class TestGetDagRuns:
         ],  # test with multiple ordering fields (alias, non-alias, datetime, non-datetime)
     )
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_cursor_pagination_first_two_page(self, test_client, order_by):
+    def test_cursor_pagination_first_two_page(self, test_client, order_by) -> None:
         """First page with cursor='' and second page fetched via the returned next_cursor."""
         response = test_client.get(
             "/dags/~/dagRuns",
@@ -825,7 +825,7 @@ class TestGetDagRuns:
         ["id", "dag_run_id", "logical_date", "-run_after"],
     )
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_cursor_pagination_returns_cursor_response(self, test_client, order_by):
+    def test_cursor_pagination_returns_cursor_response(self, test_client, order_by) -> None:
         """When cursor param is provided, response has cursor fields and a bounded total_entries."""
         response1 = test_client.get(
             "/dags/~/dagRuns",
@@ -856,7 +856,7 @@ class TestGetDagRuns:
         ["id", "dag_run_id", "logical_date", "-run_after"],
     )
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_cursor_pagination_forward_and_backward_consistency(self, test_client, order_by):
+    def test_cursor_pagination_forward_and_backward_consistency(self, test_client, order_by) -> None:
         """Walk all pages forward via next_cursor, then backward via previous_cursor, and compare."""
         total_runs = 4  # 4 dag runs are created by the setup fixture
         page_size = 2
@@ -910,7 +910,7 @@ class TestGetDagRuns:
 
     @mock.patch("airflow.api_fastapi.common.db.common.EXACT_COUNT_LIMIT", 2)
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_cursor_pagination_total_entries_capped(self, test_client):
+    def test_cursor_pagination_total_entries_capped(self, test_client) -> None:
         """With more matching runs than the cap, total_entries is reported as the cap."""
         response = test_client.get(
             "/dags/~/dagRuns",
@@ -923,7 +923,7 @@ class TestGetDagRuns:
         assert body["total_entries_limit"] == 2
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_cursor_pagination_invalid_token(self, test_client):
+    def test_cursor_pagination_invalid_token(self, test_client) -> None:
         response = test_client.get(
             "/dags/~/dagRuns",
             params={"cursor": "this-is-not-valid", "order_by": "id"},
@@ -931,7 +931,7 @@ class TestGetDagRuns:
         assert response.status_code == 400
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_cursor_pagination_nullable_sort_column_returns_all_rows(self, test_client, session):
+    def test_cursor_pagination_nullable_sort_column_returns_all_rows(self, test_client, session) -> None:
         """Cursor pagination sorted by a nullable column must not silently drop rows.
 
         With a NULL in the sort column, the keyset predicate and the ORDER BY can disagree
@@ -1279,14 +1279,14 @@ class TestGetDagRuns:
         ],
     )
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_filters(self, test_client, dag_id, query_params, expected_dag_id_list):
+    def test_filters(self, test_client, dag_id, query_params, expected_dag_id_list) -> None:
         response = test_client.get(f"/dags/{dag_id}/dagRuns", params=query_params)
         assert response.status_code == 200
         body = response.json()
         assert [each["dag_run_id"] for each in body["dag_runs"]] == expected_dag_id_list
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_partition_date_day_filters_use_timetable_timezone(self, test_client, dag_maker, session):
+    def test_partition_date_day_filters_use_timetable_timezone(self, test_client, dag_maker, session) -> None:
         dag_id = "test_partition_date_local_day"
         with dag_maker(
             dag_id=dag_id,
@@ -1327,7 +1327,7 @@ class TestGetDagRuns:
             "end_local_day",
         ]
 
-    def test_bad_filters(self, test_client):
+    def test_bad_filters(self, test_client) -> None:
         query_params = {
             "logical_date_gte": "invalid",
             "start_date_gte": "invalid",
@@ -1412,27 +1412,27 @@ class TestGetDagRuns:
             ("~", {"bundle_version": "does_not_exist"}, []),
         ],
     )
-    def test_filter_by_bundle_version(self, test_client, dag_id, query_params, expected_dag_run_ids):
+    def test_filter_by_bundle_version(self, test_client, dag_id, query_params, expected_dag_run_ids) -> None:
         response = test_client.get(f"/dags/{dag_id}/dagRuns", params=query_params)
         assert response.status_code == 200
         body = response.json()
         assert [each["dag_run_id"] for each in body["dag_runs"]] == expected_dag_run_ids
 
-    def test_invalid_state(self, test_client):
+    def test_invalid_state(self, test_client) -> None:
         response = test_client.get(f"/dags/{DAG1_ID}/dagRuns", params={"state": ["invalid"]})
         assert response.status_code == 422
         assert (
             response.json()["detail"] == f"Invalid value for state. Valid values are {', '.join(DagRunState)}"
         )
 
-    def test_invalid_dag_version(self, test_client):
+    def test_invalid_dag_version(self, test_client) -> None:
         response = test_client.get(f"/dags/{DAG1_ID}/dagRuns", params={"dag_version": ["invalid"]})
         assert response.status_code == 422
         body = response.json()
         assert body["detail"][0]["type"] == "int_parsing"
         assert "dag_version" in body["detail"][0]["loc"]
 
-    def test_list_across_all_dags_masks_only_relevant_runs(self, test_client, dag_maker, session):
+    def test_list_across_all_dags_masks_only_relevant_runs(self, test_client, dag_maker, session) -> None:
         with dag_maker(
             "test_dag_password_param_list",
             schedule=None,
@@ -1542,7 +1542,7 @@ class TestGetDagRuns:
 
 class TestListDagRunsBatch:
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_list_dag_runs_return_200(self, test_client, session):
+    def test_list_dag_runs_return_200(self, test_client, session) -> None:
         # +5 vs. the pre-masking baseline: the runs here carry conf, so each needs its Dag
         # version resolved to find password-format keys (runs without conf skip this).
         with assert_queries_count(10):
@@ -1555,15 +1555,15 @@ class TestListDagRunsBatch:
             expected = get_dag_run_dict(run)
             assert each == expected
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.post("/dags/~/dagRuns/list", json={})
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.post("/dags/~/dagRuns/list", json={})
         assert response.status_code == 403
 
-    def test_list_dag_runs_with_invalid_dag_id(self, test_client):
+    def test_list_dag_runs_with_invalid_dag_id(self, test_client) -> None:
         response = test_client.post("/dags/invalid/dagRuns/list", json={})
         assert response.status_code == 422
         body = response.json()
@@ -1595,7 +1595,7 @@ class TestListDagRunsBatch:
         assert response.status_code == status_code
         assert set([each["dag_run_id"] for each in response.json()["dag_runs"]]) == set(expected_dag_id_list)
 
-    def test_invalid_order_by_raises_400(self, test_client):
+    def test_invalid_order_by_raises_400(self, test_client) -> None:
         response = test_client.post("/dags/~/dagRuns/list", json={"order_by": "invalid"})
         assert response.status_code == 400
         body = response.json()
@@ -1622,7 +1622,7 @@ class TestListDagRunsBatch:
         ],
     )
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_dag_runs_ordering(self, test_client, order_by, expected_order):
+    def test_dag_runs_ordering(self, test_client, order_by, expected_order) -> None:
         # Test ascending order
         response = test_client.post("/dags/~/dagRuns/list", json={"order_by": order_by})
         assert response.status_code == 200
@@ -1650,7 +1650,7 @@ class TestListDagRunsBatch:
         ],
     )
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_limit_and_offset(self, test_client, post_body, expected_dag_id_order):
+    def test_limit_and_offset(self, test_client, post_body, expected_dag_id_order) -> None:
         response = test_client.post("/dags/~/dagRuns/list", json=post_body)
         assert response.status_code == 200
         body = response.json()
@@ -1705,7 +1705,7 @@ class TestListDagRunsBatch:
             ),
         ],
     )
-    def test_bad_limit_and_offset(self, test_client, post_body, expected_detail):
+    def test_bad_limit_and_offset(self, test_client, post_body, expected_detail) -> None:
         response = test_client.post("/dags/~/dagRuns/list", json=post_body)
         assert response.status_code == 422
         assert response.json()["detail"] == expected_detail
@@ -1770,13 +1770,13 @@ class TestListDagRunsBatch:
         ],
     )
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_filters(self, test_client, post_body, expected_dag_id_list):
+    def test_filters(self, test_client, post_body, expected_dag_id_list) -> None:
         response = test_client.post("/dags/~/dagRuns/list", json=post_body)
         assert response.status_code == 200
         body = response.json()
         assert [each["dag_run_id"] for each in body["dag_runs"]] == expected_dag_id_list
 
-    def test_bad_filters(self, test_client):
+    def test_bad_filters(self, test_client) -> None:
         post_body = {
             "logical_date_gte": "invalid",
             "start_date_gte": "invalid",
@@ -1869,7 +1869,7 @@ class TestListDagRunsBatch:
             ),
         ],
     )
-    def test_invalid_state(self, test_client, post_body, expected_response):
+    def test_invalid_state(self, test_client, post_body, expected_response) -> None:
         response = test_client.post("/dags/~/dagRuns/list", json=post_body)
         assert response.status_code == 422
         assert response.json()["detail"] == expected_response
@@ -2115,11 +2115,11 @@ class TestPatchDagRun:
 
         assert session.scalars(deadline_query).one().id == replacement_id
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.patch("/dags/dag_1/dagRuns/run_1", json={})
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.patch("/dags/dag_1/dagRuns/run_1", json={})
         assert response.status_code == 403
 
@@ -2185,7 +2185,7 @@ class TestPatchDagRun:
             assert response_json.get(key) == value
         _check_dag_run_note(session, DAG1_RUN1_ID, note_data)
 
-    def test_patch_dag_run_not_found(self, test_client):
+    def test_patch_dag_run_not_found(self, test_client) -> None:
         response = test_client.patch(
             f"/dags/{DAG1_ID}/dagRuns/invalid",
             json={"state": DagRunState.SUCCESS},
@@ -2194,7 +2194,7 @@ class TestPatchDagRun:
         body = response.json()
         assert body["detail"] == "The DagRun with dag_id: `test_dag1` and run_id: `invalid` was not found"
 
-    def test_patch_dag_run_bad_request(self, test_client):
+    def test_patch_dag_run_bad_request(self, test_client) -> None:
         response = test_client.patch(f"/dags/{DAG1_ID}/dagRuns/{DAG1_RUN1_ID}", json={"state": "running"})
         assert response.status_code == 422
         body = response.json()
@@ -2349,7 +2349,7 @@ class TestPatchDagRun:
         assert listener.state[0] is TaskInstanceState.SUCCESS
         assert listener.state[1] is DagRunState.SUCCESS
 
-    def test_patch_response_masks_password_conf(self, test_client, dag_maker, session):
+    def test_patch_response_masks_password_conf(self, test_client, dag_maker, session) -> None:
         with dag_maker(
             "test_dag_password_patch",
             schedule=None,
@@ -2379,18 +2379,18 @@ class TestPatchDagRun:
 
 
 class TestDeleteDagRun:
-    def test_delete_dag_run(self, test_client, session):
+    def test_delete_dag_run(self, test_client, session) -> None:
         response = test_client.delete(f"/dags/{DAG1_ID}/dagRuns/{DAG1_RUN1_ID}")
         assert response.status_code == 204
         _check_last_log(session, dag_id=DAG1_ID, event="delete_dag_run", logical_date=None)
 
-    def test_delete_dag_run_not_found(self, test_client):
+    def test_delete_dag_run_not_found(self, test_client) -> None:
         response = test_client.delete(f"/dags/{DAG1_ID}/dagRuns/invalid")
         assert response.status_code == 404
         body = response.json()
         assert body["detail"] == "The DagRun with dag_id: `test_dag1` and run_id: `invalid` was not found"
 
-    def test_delete_dag_run_in_running_state(self, test_client, dag_maker, session):
+    def test_delete_dag_run_in_running_state(self, test_client, dag_maker, session) -> None:
         with dag_maker(dag_id="test_running_dag"):
             EmptyOperator(task_id="t1")
 
@@ -2407,11 +2407,11 @@ class TestDeleteDagRun:
             "cannot be deleted in running state"
         )
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.delete(f"/dags/{DAG1_ID}/dagRuns/invalid")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.delete(f"/dags/{DAG1_ID}/dagRuns/invalid")
         assert response.status_code == 403
 
@@ -2715,19 +2715,19 @@ class TestGetDagRunAssetTriggerEvents:
         [returned_event] = response.json()["asset_events"]
         assert sorted(run["dag_id"] for run in returned_event["created_dagruns"]) == expected_run_dags
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(
             "/dags/TEST_DAG_ID/dagRuns/TEST_DAG_RUN_ID/upstreamAssetEvents",
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(
             "/dags/TEST_DAG_ID/dagRuns/TEST_DAG_RUN_ID/upstreamAssetEvents"
         )
         assert response.status_code == 403
 
-    def test_should_respond_404(self, test_client):
+    def test_should_respond_404(self, test_client) -> None:
         response = test_client.get(
             "/dags/invalid-id/dagRuns/invalid-run-id/upstreamAssetEvents",
         )
@@ -2740,7 +2740,7 @@ class TestGetDagRunAssetTriggerEvents:
 
 class TestClearDagRun:
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_clear_dag_run(self, test_client, session):
+    def test_clear_dag_run(self, test_client, session) -> None:
         response = test_client.post(
             f"/dags/{DAG1_ID}/dagRuns/{DAG1_RUN1_ID}/clear",
             json={"dry_run": False},
@@ -2768,7 +2768,7 @@ class TestClearDagRun:
         ],
     )
     @pytest.mark.parametrize("keep_task_state", [False, True])
-    def test_clear_dag_run_task_state(self, test_client, session, url, extra_body, keep_task_state):
+    def test_clear_dag_run_task_state(self, test_client, session, url, extra_body, keep_task_state) -> None:
         tis = session.scalars(
             select(TaskInstance).where(TaskInstance.dag_id == DAG1_ID, TaskInstance.run_id == DAG1_RUN1_ID)
         ).all()
@@ -2793,7 +2793,7 @@ class TestClearDagRun:
         assert sorted(remaining) == (sorted(ti.task_id for ti in tis) if keep_task_state else [])
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_clear_dag_run_whose_dag_version_was_deleted(self, test_client, session):
+    def test_clear_dag_run_whose_dag_version_was_deleted(self, test_client, session) -> None:
         """A run that kept its bundle version after ``airflow db clean`` removed its Dag version."""
         session.execute(
             update(DagRun)
@@ -2809,14 +2809,14 @@ class TestClearDagRun:
         assert response.status_code == 200
         assert response.json()["state"] == "queued"
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.post(
             f"/dags/{DAG1_ID}/dagRuns/{DAG1_RUN1_ID}/clear",
             json={"dry_run": False},
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.post(
             f"/dags/{DAG1_ID}/dagRuns/{DAG1_RUN1_ID}/clear",
             json={"dry_run": False},
@@ -2839,7 +2839,7 @@ class TestClearDagRun:
         ],
     )
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_clear_dag_run_applies_note(self, test_client, session, body, expected_note):
+    def test_clear_dag_run_applies_note(self, test_client, session, body, expected_note) -> None:
         """``note`` in the clear body writes to the Dag Run; ``None`` / unset leaves it alone."""
         response = test_client.post(f"/dags/{DAG1_ID}/dagRuns/{DAG1_RUN1_ID}/clear", json=body)
         assert response.status_code == 200
@@ -2850,7 +2850,7 @@ class TestClearDagRun:
         assert dag_run.note == expected_note
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_clear_dag_run_dry_run_does_not_apply_note(self, test_client, session):
+    def test_clear_dag_run_dry_run_does_not_apply_note(self, test_client, session) -> None:
         """``note`` is ignored on dry-run (no side effects)."""
         response = test_client.post(
             f"/dags/{DAG1_ID}/dagRuns/{DAG1_RUN1_ID}/clear",
@@ -2872,7 +2872,7 @@ class TestClearDagRun:
         ],
     )
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_clear_dag_run_dry_run(self, test_client, session, body, dag_run_id, expected_state):
+    def test_clear_dag_run_dry_run(self, test_client, session, body, dag_run_id, expected_state) -> None:
         response = test_client.post(f"/dags/{DAG1_ID}/dagRuns/{dag_run_id}/clear", json=body)
         assert response.status_code == 200
         body = response.json()
@@ -2892,7 +2892,7 @@ class TestClearDagRun:
         assert logs == 0
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_clear_dag_run_dry_run_reports_loop_coordinates(self, test_client, dag_maker, session):
+    def test_clear_dag_run_dry_run_reports_loop_coordinates(self, test_client, dag_maker, session) -> None:
         @task_group
         def body():
             EmptyOperator(task_id="work")
@@ -2926,7 +2926,7 @@ class TestClearDagRun:
         )
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_clear_dag_run_dry_run_response_has_full_task_instance_fields(self, test_client):
+    def test_clear_dag_run_dry_run_response_has_full_task_instance_fields(self, test_client) -> None:
         """Regression test: dry-run response must include all TaskInstanceResponse fields.
 
         Previously, dag.clear(dry_run=True) returned raw ORM objects without eager-loaded
@@ -2979,13 +2979,13 @@ class TestClearDagRun:
         assert ti["dag_id"] == DAG1_ID
         assert "rendered_fields" in ti
 
-    def test_clear_dag_run_not_found(self, test_client):
+    def test_clear_dag_run_not_found(self, test_client) -> None:
         response = test_client.post(f"/dags/{DAG1_ID}/dagRuns/invalid/clear", json={"dry_run": False})
         assert response.status_code == 404
         body = response.json()
         assert body["detail"] == "The DagRun with dag_id: `test_dag1` and run_id: `invalid` was not found"
 
-    def test_clear_dag_run_unprocessable_entity(self, test_client):
+    def test_clear_dag_run_unprocessable_entity(self, test_client) -> None:
         response = test_client.post(f"/dags/{DAG1_ID}/dagRuns/{DAG1_RUN1_ID}/clear")
         assert response.status_code == 422
         body = response.json()
@@ -2993,7 +2993,7 @@ class TestClearDagRun:
         assert body["detail"][0]["loc"][0] == "body"
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_clear_dag_run_only_new_dry_run(self, test_client, session):
+    def test_clear_dag_run_only_new_dry_run(self, test_client, session) -> None:
         """Test that only_new dry_run returns 0 new tasks when all tasks already have TIs.
 
         The new implementation uses TI-existence checks rather than DAG version comparison.
@@ -3017,7 +3017,7 @@ class TestClearDagRun:
 
     @mock.patch("airflow.serialization.definitions.dag.SerializedDAG.clear")
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_clear_dag_run_only_new_non_dry_run(self, mock_clear, test_client, session):
+    def test_clear_dag_run_only_new_non_dry_run(self, mock_clear, test_client, session) -> None:
         """Test that only_new non-dry_run clears and returns a DAGRunResponse."""
         mock_clear.return_value = 2
         response = test_client.post(
@@ -3044,7 +3044,7 @@ class TestClearDagRun:
             logical_date=None,
         )
 
-    def test_clear_dag_run_only_new_and_only_failed_mutually_exclusive(self, test_client):
+    def test_clear_dag_run_only_new_and_only_failed_mutually_exclusive(self, test_client) -> None:
         """Test that only_new and only_failed cannot both be True."""
         response = test_client.post(
             f"/dags/{DAG1_ID}/dagRuns/{DAG1_RUN1_ID}/clear",
@@ -3052,7 +3052,7 @@ class TestClearDagRun:
         )
         assert response.status_code == 422
 
-    def test_single_run_clear_response_masks_password_conf(self, test_client, dag_maker, session):
+    def test_single_run_clear_response_masks_password_conf(self, test_client, dag_maker, session) -> None:
         with dag_maker(
             "test_dag_password_clear",
             schedule=None,
@@ -3090,7 +3090,7 @@ class TestBulkClearDagRuns:
         autospec=True,
         wraps=attach_dag_versions_to_runs,
     )
-    def test_clear_dag_runs_includes_archived_attempt_versions(self, mock_attach, dag_maker, session):
+    def test_clear_dag_runs_includes_archived_attempt_versions(self, mock_attach, dag_maker, session) -> None:
         run_id_a, old_a, new_a = _create_bundled_run_with_history(
             "test_bulk_clear_prefetch_history_a", dag_maker, session
         )
@@ -3124,7 +3124,7 @@ class TestBulkClearDagRuns:
         assert len(mock_attach.call_args.args[0]) == 2
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_bulk_clear_specific_dag(self, test_client, session):
+    def test_bulk_clear_specific_dag(self, test_client, session) -> None:
         """Specific dag_id in URL, dag_run_id in body — clears both runs and queues them."""
         response = test_client.post(
             f"/dags/{DAG1_ID}/clearDagRuns",
@@ -3143,7 +3143,7 @@ class TestBulkClearDagRuns:
             assert run["dag_id"] == DAG1_ID
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_bulk_clear_wildcard_across_dags(self, test_client, session):
+    def test_bulk_clear_wildcard_across_dags(self, test_client, session) -> None:
         """``~`` URL with per-entity dag_id — clears runs across Dags in one call."""
         response = test_client.post(
             "/dags/~/clearDagRuns",
@@ -3164,7 +3164,7 @@ class TestBulkClearDagRuns:
             assert run["state"] == "queued"
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_bulk_clear_dry_run_collects_affected_tis_across_runs(self, test_client, session):
+    def test_bulk_clear_dry_run_collects_affected_tis_across_runs(self, test_client, session) -> None:
         """Dry-run returns the union of affected TIs across the listed runs without mutating state."""
         response = test_client.post(
             f"/dags/{DAG1_ID}/clearDagRuns",
@@ -3186,7 +3186,7 @@ class TestBulkClearDagRuns:
         assert dag_run.state == DAG1_RUN1_STATE
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_bulk_clear_dry_run_only_failed_filters(self, test_client):
+    def test_bulk_clear_dry_run_only_failed_filters(self, test_client) -> None:
         """``only_failed=True`` shrinks the dry-run preview to failed TIs only."""
         response = test_client.post(
             f"/dags/{DAG1_ID}/clearDagRuns",
@@ -3202,7 +3202,7 @@ class TestBulkClearDagRuns:
         assert body["total_entries"] == 1
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_bulk_clear_applies_note_to_each_run(self, test_client, session):
+    def test_bulk_clear_applies_note_to_each_run(self, test_client, session) -> None:
         """``note`` in the body is applied to every cleared run in the same transaction."""
         response = test_client.post(
             f"/dags/{DAG1_ID}/clearDagRuns",
@@ -3218,7 +3218,7 @@ class TestBulkClearDagRuns:
             assert dag_run.note == "bulk cleared by test"
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_bulk_clear_wildcard_rejects_missing_dag_id(self, test_client):
+    def test_bulk_clear_wildcard_rejects_missing_dag_id(self, test_client) -> None:
         """``~`` URL requires every entry to carry a concrete dag_id; 400 otherwise."""
         response = test_client.post(
             "/dags/~/clearDagRuns",
@@ -3231,7 +3231,7 @@ class TestBulkClearDagRuns:
         assert DAG1_RUN1_ID in response.json()["detail"]
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_bulk_clear_specific_url_rejects_mismatched_dag_id(self, test_client):
+    def test_bulk_clear_specific_url_rejects_mismatched_dag_id(self, test_client) -> None:
         """When the URL has a specific dag_id, mismatched per-entity dag_id is rejected."""
         response = test_client.post(
             f"/dags/{DAG1_ID}/clearDagRuns",
@@ -3243,7 +3243,7 @@ class TestBulkClearDagRuns:
         assert response.status_code == 400
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_bulk_clear_missing_run_returns_404(self, test_client):
+    def test_bulk_clear_missing_run_returns_404(self, test_client) -> None:
         response = test_client.post(
             f"/dags/{DAG1_ID}/clearDagRuns",
             json={
@@ -3254,7 +3254,7 @@ class TestBulkClearDagRuns:
         assert response.status_code == 404
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_bulk_clear_rejects_only_new_with_only_failed(self, test_client):
+    def test_bulk_clear_rejects_only_new_with_only_failed(self, test_client) -> None:
         """``only_new`` and ``only_failed`` are mutually exclusive at the body validator level."""
         response = test_client.post(
             f"/dags/{DAG1_ID}/clearDagRuns",
@@ -3267,14 +3267,14 @@ class TestBulkClearDagRuns:
         )
         assert response.status_code == 422
 
-    def test_bulk_clear_unauthenticated_returns_401(self, unauthenticated_test_client):
+    def test_bulk_clear_unauthenticated_returns_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.post(
             f"/dags/{DAG1_ID}/clearDagRuns",
             json={"dry_run": False, "dag_runs": [{"dag_run_id": DAG1_RUN1_ID}]},
         )
         assert response.status_code == 401
 
-    def test_bulk_clear_unauthorized_returns_403(self, unauthorized_test_client):
+    def test_bulk_clear_unauthorized_returns_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.post(
             f"/dags/{DAG1_ID}/clearDagRuns",
             json={"dry_run": False, "dag_runs": [{"dag_run_id": DAG1_RUN1_ID}]},
@@ -3282,7 +3282,7 @@ class TestBulkClearDagRuns:
         assert response.status_code == 403
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_bulk_clear_rejects_unauthorized_dag_ids_from_request_body(self, test_client, session):
+    def test_bulk_clear_rejects_unauthorized_dag_ids_from_request_body(self, test_client, session) -> None:
         """A 403 at the route level if any entry references a Dag the user can't access; nothing is cleared."""
         restricted_bundle_name = "restricted-bundle-clear"
         restricted_team_name = "restricted-team-clear"
@@ -3369,7 +3369,7 @@ class TestClearDagRunOnlyNew:
 
         return {"dag_id": dag_id, "run_id": "run_v1"}
 
-    def test_only_new_dry_run_identifies_new_task(self, test_client, dag_two_versions):
+    def test_only_new_dry_run_identifies_new_task(self, test_client, dag_two_versions) -> None:
         """Dry-run with only_new=True must identify tasks added in the latest version."""
         dag_id = dag_two_versions["dag_id"]
         run_id = dag_two_versions["run_id"]
@@ -3383,7 +3383,7 @@ class TestClearDagRunOnlyNew:
         assert body["total_entries"] == 1
         assert body["task_instances"][0]["task_id"] == "task_b"
 
-    def test_only_new_creates_task_instance_in_db(self, test_client, session, dag_two_versions):
+    def test_only_new_creates_task_instance_in_db(self, test_client, session, dag_two_versions) -> None:
         """Non-dry-run with only_new=True must create a TI for task_b in the DB."""
         dag_id = dag_two_versions["dag_id"]
         run_id = dag_two_versions["run_id"]
@@ -3407,7 +3407,7 @@ class TestClearDagRunOnlyNew:
         }
         assert "task_b" in task_ids, "task_b TI was not created after only_new clear"
 
-    def test_only_new_skips_task_that_already_has_ti(self, test_client, dag_two_versions):
+    def test_only_new_skips_task_that_already_has_ti(self, test_client, dag_two_versions) -> None:
         """Tasks with an existing TI must NOT appear in the only_new preview, regardless of version.
 
         This verifies the TI-existence check: even though task_b was added in v2, once its TI
@@ -3487,7 +3487,7 @@ class TestBulkClearDagRunsPartitionSelector:
             "run_c_id": "partition_run_c",
         }
 
-    def test_partition_key_selector_clears_matching_run(self, test_client, session, partition_dag):
+    def test_partition_key_selector_clears_matching_run(self, test_client, session, partition_dag) -> None:
         """partition_key selector resolves the matching run and clears it (state → queued)."""
         dag_id = partition_dag["dag_id"]
         response = test_client.post(
@@ -3506,7 +3506,7 @@ class TestBulkClearDagRunsPartitionSelector:
             state = session.scalar(select(DagRun.state).where(DagRun.run_id == run_id))
             assert state == DagRunState.SUCCESS
 
-    def test_partition_date_window_inclusive_end(self, test_client, session, partition_dag):
+    def test_partition_date_window_inclusive_end(self, test_client, session, partition_dag) -> None:
         """
         Window [Jan 1, Jan 2] must include runs with partition_date on Jan 1 and Jan 2
         but exclude Jan 3 (cap-boundary pair: end==Jan 2 included, end+1==Jan 3 excluded).
@@ -3532,7 +3532,7 @@ class TestBulkClearDagRunsPartitionSelector:
         state_c = session.scalar(select(DagRun.state).where(DagRun.run_id == partition_dag["run_c_id"]))
         assert state_c == DagRunState.SUCCESS
 
-    def test_partition_date_end_boundary_excludes_next_day(self, test_client, session, partition_dag):
+    def test_partition_date_end_boundary_excludes_next_day(self, test_client, session, partition_dag) -> None:
         """Upper bound is inclusive: run on end datetime is included, run after end is not."""
         dag_id = partition_dag["dag_id"]
         # Window: start=Jan 1, end=Jan 1T00:00Z → only run_a selected (run_b on Jan 2 excluded)
@@ -3549,7 +3549,7 @@ class TestBulkClearDagRunsPartitionSelector:
         affected_run_ids = {ti["dag_run_id"] for ti in body["task_instances"]}
         assert affected_run_ids == {partition_dag["run_a_id"]}
 
-    def test_partition_selector_dry_run_does_not_write(self, test_client, session, partition_dag):
+    def test_partition_selector_dry_run_does_not_write(self, test_client, session, partition_dag) -> None:
         """dry_run=True returns affected TIs without modifying run state."""
         dag_id = partition_dag["dag_id"]
         response = test_client.post(
@@ -3606,7 +3606,7 @@ class TestBulkClearDagRunsPartitionSelector:
             ),
         ],
     )
-    def test_invalid_selector_combination_returns_422(self, test_client, partition_dag, build_body):
+    def test_invalid_selector_combination_returns_422(self, test_client, partition_dag, build_body) -> None:
         """Invalid selector combinations must be rejected with 422."""
         response = test_client.post(
             f"/dags/{partition_dag['dag_id']}/clearDagRuns",
@@ -3614,7 +3614,7 @@ class TestBulkClearDagRunsPartitionSelector:
         )
         assert response.status_code == 422
 
-    def test_wildcard_dag_id_with_partition_selector_returns_400(self, test_client, partition_dag):
+    def test_wildcard_dag_id_with_partition_selector_returns_400(self, test_client, partition_dag) -> None:
         """'~' dag_id + partition selector must be rejected with 400 (timetable unknown)."""
         response = test_client.post(
             "/dags/~/clearDagRuns",
@@ -3638,7 +3638,7 @@ class TestBulkClearDagRunsPartitionSelector:
         )
         assert response.status_code == 403
 
-    def test_partition_key_no_match_returns_200_empty(self, test_client, session, partition_dag):
+    def test_partition_key_no_match_returns_200_empty(self, test_client, session, partition_dag) -> None:
         """A partition_key matching no run returns 200 with an empty result, not 404."""
         dag_id = partition_dag["dag_id"]
         response = test_client.post(
@@ -3824,7 +3824,7 @@ class TestClearPartitions:
         run_a = session.scalar(select(DagRun).where(DagRun.run_id == info["run_a_id"]))
         assert run_a.partition_key == "key-a"  # unchanged
 
-    def test_clear_task_instances_non_dry_run(self, test_client, session, partitioned_dag_with_runs):
+    def test_clear_task_instances_non_dry_run(self, test_client, session, partitioned_dag_with_runs) -> None:
         """clear_task_instances=True clears TIs and reports the count."""
         info = partitioned_dag_with_runs
         # run_a has 2 TIs (task_x and task_y)
@@ -3903,7 +3903,7 @@ class TestClearPartitions:
         )
         assert response.status_code == 401
 
-    def test_unauthorized_returns_403(self, unauthorized_test_client, partitioned_dag_with_runs):
+    def test_unauthorized_returns_403(self, unauthorized_test_client, partitioned_dag_with_runs) -> None:
         """Unauthorized user must return 403."""
         info = partitioned_dag_with_runs
         response = unauthorized_test_client.post(
@@ -4262,14 +4262,14 @@ class TestTriggerDagRun:
 
         _check_last_log(session, dag_id=DAG1_ID, event="trigger_dag_run", logical_date=None)
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.post(
             f"/dags/{DAG1_ID}/dagRuns",
             json={},
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.post(
             f"/dags/{DAG1_ID}/dagRuns",
             json={},
@@ -4372,7 +4372,7 @@ class TestTriggerDagRun:
             ),
         ],
     )
-    def test_invalid_data(self, test_client, post_body, expected_detail):
+    def test_invalid_data(self, test_client, post_body, expected_detail) -> None:
         if isinstance(post_body, dict):
             now = timezone.utcnow().isoformat()
             post_body["logical_date"] = now
@@ -4387,7 +4387,7 @@ class TestTriggerDagRun:
             ("__type", {"nested": {"__type": "datetime", "__var": 0.0}}),
         ],
     )
-    def test_trigger_dag_run_rejects_reserved_conf_keys(self, test_client, session, key, conf):
+    def test_trigger_dag_run_rejects_reserved_conf_keys(self, test_client, session, key, conf) -> None:
         count_runs = select(func.count()).select_from(DagRun).where(DagRun.dag_id == DAG1_ID)
         runs_before = session.scalar(count_runs)
         response = test_client.post(f"/dags/{DAG1_ID}/dagRuns", json={"conf": conf, "logical_date": None})
@@ -4398,13 +4398,13 @@ class TestTriggerDagRun:
         assert session.scalar(count_runs) == runs_before
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_trigger_dag_run_keeps_json_string_conf_value(self, test_client):
+    def test_trigger_dag_run_keeps_json_string_conf_value(self, test_client) -> None:
         conf = {"nested": json.dumps({"__type": "datetime", "__var": 0.0})}
         response = test_client.post(f"/dags/{DAG1_ID}/dagRuns", json={"conf": conf, "logical_date": None})
         assert response.status_code == 200
         assert response.json()["conf"] == conf
 
-    def test_post_dag_runs_with_empty_payload(self, test_client):
+    def test_post_dag_runs_with_empty_payload(self, test_client) -> None:
         response = test_client.post(
             f"/dags/{DAG1_ID}/dagRuns", data={}, headers={"Content-Type": "application/json"}
         )
@@ -4430,7 +4430,7 @@ class TestTriggerDagRun:
         assert response.json() == {"detail": error_message}
 
     @mock.patch("airflow.serialization.definitions.dag.SerializedDAG.create_dagrun")
-    def test_dagrun_creation_non_validation_error_propagates(self, mock_create_dagrun, test_client):
+    def test_dagrun_creation_non_validation_error_propagates(self, mock_create_dagrun, test_client) -> None:
         """
         Non-ParamValidationError exceptions from create_dagrun() must not be swallowed.
 
@@ -4445,7 +4445,7 @@ class TestTriggerDagRun:
         with pytest.raises(RuntimeError, match="boom"):
             test_client.post(f"/dags/{DAG1_ID}/dagRuns", json={"logical_date": now})
 
-    def test_should_respond_404_if_a_dag_is_inactive(self, test_client, session, testing_dag_bundle):
+    def test_should_respond_404_if_a_dag_is_inactive(self, test_client, session, testing_dag_bundle) -> None:
         now = timezone.utcnow().isoformat()
         self._dags_for_trigger_tests(session)
         response = test_client.post("/dags/inactive/dagRuns", json={"logical_date": now})
@@ -4462,7 +4462,7 @@ class TestTriggerDagRun:
             == "Dag with dag_id: 'import_errors' has import errors and cannot be triggered"
         )
 
-    def test_should_respond_400_if_manual_runs_denied(self, test_client, session, dag_maker):
+    def test_should_respond_400_if_manual_runs_denied(self, test_client, session, dag_maker) -> None:
         now = timezone.utcnow().isoformat()
         dag_id = "allowed_scheduled"
         with dag_maker(
@@ -4481,7 +4481,7 @@ class TestTriggerDagRun:
 
     @time_machine.travel(timezone.utcnow(), tick=False)
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_should_response_409_for_duplicate_logical_date(self, test_client):
+    def test_should_response_409_for_duplicate_logical_date(self, test_client) -> None:
         RUN_ID_1 = "random_1"
         RUN_ID_2 = "random_2"
         now = from_datetime_to_zulu(timezone.utcnow())
@@ -4555,7 +4555,7 @@ class TestTriggerDagRun:
             == "Value error, Either both data_interval_start and data_interval_end must be provided or both must be None"
         )
 
-    def test_raises_validation_error_for_invalid_params(self, test_client):
+    def test_raises_validation_error_for_invalid_params(self, test_client) -> None:
         now = timezone.utcnow().isoformat()
         response = test_client.post(
             f"/dags/{DAG2_ID}/dagRuns",
@@ -4564,13 +4564,13 @@ class TestTriggerDagRun:
         assert response.status_code == 400
         assert "Invalid input for param validated_number" in response.json()["detail"]
 
-    def test_response_404(self, test_client):
+    def test_response_404(self, test_client) -> None:
         now = timezone.utcnow().isoformat()
         response = test_client.post("/dags/randoms/dagRuns", json={"logical_date": now})
         assert response.status_code == 404
         assert response.json()["detail"] == "Dag with dag_id: 'randoms' not found"
 
-    def test_response_409(self, test_client):
+    def test_response_409(self, test_client) -> None:
         now = timezone.utcnow().isoformat()
         response = test_client.post(
             f"/dags/{DAG1_ID}/dagRuns", json={"dag_run_id": DAG1_RUN1_ID, "logical_date": now}
@@ -4588,7 +4588,7 @@ class TestTriggerDagRun:
             pytest.param(False, DagSchedulingState.PAUSED, id="leave-paused"),
         ],
     )
-    def test_trigger_paused_dag_with_drain_dag(self, test_client, session, drain_dag, expected_state):
+    def test_trigger_paused_dag_with_drain_dag(self, test_client, session, drain_dag, expected_state) -> None:
         session.execute(update(DagModel).where(DagModel.dag_id == DAG1_ID).values(is_paused=True))
         session.commit()
 
@@ -4601,7 +4601,7 @@ class TestTriggerDagRun:
         session.expire_all()
         assert session.get(DagModel, DAG1_ID).scheduling_state == expected_state
 
-    def test_trigger_rejects_null_drain_dag(self, test_client):
+    def test_trigger_rejects_null_drain_dag(self, test_client) -> None:
         response = test_client.post(
             f"/dags/{DAG1_ID}/dagRuns", json={"logical_date": None, "drain_dag": None}
         )
@@ -4654,7 +4654,7 @@ class TestTriggerDagRun:
         assert session.get(DagModel, DAG1_ID).scheduling_state == DagSchedulingState.PAUSED
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_should_respond_200_with_null_logical_date(self, test_client):
+    def test_should_respond_200_with_null_logical_date(self, test_client) -> None:
         response = test_client.post(
             f"/dags/{DAG1_ID}/dagRuns",
             json={"logical_date": None},
@@ -4687,7 +4687,7 @@ class TestTriggerDagRun:
         }
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_should_generate_unique_run_id_for_scheduled_dag(self, dag_maker, test_client, session):
+    def test_should_generate_unique_run_id_for_scheduled_dag(self, dag_maker, test_client, session) -> None:
         "Ensure manual triggers on scheduled DAGs don't conflict on run_id"
         scheduled_dag_id = "test_scheduled_dag"
         with dag_maker(
@@ -4779,7 +4779,7 @@ class TestTriggerDagRun:
         assert run.dag_id == custom_dag_id
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_trigger_dag_run_with_bundle_version(self, test_client, session, dag_maker):
+    def test_trigger_dag_run_with_bundle_version(self, test_client, session, dag_maker) -> None:
         """Test triggering a DAG run with a specific bundle version."""
         from tests_common.test_utils.dag import sync_dag_to_db
 
@@ -4893,7 +4893,7 @@ class TestTriggerDagRun:
         assert response.status_code == 200
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_trigger_dag_run_bundle_version_uses_v1_timetable(self, test_client, session, dag_maker):
+    def test_trigger_dag_run_bundle_version_uses_v1_timetable(self, test_client, session, dag_maker) -> None:
         """Triggering with bundle_version='v1' must derive data_interval from v1's timetable, not v2's."""
         from tests_common.test_utils.dag import sync_dag_to_db
 
@@ -4977,7 +4977,7 @@ class TestTriggerDagRun:
         assert response.status_code == 400
         assert response.json()["detail"] == f"Dag with dag_id: '{dag_id}' does not allow manual runs"
 
-    def test_should_respond_400_when_partition_key_given_for_non_partitioned_dag(self, test_client):
+    def test_should_respond_400_when_partition_key_given_for_non_partitioned_dag(self, test_client) -> None:
         """Passing partition_key to a non-partitioned Dag via REST trigger must return 400, not 500.
 
         The validation happens in TriggerDAGRunPostBody.validate_context(), which is now called
@@ -5045,7 +5045,7 @@ class TestTriggerDagRun:
         )
         assert response.status_code == 200
 
-    def test_should_respond_400_when_empty_partition_key(self, test_client):
+    def test_should_respond_400_when_empty_partition_key(self, test_client) -> None:
         """An empty partition_key must return 400, not 500."""
         now = timezone.utcnow().isoformat()
         response = test_client.post(
@@ -5059,7 +5059,7 @@ class TestTriggerDagRun:
         )
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_should_respond_400_when_over_length_partition_key(self, dag_maker, test_client, session):
+    def test_should_respond_400_when_over_length_partition_key(self, dag_maker, test_client, session) -> None:
         """A partition_key exceeding 250 characters must return 400, not 500."""
         partitioned_dag_id = "test_over_length_partition_key"
         with dag_maker(
@@ -5102,7 +5102,7 @@ class TestTriggerDagRun:
         assert response.status_code == 200
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_trigger_partitioned_dag_populates_partition_date(self, dag_maker, test_client, session):
+    def test_trigger_partitioned_dag_populates_partition_date(self, dag_maker, test_client, session) -> None:
         """Triggering a CronPartitionTimetable Dag with a valid key populates partition_date on the run.
 
         Regression guard: before this fix partition_date was NULL for manually triggered runs even
@@ -5133,7 +5133,7 @@ class TestTriggerDagRun:
         assert dag_run.partition_date == datetime(2025, 6, 1, 0, 0, 0, tzinfo=timezone.utc)
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_trigger_partitioned_dag_invalid_key_returns_400(self, dag_maker, test_client, session):
+    def test_trigger_partitioned_dag_invalid_key_returns_400(self, dag_maker, test_client, session) -> None:
         """An invalid partition_key for a CronPartitionTimetable Dag must return HTTP 400."""
         partitioned_dag_id = "test_trigger_invalid_partition_key"
         with dag_maker(
@@ -5181,7 +5181,7 @@ class TestTriggerDagRun:
         assert dag_run.partition_key == "arbitrary-key"
         assert dag_run.partition_date is None
 
-    def test_trigger_response_masks_password_conf(self, test_client, dag_maker):
+    def test_trigger_response_masks_password_conf(self, test_client, dag_maker) -> None:
         with dag_maker(
             "test_dag_password_trigger",
             schedule=None,
@@ -5202,7 +5202,7 @@ class TestTriggerDagRun:
 
 class TestResolveRunOnLatestVersion:
     @pytest.mark.parametrize("explicit_value", [True, False])
-    def test_explicit_value_takes_precedence(self, explicit_value, dag_maker, session):
+    def test_explicit_value_takes_precedence(self, explicit_value, dag_maker, session) -> None:
         """Explicit value always wins, regardless of DAG or global config."""
 
         with dag_maker("test_resolver_explicit", serialized=True, session=session):
@@ -5211,7 +5211,7 @@ class TestResolveRunOnLatestVersion:
         result = resolve_run_on_latest_version(explicit_value, "test_resolver_explicit", session)
         assert result is explicit_value
 
-    def test_dag_level_takes_precedence_over_global(self, dag_maker, session):
+    def test_dag_level_takes_precedence_over_global(self, dag_maker, session) -> None:
         """DAG-level rerun_with_latest_version=True takes precedence over global False."""
 
         with dag_maker("test_resolver_dag", serialized=True, session=session, rerun_with_latest_version=True):
@@ -5220,7 +5220,7 @@ class TestResolveRunOnLatestVersion:
         result = resolve_run_on_latest_version(None, "test_resolver_dag", session)
         assert result is True
 
-    def test_global_config_used_when_dag_not_set(self, dag_maker, session):
+    def test_global_config_used_when_dag_not_set(self, dag_maker, session) -> None:
         """Falls back to global config when DAG doesn't set rerun_with_latest_version."""
 
         with dag_maker("test_resolver_global", serialized=True, session=session):
@@ -5230,7 +5230,7 @@ class TestResolveRunOnLatestVersion:
             result = resolve_run_on_latest_version(None, "test_resolver_global", session)
         assert result is True
 
-    def test_default_is_false(self, dag_maker, session):
+    def test_default_is_false(self, dag_maker, session) -> None:
         """Returns False when no explicit value, no DAG config, no global config."""
 
         with dag_maker("test_resolver_default", serialized=True, session=session):
@@ -5239,7 +5239,7 @@ class TestResolveRunOnLatestVersion:
         result = resolve_run_on_latest_version(None, "test_resolver_default", session)
         assert result is False
 
-    def test_fallback_true_for_backfills(self, dag_maker, session):
+    def test_fallback_true_for_backfills(self, dag_maker, session) -> None:
         """Backfill callers pass fallback=True to preserve historical default."""
 
         with dag_maker("test_resolver_fallback_true", serialized=True, session=session):
@@ -5249,7 +5249,7 @@ class TestResolveRunOnLatestVersion:
         result = resolve_run_on_latest_version(None, "test_resolver_fallback_true", session, fallback=True)
         assert result is True
 
-    def test_dag_level_false_overrides_fallback_true(self, dag_maker, session):
+    def test_dag_level_false_overrides_fallback_true(self, dag_maker, session) -> None:
         """DAG-level False takes precedence over a True fallback (backfill case)."""
 
         with dag_maker(
@@ -5264,7 +5264,7 @@ class TestResolveRunOnLatestVersion:
         assert result is False
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
-    def test_clear_endpoint_invokes_resolver_when_field_omitted(self, test_client):
+    def test_clear_endpoint_invokes_resolver_when_field_omitted(self, test_client) -> None:
         """Clearing without run_on_latest_version triggers the server-side resolver."""
         with mock.patch(
             "airflow.api_fastapi.core_api.services.public.dag_run.resolve_run_on_latest_version",
@@ -5339,7 +5339,7 @@ class TestWaitDagRun:
         )
         assert response.status_code == 409
 
-    def test_loop_run_can_return_an_outside_result(self, test_client, dag_maker, session):
+    def test_loop_run_can_return_an_outside_result(self, test_client, dag_maker, session) -> None:
         with dag_maker("wait_outside_result", session=session) as dag:
 
             @task_group
@@ -5423,25 +5423,25 @@ class TestWaitDagRun:
         with pytest.raises(ValueError, match="Ambiguous current producers for task 'value'"):
             await waiter._serialize_xcoms()
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(
             f"/dags/{DAG1_ID}/dagRuns/{DAG1_RUN1_ID}/wait",
             params={"interval": "1"},
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(
             f"/dags/{DAG1_ID}/dagRuns/{DAG1_RUN1_ID}/wait",
             params={"interval": "1"},
         )
         assert response.status_code == 403
 
-    def test_should_respond_404(self, test_client):
+    def test_should_respond_404(self, test_client) -> None:
         response = test_client.get(f"/dags/{DAG1_ID}/dagRuns/does-not-exist/wait", params={"interval": "1"})
         assert response.status_code == 404
 
-    def test_should_respond_422_without_interval_param(self, test_client):
+    def test_should_respond_422_without_interval_param(self, test_client) -> None:
         response = test_client.get(f"/dags/{DAG1_ID}/dagRuns/{DAG1_RUN1_ID}/wait")
         assert response.status_code == 422
 
@@ -5460,7 +5460,7 @@ class TestWaitDagRun:
             ),
         ],
     )
-    def test_should_respond_200_with_implicit_return_value(self, test_client, run_id, expected):
+    def test_should_respond_200_with_implicit_return_value(self, test_client, run_id, expected) -> None:
         response = test_client.get(f"/dags/{DAG1_ID}/dagRuns/{run_id}/wait", params={"interval": "100"})
         assert response.status_code == 200
         data = response.json()
@@ -5473,7 +5473,7 @@ class TestWaitDagRun:
             pytest.param("task_2", {"task_2": '"result_2"'}, id="only-result"),
         ],
     )
-    def test_should_respond_200_with_explicit_return_value(self, test_client, requested, results):
+    def test_should_respond_200_with_explicit_return_value(self, test_client, requested, results) -> None:
         response = test_client.get(
             f"/dags/{DAG1_ID}/dagRuns/{DAG1_RUN1_ID}/wait",
             params={"interval": "1", "result": requested},
@@ -5482,13 +5482,13 @@ class TestWaitDagRun:
         data = response.json()
         assert data == {"state": DagRunState.SUCCESS, "results": results}
 
-    def test_collect_authored_task_results(self, test_client):
+    def test_collect_authored_task_results(self, test_client) -> None:
         response = test_client.get(f"/dags/{DAG1_ID}/dagRuns/{DAG1_RUN1_ID}/wait", params={"interval": "1"})
         assert response.status_code == 200
         data = response.json()
         assert data == {"state": DagRunState.SUCCESS, "results": {"task_2": '"result_2"'}}
 
-    def test_should_respond_403_when_user_lacks_xcom_permission(self, test_client):
+    def test_should_respond_403_when_user_lacks_xcom_permission(self, test_client) -> None:
         with mock.patch(
             "airflow.api_fastapi.core_api.routes.public.dag_run.get_auth_manager",
             autospec=True,
@@ -5509,7 +5509,7 @@ class TestWaitDagRun:
             )
 
     @pytest.mark.parametrize("team_name", ["team_b", None])
-    def test_authorizes_xcom_against_the_dags_team(self, test_client, team_name):
+    def test_authorizes_xcom_against_the_dags_team(self, test_client, team_name) -> None:
         """The XCom check must carry the Dag's team, matching what the route dependency above already
         resolves — see the call site's comment for why."""
         with (
@@ -5534,7 +5534,7 @@ class TestWaitDagRun:
                 user=mock.ANY,
             )
 
-    def test_should_respond_200_without_result_when_user_lacks_xcom_permission(self, test_client):
+    def test_should_respond_200_without_result_when_user_lacks_xcom_permission(self, test_client) -> None:
         """Waiting without result parameter should not require XCom permissions."""
         with mock.patch(
             "airflow.api_fastapi.core_api.routes.public.dag_run.get_auth_manager",
@@ -5610,7 +5610,7 @@ class TestBulkDagRuns:
     ENDPOINT_URL = f"/dags/{DAG1_ID}/dagRuns"
     WILDCARD_ENDPOINT = "/dags/~/dagRuns"
 
-    def test_bulk_delete(self, test_client, session):
+    def test_bulk_delete(self, test_client, session) -> None:
         response = test_client.patch(
             self.ENDPOINT_URL,
             json={
@@ -5631,7 +5631,7 @@ class TestBulkDagRuns:
         remaining = session.scalars(select(DagRun).where(DagRun.dag_id == DAG1_ID)).all()
         assert remaining == []
 
-    def test_bulk_delete_with_entity_object(self, test_client, session):
+    def test_bulk_delete_with_entity_object(self, test_client, session) -> None:
         response = test_client.patch(
             self.ENDPOINT_URL,
             json={
@@ -5650,7 +5650,7 @@ class TestBulkDagRuns:
         dr = session.scalar(select(DagRun).where(DagRun.run_id == DAG1_RUN1_ID))
         assert dr is None
 
-    def test_bulk_delete_rejects_running_state(self, test_client, dag_maker, session):
+    def test_bulk_delete_rejects_running_state(self, test_client, dag_maker, session) -> None:
         """Mirror the single-run DELETE: a RUNNING Dag Run can't be bulk-deleted (409)."""
         with dag_maker(dag_id="test_running_bulk_dag"):
             EmptyOperator(task_id="t1")
@@ -5683,7 +5683,7 @@ class TestBulkDagRuns:
         session.expire_all()
         assert session.scalar(select(DagRun).where(DagRun.run_id == "running_run")) is not None
 
-    def test_bulk_delete_not_found_fails(self, test_client, session):
+    def test_bulk_delete_not_found_fails(self, test_client, session) -> None:
         """FAIL semantics: a single missing run fails the whole action and nothing is deleted."""
         response = test_client.patch(
             self.ENDPOINT_URL,
@@ -5708,7 +5708,7 @@ class TestBulkDagRuns:
         # The matched run must not be deleted when another entity is missing.
         assert session.scalar(select(DagRun).where(DagRun.run_id == DAG1_RUN1_ID)) is not None
 
-    def test_bulk_delete_not_found_skip(self, test_client, session):
+    def test_bulk_delete_not_found_skip(self, test_client, session) -> None:
         response = test_client.patch(
             self.ENDPOINT_URL,
             json={
@@ -5726,7 +5726,7 @@ class TestBulkDagRuns:
         assert body["delete"]["success"] == [f"{DAG1_ID}.{DAG1_RUN1_ID}"]
         assert body["delete"]["errors"] == []
 
-    def test_bulk_delete_across_dags_with_wildcard(self, test_client, session):
+    def test_bulk_delete_across_dags_with_wildcard(self, test_client, session) -> None:
         response = test_client.patch(
             self.WILDCARD_ENDPOINT,
             json={
@@ -5750,7 +5750,7 @@ class TestBulkDagRuns:
         assert session.scalar(select(DagRun).where(DagRun.run_id == DAG1_RUN1_ID)) is None
         assert session.scalar(select(DagRun).where(DagRun.run_id == DAG2_RUN1_ID)) is None
 
-    def test_bulk_delete_wildcard_requires_dag_id_in_body(self, test_client):
+    def test_bulk_delete_wildcard_requires_dag_id_in_body(self, test_client) -> None:
         response = test_client.patch(
             self.WILDCARD_ENDPOINT,
             json={
@@ -5768,7 +5768,7 @@ class TestBulkDagRuns:
         assert len(body["delete"]["errors"]) == 1
         assert body["delete"]["errors"][0]["status_code"] == 400
 
-    def test_bulk_create_not_supported(self, test_client):
+    def test_bulk_create_not_supported(self, test_client) -> None:
         response = test_client.patch(
             self.ENDPOINT_URL,
             json={
@@ -5786,7 +5786,7 @@ class TestBulkDagRuns:
         assert len(body["create"]["errors"]) == 1
         assert body["create"]["errors"][0]["status_code"] == 405
 
-    def test_bulk_update_marks_state(self, test_client, session):
+    def test_bulk_update_marks_state(self, test_client, session) -> None:
         """Bulk update marks the selected Dag Runs to the requested state in a single call."""
         response = test_client.patch(
             self.ENDPOINT_URL,
@@ -5813,7 +5813,7 @@ class TestBulkDagRuns:
             dag_run = session.scalar(select(DagRun).where(DagRun.dag_id == DAG1_ID, DagRun.run_id == run_id))
             assert dag_run.state == DagRunState.FAILED
 
-    def test_bulk_update_across_dags_with_wildcard(self, test_client, session):
+    def test_bulk_update_across_dags_with_wildcard(self, test_client, session) -> None:
         """``~`` URL with per-entity dag_id marks runs across Dags in one call."""
         response = test_client.patch(
             self.WILDCARD_ENDPOINT,
@@ -5838,7 +5838,7 @@ class TestBulkDagRuns:
         for run_id in (DAG1_RUN1_ID, DAG2_RUN1_ID):
             assert session.scalar(select(DagRun).where(DagRun.run_id == run_id)).state == DagRunState.SUCCESS
 
-    def test_bulk_update_note_only(self, test_client, session):
+    def test_bulk_update_note_only(self, test_client, session) -> None:
         """A bulk update may set only the note, without a target state."""
         response = test_client.patch(
             self.ENDPOINT_URL,
@@ -5936,7 +5936,7 @@ class TestBulkDagRuns:
         assert dag_run.note == "old note"
         assert dag_run.state == DAG1_RUN2_STATE
 
-    def test_bulk_update_not_found_fails(self, test_client, session):
+    def test_bulk_update_not_found_fails(self, test_client, session) -> None:
         """FAIL semantics: a single missing run fails the whole action and nothing is updated."""
         response = test_client.patch(
             self.ENDPOINT_URL,
@@ -5963,7 +5963,7 @@ class TestBulkDagRuns:
         dag_run = session.scalar(select(DagRun).where(DagRun.run_id == DAG1_RUN1_ID))
         assert dag_run.state == DAG1_RUN1_STATE
 
-    def test_bulk_update_not_found_skip(self, test_client, session):
+    def test_bulk_update_not_found_skip(self, test_client, session) -> None:
         """SKIP semantics: missing runs are ignored and matched runs are still updated."""
         response = test_client.patch(
             self.ENDPOINT_URL,
@@ -5988,7 +5988,7 @@ class TestBulkDagRuns:
         dag_run = session.scalar(select(DagRun).where(DagRun.run_id == DAG1_RUN1_ID))
         assert dag_run.state == DagRunState.FAILED
 
-    def test_bulk_delete_rejects_unauthorized_dag_ids_from_request_body(self, test_client, session):
+    def test_bulk_delete_rejects_unauthorized_dag_ids_from_request_body(self, test_client, session) -> None:
         """A 403 at the route level if any entity references a Dag the user can't access."""
         restricted_bundle_name = "restricted-bundle-delete"
         restricted_team_name = "restricted-team-delete"
@@ -6030,11 +6030,11 @@ class TestBulkDagRuns:
         assert session.scalar(select(DagRun).where(DagRun.run_id == DAG1_RUN1_ID)) is not None
         assert session.scalar(select(DagRun).where(DagRun.run_id == DAG2_RUN1_ID)) is not None
 
-    def test_bulk_should_respond_401(self, unauthenticated_test_client):
+    def test_bulk_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.patch(self.ENDPOINT_URL, json={"actions": []})
         assert response.status_code == 401
 
-    def test_bulk_should_respond_403(self, unauthorized_test_client):
+    def test_bulk_should_respond_403(self, unauthorized_test_client) -> None:
         """An authenticated user with no Dag permissions gets a 403 at the route level."""
         response = unauthorized_test_client.patch(
             self.ENDPOINT_URL,

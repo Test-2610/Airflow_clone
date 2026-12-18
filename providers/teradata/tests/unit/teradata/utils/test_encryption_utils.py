@@ -27,14 +27,14 @@ from airflow.providers.teradata.utils.encryption_utils import (
 
 
 class TestEncryptionUtils:
-    def test_generate_random_password_length(self):
+    def test_generate_random_password_length(self) -> None:
         pwd = generate_random_password(16)
         assert len(pwd) == 16
         allowed_chars = string.ascii_letters + string.digits + string.punctuation
         assert all(c in allowed_chars for c in pwd) is True
 
     @patch("subprocess.run")
-    def test_generate_encrypted_file_with_openssl_calls_subprocess(self, mock_run):
+    def test_generate_encrypted_file_with_openssl_calls_subprocess(self, mock_run) -> None:
         file_path = "/tmp/plain.txt"
         password = "testpass"
         out_file = "/tmp/encrypted.enc"
@@ -60,7 +60,7 @@ class TestEncryptionUtils:
         )
 
     @patch("subprocess.run")
-    def test_generate_encrypted_file_passphrase_not_on_argv(self, mock_run):
+    def test_generate_encrypted_file_passphrase_not_on_argv(self, mock_run) -> None:
         """The passphrase is fed on stdin, never placed on the command line (ps-visible)."""
         password = "s3cr3t;rm -rf ~"
         generate_encrypted_file_with_openssl("/tmp/plain.txt", password, "/tmp/out.enc")
@@ -70,7 +70,7 @@ class TestEncryptionUtils:
         assert not any(password in str(part) for part in cmd), "passphrase leaked onto argv"
         assert kwargs["input"] == f"{password}\n".encode()
 
-    def test_decrypt_remote_file_to_string(self):
+    def test_decrypt_remote_file_to_string(self) -> None:
         password = "mysecret"
         remote_enc_file = "/remote/encrypted.enc"
         bteq_command_str = "bteq -c UTF-8"
@@ -100,7 +100,7 @@ class TestEncryptionUtils:
         assert output == "decrypted output"
         assert err == ""
 
-    def test_decrypt_remote_file_passphrase_not_on_argv(self):
+    def test_decrypt_remote_file_passphrase_not_on_argv(self) -> None:
         """The passphrase is passed via stdin, never on the remote command line."""
         password = "s3cr3t&rm -rf ~"
         remote_enc_file = "/remote/encrypted.enc"

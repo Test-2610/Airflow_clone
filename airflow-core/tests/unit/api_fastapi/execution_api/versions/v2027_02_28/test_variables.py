@@ -39,7 +39,7 @@ class TestVariableValueNonNullableVersioning:
     """The Variable value became non-nullable in the 2027-02-28 API version."""
 
     @pytest.mark.parametrize("body", [{"value": None}, {"val": None}])
-    def test_old_version_put_null_stores_none_string(self, client, session, body):
+    def test_old_version_put_null_stores_none_string(self, client, session, body) -> None:
         client.headers["Airflow-API-Version"] = PREVIOUS_VERSION
 
         response = client.put("/execution/variables/var_null", json=body)
@@ -49,7 +49,7 @@ class TestVariableValueNonNullableVersioning:
         assert var.val == "None"
 
     @pytest.mark.parametrize("body", [{"value": "real"}, {"val": "real"}])
-    def test_old_version_put_value_is_stored_unchanged(self, client, session, body):
+    def test_old_version_put_value_is_stored_unchanged(self, client, session, body) -> None:
         client.headers["Airflow-API-Version"] = PREVIOUS_VERSION
 
         response = client.put("/execution/variables/var_real", json=body)
@@ -58,7 +58,7 @@ class TestVariableValueNonNullableVersioning:
         var = session.scalars(select(Variable).where(Variable.key == "var_real")).one()
         assert var.val == "real"
 
-    def test_head_put_null_returns_422(self, client):
+    def test_head_put_null_returns_422(self, client) -> None:
         response = client.put("/execution/variables/var_null", json={"value": None})
 
         assert response.status_code == 422

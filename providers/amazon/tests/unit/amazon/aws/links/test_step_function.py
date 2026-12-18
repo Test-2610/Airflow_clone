@@ -47,7 +47,7 @@ class TestStateMachineDetailsLink(BaseAwsLinksTestCase):
             ),
         ],
     )
-    def test_extra_link(self, state_machine_arn, expected_url: str, mock_supervisor_comms):
+    def test_extra_link(self, state_machine_arn, expected_url: str, mock_supervisor_comms) -> None:
         if AIRFLOW_V_3_0_PLUS and mock_supervisor_comms:
             mock_supervisor_comms.send.return_value = XComResult(
                 key=self.link_class.key,
@@ -82,7 +82,7 @@ class TestStateMachineExecutionsDetailsLink(BaseAwsLinksTestCase):
             ),
         ],
     )
-    def test_extra_link(self, execution_arn, expected_url: str, mock_supervisor_comms):
+    def test_extra_link(self, execution_arn, expected_url: str, mock_supervisor_comms) -> None:
         if AIRFLOW_V_3_0_PLUS and mock_supervisor_comms:
             mock_supervisor_comms.send.return_value = XComResult(
                 key=self.link_class.key,

@@ -413,7 +413,7 @@ class TestGetTaskInstance(TestTaskInstanceEndpoint):
         assert response.status_code == 200
         assert response.json()["map_index"] == 0
 
-    def test_unmapped_task_instance_keeps_stored_rendered_map_index(self, test_client, session):
+    def test_unmapped_task_instance_keeps_stored_rendered_map_index(self, test_client, session) -> None:
         self.create_task_instances(session)
         session.execute(
             update(TaskInstance)
@@ -432,7 +432,7 @@ class TestGetTaskInstance(TestTaskInstanceEndpoint):
         assert response.status_code == 200
         assert [ti["rendered_map_index"] for ti in response.json()["task_instances"]] == ["eu-west"]
 
-    def test_should_respond_200(self, test_client, session):
+    def test_should_respond_200(self, test_client, session) -> None:
         self.create_task_instances(session)
         # Update ti and set operator to None to
         # test that operator field is nullable.
@@ -497,7 +497,7 @@ class TestGetTaskInstance(TestTaskInstanceEndpoint):
             "retry_at": None,
         }
 
-    def test_should_include_state_reason(self, test_client, session):
+    def test_should_include_state_reason(self, test_client, session) -> None:
         self.create_task_instances(session, task_instances=[{"retry_reason": "auth error, do not retry"}])
         response = test_client.get(
             "/dags/example_python_operator/dagRuns/TEST_DAG_RUN_ID/taskInstances/print_the_context"
@@ -517,7 +517,7 @@ class TestGetTaskInstance(TestTaskInstanceEndpoint):
         masker.patterns, masker.replacer = patterns, replacer
 
     @pytest.mark.enable_redact
-    def test_should_redact_secrets_in_state_reason(self, test_client, session, masked_secret):
+    def test_should_redact_secrets_in_state_reason(self, test_client, session, masked_secret) -> None:
         """A policy may compose the reason from an unredacted exception, so mask on the way out."""
         self.create_task_instances(
             session, task_instances=[{"retry_reason": "auth: the token hunter2 expired"}]
@@ -529,7 +529,7 @@ class TestGetTaskInstance(TestTaskInstanceEndpoint):
         assert response.json()["state_reason"] == "auth: the token *** expired"
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_should_include_team_name(self, test_client, session):
+    def test_should_include_team_name(self, test_client, session) -> None:
         self.create_task_instances(session)
         with attach_dag_to_team(
             session, "example_python_operator", bundle_name="team-bundle-ti", team_name="team-ti"
@@ -540,7 +540,7 @@ class TestGetTaskInstance(TestTaskInstanceEndpoint):
             assert response.status_code == 200
             assert response.json()["team_name"] == "team-ti"
 
-    def test_should_respond_200_with_decorator(self, test_client, session):
+    def test_should_respond_200_with_decorator(self, test_client, session) -> None:
         self.create_task_instances(session, "example_python_decorator")
         response = test_client.get(
             "/dags/example_python_decorator/dagRuns/TEST_DAG_RUN_ID/taskInstances/print_the_context"
@@ -551,13 +551,13 @@ class TestGetTaskInstance(TestTaskInstanceEndpoint):
         assert response_json["operator_name"] == "@task"
         assert response_json["operator"] == "_PythonDecoratedOperator"
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(
             "/dags/example_python_operator/dagRuns/TEST_DAG_RUN_ID/taskInstances/print_the_context"
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(
             "/dags/example_python_operator/dagRuns/TEST_DAG_RUN_ID/taskInstances/print_the_context"
         )
@@ -572,7 +572,7 @@ class TestGetTaskInstance(TestTaskInstanceEndpoint):
         ],
     )
     @pytest.mark.usefixtures("make_dag_with_multiple_versions")
-    def test_should_respond_200_with_versions(self, test_client, run_id, expected_version_number):
+    def test_should_respond_200_with_versions(self, test_client, run_id, expected_version_number) -> None:
         response = test_client.get(f"/dags/dag_with_multiple_versions/dagRuns/{run_id}/taskInstances/task1")
         response_data = response.json()
         assert response.status_code == 200
@@ -627,7 +627,7 @@ class TestGetTaskInstance(TestTaskInstanceEndpoint):
             },
         }
 
-    def test_should_respond_200_with_task_state_in_deferred(self, test_client, session):
+    def test_should_respond_200_with_task_state_in_deferred(self, test_client, session) -> None:
         now = pendulum.now("UTC")
         ti = self.create_task_instances(
             session, task_instances=[{"state": State.DEFERRED}], update_extras=True
@@ -717,7 +717,7 @@ class TestGetTaskInstance(TestTaskInstanceEndpoint):
             "retry_at": None,
         }
 
-    def test_should_respond_200_with_task_state_in_removed(self, test_client, session):
+    def test_should_respond_200_with_task_state_in_removed(self, test_client, session) -> None:
         self.create_task_instances(session, task_instances=[{"state": State.REMOVED}], update_extras=True)
         response = test_client.get(
             "/dags/example_python_operator/dagRuns/TEST_DAG_RUN_ID/taskInstances/print_the_context"
@@ -775,7 +775,7 @@ class TestGetTaskInstance(TestTaskInstanceEndpoint):
             "retry_at": None,
         }
 
-    def test_should_respond_200_task_instance_with_rendered(self, test_client, session):
+    def test_should_respond_200_task_instance_with_rendered(self, test_client, session) -> None:
         tis = self.create_task_instances(session)
         rendered_fields = RTIF(tis[0], render_templates=False)
         session.add(rendered_fields)
@@ -836,7 +836,7 @@ class TestGetTaskInstance(TestTaskInstanceEndpoint):
             "retry_at": None,
         }
 
-    def test_raises_404_for_nonexistent_task_instance(self, test_client):
+    def test_raises_404_for_nonexistent_task_instance(self, test_client) -> None:
         response = test_client.get(
             "/dags/example_python_operator/dagRuns/TEST_DAG_RUN_ID/taskInstances/print_the_context"
         )
@@ -845,7 +845,7 @@ class TestGetTaskInstance(TestTaskInstanceEndpoint):
             "detail": "The Task Instance with dag_id: `example_python_operator`, run_id: `TEST_DAG_RUN_ID` and task_id: `print_the_context` was not found"
         }
 
-    def test_does_not_accept_a_map_index_query_parameter(self, test_client, session):
+    def test_does_not_accept_a_map_index_query_parameter(self, test_client, session) -> None:
         self.create_task_instances(session)
 
         response = test_client.get(
@@ -856,7 +856,7 @@ class TestGetTaskInstance(TestTaskInstanceEndpoint):
         assert response.status_code == 200
         assert response.json()["map_index"] == -1
 
-    def test_raises_404_for_mapped_task_instance_with_multiple_indexes(self, test_client, session):
+    def test_raises_404_for_mapped_task_instance_with_multiple_indexes(self, test_client, session) -> None:
         tis = self.create_task_instances(session)
 
         old_ti = tis[0]
@@ -877,7 +877,7 @@ class TestGetTaskInstance(TestTaskInstanceEndpoint):
         assert response.status_code == 404
         assert response.json() == {"detail": "Task instance is mapped, add the map_index value to the URL"}
 
-    def test_raises_404_for_mapped_task_instance_with_one_index(self, test_client, session):
+    def test_raises_404_for_mapped_task_instance_with_one_index(self, test_client, session) -> None:
         tis = self.create_task_instances(session)
 
         old_ti = tis[0]
@@ -899,7 +899,7 @@ class TestGetTaskInstance(TestTaskInstanceEndpoint):
 
 
 class TestGetMappedTaskInstance(TestTaskInstanceEndpoint):
-    def test_should_respond_200_mapped_task_instance_with_rtif(self, test_client, session):
+    def test_should_respond_200_mapped_task_instance_with_rtif(self, test_client, session) -> None:
         """Verify we don't duplicate rows through join to RTIF"""
         tis = self.create_task_instances(session)
         old_ti = tis[0]
@@ -973,19 +973,19 @@ class TestGetMappedTaskInstance(TestTaskInstanceEndpoint):
                 "retry_at": None,
             }
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(
             "/dags/example_python_operator/dagRuns/TEST_DAG_RUN_ID/taskInstances/print_the_context/1",
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(
             "/dags/example_python_operator/dagRuns/TEST_DAG_RUN_ID/taskInstances/print_the_context/1",
         )
         assert response.status_code == 403
 
-    def test_should_respond_404_wrong_map_index(self, test_client, session):
+    def test_should_respond_404_wrong_map_index(self, test_client, session) -> None:
         self.create_task_instances(session)
 
         response = test_client.get(
@@ -998,7 +998,7 @@ class TestGetMappedTaskInstance(TestTaskInstanceEndpoint):
         }
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_should_include_team_name(self, test_client, session):
+    def test_should_include_team_name(self, test_client, session) -> None:
         self.create_task_instances(session)
         with attach_dag_to_team(
             session,
@@ -1124,26 +1124,26 @@ class TestGetMappedTaskInstances:
             },
         )
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(
             "/dags/mapped_tis/dagRuns/run_mapped_tis/taskInstances/task_2/listMapped",
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(
             "/dags/mapped_tis/dagRuns/run_mapped_tis/taskInstances/task_2/listMapped",
         )
         assert response.status_code == 403
 
-    def test_should_respond_404(self, test_client):
+    def test_should_respond_404(self, test_client) -> None:
         response = test_client.get(
             "/dags/mapped_tis/dagRuns/run_mapped_tis/taskInstances/task_2/listMapped",
         )
         assert response.status_code == 404
         assert response.json() == {"detail": "The Dag with ID: `mapped_tis` was not found"}
 
-    def test_should_respond_200(self, one_task_with_many_mapped_tis, test_client):
+    def test_should_respond_200(self, one_task_with_many_mapped_tis, test_client) -> None:
         with assert_queries_count(5):
             response = test_client.get(
                 "/dags/mapped_tis/dagRuns/run_mapped_tis/taskInstances/task_2/listMapped",
@@ -1153,7 +1153,7 @@ class TestGetMappedTaskInstances:
         assert response.json()["total_entries"] == 110
         assert len(response.json()["task_instances"]) == 50
 
-    def test_offset_limit(self, test_client, one_task_with_many_mapped_tis):
+    def test_offset_limit(self, test_client, one_task_with_many_mapped_tis) -> None:
         response = test_client.get(
             "/dags/mapped_tis/dagRuns/run_mapped_tis/taskInstances/task_2/listMapped",
             params={"offset": 4, "limit": 10},
@@ -1258,7 +1258,7 @@ class TestGetMappedTaskInstances:
         assert body["total_entries"] == len(expected_map_indexes)
         assert [ti["map_index"] for ti in body["task_instances"]] == expected_map_indexes
 
-    def test_rendered_map_index_order_without_template_numeric(self, test_client, session, dag_maker):
+    def test_rendered_map_index_order_without_template_numeric(self, test_client, session, dag_maker) -> None:
         """map_index values beyond 9 must sort numerically, not lexicographically.
 
         Without the compound sort the SQL expression falls back to
@@ -1349,7 +1349,7 @@ class TestGetMappedTaskInstances:
         assert body["total_entries"] == 5
         assert [ti["map_index"] for ti in body["task_instances"]] == [0, 1, 2, 3, 4]
 
-    def test_with_date(self, test_client, one_task_with_mapped_tis):
+    def test_with_date(self, test_client, one_task_with_mapped_tis) -> None:
         response = test_client.get(
             "/dags/mapped_tis/dagRuns/run_mapped_tis/taskInstances/task_2/listMapped",
             params={"start_date_gte": DEFAULT_DATETIME_1},
@@ -1387,7 +1387,7 @@ class TestGetMappedTaskInstances:
         assert body["total_entries"] == 2
         assert [ti["map_index"] for ti in body["task_instances"]] == [1, 2]
 
-    def test_with_logical_date(self, test_client, one_task_with_mapped_tis):
+    def test_with_logical_date(self, test_client, one_task_with_mapped_tis) -> None:
         response = test_client.get(
             "/dags/mapped_tis/dagRuns/run_mapped_tis/taskInstances/task_2/listMapped",
             params={"logical_date_gte": DEFAULT_DATETIME_1},
@@ -1438,7 +1438,7 @@ class TestGetMappedTaskInstances:
         assert body["total_entries"] == expected_total_entries
         assert len(body["task_instances"]) == expected_task_instance_count
 
-    def test_with_zero_mapped(self, test_client, one_task_with_zero_mapped_tis, session):
+    def test_with_zero_mapped(self, test_client, one_task_with_zero_mapped_tis, session) -> None:
         response = test_client.get(
             "/dags/mapped_tis/dagRuns/run_mapped_tis/taskInstances/task_2/listMapped",
         )
@@ -1552,15 +1552,15 @@ class TestGetTaskInstances(TestTaskInstanceEndpoint):
         assert exact.status_code == 200, exact.text
         assert {ti["region_index"] for ti in exact.json()["task_instances"]} == {2}
 
-    def test_iteration_filter_requires_loop(self, test_client):
+    def test_iteration_filter_requires_loop(self, test_client) -> None:
         response = test_client.get("/dags/~/dagRuns/~/taskInstances", params={"iteration": 1})
         assert response.status_code == 400
 
-    def test_loop_filter_requires_a_specific_dag_run(self, test_client):
+    def test_loop_filter_requires_a_specific_dag_run(self, test_client) -> None:
         response = test_client.get("/dags/~/dagRuns/~/taskInstances", params={"loop_id": "body"})
         assert response.status_code == 400
 
-    def test_region_index_requires_region_id(self, test_client):
+    def test_region_index_requires_region_id(self, test_client) -> None:
         response = test_client.get("/dags/~/dagRuns/~/taskInstances", params={"region_index": 1})
         assert response.status_code == 400
 
@@ -2200,30 +2200,30 @@ class TestGetTaskInstances(TestTaskInstanceEndpoint):
         assert response.json()["total_entries"] == expected_ti
         assert len(response.json()["task_instances"]) == expected_ti
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(
             "/dags/example_python_operator/dagRuns/~/taskInstances",
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(
             "/dags/example_python_operator/dagRuns/~/taskInstances",
         )
         assert response.status_code == 403
 
-    def test_not_found(self, test_client):
+    def test_not_found(self, test_client) -> None:
         response = test_client.get("/dags/invalid/dagRuns/~/taskInstances")
         assert response.status_code == 404
         assert response.json() == {"detail": "The Dag with ID: `invalid` was not found"}
 
-    def test_dag_id_required_when_dag_run_id_specified(self, test_client):
+    def test_dag_id_required_when_dag_run_id_specified(self, test_client) -> None:
         # dag_run_id is not unique - it requires dag_id to identify a specific dag_run
         response = test_client.get("/dags/~/dagRuns/some_run_id/taskInstances")
         assert response.status_code == 400
         assert response.json() == {"detail": "dag_id is required when dag_run_id is specified"}
 
-    def test_bad_state(self, test_client):
+    def test_bad_state(self, test_client) -> None:
         response = test_client.get("/dags/~/dagRuns/~/taskInstances", params={"state": "invalid"})
         assert response.status_code == 422
         assert (
@@ -2231,7 +2231,7 @@ class TestGetTaskInstances(TestTaskInstanceEndpoint):
             == f"Invalid value for state. Valid values are {', '.join(TaskInstanceState)}"
         )
 
-    def test_no_duplicate_joins_in_get_task_instances_query(self, test_client, session):
+    def test_no_duplicate_joins_in_get_task_instances_query(self, test_client, session) -> None:
         """Regression test for #62027: the get_task_instances endpoint must not emit duplicate JOINs.
 
         Combining explicit join() with joinedload() on the same tables causes SQLAlchemy
@@ -2266,7 +2266,7 @@ class TestGetTaskInstances(TestTaskInstanceEndpoint):
             if "JOIN DAG_VERSION" in q:
                 assert q.count("JOIN DAG_VERSION") == 1, "dag_version must appear exactly once in JOINs"
 
-    def test_return_TI_only_from_readable_dags(self, test_client, session):
+    def test_return_TI_only_from_readable_dags(self, test_client, session) -> None:
         task_instances = {
             "example_python_operator": 1,
             "example_skip_dag": 2,
@@ -2285,7 +2285,7 @@ class TestGetTaskInstances(TestTaskInstanceEndpoint):
         assert response.json()["total_entries"] == 3
         assert len(response.json()["task_instances"]) == 3
 
-    def test_should_respond_200_for_dag_id_filter(self, test_client, session):
+    def test_should_respond_200_for_dag_id_filter(self, test_client, session) -> None:
         self.create_task_instances(session)
         self.create_task_instances(session, dag_id="example_skip_dag")
         response = test_client.get(
@@ -2310,7 +2310,7 @@ class TestGetTaskInstances(TestTaskInstanceEndpoint):
             ("data_interval_end", DEFAULT_DATETIME_2 + timedelta(days=8)),
         ],
     )
-    def test_should_respond_200_for_order_by(self, order_by_field, base_date, test_client, session):
+    def test_should_respond_200_for_order_by(self, order_by_field, base_date, test_client, session) -> None:
         dag_id = "example_python_operator"
 
         dag_runs = [
@@ -2390,7 +2390,7 @@ class TestGetTaskInstances(TestTaskInstanceEndpoint):
         assert response.status_code == 200
         assert [ti["map_index"] for ti in response.json()["task_instances"]] == expected_map_indexes
 
-    def test_should_respond_200_for_pagination(self, test_client, session):
+    def test_should_respond_200_for_pagination(self, test_client, session) -> None:
         dag_id = "example_python_operator"
         self.create_task_instances(
             session,
@@ -2426,7 +2426,7 @@ class TestGetTaskInstances(TestTaskInstanceEndpoint):
         assert (num_entries_batch1 + num_entries_batch2) == ti_count
         assert response_batch1 != response_batch2
 
-    def test_cursor_pagination_first_page(self, test_client, session):
+    def test_cursor_pagination_first_page(self, test_client, session) -> None:
         """First page with cursor='' returns cursor response without needing a real token."""
         dag_id = "example_python_operator"
         self.create_task_instances(
@@ -2448,7 +2448,7 @@ class TestGetTaskInstances(TestTaskInstanceEndpoint):
         assert body["total_entries_limit"] == 50_000
         assert len(body["task_instances"]) == 3
 
-    def test_cursor_pagination_returns_cursor_response(self, test_client, session):
+    def test_cursor_pagination_returns_cursor_response(self, test_client, session) -> None:
         """When cursor param is provided, response has cursor fields and a bounded total_entries."""
         dag_id = "example_python_operator"
         self.create_task_instances(
@@ -2483,7 +2483,7 @@ class TestGetTaskInstances(TestTaskInstanceEndpoint):
         assert body2["total_entries"] == 5
         assert body2["total_entries_limit"] == 50_000
 
-    def test_cursor_pagination_forward_and_backward_consistency(self, test_client, session):
+    def test_cursor_pagination_forward_and_backward_consistency(self, test_client, session) -> None:
         """Walk all pages forward via next_cursor, then backward via previous_cursor, and compare."""
         dag_id = "example_python_operator"
         total_tis = 13
@@ -2551,7 +2551,7 @@ class TestGetTaskInstances(TestTaskInstanceEndpoint):
             "Walking backward + last page should produce the same TIs in the same order as walking forward"
         )
 
-    def test_cursor_pagination_invalid_token(self, test_client, session):
+    def test_cursor_pagination_invalid_token(self, test_client, session) -> None:
         """Invalid cursor token returns 400."""
         self.create_task_instances(session)
         response = test_client.get(
@@ -2560,7 +2560,7 @@ class TestGetTaskInstances(TestTaskInstanceEndpoint):
         )
         assert response.status_code == 400
 
-    def test_cursor_pagination_order_by_run_after_roundtrips(self, test_client, session):
+    def test_cursor_pagination_order_by_run_after_roundtrips(self, test_client, session) -> None:
         """
         Sorting by ``run_after`` (a column-form ``to_replace`` backed by an association proxy)
         must not raise a 500 when ``has_next=true``.  Regression for
@@ -2601,7 +2601,7 @@ class TestGetTaskInstances(TestTaskInstanceEndpoint):
         assert ids1.isdisjoint(ids2), "Pages must not overlap"
         assert len(ids1) + len(ids2) == total_tis
 
-    def test_cursor_pagination_nullable_sort_column_returns_all_rows(self, test_client, session):
+    def test_cursor_pagination_nullable_sort_column_returns_all_rows(self, test_client, session) -> None:
         """Cursor pagination sorted by a nullable column must not silently drop rows.
 
         With NULLs present, the keyset predicate and the ORDER BY can disagree on NULL
@@ -2648,7 +2648,7 @@ class TestGetTaskInstances(TestTaskInstanceEndpoint):
         assert len(collected) == len(set(collected)), "cursor pages overlapped"
         assert set(collected) == full_ids, "cursor pagination dropped rows across the NULL boundary"
 
-    def test_cursor_pagination_forward_backward_consistency_nullable(self, test_client, session):
+    def test_cursor_pagination_forward_backward_consistency_nullable(self, test_client, session) -> None:
         """Forward then backward walk over a nullable column must agree, NULLs included.
 
         Backward pagination flips the sort direction, re-deriving the keyset bounds; this
@@ -2703,7 +2703,7 @@ class TestGetTaskInstances(TestTaskInstanceEndpoint):
         assert all_backward == forward_ids, "Backward walk + last page must match the forward walk exactly"
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_should_include_team_name(self, test_client, session):
+    def test_should_include_team_name(self, test_client, session) -> None:
         self.create_task_instances(session)
         with attach_dag_to_team(
             session, "example_python_operator", bundle_name="team-bundle-tis", team_name="team-tis"
@@ -2715,7 +2715,7 @@ class TestGetTaskInstances(TestTaskInstanceEndpoint):
             assert all(ti["team_name"] == "team-tis" for ti in body["task_instances"])
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_should_filter_by_team(self, test_client, session):
+    def test_should_filter_by_team(self, test_client, session) -> None:
         self.create_task_instances(session)
         with attach_dag_to_team(
             session,
@@ -2746,7 +2746,7 @@ class TestGetTaskDependencies(TestTaskInstanceEndpoint):
     def teardown_method(self):
         clear_db_runs()
 
-    def test_should_respond_empty_non_scheduled(self, test_client, session):
+    def test_should_respond_empty_non_scheduled(self, test_client, session) -> None:
         self.create_task_instances(session)
         response = test_client.get(
             "/dags/example_python_operator/dagRuns/TEST_DAG_RUN_ID/taskInstances/"
@@ -2808,7 +2808,7 @@ class TestGetTaskDependencies(TestTaskInstanceEndpoint):
         assert response.status_code == 200, response.text
         assert response.json() == dependencies
 
-    def test_should_respond_dependencies_mapped(self, test_client, session):
+    def test_should_respond_dependencies_mapped(self, test_client, session) -> None:
         tis = self.create_task_instances(
             session, task_instances=[{"state": State.SCHEDULED}], update_extras=True
         )
@@ -2830,14 +2830,14 @@ class TestGetTaskDependencies(TestTaskInstanceEndpoint):
         )
         assert response.status_code == 200, response.text
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(
             "/dags/example_python_operator/dagRuns/TEST_DAG_RUN_ID/taskInstances/"
             "print_the_context/0/dependencies",
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(
             "/dags/example_python_operator/dagRuns/TEST_DAG_RUN_ID/taskInstances/"
             "print_the_context/0/dependencies",
@@ -2948,7 +2948,7 @@ class TestGetTaskInstancesBatch(TestTaskInstanceEndpoint):
         assert expected_ti_count == len(body["task_instances"])
         check_last_log(session, dag_id="~", event="get_task_instances_batch", logical_date=None)
 
-    def test_should_respond_200_for_order_by(self, test_client, session):
+    def test_should_respond_200_for_order_by(self, test_client, session) -> None:
         dag_id = "example_python_operator"
         self.create_task_instances(
             session,
@@ -3047,7 +3047,7 @@ class TestGetTaskInstancesBatch(TestTaskInstanceEndpoint):
         assert len(response.json()["task_instances"]) == expected_ti
         assert response.json()["total_entries"] == total_ti
 
-    def test_should_raise_400_for_no_json(self, test_client):
+    def test_should_raise_400_for_no_json(self, test_client) -> None:
         response = test_client.post(
             "/dags/~/dagRuns/~/taskInstances/list",
         )
@@ -3061,21 +3061,21 @@ class TestGetTaskInstancesBatch(TestTaskInstanceEndpoint):
             },
         ]
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.post(
             "/dags/~/dagRuns/~/taskInstances/list",
             json={},
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.post(
             "/dags/~/dagRuns/~/taskInstances/list",
             json={},
         )
         assert response.status_code == 403
 
-    def test_should_respond_422_for_non_wildcard_path_parameters(self, test_client):
+    def test_should_respond_422_for_non_wildcard_path_parameters(self, test_client) -> None:
         response = test_client.post(
             "/dags/non_wildcard/dagRuns/~/taskInstances/list",
         )
@@ -3108,7 +3108,7 @@ class TestGetTaskInstancesBatch(TestTaskInstanceEndpoint):
         assert response.status_code == 422
         assert expected in str(response.json()["detail"])
 
-    def test_should_respond_200_for_pagination(self, test_client, session):
+    def test_should_respond_200_for_pagination(self, test_client, session) -> None:
         dag_id = "example_python_operator"
 
         self.create_task_instances(
@@ -3155,7 +3155,7 @@ class TestGetTaskInstancesBatch(TestTaskInstanceEndpoint):
         assert num_entries_batch3 == ti_count
         assert len(response_batch3.json()["task_instances"]) == ti_count
 
-    def test_no_duplicate_joins_in_get_task_instances_batch_query(self, test_client, session):
+    def test_no_duplicate_joins_in_get_task_instances_batch_query(self, test_client, session) -> None:
         """Regression test for #62027: the get_task_instances_batch endpoint must not emit duplicate JOINs."""
         from sqlalchemy import event
 
@@ -3185,7 +3185,7 @@ class TestGetTaskInstancesBatch(TestTaskInstanceEndpoint):
 
 
 class TestGetTaskInstanceTry(TestTaskInstanceEndpoint):
-    def test_should_respond_200(self, test_client, session):
+    def test_should_respond_200(self, test_client, session) -> None:
         self.create_task_instances(session, task_instances=[{"state": State.SUCCESS}], with_ti_history=True)
         response = test_client.get(
             "/dags/example_python_operator/dagRuns/TEST_DAG_RUN_ID/taskInstances/print_the_context/tries/1"
@@ -3235,7 +3235,7 @@ class TestGetTaskInstanceTry(TestTaskInstanceEndpoint):
             "retry_at": None,
         }
 
-    def test_should_include_state_reason_from_history(self, test_client, session):
+    def test_should_include_state_reason_from_history(self, test_client, session) -> None:
         self.create_task_instances(
             session,
             task_instances=[{"state": State.SUCCESS, "retry_reason": "auth error, do not retry"}],
@@ -3271,7 +3271,7 @@ class TestGetTaskInstanceTry(TestTaskInstanceEndpoint):
         assert response.json()["state_reason"] == "auth: the token *** expired"
 
     @pytest.mark.parametrize("try_number", [1, 2])
-    def test_should_respond_200_with_different_try_numbers(self, test_client, try_number, session):
+    def test_should_respond_200_with_different_try_numbers(self, test_client, try_number, session) -> None:
         self.create_task_instances(session, task_instances=[{"state": State.SUCCESS}], with_ti_history=True)
         response = test_client.get(
             f"/dags/example_python_operator/dagRuns/TEST_DAG_RUN_ID/taskInstances/print_the_context/tries/{try_number}",
@@ -3406,7 +3406,7 @@ class TestGetTaskInstanceTry(TestTaskInstanceEndpoint):
                 "retry_at": None,
             }
 
-    def test_should_respond_200_with_task_state_in_deferred(self, test_client, session):
+    def test_should_respond_200_with_task_state_in_deferred(self, test_client, session) -> None:
         now = pendulum.now("UTC")
         ti = self.create_task_instances(
             session,
@@ -3477,7 +3477,7 @@ class TestGetTaskInstanceTry(TestTaskInstanceEndpoint):
             "retry_at": None,
         }
 
-    def test_should_respond_200_with_task_state_in_removed(self, test_client, session):
+    def test_should_respond_200_with_task_state_in_removed(self, test_client, session) -> None:
         self.create_task_instances(
             session, task_instances=[{"state": State.REMOVED}], update_extras=True, with_ti_history=True
         )
@@ -3529,19 +3529,19 @@ class TestGetTaskInstanceTry(TestTaskInstanceEndpoint):
             "retry_at": None,
         }
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(
             "/dags/example_python_operator/dagRuns/TEST_DAG_RUN_ID/taskInstances/print_the_context/tries/1",
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(
             "/dags/example_python_operator/dagRuns/TEST_DAG_RUN_ID/taskInstances/print_the_context/tries/1",
         )
         assert response.status_code == 403
 
-    def test_raises_404_for_nonexistent_task_instance(self, test_client, session):
+    def test_raises_404_for_nonexistent_task_instance(self, test_client, session) -> None:
         self.create_task_instances(session)
         response = test_client.get(
             "/dags/example_python_operator/dagRuns/TEST_DAG_RUN_ID/taskInstances/nonexistent_task/tries/0"
@@ -3609,7 +3609,7 @@ class TestGetTaskInstanceTry(TestTaskInstanceEndpoint):
             "retry_at": None,
         }
 
-    def test_should_not_return_duplicate_runs(self, test_client, session):
+    def test_should_not_return_duplicate_runs(self, test_client, session) -> None:
         """
         Test that ensures the task instances query doesn't return duplicates due to the updated join/filter logic.
         """
@@ -3855,7 +3855,7 @@ class TestPostClearTaskInstances(TestTaskInstanceEndpoint):
             {"dag_run_id": "run", "whole_expansion_ids": ["00000000-0000-0000-0000-000000000001"]},
         ],
     )
-    def test_exact_clear_rejects_conflicting_scope(self, test_client, selection):
+    def test_exact_clear_rejects_conflicting_scope(self, test_client, selection) -> None:
         response = test_client.post("/dags/example_python_operator/clearTaskInstances", json=selection)
         assert response.status_code == 422
 
@@ -4468,7 +4468,7 @@ class TestPostClearTaskInstances(TestTaskInstanceEndpoint):
             check_last_log(session, dag_id=request_dag, event="post_clear_task_instances", logical_date=None)
 
     @pytest.mark.parametrize("flag", ["include_future", "include_past"])
-    def test_manual_run_with_none_logical_date_returns_400(self, test_client, session, flag):
+    def test_manual_run_with_none_logical_date_returns_400(self, test_client, session, flag) -> None:
         dag_id = "example_python_operator"
         payload = {
             "dry_run": True,
@@ -4518,7 +4518,7 @@ class TestPostClearTaskInstances(TestTaskInstanceEndpoint):
         assert resp.status_code == 200
         assert resp.json()["total_entries"] == expected  # include_past => T0,T1 / include_future => T1,T2
 
-    def test_with_dag_run_id_and_both_past_and_future_means_full_range(self, test_client, session):
+    def test_with_dag_run_id_and_both_past_and_future_means_full_range(self, test_client, session) -> None:
         dag_id = "example_python_operator"
         task_instances = [
             {"logical_date": DEFAULT_DATETIME_1 - dt.timedelta(days=1), "state": State.FAILED},  # T0
@@ -4539,7 +4539,7 @@ class TestPostClearTaskInstances(TestTaskInstanceEndpoint):
         assert resp.status_code == 200
         assert resp.json()["total_entries"] == 5  # T0 ~ #T4
 
-    def test_with_dag_run_id_only_uses_run_id_based_clearing(self, test_client, session):
+    def test_with_dag_run_id_only_uses_run_id_based_clearing(self, test_client, session) -> None:
         dag_id = "example_python_operator"
         task_instances = [
             {"logical_date": DEFAULT_DATETIME_1, "state": State.SUCCESS},  # T0
@@ -4557,14 +4557,14 @@ class TestPostClearTaskInstances(TestTaskInstanceEndpoint):
         assert resp.json()["total_entries"] == 1
         assert resp.json()["task_instances"][0]["logical_date"] == "2020-01-02T00:00:00Z"  # T1
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.post(
             "/dags/dag_id/clearTaskInstances",
             json={},
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.post(
             "/dags/dag_id/clearTaskInstances",
             json={},
@@ -4601,7 +4601,7 @@ class TestPostClearTaskInstances(TestTaskInstanceEndpoint):
             pytest.param({"task_ids": []}, id="empty_task_ids"),
         ],
     )
-    def test_should_respond_422_on_invalid_body(self, test_client, payload):
+    def test_should_respond_422_on_invalid_body(self, test_client, payload) -> None:
         response = test_client.post("/dags/example_python_operator/clearTaskInstances", json=payload)
         assert response.status_code == 422
 
@@ -4681,7 +4681,7 @@ class TestPostClearTaskInstances(TestTaskInstanceEndpoint):
             keep_task_state=False,
         )
 
-    def test_clear_taskinstance_is_called_with_invalid_task_ids(self, test_client, session):
+    def test_clear_taskinstance_is_called_with_invalid_task_ids(self, test_client, session) -> None:
         """Test that dagrun is running when invalid task_ids are passed to clearTaskInstances API."""
         dag_id = "example_python_operator"
         tis = self.create_task_instances(session)
@@ -4699,7 +4699,7 @@ class TestPostClearTaskInstances(TestTaskInstanceEndpoint):
         assert dagrun.state == "running"
         assert all(ti.state == "running" for ti in tis)
 
-    def test_should_respond_200_with_reset_dag_run(self, test_client, session):
+    def test_should_respond_200_with_reset_dag_run(self, test_client, session) -> None:
         dag_id = "example_python_operator"
         payload = {
             "dry_run": False,
@@ -4885,7 +4885,7 @@ class TestPostClearTaskInstances(TestTaskInstanceEndpoint):
         assert response_data["task_instances"] == expected_response
         assert response_data["total_entries"] == 1
 
-    def test_should_respond_200_with_include_past(self, test_client, session):
+    def test_should_respond_200_with_include_past(self, test_client, session) -> None:
         dag_id = "example_python_operator"
         payload = {
             "dry_run": False,
@@ -4968,7 +4968,7 @@ class TestPostClearTaskInstances(TestTaskInstanceEndpoint):
             ]
         assert response.json()["total_entries"] == 6
 
-    def test_should_respond_200_with_include_future(self, test_client, session):
+    def test_should_respond_200_with_include_future(self, test_client, session) -> None:
         dag_id = "example_python_operator"
         payload = {
             "dry_run": False,
@@ -5052,7 +5052,7 @@ class TestPostClearTaskInstances(TestTaskInstanceEndpoint):
             ]
         assert response.json()["total_entries"] == 6
 
-    def test_should_respond_404_for_nonexistent_dagrun_id(self, test_client, session):
+    def test_should_respond_404_for_nonexistent_dagrun_id(self, test_client, session) -> None:
         dag_id = "example_python_operator"
         payload = {
             "dry_run": False,
@@ -5164,7 +5164,7 @@ class TestPostClearTaskInstances(TestTaskInstanceEndpoint):
         assert response.status_code == 422
         assert response.json() == expected
 
-    def test_raises_404_for_non_existent_dag(self, test_client):
+    def test_raises_404_for_non_existent_dag(self, test_client) -> None:
         response = test_client.post(
             "/dags/non-existent-dag/clearTaskInstances",
             json={
@@ -5184,7 +5184,7 @@ class TestPostClearTaskInstances(TestTaskInstanceEndpoint):
             (False, 1),
         ],
     )
-    def test_dry_run_audit_log(self, test_client, session, dry_run, audit_log_count):
+    def test_dry_run_audit_log(self, test_client, session, dry_run, audit_log_count) -> None:
         dag_id = "example_python_operator"
         dag_run_id = "TEST_DAG_RUN_ID"
         event = "post_clear_task_instances"
@@ -5207,7 +5207,7 @@ class TestPostClearTaskInstances(TestTaskInstanceEndpoint):
         assert logs == audit_log_count
 
     @pytest.mark.db_test
-    def test_clear_sets_note_on_task_instances(self, test_client, session):
+    def test_clear_sets_note_on_task_instances(self, test_client, session) -> None:
         """Test that a note is set on cleared task instances when note is provided."""
         dag_id = "example_python_operator"
         note_value = "Cleared by automation"
@@ -5235,7 +5235,7 @@ class TestPostClearTaskInstances(TestTaskInstanceEndpoint):
         _check_task_instance_note(session, ti_id, {"content": note_value, "user_id": "test"})
 
     @pytest.mark.db_test
-    def test_clear_without_note_does_not_set_note(self, test_client, session):
+    def test_clear_without_note_does_not_set_note(self, test_client, session) -> None:
         """Test that existing note is preserved on cleared task instances when note is not provided."""
         dag_id = "example_python_operator"
         payload = {
@@ -5263,7 +5263,7 @@ class TestPostClearTaskInstances(TestTaskInstanceEndpoint):
         _check_task_instance_note(session, ti_id, {"content": "placeholder-note", "user_id": None})
 
     @pytest.mark.db_test
-    def test_clear_dry_run_does_not_set_note(self, test_client, session):
+    def test_clear_dry_run_does_not_set_note(self, test_client, session) -> None:
         """Test that a note is NOT updated when dry_run=True even if note is provided."""
         dag_id = "example_python_operator"
         note_value = "Should not be set"
@@ -5323,7 +5323,7 @@ class TestPostClearTaskInstances(TestTaskInstanceEndpoint):
             pytest.param({"keep_task_state": False}, False, id="explicit-false-discards"),
         ],
     )
-    def test_clear_task_state_store(self, test_client, session, payload_extra, expect_kept):
+    def test_clear_task_state_store(self, test_client, session, payload_extra, expect_kept) -> None:
         """Clearing one mapped index discards only that index's task state, unless kept."""
         dag_id = "example_task_mapping_second_order"
         self.create_task_instances(
@@ -5362,7 +5362,7 @@ class TestPostClearTaskInstances(TestTaskInstanceEndpoint):
         assert self._task_state_rows(session, dag_id, "times_2", 1)
 
     @pytest.mark.db_test
-    def test_clear_dry_run_does_not_discard_task_state(self, test_client, session):
+    def test_clear_dry_run_does_not_discard_task_state(self, test_client, session) -> None:
         """A dry run previews the clear and must not touch task state."""
         dag_id = "example_python_operator"
         self.create_task_instances(
@@ -5450,7 +5450,7 @@ class TestPostClearTaskInstances(TestTaskInstanceEndpoint):
         assert response_data["total_entries"] == len(expected_task_ids)
         assert sorted(ti["task_id"] for ti in response_data["task_instances"]) == sorted(expected_task_ids)
 
-    def test_clear_by_task_group_id_not_found(self, test_client, session):
+    def test_clear_by_task_group_id_not_found(self, test_client, session) -> None:
         """An unknown task_group_id returns 404."""
         self.create_task_instances(session, dag_id="example_task_group")
         response = test_client.post(
@@ -5460,7 +5460,7 @@ class TestPostClearTaskInstances(TestTaskInstanceEndpoint):
         assert response.status_code == 404
         assert "nonexistent_group" in response.json()["detail"]
 
-    def test_clear_rejects_both_task_ids_and_task_group_id(self, test_client, session):
+    def test_clear_rejects_both_task_ids_and_task_group_id(self, test_client, session) -> None:
         """task_ids and task_group_id are mutually exclusive."""
         self.create_task_instances(session, dag_id="example_task_group")
         response = test_client.post(
@@ -5554,7 +5554,7 @@ class TestPostClearTaskInstances(TestTaskInstanceEndpoint):
         response_tis = response.json()["task_instances"]
         assert sorted((ti["task_id"], ti["map_index"]) for ti in response_tis) == expected
 
-    def test_clear_lists_task_instances_in_the_order_they_ran(self, test_client, dag_maker, session):
+    def test_clear_lists_task_instances_in_the_order_they_ran(self, test_client, dag_maker, session) -> None:
         dag_id = "clear_in_execution_order"
         with dag_maker(session=session, dag_id=dag_id, start_date=DEFAULT_DATETIME_1, serialized=True):
             for task_id in ("a", "b", "c", "d"):
@@ -5635,7 +5635,7 @@ class TestPostClearTaskInstancesDependentDags(TestTaskInstanceEndpoint):
             expected |= {("child", "wait"), ("child", "load")}
         assert listed == expected
 
-    def test_clear_resets_dependent_dag_tasks(self, test_client, linked_runs, session):
+    def test_clear_resets_dependent_dag_tasks(self, test_client, linked_runs, session) -> None:
         parent_run, child_run = linked_runs
 
         response = self._clear(test_client, parent_run, dry_run=False, include_downstream=True)
@@ -5683,7 +5683,7 @@ class TestPostClearTaskInstancesDependentDags(TestTaskInstanceEndpoint):
         assert second.status_code == 200, second.text
         assert {ti["dag_id"] for ti in second.json()["task_instances"]} == {"parent"}
 
-    def test_locks_source_and_dependent_runs_in_one_batch(self, test_client, linked_runs):
+    def test_locks_source_and_dependent_runs_in_one_batch(self, test_client, linked_runs) -> None:
         parent_run, child_run = linked_runs
 
         with mock.patch(
@@ -5697,7 +5697,7 @@ class TestPostClearTaskInstancesDependentDags(TestTaskInstanceEndpoint):
         first_batch = set(route_lock.call_args_list[0].args[1])
         assert first_batch == {("parent", parent_run.run_id), ("child", child_run.run_id)}
 
-    def test_leaves_out_dags_the_caller_cannot_clear(self, test_client, linked_runs):
+    def test_leaves_out_dags_the_caller_cannot_clear(self, test_client, linked_runs) -> None:
         parent_run, _ = linked_runs
 
         with mock.patch(
@@ -5740,7 +5740,7 @@ class TestPostClearTaskInstancesDependentDags(TestTaskInstanceEndpoint):
 
 
 class TestGetTaskInstanceTries(TestTaskInstanceEndpoint):
-    def test_waiting_retry_returns_retry_at(self, test_client, session):
+    def test_waiting_retry_returns_retry_at(self, test_client, session) -> None:
         self.create_task_instances(
             session=session, task_instances=[{"state": State.SUCCESS}], with_ti_history=True
         )
@@ -5758,7 +5758,7 @@ class TestGetTaskInstanceTries(TestTaskInstanceEndpoint):
         assert attempts[1]["retry_at"] is None
         assert attempts[2]["retry_at"] == "2020-01-03T00:10:00Z"
 
-    def test_history_without_dag_version_serializes_null(self, test_client, session):
+    def test_history_without_dag_version_serializes_null(self, test_client, session) -> None:
         self.create_task_instances(
             session=session, task_instances=[{"state": State.SUCCESS}], with_ti_history=True
         )
@@ -5779,7 +5779,7 @@ class TestGetTaskInstanceTries(TestTaskInstanceEndpoint):
         assert attempts[1]["dag_version"] is None
         assert attempts[2]["dag_version"] is not None
 
-    def test_should_respond_200(self, test_client, session):
+    def test_should_respond_200(self, test_client, session) -> None:
         self.create_task_instances(
             session=session, task_instances=[{"state": State.SUCCESS}], with_ti_history=True
         )
@@ -5881,19 +5881,19 @@ class TestGetTaskInstanceTries(TestTaskInstanceEndpoint):
             "total_entries": 2,
         }
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(
             "/dags/example_python_operator/dagRuns/TEST_DAG_RUN_ID/taskInstances/print_the_context/tries"
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(
             "/dags/example_python_operator/dagRuns/TEST_DAG_RUN_ID/taskInstances/print_the_context/tries"
         )
         assert response.status_code == 403
 
-    def test_tries_include_failed_and_pending_retry(self, test_client, session):
+    def test_tries_include_failed_and_pending_retry(self, test_client, session) -> None:
         self.create_task_instances(
             session=session, task_instances=[{"state": State.FAILED}], with_ti_history=True
         )
@@ -5911,7 +5911,7 @@ class TestGetTaskInstanceTries(TestTaskInstanceEndpoint):
             (task_try["try_number"], task_try["state"]) for task_try in response_data["task_instances"]
         ) == [(1, "failed"), (2, "up_for_retry")]
 
-    def test_mapped_task_should_respond_200(self, test_client, session):
+    def test_mapped_task_should_respond_200(self, test_client, session) -> None:
         tis = self.create_task_instances(session, task_instances=[{"state": State.FAILED}])
         old_ti = tis[0]
         for idx in (1, 2):
@@ -6043,7 +6043,7 @@ class TestGetTaskInstanceTries(TestTaskInstanceEndpoint):
                 "total_entries": 2,
             }
 
-    def test_raises_404_for_nonexistent_task_instance(self, test_client, session):
+    def test_raises_404_for_nonexistent_task_instance(self, test_client, session) -> None:
         self.create_task_instances(session)
         response = test_client.get(
             "/dags/example_python_operator/dagRuns/TEST_DAG_RUN_ID/taskInstances/non_existent_task/tries"
@@ -6063,7 +6063,7 @@ class TestGetTaskInstanceTries(TestTaskInstanceEndpoint):
         ],
     )
     @pytest.mark.usefixtures("make_dag_with_multiple_versions")
-    def test_should_respond_200_with_versions(self, test_client, run_id, expected_version_number):
+    def test_should_respond_200_with_versions(self, test_client, run_id, expected_version_number) -> None:
         response = test_client.get(
             f"/dags/dag_with_multiple_versions/dagRuns/{run_id}/taskInstances/task1/tries"
         )
@@ -6416,7 +6416,7 @@ class TestRegionalTaskStateControls(TestTaskInstanceEndpoint):
             ),
         ],
     )
-    def test_invalid_coordinate_control_is_rejected(self, test_client, loop_instances, body, params):
+    def test_invalid_coordinate_control_is_rejected(self, test_client, loop_instances, body, params) -> None:
         dr, loop, root, tis = loop_instances
 
         response = test_client.patch(
@@ -6585,7 +6585,7 @@ class TestRegionalTaskStateControls(TestTaskInstanceEndpoint):
         session.expire_all()
         assert {ti.id: ti.state for ti in dr.get_task_instances(session=session)} == before
 
-    def test_group_pass_includes_mapped_descendants(self, test_client, dag_maker, session):
+    def test_group_pass_includes_mapped_descendants(self, test_client, dag_maker, session) -> None:
         @task_group
         def body():
             MockOperator.partial(task_id="mapped").expand(arg2=[1, 2]) >> MockOperator(task_id="last")
@@ -6807,7 +6807,7 @@ class TestPatchTaskInstance(TestTaskInstanceEndpoint):
         assert listener.ti_note_at_listener == "listener_note"
 
     @mock.patch("airflow.serialization.definitions.dag.SerializedDAG.set_task_instance_state")
-    def test_should_call_mocked_api(self, mock_set_ti_state, test_client, session):
+    def test_should_call_mocked_api(self, mock_set_ti_state, test_client, session) -> None:
         self.create_task_instances(session)
 
         mock_set_ti_state.return_value = session.scalars(
@@ -6900,7 +6900,7 @@ class TestPatchTaskInstance(TestTaskInstanceEndpoint):
         )
         check_last_log(session, dag_id=self.DAG_ID, event="patch_task_instance", logical_date=None)
 
-    def test_should_update_task_instance_state(self, test_client, session):
+    def test_should_update_task_instance_state(self, test_client, session) -> None:
         self.create_task_instances(session)
 
         test_client.patch(
@@ -6914,7 +6914,7 @@ class TestPatchTaskInstance(TestTaskInstanceEndpoint):
         assert response2.status_code == 200
         assert response2.json()["state"] == self.NEW_STATE
 
-    def test_should_update_mapped_task_instance_state(self, test_client, session):
+    def test_should_update_mapped_task_instance_state(self, test_client, session) -> None:
         map_index = 1
         tis = self.create_task_instances(session)
         ti = TaskInstance(
@@ -6949,7 +6949,7 @@ class TestPatchTaskInstance(TestTaskInstanceEndpoint):
         assert response3.json()["state"] != self.NEW_STATE
         assert response3.json()["state"] is None
 
-    def test_should_update_mapped_task_instance_summary_state(self, test_client, session):
+    def test_should_update_mapped_task_instance_summary_state(self, test_client, session) -> None:
         tis = self.create_task_instances(session)
 
         for map_index in [1, 2, 3]:
@@ -6977,7 +6977,7 @@ class TestPatchTaskInstance(TestTaskInstanceEndpoint):
         for map_index in range(4):
             assert response_data["task_instances"][map_index]["state"] == self.NEW_STATE
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.patch(
             self.ENDPOINT_URL,
             json={
@@ -6986,7 +6986,7 @@ class TestPatchTaskInstance(TestTaskInstanceEndpoint):
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.patch(
             self.ENDPOINT_URL,
             json={
@@ -7009,7 +7009,7 @@ class TestPatchTaskInstance(TestTaskInstanceEndpoint):
             ]
         ],
     )
-    def test_should_handle_errors(self, error, code, payload, test_client, session):
+    def test_should_handle_errors(self, error, code, payload, test_client, session) -> None:
         response = test_client.patch(
             self.ENDPOINT_URL,
             json=payload,
@@ -7017,7 +7017,7 @@ class TestPatchTaskInstance(TestTaskInstanceEndpoint):
         assert response.status_code == code
         assert response.json()["detail"] == error
 
-    def test_should_200_for_unknown_fields(self, test_client, session):
+    def test_should_200_for_unknown_fields(self, test_client, session) -> None:
         self.create_task_instances(session)
         response = test_client.patch(
             self.ENDPOINT_URL,
@@ -7027,7 +7027,7 @@ class TestPatchTaskInstance(TestTaskInstanceEndpoint):
         )
         assert response.status_code == 200
 
-    def test_should_raise_404_for_non_existent_dag(self, test_client):
+    def test_should_raise_404_for_non_existent_dag(self, test_client) -> None:
         response = test_client.patch(
             "/dags/non-existent-dag/dagRuns/TEST_DAG_RUN_ID/taskInstances/print_the_context",
             json={
@@ -7037,7 +7037,7 @@ class TestPatchTaskInstance(TestTaskInstanceEndpoint):
         assert response.status_code == 404
         assert response.json() == {"detail": "The Dag with ID: `non-existent-dag` was not found"}
 
-    def test_should_raise_404_for_non_existent_task_in_dag(self, test_client):
+    def test_should_raise_404_for_non_existent_task_in_dag(self, test_client) -> None:
         response = test_client.patch(
             "/dags/example_python_operator/dagRuns/TEST_DAG_RUN_ID/taskInstances/non_existent_task",
             json={
@@ -7049,7 +7049,7 @@ class TestPatchTaskInstance(TestTaskInstanceEndpoint):
             "detail": "Task 'non_existent_task' not found in Dag 'example_python_operator'"
         }
 
-    def test_should_raise_404_not_found_dag(self, test_client):
+    def test_should_raise_404_not_found_dag(self, test_client) -> None:
         response = test_client.patch(
             self.ENDPOINT_URL,
             json={
@@ -7304,7 +7304,7 @@ class TestPatchTaskInstance(TestTaskInstanceEndpoint):
         }
         _check_task_instance_note(session, response_data["task_instances"][0]["id"], ti_note_data)
 
-    def test_set_note_should_respond_200(self, test_client, session):
+    def test_set_note_should_respond_200(self, test_client, session) -> None:
         self.create_task_instances(session)
         new_note_value = "My super cool TaskInstance note."
         response = test_client.patch(
@@ -7376,7 +7376,7 @@ class TestPatchTaskInstance(TestTaskInstanceEndpoint):
             session, response_data["task_instances"][0]["id"], {"content": new_note_value, "user_id": "test"}
         )
 
-    def test_set_note_should_respond_200_for_unversioned_task_instance(self, test_client, session):
+    def test_set_note_should_respond_200_for_unversioned_task_instance(self, test_client, session) -> None:
         self.create_task_instances(session)
         session.execute(update(TaskInstance).values(dag_version_id=None))
         session.execute(update(DagRun).values(created_dag_version_id=None))
@@ -7390,7 +7390,7 @@ class TestPatchTaskInstance(TestTaskInstanceEndpoint):
         assert response.status_code == 200, response.text
         assert response.json()["task_instances"][0]["note"] == "unversioned note"
 
-    def test_set_empty_note_removes_existing_note(self, test_client, session):
+    def test_set_empty_note_removes_existing_note(self, test_client, session) -> None:
         self.create_task_instances(session)
         url = "/dags/example_python_operator/dagRuns/TEST_DAG_RUN_ID/taskInstances/print_the_context"
 
@@ -7404,7 +7404,7 @@ class TestPatchTaskInstance(TestTaskInstanceEndpoint):
         assert clear_response.json()["task_instances"][0]["note"] is None
         _check_task_instance_note(session, ti_id, None)
 
-    def test_set_note_should_respond_200_mapped_task_with_rtif(self, test_client, session):
+    def test_set_note_should_respond_200_mapped_task_with_rtif(self, test_client, session) -> None:
         """Verify we don't duplicate rows through join to RTIF"""
         tis = self.create_task_instances(session)
         old_ti = tis[0]
@@ -7494,7 +7494,7 @@ class TestPatchTaskInstance(TestTaskInstanceEndpoint):
                 {"content": new_note_value, "user_id": "test"},
             )
 
-    def test_set_note_should_respond_200_mapped_task_summary_with_rtif(self, test_client, session):
+    def test_set_note_should_respond_200_mapped_task_summary_with_rtif(self, test_client, session) -> None:
         """Verify we don't duplicate rows through join to RTIF"""
         tis = self.create_task_instances(session)
         old_ti = tis[0]
@@ -7576,7 +7576,7 @@ class TestPatchTaskInstance(TestTaskInstanceEndpoint):
                 session, response_ti["id"], {"content": new_note_value, "user_id": "test"}
             )
 
-    def test_set_note_should_respond_200_when_note_is_empty(self, test_client, session):
+    def test_set_note_should_respond_200_when_note_is_empty(self, test_client, session) -> None:
         tis = self.create_task_instances(session)
         for ti in tis:
             ti.task_instance_note = None
@@ -7612,7 +7612,7 @@ class TestPatchTaskInstance(TestTaskInstanceEndpoint):
 
     @pytest.mark.db_test
     @conf_vars({("state_store", "clear_on_success"): "True"})
-    def test_patch_task_instance_to_success_clears_task_state(self, test_client, session):
+    def test_patch_task_instance_to_success_clears_task_state(self, test_client, session) -> None:
         """When clear_on_success=True, task_state rows are deleted after manual mark-as-success."""
         self.create_task_instances(session)
         ti = session.scalars(
@@ -7641,7 +7641,7 @@ class TestPatchTaskInstance(TestTaskInstanceEndpoint):
 
     @pytest.mark.db_test
     @conf_vars({("state_store", "clear_on_success"): "True"})
-    def test_patch_task_instance_to_failed_does_not_clear_task_state(self, test_client, session):
+    def test_patch_task_instance_to_failed_does_not_clear_task_state(self, test_client, session) -> None:
         """Task state rows are preserved when manually marking a TI as FAILED."""
         self.create_task_instances(session)
         ti = session.scalars(
@@ -7699,7 +7699,7 @@ class TestPatchTaskInstanceDryRun(TestTaskInstanceEndpoint):
     DAG_DISPLAY_NAME = "example_python_operator"
 
     @mock.patch("airflow.serialization.definitions.dag.SerializedDAG.set_task_instance_state")
-    def test_should_call_mocked_api(self, mock_set_ti_state, test_client, session):
+    def test_should_call_mocked_api(self, mock_set_ti_state, test_client, session) -> None:
         self.create_task_instances(session)
 
         mock_set_ti_state.return_value = session.scalars(
@@ -7806,7 +7806,7 @@ class TestPatchTaskInstanceDryRun(TestTaskInstanceEndpoint):
             },
         ],
     )
-    def test_should_not_update(self, test_client, session, payload):
+    def test_should_not_update(self, test_client, session, payload) -> None:
         self.create_task_instances(session)
 
         task_before = test_client.get(self.ENDPOINT_URL).json()
@@ -7825,21 +7825,21 @@ class TestPatchTaskInstanceDryRun(TestTaskInstanceEndpoint):
 
         _check_task_instance_note(session, task_after["id"], {"content": "placeholder-note", "user_id": None})
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.patch(
             f"{self.ENDPOINT_URL}/dry_run",
             json={},
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.patch(
             f"{self.ENDPOINT_URL}/dry_run",
             json={},
         )
         assert response.status_code == 403
 
-    def test_should_not_update_mapped_task_instance(self, test_client, session):
+    def test_should_not_update_mapped_task_instance(self, test_client, session) -> None:
         map_index = 1
         tis = self.create_task_instances(session)
         ti = TaskInstance(
@@ -7866,7 +7866,7 @@ class TestPatchTaskInstanceDryRun(TestTaskInstanceEndpoint):
         assert task_before == task_after
         _check_task_instance_note(session, task_after["id"], None)
 
-    def test_should_not_update_mapped_task_instance_summary(self, test_client, session):
+    def test_should_not_update_mapped_task_instance_summary(self, test_client, session) -> None:
         map_indexes = [1, 2, 3]
         tis = self.create_task_instances(session)
         for map_index in map_indexes:
@@ -7913,7 +7913,7 @@ class TestPatchTaskInstanceDryRun(TestTaskInstanceEndpoint):
             ]
         ],
     )
-    def test_should_handle_errors(self, error, code, payload, test_client, session):
+    def test_should_handle_errors(self, error, code, payload, test_client, session) -> None:
         response = test_client.patch(
             f"{self.ENDPOINT_URL}/dry_run?map_index=-1",
             json=payload,
@@ -7921,7 +7921,7 @@ class TestPatchTaskInstanceDryRun(TestTaskInstanceEndpoint):
         assert response.status_code == code
         assert response.json()["detail"] == error
 
-    def test_should_200_for_unknown_fields(self, test_client, session):
+    def test_should_200_for_unknown_fields(self, test_client, session) -> None:
         self.create_task_instances(session)
         response = test_client.patch(
             f"{self.ENDPOINT_URL}/dry_run",
@@ -7931,7 +7931,7 @@ class TestPatchTaskInstanceDryRun(TestTaskInstanceEndpoint):
         )
         assert response.status_code == 200
 
-    def test_should_raise_404_for_non_existent_dag(self, test_client):
+    def test_should_raise_404_for_non_existent_dag(self, test_client) -> None:
         response = test_client.patch(
             "/dags/non-existent-dag/dagRuns/TEST_DAG_RUN_ID/taskInstances/print_the_context/dry_run",
             json={
@@ -7941,7 +7941,7 @@ class TestPatchTaskInstanceDryRun(TestTaskInstanceEndpoint):
         assert response.status_code == 404
         assert response.json() == {"detail": "The Dag with ID: `non-existent-dag` was not found"}
 
-    def test_should_raise_404_for_non_existent_task_in_dag(self, test_client):
+    def test_should_raise_404_for_non_existent_task_in_dag(self, test_client) -> None:
         response = test_client.patch(
             "/dags/example_python_operator/dagRuns/TEST_DAG_RUN_ID/taskInstances/non_existent_task/dry_run",
             json={
@@ -7953,7 +7953,7 @@ class TestPatchTaskInstanceDryRun(TestTaskInstanceEndpoint):
             "detail": "Task 'non_existent_task' not found in Dag 'example_python_operator'"
         }
 
-    def test_should_raise_404_not_found_dag(self, test_client):
+    def test_should_raise_404_not_found_dag(self, test_client) -> None:
         response = test_client.patch(
             f"{self.ENDPOINT_URL}/dry_run",
             json={
@@ -8154,11 +8154,11 @@ class TestDeleteTaskInstance(TestTaskInstanceEndpoint):
     RUN_ID = "TEST_DAG_RUN_ID"
     ENDPOINT_URL = f"/dags/{DAG_ID}/dagRuns/{RUN_ID}/taskInstances/{TASK_ID}"
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.delete(self.ENDPOINT_URL)
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.delete(self.ENDPOINT_URL)
         assert response.status_code == 403
 
@@ -8295,7 +8295,7 @@ class TestBulkTaskInstances(TestTaskInstanceEndpoint):
     WILDCARD_ENDPOINT = "/dags/~/dagRuns/~/taskInstances"
 
     @pytest.mark.parametrize("delete_mode", ["single", "bulk-exact", "bulk-all"])
-    def test_delete_removes_current_and_archived_tries(self, test_client, session, delete_mode):
+    def test_delete_removes_current_and_archived_tries(self, test_client, session, delete_mode) -> None:
         current_tis = self.create_task_instances(
             session,
             task_instances=[{"task_id": self.TASK_ID, "state": State.SUCCESS, "map_indexes": (0, 1, 2)}],
@@ -9092,7 +9092,7 @@ class TestBulkTaskInstances(TestTaskInstanceEndpoint):
             }
         ]
 
-    def test_bulk_delete_rejects_unauthorized_dag_ids_from_request_body(self, test_client, session):
+    def test_bulk_delete_rejects_unauthorized_dag_ids_from_request_body(self, test_client, session) -> None:
         restricted_bundle_name = "restricted-bundle-delete"
         restricted_team_name = "restricted-team-delete"
         self.create_task_instances(
@@ -9195,19 +9195,19 @@ class TestBulkTaskInstances(TestTaskInstanceEndpoint):
             f"~{BASE_QUERY_COUNT + task_count * 2} queries instead."
         )
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.patch(self.ENDPOINT_URL, json={})
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.patch(self.ENDPOINT_URL, json={})
         assert response.status_code == 403
 
-    def test_should_respond_422(self, test_client):
+    def test_should_respond_422(self, test_client) -> None:
         response = test_client.patch(self.ENDPOINT_URL, json={})
         assert response.status_code == 422
 
-    def test_bulk_update_note_of_unversioned_task_instance(self, test_client, session):
+    def test_bulk_update_note_of_unversioned_task_instance(self, test_client, session) -> None:
         self.create_task_instances(session, task_instances=[{"state": State.RUNNING}])
         session.execute(update(TaskInstance).values(dag_version_id=None))
         session.execute(update(DagRun).values(created_dag_version_id=None))
@@ -9269,7 +9269,7 @@ class TestPatchTaskGroup(TestTaskInstanceEndpoint):
     ENDPOINT_URL = f"{BASE_URL}/{GROUP_ID}"
 
     @mock.patch("airflow.serialization.definitions.dag.SerializedDAG.set_task_group_state")
-    def test_patch_task_group_success(self, mock_set_tg_state, test_client, session):
+    def test_patch_task_group_success(self, mock_set_tg_state, test_client, session) -> None:
         """Test that patching a task group sets state for all tasks in the group."""
         self.create_task_instances(session, dag_id=self.DAG_ID)
 
@@ -9307,7 +9307,7 @@ class TestPatchTaskGroup(TestTaskInstanceEndpoint):
             assert ti["dag_run_id"] == self.RUN_ID
 
     @mock.patch("airflow.serialization.definitions.dag.SerializedDAG.set_task_group_state")
-    def test_patch_task_group_failed_state(self, mock_set_tg_state, test_client, session):
+    def test_patch_task_group_failed_state(self, mock_set_tg_state, test_client, session) -> None:
         """Test that patching a task group with failed state works."""
         self.create_task_instances(session, dag_id=self.DAG_ID)
 
@@ -9343,7 +9343,7 @@ class TestPatchTaskGroup(TestTaskInstanceEndpoint):
             assert ti["dag_run_id"] == self.RUN_ID
 
     @mock.patch("airflow.serialization.definitions.dag.SerializedDAG.set_task_group_state")
-    def test_patch_task_group_nested(self, mock_set_tg_state, test_client, session):
+    def test_patch_task_group_nested(self, mock_set_tg_state, test_client, session) -> None:
         """Test that patching a nested task group includes tasks from inner groups."""
         self.create_task_instances(session, dag_id=self.DAG_ID)
 
@@ -9373,7 +9373,7 @@ class TestPatchTaskGroup(TestTaskInstanceEndpoint):
         call_kwargs = mock_set_tg_state.call_args.kwargs
         assert call_kwargs["group_id"] == "section_2"
 
-    def test_patch_task_group_not_found(self, test_client, session):
+    def test_patch_task_group_not_found(self, test_client, session) -> None:
         """Test that requesting a non-existent task group returns 404."""
         self.create_task_instances(session, dag_id=self.DAG_ID)
 
@@ -9385,7 +9385,7 @@ class TestPatchTaskGroup(TestTaskInstanceEndpoint):
         assert response.status_code == 404
         assert "nonexistent_group" in response.json()["detail"]
 
-    def test_patch_task_group_invalid_state(self, test_client, session):
+    def test_patch_task_group_invalid_state(self, test_client, session) -> None:
         """Test that an invalid new_state returns 422."""
         self.create_task_instances(session, dag_id=self.DAG_ID)
 
@@ -9395,7 +9395,7 @@ class TestPatchTaskGroup(TestTaskInstanceEndpoint):
         )
         assert response.status_code == 422
 
-    def test_patch_task_group_dag_not_found(self, test_client, session):
+    def test_patch_task_group_dag_not_found(self, test_client, session) -> None:
         """Test that requesting a non-existent DAG returns 404."""
         url = f"/dags/nonexistent_dag/dagRuns/{self.RUN_ID}/taskGroupInstances/{self.GROUP_ID}"
         response = test_client.patch(
@@ -9404,15 +9404,15 @@ class TestPatchTaskGroup(TestTaskInstanceEndpoint):
         )
         assert response.status_code == 404
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.patch(self.ENDPOINT_URL, json={"new_state": "success"})
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.patch(self.ENDPOINT_URL, json={"new_state": "success"})
         assert response.status_code == 403
 
-    def test_query_count_does_not_scale_with_task_group_size(self, test_client, session):
+    def test_query_count_does_not_scale_with_task_group_size(self, test_client, session) -> None:
         """Test that query count does not grow excessively with task group size."""
         self.create_task_instances(session, dag_id=self.DAG_ID)
 
@@ -9444,7 +9444,7 @@ class TestPatchTaskGroup(TestTaskInstanceEndpoint):
             f"got {per_task_overhead} (section_1={count_section_1}, section_2={count_section_2})"
         )
 
-    def test_patch_task_group_updates_ti_states_in_db(self, test_client, session):
+    def test_patch_task_group_updates_ti_states_in_db(self, test_client, session) -> None:
         """Test that patching a task group actually updates task instance states in the database."""
         self.create_task_instances(session, dag_id=self.DAG_ID)
 
@@ -9481,7 +9481,7 @@ class TestPatchTaskGroup(TestTaskInstanceEndpoint):
                 f"Expected {ti.task_id} to be SUCCESS, got {ti.state}"
             )
 
-    def test_include_downstream_affects_downstream_tis(self, test_client, session):
+    def test_include_downstream_affects_downstream_tis(self, test_client, session) -> None:
         """Test that include_downstream=True also sets state on downstream task instances."""
         self.create_task_instances(session, dag_id=self.DAG_ID)
 
@@ -9514,7 +9514,7 @@ class TestPatchTaskGroup(TestTaskInstanceEndpoint):
                 f"Expected downstream {ti.task_id} to be SUCCESS, got {ti.state}"
             )
 
-    def test_include_upstream_affects_upstream_tis(self, test_client, session):
+    def test_include_upstream_affects_upstream_tis(self, test_client, session) -> None:
         """Test that include_upstream=True also sets state on upstream task instances."""
         self.create_task_instances(session, dag_id=self.DAG_ID)
 
@@ -9538,7 +9538,7 @@ class TestPatchTaskGroup(TestTaskInstanceEndpoint):
             f"Expected upstream 'start' to be SUCCESS, got {start_ti.state}"
         )
 
-    def test_clears_failed_downstream_tasks(self, test_client, session):
+    def test_clears_failed_downstream_tasks(self, test_client, session) -> None:
         """Test that setting a group to success clears failed downstream tasks."""
         self.create_task_instances(session, dag_id=self.DAG_ID)
 
@@ -9581,7 +9581,7 @@ class TestPatchTaskGroup(TestTaskInstanceEndpoint):
                 f"Expected {ti.task_id} to be cleared from upstream_failed, got {ti.state}"
             )
 
-    def test_409_when_all_tis_already_in_target_state(self, test_client, session):
+    def test_409_when_all_tis_already_in_target_state(self, test_client, session) -> None:
         """Test that 409 is returned when all TIs are already in the target state."""
         self.create_task_instances(session, dag_id=self.DAG_ID)
 
@@ -9604,7 +9604,7 @@ class TestPatchTaskGroup(TestTaskInstanceEndpoint):
         assert response.status_code == 409
 
     @mock.patch("airflow.serialization.definitions.dag.SerializedDAG.set_task_group_state")
-    def test_includes_upstream_downstream_parameters(self, mock_set_tg_state, test_client, session):
+    def test_includes_upstream_downstream_parameters(self, mock_set_tg_state, test_client, session) -> None:
         """Test that include_upstream and include_downstream parameters are passed through."""
         self.create_task_instances(session, dag_id=self.DAG_ID)
 
@@ -9643,7 +9643,7 @@ class TestPatchTaskGroup(TestTaskInstanceEndpoint):
         assert call_kwargs["future"] is True
         assert call_kwargs["past"] is True
 
-    def test_patch_task_group_note_only(self, test_client, session):
+    def test_patch_task_group_note_only(self, test_client, session) -> None:
         """Test that patching only the note updates notes for all TIs in the group without changing state."""
         self.create_task_instances(session, dag_id=self.DAG_ID)
 
@@ -9674,7 +9674,7 @@ class TestPatchTaskGroup(TestTaskInstanceEndpoint):
             assert ti.state == State.RUNNING
             _check_task_instance_note(session, ti.id, {"content": note_value, "user_id": "test"})
 
-    def test_patch_task_group_state_and_note(self, test_client, session):
+    def test_patch_task_group_state_and_note(self, test_client, session) -> None:
         """Test that patching both new_state and note applies both, including reflecting the note in the response."""
         self.create_task_instances(session, dag_id=self.DAG_ID)
 
@@ -9761,7 +9761,7 @@ class TestPatchTaskGroupDryRun(TestTaskInstanceEndpoint):
         call_kwargs = mock_set_tg_state.call_args.kwargs
         assert call_kwargs["commit"] is False
 
-    def test_dry_run_query_count_does_not_scale(self, test_client, session):
+    def test_dry_run_query_count_does_not_scale(self, test_client, session) -> None:
         """Test that dry_run query count does not grow excessively with task group size."""
         self.create_task_instances(session, dag_id=self.DAG_ID)
 
@@ -9786,7 +9786,7 @@ class TestPatchTaskGroupDryRun(TestTaskInstanceEndpoint):
             f"got {per_task_overhead} (section_1={count_section_1}, section_2={count_section_2})"
         )
 
-    def test_dry_run_does_not_update_ti_states_in_db(self, test_client, session):
+    def test_dry_run_does_not_update_ti_states_in_db(self, test_client, session) -> None:
         """Test that dry run does not actually modify task instance states in the database."""
         self.create_task_instances(session, dag_id=self.DAG_ID)
 
@@ -9812,7 +9812,7 @@ class TestPatchTaskGroupDryRun(TestTaskInstanceEndpoint):
                 f"Expected {ti.task_id} to remain RUNNING after dry run, got {ti.state}"
             )
 
-    def test_dry_run_task_group_not_found(self, test_client, session):
+    def test_dry_run_task_group_not_found(self, test_client, session) -> None:
         """Test that requesting a non-existent task group returns 404."""
         self.create_task_instances(session, dag_id=self.DAG_ID)
 
@@ -9823,7 +9823,7 @@ class TestPatchTaskGroupDryRun(TestTaskInstanceEndpoint):
         )
         assert response.status_code == 404
 
-    def test_dry_run_invalid_state(self, test_client, session):
+    def test_dry_run_invalid_state(self, test_client, session) -> None:
         """Test that an invalid new_state returns 422."""
         self.create_task_instances(session, dag_id=self.DAG_ID)
 
@@ -9833,10 +9833,10 @@ class TestPatchTaskGroupDryRun(TestTaskInstanceEndpoint):
         )
         assert response.status_code == 422
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.patch(self.ENDPOINT_URL, json={"new_state": "success"})
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.patch(self.ENDPOINT_URL, json={"new_state": "success"})
         assert response.status_code == 403

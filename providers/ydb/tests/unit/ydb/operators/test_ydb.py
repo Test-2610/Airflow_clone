@@ -40,7 +40,7 @@ except ImportError:
 
 
 @pytest.mark.db_test
-def test_sql_templating(create_task_instance_of_operator):
+def test_sql_templating(create_task_instance_of_operator) -> None:
     ti = create_task_instance_of_operator(
         YDBExecuteQueryOperator,
         sql="SELECT * FROM pet WHERE birth_date BETWEEN '{{params.begin_date}}' AND '{{params.end_date}}'",
@@ -112,7 +112,7 @@ class TestYDBExecuteQueryOperator:
     @patch("ydb.Driver")
     @patch("ydb.QuerySessionPool")
     @patch("ydb_dbapi.Connection._cursor_cls", new_callable=PropertyMock)
-    def test_execute_query(self, cursor_class, mock_session_pool, mock_driver, mock_get_connection):
+    def test_execute_query(self, cursor_class, mock_session_pool, mock_driver, mock_get_connection) -> None:
         mock_get_connection.return_value = Connection(
             conn_type="ydb", host="localhost", extra={"database": "/my_db"}
         )

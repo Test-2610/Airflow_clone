@@ -47,7 +47,7 @@ class TestGoogleAdsListAccountsOperator:
     @mock.patch("airflow.providers.google.ads.operators.ads.GCSHook")
     @mock.patch("airflow.providers.google.ads.operators.ads.NamedTemporaryFile")
     @mock.patch("airflow.providers.google.ads.operators.ads.csv.writer")
-    def test_execute(self, mocks_csv_writer, mock_tempfile, mock_gcs_hook, mock_ads_hook):
+    def test_execute(self, mocks_csv_writer, mock_tempfile, mock_gcs_hook, mock_ads_hook) -> None:
         filename = "test.csv"
         file_object = mock_tempfile.return_value.__enter__.return_value
         file_object.name = filename

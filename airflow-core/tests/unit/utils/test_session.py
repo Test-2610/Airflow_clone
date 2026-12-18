@@ -31,34 +31,34 @@ class TestSession:
     def dummy_session(self, session=None):
         return session
 
-    def test_raised_provide_session(self):
+    def test_raised_provide_session(self) -> None:
         with pytest.raises(ValueError, match="Function .*dummy has no `session` argument"):
 
             @provide_session
             def dummy():
                 pass
 
-    def test_provide_session_without_args_and_kwargs(self):
+    def test_provide_session_without_args_and_kwargs(self) -> None:
         assert self.dummy_session() is None
 
         wrapper = provide_session(self.dummy_session)
 
         assert wrapper() is not None
 
-    def test_provide_session_with_args(self):
+    def test_provide_session_with_args(self) -> None:
         wrapper = provide_session(self.dummy_session)
 
         session = object()
         assert wrapper(session) is session
 
-    def test_provide_session_with_kwargs(self):
+    def test_provide_session_with_kwargs(self) -> None:
         wrapper = provide_session(self.dummy_session)
 
         session = object()
         assert wrapper(session=session) is session
 
     @pytest.mark.asyncio
-    async def test_async_session(self):
+    async def test_async_session(self) -> None:
         try:
             async with settings.AsyncSession() as session:
                 session.add(Log(event="hihi1234"))

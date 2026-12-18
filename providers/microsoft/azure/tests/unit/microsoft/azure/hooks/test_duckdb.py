@@ -79,16 +79,16 @@ def secret_statement(hook: AzureDuckDBHook) -> str:
 class TestAzureDuckDBHookConnectionType:
     """The connection type is the integration point: it is how the generic operator reaches this hook."""
 
-    def test_declares_its_own_connection_type(self):
+    def test_declares_its_own_connection_type(self) -> None:
         assert AzureDuckDBHook.conn_type == "duckdb_azure"
         assert AzureDuckDBHook.conn_type != DuckDBHook.conn_type
         assert AzureDuckDBHook.default_conn_name == "duckdb_azure_default"
 
-    def test_reuses_the_duckdb_connection_id_attribute(self):
+    def test_reuses_the_duckdb_connection_id_attribute(self) -> None:
         """``Connection.get_hook`` passes the conn id under this name, so it has to keep matching."""
         assert AzureDuckDBHook.conn_name_attr == DuckDBHook.conn_name_attr
 
-    def test_the_generic_operator_resolves_this_hook_from_the_connection(self):
+    def test_the_generic_operator_resolves_this_hook_from_the_connection(self) -> None:
         connection = Connection(conn_id="azure_duck", conn_type=AzureDuckDBHook.conn_type)
         operator = DuckDBExecuteQueryOperator(task_id="t", sql="SELECT 1", conn_id="azure_duck")
         with (
@@ -104,32 +104,32 @@ class TestAzureDuckDBHookConnectionType:
         assert isinstance(hook, AzureDuckDBHook)
         assert hook.get_conn_id() == "azure_duck"
 
-    def test_ui_hides_the_fields_it_does_not_use(self):
+    def test_ui_hides_the_fields_it_does_not_use(self) -> None:
         behaviour = AzureDuckDBHook.get_ui_field_behaviour()
         assert set(behaviour["hidden_fields"]) == {"login", "password", "port", "schema"}
         assert behaviour["relabeling"] == {"host": "Database path"}
 
 
 class TestAzureDuckDBHookExtensions:
-    def test_azure_extension_is_required(self):
+    def test_azure_extension_is_required(self) -> None:
         with connections():
             assert AzureDuckDBHook().get_extensions() == ["azure"]
 
-    def test_required_extension_is_kept_when_more_are_requested(self):
+    def test_required_extension_is_kept_when_more_are_requested(self) -> None:
         with connections():
             assert AzureDuckDBHook(extensions=["delta"]).get_extensions() == ["azure", "delta"]
 
-    def test_extension_downloads_are_enabled_for_azure(self):
+    def test_extension_downloads_are_enabled_for_azure(self) -> None:
         with connections():
             assert AzureDuckDBHook().autoinstall_extensions is True
 
-    def test_extension_downloads_can_still_be_forbidden(self):
+    def test_extension_downloads_can_still_be_forbidden(self) -> None:
         with connections():
             assert AzureDuckDBHook(autoinstall_extensions=False).autoinstall_extensions is False
 
 
 class TestAzureDuckDBHookConfigStrategy:
-    def test_config_is_the_default_and_uses_the_service_principal(self):
+    def test_config_is_the_default_and_uses_the_service_principal(self) -> None:
         with connections(SERVICE_PRINCIPAL):
             statement = secret_statement(AzureDuckDBHook())
 
@@ -139,7 +139,7 @@ class TestAzureDuckDBHookConfigStrategy:
             "ACCOUNT_NAME 'onelake', HTTP_PROXY 'http://proxy:8080');"
         )
 
-    def test_connection_string_wins_over_the_service_principal(self):
+    def test_connection_string_wins_over_the_service_principal(self) -> None:
         connection = Connection(
             conn_id="adls_default",
             conn_type="adls",
@@ -153,7 +153,7 @@ class TestAzureDuckDBHookConfigStrategy:
         assert "PROVIDER config, CONNECTION_STRING 'AccountName=acc;AccountKey=key'" in statement
         assert "CLIENT_SECRET" not in statement
 
-    def test_account_falls_back_to_the_host(self):
+    def test_account_falls_back_to_the_host(self) -> None:
         connection = Connection(
             conn_id="adls_default",
             conn_type="adls",
@@ -176,7 +176,7 @@ class TestAzureDuckDBHookConfigStrategy:
             "storageaccount.dfs.core.windows.net",
         ],
     )
-    def test_account_comes_from_the_account_url_with_or_without_a_scheme(self, account_url):
+    def test_account_comes_from_the_account_url_with_or_without_a_scheme(self, account_url) -> None:
         connection = Connection(
             conn_id="adls_default",
             conn_type="adls",
@@ -186,7 +186,7 @@ class TestAzureDuckDBHookConfigStrategy:
         with connections(connection):
             assert AzureDuckDBHook().get_account_name() == "storageaccount"
 
-    def test_account_falls_back_to_the_host_when_the_account_url_has_none(self):
+    def test_account_falls_back_to_the_host_when_the_account_url_has_none(self) -> None:
         connection = Connection(
             conn_id="adls_default",
             conn_type="adls",
@@ -196,13 +196,13 @@ class TestAzureDuckDBHookConfigStrategy:
         with connections(connection):
             assert AzureDuckDBHook().get_account_name() == "storageaccount"
 
-    def test_account_name_argument_wins(self):
+    def test_account_name_argument_wins(self) -> None:
         with connections(SERVICE_PRINCIPAL):
             statement = secret_statement(AzureDuckDBHook(account_name="other"))
 
         assert "ACCOUNT_NAME 'other'" in statement
 
-    def test_account_key_becomes_a_connection_string(self):
+    def test_account_key_becomes_a_connection_string(self) -> None:
         connection = Connection(
             conn_id="adls_default", conn_type="adls", host="storageaccount", password="account-key"
         )
@@ -214,12 +214,12 @@ class TestAzureDuckDBHookConfigStrategy:
             "CONNECTION_STRING 'AccountName=storageaccount;AccountKey=account-key');"
         )
 
-    def test_account_key_without_a_storage_account_is_rejected(self):
+    def test_account_key_without_a_storage_account_is_rejected(self) -> None:
         connection = Connection(conn_id="adls_default", conn_type="adls", password="account-key")
         with connections(connection), pytest.raises(ValueError, match="no storage account"):
             secret_statement(AzureDuckDBHook())
 
-    def test_tenant_without_client_credentials_is_rejected(self):
+    def test_tenant_without_client_credentials_is_rejected(self) -> None:
         connection = Connection(
             conn_id="adls_default",
             conn_type="adls",
@@ -229,12 +229,12 @@ class TestAzureDuckDBHookConfigStrategy:
         with connections(connection), pytest.raises(ValueError, match="no login"):
             secret_statement(AzureDuckDBHook())
 
-    def test_missing_credentials_are_rejected(self):
+    def test_missing_credentials_are_rejected(self) -> None:
         connection = Connection(conn_id="adls_default", conn_type="adls", host="storageaccount")
         with connections(connection), pytest.raises(ValueError, match="has no credentials"):
             secret_statement(AzureDuckDBHook())
 
-    def test_quotes_in_credentials_cannot_break_out_of_the_literal(self):
+    def test_quotes_in_credentials_cannot_break_out_of_the_literal(self) -> None:
         connection = Connection(
             conn_id="adls_default",
             conn_type="adls",
@@ -249,7 +249,7 @@ class TestAzureDuckDBHookConfigStrategy:
 
 
 class TestAzureDuckDBHookOtherStrategies:
-    def test_credential_chain_does_not_write_credentials(self):
+    def test_credential_chain_does_not_write_credentials(self) -> None:
         with connections(SERVICE_PRINCIPAL):
             statement = secret_statement(
                 AzureDuckDBHook(
@@ -262,7 +262,7 @@ class TestAzureDuckDBHookOtherStrategies:
             "CHAIN 'managed_identity;env', ACCOUNT_NAME 'onelake', HTTP_PROXY 'http://proxy:8080');"
         )
 
-    def test_credential_chain_needs_no_adls_connection(self):
+    def test_credential_chain_needs_no_adls_connection(self) -> None:
         with connections():
             statement = secret_statement(
                 AzureDuckDBHook(credential_strategy="credential_chain", account_name="myaccount")
@@ -273,28 +273,28 @@ class TestAzureDuckDBHookOtherStrategies:
             "ACCOUNT_NAME 'myaccount');"
         )
 
-    def test_credential_chain_needs_an_adls_connection_that_is_named(self):
+    def test_credential_chain_needs_an_adls_connection_that_is_named(self) -> None:
         hook = AzureDuckDBHook(credential_strategy="credential_chain", azure_conn_id="lake")
         with connections(), pytest.raises(AirflowNotFoundException):
             secret_statement(hook)
 
-    def test_config_strategy_needs_the_adls_connection(self):
+    def test_config_strategy_needs_the_adls_connection(self) -> None:
         with connections(), pytest.raises(AirflowNotFoundException):
             secret_statement(AzureDuckDBHook())
 
-    def test_strategy_none_creates_no_secret(self):
+    def test_strategy_none_creates_no_secret(self) -> None:
         with connections():
             assert statements(AzureDuckDBHook(credential_strategy="none")) == []
 
-    def test_unknown_strategy_is_rejected(self):
+    def test_unknown_strategy_is_rejected(self) -> None:
         with connections(SERVICE_PRINCIPAL), pytest.raises(ValueError, match="Unknown credential_strategy"):
             secret_statement(AzureDuckDBHook(credential_strategy="bogus"))  # type: ignore[arg-type]
 
-    def test_secret_name_is_validated(self):
+    def test_secret_name_is_validated(self) -> None:
         with connections(SERVICE_PRINCIPAL), pytest.raises(ValueError, match="Invalid DuckDB secret name"):
             secret_statement(AzureDuckDBHook(secret_name="bad name; DROP"))
 
-    def test_secret_name_is_used(self):
+    def test_secret_name_is_used(self) -> None:
         with connections(SERVICE_PRINCIPAL):
             statement = secret_statement(AzureDuckDBHook(secret_name="lake"))
 
@@ -302,21 +302,21 @@ class TestAzureDuckDBHookOtherStrategies:
 
 
 class TestAzureDuckDBHookTransport:
-    def test_no_transport_setting_by_default(self):
+    def test_no_transport_setting_by_default(self) -> None:
         with connections(SERVICE_PRINCIPAL):
             issued = statements(AzureDuckDBHook())
 
         assert len(issued) == 1
         assert issued[0].startswith("CREATE OR REPLACE SECRET")
 
-    def test_transport_is_set_globally_before_the_secret(self):
+    def test_transport_is_set_globally_before_the_secret(self) -> None:
         with connections(SERVICE_PRINCIPAL):
             issued = statements(AzureDuckDBHook(transport_option_type="curl"))
 
         assert issued[0] == "SET GLOBAL azure_transport_option_type = 'curl';"
         assert issued[1].startswith("CREATE OR REPLACE SECRET")
 
-    def test_unknown_transport_is_rejected(self):
+    def test_unknown_transport_is_rejected(self) -> None:
         with connections(SERVICE_PRINCIPAL), pytest.raises(ValueError, match="Unknown transport_option_type"):
             statements(AzureDuckDBHook(transport_option_type="winhttp"))  # type: ignore[arg-type]
 
@@ -339,7 +339,7 @@ class TestAzureDuckDBHookConnectionOverrides:
     )
     lake = Connection(conn_id="lake", conn_type="adls", host="lakeaccount")
 
-    def test_parameters_come_from_the_connection_extra(self):
+    def test_parameters_come_from_the_connection_extra(self) -> None:
         with connections(self.duckdb_connection, self.lake):
             hook = AzureDuckDBHook()
             issued = statements(hook)
@@ -351,7 +351,7 @@ class TestAzureDuckDBHookConnectionOverrides:
             "ACCOUNT_NAME 'fromextra');",
         ]
 
-    def test_explicit_argument_wins_over_the_connection_extra(self):
+    def test_explicit_argument_wins_over_the_connection_extra(self) -> None:
         with connections(self.duckdb_connection, self.lake):
             hook = AzureDuckDBHook(account_name="explicit", secret_name="explicit")
             statement = secret_statement(hook)
@@ -359,6 +359,6 @@ class TestAzureDuckDBHookConnectionOverrides:
         assert statement.startswith("CREATE OR REPLACE SECRET explicit (")
         assert "ACCOUNT_NAME 'explicit'" in statement
 
-    def test_azure_conn_id_defaults_to_adls_default(self):
+    def test_azure_conn_id_defaults_to_adls_default(self) -> None:
         with connections():
             assert AzureDuckDBHook().azure_conn_id == "adls_default"

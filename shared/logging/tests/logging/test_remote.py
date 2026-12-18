@@ -35,7 +35,7 @@ class DummyRemoteLogIO:
 
 
 class TestDiscoverRemoteLogHandler:
-    def test_discovers_handler_and_conn_id(self):
+    def test_discovers_handler_and_conn_id(self) -> None:
         handler = DummyRemoteLogIO()
         config = {"version": 1}
 
@@ -53,7 +53,7 @@ class TestDiscoverRemoteLogHandler:
         assert result_handler is handler
         assert result_conn == "aws_default"
 
-    def test_uses_fallback_when_no_logging_class_path(self):
+    def test_uses_fallback_when_no_logging_class_path(self) -> None:
         handler = DummyRemoteLogIO()
         config = {"version": 1}
 
@@ -70,7 +70,7 @@ class TestDiscoverRemoteLogHandler:
 
         assert result_handler is handler
 
-    def test_returns_none_when_no_remote_task_log(self):
+    def test_returns_none_when_no_remote_task_log(self) -> None:
         config = {"version": 1}
 
         with mock.patch(
@@ -88,7 +88,7 @@ class TestDiscoverRemoteLogHandler:
         assert result_handler is None
         assert result_conn is None
 
-    def test_conn_id_optional(self):
+    def test_conn_id_optional(self) -> None:
         handler = DummyRemoteLogIO()
         config = {"version": 1}
 
@@ -106,7 +106,7 @@ class TestDiscoverRemoteLogHandler:
         assert result_handler is handler
         assert result_conn is None
 
-    def test_handles_import_error(self):
+    def test_handles_import_error(self) -> None:
         def import_error(path):
             raise ImportError("No module named 'nonexistent'")
 
@@ -119,7 +119,7 @@ class TestDiscoverRemoteLogHandler:
         assert result_handler is None
         assert result_conn is None
 
-    def test_handles_module_loading_error(self):
+    def test_handles_module_loading_error(self) -> None:
         config = {"version": 1}
 
         with mock.patch(
@@ -136,7 +136,7 @@ class TestDiscoverRemoteLogHandler:
 
 
 class TestRemoteLogIOProtocol:
-    def test_dummy_implements_protocol(self):
+    def test_dummy_implements_protocol(self) -> None:
         handler = DummyRemoteLogIO()
 
         assert hasattr(handler, "processors")
@@ -163,10 +163,10 @@ class TestRemoteLogIOProtocol:
         handler = StreamHandler()
         assert isinstance(handler, RemoteLogStreamIO)
 
-    def test_non_stream_handler_not_stream_io(self):
+    def test_non_stream_handler_not_stream_io(self) -> None:
         handler = DummyRemoteLogIO()
         assert not isinstance(handler, RemoteLogStreamIO)
 
-    def test_upload_accepts_none_ti(self):
+    def test_upload_accepts_none_ti(self) -> None:
         handler = DummyRemoteLogIO()
         handler.upload("/some/path", ti=None)

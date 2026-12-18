@@ -64,7 +64,7 @@ if TYPE_CHECKING:
 
 
 @pytest.mark.parametrize("mapping", ["dict", "list", "group"])
-def test_mapped_count_uses_retained_producer_in_callers_loop_pass(dag_maker, session, mapping):
+def test_mapped_count_uses_retained_producer_in_callers_loop_pass(dag_maker, session, mapping) -> None:
     @task_group
     def body():
         source = PythonOperator(task_id="source", python_callable=list)
@@ -160,7 +160,7 @@ def test_mapped_count_uses_retained_producer_in_callers_loop_pass(dag_maker, ses
 
 @patch("airflow.sdk.definitions._internal.abstractoperator.AbstractOperator.render_template")
 @pytest.mark.usefixtures("testing_dag_bundle")
-def test_task_mapping_with_dag_and_list_of_pandas_dataframe(mock_render_template, caplog):
+def test_task_mapping_with_dag_and_list_of_pandas_dataframe(mock_render_template, caplog) -> None:
     class UnrenderableClass:
         def __bool__(self):
             raise ValueError("Similar to Pandas DataFrames, this class raises an exception.")
@@ -211,7 +211,7 @@ def test_task_mapping_with_dag_and_list_of_pandas_dataframe(mock_render_template
         ),
     ),
 )
-def test_expand_mapped_task_instance(dag_maker, session, num_existing_tis, expected):
+def test_expand_mapped_task_instance(dag_maker, session, num_existing_tis, expected) -> None:
     literal = [1, 2, {"a": "b"}]
     with dag_maker(session=session, serialized=True) as dag:
         task1 = BaseOperator(task_id="op1")
@@ -262,7 +262,7 @@ def test_expand_mapped_task_instance(dag_maker, session, num_existing_tis, expec
     assert indices == expected
 
 
-def test_expand_mapped_task_failed_state_in_db(dag_maker, session):
+def test_expand_mapped_task_failed_state_in_db(dag_maker, session) -> None:
     """
     This test tries to recreate a faulty state in the database and checks if we can recover from it.
     The state that happens is that there exists mapped task instances and the unmapped task instance.
@@ -400,7 +400,7 @@ def test_expand_mapped_task_deletes_archived_attempts_of_the_unmapped_task_insta
     assert set(current_indexes) == {0, 1}
 
 
-def test_stable_mapped_indexes_do_not_query_historical_max_try(dag_maker, session):
+def test_stable_mapped_indexes_do_not_query_historical_max_try(dag_maker, session) -> None:
     with dag_maker(session=session, serialized=True) as dag:
         upstream = BaseOperator(task_id="upstream")
         mapped = MockOperator.partial(task_id="mapped").expand(arg2=upstream.output)
@@ -424,7 +424,7 @@ def test_stable_mapped_indexes_do_not_query_historical_max_try(dag_maker, sessio
     assert not any("max(" in statement.lower() and "try_number" in statement for statement in statements)
 
 
-def test_missing_mapped_index_uses_retained_max_try(dag_maker, session):
+def test_missing_mapped_index_uses_retained_max_try(dag_maker, session) -> None:
     with dag_maker(session=session, serialized=True) as dag:
         upstream = BaseOperator(task_id="upstream")
         mapped = MockOperator.partial(task_id="mapped").expand(arg2=upstream.output)
@@ -445,7 +445,7 @@ def test_missing_mapped_index_uses_retained_max_try(dag_maker, session):
     assert removed.working_set is None
 
 
-def test_expand_mapped_task_instance_skipped_on_zero(dag_maker, session):
+def test_expand_mapped_task_instance_skipped_on_zero(dag_maker, session) -> None:
     with dag_maker(session=session, serialized=True) as dag:
         task1 = BaseOperator(task_id="op1")
         mapped = MockOperator.partial(task_id="task_2").expand(arg2=task1.output)
@@ -489,7 +489,7 @@ def test_expand_mapped_task_instance_skipped_on_zero(dag_maker, session):
         ),
     ),
 )
-def test_expand_kwargs_mapped_task_instance(dag_maker, session, num_existing_tis, expected):
+def test_expand_kwargs_mapped_task_instance(dag_maker, session, num_existing_tis, expected) -> None:
     literal = [{"arg1": "a"}, {"arg1": "b"}, {"arg1": "c"}]
     with dag_maker(session=session, serialized=True) as dag:
         task1 = BaseOperator(task_id="op1")
@@ -1205,7 +1205,7 @@ class TestMappedSetupTeardown:
         assert states == expected
 
     @pytest.mark.parametrize("type_", ["taskflow", "classic"])
-    def test_mapped_task_group_simple(self, type_, dag_maker, session):
+    def test_mapped_task_group_simple(self, type_, dag_maker, session) -> None:
         """
         Mapped task group wherein there's a simple s >> w >> t pipeline.
         When s is skipped, all should be skipped
@@ -1279,7 +1279,7 @@ class TestMappedSetupTeardown:
         assert states == expected
 
     @pytest.mark.parametrize("type_", ["taskflow", "classic"])
-    def test_mapped_task_group_work_fail_or_skip(self, type_, dag_maker):
+    def test_mapped_task_group_work_fail_or_skip(self, type_, dag_maker) -> None:
         """
         Mapped task group wherein there's a simple s >> w >> t pipeline.
         When w is skipped, teardown should still run
@@ -2103,7 +2103,7 @@ def test_min_one_success_decides_per_index_in_mapped_task_group(
     assert states["tg.imawake"] == {0: "success", 1: expected_state, 2: "success"}
 
 
-def test_mapped_operator_retry_delay_default(dag_maker):
+def test_mapped_operator_retry_delay_default(dag_maker) -> None:
     """
     Test that MappedOperator.retry_delay returns default value when not explicitly set.
 
@@ -2123,7 +2123,7 @@ def test_mapped_operator_retry_delay_default(dag_maker):
     assert mapped_deser.retry_delay == datetime.timedelta(seconds=300)
 
 
-def test_mapped_operator_retry_delay_explicit(dag_maker):
+def test_mapped_operator_retry_delay_explicit(dag_maker) -> None:
     """
     Test that MappedOperator.retry_delay returns explicit value when set.
 
@@ -2254,7 +2254,7 @@ def mapped_dag(dag_maker, session):
     return dr, dag.task_dict[mapped.task_id], upstream.task_id
 
 
-def test_mapped_task_region_is_born_with_its_placeholder(mapped_dag, session):
+def test_mapped_task_region_is_born_with_its_placeholder(mapped_dag, session) -> None:
     dr, serialized, _ = mapped_dag
 
     (placeholder,) = _live_tis(session, dr, serialized.task_id)
@@ -2267,7 +2267,7 @@ def test_mapped_task_region_is_born_with_its_placeholder(mapped_dag, session):
     assert region.forked_from_region_id is None
 
 
-def test_expansion_grows_and_shrinks_within_one_region(mapped_dag, session):
+def test_expansion_grows_and_shrinks_within_one_region(mapped_dag, session) -> None:
     dr, serialized, upstream_id = mapped_dag
     placeholder_id = _live_tis(session, dr, serialized.task_id)[0].id
     (region,) = _node_regions(session, dr, serialized.task_id)
@@ -2304,7 +2304,7 @@ def test_zero_length_expansion_leaves_a_region_holding_only_its_skipped_placehol
     assert placeholder.state == TaskInstanceState.SKIPPED
 
 
-def test_promotion_deletes_earlier_placeholder_task_instances(mapped_dag, session):
+def test_promotion_deletes_earlier_placeholder_task_instances(mapped_dag, session) -> None:
     dr, serialized, upstream_id = mapped_dag
     placeholder = _live_tis(session, dr, serialized.task_id)[0]
     placeholder.task = serialized
@@ -2418,7 +2418,7 @@ def test_legacy_placeholder_keeps_its_earlier_tries_and_is_promoted_in_place(twi
     assert earlier.archived_reason == "retry"
 
 
-def test_clearing_a_legacy_expansion_keeps_it_in_the_sentinel_region(mapped_dag, session):
+def test_clearing_a_legacy_expansion_keeps_it_in_the_sentinel_region(mapped_dag, session) -> None:
     dr, serialized, _ = mapped_dag
     _make_legacy_placeholder(session, dr, serialized)
     legacy = [

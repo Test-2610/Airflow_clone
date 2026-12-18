@@ -20,7 +20,7 @@ from airflow.providers.amazon.aws.hooks.opensearch_serverless import OpenSearchS
 
 
 class TestOpenSearchServerlessHook:
-    def test_opensearch_serverless_hook(self):
+    def test_opensearch_serverless_hook(self) -> None:
         hook = OpenSearchServerlessHook()
         service_name = "opensearchserverless"
 

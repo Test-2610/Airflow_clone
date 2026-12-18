@@ -37,7 +37,7 @@ BUCKET_ARN = "arn:aws:s3vectors:us-east-1:123456789012:bucket/test-vector-bucket
 
 
 class TestS3VectorsCreateVectorBucketOperator:
-    def test_execute(self):
+    def test_execute(self) -> None:
         op = S3VectorsCreateVectorBucketOperator(
             task_id="create_vector_bucket",
             vector_bucket_name=BUCKET_NAME,
@@ -51,7 +51,7 @@ class TestS3VectorsCreateVectorBucketOperator:
         mock_conn.create_vector_bucket.assert_called_once_with(vectorBucketName=BUCKET_NAME)
         assert result == BUCKET_ARN
 
-    def test_execute_with_all_params(self):
+    def test_execute_with_all_params(self) -> None:
         encryption = {"sseType": "aws:kms", "kmsKeyArn": "arn:aws:kms:us-east-1:123456789012:key/abc"}
         op = S3VectorsCreateVectorBucketOperator(
             task_id="create_vector_bucket",
@@ -72,7 +72,7 @@ class TestS3VectorsCreateVectorBucketOperator:
         )
         assert result == BUCKET_ARN
 
-    def test_execute_skip_existing(self):
+    def test_execute_skip_existing(self) -> None:
         op = S3VectorsCreateVectorBucketOperator(
             task_id="create_vector_bucket",
             vector_bucket_name=BUCKET_NAME,
@@ -90,7 +90,7 @@ class TestS3VectorsCreateVectorBucketOperator:
 
         assert result == BUCKET_ARN
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         op = S3VectorsCreateVectorBucketOperator(
             task_id="test",
             vector_bucket_name=BUCKET_NAME,
@@ -99,7 +99,7 @@ class TestS3VectorsCreateVectorBucketOperator:
 
 
 class TestS3VectorsDeleteVectorBucketOperator:
-    def test_execute(self):
+    def test_execute(self) -> None:
         op = S3VectorsDeleteVectorBucketOperator(
             task_id="delete_vector_bucket",
             vector_bucket_name=BUCKET_NAME,
@@ -111,7 +111,7 @@ class TestS3VectorsDeleteVectorBucketOperator:
 
         mock_conn.delete_vector_bucket.assert_called_once_with(vectorBucketName=BUCKET_NAME)
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         op = S3VectorsDeleteVectorBucketOperator(
             task_id="test",
             vector_bucket_name=BUCKET_NAME,
@@ -133,7 +133,7 @@ class TestS3VectorsCreateIndexOperator:
             dimension=128,
         )
 
-    def test_execute(self):
+    def test_execute(self) -> None:
         mock_conn = MagicMock()
         mock_conn.create_index.return_value = {"indexArn": INDEX_ARN}
         self.operator.hook.conn = mock_conn
@@ -149,7 +149,7 @@ class TestS3VectorsCreateIndexOperator:
         )
         assert result == INDEX_ARN
 
-    def test_execute_with_metadata_config(self):
+    def test_execute_with_metadata_config(self) -> None:
         meta_config = {"nonFilterableMetadataKeys": ["key1"]}
         op = S3VectorsCreateIndexOperator(
             task_id="create_index",
@@ -171,7 +171,7 @@ class TestS3VectorsCreateIndexOperator:
         assert call_kwargs["metadataConfiguration"] == meta_config
         assert result == INDEX_ARN
 
-    def test_execute_skip_existing(self):
+    def test_execute_skip_existing(self) -> None:
         mock_conn = MagicMock()
         mock_conn.create_index.side_effect = ClientError(
             {"Error": {"Code": "ConflictException", "Message": "Already exists"}},
@@ -183,7 +183,7 @@ class TestS3VectorsCreateIndexOperator:
         result = self.operator.execute({})
         assert result == INDEX_ARN
 
-    def test_execute_fail_on_conflict(self):
+    def test_execute_fail_on_conflict(self) -> None:
         op = S3VectorsCreateIndexOperator(
             task_id="create_index",
             vector_bucket_name=BUCKET_NAME,
@@ -202,7 +202,7 @@ class TestS3VectorsCreateIndexOperator:
         with pytest.raises(ClientError):
             op.execute({})
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.operator)
 
 
@@ -214,7 +214,7 @@ class TestS3VectorsDeleteIndexOperator:
             index_name=INDEX_NAME,
         )
 
-    def test_execute(self):
+    def test_execute(self) -> None:
         mock_conn = MagicMock()
         self.operator.hook.conn = mock_conn
 
@@ -222,7 +222,7 @@ class TestS3VectorsDeleteIndexOperator:
 
         mock_conn.delete_index.assert_called_once_with(vectorBucketName=BUCKET_NAME, indexName=INDEX_NAME)
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.operator)
 
 
@@ -237,7 +237,7 @@ class TestS3VectorsPutVectorsOperator:
             vectors=self.VECTORS,
         )
 
-    def test_execute(self):
+    def test_execute(self) -> None:
         mock_conn = MagicMock()
         self.operator.hook.conn = mock_conn
 
@@ -249,7 +249,7 @@ class TestS3VectorsPutVectorsOperator:
             vectors=self.VECTORS,
         )
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.operator)
 
 
@@ -267,7 +267,7 @@ class TestS3VectorsQueryVectorsOperator:
             query_vector=QUERY_VECTOR,
         )
 
-    def test_execute(self):
+    def test_execute(self) -> None:
         mock_conn = MagicMock()
         mock_conn.query_vectors.return_value = {"vectors": QUERY_RESULTS, "distanceMetric": "cosine"}
         self.operator.hook.conn = mock_conn
@@ -284,7 +284,7 @@ class TestS3VectorsQueryVectorsOperator:
         )
         assert result == QUERY_RESULTS
 
-    def test_execute_with_filter(self):
+    def test_execute_with_filter(self) -> None:
         mock_conn = MagicMock()
         mock_conn.query_vectors.return_value = {"vectors": []}
         self.operator.hook.conn = mock_conn
@@ -295,5 +295,5 @@ class TestS3VectorsQueryVectorsOperator:
         call_kwargs = mock_conn.query_vectors.call_args[1]
         assert call_kwargs["filter"] == {"equals": {"key": "label", "value": "test"}}
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         validate_template_fields(self.operator)

@@ -82,7 +82,7 @@ class TestAzureSynapsePipelineHook:
         return client
 
     @patch(f"{MODULE}.ClientSecretCredential")
-    def test_get_connection_by_credential_client_secret(self, mock_credential):
+    def test_get_connection_by_credential_client_secret(self, mock_credential) -> None:
         hook = AzureSynapsePipelineHook(
             azure_synapse_conn_id=DEFAULT_CONNECTION_CLIENT_SECRET,
             azure_synapse_workspace_dev_endpoint=AZURE_SYNAPSE_WORKSPACE_DEV_ENDPOINT,
@@ -99,7 +99,7 @@ class TestAzureSynapsePipelineHook:
             )
 
     @patch(f"{MODULE}.get_sync_default_azure_credential")
-    def test_get_conn_by_default_azure_credential(self, mock_default_azure_credential):
+    def test_get_conn_by_default_azure_credential(self, mock_default_azure_credential) -> None:
         hook = AzureSynapsePipelineHook(
             azure_synapse_conn_id=DEFAULT_CONNECTION_DEFAULT_CREDENTIAL,
             azure_synapse_workspace_dev_endpoint=AZURE_SYNAPSE_WORKSPACE_DEV_ENDPOINT,
@@ -118,19 +118,19 @@ class TestAzureSynapsePipelineHook:
                 AZURE_SYNAPSE_WORKSPACE_DEV_ENDPOINT,
             )
 
-    def test_run_pipeline(self, hook: AzureSynapsePipelineHook):
+    def test_run_pipeline(self, hook: AzureSynapsePipelineHook) -> None:
         hook.run_pipeline(PIPELINE_NAME)
 
         if hook._conn is not None and isinstance(hook._conn, ArtifactsClient):
             hook._conn.pipeline.create_pipeline_run.assert_called_with(PIPELINE_NAME)  # type: ignore[attr-defined]
 
-    def test_get_pipeline_run(self, hook: AzureSynapsePipelineHook):
+    def test_get_pipeline_run(self, hook: AzureSynapsePipelineHook) -> None:
         hook.get_pipeline_run(run_id=RUN_ID)
 
         if hook._conn is not None and isinstance(hook._conn, ArtifactsClient):
             hook._conn.pipeline_run.get_pipeline_run.assert_called_with(run_id=RUN_ID)  # type: ignore[attr-defined]
 
-    def test_cancel_run_pipeline(self, hook: AzureSynapsePipelineHook):
+    def test_cancel_run_pipeline(self, hook: AzureSynapsePipelineHook) -> None:
         hook.cancel_run_pipeline(RUN_ID)
 
         if hook._conn is not None and isinstance(hook._conn, ArtifactsClient):
@@ -209,7 +209,7 @@ class TestAzureSynapsePipelineAsyncHook:
 
     @pytest.mark.asyncio
     @patch(f"{MODULE}.AzureSynapsePipelineAsyncHook.get_pipeline_run")
-    async def test_get_pipeline_run_status(self, mock_get_pipeline_run):
+    async def test_get_pipeline_run_status(self, mock_get_pipeline_run) -> None:
         mock_pipeline = AsyncMock()
         mock_pipeline.status = "InProgress"
         mock_get_pipeline_run.return_value = mock_pipeline
@@ -227,7 +227,7 @@ class TestAzureSynapsePipelineAsyncHook:
     @pytest.mark.asyncio
     @patch(f"{MODULE}.AsyncArtifactsClient")
     @patch(f"{MODULE}.AsyncClientSecretCredential")
-    async def test_get_async_conn_client_secret(self, mock_credential, mock_client):
+    async def test_get_async_conn_client_secret(self, mock_credential, mock_client) -> None:
         hook = AzureSynapsePipelineAsyncHook(
             azure_synapse_conn_id=DEFAULT_CONNECTION_CLIENT_SECRET,
             azure_synapse_workspace_dev_endpoint=AZURE_SYNAPSE_WORKSPACE_DEV_ENDPOINT,
@@ -251,7 +251,7 @@ class TestAzureSynapsePipelineAsyncHook:
     @pytest.mark.asyncio
     @patch(f"{MODULE}.AsyncArtifactsClient")
     @patch(f"{MODULE}.AsyncClientSecretCredential")
-    async def test_get_async_conn_does_not_touch_extra_dejson(self, mock_credential, mock_client):
+    async def test_get_async_conn_does_not_touch_extra_dejson(self, mock_credential, mock_client) -> None:
         conn = MagicMock()
         conn.login = "clientId"
         conn.password = "clientSecret"
@@ -275,7 +275,7 @@ class TestAzureSynapsePipelineAsyncHook:
     @pytest.mark.asyncio
     @patch(f"{MODULE}.AsyncArtifactsClient")
     @patch(f"{MODULE}.AsyncClientSecretCredential")
-    async def test_get_async_conn_uses_get_async_connection(self, mock_credential, mock_client):
+    async def test_get_async_conn_uses_get_async_connection(self, mock_credential, mock_client) -> None:
         conn = MagicMock()
         conn.login = "clientId"
         conn.password = "clientSecret"
@@ -291,7 +291,7 @@ class TestAzureSynapsePipelineAsyncHook:
     @pytest.mark.asyncio
     @patch(f"{MODULE}.AsyncArtifactsClient")
     @patch(f"{MODULE}.AsyncDefaultAzureCredential")
-    async def test_get_async_conn_default_credential(self, mock_default_credential, mock_client):
+    async def test_get_async_conn_default_credential(self, mock_default_credential, mock_client) -> None:
         hook = AzureSynapsePipelineAsyncHook(
             azure_synapse_conn_id=DEFAULT_CONNECTION_DEFAULT_CREDENTIAL,
             azure_synapse_workspace_dev_endpoint=AZURE_SYNAPSE_WORKSPACE_DEV_ENDPOINT,
@@ -312,7 +312,7 @@ class TestAzureSynapsePipelineAsyncHook:
         )
 
     @pytest.mark.asyncio
-    async def test_get_async_conn_missing_tenant_id(self):
+    async def test_get_async_conn_missing_tenant_id(self) -> None:
         hook = AzureSynapsePipelineAsyncHook(
             azure_synapse_conn_id="azure_synapse_missing_tenant_id",
             azure_synapse_workspace_dev_endpoint=AZURE_SYNAPSE_WORKSPACE_DEV_ENDPOINT,
@@ -323,7 +323,7 @@ class TestAzureSynapsePipelineAsyncHook:
 
     @pytest.mark.asyncio
     @patch(f"{MODULE}.AzureSynapsePipelineAsyncHook.get_async_conn")
-    async def test_refresh_conn(self, mock_get_async_conn):
+    async def test_refresh_conn(self, mock_get_async_conn) -> None:
         hook = AzureSynapsePipelineAsyncHook(
             azure_synapse_conn_id=DEFAULT_CONNECTION_CLIENT_SECRET,
             azure_synapse_workspace_dev_endpoint=AZURE_SYNAPSE_WORKSPACE_DEV_ENDPOINT,
@@ -334,7 +334,7 @@ class TestAzureSynapsePipelineAsyncHook:
         assert mock_get_async_conn.called
 
     @pytest.mark.asyncio
-    async def test_close(self):
+    async def test_close(self) -> None:
         hook = AzureSynapsePipelineAsyncHook(
             azure_synapse_conn_id=DEFAULT_CONNECTION_CLIENT_SECRET,
             azure_synapse_workspace_dev_endpoint=AZURE_SYNAPSE_WORKSPACE_DEV_ENDPOINT,
@@ -349,7 +349,7 @@ class TestAzureSynapsePipelineAsyncHook:
         assert hook._async_conn is None
 
     @pytest.mark.asyncio
-    async def test_async_context_manager_calls_close(self):
+    async def test_async_context_manager_calls_close(self) -> None:
         hook = AzureSynapsePipelineAsyncHook(
             azure_synapse_conn_id=DEFAULT_CONNECTION_CLIENT_SECRET,
             azure_synapse_workspace_dev_endpoint=AZURE_SYNAPSE_WORKSPACE_DEV_ENDPOINT,

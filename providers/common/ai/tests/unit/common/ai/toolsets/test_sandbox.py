@@ -179,43 +179,43 @@ class TestInit:
             "max_export_bytes",
         ],
     )
-    def test_rejects_non_positive_bounds(self, field, bad):
+    def test_rejects_non_positive_bounds(self, field, bad) -> None:
         with pytest.raises(ValueError, match=field):
             SandboxToolset(_RecordingBackend(), **{field: bad})
 
-    def test_rejects_default_timeout_above_the_ceiling(self):
+    def test_rejects_default_timeout_above_the_ceiling(self) -> None:
         with pytest.raises(ValueError, match="must not exceed"):
             SandboxToolset(_RecordingBackend(), default_command_timeout=100, max_command_timeout=10)
 
     @pytest.mark.parametrize("bad", ["not-an-identifier", "9lives", "has space", "a-b"])
-    def test_rejects_a_prefix_that_is_not_an_identifier(self, bad):
+    def test_rejects_a_prefix_that_is_not_an_identifier(self, bad) -> None:
         # The prefixed names are rendered as Python signatures under code mode.
         with pytest.raises(ValueError, match="tool_prefix"):
             SandboxToolset(_RecordingBackend(), tool_prefix=bad)
 
-    def test_hint_points_to_tool_prefix(self):
+    def test_hint_points_to_tool_prefix(self) -> None:
         assert "tool_prefix" in SandboxToolset(_RecordingBackend()).tool_name_conflict_hint
 
-    def test_id_includes_backend_name_and_prefix(self):
+    def test_id_includes_backend_name_and_prefix(self) -> None:
         assert SandboxToolset(_RecordingBackend()).id == "sandbox-rec"
         assert SandboxToolset(_RecordingBackend(), tool_prefix="local").id == "sandbox-rec-local"
 
 
 class TestGetTools:
     @pytest.mark.asyncio
-    async def test_exposes_the_four_tools(self):
+    async def test_exposes_the_four_tools(self) -> None:
         tools = await SandboxToolset(_RecordingBackend()).get_tools(_ctx())
 
         assert sorted(tools) == TOOL_NAMES
 
     @pytest.mark.asyncio
-    async def test_tool_prefix_renames_every_tool(self):
+    async def test_tool_prefix_renames_every_tool(self) -> None:
         tools = await SandboxToolset(_RecordingBackend(), tool_prefix="local").get_tools(_ctx())
 
         assert sorted(tools) == [f"local_{n}" for n in TOOL_NAMES]
 
     @pytest.mark.asyncio
-    async def test_only_run_command_is_marked_as_a_code_surface(self):
+    async def test_only_run_command_is_marked_as_a_code_surface(self) -> None:
         # code_arg_name is what keeps a code-execution tool out of code mode's
         # run_code. The file tools are more useful folded in, so they must not
         # carry it.
@@ -229,7 +229,7 @@ class TestGetTools:
             assert not tools[name].tool_def.metadata
 
     @pytest.mark.asyncio
-    async def test_all_tools_are_sequential(self):
+    async def test_all_tools_are_sequential(self) -> None:
         # They share one sandbox and later calls depend on files earlier ones wrote.
         tools = await SandboxToolset(_RecordingBackend()).get_tools(_ctx())
 
@@ -237,7 +237,7 @@ class TestGetTools:
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("bad_args", [{}, {"command": 1}, {"command": None}])
-    async def test_run_command_validator_rejects_malformed_args(self, bad_args):
+    async def test_run_command_validator_rejects_malformed_args(self, bad_args) -> None:
         tools = await SandboxToolset(_RecordingBackend()).get_tools(_ctx())
 
         with pytest.raises(ValidationError):
@@ -254,7 +254,7 @@ class TestNetworkNote:
     """
 
     @pytest.mark.asyncio
-    async def test_the_default_spec_tells_the_model_there_is_no_network(self):
+    async def test_the_default_spec_tells_the_model_there_is_no_network(self) -> None:
         tools = await SandboxToolset(_RecordingBackend()).get_tools(_ctx())
 
         description = tools["run_command"].tool_def.description
@@ -262,7 +262,7 @@ class TestNetworkNote:
         assert "DNS" in description
 
     @pytest.mark.asyncio
-    async def test_an_allowlist_names_the_hosts_and_the_port(self):
+    async def test_an_allowlist_names_the_hosts_and_the_port(self) -> None:
         toolset = SandboxToolset(
             _RecordingBackend(),
             spec=SandboxSpec(block_network=True, allow_egress_to=["pypi.org", "files.pythonhosted.org"]),
@@ -274,7 +274,7 @@ class TestNetworkNote:
         assert "plain HTTP" in description
 
     @pytest.mark.asyncio
-    async def test_an_address_allowlist_names_the_ranges_and_that_names_still_resolve(self):
+    async def test_an_address_allowlist_names_the_ranges_and_that_names_still_resolve(self) -> None:
         # Measured: hostnames resolve under a CIDR list, but only listed addresses answer.
         # Without saying so the model reads a successful lookup as a reachable host.
         toolset = SandboxToolset(
@@ -289,7 +289,7 @@ class TestNetworkNote:
         assert "plain HTTP" not in description, "plain HTTP is only a trap under the hostname list"
 
     @pytest.mark.asyncio
-    async def test_both_lists_are_described_together(self):
+    async def test_both_lists_are_described_together(self) -> None:
         toolset = SandboxToolset(
             _RecordingBackend(),
             spec=SandboxSpec(
@@ -309,14 +309,14 @@ class TestNetworkNote:
         assert "plain HTTP to any host" not in description
 
     @pytest.mark.asyncio
-    async def test_an_open_sandbox_says_so(self):
+    async def test_an_open_sandbox_says_so(self) -> None:
         toolset = SandboxToolset(_RecordingBackend(), spec=SandboxSpec(block_network=False))
 
         description = (await toolset.get_tools(_ctx()))["run_command"].tool_def.description
         assert "has outbound network access" in description
 
     @pytest.mark.asyncio
-    async def test_only_run_command_carries_the_note(self):
+    async def test_only_run_command_carries_the_note(self) -> None:
         tools = await SandboxToolset(_RecordingBackend()).get_tools(_ctx())
 
         for name in ("read_file", "write_file", "list_directory"):
@@ -326,7 +326,7 @@ class TestNetworkNote:
 class TestRunCommand:
     @pytest.mark.asyncio
     @pytest.mark.enable_redact
-    async def test_output_is_masked_before_it_is_truncated(self, registered_secret):
+    async def test_output_is_masked_before_it_is_truncated(self, registered_secret) -> None:
         """Cut first, a secret split at the cut would no longer match and would leak in part."""
         output = "x" * 40 + registered_secret + "y" * 40
         backend = _RecordingBackend(run_result=SandboxExecResult(exit_code=0, stdout=output, stderr=""))
@@ -338,7 +338,7 @@ class TestRunCommand:
         assert registered_secret[len(registered_secret) // 2 :] not in result
 
     @pytest.mark.asyncio
-    async def test_labels_streams_and_reports_a_nonzero_exit(self):
+    async def test_labels_streams_and_reports_a_nonzero_exit(self) -> None:
         backend = _RecordingBackend(run_result=SandboxExecResult(exit_code=3, stdout="hi\n", stderr="bad\n"))
         ts = SandboxToolset(backend)
 
@@ -352,7 +352,7 @@ class TestRunCommand:
         assert "[exit code: 3]" in result
 
     @pytest.mark.asyncio
-    async def test_no_output_is_reported_explicitly(self):
+    async def test_no_output_is_reported_explicitly(self) -> None:
         backend = _RecordingBackend(run_result=SandboxExecResult(exit_code=0, stdout="", stderr=""))
         ts = SandboxToolset(backend)
 
@@ -360,7 +360,7 @@ class TestRunCommand:
             assert await _call(ts, "run_command", {"command": "x"}) == "(no output)"
 
     @pytest.mark.asyncio
-    async def test_uses_the_default_timeout_when_the_model_omits_one(self):
+    async def test_uses_the_default_timeout_when_the_model_omits_one(self) -> None:
         backend = _RecordingBackend()
         ts = SandboxToolset(backend, default_command_timeout=42, max_command_timeout=100)
 
@@ -370,7 +370,7 @@ class TestRunCommand:
         assert backend.commands[0][2] == 42
 
     @pytest.mark.asyncio
-    async def test_clamps_a_model_supplied_timeout_to_the_ceiling(self):
+    async def test_clamps_a_model_supplied_timeout_to_the_ceiling(self) -> None:
         backend = _RecordingBackend()
         ts = SandboxToolset(backend, default_command_timeout=10, max_command_timeout=30)
 
@@ -381,7 +381,7 @@ class TestRunCommand:
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("bad", [0, -5, float("nan")])
-    async def test_rejects_a_nonsense_timeout_instead_of_silently_flooring_it(self, bad):
+    async def test_rejects_a_nonsense_timeout_instead_of_silently_flooring_it(self, bad) -> None:
         ts = SandboxToolset(_RecordingBackend())
 
         async with ts:
@@ -389,7 +389,7 @@ class TestRunCommand:
                 await _call(ts, "run_command", {"command": "x", "timeout_seconds": bad})
 
     @pytest.mark.asyncio
-    async def test_timeout_is_normal_output_not_an_exception(self):
+    async def test_timeout_is_normal_output_not_an_exception(self) -> None:
         backend = _RecordingBackend(
             run_result=SandboxExecResult(exit_code=-1, stdout="", stderr="", timed_out=True)
         )
@@ -401,7 +401,7 @@ class TestRunCommand:
         assert "[timed out after 5s]" in result
 
     @pytest.mark.asyncio
-    async def test_a_replaced_sandbox_is_announced_and_recreated(self):
+    async def test_a_replaced_sandbox_is_announced_and_recreated(self) -> None:
         backend = _RecordingBackend(
             run_result=SandboxExecResult(
                 exit_code=-1, stdout="", stderr="", timed_out=True, sandbox_terminated=True
@@ -418,7 +418,7 @@ class TestRunCommand:
         assert [c[0] for c in backend.commands] == ["box-1", "box-2"]
 
     @pytest.mark.asyncio
-    async def test_a_timeout_reports_the_budget_the_command_actually_had(self):
+    async def test_a_timeout_reports_the_budget_the_command_actually_had(self) -> None:
         """
         A backend may have to shorten a deadline, and then the request is the wrong number.
 
@@ -441,7 +441,7 @@ class TestRunCommand:
         assert "60s" not in result
 
     @pytest.mark.asyncio
-    async def test_a_timeout_falls_back_to_the_requested_budget(self):
+    async def test_a_timeout_falls_back_to_the_requested_budget(self) -> None:
         """A backend that shortens nothing sets no applied_timeout, and `sbx` never does."""
         backend = _RecordingBackend(
             run_result=SandboxExecResult(exit_code=-1, stdout="", stderr="", timed_out=True)
@@ -454,7 +454,7 @@ class TestRunCommand:
         assert "[timed out after 5s]" in result
 
     @pytest.mark.asyncio
-    async def test_a_replaced_sandbox_is_announced_after_an_ordinary_failure_too(self):
+    async def test_a_replaced_sandbox_is_announced_after_an_ordinary_failure_too(self) -> None:
         """
         A backend can lose the sandbox under a command that did not time out.
 
@@ -481,7 +481,7 @@ class TestRunCommand:
         assert "sandbox was replaced" in result
 
     @pytest.mark.asyncio
-    async def test_backend_truncation_is_surfaced_to_the_model(self):
+    async def test_backend_truncation_is_surfaced_to_the_model(self) -> None:
         backend = _RecordingBackend(
             run_result=SandboxExecResult(exit_code=0, stdout="tail", stderr="", stdout_truncated=True)
         )
@@ -495,7 +495,7 @@ class TestRunCommand:
 
 class TestFileTools:
     @pytest.mark.asyncio
-    async def test_write_then_read_round_trips(self):
+    async def test_write_then_read_round_trips(self) -> None:
         backend = _RecordingBackend()
         ts = SandboxToolset(backend)
 
@@ -508,7 +508,7 @@ class TestFileTools:
         assert read == "hello"
 
     @pytest.mark.asyncio
-    async def test_oversized_file_becomes_a_retry_pointing_at_the_shell(self):
+    async def test_oversized_file_becomes_a_retry_pointing_at_the_shell(self) -> None:
         backend = _RecordingBackend()
         backend.read_error = SandboxFileTooLargeError("/w/big", 6 * 1024 * 1024, 5 * 1024 * 1024)
         ts = SandboxToolset(backend)
@@ -518,7 +518,7 @@ class TestFileTools:
                 await _call(ts, "read_file", {"path": "/w/big"})
 
     @pytest.mark.asyncio
-    async def test_listing_sorts_by_name_and_marks_directories(self):
+    async def test_listing_sorts_by_name_and_marks_directories(self) -> None:
         backend = _RecordingBackend()
         backend.entries = [("b.txt", False), ("sub", True), ("a.txt", False)]
         ts = SandboxToolset(backend)
@@ -529,7 +529,7 @@ class TestFileTools:
         assert result == "a.txt\nb.txt\nsub/"
 
     @pytest.mark.asyncio
-    async def test_listing_is_bounded_like_every_other_tool_result(self):
+    async def test_listing_is_bounded_like_every_other_tool_result(self) -> None:
         # An unpacked dataset or a node_modules is tens of thousands of names;
         # unbounded, one call overflows the model's context mid-run.
         backend = _RecordingBackend()
@@ -543,7 +543,7 @@ class TestFileTools:
         assert "truncated" in result
 
     @pytest.mark.asyncio
-    async def test_empty_listing_is_reported_explicitly(self):
+    async def test_empty_listing_is_reported_explicitly(self) -> None:
         ts = SandboxToolset(_RecordingBackend())
 
         async with ts:
@@ -552,7 +552,7 @@ class TestFileTools:
 
 class TestErrorMapping:
     @pytest.mark.asyncio
-    async def test_recoverable_failure_becomes_a_retry(self):
+    async def test_recoverable_failure_becomes_a_retry(self) -> None:
         ts = SandboxToolset(_RecordingBackend(run_error=SandboxError("no such image")))
 
         async with ts:
@@ -560,7 +560,7 @@ class TestErrorMapping:
                 await _call(ts, "run_command", {"command": "x"})
 
     @pytest.mark.asyncio
-    async def test_terminal_failure_propagates_so_airflow_retries_the_task(self):
+    async def test_terminal_failure_propagates_so_airflow_retries_the_task(self) -> None:
         ts = SandboxToolset(_RecordingBackend(run_error=SandboxTerminalError("creds rejected")))
 
         async with ts:
@@ -568,7 +568,7 @@ class TestErrorMapping:
                 await _call(ts, "run_command", {"command": "x"})
 
     @pytest.mark.asyncio
-    async def test_a_recoverable_error_from_create_is_terminal(self):
+    async def test_a_recoverable_error_from_create_is_terminal(self) -> None:
         # The model has no say in provisioning, so a retry cannot fix a failed
         # create. It must fail the task rather than reach the model as a ModelRetry.
         backend = _RecordingBackend(create_error=SandboxError("image pull timed out"))
@@ -581,7 +581,7 @@ class TestErrorMapping:
         assert backend.destroyed == [], "nothing was provisioned, so nothing is destroyed"
 
     @pytest.mark.asyncio
-    async def test_a_terminal_error_from_create_propagates_unchanged(self):
+    async def test_a_terminal_error_from_create_propagates_unchanged(self) -> None:
         error = SandboxTerminalError("credentials rejected")
         ts = SandboxToolset(_RecordingBackend(create_error=error))
 
@@ -592,7 +592,7 @@ class TestErrorMapping:
         assert caught.value is error
 
     @pytest.mark.asyncio
-    async def test_a_failed_create_is_retried_by_the_next_call(self):
+    async def test_a_failed_create_is_retried_by_the_next_call(self) -> None:
         # A create that raised left no sandbox behind, so the next tool call in
         # the same run must try provisioning again rather than reuse a dead task.
         backend = _RecordingBackend(create_error=SandboxError("transient"))
@@ -608,7 +608,7 @@ class TestErrorMapping:
         assert backend.destroyed == ["box-2"]
 
     @pytest.mark.asyncio
-    async def test_unknown_tool_raises(self):
+    async def test_unknown_tool_raises(self) -> None:
         ts = SandboxToolset(_RecordingBackend())
 
         async with ts:
@@ -616,7 +616,7 @@ class TestErrorMapping:
                 await _call(ts, "nope", {})
 
     @pytest.mark.asyncio
-    async def test_unprefixed_name_is_unknown_when_a_prefix_is_set(self):
+    async def test_unprefixed_name_is_unknown_when_a_prefix_is_set(self) -> None:
         ts = SandboxToolset(_RecordingBackend(), tool_prefix="local")
 
         async with ts:
@@ -626,7 +626,7 @@ class TestErrorMapping:
 
 class TestLifecycle:
     @pytest.mark.asyncio
-    async def test_sandbox_is_created_lazily_and_reused(self):
+    async def test_sandbox_is_created_lazily_and_reused(self) -> None:
         backend = _RecordingBackend()
         ts = SandboxToolset(backend)
 
@@ -639,7 +639,7 @@ class TestLifecycle:
         assert [c[0] for c in backend.commands] == ["box-1", "box-1"]
 
     @pytest.mark.asyncio
-    async def test_an_unused_run_provisions_nothing(self):
+    async def test_an_unused_run_provisions_nothing(self) -> None:
         backend = _RecordingBackend()
 
         async with SandboxToolset(backend):
@@ -649,7 +649,7 @@ class TestLifecycle:
         assert backend.destroyed == []
 
     @pytest.mark.asyncio
-    async def test_the_default_spec_is_enforceable_not_none(self):
+    async def test_the_default_spec_is_enforceable_not_none(self) -> None:
         # The docs promise "no environment, no egress" by default. Passing None
         # through would skip the backend's contract check entirely and hand back
         # an unrestricted sandbox, so the default must be a concrete spec.
@@ -663,7 +663,7 @@ class TestLifecycle:
         assert backend.created[0].block_network is True
 
     @pytest.mark.asyncio
-    async def test_the_spec_reaches_the_backend(self):
+    async def test_the_spec_reaches_the_backend(self) -> None:
         backend = _RecordingBackend()
         spec = SandboxSpec(env={"A": "1"}, block_network=False)
         ts = SandboxToolset(backend, spec=spec)
@@ -674,7 +674,7 @@ class TestLifecycle:
         assert backend.created == [spec]
 
     @pytest.mark.asyncio
-    async def test_sandbox_is_destroyed_even_when_a_call_raises(self):
+    async def test_sandbox_is_destroyed_even_when_a_call_raises(self) -> None:
         backend = _RecordingBackend(run_error=SandboxTerminalError("boom"))
         ts = SandboxToolset(backend)
 
@@ -685,7 +685,7 @@ class TestLifecycle:
         assert backend.destroyed == ["box-1"]
 
     @pytest.mark.asyncio
-    async def test_a_teardown_failure_does_not_fail_a_finished_run(self, caplog):
+    async def test_a_teardown_failure_does_not_fail_a_finished_run(self, caplog) -> None:
         # The model work is done and paid for by the time __aexit__ runs, so a
         # delete blip must not turn success into a task failure.
         backend = _RecordingBackend(destroy_error=RuntimeError("delete failed"))
@@ -697,7 +697,7 @@ class TestLifecycle:
         assert "Failed to destroy sandbox box-1 on backend rec; it may need manual cleanup" in caplog.messages
 
     @pytest.mark.asyncio
-    async def test_reentry_creates_a_fresh_sandbox(self):
+    async def test_reentry_creates_a_fresh_sandbox(self) -> None:
         backend = _RecordingBackend()
         ts = SandboxToolset(backend)
 
@@ -766,7 +766,7 @@ class TestLifecycle:
 
 class TestForRun:
     @pytest.mark.asyncio
-    async def test_each_run_gets_its_own_instance_and_sandbox(self):
+    async def test_each_run_gets_its_own_instance_and_sandbox(self) -> None:
         backend = _RecordingBackend()
         base = SandboxToolset(backend)
 
@@ -782,7 +782,7 @@ class TestForRun:
         assert [c[0] for c in backend.commands] == ["box-1", "box-2"]
 
     @pytest.mark.asyncio
-    async def test_configuration_is_carried_across(self):
+    async def test_configuration_is_carried_across(self) -> None:
         base = SandboxToolset(
             _RecordingBackend(), tool_prefix="local", default_command_timeout=7, max_command_timeout=9
         )
@@ -793,7 +793,7 @@ class TestForRun:
         assert forked.id == base.id
 
     @pytest.mark.asyncio
-    async def test_a_subclass_does_not_degrade_to_the_base_class(self):
+    async def test_a_subclass_does_not_degrade_to_the_base_class(self) -> None:
         class CustomToolset(SandboxToolset):
             pass
 
@@ -806,7 +806,7 @@ class TestDeepCopy:
     """Airflow deep-copies tasks and default_args together with the toolsets they hold."""
 
     @pytest.mark.asyncio
-    async def test_a_deep_copied_toolset_runs_its_tools(self):
+    async def test_a_deep_copied_toolset_runs_its_tools(self) -> None:
         copied = copy.deepcopy(SandboxToolset(_RecordingBackend()))
 
         async with copied:
@@ -814,7 +814,7 @@ class TestDeepCopy:
 
         assert result == "[stdout]\nout"
 
-    def test_task_group_default_args_can_hold_a_sandbox_toolset(self):
+    def test_task_group_default_args_can_hold_a_sandbox_toolset(self) -> None:
         with DAG(dag_id="sandbox_in_task_group", schedule=None):
             group = TaskGroup(
                 group_id="agents", default_args={"toolsets": [SandboxToolset(_RecordingBackend())]}
@@ -832,11 +832,11 @@ class TestExports:
             ({"export_conn_id": "aws"}, "export_conn_id only applies together with exports"),
         ],
     )
-    def test_constructor_refuses_a_shape_that_cannot_work(self, kwargs, match):
+    def test_constructor_refuses_a_shape_that_cannot_work(self, kwargs, match) -> None:
         with pytest.raises(ValueError, match=match):
             SandboxToolset(_RecordingBackend(), **kwargs)
 
-    def test_an_attached_sandbox_cannot_export(self):
+    def test_an_attached_sandbox_cannot_export(self) -> None:
         # The task that owns an attached sandbox reads out what the agent left.
         with pytest.raises(ValueError, match="exports cannot be combined with attach_to"):
             SandboxToolset(_AttachableRecordingBackend(), attach_to="sb-1", exports={"a": "file:///tmp/a"})
@@ -867,7 +867,7 @@ class TestExports:
         assert sorted(f.name for f in tmp_path.iterdir()) == ["chart.png", "report.parquet"]
 
     @pytest.mark.asyncio
-    async def test_a_failed_run_exports_nothing_and_still_destroys_the_sandbox(self, tmp_path):
+    async def test_a_failed_run_exports_nothing_and_still_destroys_the_sandbox(self, tmp_path) -> None:
         backend = _RecordingBackend()
         backend.files = {"out.bin": b"half done"}
         ts = SandboxToolset(backend, exports={"out.bin": f"file://{tmp_path}/out.bin"})
@@ -885,7 +885,7 @@ class TestExports:
         assert not (tmp_path / "out.bin").exists()
 
     @pytest.mark.asyncio
-    async def test_a_file_that_cannot_be_exported_fails_the_task(self, tmp_path):
+    async def test_a_file_that_cannot_be_exported_fails_the_task(self, tmp_path) -> None:
         backend = _RecordingBackend()
         ts = SandboxToolset(backend, exports={"out.bin": f"file://{tmp_path}/out.bin"})
 
@@ -897,7 +897,7 @@ class TestExports:
         assert list(tmp_path.iterdir()) == []
 
     @pytest.mark.asyncio
-    async def test_a_copy_that_fails_partway_leaves_the_destination_as_it_was(self, tmp_path):
+    async def test_a_copy_that_fails_partway_leaves_the_destination_as_it_was(self, tmp_path) -> None:
         (tmp_path / "out.bin").write_bytes(b"ORIGINAL")
         backend = _RecordingBackend()
         backend.files = {"out.bin": b"new contents"}
@@ -912,7 +912,7 @@ class TestExports:
         assert [f.name for f in tmp_path.iterdir()] == ["out.bin"]
 
     @pytest.mark.asyncio
-    async def test_for_run_carries_the_export_connection_across(self):
+    async def test_for_run_carries_the_export_connection_across(self) -> None:
         base = SandboxToolset(
             _RecordingBackend(), exports={"out.bin": "s3://b/out.bin"}, export_conn_id="reports"
         )
@@ -925,7 +925,7 @@ class TestExports:
         path_cls.assert_called_once_with("s3://b/out.bin", conn_id="reports")
 
     @pytest.mark.asyncio
-    async def test_a_failed_export_changes_none_of_the_destinations(self, tmp_path):
+    async def test_a_failed_export_changes_none_of_the_destinations(self, tmp_path) -> None:
         # Nothing is moved into place until every file has been copied, so a consumer
         # that runs whatever the outcome never finds half of a set.
         (tmp_path / "first.bin").write_bytes(b"ORIGINAL")
@@ -974,7 +974,7 @@ class TestExports:
         assert sorted(f.name for f in tmp_path.iterdir()) == ["first.bin"]
 
     @pytest.mark.asyncio
-    async def test_a_copy_that_cannot_be_removed_is_named_in_the_error(self, tmp_path, caplog):
+    async def test_a_copy_that_cannot_be_removed_is_named_in_the_error(self, tmp_path, caplog) -> None:
         backend = _RecordingBackend()
         ts = SandboxToolset(backend, exports={"out.bin": f"file://{tmp_path}/out.bin"})
 
@@ -992,7 +992,7 @@ class TestExports:
         )
 
     @pytest.mark.asyncio
-    async def test_a_local_destination_gets_its_directories(self, tmp_path):
+    async def test_a_local_destination_gets_its_directories(self, tmp_path) -> None:
         backend = _RecordingBackend()
         backend.files = {"out.bin": b"payload"}
         ts = SandboxToolset(backend, exports={"out.bin": f"file://{tmp_path}/run-1/nested/out.bin"})
@@ -1004,7 +1004,7 @@ class TestExports:
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("rendered", [None, "", "None", "relative/out.bin"])
-    async def test_a_destination_that_is_not_a_url_fails_before_the_run(self, rendered):
+    async def test_a_destination_that_is_not_a_url_fails_before_the_run(self, rendered) -> None:
         backend = _RecordingBackend()
         ts = SandboxToolset(backend, exports={"out.bin": "{{ var.value.dest }}"})
         # What the templater writes after construction.
@@ -1016,7 +1016,7 @@ class TestExports:
 
         assert backend.created == []
 
-    def test_the_connection_is_not_passed_when_none_is_set(self):
+    def test_the_connection_is_not_passed_when_none_is_set(self) -> None:
         # An explicit conn_id=None discards a connection named in the URL on Airflow 3.0/3.1.
         ts = SandboxToolset(_RecordingBackend(), exports={"out.bin": "s3://conn@bucket/out.bin"})
 
@@ -1038,7 +1038,7 @@ class TestExports:
         assert "Failed to destroy sandbox box-1 on backend rec; it may need manual cleanup" in caplog.messages
 
     @pytest.mark.asyncio
-    async def test_a_run_that_never_used_its_sandbox_cannot_deliver_its_files(self, tmp_path):
+    async def test_a_run_that_never_used_its_sandbox_cannot_deliver_its_files(self, tmp_path) -> None:
         backend = _RecordingBackend()
         ts = SandboxToolset(backend, exports={"out.bin": f"file://{tmp_path}/out.bin"})
 
@@ -1049,7 +1049,7 @@ class TestExports:
         assert backend.created == []
 
     @pytest.mark.asyncio
-    async def test_the_model_is_told_which_files_are_collected(self):
+    async def test_the_model_is_told_which_files_are_collected(self) -> None:
         with_exports = SandboxToolset(_RecordingBackend(), exports={"out/report.csv": "file:///tmp/r.csv"})
         without = SandboxToolset(_RecordingBackend())
 
@@ -1061,7 +1061,7 @@ class TestExports:
         assert "copied out" not in plain
 
     @pytest.mark.asyncio
-    async def test_for_run_carries_the_exports_across(self, tmp_path):
+    async def test_for_run_carries_the_exports_across(self, tmp_path) -> None:
         backend = _RecordingBackend()
         backend.files = {"out.bin": b"payload"}
         base = SandboxToolset(backend, exports={"out.bin": f"file://{tmp_path}/out.bin"}, max_export_bytes=99)
@@ -1073,7 +1073,7 @@ class TestExports:
         assert backend.exported == [("box-1", "out.bin", 99, False)]
         assert (tmp_path / "out.bin").read_bytes() == b"payload"
 
-    def test_a_with_block_exports_for_a_native_agent(self, tmp_path):
+    def test_a_with_block_exports_for_a_native_agent(self, tmp_path) -> None:
         backend = _RecordingBackend()
         backend.files = {"out.bin": b"payload"}
 
@@ -1084,7 +1084,7 @@ class TestExports:
         assert (tmp_path / "out.bin").read_bytes() == b"payload"
         assert backend.destroyed == ["box-1"]
 
-    def test_a_native_agent_that_raises_exports_nothing(self, tmp_path):
+    def test_a_native_agent_that_raises_exports_nothing(self, tmp_path) -> None:
         backend = _RecordingBackend()
         backend.files = {"out.bin": b"payload"}
 
@@ -1137,12 +1137,12 @@ class TestAttachMode:
             ),
         ],
     )
-    def test_constructor_refuses_a_shape_that_cannot_work(self, backend_cls, kwargs, match):
+    def test_constructor_refuses_a_shape_that_cannot_work(self, backend_cls, kwargs, match) -> None:
         with pytest.raises(ValueError, match=match):
             SandboxToolset(backend_cls(), **kwargs)
 
     @pytest.mark.asyncio
-    async def test_uses_the_given_sandbox_and_provisions_nothing(self):
+    async def test_uses_the_given_sandbox_and_provisions_nothing(self) -> None:
         backend = _AttachableRecordingBackend(tags=_owned())
         ts = SandboxToolset(backend, attach_to="sb-1", owner="me")
 
@@ -1155,7 +1155,7 @@ class TestAttachMode:
         assert backend.destroyed == [], "an attached sandbox is never the toolset's to destroy"
 
     @pytest.mark.asyncio
-    async def test_claims_the_sandbox_on_enter_and_releases_it_on_exit(self):
+    async def test_claims_the_sandbox_on_enter_and_releases_it_on_exit(self) -> None:
         backend = _AttachableRecordingBackend(tags=_owned())
         ts = SandboxToolset(backend, attach_to="sb-1", owner="me")
 
@@ -1166,7 +1166,7 @@ class TestAttachMode:
         assert backend.tags["sb-1"][OWNER_TAG] == "me", "releasing must not strip the owner"
 
     @pytest.mark.asyncio
-    async def test_the_wrong_owner_is_refused_before_the_model_spends_anything(self):
+    async def test_the_wrong_owner_is_refused_before_the_model_spends_anything(self) -> None:
         backend = _AttachableRecordingBackend(tags=_owned("someone_else"))
         ts = SandboxToolset(backend, attach_to="sb-1", owner="me")
 
@@ -1177,7 +1177,7 @@ class TestAttachMode:
         assert backend.commands == []
 
     @pytest.mark.asyncio
-    async def test_outside_a_task_the_owner_has_to_be_given(self):
+    async def test_outside_a_task_the_owner_has_to_be_given(self) -> None:
         ts = SandboxToolset(_AttachableRecordingBackend(tags=_owned()), attach_to="sb-1")
 
         with pytest.raises(SandboxTerminalError, match="needs an owner"):
@@ -1206,7 +1206,7 @@ class TestAttachMode:
                 assert backend.tags["sb-1"][HOLDER_TAG] == holder
 
     @pytest.mark.asyncio
-    async def test_an_explicit_owner_wins_over_the_dag_run(self):
+    async def test_an_explicit_owner_wins_over_the_dag_run(self) -> None:
         backend = _AttachableRecordingBackend(tags=_owned("shared-pool"))
         ts = SandboxToolset(backend, attach_to="sb-1", owner="shared-pool")
 
@@ -1219,7 +1219,7 @@ class TestAttachMode:
                 assert backend.tags["sb-1"][HOLDER_TAG] == "d/r/t"
 
     @pytest.mark.asyncio
-    async def test_a_recoverable_error_while_attaching_is_terminal(self):
+    async def test_a_recoverable_error_while_attaching_is_terminal(self) -> None:
         # Nothing the model does can change whether this sandbox can be attached to.
         backend = _AttachableRecordingBackend(tags=_owned(), tags_errors=[SandboxError("blip")])
         ts = SandboxToolset(backend, attach_to="sb-1", owner="me")
@@ -1230,7 +1230,7 @@ class TestAttachMode:
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("value", [None, "", "None"], ids=["native_none", "empty", "string_none"])
-    async def test_a_handle_that_rendered_to_nothing_fails_instead_of_provisioning(self, value):
+    async def test_a_handle_that_rendered_to_nothing_fails_instead_of_provisioning(self, value) -> None:
         # The templater writes the rendered value after construction. A missing XCom
         # renders to None or "None", and neither may turn this into a toolset that
         # quietly provisions a sandbox of its own.
@@ -1247,7 +1247,7 @@ class TestAttachMode:
         assert backend.created == []
 
     @pytest.mark.asyncio
-    async def test_a_tool_call_before_entering_provisions_nothing(self):
+    async def test_a_tool_call_before_entering_provisions_nothing(self) -> None:
         backend = _AttachableRecordingBackend(tags=_owned())
         ts = SandboxToolset(backend, attach_to="sb-1", owner="me")
 
@@ -1274,7 +1274,7 @@ class TestAttachMode:
         assert backend.tags["sb-1"][HOLDER_TAG] == "me"
 
     @pytest.mark.asyncio
-    async def test_a_release_blip_is_retried_and_leaves_no_claim(self, caplog, monkeypatch):
+    async def test_a_release_blip_is_retried_and_leaves_no_claim(self, caplog, monkeypatch) -> None:
         monkeypatch.setattr(sandbox_module, "_RELEASE_RETRY_DELAY", 0.0)
         backend = _AttachableRecordingBackend(tags=_owned())
         ts = SandboxToolset(backend, attach_to="sb-1", owner="me")
@@ -1286,7 +1286,7 @@ class TestAttachMode:
         assert not any("Failed to release" in m for m in caplog.messages)
 
     @pytest.mark.asyncio
-    async def test_releasing_a_sandbox_that_has_ended_is_quiet(self, caplog):
+    async def test_releasing_a_sandbox_that_has_ended_is_quiet(self, caplog) -> None:
         # The sandbox reached its lifetime between the last command and the run's end.
         # Nothing is held any more, so this is information, not a warning with a trace.
         backend = _AttachableRecordingBackend(tags=_owned())
@@ -1298,7 +1298,7 @@ class TestAttachMode:
         assert not any("Failed to release" in m for m in caplog.messages)
 
     @pytest.mark.asyncio
-    async def test_the_sandbox_is_released_but_not_destroyed_when_a_call_raises(self):
+    async def test_the_sandbox_is_released_but_not_destroyed_when_a_call_raises(self) -> None:
         backend = _AttachableRecordingBackend(tags=_owned(), run_error=SandboxTerminalError("boom"))
         ts = SandboxToolset(backend, attach_to="sb-1", owner="me")
 
@@ -1310,7 +1310,7 @@ class TestAttachMode:
         assert HOLDER_TAG not in backend.tags["sb-1"]
 
     @pytest.mark.asyncio
-    async def test_a_sandbox_that_stops_under_a_command_fails_the_task(self):
+    async def test_a_sandbox_that_stops_under_a_command_fails_the_task(self) -> None:
         # An owned sandbox would be replaced on the next call. This one was never ours,
         # so the model must not be told its files are gone as if work could continue.
         backend = _AttachableRecordingBackend(
@@ -1328,7 +1328,7 @@ class TestAttachMode:
         assert backend.created == []
 
     @pytest.mark.asyncio
-    async def test_a_call_after_the_sandbox_stopped_does_not_provision_a_replacement(self):
+    async def test_a_call_after_the_sandbox_stopped_does_not_provision_a_replacement(self) -> None:
         backend = _AttachableRecordingBackend(
             tags=_owned(),
             run_result=SandboxExecResult(
@@ -1363,7 +1363,7 @@ class TestAttachMode:
         assert "About 30 minutes of its lifetime remained when this run began" in description
 
     @pytest.mark.asyncio
-    async def test_the_note_does_not_change_between_steps(self):
+    async def test_the_note_does_not_change_between_steps(self) -> None:
         # Tool definitions are part of the cached prompt prefix; a note that counted
         # down every step would invalidate the cache on every model call.
         tags = _owned(**{EXPIRES_AT_TAG: str(1_000_000 + 30 * 60)})
@@ -1390,7 +1390,7 @@ class TestAttachMode:
             pytest.param({EXPIRES_AT_TAG: str(1_000_000 + 150)}, "About 2 minutes", id="two_and_a_half"),
         ],
     )
-    async def test_the_note_is_honest_about_the_clock(self, tags, expected):
+    async def test_the_note_is_honest_about_the_clock(self, tags, expected) -> None:
         backend = _AttachableRecordingBackend(tags=_owned(**tags))
         ts = SandboxToolset(backend, attach_to="sb-1", owner="me")
 
@@ -1401,7 +1401,7 @@ class TestAttachMode:
         assert expected in description
 
     @pytest.mark.asyncio
-    async def test_without_a_network_stamp_the_note_admits_it_does_not_know(self):
+    async def test_without_a_network_stamp_the_note_admits_it_does_not_know(self) -> None:
         ts = SandboxToolset(_AttachableRecordingBackend(tags=_owned()), attach_to="sb-1", owner="me")
 
         async with ts:
@@ -1410,7 +1410,7 @@ class TestAttachMode:
         assert "whatever the task that set it up allowed" in description
 
     @pytest.mark.asyncio
-    async def test_commands_are_shortened_to_what_the_creator_left(self, monkeypatch):
+    async def test_commands_are_shortened_to_what_the_creator_left(self, monkeypatch) -> None:
         # Whatever backend the sandbox is on: the clamp is the toolset's, so a backend of
         # your own gets it for free.
         monkeypatch.setattr("airflow.providers.common.ai.toolsets.sandbox.time.monotonic", lambda: 50.0)
@@ -1425,7 +1425,7 @@ class TestAttachMode:
         assert backend.commands[0][2] == 30.0
 
     @pytest.mark.asyncio
-    async def test_for_run_carries_the_attachment(self):
+    async def test_for_run_carries_the_attachment(self) -> None:
         backend = _AttachableRecordingBackend(tags=_owned())
         base = SandboxToolset(backend, attach_to="sb-1", owner="me")
 
@@ -1438,7 +1438,7 @@ class TestAttachMode:
         assert backend.created == []
 
     @pytest.mark.asyncio
-    async def test_two_runs_in_sequence_find_the_same_sandbox(self):
+    async def test_two_runs_in_sequence_find_the_same_sandbox(self) -> None:
         # HITL regeneration is a second run, entered on a fresh for_run copy of the
         # toolset, exactly as pydantic-ai does it. Both find the same sandbox.
         backend = _AttachableRecordingBackend(tags=_owned())
@@ -1488,7 +1488,7 @@ class TestOutsideAnAgentRun:
         assert [type(e) for e in errors] == [SandboxTerminalError]
 
     @pytest.mark.asyncio
-    async def test_a_call_before_entering_is_refused_and_provisions_nothing(self):
+    async def test_a_call_before_entering_is_refused_and_provisions_nothing(self) -> None:
         backend = _RecordingBackend()
         ts = SandboxToolset(backend)
 
@@ -1498,7 +1498,7 @@ class TestOutsideAnAgentRun:
         assert backend.created == []
 
     @pytest.mark.asyncio
-    async def test_a_call_after_exiting_is_refused(self):
+    async def test_a_call_after_exiting_is_refused(self) -> None:
         backend = _RecordingBackend()
         ts = SandboxToolset(backend)
         async with ts:
@@ -1509,7 +1509,7 @@ class TestOutsideAnAgentRun:
 
         assert backend.created == [SandboxSpec()]
 
-    def test_a_with_block_destroys_the_sandbox_its_tools_provisioned(self):
+    def test_a_with_block_destroys_the_sandbox_its_tools_provisioned(self) -> None:
         backend = _RecordingBackend()
 
         with SandboxToolset(backend) as sandbox:
@@ -1519,7 +1519,7 @@ class TestOutsideAnAgentRun:
         assert not result.is_error
         assert backend.destroyed == ["box-1"]
 
-    def test_a_call_outside_the_block_ends_a_native_agent_run(self):
+    def test_a_call_outside_the_block_ends_a_native_agent_run(self) -> None:
         run_command = {tool.name: tool for tool in SandboxToolset(_RecordingBackend()).airflow_tools()}[
             "run_command"
         ]
@@ -1538,7 +1538,7 @@ class TestInsideAPydanticAIRun:
 
         return FunctionModel(model)
 
-    def test_a_successful_run_exports_its_files(self, tmp_path):
+    def test_a_successful_run_exports_its_files(self, tmp_path) -> None:
         backend = _RecordingBackend()
         backend.files = {"out.bin": b"payload"}
         sandbox = SandboxToolset(backend, exports={"out.bin": f"file://{tmp_path}/out.bin"})
@@ -1548,7 +1548,7 @@ class TestInsideAPydanticAIRun:
         assert backend.exported == [("box-1", "out.bin", 1024**3, False)]
         assert (tmp_path / "out.bin").read_bytes() == b"payload"
 
-    def test_a_run_started_inside_an_except_block_still_exports(self, tmp_path):
+    def test_a_run_started_inside_an_except_block_still_exports(self, tmp_path) -> None:
         # The exception already being handled when the run began is not the run failing.
         backend = _RecordingBackend()
         backend.files = {"out.bin": b"payload"}
@@ -1563,7 +1563,7 @@ class TestInsideAPydanticAIRun:
         assert result.output == "done"
         assert (tmp_path / "out.bin").read_bytes() == b"payload"
 
-    def test_an_agent_held_open_exports_from_its_run_and_not_again_at_exit(self, tmp_path):
+    def test_an_agent_held_open_exports_from_its_run_and_not_again_at_exit(self, tmp_path) -> None:
         # ``async with agent`` enters the toolset the author built; runs use copies of it.
         backend = _RecordingBackend()
         backend.files = {"out.bin": b"payload"}
@@ -1579,7 +1579,7 @@ class TestInsideAPydanticAIRun:
         assert backend.exported == [("box-1", "out.bin", 1024**3, False)]
         assert (tmp_path / "out.bin").read_bytes() == b"payload"
 
-    def test_a_failed_run_exports_nothing(self, tmp_path):
+    def test_a_failed_run_exports_nothing(self, tmp_path) -> None:
         # pydantic-ai closes its toolsets through an exit stack that passes them no
         # exception, so the toolset has to find the failure itself.
         backend = _RecordingBackend(run_error=SandboxTerminalError("credentials rejected"))

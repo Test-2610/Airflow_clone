@@ -48,7 +48,7 @@ SCHEMA_JSON = b'[{"name": "some_num", "type": "INT64"}, {"name": "some_str", "ty
 
 @pytest.mark.integration("trino")
 class TestTrinoToGCSOperator:
-    def test_init(self):
+    def test_init(self) -> None:
         """Test TrinoToGCSOperator instance is properly initialized."""
         op = TrinoToGCSOperator(
             task_id=TASK_ID,
@@ -65,7 +65,7 @@ class TestTrinoToGCSOperator:
 
     @patch("airflow.providers.google.cloud.transfers.trino_to_gcs.TrinoHook")
     @patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_save_as_json(self, mock_gcs_hook, mock_trino_hook):
+    def test_save_as_json(self, mock_gcs_hook, mock_trino_hook) -> None:
         def _assert_upload(bucket, obj, tmp_filename, mime_type, gzip, metadata=None):
             assert bucket == BUCKET
             assert FILENAME.format(0) == obj
@@ -112,7 +112,7 @@ class TestTrinoToGCSOperator:
 
     @patch("airflow.providers.google.cloud.transfers.trino_to_gcs.TrinoHook")
     @patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_save_as_json_with_file_splitting(self, mock_gcs_hook, mock_trino_hook):
+    def test_save_as_json_with_file_splitting(self, mock_gcs_hook, mock_trino_hook) -> None:
         """Test that ndjson is split by approx_max_file_size_bytes param."""
 
         expected_upload = {
@@ -157,7 +157,7 @@ class TestTrinoToGCSOperator:
 
     @patch("airflow.providers.google.cloud.transfers.trino_to_gcs.TrinoHook")
     @patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_save_as_json_with_schema_file(self, mock_gcs_hook, mock_trino_hook):
+    def test_save_as_json_with_schema_file(self, mock_gcs_hook, mock_trino_hook) -> None:
         """Test writing schema files."""
 
         def _assert_upload(bucket, obj, tmp_filename, mime_type, gzip, metadata=None):
@@ -198,7 +198,7 @@ class TestTrinoToGCSOperator:
 
     @patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
     @patch("airflow.providers.google.cloud.transfers.trino_to_gcs.TrinoHook")
-    def test_save_as_csv(self, mock_trino_hook, mock_gcs_hook):
+    def test_save_as_csv(self, mock_trino_hook, mock_gcs_hook) -> None:
         def _assert_upload(bucket, obj, tmp_filename, mime_type, gzip, metadata=None):
             assert bucket == BUCKET
             assert FILENAME.format(0) == obj
@@ -246,7 +246,7 @@ class TestTrinoToGCSOperator:
 
     @patch("airflow.providers.google.cloud.transfers.trino_to_gcs.TrinoHook")
     @patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_save_as_csv_with_file_splitting(self, mock_gcs_hook, mock_trino_hook):
+    def test_save_as_csv_with_file_splitting(self, mock_gcs_hook, mock_trino_hook) -> None:
         """Test that csv is split by approx_max_file_size_bytes param."""
 
         expected_upload = {
@@ -292,7 +292,7 @@ class TestTrinoToGCSOperator:
 
     @patch("airflow.providers.google.cloud.transfers.trino_to_gcs.TrinoHook")
     @patch("airflow.providers.google.cloud.transfers.sql_to_gcs.GCSHook")
-    def test_save_as_csv_with_schema_file(self, mock_gcs_hook, mock_trino_hook):
+    def test_save_as_csv_with_schema_file(self, mock_gcs_hook, mock_trino_hook) -> None:
         """Test writing schema files."""
 
         def _assert_upload(bucket, obj, tmp_filename, mime_type, gzip, metadata=None):

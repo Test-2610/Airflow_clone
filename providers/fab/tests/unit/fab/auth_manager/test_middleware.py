@@ -35,7 +35,7 @@ class TestFabAuthRolePublicMiddleware:
         return request
 
     @patch("airflow.providers.fab.auth_manager.middleware.get_auth_manager")
-    async def test_sets_public_user_when_no_auth_present(self, mock_get_auth_manager):
+    async def test_sets_public_user_when_no_auth_present(self, mock_get_auth_manager) -> None:
         public_user = Mock(name="public_user")
         auth_manager = Mock()
         auth_manager.build_public_user = AsyncMock(return_value=public_user)
@@ -64,7 +64,7 @@ class TestFabAuthRolePublicMiddleware:
         call_next.assert_awaited_once_with(request)
 
     @patch("airflow.providers.fab.auth_manager.middleware.get_auth_manager")
-    async def test_skips_when_authorization_header_present(self, mock_get_auth_manager):
+    async def test_skips_when_authorization_header_present(self, mock_get_auth_manager) -> None:
         auth_manager = Mock()
         auth_manager.build_public_user = AsyncMock()
         mock_get_auth_manager.return_value = auth_manager
@@ -79,7 +79,7 @@ class TestFabAuthRolePublicMiddleware:
         assert not hasattr(request.state, "user")
 
     @patch("airflow.providers.fab.auth_manager.middleware.get_auth_manager")
-    async def test_skips_when_jwt_cookie_present(self, mock_get_auth_manager):
+    async def test_skips_when_jwt_cookie_present(self, mock_get_auth_manager) -> None:
         auth_manager = Mock()
         auth_manager.build_public_user = AsyncMock()
         mock_get_auth_manager.return_value = auth_manager
@@ -93,7 +93,7 @@ class TestFabAuthRolePublicMiddleware:
         auth_manager.build_public_user.assert_not_awaited()
 
     @patch("airflow.providers.fab.auth_manager.middleware.get_auth_manager")
-    async def test_does_nothing_when_auth_manager_has_no_public_user(self, mock_get_auth_manager):
+    async def test_does_nothing_when_auth_manager_has_no_public_user(self, mock_get_auth_manager) -> None:
         auth_manager = Mock()
         auth_manager.build_public_user = AsyncMock(return_value=None)
         mock_get_auth_manager.return_value = auth_manager

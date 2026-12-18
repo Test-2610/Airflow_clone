@@ -79,7 +79,7 @@ def _get_executor_job(session, owner_job_id, executor_key):
     )
 
 
-def test_touch_executor_heartbeats_creates_a_row_for_a_reporting_executor(session):
+def test_touch_executor_heartbeats_creates_a_row_for_a_reporting_executor(session) -> None:
     executor = _StubExecutor()
     runner = _make_runner(executor, session)
     key = _executor_health_key(executor)
@@ -93,7 +93,7 @@ def test_touch_executor_heartbeats_creates_a_row_for_a_reporting_executor(sessio
     assert job.hostname != key
 
 
-def test_touch_executor_heartbeats_skips_executors_that_do_not_override_get_health(session):
+def test_touch_executor_heartbeats_skips_executors_that_do_not_override_get_health(session) -> None:
     executor = BaseExecutor()
     executor.name = ExecutorName(module_path="airflow.executors.local_executor.LocalExecutor", alias="Local")
     runner = _make_runner(executor, session)
@@ -103,7 +103,7 @@ def test_touch_executor_heartbeats_skips_executors_that_do_not_override_get_heal
     assert session.scalar(select(Job).where(Job.job_type == EXECUTOR_JOB_TYPE)) is None
 
 
-def test_touch_executor_heartbeats_moves_the_heartbeat_without_changing_the_result(session):
+def test_touch_executor_heartbeats_moves_the_heartbeat_without_changing_the_result(session) -> None:
     executor = _StubExecutor()
     runner = _make_runner(executor, session)
     key = _executor_health_key(executor)
@@ -132,7 +132,7 @@ def test_touch_executor_heartbeats_moves_the_heartbeat_without_changing_the_resu
         pytest.param(NotImplementedError(), HealthCheckResult.UNKNOWN, id="unknown_on_not_implemented"),
     ],
 )
-def test_run_executor_health_check_records_result(session, result, expected):
+def test_run_executor_health_check_records_result(session, result, expected) -> None:
     executor = _StubExecutor(result=result)
     runner = _make_runner(executor, session)
     key = _executor_health_key(executor)
@@ -145,7 +145,7 @@ def test_run_executor_health_check_records_result(session, result, expected):
     assert job.health_check_result == expected
 
 
-def test_run_executor_health_check_does_not_create_a_row_when_none_is_open(session):
+def test_run_executor_health_check_does_not_create_a_row_when_none_is_open(session) -> None:
     """The health check thread only ever updates a row; only _touch_executor_heartbeats creates one."""
     executor = _StubExecutor()
     runner = _make_runner(executor, session)
@@ -169,7 +169,7 @@ def test_run_executor_health_check_does_not_log_reported_itself_unhealthy_when_i
 
 
 @conf_vars({("scheduler", "executor_health_check_interval"): "10.0"})
-def test_run_executor_health_check_passes_half_the_configured_interval_as_timeout(session):
+def test_run_executor_health_check_passes_half_the_configured_interval_as_timeout(session) -> None:
     executor = _StubExecutor(result=True)
     runner = _make_runner(executor, session)
     key = _executor_health_key(executor)
@@ -179,7 +179,7 @@ def test_run_executor_health_check_passes_half_the_configured_interval_as_timeou
     assert executor.calls == [5.0]
 
 
-def test_get_or_create_executor_job_reuses_the_row_for_the_same_scheduler(session):
+def test_get_or_create_executor_job_reuses_the_row_for_the_same_scheduler(session) -> None:
     executor = _StubExecutor(team_name="team-a")
     runner = _make_runner(executor, session)
     key = _executor_health_key(executor)
@@ -193,7 +193,7 @@ def test_get_or_create_executor_job_reuses_the_row_for_the_same_scheduler(sessio
     assert second.id == first_id
 
 
-def test_get_or_create_executor_job_sets_team_names(session, testing_team):
+def test_get_or_create_executor_job_sets_team_names(session, testing_team) -> None:
     executor = _StubExecutor(team_name=testing_team.name)
     runner = _make_runner(executor, session)
     key = _executor_health_key(executor)
@@ -204,7 +204,7 @@ def test_get_or_create_executor_job_sets_team_names(session, testing_team):
     assert job.team_names == [testing_team.name]
 
 
-def test_get_or_create_executor_job_gives_each_scheduler_its_own_row(session):
+def test_get_or_create_executor_job_gives_each_scheduler_its_own_row(session) -> None:
     executor_a = _StubExecutor()
     executor_b = _StubExecutor()
     runner_a = _make_runner(executor_a, session)
@@ -220,13 +220,13 @@ def test_get_or_create_executor_job_gives_each_scheduler_its_own_row(session):
     assert job_b.owner_job_id == runner_b.job.id
 
 
-def test_executor_health_key_is_none_for_an_executor_with_no_name():
+def test_executor_health_key_is_none_for_an_executor_with_no_name() -> None:
     executor = BaseExecutor()
     assert executor.name is None
     assert _executor_health_key(executor) is None
 
 
-def test_unnamed_executor_that_overrides_get_health_gets_no_row(session):
+def test_unnamed_executor_that_overrides_get_health_gets_no_row(session) -> None:
     executor = _StubExecutor()
     executor.name = None
     runner = _make_runner(executor, session)
@@ -238,7 +238,7 @@ def test_unnamed_executor_that_overrides_get_health_gets_no_row(session):
     assert session.scalar(select(Job).where(Job.job_type == EXECUTOR_JOB_TYPE)) is None
 
 
-def test_check_executor_health_records_unhealthy_when_a_check_stalls(session):
+def test_check_executor_health_records_unhealthy_when_a_check_stalls(session) -> None:
     executor = _StubExecutor()
     runner = _make_runner(executor, session)
     key = _executor_health_key(executor)
@@ -262,7 +262,7 @@ def test_check_executor_health_records_unhealthy_when_a_check_stalls(session):
     stuck.join()
 
 
-def test_check_executor_health_marks_unhealthy_on_every_tick_while_stalled(session):
+def test_check_executor_health_marks_unhealthy_on_every_tick_while_stalled(session) -> None:
     """A stalled check must keep marking UNHEALTHY even after the row it wrote to gets replaced."""
     executor = _StubExecutor()
     runner = _make_runner(executor, session)
@@ -295,7 +295,7 @@ def test_check_executor_health_marks_unhealthy_on_every_tick_while_stalled(sessi
     stuck.join()
 
 
-def test_end_executor_jobs_closes_this_scheduler_rows_with_the_given_state(session):
+def test_end_executor_jobs_closes_this_scheduler_rows_with_the_given_state(session) -> None:
     executor = _StubExecutor()
     runner = _make_runner(executor, session)
     key = _executor_health_key(executor)
@@ -312,7 +312,7 @@ def test_end_executor_jobs_closes_this_scheduler_rows_with_the_given_state(sessi
     assert job.end_date is not None
 
 
-def test_end_executor_jobs_does_not_touch_another_schedulers_rows(session):
+def test_end_executor_jobs_does_not_touch_another_schedulers_rows(session) -> None:
     executor_a = _StubExecutor()
     executor_b = _StubExecutor()
     runner_a = _make_runner(executor_a, session)

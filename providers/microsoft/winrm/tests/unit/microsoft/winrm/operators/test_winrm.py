@@ -32,13 +32,13 @@ from tests_common.test_utils.operators.run_deferrable import execute_operator
 
 
 class TestWinRMOperator:
-    def test_no_winrm_hook_no_ssh_conn_id(self):
+    def test_no_winrm_hook_no_ssh_conn_id(self) -> None:
         op = WinRMOperator(task_id="test_task_id", winrm_hook=None, ssh_conn_id=None, command="not_empty")
         exception_msg = "Cannot operate without winrm_hook."
         with pytest.raises(AirflowException, match=exception_msg):
             op.execute(None)
 
-    def test_no_command(self):
+    def test_no_command(self) -> None:
         winrm_hook = WinRMHook(transport="ntml", remote_host="localhost", password="secret")
         op = WinRMOperator(task_id="test_task_id", winrm_hook=winrm_hook, command=None)
         exception_msg = "No command specified so nothing to execute here."
@@ -46,7 +46,7 @@ class TestWinRMOperator:
             op.execute(None)
 
     @mock.patch("airflow.providers.microsoft.winrm.operators.winrm.WinRMHook")
-    def test_default_returning_0_command(self, mock_hook):
+    def test_default_returning_0_command(self, mock_hook) -> None:
         stdout = [b"O", b"K"]
         command = "not_empty"
         working_dir = "c:\\temp"
@@ -65,7 +65,7 @@ class TestWinRMOperator:
         )
 
     @mock.patch("airflow.providers.microsoft.winrm.operators.winrm.WinRMHook")
-    def test_default_returning_1_command(self, mock_hook):
+    def test_default_returning_1_command(self, mock_hook) -> None:
         stderr = [b"K", b"O"]
         command = "not_empty"
         mock_hook.run.return_value = (1, [], stderr)
@@ -77,7 +77,7 @@ class TestWinRMOperator:
     @mock.patch("airflow.providers.microsoft.winrm.operators.winrm.WinRMHook")
     @pytest.mark.parametrize("expected_return_code", [1, [1, 2], range(1, 3)])
     @pytest.mark.parametrize("real_return_code", [0, 1, 2])
-    def test_expected_return_code_command(self, mock_hook, expected_return_code, real_return_code):
+    def test_expected_return_code_command(self, mock_hook, expected_return_code, real_return_code) -> None:
         stdout = [b"O", b"K"]
         stderr = [b"K", b"O"]
         command = "not_empty"
@@ -108,7 +108,7 @@ class TestWinRMOperator:
 
     @mock.patch("airflow.providers.microsoft.winrm.operators.winrm.WinRMHook")
     @mock.patch("airflow.providers.microsoft.winrm.triggers.winrm.WinRMHook")
-    def test_execute_deferrable_success(self, mock_operator_hook, mock_trigger_hook):
+    def test_execute_deferrable_success(self, mock_operator_hook, mock_trigger_hook) -> None:
         mock_hook_instance = MagicMock(spec=WinRMHook)
         mock_hook_instance.ssh_conn_id = "winrm_default"
         mock_operator_hook.return_value = mock_hook_instance
@@ -145,7 +145,7 @@ class TestWinRMOperator:
 
     @mock.patch("airflow.providers.microsoft.winrm.operators.winrm.WinRMHook")
     @mock.patch("airflow.providers.microsoft.winrm.triggers.winrm.WinRMHook")
-    def test_execute_deferrable_with_utf16le_output(self, mock_operator_hook, mock_trigger_hook):
+    def test_execute_deferrable_with_utf16le_output(self, mock_operator_hook, mock_trigger_hook) -> None:
         # Simulate a command that produces UTF-16-LE encoded output (e.g., PowerShell)
         mock_hook_instance = MagicMock(spec=WinRMHook)
         mock_hook_instance.ssh_conn_id = "winrm_default"

@@ -146,26 +146,26 @@ def _assert_model_name_is_known_servable(text: str) -> None:
 
 
 class TestPydanticAIHookInit:
-    def test_default_conn_id(self):
+    def test_default_conn_id(self) -> None:
         hook = PydanticAIHook()
         assert hook.llm_conn_id == "pydanticai_default"
         assert hook.model_id is None
 
-    def test_custom_conn_id(self):
+    def test_custom_conn_id(self) -> None:
         hook = PydanticAIHook(llm_conn_id="my_llm", model_id="openai:gpt-5.6-sol")
         assert hook.llm_conn_id == "my_llm"
         assert hook.model_id == "openai:gpt-5.6-sol"
 
-    def test_azure_hook_uses_own_default_conn_name(self):
+    def test_azure_hook_uses_own_default_conn_name(self) -> None:
         """Subclass default_conn_name is used, not the base class value."""
         hook = PydanticAIAzureHook()
         assert hook.llm_conn_id == "pydanticai_azure_default"
 
-    def test_bedrock_hook_uses_own_default_conn_name(self):
+    def test_bedrock_hook_uses_own_default_conn_name(self) -> None:
         hook = PydanticAIBedrockHook()
         assert hook.llm_conn_id == "pydanticai_bedrock_default"
 
-    def test_vertex_hook_uses_own_default_conn_name(self):
+    def test_vertex_hook_uses_own_default_conn_name(self) -> None:
         hook = PydanticAIVertexHook()
         assert hook.llm_conn_id == "pydanticai_vertex_default"
 
@@ -173,7 +173,7 @@ class TestPydanticAIHookInit:
 class TestPydanticAIHookGetConn:
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_model", autospec=True)
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_provider_class", autospec=True)
-    def test_get_conn_with_api_key_and_base_url(self, mock_infer_provider_class, mock_infer_model):
+    def test_get_conn_with_api_key_and_base_url(self, mock_infer_provider_class, mock_infer_model) -> None:
         """Credentials are injected via provider_factory, not as direct kwargs."""
         mock_model = MagicMock(spec=Model)
         mock_infer_model.return_value = mock_model
@@ -207,7 +207,7 @@ class TestPydanticAIHookGetConn:
 
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_model", autospec=True)
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_provider_class", autospec=True)
-    def test_get_conn_with_model_from_extra(self, mock_infer_provider_class, mock_infer_model):
+    def test_get_conn_with_model_from_extra(self, mock_infer_provider_class, mock_infer_model) -> None:
         mock_model = MagicMock(spec=Model)
         mock_infer_model.return_value = mock_model
         mock_infer_provider_class.return_value = MagicMock(return_value=MagicMock())
@@ -227,7 +227,7 @@ class TestPydanticAIHookGetConn:
 
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_model", autospec=True)
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_provider_class", autospec=True)
-    def test_model_id_param_overrides_extra(self, mock_infer_provider_class, mock_infer_model):
+    def test_model_id_param_overrides_extra(self, mock_infer_provider_class, mock_infer_model) -> None:
         mock_infer_model.return_value = MagicMock(spec=Model)
         mock_infer_provider_class.return_value = MagicMock(return_value=MagicMock())
 
@@ -244,7 +244,7 @@ class TestPydanticAIHookGetConn:
         # model_id param takes priority over extra
         assert mock_infer_model.call_args[0][0] == "openai:gpt-5.6-sol"
 
-    def test_get_conn_raises_when_no_model(self):
+    def test_get_conn_raises_when_no_model(self) -> None:
         hook = PydanticAIHook(llm_conn_id="test_conn")
         conn = Connection(
             conn_id="test_conn",
@@ -256,7 +256,7 @@ class TestPydanticAIHookGetConn:
                 hook.get_conn()
 
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_model", autospec=True)
-    def test_get_conn_without_credentials_uses_default_provider(self, mock_infer_model):
+    def test_get_conn_without_credentials_uses_default_provider(self, mock_infer_model) -> None:
         """No api_key or base_url means env-based auth (Bedrock, Vertex, etc.)."""
         mock_model = MagicMock(spec=Model)
         mock_infer_model.return_value = mock_model
@@ -274,7 +274,7 @@ class TestPydanticAIHookGetConn:
 
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_model", autospec=True)
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_provider_class", autospec=True)
-    def test_get_conn_with_base_url_only(self, mock_infer_provider_class, mock_infer_model):
+    def test_get_conn_with_base_url_only(self, mock_infer_provider_class, mock_infer_model) -> None:
         """Ollama / vLLM: base_url but no API key."""
         mock_infer_model.return_value = MagicMock(spec=Model)
         mock_infer_provider_class.return_value = MagicMock(return_value=MagicMock())
@@ -294,7 +294,7 @@ class TestPydanticAIHookGetConn:
         mock_infer_provider_class.return_value.assert_called_with(base_url="http://localhost:11434/v1")
 
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_model", autospec=True)
-    def test_get_conn_caches_model(self, mock_infer_model):
+    def test_get_conn_caches_model(self, mock_infer_model) -> None:
         """get_conn() should resolve the model once and cache it."""
         mock_model = MagicMock(spec=Model)
         mock_infer_model.return_value = mock_model
@@ -402,7 +402,7 @@ class _OtherProviderHook(BaseHook):
 
 
 class TestPydanticAIHookGetHook:
-    def test_builds_the_connection_hook_with_hook_params(self, registry):
+    def test_builds_the_connection_hook_with_hook_params(self, registry) -> None:
         """Airflow 2's ``BaseHook.get_hook`` takes no ``hook_params``; the hook's own override does."""
         registry.add("llm")
 
@@ -415,14 +415,14 @@ class TestPydanticAIHookGetHook:
         assert hook.model_id == "openai:gpt-5"
         assert hook.fallback_conn_ids == []
 
-    def test_seeds_the_hook_with_the_connection_it_fetched(self, registry, infer_model_stub):
+    def test_seeds_the_hook_with_the_connection_it_fetched(self, registry, infer_model_stub) -> None:
         registry.add("llm", extra={"model": "openai:gpt-5"})
 
         PydanticAIHook.get_hook("llm").get_conn()
 
         PydanticAIHook.get_connection.assert_called_once_with("llm")
 
-    def test_registers_the_pydanticai_hook_without_patching_the_registry(self):
+    def test_registers_the_pydanticai_hook_without_patching_the_registry(self) -> None:
         assert _get_registered_hooks()["pydanticai"].hook_class_name == qualname(PydanticAIHook)
 
     @pytest.mark.parametrize(
@@ -449,7 +449,7 @@ class TestPydanticAIHookGetHook:
 
         Connection.get_hook.assert_not_called()
 
-    def test_accepts_a_subclass_from_a_module_not_imported_yet(self, registry, tmp_path, monkeypatch):
+    def test_accepts_a_subclass_from_a_module_not_imported_yet(self, registry, tmp_path, monkeypatch) -> None:
         """Another provider's subclass (e.g. Snowflake's) is only imported when its type is looked up."""
         module_name = "pydanticai_subclass_not_imported_yet"
         (tmp_path / f"{module_name}.py").write_text(
@@ -473,7 +473,7 @@ class TestPydanticAIHookGetHook:
             registry.conns["llm"], hook_params={"model_id": "openai:gpt-5"}
         )
 
-    def test_leaves_an_unregistered_connection_type_to_connection_get_hook(self, registry):
+    def test_leaves_an_unregistered_connection_type_to_connection_get_hook(self, registry) -> None:
         """``Connection.get_hook`` raises for it with a hint about the '-'/'_' spelling."""
         registry.add("llm", conn_type="pydanticai-azure")
 
@@ -489,7 +489,7 @@ class TestPydanticAIHookGetHook:
             if connection_type["connection-type"].startswith("pydanticai")
         ],
     )
-    def test_accepts_every_pydanticai_connection_type(self, registry, conn_type, hook_class):
+    def test_accepts_every_pydanticai_connection_type(self, registry, conn_type, hook_class) -> None:
         registry.add("llm", conn_type=conn_type, hook_class=hook_class)
 
         hook = PydanticAIHook.get_hook("llm")
@@ -571,7 +571,7 @@ class TestPydanticAIHookModelProviderResolution:
 
         assert hook.get_conn() is infer_model_stub.models["test"]
 
-    def test_prefixed_model_id_used_verbatim(self, registry, infer_model_stub):
+    def test_prefixed_model_id_used_verbatim(self, registry, infer_model_stub) -> None:
         """A name that already contains ``:`` pins its own platform and is never re-prefixed."""
         registry.add(
             "primary",
@@ -583,7 +583,7 @@ class TestPydanticAIHookModelProviderResolution:
 
         assert hook.get_conn() is infer_model_stub.models["openai:gpt-4"]
 
-    def test_generic_connection_bare_name_raises_actionable_error(self, registry, infer_model_stub):
+    def test_generic_connection_bare_name_raises_actionable_error(self, registry, infer_model_stub) -> None:
         """The generic ``pydanticai`` connection type has no platform of its own."""
         registry.add("primary", extra={"model": "gpt-4"})
         hook = PydanticAIHook(llm_conn_id="primary")
@@ -593,7 +593,7 @@ class TestPydanticAIHookModelProviderResolution:
 
         assert "gpt-4" in str(exc_info.value)
 
-    def test_vertex_bare_model_id_ignores_credential_shape(self, registry, infer_model_stub):
+    def test_vertex_bare_model_id_ignores_credential_shape(self, registry, infer_model_stub) -> None:
         """Vertex's default platform never depends on which credential fields are set.
 
         ``api_key`` in this hook's extra can mean either the Generative Language API or
@@ -632,7 +632,7 @@ class TestPydanticAIHookModelProviderResolution:
 
         assert hook.get_conn() is infer_model_stub.models["bedrock:us.anthropic.claude-opus-4-6-v1:0"]
 
-    def test_prefixed_model_id_with_embedded_colon_used_verbatim(self, registry, infer_model_stub):
+    def test_prefixed_model_id_with_embedded_colon_used_verbatim(self, registry, infer_model_stub) -> None:
         """A name already pinning a recognized platform is never re-prefixed, even with an
         embedded ``:`` of its own.
 
@@ -689,7 +689,7 @@ class TestPydanticAIHookModelProviderResolution:
         assert _has_recognized_provider_prefix("azure:foo") is True
 
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_provider_class", autospec=True)
-    def test_value_error_from_unknown_provider_counts_as_bare(self, mock_infer_provider_class):
+    def test_value_error_from_unknown_provider_counts_as_bare(self, mock_infer_provider_class) -> None:
         """An unrecognized name raises ``ValueError`` and is treated as a bare model name --
         the counterpart to the ``ImportError`` case above, proving the two exceptions are
         told apart rather than both mapping to the same answer.
@@ -714,7 +714,7 @@ class TestPydanticAIHookModelProviderResolution:
             ),  # shape-only check; caller only invokes this after ruling out recognized prefixes
         ],
     )
-    def test_looks_like_unrecognized_provider_prefix(self, prefix, expected):
+    def test_looks_like_unrecognized_provider_prefix(self, prefix, expected) -> None:
         assert _looks_like_unrecognized_provider_prefix(prefix) is expected
 
     def test_vertex_stale_gateway_prefix_warns_but_still_resolves(self, registry, infer_model_stub, caplog):
@@ -732,7 +732,7 @@ class TestPydanticAIHookModelProviderResolution:
         assert model is infer_model_stub.models["google-cloud:google-vertex:gemini-2.5-flash"]
         assert any("google-vertex" in r.message and "typo" in r.message for r in caplog.records)
 
-    def test_bedrock_native_id_does_not_warn(self, registry, infer_model_stub, caplog):
+    def test_bedrock_native_id_does_not_warn(self, registry, infer_model_stub, caplog) -> None:
         """Mutation canary: dropping the '.' exclusion (or the shape check entirely) makes this
         assert fail -- the legitimate Bedrock id would start logging a warning on every resolution.
         """
@@ -749,7 +749,7 @@ class TestPydanticAIHookModelProviderResolution:
 
         assert not any("typo" in r.message for r in caplog.records)
 
-    def test_generic_connection_typo_prefix_names_the_bad_segment(self, registry, infer_model_stub):
+    def test_generic_connection_typo_prefix_names_the_bad_segment(self, registry, infer_model_stub) -> None:
         """A colon-bearing name with an unrecognized prefix must name that prefix, not tell the
         user their already-set 'provider:model' string doesn't exist.
         """
@@ -803,7 +803,7 @@ class TestPydanticAIHookModelProviderResolution:
         assert model is infer_model_stub.models["openai-chat:llama3:70b"]
         assert not any("typo" in r.message for r in caplog.records)
 
-    def test_generic_connection_provider_extra_builds_the_gateway_model(self):
+    def test_generic_connection_provider_extra_builds_the_gateway_model(self) -> None:
         """The documented gateway connection yields a Chat Completions model aimed at its host."""
         conn = Connection(
             conn_id="gateway",
@@ -855,7 +855,7 @@ class TestPydanticAIHookModelProviderResolution:
 
         assert "set a default 'model_provider' in the connection's extra" in str(exc_info.value)
 
-    def test_vendor_connection_ignores_provider_extra(self, registry, infer_model_stub):
+    def test_vendor_connection_ignores_provider_extra(self, registry, infer_model_stub) -> None:
         """A vendor type's credential fields only fit its own platform, so its class attribute wins."""
         registry.add(
             "primary",
@@ -869,14 +869,14 @@ class TestPydanticAIHookModelProviderResolution:
 
 
 class TestPydanticAIHookFallback:
-    def test_no_fallback_returns_the_bare_model(self, registry, infer_model_stub):
+    def test_no_fallback_returns_the_bare_model(self, registry, infer_model_stub) -> None:
         """Without a chain the resolved model is not wrapped at all."""
         registry.add("primary", extra={"model": "openai:gpt-5.6-sol"})
         hook = PydanticAIHook(llm_conn_id="primary")
 
         assert hook.get_conn() is infer_model_stub.models["openai:gpt-5.6-sol"]
 
-    def test_get_primary_model_skips_the_fallback_chain(self, registry, infer_model_stub):
+    def test_get_primary_model_skips_the_fallback_chain(self, registry, infer_model_stub) -> None:
         registry.add("primary", extra={"model": "openai:gpt-5.6-sol"})
         registry.add("second", extra={"model": "anthropic:claude-opus-4-6"})
         hook = PydanticAIHook(llm_conn_id="primary", fallback_conn_ids=["second"])
@@ -909,14 +909,14 @@ class TestPydanticAIHookFallback:
         assert [r.levelno for r in logged] == [logging.INFO]
 
     @pytest.mark.asyncio
-    async def test_aget_primary_model_matches_the_sync_one(self, registry, infer_model_stub):
+    async def test_aget_primary_model_matches_the_sync_one(self, registry, infer_model_stub) -> None:
         registry.add("primary", extra={"model": "openai:gpt-5.6-sol"})
         registry.add("second", extra={"model": "anthropic:claude-opus-4-6"})
         hook = PydanticAIHook(llm_conn_id="primary", fallback_conn_ids=["second"])
 
         assert await hook.aget_primary_model() is infer_model_stub.models["openai:gpt-5.6-sol"]
 
-    def test_param_builds_chain_in_order(self, registry, infer_model_stub):
+    def test_param_builds_chain_in_order(self, registry, infer_model_stub) -> None:
         registry.add("primary", extra={"model": "openai:gpt-5.6-sol"})
         registry.add("second", extra={"model": "anthropic:claude-opus-4-6"})
         registry.add("third", extra={"model": "groq:llama-4"})
@@ -1001,7 +1001,7 @@ class TestPydanticAIHookFallback:
         ]
         assert kwargs == {"fallback_on": (ModelAPIError,)}
 
-    def test_chain_from_connection_extra(self, registry, infer_model_stub):
+    def test_chain_from_connection_extra(self, registry, infer_model_stub) -> None:
         """A deployment manager can configure failover without touching Dag code."""
         registry.add(
             "primary",
@@ -1017,7 +1017,7 @@ class TestPydanticAIHookFallback:
             infer_model_stub.models["anthropic:claude-opus-4-6"],
         ]
 
-    def test_param_overrides_extra(self, registry, infer_model_stub):
+    def test_param_overrides_extra(self, registry, infer_model_stub) -> None:
         registry.add(
             "primary",
             extra={"model": "openai:gpt-5.6-sol", "fallback_conn_ids": ["ignored"]},
@@ -1030,7 +1030,7 @@ class TestPydanticAIHookFallback:
         assert isinstance(model, FallbackModel)
         assert get_chain_members(model)[1] is infer_model_stub.models["anthropic:claude-opus-4-6"]
 
-    def test_empty_list_param_disables_the_extra_chain(self, registry, infer_model_stub):
+    def test_empty_list_param_disables_the_extra_chain(self, registry, infer_model_stub) -> None:
         """``[]`` is an explicit opt-out, distinct from ``None`` meaning "read the extra"."""
         registry.add(
             "primary",
@@ -1042,7 +1042,7 @@ class TestPydanticAIHookFallback:
 
         assert model is infer_model_stub.models["openai:gpt-5.6-sol"]
 
-    def test_chain_can_span_providers(self, registry, infer_model_stub):
+    def test_chain_can_span_providers(self, registry, infer_model_stub) -> None:
         """Each connection resolves through its own hook class, so credentials differ per hop."""
         registry.add("primary", password="sk-openai", extra={"model": "openai:gpt-5.6-sol"})
         registry.add(
@@ -1083,7 +1083,7 @@ class TestPydanticAIHookFallback:
                 "aws_secret_access_key": "secret",
             }
 
-    def test_bare_model_id_forwarded_to_fallback_without_own_model(self, registry, infer_model_stub):
+    def test_bare_model_id_forwarded_to_fallback_without_own_model(self, registry, infer_model_stub) -> None:
         """A bare ``model_id`` flows to a fallback with none, qualified with *that* fallback's platform."""
         registry.add("primary", conn_type="pydanticai_azure", hook_class=PydanticAIAzureHook)
         registry.add("bedrock_dr", conn_type="pydanticai_bedrock", hook_class=PydanticAIBedrockHook)
@@ -1125,7 +1125,7 @@ class TestPydanticAIHookFallback:
             infer_model_stub.models["bedrock:gpt-5-nano"],
         ]
 
-    def test_fallback_own_model_overrides_forwarded(self, registry, infer_model_stub):
+    def test_fallback_own_model_overrides_forwarded(self, registry, infer_model_stub) -> None:
         """A fallback's own ``model`` extra wins over anything forwarded from the primary."""
         registry.add("primary", conn_type="pydanticai_azure", hook_class=PydanticAIAzureHook)
         registry.add(
@@ -1143,7 +1143,7 @@ class TestPydanticAIHookFallback:
         assert isinstance(model, FallbackModel)
         assert get_chain_members(model)[1] is infer_model_stub.models["bedrock:us.anthropic.claude-opus-4-5"]
 
-    def test_prefixed_model_id_not_forwarded_to_fallback(self, registry, infer_model_stub):
+    def test_prefixed_model_id_not_forwarded_to_fallback(self, registry, infer_model_stub) -> None:
         """A prefixed ``model_id`` pins the primary's own platform and is unusable on a fallback."""
         registry.add("primary", extra={"model": "openai:gpt-5.6-sol"})
         registry.add("second")  # no model of its own
@@ -1190,7 +1190,7 @@ class TestPydanticAIHookFallback:
             infer_model_stub.models["bedrock:us.anthropic.claude-opus-4-6-v1:0"],
         ]
 
-    def test_forwarded_bare_name_error_attributes_to_primary(self, registry, infer_model_stub):
+    def test_forwarded_bare_name_error_attributes_to_primary(self, registry, infer_model_stub) -> None:
         """A bare name forwarded from the primary must not blame the fallback for a name it never
         configured -- the error must name the primary connection that actually set it.
 
@@ -1254,7 +1254,7 @@ class TestPydanticAIHookFallback:
         with pytest.raises(ValueError, match="No model specified for connection 'second'"):
             hook.get_conn()
 
-    def test_non_pydanticai_fallback_raises(self, registry, infer_model_stub):
+    def test_non_pydanticai_fallback_raises(self, registry, infer_model_stub) -> None:
         """``Connection.get_hook`` dispatches on conn_type alone and can return anything."""
         registry.add("primary", extra={"model": "openai:gpt-5.6-sol"})
         registry.add("wrong_type", conn_type="langchain")
@@ -1264,7 +1264,7 @@ class TestPydanticAIHookFallback:
         with pytest.raises(ValueError, match="not a PydanticAIHook"):
             hook.get_conn()
 
-    def test_nested_chain_raises(self, registry, infer_model_stub):
+    def test_nested_chain_raises(self, registry, infer_model_stub) -> None:
         registry.add("primary", extra={"model": "openai:gpt-5.6-sol"})
         registry.add(
             "second",
@@ -1283,7 +1283,7 @@ class TestPydanticAIHookFallback:
             pytest.param(["primary"], "as one of its own fallbacks", id="primary-repeated"),
         ],
     )
-    def test_duplicate_conn_id_raises(self, registry, infer_model_stub, fallback_conn_ids, match):
+    def test_duplicate_conn_id_raises(self, registry, infer_model_stub, fallback_conn_ids, match) -> None:
         registry.add("primary", extra={"model": "openai:gpt-5.6-sol"})
         registry.add("second", extra={"model": "anthropic:claude-opus-4-6"})
 
@@ -1298,7 +1298,7 @@ class TestPydanticAIHookFallback:
             pytest.param(["second", 3], id="non-string-entry"),
         ],
     )
-    def test_malformed_fallback_conn_ids_raises(self, registry, infer_model_stub, fallback_conn_ids):
+    def test_malformed_fallback_conn_ids_raises(self, registry, infer_model_stub, fallback_conn_ids) -> None:
         registry.add("primary", extra={"model": "openai:gpt-5.6-sol"})
 
         hook = PydanticAIHook(llm_conn_id="primary", fallback_conn_ids=fallback_conn_ids)
@@ -1329,7 +1329,7 @@ class TestPydanticAIHookFallback:
             infer_model_stub.models["anthropic:claude-opus-4-6"],
         ]
 
-    def test_blank_entries_are_dropped_from_extra(self, registry, infer_model_stub):
+    def test_blank_entries_are_dropped_from_extra(self, registry, infer_model_stub) -> None:
         """Same drop-blank behavior applies when the chain comes from connection extra."""
         registry.add(
             "primary",
@@ -1345,7 +1345,7 @@ class TestPydanticAIHookFallback:
             infer_model_stub.models["anthropic:claude-opus-4-6"],
         ]
 
-    def test_blank_only_chain_behaves_like_no_chain(self, registry, infer_model_stub):
+    def test_blank_only_chain_behaves_like_no_chain(self, registry, infer_model_stub) -> None:
         """Dropping every entry must fall back to the bare model, matching the ``[]`` opt-out."""
         registry.add("primary", extra={"model": "openai:gpt-5.6-sol"})
 
@@ -1353,7 +1353,7 @@ class TestPydanticAIHookFallback:
 
         assert model is infer_model_stub.models["openai:gpt-5.6-sol"]
 
-    def test_fallback_entries_are_stripped(self, registry, infer_model_stub):
+    def test_fallback_entries_are_stripped(self, registry, infer_model_stub) -> None:
         """Whitespace around a kept entry must not leak into the connection lookup."""
         registry.add("primary", extra={"model": "openai:gpt-5.6-sol"})
         registry.add("second", extra={"model": "anthropic:claude-opus-4-6"})
@@ -1388,7 +1388,7 @@ class TestPydanticAIHookFallback:
         with pytest.raises(ValueError, match="must be a list of connection IDs"):
             hook.get_conn()
 
-    def test_fallback_without_a_model_names_the_connection(self, registry, infer_model_stub):
+    def test_fallback_without_a_model_names_the_connection(self, registry, infer_model_stub) -> None:
         """The error has to say which hop is misconfigured, not just that one is."""
         registry.add("primary", extra={"model": "openai:gpt-5.6-sol"})
         registry.add("second")
@@ -1397,7 +1397,7 @@ class TestPydanticAIHookFallback:
         with pytest.raises(ValueError, match="No model specified for connection 'second'"):
             hook.get_conn()
 
-    def test_test_connection_validates_the_whole_chain(self, registry, infer_model_stub):
+    def test_test_connection_validates_the_whole_chain(self, registry, infer_model_stub) -> None:
         registry.add("primary", extra={"model": "openai:gpt-5.6-sol"})
         registry.add("second")
 
@@ -1408,7 +1408,7 @@ class TestPydanticAIHookFallback:
         assert success is False
         assert "second" in message
 
-    def test_missing_fallback_conn_is_reported_by_name(self, registry, infer_model_stub):
+    def test_missing_fallback_conn_is_reported_by_name(self, registry, infer_model_stub) -> None:
         """
         A typo'd fallback conn_id must surface Airflow's real not-found error, by name.
 
@@ -1462,7 +1462,7 @@ class TestPydanticAIHookFallback:
 
         assert not any("fallback chain" in r.message.lower() for r in caplog.records)
 
-    def test_exhausted_chain_from_a_connection_raises_fallback_exception_group(self, registry):
+    def test_exhausted_chain_from_a_connection_raises_fallback_exception_group(self, registry) -> None:
         """
         A fully exhausted chain built by ``get_conn()`` surfaces pydantic-ai's own aggregate
         exception, not the last provider's own exception type. A ``RetryRule`` written against a
@@ -1532,7 +1532,7 @@ class TestPydanticAIHookFallbackConnectionFetchCount:
 class TestPydanticAIHookCreateAgent:
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_model", autospec=True)
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.Agent", autospec=True)
-    def test_create_agent_defaults(self, mock_agent_cls, mock_infer_model):
+    def test_create_agent_defaults(self, mock_agent_cls, mock_infer_model) -> None:
         mock_model = MagicMock(spec=Model)
         mock_infer_model.return_value = mock_model
 
@@ -1553,7 +1553,7 @@ class TestPydanticAIHookCreateAgent:
 
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_model", autospec=True)
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.Agent", autospec=True)
-    def test_create_agent_with_params(self, mock_agent_cls, mock_infer_model):
+    def test_create_agent_with_params(self, mock_agent_cls, mock_infer_model) -> None:
         mock_model = MagicMock(spec=Model)
         mock_infer_model.return_value = mock_model
 
@@ -1610,7 +1610,7 @@ class TestPydanticAIHookCreateAgent:
 
         assert agent.run_sync("hi").output == "api key: ***"
 
-    def test_agent_run_from_a_coding_agent_shell_prints_no_banner(self, monkeypatch, capsys):
+    def test_agent_run_from_a_coding_agent_shell_prints_no_banner(self, monkeypatch, capsys) -> None:
         """pydantic-ai shows its first-run banner to a coding agent; a task's stderr goes to the task log."""
         # The banner, and the module holding its once-per-process claim, arrived in pydantic-ai 2.43.
         pydantic_ai_display = pytest.importorskip("pydantic_ai._display")
@@ -1628,14 +1628,14 @@ class TestPydanticAIHookCreateAgent:
 
         assert capsys.readouterr().err == ""
 
-    def test_create_agent_without_instructions_or_spec_file_raises(self):
+    def test_create_agent_without_instructions_or_spec_file_raises(self) -> None:
         hook = PydanticAIHook(llm_conn_id="test_conn", model_id="openai:gpt-5.6-sol")
         with pytest.raises(ValueError, match="instructions is required"):
             hook.create_agent()
 
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_model", autospec=True)
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.Agent")
-    def test_create_agent_with_spec_file_calls_from_file(self, mock_agent_cls, mock_infer_model):
+    def test_create_agent_with_spec_file_calls_from_file(self, mock_agent_cls, mock_infer_model) -> None:
         """spec_file routes to Agent.from_file with the hook model when configured."""
         mock_model = MagicMock(spec=Model)
         mock_infer_model.return_value = mock_model
@@ -1672,7 +1672,7 @@ class TestPydanticAIHookCreateAgent:
         )
         mock_agent_cls.assert_not_called()
 
-    def test_create_agent_with_spec_file_raises_when_chain_configured_without_model(self):
+    def test_create_agent_with_spec_file_raises_when_chain_configured_without_model(self) -> None:
         """A connection-only chain cannot be wired into a spec-file agent silently.
 
         The spec file's own model can't be wrapped in a ``FallbackModel`` -- it is
@@ -1692,7 +1692,7 @@ class TestPydanticAIHookCreateAgent:
 
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_model", autospec=True)
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.Agent")
-    def test_create_agent_with_spec_file_path_object(self, mock_agent_cls, mock_infer_model):
+    def test_create_agent_with_spec_file_path_object(self, mock_agent_cls, mock_infer_model) -> None:
         """spec_file accepts a pathlib.Path object."""
         mock_model = MagicMock(spec=Model)
         mock_infer_model.return_value = mock_model
@@ -1737,7 +1737,7 @@ class TestPydanticAIHookCreateAgent:
 
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_model", autospec=True)
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.Agent")
-    def test_create_agent_with_spec_file_custom_output_type(self, mock_agent_cls, mock_infer_model):
+    def test_create_agent_with_spec_file_custom_output_type(self, mock_agent_cls, mock_infer_model) -> None:
         """output_type is forwarded to Agent.from_file."""
         mock_model = MagicMock(spec=Model)
         mock_infer_model.return_value = mock_model
@@ -1788,7 +1788,7 @@ class TestPydanticAIHookCreateAgentInstrumentation:
         return PydanticAIHook(llm_conn_id="test_conn", model_id="openai:gpt-5.6-sol")
 
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.genai_instrumentation_settings")
-    def test_instrument_set_when_settings_returned(self, mock_settings):
+    def test_instrument_set_when_settings_returned(self, mock_settings) -> None:
         sentinel = MagicMock(name="InstrumentationSettings")
         mock_settings.return_value = sentinel
         hook = self._hook()
@@ -1798,7 +1798,7 @@ class TestPydanticAIHookCreateAgentInstrumentation:
         assert agent.instrument is sentinel
 
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.genai_instrumentation_settings")
-    def test_no_instrument_when_settings_none(self, mock_settings):
+    def test_no_instrument_when_settings_none(self, mock_settings) -> None:
         mock_settings.return_value = None
         hook = self._hook()
         with patch.object(hook, "get_conn", return_value=TestModel()):
@@ -1810,7 +1810,7 @@ class TestPydanticAIHookCreateAgentInstrumentation:
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.Agent", autospec=True)
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.genai_instrumentation_settings")
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_model", autospec=True)
-    def test_caller_instrument_short_circuits(self, mock_infer_model, mock_settings, mock_agent_cls):
+    def test_caller_instrument_short_circuits(self, mock_infer_model, mock_settings, mock_agent_cls) -> None:
         """A caller that passes its own ``instrument`` wins; we don't override it."""
         mock_model = MagicMock(spec=Model)
         mock_infer_model.return_value = mock_model
@@ -1849,7 +1849,7 @@ def _call_provider_factory(model_name, provider_factory=None):
 
 class TestPydanticAIHookTestConnection:
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_model", autospec=True)
-    def test_successful_connection(self, mock_infer_model):
+    def test_successful_connection(self, mock_infer_model) -> None:
         mock_model = MagicMock(spec=Model)
         mock_infer_model.return_value = mock_model
 
@@ -1865,7 +1865,7 @@ class TestPydanticAIHookTestConnection:
         assert message == "Model resolved successfully."
 
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_model", autospec=True)
-    def test_failed_connection(self, mock_infer_model):
+    def test_failed_connection(self, mock_infer_model) -> None:
         """A recognized provider prefix with an unresolvable model still reaches ``infer_model``.
 
         ``model_id`` uses a real provider name (``openai``) so qualification passes it through
@@ -1884,7 +1884,7 @@ class TestPydanticAIHookTestConnection:
         assert success is False
         assert "Unknown model" in message
 
-    def test_failed_connection_no_model(self):
+    def test_failed_connection_no_model(self) -> None:
         hook = PydanticAIHook(llm_conn_id="test_conn")
         conn = Connection(
             conn_id="test_conn",
@@ -2009,7 +2009,7 @@ class TestPydanticAIHookEnsureModelReady:
         return hook, conn
 
     @patch(f"{_HOOK_MODULE}.OllamaBackend", autospec=True)
-    def test_builds_backend_from_host_and_unprefixed_model_name(self, mock_backend_cls):
+    def test_builds_backend_from_host_and_unprefixed_model_name(self, mock_backend_cls) -> None:
         hook, conn = self._build_hook()
 
         with patch.object(hook, "get_connection", return_value=conn):
@@ -2035,7 +2035,7 @@ class TestPydanticAIHookEnsureModelReady:
         mock_backend_cls.assert_called_once_with("http://ollama:11434/v1", expected_name)
 
     @patch(f"{_HOOK_MODULE}.OllamaBackend", autospec=True)
-    def test_load_is_called_once_with_the_given_timeout(self, mock_backend_cls):
+    def test_load_is_called_once_with_the_given_timeout(self, mock_backend_cls) -> None:
         hook, conn = self._build_hook()
 
         with patch.object(hook, "get_connection", return_value=conn):
@@ -2080,7 +2080,7 @@ class TestPydanticAIHookEnsureModelReady:
         mock_ollama_cls.assert_not_called()
 
     @patch(f"{_HOOK_MODULE}.OllamaBackend", autospec=True)
-    def test_backend_factory_skips_the_host_check(self, mock_ollama_cls):
+    def test_backend_factory_skips_the_host_check(self, mock_ollama_cls) -> None:
         stub = create_autospec(ModelReadinessBackend, instance=True)
         factory = create_autospec(build_backend, return_value=stub)
         hook, conn = self._build_hook(host=None)
@@ -2123,7 +2123,7 @@ class TestPydanticAIHookEnsureModelReady:
         ids=["prefixed-model-in-extra", "bare-model-with-model-provider-in-extra"],
     )
     @patch(f"{_HOOK_MODULE}.OllamaBackend", autospec=True)
-    def test_model_configured_only_on_the_connection(self, mock_backend_cls, extra):
+    def test_model_configured_only_on_the_connection(self, mock_backend_cls, extra) -> None:
         hook, conn = self._build_hook(model_id=None, extra=extra)
 
         with patch.object(hook, "get_connection", return_value=conn):
@@ -2143,7 +2143,7 @@ class TestPydanticAIHookEnsureModelReady:
         mock_backend_cls.assert_called_once_with(None, "llama3")
 
     @patch(f"{_HOOK_MODULE}.OllamaBackend", autospec=True)
-    def test_connection_host_wins_over_ollama_base_url_env(self, mock_backend_cls, monkeypatch):
+    def test_connection_host_wins_over_ollama_base_url_env(self, mock_backend_cls, monkeypatch) -> None:
         monkeypatch.setenv("OLLAMA_BASE_URL", "http://env-ollama:11434/v1")
         hook, conn = self._build_hook()
 
@@ -2152,7 +2152,7 @@ class TestPydanticAIHookEnsureModelReady:
 
         mock_backend_cls.assert_called_once_with("http://ollama:11434/v1", "llama3")
 
-    def test_missing_model_raises_value_error(self):
+    def test_missing_model_raises_value_error(self) -> None:
         hook, conn = self._build_hook(model_id=None)
 
         with patch.object(hook, "get_connection", return_value=conn):
@@ -2169,7 +2169,7 @@ class TestPydanticAIHookEnsureModelReady:
         ],
     )
     @patch(f"{_HOOK_MODULE}.OllamaBackend", autospec=True)
-    def test_non_positive_arguments_raise_value_error(self, mock_backend_cls, kwargs, match):
+    def test_non_positive_arguments_raise_value_error(self, mock_backend_cls, kwargs, match) -> None:
         hook, conn = self._build_hook()
 
         with patch.object(hook, "get_connection", return_value=conn):
@@ -2197,7 +2197,7 @@ class TestPydanticAIHookEnsureModelReady:
         ids=["connect-error", "http-503", "request-timeout"],
     )
     @patch(f"{_HOOK_MODULE}.OllamaBackend", autospec=True)
-    def test_load_errors_are_raised_as_is(self, mock_backend_cls, error):
+    def test_load_errors_are_raised_as_is(self, mock_backend_cls, error) -> None:
         mock_backend_cls.return_value.load.side_effect = error
         hook, conn = self._build_hook()
 
@@ -2214,10 +2214,10 @@ class TestPydanticAIHookEnsureModelReady:
 class TestPydanticAIAzureHook:
     """Tests for PydanticAIAzureHook."""
 
-    def test_conn_type(self):
+    def test_conn_type(self) -> None:
         assert PydanticAIAzureHook.conn_type == "pydanticai_azure"
 
-    def test_ui_metadata(self):
+    def test_ui_metadata(self) -> None:
         expected_placeholders = {
             "host": "https://<resource>.openai.azure.com/openai/v1",
             "extra": '{"model": "azure:gpt-5"}',
@@ -2241,7 +2241,7 @@ class TestPydanticAIAzureHook:
             == expected_api_version_description
         )
 
-    def test_get_provider_kwargs_maps_azure_endpoint(self):
+    def test_get_provider_kwargs_maps_azure_endpoint(self) -> None:
         hook = PydanticAIAzureHook.__new__(PydanticAIAzureHook)
         result = hook._get_provider_kwargs(
             "my-key",
@@ -2253,7 +2253,7 @@ class TestPydanticAIAzureHook:
         assert result["api_version"] == "2024-07-01-preview"
         assert "base_url" not in result
 
-    def test_get_provider_kwargs_omits_none_api_key(self):
+    def test_get_provider_kwargs_omits_none_api_key(self) -> None:
         hook = PydanticAIAzureHook.__new__(PydanticAIAzureHook)
         result = hook._get_provider_kwargs(
             None,
@@ -2263,7 +2263,7 @@ class TestPydanticAIAzureHook:
         assert "api_key" not in result
         assert result["azure_endpoint"] == "https://myresource.openai.azure.com"
 
-    def test_get_provider_kwargs_omits_azure_endpoint_when_no_host(self):
+    def test_get_provider_kwargs_omits_azure_endpoint_when_no_host(self) -> None:
         hook = PydanticAIAzureHook.__new__(PydanticAIAzureHook)
         result = hook._get_provider_kwargs(
             "my-key",
@@ -2273,7 +2273,7 @@ class TestPydanticAIAzureHook:
         assert "azure_endpoint" not in result
         assert result["api_key"] == "my-key"
 
-    def test_get_provider_kwargs_empty_without_api_version(self):
+    def test_get_provider_kwargs_empty_without_api_version(self) -> None:
         hook = PydanticAIAzureHook.__new__(PydanticAIAzureHook)
         result = hook._get_provider_kwargs(
             "my-key",
@@ -2285,7 +2285,7 @@ class TestPydanticAIAzureHook:
 
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_model", autospec=True)
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_provider_class", autospec=True)
-    def test_get_conn_uses_azure_endpoint(self, mock_infer_provider_class, mock_infer_model):
+    def test_get_conn_uses_azure_endpoint(self, mock_infer_provider_class, mock_infer_model) -> None:
         mock_infer_model.return_value = MagicMock(spec=Model)
         mock_provider_cls = MagicMock(return_value=MagicMock())
         mock_infer_provider_class.return_value = mock_provider_cls
@@ -2309,7 +2309,7 @@ class TestPydanticAIAzureHook:
             api_version="2024-07-01-preview",
         )
 
-    def test_get_conn_accepts_v1_endpoint_without_api_version(self):
+    def test_get_conn_accepts_v1_endpoint_without_api_version(self) -> None:
         conn = Connection(
             conn_id="azure_test",
             conn_type="pydanticai_azure",
@@ -2326,7 +2326,7 @@ class TestPydanticAIAzureHook:
         assert model.base_url.rstrip("/") == "https://myresource.openai.azure.com/openai/v1"
 
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_model", autospec=True)
-    def test_get_conn_falls_back_to_env_auth_when_no_kwargs(self, mock_infer_model):
+    def test_get_conn_falls_back_to_env_auth_when_no_kwargs(self, mock_infer_model) -> None:
         """No host + no password → env-var auth path (empty _get_provider_kwargs)."""
         mock_infer_model.return_value = MagicMock(spec=Model)
         hook = PydanticAIAzureHook(llm_conn_id="azure_test")
@@ -2344,15 +2344,15 @@ class TestPydanticAIAzureHook:
 class TestPydanticAIBedrockHook:
     """Tests for PydanticAIBedrockHook."""
 
-    def test_conn_type(self):
+    def test_conn_type(self) -> None:
         assert PydanticAIBedrockHook.conn_type == "pydanticai_bedrock"
 
-    def test_ui_hides_host_and_password(self):
+    def test_ui_hides_host_and_password(self) -> None:
         behaviour = PydanticAIBedrockHook.get_ui_field_behaviour()
         assert "host" in behaviour["hidden_fields"]
         assert "password" in behaviour["hidden_fields"]
 
-    def test_get_provider_kwargs_maps_bedrock_fields(self):
+    def test_get_provider_kwargs_maps_bedrock_fields(self) -> None:
         hook = PydanticAIBedrockHook.__new__(PydanticAIBedrockHook)
         result = hook._get_provider_kwargs(
             None,
@@ -2370,14 +2370,14 @@ class TestPydanticAIBedrockHook:
         assert "model" not in result
         assert "api_key" not in result
 
-    def test_get_provider_kwargs_returns_empty_for_env_auth(self):
+    def test_get_provider_kwargs_returns_empty_for_env_auth(self) -> None:
         """When no keys are in extra, return {} so env-auth path is taken."""
         hook = PydanticAIBedrockHook.__new__(PydanticAIBedrockHook)
         result = hook._get_provider_kwargs(None, None, {"model": "bedrock:us.anthropic.claude-opus-4-5"})
         assert result == {}
 
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_model", autospec=True)
-    def test_get_conn_falls_back_to_env_auth(self, mock_infer_model):
+    def test_get_conn_falls_back_to_env_auth(self, mock_infer_model) -> None:
         mock_infer_model.return_value = MagicMock(spec=Model)
         hook = PydanticAIBedrockHook(llm_conn_id="bedrock_test")
         conn = Connection(
@@ -2392,7 +2392,7 @@ class TestPydanticAIBedrockHook:
 
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_model", autospec=True)
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_provider_class", autospec=True)
-    def test_get_conn_uses_explicit_keys(self, mock_infer_provider_class, mock_infer_model):
+    def test_get_conn_uses_explicit_keys(self, mock_infer_provider_class, mock_infer_model) -> None:
         mock_infer_model.return_value = MagicMock(spec=Model)
         mock_provider_cls = MagicMock(return_value=MagicMock())
         mock_infer_provider_class.return_value = mock_provider_cls
@@ -2421,7 +2421,7 @@ class TestPydanticAIBedrockHook:
             aws_secret_access_key="secret",
         )
 
-    def test_get_provider_kwargs_bearer_token(self):
+    def test_get_provider_kwargs_bearer_token(self) -> None:
         """api_key in extra maps to BedrockProvider's bearer-token param."""
         hook = PydanticAIBedrockHook.__new__(PydanticAIBedrockHook)
         result = hook._get_provider_kwargs(
@@ -2437,7 +2437,7 @@ class TestPydanticAIBedrockHook:
         assert result["region_name"] == "us-east-1"
         assert "aws_access_key_id" not in result
 
-    def test_get_provider_kwargs_base_url(self):
+    def test_get_provider_kwargs_base_url(self) -> None:
         """base_url in extra is forwarded to BedrockProvider."""
         hook = PydanticAIBedrockHook.__new__(PydanticAIBedrockHook)
         result = hook._get_provider_kwargs(
@@ -2450,7 +2450,7 @@ class TestPydanticAIBedrockHook:
         )
         assert result["base_url"] == "https://custom-bedrock.example.com"
 
-    def test_get_provider_kwargs_float_timeouts(self):
+    def test_get_provider_kwargs_float_timeouts(self) -> None:
         """Timeout values are coerced to float (JSON delivers them as int)."""
         hook = PydanticAIBedrockHook.__new__(PydanticAIBedrockHook)
         result = hook._get_provider_kwargs(
@@ -2471,15 +2471,15 @@ class TestPydanticAIBedrockHook:
 class TestPydanticAIVertexHook:
     """Tests for PydanticAIVertexHook."""
 
-    def test_conn_type(self):
+    def test_conn_type(self) -> None:
         assert PydanticAIVertexHook.conn_type == "pydanticai_vertex"
 
-    def test_ui_hides_host_and_password(self):
+    def test_ui_hides_host_and_password(self) -> None:
         behaviour = PydanticAIVertexHook.get_ui_field_behaviour()
         assert "host" in behaviour["hidden_fields"]
         assert "password" in behaviour["hidden_fields"]
 
-    def test_get_provider_kwargs_maps_vertex_fields(self):
+    def test_get_provider_kwargs_maps_vertex_fields(self) -> None:
         """project and location are passed directly; api_key absent when not in extra."""
         hook = PydanticAIVertexHook.__new__(PydanticAIVertexHook)
         result = hook._get_provider_kwargs(
@@ -2497,7 +2497,7 @@ class TestPydanticAIVertexHook:
         assert "api_key" not in result
         assert "project_id" not in result
 
-    def test_get_provider_kwargs_api_key_gla_mode(self):
+    def test_get_provider_kwargs_api_key_gla_mode(self) -> None:
         """api_key in extra is forwarded for Generative Language API mode."""
         hook = PydanticAIVertexHook.__new__(PydanticAIVertexHook)
         result = hook._get_provider_kwargs(
@@ -2508,7 +2508,7 @@ class TestPydanticAIVertexHook:
         assert result["api_key"] == "gla-key"
 
     @pytest.mark.parametrize("vertexai_value", [True, False])
-    def test_get_provider_kwargs_vertexai_flag_is_not_forwarded(self, vertexai_value):
+    def test_get_provider_kwargs_vertexai_flag_is_not_forwarded(self, vertexai_value) -> None:
         """The ``vertexai`` extra field must never reach the provider constructor.
 
         Neither ``GoogleProvider`` nor ``GoogleCloudProvider`` in current pydantic-ai
@@ -2533,7 +2533,7 @@ class TestPydanticAIVertexHook:
         assert result["project"] == "my-project"
         assert result["location"] == "us-central1"
 
-    def test_get_provider_kwargs_service_account_info_loads_credentials(self):
+    def test_get_provider_kwargs_service_account_info_loads_credentials(self) -> None:
         """service_account_info dict is loaded into a Credentials object."""
         mock_sa = MagicMock()
         mock_creds = MagicMock()
@@ -2568,14 +2568,14 @@ class TestPydanticAIVertexHook:
         assert result["credentials"] is mock_creds
         assert "service_account_info" not in result
 
-    def test_get_provider_kwargs_returns_empty_for_adc(self):
+    def test_get_provider_kwargs_returns_empty_for_adc(self) -> None:
         """When no keys are in extra, return {} so ADC path is taken."""
         hook = PydanticAIVertexHook.__new__(PydanticAIVertexHook)
         result = hook._get_provider_kwargs(None, None, {"model": "google-cloud:gemini-2.5-flash"})
         assert result == {}
 
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_model", autospec=True)
-    def test_get_conn_falls_back_to_adc(self, mock_infer_model):
+    def test_get_conn_falls_back_to_adc(self, mock_infer_model) -> None:
         mock_infer_model.return_value = MagicMock(spec=Model)
         hook = PydanticAIVertexHook(llm_conn_id="vertex_test")
         conn = Connection(
@@ -2590,7 +2590,7 @@ class TestPydanticAIVertexHook:
 
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_model", autospec=True)
     @patch("airflow.providers.common.ai.hooks.pydantic_ai.infer_provider_class", autospec=True)
-    def test_get_conn_uses_explicit_project(self, mock_infer_provider_class, mock_infer_model):
+    def test_get_conn_uses_explicit_project(self, mock_infer_provider_class, mock_infer_model) -> None:
         mock_infer_model.return_value = MagicMock(spec=Model)
         mock_provider_cls = MagicMock(return_value=MagicMock())
         mock_infer_provider_class.return_value = mock_provider_cls
@@ -2675,7 +2675,7 @@ class TestPydanticAIVertexHook:
         assert provider.kwargs["project"] == "my-project"
         assert provider.kwargs["location"] == "us-central1"
 
-    def test_documented_model_prefix_is_a_valid_pydantic_ai_provider(self):
+    def test_documented_model_prefix_is_a_valid_pydantic_ai_provider(self) -> None:
         """Regression test: the model-prefix documented in the connection form and
         docstrings must be a provider id pydantic-ai actually recognizes (see
         pydantic/pydantic-ai#5336, which renamed the old Vertex provider id shortly
@@ -2683,7 +2683,7 @@ class TestPydanticAIVertexHook:
         """
         _assert_prefix_is_known_provider("google-cloud")
 
-    def test_conn_fields_model_description_prefix_is_valid_provider(self):
+    def test_conn_fields_model_description_prefix_is_valid_provider(self) -> None:
         """
         Drift tripwire for the ``provider.yaml`` conn-field, the actual UI source.
 
@@ -2701,7 +2701,7 @@ class TestPydanticAIVertexHook:
         prefix = _extract_google_cloud_prefix(description)
         _assert_prefix_is_known_provider(prefix)
 
-    def test_conn_fields_default_provider_example_and_suggestions_are_valid_providers(self):
+    def test_conn_fields_default_provider_example_and_suggestions_are_valid_providers(self) -> None:
         """Drift tripwire for the Default Model Provider description example and form suggestions."""
         connection_types = get_provider_info()["connection-types"]
         generic_conn_fields = next(
@@ -2714,7 +2714,7 @@ class TestPydanticAIVertexHook:
         for provider in [example.group(1), *field["schema"]["examples"]]:
             _assert_prefix_is_known_provider(provider)
 
-    def test_conn_types_ui_field_behaviour_placeholder_prefix_is_valid_provider(self):
+    def test_conn_types_ui_field_behaviour_placeholder_prefix_is_valid_provider(self) -> None:
         """
         Drift tripwire for the ``provider.yaml`` ``ui-field-behaviour.placeholders.extra``,
         a sibling of ``conn-fields`` under the same connection-type block.
@@ -2732,7 +2732,7 @@ class TestPydanticAIVertexHook:
         prefix = _extract_google_cloud_prefix(placeholder)
         _assert_prefix_is_known_provider(prefix)
 
-    def test_ui_field_behaviour_placeholder_prefix_is_valid_provider(self):
+    def test_ui_field_behaviour_placeholder_prefix_is_valid_provider(self) -> None:
         """
         Drift tripwire for the ``get_ui_field_behaviour`` placeholder.
 
@@ -2744,7 +2744,7 @@ class TestPydanticAIVertexHook:
         prefix = _extract_google_cloud_prefix(placeholder)
         _assert_prefix_is_known_provider(prefix)
 
-    def test_conn_fields_model_description_names_a_servable_model(self):
+    def test_conn_fields_model_description_names_a_servable_model(self) -> None:
         connection_types = get_provider_info()["connection-types"]
         vertex_conn_fields = next(
             c["conn-fields"] for c in connection_types if c["connection-type"] == "pydanticai_vertex"
@@ -2752,7 +2752,7 @@ class TestPydanticAIVertexHook:
         description = vertex_conn_fields["model"]["description"]
         _assert_model_name_is_known_servable(description)
 
-    def test_conn_types_ui_field_behaviour_placeholder_names_a_servable_model(self):
+    def test_conn_types_ui_field_behaviour_placeholder_names_a_servable_model(self) -> None:
         connection_types = get_provider_info()["connection-types"]
         vertex_connection_type = next(
             c for c in connection_types if c["connection-type"] == "pydanticai_vertex"
@@ -2760,7 +2760,7 @@ class TestPydanticAIVertexHook:
         placeholder = vertex_connection_type["ui-field-behaviour"]["placeholders"]["extra"]
         _assert_model_name_is_known_servable(placeholder)
 
-    def test_ui_field_behaviour_placeholder_names_a_servable_model(self):
+    def test_ui_field_behaviour_placeholder_names_a_servable_model(self) -> None:
         placeholder = PydanticAIVertexHook.get_ui_field_behaviour()["placeholders"]["extra"]
         _assert_model_name_is_known_servable(placeholder)
 
@@ -2779,12 +2779,12 @@ class TestConnTypeResolution:
     metadata DB kept its hyphen and resolved.
     """
 
-    def test_provider_declares_connection_types(self):
+    def test_provider_declares_connection_types(self) -> None:
         """Keeps the round-trip guard below from passing vacuously."""
         assert DECLARED_CONNECTION_TYPES
 
     @pytest.mark.parametrize("conn_type", DECLARED_CONNECTION_TYPES)
-    def test_declared_connection_type_survives_a_uri_round_trip(self, conn_type):
+    def test_declared_connection_type_survives_a_uri_round_trip(self, conn_type) -> None:
         """Guards every connection-type this provider declares, current and future."""
         source = Connection(conn_id="c", conn_type=conn_type)
 
@@ -2796,7 +2796,7 @@ class TestConnTypeResolution:
         )
 
     @pytest.mark.parametrize("hook_class", ALL_HOOKS, ids=lambda c: c.__name__)
-    def test_hook_resolves_from_uri(self, hook_class):
+    def test_hook_resolves_from_uri(self, hook_class) -> None:
         conn = Connection(conn_id="c", conn_type=hook_class.conn_type, host="example.com")
 
         round_tripped = Connection(conn_id="c", uri=conn.get_uri())
@@ -2805,7 +2805,7 @@ class TestConnTypeResolution:
         assert type(round_tripped.get_hook()) is hook_class
 
     @pytest.mark.parametrize("hook_class", ALL_HOOKS, ids=lambda c: c.__name__)
-    def test_hook_resolves_from_json(self, hook_class):
+    def test_hook_resolves_from_json(self, hook_class) -> None:
         conn = Connection(conn_id="c", conn_type=hook_class.conn_type, host="example.com")
 
         round_tripped = Connection.from_json(conn.as_json(), conn_id="c")
@@ -2815,7 +2815,7 @@ class TestConnTypeResolution:
 
     @pytest.mark.parametrize("hook_class", ALL_HOOKS, ids=lambda c: c.__name__)
     @pytest.mark.parametrize("serializer", ["uri", "json"])
-    def test_hook_resolves_from_environment_variable(self, hook_class, serializer, monkeypatch):
+    def test_hook_resolves_from_environment_variable(self, hook_class, serializer, monkeypatch) -> None:
         """
         ``AIRFLOW_CONN_*`` is enabled by default and is how most deployments define
         connections, so it is the widest blast radius for a conn_type that does not
@@ -2948,7 +2948,7 @@ class TestPydanticAIHookAsync:
         loop_guarded_registry.get_connection_mock.assert_any_call("credentials")
 
     @pytest.mark.asyncio
-    async def test_aget_conn_is_cached(self, loop_guarded_registry, infer_model_stub):
+    async def test_aget_conn_is_cached(self, loop_guarded_registry, infer_model_stub) -> None:
         loop_guarded_registry.add("primary", extra={"model": "openai:gpt-5.6-sol"})
         hook = PydanticAIHook(llm_conn_id="primary")
 
@@ -3036,7 +3036,7 @@ class TestPydanticAIHookAsync:
         loop_guarded_registry.get_connection_mock.assert_called_once_with("llm")
 
     @pytest.mark.asyncio
-    async def test_aget_hook_rejects_a_connection_of_another_type(self, loop_guarded_registry):
+    async def test_aget_hook_rejects_a_connection_of_another_type(self, loop_guarded_registry) -> None:
         loop_guarded_registry.add("llm", conn_type="openai")
         loop_guarded_registry.register_hook("openai", qualname(_OtherProviderHook))
 
@@ -3144,7 +3144,7 @@ class TestPydanticAIHookConnectionCache:
             ]
         )
 
-    def test_get_conn_fetches_again_after_the_extra_failed(self, registry, infer_model_stub):
+    def test_get_conn_fetches_again_after_the_extra_failed(self, registry, infer_model_stub) -> None:
         registry.add("primary", extra={"model": "openai:gpt-5.6-sol"})
         hook = PydanticAIHook(llm_conn_id="primary")
         failing_extra = property(MagicMock(side_effect=RuntimeError("masking failed")))

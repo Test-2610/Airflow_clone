@@ -221,7 +221,7 @@ EXPECTED_JSON = {
 }
 
 
-def test_task_group_to_dict_serialized_dag(dag_maker):
+def test_task_group_to_dict_serialized_dag(dag_maker) -> None:
     logical_date = pendulum.parse("20200101")
     with dag_maker("test_task_group_to_dict", schedule=None, start_date=logical_date) as dag:
         task1 = EmptyOperator(task_id="task1")
@@ -239,7 +239,7 @@ def test_task_group_to_dict_serialized_dag(dag_maker):
     assert task_group_to_dict(dag.task_group) == EXPECTED_JSON
 
 
-def test_task_group_to_dict_alternative_syntax():
+def test_task_group_to_dict_alternative_syntax() -> None:
     logical_date = pendulum.parse("20200101")
     dag = DAG("test_task_group_to_dict_alt", schedule=None, start_date=logical_date)
     task1 = EmptyOperator(task_id="task1", dag=dag)
@@ -259,7 +259,7 @@ def test_task_group_to_dict_alternative_syntax():
 
 
 @conf_vars({("api", "grid_view_sorting_order"): "hierarchical_alphabetical"})
-def test_task_group_to_dict_hierarchical_alphabetical_sort():
+def test_task_group_to_dict_hierarchical_alphabetical_sort() -> None:
     """``hierarchical_alphabetical`` orders serialized children: groups first, then tasks, each alphabetical."""
     # The getter caches the resolved sort order, so force a re-read under the patched config.
     get_task_group_children_getter.cache_clear()
@@ -311,7 +311,7 @@ def test_task_group_to_dict_builds_group_dict_once(monkeypatch):
     assert calls == 1
 
 
-def test_task_group_to_dict_grid_includes_task_group_doc_md(dag_maker):
+def test_task_group_to_dict_grid_includes_task_group_doc_md(dag_maker) -> None:
     logical_date = pendulum.parse("20200101")
     with dag_maker("test_task_group_to_dict_doc_md", schedule=None, start_date=logical_date) as dag:
         with TaskGroup("group234", doc_md="### TaskGroup Documentation"):
@@ -343,7 +343,7 @@ def extract_node_id(node, include_label=False):
     return ret
 
 
-def test_task_group_to_dict_with_prefix(dag_maker):
+def test_task_group_to_dict_with_prefix(dag_maker) -> None:
     logical_date = pendulum.parse("20200101")
     with dag_maker("test_task_group_to_dict_prefix", start_date=logical_date) as dag:
         task1 = EmptyOperator(task_id="task1")
@@ -461,7 +461,7 @@ def test_task_group_to_dict_with_task_decorator(dag_maker):
     ]
 
 
-def test_task_group_to_dict_sub_dag(dag_maker):
+def test_task_group_to_dict_sub_dag(dag_maker) -> None:
     logical_date = pendulum.parse("20200101")
     with dag_maker("test_test_task_group_sub_dag", schedule=None, start_date=logical_date) as dag:
         task1 = EmptyOperator(task_id="task1")
@@ -520,7 +520,7 @@ def test_task_group_to_dict_sub_dag(dag_maker):
     ]
 
 
-def test_task_group_to_dict_and_dag_edges(dag_maker):
+def test_task_group_to_dict_and_dag_edges(dag_maker) -> None:
     logical_date = pendulum.parse("20200101")
     with dag_maker("test_dag_edges", schedule=None, start_date=logical_date) as dag:
         task1 = EmptyOperator(task_id="task1")
@@ -633,7 +633,7 @@ def test_task_group_to_dict_and_dag_edges(dag_maker):
     ]
 
 
-def test_dag_edges_setup_teardown(dag_maker):
+def test_dag_edges_setup_teardown(dag_maker) -> None:
     logical_date = pendulum.parse("20200101")
     with dag_maker("test_dag_edges", schedule=None, start_date=logical_date) as dag:
         setup1 = EmptyOperator(task_id="setup1").as_setup()
@@ -661,7 +661,7 @@ def test_dag_edges_setup_teardown(dag_maker):
     ]
 
 
-def test_dag_edges_setup_teardown_nested(dag_maker):
+def test_dag_edges_setup_teardown_nested(dag_maker) -> None:
     from airflow.providers.standard.operators.empty import EmptyOperator
     from airflow.sdk import task, task_group
 
@@ -670,7 +670,7 @@ def test_dag_edges_setup_teardown_nested(dag_maker):
     with dag_maker(dag_id="s_t_dag", schedule=None, start_date=logical_date) as dag:
 
         @task
-        def test_task():
+        def test_task() -> None:
             print("Hello world!")
 
         @task_group
@@ -900,7 +900,7 @@ def test_task_group_context_mix(dag_maker):
     assert extract_node_id(task_group_to_dict(dag.task_group)) == node_ids
 
 
-def test_duplicate_task_group_id(dag_maker):
+def test_duplicate_task_group_id(dag_maker) -> None:
     """Testing automatic suffix assignment for duplicate group_id"""
     from airflow.sdk import task
 
@@ -973,7 +973,7 @@ def test_duplicate_task_group_id(dag_maker):
     assert extract_node_id(task_group_to_dict(dag.task_group)) == node_ids
 
 
-def test_call_taskgroup_twice(dag_maker):
+def test_call_taskgroup_twice(dag_maker) -> None:
     from airflow.sdk import task
 
     @task(task_id="start_task")
@@ -1034,7 +1034,7 @@ def test_call_taskgroup_twice(dag_maker):
     assert extract_node_id(task_group_to_dict(dag.task_group)) == node_ids
 
 
-def test_topological_sort1():
+def test_topological_sort1() -> None:
     dag = DAG("dag", schedule=None, start_date=DEFAULT_DATE, default_args={"owner": "owner1"})
 
     # A -> B
@@ -1060,7 +1060,7 @@ def test_topological_sort1():
     assert topological_list[3] == op1
 
 
-def test_topological_sort2():
+def test_topological_sort2() -> None:
     dag = DAG("dag", schedule=None, start_date=DEFAULT_DATE, default_args={"owner": "owner1"})
 
     # C -> (A u B) -> D
@@ -1222,7 +1222,7 @@ def test_topological_group_dep():
     ]
 
 
-def test_topological_sort_serialized_layered():
+def test_topological_sort_serialized_layered() -> None:
     """SerializedTaskGroup.topological_sort emits a valid order after DAG round-trip.
 
     Exercises the projected-sweep path on the serialization variant (which is otherwise
@@ -1250,7 +1250,7 @@ def test_topological_sort_serialized_layered():
                 )
 
 
-def test_topological_group_dep_list_syntax():
+def test_topological_group_dep_list_syntax() -> None:
     """List-based deps (`[b0, b1] >> a`) must produce the same topological order as individual deps.
 
     Declaring a group dependency via a list (`groups >> a`) only populates
@@ -1276,7 +1276,7 @@ def test_topological_group_dep_list_syntax():
     )
 
 
-def test_topological_sort_serialized_list_dep_between_groups():
+def test_topological_sort_serialized_list_dep_between_groups() -> None:
     """Same as test_topological_group_dep_list_syntax, exercised on the serialized variant."""
     with DAG("test_dag_list_dep_serialized", schedule=None, start_date=DEFAULT_DATE) as dag:
         with TaskGroup("a"):
@@ -1298,7 +1298,7 @@ def test_topological_sort_serialized_list_dep_between_groups():
     )
 
 
-def test_topological_sort_serialized_task_level_cross_group_dep():
+def test_topological_sort_serialized_task_level_cross_group_dep() -> None:
     """Task-level deps between groups are respected for ordering after serialization.
 
     A task-level dependency that crosses into another group's entry task (bypassing any
@@ -1475,7 +1475,7 @@ def _get_topological_orders(group_dict):
         ),
     ],
 )
-def test_topological_sort_task_group_cycle(make_dag, expected):
+def test_topological_sort_task_group_cycle(make_dag, expected) -> None:
     """Siblings that depend on each other only at the group level are ordered instead of raising."""
     dag = make_dag()
     dag.check_cycle()
@@ -1541,7 +1541,7 @@ def test_task_group_arrow_with_setup_group():
     }
 
 
-def test_task_group_display_name_used_as_label(dag_maker):
+def test_task_group_display_name_used_as_label(dag_maker) -> None:
     """Test that the group_display_name for TaskGroup is used as the label for display on the UI."""
     with dag_maker(dag_id="display_name", schedule=None, start_date=pendulum.datetime(2022, 1, 1)) as dag:
         with TaskGroup(group_id="tg", group_display_name="my_custom_name") as tg:

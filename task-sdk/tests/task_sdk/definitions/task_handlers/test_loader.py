@@ -51,14 +51,14 @@ def _materialized(name, path):
 
 
 class TestImportHandlerModules:
-    def test_imports_modules_and_populates_registry(self, tmp_path):
+    def test_imports_modules_and_populates_registry(self, tmp_path) -> None:
         _write_handler(tmp_path / "handlers.py", "events", "transform")
 
         import_handler_modules(_materialized("b", tmp_path))
 
         assert get_handler("events", "transform") is not None
 
-    def test_handler_may_import_a_sibling_module(self, tmp_path):
+    def test_handler_may_import_a_sibling_module(self, tmp_path) -> None:
         (tmp_path / "common.py").write_text("def helper():\n    return 42\n")
         (tmp_path / "handlers.py").write_text(
             textwrap.dedent(
@@ -77,7 +77,7 @@ class TestImportHandlerModules:
 
         assert get_handler("d", "t") is not None
 
-    def test_handler_module_can_use_dataclass_with_future_annotations(self, tmp_path):
+    def test_handler_module_can_use_dataclass_with_future_annotations(self, tmp_path) -> None:
         (tmp_path / "handlers.py").write_text(
             textwrap.dedent(
                 """
@@ -102,7 +102,7 @@ class TestImportHandlerModules:
 
         assert get_handler("d", "t") is not None
 
-    def test_airflowignore_skips_ignored_files(self, tmp_path):
+    def test_airflowignore_skips_ignored_files(self, tmp_path) -> None:
         _write_handler(tmp_path / "handlers.py", "d", "keep", params="a")
         _write_handler(tmp_path / "scratch.py", "d", "skip", params="a")
         (tmp_path / ".airflowignore").write_text("scratch.py\n")
@@ -112,7 +112,7 @@ class TestImportHandlerModules:
         assert get_handler("d", "keep") is not None
         assert get_handler("d", "skip") is None
 
-    def test_idempotent_by_bundle_name(self, tmp_path):
+    def test_idempotent_by_bundle_name(self, tmp_path) -> None:
         # A re-import would re-run @task_handler and hit the duplicate-registration guard.
         _write_handler(tmp_path / "handlers.py", "d", "t", params="a")
         bundle = _materialized("b", tmp_path)
@@ -122,7 +122,7 @@ class TestImportHandlerModules:
 
         assert get_handler("d", "t") is not None
 
-    def test_two_bundles_with_same_filename_do_not_collide(self, tmp_path):
+    def test_two_bundles_with_same_filename_do_not_collide(self, tmp_path) -> None:
         b1, b2 = tmp_path / "b1", tmp_path / "b2"
         b1.mkdir()
         b2.mkdir()
@@ -151,7 +151,7 @@ class TestResolveHandlerBundle:
         assert resolve_handler_bundle("b") is pinned  # memoized: materialized once per process
         assert calls["pin"] == 1
 
-    def test_resolve_then_import_populates_registry(self, tmp_path, monkeypatch):
+    def test_resolve_then_import_populates_registry(self, tmp_path, monkeypatch) -> None:
         _write_handler(tmp_path / "handlers.py", "d", "t", params="a")
         pinned = _materialized("b", tmp_path)
         monkeypatch.setattr(

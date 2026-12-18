@@ -36,7 +36,7 @@ class TestNeo4jHookConn:
             ({"certs_trusted_ca": True, "neo4j_scheme": True}, "neo4j+s://host:7687"),
         ],
     )
-    def test_get_uri_neo4j_scheme(self, conn_extra, expected_uri):
+    def test_get_uri_neo4j_scheme(self, conn_extra, expected_uri) -> None:
         connection = Connection(
             conn_type="neo4j",
             login="login",
@@ -55,7 +55,7 @@ class TestNeo4jHookConn:
             assert uri == expected_uri
 
     @mock.patch("airflow.providers.neo4j.hooks.neo4j.GraphDatabase")
-    def test_run_with_schema(self, mock_graph_database):
+    def test_run_with_schema(self, mock_graph_database) -> None:
         connection = Connection(
             conn_type="neo4j", login="login", password="password", host="host", schema="schema"
         )
@@ -80,7 +80,7 @@ class TestNeo4jHookConn:
             assert op_result == session.run.return_value.data.return_value
 
     @mock.patch("airflow.providers.neo4j.hooks.neo4j.GraphDatabase")
-    def test_run_with_schema_and_params(self, mock_graph_database):
+    def test_run_with_schema_and_params(self, mock_graph_database) -> None:
         connection = Connection(
             conn_type="neo4j", login="login", password="password", host="host", schema="schema"
         )
@@ -106,7 +106,7 @@ class TestNeo4jHookConn:
             assert op_result == session.run.return_value.data.return_value
 
     @mock.patch("airflow.providers.neo4j.hooks.neo4j.GraphDatabase")
-    def test_run_without_schema(self, mock_graph_database):
+    def test_run_without_schema(self, mock_graph_database) -> None:
         connection = Connection(
             conn_type="neo4j", login="login", password="password", host="host", schema=None
         )
@@ -131,7 +131,7 @@ class TestNeo4jHookConn:
             assert op_result == session.run.return_value.data.return_value
 
     @mock.patch("airflow.providers.neo4j.hooks.neo4j.GraphDatabase")
-    def test_run_without_schema_and_params(self, mock_graph_database):
+    def test_run_without_schema_and_params(self, mock_graph_database) -> None:
         connection = Connection(
             conn_type="neo4j", login="login", password="password", host="host", schema=None
         )

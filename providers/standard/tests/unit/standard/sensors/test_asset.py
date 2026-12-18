@@ -167,7 +167,7 @@ class TestInit:
         ],
         ids=["none", "null-bounds", "limit", "order", "processing", "count", "empty-extra"],
     )
-    def test_requires_query_filter(self, asset, kwargs):
+    def test_requires_query_filter(self, asset, kwargs) -> None:
         with pytest.raises(ValueError, match="requires at least one filter"):
             AssetEventSensor(task_id="s", asset=asset, **kwargs)
 
@@ -182,7 +182,7 @@ class TestInit:
         ],
         ids=["after", "before", "partition", "partition-regexp", "extra"],
     )
-    def test_accepts_each_query_filter_alone(self, asset, mock_supervisor_comms, filters):
+    def test_accepts_each_query_filter_alone(self, asset, mock_supervisor_comms, filters) -> None:
         sensor = AssetEventSensor(task_id="s", asset=asset, **filters)
         mock_supervisor_comms.send.return_value = AssetEventsResult(asset_events=[])
         sensor.poke(_get_context(sensor))
@@ -191,14 +191,14 @@ class TestInit:
         )
 
     @pytest.mark.parametrize("use_alias", [False, True])
-    def test_declares_target_as_inlet(self, asset, use_alias):
+    def test_declares_target_as_inlet(self, asset, use_alias) -> None:
         target = AssetAlias(name=ALIAS_NAME) if use_alias else asset
         sensor = AssetEventSensor(task_id="s", asset=target, after=_get_timestamp(1))
         assert sensor.asset == target
         assert sensor.inlets == [target]
 
     @pytest.mark.parametrize("include_target", [False, True])
-    def test_preserves_existing_inlets_without_duplicates(self, asset, include_target):
+    def test_preserves_existing_inlets_without_duplicates(self, asset, include_target) -> None:
         other_asset = Asset("s3://bucket/other")
         inlets = [other_asset, asset] if include_target else [other_asset]
         original_inlets = inlets.copy()
@@ -206,16 +206,16 @@ class TestInit:
         assert sensor.inlets == [other_asset, asset]
         assert inlets == original_inlets
 
-    def test_rejects_negative_expected_count(self, asset):
+    def test_rejects_negative_expected_count(self, asset) -> None:
         with pytest.raises(ValueError, match="expected_count"):
             AssetEventSensor(task_id="s", asset=asset, after=_get_timestamp(1), expected_count=-1)
 
     @pytest.mark.parametrize("limit", [0, -1])
-    def test_rejects_nonpositive_limit(self, asset, limit):
+    def test_rejects_nonpositive_limit(self, asset, limit) -> None:
         with pytest.raises(ValueError, match="limit"):
             AssetEventSensor(task_id="s", asset=asset, after=_get_timestamp(1), limit=limit, expected_count=0)
 
-    def test_rejects_invalid_count_policy(self, asset):
+    def test_rejects_invalid_count_policy(self, asset) -> None:
         with pytest.raises(ValueError, match="count_policy"):
             AssetEventSensor(task_id="s", asset=asset, after=_get_timestamp(1), count_policy="unknown")
 
@@ -235,7 +235,7 @@ class TestInit:
             )
 
     @pytest.mark.parametrize(("count_policy", "limit"), [("minimum", 3), ("exact", 4)])
-    def test_accepts_sufficient_limit_without_processing(self, asset, count_policy, limit):
+    def test_accepts_sufficient_limit_without_processing(self, asset, count_policy, limit) -> None:
         sensor = AssetEventSensor(
             task_id="s",
             asset=asset,
@@ -250,7 +250,7 @@ class TestInit:
         "filters",
         [{"partition_key": "a"}, {"partition_key_regexp_pattern": "a.*"}, {"extra": {"k": "v"}}],
     )
-    def test_partition_and_extra_filters_require_airflow_3_4(self, mocker, asset, filters):
+    def test_partition_and_extra_filters_require_airflow_3_4(self, mocker, asset, filters) -> None:
         mocker.patch("airflow.providers.standard.sensors.asset.AIRFLOW_V_3_4_PLUS", False)
         with pytest.raises(AirflowOptionalProviderFeatureException, match="need Airflow 3.4"):
             AssetEventSensor(task_id="s", asset=asset, **filters)
@@ -265,12 +265,12 @@ class TestInit:
             GetAssetEventByAsset(name=ASSET_NAME, uri=ASSET_URI, after=_get_timestamp(1), limit=1)
         )
 
-    def test_empty_extra_requires_another_filter_before_airflow_3_4(self, mocker, asset):
+    def test_empty_extra_requires_another_filter_before_airflow_3_4(self, mocker, asset) -> None:
         mocker.patch("airflow.providers.standard.sensors.asset.AIRFLOW_V_3_4_PLUS", False)
         with pytest.raises(ValueError, match="requires at least one filter"):
             AssetEventSensor(task_id="s", asset=asset, extra={})
 
-    def test_template_fields(self):
+    def test_template_fields(self) -> None:
         assert set(AssetEventSensor.template_fields) == {
             "partition_key",
             "partition_key_regexp_pattern",
@@ -280,7 +280,7 @@ class TestInit:
         }
 
     @requires_3_4
-    def test_renders_filters_without_changing_lineage(self, asset):
+    def test_renders_filters_without_changing_lineage(self, asset) -> None:
         sensor = AssetEventSensor(
             task_id="s",
             asset=asset,
@@ -321,7 +321,7 @@ class TestTimeBounds:
         query = GetAssetEventByAsset(name=ASSET_NAME, uri=ASSET_URI, **{field: timestamp})
         assert mock_supervisor_comms.send.call_args_list == [call(query), call(query)]
 
-    def test_custom_resolver_serialization_is_optional(self, asset):
+    def test_custom_resolver_serialization_is_optional(self, asset) -> None:
         with DAG("test_custom_bound_serialization"):
             sensor = AssetEventSensor(task_id="s", asset=asset, after=_ParameterBound())
         encoded = json.loads(json.dumps(OperatorSerialization.serialize_operator(sensor)))
@@ -331,12 +331,12 @@ class TestTimeBounds:
     @pytest.mark.parametrize(
         "offset", [timedelta(0), -timedelta(hours=1, microseconds=7), timedelta(hours=1, microseconds=7)]
     )
-    def test_resolves_selected_timestamp(self, time_bound_case, time_bound_context, offset):
+    def test_resolves_selected_timestamp(self, time_bound_case, time_bound_context, offset) -> None:
         bound_type, _, timestamp = time_bound_case
         assert bound_type(offset=offset).resolve(time_bound_context) == timestamp + offset
 
     @pytest.mark.parametrize("missing", [False, True], ids=["none", "absent"])
-    def test_rejects_missing_timestamp(self, time_bound_case, time_bound_context, missing):
+    def test_rejects_missing_timestamp(self, time_bound_case, time_bound_context, missing) -> None:
         bound_type, anchor, _ = time_bound_case
         if anchor.startswith("dag_run."):
             setattr(time_bound_context["dag_run"], anchor.removeprefix("dag_run."), None)
@@ -350,7 +350,7 @@ class TestTimeBounds:
             bound_type().resolve(time_bound_context)
 
     @pytest.mark.parametrize("offset", [-timedelta(hours=1, microseconds=7), timedelta(hours=2)])
-    def test_displays_bound_configuration_in_serialized_task(self, asset, time_bound_case, offset):
+    def test_displays_bound_configuration_in_serialized_task(self, asset, time_bound_case, offset) -> None:
         bound_type, anchor, _ = time_bound_case
         bound = bound_type(offset=offset)
         metadata = {"anchor": anchor, "offset_seconds": offset.total_seconds()}
@@ -577,7 +577,7 @@ class TestPoke:
             sensor.poke(context)
         mock_supervisor_comms.send.assert_not_called()
 
-    def test_returns_serialized_events(self, asset, events_response, mock_supervisor_comms):
+    def test_returns_serialized_events(self, asset, events_response, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = events_response
         sensor = AssetEventSensor(task_id="s", asset=asset, after=_get_timestamp(1))
         result = sensor.poke(_get_context(sensor))
@@ -623,7 +623,7 @@ class TestPoke:
     @requires_3_4
     @pytest.mark.parametrize("use_alias", [False, True])
     @pytest.mark.parametrize("string_bounds", [False, True])
-    def test_forwards_all_filters(self, asset, mock_supervisor_comms, use_alias, string_bounds):
+    def test_forwards_all_filters(self, asset, mock_supervisor_comms, use_alias, string_bounds) -> None:
         mock_supervisor_comms.send.return_value = AssetEventsResult(asset_events=[])
         target = AssetAlias(name=ALIAS_NAME) if use_alias else asset
         sensor = AssetEventSensor(
@@ -655,7 +655,7 @@ class TestPoke:
         mock_supervisor_comms.send.assert_called_once_with(message)
 
     @pytest.mark.parametrize("selector", ["name", "uri"])
-    def test_resolves_asset_reference(self, selector, events_response, mock_supervisor_comms):
+    def test_resolves_asset_reference(self, selector, events_response, mock_supervisor_comms) -> None:
         target = {"name": ASSET_NAME} if selector == "name" else {"uri": ASSET_URI}
         sensor = AssetEventSensor(task_id="s", asset=Asset.ref(**target), after=_get_timestamp(1))
         assert sensor.inlets == [Asset.ref(**target)]
@@ -672,7 +672,7 @@ class TestPoke:
         )
         assert mock_supervisor_comms.send.call_args_list == [call(resolution), call(query)]
 
-    def test_fetches_fresh_events_on_every_poke(self, asset, events_response, mock_supervisor_comms):
+    def test_fetches_fresh_events_on_every_poke(self, asset, events_response, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.side_effect = [AssetEventsResult(asset_events=[]), events_response]
         sensor = AssetEventSensor(task_id="s", asset=asset, after=_get_timestamp(1))
         context = _get_context(sensor)
@@ -681,13 +681,13 @@ class TestPoke:
         query = GetAssetEventByAsset(name=ASSET_NAME, uri=ASSET_URI, after=_get_timestamp(1))
         assert mock_supervisor_comms.send.call_args_list == [call(query), call(query)]
 
-    def test_execute_returns_xcom_payload(self, asset, events_response, mock_supervisor_comms):
+    def test_execute_returns_xcom_payload(self, asset, events_response, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = events_response
         sensor = AssetEventSensor(task_id="s", asset=asset, after=_get_timestamp(1))
         result = sensor.execute(_get_context(sensor))
         assert result == [event.model_dump(mode="json") for event in events_response.asset_events]
 
-    def test_mapped_task(self, asset, events_response, create_runtime_ti, mock_supervisor_comms):
+    def test_mapped_task(self, asset, events_response, create_runtime_ti, mock_supervisor_comms) -> None:
         with DAG("test_dag"):
             mapped = AssetEventSensor.partial(task_id="s", asset=asset).expand(
                 after=[_get_timestamp(1), _get_timestamp(2)]
@@ -782,7 +782,7 @@ class TestProcessResult:
             )
         )
 
-    def test_processing_can_return_json_values(self, asset, events_response, mock_supervisor_comms):
+    def test_processing_can_return_json_values(self, asset, events_response, mock_supervisor_comms) -> None:
         mock_supervisor_comms.send.return_value = events_response
         sensor = AssetEventSensor(
             task_id="s",
@@ -796,7 +796,7 @@ class TestProcessResult:
             {"partition": event.partition_key} for event in events_response.asset_events
         ]
 
-    def test_exception_propagates(self, asset, events_response, mock_supervisor_comms):
+    def test_exception_propagates(self, asset, events_response, mock_supervisor_comms) -> None:
         def boom(events):
             raise RuntimeError("process_result exploded")
 

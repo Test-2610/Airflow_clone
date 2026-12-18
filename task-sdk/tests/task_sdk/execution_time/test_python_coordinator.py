@@ -41,7 +41,7 @@ def _write_handler(path, body):
 
 
 class TestParseTaskHandler:
-    def test_parses_handler_from_the_tasks_own_bundle(self, tmp_path):
+    def test_parses_handler_from_the_tasks_own_bundle(self, tmp_path) -> None:
         _write_handler(
             tmp_path,
             """
@@ -59,11 +59,11 @@ class TestParseTaskHandler:
         assert decl is not None
         assert [p.name for p in decl.params] == ["region", "events"]
 
-    def test_returns_none_when_no_handler_registered(self, tmp_path):
+    def test_returns_none_when_no_handler_registered(self, tmp_path) -> None:
         coordinator = PythonCoordinator(task_handler_bundle_name=None)
         assert coordinator.parse_task_handler(dag_id="d", task_id="x", bundle=_bundle(tmp_path)) is None
 
-    def test_availability_failure_defers_to_none(self, tmp_path, monkeypatch):
+    def test_availability_failure_defers_to_none(self, tmp_path, monkeypatch) -> None:
         def boom(self, **kwargs):
             raise ValueError("Requested bundle 'missing' is not configured.")
 
@@ -71,12 +71,12 @@ class TestParseTaskHandler:
         coordinator = PythonCoordinator(task_handler_bundle_name="missing")
         assert coordinator.parse_task_handler(dag_id="d", task_id="t", bundle=_bundle(tmp_path)) is None
 
-    def test_base_coordinator_default_returns_none(self, tmp_path):
+    def test_base_coordinator_default_returns_none(self, tmp_path) -> None:
         # The default (foreign / not-adopted) coordinator declares nothing; validation defers.
         base = BaseCoordinator()
         assert base.parse_task_handler(dag_id="d", task_id="t", bundle=_bundle(tmp_path)) is None
 
-    def test_invalid_signature_is_reported_against_the_task(self, tmp_path):
+    def test_invalid_signature_is_reported_against_the_task(self, tmp_path) -> None:
         _write_handler(
             tmp_path,
             """
@@ -97,7 +97,7 @@ class TestParseTaskHandler:
 
 
 class TestResolveHandler:
-    def test_resolves_the_handler_from_the_tasks_own_bundle(self, tmp_path):
+    def test_resolves_the_handler_from_the_tasks_own_bundle(self, tmp_path) -> None:
         _write_handler(
             tmp_path,
             """
@@ -114,17 +114,17 @@ class TestResolveHandler:
         assert handler is not None
         assert handler.__name__ == "t"
 
-    def test_returns_none_when_no_handler_registered(self, tmp_path):
+    def test_returns_none_when_no_handler_registered(self, tmp_path) -> None:
         coordinator = PythonCoordinator(task_handler_bundle_name=None)
         assert coordinator.resolve_handler(dag_id="d", task_id="x", bundle=_bundle(tmp_path)) is None
 
-    def test_is_not_a_base_coordinator_hook(self):
+    def test_is_not_a_base_coordinator_hook(self) -> None:
         # Execution resolution is Python-specific; it is deliberately not on BaseCoordinator.
         assert not hasattr(BaseCoordinator(), "resolve_handler")
 
 
 class TestConfigurable:
-    def test_configured_in_sdk_coordinators_carries_bundle_name(self, monkeypatch):
+    def test_configured_in_sdk_coordinators_carries_bundle_name(self, monkeypatch) -> None:
         from airflow.dag_processing.bundles import manager as mgr
 
         monkeypatch.setattr(mgr.DagBundlesManager, "is_bundle_configured", lambda name: True)
@@ -146,7 +146,7 @@ class TestConfigurable:
         assert isinstance(coordinator, PythonCoordinator)
         assert coordinator.task_handler_bundle_name == "handlers"
 
-    def test_unmapped_queue_falls_back_to_bundleless_python(self, monkeypatch):
+    def test_unmapped_queue_falls_back_to_bundleless_python(self, monkeypatch) -> None:
         monkeypatch.setenv("AIRFLOW__SDK__COORDINATORS", "{}")
         monkeypatch.setenv("AIRFLOW__SDK__QUEUE_TO_COORDINATOR", "{}")
 
